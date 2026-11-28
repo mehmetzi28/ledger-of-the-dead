@@ -133,7 +133,7 @@ const MEM_MAX=200, MEM_HP=.05, MEM_COST=.6;
 function memorialize(m,at){
   if(!m||m.thrall) return null;
   const e=Object.assign({nick:m.nick,kind:m.kind||m.name,name:m.name,rk:m.rankI|0,lvl:m.lvl,st:m.stage||0,tr:(m.traits||[]).slice(),role:m.role,day:S.day},m.kills?{kl:m.kills}:{},m.boss?{boss:1}:{},m.elite?{elite:1}:{},at||{});
-  { const bd=bondFall(m,at); if(bd) e.bd=bd; }
+  { const bd=bondFall(m,at); if(bd) e.bd=bd; } if(!(at&&at.ret)) lineAdd(m);   /* bloodlines (game-lines.js) */
   faithLost(m); S.memorial=[e].concat(S.memorial||[]); while(S.memorial.length>MEM_MAX){ const j=S.memorial.map(x=>!x.maus&&!x.hs).lastIndexOf(true); S.memorial.splice(j<0?MEM_MAX:j,1); }   /* a mausoleum's or headstone's name is never dropped */
   notify(m.nick+' '+theName(mName(m)).replace(/^The /,'the ')+' is written into the Memorial.','');
   return e;

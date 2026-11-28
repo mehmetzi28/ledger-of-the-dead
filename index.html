@@ -2030,7 +2030,7 @@ function normalizeSave(src){
   { const c=g.player.cmd; if(!hadCmd||!(obj(c)&&c.a>=0&&c.h>=0&&isFinite(c.a)&&isFinite(c.h))) g.player.cmd=cmdPow(Array.isArray(g.army)?g.army:[]); else g.player.cmd={a:Math.round(c.a),h:Math.round(c.h)}; }   // Command: an old or damaged save measures its army again
   const okB=b=>obj(b)&&BOUNTIES[b.id]&&typeof b.n==='number'&&typeof b.base==='number'&&obj(b.rw)&&typeof b.claimed==='boolean';
   g.bounty=(obj(g.bounty)&&typeof g.bounty.day==='number'&&Array.isArray(g.bounty.list)&&g.bounty.list.every(okB))?g.bounty:null;
-  memorialFix(g); nemFix(g); modesFix(g); codeFix(g); inscFix(g); collFix(g); cosFix(g); lostFix(g); mapFix(g); vilFix(g); phylFix(P); consFix(g); loadoutsFix(g); rivalFix(g); g.ally=allyFix(g.ally); trialsFix(g); bondsFix(g); chainsFix(g);
+  memorialFix(g); nemFix(g); modesFix(g); codeFix(g); inscFix(g); collFix(g); cosFix(g); lostFix(g); mapFix(g); vilFix(g); phylFix(P); consFix(g); lineFix(g); loadoutsFix(g); rivalFix(g); g.ally=allyFix(g.ally); trialsFix(g); bondsFix(g); chainsFix(g);
   return g;
 }
 function validSave(g){ return !!normalizeSave(g); }
@@ -2881,6 +2881,7 @@ function tryRaise(id,salt,bench){   // bench: raise to the Reserve, only when th
     m.lvl0=m.lvl; m.stage=0; m.traits=[nemTrait(c)||(c.cd&&CORPSE_CONDS[c.cd]?CORPSE_CONDS[c.cd].trait:rollTrait([]))]; if(c.avg) tally('avengedRaised'); cantorStage(c,m); if(c.boss) m.traits.push(rollTrait(m.traits)); if(c.cd&&CORPSE_CONDS[c.cd]) m.cd=c.cd; if(c.recl){ m.recl=1; tally('reclaimed'); }   // bosses rise with two traits; how the body died replaces the random one
     if(c.aff&&c.aff.length){ const t=AFFIX[pick(c.aff)].trait; if(!m.traits.includes(t)) m.traits.push(t); }   // an elite keeps one of its affixes
     { const ct=carryTrait(m); if(ct) r.events.push({m:m.nick+' rises with the trait you carried: '+TRAITS[ct].name+'.',c:'ok'}); }   /* a carried trait (game-asc.js) */
+    { const li=lineRise(m); if(li) r.events.push({m:m.nick+' rises from a line of '+li.n+(li.t?', with an ancestor\'s '+TRAITS[li.t].name:'')+'.',c:'ok'}); }   /* bloodlines (game-lines.js) */
     if(rollCommand(m)) tally('commanders');
     syncMinion(m); m.hp=m.maxHp; if(toRes){ S.reserve.push(m); c.res=1; } else S.army.push(m); r.raised++; faithRaised(c); if(faithOf()==='hon'&&r.raised>MORROW_RAISE) vowBreak('hon','body '+r.raised+' raised in one run'); S.firstRaise=0; S.ti=S.ti||{}; S.ti.raised=(S.ti.raised||0)+1; if(m.armed) S.ti.armed=(S.ti.armed||0)+1;
     if(!r.siege){ dread(DREAD_RAISE); orderEv('raise',c); } if(c.free) tally('straggler'); if(c.boss) tally('raisedBoss'); corrRaised(c); c.result='raised'; if(c.boss||c.elite) moment(m.nick+' rises: '+(c.boss?'a boss':'an elite')+' serves you','ok'); c.minion=m.nick+' ('+m.traits.map(t=>TRAITS[t].name).join(', ')+')'; sfx('raise'); fxe('raise',c);
@@ -3188,7 +3189,7 @@ function rollCommand(m){ if(canLead(m)&&!hasTrait(m,'commander')&&Math.random()<
 function checkEvolve(m){
   m.traits=m.traits||[]; if(m.lvl0==null) m.lvl0=m.lvl;
   while((m.stage||0)<STAGE_MAX&&m.lvl>=m.lvl0+EVOLVE_AT[(m.stage||0)+1]){
-    m.stage=(m.stage||0)+1; const t=rollTrait(m.traits); if(t) m.traits.push(t); const led=rollCommand(m); tally('evolved'); if(m.stage===2) tally('elder'); if(m.stage===3) tally('ancient'); if(m.stage===4){ tally('eternal'); corrEternal(); }
+    m.stage=(m.stage||0)+1; const t=rollTrait(m.traits); if(t) m.traits.push(t); const led=rollCommand(m); tally('evolved'); if(m.stage===2) tally('elder'); if(m.stage===3) tally('ancient'); if(m.stage===4){ tally('eternal'); corrEternal(); } lineMark(m);
     const msg=m.nick+' evolves into '+withArticle(mName(m))+(t?' and becomes '+TRAITS[t].name:'')+(led?'. It can now lead raids as a Commander':'')+'.'; moment(m.nick+' evolves: '+mName(m),'ok');
     if(S.run&&S.mode!=='battle') S.run.events.push({m:msg,c:'ok'}); else notify(msg,'ok');
     sfx('level');
@@ -4776,7 +4777,7 @@ const mausN=()=>S&&S.memorial?Math.min(MAUS_MAX,S.memorial.filter(e=>e.maus).len
 const mausCost=()=>MAUS_COST[mausN()]||0;
 const canMaus=e=>!!e&&!e.maus&&S.mode==='town'&&mausN()<MAUS_MAX&&S.gold>=mausCost();
 function raiseMaus(i){ const e=(S.memorial||[])[i]; if(!canMaus(e)) return false; S.gold-=mausCost(); e.maus=1; tally('maus'); syncArmy(); sfx('raise'); return true; }
-const extraMul=(m,k)=>(1+(m?nameK(m.role)+mfStat(m)+(k==='atk'?0:specHp(m)):0))*(k==='atk'?bondMul(m)*ascReadK(m):(1+headBonus()+fallenK()+inscArmy())*townHpK(m)*ascArmyHp())*(1+MAUS_K*mausN())*(1+chainK())*(m&&m.recl?1+RECL_K+(rivalBook()?BOOK_K:0):1)*(k==='atk'?choirK()*nightK()*formArmyK():1)*consK(m,k);   /* Reclaimed (game-rival-arc.js) */   /* War Crypt, the Yard on the wall (game-town2.js) */   /* Oswin's Ledger-Chain: both */   // syncMinion: bonds and moods (attack), headstones (HP), mausoleums (both)
+const extraMul=(m,k)=>(1+(m?nameK(m.role)+mfStat(m)+(k==='atk'?0:specHp(m)):0))*(k==='atk'?bondMul(m)*ascReadK(m):(1+headBonus()+fallenK()+inscArmy())*townHpK(m)*ascArmyHp())*(1+MAUS_K*mausN())*(1+chainK())*(m&&m.recl?1+RECL_K+(rivalBook()?BOOK_K:0):1)*(k==='atk'?choirK()*nightK()*formArmyK():1)*consK(m,k)*(1+lineK(m));   /* bloodlines (game-lines.js) */   /* Reclaimed (game-rival-arc.js) */   /* War Crypt, the Yard on the wall (game-town2.js) */   /* Oswin's Ledger-Chain: both */   // syncMinion: bonds and moods (attack), headstones (HP), mausoleums (both)
 // ===== THE PANTHEON (R8 PR A) =====
 // From level 8 and 3 clears the Pantheon (the Town tab) takes an oath to one of five Old Gods or to none (the Profane path).
 // S.faith = {id, day, dev, dd, dday, vb, cv}: the god, the day sworn, devotion points, points earned on day dday (dd), the
@@ -5096,7 +5097,7 @@ const MEM_MAX=200, MEM_HP=.05, MEM_COST=.6;
 function memorialize(m,at){
   if(!m||m.thrall) return null;
   const e=Object.assign({nick:m.nick,kind:m.kind||m.name,name:m.name,rk:m.rankI|0,lvl:m.lvl,st:m.stage||0,tr:(m.traits||[]).slice(),role:m.role,day:S.day},m.kills?{kl:m.kills}:{},m.boss?{boss:1}:{},m.elite?{elite:1}:{},at||{});
-  { const bd=bondFall(m,at); if(bd) e.bd=bd; }
+  { const bd=bondFall(m,at); if(bd) e.bd=bd; } if(!(at&&at.ret)) lineAdd(m);   /* bloodlines (game-lines.js) */
   faithLost(m); S.memorial=[e].concat(S.memorial||[]); while(S.memorial.length>MEM_MAX){ const j=S.memorial.map(x=>!x.maus&&!x.hs).lastIndexOf(true); S.memorial.splice(j<0?MEM_MAX:j,1); }   /* a mausoleum's or headstone's name is never dropped */
   notify(m.nick+' '+theName(mName(m)).replace(/^The /,'the ')+' is written into the Memorial.','');
   return e;
@@ -9241,6 +9242,58 @@ function consFix(g){   // normalizeSave
 ].forEach(([id,name,req,ok,b,r])=>{ for(const k in b) b[k]=Math.max(b[k],Math.round(b[k]*RARITY_MUL[r])); TITLE_RARITY[id]=r; const t={id,grp:'Deeds',name,req,ok,b,r}; TITLES.push(t); TITLE[id]=t; });
 TIPS.push({id:'workshop',t:'The Bone Workshop',m:'With the Crypt at level 2 you can build the Bone Workshop. It sews constructs from parts: bodies kept in the Embalmery, or trophies of one kind. A construct never shatters; it breaks, and the Workshop mends it.',when:()=>S.mode==='town'&&CONS_ON&&blRaw('crypt')>=2&&!blRaw('workshop')});
 TIP_META.workshop=['sys','town'];
+// ===== R23 PR A: bloodlines and retirement =====
+// Every kind of foe keeps a line, S.lines = {kind: [{n, t, mk, kl, d, dbl}]}: an Elder or older minion that falls (memorialize)
+// adds an ancestor to its kind's line; one retired at the Charnel Yard adds one that counts double, with a free headstone.
+// A minion raised later (tryRaise, so the Embalmery and the valley's bodies too) inherits from the line as it stands then:
+// m.lin = the line's count, read by extraMul (+3% a step up to +15%), a chance to rise with an ancestor's trait instead of
+// a random one, a level more from 5, and at 8 its Elder mark taken from an ancestor without a choice.
+let LINES_ON=true;   // the bots' off-switch ("off":["lines"])
+const LINE_CAP=8, LINE_K=[0,.03,.06,.09,.09,.12,.12,.12,.15], LINE_TR=[0,0,.25,.5,.5,1,1,1,1], LINE_LV_AT=5, LINE_MARK_AT=8, LINE_STAGE=2, RETIRE_YARD=1;
+const lineKind=m=>m&&(m.kind||m.name);
+const lineOf=k=>(S&&S.lines&&Array.isArray(S.lines[k]))?S.lines[k]:[];
+const lineN=k=>Math.min(LINE_CAP,lineOf(k).reduce((a,x)=>a+(x.dbl?2:1),0));
+const lineCan=m=>LINES_ON&&!!m&&!m.thrall&&!m.cons&&!m.knight&&(m.stage||0)>=LINE_STAGE&&!!lineKind(m);
+function lineAdd(m,dbl){   // an ancestor joins its kind's line; the oldest single goes first once the line is full
+  if(!lineCan(m)) return false; const k=lineKind(m); S.lines=S.lines&&typeof S.lines==='object'?S.lines:{}; const L=S.lines[k]=lineOf(k).slice();
+  const best=(m.traits||[]).filter(t=>TRAITS[t]).slice(-1)[0]||null;   /* its latest trait: the one evolution gave it */
+  L.push(Object.assign({n:m.nick,d:S.day,st:m.stage|0},best?{t:best}:{},m.marks&&m.marks.length?{mk:m.marks[0]}:{},m.kills?{kl:m.kills}:{},dbl?{dbl:1}:{}));
+  while(L.reduce((a,x)=>a+(x.dbl?2:1),0)>LINE_CAP&&L.length>1){ const i=L.findIndex(x=>!x.dbl); L.splice(i<0?0:i,1); }
+  tally('ancestors'); if(lineN(k)>=LINE_CAP) tally('dynasty'); return true;
+}
+const lineK=m=>LINES_ON&&m&&m.lin?LINE_K[Math.min(LINE_CAP,m.lin|0)]||0:0;   // extraMul: every stat
+function lineRise(m){   // tryRaise: the new minion inherits from its line
+  if(!LINES_ON||!m||m.thrall) return null; const k=lineKind(m), n=lineN(k); if(!n) return null; m.lin=n;
+  const L=lineOf(k).filter(x=>x.t&&TRAITS[x.t]); let t=null;
+  if(L.length&&LINE_TR[n]>0&&Math.random()<LINE_TR[n]){ t=L[Math.floor(Math.random()*L.length)].t; if(!m.traits.includes(t)){ m.traits[0]=t; tally('lineTraits'); } }
+  if(n>=LINE_LV_AT) m.lvl=Math.max(m.lvl,Math.min(S.player.lvl+2,m.lvl+1));
+  return {n,t};
+}
+function lineMark(m){   // checkEvolve: a line of 8 gives the Elder mark without a choice
+  if(!LINES_ON||!m||(m.lin|0)<LINE_MARK_AT||m.stage!==MARK_AT[0]||typeof markPend!=='function'||!markPend(m)) return;
+  const want=lineOf(lineKind(m)).map(x=>x.mk).filter(Boolean), opts=markOpts(m), k=want.find(x=>opts.includes(x))||opts[0]; if(k){ (m.marks=m.marks||[]).push(k); tally('lineMarks'); }
+}
+function lineTxt(k){ const n=lineN(k); return n?'Line of '+k+': '+n+' ancestor'+(n>1?'s':'')+', +'+Math.round(LINE_K[n]*100)+'%':''; }
+// ----- retirement at the Charnel Yard
+const retireCan=m=>!!m&&lineCan(m)&&S.mode==='town'&&bl('yard')>=RETIRE_YARD&&!m.lk&&!m.wall&&S.army.concat(S.reserve||[]).includes(m);
+function retire(uid){
+  const m=findMinion(uid); if(!retireCan(m)) return false;
+  lineAdd(m,true); returnGear(m); S.army=S.army.filter(x=>x!==m); if(S.reserve) S.reserve=S.reserve.filter(x=>x!==m); bondsClean();
+  const e=memorialize(m,{ret:1}); if(e) e.hs=Math.max(1,e.hs|0); tally('retired'); syncArmy(); return true;
+}
+function lineFix(g){   // normalizeSave: only what is there
+  if(!('lines' in g)) return; const o={}; if(g.lines&&typeof g.lines==='object') for(const k in g.lines){ const L=Array.isArray(g.lines[k])?g.lines[k]:[];
+    const c=L.filter(x=>x&&typeof x==='object'&&typeof x.n==='string').slice(-LINE_CAP).map(x=>Object.assign({n:x.n.slice(0,40),d:x.d|0,st:x.st|0},x.t&&TRAITS[x.t]?{t:x.t}:{},x.mk&&MARK[x.mk]?{mk:x.mk}:{},x.kl>0?{kl:x.kl|0}:{},x.dbl?{dbl:1}:{}));
+    if(c.length) o[String(k).slice(0,60)]=c; }
+  g.lines=o;
+  for(const m of (g.army||[]).concat(g.reserve||[],g.waiting||[])) if(m&&'lin' in m){ const n=Math.floor(+m.lin); if(n>0) m.lin=Math.min(LINE_CAP,n); else delete m.lin; }
+}
+// ----- titles, tip
+[['ln_dynasty','Dynasty','Grow a line of eight ancestors.',()=>T_('dynasty')>=1,{mpow:5},4],
+ ['ln_retire','Honorable Discharge','Retire ten minions.',()=>T_('retired')>=10,{hpp:3},3]
+].forEach(([id,name,req,ok,b,r])=>{ for(const k in b) b[k]=Math.max(b[k],Math.round(b[k]*RARITY_MUL[r])); TITLE_RARITY[id]=r; const t={id,grp:'Deeds',name,req,ok,b,r}; TITLES.push(t); TITLE[id]=t; });
+TIPS.push({id:'lines',t:'Bloodlines',m:'An Elder or older minion that falls adds an ancestor to its kind\'s line. Every minion of that kind raised later inherits from the line: more strength, and in time its ancestors\' traits. With the Charnel Yard you can retire an Elder you have outgrown: it goes to the Memorial with a headstone and counts twice in its line.',when:()=>S.mode==='town'&&LINES_ON&&S.army.concat(S.reserve||[]).some(m=>(m.stage||0)>=LINE_STAGE)});
+TIP_META.lines=['sys','army'];
 // ===== R16 PR A: TITLES AND COLLECTION 2.0 =====
 // Families: every title belongs to one of ten families (FAM_OF, from its id; a new title falls back on its group). Inscribed
 // titles (S.insc): up to three earned titles written beside the worn one, slots at 40, 80 and 120 titles. Each gives its
@@ -15163,6 +15216,24 @@ TR_RX.unshift([/^Not enough parts of (.+?)\.?$/,"$1 parçası yetmiyor."],
 ].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
 TR_RX.unshift([/^(Plate|Second core|Wings|Crown): at (Greater|Elder|Ancient|Eternal)$/,"{t1}: {t2} aşamada"],
  [/^(.+) takes wing to the back row\.?$/,"$1 kanatlanıp arka sıraya geçiyor."]);
+// R23 PR A: bloodlines and retirement
+[["Bloodlines","Soy hatları"],["Retirement","Emeklilik"],["Retire","Emekliye ayır"],["No line yet","Henüz soy hattı yok"],["retired","emekli"],
+ ["Dynasty","Hanedan"],["Grow a line of eight ancestors.","Sekiz atalık bir soy hattı büyüt."],["Honorable Discharge","Şerefli Terhis"],["Retire ten minions.","On minyonu emekliye ayır."],
+ ["An Elder or older minion that falls adds an ancestor to its kind's line. Every minion of that kind raised later inherits from the line: more strength, and in time its ancestors' traits. With the Charnel Yard you can retire an Elder you have outgrown: it goes to the Memorial with a headstone and counts twice in its line.",
+  "Düşen Kadim ya da daha yaşlı bir minyon, türünün soy hattına bir ata ekler. O türden sonradan diriltilen her minyon hattan miras alır: daha fazla güç ve zamanla atalarının özellikleri. Ceset Avlusu ile büyüdüğün bir Kadim'i emekliye ayırabilirsin: bir mezar taşıyla Anıt'a gider ve hattında iki kez sayılır."],
+ ["An Elder or older minion that falls adds an ancestor to its kind's line (at most 8). A minion of that kind raised later inherits from the line as it stands: 1: +3%, 2: +6%, 3: +9%, 5: +12%, 8: +15% to every stat; from 2 ancestors a 25% chance (50% from 3, sure from 5) to rise with an ancestor's trait instead of a random one; from 5 a level higher; at 8 its Elder mark comes from an ancestor without a choice.",
+  "Düşen Kadim ya da daha yaşlı bir minyon, türünün soy hattına bir ata ekler (en çok 8). O türden sonradan diriltilen bir minyon hattan o anki haliyle miras alır: her niteliğe 1: +%3, 2: +%6, 3: +%9, 5: +%12, 8: +%15; 2 atadan itibaren rastgele biri yerine bir atanın özelliğiyle kalkma şansı %25 (3'ten %50, 5'ten kesin); 5'ten bir seviye yüksek; 8'de Kadim işareti seçim yapılmadan bir atadan gelir."],
+ ["At the Charnel Yard an Elder or older minion can be retired: it leaves for good, goes to the Memorial with a headstone at no cost, and counts twice in its line.",
+  "Ceset Avlusu'nda Kadim ya da daha yaşlı bir minyon emekliye ayrılabilir: sonsuza dek ayrılır, bedelsiz bir mezar taşıyla Anıt'a gider ve hattında iki kez sayılır."],
+ ["Retire an Elder or older minion: it leaves for the Memorial with a headstone and counts twice in its line.","Kadim ya da daha yaşlı bir minyonu emekliye ayır: bir mezar taşıyla Anıt'a gider ve hattında iki kez sayılır."]
+].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
+TR_RX.unshift([/^Line of (.+): (\d+) ancestors?, \+(\d+)%$/,"$1 soy hattı: $2 ata, +%$3"],
+ [/^Line of (.+): (\d+) ancestors?, \+(\d+)% → (\d+)$/,"$1 soy hattı: $2 ata, +%$3 → $4"],
+ [/^No line yet → (\d+)$/,"Henüz soy hattı yok → $1"],
+ [/^Confirm: retire (.+)$/,"Onayla: $1 emekliye ayrılsın"],
+ [/^(.+) is retired into the line of (.+)\.?$/,"$1, $2 soy hattına emekli olarak katılıyor."],
+ [/^(.+) rises from a line of (\d+), with an ancestor's (.+?)\.?$/,"$1 $2 atalık bir soydan kalkıyor, bir atanın {t3} özelliğiyle."],
+ [/^(.+) rises from a line of (\d+)\.?$/,"$1 $2 atalık bir soydan kalkıyor."]);
 function trCore(t){ const nums=[]; const key=t.replace(/\d+(?:[.,]\d+)?/g,m=>{ nums.push(m); return '#'; }); let v=TR_DICT.get(key), low=false;
   if(v==null&&/^[a-z]/.test(key)){ v=TR_DICT.get(key[0].toUpperCase()+key.slice(1)); low=v!=null; }   // "every kill restores # mana" after "Censer: "
   if(v==null) return null; let i=0; v=v.replace(/#/g,()=>nums[i++]); return low?v[0].toLocaleLowerCase('tr')+v.slice(1):v; }
@@ -16240,7 +16311,7 @@ function bestiaryHTML(){
       const rolls=e.boss?'2 rolls (100% and 60%)':'28% per kill';
       h+='<button class="bes-row" data-a="bes" data-k="'+e.name+'" aria-expanded="'+open+'">'+ico(e.name,di,{boss:e.boss,role:e.role,secret:e.secret})
         +'<div><div class="u-name">'+e.name+'</div><div class="u-sub">'+ROLES[e.role].label+(isArmed(e.name)?' &middot; Gear-bearer':'')+' &middot; '
-        +(isStudied?rolls:'Kills '+k+'/'+KNOW_AT+' &middot; drops unknown')+'</div>'+masteryLine(e.name)+'</div><span class="u-tag">'
+        +(isStudied?rolls:'Kills '+k+'/'+KNOW_AT+' &middot; drops unknown')+'</div>'+masteryLine(e.name)+(lineN(e.name)?'<div class="u-sub">'+lineTxt(e.name)+'</div>':'')+'</div><span class="u-tag">'
         +(open?'Hide':(isStudied?'Drops':'Study'))+'</span></button>';
       if(!open) return;
       h+=besExtra(e.boss?'b:'+e.name:e.name, e.boss?GATE_ABIL[di]:null);
@@ -16265,7 +16336,7 @@ function bestiaryHTML(){
     h+='<button class="bes-row" data-a="bes" data-k="'+e.name+'" aria-expanded="'+open+'">'+ico(e.name,5,{boss:e.boss,role:e.boss?'reaper':e.role})
       +'<div><div class="u-name">'+e.name+'</div><div class="u-sub">'
       +(e.boss?'Warden':ROLES[e.role].label+(isArmed(e.name)?' &middot; Gear-bearer':''))+' &middot; '+(isStudied?'Studied':'Kills '+k+'/'+KNOW_AT)
-      +'</div>'+masteryLine(e.name)+'</div><span class="u-tag">'+(open?'Hide':'Open')+'</span></button>';
+      +'</div>'+masteryLine(e.name)+(lineN(e.name)?'<div class="u-sub">'+lineTxt(e.name)+'</div>':'')+'</div><span class="u-tag">'+(open?'Hide':'Open')+'</span></button>';
     if(!open) return;
     h+=besExtra(e.boss?'b:'+e.name:'t:'+e.name, e.boss?GATE_ABIL[TW_BOSS.indexOf(e.name)%GATE_ABIL.length]:null);
     if(isStudied){
@@ -17104,7 +17175,7 @@ function codexSection(k){
       +'<p class="group-h">The Undone</p>'+cxP('A foe killed by damage of a type it was weak to leaves an Undone body (+'+CORPSE_CONDS.undone.raise+'% to raise). The minion keeps an echo of its kind\'s kit at 60% strength; a charm carries it at '+Math.round(CHARM_K*100)+'% of that (see Charms).')
       +cxList(Object.keys(ECHO).map(K=>cxRow(KITS[K].name+' echo',echoTxt(K))))
       +'<p class="group-h">Charms</p>'+cxP('In town, '+CHARM_TROPHIES+' trophies of one kind you know (Known in the bestiary) and '+CHARM_GOLD+' gold a gate tier make a charm: it carries that kind\'s echo on any minion at '+Math.round(CHARM_K*100)+'% of an Undone body\'s, one charm each. Charms move freely in town and come back to the pouch when a minion leaves or shatters; fusion keeps the stronger one. A charm of a Ledgered kind is half again as strong.')
-      +consCxHTML()
+      +consCxHTML()+linesCxHTML()
       +'<p class="group-h">Gear-bearer powers</p>'+cxP('A unique worn by a gear-bearer gives it its own version of the unique\'s power, at about '+Math.round(MF_K*100)+'%. Powers that mean nothing on a minion give +'+Math.round(MF_STAT*100)+'% HP and attack instead.')
       +cxList(Object.keys(MINION_FLAG).map(f=>cxRow(FLAGS[f].split(':')[0],MINION_FLAG[f])))
       +'<p class="group-h">Elder actives</p>'+cxP('From Elder each minion has an active for its role, used from the battle bar as an order: it costs your action, once a room (twice from Eternal; Ancient makes it half again as strong).')
@@ -17526,12 +17597,24 @@ function bldExtra(k){
     h+='<div class="btns"><button class="btn small'+(conf?' warn':'')+'" data-a="respec"'+(rd&&S.gold>=c.g&&(S.dust||0)>=c.d?'':' disabled')+'>'+(conf?'Confirm: every stat point comes back':'Respec your stats &middot; '+(c.g?gold(c.g)+' + '+dust(c.d):'free the first time'))+'</button>'+(rd?'':'<span class="u-sub">Once every '+RESPEC_DAYS+' days.</span>')+'</div>'; }
   if(k==='embalm'){ const L=S.embalm||[]; h+='<p class="u-sub">Kept bodies '+L.length+'/'+embHold()+'. Each run keeps '+embCap()+'.</p>'+L.map((x,i)=>'<div class="b-row"><span>'+x.c.name+' &middot; Lv '+x.c.lvl+'</span><span class="u-sub">spoils in '+Math.max(0,embDays(bl('embalm'))-(S.day-x.day))+' days</span><button class="btn small primary" data-a="embraise" data-k="'+i+'"'+(armyUsed()<slots()?'':' disabled title="Your army is full"')+'>Raise &middot; '+raiseChanceEmb(x.c)+'%</button></div>').join(''); }
   if(k==='workshop') h+=wsHTML();
+  if(k==='yard') h+=retireHTML();   /* bloodlines (game-lines.js) */
   if(k==='yard'&&hasSpec('yard',5,'b')&&(S.reserve||[]).length) h+='<p class="u-sub">Grave Market: sell a Reserve minion.</p><div class="btns">'+S.reserve.filter(m=>!m.lk&&!m.cons).map(m=>'<button class="btn small" data-a="yardsell" data-k="'+m.uid+'">'+m.nick+' &middot; '+gold(Math.round(yardPrice(m)))+'</button>').join('')+'</div>';
   if(k==='temple'&&phylOn()){ const conf=ui.confirm==='shatter'; h+='<p class="u-sub ph-sh">The priests can break the vessel that holds your soul: corruption goes to 0, and Death\'s Door is gone.</p><div class="btns"><button class="btn small'+(conf?' warn':'')+'" data-a="phylshatter"'+(S.gold>=PHYL_SHATTER?'':' disabled title="Not enough gold"')+'>'+(conf?'Confirm: shatter the phylactery':'Shatter the phylactery &middot; '+gold(PHYL_SHATTER))+'</button></div>'; }
   if(k==='temple'&&bl('temple')>=5) h+='<div class="btns"><button class="btn small" data-a="callomen"'+(omenReady()?'':' disabled')+'>Call a new omen'+(omenReady()?'':' &middot; once a week')+'</button></div>';
   return h;
 }
 // ===== R22 PR A: the Bone Workshop's bench (game-workshop.js) =====
+function retireHTML(){   // the Charnel Yard: retire an Elder or older minion into its line
+  if(!LINES_ON) return ''; const L=S.army.concat(S.reserve||[]).filter(m=>lineCan(m)&&!m.lk&&!m.wall); if(!L.length) return '';
+  return '<p class="u-sub">Retire an Elder or older minion: it leaves for the Memorial with a headstone and counts twice in its line.</p>'+L.map(m=>{ const k=lineKind(m), conf=ui.confirm==='retire'+m.uid;
+    return '<div class="b-row"><span>'+m.nick+' &middot; '+mName(m)+' &middot; Lv '+m.lvl+'</span><button class="btn small'+(conf?' warn':'')+'" data-a="retire" data-k="'+m.uid+'">'+(conf?'Confirm: retire '+m.nick:'Retire')+'</button><span class="u-sub">'+(lineTxt(k)||'No line yet')+' &rarr; '+Math.min(LINE_CAP,lineN(k)+2)+'</span></div>'; }).join('');
+}
+function linesCxHTML(){
+  const own=Object.keys(S.lines||{}).filter(k=>lineN(k)>0).sort((a,b)=>lineN(b)-lineN(a));
+  return '<p class="group-h">Bloodlines</p>'+cxP('An Elder or older minion that falls adds an ancestor to its kind\'s line (at most '+LINE_CAP+'). A minion of that kind raised later inherits from the line as it stands: '+[1,2,3,5,8].map(n=>n+': +'+Math.round(LINE_K[n]*100)+'%').join(', ')+' to every stat; from 2 ancestors a '+Math.round(LINE_TR[2]*100)+'% chance ('+Math.round(LINE_TR[3]*100)+'% from 3, sure from 5) to rise with an ancestor\'s trait instead of a random one; from '+LINE_LV_AT+' a level higher; at '+LINE_MARK_AT+' its Elder mark comes from an ancestor without a choice.')
+   +'<p class="group-h">Retirement</p>'+cxP('At the Charnel Yard an Elder or older minion can be retired: it leaves for good, goes to the Memorial with a headstone at no cost, and counts twice in its line.')
+   +(own.length?cxList(own.map(k=>cxRow(k,lineOf(k).map(x=>x.n+(x.t&&TRAITS[x.t]?' ('+TRAITS[x.t].name+')':'')+(x.dbl?', retired':'')).join(', '),lineN(k)+'/'+LINE_CAP))):'');
+}
 function consCxHTML(){
   return '<p class="group-h">Constructs</p>'+cxP('The Bone Workshop (Crypt level 2) sews a construct from four slots. The frame gives its role and HP, and its gate sets the tier. The arms give its attack (a striker\'s arms strike with its gate\'s damage). The head gives its kind\'s kit as a full echo and a trait for its role: a vanguard\'s Stalwart, a striker\'s Vicious, a mender\'s Warded, a reaper\'s Wrathful, a hexer\'s Hexing. The core is a spare boss heart (+'+b100(CONS_HEART)+'% HP and attack, +'+b100(CONS_HEART_SB)+'% from a secret master), a Soul core ('+CONS_SOUL_DUST+' bone dust: a Soul once a room when it kills) or a Rift core ('+CONS_SHARD+' shards: +'+b100(CONS_SHARD_K)+'% attack, +'+b100(CONS_SHARD_RIFT)+'% in the Rift). Parts below the frame\'s gate cost '+b100(CONS_LOW)+'% a step.')
    +cxP('Parts are sewn from '+CONS_TROPHIES+' trophies of one kind, or cut from a body kept in the Embalmery. Building costs '+CONS_GOLD+' gold and '+CONS_DUST+' bone dust a tier, and a watch. A construct levels and evolves like any minion but can never be fused. It never shatters: it breaks, and after a day the Workshop repairs it for '+CONS_REPAIR_G+' gold and '+CONS_REPAIR_D+' dust a tier. A part can be replaced in town for '+CONS_REPLACE+' gold a tier; the old part is lost.')
@@ -18360,7 +18443,7 @@ function raiseHTML(){
       +(S.salts>0?'<button class="btn small" data-a="raisesalt" data-k="'+c.id+'"'+(P.mana<cost||full?' disabled':'')+' title="Uses one Grave Salts ('+S.salts+' left)">With salts &middot; '+saltChance(c)+'%</button>':'')+'</div>';
     if(embCan(c)) right+='<button class="btn small" data-a="embkeep" data-k="'+c.id+'" title="Keep it in the Embalmery and raise it in town later">Keep for the Embalmery</button>';   /* game-town2.js */
     return '<div class="corpse'+(c.tried?' done '+c.result:'')+'" data-u="'+c.id+'"><div><div class="u-head">'+ico(c.base,c.rankI,c)+'<div class="u-id"><div class="u-top"><span class="rk r'+c.rankI+'">'+RANKS[c.rankI]+'</span><span class="u-tag">'+ROLES[c.role].label+(c.armed?' &middot; Armed':'')+(c.boss?' &middot; Boss':'')+(c.elite?' &middot; Elite':'')+'</span></div>'
-     +'<div class="u-name" style="'+(c.elite?'color:var(--gold)':'')+'">'+c.name+'</div><div class="u-sub num">Lv '+c.lvl+masteryTag(c.base)
+     +'<div class="u-name" style="'+(c.elite?'color:var(--gold)':'')+'">'+c.name+'</div><div class="u-sub num">Lv '+c.lvl+masteryTag(c.base)+(LINES_ON&&lineN(c.base)?' &middot; <span class="line-t">'+lineTxt(c.base)+'</span>':'')
        +(c.aff?' &middot; <span class="aff" title="A raised elite keeps one of these as a trait">'
          +c.aff.map(a=>AFFIX[a].name===TRAITS[AFFIX[a].trait].name?'keeps '+AFFIX[a].name:AFFIX[a].name+' &rarr; '+TRAITS[AFFIX[a].trait].name).join(', ')+'</span>':'')
        +(c.free?' &middot; <span class="free-t">Straggler: free, +'+STRAGGLER_BONUS+'%</span>':'')+condHTML(c)+'</div></div></div></div>'+right+'</div>';
@@ -18637,6 +18720,7 @@ const ACTIONS={
   gcall:k=>{ const o=callGodOmen(k||null); ui.msg=o?{mk:1,m:'Your god calls tomorrow\'s omen: '+OMENS[o].name+'.',c:'ok'}:null; },
   gward:()=>{ const o=wardOmen(); ui.msg=o?{mk:1,m:'You ward off tomorrow\'s '+OMENS[o].name+'.',c:'ok'}:null; },
   form:k=>{ if(takeForm(k)) ui.msg={mk:1,m:'You take the form of the '+FORMS[k].name+'.',c:'ok'}; },
+  retire:k=>{ const m=findMinion(+k); if(!m) return; if(ui.confirm!=='retire'+k){ ui.confirm='retire'+k; return; } ui.confirm=null; const n=m.nick; if(retire(+k)) ui.msg={mk:1,m:n+' is retired into the line of '+lineKind(m)+'.',c:'ok'}; },
   wsslot:k=>{ wsSt().s=k; },
   wspick:k=>{ const W=wsSt(), s=W.s||'fr';
     if(W.r!=null){ const m=consAll().find(x=>x.uid===W.r); if(m&&replacePart(m.uid,s,k)) ui.msg={mk:1,m:m.nick+' takes the new part.',c:'ok'}; else ui.msg={mk:1,m:'That part cannot go in now.',c:'bad'}; return; }
@@ -18759,7 +18843,7 @@ const ACTIONS={
 function settled(){ sgTipHide(); if(S&&S.mode==='town') cmdSync(); checkTitles(); try{ loreCheck(); }catch(e){} render(); }   // after an action: award titles and lore passages, then draw
 // the vow warning (game-pantheon.js): the first press says what breaks; the next one goes ahead (ui.vowOk for the rest of the day)
 function vowAsk(k){ if(!vowWarn(k)||ui.vowOk===k+S.day) return false; ui.vowOk=k+S.day; ui.msg={m:k==='raise'?'Raising another body breaks your vow to Morrow (no more than '+MORROW_RAISE+' in a run). Press again to raise anyway.':'Selling a trophy breaks your vow to Ulm. Press again to sell anyway.',c:'bad'}; return true; }
-const CONFIRM_ACTS=['titleslot','titlenew','ngmode','ngstep','ascpick','carrypick','release','respec','cross','ending','hforge','newgame','ngcode','plogclr','ngp','ngppick','skreset','sellitem','discard','slotsave','slotload','slotdel','loadcode','junk','loadfile','fuse','sjunk','bakload','swear','renounce','selltier','salvtier','repair','losave','phylshatter'];   // two-press actions: a click on these keeps the pending confirm
+const CONFIRM_ACTS=['titleslot','titlenew','ngmode','ngstep','ascpick','carrypick','release','respec','cross','ending','hforge','newgame','ngcode','plogclr','ngp','ngppick','skreset','sellitem','discard','slotsave','slotload','slotdel','loadcode','junk','loadfile','fuse','sjunk','bakload','swear','renounce','selltier','salvtier','repair','losave','phylshatter','retire'];   // two-press actions: a click on these keeps the pending confirm
 document.addEventListener('click',e=>{
   MUSIC.armed=true;
   const b=e.target.closest('[data-a]'); if(!b||b.disabled) return;

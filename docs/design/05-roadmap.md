@@ -41,7 +41,7 @@ substantial feature or rework; small fixes ride along inside one. Rounds name th
 | R20 | Villages of the living: trade, tribute and fear | Shipped (#46, PR B) | G29 | R5 | L | [spec](rounds/R20-villages-of-the-living.md) |
 | R21 | The phylactery: corruption and the hero's transformation | Shipped (#49, PR B) | G30 | | L | [spec](rounds/R21-the-phylactery.md) |
 | R22 | The bone workshop: constructs built from parts | Shipped (#51, PR B) | G31 | R4 helps | L | [spec](rounds/R22-the-bone-workshop.md) |
-| R23 | Bloodlines and the grave garden | P4 | G32 | R5 | L | [spec](rounds/R23-bloodlines-and-the-grave-garden.md) |
+| R23 | Bloodlines and the grave garden | PR A shipped (#52); PR B next | G32 | R5 | L | [spec](rounds/R23-bloodlines-and-the-grave-garden.md) |
 | R24 | Apprentices: a school of the Ledger | P4 | G33 | R5 | L | [spec](rounds/R24-apprentices.md) |
 | R25 | Seasons and weather | P4 | G34 | | L | [spec](rounds/R25-seasons-and-weather.md) |
 | R26 | Spirits and soulbinding | P4 | G35 | R1 | L | [spec](rounds/R26-spirits-and-soulbinding.md) |
@@ -49,6 +49,7 @@ substantial feature or rework; small fixes ride along inside one. Rounds name th
 | R28 | Scars: what death leaves on the hero | P4 | G37 | | L | [spec](rounds/R28-scars.md) |
 | R29 | The crypt beneath: tomb robbers and a dungeon to defend | P4 | G38 | R5 | XL | [spec](rounds/R29-the-crypt-beneath.md) |
 | R30 | Necromantic research: a tree that ties everything | P4 | G39 | R5 | L | [spec](rounds/R30-necromantic-research.md) |
+| R31 | Full balance pass, after every round is built | P1 | B1 and the bands in 04-balance | R1-R30 | L | below |
 
 The order is a recommendation, not a queue: pick the highest round whose needs are met, unless a later one fixes
 something that hurts more right now.
@@ -445,6 +446,14 @@ earlier than their phase when their needs are met.
 ### R30. Necromantic research: a tree that ties everything
 **Full spec**: [R30-necromantic-research.md](rounds/R30-necromantic-research.md). **Closes** G39. Research points from study and discovery buy nodes in four branches; every node names the two systems it ties; kept through New Game+.
 
+
+### R31. Full balance pass, after every round is built
+Mehmet's call (2026-11-28): balance once, after R23-R30 ship, instead of retuning round by round. Until then each round
+keeps its sanity check (its feature on and off, within about a point) and its off-switch, and no round retunes gate,
+siege or expedition difficulty. Scope, from the 2026-11-28 review: `market` clears 95% against the ~85% target; the
+`full` bot sits below `market` where it should be 1-3 points above; sieges and expeditions are held above their bands;
+the later siege tiers and the Purge are held 97-100%; fights still end in one blow (alpha-strike), so foe multipliers
+move little until that changes. Update B1 in 04-balance section 4.4 (it still says 91%) as part of the pass.
 ---
 
 ## Ride-alongs

@@ -224,6 +224,9 @@ link between existing ones)
   core, wings, crown) and *Eternal Machine*.
 - **G32. A fallen minion's line ends.** The Memorial remembers names, but nothing of what a minion was carries into the
   next raise of its kind; raising is only a dice roll, never a slow craft. (Memorial, raising, Embalmery.) R23.
+  **Partly closed by R23 PR A**: Elder or older minions that fall (or are retired at the Charnel Yard, counted twice)
+  become ancestors of their kind's line; minions raised later inherit stats, ancestors' traits, a level and the mark.
+  The grave garden and grafting come in PR B.
 - **G33. The keeper does everything personally.** No one but the hero (and a raid squad) works; no succession for the
   book. (Late game, endings, town.) R24.
 - **G34. The year is flat.** 100 days with no seasons; omens are the only daily variation and are unconnected to time.

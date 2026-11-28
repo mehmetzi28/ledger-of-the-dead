@@ -175,7 +175,7 @@ function bestiaryHTML(){
       const rolls=e.boss?'2 rolls (100% and 60%)':'28% per kill';
       h+='<button class="bes-row" data-a="bes" data-k="'+e.name+'" aria-expanded="'+open+'">'+ico(e.name,di,{boss:e.boss,role:e.role,secret:e.secret})
         +'<div><div class="u-name">'+e.name+'</div><div class="u-sub">'+ROLES[e.role].label+(isArmed(e.name)?' &middot; Gear-bearer':'')+' &middot; '
-        +(isStudied?rolls:'Kills '+k+'/'+KNOW_AT+' &middot; drops unknown')+'</div>'+masteryLine(e.name)+'</div><span class="u-tag">'
+        +(isStudied?rolls:'Kills '+k+'/'+KNOW_AT+' &middot; drops unknown')+'</div>'+masteryLine(e.name)+(lineN(e.name)?'<div class="u-sub">'+lineTxt(e.name)+'</div>':'')+'</div><span class="u-tag">'
         +(open?'Hide':(isStudied?'Drops':'Study'))+'</span></button>';
       if(!open) return;
       h+=besExtra(e.boss?'b:'+e.name:e.name, e.boss?GATE_ABIL[di]:null);
@@ -200,7 +200,7 @@ function bestiaryHTML(){
     h+='<button class="bes-row" data-a="bes" data-k="'+e.name+'" aria-expanded="'+open+'">'+ico(e.name,5,{boss:e.boss,role:e.boss?'reaper':e.role})
       +'<div><div class="u-name">'+e.name+'</div><div class="u-sub">'
       +(e.boss?'Warden':ROLES[e.role].label+(isArmed(e.name)?' &middot; Gear-bearer':''))+' &middot; '+(isStudied?'Studied':'Kills '+k+'/'+KNOW_AT)
-      +'</div>'+masteryLine(e.name)+'</div><span class="u-tag">'+(open?'Hide':'Open')+'</span></button>';
+      +'</div>'+masteryLine(e.name)+(lineN(e.name)?'<div class="u-sub">'+lineTxt(e.name)+'</div>':'')+'</div><span class="u-tag">'+(open?'Hide':'Open')+'</span></button>';
     if(!open) return;
     h+=besExtra(e.boss?'b:'+e.name:'t:'+e.name, e.boss?GATE_ABIL[TW_BOSS.indexOf(e.name)%GATE_ABIL.length]:null);
     if(isStudied){
