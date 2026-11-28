@@ -541,13 +541,14 @@ function bldExtra(k){
 function consCxHTML(){
   return '<p class="group-h">Constructs</p>'+cxP('The Bone Workshop (Crypt level 2) sews a construct from four slots. The frame gives its role and HP, and its gate sets the tier. The arms give its attack (a striker\'s arms strike with its gate\'s damage). The head gives its kind\'s kit as a full echo and a trait for its role: a vanguard\'s Stalwart, a striker\'s Vicious, a mender\'s Warded, a reaper\'s Wrathful, a hexer\'s Hexing. The core is a spare boss heart (+'+b100(CONS_HEART)+'% HP and attack, +'+b100(CONS_HEART_SB)+'% from a secret master), a Soul core ('+CONS_SOUL_DUST+' bone dust: a Soul once a room when it kills) or a Rift core ('+CONS_SHARD+' shards: +'+b100(CONS_SHARD_K)+'% attack, +'+b100(CONS_SHARD_RIFT)+'% in the Rift). Parts below the frame\'s gate cost '+b100(CONS_LOW)+'% a step.')
    +cxP('Parts are sewn from '+CONS_TROPHIES+' trophies of one kind, or cut from a body kept in the Embalmery. Building costs '+CONS_GOLD+' gold and '+CONS_DUST+' bone dust a tier, and a watch. A construct levels and evolves like any minion but can never be fused. It never shatters: it breaks, and after a day the Workshop repairs it for '+CONS_REPAIR_G+' gold and '+CONS_REPAIR_D+' dust a tier. A part can be replaced in town for '+CONS_REPLACE+' gold a tier; the old part is lost.')
+   +cxP('Each stage of evolution opens a fifth slot, filled in town like a replaced part:')+cxList(CONS_EVO_IDS.map(k=>cxRow(CONS_SLOT_NAME[k],evoRule(k),STAGES[CONS_EVO[k]].trim())))
    +(consOpen()?cxP('You keep '+consN()+' of '+consCap()+' constructs.'):'');
 }
 function wsSt(){ ui.ws=ui.ws&&typeof ui.ws==='object'?ui.ws:{s:'fr'}; return ui.ws; }
 function wsPickHTML(){   // what can go in the slot picked now: parts, or cores
   const W=wsSt(), s=W.s||'fr', rep=W.r!=null;
-  if(s==='co'){ const o=coreOpts(); return o.length?o.map(([k,n])=>'<button class="btn small'+(W.co===k&&!rep?' primary':'')+'" data-a="wspick" data-k="'+k+'">'+(k==='soul'?'Soul core &middot; '+dust(CONS_SOUL_DUST):k==='shard'?'Rift core &middot; '+CONS_SHARD+' shards':n)+'</button>').join(''):'<span class="u-sub">No core at hand. A core is a spare boss heart, '+CONS_SOUL_DUST+' bone dust or '+CONS_SHARD+' Rift shards.</span>'; }
-  const K=partKinds(); return K.length?K.map(k=>{ const I=kindInfo(k); return '<button class="btn small'+(W[s]===k&&!rep?' primary':'')+'" data-a="wspick" data-k="'+k+'" title="'+ROLES[I.role].label+' &middot; '+DUNGEONS[Math.min(I.g,DUNGEONS.length-1)].name+'">'+k+' &times;'+partsOf(k)+'</button>'; }).join(''):'<span class="u-sub">No parts yet. Sew them from trophies or cut them from kept bodies.</span>';
+  if(s==='co'||s==='c2'){ const o=coreOpts(); return o.length?o.map(([k,n])=>'<button class="btn small'+(W.co===k&&!rep?' primary':'')+'" data-a="wspick" data-k="'+k+'">'+(k==='soul'?'Soul core &middot; '+dust(CONS_SOUL_DUST):k==='shard'?'Rift core &middot; '+CONS_SHARD+' shards':n)+'</button>').join(''):'<span class="u-sub">No core at hand. A core is a spare boss heart, '+CONS_SOUL_DUST+' bone dust or '+CONS_SHARD+' Rift shards.</span>'; }
+  const K=partKinds().filter(k=>s!=='pl'||kindInfo(k).role==='vanguard'); return K.length?K.map(k=>{ const I=kindInfo(k); return '<button class="btn small'+(W[s]===k&&!rep?' primary':'')+'" data-a="wspick" data-k="'+k+'" title="'+ROLES[I.role].label+' &middot; '+DUNGEONS[Math.min(I.g,DUNGEONS.length-1)].name+'">'+k+' &times;'+partsOf(k)+'</button>'; }).join(''):'<span class="u-sub">No parts yet. Sew them from trophies or cut them from kept bodies.</span>';
 }
 function wsPreviewHTML(c){
   const m=consPreview(c), p=consCost(c), kits=consKits(m).map(k=>KITS[k]?KITS[k].name:k), why=consWhy(c), T=consTier(c);
@@ -565,14 +566,16 @@ function wsHTML(){
   if(sw.length) h+='<p class="u-sub">Sew a part from '+partTrophies()+' trophies:</p><div class="btns">'+sw.map(n=>'<button class="btn small" data-a="wssew" data-k="'+n+'">'+n+'</button>').join('')+'</div>';
   if(body.length) h+='<p class="u-sub">Cut a kept body into '+(hasSpec('workshop',3,'b')?'two parts':'a part')+':</p><div class="btns">'+body.map(([x,i])=>'<button class="btn small" data-a="wscut" data-k="'+i+'">'+x.c.name+'</button>').join('')+'</div>';
   if(rep){ const T=consTier(rep.cons), g=CONS_REPLACE*((T?T.t:0)+1); h+='<p class="q-note">Replacing a part of '+rep.nick+'. The old part is lost. Pick the slot, then the new part. Cost: '+gold(g)+'</p>'; }
-  h+='<div class="btns">'+slots.map(s=>{ const v=rep?rep.cons[s]:W[s]; return '<button class="btn small'+(W.s===s?' primary':'')+'" data-a="wsslot" data-k="'+s+'">'+CONS_SLOT_NAME[s]+': '+(v?(s==='co'?coreName(v):s==='fr'?v+' ('+ROLES[kindInfo(v).role].label+')':v):'empty')+'</button>'; }).join('')+(rep?'<button class="btn small" data-a="wsrep" data-k="">Done</button>':'')+'</div>';
+  const shown=rep?slots.concat(CONS_EVO_IDS):slots;
+  h+='<div class="btns">'+shown.map(s=>{ const v=rep?rep.cons[s]:W[s], lock=rep&&CONS_EVO[s]&&!evoOpen(rep,s); if(lock) return '<button class="btn small" disabled title="'+evoRule(s)+'">'+CONS_SLOT_NAME[s]+': at '+STAGES[CONS_EVO[s]].trim()+'</button>'; return '<button class="btn small'+(W.s===s?' primary':'')+'" data-a="wsslot" data-k="'+s+'"'+(CONS_EVO[s]?' title="'+evoRule(s)+'"':'')+'>'+CONS_SLOT_NAME[s]+': '+(v?(s==='co'||s==='c2'?coreName(v):s==='fr'?v+' ('+ROLES[kindInfo(v).role].label+')':v):'empty')+'</button>'; }).join('')+(rep?'<button class="btn small" data-a="wsrep" data-k="">Done</button>':'')+'</div>';
+  if(rep&&CONS_EVO[W.s]) h+='<p class="u-sub">'+evoRule(W.s)+'</p>';
   h+='<div class="btns">'+wsPickHTML()+'</div>';
   if(!rep&&W.fr&&W.ar&&W.hd) h+=wsPreviewHTML({fr:W.fr,ar:W.ar,hd:W.hd,co:W.co||'',h2:W.h2});
   const own=consAll();
   if(own.length) h+='<p class="group-h">Constructs '+own.filter(m=>!m.broken).length+'/'+consCap()+'</p>'+own.map(m=>{ const c=m.broken!=null?consRepairCost(m):null, rd=m.broken!=null&&consRepairReady(m);
     return '<div class="b-row"><span>'+m.nick+' &middot; '+m.name+' &middot; Lv '+m.lvl+'</span>'
      +(m.broken!=null?'<button class="btn small" data-a="wsfix" data-k="'+m.uid+'"'+(rd&&S.gold>=c.g&&(S.dust||0)>=c.d?'':' disabled')+'>'+(rd?'Repair'+(c.g?' &middot; '+gold(c.g)+' + '+dust(c.d):' &middot; free'):'Broken: it can be mended tomorrow')+'</button>'
-      :'<button class="btn small" data-a="wsrep" data-k="'+m.uid+'">Replace a part</button>')+'<span class="u-sub">'+[m.cons.fr,m.cons.ar,m.cons.hd].concat(m.cons.h2?[m.cons.h2]:[]).join(' / ')+' &middot; '+coreName(m.cons.co)+'</span></div>'; }).join('');
+      :'<button class="btn small" data-a="wsrep" data-k="'+m.uid+'">Replace a part</button>')+'<span class="u-sub">'+[m.cons.fr,m.cons.ar,m.cons.hd].concat(m.cons.h2?[m.cons.h2]:[]).join(' / ')+' &middot; '+coreName(m.cons.co)+CONS_EVO_IDS.filter(k=>m.cons[k]).map(k=>' &middot; '+CONS_SLOT_NAME[k]+': '+(k==='c2'?coreName(m.cons[k]):m.cons[k])).join('')+'</span></div>'; }).join('');
   return h;
 }
 function raiseChanceEmb(c){ EMB_RAISING=true; try{ return raiseChance(Object.assign({},c,hasSpec('embalm',5,'b')?{lvl:Math.min(S.player.lvl+2,c.lvl+3)}:{})); } finally{ EMB_RAISING=false; } }

@@ -505,7 +505,11 @@ levels and evolves, can never be fused, sold at the Grave Market, staked, fed to
 never shatters: it **breaks** (`S.broken`) and is repaired after a day (300 gold and 5 dust a tier, half at L2, free and
 at once with *Living Steel*). A part can be replaced in town (500 gold a tier, the old part lost); *Masterwork* allows a
 second head. The Workshop keeps 1/2/3 constructs at L1/2/5 (broken ones count); L4 gives +10% max HP, and its siege
-perk +10% max HP on the wall. Four titles (First Stitch, Patchwork Army, Heart of a King, Every Gate in One).
+perk +10% max HP on the wall. **Evolution slots** (R22 PR B): each stage opens a fifth slot, filled in town like a
+replaced part: Greater a **plate** (a vanguard part: 10% less damage taken, 15% if its gate is the frame's or deeper),
+Elder a **second core** (its gift added to the first), Ancient **wings** (any part: once a room, falling under 40% HP in
+the front row, it flies to the back row) and Eternal a **crown** (any part: the head's kit echoes at 30% on the minions
+beside it in the army). Five titles (First Stitch, Patchwork Army, Heart of a King, Every Gate in One, Eternal Machine).
 
 **Vane Abbey, the seventh gate** (`ABBEY`=6, rank SS, src/game-abbey.js, R3 PR A). Its card shows once the Throne of Ash
 falls, as a sealed door with two key slots (`ABBEY_KEYS`): the deep route (Throne cleared, Tower floor `ABBEY_TOWER` 90,
