@@ -4330,3 +4330,21 @@ TR_RX.unshift([/^Not enough parts of (.+?)\.?$/,"$1 parçası yetmiyor."],
 ].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
 TR_RX.unshift([/^(Plate|Second core|Wings|Crown): at (Greater|Elder|Ancient|Eternal)$/,"{t1}: {t2} aşamada"],
  [/^(.+) takes wing to the back row\.?$/,"$1 kanatlanıp arka sıraya geçiyor."]);
+// R23 PR A: bloodlines and retirement
+[["Bloodlines","Soy hatları"],["Retirement","Emeklilik"],["Retire","Emekliye ayır"],["No line yet","Henüz soy hattı yok"],["retired","emekli"],
+ ["Dynasty","Hanedan"],["Grow a line of eight ancestors.","Sekiz atalık bir soy hattı büyüt."],["Honorable Discharge","Şerefli Terhis"],["Retire ten minions.","On minyonu emekliye ayır."],
+ ["An Elder or older minion that falls adds an ancestor to its kind's line. Every minion of that kind raised later inherits from the line: more strength, and in time its ancestors' traits. With the Charnel Yard you can retire an Elder you have outgrown: it goes to the Memorial with a headstone and counts twice in its line.",
+  "Düşen Kadim ya da daha yaşlı bir minyon, türünün soy hattına bir ata ekler. O türden sonradan diriltilen her minyon hattan miras alır: daha fazla güç ve zamanla atalarının özellikleri. Ceset Avlusu ile büyüdüğün bir Kadim'i emekliye ayırabilirsin: bir mezar taşıyla Anıt'a gider ve hattında iki kez sayılır."],
+ ["An Elder or older minion that falls adds an ancestor to its kind's line (at most 8). A minion of that kind raised later inherits from the line as it stands: 1: +3%, 2: +6%, 3: +9%, 5: +12%, 8: +15% to every stat; from 2 ancestors a 25% chance (50% from 3, sure from 5) to rise with an ancestor's trait instead of a random one; from 5 a level higher; at 8 its Elder mark comes from an ancestor without a choice.",
+  "Düşen Kadim ya da daha yaşlı bir minyon, türünün soy hattına bir ata ekler (en çok 8). O türden sonradan diriltilen bir minyon hattan o anki haliyle miras alır: her niteliğe 1: +%3, 2: +%6, 3: +%9, 5: +%12, 8: +%15; 2 atadan itibaren rastgele biri yerine bir atanın özelliğiyle kalkma şansı %25 (3'ten %50, 5'ten kesin); 5'ten bir seviye yüksek; 8'de Kadim işareti seçim yapılmadan bir atadan gelir."],
+ ["At the Charnel Yard an Elder or older minion can be retired: it leaves for good, goes to the Memorial with a headstone at no cost, and counts twice in its line.",
+  "Ceset Avlusu'nda Kadim ya da daha yaşlı bir minyon emekliye ayrılabilir: sonsuza dek ayrılır, bedelsiz bir mezar taşıyla Anıt'a gider ve hattında iki kez sayılır."],
+ ["Retire an Elder or older minion: it leaves for the Memorial with a headstone and counts twice in its line.","Kadim ya da daha yaşlı bir minyonu emekliye ayır: bir mezar taşıyla Anıt'a gider ve hattında iki kez sayılır."]
+].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
+TR_RX.unshift([/^Line of (.+): (\d+) ancestors?, \+(\d+)%$/,"$1 soy hattı: $2 ata, +%$3"],
+ [/^Line of (.+): (\d+) ancestors?, \+(\d+)% → (\d+)$/,"$1 soy hattı: $2 ata, +%$3 → $4"],
+ [/^No line yet → (\d+)$/,"Henüz soy hattı yok → $1"],
+ [/^Confirm: retire (.+)$/,"Onayla: $1 emekliye ayrılsın"],
+ [/^(.+) is retired into the line of (.+)\.?$/,"$1, $2 soy hattına emekli olarak katılıyor."],
+ [/^(.+) rises from a line of (\d+), with an ancestor's (.+?)\.?$/,"$1 $2 atalık bir soydan kalkıyor, bir atanın {t3} özelliğiyle."],
+ [/^(.+) rises from a line of (\d+)\.?$/,"$1 $2 atalık bir soydan kalkıyor."]);

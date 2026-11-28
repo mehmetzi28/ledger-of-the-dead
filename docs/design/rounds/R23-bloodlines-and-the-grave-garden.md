@@ -96,3 +96,23 @@ vanguard bodies.
 
 - **Lines snowball one kind**: +15% cap; the line helps raising, not fusion stacking.
 - **Too many town chores**: the garden auto-replants the last choice if the player wants ("keep planting").
+
+## As built
+
+### PR A: bloodlines and retirement
+- **Lines** (`src/game-lines.js`, `S.lines={kind:[{n,d,st,t?,mk?,kl?,dbl?}]}`): `lineAdd` from `memorialize` for an Elder or
+  older minion (not thralls, constructs or the knight): its name, its latest trait (the one evolution gave it; the spec's
+  "highest" has no ranking to read), its first mark, its kills. The line holds 8 counted ancestors; past that the oldest
+  single goes first.
+- **Inheritance** (`lineRise` in `tryRaise`, so every raise path): `m.lin` = the line's count at the raise; `lineK` in
+  extraMul (+3/6/9/9/12/12/12/15% for 1-8); a 25% (2), 50% (3-4) or sure (5+) chance to replace the first trait with an
+  ancestor's; a level more from 5 (never past the hero's level + 2); `lineMark` in checkEvolve gives the Elder mark from
+  an ancestor at 8. A raise event names the line.
+- **Retirement** (`retire`, the Charnel Yard's card, two presses): Elder or older, not locked or on the wall; the
+  ancestor counts twice, the Memorial entry gets `ret` and a free headstone (`hs` 1).
+- **UI**: the line on the bestiary row and the raise card ("Line of Tunnel Rat: 3 ancestors, +9%"), the Yard's retire
+  list (with what the line would become), the Codex's Bloodlines and Retirement sections on the Kits page with every
+  line you hold, the tip. Turkish.
+- **Titles**: *Dynasty*, *Honorable Discharge* (244 in all).
+- **Bots**: see 04-balance; `"off":["lines"]`.
+- **Tests**: `tests/groups/98-lines.js` (4 tests); 1012 in all.

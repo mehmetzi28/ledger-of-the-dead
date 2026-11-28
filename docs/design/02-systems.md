@@ -511,6 +511,15 @@ Elder a **second core** (its gift added to the first), Ancient **wings** (any pa
 the front row, it flies to the back row) and Eternal a **crown** (any part: the head's kit echoes at 30% on the minions
 beside it in the army). Five titles (First Stitch, Patchwork Army, Heart of a King, Every Gate in One, Eternal Machine).
 
+**Bloodlines and retirement** (R23 PR A, `src/game-lines.js`): each kind of foe keeps a line (`S.lines`, at most 8
+ancestors). An Elder or older minion that falls (memorialize) adds an ancestor: its name, its latest trait, its first
+mark, its kills. One retired at the Charnel Yard (two presses) leaves for the Memorial with a free headstone and counts
+twice. A minion raised later (any raise: gates, the Embalmery, the valley) inherits from the line as it stands
+(`m.lin`): +3/6/9/12/15% to every stat at 1/2/3/5/8 ancestors, a 25%/50%/sure chance (2/3/5) to rise with an
+ancestor's trait instead of a random one, a level more from 5, and at 8 its Elder mark from an ancestor without a
+choice. The bestiary and the raise card show the line. Titles *Dynasty* (a line of 8) and *Honorable Discharge*
+(retire 10).
+
 **Vane Abbey, the seventh gate** (`ABBEY`=6, rank SS, src/game-abbey.js, R3 PR A). Its card shows once the Throne of Ash
 falls, as a sealed door with two key slots (`ABBEY_KEYS`): the deep route (Throne cleared, Tower floor `ABBEY_TOWER` 90,
 `ABBEY_PAGES` 20 torn pages) or the secret route (Throne cleared, all six secret masters slain). Either key opens it for
