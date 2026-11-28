@@ -83,7 +83,7 @@ const ACTIONS={
   wscut:k=>{ const x=(S.embalm||[])[+k], n=x&&x.c&&x.c.base; if(cutPart(+k)) ui.msg={mk:1,m:'The kept body is cut into parts: '+n+'.',c:'ok'}; },
   wsbuild:()=>{ const W=wsSt(), m=buildCons({fr:W.fr,ar:W.ar,hd:W.hd,co:W.co||'',h2:W.h2||undefined}); if(m){ ui.ws={s:'fr'}; ui.msg={mk:1,m:m.nick+' stands up in the Workshop.',c:'ok'}; } },
   wsfix:k=>{ const m=(S.broken||[]).find(x=>x.uid===+k); if(repairCons(+k)) ui.msg={mk:1,m:m.nick+' is mended.',c:'ok'}; else ui.msg={mk:1,m:'Not now: the gold, the dust or a place for it is missing.',c:'bad'}; },
-  wsrep:k=>{ const W=wsSt(); if(k===''||W.r===+k) delete W.r; else { W.r=+k; W.s='hd'; } },
+  wsrep:k=>{ const W=wsSt(); if(k===''||W.r===+k){ delete W.r; W.s='fr'; } else { W.r=+k; const m=consAll().find(x=>x.uid===+k); W.s=(m&&CONS_EVO_IDS.find(e=>evoOpen(m,e)&&!m.cons[e]))||'hd'; } },
   phylbind:k=>{ if(phylBind(k)) ui.msg={mk:1,m:'Your soul is bound into '+VESSELS[k].name+'.',c:'ok'}; },
   phylshatter:()=>{ if(ui.confirm!=='shatter'){ ui.confirm='shatter'; return; } ui.confirm=null; ui.msg=phylShatter()?{mk:1,m:'The phylactery is shattered. You are mortal again.',c:'ok'}:null; },
   hunger:k=>{ const m=hungerAnswer(k==='feed'); ui.msg=m?{mk:1,m,c:k==='feed'?'bad':'ok'}:null; },

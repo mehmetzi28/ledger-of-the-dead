@@ -1,7 +1,7 @@
 // The Bone Workshop, R22 PR A (src/game-workshop.js, src/ui-codex.js): parts sewn from trophies or cut from kept bodies,
 // four slots, cores, the build, breaking instead of shattering, repairs, replacing a part, the specializations, the save.
 (function(){
-const {test,ok,eq,fresh,arena,foe,renderAll,invariants,canon}=window.LOTD_T;
+const {test,ok,eq,fresh,arena,foe,mkMinion,renderAll,invariants,canon}=window.LOTD_T;
 const tr=s=>{ VIEW.lang='tr'; try{ return trText(s); } finally { VIEW.lang='en'; } };
 const shop=(lv)=>{ fresh(30); S.mode='town'; S.run=null; S.watches=WATCHES; S.gold=1e6; S.dust=1e4; S.notices=[]; S.build=Object.assign({},S.build,{crypt:2,workshop:lv==null?1:lv}); S.parts={}; S.broken=[]; S.spec={}; return S; };
 const D={fr:'Grave Beetle',ar:'Tunnel Rat',hd:'Bog Witch',co:'soul'};
@@ -71,5 +71,19 @@ test('Save: parts, constructs and the broken survive; bad data is cleaned; off s
   const b={army:[{cons:{fr:'Nope'},lvl:1}],reserve:[],parts:{'Nope':3,'Tunnel Rat':'2'},broken:[{cons:D,lvl:3,role:'vanguard',broken:'x'},5,{lvl:2}]}; consFix(b); ok(!b.army[0].cons); eq(canon(b.parts),canon({'Tunnel Rat':2})); eq(b.broken.length,1); eq(b.broken[0].broken,0);
   const c={army:[],reserve:[]}; consFix(c); ok(!('parts' in c)&&!('broken' in c),'only what is there');
   CONS_ON=false; ok(!consOpen()); CONS_ON=true;
+});
+test('Evolution slots: Greater opens the plate (a vanguard part), Elder a second core, Ancient wings, Eternal a crown',()=>{
+  shop(); stock(); const m=buildCons(D); kit('Grave Beetle'); kit('Tunnel Rat',3); ok(!replacePart(m.uid,'pl','Grave Beetle'),'not yet Greater');
+  m.stage=1; ok(!replacePart(m.uid,'pl','Tunnel Rat'),'a plate is a vanguard part'); const g0=S.gold; ok(replacePart(m.uid,'pl','Grave Beetle')); eq(S.gold,g0-CONS_REPLACE); eq(T_('evoSlots'),1);
+  eq(consDr(m,1000),Math.round(1000*(1-CONS_PLATE_MATCH)),'a plate of the frame\'s gate'); m.cons.pl='Skeleton Guard'; eq(consDr(m,1000),Math.round(1000*(1-CONS_PLATE_MATCH))); m.cons.pl='Grave Beetle'; m.cons.fr='Skeleton Guard'; eq(consDr(m,1000),Math.round(1000*(1-CONS_PLATE))); m.cons.fr=D.fr;
+  ok(!replacePart(m.uid,'c2','soul'),'not yet Elder'); m.stage=2; S.trophies={'b:The Crypt Warden':1}; ok(replacePart(m.uid,'c2','heart:The Crypt Warden')); eq(consK(m,'atk'),1+CONS_HEART,'the heart in the second core');
+  S.run={room:3,log:[]}; S.player.souls=0; consKill(m); S.run=null;
+  m.stage=3; ok(replacePart(m.uid,'wg','Tunnel Rat')); const r=arena([foe({hp:1e6})]); S.army=[m]; m.row='f'; ok(rowOf(m)==='f'); m.hp=m.maxHp; hurtAlly(m,Math.round(m.maxHp*.9)); eq(rowOf(m),'b','wings: to the back row'); m.hp=m.maxHp; consRoom(); eq(rowOf(m),'f','a new room');
+  S.mode='town'; S.run=null; m.stage=4; ok(replacePart(m.uid,'cr','Tunnel Rat')); eq(T_('consFull'),1); const a=mkMinion({role:'striker'}), b=mkMinion({role:'striker'}); S.army=[a,m,b]; const k=KIT_OF[D.hd];
+  eq(echoV(a,k),CONS_CROWN,'the crown, beside it'); eq(echoV(b,k),CONS_CROWN); ok(echoKits(a).includes(k)); S.army=[a,b,m]; eq(echoV(a,k),0,'not beside it'); eq(echoV(m,k),1,'its own head in full');
+  const j={army:[JSON.parse(JSON.stringify(m))],reserve:[]}; j.army[0].cons.pl='Tunnel Rat'; consFix(j); ok(!j.army[0].cons.pl,'a plate must be a vanguard part'); eq(j.army[0].cons.cr,'Tunnel Rat');
+  ui.tab='town'; ui.bsel='workshop'; ACTIONS.wsrep(String(m.uid)); const h=renderAll('evolution slots'); ok(h.includes('Plate')&&h.includes('Crown'));
+  for(const x of ['Plate','Second core','Wings','Crown','Eternal Machine',evoRule('pl'),evoRule('wg')]) ok(tr(x)!==x,'Turkish: '+x);
+  invariants();
 });
 })();

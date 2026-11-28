@@ -4320,3 +4320,13 @@ TR_RX.unshift([/^Not enough parts of (.+?)\.?$/,"$1 parçası yetmiyor."],
  [/^You keep (\d+) of (\d+) constructs\.?$/,"$2 yapıttan $1 tanesi sende."],
  [/^(\d+) constructs$/,"$1 yapıt"],
  [/^The Workshop keeps (\d+) constructs? at once\.?$/,"Atölye aynı anda $1 yapıt tutar."]);
+// R22 PR B: the evolution slots
+[["Plate","Zırh plakası"],["Second core","İkinci çekirdek"],["Wings","Kanatlar"],["Crown","Taç"],["Eternal Machine","Ebedi Makine"],["Fill a construct's plate, second core, wings and crown.","Bir yapıtın zırh plakasını, ikinci çekirdeğini, kanatlarını ve tacını doldur."],
+ ["Plate (Greater): a vanguard part; 10% less damage taken, 15% if its gate is the frame's or deeper.","Zırh plakası (Büyük): bir öncü parçası; alınan hasar %10 azalır, kapısı gövdeninkiyle aynı ya da daha derinse %15."],
+ ["Second core (Elder): another core, its gift added to the first.","İkinci çekirdek (Kadim): bir çekirdek daha, armağanı ilkine eklenir."],
+ ["Wings (Ancient): any part; once a room, a construct in the front row that falls under 40% HP flies to the back row.","Kanatlar (Eski): herhangi bir parça; odada bir kez, ön sırada Canı %40'ın altına düşen yapıt arka sıraya uçar."],
+ ["Crown (Eternal): any part; the head's kit echoes on the minions beside it in the army at 30%.","Taç (Ebedi): herhangi bir parça; kafanın hüneri ordudaki yanındaki minyonlarda %30 güçle yankılanır."],
+ ["Each stage of evolution opens a fifth slot, filled in town like a replaced part:","Her evrim aşaması beşinci bir yuva açar; kasabada değiştirilen bir parça gibi doldurulur:"]
+].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
+TR_RX.unshift([/^(Plate|Second core|Wings|Crown): at (Greater|Elder|Ancient|Eternal)$/,"{t1}: {t2} aşamada"],
+ [/^(.+) takes wing to the back row\.?$/,"$1 kanatlanıp arka sıraya geçiyor."]);

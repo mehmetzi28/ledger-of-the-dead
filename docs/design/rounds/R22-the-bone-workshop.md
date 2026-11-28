@@ -121,3 +121,18 @@ is available.
 - **Titles**: First Stitch, Patchwork Army, Heart of a King, Every Gate in One (Eternal Machine comes with PR B).
 - **Bots**: see 04-balance; `"off":["constructs"]`.
 - **Tests**: `tests/groups/98-workshop.js` (8 tests); 1007 in all.
+
+### PR B: the evolution slots and Eternal Machine
+- **Slots** (`CONS_EVO`, filled with `replacePart` once the stage is reached; the first fill tallies `evoSlots`):
+  Greater a **plate** (`pl`, a vanguard part; `consDr` in allyDr: 10% less damage taken, 15% if its gate is the frame's
+  or deeper), Elder a **second core** (`c2`, any core; `consK` and `consKill` read both), Ancient **wings** (`wg`, any
+  part; `consWings` in hurtAlly sets `m.fly='b'` once a room when a front-row construct falls under 40%, read first by
+  rowOf0 for minions; `consRoom` in roomStart clears it) and Eternal a **crown** (`cr`, any part; `crownV`/`crownKits`
+  in echoV/echoKits: the head's kits echo at 30% on the minions beside it in `S.army`). The spec's "armor" plate became
+  damage reduction; "moves between rows" became the once-a-room flight, since rows are not chosen in a fight.
+- **Title** *Eternal Machine* (all four filled, `consFull`); 242 titles.
+- **UI**: in Replace a part, the four slots show (locked ones say the stage they need, every one carries its rule), the
+  plate's picker shows only vanguard parts, a core slot shows cores; the constructs list names the filled slots; the
+  Codex lists the slots. Turkish for all of it.
+- **Bots**: `consEvo` before the pouch is sold; see 04-balance.
+- **Tests**: one more in `tests/groups/98-workshop.js` (9); 1008 in all.
