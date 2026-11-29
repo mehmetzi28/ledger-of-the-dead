@@ -1907,7 +1907,8 @@ const ownedUniques=()=>[...new Set(S.inv.concat(Object.values(S.equip)).filter(i
 function startNGP(carry,pacts,rule,carries){
   if(S.mode!=='town'||!canNGP()) return false; if(faithOf()==='dis') tally('godless');   /* Godless: a cycle finished Profane (game-pantheon.js) */
   const oldP=S.player, own=ownedUniques(), carryAw=carry?Math.max(0,...S.inv.concat(Object.values(S.equip)).filter(it=>it&&it.id===carry).map(it=>it.aw|0)):0, keep={ti:S.ti,kills:S.kills,tips:S.tips,life:S.life,story:S.story||{},rec:S.rec||{},pages:S.pages||0,rift:S.rift||{best:0},memorial:S.memorial||[],rival:rivalNgp(S.rival),trials:Object.assign(trialDef(),S.trials||{},{cur:null,day:0}),ngp:(S.ngp||0)+1,pacts:cleanPacts(pacts),ally:S.ally||null}; if(S.iron){ keep.iron=true; keep.ironDeaths=S.ironDeaths|0; } if(S.custom) keep.custom=S.custom; if(S.code) keep.code=S.code; if(S.insc) keep.insc=S.insc; if(S.coll) keep.coll=S.coll; if(S.cos) keep.cos=S.cos;   /* inscriptions and milestones (game-collection.js) */   /* the mode carries into New Game+ (game-modes.js) */ ngpEnding(keep); ascStart(keep,rule,carries);   /* the ascension rule (game-asc.js) */   // lifetime totals carry over too; the ending picks the next cycle (game-abbey.js)
-  newGame(); Object.assign(S,keep); S.ti.clr={}; ngpEndingStart(); ascBegin(); phylNgp(oldP);   // titles stay earned; New Game+ again needs another Throne of Ash clear
+  const heir=heirTake();   /* succession (game-appr.js) */
+  newGame(); Object.assign(S,keep); S.ti.clr={}; ngpEndingStart(); ascBegin(); phylNgp(oldP); heirStart(heir);   // titles stay earned; New Game+ again needs another Throne of Ash clear
   S.watches=WATCHES-pactWatch(); S.notices=[]; if(carry&&own.includes(carry)){ const it=addItem(carry,null); if(it&&carryAw) it.aw=carryAw; }   /* an awakened unique keeps its ranks */ unlockStory('ngp');
   notify('New Game+ '+S.ngp+' begins. Foes have '+Math.round(NGP_FOE*S.ngp*100)+'% more HP and attack, and pay '+Math.round(NGP_REWARD*S.ngp*100)+'% more XP and gold.'+(carry&&own.includes(carry)?' '+ITEM[carry].name+' is in your bag.':''),'ok');
   return true;
@@ -2033,7 +2034,7 @@ function normalizeSave(src){
   { const c=g.player.cmd; if(!hadCmd||!(obj(c)&&c.a>=0&&c.h>=0&&isFinite(c.a)&&isFinite(c.h))) g.player.cmd=cmdPow(Array.isArray(g.army)?g.army:[]); else g.player.cmd={a:Math.round(c.a),h:Math.round(c.h)}; }   // Command: an old or damaged save measures its army again
   const okB=b=>obj(b)&&BOUNTIES[b.id]&&typeof b.n==='number'&&typeof b.base==='number'&&obj(b.rw)&&typeof b.claimed==='boolean';
   g.bounty=(obj(g.bounty)&&typeof g.bounty.day==='number'&&Array.isArray(g.bounty.list)&&g.bounty.list.every(okB))?g.bounty:null;
-  memorialFix(g); nemFix(g); modesFix(g); codeFix(g); inscFix(g); collFix(g); cosFix(g); lostFix(g); mapFix(g); vilFix(g); phylFix(P); consFix(g); lineFix(g); gardenFix(g); loadoutsFix(g); rivalFix(g); g.ally=allyFix(g.ally); trialsFix(g); bondsFix(g); chainsFix(g);
+  memorialFix(g); nemFix(g); modesFix(g); codeFix(g); inscFix(g); collFix(g); cosFix(g); lostFix(g); mapFix(g); vilFix(g); phylFix(P); consFix(g); lineFix(g); gardenFix(g); heirFix(g); loadoutsFix(g); rivalFix(g); g.ally=allyFix(g.ally); trialsFix(g); bondsFix(g); chainsFix(g);
   return g;
 }
 function validSave(g){ return !!normalizeSave(g); }
@@ -2448,6 +2449,7 @@ function buildRoom(room,kind){   // the foes of a gate room, scaled and affixed 
     else if(boss){ if(rivalHere(di)) rivalRoom(list,di,lvl); else { list.push(r.rift&&guardAt(r.rift)?makeGuardian(di,lvl,r.rift):!r.trial&&secretRoll(di)?makeSecret(di,lvl):makeEnemy(di,lvl,true));   /* a Rift guardian every fifth depth (game-rift.js) */ const adds=(di===0?2:3)+extra; for(let i=0;i<adds;i++) spawnOne(list,di,lvl-1); } }
     else{ const n=(room===0?2:room===1?3:3+Math.round(Math.random()))+extra; for(let i=0;i<n;i++) spawnOne(list,di,lvl); }
     if(kind==='nem') nemRoom(list,di,lvl);   /* the sigil door (game-nemesis.js) */
+    turncoatRoom(list,di,room,lvl);   /* an apprentice gone over to the rival (game-appr.js) */
     mirrorRoom(list);   /* the Mirror curse (game-valley.js) */
     heatRoom(list,di); ledgerRoom(list,di); rwRoom(list,di); ascKits(list); ascRoom(list); brewRoom(r); foeScale(list,foeAtkMul(di)); if(r.trial) trialPow(list,di); bulwark(list); riftScale(list); if(boss&&r.rift) sigNamed(list);
     heatScale(list);
@@ -3477,6 +3479,7 @@ function playerFalls(){   // the player hit 0 HP: revive from gear if possible, 
   if((r.revives||0)<lim){ r.revives=(r.revives||0)+1; P.hp=Math.round(pMax()*(hasFlag('deathless')?.5:.3)); log('Your armor refuses to break. You rise at '+P.hp+' HP.','ok'); return false; }
   if(blessed('hon')&&!r.tw&&!r.grace){ r.grace=true; P.hp=Math.max(1,Math.round(pMax()*GRACE_HP)); tally('graced'); log('The Old Gods will not let you fall. You rise at '+P.hp+' HP.','story'); moment('Grace','gold'); return false; }
   if(brewFall()) return false;   /* Second Draft (game-brew.js) */
+  if(apprGuard()) return false;   /* a Devoted apprentice, in a siege (game-appr.js) */
   if(phylDoor()) return false;   /* Death's Door (game-phyl.js) */
   defeat(); return true;
 }
@@ -4429,7 +4432,7 @@ function bossChip2(e){   // state chips for masters and wardens
   return h+hungerChip(e);
 }
 // ===== FAITH: see game-pantheon.js (R8) =====
-const xb=k=>titleB(k)+(k==='goldp'?titleColB():0)+setB(k)+usetB(k)+faithB(k)+skB(k);   // the worn title, the title collection (gold only), gate sets, unique sets, faith and the small passive skills
+const xb=k=>titleB(k)+(k==='goldp'?titleColB():0)+setB(k)+usetB(k)+faithB(k)+skB(k)+heirB(k);   /* the heir and the Mentor (game-appr.js) */   // the worn title, the title collection (gold only), gate sets, unique sets, faith and the small passive skills
 
 // ===== SKILL UPGRADES =====
 // At rank 3 each skill offers a choice of two upgrades. Forgetting your skills lets you choose again.
@@ -6005,6 +6008,7 @@ function endingVariant(k){   // the epilogue's third paragraph: your oath, the r
   L.push(mem>=30?'The Memorial is a city of names now.':mem>=10?'The Memorial holds more names than the town does.':'The Memorial is small. You were careful with them.');
   if(eternal) L.push('One of yours stands at your shoulder, old enough to remember the first page.');
   { const e=phylEnding(k); if(e) L.push(e); }   /* corruption (game-phyl.js) */
+  { const h=apprL().find(a=>a.p); if(h) L.push(h.n+' waits at your elbow, ordained, close enough to read the last line.'); }   /* an heir (game-appr.js) */
   return L.join(' ');
 }
 function chooseEnding(k){   // the last page: answer once per cycle
@@ -9454,11 +9458,12 @@ function apprSet(i,k,o){ const a=apprL()[i]; if(!a||S.mode!=='town') return fals
 function apprOdds(a,t){   // the chance their task holds, for the fights (farm, climb, hold)
   t=t||a.task; if(!t) return 0; const U=apprUnits(a), bk=a.t==='bookish'?APPR_BOOK:1;
   let p=t.k==='farm'?raidOdds(U,t.di):t.k==='climb'?expBase(U,{k:'band',f:apprClimbF()}):t.k==='hold'?raidOdds(U,siegeGate()):1;
-  return t.k==='farm'||t.k==='climb'||t.k==='hold'?clamp(p*bk,RAID_MIN,RAID_MAX):1;
+  const pk=(a.p==='bone'?1.1:1)*(a.p==='frost'&&t.k==='climb'?1.1:1);   /* ordination (PR B) */
+  return t.k==='farm'||t.k==='climb'||t.k==='hold'?clamp(p*bk*pk,RAID_MIN,RAID_MAX):1;
 }
 function apprXp(a,n){ a.xp=(a.xp|0)+n; while(a.lvl<S.player.lvl-2&&a.xp>=apprNeed(a.lvl)){ a.xp-=apprNeed(a.lvl); a.lvl++; notify(a.n+' reaches level '+a.lvl+'.','ok'); } if(a.lvl>=S.player.lvl-2) a.xp=Math.min(a.xp,apprNeed(a.lvl)-1); }
 function apprLosses(a,di){   // a lost fight: each of their minions may fall; a Careful one loses one at most
-  const out=[]; for(const m of (a.army||[]).slice()){ if(a.t==='careful'&&out.length) break; if(!hasTrait(m,'gravebound')&&Math.random()<RAID_LOSS){ a.army=a.army.filter(x=>x!==m); memorialize(m,{raid:di,appr:a.n}); out.push(m.nick); } }
+  const out=[]; for(const m of (a.army||[]).slice()){ if(a.t==='careful'&&out.length) break; if(!hasTrait(m,'gravebound')&&Math.random()<RAID_LOSS&&!(a.p==='blood'&&Math.random()<.5)){ a.army=a.army.filter(x=>x!==m); memorialize(m,{raid:di,appr:a.n}); out.push(m.nick); } }
   if(out.length){ apprLoy(a,-APPR_FALL*out.length); tally('apprLost',out.length); } return out;
 }
 function apprBody(a,di){   // a body from the gate: into their army when there is room, else your Embalmery
@@ -9467,13 +9472,13 @@ function apprBody(a,di){   // a body from the gate: into their army when there i
     syncMinion(m); m.hp=m.maxHp; a.army=(a.army||[]).concat([m]); tally('apprRaised'); return 'raised '+m.nick+' ('+t[0]+')'; }
   const c={name:t[0],base:t[0],role:t[1],rankI:di,lvl:lv,hf:t[2],af:t[3],boss:false,elite:false}; return embKeep(c,true)?'kept a '+t[0]+' body for your Embalmery':'';
 }
-function apprPayK(a){ return a.t==='careful'?APPR_CAREFUL:a.t==='ambitious'?APPR_AMBIT:1; }
+function apprPayK(a){ return (a.t==='careful'?APPR_CAREFUL:a.t==='ambitious'?APPR_AMBIT:1)*(a.p?APPR_ORD_PAY:1); }
 function apprFight(a,t,di){   // farm and climb: the roll, the pay, the losses
   const ok=Math.random()<apprOdds(a,t); if(!ok){ const lost=apprLosses(a,di); apprLoy(a,-APPR_FAIL); apprXp(a,5); return 'was beaten back'+(lost.length?': '+lost.join(', ')+' fell':'')+'.'; }
   const k=apprPayK(a), g=Math.round((15+S.player.lvl*4)*(1+di)*RAID_GOLD*APPR_PAY*k*ngpReward()*(t.k==='climb'?.6:1)); S.gold+=g;
   const keep=a.t==='ambitious'&&Math.random()<APPR_AMBIT_KEEP, bits=['+'+g+' gold'];
   if(!keep){ const n=Math.max(1,Math.round(2*k)), key=t.k==='climb'?'t:'+pick(TW_MOBS)[0]:pick(DUNGEONS[di].mobs)[0]; if(TROPHY[key]){ S.trophies[key]=(S.trophies[key]||0)+n; bits.push(n+' '+key.replace(/^t:/,'')+' troph'+(n>1?'ies':'y')); }
-    if(t.k==='farm'&&Math.random()<APPR_BODY+(a.t==='cruel'?APPR_CRUEL:0)){ const b=apprBody(a,di); if(b) bits.push(b); } }
+    if(t.k==='farm'&&Math.random()<APPR_BODY+(a.t==='cruel'?APPR_CRUEL:0)+(a.p==='rot'?.25:0)){ const b=apprBody(a,di); if(b) bits.push(b); } }
   (a.army||[]).forEach(m=>minionXp(m,Math.round(mneed(m.lvl)*RAID_XP*.5))); apprXp(a,10+5*di); apprLoy(a,APPR_WIN); tally('apprWins');
   return 'came back with '+bits.join(', ')+(keep?' (and kept the trophies and a body for themselves)':'')+'.';
 }
@@ -9484,7 +9489,7 @@ function apprDo(a){   // one dawn's task; the line for the report, or null
   let m=null;
   if(t.k==='farm') m=apprFight(a,t,t.di)+'';
   else if(t.k==='climb') m=apprFight(a,t,5);
-  else if(t.k==='study'){ const n=APPR_STUDY+Math.floor((a.lvl|0)/10), x=a.t==='bookish'?2*n:n; studyFoe(t.kind,x-1); apprXp(a,8); m='studied the '+t.kind+' ('+x+' kills\' worth).'; }
+  else if(t.k==='study'){ const n=APPR_STUDY+Math.floor((a.lvl|0)/10), x=Math.round((a.t==='bookish'?2*n:n)*(a.p==='frost'?1.5:1)); studyFoe(t.kind,x-1); apprXp(a,8); m='studied the '+t.kind+' ('+x+' kills\' worth).'; }
   else if(t.k==='tend'){ const L=gardenL(); if(!L.length) return 'tends an empty garden.'; L.forEach(p=>{ p.d=(p.d|0)-1; }); apprXp(a,6); tally('apprTended'); m='tended the grave garden: every plot grew a day.'; }
   else if(t.k==='hold') return siegeWarned()?'is on the walls, waiting for the living.':'waits on the walls. No siege is coming yet.';
   if(a.t==='cruel'&&t.k!=='hold') dread(APPR_DREAD); if(a.t==='devout'&&faithOf()) deed(faithOf(),APPR_DEV); tally('apprTasks');
@@ -9494,7 +9499,7 @@ function apprLeave(a,why){ S.appr=apprL().filter(x=>x!==a); tally('apprLeft'); n
 function apprDawn(){   // closeDay0: each apprentice's task, the week's new face, and anyone whose loyalty ran out
   if(!APPR_ON) return; if(apprCap()&&(!S.apprCand||S.day-(S.apprCand.day|0)>=7)) apprNewCand();
   for(const a of apprL().slice()){ const m=apprDo(a); if(m){ a.log=[{d:S.day,m}].concat(a.log||[]).slice(0,APPR_LOG); notify(a.n+' '+m,''); }
-    if(a.loy<=0) apprLeave(a,'in anger'); }
+    apprDevCheck(a); if(apprDefect(a)) continue; if(a.loy<=0) apprLeave(a,'in anger'); }
 }
 function apprAid(r){   // beginSiege: apprentices on the walls hold the first wave if their fight holds
   if(!APPR_ON||!r||r.room!==0) return false; let held=false;
@@ -9513,7 +9518,7 @@ function apprOut(g){   // after: split them back out and clean the rest
   g.appr=g.appr.map((a,i)=>{ const o={n:cleanNick(a.n)||'Nameless',t:APPR_TEMPS[a.t]?a.t:'careful',o:clamp(Math.floor(num(a.o,0)),0,APPR_FROM.length-1),lvl:Math.max(1,Math.floor(num(a.lvl,1))),xp:Math.max(0,Math.floor(num(a.xp,0))),loy:clamp(Math.round(num(a.loy,APPR_LOY0)),0,100),army:g.army.filter(m=>m._raid==='ap'+i).slice(0,5),task:null,log:[],day:Math.floor(num(a.day,0))};
     const t=a.task; if(t&&typeof t==='object'&&APPR_TASKS[t.k]){ o.task={k:t.k}; if(t.k==='farm'){ if(RK[t.di]) o.task.di=t.di; else o.task=null; } if(t.k==='study'){ if(typeof t.kind==='string') o.task.kind=t.kind; else o.task=null; } }
     if(Array.isArray(a.log)) o.log=a.log.filter(x=>x&&typeof x.m==='string').slice(0,APPR_LOG).map(x=>({d:Math.floor(num(x.d,0)),m:cleanText(x.m)}));
-    if(a.gd!=null) o.gd=Math.floor(num(a.gd,0)); return o; });
+    if(a.gd!=null) o.gd=Math.floor(num(a.gd,0)); if(APPR_PATH[a.p]) o.p=a.p; if(a.dv) o.dv=1; return o; });
   g.army=g.army.filter(m=>!(typeof m._raid==='string'&&m._raid.startsWith('ap'))); g.appr.forEach(a=>a.army.forEach(m=>{ delete m._raid; m.eq=null; m.armed=false; }));
   const c=g.apprCand; if(c&&typeof c==='object'&&typeof c.n==='string'&&APPR_TEMPS[c.t]) g.apprCand={n:cleanNick(c.n)||'Nameless',t:c.t,o:clamp(Math.floor(num(c.o,0)),0,APPR_FROM.length-1),day:Math.floor(num(c.day,0))}; else delete g.apprCand;
 }
@@ -9523,6 +9528,63 @@ function apprOut(g){   // after: split them back out and clean the rest
 ].forEach(([id,name,req,ok,b,r])=>{ for(const k in b) b[k]=Math.max(b[k],Math.round(b[k]*RARITY_MUL[r])); TITLE_RARITY[id]=r; const t={id,grp:'Deeds',name,req,ok,b,r}; TITLES.push(t); TITLE[id]=t; });
 TIPS.push({id:'appr',t:'Apprentices',m:'The Library takes an apprentice now. Each has a temperament, a level and loyalty. Give them a few minions from the Reserve and a task each dawn: farm an old gate, study a kind, tend the garden, hold the walls or climb the Tower.',when:()=>S.mode==='town'&&apprCap()>0&&!apprL().length&&!!S.apprCand});
 TIP_META.appr=['sys','town'];
+// ===== R24 PR B: ordination, the Devoted, defection, succession =====
+// At level 30 (and loyalty 50) an apprentice can be ordained on a path for 5000 gold: their tasks pay 20% more and they
+// gain the path's passive at half strength (Bone: +10% to their fights; Blood: a falling minion is saved half the time;
+// Frost: studies 50% more and climbs 10% better; Rot: a body 25% more often). At loyalty 100 they become Devoted (kept
+// while loyalty stays 50 or more): once a siege they take the blow that would fell you. An Ambitious apprentice at loyalty
+// under 20 may go over to the rival (a quarter of dawns while the rival's war runs): they wait in the first room of their
+// gate with two of their dead, a fight against your own student. At New Game+ after Keep writing, the Ledger can pass to
+// an ordained apprentice (S.heirPick): the new cycle's hero takes their temperament as a perk and three of their dead as
+// a Reserve (at level 1), and the old keeper stays on as the Mentor (+5% XP). S.heir = {n,t,p}, S.mentor = {n}.
+const APPR_ORD_LV=30, APPR_ORD_LOY=50, APPR_ORD_G=5000, APPR_ORD_PAY=1.2, APPR_DEV_AT=100, APPR_DEV_KEEP=50, APPR_DEV_HP=.5,
+  APPR_DEFECT_LOY=20, APPR_DEFECT=.25, APPR_TURN_HP=3, APPR_TURN_ATK=1.4, APPR_HEIR_N=3, APPR_MENTOR_XP=5;
+const APPR_PATH={bone:{name:'Bone',d:'+10% to their fights.'},blood:{name:'Blood',d:'A falling minion is saved half the time.'},frost:{name:'Frost',d:'Studies 50% more and climbs 10% better.'},rot:{name:'Rot',d:'Raises a body 25% more often.'}};
+const APPR_HEIR={careful:{k:'hpp',v:5,d:'+5% max HP'},ambitious:{k:'goldp',v:5,d:'+5% gold'},devout:{k:'manap',v:5,d:'+5% max mana'},cruel:{k:'dmgp',v:4,d:'+4% damage'},bookish:{k:'xpp',v:4,d:'+4% XP'}};
+const apprOrdWhy=a=>!a?'':a.p?'Already ordained.':(a.lvl|0)<APPR_ORD_LV?'Level '+APPR_ORD_LV+' first.':a.loy<APPR_ORD_LOY?'Loyalty '+APPR_ORD_LOY+' first.':S.mode!=='town'?'Only in town.':S.gold<APPR_ORD_G?'You need '+APPR_ORD_G+' gold.':'';
+function apprOrdain(i,p){ const a=apprL()[i]; if(!a||!APPR_PATH[p]||apprOrdWhy(a)) return false; S.gold-=APPR_ORD_G; a.p=p; tally('apprOrdained'); notify(a.n+' is ordained on the path of '+APPR_PATH[p].name+'.','ok'); return true; }
+const apprDevoted=a=>!!a&&!!a.dv&&a.loy>=APPR_DEV_KEEP;
+function apprDevCheck(a){ if(a.loy>=APPR_DEV_AT&&!a.dv){ a.dv=1; tally('apprDevoted'); notify(a.n+' would die for you now: Devoted.','ok'); } }
+function apprGuard(){   // playerFalls: in a siege, a Devoted apprentice takes the blow once
+  const r=S.run; if(!APPR_ON||!r||!r.siege||r.apGuard) return false; const a=apprL().find(apprDevoted); if(!a) return false;
+  r.apGuard=1; S.player.hp=Math.max(1,Math.round(pMax()*APPR_DEV_HP)); apprLoy(a,-10); tally('apprGuarded'); log(a.n+' throws themselves between you and the blow. You stand at '+S.player.hp+' HP.','story'); return true;
+}
+function apprDefect(a){   // apprDawn: an Ambitious apprentice with little loyalty left may go over to the rival
+  if(!APPR_ON||a.t!=='ambitious'||a.loy>=APPR_DEFECT_LOY||!rivalOpen()||!(S.rival&&S.rival.met&&S.rival.name)) return false; if(Math.random()>=APPR_DEFECT) return false;
+  const di=a.task&&a.task.k==='farm'?a.task.di:Math.max(0,...raidGates()), k=(a.army||[]).slice(0,2).map(m=>m.kind).filter(n=>DUNGEONS[di].mobs.some(x=>x[0]===n));
+  S.appr=apprL().filter(x=>x!==a); S.apprFoe={n:a.n,lvl:Math.max(1,a.lvl|0),di,k}; tally('apprDefected'); notify(a.n+' has gone over to '+S.rival.name+', and waits for you in the '+DUNGEONS[di].name+' with their dead.','bad'); return true;
+}
+function turncoatRoom(list,di,room,lvl){   // buildRoom: the turncoat in the first room of their gate
+  const F=S.apprFoe, r=S.run; if(!F||F.di!==di||room!==0||!r||r.trial||r.rift||r.sv||r.rg||r.rk||r.wk||r.tw) return;
+  const mob=DUNGEONS[di].mobs.find(x=>x[1]==='striker')||DUNGEONS[di].mobs[0], L=Math.max(lvl,F.lvl), s=mobStats(di,L,mob[2],mob[3],false,true);
+  list.unshift({id:'e'+(++S.uid),name:F.n+' the Turncoat',base:mob[0],role:'reaper',rankI:di,lvl:L,hf:mob[2],af:mob[3],boss:false,elite:true,maxHp:Math.round(s.hp*APPR_TURN_HP),hp:Math.round(s.hp*APPR_TURN_HP),atk:Math.max(1,Math.round(s.atk*APPR_TURN_ATK)),dead:false,turncoat:1});
+  for(const k of F.k||[]){ const m=DUNGEONS[di].mobs.find(x=>x[0]===k); if(!m) continue; const t=mobStats(di,L,m[2],m[3],false,false); list.push({id:'e'+(++S.uid),name:k,base:k,role:m[1],rankI:di,lvl:L,hf:m[2],af:m[3],boss:false,elite:false,maxHp:t.hp,hp:t.hp,atk:t.atk,dead:false}); }
+  delete S.apprFoe; tally('turncoatMet'); r.events=(r.events||[]); log(F.n+' stands in your way with the dead you gave them. "You taught me well enough."','bad');
+}
+// ----- succession
+const apprHeirs=()=>apprL().map((a,i)=>[a,i]).filter(([a])=>a.p).map(([a,i])=>i);
+const heirOpen=()=>!!(S&&S.ending&&S.ending.k==='kept'&&apprHeirs().length);
+function apprHeirPick(i){ if(i==null||i===''){ delete S.heirPick; return true; } i=+i; if(!heirOpen()||!apprHeirs().includes(i)) return false; S.heirPick=S.heirPick===i?undefined:i; if(S.heirPick==null) delete S.heirPick; return true; }
+function heirTake(){   // startNGP, before newGame: who takes the book, if anyone (else the last heir and Mentor stay)
+  const i=S.heirPick, a=heirOpen()&&apprHeirs().includes(i)?apprL()[i]:null; delete S.heirPick; if(!a) return S.heir||S.mentor?{heir:S.heir,mentor:S.mentor,army:[],keep:1}:null;
+  return {heir:{n:a.n,t:a.t,p:a.p},mentor:{n:'The old keeper'},army:(a.army||[]).slice(0,APPR_HEIR_N).map(m=>JSON.parse(JSON.stringify(m)))};
+}
+function heirStart(h){   // startNGP, after newGame: the new hero's Reserve and the Mentor
+  if(!h) return; if(h.heir) S.heir=h.heir; if(h.mentor) S.mentor=h.mentor; if(h.keep) return; S.reserve=S.reserve||[];
+  for(const m of h.army){ m.uid=++S.uid; m.lvl=m.lvl0=1; m.xp=0; m.stage=0; m.eq=null; m.armed=false; delete m.marks; delete m.lin; delete m.graft; m.traits=(m.traits||[]).slice(0,1); syncMinion(m); m.hp=m.maxHp; S.reserve.push(m); }
+  tally('bookChanged'); notify('The Ledger changes hands. '+h.heir.n+' writes now; the old keeper stays on as the Mentor.','story');
+}
+const heirB=k=>(S&&S.heir&&APPR_HEIR[S.heir.t]&&APPR_HEIR[S.heir.t].k===k?APPR_HEIR[S.heir.t].v:0)+(S&&S.mentor&&k==='xpp'?APPR_MENTOR_XP:0);   // xb
+function heirFix(g){   // normalizeSave
+  if(g.heir&&typeof g.heir==='object'&&typeof g.heir.n==='string'&&APPR_TEMPS[g.heir.t]) g.heir={n:cleanNick(g.heir.n)||'Nameless',t:g.heir.t,p:APPR_PATH[g.heir.p]?g.heir.p:'bone'}; else delete g.heir;
+  if(g.mentor&&typeof g.mentor==='object') g.mentor={n:'The old keeper'}; else delete g.mentor;
+  if(g.apprFoe&&typeof g.apprFoe==='object'&&typeof g.apprFoe.n==='string'&&RK[g.apprFoe.di]) g.apprFoe={n:cleanNick(g.apprFoe.n)||'Nameless',lvl:Math.max(1,Math.floor(+g.apprFoe.lvl||1)),di:g.apprFoe.di,k:Array.isArray(g.apprFoe.k)?g.apprFoe.k.filter(x=>typeof x==='string').slice(0,2):[]}; else delete g.apprFoe;
+  if(!Number.isInteger(g.heirPick)) delete g.heirPick;
+}
+[['ap_ordained','Ordained','Ordain an apprentice.',()=>T_('apprOrdained')>=1,{mpow:3},3],
+ ['ap_book','The Book Changes Hands','Pass the Ledger to an apprentice.',()=>T_('bookChanged')>=1,{xpp:4},5],
+ ['ap_betrayed','Betrayed','An apprentice goes over to the rival.',()=>T_('apprDefected')>=1,{drp:2},3]
+].forEach(([id,name,req,ok,b,r])=>{ for(const k in b) b[k]=Math.max(b[k],Math.round(b[k]*RARITY_MUL[r])); TITLE_RARITY[id]=r; const t={id,grp:'Deeds',name,req,ok,b,r}; TITLES.push(t); TITLE[id]=t; });
 // ===== R16 PR A: TITLES AND COLLECTION 2.0 =====
 // Families: every title belongs to one of ten families (FAM_OF, from its id; a new title falls back on its group). Inscribed
 // titles (S.insc): up to three earned titles written beside the worn one, slots at 40, 80 and 120 titles. Each gives its
@@ -15547,6 +15609,27 @@ TR_RX.unshift([/^Apprentices (\d+)\/(\d+)$/,"Çıraklar $1/$2"],
  [/^(\S+) and their dead hold the first wave on the walls\. The living who reach you are fewer\.?$/,"$1 ve ölüleri ilk dalgayı surlarda tutuyor. Sana ulaşan yaşayanlar daha az."],
  [/^(\S+) could not hold the first wave: (.+) fell\.?$/,"$1 ilk dalgayı tutamadı: $2 düştü."],[/^(\S+) could not hold the first wave\.?$/,"$1 ilk dalgayı tutamadı."],
  [/^Day (\d+): ((?:Edda|Tamsin|Corvin|Hollis|Maudlin|Isolde|Bram|Wren|Oriel|Silas|Agathe|Fenn|Lisbet|Osric|Petra|Jory|Ysolde|Halvard|Nell|Ambrose) .+)$/,"$1. gün: {t2}"]);
+// R24 PR B: ordination, the Devoted, betrayal, succession
+[["Ordination and the Devoted","Takdis ve Adanmış"],["Betrayal and succession","İhanet ve halefiyet"],["Ordain","Takdis et"],["Devoted","Adanmış"],
+ ["+10% to their fights.","Dövüşlerine +%10."],["A falling minion is saved half the time.","Düşen bir minyon yarı yarıya kurtulur."],["Studies 50% more and climbs 10% better.","%50 daha fazla inceler ve %10 daha iyi tırmanır."],["Raises a body 25% more often.","Bir bedeni %25 daha sık diriltir."],
+ ["+5% max HP.","+%5 azami can."],["+5% gold.","+%5 altın."],["+5% max mana.","+%5 azami mana."],["+4% damage.","+%4 hasar."],["+4% XP.","+%4 TP."],
+ ["Already ordained.","Zaten takdis edildi."],["Level 30 first.","Önce seviye 30."],["Loyalty 50 first.","Önce sadakat 50."],["You need 5000 gold.","5000 altın gerekiyor."],
+ ["Ordained","Takdis Edilmiş"],["Ordain an apprentice.","Bir çırağı takdis et."],["The Book Changes Hands","Kitap El Değiştiriyor"],["Pass the Ledger to an apprentice.","Defteri bir çırağa devret."],["Betrayed","İhanete Uğramış"],["An apprentice goes over to the rival.","Bir çırak rakibin tarafına geçer."],
+ ["Pass the Ledger to an ordained apprentice (optional): they become the hero of the new cycle, and you stay on as the Mentor.","Defteri takdis edilmiş bir çırağa devret (isteğe bağlı): yeni döngünün kahramanı o olur, sen de Akıl Hocası olarak kalırsın."],
+ ["At level 30 and loyalty 50 an apprentice can be ordained on a path for 5000 gold: their tasks pay 20% more and they take the path's passive at half strength. At loyalty 100 they become Devoted, while loyalty stays 50 or more: once a siege they take the blow that would fell you, and you stand at half your HP.",
+  "Seviye 30 ve sadakat 50'de bir çırak 5000 altına bir yolda takdis edilebilir: görevleri %20 daha fazla kazandırır ve yolun pasifini yarı güçte alır. Sadakat 100'de Adanmış olurlar, sadakat 50 ya da üstünde kaldıkça: her kuşatmada bir kez seni yere serecek darbeyi üstlenirler ve canının yarısıyla ayakta kalırsın."],
+ ["An Ambitious apprentice whose loyalty falls under 20 may go over to the rival while the rival's war runs. They wait in the first room of their gate with two of their dead. After Keep writing, New Game+ can pass the Ledger to an ordained apprentice: the new cycle's hero takes their temperament as a perk and three of their dead as a Reserve, and the old keeper stays on as the Mentor (+5% XP).",
+  "Sadakati 20'nin altına düşen Hırslı bir çırak, rakibin savaşı sürerken rakibin tarafına geçebilir. Kendi kapılarının ilk odasında ölülerinden ikisiyle beklerler. Yazmaya devam et seçiminden sonra Yeni Oyun+ defteri takdis edilmiş bir çırağa devredebilir: yeni döngünün kahramanı onun mizacını bir avantaj, ölülerinden üçünü de Yedek olarak alır; eski bekçi Akıl Hocası olarak kalır (+%5 TP)."]
+].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
+TR_RX.unshift([/^(Careful|Ambitious|Devout|Cruel|Bookish) heir$/,"{t1} varis"],
+ [/^(\S+) is ordained on the path of (Bone|Blood|Frost|Rot)\.?$/,"$1 {t2} yolunda takdis edildi."],[/^(\S+) is ordained\.?$/,"$1 takdis edildi."],
+ [/^(\S+) would die for you now: Devoted\.?$/,"$1 artık senin için ölür: Adanmış."],
+ [/^(\S+) throws themselves between you and the blow\. You stand at (\d+) HP\.?$/,"$1 kendini seninle darbenin arasına atıyor. $2 canla ayaktasın."],
+ [/^(\S+) has gone over to (.+), and waits for you in the (.+) with their dead\.?$/,"$1 $2 tarafına geçti ve ölüleriyle seni {t3} içinde bekliyor."],
+ [/^(\S+) stands in your way with the dead you gave them\. "You taught me well enough\."$/,"$1 ona verdiğin ölülerle yolunu kesiyor. \"Bana yeterince iyi öğrettin.\""],
+ [/^(\S+) the Turncoat$/,"Dönek $1"],
+ [/^The Ledger changes hands\. (\S+) writes now; the old keeper stays on as the Mentor\.?$/,"Defter el değiştiriyor. Artık $1 yazıyor; eski bekçi Akıl Hocası olarak kalıyor."],
+ [/^(\S+) waits at your elbow, ordained, close enough to read the last line\.?$/,"Takdis edilmiş $1 dirseğinin dibinde, son satırı okuyabilecek kadar yakında bekliyor."]);
 function trCore(t){ const nums=[]; const key=t.replace(/\d+(?:[.,]\d+)?/g,m=>{ nums.push(m); return '#'; }); let v=TR_DICT.get(key), low=false;
   if(v==null&&/^[a-z]/.test(key)){ v=TR_DICT.get(key[0].toUpperCase()+key.slice(1)); low=v!=null; }   // "every kill restores # mana" after "Censer: "
   if(v==null) return null; let i=0; v=v.replace(/#/g,()=>nums[i++]); return low?v[0].toLocaleLowerCase('tr')+v.slice(1):v; }
@@ -17019,6 +17102,7 @@ function ngpHTML(){
   h+=own.length?'<p class="q-note">Choose the unique to carry:</p><div class="chips">'+own.map(id=>'<button class="btn small'+(sel===id?' primary':'')+'" data-a="ngppick" data-k="'+id+'" aria-pressed="'+(sel===id)+'">'+ITEM[id].name+'</button>').join('')+'</div>'
     :'<p class="q-note">You hold no unique to carry.</p>';
   if(S.ending) h+='<p class="q-note"><b>'+ENDINGS[S.ending.k].cycle+'.</b> '+ENDINGS[S.ending.k].ngp+'</p>';   /* the ending you chose (game-abbey.js) */
+  if(heirOpen()) h+='<p class="q-note">Pass the Ledger to an ordained apprentice (optional): they become the hero of the new cycle, and you stay on as the Mentor.</p><div class="chips">'+apprHeirs().map(i=>{ const a=apprL()[i], on=S.heirPick===i; return '<button class="btn small'+(on?' primary':'')+'" data-a="apheir" data-k="'+i+'" aria-pressed="'+on+'" title="'+APPR_HEIR[a.t].d+'">'+a.n+' &middot; '+APPR_TEMPS[a.t].name+'</button>'; }).join('')+'</div>';   /* succession (game-appr.js) */
   if((S.inscriptions||[]).length) h+='<p class="q-note">Ledger inscriptions you carry: '+S.inscriptions.map(id=>INSCRIPTIONS[id].name).join(', ')+'.</p>';
   h+=ascPickHTML()+pactPickHTML();   // the ascension rule (game-asc.js), New Game+ pacts (src/ui-progression.js)
   return h+'<div class="btns"><button class="btn small warn" data-a="ngp">'+(ui.confirm==='ngp'?'Press again: this replaces your current game':'Begin New Game+ '+n+(sel?' with '+ITEM[sel].name:''))+'</button></div></div>';
@@ -17944,7 +18028,7 @@ function apprHTML(){   // the Library: apprentices, their armies and tasks
   else if(why&&!L.length) h+='<p class="u-sub">'+why+'</p>';
   return h+L.map((a,i)=>{ const T=APPR_TEMPS[a.t], t=a.task, conf=ui.confirm==='apdis'+i, odds=t&&['farm','climb','hold'].includes(t.k)?' <span class="u-sub">'+Math.round(apprOdds(a)*100)+'%</span>':'';
     const tname=!t?'Resting':t.k==='farm'?'Farming the '+DUNGEONS[t.di].name:t.k==='study'?'Studying the '+t.kind:t.k==='climb'?'Climbing Tower floors '+apprClimbF()+'+':APPR_TASKS[t.k];
-    let r='<div class="ap-card"><div class="b-row"><span><b>'+a.n+'</b> <span>Lv '+a.lvl+'</span> <span class="u-tag">'+T.name+'</span></span><span><span class="u-sub">'+tname+'</span>'+odds+'</span></div>'
+    let r='<div class="ap-card"><div class="b-row"><span><b>'+a.n+'</b> <span>Lv '+a.lvl+'</span> <span class="u-tag">'+T.name+'</span>'+(a.p?' <span class="u-tag" title="'+APPR_PATH[a.p].d+'">'+APPR_PATH[a.p].name+'</span>':'')+(apprDevoted(a)?' <span class="u-tag">Devoted</span>':'')+'</span><span><span class="u-sub">'+tname+'</span>'+odds+'</span></div>'
      +'<div class="u-sub">Loyalty '+a.loy+'/100</div><div class="bar ap-loy"><i class="fill'+(a.loy<25?' bad':'')+'" style="width:'+a.loy+'%"></i></div>'
      +'<div class="u-sub"><span>Their dead '+(a.army||[]).length+'/'+apprArmyMax(a)+'</span> '+((a.army||[]).map(m=>'<span>'+m.nick+' &middot; '+mName(m)+' &middot; Lv '+m.lvl+'</span> <button class="btn tiny" data-a="aptake" data-k="'+i+'|'+m.uid+'" title="Back to you">&times;</button>').join(' ')||'<span>none yet</span>')+'</div>';
     const tk=[['rest','Rest',''],...apprFarmGates().map(di=>['farm|'+di,'Farm: '+DUNGEONS[di].name,'']),['tend','Tend the garden',apprTaskWhy('tend')],['hold','Hold the walls',apprTaskWhy('hold')],['climb','Climb the Tower',apprTaskWhy('climb')]];
@@ -17953,6 +18037,7 @@ function apprHTML(){   // the Library: apprentices, their armies and tasks
     if(sel==='s'+i) r+='<div class="btns">'+apprStudyKinds().slice().sort((x,y)=>(S.kills[x]|0)-(S.kills[y]|0)).slice(0,10).map(k=>'<button class="btn small" data-a="apset" data-k="'+i+'|study|'+k+'">'+k+' &middot; '+(S.kills[k]|0)+' kills</button>').join('')+'</div>';
     const pool=S.army.concat(S.reserve||[]).filter(apprGiveable), full=(a.army||[]).length>=apprArmyMax(a);
     r+='<div class="btns"><button class="btn small" data-a="apsel" data-k="g'+i+'"'+(full||!pool.length?' disabled':'')+'>Give a minion&hellip;</button><button class="btn small" data-a="apgift" data-k="'+i+'"'+(apprGiftCan(a)?'':' disabled')+' title="Loyalty +'+APPR_GIFT+', once a day">Gift &middot; '+gold(apprGiftCost(a))+'</button><button class="btn small'+(conf?' warn':'')+'" data-a="apdis" data-k="'+i+'">'+(conf?'Confirm: let '+a.n+' go':'Dismiss')+'</button></div>';
+    if(!a.p&&(a.lvl|0)>=APPR_ORD_LV){ const w=apprOrdWhy(a); r+='<div class="btns"><span class="u-sub">Ordain &middot; '+gold(APPR_ORD_G)+':</span>'+Object.keys(APPR_PATH).map(p=>'<button class="btn small" data-a="apord" data-k="'+i+'|'+p+'"'+(w?' disabled title="'+w+'"':' title="'+APPR_PATH[p].d+'"')+'>'+APPR_PATH[p].name+'</button>').join('')+'</div>'; }
     if(sel==='g'+i&&!full) r+='<div class="btns">'+pool.map(m=>'<button class="btn small" data-a="apgive" data-k="'+i+'|'+m.uid+'">'+m.nick+' &middot; '+mName(m)+' &middot; Lv '+m.lvl+'</button>').join('')+'</div>';
     if((a.log||[]).length) r+='<div class="u-sub ap-log">'+a.log.map(x=>'Day '+x.d+': '+a.n+' '+x.m).join('<br>')+'</div>';
     return r+'</div>'; }).join('');
@@ -17961,7 +18046,11 @@ function apprCxHTML(){
   return '<p class="group-h">Apprentices</p>'+cxP('The Library takes an apprentice at level 2, a second at level 4 and a third at level 5 once the abbey has fallen ('+APPR_COST.map(g=>g+' gold').join(', ')+'). A new face comes each week. Each has a temperament, a level (they learn from their tasks, up to two levels under you) and loyalty: it rises with success, gifts and the minions you give them, and falls with losses and refusals. At 0 they leave and take their dead with them.')
    +cxList(APPR_TEMP_IDS.map(k=>cxRow(APPR_TEMPS[k].name,APPR_TEMPS[k].good+' '+APPR_TEMPS[k].bad)))
    +'<p class="group-h">Tasks</p>'+cxP('Each dawn every apprentice does the task you set, until you change it. Fights use their dead and themselves against the target, like a raid; a lost fight may cost them minions.')
-   +cxList([cxRow('Farm a gate','Half a raid night\'s gold, trophies, and sometimes a body: they raise it into their army, or keep it for your Embalmery.','a cleared gate '+APPR_GAP+'+ levels under you'),cxRow('Study','Three kills\' worth of study on a kind, more from level 10.','the Library'),cxRow('Tend the garden','Every planted body grows a day faster.','the grave garden'),cxRow('Hold the walls','On a siege night they try to hold the first wave for you.','sieges'),cxRow('Climb the Tower','Gold and Tower trophies '+APPR_CLIMB+' floors under your best.','floor '+(APPR_CLIMB+10))]);
+   +cxList([cxRow('Farm a gate','Half a raid night\'s gold, trophies, and sometimes a body: they raise it into their army, or keep it for your Embalmery.','a cleared gate '+APPR_GAP+'+ levels under you'),cxRow('Study','Three kills\' worth of study on a kind, more from level 10.','the Library'),cxRow('Tend the garden','Every planted body grows a day faster.','the grave garden'),cxRow('Hold the walls','On a siege night they try to hold the first wave for you.','sieges'),cxRow('Climb the Tower','Gold and Tower trophies '+APPR_CLIMB+' floors under your best.','floor '+(APPR_CLIMB+10))])
+   +'<p class="group-h">Ordination and the Devoted</p>'+cxP('At level '+APPR_ORD_LV+' and loyalty '+APPR_ORD_LOY+' an apprentice can be ordained on a path for '+APPR_ORD_G+' gold: their tasks pay '+Math.round((APPR_ORD_PAY-1)*100)+'% more and they take the path\'s passive at half strength. At loyalty '+APPR_DEV_AT+' they become Devoted, while loyalty stays '+APPR_DEV_KEEP+' or more: once a siege they take the blow that would fell you, and you stand at half your HP.')
+   +cxList(Object.keys(APPR_PATH).map(p=>cxRow(APPR_PATH[p].name,APPR_PATH[p].d)))
+   +'<p class="group-h">Betrayal and succession</p>'+cxP('An Ambitious apprentice whose loyalty falls under '+APPR_DEFECT_LOY+' may go over to the rival while the rival\'s war runs. They wait in the first room of their gate with two of their dead. After Keep writing, New Game+ can pass the Ledger to an ordained apprentice: the new cycle\'s hero takes their temperament as a perk and three of their dead as a Reserve, and the old keeper stays on as the Mentor (+'+APPR_MENTOR_XP+'% XP).')
+   +cxList(APPR_TEMP_IDS.map(k=>cxRow(APPR_TEMPS[k].name+' heir',APPR_HEIR[k].d+'.')));
 }
 function retireHTML(){   // the Charnel Yard: retire an Elder or older minion into its line
   if(!LINES_ON) return ''; const L=S.army.concat(S.reserve||[]).filter(m=>lineCan(m)&&!m.lk&&!m.wall); if(!L.length) return '';
@@ -19086,6 +19175,8 @@ const ACTIONS={
   gdnraise:k=>{ const r=gardenRaise(+k); ui.msg=r?{mk:1,m:r.ok?'The garden gives it back: '+r.minion+'.':(r.m||'It does not answer. The plot is empty.'),c:r.ok?'ok':'bad'}:{mk:1,m:'Your army and the Reserve are full.',c:'bad'}; },
   aprec:()=>{ const c=S.apprCand; if(c&&apprRecruit()) ui.msg={mk:1,m:c.n+' is your apprentice now.',c:'ok'}; },
   apset:k=>{ const [i,t,x]=k.split('|'); if(apprSet(+i,t,t==='farm'?{di:+x}:t==='study'?{kind:x}:{})) ui.apsel=null; },
+  apord:k=>{ const [i,p]=k.split('|'); if(apprOrdain(+i,p)) ui.msg={mk:1,m:apprL()[+i].n+' is ordained.',c:'ok'}; },
+  apheir:k=>{ apprHeirPick(+k); ui.confirm=null; },
   apsel:k=>{ ui.apsel=ui.apsel===k?null:k; },
   apgive:k=>{ const [i,u]=k.split('|'); const m=findMinion(+u); if(m&&apprGive(+i,+u)){ ui.apsel=null; ui.msg={mk:1,m:m.nick+' now follows '+apprL()[+i].n+'.',c:'ok'}; } },
   aptake:k=>{ const [i,u]=k.split('|'); if(!apprTake(+i,+u)) ui.msg={mk:1,m:'Your army and the Reserve are full.',c:'bad'}; },

@@ -120,11 +120,29 @@ Farm gates with Careful apprentices; study with Bookish; keep loyalty above 50 w
   costs each minion a raid's 30% chance (Careful: one at most).
 - **Loyalty**: +2 a win, +8 holding the walls, +5 a minion given, +10 a daily gift (150 gold a level), -3 a loss, -5 a
   fallen minion, -3 a minion taken back, -2 a refusal. At 0 they leave and take their army. Dismissal brings it home.
-- **Not yet**: Run an expedition (the War table's squads stay the hero's), ordination, the Devoted trait, defection
-  and succession (PR B).
+- **Not built**: Run an expedition (the War table's squads stay the hero's: an apprentice leading a squad would need
+  the expedition rules to take a non-minion Commander) and honoring at the Memorial for XP.
 - **UI**: the Library card (candidate, each apprentice's loyalty bar, army, task buttons with odds, study picker, give
   list, gift, dismissal in two presses, the last three dawn reports), the Codex's Apprentices and Tasks sections, the
   tip. Turkish.
 - **Titles**: *Teacher*, *Three Students* (249 in all).
 - **Bots**: see 04-balance; `"off":["appr"]`.
 - **Tests**: `tests/groups/98-appr.js` (5 tests); 1021 in all.
+
+### PR B: ordination, the Devoted, betrayal, succession
+- **Ordination** (`apprOrdain`): level 30, loyalty 50, 5000 gold. Tasks pay +20%; the path at half strength as an
+  apprentice's rules: Bone +10% to their fights, Blood saves a falling minion half the time, Frost studies 50% more and
+  climbs 10% better, Rot +25% to a body. The Library card shows the four paths at level 30.
+- **Devoted** (`a.dv`): set at loyalty 100 at dawn, works while loyalty stays 50+. Once a siege (`apprGuard` in
+  playerFalls, after Second Draft and before Death's Door) they take the blow: the hero stands at half HP, -10 loyalty.
+- **Defection** (`apprDefect` at dawn): Ambitious, loyalty under 20, the rival met and their war still running; a 25%
+  chance a dawn (rolled only then). `S.apprFoe` waits in the first room of their gate (their farming gate, else your
+  highest cleared): *Name the Turncoat* (an elite reaper with 3x HP and 1.4x attack) and two of their dead, once. The
+  spec's "lieutenant in the rival's gate" became their own gate: the Rival's Ledger may never open, and it is gone
+  after the war.
+- **Succession** (`S.heirPick`, chips on the New Game+ panel after Keep writing): the heir's name, temperament and path
+  become `S.heir` (a perk through `xb`), three of their dead join the new Reserve at level 1 with their first trait, and
+  `S.mentor` gives +5% XP. Both stay through later cycles until another heir. The epilogue names an ordained apprentice.
+  The ending is still Keep writing (no third ending; the title *The Book Changes Hands* marks it).
+- **Titles**: *Ordained*, *The Book Changes Hands*, *Betrayed* (252 in all).
+- **Tests**: 3 more in `tests/groups/98-appr.js`; 1024 in all.

@@ -82,6 +82,8 @@ const ACTIONS={
   gdnraise:k=>{ const r=gardenRaise(+k); ui.msg=r?{mk:1,m:r.ok?'The garden gives it back: '+r.minion+'.':(r.m||'It does not answer. The plot is empty.'),c:r.ok?'ok':'bad'}:{mk:1,m:'Your army and the Reserve are full.',c:'bad'}; },
   aprec:()=>{ const c=S.apprCand; if(c&&apprRecruit()) ui.msg={mk:1,m:c.n+' is your apprentice now.',c:'ok'}; },
   apset:k=>{ const [i,t,x]=k.split('|'); if(apprSet(+i,t,t==='farm'?{di:+x}:t==='study'?{kind:x}:{})) ui.apsel=null; },
+  apord:k=>{ const [i,p]=k.split('|'); if(apprOrdain(+i,p)) ui.msg={mk:1,m:apprL()[+i].n+' is ordained.',c:'ok'}; },
+  apheir:k=>{ apprHeirPick(+k); ui.confirm=null; },
   apsel:k=>{ ui.apsel=ui.apsel===k?null:k; },
   apgive:k=>{ const [i,u]=k.split('|'); const m=findMinion(+u); if(m&&apprGive(+i,+u)){ ui.apsel=null; ui.msg={mk:1,m:m.nick+' now follows '+apprL()[+i].n+'.',c:'ok'}; } },
   aptake:k=>{ const [i,u]=k.split('|'); if(!apprTake(+i,+u)) ui.msg={mk:1,m:'Your army and the Reserve are full.',c:'bad'}; },

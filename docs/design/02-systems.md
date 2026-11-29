@@ -537,7 +537,16 @@ at most 5) given from the Reserve or the army. The task stands until changed and
 study a kind (3 kills' worth, more from level 10), tend the garden (every plot a day older), hold the walls (on a
 siege night they try to hold wave 1: `apprAid` in beginSiege), climb the Tower 30 floors under the best. Fights use
 the raid odds of their army plus themselves (a body of their level); a loss costs minions like a raid. Titles
-*Teacher*, *Three Students*.
+*Teacher*, *Three Students*. PR B: at level 30 and loyalty 50 an apprentice is **ordained** on a path for 5000 gold
+(tasks +20%; Bone +10% to fights, Blood saves a falling minion half the time, Frost studies 50% more and climbs 10%
+better, Rot +25% to a body). At loyalty 100 they turn **Devoted** (while loyalty stays 50+): once a siege they take the
+blow that would fell the hero (`apprGuard` in playerFalls, half HP). An Ambitious apprentice under 20 loyalty may
+**defect** to the rival (a quarter of dawns while the rival's war runs): `S.apprFoe` waits in the first room of their
+gate as *Name the Turncoat* (an elite reaper, 3x HP) with two of their dead (`turncoatRoom` in buildRoom). After Keep
+writing, New Game+ can **pass the Ledger** to an ordained apprentice (`S.heirPick`, `heirTake`/`heirStart` in
+startNGP): `S.heir` gives the new hero their temperament's perk (Careful +5% HP, Ambitious +5% gold, Devout +5% mana,
+Cruel +4% damage, Bookish +4% XP, through `xb`), three of their dead join the Reserve at level 1, and `S.mentor` (the
+old keeper) gives +5% XP; both stay through later cycles. Titles *Ordained*, *The Book Changes Hands*, *Betrayed*.
 
 **Vane Abbey, the seventh gate** (`ABBEY`=6, rank SS, src/game-abbey.js, R3 PR A). Its card shows once the Throne of Ash
 falls, as a sealed door with two key slots (`ABBEY_KEYS`): the deep route (Throne cleared, Tower floor `ABBEY_TOWER` 90,

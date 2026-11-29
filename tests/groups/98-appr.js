@@ -52,4 +52,27 @@ test('The Library card, the Codex, Turkish, the save',()=>{
   apprIn(b); apprOut(b); eq(b.appr.length,1); eq(b.appr[0].t,'careful'); eq(b.appr[0].loy,100); eq(b.appr[0].lvl,1); eq(b.appr[0].task,null); eq(b.appr[0].log.length,1); ok(!('apprCand' in b));
   const c={army:[],reserve:[]}; apprIn(c); apprOut(c); ok(!('appr' in c)); invariants();
 });
+test('Ordination at 30: the path, +20% pay, Bone +10% to fights; Devoted at 100 takes a siege blow once',()=>{
+  school(2,40); const a=pupil('careful',{lvl:20}); ok(apprOrdWhy(a).startsWith('Level')); ok(!apprOrdain(0,'bone')); a.lvl=30; a.loy=40; ok(apprOrdWhy(a).startsWith('Loyalty')); a.loy=60;
+  apprGive(0,mkMinion({lvl:30}).uid); const o0=apprOdds(a,{k:'farm',di:0}), k0=apprPayK(a), g=S.gold; ok(apprOrdain(0,'bone')); eq(S.gold,g-APPR_ORD_G); eq(a.p,'bone'); eq(T_('apprOrdained'),1);
+  ok(apprOdds(a,{k:'farm',di:0})>=Math.min(RAID_MAX,o0*1.1)-1e-9); eq(apprPayK(a),k0*APPR_ORD_PAY); ok(!apprOrdain(0,'rot'),'once');
+  a.loy=100; a.task=null; apprDawn(); ok(apprDevoted(a)); eq(T_('apprDevoted'),1); a.loy=40; ok(!apprDevoted(a),'not below 50'); a.loy=80;
+  S.run={siege:1,log:[]}; S.player.hp=0; ok(apprGuard()); eq(S.player.hp,Math.round(pMax()*APPR_DEV_HP)); ok(!apprGuard(),'once a siege'); S.run=null;
+});
+test('Betrayal: an Ambitious apprentice under 20 loyalty goes over to the rival and waits in the first room of their gate',()=>{
+  school(2,40); S.ti.clr={0:1,1:1,2:1,3:1,4:1}; S.rival=Object.assign(S.rival||{},{name:RIVAL_NAMES[0],met:1}); const a=pupil('ambitious',{lvl:25,loy:10}); apprGive(0,mkMinion({lvl:30,name:'Tunnel Rat',kind:'Tunnel Rat'}).uid); apprSet(0,'farm',{di:0});
+  if(rivalOpen()){ a.task=null; rnd(0,()=>apprDawn()); ok(!apprL().includes(a),'gone'); eq(T_('apprDefected'),1); ok(S.apprFoe&&S.apprFoe.n==='Wren','foe '+JSON.stringify(S.apprFoe));
+    const fd=S.apprFoe.di; S.run={di:fd,room:0,log:[],events:[]}; const L=[]; turncoatRoom(L,fd,0,5); ok(L[0]&&L[0].turncoat&&L[0].name==='Wren the Turncoat','list '+L.map(e=>e.name)); ok(!S.apprFoe,'once'); S.run=null; }
+  const b=pupil('careful',{loy:5}); b.task=null; const n=apprL().length; rnd(0,()=>apprDefect(b)); eq(apprL().length,n,'only the Ambitious');
+});
+test('Succession: after Keep writing, New Game+ passes the Ledger to an ordained apprentice; the heir\'s perk, the Mentor, three of their dead',()=>{
+  school(2,40); const a=pupil('cruel',{lvl:30,loy:80}); for(let i=0;i<4&&a.army.length<apprArmyMax(a);i++) apprGive(0,mkMinion({lvl:30}).uid); ok(apprOrdain(0,'rot')); ok(!heirOpen(),'only after Keep writing');
+  S.ending={k:'kept',day:S.day,cycle:0}; ok(heirOpen()); ui.tab='town'; let h=renderAll('ngp heir'); ok(apprHeirPick(0)); eq(S.heirPick,0);
+  S.ti.clr={5:1}; const d0=xb('dmgp'), x0=xb('xpp'); ok(startNGP()); eq(S.heir.n,'Wren'); eq(S.heir.t,'cruel'); ok(S.mentor); eq(xb('dmgp'),d0+APPR_HEIR.cruel.v); eq(xb('xpp'),x0+APPR_MENTOR_XP);
+  eq(S.reserve.length,Math.min(APPR_HEIR_N,3)); ok(S.reserve.every(m=>m.lvl===1)); eq(T_('bookChanged'),1); ok(!('heirPick' in S)); eq(apprL().length,0); invariants();
+  S.ti.clr={5:1}; ok(startNGP()); eq(S.heir.n,'Wren','the heir stays'); ok(S.mentor);
+  const j=JSON.parse(JSON.stringify(S)); const g=normalizeSave(j); eq(canon(g.heir),canon(S.heir)); eq(canon(g.mentor),canon(S.mentor));
+  const b={heir:{n:'Q',t:'nope'},mentor:5,apprFoe:{n:'Z',di:99},heirPick:'x'}; heirFix(b); ok(!('heir' in b)&&!('mentor' in b)&&!('apprFoe' in b)&&!('heirPick' in b));
+  for(const x of ['Ordained','The Book Changes Hands','Betrayed','Devoted','Wren the Turncoat','Careful heir',APPR_PATH.blood.d,'Wren is ordained on the path of Bone.','The Ledger changes hands. Wren writes now; the old keeper stays on as the Mentor.']) ok(tr(x)!==x,'Turkish: '+x);
+});
 })();

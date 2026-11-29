@@ -42,7 +42,7 @@ substantial feature or rework; small fixes ride along inside one. Rounds name th
 | R21 | The phylactery: corruption and the hero's transformation | Shipped (#49, PR B) | G30 | | L | [spec](rounds/R21-the-phylactery.md) |
 | R22 | The bone workshop: constructs built from parts | Shipped (#51, PR B) | G31 | R4 helps | L | [spec](rounds/R22-the-bone-workshop.md) |
 | R23 | Bloodlines and the grave garden | Shipped (#52, #53) | G32 | R5 | L | [spec](rounds/R23-bloodlines-and-the-grave-garden.md) |
-| R24 | Apprentices: a school of the Ledger | PR A shipped (#54); PR B next | G33 | R5 | L | [spec](rounds/R24-apprentices.md) |
+| R24 | Apprentices: a school of the Ledger | Shipped (#54, #55) | G33 | R5 | L | [spec](rounds/R24-apprentices.md) |
 | R25 | Seasons and weather | P4 | G34 | | L | [spec](rounds/R25-seasons-and-weather.md) |
 | R26 | Spirits and soulbinding | P4 | G35 | R1 | L | [spec](rounds/R26-spirits-and-soulbinding.md) |
 | R27 | The Bone Pit: minion duels and tournaments | P4 | G36 | | L | [spec](rounds/R27-the-bone-pit.md) |

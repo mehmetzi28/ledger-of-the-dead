@@ -230,9 +230,10 @@ link between existing ones)
   of another kind's kit (PR B).
 - **G33. The keeper does everything personally.** No one but the hero (and a raid squad) works; no succession for the
   book. (Late game, endings, town.) R24.
-  **Partly closed by R24 PR A**: up to three apprentices work on their own each dawn (farming old gates, studying,
-  tending the garden, holding the walls, climbing the Tower) with armies of their own and loyalty that can run out.
-  Succession (passing the book at the ending) comes with PR B.
+  **Closed by R24**: up to three apprentices work on their own each dawn (farming old gates, studying, tending the
+  garden, holding the walls, climbing the Tower) with armies of their own and loyalty that can run out (PR A). Ordained
+  apprentices take a path; the Devoted take a siege blow for you; an Ambitious one can go over to the rival; after Keep
+  writing the book can pass to an ordained apprentice at New Game+, with the old keeper as the Mentor (PR B).
 - **G34. The year is flat.** 100 days with no seasons; omens are the only daily variation and are unconnected to time.
   (Calendar, omens, garden, map.) R25.
 - **G35. A failed raise is a dead end.** The body is gone; Souls exist only inside a run. (Raising, Souls, gear.) R26.

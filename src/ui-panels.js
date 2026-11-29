@@ -570,6 +570,7 @@ function ngpHTML(){
   h+=own.length?'<p class="q-note">Choose the unique to carry:</p><div class="chips">'+own.map(id=>'<button class="btn small'+(sel===id?' primary':'')+'" data-a="ngppick" data-k="'+id+'" aria-pressed="'+(sel===id)+'">'+ITEM[id].name+'</button>').join('')+'</div>'
     :'<p class="q-note">You hold no unique to carry.</p>';
   if(S.ending) h+='<p class="q-note"><b>'+ENDINGS[S.ending.k].cycle+'.</b> '+ENDINGS[S.ending.k].ngp+'</p>';   /* the ending you chose (game-abbey.js) */
+  if(heirOpen()) h+='<p class="q-note">Pass the Ledger to an ordained apprentice (optional): they become the hero of the new cycle, and you stay on as the Mentor.</p><div class="chips">'+apprHeirs().map(i=>{ const a=apprL()[i], on=S.heirPick===i; return '<button class="btn small'+(on?' primary':'')+'" data-a="apheir" data-k="'+i+'" aria-pressed="'+on+'" title="'+APPR_HEIR[a.t].d+'">'+a.n+' &middot; '+APPR_TEMPS[a.t].name+'</button>'; }).join('')+'</div>';   /* succession (game-appr.js) */
   if((S.inscriptions||[]).length) h+='<p class="q-note">Ledger inscriptions you carry: '+S.inscriptions.map(id=>INSCRIPTIONS[id].name).join(', ')+'.</p>';
   h+=ascPickHTML()+pactPickHTML();   // the ascension rule (game-asc.js), New Game+ pacts (src/ui-progression.js)
   return h+'<div class="btns"><button class="btn small warn" data-a="ngp">'+(ui.confirm==='ngp'?'Press again: this replaces your current game':'Begin New Game+ '+n+(sel?' with '+ITEM[sel].name:''))+'</button></div></div>';

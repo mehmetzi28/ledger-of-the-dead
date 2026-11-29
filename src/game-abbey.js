@@ -251,6 +251,7 @@ function endingVariant(k){   // the epilogue's third paragraph: your oath, the r
   L.push(mem>=30?'The Memorial is a city of names now.':mem>=10?'The Memorial holds more names than the town does.':'The Memorial is small. You were careful with them.');
   if(eternal) L.push('One of yours stands at your shoulder, old enough to remember the first page.');
   { const e=phylEnding(k); if(e) L.push(e); }   /* corruption (game-phyl.js) */
+  { const h=apprL().find(a=>a.p); if(h) L.push(h.n+' waits at your elbow, ordained, close enough to read the last line.'); }   /* an heir (game-appr.js) */
   return L.join(' ');
 }
 function chooseEnding(k){   // the last page: answer once per cycle
