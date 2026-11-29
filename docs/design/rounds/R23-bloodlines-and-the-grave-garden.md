@@ -116,3 +116,22 @@ vanguard bodies.
 - **Titles**: *Dynasty*, *Honorable Discharge* (244 in all).
 - **Bots**: see 04-balance; `"off":["lines"]`.
 - **Tests**: `tests/groups/98-lines.js` (4 tests); 1012 in all.
+
+### PR B: the grave garden and grafting
+- **Plots** (`src/game-garden.js`, `S.garden=[{c,d,f:{meal,salt,blood,moon},g?,rot?}]`): 1 + the Embalmery's level (2 at
+  level 1, 6 at 5). `plant` moves a kept body from the Embalmery into a free plot, in town.
+- **Growth** (`gGrowth`, by days since planting): 1-2 days as it was (+10% to raise), 3-4 a level a day past 2 (+20%),
+  5-7 a stage higher and two levels (+30%), from 8 over-ripe: it rises Rotten (`cd:'rot'`). Grave Salt adds a day before
+  rot (up to three); Vesh's Ice House stops rot altogether. `gardenDawn` announces an over-ripe plot once.
+- **Fertilizers** (`fertilize`): Bone Meal (50 bone dust: a level), Grave Salt (one salt), Blood Soil (3 mender trophies:
+  it rises Warded), Moonlit Water (free, only on a Pale Tide: a stage more, never past Elder from the plot).
+- **Grafting** (`graft`): 3 trophies of another kind with a kit; the minion rises with `m.graft` and that kit as an echo
+  at 60% (`graftV`/`graftKits` in echoV/echoKits), once a plot.
+- **Raising** (`gardenRaise`, like the Embalmery's raise: `tryRaise` in town with the plot's raise bonus; `gardenRise`
+  gives the stage with a rolled trait a stage, the ward and the graft). The plot empties whatever the roll.
+- **Not built**: the spec's "keep planting" auto-replant (planting is one press a body already).
+- **UI**: the garden on the Embalmery card (plots with days, growth, chance, fertilizer and graft buttons, a Plant
+  button on each kept body), the Codex's Grave garden and Grafting sections, the tip. Turkish.
+- **Titles**: *Green Thumb*, *Over-Ripe*, *Strange Fruit* (247 in all).
+- **Bots**: see 04-balance; `"off":["garden"]`.
+- **Tests**: `tests/groups/98-garden.js` (4 tests); 1016 in all.
