@@ -244,7 +244,8 @@ link between existing ones)
 - **G35. A failed raise is a dead end.** The body is gone; Souls exist only inside a run. (Raising, Souls, gear.) R26.
   **Closed by R26**: failed raises leave spirits, carried in a lantern and banked in a Spirit Ledger; bound into gear
   they give the kind's kit as a power by slot, stronger with the bestiary's mastery; unspent Souls bank as Soul
-  Essence, which empowers sockets (PR A).
+  Essence, which empowers sockets (PR A). Spirits spent as free spells once a room, freed as wisps for a lasting
+  buff, and Ledgered bosses' spirits called back with essence (PR B).
 - **G36. Minions are never tested on their own.** The Reserve and the army's builds have no stage of their own. (Army,
   Reserve, commands.) R27.
 - **G37. The hero's deaths are pure loss.** A counter remembers them; nothing else does. (Defeat, hero, story.) R28.

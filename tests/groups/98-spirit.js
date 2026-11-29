@@ -73,4 +73,33 @@ test('Spirits UI: the Spirit Ledger, the socket on the card, the lantern in batt
   for(const x of ['Spirit Ledger','Soul Essence','Tunnel Rat\'s spirit drifts into your lantern (2/6).','3 spirits banked in the Spirit Ledger.','4 unspent Souls banked: +1 Soul Essence (1/3 toward the next).','2 unspent Souls banked (2/3 toward the next).','Your lantern went out when you fell: 2 spirits lost.','Lantern Bearer','King in a Gem','Hoarder of Souls','Bound Sixteen','Minion power line','Lantern 2/6',SOCK.shield.a.d(.05),SOCK.frenzy.w.d(.05)]) ok(tr(x)!==x,'Turkish: '+x);
   invariants();
 });
+test('Spirit spells (PR B): three slotted from the Ledger, one a room for free, each kit fires once; unslotting gives it back',()=>{
+  fresh(20); S.mode='town'; S.spirits={'Tunnel Rat|0':2,'Skeleton Guard|0':1,'Ash Husk|0':1,'Warren Bandit|0':1,'The Rat King|0':1};
+  for(const K of KIT_IDS) ok(SPELL[K]&&SPELL[K].d,'a spell: '+K); ok(SPELL.B);
+  ok(spellSlot('Tunnel Rat|0')); ok(spellSlot('Skeleton Guard|0')); ok(spellSlot('Ash Husk|0')); ok(!spellSlot('Warren Bandit|0'),'three'); eq(S.spirits['Tunnel Rat|0'],1); ok(!('Skeleton Guard|0' in S.spirits));
+  ok(spellUnslot(0)); eq(S.spirits['Tunnel Rat|0'],2); eq(spellsL().length,2); ok(spellSlot('The Rat King|0'));
+  const m=mkMinion(); arena([foe(),foe()],0); const a=S.army[0]; a.hp=Math.round(a.maxHp/2); const t0=S.run.turn, mana=S.player.mana;
+  ok(castSpell(0)); ok(a.mw>=Math.round(a.maxHp*.25),'the shield-bearer wards'); eq(S.run.turn,t0,'no turn'); eq(S.player.mana,mana,'no mana'); eq(spellsL().length,2,'spent'); ok(!castSpell(0),'one a room'); eq(spellWhy(),'One spirit spell a room.');
+  soRoom(S.run); const e=S.run.enemies[0], o=S.run.enemies[1], h0=e.hp, h1=o.hp; S.run.target=e.id; ok(castSpell(0)); ok(e.hp<h0&&o.hp<h1,'the bomber bursts');
+  soRoom(S.run); const h2=e.hp; ok(castSpell(0)); ok(e.hp<h2,'the boss echo'); ok(!('spells' in S),'all spent'); eq(T_('spells'),3);
+  S.run.spSt=S.run.turn; eq(soDr(S.player,1000),Math.round(1000*SPELL_STANCE)); S.run.spTh=S.run.turn; ok(soReflect()>=SPELL_THORN);
+  const r=renderAll('battle'); ok(r.includes('Lantern'));
+});
+test('Wisps (PR B): a spirit and 3 essence, a buff by kit, ten in all; a Ledgered boss called back for 20 essence; the save',()=>{
+  fresh(20); S.mode='town'; S.spirits={'Tunnel Rat|0':12,'Skeleton Guard|0':1,'The Rat King|0':1}; S.essence=100; const mp=G('mpow'), dr=xb('drp');
+  ok(wispFree('Tunnel Rat|0')); eq(S.wisps.pack,1); eq(S.essence,97); eq(G('mpow'),mp+1,'+1% minion power'); ok(wispFree('Skeleton Guard|0')); eq(xb('drp'),dr+1);
+  ok(wispWhy('The Rat King|0').includes('boss')); for(let i=0;i<8;i++) ok(wispFree('Tunnel Rat|0')); eq(wispN(),WISP_MAX); ok(wispWhy('Tunnel Rat|0').includes('Ten')); eq(T_('wisps'),10);
+  ok(bossCallWhy('The Rat King').includes('Ledgered')); S.kills['The Rat King']=MASTERY[3].bossAt; ok(bossCallable().includes('The Rat King')); ok(bossCall('The Rat King')); eq(S.spirits['The Rat King|0'],2); eq(S.essence,100-30-20);
+  S.spells=['Tunnel Rat|0','Bad|0','Tunnel Rat|1','Tunnel Rat|2','Tunnel Rat|3']; S.wisps.pack=50;
+  const j=normalizeSave(JSON.parse(JSON.stringify(S))); eq(j.spells.length,SPELL_MAX); ok(!j.spells.includes('Bad|0')); eq(Object.values(j.wisps).reduce((a,b)=>a+b,0),WISP_MAX); const g={}; spellFix(g); ok(!('spells' in g)&&!('wisps' in g));
+  SPIRIT_ON=false; eq(wispB('mpow'),0); SPIRIT_ON=true;
+});
+test('Spirits UI (PR B): slotting, wisps and calling a boss in the Ledger; spells in battle; the Codex and Turkish',()=>{
+  fresh(20); S.mode='town'; S.build=Object.assign({},S.build,{altar:1}); S.spirits={'Tunnel Rat|0':2}; S.essence=50; S.wisps={pack:2}; S.spells=['Tunnel Rat|0']; S.kills['The Rat King']=MASTERY[3].bossAt; ui.tab='market'; ui.mk='spirits'; ui.spk='Tunnel Rat|0';
+  const h=renderAll('ledger'); const miss=['data-a="spslot"','data-a="wisp"','data-a="spun"','Wisps','data-a="bcall"','+2% minion power'].filter(x=>!h.includes(x)); eq(miss.join(','),'');
+  arena([foe()],0); ok(renderAll('battle').includes('data-a="spell"'));
+  S.mode='town'; S.run=null; const c=cdx('kits'); ok(c.includes('Spirit spells')&&c.includes('Wisps'),'codex');
+  for(const x of ['Spirit spells','Wisps',"Will-o'-Wisp",'Spirit spell: Tunnel Rat\'s spirit is spent, your army surges.','Slot as a spell (1/3)','Free as a wisp (+1% minion power) · 3 essence','Call a boss back · 20 essence',SPELL.stance.d,SPELL.B.d]) ok(tr(x)!==x,'Turkish: '+x);
+  invariants();
+});
 })();

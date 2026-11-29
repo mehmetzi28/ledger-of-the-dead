@@ -584,6 +584,12 @@ Mastered x1.25, Ledgered x1.5), times empowering. Unspent Souls at the end of a 
 Soul Essence (`S.essence`, `S.soulB`; the Choir counts each twice); essence empowers a socket, 5 steps of +10% for 3, 5,
 7, 9 and 11. Titles *Lantern Bearer*, *King in a Gem*, *Hoarder of Souls* (300 essence), *Bound Sixteen*. `SPIRIT_ON` is
 the bots' switch.
+PR B: **spirit spells**: in town up to three spirits from the Ledger are slotted (`S.spells`); in battle one a room is
+cast free (no mana, no turn) and spent, the kit firing once on your side (`SPELL`: a ward on the most hurt minion, a
+burst, a hex on every foe, a turn of half damage, a fallen minion raised at 30%, a boss's echo for twice your Siphon...).
+**Wisps**: a spirit and 3 essence free it as a lasting buff by its kit (`S.wisps`, 10 in all; `wispB` in xb: attacking
+kits +1% minion power, guarding kits 1% less damage taken, the mana thief +1% max mana, the gravecaller +1% raise).
+A Ledgered boss's spirit can be **called back** for 20 essence. Title *Will-o'-Wisp*.
 
 **Vane Abbey, the seventh gate** (`ABBEY`=6, rank SS, src/game-abbey.js, R3 PR A). Its card shows once the Throne of Ash
 falls, as a sealed door with two key slots (`ABBEY_KEYS`): the deep route (Throne cleared, Tower floor `ABBEY_TOWER` 90,

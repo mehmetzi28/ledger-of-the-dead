@@ -115,3 +115,16 @@ ultimate on boss runs.
 - **Tests**: `tests/groups/98-spirit.js` (7 tests); 1038 in all.
 - **Bot**: binds the best spirit per worn slot by a kit preference (boss and pack first) and empowers worn sockets.
 
+### PR B: spirit spells, wisps and boss spirits
+- **Spirit spells**: up to three slotted in town from the Ledger (`S.spells`, taken from the pouch; unslotting gives them
+  back); in battle one a room, free, the spirit spent. Every kit and the bosses have a spell (`SPELL`). Slotted spells
+  stay between runs, even a run that falls.
+- **Wisps**: a spirit and 3 essence (the spec has no price; essence is the scarce one), 10 in all; the buff goes by the
+  kit's family, not the kind (four families: minion power, damage taken, max mana, raise chance), through `xb`.
+- **Boss spirits called back**: Ledgered bosses only, 20 essence, a spirit of the boss's own gate.
+- **Gods**: the Choir's double essence and Vesh's lantern were built in PR A.
+- **Titles** (262): *Will-o'-Wisp*.
+- **Tests**: 3 more in `tests/groups/98-spirit.js`; 1041 in all.
+- **Bot**: slots three spells (boss, Bulwark, Bomber first), casts one on a boss or below 40% HP, frees surplus spirits
+  as wisps once its sockets are fully empowered.
+
