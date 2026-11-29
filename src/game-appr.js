@@ -1,0 +1,145 @@
+// ===== R24 PR A: apprentices, a school of the Ledger =====
+// Lesser necromancers who work on their own. The Library takes one at level 2, two at level 4 and three at 5 once the abbey
+// has fallen. Each has a name, a temperament (a strength and a flaw), a level, loyalty (0-100) and a small army of their own:
+// minions you give them from the Reserve or the army, and bodies they raise on their tasks. (The spec's Library 3 and 5 came
+// at day ~98 for the bots, who rarely build the Library past 2: so 2, 4, and 5 with the abbey.) Each dawn each apprentice does
+// the task you set (it stands until you change it): farm a cleared gate 5+ levels under you, study a kind, tend the grave
+// garden, hold the walls for tomorrow's siege, or climb the Tower 30 floors under your best. The odds are the raid odds of
+// their army plus themselves against the target. A lost fight may cost them minions; loyalty falls with losses and rises
+// with success and gifts; at 0 they leave with their army. S.appr = [{n, t, o, lvl, xp, loy, army, task:{k,di?,kind?}, log, gd?}];
+// S.apprCand = {n, t, o}: who would join today (a new face each week and after each recruit).
+let APPR_ON=true;   // the bots' off-switch ("off":["appr"])
+const APPR_TEMPS={
+  careful:{name:'Careful',good:'Never loses more than one minion a task.',bad:'Brings back 20% less.'},
+  ambitious:{name:'Ambitious',good:'Brings back 25% more.',bad:'One task in ten they keep the trophies and the body for themselves.'},
+  devout:{name:'Devout',good:'Each task is a deed for your god.',bad:'Refuses every task while the town is in Terror.'},
+  cruel:{name:'Cruel',good:'Raises a body 30% more often.',bad:'Each task adds 2 dread.'},
+  bookish:{name:'Bookish',good:'Studies twice as fast.',bad:'15% weaker in a fight.'}
+};
+const APPR_TEMP_IDS=Object.keys(APPR_TEMPS);
+const APPR_NAMES=['Edda','Tamsin','Corvin','Hollis','Maudlin','Isolde','Bram','Wren','Oriel','Silas','Agathe','Fenn','Lisbet','Osric','Petra','Jory','Ysolde','Halvard','Nell','Ambrose'];
+const APPR_FROM=['a child of Saint Aldric\'s','a Greyhollow outcast','a drowned novice found at the abbey','a gravedigger\'s orphan','a runaway from Miller\'s Ford','a hedge-witch\'s daughter'];
+const APPR_TASKS={farm:'Farm a gate',study:'Study',tend:'Tend the garden',hold:'Hold the walls',climb:'Climb the Tower'};
+const APPR_COST=[1500,6000,15000], APPR_LOY0=50, APPR_ARMY=2, APPR_GAP=5, APPR_CLIMB=30, APPR_PAY=.5, APPR_BODY=.3, APPR_CRUEL=.3,
+  APPR_CAREFUL=.8, APPR_AMBIT=1.25, APPR_AMBIT_KEEP=.1, APPR_BOOK=.85, APPR_DREAD=2, APPR_DEV=2, APPR_STUDY=3,
+  APPR_WIN=2, APPR_FAIL=3, APPR_FALL=5, APPR_GIVE=5, APPR_TAKE=3, APPR_GIFT=10, APPR_GIFT_G=150, APPR_REFUSE=2, APPR_HOLD=8, APPR_LOG=3;
+const apprL=()=>Array.isArray(S.appr)?S.appr:[];
+const apprCap=()=>!APPR_ON||bl('library')<2?0:bl('library')<4?1:bl('library')>=5&&S.ti&&S.ti.clr&&S.ti.clr[ABBEY]?3:2;
+const apprOpen=()=>apprCap()>0||apprL().length>0;
+const apprArmyMax=a=>Math.min(5,APPR_ARMY+Math.floor((a.lvl|0)/10));
+const apprNeed=l=>20+l*10;
+const apprMinions=()=>[].concat(...apprL().map(a=>a.army||[]));
+const apprCost=()=>APPR_COST[Math.min(APPR_COST.length-1,apprL().length)];
+function apprNewCand(){ const used=apprL().map(a=>a.n); const f=APPR_NAMES.filter(n=>!used.includes(n)); S.apprCand={n:pick(f.length?f:APPR_NAMES),t:pick(APPR_TEMP_IDS),o:Math.floor(Math.random()*APPR_FROM.length),day:S.day}; return S.apprCand; }
+const apprRecruitWhy=()=>!apprCap()?'The Library takes an apprentice from level 2.':apprL().length>=apprCap()?(apprCap()<3?'The Library takes another at level 4, and a third at level 5 once the abbey has fallen.':'Three apprentices at most.'):S.mode!=='town'?'Only in town.':!S.apprCand?'No one has come to the Library yet. Someone will by tomorrow.':S.gold<apprCost()?'You need '+apprCost()+' gold.':'';
+function apprRecruit(){
+  if(apprRecruitWhy()) return false; const c=S.apprCand; S.gold-=apprCost();
+  const a={n:c.n,t:c.t,o:c.o,lvl:Math.max(1,S.player.lvl-10),xp:0,loy:APPR_LOY0,army:[],task:null,log:[],day:S.day};
+  S.appr=apprL().concat([a]); tally('apprRecruited'); if(S.appr.length>=3) tally('apprThree'); notify(a.n+', '+APPR_FROM[a.o]+', comes to study under you.','ok'); apprNewCand(); return true;
+}
+// ----- their army: minions you give from the Reserve or the army, and back
+const apprGiveable=m=>!!m&&!m.cons&&!m.thrall&&!m.knight&&!m.wall&&!m.lk&&!inOrder(m);
+function apprGive(i,uid){
+  const a=apprL()[i]; if(!a||S.mode!=='town'||(a.army||[]).length>=apprArmyMax(a)) return false; const m=findMinion(uid); if(!apprGiveable(m)) return false;
+  returnGear(m); S.army=S.army.filter(x=>x!==m); S.reserve=(S.reserve||[]).filter(x=>x!==m); bondsClean(); benchRest(m); a.army=(a.army||[]).concat([m]); apprLoy(a,APPR_GIVE); tally('apprGiven'); return true;
+}
+function apprTake(i,uid){
+  const a=apprL()[i]; if(!a||S.mode!=='town'||!(armyRoom()||reserveRoom())) return false; const m=(a.army||[]).find(x=>x.uid===uid); if(!m) return false;
+  a.army=a.army.filter(x=>x!==m); placeMinion(m,true); apprLoy(a,-APPR_TAKE); return true;
+}
+const apprGiftCost=a=>APPR_GIFT_G*Math.max(1,a.lvl|0);
+const apprGiftCan=a=>!!a&&S.mode==='town'&&a.gd!==S.day&&a.loy<100&&S.gold>=apprGiftCost(a);
+function apprGift(i){ const a=apprL()[i]; if(!apprGiftCan(a)) return false; S.gold-=apprGiftCost(a); a.gd=S.day; apprLoy(a,APPR_GIFT); return true; }
+function apprDismiss(i){   // they go their own way; their army comes home where there is room (the gate otherwise)
+  const a=apprL()[i]; if(!a||S.mode!=='town') return false; S.appr=apprL().filter(x=>x!==a); (a.army||[]).forEach(m=>placeMinion(m)); notify(a.n+' leaves the Library with your blessing. Their dead come home.',''); return true;
+}
+function apprLoy(a,n){ a.loy=clamp(Math.round((a.loy|0)+n),0,100); }
+// ----- tasks
+function apprSelf(a){ const s=mobStats(0,Math.max(1,a.lvl|0),1,1,false,false); return {atk:s.atk,maxHp:s.hp}; }   // the apprentice in a fight: a body of their level
+const apprUnits=a=>(a.army||[]).concat([apprSelf(a)]);
+const apprFarmGates=()=>raidGates().filter(di=>RK[di].lv+APPR_GAP<=S.player.lvl);
+const apprClimbF=()=>S.tower&&S.tower.best>=APPR_CLIMB+10?Math.max(10,Math.floor((S.tower.best-APPR_CLIMB)/10)*10):0;
+const apprStudyKinds=()=>Object.keys(S.kills||{}).filter(k=>(S.kills[k]|0)>0&&kindInfo(k)).sort();
+function apprTaskWhy(k,o){   // why the task cannot be set ('' when it can)
+  o=o||{}; if(!APPR_TASKS[k]) return 'No such task.';
+  if(k==='farm') return apprFarmGates().includes(o.di)?'':'A cleared gate '+APPR_GAP+' or more levels under you.';
+  if(k==='study') return bl('library')&&apprStudyKinds().includes(o.kind)?'':'A kind you have killed.';
+  if(k==='tend') return gardenOpen()?'':'The Embalmery\'s grave garden.';
+  if(k==='hold') return siegeOpen()?'':'Sieges come to the necropolis first.';
+  if(k==='climb') return apprClimbF()?'':'Tower floor '+(APPR_CLIMB+10)+' reached.';
+  return '';
+}
+function apprSet(i,k,o){ const a=apprL()[i]; if(!a||S.mode!=='town') return false; if(k==='rest'){ a.task=null; return true; } o=o||{}; if(apprTaskWhy(k,o)) return false;
+  a.task=Object.assign({k},k==='farm'?{di:o.di}:{},k==='study'?{kind:o.kind}:{}); return true; }
+function apprOdds(a,t){   // the chance their task holds, for the fights (farm, climb, hold)
+  t=t||a.task; if(!t) return 0; const U=apprUnits(a), bk=a.t==='bookish'?APPR_BOOK:1;
+  let p=t.k==='farm'?raidOdds(U,t.di):t.k==='climb'?expBase(U,{k:'band',f:apprClimbF()}):t.k==='hold'?raidOdds(U,siegeGate()):1;
+  return t.k==='farm'||t.k==='climb'||t.k==='hold'?clamp(p*bk,RAID_MIN,RAID_MAX):1;
+}
+function apprXp(a,n){ a.xp=(a.xp|0)+n; while(a.lvl<S.player.lvl-2&&a.xp>=apprNeed(a.lvl)){ a.xp-=apprNeed(a.lvl); a.lvl++; notify(a.n+' reaches level '+a.lvl+'.','ok'); } if(a.lvl>=S.player.lvl-2) a.xp=Math.min(a.xp,apprNeed(a.lvl)-1); }
+function apprLosses(a,di){   // a lost fight: each of their minions may fall; a Careful one loses one at most
+  const out=[]; for(const m of (a.army||[]).slice()){ if(a.t==='careful'&&out.length) break; if(!hasTrait(m,'gravebound')&&Math.random()<RAID_LOSS){ a.army=a.army.filter(x=>x!==m); memorialize(m,{raid:di,appr:a.n}); out.push(m.nick); } }
+  if(out.length){ apprLoy(a,-APPR_FALL*out.length); tally('apprLost',out.length); } return out;
+}
+function apprBody(a,di){   // a body from the gate: into their army when there is room, else your Embalmery
+  const D=DUNGEONS[di], t=pick(D.mobs), lv=Math.max(1,Math.min(S.player.lvl,a.lvl|0));
+  if((a.army||[]).length<apprArmyMax(a)){ const m={uid:++S.uid,armed:false,eq:null,nick:freeNick(),name:t[0],kind:t[0],role:t[1],rankI:di,lvl:lv,lvl0:lv,xp:0,boss:false,elite:false,hf:t[2],af:t[3],hp:1,maxHp:null,atk:0,stage:0,traits:[rollTrait([])]};
+    syncMinion(m); m.hp=m.maxHp; a.army=(a.army||[]).concat([m]); tally('apprRaised'); return 'raised '+m.nick+' ('+t[0]+')'; }
+  const c={name:t[0],base:t[0],role:t[1],rankI:di,lvl:lv,hf:t[2],af:t[3],boss:false,elite:false}; return embKeep(c,true)?'kept a '+t[0]+' body for your Embalmery':'';
+}
+function apprPayK(a){ return a.t==='careful'?APPR_CAREFUL:a.t==='ambitious'?APPR_AMBIT:1; }
+function apprFight(a,t,di){   // farm and climb: the roll, the pay, the losses
+  const ok=Math.random()<apprOdds(a,t); if(!ok){ const lost=apprLosses(a,di); apprLoy(a,-APPR_FAIL); apprXp(a,5); return 'was beaten back'+(lost.length?': '+lost.join(', ')+' fell':'')+'.'; }
+  const k=apprPayK(a), g=Math.round((15+S.player.lvl*4)*(1+di)*RAID_GOLD*APPR_PAY*k*ngpReward()*(t.k==='climb'?.6:1)); S.gold+=g;
+  const keep=a.t==='ambitious'&&Math.random()<APPR_AMBIT_KEEP, bits=['+'+g+' gold'];
+  if(!keep){ const n=Math.max(1,Math.round(2*k)), key=t.k==='climb'?'t:'+pick(TW_MOBS)[0]:pick(DUNGEONS[di].mobs)[0]; if(TROPHY[key]){ S.trophies[key]=(S.trophies[key]||0)+n; bits.push(n+' '+key.replace(/^t:/,'')+' troph'+(n>1?'ies':'y')); }
+    if(t.k==='farm'&&Math.random()<APPR_BODY+(a.t==='cruel'?APPR_CRUEL:0)){ const b=apprBody(a,di); if(b) bits.push(b); } }
+  (a.army||[]).forEach(m=>minionXp(m,Math.round(mneed(m.lvl)*RAID_XP*.5))); apprXp(a,10+5*di); apprLoy(a,APPR_WIN); tally('apprWins');
+  return 'came back with '+bits.join(', ')+(keep?' (and kept the trophies and a body for themselves)':'')+'.';
+}
+function apprDo(a){   // one dawn's task; the line for the report, or null
+  const t=a.task; if(!t) return null;
+  if(a.t==='devout'&&dreadOn()&&dreadBand().id==='terror'){ apprLoy(a,-APPR_REFUSE); tally('apprRefused'); return 'refuses to work while the town is in Terror.'; }
+  if(apprTaskWhy(t.k,t)){ a.task=null; return 'cannot do that any more and waits for a new task.'; }
+  let m=null;
+  if(t.k==='farm') m=apprFight(a,t,t.di)+'';
+  else if(t.k==='climb') m=apprFight(a,t,5);
+  else if(t.k==='study'){ const n=APPR_STUDY+Math.floor((a.lvl|0)/10), x=a.t==='bookish'?2*n:n; studyFoe(t.kind,x-1); apprXp(a,8); m='studied the '+t.kind+' ('+x+' kills\' worth).'; }
+  else if(t.k==='tend'){ const L=gardenL(); if(!L.length) return 'tends an empty garden.'; L.forEach(p=>{ p.d=(p.d|0)-1; }); apprXp(a,6); tally('apprTended'); m='tended the grave garden: every plot grew a day.'; }
+  else if(t.k==='hold') return siegeWarned()?'is on the walls, waiting for the living.':'waits on the walls. No siege is coming yet.';
+  if(a.t==='cruel'&&t.k!=='hold') dread(APPR_DREAD); if(a.t==='devout'&&faithOf()) deed(faithOf(),APPR_DEV); tally('apprTasks');
+  return m;
+}
+function apprLeave(a,why){ S.appr=apprL().filter(x=>x!==a); tally('apprLeft'); notify(a.n+' leaves the Library '+why+', and takes '+((a.army||[]).length?'their '+a.army.length+' dead':'nothing')+' with them.','bad'); }
+function apprDawn(){   // closeDay0: each apprentice's task, the week's new face, and anyone whose loyalty ran out
+  if(!APPR_ON) return; if(apprCap()&&(!S.apprCand||S.day-(S.apprCand.day|0)>=7)) apprNewCand();
+  for(const a of apprL().slice()){ const m=apprDo(a); if(m){ a.log=[{d:S.day,m}].concat(a.log||[]).slice(0,APPR_LOG); notify(a.n+' '+m,''); }
+    if(a.loy<=0) apprLeave(a,'in anger'); }
+}
+function apprAid(r){   // beginSiege: apprentices on the walls hold the first wave if their fight holds
+  if(!APPR_ON||!r||r.room!==0) return false; let held=false;
+  for(const a of apprL().filter(x=>x.task&&x.task.k==='hold')){ if(held) break; const ok=Math.random()<apprOdds(a);
+    if(ok){ held=true; r.room=1; apprLoy(a,APPR_HOLD); apprXp(a,20); tally('apprHeld'); log(a.n+' and their dead hold the first wave on the walls. The living who reach you are fewer.','ok'); }
+    else { const lost=apprLosses(a,r.di); apprLoy(a,-APPR_FAIL); log(a.n+' could not hold the first wave'+(lost.length?': '+lost.join(', ')+' fell':'')+'.','bad'); } }
+  return held;
+}
+// ----- the save: the armies go through the army's repair (normalizeSave tags them like the Reserve), the rest here
+function apprIn(g){   // before the army is repaired: tag each apprentice's minions
+  if(!('appr' in g)) return; g.appr=(Array.isArray(g.appr)?g.appr:[]).filter(a=>a&&typeof a==='object'&&typeof a.n==='string').slice(0,3);
+  g.appr.forEach((a,i)=>{ (Array.isArray(a.army)?a.army:[]).forEach(m=>{ if(m&&typeof m==='object'){ m._raid='ap'+i; g.army.push(m); } }); });
+}
+function apprOut(g){   // after: split them back out and clean the rest
+  if(!('appr' in g)){ delete g.apprCand; return; } const num=(v,d)=>typeof v==='number'&&isFinite(v)?v:d;
+  g.appr=g.appr.map((a,i)=>{ const o={n:cleanNick(a.n)||'Nameless',t:APPR_TEMPS[a.t]?a.t:'careful',o:clamp(Math.floor(num(a.o,0)),0,APPR_FROM.length-1),lvl:Math.max(1,Math.floor(num(a.lvl,1))),xp:Math.max(0,Math.floor(num(a.xp,0))),loy:clamp(Math.round(num(a.loy,APPR_LOY0)),0,100),army:g.army.filter(m=>m._raid==='ap'+i).slice(0,5),task:null,log:[],day:Math.floor(num(a.day,0))};
+    const t=a.task; if(t&&typeof t==='object'&&APPR_TASKS[t.k]){ o.task={k:t.k}; if(t.k==='farm'){ if(RK[t.di]) o.task.di=t.di; else o.task=null; } if(t.k==='study'){ if(typeof t.kind==='string') o.task.kind=t.kind; else o.task=null; } }
+    if(Array.isArray(a.log)) o.log=a.log.filter(x=>x&&typeof x.m==='string').slice(0,APPR_LOG).map(x=>({d:Math.floor(num(x.d,0)),m:cleanText(x.m)}));
+    if(a.gd!=null) o.gd=Math.floor(num(a.gd,0)); return o; });
+  g.army=g.army.filter(m=>!(typeof m._raid==='string'&&m._raid.startsWith('ap'))); g.appr.forEach(a=>a.army.forEach(m=>{ delete m._raid; m.eq=null; m.armed=false; }));
+  const c=g.apprCand; if(c&&typeof c==='object'&&typeof c.n==='string'&&APPR_TEMPS[c.t]) g.apprCand={n:cleanNick(c.n)||'Nameless',t:c.t,o:clamp(Math.floor(num(c.o,0)),0,APPR_FROM.length-1),day:Math.floor(num(c.day,0))}; else delete g.apprCand;
+}
+// ----- titles, tip
+[['ap_teacher','Teacher','Take an apprentice.',()=>T_('apprRecruited')>=1,{xpp:2},2],
+ ['ap_three','Three Students','Have three apprentices at once.',()=>T_('apprThree')>=1,{goldp:4},4]
+].forEach(([id,name,req,ok,b,r])=>{ for(const k in b) b[k]=Math.max(b[k],Math.round(b[k]*RARITY_MUL[r])); TITLE_RARITY[id]=r; const t={id,grp:'Deeds',name,req,ok,b,r}; TITLES.push(t); TITLE[id]=t; });
+TIPS.push({id:'appr',t:'Apprentices',m:'The Library takes an apprentice now. Each has a temperament, a level and loyalty. Give them a few minions from the Reserve and a task each dawn: farm an old gate, study a kind, tend the garden, hold the walls or climb the Tower.',when:()=>S.mode==='town'&&apprCap()>0&&!apprL().length&&!!S.apprCand});
+TIP_META.appr=['sys','town'];

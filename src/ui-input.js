@@ -80,6 +80,13 @@ const ACTIONS={
   gsel:k=>{ ui.gsel=ui.gsel===+k?null:+k; },
   graft:k=>{ const i=k.indexOf('|'), n=k.slice(i+1); if(graft(+k.slice(0,i),n)){ ui.gsel=null; ui.msg={mk:1,m:'The body takes a graft of '+n+'.',c:'ok'}; } },
   gdnraise:k=>{ const r=gardenRaise(+k); ui.msg=r?{mk:1,m:r.ok?'The garden gives it back: '+r.minion+'.':(r.m||'It does not answer. The plot is empty.'),c:r.ok?'ok':'bad'}:{mk:1,m:'Your army and the Reserve are full.',c:'bad'}; },
+  aprec:()=>{ const c=S.apprCand; if(c&&apprRecruit()) ui.msg={mk:1,m:c.n+' is your apprentice now.',c:'ok'}; },
+  apset:k=>{ const [i,t,x]=k.split('|'); if(apprSet(+i,t,t==='farm'?{di:+x}:t==='study'?{kind:x}:{})) ui.apsel=null; },
+  apsel:k=>{ ui.apsel=ui.apsel===k?null:k; },
+  apgive:k=>{ const [i,u]=k.split('|'); const m=findMinion(+u); if(m&&apprGive(+i,+u)){ ui.apsel=null; ui.msg={mk:1,m:m.nick+' now follows '+apprL()[+i].n+'.',c:'ok'}; } },
+  aptake:k=>{ const [i,u]=k.split('|'); if(!apprTake(+i,+u)) ui.msg={mk:1,m:'Your army and the Reserve are full.',c:'bad'}; },
+  apgift:k=>{ const a=apprL()[+k]; if(a&&apprGift(+k)) ui.msg={mk:1,m:a.n+' takes your gift. Loyalty '+a.loy+'.',c:'ok'}; },
+  apdis:k=>{ if(ui.confirm!=='apdis'+k){ ui.confirm='apdis'+k; return; } ui.confirm=null; apprDismiss(+k); },
   retire:k=>{ const m=findMinion(+k); if(!m) return; if(ui.confirm!=='retire'+k){ ui.confirm='retire'+k; return; } ui.confirm=null; const n=m.nick; if(retire(+k)) ui.msg={mk:1,m:n+' is retired into the line of '+lineKind(m)+'.',c:'ok'}; },
   wsslot:k=>{ wsSt().s=k; },
   wspick:k=>{ const W=wsSt(), s=W.s||'fr';
@@ -203,7 +210,7 @@ const ACTIONS={
 function settled(){ sgTipHide(); if(S&&S.mode==='town') cmdSync(); checkTitles(); try{ loreCheck(); }catch(e){} render(); }   // after an action: award titles and lore passages, then draw
 // the vow warning (game-pantheon.js): the first press says what breaks; the next one goes ahead (ui.vowOk for the rest of the day)
 function vowAsk(k){ if(!vowWarn(k)||ui.vowOk===k+S.day) return false; ui.vowOk=k+S.day; ui.msg={m:k==='raise'?'Raising another body breaks your vow to Morrow (no more than '+MORROW_RAISE+' in a run). Press again to raise anyway.':'Selling a trophy breaks your vow to Ulm. Press again to sell anyway.',c:'bad'}; return true; }
-const CONFIRM_ACTS=['titleslot','titlenew','ngmode','ngstep','ascpick','carrypick','release','respec','cross','ending','hforge','newgame','ngcode','plogclr','ngp','ngppick','skreset','sellitem','discard','slotsave','slotload','slotdel','loadcode','junk','loadfile','fuse','sjunk','bakload','swear','renounce','selltier','salvtier','repair','losave','phylshatter','retire'];   // two-press actions: a click on these keeps the pending confirm
+const CONFIRM_ACTS=['titleslot','titlenew','ngmode','ngstep','ascpick','carrypick','release','respec','cross','ending','hforge','newgame','ngcode','plogclr','ngp','ngppick','skreset','sellitem','discard','slotsave','slotload','slotdel','loadcode','junk','loadfile','fuse','sjunk','bakload','swear','renounce','selltier','salvtier','repair','losave','phylshatter','retire','apdis'];   // two-press actions: a click on these keeps the pending confirm
 document.addEventListener('click',e=>{
   MUSIC.armed=true;
   const b=e.target.closest('[data-a]'); if(!b||b.disabled) return;
