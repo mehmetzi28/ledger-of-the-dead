@@ -248,6 +248,9 @@ link between existing ones)
   buff, and Ledgered bosses' spirits called back with essence (PR B).
 - **G36. Minions are never tested on their own.** The Reserve and the army's builds have no stage of their own. (Army,
   Reserve, commands.) R27.
+  **Closed by R27**: the Bone Pit, a daily bout of your minions alone (1v1 to 3v3) against a ladder of thirty
+  champions, with the hero's order before it, Pit XP that trains the Reserve, tokens for trait rerolls and champions'
+  bodies (PR A); bets, rematches, a seasonal tournament, the villages' champions and the Crown of the Pit (PR B).
 - **G37. The hero's deaths are pure loss.** A counter remembers them; nothing else does. (Defeat, hero, story.) R28.
 - **G38. The player never defends a dungeon.** Sieges are fixed battles at the walls; the town's treasure is never at
   risk in a way the player designs against. (Town, Reserve, economy.) R29.

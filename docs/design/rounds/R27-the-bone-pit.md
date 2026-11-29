@@ -90,3 +90,37 @@ Field the strongest 3 Reserve minions to train them; bet never (`"pit":"bet"` pr
 
 - **A side game that feels detached**: rewards are army growth (XP, charms, bodies), so it feeds the main game.
 - **Balance of champions**: they are fixed teams on a curve of the player's best gate, measured by the bot's ladder pace.
+
+## As built
+
+### PR A: the Pit, the ladder and daily bouts
+- **Where**: a section of the Army tab, not a new building: it opens with the Charnel Yard at level 2 or the first rival
+  win, as the spec asks.
+- **The bout resolves on its own** (`pitSim`), not on the battle stage: the hero gives one order *before* the bout
+  (`PIT_TAC`), not one a turn, and R12's actives are not used. The log of the bout is on the page. Seeded dice
+  (`trialRng`), so a reload shows the same bout and the market bots are untouched.
+- **Champions**: thirty fixed teams of gate kinds (the infernal kinds of the spec's examples are Tower or siege foes, so
+  gate kinds stand in), levels 3 to 74, trained x1 to x1.6 by rank, a theme trait each. The spec's nemesis and rival's
+  pet champions are names, not your nemesis or the rival's real pet.
+- **Rewards**: gold by rank, Pit Tokens, Pit XP 15% of a level for a win and 6% for a loss. The token shop sells trait
+  rerolls and beaten champions' bodies; charms, mark changes and cosmetics are not sold (they have their own sources).
+- **Not built**: "out for the day" for a downed fighter (one bout a day already).
+- **Titles** (267): five ranks.
+- **Tests**: `tests/groups/98-pit.js` (4 tests).
+
+### PR B: betting, rematches, the tournament, the Crown
+- **Betting**: your own bout or the day's exhibition, up to 10% of held gold, odds from the same bout fought 16 other
+  ways (capped 5-95%), the house keeps 5%.
+- **Rematches**: the spec's "champions above you challenge you" became the champion beaten last calling a rematch every
+  seventh day (a higher champion is already the next bout).
+- **Tournament**: day 23 of every 25 (works with the weather off), from the ladder's fourth step: you and seven
+  champions near your step, three 3v3 rounds over three days; the purse is 30 tokens and gold. The spec's heartforged
+  line on an item is not built.
+- **The Crown of the Pit**: built as a crown (+10% for your fighters in the Pit), not a unique relic.
+- **Villages**: beating the Twins of the Ford, the Greyhollow miner or the Hound of Saint Aldric's the first time gives
+  their village +5.
+- **Titles** (269): *Tournament Champion*, *House Edge*.
+- **Tests**: 3 more in `tests/groups/98-pit.js`; 1048 in all.
+- **Bot**: fights every day with its strongest Reserve minions, or its army's best when a preview bout says the bench
+  loses; Hold the line with a vanguard, else Focus; buys Silver-and-up bodies; never bets.
+
