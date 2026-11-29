@@ -70,6 +70,7 @@ function playerFalls(){   // the player hit 0 HP: revive from gear if possible, 
   if((r.revives||0)<lim){ r.revives=(r.revives||0)+1; P.hp=Math.round(pMax()*(hasFlag('deathless')?.5:.3)); log('Your armor refuses to break. You rise at '+P.hp+' HP.','ok'); return false; }
   if(blessed('hon')&&!r.tw&&!r.grace){ r.grace=true; P.hp=Math.max(1,Math.round(pMax()*GRACE_HP)); tally('graced'); log('The Old Gods will not let you fall. You rise at '+P.hp+' HP.','story'); moment('Grace','gold'); return false; }
   if(brewFall()) return false;   /* Second Draft (game-brew.js) */
+  if(apprGuard()) return false;   /* a Devoted apprentice, in a siege (game-appr.js) */
   if(phylDoor()) return false;   /* Death's Door (game-phyl.js) */
   defeat(); return true;
 }

@@ -4432,3 +4432,24 @@ TR_RX.unshift([/^Apprentices (\d+)\/(\d+)$/,"Çıraklar $1/$2"],
  [/^(\S+) and their dead hold the first wave on the walls\. The living who reach you are fewer\.?$/,"$1 ve ölüleri ilk dalgayı surlarda tutuyor. Sana ulaşan yaşayanlar daha az."],
  [/^(\S+) could not hold the first wave: (.+) fell\.?$/,"$1 ilk dalgayı tutamadı: $2 düştü."],[/^(\S+) could not hold the first wave\.?$/,"$1 ilk dalgayı tutamadı."],
  [/^Day (\d+): ((?:Edda|Tamsin|Corvin|Hollis|Maudlin|Isolde|Bram|Wren|Oriel|Silas|Agathe|Fenn|Lisbet|Osric|Petra|Jory|Ysolde|Halvard|Nell|Ambrose) .+)$/,"$1. gün: {t2}"]);
+// R24 PR B: ordination, the Devoted, betrayal, succession
+[["Ordination and the Devoted","Takdis ve Adanmış"],["Betrayal and succession","İhanet ve halefiyet"],["Ordain","Takdis et"],["Devoted","Adanmış"],
+ ["+10% to their fights.","Dövüşlerine +%10."],["A falling minion is saved half the time.","Düşen bir minyon yarı yarıya kurtulur."],["Studies 50% more and climbs 10% better.","%50 daha fazla inceler ve %10 daha iyi tırmanır."],["Raises a body 25% more often.","Bir bedeni %25 daha sık diriltir."],
+ ["+5% max HP.","+%5 azami can."],["+5% gold.","+%5 altın."],["+5% max mana.","+%5 azami mana."],["+4% damage.","+%4 hasar."],["+4% XP.","+%4 TP."],
+ ["Already ordained.","Zaten takdis edildi."],["Level 30 first.","Önce seviye 30."],["Loyalty 50 first.","Önce sadakat 50."],["You need 5000 gold.","5000 altın gerekiyor."],
+ ["Ordained","Takdis Edilmiş"],["Ordain an apprentice.","Bir çırağı takdis et."],["The Book Changes Hands","Kitap El Değiştiriyor"],["Pass the Ledger to an apprentice.","Defteri bir çırağa devret."],["Betrayed","İhanete Uğramış"],["An apprentice goes over to the rival.","Bir çırak rakibin tarafına geçer."],
+ ["Pass the Ledger to an ordained apprentice (optional): they become the hero of the new cycle, and you stay on as the Mentor.","Defteri takdis edilmiş bir çırağa devret (isteğe bağlı): yeni döngünün kahramanı o olur, sen de Akıl Hocası olarak kalırsın."],
+ ["At level 30 and loyalty 50 an apprentice can be ordained on a path for 5000 gold: their tasks pay 20% more and they take the path's passive at half strength. At loyalty 100 they become Devoted, while loyalty stays 50 or more: once a siege they take the blow that would fell you, and you stand at half your HP.",
+  "Seviye 30 ve sadakat 50'de bir çırak 5000 altına bir yolda takdis edilebilir: görevleri %20 daha fazla kazandırır ve yolun pasifini yarı güçte alır. Sadakat 100'de Adanmış olurlar, sadakat 50 ya da üstünde kaldıkça: her kuşatmada bir kez seni yere serecek darbeyi üstlenirler ve canının yarısıyla ayakta kalırsın."],
+ ["An Ambitious apprentice whose loyalty falls under 20 may go over to the rival while the rival's war runs. They wait in the first room of their gate with two of their dead. After Keep writing, New Game+ can pass the Ledger to an ordained apprentice: the new cycle's hero takes their temperament as a perk and three of their dead as a Reserve, and the old keeper stays on as the Mentor (+5% XP).",
+  "Sadakati 20'nin altına düşen Hırslı bir çırak, rakibin savaşı sürerken rakibin tarafına geçebilir. Kendi kapılarının ilk odasında ölülerinden ikisiyle beklerler. Yazmaya devam et seçiminden sonra Yeni Oyun+ defteri takdis edilmiş bir çırağa devredebilir: yeni döngünün kahramanı onun mizacını bir avantaj, ölülerinden üçünü de Yedek olarak alır; eski bekçi Akıl Hocası olarak kalır (+%5 TP)."]
+].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
+TR_RX.unshift([/^(Careful|Ambitious|Devout|Cruel|Bookish) heir$/,"{t1} varis"],
+ [/^(\S+) is ordained on the path of (Bone|Blood|Frost|Rot)\.?$/,"$1 {t2} yolunda takdis edildi."],[/^(\S+) is ordained\.?$/,"$1 takdis edildi."],
+ [/^(\S+) would die for you now: Devoted\.?$/,"$1 artık senin için ölür: Adanmış."],
+ [/^(\S+) throws themselves between you and the blow\. You stand at (\d+) HP\.?$/,"$1 kendini seninle darbenin arasına atıyor. $2 canla ayaktasın."],
+ [/^(\S+) has gone over to (.+), and waits for you in the (.+) with their dead\.?$/,"$1 $2 tarafına geçti ve ölüleriyle seni {t3} içinde bekliyor."],
+ [/^(\S+) stands in your way with the dead you gave them\. "You taught me well enough\."$/,"$1 ona verdiğin ölülerle yolunu kesiyor. \"Bana yeterince iyi öğrettin.\""],
+ [/^(\S+) the Turncoat$/,"Dönek $1"],
+ [/^The Ledger changes hands\. (\S+) writes now; the old keeper stays on as the Mentor\.?$/,"Defter el değiştiriyor. Artık $1 yazıyor; eski bekçi Akıl Hocası olarak kalıyor."],
+ [/^(\S+) waits at your elbow, ordained, close enough to read the last line\.?$/,"Takdis edilmiş $1 dirseğinin dibinde, son satırı okuyabilecek kadar yakında bekliyor."]);
