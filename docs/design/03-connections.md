@@ -252,6 +252,9 @@ link between existing ones)
   champions, with the hero's order before it, Pit XP that trains the Reserve, tokens for trait rerolls and champions'
   bodies (PR A); bets, rematches, a seasonal tournament, the villages' champions and the Crown of the Pit (PR B).
 - **G37. The hero's deaths are pure loss.** A counter remembers them; nothing else does. (Defeat, hero, story.) R28.
+  **Closed by R28**: scars from the killing blow's source (24, each a bane and a boon, at most five), healed at the
+  Temple, deepened at the Apothecary with the source's trophies, ritualized with a boss's heart; the death ledger on the
+  Records page with milestones at 10, 25 and 50 deaths.
 - **G38. The player never defends a dungeon.** Sieges are fixed battles at the walls; the town's treasure is never at
   risk in a way the player designs against. (Town, Reserve, economy.) R29.
 - **G39. No long project that ties systems.** Progress is split across a dozen places; nothing lets the player pay one

@@ -94,6 +94,7 @@ const ACTIONS={
   pitbet:k=>{ ui.pitBet=+k; },
   pitex:k=>{ pitExBet(+k,Math.floor((S.gold||0)*([.05,.1].includes(ui.pitBet)?ui.pitBet:.05))); },
   pitdecl:()=>{ pitDecline(); },
+  schl:k=>{ scarHeal(+k); }, scdp:k=>{ scarDeep(+k); }, scrt:k=>{ scarRit(+k); }, scrp:k=>{ scarReplace(+k); }, scfd:()=>{ scarFade(); },   /* R28 */
   pitgo:()=>{ const r=pitFight(ui.pitSel||[],ui.pitTac,Math.floor((S.gold||0)*([0,.05,.1].includes(ui.pitBet)?ui.pitBet:0))); if(r){ ui.pitSel=[]; ui.msg=null; } },
   pitrr:k=>{ const [u,t]=k.split('|'); const nt=pitReroll(+u,+t); if(nt) notify('A new trait from the Pit: '+TRAITS[nt].name+'.','ok'); },
   pitbody:k=>{ const m=pitBody(+k); if(m) notify(m.nick+', a '+m.kind+' of the Pit, joins you.','ok'); },
