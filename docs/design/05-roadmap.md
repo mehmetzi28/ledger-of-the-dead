@@ -41,7 +41,7 @@ substantial feature or rework; small fixes ride along inside one. Rounds name th
 | R20 | Villages of the living: trade, tribute and fear | Shipped (#46, PR B) | G29 | R5 | L | [spec](rounds/R20-villages-of-the-living.md) |
 | R21 | The phylactery: corruption and the hero's transformation | Shipped (#49, PR B) | G30 | | L | [spec](rounds/R21-the-phylactery.md) |
 | R22 | The bone workshop: constructs built from parts | Shipped (#51, PR B) | G31 | R4 helps | L | [spec](rounds/R22-the-bone-workshop.md) |
-| R23 | Bloodlines and the grave garden | PR A shipped (#52); PR B next | G32 | R5 | L | [spec](rounds/R23-bloodlines-and-the-grave-garden.md) |
+| R23 | Bloodlines and the grave garden | Shipped (#52, #53) | G32 | R5 | L | [spec](rounds/R23-bloodlines-and-the-grave-garden.md) |
 | R24 | Apprentices: a school of the Ledger | P4 | G33 | R5 | L | [spec](rounds/R24-apprentices.md) |
 | R25 | Seasons and weather | P4 | G34 | | L | [spec](rounds/R25-seasons-and-weather.md) |
 | R26 | Spirits and soulbinding | P4 | G35 | R1 | L | [spec](rounds/R26-spirits-and-soulbinding.md) |

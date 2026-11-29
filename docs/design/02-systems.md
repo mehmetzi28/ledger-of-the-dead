@@ -518,7 +518,13 @@ twice. A minion raised later (any raise: gates, the Embalmery, the valley) inher
 (`m.lin`): +3/6/9/12/15% to every stat at 1/2/3/5/8 ancestors, a 25%/50%/sure chance (2/3/5) to rise with an
 ancestor's trait instead of a random one, a level more from 5, and at 8 its Elder mark from an ancestor without a
 choice. The bestiary and the raise card show the line. Titles *Dynasty* (a line of 8) and *Honorable Discharge*
-(retire 10).
+(retire 10). **The grave garden** (R23 PR B, `src/game-garden.js`): the Embalmery keeps 2 plots at L1, one more a level
+(`S.garden`). A kept body is planted and raised later in town (the usual raise): 1-2 days as it was (+10% to raise), 3-4
+a level a day past the second (+20%), 5-7 a stage higher and two levels (+30%), from day 8 over-ripe (it rises Rotten)
+unless Grave Salt holds it (a day a salt, up to 3) or Vesh's Ice House. Fertilizers: Bone Meal (50 dust, a level),
+Blood Soil (3 mender trophies, it rises Warded), Moonlit Water (only on a Pale Tide, a stage more). A **graft** (3
+trophies of another kind with a kit) makes it rise with that kit as an echo at 60% (`m.graft`). Titles *Green Thumb*,
+*Over-Ripe*, *Strange Fruit*.
 
 **Vane Abbey, the seventh gate** (`ABBEY`=6, rank SS, src/game-abbey.js, R3 PR A). Its card shows once the Throne of Ash
 falls, as a sealed door with two key slots (`ABBEY_KEYS`): the deep route (Throne cleared, Tower floor `ABBEY_TOWER` 90,

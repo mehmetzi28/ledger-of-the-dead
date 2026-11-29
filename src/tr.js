@@ -4348,3 +4348,32 @@ TR_RX.unshift([/^Line of (.+): (\d+) ancestors?, \+(\d+)%$/,"$1 soy hattı: $2 a
  [/^(.+) is retired into the line of (.+)\.?$/,"$1, $2 soy hattına emekli olarak katılıyor."],
  [/^(.+) rises from a line of (\d+), with an ancestor's (.+?)\.?$/,"$1 $2 atalık bir soydan kalkıyor, bir atanın {t3} özelliğiyle."],
  [/^(.+) rises from a line of (\d+)\.?$/,"$1 $2 atalık bir soydan kalkıyor."]);
+// R23 PR B: the grave garden and grafting
+[["The grave garden","Mezar bahçesi"],["Grafting","Aşılama"],["Graft","Aşıla"],["Plant","Dik"],["Every plot is taken","Bütün parseller dolu"],
+ ["Bone Meal","Kemik Unu"],["Grave Salt","Mezar Tuzu"],["Blood Soil","Kan Toprağı"],["Moonlit Water","Ay Işığı Suyu"],
+ ["50 dust","50 toz"],["a salt","bir tuz"],["3 mender trophies","3 şifacı ganimeti"],["a Pale Tide","bir Solgun Gelgit"],
+ ["A level more.","Bir seviye fazla."],["It rots a day later, up to 3 days.","Bir gün geç çürür, en çok 3 gün."],["It rises Warded.","Korunaklı olarak kalkar."],["A stage more.","Bir aşama fazla."],
+ ["50 dust: a level","50 toz: bir seviye"],["a salt: a day before it rots","bir tuz: çürümeden önce bir gün"],["3 mender trophies: it rises Warded","3 şifacı ganimeti: Korunaklı olarak kalkar"],["only on a Pale Tide: a stage more","yalnızca Solgun Gelgit'te: bir aşama fazla"],
+ ["Graft: 3 trophies of another kind with a kit","Aşı: hüneri olan başka bir türün 3 ganimeti"],
+ ["Rises as it was","Olduğu gibi kalkar"],["Over-ripe: it will rise Rotten","Fazla olgun: Çürük olarak kalkacak"],
+ ["Plant a kept body to let it grow: a level a day from the third day, a stage higher from the fifth, rotten from the eighth.","Saklanan bir bedeni dik ve büyümesine izin ver: üçüncü günden itibaren günde bir seviye, beşinciden bir aşama yüksek, sekizinciden çürük."],
+ ["Green Thumb","Yeşil Parmak"],["Raise twenty bodies from the grave garden.","Mezar bahçesinden yirmi beden dirilt."],["Over-Ripe","Fazla Olgun"],["Let a body rot in the grave garden.","Mezar bahçesinde bir bedenin çürümesine izin ver."],
+ ["Strange Fruit","Tuhaf Meyve"],["Raise ten grafted bodies.","Aşılanmış on beden dirilt."],
+ ["It does not answer. The plot is empty.","Cevap vermiyor. Parsel boş."],
+ ["The Embalmery has a garden. Plant a kept body in a plot and let it grow: after three days it rises higher, after five a whole stage higher. Past a week it rots. Fertilizers and grafts change what comes up.",
+  "Mumyahane'nin bir bahçesi var. Saklanan bir bedeni bir parsele dik ve büyümesine izin ver: üç gün sonra daha yüksek, beş gün sonra koca bir aşama yüksek kalkar. Bir haftayı geçerse çürür. Gübreler ve aşılar ne çıkacağını değiştirir."],
+ ["The Embalmery keeps a garden of 2 plots at level 1 and one more each level. Plant a kept body and raise it later in town: 1-2 days as it was (+10% to raise), 3-4 days a level a day past the second (+20%), 5-7 days a stage higher and two levels (+30%), from day 8 over-ripe: it rises Rotten, unless Vesh's Ice House keeps it.",
+  "Mumyahane seviye 1'de 2 parsellik bir bahçe tutar, her seviyede bir fazla. Saklanan bir bedeni dik ve sonra kasabada dirilt: 1-2 gün olduğu gibi (+%10 diriltme), 3-4 gün ikinciden sonra günde bir seviye (+%20), 5-7 gün bir aşama yüksek ve iki seviye (+%30), 8. günden itibaren fazla olgun: Vesh'in Buz Evi korumazsa Çürük olarak kalkar."],
+ ["A planted body can be grafted once with 3 trophies of another kind that has a kit: it rises with that kit as an echo at 60% strength.","Dikilmiş bir beden, hüneri olan başka bir türün 3 ganimetiyle bir kez aşılanabilir: o hüneri %60 güçte bir yankı olarak taşıyıp kalkar."]
+].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
+TR_RX.unshift([/^The grave garden (\d+)\/(\d+)$/,"Mezar bahçesi $1/$2"],
+ [/^day (\d+)$/,"$1. gün"],[/^grafted: (.+)$/,"aşılı: $1"],
+ [/^Rises (Greater|Elder|Ancient|Eternal), (\d+) levels? higher$/,"{t1} olarak, $2 seviye yüksek kalkar"],
+ [/^Rises (Greater|Elder|Ancient|Eternal)$/,"{t1} olarak kalkar"],
+ [/^Rises (\d+) levels? higher$/,"$1 seviye yüksek kalkar"],
+ [/^\+?(\d+)% to raise$/,"+%$1 diriltme"],
+ [/^(.+) is planted in the grave garden\.?$/,"$1 mezar bahçesine dikildi."],
+ [/^The plot takes the (Bone Meal|Grave Salt|Blood Soil|Moonlit Water)\.?$/,"Parsel {t1} alıyor."],
+ [/^The body takes a graft of (.+?)\.?$/,"Beden $1 aşısı alıyor."],
+ [/^The garden gives it back: (.+?)\.?$/,"Bahçe onu geri veriyor: $1."],
+ [/^(.+) has gone over-ripe in the grave garden: it will rise Rotten\.?$/,"$1 mezar bahçesinde fazla olgunlaştı: Çürük olarak kalkacak."]);

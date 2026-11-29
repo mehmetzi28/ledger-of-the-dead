@@ -52,7 +52,7 @@ const smithK=()=>hasSpec('forge',3,'a')?.1:0;   // forgeGear, forgeTower
 const temperK=()=>hasSpec('forge',3,'b')?.75:1;   // temperCost
 const temperStep=()=>hasSpec('forge',5,'b')?2:1;   // temperTo
 const hfTownK=()=>hasSpec('forge',5,'a')?.75:1;   // hfInfo
-function townRaise(c){ let n=0; if(c.elite&&hasSpec('ossuary',3,'a')) n+=10; if(c.boss&&hasSpec('ossuary',5,'a')) n+=10; if(hasSpec('ossuary',5,'b')) n+=5; n+=cleanRaise(); if(EMB_RAISING) n+=EMB_RAISE*bl('embalm')+(hasSpec('embalm',5,'a')?15:0); return n; }   // raiseChance
+function townRaise(c){ let n=0; if(c.elite&&hasSpec('ossuary',3,'a')) n+=10; if(c.boss&&hasSpec('ossuary',5,'a')) n+=10; if(hasSpec('ossuary',5,'b')) n+=5; n+=cleanRaise(); if(EMB_RAISING) n+=EMB_RAISE*bl('embalm')+(hasSpec('embalm',5,'a')?15:0); n+=GARDEN_RAISING; return n; }   // raiseChance
 const skillK=()=>hasSpec('altar',3,'a')?.95:1;   // skCost
 const empowerK=()=>hasSpec('altar',3,'b')?.75:1;   // empowerCost
 const manaK=()=>hasSpec('altar',5,'a')?1.1:1;   // pMana

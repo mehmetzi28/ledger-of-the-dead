@@ -75,6 +75,11 @@ const ACTIONS={
   gcall:k=>{ const o=callGodOmen(k||null); ui.msg=o?{mk:1,m:'Your god calls tomorrow\'s omen: '+OMENS[o].name+'.',c:'ok'}:null; },
   gward:()=>{ const o=wardOmen(); ui.msg=o?{mk:1,m:'You ward off tomorrow\'s '+OMENS[o].name+'.',c:'ok'}:null; },
   form:k=>{ if(takeForm(k)) ui.msg={mk:1,m:'You take the form of the '+FORMS[k].name+'.',c:'ok'}; },
+  plant:k=>{ const x=(S.embalm||[])[+k]; if(x&&plant(+k)) ui.msg={mk:1,m:x.c.name+' is planted in the grave garden.',c:'ok'}; },
+  fert:k=>{ const [i,f]=k.split('|'); if(fertilize(+i,f)) ui.msg={mk:1,m:'The plot takes the '+({meal:'Bone Meal',salt:'Grave Salt',blood:'Blood Soil',moon:'Moonlit Water'})[f]+'.',c:'ok'}; },
+  gsel:k=>{ ui.gsel=ui.gsel===+k?null:+k; },
+  graft:k=>{ const i=k.indexOf('|'), n=k.slice(i+1); if(graft(+k.slice(0,i),n)){ ui.gsel=null; ui.msg={mk:1,m:'The body takes a graft of '+n+'.',c:'ok'}; } },
+  gdnraise:k=>{ const r=gardenRaise(+k); ui.msg=r?{mk:1,m:r.ok?'The garden gives it back: '+r.minion+'.':(r.m||'It does not answer. The plot is empty.'),c:r.ok?'ok':'bad'}:{mk:1,m:'Your army and the Reserve are full.',c:'bad'}; },
   retire:k=>{ const m=findMinion(+k); if(!m) return; if(ui.confirm!=='retire'+k){ ui.confirm='retire'+k; return; } ui.confirm=null; const n=m.nick; if(retire(+k)) ui.msg={mk:1,m:n+' is retired into the line of '+lineKind(m)+'.',c:'ok'}; },
   wsslot:k=>{ wsSt().s=k; },
   wspick:k=>{ const W=wsSt(), s=W.s||'fr';

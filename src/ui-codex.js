@@ -110,7 +110,7 @@ function codexSection(k){
       +'<p class="group-h">The Undone</p>'+cxP('A foe killed by damage of a type it was weak to leaves an Undone body (+'+CORPSE_CONDS.undone.raise+'% to raise). The minion keeps an echo of its kind\'s kit at 60% strength; a charm carries it at '+Math.round(CHARM_K*100)+'% of that (see Charms).')
       +cxList(Object.keys(ECHO).map(K=>cxRow(KITS[K].name+' echo',echoTxt(K))))
       +'<p class="group-h">Charms</p>'+cxP('In town, '+CHARM_TROPHIES+' trophies of one kind you know (Known in the bestiary) and '+CHARM_GOLD+' gold a gate tier make a charm: it carries that kind\'s echo on any minion at '+Math.round(CHARM_K*100)+'% of an Undone body\'s, one charm each. Charms move freely in town and come back to the pouch when a minion leaves or shatters; fusion keeps the stronger one. A charm of a Ledgered kind is half again as strong.')
-      +consCxHTML()+linesCxHTML()
+      +consCxHTML()+linesCxHTML()+gardenCxHTML()
       +'<p class="group-h">Gear-bearer powers</p>'+cxP('A unique worn by a gear-bearer gives it its own version of the unique\'s power, at about '+Math.round(MF_K*100)+'%. Powers that mean nothing on a minion give +'+Math.round(MF_STAT*100)+'% HP and attack instead.')
       +cxList(Object.keys(MINION_FLAG).map(f=>cxRow(FLAGS[f].split(':')[0],MINION_FLAG[f])))
       +'<p class="group-h">Elder actives</p>'+cxP('From Elder each minion has an active for its role, used from the battle bar as an order: it costs your action, once a room (twice from Eternal; Ancient makes it half again as strong).')
@@ -530,7 +530,7 @@ function bldExtra(k){
     for(const lv of specPend(k)) h+='<p class="q-note">Level '+lv+': choose a specialization. It is final for this cycle.</p><div class="btns">'+['a','b'].map((c,i)=>'<button class="btn small" data-a="spec" data-k="'+k+'|'+lv+'|'+c+'" title="'+SPEC[k][lv][i][1]+'">'+SPEC[k][lv][i][0]+'</button>').join('')+'</div>'+'<p class="u-sub">'+SPEC[k][lv].map(x=>'<b>'+x[0]+'</b>: '+x[1]).join(' ')+'</p>'; }
   if(k==='library'&&bl('library')>=2){ const c=respecCost(), rd=respecReady(), conf=ui.confirm==='respec';
     h+='<div class="btns"><button class="btn small'+(conf?' warn':'')+'" data-a="respec"'+(rd&&S.gold>=c.g&&(S.dust||0)>=c.d?'':' disabled')+'>'+(conf?'Confirm: every stat point comes back':'Respec your stats &middot; '+(c.g?gold(c.g)+' + '+dust(c.d):'free the first time'))+'</button>'+(rd?'':'<span class="u-sub">Once every '+RESPEC_DAYS+' days.</span>')+'</div>'; }
-  if(k==='embalm'){ const L=S.embalm||[]; h+='<p class="u-sub">Kept bodies '+L.length+'/'+embHold()+'. Each run keeps '+embCap()+'.</p>'+L.map((x,i)=>'<div class="b-row"><span>'+x.c.name+' &middot; Lv '+x.c.lvl+'</span><span class="u-sub">spoils in '+Math.max(0,embDays(bl('embalm'))-(S.day-x.day))+' days</span><button class="btn small primary" data-a="embraise" data-k="'+i+'"'+(armyUsed()<slots()?'':' disabled title="Your army is full"')+'>Raise &middot; '+raiseChanceEmb(x.c)+'%</button></div>').join(''); }
+  if(k==='embalm'){ const L=S.embalm||[]; h+='<p class="u-sub">Kept bodies '+L.length+'/'+embHold()+'. Each run keeps '+embCap()+'.</p>'+L.map((x,i)=>'<div class="b-row"><span>'+x.c.name+' &middot; Lv '+x.c.lvl+'</span><span class="u-sub">spoils in '+Math.max(0,embDays(bl('embalm'))-(S.day-x.day))+' days</span><button class="btn small primary" data-a="embraise" data-k="'+i+'"'+(armyUsed()<slots()?'':' disabled title="Your army is full"')+'>Raise &middot; '+raiseChanceEmb(x.c)+'%</button>'+(gardenOpen()?'<button class="btn small" data-a="plant" data-k="'+i+'"'+(gardenL().length<gardenPlots()?'':' disabled title="Every plot is taken"')+'>Plant</button>':'')+'</div>').join('')+gardenHTML(); }
   if(k==='workshop') h+=wsHTML();
   if(k==='yard') h+=retireHTML();   /* bloodlines (game-lines.js) */
   if(k==='yard'&&hasSpec('yard',5,'b')&&(S.reserve||[]).length) h+='<p class="u-sub">Grave Market: sell a Reserve minion.</p><div class="btns">'+S.reserve.filter(m=>!m.lk&&!m.cons).map(m=>'<button class="btn small" data-a="yardsell" data-k="'+m.uid+'">'+m.nick+' &middot; '+gold(Math.round(yardPrice(m)))+'</button>').join('')+'</div>';
@@ -539,6 +539,25 @@ function bldExtra(k){
   return h;
 }
 // ===== R22 PR A: the Bone Workshop's bench (game-workshop.js) =====
+function gardenHTML(){   // the Embalmery's grave garden: plots, growth, fertilizers, grafts
+  if(!gardenOpen()) return ''; const L=gardenL(), sel=ui.gsel;
+  let h='<p class="group-h">The grave garden '+L.length+'/'+gardenPlots()+'</p>';
+  if(!L.length) return h+'<p class="u-sub">Plant a kept body to let it grow: a level a day from the third day, a stage higher from the fifth, rotten from the eighth.</p>';
+  return h+L.map((p,i)=>{ const G=gGrowth(p), f=p.f||{}, w=Math.min(100,Math.round(G.d/gRotAt(p)*100));
+    const what=G.rot?'Over-ripe: it will rise Rotten':G.st?'Rises '+STAGES[G.st].trim()+(G.lv?', '+G.lv+' level'+(G.lv>1?'s':'')+' higher':''):G.lv?'Rises '+G.lv+' level'+(G.lv>1?'s':'')+' higher':'Rises as it was';
+    const ferts=[['meal','Bone Meal',GARDEN_MEAL+' dust: a level'],['salt','Grave Salt','a salt: a day before it rots'+(f.salt?' ('+f.salt+'/'+GARDEN_SALT_MAX+')':'')],['blood','Blood Soil',GARDEN_BLOOD+' mender trophies: it rises Warded'],['moon','Moonlit Water','only on a Pale Tide: a stage more']];
+    return '<div class="b-row gdn"><span>'+p.c.name+' &middot; Lv '+p.c.lvl+' &middot; day '+G.d+(p.g?' &middot; grafted: '+p.g:'')+'</span><button class="btn small primary" data-a="gdnraise" data-k="'+i+'">Raise &middot; '+gardenChance(i)+'%</button>'
+     +'<span class="u-sub">'+what+' &middot; +'+G.ch+'% to raise</span><div class="bar gdn-bar"><i class="fill'+(G.rot?' bad':'')+'" style="width:'+w+'%"></i></div>'
+     +'<div class="btns">'+ferts.map(([k,n,d])=>'<button class="btn small" data-a="fert" data-k="'+i+'|'+k+'"'+(fertCan(p,k)?'':' disabled')+' title="'+d+'">'+n+((k==='salt'?f.salt>=GARDEN_SALT_MAX:f[k])?' &#10003;':'')+'</button>').join('')
+     +(p.g?'':'<button class="btn small" data-a="gsel" data-k="'+i+'"'+(graftOpts(p).length?'':' disabled title="Graft: '+GRAFT_TRO+' trophies of another kind with a kit"')+'>Graft</button>')+'</div>'
+     +(sel===i&&!p.g?'<div class="btns">'+graftOpts(p).map(k=>'<button class="btn small" data-a="graft" data-k="'+i+'|'+k+'" title="'+KITS[KIT_OF[k]].name+': '+KITS[KIT_OF[k]].rule+'">'+k+' &middot; '+KITS[KIT_OF[k]].name+'</button>').join('')+'</div>':'')+'</div>'; }).join('');
+}
+function gardenChance(i){ const p=gardenL()[i]; if(!p) return 0; const G=gGrowth(p), c=Object.assign({},p.c,{lvl:Math.min(S.player.lvl+2,(p.c.lvl|0)+G.lv)},G.rot?{cd:'rot'}:{}); EMB_RAISING=false; GARDEN_RAISING=G.ch; try{ return raiseChance(c); } finally{ GARDEN_RAISING=0; } }
+function gardenCxHTML(){
+  return '<p class="group-h">The grave garden</p>'+cxP('The Embalmery keeps a garden of 2 plots at level 1 and one more each level. Plant a kept body and raise it later in town: 1-2 days as it was (+'+GARDEN_CH[0]+'% to raise), 3-4 days a level a day past the second (+'+GARDEN_CH[1]+'%), 5-7 days a stage higher and two levels (+'+GARDEN_CH[2]+'%), from day '+GARDEN_ROT+' over-ripe: it rises Rotten, unless Vesh\'s Ice House keeps it.')
+   +cxList([cxRow('Bone Meal','A level more.',GARDEN_MEAL+' dust'),cxRow('Grave Salt','It rots a day later, up to '+GARDEN_SALT_MAX+' days.','a salt'),cxRow('Blood Soil','It rises Warded.',GARDEN_BLOOD+' mender trophies'),cxRow('Moonlit Water','A stage more.','a Pale Tide')])
+   +'<p class="group-h">Grafting</p>'+cxP('A planted body can be grafted once with '+GRAFT_TRO+' trophies of another kind that has a kit: it rises with that kit as an echo at '+Math.round(GRAFT_K*100)+'% strength.');
+}
 function retireHTML(){   // the Charnel Yard: retire an Elder or older minion into its line
   if(!LINES_ON) return ''; const L=S.army.concat(S.reserve||[]).filter(m=>lineCan(m)&&!m.lk&&!m.wall); if(!L.length) return '';
   return '<p class="u-sub">Retire an Elder or older minion: it leaves for the Memorial with a headstone and counts twice in its line.</p>'+L.map(m=>{ const k=lineKind(m), conf=ui.confirm==='retire'+m.uid;
