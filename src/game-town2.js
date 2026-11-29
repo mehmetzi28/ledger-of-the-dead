@@ -19,7 +19,7 @@ Object.assign(BUILD,{
 });
 const clearsN=()=>Object.keys((S.ti&&S.ti.clr)||{}).filter(k=>S.ti.clr[k]).length;
 const bOpen=k=>!!BUILD[k]&&(!BUILD[k].open||blRaw(k)>0||BUILD[k].open());
-const embDays=n=>iceHouse()?1e6:EMB_DAYS+n+(hasSpec('embalm',3,'a')?3:0)+vilEmbDays();   /* Miller's Ford's salt (game-villages.js) */   /* Vesh's Ice House: never */
+const embDays=n=>iceHouse()?1e6:EMB_DAYS+n+(hasSpec('embalm',3,'a')?3:0)+vilEmbDays()+wxEmb();   /* the season (game-wx.js) */   /* Miller's Ford's salt (game-villages.js) */   /* Vesh's Ice House: never */
 const warSquad=n=>(n>=1?1:0)+(n>=3?1:0)+(n>=5?1:0);
 const buildReady=k=>blRaw(k)<B4_LOCK||throneDown();   // levels 4 and 5 wait for the Throne
 // ----- specializations

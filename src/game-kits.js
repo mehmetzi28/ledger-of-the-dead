@@ -50,7 +50,7 @@ function kitAtk(e,it){   // a kit's share of a foe's blow
   if(hasKit(e,'pack')) k*=1+KIT_PACK*packN(e);
   if(hasKit(e,'frenzy')&&e.fz) k*=1+KIT_FRENZY*e.fz;
   if(otherBanner(e)) k*=1+KIT_BANNER;
-  if(it&&it.amb) k*=KIT_AMBUSH;
+  if(it&&it.amb) k*=1+(KIT_AMBUSH-1)*wxAmbush();   /* Fog (game-wx.js) */
   if(it&&it.sf) k*=KIT_SURFACE;
   return k*sermonK();   /* the Saint of Pyres's Sermon (game-siege2.js) */
 }

@@ -4453,3 +4453,26 @@ TR_RX.unshift([/^(Careful|Ambitious|Devout|Cruel|Bookish) heir$/,"{t1} varis"],
  [/^(\S+) the Turncoat$/,"Dönek $1"],
  [/^The Ledger changes hands\. (\S+) writes now; the old keeper stays on as the Mentor\.?$/,"Defter el değiştiriyor. Artık $1 yazıyor; eski bekçi Akıl Hocası olarak kalıyor."],
  [/^(\S+) waits at your elbow, ordained, close enough to read the last line\.?$/,"Takdis edilmiş $1 dirseğinin dibinde, son satırı okuyabilecek kadar yakında bekliyor."]);
+// R25 PR A: seasons and weather
+[["Seasons","Mevsimler"],["Weather","Hava"],["Thaw","Çözülme"],["High Sun","Yüksek Güneş"],["Harvest","Hasat"],["Long Dark","Uzun Karanlık"],
+ ["Bodies keep a day longer and the grave garden grows a day ahead.","Bedenler bir gün daha uzun dayanır ve mezar bahçesi bir gün önden büyür."],
+ ["Your dead deal 5% less in the day's first room; a watch walks 4 steps.","Ölülerin günün ilk odasında %5 daha az vurur; bir nöbet 4 adım yürür."],
+ ["Trophies drop 15% more often, kept bodies spoil a day sooner, and Ulm's deeds count half again.","Ganimetler %15 daha sık düşer, saklanan bedenler bir gün erken bozulur ve Ulm'un iyilikleri bir buçuk kat sayılır."],
+ ["Frost is 10% stronger and long walks take a step more.","Ayaz %10 daha güçlüdür ve uzun yürüyüşler bir adım fazla sürer."],
+ ["Clear","Açık"],["No rule today.","Bugün kural yok."],["Rain","Yağmur"],["Fire 15% weaker, rot 10% stronger; the Ford is closed.","Ateş %15 daha zayıf, çürüme %10 daha güçlü; Sığ Geçit kapalı."],
+ ["Fog","Sis"],["Foes' intents are hidden on their first turn, doors show less, and an Ambusher's first strike gains half again.","Düşmanların niyeti ilk turlarında gizlidir, kapılar daha az gösterir ve bir Pusucunun ilk vuruşu yarısı kadar daha güçlenir."],
+ ["Heat","Sıcak"],["Burns last a turn longer; mana comes back 10% slower.","Yanıklar bir tur daha uzun sürer; mana %10 daha yavaş döner."],
+ ["Storm","Fırtına"],["Every third turn lightning strikes a random minion or foe for 10% of its max HP.","Her üçüncü turda yıldırım rastgele bir minyona ya da düşmana azami canının %10'u kadar çarpar."],
+ ["Snow","Kar"],["Frost 15% stronger, freezes last a turn longer, and long walks take a step more.","Ayaz %15 daha güçlü, donmalar bir tur daha uzun sürer ve uzun yürüyüşler bir adım fazla sürer."],
+ ["Blood rain","Kan yağmuru"],["Crits 10% more likely on both sides; +5 to raise.","Kritik vuruşlar iki taraf için de %10 daha olası; diriltmeye +5."],
+ ["The year has four seasons of 25 days, starting again after day 100","Yıl 25 günlük dört mevsimden oluşur ve 100. günden sonra yeniden başlar"],
+ ["Every day has weather from its season. It shows beside the day count; the Bell Tower or a god shows tomorrow's too. A storm never strikes the killing blow.","Her günün mevsiminden gelen bir havası vardır. Gün sayısının yanında görünür; Çan Kulesi ya da bir tanrı yarının havasını da gösterir. Fırtına asla öldürücü darbeyi vurmaz."],
+ ["Hidden","Gizli"],["Fog: you cannot read what it will do this turn.","Sis: bu tur ne yapacağını okuyamazsın."],
+ ["Four Seasons","Dört Mevsim"],["See a whole year through: every season once.","Bütün bir yılı gör: her mevsimi bir kez."],["Stormcaller","Fırtına Çağıran"],["Win 20 fights in a storm.","Fırtınada 20 dövüş kazan."],
+ ["Snowbound","Karda Mahsur"],["Clear 10 gates in the snow.","Karda 10 kapı temizle."],["Raise 10 bodies under a blood rain.","Kan yağmuru altında 10 beden dirilt."],
+ ["Seasons and weather","Mevsimler ve hava"],
+ ["The year has four seasons of 25 days, and every day has weather beside the day count. Rain weakens fire, snow strengthens frost, fog hides what foes will do. The Bell Tower or a god shows you tomorrow's sky.","Yıl 25 günlük dört mevsimdir ve her günün, gün sayısının yanında bir havası vardır. Yağmur ateşi zayıflatır, kar ayazı güçlendirir, sis düşmanların ne yapacağını gizler. Çan Kulesi ya da bir tanrı yarının gökyüzünü gösterir."]
+].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
+TR_RX.unshift([/^Today: (Thaw|High Sun|Harvest|Long Dark), day (\d+) of (\d+)$/,"Bugün: {t1}, $3 günün $2. günü"],
+ [/^(Thaw|High Sun|Harvest|Long Dark) begins$/,"{t1} başlıyor"],[/^The sky: (.+)$/,"Gökyüzü: {t1}"],[/^Tomorrow: (Clear|Rain|Fog|Heat|Storm|Snow|Blood rain)$/,"Yarın: {t1}"],
+ [/^Lightning strikes (.+) for (\d+)\.?$/,"Yıldırım $1 üzerine $2 hasarla çarpıyor."]);

@@ -8,7 +8,7 @@ const foeNbrs=t=>{ const L=liveFoes(), i=L.indexOf(t); return [L[i-1],L[i+1]].fi
 function useLance(t,rk){
   const fz=t.stun>0, d=hit(pSiph()*(LANCE_BASE+LANCE_STEP*rk)*dmgMul()*skMul()*shadowK()*(fz&&hasMod('lance','a')?LANCE_SHATTER:1)); hurtFoe(t,d,'frost'); fxe('ward',t);
   const held=t.hp>0&&(!t.boss||Math.random()*100<LANCE_BOSS+10*rk);
-  if(held){ t.stun=Math.max(t.stun||0,1)+faithFrozen(t); tally('frozen'); }
+  if(held){ t.stun=Math.max(t.stun||0,1)+faithFrozen(t)+wxFrozen(); tally('frozen'); }
   const nb=foeNbrs(t); nb.forEach(o=>addSt(o,'chilled',1));
   let spread=null; if(hasMod('lance','b')&&nb.length){ spread=nb.find(o=>!o.boss)||null; if(spread){ spread.stun=Math.max(spread.stun||0,1); tally('frozen'); } }
   log('Hoarfrost Lance strikes '+t.name+' for '+d+(fz&&hasMod('lance','a')?' (shatterpoint)':'')+'.'); log(held?t.name+' freezes solid.':t.name+' shakes off the frost.');

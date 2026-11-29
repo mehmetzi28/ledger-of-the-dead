@@ -15,8 +15,8 @@ const gDays=p=>Math.max(0,S.day-(p.d|0));
 const gRotAt=p=>GARDEN_ROT+Math.min(GARDEN_SALT_MAX,(p.f&&p.f.salt)|0);
 const gRotten=p=>!iceHouse()&&gDays(p)>=gRotAt(p);
 function gGrowth(p){   // what the plot would rise as today: levels, stage, raise bonus
-  const d=gDays(p), f=p.f||{}; let lv=0, st=0, ch=GARDEN_CH[0];
-  if(d>=5){ lv=2; st=1; ch=GARDEN_CH[2]; } else if(d>=3){ lv=d-2; ch=GARDEN_CH[1]; }
+  const d=gDays(p), dg=d+wxGarden(d), f=p.f||{}; let lv=0, st=0, ch=GARDEN_CH[0];   /* Thaw: a day ahead (game-wx.js) */
+  if(dg>=5){ lv=2; st=1; ch=GARDEN_CH[2]; } else if(dg>=3){ lv=dg-2; ch=GARDEN_CH[1]; }
   if(f.meal) lv++; if(f.moon) st++;
   return {d,lv,st:Math.min(2,st),ch,rot:gRotten(p)};
 }
