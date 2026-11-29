@@ -75,7 +75,7 @@ function vilFav(v){   // this week's favor (made on first look): {w, k, done}
 const favOpen=(v,k)=>VIL_ON&&!vilShut(v)&&vilFav(v).k===k&&!vilFav(v).done;
 function favHook(k){ for(const v of VIL_IDS) if(favOpen(v,k)) favDone(v); }   // a deed elsewhere that a village asked for (the den, the mine, the ford, a shrine)
 function favDone(v){   // the favor is done: standing and the village's thanks
-  const f=vilFav(v); if(f.done) return ''; f.done=1; tally('favors'); tally('fav_'+v); stand(v,VIL_FAV,'a favor done'); let m;
+  const f=vilFav(v); if(f.done) return ''; f.done=1; tally('favors'); tally('fav_'+v); stand(v,VIL_FAV*wxFav(),'a favor done');   /* Planting Day (game-wx.js) */ let m;
   if(v==='mill'){ const s=vilAll(); s.salt=Math.min(VIL_SALT_MAX,(s.salt|0)+2); const pot=S.belt&&S.belt.hp<beltMax(); if(pot) S.belt.hp++; m='Miller\'s Ford thanks you with two sacks of grain-salt'+(pot?' and a Healing Draught':'')+'.'; }
   else if(v==='grey'){ const M=mapSt(), g=VIL_FAV_GOLD*priceK(); M.ore=Math.min(ORE_HOLD,(M.ore|0)+2); S.gold+=g; m='Greyhollow pays its debt: two lumps of ore and '+g+' gold.'; }
   else { vilAll().bless=S.day+VIL_BLESS_DAYS; m='Saint Aldric\'s blesses your dead: menders heal '+Math.round(VIL_BLESS*100)+'% more for '+VIL_BLESS_DAYS+' days.'; }

@@ -1327,6 +1327,7 @@ body.cv-skin .win{border-color:#9a7a66;box-shadow:inset 0 0 0 2px rgba(154,122,1
 .gdn-bar{grid-column:1/-1;height:4px}.gdn .btns{grid-column:1/-1;margin:2px 0 0}.gdn-bar .fill{background:#7a9a5a}.gdn-bar .fill.bad{background:#8a5a3a}
 
 .wx-chip{font-size:.85em;opacity:.85;padding:0 .4em;border:1px solid rgba(255,255,255,.15);border-radius:3px;white-space:nowrap}.wx-rain,.wx-snow{color:#9ab8d0}.wx-heat{color:#d0a060}.wx-storm{color:#c0b0e0}.wx-fog{color:#a0a8a0}.wx-bloodrain{color:#c06060}
+.wx-fest{color:#e0c070;margin-left:.3em}
 </style>
 
 <canvas id="embers" aria-hidden="true"></canvas>
@@ -2451,7 +2452,7 @@ function buildRoom(room,kind){   // the foes of a gate room, scaled and affixed 
     else if(boss){ if(rivalHere(di)) rivalRoom(list,di,lvl); else { list.push(r.rift&&guardAt(r.rift)?makeGuardian(di,lvl,r.rift):!r.trial&&secretRoll(di)?makeSecret(di,lvl):makeEnemy(di,lvl,true));   /* a Rift guardian every fifth depth (game-rift.js) */ const adds=(di===0?2:3)+extra; for(let i=0;i<adds;i++) spawnOne(list,di,lvl-1); } }
     else{ const n=(room===0?2:room===1?3:3+Math.round(Math.random()))+extra; for(let i=0;i<n;i++) spawnOne(list,di,lvl); }
     if(kind==='nem') nemRoom(list,di,lvl);   /* the sigil door (game-nemesis.js) */
-    turncoatRoom(list,di,room,lvl);   /* an apprentice gone over to the rival (game-appr.js) */
+    turncoatRoom(list,di,room,lvl); wxVariants(list,di,room);   /* an apprentice gone over to the rival (game-appr.js); the season's foes (game-wx.js) */
     mirrorRoom(list);   /* the Mirror curse (game-valley.js) */
     heatRoom(list,di); ledgerRoom(list,di); rwRoom(list,di); ascKits(list); ascRoom(list); brewRoom(r); foeScale(list,foeAtkMul(di)); if(r.trial) trialPow(list,di); bulwark(list); riftScale(list); if(boss&&r.rift) sigNamed(list);
     heatScale(list);
@@ -5114,11 +5115,11 @@ function memorialize(m,at){
 }
 const memWhere=e=>e.raid!=null&&DUNGEONS[e.raid]?'Fell on a raid to the '+DUNGEONS[e.raid].name:e.f?'Shattered in the Hell Tower, floor '+e.f:e.rd?'Shattered in the Rift, depth '+e.rd:DUNGEONS[e.g]?'Shattered in the '+DUNGEONS[e.g].name:'Shattered';
 const honourCost=e=>Math.round(mneed(e.lvl)*MEM_COST);   // about one Bone Altar level at its level (before the Altar building's discount)
-const remembered=()=>!!(S&&S.honor&&S.honor.day<=S.day&&S.honor.day>S.day-honourDays());   /* the Choir: two days (game-pantheon.js) */
+const remembered=()=>!!(S&&S.honor&&S.honor.day<=S.day&&S.honor.day>S.day-Math.max(honourDays(),wxHonor(S.honor.day)));   /* the Night of Names (game-wx.js) */   /* the Choir: two days (game-pantheon.js) */
 const canHonour=e=>!!e&&e.st>=1&&S.mode==='town'&&!remembered()&&S.gold>=honourCost(e);
 function honour(i){
   const e=(S.memorial||[])[i]; if(!canHonour(e)) return false;
-  S.gold-=honourCost(e); S.honor={day:S.day,nick:e.nick}; deed('choir',5); corrMem(); syncArmy(); S.army.concat(S.reserve||[]).forEach(m=>{ m.hp=Math.min(m.hp,m.maxHp); }); sfx('raise'); return true;
+  S.gold-=honourCost(e); S.honor={day:S.day,nick:e.nick}; wxNames(); deed('choir',5); corrMem(); syncArmy(); S.army.concat(S.reserve||[]).forEach(m=>{ m.hp=Math.min(m.hp,m.maxHp); }); sfx('raise'); return true;
 }
 // HEADSTONES: an uncapped late gold sink. In town, carve a headstone over any name in the Memorial (the released are never written
 // there) and raise it tier by tier; the next tier of a stone costs HEAD_GOLD*HEAD_GROW^(its tier). Each tier of every stone adds about
@@ -5452,7 +5453,7 @@ function nextWave(){   // between waves: the usual between-room heal, then the n
   r.cd={}; r.frenzy=0; r.silence=0; r.serm=0; r.event=null; r.doors=null; allies().forEach(clearAll); r.room++; r.roomKind='fight';
   const ev=r.events; spawnSiege(); for(const x of ev) log(x.m,x.c==='bad'?'bad':'ok');
 }
-const siegeGoldPay=()=>{ const di=siegeGate(), lv=RK[di].lv+1; return Math.round(SIEGE_GOLD*20*(1+lv*.5)*(1+di*.5)*ngpReward()*siegePayK()*ascSiege()*siegePay2()); };   /* tier and wall (game-siege2.js) */   /* the War Room, the Belfry */   // a clear is about 20 kills' worth of coin at the gate's level
+const siegeGoldPay=()=>{ const di=siegeGate(), lv=RK[di].lv+1; return Math.round(wxPyresPay()*SIEGE_GOLD*20*(1+lv*.5)*(1+di*.5)*ngpReward()*siegePayK()*ascSiege()*siegePay2()); };   /* tier and wall (game-siege2.js) */   /* the War Room, the Belfry */   // a clear is about 20 kills' worth of coin at the gate's level
 function siegeWon(r){   // the last wave falls: pay, and the raise screen for its bodies
   const di=r.di, g=siegeGoldPay(), d=Math.round(SIEGE_DUST*(6+Math.floor(S.player.lvl/4))*(1+BOUNTY_GATE*di)*siegeDustK()); r.cleared=true; S.quest.clears++;
   S.gold+=g; S.dust=(S.dust||0)+d; tally('sieges'); tally('siegeWins'); sg().pending=false; sg().next=0;   /* settled: a reload from the raise screen does not fight it again */
@@ -7959,7 +7960,7 @@ Object.assign(PHASE_LINES,{'The Grand Inquisitor':'Templars, to me! I absolve yo
 // ----- the tier
 const stierRaw=()=>{ const t=sg().tier; return Number.isInteger(t)&&t>=1&&t<=STIER_MAX?t:1; };
 const stierShift=()=>{ const b=dreadBand().id; return b==='calm'?-1:b==='terror'?1:0; };
-const siegeTier=()=>!STIERS_ON?1:sg().pd?STIER_MAX:clamp(stierRaw()+stierShift(),1,STIER_MAX);   /* the Purge: tier 5 whatever the dread */   // the tier tonight's siege is fought at
+const siegeTier=()=>!STIERS_ON?1:sg().pd?STIER_MAX:clamp(stierRaw()+stierShift()+wxPyresTier(),1,STIER_MAX);   /* Midsummer Pyres (game-wx.js) */   /* the Purge: tier 5 whatever the dread */   // the tier tonight's siege is fought at
 const runTier=()=>S.run&&S.run.siege&&S.run.tier?S.run.tier:1;
 const siegeRooms=t=>{ t=t||siegeTier(); return t<=1?SIEGE_WAVES:STIER_WAVES[t-1].length; };
 const siegeBossName=t=>SIEGE_BOSSES[STIER_BOSS[(t||runTier())-1]]||SIEGE_BOSS;
@@ -8072,7 +8073,7 @@ const purgeDue=()=>!!S&&!!sg().pd;
 function worksWave(list,r){   // townSiegeWave: the works, then the Ward stones reset for the wave
   const front=e=>rowOf(e)==='f';
   if(r.room===0&&worksOwn('caltrops')) list.forEach(e=>addDot(e,'bleed',Math.max(1,Math.round(e.maxHp*CALTROP_K)),3));
-  if(r.room===0&&worksOwn('oil')) list.filter(front).forEach(e=>{ e.hp=Math.max(1,e.hp-Math.round(e.maxHp*OIL_K*(1-foeRes(e,'fire')))); });
+  if(r.room===0&&worksOwn('oil')&&wxOil()) list.filter(front).forEach(e=>{ e.hp=Math.max(1,e.hp-Math.round(e.maxHp*OIL_K*(1-foeRes(e,'fire')))); });
   if(worksOwn('palisade')) S.army.filter(m=>m.hp>0&&rowOf(m)==='f').forEach(m=>{ m.mw=Math.max(m.mw||0,Math.round(m.maxHp*PALISADE_K)); });
   if(r.room>0&&worksOwn('catapult')&&r.fallen&&r.fallen.length){ const c=r.fallen.pop(); list.forEach(e=>{ e.hp=Math.max(1,e.hp-Math.round(e.maxHp*CATAPULT_K)); }); log('The Corpse catapult flings '+withArticle(c.base||c.name)+' back over the wall.','ok'); }
   r.wsU=0;
@@ -8691,7 +8692,7 @@ function vilFav(v){   // this week's favor (made on first look): {w, k, done}
 const favOpen=(v,k)=>VIL_ON&&!vilShut(v)&&vilFav(v).k===k&&!vilFav(v).done;
 function favHook(k){ for(const v of VIL_IDS) if(favOpen(v,k)) favDone(v); }   // a deed elsewhere that a village asked for (the den, the mine, the ford, a shrine)
 function favDone(v){   // the favor is done: standing and the village's thanks
-  const f=vilFav(v); if(f.done) return ''; f.done=1; tally('favors'); tally('fav_'+v); stand(v,VIL_FAV,'a favor done'); let m;
+  const f=vilFav(v); if(f.done) return ''; f.done=1; tally('favors'); tally('fav_'+v); stand(v,VIL_FAV*wxFav(),'a favor done');   /* Planting Day (game-wx.js) */ let m;
   if(v==='mill'){ const s=vilAll(); s.salt=Math.min(VIL_SALT_MAX,(s.salt|0)+2); const pot=S.belt&&S.belt.hp<beltMax(); if(pot) S.belt.hp++; m='Miller\'s Ford thanks you with two sacks of grain-salt'+(pot?' and a Healing Draught':'')+'.'; }
   else if(v==='grey'){ const M=mapSt(), g=VIL_FAV_GOLD*priceK(); M.ore=Math.min(ORE_HOLD,(M.ore|0)+2); S.gold+=g; m='Greyhollow pays its debt: two lumps of ore and '+g+' gold.'; }
   else { vilAll().bless=S.day+VIL_BLESS_DAYS; m='Saint Aldric\'s blesses your dead: menders heal '+Math.round(VIL_BLESS*100)+'% more for '+VIL_BLESS_DAYS+' days.'; }
@@ -9621,7 +9622,8 @@ const seasonOf=d=>SEASONS[seasonIx(d)];
 const seasonNow=()=>WX_ON&&S?seasonOf(S.day).id:null;
 const seasonDay=d=>(((d==null?S.day:d)-1)%YEAR_LEN+YEAR_LEN)%YEAR_LEN%SEASON_LEN+1;   // 1-25 within the season
 function wxOf(d){   // the weather of day d, the same every time for this save
-  if(!WX_ON||!S) return 'clear'; const T=WX_TABLE[seasonOf(d).id], ks=Object.keys(T), tot=ks.reduce((a,k)=>a+T[k],0);
+  if(!WX_ON||!S) return 'clear'; if(S.wxCall&&S.wxCall.d===d&&WEATHER[S.wxCall.k]) return S.wxCall.k;   /* a god's call (PR B) */
+  const T=WX_TABLE[seasonOf(d).id], ks=Object.keys(T), tot=ks.reduce((a,k)=>a+T[k],0);
   let x=(dayHash(d,S.ngp|0,S.wxs|0,0x5ea5)%100000)/100000*tot; for(const k of ks){ x-=T[k]; if(x<0) return k; } return 'clear';
 }
 const wxNow=()=>WX_ON&&S?wxOf(S.day):'clear';
@@ -9644,7 +9646,7 @@ const wxRaise=()=>wxIs('bloodrain')?WX_BLOOD_RAISE:0;   // raiseChance
 const wxTro=()=>seasonNow()==='harvest'?WX_HARVEST_TRO:1;   // trophy drops
 const wxEmb=()=>seasonNow()==='thaw'?1:seasonNow()==='harvest'?-1:0;   // embDays
 const wxGarden=d=>seasonNow()==='thaw'&&d>=1?1:0;   // gGrowth: a day ahead
-const wxDeed=g=>seasonNow()==='harvest'&&g==='ulm'?WX_ULM:1;   // deed
+const wxDeed=g=>Math.max(seasonNow()==='harvest'&&g==='ulm'?WX_ULM:1,wxGod(g));   // deed: Ulm's Harvest, or the god's own season (PR B)
 const wxStep=()=>seasonNow()==='sun'?1:0;   // a watch walks one step more
 const wxLong=d=>(wxIs('snow')||seasonNow()==='dark')&&d>=3?1:0;   // tripSteps: long walks a step more
 const wxFord=()=>wxIs('rain');   // the Ford site is closed
@@ -9663,15 +9665,15 @@ function wxStorm(r){   // end of a turn: every third, lightning
 // ----- what the player reads
 const wxName=k=>(WEATHER[k]||WEATHER.clear).name;
 function wxLine(){ if(!WX_ON) return ''; const s=seasonOf(S.day), w=wxNow(); return s.name+', day '+seasonDay()+' of '+SEASON_LEN+'. '+wxName(w)+(w==='clear'?'.':': '+WEATHER[w].d); }
-function wxDawnLine(){ if(!WX_ON) return ''; const w=wxNow(); let m=' '+(seasonDay()===1?seasonOf(S.day).name+' begins. ':'')+'The sky: '+wxName(w)+'.'; if(wxSeen()) m+=' Tomorrow: '+wxName(wxOf(S.day+1))+'.'; return m; }
-function wxDawn(){   // closeDay0: titles and the year
-  if(!WX_ON) return; if(seasonDay()===1) tally('seasons'); if(S.day>YEAR_LEN&&seasonDay()===1&&seasonIx()===0) tally('years');
+function wxDawnLine(){ if(!WX_ON) return ''; const w=wxNow(); let m=' '+(seasonDay()===1?seasonOf(S.day).name+' begins. ':'')+(seasonDay()===FEST_DAY?'Today is '+FESTS[seasonNow()].name+'. ':'')+'The sky: '+wxName(w)+'.'; if(wxSeen()) m+=' Tomorrow: '+wxName(wxOf(S.day+1))+'.'; return m; }
+function wxDawn(){   // closeDay0: titles and the year, the season's passage, the Reaping
+  if(!WX_ON) return; wxSeasonStory(); wxReap(); if(seasonDay()===1) tally('seasons'); if(S.day>YEAR_LEN&&seasonDay()===1&&seasonIx()===0) tally('years');
 }
 function wxWin(r){   // a run won: weather deeds
   if(!WX_ON||!r) return; const w=wxNow(); if(w==='storm') tally('stormWins'); if(w==='snow') tally('snowWins');
 }
 function wxRaised(){ if(WX_ON&&wxIs('bloodrain')) tally('bloodRaised'); }
-function wxFix(g){ if(typeof g.wxs!=='number'||!isFinite(g.wxs)) delete g.wxs; else g.wxs=Math.floor(Math.abs(g.wxs))%2147483647; if(typeof g.sunD!=='number') delete g.sunD; }   // normalizeSave
+function wxFix(g){ wxCallFix(g); if(typeof g.wxs!=='number'||!isFinite(g.wxs)) delete g.wxs; else g.wxs=Math.floor(Math.abs(g.wxs))%2147483647; if(typeof g.sunD!=='number') delete g.sunD; }   // normalizeSave
 // ----- titles, tip
 [['wx_year','Four Seasons','See a whole year through: every season once.',()=>T_('seasons')>=4,{xpp:3},3],
  ['wx_storm','Stormcaller','Win 20 fights in a storm.',()=>T_('stormWins')>=20,{dmgp:3},3],
@@ -9680,6 +9682,58 @@ function wxFix(g){ if(typeof g.wxs!=='number'||!isFinite(g.wxs)) delete g.wxs; e
 ].forEach(([id,name,req,ok,b,r])=>{ for(const k in b) b[k]=Math.max(b[k],Math.round(b[k]*RARITY_MUL[r])); TITLE_RARITY[id]=r; const t={id,grp:'Deeds',name,req,ok,b,r}; TITLES.push(t); TITLE[id]=t; });
 TIPS.push({id:'weather',t:'Seasons and weather',m:'The year has four seasons of 25 days, and every day has weather beside the day count. Rain weakens fire, snow strengthens frost, fog hides what foes will do. The Bell Tower or a god shows you tomorrow\'s sky.',when:()=>S.mode==='town'&&WX_ON&&S.day>=3&&wxNow()!=='clear'});
 TIP_META.weather=['sys','town'];
+// ===== R25 PR B: festivals, seasonal foes, the gods' seasons, weather calls, siege weather =====
+// Festivals of the living fall on day 13 of each season: Planting Day (Thaw: favors done today count double with the
+// villages), Midsummer Pyres (High Sun: a siege in the festival's week, days 13-19, comes a tier lower and pays half), The
+// Reaping (Harvest: at dawn a village at +30 or better sends a farmhand's body to your Embalmery, or straight to you), the
+// Night of Names (Long Dark: honoring a name at the Memorial today keeps your army Remembered for a week). Seasonal foes:
+// in their season a gate room's foes may come as a variant (one in five): Mud-born in E and D (Thaw, resist physical),
+// Sun-scorched in C and A (High Sun, resist fire), Frost-wights in B and S (Long Dark, resist frost); in Harvest any
+// gate room may hold a Scarecrow-thing (a rare elite, one room in eight). Each god likes a season (+25% deeds; Ulm's
+// Harvest stays at +50%): Morrow the Thaw, the Choir the High Sun, Ulm the Harvest, Vesh the Long Dark. At rank 5 Vesh
+// can call snow and Morrow clear skies for tomorrow, once a week (S.wxCall = {d, k, w}). Snow freezes the Oil cauldron.
+const FEST_DAY=13, FEST_WEEK=7, FEST_REAP=30, FEST_NAMES=7, WX_VAR=.2, WX_SCARE=.125, WX_VAR_RES=.25, WX_GOD=1.25, WX_CALL_RANK=5;
+const FESTS={thaw:{name:'Planting Day',d:'Favors done today count double with the villages.'},sun:{name:'Midsummer Pyres',d:'A siege this week comes a tier lower and pays half.'},
+  harvest:{name:'The Reaping',d:'A village at +30 or better sends you a farmhand\'s body at dawn.'},dark:{name:'Night of Names',d:'Honoring a name at the Memorial today keeps your army Remembered for a week.'}};
+const WX_VARS={thaw:{gates:[0,1],pre:'Mud-born',res:'phys'},sun:{gates:[2,4],pre:'Sun-scorched',res:'fire'},dark:{gates:[3,5],pre:'Frost-wight',res:'frost'}};
+const GOD_SEASON={hon:'thaw',choir:'sun',ulm:'harvest',vesh:'dark'};
+const WX_CALLS={vesh:'snow',hon:'clear'};
+const festToday=s=>WX_ON&&!!S&&seasonDay()===FEST_DAY&&(!s||seasonNow()===s);
+const pyresWeek=()=>WX_ON&&!!S&&seasonNow()==='sun'&&seasonDay()>=FEST_DAY&&seasonDay()<FEST_DAY+FEST_WEEK;
+const wxFav=()=>festToday('thaw')?2:1;   // favDone
+const wxPyresTier=()=>pyresWeek()?-1:0;   // siegeTier
+const wxPyresPay=()=>pyresWeek()?.5:1;   // siegeGoldPay
+const wxHonor=d=>WX_ON&&d!=null&&seasonDay(d)===FEST_DAY&&seasonOf(d).id==='dark'?FEST_NAMES:0;   // remembered: a week from the Night of Names
+const wxOil=()=>!wxIs('snow');   // the Oil cauldron
+function wxGod(id){ const s=GOD_SEASON[id]; return WX_ON&&S&&s&&seasonNow()===s?WX_GOD:1; }   // deed (Ulm's Harvest: the larger of the two)
+function wxVariants(list,di,room){   // buildRoom: the season's foes (the dice only in their season and gates)
+  const r=S.run; if(!WX_ON||!r||r.trial||r.rift||r.sv||r.rg||r.rk||r.wk||r.tw||r.siege) return; const s=seasonNow(), V=WX_VARS[s];
+  if(V&&V.gates.includes(di)) for(const e of list){ if(e.boss||e.wxv||Math.random()>=WX_VAR) continue; e.wxv=s; e.name=V.pre+' '+e.name; e.res=Object.assign({},e.res||{}); e.res[V.res]=(e.res[V.res]||0)+WX_VAR_RES; tally('wxVariants'); }
+  if(s==='harvest'&&!list.some(e=>e.boss)&&Math.random()<WX_SCARE){ const t=list.find(e=>!e.boss&&!e.elite); if(t){ t.name='Scarecrow-thing'; t.elite=true; t.wxv='scare'; t.maxHp=t.hp=Math.round(t.maxHp*1.6); t.atk=Math.max(1,Math.round(t.atk*1.3)); t.res=Object.assign({},t.res||{},{fire:-.25}); tally('scarecrows'); } }
+}
+function wxReap(){   // closeDay0 on the Reaping: a farmhand's body from a friendly village
+  if(!festToday('harvest')||!S.vil||typeof vilSt!=='function') return false; const v=VIL_IDS.find(x=>!vilGone(x)&&vilSt(x)>=FEST_REAP); if(!v) return false;
+  const c={name:'Farmhand',base:'Militia Spearman',role:'vanguard',rankI:Math.min(GATE_N-1,Math.max(0,topGate())),lvl:Math.max(1,S.player.lvl-2),hf:1.1,af:1,boss:false,elite:false};
+  if(bl('embalm')&&embKeep(c,true)){ tally('reaped'); notify('The Reaping: '+VILLAGES[v].name+' sends you one of its own, laid out in a cart. The body waits in your Embalmery.','ok'); return true; }
+  return false;
+}
+function wxNames(){ if(festToday('dark')) tally('nightNames'); }   // the Memorial's honor on the Night of Names
+// ----- the gods' weather calls
+const wxCallGod=()=>{ const id=faithOf(); return WX_ON&&S&&WX_CALLS[id]&&faithRank(id)>=WX_CALL_RANK?id:null; };
+const wxCallWhy=()=>!wxCallGod()?'Vesh or Morrow at rank '+WX_CALL_RANK+'.':S.wxCall&&S.wxCall.w===vilWeek()?'Once a week.':S.mode!=='town'?'Only in town.':'';
+function wxCall(){ if(wxCallWhy()) return false; const id=wxCallGod(), k=WX_CALLS[id]; S.wxCall={d:S.day+1,k,w:vilWeek()}; tally('wxCalls'); notify(FAITH[id].short+' answers: tomorrow will be '+WEATHER[k].name.toLowerCase()+'.','ok'); return true; }
+function wxCallFix(g){ const c=g.wxCall; if(c&&typeof c==='object'&&WEATHER[c.k]&&Number.isInteger(c.d)) g.wxCall={d:c.d,k:c.k,w:Math.floor(+c.w||0)}; else delete g.wxCall; }
+// ----- the seasons' passages
+STORY.push(
+  {act:5,id:'season_thaw',t:'The thaw',when:()=>false,m:'The ice let go of the river in the night with a sound like a door. By morning the graves were soft again, and the dead you had not raised yet lay a little closer to the surface, as if they had heard you were looking for them.'},
+  {act:5,id:'season_sun',t:'High sun',when:()=>false,m:'The days stretched until the Ledger\'s ink would not dry in the heat. The living worked their fields at dawn and dusk and slept through noon, and your dead stood in the shade of the walls and did not complain.'},
+  {act:5,id:'season_harvest',t:'The harvest',when:()=>false,m:'Every farm in the valley is cutting and stacking now, and every field has a scarecrow. Some of the scarecrows were not there last week. The villages leave a sheaf at the crossroads for whatever walks at night, and this year they leave one for you.'},
+  {act:5,id:'season_dark',t:'The first snow',when:()=>false,m:'The first snow fell on the necropolis without a sound. It settled on your dead and did not melt, and for a whole morning the valley was so quiet you could hear the Ledger\'s pages turning on their own.'}
+);
+['season_thaw','season_sun','season_harvest','season_dark'].forEach(id=>{ STORY_BY[id]=STORY.find(s=>s.id===id); });
+function wxSeasonStory(){ if(WX_ON&&seasonDay()===1) unlockStory('season_'+seasonNow()); }   // closeDay0
+[['wx_names','Night of Names','Honor a name at the Memorial on the Night of Names.',()=>T_('nightNames')>=1,{hpp:3},3]
+].forEach(([id,name,req,ok,b,r])=>{ for(const k in b) b[k]=Math.max(b[k],Math.round(b[k]*RARITY_MUL[r])); TITLE_RARITY[id]=r; const t={id,grp:'Deeds',name,req,ok,b,r}; TITLES.push(t); TITLE[id]=t; });
 // ===== R16 PR A: TITLES AND COLLECTION 2.0 =====
 // Families: every title belongs to one of ten families (FAM_OF, from its id; a new title falls back on its group). Inscribed
 // titles (S.insc): up to three earned titles written beside the worn one, slots at 40, 80 and 120 titles. Each gives its
@@ -15748,6 +15802,30 @@ TR_RX.unshift([/^(Careful|Ambitious|Devout|Cruel|Bookish) heir$/,"{t1} varis"],
 TR_RX.unshift([/^Today: (Thaw|High Sun|Harvest|Long Dark), day (\d+) of (\d+)$/,"Bugün: {t1}, $3 günün $2. günü"],
  [/^(Thaw|High Sun|Harvest|Long Dark) begins$/,"{t1} başlıyor"],[/^The sky: (.+)$/,"Gökyüzü: {t1}"],[/^Tomorrow: (Clear|Rain|Fog|Heat|Storm|Snow|Blood rain)$/,"Yarın: {t1}"],
  [/^Lightning strikes (.+) for (\d+)\.?$/,"Yıldırım $1 üzerine $2 hasarla çarpıyor."]);
+// R25 PR B: festivals, seasonal foes, the gods' seasons
+[["Festivals","Bayramlar"],["Seasonal foes","Mevsimlik düşmanlar"],["The gods' seasons","Tanrıların mevsimleri"],
+ ["Planting Day","Ekim Günü"],["Favors done today count double with the villages.","Bugün yapılan iyilikler köylerde iki kat sayılır."],
+ ["Midsummer Pyres","Yaz Ortası Ateşleri"],["A siege this week comes a tier lower and pays half.","Bu haftaki kuşatma bir kademe aşağıdan gelir ve yarısını öder."],
+ ["The Reaping","Biçim"],["A village at +30 or better sends you a farmhand's body at dawn.","+30 ya da daha iyi durumdaki bir köy şafakta sana bir tarım işçisinin bedenini gönderir."],
+ ["Night of Names","İsimler Gecesi"],["Honoring a name at the Memorial today keeps your army Remembered for a week.","Bugün Anıt'ta bir ismi onurlandırmak ordunu bir hafta boyunca Hatırlanan tutar."],
+ ["The living keep a festival on day 13 of every season.","Yaşayanlar her mevsimin 13. gününde bir bayram tutar."],
+ ["In their season one foe in five in some gates comes as a variant that resists one more type by 25%. In the Harvest one gate room in eight may hold a Scarecrow-thing: an elite, tougher, weak to fire.","Kendi mevsimlerinde bazı kapılarda her beş düşmandan biri, bir türe daha %25 dirençli bir çeşit olarak gelir. Hasat'ta her sekiz kapı odasından birinde bir Korkuluk-şey olabilir: seçkin, daha dayanıklı, ateşe zayıf."],
+ ["Mud-born","Çamur Doğumlu"],["Sun-scorched","Güneş Yanığı"],["Frost-wight","Ayaz Hortlağı"],["Scarecrow-thing","Korkuluk-şey"],
+ ["Resists physical.","Fiziksele dirençli."],["Resists fire.","Ateşe dirençli."],["Resists frost.","Ayaza dirençli."],
+ ["Each god likes a season: deeds count 25% more in it (Ulm's Harvest +50%). Morrow: the Thaw. The Choir: the High Sun. Ulm: the Harvest. Vesh: the Long Dark. At rank 5 Vesh can call snow and Morrow clear skies for tomorrow, once a week. Snow freezes the Oil cauldron.",
+  "Her tanrı bir mevsimi sever: o mevsimde iyilikler %25 daha fazla sayılır (Ulm'un Hasat'ı +%50). Morrow: Çözülme. Koro: Yüksek Güneş. Ulm: Hasat. Vesh: Uzun Karanlık. Rütbe 5'te Vesh kar, Morrow da açık gökyüzü çağırabilir, haftada bir kez yarın için. Kar Yağ kazanını dondurur."],
+ ["Call snow skies for tomorrow","Yarın için karlı gökyüzü çağır"],["Call clear skies for tomorrow","Yarın için açık gökyüzü çağır"],["Vesh or Morrow at rank 5.","Rütbe 5'te Vesh ya da Morrow."],["Once a week.","Haftada bir kez."],["Tomorrow's sky is called.","Yarının gökyüzü çağrıldı."],
+ ["Honor a name at the Memorial on the Night of Names.","İsimler Gecesi'nde Anıt'ta bir ismi onurlandır."],
+ ["The thaw","Çözülme"],["High sun","Yüksek güneş"],["The harvest","Hasat"],["The first snow","İlk kar"],
+ ["The ice let go of the river in the night with a sound like a door. By morning the graves were soft again, and the dead you had not raised yet lay a little closer to the surface, as if they had heard you were looking for them.","Buz gece nehri bir kapı sesiyle bıraktı. Sabaha mezarlar yeniden yumuşamıştı ve henüz diriltmediğin ölüler, onları aradığını duymuşçasına yüzeye biraz daha yakın yatıyordu."],
+ ["The days stretched until the Ledger's ink would not dry in the heat. The living worked their fields at dawn and dusk and slept through noon, and your dead stood in the shade of the walls and did not complain.","Günler, Defter'in mürekkebi sıcakta kurumayana dek uzadı. Yaşayanlar tarlalarını şafakta ve alacakaranlıkta işledi, öğleni uyuyarak geçirdi; ölülerin ise surların gölgesinde durdu ve şikâyet etmedi."],
+ ["Every farm in the valley is cutting and stacking now, and every field has a scarecrow. Some of the scarecrows were not there last week. The villages leave a sheaf at the crossroads for whatever walks at night, and this year they leave one for you.","Vadideki her çiftlik şimdi biçiyor ve yığıyor, her tarlada bir korkuluk var. Korkulukların bazıları geçen hafta orada değildi. Köyler gece yürüyen her şey için kavşağa bir demet bırakır; bu yıl bir tane de senin için bırakıyorlar."],
+ ["The first snow fell on the necropolis without a sound. It settled on your dead and did not melt, and for a whole morning the valley was so quiet you could hear the Ledger's pages turning on their own.","İlk kar nekropole sessizce düştü. Ölülerinin üstüne yerleşti ve erimedi; koca bir sabah boyunca vadi o kadar sessizdi ki Defter'in sayfalarının kendi kendine döndüğünü duyabiliyordun."]
+].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
+TR_RX.unshift([/^Today is (Planting Day|Midsummer Pyres|The Reaping|Night of Names)$/,"Bugün {t1}"],
+ [/^(Mud-born|Sun-scorched|Frost-wight) (.+)$/,"{t1} $2"],
+ [/^The Reaping: (.+) sends you one of its own, laid out in a cart\. The body waits in your Embalmery\.?$/,"Biçim: $1 kendi insanlarından birini bir arabada sana gönderiyor. Beden Mumyahane'nde bekliyor."],
+ [/^(Vesh|Morrow) answers: tomorrow will be (snow|clear)\.?$/,"$1 cevap veriyor: yarın {t2} olacak."]);
 function trCore(t){ const nums=[]; const key=t.replace(/\d+(?:[.,]\d+)?/g,m=>{ nums.push(m); return '#'; }); let v=TR_DICT.get(key), low=false;
   if(v==null&&/^[a-z]/.test(key)){ v=TR_DICT.get(key[0].toUpperCase()+key.slice(1)); low=v!=null; }   // "every kill restores # mana" after "Censer: "
   if(v==null) return null; let i=0; v=v.replace(/#/g,()=>nums[i++]); return low?v[0].toLocaleLowerCase('tr')+v.slice(1):v; }
@@ -17951,6 +18029,7 @@ function omenCallHTML(id){   // the Pantheon: tomorrow's omen, the calls and the
   if(id==='dis') b='<button class="btn small" data-a="gcall"'+(canCall()?'':' disabled')+'>'+(profCall()?'Call a random omen &middot; free this week':'Your free call returns in '+(7-(S.day-S.faith.pc))+' days')+'</button>';
   else b=godOmens(id).map(o=>'<button class="btn small" data-a="gcall" data-k="'+o+'"'+(canCall(o)?'':' disabled')+'>Call '+OMENS[o].name+' &middot; '+cost+'</button>').join(' ')
     +(f.id?' <button class="btn small" data-a="gward"'+(canWard()?'':' disabled')+'>Ward it off &middot; '+CALL_COST+' devotion</button>':'');
+  if(WX_ON&&WX_CALLS[id]){ const w=wxCallWhy(); b+=' <button class="btn small" data-a="wxcall"'+(w?' disabled title="'+w+'"':'')+'>Call '+WEATHER[WX_CALLS[id]].name.toLowerCase()+' skies for tomorrow</button>'; }   /* the gods' weather (game-wx.js) */
   return ch+'<div class="u-sub omen-fc"><b>Tomorrow:</b> '+(f.id?'<b>'+OMENS[f.id].name+'</b> <span>'+OMENS[f.id].desc+'</span>':'<span>no omen</span>')+(f.ward?' <span>(You warded off '+OMENS[f.ward].name+'.)</span>':'')+(used?' <span class="dim">You have spoken to your god today.</span>':'')+'</div><div class="btns">'+b+'</div>';
 }
 function faithHTML(){
@@ -18141,13 +18220,16 @@ function gardenCxHTML(){
 }
 function wxChip(){   // the day bar: the season and today's weather (tomorrow's with the Bell Tower or a god)
   if(!WX_ON||!S) return ''; const s=seasonOf(S.day), w=wxNow(), t=wxSeen()?wxOf(S.day+1):null;
-  return '<span class="wx-chip wx-'+w+'" title="'+s.name+': '+s.d+' '+WEATHER[w].name+': '+WEATHER[w].d+(t?' Tomorrow: '+WEATHER[t].name+'.':'')+'">'+s.name+' &middot; '+WEATHER[w].name+'</span>';
+  return '<span class="wx-chip wx-'+w+'" title="'+s.name+': '+s.d+' '+WEATHER[w].name+': '+WEATHER[w].d+(t?' Tomorrow: '+WEATHER[t].name+'.':'')+'">'+s.name+' &middot; '+WEATHER[w].name+'</span>'+(seasonDay()===FEST_DAY?'<span class="wx-chip wx-fest" title="'+FESTS[s.id].d+'">'+FESTS[s.id].name+'</span>':'');
 }
 function wxCxHTML(){
   return '<p class="group-h">Seasons</p>'+cxP('The year has four seasons of '+SEASON_LEN+' days, starting again after day '+YEAR_LEN+'. Today: '+wxLine())
    +cxList(SEASONS.map(s=>cxRow(s.name,s.d)))
    +'<p class="group-h">Weather</p>'+cxP('Every day has weather from its season. It shows beside the day count; the Bell Tower or a god shows tomorrow\'s too. A storm never strikes the killing blow.')
-   +cxList(Object.keys(WEATHER).map(k=>cxRow(WEATHER[k].name,WEATHER[k].d,SEASONS.filter(s=>WX_TABLE[s.id][k]).map(s=>s.name).join(', '))));
+   +cxList(Object.keys(WEATHER).map(k=>cxRow(WEATHER[k].name,WEATHER[k].d,SEASONS.filter(s=>WX_TABLE[s.id][k]).map(s=>s.name).join(', '))))
+   +'<p class="group-h">Festivals</p>'+cxP('The living keep a festival on day '+FEST_DAY+' of every season.')+cxList(SEASONS.map(s=>cxRow(FESTS[s.id].name,FESTS[s.id].d,s.name)))
+   +'<p class="group-h">Seasonal foes</p>'+cxP('In their season one foe in five in some gates comes as a variant that resists one more type by '+Math.round(WX_VAR_RES*100)+'%. In the Harvest one gate room in eight may hold a Scarecrow-thing: an elite, tougher, weak to fire.')+cxList(Object.keys(WX_VARS).map(k=>cxRow(WX_VARS[k].pre,'Resists '+DTYPE[WX_VARS[k].res].name.toLowerCase()+'.',WX_VARS[k].gates.map(i=>DUNGEONS[i].name).join(', '))))
+   +'<p class="group-h">The gods\' seasons</p>'+cxP('Each god likes a season: deeds count '+Math.round((WX_GOD-1)*100)+'% more in it (Ulm\'s Harvest +'+Math.round((WX_ULM-1)*100)+'%). Morrow: the Thaw. The Choir: the High Sun. Ulm: the Harvest. Vesh: the Long Dark. At rank '+WX_CALL_RANK+' Vesh can call snow and Morrow clear skies for tomorrow, once a week. Snow freezes the Oil cauldron.');
 }
 function apprHTML(){   // the Library: apprentices, their armies and tasks
   if(!APPR_ON||!apprOpen()) return ''; const L=apprL(), c=S.apprCand, why=apprRecruitWhy(), sel=ui.apsel;
@@ -19305,6 +19387,7 @@ const ACTIONS={
   apset:k=>{ const [i,t,x]=k.split('|'); if(apprSet(+i,t,t==='farm'?{di:+x}:t==='study'?{kind:x}:{})) ui.apsel=null; },
   apord:k=>{ const [i,p]=k.split('|'); if(apprOrdain(+i,p)) ui.msg={mk:1,m:apprL()[+i].n+' is ordained.',c:'ok'}; },
   apheir:k=>{ apprHeirPick(+k); ui.confirm=null; },
+  wxcall:()=>{ if(wxCall()) ui.msg={mk:1,m:'Tomorrow\'s sky is called.',c:'ok'}; },
   apsel:k=>{ ui.apsel=ui.apsel===k?null:k; },
   apgive:k=>{ const [i,u]=k.split('|'); const m=findMinion(+u); if(m&&apprGive(+i,+u)){ ui.apsel=null; ui.msg={mk:1,m:m.nick+' now follows '+apprL()[+i].n+'.',c:'ok'}; } },
   aptake:k=>{ const [i,u]=k.split('|'); if(!apprTake(+i,+u)) ui.msg={mk:1,m:'Your army and the Reserve are full.',c:'bad'}; },

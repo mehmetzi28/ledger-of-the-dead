@@ -108,3 +108,23 @@ Brew the oil that weather favors; prefer gates whose foes the weather weakens; `
 - **Titles**: *Four Seasons*, *Stormcaller* (20 fights won in storms), *Snowbound* (10 gates cleared in snow), *Blood
   Rain* (10 raises) (256 in all).
 - **Tests**: `tests/groups/98-wx.js` (4 tests); the runner turns the weather off for every other test. 1028 in all.
+
+### PR B: festivals, seasonal foes, the gods' seasons
+- **Festivals** on day 13 of every season, on the day bar and the dawn notice: Planting Day (favors done that day give
+  double standing), Midsummer Pyres (a siege in the festival's week, days 13-19, is a tier lower and pays half), The
+  Reaping (at dawn the first village at +30 or better sends a Farmhand body to the Embalmery, if there is one and it
+  has room), the Night of Names (an honor at the Memorial that day keeps the army Remembered for 7 days).
+- **Seasonal foes** (`wxVariants`, gate runs only, the dice rolled only in their season and gates): Mud-born (E, D;
+  Thaw; +25% physical resistance), Sun-scorched (C, A; High Sun; fire), Frost-wights (B, S; Long Dark; frost), one in
+  five foes; in the Harvest a room in eight holds a Scarecrow-thing (an elite with 1.6x HP and 1.3x attack, weak to
+  fire). Variants are the same foes renamed with a resistance, so their bodies, trophies and kits are their kind's.
+- **The gods' seasons**: +25% deeds in the god's season (Morrow: Thaw, the Choir: High Sun, Ulm: Harvest at +50%,
+  Vesh: Long Dark; the Profane none). At rank 5 Vesh calls snow and Morrow clear skies for tomorrow, once a week, from
+  the Pantheon (`S.wxCall`; it overrides the day's draw).
+- **Sieges**: snow freezes the Oil cauldron; fog already hides each wave's first turn. Fog sieges' "first wave hidden"
+  is that rule.
+- **Story**: four seasonal passages, each at its season's first dawn.
+- **Not built**: the stage and map tint and weather particles (presentation; the day bar colours the weather), a
+  weather-reading bot policy (the bots are weather-blind; the spec's ~1 point probe waits for R31).
+- **Titles**: *Night of Names* (257 in all).
+- **Tests**: 3 more in `tests/groups/98-wx.js`; 1031 in all.

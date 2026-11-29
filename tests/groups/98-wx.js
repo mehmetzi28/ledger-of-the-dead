@@ -39,4 +39,27 @@ test('The day bar, the forecast, the dawn line, the Codex, titles, Turkish, the 
   const j=JSON.parse(JSON.stringify(S)); const g=normalizeSave(j); eq(g.wxs,777); const b={wxs:'x',sunD:'y'}; wxFix(b); ok(!('wxs' in b)&&!('sunD' in b)); invariants();
   WX_ON=true; newGame(); ok(typeof S.wxs==='number','a new game draws its sky'); WX_ON=false; newGame(); ok(!('wxs' in S),'off: no dice');
 });
+test('Festivals on day 13: Planting Day doubles favors, the Pyres lower a siege and its pay, the Reaping sends a body, the Night of Names lasts a week',()=>{
+  fresh(20); on(); S.day=13; ok(festToday('thaw')); eq(wxFav(),2); S.day=14; eq(wxFav(),1);
+  S.day=38; ok(pyresWeek()); eq(wxPyresTier(),-1); eq(wxPyresPay(),.5); S.day=44; ok(pyresWeek()); S.day=45; ok(!pyresWeek());
+  S.day=88; eq(wxHonor(88),FEST_NAMES); eq(wxHonor(87),0); S.honor={day:88,nick:'X'}; S.day=94; ok(remembered(),'a week'); S.day=95; ok(!remembered());
+  S.day=63; S.mode='town'; S.build=Object.assign({},S.build,{embalm:1}); S.embalm=[]; if(typeof vilSt==='function'&&S.vil!==undefined||true){ S.vil=S.vil||{}; VIL_IDS.forEach(v=>{ S.vil[v]=Object.assign({},S.vil[v]||{},{st:40}); }); }
+  if(VIL_IDS.some(v=>vilSt(v)>=FEST_REAP)){ ok(wxReap()); eq(S.embalm.length,1); eq(S.embalm[0].c.name,'Farmhand'); } S.day=64; ok(!wxReap(),'only on the day');
+  S.day=88; wxNames(); eq(T_('nightNames'),1);
+});
+test('Seasonal foes in their gates; the Scarecrow-thing in the Harvest; the gods\' seasons and weather calls; snow freezes the oil',()=>{
+  fresh(10); on(); S.day=5; arena([foe()],0); const r=Math.random; Math.random=()=>0;
+  try{ const L=[foe({name:'Tunnel Rat'}),foe({name:'Grave Beetle'})]; wxVariants(L,0,0); ok(L.every(e=>e.name.startsWith('Mud-born')&&e.res.phys===WX_VAR_RES)); const L2=[foe()]; wxVariants(L2,2,0); ok(!L2[0].wxv,'not this gate');
+    S.day=55; const L3=[foe(),foe()]; wxVariants(L3,2,0); ok(L3.some(e=>e.name==='Scarecrow-thing'&&e.elite)); } finally{ Math.random=r; }
+  S.mode='town'; S.run=null; S.faith={id:'hon',dev:1e6,dd:0,dday:0,vb:0,cv:0}; S.day=5; eq(wxGod('hon'),WX_GOD); eq(wxDeed('hon'),WX_GOD); S.day=30; eq(wxDeed('hon'),1); S.day=60; eq(wxDeed('ulm'),WX_ULM);
+  S.day=10; ok(!wxCallWhy()); ok(wxCall()); eq(wxOf(11),'clear'); eq(S.wxCall.d,11); ok(!wxCall(),'once a week');
+  S.faith.id='vesh'; S.wxCall=null; ok(wxCall()); eq(wxOf(11),'snow'); S.day=11; ok(!wxOil()); S.faith.id='ulm'; ok(wxCallWhy().startsWith('Vesh'));
+  const j=JSON.parse(JSON.stringify(S)); eq(normalizeSave(j).wxCall.k,'snow'); const b={wxCall:{k:'nope',d:1}}; wxCallFix(b); ok(!('wxCall' in b));
+});
+test('The season\'s passage at its first dawn; the festival on the day bar; the Codex and Turkish',()=>{
+  fresh(); on(); S.day=25; closeDay0(); ok(S.story.season_sun,'High Sun\'s passage'); S.day=37; closeDay0(); eq(S.day,38); ok(renderAll('festival').includes('Midsummer Pyres'));
+  const h=wxCxHTML(); ok(h.includes('Festivals')&&h.includes('Scarecrow-thing')&&h.includes('Frost-wight'));
+  for(const x of ['Festivals','Midsummer Pyres',FESTS.dark.d,'Mud-born Tunnel Rat','Scarecrow-thing','Night of Names','Today is The Reaping','The first snow',STORY_BY.season_dark.m,'Vesh answers: tomorrow will be snow.']) ok(tr(x)!==x,'Turkish: '+x);
+  invariants();
+});
 })();
