@@ -19,7 +19,7 @@ Object.assign(BUILD,{
 });
 const clearsN=()=>Object.keys((S.ti&&S.ti.clr)||{}).filter(k=>S.ti.clr[k]).length;
 const bOpen=k=>!!BUILD[k]&&(!BUILD[k].open||blRaw(k)>0||BUILD[k].open());
-const embDays=n=>iceHouse()?1e6:EMB_DAYS+n+(hasSpec('embalm',3,'a')?3:0)+vilEmbDays()+wxEmb();   /* the season (game-wx.js) */   /* Miller's Ford's salt (game-villages.js) */   /* Vesh's Ice House: never */
+const embDays=n=>iceHouse()?1e6:EMB_DAYS+rsEmb()+n+(hasSpec('embalm',3,'a')?3:0)+vilEmbDays()+wxEmb();   /* the season (game-wx.js) */   /* Miller's Ford's salt (game-villages.js) */   /* Vesh's Ice House: never */
 const warSquad=n=>(n>=1?1:0)+(n>=3?1:0)+(n>=5?1:0);
 const buildReady=k=>blRaw(k)<B4_LOCK||throneDown();   // levels 4 and 5 wait for the Throne
 // ----- specializations
@@ -58,7 +58,7 @@ const empowerK=()=>hasSpec('altar',3,'b')?.75:1;   // empowerCost
 const manaK=()=>hasSpec('altar',5,'a')?1.1:1;   // pMana
 function townStart(r){ if(hasSpec('ossuary',3,'b')&&!PREP_SKIP&&gainSoul()) log('The Soul Well gives you a Soul for the road.','ok'); }   // startRun
 function townKill(e){ if(e.boss&&hasSpec('altar',5,'b')&&S.run&&!S.run.siege) gainSoul(); }   // killLoot
-const libStudy=()=>LIB_STUDY*bl('library')*(hasSpec('library',3,'b')?1.5:1);   // study, in percent
+const libStudy=()=>LIB_STUDY*bl('library')*(hasSpec('library',3,'b')?1.5:1)+rsStudyK();   /* Field Notes (game-research.js) */   // study, in percent
 const archiveK=e=>hasSpec('library',5,'b')&&masteryOf(e.base)&&masteryOf(e.base).id==='ledgered'?1.05:1;   // hurtFoe
 const bellAhead=()=>Math.floor(bl('bell')/2);   // siegeTick
 const apoPotK=()=>1-APO_POT*bl('apoth');   // potion prices

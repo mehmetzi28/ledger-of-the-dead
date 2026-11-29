@@ -47,8 +47,8 @@ substantial feature or rework; small fixes ride along inside one. Rounds name th
 | R26 | Spirits and soulbinding | Shipped (#58, #59) | G35 | R1 | L | [spec](rounds/R26-spirits-and-soulbinding.md) |
 | R27 | The Bone Pit: minion duels and tournaments | Shipped (#60) | G36 | | L | [spec](rounds/R27-the-bone-pit.md) |
 | R28 | Scars: what death leaves on the hero | Shipped (#61) | G37 | | L | [spec](rounds/R28-scars.md) |
-| R29 | The crypt beneath: tomb robbers and a dungeon to defend | P4 | G38 | R5 | XL | [spec](rounds/R29-the-crypt-beneath.md) |
-| R30 | Necromantic research: a tree that ties everything | P4 | G39 | R5 | L | [spec](rounds/R30-necromantic-research.md) |
+| R29 | The crypt beneath: tomb robbers and a dungeon to defend | Shipped (#62, with R30) | G38 | R5 | XL | [spec](rounds/R29-the-crypt-beneath.md) |
+| R30 | Necromantic research: a tree that ties everything | Shipped (#62, with R29) | G39 | R5 | L | [spec](rounds/R30-necromantic-research.md) |
 | R31 | Full balance pass, after every round is built | P1 | B1 and the bands in 04-balance | R1-R30 | L | below |
 
 The order is a recommendation, not a queue: pick the highest round whose needs are met, unless a later one fixes

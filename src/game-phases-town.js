@@ -13,7 +13,7 @@ const PHASE_LINES={
 function checkPhase(){
   if(!S.run) return;
   for(const e of liveFoes()) if(e.boss&&e.abil&&!e.phase2&&!e.hunger&&(e.tw||e.rival||e.rankI>=1||runHeat()>=2)&&e.hp<=e.maxHp*phaseAt()&&!hibernates(e)){   /* Vesh's Hibernation (game-pantheon.js) */   // the Rat King, a new player's first boss, keeps one phase
-    e.phase2=true; e.fast=(e.fast||0)+1; e.alt=true; e.abilT=Math.min(e.abilT,2); if(e.reck) reckLastPage(e);   /* The Last Page (game-rival-arc.js) */   // Sundering Blow comes first (a boss with a move set has a twist instead)
+    e.phase2=true; e.fast=(e.fast||0)+1; e.alt=true; e.abilT=Math.min(e.abilT,2); if(e.reck) reckLastPage(e); if(!T_('rph_'+e.base)){ tally('rph_'+e.base); rsGain(RS_SRC.phase,'a second phase'); }   /* research (game-research.js) */   /* The Last Page (game-rival-arc.js) */   // Sundering Blow comes first (a boss with a move set has a twist instead)
     const l=PHASE_LINES[e.base]; log(e.name+(l?': "'+l+'"':' rises in fury.'),'boss'); const tw=bossTwist(e);
     log(tw?e.name+' enters its second phase: '+tw.name+'. '+tw.desc+' It moves faster and warns before every move.':e.name+' enters its second phase. It moves faster, warns before every move, and adds Sundering Blow.','bad'); sfx('phase'); fxe('phase',e); tally('phases'); moment(e.name+' enters its second phase','bad');
   }
@@ -66,7 +66,7 @@ const BUILD={
   altar:  {name:'Altar',   desc:'+'+b100(B_ALT_MANA)+'% max mana per level, and the Bone Altar costs '+b100(B_ALT_COST)+'% less per level.', now:n=>'+'+b100(B_ALT_MANA*n)+'% max mana, Bone Altar '+b100(B_ALT_COST*n)+'% cheaper'}
 };
 const BUILD_MAX=5, BUILD_COST=[[1500,0],[5000,30],[14000,90],[30000,180],[60000,300]], SIEGE_OSS_REF=3;   // [gold, bone dust] for levels 1-5 (4 and 5 after the Throne of Ash: game-town2.js); the Ossuary's siege rise is tuned on 3 levels
-const bl=k=>(S&&S.siege&&S.siege.dmg===k)?0:Math.max(0,((S&&S.build&&S.build[k])||0)-(S&&S.unpaid&&S.unpaid[k]?1:0));   /* unpaid upkeep: the top level is off (game-dread.js) */   // a building damaged in a siege works as if unbuilt until repaired
+const bl=k=>(S&&S.siege&&S.siege.dmg===k)?0:Math.max(0,((S&&S.build&&S.build[k])||0)-(S&&S.unpaid&&S.unpaid[k]?1:0)+rsBl(k));   /* The Necropolis (game-research.js) */   /* unpaid upkeep: the top level is off (game-dread.js) */   // a building damaged in a siege works as if unbuilt until repaired
 const buildCost=k=>BUILD[k]&&blRaw(k)<BUILD_MAX&&!(S&&S.siege&&S.siege.dmg===k)?(c=>inscOn('town')?[Math.round(c[0]*inscTown()),c[1]]:c)(BUILD_COST[Math.max(0,blRaw(k)-(BUILD[k].step||0))]):null;   /* the Town inscription (game-collection.js) */
 function build(k){
   if(!S||S.mode!=='town'||!BUILD[k]||!bOpen(k)||!buildReady(k)) return false; const c=buildCost(k); if(!c||S.gold<c[0]||(S.dust||0)<c[1]) return false;
@@ -296,7 +296,7 @@ const fuseOrder=(a,b)=>b.lvl>a.lvl||(b.lvl===a.lvl&&(b.stage||0)>(a.stage||0))?[
 function fuseTraits(k,x){   // the survivor's traits, then the other's it lacks; recipe pairs become their compound; then the cap
   const all=(k.traits||[]).slice(); for(const t of x.traits||[]) if(!all.includes(t)&&(t!=='commander'||canLead(k))) all.push(t);   // only an elite or boss keeps Commander
   for(const [c,p,q] of COMPOUNDS){ const i=all.indexOf(p), j=all.indexOf(q); if(i<0||j<0||all.includes(c)) continue; all[Math.min(i,j)]=c; all.splice(Math.max(i,j),1); }
-  const tr=all.slice(0,Math.max(FUSE_TRAITS,(k.traits||[]).length));   // the survivor never loses a trait it had
+  const tr=all.slice(0,Math.max(FUSE_TRAITS+rsFuse(),(k.traits||[]).length));   /* Sinew Grafts (game-research.js) */   // the survivor never loses a trait it had
   return {tr,made:tr.filter(t=>COMPOUND[t]&&!(k.traits||[]).includes(t)&&!(x.traits||[]).includes(t))};
 }
 const compoundFound=c=>!!(S.ti&&Array.isArray(S.ti.compounds)&&S.ti.compounds.includes(c));

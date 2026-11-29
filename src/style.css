@@ -1323,3 +1323,5 @@ body.cv-skin .win{border-color:#9a7a66;box-shadow:inset 0 0 0 2px rgba(154,122,1
 .so-gem.boss{background:radial-gradient(circle at 35% 35%,#ffe9c2,#d08a2c 60%,#5a3412)}
 .lantern{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;border:1px solid currentColor;opacity:.85;margin:4px 0}
 .chip.scar{border-color:#7a3a30;color:#e0b0a0}.chip.scar.deep{border-color:#a04030;color:#f0c0a8}.chip.scar.rit{border-color:var(--brass);color:var(--gold)}
+.crypt-map{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:6px 0}.crypt-map>span{color:var(--dim,#8a7a66)}
+.rs-tier{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px;margin-bottom:4px}.rs-node.got{border-color:var(--brass)}.rs-node.cap h4{color:var(--gold)}

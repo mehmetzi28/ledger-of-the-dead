@@ -1,6 +1,6 @@
 // ----- the Codex: every rule and list in the game, read straight from the game's own tables so it never goes stale.
 // Enemies you have not met yet stay hidden, as in the bestiary.
-const CODEX=[['basics','Basics'],['raising','Raising'],['faith','Faith'],['omens','Omens'],['roles','Roles'],['traits','Traits'],['minions','Minion stats'],['army','Army'],['reserve','Reserve'],['pit','The Bone Pit'],['scars','Scars'],['fusion','Fusion'],['affixes','Elite affixes'],['bosses','Bosses'],['status','Status effects'],['types','Damage types'],['kits','Foe kits'],['nemeses','Nemeses'],['skills','Skills'],['orders','Orders'],
+const CODEX=[['basics','Basics'],['raising','Raising'],['faith','Faith'],['omens','Omens'],['roles','Roles'],['traits','Traits'],['minions','Minion stats'],['army','Army'],['reserve','Reserve'],['pit','The Bone Pit'],['scars','Scars'],['crypt','The crypt beneath'],['research','Research'],['fusion','Fusion'],['affixes','Elite affixes'],['bosses','Bosses'],['status','Status effects'],['types','Damage types'],['kits','Foe kits'],['nemeses','Nemeses'],['skills','Skills'],['orders','Orders'],
   ['gates','Gates'],['valley','The valley'],['villages','The villages'],['phyl','The phylactery'],['tower','Hell Tower'],['gear','Gear'],['forge','Heartforge'],['uniques','Unique powers'],['sets','Sets'],['supplies','Supplies'],['trade','Commissions and black market'],['rooms','Doors and events'],['curses','Curses'],['raids','Raids'],['rift','The Rift'],['town','Town'],['sieges','Sieges'],['bounties','Bounties'],['rival','The Rival'],['trials','Trials'],['titles','Titles'],['collection','Collection'],['records','Records'],['modes','Modes'],['codes','Challenge codes'],['playlog','Play log'],['endings','Endings']];
 const CDX_ROLE={
   hexer:'Only raised from the hexer foes (one in each gate). It stands in the back row with low HP and attack, and each of its hits leaves a condition: a Hex by default, or its trait\'s wound (Rimeborn chills, Venomous poisons, Necrotic blights, Cinderborn burns). At most one hexer for every four army places brings its conditions; more fight plainly. As a foe it hexes your side.',
@@ -244,6 +244,8 @@ function codexSection(k){
     +cxList(MARK_IDS.map(k=>cxRow(MARK[k].name,MARK[k].desc(MARK[k].v)+'. Empowered: '+MARK[k].desc(2*MARK[k].v)+'.',ROLES[MARK[k].role].label)));
   if(k==='pit') return pitCxHTML();   /* R27 */
   if(k==='scars') return scarsCxHTML();   /* R28 */
+  if(k==='crypt') return cryptCxHTML();   /* R29 */
+  if(k==='research') return researchCxHTML();   /* R30 */
   if(k==='reserve') return cxP('A bench beside the army. It opens with the Town tab and holds '+RESERVE_BASE+' minions, +'+RESERVE_CRYPT+' per Crypt level (now '+reserveMax()+').')
     +cxList([cxRow('On the bench','Benched minions do not fight, take damage, heal or earn XP. They keep their gear, traits, level and name, keep up with your Will and gear, and leave the bench at full HP with every wound gone.'),
       cxRow('Moving','Free and instant, in town only: To army, To reserve, or Swap, which trades an army minion and a benched one in one press. The Reserve has its own Order links.'),
@@ -457,6 +459,7 @@ function goalsAll(){   // every goal that applies, in order; What next shows the
   if(townOpen()&&bounties().some(b=>bountyDone(b)&&!b.claimed)) add('A bounty is ready to claim.','Bounty board','||bounty');
   if(questDone()&&!S.quest.claimed) add('Today\'s quest is done: claim the reward.','Daily quest','||quest');
   if(P.pts>0) add(P.pts+' stat point'+(P.pts>1?'s':'')+' to spend.','Status','||status');
+  if(typeof crTonight==='function'&&crTonight()) add('Tomb robbers come for your crypt tonight: check its posts and traps.','Army','army');   /* R29 */
   if(siegeWarned()) add('A siege comes when '+(S.day>=sg().next?'this':'tomorrow\'s')+' day ends: look to the walls.','Town','town');   /* R18: the systems added since What next was written */
   if(ordersOn()&&orders().pick<0) add('Today\'s orders are posted: take one.','Daily orders','||quest');
   if(P.sp>0) add(P.sp+' skill point'+(P.sp>1?'s':'')+' to spend.','Skills','skills');
@@ -531,6 +534,7 @@ function bldExtra(k){
   if(SPEC[k]){ const done=[3,5].filter(lv=>S.spec&&S.spec[k]&&S.spec[k][lv]).map(lv=>'<b>'+specName(k,lv,S.spec[k][lv])+'</b>: '+SPEC[k][lv][S.spec[k][lv]==='a'?0:1][1]);
     if(done.length) h+='<div class="u-sub b-now">'+done.join(' ')+'</div>';
     for(const lv of specPend(k)) h+='<p class="q-note">Level '+lv+': choose a specialization. It is final for this cycle.</p><div class="btns">'+['a','b'].map((c,i)=>'<button class="btn small" data-a="spec" data-k="'+k+'|'+lv+'|'+c+'" title="'+SPEC[k][lv][i][1]+'">'+SPEC[k][lv][i][0]+'</button>').join('')+'</div>'+'<p class="u-sub">'+SPEC[k][lv].map(x=>'<b>'+x[0]+'</b>: '+x[1]).join(' ')+'</p>'; }
+  if(k==='library'&&RESEARCH_ON) h+='<p class="u-sub">Research: '+(S.rp|0)+' points. Study and the tree are on the Skills tab.</p>';   /* R30 */
   if(k==='library') h+=apprHTML();   /* apprentices (game-appr.js) */
   if(k==='library'&&bl('library')>=2){ const c=respecCost(), rd=respecReady(), conf=ui.confirm==='respec';
     h+='<div class="btns"><button class="btn small'+(conf?' warn':'')+'" data-a="respec"'+(rd&&S.gold>=c.g&&(S.dust||0)>=c.d?'':' disabled')+'>'+(conf?'Confirm: every stat point comes back':'Respec your stats &middot; '+(c.g?gold(c.g)+' + '+dust(c.d):'free the first time'))+'</button>'+(rd?'':'<span class="u-sub">Once every '+RESPEC_DAYS+' days.</span>')+'</div>'; }
@@ -778,4 +782,48 @@ function scarsCxHTML(){
    +'<p class="group-h">The scars</p>'+cxList(SCAR_IDS.map(k=>cxRow(SCARS[k].name,'From '+SCARS[k].from+'. Bane: '+scarLine({k},'bane')+'. Boon: '+scarLine({k},'boon')+'.')))
    +'<p class="group-h">Deepening and rituals</p>'+cxP('The Temple heals a scar for '+SCAR_HEAL_G+' gold per level (Morrow at rank 3 heals anywhere in town, for half). From '+SCAR_M_DEEP+' deaths the Apothecary deepens a scar with '+SCAR_TRO+' trophies from its source: bane and boon both +50% (free for the Choir). From '+SCAR_M_RIT+' deaths a deepened boss scar can be ritualized with that boss\'s heart: the bane is gone and the boon stays, a Mark of Survival. The Bone Colossus turns armor banes into boons.')
    +'<p class="group-h">The death ledger</p>'+cxP('The Records page keeps every fall: the day, the place, the killer, the blow and the scar it left (the last '+DEATH_N+'; older ones are counted). At '+SCAR_M_NAME+' deaths, Death Knows Your Name: +'+SCAR_NAME_HP+'% max HP for good.');
+}
+// ===== R29: the crypt beneath (game-crypt.js) =====
+function cryptHTML(){
+  if(!CRYPT_ON||S.mode!=='town'||!cryptOpen()) return ''; const C=S.crypt||{rooms:[{t:'treasure',tr:[]}],share:.1,next:S.day+CR_GAP[1]}, sel=Math.min(C.rooms.length-1,Math.max(0,ui.crSel|0)), R=C.rooms[sel], L=(C.log||[])[0];
+  let h='<section class="win crypt-w" aria-labelledby="h-crypt"><h2 class="win-h" id="h-crypt">The crypt beneath<span class="fold-sum">'+C.rooms.length+'/'+cryptCap()+' rooms &middot; '+(C.won|0)+' raids repelled</span></h2>'
+   +brief('crypt','Tomb robbers come for the treasure room every few nights, never on a siege night. Lay out the rooms, post Reserve minions (three a room) and set traps (two a room). The raid plays out on its own; posted minions never shatter, but one that falls is out for a day.');
+  if(crTonight()) h+='<div class="siege-warn" role="status"><b>Tomb robbers come for your crypt tonight.</b> '+(crWatchWhy()?'<span class="u-sub">'+(S.crypt.watch===S.day?'You stand watch tonight.':crWatchWhy())+'</span>':'<button class="btn small" data-a="crwatch">Stand watch (a watch)</button>')+'</div>';
+  else h+='<p class="u-sub">Next raid: in about '+Math.max(1,C.next-S.day)+' day'+(C.next-S.day===1?'':'s')+'.</p>';
+  if(L) h+='<div class="note '+(L.won?'ok':'bad')+'"><i>Day '+L.day+'</i><span>'+crLine(L)+'</span></div>'+detl('crlog','The night, room by room',L.lines.map(x=>'<div class="u-sub">'+x+'</div>').join(''),'pit-log');
+  h+='<div class="crypt-map" role="list">'+C.rooms.map((x,i)=>'<button class="btn small crypt-room'+(i===sel?' primary':'')+'" role="listitem" data-a="crsel" data-k="'+i+'" title="'+CR_ROOM[x.t].d+'">'+(i+1)+'. '+CR_ROOM[x.t].name+' &middot; '+crPosts(i).length+'/'+CR_POST+' &middot; '+x.tr.length+'/'+CR_TRAPS+'</button>').join('<span aria-hidden="true">&rarr;</span>')+'</div>';
+  h+='<p class="group-h">'+(sel+1)+'. '+CR_ROOM[R.t].name+'</p><p class="u-sub">'+CR_ROOM[R.t].d+'</p>';
+  if(R.t!=='treasure') h+='<div class="btns">'+CR_TYPES.filter(t=>t!==R.t).map(t=>'<button class="btn small" data-a="crtype" data-k="'+sel+':'+t+'" title="'+CR_ROOM[t].d+'"'+(S.gold<CR_RETYPE?' disabled':'')+'>Make it a '+CR_ROOM[t].name+' &middot; '+CR_RETYPE+' gold</button>').join('')+'</div>';
+  h+='<p class="group-h">Posts</p><div class="items">'+crPosts(sel).map(m=>'<div class="tt-row"><div><h4>'+m.nick+'</h4><small>'+m.kind+' &middot; '+m.role+' &middot; level '+m.lvl+(m.crOut>=S.day?' &middot; out for the day':'')+'</small></div><div class="btns"><button class="btn small" data-a="crpost" data-k="'+m.uid+':-1">Take off</button></div></div>').join('')+'</div>';
+  if(crPosts(sel).length<CR_POST){ const free=(S.reserve||[]).filter(m=>crPostable(m)&&m.post==null).sort((a,b)=>mPower(b)-mPower(a)).slice(0,8);
+    h+=free.length?'<div class="btns">'+free.map(m=>'<button class="btn small" data-a="crpost" data-k="'+m.uid+':'+sel+'">Post '+m.nick+' ('+m.role+')</button>').join('')+'</div>':'<p class="u-sub">No free minions in the Reserve.</p>'; }
+  h+='<p class="group-h">Traps</p><div class="btns">'+R.tr.map(k=>'<button class="btn small warn" data-a="cruntrap" data-k="'+sel+':'+k+'" title="'+CR_TRAP[k].desc+'">'+CR_TRAP[k].name+' (take down)</button>').join('')
+   +Object.keys(CR_TRAP).filter(k=>!R.tr.includes(k)).map(k=>{ const w=crTrapWhy(sel,k); return '<button class="btn small" data-a="crtrap" data-k="'+sel+':'+k+'" title="'+CR_TRAP[k].desc+(w?' '+w:'')+'"'+(w?' disabled':'')+'>'+CR_TRAP[k].name+' &middot; '+CR_TRAP[k].g+' gold'+(CR_TRAP[k].d?', '+CR_TRAP[k].d+' dust':'')+'</button>'; }).join('')+'</div>';
+  if(C.rooms.length<cryptCap()) h+='<p class="group-h">Dig a room ('+crRoomG()+' gold)</p><div class="btns">'+CR_TYPES.map(t=>{ const w=crAddWhy(t); return '<button class="btn small" data-a="cradd" data-k="'+t+'" title="'+CR_ROOM[t].d+(w?' '+w:'')+'"'+(w?' disabled':'')+'>'+CR_ROOM[t].name+'</button>'; }).join('')+'</div>';
+  h+='<p class="group-h">The treasure room\'s share</p><div class="btns">'+CR_SHARES.map(v=>'<button class="btn small'+(C.share===v?' primary':'')+'" data-a="crshare" data-k="'+v+'">'+Math.round(v*100)+'% of your gold</button>').join('')+'<button class="btn small" data-a="crdef">Default layout</button></div>'
+   +'<p class="u-sub">A bigger share draws more gold from the robbers you repel, and loses more when they get through.</p></section>';
+  return h; }
+function cryptCxHTML(){
+  return cxP('The Crypt building\'s deeper levels open at Crypt level 1 on the Army tab: a chain of rooms you dig (the second costs '+CR_ROOM_G+' gold, each next one '+CR_ROOM_G+' more), up to three plus the Crypt\'s level (eight at level 5). The last room is always the treasure room. Each room takes up to '+CR_POST+' minions from the Reserve and '+CR_TRAPS+' traps.')
+   +'<p class="group-h">Rooms</p>'+cxList(Object.keys(CR_ROOM).map(k=>cxRow(CR_ROOM[k].name,CR_ROOM[k].d)))
+   +'<p class="group-h">Traps</p>'+cxList(Object.keys(CR_TRAP).map(k=>cxRow(CR_TRAP[k].name,CR_TRAP[k].g+' gold'+(CR_TRAP[k].d?' and '+CR_TRAP[k].d+' dust':'')+'. '+CR_TRAP[k].desc)))
+   +'<p class="group-h">Intruders</p>'+cxP('Every '+CR_GAP[0]+' to '+CR_GAP[1]+' days (every 4 to 6 when the town is Afraid or in Terror) a band comes at night for the treasure room, never on a siege night. They fight room by room; their wounds carry on. A lockbreaker disarms the first trap of each room.')
+   +cxList([cxRow(CR_BAND.robbers.name,'From the first room: thieves and a digger.'),cxRow(CR_BAND.hunters.name,'From three rooms: a scholar, sellswords and a lockbreaker.'),cxRow(CR_BAND.templars.name,'From siege tier 2: templars, a crusader and an exorcist who silences the spirit shrine.'),cxRow(CR_BAND.thieves.name,'From the rival\'s second chapter: they steal a body from the Reserve, not gold.'),cxRow(CR_BAND.delvers.name,'When you hold '+CR_DELVER_G+' gold or more (never in Terror): a named party of four. Their seals sell well and brew as parts, and they carry fine gear.')])
+   +'<p class="group-h">Outcomes</p>'+cxP('Repelled: the gold they carried (more for a bigger share), their trophies, a piece of gear, and one body may rise in your Reserve ('+Math.round(CR_RISE*100)+'%). Robbed: the treasure room\'s share of your gold (half to all of it) and a trap broken. Posted minions learn from every raid and never shatter; one that falls is out for a day. Stand watch (a watch, on the night they come) and you fight in the treasure room yourself.');
+}
+// ===== R30: necromantic research (game-research.js) =====
+function researchHTML(){
+  if(!RESEARCH_ON||!(S.rp||S.research||bl('library')>=1)) return ''; const n=RS_IDS.filter(rsHas).length;
+  let h='<section class="win rs-w" aria-labelledby="h-rs"><h2 class="win-h" id="h-rs">Research<span class="fold-sum">'+(S.rp|0)+' points &middot; '+n+'/'+RS_IDS.length+' nodes</span></h2>'
+   +brief('rs','Research points come from study at the Library, bestiary pages reaching Ledgered, torn pages, apprentices\' study, a boss kind\'s second phase seen and secret masters slain. Each node ties two systems; a node needs two of the tier below in its branch. Research is knowledge: it stays through New Game+.');
+  if(S.mode==='town'&&bl('library')>=1){ const w=rsStudyWhy(); h+='<div class="btns"><button class="btn small" data-a="rsstudy"'+(w?' disabled title="'+w+'"':'')+'>Study at the Library (a watch, +'+rsStudyRP()+' points)</button></div>'; }
+  for(const br in RS_BR){ h+='<p class="group-h">'+RS_BR[br].name+' &middot; '+rsN(br)+'/7</p><p class="u-sub">'+RS_BR[br].d+'</p><div class="items rs-tree">';
+    for(let t=1;t<=4;t++) h+='<div class="rs-tier">'+RS_IDS.filter(id=>RS_NODE[id].br===br&&RS_NODE[id].t===t).map(id=>{ const N=RS_NODE[id], got=rsHas(id), w=got?'':rsWhy(id);
+      return '<div class="tt-row rs-node'+(got?' got':'')+(N.cap?' cap':'')+'"><div><h4>'+N.name+(got?' <span class="ok">researched</span>':'')+'</h4><small>'+N.d+'</small><small class="dim">Ties '+N.ties[0]+' and '+N.ties[1]+'.</small></div>'
+       +(got?'':'<div class="btns"><button class="btn small" data-a="rslearn" data-k="'+id+'"'+(w?' disabled title="'+w+'"':'')+'>Research &middot; '+N.rp+'</button></div>')+'</div>'; }).join('')+'</div>';
+    h+='</div>'; }
+  return h+'</section>'; }
+function researchCxHTML(){
+  return cxP('Research points: a watch of study at the Library ('+RS_SRC.study+', +1 per Library level past '+RS_LIB_LV+'), a bestiary page reaching Ledgered ('+RS_SRC.ledger+'), a torn page found ('+RS_SRC.page+'), an apprentice\'s study task ('+RS_SRC.appr+'), a boss kind\'s second phase seen for the first time ('+RS_SRC.phase+'), a secret master slain ('+RS_SRC.secret+'). Four branches of seven nodes; a node needs two nodes of the tier below in its branch, and each branch ends in a capstone. Research stays through New Game+. The page is on the Skills tab.')
+   +Object.keys(RS_BR).map(br=>'<p class="group-h">'+RS_BR[br].name+'</p>'+cxList(RS_IDS.filter(id=>RS_NODE[id].br===br).map(id=>cxRow(RS_NODE[id].name,'Tier '+RS_NODE[id].t+', '+RS_NODE[id].rp+' points. '+RS_NODE[id].d+' Ties '+RS_NODE[id].ties[0]+' and '+RS_NODE[id].ties[1]+'.')))).join('');
 }

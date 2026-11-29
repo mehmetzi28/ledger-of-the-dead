@@ -46,7 +46,7 @@ function expTypeK(units,t){ const R=t.k==='band'?TOWER_RES:GATE_RES[t.di]||{}; l
 function expBonded(units){ return bondPairs().some(([a,b])=>units.includes(a)&&units.includes(b)); }
 function expOdds(units,t,o){   // {approach, fight, haul}: each step's chance; o: {pressed, risky, odds (taken at nightfall)}
   o=o||{}; const b=Math.cbrt(typeof o.odds==='number'?o.odds:bannerOdds(o,expBase(units,t))), cv=expCover(units), pen=EXP_PRESS*(o.pressed||0)+(t.k==='curse'?EXP_CURSE:0);
-  const st=x=>clamp(x-pen,EXP_STEP_MIN,EXP_STEP_MAX);
+  const st=x=>clamp(x-pen+rsExp(),EXP_STEP_MIN,EXP_STEP_MAX);   /* Supply Lines (game-research.js) */
   const fight=b+(cv.fight?Math.min(EXP_FIGHT_MAX,EXP_FIGHTER*cv.fight):-EXP_NO_FIGHT)+expTypeK(units,t)+(expBonded(units)?EXP_BOND:0)-(t.k==='hunt'?EXP_HUNT_KIT:0);
   return {approach:o.risky?1:st(b-(cv.van?0:EXP_NO_VAN)),fight:t.k==='scav'?1:st(fight),haul:st(b)};
 }

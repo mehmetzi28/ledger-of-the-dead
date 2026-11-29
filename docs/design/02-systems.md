@@ -621,6 +621,35 @@ counted) is on the Records page; at 50 deaths, +2% max HP for good. Strip on the
 tab, a line on the defeat screen, a Codex page. Titles *Scarred*, *Five Scars*, *Mark of Survival*, *Hard to Kill*, *Clean
 Skin*. `SCAR_ON` is the bots' switch.
 
+**The crypt beneath** (R29, `src/game-crypt.js`, on the Army tab from Crypt level 1): a chain of rooms dug under the town
+(`S.crypt.rooms`, the last always the treasure room; up to 3 + the Crypt's level, eight at level 5; the second room
+2,000 gold and each next one 2,000 more; retyping 500). Room types: Ossuary hall (+10% HP to posts), Narrow stair (one
+intruder at a time), Flooded vault (your posts act first), Bone maze (an intruder may get lost: it skips the room but
+takes a wound), Spirit shrine (5% of intruder HP per banked spirit kind, at most 30%), Workshop floor (a construct
++25%). Up to three Reserve minions a room (`m.post`) and two traps (spikes, grave-gas, bone snare, collapsing ceiling
+(once), Mirror of Names). Every 5-8 days (4-6 when Afraid or in Terror) a band comes at night, never on a siege night:
+grave robbers, relic hunters (3+ rooms; a lockbreaker disarms each room's first trap), templar delvers (siege tier 2+;
+an exorcist silences the shrine), the rival's thieves (chapter 2+; they steal a Reserve body), delver heroes (50,000 gold
+held, never in Terror; a named party of four). The raid resolves room by room with seeded dice (`crSim`), wounds carried
+on. Repelled: gold scaled by the treasure share (5/10/15%), their trophies (delvers leave seals, a new trophy family), a
+piece of gear, 60% that one body rises in the Reserve. Robbed: half to all of the share and a trap broken. Posts learn
+(8% of a level, never past the army's top), never shatter; one that falls is out for a day. Standing watch spends a
+watch: the hero fights in the treasure room. Titles *Dungeon Keeper*, *Nothing Taken*, *Adventurer's End*, *Eight Rooms*,
+*Mirror of Names*, *Home Ground*. `CRYPT_ON` is the bots' switch.
+
+**Necromantic research** (R30, `src/game-research.js`, on the Skills tab; a line on the Library card): research points
+(`S.rp`) from a watch of study at the Library (3, +1 per level past 2), a bestiary page reaching Ledgered (5), a torn page
+(3), an apprentice's study task (2), a boss kind's second phase seen the first time (2) and a secret master slain (10).
+Four branches of seven nodes (`RS_NODE`): two nodes a tier for three tiers and a capstone; a node needs two of the tier
+below in its branch. Anatomy: +3% raise chance, fusion keeps a fourth trait, bind back at 50%, the Yard trains once more
+each week, shatter -5 points, Eternals never shatter; capstone the raise cap +5. Occult: +1 mana a Strike, +5% max mana,
+corruption 20% slower, Siphon +10%, skill damage +5%, Bone Ward +15%; capstone every cooldown a turn shorter. Logistics:
+trophies sell +10%, Embalmery bodies keep 2 more days, a watch walks a step more, village trade standing x2, expedition
+steps +5%, upkeep -30%; capstone every built building one level higher. Warfare: study doubles 10 points more often,
+weakness hits +10%, siege works -25%, the first charged boss move of a fight -25%, +3% damage, 2% less damage taken;
+capstone the Soul Tether at 45%. `S.research` and `S.rp` survive New Game+. Titles: one per capstone and *The Whole
+Book*. `RESEARCH_ON` is the bots' switch.
+
 **Vane Abbey, the seventh gate** (`ABBEY`=6, rank SS, src/game-abbey.js, R3 PR A). Its card shows once the Throne of Ash
 falls, as a sealed door with two key slots (`ABBEY_KEYS`): the deep route (Throne cleared, Tower floor `ABBEY_TOWER` 90,
 `ABBEY_PAGES` 20 torn pages) or the secret route (Throne cleared, all six secret masters slain). Either key opens it for

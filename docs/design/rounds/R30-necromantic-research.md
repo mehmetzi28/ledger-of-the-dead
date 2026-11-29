@@ -110,3 +110,21 @@ Research by a fixed order per build (Warfare first for market-style, Anatomy for
 
 - **Mandatory power**: nodes are small; the tree spans cycles, so a single game finishes about one branch.
 - **Nodes for systems not built yet**: a node whose system hasn't shipped stays hidden until it does.
+
+## As built
+
+- **Shipped with R29 in one PR**, `src/game-research.js`. The page is on the Skills tab (with the progression it
+  belongs to); the Library card shows the points and sends you there, and study needs the Library.
+- **Sources** as the spec's table. Phase two counts once per boss kind (`rph_<kind>` tallies); the hermit's page counts
+  like a found one.
+- **Tiers**: 2 + 2 + 2 nodes and a capstone per branch (28 nodes); a node needs two of the tier below.
+- **Changed nodes** (the spec's node needed a system that has no clean hook, or would change the dice): Bone Reading,
+  Rune Theory, Omenology, The Long Name and Foe Manuals are not built; in their place *Soft Tissue* (shatter -5),
+  *Soul Ledger* (+5% max mana), *Grave Grammar* (skill damage +5%), *Warded Mind* (Bone Ward +15%), *Field Notes* (study
+  doubling +10 points), *Iron Discipline* (2% less damage taken). *Lineage Charts* trains the Reserve one more time each
+  week instead of speeding bloodlines; *War College* is +3% damage instead of a second free order.
+- **Capstones** as specified: the raise cap +5, every cooldown a turn shorter (at least one), every built building one
+  level higher (capped at 5), the Soul Tether at 45%.
+- **Titles** (285): one per capstone and *The Whole Book*.
+- **Tests**: `tests/groups/98-research.js` (4 tests, one a table over every node); 1066 in all.
+- **Bot**: learns the cheapest open node each town day, Anatomy first for full play and Warfare first for market play.

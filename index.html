@@ -1334,6 +1334,8 @@ body.cv-skin .win{border-color:#9a7a66;box-shadow:inset 0 0 0 2px rgba(154,122,1
 .so-gem.boss{background:radial-gradient(circle at 35% 35%,#ffe9c2,#d08a2c 60%,#5a3412)}
 .lantern{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;border:1px solid currentColor;opacity:.85;margin:4px 0}
 .chip.scar{border-color:#7a3a30;color:#e0b0a0}.chip.scar.deep{border-color:#a04030;color:#f0c0a8}.chip.scar.rit{border-color:var(--brass);color:var(--gold)}
+.crypt-map{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:6px 0}.crypt-map>span{color:var(--dim,#8a7a66)}
+.rs-tier{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px;margin-bottom:4px}.rs-node.got{border-color:var(--brass)}.rs-node.cap h4{color:var(--gold)}
 </style>
 
 <canvas id="embers" aria-hidden="true"></canvas>
@@ -1832,7 +1834,7 @@ const pMax = ()=>Math.round((24+A('constitution')*CON_HP+S.player.lvl*4+G('hp')+
 const pMana = ()=>Math.round((20+A('intelligence')*6+A('will')*3+G('mana'))*(1+xb('manap')/100)*(1+B_ALT_MANA*bl('altar'))*manaK());   /* Black Altar */
 const pAtk = ()=>Math.round(3+A('strength')*2.2+S.player.lvl+G('atk')+cmdAtk());
 const pSiph = ()=>Math.round(6+A('intelligence')*2.8+S.player.lvl+G('siph')+cmdSiph());
-const pWard = ()=>Math.round((10+A('intelligence')*3+S.player.lvl*1.5+G('ward'))*(hasMod('bonearmor','b')?MARROW:1)*formWardK());
+const pWard = ()=>Math.round((10+A('intelligence')*3+S.player.lvl*1.5+G('ward'))*(hasMod('bonearmor','b')?MARROW:1)*formWardK()*rsWard());
 // What each stat point gives beyond those formulas. Strength: crit chance and armor piercing on Strike, and minion attack. Constitution: less damage taken
 // and more healing received. Intelligence: skill damage (Bone Spear, Corpse Explosion, Grave Chill, Reap) and minion attack. Each Strength and Constitution part is capped.
 // 2026-11-19 stat rebalance (market bot, all points in Will plus one other stat): Will+Constitution cleared 93%, Will alone 72%, Will+Intelligence 65%,
@@ -1857,12 +1859,12 @@ const cmd=()=>{ const c=S&&S.player&&S.player.cmd; return c&&c.a>=0&&c.h>=0&&isF
 const cmdAtk=()=>Math.round(cmd().a*Math.max(0,A('strength'))*CMD_STR/100), cmdSiph=()=>Math.round(cmd().a*Math.max(0,A('intelligence'))*CMD_INT/100), cmdHp=()=>Math.round(cmd().h*Math.max(0,A('constitution'))*CMD_CON/100);
 function cmdSync(){ const P=S&&S.player; if(!P) return; P.cmd=cmdPow(); P.hp=Math.min(P.hp,pMax()); }   // a stronger army raises your maximum, never heals you; a weaker one caps your HP at the new maximum
 const statMinion = ()=>Math.max(0,A('strength'))*STR_MINION+Math.max(0,A('intelligence'))*INT_MINION;   // % more minion attack from Strength and Intelligence
-const skMul = ()=>(1+intSkill()/100)*(S.run?hexK(S.player):1)*scarSkK();   /* scars (game-scars.js) */   // Hexed: your skills hit 20% softer too
+const skMul = ()=>(1+intSkill()/100)*(S.run?hexK(S.player):1)*scarSkK()*rsSkill();   /* scars (game-scars.js), Grave Grammar (game-research.js) */   // Hexed: your skills hit 20% softer too
 const pDr = ()=>Math.min(DR_CAP,xb('drp')+conDr());   // all your damage reduction: titles, sets, faith, Calcified Hide and Constitution
 const critChance = ()=>.1+(G('crit')+strCrit()+(hasMod('edge','a')?RENDING:0))/100+sigCrit()+mistCrit();   /* Thin Veil (game-rift.js); Red Mist (game-valley.js) */   // Strike's crit chance
 const ARMY_CAP=12;
 const RESERVE_BASE=6, RESERVE_CRYPT=2;   // the Reserve: a bench of places beside the army, +2 per Crypt level
-const slots = ()=>Math.min(ARMY_CAP+bl('crypt')+cryptSlot(),1+Math.floor(A('will')*2/5)+Math.floor(S.player.lvl/4)+G('slot')+bl('crypt')+cryptSlot())+scarSlot();   /* a Decreed scar (game-scars.js) */   /* Throne Crypt (game-town2.js) */   // one per 2.5 Will and one per 4 levels
+const slots = ()=>Math.min(ARMY_CAP+bl('crypt')+cryptSlot(),1+Math.floor(A('will')*2/5)+Math.floor(S.player.lvl/4)+G('slot')+bl('crypt')+cryptSlot()+scarSlot());   /* a Decreed scar, under the cap (game-scars.js) */   /* Throne Crypt (game-town2.js) */   // one per 2.5 Will and one per 4 levels
 const pRankI = ()=>{const l=S.player.lvl;return l<4?0:l<8?1:l<12?2:l<17?3:l<23?4:5};
 
 function mobStats(rankI,lvl,hf,af,boss,elite){
@@ -1916,7 +1918,7 @@ const ownedUniques=()=>[...new Set(S.inv.concat(Object.values(S.equip)).filter(i
 function startNGP(carry,pacts,rule,carries){
   if(S.mode!=='town'||!canNGP()) return false; if(faithOf()==='dis') tally('godless');   /* Godless: a cycle finished Profane (game-pantheon.js) */
   const oldP=S.player, own=ownedUniques(), carryAw=carry?Math.max(0,...S.inv.concat(Object.values(S.equip)).filter(it=>it&&it.id===carry).map(it=>it.aw|0)):0, keep={ti:S.ti,kills:S.kills,tips:S.tips,life:S.life,story:S.story||{},rec:S.rec||{},pages:S.pages||0,rift:S.rift||{best:0},memorial:S.memorial||[],rival:rivalNgp(S.rival),trials:Object.assign(trialDef(),S.trials||{},{cur:null,day:0}),ngp:(S.ngp||0)+1,pacts:cleanPacts(pacts),ally:S.ally||null}; if(S.iron){ keep.iron=true; keep.ironDeaths=S.ironDeaths|0; } if(S.custom) keep.custom=S.custom; if(S.code) keep.code=S.code; if(S.insc) keep.insc=S.insc; if(S.coll) keep.coll=S.coll; if(S.cos) keep.cos=S.cos;   /* inscriptions and milestones (game-collection.js) */   /* the mode carries into New Game+ (game-modes.js) */ ngpEnding(keep); ascStart(keep,rule,carries);   /* the ascension rule (game-asc.js) */   // lifetime totals carry over too; the ending picks the next cycle (game-abbey.js)
-  const heir=heirTake();   /* succession (game-appr.js) */
+  const heir=heirTake(); rsKeep(keep);   /* succession (game-appr.js); research (game-research.js) */
   newGame(); Object.assign(S,keep); S.ti.clr={}; ngpEndingStart(); ascBegin(); phylNgp(oldP); heirStart(heir);   // titles stay earned; New Game+ again needs another Throne of Ash clear
   S.watches=WATCHES-pactWatch(); S.notices=[]; if(carry&&own.includes(carry)){ const it=addItem(carry,null); if(it&&carryAw) it.aw=carryAw; }   /* an awakened unique keeps its ranks */ unlockStory('ngp');
   notify('New Game+ '+S.ngp+' begins. Foes have '+Math.round(NGP_FOE*S.ngp*100)+'% more HP and attack, and pay '+Math.round(NGP_REWARD*S.ngp*100)+'% more XP and gold.'+(carry&&own.includes(carry)?' '+ITEM[carry].name+' is in your bag.':''),'ok');
@@ -2043,7 +2045,7 @@ function normalizeSave(src){
   { const c=g.player.cmd; if(!hadCmd||!(obj(c)&&c.a>=0&&c.h>=0&&isFinite(c.a)&&isFinite(c.h))) g.player.cmd=cmdPow(Array.isArray(g.army)?g.army:[]); else g.player.cmd={a:Math.round(c.a),h:Math.round(c.h)}; }   // Command: an old or damaged save measures its army again
   const okB=b=>obj(b)&&BOUNTIES[b.id]&&typeof b.n==='number'&&typeof b.base==='number'&&obj(b.rw)&&typeof b.claimed==='boolean';
   g.bounty=(obj(g.bounty)&&typeof g.bounty.day==='number'&&Array.isArray(g.bounty.list)&&g.bounty.list.every(okB))?g.bounty:null;
-  memorialFix(g); nemFix(g); modesFix(g); codeFix(g); inscFix(g); collFix(g); cosFix(g); lostFix(g); mapFix(g); vilFix(g); phylFix(P); consFix(g); lineFix(g); gardenFix(g); heirFix(g); wxFix(g); spiritFix(g); spellFix(g); pitFix(g); scarFix(g); loadoutsFix(g); rivalFix(g); g.ally=allyFix(g.ally); trialsFix(g); bondsFix(g); chainsFix(g);
+  memorialFix(g); nemFix(g); modesFix(g); codeFix(g); inscFix(g); collFix(g); cosFix(g); lostFix(g); mapFix(g); vilFix(g); phylFix(P); consFix(g); lineFix(g); gardenFix(g); heirFix(g); wxFix(g); spiritFix(g); spellFix(g); pitFix(g); scarFix(g); cryptFix(g); rsFix(g); loadoutsFix(g); rivalFix(g); g.ally=allyFix(g.ally); trialsFix(g); bondsFix(g); chainsFix(g);
   return g;
 }
 function validSave(g){ return !!normalizeSave(g); }
@@ -2399,6 +2401,7 @@ function claimQuest(){
 function endDay(){   // nightfall: tonight's raids march, then a siege if one is due, then the day closes at dawn
   if(S.mode==='siege') return;
   marchRaids(); if(siegeOpen()&&(sg().pending||siegeTonight())){ startSiege(); return; }
+  { const L=cryptNight(); if(L) CR_DAWN=L; }   /* the crypt beneath, on a quiet night (game-crypt.js) */
   closeDay();
 }
 function closeDay(){ chSeeded(closeDay0,CH_SYS.dawn,S.day+1); chHistNote(); plogFlush(); }   /* a challenge code's dawn; its line in this browser's list; the play log (game-playlog.js) */
@@ -2407,7 +2410,7 @@ function closeDay0(){
   if(!S.quest.claimed&&questDone()) claimQuest();   // an unfinished quest simply lapses
   const hon=remembered(); S.day++; nemDawn(); S.watches=WATCHES-pactWatch(); if(hon) syncArmy();   /* the Remembered buff ends at dawn; nemDawn: nemeses grow each week (game-nemesis.js) */
   S.quest={kills:0,rooms:0,clears:0,claimed:false};
-  const rr=resolveRaids(); placeWaiting(); mapDawn(); roadsDawn(); vilDawn(); corrDawn(); apprDawn(); gardenDawn(); wxDawn(); { const pm=pitDawn(); if(pm) notify(pm,'info'); }   /* the Bone Pit (game-pit.js) */   /* home at dawn, then the scouts and the raven (game-map.js, game-roads.js) */ bondsDawn(); yardDawn(); embDawn(); upkeepDawn(); dreadDawn(); faithDawn(); godDreadDawn(); omenDusk();   /* upkeep and the town's dread (game-dread.js) */   /* the Charnel Yard, the Embalmery (game-town2.js) */
+  const rr=resolveRaids(); placeWaiting(); mapDawn(); roadsDawn(); vilDawn(); corrDawn(); apprDawn(); gardenDawn(); wxDawn(); { const pm=pitDawn(); if(pm) notify(pm,'info'); } rsDawn(); if(CR_DAWN){ notify(crLine(CR_DAWN),CR_DAWN.won?'ok':'bad'); CR_DAWN=null; }   /* the Bone Pit (game-pit.js) */   /* home at dawn, then the scouts and the raven (game-map.js, game-roads.js) */ bondsDawn(); yardDawn(); embDawn(); upkeepDawn(); dreadDawn(); faithDawn(); godDreadDawn(); omenDusk();   /* upkeep and the town's dread (game-dread.js) */   /* the Charnel Yard, the Embalmery (game-town2.js) */
   P.hp=pMax(); P.mana=pMana(); P.shield=0;
   S.army.forEach(m=>m.hp=m.maxHp);
   notify('Day '+S.day+' begins. You have '+S.watches+' watches.'+raidDayLine(rr)+wxDawnLine()+forecastLine());
@@ -2471,7 +2474,7 @@ function spawnRoom(){
   if(S.run.tw){ plogEnter('floor'); return chSeeded(spawnFloor,CH_SYS.floor,S.run.tw); }   /* challenge codes and the play log (game-playlog.js) */
   const r=S.run, room=r.room, boss=roomBoss(r,room);
   const list=(!boss&&r.pre&&r.pre[r.roomKind])||buildRoom(room,r.roomKind); r.pre=null;   // a door's room was rolled with the doors: what it showed is what waits
-  r.enemies=list; r.corpses=[]; r.events=[]; r.turn=1; r.tj=[]; r.tjh={}; r.fx={}; r.target=list[0].id; delete r.lcU; delete r.mirU; delete r.mirS; delete r.flU; r.loot=[]; r.spoils=[]; r.lostLoot=[]; r.cmd={}; r.taunt=0; r.quiet=null; curseRoom(r); roomStart(list); soRoom(r); scarRoom(r); plogEnter(r.roomKind,PLOG_OF); PLOG_OF=null;   /* Hunger (game-valley.js) */
+  r.enemies=list; r.corpses=[]; r.events=[]; r.turn=1; r.tj=[]; r.tjh={}; r.fx={}; r.target=list[0].id; delete r.lcU; delete r.mirU; delete r.mirS; delete r.flU; r.loot=[]; r.spoils=[]; r.lostLoot=[]; r.cmd={}; r.taunt=0; r.quiet=null; curseRoom(r); roomStart(list); soRoom(r); scarRoom(r); delete r.rsD; delete r.rsD2; plogEnter(r.roomKind,PLOG_OF); PLOG_OF=null;   /* Hunger (game-valley.js) */
   log(boss?(list[0].rival?list[0].name+' stands where the master should be, with their own dead around them.':list[0].secret?'The air turns wrong. This is not the master you came for.':'The air thickens. Something large waits ahead.'):(r.trial?'Trial, room ':'Room ')+(room+1)+' of '+r.rooms+(r.roomKind==='elite'?', behind the bloodied arch. These foes are stronger.':'.'));
   if(boss){ bossSpeaks(list[0],'hi'); fxe('boss',list[0]); }
   if(hasFlag('infernal')) infernalWard();
@@ -2506,7 +2509,7 @@ function hit(b){ return Math.max(1,Math.round(b*rnd(.85,1.15))); }
 function hurtFoe(e,d,ty){ if(abbeyMiss(e)) return; ty=MARGIN||(DTYPE[ty]?ty:'phys');   /* an Unwritten foe; a Marginalia skill (game-abbey.js) */ if(e.curse) d=Math.round(d*e.curse.mul); { const mk=masteryDmg(e.base); if(mk) d=Math.round(d*(1+mk/100)); }   /* bestiary mastery: every hit from you and your army, once */ if(e.stun>0&&hasMod('chill','b')) d=Math.round(d*1.25); if(e.stun>0&&capOn('frost1')) d=Math.round(d*CAP_RIME); { const fk=faithHit(e); if(fk!==1) d=Math.round(d*fk); }   /* Vesh: frozen foes take more (game-pantheon.js) */
   if(hasSt(e,'sundered')) d=Math.round(d*SUNDER_MUL); if(hasSt(e,'chilled')) d=Math.round(d*CHILL_MUL);   // conditions (game-gate-rules.js)
   if(e.doom>0&&d>0){ d=Math.round(d*(e.doomK||1)); e.doom--; }   /* Doom, a hexer's active (game-army.js) */
-  const rs=foeRes(e,ty); { const k=(1-rs)*typeDmg(ty)*oilK(e,ty)*archiveK(e)*rallyK()*widenK()*rbDescent()*formDmgK(ty); if(k!==1) d=Math.max(1,Math.round(d*k)); }   /* damage types: the foe's resistance or weakness, your typed bonus lines */
+  const rs=foeRes(e,ty); { const k=(1-rs)*rsWeak(rs)*typeDmg(ty)*oilK(e,ty)*archiveK(e)*rallyK()*widenK()*rbDescent()*formDmgK(ty); if(k!==1) d=Math.max(1,Math.round(d*k)); }   /* damage types: the foe's resistance or weakness, your typed bonus lines */
   e.lt=ty;   /* the type of the last hit it took (a weakness kill) */
   { const ik=inscDmgK(); if(ik!==1) d=Math.round(d*ik); }   /* the Gates, Tower and Rift, and Rival inscriptions (game-collection.js) */
   d=bossTaken(e,kitTaken(e,d));   /* Heartwood (game-boss-kits.js) */   /* Bulwark stance, a Banner-bearer beside it (game-kits.js) */
@@ -2516,7 +2519,8 @@ function hurtFoe(e,d,ty){ if(abbeyMiss(e)) return; ty=MARGIN||(DTYPE[ty]?ty:'phy
 function hurtAlly(a,d,ty){
   d=siegeTaken(a,d);   /* the Mark of the Witch (game-siege2.js) */
   if(S.run&&S.run.widen) d=Math.round(d*widenK());   /* the Tear Itself (game-rift.js) */
-  if(a.id==='p'&&S.run&&S.run.conf) d=Math.round(d*BK_CONFESS);   /* the Iron Inquisitor's Confession, until you ward */
+  if(a.id==='p'&&S.run&&S.run.conf) d=Math.round(d*BK_CONFESS);
+  d=rsDoctrine(d);   /* Counter-Doctrine (game-research.js) */   /* the Iron Inquisitor's Confession, until you ward */
   if(a.id==='p'&&BLOW){ const v=guardBlow(a,d); if(v) return hurtAlly(v,Math.round(d*SB_TAKE),ty); }   // Guard, for boss moves (plain hits swap their target before this)
   if(a.id==='p'&&S.run){ S.run.blow=BLOW?blowNote(ty&&ty!=='phys'?Object.assign({},BLOW,{ty}):BLOW):null; plogHit(a); }   /* ty: the blow's type, for the scar it leaves (game-scars.js) */
   hfScales(a,d);   /* Scales (game-forge.js) */   // what hits you, for the defeat recap (before the ward soaks it)
@@ -2557,6 +2561,7 @@ function studyFoe(name,x){   // count a kill toward studying this kind of foe (i
   const notes=hasMod('scholar','b')&&(tally('notes'),T_('notes')%2===0), n0=S.kills[name]||0, n=S.kills[name]=n0+(notes?2:1)+(x|0)+(Math.random()*100<xb('studyp')?1:0)+(libStudy()>0&&Math.random()*100<libStudy()?1:0);   /* the Library (game-town2.js) */   /* the Scribe's Regalia: some kills count twice */   // Field Notes: every second kill counts twice
   const hit=at=>n0<at&&n>=at;
   if(hit(KNOW_AT)) notify('Bestiary: you have studied '+name+'. Its drop table is now known.','ok');
+  for(const x of masteryRungs(name)) if(x.t.id==='ledgered'&&hit(x.at)) rsGain(RS_SRC.ledger,'a page Ledgered');   /* research (game-research.js) */
   for(const x of masteryRungs(name)) if(x.t.id!=='studied'&&hit(x.at)) notify('Mastery: '+name+' is now '+x.t.name+'. '+masteryGives(x.t)+'.','ok');
 }
 function killPowers(){   // unique powers that pay out on every kill
@@ -2622,14 +2627,14 @@ function act(kind){
   if(kind==='strike'){
     let d=hit(pAtk()*pierceMul(strPen())*(1+.1*sk('edge'))*hexK(P)*inscHero()), crit=Math.random()<critChance(); if(crit){ d=Math.round(d*(1.8+scarCrit())); tally('crits'); } if(hasFlag('execute')&&t.hp<t.maxHp*.35) d=Math.round(d*1.5);
     const fb=frozenChilled(t); if(fb) d=Math.round(d*FROSTBREAK); { const sk=soStrikeK(t); if(sk!==1) d=Math.round(d*sk); }   /* a soul socket (game-spirit.js) */
-    hurtFoe(t,d); P.mana=Math.min(pMana(),P.mana+3); soStrikeAfter(t,d); if(hasMod('edge','b')){ healAlly(P,Math.round(d*.1)); addDot(t,'bleed',d*BLOODLET,2); } if(crit&&hasMod('edge','a')) addSt(t,'sundered',2);   // Bloodletting, Rending
+    hurtFoe(t,d); P.mana=Math.min(pMana(),P.mana+3+rsStrikeMana()); soStrikeAfter(t,d); if(hasMod('edge','b')){ healAlly(P,Math.round(d*.1)); addDot(t,'bleed',d*BLOODLET,2); } if(crit&&hasMod('edge','a')) addSt(t,'sundered',2);   // Bloodletting, Rending
     log('You strike '+t.name+' for '+d+(crit?' (crit)':'')+'. +3 mana.'); fxe('strike',t,crit?{crit:1}:null); if(fb&&t.hp>0) frostbreak(t); formStrike(t,d);   /* the forms (game-phyl.js) */
     if(hasFlag('echo')&&t.hp>0&&Math.random()<.25){ const d2=hit(pAtk()*pierceMul(strPen())); hurtFoe(t,d2,'phys'); log('Echo: the blade strikes again for '+d2+'.','ok'); }
     if(hasFlag('hellfire')){ for(const o of liveFoes()) if(o!==t) hurtFoe(o,Math.round(d*.4)); }
     else if(hasFlag('cleave')){ const o=liveFoes().filter(x=>x!==t); if(o.length) hurtFoe(pick(o),Math.round(d*.6)); }
   }else if(kind==='siphon'){
     if(P.mana<siphonCost()) return;
-    P.mana-=siphonCost(); { const sb=Math.round(siphonCost()*soSiph()); if(sb>0) P.mana=Math.min(pMana(),P.mana+sb); } const low=t.hp<t.maxHp*SIPHON_LOW; let d=hit(pSiph()*pierceMul(SIPHON_PIERCE)*hexK(P)*shadowK()*faithSiph()*inscHero()*formSiphK());   /* the Hero inscription (game-collection.js) */ if(low) d*=2; deed('choir',1); SIPHONING=true; hurtFoe(t,d,'shad'); SIPHONING=false; formSiphon(t,d);   // pierces a quarter of armor; devours the weak
+    P.mana-=siphonCost(); { const sb=Math.round(siphonCost()*soSiph()); if(sb>0) P.mana=Math.min(pMana(),P.mana+sb); } const low=t.hp<t.maxHp*SIPHON_LOW; let d=hit(pSiph()*pierceMul(SIPHON_PIERCE)*hexK(P)*shadowK()*faithSiph()*inscHero()*formSiphK()*rsSiph());   /* the Hero inscription (game-collection.js) */ if(low) d*=2; deed('choir',1); SIPHONING=true; hurtFoe(t,d,'shad'); SIPHONING=false; formSiphon(t,d);   // pierces a quarter of armor; devours the weak
     if(hasFlag('chorus')) for(const o of liveFoes()) if(o!==t) hurtFoe(o,Math.round(d*.5),'shad');
     const h=healAlly(P,Math.round(d*(hasFlag('lifedrain')?SIPHON_HEAL_LD:SIPHON_HEAL)*scarSiph())); const got=gainSoul();
     log('Soul Siphon '+(low?'devours ':'drains ')+t.name+' for '+d+(h?', you recover '+h:'')+(got?' and harvest a Soul ('+S.run.souls+'/'+SOUL_MAX+')':'')+'.'); fxe('siphon',t);
@@ -2862,7 +2867,8 @@ function raiseChance(c){
   if(c.elite) ch-=RAISE_ELITE; if(c.boss) ch-=RAISE_BOSS+RAISE_BOSS_EACH*S.army.concat(benched()).filter(m=>m.boss).length; if(c.free) ch+=STRAGGLER_BONUS; ch+=masteryRaise(c.base)-pactRaise()+condRaise(c)+nemRaise(c)+windRaise()+(hasInsc('many')?INSC_RAISE:0)+incRaise()+townRaise(c)+rgRaise(c)+twoBooks()+faithRaiseK(c)+ascRaise();
   ch+=inscRaise()+mapRaise(c)+wxRaise();   /* blood rain (game-wx.js) */   /* the Raising inscription (game-collection.js); old bones and fresh dead from the valley (game-map.js) */
   { const k=custK('raise'); if(k!==1) ch*=k; }   /* custom difficulty (game-modes.js) */
-  return clamp(Math.round(ch),RAISE_MIN,RAISE_MAX);
+  ch+=rsRaise();   /* Clean Cuts (game-research.js) */
+  return clamp(Math.round(ch),RAISE_MIN,RAISE_MAX+rsRaiseMax());
 }
 const raiseCost = c=>c.free?0:Math.ceil((8+c.rankI*3+(c.boss?4:0))*ascRaiseCost()*(hasFlag('cheapraise')?.5:1)*(hasMod('mastery','b')?.75:1)*(1-.06*sk('thrift')));
 function freeNick(){ const used=S.army.concat(benched(),apprMinions(),...(S.raids||[]).map(x=>x.units)).map(m=>m.nick); const f=NICKS.filter(n=>!used.includes(n)); return f.length?pick(f):pick(NICKS)+' II'; }
@@ -2872,7 +2878,7 @@ const RAISE_BOSS_EACH=10;   // less per boss already in the army or Reserve, so 
 const RAISE_LV=3, RAISE_ELITE=10, RAISE_BOSS=15,SHATTER_BASE=50, SHATTER_WILL=1, SHATTER_MIN=20, BIND_HP=.4;   // % per level you stand above the body, the elite and boss penalties; a downed minion's shatter chance after a fight (% , less per Will point, never below the floor)
 function shatterOdds(m){   // % chance a downed minion shatters for good when its room ends; otherwise it binds back at BIND_HP. Never in a siege (home ground), never Grave-bound, never with Bone Bank
   if(hasFlag('bonebank')||hasTrait(m,'gravebound')||mfHas(m,'bonebank')||(S.run&&S.run.siege)) return 0;
-  return Math.max(0,Math.max(SHATTER_MIN,SHATTER_BASE-A('will')*SHATTER_WILL)-hospice()-ascShatter());   /* Deep Scars (game-asc.js) */   /* Morrow's Hospice */
+  return Math.max(0,Math.max(SHATTER_MIN,SHATTER_BASE-A('will')*SHATTER_WILL)-hospice()-ascShatter()-rsShatter(m));   /* Soft Tissue, Deathless Study (game-research.js) */   /* Deep Scars (game-asc.js) */   /* Morrow's Hospice */
 }
 const saltAdd=()=>hasMod('thrift','b')?SENSE_SALT:SALT_BONUS;   // Grave Sense
 const saltChance=c=>soulBound(c)?0:firstRaise()?100:clamp(raiseChance(c)+saltAdd(),RAISE_MIN,SALT_CAP);
@@ -2973,7 +2979,7 @@ function canUse(id){
 function useSkill(id,t){
   if(!canUse(id)) return false;
   const s=SKILL[id], rk=sk(id), r=S.run, P=S.player;
-  const mg=marginReady(), fl=rbFirst(r); P.mana-=fl?0:skCost(s); r.soS=1; marginSkill(r,t,mg); hfSkill(); r.naveU=1; r.lastSk=id; sigMirror(r); r.cd=r.cd||{}; r.cd[id]=fl>1?0:s.cd+1-(id==='blast'?faithBlastCd():0);   /* First Light (game-rift.js) */ tally('sk_'+id); corrSkill(id); if(id==='blast') formBlast();   // +1: the end-of-turn tick runs this same turn
+  const mg=marginReady(), fl=rbFirst(r); P.mana-=fl?0:skCost(s); r.soS=1; marginSkill(r,t,mg); hfSkill(); r.naveU=1; r.lastSk=id; sigMirror(r); r.cd=r.cd||{}; r.cd[id]=fl>1?0:rsCd(s.cd+1-(id==='blast'?faithBlastCd():0));   /* First Light (game-rift.js) */ tally('sk_'+id); corrSkill(id); if(id==='blast') formBlast();   // +1: the end-of-turn tick runs this same turn
   if(id==='spear'){ const fb=frozenChilled(t), d=hit((pAtk()+pSiph())*(.7+.15*rk)*pierceMul(hasMod('spear','a')?1:.5)*skMul()*(fb?FROSTBREAK:1)); hurtFoe(t,d,'phys'); log('Bone Spear impales '+t.name+' for '+d+'.'); fxe('spear',t); if(fb&&t.hp>0) frostbreak(t);
     if(hasRune('spear','a')&&!(t.hp>0)){ P.mana=Math.min(pMana(),P.mana+Math.round(skCost(s)/2)); log('Marrow: the kill gives back '+Math.round(skCost(s)/2)+' mana.','ok'); } if(hasRune('spear','b')&&t.hp>0) addSt(t,'sundered',2);   /* runes (game-builds.js) */
     if(hasMod('spear','b')){ const o=liveFoes().filter(x=>x!==t); if(o.length){ const o2=pick(o), d2=Math.round(d*.5); hurtFoe(o2,d2,'phys'); log('A splinter tears into '+o2.name+' for '+d2+'.'); } } }
@@ -3050,7 +3056,7 @@ const TROPHY={};                             // key -> {name, value, ico, rankI}
 })();
 const trophyKey=e=>e.boss?'b:'+e.base:(e.tw?'t:':'')+e.base;
 function killLoot(e,r){   // called once per kill, from checkDeaths
-  hfKill(e); townKill(e);   /* Hungry Page (game-forge.js), Grave Altar (game-town2.js) */
+  hfKill(e); townKill(e); if(e.secret) rsGain(RS_SRC.secret,'a secret master');   /* research (game-research.js) */   /* Hungry Page (game-forge.js), Grave Altar (game-town2.js) */
   const cursed=runMod()?MOD_GOLD:1;
   const coin=Math.max(1,Math.round((1+softLv(e.lvl)*.5)*(1+e.rankI*.5)*(e.boss?5:1)*(e.secret?SB_REWARD:1)*(e.rival?RIVAL_GOLD:1)*(e.elite?2:1)*rnd(.7,1.3)*ngpReward()*cursed*heatK('gold')*(r.rift?riftRew():rbGoldOut())*(roomKind()==='elite'?ELITE_GOLD:1)*(1+xb('goldp')/100)*((e.boss||e.elite)&&hasMod('robber','a')?POCKETS:1)));   // Deep Pockets: elites and bosses
   r.gold=(r.gold||0)+coin;
@@ -3436,7 +3442,7 @@ function giveAbility(e,id,faster){ for(const k of ['kit','kitIx','mvN','twist','
 function bossTurn(e){   // true if the boss spent its turn on its ability (or on gathering for it)
   if(!BOSS_ABIL[e.abil]) return false;
   const gap=mv=>Math.max(2,BOSS_ABIL[mv].every-(e.fast||0)-(omen()==='ashfall'?1:0));
-  if(e.charging){ const mv=e.move||e.abil; e.charging=false; e.move=null; BLOW={n:e.name,k:'sig',mv,w:1}; fireAbility(e,mv); BLOW=null; if(e.kit&&mv!=='sunder') nextMove(e); e.abilT=gap(mv); return true; }
+  if(e.charging){ const mv=e.move||e.abil; e.charging=false; e.move=null; BLOW={n:e.name,k:'sig',mv,w:1}; fireAbility(e,mv); rsDoctrineDone(); BLOW=null; if(e.kit&&mv!=='sunder') nextMove(e); e.abilT=gap(mv); return true; }
   if(--e.abilT>0) return false;
   const mv=sigMove(e), A=BOSS_ABIL[mv]; if(e.phase2&&!e.twist) e.alt=!e.alt;   // the second phase alternates with Sundering Blow
   if(A.warn||e.phase2){ e.charging=true; e.move=mv; if(mv==='block') blockTarget(e); if(mv==='edict'){ const m=edictTarget(e); log(e.name+' raises the Edict of Ash against '+(m?m.nick:'no one')+'!','bad'); } log(e.name+' gathers itself for '+A.name+'! '+A.desc,'bad'); sfx('warn'); fxe('charge',e); return true; }
@@ -4444,7 +4450,7 @@ function bossChip2(e){   // state chips for masters and wardens
   return h+hungerChip(e);
 }
 // ===== FAITH: see game-pantheon.js (R8) =====
-const xb=k=>titleB(k)+(k==='goldp'?titleColB():0)+setB(k)+usetB(k)+faithB(k)+skB(k)+heirB(k)+wispB(k)+scarB(k);   /* scars (game-scars.js) */   /* wisps (game-spirit.js); the heir and the Mentor (game-appr.js) */   // the worn title, the title collection (gold only), gate sets, unique sets, faith and the small passive skills
+const xb=k=>titleB(k)+(k==='goldp'?titleColB():0)+setB(k)+usetB(k)+faithB(k)+skB(k)+heirB(k)+wispB(k)+scarB(k)+rsB(k);   /* research (game-research.js) */   /* scars (game-scars.js) */   /* wisps (game-spirit.js); the heir and the Mentor (game-appr.js) */   // the worn title, the title collection (gold only), gate sets, unique sets, faith and the small passive skills
 
 // ===== SKILL UPGRADES =====
 // At rank 3 each skill offers a choice of two upgrades. Forgetting your skills lets you choose again.
@@ -4637,7 +4643,7 @@ const PAGE_CHANCE={boss:.35,warden:.5,elite:.04,coffer:.2,secret:1};
 const nextPage=()=>{ const n=S.pages||0; return n<LORE_PAGES.length&&S.player.lvl>=PAGE_LV(n)&&(!abbeyPage(n)||!!(S.run&&S.run.di===ABBEY&&!S.run.tw&&!S.run.rift&&!S.run.siege&&!S.run.trial))?n:-1; };   // the last three pages lie only in Vane Abbey
 function findPage(src,r){
   const n=nextPage(); if(n<0||!(Math.random()<(PAGE_CHANCE[src]||0))) return false;
-  S.pages=n+1; tally('pages'); const P0=LORE_PAGES[n], m='You find a torn page of the Ledger ('+(n+1)+'/'+LORE_PAGES.length+'): "'+P0.t+'". Read it on the Lore page (Ledger tab).';
+  S.pages=n+1; tally('pages'); rsGain(RS_SRC.page,'a page'); const P0=LORE_PAGES[n], m='You find a torn page of the Ledger ('+(n+1)+'/'+LORE_PAGES.length+'): "'+P0.t+'". Read it on the Lore page (Ledger tab).';
   if(r&&r.events) r.events.push({m,c:'story'}); else notify(m,'story'); moment('Torn page '+(n+1)+'/'+LORE_PAGES.length,'gold'); return true;
 }
 function unlockStory(id,r){
@@ -4996,7 +5002,7 @@ const PHASE_LINES={
 function checkPhase(){
   if(!S.run) return;
   for(const e of liveFoes()) if(e.boss&&e.abil&&!e.phase2&&!e.hunger&&(e.tw||e.rival||e.rankI>=1||runHeat()>=2)&&e.hp<=e.maxHp*phaseAt()&&!hibernates(e)){   /* Vesh's Hibernation (game-pantheon.js) */   // the Rat King, a new player's first boss, keeps one phase
-    e.phase2=true; e.fast=(e.fast||0)+1; e.alt=true; e.abilT=Math.min(e.abilT,2); if(e.reck) reckLastPage(e);   /* The Last Page (game-rival-arc.js) */   // Sundering Blow comes first (a boss with a move set has a twist instead)
+    e.phase2=true; e.fast=(e.fast||0)+1; e.alt=true; e.abilT=Math.min(e.abilT,2); if(e.reck) reckLastPage(e); if(!T_('rph_'+e.base)){ tally('rph_'+e.base); rsGain(RS_SRC.phase,'a second phase'); }   /* research (game-research.js) */   /* The Last Page (game-rival-arc.js) */   // Sundering Blow comes first (a boss with a move set has a twist instead)
     const l=PHASE_LINES[e.base]; log(e.name+(l?': "'+l+'"':' rises in fury.'),'boss'); const tw=bossTwist(e);
     log(tw?e.name+' enters its second phase: '+tw.name+'. '+tw.desc+' It moves faster and warns before every move.':e.name+' enters its second phase. It moves faster, warns before every move, and adds Sundering Blow.','bad'); sfx('phase'); fxe('phase',e); tally('phases'); moment(e.name+' enters its second phase','bad');
   }
@@ -5049,7 +5055,7 @@ const BUILD={
   altar:  {name:'Altar',   desc:'+'+b100(B_ALT_MANA)+'% max mana per level, and the Bone Altar costs '+b100(B_ALT_COST)+'% less per level.', now:n=>'+'+b100(B_ALT_MANA*n)+'% max mana, Bone Altar '+b100(B_ALT_COST*n)+'% cheaper'}
 };
 const BUILD_MAX=5, BUILD_COST=[[1500,0],[5000,30],[14000,90],[30000,180],[60000,300]], SIEGE_OSS_REF=3;   // [gold, bone dust] for levels 1-5 (4 and 5 after the Throne of Ash: game-town2.js); the Ossuary's siege rise is tuned on 3 levels
-const bl=k=>(S&&S.siege&&S.siege.dmg===k)?0:Math.max(0,((S&&S.build&&S.build[k])||0)-(S&&S.unpaid&&S.unpaid[k]?1:0));   /* unpaid upkeep: the top level is off (game-dread.js) */   // a building damaged in a siege works as if unbuilt until repaired
+const bl=k=>(S&&S.siege&&S.siege.dmg===k)?0:Math.max(0,((S&&S.build&&S.build[k])||0)-(S&&S.unpaid&&S.unpaid[k]?1:0)+rsBl(k));   /* The Necropolis (game-research.js) */   /* unpaid upkeep: the top level is off (game-dread.js) */   // a building damaged in a siege works as if unbuilt until repaired
 const buildCost=k=>BUILD[k]&&blRaw(k)<BUILD_MAX&&!(S&&S.siege&&S.siege.dmg===k)?(c=>inscOn('town')?[Math.round(c[0]*inscTown()),c[1]]:c)(BUILD_COST[Math.max(0,blRaw(k)-(BUILD[k].step||0))]):null;   /* the Town inscription (game-collection.js) */
 function build(k){
   if(!S||S.mode!=='town'||!BUILD[k]||!bOpen(k)||!buildReady(k)) return false; const c=buildCost(k); if(!c||S.gold<c[0]||(S.dust||0)<c[1]) return false;
@@ -5279,7 +5285,7 @@ const fuseOrder=(a,b)=>b.lvl>a.lvl||(b.lvl===a.lvl&&(b.stage||0)>(a.stage||0))?[
 function fuseTraits(k,x){   // the survivor's traits, then the other's it lacks; recipe pairs become their compound; then the cap
   const all=(k.traits||[]).slice(); for(const t of x.traits||[]) if(!all.includes(t)&&(t!=='commander'||canLead(k))) all.push(t);   // only an elite or boss keeps Commander
   for(const [c,p,q] of COMPOUNDS){ const i=all.indexOf(p), j=all.indexOf(q); if(i<0||j<0||all.includes(c)) continue; all[Math.min(i,j)]=c; all.splice(Math.max(i,j),1); }
-  const tr=all.slice(0,Math.max(FUSE_TRAITS,(k.traits||[]).length));   // the survivor never loses a trait it had
+  const tr=all.slice(0,Math.max(FUSE_TRAITS+rsFuse(),(k.traits||[]).length));   /* Sinew Grafts (game-research.js) */   // the survivor never loses a trait it had
   return {tr,made:tr.filter(t=>COMPOUND[t]&&!(k.traits||[]).includes(t)&&!(x.traits||[]).includes(t))};
 }
 const compoundFound=c=>!!(S.ti&&Array.isArray(S.ti.compounds)&&S.ti.compounds.includes(c));
@@ -6360,7 +6366,7 @@ Object.assign(BUILD,{
 });
 const clearsN=()=>Object.keys((S.ti&&S.ti.clr)||{}).filter(k=>S.ti.clr[k]).length;
 const bOpen=k=>!!BUILD[k]&&(!BUILD[k].open||blRaw(k)>0||BUILD[k].open());
-const embDays=n=>iceHouse()?1e6:EMB_DAYS+n+(hasSpec('embalm',3,'a')?3:0)+vilEmbDays()+wxEmb();   /* the season (game-wx.js) */   /* Miller's Ford's salt (game-villages.js) */   /* Vesh's Ice House: never */
+const embDays=n=>iceHouse()?1e6:EMB_DAYS+rsEmb()+n+(hasSpec('embalm',3,'a')?3:0)+vilEmbDays()+wxEmb();   /* the season (game-wx.js) */   /* Miller's Ford's salt (game-villages.js) */   /* Vesh's Ice House: never */
 const warSquad=n=>(n>=1?1:0)+(n>=3?1:0)+(n>=5?1:0);
 const buildReady=k=>blRaw(k)<B4_LOCK||throneDown();   // levels 4 and 5 wait for the Throne
 // ----- specializations
@@ -6399,7 +6405,7 @@ const empowerK=()=>hasSpec('altar',3,'b')?.75:1;   // empowerCost
 const manaK=()=>hasSpec('altar',5,'a')?1.1:1;   // pMana
 function townStart(r){ if(hasSpec('ossuary',3,'b')&&!PREP_SKIP&&gainSoul()) log('The Soul Well gives you a Soul for the road.','ok'); }   // startRun
 function townKill(e){ if(e.boss&&hasSpec('altar',5,'b')&&S.run&&!S.run.siege) gainSoul(); }   // killLoot
-const libStudy=()=>LIB_STUDY*bl('library')*(hasSpec('library',3,'b')?1.5:1);   // study, in percent
+const libStudy=()=>LIB_STUDY*bl('library')*(hasSpec('library',3,'b')?1.5:1)+rsStudyK();   /* Field Notes (game-research.js) */   // study, in percent
 const archiveK=e=>hasSpec('library',5,'b')&&masteryOf(e.base)&&masteryOf(e.base).id==='ledgered'?1.05:1;   // hurtFoe
 const bellAhead=()=>Math.floor(bl('bell')/2);   // siegeTick
 const apoPotK=()=>1-APO_POT*bl('apoth');   // potion prices
@@ -6537,7 +6543,7 @@ function bellDefense(list,r){   // townSiegeWave, before the fight starts
   if(n>=5){ const P=S.player; P.shield=Math.max(P.shield||0,Math.round(pMax()*.1*k)); }
 }
 // ----- upkeep
-const upkeepOf=(k,lv)=>Math.round(Math.max(0,(lv==null?blRaw(k):lv)-2)*UPKEEP*(topGate()+1)*inscTown());   /* the Town inscription (game-collection.js) */
+const upkeepOf=(k,lv)=>Math.round(Math.max(0,(lv==null?blRaw(k):lv)-2)*UPKEEP*(topGate()+1)*inscTown()*rsUpkeep());   /* the Town inscription (game-collection.js) */
 const upkeepAll=()=>Object.keys(BUILD).reduce((a,k)=>a+(sg().dmg===k?0:upkeepOf(k)),0);
 function upkeepDawn(){   // closeDay: pay each building in order; one that cannot be paid loses its top level until a dawn pays it
   const was=S.unpaid||{}; S.unpaid={}; let paid=0; const left=[];
@@ -6685,7 +6691,7 @@ function expTypeK(units,t){ const R=t.k==='band'?TOWER_RES:GATE_RES[t.di]||{}; l
 function expBonded(units){ return bondPairs().some(([a,b])=>units.includes(a)&&units.includes(b)); }
 function expOdds(units,t,o){   // {approach, fight, haul}: each step's chance; o: {pressed, risky, odds (taken at nightfall)}
   o=o||{}; const b=Math.cbrt(typeof o.odds==='number'?o.odds:bannerOdds(o,expBase(units,t))), cv=expCover(units), pen=EXP_PRESS*(o.pressed||0)+(t.k==='curse'?EXP_CURSE:0);
-  const st=x=>clamp(x-pen,EXP_STEP_MIN,EXP_STEP_MAX);
+  const st=x=>clamp(x-pen+rsExp(),EXP_STEP_MIN,EXP_STEP_MAX);   /* Supply Lines (game-research.js) */
   const fight=b+(cv.fight?Math.min(EXP_FIGHT_MAX,EXP_FIGHTER*cv.fight):-EXP_NO_FIGHT)+expTypeK(units,t)+(expBonded(units)?EXP_BOND:0)-(t.k==='hunt'?EXP_HUNT_KIT:0);
   return {approach:o.risky?1:st(b-(cv.van?0:EXP_NO_VAN)),fight:t.k==='scav'?1:st(fight),haul:st(b)};
 }
@@ -7395,12 +7401,12 @@ const ascRetry=()=>!ascOn('noretreat');   // canRetry
 const ascReward=()=>1+(ascOn('noretreat')?ASC_XP:0)+(ascOn('blackomens')?ASC_OMEN_PAY:0);   // ngpReward: XP and gold
 const ascDreadRest=()=>ascOn('coldtown')?ASC_DREAD_REST:null;
 const ascSiege=()=>ascOn('coldtown')?ASC_SIEGE:1;
-const ascTether=()=>ascOn('thintether')?ASC_TETHER:TETHER;
+const ascTether=()=>(ascOn('thintether')?ASC_TETHER:TETHER)-rsTether();   /* Undying Legion (game-research.js) */
 const ascArmyHp=()=>ascOn('thintether')?ASC_ARMY_HP:1;
 const ascOmen=()=>ascOn('blackomens')?(Math.random()<ASC_OMEN?pick(ASC_HARSH):null):undefined;   // dayOmen: undefined leaves the dawn as it was
 const ascSecret=()=>ascOn('wandering')?ASC_SECRET:1;
 const ascSecretHp=()=>ascOn('wandering')?ASC_SECRET_HP:1;
-const ascBind=()=>ascOn('deepscars')?ASC_BIND:BIND_HP;
+const ascBind=()=>(ascOn('deepscars')?ASC_BIND:BIND_HP)+rsBind();   /* Second Wind (game-research.js) */
 const ascShatter=()=>ascOn('deepscars')?ASC_SHATTER:0;
 const ascStock=()=>ascOn('ironmarket')?ASC_STOCK:STOCK_N;
 const ascHf=()=>ascOn('ironmarket')?ASC_HF:1;
@@ -8074,8 +8080,9 @@ const SIEGE_ARC=[
   {t:5,name:'The last crusade',m:'Every bell in the valley rings at once. The Grand Inquisitor has come himself, with every Templar the Church could spare. This is not a siege. It is a Purge, and it means to end at your door.'}
 ];
 const worksOwn=k=>!!(sg().works&&sg().works[k]);
-const workCan=k=>!!WORKS[k]&&S.mode==='town'&&siegeOpen()&&!worksOwn(k)&&S.gold>=WORKS[k].g&&(S.dust||0)>=WORKS[k].d;
-function buildWork(k){ if(!workCan(k)) return false; const W=WORKS[k]; S.gold-=W.g; S.dust=(S.dust||0)-W.d; const g=sg(), w={}; for(const id of WORK_IDS) if((g.works&&g.works[id])||id===k) w[id]=1; g.works=w;   /* in WORK_IDS order, as a save loads it */ tally('works'); sfx('level'); return true; }
+const workG=k=>Math.round(WORKS[k].g*rsWorks());   /* Siegecraft (game-research.js) */
+const workCan=k=>!!WORKS[k]&&S.mode==='town'&&siegeOpen()&&!worksOwn(k)&&S.gold>=workG(k)&&(S.dust||0)>=WORKS[k].d;
+function buildWork(k){ if(!workCan(k)) return false; const W=WORKS[k]; S.gold-=workG(k); S.dust=(S.dust||0)-W.d; const g=sg(), w={}; for(const id of WORK_IDS) if((g.works&&g.works[id])||id===k) w[id]=1; g.works=w;   /* in WORK_IDS order, as a save loads it */ tally('works'); sfx('level'); return true; }
 const siegePeace=()=>!!S&&!!sg().peace&&S.day<sg().peace.until;
 const purgeDue=()=>!!S&&!!sg().pd;
 function worksWave(list,r){   // townSiegeWave: the works, then the Ward stones reset for the wave
@@ -8387,7 +8394,7 @@ function mapSeen(id){   // known on the map: the start, an open gate, the Tower 
   const clr=S.ti&&S.ti.clr||{}; return VALLEY_ADJ[id].some(([v])=>VALLEY_NODES[v].k==='gate'&&clr[VALLEY_NODES[v].g]);
 }
 const tripSteps=id=>{ if(!MAP_ON) return 0; const d=mapDist(mapPos(),id); return (d>=2&&S.map&&S.map.ford===S.day?d-1:d)+wxLong(d); };   /* snow and the Long Dark (game-wx.js) */
-const mapStep=()=>MAP_STEP+wxStep();   // High Sun: a watch walks a step more   /* the ferryman's boat: a step less on every longer walk today (game-roads.js) */
+const mapStep=()=>MAP_STEP+wxStep()+rsStep();   /* Road Maps (game-research.js) */   // High Sun: a watch walks a step more   /* the ferryman's boat: a step less on every longer walk today (game-roads.js) */
 function mapCan(id,need){   // can you walk there and still have `need` watches (1 for a run, 0 for a site)?
   if(!MAP_ON) return true; if(!VALLEY_NODES[id]||!mapSeen(id)) return false; const w=Math.floor((((S.map&&S.map.st)||0)+tripSteps(id))/mapStep());
   return S.watches>0&&S.watches-w>=(need==null?1:need);
@@ -8518,7 +8525,7 @@ function siteChoice(id,k,dry){   // the choice itself; dry: only say whether it 
   if(k==='bounty'){ if(crossOffer(id)!=='bounty') return null; const t=bountyKind(), g=BOUNTY_GOLD*priceK(); if(!t) return null; if(!dry){ S.trophies[t]-=BOUNTY_TRO; if(!S.trophies[t]) delete S.trophies[t]; S.gold+=g; tally('bountyCross'); } return 'A bounty-man pays '+g+' gold for '+BOUNTY_TRO+' trophies.'; }
   if(k==='raven'){ if(crossOffer(id)!=='stranger'||S.gold<RAVEN_GOLD) return null; if(!dry){ S.gold-=RAVEN_GOLD; mapSt().raven=1; tally('raven'); } return 'A stranger in grey sells you a raven. It will scout the roads at dawn and watch the nemeses for you.'; }
   if(k==='mapsell'){ if(crossOffer(id)!=='mapsell'||S.gold<MAPSELL_GOLD||!scoutable().length) return null; const L=scoutable().slice(0,2); if(!dry){ S.gold-=MAPSELL_GOLD; L.forEach(x=>{ mapSt().seen[x]=true; }); } return 'A map-seller marks '+L.map(nodeName).join(' and ')+' on your map.'; }
-  if(k==='page'){ const t=hermitKind(); if(!t||nextPage()<0) return null; if(!dry){ S.trophies[t]-=HERMIT_TRO; if(!S.trophies[t]) delete S.trophies[t]; const i=S.pages|0; S.pages=i+1; tally('pages'); moment('Torn page '+(i+1)+'/'+LORE_PAGES.length,'gold'); return 'The hermit gives you a torn page of the Ledger ('+(i+1)+'/'+LORE_PAGES.length+'): "'+LORE_PAGES[i].t+'". Read it on the Lore page (Ledger tab).'; } return ''; }
+  if(k==='page'){ const t=hermitKind(); if(!t||nextPage()<0) return null; if(!dry){ S.trophies[t]-=HERMIT_TRO; if(!S.trophies[t]) delete S.trophies[t]; const i=S.pages|0; S.pages=i+1; rsGain(RS_SRC.page,'a page'); tally('pages'); moment('Torn page '+(i+1)+'/'+LORE_PAGES.length,'gold'); return 'The hermit gives you a torn page of the Ledger ('+(i+1)+'/'+LORE_PAGES.length+'): "'+LORE_PAGES[i].t+'". Read it on the Lore page (Ledger tab).'; } return ''; }
   if(k==='lesson'){ const t=hermitKind(), l=lessonKind(); if(!t||!l) return null; if(!dry){ S.trophies[t]-=HERMIT_TRO; if(!S.trophies[t]) delete S.trophies[t]; S.kills[l]=KNOW_AT; tally('lessons'); } return 'The hermit tells you all he knows of '+l+'. You have studied its kind.'; }
   if(k==='cut'){ const b=gallowsBody(id); if(!b) return null; if(!dry){ const m=b.m; mapBody({name:m[0],base:m[0],role:m[1],rankI:b.g,lvl:siteLvl(b.g),hf:m[2]||1,af:m[3]||1,boss:false,elite:false,old:1},id); } return 'You cut down the hanged '+b.m[0]+'. Its body waits to be raised before dawn.'; }
   if(k==='sing'){ if(!dry){ if(f==='choir') deed('choir',DEV_SHRINE/DEED_K.choir); else dread(-GALLOWS_DREAD); favHook('shrine'); } return f==='choir'?'You sing for the hanged, and the Choir sings with you.':'You sing for the hanged. The living hear of it, and the town breathes easier.'; }
@@ -8739,7 +8746,7 @@ function vilAct(id,k){   // walk there and take the choice; returns a line, '' f
   if(k==='tribute'){ const c=VIL_TRIB*priceK(); S.gold-=c; x.td=S.day; tally('tribute'); stand(v,VIL_TRIB_ST,'tribute'); m='You pay '+V.name+' a tribute of '+c+' gold. They take it, and remember it.'; }
   if(k==='worker'){ const M=S.map, b=M.bodies.shift(); m='You send '+cleanText(b.c.name)+' to Greyhollow to work the seams. '+favDone(v); }
   if(m===null) return null; vilMet(v);
-  if(['salt','draught','ore','charm','relic','incense'].includes(k)){ stand(v,VIL_TRADE); tally('vilTrade'); }
+  if(['salt','draught','ore','charm','relic','incense'].includes(k)){ stand(v,VIL_TRADE*rsTrade()); tally('vilTrade'); }
   notify(m,'ok'); return m;
 }
 const vilMet=v=>{ if(!vilGone(v)) unlockStory('vil_'+v+'1'); };   // first dealings: the village's first passage
@@ -8877,7 +8884,7 @@ const phylOn=()=>PHYL_ON&&!!(S&&S.player&&S.player.phyl);
 const corrFloor=()=>phylOn()?PHYL_FLOOR:0;
 const corrSeen=()=>corr()>=CORR_SEEN;
 const phylNamed=()=>PHYL_ON&&!!(S&&S.player&&S.player.named);
-function corrAdd(n,why){   // move corruption; crossing a band is announced
+function corrAdd(n,why){ n=rsCorr(n);   /* Corruption Theory (game-research.js) */   // move corruption; crossing a band is announced
   if(!PHYL_ON||!n||!S||!S.player) return 0; const P=S.player, c0=corr(), b0=corrBand();
   P.corr=Math.round(clamp(c0+n,corrFloor(),100)*10)/10; const b=corrBand();
   if(b!==b0){ const up=CORR_BANDS.indexOf(b)>CORR_BANDS.indexOf(b0); notify('Corruption '+corrI()+': '+b.name+(why?' ('+why+')':'')+'.',up?'bad':'ok'); if(up) tally('corrBand_'+CORR_BANDS.indexOf(b)); }
@@ -9502,7 +9509,7 @@ function apprDo(a){   // one dawn's task; the line for the report, or null
   let m=null;
   if(t.k==='farm') m=apprFight(a,t,t.di)+'';
   else if(t.k==='climb') m=apprFight(a,t,5);
-  else if(t.k==='study'){ const n=APPR_STUDY+Math.floor((a.lvl|0)/10), x=Math.round((a.t==='bookish'?2*n:n)*(a.p==='frost'?1.5:1)); studyFoe(t.kind,x-1); apprXp(a,8); m='studied the '+t.kind+' ('+x+' kills\' worth).'; }
+  else if(t.k==='study'){ const n=APPR_STUDY+Math.floor((a.lvl|0)/10), x=Math.round((a.t==='bookish'?2*n:n)*(a.p==='frost'?1.5:1)); studyFoe(t.kind,x-1); apprXp(a,8); rsGain(RS_SRC.appr,'an apprentice\'s study'); m='studied the '+t.kind+' ('+x+' kills\' worth).'; }
   else if(t.k==='tend'){ const L=gardenL(); if(!L.length) return 'tends an empty garden.'; L.forEach(p=>{ p.d=(p.d|0)-1; }); apprXp(a,6); tally('apprTended'); m='tended the grave garden: every plot grew a day.'; }
   else if(t.k==='hold') return siegeWarned()?'is on the walls, waiting for the living.':'waits on the walls. No siege is coming yet.';
   if(a.t==='cruel'&&t.k!=='hold') dread(APPR_DREAD); if(a.t==='devout'&&faithOf()) deed(faithOf(),APPR_DEV); tally('apprTasks');
@@ -10275,6 +10282,272 @@ const deathWhere=e=>e.g===-2?'A siege':e.g===-1?'Hell Tower, floor '+(e.tw||1):e
  ['sc_mark','Mark of Survival','Ritualize a boss\'s scar with its heart.',()=>T_('scarRit')>=1,{hpp:2},4],
  ['sc_hard','Hard to Kill','Fall fifty times and keep going.',()=>T_('deaths')>=SCAR_M_NAME,{hpp:2},3],
  ['sc_clean','Clean Skin','Enter the Throne of Ash with no scars.',()=>T_('cleanThrone')>=1,{dmgp:2},3]
+].forEach(([id,name,req,ok,b,r])=>{ for(const k in b) b[k]=Math.max(b[k],Math.round(b[k]*RARITY_MUL[r])); TITLE_RARITY[id]=r; const t={id,grp:'Deeds',name,req,ok,b,r}; TITLES.push(t); TITLE[id]=t; });
+let CR_DAWN=null;   // the night's crypt raid, told at dawn (closeDay0)
+// ===== R29: the crypt beneath, tomb robbers and a dungeon to defend =====
+// Under the town, the Crypt building's deeper levels: a chain of rooms you lay out (S.crypt.rooms, the last always the
+// treasure room), up to 3 + the Crypt's level (8 at level 5). Each room has a type (CR_ROOM), up to three posted Reserve
+// minions (m.post = the room's index) and up to two traps (CR_TRAP). Every 5-8 days (sooner at high dread) tomb robbers come
+// at night, never on a siege night (endDay runs a siege first and the raid waits for the next quiet night). The raid
+// resolves on its own, room by room (crSim, seeded dice: trialRng, no Math.random): traps fire as the band enters, the posts
+// fight, the intruders' wounds carry from room to room. If any reach the treasure room they take its share of your gold
+// (S.crypt.share, 5-15%) and break a trap; if all fall the house keeps their gold, a piece of gear, their trophies, and
+// one body may rise (+10%: they died in your house). Posted minions never shatter (home ground) but a fallen one is out for
+// a day (m.crOut). PR B: templars (an exorcist silences the spirit shrine), the rival's thieves (they steal a body, not
+// gold), delver heroes (a named party of four: delver trophies and a fine piece of gear), standing watch (spend a watch:
+// the hero fights in the treasure room) and the replay of the night.
+let CRYPT_ON=true;   // the bots' off-switch ("off":["crypt"])
+const CR_MAX=8, CR_POST=3, CR_TRAPS=2, CR_ROOM_G=2000, CR_RETYPE=500, CR_TURNS=20, CR_GAP=[5,8], CR_SHARES=[.05,.1,.15], CR_LOG=6, CR_RISE=.6, CR_HALL=.1, CR_WORKS=.25,
+  CR_SHRINE=.05, CR_SHRINE_MAX=6, CR_LOST=.25, CR_XP=.08, CR_DELVER_G=50000, CR_WATCH_ATK=1.5;
+const CR_ROOM={
+  hall:  {name:'Ossuary hall',  d:'Posted minions have +10% HP.'},
+  stair: {name:'Narrow stair',  d:'Intruders fight one at a time.'},
+  vault: {name:'Flooded vault', d:'Intruders are slowed: your posts act first.'},
+  maze:  {name:'Bone maze',     d:'Each turn an intruder may get lost (25%): it skips the room but reaches the next with a wound.'},
+  shrine:{name:'Spirit shrine', d:'The spirits you have banked haunt it: intruders lose 5% of their HP per kind (at most 30%).'},
+  works: {name:'Workshop floor',d:'A construct posted here fights 25% stronger.'},
+  treasure:{name:'Treasure room',d:'The end of the crypt. It holds your share of gold; what intruders steal comes from here.'}
+};
+const CR_TYPES=['hall','stair','vault','maze','shrine','works'];
+const CR_TRAP={
+  spikes:{name:'Pit of spikes',     g:300,  d:0,  desc:'15% of max HP to the first intruder.'},
+  gas:   {name:'Grave-gas',          g:600,  d:0,  desc:'Poisons every intruder for 3 turns (4% of max HP a turn).'},
+  snare: {name:'Bone snare',         g:500,  d:0,  desc:'Roots the strongest intruder for 2 turns.'},
+  ceiling:{name:'Collapsing ceiling',g:800,  d:5,  desc:'25% of max HP to every intruder in the room, once: then it is gone.'},
+  mirror:{name:'Mirror of Names',    g:2000, d:20, desc:'The strongest intruder fights for you for one turn.'}
+};
+// Bands: [name, kind of body, role, the intruder's title]; power is their strength against your gate level
+const CR_BAND={
+  robbers:{name:'Grave robbers',  pow:.8,  who:[['Grave Robber','Shiv Cutpurse','striker'],['Grave Robber','Shiv Cutpurse','striker'],['Digger','Tannery Brute','vanguard']]},
+  hunters:{name:'Relic hunters',  pow:.95, who:[['Scholar','Court Astrologer','hexer'],['Sellsword','Crownless Duelist','striker'],['Sellsword','Rust Knight','striker'],['Lockbreaker','Warren Bandit','striker',1]]},
+  templars:{name:'Templar delvers',pow:1.05,who:[['Templar','Cathedral Templar','vanguard'],['Templar','Cathedral Templar','vanguard'],['Exorcist','Hollow Chorister','mender',0,1],['Crusader','Rust Knight','striker']]},
+  thieves:{name:'The rival\'s thieves',pow:.95,who:[['Body-thief','Ash Revenant','striker'],['Body-thief','Ash Revenant','striker'],['Cutthroat','Crownless Duelist','striker',1]]},
+  delvers:{name:'Delver heroes',  pow:1.35,who:[['Paladin','Throne Guard','vanguard'],['Ranger','Fruit Reaver','striker'],['Priest','Pallbearer','mender'],['Rogue','Crownless Duelist','striker',1]]}
+};
+const CR_DELVERS=['Ser Aldous Vane','Mira of the Long Road','Brother Tamsin','Quick Hal','Dame Elsbet','Corwin Ashgrove','Sister Maud','Jory Lightfingers','Ser Edric the Bold','Wren of Greyhollow','Father Odo','Nell Two-Knives'];
+const cryptOpen=()=>CRYPT_ON&&!!S&&townOpen()&&bl('crypt')>=1;
+const crSt=()=>{ if(!S.crypt) S.crypt={rooms:[{t:'treasure',tr:[]}],share:.1,next:S.day+CR_GAP[1]}; return S.crypt; };
+const crGet=()=>S.crypt||{rooms:[{t:'treasure',tr:[]}],share:.1,next:S.day+CR_GAP[1]};   // read only: the page never makes the crypt
+const cryptCap=()=>Math.min(CR_MAX,3+bl('crypt'));
+const crRoomG=()=>CR_ROOM_G*crGet().rooms.length;   // the second room 2,000, the eighth 14,000
+const crPosts=i=>(S.reserve||[]).filter(m=>m.post===i&&S.crypt);
+const crPostable=m=>!!m&&!m.thrall&&!m.wall&&(S.reserve||[]).includes(m);
+function crAddWhy(t){ if(!cryptOpen()) return 'Needs the Crypt.'; if(S.mode!=='town') return 'Only in town.'; if(!CR_ROOM[t]||t==='treasure') return 'No such room.'; if(crGet().rooms.length>=cryptCap()) return 'The crypt holds '+cryptCap()+' rooms at this Crypt level.';
+  if(t==='shrine'&&!(typeof SPIRIT_ON!=='undefined'&&SPIRIT_ON)) return 'Needs the spirits.'; if(t==='works'&&!(typeof CONS_ON!=='undefined'&&CONS_ON)) return 'Needs the constructs.'; if(S.gold<crRoomG()) return 'Needs '+crRoomG()+' gold.'; return ''; }
+function crAdd(t){ if(crAddWhy(t)) return false; const C=crSt(), ti=C.rooms.length-1; S.gold-=crRoomG(); for(const m of S.reserve||[]) if(m.post===ti) m.post=ti+1;   /* the treasure room's posts move with it */
+  C.rooms.splice(ti,0,{t,tr:[]}); tally('cryptRooms'); if(C.rooms.length>=CR_MAX) tally('crypt8'); return true; }
+function crRetype(i,t){ const C=crSt(), R=C.rooms[i|0]; if(!cryptOpen()||S.mode!=='town'||!R||R.t==='treasure'||!CR_TYPES.includes(t)||R.t===t||S.gold<CR_RETYPE) return false; if(t==='shrine'&&!(typeof SPIRIT_ON!=='undefined'&&SPIRIT_ON)) return false; if(t==='works'&&!(typeof CONS_ON!=='undefined'&&CONS_ON)) return false; S.gold-=CR_RETYPE; R.t=t; return true; }
+function crPost(uid,i){ const C=crSt(), m=(S.reserve||[]).find(x=>x.uid===uid); if(!cryptOpen()||S.mode!=='town'||!crPostable(m)) return false;
+  if(i==null||i<0){ delete m.post; return true; } i=i|0; if(!C.rooms[i]||crPosts(i).filter(x=>x!==m).length>=CR_POST) return false; m.post=i; return true; }
+function crTrapWhy(i,k){ const C=crGet(), R=C.rooms[i|0], T=CR_TRAP[k]; if(!cryptOpen()) return 'Needs the Crypt.'; if(S.mode!=='town') return 'Only in town.'; if(!R||!T) return 'No such trap.'; if(R.tr.length>=CR_TRAPS) return 'Two traps a room.';
+  if(R.tr.includes(k)) return 'Already set here.'; if(S.gold<T.g) return 'Needs '+T.g+' gold.'; if(T.d&&(S.dust||0)<T.d) return 'Needs '+T.d+' bone dust.'; return ''; }
+function crTrap(i,k){ if(crTrapWhy(i,k)) return false; const T=CR_TRAP[k]; S.gold-=T.g; if(T.d) S.dust-=T.d; crSt().rooms[i|0].tr.push(k); tally('cryptTraps'); if(k==='mirror') tally('crMirror'); return true; }
+function crUntrap(i,k){ const R=crSt().rooms[i|0]; if(!R||S.mode!=='town') return false; const j=R.tr.indexOf(k); if(j<0) return false; R.tr.splice(j,1); return true; }
+function crShare(v){ if(!CR_SHARES.includes(+v)||S.mode!=='town') return false; crSt().share=+v; return true; }
+function crDefault(){   // the default layout: rooms you can afford, posts by role, spikes and gas
+  if(!cryptOpen()||S.mode!=='town') return false; const C=crSt(), want=['stair','hall','vault','maze','hall','stair','vault'];
+  while(C.rooms.length<cryptCap()&&S.gold>crRoomG()*3){ if(!crAdd(want[C.rooms.length-1]||'hall')) break; }
+  crAutoPost(); return true; }
+function crAutoPost(){   // vanguards to the stairs and vaults, menders to the halls, the rest by strength from the treasure room out
+  if(!cryptOpen()) return; const C=crSt(), pool=(S.reserve||[]).filter(m=>crPostable(m)).sort((a,b)=>mPower(b)-mPower(a)); pool.forEach(m=>{ delete m.post; });
+  const fit=(m,t)=>t==='stair'||t==='vault'?(m.role==='vanguard'?2:1):t==='hall'?(m.role==='mender'?2:1):t==='works'?(m.cons?3:1):1;
+  for(let i=C.rooms.length-1;i>=0;i--){ const t=C.rooms[i].t; for(let k=0;k<CR_POST;k++){ const j=pool.map((m,x)=>[x,fit(m,t)*1000+mPower(m)]).sort((a,b)=>b[1]-a[1])[0]; if(!j) break; pool[j[0]].post=i; pool.splice(j[0],1); } } }
+// ----- who comes, and when
+function crBandsOpen(){ const C=crGet(), L=['robbers']; if(C.rooms.length>=3) L.push('hunters');
+  if(siegeOpen()&&siegeTier()>=2) L.push('templars'); if(S.rival&&S.rival.arc&&(S.rival.arc.ch|0)>=2&&!S.rival.arc.end) L.push('thieves');
+  if(S.gold>=CR_DELVER_G&&dreadBand().id!=='terror') L.push('delvers'); return L; }   // Terror: nobody dares delve
+function crBand(day){ const L=crBandsOpen(); if(L.includes('delvers')&&dayHash(day,0xde1)%3===0) return 'delvers'; return L[dayHash(day,0xba4)%L.length]; }
+const crGap=()=>{ const b=dreadBand().id; return b==='afraid'||b==='terror'?[4,6]:CR_GAP; };
+const crTonight=()=>cryptOpen()&&!!S.crypt&&S.day>=S.crypt.next;
+function crParty(band,day){   // the intruders, fresh: stats at your gate's rank and your level
+  const B=CR_BAND[band], rk=topGate(), lv=S.player.lvl, nm=band==='delvers'?CR_DELVERS.slice():null;
+  return B.who.map(([title,kind,role,lock,exo],j)=>{ const I=pitKindInfo(kind), s=mobStats(rk,lv,I.hf,I.af,false,band==='delvers'); const hp=Math.round(s.hp*B.pow*(role==='vanguard'?1.2:1));
+    let n=title; if(nm){ const x=dayHash(day,j,0xd31)%nm.length; n=nm.splice(x,1)[0]+' the '+title; }
+    const u={n,kind,role,hp,maxHp:hp,atk:Math.round(s.atk*B.pow),side:'f',j}; if(lock) u.lock=1; if(exo) u.exo=1; return u; }); }
+// ----- the night
+function crSim(rooms,party,watch,seed){   // room by room; returns {won (you held), lines, fallen (intruders), out (your posts that fell), room (where it ended)}
+  const rnd=trialRng(seed,9), lines=[], out=[], fallen=[], shrineK=typeof SPIRIT_ON!=='undefined'&&SPIRIT_ON?Math.min(CR_SHRINE_MAX,new Set(Object.keys(S.spirits||{}).filter(k=>S.spirits[k]>0).map(k=>k.split('|')[0])).size):0;
+  const alive=()=>party.filter(u=>u.hp>0&&!u.gone); let ri=0; const broke=[];
+  for(;ri<rooms.length&&alive().length;ri++){
+    const R=rooms[ri], RN=CR_ROOM[R.t].name; party.forEach(u=>{ delete u.gone; delete u.root; delete u.pois; delete u.mir; });
+    const posts=R.posts.map((m,j)=>{ let hp=m.maxHp*(R.t==='hall'?1+CR_HALL:1), atk=m.atk; if(R.t==='works'&&m.cons){ hp*=1+CR_WORKS; atk*=1+CR_WORKS; } return {n:m.nick,uid:m.uid,role:m.role,hp:Math.round(hp),maxHp:Math.round(hp),atk:Math.round(atk),side:'p',j}; });
+    if(ri===rooms.length-1&&watch) posts.push({n:'You',hero:1,role:'vanguard',hp:pMax(),maxHp:pMax(),atk:Math.round(pAtk()*CR_WATCH_ATK),side:'p',j:9});
+    lines.push([ri,RN+': '+alive().length+' intruder'+(alive().length>1?'s':'')+' enter'+(alive().length>1?'':'s')+(posts.length?', '+posts.length+' to meet them.':', and no one stands here.')]);
+    // traps, unless a lockbreaker disarms the first
+    let traps=R.tr.slice(); const lk=alive().find(u=>u.lock); if(lk&&traps.length){ const k=traps.shift(); lines.push([ri,lk.n+' disarms the '+CR_TRAP[k].name+'.']); }
+    for(const k of traps){ const A=alive(); if(!A.length) break; const big=A.slice().sort((a,b)=>b.atk*2+b.hp/4-(a.atk*2+a.hp/4))[0];
+      if(k==='spikes'){ const d=Math.round(A[0].maxHp*.15); A[0].hp=Math.max(0,A[0].hp-d); lines.push([ri,'The '+CR_TRAP[k].name+' takes '+A[0].n+' for '+d+'.']); }
+      else if(k==='ceiling'){ A.forEach(u=>{ u.hp=Math.max(0,u.hp-Math.round(u.maxHp*.25)); }); broke.push([ri,k]); lines.push([ri,'The ceiling comes down on them.']); }
+      else if(k==='gas'){ A.forEach(u=>{ u.pois=3; }); lines.push([ri,'Grave-gas fills the room.']); }
+      else if(k==='snare'){ big.root=2; lines.push([ri,'A bone snare roots '+big.n+'.']); }
+      else if(k==='mirror'){ big.mir=1; lines.push([ri,'The Mirror of Names turns '+big.n+' against its own.']); }
+      for(const u of A) if(u.hp<=0&&!fallen.includes(u)){ fallen.push(u); lines.push([ri,u.n+' falls.']); } }
+    if(R.t==='shrine'&&shrineK){ const ex=alive().some(u=>u.exo); if(ex) lines.push([ri,'An exorcist silences the shrine.']); else { alive().forEach(u=>{ u.hp=Math.max(1,u.hp-Math.round(u.hp*CR_SHRINE*shrineK)); }); lines.push([ri,'The shrine\'s spirits haunt them ('+shrineK+' kinds).']); } }
+    if(!posts.length) continue;
+    const vault=R.t==='vault', stair=R.t==='stair';
+    for(let turn=1;turn<=CR_TURNS;turn++){
+      const P=posts.filter(u=>u.hp>0), F=alive(); if(!P.length||!F.length) break;
+      if(R.t==='maze') for(const u of F){ if(rnd()<CR_LOST){ u.gone=1; u.hp=Math.max(1,u.hp-Math.round(u.maxHp*.1)); lines.push([ri,u.n+' gets lost in the maze.']); } }
+      const order=vault?posts.concat(party):party.concat(posts);
+      for(const a of order){ if(a.hp<=0||a.gone) continue; const foeSide=a.side==='p'?'f':'p';
+        let T=foeSide==='f'?alive():posts.filter(u=>u.hp>0); if(foeSide==='f'&&stair) T=T.slice(0,1); if(a.side==='f'&&a.mir&&turn===1){ T=alive().filter(u=>u!==a); }
+        if(!T.length) continue; if(a.root>0){ a.root--; continue; }
+        if(a.role==='mender'){ const own=(a.side==='p'?posts:alive()).filter(u=>u.hp>0), w=own.sort((x,y)=>x.hp/x.maxHp-y.hp/y.maxHp)[0]; if(w&&w.hp<w.maxHp*.8){ w.hp=Math.min(w.maxHp,w.hp+Math.round(a.atk*.9)); continue; } }
+        const van=T.filter(u=>u.role==='vanguard'); let t=a.role==='striker'||a.role==='reaper'?T.slice().sort((x,y)=>x.hp-y.hp)[0]:(van[0]||T[0]);
+        let d=a.atk*(a.role==='hexer'?.6:1); if(a.role==='striker'&&rnd()<.25) d*=1.8; if(a.role==='reaper'&&t.hp<t.maxHp*.3) d*=2; d=Math.max(1,Math.round(d*(.9+rnd()*.2)));
+        t.hp=Math.max(0,t.hp-d); if(t.hp<=0){ if(t.side==='f'){ fallen.push(t); lines.push([ri,t.n+' falls.']); } else { out.push(t.uid); lines.push([ri,t.n+(t.hero?' are':' is')+' down.']); } }
+        if(!alive().length) break; }
+      for(const u of alive()) if(u.pois>0){ u.pois--; u.hp=Math.max(0,u.hp-Math.round(u.maxHp*.04)); if(u.hp<=0){ fallen.push(u); lines.push([ri,u.n+' succumbs to the gas.']); } }
+    }
+    if(alive().length&&posts.some(u=>u.hp>0)) lines.push([ri,'They push past your posts.']);
+  }
+  const won=!party.some(u=>u.hp>0);
+  return {won,lines,fallen,out,room:Math.min(ri,rooms.length-1),broke};
+}
+function cryptNight(){   // endDay, on a night with no siege: the band comes if it is due
+  if(!crTonight()) return null; const C=S.crypt, day=S.day, band=crBand(day), party=crParty(band,day);
+  const rooms=C.rooms.map((R,i)=>({t:R.t,tr:R.tr.slice(),posts:crPosts(i).filter(m=>!(m.crOut>=day)&&m.hp>0)}));
+  const res=crSim(rooms,party,!!C.watch&&C.watch===day,dayHash(day,0xc2b));
+  const L={day,band,won:res.won,lines:res.lines.slice(-60).map(x=>x[1])}; if(band==='delvers') L.party=party.map(u=>u.n);
+  for(const [ri,k] of res.broke){ const R=C.rooms[ri]; const j=R&&R.tr.indexOf(k); if(j>=0) R.tr.splice(j,1); }
+  for(const uid of res.out){ const m=(S.reserve||[]).find(x=>x.uid===uid); if(m) m.crOut=day+1; }
+  { const top=Math.max(1,...S.army.filter(m=>!m.thrall).map(m=>m.lvl)); for(const m of S.reserve||[]) if(rooms.some(R=>R.posts.includes(m))&&m.lvl<top) minionXp(m,Math.round(mneed(m.lvl)*CR_XP)); }   /* the posts learn, never past the army's top */
+  if(C.watch===day) tally('crWatch');
+  if(res.won) crRepelled(C,L,band,res); else crRobbed(C,L,band,res);
+  C.log=[L].concat(C.log||[]).slice(0,CR_LOG); C.n=(C.n|0)+1; delete C.watch;
+  const g=crGap(); C.next=day+1+g[0]+dayHash(day,0x6a9)%(g[1]-g[0]+1); if(siegeOpen()&&sg().next===C.next) C.next++;   /* never on a siege night */
+  return L;
+}
+function crRepelled(C,L,band,res){
+  C.won=(C.won|0)+1; C.streak=(C.streak|0)+1; tally('crRepelled'); if(C.streak>=10) tally('crTen'); if(band==='delvers') tally('crDelvers');
+  const share=(C.share||.1)/.1, rk=topGate(), g=Math.round((40+softLv(S.player.lvl)*12)*(1+rk)*CR_BAND[band].pow*share*ngpReward()); S.gold+=g; L.gold=g;
+  const tro={}; for(const u of res.fallen){ const k=TROPHY[u.kind]?u.kind:null; if(k) tro[k]=(tro[k]||0)+1; } S.trophies=S.trophies||{}; for(const k in tro) S.trophies[k]=(S.trophies[k]||0)+tro[k]; L.tro=Object.values(tro).reduce((a,b)=>a+b,0);
+  if(band==='delvers'){ for(const u of res.fallen){ const k='d:'+u.n.split(' the ').pop(); if(TROPHY[k]) S.trophies[k]=(S.trophies[k]||0)+1; } }
+  { const role=res.fallen.length?res.fallen[0].role:'vanguard', it=addItem(pickRow(tableFor(rk,role==='hexer'?'striker':role,band==='delvers',true))); if(it){ L.item=ITEM[it.id].name; } }
+  const best=res.fallen.slice().sort((a,b)=>b.atk*2+b.maxHp/4-(a.atk*2+a.maxHp/4))[0];
+  if(best&&reserveRoom()&&dayHash(L.day,0x41e)%100<CR_RISE*100){ const I=pitKindInfo(best.kind);
+    const m={uid:++S.uid,armed:false,eq:null,nick:freeNick(),name:best.kind,kind:best.kind,role:I.role,rankI:Math.min(rk,RK.length-1),lvl:Math.max(1,S.player.lvl-2),xp:0,boss:false,elite:band==='delvers',hf:I.hf,af:I.af,hp:1,maxHp:null,atk:0,stage:0,traits:[rollTrait([])],crypt:1};
+    m.lvl0=m.lvl; syncMinion(m); m.hp=m.maxHp; S.reserve.push(m); L.body=m.nick+' ('+best.kind+')'; tally('crBodies'); }
+}
+function crRobbed(C,L,band,res){
+  delete C.streak; tally('crRobbed');
+  if(band==='thieves'){ const pool=(S.reserve||[]).filter(m=>m.post==null&&!m.thrall&&!m.wall&&!m.cons); if(pool.length){ const m=pool[dayHash(L.day,0x7b1)%pool.length]; S.reserve=S.reserve.filter(x=>x!==m); L.stole=m.nick; tally('crStolen'); } return; }
+  const take=Math.round((S.gold||0)*(C.share||.1)*(.5+(dayHash(L.day,0x9a3)%51)/100)); S.gold=Math.max(0,S.gold-take); L.lost=take;
+  const withT=C.rooms.map((R,i)=>[i,R]).filter(([,R])=>R.tr.length); if(withT.length){ const [i,R]=withT[dayHash(L.day,0x3b5)%withT.length]; L.broke=CR_TRAP[R.tr.pop()].name; }
+}
+function crLine(L){ const B=CR_BAND[L.band]; if(L.won) return B.name+' came in the night and were repelled: +'+(L.gold||0)+' gold'+(L.tro?', '+L.tro+' troph'+(L.tro>1?'ies':'y'):'')+(L.item?', '+L.item:'')+(L.body?', and '+L.body+' rises in your Reserve':'')+'.';
+  return B.name+' got into your treasure room: '+(L.stole?L.stole+' was carried off':'-'+(L.lost||0)+' gold')+(L.broke?'; your '+L.broke+' is broken':'')+'.'; }
+// ----- standing watch (PR B)
+function crWatchWhy(){ if(!cryptOpen()) return 'Needs the Crypt.'; if(S.mode!=='town') return 'Only in town.'; if(!crTonight()) return 'No one is coming tonight.'; if(S.crypt.watch===S.day) return 'You stand watch tonight.'; if(S.watches<1) return 'Needs a watch.'; return ''; }
+function crWatch(){ if(crWatchWhy()) return false; S.watches--; S.crypt.watch=S.day; return true; }
+function cryptFix(g){   // normalizeSave
+  if('crypt' in g){ const c=g.crypt; if(!c||typeof c!=='object'||!Array.isArray(c.rooms)){ delete g.crypt; }
+    else { let R=c.rooms.filter(r=>r&&CR_ROOM[r.t]&&r.t!=='treasure').slice(0,CR_MAX-1).map(r=>({t:r.t,tr:[...new Set((Array.isArray(r.tr)?r.tr:[]).filter(k=>CR_TRAP[k]))].slice(0,CR_TRAPS)}));
+      const T=c.rooms.find(r=>r&&r.t==='treasure'); R.push({t:'treasure',tr:T?[...new Set((Array.isArray(T.tr)?T.tr:[]).filter(k=>CR_TRAP[k]))].slice(0,CR_TRAPS):[]});
+      for(const k of Object.keys(c)) if(!['rooms','share','next','log','n','won','streak','watch'].includes(k)) delete c[k];   /* in place: the keys keep their order */
+      c.rooms=R; c.share=CR_SHARES.includes(+c.share)?+c.share:.1; c.next=c.next|0; for(const k of ['n','won','streak','watch']){ if(c[k]) c[k]=c[k]|0; else delete c[k]; }
+      if(Array.isArray(c.log)){ c.log=c.log.filter(L=>L&&CR_BAND[L.band]&&isFinite(L.day)).slice(0,CR_LOG); c.log.forEach(L=>{ L.lines=Array.isArray(L.lines)?L.lines.filter(x=>typeof x==='string').slice(-60):[]; }); if(!c.log.length) delete c.log; } else delete c.log; } }
+  const n=g.crypt?g.crypt.rooms.length:0, cnt={};
+  for(const m of (g.army||[])){ delete m.post; }
+  for(const m of (g.reserve||[])){ if(m.post!=null){ const i=m.post|0; if(!g.crypt||i<0||i>=n||(cnt[i]|0)>=CR_POST) delete m.post; else { m.post=i; cnt[i]=(cnt[i]|0)+1; } } if(m.crOut!=null){ m.crOut=m.crOut|0; if(!m.crOut) delete m.crOut; } }
+}
+// delver trophies: a new family, high value; the parts' roles let them brew
+(function(){ const R={Paladin:'vanguard',Ranger:'striker',Priest:'mender',Rogue:'striker'}; for(const k in R) if(!TROPHY['d:'+k]) TROPHY['d:'+k]={name:'Delver '+k+'\'s Seal',value:300,ico:k,rankI:5,gate:undefined,role:R[k]}; })();
+[['cr_keeper','Dungeon Keeper','Repel a band of tomb robbers from your crypt.',()=>T_('crRepelled')>=1,{mpow:1},1],
+ ['cr_nothing','Nothing Taken','Repel ten raids on your crypt in a row.',()=>T_('crTen')>=1,{goldp:3},4],
+ ['cr_adv','Adventurer\'s End','Repel a party of delver heroes.',()=>T_('crDelvers')>=1,{mpow:3},4],
+ ['cr_eight','Eight Rooms','Dig the crypt to eight rooms.',()=>T_('crypt8')>=1,{goldp:2},3],
+ ['cr_mirror','Mirror of Names','Set a Mirror of Names in your crypt.',()=>T_('crMirror')>=1,{mpow:2},3],
+ ['cr_home','Home Ground','Stand watch in your crypt ten times.',()=>T_('crWatch')>=10,{hpp:2},3]
+].forEach(([id,name,req,ok,b,r])=>{ for(const k in b) b[k]=Math.max(b[k],Math.round(b[k]*RARITY_MUL[r])); TITLE_RARITY[id]=r; const t={id,grp:'Deeds',name,req,ok,b,r}; TITLES.push(t); TITLE[id]=t; });
+// ===== R30: necromantic research, a tree that ties everything =====
+// Research points (S.rp) come from study and discovery (RS_SRC): a watch of study at the Library, a bestiary page reaching
+// Ledgered, a torn page found, an apprentice's study task, a new boss kind's second phase seen, a secret master slain.
+// Four branches (RS_BR) of seven nodes in tiers: a node of tier t needs two nodes of tier t-1 in its branch (tier 1 is
+// open); each branch ends in a capstone. Every node is a small rule change that names the two systems it ties
+// (RS_NODE.ties). S.research = {id:1} and S.rp live at the top of the save and survive New Game+ (rsKeep in startNGP).
+// Hooks: rsHas(id) where a rule reads one node; rsB(k) in xb for the stat nodes.
+let RESEARCH_ON=true;   // the bots' off-switch ("off":["research"])
+const RS_SRC={study:3,ledger:5,page:3,appr:2,phase:2,secret:10}, RS_LIB_LV=2, RS_TIER_NEED=2;
+const RS_BR={anatomy:{name:'Anatomy',d:'The army and raising.'},occult:{name:'Occult',d:'The hero, skills and Souls.'},logistics:{name:'Logistics',d:'The town, the economy, the roads.'},warfare:{name:'Warfare',d:'Combat, sieges and bosses.'}};
+const RS_NODE={
+  clean:   {br:'anatomy',  t:1,rp:10,name:'Clean Cuts',       d:'+3% raise chance on every body.',                         ties:['Raising','Corpse conditions']},
+  sinew:   {br:'anatomy',  t:1,rp:15,name:'Sinew Grafts',     d:'Fusion keeps a fourth trait.',                            ties:['Fusion','Traits']},
+  wind:    {br:'anatomy',  t:2,rp:20,name:'Second Wind',      d:'Downed minions bind back at 50% HP (was 40%).',            ties:['Shattering','Army']},
+  yard:    {br:'anatomy',  t:2,rp:25,name:'Lineage Charts',   d:'Every seventh dawn the Charnel Yard trains the Reserve once more.', ties:['Reserve','Town']},
+  soft:    {br:'anatomy',  t:3,rp:30,name:'Soft Tissue',      d:'Shatter chance 5 points lower.',                           ties:['Shattering','Will']},
+  deathless:{br:'anatomy', t:3,rp:40,name:'Deathless Study',  d:'Eternals never shatter.',                                  ties:['Evolution','Shattering']},
+  perfect: {br:'anatomy',  t:4,rp:60,name:'The Perfect Dead', d:'The raise chance cap rises by 5.',                         ties:['Raising','Mastery'],cap:1},
+  manalines:{br:'occult',  t:1,rp:10,name:'Mana Lines',       d:'+1 mana from every Strike.',                               ties:['Hero','Combat']},
+  ledgerm: {br:'occult',   t:1,rp:15,name:'Soul Ledger',      d:'+5% max mana.',                                            ties:['Souls','Hero'],b:{manap:5}},
+  corr:    {br:'occult',   t:2,rp:20,name:'Corruption Theory',d:'Corruption rises 20% slower.',                             ties:['Phylactery','Hero']},
+  weights: {br:'occult',   t:2,rp:25,name:'Soul Weights',     d:'Soul Siphon deals 10% more.',                              ties:['Souls','Skills']},
+  grammar: {br:'occult',   t:3,rp:30,name:'Grave Grammar',    d:'Skill damage +5%.',                                        ties:['Skills','Hero']},
+  wardmind:{br:'occult',   t:3,rp:40,name:'Warded Mind',      d:'Bone Ward is 15% stronger.',                               ties:['Hero','Combat']},
+  ink:     {br:'occult',   t:4,rp:60,name:'Ink of the Book',  d:'Every skill\'s cooldown is a turn shorter (at least one).', ties:['Skills','Combat'],cap:1},
+  ledger:  {br:'logistics',t:1,rp:10,name:'Ledger Accounts',  d:'Trophies sell for 10% more.',                              ties:['Market','Trophies']},
+  cold:    {br:'logistics',t:1,rp:15,name:'Cold Storage',     d:'Embalmery bodies keep 2 more days.',                       ties:['Embalmery','Raising']},
+  roads:   {br:'logistics',t:2,rp:20,name:'Road Maps',        d:'A watch buys one more step of travel.',                    ties:['Map','Gates']},
+  tithe:   {br:'logistics',t:2,rp:25,name:'Tithe Rolls',      d:'Trade with a village gives twice the standing.',           ties:['Villages','Market']},
+  supply:  {br:'logistics',t:3,rp:30,name:'Supply Lines',     d:'Every step of an expedition is 5% likelier.',              ties:['Expeditions','Economy']},
+  grand:   {br:'logistics',t:3,rp:40,name:'Grand Design',     d:'Building upkeep 30% lower.',                               ties:['Town','Economy']},
+  necro:   {br:'logistics',t:4,rp:60,name:'The Necropolis',   d:'Every building you have built works one level higher (at most 5).', ties:['Town','Every system'],cap:1},
+  notes:   {br:'warfare',  t:1,rp:10,name:'Field Notes',      d:'Kills count twice toward study 10 points more often.',     ties:['Bestiary','Combat']},
+  weak:    {br:'warfare',  t:1,rp:15,name:'Weak Points',      d:'Hits on a weakness deal 10% more.',                        ties:['Damage types','Bestiary']},
+  siegecraft:{br:'warfare',t:2,rp:20,name:'Siegecraft',       d:'Siege works cost 25% less.',                               ties:['Sieges','Town']},
+  doctrine:{br:'warfare',  t:2,rp:25,name:'Counter-Doctrine', d:'The first charged boss move of each fight is 25% weaker.',  ties:['Bosses','Combat']},
+  college: {br:'warfare',  t:3,rp:30,name:'War College',      d:'Your side deals 3% more damage.',                          ties:['Army','Hero'],b:{dmgp:3}},
+  iron:    {br:'warfare',  t:3,rp:40,name:'Iron Discipline',  d:'2% less damage taken.',                                    ties:['Hero','Combat'],b:{drp:2}},
+  legion:  {br:'warfare',  t:4,rp:60,name:'Undying Legion',   d:'The Soul Tether caps a blow at 45% of your HP (was 50%).', ties:['Soul Tether','Army'],cap:1}
+};
+const RS_IDS=Object.keys(RS_NODE);
+const rsHas=id=>RESEARCH_ON&&!!S&&!!S.research&&!!S.research[id];
+const rsB=k=>{ if(!RESEARCH_ON||!S||!S.research) return 0; let v=0; for(const id in S.research){ const N=RS_NODE[id]; if(N&&N.b&&N.b[k]) v+=N.b[k]; } return v; };   // xb
+const rsN=br=>RS_IDS.filter(id=>RS_NODE[id].br===br&&rsHas(id)).length;
+function rsGain(n,why){ if(!RESEARCH_ON||!S||!(n>0)) return 0; S.rp=(S.rp|0)+n; tally('rpGot',n); return n; }
+function rsWhy(id){ const N=RS_NODE[id]; if(!RESEARCH_ON) return 'off'; if(!N) return 'No such node.'; if(rsHas(id)) return 'Already researched.'; if(S.mode!=='town') return 'Only in town.';
+  if(N.t>1){ const lo=RS_IDS.filter(x=>RS_NODE[x].br===N.br&&RS_NODE[x].t===N.t-1&&rsHas(x)).length; if(lo<RS_TIER_NEED) return 'Needs '+RS_TIER_NEED+' nodes of tier '+(N.t-1)+' in '+RS_BR[N.br].name+'.'; }
+  if((S.rp|0)<N.rp) return 'Needs '+N.rp+' research points.'; return ''; }
+function rsLearn(id){ if(rsWhy(id)) return false; const N=RS_NODE[id]; S.rp-=N.rp; if(!S.rp) delete S.rp; S.research=Object.assign({},S.research,{[id]:1}); tally('rsNodes'); if(N.cap) tally('rsCap_'+N.br); if(RS_IDS.every(rsHas)) tally('rsAll'); syncArmy(); return true; }
+const rsStudyRP=()=>RS_SRC.study+Math.max(0,bl('library')-RS_LIB_LV);
+function rsStudyWhy(){ if(!RESEARCH_ON) return 'off'; if(S.mode!=='town') return 'Only in town.'; if(!(bl('library')>=1)) return 'Needs the Library.'; if(S.watches<1) return 'Needs a watch.'; return ''; }
+function rsStudy(){ if(rsStudyWhy()) return 0; S.watches--; tally('rsStudy'); return rsGain(rsStudyRP(),'study'); }
+// ----- the rules the nodes change (read by hooks in the other files)
+const rsRaise=()=>rsHas('clean')?3:0;   // raiseChance
+const rsRaiseMax=()=>rsHas('perfect')?5:0;   // raiseChance's cap
+const rsFuse=()=>rsHas('sinew')?1:0;   // FUSE_TRAITS
+const rsBind=()=>rsHas('wind')?.1:0;   // ascBind
+const rsShatter=m=>rsHas('deathless')&&m&&m.stage>=4?100:rsHas('soft')?5:0;   // shatterOdds: points off
+const rsStrikeMana=()=>rsHas('manalines')?1:0;   // act strike
+const rsCorr=n=>n>0&&rsHas('corr')?n*.8:n;   // corrAdd
+const rsSiph=()=>rsHas('weights')?1.1:1;   // act siphon
+const rsSkill=()=>rsHas('grammar')?1.05:1;   // skMul
+const rsWard=()=>rsHas('wardmind')?1.15:1;   // pWard
+const rsCd=x=>x>1&&rsHas('ink')?x-1:x;   // useSkill's cooldown
+const rsTro=()=>rsHas('ledger')?1.1:1;   // sellTrophy
+const rsEmb=()=>rsHas('cold')?2:0;   // embDays
+const rsStep=()=>rsHas('roads')?1:0;   // mapStep
+const rsTrade=()=>rsHas('tithe')?2:1;   // a village's trade
+const rsExp=()=>rsHas('supply')?.05:0;   // expOdds' steps
+const rsUpkeep=()=>rsHas('grand')?.7:1;   // upkeepOf
+const rsBl=k=>rsHas('necro')&&S&&S.build&&(S.build[k]|0)>=1&&(S.build[k]|0)<BUILD_MAX?1:0;   // bl: one level higher, never past the top
+const rsStudyK=()=>rsHas('notes')?10:0;   // libStudy, in points
+const rsWeak=rs=>rs<0&&rsHas('weak')?1.1:1;   // hurtFoe, on a weakness
+const rsWorks=()=>rsHas('siegecraft')?.75:1;   // siege works' price
+const rsTether=()=>rsHas('legion')?.05:0;   // ascTether
+function rsDoctrine(d){ const r=S&&S.run; if(!r||!BLOW||!BLOW.w||!rsHas('doctrine')) return d; if(!r.rsD){ r.rsD=BLOW.n||1; } return r.rsD===(BLOW.n||1)&&!r.rsD2?Math.max(1,Math.round(d*.75)):d; }   // hurtAlly: the first charged move
+function rsDoctrineDone(){ const r=S&&S.run; if(r&&r.rsD&&!r.rsD2) r.rsD2=1; }   // after that move has landed
+function rsDawn(){ if(rsHas('yard')&&S.day%7===0) yardDawn(); }   // closeDay0
+function rsKeep(keep){ if(S.rp) keep.rp=S.rp; if(S.research) keep.research=S.research; }   // startNGP: research is knowledge, kept
+function rsFix(g){   // normalizeSave
+  if('rp' in g){ g.rp=Math.max(0,g.rp|0); if(!g.rp) delete g.rp; }
+  if('research' in g){ const o={}; if(g.research&&typeof g.research==='object') for(const k in g.research) if(RS_NODE[k]&&g.research[k]) o[k]=1; if(Object.keys(o).length) g.research=o; else delete g.research; }
+}
+[['rs_anatomy','The Perfect Dead','Research the capstone of Anatomy.',()=>T_('rsCap_anatomy')>=1,{raise:2},4],
+ ['rs_occult','Ink of the Book','Research the capstone of the Occult.',()=>T_('rsCap_occult')>=1,{manap:3},4],
+ ['rs_logistics','The Necropolis','Research the capstone of Logistics.',()=>T_('rsCap_logistics')>=1,{goldp:3},4],
+ ['rs_warfare','Undying Legion','Research the capstone of Warfare.',()=>T_('rsCap_warfare')>=1,{drp:2},4],
+ ['rs_all','The Whole Book','Research every node of the tree.',()=>T_('rsAll')>=1,{xpp:4},5]
 ].forEach(([id,name,req,ok,b,r])=>{ for(const k in b) b[k]=Math.max(b[k],Math.round(b[k]*RARITY_MUL[r])); TITLE_RARITY[id]=r; const t={id,grp:'Deeds',name,req,ok,b,r}; TITLES.push(t); TITLE[id]=t; });
 // ===== R16 PR A: TITLES AND COLLECTION 2.0 =====
 // Families: every title belongs to one of ten families (FAM_OF, from its id; a new title falls back on its group). Inscribed
@@ -16830,6 +17103,215 @@ TR_RX.unshift([/^From (.+), day (\d+)$/,"{t1} kaynaklı, $2. gün"],
  [/^(.+) \(Mark of Survival\)$/,"{t1} (Hayatta Kalma İzi)"],
  [/^(.+) \(deepened\)$/,"{t1} (derinleşmiş)"],
  [/^Day (\d+) · (.+)$/,"$1. gün · {t2}"]);
+// R29: the crypt beneath
+[["The crypt beneath","Alttaki kripta"],
+ ["Ossuary hall","Kemiklik salonu"],
+ ["Narrow stair","Dar merdiven"],
+ ["Flooded vault","Su basmış mahzen"],
+ ["Bone maze","Kemik labirenti"],
+ ["Spirit shrine","Ruh tapınağı"],
+ ["Workshop floor","Atölye katı"],
+ ["Treasure room","Hazine odası"],
+ ["Posted minions have +10% HP.","Nöbetteki hizmetkârlar +%10 can kazanır."],
+ ["Intruders fight one at a time.","Davetsizler birer birer dövüşür."],
+ ["Intruders are slowed: your posts act first.","Davetsizler yavaşlar: nöbetçilerin önce davranır."],
+ ["Each turn an intruder may get lost (25%): it skips the room but reaches the next with a wound.","Her tur bir davetsiz kaybolabilir (%25): odayı atlar ama bir sonrakine yaralı varır."],
+ ["The spirits you have banked haunt it: intruders lose 5% of their HP per kind (at most 30%).","Biriktirdiğin ruhlar burada dolaşır: davetsizler tür başına canlarının %5'ini yitirir (en çok %30)."],
+ ["A construct posted here fights 25% stronger.","Buraya konan bir yapı %25 daha güçlü dövüşür."],
+ ["The end of the crypt. It holds your share of gold; what intruders steal comes from here.","Kriptanın sonu. Altın payını tutar; davetsizlerin çaldığı buradan gider."],
+ ["Pit of spikes","Kazıklı çukur"],
+ ["Grave-gas","Mezar gazı"],
+ ["Bone snare","Kemik kapanı"],
+ ["Collapsing ceiling","Çöken tavan"],
+ ["Mirror of Names","İsimler Aynası"],
+ ["15% of max HP to the first intruder.","İlk davetsize maks. canının %15'i."],
+ ["Poisons every intruder for 3 turns (4% of max HP a turn).","Her davetsizi 3 tur zehirler (turda maks. canın %4'ü)."],
+ ["Roots the strongest intruder for 2 turns.","En güçlü davetsizi 2 tur köklendirir."],
+ ["25% of max HP to every intruder in the room, once: then it is gone.","Odadaki her davetsize maks. canının %25'i, bir kez: sonra yok olur."],
+ ["The strongest intruder fights for you for one turn.","En güçlü davetsiz bir tur senin için dövüşür."],
+ ["Grave robbers","Mezar soyguncuları"],
+ ["Relic hunters","Kalıntı avcıları"],
+ ["Templar delvers","Tapınakçı kazıcılar"],
+ ["The rival's thieves","Rakibin hırsızları"],
+ ["Delver heroes","Kazıcı kahramanlar"],
+ ["Grave Robber","Mezar Soyguncusu"],
+ ["Digger","Kazıcı"],
+ ["Scholar","Bilgin"],
+ ["Sellsword","Paralı asker"],
+ ["Lockbreaker","Kilitkıran"],
+ ["Templar","Tapınakçı"],
+ ["Exorcist","Kovucu"],
+ ["Crusader","Haçlı"],
+ ["Body-thief","Ceset hırsızı"],
+ ["Cutthroat","Gırtlakkesen"],
+ ["Tomb robbers come for your crypt tonight.","Mezar soyguncuları bu gece kriptana geliyor."],
+ ["Stand watch (a watch)","Nöbet tut (bir nöbet)"],
+ ["You stand watch tonight.","Bu gece nöbet tutuyorsun."],
+ ["No one is coming tonight.","Bu gece kimse gelmiyor."],
+ ["Needs a watch.","Bir nöbet gerekir."],
+ ["Needs the Crypt.","Kripta gerekir."],
+ ["The night, room by room","Gece, oda oda"],
+ ["Posts","Nöbetçiler"],
+ ["Traps","Tuzaklar"],
+ ["Take off","Görevden al"],
+ ["take down","kaldır"],
+ ["No free minions in the Reserve.","Yedekte boş hizmetkâr yok."],
+ ["Default layout","Varsayılan düzen"],
+ ["The treasure room's share","Hazine odasının payı"],
+ ["A bigger share draws more gold from the robbers you repel, and loses more when they get through.","Daha büyük bir pay, püskürttüğün soygunculardan daha çok altın getirir ve içeri girdiklerinde daha çok kaybettirir."],
+ ["out for the day","bugünlük dışarıda"],
+ ["Two traps a room.","Oda başına iki tuzak."],
+ ["Already set here.","Burada zaten kurulu."],
+ ["Needs # bone dust.","# kemik tozu gerekir."],
+ ["No such room.","Böyle bir oda yok."],
+ ["No such trap.","Böyle bir tuzak yok."],
+ ["Needs the spirits.","Ruhlar gerekir."],
+ ["Needs the constructs.","Yapılar gerekir."],
+ ["The crypt holds # rooms at this Crypt level.","Kripta bu seviyede # oda alır."],
+ ["Rooms","Odalar"],
+ ["Intruders","Davetsizler"],
+ ["Outcomes","Sonuçlar"],
+ ["Tomb robbers come for your crypt tonight: check its posts and traps.","Mezar soyguncuları bu gece kriptana geliyor: nöbetçilerine ve tuzaklarına bak."],
+ ["Tomb robbers come for the treasure room every few nights, never on a siege night. Lay out the rooms, post Reserve minions (three a room) and set traps (two a room). The raid plays out on its own; posted minions never shatter, but one that falls is out for a day.","Mezar soyguncuları birkaç gecede bir hazine odası için gelir, hiçbir zaman kuşatma gecesi değil. Odaları düzenle, Yedekten hizmetkâr koy (oda başına üç) ve tuzak kur (oda başına iki). Baskın kendi kendine oynanır; nöbetteki hizmetkârlar asla parçalanmaz ama düşen biri bir gün dışarıda kalır."],
+ ["Dungeon Keeper","Zindan Bekçisi"],
+ ["Nothing Taken","Hiçbir Şey Alınmadı"],
+ ["Adventurer's End","Maceracının Sonu"],
+ ["Eight Rooms","Sekiz Oda"],
+ ["Home Ground","Kendi Toprağı"],
+ ["Repel a band of tomb robbers from your crypt.","Kriptandan bir mezar soyguncusu çetesini püskürt."],
+ ["Repel ten raids on your crypt in a row.","Kriptana yapılan on baskını üst üste püskürt."],
+ ["Repel a party of delver heroes.","Bir kazıcı kahramanlar grubunu püskürt."],
+ ["Dig the crypt to eight rooms.","Kriptayı sekiz odaya kadar kaz."],
+ ["Set a Mirror of Names in your crypt.","Kriptana bir İsimler Aynası kur."],
+ ["Stand watch in your crypt ten times.","Kriptanda on kez nöbet tut."],
+ ["The ceiling comes down on them.","Tavan üzerlerine çöküyor."],
+ ["Grave-gas fills the room.","Mezar gazı odayı dolduruyor."],
+ ["An exorcist silences the shrine.","Bir kovucu tapınağı susturuyor."],
+ ["They push past your posts.","Nöbetçilerini geçip ilerliyorlar."],
+ ["The Crypt building's deeper levels open at Crypt level # on the Army tab: a chain of rooms you dig (the second costs # gold, each next one # more), up to three plus the Crypt's level (eight at level #). The last room is always the treasure room. Each room takes up to # minions from the Reserve and # traps.","Kripta binasının derin katları Ordu sekmesinde Kripta # seviyesinde açılır: kazdığın bir oda zinciri (ikincisi # altın, sonrakilerin her biri # fazla), Kripta seviyesinin üç fazlasına dek (# seviyede sekiz). Son oda her zaman hazine odasıdır. Her oda Yedekten en çok # hizmetkâr ve # tuzak alır."],
+ ["Every # to # days (every # to # when the town is Afraid or in Terror) a band comes at night for the treasure room, never on a siege night. They fight room by room; their wounds carry on. A lockbreaker disarms the first trap of each room.","Her # ila # günde (kasaba Korku ya da Dehşet içindeyken # ila #) bir çete gece hazine odası için gelir, hiçbir zaman kuşatma gecesi değil. Oda oda dövüşürler; yaraları sürer. Bir kilitkıran her odanın ilk tuzağını etkisizleştirir."],
+ ["From the first room: thieves and a digger.","İlk odadan itibaren: hırsızlar ve bir kazıcı."],
+ ["From three rooms: a scholar, sellswords and a lockbreaker.","Üç odadan itibaren: bir bilgin, paralı askerler ve bir kilitkıran."],
+ ["From siege tier #: templars, a crusader and an exorcist who silences the spirit shrine.","# kuşatma kademesinden itibaren: tapınakçılar, bir haçlı ve ruh tapınağını susturan bir kovucu."],
+ ["From the rival's second chapter: they steal a body from the Reserve, not gold.","Rakibin ikinci bölümünden itibaren: altın değil, Yedekten bir ceset çalarlar."],
+ ["When you hold # gold or more (never in Terror): a named party of four. Their seals sell well and brew as parts, and they carry fine gear.","# ya da daha çok altının olduğunda (Dehşet'te asla): dört kişilik adlı bir grup. Mühürleri iyi satar ve parça olarak demlenir, iyi teçhizat taşırlar."],
+ ["Repelled: the gold they carried (more for a bigger share), their trophies, a piece of gear, and one body may rise in your Reserve (#%). Robbed: the treasure room's share of your gold (half to all of it) and a trap broken. Posted minions learn from every raid and never shatter; one that falls is out for a day. Stand watch (a watch, on the night they come) and you fight in the treasure room yourself.","Püskürtülürlerse: taşıdıkları altın (pay büyükse daha çok), ganimetleri, bir teçhizat ve bir ceset Yedeğinde dirilebilir (%#). Soyulursan: altınının hazine odasındaki payı (yarısından tamamına) ve kırık bir tuzak. Nöbetteki hizmetkârlar her baskından öğrenir ve asla parçalanmaz; düşen biri bir gün dışarıda kalır. Nöbet tutarsan (geldikleri gece, bir nöbet) hazine odasında kendin dövüşürsün."]
+].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
+TR_RX.unshift([/^(.+?) came in the night and were repelled: (.+?)\.?$/,"{t1} gece geldi ve püskürtüldü: {t2}."],
+ [/^(.+?) got into your treasure room: (.+?)\.?$/,"{t1} hazine odana girdi: {t2}."],
+ [/^(.+?) rises in your Reserve$/,"$1 Yedeğinde diriliyor"],
+ [/^and (.+?) rises in your Reserve$/,"ve $1 Yedeğinde diriliyor"],
+ [/^(.+?) was carried off$/,"$1 kaçırıldı"],
+ [/^your (.+?) is broken$/,"{t1} kırıldı"],
+ [/^(.+?): (\d+) intruders? enters?, (\d+) to meet them\.?$/,"{t1}: $2 davetsiz giriyor, karşılarında $3 nöbetçi."],
+ [/^(.+?): (\d+) intruders? enters?, and no one stands here\.?$/,"{t1}: $2 davetsiz giriyor ve burada kimse yok."],
+ [/^(.+?) disarms the (.+?)\.?$/,"$1, {t2} tuzağını etkisizleştiriyor."],
+ [/^The (.+?) takes (.+?) for (\d+)\.?$/,"{t1}, $2 davetsizine $3 vuruyor."],
+ [/^A bone snare roots (.+?)\.?$/,"Bir kemik kapanı $1 davetsizini köklendiriyor."],
+ [/^The Mirror of Names turns (.+?) against its own\.?$/,"İsimler Aynası $1 davetsizini kendi tarafına çeviriyor."],
+ [/^The shrine's spirits haunt them \((\d+) kinds\)\.?$/,"Tapınağın ruhları onlara musallat oluyor ($1 tür)."],
+ [/^(.+?) gets lost in the maze\.?$/,"$1 labirentte kayboluyor."],
+ [/^(.+?) succumbs to the gas\.?$/,"$1 gaza yeniliyor."],
+ [/^You are down\.?$/,"Yere düştün."],
+ [/^Next raid: in about (\d+) days?\.?$/,"Sonraki baskın: yaklaşık $1 gün sonra."],
+ [/^(\d+)\/(\d+) rooms$/,"$1/$2 oda"],[/^(\d+) raids repelled$/,"$1 baskın püskürtüldü"],
+ [/^(\d+)\. (.+?) · (\d+)\/(\d+) · (\d+)\/(\d+)$/,"$1. {t2} · $3/$4 · $5/$6"],
+ [/^Make it a (.+?) · (\d+) gold$/,"{t1} yap · $2 altın"],
+ [/^Post (.+?) \((vanguard|striker|mender|reaper|hexer)\)$/,"$1 nöbete ({t2})"],
+ [/^(.+?) \(take down\)$/,"{t1} (kaldır)"],
+ [/^Dig a room \((\d+) gold\)$/,"Bir oda kaz ($1 altın)"],
+ [/^(\d+)% of your gold$/,"altınının %$1'i"],
+ [/^(.+) the (Paladin|Ranger|Priest|Rogue)$/,"$1, {t2}"]);
+[["Paladin","Paladin"],["Ranger","Korucu"],["Priest","Rahip"],["Rogue","Haydut"]].forEach(([k,v])=>TR_DICT.set(k,v));
+// R30: necromantic research
+[["Research","Araştırma"],
+ ["Anatomy","Anatomi"],
+ ["Occult","Okült"],
+ ["Logistics","Lojistik"],
+ ["Warfare","Savaş Sanatı"],
+ ["researched","araştırıldı"],
+ ["The army and raising.","Ordu ve diriltme."],
+ ["The hero, skills and Souls.","Kahraman, beceriler ve Ruhlar."],
+ ["The town, the economy, the roads.","Kasaba, ekonomi, yollar."],
+ ["Combat, sieges and bosses.","Dövüş, kuşatmalar ve bosslar."],
+ ["Clean Cuts","Temiz Kesikler"],
+ ["Sinew Grafts","Kiriş Aşıları"],
+ ["Second Wind","İkinci Nefes"],
+ ["Lineage Charts","Soy Çizelgeleri"],
+ ["Soft Tissue","Yumuşak Doku"],
+ ["Deathless Study","Ölümsüz Çalışma"],
+ ["The Perfect Dead","Kusursuz Ölü"],
+ ["Mana Lines","Mana Hatları"],
+ ["Soul Ledger","Ruh Defteri"],
+ ["Corruption Theory","Yozlaşma Kuramı"],
+ ["Soul Weights","Ruh Ağırlıkları"],
+ ["Grave Grammar","Mezar Dilbilgisi"],
+ ["Warded Mind","Korunaklı Zihin"],
+ ["Ink of the Book","Kitabın Mürekkebi"],
+ ["Ledger Accounts","Defter Hesapları"],
+ ["Cold Storage","Soğuk Depo"],
+ ["Road Maps","Yol Haritaları"],
+ ["Tithe Rolls","Öşür Defterleri"],
+ ["Supply Lines","İkmal Hatları"],
+ ["Grand Design","Büyük Tasarım"],
+ ["The Necropolis","Nekropol"],
+ ["Field Notes","Saha Notları"],
+ ["Weak Points","Zayıf Noktalar"],
+ ["Siegecraft","Kuşatma Sanatı"],
+ ["Counter-Doctrine","Karşı Doktrin"],
+ ["War College","Savaş Okulu"],
+ ["Iron Discipline","Demir Disiplin"],
+ ["Undying Legion","Ölümsüz Lejyon"],
+ ["+#% raise chance on every body.","Her bedende +%# diriltme şansı."],
+ ["Fusion keeps a fourth trait.","Birleştirme dördüncü bir özelliği korur."],
+ ["Downed minions bind back at #% HP (was #%).","Yere düşen hizmetkârlar %# canla geri bağlanır (önceden %#)."],
+ ["Every seventh dawn the Charnel Yard trains the Reserve once more.","Her yedinci şafakta Kemik Avlusu Yedeği bir kez daha eğitir."],
+ ["Shatter chance # points lower.","Parçalanma şansı # puan daha düşük."],
+ ["Eternals never shatter.","Ebedîler asla parçalanmaz."],
+ ["The raise chance cap rises by #.","Diriltme şansı tavanı # yükselir."],
+ ["+# mana from every Strike.","Her Vuruştan +# mana."],
+ ["+#% max mana.","+%# maks. mana."],
+ ["Corruption rises #% slower.","Yozlaşma %# daha yavaş artar."],
+ ["Soul Siphon deals #% more.","Ruh Emme %# daha fazla vurur."],
+ ["Skill damage +#%.","Beceri hasarı +%#."],
+ ["Bone Ward is #% stronger.","Kemik Kalkan %# daha güçlü."],
+ ["Every skill's cooldown is a turn shorter (at least one).","Her becerinin bekleme süresi bir tur kısalır (en az bir)."],
+ ["Trophies sell for #% more.","Ganimetler %# daha pahalıya satılır."],
+ ["Embalmery bodies keep # more days.","Mumyahane bedenleri # gün daha dayanır."],
+ ["A watch buys one more step of travel.","Bir nöbet bir adım daha yolculuk sağlar."],
+ ["Trade with a village gives twice the standing.","Bir köyle ticaret iki kat itibar verir."],
+ ["Every step of an expedition is #% likelier.","Bir seferin her adımı %# daha olası."],
+ ["Building upkeep #% lower.","Bina bakımı %# daha düşük."],
+ ["Every building you have built works one level higher (at most #).","Kurduğun her bina bir seviye yukarıda çalışır (en çok #)."],
+ ["Kills count twice toward study # points more often.","Öldürmeler incelemeye # puan daha sık iki kez sayılır."],
+ ["Hits on a weakness deal #% more.","Zayıflığa vuruşlar %# daha fazla vurur."],
+ ["Siege works cost #% less.","Kuşatma yapıları %# daha ucuz."],
+ ["The first charged boss move of each fight is #% weaker.","Her dövüşte ilk yüklenmiş boss hamlesi %# daha zayıf."],
+ ["Your side deals #% more damage.","Tarafın %# daha fazla hasar verir."],
+ ["#% less damage taken.","%# daha az hasar alınır."],
+ ["The Soul Tether caps a blow at #% of your HP (was #%).","Ruh Bağı bir darbeyi canının %#'ı ile sınırlar (önceden %#)."],
+ ["The Whole Book","Bütün Kitap"],
+ ["Research the capstone of Anatomy.","Anatomi'nin doruk düğümünü araştır."],
+ ["Research the capstone of the Occult.","Okült'ün doruk düğümünü araştır."],
+ ["Research the capstone of Logistics.","Lojistik'in doruk düğümünü araştır."],
+ ["Research the capstone of Warfare.","Savaş Sanatı'nın doruk düğümünü araştır."],
+ ["Research every node of the tree.","Ağacın her düğümünü araştır."],
+ ["Already researched.","Zaten araştırıldı."],
+ ["No such node.","Böyle bir düğüm yok."],
+ ["Needs # research points.","# araştırma puanı gerekir."],
+ ["Needs the Library.","Kütüphane gerekir."],
+ ["Research points come from study at the Library, bestiary pages reaching Ledgered, torn pages, apprentices' study, a boss kind's second phase seen and secret masters slain. Each node ties two systems; a node needs two of the tier below in its branch. Research is knowledge: it stays through New Game+.","Araştırma puanları Kütüphanede incelemeden, Deftere geçen canavar sayfalarından, yırtık sayfalardan, çırakların incelemesinden, bir boss türünün ikinci evresini görmekten ve öldürülen gizli efendilerden gelir. Her düğüm iki sistemi bağlar; bir düğüm kendi dalında alt kademeden iki düğüm ister. Araştırma bilgidir: Yeni Oyun+ boyunca kalır."],
+ ["Research: # points. Study and the tree are on the Skills tab.","Araştırma: # puan. İnceleme ve ağaç Beceriler sekmesinde."],
+ ["Research points: a watch of study at the Library (#, +# per Library level past #), a bestiary page reaching Ledgered (#), a torn page found (#), an apprentice's study task (#), a boss kind's second phase seen for the first time (#), a secret master slain (#). Four branches of seven nodes; a node needs two nodes of the tier below in its branch, and each branch ends in a capstone. Research stays through New Game+. The page is on the Skills tab.","Araştırma puanları: Kütüphanede bir nöbet inceleme (#, #. seviyeden sonra her Kütüphane seviyesi için +#), Deftere geçen bir canavar sayfası (#), bulunan bir yırtık sayfa (#), bir çırağın inceleme görevi (#), bir boss türünün ikinci evresini ilk kez görmek (#), öldürülen bir gizli efendi (#). Yedişer düğümlü dört dal; bir düğüm kendi dalında alt kademeden iki düğüm ister ve her dal bir doruk düğümle biter. Araştırma Yeni Oyun+ boyunca kalır. Sayfa Beceriler sekmesinde."]
+].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
+TR_RX.unshift([/^Ties (.+?) and (.+?)\.?$/,"{t1} ile {t2} sistemlerini bağlar."],
+ [/^Research · (\d+)$/,"Araştır · $1"],
+ [/^Needs (\d+) nodes of tier (\d+) in (.+?)\.?$/,"{t3} dalında $2. kademeden $1 düğüm gerekir."],
+ [/^Study at the Library \(a watch, \+(\d+) points\)$/,"Kütüphanede incele (bir nöbet, +$1 puan)"],
+ [/^(\d+) points$/,"$1 puan"],[/^(\d+)\/(\d+) nodes$/,"$1/$2 düğüm"],
+ [/^(Anatomy|Occult|Logistics|Warfare) · (\d+)\/(\d+)$/,"{t1} · $2/$3"],
+ [/^Tier (\d+), (\d+) points$/,"$1. kademe, $2 puan"]);
+[["Raising","Diriltme"],["Corpse conditions","Ceset durumları"],["Fusion","Birleştirme"],["Traits","Özellikler"],["Shattering","Parçalanma"],["Army","Ordu"],["Reserve","Yedek"],["Town","Kasaba"],["Will","İrade"],["Evolution","Evrim"],["Mastery","Ustalık"],["Hero","Kahraman"],["Combat","Dövüş"],["Souls","Ruhlar"],["Phylactery","Filakteri"],["Skills","Beceriler"],["Market","Pazar"],["Trophies","Ganimetler"],["Embalmery","Mumyahane"],["Map","Harita"],["Gates","Kapılar"],["Villages","Köyler"],["Expeditions","Seferler"],["Economy","Ekonomi"],["Every system","Her sistem"],["Bestiary","Canavar Defteri"],["Damage types","Hasar türleri"],["Sieges","Kuşatmalar"],["Bosses","Bosslar"],["Soul Tether","Ruh Bağı"]].forEach(([k,v])=>{ if(!TR_DICT.has(k)) TR_DICT.set(k,v); });
 function trCore(t){ const nums=[]; const key=t.replace(/\d+(?:[.,]\d+)?/g,m=>{ nums.push(m); return '#'; }); let v=TR_DICT.get(key), low=false;
   if(v==null&&/^[a-z]/.test(key)){ v=TR_DICT.get(key[0].toUpperCase()+key.slice(1)); low=v!=null; }   // "every kill restores # mana" after "Censer: "
   if(v==null) return null; let i=0; v=v.replace(/#/g,()=>nums[i++]); return low?v[0].toLocaleLowerCase('tr')+v.slice(1):v; }
@@ -18663,7 +19145,7 @@ function formHTML(town){
 function apoBtnHTML(){ if(formSt()<3) return ''; const F=FORMS[formOf()]; return '<button class="btn ult'+(canApo()?' primary':'')+'" data-a="act" data-k="apo" title="'+F.apo[1]+'. Once a run."'+(canApo()?'':' disabled')+'>'+F.apo[0]+'</button>'; }
 // ----- the Codex: every rule and list in the game, read straight from the game's own tables so it never goes stale.
 // Enemies you have not met yet stay hidden, as in the bestiary.
-const CODEX=[['basics','Basics'],['raising','Raising'],['faith','Faith'],['omens','Omens'],['roles','Roles'],['traits','Traits'],['minions','Minion stats'],['army','Army'],['reserve','Reserve'],['pit','The Bone Pit'],['scars','Scars'],['fusion','Fusion'],['affixes','Elite affixes'],['bosses','Bosses'],['status','Status effects'],['types','Damage types'],['kits','Foe kits'],['nemeses','Nemeses'],['skills','Skills'],['orders','Orders'],
+const CODEX=[['basics','Basics'],['raising','Raising'],['faith','Faith'],['omens','Omens'],['roles','Roles'],['traits','Traits'],['minions','Minion stats'],['army','Army'],['reserve','Reserve'],['pit','The Bone Pit'],['scars','Scars'],['crypt','The crypt beneath'],['research','Research'],['fusion','Fusion'],['affixes','Elite affixes'],['bosses','Bosses'],['status','Status effects'],['types','Damage types'],['kits','Foe kits'],['nemeses','Nemeses'],['skills','Skills'],['orders','Orders'],
   ['gates','Gates'],['valley','The valley'],['villages','The villages'],['phyl','The phylactery'],['tower','Hell Tower'],['gear','Gear'],['forge','Heartforge'],['uniques','Unique powers'],['sets','Sets'],['supplies','Supplies'],['trade','Commissions and black market'],['rooms','Doors and events'],['curses','Curses'],['raids','Raids'],['rift','The Rift'],['town','Town'],['sieges','Sieges'],['bounties','Bounties'],['rival','The Rival'],['trials','Trials'],['titles','Titles'],['collection','Collection'],['records','Records'],['modes','Modes'],['codes','Challenge codes'],['playlog','Play log'],['endings','Endings']];
 const CDX_ROLE={
   hexer:'Only raised from the hexer foes (one in each gate). It stands in the back row with low HP and attack, and each of its hits leaves a condition: a Hex by default, or its trait\'s wound (Rimeborn chills, Venomous poisons, Necrotic blights, Cinderborn burns). At most one hexer for every four army places brings its conditions; more fight plainly. As a foe it hexes your side.',
@@ -18907,6 +19389,8 @@ function codexSection(k){
     +cxList(MARK_IDS.map(k=>cxRow(MARK[k].name,MARK[k].desc(MARK[k].v)+'. Empowered: '+MARK[k].desc(2*MARK[k].v)+'.',ROLES[MARK[k].role].label)));
   if(k==='pit') return pitCxHTML();   /* R27 */
   if(k==='scars') return scarsCxHTML();   /* R28 */
+  if(k==='crypt') return cryptCxHTML();   /* R29 */
+  if(k==='research') return researchCxHTML();   /* R30 */
   if(k==='reserve') return cxP('A bench beside the army. It opens with the Town tab and holds '+RESERVE_BASE+' minions, +'+RESERVE_CRYPT+' per Crypt level (now '+reserveMax()+').')
     +cxList([cxRow('On the bench','Benched minions do not fight, take damage, heal or earn XP. They keep their gear, traits, level and name, keep up with your Will and gear, and leave the bench at full HP with every wound gone.'),
       cxRow('Moving','Free and instant, in town only: To army, To reserve, or Swap, which trades an army minion and a benched one in one press. The Reserve has its own Order links.'),
@@ -19120,6 +19604,7 @@ function goalsAll(){   // every goal that applies, in order; What next shows the
   if(townOpen()&&bounties().some(b=>bountyDone(b)&&!b.claimed)) add('A bounty is ready to claim.','Bounty board','||bounty');
   if(questDone()&&!S.quest.claimed) add('Today\'s quest is done: claim the reward.','Daily quest','||quest');
   if(P.pts>0) add(P.pts+' stat point'+(P.pts>1?'s':'')+' to spend.','Status','||status');
+  if(typeof crTonight==='function'&&crTonight()) add('Tomb robbers come for your crypt tonight: check its posts and traps.','Army','army');   /* R29 */
   if(siegeWarned()) add('A siege comes when '+(S.day>=sg().next?'this':'tomorrow\'s')+' day ends: look to the walls.','Town','town');   /* R18: the systems added since What next was written */
   if(ordersOn()&&orders().pick<0) add('Today\'s orders are posted: take one.','Daily orders','||quest');
   if(P.sp>0) add(P.sp+' skill point'+(P.sp>1?'s':'')+' to spend.','Skills','skills');
@@ -19194,6 +19679,7 @@ function bldExtra(k){
   if(SPEC[k]){ const done=[3,5].filter(lv=>S.spec&&S.spec[k]&&S.spec[k][lv]).map(lv=>'<b>'+specName(k,lv,S.spec[k][lv])+'</b>: '+SPEC[k][lv][S.spec[k][lv]==='a'?0:1][1]);
     if(done.length) h+='<div class="u-sub b-now">'+done.join(' ')+'</div>';
     for(const lv of specPend(k)) h+='<p class="q-note">Level '+lv+': choose a specialization. It is final for this cycle.</p><div class="btns">'+['a','b'].map((c,i)=>'<button class="btn small" data-a="spec" data-k="'+k+'|'+lv+'|'+c+'" title="'+SPEC[k][lv][i][1]+'">'+SPEC[k][lv][i][0]+'</button>').join('')+'</div>'+'<p class="u-sub">'+SPEC[k][lv].map(x=>'<b>'+x[0]+'</b>: '+x[1]).join(' ')+'</p>'; }
+  if(k==='library'&&RESEARCH_ON) h+='<p class="u-sub">Research: '+(S.rp|0)+' points. Study and the tree are on the Skills tab.</p>';   /* R30 */
   if(k==='library') h+=apprHTML();   /* apprentices (game-appr.js) */
   if(k==='library'&&bl('library')>=2){ const c=respecCost(), rd=respecReady(), conf=ui.confirm==='respec';
     h+='<div class="btns"><button class="btn small'+(conf?' warn':'')+'" data-a="respec"'+(rd&&S.gold>=c.g&&(S.dust||0)>=c.d?'':' disabled')+'>'+(conf?'Confirm: every stat point comes back':'Respec your stats &middot; '+(c.g?gold(c.g)+' + '+dust(c.d):'free the first time'))+'</button>'+(rd?'':'<span class="u-sub">Once every '+RESPEC_DAYS+' days.</span>')+'</div>'; }
@@ -19441,6 +19927,50 @@ function scarsCxHTML(){
    +'<p class="group-h">The scars</p>'+cxList(SCAR_IDS.map(k=>cxRow(SCARS[k].name,'From '+SCARS[k].from+'. Bane: '+scarLine({k},'bane')+'. Boon: '+scarLine({k},'boon')+'.')))
    +'<p class="group-h">Deepening and rituals</p>'+cxP('The Temple heals a scar for '+SCAR_HEAL_G+' gold per level (Morrow at rank 3 heals anywhere in town, for half). From '+SCAR_M_DEEP+' deaths the Apothecary deepens a scar with '+SCAR_TRO+' trophies from its source: bane and boon both +50% (free for the Choir). From '+SCAR_M_RIT+' deaths a deepened boss scar can be ritualized with that boss\'s heart: the bane is gone and the boon stays, a Mark of Survival. The Bone Colossus turns armor banes into boons.')
    +'<p class="group-h">The death ledger</p>'+cxP('The Records page keeps every fall: the day, the place, the killer, the blow and the scar it left (the last '+DEATH_N+'; older ones are counted). At '+SCAR_M_NAME+' deaths, Death Knows Your Name: +'+SCAR_NAME_HP+'% max HP for good.');
+}
+// ===== R29: the crypt beneath (game-crypt.js) =====
+function cryptHTML(){
+  if(!CRYPT_ON||S.mode!=='town'||!cryptOpen()) return ''; const C=S.crypt||{rooms:[{t:'treasure',tr:[]}],share:.1,next:S.day+CR_GAP[1]}, sel=Math.min(C.rooms.length-1,Math.max(0,ui.crSel|0)), R=C.rooms[sel], L=(C.log||[])[0];
+  let h='<section class="win crypt-w" aria-labelledby="h-crypt"><h2 class="win-h" id="h-crypt">The crypt beneath<span class="fold-sum">'+C.rooms.length+'/'+cryptCap()+' rooms &middot; '+(C.won|0)+' raids repelled</span></h2>'
+   +brief('crypt','Tomb robbers come for the treasure room every few nights, never on a siege night. Lay out the rooms, post Reserve minions (three a room) and set traps (two a room). The raid plays out on its own; posted minions never shatter, but one that falls is out for a day.');
+  if(crTonight()) h+='<div class="siege-warn" role="status"><b>Tomb robbers come for your crypt tonight.</b> '+(crWatchWhy()?'<span class="u-sub">'+(S.crypt.watch===S.day?'You stand watch tonight.':crWatchWhy())+'</span>':'<button class="btn small" data-a="crwatch">Stand watch (a watch)</button>')+'</div>';
+  else h+='<p class="u-sub">Next raid: in about '+Math.max(1,C.next-S.day)+' day'+(C.next-S.day===1?'':'s')+'.</p>';
+  if(L) h+='<div class="note '+(L.won?'ok':'bad')+'"><i>Day '+L.day+'</i><span>'+crLine(L)+'</span></div>'+detl('crlog','The night, room by room',L.lines.map(x=>'<div class="u-sub">'+x+'</div>').join(''),'pit-log');
+  h+='<div class="crypt-map" role="list">'+C.rooms.map((x,i)=>'<button class="btn small crypt-room'+(i===sel?' primary':'')+'" role="listitem" data-a="crsel" data-k="'+i+'" title="'+CR_ROOM[x.t].d+'">'+(i+1)+'. '+CR_ROOM[x.t].name+' &middot; '+crPosts(i).length+'/'+CR_POST+' &middot; '+x.tr.length+'/'+CR_TRAPS+'</button>').join('<span aria-hidden="true">&rarr;</span>')+'</div>';
+  h+='<p class="group-h">'+(sel+1)+'. '+CR_ROOM[R.t].name+'</p><p class="u-sub">'+CR_ROOM[R.t].d+'</p>';
+  if(R.t!=='treasure') h+='<div class="btns">'+CR_TYPES.filter(t=>t!==R.t).map(t=>'<button class="btn small" data-a="crtype" data-k="'+sel+':'+t+'" title="'+CR_ROOM[t].d+'"'+(S.gold<CR_RETYPE?' disabled':'')+'>Make it a '+CR_ROOM[t].name+' &middot; '+CR_RETYPE+' gold</button>').join('')+'</div>';
+  h+='<p class="group-h">Posts</p><div class="items">'+crPosts(sel).map(m=>'<div class="tt-row"><div><h4>'+m.nick+'</h4><small>'+m.kind+' &middot; '+m.role+' &middot; level '+m.lvl+(m.crOut>=S.day?' &middot; out for the day':'')+'</small></div><div class="btns"><button class="btn small" data-a="crpost" data-k="'+m.uid+':-1">Take off</button></div></div>').join('')+'</div>';
+  if(crPosts(sel).length<CR_POST){ const free=(S.reserve||[]).filter(m=>crPostable(m)&&m.post==null).sort((a,b)=>mPower(b)-mPower(a)).slice(0,8);
+    h+=free.length?'<div class="btns">'+free.map(m=>'<button class="btn small" data-a="crpost" data-k="'+m.uid+':'+sel+'">Post '+m.nick+' ('+m.role+')</button>').join('')+'</div>':'<p class="u-sub">No free minions in the Reserve.</p>'; }
+  h+='<p class="group-h">Traps</p><div class="btns">'+R.tr.map(k=>'<button class="btn small warn" data-a="cruntrap" data-k="'+sel+':'+k+'" title="'+CR_TRAP[k].desc+'">'+CR_TRAP[k].name+' (take down)</button>').join('')
+   +Object.keys(CR_TRAP).filter(k=>!R.tr.includes(k)).map(k=>{ const w=crTrapWhy(sel,k); return '<button class="btn small" data-a="crtrap" data-k="'+sel+':'+k+'" title="'+CR_TRAP[k].desc+(w?' '+w:'')+'"'+(w?' disabled':'')+'>'+CR_TRAP[k].name+' &middot; '+CR_TRAP[k].g+' gold'+(CR_TRAP[k].d?', '+CR_TRAP[k].d+' dust':'')+'</button>'; }).join('')+'</div>';
+  if(C.rooms.length<cryptCap()) h+='<p class="group-h">Dig a room ('+crRoomG()+' gold)</p><div class="btns">'+CR_TYPES.map(t=>{ const w=crAddWhy(t); return '<button class="btn small" data-a="cradd" data-k="'+t+'" title="'+CR_ROOM[t].d+(w?' '+w:'')+'"'+(w?' disabled':'')+'>'+CR_ROOM[t].name+'</button>'; }).join('')+'</div>';
+  h+='<p class="group-h">The treasure room\'s share</p><div class="btns">'+CR_SHARES.map(v=>'<button class="btn small'+(C.share===v?' primary':'')+'" data-a="crshare" data-k="'+v+'">'+Math.round(v*100)+'% of your gold</button>').join('')+'<button class="btn small" data-a="crdef">Default layout</button></div>'
+   +'<p class="u-sub">A bigger share draws more gold from the robbers you repel, and loses more when they get through.</p></section>';
+  return h; }
+function cryptCxHTML(){
+  return cxP('The Crypt building\'s deeper levels open at Crypt level 1 on the Army tab: a chain of rooms you dig (the second costs '+CR_ROOM_G+' gold, each next one '+CR_ROOM_G+' more), up to three plus the Crypt\'s level (eight at level 5). The last room is always the treasure room. Each room takes up to '+CR_POST+' minions from the Reserve and '+CR_TRAPS+' traps.')
+   +'<p class="group-h">Rooms</p>'+cxList(Object.keys(CR_ROOM).map(k=>cxRow(CR_ROOM[k].name,CR_ROOM[k].d)))
+   +'<p class="group-h">Traps</p>'+cxList(Object.keys(CR_TRAP).map(k=>cxRow(CR_TRAP[k].name,CR_TRAP[k].g+' gold'+(CR_TRAP[k].d?' and '+CR_TRAP[k].d+' dust':'')+'. '+CR_TRAP[k].desc)))
+   +'<p class="group-h">Intruders</p>'+cxP('Every '+CR_GAP[0]+' to '+CR_GAP[1]+' days (every 4 to 6 when the town is Afraid or in Terror) a band comes at night for the treasure room, never on a siege night. They fight room by room; their wounds carry on. A lockbreaker disarms the first trap of each room.')
+   +cxList([cxRow(CR_BAND.robbers.name,'From the first room: thieves and a digger.'),cxRow(CR_BAND.hunters.name,'From three rooms: a scholar, sellswords and a lockbreaker.'),cxRow(CR_BAND.templars.name,'From siege tier 2: templars, a crusader and an exorcist who silences the spirit shrine.'),cxRow(CR_BAND.thieves.name,'From the rival\'s second chapter: they steal a body from the Reserve, not gold.'),cxRow(CR_BAND.delvers.name,'When you hold '+CR_DELVER_G+' gold or more (never in Terror): a named party of four. Their seals sell well and brew as parts, and they carry fine gear.')])
+   +'<p class="group-h">Outcomes</p>'+cxP('Repelled: the gold they carried (more for a bigger share), their trophies, a piece of gear, and one body may rise in your Reserve ('+Math.round(CR_RISE*100)+'%). Robbed: the treasure room\'s share of your gold (half to all of it) and a trap broken. Posted minions learn from every raid and never shatter; one that falls is out for a day. Stand watch (a watch, on the night they come) and you fight in the treasure room yourself.');
+}
+// ===== R30: necromantic research (game-research.js) =====
+function researchHTML(){
+  if(!RESEARCH_ON||!(S.rp||S.research||bl('library')>=1)) return ''; const n=RS_IDS.filter(rsHas).length;
+  let h='<section class="win rs-w" aria-labelledby="h-rs"><h2 class="win-h" id="h-rs">Research<span class="fold-sum">'+(S.rp|0)+' points &middot; '+n+'/'+RS_IDS.length+' nodes</span></h2>'
+   +brief('rs','Research points come from study at the Library, bestiary pages reaching Ledgered, torn pages, apprentices\' study, a boss kind\'s second phase seen and secret masters slain. Each node ties two systems; a node needs two of the tier below in its branch. Research is knowledge: it stays through New Game+.');
+  if(S.mode==='town'&&bl('library')>=1){ const w=rsStudyWhy(); h+='<div class="btns"><button class="btn small" data-a="rsstudy"'+(w?' disabled title="'+w+'"':'')+'>Study at the Library (a watch, +'+rsStudyRP()+' points)</button></div>'; }
+  for(const br in RS_BR){ h+='<p class="group-h">'+RS_BR[br].name+' &middot; '+rsN(br)+'/7</p><p class="u-sub">'+RS_BR[br].d+'</p><div class="items rs-tree">';
+    for(let t=1;t<=4;t++) h+='<div class="rs-tier">'+RS_IDS.filter(id=>RS_NODE[id].br===br&&RS_NODE[id].t===t).map(id=>{ const N=RS_NODE[id], got=rsHas(id), w=got?'':rsWhy(id);
+      return '<div class="tt-row rs-node'+(got?' got':'')+(N.cap?' cap':'')+'"><div><h4>'+N.name+(got?' <span class="ok">researched</span>':'')+'</h4><small>'+N.d+'</small><small class="dim">Ties '+N.ties[0]+' and '+N.ties[1]+'.</small></div>'
+       +(got?'':'<div class="btns"><button class="btn small" data-a="rslearn" data-k="'+id+'"'+(w?' disabled title="'+w+'"':'')+'>Research &middot; '+N.rp+'</button></div>')+'</div>'; }).join('')+'</div>';
+    h+='</div>'; }
+  return h+'</section>'; }
+function researchCxHTML(){
+  return cxP('Research points: a watch of study at the Library ('+RS_SRC.study+', +1 per Library level past '+RS_LIB_LV+'), a bestiary page reaching Ledgered ('+RS_SRC.ledger+'), a torn page found ('+RS_SRC.page+'), an apprentice\'s study task ('+RS_SRC.appr+'), a boss kind\'s second phase seen for the first time ('+RS_SRC.phase+'), a secret master slain ('+RS_SRC.secret+'). Four branches of seven nodes; a node needs two nodes of the tier below in its branch, and each branch ends in a capstone. Research stays through New Game+. The page is on the Skills tab.')
+   +Object.keys(RS_BR).map(br=>'<p class="group-h">'+RS_BR[br].name+'</p>'+cxList(RS_IDS.filter(id=>RS_NODE[id].br===br).map(id=>cxRow(RS_NODE[id].name,'Tier '+RS_NODE[id].t+', '+RS_NODE[id].rp+' points. '+RS_NODE[id].d+' Ties '+RS_NODE[id].ties[0]+' and '+RS_NODE[id].ties[1]+'.')))).join('');
 }
 // ===== R19 PR A: the Valley map view (Gates tab, "Valley map") =====
 // An SVG painting of the valley from VALLEY_NODES and VALLEY_ROADS (game-map.js): roads as dotted lines with their steps,
@@ -19758,7 +20288,7 @@ function townHTML(){
   if(ui.tab==='gear') return h+scarsHTML()+loadoutHTML()+bagHTML();
   if(ui.tab==='army') return h+armyTabHTML();
   if(ui.tab==='bes') return h+bestiaryHTML();
-  if(ui.tab==='skills') return h+skillsHTML();
+  if(ui.tab==='skills') return h+skillsHTML()+researchHTML();
   if(ui.tab==='market') return h+marketHTML();
   if(ui.tab==='town') return h+buildHTML();
   if(ui.tab==='tower') return h+towerHTML();
@@ -20124,7 +20654,7 @@ function armyView(list){
   return L;
 }
 const avBtn=(a,k,t,on)=>'<button class="btn small'+(on?' primary':'')+'" data-a="'+a+'" data-k="'+k+'" aria-pressed="'+on+'">'+t+'</button>';
-function armyTabHTML(){ return armySumHTML()+pitHTML()+charmsHTML()+markPickHTML()+specPickHTML()+bondsArmyHTML()+armyRaidHTML()+armyFilterHTML()+armyHTML(armyView)+quickGearHTML()+evoHTML(); }
+function armyTabHTML(){ return armySumHTML()+pitHTML()+cryptHTML()+charmsHTML()+markPickHTML()+specPickHTML()+bondsArmyHTML()+armyRaidHTML()+armyFilterHTML()+armyHTML(armyView)+quickGearHTML()+evoHTML(); }
 function armySumHTML(){
   const A=S.army, R=S.reserve||[], sum=(L,f)=>L.reduce((a,m)=>a+f(m),0), n=r=>A.filter(m=>m.role===r).length;
   const st=(l,v,t)=>'<div class="as-st"'+(t?' title="'+t+'"':'')+'><span class="u-tag">'+l+'</span><b class="num">'+v+'</b></div>';
@@ -20512,6 +21042,8 @@ const ACTIONS={
   pitbet:k=>{ ui.pitBet=+k; },
   pitex:k=>{ pitExBet(+k,Math.floor((S.gold||0)*([.05,.1].includes(ui.pitBet)?ui.pitBet:.05))); },
   pitdecl:()=>{ pitDecline(); },
+  rsstudy:()=>{ rsStudy(); }, rslearn:k=>{ rsLearn(k); },   /* R30 */
+  crsel:k=>{ ui.crSel=+k; }, cradd:k=>{ crAdd(k); }, crtype:k=>{ const [i,t]=String(k).split(':'); crRetype(+i,t); }, crpost:k=>{ const [u,i]=String(k).split(':'); crPost(+u,+i); }, crtrap:k=>{ const [i,t]=String(k).split(':'); crTrap(+i,t); }, cruntrap:k=>{ const [i,t]=String(k).split(':'); crUntrap(+i,t); }, crshare:k=>{ crShare(+k); }, crdef:()=>{ crDefault(); }, crwatch:()=>{ crWatch(); },   /* R29 */
   schl:k=>{ scarHeal(+k); }, scdp:k=>{ scarDeep(+k); }, scrt:k=>{ scarRit(+k); }, scrp:k=>{ scarReplace(+k); }, scfd:()=>{ scarFade(); },   /* R28 */
   pitgo:()=>{ const r=pitFight(ui.pitSel||[],ui.pitTac,Math.floor((S.gold||0)*([0,.05,.1].includes(ui.pitBet)?ui.pitBet:0))); if(r){ ui.pitSel=[]; ui.msg=null; } },
   pitrr:k=>{ const [u,t]=k.split('|'); const nt=pitReroll(+u,+t); if(nt) notify('A new trait from the Pit: '+TRAITS[nt].name+'.','ok'); },

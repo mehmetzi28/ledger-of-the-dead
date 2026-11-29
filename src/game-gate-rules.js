@@ -16,7 +16,7 @@ function giveAbility(e,id,faster){ for(const k of ['kit','kitIx','mvN','twist','
 function bossTurn(e){   // true if the boss spent its turn on its ability (or on gathering for it)
   if(!BOSS_ABIL[e.abil]) return false;
   const gap=mv=>Math.max(2,BOSS_ABIL[mv].every-(e.fast||0)-(omen()==='ashfall'?1:0));
-  if(e.charging){ const mv=e.move||e.abil; e.charging=false; e.move=null; BLOW={n:e.name,k:'sig',mv,w:1}; fireAbility(e,mv); BLOW=null; if(e.kit&&mv!=='sunder') nextMove(e); e.abilT=gap(mv); return true; }
+  if(e.charging){ const mv=e.move||e.abil; e.charging=false; e.move=null; BLOW={n:e.name,k:'sig',mv,w:1}; fireAbility(e,mv); rsDoctrineDone(); BLOW=null; if(e.kit&&mv!=='sunder') nextMove(e); e.abilT=gap(mv); return true; }
   if(--e.abilT>0) return false;
   const mv=sigMove(e), A=BOSS_ABIL[mv]; if(e.phase2&&!e.twist) e.alt=!e.alt;   // the second phase alternates with Sundering Blow
   if(A.warn||e.phase2){ e.charging=true; e.move=mv; if(mv==='block') blockTarget(e); if(mv==='edict'){ const m=edictTarget(e); log(e.name+' raises the Edict of Ash against '+(m?m.nick:'no one')+'!','bad'); } log(e.name+' gathers itself for '+A.name+'! '+A.desc,'bad'); sfx('warn'); fxe('charge',e); return true; }

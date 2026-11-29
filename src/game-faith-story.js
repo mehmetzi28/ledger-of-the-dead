@@ -1,5 +1,5 @@
 // ===== FAITH: see game-pantheon.js (R8) =====
-const xb=k=>titleB(k)+(k==='goldp'?titleColB():0)+setB(k)+usetB(k)+faithB(k)+skB(k)+heirB(k)+wispB(k)+scarB(k);   /* scars (game-scars.js) */   /* wisps (game-spirit.js); the heir and the Mentor (game-appr.js) */   // the worn title, the title collection (gold only), gate sets, unique sets, faith and the small passive skills
+const xb=k=>titleB(k)+(k==='goldp'?titleColB():0)+setB(k)+usetB(k)+faithB(k)+skB(k)+heirB(k)+wispB(k)+scarB(k)+rsB(k);   /* research (game-research.js) */   /* scars (game-scars.js) */   /* wisps (game-spirit.js); the heir and the Mentor (game-appr.js) */   // the worn title, the title collection (gold only), gate sets, unique sets, faith and the small passive skills
 
 // ===== SKILL UPGRADES =====
 // At rank 3 each skill offers a choice of two upgrades. Forgetting your skills lets you choose again.
@@ -192,7 +192,7 @@ const PAGE_CHANCE={boss:.35,warden:.5,elite:.04,coffer:.2,secret:1};
 const nextPage=()=>{ const n=S.pages||0; return n<LORE_PAGES.length&&S.player.lvl>=PAGE_LV(n)&&(!abbeyPage(n)||!!(S.run&&S.run.di===ABBEY&&!S.run.tw&&!S.run.rift&&!S.run.siege&&!S.run.trial))?n:-1; };   // the last three pages lie only in Vane Abbey
 function findPage(src,r){
   const n=nextPage(); if(n<0||!(Math.random()<(PAGE_CHANCE[src]||0))) return false;
-  S.pages=n+1; tally('pages'); const P0=LORE_PAGES[n], m='You find a torn page of the Ledger ('+(n+1)+'/'+LORE_PAGES.length+'): "'+P0.t+'". Read it on the Lore page (Ledger tab).';
+  S.pages=n+1; tally('pages'); rsGain(RS_SRC.page,'a page'); const P0=LORE_PAGES[n], m='You find a torn page of the Ledger ('+(n+1)+'/'+LORE_PAGES.length+'): "'+P0.t+'". Read it on the Lore page (Ledger tab).';
   if(r&&r.events) r.events.push({m,c:'story'}); else notify(m,'story'); moment('Torn page '+(n+1)+'/'+LORE_PAGES.length,'gold'); return true;
 }
 function unlockStory(id,r){

@@ -100,3 +100,25 @@ mirror late; stand watch only when the band is delvers.
 
 - **A second game inside the game**: the layout is small (3-8 rooms) and auto-resolves; a default layout button exists.
 - **Robbery feels like a tax**: the treasure room holds only a share; robbers are repelled most of the time.
+
+## As built
+
+- **One PR** with both halves (layout, rooms, posts, traps, robbers and hunters; templars, thieves, delvers, standing
+  watch, the replay), `src/game-crypt.js`, a section of the Army tab beside the Pit.
+- **Layout**: a chain (no branches): you dig rooms before the treasure room, which is there from the start. Cap 3 + the
+  Crypt's level. Costs 2,000 x the room's number; retyping 500 gold.
+- **The night** is resolved in `endDay` after the siege check, so a siege night always wins and the raid waits for the
+  next quiet night. Seeded dice (`trialRng`), no Math.random in the fight; the gear drop uses the normal tables.
+- **Intruders** are gate kinds under human titles (a Grave Robber is a Shiv Cutpurse), so their trophies and bodies are
+  ordinary ones; stats at your highest open gate's rank and your level, times the band's power (robbers .8, hunters
+  .95, templars 1.05, thieves .95, delvers 1.35 and elite).
+- **Rewards**: gold scaled by the treasure share; trophies of the fallen; one item (Epic-leaning for delvers); 60% one
+  body joins the Reserve (the spec's "+10% raise" is folded in); delvers drop seals (`d:Paladin`... value 300, brewing
+  parts by role). Delver *gear* to forge is not built.
+- **The replay** is the night's log, room by room, on the crypt page (not the battle stage).
+- **Not built**: drag-and-drop editing (buttons), the dread rule "more robbers" beyond a shorter gap.
+- **Titles** (280): *Dungeon Keeper*, *Nothing Taken*, *Adventurer's End*, *Eight Rooms*, *Mirror of Names*, *Home Ground*.
+- **Tests**: `tests/groups/98-crypt.js` (7 tests); 1062 in all.
+- **Bot**: digs while it holds four times the next room's price (stair, hall, vault, maze...), posts its Reserve by role
+  every day, sets spikes and gas when it holds eight times their price, a mirror in the treasure room late, and stands
+  watch for delvers.

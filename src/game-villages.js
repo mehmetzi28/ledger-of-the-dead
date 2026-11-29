@@ -114,7 +114,7 @@ function vilAct(id,k){   // walk there and take the choice; returns a line, '' f
   if(k==='tribute'){ const c=VIL_TRIB*priceK(); S.gold-=c; x.td=S.day; tally('tribute'); stand(v,VIL_TRIB_ST,'tribute'); m='You pay '+V.name+' a tribute of '+c+' gold. They take it, and remember it.'; }
   if(k==='worker'){ const M=S.map, b=M.bodies.shift(); m='You send '+cleanText(b.c.name)+' to Greyhollow to work the seams. '+favDone(v); }
   if(m===null) return null; vilMet(v);
-  if(['salt','draught','ore','charm','relic','incense'].includes(k)){ stand(v,VIL_TRADE); tally('vilTrade'); }
+  if(['salt','draught','ore','charm','relic','incense'].includes(k)){ stand(v,VIL_TRADE*rsTrade()); tally('vilTrade'); }
   notify(m,'ok'); return m;
 }
 const vilMet=v=>{ if(!vilGone(v)) unlockStory('vil_'+v+'1'); };   // first dealings: the village's first passage

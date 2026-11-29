@@ -257,5 +257,11 @@ link between existing ones)
   Records page with milestones at 10, 25 and 50 deaths.
 - **G38. The player never defends a dungeon.** Sieges are fixed battles at the walls; the town's treasure is never at
   risk in a way the player designs against. (Town, Reserve, economy.) R29.
+  **Closed by R29**: the crypt beneath, a chain of up to eight rooms under the town with posted Reserve minions and
+  traps; tomb robbers, relic hunters, templars, the rival's thieves and delver heroes come every few nights for the
+  treasure room's share of your gold, never on a siege night; the hero can stand watch.
 - **G39. No long project that ties systems.** Progress is split across a dozen places; nothing lets the player pay one
   system's resource to improve another's rules. (Meta, Library, every system.) R30.
+  **Closed by R30**: necromantic research, research points from study, Ledgered pages, torn pages, apprentices, second
+  phases and secret masters; four branches of seven nodes, each node a small rule tying two systems, kept through New
+  Game+.

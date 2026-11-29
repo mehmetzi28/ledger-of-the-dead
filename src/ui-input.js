@@ -94,6 +94,8 @@ const ACTIONS={
   pitbet:k=>{ ui.pitBet=+k; },
   pitex:k=>{ pitExBet(+k,Math.floor((S.gold||0)*([.05,.1].includes(ui.pitBet)?ui.pitBet:.05))); },
   pitdecl:()=>{ pitDecline(); },
+  rsstudy:()=>{ rsStudy(); }, rslearn:k=>{ rsLearn(k); },   /* R30 */
+  crsel:k=>{ ui.crSel=+k; }, cradd:k=>{ crAdd(k); }, crtype:k=>{ const [i,t]=String(k).split(':'); crRetype(+i,t); }, crpost:k=>{ const [u,i]=String(k).split(':'); crPost(+u,+i); }, crtrap:k=>{ const [i,t]=String(k).split(':'); crTrap(+i,t); }, cruntrap:k=>{ const [i,t]=String(k).split(':'); crUntrap(+i,t); }, crshare:k=>{ crShare(+k); }, crdef:()=>{ crDefault(); }, crwatch:()=>{ crWatch(); },   /* R29 */
   schl:k=>{ scarHeal(+k); }, scdp:k=>{ scarDeep(+k); }, scrt:k=>{ scarRit(+k); }, scrp:k=>{ scarReplace(+k); }, scfd:()=>{ scarFade(); },   /* R28 */
   pitgo:()=>{ const r=pitFight(ui.pitSel||[],ui.pitTac,Math.floor((S.gold||0)*([0,.05,.1].includes(ui.pitBet)?ui.pitBet:0))); if(r){ ui.pitSel=[]; ui.msg=null; } },
   pitrr:k=>{ const [u,t]=k.split('|'); const nt=pitReroll(+u,+t); if(nt) notify('A new trait from the Pit: '+TRAITS[nt].name+'.','ok'); },

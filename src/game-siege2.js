@@ -165,8 +165,9 @@ const SIEGE_ARC=[
   {t:5,name:'The last crusade',m:'Every bell in the valley rings at once. The Grand Inquisitor has come himself, with every Templar the Church could spare. This is not a siege. It is a Purge, and it means to end at your door.'}
 ];
 const worksOwn=k=>!!(sg().works&&sg().works[k]);
-const workCan=k=>!!WORKS[k]&&S.mode==='town'&&siegeOpen()&&!worksOwn(k)&&S.gold>=WORKS[k].g&&(S.dust||0)>=WORKS[k].d;
-function buildWork(k){ if(!workCan(k)) return false; const W=WORKS[k]; S.gold-=W.g; S.dust=(S.dust||0)-W.d; const g=sg(), w={}; for(const id of WORK_IDS) if((g.works&&g.works[id])||id===k) w[id]=1; g.works=w;   /* in WORK_IDS order, as a save loads it */ tally('works'); sfx('level'); return true; }
+const workG=k=>Math.round(WORKS[k].g*rsWorks());   /* Siegecraft (game-research.js) */
+const workCan=k=>!!WORKS[k]&&S.mode==='town'&&siegeOpen()&&!worksOwn(k)&&S.gold>=workG(k)&&(S.dust||0)>=WORKS[k].d;
+function buildWork(k){ if(!workCan(k)) return false; const W=WORKS[k]; S.gold-=workG(k); S.dust=(S.dust||0)-W.d; const g=sg(), w={}; for(const id of WORK_IDS) if((g.works&&g.works[id])||id===k) w[id]=1; g.works=w;   /* in WORK_IDS order, as a save loads it */ tally('works'); sfx('level'); return true; }
 const siegePeace=()=>!!S&&!!sg().peace&&S.day<sg().peace.until;
 const purgeDue=()=>!!S&&!!sg().pd;
 function worksWave(list,r){   // townSiegeWave: the works, then the Ward stones reset for the wave
