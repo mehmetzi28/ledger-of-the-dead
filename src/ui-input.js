@@ -84,6 +84,7 @@ const ACTIONS={
   apset:k=>{ const [i,t,x]=k.split('|'); if(apprSet(+i,t,t==='farm'?{di:+x}:t==='study'?{kind:x}:{})) ui.apsel=null; },
   apord:k=>{ const [i,p]=k.split('|'); if(apprOrdain(+i,p)) ui.msg={mk:1,m:apprL()[+i].n+' is ordained.',c:'ok'}; },
   apheir:k=>{ apprHeirPick(+k); ui.confirm=null; },
+  wxcall:()=>{ if(wxCall()) ui.msg={mk:1,m:'Tomorrow\'s sky is called.',c:'ok'}; },
   apsel:k=>{ ui.apsel=ui.apsel===k?null:k; },
   apgive:k=>{ const [i,u]=k.split('|'); const m=findMinion(+u); if(m&&apprGive(+i,+u)){ ui.apsel=null; ui.msg={mk:1,m:m.nick+' now follows '+apprL()[+i].n+'.',c:'ok'}; } },
   aptake:k=>{ const [i,u]=k.split('|'); if(!apprTake(+i,+u)) ui.msg={mk:1,m:'Your army and the Reserve are full.',c:'bad'}; },

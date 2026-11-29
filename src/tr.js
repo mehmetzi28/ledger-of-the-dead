@@ -4476,3 +4476,27 @@ TR_RX.unshift([/^(Careful|Ambitious|Devout|Cruel|Bookish) heir$/,"{t1} varis"],
 TR_RX.unshift([/^Today: (Thaw|High Sun|Harvest|Long Dark), day (\d+) of (\d+)$/,"Bugün: {t1}, $3 günün $2. günü"],
  [/^(Thaw|High Sun|Harvest|Long Dark) begins$/,"{t1} başlıyor"],[/^The sky: (.+)$/,"Gökyüzü: {t1}"],[/^Tomorrow: (Clear|Rain|Fog|Heat|Storm|Snow|Blood rain)$/,"Yarın: {t1}"],
  [/^Lightning strikes (.+) for (\d+)\.?$/,"Yıldırım $1 üzerine $2 hasarla çarpıyor."]);
+// R25 PR B: festivals, seasonal foes, the gods' seasons
+[["Festivals","Bayramlar"],["Seasonal foes","Mevsimlik düşmanlar"],["The gods' seasons","Tanrıların mevsimleri"],
+ ["Planting Day","Ekim Günü"],["Favors done today count double with the villages.","Bugün yapılan iyilikler köylerde iki kat sayılır."],
+ ["Midsummer Pyres","Yaz Ortası Ateşleri"],["A siege this week comes a tier lower and pays half.","Bu haftaki kuşatma bir kademe aşağıdan gelir ve yarısını öder."],
+ ["The Reaping","Biçim"],["A village at +30 or better sends you a farmhand's body at dawn.","+30 ya da daha iyi durumdaki bir köy şafakta sana bir tarım işçisinin bedenini gönderir."],
+ ["Night of Names","İsimler Gecesi"],["Honoring a name at the Memorial today keeps your army Remembered for a week.","Bugün Anıt'ta bir ismi onurlandırmak ordunu bir hafta boyunca Hatırlanan tutar."],
+ ["The living keep a festival on day 13 of every season.","Yaşayanlar her mevsimin 13. gününde bir bayram tutar."],
+ ["In their season one foe in five in some gates comes as a variant that resists one more type by 25%. In the Harvest one gate room in eight may hold a Scarecrow-thing: an elite, tougher, weak to fire.","Kendi mevsimlerinde bazı kapılarda her beş düşmandan biri, bir türe daha %25 dirençli bir çeşit olarak gelir. Hasat'ta her sekiz kapı odasından birinde bir Korkuluk-şey olabilir: seçkin, daha dayanıklı, ateşe zayıf."],
+ ["Mud-born","Çamur Doğumlu"],["Sun-scorched","Güneş Yanığı"],["Frost-wight","Ayaz Hortlağı"],["Scarecrow-thing","Korkuluk-şey"],
+ ["Resists physical.","Fiziksele dirençli."],["Resists fire.","Ateşe dirençli."],["Resists frost.","Ayaza dirençli."],
+ ["Each god likes a season: deeds count 25% more in it (Ulm's Harvest +50%). Morrow: the Thaw. The Choir: the High Sun. Ulm: the Harvest. Vesh: the Long Dark. At rank 5 Vesh can call snow and Morrow clear skies for tomorrow, once a week. Snow freezes the Oil cauldron.",
+  "Her tanrı bir mevsimi sever: o mevsimde iyilikler %25 daha fazla sayılır (Ulm'un Hasat'ı +%50). Morrow: Çözülme. Koro: Yüksek Güneş. Ulm: Hasat. Vesh: Uzun Karanlık. Rütbe 5'te Vesh kar, Morrow da açık gökyüzü çağırabilir, haftada bir kez yarın için. Kar Yağ kazanını dondurur."],
+ ["Call snow skies for tomorrow","Yarın için karlı gökyüzü çağır"],["Call clear skies for tomorrow","Yarın için açık gökyüzü çağır"],["Vesh or Morrow at rank 5.","Rütbe 5'te Vesh ya da Morrow."],["Once a week.","Haftada bir kez."],["Tomorrow's sky is called.","Yarının gökyüzü çağrıldı."],
+ ["Honor a name at the Memorial on the Night of Names.","İsimler Gecesi'nde Anıt'ta bir ismi onurlandır."],
+ ["The thaw","Çözülme"],["High sun","Yüksek güneş"],["The harvest","Hasat"],["The first snow","İlk kar"],
+ ["The ice let go of the river in the night with a sound like a door. By morning the graves were soft again, and the dead you had not raised yet lay a little closer to the surface, as if they had heard you were looking for them.","Buz gece nehri bir kapı sesiyle bıraktı. Sabaha mezarlar yeniden yumuşamıştı ve henüz diriltmediğin ölüler, onları aradığını duymuşçasına yüzeye biraz daha yakın yatıyordu."],
+ ["The days stretched until the Ledger's ink would not dry in the heat. The living worked their fields at dawn and dusk and slept through noon, and your dead stood in the shade of the walls and did not complain.","Günler, Defter'in mürekkebi sıcakta kurumayana dek uzadı. Yaşayanlar tarlalarını şafakta ve alacakaranlıkta işledi, öğleni uyuyarak geçirdi; ölülerin ise surların gölgesinde durdu ve şikâyet etmedi."],
+ ["Every farm in the valley is cutting and stacking now, and every field has a scarecrow. Some of the scarecrows were not there last week. The villages leave a sheaf at the crossroads for whatever walks at night, and this year they leave one for you.","Vadideki her çiftlik şimdi biçiyor ve yığıyor, her tarlada bir korkuluk var. Korkulukların bazıları geçen hafta orada değildi. Köyler gece yürüyen her şey için kavşağa bir demet bırakır; bu yıl bir tane de senin için bırakıyorlar."],
+ ["The first snow fell on the necropolis without a sound. It settled on your dead and did not melt, and for a whole morning the valley was so quiet you could hear the Ledger's pages turning on their own.","İlk kar nekropole sessizce düştü. Ölülerinin üstüne yerleşti ve erimedi; koca bir sabah boyunca vadi o kadar sessizdi ki Defter'in sayfalarının kendi kendine döndüğünü duyabiliyordun."]
+].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
+TR_RX.unshift([/^Today is (Planting Day|Midsummer Pyres|The Reaping|Night of Names)$/,"Bugün {t1}"],
+ [/^(Mud-born|Sun-scorched|Frost-wight) (.+)$/,"{t1} $2"],
+ [/^The Reaping: (.+) sends you one of its own, laid out in a cart\. The body waits in your Embalmery\.?$/,"Biçim: $1 kendi insanlarından birini bir arabada sana gönderiyor. Beden Mumyahane'nde bekliyor."],
+ [/^(Vesh|Morrow) answers: tomorrow will be (snow|clear)\.?$/,"$1 cevap veriyor: yarın {t2} olacak."]);

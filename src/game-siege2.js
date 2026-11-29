@@ -59,7 +59,7 @@ Object.assign(PHASE_LINES,{'The Grand Inquisitor':'Templars, to me! I absolve yo
 // ----- the tier
 const stierRaw=()=>{ const t=sg().tier; return Number.isInteger(t)&&t>=1&&t<=STIER_MAX?t:1; };
 const stierShift=()=>{ const b=dreadBand().id; return b==='calm'?-1:b==='terror'?1:0; };
-const siegeTier=()=>!STIERS_ON?1:sg().pd?STIER_MAX:clamp(stierRaw()+stierShift(),1,STIER_MAX);   /* the Purge: tier 5 whatever the dread */   // the tier tonight's siege is fought at
+const siegeTier=()=>!STIERS_ON?1:sg().pd?STIER_MAX:clamp(stierRaw()+stierShift()+wxPyresTier(),1,STIER_MAX);   /* Midsummer Pyres (game-wx.js) */   /* the Purge: tier 5 whatever the dread */   // the tier tonight's siege is fought at
 const runTier=()=>S.run&&S.run.siege&&S.run.tier?S.run.tier:1;
 const siegeRooms=t=>{ t=t||siegeTier(); return t<=1?SIEGE_WAVES:STIER_WAVES[t-1].length; };
 const siegeBossName=t=>SIEGE_BOSSES[STIER_BOSS[(t||runTier())-1]]||SIEGE_BOSS;
@@ -172,7 +172,7 @@ const purgeDue=()=>!!S&&!!sg().pd;
 function worksWave(list,r){   // townSiegeWave: the works, then the Ward stones reset for the wave
   const front=e=>rowOf(e)==='f';
   if(r.room===0&&worksOwn('caltrops')) list.forEach(e=>addDot(e,'bleed',Math.max(1,Math.round(e.maxHp*CALTROP_K)),3));
-  if(r.room===0&&worksOwn('oil')) list.filter(front).forEach(e=>{ e.hp=Math.max(1,e.hp-Math.round(e.maxHp*OIL_K*(1-foeRes(e,'fire')))); });
+  if(r.room===0&&worksOwn('oil')&&wxOil()) list.filter(front).forEach(e=>{ e.hp=Math.max(1,e.hp-Math.round(e.maxHp*OIL_K*(1-foeRes(e,'fire')))); });
   if(worksOwn('palisade')) S.army.filter(m=>m.hp>0&&rowOf(m)==='f').forEach(m=>{ m.mw=Math.max(m.mw||0,Math.round(m.maxHp*PALISADE_K)); });
   if(r.room>0&&worksOwn('catapult')&&r.fallen&&r.fallen.length){ const c=r.fallen.pop(); list.forEach(e=>{ e.hp=Math.max(1,e.hp-Math.round(e.maxHp*CATAPULT_K)); }); log('The Corpse catapult flings '+withArticle(c.base||c.name)+' back over the wall.','ok'); }
   r.wsU=0;

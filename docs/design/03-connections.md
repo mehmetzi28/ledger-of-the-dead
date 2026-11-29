@@ -236,10 +236,11 @@ link between existing ones)
   writing the book can pass to an ordained apprentice at New Game+, with the old keeper as the Mentor (PR B).
 - **G34. The year is flat.** 100 days with no seasons; omens are the only daily variation and are unconnected to time.
   (Calendar, omens, garden, map.) R25.
-  **Partly closed by R25 PR A**: four seasons of 25 days and a weather a day (seven kinds), each a small rule of the
-  day (damage types, intents, doors, burns and freezes, crits and raising, travel, the Ford, the garden and the
-  Embalmery, Ulm's deeds); tomorrow's sky with the Bell Tower or a god. Festivals, seasonal foes and the gods'
-  seasons come with PR B.
+  **Closed by R25**: four seasons of 25 days and a weather a day (seven kinds), each a small rule of the day (damage
+  types, intents, doors, burns and freezes, crits and raising, travel, the Ford, the garden and the Embalmery, Ulm's
+  deeds); tomorrow's sky with the Bell Tower or a god (PR A). Festivals on day 13 (villages, sieges, the Embalmery,
+  the Memorial), seasonal foe variants and the Scarecrow-thing, each god's season and Vesh's and Morrow's weather
+  calls, snow freezing the Oil cauldron, the seasons' passages (PR B).
 - **G35. A failed raise is a dead end.** The body is gone; Souls exist only inside a run. (Raising, Souls, gear.) R26.
 - **G36. Minions are never tested on their own.** The Reserve and the army's builds have no stage of their own. (Army,
   Reserve, commands.) R27.

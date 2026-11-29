@@ -371,6 +371,7 @@ function omenCallHTML(id){   // the Pantheon: tomorrow's omen, the calls and the
   if(id==='dis') b='<button class="btn small" data-a="gcall"'+(canCall()?'':' disabled')+'>'+(profCall()?'Call a random omen &middot; free this week':'Your free call returns in '+(7-(S.day-S.faith.pc))+' days')+'</button>';
   else b=godOmens(id).map(o=>'<button class="btn small" data-a="gcall" data-k="'+o+'"'+(canCall(o)?'':' disabled')+'>Call '+OMENS[o].name+' &middot; '+cost+'</button>').join(' ')
     +(f.id?' <button class="btn small" data-a="gward"'+(canWard()?'':' disabled')+'>Ward it off &middot; '+CALL_COST+' devotion</button>':'');
+  if(WX_ON&&WX_CALLS[id]){ const w=wxCallWhy(); b+=' <button class="btn small" data-a="wxcall"'+(w?' disabled title="'+w+'"':'')+'>Call '+WEATHER[WX_CALLS[id]].name.toLowerCase()+' skies for tomorrow</button>'; }   /* the gods' weather (game-wx.js) */
   return ch+'<div class="u-sub omen-fc"><b>Tomorrow:</b> '+(f.id?'<b>'+OMENS[f.id].name+'</b> <span>'+OMENS[f.id].desc+'</span>':'<span>no omen</span>')+(f.ward?' <span>(You warded off '+OMENS[f.ward].name+'.)</span>':'')+(used?' <span class="dim">You have spoken to your god today.</span>':'')+'</div><div class="btns">'+b+'</div>';
 }
 function faithHTML(){
@@ -561,13 +562,16 @@ function gardenCxHTML(){
 }
 function wxChip(){   // the day bar: the season and today's weather (tomorrow's with the Bell Tower or a god)
   if(!WX_ON||!S) return ''; const s=seasonOf(S.day), w=wxNow(), t=wxSeen()?wxOf(S.day+1):null;
-  return '<span class="wx-chip wx-'+w+'" title="'+s.name+': '+s.d+' '+WEATHER[w].name+': '+WEATHER[w].d+(t?' Tomorrow: '+WEATHER[t].name+'.':'')+'">'+s.name+' &middot; '+WEATHER[w].name+'</span>';
+  return '<span class="wx-chip wx-'+w+'" title="'+s.name+': '+s.d+' '+WEATHER[w].name+': '+WEATHER[w].d+(t?' Tomorrow: '+WEATHER[t].name+'.':'')+'">'+s.name+' &middot; '+WEATHER[w].name+'</span>'+(seasonDay()===FEST_DAY?'<span class="wx-chip wx-fest" title="'+FESTS[s.id].d+'">'+FESTS[s.id].name+'</span>':'');
 }
 function wxCxHTML(){
   return '<p class="group-h">Seasons</p>'+cxP('The year has four seasons of '+SEASON_LEN+' days, starting again after day '+YEAR_LEN+'. Today: '+wxLine())
    +cxList(SEASONS.map(s=>cxRow(s.name,s.d)))
    +'<p class="group-h">Weather</p>'+cxP('Every day has weather from its season. It shows beside the day count; the Bell Tower or a god shows tomorrow\'s too. A storm never strikes the killing blow.')
-   +cxList(Object.keys(WEATHER).map(k=>cxRow(WEATHER[k].name,WEATHER[k].d,SEASONS.filter(s=>WX_TABLE[s.id][k]).map(s=>s.name).join(', '))));
+   +cxList(Object.keys(WEATHER).map(k=>cxRow(WEATHER[k].name,WEATHER[k].d,SEASONS.filter(s=>WX_TABLE[s.id][k]).map(s=>s.name).join(', '))))
+   +'<p class="group-h">Festivals</p>'+cxP('The living keep a festival on day '+FEST_DAY+' of every season.')+cxList(SEASONS.map(s=>cxRow(FESTS[s.id].name,FESTS[s.id].d,s.name)))
+   +'<p class="group-h">Seasonal foes</p>'+cxP('In their season one foe in five in some gates comes as a variant that resists one more type by '+Math.round(WX_VAR_RES*100)+'%. In the Harvest one gate room in eight may hold a Scarecrow-thing: an elite, tougher, weak to fire.')+cxList(Object.keys(WX_VARS).map(k=>cxRow(WX_VARS[k].pre,'Resists '+DTYPE[WX_VARS[k].res].name.toLowerCase()+'.',WX_VARS[k].gates.map(i=>DUNGEONS[i].name).join(', '))))
+   +'<p class="group-h">The gods\' seasons</p>'+cxP('Each god likes a season: deeds count '+Math.round((WX_GOD-1)*100)+'% more in it (Ulm\'s Harvest +'+Math.round((WX_ULM-1)*100)+'%). Morrow: the Thaw. The Choir: the High Sun. Ulm: the Harvest. Vesh: the Long Dark. At rank '+WX_CALL_RANK+' Vesh can call snow and Morrow clear skies for tomorrow, once a week. Snow freezes the Oil cauldron.');
 }
 function apprHTML(){   // the Library: apprentices, their armies and tasks
   if(!APPR_ON||!apprOpen()) return ''; const L=apprL(), c=S.apprCand, why=apprRecruitWhy(), sel=ui.apsel;

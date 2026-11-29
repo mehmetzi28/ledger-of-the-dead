@@ -560,6 +560,15 @@ HP, never killing); Snow (frost +15%, the Hoarfrost Lance's freeze +1 turn, walk
 and the weather (`wxChip`), tomorrow's with the Bell Tower or a god; the dawn notice names them. Titles *Four
 Seasons*, *Stormcaller*, *Snowbound*, *Blood Rain*. `WX_ON` is the bots' switch; the test runner turns it off
 except in `98-wx.js`.
+PR B: **festivals** on day 13 of each season: Planting Day (favors x2 standing), Midsummer Pyres (a siege in days 13-19
+of High Sun is a tier lower and pays half), The Reaping (a village at +30 sends a Farmhand body to the Embalmery at
+dawn), the Night of Names (an honor that day keeps the army Remembered 7 days). **Seasonal foes** (`wxVariants` in
+buildRoom, gate runs only): one in five of a room's foes in the season's gates (Mud-born in E/D, Thaw, +25% physical
+resist; Sun-scorched in C/A, High Sun, fire; Frost-wight in B/S, Long Dark, frost), and in the Harvest a room in
+eight holds a Scarecrow-thing (elite, 1.6x HP, 1.3x attack, weak to fire). **The gods' seasons**: +25% deeds in
+Morrow's Thaw, the Choir's High Sun, Vesh's Long Dark (Ulm's Harvest stays +50%); at rank 5 Vesh calls snow and Morrow
+clear skies for tomorrow, once a week (`S.wxCall`). Snow freezes the Oil cauldron. Four seasonal passages. Title
+*Night of Names*.
 
 **Vane Abbey, the seventh gate** (`ABBEY`=6, rank SS, src/game-abbey.js, R3 PR A). Its card shows once the Throne of Ash
 falls, as a sealed door with two key slots (`ABBEY_KEYS`): the deep route (Throne cleared, Tower floor `ABBEY_TOWER` 90,
