@@ -570,6 +570,21 @@ Morrow's Thaw, the Choir's High Sun, Vesh's Long Dark (Ulm's Harvest stays +50%)
 clear skies for tomorrow, once a week (`S.wxCall`). Snow freezes the Oil cauldron. Four seasonal passages. Title
 *Night of Names*.
 
+**Spirits and soulbinding** (R26 PR A, `src/game-spirit.js`): a body that fails its raise leaves a spirit of its kind
+40% of the time (60% an elite, always a boss), if the kind has a kit or is a boss (`spiritFrom`). Spirits ride in the
+run's Spirit Lantern (`r.lantern`, 6 places, 8 with the Altar at level 4) and bank at home into the Spirit Ledger
+(`S.spirits`, a pouch keyed by kind and gate); a run that falls loses its lantern unless you follow Vesh. At the Altar
+(Bone Market, Spirit Ledger) a spirit binds into a worn or carried weapon, armor or relic as its soul socket
+(`it.so={n,t,emp}`), one each; rebinding destroys the old spirit. Each of the 16 kits has a power by slot (`SOCK`: a
+rule such as the shield-bearer's room-start ward, the ambusher's first Strike +25%, the pack hunter's +2% a standing
+minion, the thorned armor's 8% reflect; or a stat line valued like a rolled line of the item's set); some slots have
+none. A boss's spirit binds its echo (a 10% chance on Strike for 60% of the blow again as shadow; 5% less damage taken;
+a Minion power line). Strength `soK`: 60% at gate E up to full at gate S, times the kind's mastery (Known x1.1,
+Mastered x1.25, Ledgered x1.5), times empowering. Unspent Souls at the end of a run (not one that falls) bank three to a
+Soul Essence (`S.essence`, `S.soulB`; the Choir counts each twice); essence empowers a socket, 5 steps of +10% for 3, 5,
+7, 9 and 11. Titles *Lantern Bearer*, *King in a Gem*, *Hoarder of Souls* (300 essence), *Bound Sixteen*. `SPIRIT_ON` is
+the bots' switch.
+
 **Vane Abbey, the seventh gate** (`ABBEY`=6, rank SS, src/game-abbey.js, R3 PR A). Its card shows once the Throne of Ash
 falls, as a sealed door with two key slots (`ABBEY_KEYS`): the deep route (Throne cleared, Tower floor `ABBEY_TOWER` 90,
 `ABBEY_PAGES` 20 torn pages) or the secret route (Throne cleared, all six secret masters slain). Either key opens it for

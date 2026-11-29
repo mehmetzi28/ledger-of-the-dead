@@ -100,12 +100,12 @@ function kitDeath(e){   // from checkDeaths, once per death
   for(const o of r.enemies) if(o!==e&&o.hp>0&&hasKit(o,'frenzy')) o.fz=(o.fz||0)+1;
   if(e.lt&&foeRes(e,e.lt)<0) tally('weakK');
 }
-function bomb(e){ const r=S.run; if(r.sweep) return; const d=Math.max(1,Math.round(e.atk*KIT_BOMB)); let n=0;
+function bomb(e){ const r=S.run; if(r.sweep) return; const d=Math.max(1,Math.round(e.atk*KIT_BOMB*soBomb())); let n=0;
   for(const a of S.army) if(a.hp>0&&rowOf(a)==='f'){ hurtAlly(a,d,'fire'); fxe('hurt',a,{fire:1}); n++; if(a.hp<=0) log(a.nick+' is down.','bad'); }
   log(e.name+' bursts in fire'+(n?' over your front row, '+d+' to each':', but no one stands in front')+'.','bad'); }
 function kitOnHit(e,tg){   // what a kit's hit leaves behind (foeOnHit): the log's tail
   let x='';
-  if(hasKit(e,'thief')&&tg.id==='p'){ const P=S.player, m=Math.min(P.mana,Math.round(pMana()*KIT_THIEF)); if(m>0){ P.mana-=m; x+=', '+m+' mana stolen'; } }
+  if(hasKit(e,'thief')&&tg.id==='p'){ const P=S.player, m=Math.min(P.mana,Math.round(pMana()*KIT_THIEF*soDrain())); if(m>0){ P.mana-=m; x+=', '+m+' mana stolen'; } }
   return x;
 }
 function kitHurt(e){ if(hasKit(e,'skirm')&&e.hp>0&&e.hp<e.maxHp*KIT_SKIRM&&!e.back){ e.back=1; fxe('kit',e,{k:'skirm'}); log(e.name+' steps back out of reach.','bad'); } }   // hurtFoe, after the damage

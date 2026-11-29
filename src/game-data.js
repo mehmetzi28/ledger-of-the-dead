@@ -243,8 +243,8 @@ function rollItem(id,atLeast){
   return out.length?out:null;
 }
 const baseStat=(it,d,k)=>{ const v=(d&&d.stats[k])||0; return v&&it&&it.aw&&d.uq&&!AWAKEN_FLAT[k]?Math.round(v*(1+AWAKEN_K*it.aw)):v; };   // an awakened unique's own stats (game-phases-town.js AWAKENING)
-const itStat=(it,k)=>{ const d=ITEM[it.id]; let n=baseStat(it,d,k); if(it.ro) for(const r of it.ro) if(r[0]===k) n+=r[1]; return n; };
-const itStats=it=>{ const d=ITEM[it.id], o={}; for(const k in d.stats) o[k]=baseStat(it,d,k); if(it.ro) for(const r of it.ro) o[r[0]]=(o[r[0]]||0)+r[1]; return o; };
+const itStat=(it,k)=>{ const d=ITEM[it.id]; let n=baseStat(it,d,k); if(it.ro) for(const r of it.ro) if(r[0]===k) n+=r[1]; if(it.so) n+=soStat(it,k); return n; };   /* a soul socket's stat line (game-spirit.js) */
+const itStats=it=>{ const d=ITEM[it.id], o={}; for(const k in d.stats) o[k]=baseStat(it,d,k); if(it.ro) for(const r of it.ro) o[r[0]]=(o[r[0]]||0)+r[1]; if(it.so) for(const k in ROLL_KEYS){ const v=soStat(it,k); if(v) o[k]=(o[k]||0)+v; } return o; };
 const G=k=>{ let n=0; if(S&&S.equip) for(const sl in S.equip){ const it=S.equip[sl]; if(it&&ITEM[it.id]) n+=itStat(it,k); } return n+xb(k); };   // gear plus the worn title
 const A=k=>S.player.stats[k]+G(k);
 const sk=id=>(S&&S.player&&S.player.skills&&S.player.skills[id])||0;   // learned rank of a skill (0 = not learned)
