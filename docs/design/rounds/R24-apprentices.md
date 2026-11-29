@@ -99,3 +99,32 @@ Farm gates with Careful apprentices; study with Bookish; keep loyalty above 50 w
 
 - **Idle-game feel**: tasks are a dawn choice with a report, not a timer; capped at three.
 - **Succession confuses save identity**: the save keeps the old hero's records under the Mentor's name.
+
+## As built
+
+### PR A: apprentices, tasks and loyalty
+- **Recruitment** (`src/game-appr.js`, `S.appr`, `S.apprCand`): the Library takes one at **level 2**, two at **level 4**
+  and three at level 5 once the abbey has fallen (the spec's levels 3 and 5 came at day ~98 for the bots, who rarely
+  build the Library past 2). 1500 / 6000 / 15000 gold. A candidate (name, origin, temperament) waits at the Library and
+  changes each week and after each recruit. An apprentice starts 10 levels under the hero, at 50 loyalty.
+- **Temperaments** as the spec; Ambitious keeps the haul's trophies and body one task in ten; Devout's deed is 2 points.
+- **Armies**: 2 minions, +1 every 10 levels, at most 5; given from the Reserve or the army (not constructs, thralls, the
+  knight, the wall, locked minions or a raid order), gear back to the bag; taken back to the army or Reserve. They go
+  through normalizeSave's army repair, tagged like the Reserve (`apprIn`/`apprOut`).
+- **Tasks** (stand until changed, resolve in closeDay0 before the garden's dawn): farm (a cleared gate 5+ levels under
+  the hero; half a raid night's gold, 2 trophies, a 30% chance of a body: into their army when there is room, else your
+  Embalmery), study (3 kills' worth through `studyFoe`, +1 every 10 levels; Bookish x2), tend (every plot one day older,
+  so it ripens and rots sooner), hold the walls (`apprAid` in beginSiege: the first apprentice whose roll holds clears
+  wave 1, like Miller's Ford), climb (Tower floors 30 under the best, from floor 40: gold and Tower trophies). Fights
+  use `raidOdds`/`expBase` with the apprentice as one more body (`mobStats` at their level); Bookish -15%. A lost fight
+  costs each minion a raid's 30% chance (Careful: one at most).
+- **Loyalty**: +2 a win, +8 holding the walls, +5 a minion given, +10 a daily gift (150 gold a level), -3 a loss, -5 a
+  fallen minion, -3 a minion taken back, -2 a refusal. At 0 they leave and take their army. Dismissal brings it home.
+- **Not yet**: Run an expedition (the War table's squads stay the hero's), ordination, the Devoted trait, defection
+  and succession (PR B).
+- **UI**: the Library card (candidate, each apprentice's loyalty bar, army, task buttons with odds, study picker, give
+  list, gift, dismissal in two presses, the last three dawn reports), the Codex's Apprentices and Tasks sections, the
+  tip. Turkish.
+- **Titles**: *Teacher*, *Three Students* (249 in all).
+- **Bots**: see 04-balance; `"off":["appr"]`.
+- **Tests**: `tests/groups/98-appr.js` (5 tests); 1021 in all.

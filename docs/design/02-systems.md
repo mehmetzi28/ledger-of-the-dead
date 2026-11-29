@@ -526,6 +526,19 @@ Blood Soil (3 mender trophies, it rises Warded), Moonlit Water (only on a Pale T
 trophies of another kind with a kit) makes it rise with that kit as an echo at 60% (`m.graft`). Titles *Green Thumb*,
 *Over-Ripe*, *Strange Fruit*.
 
+**Apprentices** (R24 PR A, `src/game-appr.js`, `S.appr`): the Library takes one at L2, two at L4 and three at L5 once
+the abbey has fallen (1500/6000/15000 gold); a new candidate comes each week (`S.apprCand`). Each has a temperament
+(Careful: one loss a task at most, 20% less pay; Ambitious: +25% pay, keeps the haul one task in ten; Devout: a deed for
+your god each task, refuses in Terror; Cruel: +30% to raise a body, +2 dread a task; Bookish: study x2, 15% weaker), a
+level (task XP, up to the hero's level - 2), loyalty 0-100 (from 50: +2 a win, -3 a loss, -5 a fallen minion, +5 a
+minion given, -3 taken back, +10 a daily gift; at 0 they leave with their army) and an army of 2 (+1 every 10 levels,
+at most 5) given from the Reserve or the army. The task stands until changed and resolves at dawn: farm a cleared gate
+5+ levels under the hero (half a raid night's gold, trophies, a 30% chance of a body for their army or the Embalmery),
+study a kind (3 kills' worth, more from level 10), tend the garden (every plot a day older), hold the walls (on a
+siege night they try to hold wave 1: `apprAid` in beginSiege), climb the Tower 30 floors under the best. Fights use
+the raid odds of their army plus themselves (a body of their level); a loss costs minions like a raid. Titles
+*Teacher*, *Three Students*.
+
 **Vane Abbey, the seventh gate** (`ABBEY`=6, rank SS, src/game-abbey.js, R3 PR A). Its card shows once the Throne of Ash
 falls, as a sealed door with two key slots (`ABBEY_KEYS`): the deep route (Throne cleared, Tower floor `ABBEY_TOWER` 90,
 `ABBEY_PAGES` 20 torn pages) or the secret route (Throne cleared, all six secret masters slain). Either key opens it for
