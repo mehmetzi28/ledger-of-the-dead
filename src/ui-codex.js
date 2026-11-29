@@ -109,7 +109,7 @@ function codexSection(k){
       +'<p class="group-h">The sixteen kits</p>'+cxList(KIT_IDS.map(K=>{ const w=who(K); return cxRow(KITS[K].name,KITS[K].rule+' Answer: '+KITS[K].ans+(w.length?' Carried by '+w.join(', ')+'.':'')); }))
       +'<p class="group-h">The Undone</p>'+cxP('A foe killed by damage of a type it was weak to leaves an Undone body (+'+CORPSE_CONDS.undone.raise+'% to raise). The minion keeps an echo of its kind\'s kit at 60% strength; a charm carries it at '+Math.round(CHARM_K*100)+'% of that (see Charms).')
       +cxList(Object.keys(ECHO).map(K=>cxRow(KITS[K].name+' echo',echoTxt(K))))
-      +'<p class="group-h">Charms</p>'+cxP('In town, '+CHARM_TROPHIES+' trophies of one kind you know (Known in the bestiary) and '+CHARM_GOLD+' gold a gate tier make a charm: it carries that kind\'s echo on any minion at '+Math.round(CHARM_K*100)+'% of an Undone body\'s, one charm each. Charms move freely in town and come back to the pouch when a minion leaves or shatters; fusion keeps the stronger one. A charm of a Ledgered kind is half again as strong.')
+      +spiritCxHTML()+'<p class="group-h">Charms</p>'+cxP('In town, '+CHARM_TROPHIES+' trophies of one kind you know (Known in the bestiary) and '+CHARM_GOLD+' gold a gate tier make a charm: it carries that kind\'s echo on any minion at '+Math.round(CHARM_K*100)+'% of an Undone body\'s, one charm each. Charms move freely in town and come back to the pouch when a minion leaves or shatters; fusion keeps the stronger one. A charm of a Ledgered kind is half again as strong.')
       +consCxHTML()+linesCxHTML()+gardenCxHTML()+apprCxHTML()
       +'<p class="group-h">Gear-bearer powers</p>'+cxP('A unique worn by a gear-bearer gives it its own version of the unique\'s power, at about '+Math.round(MF_K*100)+'%. Powers that mean nothing on a minion give +'+Math.round(MF_STAT*100)+'% HP and attack instead.')
       +cxList(Object.keys(MINION_FLAG).map(f=>cxRow(FLAGS[f].split(':')[0],MINION_FLAG[f])))
@@ -668,4 +668,33 @@ function siegeTiersCx(){
    +'<p class="group-h">The Inquisition</p>'+cxP('Reaching tier '+STIER_MAX+' makes the next siege the Purge: the Grand Inquisitor, five waves, every wall at once, whatever the dread. Break it and the Inquisition sues for peace: no siege for '+PEACE_DAYS+' days, the town falls Calm, and the Grand Inquisitor\'s heart goes to the Forge; the sieges restart at tier '+PURGE_RESET+'. Lose it and the tier falls to '+PURGE_RESET+'; the Purge comes again at tier '+STIER_MAX+'.')
    +cxList(SIEGE_ARC.filter(a=>(sg().arc|0)>=a.t-1).map(a=>cxRow(a.name,a.m,'Tier '+a.t)))+(sg().purge?cxP('Purges broken: '+sg().purge.won+'.'):'')
    +(STIERS_ON&&T_('sieges')?cxP('Your sieges stand at tier '+stierRaw()+(siegeTier()!==stierRaw()?' (tier '+siegeTier()+' with the town\'s dread)':'')+'.'):'');
+}
+// ----- R26: spirits and soulbinding (game-spirit.js)
+const soKitName=n=>spiritBoss(n)?'Boss':KITS[KIT_OF[n]]?KITS[KIT_OF[n]].name:'';
+function soPowTxt(n,slot,t){ const P=soPow(n,slot); if(!P) return ''; const K=soK({n,t,emp:0}); return P.st?STATL[P.st][0]+' line ('+(P.v>1?'x'+P.v+' ':'')+'a rolled line of the item\'s set at '+Math.round(K*100)+'%)':P.d(P.v*K); }
+function soLineHTML(it){ if(!it.so||!SPIRIT_ON) return ''; const e=it.so.emp|0;
+  return '<div class="i-so"><span class="so-gem'+(spiritBoss(it.so.n)?' boss':'')+'" aria-hidden="true"></span>Soul socket &middot; '+it.so.n+' ('+RANKS[it.so.t]+')'+(e?' &middot; empowered '+e+'/'+SO_EMP_MAX:'')+': <b>'+soDesc(it)+'</b></div>'; }
+function lanternHTML(){ if(!SPIRIT_ON||!S.run) return ''; const n=(S.run.lantern||[]).length; if(!n&&S.player.lvl<5) return '';
+  return '<span class="lantern" title="Spirits of failed raises ride here until you are home. A run that falls loses them.">Lantern '+n+'/'+lanternCap()+'</span>'; }
+function spiritsHTML(){
+  if(!SPIRIT_ON) return ''; const ks=Object.keys(S.spirits||{}).filter(k=>S.spirits[k]>0).sort(), sel=ks.includes(ui.spk)?ui.spk:null, alt=bl('altar')>0;
+  let h='<p class="group-h">Spirit Ledger &middot; '+(S.essence||0)+' Soul Essence</p>'+brief('spirits','A body that fails its raise leaves a spirit of its kind '+Math.round(SPIRIT_CH*100)+'% of the time ('+Math.round(SPIRIT_CH_ELITE*100)+'% an elite, always a boss), if its kind has a kit or is a boss. Spirits ride in the lantern ('+LANTERN+' places, '+(LANTERN+LANTERN_ALT)+' with the Altar at level '+LANTERN_ALT_LV+') and bank here when you come home; a run that falls loses them. At the Altar a spirit binds into a piece of gear as its soul socket: the kind\'s kit gives the power, by slot. Its strength grows with the spirit\'s gate and the kind\'s bestiary mastery (Ledgered x1.5). Rebinding destroys the old spirit. Every three Souls you did not spend in a run bank as one Soul Essence, which empowers a socket (+'+Math.round(SO_EMP*100)+'% a step, up to +'+Math.round(SO_EMP*SO_EMP_MAX*100)+'%).','q-note');
+  if(!alt) h+='<p class="q-note">Build the Altar to bind spirits.</p>';
+  if(!ks.length) h+='<p class="lede">No spirits yet. Failed raises leave them.</p>';
+  else h+='<div class="chips">'+ks.map(k=>{ const p=spiritParse(k); return '<button class="btn small'+(k===sel?' primary':'')+'" data-a="spk" data-k="'+k+'" aria-pressed="'+(k===sel)+'">'+p.n+' ('+RANKS[p.t]+') &times;'+S.spirits[k]+'</button>'; }).join('')+'</div>';
+  if(sel){ const p=spiritParse(sel);
+    h+='<div class="q-note">'+p.n+': '+(soKitName(p.n))+'. '+GEAR_SLOTS.map(sl=>'<b>'+SLOTS[sl]+'</b>: '+(soPowTxt(p.n,sl,p.t)||'no power')).join(' &middot; ')+'</div>';
+    const gear=GEAR_SLOTS.map(sl=>S.equip[sl]).filter(Boolean).concat(S.inv.filter(it=>ITEM[it.id]&&GEAR_SLOTS.includes(ITEM[it.id].slot)));
+    h+='<div class="items">'+gear.map(it=>{ const why=soBindWhy(sel,it), worn=GEAR_SLOTS.some(sl=>S.equip[sl]===it);
+      return '<div class="tt-row"><div><h4>'+ITEM[it.id].name+(worn?' <span class="u-tag">worn</span>':'')+'</h4><div class="u-sub">'+SLOTS[ITEM[it.id].slot]+(it.so?' &middot; holds '+it.so.n+'\'s spirit (rebinding destroys it)':'')+'</div></div><button class="btn small'+(why?'':' primary')+'" data-a="sobind" data-k="'+sel+'|'+it.u+'"'+(why?' disabled title="'+why+'"':'')+'>Bind</button></div>'; }).join('')+'</div>'; }
+  const so=GEAR_SLOTS.map(sl=>S.equip[sl]).filter(it=>it&&it.so).concat(S.inv.filter(it=>it.so));
+  if(so.length) h+='<p class="group-h">Soul sockets</p><div class="items">'+so.map(it=>{ const c=soEmpCost(it);
+    return '<div class="tt-row"><div><h4>'+ITEM[it.id].name+'</h4><div class="u-sub">'+soLineHTML(it)+'</div></div>'+(c==null?'<span class="u-tag ok">Fully empowered</span>':'<button class="btn small" data-a="soemp" data-k="'+it.u+'"'+((S.essence||0)<c?' disabled':'')+'>Empower &middot; '+c+' essence</button>')+'</div>'; }).join('')+'</div>';
+  return h;
+}
+function spiritCxHTML(){ if(!SPIRIT_ON) return '';
+  return '<p class="group-h">Spirits</p>'+cxP('A body that fails its raise leaves a spirit of its kind '+Math.round(SPIRIT_CH*100)+'% of the time, '+Math.round(SPIRIT_CH_ELITE*100)+'% for an elite and always for a boss (kinds with a kit, and bosses). They ride in the Spirit Lantern ('+LANTERN+' places, '+(LANTERN+LANTERN_ALT)+' with the Altar at level '+LANTERN_ALT_LV+') and bank in the Spirit Ledger (Bone Market, Spirit Ledger) when you come home. A run that falls loses its lantern, unless you follow Vesh.')
+   +'<p class="group-h">Soulbinding</p>'+cxP('At the Altar a spirit binds into a weapon, armor or relic as its soul socket, one each; rebinding destroys the old spirit. Strength: 60% from gate E up to full from gate S, times the kind\'s mastery (Known x1.1, Mastered x1.25, Ledgered x1.5), times its empowering. A boss\'s spirit binds its echo.')
+   +cxList(KIT_IDS.map(K=>cxRow(KITS[K].name,GEAR_SLOTS.map(sl=>{ const P=SOCK[K][SO_SL[sl]]; return SLOTS[sl]+': '+(!P?'none':P.st?STATL[P.st][0]+' line':P.d(P.v)); }).join(' · '))).concat([cxRow('A boss',GEAR_SLOTS.map(sl=>{ const P=SOCK_BOSS[SO_SL[sl]]; return SLOTS[sl]+': '+(P.st?STATL[P.st][0]+' line':P.d(P.v)); }).join(' · '))]))
+   +'<p class="group-h">Soul Essence</p>'+cxP('Souls left unspent when a run ends (not one that falls) bank toward Soul Essence: three Souls make one, and the Choir counts each Soul twice. Essence empowers a socket: '+SO_EMP_MAX+' steps of +'+Math.round(SO_EMP*100)+'%, costing 3, 5, 7, 9 and 11.');
 }

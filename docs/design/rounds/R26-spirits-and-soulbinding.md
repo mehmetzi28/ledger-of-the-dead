@@ -90,3 +90,28 @@ ultimate on boss runs.
 
 - **Another inventory to manage**: the Spirit Ledger is a pouch by kind (no item clutter); sockets are one per item.
 - **Ultimate vs banking feels bad**: essence is small; the ultimate stays the better use when the fight is close.
+
+## As built
+
+### PR A: spirits, the lantern, soul sockets and Soul Essence
+- **Spirits** (`src/game-spirit.js`): a failed raise leaves a spirit 40% (elite 60%, boss always) of kinds with a kit and
+  of bosses; the spirit roll is skipped when spirits are off. *Releasing* a body for a spirit is not built: there is no
+  release of an unraised body.
+- **The lantern**: 6 places, +2 with the Altar at level 4; a full lantern lets the spirit go. A run that falls loses the
+  lantern; Vesh keeps it (the spec's "Vesh preserves spirits").
+- **The Spirit Ledger**: a pouch keyed by kind and gate (`S.spirits={"Tunnel Rat|0":n}`): the spec's "by kind", with the
+  gate kept for the socket's strength.
+- **Sockets**: every kit has a power for each slot or none (shield-bearer weapon, ambusher and marker armor, thorned
+  weapon and relic, frenzy armor). Rules are hooks (`soV`); the rest are stat lines valued like a rolled line of the
+  item's set, so a socket grows with the gear. Boss spirits bind one echo for all bosses (a signature move per boss
+  was left out: 40 bosses). Strength: 60% at E to full at S, the kind's mastery (Known x1.1, Mastered x1.25, Ledgered
+  x1.5), empowering +10% a step to +50%.
+- **Soul Essence**: the first build banked one essence a Soul, ~12 a day for the bots (the spec wants 2-4); three
+  Souls now make one (`S.soulB` carries the rest), the Choir counting each twice. Empowering a socket fully costs 35.
+  *Hoarder of Souls* asks 300 (the spec's 500 is out of reach at that rate).
+- **UI**: the Spirit Ledger tab in the Bone Market (pouch, bind targets, sockets and empowering), the socket gem on
+  item cards, the lantern in battle, the kits Codex page's Spirits, Soulbinding and Soul Essence sections. Turkish.
+- **Titles** (261): *Lantern Bearer*, *King in a Gem*, *Hoarder of Souls*, *Bound Sixteen*.
+- **Tests**: `tests/groups/98-spirit.js` (7 tests); 1038 in all.
+- **Bot**: binds the best spirit per worn slot by a kit preference (boss and pack first) and empowers worn sockets.
+

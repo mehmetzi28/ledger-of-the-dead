@@ -1317,3 +1317,8 @@ body.cv-skin .win{border-color:#9a7a66;box-shadow:inset 0 0 0 2px rgba(154,122,1
 
 .wx-chip{font-size:.85em;opacity:.85;padding:0 .4em;border:1px solid rgba(255,255,255,.15);border-radius:3px;white-space:nowrap}.wx-rain,.wx-snow{color:#9ab8d0}.wx-heat{color:#d0a060}.wx-storm{color:#c0b0e0}.wx-fog{color:#a0a8a0}.wx-bloodrain{color:#c06060}
 .wx-fest{color:#e0c070;margin-left:.3em}
+/* R26: soul sockets and the lantern */
+.i-so{font-size:12px;margin-top:3px;color:var(--ok,#8fc79a)}
+.so-gem{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:radial-gradient(circle at 35% 35%,#d8f4ff,#4a9cc4 60%,#1d3f55);vertical-align:middle}
+.so-gem.boss{background:radial-gradient(circle at 35% 35%,#ffe9c2,#d08a2c 60%,#5a3412)}
+.lantern{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;border:1px solid currentColor;opacity:.85;margin:4px 0}

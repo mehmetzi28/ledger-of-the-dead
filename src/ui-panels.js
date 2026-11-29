@@ -37,7 +37,7 @@ function setLine(d){ if(d.tower||SET_NAMES[d.set]==null) return usetLine(d); con
 function itemCard(it,acts,cmp){
   const d=ITEM[it.id];
   return '<div class="item t'+d.tier+(d.uq?' f-uq':'')+(it.hf?' f-hf':'')+(it.rb?' f-rb':'')+(it.aw?' f-aw':'')+'">'+iico(d)+'<div class="i-body"><div class="i-top"><span class="i-name">'+d.name+'</span><span class="i-tag">'+TIERS[d.tier]+' &middot; '+SLOTS[d.slot]+(!d.uq&&!d.tower&&RANKS[d.set]?'<span class="sr"> &middot; gate '+RANKS[d.set]+' set</span>':'')+(d.tower?' &middot; <span class="i-floor">Hell Tower '+d.floor+'</span>':'')+(it.aw?' &middot; <span class="i-aw" title="'+AWAKEN_TXT+'">Awakened '+AWAKEN_RN[it.aw]+'</span>':'')+'</span></div>'
-   +'<div class="i-stats">'+statsHTML(d,it)+'</div>'+(it.rb&&RB_POW[it.rb.p]?'<div class="i-rb">Riftborn &middot; depth '+it.rb.d+' &middot; <b>'+RB_POW[it.rb.p].name+'</b>: '+rbDesc(it)+'</div>':'')+(it.hf?'<div class="i-hf">Heartforged from '+it.hf+(it.pw?' &middot; <b>'+HF_POW[it.pw].name+'</b>: '+HF_POW[it.pw].desc:'')+'</div>':'')+(d.flag?detl('fx'+d.flag,FLAGS[d.flag].split(':')[0],FLAGS[d.flag],'i-fx'):'')+setLine(d)+(cmp?cmpHTML(it):'')+'</div><div class="i-acts">'+(acts||'')+'</div></div>';
+   +'<div class="i-stats">'+statsHTML(d,it)+'</div>'+(it.rb&&RB_POW[it.rb.p]?'<div class="i-rb">Riftborn &middot; depth '+it.rb.d+' &middot; <b>'+RB_POW[it.rb.p].name+'</b>: '+rbDesc(it)+'</div>':'')+(it.hf?'<div class="i-hf">Heartforged from '+it.hf+(it.pw?' &middot; <b>'+HF_POW[it.pw].name+'</b>: '+HF_POW[it.pw].desc:'')+'</div>':'')+soLineHTML(it)+(d.flag?detl('fx'+d.flag,FLAGS[d.flag].split(':')[0],FLAGS[d.flag],'i-fx'):'')+setLine(d)+(cmp?cmpHTML(it):'')+'</div><div class="i-acts">'+(acts||'')+'</div></div>';
 }
 const lockBtn=it=>'<button class="btn small lockb'+(it.lk?' on':'')+'" data-a="lock" data-k="'+it.u+'" aria-pressed="'+!!it.lk+'" title="'+(it.lk?'Locked: never sold, salvaged or discarded. Press to unlock.':'Lock it so it is never sold, salvaged or discarded')+'">'+(it.lk?'Locked':'Lock')+'</button>';
 const reforgeBtn=it=>S.mode!=='town'?'':ITEM[it.id].uq?awakenBtn(it):'<button class="btn small" data-a="reforge" data-k="'+it.u+'"'+(S.gold<reforgeCost(it)?' disabled':'')+' title="Re-roll its bonus lines">Reforge &middot; '+gold(reforgeCost(it))+'</button>'+enchBtn(it)+attuneBtn(it);
@@ -439,7 +439,7 @@ function towerHTML(){
 }
 const COIN='<svg class="coin" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="currentColor"/><circle cx="8" cy="8" r="4.3" fill="none" stroke="#5a4420" stroke-width="1.1"/><path d="M8 5.2v5.6M6.4 6.6h3.2" stroke="#5a4420" stroke-width="1.1"/></svg>';
 const gold=n=>'<span class="gold-n">'+COIN+n.toLocaleString()+'</span>';
-const MK_SECS=[['buy','Buy'],['forge','Forge'],['brew','Brewing'],['altar','Altar and bag'],['sell','Sell'],['bm','Black market']];
+const MK_SECS=[['buy','Buy'],['forge','Forge'],['brew','Brewing'],['altar','Altar and bag'],['spirits','Spirit Ledger'],['sell','Sell'],['bm','Black market']];
 function marketHTML(){
   const P=S.player, stock=shopStock(), tk=Object.keys(S.trophies).sort((a,b)=>TROPHY[b].value-TROPHY[a].value||TROPHY[a].name.localeCompare(TROPHY[b].name));
   const tTotal=tk.reduce((a,k)=>a+S.trophies[k]*TROPHY[k].value,0), bagFull=S.inv.length>=bagMax();
@@ -477,6 +477,7 @@ function marketHTML(){
   }
   if(sec==='brew') h+=brewHTML();
   if(sec==='bm') h+=bmHTML(bagFull);
+  if(sec==='spirits') h+=spiritsHTML();   /* R26 (ui-codex.js) */
   if(sec==='altar'){
   // bone altar
   h+='<p class="group-h">Bone Altar</p>'+brief('altar','Pour gold on the altar to raise a minion one level at once. Minions still stop at your level + 2.','q-note');

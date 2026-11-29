@@ -1328,6 +1328,11 @@ body.cv-skin .win{border-color:#9a7a66;box-shadow:inset 0 0 0 2px rgba(154,122,1
 
 .wx-chip{font-size:.85em;opacity:.85;padding:0 .4em;border:1px solid rgba(255,255,255,.15);border-radius:3px;white-space:nowrap}.wx-rain,.wx-snow{color:#9ab8d0}.wx-heat{color:#d0a060}.wx-storm{color:#c0b0e0}.wx-fog{color:#a0a8a0}.wx-bloodrain{color:#c06060}
 .wx-fest{color:#e0c070;margin-left:.3em}
+/* R26: soul sockets and the lantern */
+.i-so{font-size:12px;margin-top:3px;color:var(--ok,#8fc79a)}
+.so-gem{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:radial-gradient(circle at 35% 35%,#d8f4ff,#4a9cc4 60%,#1d3f55);vertical-align:middle}
+.so-gem.boss{background:radial-gradient(circle at 35% 35%,#ffe9c2,#d08a2c 60%,#5a3412)}
+.lantern{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;border:1px solid currentColor;opacity:.85;margin:4px 0}
 </style>
 
 <canvas id="embers" aria-hidden="true"></canvas>
@@ -1614,8 +1619,8 @@ function rollItem(id,atLeast){
   return out.length?out:null;
 }
 const baseStat=(it,d,k)=>{ const v=(d&&d.stats[k])||0; return v&&it&&it.aw&&d.uq&&!AWAKEN_FLAT[k]?Math.round(v*(1+AWAKEN_K*it.aw)):v; };   // an awakened unique's own stats (game-phases-town.js AWAKENING)
-const itStat=(it,k)=>{ const d=ITEM[it.id]; let n=baseStat(it,d,k); if(it.ro) for(const r of it.ro) if(r[0]===k) n+=r[1]; return n; };
-const itStats=it=>{ const d=ITEM[it.id], o={}; for(const k in d.stats) o[k]=baseStat(it,d,k); if(it.ro) for(const r of it.ro) o[r[0]]=(o[r[0]]||0)+r[1]; return o; };
+const itStat=(it,k)=>{ const d=ITEM[it.id]; let n=baseStat(it,d,k); if(it.ro) for(const r of it.ro) if(r[0]===k) n+=r[1]; if(it.so) n+=soStat(it,k); return n; };   /* a soul socket's stat line (game-spirit.js) */
+const itStats=it=>{ const d=ITEM[it.id], o={}; for(const k in d.stats) o[k]=baseStat(it,d,k); if(it.ro) for(const r of it.ro) o[r[0]]=(o[r[0]]||0)+r[1]; if(it.so) for(const k in ROLL_KEYS){ const v=soStat(it,k); if(v) o[k]=(o[k]||0)+v; } return o; };
 const G=k=>{ let n=0; if(S&&S.equip) for(const sl in S.equip){ const it=S.equip[sl]; if(it&&ITEM[it.id]) n+=itStat(it,k); } return n+xb(k); };   // gear plus the worn title
 const A=k=>S.player.stats[k]+G(k);
 const sk=id=>(S&&S.player&&S.player.skills&&S.player.skills[id])||0;   // learned rank of a skill (0 = not learned)
@@ -2037,7 +2042,7 @@ function normalizeSave(src){
   { const c=g.player.cmd; if(!hadCmd||!(obj(c)&&c.a>=0&&c.h>=0&&isFinite(c.a)&&isFinite(c.h))) g.player.cmd=cmdPow(Array.isArray(g.army)?g.army:[]); else g.player.cmd={a:Math.round(c.a),h:Math.round(c.h)}; }   // Command: an old or damaged save measures its army again
   const okB=b=>obj(b)&&BOUNTIES[b.id]&&typeof b.n==='number'&&typeof b.base==='number'&&obj(b.rw)&&typeof b.claimed==='boolean';
   g.bounty=(obj(g.bounty)&&typeof g.bounty.day==='number'&&Array.isArray(g.bounty.list)&&g.bounty.list.every(okB))?g.bounty:null;
-  memorialFix(g); nemFix(g); modesFix(g); codeFix(g); inscFix(g); collFix(g); cosFix(g); lostFix(g); mapFix(g); vilFix(g); phylFix(P); consFix(g); lineFix(g); gardenFix(g); heirFix(g); wxFix(g); loadoutsFix(g); rivalFix(g); g.ally=allyFix(g.ally); trialsFix(g); bondsFix(g); chainsFix(g);
+  memorialFix(g); nemFix(g); modesFix(g); codeFix(g); inscFix(g); collFix(g); cosFix(g); lostFix(g); mapFix(g); vilFix(g); phylFix(P); consFix(g); lineFix(g); gardenFix(g); heirFix(g); wxFix(g); spiritFix(g); loadoutsFix(g); rivalFix(g); g.ally=allyFix(g.ally); trialsFix(g); bondsFix(g); chainsFix(g);
   return g;
 }
 function validSave(g){ return !!normalizeSave(g); }
@@ -2465,7 +2470,7 @@ function spawnRoom(){
   if(S.run.tw){ plogEnter('floor'); return chSeeded(spawnFloor,CH_SYS.floor,S.run.tw); }   /* challenge codes and the play log (game-playlog.js) */
   const r=S.run, room=r.room, boss=roomBoss(r,room);
   const list=(!boss&&r.pre&&r.pre[r.roomKind])||buildRoom(room,r.roomKind); r.pre=null;   // a door's room was rolled with the doors: what it showed is what waits
-  r.enemies=list; r.corpses=[]; r.events=[]; r.turn=1; r.tj=[]; r.tjh={}; r.fx={}; r.target=list[0].id; delete r.lcU; delete r.mirU; delete r.mirS; delete r.flU; r.loot=[]; r.spoils=[]; r.lostLoot=[]; r.cmd={}; r.taunt=0; r.quiet=null; curseRoom(r); roomStart(list); plogEnter(r.roomKind,PLOG_OF); PLOG_OF=null;   /* Hunger (game-valley.js) */
+  r.enemies=list; r.corpses=[]; r.events=[]; r.turn=1; r.tj=[]; r.tjh={}; r.fx={}; r.target=list[0].id; delete r.lcU; delete r.mirU; delete r.mirS; delete r.flU; r.loot=[]; r.spoils=[]; r.lostLoot=[]; r.cmd={}; r.taunt=0; r.quiet=null; curseRoom(r); roomStart(list); soRoom(r); plogEnter(r.roomKind,PLOG_OF); PLOG_OF=null;   /* Hunger (game-valley.js) */
   log(boss?(list[0].rival?list[0].name+' stands where the master should be, with their own dead around them.':list[0].secret?'The air turns wrong. This is not the master you came for.':'The air thickens. Something large waits ahead.'):(r.trial?'Trial, room ':'Room ')+(room+1)+' of '+r.rooms+(r.roomKind==='elite'?', behind the bloodied arch. These foes are stronger.':'.'));
   if(boss){ bossSpeaks(list[0],'hi'); fxe('boss',list[0]); }
   if(hasFlag('infernal')) infernalWard();
@@ -2530,6 +2535,7 @@ function allyDr(a,d){   // a blow on you or a minion after its damage reduction,
   if(a.id!=='p') d=consDr(a,rbBulwark(d));   /* Bulwark of the Deep (game-rift.js), a construct's plate (game-workshop.js) */
   if(a.id==='p'&&hasMod('deathless','b')) d=Math.max(1,Math.round(d*(a.hp<pMax()*IRON_LOW?IRON_WILL:IRON_BASE)));   // Iron Will
   if(a.id==='p') d=formDr(d);   /* Ossuary Mass (game-phyl.js) */
+  d=soDr(a,d);   /* soul sockets (game-spirit.js) */
   return d;
 }
 function healAlly(a,h){
@@ -2614,15 +2620,15 @@ function act(kind){
   const t=currentTarget(); if(!t) return; HITTER=P;
   if(kind==='strike'){
     let d=hit(pAtk()*pierceMul(strPen())*(1+.1*sk('edge'))*hexK(P)*inscHero()), crit=Math.random()<critChance(); if(crit){ d=Math.round(d*1.8); tally('crits'); } if(hasFlag('execute')&&t.hp<t.maxHp*.35) d=Math.round(d*1.5);
-    const fb=frozenChilled(t); if(fb) d=Math.round(d*FROSTBREAK);
-    hurtFoe(t,d); P.mana=Math.min(pMana(),P.mana+3); if(hasMod('edge','b')){ healAlly(P,Math.round(d*.1)); addDot(t,'bleed',d*BLOODLET,2); } if(crit&&hasMod('edge','a')) addSt(t,'sundered',2);   // Bloodletting, Rending
+    const fb=frozenChilled(t); if(fb) d=Math.round(d*FROSTBREAK); { const sk=soStrikeK(t); if(sk!==1) d=Math.round(d*sk); }   /* a soul socket (game-spirit.js) */
+    hurtFoe(t,d); P.mana=Math.min(pMana(),P.mana+3); soStrikeAfter(t,d); if(hasMod('edge','b')){ healAlly(P,Math.round(d*.1)); addDot(t,'bleed',d*BLOODLET,2); } if(crit&&hasMod('edge','a')) addSt(t,'sundered',2);   // Bloodletting, Rending
     log('You strike '+t.name+' for '+d+(crit?' (crit)':'')+'. +3 mana.'); fxe('strike',t,crit?{crit:1}:null); if(fb&&t.hp>0) frostbreak(t); formStrike(t,d);   /* the forms (game-phyl.js) */
     if(hasFlag('echo')&&t.hp>0&&Math.random()<.25){ const d2=hit(pAtk()*pierceMul(strPen())); hurtFoe(t,d2,'phys'); log('Echo: the blade strikes again for '+d2+'.','ok'); }
     if(hasFlag('hellfire')){ for(const o of liveFoes()) if(o!==t) hurtFoe(o,Math.round(d*.4)); }
     else if(hasFlag('cleave')){ const o=liveFoes().filter(x=>x!==t); if(o.length) hurtFoe(pick(o),Math.round(d*.6)); }
   }else if(kind==='siphon'){
     if(P.mana<siphonCost()) return;
-    P.mana-=siphonCost(); const low=t.hp<t.maxHp*SIPHON_LOW; let d=hit(pSiph()*pierceMul(SIPHON_PIERCE)*hexK(P)*shadowK()*faithSiph()*inscHero()*formSiphK());   /* the Hero inscription (game-collection.js) */ if(low) d*=2; deed('choir',1); SIPHONING=true; hurtFoe(t,d,'shad'); SIPHONING=false; formSiphon(t,d);   // pierces a quarter of armor; devours the weak
+    P.mana-=siphonCost(); { const sb=Math.round(siphonCost()*soSiph()); if(sb>0) P.mana=Math.min(pMana(),P.mana+sb); } const low=t.hp<t.maxHp*SIPHON_LOW; let d=hit(pSiph()*pierceMul(SIPHON_PIERCE)*hexK(P)*shadowK()*faithSiph()*inscHero()*formSiphK());   /* the Hero inscription (game-collection.js) */ if(low) d*=2; deed('choir',1); SIPHONING=true; hurtFoe(t,d,'shad'); SIPHONING=false; formSiphon(t,d);   // pierces a quarter of armor; devours the weak
     if(hasFlag('chorus')) for(const o of liveFoes()) if(o!==t) hurtFoe(o,Math.round(d*.5),'shad');
     const h=healAlly(P,Math.round(d*(hasFlag('lifedrain')?SIPHON_HEAL_LD:SIPHON_HEAL))); const got=gainSoul();
     log('Soul Siphon '+(low?'devours ':'drains ')+t.name+' for '+d+(h?', you recover '+h:'')+(got?' and harvest a Soul ('+S.run.souls+'/'+SOUL_MAX+')':'')+'.'); fxe('siphon',t);
@@ -2693,6 +2699,7 @@ function act(kind){
     const ex=foeOnHit(e,tg)+echoThorns(e,tg,d)+mfThorns(e,tg,d);
     log(e.name+' hits '+(tg.id==='p'?'you':nameOf(tg))+' for '+d+(crit?' (crit'+(tg.hp>0&&tg.dots&&tg.dots.bleed?', bleeding':'')+')':'')+ex+'.','bad');
     if(tg.id==='p'&&hasFlag('thorns')&&e.hp>0) hurtFoe(e,Math.max(1,Math.round(d*.2*(1-foeArmor()))));
+    if(tg.id==='p'&&e.hp>0&&soReflect()) hurtFoe(e,Math.max(1,Math.round(d*soReflect())));   /* a thorned spirit (game-spirit.js) */
     if(tg.id==='p'&&hasMod('calcify','b')&&e.hp>0) hurtFoe(e,Math.max(1,Math.round(d*BARBS*(1-foeArmor()))));   // Barbed Hide
     if(tg.id!=='p'&&markV(tg,'spiked')&&e.hp>0) hurtFoe(e,Math.max(1,Math.round(d*markV(tg,'spiked')*(1-foeArmor()))));   // the Spiked mark
     if(tg.hp<=0&&tg.id!=='p'){ log(tg.nick+' is down.','bad'); nemDown(e,tg); }   /* a nemesis is born of this (game-nemesis.js) */
@@ -2809,7 +2816,7 @@ function descend(kind){   // go on: through one of the doors in the gates (the f
 function returnTown(){
   if(S.run&&S.run.siege){ plogEnd(S.run); siegeEnd(); save(); return; }   // back from the walls: then dawn
   const P=S.player;
-  lnClear(); knightLeave(); if(S.run){ plogEnd(S.run); weekEnd(S.run); recordRun(S,S.run,runResult(S.run)); recRun(S.run); }   /* the weekly dive's depth (game-rift.js) */
+  lnClear(); knightLeave(); if(S.run){ plogEnd(S.run); weekEnd(S.run); recordRun(S,S.run,runResult(S.run)); recRun(S.run); { const sm=spiritBank(S.run,runResult(S.run)); if(sm) notify(sm,'ok'); } }   /* spirits and essence (game-spirit.js); the weekly dive's depth (game-rift.js) */
   S.army.forEach(m=>m.hp=m.maxHp); cmdSync(); P.hp=pMax(); P.mana=pMana(); P.shield=0; allies().forEach(clearAll);
   const rd=S.run&&S.run.read; S.run=null; S.mode='town'; if(rd) syncArmy();   /* the Book Hungers lets go (game-asc.js) */
   if(S.watches<=0) endDay();
@@ -2894,7 +2901,7 @@ function tryRaise(id,salt,bench){   // bench: raise to the Reserve, only when th
     if(rollCommand(m)) tally('commanders');
     syncMinion(m); m.hp=m.maxHp; if(toRes){ S.reserve.push(m); c.res=1; } else S.army.push(m); r.raised++; faithRaised(c); if(faithOf()==='hon'&&r.raised>MORROW_RAISE) vowBreak('hon','body '+r.raised+' raised in one run'); S.firstRaise=0; S.ti=S.ti||{}; S.ti.raised=(S.ti.raised||0)+1; if(m.armed) S.ti.armed=(S.ti.armed||0)+1;
     if(!r.siege){ dread(DREAD_RAISE); orderEv('raise',c); } if(c.free) tally('straggler'); if(c.boss) tally('raisedBoss'); corrRaised(c); c.result='raised'; if(c.boss||c.elite) moment(m.nick+' rises: '+(c.boss?'a boss':'an elite')+' serves you','ok'); c.minion=m.nick+' ('+m.traits.map(t=>TRAITS[t].name).join(', ')+')'; sfx('raise'); fxe('raise',c);
-  }else{ c.result='failed'; sfx('fail'); fxe('rfail',c); if(hasMod('thrift','a')&&cost>0){ const back=Math.floor(cost*FRUGAL); P.mana=Math.min(pMana(),P.mana+back); r.events.push({m:'Frugal Rites: '+back+' mana comes back.',c:'ok'}); } }   // Frugal Rites
+  }else{ c.result='failed'; sfx('fail'); fxe('rfail',c); spiritFrom(c);   /* a spirit (game-spirit.js) */ if(hasMod('thrift','a')&&cost>0){ const back=Math.floor(cost*FRUGAL); P.mana=Math.min(pMana(),P.mana+back); r.events.push({m:'Frugal Rites: '+back+' mana comes back.',c:'ok'}); } }   // Frugal Rites
 }
 // Quicker raising: try every untouched body, most valuable first (salts on bosses and elites), until mana or slots run out.
 const bodyValue=c=>(c.boss?1000:0)+(c.elite?300:0)+c.rankI*50+c.lvl+(c.free?500:0);
@@ -2965,11 +2972,11 @@ function canUse(id){
 function useSkill(id,t){
   if(!canUse(id)) return false;
   const s=SKILL[id], rk=sk(id), r=S.run, P=S.player;
-  const mg=marginReady(), fl=rbFirst(r); P.mana-=fl?0:skCost(s); marginSkill(r,t,mg); hfSkill(); r.naveU=1; r.lastSk=id; sigMirror(r); r.cd=r.cd||{}; r.cd[id]=fl>1?0:s.cd+1-(id==='blast'?faithBlastCd():0);   /* First Light (game-rift.js) */ tally('sk_'+id); corrSkill(id); if(id==='blast') formBlast();   // +1: the end-of-turn tick runs this same turn
+  const mg=marginReady(), fl=rbFirst(r); P.mana-=fl?0:skCost(s); r.soS=1; marginSkill(r,t,mg); hfSkill(); r.naveU=1; r.lastSk=id; sigMirror(r); r.cd=r.cd||{}; r.cd[id]=fl>1?0:s.cd+1-(id==='blast'?faithBlastCd():0);   /* First Light (game-rift.js) */ tally('sk_'+id); corrSkill(id); if(id==='blast') formBlast();   // +1: the end-of-turn tick runs this same turn
   if(id==='spear'){ const fb=frozenChilled(t), d=hit((pAtk()+pSiph())*(.7+.15*rk)*pierceMul(hasMod('spear','a')?1:.5)*skMul()*(fb?FROSTBREAK:1)); hurtFoe(t,d,'phys'); log('Bone Spear impales '+t.name+' for '+d+'.'); fxe('spear',t); if(fb&&t.hp>0) frostbreak(t);
     if(hasRune('spear','a')&&!(t.hp>0)){ P.mana=Math.min(pMana(),P.mana+Math.round(skCost(s)/2)); log('Marrow: the kill gives back '+Math.round(skCost(s)/2)+' mana.','ok'); } if(hasRune('spear','b')&&t.hp>0) addSt(t,'sundered',2);   /* runes (game-builds.js) */
     if(hasMod('spear','b')){ const o=liveFoes().filter(x=>x!==t); if(o.length){ const o2=pick(o), d2=Math.round(d*.5); hurtFoe(o2,d2,'phys'); log('A splinter tears into '+o2.name+' for '+d2+'.'); } } }
-  else if(id==='blast'){ const c=freeCorpse(); c.tried=true; c.result='exploded'; const base=pSiph()*(.6+.2*rk)*pierceMul(1)*(hasMod('blast','a')?1.3:1)*skMul()*shadowK(); let tot=0;
+  else if(id==='blast'){ const c=freeCorpse(); c.tried=true; c.result='exploded'; const base=pSiph()*(.6+.2*rk)*pierceMul(1)*(hasMod('blast','a')?1.3:1)*skMul()*shadowK()*soCE(); let tot=0;
     const rot=Math.max(c.bl||0,...liveFoes().map(o=>o.dots&&o.dots.blight?o.dots.blight.d:0)), spread=[];   // Spreading Rot: a blighted body, or blight already in the room
     for(const o of liveFoes()){ const d=hit(base); hurtFoe(o,d,'rot'); fxe('burst',o); tot+=d; if(hasRune('blast','b')&&o.hp>0) addDot(o,'bleed',pSiph()*.15,2); if(rot&&o.hp>0&&!(o.dots&&o.dots.blight)){ addDot(o,'blight',rot,2); if(o.dots&&o.dots.blight) spread.push(o); } if(hasMod('blast','a')) addSt(o,'sundered',2); if(hasMod('blast','b')){ addDot(o,'poison',pSiph()*.15,3); addDot(o,'blight',pSiph()*.1,3); } } log('The body of '+c.name+' bursts apart, dealing '+tot+' damage across the room.');
     if(hasRune('blast','a')){ const c2=freeCorpse(); if(c2){ c2.tried=true; c2.result='exploded'; let t2=0; for(const o of liveFoes()){ const d=hit(base*RUNE_CHAIN); hurtFoe(o,d,'rot'); t2+=d; } log('Chain: a second body bursts for '+t2+' in all.','ok'); } }   /* runes (game-builds.js) */
@@ -2986,7 +2993,7 @@ function useSkill(id,t){
     if(pactOn('bitter')&&S.run){ const fs=liveFoes(); fs.forEach(o=>{ const h=Math.min(o.maxHp-o.hp,Math.round(o.maxHp*PACT_MEND*blightK(o))); if(h>0){ o.hp+=h; mark(o,0,h); } }); if(fs.length) log('Bitter Blood: the foes drink from your mending too.','bad'); }   /* the Pact of Bitter Blood */
     log('Dark Mending knits your army back together for '+tot+' HP'+(cured?' and cures every wound and burn':'')+'.','ok');
   }
-  else if(id==='curse'){ const turns=hasMod('curse','a')?5:3, bonus=.15+.1*rk;
+  else if(id==='curse'){ const turns=(hasMod('curse','a')?5:3)+soCurse(), bonus=.15+.1*rk;
     if(hasMod('curse','b')){ for(const o of liveFoes()){ o.curse={mul:1+bonus*.8,t:turns}; mark(o,0,0); } log('Every foe is cursed and takes '+Math.round(bonus*80)+'% more damage.'); }
     else { t.curse={mul:1+bonus,t:turns}; mark(t,0,0); log(t.name+' is cursed and takes '+Math.round(bonus*100)+'% more damage.'); if(hasRune('curse','a')){ const n=foeNbrs(t).find(o=>!o.curse); if(n){ n.curse={mul:1+bonus*RUNE_SPREAD,t:turns}; mark(n,0,0); log('Spread: '+n.name+' is cursed too.'); } } }
     if(hasRune('curse','b')){ t.resD=RUNE_DEEP; log('Deep Curse: '+t.name+'\'s resistances crumble.'); }   /* runes (game-builds.js) */
@@ -2995,7 +3002,7 @@ function useSkill(id,t){
     if(rk>=2&&t.hp>0) addSt(t,'chilled',2);   // rank 2: Chilled, resisted or not
     if(hasRune('chill','a')) for(const o of liveFoes()) if(o!==t){ hurtFoe(o,Math.round(d*RUNE_AVAL),'frost'); }   /* Avalanche */
     if(held&&t.hp>0){ t.stun=(rk>=3?2:1)+faithFrozen(t)+(hasRune('chill','b')&&!t.boss?1:0); tally('frozen'); log('Grave Chill hits '+t.name+' for '+d+' and freezes it solid.'); } else log('Grave Chill hits '+t.name+' for '+d+', but it shakes off the frost.'); }
-  else if(id==='frenzy'){ r.frenzy=(hasMod('frenzy','a')?5:3)+(hasRune('frenzy','b')?1:0); if(hasRune('frenzy','b')) P.hp=Math.max(1,P.hp-Math.round(P.hp*.1));   /* Last Frenzy */ r.frenzyMul=1+(.2+.15*rk); if(hasMod('frenzy','b')) for(const m of S.army) if(m.hp>0) healAlly(m,Math.round(m.maxHp*.15)); if(rk>=3) for(const m of S.army) if(m.hp>0) addSt(m,'hasted',2); log('Unholy Frenzy: your army surges with '+Math.round((r.frenzyMul-1)*100)+'% more damage.','ok'); }
+  else if(id==='frenzy'){ r.frenzy=(hasMod('frenzy','a')?5:3)+(hasRune('frenzy','b')?1:0)+soFrenzy(); if(hasRune('frenzy','b')) P.hp=Math.max(1,P.hp-Math.round(P.hp*.1));   /* Last Frenzy */ r.frenzyMul=1+(.2+.15*rk); if(hasMod('frenzy','b')) for(const m of S.army) if(m.hp>0) healAlly(m,Math.round(m.maxHp*.15)); if(rk>=3) for(const m of S.army) if(m.hp>0) addSt(m,'hasted',2); log('Unholy Frenzy: your army surges with '+Math.round((r.frenzyMul-1)*100)+'% more damage.','ok'); }
   else if(id==='reap'){ const low=t.hp<t.maxHp*reapLow(); let d=hit(pSiph()*(1.2+.3*rk)*pierceMul(1)*skMul()*shadowK()); if(low) d*=2; else if(hasMod('reap','a')) d=Math.round(d*MOON_HIGH); const fb=frozenChilled(t); if(fb) d=Math.round(d*FROSTBREAK); KILL='reap'; hurtFoe(t,d,'shad'); KILL=null; fxe('strike',t,{crit:1});
     if(hasMod('reap','b')){ healAlly(P,Math.round(d*SOUL_REAP_HEAL)); if(t.hp<=0) P.mana=Math.min(pMana(),P.mana+SOUL_REAP_MANA); }   // Soul Reap
     log('You reap '+t.name+' for '+d+(low?' (harvest)':'')+'.'); if(fb&&t.hp>0) frostbreak(t);
@@ -4037,12 +4044,12 @@ function kitDeath(e){   // from checkDeaths, once per death
   for(const o of r.enemies) if(o!==e&&o.hp>0&&hasKit(o,'frenzy')) o.fz=(o.fz||0)+1;
   if(e.lt&&foeRes(e,e.lt)<0) tally('weakK');
 }
-function bomb(e){ const r=S.run; if(r.sweep) return; const d=Math.max(1,Math.round(e.atk*KIT_BOMB)); let n=0;
+function bomb(e){ const r=S.run; if(r.sweep) return; const d=Math.max(1,Math.round(e.atk*KIT_BOMB*soBomb())); let n=0;
   for(const a of S.army) if(a.hp>0&&rowOf(a)==='f'){ hurtAlly(a,d,'fire'); fxe('hurt',a,{fire:1}); n++; if(a.hp<=0) log(a.nick+' is down.','bad'); }
   log(e.name+' bursts in fire'+(n?' over your front row, '+d+' to each':', but no one stands in front')+'.','bad'); }
 function kitOnHit(e,tg){   // what a kit's hit leaves behind (foeOnHit): the log's tail
   let x='';
-  if(hasKit(e,'thief')&&tg.id==='p'){ const P=S.player, m=Math.min(P.mana,Math.round(pMana()*KIT_THIEF)); if(m>0){ P.mana-=m; x+=', '+m+' mana stolen'; } }
+  if(hasKit(e,'thief')&&tg.id==='p'){ const P=S.player, m=Math.min(P.mana,Math.round(pMana()*KIT_THIEF*soDrain())); if(m>0){ P.mana-=m; x+=', '+m+' mana stolen'; } }
   return x;
 }
 function kitHurt(e){ if(hasKit(e,'skirm')&&e.hp>0&&e.hp<e.maxHp*KIT_SKIRM&&!e.back){ e.back=1; fxe('kit',e,{k:'skirm'}); log(e.name+' steps back out of reach.','bad'); } }   // hurtFoe, after the damage
@@ -4482,7 +4489,7 @@ const skB=k=>{ if(!S||!S.player) return 0;
 const skMod=id=>(sk(id)>=SK_MAX&&S.player.skMod&&S.player.skMod[id])||null;
 const hasMod=(id,c)=>skMod(id)===c;
 function chooseMod(id,c){ const P=S.player; if(S.mode!=='town'||!SKILL_MODS[id]||!SKILL_MODS[id][c]||sk(id)<SK_MAX||skMod(id)) return false; vitals(()=>{ P.skMod=P.skMod||{}; P.skMod[id]=c; }); return true; }
-const skCost=s=>Math.max(0,(hasMod('deathless','a')?Math.round(s.cost*DEEP_WELL):s.cost)-faithChill(s))*(S&&S.mode==='battle'&&S.run?naveK():1)*(marginReady()||hfFree()?0:1)*skillK();   /* Blood Altar (game-town2.js) */   // Deep Well; the Bishop's Echoing nave; Marginalia (game-abbey.js)   // Deep Well; the Bishop's Echoing nave
+const skCost=s=>Math.max(0,(hasMod('deathless','a')?Math.round(s.cost*DEEP_WELL):s.cost)-faithChill(s))*(S&&S.mode==='battle'&&S.run?naveK():1)*(marginReady()||hfFree()?0:1)*skillK()*soSkK();   /* Blood Altar (game-town2.js) */   // Deep Well; the Bishop's Echoing nave; Marginalia (game-abbey.js)   // Deep Well; the Bishop's Echoing nave
 const siphonCost=()=>hasMod('soulwell','b')?6:8;   // Soul Siphon: see the SOULS block for its armor piercing and Souls
 
 // ===== MINION COMMANDS =====
@@ -5476,7 +5483,7 @@ function siegeLost(fled){   // fell or fled: the town pays. Nothing is deleted; 
 function siegeOverflow(){ const n=S.army.filter(m=>!m.thrall&&!m.wall).length-slots();   /* only those at home: raiders' places sort themselves out at dawn */ if(n<=0) return; const out=S.army.filter(m=>!m.thrall&&!m.wall).slice(-n); S.army=S.army.filter(m=>!out.includes(m)); const w=homeLine(out.map(placeMinion)); if(w) notify(('The Crypt burned: '+w).trim(),'bad'); }
 function siegeEnd(){   // back from the walls (won, fell or fled): thralls crumble, the record is written, then dawn
   const r=S.run, g=sg(), w=S.army.filter(m=>m.wall); S.army=S.army.filter(m=>!m.thrall&&!m.wall); S.mode='town';
-  if(r){ const res=r.cleared?'cleared':r.fled?'fled':'fell'; recordRun(S,r,res); recRun(r,res); }
+  if(r){ const res=r.cleared?'cleared':r.fled?'fled':'fell'; recordRun(S,r,res); recRun(r,res); const sm=spiritBank(r,res); if(sm) notify(sm,'ok'); }
   S.run=null; mapSiege(); raidTierBack(); g.pending=false; g.next=0; delete g.guard; delete g.wall; delete g.road; wallHome(S,w); syncArmy();
   const P=S.player; P.hp=pMax(); P.mana=pMana(); P.shield=0; allies().forEach(clearAll); S.army.forEach(m=>m.hp=m.maxHp);
   closeDay(); if(r&&r.siegeLoss) notify(r.siegeLoss,'bad'); else if(r&&r.siegePay) notify('Last night the necropolis held against the living: +'+r.siegePay.g+' gold, +'+r.siegePay.d+' bone dust.','ok');
@@ -9733,6 +9740,156 @@ STORY.push(
 ['season_thaw','season_sun','season_harvest','season_dark'].forEach(id=>{ STORY_BY[id]=STORY.find(s=>s.id===id); });
 function wxSeasonStory(){ if(WX_ON&&seasonDay()===1) unlockStory('season_'+seasonNow()); }   // closeDay0
 [['wx_names','Night of Names','Honor a name at the Memorial on the Night of Names.',()=>T_('nightNames')>=1,{hpp:3},3]
+].forEach(([id,name,req,ok,b,r])=>{ for(const k in b) b[k]=Math.max(b[k],Math.round(b[k]*RARITY_MUL[r])); TITLE_RARITY[id]=r; const t={id,grp:'Deeds',name,req,ok,b,r}; TITLES.push(t); TITLE[id]=t; });
+// ===== R26 PR A: spirits and soulbinding =====
+// A body that fails its raise leaves a spirit of its kind 40% of the time (60% for an elite, always for a boss), if its kind
+// has a foe kit or is a boss. Spirits ride in the Spirit Lantern for the run (6 places, 8 with the Altar at level 4) and bank
+// in town into the Spirit Ledger, a pouch by kind and gate (S.spirits = {"Tunnel Rat|0": n}). A run that falls loses its
+// lantern (Vesh keeps it). At the Altar a spirit binds into a piece of gear as its soul socket (it.so = {n, t, emp}): the
+// kind's kit decides the power by slot (SOCK), a boss gives its echo. Socket strength: the spirit's gate (60% at E, full at
+// S), the kind's bestiary mastery (Known x1.1, Mastered x1.25, Ledgered x1.5) and Soul Essence spent on it (+10% a step, up
+// to +50%). Souls left at the end of a run bank toward Soul Essence, three Souls an essence (S.essence, S.soulB; the Choir counts each Soul twice).
+let SPIRIT_ON=true;   // the bots' off-switch ("off":["spirits"])
+const SPIRIT_CH=.4, SPIRIT_CH_ELITE=.6, LANTERN=6, LANTERN_ALT=2, LANTERN_ALT_LV=4, SO_EMP_MAX=5, SO_EMP=.1, SO_MAST={known:1.1,mastered:1.25,ledgered:1.5};
+const SO_TIER_TOP=5, ESS_SOULS=3;   // three unspent Souls bank as one Soul Essence (S.soulB: the Souls toward the next)   // a spirit from gate S or higher binds at full strength
+// Each kit's power by slot: w (weapon), a (armor), r (relic). fx: a rule read by a hook (v: its full-strength value);
+// st: a stat line, valued like a rolled line of the item's own set (ROLL_KEYS x the set's multiplier). null: no power there.
+const SOCK={
+  shield:{w:null, a:{fx:'ward',v:.05,d:v=>'A Bone Ward of '+pcs(v)+' of your max HP at the start of every room'}, r:{fx:'mguard',v:.04,d:v=>'Your minions take '+pcs(v)+' less damage'}},
+  ambush:{w:{fx:'amb',v:.25,d:v=>'Your first Strike each room deals '+pcs(v)+' more'}, a:null, r:{fx:'sk1',v:.5,d:v=>'Your first skill each room costs '+pcs(Math.min(1,v))+' less mana'}},
+  thief:{w:{fx:'smana',v:2,d:v=>'Strike gives '+Math.round(v)+' more mana'}, a:{fx:'drain',v:.5,d:v=>'Mana thieves drain '+pcs(Math.min(1,v))+' less from you'}, r:{fx:'siphm',v:.1,d:v=>'Soul Siphon gives back '+pcs(v)+' of its mana'}},
+  call:{w:{fx:'spk',v:.1,d:v=>'Failed raises leave a spirit '+pcs(v)+' more often'}, a:{st:'hp',v:1}, r:{st:'raise',v:1}},
+  pack:{w:{fx:'pack',v:.02,d:v=>'Strike deals '+pcs(v)+' more for every minion standing (up to 5)'}, a:{fx:'packdr',v:.015,d:v=>'You take '+pcs(v)+' less damage for every minion standing (up to 5)'}, r:{st:'mpow',v:1}},
+  bomb:{w:{fx:'burst',v:.1,d:v=>'A foe your Strike kills bursts for '+pcs(v)+' of the blow on every other foe'}, a:{fx:'bombdr',v:.3,d:v=>'Bombers\' bursts deal '+pcs(Math.min(.9,v))+' less to your army'}, r:{fx:'ce',v:.15,d:v=>'Corpse Explosion deals '+pcs(v)+' more'}},
+  sapper:{w:{fx:'sap',v:1,d:v=>'Strike tears '+pcs(v)+' more off a foe\'s shield'}, a:{st:'ward',v:1}, r:{st:'atk',v:1}},
+  skirm:{w:{fx:'low',v:.1,d:v=>'Strike deals '+pcs(v)+' more to foes below half HP'}, a:{st:'hp',v:1}, r:{st:'crit',v:1}},
+  stance:{w:{fx:'big',v:.1,d:v=>'Strike deals '+pcs(v)+' more to elites and bosses'}, a:{fx:'brace',v:.1,d:v=>'Every other turn you take '+pcs(v)+' less damage'}, r:{st:'constitution',v:1}},
+  hexer:{w:{fx:'hex',v:.1,d:v=>'Strike hexes its target '+pcs(Math.min(1,v))+' of the time'}, a:{st:'will',v:1}, r:{fx:'curse',v:1,d:v=>'Your curses last '+Math.max(1,Math.round(v))+' turn'+(Math.round(v)>1?'s':'')+' longer'}},
+  marker:{w:{st:'crit',v:1}, a:null, r:{st:'mpow',v:1}},
+  purify:{w:{fx:'kheal',v:.03,d:v=>'A foe your Strike kills heals you '+pcs(v)+' of your max HP'}, a:{st:'hp',v:1}, r:{st:'intelligence',v:1}},
+  burrow:{w:{fx:'full',v:.1,d:v=>'Strike deals '+pcs(v)+' more to foes at full HP'}, a:{st:'hp',v:1}, r:{st:'mana',v:1}},
+  thorns:{w:null, a:{fx:'reflect',v:.08,d:v=>'Blows on you reflect '+pcs(v)+' back'}, r:null},
+  frenzy:{w:{fx:'fz',v:.05,d:v=>'Strike deals '+pcs(v)+' more for every foe fallen this room (up to 5)'}, a:null, r:{fx:'frz',v:1,d:v=>'Unholy Frenzy lasts '+Math.max(1,Math.round(v))+' turn'+(Math.round(v)>1?'s':'')+' longer'}},
+  banner:{w:{st:'mpow',v:1}, a:{st:'hp',v:1}, r:{st:'mpow',v:2}}
+};
+const SOCK_BOSS={w:{fx:'echo',v:.1,d:v=>'Strike has a '+pcs(Math.min(1,v))+' chance to call the boss\'s echo: 60% of the blow again as shadow'}, a:{fx:'bdr',v:.05,d:v=>'You take '+pcs(v)+' less damage'}, r:{st:'mpow',v:2}};
+const pcs=v=>(Math.round(v*1000)/10)+'%';
+const spiritKey=(n,t)=>n+'|'+(t|0);
+const spiritParse=k=>{ const i=String(k).lastIndexOf('|'); return i<0?null:{n:k.slice(0,i),t:+k.slice(i+1)||0}; };
+const spiritBoss=n=>bossKind(n);
+const spiritKit=n=>spiritBoss(n)?null:(KIT_OF[n]||null);
+const spiritOk=n=>!!n&&(spiritBoss(n)||!!KIT_OF[n]);
+const spiritName=n=>(spiritBoss(n)?'':'')+n;
+const lanternCap=()=>LANTERN+(bl('altar')>=LANTERN_ALT_LV?LANTERN_ALT:0);
+const spiritTier=r=>Math.max(0,Math.min(DUNGEONS.length-1,(r&&r.di)|0));
+// ----- spirits from failed raises (tryRaise)
+function spiritCh(c){ return Math.min(1,(c.boss?1:c.elite?SPIRIT_CH_ELITE:SPIRIT_CH)+soV('spk')); }
+function spiritFrom(c){
+  const r=S.run; if(!SPIRIT_ON||!r||!c||!spiritOk(c.base)) return false;
+  if(Math.random()>=spiritCh(c)) return false;
+  r.lantern=r.lantern||[];
+  if(r.lantern.length>=lanternCap()){ r.events.push({m:c.name+'\'s spirit slips away: your lantern is full.',c:'bad'}); return false; }
+  r.lantern.push(spiritKey(c.base,spiritTier(r))); tally('spirits'); if(c.boss) tally('bossSpirits');
+  if(r.lantern.length>=LANTERN) tally('lanternFull',r.lantern.length===LANTERN?1:0);
+  r.events.push({m:c.name+'\'s spirit drifts into your lantern ('+r.lantern.length+'/'+lanternCap()+').',c:'ok'}); return true;
+}
+// ----- banking at the end of a run (returnTown, siegeEnd)
+function spiritBank(r,res){
+  if(!SPIRIT_ON||!r) return ''; const out=[]; const fell=res==='fell';
+  const L=r.lantern||[];
+  if(L.length){ if(fell&&faithOf()!=='vesh') out.push('Your lantern went out when you fell: '+L.length+' spirit'+(L.length>1?'s':'')+' lost.');
+    else { S.spirits=S.spirits||{}; for(const k of L) S.spirits[k]=(S.spirits[k]||0)+1; out.push(L.length+' spirit'+(L.length>1?'s':'')+' banked in the Spirit Ledger'+(fell?' (Vesh kept the lantern lit)':'')+'.'); } }
+  r.lantern=[];
+  const n=fell?0:(r.souls|0);
+  if(n>0){ const b=(S.soulB|0)+n*(faithOf()==='choir'?2:1), e=Math.floor(b/ESS_SOULS); S.soulB=b%ESS_SOULS; if(!S.soulB) delete S.soulB;
+    if(e>0){ S.essence=(S.essence||0)+e; tally('essence',e); } out.push(n+' unspent Soul'+(n>1?'s':'')+' banked'+(e>0?': +'+e+' Soul Essence':'')+' ('+(S.soulB|0)+'/'+ESS_SOULS+' toward the next).'); }
+  return out.join(' ');
+}
+// ----- sockets
+function soK(so){ if(!so) return 0; const t=Math.min(1,(so.t|0)/SO_TIER_TOP), m=masteryOf(so.n);
+  return (.6+.4*t)*(m&&SO_MAST[m.id]||1)*(1+SO_EMP*Math.min(SO_EMP_MAX,so.emp|0)); }
+const SO_SL={weapon:'w',armor:'a',relic:'r'};
+function soPow(n,slot){ const s=SO_SL[slot]||slot; if(spiritBoss(n)) return SOCK_BOSS[s]||null; const k=KIT_OF[n]; return k&&SOCK[k]?SOCK[k][s]||null:null; }
+function soStatVal(it,P,K){ const d=ITEM[it.id], m=(TM[d.set]||TM[0]||1); return Math.max(1,Math.round(ROLL_KEYS[P.st]*m*P.v*K)); }
+function soStat(it,k){ if(!SPIRIT_ON||!it||!it.so) return 0; const d=ITEM[it.id]; if(!d) return 0; const P=soPow(it.so.n,d.slot); if(!P||P.st!==k) return 0; return soStatVal(it,P,soK(it.so)); }
+function soDesc(it){ const d=ITEM[it.id], P=it.so&&soPow(it.so.n,d.slot); if(!P) return ''; const K=soK(it.so); return P.st?statTxt(P.st,soStatVal(it,P,K)):P.d(P.v*K); }
+function soV(fx){   // the summed value of a socket rule across your worn gear
+  if(!SPIRIT_ON||!S||!S.equip) return 0; let v=0;
+  for(const sl of GEAR_SLOTS){ const it=S.equip[sl]; if(!it||!it.so||!ITEM[it.id]) continue; const P=soPow(it.so.n,ITEM[it.id].slot); if(P&&P.fx===fx) v+=P.v*soK(it.so); }
+  return v;
+}
+const soStand=()=>Math.min(5,S.army.filter(m=>m.hp>0).length);
+function soStrikeK(t){   // act('strike'): the socket's share of the blow
+  if(!SPIRIT_ON||!S.run) return 1; const r=S.run; let k=1;
+  if(!r.soA){ const a=soV('amb'); if(a){ k*=1+a; } r.soA=1; }
+  k*=1+soV('pack')*soStand();
+  k*=1+soV('fz')*Math.min(5,r.enemies.filter(e=>e.dead).length);
+  if(t.boss||t.elite) k*=1+soV('big');
+  if(t.hp<t.maxHp/2) k*=1+soV('low');
+  if(t.hp>=t.maxHp) k*=1+soV('full');
+  const sp=soV('sap'); if(sp&&t.shield>0) t.shield=Math.max(0,t.shield-Math.round(pAtk()*sp*.5));
+  return k;
+}
+function soStrikeAfter(t,d){   // act('strike'), after the blow lands
+  if(!SPIRIT_ON||!S.run) return; const P=S.player;
+  { const m=Math.round(soV('smana')); if(m>0) P.mana=Math.min(pMana(),P.mana+m); }
+  { const h=soV('hex'); if(h&&t.hp>0&&Math.random()<h&&addSt(t,'hexed',2)) log('The bound spirit hexes '+t.name+'.','ok'); }
+  { const e=soV('echo'); if(e&&t.hp>0&&Math.random()<e){ const d2=Math.max(1,Math.round(d*.6)); hurtFoe(t,d2,'shad'); log('The boss in your gem echoes the blow for '+d2+'.','ok'); } }
+  if(!(t.hp>0)){
+    const b=soV('burst'); if(b){ const n=Math.max(1,Math.round(d*b)); for(const o of liveFoes()) if(o!==t) hurtFoe(o,n,'fire'); }
+    const h=soV('kheal'); if(h) healAlly(P,Math.round(pMax()*h));
+  }
+}
+function soRoom(r){   // spawnRoom: the first Strike and skill of the room, the shield-bearer's ward
+  if(!SPIRIT_ON||!r) return; r.soA=0; r.soS=0; const w=soV('ward'); if(w){ const P=S.player; P.shield=Math.min(Math.round(pMax()*.6),(P.shield||0)+Math.round(pMax()*w)); }
+}
+const soSkK=()=>SPIRIT_ON&&S&&S.mode==='battle'&&S.run&&!S.run.soS?Math.max(0,1-soV('sk1')):1;   // skCost
+function soDr(a,d){   // allyDr: blows on you and your army
+  if(!SPIRIT_ON||!S||!S.equip) return d;
+  if(a.id==='p'){ let k=1-Math.min(.5,soV('packdr')*(S.run?soStand():0))-soV('bdr'); if(S.run&&S.run.turn%2===0) k-=soV('brace'); return k<1?Math.max(1,Math.round(d*Math.max(.3,k))):d; }
+  const g=soV('mguard'); return g?Math.max(1,Math.round(d*(1-Math.min(.5,g)))):d;
+}
+const soDrain=()=>1-Math.min(1,soV('drain'));
+const soBomb=()=>1-Math.min(.9,soV('bombdr'));
+const soCE=()=>1+soV('ce');
+const soCurse=()=>{ const v=soV('curse'); return v?Math.max(1,Math.round(v)):0; };
+const soFrenzy=()=>{ const v=soV('frz'); return v?Math.max(1,Math.round(v)):0; };
+const soReflect=()=>soV('reflect');
+const soSiph=()=>soV('siphm');
+// ----- binding and empowering at the Altar (town)
+const spiritHave=k=>(S.spirits&&S.spirits[k])|0;
+function soBindWhy(k,it){
+  if(!SPIRIT_ON) return 'Spirits are off.'; if(S.mode!=='town') return 'Only in town.'; if(!bl('altar')) return 'Build the Altar first.';
+  if(!spiritHave(k)) return 'No such spirit in the Ledger.'; if(!it||!ITEM[it.id]) return 'No such item.';
+  const p=spiritParse(k); if(!p||!soPow(p.n,ITEM[it.id].slot)) return 'This spirit has no power in that slot.';
+  return '';
+}
+function soBind(k,u){
+  const it=findItem(+u); if(soBindWhy(k,it)) return false; const p=spiritParse(k);
+  S.spirits[k]--; if(S.spirits[k]<=0) delete S.spirits[k];
+  const old=it.so; it.so={n:p.n,t:p.t,emp:0};
+  tally('socketed'); if(spiritBoss(p.n)) tally('bossSocket'); else { const kit=KIT_OF[p.n]; if(!T_('soK_'+kit)) tally('soKitN'); tally('soK_'+kit); }
+  notify(p.n+'\'s spirit is bound into '+ITEM[it.id].name+(old?' ('+old.n+'\'s spirit is gone)':'')+'.','ok'); return true;
+}
+const soEmpCost=it=>!it||!it.so||(it.so.emp|0)>=SO_EMP_MAX?null:3+2*(it.so.emp|0);
+function soEmpower(u){
+  const it=findItem(+u), c=soEmpCost(it); if(!SPIRIT_ON||S.mode!=='town'||c==null||(S.essence||0)<c) return false;
+  S.essence-=c; it.so.emp=(it.so.emp|0)+1; tally('soEmp'); return true;
+}
+// ----- the save
+function spiritFix(g){   // normalizeSave: only what the save has
+  if('spirits' in g){ const o={}; if(g.spirits&&typeof g.spirits==='object') for(const k in g.spirits){ const p=spiritParse(k), n=Math.floor(+g.spirits[k]); if(p&&spiritOk(p.n)&&n>0){ const kk=spiritKey(p.n,p.t); o[kk]=(o[kk]||0)+n; } } g.spirits=o; }
+  if('soulB' in g){ const b=Math.floor(+g.soulB); if(b>0&&b<ESS_SOULS) g.soulB=b; else delete g.soulB; }
+  if('essence' in g){ const e=Math.floor(+g.essence); if(e>0) g.essence=e; else delete g.essence; }
+  const fixIt=it=>{ if(!it||!('so' in it)) return; const s=it.so; if(!s||typeof s!=='object'||!spiritOk(s.n)) delete it.so; else it.so={n:s.n,t:Math.max(0,Math.min(DUNGEONS.length-1,s.t|0)),emp:Math.max(0,Math.min(SO_EMP_MAX,s.emp|0))}; };
+  (g.inv||[]).forEach(fixIt); if(g.equip) for(const sl in g.equip) fixIt(g.equip[sl]);
+  if(g.run&&'lantern' in g.run){ g.run.lantern=Array.isArray(g.run.lantern)?g.run.lantern.filter(k=>{ const p=spiritParse(k); return p&&spiritOk(p.n); }):[]; }
+}
+// ----- titles
+[['sp_lantern','Lantern Bearer','Fill the Spirit Lantern in one run.',()=>T_('lanternFull')>=1,{raise:2},2],
+ ['sp_king','King in a Gem','Bind a boss\'s spirit into a piece of gear.',()=>T_('bossSocket')>=1,{mpow:3},3],
+ ['sp_hoard','Hoarder of Souls','Bank 300 Soul Essence.',()=>T_('essence')>=300,{mana:20},4],
+ ['sp_sixteen','Bound Sixteen','Bind a spirit of every one of the sixteen kits.',()=>T_('soKitN')>=KIT_IDS.length,{mpow:5},5]
 ].forEach(([id,name,req,ok,b,r])=>{ for(const k in b) b[k]=Math.max(b[k],Math.round(b[k]*RARITY_MUL[r])); TITLE_RARITY[id]=r; const t={id,grp:'Deeds',name,req,ok,b,r}; TITLES.push(t); TITLE[id]=t; });
 // ===== R16 PR A: TITLES AND COLLECTION 2.0 =====
 // Families: every title belongs to one of ten families (FAM_OF, from its id; a new title falls back on its group). Inscribed
@@ -15826,6 +15983,62 @@ TR_RX.unshift([/^Today is (Planting Day|Midsummer Pyres|The Reaping|Night of Nam
  [/^(Mud-born|Sun-scorched|Frost-wight) (.+)$/,"{t1} $2"],
  [/^The Reaping: (.+) sends you one of its own, laid out in a cart\. The body waits in your Embalmery\.?$/,"Biçim: $1 kendi insanlarından birini bir arabada sana gönderiyor. Beden Mumyahane'nde bekliyor."],
  [/^(Vesh|Morrow) answers: tomorrow will be (snow|clear)\.?$/,"$1 cevap veriyor: yarın {t2} olacak."]);
+// R26 PR A: spirits and soulbinding
+[["Spirits","Ruhlar"],["Soulbinding","Ruh bağlama"],["Soul Essence","Ruh Özü"],["Spirit Ledger","Ruh Defteri"],["Soul sockets","Ruh yuvaları"],["none","yok"],["A boss","Bir patron"],["Boss","Patron"],["Bind","Bağla"],["worn","giyili"],["Fully empowered","Tamamen güçlendirildi"],["no power","güç yok"],
+ ["A body that fails its raise leaves a spirit of its kind 40% of the time, 60% for an elite and always for a boss (kinds with a kit, and bosses). They ride in the Spirit Lantern (6 places, 8 with the Altar at level 4) and bank in the Spirit Ledger (Bone Market, Spirit Ledger) when you come home. A run that falls loses its lantern, unless you follow Vesh.","Dirilişi başarısız olan bir beden, %40 ihtimalle türünün bir ruhunu bırakır; seçkinde %60, patronda her zaman (kiti olan türler ve patronlar). Ruhlar Ruh Feneri'nde taşınır (6 yer, Sunak 4. seviyede 8) ve eve döndüğünde Ruh Defteri'ne (Kemik Pazarı, Ruh Defteri) yatırılır. Düşen bir sefer fenerini kaybeder; Vesh'e bağlıysan kaybetmez."],
+ ["At the Altar a spirit binds into a weapon, armor or relic as its soul socket, one each; rebinding destroys the old spirit. Strength: 60% from gate E up to full from gate S, times the kind's mastery (Known x1.1, Mastered x1.25, Ledgered x1.5), times its empowering. A boss's spirit binds its echo.","Sunakta bir ruh, bir silaha, zırha ya da emanete ruh yuvası olarak bağlanır, her birine bir tane; yeniden bağlamak eski ruhu yok eder. Güç: E kapısında %60'tan S kapısında tama kadar, türün ustalığıyla çarpılır (Bilinen x1,1, Ustalaşılmış x1,25, Deftere geçmiş x1,5), sonra güçlendirmesiyle. Bir patronun ruhu onun yankısını bağlar."],
+ ["Souls left unspent when a run ends (not one that falls) bank toward Soul Essence: three Souls make one, and the Choir counts each Soul twice. Essence empowers a socket: 5 steps of +10%, costing 3, 5, 7, 9 and 11.","Bir sefer bittiğinde (düşen bir sefer değilse) harcanmamış Ruhlar Ruh Özü için biriktirilir: üç Ruh bir öz eder; Koro her Ruhu iki sayar. Öz bir yuvayı güçlendirir: +%10'luk 5 adım, bedeli 3, 5, 7, 9 ve 11."],
+ ["A Bone Ward of 5% of your max HP at the start of every room","Her odanın başında azami canının %5'i kadar Kemik Siperi"],
+ ["Your minions take 4% less damage","Kölelerin %4 daha az hasar alır"],
+ ["Your first Strike each room deals 25% more","Her odadaki ilk Vuruşun %25 daha fazla vurur"],
+ ["Your first skill each room costs 50% less mana","Her odadaki ilk becerin %50 daha az mana tutar"],
+ ["Strike gives 2 more mana","Vuruş 2 mana daha verir"],
+ ["Mana thieves drain 50% less from you","Mana hırsızları senden %50 daha az emer"],
+ ["Soul Siphon gives back 10% of its mana","Ruh Emme manasının %10'unu geri verir"],
+ ["Failed raises leave a spirit 10% more often","Başarısız dirilişler %10 daha sık ruh bırakır"],
+ ["Strike deals 2% more for every minion standing (up to 5)","Vuruş ayakta duran her köle için %2 daha fazla vurur (en çok 5)"],
+ ["You take 1.5% less damage for every minion standing (up to 5)","Ayakta duran her köle için %1,5 daha az hasar alırsın (en çok 5)"],
+ ["A foe your Strike kills bursts for 10% of the blow on every other foe","Vuruşunun öldürdüğü düşman, darbenin %10'u kadar diğer her düşmanın üstüne patlar"],
+ ["Bombers' bursts deal 30% less to your army","Bombacıların patlamaları ordune %30 daha az vurur"],
+ ["Corpse Explosion deals 15% more","Ceset Patlatma %15 daha fazla vurur"],
+ ["Strike tears 100% more off a foe's shield","Vuruş bir düşmanın kalkanından %100 daha fazla koparır"],
+ ["Strike deals 10% more to foes below half HP","Vuruş canı yarının altındaki düşmanlara %10 daha fazla vurur"],
+ ["Strike deals 10% more to elites and bosses","Vuruş seçkinlere ve patronlara %10 daha fazla vurur"],
+ ["Every other turn you take 10% less damage","İki turda bir %10 daha az hasar alırsın"],
+ ["Strike hexes its target 10% of the time","Vuruş hedefini %10 ihtimalle lanetler"],
+ ["Your curses last 1 turn longer","Lanetlerin 1 tur daha uzun sürer"],
+ ["Your curses last 2 turns longer","Lanetlerin 2 tur daha uzun sürer"],
+ ["A foe your Strike kills heals you 3% of your max HP","Vuruşunun öldürdüğü düşman seni azami canının %3'ü kadar iyileştirir"],
+ ["Strike deals 10% more to foes at full HP","Vuruş canı tam olan düşmanlara %10 daha fazla vurur"],
+ ["Blows on you reflect 8% back","Sana inen darbelerin %8'i geri yansır"],
+ ["Strike deals 5% more for every foe fallen this room (up to 5)","Vuruş bu odada düşen her düşman için %5 daha fazla vurur (en çok 5)"],
+ ["Unholy Frenzy lasts 1 turn longer","Kutsal Olmayan Çılgınlık 1 tur daha uzun sürer"],
+ ["Unholy Frenzy lasts 2 turns longer","Kutsal Olmayan Çılgınlık 2 tur daha uzun sürer"],
+ ["Strike has a 10% chance to call the boss's echo: 60% of the blow again as shadow","Vuruşun %10 ihtimalle patronun yankısını çağırır: darbenin %60'ı yeniden, gölge olarak"],
+ ["You take 5% less damage","%5 daha az hasar alırsın"],
+ ["Build the Altar to bind spirits.","Ruh bağlamak için Sunağı inşa et."],
+ ["No spirits yet. Failed raises leave them.","Henüz ruh yok. Başarısız dirilişler onları bırakır."],
+ ["Spirits of failed raises ride here until you are home. A run that falls loses them.","Başarısız dirilişlerin ruhları eve dönene dek burada taşınır. Düşen bir sefer onları kaybeder."],
+ ["The socket drinks the essence.","Yuva özü içiyor."],
+ ["rebinding destroys it","yeniden bağlamak onu yok eder"],
+ ["Spirits are off.","Ruhlar kapalı."],["Only in town.","Yalnızca kasabada."],["Build the Altar first.","Önce Sunağı inşa et."],["No such spirit in the Ledger.","Defterde böyle bir ruh yok."],["No such item.","Böyle bir eşya yok."],["This spirit has no power in that slot.","Bu ruhun o yuvada gücü yok."],
+ ["Lantern Bearer","Fener Taşıyıcı"],["King in a Gem","Taştaki Kral"],["Hoarder of Souls","Ruh İstifçisi"],["Bound Sixteen","Bağlı On Altı"],
+ ["Fill the Spirit Lantern in one run.","Bir seferde Ruh Feneri'ni doldur."],["Bind a boss's spirit into a piece of gear.","Bir patronun ruhunu bir teçhizata bağla."],["Bank 300 Soul Essence.","300 Ruh Özü biriktir."],["Bind a spirit of every one of the sixteen kits.","On altı kitin her birinden bir ruh bağla."],
+ ["Vesh kept the lantern lit","Vesh feneri yanık tuttu"]
+].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
+TR_RX.unshift([/^(.+)'s spirit drifts into your lantern \((\d+)\/(\d+)\)\.?$/,"$1 ruhu fenerine süzülüyor ($2/$3)."],
+ [/^(.+)'s spirit slips away: your lantern is full\.?$/,"$1 ruhu kayıp gidiyor: fenerin dolu."],
+ [/^Your lantern went out when you fell: (\d+) spirits? lost\.?$/,"Düştüğünde fenerin söndü: $1 ruh kaybedildi."],
+ [/^(\d+) spirits? banked in the Spirit Ledger\.?$/,"$1 ruh Ruh Defteri'ne yatırıldı."],
+ [/^(\d+) unspent Souls? banked: \+(\d+) Soul Essence \((\d+)\/(\d+) toward the next\)\.?$/,"Harcanmamış $1 Ruh yatırıldı: +$2 Ruh Özü (sonrakine $3/$4)."],
+ [/^(\d+) unspent Souls? banked \((\d+)\/(\d+) toward the next\)\.?$/,"Harcanmamış $1 Ruh yatırıldı (sonrakine $2/$3)."],
+ [/^The bound spirit hexes (.+)\.?$/,"Bağlı ruh $1 üstüne lanet atıyor."],
+ [/^The boss in your gem echoes the blow for (\d+)\.?$/,"Taşındaki patron darbeyi $1 hasarla yankılıyor."],
+ [/^(.+)'s spirit is bound into (.+?)( \((.+)'s spirit is gone\))?\.?$/,"$1 ruhu {t2} içine bağlandı."],
+ [/^(Max HP|Raise chance|Minion power|Ward|Strike|Crit chance|Constitution|Will|Intelligence|Max mana) line$/,"{t1} satırı"],
+ [/^Lantern (\d+)\/(\d+)$/,"Fener $1/$2"],
+ [/^Spirit Ledger · (\d+) Soul Essence$/,"Ruh Defteri · $1 Ruh Özü"],
+ [/^Empower · (\d+) essence$/,"Güçlendir · $1 öz"]);
 function trCore(t){ const nums=[]; const key=t.replace(/\d+(?:[.,]\d+)?/g,m=>{ nums.push(m); return '#'; }); let v=TR_DICT.get(key), low=false;
   if(v==null&&/^[a-z]/.test(key)){ v=TR_DICT.get(key[0].toUpperCase()+key.slice(1)); low=v!=null; }   // "every kill restores # mana" after "Censer: "
   if(v==null) return null; let i=0; v=v.replace(/#/g,()=>nums[i++]); return low?v[0].toLocaleLowerCase('tr')+v.slice(1):v; }
@@ -16765,7 +16978,7 @@ function setLine(d){ if(d.tower||SET_NAMES[d.set]==null) return usetLine(d); con
 function itemCard(it,acts,cmp){
   const d=ITEM[it.id];
   return '<div class="item t'+d.tier+(d.uq?' f-uq':'')+(it.hf?' f-hf':'')+(it.rb?' f-rb':'')+(it.aw?' f-aw':'')+'">'+iico(d)+'<div class="i-body"><div class="i-top"><span class="i-name">'+d.name+'</span><span class="i-tag">'+TIERS[d.tier]+' &middot; '+SLOTS[d.slot]+(!d.uq&&!d.tower&&RANKS[d.set]?'<span class="sr"> &middot; gate '+RANKS[d.set]+' set</span>':'')+(d.tower?' &middot; <span class="i-floor">Hell Tower '+d.floor+'</span>':'')+(it.aw?' &middot; <span class="i-aw" title="'+AWAKEN_TXT+'">Awakened '+AWAKEN_RN[it.aw]+'</span>':'')+'</span></div>'
-   +'<div class="i-stats">'+statsHTML(d,it)+'</div>'+(it.rb&&RB_POW[it.rb.p]?'<div class="i-rb">Riftborn &middot; depth '+it.rb.d+' &middot; <b>'+RB_POW[it.rb.p].name+'</b>: '+rbDesc(it)+'</div>':'')+(it.hf?'<div class="i-hf">Heartforged from '+it.hf+(it.pw?' &middot; <b>'+HF_POW[it.pw].name+'</b>: '+HF_POW[it.pw].desc:'')+'</div>':'')+(d.flag?detl('fx'+d.flag,FLAGS[d.flag].split(':')[0],FLAGS[d.flag],'i-fx'):'')+setLine(d)+(cmp?cmpHTML(it):'')+'</div><div class="i-acts">'+(acts||'')+'</div></div>';
+   +'<div class="i-stats">'+statsHTML(d,it)+'</div>'+(it.rb&&RB_POW[it.rb.p]?'<div class="i-rb">Riftborn &middot; depth '+it.rb.d+' &middot; <b>'+RB_POW[it.rb.p].name+'</b>: '+rbDesc(it)+'</div>':'')+(it.hf?'<div class="i-hf">Heartforged from '+it.hf+(it.pw?' &middot; <b>'+HF_POW[it.pw].name+'</b>: '+HF_POW[it.pw].desc:'')+'</div>':'')+soLineHTML(it)+(d.flag?detl('fx'+d.flag,FLAGS[d.flag].split(':')[0],FLAGS[d.flag],'i-fx'):'')+setLine(d)+(cmp?cmpHTML(it):'')+'</div><div class="i-acts">'+(acts||'')+'</div></div>';
 }
 const lockBtn=it=>'<button class="btn small lockb'+(it.lk?' on':'')+'" data-a="lock" data-k="'+it.u+'" aria-pressed="'+!!it.lk+'" title="'+(it.lk?'Locked: never sold, salvaged or discarded. Press to unlock.':'Lock it so it is never sold, salvaged or discarded')+'">'+(it.lk?'Locked':'Lock')+'</button>';
 const reforgeBtn=it=>S.mode!=='town'?'':ITEM[it.id].uq?awakenBtn(it):'<button class="btn small" data-a="reforge" data-k="'+it.u+'"'+(S.gold<reforgeCost(it)?' disabled':'')+' title="Re-roll its bonus lines">Reforge &middot; '+gold(reforgeCost(it))+'</button>'+enchBtn(it)+attuneBtn(it);
@@ -17167,7 +17380,7 @@ function towerHTML(){
 }
 const COIN='<svg class="coin" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="currentColor"/><circle cx="8" cy="8" r="4.3" fill="none" stroke="#5a4420" stroke-width="1.1"/><path d="M8 5.2v5.6M6.4 6.6h3.2" stroke="#5a4420" stroke-width="1.1"/></svg>';
 const gold=n=>'<span class="gold-n">'+COIN+n.toLocaleString()+'</span>';
-const MK_SECS=[['buy','Buy'],['forge','Forge'],['brew','Brewing'],['altar','Altar and bag'],['sell','Sell'],['bm','Black market']];
+const MK_SECS=[['buy','Buy'],['forge','Forge'],['brew','Brewing'],['altar','Altar and bag'],['spirits','Spirit Ledger'],['sell','Sell'],['bm','Black market']];
 function marketHTML(){
   const P=S.player, stock=shopStock(), tk=Object.keys(S.trophies).sort((a,b)=>TROPHY[b].value-TROPHY[a].value||TROPHY[a].name.localeCompare(TROPHY[b].name));
   const tTotal=tk.reduce((a,k)=>a+S.trophies[k]*TROPHY[k].value,0), bagFull=S.inv.length>=bagMax();
@@ -17205,6 +17418,7 @@ function marketHTML(){
   }
   if(sec==='brew') h+=brewHTML();
   if(sec==='bm') h+=bmHTML(bagFull);
+  if(sec==='spirits') h+=spiritsHTML();   /* R26 (ui-codex.js) */
   if(sec==='altar'){
   // bone altar
   h+='<p class="group-h">Bone Altar</p>'+brief('altar','Pour gold on the altar to raise a minion one level at once. Minions still stop at your level + 2.','q-note');
@@ -17767,7 +17981,7 @@ function codexSection(k){
       +'<p class="group-h">The sixteen kits</p>'+cxList(KIT_IDS.map(K=>{ const w=who(K); return cxRow(KITS[K].name,KITS[K].rule+' Answer: '+KITS[K].ans+(w.length?' Carried by '+w.join(', ')+'.':'')); }))
       +'<p class="group-h">The Undone</p>'+cxP('A foe killed by damage of a type it was weak to leaves an Undone body (+'+CORPSE_CONDS.undone.raise+'% to raise). The minion keeps an echo of its kind\'s kit at 60% strength; a charm carries it at '+Math.round(CHARM_K*100)+'% of that (see Charms).')
       +cxList(Object.keys(ECHO).map(K=>cxRow(KITS[K].name+' echo',echoTxt(K))))
-      +'<p class="group-h">Charms</p>'+cxP('In town, '+CHARM_TROPHIES+' trophies of one kind you know (Known in the bestiary) and '+CHARM_GOLD+' gold a gate tier make a charm: it carries that kind\'s echo on any minion at '+Math.round(CHARM_K*100)+'% of an Undone body\'s, one charm each. Charms move freely in town and come back to the pouch when a minion leaves or shatters; fusion keeps the stronger one. A charm of a Ledgered kind is half again as strong.')
+      +spiritCxHTML()+'<p class="group-h">Charms</p>'+cxP('In town, '+CHARM_TROPHIES+' trophies of one kind you know (Known in the bestiary) and '+CHARM_GOLD+' gold a gate tier make a charm: it carries that kind\'s echo on any minion at '+Math.round(CHARM_K*100)+'% of an Undone body\'s, one charm each. Charms move freely in town and come back to the pouch when a minion leaves or shatters; fusion keeps the stronger one. A charm of a Ledgered kind is half again as strong.')
       +consCxHTML()+linesCxHTML()+gardenCxHTML()+apprCxHTML()
       +'<p class="group-h">Gear-bearer powers</p>'+cxP('A unique worn by a gear-bearer gives it its own version of the unique\'s power, at about '+Math.round(MF_K*100)+'%. Powers that mean nothing on a minion give +'+Math.round(MF_STAT*100)+'% HP and attack instead.')
       +cxList(Object.keys(MINION_FLAG).map(f=>cxRow(FLAGS[f].split(':')[0],MINION_FLAG[f])))
@@ -18327,6 +18541,35 @@ function siegeTiersCx(){
    +cxList(SIEGE_ARC.filter(a=>(sg().arc|0)>=a.t-1).map(a=>cxRow(a.name,a.m,'Tier '+a.t)))+(sg().purge?cxP('Purges broken: '+sg().purge.won+'.'):'')
    +(STIERS_ON&&T_('sieges')?cxP('Your sieges stand at tier '+stierRaw()+(siegeTier()!==stierRaw()?' (tier '+siegeTier()+' with the town\'s dread)':'')+'.'):'');
 }
+// ----- R26: spirits and soulbinding (game-spirit.js)
+const soKitName=n=>spiritBoss(n)?'Boss':KITS[KIT_OF[n]]?KITS[KIT_OF[n]].name:'';
+function soPowTxt(n,slot,t){ const P=soPow(n,slot); if(!P) return ''; const K=soK({n,t,emp:0}); return P.st?STATL[P.st][0]+' line ('+(P.v>1?'x'+P.v+' ':'')+'a rolled line of the item\'s set at '+Math.round(K*100)+'%)':P.d(P.v*K); }
+function soLineHTML(it){ if(!it.so||!SPIRIT_ON) return ''; const e=it.so.emp|0;
+  return '<div class="i-so"><span class="so-gem'+(spiritBoss(it.so.n)?' boss':'')+'" aria-hidden="true"></span>Soul socket &middot; '+it.so.n+' ('+RANKS[it.so.t]+')'+(e?' &middot; empowered '+e+'/'+SO_EMP_MAX:'')+': <b>'+soDesc(it)+'</b></div>'; }
+function lanternHTML(){ if(!SPIRIT_ON||!S.run) return ''; const n=(S.run.lantern||[]).length; if(!n&&S.player.lvl<5) return '';
+  return '<span class="lantern" title="Spirits of failed raises ride here until you are home. A run that falls loses them.">Lantern '+n+'/'+lanternCap()+'</span>'; }
+function spiritsHTML(){
+  if(!SPIRIT_ON) return ''; const ks=Object.keys(S.spirits||{}).filter(k=>S.spirits[k]>0).sort(), sel=ks.includes(ui.spk)?ui.spk:null, alt=bl('altar')>0;
+  let h='<p class="group-h">Spirit Ledger &middot; '+(S.essence||0)+' Soul Essence</p>'+brief('spirits','A body that fails its raise leaves a spirit of its kind '+Math.round(SPIRIT_CH*100)+'% of the time ('+Math.round(SPIRIT_CH_ELITE*100)+'% an elite, always a boss), if its kind has a kit or is a boss. Spirits ride in the lantern ('+LANTERN+' places, '+(LANTERN+LANTERN_ALT)+' with the Altar at level '+LANTERN_ALT_LV+') and bank here when you come home; a run that falls loses them. At the Altar a spirit binds into a piece of gear as its soul socket: the kind\'s kit gives the power, by slot. Its strength grows with the spirit\'s gate and the kind\'s bestiary mastery (Ledgered x1.5). Rebinding destroys the old spirit. Every three Souls you did not spend in a run bank as one Soul Essence, which empowers a socket (+'+Math.round(SO_EMP*100)+'% a step, up to +'+Math.round(SO_EMP*SO_EMP_MAX*100)+'%).','q-note');
+  if(!alt) h+='<p class="q-note">Build the Altar to bind spirits.</p>';
+  if(!ks.length) h+='<p class="lede">No spirits yet. Failed raises leave them.</p>';
+  else h+='<div class="chips">'+ks.map(k=>{ const p=spiritParse(k); return '<button class="btn small'+(k===sel?' primary':'')+'" data-a="spk" data-k="'+k+'" aria-pressed="'+(k===sel)+'">'+p.n+' ('+RANKS[p.t]+') &times;'+S.spirits[k]+'</button>'; }).join('')+'</div>';
+  if(sel){ const p=spiritParse(sel);
+    h+='<div class="q-note">'+p.n+': '+(soKitName(p.n))+'. '+GEAR_SLOTS.map(sl=>'<b>'+SLOTS[sl]+'</b>: '+(soPowTxt(p.n,sl,p.t)||'no power')).join(' &middot; ')+'</div>';
+    const gear=GEAR_SLOTS.map(sl=>S.equip[sl]).filter(Boolean).concat(S.inv.filter(it=>ITEM[it.id]&&GEAR_SLOTS.includes(ITEM[it.id].slot)));
+    h+='<div class="items">'+gear.map(it=>{ const why=soBindWhy(sel,it), worn=GEAR_SLOTS.some(sl=>S.equip[sl]===it);
+      return '<div class="tt-row"><div><h4>'+ITEM[it.id].name+(worn?' <span class="u-tag">worn</span>':'')+'</h4><div class="u-sub">'+SLOTS[ITEM[it.id].slot]+(it.so?' &middot; holds '+it.so.n+'\'s spirit (rebinding destroys it)':'')+'</div></div><button class="btn small'+(why?'':' primary')+'" data-a="sobind" data-k="'+sel+'|'+it.u+'"'+(why?' disabled title="'+why+'"':'')+'>Bind</button></div>'; }).join('')+'</div>'; }
+  const so=GEAR_SLOTS.map(sl=>S.equip[sl]).filter(it=>it&&it.so).concat(S.inv.filter(it=>it.so));
+  if(so.length) h+='<p class="group-h">Soul sockets</p><div class="items">'+so.map(it=>{ const c=soEmpCost(it);
+    return '<div class="tt-row"><div><h4>'+ITEM[it.id].name+'</h4><div class="u-sub">'+soLineHTML(it)+'</div></div>'+(c==null?'<span class="u-tag ok">Fully empowered</span>':'<button class="btn small" data-a="soemp" data-k="'+it.u+'"'+((S.essence||0)<c?' disabled':'')+'>Empower &middot; '+c+' essence</button>')+'</div>'; }).join('')+'</div>';
+  return h;
+}
+function spiritCxHTML(){ if(!SPIRIT_ON) return '';
+  return '<p class="group-h">Spirits</p>'+cxP('A body that fails its raise leaves a spirit of its kind '+Math.round(SPIRIT_CH*100)+'% of the time, '+Math.round(SPIRIT_CH_ELITE*100)+'% for an elite and always for a boss (kinds with a kit, and bosses). They ride in the Spirit Lantern ('+LANTERN+' places, '+(LANTERN+LANTERN_ALT)+' with the Altar at level '+LANTERN_ALT_LV+') and bank in the Spirit Ledger (Bone Market, Spirit Ledger) when you come home. A run that falls loses its lantern, unless you follow Vesh.')
+   +'<p class="group-h">Soulbinding</p>'+cxP('At the Altar a spirit binds into a weapon, armor or relic as its soul socket, one each; rebinding destroys the old spirit. Strength: 60% from gate E up to full from gate S, times the kind\'s mastery (Known x1.1, Mastered x1.25, Ledgered x1.5), times its empowering. A boss\'s spirit binds its echo.')
+   +cxList(KIT_IDS.map(K=>cxRow(KITS[K].name,GEAR_SLOTS.map(sl=>{ const P=SOCK[K][SO_SL[sl]]; return SLOTS[sl]+': '+(!P?'none':P.st?STATL[P.st][0]+' line':P.d(P.v)); }).join(' · '))).concat([cxRow('A boss',GEAR_SLOTS.map(sl=>{ const P=SOCK_BOSS[SO_SL[sl]]; return SLOTS[sl]+': '+(P.st?STATL[P.st][0]+' line':P.d(P.v)); }).join(' · '))]))
+   +'<p class="group-h">Soul Essence</p>'+cxP('Souls left unspent when a run ends (not one that falls) bank toward Soul Essence: three Souls make one, and the Choir counts each Soul twice. Essence empowers a socket: '+SO_EMP_MAX+' steps of +'+Math.round(SO_EMP*100)+'%, costing 3, 5, 7, 9 and 11.');
+}
 // ===== R19 PR A: the Valley map view (Gates tab, "Valley map") =====
 // An SVG painting of the valley from VALLEY_NODES and VALLEY_ROADS (game-map.js): roads as dotted lines with their steps,
 // known places as marks with their names, unknown ones as smudges, the hero's marker where you stand. A press on a place opens
@@ -18821,7 +19064,7 @@ function battleHTML(){
    +'<button class="btn" data-a="act" data-k="siphon"'+(P.mana<siphonCost()?' disabled':'')+'>Soul Siphon '+manaCost(siphonCost())+'<kbd>2</kbd></button>'
    +'<button class="btn'+(ans.includes('ward')&&P.mana>=6?' answer':'')+'" data-a="act" data-k="ward"'+(P.mana<6?' disabled':'')+'>'+(ans.includes('ward')&&P.mana>=6?ANS_M:'')+'Bone Ward '+manaCost(6)+(ans.includes('ward')&&P.mana>=6?ANS_S:'')+'<kbd>3</kbd></button>'
    +'<button class="btn warn" data-a="flee"'+(r.siege?' title="Fleeing a siege counts as a defeat"':'')+'>'+(r.siege?'Abandon the walls':'Flee')+'</button></div>'
-   +ultHTML()+'</div>'
+   +ultHTML()+lanternHTML()+'</div>'
    +grpHTML('Skills',(activeSkills().length?'<div class="btns">'+activeSkills().map((s,i)=>{ const cd=skCd(s.id), why=r.silence>0?'Silenced by the Hymn':cd>0?'Ready in '+cd+' turn'+(cd>1?'s':''):s.id==='blast'&&!freeCorpse()?'Needs a body that fell this room':s.id==='mend'&&!S.army.some(m=>m.hp>0&&m.hp<m.maxHp)?'No wounded minions':P.mana<s.cost?'Not enough mana':s.desc(sk(s.id));
       const an=ans.includes(s.id)&&canUse(s.id);
       return '<button class="btn'+(an?' answer':'')+'" data-a="act" data-k="sk:'+s.id+'" title="'+why+'"'+(canUse(s.id)?'':' disabled')+'>'+(an?ANS_M:'')+s.name+' '+manaCost(skCost(s))+(cd>0?' &middot; '+cd+'t':'')+(an?ANS_S:'')+(i<6?'<kbd>'+(i+4)+'</kbd>':'')+'</button>'; }).join('')+'</div>':'')
@@ -19387,6 +19630,9 @@ const ACTIONS={
   apset:k=>{ const [i,t,x]=k.split('|'); if(apprSet(+i,t,t==='farm'?{di:+x}:t==='study'?{kind:x}:{})) ui.apsel=null; },
   apord:k=>{ const [i,p]=k.split('|'); if(apprOrdain(+i,p)) ui.msg={mk:1,m:apprL()[+i].n+' is ordained.',c:'ok'}; },
   apheir:k=>{ apprHeirPick(+k); ui.confirm=null; },
+  spk:k=>{ ui.spk=ui.spk===k?null:k; },
+  sobind:k=>{ const i=k.lastIndexOf('|'); if(soBind(k.slice(0,i),+k.slice(i+1))) ui.spk=null; },
+  soemp:k=>{ if(soEmpower(+k)) ui.msg={mk:1,m:'The socket drinks the essence.',c:'ok'}; },
   wxcall:()=>{ if(wxCall()) ui.msg={mk:1,m:'Tomorrow\'s sky is called.',c:'ok'}; },
   apsel:k=>{ ui.apsel=ui.apsel===k?null:k; },
   apgive:k=>{ const [i,u]=k.split('|'); const m=findMinion(+u); if(m&&apprGive(+i,+u)){ ui.apsel=null; ui.msg={mk:1,m:m.nick+' now follows '+apprL()[+i].n+'.',c:'ok'}; } },
