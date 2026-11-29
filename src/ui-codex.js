@@ -138,7 +138,7 @@ function codexSection(k){
         cxRow('Damage lines','Weapons and relics can roll Fire, Frost, Rot or Shadow damage as a bonus line: that much more damage of the type from you and your army.'),
         cxRow('Typed minions','A minion with Rimeborn resists frost, Cinderborn fire, Venomous or Necrotic rot, each by '+pc(TRAIT_RES.rimeborn[1])+'.'),
         cxRow('What hits you','Vanguards and menders hit physical; strikers hit with their place\'s type. Frost-touched elites hit frost and chill, Burning elites hit fire and burn. Cinder Wave and Volatile bodies are fire, poison and blight are rot, bleeding is physical.')])
-      +'<p class="group-h">Omens</p>'+cxP(OMENS.ironrain.name+': foes also resist '+pc(IRON_PHYS)+' of physical damage. '+OMENS.soulstorm.name+': your shadow damage is '+pc(STORM_SHAD-1)+' stronger.'); }
+      +'<p class="group-h">Omens</p>'+cxP(OMENS.ironrain.name+': foes also resist '+pc(IRON_PHYS)+' of physical damage. '+OMENS.soulstorm.name+': your shadow damage is '+pc(STORM_SHAD-1)+' stronger.')+wxCxHTML(); }
   if(k==='status') return cxP('Damage over time ticks at the end of each turn, ignores ward and armor, and wears off when you leave the room. A new dose of the same kind refreshes it rather than stacking. A Healing Draught cures you; Dark Mending cures your whole side. Foes with the Warded affix and minions with the Warded trait are immune.')
     +cxList(Object.keys(DOTS).map(d=>cxRow(DOTS[d].name,CDX_DOT[d])))
     +'<p class="group-h">Other effects in a fight</p>'+cxList([cxRow('Frozen','From Grave Chill (1 turn, 2 at rank 3) and Soul Prison (2 turns, bosses 1). The foe skips its turn; a charging move is lost.'),cxRow('Cursed','From Curse of Frailty and Soul Prison. The foe takes more damage from everything.'),
@@ -558,6 +558,16 @@ function gardenCxHTML(){
   return '<p class="group-h">The grave garden</p>'+cxP('The Embalmery keeps a garden of 2 plots at level 1 and one more each level. Plant a kept body and raise it later in town: 1-2 days as it was (+'+GARDEN_CH[0]+'% to raise), 3-4 days a level a day past the second (+'+GARDEN_CH[1]+'%), 5-7 days a stage higher and two levels (+'+GARDEN_CH[2]+'%), from day '+GARDEN_ROT+' over-ripe: it rises Rotten, unless Vesh\'s Ice House keeps it.')
    +cxList([cxRow('Bone Meal','A level more.',GARDEN_MEAL+' dust'),cxRow('Grave Salt','It rots a day later, up to '+GARDEN_SALT_MAX+' days.','a salt'),cxRow('Blood Soil','It rises Warded.',GARDEN_BLOOD+' mender trophies'),cxRow('Moonlit Water','A stage more.','a Pale Tide')])
    +'<p class="group-h">Grafting</p>'+cxP('A planted body can be grafted once with '+GRAFT_TRO+' trophies of another kind that has a kit: it rises with that kit as an echo at '+Math.round(GRAFT_K*100)+'% strength.');
+}
+function wxChip(){   // the day bar: the season and today's weather (tomorrow's with the Bell Tower or a god)
+  if(!WX_ON||!S) return ''; const s=seasonOf(S.day), w=wxNow(), t=wxSeen()?wxOf(S.day+1):null;
+  return '<span class="wx-chip wx-'+w+'" title="'+s.name+': '+s.d+' '+WEATHER[w].name+': '+WEATHER[w].d+(t?' Tomorrow: '+WEATHER[t].name+'.':'')+'">'+s.name+' &middot; '+WEATHER[w].name+'</span>';
+}
+function wxCxHTML(){
+  return '<p class="group-h">Seasons</p>'+cxP('The year has four seasons of '+SEASON_LEN+' days, starting again after day '+YEAR_LEN+'. Today: '+wxLine())
+   +cxList(SEASONS.map(s=>cxRow(s.name,s.d)))
+   +'<p class="group-h">Weather</p>'+cxP('Every day has weather from its season. It shows beside the day count; the Bell Tower or a god shows tomorrow\'s too. A storm never strikes the killing blow.')
+   +cxList(Object.keys(WEATHER).map(k=>cxRow(WEATHER[k].name,WEATHER[k].d,SEASONS.filter(s=>WX_TABLE[s.id][k]).map(s=>s.name).join(', '))));
 }
 function apprHTML(){   // the Library: apprentices, their armies and tasks
   if(!APPR_ON||!apprOpen()) return ''; const L=apprL(), c=S.apprCand, why=apprRecruitWhy(), sel=ui.apsel;

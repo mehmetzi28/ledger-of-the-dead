@@ -548,6 +548,19 @@ startNGP): `S.heir` gives the new hero their temperament's perk (Careful +5% HP,
 Cruel +4% damage, Bookish +4% XP, through `xb`), three of their dead join the Reserve at level 1, and `S.mentor` (the
 old keeper) gives +5% XP; both stay through later cycles. Titles *Ordained*, *The Book Changes Hands*, *Betrayed*.
 
+**Seasons and weather** (R25 PR A, `src/game-wx.js`): four seasons of 25 days (`seasonOf`, wrapping after day 100):
+Thaw (kept bodies +1 day, the garden a day ahead), High Sun (your dead -5% in the day's first room, `S.sunD`/`r.sun`;
+a watch walks 4 steps), Harvest (trophies +15%, kept bodies -1 day, Ulm's deeds x1.5), Long Dark (frost +10%, walks
+of 3+ a step more). Each day's weather (`wxOf(day)`) comes from the season's table through `dayHash` and the save's
+seed `S.wxs` (drawn at New Game; no other dice, nothing else saved): Clear; Rain (fire 15% weaker, rot 10% stronger,
+the Ford closed); Fog (intents hidden on the foes' first turn, door sight -1, the Ambusher's +30% becomes +45%);
+Heat (burns +1 turn, mana regen -10%); Storm (every third turn lightning hits a random minion or foe for 10% max
+HP, never killing); Snow (frost +15%, the Hoarfrost Lance's freeze +1 turn, walks of 3+ a step more); Blood rain
+(crits +10% both sides, +5 to raise). Types act through `wxRes` in foeRes and hurtAlly. The day bar shows the season
+and the weather (`wxChip`), tomorrow's with the Bell Tower or a god; the dawn notice names them. Titles *Four
+Seasons*, *Stormcaller*, *Snowbound*, *Blood Rain*. `WX_ON` is the bots' switch; the test runner turns it off
+except in `98-wx.js`.
+
 **Vane Abbey, the seventh gate** (`ABBEY`=6, rank SS, src/game-abbey.js, R3 PR A). Its card shows once the Throne of Ash
 falls, as a sealed door with two key slots (`ABBEY_KEYS`): the deep route (Throne cleared, Tower floor `ABBEY_TOWER` 90,
 `ABBEY_PAGES` 20 torn pages) or the secret route (Throne cleared, all six secret masters slain). Either key opens it for

@@ -38,7 +38,7 @@ Object.assign(OMENS,{
 });
 OMEN_NAT.push('redmist','gravewind','stillair'); GOD_OMENS.dis.push('redmist'); GOD_OMENS.choir.push('gravewind'); GOD_OMENS.vesh.push('stillair');
 const MIST_CRIT=.1, WIND_RAISE=5;
-const mistCrit=()=>omen()==='redmist'?MIST_CRIT:0;   // foeCrit, mCritCh, pCrit
+const mistCrit=()=>(omen()==='redmist'?MIST_CRIT:0)+wxCrit();   /* blood rain (game-wx.js) */   // foeCrit, mCritCh, pCrit
 const windRaise=()=>omen()==='gravewind'?WIND_RAISE:0;   // raiseChance
 const windSoul=()=>omen()==='gravewind'?1:0;   // soulCap
 const stillAir=()=>omen()==='stillair';   // tickDots

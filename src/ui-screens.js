@@ -81,7 +81,7 @@ function stPills(u){
   return p.length?'<div class="pills">'+p.join('')+'</div>':'';
 }
 // A foe's next action under its name (intentInfo, game-gate-rules.js): a small glyph, a few words, the detail in the tooltip.
-const INTENT_ICO={shield:'M6 1L10 2.6V6C10 8.4 8.2 10 6 10.8 3.8 10 2 8.4 2 6V2.6Z',atk:'M2 10L9 3M6.5 3H9V5.5M3 7l2 2',heal:'M6 2v8M2 6h8',abil:'M6 1l1.4 3.6L11 6 7.4 7.4 6 11 4.6 7.4 1 6l3.6-1.4z',frozen:'M6 1v10M1.7 3.5l8.6 5M1.7 8.5l8.6-5'};
+const INTENT_ICO={shield:'M6 1L10 2.6V6C10 8.4 8.2 10 6 10.8 3.8 10 2 8.4 2 6V2.6Z',atk:'M2 10L9 3M6.5 3H9V5.5M3 7l2 2',heal:'M6 2v8M2 6h8',abil:'M6 1l1.4 3.6L11 6 7.4 7.4 6 11 4.6 7.4 1 6l3.6-1.4z',frozen:'M6 1v10M1.7 3.5l8.6 5M1.7 8.5l8.6-5',fog:'M1 4h7M3 6h8M1 8h7'};
 const KNOW_ANS={taunt:['Taunt','Taunt pulls this onto a vanguard.'],guard:['Guard','Guard has a front-row vanguard take it if it would kill you.'],ward:['Bone Ward','Bone Ward soaks it.'],chill:['Grave Chill','Grave Chill freezes it first.'],focus:['Focus','Focus breaks it.']};
 const aboutN=n=>n<50?n:Math.round(n/(n<200?5:10))*(n<200?5:10);   // "about": the roll spreads a blow by 15% either way
 const endDot=t=>/[.!?]$/.test(t)?t:t+'.';

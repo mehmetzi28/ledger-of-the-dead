@@ -86,3 +86,25 @@ Brew the oil that weather favors; prefer gates whose foes the weather weakens; `
 - **Randomness that frustrates**: weather is shown a day ahead and small; harsh days are rare.
 - **Too many daily modifiers** (omen + weather + curse): the day bar shows all three with one-line rules; the Codex has a
   "today" page.
+
+## As built
+
+### PR A: seasons and weather
+- **Seasons** (`src/game-wx.js`): 25 days each from day 1, wrapping after day 100 (a custom year length is not read).
+  Thaw: kept bodies a day longer (`embDays`), the garden a day ahead from its first day (`gGrowth`; rot keeps its own
+  count). High Sun: your dead deal 5% less in the day's first room (the first run of the day, `S.sunD`), and a watch
+  walks 4 steps (`mapStep`). Harvest: trophies drop 15% more often, kept bodies spoil a day sooner, Ulm's deeds x1.5.
+  Long Dark: frost 10% stronger, walks of 3 steps or more take one more.
+- **Weather**: one a day from the season's weights (Blood rain rare everywhere), drawn with `dayHash(day, ngp, S.wxs)`:
+  no dice in play, the same sky on a reload, another save another sky. Clear, Rain, Fog, Heat, Storm, Snow, Blood rain
+  with the spec's rules, except: the Ford *site* closes in rain (roads never close: the map has no path-finding around a
+  closed road), Fog hides intents for every non-boss foe's first turn and the Ambusher's bonus gains half (30% to 45%),
+  Snow lengthens the Hoarfrost Lance's freeze, a Storm never takes the last HP. **Ashfall wind** was left out (no
+  gate is named the Ashen Barrow now, and pulling another gate's foes in needs per-gate stats).
+- **Not built**: the Long Dark's extra night watch (a 26th watch a season is a large economy change: kept for R31's pass).
+- **Forecast**: tomorrow's weather with the Bell Tower or any god, on the day bar's tooltip and the dawn notice.
+- **UI**: the season and weather chip on the day bar (coloured by weather), the dawn line, the fog intent, the Codex's
+  Seasons and Weather sections on the damage types page, the tip. Turkish.
+- **Titles**: *Four Seasons*, *Stormcaller* (20 fights won in storms), *Snowbound* (10 gates cleared in snow), *Blood
+  Rain* (10 raises) (256 in all).
+- **Tests**: `tests/groups/98-wx.js` (4 tests); the runner turns the weather off for every other test. 1028 in all.
