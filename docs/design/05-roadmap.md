@@ -44,7 +44,7 @@ substantial feature or rework; small fixes ride along inside one. Rounds name th
 | R23 | Bloodlines and the grave garden | Shipped (#52, #53) | G32 | R5 | L | [spec](rounds/R23-bloodlines-and-the-grave-garden.md) |
 | R24 | Apprentices: a school of the Ledger | Shipped (#54, #55) | G33 | R5 | L | [spec](rounds/R24-apprentices.md) |
 | R25 | Seasons and weather | Shipped (#56, #57) | G34 | | L | [spec](rounds/R25-seasons-and-weather.md) |
-| R26 | Spirits and soulbinding | Shipped (#58) | G35 | R1 | L | [spec](rounds/R26-spirits-and-soulbinding.md) |
+| R26 | Spirits and soulbinding | Shipped (#58, #59) | G35 | R1 | L | [spec](rounds/R26-spirits-and-soulbinding.md) |
 | R27 | The Bone Pit: minion duels and tournaments | P4 | G36 | | L | [spec](rounds/R27-the-bone-pit.md) |
 | R28 | Scars: what death leaves on the hero | P4 | G37 | | L | [spec](rounds/R28-scars.md) |
 | R29 | The crypt beneath: tomb robbers and a dungeon to defend | P4 | G38 | R5 | XL | [spec](rounds/R29-the-crypt-beneath.md) |

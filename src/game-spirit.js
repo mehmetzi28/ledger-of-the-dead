@@ -98,11 +98,12 @@ function soStrikeAfter(t,d){   // act('strike'), after the blow lands
   }
 }
 function soRoom(r){   // spawnRoom: the first Strike and skill of the room, the shield-bearer's ward
-  if(!SPIRIT_ON||!r) return; r.soA=0; r.soS=0; const w=soV('ward'); if(w){ const P=S.player; P.shield=Math.min(Math.round(pMax()*.6),(P.shield||0)+Math.round(pMax()*w)); }
+  if(!SPIRIT_ON||!r) return; r.soA=0; r.soS=0; delete r.spU; const w=soV('ward'); if(w){ const P=S.player; P.shield=Math.min(Math.round(pMax()*.6),(P.shield||0)+Math.round(pMax()*w)); }
 }
 const soSkK=()=>SPIRIT_ON&&S&&S.mode==='battle'&&S.run&&!S.run.soS?Math.max(0,1-soV('sk1')):1;   // skCost
 function soDr(a,d){   // allyDr: blows on you and your army
   if(!SPIRIT_ON||!S||!S.equip) return d;
+  { const sk=spellDr(a); if(sk!==1) d=Math.max(1,Math.round(d*sk)); }   /* a Bulwark spirit spell (PR B) */
   if(a.id==='p'){ let k=1-Math.min(.5,soV('packdr')*(S.run?soStand():0))-soV('bdr'); if(S.run&&S.run.turn%2===0) k-=soV('brace'); return k<1?Math.max(1,Math.round(d*Math.max(.3,k))):d; }
   const g=soV('mguard'); return g?Math.max(1,Math.round(d*(1-Math.min(.5,g)))):d;
 }
@@ -111,7 +112,7 @@ const soBomb=()=>1-Math.min(.9,soV('bombdr'));
 const soCE=()=>1+soV('ce');
 const soCurse=()=>{ const v=soV('curse'); return v?Math.max(1,Math.round(v)):0; };
 const soFrenzy=()=>{ const v=soV('frz'); return v?Math.max(1,Math.round(v)):0; };
-const soReflect=()=>soV('reflect');
+const soReflect=()=>soV('reflect')+spellThorn();
 const soSiph=()=>soV('siphm');
 // ----- binding and empowering at the Altar (town)
 const spiritHave=k=>(S.spirits&&S.spirits[k])|0;
@@ -147,4 +148,77 @@ function spiritFix(g){   // normalizeSave: only what the save has
  ['sp_king','King in a Gem','Bind a boss\'s spirit into a piece of gear.',()=>T_('bossSocket')>=1,{mpow:3},3],
  ['sp_hoard','Hoarder of Souls','Bank 300 Soul Essence.',()=>T_('essence')>=300,{mana:20},4],
  ['sp_sixteen','Bound Sixteen','Bind a spirit of every one of the sixteen kits.',()=>T_('soKitN')>=KIT_IDS.length,{mpow:5},5]
+].forEach(([id,name,req,ok,b,r])=>{ for(const k in b) b[k]=Math.max(b[k],Math.round(b[k]*RARITY_MUL[r])); TITLE_RARITY[id]=r; const t={id,grp:'Deeds',name,req,ok,b,r}; TITLES.push(t); TITLE[id]=t; });
+// ===== R26 PR B: spirit spells, wisps, boss spirits called back =====
+// Spells: in town up to three spirits from the Ledger are slotted as spells (S.spells, keys taken from the pouch); in battle
+// one a room is cast for free (no mana, no turn) and spent: the kit fires once on your side (SPELL). Wisps: a spirit and
+// essence free it as a wisp, a permanent minor buff by its kit (1% each, 10 in all: S.wisps={kit:n}). A Ledgered boss's
+// spirit can be called back from the bestiary for 20 essence.
+const SPELL_MAX=3, WISP_MAX=10, WISP_ESS=3, BOSS_CALL=20, SPELL_STANCE=.5, SPELL_THORN=.3;
+const SPELL={
+  shield:{d:'Wards your most hurt minion for 25% of its max HP.'},
+  ambush:{d:'Strikes the target for your Strike, wherever it stands.'},
+  thief:{d:'Gives you back 20% of your max mana.'},
+  call:{d:'Raises your first fallen minion again at 30% HP.'},
+  pack:{d:'Your army deals 15% more for 2 turns.'},
+  bomb:{d:'Bursts on the target for your Siphon as fire, and 30% of that on every other foe.'},
+  sapper:{d:'Tears off the target\'s shield and sunders it for 2 turns.'},
+  skirm:{d:'Hastens your standing minions for a turn.'},
+  stance:{d:'You and your army take 50% less damage this turn.'},
+  hexer:{d:'Hexes every foe for 2 turns.'},
+  marker:{d:'Curses the target: it takes 20% more damage for 3 turns.'},
+  purify:{d:'Cleanses every wound on your side.'},
+  burrow:{d:'Freezes the target for a turn (not a boss).'},
+  thorns:{d:'This turn, blows on you reflect 30% back.'},
+  frenzy:{d:'Your army deals 20% more for 2 turns.'},
+  banner:{d:'Your army deals 10% more for 3 turns.'},
+  B:{d:'The boss\'s echo strikes the target for twice your Siphon as shadow.'}
+};
+const spellKit=k=>{ const p=spiritParse(k); return !p?null:spiritBoss(p.n)?'B':KIT_OF[p.n]||null; };
+const spellsL=()=>Array.isArray(S.spells)?S.spells:[];
+function spellSlot(k){ if(!SPIRIT_ON||S.mode!=='town'||!spiritHave(k)||spellsL().length>=SPELL_MAX||!spellKit(k)) return false;
+  S.spirits[k]--; if(S.spirits[k]<=0) delete S.spirits[k]; S.spells=spellsL().concat([k]); return true; }
+function spellUnslot(i){ const L=spellsL(); if(S.mode!=='town'||!L[i]) return false; const k=L[i]; S.spells=L.filter((x,j)=>j!==i); if(!S.spells.length) delete S.spells; S.spirits=S.spirits||{}; S.spirits[k]=(S.spirits[k]||0)+1; return true; }
+const spellWhy=()=>!SPIRIT_ON?'off':S.mode!=='battle'||!S.run?'Only in battle.':S.run.spU?'One spirit spell a room.':!spellsL().length?'No spirit is slotted.':'';
+function castSpell(i){
+  const L=spellsL(), k=L[i]; if(spellWhy()||!k) return false; const r=S.run, P=S.player, K=spellKit(k), t=currentTarget(); if(!K) return false;
+  const nm=spiritParse(k).n; let m='';
+  if(K==='shield'){ const a=S.army.filter(x=>x.hp>0).sort((x,y)=>x.hp/x.maxHp-y.hp/y.maxHp)[0]; if(!a) return false; a.mw=Math.max(a.mw||0,Math.round(a.maxHp*.25)); mark(a,0,0); m=nameOf(a)+' is warded'; }
+  else if(K==='ambush'){ if(!t) return false; const d=hit(pAtk()); hurtFoe(t,d); m=t.name+' takes '+d; }
+  else if(K==='thief'){ const n=Math.round(pMana()*.2); P.mana=Math.min(pMana(),P.mana+n); m='+'+n+' mana'; }
+  else if(K==='call'){ const a=S.army.find(x=>x.hp<=0); if(!a) return false; a.hp=Math.max(1,Math.round(a.maxHp*.3)); m=nameOf(a)+' rises again'; }
+  else if(K==='pack'||K==='frenzy'||K==='banner'){ const v=K==='frenzy'?1.2:K==='pack'?1.15:1.1, n=K==='banner'?3:2; r.frenzy=Math.max(r.frenzy||0,n); r.frenzyMul=Math.max(r.frenzyMul||1,v); m='your army surges'; }
+  else if(K==='bomb'){ if(!t) return false; const d=hit(pSiph()); hurtFoe(t,d,'fire'); for(const o of liveFoes()) if(o!==t) hurtFoe(o,Math.round(d*.3),'fire'); m=t.name+' takes '+d; }
+  else if(K==='sapper'){ if(!t) return false; t.shield=0; addSt(t,'sundered',2); m=t.name+' is laid open'; }
+  else if(K==='skirm'){ for(const a of S.army) if(a.hp>0) addSt(a,'hasted',1); m='your dead quicken'; }
+  else if(K==='stance'){ r.spSt=r.turn; m='your side braces'; }
+  else if(K==='hexer'){ for(const o of liveFoes()) addSt(o,'hexed',2); m='every foe is hexed'; }
+  else if(K==='marker'){ if(!t) return false; t.curse={mul:1.2,t:3}; mark(t,0,0); m=t.name+' is marked'; }
+  else if(K==='purify'){ allies().forEach(clearDots); m='your side is cleansed'; }
+  else if(K==='burrow'){ if(!t||t.boss) return false; t.stun=Math.max(t.stun||0,1); m=t.name+' is held'; }
+  else if(K==='thorns'){ r.spTh=r.turn; m='thorns rise around you'; }
+  else if(K==='B'){ if(!t) return false; const d=hit(pSiph()*2); hurtFoe(t,d,'shad'); m=t.name+' takes '+d; }
+  S.spells=L.filter((x,j)=>j!==i); if(!S.spells.length) delete S.spells; r.spU=1; tally('spells');
+  log('Spirit spell: '+nm+'\'s spirit is spent, '+m+'.','ok'); fxe('ward',P); checkDeaths(); if(S.mode==='battle'&&!liveFoes().length) roomWon(); return true;
+}
+const spellDr=a=>SPIRIT_ON&&S.run&&S.run.spSt===S.run.turn?SPELL_STANCE:1;   // soDr: a Bulwark spirit's turn
+const spellThorn=()=>SPIRIT_ON&&S.run&&S.run.spTh===S.run.turn?SPELL_THORN:0;
+// ----- wisps
+const WISP_OF={pack:'mpow',frenzy:'mpow',banner:'mpow',ambush:'mpow',bomb:'mpow',skirm:'mpow',marker:'mpow',burrow:'mpow',sapper:'mpow',shield:'drp',stance:'drp',thorns:'drp',purify:'drp',hexer:'drp',thief:'manap',call:'raise'};
+const WISP_TXT={mpow:'+1% minion power',drp:'1% less damage taken',manap:'+1% max mana',raise:'+1% raise chance'};
+const wispN=()=>Object.values(S.wisps||{}).reduce((a,b)=>a+(b|0),0);
+const wispB=k=>{ if(!SPIRIT_ON||!S||!S.wisps) return 0; let n=0; for(const K in S.wisps) if(WISP_OF[K]===k) n+=S.wisps[K]|0; return n; };
+function wispWhy(k){ const p=spiritParse(k); if(!SPIRIT_ON) return 'off'; if(S.mode!=='town') return 'Only in town.'; if(!spiritHave(k)) return 'No such spirit in the Ledger.'; if(!p||spiritBoss(p.n)||!KIT_OF[p.n]) return 'A boss\'s spirit will not be a wisp.';
+  if(wispN()>=WISP_MAX) return 'Ten wisps already light the necropolis.'; if((S.essence||0)<WISP_ESS) return 'It takes '+WISP_ESS+' Soul Essence.'; return ''; }
+function wispFree(k){ if(wispWhy(k)) return false; const kit=KIT_OF[spiritParse(k).n]; S.spirits[k]--; if(S.spirits[k]<=0) delete S.spirits[k]; S.essence-=WISP_ESS; S.wisps=S.wisps||{}; S.wisps[kit]=(S.wisps[kit]||0)+1; tally('wisps'); syncArmy(); return true; }
+// ----- boss spirits called back
+const bossTier=n=>{ const i=DUNGEONS.findIndex(D=>D.boss[0]===n); return i>=0?Math.min(i,DUNGEONS.length-1):SO_TIER_TOP; };
+const bossCallable=()=>Object.keys(S.kills||{}).filter(n=>bossKind(n)&&n!=='Rival Necromancer'&&(masteryOf(n)||{}).id==='ledgered').sort();
+function bossCallWhy(n){ if(!SPIRIT_ON) return 'off'; if(S.mode!=='town') return 'Only in town.'; if(!bossCallable().includes(n)) return 'Only a Ledgered boss answers.'; if((S.essence||0)<BOSS_CALL) return 'It takes '+BOSS_CALL+' Soul Essence.'; return ''; }
+function bossCall(n){ if(bossCallWhy(n)) return false; S.essence-=BOSS_CALL; const k=spiritKey(n,bossTier(n)); S.spirits=S.spirits||{}; S.spirits[k]=(S.spirits[k]||0)+1; tally('bossCalled'); return true; }
+function spellFix(g){   // normalizeSave
+  if('spells' in g){ const L=Array.isArray(g.spells)?g.spells.filter(k=>{ const p=spiritParse(k); return p&&spiritOk(p.n); }).slice(0,SPELL_MAX):[]; if(L.length) g.spells=L.map(k=>{ const p=spiritParse(k); return spiritKey(p.n,p.t); }); else delete g.spells; }
+  if('wisps' in g){ const o={}; let n=0; if(g.wisps&&typeof g.wisps==='object') for(const K of KIT_IDS){ const v=Math.max(0,Math.min(WISP_MAX-n,Math.floor(+g.wisps[K]||0))); if(v){ o[K]=v; n+=v; } } if(n) g.wisps=o; else delete g.wisps; }
+}
+[['sp_wisp','Will-o\'-Wisp','Free ten spirits as wisps.',()=>T_('wisps')>=WISP_MAX,{mpow:3},4]
 ].forEach(([id,name,req,ok,b,r])=>{ for(const k in b) b[k]=Math.max(b[k],Math.round(b[k]*RARITY_MUL[r])); TITLE_RARITY[id]=r; const t={id,grp:'Deeds',name,req,ok,b,r}; TITLES.push(t); TITLE[id]=t; });
