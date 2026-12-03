@@ -65,7 +65,7 @@ const syncArmy = ()=>{ S.army.forEach(syncMinion); (S.reserve||[]).forEach(syncM
 
 const MOMENTS=[];   // banners for big moments; render() shows them once, then clears them
 function moment(t,c,k){ MOMENTS.push(k?{t,c:c||'ok',k}:{t,c:c||'ok'}); if(MOMENTS.length>3) MOMENTS.shift(); }   // k: 'lvl' or 'title', drawn as the big framed banner
-function notify(m,c){ S.notices.unshift({m,c:c||'info'}); S.notices.length=Math.min(S.notices.length,6); }
+function notify(m,c){ S.notices.unshift({m,c:c||'info'}); S.notices.length=Math.min(S.notices.length,6); if(DAWN) DAWN.list.push({s:DAWN.sys,m,c:c||'info'}); }   // DAWN: the dawn page's collector (game-board.js)
 
 // ----- game lifecycle
 function freshState(){
@@ -214,7 +214,7 @@ function normalizeSave(src){
   { const c=g.player.cmd; if(!hadCmd||!(obj(c)&&c.a>=0&&c.h>=0&&isFinite(c.a)&&isFinite(c.h))) g.player.cmd=cmdPow(Array.isArray(g.army)?g.army:[]); else g.player.cmd={a:Math.round(c.a),h:Math.round(c.h)}; }   // Command: an old or damaged save measures its army again
   const okB=b=>obj(b)&&BOUNTIES[b.id]&&typeof b.n==='number'&&typeof b.base==='number'&&obj(b.rw)&&typeof b.claimed==='boolean';
   g.bounty=(obj(g.bounty)&&typeof g.bounty.day==='number'&&Array.isArray(g.bounty.list)&&g.bounty.list.every(okB))?g.bounty:null;
-  memorialFix(g); nemFix(g); modesFix(g); codeFix(g); inscFix(g); collFix(g); cosFix(g); lostFix(g); mapFix(g); vilFix(g); phylFix(P); consFix(g); lineFix(g); gardenFix(g); heirFix(g); wxFix(g); spiritFix(g); spellFix(g); pitFix(g); scarFix(g); cryptFix(g); rsFix(g); loadoutsFix(g); rivalFix(g); g.ally=allyFix(g.ally); trialsFix(g); bondsFix(g); chainsFix(g);
+  memorialFix(g); nemFix(g); modesFix(g); codeFix(g); inscFix(g); collFix(g); cosFix(g); lostFix(g); mapFix(g); vilFix(g); phylFix(P); consFix(g); lineFix(g); gardenFix(g); heirFix(g); wxFix(g); spiritFix(g); spellFix(g); pitFix(g); scarFix(g); cryptFix(g); rsFix(g); loadoutsFix(g); boardFix(g); rivalFix(g); g.ally=allyFix(g.ally); trialsFix(g); bondsFix(g); chainsFix(g);
   return g;
 }
 function validSave(g){ return !!normalizeSave(g); }
@@ -578,13 +578,13 @@ function closeDay(){ chSeeded(closeDay0,CH_SYS.dawn,S.day+1); chHistNote(); plog
 function closeDay0(){
   const P=S.player;
   if(!S.quest.claimed&&questDone()) claimQuest();   // an unfinished quest simply lapses
-  const hon=remembered(); S.day++; nemDawn(); S.watches=WATCHES-pactWatch(); if(hon) syncArmy();   /* the Remembered buff ends at dawn; nemDawn: nemeses grow each week (game-nemesis.js) */
+  const hon=remembered(); S.day++; dawnStart(); dawnSys('nem'); nemDawn(); S.watches=WATCHES-pactWatch(); if(hon) syncArmy();   /* dawnStart: the dawn page's collector (game-board.js) */   /* the Remembered buff ends at dawn; nemDawn: nemeses grow each week (game-nemesis.js) */
   S.quest={kills:0,rooms:0,clears:0,claimed:false};
-  const rr=resolveRaids(); placeWaiting(); mapDawn(); roadsDawn(); vilDawn(); corrDawn(); apprDawn(); gardenDawn(); wxDawn(); { const pm=pitDawn(); if(pm) notify(pm,'info'); } rsDawn(); if(CR_DAWN){ notify(crLine(CR_DAWN),CR_DAWN.won?'ok':'bad'); CR_DAWN=null; }   /* the Bone Pit (game-pit.js) */   /* home at dawn, then the scouts and the raven (game-map.js, game-roads.js) */ bondsDawn(); yardDawn(); embDawn(); upkeepDawn(); dreadDawn(); faithDawn(); godDreadDawn(); omenDusk();   /* upkeep and the town's dread (game-dread.js) */   /* the Charnel Yard, the Embalmery (game-town2.js) */
+  dawnSys('raid'); const rr=resolveRaids(); placeWaiting(); dawnSys('map'); mapDawn(); dawnSys('road'); roadsDawn(); dawnSys('vil'); vilDawn(); dawnSys('corr'); corrDawn(); dawnSys('appr'); apprDawn(); dawnSys('garden'); gardenDawn(); dawnSys('wx'); wxDawn(); dawnSys('pit'); { const pm=pitDawn(); if(pm) notify(pm,'info'); } dawnSys('rs'); rsDawn(); dawnSys('crypt'); if(CR_DAWN){ notify(crLine(CR_DAWN),CR_DAWN.won?'ok':'bad'); CR_DAWN=null; }   /* the Bone Pit (game-pit.js) */   /* home at dawn, then the scouts and the raven (game-map.js, game-roads.js) */ dawnSys('bond'); bondsDawn(); dawnSys('yard'); yardDawn(); dawnSys('emb'); embDawn(); dawnSys('upkeep'); upkeepDawn(); dawnSys('dread'); dreadDawn(); dawnSys('faith'); faithDawn(); dawnSys('god'); godDreadDawn(); dawnSys('omen'); omenDusk();   /* upkeep and the town's dread (game-dread.js) */   /* the Charnel Yard, the Embalmery (game-town2.js) */
   P.hp=pMax(); P.mana=pMana(); P.shield=0;
   S.army.forEach(m=>m.hp=m.maxHp);
-  notify('Day '+S.day+' begins. You have '+S.watches+' watches.'+raidDayLine(rr)+wxDawnLine()+forecastLine());
-  siegeTick(); rivalTick();
+  dawnSys('day'); notify('Day '+S.day+' begins. You have '+S.watches+' watches.'+raidDayLine(rr)+wxDawnLine()+forecastLine());
+  dawnSys('siege'); siegeTick(); dawnSys('rival'); rivalTick(); dawnEnd();
 }
 function restDay(){ if(S.mode!=='town') return; S.watches=0; endDay(); }
 

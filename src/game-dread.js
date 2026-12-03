@@ -77,16 +77,17 @@ const ORDERS={
 const ordersOn=()=>!!S&&builtLevels()>0;
 const plunderGold=()=>Math.round(siegeGoldPay()*.5);
 function ordHash(n){ let a=(Math.imul(S.day+11,2654435761)^Math.imul(n+5,40503)^Math.imul((S.ngp||0)+3,97))>>>0; a^=a>>>15; a=Math.imul(a,2246822519)>>>0; return ((a^(a>>>13))>>>0)/4294967296; }   // no Math.random
-function makeOrders(){
-  const g=topGate(), roles=Object.keys(ROLES), pool=['harvest','clean','debt'], out=[];
+function makeOrders(bon){   // bon: an array that gets 'market'/'town' when the draw lands on Tribute/Old debt (R32: they became the Board's bonus)
+  const g=topGate(), roles=Object.keys(ROLES), pool=['harvest','clean','debt'], out=[], bn=bon||[];
   if(bl('yard')) pool.push('watch'); if(S.comm&&S.comm.week===weekOf(S.day)&&S.comm.list.some(c=>!c.done)) pool.push('tribute');   /* the week's board as it stands: drawing it here would touch Math.random */ if(towerOpen()) pool.push('climb');
   if(ordHash(0)<ORD_HUNT) out.push({k:'hunt',g:Math.max(0,g-(ordHash(1)<.5?1:0))});
   if(dreadBand().id==='terror') out.push({k:'plunder'});
-  let i=2; while(out.length<3&&pool.length){ const k=pool.splice(Math.floor(ordHash(i++)*pool.length),1)[0], o={k};
+  let i=2; while(out.length+bn.length<3&&pool.length){ const k=pool.splice(Math.floor(ordHash(i++)*pool.length),1)[0], o={k};
+    if(k==='tribute'||k==='debt'){ bn.push(k==='tribute'?'market':'town'); continue; }   /* the slot keeps its hash: the other orders are the old draw's */
     if(k==='harvest') o.role=roles[Math.floor(ordHash(i++)*roles.length)]; if(k==='clean') o.g=Math.max(0,g-1); out.push(o); }
   return out;
 }
-function orders(){ if(!ordersOn()) return null; if(!S.orders||S.orders.day!==S.day) S.orders={day:S.day,list:makeOrders(),pick:-1,n:0,done:false}; return S.orders; }
+function orders(){ if(!ordersOn()) return null; if(!S.orders||S.orders.day!==S.day){ const bon=[]; S.orders={day:S.day,list:makeOrders(bon),pick:-1,n:0,done:false}; if(bon.length) S.orders.bonus=bon; } return S.orders; }
 const orderNow=()=>{ const o=orders(); return o&&o.pick>=0&&!o.done?o.list[o.pick]:null; };
 function pickOrder(i){
   const O=orders(); if(!O||O.pick>=0||S.mode!=='town'||!O.list[i]) return false; O.pick=i; tally('ordersPicked');
@@ -124,7 +125,7 @@ function dreadFix(g){
   const u={}; if(g.unpaid&&typeof g.unpaid==='object') for(const k in g.unpaid) if(BUILD[k]&&g.unpaid[k]) u[k]=1; g.unpaid=u;
   const O=g.orders; if(O&&typeof O==='object'&&isFinite(O.day)&&Array.isArray(O.list)){
     const list=O.list.filter(o=>o&&ORDERS[o.k]&&(o.g==null||DUNGEONS[o.g])&&(o.k!=='harvest'||ROLES[o.role])&&(o.k!=='hunt'&&o.k!=='clean'||DUNGEONS[o.g])).slice(0,3);
-    g.orders={day:Math.floor(O.day),list,pick:Number.isInteger(O.pick)&&O.pick>=0&&O.pick<list.length?O.pick:-1,n:Math.max(0,Math.floor(+O.n||0)),done:!!O.done}; if(typeof O.bg==='number'&&isFinite(O.bg)) g.orders.bg=Math.max(0,O.bg);
+    g.orders={day:Math.floor(O.day),list,pick:Number.isInteger(O.pick)&&O.pick>=0&&O.pick<list.length?O.pick:-1,n:Math.max(0,Math.floor(+O.n||0)),done:!!O.done}; if(typeof O.bg==='number'&&isFinite(O.bg)) g.orders.bg=Math.max(0,O.bg); if(Array.isArray(O.bonus)){ const b=O.bonus.filter((x,i,a)=>(x==='market'||x==='town')&&a.indexOf(x)===i); if(b.length) g.orders.bonus=b; }
   } else g.orders=null;
   for(const k of ['titheDay','cleanDay']) if(g[k]!=null&&!isFinite(g[k])) delete g[k];
 }

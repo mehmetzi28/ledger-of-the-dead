@@ -291,10 +291,10 @@ function act(kind){
     if(tg.hp<=0&&tg.id!=='p'){ log(tg.nick+' is down.','bad'); nemDown(e,tg); }   /* a nemesis is born of this (game-nemesis.js) */
     if(P.hp<=0&&playerFalls()) return;
   }
-  hasteStrikes(); requiemStrikes(); if(P.hp<=0&&playerFalls()) return;   /* Requiem (game-builds.js) */
+  inqHp(r); hasteStrikes(); requiemStrikes(); if(P.hp<=0&&playerFalls()) return;   /* Requiem (game-builds.js) */
   checkDeaths(); if(!liveFoes().length){ r.tt=(r.tt||0)+1; roomWon(); return; }
   tickDots(); if(P.hp<=0&&playerFalls()) return;
-  if(P.hp<hpBefore){ sfx('hurt'); if(hpBefore-P.hp>=pMax()*.2) ui.shake=true; }   // a heavy turn shakes the screen
+  inqHp(r); if(P.hp<hpBefore){ sfx('hurt'); if(hpBefore-P.hp>=pMax()*.2) ui.shake=true; }   // a heavy turn shakes the screen
   checkDeaths(); if(!liveFoes().length){ r.tt=(r.tt||0)+1; roomWon(); return; }
   tjTurn(r); r.turn++; if(!hasRunMod('drought')){ let g=1+G('regen')+sk('soulwell')+(hasMod('deathless','a')?DEEP_REGEN:0); g=rbLungs(sigRegen(g)); if(omen()==='soulstorm'){ r.mf=(r.mf||0)+g*STORM_REGEN; const x=Math.floor(r.mf); r.mf-=x; g+=x; } g=wxRegen(r,g); P.mana=Math.min(pMana(),P.mana+g); } skillTick(); wxStorm(r);   /* Heat, Storm (game-wx.js) */   // Soul Storm: +20%, the fractions carried
   echoTurn(); mfTurn(); bossEndTurn(); hfTurn();   /* Undone shieldbearers (game-kits.js), boss hazards (game-boss-kits.js) */

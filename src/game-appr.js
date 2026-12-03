@@ -19,7 +19,7 @@ const APPR_TEMPS={
 const APPR_TEMP_IDS=Object.keys(APPR_TEMPS);
 const APPR_NAMES=['Edda','Tamsin','Corvin','Hollis','Maudlin','Isolde','Bram','Wren','Oriel','Silas','Agathe','Fenn','Lisbet','Osric','Petra','Jory','Ysolde','Halvard','Nell','Ambrose'];
 const APPR_FROM=['a child of Saint Aldric\'s','a Greyhollow outcast','a drowned novice found at the abbey','a gravedigger\'s orphan','a runaway from Miller\'s Ford','a hedge-witch\'s daughter'];
-const APPR_TASKS={farm:'Farm a gate',study:'Study',tend:'Tend the garden',hold:'Hold the walls',climb:'Climb the Tower'};
+const APPR_TASKS={farm:'Farm a gate',study:'Study',tend:'Tend the garden',hold:'Hold the walls',climb:'Climb the Tower',bounty:'Work a bounty'};   /* bounty: R32, ordained only (game-board.js) */
 const APPR_COST=[1500,6000,15000], APPR_LOY0=50, APPR_ARMY=2, APPR_GAP=5, APPR_CLIMB=30, APPR_PAY=.5, APPR_BODY=.3, APPR_CRUEL=.3,
   APPR_CAREFUL=.8, APPR_AMBIT=1.25, APPR_AMBIT_KEEP=.1, APPR_BOOK=.85, APPR_DREAD=2, APPR_DEV=2, APPR_STUDY=3,
   APPR_WIN=2, APPR_FAIL=3, APPR_FALL=5, APPR_GIVE=5, APPR_TAKE=3, APPR_GIFT=10, APPR_GIFT_G=150, APPR_REFUSE=2, APPR_HOLD=8, APPR_LOG=3;
@@ -67,10 +67,11 @@ function apprTaskWhy(k,o){   // why the task cannot be set ('' when it can)
   if(k==='tend') return gardenOpen()?'':'The Embalmery\'s grave garden.';
   if(k==='hold') return siegeOpen()?'':'Sieges come to the necropolis first.';
   if(k==='climb') return apprClimbF()?'':'Tower floor '+(APPR_CLIMB+10)+' reached.';
+  if(k==='bounty'){ const b=townOpen()&&S.bounty&&(S.bounty.list||[]).find(x=>x.id===o.id&&!x.claimed); return b&&!bountyDone(b)&&apprFarmGates().length?'':'An open bounty, and a gate to work it in.'; }
   return '';
 }
-function apprSet(i,k,o){ const a=apprL()[i]; if(!a||S.mode!=='town') return false; if(k==='rest'){ a.task=null; return true; } o=o||{}; if(apprTaskWhy(k,o)) return false;
-  a.task=Object.assign({k},k==='farm'?{di:o.di}:{},k==='study'?{kind:o.kind}:{}); return true; }
+function apprSet(i,k,o){ const a=apprL()[i]; if(!a||S.mode!=='town') return false; if(k==='rest'){ a.task=null; return true; } o=o||{}; if(apprTaskWhy(k,o)) return false; if(k==='bounty'&&!a.p) return false;   /* only the ordained take a contract */
+  a.task=Object.assign({k},k==='farm'?{di:o.di}:{},k==='study'?{kind:o.kind}:{},k==='bounty'?{id:o.id}:{}); return true; }
 function apprOdds(a,t){   // the chance their task holds, for the fights (farm, climb, hold)
   t=t||a.task; if(!t) return 0; const U=apprUnits(a), bk=a.t==='bookish'?APPR_BOOK:1;
   let p=t.k==='farm'?raidOdds(U,t.di):t.k==='climb'?expBase(U,{k:'band',f:apprClimbF()}):t.k==='hold'?raidOdds(U,siegeGate()):1;
@@ -105,6 +106,7 @@ function apprDo(a){   // one dawn's task; the line for the report, or null
   let m=null;
   if(t.k==='farm') m=apprFight(a,t,t.di)+'';
   else if(t.k==='climb') m=apprFight(a,t,5);
+  else if(t.k==='bounty') m=apprBounty(a,t);
   else if(t.k==='study'){ const n=APPR_STUDY+Math.floor((a.lvl|0)/10), x=Math.round((a.t==='bookish'?2*n:n)*(a.p==='frost'?1.5:1)); studyFoe(t.kind,x-1); apprXp(a,8); rsGain(RS_SRC.appr,'an apprentice\'s study'); m='studied the '+t.kind+' ('+x+' kills\' worth).'; }
   else if(t.k==='tend'){ const L=gardenL(); if(!L.length) return 'tends an empty garden.'; L.forEach(p=>{ p.d=(p.d|0)-1; }); apprXp(a,6); tally('apprTended'); m='tended the grave garden: every plot grew a day.'; }
   else if(t.k==='hold') return siegeWarned()?'is on the walls, waiting for the living.':'waits on the walls. No siege is coming yet.';
@@ -132,7 +134,7 @@ function apprIn(g){   // before the army is repaired: tag each apprentice's mini
 function apprOut(g){   // after: split them back out and clean the rest
   if(!('appr' in g)){ delete g.apprCand; return; } const num=(v,d)=>typeof v==='number'&&isFinite(v)?v:d;
   g.appr=g.appr.map((a,i)=>{ const o={n:cleanNick(a.n)||'Nameless',t:APPR_TEMPS[a.t]?a.t:'careful',o:clamp(Math.floor(num(a.o,0)),0,APPR_FROM.length-1),lvl:Math.max(1,Math.floor(num(a.lvl,1))),xp:Math.max(0,Math.floor(num(a.xp,0))),loy:clamp(Math.round(num(a.loy,APPR_LOY0)),0,100),army:g.army.filter(m=>m._raid==='ap'+i).slice(0,5),task:null,log:[],day:Math.floor(num(a.day,0))};
-    const t=a.task; if(t&&typeof t==='object'&&APPR_TASKS[t.k]){ o.task={k:t.k}; if(t.k==='farm'){ if(RK[t.di]) o.task.di=t.di; else o.task=null; } if(t.k==='study'){ if(typeof t.kind==='string') o.task.kind=t.kind; else o.task=null; } }
+    const t=a.task; if(t&&typeof t==='object'&&APPR_TASKS[t.k]){ o.task={k:t.k}; if(t.k==='farm'){ if(RK[t.di]) o.task.di=t.di; else o.task=null; } if(t.k==='study'){ if(typeof t.kind==='string') o.task.kind=t.kind; else o.task=null; } if(t.k==='bounty'){ if(BOUNTIES[t.id]&&APPR_PATH[a.p]) o.task.id=t.id; else o.task=null; } }
     if(Array.isArray(a.log)) o.log=a.log.filter(x=>x&&typeof x.m==='string').slice(0,APPR_LOG).map(x=>({d:Math.floor(num(x.d,0)),m:cleanText(x.m)}));
     if(a.gd!=null) o.gd=Math.floor(num(a.gd,0)); if(APPR_PATH[a.p]) o.p=a.p; if(a.dv) o.dv=1; return o; });
   g.army=g.army.filter(m=>!(typeof m._raid==='string'&&m._raid.startsWith('ap'))); g.appr.forEach(a=>a.army.forEach(m=>{ delete m._raid; m.eq=null; m.armed=false; }));

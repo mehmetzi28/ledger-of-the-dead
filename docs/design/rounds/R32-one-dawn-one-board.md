@@ -1,6 +1,6 @@
 # R32. One dawn, one board: the day planner and the contract board
 
-**Phase** 6 (connect and polish; no new systems). **Closes** G42. **Size** L, two PRs.
+**Phase** 6 (connect and polish; no new systems). **Closes** G42. **Size** L, shipped as one PR (#70, 2026-12-03).
 **Pillars served**: 4 (choices with a cost, made in one place), 3 (read the day like a fight).
 **Depends on**: nothing in Phase 6. R34 and R36 post their events through the dawn page this round builds.
 
@@ -314,3 +314,25 @@ refs=lambda a,b:any(re.search(r'\b'+re.escape(n)+r'\b',src[a]) for n in decl[b])
 zero=[(a,b) for a,b in itertools.combinations(P,2) if not refs(a,b) and not refs(b,a)]
 print(len(zero),'of',len(P)*(len(P)-1)//2)
 ```
+
+## As built (2026-12-03, #70)
+
+Built in one PR. Where the build differs from the text above:
+
+- **Leave none standing** became **None of yours lost**: no foe ever flees a siege in the code, so the contract asks
+  that none of your minions is down when the last wave falls. It pays a Banner of Courage (the brew stash's banner).
+- **Not one stone** is posted only from tier 4, when a building would burn (`siegeBurnPick`). It names that building,
+  and it is met when the named building is not the one burnt, which means guarding it. Below tier 4 nothing burns, so
+  the old text would have paid for free.
+- The bonus that replaced Tribute and Old debt pays on the first commission filled (or bounty claimed) that day, not on
+  one fixed line. That is what the old order did, and it needs no index that moves when bounties are claimed. The Board
+  marks the first open line.
+- The Board takes the rail's first slot (and keeps the old `h-quest` anchor and fold key). Before the town opens the
+  rail shows the old daily quest panel, as before. The Board is not repeated on the Town tab, so the page has one panel
+  with that id.
+- The dawn page is a panel at the top of the town screen, not a modal, so it never blocks a click. The collector tags
+  each `notify()` with its system in `closeDay0` (`dawnSys`), and the toasts fold in the display only: `S.notices` keeps
+  every notice, which keeps old tests and the fuzz's save round trip intact. Today's list is kept as `S.board.dl`.
+- The week strip sits on the dawn page (its own name is `weekStripHTML`: `weekHTML` is the Rift's weekly dive).
+- Commissions are still made the first time the Board is drawn in a week, as the old panel did, so the bots' dice are
+  unchanged.

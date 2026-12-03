@@ -7,7 +7,7 @@ function spendStrip(){   // on narrow screens the stats sit far below: offer the
 function townHTML(){
   if(ui.tab==='town'&&!townOpen()) ui.tab='gates';
   if(ui.tab==='tower'&&!towerOpen()) ui.tab='gates';   // closed tabs are not shown at all; the number keys follow the tabs that are
-  let h=notesHTML()+spendStrip();
+  let h=notesHTML()+((dawnDue()||ui.dawn)&&S.mode==='town'?dawnHTML():'')+spendStrip();   /* R32: the dawn page (ui-panels.js) */
   h+='<div class="tabs" role="tablist">'
     +[['gates','Gates']].concat(towerOpen()?[['tower','Hell Tower']]:[]).concat([['gear','Gear &middot; '+S.inv.length],['market','Market'],['army','Army &middot; '+S.army.length]]).concat(townOpen()?[['town','Town']]:[])
     .concat([['skills','Skills'+(S.player.sp?' &middot; '+S.player.sp:'')],['titles','Collection &middot; '+Object.keys((S.ti&&S.ti.got)||{}).length],['ledger','Ledger']])

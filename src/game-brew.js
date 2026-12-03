@@ -126,7 +126,7 @@ function commFill(i){
   if(c.k==='tro'){ faithUsed(c.n); let need=c.n; for(const k of trosOf(c.role,c.g)){ const t=Math.min(S.trophies[k],need); S.trophies[k]-=t; need-=t; if(!S.trophies[k]) delete S.trophies[k]; if(!need) break; } }
   else if(c.k==='hf'){ const it=commItem(c); S.inv=S.inv.filter(x=>x!==it); }
   else { const m=commMinion(c); returnGear(m); S.army=S.army.filter(x=>x!==m); bondsClean(); syncArmy(); }
-  S.gold+=p.g; S.dust=(S.dust||0)+p.d; c.done=1; dread(-DREAD_COMM); orderEv('comm'); tally('commissions'); tally('commG',p.g); sfx('coin'); return p;
+  S.gold+=p.g; S.dust=(S.dust||0)+p.d; c.done=1; dread(-DREAD_COMM); orderEv('comm'); bdBonusPay('market'); tally('commissions'); tally('commG',p.g); sfx('coin'); return p;
 }
 function commTxt(c){ if(c.k==='tro') return c.n+' '+c.role+' parts from the '+DUNGEONS[c.g].name;
   if(c.k==='hf') return 'A heartforged '+SLOTS[c.slot].toLowerCase()+' piece'; return 'A '+c.role+' minion at '+STAGES[c.st].trim()+' or beyond'; }

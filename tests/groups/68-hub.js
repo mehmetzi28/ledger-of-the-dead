@@ -39,8 +39,8 @@ test('Hub: an unfinished daily quest costs nothing at dawn, and the Codex and he
 
 test('Hub: the town opens after the 2nd clear, the shrine and the Tower after the 3rd, the rival after the 4th, whatever the level',()=>{
   setLvl(60); S.mode='town'; clears(1); ok(!townOpen()&&!faithOpen()&&!towerOpen()&&!rivalOpen()&&!siegeOpen(),'one clear');
-  ui.tab='gates'; let h=renderAll('one clear'); ok(!/data-k="town"/.test(h)&&!/data-k="tower"/.test(h)&&!/Bounty board/.test(h),'no tabs, no board');
-  clears(2); ok(townOpen()&&!faithOpen()&&!towerOpen()); h=renderAll('two'); ok(/data-k="town"/.test(h)&&/Bounty board/.test(h));
+  ui.tab='gates'; let h=renderAll('one clear'); ok(!/data-k="town"/.test(h)&&!/data-k="tower"/.test(h)&&!/The Board/.test(h),'no tabs, no board');
+  clears(2); ok(townOpen()&&!faithOpen()&&!towerOpen()); h=renderAll('two'); ok(/data-k="town"/.test(h)&&/The Board/.test(h));
   clears(3); ok(faithOpen()&&towerOpen()&&!rivalOpen()); h=renderAll('three'); ok(/data-k="tower"/.test(h));
   const keys=[...h.matchAll(/aria-keyshortcuts="(\d)"/g)].map(m=>+m[1]); eq(keys.join(),keys.map((x,i)=>i+1).join(),'number keys run 1, 2, 3... over the shown tabs');
   clears(4); ok(rivalOpen()); setLvl(9); clears(3); ok(!towerOpen()&&faithOpen(),'the Tower keeps its level 10 rule, the shrine its level 8');
@@ -70,7 +70,7 @@ test('Hub: the bounty board banks up to three, posts one each dawn while there i
   endDay(); let L3=bounties(); eq(L3.length,2,'one left plus one new'); ok(L3.every(b=>!b.claimed)); eq(new Set(L3.map(b=>b.id)).size,2,'no two alike');
   L3.forEach(b=>b.claimed=true); endDay(); eq(bounties().length,1,'one a dawn, not a refill');
   S.bounty.list[0].claimed=true; S.day+=3; eq(bounties().length,3,'missed dawns each post one, up to three');
-  ui.tab='gates'; ok(/a new one goes up each dawn while there is room/.test(renderAll('board')));
+  ui.tab='gates'; ok(/banks up to 3 bounties that never expire/.test(renderAll('board')));
 });
 
 test('Hub: an old board from yesterday migrates: unclaimed contracts stay, claimed ones leave, one new is posted',()=>{

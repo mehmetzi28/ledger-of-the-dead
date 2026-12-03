@@ -331,7 +331,8 @@ each Phase 6 round (the script is in the R32 spec's appendix).
 - **G41. Single-system currencies.** Shards, Tokens, Essence, research points, parts, spirits, ore and grain-salt each
   have one home. (Economy.) R33.
 - **G42. Five job boards and a dozen rhythms.** Orders, bounties, commissions, favors and tasks overlap; dawn is a pile
-  of notices. (Town, villages, apprentices, calendar.) R32.
+  of notices. (Town, villages, apprentices, calendar.) R32. **Closed** by R32 (#70): one Board over the five sources plus
+  the Inquisition's siege contracts, one dawn page that collects every dawn notice, and a week strip.
 - **G43. Rival hooks lost after the war.** The rival's end cut its stash, recruiting, Early Rival and the expedition
   target. (Rival, nemeses, expeditions, ascension, villages.) R36.
 - **G44. Dead-end loot again.** Abyssal trophies, delver gear and the tournament's heartforged line were cut. (Loot,

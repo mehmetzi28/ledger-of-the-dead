@@ -1899,7 +1899,7 @@ const syncArmy = ()=>{ S.army.forEach(syncMinion); (S.reserve||[]).forEach(syncM
 
 const MOMENTS=[];   // banners for big moments; render() shows them once, then clears them
 function moment(t,c,k){ MOMENTS.push(k?{t,c:c||'ok',k}:{t,c:c||'ok'}); if(MOMENTS.length>3) MOMENTS.shift(); }   // k: 'lvl' or 'title', drawn as the big framed banner
-function notify(m,c){ S.notices.unshift({m,c:c||'info'}); S.notices.length=Math.min(S.notices.length,6); }
+function notify(m,c){ S.notices.unshift({m,c:c||'info'}); S.notices.length=Math.min(S.notices.length,6); if(DAWN) DAWN.list.push({s:DAWN.sys,m,c:c||'info'}); }   // DAWN: the dawn page's collector (game-board.js)
 
 // ----- game lifecycle
 function freshState(){
@@ -2048,7 +2048,7 @@ function normalizeSave(src){
   { const c=g.player.cmd; if(!hadCmd||!(obj(c)&&c.a>=0&&c.h>=0&&isFinite(c.a)&&isFinite(c.h))) g.player.cmd=cmdPow(Array.isArray(g.army)?g.army:[]); else g.player.cmd={a:Math.round(c.a),h:Math.round(c.h)}; }   // Command: an old or damaged save measures its army again
   const okB=b=>obj(b)&&BOUNTIES[b.id]&&typeof b.n==='number'&&typeof b.base==='number'&&obj(b.rw)&&typeof b.claimed==='boolean';
   g.bounty=(obj(g.bounty)&&typeof g.bounty.day==='number'&&Array.isArray(g.bounty.list)&&g.bounty.list.every(okB))?g.bounty:null;
-  memorialFix(g); nemFix(g); modesFix(g); codeFix(g); inscFix(g); collFix(g); cosFix(g); lostFix(g); mapFix(g); vilFix(g); phylFix(P); consFix(g); lineFix(g); gardenFix(g); heirFix(g); wxFix(g); spiritFix(g); spellFix(g); pitFix(g); scarFix(g); cryptFix(g); rsFix(g); loadoutsFix(g); rivalFix(g); g.ally=allyFix(g.ally); trialsFix(g); bondsFix(g); chainsFix(g);
+  memorialFix(g); nemFix(g); modesFix(g); codeFix(g); inscFix(g); collFix(g); cosFix(g); lostFix(g); mapFix(g); vilFix(g); phylFix(P); consFix(g); lineFix(g); gardenFix(g); heirFix(g); wxFix(g); spiritFix(g); spellFix(g); pitFix(g); scarFix(g); cryptFix(g); rsFix(g); loadoutsFix(g); boardFix(g); rivalFix(g); g.ally=allyFix(g.ally); trialsFix(g); bondsFix(g); chainsFix(g);
   return g;
 }
 function validSave(g){ return !!normalizeSave(g); }
@@ -2412,13 +2412,13 @@ function closeDay(){ chSeeded(closeDay0,CH_SYS.dawn,S.day+1); chHistNote(); plog
 function closeDay0(){
   const P=S.player;
   if(!S.quest.claimed&&questDone()) claimQuest();   // an unfinished quest simply lapses
-  const hon=remembered(); S.day++; nemDawn(); S.watches=WATCHES-pactWatch(); if(hon) syncArmy();   /* the Remembered buff ends at dawn; nemDawn: nemeses grow each week (game-nemesis.js) */
+  const hon=remembered(); S.day++; dawnStart(); dawnSys('nem'); nemDawn(); S.watches=WATCHES-pactWatch(); if(hon) syncArmy();   /* dawnStart: the dawn page's collector (game-board.js) */   /* the Remembered buff ends at dawn; nemDawn: nemeses grow each week (game-nemesis.js) */
   S.quest={kills:0,rooms:0,clears:0,claimed:false};
-  const rr=resolveRaids(); placeWaiting(); mapDawn(); roadsDawn(); vilDawn(); corrDawn(); apprDawn(); gardenDawn(); wxDawn(); { const pm=pitDawn(); if(pm) notify(pm,'info'); } rsDawn(); if(CR_DAWN){ notify(crLine(CR_DAWN),CR_DAWN.won?'ok':'bad'); CR_DAWN=null; }   /* the Bone Pit (game-pit.js) */   /* home at dawn, then the scouts and the raven (game-map.js, game-roads.js) */ bondsDawn(); yardDawn(); embDawn(); upkeepDawn(); dreadDawn(); faithDawn(); godDreadDawn(); omenDusk();   /* upkeep and the town's dread (game-dread.js) */   /* the Charnel Yard, the Embalmery (game-town2.js) */
+  dawnSys('raid'); const rr=resolveRaids(); placeWaiting(); dawnSys('map'); mapDawn(); dawnSys('road'); roadsDawn(); dawnSys('vil'); vilDawn(); dawnSys('corr'); corrDawn(); dawnSys('appr'); apprDawn(); dawnSys('garden'); gardenDawn(); dawnSys('wx'); wxDawn(); dawnSys('pit'); { const pm=pitDawn(); if(pm) notify(pm,'info'); } dawnSys('rs'); rsDawn(); dawnSys('crypt'); if(CR_DAWN){ notify(crLine(CR_DAWN),CR_DAWN.won?'ok':'bad'); CR_DAWN=null; }   /* the Bone Pit (game-pit.js) */   /* home at dawn, then the scouts and the raven (game-map.js, game-roads.js) */ dawnSys('bond'); bondsDawn(); dawnSys('yard'); yardDawn(); dawnSys('emb'); embDawn(); dawnSys('upkeep'); upkeepDawn(); dawnSys('dread'); dreadDawn(); dawnSys('faith'); faithDawn(); dawnSys('god'); godDreadDawn(); dawnSys('omen'); omenDusk();   /* upkeep and the town's dread (game-dread.js) */   /* the Charnel Yard, the Embalmery (game-town2.js) */
   P.hp=pMax(); P.mana=pMana(); P.shield=0;
   S.army.forEach(m=>m.hp=m.maxHp);
-  notify('Day '+S.day+' begins. You have '+S.watches+' watches.'+raidDayLine(rr)+wxDawnLine()+forecastLine());
-  siegeTick(); rivalTick();
+  dawnSys('day'); notify('Day '+S.day+' begins. You have '+S.watches+' watches.'+raidDayLine(rr)+wxDawnLine()+forecastLine());
+  dawnSys('siege'); siegeTick(); dawnSys('rival'); rivalTick(); dawnEnd();
 }
 function restDay(){ if(S.mode!=='town') return; S.watches=0; endDay(); }
 
@@ -2715,10 +2715,10 @@ function act(kind){
     if(tg.hp<=0&&tg.id!=='p'){ log(tg.nick+' is down.','bad'); nemDown(e,tg); }   /* a nemesis is born of this (game-nemesis.js) */
     if(P.hp<=0&&playerFalls()) return;
   }
-  hasteStrikes(); requiemStrikes(); if(P.hp<=0&&playerFalls()) return;   /* Requiem (game-builds.js) */
+  inqHp(r); hasteStrikes(); requiemStrikes(); if(P.hp<=0&&playerFalls()) return;   /* Requiem (game-builds.js) */
   checkDeaths(); if(!liveFoes().length){ r.tt=(r.tt||0)+1; roomWon(); return; }
   tickDots(); if(P.hp<=0&&playerFalls()) return;
-  if(P.hp<hpBefore){ sfx('hurt'); if(hpBefore-P.hp>=pMax()*.2) ui.shake=true; }   // a heavy turn shakes the screen
+  inqHp(r); if(P.hp<hpBefore){ sfx('hurt'); if(hpBefore-P.hp>=pMax()*.2) ui.shake=true; }   // a heavy turn shakes the screen
   checkDeaths(); if(!liveFoes().length){ r.tt=(r.tt||0)+1; roomWon(); return; }
   tjTurn(r); r.turn++; if(!hasRunMod('drought')){ let g=1+G('regen')+sk('soulwell')+(hasMod('deathless','a')?DEEP_REGEN:0); g=rbLungs(sigRegen(g)); if(omen()==='soulstorm'){ r.mf=(r.mf||0)+g*STORM_REGEN; const x=Math.floor(r.mf); r.mf-=x; g+=x; } g=wxRegen(r,g); P.mana=Math.min(pMana(),P.mana+g); } skillTick(); wxStorm(r);   /* Heat, Storm (game-wx.js) */   // Soul Storm: +20%, the fractions carried
   echoTurn(); mfTurn(); bossEndTurn(); hfTurn();   /* Undone shieldbearers (game-kits.js), boss hazards (game-boss-kits.js) */
@@ -5236,18 +5236,18 @@ function makeBounties(add){   // add: post that many new contracts onto the bank
   S.bounty={day:S.day,list};
 }
 function bounties(){ if(!S.bounty||!Array.isArray(S.bounty.list)) makeBounties(); else if(S.bounty.day!==S.day) makeBounties(Math.max(0,S.day-S.bounty.day)); return S.bounty.list; }
-const bountyGot=b=>Math.max(0,bountyVal(b.id)-b.base);
+const bountyGot=b=>Math.max(0,bountyVal(b.id)-b.base)+(b.ap|0);   // ap: what an apprentice worked of it (game-board.js)
 const bountyDone=b=>bountyGot(b)>=b.n;
 const topGate=()=>{ let g=0; for(let i=0;i<GATE_N;i++) if(S.player.lvl>=RK[i].unlock) g=i; return g; };
 function claimBounty(i){
   const b=bounties()[i]; if(!b||b.claimed||!bountyDone(b)||S.mode!=='town') return null;
   if(b.rw.gear&&S.inv.length>=bagMax()) return null;
-  b.claimed=true; const out=[]; orderEv('bounty',b.rw.g||0);
+  b.claimed=true; const out=[]; orderEv('bounty',b.rw.g||0); bdBonusPay('town',b.rw.g||0);   /* the Board's bonus (game-board.js) */
   if(b.rw.g){ S.gold+=b.rw.g; out.push(b.rw.g+' gold'); }
   if(b.rw.salt){ if(S.salts<SALT_MAX){ S.salts++; out.push('Grave Salts'); } else { const g=saltPrice(); S.gold+=g; out.push(g+' gold in place of salts (your pouch is full)'); } }
   if(b.rw.dust){ S.dust=(S.dust||0)+b.rw.dust; out.push(b.rw.dust+' bone dust'); }
   if(b.rw.gear){ const pool=Object.values(ITEM).filter(d=>!d.uq&&!d.tower&&d.set===topGate()), d=pick(pool), it=addItem(d.id,rollItem(d.id,true)); if(it) out.push(withArticle(d.name)); }
-  tally('bounties'); sfx('coin'); return out.join(', ');
+  apprBountyPaid(b,out); tally('bounties'); sfx('coin'); return out.join(', ');
 }
 
 // ===== SOULS AND ULTIMATE SKILLS =====
@@ -5422,7 +5422,7 @@ function siegeTick(){   // dawn, load and building: schedule the next siege, and
   if(!S||!siegeOpen()) return; const g=sg();
   if(siegePeace()){ if(g.next&&!g.pending) g.next=0; return; }   /* the Inquisition's peace (game-siege2.js) */
   if(!g.next||g.next<S.day) g.next=S.day+siegeGap();
-  if(S.day>=g.next-1-bellAhead()&&S.day<g.next&&!(g.warned>=g.next-1-bellAhead())){   /* the Bell Tower warns earlier (game-town2.js) */ g.warned=S.day; tally('siegeWarned'); notify('The living march on the necropolis tomorrow at dusk. When the day ends they will be at the walls. The Codex has a page on sieges.','bad'); }
+  if(S.day>=g.next-1-bellAhead()&&S.day<g.next&&!(g.warned>=g.next-1-bellAhead())){   /* the Bell Tower warns earlier (game-town2.js) */ g.warned=S.day; tally('siegeWarned'); notify('The living march on the necropolis tomorrow at dusk. When the day ends they will be at the walls. The Codex has a page on sieges.','bad'); inqPost(); }   /* the Inquisition's contracts (game-board.js) */
 }
 function siegeHpMul(m){ return S&&S.run&&S.run.siege&&!m.thrall?1+SIEGE_CRYPT*sbl('crypt'):1; }   // the Crypt's perk, for the length of the siege
 function siegeArmorK(){ return 1-SIEGE_FORGE*sbl('forge'); }
@@ -5477,7 +5477,7 @@ function siegeWon(r){   // the last wave falls: pay, and the raise screen for it
   S.gold+=g; S.dust=(S.dust||0)+d; tally('sieges'); tally('siegeWins'); sg().pending=false; sg().next=0;   /* settled: a reload from the raise screen does not fight it again */
   const id=pickNorm(tableFor(di,'reaper',true,false).filter(x=>!ITEM[x.id].uq&&(ROLL_LINES[ITEM[x.id].tier]||[0])[0]>0)), it=addItem(id,rollItem(id,true));   /* a tier that can carry a bonus line */
   if(it){ r.spoils.push(it.u); r.items=(r.items||0)+1; } else r.lostLoot.push(ITEM[id].name);
-  r.siegePay={g,d,item:it?ITEM[id].name:null}; townSiegeWon(r); standAll(VIL_SIEGE_WON,'a siege won');   /* the villages hear of it (game-villages.js) */ stierMove(true);   /* after the dread falls: the Purge's peace sets it (game-siege2.js) */ if(r.rivalSiege) rivalSiegeWon(r);   /* the Embalmery keeps a body */
+  r.siegePay={g,d,item:it?ITEM[id].name:null}; inqCheck(r,true); townSiegeWon(r); standAll(VIL_SIEGE_WON,'a siege won');   /* the villages hear of it (game-villages.js) */ stierMove(true);   /* after the dread falls: the Purge's peace sets it (game-siege2.js) */ if(r.rivalSiege) rivalSiegeWon(r);   /* the Embalmery keeps a body */
   r.events.push({m:'The living break and run. The town will remember this night. +'+g+' gold, +'+d+' bone dust'+(it?' and '+withArticle(ITEM[id].name)+' from the dead':'')+'.',c:'ok'});
   if(sg().guard&&BUILD[sg().guard]) r.events.push({m:'The '+BUILD[sg().guard].name+' stood under your guard all night.',c:'ok'});
   moment('The necropolis holds','gold'); return Math.round(RK[di].clear*SIEGE_XP);
@@ -5489,7 +5489,7 @@ function siegeLost(fled){   // fell or fled: the town pays. Nothing is deleted; 
     m=why+'They fired the '+BUILD[k].name+': its effects are lost until you repair it in town for '+repairCost()+' gold.'+(gd?' The '+BUILD[gd].name+' you guarded was spared.':''); }
   else { const f=Math.round(Math.min(S.gold*SIEGE_FINE,siegeGoldPay()*SIEGE_FINE_MAX/SIEGE_GOLD)); S.gold-=f;
     m=why+(g.dmg?'With the '+BUILD[g.dmg].name+' still in ruins they took what they could carry instead: ':'With the '+BUILD[gd].name+' under guard they took what they could carry instead: ')+f+' gold.'; }
-  tally('sieges'); tally('siegeLosses'); standAll(-VIL_SIEGE_LOST,'a siege lost'); stierMove(false); dread(DREAD_SIEGE_LOST); g.pending=false; g.next=0; if(r){ r.siegeLoss=m; r.lost=true; if(r.rivalSiege) rivalSiegeLost(r); } return m;
+  inqCheck(r,false); tally('sieges'); tally('siegeLosses'); standAll(-VIL_SIEGE_LOST,'a siege lost'); stierMove(false); dread(DREAD_SIEGE_LOST); g.pending=false; g.next=0; if(r){ r.siegeLoss=m; r.lost=true; if(r.rivalSiege) rivalSiegeLost(r); } return m;
 }
 function siegeOverflow(){ const n=S.army.filter(m=>!m.thrall&&!m.wall).length-slots();   /* only those at home: raiders' places sort themselves out at dawn */ if(n<=0) return; const out=S.army.filter(m=>!m.thrall&&!m.wall).slice(-n); S.army=S.army.filter(m=>!out.includes(m)); const w=homeLine(out.map(placeMinion)); if(w) notify(('The Crypt burned: '+w).trim(),'bad'); }
 function siegeEnd(){   // back from the walls (won, fell or fled): thralls crumble, the record is written, then dawn
@@ -6307,7 +6307,7 @@ function commFill(i){
   if(c.k==='tro'){ faithUsed(c.n); let need=c.n; for(const k of trosOf(c.role,c.g)){ const t=Math.min(S.trophies[k],need); S.trophies[k]-=t; need-=t; if(!S.trophies[k]) delete S.trophies[k]; if(!need) break; } }
   else if(c.k==='hf'){ const it=commItem(c); S.inv=S.inv.filter(x=>x!==it); }
   else { const m=commMinion(c); returnGear(m); S.army=S.army.filter(x=>x!==m); bondsClean(); syncArmy(); }
-  S.gold+=p.g; S.dust=(S.dust||0)+p.d; c.done=1; dread(-DREAD_COMM); orderEv('comm'); tally('commissions'); tally('commG',p.g); sfx('coin'); return p;
+  S.gold+=p.g; S.dust=(S.dust||0)+p.d; c.done=1; dread(-DREAD_COMM); orderEv('comm'); bdBonusPay('market'); tally('commissions'); tally('commG',p.g); sfx('coin'); return p;
 }
 function commTxt(c){ if(c.k==='tro') return c.n+' '+c.role+' parts from the '+DUNGEONS[c.g].name;
   if(c.k==='hf') return 'A heartforged '+SLOTS[c.slot].toLowerCase()+' piece'; return 'A '+c.role+' minion at '+STAGES[c.st].trim()+' or beyond'; }
@@ -6572,16 +6572,17 @@ const ORDERS={
 const ordersOn=()=>!!S&&builtLevels()>0;
 const plunderGold=()=>Math.round(siegeGoldPay()*.5);
 function ordHash(n){ let a=(Math.imul(S.day+11,2654435761)^Math.imul(n+5,40503)^Math.imul((S.ngp||0)+3,97))>>>0; a^=a>>>15; a=Math.imul(a,2246822519)>>>0; return ((a^(a>>>13))>>>0)/4294967296; }   // no Math.random
-function makeOrders(){
-  const g=topGate(), roles=Object.keys(ROLES), pool=['harvest','clean','debt'], out=[];
+function makeOrders(bon){   // bon: an array that gets 'market'/'town' when the draw lands on Tribute/Old debt (R32: they became the Board's bonus)
+  const g=topGate(), roles=Object.keys(ROLES), pool=['harvest','clean','debt'], out=[], bn=bon||[];
   if(bl('yard')) pool.push('watch'); if(S.comm&&S.comm.week===weekOf(S.day)&&S.comm.list.some(c=>!c.done)) pool.push('tribute');   /* the week's board as it stands: drawing it here would touch Math.random */ if(towerOpen()) pool.push('climb');
   if(ordHash(0)<ORD_HUNT) out.push({k:'hunt',g:Math.max(0,g-(ordHash(1)<.5?1:0))});
   if(dreadBand().id==='terror') out.push({k:'plunder'});
-  let i=2; while(out.length<3&&pool.length){ const k=pool.splice(Math.floor(ordHash(i++)*pool.length),1)[0], o={k};
+  let i=2; while(out.length+bn.length<3&&pool.length){ const k=pool.splice(Math.floor(ordHash(i++)*pool.length),1)[0], o={k};
+    if(k==='tribute'||k==='debt'){ bn.push(k==='tribute'?'market':'town'); continue; }   /* the slot keeps its hash: the other orders are the old draw's */
     if(k==='harvest') o.role=roles[Math.floor(ordHash(i++)*roles.length)]; if(k==='clean') o.g=Math.max(0,g-1); out.push(o); }
   return out;
 }
-function orders(){ if(!ordersOn()) return null; if(!S.orders||S.orders.day!==S.day) S.orders={day:S.day,list:makeOrders(),pick:-1,n:0,done:false}; return S.orders; }
+function orders(){ if(!ordersOn()) return null; if(!S.orders||S.orders.day!==S.day){ const bon=[]; S.orders={day:S.day,list:makeOrders(bon),pick:-1,n:0,done:false}; if(bon.length) S.orders.bonus=bon; } return S.orders; }
 const orderNow=()=>{ const o=orders(); return o&&o.pick>=0&&!o.done?o.list[o.pick]:null; };
 function pickOrder(i){
   const O=orders(); if(!O||O.pick>=0||S.mode!=='town'||!O.list[i]) return false; O.pick=i; tally('ordersPicked');
@@ -6619,7 +6620,7 @@ function dreadFix(g){
   const u={}; if(g.unpaid&&typeof g.unpaid==='object') for(const k in g.unpaid) if(BUILD[k]&&g.unpaid[k]) u[k]=1; g.unpaid=u;
   const O=g.orders; if(O&&typeof O==='object'&&isFinite(O.day)&&Array.isArray(O.list)){
     const list=O.list.filter(o=>o&&ORDERS[o.k]&&(o.g==null||DUNGEONS[o.g])&&(o.k!=='harvest'||ROLES[o.role])&&(o.k!=='hunt'&&o.k!=='clean'||DUNGEONS[o.g])).slice(0,3);
-    g.orders={day:Math.floor(O.day),list,pick:Number.isInteger(O.pick)&&O.pick>=0&&O.pick<list.length?O.pick:-1,n:Math.max(0,Math.floor(+O.n||0)),done:!!O.done}; if(typeof O.bg==='number'&&isFinite(O.bg)) g.orders.bg=Math.max(0,O.bg);
+    g.orders={day:Math.floor(O.day),list,pick:Number.isInteger(O.pick)&&O.pick>=0&&O.pick<list.length?O.pick:-1,n:Math.max(0,Math.floor(+O.n||0)),done:!!O.done}; if(typeof O.bg==='number'&&isFinite(O.bg)) g.orders.bg=Math.max(0,O.bg); if(Array.isArray(O.bonus)){ const b=O.bonus.filter((x,i,a)=>(x==='market'||x==='town')&&a.indexOf(x)===i); if(b.length) g.orders.bonus=b; }
   } else g.orders=null;
   for(const k of ['titheDay','cleanDay']) if(g[k]!=null&&!isFinite(g[k])) delete g[k];
 }
@@ -8084,9 +8085,9 @@ const SIEGE_ARC=[
   {t:5,name:'The last crusade',m:'Every bell in the valley rings at once. The Grand Inquisitor has come himself, with every Templar the Church could spare. This is not a siege. It is a Purge, and it means to end at your door.'}
 ];
 const worksOwn=k=>!!(sg().works&&sg().works[k]);
-const workG=k=>Math.round(WORKS[k].g*rsWorks());   /* Siegecraft (game-research.js) */
+const workG=k=>Math.round(WORKS[k].g*rsWorks()*inqWorkK());   /* Not one stone (game-board.js) */   /* Siegecraft (game-research.js) */
 const workCan=k=>!!WORKS[k]&&S.mode==='town'&&siegeOpen()&&!worksOwn(k)&&S.gold>=workG(k)&&(S.dust||0)>=WORKS[k].d;
-function buildWork(k){ if(!workCan(k)) return false; const W=WORKS[k]; S.gold-=workG(k); S.dust=(S.dust||0)-W.d; const g=sg(), w={}; for(const id of WORK_IDS) if((g.works&&g.works[id])||id===k) w[id]=1; g.works=w;   /* in WORK_IDS order, as a save loads it */ tally('works'); sfx('level'); return true; }
+function buildWork(k){ if(!workCan(k)) return false; const W=WORKS[k]; S.gold-=workG(k); S.dust=(S.dust||0)-W.d; if(S.board&&S.board.wk){ delete S.board.wk; if(!Object.keys(S.board).length) delete S.board; } const g=sg(), w={}; for(const id of WORK_IDS) if((g.works&&g.works[id])||id===k) w[id]=1; g.works=w;   /* in WORK_IDS order, as a save loads it */ tally('works'); sfx('level'); return true; }
 const siegePeace=()=>!!S&&!!sg().peace&&S.day<sg().peace.until;
 const purgeDue=()=>!!S&&!!sg().pd;
 function worksWave(list,r){   // townSiegeWave: the works, then the Ward stones reset for the wave
@@ -8862,6 +8863,140 @@ STORY.push(   // R20 PR B: each village's first dealings, allegiance and abandon
   {act:4,id:'vil_aldric2',t:'The bells fall quiet',when:()=>false,m:'Saint Aldric\'s no longer rings its bells when you come. The abbot says it is because they have cracked; the knight says it is because they have learned. Your menders hum the village\'s hymns now, without knowing the words. The Ledger does not know what to make of a keeper the pious can bear.'},
   {act:4,id:'vil_aldric3',t:'No one left to pray',when:()=>false,m:'The pilgrims\' road is empty, and the bells of Saint Aldric\'s hang still. You have the monks, and the pilgrims, and the abbot who rang for you. The Ledger wrote their names gladly. For a long while afterward its pages smell of incense, and it will not say why.'});
 ['vil_mill1','vil_mill2','vil_mill3','vil_grey1','vil_grey2','vil_grey3','vil_aldric1','vil_aldric2','vil_aldric3'].forEach(id=>{ STORY_BY[id]=STORY.find(x=>x.id===id); });
+// ===== THE CONTRACT BOARD AND THE DAWN PAGE (R32) =====
+// The Board is one list over five sources, each kept where it always was: the Ledger's daily orders (S.orders, game-dread.js),
+// the town's bounties (S.bounty), the market's commissions (S.comm, game-brew.js), each village's weekly favor (S.vil[v].fav)
+// and one new source, the Inquisition, which posts one contract at a siege warning (two from tier 3) and checks it when the
+// siege is won. Tribute and Old debt no longer take an order's place: when the Ledger's draw lands on one, the next
+// commission filled or bounty claimed today pays it again as a bonus. The dawn page collects every notice closeDay0 sends,
+// tagged by the system that sent it, and the toasts of a dawn fold into one line. The week strip shows only what the game
+// already knows. S.board = {inq:[{k,due,b?}], wk, seen, dl:{d,l:[{s,m,c}]}}, S.plan = {day, w:[a,b,c]}.
+let INQ_ON=true;   // the balance bot's off-switch ("off":["inq"]): no Inquisition contracts
+const INQ_HP=.5, INQ_DREAD=4, INQ_ROAD=.25, INQ_WORK=.75, INQ_BANNER='bn_courage';
+const INQ={
+  hold:{name:'Hold the line',      t:()=>'Hold the siege with your HP never under '+Math.round(INQ_HP*100)+'%', pay:()=>'dread -'+INQ_DREAD},
+  road:{name:'The road you chose', t:()=>'Hold the North road',                                              pay:()=>'+'+Math.round(INQ_ROAD*100)+'% of the siege gold again'},
+  none:{name:'None of yours lost', t:()=>'Hold with none of your minions down at the end',                  pay:()=>'a '+BREWS[INQ_BANNER].name},
+  stone:{name:'Not one stone',     t:c=>'Keep the '+(BUILD[c.b]?BUILD[c.b].name:'building')+' from the fire: guard it', pay:()=>'the next siege work costs '+Math.round((1-INQ_WORK)*100)+'% less', tier:4}
+};
+const BOARD_SRC={ledger:'The Ledger',town:'The town',market:'The market',inq:'The Inquisition'};
+const bdSrcName=s=>s.startsWith('vil:')?(VILLAGES[s.slice(4)]||{}).name||'A village':BOARD_SRC[s]||s;
+const bdSt=()=>{ if(!S.board||typeof S.board!=='object') S.board={}; return S.board; };
+const bdWeekEnd=d=>(weekOf(d==null?S.day:d)+1)*7;   // the last day of the week (commissions and favors lapse after it)
+// ----- the Inquisition's contracts
+function inqPost(){   // siegeTick, on the warning: one contract, two from tier 3; the Purge posts none
+  if(!INQ_ON||!S||!siegeOpen()||purgeDue()) return; const g=sg(), t=siegeTier(), B=bdSt(); if(B.inq&&B.inq.length&&B.inq[0].due===g.next) return;
+  const pool=['hold','road','none'], burn=t>=INQ.stone.tier?siegeBurnPick(t):null; if(burn) pool.push('stone');
+  const out=[]; let i=0; while(out.length<(t>=3?2:1)&&pool.length){ const k=pool.splice(dayHash(g.next,t,i++,17)%pool.length,1)[0], c={k,due:g.next}; if(k==='stone') c.b=burn; out.push(c); }
+  B.inq=out; tally('inqPosted',out.length); notify('The Inquisition posts '+(out.length>1?'two contracts':'a contract')+' for tomorrow night: '+out.map(c=>INQ[c.k].name).join(', ')+'. They are on the Board.','info');
+}
+function inqHp(r){ if(r&&r.siege){ const f=Math.max(0,S.player.hp)/Math.max(1,pMax()); if(r.hpLow==null||f<r.hpLow) r.hpLow=Math.round(f*1000)/1000; } }   // act: the lowest the hero fell this siege
+const inqMet=(c,r)=>c.k==='hold'?(r.hpLow==null?1:r.hpLow)>=INQ_HP:c.k==='road'?r.road==='north':c.k==='none'?!S.army.some(m=>!m.thrall&&m.hp<=0):c.k==='stone'?r.burnt!==c.b:false;
+function inqCheck(r,won){   // siegeWon (won) and siegeLost: each contract pays in its condition, and they all lapse
+  const B=S.board, L=B&&B.inq; if(!L||!L.length) return []; delete B.inq; const out=[];
+  if(won&&r) for(const c of L){ if(!INQ[c.k]||!inqMet(c,r)){ tally('inqMissed'); continue; } tally('inqDone'); let m='';
+    if(c.k==='hold'){ dread(-INQ_DREAD); m='the town calms'; }
+    else if(c.k==='road'){ const g=Math.round(((r.siegePay&&r.siegePay.g)||siegeGoldPay())*INQ_ROAD); S.gold+=g; m='+'+g+' gold'; }
+    else if(c.k==='none'){ S.stash=S.stash||{}; S.stash[INQ_BANNER]=Math.min(BREW_STASH,stashN(INQ_BANNER)+1); m='a '+BREWS[INQ_BANNER].name; }
+    else if(c.k==='stone'){ B.wk=1; m='the next siege work costs '+Math.round((1-INQ_WORK)*100)+'% less'; }
+    out.push(INQ[c.k].name); if(r.events) r.events.push({m:'The Inquisition\'s contract is met ('+INQ[c.k].name+'): '+m+'.',c:'ok'}); }
+  return out;
+}
+const inqWorkK=()=>S&&S.board&&S.board.wk?INQ_WORK:1;   // workG: Not one stone's discount, spent by the next work built
+// ----- the bonus that replaced Tribute and Old debt
+const bdBonus=src=>{ const O=S&&S.orders; return !!(O&&O.day===S.day&&Array.isArray(O.bonus)&&O.bonus.includes(src)); };
+function bdBonusPay(src,x){   // commFill ('market') and claimBounty ('town'): what the old order paid, once
+  if(!bdBonus(src)) return ''; const O=S.orders; O.bonus=O.bonus.filter(s=>s!==src); if(!O.bonus.length) delete O.bonus; tally('bonuses');
+  if(src==='market'){ dread(-DREAD_TITHE); notify('Today\'s order pays the commission again: the town calms (dread -'+DREAD_TITHE+').','ok'); return 'dread'; }
+  const g=Math.round((x||0)*.5)||100*(topGate()+1); S.gold+=g; notify('Today\'s order pays the bounty again: +'+g+' gold.','ok'); return g;
+}
+// ----- the list
+function favThanks(v){ return v==='mill'?'2 grain-salt and a Healing Draught':v==='grey'?'2 ore and '+VIL_FAV_GOLD*priceK()+' gold':'menders heal '+Math.round(VIL_BLESS*100)+'% more for '+VIL_BLESS_DAYS+' days'; }
+const favPeek=v=>{ const x=S.vil&&S.vil[v], w=vilWeek(); if(x&&x.fav&&x.fav.w===w) return x.fav; const L=VILLAGES[v].favors; return {w,k:L[dayHash(w,L.length,VIL_IDS.indexOf(v)+11)%L.length],done:0}; };   // read only: the favor vilFav would make
+const bdGate=c=>c.g!=null?c.g:null;
+function boardList(){   // every open contract, one shape: {id, src, k, ask, n, got, pay, due, done, claimed, can, bonus, g}
+  if(!S) return []; const L=[], town=S.mode==='town';
+  if(ordersOn()){ const O=orders(); O.list.forEach((o,i)=>{ const D=ORDERS[o.k], on=O.pick===i;
+    L.push({id:'o'+i,src:'ledger',k:o.k,i,ask:D.t(o),n:D.n||1,got:on?(O.done?(D.n||1):Math.min(O.n,D.n||1)):0,pay:D.pay(o)+(o.k==='hunt'||o.k==='plunder'?'':', '+b100(QUEST_XP)+'% of a level')+(o.k==='plunder'?' (+'+DREAD_PLUNDER+' dread)':''),due:S.day,done:on&&O.done,claimed:on&&O.done,picked:on,can:O.pick<0&&town,g:o.g!=null?o.g:null,red:o.k==='plunder'}); }); }
+  if(townOpen()){ bounties().forEach((b,i)=>{ const got=Math.min(bountyGot(b),b.n);
+      L.push({id:'b'+i,src:'town',k:b.id,i,ask:BOUNTIES[b.id].t(b.n),n:b.n,got,pay:b.rw,due:Infinity,done:got>=b.n,claimed:b.claimed,can:got>=b.n&&!b.claimed&&town,g:b.id==='cursed'?dayMod().gi:null,ap:b.ap>0}); });
+    const C=commissions();   /* as the old panel did: the week's board is made on first look */
+    C.forEach((c,i)=>{ const got=c.k==='tro'?Math.min(c.n,trosOf(c.role,c.g).reduce((a,k)=>a+S.trophies[k],0)):commCan(i)?1:0;
+      L.push({id:'c'+i,src:'market',k:c.k,i,ask:commTxt(c),n:c.k==='tro'?c.n:1,got:c.done?(c.k==='tro'?c.n:1):got,pay:commPay(c),due:bdWeekEnd(),done:!!c.done,claimed:!!c.done,can:!c.done&&commCan(i),g:c.k==='tro'?c.g:null}); }); }
+  if(VIL_ON&&MAP_ON) for(const v of VIL_IDS){ if(vilShut(v)) continue; const f=favPeek(v);
+    L.push({id:'v'+v,src:'vil:'+v,k:f.k,ask:FAVOR_TEXT[f.k],n:1,got:f.done?1:0,pay:'+'+VIL_FAV+' standing with '+VILLAGES[v].name+', '+favThanks(v),due:(vilWeek()+1)*7+1,done:!!f.done,claimed:!!f.done,can:false,g:null}); }
+  const B=S.board; if(B&&B.inq) B.inq.forEach((c,i)=>{ if(INQ[c.k]) L.push({id:'q'+i,src:'inq',k:c.k,i,ask:INQ[c.k].t(c),n:1,got:0,pay:INQ[c.k].pay(c),due:c.due,done:false,claimed:false,can:false,g:null,night:1}); });
+  const tb=L.find(c=>c.src==='town'&&!c.claimed), mb=L.find(c=>c.src==='market'&&!c.claimed);   /* the bonus shows on the first open one; it pays on whichever is claimed first today */
+  if(tb&&bdBonus('town')) tb.bonus=1; if(mb&&bdBonus('market')) mb.bonus=1;
+  const by={}; L.forEach(c=>{ if(c.g!=null&&c.g>=0&&!c.claimed) (by[c.g]=by[c.g]||[]).push(c); }); for(const g in by) if(by[g].length>1&&new Set(by[g].map(c=>c.src)).size>1) by[g].forEach(c=>c.link=+g);   // one run serves both
+  return L;
+}
+const BD_FILTER={today:['ledger','inq'],week:['market','vil'],open:['town']};
+const bdIn=(c,f)=>!f||f==='all'||(BD_FILTER[f]||[]).some(s=>c.src===s||c.src.startsWith(s+':'));
+const bdOpen=c=>!c.claimed&&!c.done;
+// ----- apprentices on the Board: an ordained one may work a town bounty (task {k:'bounty', id})
+const APPR_BTY_K=.25, APPR_BTY_PAY=.75, APPR_BTY_LOY=2;
+function apprBounty(a,t){   // apprDo: a fight on their best gate; a win moves the bounty a quarter of the way
+  const b=(S.bounty&&S.bounty.list||[]).find(x=>x.id===t.id&&!x.claimed); if(!b||bountyDone(b)){ a.task=null; return 'finds the bounty done and waits for a new task.'; }
+  const di=apprFarmGates().slice(-1)[0]; if(di==null){ a.task=null; return 'has no gate to work the bounty in.'; }
+  if(Math.random()>=apprOdds(a,{k:'farm',di})){ const lost=apprLosses(a,di); apprLoy(a,-APPR_FAIL); return 'was beaten back working the bounty'+(lost.length?': '+lost.join(', ')+' fell':'')+'.'; }
+  const n=Math.max(1,Math.round(b.n*APPR_BTY_K)); b.ap=(b.ap|0)+n; b.apn=a.n; apprXp(a,8+4*di); tally('apprBounty');
+  return 'worked the bounty "'+BOUNTIES[b.id].t(b.n)+'" (+'+n+').';
+}
+function apprBountyPaid(b,out){   // claimBounty: a bounty an apprentice worked pays 75%, and they are glad of it
+  if(!(b.ap>0)) return; const k=APPR_BTY_PAY; if(b.rw.g){ const cut=b.rw.g-Math.round(b.rw.g*k); S.gold-=cut; } if(b.rw.dust){ const cut=b.rw.dust-Math.round(b.rw.dust*k); S.dust=Math.max(0,(S.dust||0)-cut); }
+  const a=apprL().find(x=>x.n===b.apn); if(a) apprLoy(a,APPR_BTY_LOY); out.push('('+Math.round(k*100)+'%: '+(b.apn||'an apprentice')+' worked it)');
+}
+// ----- the dawn page: a collector around closeDay0
+let DAWN=null;   // {day, sys, list:[{s,m,c}]} while closeDay0 runs
+const DAWN_SYS={raid:'Raids',map:'The map',road:'The roads',vil:'The villages',corr:'Corruption',appr:'Apprentices',garden:'The garden',wx:'The weather',pit:'The Bone Pit',rs:'Research',crypt:'The crypt',bond:'Bonds',yard:'The Charnel Yard',emb:'The Embalmery',upkeep:'Upkeep',dread:'Dread',faith:'Faith',god:'The gods',omen:'The omen',nem:'Nemeses',siege:'The siege',rival:'The rival',inq:'The Inquisition',day:'The day'};
+const DAWN_GO={raid:'army',map:'gates',road:'gates',vil:'gates',corr:'skills',appr:'town',garden:'town',pit:'army',rs:'skills',crypt:'army',bond:'army',yard:'town',emb:'town',upkeep:'town',dread:'town',faith:'town',god:'town',nem:'gates',siege:'town',rival:'gates',inq:'town'};
+const dawnSys=k=>{ if(DAWN) DAWN.sys=k; };
+function dawnStart(){ DAWN={day:S.day,sys:'day',list:[]}; }
+function dawnEnd(){   // after rivalTick: keep today's reports for the page
+  const D=DAWN; DAWN=null; if(!D) return; const B=bdSt(); B.dl={d:D.day,l:D.list.slice(0,40)}; if(!B.dl.l.length) delete B.dl;
+}
+const dawnList=()=>S&&S.board&&S.board.dl&&S.board.dl.d===S.day?S.board.dl.l:[];
+const dawnMode=()=>VIEW.dawn==='btn'||VIEW.dawn==='off'?VIEW.dawn:'open';
+const dawnDue=()=>!!S&&dawnMode()==='open'&&S.day>=DAWN_FROM&&S.mode==='town'&&!(S.board&&S.board.seen===S.day)&&!ui.title;   // the page opens over the tab once a dawn
+const DAWN_FROM=5;
+function dawnSeen(){ if(!S) return; bdSt().seen=S.day; }
+// ----- the plan: three watch reminders for today (no rule reads them)
+function planOpts(){   // [{k, t}] the day's sensible actions
+  const out=[{k:'',t:'Nothing planned'}]; for(let i=0;i<GATE_N;i++) if(DUNGEONS[i]&&!gateLocked(i)) out.push({k:'g:'+i,t:DUNGEONS[i].name});
+  if(towerOpen()) out.push({k:'tower',t:'The Hell Tower'}); if(townOpen()) out.push({k:'board',t:'Town: the Board'}); if(bl('library')) out.push({k:'study',t:'Study at the Library'});
+  if(typeof pitOpen==='function'&&pitOpen()) out.push({k:'pit',t:'A bout in the Bone Pit'}); if(MAP_ON) out.push({k:'map',t:'Walk the valley'});
+  if(siegeWarned()) out.push({k:'hold',t:'Hold a watch for the siege'}); return out;
+}
+function planSet(i,k){ if(!S||!(i>=0&&i<3)) return false; if(k&&!planOpts().some(o=>o.k===k)) return false; let P=S.plan; if(!P||P.day!==S.day) P=S.plan={day:S.day,w:['','','']}; P.w[i]=k||''; if(!P.w.some(Boolean)) delete S.plan; return true; }
+const planNext=()=>{ const P=S&&S.plan; if(!P||P.day!==S.day) return null; const used=WATCHES-S.watches, k=P.w.slice(used).find(Boolean)||null; return k?(planOpts().find(o=>o.k===k)||{t:k}).t:null; };
+// ----- the week strip: what the game already knows, never a hidden schedule
+function weekCells(){
+  const out=[], tw=S.pit&&typeof pitOpen==='function'&&pitOpen()&&(S.pit.rank|0)>=PIT_TOUR_RANK, g=siegeOpen()?sg():null;
+  for(let d=S.day;d<S.day+7;d++){ const ic=[];
+    if(g&&g.next>0&&d===g.next) ic.push(siegeWarned()||(g.warned>=g.next-1-bellAhead())?'siege':T_('sieges')>0?'siege~':'');
+    if(rivalWarned()&&rv().next===d) ic.push('rival');
+    if(d>=BM_DAY&&d%BM_DAY===0) ic.push('bm');
+    if(tw&&((d-1)%25)+1>=PIT_TOUR_DAY&&((d-1)%25)+1<PIT_TOUR_DAY+3) ic.push('tour');
+    if(WX_ON&&seasonDay(d)===FEST_DAY) ic.push('fest');
+    if(d>1&&(d-1)%7===0) ic.push('trial');
+    if(d===bdWeekEnd()&&boardList().some(c=>(c.src==='market'||c.src.startsWith('vil:'))&&bdOpen(c))) ic.push('lapse');
+    if(cryptOpen()&&S.crypt&&bl('bell')>=2&&d===Math.max(S.day,S.crypt.next)) ic.push('crypt');
+    out.push({d,s:WX_ON?seasonOf(d).id:'',ic:ic.filter(Boolean),wx:d===S.day+1&&wxSeen()?wxOf(d):null}); }
+  return out;
+}
+// ----- the save
+function boardFix(g){
+  const B=g.board; if(!B||typeof B!=='object'){ delete g.board; } else { const o={};
+    if(Array.isArray(B.inq)){ const L=B.inq.filter(c=>c&&INQ[c.k]&&isFinite(c.due)&&c.due>=g.day).slice(0,2).map(c=>{ const x={k:c.k,due:Math.floor(c.due)}; if(c.k==='stone'&&BUILD[c.b]) x.b=c.b; return x; }).filter(c=>c.k!=='stone'||c.b); if(L.length) o.inq=L; }
+    if(B.wk) o.wk=1; if(isFinite(B.seen)&&B.seen>0) o.seen=Math.floor(B.seen);
+    if(B.dl&&typeof B.dl==='object'&&isFinite(B.dl.d)&&Array.isArray(B.dl.l)){ const l=B.dl.l.filter(x=>x&&typeof x.m==='string').slice(0,40).map(x=>({s:DAWN_SYS[x.s]?x.s:'day',m:x.m.replace(/[<>]/g,''),c:/^\w+$/.test(x.c)?x.c:'info'})); if(l.length) o.dl={d:Math.floor(B.dl.d),l}; }
+    if(Object.keys(o).length) g.board=keepOrder(B,o); else delete g.board; }
+  const P=g.plan; if(P&&typeof P==='object'&&P.day===g.day&&Array.isArray(P.w)&&P.w.length===3&&P.w.every(x=>typeof x==='string'&&x.length<24)&&P.w.some(Boolean)) g.plan={day:P.day,w:P.w.slice()}; else delete g.plan;
+}
+TIPS.push({id:'board',t:'The Board',m:'Every contract now sits on one Board in the side panel: the Ledger\'s daily orders, the town\'s bounties, the market\'s commissions, each village\'s favor and, before a siege, the Inquisition\'s. The filters show today\'s, this week\'s and the open ones.',when:()=>S.mode==='town'&&townOpen()&&S.day>=5});
+TIPS.push({id:'dawn',t:'The dawn page',m:'Each dawn\'s reports are gathered on one page: what happened, what is due, and three watches you can plan. Settings can make it a button or turn it off.',when:()=>S.mode==='town'&&dawnList().length>1&&S.day>=DAWN_FROM});
+TIP_META.board=['sys','board']; TIP_META.dawn=['sys','dawn'];
 // ===== R21 PR A: corruption and the phylactery =====
 // The Ledger changes the one who writes in it. S.player.corr (0-100) rises with dark power used (a boss raised, Corpse
 // Explosion, Reap, an Execute order, a defiled altar or a broken shrine, an Eternal, a village raided, a day at Terror)
@@ -9428,7 +9563,7 @@ const APPR_TEMPS={
 const APPR_TEMP_IDS=Object.keys(APPR_TEMPS);
 const APPR_NAMES=['Edda','Tamsin','Corvin','Hollis','Maudlin','Isolde','Bram','Wren','Oriel','Silas','Agathe','Fenn','Lisbet','Osric','Petra','Jory','Ysolde','Halvard','Nell','Ambrose'];
 const APPR_FROM=['a child of Saint Aldric\'s','a Greyhollow outcast','a drowned novice found at the abbey','a gravedigger\'s orphan','a runaway from Miller\'s Ford','a hedge-witch\'s daughter'];
-const APPR_TASKS={farm:'Farm a gate',study:'Study',tend:'Tend the garden',hold:'Hold the walls',climb:'Climb the Tower'};
+const APPR_TASKS={farm:'Farm a gate',study:'Study',tend:'Tend the garden',hold:'Hold the walls',climb:'Climb the Tower',bounty:'Work a bounty'};   /* bounty: R32, ordained only (game-board.js) */
 const APPR_COST=[1500,6000,15000], APPR_LOY0=50, APPR_ARMY=2, APPR_GAP=5, APPR_CLIMB=30, APPR_PAY=.5, APPR_BODY=.3, APPR_CRUEL=.3,
   APPR_CAREFUL=.8, APPR_AMBIT=1.25, APPR_AMBIT_KEEP=.1, APPR_BOOK=.85, APPR_DREAD=2, APPR_DEV=2, APPR_STUDY=3,
   APPR_WIN=2, APPR_FAIL=3, APPR_FALL=5, APPR_GIVE=5, APPR_TAKE=3, APPR_GIFT=10, APPR_GIFT_G=150, APPR_REFUSE=2, APPR_HOLD=8, APPR_LOG=3;
@@ -9476,10 +9611,11 @@ function apprTaskWhy(k,o){   // why the task cannot be set ('' when it can)
   if(k==='tend') return gardenOpen()?'':'The Embalmery\'s grave garden.';
   if(k==='hold') return siegeOpen()?'':'Sieges come to the necropolis first.';
   if(k==='climb') return apprClimbF()?'':'Tower floor '+(APPR_CLIMB+10)+' reached.';
+  if(k==='bounty'){ const b=townOpen()&&S.bounty&&(S.bounty.list||[]).find(x=>x.id===o.id&&!x.claimed); return b&&!bountyDone(b)&&apprFarmGates().length?'':'An open bounty, and a gate to work it in.'; }
   return '';
 }
-function apprSet(i,k,o){ const a=apprL()[i]; if(!a||S.mode!=='town') return false; if(k==='rest'){ a.task=null; return true; } o=o||{}; if(apprTaskWhy(k,o)) return false;
-  a.task=Object.assign({k},k==='farm'?{di:o.di}:{},k==='study'?{kind:o.kind}:{}); return true; }
+function apprSet(i,k,o){ const a=apprL()[i]; if(!a||S.mode!=='town') return false; if(k==='rest'){ a.task=null; return true; } o=o||{}; if(apprTaskWhy(k,o)) return false; if(k==='bounty'&&!a.p) return false;   /* only the ordained take a contract */
+  a.task=Object.assign({k},k==='farm'?{di:o.di}:{},k==='study'?{kind:o.kind}:{},k==='bounty'?{id:o.id}:{}); return true; }
 function apprOdds(a,t){   // the chance their task holds, for the fights (farm, climb, hold)
   t=t||a.task; if(!t) return 0; const U=apprUnits(a), bk=a.t==='bookish'?APPR_BOOK:1;
   let p=t.k==='farm'?raidOdds(U,t.di):t.k==='climb'?expBase(U,{k:'band',f:apprClimbF()}):t.k==='hold'?raidOdds(U,siegeGate()):1;
@@ -9514,6 +9650,7 @@ function apprDo(a){   // one dawn's task; the line for the report, or null
   let m=null;
   if(t.k==='farm') m=apprFight(a,t,t.di)+'';
   else if(t.k==='climb') m=apprFight(a,t,5);
+  else if(t.k==='bounty') m=apprBounty(a,t);
   else if(t.k==='study'){ const n=APPR_STUDY+Math.floor((a.lvl|0)/10), x=Math.round((a.t==='bookish'?2*n:n)*(a.p==='frost'?1.5:1)); studyFoe(t.kind,x-1); apprXp(a,8); rsGain(RS_SRC.appr,'an apprentice\'s study'); m='studied the '+t.kind+' ('+x+' kills\' worth).'; }
   else if(t.k==='tend'){ const L=gardenL(); if(!L.length) return 'tends an empty garden.'; L.forEach(p=>{ p.d=(p.d|0)-1; }); apprXp(a,6); tally('apprTended'); m='tended the grave garden: every plot grew a day.'; }
   else if(t.k==='hold') return siegeWarned()?'is on the walls, waiting for the living.':'waits on the walls. No siege is coming yet.';
@@ -9541,7 +9678,7 @@ function apprIn(g){   // before the army is repaired: tag each apprentice's mini
 function apprOut(g){   // after: split them back out and clean the rest
   if(!('appr' in g)){ delete g.apprCand; return; } const num=(v,d)=>typeof v==='number'&&isFinite(v)?v:d;
   g.appr=g.appr.map((a,i)=>{ const o={n:cleanNick(a.n)||'Nameless',t:APPR_TEMPS[a.t]?a.t:'careful',o:clamp(Math.floor(num(a.o,0)),0,APPR_FROM.length-1),lvl:Math.max(1,Math.floor(num(a.lvl,1))),xp:Math.max(0,Math.floor(num(a.xp,0))),loy:clamp(Math.round(num(a.loy,APPR_LOY0)),0,100),army:g.army.filter(m=>m._raid==='ap'+i).slice(0,5),task:null,log:[],day:Math.floor(num(a.day,0))};
-    const t=a.task; if(t&&typeof t==='object'&&APPR_TASKS[t.k]){ o.task={k:t.k}; if(t.k==='farm'){ if(RK[t.di]) o.task.di=t.di; else o.task=null; } if(t.k==='study'){ if(typeof t.kind==='string') o.task.kind=t.kind; else o.task=null; } }
+    const t=a.task; if(t&&typeof t==='object'&&APPR_TASKS[t.k]){ o.task={k:t.k}; if(t.k==='farm'){ if(RK[t.di]) o.task.di=t.di; else o.task=null; } if(t.k==='study'){ if(typeof t.kind==='string') o.task.kind=t.kind; else o.task=null; } if(t.k==='bounty'){ if(BOUNTIES[t.id]&&APPR_PATH[a.p]) o.task.id=t.id; else o.task=null; } }
     if(Array.isArray(a.log)) o.log=a.log.filter(x=>x&&typeof x.m==='string').slice(0,APPR_LOG).map(x=>({d:Math.floor(num(x.d,0)),m:cleanText(x.m)}));
     if(a.gd!=null) o.gd=Math.floor(num(a.gd,0)); if(APPR_PATH[a.p]) o.p=a.p; if(a.dv) o.dv=1; return o; });
   g.army=g.army.filter(m=>!(typeof m._raid==='string'&&m._raid.startsWith('ap'))); g.appr.forEach(a=>a.army.forEach(m=>{ delete m._raid; m.eq=null; m.armed=false; }));
@@ -11479,7 +11616,7 @@ function vbIcon(k,lv){   // lv 0: ruin; the altar's rune glows mana blue
 }
 // ----- display settings (per browser, not in the save): text size, reduced motion, high contrast
 const LANGS={en:'English',tr:'Türkçe'};   // see LANGUAGE below
-const VIEW={size:0,calm:false,hc:false,nobg:false,lang:'en',fx:'auto',army:'grid',fold:{},notitle:false};
+const VIEW={size:0,calm:false,hc:false,nobg:false,lang:'en',fx:'auto',army:'grid',fold:{},notitle:false,dawn:'open'};
 const FX_MODES={auto:'Auto',full:'Full',light:'Light'};
 const fxLight=()=>VIEW.fx==='light'||(VIEW.fx==='auto'&&((window.innerWidth||1200)<=540||((typeof navigator!=='undefined'&&navigator.hardwareConcurrency)||8)<=4));   // phones and weak machines get the cheap painting
 try{
@@ -11492,7 +11629,8 @@ try{
     VIEW.notitle=!!v.notitle;
     VIEW.lang=LANGS[v.lang]?v.lang:'en';
     VIEW.fx=FX_MODES[v.fx]?v.fx:'auto';
-    VIEW.army=v.army==='compact'?'compact':'grid';   /* an old 'cards' choice opens as portraits: an opened portrait is that card */
+    VIEW.army=v.army==='compact'?'compact':'grid';
+    VIEW.dawn=v.dawn==='btn'||v.dawn==='off'?v.dawn:'open';   /* R32: the dawn page */   /* an old 'cards' choice opens as portraits: an opened portrait is that card */
     if(v.fold&&typeof v.fold==='object') for(const k of ['equip','quest','bounty','goal']) if(v.fold[k]) VIEW.fold[k]=true;
   }
   else { VIEW.calm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches); if(window.innerWidth<=540) VIEW.fold={equip:true,bounty:true}; } }catch(e){}   // first visit on a phone: the side panel starts folded
@@ -17330,6 +17468,56 @@ TR_RX.unshift([/^Ties (.+?) and (.+?)\.?$/,"{t1} ile {t2} sistemlerini bağlar."
  [/^(Anatomy|Occult|Logistics|Warfare) · (\d+)\/(\d+)$/,"{t1} · $2/$3"],
  [/^Tier (\d+), (\d+) points$/,"$1. kademe, $2 puan"]);
 [["Raising","Diriltme"],["Corpse conditions","Ceset durumları"],["Fusion","Birleştirme"],["Traits","Özellikler"],["Shattering","Parçalanma"],["Army","Ordu"],["Reserve","Yedek"],["Town","Kasaba"],["Will","İrade"],["Evolution","Evrim"],["Mastery","Ustalık"],["Hero","Kahraman"],["Combat","Dövüş"],["Souls","Ruhlar"],["Phylactery","Filakteri"],["Skills","Beceriler"],["Market","Pazar"],["Trophies","Ganimetler"],["Embalmery","Mumyahane"],["Map","Harita"],["Gates","Kapılar"],["Villages","Köyler"],["Expeditions","Seferler"],["Economy","Ekonomi"],["Every system","Her sistem"],["Bestiary","Canavar Defteri"],["Damage types","Hasar türleri"],["Sieges","Kuşatmalar"],["Bosses","Bosslar"],["Soul Tether","Ruh Bağı"]].forEach(([k,v])=>{ if(!TR_DICT.has(k)) TR_DICT.set(k,v); });
+// ----- R32: the Board, the Inquisition's contracts, the dawn page and the week strip
+[["The Board","Pano"],["The dawn","Şafak"],["The Board · Day #","Pano · Gün #"],["All","Tümü"],["Today","Bugün"],["This week","Bu hafta"],["Open","Açık"],
+ ["The Ledger","Defter"],["The town","Kasaba"],["The market","Pazar"],["The Inquisition","Engizisyon"],["Each village","Her köy"],
+ ["Take","Al"],["Fill","Doldur"],["Claim","Talep et"],["in hand","elde"],["done","tamam"],["Fulfilled","Yerine getirildi"],["Claimed","Talep edildi"],["Done","Tamam"],
+ ["today","bugün"],["no deadline","süresiz"],["tonight's siege","bu geceki kuşatma"],["by day #","# gününe kadar"],["◆ bonus","◆ ikramiye"],["bonus","ikramiye"],
+ ["Today's order pays this one again","Bugünün emri bunu bir kez daha öder"],["an apprentice works it","bir çırak üstünde çalışıyor"],
+ ["and half its gold again today","ve bugün altınının yarısı bir kez daha"],["and dread -# again today","ve bugün dehşet bir kez daha -#"],
+ ["Nothing on the Board here","Burada panoda bir şey yok"],["Take one Ledger order for today. Only a Hunt pays a stat point","Bugün için Defter'den bir emir al. Yalnızca Av bir nitelik puanı öder"],
+ ["Hold the line","Hattı tut"],["The road you chose","Seçtiğin yol"],["None of yours lost","Kimseni kaybetme"],["Not one stone","Tek bir taş bile"],
+ ["Hold the siege with your HP never under #%","Kuşatmayı canın hiç %#'in altına düşmeden tut"],["Hold the North road","Kuzey yolunu tut"],["Hold with none of your minions down at the end","Sonunda hiçbir hizmetkârın yerde olmadan tut"],
+ ["dread -#","dehşet -#"],["#% of the siege gold again","kuşatma altınının %#'i bir kez daha"],["a Banner of Courage","bir Cesaret Sancağı"],["the next siege work costs #% less","sonraki kuşatma yapısı %# daha ucuz"],
+ ["Daily quest","Günlük görev"],["Apprentices","Çıraklar"],["Library","Kütüphane"],["farming","kapı temizliyor"],["studying","inceliyor"],["tending the garden","bahçeye bakıyor"],["on the walls","surlarda"],["climbing","tırmanıyor"],["on a bounty","bir ödül işinde"],["resting","dinleniyor"],
+ ["set at the Library","Kütüphanede ayarlanır"],["Work a bounty","Bir ödül işi yap"],["Bounty","Ödül"],
+ ["One Board for every contract. The Ledger posts three orders at dawn (take one; they lapse at dawn). The town banks up to # bounties that never expire. The market posts three commissions a week and each village one favor, both lapsing when the week ends. Before a siege the Inquisition posts a contract for that night. A link mark shows two contracts one run can serve","Her sözleşme için tek bir Pano. Defter şafakta üç emir asar (birini al; şafakta düşerler). Kasaba hiç süresi dolmayan en fazla # ödülü biriktirir. Pazar haftada üç sipariş, her köy de bir iyilik asar; ikisi de hafta bitince düşer. Bir kuşatmadan önce Engizisyon o gece için bir sözleşme asar. Bağ işareti tek bir seferin karşılayabileceği iki sözleşmeyi gösterir"],
+ ["What happened","Neler oldu"],["What's due","Bugün beklenenler"],["A quiet dawn","Sessiz bir şafak"],["Nothing is due today","Bugün beklenen bir şey yok"],["Close","Kapat"],["Close the dawn page","Şafak sayfasını kapat"],["Dawn","Şafak"],["Today's dawn reports","Bugünün şafak raporları"],["Open the dawn","Şafağı aç"],
+ ["Nothing planned","Plan yok"],["The Hell Tower","Cehennem Kulesi"],["Town: the Board","Kasaba: Pano"],["Study at the Library","Kütüphanede incele"],["A bout in the Bone Pit","Kemik Çukuru'nda bir dövüş"],["Walk the valley","Vadide yürü"],["Hold a watch for the siege","Kuşatma için bir nöbet ayır"],
+ ["A plan is only a reminder: it shows by the day and changes nothing","Plan yalnızca bir hatırlatmadır: günün yanında görünür ve hiçbir şeyi değiştirmez"],
+ ["Siege tonight","Bu gece kuşatma"],["Siege tomorrow night","Yarın gece kuşatma"],["Plan","Planla"],["The rival's challenge is today","Rakibin meydan okuması bugün"],["The rival challenges you tomorrow","Rakip yarın sana meydan okuyor"],
+ ["The black market is open today","Kara pazar bugün açık"],["A tournament round in the Bone Pit today","Bugün Kemik Çukuru'nda bir turnuva turu"],["Board","Pano"],["Crypt","Kripta"],["Pit","Çukur"],
+ ["The week ahead","Önümüzdeki hafta"],["Siege","Kuşatma"],["A siege, as you reckon it","Hesabına göre bir kuşatma"],["The rival's challenge","Rakibin meydan okuması"],["Black market","Kara pazar"],["The Pit's tournament","Çukur'un turnuvası"],["Festival","Şenlik"],["New Trial week","Yeni Sınav haftası"],["Commissions and favors lapse","Siparişler ve iyilikler düşer"],["Crypt raid (the Bell Tower hears it)","Kripta baskını (Çan Kulesi duyar)"],
+ ["Dawn page","Şafak sayfası"],["Open each dawn","Her şafak aç"],["Button only","Yalnızca düğme"],["Off","Kapalı"],
+ ["Each dawn's reports on one page, from day #. Button only keeps it a press away on the day bar; off shows the old notices","Her şafağın raporları tek sayfada, #. günden itibaren. Yalnızca düğme onu gün çubuğunda bir tık uzakta tutar; kapalı eski bildirimleri gösterir"],
+ ["The week strip","Hafta şeridi"],["~ A siege, as you reckon it","~ Hesabına göre bir kuşatma"],["The Inquisition's contracts","Engizisyon'un sözleşmeleri"],["Bonuses and links","İkramiyeler ve bağlar"],["From tier #","#. kademeden"],
+ ["One Board in the side panel holds every contract. Each line names its source, what it asks, how far along it is, when it lapses and everything it pays. Contracts you can finish now sort first, with a gold edge","Yan paneldeki tek bir Pano her sözleşmeyi tutar. Her satır kaynağını, ne istediğini, ne kadar ilerlediğini, ne zaman düştüğünü ve ödediği her şeyi söyler. Şimdi bitirebileceğin sözleşmeler altın kenarlıkla en üstte durur"],
+ ["Three orders at dawn (daily orders). Take one a day; they lapse at dawn. Only a Hunt pays a stat point. Plunder shows in red with the dread it costs","Şafakta üç emir (günlük emirler). Günde birini al; şafakta düşerler. Yalnızca Av bir nitelik puanı öder. Yağma, getirdiği dehşetle birlikte kırmızı görünür"],
+ ["Bounties: up to # banked, one new a dawn while there is room. They never expire","Ödüller: en fazla # birikir, yer oldukça her şafak bir yenisi. Süreleri hiç dolmaz"],
+ ["Three commissions a week, lapsing when the week ends. Each also calms the town (dread -#)","Haftada üç sipariş, hafta bitince düşer. Her biri kasabayı da yatıştırır (dehşet -#)"],
+ ["One favor a week per village, lapsing when the week ends. Pays standing and the village's thanks","Köy başına haftada bir iyilik, hafta bitince düşer. İtibar ve köyün teşekkürünü öder"],
+ ["At a siege warning: one contract for that night, two from tier #. Met when the siege is won; a lost siege loses them. The Purge posts none","Bir kuşatma uyarısında: o gece için bir sözleşme, #. kademeden itibaren iki. Kuşatma kazanılınca yerine gelir; kaybedilen kuşatma onları da kaybettirir. Arınma hiç asmaz"],
+ ["Tribute and Old debt are no longer orders. On a day the Ledger would have drawn one, the first commission you fill (or the first bounty you claim) pays again: dread -#, or half the bounty's gold. A link mark joins two contracts from different sources that one run in the same gate can serve","Haraç ve Eski borç artık emir değil. Defter'in bunlardan birini çekeceği bir günde, doldurduğun ilk sipariş (ya da talep ettiğin ilk ödül) bir kez daha öder: dehşet -# ya da ödülün altınının yarısı. Bağ işareti, aynı kapıdaki tek bir seferin karşılayabileceği farklı kaynaklardan iki sözleşmeyi birleştirir"],
+ ["An ordained apprentice can work an open bounty as their task: each dawn they fight in their best gate, and a win moves it a quarter of the way. A bounty they worked pays #%, and they gain # loyalty","Kutsanmış bir çırak açık bir ödülü görev olarak üstlenebilir: her şafak en iyi kapısında dövüşür ve bir zafer işi dörtte bir ilerletir. Üstünde çalıştığı bir ödül %# öder ve çırak # sadakat kazanır"],
+ ["From day # every report a dawn brings is gathered on one page instead of a stack of notices: what happened (one line per system, with the rest one press away), what is due today, and three watches you can plan. A plan is only a reminder on the day bar. Settings can make the page a button or turn it off","#. günden itibaren bir şafağın getirdiği her rapor bir bildirim yığını yerine tek sayfada toplanır: neler olduğu (her sistem için bir satır, gerisi bir tık uzakta), bugün beklenenler ve planlayabileceğin üç nöbet. Plan, gün çubuğunda yalnızca bir hatırlatmadır. Ayarlar sayfayı bir düğmeye çevirebilir ya da kapatabilir"],
+ ["Seven days ahead, each with its season and what the game already knows: a siege once warned (a ~ for one you reckon after your first), the rival's challenge once warned, the black market, the Pit's tournament (from its fourth step), festivals, a new Trial week, the day contracts lapse, and a crypt raid only when the Bell Tower stands at level #. What is hidden stays hidden","Önündeki yedi gün, her biri mevsimiyle ve oyunun zaten bildikleriyle: uyarılmış bir kuşatma (ilkinden sonra hesapladığın biri için ~), uyarılmış rakip meydan okuması, kara pazar, Çukur'un turnuvası (dördüncü basamaktan), şenlikler, yeni bir Sınav haftası, sözleşmelerin düştüğü gün ve yalnızca Çan Kulesi #. seviyedeyken bir kripta baskını. Gizli olan gizli kalır"],
+ ["The Board","Pano"],["Every contract now sits on one Board in the side panel: the Ledger's daily orders, the town's bounties, the market's commissions, each village's favor and, before a siege, the Inquisition's. The filters show today's, this week's and the open ones","Artık her sözleşme yan paneldeki tek bir Panoda: Defter'in günlük emirleri, kasabanın ödülleri, pazarın siparişleri, her köyün iyiliği ve bir kuşatmadan önce Engizisyon'unkiler. Süzgeçler bugünün, bu haftanın ve açık olanları gösterir"],
+ ["The dawn page","Şafak sayfası"],["Each dawn's reports are gathered on one page: what happened, what is due, and three watches you can plan. Settings can make it a button or turn it off","Her şafağın raporları tek sayfada toplanır: neler olduğu, neyin beklendiği ve planlayabileceğin üç nöbet. Ayarlar onu bir düğmeye çevirebilir ya da kapatabilir"],
+ ["Raids","Akınlar"],["The map","Harita"],["The roads","Yollar"],["The villages","Köyler"],["Corruption","Yozlaşma"],["The garden","Bahçe"],["The weather","Hava"],["The Bone Pit","Kemik Çukuru"],["Research","Araştırma"],["The crypt","Kripta"],["Bonds","Bağlar"],["The Charnel Yard","Ceset Avlusu"],["The Embalmery","Mumyahane"],["Upkeep","Bakım"],["Dread","Dehşet"],["Faith","İnanç"],["The gods","Tanrılar"],["The omen","Kehanet"],["Nemeses","Baş düşmanlar"],["The siege","Kuşatma"],["The rival","Rakip"],["The day","Gün"],
+ ["# more","# tane daha"],["Today's order pays the commission again: the town calms (dread -#)","Bugünün emri siparişi bir kez daha öder: kasaba yatışır (dehşet -#)"],["Today's order pays the bounty again: +# gold","Bugünün emri ödülü bir kez daha öder: +# altın"],
+ ["daily orders","günlük emirler"],["a Tower trophy","bir Kule ganimeti"],["#% of a level","bir seviyenin %#'i"],["Daily orders","Günlük emirler"]
+].forEach(([k,v])=>TR_DICT.set(k,v));
+TR_RX.unshift([/^(All|Today|This week|Open) · (\d+)$/,"{t1} · $2"],[/^Pays (.+)$/,"Öder: {t1}"],[/^(.+), (\d+)% of a level$/,"{t1}, bir seviyenin %$2'i"],[/^Day (\d+): (\d+) reports\.?$/,"Gün $1: $2 rapor."],[/^next: (.+)$/,"sıradaki: {t1}"],[/^Watch (\d)$/,"Nöbet $1"],[/^The day \((\d+) watch(?:es)?\)$/,"Gün ($1 nöbet)"],
+ [/^Keep the (.+?) from the fire: guard it$/,"{t1} binasını ateşten koru: onu bekle"],[/^Day (\d+)$/,"Gün $1"],
+ [/^\+?(\d+) standing with (.+?), (.+)$/,"$1 itibar ($2), {t3}"],[/^2 grain-salt and a Healing Draught$/,"2 tahıl tuzu ve bir Şifa İksiri"],[/^2 ore and (\d+) gold$/,"2 cevher ve $1 altın"],[/^menders heal (\d+)% more for (\d+) days$/,"onarıcılar $2 gün %$1 daha fazla iyileştirir"],
+ [/^The Inquisition posts (a contract|two contracts) for tomorrow night: (.+?)\. They are on the Board\.?$/,"Engizisyon yarın gece için {t1} asıyor: {t2}. Panoda duruyorlar."],[/^a contract$/,"bir sözleşme"],[/^two contracts$/,"iki sözleşme"],
+ [/^The Inquisition's contract is met \((.+?)\): (.+?)\.?$/,"Engizisyon'un sözleşmesi yerine geldi ({t1}): {t2}."],[/^the town calms$/,"kasaba yatışıyor"],
+ [/^One run in the (.+?) serves both$/,"$1 içindeki tek bir sefer ikisini de karşılar"],
+ [/^Apprentices: (.+?) \(set at the Library\)\.?$/,"Çıraklar: {t1} (Kütüphanede ayarlanır)."],[/^(\d+) (farming|studying|tending the garden|on the walls|climbing|on a bounty|resting)$/,"$1 {t2}"],
+ [/^(\d+) Inquisition contracts?$/,"$1 Engizisyon sözleşmesi"],[/^(\d+) Ledger orders$/,"$1 Defter emri"],[/^(\d+) bount(?:y|ies) ready$/,"$1 ödül hazır"],[/^(\d+) commissions? ready$/,"$1 sipariş hazır"],
+ [/^Tomb robbers are near the crypt: a raid (tonight|tomorrow night)$/,"Mezar soyguncuları kriptanın yakınında: {t1} bir baskın"],[/^tonight$/,"bu gece"],[/^tomorrow night$/,"yarın gece"],
+ [/^Today is (.+?): (.+)$/,"Bugün $1: {t2}"],[/^worked the bounty "(.+?)" \(\+(\d+)\)\.?$/,"\"{t1}\" ödülü üstünde çalıştı (+$2)."],[/^\((\d+)%: (.+?) worked it\)$/,"(%$1: $2 üstünde çalıştı)"],
+ [/^(.+?), day (\d+)$/,"{t1}, $2. gün"]);
 function trCore(t){ const nums=[]; const key=t.replace(/\d+(?:[.,]\d+)?/g,m=>{ nums.push(m); return '#'; }); let v=TR_DICT.get(key), low=false;
   if(v==null&&/^[a-z]/.test(key)){ v=TR_DICT.get(key[0].toUpperCase()+key.slice(1)); low=v!=null; }   // "every kill restores # mana" after "Censer: "
   if(v==null) return null; let i=0; v=v.replace(/#/g,()=>nums[i++]); return low?v[0].toLocaleLowerCase('tr')+v.slice(1):v; }
@@ -18521,7 +18709,9 @@ function bountyHTML(){
 }
 const NOTE_N=2;
 function notesHTML(){
-  const tip=!!currentTip(), ns=S.notices.filter(n=>!(tip&&n.c==='story'));   // a story note waits under a tip: one guidance box at a time
+  const tip=!!currentTip(); let ns=S.notices.filter(n=>!(tip&&n.c==='story'));   // a story note waits under a tip: one guidance box at a time
+  const dl=S.mode==='town'&&dawnMode()!=='off'&&S.day>=DAWN_FROM?dawnList():[];   /* R32: a dawn's toasts fold into one line (game-board.js) */
+  if(dl.length>1){ const ms=new Set(dl.map(x=>x.m)), n0=ns.length; ns=ns.filter(n=>!ms.has(n.m)); if(ns.length<n0&&!(dawnDue()||ui.dawn)) ns.unshift({m:'Day '+S.day+': '+dl.length+' reports. <button class="linkbtn" data-a="dawn">Open the dawn</button>',c:'info'}); }
   if(!ns.length) return '';
   const all=ui.notesAll||ns.length<=NOTE_N;   // newest first: the newest two, the rest one press away
   return '<div class="notes">'+(all?ns:ns.slice(0,NOTE_N)).map(n=>'<div class="note '+n.c+'"><span>'+n.m+'</span></div>').join('')
@@ -18888,6 +19078,7 @@ function saveTabHTML(){
    +[['90%',-1],['100%',0],['110%',1],['120%',2],['130%',3]].map(([t,i])=>'<button class="btn small'+(VIEW.size===i?' primary':'')+'" data-a="view" data-k="size|'+i+'" aria-pressed="'+(VIEW.size===i)+'">'+t+'</button>').join('')+'</div></div>'
    +'<div class="tt-row'+(VIEW.calm?' on':'')+'"><div><h4>Reduce motion</h4><div class="u-sub">Stops embers, flames, pulses and shake.</div></div><button class="btn small'+(VIEW.calm?'':' primary')+'" data-a="view" data-k="calm" aria-pressed="'+VIEW.calm+'">'+(VIEW.calm?'Turn off':'Turn on')+'</button></div>'
    +'<div class="tt-row'+(VIEW.notitle?'':' on')+'"><div><h4>Title screen</h4><div class="u-sub">The drowned chapel when the page opens.</div></div><button class="btn small'+(VIEW.notitle?' primary':'')+'" data-a="view" data-k="notitle" aria-pressed="'+!VIEW.notitle+'">'+(VIEW.notitle?'Turn on':'Turn off')+'</button></div>'
+   +'<div class="tt-row"><div><h4>Dawn page</h4><div class="u-sub">Each dawn\'s reports on one page, from day '+DAWN_FROM+'. Button only keeps it a press away on the day bar; off shows the old notices.</div></div><div class="btns" style="margin:0">'+[['open','Open each dawn'],['btn','Button only'],['off','Off']].map(([k,t])=>'<button class="btn small'+(dawnMode()===k?' primary':'')+'" data-a="view" data-k="dawn|'+k+'" aria-pressed="'+(dawnMode()===k)+'">'+t+'</button>').join('')+'</div></div>'
    +'<div class="tt-row'+(VIEW.nobg?'':' on')+'"><div><h4>Backgrounds</h4><div class="u-sub">Painted scenes and boss arenas.</div></div><button class="btn small'+(VIEW.nobg?' primary':'')+'" data-a="view" data-k="nobg" aria-pressed="'+!VIEW.nobg+'">'+(VIEW.nobg?'Turn on':'Turn off')+'</button></div>'
    +'<div class="tt-row"><div><h4>Effects</h4><div class="u-sub">Light uses simpler icon shading and still backgrounds, for phones. Full also draws battle effects. Auto picks Light shading on small or slow devices and keeps battle effects unless the device is slow'+(VIEW.fx==='auto'?' (now: '+(fxLight()?'Light':'Full')+')':'')+'.</div></div><div class="btns" style="margin:0">'
      +Object.keys(FX_MODES).map(k=>'<button class="btn small'+(VIEW.fx===k?' primary':'')+'" data-a="view" data-k="fx|'+k+'" aria-pressed="'+(VIEW.fx===k)+'">'+FX_MODES[k]+'</button>').join('')+'</div></div>'
@@ -19178,9 +19369,89 @@ function formHTML(town){
     return '<div class="ph-fcard'+(ok?'':' dim')+'"><p><b>'+F.name+'</b> <span class="u-sub">'+F.need+'</span></p><p class="u-sub">'+F.gain+'.</p><p class="u-sub bad">Cost: '+F.cost+'.</p><button class="btn small'+(ok?' primary':'')+'" data-a="form" data-k="'+f+'"'+(ok?'':' disabled title="'+F.need+'"')+'>Take the form of the '+F.name+'</button></div>'; }).join('')+'</div>';
 }
 function apoBtnHTML(){ if(formSt()<3) return ''; const F=FORMS[formOf()]; return '<button class="btn ult'+(canApo()?' primary':'')+'" data-a="act" data-k="apo" title="'+F.apo[1]+'. Once a run."'+(canApo()?'':' disabled')+'>'+F.apo[0]+'</button>'; }
+// ===== R32: the Board (one rail panel over five sources), the dawn page and the week strip (game-board.js)
+const BD_F=[['all','All'],['today','Today'],['week','This week'],['open','Open']];
+function bdPayHTML(c){
+  if(c.src==='town'){ const r=c.pay; return [r.g?gold(r.g):'',r.salt?'Grave Salts':'',r.dust?dust(r.dust):'',r.gear?'a '+TIERS[SET_TIER[topGate()]]+' piece with bonus lines':''].filter(Boolean).join(' + '); }
+  if(c.src==='market') return gold(c.pay.g)+' + '+dust(c.pay.d)+', dread -'+DREAD_COMM;
+  return c.pay;
+}
+const bdDue=c=>c.due===Infinity?'no deadline':c.night?'tonight\'s siege':c.due<=S.day?'today':'by day '+c.due;
+function boardRowHTML(c){
+  const town=S.mode==='town', cls=c.claimed?' claimed':c.can?' ready':c.done?' done':'', O=S.orders;
+  let btn='';
+  if(c.src==='ledger'){ if(c.can) btn='<button class="btn small'+(c.red?' warn':'')+'" data-a="ord" data-k="'+c.i+'">Take</button>'; else if(c.picked&&!c.done&&c.k==='watch'&&town) btn='<button class="btn small primary" data-a="standwatch"'+(S.watches<1?' disabled':'')+'>Stand watch</button>'; }
+  else if(c.src==='town'&&c.can){ const b=S.bounty.list[c.i]; btn='<button class="btn small primary" data-a="claimb" data-k="'+c.i+'"'+(b.rw.gear&&S.inv.length>=bagMax()?' disabled title="Your bag is full"':'')+'>Claim</button>'; }
+  else if(c.src==='market'&&c.can) btn='<button class="btn small primary" data-a="comm" data-k="'+c.i+'">Fill</button>';
+  const prog=c.n>1?'<span class="num">'+Math.min(c.got,c.n)+'/'+c.n+'</span>':'<span class="num">'+(c.done?'done':c.picked?'in hand':'')+'</span>';
+  return '<div class="b-row bd-row'+cls+(c.red?' bd-red':'')+'"><span><span class="bd-src">'+bdSrcName(c.src)+'</span> '+c.ask+(c.bonus?' <span class="u-tag bd-bonus" title="Today\'s order pays this one again">&#9670; bonus</span>':'')+(c.link!=null?' <span class="u-tag bd-link" title="One run in the '+DUNGEONS[c.link].name+' serves both">&#8734; '+DUNGEONS[c.link].name+'</span>':'')+(c.ap?' <span class="u-tag">an apprentice works it</span>':'')+'</span>'+prog
+   +'<span class="u-sub">'+(c.claimed?(c.src==='ledger'?'Fulfilled.':c.src==='town'?'Claimed.':'Done.'):'<span>'+bdDue(c)+'</span> &middot; <span>Pays '+bdPayHTML(c)+'</span>'+(c.bonus?' &middot; <span>'+(c.src==='town'?'and half its gold again today':'and dread -'+DREAD_TITHE+' again today')+'</span>':''))+'</span>'+btn+'</div>';
+}
+function apprBoardLine(){
+  if(!APPR_ON||!apprOpen()||!apprL().length) return ''; const n={}; apprL().forEach(a=>{ const k=a.task?a.task.k:'rest'; n[k]=(n[k]||0)+1; });
+  const W={farm:'farming',study:'studying',tend:'tending the garden',hold:'on the walls',climb:'climbing',bounty:'on a bounty',rest:'resting'};
+  return '<p class="q-note bd-appr">Apprentices: '+Object.keys(n).map(k=>n[k]+' '+W[k]).join(', ')+' (set at the Library). <button class="linkbtn" data-a="tab" data-k="town">Library</button></p>';
+}
+function boardHTML(){   // the rail's first panel once the town opens; before that, the daily quest
+  if(!townOpen()) return questHTML();
+  const L=boardList(), f=ui.bf||'all', show=L.filter(c=>bdIn(c,f)).sort((a,b)=>(b.can-a.can)||(a.claimed-b.claimed)), ready=L.filter(c=>c.can).length;
+  let h='<section class="win board'+foldCls('quest')+'" aria-labelledby="h-quest"><h2 class="win-h" id="h-quest">The Board &middot; Day '+S.day+'<span class="fold-sum">'+(ready?ready+' ready':L.filter(bdOpen).length+' open')+'</span>'+foldBtn('quest').replace('Daily quest','The Board')+'</h2>';
+  h+='<div class="chips bd-f" role="tablist">'+BD_F.map(([k,t])=>'<button class="btn small'+(f===k?' primary':'')+'" role="tab" data-a="bfilter" data-k="'+k+'" aria-selected="'+(f===k)+'">'+t+' &middot; '+L.filter(c=>bdIn(c,k)&&bdOpen(c)).length+'</button>').join('')+'</div>';
+  if(!ordersOn()&&bdIn({src:'ledger'},f)){ const q=S.quest, done=questDone(); h+='<div class="b-row bd-row'+(q.claimed?' claimed':done?' ready':'')+'"><span><span class="bd-src">The Ledger</span> Daily quest: Defeat foes '+Math.min(q.kills,QUEST.kills)+'/'+QUEST.kills+' &middot; Clear rooms '+Math.min(q.rooms,QUEST.rooms)+'/'+QUEST.rooms+' &middot; Clear a dungeon '+Math.min(q.clears,QUEST.clears)+'/'+QUEST.clears+'</span><span class="num"></span><span class="u-sub">today &middot; Pays +'+QUEST_PTS+' stat point and XP</span>'+(!q.claimed&&done?'<button class="btn small primary" data-a="claim">Claim</button>':'')+'</div>'; }
+  h+=show.map(boardRowHTML).join('')||'<p class="q-note">Nothing on the Board here.</p>';
+  const O=orders(); if(O&&bdIn({src:'ledger'},f)) h+=O.done?'<p class="q-note ok">Today\'s order is fulfilled.</p>':O.pick>=0?'':'<p class="q-note">'+(S.mode==='town'?'Take one Ledger order for today. Only a Hunt pays a stat point.':'Orders are taken in town.')+'</p>';
+  if(f==='all'||f==='open') h+=apprBoardLine();
+  return h+brief('board','One Board for every contract. The Ledger posts three orders at dawn (take one; they lapse at dawn). The town banks up to '+BOUNTY_N+' bounties that never expire. The market posts three commissions a week and each village one favor, both lapsing when the week ends. Before a siege the Inquisition posts a contract for that night. A link mark shows two contracts one run can serve.','q-note')+'</section>';
+}
+const WEEK_IC={siege:['&#9876;','Siege'],'siege~':['~','A siege, as you reckon it'],rival:['&#9760;','The rival\'s challenge'],bm:['&#9878;','Black market'],tour:['&#9819;','The Pit\'s tournament'],fest:['&#10047;','Festival'],trial:['&#8987;','New Trial week'],lapse:['&#10005;','Commissions and favors lapse'],crypt:['&#9751;','Crypt raid (the Bell Tower hears it)']};
+function weekStripHTML(){
+  if(!S||S.day<DAWN_FROM) return ''; const C=weekCells();
+  return '<div class="week-strip" role="list" aria-label="The week ahead">'+C.map(c=>'<div class="wk-c'+(c.s?' wk-'+c.s:'')+(c.d===S.day?' now':'')+'" role="listitem"><b>'+(c.d===S.day?'Today':'Day '+c.d)+'</b><span class="wk-ic">'+c.ic.map(k=>'<i title="'+WEEK_IC[k][1]+'" aria-label="'+WEEK_IC[k][1]+'">'+WEEK_IC[k][0]+'</i>').join('')+'</span>'+(c.wx?'<small>'+WEATHER[c.wx].name+'</small>':'')+'</div>').join('')+'</div>';
+}
+function dawnDueLines(){
+  const out=[], add=(t,a,k,b)=>out.push('<div class="b-row dawn-due"><span>'+t+'</span>'+(a?'<button class="btn small" data-a="'+a+'" data-k="'+(k||'')+'">'+b+'</button>':'')+'</div>');
+  if(siegeOpen()&&siegeWarned()){ const t=siegeTier(), g=sg(); add((S.day>=g.next?'Siege tonight':'Siege tomorrow night')+' &middot; tier '+t+' &middot; '+siegeBossName(t)+(siegeRoad()!=='grave'?' &middot; '+ROADS[siegeRoad()].name:''),'tab','town','Plan'); }
+  if(rivalWarned()) add(rivalToday()?'The rival\'s challenge is today':'The rival challenges you tomorrow','tab','gates','Gates');
+  const L=boardList(), q=L.filter(c=>c.src==='inq').length, o=L.filter(c=>c.src==='ledger'&&c.can).length, b=L.filter(c=>c.src==='town'&&c.can).length, cm=L.filter(c=>c.src==='market'&&c.can).length;
+  const bits=[q?q+' Inquisition contract'+(q>1?'s':''):'',o?o+' Ledger orders':'',b?b+' bount'+(b>1?'ies':'y')+' ready':'',cm?cm+' commission'+(cm>1?'s':'')+' ready':''].filter(Boolean);
+  if(bits.length) add(bits.join(' &middot; '),'goal','||quest','Board');
+  if(cryptOpen()&&S.crypt&&bl('bell')>=2&&S.crypt.next-S.day<=1) add('Tomb robbers are near the crypt: a raid '+(S.crypt.next<=S.day?'tonight':'tomorrow night'),'tab','army','Crypt');
+  if(bmOpen()) add('The black market is open today','tab','market','Market');
+  if(typeof tourOpp==='function'&&tourOpp()) add('A tournament round in the Bone Pit today','tab','army','Pit');
+  if(festToday()) add('Today is '+FESTS[seasonNow()].name+': '+FESTS[seasonNow()].d);
+  return out.join('')||'<p class="q-note">Nothing is due today.</p>';
+}
+function dawnHTML(){
+  const L=dawnList(), by={}, order=[]; L.forEach(x=>{ if(x.s==='day') return; if(!by[x.s]){ by[x.s]=[]; order.push(x.s); } by[x.s].push(x); });
+  const day=L.find(x=>x.s==='day');
+  let h='<section class="win dawn-page" aria-labelledby="h-dawn"><h2 class="win-h" id="h-dawn">Day '+S.day+(WX_ON?' &middot; '+seasonOf(S.day).name+', day '+seasonDay()+' &middot; '+WEATHER[wxNow()].name:'')+'<button class="btn small dawn-x" data-a="dawnx" aria-label="Close the dawn page">Close</button></h2>';
+  if(day) h+='<p class="lede">'+day.m+'</p>';
+  h+='<p class="group-h">What happened</p>'+(order.map(s=>{ const l=by[s], go=DAWN_GO[s];
+    return '<div class="b-row dawn-l '+l[0].c+'"><span><b>'+DAWN_SYS[s]+'</b>'+(l.length>1?' <span class="u-tag">'+l.length+'</span>':'')+' <span>'+l[0].m+'</span>'+(l.length>1?'<details class="more"><summary>'+(l.length-1)+' more</summary>'+l.slice(1).map(x=>'<p>'+x.m+'</p>').join('')+'</details>':'')+'</span>'+(go&&S.mode==='town'?'<button class="btn small" data-a="tab" data-k="'+go+'">Open</button>':'')+'</div>'; }).join('')||'<p class="q-note">A quiet dawn.</p>');
+  h+='<p class="group-h">What\'s due</p>'+dawnDueLines();
+  const opts=planOpts(), P=S.plan&&S.plan.day===S.day?S.plan.w:['','',''];
+  h+='<p class="group-h">The day ('+S.watches+' watch'+(S.watches===1?'':'es')+')</p><div class="dawn-plan">'+[0,1,2].map(i=>'<label><span>'+(i+1)+'</span><select data-a="plan" aria-label="Watch '+(i+1)+'">'+opts.map(o=>'<option value="'+i+'|'+o.k+'"'+(P[i]===o.k?' selected':'')+'>'+o.t+'</option>').join('')+'</select></label>').join('')+'</div><p class="q-note">A plan is only a reminder: it shows by the day and changes nothing.</p>';
+  return h+weekStripHTML()+'</section>';
+}
+function boardCxHTML(){
+  return cxP('One Board in the side panel holds every contract. Each line names its source, what it asks, how far along it is, when it lapses and everything it pays. Contracts you can finish now sort first, with a gold edge.')
+   +cxList([cxRow('The Ledger','Three orders at dawn (daily orders). Take one a day; they lapse at dawn. Only a Hunt pays a stat point. Plunder shows in red with the dread it costs.'),
+     cxRow('The town','Bounties: up to '+BOUNTY_N+' banked, one new a dawn while there is room. They never expire.'),
+     cxRow('The market','Three commissions a week, lapsing when the week ends. Each also calms the town (dread -'+DREAD_COMM+').'),
+     cxRow('Each village','One favor a week per village, lapsing when the week ends. Pays standing and the village\'s thanks.'),
+     cxRow('The Inquisition','At a siege warning: one contract for that night, two from tier 3. Met when the siege is won; a lost siege loses them. The Purge posts none.')])
+   +'<p class="group-h">The Inquisition\'s contracts</p>'+cxList(Object.keys(INQ).map(k=>cxRow(INQ[k].name,INQ[k].t({b:'crypt'})+'. Pays '+INQ[k].pay()+'.',INQ[k].tier?'From tier '+INQ[k].tier:'')))
+   +'<p class="group-h">Bonuses and links</p>'+cxP('Tribute and Old debt are no longer orders. On a day the Ledger would have drawn one, the first commission you fill (or the first bounty you claim) pays again: dread -'+DREAD_TITHE+', or half the bounty\'s gold. A link mark joins two contracts from different sources that one run in the same gate can serve.')
+   +'<p class="group-h">Apprentices</p>'+cxP('An ordained apprentice can work an open bounty as their task: each dawn they fight in their best gate, and a win moves it a quarter of the way. A bounty they worked pays '+Math.round(APPR_BTY_PAY*100)+'%, and they gain '+APPR_BTY_LOY+' loyalty.');
+}
+function dawnCxHTML(){
+  return cxP('From day '+DAWN_FROM+' every report a dawn brings is gathered on one page instead of a stack of notices: what happened (one line per system, with the rest one press away), what is due today, and three watches you can plan. A plan is only a reminder on the day bar. Settings can make the page a button or turn it off.')
+   +'<p class="group-h">The week strip</p>'+cxP('Seven days ahead, each with its season and what the game already knows: a siege once warned (a ~ for one you reckon after your first), the rival\'s challenge once warned, the black market, the Pit\'s tournament (from its fourth step), festivals, a new Trial week, the day contracts lapse, and a crypt raid only when the Bell Tower stands at level 2. What is hidden stays hidden.')
+   +cxList(Object.keys(WEEK_IC).map(k=>cxRow(WEEK_IC[k][0]+' '+WEEK_IC[k][1],'')));
+}
 // ----- the Codex: every rule and list in the game, read straight from the game's own tables so it never goes stale.
 // Enemies you have not met yet stay hidden, as in the bestiary.
-const CODEX=[['basics','Basics'],['raising','Raising'],['faith','Faith'],['omens','Omens'],['roles','Roles'],['traits','Traits'],['minions','Minion stats'],['army','Army'],['reserve','Reserve'],['pit','The Bone Pit'],['scars','Scars'],['crypt','The crypt beneath'],['research','Research'],['fusion','Fusion'],['affixes','Elite affixes'],['bosses','Bosses'],['status','Status effects'],['types','Damage types'],['kits','Foe kits'],['nemeses','Nemeses'],['skills','Skills'],['orders','Orders'],
+const CODEX=[['basics','Basics'],['raising','Raising'],['faith','Faith'],['omens','Omens'],['roles','Roles'],['traits','Traits'],['minions','Minion stats'],['army','Army'],['reserve','Reserve'],['pit','The Bone Pit'],['scars','Scars'],['crypt','The crypt beneath'],['research','Research'],['fusion','Fusion'],['affixes','Elite affixes'],['bosses','Bosses'],['status','Status effects'],['types','Damage types'],['kits','Foe kits'],['nemeses','Nemeses'],['skills','Skills'],['orders','Orders'],['board','The Board'],['dawn','The dawn'],
   ['gates','Gates'],['valley','The valley'],['villages','The villages'],['phyl','The phylactery'],['tower','Hell Tower'],['gear','Gear'],['forge','Heartforge'],['uniques','Unique powers'],['sets','Sets'],['supplies','Supplies'],['trade','Commissions and black market'],['rooms','Doors and events'],['curses','Curses'],['raids','Raids'],['rift','The Rift'],['town','Town'],['sieges','Sieges'],['bounties','Bounties'],['rival','The Rival'],['trials','Trials'],['titles','Titles'],['collection','Collection'],['records','Records'],['modes','Modes'],['codes','Challenge codes'],['playlog','Play log'],['endings','Endings']];
 const CDX_ROLE={
   hexer:'Only raised from the hexer foes (one in each gate). It stands in the back row with low HP and attack, and each of its hits leaves a condition: a Hex by default, or its trait\'s wound (Rimeborn chills, Venomous poisons, Necrotic blights, Cinderborn burns). At most one hexer for every four army places brings its conditions; more fight plainly. As a foe it hexes your side.',
@@ -19425,6 +19696,7 @@ function codexSection(k){
   if(k==='pit') return pitCxHTML();   /* R27 */
   if(k==='scars') return scarsCxHTML();   /* R28 */
   if(k==='crypt') return cryptCxHTML();   /* R29 */
+  if(k==='board') return boardCxHTML(); if(k==='dawn') return dawnCxHTML();   /* R32 */
   if(k==='research') return researchCxHTML();   /* R30 */
   if(k==='reserve') return cxP('A bench beside the army. It opens with the Town tab and holds '+RESERVE_BASE+' minions, +'+RESERVE_CRYPT+' per Crypt level (now '+reserveMax()+').')
     +cxList([cxRow('On the bench','Benched minions do not fight, take damage, heal or earn XP. They keep their gear, traits, level and name, keep up with your Will and gear, and leave the bench at full HP with every wound gone.'),
@@ -20311,7 +20583,7 @@ function spendStrip(){   // on narrow screens the stats sit far below: offer the
 function townHTML(){
   if(ui.tab==='town'&&!townOpen()) ui.tab='gates';
   if(ui.tab==='tower'&&!towerOpen()) ui.tab='gates';   // closed tabs are not shown at all; the number keys follow the tabs that are
-  let h=notesHTML()+spendStrip();
+  let h=notesHTML()+((dawnDue()||ui.dawn)&&S.mode==='town'?dawnHTML():'')+spendStrip();   /* R32: the dawn page (ui-panels.js) */
   h+='<div class="tabs" role="tablist">'
     +[['gates','Gates']].concat(towerOpen()?[['tower','Hell Tower']]:[]).concat([['gear','Gear &middot; '+S.inv.length],['market','Market'],['army','Army &middot; '+S.army.length]]).concat(townOpen()?[['town','Town']]:[])
     .concat([['skills','Skills'+(S.player.sp?' &middot; '+S.player.sp:'')],['titles','Collection &middot; '+Object.keys((S.ti&&S.ti.got)||{}).length],['ledger','Ledger']])
@@ -20993,10 +21265,10 @@ function titleHTML(){
   const mo=MOMENTS.length?'<div class="moments" role="status">'+MOMENTS.map(x=>'<div class="moment '+x.c+(x.k?' big '+x.k:'')+'">'+x.t+'</div>').join('')+'</div>':''; MOMENTS.length=0;
   if(ui.title){ paintApp('',titleHTML(),[],''); try{ scene(); }catch(e){} try{ music(); }catch(e){} return; }   /* R17: the title screen (ui-screens.js) */
   const main=S.mode==='battle'?battleHTML():S.mode==='raise'?raiseHTML():S.mode==='defeat'?defeatHTML():S.mode==='siege'?siegeHTML():townHTML();
-  const hdr='<header class="top"><div class="brand"><svg class="sigil" viewBox="0 0 64 64" width="54" height="54" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="32" cy="32" r="30"/><circle cx="32" cy="32" r="24" stroke-dasharray="1.5 3.5"/><rect x="16" y="16" width="32" height="32"/><rect x="16" y="16" width="32" height="32" transform="rotate(45 32 32)"/><circle cx="32" cy="32" r="6"/><circle cx="32" cy="32" r="2" fill="currentColor"/></g></svg><div><h1>Ledger of the Dead</h1><p class="tag">Every name in this book answers to you.</p></div></div><div class="top-meta">'+(S.ngp?'<span class="ngp-b" title="New Game+">NG+'+S.ngp+'</span>':'')+'<span>Day '+S.day+'</span>'+wxChip()+'<span title="Gold">'+gold(S.gold)+'</span><span title="Each dungeon you enter uses a watch. When the third is spent, the day closes.">Watches<span class="pips" aria-label="'+S.watches+' of '+WATCHES+' watches left">'+pips+'</span></span></div>'
+  const hdr='<header class="top"><div class="brand"><svg class="sigil" viewBox="0 0 64 64" width="54" height="54" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="32" cy="32" r="30"/><circle cx="32" cy="32" r="24" stroke-dasharray="1.5 3.5"/><rect x="16" y="16" width="32" height="32"/><rect x="16" y="16" width="32" height="32" transform="rotate(45 32 32)"/><circle cx="32" cy="32" r="6"/><circle cx="32" cy="32" r="2" fill="currentColor"/></g></svg><div><h1>Ledger of the Dead</h1><p class="tag">Every name in this book answers to you.</p></div></div><div class="top-meta">'+(S.ngp?'<span class="ngp-b" title="New Game+">NG+'+S.ngp+'</span>':'')+'<span>Day '+S.day+'</span>'+(S.mode==='town'&&dawnList().length&&dawnMode()!=='off'?'<button class="linkbtn dawn-b" data-a="dawn" title="Today\'s dawn reports">Dawn</button>':'')+(planNext()?'<span class="plan-next">next: '+planNext()+'</span>':'')+wxChip()+'<span title="Gold">'+gold(S.gold)+'</span><span title="Each dungeon you enter uses a watch. When the third is spent, the day closes.">Watches<span class="pips" aria-label="'+S.watches+' of '+WATCHES+' watches left">'+pips+'</span></span></div>'
    +'<button class="gearbtn'+((ui.tab==='settings'&&S.mode==='town')?' on':'')+'" data-a="settings" aria-label="Settings" aria-pressed="'+(ui.tab==='settings'&&S.mode==='town')+'"'+(S.mode==='town'?' title="Settings: save, load, new game"':' disabled title="Settings open when you are back in town"')+'><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10.3 2h3.4l.5 2.6c.6.2 1.2.5 1.7.9l2.5-.9 1.7 2.9-2 1.7c.1.6.1 1.3 0 1.9l2 1.7-1.7 2.9-2.5-.9c-.5.4-1.1.7-1.7.9l-.5 2.6h-3.4l-.5-2.6c-.6-.2-1.2-.5-1.7-.9l-2.5.9-1.7-2.9 2-1.7a6 6 0 0 1 0-1.9l-2-1.7 1.7-2.9 2.5.9c.5-.4 1.1-.7 1.7-.9zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></svg></button></header>'
    ;
-  paintApp(hdr,tabNote+big+mo+tipHTML()+cxHeads(main),[goalsHTML(),questHTML(),statusHTML(),equipHTML(),townOpen()?bountyHTML():''].filter(Boolean).map(cxHeads),ui.keys?keysHTML():'');
+  paintApp(hdr,tabNote+big+mo+tipHTML()+cxHeads(main),[goalsHTML(),boardHTML(),statusHTML(),equipHTML()].filter(Boolean).map(cxHeads),ui.keys?keysHTML():'');
   try{ cxMark(app); if(document.documentElement) document.documentElement.lang=VIEW.lang; }catch(e){}
   if(key){ const n=app.querySelector(key); if(n){ n.focus({preventScroll:true}); if(n.tagName==='INPUT'&&n.type==='search'){ const l=n.value.length; try{ n.setSelectionRange(l,l); }catch(e){} } } }
   const scr=S.mode+'|'+(S.mode==='town'?ui.tab:(S.run?(S.run.tw||'g')+':'+S.run.room:''));   // entering a gate, a new room or another tab starts at the top
@@ -21052,7 +21324,7 @@ const ACTIONS={
   embkeep:k=>{ embKeepId(k); },
   embraise:k=>{ const r=embRaise(+k); ui.msg=r?{mk:1,m:r.ok?'The kept body rises: '+r.minion+'.':(r.m||'The kept body does not answer. It is gone.'),c:r.ok?'ok':'bad'}:{mk:1,m:'Your army and the Reserve are full.',c:'bad'}; },
   yardsell:k=>{ const g=yardSell(+k); ui.msg=g?{mk:1,m:'Sold at the Grave Market for '+g+' gold.',c:'ok'}:null; },
-  ord:k=>{ pickOrder(+k); },
+  ord:k=>{ pickOrder(+k); }, bfilter:k=>{ ui.bf=BD_F.some(x=>x[0]===k)?k:'all'; }, dawn:()=>{ ui.dawn=1; ui.tab=ui.tab||'gates'; }, dawnx:()=>{ ui.dawn=0; dawnSeen(); }, plan:k=>{ const [i,v]=String(k).split('|'); planSet(+i,v||''); },
   tithe:()=>{ const c=payTithe(); ui.msg=c?{mk:1,m:'You pay the Old Shrine '+c+' gold. The town breathes easier.',c:'ok'}:null; },
   standwatch:()=>{ standWatch(); },
   gcall:k=>{ const o=callGodOmen(k||null); ui.msg=o?{mk:1,m:'Your god calls tomorrow\'s omen: '+OMENS[o].name+'.',c:'ok'}:null; },
@@ -21134,7 +21406,7 @@ const ACTIONS={
   titlego:()=>{ ui.title=false; },
   titleslot:k=>{ if(ui.confirm!=='sl'+k){ ui.confirm='sl'+k; return; } ui.confirm=null; if(slotLoad(+k)){ ui.title=false; ui.msg={m:'Loaded slot '+k+'.',c:'ok'}; } },
   titlenew:()=>{ ui.title=false; ui.tab='settings'; S.mode==='town'&&(ui.confirm='new'); },
-  view:k=>{ const a=k.split('|'); if(a[0]==='size') VIEW.size=clamp(+a[1]||0,-1,3); else if(a[0]==='calm'||a[0]==='hc'||a[0]==='nobg'||a[0]==='notitle') VIEW[a[0]]=!VIEW[a[0]]; else if(a[0]==='lang'&&LANGS[a[1]]) VIEW.lang=a[1]; else if(a[0]==='fx'&&FX_MODES[a[1]]) VIEW.fx=a[1]; else if(a[0]==='army'&&(a[1]==='grid'||a[1]==='compact')) VIEW.army=a[1]; saveView(); applyView(); },
+  view:k=>{ const a=k.split('|'); if(a[0]==='size') VIEW.size=clamp(+a[1]||0,-1,3); else if(a[0]==='calm'||a[0]==='hc'||a[0]==='nobg'||a[0]==='notitle') VIEW[a[0]]=!VIEW[a[0]]; else if(a[0]==='lang'&&LANGS[a[1]]) VIEW.lang=a[1]; else if(a[0]==='fx'&&FX_MODES[a[1]]) VIEW.fx=a[1]; else if(a[0]==='army'&&(a[1]==='grid'||a[1]==='compact')) VIEW.army=a[1]; else if(a[0]==='dawn'&&['open','btn','off'].includes(a[1])) VIEW.dawn=a[1]; saveView(); applyView(); },
   dlsave:()=>{ ui.msg=downloadSave()?{m:'Save file downloaded.',c:'ok'}:{m:'This browser would not create the file. Use a save code instead.',c:'bad'}; },
   loadfile:()=>{ if(!ui.file) return; if(ui.confirm!=='lf'){ ui.confirm='lf'; return; } ui.confirm=null; const ok=importText(ui.file.text); ui.msg=ok?{m:'Loaded '+ui.file.name+'.',c:'ok'}:{m:ui.file.name+' is not a valid save.',c:'bad'}; ui.file=null; ui.exp=''; },
   dropfile:()=>{ ui.file=null; }, goal:k=>goGoal(k), fold:k=>{ if(!['equip','quest','bounty','goal'].includes(k)) return; if(VIEW.fold[k]) delete VIEW.fold[k]; else VIEW.fold[k]=true; saveView(); }, sort:k=>{ ui.sort=BAG_SORTS[k]?k:'tier'; }, mk:k=>{ ui.mk=k; ui.msg=null; },

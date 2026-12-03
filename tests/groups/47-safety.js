@@ -52,11 +52,11 @@ test('Saves: a damaged fusion count is clamped, so the two-fusion limit holds (b
   const c=mkMinion({}); eq('fused' in normalizeSave(JSON.parse(JSON.stringify(S))).army[2],false,'never fused: no field added');
 });
 test('Screens: the Town tab, bounty board, salvage and enchanting appear only once they matter',()=>{
-  ui.tab='gates'; let h=renderAll('new game'); ok(!/data-k="town"/.test(h)&&!/Bounty board/.test(h),'hidden at the start');
+  ui.tab='gates'; let h=renderAll('new game'); ok(!/data-k="town"/.test(h)&&!/The Board/.test(h),'hidden at the start');
   const it=give('2-wa'); ui.tab='gear'; h=renderAll('gear'); ok(!/data-a="salvage"/.test(h)&&!/data-a="ench"/.test(h)&&!/ dust</.test(h));
   ui.tab='town'; renderAll('locked town'); eq(ui.tab,'gates','a closed tab falls back to the gates');
-  setLvl(6); S.ti=S.ti||{}; S.ti.clr={0:1}; ui.tab='gates'; h=renderAll('one clear'); ok(!/data-k="town"/.test(h)&&!/Bounty board/.test(h),'one clear is not enough, whatever the level'); setLvl(1);
-  S.ti.clr={0:1,1:1}; h=renderAll('after two clears'); ok(/data-k="town"/.test(h)&&/Bounty board/.test(h)); ok(TIPS.find(t=>t.id==='townopen').when());
+  setLvl(6); S.ti=S.ti||{}; S.ti.clr={0:1}; ui.tab='gates'; h=renderAll('one clear'); ok(!/data-k="town"/.test(h)&&!/The Board/.test(h),'one clear is not enough, whatever the level'); setLvl(1);
+  S.ti.clr={0:1,1:1}; h=renderAll('after two clears'); ok(/data-k="town"/.test(h)&&/The Board/.test(h)); ok(TIPS.find(t=>t.id==='townopen').when());
   ui.tab='gear'; ok(!/data-a="salvage"/.test(renderAll('still early'))); S.dust=1; ok(/data-a="salvage"/.test(renderAll('with dust'))); S.dust=0; setLvl(6); ok(/data-a="ench"/.test(renderAll('level 6')));
 });
 })();
