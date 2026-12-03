@@ -53,12 +53,12 @@ substantial feature or rework; small fixes ride along inside one. Rounds name th
 | R32 | One dawn, one board: the day planner and the contract board | P6 | G42 |  | L | [spec](rounds/R32-one-dawn-one-board.md) |
 | R33 | One purse: currencies that travel, loot that finishes | P6 | G41, G44 |  | L | [spec](rounds/R33-one-purse.md) |
 | R34 | The spokes touch: the Pit, the crypt, apprentices and nemeses in one valley | P6 | G40 | R32 | XL | [spec](rounds/R34-the-spokes-touch.md) |
-| R35 | A minion's story: one record from raising to the Memorial | P6 | G46, G40 |  | L | [spec](rounds/R35-a-minions-story.md) |
-| R36 | After the rival: the hooks a finished war left behind | P6 | G43 |  | L | [spec](rounds/R36-after-the-rival.md) |
-| R37 | Finish the cuts: the "Not built" lines | P6 | G45, G44 | R33, R36 help | L | [spec](rounds/R37-finish-the-cuts.md) |
-| R38 | Pacing the long game: when each system arrives, and New Game+ played | P6 | G47 |  | L | [spec](rounds/R38-pacing-the-long-game.md) |
-| R39 | Fights one action can't skip: the top of the curve | P6 | G48, G2 |  | L | [spec](rounds/R39-fights-one-action-cant-skip.md) |
-| R40 | An interface for forty systems | P6 | G49 | R32, R35 | XL | [spec](rounds/R40-an-interface-for-forty-systems.md) |
+| R35 | A minion's story: one record from raising to the Memorial | P6 | G46, G40 | R34 helps | L | [spec](rounds/R35-a-minions-story.md) |
+| R36 | After the rival: the hooks a finished war left behind | P6 | G43 | R34 | L | [spec](rounds/R36-after-the-rival.md) |
+| R37 | Finish the cuts: the "Not built" lines | P6 | G45, G44 | R33, R34 | L | [spec](rounds/R37-finish-the-cuts.md) |
+| R38 | Pacing the long game: when each system arrives, and New Game+ played | P6 | G47 | R32-R37 | L | [spec](rounds/R38-pacing-the-long-game.md) |
+| R39 | Fights one action can't skip: the top of the curve | P6 | G48, G2 | R34 | L | [spec](rounds/R39-fights-one-action-cant-skip.md) |
+| R40 | An interface for forty systems | P6 | G49 | R32, R33, R35, R38 | XL | [spec](rounds/R40-an-interface-for-forty-systems.md) |
 | R41 | The second balance pass, with a human playtest | P6 | G50, B6 | R32-R40 | L | [spec](rounds/R41-second-balance-pass-and-playtest.md) |
 
 The order is a recommendation, not a queue: pick the highest round whose needs are met, unless a later one fixes
@@ -117,12 +117,17 @@ graph LR
   R27[R27 Bone Pit]
   R28[R28 scars]
   R32[R32 one board] --> R34[R34 spokes touch]
-  R33[R33 one purse] -.-> R37[R37 finish the cuts]
-  R36[R36 after the rival] -.-> R37
-  R35[R35 a minion's story] --> R40[R40 interface]
+  R33[R33 one purse] --> R37[R37 finish the cuts]
+  R34 --> R37
+  R34 --> R36[R36 after the rival]
+  R34 -.-> R35[R35 a minion's story]
+  R34 --> R39[R39 top fights]
+  R35 --> R40[R40 interface]
   R32 --> R40
-  R38[R38 pacing, NG+]
-  R39[R39 top fights]
+  R33 --> R40
+  R37 --> R38[R38 pacing, NG+]
+  R36 --> R38
+  R38 --> R40
   R34 --> R41[R41 balance pass 2]
   R37 --> R41
   R38 --> R41
@@ -523,6 +528,60 @@ Inquisition (R14) instead.
 
 Suggested order: R32 and R33 first (they make every later link visible and spendable), then R34-R36 (the links), R37
 (cleanup), R38-R39 (pacing and fights), R40 (interface, once the screens stop moving), R41 last.
+
+### Phase 6 scoreboard
+
+The phase is done when every line below holds. Each round's spec has its own acceptance list; this is the summary.
+
+| Measure | Today (2026-12-03) | Target | Round |
+|---|---|---|---|
+| Modules read by fewer than 3 others (connection count) | 8 (lines 0, lost 1, pit 1, crypt 1, workshop 2, exp 2, appr 2, nemesis 2) | 0, apart from `game-playlog` and `game-modes` | R33-R35 |
+| Notices on a busy day-60 dawn | ~8-14 toasts (estimated from the ~20 dawn calls) | 1 toast and one dawn page | R32 |
+| Currencies with 2+ sinks outside their home | 0 of 8 | 8 of 8 | R33 |
+| "Not built" lines in R1-R30 without a decision | 24 | 0 | R37 |
+| Hooks that point at a rival who is gone | 6 | 0 | R36 |
+| Median first day of the Workshop / phylactery / forms (full bot) | ~50 / ~68 / ~75 | ~35 / ~50 / ~60 | R38 |
+| NG+ cycles played by the bot | 0 | 3 cycles measured | R38 |
+| `STIER_K` tiers 3-5 / `CR_POW` | 6-8.5 / 1.7 | ≤ ~3 / ~1.2 | R39 |
+| Top tabs / UI modules split by screen | 9 / no | 5 homes / yes | R40 |
+| Human play logs reviewed | 0 | 1 (or the row open) | R41 |
+
+### What every Phase 6 round adds
+
+| Round | New test group | Bot off switch | New save keys |
+|---|---|---|---|
+| R32 | `98-board` | `inq` | `S.board`, `S.plan` |
+| R33 | `98-purse` | `purse` | `S.bm.cv`, `S.pit.hfLine`, `S.purse`, `a:` trophies |
+| R34 | `98-spokes` | `spokes` | `S.nem[i].node/cr/ch`, `S.pit.nem`, `S.siege.cr`, `S.spk` |
+| R35 | `98-story` | `story` | `m.st`, `m.stN`, `m.kl`, `e.st5`, `e.ln` |
+| R36 | `98-after-rival` | `succ` | `S.rival.succ`, `S.nem[i].rc` |
+| R37 | `98-codex-lint` + one test per item | none | `S.rift.wk.x` |
+| R38 | `98-pacing` | none (balance options `cycles`, `cycleDays`, `ending`) | `S.unlk` |
+| R39 | `98-top-fights` | `ranks`, `pgate` | run state only |
+| R40 | `98-ui-shape` | none (no rule change) | `VIEW` settings only |
+| R41 | none (constants only) | | |
+
+### Corrections made while deepening the specs (2026-12-03)
+
+Checking each spec against the code turned up claims that were wrong. They are fixed in the specs:
+
+- Bounties are stored in `S.bounty` (not `S.bounties`), and commissions live in `game-brew.js`. R32 now keeps every old
+  state where it is and makes the Board a view over them, so no save conversion is needed.
+- The Pit already touches the villages once (`PIT_VIL`: a first fair win over three village champions, +5 standing).
+  R34 extends it.
+- Crypt traps already fire before the band, and vaults already give the posts the first move. R39's initiative rule
+  extends that to stairs and to posts that outlevel the band.
+- A spared rival becomes an ally only in New Game+ (`allyOn` needs `ngp > ally.ngp`). R36 removes that condition.
+- `ABBEY_TOWER` is 90 today (not 100). R38 lowers it to 80.
+- R30 built *Lineage Charts* as an extra Yard training, not as a bloodline view. R35 puts the bloodline on the raise card
+  instead.
+- The weekly dive already pays a shard for a new best. R33 doesn't count it as a new source.
+- Charms cost 60 gold per tier, so paying for them in tokens would mean nothing. R33's sinks sit on costs that are big
+  today (temper, repairs, traps, trophies).
+- The balance tool's `"ngp"` option starts a fresh save at an ascension level. R38's played cycles use a new option,
+  `"cycles"`.
+- A day-101 save is ~72 KB (measured), far under R18's 4 MB warning, so no save-size round is needed. R35 keeps its
+  story under +60 KB anyway.
 
 ---
 
