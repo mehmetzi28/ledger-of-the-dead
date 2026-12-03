@@ -1333,6 +1333,7 @@ body.cv-skin .win{border-color:#9a7a66;box-shadow:inset 0 0 0 2px rgba(154,122,1
 .so-gem{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:radial-gradient(circle at 35% 35%,#d8f4ff,#4a9cc4 60%,#1d3f55);vertical-align:middle}
 .so-gem.boss{background:radial-gradient(circle at 35% 35%,#ffe9c2,#d08a2c 60%,#5a3412)}
 .lantern{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;border:1px solid currentColor;opacity:.85;margin:4px 0}
+.chip.scar{border-color:#7a3a30;color:#e0b0a0}.chip.scar.deep{border-color:#a04030;color:#f0c0a8}.chip.scar.rit{border-color:var(--brass);color:var(--gold)}
 </style>
 
 <canvas id="embers" aria-hidden="true"></canvas>
@@ -1812,9 +1813,9 @@ const RES_CAP=.5, FOE_RES_MAX=.9, IRON_PHYS=.15, STORM_SHAD=1.1;   // RES_CAP: y
 const riftRes=n=>{ const w=DT_IDS[(n*7+2)%5], r=DT_IDS[(n*3+(n>>2)+4)%5]; const o={}; o[w]=-.25; if(r!==w) o[r]=.25; else o[DT_IDS[(DT_IDS.indexOf(w)+2)%5]]=.25; return o; };   // one weakness and one resistance per depth, the same every time
 function placeRes(r){ r=r||S.run; if(!r) return {}; return r.siege?SIEGE_RES:r.tw?TOWER_RES:r.rift?sigRes(riftRes(r.rift)):GATE_RES[r.di]||{}; }   /* Typed Dark */
 function foeRes(e,ty){ if(e&&e.imm===ty) return 1; let v=-(e&&e.resD||0)+(placeRes()[ty]||0)+(e&&e.res&&e.res[ty]||0)+(e&&KIND_RES[e.base]&&KIND_RES[e.base][ty]||0); if(ty==='phys'&&omen()==='ironrain') v+=IRON_PHYS; v+=wxRes(ty);   /* the weather (game-wx.js) */ return Math.min(FOE_RES_MAX,v); }
-const typeDmg=ty=>{ const k=DTYPE[ty]&&DTYPE[ty].dmg; return (k?1+G(k)/100:1)*(ty==='shad'&&omen()==='soulstorm'?STORM_SHAD:1); };   // your damage of one type: gear lines (you and your army), Soul Storm
+const typeDmg=ty=>{ const k=DTYPE[ty]&&DTYPE[ty].dmg; return (k?1+G(k)/100:1)*(ty==='shad'&&omen()==='soulstorm'?STORM_SHAD:1)*scarDmg(ty); };   /* scars (game-scars.js) */   // your damage of one type: gear lines (you and your army), Soul Storm
 const TRAIT_RES={rimeborn:['frost',.25],cinderborn:['fire',.25],necrotic:['rot',.25],venom:['rot',.25]};   // a minion risen with a typed trait shrugs off its own element
-function allyRes(a,ty){ if(!ty||ty==='phys') return 0; if(a.id==='p'){ const k=DTYPE[ty].res; return k?Math.min(RES_CAP,G(k)/100):0; } let v=0; for(const t in TRAIT_RES) if(TRAIT_RES[t][0]===ty&&hasTrait(a,t)) v=Math.max(v,TRAIT_RES[t][1]); return v; }
+function allyRes(a,ty){ if(!ty||ty==='phys') return 0; if(a.id==='p'){ const k=DTYPE[ty].res; return (k?Math.min(RES_CAP,G(k)/100):0)+scarRes(ty); }   /* scars (game-scars.js) */ let v=0; for(const t in TRAIT_RES) if(TRAIT_RES[t][0]===ty&&hasTrait(a,t)) v=Math.max(v,TRAIT_RES[t][1]); return v; }
 const DOT_TYPE={poison:'rot',blight:'rot',burn:'fire',bleed:'phys'};
 const foeHitType=e=>hasAff(e,'frosty')?'frost':hasAff(e,'burning')?'fire':e.role!=='striker'?'phys':S.run&&S.run.siege?SIEGE_HITS:S.run&&S.run.tw?TOWER_HITS:GATE_HITS[S.run?S.run.di:0]||'phys';
 function minionType(m){ { const o=oilType(); if(o) return o; } { const c=consType(m); if(c) return c; }   /* a construct's arms (game-workshop.js) */   /* a weapon oil (game-brew.js) */ if(hasTrait(m,'shatterwrought')) return m.swt?'fire':'frost'; if(hasTrait(m,'rimeborn')) return 'frost'; if(hasTrait(m,'cinderborn')) return 'fire'; if(hasTrait(m,'venom')||hasTrait(m,'necrotic')) return 'rot'; if(hasTrait(m,'bloodfiend')) return 'shad'; return 'phys'; }   // compounds count as both halves (hasTrait)
@@ -1856,12 +1857,12 @@ const cmd=()=>{ const c=S&&S.player&&S.player.cmd; return c&&c.a>=0&&c.h>=0&&isF
 const cmdAtk=()=>Math.round(cmd().a*Math.max(0,A('strength'))*CMD_STR/100), cmdSiph=()=>Math.round(cmd().a*Math.max(0,A('intelligence'))*CMD_INT/100), cmdHp=()=>Math.round(cmd().h*Math.max(0,A('constitution'))*CMD_CON/100);
 function cmdSync(){ const P=S&&S.player; if(!P) return; P.cmd=cmdPow(); P.hp=Math.min(P.hp,pMax()); }   // a stronger army raises your maximum, never heals you; a weaker one caps your HP at the new maximum
 const statMinion = ()=>Math.max(0,A('strength'))*STR_MINION+Math.max(0,A('intelligence'))*INT_MINION;   // % more minion attack from Strength and Intelligence
-const skMul = ()=>(1+intSkill()/100)*(S.run?hexK(S.player):1);   // Hexed: your skills hit 20% softer too
+const skMul = ()=>(1+intSkill()/100)*(S.run?hexK(S.player):1)*scarSkK();   /* scars (game-scars.js) */   // Hexed: your skills hit 20% softer too
 const pDr = ()=>Math.min(DR_CAP,xb('drp')+conDr());   // all your damage reduction: titles, sets, faith, Calcified Hide and Constitution
 const critChance = ()=>.1+(G('crit')+strCrit()+(hasMod('edge','a')?RENDING:0))/100+sigCrit()+mistCrit();   /* Thin Veil (game-rift.js); Red Mist (game-valley.js) */   // Strike's crit chance
 const ARMY_CAP=12;
 const RESERVE_BASE=6, RESERVE_CRYPT=2;   // the Reserve: a bench of places beside the army, +2 per Crypt level
-const slots = ()=>Math.min(ARMY_CAP+bl('crypt')+cryptSlot(),1+Math.floor(A('will')*2/5)+Math.floor(S.player.lvl/4)+G('slot')+bl('crypt')+cryptSlot());   /* Throne Crypt (game-town2.js) */   // one per 2.5 Will and one per 4 levels
+const slots = ()=>Math.min(ARMY_CAP+bl('crypt')+cryptSlot(),1+Math.floor(A('will')*2/5)+Math.floor(S.player.lvl/4)+G('slot')+bl('crypt')+cryptSlot())+scarSlot();   /* a Decreed scar (game-scars.js) */   /* Throne Crypt (game-town2.js) */   // one per 2.5 Will and one per 4 levels
 const pRankI = ()=>{const l=S.player.lvl;return l<4?0:l<8?1:l<12?2:l<17?3:l<23?4:5};
 
 function mobStats(rankI,lvl,hf,af,boss,elite){
@@ -2042,7 +2043,7 @@ function normalizeSave(src){
   { const c=g.player.cmd; if(!hadCmd||!(obj(c)&&c.a>=0&&c.h>=0&&isFinite(c.a)&&isFinite(c.h))) g.player.cmd=cmdPow(Array.isArray(g.army)?g.army:[]); else g.player.cmd={a:Math.round(c.a),h:Math.round(c.h)}; }   // Command: an old or damaged save measures its army again
   const okB=b=>obj(b)&&BOUNTIES[b.id]&&typeof b.n==='number'&&typeof b.base==='number'&&obj(b.rw)&&typeof b.claimed==='boolean';
   g.bounty=(obj(g.bounty)&&typeof g.bounty.day==='number'&&Array.isArray(g.bounty.list)&&g.bounty.list.every(okB))?g.bounty:null;
-  memorialFix(g); nemFix(g); modesFix(g); codeFix(g); inscFix(g); collFix(g); cosFix(g); lostFix(g); mapFix(g); vilFix(g); phylFix(P); consFix(g); lineFix(g); gardenFix(g); heirFix(g); wxFix(g); spiritFix(g); spellFix(g); pitFix(g); loadoutsFix(g); rivalFix(g); g.ally=allyFix(g.ally); trialsFix(g); bondsFix(g); chainsFix(g);
+  memorialFix(g); nemFix(g); modesFix(g); codeFix(g); inscFix(g); collFix(g); cosFix(g); lostFix(g); mapFix(g); vilFix(g); phylFix(P); consFix(g); lineFix(g); gardenFix(g); heirFix(g); wxFix(g); spiritFix(g); spellFix(g); pitFix(g); scarFix(g); loadoutsFix(g); rivalFix(g); g.ally=allyFix(g.ally); trialsFix(g); bondsFix(g); chainsFix(g);
   return g;
 }
 function validSave(g){ return !!normalizeSave(g); }
@@ -2470,7 +2471,7 @@ function spawnRoom(){
   if(S.run.tw){ plogEnter('floor'); return chSeeded(spawnFloor,CH_SYS.floor,S.run.tw); }   /* challenge codes and the play log (game-playlog.js) */
   const r=S.run, room=r.room, boss=roomBoss(r,room);
   const list=(!boss&&r.pre&&r.pre[r.roomKind])||buildRoom(room,r.roomKind); r.pre=null;   // a door's room was rolled with the doors: what it showed is what waits
-  r.enemies=list; r.corpses=[]; r.events=[]; r.turn=1; r.tj=[]; r.tjh={}; r.fx={}; r.target=list[0].id; delete r.lcU; delete r.mirU; delete r.mirS; delete r.flU; r.loot=[]; r.spoils=[]; r.lostLoot=[]; r.cmd={}; r.taunt=0; r.quiet=null; curseRoom(r); roomStart(list); soRoom(r); plogEnter(r.roomKind,PLOG_OF); PLOG_OF=null;   /* Hunger (game-valley.js) */
+  r.enemies=list; r.corpses=[]; r.events=[]; r.turn=1; r.tj=[]; r.tjh={}; r.fx={}; r.target=list[0].id; delete r.lcU; delete r.mirU; delete r.mirS; delete r.flU; r.loot=[]; r.spoils=[]; r.lostLoot=[]; r.cmd={}; r.taunt=0; r.quiet=null; curseRoom(r); roomStart(list); soRoom(r); scarRoom(r); plogEnter(r.roomKind,PLOG_OF); PLOG_OF=null;   /* Hunger (game-valley.js) */
   log(boss?(list[0].rival?list[0].name+' stands where the master should be, with their own dead around them.':list[0].secret?'The air turns wrong. This is not the master you came for.':'The air thickens. Something large waits ahead.'):(r.trial?'Trial, room ':'Room ')+(room+1)+' of '+r.rooms+(r.roomKind==='elite'?', behind the bloodied arch. These foes are stronger.':'.'));
   if(boss){ bossSpeaks(list[0],'hi'); fxe('boss',list[0]); }
   if(hasFlag('infernal')) infernalWard();
@@ -2517,7 +2518,7 @@ function hurtAlly(a,d,ty){
   if(S.run&&S.run.widen) d=Math.round(d*widenK());   /* the Tear Itself (game-rift.js) */
   if(a.id==='p'&&S.run&&S.run.conf) d=Math.round(d*BK_CONFESS);   /* the Iron Inquisitor's Confession, until you ward */
   if(a.id==='p'&&BLOW){ const v=guardBlow(a,d); if(v) return hurtAlly(v,Math.round(d*SB_TAKE),ty); }   // Guard, for boss moves (plain hits swap their target before this)
-  if(a.id==='p'&&S.run){ S.run.blow=BLOW?blowNote(BLOW):null; plogHit(a); }
+  if(a.id==='p'&&S.run){ S.run.blow=BLOW?blowNote(ty&&ty!=='phys'?Object.assign({},BLOW,{ty}):BLOW):null; plogHit(a); }   /* ty: the blow's type, for the scar it leaves (game-scars.js) */
   hfScales(a,d);   /* Scales (game-forge.js) */   // what hits you, for the defeat recap (before the ward soaks it)
   d=allyDr(a,d); { const ik=brewDr(a); if(ik!==1) d=Math.round(d*ik); }   /* Iron Draught (game-brew.js) */ { const rs=allyRes(a,ty)+wxRes(ty); if(rs) d=Math.max(1,Math.round(d*(1-rs))); }   /* damage types: your resistance lines, a minion's typed trait */
   if(a.id==='p'){ const sk=SAP?KIT_SAP:1, s=Math.min(S.player.shield,d*sk); S.player.shield-=s; d-=Math.round(s/sk); if(BLOW&&d>0) d=tetherBlow(d); /* the Soul Tether (game-faith-story.js) */ } else if(a.mw>0){ const sk=SAP?KIT_SAP:1, s=Math.min(a.mw,d*sk); a.mw-=s; d-=Math.round(s/sk); }   // a Warden's ward on a minion
@@ -2619,7 +2620,7 @@ function act(kind){
   const r=S.run, P=S.player; r.fx={};
   const t=currentTarget(); if(!t) return; HITTER=P;
   if(kind==='strike'){
-    let d=hit(pAtk()*pierceMul(strPen())*(1+.1*sk('edge'))*hexK(P)*inscHero()), crit=Math.random()<critChance(); if(crit){ d=Math.round(d*1.8); tally('crits'); } if(hasFlag('execute')&&t.hp<t.maxHp*.35) d=Math.round(d*1.5);
+    let d=hit(pAtk()*pierceMul(strPen())*(1+.1*sk('edge'))*hexK(P)*inscHero()), crit=Math.random()<critChance(); if(crit){ d=Math.round(d*(1.8+scarCrit())); tally('crits'); } if(hasFlag('execute')&&t.hp<t.maxHp*.35) d=Math.round(d*1.5);
     const fb=frozenChilled(t); if(fb) d=Math.round(d*FROSTBREAK); { const sk=soStrikeK(t); if(sk!==1) d=Math.round(d*sk); }   /* a soul socket (game-spirit.js) */
     hurtFoe(t,d); P.mana=Math.min(pMana(),P.mana+3); soStrikeAfter(t,d); if(hasMod('edge','b')){ healAlly(P,Math.round(d*.1)); addDot(t,'bleed',d*BLOODLET,2); } if(crit&&hasMod('edge','a')) addSt(t,'sundered',2);   // Bloodletting, Rending
     log('You strike '+t.name+' for '+d+(crit?' (crit)':'')+'. +3 mana.'); fxe('strike',t,crit?{crit:1}:null); if(fb&&t.hp>0) frostbreak(t); formStrike(t,d);   /* the forms (game-phyl.js) */
@@ -2630,7 +2631,7 @@ function act(kind){
     if(P.mana<siphonCost()) return;
     P.mana-=siphonCost(); { const sb=Math.round(siphonCost()*soSiph()); if(sb>0) P.mana=Math.min(pMana(),P.mana+sb); } const low=t.hp<t.maxHp*SIPHON_LOW; let d=hit(pSiph()*pierceMul(SIPHON_PIERCE)*hexK(P)*shadowK()*faithSiph()*inscHero()*formSiphK());   /* the Hero inscription (game-collection.js) */ if(low) d*=2; deed('choir',1); SIPHONING=true; hurtFoe(t,d,'shad'); SIPHONING=false; formSiphon(t,d);   // pierces a quarter of armor; devours the weak
     if(hasFlag('chorus')) for(const o of liveFoes()) if(o!==t) hurtFoe(o,Math.round(d*.5),'shad');
-    const h=healAlly(P,Math.round(d*(hasFlag('lifedrain')?SIPHON_HEAL_LD:SIPHON_HEAL))); const got=gainSoul();
+    const h=healAlly(P,Math.round(d*(hasFlag('lifedrain')?SIPHON_HEAL_LD:SIPHON_HEAL)*scarSiph())); const got=gainSoul();
     log('Soul Siphon '+(low?'devours ':'drains ')+t.name+' for '+d+(h?', you recover '+h:'')+(got?' and harvest a Soul ('+S.run.souls+'/'+SOUL_MAX+')':'')+'.'); fxe('siphon',t);
   }else if(kind==='ward'){
     if(P.mana<6) return;
@@ -2699,7 +2700,7 @@ function act(kind){
     const ex=foeOnHit(e,tg)+echoThorns(e,tg,d)+mfThorns(e,tg,d);
     log(e.name+' hits '+(tg.id==='p'?'you':nameOf(tg))+' for '+d+(crit?' (crit'+(tg.hp>0&&tg.dots&&tg.dots.bleed?', bleeding':'')+')':'')+ex+'.','bad');
     if(tg.id==='p'&&hasFlag('thorns')&&e.hp>0) hurtFoe(e,Math.max(1,Math.round(d*.2*(1-foeArmor()))));
-    if(tg.id==='p'&&e.hp>0&&soReflect()) hurtFoe(e,Math.max(1,Math.round(d*soReflect())));   /* a thorned spirit (game-spirit.js) */
+    if(tg.id==='p'&&e.hp>0&&soReflect()+scarThorn()>0) hurtFoe(e,Math.max(1,Math.round(d*(soReflect()+scarThorn()))));   /* a Thorned scar (game-scars.js) */   /* a thorned spirit (game-spirit.js) */
     if(tg.id==='p'&&hasMod('calcify','b')&&e.hp>0) hurtFoe(e,Math.max(1,Math.round(d*BARBS*(1-foeArmor()))));   // Barbed Hide
     if(tg.id!=='p'&&markV(tg,'spiked')&&e.hp>0) hurtFoe(e,Math.max(1,Math.round(d*markV(tg,'spiked')*(1-foeArmor()))));   // the Spiked mark
     if(tg.hp<=0&&tg.id!=='p'){ log(tg.nick+' is down.','bad'); nemDown(e,tg); }   /* a nemesis is born of this (game-nemesis.js) */
@@ -2766,12 +2767,12 @@ function roomWon(){
 }
 function defeat(){
   sfx('death');
-  const r=S.run; if(r.siege){ r.pending=0; r.loot=[]; S.mode='defeat'; S.army.forEach(m=>{ if(m.hp<=0) m.hp=Math.ceil(m.maxHp*.4); }); siegeLost(false); return; }   // a lost siege costs no XP; the town pays instead
+  const r=S.run; if(r.siege){ r.pending=0; r.loot=[]; S.mode='defeat'; S.army.forEach(m=>{ if(m.hp<=0) m.hp=Math.ceil(m.maxHp*.4); }); scarFall(r); siegeLost(false); return; }   // a lost siege costs no XP; the town pays instead
   S.ti=S.ti||{}; S.ti.deaths=(S.ti.deaths||0)+1; r.pending=0; r.gold=0; r.troph={}; r.bdust=0; S.mode='defeat'; if(!r.wk) S.player.xp=Math.max(0,S.player.xp-Math.round(need(S.player.lvl)*DIFF.deathXp));   /* the weekly dive pays no XP and costs none (game-rift.js) */
   ironFall(r);   /* Ironman: the run's spoils and one of the fallen (game-modes.js) */
   S.army.forEach(m=>{ if(m.hp<=0) m.hp=Math.ceil(m.maxHp*.4); });
   if(rivalStanding(r)) rivalLost(r); if(reckStanding(r)) reckLost(r); nemBirth(r);   /* a foe that downed a Greater minion may live on (game-nemesis.js) */
-  if(r.blow) r.felled=r.blow; plogDeath(r); lostRecord(r);   /* Why did I lose (game-lost.js) */   /* the play log (game-playlog.js) */
+  if(r.blow) r.felled=r.blow; scarFall(r); plogDeath(r); lostRecord(r);   /* the death ledger and a scar (game-scars.js) */   /* Why did I lose (game-lost.js) */   /* the play log (game-playlog.js) */
   if(r.wk) notify('The weekly dive ends at depth '+(r.wkD||0)+'. It costs you no XP.','bad'); else notify('You were dragged out of '+(r.tw?'the Hell Tower on floor '+r.tw:r.sv?svWhere(r):'the '+DUNGEONS[r.di].name)+'. That room\'s spoils are lost, and you lose '+Math.round(DIFF.deathXp*100)+'% of a level in XP.','bad');
 }
 // ----- the fall: the blow that felled you, and Instant Retry
@@ -3505,7 +3506,7 @@ function sellJunk(){ if(S.mode!=='town') return null; const list=S.inv.filter(is
 // a new dose refreshes it. They tick at the end of each turn, ignore ward and armor, and wear off when you leave a room.
 const DOTS={poison:{name:'Poisoned'},bleed:{name:'Bleeding'},burn:{name:'Burning'},blight:{name:'Blighted'}};   // blight: a rotting wound that also halves the healing its bearer receives
 DOTS.poison.tip='Venom eats HP at the end of each turn.'; DOTS.bleed.tip='An open wound bleeds at the end of each turn.'; DOTS.burn.tip='Fire burns at the end of each turn.'; DOTS.blight.tip='Rot eats HP at the end of each turn and halves the healing received.';
-function addDot(u,k,d,t){ d=Math.round(hfPoison(u,k,d)); if(d<1||!(u.hp>0)||hasAff(u,'warded')||hasTrait(u,'warded')||(k==='burn'&&hasTrait(u,'cinderborn'))||(k==='poison'&&u.noPoison)) return;   /* noPoison: the Plague Matriarch */ if(k==='burn') t+=wxBurn();   /* Heat (game-wx.js) */ u.dots=u.dots||{}; const o=u.dots[k]; u.dots[k]=o?{d:Math.max(o.d,d),t:Math.max(o.t,t)}:{d,t}; }
+function addDot(u,k,d,t){ d=Math.round(hfPoison(u,k,d)); if(d<1||!(u.hp>0)||hasAff(u,'warded')||hasTrait(u,'warded')||(k==='burn'&&hasTrait(u,'cinderborn'))||(k==='poison'&&u.noPoison)) return;   /* noPoison: the Plague Matriarch */ if(k==='burn') t+=wxBurn(); t+=scarDotT(u,k);   /* a Rotted scar (game-scars.js) */   /* Heat (game-wx.js) */ u.dots=u.dots||{}; const o=u.dots[k]; u.dots[k]=o?{d:Math.max(o.d,d),t:Math.max(o.t,t)}:{d,t}; }
 const clearDots=u=>{ if(u) delete u.dots; };
 const BLIGHT_HEAL=.5;   // a blighted unit receives half the healing
 const blightK=u=>(u&&u.dots&&u.dots.blight)?BLIGHT_HEAL:1;
@@ -4443,7 +4444,7 @@ function bossChip2(e){   // state chips for masters and wardens
   return h+hungerChip(e);
 }
 // ===== FAITH: see game-pantheon.js (R8) =====
-const xb=k=>titleB(k)+(k==='goldp'?titleColB():0)+setB(k)+usetB(k)+faithB(k)+skB(k)+heirB(k)+wispB(k);   /* wisps (game-spirit.js); the heir and the Mentor (game-appr.js) */   // the worn title, the title collection (gold only), gate sets, unique sets, faith and the small passive skills
+const xb=k=>titleB(k)+(k==='goldp'?titleColB():0)+setB(k)+usetB(k)+faithB(k)+skB(k)+heirB(k)+wispB(k)+scarB(k);   /* scars (game-scars.js) */   /* wisps (game-spirit.js); the heir and the Mentor (game-appr.js) */   // the worn title, the title collection (gold only), gate sets, unique sets, faith and the small passive skills
 
 // ===== SKILL UPGRADES =====
 // At rank 3 each skill offers a choice of two upgrades. Forgetting your skills lets you choose again.
@@ -4489,7 +4490,7 @@ const skB=k=>{ if(!S||!S.player) return 0;
 const skMod=id=>(sk(id)>=SK_MAX&&S.player.skMod&&S.player.skMod[id])||null;
 const hasMod=(id,c)=>skMod(id)===c;
 function chooseMod(id,c){ const P=S.player; if(S.mode!=='town'||!SKILL_MODS[id]||!SKILL_MODS[id][c]||sk(id)<SK_MAX||skMod(id)) return false; vitals(()=>{ P.skMod=P.skMod||{}; P.skMod[id]=c; }); return true; }
-const skCost=s=>Math.max(0,(hasMod('deathless','a')?Math.round(s.cost*DEEP_WELL):s.cost)-faithChill(s))*(S&&S.mode==='battle'&&S.run?naveK():1)*(marginReady()||hfFree()?0:1)*skillK()*soSkK();   /* Blood Altar (game-town2.js) */   // Deep Well; the Bishop's Echoing nave; Marginalia (game-abbey.js)   // Deep Well; the Bishop's Echoing nave
+const skCost=s=>Math.max(0,(hasMod('deathless','a')?Math.round(s.cost*DEEP_WELL):s.cost)-faithChill(s))*(S&&S.mode==='battle'&&S.run?naveK():1)*(marginReady()||hfFree()?0:1)*skillK()*soSkK()+scarSk1();   /* a Silenced scar (game-scars.js) */   /* Blood Altar (game-town2.js) */   // Deep Well; the Bishop's Echoing nave; Marginalia (game-abbey.js)   // Deep Well; the Bishop's Echoing nave
 const siphonCost=()=>hasMod('soulwell','b')?6:8;   // Soul Siphon: see the SOULS block for its armor piercing and Souls
 
 // ===== MINION COMMANDS =====
@@ -5460,7 +5461,7 @@ function nextWave(){   // between waves: the usual between-room heal, then the n
   r.cd={}; r.frenzy=0; r.silence=0; r.serm=0; r.event=null; r.doors=null; allies().forEach(clearAll); r.room++; r.roomKind='fight';
   const ev=r.events; spawnSiege(); for(const x of ev) log(x.m,x.c==='bad'?'bad':'ok');
 }
-const siegeGoldPay=()=>{ const di=siegeGate(), lv=RK[di].lv+1; return Math.round(wxPyresPay()*SIEGE_GOLD*20*(1+lv*.5)*(1+di*.5)*ngpReward()*siegePayK()*ascSiege()*siegePay2()); };   /* tier and wall (game-siege2.js) */   /* the War Room, the Belfry */   // a clear is about 20 kills' worth of coin at the gate's level
+const siegeGoldPay=()=>{ const di=siegeGate(), lv=RK[di].lv+1; return Math.round(wxPyresPay()*SIEGE_GOLD*20*(1+lv*.5)*(1+di*.5)*ngpReward()*siegePayK()*ascSiege()*siegePay2()*scarPay()); };   /* tier and wall (game-siege2.js) */   /* the War Room, the Belfry */   // a clear is about 20 kills' worth of coin at the gate's level
 function siegeWon(r){   // the last wave falls: pay, and the raise screen for its bodies
   const di=r.di, g=siegeGoldPay(), d=Math.round(SIEGE_DUST*(6+Math.floor(S.player.lvl/4))*(1+BOUNTY_GATE*di)*siegeDustK()); r.cleared=true; S.quest.clears++;
   S.gold+=g; S.dust=(S.dust||0)+d; tally('sieges'); tally('siegeWins'); sg().pending=false; sg().next=0;   /* settled: a reload from the raise screen does not fight it again */
@@ -10144,6 +10145,136 @@ function pitExBet(side,bet){
 }
 [['pit_tour','Tournament Champion','Win a tournament of the Bone Pit.',()=>T_('tourWins')>=1,{mpow:3},4],
  ['pit_house','House Edge','Win 20 bets in the Bone Pit.',()=>T_('betWins')>=20,{goldp:3},3]
+].forEach(([id,name,req,ok,b,r])=>{ for(const k in b) b[k]=Math.max(b[k],Math.round(b[k]*RARITY_MUL[r])); TITLE_RARITY[id]=r; const t={id,grp:'Deeds',name,req,ok,b,r}; TITLES.push(t); TITLE[id]=t; });
+// ===== R28: Scars, what death leaves on the hero =====
+// When you fall, the killing blow's source may leave a scar (SCAR_CH, every time on a boss's first killing blow of that kind).
+// Each scar is named after what caused it and has a bane and a boon, both shown at once. At most SCAR_MAX: a sixth waits
+// (S.player.scarP) until you pick one to replace or let it fade. The Temple (or Morrow at rank 3) heals a scar for gold;
+// the Apothecary deepens one with ten of its source's trophies (both sides +50%; free for the Choir); a deepened boss scar
+// can be ritualized with that boss's heart (the bane is gone: a Mark of Survival). Every death goes into the death
+// ledger (S.deaths, newest last, at most DEATH_N; older ones only counted in S.deathsOld). Milestones: 10 deaths open the
+// deepening, 25 the ritual, 50 a permanent +2% max HP (Death Knows Your Name).
+// Effects: [key, value, place]. Keys: the xb keys (hpp, manap, dmgp, drp, healp, xpp, goldp; percent), crit (crit damage,
+// percent points), skd (skill damage %), sk1 (mana on the first skill of a room), siph (Siphon healing %), thorn (% of a
+// blow reflected), slot (army slots), dotT (turns more on rot wounds on you), pay (siege pay %), r_<type> (your resistance
+// %), d_<type> (your damage of a type %). Places: g0-g6 (that gate), tw (the Tower), siege, rift; none: everywhere.
+let SCAR_ON=true;   // the bots' off-switch ("off":["scars"])
+const SCAR_CH=.3, SCAR_MAX=5, SCAR_DEEP=1.5, SCAR_TRO=10, SCAR_HEAL_G=100, DEATH_N=200, SCAR_M_DEEP=10, SCAR_M_RIT=25, SCAR_M_NAME=50, SCAR_NAME_HP=2;
+const SCARS={
+  broken:     {name:'Broken',       from:'a crushing critical blow',     bane:[['drp',-4]],         boon:[['crit',15]]},
+  battered:   {name:'Battered',     from:'a plain blow or a bleeding wound', bane:[['dmgp',-3]],     boon:[['hpp',5]]},
+  rotted:     {name:'Rotted',       from:'rot',                          bane:[['dotT',1]],         boon:[['d_rot',10]]},
+  frostbitten:{name:'Frostbitten',  from:'frost',                        bane:[['manap',-5]],       boon:[['r_frost',15]]},
+  burned:     {name:'Burned',       from:'fire',                         bane:[['healp',-5]],       boon:[['r_fire',15]]},
+  hollowed:   {name:'Hollowed',     from:'shadow',                       bane:[['siph',-10]],       boon:[['d_shad',10]]},
+  gnawed:     {name:'Gnawed',       from:'The Rat King',      boss:'The Rat King',      g:0, bane:[['hpp',-5]],   boon:[['dmgp',10,'g0'],['r_rot',10]]},
+  drowned:    {name:'Drowned',      from:'The Crypt Warden',  boss:'The Crypt Warden',  g:1, bane:[['manap',-5]], boon:[['dmgp',10,'g1'],['r_frost',10]]},
+  seared:     {name:'Seared',       from:'The Ember Knight',  boss:'The Ember Knight',  g:2, bane:[['healp',-5]], boon:[['dmgp',10,'g2'],['r_fire',10]]},
+  silenced:   {name:'Silenced',     from:'The Bishop of Teeth', boss:'The Bishop of Teeth', g:3, bane:[['sk1',2]], boon:[['skd',10]]},
+  thorned:    {name:'Thorned',      from:'The Orchard Mother', boss:'The Orchard Mother', g:4, bane:[['hpp',-3]],  boon:[['thorn',5]]},
+  decreed:    {name:'Decreed',      from:'The Pale Sovereign', boss:'The Pale Sovereign', g:5, bane:[['drp',-10,'g5']], boon:[['slot',1]]},
+  unwritten:  {name:'Unwritten',    from:'The Hunger',        boss:'The Hunger',        g:6, bane:[['xpp',-5]],   boon:[['d_shad',10],['dmgp',10,'g6']]},
+  plagued:    {name:'Plagued',      from:'The Plague Matriarch', boss:'The Plague Matriarch', g:0, bane:[['dotT',1]], boon:[['r_rot',20]]},
+  tidemarked: {name:'Tide-marked',  from:'The Drowned Abbot', boss:'The Drowned Abbot', g:1, bane:[['hpp',-4]],   boon:[['manap',10]]},
+  wyrmburned: {name:'Wyrm-burned',  from:'The Cinder Wyrm',   boss:'The Cinder Wyrm',   g:2, bane:[['r_frost',-10]], boon:[['d_fire',15]]},
+  deafened:   {name:'Deafened',     from:'The Choir Eternal', boss:'The Choir Eternal', g:3, bane:[['skd',-5]],   boon:[['siph',15]]},
+  rooted:     {name:'Rooted',       from:'The Rootking',      boss:'The Rootking',      g:4, bane:[['dmgp',-3]],  boon:[['healp',10]]},
+  nameless:   {name:'Nameless',     from:'The Nameless Sovereign', boss:'The Nameless Sovereign', g:5, bane:[['goldp',-5]], boon:[['xpp',8]]},
+  hellmarked: {name:'Hellmarked',   from:'the Hell Tower',    g:'t', bane:[['drp',-5,'tw']],    boon:[['goldp',15,'tw'],['dmgp',5,'tw']]},
+  branded:    {name:'Branded',      from:'the Inquisition, on the walls', bane:[['drp',-5,'siege']], boon:[['pay',15]]},
+  riftworn:   {name:'Riftworn',     from:'the Rift',                     bane:[['drp',-5,'rift']],  boon:[['goldp',15,'rift']]},
+  bested:     {name:'Bested',       from:'the rival',                    bane:[['goldp',-5]],       boon:[['dmgp',4]]},
+  hunted:     {name:'Hunted',       from:'a nemesis',                    bane:[['hpp',-3]],         boon:[['crit',10]]}
+};
+const SCAR_IDS=Object.keys(SCARS);
+const SCAR_KEYN={hpp:'max HP',manap:'max mana',dmgp:'damage',drp:'damage reduction',healp:'healing received',xpp:'XP',goldp:'gold',crit:'crit damage',skd:'skill damage',sk1:'mana on your first skill each room',
+  siph:'Siphon healing',thorn:'of each blow reflected',slot:'army slot',dotT:'turn on rot wounds you suffer',pay:'siege pay',r_frost:'frost resistance',r_fire:'fire resistance',r_rot:'rot resistance',r_shad:'shadow resistance',
+  d_rot:'rot damage',d_shad:'shadow damage',d_fire:'fire damage',d_frost:'frost damage'};
+const SCAR_PLACE={g0:'in the Rat Warren',g1:'in the Sunken Crypt',g2:'in the Ashen Barrow',g3:'in the Hollow Cathedral',g4:'in the Iron Orchard',g5:'in the Throne of Ash',g6:'in Vane Abbey',tw:'in the Hell Tower',siege:'in a siege',rift:'in the Rift'};
+const scarsL=()=>(SCAR_ON&&S&&S.player&&Array.isArray(S.player.scars))?S.player.scars:[];
+function scarHere(p){ if(!p) return true; const r=S&&S.run; if(!r) return false;
+  if(p==='siege') return !!r.siege; if(p==='tw') return !!r.tw; if(p==='rift') return !!r.rift;
+  return p[0]==='g'&&!r.siege&&!r.tw&&!r.rift&&!r.sv&&!r.trial&&(r.di|0)===+p.slice(1); }
+const scarSide=(s,side)=>{ const D=SCARS[s.k]; if(!D||(side==='bane'&&s.rit)) return []; const m=s.deep?SCAR_DEEP:1;
+  return D[side].map(([k,v,p])=>{ let x=v*m; if(side==='bane'&&k==='drp'&&typeof formIs==='function'&&formIs('colossus')) x=Math.abs(x); return [k,k==='slot'||k==='dotT'||k==='sk1'?Math.round(x):x,p]; }); };   // the Bone Colossus turns armor banes into boons
+function scarV(k){   // the sum of one effect over your scars, where you stand now
+  if(!SCAR_ON||!S||!S.player) return 0; let v=0;
+  for(const s of scarsL()) for(const side of ['bane','boon']) for(const [kk,x,p] of scarSide(s,side)) if(kk===k&&scarHere(p)) v+=x;
+  if(k==='hpp'&&T_('deaths')>=SCAR_M_NAME) v+=SCAR_NAME_HP;   /* Death Knows Your Name */
+  return v; }
+const SCAR_XB=new Set(['hpp','manap','dmgp','drp','healp','xpp','goldp']);
+const scarB=k=>SCAR_XB.has(k)?scarV(k):0;   // xb (only its own keys: G() reads xb too)
+const scarRes=ty=>scarV('r_'+ty)/100;   // allyRes, for you
+const scarDmg=ty=>1+scarV('d_'+ty)/100;   // typeDmg
+const scarCrit=()=>scarV('crit')/100;   // your Strike's crit
+const scarSkK=()=>1+scarV('skd')/100;   // skMul
+const scarSk1=()=>SCAR_ON&&S&&S.mode==='battle'&&S.run&&!S.run.soS?scarV('sk1'):0;   // skCost: the room's first skill
+const scarSiph=()=>1+scarV('siph')/100;   // Siphon's healing
+const scarThorn=()=>scarV('thorn')/100;   // a foe's blow on you
+const scarSlot=()=>scarV('slot');   // slots
+const scarDotT=(u,k)=>u&&u.id==='p'&&(k==='poison'||k==='blight')?scarV('dotT'):0;   // addDot
+const scarPay=()=>1+scarV('pay')/100;   // siegeGoldPay
+function scarSrc(r){   // the scar the fall would leave: the killer, then the place, then the blow's type
+  const fb=r.blow||r.felled||{}, e=fb.n?(r.enemies||[]).find(x=>x.name===fb.n):null;
+  if(r.siege) return 'branded';
+  if(e&&(e.boss||e.secret)){ const k=SCAR_IDS.find(i=>SCARS[i].boss&&SCARS[i].boss===(e.base||e.name)); if(k) return k; }
+  if(e&&e.nem) return 'hunted'; if(e&&e.rival) return 'bested';
+  if(r.tw) return 'hellmarked'; if(r.rift) return 'riftworn';
+  const ty=fb.k==='dot'?(DOT_TYPE[fb.dot]||'phys'):(fb.ty||'phys');
+  return ty==='rot'?'rotted':ty==='frost'?'frostbitten':ty==='fire'?'burned':ty==='shad'?'hollowed':fb.k==='crit'?'broken':'battered';
+}
+function scarFall(r){   // defeat: the death ledger, and maybe a scar
+  if(!SCAR_ON||!r||!S.player) return null; const k=scarSrc(r), D=SCARS[k], fb=r.blow||r.felled||{}, P=S.player; if(!Array.isArray(P.scars)) delete P.scars;
+  const first=!!D.boss&&!T_('scb_'+k), n=T_('deaths'), got=first||dayHash(S.day,n,r.room|0,0x5ca2)%1000<SCAR_CH*1000;
+  let left='';
+  if(got){ if(D.boss) tally('scb_'+k);
+    const L=P.scars||[]; if(L.some(s=>s.k===k)) left='reopened';
+    else if(L.length>=SCAR_MAX){ P.scarP={k,day:S.day}; left=k; }
+    else { P.scars=L; P.scars.push({k,deep:0,rit:0,day:S.day}); left=k; tally('scars'); if(P.scars.length>=SCAR_MAX) tally('scar5'); } }
+  const e={day:S.day,g:r.siege?-2:r.tw?-1:r.di|0,room:r.room|0,by:fb.n||(fb.k==='dot'?(DOTS[fb.dot]?DOTS[fb.dot].name:'A wound'):'Unknown'),b:fb.k==='dot'?'dot':fb.mv||fb.k||'hit'};
+  if(r.tw) e.tw=r.tw; if(r.rift) e.rift=r.rift; if(left) e.sc=left;
+  S.deaths=Array.isArray(S.deaths)?S.deaths:[]; S.deaths.push(e); if(S.deaths.length>DEATH_N){ S.deathsOld=(S.deathsOld|0)+S.deaths.length-DEATH_N; S.deaths.splice(0,S.deaths.length-DEATH_N); }
+  if(left&&left!=='reopened'){ r.scar=left; if(!P.scarP||P.scarP.k!==left) notify('The fall leaves a scar: '+D.name+' ('+scarLine({k:left},'bane')+'; '+scarLine({k:left},'boon')+').','bad'); else notify('The fall leaves a sixth scar, '+D.name+'. Choose one to replace or let it fade (Status).','bad'); }
+  return e;
+}
+function scarLine(s,side){ const L=scarSide(Object.assign({deep:0,rit:0},s),side); if(!L.length) return side==='bane'?'no bane':'';
+  return L.map(([k,v,p])=>{ const pct=!['slot','dotT','sk1'].includes(k), sg=v>0?'+':''; return k==='slot'?sg+v+' army slot'+(Math.abs(v)>1?'s':''):k==='dotT'?sg+v+' turn on rot wounds you suffer':k==='sk1'?sg+v+' mana on your first skill each room':sg+(Math.round(v*10)/10)+'% '+SCAR_KEYN[k]+(p?' '+SCAR_PLACE[p]:''); }).join(', '); }
+function scarReplace(i){ const P=S.player, p=P&&P.scarP; if(!SCAR_ON||!p||S.mode==='battle') return false; i=i|0; if(!P.scars[i]) return false; P.scars[i]={k:p.k,deep:0,rit:0,day:p.day}; delete P.scarP; tally('scars'); P.hp=Math.min(P.hp,pMax()); P.mana=Math.min(P.mana,pMana()); return true; }
+function scarFade(){ const P=S.player; if(!P||!P.scarP||S.mode==='battle') return false; delete P.scarP; return true; }
+// ----- the Temple heals, the Apothecary deepens, a heart ritualizes
+const scarHealG=()=>Math.round(SCAR_HEAL_G*S.player.lvl*(faithRank('hon')>=3?.5:1));   // Morrow's mercy: half
+function scarHealWhy(i){ const s=scarsL()[i|0]; if(!s) return 'No such scar.'; if(S.mode!=='town') return 'Only in town.';
+  if(!(bl('temple')>=1)&&!(faithRank('hon')>=3)) return 'The Temple (or Morrow at rank 3) heals scars.'; if(S.gold<scarHealG()) return 'Needs '+scarHealG()+' gold.'; return ''; }
+function scarHeal(i){ if(scarHealWhy(i)) return false; S.gold-=scarHealG(); S.player.scars.splice(i|0,1); if(!S.player.scars.length) delete S.player.scars; tally('scarHeals'); return true; }
+function scarTro(s){ const D=SCARS[s.k], g=D.g;   // the trophies a deepening may take: the source's gate, the Tower's, or any
+  return Object.keys(S.trophies||{}).filter(k=>!k.startsWith('b:')&&TROPHY[k]&&S.trophies[k]>0&&(g==='t'?k.startsWith('t:'):g!=null?trophyGate(k)===g:true)).sort((a,b)=>TROPHY[a].value-TROPHY[b].value); }
+const scarTroN=s=>scarTro(s).reduce((a,k)=>a+S.trophies[k],0);
+const scarFreeDeep=()=>faithOf()==='choir';
+function scarDeepWhy(i){ const s=scarsL()[i|0]; if(!s) return 'No such scar.'; if(S.mode!=='town') return 'Only in town.'; if(s.deep) return 'Already deepened.';
+  if(T_('deaths')<SCAR_M_DEEP) return 'Opens at '+SCAR_M_DEEP+' deaths.'; if(!(bl('apoth')>=1)) return 'Needs the Apothecary.';
+  if(!scarFreeDeep()&&scarTroN(s)<SCAR_TRO) return 'Needs '+SCAR_TRO+' trophies from '+(SCARS[s.k].g==='t'?'the Hell Tower':SCARS[s.k].g!=null?DUNGEONS[SCARS[s.k].g].name:'anywhere')+'.'; return ''; }
+function scarDeep(i){ if(scarDeepWhy(i)) return false; const s=S.player.scars[i|0];
+  if(!scarFreeDeep()){ let need=SCAR_TRO; for(const k of scarTro(s)){ const t=Math.min(S.trophies[k],need); S.trophies[k]-=t; need-=t; if(!S.trophies[k]) delete S.trophies[k]; if(!need) break; } }
+  s.deep=1; tally('scarDeeps'); return true; }
+const scarHeartK=s=>SCARS[s.k]&&SCARS[s.k].boss?'b:'+SCARS[s.k].boss:null;
+const scarHeartN=s=>{ const k=scarHeartK(s); return k&&S.trophies?Math.max(0,(S.trophies[k]|0)-heartsKept(k)):0; };
+function scarRitWhy(i){ const s=scarsL()[i|0]; if(!s) return 'No such scar.'; if(S.mode!=='town') return 'Only in town.'; if(!SCARS[s.k].boss) return 'Only a boss\'s scar.'; if(s.rit) return 'Already a Mark of Survival.';
+  if(!s.deep) return 'Deepen it first.'; if(T_('deaths')<SCAR_M_RIT) return 'Opens at '+SCAR_M_RIT+' deaths.'; if(!scarHeartN(s)) return 'Needs a spare '+TROPHY[scarHeartK(s)].name+'.'; return ''; }
+function scarRit(i){ if(scarRitWhy(i)) return false; const s=S.player.scars[i|0], k=scarHeartK(s); S.trophies[k]--; if(!S.trophies[k]) delete S.trophies[k]; s.rit=1; tally('scarRit'); return true; }
+function scarRoom(r){ if(SCAR_ON&&r&&!r.tw&&!r.siege&&!r.rift&&!r.sv&&!r.trial&&(r.di|0)===5&&r.room===0&&!scarsL().length) tally('cleanThrone'); }   // spawnRoom: Clean Skin
+function scarFix(g){   // normalizeSave
+  const P=g.player; if(P){ if('scars' in P){ const seen=new Set(); const L=(Array.isArray(P.scars)?P.scars:[]).filter(s=>s&&SCARS[s.k]&&!seen.has(s.k)&&seen.add(s.k)).slice(0,SCAR_MAX).map(s=>{ const o={k:s.k,deep:s.deep?1:0,rit:s.rit&&s.deep&&SCARS[s.k].boss?1:0,day:s.day|0}; return o; }); if(L.length) P.scars=L; else delete P.scars; }
+    if('scarP' in P){ if(P.scarP&&SCARS[P.scarP.k]&&!(P.scars||[]).some(s=>s.k===P.scarP.k)) P.scarP={k:P.scarP.k,day:P.scarP.day|0}; else delete P.scarP; } }
+  if('deaths' in g){ const L=(Array.isArray(g.deaths)?g.deaths:[]).filter(e=>e&&typeof e==='object'&&isFinite(e.day)).map(e=>{ const o={day:e.day|0,g:e.g|0,room:Math.max(0,e.room|0),by:String(e.by||'Unknown').slice(0,60),b:String(e.b||'hit').slice(0,20)}; if(e.tw) o.tw=e.tw|0; if(e.rift) o.rift=e.rift|0; if(e.sc&&(SCARS[e.sc]||e.sc==='reopened')) o.sc=e.sc; return o; });
+    if(L.length>DEATH_N){ g.deathsOld=(g.deathsOld|0)+L.length-DEATH_N; L.splice(0,L.length-DEATH_N); } if(L.length) g.deaths=L; else delete g.deaths; }
+  if('deathsOld' in g){ g.deathsOld=Math.max(0,g.deathsOld|0); if(!g.deathsOld) delete g.deathsOld; }
+}
+const deathWhere=e=>e.g===-2?'A siege':e.g===-1?'Hell Tower, floor '+(e.tw||1):e.rift?'The Rift, depth '+e.rift:(DUNGEONS[e.g]?DUNGEONS[e.g].name:'A gate')+', room '+(e.room+1);
+[['sc_scarred','Scarred','Carry your first scar.',()=>T_('scars')>=1,{hpp:1},1],
+ ['sc_five','Five Scars','Carry five scars at once.',()=>T_('scar5')>=1,{drp:1},3],
+ ['sc_mark','Mark of Survival','Ritualize a boss\'s scar with its heart.',()=>T_('scarRit')>=1,{hpp:2},4],
+ ['sc_hard','Hard to Kill','Fall fifty times and keep going.',()=>T_('deaths')>=SCAR_M_NAME,{hpp:2},3],
+ ['sc_clean','Clean Skin','Enter the Throne of Ash with no scars.',()=>T_('cleanThrone')>=1,{dmgp:2},3]
 ].forEach(([id,name,req,ok,b,r])=>{ for(const k in b) b[k]=Math.max(b[k],Math.round(b[k]*RARITY_MUL[r])); TITLE_RARITY[id]=r; const t={id,grp:'Deeds',name,req,ok,b,r}; TITLES.push(t); TITLE[id]=t; });
 // ===== R16 PR A: TITLES AND COLLECTION 2.0 =====
 // Families: every title belongs to one of ten families (FAM_OF, from its id; a new title falls back on its group). Inscribed
@@ -16372,6 +16503,333 @@ TR_RX.unshift([/^Tournament · (quarter-finals|semi-finals|final)$/,"Turnuva · 
  [/^You win the tournament: \+(\d+) tokens, \+(\d+) gold\.?$/,"Turnuvayı kazandın: +$1 jeton, +$2 altın."],
  [/^(.+) respects a fair fight \(\+(\d+)\)\.?$/,"{t1} adil bir dövüşe saygı duyuyor (+$2)."],
  [/^The Crown of the Pit: your fighters are (\d+)% stronger here\.?$/,"Çukurun Tacı: dövüşçülerin burada %$1 daha güçlü."]);
+// R28: scars and the death ledger
+[["#% max HP","%# maks. can"],
+ ["#% max HP in the Rat Warren","Fare Yuvası'nda %# maks. can"],
+ ["#% max HP in the Sunken Crypt","Batık Kripta'da %# maks. can"],
+ ["#% max HP in the Ashen Barrow","Küllü Höyük'te %# maks. can"],
+ ["#% max HP in the Hollow Cathedral","Oyuk Katedral'de %# maks. can"],
+ ["#% max HP in the Iron Orchard","Demir Bahçe'de %# maks. can"],
+ ["#% max HP in the Throne of Ash","Kül Tahtı'nda %# maks. can"],
+ ["#% max HP in Vane Abbey","Vane Manastırı'nda %# maks. can"],
+ ["#% max HP in the Hell Tower","Cehennem Kulesi'nde %# maks. can"],
+ ["#% max HP in a siege","kuşatmada %# maks. can"],
+ ["#% max HP in the Rift","Yarık'ta %# maks. can"],
+ ["#% max mana","%# maks. mana"],
+ ["#% max mana in the Rat Warren","Fare Yuvası'nda %# maks. mana"],
+ ["#% max mana in the Sunken Crypt","Batık Kripta'da %# maks. mana"],
+ ["#% max mana in the Ashen Barrow","Küllü Höyük'te %# maks. mana"],
+ ["#% max mana in the Hollow Cathedral","Oyuk Katedral'de %# maks. mana"],
+ ["#% max mana in the Iron Orchard","Demir Bahçe'de %# maks. mana"],
+ ["#% max mana in the Throne of Ash","Kül Tahtı'nda %# maks. mana"],
+ ["#% max mana in Vane Abbey","Vane Manastırı'nda %# maks. mana"],
+ ["#% max mana in the Hell Tower","Cehennem Kulesi'nde %# maks. mana"],
+ ["#% max mana in a siege","kuşatmada %# maks. mana"],
+ ["#% max mana in the Rift","Yarık'ta %# maks. mana"],
+ ["#% damage","%# hasar"],
+ ["#% damage in the Rat Warren","Fare Yuvası'nda %# hasar"],
+ ["#% damage in the Sunken Crypt","Batık Kripta'da %# hasar"],
+ ["#% damage in the Ashen Barrow","Küllü Höyük'te %# hasar"],
+ ["#% damage in the Hollow Cathedral","Oyuk Katedral'de %# hasar"],
+ ["#% damage in the Iron Orchard","Demir Bahçe'de %# hasar"],
+ ["#% damage in the Throne of Ash","Kül Tahtı'nda %# hasar"],
+ ["#% damage in Vane Abbey","Vane Manastırı'nda %# hasar"],
+ ["#% damage in the Hell Tower","Cehennem Kulesi'nde %# hasar"],
+ ["#% damage in a siege","kuşatmada %# hasar"],
+ ["#% damage in the Rift","Yarık'ta %# hasar"],
+ ["#% damage reduction","%# hasar azaltma"],
+ ["#% damage reduction in the Rat Warren","Fare Yuvası'nda %# hasar azaltma"],
+ ["#% damage reduction in the Sunken Crypt","Batık Kripta'da %# hasar azaltma"],
+ ["#% damage reduction in the Ashen Barrow","Küllü Höyük'te %# hasar azaltma"],
+ ["#% damage reduction in the Hollow Cathedral","Oyuk Katedral'de %# hasar azaltma"],
+ ["#% damage reduction in the Iron Orchard","Demir Bahçe'de %# hasar azaltma"],
+ ["#% damage reduction in the Throne of Ash","Kül Tahtı'nda %# hasar azaltma"],
+ ["#% damage reduction in Vane Abbey","Vane Manastırı'nda %# hasar azaltma"],
+ ["#% damage reduction in the Hell Tower","Cehennem Kulesi'nde %# hasar azaltma"],
+ ["#% damage reduction in a siege","kuşatmada %# hasar azaltma"],
+ ["#% damage reduction in the Rift","Yarık'ta %# hasar azaltma"],
+ ["#% healing received","%# alınan iyileşme"],
+ ["#% healing received in the Rat Warren","Fare Yuvası'nda %# alınan iyileşme"],
+ ["#% healing received in the Sunken Crypt","Batık Kripta'da %# alınan iyileşme"],
+ ["#% healing received in the Ashen Barrow","Küllü Höyük'te %# alınan iyileşme"],
+ ["#% healing received in the Hollow Cathedral","Oyuk Katedral'de %# alınan iyileşme"],
+ ["#% healing received in the Iron Orchard","Demir Bahçe'de %# alınan iyileşme"],
+ ["#% healing received in the Throne of Ash","Kül Tahtı'nda %# alınan iyileşme"],
+ ["#% healing received in Vane Abbey","Vane Manastırı'nda %# alınan iyileşme"],
+ ["#% healing received in the Hell Tower","Cehennem Kulesi'nde %# alınan iyileşme"],
+ ["#% healing received in a siege","kuşatmada %# alınan iyileşme"],
+ ["#% healing received in the Rift","Yarık'ta %# alınan iyileşme"],
+ ["#% XP","%# XP"],
+ ["#% XP in the Rat Warren","Fare Yuvası'nda %# XP"],
+ ["#% XP in the Sunken Crypt","Batık Kripta'da %# XP"],
+ ["#% XP in the Ashen Barrow","Küllü Höyük'te %# XP"],
+ ["#% XP in the Hollow Cathedral","Oyuk Katedral'de %# XP"],
+ ["#% XP in the Iron Orchard","Demir Bahçe'de %# XP"],
+ ["#% XP in the Throne of Ash","Kül Tahtı'nda %# XP"],
+ ["#% XP in Vane Abbey","Vane Manastırı'nda %# XP"],
+ ["#% XP in the Hell Tower","Cehennem Kulesi'nde %# XP"],
+ ["#% XP in a siege","kuşatmada %# XP"],
+ ["#% XP in the Rift","Yarık'ta %# XP"],
+ ["#% gold","%# altın"],
+ ["#% gold in the Rat Warren","Fare Yuvası'nda %# altın"],
+ ["#% gold in the Sunken Crypt","Batık Kripta'da %# altın"],
+ ["#% gold in the Ashen Barrow","Küllü Höyük'te %# altın"],
+ ["#% gold in the Hollow Cathedral","Oyuk Katedral'de %# altın"],
+ ["#% gold in the Iron Orchard","Demir Bahçe'de %# altın"],
+ ["#% gold in the Throne of Ash","Kül Tahtı'nda %# altın"],
+ ["#% gold in Vane Abbey","Vane Manastırı'nda %# altın"],
+ ["#% gold in the Hell Tower","Cehennem Kulesi'nde %# altın"],
+ ["#% gold in a siege","kuşatmada %# altın"],
+ ["#% gold in the Rift","Yarık'ta %# altın"],
+ ["#% crit damage","%# kritik hasar"],
+ ["#% crit damage in the Rat Warren","Fare Yuvası'nda %# kritik hasar"],
+ ["#% crit damage in the Sunken Crypt","Batık Kripta'da %# kritik hasar"],
+ ["#% crit damage in the Ashen Barrow","Küllü Höyük'te %# kritik hasar"],
+ ["#% crit damage in the Hollow Cathedral","Oyuk Katedral'de %# kritik hasar"],
+ ["#% crit damage in the Iron Orchard","Demir Bahçe'de %# kritik hasar"],
+ ["#% crit damage in the Throne of Ash","Kül Tahtı'nda %# kritik hasar"],
+ ["#% crit damage in Vane Abbey","Vane Manastırı'nda %# kritik hasar"],
+ ["#% crit damage in the Hell Tower","Cehennem Kulesi'nde %# kritik hasar"],
+ ["#% crit damage in a siege","kuşatmada %# kritik hasar"],
+ ["#% crit damage in the Rift","Yarık'ta %# kritik hasar"],
+ ["#% skill damage","%# beceri hasarı"],
+ ["#% skill damage in the Rat Warren","Fare Yuvası'nda %# beceri hasarı"],
+ ["#% skill damage in the Sunken Crypt","Batık Kripta'da %# beceri hasarı"],
+ ["#% skill damage in the Ashen Barrow","Küllü Höyük'te %# beceri hasarı"],
+ ["#% skill damage in the Hollow Cathedral","Oyuk Katedral'de %# beceri hasarı"],
+ ["#% skill damage in the Iron Orchard","Demir Bahçe'de %# beceri hasarı"],
+ ["#% skill damage in the Throne of Ash","Kül Tahtı'nda %# beceri hasarı"],
+ ["#% skill damage in Vane Abbey","Vane Manastırı'nda %# beceri hasarı"],
+ ["#% skill damage in the Hell Tower","Cehennem Kulesi'nde %# beceri hasarı"],
+ ["#% skill damage in a siege","kuşatmada %# beceri hasarı"],
+ ["#% skill damage in the Rift","Yarık'ta %# beceri hasarı"],
+ ["#% Siphon healing","%# Emme iyileşmesi"],
+ ["#% Siphon healing in the Rat Warren","Fare Yuvası'nda %# Emme iyileşmesi"],
+ ["#% Siphon healing in the Sunken Crypt","Batık Kripta'da %# Emme iyileşmesi"],
+ ["#% Siphon healing in the Ashen Barrow","Küllü Höyük'te %# Emme iyileşmesi"],
+ ["#% Siphon healing in the Hollow Cathedral","Oyuk Katedral'de %# Emme iyileşmesi"],
+ ["#% Siphon healing in the Iron Orchard","Demir Bahçe'de %# Emme iyileşmesi"],
+ ["#% Siphon healing in the Throne of Ash","Kül Tahtı'nda %# Emme iyileşmesi"],
+ ["#% Siphon healing in Vane Abbey","Vane Manastırı'nda %# Emme iyileşmesi"],
+ ["#% Siphon healing in the Hell Tower","Cehennem Kulesi'nde %# Emme iyileşmesi"],
+ ["#% Siphon healing in a siege","kuşatmada %# Emme iyileşmesi"],
+ ["#% Siphon healing in the Rift","Yarık'ta %# Emme iyileşmesi"],
+ ["#% of each blow reflected","%# her darbenin geri yansıyan payı"],
+ ["#% of each blow reflected in the Rat Warren","Fare Yuvası'nda %# her darbenin geri yansıyan payı"],
+ ["#% of each blow reflected in the Sunken Crypt","Batık Kripta'da %# her darbenin geri yansıyan payı"],
+ ["#% of each blow reflected in the Ashen Barrow","Küllü Höyük'te %# her darbenin geri yansıyan payı"],
+ ["#% of each blow reflected in the Hollow Cathedral","Oyuk Katedral'de %# her darbenin geri yansıyan payı"],
+ ["#% of each blow reflected in the Iron Orchard","Demir Bahçe'de %# her darbenin geri yansıyan payı"],
+ ["#% of each blow reflected in the Throne of Ash","Kül Tahtı'nda %# her darbenin geri yansıyan payı"],
+ ["#% of each blow reflected in Vane Abbey","Vane Manastırı'nda %# her darbenin geri yansıyan payı"],
+ ["#% of each blow reflected in the Hell Tower","Cehennem Kulesi'nde %# her darbenin geri yansıyan payı"],
+ ["#% of each blow reflected in a siege","kuşatmada %# her darbenin geri yansıyan payı"],
+ ["#% of each blow reflected in the Rift","Yarık'ta %# her darbenin geri yansıyan payı"],
+ ["#% frost resistance","%# ayaz direnci"],
+ ["#% frost resistance in the Rat Warren","Fare Yuvası'nda %# ayaz direnci"],
+ ["#% frost resistance in the Sunken Crypt","Batık Kripta'da %# ayaz direnci"],
+ ["#% frost resistance in the Ashen Barrow","Küllü Höyük'te %# ayaz direnci"],
+ ["#% frost resistance in the Hollow Cathedral","Oyuk Katedral'de %# ayaz direnci"],
+ ["#% frost resistance in the Iron Orchard","Demir Bahçe'de %# ayaz direnci"],
+ ["#% frost resistance in the Throne of Ash","Kül Tahtı'nda %# ayaz direnci"],
+ ["#% frost resistance in Vane Abbey","Vane Manastırı'nda %# ayaz direnci"],
+ ["#% frost resistance in the Hell Tower","Cehennem Kulesi'nde %# ayaz direnci"],
+ ["#% frost resistance in a siege","kuşatmada %# ayaz direnci"],
+ ["#% frost resistance in the Rift","Yarık'ta %# ayaz direnci"],
+ ["#% fire resistance","%# ateş direnci"],
+ ["#% fire resistance in the Rat Warren","Fare Yuvası'nda %# ateş direnci"],
+ ["#% fire resistance in the Sunken Crypt","Batık Kripta'da %# ateş direnci"],
+ ["#% fire resistance in the Ashen Barrow","Küllü Höyük'te %# ateş direnci"],
+ ["#% fire resistance in the Hollow Cathedral","Oyuk Katedral'de %# ateş direnci"],
+ ["#% fire resistance in the Iron Orchard","Demir Bahçe'de %# ateş direnci"],
+ ["#% fire resistance in the Throne of Ash","Kül Tahtı'nda %# ateş direnci"],
+ ["#% fire resistance in Vane Abbey","Vane Manastırı'nda %# ateş direnci"],
+ ["#% fire resistance in the Hell Tower","Cehennem Kulesi'nde %# ateş direnci"],
+ ["#% fire resistance in a siege","kuşatmada %# ateş direnci"],
+ ["#% fire resistance in the Rift","Yarık'ta %# ateş direnci"],
+ ["#% rot resistance","%# çürüme direnci"],
+ ["#% rot resistance in the Rat Warren","Fare Yuvası'nda %# çürüme direnci"],
+ ["#% rot resistance in the Sunken Crypt","Batık Kripta'da %# çürüme direnci"],
+ ["#% rot resistance in the Ashen Barrow","Küllü Höyük'te %# çürüme direnci"],
+ ["#% rot resistance in the Hollow Cathedral","Oyuk Katedral'de %# çürüme direnci"],
+ ["#% rot resistance in the Iron Orchard","Demir Bahçe'de %# çürüme direnci"],
+ ["#% rot resistance in the Throne of Ash","Kül Tahtı'nda %# çürüme direnci"],
+ ["#% rot resistance in Vane Abbey","Vane Manastırı'nda %# çürüme direnci"],
+ ["#% rot resistance in the Hell Tower","Cehennem Kulesi'nde %# çürüme direnci"],
+ ["#% rot resistance in a siege","kuşatmada %# çürüme direnci"],
+ ["#% rot resistance in the Rift","Yarık'ta %# çürüme direnci"],
+ ["#% shadow resistance","%# gölge direnci"],
+ ["#% shadow resistance in the Rat Warren","Fare Yuvası'nda %# gölge direnci"],
+ ["#% shadow resistance in the Sunken Crypt","Batık Kripta'da %# gölge direnci"],
+ ["#% shadow resistance in the Ashen Barrow","Küllü Höyük'te %# gölge direnci"],
+ ["#% shadow resistance in the Hollow Cathedral","Oyuk Katedral'de %# gölge direnci"],
+ ["#% shadow resistance in the Iron Orchard","Demir Bahçe'de %# gölge direnci"],
+ ["#% shadow resistance in the Throne of Ash","Kül Tahtı'nda %# gölge direnci"],
+ ["#% shadow resistance in Vane Abbey","Vane Manastırı'nda %# gölge direnci"],
+ ["#% shadow resistance in the Hell Tower","Cehennem Kulesi'nde %# gölge direnci"],
+ ["#% shadow resistance in a siege","kuşatmada %# gölge direnci"],
+ ["#% shadow resistance in the Rift","Yarık'ta %# gölge direnci"],
+ ["#% rot damage","%# çürüme hasarı"],
+ ["#% rot damage in the Rat Warren","Fare Yuvası'nda %# çürüme hasarı"],
+ ["#% rot damage in the Sunken Crypt","Batık Kripta'da %# çürüme hasarı"],
+ ["#% rot damage in the Ashen Barrow","Küllü Höyük'te %# çürüme hasarı"],
+ ["#% rot damage in the Hollow Cathedral","Oyuk Katedral'de %# çürüme hasarı"],
+ ["#% rot damage in the Iron Orchard","Demir Bahçe'de %# çürüme hasarı"],
+ ["#% rot damage in the Throne of Ash","Kül Tahtı'nda %# çürüme hasarı"],
+ ["#% rot damage in Vane Abbey","Vane Manastırı'nda %# çürüme hasarı"],
+ ["#% rot damage in the Hell Tower","Cehennem Kulesi'nde %# çürüme hasarı"],
+ ["#% rot damage in a siege","kuşatmada %# çürüme hasarı"],
+ ["#% rot damage in the Rift","Yarık'ta %# çürüme hasarı"],
+ ["#% shadow damage","%# gölge hasarı"],
+ ["#% shadow damage in the Rat Warren","Fare Yuvası'nda %# gölge hasarı"],
+ ["#% shadow damage in the Sunken Crypt","Batık Kripta'da %# gölge hasarı"],
+ ["#% shadow damage in the Ashen Barrow","Küllü Höyük'te %# gölge hasarı"],
+ ["#% shadow damage in the Hollow Cathedral","Oyuk Katedral'de %# gölge hasarı"],
+ ["#% shadow damage in the Iron Orchard","Demir Bahçe'de %# gölge hasarı"],
+ ["#% shadow damage in the Throne of Ash","Kül Tahtı'nda %# gölge hasarı"],
+ ["#% shadow damage in Vane Abbey","Vane Manastırı'nda %# gölge hasarı"],
+ ["#% shadow damage in the Hell Tower","Cehennem Kulesi'nde %# gölge hasarı"],
+ ["#% shadow damage in a siege","kuşatmada %# gölge hasarı"],
+ ["#% shadow damage in the Rift","Yarık'ta %# gölge hasarı"],
+ ["#% fire damage","%# ateş hasarı"],
+ ["#% fire damage in the Rat Warren","Fare Yuvası'nda %# ateş hasarı"],
+ ["#% fire damage in the Sunken Crypt","Batık Kripta'da %# ateş hasarı"],
+ ["#% fire damage in the Ashen Barrow","Küllü Höyük'te %# ateş hasarı"],
+ ["#% fire damage in the Hollow Cathedral","Oyuk Katedral'de %# ateş hasarı"],
+ ["#% fire damage in the Iron Orchard","Demir Bahçe'de %# ateş hasarı"],
+ ["#% fire damage in the Throne of Ash","Kül Tahtı'nda %# ateş hasarı"],
+ ["#% fire damage in Vane Abbey","Vane Manastırı'nda %# ateş hasarı"],
+ ["#% fire damage in the Hell Tower","Cehennem Kulesi'nde %# ateş hasarı"],
+ ["#% fire damage in a siege","kuşatmada %# ateş hasarı"],
+ ["#% fire damage in the Rift","Yarık'ta %# ateş hasarı"],
+ ["#% frost damage","%# ayaz hasarı"],
+ ["#% frost damage in the Rat Warren","Fare Yuvası'nda %# ayaz hasarı"],
+ ["#% frost damage in the Sunken Crypt","Batık Kripta'da %# ayaz hasarı"],
+ ["#% frost damage in the Ashen Barrow","Küllü Höyük'te %# ayaz hasarı"],
+ ["#% frost damage in the Hollow Cathedral","Oyuk Katedral'de %# ayaz hasarı"],
+ ["#% frost damage in the Iron Orchard","Demir Bahçe'de %# ayaz hasarı"],
+ ["#% frost damage in the Throne of Ash","Kül Tahtı'nda %# ayaz hasarı"],
+ ["#% frost damage in Vane Abbey","Vane Manastırı'nda %# ayaz hasarı"],
+ ["#% frost damage in the Hell Tower","Cehennem Kulesi'nde %# ayaz hasarı"],
+ ["#% frost damage in a siege","kuşatmada %# ayaz hasarı"],
+ ["#% frost damage in the Rift","Yarık'ta %# ayaz hasarı"],
+ ["#% siege pay","%# kuşatma ödemesi"],
+ ["#% siege pay in the Rat Warren","Fare Yuvası'nda %# kuşatma ödemesi"],
+ ["#% siege pay in the Sunken Crypt","Batık Kripta'da %# kuşatma ödemesi"],
+ ["#% siege pay in the Ashen Barrow","Küllü Höyük'te %# kuşatma ödemesi"],
+ ["#% siege pay in the Hollow Cathedral","Oyuk Katedral'de %# kuşatma ödemesi"],
+ ["#% siege pay in the Iron Orchard","Demir Bahçe'de %# kuşatma ödemesi"],
+ ["#% siege pay in the Throne of Ash","Kül Tahtı'nda %# kuşatma ödemesi"],
+ ["#% siege pay in Vane Abbey","Vane Manastırı'nda %# kuşatma ödemesi"],
+ ["#% siege pay in the Hell Tower","Cehennem Kulesi'nde %# kuşatma ödemesi"],
+ ["#% siege pay in a siege","kuşatmada %# kuşatma ödemesi"],
+ ["#% siege pay in the Rift","Yarık'ta %# kuşatma ödemesi"],
+ ["# army slot","# ordu yuvası"],
+ ["# army slots","# ordu yuvası"],
+ ["# turn on rot wounds you suffer","aldığın çürüme yaralarında # tur"],
+ ["# mana on your first skill each room","her odadaki ilk becerinde # mana"],
+ ["no bane","bedeli yok"],
+ ["Broken","Kırık"],
+ ["Battered","Hırpalanmış"],
+ ["Rotted","Çürümüş"],
+ ["Frostbitten","Ayaz Yanığı"],
+ ["Burned","Yanık"],
+ ["Hollowed","Oyulmuş"],
+ ["Gnawed","Kemirilmiş"],
+ ["Drowned","Boğulmuş"],
+ ["Seared","Dağlanmış"],
+ ["Silenced","Susturulmuş"],
+ ["Thorned","Dikenli"],
+ ["Decreed","Fermanlı"],
+ ["Unwritten","Yazılmamış"],
+ ["Plagued","Vebalı"],
+ ["Tide-marked","Gelgit İzli"],
+ ["Wyrm-burned","Ejder Yanığı"],
+ ["Deafened","Sağırlaşmış"],
+ ["Rooted","Kök Salmış"],
+ ["Nameless","İsimsiz"],
+ ["Hellmarked","Cehennem Damgalı"],
+ ["Branded","Damgalı"],
+ ["Riftworn","Yarık Yıpranmış"],
+ ["Bested","Yenik"],
+ ["Hunted","Avlanmış"],
+ ["a crushing critical blow","ezici bir kritik darbe"],
+ ["a plain blow or a bleeding wound","sıradan bir darbe ya da kanayan bir yara"],
+ ["rot","çürüme"],
+ ["frost","ayaz"],
+ ["fire","ateş"],
+ ["shadow","gölge"],
+ ["the Hell Tower","Cehennem Kulesi"],
+ ["the Inquisition, on the walls","surlarda Engizisyon"],
+ ["the Rift","Yarık"],
+ ["the rival","rakip"],
+ ["a nemesis","bir baş düşman"],
+ ["Scars","Yaralar"],
+ ["Scar","Yara"],
+ ["The scars","Yaralar"],
+ ["Deepening and rituals","Derinleştirme ve ayinler"],
+ ["The death ledger","Ölüm defteri"],
+ ["Mark of Survival","Hayatta Kalma İzi"],
+ ["deepened","derinleşmiş"],
+ ["Bane","Bedel"],
+ ["Boon","Lütuf"],
+ ["Heal","İyileştir"],
+ ["Deepen","Derinleştir"],
+ ["Ritualize","Ayinle mühürle"],
+ ["a heart","bir kalp"],
+ ["# trophies","# ganimet"],
+ ["Let it fade","Solup gitsin"],
+ ["Replace one below, or let it fade.","Aşağıdan birini değiştir ya da solup gitsin."],
+ ["You already carry five: choose on the Gear tab.","Zaten beş yara taşıyorsun: Teçhizat sekmesinde seç."],
+ ["An old scar reopened","Eski bir yara yeniden açıldı"],
+ ["It left a scar","Bir yara bıraktı"],
+ ["with a blow","bir darbeyle"],
+ ["with a critical hit","bir kritik vuruşla"],
+ ["with a wound","bir yarayla"],
+ ["with a signature move","bir imza hamlesiyle"],
+ ["A siege","Bir kuşatma"],
+ ["older ones only counted","eskiler yalnızca sayılıyor"],
+ ["# deaths","# ölüm"],
+ ["Death Knows Your Name","Ölüm Adını Biliyor"],
+ ["# deaths. Deepening opens at #, the ritual at #; at # death knows your name (+#% max HP).","# ölüm. Derinleştirme #'da, ayin #'te açılır; #'de ölüm adını bilir (+%# maks. can)."],
+ ["When you fall, the killing blow may leave a scar (#%; always the first time a boss of that kind kills you). A scar is named after what caused it and has a bane and a boon, both shown on your Status card. You carry at most #: a sixth waits until you replace one or let it fade. The same scar never opens twice.","Düştüğünde öldürücü darbe bir yara bırakabilir (%#; o türden bir boss seni ilk kez öldürdüğünde her zaman). Bir yara ona neyin yol açtığına göre adlandırılır ve bir bedeli ve bir lütfu vardır; ikisi de Durum kartında görünür. En çok # yara taşırsın: altıncısı birini değiştirene ya da solup gitmesine izin verene dek bekler. Aynı yara iki kez açılmaz."],
+ ["The Temple heals a scar for # gold per level (Morrow at rank # heals anywhere in town, for half). From # deaths the Apothecary deepens a scar with # trophies from its source: bane and boon both +#% (free for the Choir). From # deaths a deepened boss scar can be ritualized with that boss's heart: the bane is gone and the boon stays, a Mark of Survival. The Bone Colossus turns armor banes into boons.","Tapınak bir yarayı seviye başına # altına iyileştirir (# rütbesindeki Morrow kasabanın her yerinde, yarı fiyatına iyileştirir). # ölümden itibaren Eczane bir yarayı kaynağından # ganimetle derinleştirir: bedel ve lütuf ikisi de +%# (Koro için bedava). # ölümden itibaren derinleşmiş bir boss yarası o boss'un kalbiyle ayinle mühürlenebilir: bedel gider, lütuf kalır; bir Hayatta Kalma İzi. Kemik Dev zırh bedellerini lütfa çevirir."],
+ ["The Records page keeps every fall: the day, the place, the killer, the blow and the scar it left (the last #; older ones are counted). At # deaths, Death Knows Your Name: +#% max HP for good.","Kayıtlar sayfası her düşüşü tutar: gün, yer, katil, darbe ve bıraktığı yara (son #; eskiler sayılır). # ölümde Ölüm Adını Biliyor: kalıcı olarak +%# maks. can."],
+ ["Scarred","Yaralı"],
+ ["Five Scars","Beş Yara"],
+ ["Hard to Kill","Öldürmesi Zor"],
+ ["Clean Skin","Temiz Ten"],
+ ["Carry your first scar.","İlk yaranı taşı."],
+ ["Carry five scars at once.","Aynı anda beş yara taşı."],
+ ["Ritualize a boss's scar with its heart.","Bir boss'un yarasını kalbiyle ayinle mühürle."],
+ ["Fall fifty times and keep going.","Elli kez düş ve devam et."],
+ ["Enter the Throne of Ash with no scars.","Kül Tahtı'na hiç yarasız gir."],
+ ["No such scar.","Böyle bir yara yok."],
+ ["Only in town.","Yalnızca kasabada."],
+ ["The Temple (or Morrow at rank #) heals scars.","Yaraları Tapınak (ya da # rütbesindeki Morrow) iyileştirir."],
+ ["Needs # gold.","# altın gerekir."],
+ ["Already deepened.","Zaten derinleşmiş."],
+ ["Opens at # deaths.","# ölümde açılır."],
+ ["Needs the Apothecary.","Eczane gerekir."],
+ ["Only a boss's scar.","Yalnızca bir boss'un yarası."],
+ ["Already a Mark of Survival.","Zaten bir Hayatta Kalma İzi."],
+ ["Deepen it first.","Önce derinleştir."]
+].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
+TR_RX.unshift([/^From (.+), day (\d+)$/,"{t1} kaynaklı, $2. gün"],
+ [/^From (.+)$/,"{t1} kaynaklı"],
+ [/^Replace with (.+)$/,"{t1} ile değiştir"],
+ [/^A sixth scar waits: (.+)$/,"Altıncı bir yara bekliyor: {t1}"],
+ [/^The fall left a sixth scar: (.+?)\.?$/,"Düşüş altıncı bir yara bıraktı: {t1}."],
+ [/^The fall left a scar: (.+?)\.?$/,"Düşüş bir yara bıraktı: {t1}."],
+ [/^The fall leaves a scar: (.+?) \((.+); (.+)\)\.?$/,"Düşüş bir yara bırakıyor: {t1} ({t2}; {t3})."],
+ [/^The fall leaves a sixth scar, (.+?)\. Choose one to replace or let it fade \(Status\)\.?$/,"Düşüş altıncı bir yara bırakıyor: {t1}. Değiştireceğin birini seç ya da solup gitsin (Durum)."],
+ [/^Needs (\d+) trophies from (.+?)\.?$/,"{t2} kaynaklı $1 ganimet gerekir."],
+ [/^Needs a spare (.+?)\.?$/,"Yedek bir {t1} gerekir."],
+ [/^Bane: (.+)$/,"Bedel: {t1}"],
+ [/^Boon: (.+)$/,"Lütuf: {t1}"],
+ [/^(.+) \(Mark of Survival\)$/,"{t1} (Hayatta Kalma İzi)"],
+ [/^(.+) \(deepened\)$/,"{t1} (derinleşmiş)"],
+ [/^Day (\d+) · (.+)$/,"$1. gün · {t2}"]);
 function trCore(t){ const nums=[]; const key=t.replace(/\d+(?:[.,]\d+)?/g,m=>{ nums.push(m); return '#'; }); let v=TR_DICT.get(key), low=false;
   if(v==null&&/^[a-z]/.test(key)){ v=TR_DICT.get(key[0].toUpperCase()+key.slice(1)); low=v!=null; }   // "every kill restores # mana" after "Censer: "
   if(v==null) return null; let i=0; v=v.replace(/#/g,()=>nums[i++]); return low?v[0].toLocaleLowerCase('tr')+v.slice(1):v; }
@@ -17516,7 +17974,7 @@ function statusHTML(){
    +'<div class="vials">'+vial('HP',P.hp,pMax(),'hp')+vial('Mana',P.mana,pMana(),'mp')+'</div>'+'<div class="xp-eng">'+meter('XP',P.xp,need(P.lvl),'xp')+'</div>'
    +((P.pts>0||P.sp>0)?'<div class="chips">'+(P.pts>0?'<span class="chip pts">'+P.pts+' unspent point'+(P.pts>1?'s':'')+'</span>':'')+(P.sp>0?'<span class="chip pts">'+P.sp+' skill point'+(P.sp>1?'s':'')+'</span>':'')+'</div>':'')
    +(remembered()?'<div class="chips"><span class="chip mem-buff" title="Honoured a fallen minion today">Remembered: +'+Math.round(MEM_HP*100)+'% minion max HP until dawn</span></div>':'')
-   +pactChipsHTML()+phylHTML()
+   +pactChipsHTML()+phylHTML()+scarStripHTML()
    +'<div class="stats">'+rows.map(r=>'<div class="stat"><div>'+detl('st'+r[0],'<b>'+r[1]+'</b><span class="st-g">'+r[3].map(g=>sgl(g)).join('')+'</span>','<small>'+r[2]+'</small>'+(canAlloc?'<small>Next point: '+statGain(r[0])+'</small>':''),'sdesc',1)
       +(canAlloc?'<small class="gain">Next: '+gainG(r[0])+'</small>':'')+'</div><span class="val">'+st[r[0]]+(G(r[0])?'<small class="gb"> +'+G(r[0])+'</small>':'')+'</span>'
       +(canAlloc?'<button class="plus" data-a="alloc" data-k="'+r[0]+'" aria-label="Add a point to '+r[1]+'">+</button>':'<span class="plus-slot"></span>')+'</div>').join('')+'</div>'
@@ -18205,7 +18663,7 @@ function formHTML(town){
 function apoBtnHTML(){ if(formSt()<3) return ''; const F=FORMS[formOf()]; return '<button class="btn ult'+(canApo()?' primary':'')+'" data-a="act" data-k="apo" title="'+F.apo[1]+'. Once a run."'+(canApo()?'':' disabled')+'>'+F.apo[0]+'</button>'; }
 // ----- the Codex: every rule and list in the game, read straight from the game's own tables so it never goes stale.
 // Enemies you have not met yet stay hidden, as in the bestiary.
-const CODEX=[['basics','Basics'],['raising','Raising'],['faith','Faith'],['omens','Omens'],['roles','Roles'],['traits','Traits'],['minions','Minion stats'],['army','Army'],['reserve','Reserve'],['pit','The Bone Pit'],['fusion','Fusion'],['affixes','Elite affixes'],['bosses','Bosses'],['status','Status effects'],['types','Damage types'],['kits','Foe kits'],['nemeses','Nemeses'],['skills','Skills'],['orders','Orders'],
+const CODEX=[['basics','Basics'],['raising','Raising'],['faith','Faith'],['omens','Omens'],['roles','Roles'],['traits','Traits'],['minions','Minion stats'],['army','Army'],['reserve','Reserve'],['pit','The Bone Pit'],['scars','Scars'],['fusion','Fusion'],['affixes','Elite affixes'],['bosses','Bosses'],['status','Status effects'],['types','Damage types'],['kits','Foe kits'],['nemeses','Nemeses'],['skills','Skills'],['orders','Orders'],
   ['gates','Gates'],['valley','The valley'],['villages','The villages'],['phyl','The phylactery'],['tower','Hell Tower'],['gear','Gear'],['forge','Heartforge'],['uniques','Unique powers'],['sets','Sets'],['supplies','Supplies'],['trade','Commissions and black market'],['rooms','Doors and events'],['curses','Curses'],['raids','Raids'],['rift','The Rift'],['town','Town'],['sieges','Sieges'],['bounties','Bounties'],['rival','The Rival'],['trials','Trials'],['titles','Titles'],['collection','Collection'],['records','Records'],['modes','Modes'],['codes','Challenge codes'],['playlog','Play log'],['endings','Endings']];
 const CDX_ROLE={
   hexer:'Only raised from the hexer foes (one in each gate). It stands in the back row with low HP and attack, and each of its hits leaves a condition: a Hex by default, or its trait\'s wound (Rimeborn chills, Venomous poisons, Necrotic blights, Cinderborn burns). At most one hexer for every four army places brings its conditions; more fight plainly. As a foe it hexes your side.',
@@ -18448,6 +18906,7 @@ function codexSection(k){
     +'<p class="group-h">Marks</p>'+cxP('At Elder a minion chooses one of two marks for its role. At Eternal it either empowers that mark, doubling its numbers, or takes the other at base strength. A choice never interrupts a fight: it waits for you out of battle, in the Marks section of the Army tab. Fusion keeps the survivor\'s marks; the other\'s are lost.')
     +cxList(MARK_IDS.map(k=>cxRow(MARK[k].name,MARK[k].desc(MARK[k].v)+'. Empowered: '+MARK[k].desc(2*MARK[k].v)+'.',ROLES[MARK[k].role].label)));
   if(k==='pit') return pitCxHTML();   /* R27 */
+  if(k==='scars') return scarsCxHTML();   /* R28 */
   if(k==='reserve') return cxP('A bench beside the army. It opens with the Town tab and holds '+RESERVE_BASE+' minions, +'+RESERVE_CRYPT+' per Crypt level (now '+reserveMax()+').')
     +cxList([cxRow('On the bench','Benched minions do not fight, take damage, heal or earn XP. They keep their gear, traits, level and name, keep up with your Will and gear, and leave the bench at full HP with every wound gone.'),
       cxRow('Moving','Free and instant, in town only: To army, To reserve, or Swap, which trades an army minion and a benched one in one press. The Reserve has its own Order links.'),
@@ -18953,6 +19412,36 @@ function pitCxHTML(){
    +'<p class="group-h">Tournament</p>'+cxP('On day '+PIT_TOUR_DAY+' of every 25, once you stand on the ladder\'s fourth step or higher, an eight-team bracket: you and seven champions near your step, one 3v3 round a day for three days. The winner takes '+PIT_TOUR_TOK+' tokens and gold. Beating the Bone King gives the Crown of the Pit: your fighters are '+Math.round(PIT_CROWN*100)+'% stronger here.')
    +'<p class="group-h">Rewards</p>'+cxP('Every fighter gains Pit XP: '+Math.round(PIT_XP_WIN*100)+'% of a level for a win, '+Math.round(PIT_XP_LOSS*100)+'% for a loss (a Reserve minion never past your army\'s highest level). Tokens buy a trait reroll ('+PIT_REROLL+') or the body of a champion you have beaten ('+PIT_BODY+'), which joins you as an elite at the champion\'s level.');
 }
+// ===== R28: scars (game-scars.js) =====
+function scarTip(s){ const D=SCARS[s.k]; return D.name+(s.rit?' (Mark of Survival)':s.deep?' (deepened)':'')+'. From '+D.from+'. Bane: '+scarLine(s,'bane')+'. Boon: '+scarLine(s,'boon')+'.'; }
+function scarStripHTML(){   // the hero card: one chip a scar, both sides in its tooltip; the sixth waiting
+  if(!SCAR_ON) return ''; const L=scarsL(), p=S.player.scarP; if(!L.length&&!p) return '';
+  return '<div class="chips scar-strip">'+L.map(s=>'<span class="chip scar'+(s.rit?' rit':s.deep?' deep':'')+'" title="'+scarTip(s)+'"><i aria-hidden="true">&#10007;</i> '+SCARS[s.k].name+'</span>').join('')
+    +(p?'<span class="chip bad" title="'+scarTip(p)+'">A sixth scar waits: '+SCARS[p.k].name+'</span>':'')+'</div>'; }
+function scarsHTML(){   // the Gear tab: heal, deepen, ritualize, and the replace dialog
+  if(!SCAR_ON) return ''; const L=scarsL(), p=S.player.scarP, town=S.mode==='town'; if(!L.length&&!p) return '';
+  const row=(s,i)=>{ const hw=scarHealWhy(i), dw=scarDeepWhy(i), rw=SCARS[s.k].boss?scarRitWhy(i):null;
+    return '<div class="tt-row"><div><h4>'+SCARS[s.k].name+(s.rit?' <span class="ok">Mark of Survival</span>':s.deep?' <span class="dim">deepened</span>':'')+'</h4><small>From '+SCARS[s.k].from+', day '+s.day+'.</small>'
+     +'<small class="bad">Bane: '+scarLine(s,'bane')+'</small><small class="ok">Boon: '+scarLine(s,'boon')+'</small></div><div class="btns">'
+     +(p?'<button class="btn small warn" data-a="scrp" data-k="'+i+'"'+(S.mode==='battle'?' disabled':'')+'>Replace with '+SCARS[p.k].name+'</button>':'')
+     +(town?'<button class="btn small" data-a="schl" data-k="'+i+'"'+(hw?' disabled title="'+hw+'"':'')+'>Heal &middot; '+scarHealG()+' gold</button>'
+       +'<button class="btn small" data-a="scdp" data-k="'+i+'"'+(dw?' disabled title="'+dw+'"':'')+'>Deepen'+(scarFreeDeep()?'':' &middot; '+SCAR_TRO+' trophies')+'</button>'
+       +(rw!=null?'<button class="btn small" data-a="scrt" data-k="'+i+'"'+(rw?' disabled title="'+rw+'"':'')+'>Ritualize &middot; a heart</button>':''):'')+'</div></div>'; };
+  return '<section class="win" aria-labelledby="h-scars"><h2 class="win-h" id="h-scars">Scars &middot; '+L.length+'/'+SCAR_MAX+'</h2>'
+   +(p?'<div class="tt-row"><div><h4 class="bad">The fall left a sixth scar: '+SCARS[p.k].name+'.</h4><small class="bad">Bane: '+scarLine(p,'bane')+'</small><small class="ok">Boon: '+scarLine(p,'boon')+'</small><small>Replace one below, or let it fade.</small></div><div class="btns"><button class="btn small" data-a="scfd">Let it fade</button></div></div>':'')
+   +'<div class="items">'+L.map(row).join('')+'</div>'
+   +'<p class="dim">'+T_('deaths')+' deaths. Deepening opens at '+SCAR_M_DEEP+', the ritual at '+SCAR_M_RIT+'; at '+SCAR_M_NAME+' death knows your name (+'+SCAR_NAME_HP+'% max HP).</p></section>'; }
+function deathLedgerHTML(){   // the Records page: every fall, newest first
+  if(!SCAR_ON) return ''; const L=Array.isArray(S.deaths)?S.deaths:[]; if(!L.length) return '';
+  const blow=b=>b==='dot'?'a wound':b==='crit'?'a critical hit':b==='hit'||b==='haste'?'a blow':BOSS_ABIL[b]?BOSS_ABIL[b].name:'a signature move';
+  return '<section class="win" aria-labelledby="h-deaths"><h2 class="win-h" id="h-deaths">The death ledger</h2><h3 class="win-title">'+(L.length+(S.deathsOld|0))+' deaths'+(S.deathsOld?' &middot; '+S.deathsOld+' older ones only counted':'')+'</h3><div class="items">'
+   +L.slice(-30).reverse().map(e=>'<div class="tt-row"><div><h4>Day '+e.day+' &middot; '+deathWhere(e)+'</h4><small>'+e.by+', with '+blow(e.b)+'.'+(e.sc==='reopened'?' An old scar reopened.':e.sc&&SCARS[e.sc]?' It left a scar: '+SCARS[e.sc].name+'.':'')+'</small></div></div>').join('')+'</div></section>'; }
+function scarsCxHTML(){
+  return cxP('When you fall, the killing blow may leave a scar ('+Math.round(SCAR_CH*100)+'%; always the first time a boss of that kind kills you). A scar is named after what caused it and has a bane and a boon, both shown on your Status card. You carry at most '+SCAR_MAX+': a sixth waits until you replace one or let it fade. The same scar never opens twice.')
+   +'<p class="group-h">The scars</p>'+cxList(SCAR_IDS.map(k=>cxRow(SCARS[k].name,'From '+SCARS[k].from+'. Bane: '+scarLine({k},'bane')+'. Boon: '+scarLine({k},'boon')+'.')))
+   +'<p class="group-h">Deepening and rituals</p>'+cxP('The Temple heals a scar for '+SCAR_HEAL_G+' gold per level (Morrow at rank 3 heals anywhere in town, for half). From '+SCAR_M_DEEP+' deaths the Apothecary deepens a scar with '+SCAR_TRO+' trophies from its source: bane and boon both +50% (free for the Choir). From '+SCAR_M_RIT+' deaths a deepened boss scar can be ritualized with that boss\'s heart: the bane is gone and the boon stays, a Mark of Survival. The Bone Colossus turns armor banes into boons.')
+   +'<p class="group-h">The death ledger</p>'+cxP('The Records page keeps every fall: the day, the place, the killer, the blow and the scar it left (the last '+DEATH_N+'; older ones are counted). At '+SCAR_M_NAME+' deaths, Death Knows Your Name: +'+SCAR_NAME_HP+'% max HP for good.');
+}
 // ===== R19 PR A: the Valley map view (Gates tab, "Valley map") =====
 // An SVG painting of the valley from VALLEY_NODES and VALLEY_ROADS (game-map.js): roads as dotted lines with their steps,
 // known places as marks with their names, unknown ones as smudges, the hero's marker where you stand. A press on a place opens
@@ -19266,7 +19755,7 @@ function townHTML(){
    +'<button class="tab keyhint" data-a="keys" aria-keyshortcuts="?" aria-label="Keyboard shortcuts" title="Keyboard shortcuts">?</button></div>';
   { const lg=LEDGER.some(x=>x[0]===ui.tab), cv=cosOf('cover'); for(const k of Object.keys(COS.cover)) document.body.classList.toggle('cv-'+k,lg&&cv===k); }   /* R16 PR B: the Ledger's cover (game-collection.js) */
   if(LEDGER.some(x=>x[0]===ui.tab)){ ui.ledger=ui.tab; h+='<div class="chips sub-nav" role="tablist">'+LEDGER.map(x=>'<button class="btn small'+(x[0]===ui.tab?' primary':'')+'" role="tab" data-a="tab" data-k="'+x[0]+'" aria-selected="'+(x[0]===ui.tab)+'">'+x[1]+'</button>').join('')+'</div>'; }
-  if(ui.tab==='gear') return h+loadoutHTML()+bagHTML();
+  if(ui.tab==='gear') return h+scarsHTML()+loadoutHTML()+bagHTML();
   if(ui.tab==='army') return h+armyTabHTML();
   if(ui.tab==='bes') return h+bestiaryHTML();
   if(ui.tab==='skills') return h+skillsHTML();
@@ -19277,7 +19766,7 @@ function townHTML(){
   if(ui.tab==='settings') return h+saveTabHTML();
   if(ui.tab==='help') return h+helpHTML();
   if(ui.tab==='hist') return h+histHTML();
-  if(ui.tab==='rec') return h+recordsHTML();
+  if(ui.tab==='rec') return h+recordsHTML()+deathLedgerHTML();
   if(ui.tab==='mem') return h+memorialHTML();
   if(ui.tab==='play') return h+playHTML();
   if(ui.tab==='lore') return h+loreHTML();
@@ -19811,7 +20300,7 @@ function defeatHTML(){
    +'<p class="lede">'+(r.siegeLoss||'')+'</p><div class="facts" title="You lose no XP, and none of your dead were lost: they dragged themselves back into the crypts before dawn."><span class="ok">No XP lost</span><span class="ok">No minions lost</span></div>'
    +'<div class="btns"><button class="btn primary" data-a="town">Wait for dawn</button></div>'+logHTML()+'</section>';
   return '<section class="win" aria-labelledby="h-def"><h2 class="win-h" id="h-def">Fallen</h2><h3 class="win-title">'+(r.tw?'You fell on floor '+r.tw+' of the Hell Tower.':'You went down in room '+(r.room+1)+'.')+'</h3>'
-   +felledHTML(r.felled)+(()=>{ const x=(S.lost||[])[0]; return x&&x.d===S.day&&!r.siege?'<div class="btns lost-go"><button class="linkbtn" data-a="lostv" data-k="0" aria-expanded="'+(ui.lostV===0)+'">'+(ui.lostV===0?'Hide the room':'Why did I fall? See the room, turn by turn')+'</button></div>'+(ui.lostV===0?lostHTML(x):''):''; })()+'<div class="facts" title="Loot from rooms already cleared is kept. This room\'s spoils are lost and you lose some XP. Your army carried you out and bound itself back together."><span class="ok">Earlier loot kept</span><span class="bad">Room spoils lost</span><span class="bad">&minus;XP</span><span class="ok">Army intact</span></div>'
+   +felledHTML(r.felled)+(SCAR_ON&&r.scar&&SCARS[r.scar]?'<div class="scar-left"><p class="bad">The fall left a scar: '+SCARS[r.scar].name+'.</p><p class="dim">Bane: '+scarLine({k:r.scar},'bane')+'</p><p class="dim">Boon: '+scarLine({k:r.scar},'boon')+'</p>'+(S.player.scarP?'<p class="bad">You already carry five: choose on the Gear tab.</p>':'')+'</div>':'')+(()=>{ const x=(S.lost||[])[0]; return x&&x.d===S.day&&!r.siege?'<div class="btns lost-go"><button class="linkbtn" data-a="lostv" data-k="0" aria-expanded="'+(ui.lostV===0)+'">'+(ui.lostV===0?'Hide the room':'Why did I fall? See the room, turn by turn')+'</button></div>'+(ui.lostV===0?lostHTML(x):''):''; })()+'<div class="facts" title="Loot from rooms already cleared is kept. This room\'s spoils are lost and you lose some XP. Your army carried you out and bound itself back together."><span class="ok">Earlier loot kept</span><span class="bad">Room spoils lost</span><span class="bad">&minus;XP</span><span class="ok">Army intact</span></div>'
    +'<div class="btns"><button class="btn primary" data-a="town">Return to the gate</button>'+(canRetry()?'<button class="btn" data-a="retry" title="Retry starts this room over as it began: the same foes at full strength, you and your army as you entered. No watch is spent; the XP loss stands.">Retry the room<kbd>R</kbd></button>':'')+'</div>'
    +(canRetry()?'<p class="u-sub">Same foes &middot; no watch spent</p>':r.trial?'<p class="u-sub">A Trial room cannot be retried: its score counts every attempt.</p>':'')+logHTML()+'</section>';
 }
@@ -20023,6 +20512,7 @@ const ACTIONS={
   pitbet:k=>{ ui.pitBet=+k; },
   pitex:k=>{ pitExBet(+k,Math.floor((S.gold||0)*([.05,.1].includes(ui.pitBet)?ui.pitBet:.05))); },
   pitdecl:()=>{ pitDecline(); },
+  schl:k=>{ scarHeal(+k); }, scdp:k=>{ scarDeep(+k); }, scrt:k=>{ scarRit(+k); }, scrp:k=>{ scarReplace(+k); }, scfd:()=>{ scarFade(); },   /* R28 */
   pitgo:()=>{ const r=pitFight(ui.pitSel||[],ui.pitTac,Math.floor((S.gold||0)*([0,.05,.1].includes(ui.pitBet)?ui.pitBet:0))); if(r){ ui.pitSel=[]; ui.msg=null; } },
   pitrr:k=>{ const [u,t]=k.split('|'); const nt=pitReroll(+u,+t); if(nt) notify('A new trait from the Pit: '+TRAITS[nt].name+'.','ok'); },
   pitbody:k=>{ const m=pitBody(+k); if(m) notify(m.nick+', a '+m.kind+' of the Pit, joins you.','ok'); },

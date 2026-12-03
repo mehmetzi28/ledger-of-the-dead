@@ -82,3 +82,27 @@ Keep scars whose boon fits its next gate; heal banes on its top stat.
 
 - **Deaths become desirable**: boons are matched by banes; a ritual costs a boss heart and ten trophies.
 - **Hidden punishment**: every scar shows both sides at once, and the first is explained by a tip.
+
+## As built
+
+- **One PR** (small code, broad content), `src/game-scars.js`.
+- **The source** is read in order: a siege, a boss by name, a nemesis, the rival, the Tower, the Rift, then the blow's
+  damage type (the blow note now keeps its type; a wound uses its DoT's type), physical split into *Broken* (a crit) and
+  *Battered*. 24 scars: six by type, seven gate bosses, six secret masters, the Tower, sieges, the Rift, the rival and a
+  nemesis. Wardens have no scar of their own (a Tower death is *Hellmarked*).
+- **Changed from the table**: *Gnawed*'s boon is +10% damage in the Rat Warren and rot resistance (no fleeing rats);
+  *Frostbitten*'s bane is -5% max mana (not regen in the Long Dark); *Burned* resists fire but Cinder Wave still burns;
+  *Decreed*'s bane is 10% less damage reduction in the Throne of Ash; *Branded*'s bane is 5% less damage reduction in
+  sieges; *Unwritten* costs 5% XP (not a Soul) and adds shadow damage and damage in the Abbey.
+- **Dice**: dayHash on the day, the death count and the room (no Math.random). The same scar never opens twice (the
+  ledger notes "reopened").
+- **The replace dialog** is on the Gear tab (and the defeat screen points there); "let it fade" drops the new one.
+- **Heal**: the Temple at level 1, or Morrow at rank 3 for half price, 100 gold a level. **Deepen**: 10 deaths, the
+  Apothecary, ten trophies from the scar's gate (Tower trophies for *Hellmarked*, any for the rest); free for the Choir.
+  **Ritual**: 25 deaths, a deepened boss scar and a spare heart.
+- **Not built**: scars on the hero sprite (the Status strip shows them), the bestiary link, the Ironman note.
+- **Titles** (274): *Scarred*, *Five Scars*, *Mark of Survival*, *Hard to Kill*, *Clean Skin* (enter the Throne of Ash with
+  no scars).
+- **Tests**: `tests/groups/98-scars.js` (7 tests); 1055 in all.
+- **Bot**: replaces its worst scar when a sixth is better, else lets it fade; ritualizes when it can, deepens scars whose
+  net helps, heals scars whose net hurts when it holds fifteen times the price.

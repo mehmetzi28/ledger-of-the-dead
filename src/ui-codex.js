@@ -1,6 +1,6 @@
 // ----- the Codex: every rule and list in the game, read straight from the game's own tables so it never goes stale.
 // Enemies you have not met yet stay hidden, as in the bestiary.
-const CODEX=[['basics','Basics'],['raising','Raising'],['faith','Faith'],['omens','Omens'],['roles','Roles'],['traits','Traits'],['minions','Minion stats'],['army','Army'],['reserve','Reserve'],['pit','The Bone Pit'],['fusion','Fusion'],['affixes','Elite affixes'],['bosses','Bosses'],['status','Status effects'],['types','Damage types'],['kits','Foe kits'],['nemeses','Nemeses'],['skills','Skills'],['orders','Orders'],
+const CODEX=[['basics','Basics'],['raising','Raising'],['faith','Faith'],['omens','Omens'],['roles','Roles'],['traits','Traits'],['minions','Minion stats'],['army','Army'],['reserve','Reserve'],['pit','The Bone Pit'],['scars','Scars'],['fusion','Fusion'],['affixes','Elite affixes'],['bosses','Bosses'],['status','Status effects'],['types','Damage types'],['kits','Foe kits'],['nemeses','Nemeses'],['skills','Skills'],['orders','Orders'],
   ['gates','Gates'],['valley','The valley'],['villages','The villages'],['phyl','The phylactery'],['tower','Hell Tower'],['gear','Gear'],['forge','Heartforge'],['uniques','Unique powers'],['sets','Sets'],['supplies','Supplies'],['trade','Commissions and black market'],['rooms','Doors and events'],['curses','Curses'],['raids','Raids'],['rift','The Rift'],['town','Town'],['sieges','Sieges'],['bounties','Bounties'],['rival','The Rival'],['trials','Trials'],['titles','Titles'],['collection','Collection'],['records','Records'],['modes','Modes'],['codes','Challenge codes'],['playlog','Play log'],['endings','Endings']];
 const CDX_ROLE={
   hexer:'Only raised from the hexer foes (one in each gate). It stands in the back row with low HP and attack, and each of its hits leaves a condition: a Hex by default, or its trait\'s wound (Rimeborn chills, Venomous poisons, Necrotic blights, Cinderborn burns). At most one hexer for every four army places brings its conditions; more fight plainly. As a foe it hexes your side.',
@@ -243,6 +243,7 @@ function codexSection(k){
     +'<p class="group-h">Marks</p>'+cxP('At Elder a minion chooses one of two marks for its role. At Eternal it either empowers that mark, doubling its numbers, or takes the other at base strength. A choice never interrupts a fight: it waits for you out of battle, in the Marks section of the Army tab. Fusion keeps the survivor\'s marks; the other\'s are lost.')
     +cxList(MARK_IDS.map(k=>cxRow(MARK[k].name,MARK[k].desc(MARK[k].v)+'. Empowered: '+MARK[k].desc(2*MARK[k].v)+'.',ROLES[MARK[k].role].label)));
   if(k==='pit') return pitCxHTML();   /* R27 */
+  if(k==='scars') return scarsCxHTML();   /* R28 */
   if(k==='reserve') return cxP('A bench beside the army. It opens with the Town tab and holds '+RESERVE_BASE+' minions, +'+RESERVE_CRYPT+' per Crypt level (now '+reserveMax()+').')
     +cxList([cxRow('On the bench','Benched minions do not fight, take damage, heal or earn XP. They keep their gear, traits, level and name, keep up with your Will and gear, and leave the bench at full HP with every wound gone.'),
       cxRow('Moving','Free and instant, in town only: To army, To reserve, or Swap, which trades an army minion and a benched one in one press. The Reserve has its own Order links.'),
@@ -747,4 +748,34 @@ function pitCxHTML(){
    +'<p class="group-h">Rematches</p>'+cxP('Every seventh day the champion you beat last calls you back. Win and they pay again; lose, decline or let the week pass and you drop a step.')
    +'<p class="group-h">Tournament</p>'+cxP('On day '+PIT_TOUR_DAY+' of every 25, once you stand on the ladder\'s fourth step or higher, an eight-team bracket: you and seven champions near your step, one 3v3 round a day for three days. The winner takes '+PIT_TOUR_TOK+' tokens and gold. Beating the Bone King gives the Crown of the Pit: your fighters are '+Math.round(PIT_CROWN*100)+'% stronger here.')
    +'<p class="group-h">Rewards</p>'+cxP('Every fighter gains Pit XP: '+Math.round(PIT_XP_WIN*100)+'% of a level for a win, '+Math.round(PIT_XP_LOSS*100)+'% for a loss (a Reserve minion never past your army\'s highest level). Tokens buy a trait reroll ('+PIT_REROLL+') or the body of a champion you have beaten ('+PIT_BODY+'), which joins you as an elite at the champion\'s level.');
+}
+// ===== R28: scars (game-scars.js) =====
+function scarTip(s){ const D=SCARS[s.k]; return D.name+(s.rit?' (Mark of Survival)':s.deep?' (deepened)':'')+'. From '+D.from+'. Bane: '+scarLine(s,'bane')+'. Boon: '+scarLine(s,'boon')+'.'; }
+function scarStripHTML(){   // the hero card: one chip a scar, both sides in its tooltip; the sixth waiting
+  if(!SCAR_ON) return ''; const L=scarsL(), p=S.player.scarP; if(!L.length&&!p) return '';
+  return '<div class="chips scar-strip">'+L.map(s=>'<span class="chip scar'+(s.rit?' rit':s.deep?' deep':'')+'" title="'+scarTip(s)+'"><i aria-hidden="true">&#10007;</i> '+SCARS[s.k].name+'</span>').join('')
+    +(p?'<span class="chip bad" title="'+scarTip(p)+'">A sixth scar waits: '+SCARS[p.k].name+'</span>':'')+'</div>'; }
+function scarsHTML(){   // the Gear tab: heal, deepen, ritualize, and the replace dialog
+  if(!SCAR_ON) return ''; const L=scarsL(), p=S.player.scarP, town=S.mode==='town'; if(!L.length&&!p) return '';
+  const row=(s,i)=>{ const hw=scarHealWhy(i), dw=scarDeepWhy(i), rw=SCARS[s.k].boss?scarRitWhy(i):null;
+    return '<div class="tt-row"><div><h4>'+SCARS[s.k].name+(s.rit?' <span class="ok">Mark of Survival</span>':s.deep?' <span class="dim">deepened</span>':'')+'</h4><small>From '+SCARS[s.k].from+', day '+s.day+'.</small>'
+     +'<small class="bad">Bane: '+scarLine(s,'bane')+'</small><small class="ok">Boon: '+scarLine(s,'boon')+'</small></div><div class="btns">'
+     +(p?'<button class="btn small warn" data-a="scrp" data-k="'+i+'"'+(S.mode==='battle'?' disabled':'')+'>Replace with '+SCARS[p.k].name+'</button>':'')
+     +(town?'<button class="btn small" data-a="schl" data-k="'+i+'"'+(hw?' disabled title="'+hw+'"':'')+'>Heal &middot; '+scarHealG()+' gold</button>'
+       +'<button class="btn small" data-a="scdp" data-k="'+i+'"'+(dw?' disabled title="'+dw+'"':'')+'>Deepen'+(scarFreeDeep()?'':' &middot; '+SCAR_TRO+' trophies')+'</button>'
+       +(rw!=null?'<button class="btn small" data-a="scrt" data-k="'+i+'"'+(rw?' disabled title="'+rw+'"':'')+'>Ritualize &middot; a heart</button>':''):'')+'</div></div>'; };
+  return '<section class="win" aria-labelledby="h-scars"><h2 class="win-h" id="h-scars">Scars &middot; '+L.length+'/'+SCAR_MAX+'</h2>'
+   +(p?'<div class="tt-row"><div><h4 class="bad">The fall left a sixth scar: '+SCARS[p.k].name+'.</h4><small class="bad">Bane: '+scarLine(p,'bane')+'</small><small class="ok">Boon: '+scarLine(p,'boon')+'</small><small>Replace one below, or let it fade.</small></div><div class="btns"><button class="btn small" data-a="scfd">Let it fade</button></div></div>':'')
+   +'<div class="items">'+L.map(row).join('')+'</div>'
+   +'<p class="dim">'+T_('deaths')+' deaths. Deepening opens at '+SCAR_M_DEEP+', the ritual at '+SCAR_M_RIT+'; at '+SCAR_M_NAME+' death knows your name (+'+SCAR_NAME_HP+'% max HP).</p></section>'; }
+function deathLedgerHTML(){   // the Records page: every fall, newest first
+  if(!SCAR_ON) return ''; const L=Array.isArray(S.deaths)?S.deaths:[]; if(!L.length) return '';
+  const blow=b=>b==='dot'?'a wound':b==='crit'?'a critical hit':b==='hit'||b==='haste'?'a blow':BOSS_ABIL[b]?BOSS_ABIL[b].name:'a signature move';
+  return '<section class="win" aria-labelledby="h-deaths"><h2 class="win-h" id="h-deaths">The death ledger</h2><h3 class="win-title">'+(L.length+(S.deathsOld|0))+' deaths'+(S.deathsOld?' &middot; '+S.deathsOld+' older ones only counted':'')+'</h3><div class="items">'
+   +L.slice(-30).reverse().map(e=>'<div class="tt-row"><div><h4>Day '+e.day+' &middot; '+deathWhere(e)+'</h4><small>'+e.by+', with '+blow(e.b)+'.'+(e.sc==='reopened'?' An old scar reopened.':e.sc&&SCARS[e.sc]?' It left a scar: '+SCARS[e.sc].name+'.':'')+'</small></div></div>').join('')+'</div></section>'; }
+function scarsCxHTML(){
+  return cxP('When you fall, the killing blow may leave a scar ('+Math.round(SCAR_CH*100)+'%; always the first time a boss of that kind kills you). A scar is named after what caused it and has a bane and a boon, both shown on your Status card. You carry at most '+SCAR_MAX+': a sixth waits until you replace one or let it fade. The same scar never opens twice.')
+   +'<p class="group-h">The scars</p>'+cxList(SCAR_IDS.map(k=>cxRow(SCARS[k].name,'From '+SCARS[k].from+'. Bane: '+scarLine({k},'bane')+'. Boon: '+scarLine({k},'boon')+'.')))
+   +'<p class="group-h">Deepening and rituals</p>'+cxP('The Temple heals a scar for '+SCAR_HEAL_G+' gold per level (Morrow at rank 3 heals anywhere in town, for half). From '+SCAR_M_DEEP+' deaths the Apothecary deepens a scar with '+SCAR_TRO+' trophies from its source: bane and boon both +50% (free for the Choir). From '+SCAR_M_RIT+' deaths a deepened boss scar can be ritualized with that boss\'s heart: the bane is gone and the boon stays, a Mark of Survival. The Bone Colossus turns armor banes into boons.')
+   +'<p class="group-h">The death ledger</p>'+cxP('The Records page keeps every fall: the day, the place, the killer, the blow and the scar it left (the last '+DEATH_N+'; older ones are counted). At '+SCAR_M_NAME+' deaths, Death Knows Your Name: +'+SCAR_NAME_HP+'% max HP for good.');
 }
