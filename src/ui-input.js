@@ -171,7 +171,7 @@ const ACTIONS={
   loadfile:()=>{ if(!ui.file) return; if(ui.confirm!=='lf'){ ui.confirm='lf'; return; } ui.confirm=null; const ok=importText(ui.file.text); ui.msg=ok?{m:'Loaded '+ui.file.name+'.',c:'ok'}:{m:ui.file.name+' is not a valid save.',c:'bad'}; ui.file=null; ui.exp=''; },
   dropfile:()=>{ ui.file=null; }, goal:k=>goGoal(k), fold:k=>{ if(!['equip','quest','bounty','goal'].includes(k)) return; if(VIEW.fold[k]) delete VIEW.fold[k]; else VIEW.fold[k]=true; saveView(); }, sort:k=>{ ui.sort=BAG_SORTS[k]?k:'tier'; }, mk:k=>{ ui.mk=k; ui.msg=null; },
   tabsync:()=>{ TAB.blocked=false; TAB.last=null; loadGame(); ui.tab='gates'; ui.msg=null; },
-  lock:k=>{ lockItem(+k); }, asort:k=>{ sortArmy(k); }, mdet:k=>{ ui.mdet=ui.mdet===+k?null:+k; }, mrow:k=>{ setRow(+k); },
+  lock:k=>{ lockItem(+k); }, asort:k=>{ sortArmy(k); }, mdet:k=>{ ui.mdet=ui.mdet===+k?null:+k; ui.mtab=null; }, mtab:k=>{ ui.mtab=ui.mtab===k?null:k; }, mrow:k=>{ setRow(+k); },
   afr:k=>{ ui.afr=ui.afr===k||!ROLES[k]?'':k; }, agb:()=>{ ui.agb=!ui.agb; }, asv:k=>{ ui.asv=AV_SORTS[k]!=null?k:''; }, aqt:k=>{ ui.aqt=k; },   // the Army tab's filters, view order and Quick equip target
   war:()=>{ ui.tab='gates'; ui.gsub='war'; ui.msg=null; }, gdet:k=>{ ui.gdet=ui.gdet===+k?null:+k; }, bsel:k=>{ if(k==='list') ui.tlist=!ui.tlist; else if(BUILD[k]){ ui.bsel=k; ui.tlist=false; } },   // bsel: a building in the Town tab's village, or the list of them all   // gdet: a gate card's Details
   keys:()=>{ ui.keys=!ui.keys; },

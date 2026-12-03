@@ -28,7 +28,7 @@ function craftCharm(name,pp){
 }
 function giveCharm(uid,i){   // a charm from the pouch onto a minion (its old charm goes back)
   if(S.mode!=='town') return false; const m=findMinion(uid); S.charms=Array.isArray(S.charms)?S.charms:[]; const c=S.charms[i]; if(!m||!c) return false;
-  S.charms.splice(i,1); if(m.charm) S.charms.push(m.charm); m.charm=c; return true;
+  S.charms.splice(i,1); if(m.charm) S.charms.push(m.charm); m.charm=c; stAdd(m,'ch',c.k); return true;
 }
 function takeCharm(uid){ if(S.mode!=='town') return false; const m=findMinion(uid); if(!m||!m.charm) return false; S.charms=Array.isArray(S.charms)?S.charms:[]; S.charms.push(m.charm); delete m.charm; return true; }
 function charmHome(m){ if(!m||!m.charm) return; S.charms=Array.isArray(S.charms)?S.charms:[]; S.charms.push(m.charm); delete m.charm; }   // returnGear: a minion leaving gives its charm back
@@ -76,9 +76,11 @@ function mfSave(a){   // a killing blow on a gear-bearer with Undying or Deathle
 // Ledger (S.nameLines, at most NAME_MAX): +NAME_K to its role's HP and attack for your whole army, kept when it falls.
 const NAME_AT=100, NAME_MAX=10, NAME_K=.01;
 function minionKill(m,e){   // checkDeaths: the minion whose blow (or wound) took the foe
-  if(!m||m.id==='p'||m.uid==null||!S.army.includes(m)) return; m.kills=(m.kills||0)+1; tally('mKills'); mfKill(m); specKill(m); consKill(m);
+  if(!m||m.id==='p'||m.uid==null||!S.army.includes(m)) return; m.kills=(m.kills||0)+1; stKl(m,S.run&&S.run.siege?'sg':'g',1); tally('mKills'); mfKill(m); specKill(m); consKill(m); nameCheck(m);   /* the split by source (game-story.js) */
+}
+function nameCheck(m){   // a minion's kills reach NAME_AT, wherever they were taken (the crypt, the Pit, expeditions: game-story.js)
   if(m.kills>=NAME_AT&&!m.nl){ S.nameLines=Array.isArray(S.nameLines)?S.nameLines:[]; if(S.nameLines.length<NAME_MAX){ m.nl=1; S.nameLines.push({name:m.nick,role:m.role,day:S.day}); syncArmy(); tally('nameLines');
-    notify(m.nick+' has taken '+NAME_AT+' lives: its name is written into the Ledger. Every '+ROLES[m.role].label.toLowerCase()+' of yours is a little stronger.','ok'); if(S.run) log('The Ledger writes '+m.nick+'\'s name.','story'); } }
+    notify(m.nick+' has taken '+NAME_AT+' lives: its name is written into the Ledger. Every '+ROLES[m.role].label.toLowerCase()+' of yours is a little stronger.','ok'); if(S.run) log('The Ledger writes '+m.nick+'\'s name.','story'); stAdd(m,'nm',m.kills); } }
 }
 const nameK=role=>!Array.isArray(S&&S.nameLines)?0:S.nameLines.filter(l=>l.role===role).length*NAME_K;
 function armyFix(g){   // normalizeSave: charms, kill counts, name lines (only fields the save has)
@@ -89,7 +91,7 @@ function armyFix(g){   // normalizeSave: charms, kill counts, name lines (only f
   for(const m of all){ if(!m||typeof m!=='object') continue;
     if('charm' in m&&!okC(m.charm)) delete m.charm; else if(m.charm) m.charm={k:m.charm.k,src:m.charm.src};
     if('kills' in m) m.kills=Math.max(0,Math.floor(+m.kills||0)); if('nl' in m) m.nl=1;
-    for(const k of ['amU','hxN','ecN']) if(k in m&&typeof m[k]!=='number') delete m[k]; specFix(m); }
+    for(const k of ['amU','hxN','ecN']) if(k in m&&typeof m[k]!=='number') delete m[k]; specFix(m); stFixM(m); }   /* the story (game-story.js) */
 }
 // ===== R12 PR B: the Hexer, Elder actives and specializations =====
 // ----- the Hexer (ROLES.hexer, raised from the six hexer foes): back row, low HP and attack, and every hit leaves a

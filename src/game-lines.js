@@ -27,7 +27,7 @@ function lineRise(m){   // tryRaise: the new minion inherits from its line
 }
 function lineMark(m){   // checkEvolve: a line of 8 gives the Elder mark without a choice
   if(!LINES_ON||!m||(m.lin|0)<LINE_MARK_AT||m.stage!==MARK_AT[0]||typeof markPend!=='function'||!markPend(m)) return;
-  const want=lineOf(lineKind(m)).map(x=>x.mk).filter(Boolean), opts=markOpts(m), k=want.find(x=>opts.includes(x))||opts[0]; if(k){ (m.marks=m.marks||[]).push(k); tally('lineMarks'); }
+  const want=lineOf(lineKind(m)).map(x=>x.mk).filter(Boolean), opts=markOpts(m), k=want.find(x=>opts.includes(x))||opts[0]; if(k){ (m.marks=m.marks||[]).push(k); tally('lineMarks'); stAdd(m,'mk',k); }
 }
 function lineTxt(k){ const n=lineN(k); return n?'Line of '+k+': '+n+' ancestor'+(n>1?'s':'')+', +'+Math.round(LINE_K[n]*100)+'%':''; }
 // ----- retirement at the Charnel Yard

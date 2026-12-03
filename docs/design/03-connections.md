@@ -330,7 +330,8 @@ each Phase 6 round (the script is in the R32 spec's appendix).
   other. (Pit, crypt, apprentices, garden, lines, nemeses.) R34, R35. **World half closed** by R34 PR A (#72): nemeses walk the map and
   meet villages, sieges and the crypt; villages and templars reach the crypt; apprentices hold the crypt, the Pit and an
   expedition. **Pit half closed** by R34 PR B (#73): the Pit reads villages, nemeses, the crypt and dread, and
-  apprentices birth nemeses.
+  apprentices birth nemeses. **Army half closed** by R35 (#74): bloodlines feed the garden, the Pit, the crypt,
+  apprentices and nemeses, and the raise card shows the best ancestor.
 - **G41. Single-system currencies.** Shards, Tokens, Essence, research points, parts, spirits, ore and grain-salt each
   have one home. (Economy.) R33. **Closed** by R33 (#71): every currency has two or more sources and sinks outside
   its home, a weekly converter that always loses value, and four research nodes paid in a second currency.
@@ -344,7 +345,8 @@ each Phase 6 round (the script is in the R32 spec's appendix).
   Delver pieces, and a tournament win adds a heartforged line.
 - **G45. "Not built" leftovers.** Visible half-features from the As-built sections. (Many systems.) R37.
 - **G46. A minion has no single story.** Bloodline, kills, name lines, garden origin, graft, avenged, Pit record and
-  construct parts are scattered across six screens. (Army, Memorial, lines, garden, Pit, workshop.) R35.
+  construct parts are scattered across six screens. (Army, Memorial, lines, garden, Pit, workshop.) R35. **Closed** by R35
+  (#74): one story record per minion (`m.sty`), shown on the card, the headstone and the death screen, and kills from every source.
 - **G47. Late systems come too late, NG+ is never played.** (Pacing, ascension, abbey, forms, workshop, Riftborn.) R38.
 - **G48. One-action wins at the top.** Late siege tiers, the Purge, crypt raids. (Combat, sieges, crypt.) R39.
 - **G49. An interface built for ten systems carries forty.** The tabs, a Town tab that is a list, Codex structure,

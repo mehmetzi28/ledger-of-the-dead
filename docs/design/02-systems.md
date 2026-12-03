@@ -107,6 +107,19 @@ champion carrying a living nemesis's trait marks it challenged (`n.ch`: it loses
 guard the crypt 10% harder (`S.pit.fd`); a tournament won moves dread 5 toward the middle or past it by band; an
 apprentice's lost Greater minion may birth a nemesis that hunts them (`n.ap`, -10% at its gate).
 
+**A minion's story** (R35, `src/game-story.js`): every minion keeps one record, `m.sty` = [[day, code, a, b]] (at most
+24; the origin, stages, its name line and its fall survive folding, the rest count in `m.styN`). Its origin (raised in a
+gate with its body's condition, Undone, grown in the garden, taken from a valley body, bought from the Pit, reclaimed,
+built in the Workshop, risen in the crypt), stages and marks, fusions, grafts, bonds, charms, its name line, Pit wins
+and ranks, tournaments, crypt nights and sieges held (1st, 5th, 10th, every 10th), expeditions, the nemesis its fall
+named, the nemesis it avenged, construct parts, and its fall (where, and to whom) or retirement. The card has Story and
+Shaping views; the headstone keeps the last five entries and the line (`e.st5`, `e.ln`); the death screen lists each
+fallen minion's last two. Kills count from every source (`m.kl` = gates, sieges, crypt, Pit at half, expeditions
+shared), so a crypt guard can earn its name line. Bloodlines get six readers: a line of 3+ ripens a garden body a day
+sooner, a line of 5+ gives a Pit fighter its line's best trait at half strength, kin posted together in a crypt room
+fight +5% each past the first, a minion of a 5+ line given to an apprentice earns +10 loyalty once, avenging a nemesis
+makes each victim count twice in its line, and the raise card names the best ancestor.
+
 **The town's dread** (`S.dread`, 0-100 from 30, once sieges begin): raises in the gates +0.1 each, a raid won on gates
 E-D +3, a building level +2, a siege lost +10, unpaid upkeep +1; a siege won -6 (Toll of the Dead -12), a commission -3,
 a tithe at the Old Shrine (5% of held gold, once a day) -5; each dawn a point toward 40. Bands (`DREAD_BANDS`): Calm

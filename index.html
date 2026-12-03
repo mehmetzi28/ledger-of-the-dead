@@ -2016,7 +2016,7 @@ function normalizeSave(src){
   g.firstRaise=('firstRaise' in g)?(g.firstRaise?1:0):(g.army.length||g.raids.length||g.reserve.length||(obj(g.ti)&&g.ti.raised)||g.runs||(Array.isArray(g.hist)&&g.hist.length)||(obj(g.life)&&g.life.runs)||g.day>1||P.lvl>1||g.ngp?0:1);   // saves from before the sure first raise: any army, history or progress counts as having raised already
   g.bagLv=clamp(Math.floor(num(g.bagLv,0)),0,BAG_COST.length); g.salts=clamp(Math.floor(num(g.salts,0)),0,SALT_MAX);
   g.shop=(obj(g.shop)&&typeof g.shop.day==='number'&&Array.isArray(g.shop.stock)&&g.shop.stock.every(s=>s&&ITEM[s.id]))?g.shop:null;
-  const fixRo=it=>{ if(!obj(it)) return; if(Array.isArray(it.ro)) it.ro=it.ro.filter(r=>Array.isArray(r)&&ROLL_KEYS[r[0]]&&typeof r[1]==='number'&&isFinite(r[1])&&r[1]>0).slice(0,3).map(r=>[r[0],Math.round(r[1])]);
+  const fixRo=it=>{ if(!obj(it)) return; if(Array.isArray(it.ro)) it.ro=it.ro.filter(r=>Array.isArray(r)&&ROLL_KEYS[r[0]]&&typeof r[1]==='number'&&isFinite(r[1])&&r[1]>0).slice(0,4).map(r=>[r[0],Math.round(r[1])]);   /* four: a master's piece from the Tower forge carries a line past its tier's three */
     if(!Array.isArray(it.ro)||!it.ro.length||ITEM[it.id].uq) delete it.ro; if(it.lk!==true) delete it.lk;
     if('tp' in it){ const t=Math.floor(num(+it.tp,0)); if(t>0&&!ITEM[it.id].uq) it.tp=Math.min(t,99); else delete it.tp; }   // tp: times tempered
     if('aw' in it){ const a=Math.floor(num(+it.aw,0)); if(a>0&&ITEM[it.id].uq) it.aw=Math.min(a,AWAKEN_MAX); else delete it.aw; } };   // aw: awakening ranks, uniques only
@@ -2712,7 +2712,7 @@ function act(kind){
     if(tg.id==='p'&&e.hp>0&&soReflect()+scarThorn()>0) hurtFoe(e,Math.max(1,Math.round(d*(soReflect()+scarThorn()))));   /* a Thorned scar (game-scars.js) */   /* a thorned spirit (game-spirit.js) */
     if(tg.id==='p'&&hasMod('calcify','b')&&e.hp>0) hurtFoe(e,Math.max(1,Math.round(d*BARBS*(1-foeArmor()))));   // Barbed Hide
     if(tg.id!=='p'&&markV(tg,'spiked')&&e.hp>0) hurtFoe(e,Math.max(1,Math.round(d*markV(tg,'spiked')*(1-foeArmor()))));   // the Spiked mark
-    if(tg.hp<=0&&tg.id!=='p'){ log(tg.nick+' is down.','bad'); nemDown(e,tg); }   /* a nemesis is born of this (game-nemesis.js) */
+    if(tg.hp<=0&&tg.id!=='p'){ log(tg.nick+' is down.','bad'); nemDown(e,tg); stDown(e,tg); }   /* a nemesis is born of this (game-nemesis.js) */
     if(P.hp<=0&&playerFalls()) return;
   }
   inqHp(r); hasteStrikes(); requiemStrikes(); if(P.hp<=0&&playerFalls()) return;   /* Requiem (game-builds.js) */
@@ -2908,7 +2908,7 @@ function tryRaise(id,salt,bench){   // bench: raise to the Reserve, only when th
     if(c.aff&&c.aff.length){ const t=AFFIX[pick(c.aff)].trait; if(!m.traits.includes(t)) m.traits.push(t); }   // an elite keeps one of its affixes
     { const ct=carryTrait(m); if(ct) r.events.push({m:m.nick+' rises with the trait you carried: '+TRAITS[ct].name+'.',c:'ok'}); }   /* a carried trait (game-asc.js) */
     { const li=lineRise(m); if(li) r.events.push({m:m.nick+' rises from a line of '+li.n+(li.t?', with an ancestor\'s '+TRAITS[li.t].name:'')+'.',c:'ok'}); }   /* bloodlines (game-lines.js) */
-    gardenRise(m); wxRaised();   /* the grave garden (game-garden.js); blood rain (game-wx.js) */
+    gardenRise(m); wxRaised(); stRaise(m,c,r);   /* the story begins (game-story.js) */   /* the grave garden (game-garden.js); blood rain (game-wx.js) */
     if(rollCommand(m)) tally('commanders');
     syncMinion(m); m.hp=m.maxHp; if(toRes){ S.reserve.push(m); c.res=1; } else S.army.push(m); r.raised++; faithRaised(c); if(faithOf()==='hon'&&r.raised>MORROW_RAISE) vowBreak('hon','body '+r.raised+' raised in one run'); S.firstRaise=0; S.ti=S.ti||{}; S.ti.raised=(S.ti.raised||0)+1; if(m.armed) S.ti.armed=(S.ti.armed||0)+1;
     if(!r.siege){ dread(DREAD_RAISE); orderEv('raise',c); } if(c.free) tally('straggler'); if(c.boss) tally('raisedBoss'); corrRaised(c); c.result='raised'; if(c.boss||c.elite) moment(m.nick+' rises: '+(c.boss?'a boss':'an elite')+' serves you','ok'); c.minion=m.nick+' ('+m.traits.map(t=>TRAITS[t].name).join(', ')+')'; sfx('raise'); fxe('raise',c);
@@ -3216,7 +3216,7 @@ function rollCommand(m){ if(canLead(m)&&!hasTrait(m,'commander')&&Math.random()<
 function checkEvolve(m){
   m.traits=m.traits||[]; if(m.lvl0==null) m.lvl0=m.lvl;
   while((m.stage||0)<STAGE_MAX&&m.lvl>=m.lvl0+EVOLVE_AT[(m.stage||0)+1]){
-    m.stage=(m.stage||0)+1; const t=rollTrait(m.traits); if(t) m.traits.push(t); const led=rollCommand(m); tally('evolved'); if(m.stage===2) tally('elder'); if(m.stage===3) tally('ancient'); if(m.stage===4){ tally('eternal'); corrEternal(); } lineMark(m);
+    m.stage=(m.stage||0)+1; const t=rollTrait(m.traits); if(t) m.traits.push(t); const led=rollCommand(m); tally('evolved'); if(m.stage===2) tally('elder'); if(m.stage===3) tally('ancient'); if(m.stage===4){ tally('eternal'); corrEternal(); } stAdd(m,'ev',m.stage); lineMark(m);
     const msg=m.nick+' evolves into '+withArticle(mName(m))+(t?' and becomes '+TRAITS[t].name:'')+(led?'. It can now lead raids as a Commander':'')+'.'; moment(m.nick+' evolves: '+mName(m),'ok');
     if(S.run&&S.mode!=='battle') S.run.events.push({m:msg,c:'ok'}); else notify(msg,'ok');
     sfx('level');
@@ -3251,7 +3251,7 @@ const markPend=m=>Math.max(0,markDue(m)-((m&&m.marks)||[]).length);
 const markOpts=m=>{ const r=roleMarks(m.role), c=m.marks||[]; return c.length?[c[0],r.find(k=>k!==c[0])]:r; };   // first choice: the two marks; second: empower the first, or the other
 const markDesc=(m,k)=>MARK[k].desc(Math.max(1,markLv(m,k))*MARK[k].v);
 const normMarks=m=>{ const r=roleMarks(m.role), a=(Array.isArray(m.marks)?m.marks:[]).filter(k=>r.includes(k)).slice(0,markDue(m)); if(a.length) m.marks=a; else delete m.marks; };   // save repair
-function chooseMark(uid,k){ if(S.mode==='battle') return false; const m=findMinion(uid); if(!m||!markPend(m)||!markOpts(m).includes(k)) return false; (m.marks=m.marks||[]).push(k); return true; }
+function chooseMark(uid,k){ if(S.mode==='battle') return false; const m=findMinion(uid); if(!m||!markPend(m)||!markOpts(m).includes(k)) return false; (m.marks=m.marks||[]).push(k); stAdd(m,'mk',k); return true; }
 function bulwarkFor(tg,reach){   // a blow planned at your back row may be taken by a Bulwark in reach: rolled with the intent, so the foe card shows it
   if(!tg||rowOf(tg)!=='b') return null;
   for(const a of reach) if(a!==tg&&a.id!=='p'&&a.hp>0&&markV(a,'bulwark')&&Math.random()<markV(a,'bulwark')) return a;
@@ -4698,7 +4698,7 @@ function bondsRoom(){   // roomWon: everyone standing in the army shares the roo
   const free=new Map(allMins().filter(m=>!m.thrall&&!m.bond).map(m=>[m.uid,m]));
   for(const k of Object.keys(T)){ const [a,b]=k.split('-').map(Number); if(!free.has(a)||!free.has(b)) delete T[k]; }   // only pairs that can still bond are counted
   for(const k of Object.keys(T).filter(k=>T[k]>=BOND_ROOMS).sort((x,y)=>T[y]-T[x])){ const [a,b]=k.split('-').map(Number), A=free.get(a), B=free.get(b); if(A.bond||B.bond) continue;
-    A.bond={u:B.uid,n:B.nick}; B.bond={u:A.uid,n:A.nick}; syncMinion(A); syncMinion(B); tally('bonds');
+    A.bond={u:B.uid,n:B.nick}; B.bond={u:A.uid,n:A.nick}; syncMinion(A); syncMinion(B); tally('bonds'); stAdd(A,'bd',B.nick); stAdd(B,'bd',A.nick);
     const m=A.nick+' and '+B.nick+' have fought '+BOND_ROOMS+' rooms side by side. They are Bonded.'; if(r&&r.events) r.events.push({m,c:'ok'}); else notify(m,'ok'); }
   for(const k of Object.keys(T)){ const [a,b]=k.split('-').map(Number); if(free.get(a).bond||free.get(b).bond) delete T[k]; }
 }
@@ -5126,7 +5126,7 @@ const MEM_MAX=200, MEM_HP=.05, MEM_COST=.6;
 function memorialize(m,at){
   if(!m||m.thrall) return null;
   const e=Object.assign({nick:m.nick,kind:m.kind||m.name,name:m.name,rk:m.rankI|0,lvl:m.lvl,st:m.stage||0,tr:(m.traits||[]).slice(),role:m.role,day:S.day},m.kills?{kl:m.kills}:{},m.boss?{boss:1}:{},m.elite?{elite:1}:{},at||{});
-  { const bd=bondFall(m,at); if(bd) e.bd=bd; } if(!(at&&at.ret)) lineAdd(m);   /* bloodlines (game-lines.js) */
+  { const bd=bondFall(m,at); if(bd) e.bd=bd; } if(!(at&&at.ret)) lineAdd(m); stMem(m,e,at);   /* the headstone keeps its story (game-story.js) */   /* bloodlines (game-lines.js) */
   faithLost(m); S.memorial=[e].concat(S.memorial||[]); while(S.memorial.length>MEM_MAX){ const j=S.memorial.map(x=>!x.maus&&!x.hs).lastIndexOf(true); S.memorial.splice(j<0?MEM_MAX:j,1); }   /* a mausoleum's or headstone's name is never dropped */
   notify(m.nick+' '+theName(mName(m)).replace(/^The /,'the ')+' is written into the Memorial.','');
   return e;
@@ -5152,7 +5152,7 @@ function memorialFix(g){   // normalizeSave: keep well-formed entries only
   const ok=e=>e&&typeof e==='object'&&typeof e.nick==='string'&&typeof e.name==='string';
   g.memorial=Array.isArray(g.memorial)?g.memorial.filter(ok).slice(0,MEM_MAX).map(e=>{ const o={nick:cleanNick(e.nick)||'Nameless',kind:cleanText(typeof e.kind==='string'?e.kind:e.name),name:cleanText(e.name),rk:clamp(Math.floor(num(e.rk,0)),0,RANKS.length-1),
     lvl:Math.max(1,Math.floor(num(e.lvl,1))),st:clamp(Math.floor(num(e.st,0)),0,STAGE_MAX),tr:Array.isArray(e.tr)?e.tr.filter(t=>TRAITS[t]):[],role:ROLES[e.role]?e.role:'striker',day:Math.max(1,Math.floor(num(e.day,1)))};
-    if(num(e.kl,0)>0) o.kl=Math.floor(e.kl);   /* kills (game-army.js) */ if(e.boss) o.boss=1; if(e.elite) o.elite=1; for(const k of ['g','raid']) if(RK[e[k]]) o[k]=e[k]; for(const k of ['f','rd']) if(num(e[k],0)>0) o[k]=Math.floor(e[k]); if(typeof e.bd==='string'&&cleanNick(e.bd)) o.bd=cleanNick(e.bd); if(e.maus) o.maus=1; if(num(e.hs,0)>=1) o.hs=Math.min(HEAD_TOP,Math.floor(e.hs)); if(num(e.av,0)>0){ o.av=Math.floor(e.av); if(typeof e.avw==='string'&&cleanText(e.avw)) o.avw=cleanText(e.avw).slice(0,40); }   /* avenged (game-nemesis.js), and where (game-spokes.js) */ return keepOrder(e,o); }):[];
+    if(num(e.kl,0)>0) o.kl=Math.floor(e.kl);   /* kills (game-army.js) */ if(e.boss) o.boss=1; if(e.elite) o.elite=1; for(const k of ['g','raid']) if(RK[e[k]]) o[k]=e[k]; for(const k of ['f','rd']) if(num(e[k],0)>0) o[k]=Math.floor(e[k]); if(typeof e.bd==='string'&&cleanNick(e.bd)) o.bd=cleanNick(e.bd); if(e.maus) o.maus=1; if(num(e.hs,0)>=1) o.hs=Math.min(HEAD_TOP,Math.floor(e.hs)); if(num(e.av,0)>0){ o.av=Math.floor(e.av); if(typeof e.avw==='string'&&cleanText(e.avw)) o.avw=cleanText(e.avw).slice(0,40); } stFixMem(e,o);   /* the story (game-story.js) */   /* avenged (game-nemesis.js), and where (game-spokes.js) */ return keepOrder(e,o); }):[];
   g.honor=g.honor&&typeof g.honor==='object'&&typeof g.honor.day==='number'?{day:g.honor.day,nick:cleanNick(g.honor.nick)||'Nameless'}:null;
 }
 
@@ -5300,7 +5300,7 @@ function fuse(ua,ub){
   const [k,x]=fuseOrder(a,b), f=fuseTraits(k,x);
   S.gold-=c; charmFuse(k,x); returnGear(x);
   k.traits=f.tr; S.ti=S.ti||{}; const got=S.ti.compounds=S.ti.compounds||[]; for(const t of f.made) if(!got.includes(t)) got.push(t); k.stage=Math.max(k.stage||0,x.stage||0); k.lvl=Math.min(S.player.lvl+2,Math.max(k.lvl,x.lvl)+FUSE_LV); k.xp=0; k.fused=(k.fused||0)+(x.fused||0)+1;
-  S.army=S.army.filter(m=>m!==x); if(S.reserve) S.reserve=S.reserve.filter(m=>m!==x); bondsClean(); checkEvolve(k); syncMinion(k); k.hp=k.maxHp; tally('fused'); recBest('ftr',k.traits.length); recArmy(); sfx('raise'); return k;
+  S.army=S.army.filter(m=>m!==x); if(S.reserve) S.reserve=S.reserve.filter(m=>m!==x); bondsClean(); stAdd(k,'fu',x.nick); checkEvolve(k); syncMinion(k); k.hp=k.maxHp; tally('fused'); recBest('ftr',k.traits.length); recArmy(); sfx('raise'); return k;
 }
 
 // ===== ITEM LOCKS AND ARMY CARE =====
@@ -5477,7 +5477,7 @@ function siegeWon(r){   // the last wave falls: pay, and the raise screen for it
   S.gold+=g; S.dust=(S.dust||0)+d; tally('sieges'); tally('siegeWins'); sg().pending=false; sg().next=0;   /* settled: a reload from the raise screen does not fight it again */
   const id=pickNorm(tableFor(di,'reaper',true,false).filter(x=>!ITEM[x.id].uq&&(ROLL_LINES[ITEM[x.id].tier]||[0])[0]>0)), it=addItem(id,rollItem(id,true));   /* a tier that can carry a bonus line */
   if(it){ r.spoils.push(it.u); r.items=(r.items||0)+1; } else r.lostLoot.push(ITEM[id].name);
-  r.siegePay={g,d,item:it?ITEM[id].name:null}; inqCheck(r,true); townSiegeWon(r); standAll(VIL_SIEGE_WON,'a siege won');   /* the villages hear of it (game-villages.js) */ stierMove(true);   /* after the dread falls: the Purge's peace sets it (game-siege2.js) */ if(r.rivalSiege) rivalSiegeWon(r);   /* the Embalmery keeps a body */
+  r.siegePay={g,d,item:it?ITEM[id].name:null}; inqCheck(r,true); townSiegeWon(r); stSiegeHeld();   /* each defender's story (game-story.js) */ standAll(VIL_SIEGE_WON,'a siege won');   /* the villages hear of it (game-villages.js) */ stierMove(true);   /* after the dread falls: the Purge's peace sets it (game-siege2.js) */ if(r.rivalSiege) rivalSiegeWon(r);   /* the Embalmery keeps a body */
   r.events.push({m:'The living break and run. The town will remember this night. +'+g+' gold, +'+d+' bone dust'+(it?' and '+withArticle(ITEM[id].name)+' from the dead':'')+'.',c:'ok'});
   if(sg().guard&&BUILD[sg().guard]) r.events.push({m:'The '+BUILD[sg().guard].name+' stood under your guard all night.',c:'ok'});
   moment('The necropolis holds','gold'); return Math.round(RK[di].clear*SIEGE_XP);
@@ -6735,7 +6735,7 @@ function expHome(x){   // bank the spoils and bring everyone back
   const sp=x.sp||{}, t=x.t, di=tDi(t); let items=0, full=0;
   if(sp.g) S.gold+=sp.g; if(sp.dust) S.dust=(S.dust||0)+sp.dust; for(const k in sp.tro||{}) S.trophies[k]=(S.trophies[k]||0)+sp.tro[k];
   for(const id of sp.items||[]) if(addItem(id)) items++; else full++;
-  const ore=psOrchard(x);   /* the Iron Orchard's ore (game-purse.js) */
+  const ore=psOrchard(x);   /* the Iron Orchard's ore (game-purse.js) */ stExpHome(x);   /* the squad's kills and stories (game-story.js) */
   const nw=x.won||0; if(nw) x.units.forEach(m=>minionXp(m,Math.round(mneed(m.lvl)*RAID_XP*nw*(t.k==='scav'?EXP_SCAV_XP:1))));
   else x.units.forEach(m=>minionXp(m,Math.round(mneed(m.lvl)*RAID_XP*.25)));
   const won=nw>0; if(won){ tally('raidWins'); tally('exp_'+t.k); if(!x.lostN){ tally('expClean'); if((x.night||1)>=2) tally('expLong'); } if(di<=1&&t.k!=='scav') dread(DREAD_RAID); }
@@ -6838,7 +6838,7 @@ const wagerLive=()=>{ const a=arc(); return !!a.wg&&!!wagerMine()&&!!wagerTheirs
 function bodyMinion(b,why){   // a stolen body comes back to you: Reclaimed, at your level less a little, to the Reserve first
   const lv=Math.max(1,S.player.lvl-RECL_LV), m={uid:++S.uid,armed:false,eq:null,nick:freeNick(),name:b.name,kind:b.base,role:b.role,rankI:b.rankI,lvl:lv,lvl0:lv,xp:0,boss:false,elite:!!b.elite,hf:b.hf,af:b.af,hp:1,maxHp:null,atk:0,stage:0,
     traits:[b.cd&&CORPSE_CONDS[b.cd]?CORPSE_CONDS[b.cd].trait:rollTrait([])],recl:1};
-  if(b.cd&&CORPSE_CONDS[b.cd]) m.cd=b.cd; m.traits=m.traits.filter(Boolean);
+  if(b.cd&&CORPSE_CONDS[b.cd]) m.cd=b.cd; m.traits=m.traits.filter(Boolean); stAdd(m,'rr',(S.rival&&S.rival.name)||undefined);
   syncMinion(m); m.hp=m.maxHp; const w=placeMinion(m,true); tally('reclaimed'); return {m,w};
 }
 function minionBody(m){   // one of yours goes into their book (a lost wager, their siege won)
@@ -7570,7 +7570,7 @@ function craftCharm(name,pp){
 }
 function giveCharm(uid,i){   // a charm from the pouch onto a minion (its old charm goes back)
   if(S.mode!=='town') return false; const m=findMinion(uid); S.charms=Array.isArray(S.charms)?S.charms:[]; const c=S.charms[i]; if(!m||!c) return false;
-  S.charms.splice(i,1); if(m.charm) S.charms.push(m.charm); m.charm=c; return true;
+  S.charms.splice(i,1); if(m.charm) S.charms.push(m.charm); m.charm=c; stAdd(m,'ch',c.k); return true;
 }
 function takeCharm(uid){ if(S.mode!=='town') return false; const m=findMinion(uid); if(!m||!m.charm) return false; S.charms=Array.isArray(S.charms)?S.charms:[]; S.charms.push(m.charm); delete m.charm; return true; }
 function charmHome(m){ if(!m||!m.charm) return; S.charms=Array.isArray(S.charms)?S.charms:[]; S.charms.push(m.charm); delete m.charm; }   // returnGear: a minion leaving gives its charm back
@@ -7618,9 +7618,11 @@ function mfSave(a){   // a killing blow on a gear-bearer with Undying or Deathle
 // Ledger (S.nameLines, at most NAME_MAX): +NAME_K to its role's HP and attack for your whole army, kept when it falls.
 const NAME_AT=100, NAME_MAX=10, NAME_K=.01;
 function minionKill(m,e){   // checkDeaths: the minion whose blow (or wound) took the foe
-  if(!m||m.id==='p'||m.uid==null||!S.army.includes(m)) return; m.kills=(m.kills||0)+1; tally('mKills'); mfKill(m); specKill(m); consKill(m);
+  if(!m||m.id==='p'||m.uid==null||!S.army.includes(m)) return; m.kills=(m.kills||0)+1; stKl(m,S.run&&S.run.siege?'sg':'g',1); tally('mKills'); mfKill(m); specKill(m); consKill(m); nameCheck(m);   /* the split by source (game-story.js) */
+}
+function nameCheck(m){   // a minion's kills reach NAME_AT, wherever they were taken (the crypt, the Pit, expeditions: game-story.js)
   if(m.kills>=NAME_AT&&!m.nl){ S.nameLines=Array.isArray(S.nameLines)?S.nameLines:[]; if(S.nameLines.length<NAME_MAX){ m.nl=1; S.nameLines.push({name:m.nick,role:m.role,day:S.day}); syncArmy(); tally('nameLines');
-    notify(m.nick+' has taken '+NAME_AT+' lives: its name is written into the Ledger. Every '+ROLES[m.role].label.toLowerCase()+' of yours is a little stronger.','ok'); if(S.run) log('The Ledger writes '+m.nick+'\'s name.','story'); } }
+    notify(m.nick+' has taken '+NAME_AT+' lives: its name is written into the Ledger. Every '+ROLES[m.role].label.toLowerCase()+' of yours is a little stronger.','ok'); if(S.run) log('The Ledger writes '+m.nick+'\'s name.','story'); stAdd(m,'nm',m.kills); } }
 }
 const nameK=role=>!Array.isArray(S&&S.nameLines)?0:S.nameLines.filter(l=>l.role===role).length*NAME_K;
 function armyFix(g){   // normalizeSave: charms, kill counts, name lines (only fields the save has)
@@ -7631,7 +7633,7 @@ function armyFix(g){   // normalizeSave: charms, kill counts, name lines (only f
   for(const m of all){ if(!m||typeof m!=='object') continue;
     if('charm' in m&&!okC(m.charm)) delete m.charm; else if(m.charm) m.charm={k:m.charm.k,src:m.charm.src};
     if('kills' in m) m.kills=Math.max(0,Math.floor(+m.kills||0)); if('nl' in m) m.nl=1;
-    for(const k of ['amU','hxN','ecN']) if(k in m&&typeof m[k]!=='number') delete m[k]; specFix(m); }
+    for(const k of ['amU','hxN','ecN']) if(k in m&&typeof m[k]!=='number') delete m[k]; specFix(m); stFixM(m); }   /* the story (game-story.js) */
 }
 // ===== R12 PR B: the Hexer, Elder actives and specializations =====
 // ----- the Hexer (ROLES.hexer, raised from the six hexer foes): back row, low HP and attack, and every hit leaves a
@@ -7756,7 +7758,7 @@ function nemMake(e,r,vs){
   if(n.k>=NEM_ARCH) n.arch=1;
   S.nem=S.nem||[];
   if(S.nem.length>=NEM_MAX){ const w=S.nem.slice().sort((a,b)=>nemUp(a)-nemUp(b))[0]; S.nem=S.nem.filter(x=>x!==w); notify(w.name+' is forgotten: a new grudge takes its place.',''); }
-  S.nem.push(n); tally('nemBorn');
+  S.nem.push(n); tally('nemBorn'); stNemBorn(n,vs);   /* the victims' stories (game-story.js) */
   notify(best.n+' fell to '+withArticle(e.base)+'. It lives, and the Ledger gives it a name: '+nemTitle(n)+'. It waits in the '+DUNGEONS[di].name+'.','bad');
   moment('A nemesis: '+n.name,'bad');
 }
@@ -7789,7 +7791,7 @@ function nemSlain(e,r){   // checkDeaths, after the kill's loot: trophies, the b
   r.loot.push(pickRow(tableFor(e.rankI,e.role,true,false)));
   e.avg=n.tr||'+';   // corpseOf: the body rises Avenged, with the stolen trait
   for(const v of n.v){ const h=(S.memorial||[]).find(x=>x.nick===v.n&&!x.av); if(h) h.av=S.day; }
-  spkSlain(n,undefined,r);   /* the villages it preyed on, the headstones' place (game-spokes.js) */
+  spkSlain(n,undefined,r);   /* the villages it preyed on, the headstones' place (game-spokes.js) */ stAvenged(n,HITTER);   /* the blow's story, the victims' lines (game-story.js) */
   log(n.name+' falls. '+n.v.map(v=>v.n).join(', ')+(n.v.length>1?' are':' is')+' avenged.','story'); moment(n.name+' is avenged','gold');
 }
 const nemRaise=c=>c&&c.avg?NEM_RAISE:0;   // raiseChance
@@ -8441,7 +8443,7 @@ function siteRaise(i){   // raise a dug body in town: the usual raise (no mana: 
   const M=S.map, x=M&&(M.bodies||[])[i]; if(!x||S.mode!=='town') return null;
   const c=Object.assign({id:'map'+i,tried:false},x.c), run0=S.run, mode0=S.mode, mana=S.player.mana; let res=null;
   S.run={corpses:[c],events:[],raised:0,di:c.rankI|0,enemies:[],log:[]}; S.mode='raise';
-  try{ S.player.mana=Math.max(mana,raiseCost(c)); tryRaise(c.id,false,true); if(c.tried) res={ok:c.result==='raised',m:(S.run.events[0]||{}).m||null,minion:c.minion}; } finally{ S.run=run0; S.mode=mode0; S.player.mana=mana; }
+  ST_FROM=x.s; try{ S.player.mana=Math.max(mana,raiseCost(c)); tryRaise(c.id,false,true); if(c.tried) res={ok:c.result==='raised',m:(S.run.events[0]||{}).m||null,minion:c.minion}; } finally{ ST_FROM=null; S.run=run0; S.mode=mode0; S.player.mana=mana; }   /* where it was taken from (game-story.js) */
   if(c.tried){ M.bodies.splice(i,1); if(res&&res.ok){ tally('mapRaised'); vilGrave(x.s); } } return res;
 }
 const mapRaise=c=>c&&c.old?-MAP_OLD:c&&c.fresh?MAP_FRESH:0;   // raiseChance: old bones and fresh dead
@@ -9377,7 +9379,7 @@ function buildCons(c){
   if(consWhy(c)) return null; const p=consCost(c);
   for(const k of [c.fr,c.ar,c.hd].concat(c.h2?[c.h2]:[])) usePart(k); payCore(c.co); S.gold-=p.g; S.dust-=p.d; S.watches--;
   const m={uid:++S.uid,armed:false,eq:null,nick:freeNick(),lvl:Math.max(1,S.player.lvl-2),xp:0,stage:0,traits:[],hp:1,maxHp:null,atk:0,cons:{fr:c.fr,ar:c.ar,hd:c.hd,co:c.co}};
-  if(c.h2) m.cons.h2=c.h2; consApply(m); m.lvl0=m.lvl; syncMinion(m); m.hp=m.maxHp;
+  if(c.h2) m.cons.h2=c.h2; consApply(m); stAdd(m,'rs','ws'); m.lvl0=m.lvl; syncMinion(m); m.hp=m.maxHp;
   if(armyUsed()<slots()) S.army.push(m); else (S.reserve=S.reserve||[]).push(m);
   tally('constructs'); S.ti=S.ti||{}; if(c.co.startsWith('heart:')) tally('heartCores'); if(new Set([c.fr,c.ar,c.hd].map(k=>kindInfo(k).g).concat([coreGate(c.co,-1)]).filter(g=>g>=0)).size>=4) tally('gatesInOne');
   if(consN()>=3) tally('patchwork'); sfx('raise'); moment(m.nick+' is sewn together','ok');
@@ -9401,7 +9403,7 @@ function replacePart(uid,slot,k){   // a new part in one slot; the old one is lo
   if(slot==='h2'&&!hasSpec('workshop',5,'a')) return false; if(CONS_EVO[slot]&&(!evoOpen(m,slot)||!evoOk(slot,k))) return false;
   const T=consTier(m.cons), g=CONS_REPLACE*((T?T.t:0)+1); if(S.gold<g) return false;
   if(slot==='co'||slot==='c2'){ if(!coreOpts().some(o=>o[0]===k)||!payCore(k)) return false; } else { if(!kindInfo(k)||!usePart(k)) return false; }
-  const fresh=CONS_EVO[slot]&&!m.cons[slot]; S.gold-=g; m.cons[slot]=k; consApply(m); syncMinion(m); m.hp=Math.min(m.hp,m.maxHp); tally(fresh?'evoSlots':'partsReplaced'); if(CONS_EVO_IDS.every(x=>m.cons[x])) tally('consFull'); return true;
+  const fresh=CONS_EVO[slot]&&!m.cons[slot]; S.gold-=g; m.cons[slot]=k; stAdd(m,'cp',slot); consApply(m); syncMinion(m); m.hp=Math.min(m.hp,m.maxHp); tally(fresh?'evoSlots':'partsReplaced'); if(CONS_EVO_IDS.every(x=>m.cons[x])) tally('consFull'); return true;
 }
 function consFix(g){   // normalizeSave
   const ok=m=>{ if(!m||!m.cons) return; const c=m.cons; if(typeof c!=='object'||!kindInfo(c.fr)||!kindInfo(c.ar)||!kindInfo(c.hd)||typeof c.co!=='string'){ delete m.cons; delete m.ht; return; }
@@ -9448,7 +9450,7 @@ function lineRise(m){   // tryRaise: the new minion inherits from its line
 }
 function lineMark(m){   // checkEvolve: a line of 8 gives the Elder mark without a choice
   if(!LINES_ON||!m||(m.lin|0)<LINE_MARK_AT||m.stage!==MARK_AT[0]||typeof markPend!=='function'||!markPend(m)) return;
-  const want=lineOf(lineKind(m)).map(x=>x.mk).filter(Boolean), opts=markOpts(m), k=want.find(x=>opts.includes(x))||opts[0]; if(k){ (m.marks=m.marks||[]).push(k); tally('lineMarks'); }
+  const want=lineOf(lineKind(m)).map(x=>x.mk).filter(Boolean), opts=markOpts(m), k=want.find(x=>opts.includes(x))||opts[0]; if(k){ (m.marks=m.marks||[]).push(k); tally('lineMarks'); stAdd(m,'mk',k); }
 }
 function lineTxt(k){ const n=lineN(k); return n?'Line of '+k+': '+n+' ancestor'+(n>1?'s':'')+', +'+Math.round(LINE_K[n]*100)+'%':''; }
 // ----- retirement at the Charnel Yard
@@ -9488,7 +9490,7 @@ const gDays=p=>Math.max(0,S.day-(p.d|0));
 const gRotAt=p=>GARDEN_ROT+Math.min(GARDEN_SALT_MAX,(p.f&&p.f.salt)|0);
 const gRotten=p=>!iceHouse()&&gDays(p)>=gRotAt(p);
 function gGrowth(p){   // what the plot would rise as today: levels, stage, raise bonus
-  const d=gDays(p), dg=d+wxGarden(d), f=p.f||{}; let lv=0, st=0, ch=GARDEN_CH[0];   /* Thaw: a day ahead (game-wx.js) */
+  const d=gDays(p), dg=d+wxGarden(d)+stGardenDay(p), f=p.f||{};   /* a strong line ripens sooner (game-story.js) */ let lv=0, st=0, ch=GARDEN_CH[0];   /* Thaw: a day ahead (game-wx.js) */
   if(dg>=5){ lv=2; st=1; ch=GARDEN_CH[2]; } else if(dg>=3){ lv=dg-2; ch=GARDEN_CH[1]; }
   if(f.meal) lv++; if(f.moon) st++;
   return {d,lv,st:Math.min(2,st),ch,rot:gRotten(p)};
@@ -9524,7 +9526,7 @@ function gardenRaise(i){   // the usual raise in town, with what the plot grew
   const L=gardenL(), p=L[i]; if(!p||S.mode!=='town'||!gardenOpen()) return null; const G=gGrowth(p);
   const c=Object.assign({id:'gdn'+i,tried:false},p.c); c.lvl=Math.min(S.player.lvl+2,(c.lvl|0)+G.lv); if(G.rot) c.cd='rot';
   const run0=S.run, mode0=S.mode, mana=S.player.mana; let res=null;
-  S.run={corpses:[c],events:[],raised:0,di:c.rankI|0,enemies:[],log:[]}; S.mode='raise'; GARDEN_RISE={st:G.st,blood:!!(p.f&&p.f.blood),g:p.g||null}; GARDEN_RAISING=G.ch;
+  S.run={corpses:[c],events:[],raised:0,di:c.rankI|0,enemies:[],log:[]}; S.mode='raise'; GARDEN_RISE={st:G.st,blood:!!(p.f&&p.f.blood),g:p.g||null,f:['blood','moon','meal','salt'].find(k=>p.f&&p.f[k])||null}; GARDEN_RAISING=G.ch;
   try{ S.player.mana=Math.max(mana,raiseCost(c)); tryRaise(c.id,false,true); if(c.tried) res={ok:c.result==='raised',m:(S.run.events[0]||{}).m||null,minion:c.minion}; } finally{ GARDEN_RISE=null; GARDEN_RAISING=0; S.run=run0; S.mode=mode0; S.player.mana=mana; }
   if(c.tried){ L.splice(i,1); if(res&&res.ok){ tally('gardenRaised'); if(p.g) tally('graftRaised'); } } return res;
 }
@@ -9595,7 +9597,7 @@ function apprRecruit(){
 const apprGiveable=m=>!!m&&!m.cons&&!m.thrall&&!m.knight&&!m.wall&&!m.lk&&!inOrder(m);
 function apprGive(i,uid){
   const a=apprL()[i]; if(!a||S.mode!=='town'||(a.army||[]).length>=apprArmyMax(a)) return false; const m=findMinion(uid); if(!apprGiveable(m)) return false;
-  returnGear(m); S.army=S.army.filter(x=>x!==m); S.reserve=(S.reserve||[]).filter(x=>x!==m); bondsClean(); benchRest(m); delete m.post; a.army=(a.army||[]).concat([m]); apprLoy(a,APPR_GIVE); tally('apprGiven'); return true;
+  returnGear(m); S.army=S.army.filter(x=>x!==m); S.reserve=(S.reserve||[]).filter(x=>x!==m); bondsClean(); benchRest(m); delete m.post; a.army=(a.army||[]).concat([m]); apprLoy(a,APPR_GIVE); stApprGive(a,m); tally('apprGiven'); return true;
 }
 function apprTake(i,uid){
   const a=apprL()[i]; if(!a||S.mode!=='town'||!(armyRoom()||reserveRoom())) return false; const m=(a.army||[]).find(x=>x.uid===uid); if(!m) return false;
@@ -9641,7 +9643,7 @@ function apprLosses(a,di){   // a lost fight: each of their minions may fall; a 
 function apprBody(a,di){   // a body from the gate: into their army when there is room, else your Embalmery
   const D=DUNGEONS[di], t=pick(D.mobs), lv=Math.max(1,Math.min(S.player.lvl,a.lvl|0));
   if((a.army||[]).length<apprArmyMax(a)){ const m={uid:++S.uid,armed:false,eq:null,nick:freeNick(),name:t[0],kind:t[0],role:t[1],rankI:di,lvl:lv,lvl0:lv,xp:0,boss:false,elite:false,hf:t[2],af:t[3],hp:1,maxHp:null,atk:0,stage:0,traits:[rollTrait([])]};
-    syncMinion(m); m.hp=m.maxHp; a.army=(a.army||[]).concat([m]); tally('apprRaised'); return 'raised '+m.nick+' ('+t[0]+')'; }
+    stAdd(m,'rs',di); syncMinion(m); m.hp=m.maxHp; a.army=(a.army||[]).concat([m]); tally('apprRaised'); return 'raised '+m.nick+' ('+t[0]+')'; }
   const c={name:t[0],base:t[0],role:t[1],rankI:di,lvl:lv,hf:t[2],af:t[3],boss:false,elite:false}; return embKeep(c,true)?'kept a '+t[0]+' body for your Embalmery':'';
 }
 function apprPayK(a){ return (a.t==='careful'?APPR_CAREFUL:a.t==='ambitious'?APPR_AMBIT:1)*(a.p?APPR_ORD_PAY:1); }
@@ -9692,7 +9694,7 @@ function apprOut(g){   // after: split them back out and clean the rest
   g.appr=g.appr.map((a,i)=>{ const o={n:cleanNick(a.n)||'Nameless',t:APPR_TEMPS[a.t]?a.t:'careful',o:clamp(Math.floor(num(a.o,0)),0,APPR_FROM.length-1),lvl:Math.max(1,Math.floor(num(a.lvl,1))),xp:Math.max(0,Math.floor(num(a.xp,0))),loy:clamp(Math.round(num(a.loy,APPR_LOY0)),0,100),army:g.army.filter(m=>m._raid==='ap'+i).slice(0,5),task:null,log:[],day:Math.floor(num(a.day,0))};
     const t=a.task; if(t&&typeof t==='object'&&APPR_TASKS[t.k]){ o.task={k:t.k}; if(t.k==='farm'){ if(RK[t.di]) o.task.di=t.di; else o.task=null; } if(t.k==='study'){ if(typeof t.kind==='string') o.task.kind=t.kind; else o.task=null; } if(t.k==='bounty'){ if(BOUNTIES[t.id]&&APPR_PATH[a.p]) o.task.id=t.id; else o.task=null; } if(t.k==='exp'){ if(RK[t.di]&&APPR_PATH[a.p]) o.task.di=t.di; else o.task=null; } }
     if(Array.isArray(a.log)) o.log=a.log.filter(x=>x&&typeof x.m==='string').slice(0,APPR_LOG).map(x=>({d:Math.floor(num(x.d,0)),m:cleanText(x.m)}));
-    if(a.gd!=null) o.gd=Math.floor(num(a.gd,0)); if(APPR_PATH[a.p]) o.p=a.p; if(a.dv) o.dv=1; return o; });
+    if(a.gd!=null) o.gd=Math.floor(num(a.gd,0)); if(APPR_PATH[a.p]) o.p=a.p; if(a.dv) o.dv=1; if(a.lnG) o.lnG=1;   /* a line's gift, once (game-story.js) */ return keepOrder(a,o); });
   g.army=g.army.filter(m=>!(typeof m._raid==='string'&&m._raid.startsWith('ap'))); g.appr.forEach(a=>a.army.forEach(m=>{ delete m._raid; m.eq=null; m.armed=false; }));
   const c=g.apprCand; if(c&&typeof c==='object'&&typeof c.n==='string'&&APPR_TEMPS[c.t]) g.apprCand={n:cleanNick(c.n)||'Nameless',t:c.t,o:clamp(Math.floor(num(c.o,0)),0,APPR_FROM.length-1),day:Math.floor(num(c.day,0))}; else delete g.apprCand;
 }
@@ -10180,17 +10182,17 @@ function pitChamp(i){   // the champion's fighters, fresh each bout
     return {n:C[1].length>1?n:C[0],kind:n,role:I.role,hp,maxHp:hp,atk:Math.round(s.atk*k),tr,side:'f',j}; });
 }
 const pitSize=i=>PIT_CHAMPS[i]?PIT_CHAMPS[i][1].length:1;
-function pitMine(uids){ return uids.map(u=>pitPool().find(m=>m.uid===u)).filter(Boolean).map((m,j)=>({n:m.nick,uid:m.uid,kind:m.kind,role:m.role,hp:m.maxHp,maxHp:m.maxHp,atk:m.atk,tr:hasTrait(m,'stalwart')?'stalwart':hasTrait(m,'venom')?'venom':'',side:'p',j})); }
+function pitMine(uids){ return uids.map(u=>pitPool().find(m=>m.uid===u)).filter(Boolean).map((m,j)=>({n:m.nick,uid:m.uid,kind:m.kind,role:m.role,hp:m.maxHp,maxHp:m.maxHp,atk:m.atk,tr:hasTrait(m,'stalwart')?'stalwart':hasTrait(m,'venom')?'venom':'',side:'p',j})).map((u,j)=>stPitTr(u,pitPool().find(m=>m.uid===u.uid))); }   /* a line's trait (game-story.js) */
 // ----- the bout
 function pitSim(mine,foes,tac,seed){
   const rnd=trialRng(seed,7), log=[], all=mine.concat(foes), alive=s=>all.filter(u=>u.side===s&&u.hp>0);
   const hexd={};
-  const dmgK=(a,t)=>(a.side==='p'&&tac==='fury'?1.15:1)*(a.tr==='venom'?1.1:1)*(a.tr==='berserk'&&a.hp<a.maxHp/2?1.25:1)*(hexd[a.side+a.j]>0?.8:1);
-  const takeK=t=>(t.tr==='stalwart'?.8:1)*(t.side==='p'&&tac==='guard'&&t.role==='vanguard'?.75:1)*(t.side==='p'&&tac==='fury'?1.15:1);
+  const tk=u=>u.trK||1, dmgK=(a,t)=>(a.side==='p'&&tac==='fury'?1.15:1)*(a.tr==='venom'?1+.1*tk(a):1)*(a.tr==='berserk'&&a.hp<a.maxHp/2?1+.25*tk(a):1)*(hexd[a.side+a.j]>0?.8:1);
+  const takeK=t=>(t.tr==='stalwart'?1-.2*tk(t):1)*(t.side==='p'&&tac==='guard'&&t.role==='vanguard'?.75:1)*(t.side==='p'&&tac==='fury'?1.15:1);
   let turn=1;
   for(;turn<=PIT_TURNS&&alive('p').length&&alive('f').length;turn++){
     for(const a of all){ if(a.hp<=0) continue; const foe=a.side==='p'?'f':'p', F=alive(foe), A=alive(a.side); if(!F.length) break;
-      if(a.tr==='mending'&&a.hp<a.maxHp) a.hp=Math.min(a.maxHp,a.hp+Math.round(a.maxHp*.05));
+      if(a.tr==='mending'&&a.hp<a.maxHp) a.hp=Math.min(a.maxHp,a.hp+Math.round(a.maxHp*.05*tk(a)));
       if(a.role==='mender'){ const w=A.slice().sort((x,y)=>x.hp/x.maxHp-y.hp/y.maxHp)[0]; if(w&&w.hp<w.maxHp){ const h=Math.round(a.atk*.9*(a.side==='p'&&tac==='mend'?1.5:1)); w.hp=Math.min(w.maxHp,w.hp+h); log.push([turn,a.n,'heals',w.n,h]); continue; } }
       const van=F.filter(u=>u.role==='vanguard');
       let t=(a.side==='p'&&tac==='focus')?F.slice().sort((x,y)=>x.hp-y.hp)[0]:a.role==='striker'||a.role==='reaper'?F.slice().sort((x,y)=>x.hp-y.hp)[0]:(van.length?van[0]:F[0]);
@@ -10239,7 +10241,7 @@ function pitFight(uids,tac,bet){
   } else if(o.k==='nem'){ note=spkPitNemAfter(o,res.won); tally(res.won?'pitWins':'pitLosses'); if(res.won){ g=Math.round(PIT_GOLD[rk]*.5); } }
   else if(o.k==='rematch'){ delete P.ch; if(res.won){ g=Math.round(PIT_GOLD[rk]*.5); tk=PIT_TOK[rk]; tally('pitWins'); note=' The rematch is yours.'; } else { P.rank=Math.max(0,P.rank-1); tally('pitLosses'); note=' You lose the rematch and a step of the ladder.'; } }
   else { note=tourAfter(res.won); if(res.won) tally('pitWins'); else tally('pitLosses'); }
-  note=[sideN,note,spkPitAfter(o,res,uids)].filter(Boolean).join(' ');
+  note=[sideN,note,spkPitAfter(o,res,uids)].filter(Boolean).join(' '); stPitAfter(o,res,uids);   /* the fighters' stories (game-story.js) */
   let bw=0; if(bet){ if(res.won){ bw=pitPay(bet,odds)-bet; tally('betWins'); } else bw=-bet; S.gold+=bw; tally('bets'); }
   S.gold+=g; P.tok=(P.tok|0)+tk;
   P.last={i,k:o.k,won:res.won,turns:res.turns,tac,g,tk,ups,bet,bw,note:note.trim(),log:res.log.slice(-40),mine:res.mine.map(u=>[u.n,u.hp,u.maxHp]),foes:res.foes.map(u=>[u.n,u.hp,u.maxHp])};
@@ -10252,7 +10254,7 @@ const pitBodyWhy=i=>!PIT_ON?'off':S.mode!=='town'?'Only in town.':!(pitSt().beat
 function pitBody(i){   // the champion's best fighter joins you at the champion's level, an Elder of the Pit
   if(pitBodyWhy(i)) return null; const P=pitSt(), C=PIT_CHAMPS[i], f=pitChamp(i).sort((a,b)=>b.atk*2+b.maxHp/4-(a.atk*2+a.maxHp/4))[0], I=pitKindInfo(f.kind);
   const m={uid:++S.uid,armed:false,eq:null,nick:freeNick(),name:f.kind,kind:f.kind,role:I.role,rankI:I.rankI,lvl:Math.min(S.player.lvl+2,C[2]),xp:0,boss:false,elite:true,hf:I.hf,af:I.af,hp:1,maxHp:null,atk:0,stage:0,traits:[rollTrait([])],pit:i};
-  m.lvl0=m.lvl; syncMinion(m); m.hp=m.maxHp; if(armyUsed()<slots()) S.army.push(m); else S.reserve.push(m);
+  m.lvl0=m.lvl; stAdd(m,'rp',C[0]); syncMinion(m); m.hp=m.maxHp; if(armyUsed()<slots()) S.army.push(m); else S.reserve.push(m);
   P.tok-=PIT_BODY; P.bodies=(P.bodies||[]).concat([i]); tally('pitBodies'); return m;
 }
 function pitFix(g){   // normalizeSave
@@ -10530,11 +10532,11 @@ function crParty(band,day){   // the intruders, fresh: stats at your gate's rank
     const u={n,kind,role,hp,maxHp:hp,atk:Math.round(s.atk*B.pow*CR_POW),side:'f',j}; if(lock) u.lock=1; if(exo) u.exo=1; return u; }); }
 // ----- the night
 function crSim(rooms,party,watch,seed){   // room by room; returns {won (you held), lines, fallen (intruders), out (your posts that fell), room (where it ended)}
-  const rnd=trialRng(seed,9), lines=[], out=[], fallen=[], shrineK=typeof SPIRIT_ON!=='undefined'&&SPIRIT_ON?Math.min(CR_SHRINE_MAX,new Set(Object.keys(S.spirits||{}).filter(k=>S.spirits[k]>0).map(k=>k.split('|')[0])).size):0;
+  const rnd=trialRng(seed,9), lines=[], out=[], fallen=[], ks={}, shrineK=typeof SPIRIT_ON!=='undefined'&&SPIRIT_ON?Math.min(CR_SHRINE_MAX,new Set(Object.keys(S.spirits||{}).filter(k=>S.spirits[k]>0).map(k=>k.split('|')[0])).size):0;
   const alive=()=>party.filter(u=>u.hp>0&&!u.gone); let ri=0; const broke=[];
   for(;ri<rooms.length&&alive().length;ri++){
     const R=rooms[ri], RN=CR_ROOM[R.t].name; party.forEach(u=>{ delete u.gone; delete u.root; delete u.pois; delete u.mir; });
-    const posts=R.posts.map((m,j)=>{ let hp=m.maxHp*(R.t==='hall'?1+CR_HALL:1), atk=m.atk; if(R.t==='works'&&m.cons){ hp*=1+CR_WORKS; atk*=1+CR_WORKS; } return {n:m.nick,uid:m.uid,role:m.role,hp:Math.round(hp),maxHp:Math.round(hp),atk:Math.round(atk),side:'p',j}; });
+    const posts=R.posts.map((m,j)=>{ const fk=stFamK(R.posts,m); let hp=m.maxHp*(R.t==='hall'?1+CR_HALL:1)*fk, atk=m.atk*fk;   /* a family guards its tomb (game-story.js) */ if(R.t==='works'&&m.cons){ hp*=1+CR_WORKS; atk*=1+CR_WORKS; } return {n:m.nick,uid:m.uid,role:m.role,hp:Math.round(hp),maxHp:Math.round(hp),atk:Math.round(atk),side:'p',j}; });
     if(ri===rooms.length-1&&watch) posts.push({n:'You',hero:1,role:'vanguard',hp:pMax(),maxHp:pMax(),atk:Math.round(pAtk()*CR_WATCH_ATK),side:'p',j:9});
     lines.push([ri,RN+': '+alive().length+' intruder'+(alive().length>1?'s':'')+' enter'+(alive().length>1?'':'s')+(posts.length?', '+posts.length+' to meet them.':', and no one stands here.')]);
     // traps, unless a lockbreaker disarms the first
@@ -10561,14 +10563,14 @@ function crSim(rooms,party,watch,seed){   // room by room; returns {won (you hel
         if(a.role==='mender'){ const own=(a.side==='p'?posts:alive()).filter(u=>u.hp>0), w=own.sort((x,y)=>x.hp/x.maxHp-y.hp/y.maxHp)[0]; if(w&&w.hp<w.maxHp*.8){ w.hp=Math.min(w.maxHp,w.hp+Math.round(a.atk*.9)); continue; } }
         const van=T.filter(u=>u.role==='vanguard'); let t=a.role==='striker'||a.role==='reaper'?T.slice().sort((x,y)=>x.hp-y.hp)[0]:(van[0]||T[0]);
         let d=a.atk*(a.role==='hexer'?.6:1); if(a.role==='striker'&&rnd()<.25) d*=1.8; if(a.role==='reaper'&&t.hp<t.maxHp*.3) d*=2; d=Math.max(1,Math.round(d*(.9+rnd()*.2)));
-        t.hp=Math.max(0,t.hp-d); spkWind(t,ri,lines); if(t.hp<=0){ if(t.side==='f'){ fallen.push(t); lines.push([ri,t.n+' falls.']); } else { out.push(t.uid); lines.push([ri,t.n+(t.hero?' are':' is')+' down.']); } }
+        t.hp=Math.max(0,t.hp-d); spkWind(t,ri,lines); if(t.hp<=0){ if(t.side==='f'){ fallen.push(t); lines.push([ri,t.n+' falls.']); if(a.uid!=null) ks[a.uid]=(ks[a.uid]|0)+1; } else { out.push(t.uid); lines.push([ri,t.n+(t.hero?' are':' is')+' down.']); } }
         if(!alive().length) break; }
       for(const u of alive()) if(u.pois>0){ u.pois--; u.hp=Math.max(0,u.hp-Math.round(u.maxHp*.04)); if(u.hp<=0){ fallen.push(u); lines.push([ri,u.n+' succumbs to the gas.']); } }
     }
     if(alive().length&&posts.some(u=>u.hp>0)) lines.push([ri,'They push past your posts.']);
   }
   const won=!party.some(u=>u.hp>0);
-  return {won,lines,fallen,out,room:Math.min(ri,rooms.length-1),broke};
+  return {won,lines,fallen,out,room:Math.min(ri,rooms.length-1),broke,ks};
 }
 function cryptNight(){   // endDay, on a night with no siege: the band comes if it is due
   if(!crTonight()) return null; const C=S.crypt, day=S.day, band=crBand(day), vb=band==='village'?spkVbOpen(day):null; if(vb) spkVbSet(vb); const party=crParty(band,day);
@@ -10580,7 +10582,7 @@ function cryptNight(){   // endDay, on a night with no siege: the band comes if 
   for(const [ri,k] of res.broke){ const R=C.rooms[ri]; const j=R&&R.tr.indexOf(k); if(j>=0) R.tr.splice(j,1); }
   for(const uid of res.out){ const m=(S.reserve||[]).find(x=>x.uid===uid); if(m) m.crOut=day+1; }
   { const top=Math.max(1,...S.army.filter(m=>!m.thrall).map(m=>m.lvl)); for(const m of S.reserve||[]) if(rooms.some(R=>R.posts.some(x=>x.uid===m.uid))&&m.lvl<top) minionXp(m,Math.round(mneed(m.lvl)*CR_XP)); }   /* the posts learn, never past the army's top */
-  if(C.watch===day) tally('crWatch');
+  if(C.watch===day) tally('crWatch'); stCryptNight(res,rooms,band);   /* the posts' kills and stories (game-story.js) */
   if(res.won) crRepelled(C,L,band,res); else crRobbed(C,L,band,res);
   C.log=[L].concat(C.log||[]).slice(0,CR_LOG); C.n=(C.n|0)+1; delete C.watch;
   const g=crGap(); C.next=day+1+g[0]+dayHash(day,0x6a9)%(g[1]-g[0]+1); if(siegeOpen()&&sg().next===C.next) C.next++;   /* never on a siege night */
@@ -10596,7 +10598,7 @@ function crRepelled(C,L,band,res){
   const best=spkBest(res)||res.fallen.slice().sort((a,b)=>b.atk*2+b.maxHp/4-(a.atk*2+a.maxHp/4))[0];   /* a fallen nemesis rises first (game-spokes.js) */ let risen=null;
   if(best&&reserveRoom()&&dayHash(L.day,0x41e)%100<CR_RISE*100){ const I=pitKindInfo(best.kind);
     const m={uid:++S.uid,armed:false,eq:null,nick:freeNick(),name:best.kind,kind:best.kind,role:I.role,rankI:Math.min(rk,RK.length-1),lvl:Math.max(1,S.player.lvl-2),xp:0,boss:false,elite:band==='delvers',hf:I.hf,af:I.af,hp:1,maxHp:null,atk:0,stage:0,traits:[rollTrait([])],crypt:1};
-    spkRisen(m,best,L); m.lvl0=m.lvl; syncMinion(m); m.hp=m.maxHp; S.reserve.push(m); L.body=m.nick+' ('+best.kind+')'; tally('crBodies'); risen=best; }
+    spkRisen(m,best,L); stAdd(m,'rs','cr'); m.lvl0=m.lvl; syncMinion(m); m.hp=m.maxHp; S.reserve.push(m); L.body=m.nick+' ('+best.kind+')'; tally('crBodies'); risen=best; }
   spkField(L,band,res,risen);   /* the rest lie on the battlefield by their road (game-spokes.js) */
 }
 function crRobbed(C,L,band,res){
@@ -11174,6 +11176,181 @@ function spkPitFix(p,o){   // pitFix: the nemeses of the Pit, the setting, today
 function spkSiteFix(s,t){ if(Array.isArray(s.b)&&t.fresh){ const b=s.b.filter(x=>x&&typeof x.k==='string'&&DUNGEONS.some(D=>D.mobs.some(m=>m[0]===x.k))).slice(0,MAP_BF_N[1]).map(x=>x.cd&&CORPSE_CONDS[x.cd]?{k:x.k,cd:x.cd}:{k:x.k}); if(b.length) t.b=b; } }   // mapFix: a crypt battlefield's dead
 TIPS.push({id:'spokes',t:'The valley\'s people',m:'Nemeses do not stay in their gates now. Each week one walks a road toward the town: meet it on the road, or let it reach the town\'s edge and join the next siege. A village that fears you sends its own people to rob your crypt, and an apprentice born there can speak for you.',when:()=>S.mode==='town'&&spkOn()&&MAP_ON&&(S.nem||[]).some(nemOut)});
 TIP_META.spokes=['sys','valleypeople'];
+// ===== R35: a minion's story, one record from raising to the Memorial =====
+// m.sty = [[day, code, a, b], ...] at most ST_MAX entries (the text is built when shown, stLine, never stored); m.styN = entries
+// folded away; m.styC = {cr, sg, pw} milestone counts; m.kl = {g, pit, cr, sg, ex} kills by where they were taken (m.kills stays
+// the total). A headstone keeps the last ST_HEAD entries (e.st5) and the line's count (e.ln). Old minions have no m.sty: the
+// card says they were raised before the Ledger kept stories. Bloodlines get six readers (garden, Pit, crypt, apprentices,
+// nemeses, the raise card), and kills count from the crypt, the Pit and expeditions too.
+let STORY_ON=true;   // the bots' off-switch ("off":["story"]): no record, no kills outside the army's fights, no line links
+const ST_MAX=24, ST_HEAD=5, ST_ORIGIN=['rs','ru','rg','rv','rp','rr'], ST_KEEP=ST_ORIGIN.concat(['nm','ev','fl','rt','old']),
+  ST_KL=['g','pit','cr','sg','ex'], ST_KL_NAME={g:'gates',pit:'the Pit',cr:'the crypt',sg:'sieges',ex:'expeditions'},
+  ST_PIT_KILL=.5, ST_EXP_KILLS=3, ST_LINE_GARDEN=3, ST_LINE_PIT=5, ST_LINE_PIT_K=.5, ST_LINE_CRYPT=.05, ST_LINE_APPR=5, ST_LINE_APPR_LOY=10,
+  ST_PIT_TR=['stalwart','venom','berserk','mending'], ST_FERT={meal:'bone meal',salt:'grave salt',blood:'blood soil',moon:'moonlit water'};
+const stMile=n=>n===1||n===5||(n>0&&n%10===0);   // the 1st, 5th, 10th and every 10th after
+const stOrd=n=>n===1?'1st':n+'th';
+function stPlace(p){
+  if(p==='cr') return 'your crypt'; if(p==='ws') return 'the Workshop'; if(p==='tw') return 'the Hell Tower'; if(p==='rf') return 'the Rift'; if(p==='pit') return 'the Bone Pit'; if(p==='sg') return 'the siege';
+  if(typeof p==='number'&&DUNGEONS[p]) return 'the '+DUNGEONS[p].name; if(typeof p==='string'&&VALLEY_NODES[p]) return VALLEY_NODES[p].name; return 'the valley';
+}
+const stCd=b=>b&&CORPSE_CONDS[b]?', its body '+CORPSE_CONDS[b].name.toLowerCase():'';
+const ST_CODES={
+  rs:(a,b)=>a==='cr'?'Rose in your crypt from a fallen raider':a==='ws'?'Built in the Workshop':'Raised in '+stPlace(a)+stCd(b),
+  ru:a=>'Raised Undone in '+stPlace(a),
+  rg:a=>'Grown in the grave garden'+(ST_FERT[a]?' ('+ST_FERT[a]+')':''),
+  rv:(a,b)=>'Taken from '+stPlace(a)+stCd(b),
+  rp:a=>'Bought from the Pit: once '+a+'\'s fighter',
+  rr:a=>'Reclaimed from '+(a||'the rival')+'\'s book',
+  ev:a=>'Became '+((STAGES[a]||'').trim()||'Greater'),
+  mk:a=>'Took the '+(MARK[a]?MARK[a].name:a)+' mark',
+  fu:a=>'Fused with '+a,
+  gr:a=>'Grafted with '+withArticle(String(a)),
+  bd:a=>'Bonded with '+a,
+  ch:a=>'Wore '+withArticle(KITS[a]?KITS[a].name:String(a))+' charm',
+  nm:a=>'Its name was written in the Ledger ('+a+' kills)',
+  pw:a=>'Won its first bout in the Pit, against '+a,
+  pr:a=>'Climbed to the '+a+' rank of the Pit',
+  pt:a=>'Won the tournament of day '+a,
+  cr:(a,b)=>'Held your crypt against '+(CR_BAND[b]?CR_BAND[b].name.toLowerCase():'raiders')+' ('+stOrd(a)+' night)',
+  ex:a=>'Came home from an expedition to '+stPlace(a),
+  nb:a=>'Downed by '+a+', who took a name from it',
+  na:a=>'Avenged its kin on '+a,
+  sg:(a,b)=>'Held the walls at tier '+(b||1)+' ('+stOrd(a)+' siege)',
+  cp:a=>'Its '+String(CONS_SLOT_NAME[a]||a).toLowerCase()+' was replaced',
+  rt:()=>'Retired to the Charnel Yard',
+  fl:(a,b)=>'Fell'+(b!=null&&b!==''?' in '+stPlace(b):'')+(a?' to '+a:''),
+  old:()=>'Raised before the Ledger kept stories'
+};
+function stLine(e){ const f=Array.isArray(e)&&ST_CODES[e[1]]; if(!f) return ''; try{ return f(e[2],e[3]); }catch(x){ return ''; } }
+// ----- writing
+function stAdd(m,code,a,b){
+  if(!STORY_ON||!m||m.thrall||m.knight||m.uid==null||!ST_CODES[code]) return false;
+  const L=m.sty=Array.isArray(m.sty)?m.sty:[], e=[S.day,code]; if(a!=null) e.push(a); if(b!=null){ if(a==null) e.push(''); e.push(b); } L.push(e);
+  while(L.length>ST_MAX){ const i=L.findIndex(x=>!ST_KEEP.includes(x[1])); if(i<0) break; L.splice(i,1); m.styN=(m.styN|0)+1; }   // the origin and the big moments stay
+  return true;
+}
+function stMilestone(m,code,b){ if(!STORY_ON||!m||m.thrall||m.uid==null) return; const C=m.styC=m.styC&&typeof m.styC==='object'?m.styC:{}; C[code]=(C[code]|0)+1; if(stMile(C[code])) stAdd(m,code,C[code],b); }
+let ST_FROM=null;   // siteRaise: the node a dug body came from
+function stRaise(m,c,r){   // tryRaise: where it came from
+  if(!STORY_ON||!m||!c) return;
+  if(typeof GARDEN_RISE!=='undefined'&&GARDEN_RISE){ stAdd(m,'rg',GARDEN_RISE.f||undefined); if(GARDEN_RISE.g) stAdd(m,'gr',GARDEN_RISE.g); return; }
+  if(ST_FROM){ stAdd(m,'rv',ST_FROM,c.cd||undefined); return; }
+  if(c.recl){ stAdd(m,'rr',(S.rival&&S.rival.name)||undefined); return; }
+  const p=!r?undefined:r.tw?'tw':r.rift?'rf':r.siege?'sg':r.di;
+  if(c.cd==='undone') stAdd(m,'ru',p); else stAdd(m,'rs',p,c.cd||undefined);
+}
+function stDown(e,tg){ const r=S.run; if(!STORY_ON||!r||!tg||tg.uid==null||!e) return; (r.dby=r.dby||{})[tg.uid]=e.name; }   // act: who downed it, for its headstone
+const stAtPlace=at=>!at?undefined:at.raid!=null?at.raid:at.f?'tw':at.rd?'rf':at.g!=null?at.g:undefined;
+function stMem(m,e,at){   // memorialize: the fall (or the retirement), then the headstone's copy
+  if(!STORY_ON||!m||!e) return; const r=S.run;
+  if(at&&at.ret) stAdd(m,'rt'); else stAdd(m,'fl',(r&&r.dby&&r.dby[m.uid])||undefined,stAtPlace(at));
+  if(Array.isArray(m.sty)&&m.sty.length) e.st5=m.sty.slice(-ST_HEAD).map(x=>x.slice());
+  const n=lineN(lineKind(m)); if(n) e.ln=n;
+  if(r&&!(at&&at.ret)&&S.mode!=='town') r.stF=(r.stF||[]).concat([m.nick]).slice(-10);
+}
+// ----- kills from everywhere
+function stKl(m,src,n){ if(!STORY_ON||!m||!(n>0)||!ST_KL.includes(src)) return; const k=m.kl=m.kl&&typeof m.kl==='object'?m.kl:{}; k[src]=(k[src]|0)+n; tally('stK_'+src,n); }
+function stKill(m,src,n){   // kills outside the army's fights: the crypt, the Pit, expeditions
+  if(!STORY_ON||!m||m.thrall||m.uid==null||!(n>0)) return; m.kills=(m.kills||0)+n; stKl(m,src,n); tally('mKills',n); nameCheck(m);
+}
+const stKlSum=m=>m&&m.kl?ST_KL.reduce((a,k)=>a+(m.kl[k]|0),0):0;
+const stMins=()=>S.army.concat(S.reserve||[],S.waiting||[],...(S.raids||[]).map(x=>x.units||[]),...(typeof apprL==='function'?apprL():[]).map(a=>a.army||[]));
+const stFind=uid=>stMins().find(m=>m&&m.uid===uid)||null;
+// ----- the writers' hooks
+function stPitAfter(o,res,uids){   // pitFight: half the kills, the first win, a rank, the tournament
+  if(!STORY_ON||!res) return; const ks={}, mine=res.mine||[], foeN=new Set((res.foes||[]).map(u=>u.n)); let last=null;
+  for(const x of res.log||[]){ if(x[2]==='hits'||x[2]==='crits') last=x; else if(x[2]==='falls'&&last&&last[3]===x[1]&&foeN.has(x[1])) ks[last[1]]=(ks[last[1]]|0)+1; }
+  const P=pitSt(), champ=o.k==='nem'?((spkPitNems()[o.j]||{}).name||''):PIT_CHAMPS[o.i]?PIT_CHAMPS[o.i][0]:'';
+  for(const u of mine){ const m=u.uid!=null?stFind(u.uid):null; if(!m||!uids.includes(m.uid)) continue; const n=ks[u.n]|0; if(n) stKill(m,'pit',Math.round(n*ST_PIT_KILL));
+    if(!res.won) continue; const C=m.styC=m.styC&&typeof m.styC==='object'?m.styC:{};
+    if(!C.pw&&champ){ C.pw=1; stAdd(m,'pw',champ); }
+    if(o.k==='ladder'&&(o.i%6===5||o.i===PIT_CHAMPS.length-1)) stAdd(m,'pr',PIT_RANKS[pitRankOf(o.i)]);
+    if(o.k==='tour'&&P.tour&&P.tour.won) stAdd(m,'pt',S.day); }
+}
+function stCryptNight(res,rooms,band){   // cryptNight: each post's kills, and a repelled raid for everyone posted
+  if(!STORY_ON||!res) return; for(const k in res.ks||{}){ const m=stFind(+k); if(m) stKill(m,'cr',res.ks[k]); }
+  if(res.won) for(const R of rooms) for(const p of R.posts){ const m=stFind(p.uid); if(m) stMilestone(m,'cr',band); }
+}
+function stSiegeHeld(){ if(!STORY_ON) return; const t=runTier(); for(const m of S.army) if(!m.thrall) stMilestone(m,'sg',t); }   // siegeWon
+function stExpHome(x){   // expHome: the squad shares its kills and comes home
+  if(!STORY_ON||!x||!Array.isArray(x.units)||!x.units.length) return; const k=Math.floor((x.won|0)*ST_EXP_KILLS/x.units.length), di=x.t?tDi(x.t):undefined;
+  for(const m of x.units){ if(k) stKill(m,'ex',k); stAdd(m,'ex',di); }
+}
+function stNemBorn(n,vs){   // nemMake: each victim's story names it, on the living card or the newest headstone
+  if(!STORY_ON||!n) return; for(const v of vs||[]){ const m=stMins().find(x=>x&&x.nick===v.n); if(m){ stAdd(m,'nb',n.name); continue; }
+    const e=(S.memorial||[]).find(x=>x.nick===v.n&&x.day===S.day); if(e&&Array.isArray(e.st5)){ e.st5=e.st5.concat([[S.day,'nb',n.name]]).slice(-ST_HEAD); } }
+}
+function stAvenged(n,by){   // nemSlain: the blow's story, and each victim's line counts it twice
+  if(!STORY_ON||!n) return; if(by&&by.uid!=null&&by.id!=='p') stAdd(by,'na',n.name);
+  if(!LINES_ON||!S.lines) return; for(const v of n.v||[]){ const h=(S.memorial||[]).find(x=>x.nick===v.n); if(!h) continue; const L=S.lines[h.kind]; if(!Array.isArray(L)) continue;
+    const a=L.find(x=>x.n===v.n&&!x.dbl); if(!a) continue; a.dbl=1; while(L.reduce((s,x)=>s+(x.dbl?2:1),0)>LINE_CAP&&L.length>1){ const i=L.findIndex(x=>!x.dbl); L.splice(i<0?0:i,1); } tally('stLineAvenged'); }
+}
+// ----- bloodlines feed back
+const stLineOn=()=>STORY_ON&&LINES_ON;
+const stGardenDay=p=>stLineOn()&&p&&p.c&&lineN(p.c.base||p.c.name)>=ST_LINE_GARDEN?1:0;   // gGrowth: a strong line ripens a day sooner
+function stPitTr(u,m){   // pitMine: a fighter of a line of 5 starts with its line's best Pit trait, at half strength
+  if(!stLineOn()||!u||u.tr||!m) return u; const k=lineKind(m); if(lineN(k)<ST_LINE_PIT) return u;
+  const t=lineOf(k).map(x=>x.t).filter(t=>ST_PIT_TR.includes(t)).pop(); if(t){ u.tr=t; u.trK=ST_LINE_PIT_K; } return u;
+}
+function stFamK(posts,m){ if(!stLineOn()||!m) return 1; const k=lineKind(m); if(!lineN(k)) return 1; const n=posts.filter(x=>lineKind(x)===k).length; return 1+ST_LINE_CRYPT*Math.max(0,n-1); }   // crSim: a family guards its tomb
+function stApprGive(a,m){ if(!stLineOn()||!a||!m||a.lnG||lineN(lineKind(m))<ST_LINE_APPR) return; a.lnG=1; apprLoy(a,ST_LINE_APPR_LOY); tally('stApprLine'); }   // apprGive: once per apprentice
+function lineBest(k){ const L=lineOf(k); if(!L.length) return null; return L.slice().sort((a,b)=>(b.st|0)-(a.st|0)||(b.kl|0)-(a.kl|0))[0]; }
+function lineBestTxt(k){ const b=stLineOn()?lineBest(k):null; return b?'best ancestor '+cleanText(b.n)+(b.t&&TRAITS[b.t]?' ('+TRAITS[b.t].name+')':''):''; }
+// ----- the save
+const stVal=v=>typeof v==='number'&&isFinite(v)?v:cleanText(String(v==null?'':v)).slice(0,40);
+function stEntries(L,max){ return (Array.isArray(L)?L:[]).filter(e=>Array.isArray(e)&&e.length>=2&&ST_CODES[e[1]]).slice(-max).map(e=>[Math.max(0,Math.floor(+e[0]||0)),e[1]].concat(e.slice(2,4).map(stVal))); }
+function stFixM(m){   // armyFix, for every minion: only what is there
+  if(!m||typeof m!=='object') return;
+  if('sty' in m){ const L=stEntries(m.sty,ST_MAX); if(L.length) m.sty=L; else delete m.sty; }
+  if('styN' in m){ const n=Math.floor(+m.styN||0); if(n>0) m.styN=n; else delete m.styN; }
+  if('styC' in m){ const o={}; if(m.styC&&typeof m.styC==='object') for(const k of Object.keys(m.styC)) if(['cr','sg','pw'].includes(k)){ const v=Math.floor(+m.styC[k]||0); if(v>0) o[k]=v; } if(Object.keys(o).length) m.styC=o; else delete m.styC; }
+  if('kl' in m){ const o={}; let s=0; if(m.kl&&typeof m.kl==='object') for(const k of Object.keys(m.kl)) if(ST_KL.includes(k)){ const v=Math.floor(+m.kl[k]||0); if(v>0){ o[k]=v; s+=v; } }
+    if(s){ m.kl=o; if(!((m.kills|0)>=s)) m.kills=s; } else delete m.kl; }
+}
+function stFixMem(x,o){ if(x.st5!=null){ const L=stEntries(x.st5,ST_HEAD); if(L.length) o.st5=L; } if(x.ln!=null){ const n=Math.floor(+x.ln||0); if(n>0) o.ln=Math.min(LINE_CAP,n); } }   // memorialFix
+// ----- the page
+function stStoryHTML(m){   // the minion card's Story tab
+  if(!STORY_ON) return '<div class="m-det st-off"><p class="u-sub">The Ledger keeps no stories in this game.</p></div>';
+  const L=Array.isArray(m.sty)?m.sty:[], k=lineKind(m), n=lineN(k);
+  const rows=(L.length?L:[[0,'old']]).map(e=>'<li><span class="dim">'+(e[0]?'Day '+e[0]:'')+'</span> '+stLine(e)+'</li>').join('');
+  const kl=m.kl||{}, parts=ST_KL.filter(s=>kl[s]>0).map(s=>ST_KL_NAME[s]+' '+kl[s]), rest=(m.kills|0)-stKlSum(m);
+  const C=m.styC||{};
+  return '<div class="m-det st-story"><ol class="st-list">'+(m.styN?'<li class="dim">and '+m.styN+' more, folded away</li>':'')+rows+'</ol>'
+   +'<div><b>Kills</b><span>'+(m.kills|0)+(parts.length?': '+parts.join(', ')+(rest>0?', before the Ledger counted '+rest:''):'')+'</span></div>'
+   +(n?'<div><b>Line</b><span>'+lineTxt(k)+'; ancestors '+lineOf(k).map(x=>cleanText(x.n)+(x.dbl?' (twice)':'')).join(', ')+'</span></div>':'')
+   +(C.cr?'<div><b>The crypt</b><span>Held its post through '+C.cr+' raid'+(C.cr>1?'s':'')+'</span></div>':'')+(C.sg?'<div><b>The walls</b><span>Held '+C.sg+' siege'+(C.sg>1?'s':'')+'</span></div>':'')+'</div>';
+}
+function stShapeHTML(m){   // the Shaping view: where each feature came from and what can still change it
+  const L=Array.isArray(m.sty)?m.sty:[], from=c=>L.find(e=>e[1]===c), row=(a,b,c)=>'<div><b>'+a+'</b><span>'+b+(c?' <span class="dim">&middot; '+c+'</span>':'')+'</span></div>';
+  const tr=(m.traits||[]).filter(t=>TRAITS[t]), comp=tr.filter(t=>COMPOUND[t]), plain=tr.filter(t=>!COMPOUND[t]), k=lineKind(m), n=lineN(k);
+  const gr=from('gr'), origin=L.find(e=>ST_ORIGIN.includes(e[1]));
+  const tSrc=(t,i)=>t==='commander'?'its evolution':m.graft&&i===0&&gr?'its graft':i===0?(origin?stLine(origin).replace(/^\w/,c=>c.toLowerCase()):'its raising'):'evolution or fusion';
+  let h='<div class="m-det st-shape">';
+  h+=row('Traits',plain.map((t,i)=>TRAITS[t].name+' (from '+tSrc(t,i)+')').join(', ')||'none',[PIT_ON&&pitOpen()?'Pit reroll ('+PIT_REROLL+' tokens)':'','fusion can add'].filter(Boolean).join(', '));
+  if(comp.length) h+=row('Compound',comp.map(t=>TRAITS[t].name).join(', '),'the Fever Pit, fusion');
+  h+=row('Mark',(m.marks||[]).map(x=>MARK[x]?MARK[x].name:x).join(', ')||(markPend(m)?'a choice waits on the Army tab':'none yet'),(m.marks||[]).length?'fixed':'at Elder and Eternal');
+  h+=row('Specialization',m.spec&&SPECS[m.spec]?SPECS[m.spec].name:'none',m.spec?'fixed':'at Elder');
+  h+=row('Charm',m.charm&&KITS[m.charm.k]?KITS[m.charm.k].name:'none','the charm bench');
+  if((m.stage||0)>=MA_AT&&ACTIVES[m.role]) h+=row('Active',ACTIVES[m.role].name,'from its role');
+  if(m.cons) h+=row('Construct',Object.keys(m.cons).filter(s=>CONS_SLOT_NAME[s]).map(s=>CONS_SLOT_NAME[s]).join(', '),'the Workshop');
+  if(m.graft) h+=row('Graft',m.graft,'the grave garden');
+  h+=row('Line',n?lineTxt(k)+(m.lin?' (it rose from a line of '+m.lin+')':''):'none yet',n?'grows as its kind falls as Elders':'');
+  return h+'</div>';
+}
+function stHeadHTML(e){ if(!e||!Array.isArray(e.st5)||!e.st5.length) return ''; return '<div class="u-sub mem-st">'+e.st5.map(x=>stLine(x)).filter(Boolean).join(' &middot; ')+'</div>'+(e.ln?'<div class="u-sub mem-ln">Line of '+e.ln+'</div>':''); }   // memorialHTML
+function stFellHTML(r){   // defeatHTML: each fallen minion's last two entries
+  if(!STORY_ON||!r||!Array.isArray(r.stF)||!r.stF.length) return ''; const M=S.memorial||[];
+  const rows=r.stF.map(nk=>{ const e=M.find(x=>x.nick===nk); if(!e) return ''; return '<li><b>'+cleanText(nk)+'</b>: '+(e.st5||[]).slice(-2).map(stLine).filter(Boolean).join('; ')+'</li>'; }).filter(Boolean);
+  return rows.length?'<div class="st-fell"><p class="group-h">The fallen</p><ul>'+rows.join('')+'</ul></div>':'';
+}
+function stNameWhere(nm){ if(stMins().some(m=>m&&m.nick===nm)) return 'in your army'; return (S.memorial||[]).some(e=>e.nick===nm)?'on its headstone':''; }   // nameLinesHTML
+function stCodexHTML(){   // the Codex's army page
+  return '<p class="group-h">A minion\'s story</p>'+cxP('Every minion keeps a story from the day it rose: where it came from, what it became, its bouts, its nights in the crypt, its sieges, and how it fell. The card\'s Story view shows it, the Shaping view says where each trait, mark and charm came from and what can still change it, and a headstone keeps the last '+ST_HEAD+' entries.')
+   +cxP('Kills count wherever they are taken: gates, sieges, the crypt, expeditions (shared by the squad) and the Pit (at half). At '+NAME_AT+' a name is written in the Ledger, a crypt guard\'s too.')
+   +'<p class="group-h">What a bloodline gives</p>'+cxList([cxRow('The grave garden','A body of a kind whose line is '+ST_LINE_GARDEN+'+ ripens a day sooner.'),cxRow('The Pit','A fighter of a line of '+ST_LINE_PIT+'+ starts each bout with its line\'s best trait at half strength.'),
+     cxRow('The crypt','Posts of the same kind in one room fight '+Math.round(ST_LINE_CRYPT*100)+'% harder for each kin past the first.'),cxRow('Apprentices','An apprentice given a minion of a line of '+ST_LINE_APPR+'+ grows more loyal (+'+ST_LINE_APPR_LOY+', once).'),
+     cxRow('Nemeses','Avenging a nemesis makes each of its victims count twice in their line.'),cxRow('Raising','The raise card shows each body\'s line and its best ancestor.')]);
+}
 // ===== R16 PR A: TITLES AND COLLECTION 2.0 =====
 // Families: every title belongs to one of ten families (FAM_OF, from its id; a new title falls back on its group). Inscribed
 // titles (S.insc): up to three earned titles written beside the worn one, slots at 40, 80 and 120 titles. Each gives its
@@ -18141,6 +18318,28 @@ TR_RX.unshift([/^(.+?) will fight beside you in the tournament$/,"$1 turnuvada y
  [/^(.+?) dies in the sand of the Pit at its third loss\. (.+?) are avenged$/,"$1 üçüncü yenilgisinde Çukurun kumunda ölüyor. $2 için öç alındı"],[/^(.+?) dies in the sand at its third loss: avenged$/,"$1 üçüncü yenilgisinde kumda ölüyor: öcü alındı"],[/^(.+?) dies in the sand$/,"$1 kumda ölüyor"],
  [/^(.+?) fell on (.+?)'s task\. The thing that killed it lives, and the Ledger names it: (.+?)\. It hunts (.+?) now$/,"$1, $2 adlı çırağın görevinde düştü. Onu öldüren şey yaşıyor ve Defter ona ad veriyor: $3. Artık $4 adlı çırağı avlıyor"],
  [/^(.+?) thanks you: (.+?) hunted them \(loyalty \+(\d+)\)$/,"$1 sana teşekkür ediyor: $2 onu avlıyordu (sadakat +$3)"],[/^Avenged on day (\d+), in the Bone Pit$/,"$1. gün Kemik Çukurunda öcü alındı"]);
+// ----- R35: a minion's story (game-story.js)
+[["Rose in your crypt from a fallen raider","Kriptanda düşmüş bir akıncıdan dirildi"],["Built in the Workshop","Atölyede yapıldı"],["Retired to the Charnel Yard","Kemik Avlusuna emekli edildi"],["Raised before the Ledger kept stories","Defter hikâye tutmadan önce diriltildi"],
+ ["Grown in the grave garden","Mezar bahçesinde yetişti"],["Fell","Düştü"],["Kills","Öldürmeler"],["Line","Soy"],["The walls","Surlar"],["Compound","Bileşik"],["Mark","İşaret"],["Specialization","Uzmanlık"],["Shaping","Biçim"],["The fallen","Düşenler"],
+ ["fixed","sabit"],["the charm bench","tılsım tezgâhı"],["fusion can add","kaynaştırma ekleyebilir"],["the Fever Pit, fusion","Ateş Çukuru, kaynaştırma"],["at Elder and Eternal","Kadim ve Ebedi aşamalarda"],["at Elder","Kadim aşamada"],["from its role","rolünden"],["none yet","henüz yok"],
+ ["a choice waits on the Army tab","Ordu sekmesinde bir seçim bekliyor"],["grows as its kind falls as Elders","türü Kadim olarak düştükçe büyür"],["The Ledger keeps no stories in this game","Defter bu oyunda hikâye tutmuyor"],
+ ["A minion's story","Bir yardakçının hikâyesi"],["What a bloodline gives","Bir soy neler verir"],["The grave garden","Mezar bahçesi"],["Nemeses","Baş düşmanlar"],["Raising","Diriltme"],
+ ["Every minion keeps a story from the day it rose: where it came from, what it became, its bouts, its nights in the crypt, its sieges, and how it fell. The card's Story view shows it, the Shaping view says where each trait, mark and charm came from and what can still change it, and a headstone keeps the last 5 entries.","Her yardakçı dirildiği günden beri bir hikâye tutar: nereden geldiği, neye dönüştüğü, dövüşleri, kriptadaki geceleri, kuşatmaları ve nasıl düştüğü. Kartın Hikâye görünümü bunu gösterir; Biçim görünümü her özelliğin, işaretin ve tılsımın nereden geldiğini ve onu neyin hâlâ değiştirebileceğini söyler; bir mezar taşı son 5 kaydı saklar."],
+ ["Kills count wherever they are taken: gates, sieges, the crypt, expeditions (shared by the squad) and the Pit (at half). At 100 a name is written in the Ledger, a crypt guard's too.","Öldürmeler nerede yapılırsa sayılır: kapılar, kuşatmalar, kripta, seferler (bölük arasında paylaşılır) ve Çukur (yarı yarıya). 100'de ad Deftere yazılır, bir kripta muhafızınınki de."],
+ ["A body of a kind whose line is 3+ ripens a day sooner.","Soyu 3+ olan bir türün bedeni bir gün erken olgunlaşır."],["A fighter of a line of 5+ starts each bout with its line's best trait at half strength.","5+ soydan bir dövüşçü her dövüşe soyunun en iyi özelliğiyle yarı güçte başlar."],
+ ["Posts of the same kind in one room fight 5% harder for each kin past the first.","Bir odadaki aynı türden nöbetçiler, ilkinden sonraki her soydaş için %5 daha sert dövüşür."],["An apprentice given a minion of a line of 5+ grows more loyal (+10, once).","5+ soydan bir yardakçı verilen çırak daha sadık olur (+10, bir kez)."],
+ ["Avenging a nemesis makes each of its victims count twice in their line.","Bir baş düşmanın öcünü almak, kurbanlarının her birini soyunda iki kez saydırır."],["The raise card shows each body's line and its best ancestor.","Diriltme kartı her bedenin soyunu ve en iyi atasını gösterir."]
+].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
+TR_RX.unshift([/^Raised in (.+?), its body (.+)$/,"{t1} içinde diriltildi, bedeni {t2}"],[/^Raised Undone in (.+)$/,"{t1} içinde Çözülmüş olarak diriltildi"],[/^Raised in (.+)$/,"{t1} içinde diriltildi"],
+ [/^Grown in the grave garden \((.+)\)$/,"Mezar bahçesinde yetişti ({t1})"],[/^Taken from (.+?), its body (.+)$/,"{t1} yerinden alındı, bedeni {t2}"],[/^Taken from (.+)$/,"{t1} yerinden alındı"],
+ [/^Bought from the Pit: once (.+?)'s fighter$/,"Çukurdan satın alındı: bir zamanlar $1 şampiyonunun dövüşçüsü"],[/^Reclaimed from (.+?)'s book$/,"$1 adlı rakibin defterinden geri alındı"],
+ [/^Became (.+)$/,"{t1} oldu"],[/^Took the (.+?) mark$/,"{t1} işaretini aldı"],[/^Fused with (.+)$/,"$1 ile kaynaştı"],[/^Grafted with an? (.+)$/,"Bir {t1} ile aşılandı"],[/^Bonded with (.+)$/,"$1 ile bağ kurdu"],[/^Wore an? (.+?) charm$/,"Bir {t1} tılsımı taktı"],
+ [/^Its name was written in the Ledger \((\d+) kills\)$/,"Adı Deftere yazıldı ($1 öldürme)"],[/^Won its first bout in the Pit, against (.+)$/,"Çukurdaki ilk dövüşünü $1 karşısında kazandı"],[/^Climbed to the (.+?) rank of the Pit$/,"Çukurda {t1} rütbesine yükseldi"],
+ [/^Won the tournament of day (\d+)$/,"$1. günün turnuvasını kazandı"],[/^Held your crypt against (.+?) \((\d+)(?:st|th) night\)$/,"Kriptanı {t1} karşısında tuttu ($2. gece)"],[/^Came home from an expedition to (.+)$/,"{t1} seferinden eve döndü"],
+ [/^Downed by (.+?), who took a name from it$/,"$1 onu yere serdi ve ondan bir ad aldı"],[/^Avenged its kin on (.+)$/,"Soydaşlarının öcünü $1 üzerinden aldı"],[/^Held the walls at tier (\d+) \((\d+)(?:st|th) siege\)$/,"Surları $1. kademede tuttu ($2. kuşatma)"],
+ [/^Its (.+?) was replaced$/,"{t1} parçası değiştirildi"],[/^Fell in (.+?) to (.+)$/,"{t1} içinde {t2} karşısında düştü"],[/^Fell in (.+)$/,"{t1} içinde düştü"],[/^Fell to (.+)$/,"{t1} karşısında düştü"],
+ [/^and (\d+) more, folded away$/,"ve katlanmış $1 kayıt daha"],[/^Held its post through (\d+) raids?$/,"$1 baskında görevini tuttu"],[/^Held (\d+) sieges?$/,"$1 kuşatmada dayandı"],[/^Line of (\d+)$/,"$1 kuşaklık soy"],
+ [/^best ancestor (.+?) \((.+)\)$/,"en iyi ata $1 ({t2})"],[/^best ancestor (.+)$/,"en iyi ata $1"],[/^Pit reroll \((\d+) tokens\)$/,"Çukurda yeniden atma ($1 jeton)"]);
 function trCore(t){ const nums=[]; const key=t.replace(/\d+(?:[.,]\d+)?/g,m=>{ nums.push(m); return '#'; }); let v=TR_DICT.get(key), low=false;
   if(v==null&&/^[a-z]/.test(key)){ v=TR_DICT.get(key[0].toUpperCase()+key.slice(1)); low=v!=null; }   // "every kill restores # mana" after "Censer: "
   if(v==null) return null; let i=0; v=v.replace(/#/g,()=>nums[i++]); return low?v[0].toLocaleLowerCase('tr')+v.slice(1):v; }
@@ -19818,7 +20017,7 @@ function memorialHTML(){   // the fallen, newest first, in a muted hand; honouri
   h+='<div class="mem-list">'+list.map((e,i)=>{ const c=honourCost(e);
     return '<div class="mem-row">'+ico(e.kind,e.rk,{boss:e.boss,elite:e.elite,role:e.role})+'<span class="rk r'+e.rk+'">'+RANKS[e.rk]+'</span><div class="mem-t"><b>'+e.nick+'</b> <span class="dim">'+theName(mName({name:e.name,stage:e.st}))+'</span>'
      +'<div class="u-sub"><span>'+memWhere(e)+'</span> &middot; <span>Day '+e.day+'</span> &middot; <span>Lv '+e.lvl+'</span>'+(e.kl?' &middot; <span>Kills '+e.kl+'</span>':'')+'</div>'
-     +(e.tr.length?'<div class="u-sub mem-tr">'+e.tr.map(t=>TRAITS[t].name).join(', ')+'</div>':'')+(e.bd?'<div class="u-sub mem-bd">Bonded to '+cleanText(e.bd)+'</div>':'')+(e.maus?'<div class="u-sub mem-maus">Rests in a mausoleum</div>':'')+(e.hs?'<div class="u-sub mem-hs">Headstone, tier '+e.hs+'</div>':'')+(e.av?'<div class="u-sub mem-av">Avenged on day '+e.av+(e.avw?(e.avw==='your crypt'?', in your crypt':e.avw==='the Bone Pit'?', in the Bone Pit':', on the road at '+cleanText(e.avw)):'')+'</div>':'')+'</div>'+(town?'<div class="mem-b">':'')+mausBtn(e,i)
+     +(e.tr.length?'<div class="u-sub mem-tr">'+e.tr.map(t=>TRAITS[t].name).join(', ')+'</div>':'')+(e.bd?'<div class="u-sub mem-bd">Bonded to '+cleanText(e.bd)+'</div>':'')+stHeadHTML(e)+(e.maus?'<div class="u-sub mem-maus">Rests in a mausoleum</div>':'')+(e.hs?'<div class="u-sub mem-hs">Headstone, tier '+e.hs+'</div>':'')+(e.av?'<div class="u-sub mem-av">Avenged on day '+e.av+(e.avw?(e.avw==='your crypt'?', in your crypt':e.avw==='the Bone Pit'?', in the Bone Pit':', on the road at '+cleanText(e.avw)):'')+'</div>':'')+'</div>'+(town?'<div class="mem-b">':'')+mausBtn(e,i)
      +(town&&(e.hs|0)<HEAD_TOP?'<button class="btn small" data-a="head" data-k="'+i+'"'+(S.gold<headCost(e)?' disabled title="Not enough gold"':'')+'>'+(e.hs?'Raise headstone':'Carve a headstone')+' &middot; '+headCost(e)+' gold</button>':'')+(town?psRubBtn(e,i):'')
      +(town&&e.st>=1&&!remembered()?'<button class="btn small" data-a="honour" data-k="'+i+'"'+(S.gold<c?' disabled title="Not enough gold"':'')+'>Honour &middot; '+c+' gold</button>':'')+(town?'</div>':'')+'</div>'; }).join('')+'</div>';
   if(M.length>MEM_SHOW) h+='<div class="btns"><button class="linkbtn" data-a="memall">'+(ui.memAll?'Show the newest '+MEM_SHOW:'Show all '+M.length)+'</button></div>';
@@ -20368,7 +20567,7 @@ function codexSection(k){
       cxRow('Filters and order','Filter by role or show gear-bearers only, and sort the view by power, level, rank or stage. The view moves no one; the Order links re-order the army itself, and Cards or Compact sets how much each minion shows.'),
       cxRow('Gear-bearers','Armed foes (marked Armed) can wear a weapon, armor and relic from your bag once raised. On a minion, attack, strength, crit, Siphon and intelligence add to its attack; HP, constitution, ward, mana and will add to its HP.'),
       cxRow('Quick equip','In town: the best '+QG_N+' pieces in your bag for you, or for any gear-bearer in the army or the Reserve, with what each would change. Give puts it on at once, and what it replaces goes back to your bag.'),
-      cxRow('Raid squads','Tonight\'s raid orders and their odds as they stand. The War table sets them.')])
+      cxRow('Raid squads','Tonight\'s raid orders and their odds as they stand. The War table sets them.')])+stCodexHTML()
     +'<p class="group-h">Evolution</p>'+cxP('A minion evolves at set levels above the level it was raised at. Each stage adds its own buff and one more trait, and an elite or boss may become a Commander. The Evolution list shows who is closest to the next stage.')
     +cxList(STAGES.slice(1).map((n,i)=>cxRow(n.trim(),fxText(STAGE_FX[i+1])+' and one more trait.','+'+EVOLVE_AT[i+1]+' levels')))
     +'<p class="group-h">Marks</p>'+cxP('At Elder a minion chooses one of two marks for its role. At Eternal it either empowers that mark, doubling its numbers, or takes the other at base strength. A choice never interrupts a fight: it waits for you out of battle, in the Marks section of the Army tab. Fusion keeps the survivor\'s marks; the other\'s are lost.')
@@ -21537,8 +21736,8 @@ function minionCard(m,canRelease,where){
    +(ui.rename===m.uid&&canRelease?'<div class="rn-row"><input id="rn" class="rn-in" maxlength="'+NICK_MAX+'" value="'+cleanNick(ui.rn==null?m.nick:ui.rn)+'" aria-label="New name for '+m.nick+'"><button class="btn small primary" data-a="rename" data-k="'+m.uid+'">Save</button><button class="btn small" data-a="renamex">Cancel</button></div>'
      :'<div class="u-name" style="'+(m.elite?'color:var(--gold)':'')+'">'+m.nick+' <span class="dim" style="font-size:15px">'+theName(mName(m))+'</span></div>')
    +traitChips(m)+armyLineHTML(m,canRelease)   /* charm, kills, gear-bearer powers (game-army.js) */
-   +'<div class="m-links"><button class="linkbtn" data-a="mdet" data-k="'+m.uid+'" aria-expanded="'+(ui.mdet===m.uid)+'">'+(ui.mdet===m.uid?'Hide details':'Details')+'</button>'+rowBtn(m,'linkbtn',f=>f?'Move to back':'Move to front')+(canRelease&&S.mode!=='battle'&&ui.rename!==m.uid?'<button class="linkbtn" data-a="renameo" data-k="'+m.uid+'">Rename</button>':'')+'</div>'
-   +(ui.mdet===m.uid?minionDetail(m):'')+'</div></div>'
+   +'<div class="m-links"><button class="linkbtn" data-a="mdet" data-k="'+m.uid+'" aria-expanded="'+(ui.mdet===m.uid)+'">'+(ui.mdet===m.uid?'Hide details':'Details')+'</button>'+(ui.mdet===m.uid?['story','shape'].map(t=>'<button class="linkbtn" data-a="mtab" data-k="'+t+'" aria-pressed="'+(ui.mtab===t)+'">'+(t==='story'?'Story':'Shaping')+'</button>').join(''):'')+rowBtn(m,'linkbtn',f=>f?'Move to back':'Move to front')+(canRelease&&S.mode!=='battle'&&ui.rename!==m.uid?'<button class="linkbtn" data-a="renameo" data-k="'+m.uid+'">Rename</button>':'')+'</div>'
+   +(ui.mdet===m.uid?(ui.mtab==='story'?stStoryHTML(m):ui.mtab==='shape'?stShapeHTML(m):minionDetail(m)):'')+'</div></div>'   /* the Story and Shaping views (game-story.js) */
    +'<div class="bars"><div class="meter"><div class="m-top"><span>'+sgl('hp','HP')+'</span><span class="num">'+m.hp+'/'+m.maxHp+'</span></div><div class="bar"><i class="fill hp" style="width:'+pct(m.hp,m.maxHp)+'%"></i></div></div>'
    +'<div class="meter"><div class="m-top"><span>Lv '+m.lvl+' &middot; '+sgl('atk','ATK')+m.atk+'</span><span class="num">'+(capped?'cap':m.xp+'/'+nx)+'</span></div><div class="bar"><i class="fill xp" style="width:'+(capped?100:pct(m.xp,nx))+'%"></i></div></div></div></div>'
    +(canRelease?'<div class="m-acts">'+moveActs(m,where)+'<button class="btn small warn" data-a="release" data-k="'+m.uid+'">'+(conf?'Confirm release':'Release')+'</button></div>':'<span></span>')
@@ -21776,7 +21975,7 @@ function raiseHTML(){
       +(S.salts>0?'<button class="btn small" data-a="raisesalt" data-k="'+c.id+'"'+(P.mana<cost||full?' disabled':'')+' title="Uses one Grave Salts ('+S.salts+' left)">With salts &middot; '+saltChance(c)+'%</button>':'')+'</div>';
     if(embCan(c)) right+='<button class="btn small" data-a="embkeep" data-k="'+c.id+'" title="Keep it in the Embalmery and raise it in town later">Keep for the Embalmery</button>';   /* game-town2.js */
     return '<div class="corpse'+(c.tried?' done '+c.result:'')+'" data-u="'+c.id+'"><div><div class="u-head">'+ico(c.base,c.rankI,c)+'<div class="u-id"><div class="u-top"><span class="rk r'+c.rankI+'">'+RANKS[c.rankI]+'</span><span class="u-tag">'+ROLES[c.role].label+(c.armed?' &middot; Armed':'')+(c.boss?' &middot; Boss':'')+(c.elite?' &middot; Elite':'')+'</span></div>'
-     +'<div class="u-name" style="'+(c.elite?'color:var(--gold)':'')+'">'+c.name+'</div><div class="u-sub num">Lv '+c.lvl+masteryTag(c.base)+(LINES_ON&&lineN(c.base)?' &middot; <span class="line-t">'+lineTxt(c.base)+'</span>':'')
+     +'<div class="u-name" style="'+(c.elite?'color:var(--gold)':'')+'">'+c.name+'</div><div class="u-sub num">Lv '+c.lvl+masteryTag(c.base)+(LINES_ON&&lineN(c.base)?' &middot; <span class="line-t">'+lineTxt(c.base)+(lineBestTxt(c.base)?', '+lineBestTxt(c.base):'')+'</span>':'')
        +(c.aff?' &middot; <span class="aff" title="A raised elite keeps one of these as a trait">'
          +c.aff.map(a=>AFFIX[a].name===TRAITS[AFFIX[a].trait].name?'keeps '+AFFIX[a].name:AFFIX[a].name+' &rarr; '+TRAITS[AFFIX[a].trait].name).join(', ')+'</span>':'')
        +(c.free?' &middot; <span class="free-t">Straggler: free, +'+STRAGGLER_BONUS+'%</span>':'')+condHTML(c)+'</div></div></div></div>'+right+'</div>';
@@ -21860,7 +22059,7 @@ function defeatHTML(){
    +'<p class="lede">'+(r.siegeLoss||'')+'</p><div class="facts" title="You lose no XP, and none of your dead were lost: they dragged themselves back into the crypts before dawn."><span class="ok">No XP lost</span><span class="ok">No minions lost</span></div>'
    +'<div class="btns"><button class="btn primary" data-a="town">Wait for dawn</button></div>'+logHTML()+'</section>';
   return '<section class="win" aria-labelledby="h-def"><h2 class="win-h" id="h-def">Fallen</h2><h3 class="win-title">'+(r.tw?'You fell on floor '+r.tw+' of the Hell Tower.':'You went down in room '+(r.room+1)+'.')+'</h3>'
-   +felledHTML(r.felled)+(SCAR_ON&&r.scar&&SCARS[r.scar]?'<div class="scar-left"><p class="bad">The fall left a scar: '+SCARS[r.scar].name+'.</p><p class="dim">Bane: '+scarLine({k:r.scar},'bane')+'</p><p class="dim">Boon: '+scarLine({k:r.scar},'boon')+'</p>'+(S.player.scarP?'<p class="bad">You already carry five: choose on the Gear tab.</p>':'')+'</div>':'')+(()=>{ const x=(S.lost||[])[0]; return x&&x.d===S.day&&!r.siege?'<div class="btns lost-go"><button class="linkbtn" data-a="lostv" data-k="0" aria-expanded="'+(ui.lostV===0)+'">'+(ui.lostV===0?'Hide the room':'Why did I fall? See the room, turn by turn')+'</button></div>'+(ui.lostV===0?lostHTML(x):''):''; })()+'<div class="facts" title="Loot from rooms already cleared is kept. This room\'s spoils are lost and you lose some XP. Your army carried you out and bound itself back together."><span class="ok">Earlier loot kept</span><span class="bad">Room spoils lost</span><span class="bad">&minus;XP</span><span class="ok">Army intact</span></div>'
+   +felledHTML(r.felled)+stFellHTML(r)+(SCAR_ON&&r.scar&&SCARS[r.scar]?'<div class="scar-left"><p class="bad">The fall left a scar: '+SCARS[r.scar].name+'.</p><p class="dim">Bane: '+scarLine({k:r.scar},'bane')+'</p><p class="dim">Boon: '+scarLine({k:r.scar},'boon')+'</p>'+(S.player.scarP?'<p class="bad">You already carry five: choose on the Gear tab.</p>':'')+'</div>':'')+(()=>{ const x=(S.lost||[])[0]; return x&&x.d===S.day&&!r.siege?'<div class="btns lost-go"><button class="linkbtn" data-a="lostv" data-k="0" aria-expanded="'+(ui.lostV===0)+'">'+(ui.lostV===0?'Hide the room':'Why did I fall? See the room, turn by turn')+'</button></div>'+(ui.lostV===0?lostHTML(x):''):''; })()+'<div class="facts" title="Loot from rooms already cleared is kept. This room\'s spoils are lost and you lose some XP. Your army carried you out and bound itself back together."><span class="ok">Earlier loot kept</span><span class="bad">Room spoils lost</span><span class="bad">&minus;XP</span><span class="ok">Army intact</span></div>'
    +'<div class="btns"><button class="btn primary" data-a="town">Return to the gate</button>'+(canRetry()?'<button class="btn" data-a="retry" title="Retry starts this room over as it began: the same foes at full strength, you and your army as you entered. No watch is spent; the XP loss stands.">Retry the room<kbd>R</kbd></button>':'')+'</div>'
    +(canRetry()?'<p class="u-sub">Same foes &middot; no watch spent</p>':r.trial?'<p class="u-sub">A Trial room cannot be retried: its score counts every attempt.</p>':'')+logHTML()+'</section>';
 }
@@ -21938,7 +22137,7 @@ function charmsHTML(){   // the charm pouch and the bench where they are made (t
 }
 function nameLinesHTML(){   // the Memorial: names written into the Ledger at NAME_AT kills
   const L=Array.isArray(S.nameLines)?S.nameLines:[]; if(!L.length) return '<p class="q-note">A minion that takes '+NAME_AT+' lives has its name written into the Ledger: +'+Math.round(NAME_K*100)+'% HP and attack for every minion of its role, for good ('+NAME_MAX+' names at most).</p>';
-  return '<p class="group-h">Names in the Ledger &middot; '+L.length+'/'+NAME_MAX+'</p><p class="u-sub">'+L.map(l=>'<b>'+cleanText(l.name)+'</b> <span class="dim">('+ROLES[l.role].label+', day '+l.day+')</span>').join(', ')+'</p>';
+  return '<p class="group-h">Names in the Ledger &middot; '+L.length+'/'+NAME_MAX+'</p><p class="u-sub">'+L.map(l=>{ const w=stNameWhere(l.name); return '<b>'+cleanText(l.name)+'</b> <span class="dim">('+ROLES[l.role].label+', day '+l.day+(w?', '+w:'')+')</span>'; }).join(', ')+'</p>';
 }
 function maBtnsHTML(){   // the Elder actives: one button per Elder minion, in the battle bar (each costs your action, once a room)
   if(S.mode!=='battle'||!S.run) return ''; const L=S.army.filter(m=>m.hp>0&&(m.stage||0)>=MA_AT&&ACTIVES[m.role]); if(!L.length) return '';
@@ -22149,7 +22348,7 @@ const ACTIONS={
   loadfile:()=>{ if(!ui.file) return; if(ui.confirm!=='lf'){ ui.confirm='lf'; return; } ui.confirm=null; const ok=importText(ui.file.text); ui.msg=ok?{m:'Loaded '+ui.file.name+'.',c:'ok'}:{m:ui.file.name+' is not a valid save.',c:'bad'}; ui.file=null; ui.exp=''; },
   dropfile:()=>{ ui.file=null; }, goal:k=>goGoal(k), fold:k=>{ if(!['equip','quest','bounty','goal'].includes(k)) return; if(VIEW.fold[k]) delete VIEW.fold[k]; else VIEW.fold[k]=true; saveView(); }, sort:k=>{ ui.sort=BAG_SORTS[k]?k:'tier'; }, mk:k=>{ ui.mk=k; ui.msg=null; },
   tabsync:()=>{ TAB.blocked=false; TAB.last=null; loadGame(); ui.tab='gates'; ui.msg=null; },
-  lock:k=>{ lockItem(+k); }, asort:k=>{ sortArmy(k); }, mdet:k=>{ ui.mdet=ui.mdet===+k?null:+k; }, mrow:k=>{ setRow(+k); },
+  lock:k=>{ lockItem(+k); }, asort:k=>{ sortArmy(k); }, mdet:k=>{ ui.mdet=ui.mdet===+k?null:+k; ui.mtab=null; }, mtab:k=>{ ui.mtab=ui.mtab===k?null:k; }, mrow:k=>{ setRow(+k); },
   afr:k=>{ ui.afr=ui.afr===k||!ROLES[k]?'':k; }, agb:()=>{ ui.agb=!ui.agb; }, asv:k=>{ ui.asv=AV_SORTS[k]!=null?k:''; }, aqt:k=>{ ui.aqt=k; },   // the Army tab's filters, view order and Quick equip target
   war:()=>{ ui.tab='gates'; ui.gsub='war'; ui.msg=null; }, gdet:k=>{ ui.gdet=ui.gdet===+k?null:+k; }, bsel:k=>{ if(k==='list') ui.tlist=!ui.tlist; else if(BUILD[k]){ ui.bsel=k; ui.tlist=false; } },   // bsel: a building in the Town tab's village, or the list of them all   // gdet: a gate card's Details
   keys:()=>{ ui.keys=!ui.keys; },

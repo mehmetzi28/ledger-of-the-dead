@@ -202,3 +202,26 @@ The line links apply by rule, and the bot makes no new choices. Measure:
 - **A Story tab nobody opens**: the headstone and the death screen show the record where it matters.
 - **Translation of templated lines**: one template per code, with parameters, and a test that every code has a Turkish
   template.
+
+## As built (#74)
+
+`src/game-story.js`, after game-spokes.js. Differences from the plan:
+
+- **The field is `m.sty`, not `m.st`.** `m.st` is already the status-effect map on every combatant (the wall's minions
+  drop it on the way home), so the record is `m.sty`, the folded count `m.styN`, and the milestone counters `m.styC`
+  (`cr`, `sg`, and `pw` for the first Pit win, so folding can't make it fire twice).
+- **No `rc` code.** No minion crosses into a new cycle (R10 carries a trait, a building and an item), so there is
+  nothing to write. Apprentice raises, the crypt's risen and Workshop constructs use `rs` with a place (`'cr'`, `'ws'`).
+- **Old minions get no entry on load.** Writing `[[day,'old']]` at load would change every old save on its first
+  load; the card shows "Raised before the Ledger kept stories" when `m.sty` is absent, which reads the same.
+- **The killer** is recorded at the down (`stDown` in the foes' turn: `S.run.dby[uid]`), so `fl` names it.
+- **Expedition kills**: expeditions keep no kill count, so a won night counts `ST_EXP_KILLS` 3 kills, shared evenly
+  over the squad that comes home.
+- **Line → nemeses**: avenging a nemesis makes each victim's own ancestor entry count double (`dbl`), in place of
+  adding a second copy of it.
+- **Line → Pit**: the echo is the line's latest Pit trait (stalwart, venom, berserk, mending) at half strength
+  (`u.trK` scales the Pit's trait numbers).
+- **Kills**: run kills keep the army check (combat effects such as specs and gear powers stay in the army); the crypt,
+  the Pit and expeditions count through `stKill`, which only writes the count, the split and the name line.
+- **A fix found by the fuzz**: a master's piece from the Tower forge carries a fourth line, and the save cut item lines
+  to three. The save now keeps four.

@@ -243,7 +243,7 @@ function bondsRoom(){   // roomWon: everyone standing in the army shares the roo
   const free=new Map(allMins().filter(m=>!m.thrall&&!m.bond).map(m=>[m.uid,m]));
   for(const k of Object.keys(T)){ const [a,b]=k.split('-').map(Number); if(!free.has(a)||!free.has(b)) delete T[k]; }   // only pairs that can still bond are counted
   for(const k of Object.keys(T).filter(k=>T[k]>=BOND_ROOMS).sort((x,y)=>T[y]-T[x])){ const [a,b]=k.split('-').map(Number), A=free.get(a), B=free.get(b); if(A.bond||B.bond) continue;
-    A.bond={u:B.uid,n:B.nick}; B.bond={u:A.uid,n:A.nick}; syncMinion(A); syncMinion(B); tally('bonds');
+    A.bond={u:B.uid,n:B.nick}; B.bond={u:A.uid,n:A.nick}; syncMinion(A); syncMinion(B); tally('bonds'); stAdd(A,'bd',B.nick); stAdd(B,'bd',A.nick);
     const m=A.nick+' and '+B.nick+' have fought '+BOND_ROOMS+' rooms side by side. They are Bonded.'; if(r&&r.events) r.events.push({m,c:'ok'}); else notify(m,'ok'); }
   for(const k of Object.keys(T)){ const [a,b]=k.split('-').map(Number); if(free.get(a).bond||free.get(b).bond) delete T[k]; }
 }

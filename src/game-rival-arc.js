@@ -52,7 +52,7 @@ const wagerLive=()=>{ const a=arc(); return !!a.wg&&!!wagerMine()&&!!wagerTheirs
 function bodyMinion(b,why){   // a stolen body comes back to you: Reclaimed, at your level less a little, to the Reserve first
   const lv=Math.max(1,S.player.lvl-RECL_LV), m={uid:++S.uid,armed:false,eq:null,nick:freeNick(),name:b.name,kind:b.base,role:b.role,rankI:b.rankI,lvl:lv,lvl0:lv,xp:0,boss:false,elite:!!b.elite,hf:b.hf,af:b.af,hp:1,maxHp:null,atk:0,stage:0,
     traits:[b.cd&&CORPSE_CONDS[b.cd]?CORPSE_CONDS[b.cd].trait:rollTrait([])],recl:1};
-  if(b.cd&&CORPSE_CONDS[b.cd]) m.cd=b.cd; m.traits=m.traits.filter(Boolean);
+  if(b.cd&&CORPSE_CONDS[b.cd]) m.cd=b.cd; m.traits=m.traits.filter(Boolean); stAdd(m,'rr',(S.rival&&S.rival.name)||undefined);
   syncMinion(m); m.hp=m.maxHp; const w=placeMinion(m,true); tally('reclaimed'); return {m,w};
 }
 function minionBody(m){   // one of yours goes into their book (a lost wager, their siege won)
