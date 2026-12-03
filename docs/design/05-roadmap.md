@@ -56,10 +56,15 @@ substantial feature or rework; small fixes ride along inside one. Rounds name th
 | R35 | A minion's story: one record from raising to the Memorial | P6 | G46, G40 | R34 helps | L | [spec](rounds/R35-a-minions-story.md) |
 | R36 | After the rival: the hooks a finished war left behind | P6 | G43 | R34 | L | [spec](rounds/R36-after-the-rival.md) |
 | R37 | Finish the cuts: the "Not built" lines | P6 | G45, G44 | R33, R34 | L | [spec](rounds/R37-finish-the-cuts.md) |
-| R38 | Pacing the long game: when each system arrives, and New Game+ played | P6 | G47 | R32-R37 | L | [spec](rounds/R38-pacing-the-long-game.md) |
+| R38 | Pacing the long game: when each system arrives, and New Game+ played | P6 | G47 | R32-R37, R42-R46 | L | [spec](rounds/R38-pacing-the-long-game.md) |
 | R39 | Fights one action can't skip: the top of the curve | P6 | G48, G2 | R34 | L | [spec](rounds/R39-fights-one-action-cant-skip.md) |
 | R40 | An interface for forty systems | P6 | G49 | R32, R33, R35, R38 | XL | [spec](rounds/R40-an-interface-for-forty-systems.md) |
-| R41 | The second balance pass, with a human playtest | P6 | G50, B6 | R32-R40 | L | [spec](rounds/R41-second-balance-pass-and-playtest.md) |
+| R41 | The second balance pass, with a human playtest | P6 | G50, B6 | R32-R40, R42-R46 | L | [spec](rounds/R41-second-balance-pass-and-playtest.md) |
+| R42 | Every season, everywhere: the weather reaches the newest systems | P6 | G51 | R32, R34 | L | [spec](rounds/R42-every-season-everywhere.md) |
+| R43 | The gods in every house: devotion reaches the spokes | P6 | G52 | R34, R35 | L | [spec](rounds/R43-the-gods-in-every-house.md) |
+| R44 | The hero's marks: scars, corruption, forms and runes in the valley | P6 | G53 | R33, R34 | L | [spec](rounds/R44-the-heros-marks.md) |
+| R45 | The deep places open outward: the Rift, the Tower, the Trials and the abbey | P6 | G54 | R33, R34 | L | [spec](rounds/R45-the-deep-places-open-outward.md) |
+| R46 | The dead remember: spirits, headstones, bloodlines and the fall journal as one memory | P6 | G55 | R35, R45 | L | [spec](rounds/R46-the-dead-remember.md) |
 
 The order is a recommendation, not a queue: pick the highest round whose needs are met, unless a later one fixes
 something that hurts more right now.
@@ -76,7 +81,7 @@ and one fits what the game needs most at the time. A phase is done when its roun
 | **3. Systems that talk** | R6-R12 | raids, the rival, faith, the Rift, NG+, hero builds and army roles each tie into three or more other systems |
 | **4. A finished game** | R13-R18 | content depth, modes, collection, music and art, and a UX pass over everything |
 | **5. New systems** | R19-R30 | the valley becomes a place with villages, seasons and a crypt to defend; the hero can be corrupted and scarred; minions can be designed, bred, trained in a pit and succeeded by apprentices; a research tree ties it all |
-| **6. Connect and polish** | R32-R41 | no new systems (Mehmet, 2026-12-03): one dawn and one board, currencies that travel, the newest systems wired to each other, one story per minion, the rival's leftover hooks, the cut features finished, the late kit brought earlier and New Game+ measured, top fights with rules, an interface organized into five homes, then a second balance pass with a human playtest |
+| **6. Connect and polish** | R32-R46 | no new systems (Mehmet, 2026-12-03): one dawn and one board, currencies that travel, the newest systems wired to each other, one story per minion, the rival's leftover hooks, the seasons, gods, the hero's marks, the deep places and the dead woven through every system, the cut features finished, the late kit brought earlier and New Game+ measured, top fights with rules, an interface organized into five homes, then a second balance pass with a human playtest |
 
 ## Dependencies
 
@@ -128,6 +133,16 @@ graph LR
   R37 --> R38[R38 pacing, NG+]
   R36 --> R38
   R38 --> R40
+  R34 --> R42[R42 seasons everywhere]
+  R34 --> R43[R43 gods in every house]
+  R34 --> R44[R44 the hero's marks]
+  R34 --> R45[R45 the deep places]
+  R35 --> R46[R46 the dead remember]
+  R45 --> R46
+  R42 --> R38
+  R43 --> R38
+  R44 --> R38
+  R46 --> R38
   R34 --> R41[R41 balance pass 2]
   R37 --> R41
   R38 --> R41
@@ -525,9 +540,15 @@ Inquisition (R14) instead.
 | [R39](rounds/R39-fights-one-action-cant-skip.md) | second ranks, phase gates and initiative so late sieges, the Purge, the crypt and top boss rooms can't be skipped in one action |
 | [R40](rounds/R40-an-interface-for-forty-systems.md) | five homes (Valley, Army, Necropolis, Hero, Ledger), a drawn town map, the Codex by question, one vocabulary, a bug-hunt tool |
 | [R41](rounds/R41-second-balance-pass-and-playtest.md) | the second balance pass on the finished web, with Mehmet's play log if one exists |
+| [R42](rounds/R42-every-season-everywhere.md) | each season and weather gets a rule in the Pit, the crypt, expeditions, nemeses, spirits, research, corruption, the Workshop and the Rift; festivals reach further |
+| [R43](rounds/R43-the-gods-in-every-house.md) | every god gets a deed in every spoke, a second line at ranks 3 and 5, and a vow that reaches one spoke |
+| [R44](rounds/R44-the-heros-marks.md) | scars name their source (revenge cures a nemesis scar); each corruption band and each form changes a place outside combat; runes from the Pit, crypt and nemeses |
+| [R45](rounds/R45-the-deep-places-open-outward.md) | Rift fold doors in gates, roaming guardians, Tower trophies as construct frames, Trials at par teach the valley, the abbey's news spreads |
+| [R46](rounds/R46-the-dead-remember.md) | fallen Elders leave their own spirits; falls teach the bestiary and research; the Memorial, lines, spirits and the death ledger read each other; one Ledger of the Dead page |
 
-Suggested order: R32 and R33 first (they make every later link visible and spendable), then R34-R36 (the links), R37
-(cleanup), R38-R39 (pacing and fights), R40 (interface, once the screens stop moving), R41 last.
+Suggested order: R32 and R33 first (they make every later link visible and spendable), then R34-R36 (the links), then
+R42-R46 (the second ring of links, from the pair audit), R37 (cleanup), R38-R39 (pacing and fights), R40 (interface, once
+the screens stop moving), R41 last.
 
 ### Phase 6 scoreboard
 
@@ -544,6 +565,7 @@ The phase is done when every line below holds. Each round's spec has its own acc
 | NG+ cycles played by the bot | 0 | 3 cycles measured | R38 |
 | `STIER_K` tiers 3-5 / `CR_POW` | 6-8.5 / 1.7 | ≤ ~3 / ~1.2 | R39 |
 | Top tabs / UI modules split by screen | 9 / no | 5 homes / yes | R40 |
+| Pairs of the 31 player systems that never touch | 335 of 465 | each remaining zero pair has a reason in 03-connections | R33-R36, R42-R46 |
 | Human play logs reviewed | 0 | 1 (or the row open) | R41 |
 
 ### What every Phase 6 round adds
@@ -559,6 +581,11 @@ The phase is done when every line below holds. Each round's spec has its own acc
 | R38 | `98-pacing` | none (balance options `cycles`, `cycleDays`, `ending`) | `S.unlk` |
 | R39 | `98-top-fights` | `ranks`, `pgate` | run state only |
 | R40 | `98-ui-shape` | none (no rule change) | `VIEW` settings only |
+| R42 | `98-wx-reach` | (the existing `weather`) | none |
+| R43 | `98-gods-reach` | (the existing faith switches) | none |
+| R44 | `98-marks` | `formspoke` | `sc.nem`, `m.pitScar`, `S.runeTo` |
+| R45 | `98-deep-places` | `deep` | `S.rift.fold`, `S.map.rg`, `S.crypt.echo` |
+| R46 | `98-dead-remember` | `memory` | `m:` spirits, `S.spMem` |
 | R41 | none (constants only) | | |
 
 ### Corrections made while deepening the specs (2026-12-03)

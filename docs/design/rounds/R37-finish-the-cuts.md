@@ -26,7 +26,7 @@ Each build is small and sits on a system that already exists.
 |---|---|---|---|---|
 | B1 | Expedition kit intel | R6 | the War table shows the target's two most common foe kits (`KIT_OF` over the gate's mobs) and the Codex's listed answer for each kit (a new small table, `KIT_ANSWER`, built from the kit pages' text); +3% odds if the squad carries an answer (`EXP_TYPE` already rewards role mix) | `game-exp.js` `warOdds`, the target card |
 | B2 | Difficulties as expedition targets | R6 | a `gate` target can be sent at any heat the hero has cleared there (`HEAT`), with the heat's reward and foe multipliers on the odds and haul | `EXP_TARGETS.gate`, `expSpoils` |
-| B3 | Vane Abbey as a target | R6 | once the abbey is open (`abbeyOpen`): 3 nights, Vellum Scraps (the abbey's drop), a Regalia chance of 5% a night held | `EXP_TARGETS` gains `abbey` |
+| B3 | Vane Abbey as a target | R6 | once the abbey is open (`abbeyOpen`): 3 nights, the abbey's trophies (R45 makes them brewable), a Scribe's Regalia chance of 5% a night held | `EXP_TARGETS` gains `abbey` |
 | B4 | Fold Sense (Riftborn power) | R9 | a Riftborn amulet power: the guardian's first move is shown two turns ahead (the intent line, `e.intent`, with a "2" badge) | `RB_POW`, `game-rift.js` |
 | B5 | Weekly dive's extra attempt | R9 | a second attempt a week for 5 shards (`S.rift.wk.x`) | `wkSt` |
 | B6 | Boss-heart core's signature | R22 | a construct with a boss heart core uses that boss's signature move (`GATE_ABIL`) once a fight at 30% power, when it is below 50% HP | a new `consSig(m)` hook in the army's turn, `consK`, `CONS_HEART` |
