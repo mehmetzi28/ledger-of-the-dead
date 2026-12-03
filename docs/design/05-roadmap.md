@@ -50,13 +50,18 @@ substantial feature or rework; small fixes ride along inside one. Rounds name th
 | R29 | The crypt beneath: tomb robbers and a dungeon to defend | Shipped (#62, with R30) | G38 | R5 | XL | [spec](rounds/R29-the-crypt-beneath.md) |
 | R30 | Necromantic research: a tree that ties everything | Shipped (#62, with R29) | G39 | R5 | L | [spec](rounds/R30-necromantic-research.md) |
 | R31 | Full balance pass, after every round is built | Shipped (#63) | B1 and the bands in 04-balance | R1-R30 | L | below |
+| R32 | Infernal contracts: the Tower's devils lend power on credit | P5 | G40 | R21 helps | L | [spec](rounds/R32-infernal-contracts.md) |
+| R33 | Plague season: a sickness that walks the valley | P5 | G41 | R19, R20, R25 | L | [spec](rounds/R33-plague-season.md) |
+| R34 | Bone steeds: a mount raised from the valley's beasts | P5 | G42 | R19 | L | [spec](rounds/R34-bone-steeds.md) |
+| R35 | The Throne Ascendant: an endgame that keeps the last gate alive | P5 | G43 | R3, R31 | L | [spec](rounds/R35-the-throne-ascendant.md) |
+| R36 | Minion voices: an army that speaks and remembers | P5 | G44 | R12, R17 | M | [spec](rounds/R36-minion-voices.md) |
 
 The order is a recommendation, not a queue: pick the highest round whose needs are met, unless a later one fixes
 something that hurts more right now.
 
 ## Phases
 
-The rounds fall into five phases. Phase 5 rounds are new systems; they can be picked earlier when their needs are met
+The rounds fall into six phases. Phase 5 and 6 rounds are new systems; they can be picked earlier when their needs are met
 and one fits what the game needs most at the time. A phase is done when its rounds have shipped and 04-balance.md shows its numbers.
 
 | Phase | Rounds | The game after it |
@@ -66,6 +71,7 @@ and one fits what the game needs most at the time. A phase is done when its roun
 | **3. Systems that talk** | R6-R12 | raids, the rival, faith, the Rift, NG+, hero builds and army roles each tie into three or more other systems |
 | **4. A finished game** | R13-R18 | content depth, modes, collection, music and art, and a UX pass over everything |
 | **5. New systems** | R19-R30 | the valley becomes a place with villages, seasons and a crypt to defend; the hero can be corrupted and scarred; minions can be designed, bred, trained in a pit and succeeded by apprentices; a research tree ties it all |
+| **6. After the roadmap** | R32-R36 | the Tower lends power on credit, a plague walks the valley, the hero rides a bone steed, the last gate keeps its teeth for a hero who outgrew it, and the army speaks |
 
 ## Dependencies
 
@@ -495,15 +501,8 @@ Small fixes to bundle into the round named. Don't ship them alone.
 
 Ideas worth keeping that are not yet a round:
 
-- **Minion voices**: short lines from evolved minions at key moments (R17 can carry them).
-- **Infernal contracts**: the Tower's devils offer a contract per 10 floors: a strong boon for a debt paid later (a minion,
-  a building's level, a day lost); unpaid debts send a collector. Ties the Tower, the town and the phylactery (R21).
-- **Plague season**: a valley-wide plague that spreads between gates and villages over days; minions with rot traits
-  resist; villages lose people (bodies), dread rises. Ties seasons (R25), villages (R20), Ulm (R8).
-- **Bone steeds**: a mount raised from beast bodies (R19's wolf den) that cuts travel steps and joins the hero in the back
-  row with one action of its own. Ties the map, raising, the hero.
-- **Minion morale**: a mood per minion moved by bonds, losses, rest and victories, nudging its attack ±10%. Ties bonds,
-  the Memorial, the Pit (R27).
+(Minion voices, infernal contracts, plague season, bone steeds and minion morale became R32-R36 on 2026-12-03; morale is
+folded into R36's moods.)
 - **The Ledger's own pages**: the player writes short names into blank pages (a minion, a foe, a place) for small
   permanent effects; a page can be torn out to undo. Ties the Memorial, R3's inscriptions, the rival's torn pages.
 - **Wandering dead**: unbound undead roam the map at night; bind them with Soul Essence (R26) instead of raising. Ties the

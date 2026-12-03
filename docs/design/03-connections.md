@@ -265,3 +265,13 @@ link between existing ones)
   **Closed by R30**: necromantic research, research points from study, Ledgered pages, torn pages, apprentices, second
   phases and secret masters; four branches of seven nodes, each node a small rule tying two systems, kept through New
   Game+.
+- **G40. The Tower never reaches back.** It is a climb with one number; no choice in it touches the town, the army or the
+  phylactery, and no boon can be borrowed against the future. (Tower, town, corruption.) R32.
+- **G41. The valley's places don't affect each other.** A village, a gate and the town each move alone; nothing spreads
+  along the map's roads. (Map, villages, seasons, dread, Ulm.) R33.
+- **G42. Travel is a pure cost, and the hero grows nothing of their own.** Roads take ~17% of the full bot's watches; the
+  hero has no companion that levels like a minion. (Map, raising, the hero.) R34.
+- **G43. The last gate stops mattering.** The bots farm the Throne of Ash 10-16 levels over at 96-98%, 40-50% of their runs
+  (R31); foe tuning can't reach it, and the middle of a game has no danger. (S gate, endgame, ascension.) R35.
+- **G44. The army is silent.** Minions carry names, kills, bonds, lines and histories that the fights never voice; a
+  minion's mood never matters. (Army, bonds, Memorial, presentation.) R36.
