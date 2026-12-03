@@ -28,19 +28,19 @@ substantial feature or rework; small fixes ride along inside one. Rounds name th
 | R7 | The rival's war: an arc with an ending | Shipped (#20, #21) | G19 | R2 | L | [spec](rounds/R07-the-rivals-war.md) |
 | R8 | The pantheon: faith rework, gods and omens | Shipped (#22, #23) | G18, G20 | R5 | L | [spec](rounds/R08-the-pantheon.md) |
 | R9 | Rift sigils and Riftborn gear | Shipped (#24, #25) | G22, B4 | R2 | L | [spec](rounds/R09-rift-sigils.md) |
-| R10 | Ascension: New Game+ rework | Shipped (#26, PR B) | G21 | R3 | L | [spec](rounds/R10-ascension.md) |
-| R11 | Hero builds 2.0 | Shipped (PR A #28, PR B this PR) | G25, B2 | | L | [spec](rounds/R11-hero-builds.md) |
-| R12 | Army roles 2.0: charms, minion actives, a fifth role | Shipped (PR A #30, PR B) | G7, G8 | R1 | XL | [spec](rounds/R12-army-roles.md) |
+| R10 | Ascension: New Game+ rework | Shipped (#26, #27) | G21 | R3 | L | [spec](rounds/R10-ascension.md) |
+| R11 | Hero builds 2.0 | Shipped (#28, #29) | G25, B2 | | L | [spec](rounds/R11-hero-builds.md) |
+| R12 | Army roles 2.0: charms, minion actives, a fifth role | Shipped (#30, #31) | G7, G8 | R1 | XL | [spec](rounds/R12-army-roles.md) |
 | R13 | Nemeses and a living valley: content pack | Shipped (PR A #32, PR B #33) | G24, G20 | R1 | L | [spec](rounds/R13-nemeses-and-content.md) |
 | R14 | Sieges 2.0: the Inquisition escalates | Shipped (PR A #34, PR B #35) | G23 | R5 | L | [spec](rounds/R14-sieges-2.md) |
 | R15 | Modes and playtest logs | Shipped (PR A #36, PR B #37) | G27, B6 | | L | [spec](rounds/R15-modes-and-logs.md) |
-| R16 | Titles and collection 2.0 | Shipped (#38, PR B) | G26 | | L | [spec](rounds/R16-titles-and-collection.md) |
-| R17 | Presentation: music, stage, art | Shipped (#40, PR B) | | R1, R2 | L | [spec](rounds/R17-presentation.md) |
-| R18 | UX and onboarding pass | Shipped (#42, PR B) | | after any 3 rounds | L | [spec](rounds/R18-ux-and-onboarding.md) |
-| R19 | The valley map: roads, sites and travel | Shipped (#44, PR B) | G28 | | XL | [spec](rounds/R19-the-valley-map.md) |
-| R20 | Villages of the living: trade, tribute and fear | Shipped (#46, PR B) | G29 | R5 | L | [spec](rounds/R20-villages-of-the-living.md) |
-| R21 | The phylactery: corruption and the hero's transformation | Shipped (#49, PR B) | G30 | | L | [spec](rounds/R21-the-phylactery.md) |
-| R22 | The bone workshop: constructs built from parts | Shipped (#51, PR B) | G31 | R4 helps | L | [spec](rounds/R22-the-bone-workshop.md) |
+| R16 | Titles and collection 2.0 | Shipped (#38, #39) | G26 | | L | [spec](rounds/R16-titles-and-collection.md) |
+| R17 | Presentation: music, stage, art | Shipped (#40, #41) | | R1, R2 | L | [spec](rounds/R17-presentation.md) |
+| R18 | UX and onboarding pass | Shipped (#42, #43) | | after any 3 rounds | L | [spec](rounds/R18-ux-and-onboarding.md) |
+| R19 | The valley map: roads, sites and travel | Shipped (#44, #45) | G28 | | XL | [spec](rounds/R19-the-valley-map.md) |
+| R20 | Villages of the living: trade, tribute and fear | Shipped (#46, #47) | G29 | R5 | L | [spec](rounds/R20-villages-of-the-living.md) |
+| R21 | The phylactery: corruption and the hero's transformation | Shipped (#48, #49) | G30 | | L | [spec](rounds/R21-the-phylactery.md) |
+| R22 | The bone workshop: constructs built from parts | Shipped (#50, #51) | G31 | R4 helps | L | [spec](rounds/R22-the-bone-workshop.md) |
 | R23 | Bloodlines and the grave garden | Shipped (#52, #53) | G32 | R5 | L | [spec](rounds/R23-bloodlines-and-the-grave-garden.md) |
 | R24 | Apprentices: a school of the Ledger | Shipped (#54, #55) | G33 | R5 | L | [spec](rounds/R24-apprentices.md) |
 | R25 | Seasons and weather | Shipped (#56, #57) | G34 | | L | [spec](rounds/R25-seasons-and-weather.md) |
@@ -50,13 +50,23 @@ substantial feature or rework; small fixes ride along inside one. Rounds name th
 | R29 | The crypt beneath: tomb robbers and a dungeon to defend | Shipped (#62, with R30) | G38 | R5 | XL | [spec](rounds/R29-the-crypt-beneath.md) |
 | R30 | Necromantic research: a tree that ties everything | Shipped (#62, with R29) | G39 | R5 | L | [spec](rounds/R30-necromantic-research.md) |
 | R31 | Full balance pass, after every round is built | Shipped (#63) | B1 and the bands in 04-balance | R1-R30 | L | below |
+| R32 | One dawn, one board: the day planner and the contract board | P6 | G42 |  | L | [spec](rounds/R32-one-dawn-one-board.md) |
+| R33 | One purse: currencies that travel, loot that finishes | P6 | G41, G44 |  | L | [spec](rounds/R33-one-purse.md) |
+| R34 | The spokes touch: the Pit, the crypt, apprentices and nemeses in one valley | P6 | G40 | R32 | XL | [spec](rounds/R34-the-spokes-touch.md) |
+| R35 | A minion's story: one record from raising to the Memorial | P6 | G46, G40 |  | L | [spec](rounds/R35-a-minions-story.md) |
+| R36 | After the rival: the hooks a finished war left behind | P6 | G43 |  | L | [spec](rounds/R36-after-the-rival.md) |
+| R37 | Finish the cuts: the "Not built" lines | P6 | G45, G44 | R33, R36 help | L | [spec](rounds/R37-finish-the-cuts.md) |
+| R38 | Pacing the long game: when each system arrives, and New Game+ played | P6 | G47 |  | L | [spec](rounds/R38-pacing-the-long-game.md) |
+| R39 | Fights one action can't skip: the top of the curve | P6 | G48, G2 |  | L | [spec](rounds/R39-fights-one-action-cant-skip.md) |
+| R40 | An interface for forty systems | P6 | G49 | R32, R35 | XL | [spec](rounds/R40-an-interface-for-forty-systems.md) |
+| R41 | The second balance pass, with a human playtest | P6 | G50, B6 | R32-R40 | L | [spec](rounds/R41-second-balance-pass-and-playtest.md) |
 
 The order is a recommendation, not a queue: pick the highest round whose needs are met, unless a later one fixes
 something that hurts more right now.
 
 ## Phases
 
-The rounds fall into five phases. Phase 5 rounds are new systems; they can be picked earlier when their needs are met
+The rounds fall into six phases. Phase 5 rounds are new systems; they can be picked earlier when their needs are met
 and one fits what the game needs most at the time. A phase is done when its rounds have shipped and 04-balance.md shows its numbers.
 
 | Phase | Rounds | The game after it |
@@ -66,6 +76,7 @@ and one fits what the game needs most at the time. A phase is done when its roun
 | **3. Systems that talk** | R6-R12 | raids, the rival, faith, the Rift, NG+, hero builds and army roles each tie into three or more other systems |
 | **4. A finished game** | R13-R18 | content depth, modes, collection, music and art, and a UX pass over everything |
 | **5. New systems** | R19-R30 | the valley becomes a place with villages, seasons and a crypt to defend; the hero can be corrupted and scarred; minions can be designed, bred, trained in a pit and succeeded by apprentices; a research tree ties it all |
+| **6. Connect and polish** | R32-R41 | no new systems (Mehmet, 2026-12-03): one dawn and one board, currencies that travel, the newest systems wired to each other, one story per minion, the rival's leftover hooks, the cut features finished, the late kit brought earlier and New Game+ measured, top fights with rules, an interface organized into five homes, then a second balance pass with a human playtest |
 
 ## Dependencies
 
@@ -105,6 +116,18 @@ graph LR
   R25 -.-> R23
   R27[R27 Bone Pit]
   R28[R28 scars]
+  R32[R32 one board] --> R34[R34 spokes touch]
+  R33[R33 one purse] -.-> R37[R37 finish the cuts]
+  R36[R36 after the rival] -.-> R37
+  R35[R35 a minion's story] --> R40[R40 interface]
+  R32 --> R40
+  R38[R38 pacing, NG+]
+  R39[R39 top fights]
+  R34 --> R41[R41 balance pass 2]
+  R37 --> R41
+  R38 --> R41
+  R39 --> R41
+  R40 --> R41
 ```
 
 Solid arrows are hard needs (the later round uses code the earlier one adds); dotted arrows are hooks that make the
@@ -473,6 +496,36 @@ held ~85% (the bot only sends at good odds); the full bot 1-4 points under marke
 its runs (on Normal it sits ~4-5 over). See 04-balance.
 ---
 
+## P6: connect and polish
+
+Mehmet's call (2026-12-03): no new systems for a while; connect what exists and polish it. These rounds come from the
+connection audit in [03-connections.md](03-connections.md) section 3.5 (gaps G40-G50), which counts in the code how many
+systems read each system. Every round re-runs that count (the script is in R32's appendix), and the phase is done when
+no game module has fewer than three readers apart from tools (the play log, Why did I lose).
+
+**Rule for this phase**: a round may add rules, links, screens and data to existing systems; it may not add a new
+system (a new currency, a new building, a new mode, a new resource loop). R36's Successor reuses the rival's chapter-1
+code and counts as a hook, not a new system; if that feels too new, its fallback is to give the orphaned hooks to the
+Inquisition (R14) instead.
+
+| Round | What changes for the player |
+|---|---|
+| [R32](rounds/R32-one-dawn-one-board.md) | one Board for orders, bounties, commissions, favors and the Inquisition's contracts; one dawn page; a week strip |
+| [R33](rounds/R33-one-purse.md) | every currency gets sources and sinks outside its home; the black market converts all; abyssal trophies, delver gear and the tournament line finished; a Purse page |
+| [R34](rounds/R34-the-spokes-touch.md) | nemeses walk the map and raid the crypt; villages send Pit champions and crypt robbers; apprentices train in the Pit, hold the crypt and lead expeditions |
+| [R35](rounds/R35-a-minions-story.md) | every minion has a Story; bloodlines feed the garden, the Pit, the crypt and apprentices; kills count from every fight; one Shaping view |
+| [R36](rounds/R36-after-the-rival.md) | after the rival's war, a Successor (ended) or the ally in this cycle (spared) keeps the rival hooks alive |
+| [R37](rounds/R37-finish-the-cuts.md) | every "Not built" line decided: build, replace or drop and clean; a Codex lint |
+| [R38](rounds/R38-pacing-the-long-game.md) | an unlock map; the Workshop, phylactery and forms earlier; the abbey reachable; the bot plays New Game+ |
+| [R39](rounds/R39-fights-one-action-cant-skip.md) | second ranks, phase gates and initiative so late sieges, the Purge, the crypt and top boss rooms can't be skipped in one action |
+| [R40](rounds/R40-an-interface-for-forty-systems.md) | five homes (Valley, Army, Necropolis, Hero, Ledger), a drawn town map, the Codex by question, one vocabulary, a bug-hunt tool |
+| [R41](rounds/R41-second-balance-pass-and-playtest.md) | the second balance pass on the finished web, with Mehmet's play log if one exists |
+
+Suggested order: R32 and R33 first (they make every later link visible and spendable), then R34-R36 (the links), R37
+(cleanup), R38-R39 (pacing and fights), R40 (interface, once the screens stop moving), R41 last.
+
+---
+
 ## Ride-alongs
 
 Small fixes to bundle into the round named. Don't ship them alone.
@@ -492,6 +545,8 @@ Small fixes to bundle into the round named. Don't ship them alone.
 | Every new string gets Turkish, every new system a Codex page and a tip | every round |
 
 ## Parking lot
+
+**Frozen** (Mehmet, 2026-12-03: no new systems for a while). Kept for later; don't start one without asking him.
 
 Ideas worth keeping that are not yet a round:
 

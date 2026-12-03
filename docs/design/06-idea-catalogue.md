@@ -359,3 +359,24 @@ Kinds at a glance: a system with few **C** ideas is an island; a system with onl
 | RS2 | A | Four branches, each node tying two systems | R30 |
 | RS3 | A | Rift cartography | free |
 | RS4 | A | The Ledger's own pages | free |
+
+## Phase 6: connect and polish (from the 2026-12-03 audit)
+
+| ID | Kind | Idea | Where |
+|---|---|---|---|
+| CP1 | I | One contract Board for orders, bounties, commissions, favors and the Inquisition | R32 |
+| CP2 | I | One dawn page and a week strip | R32 |
+| CP3 | C | Every currency gets sources and sinks outside its home; the black market converts all | R33 |
+| CP4 | I | Abyssal trophies, delver gear, the tournament's heartforged line | R33 |
+| CP5 | C | Nemeses walk the map, lead crypt raids, become Pit champions, prey on villages | R34 |
+| CP6 | C | Villages send Pit champions and crypt robbers | R34 |
+| CP7 | C | Apprentices train in the Pit, hold the crypt, lead expeditions | R34 |
+| CP8 | C | A Story per minion; bloodlines feed the garden, Pit, crypt and apprentices | R35 |
+| CP9 | I | Kills count from the Pit, crypt, sieges and expeditions | R35 |
+| CP10 | C | A Successor or the spared ally keeps the rival hooks alive | R36 |
+| CP11 | I | Every "Not built" line built, replaced or dropped; a Codex lint | R37 |
+| CP12 | I | An unlock map; the late kit earlier; the bot plays New Game+ | R38 |
+| CP13 | I | Second ranks, phase gates and crypt initiative | R39 |
+| CP14 | I | Five homes, a drawn town map, the Codex by question, one vocabulary | R40 |
+| CP15 | I | A recurring real-browser bug hunt tool | R40 |
+| CP16 | I | The second balance pass with a human play log | R41 |
