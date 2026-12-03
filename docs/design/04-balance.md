@@ -32,6 +32,14 @@ North road is the hard one at tier 1-2. Without that pick (the bot now ignores t
 seed 7700, and with `"off":["inq"]` 80%, so the contracts themselves are within noise. Inquisition contracts: ~12
 posted a bot, 52-55% met; dread at day 100 47-49.
 
+**R33, the purse (#71)**, against main after #70 (seeds 7700/9100): market unchanged (87/87%, Tower 78.3/79.2; the
+market bot never spends the side currencies). Full 89/89% clears, Tower 84.5/85.8 (86.9/84.8 before), sieges held
+81%/81%, gold at day 100 13.5k (target 10-20k). Held at day 100: shards ~15, tokens ~14, essence ~15, spirits ~27, ore
+~9 of 10, salt ~3 of 6; spent outside home: shards 54% (lens and Shard temper), tokens all of the new ones (drills,
+converter), essence 22% (doors). A first run let the bot buy a Soul at every boss door: essence went to doors in place
+of sockets and wisps and the Tower fell 2 floors (83.8/83.9), so the bot now pays at the door only above 20 essence.
+Abyssal trophies and Delver pieces do not appear in 100 bot days (the bots reach Tower ~85, and seals go to brewing).
+
 **The global balance pass (R31, 2026-12-03)**: the current numbers. Baseline before it, with every round R1-R30 in:
 - market: 95/95% clears (E 91, D 96, C 96, B 96-97, A 90-93, S 96-97), Tower 81.5-83.4, Rift 20-21.
 - full: 93/93% (E 86-87, D 87-88, C 90-91, B 87-88, A 87-88, S 97-98), Tower 87.
