@@ -24,6 +24,14 @@ to each constant in `src/` and in `claude.md`; this page is the summary to read 
 
 ## 4.2 Latest measurements (2026-11-26, seeds 7700 and 9100, 40 bots x 100 days)
 
+**After the army cap (#66) and R32 (#70)**: the cap of 10 moved the baseline, so R32 was measured against main just
+before it (d3a2424). Market 87/87% clears, Tower 78.3/79.2 (identical with and without R32: the market bot never
+meets the Board's new rules). Full 90/89% before, 89/89% after; Tower 86.9/85.5 before, 86.9/84.8 after; sieges held
+82%/80% before. With the bot taking the Inquisition's North-road contract, sieges fell to 76%/75% (t1 59-64%): the
+North road is the hard one at tier 1-2. Without that pick (the bot now ignores the road contract) sieges are 79% on
+seed 7700, and with `"off":["inq"]` 80%, so the contracts themselves are within noise. Inquisition contracts: ~12
+posted a bot, 52-55% met; dread at day 100 47-49.
+
 **The global balance pass (R31, 2026-12-03)**: the current numbers. Baseline before it, with every round R1-R30 in:
 - market: 95/95% clears (E 91, D 96, C 96, B 96-97, A 90-93, S 96-97), Tower 81.5-83.4, Rift 20-21.
 - full: 93/93% (E 86-87, D 87-88, C 90-91, B 87-88, A 87-88, S 97-98), Tower 87.

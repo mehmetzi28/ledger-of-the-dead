@@ -509,7 +509,7 @@ function brewPolicy(B){   // keep one oil (the deepest open gate's weakness), in
   }
   function fightSiege(B){   // a siege is fought like rooms: the same decisions, raise the last wave's bodies, then dawn
     if(typeof siegeWallPick==='function'&&S.mode==='siege'){ siegeGuard(guardDefault()); wallPool().sort((x,y)=>y.lvl-x.lvl||y.atk-x.atk).slice(0,SIEGE_WALL).forEach(m=>siegeWallPick(m.uid)); }   // guard the highest-level building, send the 2 strongest from the Reserve
-    if(typeof siegeRoadPick==='function'&&S.mode==='siege') siegeRoadPick(B.siege||(B.full&&!B.off.inq&&S.board&&(S.board.inq||[]).some(c=>c.k==='road')&&siegeTier()<=2?'north':bl('ossuary')>=3||siegeTier()<2?'grave':'river'));   /* R32: the full bot takes the Inquisition's North road contract when the siege is low (its odds are best there) */   /* R14: the Graveyard at tier 1 or with the Ossuary at 3+, else the River gate; "siege":"north" probes a wall */
+    if(typeof siegeRoadPick==='function'&&S.mode==='siege') siegeRoadPick(B.siege||(bl('ossuary')>=3||siegeTier()<2?'grave':'river'));   /* R32: the full bot takes the Inquisition's North road contract when the siege is low (its odds are best there) */   /* R14: the Graveyard at tier 1 or with the Ossuary at 3+, else the River gate; "siege":"north" probes a wall */
     if(!beginSiege()) return; let guard=0; const st=S.run.tier||1, w0=T_('siegeWins'), pg=!!S.run.purge;
     while(guard++<2000){
       if(S.mode==='battle'){ act(decide(B)); continue; }
