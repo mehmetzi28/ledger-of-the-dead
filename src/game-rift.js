@@ -158,7 +158,7 @@ const RB_POW={
 const RB_IDS=Object.keys(RB_POW);
 const rbPct=x=>Math.round(x*1000)/10;
 const inRift=()=>!!(S&&S.run&&S.run.rift);
-const rbK=()=>inRift()?1:RB_OUT;
+const rbK=()=>inRift()?1:rsRbOut();   /* Shard Lenses (game-purse.js) */
 function rbD(p){ if(!S||!S.equip) return 0; let d=0; for(const sl of GEAR_SLOTS){ const it=S.equip[sl]; if(it&&it.rb&&it.rb.p===p&&it.rb.d>d) d=it.rb.d; } return d; }   // the deepest worn piece of a power
 const rbDesc=it=>RB_POW[it.rb.p].desc(it.rb.d)+(RB_OUT<1&&it.rb.p!=='descent'&&it.rb.p!=='first'&&it.rb.p!=='lungs'?' Outside the Rift: '+Math.round(RB_OUT*100)+'%.':'');
 // the powers (each hook is read where its system lives)

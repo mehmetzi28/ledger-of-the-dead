@@ -98,6 +98,8 @@ function crSim(rooms,party,watch,seed){   // room by room; returns {won (you hel
       else if(k==='snare'){ big.root=2; lines.push([ri,'A bone snare roots '+big.n+'.']); }
       else if(k==='mirror'){ big.mir=1; lines.push([ri,'The Mirror of Names turns '+big.n+' against its own.']); }
       for(const u of A) if(u.hp<=0&&!fallen.includes(u)){ fallen.push(u); lines.push([ri,u.n+' falls.']); } }
+    if(psDvTrap()&&traps.some(k=>k==='spikes'||k==='ceiling')){ const A=alive(); for(const k of traps){ if(k==='spikes'&&A[0]) A[0].hp=Math.max(0,A[0].hp-Math.round(A[0].maxHp*.15*psDvTrap())); if(k==='ceiling') A.forEach(u=>{ u.hp=Math.max(0,u.hp-Math.round(u.maxHp*.25*psDvTrap())); }); }   /* the Delver pieces: the traps fire again at half */
+      lines.push([ri,'The traps catch them a second time.']); for(const u of A) if(u.hp<=0&&!fallen.includes(u)){ fallen.push(u); lines.push([ri,u.n+' falls.']); } }
     if(R.t==='shrine'&&shrineK){ const ex=alive().some(u=>u.exo); if(ex) lines.push([ri,'An exorcist silences the shrine.']); else { alive().forEach(u=>{ u.hp=Math.max(1,u.hp-Math.round(u.hp*CR_SHRINE*shrineK)); }); lines.push([ri,'The shrine\'s spirits haunt them ('+shrineK+' kinds).']); } }
     if(!posts.length) continue;
     const vault=R.t==='vault', stair=R.t==='stair';
@@ -139,6 +141,7 @@ function crRepelled(C,L,band,res){
   const share=(C.share||.1)/.1, rk=topGate(), g=Math.round((40+softLv(S.player.lvl)*12)*(1+rk)*CR_BAND[band].pow*share*ngpReward()); S.gold+=g; L.gold=g;
   const tro={}; for(const u of res.fallen){ const k=TROPHY[u.kind]?u.kind:null; if(k) tro[k]=(tro[k]||0)+1; } S.trophies=S.trophies||{}; for(const k in tro) S.trophies[k]=(S.trophies[k]||0)+tro[k]; L.tro=Object.values(tro).reduce((a,b)=>a+b,0);
   if(band==='delvers'){ for(const u of res.fallen){ const k='d:'+u.n.split(' the ').pop(); if(TROPHY[k]) S.trophies[k]=(S.trophies[k]||0)+1; } }
+  psRepelled(L,band,res);   /* the purse (game-purse.js) */
   { const role=res.fallen.length?res.fallen[0].role:'vanguard', it=addItem(pickRow(tableFor(rk,role==='hexer'?'striker':role,band==='delvers',true))); if(it){ L.item=ITEM[it.id].name; } }
   const best=res.fallen.slice().sort((a,b)=>b.atk*2+b.maxHp/4-(a.atk*2+a.maxHp/4))[0];
   if(best&&reserveRoom()&&dayHash(L.day,0x41e)%100<CR_RISE*100){ const I=pitKindInfo(best.kind);
@@ -151,7 +154,7 @@ function crRobbed(C,L,band,res){
   const take=Math.round((S.gold||0)*(C.share||.1)*(.5+(dayHash(L.day,0x9a3)%51)/100)); S.gold=Math.max(0,S.gold-take); L.lost=take;
   const withT=C.rooms.map((R,i)=>[i,R]).filter(([,R])=>R.tr.length); if(withT.length){ const [i,R]=withT[dayHash(L.day,0x3b5)%withT.length]; L.broke=CR_TRAP[R.tr.pop()].name; }
 }
-function crLine(L){ const B=CR_BAND[L.band]; if(L.won) return B.name+' came in the night and were repelled: +'+(L.gold||0)+' gold'+(L.tro?', '+L.tro+' troph'+(L.tro>1?'ies':'y'):'')+(L.item?', '+L.item:'')+(L.body?', and '+L.body+' rises in your Reserve':'')+'.';
+function crLine(L){ const B=CR_BAND[L.band]; if(L.won) return B.name+' came in the night and were repelled: +'+(L.gold||0)+' gold'+(L.tro?', '+L.tro+' troph'+(L.tro>1?'ies':'y'):'')+(L.item?', '+L.item:'')+(L.body?', and '+L.body+' rises in your Reserve':'')+'.'+(L.ps?' The purse: '+L.ps+'.':'');
   return B.name+' got into your treasure room: '+(L.stole?L.stole+' was carried off':'-'+(L.lost||0)+' gold')+(L.broke?'; your '+L.broke+' is broken':'')+'.'; }
 // ----- standing watch (PR B)
 function crWatchWhy(){ if(!cryptOpen()) return 'Needs the Crypt.'; if(S.mode!=='town') return 'Only in town.'; if(!crTonight()) return 'No one is coming tonight.'; if(S.crypt.watch===S.day) return 'You stand watch tonight.'; if(S.watches<1) return 'Needs a watch.'; return ''; }

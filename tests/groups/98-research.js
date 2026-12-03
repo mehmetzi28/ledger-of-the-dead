@@ -14,9 +14,9 @@ test('Research points: study at the Library (a watch), Ledgered pages, torn page
 test('Tiers: tier 1 is open, a higher tier needs two of the tier below in its branch; costs; capstones give titles; The Whole Book',()=>{
   fresh(20); S.mode='town'; S.rp=1000; ok(rsWhy('wind').includes('tier 1')); ok(rsLearn('clean')); ok(rsWhy('wind').includes('tier 1')); ok(rsLearn('sinew')); ok(!rsWhy('wind')); ok(rsLearn('wind')); eq(S.rp,1000-10-15-20);
   ok(rsWhy('clean').includes('Already')); ok(rsWhy('perfect').includes('tier 3')); ok(rsWhy('manalines')==='','another branch is open'); S.rp=5; ok(rsWhy('manalines').includes('points'));
-  S.rp=1e4; for(const id of RS_IDS.slice().sort((a,b)=>RS_NODE[a].t-RS_NODE[b].t)) rsLearn(id); ok(RS_IDS.every(rsHas),'every node'); eq(T_('rsAll'),1); eq(T_('rsCap_anatomy'),1);
+  S.rp=1e4; S.rift={best:0,shards:100}; pitSt().tok=100; S.essence=100; vilAll().salt=6; for(const id of RS_IDS.slice().sort((a,b)=>RS_NODE[a].t-RS_NODE[b].t)) rsLearn(id); ok(RS_IDS.every(rsHas),'every node'); eq(T_('rsAll'),1); eq(T_('rsCap_anatomy'),1);
   checkTitles(); ok(S.ti.got.rs_anatomy&&S.ti.got.rs_occult&&S.ti.got.rs_logistics&&S.ti.got.rs_warfare&&S.ti.got.rs_all,'five titles');
-  eq(RS_IDS.length,28); for(const br in RS_BR){ eq(RS_IDS.filter(id=>RS_NODE[id].br===br).length,7); eq(RS_IDS.filter(id=>RS_NODE[id].br===br&&RS_NODE[id].cap).length,1); } for(const id of RS_IDS) eq(RS_NODE[id].ties.length,2,id+' ties two systems');
+  eq(RS_IDS.length,32); const BRN={anatomy:8,occult:9,logistics:8,warfare:7}; for(const br in RS_BR){ eq(RS_IDS.filter(id=>RS_NODE[id].br===br).length,BRN[br]);   /* R33 added four nodes at tier 2 */ eq(RS_IDS.filter(id=>RS_NODE[id].br===br&&RS_NODE[id].cap).length,1); } for(const id of RS_IDS) eq(RS_NODE[id].ties.length,2,id+' ties two systems');
 });
 test('Each node does what it says',()=>{
   fresh(30); S.mode='town'; const P=S.player;
@@ -40,7 +40,7 @@ test('New Game+ keeps research and points; the save cleans it; the page, the Cod
   S.research={clean:1}; const keep={}; rsKeep(keep); eq(keep.rp,7); eq(keep.research.clean,1);
   S.mode='town'; S.build=Object.assign({},S.build,{library:1}); S.watches=1; ui.tab='skills'; const h=renderAll('rs'); ok(h.includes('Research')&&h.includes('data-a="rslearn"')&&h.includes('data-a="rsstudy"')&&h.includes('Clean Cuts')&&h.includes('Ties'),'the page');
   const c=cdx('research'); ok(c.includes('Anatomy')&&c.includes('Undying Legion')&&c.includes('Research points'),'codex');
-  for(const x of ['Research','Anatomy','Clean Cuts','The Perfect Dead','+3% raise chance on every body.','Ties Raising and Corpse conditions.','Research · 10','Needs 2 nodes of tier 1 in Anatomy.','Study at the Library (a watch, +3 points)','The Whole Book','Research every node of the tree.','7 points · 1/28 nodes']) ok(tr(x)!==x,'Turkish: '+x);
+  for(const x of ['Research','Anatomy','Clean Cuts','The Perfect Dead','+3% raise chance on every body.','Ties Raising and Corpse conditions.','Research · 10','Needs 2 nodes of tier 1 in Anatomy.','Study at the Library (a watch, +3 points)','The Whole Book','Research every node of the tree.','7 points · 1/32 nodes']) ok(tr(x)!==x,'Turkish: '+x);
   invariants('rs ui');
 });
 })();

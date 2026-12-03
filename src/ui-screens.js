@@ -1,4 +1,4 @@
-const LEDGER=[['lore','Lore'],['codex','Codex'],['bes','Bestiary'],['hist','History'],['rec','Records'],['mem','Memorial'],['play','How I play'],['help','How to play']];   // the Ledger tab's pages
+const LEDGER=[['lore','Lore'],['codex','Codex'],['bes','Bestiary'],['hist','History'],['rec','Records'],['mem','Memorial'],['purse','Purse'],['play','How I play'],['help','How to play']];   // the Ledger tab's pages
 function spendStrip(){   // on narrow screens the stats sit far below: offer the + buttons up here while points are waiting
   const P=S.player; if(P.pts<=0&&!(P.sp>0)) return '';
   return '<div class="spend-strip">'+(P.pts>0?'<span>'+P.pts+' point'+(P.pts>1?'s':'')+' to spend:</span>'+[['strength','Strength'],['constitution','Constitution'],['intelligence','Intelligence'],['will','Will']].map(([k,n])=>'<button class="btn small" data-a="alloc" data-k="'+k+'" aria-label="Add a point to '+n+'">+ '+n+'</button>').join(''):'')
@@ -29,6 +29,7 @@ function townHTML(){
   if(ui.tab==='hist') return h+histHTML();
   if(ui.tab==='rec') return h+recordsHTML()+deathLedgerHTML();
   if(ui.tab==='mem') return h+memorialHTML();
+  if(ui.tab==='purse') return h+purseHTML();   /* R33 (ui-panels.js) */
   if(ui.tab==='play') return h+playHTML();
   if(ui.tab==='lore') return h+loreHTML();
   if(ui.tab==='codex') return h+codexHTML();
@@ -633,7 +634,7 @@ function charmsHTML(){   // the charm pouch and the bench where they are made (t
   if(!kinds.length) return h+'<p class="q-note">Know a kind in the bestiary (and keep its trophies) to make its charm.</p></section>';
   h+='<div class="ch-list">'+kinds.slice(0,ui.chAll?999:8).map(n=>{ const w=craftWhy(n), k=KIT_OF[n];
     return '<div class="mrow"><span class="mr-name"><b>'+KITS[k].name+' charm</b> <span class="dim">'+n+' &middot; '+((S.trophies||{})[charmKey(n)]||0)+'/'+CHARM_TROPHIES+' trophies</span></span><span class="u-sub">'+echoTxt(k)+'</span>'
-     +'<span class="mr-acts"><button class="btn small" data-a="craftc" data-k="'+n+'"'+(w?' disabled title="'+w+'"':'')+'>Make &middot; '+charmCost(n)+' gold</button></span></div>'; }).join('')+'</div>';
+     +'<span class="mr-acts"><button class="btn small" data-a="craftc" data-k="'+n+'"'+(w?' disabled title="'+w+'"':'')+'>Make &middot; '+charmCost(n)+' gold</button>'+psCharmBtn(n)+'</span></div>'; }).join('')+'</div>';
   if(kinds.length>8) h+='<div class="btns"><button class="linkbtn" data-a="chall">'+(ui.chAll?'Show fewer':'Show all '+kinds.length)+'</button></div>';
   return h+'</section>';
 }

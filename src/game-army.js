@@ -13,16 +13,17 @@ const charmName=c=>c&&KITS[c.k]?KITS[c.k].name+' charm':'';
 function charmKinds(){   // every kind a charm can be made from: it has a kit and a trophy
   return Object.keys(KIT_OF).filter(n=>charmKey(n));
 }
-function craftWhy(name){   // why a charm cannot be crafted now, or '' when it can
+function craftWhy(name,pp){   // why a charm cannot be crafted now, or '' when it can; pp: pay with construct parts (game-purse.js)
   if(!KIT_OF[name]||!charmKey(name)) return 'No charm comes from it.';
   if(!charmKnown(name)) return 'Know the kind first ('+masteryRungs(name).find(x=>x.t.id==='known').at+' kills).';
-  const n=(S.trophies||{})[charmKey(name)]||0; if(n<CHARM_TROPHIES) return 'Needs '+CHARM_TROPHIES+' trophies ('+n+').';
+  const n=(S.trophies||{})[charmKey(name)]||0, need=pp?psCharmTro(name):CHARM_TROPHIES; if(pp&&!psCharmParts(name)) return 'No parts of this kind.'; if(n<need) return 'Needs '+need+' trophies ('+n+').';
   if(S.gold<charmCost(name)) return 'Needs '+charmCost(name)+' gold.';
   return '';
 }
-function craftCharm(name){
-  if(S.mode!=='town'||craftWhy(name)) return false; const k=charmKey(name);
-  S.trophies[k]-=CHARM_TROPHIES; if(!S.trophies[k]) delete S.trophies[k]; S.gold-=charmCost(name);
+function craftCharm(name,pp){
+  if(S.mode!=='town'||craftWhy(name,pp)) return false; const k=charmKey(name), need=pp?psCharmTro(name):CHARM_TROPHIES;
+  if(pp){ for(let i=psCharmParts(name);i>0;i--) usePart(name); tally('psCharm'); }
+  if(need){ S.trophies[k]-=need; if(!S.trophies[k]) delete S.trophies[k]; } S.gold-=charmCost(name);
   S.charms=Array.isArray(S.charms)?S.charms:[]; const c={k:KIT_OF[name],src:name}; S.charms.push(c); tally('charms'); tally('chK_'+c.k); return c;
 }
 function giveCharm(uid,i){   // a charm from the pouch onto a minion (its old charm goes back)

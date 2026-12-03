@@ -1711,7 +1711,7 @@ const towerStarts=()=>{ const a=[1]; for(let k=1;k*10<=S.tower.best;k++) a.push(
 function towerBossLoot(f,r){
   if(f>100){   // the endless climb: every abyssal warden pays gold and a legendary
     const g=40*f, pool=Object.values(ITEM).filter(d=>!d.uq&&d.tier===4&&d.set!==ABBEY); r.gold=(r.gold||0)+g; r.loot.push(pick(pool).id);
-    r.events.push({m:'The abyssal warden of floor '+f+' leaves '+g+' gold and a legendary behind.',c:'ok'}); return;
+    r.events.push({m:'The abyssal warden of floor '+f+' leaves '+g+' gold and a legendary behind.',c:'ok'}); psAbyssDrop(f,r); return;   /* abyssal trophies (game-purse.js) */
   }
   for(const id of TW_IDS[f]||[]){
     const first=!S.tower.got[id];
@@ -2048,7 +2048,7 @@ function normalizeSave(src){
   { const c=g.player.cmd; if(!hadCmd||!(obj(c)&&c.a>=0&&c.h>=0&&isFinite(c.a)&&isFinite(c.h))) g.player.cmd=cmdPow(Array.isArray(g.army)?g.army:[]); else g.player.cmd={a:Math.round(c.a),h:Math.round(c.h)}; }   // Command: an old or damaged save measures its army again
   const okB=b=>obj(b)&&BOUNTIES[b.id]&&typeof b.n==='number'&&typeof b.base==='number'&&obj(b.rw)&&typeof b.claimed==='boolean';
   g.bounty=(obj(g.bounty)&&typeof g.bounty.day==='number'&&Array.isArray(g.bounty.list)&&g.bounty.list.every(okB))?g.bounty:null;
-  memorialFix(g); nemFix(g); modesFix(g); codeFix(g); inscFix(g); collFix(g); cosFix(g); lostFix(g); mapFix(g); vilFix(g); phylFix(P); consFix(g); lineFix(g); gardenFix(g); heirFix(g); wxFix(g); spiritFix(g); spellFix(g); pitFix(g); scarFix(g); cryptFix(g); rsFix(g); loadoutsFix(g); boardFix(g); rivalFix(g); g.ally=allyFix(g.ally); trialsFix(g); bondsFix(g); chainsFix(g);
+  memorialFix(g); nemFix(g); modesFix(g); codeFix(g); inscFix(g); collFix(g); cosFix(g); lostFix(g); mapFix(g); vilFix(g); phylFix(P); consFix(g); lineFix(g); gardenFix(g); heirFix(g); wxFix(g); spiritFix(g); spellFix(g); pitFix(g); scarFix(g); cryptFix(g); rsFix(g); loadoutsFix(g); boardFix(g); purseFix(g); rivalFix(g); g.ally=allyFix(g.ally); trialsFix(g); bondsFix(g); chainsFix(g);
   return g;
 }
 function validSave(g){ return !!normalizeSave(g); }
@@ -4454,7 +4454,7 @@ function bossChip2(e){   // state chips for masters and wardens
   return h+hungerChip(e);
 }
 // ===== FAITH: see game-pantheon.js (R8) =====
-const xb=k=>titleB(k)+(k==='goldp'?titleColB():0)+setB(k)+usetB(k)+faithB(k)+skB(k)+heirB(k)+wispB(k)+scarB(k)+rsB(k);   /* research (game-research.js) */   /* scars (game-scars.js) */   /* wisps (game-spirit.js); the heir and the Mentor (game-appr.js) */   // the worn title, the title collection (gold only), gate sets, unique sets, faith and the small passive skills
+const xb=k=>titleB(k)+(k==='goldp'?titleColB():0)+setB(k)+usetB(k)+faithB(k)+skB(k)+heirB(k)+wispB(k)+scarB(k)+rsB(k)+purseB(k);   /* abyssal lines and Delver pieces (game-purse.js) */   /* research (game-research.js) */   /* scars (game-scars.js) */   /* wisps (game-spirit.js); the heir and the Mentor (game-appr.js) */   // the worn title, the title collection (gold only), gate sets, unique sets, faith and the small passive skills
 
 // ===== SKILL UPGRADES =====
 // At rank 3 each skill offers a choice of two upgrades. Forgetting your skills lets you choose again.
@@ -5336,10 +5336,10 @@ const TEMPER_GOLD=150, TEMPER_STEP=.25, TEMPER_GROW=1.5;   // TEMPER_GOLD 60->15
 const rollMax=(it,k)=>Math.max(1,Math.round(ROLL_KEYS[k]*TM[ITEM[it.id].set]));   // rollLine's best roll
 const temperCost=it=>{ const d=ITEM[it.id]; return Math.round(TEMPER_GOLD*(d.tier+1)*(1+.5*d.set)*Math.pow(TEMPER_GROW,it.tp||0)*temperK()); };   /* Bonewright (game-town2.js) */
 function temperTo(it,i){ const l=it&&!ITEM[it.id].uq&&it.ro&&it.ro[i]; if(!l) return null; const mx=rollMax(it,l[0]); return l[1]>=mx?null:Math.min(mx,l[1]+Math.max(1,Math.ceil((mx-l[1])*Math.min(1,TEMPER_STEP*temperStep())))); }
-function temper(u,i){
+function temper(u,i,pay){   // pay: 'g' gold (the default), 's' Rift Shards, 'o' ore (game-purse.js)
   const it=findItem(u); if(!it||S.mode!=='town'||!workOpen()) return false;
-  const v=temperTo(it,i), c=temperCost(it); if(v==null||S.gold<c) return false;
-  S.gold-=c; vitals(()=>{ const r=it.ro.slice(); r[i]=[r[i][0],v]; it.ro=r; }); it.tp=(it.tp||0)+1; tally('tempered'); sfx('level'); return true;
+  const v=temperTo(it,i), c=psTemperPay(it,temperCost(it),pay); if(v==null||c<0||S.gold<c) return false;
+  if(pay==='s'||pay==='o') psTemperSpend(it,pay); S.gold-=c; vitals(()=>{ const r=it.ro.slice(); r[i]=[r[i][0],v]; it.ro=r; }); it.tp=(it.tp||0)+1; tally('tempered'); sfx('level'); return true;
 }
 // ===== AWAKENING =====
 // Uniques take no bonus lines, so reforging, enchanting and tempering pass them by, and late gold had nothing left to buy that made you
@@ -6735,10 +6735,11 @@ function expHome(x){   // bank the spoils and bring everyone back
   const sp=x.sp||{}, t=x.t, di=tDi(t); let items=0, full=0;
   if(sp.g) S.gold+=sp.g; if(sp.dust) S.dust=(S.dust||0)+sp.dust; for(const k in sp.tro||{}) S.trophies[k]=(S.trophies[k]||0)+sp.tro[k];
   for(const id of sp.items||[]) if(addItem(id)) items++; else full++;
+  const ore=psOrchard(x);   /* the Iron Orchard's ore (game-purse.js) */
   const nw=x.won||0; if(nw) x.units.forEach(m=>minionXp(m,Math.round(mneed(m.lvl)*RAID_XP*nw*(t.k==='scav'?EXP_SCAV_XP:1))));
   else x.units.forEach(m=>minionXp(m,Math.round(mneed(m.lvl)*RAID_XP*.25)));
   const won=nw>0; if(won){ tally('raidWins'); tally('exp_'+t.k); if(!x.lostN){ tally('expClean'); if((x.night||1)>=2) tally('expLong'); } if(di<=1&&t.k!=='scav') dread(DREAD_RAID); }
-  const tro=Object.values(sp.tro||{}).reduce((a,b)=>a+b,0), got=[sp.g?'+'+sp.g+' gold':'',sp.dust?'+'+sp.dust+' bone dust':'',tro?tro+' troph'+(tro>1?'ies':'y'):'',items?items+' piece'+(items>1?'s':'')+' of gear':''].filter(Boolean).join(', ');
+  const tro=Object.values(sp.tro||{}).reduce((a,b)=>a+b,0), got=[sp.g?'+'+sp.g+' gold':'',sp.dust?'+'+sp.dust+' bone dust':'',tro?tro+' troph'+(tro>1?'ies':'y'):'',items?items+' piece'+(items>1?'s':'')+' of gear':'',ore?ore+' ore':''].filter(Boolean).join(', ');
   let msg=x.units[0].nick+' is back from '+tName(t)+(won?': '+(got||'nothing worth carrying'):' with nothing')+(full?' ('+full+' left behind: your bag is full)':'')+'.';
   msg+=homeLine(x.units.map(m=>placeMinion(m,Array.isArray(x.res)&&x.res.includes(m.uid)))); notify(msg,won?'ok':'bad');
   const lostN=x.lostN||0; S.raidLog=[{day:S.day,di:t.di,won,nick:x.units[0].nick,lost:lostN,k:t.k,nights:x.night||1}].concat(S.raidLog||[]).slice(0,RAID_LOG);
@@ -7155,7 +7156,7 @@ const RB_POW={
 const RB_IDS=Object.keys(RB_POW);
 const rbPct=x=>Math.round(x*1000)/10;
 const inRift=()=>!!(S&&S.run&&S.run.rift);
-const rbK=()=>inRift()?1:RB_OUT;
+const rbK=()=>inRift()?1:rsRbOut();   /* Shard Lenses (game-purse.js) */
 function rbD(p){ if(!S||!S.equip) return 0; let d=0; for(const sl of GEAR_SLOTS){ const it=S.equip[sl]; if(it&&it.rb&&it.rb.p===p&&it.rb.d>d) d=it.rb.d; } return d; }   // the deepest worn piece of a power
 const rbDesc=it=>RB_POW[it.rb.p].desc(it.rb.d)+(RB_OUT<1&&it.rb.p!=='descent'&&it.rb.p!=='first'&&it.rb.p!=='lungs'?' Outside the Rift: '+Math.round(RB_OUT*100)+'%.':'');
 // the powers (each hook is read where its system lives)
@@ -7554,16 +7555,17 @@ const charmName=c=>c&&KITS[c.k]?KITS[c.k].name+' charm':'';
 function charmKinds(){   // every kind a charm can be made from: it has a kit and a trophy
   return Object.keys(KIT_OF).filter(n=>charmKey(n));
 }
-function craftWhy(name){   // why a charm cannot be crafted now, or '' when it can
+function craftWhy(name,pp){   // why a charm cannot be crafted now, or '' when it can; pp: pay with construct parts (game-purse.js)
   if(!KIT_OF[name]||!charmKey(name)) return 'No charm comes from it.';
   if(!charmKnown(name)) return 'Know the kind first ('+masteryRungs(name).find(x=>x.t.id==='known').at+' kills).';
-  const n=(S.trophies||{})[charmKey(name)]||0; if(n<CHARM_TROPHIES) return 'Needs '+CHARM_TROPHIES+' trophies ('+n+').';
+  const n=(S.trophies||{})[charmKey(name)]||0, need=pp?psCharmTro(name):CHARM_TROPHIES; if(pp&&!psCharmParts(name)) return 'No parts of this kind.'; if(n<need) return 'Needs '+need+' trophies ('+n+').';
   if(S.gold<charmCost(name)) return 'Needs '+charmCost(name)+' gold.';
   return '';
 }
-function craftCharm(name){
-  if(S.mode!=='town'||craftWhy(name)) return false; const k=charmKey(name);
-  S.trophies[k]-=CHARM_TROPHIES; if(!S.trophies[k]) delete S.trophies[k]; S.gold-=charmCost(name);
+function craftCharm(name,pp){
+  if(S.mode!=='town'||craftWhy(name,pp)) return false; const k=charmKey(name), need=pp?psCharmTro(name):CHARM_TROPHIES;
+  if(pp){ for(let i=psCharmParts(name);i>0;i--) usePart(name); tally('psCharm'); }
+  if(need){ S.trophies[k]-=need; if(!S.trophies[k]) delete S.trophies[k]; } S.gold-=charmCost(name);
   S.charms=Array.isArray(S.charms)?S.charms:[]; const c={k:KIT_OF[name],src:name}; S.charms.push(c); tally('charms'); tally('chK_'+c.k); return c;
 }
 function giveCharm(uid,i){   // a charm from the pouch onto a minion (its old charm goes back)
@@ -7781,7 +7783,7 @@ function nemHurt(e){   // hurtFoe: an arch-nemesis eats its stolen trait for a s
 }
 function nemSlain(e,r){   // checkDeaths, after the kill's loot: trophies, the boss table's roll, the Avenged body and the headstones
   if(!e.nem) return; const n=nemById(e.nem); if(!n) return;
-  S.nem=S.nem.filter(x=>x!==n); tally('nemSlain'); if(S.day-n.born>=NEM_OLD) tally('nemOld');
+  S.nem=S.nem.filter(x=>x!==n); tally('nemSlain'); psNemesis(n);   /* the purse (game-purse.js) */ if(S.day-n.born>=NEM_OLD) tally('nemOld');
   const key=trophyKey(e); if(TROPHY[key]){ r.troph=r.troph||{}; r.troph[key]=(r.troph[key]||0)+NEM_TRO; }
   r.loot.push(pickRow(tableFor(e.rankI,e.role,true,false)));
   e.avg=n.tr||'+';   // corpseOf: the body rises Avenged, with the stolen trait
@@ -8398,7 +8400,7 @@ function mapSeen(id){   // known on the map: the start, an open gate, the Tower 
   if(n.k==='gate'&&!gateLocked(n.g)) return true; if(n.k==='tower'&&towerOpen()) return true;
   const clr=S.ti&&S.ti.clr||{}; return VALLEY_ADJ[id].some(([v])=>VALLEY_NODES[v].k==='gate'&&clr[VALLEY_NODES[v].g]);
 }
-const tripSteps=id=>{ if(!MAP_ON) return 0; const d=mapDist(mapPos(),id); return (d>=2&&S.map&&S.map.ford===S.day?d-1:d)+wxLong(d); };   /* snow and the Long Dark (game-wx.js) */
+const tripSteps=id=>{ if(!MAP_ON) return 0; const d=mapDist(mapPos(),id); return Math.max(0,(d>=2&&S.map&&S.map.ford===S.day?d-1:d)+wxLong(d)-(d>=1?rsSalted(id):0)); };   /* Salted Roads (game-purse.js) */   /* snow and the Long Dark (game-wx.js) */
 const mapStep=()=>MAP_STEP+wxStep()+rsStep();   /* Road Maps (game-research.js) */   // High Sun: a watch walks a step more   /* the ferryman's boat: a step less on every longer walk today (game-roads.js) */
 function mapCan(id,need){   // can you walk there and still have `need` watches (1 for a run, 0 for a site)?
   if(!MAP_ON) return true; if(!VALLEY_NODES[id]||!mapSeen(id)) return false; const w=Math.floor((((S.map&&S.map.st)||0)+tripSteps(id))/mapStep());
@@ -9382,9 +9384,10 @@ function consBreak(m,r){   // the shatter roll, Ironman's loss, a fever: a const
 }
 const consRepairCost=m=>{ if(hasSpec('workshop',5,'b')) return {g:0,d:0}; const t=(m.rankI|0)+1, h=bl('workshop')>=2?.5:1; return {g:Math.round(CONS_REPAIR_G*t*h),d:Math.round(CONS_REPAIR_D*t*h)}; };
 const consRepairReady=m=>!!m&&m.broken!=null&&(hasSpec('workshop',5,'b')||m.broken<S.day);
-function repairCons(uid){
-  const m=(S.broken||[]).find(x=>x.uid===uid); if(!m||S.mode!=='town'||!consRepairReady(m)) return false; const c=consRepairCost(m); if(S.gold<c.g||(S.dust||0)<c.d) return false;
+function repairCons(uid,ore){   // ore: plates, a lump of ore in place of the gold (game-purse.js)
+  const m=(S.broken||[]).find(x=>x.uid===uid); if(!m||S.mode!=='town'||!consRepairReady(m)) return false; const c=Object.assign({},consRepairCost(m)); if(ore){ if(!psPlateCan(m)) return false; c.g=0; } if(S.gold<c.g||(S.dust||0)<c.d) return false;
   const toArmy=armyUsed()<slots(); if(!toArmy&&!reserveRoom()) return false;
+  if(ore){ S.map.ore-=PS_PLATE; if(!S.map.ore) delete S.map.ore; tally('psPlates'); tally('psOreOut',PS_PLATE); }
   S.gold-=c.g; S.dust=(S.dust||0)-c.d; S.broken=S.broken.filter(x=>x!==m); delete m.broken; syncMinion(m); m.hp=m.maxHp; if(toArmy) S.army.push(m); else S.reserve.push(m); tally('repairs'); return true;
 }
 function replacePart(uid,slot,k){   // a new part in one slot; the old one is lost
@@ -9495,7 +9498,7 @@ function fertCan(p,k){
   if(k==='salt') return (f.salt|0)<GARDEN_SALT_MAX&&(S.salts||0)>0;
   if(k==='blood') return !f.blood&&menderTrophies().reduce((a,x)=>a+(S.trophies[x]|0),0)>=GARDEN_BLOOD;
   if(k==='moon') return !f.moon&&omen()==='paletide';
-  return false;
+  return psFertCan(p,k);   /* essence and grain-salt (game-purse.js) */
 }
 function fertilize(i,k){
   const p=gardenL()[i]; if(!fertCan(p,k)) return false; p.f=p.f||{};
@@ -9503,6 +9506,7 @@ function fertilize(i,k){
   if(k==='salt'){ S.salts--; p.f.salt=(p.f.salt|0)+1; }
   if(k==='blood'){ let n=GARDEN_BLOOD; for(const x of menderTrophies().sort((a,b)=>S.trophies[b]-S.trophies[a])){ const t=Math.min(n,S.trophies[x]); S.trophies[x]-=t; n-=t; if(!S.trophies[x]) delete S.trophies[x]; if(!n) break; } p.f.blood=1; }
   if(k==='moon') p.f.moon=1;
+  psFert(p,k);
   tally('fertilized'); return true;
 }
 const graftOpts=p=>!p?[]:Object.keys(S.trophies||{}).filter(k=>!k.startsWith('b:')&&(S.trophies[k]|0)>=GRAFT_TRO).map(k=>k.replace(/^t:/,'')).filter((n,i,a)=>a.indexOf(n)===i&&KIT_OF[n]&&n!==p.c.base&&kindInfo(n));
@@ -9930,7 +9934,7 @@ const spiritBoss=n=>bossKind(n);
 const spiritKit=n=>spiritBoss(n)?null:(KIT_OF[n]||null);
 const spiritOk=n=>!!n&&(spiritBoss(n)||!!KIT_OF[n]);
 const spiritName=n=>(spiritBoss(n)?'':'')+n;
-const lanternCap=()=>LANTERN+(bl('altar')>=LANTERN_ALT_LV?LANTERN_ALT:0);
+const lanternCap=()=>LANTERN+(bl('altar')>=LANTERN_ALT_LV?LANTERN_ALT:0)+rsLantern();   /* Essence Wells (game-purse.js) */
 const spiritTier=r=>Math.max(0,Math.min(DUNGEONS.length-1,(r&&r.di)|0));
 // ----- spirits from failed raises (tryRaise)
 function spiritCh(c){ return Math.min(1,(c.boss?1:c.elite?SPIRIT_CH_ELITE:SPIRIT_CH)+soV('spk')); }
@@ -9950,7 +9954,8 @@ function spiritBank(r,res){
   if(L.length){ if(fell&&faithOf()!=='vesh') out.push('Your lantern went out when you fell: '+L.length+' spirit'+(L.length>1?'s':'')+' lost.');
     else { S.spirits=S.spirits||{}; for(const k of L) S.spirits[k]=(S.spirits[k]||0)+1; out.push(L.length+' spirit'+(L.length>1?'s':'')+' banked in the Spirit Ledger'+(fell?' (Vesh kept the lantern lit)':'')+'.'); } }
   r.lantern=[];
-  const n=fell?0:(r.souls|0);
+  { const e=psSpellsKept(r,fell); if(e) out.push('Your spirit spells went unspent: +'+e+' Soul Essence.'); }   /* the purse (game-purse.js) */
+  const n=fell?psFellSouls(r):(r.souls|0);   /* the Choir's rank 5 keeps half a fallen run's Souls */
   if(n>0){ const b=(S.soulB|0)+n*(faithOf()==='choir'?2:1), e=Math.floor(b/ESS_SOULS); S.soulB=b%ESS_SOULS; if(!S.soulB) delete S.soulB;
     if(e>0){ S.essence=(S.essence||0)+e; tally('essence',e); } out.push(n+' unspent Soul'+(n>1?'s':'')+' banked'+(e>0?': +'+e+' Soul Essence':'')+' ('+(S.soulB|0)+'/'+ESS_SOULS+' toward the next).'); }
   return out.join(' ');
@@ -10095,7 +10100,7 @@ function castSpell(i){
   else if(K==='unwritten'){ if(!t) return false; const d=hit(pSiph()); hurtFoe(t,d,'shad'); m=t.name+' takes '+d; }
   else if(K==='recite'){ if(!t) return false; addSt(t,'hexed',2); addSt(t,'sundered',2); m=t.name+' is read aloud'; }
   else if(K==='B'){ if(!t) return false; const d=hit(pSiph()*2); hurtFoe(t,d,'shad'); m=t.name+' takes '+d; }
-  S.spells=L.filter((x,j)=>j!==i); if(!S.spells.length) delete S.spells; r.spU=1; tally('spells');
+  S.spells=L.filter((x,j)=>j!==i); if(!S.spells.length) delete S.spells; r.spU=1; r.spX=1; tally('spells');
   log('Spirit spell: '+nm+'\'s spirit is spent, '+m+'.','ok'); fxe('ward',P); checkDeaths(); if(S.mode==='battle'&&!liveFoes().length) roomWon(); return true;
 }
 const spellDr=a=>SPIRIT_ON&&S.run&&S.run.spSt===S.run.turn?SPELL_STANCE:1;   // soDr: a Bulwark spirit's turn
@@ -10111,8 +10116,8 @@ function wispFree(k){ if(wispWhy(k)) return false; const kit=KIT_OF[spiritParse(
 // ----- boss spirits called back
 const bossTier=n=>{ const i=DUNGEONS.findIndex(D=>D.boss[0]===n); return i>=0?Math.min(i,DUNGEONS.length-1):SO_TIER_TOP; };
 const bossCallable=()=>Object.keys(S.kills||{}).filter(n=>bossKind(n)&&n!=='Rival Necromancer'&&(masteryOf(n)||{}).id==='ledgered').sort();
-function bossCallWhy(n){ if(!SPIRIT_ON) return 'off'; if(S.mode!=='town') return 'Only in town.'; if(!bossCallable().includes(n)) return 'Only a Ledgered boss answers.'; if((S.essence||0)<BOSS_CALL) return 'It takes '+BOSS_CALL+' Soul Essence.'; return ''; }
-function bossCall(n){ if(bossCallWhy(n)) return false; S.essence-=BOSS_CALL; const k=spiritKey(n,bossTier(n)); S.spirits=S.spirits||{}; S.spirits[k]=(S.spirits[k]||0)+1; tally('bossCalled'); return true; }
+function bossCallWhy(n){ if(!SPIRIT_ON) return 'off'; if(S.mode!=='town') return 'Only in town.'; if(!bossCallable().includes(n)) return 'Only a Ledgered boss answers.'; if((S.essence||0)<rsBossCall()) return 'It takes '+rsBossCall()+' Soul Essence.'; return ''; }
+function bossCall(n){ if(bossCallWhy(n)) return false; S.essence-=rsBossCall(); const k=spiritKey(n,bossTier(n)); S.spirits=S.spirits||{}; S.spirits[k]=(S.spirits[k]||0)+1; tally('bossCalled'); return true; }
 function spellFix(g){   // normalizeSave
   if('spells' in g){ const L=Array.isArray(g.spells)?g.spells.filter(k=>{ const p=spiritParse(k); return p&&spiritOk(p.n); }).slice(0,SPELL_MAX):[]; if(L.length) g.spells=L.map(k=>{ const p=spiritParse(k); return spiritKey(p.n,p.t); }); else delete g.spells; }
   if('wisps' in g){ const o={}; let n=0; if(g.wisps&&typeof g.wisps==='object') for(const K of KIT_IDS){ const v=Math.max(0,Math.min(WISP_MAX-n,Math.floor(+g.wisps[K]||0))); if(v){ o[K]=v; n+=v; } } if(n) g.wisps=o; else delete g.wisps; }
@@ -10213,13 +10218,13 @@ function pitFight(uids,tac,bet){
   const mine=pitMine(uids), foes=pitChamp(i); if(P.crown) mine.forEach(u=>{ u.atk=Math.round(u.atk*(1+PIT_CROWN)); u.hp=u.maxHp=Math.round(u.maxHp*(1+PIT_CROWN)); });
   const odds=bet?pitOdds(mine,foes,tac,i):0;
   const res=pitSim(mine,foes,tac,dayHash(S.day,S.ngp|0,i,0x917));
-  P.day=S.day; tally('pitBouts'); const rk=pitRankOf(i);
+  P.day=S.day; tally('pitBouts'); psPitFought(uids);   /* Pit Drills (game-purse.js) */ const rk=pitRankOf(i);
   const xp=res.won?PIT_XP_WIN:PIT_XP_LOSS, top=Math.max(1,...S.army.map(m=>m.lvl)); let ups=0;
   for(const u of uids){ const m=pitPool().find(x=>x.uid===u); if(!m) continue; let gain=Math.round(mneed(m.lvl)*xp); const cap=(S.reserve||[]).includes(m)?top:S.player.lvl+2; while(gain>0&&m.lvl<cap&&m.lvl<S.player.lvl+2){ const step=Math.min(gain,Math.max(1,mneed(m.lvl)-m.xp)); gain-=step; ups+=minionXp(m,step); } }
   let g=0, tk=0, note='';
   if(o.k==='ladder'){
     if(res.won){ P.rank=i+1; g=Math.round(PIT_GOLD[rk]*(1+i%6*.15)); tk=PIT_TOK[rk]; P.beat=(P.beat||[]).concat([i]); tally('pitWins'); if(i%6===5||i===PIT_CHAMPS.length-1) tally('pitRank'+rk);
-      { const v=PIT_VIL[i]; if(v&&typeof VIL_ON!=='undefined'&&VIL_ON&&typeof stand==='function'&&S.vil&&S.vil[v]&&!(P.vb||[]).includes(i)){ stand(v,PIT_VIL_ST,'their champion beaten fairly in the Pit'); P.vb=(P.vb||[]).concat([i]); note=' '+VILLAGES[v].name+' respects a fair fight (+'+PIT_VIL_ST+').'; } }
+      { const v=PIT_VIL[i]; if(v&&typeof VIL_ON!=='undefined'&&VIL_ON&&typeof stand==='function'&&S.vil&&S.vil[v]&&!(P.vb||[]).includes(i)){ stand(v,PIT_VIL_ST,'their champion beaten fairly in the Pit'); P.vb=(P.vb||[]).concat([i]); note=' '+VILLAGES[v].name+' respects a fair fight (+'+PIT_VIL_ST+')'+(psVillageChamp()?' and its people send two tokens.':'.'); } }
       if(i===PIT_CHAMPS.length-1&&!P.crown){ P.crown=1; note+=' The Crown of the Pit is yours.'; } }
     else tally('pitLosses');
   } else if(o.k==='rematch'){ delete P.ch; if(res.won){ g=Math.round(PIT_GOLD[rk]*.5); tk=PIT_TOK[rk]; tally('pitWins'); note=' The rematch is yours.'; } else { P.rank=Math.max(0,P.rank-1); tally('pitLosses'); note=' You lose the rematch and a step of the ladder.'; } }
@@ -10246,6 +10251,7 @@ function pitFix(g){   // normalizeSave
   if(p.last&&typeof p.last==='object'&&PIT_CHAMPS[p.last.i]) o.last=p.last;
   if(p.crown) o.crown=1; { const vb=ix(p.vb); if(vb.length) o.vb=vb; } if(p.exD!=null) o.exD=p.exD|0;
   if(p.ch&&PIT_CHAMPS[p.ch.i]) o.ch={d:p.ch.d|0,i:p.ch.i|0};
+  if(p.hfl) o.hfl=1; if(Array.isArray(p.du)) o.du=p.du;   /* the purse (game-purse.js) */
   if(p.tour&&Array.isArray(p.tour.b)&&[1,2,4,8].includes(p.tour.b.length)&&p.tour.b.every(x=>x===-1||PIT_CHAMPS[x])) o.tour={d:p.tour.d|0,b:p.tour.b.slice(),r:Math.max(0,Math.min(3,p.tour.r|0)),out:!!p.tour.out,won:!!p.tour.won};
   g.pit=o;
 }
@@ -10285,7 +10291,7 @@ function tourAfter(won){   // your match is over: the other matches of the round
     else { const res=pitSim(pitChamp(a).map(u=>Object.assign(u,{side:'p'})),pitChamp(c),'none',dayHash(S.day,a,c,0x70b)); next.push(res.won?a:c); } }
   T.b=next; T.r++;
   if(!won){ T.out=true; return 'You are out of the tournament.'; }
-  if(next.length===1){ T.won=true; const P=pitSt(); P.tok=(P.tok|0)+PIT_TOUR_TOK; const g=Math.round(PIT_TOUR_GOLD*(1+P.rank/10)); S.gold+=g; tally('tourWins'); return 'You win the tournament: +'+PIT_TOUR_TOK+' tokens, +'+g+' gold.'; }
+  if(next.length===1){ T.won=true; const P=pitSt(); P.tok=(P.tok|0)+PIT_TOUR_TOK; const g=Math.round(PIT_TOUR_GOLD*(1+P.rank/10)); S.gold+=g; tally('tourWins'); return 'You win the tournament: +'+PIT_TOUR_TOK+' tokens, +'+g+' gold.'+psTour(); }
   return 'Through to the '+(next.length===2?'final':'semi-final')+'.';
 }
 function pitExhibit(){ const a=dayHash(S.day,0xe7)%PIT_CHAMPS.length, b=(a+1+dayHash(S.day,0xe8)%(PIT_CHAMPS.length-1))%PIT_CHAMPS.length; return [Math.min(a,b),Math.max(a,b)]; }
@@ -10529,6 +10535,8 @@ function crSim(rooms,party,watch,seed){   // room by room; returns {won (you hel
       else if(k==='snare'){ big.root=2; lines.push([ri,'A bone snare roots '+big.n+'.']); }
       else if(k==='mirror'){ big.mir=1; lines.push([ri,'The Mirror of Names turns '+big.n+' against its own.']); }
       for(const u of A) if(u.hp<=0&&!fallen.includes(u)){ fallen.push(u); lines.push([ri,u.n+' falls.']); } }
+    if(psDvTrap()&&traps.some(k=>k==='spikes'||k==='ceiling')){ const A=alive(); for(const k of traps){ if(k==='spikes'&&A[0]) A[0].hp=Math.max(0,A[0].hp-Math.round(A[0].maxHp*.15*psDvTrap())); if(k==='ceiling') A.forEach(u=>{ u.hp=Math.max(0,u.hp-Math.round(u.maxHp*.25*psDvTrap())); }); }   /* the Delver pieces: the traps fire again at half */
+      lines.push([ri,'The traps catch them a second time.']); for(const u of A) if(u.hp<=0&&!fallen.includes(u)){ fallen.push(u); lines.push([ri,u.n+' falls.']); } }
     if(R.t==='shrine'&&shrineK){ const ex=alive().some(u=>u.exo); if(ex) lines.push([ri,'An exorcist silences the shrine.']); else { alive().forEach(u=>{ u.hp=Math.max(1,u.hp-Math.round(u.hp*CR_SHRINE*shrineK)); }); lines.push([ri,'The shrine\'s spirits haunt them ('+shrineK+' kinds).']); } }
     if(!posts.length) continue;
     const vault=R.t==='vault', stair=R.t==='stair';
@@ -10570,6 +10578,7 @@ function crRepelled(C,L,band,res){
   const share=(C.share||.1)/.1, rk=topGate(), g=Math.round((40+softLv(S.player.lvl)*12)*(1+rk)*CR_BAND[band].pow*share*ngpReward()); S.gold+=g; L.gold=g;
   const tro={}; for(const u of res.fallen){ const k=TROPHY[u.kind]?u.kind:null; if(k) tro[k]=(tro[k]||0)+1; } S.trophies=S.trophies||{}; for(const k in tro) S.trophies[k]=(S.trophies[k]||0)+tro[k]; L.tro=Object.values(tro).reduce((a,b)=>a+b,0);
   if(band==='delvers'){ for(const u of res.fallen){ const k='d:'+u.n.split(' the ').pop(); if(TROPHY[k]) S.trophies[k]=(S.trophies[k]||0)+1; } }
+  psRepelled(L,band,res);   /* the purse (game-purse.js) */
   { const role=res.fallen.length?res.fallen[0].role:'vanguard', it=addItem(pickRow(tableFor(rk,role==='hexer'?'striker':role,band==='delvers',true))); if(it){ L.item=ITEM[it.id].name; } }
   const best=res.fallen.slice().sort((a,b)=>b.atk*2+b.maxHp/4-(a.atk*2+a.maxHp/4))[0];
   if(best&&reserveRoom()&&dayHash(L.day,0x41e)%100<CR_RISE*100){ const I=pitKindInfo(best.kind);
@@ -10582,7 +10591,7 @@ function crRobbed(C,L,band,res){
   const take=Math.round((S.gold||0)*(C.share||.1)*(.5+(dayHash(L.day,0x9a3)%51)/100)); S.gold=Math.max(0,S.gold-take); L.lost=take;
   const withT=C.rooms.map((R,i)=>[i,R]).filter(([,R])=>R.tr.length); if(withT.length){ const [i,R]=withT[dayHash(L.day,0x3b5)%withT.length]; L.broke=CR_TRAP[R.tr.pop()].name; }
 }
-function crLine(L){ const B=CR_BAND[L.band]; if(L.won) return B.name+' came in the night and were repelled: +'+(L.gold||0)+' gold'+(L.tro?', '+L.tro+' troph'+(L.tro>1?'ies':'y'):'')+(L.item?', '+L.item:'')+(L.body?', and '+L.body+' rises in your Reserve':'')+'.';
+function crLine(L){ const B=CR_BAND[L.band]; if(L.won) return B.name+' came in the night and were repelled: +'+(L.gold||0)+' gold'+(L.tro?', '+L.tro+' troph'+(L.tro>1?'ies':'y'):'')+(L.item?', '+L.item:'')+(L.body?', and '+L.body+' rises in your Reserve':'')+'.'+(L.ps?' The purse: '+L.ps+'.':'');
   return B.name+' got into your treasure room: '+(L.stole?L.stole+' was carried off':'-'+(L.lost||0)+' gold')+(L.broke?'; your '+L.broke+' is broken':'')+'.'; }
 // ----- standing watch (PR B)
 function crWatchWhy(){ if(!cryptOpen()) return 'Needs the Crypt.'; if(S.mode!=='town') return 'Only in town.'; if(!crTonight()) return 'No one is coming tonight.'; if(S.crypt.watch===S.day) return 'You stand watch tonight.'; if(S.watches<1) return 'Needs a watch.'; return ''; }
@@ -10621,6 +10630,7 @@ const RS_NODE={
   clean:   {br:'anatomy',  t:1,rp:10,name:'Clean Cuts',       d:'+3% raise chance on every body.',                         ties:['Raising','Corpse conditions']},
   sinew:   {br:'anatomy',  t:1,rp:15,name:'Sinew Grafts',     d:'Fusion keeps a fourth trait.',                            ties:['Fusion','Traits']},
   wind:    {br:'anatomy',  t:2,rp:20,name:'Second Wind',      d:'Downed minions bind back at 50% HP (was 40%).',            ties:['Shattering','Army']},
+  drills:  {br:'anatomy',  t:2,rp:20,name:'Pit Drills',       d:'The Charnel Yard trains once more any Reserve minion that fought in the Pit that day.', ties:['Bone Pit','Reserve']},   /* R33: also costs 30 Pit tokens (RS_COST2, game-purse.js) */
   yard:    {br:'anatomy',  t:2,rp:25,name:'Lineage Charts',   d:'Every seventh dawn the Charnel Yard trains the Reserve once more.', ties:['Reserve','Town']},
   soft:    {br:'anatomy',  t:3,rp:30,name:'Soft Tissue',      d:'Shatter chance 5 points lower.',                           ties:['Shattering','Will']},
   deathless:{br:'anatomy', t:3,rp:40,name:'Deathless Study',  d:'Eternals never shatter.',                                  ties:['Evolution','Shattering']},
@@ -10628,6 +10638,8 @@ const RS_NODE={
   manalines:{br:'occult',  t:1,rp:10,name:'Mana Lines',       d:'+1 mana from every Strike.',                               ties:['Hero','Combat']},
   ledgerm: {br:'occult',   t:1,rp:15,name:'Soul Ledger',      d:'+5% max mana.',                                            ties:['Souls','Hero'],b:{manap:5}},
   corr:    {br:'occult',   t:2,rp:20,name:'Corruption Theory',d:'Corruption rises 20% slower.',                             ties:['Phylactery','Hero']},
+  lens:    {br:'occult',   t:2,rp:20,name:'Shard Lenses',     d:'Riftborn powers work at 45% outside the Rift (was 30%).',  ties:['Rift','Gear']},   /* R33: also 20 Rift Shards */
+  wells:   {br:'occult',   t:2,rp:20,name:'Essence Wells',    d:'+1 lantern place; calling a boss costs 15 Soul Essence (was 20).', ties:['Spirits','Souls']},   /* R33: also 40 Soul Essence */
   weights: {br:'occult',   t:2,rp:25,name:'Soul Weights',     d:'Soul Siphon deals 10% more.',                              ties:['Souls','Skills']},
   grammar: {br:'occult',   t:3,rp:30,name:'Grave Grammar',    d:'Skill damage +5%.',                                        ties:['Skills','Hero']},
   wardmind:{br:'occult',   t:3,rp:40,name:'Warded Mind',      d:'Bone Ward is 15% stronger.',                               ties:['Hero','Combat']},
@@ -10635,6 +10647,7 @@ const RS_NODE={
   ledger:  {br:'logistics',t:1,rp:10,name:'Ledger Accounts',  d:'Trophies sell for 10% more.',                              ties:['Market','Trophies']},
   cold:    {br:'logistics',t:1,rp:15,name:'Cold Storage',     d:'Embalmery bodies keep 2 more days.',                       ties:['Embalmery','Raising']},
   roads:   {br:'logistics',t:2,rp:20,name:'Road Maps',        d:'A watch buys one more step of travel.',                    ties:['Map','Gates']},
+  salted:  {br:'logistics',t:2,rp:20,name:'Salted Roads',     d:'The last road into a village costs no step of travel at standing 30 or better.', ties:['Villages','Map']},   /* R33: also 5 grain-salt (you carry at most 6) */
   tithe:   {br:'logistics',t:2,rp:25,name:'Tithe Rolls',      d:'Trade with a village gives twice the standing.',           ties:['Villages','Market']},
   supply:  {br:'logistics',t:3,rp:30,name:'Supply Lines',     d:'Every step of an expedition is 5% likelier.',              ties:['Expeditions','Economy']},
   grand:   {br:'logistics',t:3,rp:40,name:'Grand Design',     d:'Building upkeep 30% lower.',                               ties:['Town','Economy']},
@@ -10654,8 +10667,8 @@ const rsN=br=>RS_IDS.filter(id=>RS_NODE[id].br===br&&rsHas(id)).length;
 function rsGain(n,why){ if(!RESEARCH_ON||!S||!(n>0)) return 0; S.rp=(S.rp|0)+n; tally('rpGot',n); return n; }
 function rsWhy(id){ const N=RS_NODE[id]; if(!RESEARCH_ON) return 'off'; if(!N) return 'No such node.'; if(rsHas(id)) return 'Already researched.'; if(S.mode!=='town') return 'Only in town.';
   if(N.t>1){ const lo=RS_IDS.filter(x=>RS_NODE[x].br===N.br&&RS_NODE[x].t===N.t-1&&rsHas(x)).length; if(lo<RS_TIER_NEED) return 'Needs '+RS_TIER_NEED+' nodes of tier '+(N.t-1)+' in '+RS_BR[N.br].name+'.'; }
-  if((S.rp|0)<N.rp) return 'Needs '+N.rp+' research points.'; return ''; }
-function rsLearn(id){ if(rsWhy(id)) return false; const N=RS_NODE[id]; S.rp-=N.rp; if(!S.rp) delete S.rp; S.research=Object.assign({},S.research,{[id]:1}); tally('rsNodes'); if(N.cap) tally('rsCap_'+N.br); if(RS_IDS.every(rsHas)) tally('rsAll'); syncArmy(); return true; }
+  if((S.rp|0)<N.rp) return 'Needs '+N.rp+' research points.'; return rsWhy2(id); }   /* a second currency (game-purse.js) */
+function rsLearn(id){ if(rsWhy(id)) return false; const N=RS_NODE[id]; S.rp-=N.rp; rsLearn2(id); if(!S.rp) delete S.rp; S.research=Object.assign({},S.research,{[id]:1}); tally('rsNodes'); if(N.cap) tally('rsCap_'+N.br); if(RS_IDS.every(rsHas)) tally('rsAll'); syncArmy(); return true; }
 const rsStudyRP=()=>RS_SRC.study+Math.max(0,bl('library')-RS_LIB_LV);
 function rsStudyWhy(){ if(!RESEARCH_ON) return 'off'; if(S.mode!=='town') return 'Only in town.'; if(!(bl('library')>=1)) return 'Needs the Library.'; if(S.watches<1) return 'Needs a watch.'; return ''; }
 function rsStudy(){ if(rsStudyWhy()) return 0; S.watches--; tally('rsStudy'); const g=rsGain(rsStudyRP(),'study'); if(S.watches<=0) endDay(); return g; }   // the last watch closes the day, as a run's does (a reload would close it anyway)
@@ -10684,7 +10697,7 @@ const rsWorks=()=>rsHas('siegecraft')?.75:1;   // siege works' price
 const rsTether=()=>rsHas('legion')?.05:0;   // ascTether
 function rsDoctrine(d){ const r=S&&S.run; if(!r||!BLOW||!BLOW.w||!rsHas('doctrine')) return d; if(!r.rsD){ r.rsD=BLOW.n||1; } return r.rsD===(BLOW.n||1)&&!r.rsD2?Math.max(1,Math.round(d*.75)):d; }   // hurtAlly: the first charged move
 function rsDoctrineDone(){ const r=S&&S.run; if(r&&r.rsD&&!r.rsD2) r.rsD2=1; }   // after that move has landed
-function rsDawn(){ if(rsHas('yard')&&S.day%7===0) yardDawn(); }   // closeDay0
+function rsDawn(){ if(rsHas('yard')&&S.day%7===0) yardDawn(); psPitDrills(); }   /* Pit Drills (game-purse.js) */   // closeDay0
 function rsKeep(keep){ if(S.rp) keep.rp=S.rp; if(S.research) keep.research=S.research; }   // startNGP: research is knowledge, kept
 function rsFix(g){   // normalizeSave
   if('rp' in g){ g.rp=Math.max(0,g.rp|0); if(!g.rp) delete g.rp; }
@@ -10696,6 +10709,215 @@ function rsFix(g){   // normalizeSave
  ['rs_warfare','Undying Legion','Research the capstone of Warfare.',()=>T_('rsCap_warfare')>=1,{drp:2},4],
  ['rs_all','The Whole Book','Research every node of the tree.',()=>T_('rsAll')>=1,{xpp:4},5]
 ].forEach(([id,name,req,ok,b,r])=>{ for(const k in b) b[k]=Math.max(b[k],Math.round(b[k]*RARITY_MUL[r])); TITLE_RARITY[id]=r; const t={id,grp:'Deeds',name,req,ok,b,r}; TITLES.push(t); TITLE[id]=t; });
+// ===== R33: one purse, currencies that travel and loot that finishes =====
+// Eight currencies lived in one or two modules each. Every one now has more sources and sinks outside its home system, and
+// every sink is an existing action that takes the currency as part of its price (the button shows both prices). The black
+// market gains a weekly converter (PURSE_CV, each line once a week, every line loses value at PURSE_VAL and the trade graph has
+// no cycle), four research nodes cost RP and a second currency, abyssal wardens drop abyssal trophies that forge a Throne-set
+// piece with one abyssal line, delver seals forge Delver pieces (it.dv), and a tournament win adds a heartforged line (held in
+// S.pit.hfl until a piece has room). The Purse page (PURSE) lists every currency with where it comes from and where it goes.
+// Save: S.purse = {d,st,lw,ln,rest} (today's shard temper and rests, the lens's week and count); S.bm.used['cv:'+k]; S.pit.hfl;
+// S.pit.du = [day, uids] (the Pit's fighters, for Pit Drills); it.ab, it.dv on items; trophies 'a:'+signature.
+let PURSE_ON=true;   // the bots' off-switch ("off":["purse"])
+const PURSE_VAL={gold:1,dust:10,shards:300,tok:150,ess:100,spirits:150,rp:100,parts:500,ore:120,salt:80,troC:180,heart:1200,seal:300,abyss:2500};   // gold per unit, for the converter's value check and the Purse page
+const PS_SHARD_G=1500, PS_ORE_K=.4, PS_ORE_MAX=2, PS_LENS_RP=2, PS_LENS_WK=20, PS_DRILL=8, PS_TRAP_G=200, PS_DOOR=5, PS_FERT=3, PS_REST=3, PS_RUB=.25,
+  PS_CHARM_K=3, PS_CLOTH=2, PS_PLATE=1, PS_SALT_DUST=50, PS_SALT_LV=3, PS_CUT=2, PS_SPELL=2, PS_FELL=.5, PS_HF_K=.7, PS_HF_FREE=3,
+  PS_AB_N=6, PS_AB_G=3000, PS_DV_N=4, PS_DV_G=1500, PS_SEAL_G=600, PS_DV_ROAD=10, PS_DV_TRAP=.5, PS_DV_RP=5;
+const pOn=()=>PURSE_ON&&!!S;
+const psSt=()=>{ if(!S.purse) S.purse={}; return S.purse; };
+// ----- the currencies' own counters (read only)
+const psShards=()=>(typeof RIFT_ON==='undefined'||RIFT_ON)?riftShards():0;
+const psTok=()=>(S.pit&&S.pit.tok)|0;
+const psEss=()=>S.essence|0;
+const psSpiritN=()=>Object.values(S.spirits||{}).reduce((a,b)=>a+(b|0),0);
+const psOre=()=>(S.map&&S.map.ore)|0;
+const psSalt=()=>(S.vil&&S.vil.salt)|0;
+const psPartN=()=>Object.values(S.parts||{}).reduce((a,b)=>a+(b|0),0);
+const psAbyss=()=>Object.keys(S.trophies||{}).filter(k=>k.startsWith('a:')).reduce((a,k)=>a+(S.trophies[k]|0),0);
+const psSeals=()=>Object.keys(S.trophies||{}).filter(k=>k.startsWith('d:')).reduce((a,k)=>a+(S.trophies[k]|0),0);
+// ----- paying in each currency (guarded: a closed home system pays nothing)
+function psAddTok(n){ if(!pOn()||!(n>0)||typeof PIT_ON==='undefined'||!PIT_ON) return 0; const P=pitSt(); P.tok=(P.tok|0)+n; tally('psTok',n); return n; }
+function psAddShards(n,why){ if(!pOn()||!(n>0)||(typeof RIFT_ON!=='undefined'&&!RIFT_ON)) return 0; tally('psShards',n); return gainShards(n,why||'the purse'); }
+function psAddOre(n){ if(!pOn()||!(n>0)||!MAP_ON) return 0; const M=mapSt(), was=M.ore|0; M.ore=Math.min(ORE_HOLD,was+n); tally('psOre',M.ore-was); return M.ore-was; }
+function psAddEss(n){ if(!pOn()||!(n>0)||!SPIRIT_ON) return 0; S.essence=(S.essence||0)+n; tally('essence',n); tally('psEss',n); return n; }
+function psAddSalt(n){ if(!pOn()||!(n>0)||typeof VIL_ON==='undefined'||!VIL_ON) return 0; const s=vilAll(), was=s.salt|0; s.salt=Math.min(VIL_SALT_MAX,was+n); return s.salt-was; }
+const psRP=n=>pOn()?rsGain(n,'purse'):0;
+// ----- new sources
+const PS_BAND_TOK={robbers:1,hunters:2,thieves:2,templars:3,delvers:3};
+function psRepelled(L,band,res){   // crRepelled: the purse's share of a repelled raid
+  if(!pOn()) return; const got=[]; const t=psAddTok(PS_BAND_TOK[band]|0); if(t) got.push(t+' Pit token'+(t>1?'s':''));
+  if(band==='delvers'){ const s=psAddShards(2,'delvers repelled'); if(s) got.push(s+' Rift Shards'); const r=psRP(5+(psDvN()>=3?PS_DV_RP:0)); if(r) got.push(r+' research points');
+    if(psDvN()>=3){ const k='d:'+(['Paladin','Ranger','Priest','Rogue'][dayHash(L.day,0xd5)%4]); S.trophies[k]=(S.trophies[k]||0)+1; got.push('a '+TROPHY[k].name); } }
+  if(res.fallen.some(u=>u.lock)){ const o=psAddOre(1); if(o) got.push('a lump of ore'); }
+  if(got.length) L.ps=got.join(', ');
+}
+function psNemesis(n){ if(!pOn()) return; psRP(3); if(n.g>=5) psAddShards(3,'it walked through the folds'); }   // nemSlain
+function psVillageChamp(){ return psAddTok(2); }   // pitFight: a village champion beaten fairly the first time
+function psTour(){ if(!pOn()) return ''; psRP(5); if(typeof PIT_ON!=='undefined'&&PIT_ON){ const P=pitSt(); P.hfl=1; } return ' +5 research points, and a heartforged line waits for a piece of yours.'; }   // tourAfter
+function psOrchard(x){ if(!pOn()) return 0; const t=x.t; return t&&tDi(t)===4&&x.won?psAddOre(x.won|0):0; }   // expHome: the Iron Orchard's rusted trees
+function psFellSouls(r){ return pOn()&&SPIRIT_ON&&faithOf()==='choir'&&faithRank('choir')>=5?Math.floor((r.souls|0)*PS_FELL):0; }   // spiritBank: the Choir keeps half a fallen run's Souls
+function psSpellsKept(r,fell){ if(!pOn()||!SPIRIT_ON||fell||r.spX) return 0; const n=Math.floor(spellsL().length/PS_SPELL); return n>0?psAddEss(n):0; }   // spiritBank: no spell spent this run
+// ----- the embalmery's salt (level 3)
+function psSaltWhy(){ if(!pOn()) return 'off'; if(typeof VIL_ON==='undefined'||!VIL_ON) return 'off'; if(S.mode!=='town') return 'Only in town.'; if(bl('embalm')<PS_SALT_LV) return 'Needs the Embalmery at level '+PS_SALT_LV+'.';
+  if(psSalt()>=VIL_SALT_MAX) return 'You hold all the salt you can carry.'; if((S.dust||0)<PS_SALT_DUST) return 'Needs '+PS_SALT_DUST+' bone dust.'; return ''; }
+function psSaltMake(){ if(psSaltWhy()) return false; S.dust-=PS_SALT_DUST; psAddSalt(1); tally('psSaltMade'); return true; }
+// ----- sinks: the Forge's temper
+const psShardTemper=it=>Math.max(1,Math.ceil(temperCost(it)/PS_SHARD_G));
+function psTemperWhy(it,pay){ if(!pOn()) return 'off'; if(pay==='s'){ if(typeof RIFT_ON!=='undefined'&&!RIFT_ON) return 'off'; if((S.purse&&S.purse.st)===S.day) return 'One Shard temper a day.'; if(psShards()<psShardTemper(it)) return 'Needs '+psShardTemper(it)+' Rift Shards.'; return ''; }
+  if(pay==='o'){ if(!MAP_ON) return 'off'; if(psOre()<1) return 'Needs ore.'; return ''; } return 'off'; }
+const psOreUse=()=>Math.min(PS_ORE_MAX,psOre());
+const psOreGold=c=>Math.round(c*(1-PS_ORE_K*psOreUse()));
+function psTemperPay(it,c,pay){   // temper: what the step costs in gold after the other currency, or -1 when it cannot be paid
+  if(!pay||pay==='g') return c; if(psTemperWhy(it,pay)) return -1;
+  if(pay==='s') return 0; return psOreGold(c); }
+function psTemperSpend(it,pay){ if(pay==='s'){ const n=psShardTemper(it); S.rift.shards-=n; psSt().d=S.day; S.purse.st=S.day; tally('psShardTemper'); tally('psShardsOut',n); }
+  else if(pay==='o'){ const n=psOreUse(); S.map.ore-=n; if(!S.map.ore) delete S.map.ore; tally('psOreTemper'); tally('psOreOut',n); } }
+// ----- the Library's research lens: shards into research points
+const psLensLeft=()=>{ const P=S.purse||{}; return P.lw===weekOf(S.day)?Math.max(0,PS_LENS_WK-(P.ln|0)):PS_LENS_WK; };
+function psLensWhy(n){ if(!pOn()||!RESEARCH_ON||(typeof RIFT_ON!=='undefined'&&!RIFT_ON)) return 'off'; if(S.mode!=='town') return 'Only in town.'; if(!(bl('library')>=1)) return 'Needs the Library.';
+  n=n|0; if(n<1) return 'Nothing to grind.'; if(psLensLeft()<n) return 'The lens takes '+PS_LENS_WK+' shards a week ('+psLensLeft()+' left).'; if(psShards()<n) return 'Needs '+n+' Rift Shards.'; return ''; }
+function psLens(n){ n=n|0; if(psLensWhy(n)) return 0; const P=psSt(), w=weekOf(S.day); if(P.lw!==w){ P.lw=w; P.ln=0; } P.ln+=n; S.rift.shards-=n; tally('psShardsOut',n); tally('psLens',n); return rsGain(n*PS_LENS_RP,'lens'); }
+// ----- the Charnel Yard's drill: tokens train a Reserve minion twice now
+function psTrain(m,times,lv){ const top=Math.max(0,...S.army.map(x=>x.lvl)); if(!top) return 0; const k=YARD_XP*Math.max(1,lv||bl('yard')), cap=top-(hasSpec('yard',3,'b')?0:YARD_GAP); let ups=0;
+  for(let t=0;t<times;t++){ let gain=Math.round(mneed(m.lvl)*k); while(gain>0&&m.lvl<cap&&m.lvl<S.player.lvl+2){ const step=Math.min(gain,Math.max(1,mneed(m.lvl)-m.xp)); gain-=step; ups+=minionXp(m,step); } } return ups; }
+function psDrillWhy(uid){ if(!pOn()||typeof PIT_ON==='undefined'||!PIT_ON) return 'off'; if(S.mode!=='town') return 'Only in town.'; if(!(bl('yard')>=1)) return 'Needs the Charnel Yard.';
+  const m=(S.reserve||[]).find(x=>x.uid===uid); if(!m) return 'Only a Reserve minion drills.'; if(psTok()<PS_DRILL) return 'It takes '+PS_DRILL+' Pit tokens.';
+  const top=Math.max(0,...S.army.map(x=>x.lvl)); if(m.lvl>=top-(hasSpec('yard',3,'b')?0:YARD_GAP)) return 'Already as trained as the Yard allows.'; return ''; }
+function psDrill(uid){ if(psDrillWhy(uid)) return 0; const m=S.reserve.find(x=>x.uid===uid); S.pit.tok-=PS_DRILL; tally('psDrill'); tally('psTokOut',PS_DRILL); return psTrain(m,2,BUILD_MAX); }   /* the drill trains as a Yard at its top level */
+function psPitDrills(){ if(!pOn()||!rsHas('drills')||!S.pit||!Array.isArray(S.pit.du)) return 0; const [d,...u]=S.pit.du; delete S.pit.du; if(d<S.day-1) return 0; let ups=0;   // closeDay0: Pit Drills
+  for(const uid of u){ const m=(S.reserve||[]).find(x=>x.uid===uid); if(m) ups+=psTrain(m,1); } return ups; }
+function psPitFought(uids){ if(!pOn()||!rsHas('drills')) return; const u=uids.filter(id=>(S.reserve||[]).some(m=>m.uid===id)); if(u.length) S.pit.du=[S.day].concat(u); }   // pitFight
+// ----- the crypt's traps: tokens halve the gold
+const psTrapTok=T=>Math.max(1,Math.ceil(T.g/PS_TRAP_G));
+function psTrapWhy(i,k){ if(!pOn()||typeof PIT_ON==='undefined'||!PIT_ON) return 'off'; const T=CR_TRAP[k]; if(!T) return 'No such trap.'; const s=S.gold; S.gold+=Math.ceil(T.g/2); const w=crTrapWhy(i,k); S.gold=s; if(w) return w;
+  if(psTok()<psTrapTok(T)) return 'Needs '+psTrapTok(T)+' Pit tokens.'; return ''; }
+function psTrap(i,k){ if(psTrapWhy(i,k)) return false; const T=CR_TRAP[k], n=psTrapTok(T); S.pit.tok-=n; S.gold+=Math.ceil(T.g/2); if(!crTrap(i,k)){ S.pit.tok+=n; S.gold-=Math.ceil(T.g/2); return false; } tally('psTrap'); tally('psTokOut',n); return true; }
+// ----- the boss room's door: essence for a Soul, once a run
+function psDoorWhy(){ const r=S.run; if(!pOn()||!SPIRIT_ON) return 'off'; if(!r||S.mode!=='battle') return 'Only in battle.'; if(r.tw||r.sv||r.site||r.rift||r.siege||r.room!==r.rooms-1) return 'Only at a gate\'s boss room.';
+  if(r.psDoor) return 'Once a run.'; if(psEss()<PS_DOOR) return 'It takes '+PS_DOOR+' Soul Essence.'; if((r.souls|0)>=soulCap()) return 'You carry all the Souls you can.'; return ''; }
+function psDoor(){ if(psDoorWhy()) return false; S.essence-=PS_DOOR; if(!S.essence) delete S.essence; S.run.psDoor=1; gainSoul(); tally('psDoor'); tally('psEssOut',PS_DOOR); log('You pay '+PS_DOOR+' Soul Essence at the boss\'s door: a Soul comes with you.','ok'); return true; }
+// ----- the garden: essence ripens a plot a day sooner; grain-salt keeps like Grave Salt
+function psFertCan(p,k){ const f=(p&&p.f)||{}; if(!pOn()) return false;
+  if(k==='ess') return SPIRIT_ON&&!f.ess&&psEss()>=PS_FERT;
+  if(k==='gsalt') return typeof VIL_ON!=='undefined'&&VIL_ON&&(f.salt|0)<GARDEN_SALT_MAX&&psSalt()>0;
+  return false; }
+function psFert(p,k){ if(k==='ess'){ S.essence-=PS_FERT; if(!S.essence) delete S.essence; p.f.ess=1; p.d=(p.d|0)-1; tally('psEssOut',PS_FERT); tally('psFertEss'); }
+  else if(k==='gsalt'){ S.vil.salt--; if(!S.vil.salt) delete S.vil.salt; p.f.salt=(p.f.salt|0)+1; tally('psGardenSalt'); } }
+// ----- the Memorial: spirits laid to rest, headstones rubbed
+const psRestLeft=()=>{ const P=S.purse||{}; return P.d===S.day?Math.max(0,PS_REST-(P.rest|0)):PS_REST; };
+function psRestWhy(k){ if(!pOn()||!SPIRIT_ON||!PHYL_ON) return 'off'; if(S.mode!=='town') return 'Only in town.'; if(!((S.spirits||{})[k]>0)) return 'No such spirit banked.';
+  if(psRestLeft()<1) return PS_REST+' spirits a day.'; if(!(corr()>0)) return 'Your corruption is already at 0.'; return ''; }
+function psRest(k){ if(psRestWhy(k)) return false; S.spirits[k]--; if(!S.spirits[k]) delete S.spirits[k]; const P=psSt(); if(P.d!==S.day){ P.d=S.day; delete P.rest; } P.rest=(P.rest|0)+1; corrAdd(-1,'a spirit laid to rest'); tally('psRest'); return true; }
+const psRubKey=e=>{ if(!pOn()||!SPIRIT_ON||!e) return null; const kind=e.kind||e.name; return Object.keys(S.spirits||{}).find(k=>S.spirits[k]>0&&spiritParse(k)&&spiritParse(k).n===kind)||null; };
+const psRubCost=e=>Math.round(headCost(e)*(1-PS_RUB));
+function psRub(i){ const e=(S.memorial||[])[i], k=psRubKey(e); if(!k||S.mode!=='town'||(e.hs|0)>=HEAD_TOP||S.gold<psRubCost(e)) return false; const c=psRubCost(e);
+  S.spirits[k]--; if(!S.spirits[k]) delete S.spirits[k]; S.gold-=c; e.hs=(e.hs|0)+1; tally('headG',c); tally('psRub'); deed('choir',10); syncArmy(); sfx('carve'); return true; }
+// ----- parts: charm stock and banner cloth; ore: plates for a construct
+const psCharmParts=name=>pOn()&&CONS_ON?Math.min(Math.ceil(CHARM_TROPHIES/PS_CHARM_K),partsOf(name)):0;   // parts a charm can take in place of trophies
+const psCharmTro=name=>Math.max(0,CHARM_TROPHIES-PS_CHARM_K*psCharmParts(name));
+function psClothWhy(id){ if(!pOn()||!CONS_ON) return 'off'; if(S.mode!=='town') return 'Only in town.'; const B=BREWS[id]; if(!B||B.kind!=='banner') return 'No such banner.'; if(stashN(id)>=BREW_STASH) return 'Your stash is full.';
+  if(psPartN()<PS_CLOTH) return 'Needs '+PS_CLOTH+' construct parts.'; return ''; }
+function psCloth(id){ if(psClothWhy(id)) return false; let n=PS_CLOTH; for(const k of Object.keys(S.parts).sort((a,b)=>S.parts[b]-S.parts[a])){ while(n>0&&usePart(k)) n--; if(!n) break; }
+  S.stash=S.stash||{}; S.stash[id]=stashN(id)+1; tally('psCloth'); return true; }
+const psPlateCan=m=>pOn()&&MAP_ON&&psOre()>=PS_PLATE&&consRepairCost(m).g>0;
+// ----- research: a node's second cost
+const RS_COST2={lens:['shards',20],drills:['tok',30],wells:['ess',40],salted:['salt',5]};
+const PS_CUR_NAME={shards:'Rift Shards',tok:'Pit tokens',ess:'Soul Essence',salt:'grain-salt'};
+const psHave=k=>k==='shards'?psShards():k==='tok'?psTok():k==='ess'?psEss():k==='salt'?psSalt():0;
+function psSpend(k,n){ if(k==='shards') S.rift.shards-=n; else if(k==='tok') S.pit.tok-=n; else if(k==='ess'){ S.essence-=n; if(!S.essence) delete S.essence; } else if(k==='salt'){ S.vil.salt-=n; if(!S.vil.salt) delete S.vil.salt; } tally('ps'+(k==='shards'?'Shards':k==='tok'?'Tok':k==='ess'?'Ess':'Salt')+'Out',n); }
+function rsWhy2(id){ const c=RS_COST2[id]; if(!c) return ''; if(!PURSE_ON) return 'off'; return psHave(c[0])<c[1]?'Needs '+c[1]+' '+PS_CUR_NAME[c[0]]+'.':''; }   // rsWhy
+function rsLearn2(id){ const c=RS_COST2[id]; if(c) psSpend(c[0],c[1]); }   // rsLearn
+const rsRbOut=()=>rsHas('lens')&&PURSE_ON?.45:RB_OUT;   // rbK: Shard Lenses
+const rsLantern=()=>rsHas('wells')&&PURSE_ON?1:0;   // lanternCap: Essence Wells
+const rsBossCall=()=>rsHas('wells')&&PURSE_ON?15:BOSS_CALL;   // bossCall: Essence Wells
+const PS_VIL_NODE={vm:'mill',vg:'grey',va:'aldric'};
+const rsSalted=id=>rsHas('salted')&&PURSE_ON&&PS_VIL_NODE[id]&&typeof VIL_ON!=='undefined'&&VIL_ON&&vilSt(PS_VIL_NODE[id])>=30?1:0;   // tripSteps: Salted Roads
+// ----- the black market's converter: each line once a week
+const PS_TROC=()=>Object.keys(S.trophies||{}).filter(k=>!k.startsWith('b:')&&!k.startsWith('t:')&&!k.startsWith('a:')&&!k.startsWith('d:')&&partGate(k)>=2);
+const psHeart=()=>Object.keys(S.trophies||{}).find(k=>k.startsWith('b:')&&S.trophies[k]>heartsKept(k))||null;
+const psPartKind=()=>{ const K=Object.keys(S.trophies||{}).map(k=>k.replace(/^t:/,'')).concat(Object.keys(S.parts||{})).filter((n,i,a)=>a.indexOf(n)===i&&kindInfo(n)&&charmKnown(n)); return K[0]||null; };
+const PURSE_CV={
+  shard:{give:['shards',5], take:['troC',10],  name:'5 Rift Shards',    tk:'10 trophies of gate C or deeper', on:()=>typeof RIFT_ON==='undefined'||RIFT_ON, can:()=>PS_TROC().reduce((a,k)=>a+S.trophies[k],0)>=10},
+  tok:  {give:['tok',5],    take:['shards',3], name:'5 Pit tokens',     tk:'3 Rift Shards', on:()=>typeof PIT_ON!=='undefined'&&PIT_ON, can:()=>psShards()>=3},
+  ess:  {give:['ess',10],   take:['heart',1],  name:'10 Soul Essence',  tk:'1 spare boss heart', on:()=>SPIRIT_ON, can:()=>!!psHeart()},
+  part: {give:['parts',1],  take:['tok',4],    name:'A construct part', tk:'4 Pit tokens', on:()=>CONS_ON&&typeof PIT_ON!=='undefined'&&PIT_ON, can:()=>psTok()>=4&&!!psPartKind()},
+  ore:  {give:['ore',2],    take:['ess',3],    name:'2 lumps of ore',   tk:'3 Soul Essence', on:()=>MAP_ON&&SPIRIT_ON, can:()=>psEss()>=3&&psOre()<ORE_HOLD},
+  salt: {give:['salt',5],   take:['dust',50],  name:'5 sacks of grain-salt', tk:'50 bone dust', on:()=>typeof VIL_ON!=='undefined'&&VIL_ON, can:()=>(S.dust||0)>=50&&psSalt()<VIL_SALT_MAX},
+  seal: {give:['seal',1],   take:['gold',PS_SEAL_G], name:'A delver\'s seal', tk:PS_SEAL_G+' gold', on:()=>!CRYPT_ON, can:()=>S.gold>=PS_SEAL_G}
+};
+const PS_CV_IDS=Object.keys(PURSE_CV);
+const psCvUsed=k=>!!(S.bm&&S.bm.week===weekOf(S.day)&&S.bm.used&&S.bm.used['cv:'+k]);
+function psCvWhy(k){ const C=PURSE_CV[k]; if(!pOn()||!C||!C.on()) return 'off'; if(!bmOpen()) return 'The stall is shut.'; if(psCvUsed(k)) return 'Traded this week.'; if(!C.can()) return 'For '+C.tk+'.'; return ''; }
+function psCv(k){ if(psCvWhy(k)) return null; const C=PURSE_CV[k];
+  if(k==='shard') spendTrophies(PS_TROC(),10,()=>1);
+  else if(k==='tok'||k==='part') { if(k==='tok') psSpend('shards',3); else psSpend('tok',4); }
+  else if(k==='ess'){ const h=psHeart(); S.trophies[h]--; if(!S.trophies[h]) delete S.trophies[h]; }
+  else if(k==='ore') psSpend('ess',3);
+  else if(k==='salt') S.dust-=50;
+  else if(k==='seal') S.gold-=PS_SEAL_G;
+  if(k==='shard') gainShards(5,'the black market'); else if(k==='tok'){ const P=pitSt(); P.tok=(P.tok|0)+5; } else if(k==='ess') S.essence=(S.essence||0)+10;
+  else if(k==='part') addPart(psPartKind(),1); else if(k==='ore'){ const M=mapSt(); M.ore=Math.min(ORE_HOLD,(M.ore|0)+2); } else if(k==='salt'){ const s=vilAll(); s.salt=Math.min(VIL_SALT_MAX,(s.salt|0)+5); }
+  else if(k==='seal'){ const s='d:'+['Paladin','Ranger','Priest','Rogue'][weekOf(S.day)%4]; S.trophies[s]=(S.trophies[s]||0)+1; }
+  bmState().used['cv:'+k]=1; tally('psCv'); tally('bmTrades'); sfx('coin'); return C.name; }
+// ----- abyssal trophies and lines
+(function(){ for(const s of WARDEN_SIG){ const k='a:'+s; if(!TROPHY[k]) TROPHY[k]={name:'Abyssal '+BOSS_ABIL[s].name+' Shard',value:PURSE_VAL.abyss,ico:'wraith',rankI:5,gate:undefined,role:'vanguard'}; } })();
+const ABYSS_LINE={deep:{name:'Deep-forged',d:'+1% damage for every 10 floors past 100 you have reached, up to 15%.',cap:15},press:{name:'Pressure-tempered',d:'Tower foes deal 1% less for every 10 floors past 100 you have reached, up to 10%.',cap:10}};
+function psAbyssDrop(f,r){ if(!pOn()||f<=100) return; const k='a:'+WARDEN_SIG[Math.floor(f/10)%9]; r.troph=r.troph||{}; r.troph[k]=(r.troph[k]||0)+1; r.events.push({m:'It leaves an '+TROPHY[k].name+'.',c:'ok'}); }   // towerBossLoot
+const psAbyssV=k=>{ const A=ABYSS_LINE[k]; if(!A) return 0; return Math.min(A.cap,Math.floor(Math.max(0,((S.tower&&S.tower.best)||0)-100)/10)); };
+const psAbyssWorn=k=>pOn()&&!!S.equip&&GEAR_SLOTS.some(sl=>S.equip[sl]&&S.equip[sl].ab===k);
+function psAbyssWhy(slot,k){ if(!pOn()) return 'off'; if(S.mode!=='town') return 'Only in town.'; if(!SLOTS[slot]||!ABYSS_LINE[k]) return 'No such line.'; if(psAbyss()<PS_AB_N) return 'Needs '+PS_AB_N+' abyssal trophies.';
+  if(S.gold<PS_AB_G) return 'Needs '+PS_AB_G+' gold.'; if(S.inv.length>=bagMax()) return 'Your bag is full.'; return ''; }
+function psAbyssForge(slot,k){ if(psAbyssWhy(slot,k)) return null; const pool=Object.values(ITEM).filter(d=>!d.uq&&!d.tower&&d.set===5&&d.slot===slot); if(!pool.length) return null;
+  S.gold-=PS_AB_G; spendTrophies(Object.keys(S.trophies).filter(x=>x.startsWith('a:')),PS_AB_N,()=>1); const id=pool[dayHash(S.day,S.uid,0xab)%pool.length].id; const it=addItem(id,rollItem(id,true)); if(it) it.ab=k; tally('psAbyss'); sfx('level'); return it; }
+// ----- the Delver pieces: seals forge your best gate's gear with the Delver mark
+const psDvN=()=>pOn()&&!!S.equip?GEAR_SLOTS.filter(sl=>S.equip[sl]&&S.equip[sl].dv).length:0;
+const psDvGate=()=>Math.min(5,Math.max(0,...clearedGates(),topGate()));
+const psDvG=()=>PS_DV_G*(psDvGate()+1);
+function psDvWhy(slot){ if(!pOn()) return 'off'; if(S.mode!=='town') return 'Only in town.'; if(!SLOTS[slot]) return 'No such slot.'; if(psSeals()<PS_DV_N) return 'Needs '+PS_DV_N+' delver seals.'; if(S.gold<psDvG()) return 'Needs '+psDvG()+' gold.';
+  if(S.inv.length>=bagMax()) return 'Your bag is full.'; return ''; }
+function psDvForge(slot){ if(psDvWhy(slot)) return null; const g=psDvGate(), pool=Object.values(ITEM).filter(d=>!d.uq&&!d.tower&&d.set===g&&d.slot===slot); if(!pool.length) return null;
+  S.gold-=psDvG(); spendTrophies(Object.keys(S.trophies).filter(x=>x.startsWith('d:')),PS_DV_N,()=>1); const id=pool[dayHash(S.day,S.uid,0xd7)%pool.length].id; const it=addItem(id,rollItem(id,true)); if(it) it.dv=1; tally('psDelver'); sfx('level'); return it; }
+const psDvTrap=()=>psDvN()>=3?PS_DV_TRAP:0;   // crSim: traps fire a second time at half effect
+// the stat hooks (xb): Deep-forged, Pressure-tempered, the Delver pair on the roads
+function purseB(k){ if(!pOn()||!S.equip) return 0; let v=0;
+  if(k==='dmgp'){ if(psAbyssWorn('deep')) v+=psAbyssV('deep'); const r=S.run; if(r&&(r.sv||r.site)&&psDvN()>=2) v+=PS_DV_ROAD; }
+  if(k==='drp'){ const r=S.run; if(r&&r.tw&&psAbyssWorn('press')) v+=psAbyssV('press'); }
+  return v; }
+// ----- the tournament's line
+const psHfFree=it=>!!it&&!ITEM[it.id].uq&&!ITEM[it.id].tower&&(it.ro||[]).length<PS_HF_FREE;
+const psHfPieces=()=>S.inv.concat(GEAR_SLOTS.map(sl=>S.equip&&S.equip[sl]).filter(Boolean)).filter(psHfFree);
+const psHfKeys=it=>rollKeys(ITEM[it.id].slot).filter(k=>!(it.ro||[]).some(r=>r[0]===k));
+function psHfApply(u,k){ const it=findItem(u); if(!pOn()||!S.pit||!S.pit.hfl||S.mode!=='town'||!psHfFree(it)||!psHfKeys(it).includes(k)) return false;
+  vitals(()=>{ it.ro=(it.ro||[]).concat([[k,Math.max(1,Math.round(rollMax(it,k)*PS_HF_K))]]); }); delete S.pit.hfl; tally('psHfLine'); sfx('level'); return true; }
+// ----- the Purse page's table: every currency, where it comes from and where it goes
+// src/sink rows: [text, codex page, the function that pays or spends it (the test checks it exists)]
+const PURSE=[
+  {k:'gold',name:'Gold',held:()=>S.gold|0,src:[['kills, vaults and trophies','market','sellTrophy'],['bounties and the Board','board','claimBounty'],['sieges and raids','siege','siegeWon']],sink:[['buildings and upkeep','town','build'],['temper and heart-forging','forge','temper'],['headstones and awakening','memorial','carveHead']]},
+  {k:'dust',name:'Bone dust',held:()=>S.dust|0,src:[['salvage','market','salvage'],['the black market','market','bmTrade'],['Harvest orders','board','orders']],sink:[['re-rolls','forge','enchant'],['Bone Meal','garden','fertilize'],['grain-salt at the Embalmery','purse','psSaltMake']]},
+  {k:'shards',name:'Rift Shards',held:psShards,on:()=>typeof RIFT_ON==='undefined'||RIFT_ON,src:[['Rift guardians and the weekly dive','rift','gainShards'],['delvers repelled from the crypt','crypt','psRepelled'],['an S-gate nemesis slain','nemesis','psNemesis'],['the black market','purse','psCv']],sink:[['sigils and attunement','rift','unlockSigil'],['Shard temper at the Forge','forge','psTemperSpend'],['the Library\'s lens','research','psLens'],['Shard Lenses','research','rsLearn2']]},
+  {k:'tok',name:'Pit tokens',held:psTok,on:()=>typeof PIT_ON!=='undefined'&&PIT_ON,src:[['ladder wins and the tournament','pit','pitFight'],['a crypt raid repelled','crypt','psRepelled'],['a village champion beaten','pit','psVillageChamp'],['the black market','purse','psCv']],sink:[['trait rerolls and champions\' bodies','pit','pitReroll'],['a Drill at the Charnel Yard','purse','psDrill'],['a crypt trap at half the gold','crypt','psTrap'],['Pit Drills','research','rsLearn2']]},
+  {k:'ess',name:'Soul Essence',held:psEss,on:()=>SPIRIT_ON,src:[['unspent Souls at a run\'s end','spirits','spiritBank'],['spirit spells kept through a run','spirits','psSpellsKept'],['the Choir, for a fallen run','spirits','psFellSouls'],['the black market','purse','psCv']],sink:[['sockets, wisps and boss calls','spirits','bossCall'],['a Soul at the boss\'s door','purse','psDoor'],['essence in the garden','garden','psFert'],['Essence Wells','research','rsLearn2']]},
+  {k:'spirits',name:'Spirits',held:psSpiritN,on:()=>SPIRIT_ON,src:[['failed raises','spirits','spiritFrom'],['boss calls','spirits','bossCall'],['the crypt\'s shrine reads them','crypt','crSim']],sink:[['spells, sockets and wisps','spirits','spellSlot'],['laid to rest at the Memorial','memorial','psRest'],['headstone rubbing','memorial','psRub']]},
+  {k:'rp',name:'Research points',held:()=>S.rp|0,on:()=>RESEARCH_ON,src:[['study, pages and apprentices','research','rsStudy'],['the tournament and delvers','purse','psTour'],['a nemesis avenged','nemesis','psNemesis'],['the Library\'s lens','research','psLens']],sink:[['the research tree','research','rsLearn']]},
+  {k:'parts',name:'Construct parts',held:psPartN,on:()=>CONS_ON,src:[['an Embalmery body, or trophies','workshop','sewPart'],['a Pit champion\'s body cut up','pit','psCut'],['the black market','purse','psCv']],sink:[['constructs','workshop','buildCons'],['charm stock','army','craftCharm'],['banner cloth','purse','psCloth']]},
+  {k:'ore',name:'Ore',held:psOre,on:()=>MAP_ON,src:[['the Old Iron Mine and Greyhollow','map','mapGo'],['crypt lockbreakers repelled','crypt','psRepelled'],['expeditions to the Iron Orchard','exp','psOrchard'],['the black market','purse','psCv']],sink:[['the heartforging discount','forge','heartforge'],['Ore temper at the Forge','forge','psTemperSpend'],['plates for a construct','workshop','repairCons']]},
+  {k:'salt',name:'Grain-salt',held:psSalt,on:()=>typeof VIL_ON!=='undefined'&&VIL_ON,src:[['Miller\'s Ford','villages','vilAct'],['the Embalmery at level 3','purse','psSaltMake'],['the black market','purse','psCv']],sink:[['keeps a dug body through a dawn','map','vilSalt'],['salt in the garden','garden','psFert'],['Salted Roads','research','rsLearn2']]},
+  {k:'abyss',name:'Abyssal trophies',held:psAbyss,src:[['abyssal wardens, Tower floor 101+','tower','psAbyssDrop']],sink:[['an abyssal piece at the Forge','forge','psAbyssForge'],['the market','market','sellTrophy']]},
+  {k:'seal',name:'Delver seals',held:psSeals,src:[['delver heroes repelled','crypt','crRepelled'],['the black market (crypt shut)','purse','psCv']],sink:[['a Delver piece at the Forge','forge','psDvForge'],['brewing','market','brew']]}
+];
+// ----- the Pit: a champion's body cut into parts
+function psCutWhy(i){ if(!pOn()||!CONS_ON) return 'off'; const w=pitBodyWhy(i); if(w&&!/full/.test(w)) return w; return ''; }
+function psCut(i){ if(psCutWhy(i)) return false; const P=pitSt(), f=pitChamp(i).sort((a,b)=>b.atk*2+b.maxHp/4-(a.atk*2+a.maxHp/4))[0]; P.tok-=PIT_BODY; P.bodies=(P.bodies||[]).concat([i]); addPart(f.kind,PS_CUT); tally('psCut'); return f.kind; }
+// ----- save
+function purseFix(g){   // normalizeSave
+  if('purse' in g){ const p=g.purse; if(!p||typeof p!=='object'){ delete g.purse; } else { for(const k of Object.keys(p)){ if(!['d','st','lw','ln','rest'].includes(k)||!isFinite(p[k])||!(p[k]|0)&&k!=='lw'&&k!=='d') delete p[k]; else p[k]=p[k]|0; } if(!Object.keys(p).length) delete g.purse; } }
+  if(g.pit&&typeof g.pit==='object'){ if(g.pit.hfl) g.pit.hfl=1; else delete g.pit.hfl; if(g.pit.du!=null&&!(Array.isArray(g.pit.du)&&g.pit.du.length>1&&g.pit.du.every(x=>isFinite(x)))) delete g.pit.du; }
+  const fixIt=it=>{ if(!it||typeof it!=='object') return; if(it.ab!=null&&!ABYSS_LINE[it.ab]) delete it.ab; if(it.dv!=null){ if(it.dv) it.dv=1; else delete it.dv; } };
+  (g.inv||[]).forEach(fixIt); if(g.equip) Object.values(g.equip).forEach(fixIt);
+}
+// ----- tips
+TIPS.push({id:'purse',t:'The Purse',m:'Rift Shards, Pit tokens, Soul Essence, spirits, parts, ore and grain-salt each pay for things outside their home: the Forge\'s temper, the Library\'s lens, the Yard\'s drill, the crypt\'s traps, the garden and more. The Purse page in the Ledger lists every source and every sink.',when:()=>S.mode==='town'&&PURSE_ON&&S.day>=12});
+TIP_META.purse=['sys','purse'];
 // ===== R16 PR A: TITLES AND COLLECTION 2.0 =====
 // Families: every title belongs to one of ten families (FAM_OF, from its id; a new title falls back on its group). Inscribed
 // titles (S.insc): up to three earned titles written beside the worn one, slots at 40, 80 and 120 titles. Each gives its
@@ -17518,6 +17740,73 @@ TR_RX.unshift([/^(All|Today|This week|Open) · (\d+)$/,"{t1} · $2"],[/^Pays (.+
  [/^Tomb robbers are near the crypt: a raid (tonight|tomorrow night)$/,"Mezar soyguncuları kriptanın yakınında: {t1} bir baskın"],[/^tonight$/,"bu gece"],[/^tomorrow night$/,"yarın gece"],
  [/^Today is (.+?): (.+)$/,"Bugün $1: {t2}"],[/^worked the bounty "(.+?)" \(\+(\d+)\)\.?$/,"\"{t1}\" ödülü üstünde çalıştı (+$2)."],[/^\((\d+)%: (.+?) worked it\)$/,"(%$1: $2 üstünde çalıştı)"],
  [/^(.+?), day (\d+)$/,"{t1}, $2. gün"]);
+// ----- R33: the purse
+[["The Purse","Kese"],["Purse","Kese"],["Rift Shards","Yarık Kırığı"],["Pit tokens","Çukur jetonu"],["Research points","Araştırma puanı"],["Construct parts","Yapıt parçası"],["Ore","Cevher"],["Abyssal trophies","Dipsiz ganimetler"],["Delver seals","Kazıcı mühürleri"],
+ ["Rift guardians and the weekly dive","Yarık bekçileri ve haftalık dalış"],["delvers repelled from the crypt","kriptadan püskürtülen kazıcılar"],["an S-gate nemesis slain","öldürülen bir S kapısı baş düşmanı"],["sigils and attunement","mühürler ve uyumlama"],
+ ["Shard temper at the Forge","Ocakta kırıkla tavlama"],["the Library's lens","Kütüphanenin merceği"],["Shard Lenses","Kırık Mercekleri"],["ladder wins and the tournament","merdiven zaferleri ve turnuva"],["a crypt raid repelled","püskürtülen bir kripta baskını"],
+ ["a village champion beaten","yenilen bir köy şampiyonu"],["trait rerolls and champions' bodies","özellik yenileme ve şampiyon bedenleri"],["a Drill at the Charnel Yard","Ceset Avlusunda bir talim"],["a crypt trap at half the gold","yarı altına bir kripta tuzağı"],
+ ["Pit Drills","Çukur Talimleri"],["unspent Souls at a run's end","seferin sonunda harcanmamış Ruhlar"],["spirit spells kept through a run","sefer boyunca saklanan ruh büyüleri"],["the Choir, for a fallen run","düşen bir sefer için Koro"],
+ ["sockets, wisps and boss calls","yuvalar, ruh ışıkları ve boss çağrıları"],["a Soul at the boss's door","bossun kapısında bir Ruh"],["essence in the garden","bahçede öz"],["Essence Wells","Öz Kuyuları"],["failed raises","başarısız diriltmeler"],["boss calls","boss çağrıları"],
+ ["the crypt's shrine reads them","kriptanın tapınağı onları sayar"],["spells, sockets and wisps","büyüler, yuvalar ve ruh ışıkları"],["laid to rest at the Memorial","Anıt'ta huzura erdirilir"],["headstone rubbing","mezar taşı kazıması"],["the tournament and delvers","turnuva ve kazıcılar"],
+ ["a nemesis avenged","öcü alınan bir baş düşman"],["the research tree","araştırma ağacı"],["an Embalmery body, or trophies","bir Mumyahane bedeni ya da ganimetler"],["a Pit champion's body cut up","parçalanan bir Çukur şampiyonunun bedeni"],["charm stock","tılsım stoğu"],["banner cloth","sancak bezi"],
+ ["the Old Iron Mine and Greyhollow","Old Iron Mine ve Greyhollow"],["crypt lockbreakers repelled","püskürtülen kripta kilitkıranları"],["expeditions to the Iron Orchard","Iron Orchard'a seferler"],["the heartforging discount","kalp dövme indirimi"],["Ore temper at the Forge","Ocakta cevherle tavlama"],
+ ["plates for a construct","bir yapıt için levhalar"],["Miller's Ford","Miller's Ford"],["the Embalmery at level #","# seviyede Mumyahane"],["the black market","kara pazar"],["keeps a dug body through a dawn","kazılmış bir bedeni bir şafak boyunca tutar"],["salt in the garden","bahçede tuz"],["Salted Roads","Tuzlu Yollar"],
+ ["abyssal wardens, Tower floor #+","dipsiz bekçiler, Kule #+ katı"],["Pack grain-salt","Tahıl tuzu doldur"],["an abyssal piece at the Forge","Ocakta dipsiz bir parça"],["the market","pazar"],["delver heroes repelled","püskürtülen kazıcı kahramanlar"],["the black market (crypt shut)","kara pazar (kripta kapalı)"],["a Delver piece at the Forge","Ocakta bir Kazıcı parçası"],["brewing","demleme"],
+ ["kills, vaults and trophies","öldürmeler, kasalar ve ganimetler"],["bounties and the Board","ödüller ve Pano"],["sieges and raids","kuşatmalar ve akınlar"],["buildings and upkeep","binalar ve bakım"],["temper and heart-forging","tavlama ve kalp dövme"],["headstones and awakening","mezar taşları ve uyandırma"],
+ ["salvage","hurda"],["Harvest orders","Hasat emirleri"],["re-rolls","yeniden atmalar"],["Bone Meal","Kemik Unu"],["grain-salt at the Embalmery","Mumyahanede tahıl tuzu"],["constructs","yapıtlar"],
+ ["Banner cloth (# parts):","Sancak bezi (# parça):"],["Second prices","İkinci fiyatlar"],["Shard temper","Kırıkla tavlama"],["One temper step for a Rift Shard per # gold of its price, once a day.","Fiyatının her # altını için bir Yarık Kırığıyla bir tavlama adımı, günde bir kez."],
+ ["Ore temper","Cevherle tavlama"],["Each ore pays #% of a temper step's gold, up to # a step.","Her cevher bir tavlama adımının altınının %#'ini öder, adım başına en çok #."],["The Library's lens","Kütüphanenin merceği"],["A Rift Shard grinds into # research points, up to # shards a week.","Bir Yarık Kırığı # araştırma puanına öğütülür, haftada en çok # kırık."],
+ ["Drill","Talim"],["The Charnel Yard trains a Reserve minion twice now, as at its top level, for # Pit tokens.","Ceset Avlusu # Çukur jetonuna bir Yedek hizmetkârı hemen, en üst seviyedeymiş gibi, iki kez eğitir."],["Trap tokens","Tuzak jetonları"],["A crypt trap for half its gold and a Pit token for every # gold of its price.","Bir kripta tuzağı, altınının yarısı ve fiyatının her # altını için bir Çukur jetonu karşılığında."],
+ ["A Soul at the door","Kapıda bir Ruh"],["At a gate's boss room, # Soul Essence for a Soul, once a run.","Bir kapının boss odasında, # Ruh Özüne bir Ruh, seferde bir kez."],["Essence in the garden","Bahçede öz"],["A plot ripens a day sooner for # Soul Essence, once a plot.","Bir tarh # Ruh Özüne bir gün erken olgunlaşır, tarh başına bir kez."],
+ ["Grain-salt in the garden","Bahçede tahıl tuzu"],["A sack counts as a Grave Salt.","Bir çuval bir Mezar Tuzu sayılır."],["Lay to rest","Huzura erdir"],["At the Memorial a banked spirit lowers corruption by #, up to # a day.","Anıt'ta biriktirilmiş bir ruh yozlaşmayı # düşürür, günde en çok #."],
+ ["Headstone rubbing","Mezar taşı kazıması"],["A headstone costs #% less with a spirit of the dead one's kind.","Ölünün türünden bir ruhla bir mezar taşı %# daha ucuza gelir."],["Charm stock","Tılsım stoğu"],["Banner cloth","Sancak bezi"],["# construct parts make a banner for your stash.","# yapıt parçası zulana bir sancak yapar."],
+ ["Plates","Levhalar"],["A construct's repair takes # ore in place of its gold.","Bir yapıtın onarımı altını yerine # cevher alır."],["New sources","Yeni kaynaklar"],
+ ["A repelled raid pays Pit tokens (# to # by the band). Delvers add # Rift Shards and # research points; a lockbreaker among the fallen leaves a lump of ore.","Püskürtülen bir baskın Çukur jetonu öder (çeteye göre # ile #). Kazıcılar # Yarık Kırığı ve # araştırma puanı ekler; düşenler arasındaki bir kilitkıran bir parça cevher bırakır."],
+ ["Every nemesis slain pays # research points; one of the Throne of Ash or deeper, # Rift Shards.","Öldürülen her baş düşman # araştırma puanı öder; Throne of Ash ya da daha derindeki biri # Yarık Kırığı."],
+ ["A village's champion beaten fairly sends # tokens; a tournament won pays # research points and a heartforged line; a champion's body can be cut into # parts.","Adilce yenilen bir köy şampiyonu # jeton gönderir; kazanılan bir turnuva # araştırma puanı ve kalpte dövülmüş bir satır öder; bir şampiyonun bedeni # parçaya bölünebilir."],
+ ["The Iron Orchard pays a lump of ore for each night held.","Iron Orchard tutulan her gece için bir parça cevher öder."],
+ ["A run in which you cast no spirit spell banks # Soul Essence for every # spells you carried. The Choir at rank # keeps half a fallen run's Souls.","Hiç ruh büyüsü yapmadığın bir sefer # Ruh Özü biriktirir, taşıdığın her # büyü için. # rütbedeki Koro düşen bir seferin Ruhlarının yarısını tutar."],
+ ["At level # it packs a sack of grain-salt from # bone dust.","# seviyede # kemik tozundan bir çuval tahıl tuzu doldurur."],["The converter","Çevirici"],
+ ["The black market's converter trades one currency for another, each line once a week. Every line loses value, and no chain of trades comes back to where it started.","Kara pazarın çeviricisi bir parayı başkasıyla takas eder, her satır haftada bir kez. Her satır değer kaybettirir ve hiçbir takas zinciri başladığı yere dönmez."],
+ ["# Rift Shards","# Yarık Kırığı"],["# Pit tokens","# Çukur jetonu"],["# Soul Essence","# Ruh Özü"],["A construct part","Bir yapıt parçası"],["# lumps of ore","# parça cevher"],["# sacks of grain-salt","# çuval tahıl tuzu"],["A delver's seal","Bir kazıcı mührü"],
+ ["For # Rift Shards.","# Yarık Kırığı karşılığında."],["For # spare boss heart.","# yedek boss kalbi karşılığında."],["For # Pit tokens.","# Çukur jetonu karşılığında."],["For # Soul Essence.","# Ruh Özü karşılığında."],["For # bone dust.","# kemik tozu karşılığında."],["For # gold.","# altın karşılığında."],["For # trophies of gate C or deeper.","C ya da daha derin kapıdan # ganimet karşılığında."],
+ ["Loot that finishes","Bir yere varan ganimet"],["Delver pieces","Kazıcı parçaları"],
+ ["# delver seals forge a piece of your best gate with the Delver mark. Two worn: +#% damage on the roads and at map sites. Three: crypt traps fire again at half, and repelled delvers leave one more seal and # more research points. With the crypt shut, the converter sells a seal a week.","# kazıcı mührü en iyi kapının bir parçasını Kazıcı işaretiyle döver. İkisi giyilince: yollarda ve harita yerlerinde %# hasar. Üçü: kripta tuzakları yarı güçle bir daha işler, püskürtülen kazıcılar bir mühür ve # araştırma puanı daha bırakır. Kripta kapalıyken çevirici haftada bir mühür satar."],
+ ["The tournament's line","Turnuvanın satırı"],["A tournament won adds a bonus line of your choice at #% of its best roll to a piece with room for it.","Kazanılan bir turnuva, yeri olan bir parçaya en iyi atışının %#'i değerinde seçtiğin bir bonus satır ekler."],
+ ["The Charnel Yard trains once more any Reserve minion that fought in the Pit that day.","Ceset Avlusu o gün Çukurda dövüşen her Yedek hizmetkârı bir kez daha eğitir."],["Riftborn powers work at #% outside the Rift (was #%).","Yarıkdoğan güçleri Yarık dışında %# işler (önce %#)."],
+ ["1 lantern place; calling a boss costs # Soul Essence (was #).","+1 fener yeri; bir bossu çağırmak # Ruh Özü tutar (önce #)."],["The last road into a village costs no step of travel at standing # or better.","# ya da daha iyi itibarda bir köye giden son yol yolculuk adımı tutmaz."],
+ ["Deep-forged","Derinde dövülmüş"],["+1% damage for every 10 floors past 100 you have reached, up to 15%.","+%1 hasar (10 katta bir, ulaştığın 100 katın ötesinde), en çok %15."],["Pressure-tempered","Basınçla tavlanmış"],["Tower foes deal 1% less for every 10 floors past 100 you have reached, up to 10%.","Kule düşmanları %1 daha az vurur (10 katta bir, ulaştığın 100 katın ötesinde), en çok %10."],
+ ["Bone Pit","Kemik Çukuru"],["Rift","Yarık"],["Rift and Gear","Yarık ve Teçhizat"],["Spirits","Ruhlar"],["Souls","Ruhlar"],["Villages","Köyler"],["Map","Harita"],["Reserve","Yedek"],["Gear","Teçhizat"],
+ ["No piece has room for another line.","Hiçbir parçada başka bir satıra yer yok."],["One bonus line of your choice, at #% of its best roll, on a piece with fewer than # lines. It waits until you choose.","En iyi atışının %#'i değerinde, seçtiğin bir bonus satır, #'ten az satırı olan bir parçaya. Sen seçene kadar bekler."],
+ ["Not met yet: #.","Henüz karşılaşılmadı: #."],["off","kapalı"],["Every currency you hold, where it comes from and where it goes. Most can pay part of a price outside their home: look for a second price on the Forge, the Library, the Yard, the crypt, the garden, the Memorial and the black market.","Elindeki her para, nereden gelip nereye gittiği. Çoğu kendi evinin dışında bir fiyatın bir kısmını ödeyebilir: Ocak, Kütüphane, Avlu, kripta, bahçe, Anıt ve kara pazarda ikinci bir fiyat ara."],
+ ["Eight currencies besides gold and bone dust: Rift Shards, Pit tokens, Soul Essence, spirits, research points, construct parts, ore and grain-salt. Each has sources and sinks outside its home system, and every sink is a second price on a button you already use. The Purse page in the Ledger lists them all.","Altın ve kemik tozunun yanında sekiz para: Yarık Kırığı, Çukur jetonu, Ruh Özü, ruhlar, araştırma puanı, yapıt parçası, cevher ve tahıl tuzu. Her birinin kendi sisteminin dışında kaynakları ve harcamaları var ve her harcama zaten kullandığın bir düğmede ikinci bir fiyattır. Defterdeki Kese sayfası hepsini listeler."],
+ ["Abyssal forge","Dipsiz ocak"],["Throne of Ash gear with one abyssal line · costs #","Tek dipsiz satırlı Throne of Ash teçhizatı · # tutar"],["Delver forge","Kazıcı ocağı"],["#/# abyssal trophies","#/# dipsiz ganimet"],["#/# seals","#/# mühür"],["#/# sacks","#/# çuval"],
+ ["Lay a spirit to rest: corruption -1, # a day (# left today).","Bir ruhu huzura erdir: yozlaşma -1, günde # (bugün # kaldı)."],["Rift Shards, Pit tokens, Soul Essence, spirits, parts, ore and grain-salt each pay for things outside their home: the Forge's temper, the Library's lens, the Yard's drill, the crypt's traps, the garden and more. The Purse page in the Ledger lists every source and every sink.","Yarık Kırığı, Çukur jetonu, Ruh Özü, ruhlar, parçalar, cevher ve tahıl tuzu, her biri kendi evinin dışında bir şeylere öder: Ocağın tavlaması, Kütüphanenin merceği, Avlunun talimi, kriptanın tuzakları, bahçe ve dahası. Defterdeki Kese sayfası her kaynağı ve her harcamayı listeler."],
+ ["A Reserve minion trains twice now, as a Charnel Yard of the top level trains at dawn.","Bir Yedek hizmetkâr şimdi, en üst seviyedeki bir Ceset Avlusunun şafakta eğittiği gibi, iki kez eğitilir."],["Once a run, at a gate's boss room","Seferde bir kez, bir kapının boss odasında"],["A spirit of its kind is spent","Türünden bir ruh harcanır"],
+ ["Only at a gate's boss room.","Yalnızca bir kapının boss odasında."],["Once a run.","Seferde bir kez."],["It takes # Soul Essence.","# Ruh Özü gerekir."],["You carry all the Souls you can.","Taşıyabileceğin kadar Ruhun var."],["One Shard temper a day.","Günde bir kırıkla tavlama."],["Needs # Rift Shards.","# Yarık Kırığı gerekir."],["Needs ore.","Cevher gerekir."],
+ ["Nothing to grind.","Öğütecek bir şey yok."],["Needs the Library.","Kütüphane gerekir."],["Needs the Charnel Yard.","Ceset Avlusu gerekir."],["Only a Reserve minion drills.","Yalnızca bir Yedek hizmetkâr talim eder."],["It takes # Pit tokens.","# Çukur jetonu gerekir."],["Already as trained as the Yard allows.","Avlunun izin verdiği kadar eğitilmiş."],
+ ["Needs # Pit tokens.","# Çukur jetonu gerekir."],["Needs the Embalmery at level #.","# seviyede Mumyahane gerekir."],["Needs # bone dust.","# kemik tozu gerekir."],["No such spirit banked.","Böyle bir ruh birikmemiş."],["# spirits a day.","Günde # ruh."],["Your corruption is already at #.","Yozlaşman zaten #."],
+ ["No parts of this kind.","Bu türden parça yok."],["Your stash is full.","Zulan dolu."],["Needs # construct parts.","# yapıt parçası gerekir."],["Needs # Soul Essence.","# Ruh Özü gerekir."],["Needs # grain-salt.","# tahıl tuzu gerekir."],["The stall is shut.","Tezgâh kapalı."],["Traded this week.","Bu hafta takas edildi."],
+ ["Needs # abyssal trophies.","# dipsiz ganimet gerekir."],["Needs # delver seals.","# kazıcı mührü gerekir."],["Your bag is full.","Çantan dolu."],["No such line.","Böyle bir satır yok."],["No such slot.","Böyle bir yuva yok."],["No such banner.","Böyle bir sancak yok."],
+ ["The Embalmery packs a sack of grain-salt.","Mumyahane bir çuval tahıl tuzu dolduruyor."],["A spirit is laid to rest. Corruption -1.","Bir ruh huzura eriyor. Yozlaşma -1."],["The tournament's line is forged on.","Turnuvanın satırı dövülüp ekleniyor."],["Soul Essence","Ruh Özü"],["grain-salt","tahıl tuzu"],
+ ["a spirit laid to rest","huzura erdirilen bir ruh"],["delvers repelled","püskürtülen kazıcılar"],["it walked through the folds","katmanların arasından yürüdü"],["The traps catch them a second time.","Tuzaklar onları ikinci kez yakalıyor."]
+].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
+TR_RX.unshift([/^Temper · (\d+) Rift Shards$/,"Tavla · $1 Yarık Kırığı"],[/^Temper · (\d+) gold \+ (\d+) ore$/,"Tavla · $1 altın + $2 cevher"],[/^The lens: (\d+) Rift Shards → (\d+) points$/,"Mercek: $1 Yarık Kırığı → $2 puan"],
+ [/^Drill · (\d+) Pit tokens$/,"Talim · $1 Çukur jetonu"],[/^(.+?) · Lv (\d+)$/,"{t1} · Sv $2"],[/^Pack grain-salt · (\d+) bone dust$/,"Tahıl tuzu doldur · $1 kemik tozu"],[/^Pack grain-salt ·$/,"Tahıl tuzu doldur ·"],
+ [/^(.+?) · (\d+) gold \+ (\d+) tokens$/,"{t1} · $2 altın + $3 jeton"],[/^A Soul at the door · (\d+) Soul Essence$/,"Kapıda bir Ruh · $1 Ruh Özü"],[/^Rub it · (\d+) gold \+ a spirit$/,"Kazı · $1 altın + bir ruh"],
+ [/^Make with (\d+) parts? · (\d+) trophies$/,"$1 parçayla yap · $2 ganimet"],[/^Cut into (\d+) parts · (\d+) tokens$/,"$1 parçaya böl · $2 jeton"],[/^Repair with plates · (\d+) ore \+ (\d+) dust$/,"Levhalarla onar · $1 cevher + $2 toz"],
+ [/^Research · (\d+) \+ (\d+) (Rift Shards|Pit tokens|Soul Essence|grain-salt)$/,"Araştır · $1 + $2 {t3}"],[/^(\d+) \((\d+) kinds?\)$/,"$1 ($2 tür)"],
+ [/^(.+?) gear with the Delver mark · costs (\d+)\. Two worn: \+(\d+)% damage on the roads and map sites\. Three: crypt traps fire again at half, and delvers repelled leave a seal and \+(\d+) research points more$/,"Kazıcı işaretli $1 teçhizatı · $2 tutar. İkisi giyilince: yollarda ve harita yerlerinde +%$3 hasar. Üçü: kripta tuzakları yarı güçle bir daha işler, püskürtülen kazıcılar bir mühür ve +$4 araştırma puanı daha bırakır"],
+ [/^Two worn: \+(\d+)% damage on the roads and map sites\. Three: crypt traps fire again at half, and delvers repelled leave a seal and \+(\d+) research points more$/,"İkisi giyilince: yollarda ve harita yerlerinde +%$1 hasar. Üçü: kripta tuzakları yarı güçle bir daha işler, püskürtülen kazıcılar bir mühür ve +$2 araştırma puanı daha bırakır"],
+ [/^Rough values in gold, as the black market weighs them: a shard (\d+), a token (\d+), an essence (\d+), a part (\d+), an ore (\d+), a sack (\d+)$/,"Kara pazarın tarttığı kaba altın değerleri: bir kırık $1, bir jeton $2, bir öz $3, bir parça $4, bir cevher $5, bir çuval $6"],
+ [/^The lens takes (\d+) shards a week \((\d+) left\)$/,"Mercek haftada $1 kırık alır ($2 kaldı)"],[/^Abyssal (.+) Shard$/,"Dipsiz $1 Kırığı"],
+ [/^(.+?) The purse: (.+)$/,"{t1} Kese: {t2}"],[/^(\d+) Pit tokens?$/,"$1 Çukur jetonu"],[/^(\d+) research points$/,"$1 araştırma puanı"],[/^a lump of ore$/,"bir parça cevher"],
+ [/^5 research points, and a heartforged line waits for a piece of yours$/,"5 araştırma puanı ve kalpte dövülmüş bir satır bir parçanı bekliyor"],[/^(.+?) and its people send two tokens$/,"{t1} ve halkı iki jeton gönderiyor"],
+ [/^Your spirit spells went unspent: \+(\d+) Soul Essence$/,"Ruh büyülerin harcanmadı: +$1 Ruh Özü"],[/^It leaves an (.+)$/,"Bir {t1} bırakıyor"],[/^You pay (\d+) Soul Essence at the boss's door: a Soul comes with you$/,"Bossun kapısında $1 Ruh Özü ödüyorsun: bir Ruh seninle geliyor"],
+ [/^The lens grinds (\d+) Rift Shards into (\d+) research points$/,"Mercek $1 Yarık Kırığını $2 araştırma puanına öğütüyor"],[/^(.+?) drills in the Charnel Yard(?:: \+(\d+) levels?)?$/,"{t1} Ceset Avlusunda talim ediyor"],
+ [/^The (.+?) is set, half paid in Pit tokens$/,"{t1} kuruldu, yarısı Çukur jetonuyla ödendi"],[/^Construct parts make a (.+)$/,"Yapıt parçaları bir {t1} yapıyor"],[/^The black market converts: you get (.+)$/,"Kara pazar çeviriyor: {t1} alıyorsun"],
+ [/^Abyssal trophies forge (.+?), (.+)$/,"Dipsiz ganimetler {t1} dövüyor, {t2}"],[/^Delver seals forge (.+?), a Delver piece$/,"Kazıcı mühürleri {t1} dövüyor, bir Kazıcı parçası"],[/^The champion's body is cut into (\d+) parts of (.+)$/,"Şampiyonun bedeni $1 parça {t2} olarak bölünüyor"],
+ [/^A headstone for (.+?), tier (\d+), rubbed with a spirit of its kind$/,"{t1} için bir mezar taşı, $2. kademe, türünden bir ruhla kazındı"],[/^For (.+)$/,"{t1} karşılığında"]);
 function trCore(t){ const nums=[]; const key=t.replace(/\d+(?:[.,]\d+)?/g,m=>{ nums.push(m); return '#'; }); let v=TR_DICT.get(key), low=false;
   if(v==null&&/^[a-z]/.test(key)){ v=TR_DICT.get(key[0].toUpperCase()+key.slice(1)); low=v!=null; }   // "every kill restores # mana" after "Censer: "
   if(v==null) return null; let i=0; v=v.replace(/#/g,()=>nums[i++]); return low?v[0].toLocaleLowerCase('tr')+v.slice(1):v; }
@@ -18502,7 +18791,7 @@ function enchBtn(it){   // Enchant opens the choices: add a line (if there is ro
   const open=ui.ench===it.u, c=enchCost(it), poor=(S.dust||0)<c, ro=it.ro||[];
   let h='<button class="btn small" data-a="ench" data-k="'+it.u+'" aria-expanded="'+open+'" title="Spend bone dust on its bonus lines">Enchant</button>';
   if(open) h+='<div class="ench">'+(ro.length<lineMax(it)?'<button class="btn small primary" data-a="enchadd" data-k="'+it.u+'"'+(poor?' disabled':'')+'>Add a line &middot; '+dust(c)+'</button>':'')
-    +ro.map((r,i)=>'<button class="btn small" data-a="enchline" data-k="'+it.u+'|'+i+'"'+(poor?' disabled':'')+'>Re-roll '+statTxt(r[0],r[1])+' &middot; '+dust(c)+'</button>'+temperBtn(it,i)).join('')
+    +ro.map((r,i)=>'<button class="btn small" data-a="enchline" data-k="'+it.u+'|'+i+'"'+(poor?' disabled':'')+'>Re-roll '+statTxt(r[0],r[1])+' &middot; '+dust(c)+'</button>'+temperBtn(it,i)+psTemperBtns(it,i)).join('')
     +(!ro.length&&!lineMax(it)?'<span class="u-sub">Common gear has no room for a bonus line.</span>':'')+'</div>';
   return h;
 }
@@ -18910,7 +19199,7 @@ function marketHTML(){
       return '<div class="tt-row"><div><h4>'+DUNGEONS[i].name+' forge <span class="u-tag">'+Math.min(pts,99)+'/'+FORGE_N+' trophies</span></h4><div class="u-sub">'+TIERS[SET_TIER[i]]+' gear &middot; costs '+gold(forgeGold(i))+'</div></div>'
        +'<div class="btns" style="margin:0">'+GEAR_SLOTS.map(sl=>'<button class="btn small'+(ok?' primary':'')+'" data-a="forge" data-k="'+i+'|'+sl+'"'+(ok?'':' disabled')+'>'+SLOTS[sl]+'</button>').join('')+'</div></div>'; }).join('')+'</div>';
   { const n=towerTrophies(), ok=n>=TW_FORGE_N&&S.gold>=TW_FORGE_GOLD&&!bagFull; if(n) h+='<div class="items"><div class="tt-row"><div><h4>Hell Tower forge <span class="u-tag">'+Math.min(n,99)+'/'+TW_FORGE_N+' Tower trophies</span></h4><div class="u-sub">Throne of Ash gear, '+Math.round(TW_EXTRA*100)+'% with an extra line &middot; costs '+gold(TW_FORGE_GOLD)+'</div></div><div class="btns" style="margin:0">'+GEAR_SLOTS.map(sl=>'<button class="btn small'+(ok?' primary':'')+'" data-a="twforge" data-k="'+sl+'"'+(ok?'':' disabled')+'>'+SLOTS[sl]+'</button>').join('')+'</div></div></div>'; }
-  h+=heartforgeHTML(bagFull);
+  h+=psForgeHTML(bagFull)+heartforgeHTML(bagFull);   /* abyssal and Delver pieces (R33) */
   { const n=Object.values(S.trophies).reduce((a,b)=>a+b,0);
     h+='<div class="btns">'+Object.keys(POTIONS).map(k=>'<button class="btn small" data-a="brew" data-k="'+k+'"'+(n<BREW_N||S.belt[k]>=beltMax()?' disabled':'')+'>Brew '+POTIONS[k].name+' &middot; '+BREW_N+' trophies</button>').join('')+'</div>'; }
   }
@@ -19189,14 +19478,14 @@ function memorialHTML(){   // the fallen, newest first, in a muted hand; honouri
   h+=brief('mem','The Ledger keeps the names of those lost for good, shattered after a fight or fallen on a raid. The released are not written here.','q-note')
    +(remembered()?'<p class="q-note ok mem-hon">Honoured today: <b>'+S.honor.nick+'</b>. Your army is Remembered until dawn.</p>'
      :M.some(e=>e.st>=1)?'<p class="q-note">Once a day, in town, you may honour one of the Greater or older: the living army has +'+Math.round(MEM_HP*100)+'% max HP until dawn.</p>':'');
-  h+=mausNote()+nameLinesHTML();   /* the Ledger's name lines (game-army.js) */
+  h+=mausNote()+nameLinesHTML()+psRestHTML();   /* the Ledger's name lines (game-army.js); spirits laid to rest (R33) */
   { const t=headTiers(); h+='<p class="q-note mem-head-n">'+(t?'Headstones: '+t+' tiers carved. Your minions have +'+(headBonus()*100).toFixed(1)+'% max HP for good, at most +'+Math.round(HEAD_CAP*100)+'%.'
     :'In town you may carve a headstone over any name here and raise it with gold, tier by tier. Each tier gives your minions a little more max HP for good, at most +'+Math.round(HEAD_CAP*100)+'% in all.')+'</p>'; }
   h+='<div class="mem-list">'+list.map((e,i)=>{ const c=honourCost(e);
     return '<div class="mem-row">'+ico(e.kind,e.rk,{boss:e.boss,elite:e.elite,role:e.role})+'<span class="rk r'+e.rk+'">'+RANKS[e.rk]+'</span><div class="mem-t"><b>'+e.nick+'</b> <span class="dim">'+theName(mName({name:e.name,stage:e.st}))+'</span>'
      +'<div class="u-sub"><span>'+memWhere(e)+'</span> &middot; <span>Day '+e.day+'</span> &middot; <span>Lv '+e.lvl+'</span>'+(e.kl?' &middot; <span>Kills '+e.kl+'</span>':'')+'</div>'
      +(e.tr.length?'<div class="u-sub mem-tr">'+e.tr.map(t=>TRAITS[t].name).join(', ')+'</div>':'')+(e.bd?'<div class="u-sub mem-bd">Bonded to '+cleanText(e.bd)+'</div>':'')+(e.maus?'<div class="u-sub mem-maus">Rests in a mausoleum</div>':'')+(e.hs?'<div class="u-sub mem-hs">Headstone, tier '+e.hs+'</div>':'')+(e.av?'<div class="u-sub mem-av">Avenged on day '+e.av+'</div>':'')+'</div>'+(town?'<div class="mem-b">':'')+mausBtn(e,i)
-     +(town&&(e.hs|0)<HEAD_TOP?'<button class="btn small" data-a="head" data-k="'+i+'"'+(S.gold<headCost(e)?' disabled title="Not enough gold"':'')+'>'+(e.hs?'Raise headstone':'Carve a headstone')+' &middot; '+headCost(e)+' gold</button>':'')
+     +(town&&(e.hs|0)<HEAD_TOP?'<button class="btn small" data-a="head" data-k="'+i+'"'+(S.gold<headCost(e)?' disabled title="Not enough gold"':'')+'>'+(e.hs?'Raise headstone':'Carve a headstone')+' &middot; '+headCost(e)+' gold</button>':'')+(town?psRubBtn(e,i):'')
      +(town&&e.st>=1&&!remembered()?'<button class="btn small" data-a="honour" data-k="'+i+'"'+(S.gold<c?' disabled title="Not enough gold"':'')+'>Honour &middot; '+c+' gold</button>':'')+(town?'</div>':'')+'</div>'; }).join('')+'</div>';
   if(M.length>MEM_SHOW) h+='<div class="btns"><button class="linkbtn" data-a="memall">'+(ui.memAll?'Show the newest '+MEM_SHOW:'Show all '+M.length)+'</button></div>';
   return h+'</section>';
@@ -19274,7 +19563,7 @@ function prepHTML(){   // the Gates tab: arm one oil, incense and charm for the 
     return '<div class="chips"><span class="u-sub">'+BREW_KIND_NAME[kind]+':</span>'+ids.map(id=>'<button class="btn small'+(p[kind]===id?' primary':'')+'" data-a="prep" data-k="'+kind+'|'+id+'" aria-pressed="'+(p[kind]===id)+'">'+BREWS[id].name+' &times;'+stashN(id)+'</button>').join('')+'</div>'; }).join('');
   const burn=stashN('ch_quiet')?'<div class="chips"><button class="btn small" data-a="burn" data-k="ch_quiet"'+(siegeOpen()&&sg().next?'':' disabled')+'>Burn a Quiet Grave &times;'+stashN('ch_quiet')+'</button></div>':'';
   if(!rows&&!burn&&!p.soul) return '';
-  return '<div class="prep"><p class="group-h">Run prep</p>'+brief('prep','Armed brews go with your next gate run, one of each kind, while your stash lasts. A banner goes with each raid you order tonight.','q-note')+rows+burn+(p.soul?'<p class="q-note">A Soul from the black market waits for your next run.</p>':'')+'</div>';
+  return '<div class="prep"><p class="group-h">Run prep</p>'+brief('prep','Armed brews go with your next gate run, one of each kind, while your stash lasts. A banner goes with each raid you order tonight.','q-note')+rows+psClothHTML()+burn+(p.soul?'<p class="q-note">A Soul from the black market waits for your next run.</p>':'')+'</div>';
 }
 function commHTML(){
   if(!townOpen()) return ''; const list=commissions(), town=S.mode==='town';
@@ -19287,7 +19576,7 @@ function bmHTML(bagFull){
   if(!bmOpen()) return h+'<p class="q-note">The stall is shut. It opens on day '+Math.max(BM_DAY,Math.ceil((S.day+1)/BM_DAY)*BM_DAY)+'.</p>';
   return h+'<div class="items">'+Object.keys(BM_TRADES).map(k=>{ const T=BM_TRADES[k], used=bmUsed(k), ok=!used&&T.can();
     const btn=k==='piece'?GEAR_SLOTS.map(sl=>'<button class="btn small'+(ok?' primary':'')+'" data-a="bmt" data-k="piece|'+sl+'"'+(ok?'':' disabled')+'>'+SLOTS[sl]+'</button>').join(''):'<button class="btn small primary" data-a="bmt" data-k="'+k+'"'+(ok?'':' disabled')+'>'+(used?'Traded':'Trade')+'</button>';
-    return '<div class="tt-row"><div><h4>'+T.name+'</h4><div class="u-sub">For '+T.take+'.'+(used?' Traded this week.':'')+'</div></div><div class="btns" style="margin:0">'+btn+'</div></div>'; }).join('')+'</div>';
+    return '<div class="tt-row"><div><h4>'+T.name+'</h4><div class="u-sub">For '+T.take+'.'+(used?' Traded this week.':'')+'</div></div><div class="btns" style="margin:0">'+btn+'</div></div>'; }).join('')+'</div>'+psCvHTML();
 }
 
 // ===== R15 PR A: the New game modes (game-modes.js) =====
@@ -19449,9 +19738,66 @@ function dawnCxHTML(){
    +'<p class="group-h">The week strip</p>'+cxP('Seven days ahead, each with its season and what the game already knows: a siege once warned (a ~ for one you reckon after your first), the rival\'s challenge once warned, the black market, the Pit\'s tournament (from its fourth step), festivals, a new Trial week, the day contracts lapse, and a crypt raid only when the Bell Tower stands at level 2. What is hidden stays hidden.')
    +cxList(Object.keys(WEEK_IC).map(k=>cxRow(WEEK_IC[k][0]+' '+WEEK_IC[k][1],'')));
 }
+
+// ===== R33: the purse (game-purse.js): alternative prices on the old buttons, and the Purse page =====
+function psTemperBtns(it,i){ if(!PURSE_ON||S.mode!=='town'||temperTo(it,i)==null) return ''; let h='';
+  if(psShards()>0){ const w=psTemperWhy(it,'s'); h+='<button class="btn small" data-a="temper" data-k="'+it.u+'|'+i+'|s"'+(w?' disabled title="'+w+'"':'')+'>Temper &middot; '+psShardTemper(it)+' Rift Shards</button>'; }
+  if(MAP_ON&&psOre()>0){ const c=psOreGold(temperCost(it)); h+='<button class="btn small" data-a="temper" data-k="'+it.u+'|'+i+'|o"'+(S.gold<c?' disabled':'')+'>Temper &middot; '+gold(c)+' + '+psOreUse()+' ore</button>'; }
+  return h; }
+function psLensBtns(){ if(!PURSE_ON||psShards()<1) return ''; const n=Math.min(psShards(),psLensLeft()), w=psLensWhy(Math.max(1,n));
+  return '<button class="btn small" data-a="pslens" data-k="'+n+'"'+(w?' disabled title="'+w+'"':'')+' title="'+PS_LENS_RP+' research points a shard, '+PS_LENS_WK+' shards a week">The lens: '+n+' Rift Shards &rarr; '+(n*PS_LENS_RP)+' points</button>'; }
+function psDrillHTML(){ if(!PURSE_ON||typeof PIT_ON==='undefined'||!PIT_ON||S.mode!=='town'||!(S.reserve||[]).length||psTok()<1) return '';
+  return '<p class="group-h">Drill &middot; '+PS_DRILL+' Pit tokens</p><div class="btns">'+S.reserve.slice(0,8).map(m=>{ const w=psDrillWhy(m.uid); return '<button class="btn small" data-a="psdrill" data-k="'+m.uid+'"'+(w?' disabled title="'+w+'"':'')+'>'+m.nick+' &middot; Lv '+m.lvl+'</button>'; }).join('')+'</div><p class="u-sub">A Reserve minion trains twice now, as a Charnel Yard of the top level trains at dawn.</p>'; }
+function psSaltBtn(){ if(!PURSE_ON||typeof VIL_ON==='undefined'||!VIL_ON||bl('embalm')<PS_SALT_LV) return ''; const w=psSaltWhy();
+  return '<div class="btns"><button class="btn small" data-a="pssalt"'+(w?' disabled title="'+w+'"':'')+'>Pack grain-salt &middot; '+dust(PS_SALT_DUST)+'</button><span class="u-sub">'+psSalt()+'/'+VIL_SALT_MAX+' sacks</span></div>'; }
+function psTrapBtn(i,k){ if(!PURSE_ON||psTok()<1) return ''; const w=psTrapWhy(i,k); if(w==='off') return '';
+  return '<button class="btn small" data-a="pstrap" data-k="'+i+':'+k+'"'+(w?' disabled title="'+w+'"':'')+'>'+CR_TRAP[k].name+' &middot; '+Math.floor(CR_TRAP[k].g/2)+' gold + '+psTrapTok(CR_TRAP[k])+' tokens</button>'; }
+function psDoorBtn(){ const w=psDoorWhy(); if(w&&!/Essence|Souls|Once/.test(w)) return ''; if(w==='Once a run.') return '';
+  return '<button class="btn small" data-a="psdoor"'+(w?' disabled title="'+w+'"':'')+' title="Once a run, at a gate\'s boss room">A Soul at the door &middot; '+PS_DOOR+' Soul Essence</button>'; }
+function psRestHTML(){ if(!PURSE_ON||!SPIRIT_ON||!PHYL_ON||S.mode!=='town'||!psSpiritN()||!(corr()>0)) return ''; const ks=Object.keys(S.spirits||{}).filter(k=>S.spirits[k]>0).sort((a,b)=>S.spirits[b]-S.spirits[a]).slice(0,4);
+  return '<p class="q-note">Lay a spirit to rest: corruption -1, '+PS_REST+' a day ('+psRestLeft()+' left today).</p><div class="btns">'+ks.map(k=>{ const w=psRestWhy(k); return '<button class="btn small" data-a="psrest" data-k="'+k+'"'+(w?' disabled title="'+w+'"':'')+'>'+spiritParse(k).n+' &middot; '+S.spirits[k]+'</button>'; }).join('')+'</div>'; }
+function psRubBtn(e,i){ const k=psRubKey(e); if(!k||(e.hs|0)>=HEAD_TOP) return ''; const c=psRubCost(e);
+  return '<button class="btn small" data-a="psrub" data-k="'+i+'"'+(S.gold<c?' disabled title="Not enough gold"':'')+' title="A spirit of its kind is spent">Rub it &middot; '+c+' gold + a spirit</button>'; }
+function psCharmBtn(n){ const p=psCharmParts(n); if(!p) return ''; const w=craftWhy(n,true);
+  return '<button class="btn small" data-a="craftc" data-k="'+n+'|p"'+(w?' disabled title="'+w+'"':'')+'>Make with '+p+' part'+(p>1?'s':'')+' &middot; '+psCharmTro(n)+' trophies</button>'; }
+function psClothHTML(){ if(!PURSE_ON||!CONS_ON||psPartN()<1) return ''; const ids=Object.keys(BREWS).filter(id=>BREWS[id].kind==='banner');
+  return '<div class="chips"><span class="u-sub">Banner cloth ('+PS_CLOTH+' parts):</span>'+ids.map(id=>{ const w=psClothWhy(id); return '<button class="btn small" data-a="pscloth" data-k="'+id+'"'+(w?' disabled title="'+w+'"':'')+'>'+BREWS[id].name+'</button>'; }).join('')+'</div>'; }
+function psCvHTML(){ if(!PURSE_ON) return ''; const L=PS_CV_IDS.filter(k=>PURSE_CV[k].on()); if(!L.length) return '';
+  return '<p class="group-h">The converter</p><div class="items">'+L.map(k=>{ const C=PURSE_CV[k], w=psCvWhy(k), used=psCvUsed(k);
+    return '<div class="tt-row"><div><h4>'+C.name+'</h4><div class="u-sub">For '+C.tk+'.'+(used?' Traded this week.':'')+'</div></div><div class="btns" style="margin:0"><button class="btn small primary" data-a="pscv" data-k="'+k+'"'+(w?' disabled':'')+'>'+(used?'Traded':'Trade')+'</button></div></div>'; }).join('')+'</div>'; }
+function psForgeHTML(bagFull){ if(!PURSE_ON) return ''; let h='';
+  if(psAbyss()) h+='<div class="items"><div class="tt-row"><div><h4>Abyssal forge <span class="u-tag">'+Math.min(psAbyss(),99)+'/'+PS_AB_N+' abyssal trophies</span></h4><div class="u-sub">Throne of Ash gear with one abyssal line &middot; costs '+gold(PS_AB_G)+'</div></div></div>'
+    +Object.keys(ABYSS_LINE).map(l=>'<div class="tt-row"><div><h4>'+ABYSS_LINE[l].name+'</h4><div class="u-sub">'+ABYSS_LINE[l].d+'</div></div><div class="btns" style="margin:0">'+GEAR_SLOTS.map(sl=>{ const w=psAbyssWhy(sl,l); return '<button class="btn small" data-a="psab" data-k="'+sl+'|'+l+'"'+(w?' disabled title="'+w+'"':'')+'>'+SLOTS[sl]+'</button>'; }).join('')+'</div></div>').join('')+'</div>';
+  if(psSeals()) h+='<div class="items"><div class="tt-row"><div><h4>Delver forge <span class="u-tag">'+Math.min(psSeals(),99)+'/'+PS_DV_N+' seals</span></h4><div class="u-sub">'+DUNGEONS[psDvGate()].name+' gear with the Delver mark &middot; costs '+gold(psDvG())+'. Two worn: +'+PS_DV_ROAD+'% damage on the roads and map sites. Three: crypt traps fire again at half, and delvers repelled leave a seal and +'+PS_DV_RP+' research points more.</div></div><div class="btns" style="margin:0">'
+    +GEAR_SLOTS.map(sl=>{ const w=psDvWhy(sl); return '<button class="btn small" data-a="psdv" data-k="'+sl+'"'+(w?' disabled title="'+w+'"':'')+'>'+SLOTS[sl]+'</button>'; }).join('')+'</div></div></div>';
+  return h; }
+function psCutBtn(b){ if(!PURSE_ON||!CONS_ON) return ''; const w=psCutWhy(b); return '<button class="btn small" data-a="pscut" data-k="'+b+'"'+(w?' disabled title="'+w+'"':'')+'>Cut into '+PS_CUT+' parts &middot; '+PIT_BODY+' tokens</button>'; }
+function psHfHTML(){ if(!PURSE_ON||!S.pit||!S.pit.hfl) return ''; const L=psHfPieces(), sel=L.find(it=>it.u===ui.hfSel);
+  let h='<p class="group-h">The tournament\'s line</p><p class="u-sub">One bonus line of your choice, at '+Math.round(PS_HF_K*100)+'% of its best roll, on a piece with fewer than '+PS_HF_FREE+' lines. It waits until you choose.</p>';
+  if(!L.length) return h+'<p class="q-note">No piece has room for another line.</p>';
+  h+='<div class="chips">'+L.slice(0,12).map(it=>'<button class="btn small'+(sel===it?' primary':'')+'" data-a="pshfsel" data-k="'+it.u+'">'+ITEM[it.id].name+'</button>').join('')+'</div>';
+  if(sel) h+='<div class="chips">'+psHfKeys(sel).map(k=>'<button class="btn small" data-a="pshf" data-k="'+sel.u+'|'+k+'">'+statTxt(k,Math.max(1,Math.round(rollMax(sel,k)*PS_HF_K)))+'</button>').join('')+'</div>';
+  return h; }
+const PS_CX_NAME={market:'The Market',board:'The Board',siege:'Sieges',town:'The town',forge:'The Forge',memorial:'The Memorial',garden:'The garden',purse:'The Purse',rift:'The Rift',crypt:'The crypt',nemesis:'Nemeses',research:'Research',pit:'The Bone Pit',spirits:'Spirits',workshop:'The Workshop',army:'Charms',map:'The valley',exp:'Expeditions',villages:'The villages',tower:'The Tower'};
+function purseRowHTML(C){ const n=C.held(), off=C.on&&!C.on(); const v=C.k==='ore'?n+'/'+ORE_HOLD:C.k==='salt'?n+'/'+VIL_SALT_MAX:C.k==='spirits'?n+' ('+new Set(Object.keys(S.spirits||{}).filter(k=>S.spirits[k]>0).map(k=>spiritParse(k).n)).size+' kinds)':C.k==='parts'?n+(n?' ('+Object.keys(S.parts||{}).filter(k=>S.parts[k]>0).slice(0,3).map(k=>k+' '+S.parts[k]).join(', ')+')':''):String(n);
+  const list=L=>L.map(x=>'<span>'+x[0]+'</span>').join(', ');
+  return '<div class="tt-row ps-row'+(off?' dim':'')+'"><div><h4>'+C.name+' <span class="u-tag num">'+(off?'off':v)+'</span></h4>'
+   +(n||off?'<div class="u-sub">from: '+list(C.src)+'</div><div class="u-sub">spent: '+list(C.sink)+'</div>':'<div class="u-sub">Not met yet: '+C.src[0][0]+'.</div>')+'</div></div>'; }
+function purseHTML(){
+  let h='<section class="win ps-w" aria-labelledby="h-ps"><h2 class="win-h" id="h-ps">The Purse</h2>'+brief('purse','Every currency you hold, where it comes from and where it goes. Most can pay part of a price outside their home: look for a second price on the Forge, the Library, the Yard, the crypt, the garden, the Memorial and the black market.','q-note');
+  h+='<div class="items">'+PURSE.filter(C=>C.k==='gold'||C.k==='dust'||PURSE_ON).map(purseRowHTML).join('')+'</div>';
+  if(PURSE_ON&&S.mode==='town') h+=psClothHTML();
+  if(PURSE_ON) h+='<p class="u-sub">Rough values in gold, as the black market weighs them: '+['shards','tok','ess','parts','ore','salt'].map(k=>({shards:'a shard',tok:'a token',ess:'an essence',parts:'a part',ore:'an ore',salt:'a sack'})[k]+' '+PURSE_VAL[k]).join(', ')+'.</p>';
+  return h+'</section>'; }
+function purseCxHTML(){
+  return cxP('Eight currencies besides gold and bone dust: Rift Shards, Pit tokens, Soul Essence, spirits, research points, construct parts, ore and grain-salt. Each has sources and sinks outside its home system, and every sink is a second price on a button you already use. The Purse page in the Ledger lists them all.')
+   +'<p class="group-h">Second prices</p>'+cxList([cxRow('Shard temper','One temper step for a Rift Shard per '+PS_SHARD_G+' gold of its price, once a day.'),cxRow('Ore temper','Each ore pays '+Math.round(PS_ORE_K*100)+'% of a temper step\'s gold, up to '+PS_ORE_MAX+' a step.'),cxRow('The Library\'s lens','A Rift Shard grinds into '+PS_LENS_RP+' research points, up to '+PS_LENS_WK+' shards a week.'),cxRow('Drill','The Charnel Yard trains a Reserve minion twice now, as at its top level, for '+PS_DRILL+' Pit tokens.'),cxRow('Trap tokens','A crypt trap for half its gold and a Pit token for every '+PS_TRAP_G+' gold of its price.'),cxRow('A Soul at the door','At a gate\'s boss room, '+PS_DOOR+' Soul Essence for a Soul, once a run.'),cxRow('Essence in the garden','A plot ripens a day sooner for '+PS_FERT+' Soul Essence, once a plot.'),cxRow('Grain-salt in the garden','A sack counts as a Grave Salt.'),cxRow('Lay to rest','At the Memorial a banked spirit lowers corruption by 1, up to '+PS_REST+' a day.'),cxRow('Headstone rubbing','A headstone costs '+Math.round(PS_RUB*100)+'% less with a spirit of the dead one\'s kind.'),cxRow('Charm stock','A construct part counts as '+PS_CHARM_K+' trophies of its kind toward a charm.'),cxRow('Banner cloth',PS_CLOTH+' construct parts make a banner for your stash.'),cxRow('Plates','A construct\'s repair takes '+PS_PLATE+' ore in place of its gold.')])
+   +'<p class="group-h">New sources</p>'+cxList([cxRow('The crypt','A repelled raid pays Pit tokens (1 to 3 by the band). Delvers add 2 Rift Shards and 5 research points; a lockbreaker among the fallen leaves a lump of ore.'),cxRow('Nemeses','Every nemesis slain pays 3 research points; one of the Throne of Ash or deeper, 3 Rift Shards.'),cxRow('The Bone Pit','A village\'s champion beaten fairly sends 2 tokens; a tournament won pays 5 research points and a heartforged line; a champion\'s body can be cut into '+PS_CUT+' parts.'),cxRow('Expeditions','The Iron Orchard pays a lump of ore for each night held.'),cxRow('Spirits','A run in which you cast no spirit spell banks 1 Soul Essence for every '+PS_SPELL+' spells you carried. The Choir at rank 5 keeps half a fallen run\'s Souls.'),cxRow('The Embalmery','At level '+PS_SALT_LV+' it packs a sack of grain-salt from '+PS_SALT_DUST+' bone dust.')])
+   +'<p class="group-h">The converter</p>'+cxP('The black market\'s converter trades one currency for another, each line once a week. Every line loses value, and no chain of trades comes back to where it started.')+cxList(PS_CV_IDS.map(k=>cxRow(PURSE_CV[k].name,'For '+PURSE_CV[k].tk+'.')))
+   +'<p class="group-h">Loot that finishes</p>'+cxList([cxRow('Abyssal trophies','Every abyssal warden (floor 101 and up) leaves one. '+PS_AB_N+' forge a Throne of Ash piece with one abyssal line: '+Object.keys(ABYSS_LINE).map(l=>ABYSS_LINE[l].name+' ('+ABYSS_LINE[l].d+')').join(' or ')+'.'),cxRow('Delver pieces',PS_DV_N+' delver seals forge a piece of your best gate with the Delver mark. Two worn: +'+PS_DV_ROAD+'% damage on the roads and at map sites. Three: crypt traps fire again at half, and repelled delvers leave one more seal and '+PS_DV_RP+' more research points. With the crypt shut, the converter sells a seal a week.'),cxRow('The tournament\'s line','A tournament won adds a bonus line of your choice at '+Math.round(PS_HF_K*100)+'% of its best roll to a piece with room for it.')]); }
 // ----- the Codex: every rule and list in the game, read straight from the game's own tables so it never goes stale.
 // Enemies you have not met yet stay hidden, as in the bestiary.
-const CODEX=[['basics','Basics'],['raising','Raising'],['faith','Faith'],['omens','Omens'],['roles','Roles'],['traits','Traits'],['minions','Minion stats'],['army','Army'],['reserve','Reserve'],['pit','The Bone Pit'],['scars','Scars'],['crypt','The crypt beneath'],['research','Research'],['fusion','Fusion'],['affixes','Elite affixes'],['bosses','Bosses'],['status','Status effects'],['types','Damage types'],['kits','Foe kits'],['nemeses','Nemeses'],['skills','Skills'],['orders','Orders'],['board','The Board'],['dawn','The dawn'],
+const CODEX=[['basics','Basics'],['raising','Raising'],['faith','Faith'],['omens','Omens'],['roles','Roles'],['traits','Traits'],['minions','Minion stats'],['army','Army'],['reserve','Reserve'],['pit','The Bone Pit'],['scars','Scars'],['crypt','The crypt beneath'],['research','Research'],['fusion','Fusion'],['affixes','Elite affixes'],['bosses','Bosses'],['status','Status effects'],['types','Damage types'],['kits','Foe kits'],['nemeses','Nemeses'],['skills','Skills'],['orders','Orders'],['board','The Board'],['purse','The Purse'],['dawn','The dawn'],
   ['gates','Gates'],['valley','The valley'],['villages','The villages'],['phyl','The phylactery'],['tower','Hell Tower'],['gear','Gear'],['forge','Heartforge'],['uniques','Unique powers'],['sets','Sets'],['supplies','Supplies'],['trade','Commissions and black market'],['rooms','Doors and events'],['curses','Curses'],['raids','Raids'],['rift','The Rift'],['town','Town'],['sieges','Sieges'],['bounties','Bounties'],['rival','The Rival'],['trials','Trials'],['titles','Titles'],['collection','Collection'],['records','Records'],['modes','Modes'],['codes','Challenge codes'],['playlog','Play log'],['endings','Endings']];
 const CDX_ROLE={
   hexer:'Only raised from the hexer foes (one in each gate). It stands in the back row with low HP and attack, and each of its hits leaves a condition: a Hex by default, or its trait\'s wound (Rimeborn chills, Venomous poisons, Necrotic blights, Cinderborn burns). At most one hexer for every four army places brings its conditions; more fight plainly. As a foe it hexes your side.',
@@ -19697,6 +20043,7 @@ function codexSection(k){
   if(k==='scars') return scarsCxHTML();   /* R28 */
   if(k==='crypt') return cryptCxHTML();   /* R29 */
   if(k==='board') return boardCxHTML(); if(k==='dawn') return dawnCxHTML();   /* R32 */
+  if(k==='purse') return purseCxHTML();   /* R33 */
   if(k==='research') return researchCxHTML();   /* R30 */
   if(k==='reserve') return cxP('A bench beside the army. It opens with the Town tab and holds '+RESERVE_BASE+' minions, +'+RESERVE_CRYPT+' per Crypt level (now '+reserveMax()+').')
     +cxList([cxRow('On the bench','Benched minions do not fight, take damage, heal or earn XP. They keep their gear, traits, level and name, keep up with your Will and gear, and leave the bench at full HP with every wound gone.'),
@@ -19991,8 +20338,9 @@ function bldExtra(k){
   if(k==='library'&&bl('library')>=2){ const c=respecCost(), rd=respecReady(), conf=ui.confirm==='respec';
     h+='<div class="btns"><button class="btn small'+(conf?' warn':'')+'" data-a="respec"'+(rd&&S.gold>=c.g&&(S.dust||0)>=c.d?'':' disabled')+'>'+(conf?'Confirm: every stat point comes back':'Respec your stats &middot; '+(c.g?gold(c.g)+' + '+dust(c.d):'free the first time'))+'</button>'+(rd?'':'<span class="u-sub">Once every '+RESPEC_DAYS+' days.</span>')+'</div>'; }
   if(k==='embalm'){ const L=S.embalm||[]; h+='<p class="u-sub">Kept bodies '+L.length+'/'+embHold()+'. Each run keeps '+embCap()+'.</p>'+L.map((x,i)=>'<div class="b-row"><span>'+x.c.name+' &middot; Lv '+x.c.lvl+'</span><span class="u-sub">spoils in '+Math.max(0,embDays(bl('embalm'))-(S.day-x.day))+' days</span><button class="btn small primary" data-a="embraise" data-k="'+i+'"'+(armyUsed()<slots()?'':' disabled title="Your army is full"')+'>Raise &middot; '+raiseChanceEmb(x.c)+'%</button>'+(gardenOpen()?'<button class="btn small" data-a="plant" data-k="'+i+'"'+(gardenL().length<gardenPlots()?'':' disabled title="Every plot is taken"')+'>Plant</button>':'')+'</div>').join('')+gardenHTML(); }
+  if(k==='embalm') h+=psSaltBtn();   /* R33 */
   if(k==='workshop') h+=wsHTML();
-  if(k==='yard') h+=retireHTML();   /* bloodlines (game-lines.js) */
+  if(k==='yard') h+=psDrillHTML()+retireHTML();   /* bloodlines (game-lines.js) */
   if(k==='yard'&&hasSpec('yard',5,'b')&&(S.reserve||[]).length) h+='<p class="u-sub">Grave Market: sell a Reserve minion.</p><div class="btns">'+S.reserve.filter(m=>!m.lk&&!m.cons).map(m=>'<button class="btn small" data-a="yardsell" data-k="'+m.uid+'">'+m.nick+' &middot; '+gold(Math.round(yardPrice(m)))+'</button>').join('')+'</div>';
   if(k==='temple'&&phylOn()){ const conf=ui.confirm==='shatter'; h+='<p class="u-sub ph-sh">The priests can break the vessel that holds your soul: corruption goes to 0, and Death\'s Door is gone.</p><div class="btns"><button class="btn small'+(conf?' warn':'')+'" data-a="phylshatter"'+(S.gold>=PHYL_SHATTER?'':' disabled title="Not enough gold"')+'>'+(conf?'Confirm: shatter the phylactery':'Shatter the phylactery &middot; '+gold(PHYL_SHATTER))+'</button></div>'; }
   if(k==='temple'&&bl('temple')>=5) h+='<div class="btns"><button class="btn small" data-a="callomen"'+(omenReady()?'':' disabled')+'>Call a new omen'+(omenReady()?'':' &middot; once a week')+'</button></div>';
@@ -20005,7 +20353,7 @@ function gardenHTML(){   // the Embalmery's grave garden: plots, growth, fertili
   if(!L.length) return h+'<p class="u-sub">Plant a kept body to let it grow: a level a day from the third day, a stage higher from the fifth, rotten from the eighth.</p>';
   return h+L.map((p,i)=>{ const G=gGrowth(p), f=p.f||{}, w=Math.min(100,Math.round(G.d/gRotAt(p)*100));
     const what=G.rot?'Over-ripe: it will rise Rotten':G.st?'Rises '+STAGES[G.st].trim()+(G.lv?', '+G.lv+' level'+(G.lv>1?'s':'')+' higher':''):G.lv?'Rises '+G.lv+' level'+(G.lv>1?'s':'')+' higher':'Rises as it was';
-    const ferts=[['meal','Bone Meal',GARDEN_MEAL+' dust: a level'],['salt','Grave Salt','a salt: a day before it rots'+(f.salt?' ('+f.salt+'/'+GARDEN_SALT_MAX+')':'')],['blood','Blood Soil',GARDEN_BLOOD+' mender trophies: it rises Warded'],['moon','Moonlit Water','only on a Pale Tide: a stage more']];
+    const ferts=[['meal','Bone Meal',GARDEN_MEAL+' dust: a level'],['salt','Grave Salt','a salt: a day before it rots'+(f.salt?' ('+f.salt+'/'+GARDEN_SALT_MAX+')':'')],['blood','Blood Soil',GARDEN_BLOOD+' mender trophies: it rises Warded'],['moon','Moonlit Water','only on a Pale Tide: a stage more']].concat(PURSE_ON?[['ess','Essence',PS_FERT+' Soul Essence: it ripens a day sooner'],['gsalt','Grain-salt','a sack of grain-salt: as Grave Salt']].filter(([k])=>k==='ess'?SPIRIT_ON&&(f.ess||psEss()>0):VIL_ON&&psSalt()>0):[]);
     return '<div class="b-row gdn"><span>'+p.c.name+' &middot; Lv '+p.c.lvl+' &middot; day '+G.d+(p.g?' &middot; grafted: '+p.g:'')+'</span><button class="btn small primary" data-a="gdnraise" data-k="'+i+'">Raise &middot; '+gardenChance(i)+'%</button>'
      +'<span class="u-sub">'+what+' &middot; +'+G.ch+'% to raise</span><div class="bar gdn-bar"><i class="fill'+(G.rot?' bad':'')+'" style="width:'+w+'%"></i></div>'
      +'<div class="btns">'+ferts.map(([k,n,d])=>'<button class="btn small" data-a="fert" data-k="'+i+'|'+k+'"'+(fertCan(p,k)?'':' disabled')+' title="'+d+'">'+n+((k==='salt'?f.salt>=GARDEN_SALT_MAX:f[k])?' &#10003;':'')+'</button>').join('')
@@ -20109,7 +20457,7 @@ function wsHTML(){
   const own=consAll();
   if(own.length) h+='<p class="group-h">Constructs '+own.filter(m=>!m.broken).length+'/'+consCap()+'</p>'+own.map(m=>{ const c=m.broken!=null?consRepairCost(m):null, rd=m.broken!=null&&consRepairReady(m);
     return '<div class="b-row"><span>'+m.nick+' &middot; '+m.name+' &middot; Lv '+m.lvl+'</span>'
-     +(m.broken!=null?'<button class="btn small" data-a="wsfix" data-k="'+m.uid+'"'+(rd&&S.gold>=c.g&&(S.dust||0)>=c.d?'':' disabled')+'>'+(rd?'Repair'+(c.g?' &middot; '+gold(c.g)+' + '+dust(c.d):' &middot; free'):'Broken: it can be mended tomorrow')+'</button>'
+     +(m.broken!=null?'<button class="btn small" data-a="wsfix" data-k="'+m.uid+'"'+(rd&&S.gold>=c.g&&(S.dust||0)>=c.d?'':' disabled')+'>'+(rd?'Repair'+(c.g?' &middot; '+gold(c.g)+' + '+dust(c.d):' &middot; free'):'Broken: it can be mended tomorrow')+'</button>'+(rd&&psPlateCan(m)?'<button class="btn small" data-a="wsfix" data-k="'+m.uid+'|o"'+((S.dust||0)>=c.d?'':' disabled')+'>Repair with plates &middot; '+PS_PLATE+' ore + '+dust(c.d)+'</button>':'')
       :'<button class="btn small" data-a="wsrep" data-k="'+m.uid+'">Replace a part</button>')+'<span class="u-sub">'+[m.cons.fr,m.cons.ar,m.cons.hd].concat(m.cons.h2?[m.cons.h2]:[]).join(' / ')+' &middot; '+coreName(m.cons.co)+CONS_EVO_IDS.filter(k=>m.cons[k]).map(k=>' &middot; '+CONS_SLOT_NAME[k]+': '+(k==='c2'?coreName(m.cons[k]):m.cons[k])).join('')+'</span></div>'; }).join('');
   return h;
 }
@@ -20132,10 +20480,10 @@ const soKitName=n=>spiritBoss(n)?'Boss':KITS[KIT_OF[n]]?KITS[KIT_OF[n]].name:'';
 function soPowTxt(n,slot,t){ const P=soPow(n,slot); if(!P) return ''; const K=soK({n,t,emp:0}); return P.st?STATL[P.st][0]+' line ('+(P.v>1?'x'+P.v+' ':'')+'a rolled line of the item\'s set at '+Math.round(K*100)+'%)':P.d(P.v*K); }
 function soLineHTML(it){ if(!it.so||!SPIRIT_ON) return ''; const e=it.so.emp|0;
   return '<div class="i-so"><span class="so-gem'+(spiritBoss(it.so.n)?' boss':'')+'" aria-hidden="true"></span>Soul socket &middot; '+it.so.n+' ('+RANKS[it.so.t]+')'+(e?' &middot; empowered '+e+'/'+SO_EMP_MAX:'')+': <b>'+soDesc(it)+'</b></div>'; }
-function lanternHTML(){ if(!SPIRIT_ON||!S.run) return ''; const n=(S.run.lantern||[]).length, L=spellsL(); if(!n&&!L.length&&S.player.lvl<5) return '';
+function lanternHTML(){ if(!SPIRIT_ON||!S.run) return ''; const n=(S.run.lantern||[]).length, L=spellsL(); if(!n&&!L.length&&S.player.lvl<5&&!psDoorBtn()) return '';
   const why=spellWhy();
   return '<div class="btns sp-row"><span class="lantern" title="Spirits of failed raises ride here until you are home. A run that falls loses them.">Lantern '+n+'/'+lanternCap()+'</span>'
-   +L.map((k,i)=>{ const K=spellKit(k), p=spiritParse(k); return '<button class="btn small spell" data-a="spell" data-k="'+i+'" title="'+SPELL[K].d+' Free: no mana, no turn; one a room."'+(why?' disabled':'')+'>'+p.n+'</button>'; }).join('')+'</div>'; }
+   +L.map((k,i)=>{ const K=spellKit(k), p=spiritParse(k); return '<button class="btn small spell" data-a="spell" data-k="'+i+'" title="'+SPELL[K].d+' Free: no mana, no turn; one a room."'+(why?' disabled':'')+'>'+p.n+'</button>'; }).join('')+psDoorBtn()+'</div>'; }
 function spiritsHTML(){
   if(!SPIRIT_ON) return ''; const ks=Object.keys(S.spirits||{}).filter(k=>S.spirits[k]>0).sort(), sel=ks.includes(ui.spk)?ui.spk:null, alt=bl('altar')>0;
   let h='<p class="group-h">Spirit Ledger &middot; '+(S.essence||0)+' Soul Essence</p>'+brief('spirits','A body that fails its raise leaves a spirit of its kind '+Math.round(SPIRIT_CH*100)+'% of the time ('+Math.round(SPIRIT_CH_ELITE*100)+'% an elite, always a boss), if its kind has a kit or is a boss. Spirits ride in the lantern ('+LANTERN+' places, '+(LANTERN+LANTERN_ALT)+' with the Altar at level '+LANTERN_ALT_LV+') and bank here when you come home; a run that falls loses them. At the Altar a spirit binds into a piece of gear as its soul socket: the kind\'s kit gives the power, by slot. Its strength grows with the spirit\'s gate and the kind\'s bestiary mastery (Ledgered x1.5). Rebinding destroys the old spirit. Every three Souls you did not spend in a run bank as one Soul Essence, which empowers a socket (+'+Math.round(SO_EMP*100)+'% a step, up to +'+Math.round(SO_EMP*SO_EMP_MAX*100)+'%).','q-note');
@@ -20189,7 +20537,8 @@ function pitHTML(){
       :'<div class="chips">'+[0,1].map(sd=>{ const q=sd?1-p:p; return '<button class="btn small" data-a="pitex" data-k="'+sd+'"'+(amt<1?' disabled':'')+'>Bet '+amt+' on '+PIT_CHAMPS[sd?b:a][0]+' ('+Math.round(q*100)+'%, pays '+pitPay(amt,q)+')</button>'; }).join('')+'</div>'); }
   const beat=P.beat||[];
   if((P.tok|0)>=PIT_REROLL||beat.length){ h+='<p class="group-h">Token shop</p>';
-    const bodies=beat.filter(b=>!(P.bodies||[]).includes(b)); if(bodies.length) h+='<div class="chips">'+bodies.map(b=>'<button class="btn small" data-a="pitbody" data-k="'+b+'"'+(pitBodyWhy(b)?' disabled title="'+pitBodyWhy(b)+'"':'')+'>'+PIT_CHAMPS[b][0]+'\'s body &middot; '+PIT_BODY+' tokens</button>').join('')+'</div>';
+    const bodies=beat.filter(b=>!(P.bodies||[]).includes(b)); if(bodies.length) h+='<div class="chips">'+bodies.map(b=>'<button class="btn small" data-a="pitbody" data-k="'+b+'"'+(pitBodyWhy(b)?' disabled title="'+pitBodyWhy(b)+'"':'')+'>'+PIT_CHAMPS[b][0]+'\'s body &middot; '+PIT_BODY+' tokens</button>'+psCutBtn(b)).join('')+'</div>';
+    h+=psHfHTML();
     const sel=(ui.pitSel||[]).map(u=>pitPool().find(m=>m.uid===u)).filter(Boolean)[0];
     h+=sel&&sel.traits&&sel.traits.length?'<div class="chips">'+sel.traits.map((t,ti)=>t==='commander'?'':'<button class="btn small" data-a="pitrr" data-k="'+sel.uid+'|'+ti+'"'+((P.tok|0)<PIT_REROLL?' disabled':'')+'>Reroll '+sel.nick+'\'s '+TRAITS[t].name+' &middot; '+PIT_REROLL+' tokens</button>').join('')+'</div>':'<p class="q-note">Pick a fighter to reroll one of their traits.</p>'; }
   return h+'</section>';
@@ -20250,7 +20599,7 @@ function cryptHTML(){
   if(crPosts(sel).length<CR_POST){ const free=(S.reserve||[]).filter(m=>crPostable(m)&&m.post==null).sort((a,b)=>mPower(b)-mPower(a)).slice(0,8);
     h+=free.length?'<div class="btns">'+free.map(m=>'<button class="btn small" data-a="crpost" data-k="'+m.uid+':'+sel+'">Post '+m.nick+' ('+m.role+')</button>').join('')+'</div>':'<p class="u-sub">No free minions in the Reserve.</p>'; }
   h+='<p class="group-h">Traps</p><div class="btns">'+R.tr.map(k=>'<button class="btn small warn" data-a="cruntrap" data-k="'+sel+':'+k+'" title="'+CR_TRAP[k].desc+'">'+CR_TRAP[k].name+' (take down)</button>').join('')
-   +Object.keys(CR_TRAP).filter(k=>!R.tr.includes(k)).map(k=>{ const w=crTrapWhy(sel,k); return '<button class="btn small" data-a="crtrap" data-k="'+sel+':'+k+'" title="'+CR_TRAP[k].desc+(w?' '+w:'')+'"'+(w?' disabled':'')+'>'+CR_TRAP[k].name+' &middot; '+CR_TRAP[k].g+' gold'+(CR_TRAP[k].d?', '+CR_TRAP[k].d+' dust':'')+'</button>'; }).join('')+'</div>';
+   +Object.keys(CR_TRAP).filter(k=>!R.tr.includes(k)).map(k=>{ const w=crTrapWhy(sel,k); return '<button class="btn small" data-a="crtrap" data-k="'+sel+':'+k+'" title="'+CR_TRAP[k].desc+(w?' '+w:'')+'"'+(w?' disabled':'')+'>'+CR_TRAP[k].name+' &middot; '+CR_TRAP[k].g+' gold'+(CR_TRAP[k].d?', '+CR_TRAP[k].d+' dust':'')+'</button>'+psTrapBtn(sel,k); }).join('')+'</div>';
   if(C.rooms.length<cryptCap()) h+='<p class="group-h">Dig a room ('+crRoomG()+' gold)</p><div class="btns">'+CR_TYPES.map(t=>{ const w=crAddWhy(t); return '<button class="btn small" data-a="cradd" data-k="'+t+'" title="'+CR_ROOM[t].d+(w?' '+w:'')+'"'+(w?' disabled':'')+'>'+CR_ROOM[t].name+'</button>'; }).join('')+'</div>';
   h+='<p class="group-h">The treasure room\'s share</p><div class="btns">'+CR_SHARES.map(v=>'<button class="btn small'+(C.share===v?' primary':'')+'" data-a="crshare" data-k="'+v+'">'+Math.round(v*100)+'% of your gold</button>').join('')+'<button class="btn small" data-a="crdef">Default layout</button></div>'
    +'<p class="u-sub">A bigger share draws more gold from the robbers you repel, and loses more when they get through.</p></section>';
@@ -20268,11 +20617,11 @@ function researchHTML(){
   if(!RESEARCH_ON||!(S.rp||S.research||bl('library')>=1)) return ''; const n=RS_IDS.filter(rsHas).length;
   let h='<section class="win rs-w" aria-labelledby="h-rs"><h2 class="win-h" id="h-rs">Research<span class="fold-sum">'+(S.rp|0)+' points &middot; '+n+'/'+RS_IDS.length+' nodes</span></h2>'
    +brief('rs','Research points come from study at the Library, bestiary pages reaching Ledgered, torn pages, apprentices\' study, a boss kind\'s second phase seen and secret masters slain. Each node ties two systems; a node needs two of the tier below in its branch. Research is knowledge: it stays through New Game+.');
-  if(S.mode==='town'&&bl('library')>=1){ const w=rsStudyWhy(); h+='<div class="btns"><button class="btn small" data-a="rsstudy"'+(w?' disabled title="'+w+'"':'')+'>Study at the Library (a watch, +'+rsStudyRP()+' points)</button></div>'; }
-  for(const br in RS_BR){ h+='<p class="group-h">'+RS_BR[br].name+' &middot; '+rsN(br)+'/7</p><p class="u-sub">'+RS_BR[br].d+'</p><div class="items rs-tree">';
+  if(S.mode==='town'&&bl('library')>=1){ const w=rsStudyWhy(); h+='<div class="btns"><button class="btn small" data-a="rsstudy"'+(w?' disabled title="'+w+'"':'')+'>Study at the Library (a watch, +'+rsStudyRP()+' points)</button>'+psLensBtns()+'</div>'; }
+  for(const br in RS_BR){ h+='<p class="group-h">'+RS_BR[br].name+' &middot; '+rsN(br)+'/'+RS_IDS.filter(id=>RS_NODE[id].br===br).length+'</p><p class="u-sub">'+RS_BR[br].d+'</p><div class="items rs-tree">';
     for(let t=1;t<=4;t++) h+='<div class="rs-tier">'+RS_IDS.filter(id=>RS_NODE[id].br===br&&RS_NODE[id].t===t).map(id=>{ const N=RS_NODE[id], got=rsHas(id), w=got?'':rsWhy(id);
       return '<div class="tt-row rs-node'+(got?' got':'')+(N.cap?' cap':'')+'"><div><h4>'+N.name+(got?' <span class="ok">researched</span>':'')+'</h4><small>'+N.d+'</small><small class="dim">Ties '+N.ties[0]+' and '+N.ties[1]+'.</small></div>'
-       +(got?'':'<div class="btns"><button class="btn small" data-a="rslearn" data-k="'+id+'"'+(w?' disabled title="'+w+'"':'')+'>Research &middot; '+N.rp+'</button></div>')+'</div>'; }).join('')+'</div>';
+       +(got?'':'<div class="btns"><button class="btn small" data-a="rslearn" data-k="'+id+'"'+(w?' disabled title="'+w+'"':'')+'>Research &middot; '+N.rp+(RS_COST2[id]&&PURSE_ON?' + '+RS_COST2[id][1]+' '+PS_CUR_NAME[RS_COST2[id][0]]:'')+'</button></div>')+'</div>'; }).join('')+'</div>';
     h+='</div>'; }
   return h+'</section>'; }
 function researchCxHTML(){
@@ -20574,7 +20923,7 @@ function cxPactHTML(){
    +cxList(Object.keys(PACTS).map(k=>cxRow(PACTS[k].name,PACTS[k].desc(),'+'+PACTS[k].rw+'% XP and gold')))
    +(l.length?cxP('This cycle: '+l.map(k=>PACTS[k].name).join(', ')+'.'):cxP('You swore no pacts this cycle.'));
 }
-const LEDGER=[['lore','Lore'],['codex','Codex'],['bes','Bestiary'],['hist','History'],['rec','Records'],['mem','Memorial'],['play','How I play'],['help','How to play']];   // the Ledger tab's pages
+const LEDGER=[['lore','Lore'],['codex','Codex'],['bes','Bestiary'],['hist','History'],['rec','Records'],['mem','Memorial'],['purse','Purse'],['play','How I play'],['help','How to play']];   // the Ledger tab's pages
 function spendStrip(){   // on narrow screens the stats sit far below: offer the + buttons up here while points are waiting
   const P=S.player; if(P.pts<=0&&!(P.sp>0)) return '';
   return '<div class="spend-strip">'+(P.pts>0?'<span>'+P.pts+' point'+(P.pts>1?'s':'')+' to spend:</span>'+[['strength','Strength'],['constitution','Constitution'],['intelligence','Intelligence'],['will','Will']].map(([k,n])=>'<button class="btn small" data-a="alloc" data-k="'+k+'" aria-label="Add a point to '+n+'">+ '+n+'</button>').join(''):'')
@@ -20605,6 +20954,7 @@ function townHTML(){
   if(ui.tab==='hist') return h+histHTML();
   if(ui.tab==='rec') return h+recordsHTML()+deathLedgerHTML();
   if(ui.tab==='mem') return h+memorialHTML();
+  if(ui.tab==='purse') return h+purseHTML();   /* R33 (ui-panels.js) */
   if(ui.tab==='play') return h+playHTML();
   if(ui.tab==='lore') return h+loreHTML();
   if(ui.tab==='codex') return h+codexHTML();
@@ -21209,7 +21559,7 @@ function charmsHTML(){   // the charm pouch and the bench where they are made (t
   if(!kinds.length) return h+'<p class="q-note">Know a kind in the bestiary (and keep its trophies) to make its charm.</p></section>';
   h+='<div class="ch-list">'+kinds.slice(0,ui.chAll?999:8).map(n=>{ const w=craftWhy(n), k=KIT_OF[n];
     return '<div class="mrow"><span class="mr-name"><b>'+KITS[k].name+' charm</b> <span class="dim">'+n+' &middot; '+((S.trophies||{})[charmKey(n)]||0)+'/'+CHARM_TROPHIES+' trophies</span></span><span class="u-sub">'+echoTxt(k)+'</span>'
-     +'<span class="mr-acts"><button class="btn small" data-a="craftc" data-k="'+n+'"'+(w?' disabled title="'+w+'"':'')+'>Make &middot; '+charmCost(n)+' gold</button></span></div>'; }).join('')+'</div>';
+     +'<span class="mr-acts"><button class="btn small" data-a="craftc" data-k="'+n+'"'+(w?' disabled title="'+w+'"':'')+'>Make &middot; '+charmCost(n)+' gold</button>'+psCharmBtn(n)+'</span></div>'; }).join('')+'</div>';
   if(kinds.length>8) h+='<div class="btns"><button class="linkbtn" data-a="chall">'+(ui.chAll?'Show fewer':'Show all '+kinds.length)+'</button></div>';
   return h+'</section>';
 }
@@ -21331,7 +21681,7 @@ const ACTIONS={
   gward:()=>{ const o=wardOmen(); ui.msg=o?{mk:1,m:'You ward off tomorrow\'s '+OMENS[o].name+'.',c:'ok'}:null; },
   form:k=>{ if(takeForm(k)) ui.msg={mk:1,m:'You take the form of the '+FORMS[k].name+'.',c:'ok'}; },
   plant:k=>{ const x=(S.embalm||[])[+k]; if(x&&plant(+k)) ui.msg={mk:1,m:x.c.name+' is planted in the grave garden.',c:'ok'}; },
-  fert:k=>{ const [i,f]=k.split('|'); if(fertilize(+i,f)) ui.msg={mk:1,m:'The plot takes the '+({meal:'Bone Meal',salt:'Grave Salt',blood:'Blood Soil',moon:'Moonlit Water'})[f]+'.',c:'ok'}; },
+  fert:k=>{ const [i,f]=k.split('|'); if(fertilize(+i,f)) ui.msg={mk:1,m:'The plot takes the '+({meal:'Bone Meal',salt:'Grave Salt',blood:'Blood Soil',moon:'Moonlit Water',ess:'Soul Essence',gsalt:'grain-salt'})[f]+'.',c:'ok'}; },
   gsel:k=>{ ui.gsel=ui.gsel===+k?null:+k; },
   graft:k=>{ const i=k.indexOf('|'), n=k.slice(i+1); if(graft(+k.slice(0,i),n)){ ui.gsel=null; ui.msg={mk:1,m:'The body takes a graft of '+n+'.',c:'ok'}; } },
   gdnraise:k=>{ const r=gardenRaise(+k); ui.msg=r?{mk:1,m:r.ok?'The garden gives it back: '+r.minion+'.':(r.m||'It does not answer. The plot is empty.'),c:r.ok?'ok':'bad'}:{mk:1,m:'Your army and the Reserve are full.',c:'bad'}; },
@@ -21350,6 +21700,20 @@ const ACTIONS={
   pitex:k=>{ pitExBet(+k,Math.floor((S.gold||0)*([.05,.1].includes(ui.pitBet)?ui.pitBet:.05))); },
   pitdecl:()=>{ pitDecline(); },
   rsstudy:()=>{ rsStudy(); }, rslearn:k=>{ rsLearn(k); },   /* R30 */
+  pslens:k=>{ const g=psLens(+k); ui.msg=g?{mk:1,m:'The lens grinds '+k+' Rift Shards into '+g+' research points.',c:'ok'}:null; },   /* R33: the purse (game-purse.js) */
+  psdrill:k=>{ const m=(S.reserve||[]).find(x=>x.uid===+k), n=m&&!psDrillWhy(+k)?psDrill(+k):-1; ui.msg=n>=0?{mk:1,m:m.nick+' drills in the Charnel Yard'+(n?': +'+n+' level'+(n>1?'s':''):'')+'.',c:'ok'}:null; },
+  pssalt:()=>{ ui.msg=psSaltMake()?{mk:1,m:'The Embalmery packs a sack of grain-salt.',c:'ok'}:null; },
+  pstrap:k=>{ const [i,t]=k.split(':'); ui.msg=psTrap(+i,t)?{mk:1,m:'The '+CR_TRAP[t].name+' is set, half paid in Pit tokens.',c:'ok'}:null; },
+  psdoor:()=>{ psDoor(); },
+  psrest:k=>{ ui.msg=psRest(k)?{mk:1,m:'A spirit is laid to rest. Corruption -1.',c:'ok'}:null; },
+  psrub:k=>{ const e=(S.memorial||[])[+k]; if(e&&psRub(+k)) notify('A headstone for '+e.nick+', tier '+e.hs+', rubbed with a spirit of its kind.','ok'); },
+  pscloth:k=>{ ui.msg=psCloth(k)?{mk:1,m:'Construct parts make a '+BREWS[k].name+'.',c:'ok'}:null; },
+  pscv:k=>{ const got=psCv(k); ui.msg=got?{mk:1,m:'The black market converts: you get '+got+'.',c:'ok'}:null; },
+  psab:k=>{ const [sl,l]=k.split('|'), it=psAbyssForge(sl,l); ui.msg=it?{mk:1,m:'Abyssal trophies forge '+ITEM[it.id].name+', '+ABYSS_LINE[l].name+'.',c:'ok'}:null; },
+  psdv:k=>{ const it=psDvForge(k); ui.msg=it?{mk:1,m:'Delver seals forge '+ITEM[it.id].name+', a Delver piece.',c:'ok'}:null; },
+  pscut:k=>{ const kind=psCut(+k); ui.msg=kind?{mk:1,m:'The champion\'s body is cut into '+PS_CUT+' parts of '+kind+'.',c:'ok'}:null; },
+  pshf:k=>{ const [u,l]=k.split('|'); ui.msg=psHfApply(+u,l)?{mk:1,m:'The tournament\'s line is forged on.',c:'ok'}:null; },
+  pshfsel:k=>{ ui.hfSel=+k||null; },
   crsel:k=>{ ui.crSel=+k; }, cradd:k=>{ crAdd(k); }, crtype:k=>{ const [i,t]=String(k).split(':'); crRetype(+i,t); }, crpost:k=>{ const [u,i]=String(k).split(':'); crPost(+u,+i); }, crtrap:k=>{ const [i,t]=String(k).split(':'); crTrap(+i,t); }, cruntrap:k=>{ const [i,t]=String(k).split(':'); crUntrap(+i,t); }, crshare:k=>{ crShare(+k); }, crdef:()=>{ crDefault(); }, crwatch:()=>{ crWatch(); },   /* R29 */
   schl:k=>{ scarHeal(+k); }, scdp:k=>{ scarDeep(+k); }, scrt:k=>{ scarRit(+k); }, scrp:k=>{ scarReplace(+k); }, scfd:()=>{ scarFade(); },   /* R28 */
   pitgo:()=>{ const r=pitFight(ui.pitSel||[],ui.pitTac,Math.floor((S.gold||0)*([0,.05,.1].includes(ui.pitBet)?ui.pitBet:0))); if(r){ ui.pitSel=[]; ui.msg=null; } },
@@ -21372,7 +21736,7 @@ const ACTIONS={
   wssew:k=>{ if(sewPart(k)) ui.msg={mk:1,m:'The trophies are sewn into a part: '+k+'.',c:'ok'}; },
   wscut:k=>{ const x=(S.embalm||[])[+k], n=x&&x.c&&x.c.base; if(cutPart(+k)) ui.msg={mk:1,m:'The kept body is cut into parts: '+n+'.',c:'ok'}; },
   wsbuild:()=>{ const W=wsSt(), m=buildCons({fr:W.fr,ar:W.ar,hd:W.hd,co:W.co||'',h2:W.h2||undefined}); if(m){ ui.ws={s:'fr'}; ui.msg={mk:1,m:m.nick+' stands up in the Workshop.',c:'ok'}; } },
-  wsfix:k=>{ const m=(S.broken||[]).find(x=>x.uid===+k); if(repairCons(+k)) ui.msg={mk:1,m:m.nick+' is mended.',c:'ok'}; else ui.msg={mk:1,m:'Not now: the gold, the dust or a place for it is missing.',c:'bad'}; },
+  wsfix:k=>{ const a=String(k).split('|'), m=(S.broken||[]).find(x=>x.uid===+a[0]); if(repairCons(+a[0],a[1]==='o')) ui.msg={mk:1,m:m.nick+' is mended.',c:'ok'}; else ui.msg={mk:1,m:'Not now: the gold, the dust or a place for it is missing.',c:'bad'}; },
   wsrep:k=>{ const W=wsSt(); if(k===''||W.r===+k){ delete W.r; W.s='fr'; } else { W.r=+k; const m=consAll().find(x=>x.uid===+k); W.s=(m&&CONS_EVO_IDS.find(e=>evoOpen(m,e)&&!m.cons[e]))||'hd'; } },
   phylbind:k=>{ if(phylBind(k)) ui.msg={mk:1,m:'Your soul is bound into '+VESSELS[k].name+'.',c:'ok'}; },
   phylshatter:()=>{ if(ui.confirm!=='shatter'){ ui.confirm='shatter'; return; } ui.confirm=null; ui.msg=phylShatter()?{mk:1,m:'The phylactery is shattered. You are mortal again.',c:'ok'}:null; },
@@ -21388,7 +21752,7 @@ const ACTIONS={
   mark:k=>{ const a=k.split('|'); chooseMark(+a[0],a[1]); },
   tores:k=>{ toReserve(+k); }, toarmy:k=>{ toArmy(+k); }, swapo:k=>{ ui.swap=ui.swap===+k?null:+k; }, swap:k=>{ const a=k.split('|'); if(swapReserve(+a[0],+a[1])) ui.swap=null; },
   rsort:k=>{ sortReserve(k); }, gatearmy:k=>{ fromGate(+k,'army'); }, gateres:k=>{ fromGate(+k,'reserve'); },
-  event:k=>{ resolveEvent(k); }, door:k=>{ descend(k); }, cmd:k=>{ command(k); }, rally:k=>{ rally(k); }, craftc:k=>{ craftCharm(k); }, mspec:k=>{ const a=String(k).split('|'); chooseMSpec(+a[0],a[1]); }, chall:()=>{ ui.chAll=!ui.chAll; }, charm:v=>{ const a=String(v).split('|'); if(a.length<2) return; if(a[1]==='x') takeCharm(+a[0]); else giveCharm(+a[0],+a[1]); syncArmy(); }, sgn:()=>{ useSgn(); }, wager:k=>{ if(!wager(k==='none'?null:+k)) ui.msg={m:'They will not take that one.',c:'bad'}; },
+  event:k=>{ resolveEvent(k); }, door:k=>{ descend(k); }, cmd:k=>{ command(k); }, rally:k=>{ rally(k); }, craftc:k=>{ const a=String(k).split('|'); craftCharm(a[0],a[1]==='p'); }, mspec:k=>{ const a=String(k).split('|'); chooseMSpec(+a[0],a[1]); }, chall:()=>{ ui.chAll=!ui.chAll; }, charm:v=>{ const a=String(v).split('|'); if(a.length<2) return; if(a[1]==='x') takeCharm(+a[0]); else giveCharm(+a[0],+a[1]); syncArmy(); }, sgn:()=>{ useSgn(); }, wager:k=>{ if(!wager(k==='none'?null:+k)) ui.msg={m:'They will not take that one.',c:'bad'}; },
   rgate:()=>{ startRivalGate(); }, reck:()=>{ startReckoning(); }, rend:k=>{ arcEnd(k); }, atrade:k=>{ if(!allyTrade(+k)) ui.msg={m:'They will not take that one.',c:'bad'}; },   /* the rival's end (game-rival-arc.js) */
   skmod:k=>{ const a=k.split('|'); chooseMod(a[0],a[1]); },
   build:k=>{ const c=buildCost(k); ui.msg=build(k)?{mk:1,m:BUILD[k].name+' raised to level '+bl(k)+' for '+c[0]+' gold'+(c[1]?' and '+c[1]+' bone dust':'')+'.',c:'ok'}:null; },
@@ -21399,7 +21763,7 @@ const ACTIONS={
   sjunk:()=>{ if(ui.confirm!=='sjunk'){ ui.confirm='sjunk'; return; } ui.confirm=null; const r=salvageJunk(); ui.msg=r&&r.n?{mk:1,m:'Salvaged '+r.n+' piece'+(r.n>1?'s':'')+' of junk into '+r.d+' bone dust.',c:'ok'}:null; },
   ench:k=>{ ui.ench=ui.ench===+k?null:+k; }, cx:k=>{ ui.cx=k; },
   enchadd:k=>{ const it=findItem(+k); ui.msg=enchant(+k,-1)?{mk:1,m:ITEM[it.id].name+' gains a bonus line.',c:'ok'}:null; },
-  temper:k=>{ const a=k.split('|'), it=findItem(+a[0]); ui.msg=temper(+a[0],+a[1])?{mk:1,m:'Tempered a line on '+ITEM[it.id].name+'.',c:'ok'}:null; },
+  temper:k=>{ const a=k.split('|'), it=findItem(+a[0]); ui.msg=temper(+a[0],+a[1],a[2])?{mk:1,m:'Tempered a line on '+ITEM[it.id].name+'.',c:'ok'}:null; },
   enchline:k=>{ const a=k.split('|'), it=findItem(+a[0]); ui.msg=enchant(+a[0],+a[1])?{mk:1,m:'Re-rolled a line on '+ITEM[it.id].name+'.',c:'ok'}:null; },
   music:()=>{ MUSIC.on=!MUSIC.on; MUSIC.armed=true; try{ localStorage.setItem('lotd-music',MUSIC.on?'on':'off'); }catch(e){} },
   mvol:k=>{ musicSetVol(MUSIC.vol+(+k||0)*.1); },

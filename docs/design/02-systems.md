@@ -69,6 +69,27 @@ line. The **week strip** shows seven days with their season and only what the ga
 reckon after your first), a warned challenge, the black market, the Pit's tournament, festivals, Trial weeks, the day
 contracts lapse, a crypt raid with the Bell Tower at 2+, tomorrow's weather when you can see it.
 
+**The Purse** (R33, `src/game-purse.js`, a Ledger page): every currency besides gold and dust now has sources and
+sinks outside its home, and every sink is a second price on a button the player already opens. Shards: a delver raid
+repelled (2), an S-gate nemesis slain (3); Shard temper (one step for `ceil(cost/1500)` shards, once a day) and the
+Library's lens (1 shard = 2 RP, 20 a week). Pit tokens: a repelled raid (1-3 by band), a village champion beaten (+2);
+a Drill (8 tokens: a Reserve minion trains twice as at Yard level 5) and trap tokens (half a trap's gold for
+`ceil(g/200)` tokens). Essence: spells kept through a run (1 per 2 slotted, no spell cast), the Choir at rank 5 keeps
+half a fallen run's Souls; a Soul at a gate's boss door (5, once a run) and a plot ripened a day sooner (3, once a plot).
+Spirits: laid to rest at the Memorial (corruption -1, 3 a day) and headstone rubbing (25% off with a spirit of its kind).
+RP: a tournament won and delvers repelled (5), a nemesis (3). Parts: a Pit champion's body cut into 2; charm stock (a
+part counts as 3 trophies) and banner cloth (2 parts). Ore: lockbreakers repelled (1), the Iron Orchard (1 a night won);
+ore temper (40% of a step's gold each, up to 2) and plates (a construct repair for 1 ore). Grain-salt: the Embalmery at 3
+packs one from 50 dust; it counts as Grave Salt in the garden. Four tier-2 nodes cost RP and a second currency: Shard
+Lenses (Riftborn 45% outside the Rift), Pit Drills (the Yard trains a Pit fighter once more), Essence Wells (+1 lantern,
+boss calls 15) and Salted Roads (the last road into a village at standing 30+ costs no step). The black market adds a
+converter of six weekly lines (plus a seal for 600 gold with the crypt shut); each loses value at `PURSE_VAL` and the
+trade graph has no cycle. Abyssal wardens (101+) drop `a:` trophies: 6 forge a Throne piece with Deep-forged (+1% damage
+per 10 floors past 100, cap 15) or Pressure-tempered (Tower foes 1% weaker per 10, cap 10). Four delver seals forge a
+Delver piece (`it.dv`) of the best gate: two worn give +10% on roads and map sites, three fire crypt traps again at half
+and pay delvers a seal and 5 RP more. A tournament win holds a heartforged line (`S.pit.hfl`) for a piece with fewer than
+3 lines, at 70% of its best roll.
+
 **The town's dread** (`S.dread`, 0-100 from 30, once sieges begin): raises in the gates +0.1 each, a raid won on gates
 E-D +3, a building level +2, a siege lost +10, unpaid upkeep +1; a siege won -6 (Toll of the Dead -12), a commission -3,
 a tithe at the Old Shrine (5% of held gold, once a day) -5; each dawn a point toward 40. Bands (`DREAD_BANDS`): Calm
