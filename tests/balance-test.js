@@ -293,7 +293,7 @@
     { const ab=typeof BK_TIDE!=='undefined'&&foes.find(e=>e.tide>=BK_TIDE-1&&!(e.stun>0)); if(ab&&B.skills&&canUse('chill')){ setTarget(ab.id); return 'sk:chill'; } }   /* the Drowned Abbot's tide: freeze it before the flood */
     if(S.run.conf&&P.mana>=6) return 'ward';   /* Confession: ward to end it */
     if(B.full&&!B.off.guard&&typeof canGuard==='function'&&canGuard()&&(foes.some(e=>{ if(!e.charging||e.stun>0) return false; const s=sigBlow(e,e.move||e.abil); return s&&s.you>=P.hp; })||P.hp<max*.25&&foes.some(e=>{ const i=e.stun>0?null:intentInfo(e); return i&&i.k==='atk'&&i.tg.id==='p'&&foeBlow(e,i.tg)>=P.hp; }))) return 'guard';   // Guard ('full' only; "off":["guard"]): a telegraphed move that would kill you, or under 25% HP a plain blow on you that would
-    if(B.full&&!B.off.purse&&typeof psDoorWhy==='function'&&!psDoorWhy()) psDoor();   /* R33: a Soul at the boss's door */
+    if(B.full&&!B.off.purse&&typeof psDoorWhy==='function'&&!psDoorWhy()&&psEss()>=25) psDoor();   /* R33: a Soul at the boss's door, keeping 20 essence for sockets and wisps */
     if(B.full&&typeof castSpell==='function'&&SPIRIT_ON&&spellsL().length&&!spellWhy()&&(t.boss||P.hp<max*.4)){ const i=spellsL().findIndex(k=>spellKit(k)!=='call'||S.army.some(m=>m.hp<=0)); if(i>=0) castSpell(i); }   /* R26 PR B: a free spirit spell on a boss or in trouble */
     if(B.full&&typeof canApo==='function'&&canApo()&&(t.boss||foes.length>=3||P.hp<max*.35)) return 'apo';   /* R21 PR B: the apotheosis on a boss, a crowd or in trouble */
     if(B.skills&&canUlt()){ const u=P.ult, down=S.army.filter(m=>m.hp<=0).length;
