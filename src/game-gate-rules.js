@@ -251,7 +251,7 @@ function foeOnHit(e,tg){   // what a foe's hit leaves behind: affixes and the Wh
 function hasteStrikes(){   // the end of the turn: every Hasted unit strikes once more for half damage
   const r=S.run;
   for(const m of S.army){ if(!(m.hp>0)||!hasSt(m,'hasted')) continue; const tg=minionTarget(m); if(!tg) break;
-    let d=hit(m.atk*dmgMul()*(r.frenzy>0?r.frenzyMul:1)*HASTE_MUL*hexK(m)*rowK(m)*breakK(m,tg)); const cr=blurCrit(m); if(cr) d=Math.round(d*1.8); hurtFoe(tg,d,minionType(m)); fxe('mhit',tg,{by:fxKey(m)}); log(m.nick+' is hasted and strikes '+tg.name+' again for '+d+(cr?' (crit)':'')+'.'); const x=minionOnHit(m,tg); if(x) combo('swift',tg,'Swift Blow: '+tg.name+' is '+x.split(' and ').filter(Boolean).map(v=>({poisons:'poisoned',blights:'blighted',sunders:'sundered',hexes:'hexed',chills:'chilled',burns:'burning'})[v.split(' ')[0]]).join(', ')+'.'); checkDeaths(); }
+    let d=hit(m.atk*dmgMul()*(r.frenzy>0?r.frenzyMul:1)*HASTE_MUL*hexK(m)*rowK(m)*breakK(m,tg)); const cr=blurCrit(m); if(cr) d=Math.round(d*1.8); hurtFoe(tg,d,minionType(m)); fxe('mhit',tg,{by:fxKey(m)}); log(m.nick+' is hasted and strikes '+tg.name+' again for '+d+(cr?' (crit)':'')+'.'); const x=minionOnHit(m,tg), xs=x?x.split(' and ').map(v=>({poisons:'poisoned',blights:'blighted',sunders:'sundered',hexes:'hexed',chills:'chilled',burns:'burning'})[v.trim().split(' ')[0]]).filter(Boolean):[]; if(xs.length) combo('swift',tg,'Swift Blow: '+tg.name+' is '+xs.join(', ')+'.');   /* only the conditions it names: a follow-up that only drinks HP says nothing */ checkDeaths(); }
   for(const e of liveFoes()){ if(!hasSt(e,'hasted')||e.froze===r.turn) continue; let alive=allies().filter(a=>a.hp>0); if(!alive.length) break;
     alive=foeReach(e,alive);   // Taunt and the row rule hold for the follow-up too
     let tg=foeTarget(alive), d=hit(e.atk*HASTE_MUL*hexK(e)*enrage(e)*kitAtk(e)); const gv=guardBlow(tg,d); if(gv){ tg=gv; d=Math.round(d*SB_TAKE); } BLOW={n:e.name,k:'haste'}; hurtAlly(tg,d,foeHitType(e)); BLOW=null; fxe('hurt',tg,{by:e.id}); log(e.name+' is hasted and strikes '+(tg.id==='p'?'you':nameOf(tg))+' again for '+d+'.','bad');
@@ -456,7 +456,7 @@ function recRun(r,res){   // at the end of every run
   if(!r) return; recBest('kills',r.kills||0); recBest('gold',r.goldTot||0);
   if(res==null) res=runResult(r); if(res!=='fell') recBest('taken',r.dt||0); recBest('streak',(S.life&&S.life.stk)||0);
   { const om=omen(); if(om&&res!=='fell'){ tally('omenRuns'); tally('om_'+om); if(runWon(r,res)){ tally('omenWins'); tally('omw_'+om); } } }   // omen titles: survived and won under each omen
-  if(!r.tw&&!r.rift&&!r.trial&&r.cleared&&r.tt>0){ S.rec=S.rec||{}; const f=S.rec.fast=S.rec.fast||{}, o=f[r.di]; if(!o||r.tt<o.t){ f[r.di]={t:r.tt,day:S.day,heat:r.heat||0}; if(o) moment('New record: '+DUNGEONS[r.di].name+' in '+r.tt+' turns','gold'); } }
+  if(!r.tw&&!r.rift&&!r.trial&&!r.sweep&&r.cleared&&r.tt>0){   /* a sweep is not a fight: no fastest-clear record */ S.rec=S.rec||{}; const f=S.rec.fast=S.rec.fast||{}, o=f[r.di]; if(!o||r.tt<o.t){ f[r.di]={t:r.tt,day:S.day,heat:r.heat||0}; if(o) moment('New record: '+DUNGEONS[r.di].name+' in '+r.tt+(r.tt===1?' turn':' turns'),'gold'); } }
 }
 // ===== DOORS =====
 // After each gate room (not before the boss, not in the Tower) you pick the next room from two or three doors.

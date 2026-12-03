@@ -28,7 +28,7 @@ function render(){   // draws only: titles and lore are settled by the input han
 const PAINTED={};   // the HTML last written for each part of the page: a part whose HTML is unchanged keeps its DOM (no re-parse, no style recalculation)
 function paintApp(hdr,mainH,rail,tail){   // rail: one HTML string per side panel, each a single element
   const P=PAINTED, top=app.firstElementChild, m=top&&app.querySelector('.main'), r=top&&app.querySelector('.rail'), tr=el=>{ try{ trDom(el); }catch(e){} };
-  if(top&&top===P.top&&m&&r&&P.lang===VIEW.lang&&P.tail===tail){   // the same page shell as last time: replace only what changed
+  if(top&&top===P.top&&P.hdr&&hdr&&m&&r&&P.lang===VIEW.lang&&P.tail===tail){   /* both shells have a header: the title screen paints none, so leaving it repaints everything */   // the same page shell as last time: replace only what changed
     if(P.hdr!==hdr){ top.outerHTML=hdr; tr(app.firstElementChild); }
     if(P.main!==mainH||ui.shake){ m.innerHTML=mainH; tr(m); }   // a shake replays its animation on fresh nodes
     const old=P.rail||[], kids=r.children;

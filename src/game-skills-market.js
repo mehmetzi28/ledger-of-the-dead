@@ -229,7 +229,7 @@ const fxText=f=>'+'+Math.round(f.hp*100)+'% HP, +'+Math.round(f.atk*100)+'% ATK'
 const hasTrait=(m,t)=>!m.unw&&!(m.read&&(m.read===t||(COMPOUND[m.read]&&COMPOUND[m.read].includes(t))))&&(!!(m.traits&&(m.traits.includes(t)||m.traits.some(x=>COMPOUND[x]&&COMPOUND[x].includes(t))))||ledgerBless(m,t));   // a trait read aloud is muted; the Ledger blessing (game-abbey.js)   // a fusion compound counts as both its halves
 const mName=m=>{ const s=STAGES[m.stage||0]; return m.name.startsWith('The ')?'The '+s+m.name.slice(4):s+m.name; };   // "The Elder Rat King", "Greater Crypt Ghoul"
 const withArticle=n=>n.startsWith('The ')?n:(/^[AEIOU]/i.test(n)?'an ':'a ')+n;
-const theName=n=>n.startsWith('The ')?n:'the '+n;
+const theName=n=>'the '+(n.startsWith('The ')?n.slice(4):n);   // mid-sentence: "Pall the Ancient Hunger", never "Pall The Ancient Hunger"
 // Commander: never rolled like the others. Only a raised elite or boss can have it (at the raise, or when it evolves).
 TRAITS.commander={name:'Commander',desc:'Can lead a raid on a cleared gate from the War table while you stay behind.'};
 // Affix traits: never rolled like the others (and so outside TRAIT_IDS). A minion gets one only by being raised from an elite with that affix.

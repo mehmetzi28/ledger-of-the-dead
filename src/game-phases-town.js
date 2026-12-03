@@ -412,7 +412,7 @@ const SIEGE_WAVE=[['vanguard','vanguard','striker'],['vanguard','striker','mende
 const SIEGE_NAMES=Object.values(SIEGE_FOES).map(f=>f[0]).concat([SIEGE_BOSS]);
 const SIEGE_PERK={
   crypt:  {t:n=>'minions have +'+b100(SIEGE_CRYPT*n)+'% max HP',                         d:'Minions have +'+b100(SIEGE_CRYPT)+'% max HP per level.'},
-  ossuary:{t:n=>'a fallen attacker rises for you at waves 2 and 3, at its level -'+SIEGE_OSS_GAP*Math.max(0,SIEGE_OSS_REF+1-n), d:'At the start of waves 2 and 3 one fallen attacker rises to fight for you for the rest of the siege, '+SIEGE_OSS_GAP*SIEGE_OSS_REF+' levels below its own at level 1 and '+SIEGE_OSS_GAP+' fewer per level.'},
+  ossuary:{t:n=>{ const g=SIEGE_OSS_GAP*Math.max(0,SIEGE_OSS_REF+1-n); return 'a fallen attacker rises for you at waves 2 and 3, at its '+(g?'level -'+g:'own level'); }, d:'At the start of waves 2 and 3 one fallen attacker rises to fight for you for the rest of the siege, '+SIEGE_OSS_GAP*SIEGE_OSS_REF+' levels below its own at level 1 and '+SIEGE_OSS_GAP+' fewer per level.'},
   altar:  {t:n=>'waves 2 and 3 start with +'+b100(SIEGE_ALT*n)+'% mana',                d:'Waves 2 and 3 start with +'+b100(SIEGE_ALT)+'% of your max mana per level.'},
   forge:  {t:n=>'attackers have '+b100(SIEGE_FORGE*n)+'% less armor',                    d:'Attackers have '+b100(SIEGE_FORGE)+'% less armor per level.'}
 };

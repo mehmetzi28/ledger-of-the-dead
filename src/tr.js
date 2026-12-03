@@ -1910,7 +1910,8 @@ const TR_DICT=new Map(Object.entries({
 "Burned in the last siege. Its effects, siege perk included, are lost until it is repaired. Repairs cost gold only":"Son kuşatmada yandı. Kuşatma avantajı dahil etkileri onarılana dek yok. Onarım yalnızca altına mal olur",
 "nothing until it is repaired":"onarılana dek hiçbir şey",
 "minions have +#% max HP":"hizmetkârların +%# azami canı olur",
-"a fallen attacker rises for you at waves # and #, at its level -#":"# ve # dalgalarında düşen bir saldırgan senin için kalkar, kendi seviyesinin -# altında",
+"a fallen attacker rises for you at waves # and #, at its level -#":"# ve # dalgalarında düşen bir saldırgan senin için kalkar, kendi seviyesinin # altında",
+"a fallen attacker rises for you at waves # and #, at its own level":"# ve # dalgalarında düşen bir saldırgan kendi seviyesinde senin için kalkar",
 "waves # and # start with +#% mana":"# ve # dalgaları +%# manayla başlar",
 "attackers have #% less armor":"saldırganların zırhı %# daha az",
 "Siege · Night of day #":"Kuşatma · # günün gecesi",
@@ -2357,6 +2358,7 @@ TR_RX.push([new RegExp("^(.+) and its plague jumps to (.+)$"),"{t1}, vebası $2 
  ["# kills each to study","incelemek için her birinden # öldürme"],["Clear bonus","Temizleme ödülü"],["# XP","# TP"]].forEach(([k,v])=>{ if(!TR_DICT.has(k)) TR_DICT.set(k,v); });   // the Army tab and the gate cards
 TR_RX.push([new RegExp("^(Greater|Elder|Ancient|Eternal) at Lv (\\d+)$"),"{t1}: Sv $2"],[new RegExp("^x([\\d.]+) on (Normal|Hard|Brutal|Nightmare)$"),"{t2}: x$1"]);
 TR_RX.push([new RegExp("^New record: Rift depth (\\d+)\\+ in (\\d+) turns$"),"Yeni rekor: Yarık derinliği $1+ için $2 tur"],[new RegExp("^New record: (.+?), ([\\d.,]+) turns$"),"Yeni rekor: {t1}, $2 tur"],[new RegExp("^New record: (.+?), ([\\d.,]+)$"),"Yeni rekor: {t1}, $2"]);   // record flashes: History and Records
+TR_RX.push([/^Best (\d+) turns?$/,"En iyi $1 tur"],[/^(\d+) turns?$/,"$1 tur"],[/^New record: (.+?) in (\d+) turns?$/,"Yeni rekor: {t1}, $2 tur"],[/^(.+?) will wait for you again in (\d+) days?\.?$/,"$1 seni $2 gün sonra yeniden bekleyecek"],[/^Build: (.+) \((\d+) points?\)$/,"Yapı: {t1} ($2 puan)"]);   // singular forms ("1 turn", "1 day", "1 point")
 [["Once you have cleared a gate, about #% of dawns bring an omen", "Bir kapıyı temizledikten sonra şafakların yaklaşık %#'i bir kehanet getirir"],
  ["It lasts the whole day and touches every gate, the Tower and the Rift, but never a siege or a Trial", "Bütün gün sürer ve her kapıyı, Kuleyi ve Yarığı etkiler, ama asla bir kuşatmayı ya da Sınavı etkilemez"],
  ["Mana (# per point), one army slot per # points, #% raise chance per point, #% minion power per point, and #% less chance per point that a downed minion shatters (never below #%)", "Mana (puan başına #), her # puanda bir ordu yuvası, puan başına %# diriltme şansı, puan başına %# hizmetkâr gücü ve yere düşen bir hizmetkârın parçalanma şansında puan başına %# azalma (asla %#'in altına inmez)"],
