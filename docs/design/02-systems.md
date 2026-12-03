@@ -591,6 +591,21 @@ burst, a hex on every foe, a turn of half damage, a fallen minion raised at 30%,
 kits +1% minion power, guarding kits 1% less damage taken, the mana thief +1% max mana, the gravecaller +1% raise).
 A Ledgered boss's spirit can be **called back** for 20 essence. Title *Will-o'-Wisp*.
 
+**The Bone Pit** (R27, `src/game-pit.js`, on the Army tab): opens with the Charnel Yard at level 2 or a first win over
+the rival. Once a day, without a watch, one bout against the next of thirty champions (`PIT_CHAMPS`, five ranks of six:
+Bronze, Iron, Silver, Gold, Bone King; teams of 1-3 gate kinds at a fixed level, trained x1-1.6 by rank, each with a
+theme trait: stalwart, venomous, thick-boned, berserk, self-mending). Your 1-3 fighters come from the army or the
+Reserve at their real stats; the hero picks one order (`PIT_TAC`: Focus, Hold the line, Keep them standing, No quarter)
+and does not fight. The bout resolves by itself (`pitSim`: vanguards draw blows, strikers and reapers take the weakest,
+menders heal, hexers weaken) with seeded dice (`trialRng`, no Math.random). Nothing shatters. A win moves you up and pays
+gold, Pit Tokens and Pit XP (15% of a level, 6% for a loss; a Reserve minion never past the army's top); tokens buy a
+trait reroll (5) or a beaten champion's body (15, an elite at the champion's level). Five rank titles. PR B: bets up to
+10% of your gold on your bout or the day's exhibition (honest odds from 16 other runs of the bout, the house keeps 5%);
+every seventh day the last champion beaten calls a rematch (lose, decline or ignore it: a step down); on day 23 of every
+25 from the fourth step, an eight-team 3v3 tournament over three days (30 tokens and gold); the villages' champions give
++5 standing the first time; the Bone King gives the Crown of the Pit (+10% in the Pit). Titles *Tournament Champion*,
+*House Edge*. `PIT_ON` is the bots' switch.
+
 **Vane Abbey, the seventh gate** (`ABBEY`=6, rank SS, src/game-abbey.js, R3 PR A). Its card shows once the Throne of Ash
 falls, as a sealed door with two key slots (`ABBEY_KEYS`): the deep route (Throne cleared, Tower floor `ABBEY_TOWER` 90,
 `ABBEY_PAGES` 20 torn pages) or the secret route (Throne cleared, all six secret masters slain). Either key opens it for
