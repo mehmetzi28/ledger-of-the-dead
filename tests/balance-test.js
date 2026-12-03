@@ -227,7 +227,7 @@
         if(armyRoom()){ toArmy(r.uid); continue; } if(!w||cval(r)<=cval(w)) break; swapReserve(w.uid,r.uid); }
       if(B.full&&typeof retireCan==='function'&&LINES_ON){ const w=S.army.slice().sort((a,b)=>cval(a)-cval(b))[0]; for(const m of (S.reserve||[]).slice()) if(w&&retireCan(m)&&cval(m)<cval(w)) retire(m.uid);
         const A=S.army.map(cval).sort((a,b)=>b-a), top=A[Math.floor(A.length/2)]||0; for(const m of S.army.slice()) if(armyUsed()>=slots()&&retireCan(m)&&cval(m)<=top-100) retire(m.uid); }   /* and an Elder a whole tier below the army's middle makes room for the next raise */   /* R23: Elders the army has outgrown join their lines */
-      while((S.reserve||[]).length>=reserveMax()) relOrRetire(S.reserve.slice().sort((a,b)=>cval(a)-cval(b))[0].uid);
+      while((S.reserve||[]).length>=reserveMax()){ const n0=S.reserve.length; relOrRetire(S.reserve.slice().sort((a,b)=>cval(a)-cval(b))[0].uid); if(S.reserve.length>=n0) break; }
       for(const m of (S.waiting||[]).slice()) release(m.uid);
     } else if(B.full&&typeof reserveOpen==='function'&&reserveOpen()){   // "off":["reserve"]: keep no bench; raiders who came home to it take an army place if they are stronger, or go
       for(const r of benched().sort((a,b)=>cval(b)-cval(a))){ const w=S.army.slice().sort((a,b)=>cval(a)-cval(b))[0];
@@ -410,7 +410,7 @@ function townPolicy(B,reserve){
     const rank=(n,sl)=>{ const k=spiritBoss(n)?'B':KIT_OF[n]; const i=PREF[sl].indexOf(k); return i<0?99:i; }, val=(n,t,sl)=>rank(n,sl)*10-t;
     for(const sl of GEAR_SLOTS){ const it=S.equip[sl]; if(!it) continue; const ks=Object.keys(S.spirits).filter(k=>S.spirits[k]>0&&!soBindWhy(k,it)).map(k=>[k,spiritParse(k)]).sort((x,y)=>val(x[1].n,x[1].t,sl)-val(y[1].n,y[1].t,sl));
       if(ks.length&&(!it.so||val(ks[0][1].n,ks[0][1].t,sl)<val(it.so.n,it.so.t,sl)-(it.so.emp|0)*10)) soBind(ks[0][0],it.u); }
-    for(const sl of GEAR_SLOTS){ const it=S.equip[sl]; while(it&&it.so&&soEmpCost(it)!=null&&(S.essence||0)>=soEmpCost(it)) soEmpower(it.u); } 
+    for(const sl of GEAR_SLOTS){ const it=S.equip[sl]; while(it&&it.so&&soEmpCost(it)!=null&&(S.essence||0)>=soEmpCost(it)) if(!soEmpower(it.u)) break; } 
     if(typeof spellSlot==='function'){ const SP=['B','stance','bomb','frenzy','pack','shield','call']; while(spellsL().length<SPELL_MAX){ const k=Object.keys(S.spirits).filter(k=>S.spirits[k]>0&&SP.includes(spellKit(k))&&(spellKit(k)==='B'||S.spirits[k]>1)).sort((x,y)=>SP.indexOf(spellKit(x))-SP.indexOf(spellKit(y)))[0]; if(!k||!spellSlot(k)) break; }   /* R26 PR B: three spells, wisps from the surplus once the sockets are full */
       if(GEAR_SLOTS.every(sl=>!S.equip[sl]||!S.equip[sl].so||soEmpCost(S.equip[sl])==null)) for(const k of Object.keys(S.spirits)){ while(S.spirits[k]>2&&!wispWhy(k)) wispFree(k); } } }
   if(!B.off.embalm) for(let i=(S.embalm||[]).length-1;i>=0;i--){ if(!armyRoom()&&!reserveRoom()) break; if(embRaise(i)) TW2C.emb++; }

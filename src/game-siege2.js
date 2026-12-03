@@ -8,7 +8,7 @@
 // S.siege gains tier and streak (written only once they change; absent means tier 1, no streak) and road (tonight's wall, kept
 // with guard and wall while a siege is pending). S.run.tier, S.run.road, S.run.burnt: the siege being fought.
 let STIERS_ON=true;   // the bots' "off":["siegetiers"]: every siege at tier 1
-const STIER_MAX=5, STIER_UP=2, STIER_PAY=[1,1.2,1.4,1.7,2], STIER_K=[.8,1.2,1.5,1.85,2.2], WITCH_MARK=1.5, SERMON_K=1.2, MARTYR_HP=.3, ABSOLVE_HEAL=.2, ABSOLVE_DR=.5;
+const STIER_MAX=5, STIER_UP=2, STIER_PAY=[1,1.2,1.4,1.7,2], STIER_K=[.85,1.65,6,7,8.5] /* R31 (2026-12-03): was .8/1.2/1.5/1.85/2.2; the full bot held tiers 3-5 97-100% (a late army wipes a wave before it acts) and 94-96% of all sieges. Tiers 3-5 answered only past ~4x (at 3/4.5/6: 99/98/88%); now t1 82-86%, t2 86-93%, t3 89-91%, t4 95-96%, all sieges 86-89% (seeds 7700/9100) */, WITCH_MARK=1.5, SERMON_K=1.2, MARTYR_HP=.3, ABSOLVE_HEAL=.2, ABSOLVE_DR=.5;
 const STIERS=[
   {name:'Militia',     rule:'The militia, crossbowmen, chaplains and a witch-hunter; the Inquisitor Captain leads.'},
   {name:'Templars',    rule:'Templar Shieldwalls and Flagellants join; the first wave brings a Templar elite.'},

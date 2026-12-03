@@ -104,15 +104,15 @@ function toReserve(uid){
 }
 function toArmy(uid){
   if(S.mode!=='town'||!armyRoom()) return false; const m=(S.reserve||[]).find(x=>x.uid===uid); if(!m) return false;
-  S.reserve=S.reserve.filter(x=>x!==m); benchRest(m); S.army.push(m); return true;
+  S.reserve=S.reserve.filter(x=>x!==m); benchRest(m); delete m.post; S.army.push(m); return true;   /* it leaves its crypt post (game-crypt.js) */
 }
 function swapReserve(ua,ur){   // one press: the army minion takes the reserve one's place and the other way round
   if(S.mode!=='town'||!reserveOpen()) return false; const i=S.army.findIndex(x=>x.uid===ua), j=(S.reserve||[]).findIndex(x=>x.uid===ur); if(i<0||j<0) return false;
-  const a=S.army[i], r=S.reserve[j]; benchRest(a); benchRest(r); S.army[i]=r; S.reserve[j]=a; return true;
+  const a=S.army[i], r=S.reserve[j]; benchRest(a); benchRest(r); delete r.post; S.army[i]=r; S.reserve[j]=a; return true;
 }
 function placeMinion(m,res){   // a minion coming home: the army, then the Reserve, then the gate; never lost (res: it left from the Reserve, so it goes back there first)
   benchRest(m); if(res&&reserveRoom()){ S.reserve.push(m); return 'reserve'; }
-  if(armyRoom()){ S.army.push(m); return 'army'; }
+  if(armyRoom()){ delete m.post; S.army.push(m); return 'army'; }
   if(reserveRoom()){ S.reserve.push(m); return 'reserve'; }
   (S.waiting=S.waiting||[]).push(m); return 'gate';
 }

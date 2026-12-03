@@ -41,7 +41,7 @@ function apprRecruit(){
 const apprGiveable=m=>!!m&&!m.cons&&!m.thrall&&!m.knight&&!m.wall&&!m.lk&&!inOrder(m);
 function apprGive(i,uid){
   const a=apprL()[i]; if(!a||S.mode!=='town'||(a.army||[]).length>=apprArmyMax(a)) return false; const m=findMinion(uid); if(!apprGiveable(m)) return false;
-  returnGear(m); S.army=S.army.filter(x=>x!==m); S.reserve=(S.reserve||[]).filter(x=>x!==m); bondsClean(); benchRest(m); a.army=(a.army||[]).concat([m]); apprLoy(a,APPR_GIVE); tally('apprGiven'); return true;
+  returnGear(m); S.army=S.army.filter(x=>x!==m); S.reserve=(S.reserve||[]).filter(x=>x!==m); bondsClean(); benchRest(m); delete m.post; a.army=(a.army||[]).concat([m]); apprLoy(a,APPR_GIVE); tally('apprGiven'); return true;
 }
 function apprTake(i,uid){
   const a=apprL()[i]; if(!a||S.mode!=='town'||!(armyRoom()||reserveRoom())) return false; const m=(a.army||[]).find(x=>x.uid===uid); if(!m) return false;

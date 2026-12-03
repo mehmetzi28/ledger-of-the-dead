@@ -7,19 +7,19 @@ function tuned(fn){ const keep=JSON.stringify({armor:DIFF.armor,foeAtk:DIFF.foeA
   try{ fn(); } finally{ const k=JSON.parse(keep); DIFF.armor=k.armor; DIFF.foeAtk=k.foeAtk; DIFF.gate=k.gate; RK.forEach((r,i)=>{ r.lv=lv[i]; }); } }
 
 test('Recommended level: measured per gate, at or above its unlock, and not drifted far from the measurement',()=>{
-  eq(REC_BASE.join(),'1,5,9,16,19,27,31','measured with the market bot (byLvl); re-measure before changing');
+  eq(REC_BASE.join(),'1,5,10,15,20,25,31','measured with the market bot (byLvl, R31); re-measure before changing');
   tuned(()=>{ REC_AT.forEach((a,i)=>{ DIFF.armor[i]=a[0]; DIFF.foeAtk[i]=a[1]; DIFF.gate[i]=a[2]; RK[i].lv=a[3]; });
     for(let i=0;i<7;i++) eq(gateRec(i),REC_BASE[i],RANKS[i]+' at the measured tuning'); });
   for(let i=0;i<7;i++){ ok(gateRec(i)>=RK[i].unlock,RANKS[i]+' recommendation below its unlock level');
     ok(Math.abs(recShift(i))<=REC_DRIFT,RANKS[i]+' tuning moved the advice '+recShift(i).toFixed(1)+' levels: re-measure with node tests/run-balance.js \'{"byLvl":true}\' and update REC_BASE and REC_AT'); }
 });
 test('Recommended level: follows a gate\'s armor, foe attack, gate multiplier and foe level',()=>tuned(()=>{
-  DIFF.armor[1]=.74; DIFF.foeAtk[1]=1.1; eq(gateRec(1),8,'the old Crypt tuning was harder');
+  DIFF.armor[1]=.74; DIFF.foeAtk[1]=1.4; eq(gateRec(1),8,'more armor and harder hits');
   DIFF.armor[1]=.5; DIFF.foeAtk[1]=.85; ok(gateRec(1)<5,'less armor, easier');
-  DIFF.foeAtk[2]=1.2; ok(gateRec(2)>9,'harder hits');
+  DIFF.foeAtk[2]=2.0; ok(gateRec(2)>10,'harder hits');
   DIFF.gate[3]*=1.2; ok(gateRec(3)>15,'stronger foes');
-  RK[4].lv+=2; eq(gateRec(4),21,'two foe levels, two hero levels');
-  eq(gateRec(0),1,'other gates untouched'); eq(gateRec(5),27);
+  RK[4].lv+=2; eq(gateRec(4),22,'two foe levels, two hero levels');
+  eq(gateRec(0),1,'other gates untouched'); eq(gateRec(5),25);
 }));
 test('Recommended level: the gate card states it apart from the label it drives, locked or not, in Turkish too',()=>{
   ui.tab='gates'; ui.gsub='open';
@@ -35,7 +35,7 @@ test('Recommended level per difficulty: rises with the tier, measured shares, an
   for(let i=0;i<6;i++){ eq(tierRec(i,0),gateRec(i),RANKS[i]+' Normal is the gate advice');
     for(let h=1;h<HEAT.length;h++){ ok(tierRec(i,h)>tierRec(i,h-1),RANKS[i]+' '+HEAT[h].name+' above '+HEAT[h-1].name);
       ok(Math.abs(tierRaw(i,h,HEAT[h].foe)-tierRaw(i,h,REC_TIER_F[h]))<=REC_DRIFT,RANKS[i]+' '+HEAT[h].name+': HEAT moved the advice: re-measure with the tiers probe'); } }
-  eq([2,3,4,5].map(i=>[1,2,3].map(h=>tierRec(i,h)).join('/')).join(' '),'12/13/14 19/21/23 23/26/28 32/35/38','C to S as modeled (probe 2026-11-26 after the Soul Tether, market, first ~75%: Hard/Brutal/Nightmare C 13/14/16, B 18/22/24, A 24/26/28, S 28/30/34)');
+  eq([2,3,4,5].map(i=>[1,2,3].map(h=>tierRec(i,h)).join('/')).join(' '),'13/14/15 18/20/22 24/27/29 30/33/36','C to S as modeled (probe 2026-11-26 after the Soul Tether, market, first ~75%: Hard/Brutal/Nightmare C 13/14/16, B 18/22/24, A 24/26/28, S 28/30/34)');
 });
 test('Recommended level per difficulty: follows HEAT.foe, shows on each chip, and the label follows the picked tier',()=>{
   const keep=HEAT[1].foe;

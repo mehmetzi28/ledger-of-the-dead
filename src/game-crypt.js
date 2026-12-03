@@ -39,6 +39,7 @@ const CR_BAND={
   thieves:{name:'The rival\'s thieves',pow:.95,who:[['Body-thief','Ash Revenant','striker'],['Body-thief','Ash Revenant','striker'],['Cutthroat','Crownless Duelist','striker',1]]},
   delvers:{name:'Delver heroes',  pow:1.35,who:[['Paladin','Throne Guard','vanguard'],['Ranger','Fruit Reaver','striker'],['Priest','Pallbearer','mender'],['Rogue','Crownless Duelist','striker',1]]}
 };
+const CR_POW=1.7;   /* R31 (2026-12-03): every band's strength, on top of its own pow. The full bot repelled 87-88% of raids at 1, 86% at 1.15 and 1.35, 79-81% at 1.7 (the spec aims at 80-85%) */
 const CR_DELVERS=['Ser Aldous Vane','Mira of the Long Road','Brother Tamsin','Quick Hal','Dame Elsbet','Corwin Ashgrove','Sister Maud','Jory Lightfingers','Ser Edric the Bold','Wren of Greyhollow','Father Odo','Nell Two-Knives'];
 const cryptOpen=()=>CRYPT_ON&&!!S&&townOpen()&&bl('crypt')>=1;
 const crSt=()=>{ if(!S.crypt) S.crypt={rooms:[{t:'treasure',tr:[]}],share:.1,next:S.day+CR_GAP[1]}; return S.crypt; };
@@ -76,9 +77,9 @@ const crGap=()=>{ const b=dreadBand().id; return b==='afraid'||b==='terror'?[4,6
 const crTonight=()=>cryptOpen()&&!!S.crypt&&S.day>=S.crypt.next;
 function crParty(band,day){   // the intruders, fresh: stats at your gate's rank and your level
   const B=CR_BAND[band], rk=topGate(), lv=S.player.lvl, nm=band==='delvers'?CR_DELVERS.slice():null;
-  return B.who.map(([title,kind,role,lock,exo],j)=>{ const I=pitKindInfo(kind), s=mobStats(rk,lv,I.hf,I.af,false,band==='delvers'); const hp=Math.round(s.hp*B.pow*(role==='vanguard'?1.2:1));
+  return B.who.map(([title,kind,role,lock,exo],j)=>{ const I=pitKindInfo(kind), s=mobStats(rk,lv,I.hf,I.af,false,band==='delvers'); const hp=Math.round(s.hp*B.pow*CR_POW*(role==='vanguard'?1.2:1));
     let n=title; if(nm){ const x=dayHash(day,j,0xd31)%nm.length; n=nm.splice(x,1)[0]+' the '+title; }
-    const u={n,kind,role,hp,maxHp:hp,atk:Math.round(s.atk*B.pow),side:'f',j}; if(lock) u.lock=1; if(exo) u.exo=1; return u; }); }
+    const u={n,kind,role,hp,maxHp:hp,atk:Math.round(s.atk*B.pow*CR_POW),side:'f',j}; if(lock) u.lock=1; if(exo) u.exo=1; return u; }); }
 // ----- the night
 function crSim(rooms,party,watch,seed){   // room by room; returns {won (you held), lines, fallen (intruders), out (your posts that fell), room (where it ended)}
   const rnd=trialRng(seed,9), lines=[], out=[], fallen=[], shrineK=typeof SPIRIT_ON!=='undefined'&&SPIRIT_ON?Math.min(CR_SHRINE_MAX,new Set(Object.keys(S.spirits||{}).filter(k=>S.spirits[k]>0).map(k=>k.split('|')[0])).size):0;
@@ -163,8 +164,8 @@ function cryptFix(g){   // normalizeSave
       c.rooms=R; c.share=CR_SHARES.includes(+c.share)?+c.share:.1; c.next=c.next|0; for(const k of ['n','won','streak','watch']){ if(c[k]) c[k]=c[k]|0; else delete c[k]; }
       if(Array.isArray(c.log)){ c.log=c.log.filter(L=>L&&CR_BAND[L.band]&&isFinite(L.day)).slice(0,CR_LOG); c.log.forEach(L=>{ L.lines=Array.isArray(L.lines)?L.lines.filter(x=>typeof x==='string').slice(-60):[]; }); if(!c.log.length) delete c.log; } else delete c.log; } }
   const n=g.crypt?g.crypt.rooms.length:0, cnt={};
-  for(const m of (g.army||[])){ delete m.post; }
-  for(const m of (g.reserve||[])){ if(m.post!=null){ const i=m.post|0; if(!g.crypt||i<0||i>=n||(cnt[i]|0)>=CR_POST) delete m.post; else { m.post=i; cnt[i]=(cnt[i]|0)+1; } } if(m.crOut!=null){ m.crOut=m.crOut|0; if(!m.crOut) delete m.crOut; } }
+  for(const m of (g.army||[])) if(!m.wall) delete m.post;   /* a posted minion on the siege wall stands in the army tonight and goes back to its room after */
+  for(const m of (g.reserve||[]).concat((g.army||[]).filter(m=>m.wall))){ if(m.post!=null){ const i=m.post|0; if(!g.crypt||i<0||i>=n||(cnt[i]|0)>=CR_POST) delete m.post; else { m.post=i; cnt[i]=(cnt[i]|0)+1; } } if(m.crOut!=null){ m.crOut=m.crOut|0; if(!m.crOut) delete m.crOut; } }
 }
 // delver trophies: a new family, high value; the parts' roles let them brew
 (function(){ const R={Paladin:'vanguard',Ranger:'striker',Priest:'mender',Rogue:'striker'}; for(const k in R) if(!TROPHY['d:'+k]) TROPHY['d:'+k]={name:'Delver '+k+'\'s Seal',value:300,ico:k,rankI:5,gate:undefined,role:R[k]}; })();
