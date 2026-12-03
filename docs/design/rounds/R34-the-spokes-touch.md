@@ -257,3 +257,31 @@ Measure (both seeds, 40 bots, full):
 - **PR A**: section 3 (nemeses on the map, nemeses and villages, arch-nemesis raids, village bands, crypt battlefields,
   the templar report, delver RP, the three apprentice tasks and the village floor).
 - **PR B**: section 4 (the Pit with villages, nemeses, the crypt and dread; apprentice-born nemeses) and the pacing test.
+
+## As built: PR A (#72)
+
+Shipped in `src/game-spokes.js`, with one-line hooks in the nemesis, map, roads, crypt, siege, village and apprentice
+files. Where it differs from the spec above:
+
+- **The walk.** Each week a nemesis moves to the neighbour (never the town) with the shortest road to town, if that is
+  strictly shorter than where it stands. A nemesis of the Rat Warren or the Drowned Chapel (one step from town) and one of
+  the Throne of Ash (no shorter neighbour) stays behind its door. "At the town's edge" means out walking and on a road
+  to town (the Crossroads, the first two gates). The siege takes the strongest one there, at the siege gate's strength
+  and the tier's multiplier.
+- **Meeting it is optional.** It waits on the map until dawn like any road encounter (fight or leave), and the weekly
+  cap (`S.spk.meet`) is stricter than the spec's once a day.
+- **The lair** gives one piece from the gate's table (the victims are names, not gear), once a walk (`n.lr`).
+- **An apprentice who speaks for a village also stops its band.** The floor (-30) and the band line (-30 or worse)
+  would otherwise meet at the same number.
+- **Delver RP (3.7)** was already built by R33 (`psRepelled`: 5 RP), so it is counted once and not added here.
+- **The arch-nemesis in the crypt** fights at your top gate and your level plus its own levels, with a vanguard's +20% HP.
+  Its trophies (4) go to the trophy box; its body takes the 60% roll ahead of the band's best and keeps the stolen trait.
+- **Village bands** leave no gate trophies. Their battlefield bodies carry the village's condition, and the one that
+  rises in the crypt takes the condition's trait.
+- **Apprentice tasks.** *Hold the crypt* posts their best three (`CR_POST`) in the first empty room, else the room with
+  the fewest posts. *Train in the Pit* fights the next ladder champion at dawn when you did not fight the day before;
+  the win pays tokens and XP but does not move your step. *Lead an expedition* is one night, resolved at dawn with
+  `expSpoils`; the level bonus is capped at +30% and lives in `spkExpOdds`. `expCommander` answers `{appr:i}` for such a
+  squad; `warOdds` itself is unchanged.
+- **The bot** pays its weekly tribute to a village within 10 of the band line, however far it is, so the default bot
+  keeps its villages out of the band (the spec's "under 2 bands a bot").

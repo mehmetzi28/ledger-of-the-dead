@@ -61,12 +61,12 @@ function mapCan(id,need){   // can you walk there and still have `need` watches 
 function mapGo(id,need){   // walk there: the steps add up today and every MAP_STEP of them spends a watch
   if(!MAP_ON) return true; if(!mapCan(id,need)) return false; const M=mapSt(), d=tripSteps(id); if(!d) { M.pos=id; return true; }
   const p=mapPath(mapPos(),id).path; M.rw=Array.isArray(M.rw)?M.rw:[]; for(let i=1;i<p.length;i++){ const j=roadIx(p[i-1],p[i]); if(j>=0&&!M.rw.includes(j)) M.rw.push(j); } M.rw.sort((a,b)=>a-b);   /* Every Road */
-  M.st=(M.st||0)+d; M.steps=(M.steps||0)+d; while(M.st>=mapStep()){ M.st-=mapStep(); S.watches--; tally('mapW'); } M.pos=id; tally('mapSteps',d); encRoll(d,p); return true;
+  M.st=(M.st||0)+d; M.steps=(M.steps||0)+d; while(M.st>=mapStep()){ M.st-=mapStep(); S.watches--; tally('mapW'); } M.pos=id; tally('mapSteps',d); nemMeet(p);   /* a nemesis on the road (game-spokes.js) */ encRoll(d,p); return true;
 }
 function mapDawn(){ if(!S.map) return; const M=S.map, keep=vilSalt(M), lost=(M.bodies||[]).length-keep.length; M.pos='T'; M.st=0; M.bodies=keep;   /* grain-salt (game-villages.js) */ delete M.enc; if(lost) notify(lost+' dug bod'+(lost>1?'ies':'y')+' crumbled back into the earth at dawn.','info'); }
 // ----- sites
 const siteState=id=>{ const M=mapSt(); M.sites=M.sites||{}; return M.sites[id]=M.sites[id]||{}; };
-const siteUnfresh=id=>{ const M=mapSt(), st=siteState(id); delete st.fresh; if(!Object.keys(st).length) delete M.sites[id]; };   // an emptied site leaves no {} behind (the save drops it, so a reload would differ)
+const siteUnfresh=id=>{ const M=mapSt(), st=siteState(id); delete st.fresh; delete st.b;   /* a crypt battlefield's dead (game-spokes.js) */ if(!Object.keys(st).length) delete M.sites[id]; };   // an emptied site leaves no {} behind (the save drops it, so a reload would differ)
 const siteRest=id=>Math.max(0,((S.map&&S.map.sites&&S.map.sites[id]&&S.map.sites[id].rest)||0)-S.day);
 function siteReady(id){ const n=VALLEY_NODES[id]; if(!n) return false; if(n.k==='ford'&&wxFord()) return false;   /* rain (game-wx.js) */ if(n.k==='grave') return siteRest(id)===0; if(n.k==='field') return !!(S.map&&S.map.sites&&S.map.sites[id]&&S.map.sites[id].fresh); return SITE_REST[n.k]?siteRest(id)===0:false; }
 function nearGate(id){ let best=0, bd=Infinity; for(let i=0;i<GATE_N;i++){ const d=mapDist(id,gateNode(i)); if(d<bd||(d===bd&&i>best)){ bd=d; best=i; } } return Math.min(best,Math.max(0,topGate())); }
@@ -75,7 +75,7 @@ function siteBodies(id){   // what the site gives: old bodies of the nearest gat
   const n=VALLEY_NODES[id], out=[];
   if(n.k==='grave'){ const g=nearGate(id), N=(MAP_GY_N[0]+Math.floor(Math.random()*(MAP_GY_N[1]-MAP_GY_N[0]+1)))*vilGyK(id);   /* an abandoned village's graveyard digs deeper (game-villages.js) */
     for(let i=0;i<N;i++){ const m=pick(DUNGEONS[g].mobs); out.push({name:m[0],base:m[0],role:m[1],rankI:g,lvl:siteLvl(g),hf:m[2]||1,af:m[3]||1,boss:false,elite:false,old:1}); } }
-  if(n.k==='field'){ const g=Math.max(0,Math.min(GATE_N-1,topGate())), N=MAP_BF_N[0]+Math.floor(Math.random()*(MAP_BF_N[1]-MAP_BF_N[0]+1)), roles=['vanguard','striker','mender','vanguard','striker'];
+  if(n.k==='field'){ const own=spkFieldBodies(id); if(own) return own;   /* the dead of a raid on the crypt (game-spokes.js) */ const g=Math.max(0,Math.min(GATE_N-1,topGate())), N=MAP_BF_N[0]+Math.floor(Math.random()*(MAP_BF_N[1]-MAP_BF_N[0]+1)), roles=['vanguard','striker','mender','vanguard','striker'];
     for(let i=0;i<N;i++){ const r=roles[i%roles.length], f=SIEGE_FOES[r]; out.push({name:f[0],base:f[0],role:r,rankI:g,lvl:Math.max(1,S.player.lvl-2),hf:f[1],af:f[2],boss:false,elite:false,fresh:1}); } }
   return out;
 }
@@ -94,11 +94,11 @@ function siteRaise(i){   // raise a dug body in town: the usual raise (no mana: 
   if(c.tried){ M.bodies.splice(i,1); if(res&&res.ok){ tally('mapRaised'); vilGrave(x.s); } } return res;
 }
 const mapRaise=c=>c&&c.old?-MAP_OLD:c&&c.fresh?MAP_FRESH:0;   // raiseChance: old bones and fresh dead
-function mapSiege(){ for(const id of MAP_IDS) if(VALLEY_NODES[id].k==='field') siteState(id).fresh=1; }   // siegeEnd: the battlefields fill
+function mapSiege(){ for(const id of MAP_IDS) if(VALLEY_NODES[id].k==='field'){ const st=siteState(id); st.fresh=1; delete st.b; } }   // siegeEnd: the battlefields fill
 function mapFix(g){   // normalizeSave
   if(!('map' in g)) return; const q=g.map&&typeof g.map==='object'?g.map:{}, o={pos:VALLEY_NODES[q.pos]?q.pos:'T',st:clamp(Math.floor(+q.st||0),0,MAP_STEP-1),seen:{},sites:{},steps:Math.max(0,Math.floor(+q.steps||0)),dug:Math.max(0,Math.floor(+q.dug||0)),bodies:[]};
   if(q.seen&&typeof q.seen==='object') for(const id in q.seen) if(VALLEY_NODES[id]&&q.seen[id]) o.seen[id]=true;
-  if(q.sites&&typeof q.sites==='object') for(const id in q.sites){ const s=q.sites[id]; if(!VALLEY_NODES[id]||!s||typeof s!=='object') continue; const t={}; if(isFinite(s.rest)&&s.rest>0) t.rest=Math.floor(s.rest); if(s.fresh) t.fresh=1; if(Object.keys(t).length) o.sites[id]=t; }
+  if(q.sites&&typeof q.sites==='object') for(const id in q.sites){ const s=q.sites[id]; if(!VALLEY_NODES[id]||!s||typeof s!=='object') continue; const t={}; if(isFinite(s.rest)&&s.rest>0) t.rest=Math.floor(s.rest); if(s.fresh) t.fresh=1; spkSiteFix(s,t); if(Object.keys(t).length) o.sites[id]=t; }
   if(Array.isArray(q.bodies)) o.bodies=q.bodies.filter(x=>x&&x.c&&typeof x.c.base==='string'&&typeof x.c.name==='string'&&VALLEY_NODES[x.s]).slice(0,MAP_BODIES).map(x=>{ const c={}; for(const k of ['name','base','role','rankI','lvl','hf','af','boss','elite','old','fresh','cd']) if(k==='boss'||k==='elite') c[k]=false; else if(x.c[k]!=null) c[k]=x.c[k]; c.name=cleanText(c.name); c.base=cleanText(c.base); c.lvl=clamp(c.lvl|0,1,999); c.rankI=clamp(c.rankI|0,0,RANKS.length-1); c.hf=isFinite(c.hf)&&c.hf>0?+c.hf:1; c.af=isFinite(c.af)&&c.af>0?+c.af:1; if(!['vanguard','striker','mender','reaper','hexer'].includes(c.role)) c.role='striker'; if(c.cd!=null&&!CORPSE_CONDS[c.cd]) delete c.cd; return {c,s:x.s}; });
   roadsFix(q,o); g.map=o;
 }

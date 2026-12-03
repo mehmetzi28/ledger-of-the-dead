@@ -91,14 +91,14 @@ function svFoe(name,role,hf,af,rk,lvl,elite){ const s=mobStats(rk,lvl,hf,af,fals
 function svStart(id,enc,esc){   // a site's fight (a watch, after the walk), a road encounter's (no watch: it found you on the road) or a village's escort (esc: the village, R20; on the road, no watch)
   if(S.mode!=='town') return false;
   if(esc){ if(!VILLAGES[esc]||VILLAGES[esc].node!==id||!mapGo(id,1)) return false; tally('mapSites'); }   /* the cart's road: no watch, like the road's own fights */
-  else if(enc){ const E=S.map&&S.map.enc; if(!E||!['patrol','elite'].includes(E.k)) return false; }
+  else if(enc){ const E=S.map&&S.map.enc; if(!E||!(['patrol','elite'].includes(E.k)||nemEncN(E))) return false; }
   else { if(!SITE_FIGHT.includes(siteKind(id))||!siteReady(id)||!mapGo(id,1)) return false; S.watches--; siteState(id).rest=S.day+SITE_REST[siteKind(id)]; tally('mapSites'); tally('site_'+siteKind(id)); }
   const sg=Math.max(0,Math.min(GATE_N-1,topGate())), k=esc?'escort':enc?'enc':siteKind(id);
   S.runs++; S.notices=[];
-  S.run={di:sg,sv:k,svId:enc?S.map.enc.s:id,svE:enc?S.map.enc.k:null,svV:esc||null,room:0,rooms:k==='mine'?2:1,enemies:[],corpses:[],events:[],log:[],turn:1,target:null,pending:0,fx:{},kills:0,raised:0,cleared:false,gained:0,ups:0,loot:[],spoils:[],lostLoot:[],mod:null,heat:0};
+  S.run={di:sg,sv:k,svId:enc?S.map.enc.s:id,svE:enc?S.map.enc.k:null,svN:enc&&S.map.enc.k==='nem'?S.map.enc.id:undefined,svV:esc||null,room:0,rooms:k==='mine'?2:1,enemies:[],corpses:[],events:[],log:[],turn:1,target:null,pending:0,fx:{},kills:0,raised:0,cleared:false,gained:0,ups:0,loot:[],spoils:[],lostLoot:[],mod:null,heat:0};
   if(enc) delete S.map.enc;
   S.mode='battle'; titheSouls();
-  log(k==='escort'?'You walk beside the cart from '+VILLAGES[esc].name+'. Something follows it.':k==='mine'?'You climb down into the Old Iron Mine. Something still digs in the dark.':k==='den'?'You crawl into the Wolf Den. The bones in the doorway are fresh.':S.run.svE==='patrol'?'A patrol of the living bars the road.':'Something from the gates walks the road, far from home.');
+  log(k==='escort'?'You walk beside the cart from '+VILLAGES[esc].name+'. Something follows it.':k==='mine'?'You climb down into the Old Iron Mine. Something still digs in the dark.':k==='den'?'You crawl into the Wolf Den. The bones in the doorway are fresh.':S.run.svE==='patrol'?'A patrol of the living bars the road.':S.run.svE==='nem'?(nemById(S.run.svN)||{name:'Your nemesis'}).name+' turns to face you on the road.':'Something from the gates walks the road, far from home.');
   spawnRoom(); return true;
 }
 function svRoom(list,r,room){   // buildRoom for a site's fight
@@ -107,6 +107,7 @@ function svRoom(list,r,room){   // buildRoom for a site's fight
   const sg=r.di, lv=RK[sg].lv+room+(r.sv==='den'?1:0);
   if(r.sv==='mine'){ const M=DUNGEONS[4].mobs.filter(m=>m[1]!=='hexer'), n=room===0?3:4; for(let i=0;i<n;i++){ const m=pick(M); list.push(svFoe(m[0],m[1],m[2],m[3],sg,lv,room===1&&i===0)); } }
   else if(r.sv==='den'){ const b=BEASTS; list.push(svFoe(b.bear[0],b.bear[1],b.bear[2],b.bear[3],sg,lv+1,true)); list.push(svFoe(b.wolf[0],b.wolf[1],b.wolf[2],b.wolf[3],sg,lv)); list.push(svFoe(b.wolf[0],b.wolf[1],b.wolf[2],b.wolf[3],sg,lv)); list.push(svFoe(b.crow[0],b.crow[1],b.crow[2],b.crow[3],sg,lv)); }
+  else if(r.svE==='nem'&&nemRoad(list,r)){}   /* a nemesis on the road (game-spokes.js) */
   else if(r.svE==='patrol'){ const F=SIEGE_FOES; ['vanguard','striker','striker'].forEach(ro=>list.push(svFoe(F[ro][0],ro,F[ro][1],F[ro][2],sg,lv))); }
   else { const g=nearGate(r.svId||'T'), M=DUNGEONS[g].mobs, m=pick(M); list.push(svFoe(m[0],m[1],m[2],m[3],g,RK[g].lv+2,true)); for(let i=0;i<2;i++){ const a=pick(M); list.push(svFoe(a[0],a[1],a[2],a[3],g,RK[g].lv+1)); } }
   return list;
@@ -126,12 +127,13 @@ function encRoll(d,path){   // mapGo: each step walked may meet something on the
   const M=mapSt(); if(!MAP_ON||M.enc||!(d>0)) return; const ch=ENC_CH+(typeof dreadBand==='function'&&dreadBand().id==='terror'?ENC_TERROR:0);
   for(let i=0;i<d;i++) if(Math.random()<ch){ const s=path[Math.min(path.length-1,1+Math.floor(Math.random()*Math.max(1,path.length-1)))]||'T'; M.enc={k:pick(ENC_KINDS),s,d:S.day}; tally('encMet'); notify(encText(M.enc)+' It waits on the Valley map until dawn.','info'); return; }
 }
-function encText(E){ const w=nodeName(E.s);
+function encText(E){ const w=nodeName(E.s), n=nemEncN(E);
+  if(E.k==='nem') return n?nemTitle(n)+', bars the road at '+w+' (Lv +'+nemUp(n)+(n.arch?', an arch-nemesis':'')+').':'Something that hunted you once waited near '+w+'.';
   return E.k==='patrol'?'A patrol of the living stopped you near '+w+'.':E.k==='elite'?'Something from the gates walks the road near '+w+'.':E.k==='cart'?'A corpse cart creaks along the road near '+w+'.':'A pilgrim kneels by the road near '+w+'.'; }
 const encGold=k=>(k==='cart'?CART_GOLD*CART_N:BRIBE_GOLD)*priceK();
 function encOpts(){ const E=S.map&&S.map.enc; if(!E) return []; const out=[], add=(k,t,why)=>out.push({k,t,why:why||''}), g=encGold(E.k), gw=S.gold>=g?'':'Needs '+g+' gold.';
   if(E.k==='patrol'){ add('fight','Fight them'); add('bribe','Bribe them: '+g+' gold',gw); }
-  if(E.k==='elite') add('fight','Fight it');
+  if(E.k==='elite'||(E.k==='nem'&&nemEncN(E))) add('fight','Fight it');
   if(E.k==='cart') add('buy','Buy '+CART_N+' bodies: '+g+' gold',gw);
   if(E.k==='pilgrim'){ add('spare','Let the pilgrim go: the town calms'); add('take','Take the pilgrim\'s body'); }
   add('leave','Leave it on the road'); return out; }
@@ -160,7 +162,7 @@ function roadsDawn(){   // closeDay: the War Room's scouts and the raven each lo
   if(bl('war')>=2) look('The War Room\'s scouts'); if(M.raven) look('Your raven');
 }
 // ----- what the map shows of the other systems: nemeses (with the raven), squads in the field, tonight's siege road
-const mapNems=()=>ravenOn()?(S.nem||[]).filter(n=>DUNGEONS[n.g]).map(n=>({n,at:gateNode(n.g)})):[];
+const mapNems=()=>(S.nem||[]).filter(n=>DUNGEONS[n.g]&&(nemOut(n)||ravenOn())).map(n=>({n,at:nemNode(n)}));   // out walking: always seen (R34, game-spokes.js); at its gate: with the raven
 const mapSquads=()=>(S.raids||[]).map(x=>({x,at:x.t&&x.t.k==='band'?'tw':DUNGEONS[x.di]?gateNode(x.di):null})).filter(o=>o.at&&VALLEY_NODES[o.at]);
 const MAP_SIEGE_FROM={north:[50,-2],river:[102,44],grave:[46,86],all:[0,70]};
 const mapSiegeRoad=()=>typeof siegeWarned==='function'&&siegeWarned()?siegeRoad():null;
@@ -172,6 +174,7 @@ function roadsFix(q,o){   // mapFix: the PR B fields
   if(isFinite(q.pelt)&&q.pelt>0) o.pelt=Math.min(DEN_PELTS-1,Math.floor(q.pelt));
   if(q.raven) o.raven=1;
   const E=q.enc; if(E&&typeof E==='object'&&ENC_KINDS.includes(E.k)&&VALLEY_NODES[E.s]) o.enc={k:E.k,s:E.s,d:isFinite(E.d)?Math.floor(E.d):0};
+  else if(E&&typeof E==='object'&&E.k==='nem'&&VALLEY_NODES[E.s]&&Number.isInteger(E.id)) o.enc={k:'nem',s:E.s,d:isFinite(E.d)?Math.floor(E.d):0,id:E.id};   /* a nemesis on the road (game-spokes.js) */
 }
 // ----- titles: the map's four (two more than PR A's)
 [['v_cart','Cartographer','Know every place on the Valley map.',()=>!!S.map&&MAP_IDS.every(mapSeen),{xpp:3},3],

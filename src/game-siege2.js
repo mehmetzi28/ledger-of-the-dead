@@ -95,6 +95,7 @@ function siegeWaveList(r,lvl,di){   // spawnSiege: the wave for this tier and wa
   const list=toks.map(k=>siegeFoe2(road==='river'&&k!=='boss'&&!k.endsWith('*')&&k!=='reaper'?k+'*':k,lvl,di,t));
   const K=STIER_K[t-1]; if(K!==1) for(const e of list){ e.maxHp=e.hp=Math.max(1,Math.round(e.maxHp*K)); e.atk=Math.max(1,Math.round(e.atk*K)); }
   if(road==='river') list.filter(e=>e.boss).forEach(e=>{ e.abilT=(e.abilT||0)+1; });
+  spkSiegeWave(list,r,lvl,di);   /* the templars' report, a nemesis from the town's edge (game-spokes.js) */
   return list;
 }
 function siegeBegin2(r){   // beginSiege: tonight's tier, wall and burnt perk
@@ -103,7 +104,7 @@ function siegeBegin2(r){   // beginSiege: tonight's tier, wall and burnt perk
   if(r.tier>1) log('Tier '+r.tier+': '+STIERS[r.tier-1].name+'. '+STIERS[r.tier-1].rule,'bad');
   if(r.road!=='grave') log('You hold the '+ROADS[r.road].name+'. '+ROADS[r.road].desc,'ok');
   if(b) log('The crusaders fire the '+BUILD[b].name+': its siege perk is lost for the night.','bad');
-  tally('road_'+r.road);
+  nemSiegeJoin(r);   /* game-spokes.js */ tally('road_'+r.road);
 }
 const ossN=()=>S.run&&S.run.siege&&S.run.road==='grave'?2:1;   // bodies the Ossuary raises at a wave
 const bellK=()=>S.run&&S.run.siege&&S.run.road==='north'?2:1;   // the Bell Tower's defenses on the North road
@@ -205,7 +206,7 @@ function stierFix2(g,q){   // normalizeSave: works, arc, the Purge and the peace
   const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
   if(obj(q.works)){ const w={}; for(const k of WORK_IDS) if(q.works[k]) w[k]=1; g.works=w; }
   if('arc' in q) g.arc=clamp(Math.floor(num(q.arc,0)),0,SIEGE_ARC.length);
-  if(q.pd) g.pd=1;
+  if(q.pd) g.pd=1; if(q.cr===1||q.cr===-1) g.cr=q.cr;   /* the templars' report (game-spokes.js) */
   if(obj(q.peace)) g.peace={until:Math.max(0,Math.floor(num(q.peace.until,0)))};
   if(obj(q.purge)) g.purge={won:Math.max(0,Math.floor(num(q.purge.won,0))),day:Math.max(0,Math.floor(num(q.purge.day,0)))};
 }
