@@ -208,7 +208,7 @@ function castSpell(i){
 const spellDr=a=>SPIRIT_ON&&S.run&&S.run.spSt===S.run.turn?SPELL_STANCE:1;   // soDr: a Bulwark spirit's turn
 const spellThorn=()=>SPIRIT_ON&&S.run&&S.run.spTh===S.run.turn?SPELL_THORN:0;
 // ----- wisps
-const WISP_OF={pack:'mpow',frenzy:'mpow',banner:'mpow',ambush:'mpow',bomb:'mpow',skirm:'mpow',marker:'mpow',burrow:'mpow',sapper:'mpow',shield:'drp',stance:'drp',thorns:'drp',purify:'drp',hexer:'drp',thief:'manap',call:'raise'};
+const WISP_OF={pack:'mpow',frenzy:'mpow',banner:'mpow',ambush:'mpow',bomb:'mpow',skirm:'mpow',marker:'mpow',burrow:'mpow',sapper:'mpow',shield:'drp',stance:'drp',thorns:'drp',purify:'drp',hexer:'drp',thief:'manap',call:'raise',unwritten:'mpow',recite:'drp'};   /* the abbey kits read "undefined" on the wisp button */
 const WISP_TXT={mpow:'+1% minion power',drp:'1% less damage taken',manap:'+1% max mana',raise:'+1% raise chance'};
 const wispN=()=>Object.values(S.wisps||{}).reduce((a,b)=>a+(b|0),0);
 const wispB=k=>{ if(!SPIRIT_ON||!S||!S.wisps) return 0; let n=0; for(const K in S.wisps) if(WISP_OF[K]===k) n+=S.wisps[K]|0; return n; };

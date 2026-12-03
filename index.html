@@ -614,6 +614,7 @@ kbd{border:0;background:rgba(0,0,0,.35);border-radius:3px;padding:1px 5px;opacit
 .mrow{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;grid-template-areas:"ico rk name role st" "ico hp hp hp acts";align-items:center;gap:3px 8px;padding:5px 8px;min-width:0;border:1px solid rgba(63,107,43,.5);background:var(--panel-2);font:500 13px/1.3 var(--font-body)}
 .mrow>.ico{grid-area:ico}.mrow>.rk{grid-area:rk}.mr-name{grid-area:name}.mr-role{grid-area:role;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mr-st{grid-area:st;white-space:nowrap}.mr-hp{grid-area:hp}.mr-acts{grid-area:acts}
 .mr-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch-list .mrow{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name name" "sub acts"}.ch-list .mrow>.u-sub{grid-area:sub;min-width:0}.ch-list .mr-name{white-space:normal}   /* the charm bench: its rows had borrowed the army grid and squeezed the name into the role column */
 .mr-mk{display:inline-block;padding:0 4px;border:1px solid rgba(211,166,77,.55);color:var(--gold);font:600 10px/1.4 var(--font-head);letter-spacing:.08em;vertical-align:1px}
 .mr-hp{display:flex;align-items:center;gap:6px;min-width:0;font-size:13px;white-space:nowrap}.mr-hp .bar{flex:1;min-width:40px;height:5px;margin:0}
 .mr-hp.low .num{color:var(--blood-text)}
@@ -9963,7 +9964,7 @@ function castSpell(i){
 const spellDr=a=>SPIRIT_ON&&S.run&&S.run.spSt===S.run.turn?SPELL_STANCE:1;   // soDr: a Bulwark spirit's turn
 const spellThorn=()=>SPIRIT_ON&&S.run&&S.run.spTh===S.run.turn?SPELL_THORN:0;
 // ----- wisps
-const WISP_OF={pack:'mpow',frenzy:'mpow',banner:'mpow',ambush:'mpow',bomb:'mpow',skirm:'mpow',marker:'mpow',burrow:'mpow',sapper:'mpow',shield:'drp',stance:'drp',thorns:'drp',purify:'drp',hexer:'drp',thief:'manap',call:'raise'};
+const WISP_OF={pack:'mpow',frenzy:'mpow',banner:'mpow',ambush:'mpow',bomb:'mpow',skirm:'mpow',marker:'mpow',burrow:'mpow',sapper:'mpow',shield:'drp',stance:'drp',thorns:'drp',purify:'drp',hexer:'drp',thief:'manap',call:'raise',unwritten:'mpow',recite:'drp'};   /* the abbey kits read "undefined" on the wisp button */
 const WISP_TXT={mpow:'+1% minion power',drp:'1% less damage taken',manap:'+1% max mana',raise:'+1% raise chance'};
 const wispN=()=>Object.values(S.wisps||{}).reduce((a,b)=>a+(b|0),0);
 const wispB=k=>{ if(!SPIRIT_ON||!S||!S.wisps) return 0; let n=0; for(const K in S.wisps) if(WISP_OF[K]===k) n+=S.wisps[K]|0; return n; };

@@ -43,7 +43,7 @@ test('Bug hunt: studying at the Library or standing watch in the Crypt on the la
   fresh(10); S.watches=2; const d1=S.day; S.build.library=1; rsStudy(); eq(S.day,d1,'a watch left: the same day'); eq(S.watches,1);
 });
 test('Bug hunt: every foe kit has a spirit spell (the abbey\'s Ink Wraith and Chained Lector broke the Market)',()=>{
-  for(const k of new Set(Object.values(KIT_OF))) ok(SPELL[k]&&SPELL[k].d,'a spell for '+k);
+  for(const k of new Set(Object.values(KIT_OF))){ ok(SPELL[k]&&SPELL[k].d,'a spell for '+k); ok(WISP_TXT[WISP_OF[k]],'a wisp blessing for '+k); }
   fresh(30); S.spells=['Chained Lector|5','Ink Wraith|5']; S.mode='town'; ui.tab='market'; ui.mk='spirits'; const h=renderAll('spirit spells from the abbey'); ok(h.includes('Hexes and sunders the target'),'the Lector\'s spell is listed');
 });
 })();
