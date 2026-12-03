@@ -344,3 +344,31 @@ each Phase 6 round (the script is in the R32 spec's appendix).
 - **G49. An interface built for ten systems carries forty.** The tabs, a Town tab that is a list, Codex structure,
   naming consistency. (UI.) R40.
 - **G50. Still no human playtest.** The tools exist (R15) and no log has been reviewed. (Balance.) R41.
+
+### Pair audit (2026-12-03, after the Phase 6 specs): G51-G55
+
+A finer count: for each **pair** of the 31 player systems (the spokes, the late kit, the town and the world modules, not
+the core), count the top-level names each module uses from the other. 335 of the 465 pairs share no names either way.
+R32-R41 close some of them. The rest cluster around five systems that touch almost nothing outside their own corner:
+
+| System | Pairs at zero | Round |
+|---|---|---|
+| Seasons and weather (`game-wx`) | 21 | R42 |
+| The Pantheon's spokes (`game-pantheon` with exp, lines, map, nemesis, pit, research, workshop) | 8 | R43 |
+| Scars, corruption and forms, runes (`game-scars`, `game-phyl`, `game-builds`) | 26 / 22 / 25 | R44 |
+| The Rift, Trials, the abbey (`game-rift`, `game-rival-trials`, `game-abbey`) | 24 / 14 / 19 | R45 |
+| Spirits, bloodlines, Why did I lose (`game-spirit`, `game-lines`, `game-lost`) | 28 / 30 / 30 | R46 |
+
+- **G51. The seasons stop at the gates.** The weather changes combat, walking, bodies and villages, but not the Pit,
+  the crypt, expeditions, nemeses, spirits, research, corruption or the Workshop. R42.
+- **G52. The gods don't see the spokes.** No god has a deed in expeditions, bloodlines, the map, nemeses, the Pit,
+  research or the Workshop. R43.
+- **G53. The hero's marks stay on the hero.** Scars don't name their source, corruption bands and forms change combat
+  only, and runes come from three late fights and crumble into dust. R44.
+- **G54. The deep places pay and feed nothing back.** The Rift, the Tower, Trials and the abbey pay their own loot and
+  rarely touch a gate, a village, the map or the town. R45.
+- **G55. The dead are remembered five times, separately.** Spirits are only foes', the Memorial, bloodlines, the fall
+  journals and the death ledger never read each other, and the journals are a third of the save. R46.
+
+The phase target adds: **every pair that makes sense touches**. A pair that stays at zero gets a reason in this table
+(for example, the collection and the Pit: titles already count Pit wins through `T_()`).

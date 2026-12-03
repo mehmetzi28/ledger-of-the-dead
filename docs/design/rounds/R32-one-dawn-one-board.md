@@ -299,3 +299,18 @@ for f in sorted(files,key=lambda f:len(ins[f])): print(f,len(ins[f]),sorted(x[5:
 
 Baseline (2026-12-03, main at #67): lines 0; lost 1 (runs); pit 1 (player); crypt 1 (player); workshop 2; exp 2; appr 2;
 nemesis 2; garden 3; rival-arc 3. The Phase 6 target: every game module except `game-playlog` and `game-modes` read by 3+.
+
+### The pair count (added with R42-R46)
+
+The same script, per pair of player systems: a pair is at zero when neither module names any of the other's top-level
+identifiers. Baseline: 335 of 465 pairs at zero among the 31 systems below.
+
+```python
+import re,glob,itertools
+P='pit crypt appr nemesis lines garden exp workshop spirit scars rift abbey pantheon villages roads map wx research phyl rival-arc siege2 dread town2 brew forge collection builds asc valley lost rival-trials'.split()
+src={x:open('game-%s.js'%x).read() for x in P}
+decl={x:{n for n in re.findall(r'^(?:const|let|var|function)\s+([A-Za-z_$][\w$]*)',src[x],re.M) if len(n)>3} for x in P}
+refs=lambda a,b:any(re.search(r'\b'+re.escape(n)+r'\b',src[a]) for n in decl[b])
+zero=[(a,b) for a,b in itertools.combinations(P,2) if not refs(a,b) and not refs(b,a)]
+print(len(zero),'of',len(P)*(len(P)-1)//2)
+```

@@ -12,7 +12,7 @@ here instead of from a blank page.
 | [04-balance.md](04-balance.md) | Targets, the latest bot measurements, known balance problems, tuning levers and how to measure | Before and after any tuning |
 | [05-roadmap.md](05-roadmap.md) | The prioritized rounds, phases, dependency map, which systems each round touches, ride-alongs and a parking lot | When picking the next round |
 | [06-idea-catalogue.md](06-idea-catalogue.md) | Every add, improve and connect idea per system, with an ID and its round (or "free") | When looking for a ride-along or a new round |
-| [rounds/](rounds/) | A full design spec per round, one file each (R1-R41): rules, numbers, content tables, save fields, UI, tests, bot policy, PR split, risks. R19-R30 were new systems; R32-R41 (phase 6) connect and polish what exists | When starting a round: build from its spec |
+| [rounds/](rounds/) | A full design spec per round, one file each (R1-R46): rules, numbers, content tables, save fields, UI, tests, bot policy, PR split, risks. R19-R30 were new systems; R32-R46 (phase 6) connect and polish what exists | When starting a round: build from its spec |
 
 ## How a round works
 
