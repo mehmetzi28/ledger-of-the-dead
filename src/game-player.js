@@ -31,7 +31,7 @@ const statMinion = ()=>Math.max(0,A('strength'))*STR_MINION+Math.max(0,A('intell
 const skMul = ()=>(1+intSkill()/100)*(S.run?hexK(S.player):1)*scarSkK()*rsSkill();   /* scars (game-scars.js), Grave Grammar (game-research.js) */   // Hexed: your skills hit 20% softer too
 const pDr = ()=>Math.min(DR_CAP,xb('drp')+conDr());   // all your damage reduction: titles, sets, faith, Calcified Hide and Constitution
 const critChance = ()=>.1+(G('crit')+strCrit()+(hasMod('edge','a')?RENDING:0))/100+sigCrit()+mistCrit();   /* Thin Veil (game-rift.js); Red Mist (game-valley.js) */   // Strike's crit chance
-const ARMY_CAP=12;
+const ARMY_CAP=10;
 const RESERVE_BASE=6, RESERVE_CRYPT=2;   // the Reserve: a bench of places beside the army, +2 per Crypt level
 const slots = ()=>Math.min(ARMY_CAP+bl('crypt')+cryptSlot(),1+Math.floor(A('will')*2/5)+Math.floor(S.player.lvl/4)+G('slot')+bl('crypt')+cryptSlot()+scarSlot());   /* a Decreed scar, under the cap (game-scars.js) */   /* Throne Crypt (game-town2.js) */   // one per 2.5 Will and one per 4 levels
 const pRankI = ()=>{const l=S.player.lvl;return l<4?0:l<8?1:l<12?2:l<17?3:l<23?4:5};

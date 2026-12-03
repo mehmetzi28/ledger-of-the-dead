@@ -24,7 +24,7 @@ test('Stats: gear adds to stats, an old saved dawn debuff no longer cuts HP, Bon
   S.player.skills.bonearmor=3; eq(pMax(),Math.round(base*1.18));
 });
 test('Stats: army slots grow with Will (one per 2.5) and level (one per 4), capped at 12',()=>{
-  eq(slots(),2); S.player.stats.will=9; eq(slots(),4); S.player.lvl=10; eq(slots(),6); S.player.stats.will=99; eq(slots(),ARMY_CAP); eq(ARMY_CAP,12);
+  eq(slots(),2); S.player.stats.will=9; eq(slots(),4); S.player.lvl=10; eq(slots(),6); S.player.stats.will=99; eq(slots(),ARMY_CAP); eq(ARMY_CAP,10);
 });
 test('Stats: Strength adds crit and armor piercing, Constitution damage reduction and healing, Intelligence skill damage, each capped; Strength and Intelligence raise minion attack, Constitution minion HP',()=>{
   const P=S.player, st=P.stats;
