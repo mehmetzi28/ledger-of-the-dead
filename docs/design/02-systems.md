@@ -660,7 +660,7 @@ clear skies for tomorrow, once a week (`S.wxCall`). Snow freezes the Oil cauldro
 small rule in a later system, read through `wxRule(sys)`/`wxK(sys,key,default)`. Thaw: nemeses walk two roads in its first
 week, tomb robbers come a day sooner and traps cost 20% less, study +1 RP. High Sun: tournaments pay +50%, expeditions
 approach +5% and haul -3%, spirits -10 points. Harvest: a part takes one trophy fewer, the week's first brew a dose more,
-Riftborn 6%. Long Dark: spirits +10 points and a lantern slot, study +1 RP, corruption gains +25% and a clean day -1 more,
+Riftborn 6%. Long Dark: spirits +10 points and a lantern slot, study +1 RP, corruption gains +15% and a clean day -1 more,
 no weather in the Pit. Fog: crypt traps +25% but posts outside vaults lose turn one, nemeses show as "?", expeditions
 +5%/-5%. Storm: lightning in Pit bouts, and it heals constructs. Snow: tonight's crypt raid on the week strip, expeditions a
 night longer, nemeses stay. Rain: intruders lose turn one in vaults, scars ±25%. Heat: garden plots age a day, Pit bouts

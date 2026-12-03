@@ -25,11 +25,11 @@ test('Weather reach: High Sun\'s Pit tournament, expeditions and the thick veil;
   fresh(); on(); clearIn('sun'); eq(wxK('pit','tour'),1.5); const R=wxRule('exp'); near(R.app,.05,1e-9); ok(R.haul<0); const c={boss:false,elite:false};
   const [a,b]=both(()=>spiritCh(c)); near(a-b,-.1,1e-9); ok(spiritCh({boss:true})===1||spiritCh({boss:true})>=b);
   clearIn('dark'); const [d,e]=both(()=>spiritCh(c)); near(d-e,.1,1e-9); const [l,l0]=both(()=>lanternCap()); eq(l-l0,1); const [s,s0]=both(()=>rsStudyRP()); eq(s-s0,1);
-  eq(wxK('phyl','gain'),1.25); ok(wxK('pit','nowx')); clearIn('harvest'); eq(wxK('phyl','gain',1),1); const [p,p0]=both(()=>partTrophies()); eq(p-p0,-1); eq(wxK('brew','dose'),1);
+  eq(wxK('phyl','gain'),1.15); ok(wxK('pit','nowx')); clearIn('harvest'); eq(wxK('phyl','gain',1),1); const [p,p0]=both(()=>partTrophies()); eq(p-p0,-1); eq(wxK('brew','dose'),1);
   near(wxK('rift','rb',0),.01,1e-9); clearIn('thaw'); eq(wxK('rift','rb',0),0);
 });
 test('Weather reach: corruption grows faster in the Long Dark and doubles in blood rain',()=>{
-  fresh(30); on(); if(typeof PHYL_ON==='undefined') return; PHYL_ON=true; clearIn('dark'); S.player.corr=10; corrAdd(4,'x'); near(S.player.corr,15,1e-9);
+  fresh(30); on(); if(typeof PHYL_ON==='undefined') return; PHYL_ON=true; clearIn('dark'); S.player.corr=10; corrAdd(4,'x'); near(S.player.corr,14.6,1e-9);
   const d=dayOf('bloodrain','thaw')||dayOf('bloodrain','sun'); S.day=d; S.player.corr=10; corrAdd(4,'x'); near(S.player.corr,18,1e-9); clearIn('thaw'); S.player.corr=10; corrAdd(4,'x'); near(S.player.corr,14,1e-9);
 });
 test('Weather reach: the Pit in a storm (never a killing blow) and in heat (20 turns, then HP); none in the Long Dark',()=>{

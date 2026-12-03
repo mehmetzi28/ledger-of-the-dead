@@ -158,7 +158,7 @@ const WX_SYS=[
   {s:'harvest',sys:'rift',k:{rb:.01},t:'The folds are ripe: Riftborn pieces drop 6% a room, not 5%.'},
   {s:'dark',sys:'spirit',k:{ch:.1,lantern:1},t:'The veil is thin: spirits come 10 points more often, and the lantern holds one more.'},
   {s:'dark',sys:'research',k:{study:1},t:'Long nights by candle: study pays +1 research point.'},
-  {s:'dark',sys:'phyl',k:{gain:1.25,clean:1},t:'The dark is close: corruption gains are 25% larger, and a day without raising takes 1 more off.'},
+  {s:'dark',sys:'phyl',k:{gain:1.15,clean:1},t:'The dark is close: corruption gains are 15% larger, and a day without raising takes 1 more off.'},
   {s:'dark',sys:'pit',k:{nowx:1},t:'The Pit moves under the town: no weather in its bouts.'},
   {w:'fog',sys:'crypt',k:{trapK:1.25,blind:1},t:'Fog on the crypt: traps deal 25% more, but your posts lose their first turn outside the vaults.'},
   {w:'fog',sys:'nem',k:{hide:1},t:'Fog on the roads: a walking nemesis shows only as a "?" on the map.'},
