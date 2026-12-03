@@ -52,11 +52,11 @@ test('The end: end them and their book is yours (three uniques, every body they 
   eq(T_('rivalEnded'),1); eq(T_('arcClean'),1); ok(S.ti.got&&S.ti.got.r_end&&S.ti.got.r_clean,'Last Word and Not in Their Book'); ok(S.story.rend); ok(!arcEnd('spare'),'once');
   ok(!rivalOpen(),'the rival is gone'); S.day+=30; rivalTick(); eq(rivalToday(),false);
   const o=normalizeSave(JSON.parse(JSON.stringify(S))); eq(o.rival.arc.end,'ended'); invariants('ended');
-  S.ti.clr={5:1}; ok(startNGP()); eq(S.rival.arc.end,'ended','the cycle remembers'); ok(!rivalOpen()); eq(S.ally,null);
+  S.ti.clr={5:1}; const old=g.name; ok(startNGP()); ok(!S.rival.arc.end,'R36: a new keeper opens a ledger in the next cycle'); ok(S.rival.name&&S.rival.name!==old); ok(!S.rival.met); eq(S.ally,null);
 });
 test('The end: spare them and they stand with you next cycle: a weekly trade and the first wave of a siege',()=>{
   fresh(); const g=ch5(); arc().pick=1; S.mode='town'; g.thefts=9; const name=g.name; ok(arcEnd('spare')); eq(arc().end,'spared'); eq(T_('rivalSpared'),1); eq(T_('arcClean'),0); ok(S.ti.got.r_spare);
-  ok(S.ally&&S.ally.name===name); ok(!allyOn(),'not this cycle'); S.ti.clr={5:1}; ok(startNGP()); ok(allyOn()); ok(S.ally.stash.length>0);
+  ok(S.ally&&S.ally.name===name); ok(allyOn(),'R36: from the day they kneel'); SUCC_ON=false; ok(!allyOn(),'not this cycle without R36'); SUCC_ON=true; S.ti.clr={5:1}; ok(startNGP()); ok(allyOn()); ok(S.ally.stash.length>0);
   const b=allyOffer(); ok(b); const m=benchMob(Math.min(b.rankI,4),{lvl:5}); m.rankI=b.rankI; S.mode='town'; ok(allyCan(m)); ui.tab='gates'; ui.gsub='open'; ok(/data-a="atrade"/.test(renderAll('ally')));
   ok(allyTrade(m.uid)); ok(!S.reserve.includes(m)); ok(S.ally.stash.some(x=>x.name===m.nick||x.base===(m.kind||m.name))); eq(allyOffer(),null,'once a week'); eq(T_('allyTrades'),1);
   S.build={crypt:3,forge:3,altar:3,ossuary:3}; setLvl(20); S.ti.clr=Object.assign(S.ti.clr,{0:1,1:1,2:1}); siegeTick(); S.siege.next=S.day; S.watches=0; endDay();

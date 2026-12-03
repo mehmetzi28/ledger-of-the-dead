@@ -70,14 +70,15 @@ function crAutoPost(){   // vanguards to the stairs and vaults, menders to the h
   for(let i=C.rooms.length-1;i>=0;i--){ const t=C.rooms[i].t; for(let k=0;k<CR_POST;k++){ const j=pool.map((m,x)=>[x,fit(m,t)*1000+mPower(m)]).sort((a,b)=>b[1]-a[1])[0]; if(!j) break; pool[j[0]].post=i; pool.splice(j[0],1); } } }
 // ----- who comes, and when
 function crBandsOpen(){ const C=crGet(), L=['robbers']; if(C.rooms.length>=3) L.push('hunters');
-  if(siegeOpen()&&siegeTier()>=2) L.push('templars'); if(S.rival&&S.rival.arc&&(S.rival.arc.ch|0)>=2&&!S.rival.arc.end) L.push('thieves');
+  if(siegeOpen()&&siegeTier()>=2) L.push('templars'); if((S.rival&&S.rival.arc&&(S.rival.arc.ch|0)>=2&&!S.rival.arc.end)||succThieves()) L.push('thieves');   /* the Successor's thieves (game-after.js) */
   if(S.gold>=CR_DELVER_G&&dreadBand().id!=='terror') L.push('delvers'); if(spkVbOpen(S.day)) L.push('village');   /* a village that fears you (game-spokes.js) */ return L; }   // Terror: nobody dares delve
 function crBand(day){ const L=crBandsOpen(); if(L.includes('delvers')&&dayHash(day,0xde1)%3===0) return 'delvers'; return L[dayHash(day,0xba4)%L.length]; }
 const crGap=()=>{ const b=dreadBand().id; return b==='afraid'||b==='terror'?[4,6]:CR_GAP; };
 const crTonight=()=>cryptOpen()&&!!S.crypt&&S.day>=S.crypt.next;
 function crParty(band,day){   // the intruders, fresh: stats at your gate's rank and your level
   const B=CR_BAND[band], rk=topGate(), lv=S.player.lvl, nm=band==='delvers'?CR_DELVERS.slice():null;
-  return B.who.map(([title,kind,role,lock,exo],j)=>{ const I=pitKindInfo(kind), s=mobStats(rk,lv,I.hf,I.af,false,band==='delvers'); const hp=Math.round(s.hp*B.pow*CR_POW*(role==='vanguard'?1.2:1));
+  const who=band==='robbers'&&allyGuard()?B.who.slice(1):B.who;   /* the ally's thieves guard: a robber fewer (game-after.js) */
+  return who.map(([title,kind,role,lock,exo],j)=>{ const I=pitKindInfo(kind), s=mobStats(rk,lv,I.hf,I.af,false,band==='delvers'); const hp=Math.round(s.hp*B.pow*CR_POW*(role==='vanguard'?1.2:1));
     let n=title; if(nm){ const x=dayHash(day,j,0xd31)%nm.length; n=nm.splice(x,1)[0]+' the '+title; }
     const u={n,kind,role,hp,maxHp:hp,atk:Math.round(s.atk*B.pow*CR_POW),side:'f',j}; if(lock) u.lock=1; if(exo) u.exo=1; return u; }); }
 // ----- the night

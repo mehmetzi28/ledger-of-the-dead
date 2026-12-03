@@ -94,7 +94,7 @@ function pitFight(uids,tac,bet){
   const odds=bet?pitOdds(mine,foes,tac,i):0;
   const res=pitSim(mine,foes,tac,dayHash(S.day,S.ngp|0,i,0x917));
   P.day=S.day; tally('pitBouts'); psPitFought(uids);   /* Pit Drills (game-purse.js) */ const rk=pitRankOf(i);
-  const xp=res.won?PIT_XP_WIN:PIT_XP_LOSS, top=Math.max(1,...S.army.map(m=>m.lvl)); let ups=0;
+  const xp=(res.won?PIT_XP_WIN:PIT_XP_LOSS)*allyPitK(),   /* the ally spars (game-after.js) */ top=Math.max(1,...S.army.map(m=>m.lvl)); let ups=0;
   for(const u of uids){ const m=pitPool().find(x=>x.uid===u); if(!m) continue; let gain=Math.round(mneed(m.lvl)*xp); const cap=(S.reserve||[]).includes(m)?top:S.player.lvl+2; while(gain>0&&m.lvl<cap&&m.lvl<S.player.lvl+2){ const step=Math.min(gain,Math.max(1,mneed(m.lvl)-m.xp)); gain-=step; ups+=minionXp(m,step); } }
   let g=0, tk=0, note='';
   if(o.k==='ladder'){

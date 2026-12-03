@@ -7,8 +7,8 @@
 // squad presses on (spoils +50%, steps -5%), takes the risky path (no Approach, spoils doubled, a failed Fight costs the
 // weakest follower outright) or comes home at once. A night's odds are the old raid odds spread over three steps (each
 // step its cube root), then each step's cover and modifiers apply. x.t = {k, di, f, kind}; x.nights, x.night, x.sp, x.pick.
-const EXP_TARGETS=['gate','curse','band','hunt','scav'];
-const EXP_NAME={gate:'Gate',curse:'Cursed gate',band:'Tower band',hunt:'Hunt',scav:'Scavenge'};
+const EXP_TARGETS=['gate','curse','band','hunt','scav','cache','camp'];   /* cache, camp: R36 (game-after.js) */
+const EXP_NAME={gate:'Gate',curse:'Cursed gate',band:'Tower band',hunt:'Hunt',scav:'Scavenge',cache:'The thieves\' cache',camp:'The ally\'s camp'};
 const EXP_STEPS=['approach','fight','haul'], EXP_STEP_NAME={approach:'Approach',fight:'Fight',haul:'Haul'};
 const EXP_NO_VAN=.10, EXP_NO_FIGHT=.15, EXP_FIGHTER=.03, EXP_FIGHT_MAX=.09, EXP_TYPE=.03, EXP_BOND=.03, EXP_PRESS=.05, EXP_PRESS_PAY=.5,
   EXP_RISKY_PAY=1, EXP_CURSE=.05, EXP_CURSE_PAY=1.25, EXP_HUNT_KIT=.05, EXP_HUNT_TRO=3, EXP_HEART=.25, EXP_WARDEN=.2, EXP_WARDEN_HIT=.10,
@@ -23,18 +23,18 @@ function expEvent(x){   // something on the road (10% of nights that hold): a lo
   const won=Math.random()<.6; if(!won){ const fol=x.units.slice(1).filter(m=>!hasTrait(m,'gravebound')); if(fol.length&&Math.random()<RAID_LOSS){ const m=pick(fol); returnGear(m); memorialize(m,{raid:di}); x.units=x.units.filter(y=>y!==m); x.lostN=(x.lostN||0)+1; return {k,won,m:'Another keeper\'s squad on the same road. '+m.nick+' fell in the skirmish.'}; } }
   return {k,won,m:'Another keeper\'s squad on the same road. '+(won?'Your dead drove them off and took their share: spoils +50% tonight.':'They slipped away.')};
 }
-const expNights=(k,add)=>(k==='gate'||k==='curse'?[1,2]:k==='band'?[2]:[1]).map(n=>n+(add==null?pactWatch():add));   /* Short Nights: one night more (game-progression.js) */
+const expNights=(k,add)=>(k==='gate'||k==='curse'?[1,2]:k==='band'||k==='cache'?[2]:[1]).map(n=>n+(add==null?pactWatch():add));   /* Short Nights: one night more (game-progression.js) */
 const tDi=t=>t.k==='band'?5:t.di;   // the gate whose loot and resistances a target uses
 function expTargets(){   // what the War table offers today
   const out=[], G=raidGates(); G.forEach(di=>out.push({k:'gate',di}));
   const m=dayMod(); if(m&&m.id&&G.includes(m.gi)) out.push({k:'curse',di:m.gi});
   if(S.tower&&S.tower.best>=EXP_BAND_AT) out.push({k:'band',di:5,f:Math.max(10,Math.floor((S.tower.best-10)/10)*10)});
   G.forEach(di=>{ DUNGEONS[di].mobs.map(x=>x[0]).concat([DUNGEONS[di].boss[0]]).forEach(kind=>{ if(masteryOf(kind)) out.push({k:'hunt',di,kind}); }); });
-  out.push({k:'scav',di:G.length?G[G.length-1]:0}); return out;
+  out.push({k:'scav',di:G.length?G[G.length-1]:0}); afterTargets(out,G); return out;
 }
 const tKey=t=>t.k+':'+t.di+':'+(t.f||0)+':'+(t.kind||'');
 const tValid=t=>!!t&&EXP_TARGETS.includes(t.k)&&expTargets().some(x=>tKey(x)===tKey(t));
-function tName(t){ const D=DUNGEONS[t.di]; return t.k==='gate'?'the '+D.name:t.k==='curse'?'the cursed '+D.name:t.k==='band'?'Tower floors '+t.f+'-'+(t.f+9):t.k==='hunt'?'a hunt for '+(bossKind(t.kind)?t.kind:t.kind+'s')+' in the '+D.name:'a scavenge near the '+D.name; }
+function tName(t){ const D=DUNGEONS[t.di]; return t.k==='gate'?'the '+D.name:t.k==='curse'?'the cursed '+D.name:t.k==='band'?'Tower floors '+t.f+'-'+(t.f+9):t.k==='hunt'?'a hunt for '+(bossKind(t.kind)?t.kind:t.kind+'s')+' in the '+D.name:t.k==='cache'?'the thieves\' cache':t.k==='camp'?(S.ally?S.ally.name+'\'s camp':'the ally\'s camp'):'a scavenge near the '+D.name; }
 function bandThreat(f){ const lv=twLvl(f), a=towerStats(f,lv,1,1,false,false), b=towerStats(f+9-(f+9)%10||10,lv+2,1,1,true,false); return {hp:a.hp*13+b.hp*.5,atk:a.atk*3+b.atk*.3}; }
 function expBase(units,t){   // the old raid odds against the target
   if(t.k!=='band') return raidOdds(units,t.di);
@@ -58,6 +58,8 @@ function expSpoils(x,k){   // one night's take, times k
   if(t.k==='gate'){ sp.g=g0*k; gear(3); }
   else if(t.k==='curse'){ sp.g=g0*EXP_CURSE_PAY*k; gear(2); }
   else if(t.k==='band'){ sp.g=g0*.5*k; const ks=TW_MOBS.map(m=>'t:'+m[0]); for(let i=0;i<2;i++) tro(pick(ks),Math.round(k)); gear(1); if(Math.random()<EXP_WARDEN) tro('b:'+TW_BOSS[(t.f/10)%TW_BOSS.length],1); }
+  else if(t.k==='cache'){ sp.g=g0*.5*k; gear(1); }
+  else if(t.k==='camp'){ sp.g=g0*.25*k; }
   else if(t.k==='hunt'){ sp.g=g0*.25*k; if(bossKind(t.kind)){ if(Math.random()<EXP_HEART*k) tro('b:'+t.kind,1); } else tro(t.kind,Math.round(EXP_HUNT_TRO*k)); }
   else { sp.dust=Math.round(5*(di+1)*k); const ks=DUNGEONS[di].mobs.map(m=>m[0]); tro(pick(ks),Math.round(2*k)); }
   sp.g=Math.round(sp.g); return sp;
@@ -68,6 +70,7 @@ function expNight(x){   // dawn: resolve one night; returns the night's record
   const t=x.t, units=x.units, lead=units[0], o={pressed:x.pressed||0,risky:x.pick==='risky',odds:x.night>0?undefined:x.odds,bn:x.bn}, p=expOdds(units,t,o);
   const roll={}, lost=[]; let ok=true, saved=null;
   for(const s of EXP_STEPS){ if((s==='approach'&&o.risky)||(s==='fight'&&t.k==='scav')){ roll[s]=1; continue; } roll[s]=Math.random()<p[s]?1:0; if(s==='approach'&&!roll[s]){ ok=false; break; } if(s==='fight'&&!roll[s]){ ok=false; break; } }
+  if(t.k==='camp'){ for(const s of EXP_STEPS) roll[s]=1; ok=true; }   /* the ally's camp: a safe night (game-after.js) */
   if(roll.fight===0){   // a lost fight: followers may fall; the risky path takes the weakest outright
     const fol=units.slice(1).filter(m=>!hasTrait(m,'gravebound'));
     if(o.risky&&fol.length){ lost.push(fol.slice().sort((a,b)=>a.atk*a.maxHp-b.atk*b.maxHp)[0]); }
@@ -91,7 +94,7 @@ function expHome(x){   // bank the spoils and bring everyone back
   const won=nw>0; if(won){ tally('raidWins'); tally('exp_'+t.k); if(!x.lostN){ tally('expClean'); if((x.night||1)>=2) tally('expLong'); } if(di<=1&&t.k!=='scav') dread(DREAD_RAID); }
   const tro=Object.values(sp.tro||{}).reduce((a,b)=>a+b,0), got=[sp.g?'+'+sp.g+' gold':'',sp.dust?'+'+sp.dust+' bone dust':'',tro?tro+' troph'+(tro>1?'ies':'y'):'',items?items+' piece'+(items>1?'s':'')+' of gear':'',ore?ore+' ore':''].filter(Boolean).join(', ');
   let msg=x.units[0].nick+' is back from '+tName(t)+(won?': '+(got||'nothing worth carrying'):' with nothing')+(full?' ('+full+' left behind: your bag is full)':'')+'.';
-  msg+=homeLine(x.units.map(m=>placeMinion(m,Array.isArray(x.res)&&x.res.includes(m.uid)))); notify(msg,won?'ok':'bad');
+  msg+=afterHome(x);   /* the cache's bodies, the camp's trade (game-after.js) */ msg+=homeLine(x.units.map(m=>placeMinion(m,Array.isArray(x.res)&&x.res.includes(m.uid)))); notify(msg,won?'ok':'bad');
   const lostN=x.lostN||0; S.raidLog=[{day:S.day,di:t.di,won,nick:x.units[0].nick,lost:lostN,k:t.k,nights:x.night||1}].concat(S.raidLog||[]).slice(0,RAID_LOG);
   return {won,lost:lostN};
 }

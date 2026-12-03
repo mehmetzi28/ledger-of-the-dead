@@ -120,6 +120,19 @@ sooner, a line of 5+ gives a Pit fighter its line's best trait at half strength,
 fight +5% each past the first, a minion of a 5+ line given to an apprentice earns +10 loyalty once, avenging a nemesis
 makes each victim count twice in its line, and the raise card names the best ancestor.
 
+**After the rival** (R36, `src/game-after.js`): *End them* leaves a record, `S.rival.succ`, that arrives `SUCC_WAIT` (10)
+days later as **the Successor**, a lesser keeper with one of six names of its own. While they are here `rv()` returns
+their record, so the rival's chapter-1 code (thefts, challenges, warnings) runs for them at `SUCC_K` (0.6) of the
+rival's strength and a follower fewer. After three lost challenges they leave for good: their stash comes home Reclaimed
+with a rival unique you lack (or 5,000 gold). *Spare them* makes the ally work from the day they kneel (`allyNow`). With
+a living rival or the Successor an arch-nemesis may go over to them (`n.rc`, 1 day in 7) and stand among their
+followers; beating the challenge kills it. With the ally, each nemesis loses a level a week. Expeditions gain two
+targets: the thieves' cache (two stolen bodies home) and the ally's camp (a safe night and a body trade). The ally's
+thieves guard the crypt (one robber fewer), their courier replaces the valley's Ledger thief, and their champion gives
+Pit fighters 25% more XP. *Early Rival* is an ascension rule again (the rival after three clears, at chapter 2, +10%
+gold; never offered with an ally). With no rival left an Ambitious apprentice defects to the Inquisition and leads a
+siege's first wave. A New Game+ after an ended war draws a new rival name.
+
 **The town's dread** (`S.dread`, 0-100 from 30, once sieges begin): raises in the gates +0.1 each, a raid won on gates
 E-D +3, a building level +2, a siege lost +10, unpaid upkeep +1; a siege won -6 (Toll of the Dead -12), a commission -3,
 a tithe at the Old Shrine (5% of held gold, once a day) -5; each dawn a point toward 40. Bands (`DREAD_BANDS`): Calm

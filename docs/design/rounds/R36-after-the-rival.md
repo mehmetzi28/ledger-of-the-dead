@@ -159,3 +159,28 @@ cycle-one ally.
 - **A second rival feels like a retread**: it runs chapter 1 only, leaves after three losses, and has its own passages.
   Option B exists if Mehmet prefers no second keeper.
 - **The spared ally makes the late game easier**: one aid per cycle and one trade per week, as in NG+ today.
+
+## As built (#75)
+
+- **Option A, the Successor**, as recommended (Mehmet did not pick; Option B is still possible later). `src/game-after.js`
+  holds the round. The Successor's record is `S.rival.succ`, the rival's own shape plus `arr` and `gone`; `rv()` returns
+  it while they are here, so thefts, challenges, warnings and the stash are the rival's code. `arcTick` does nothing
+  while they live, so they never leave chapter 1. Beaten three times, they leave: their stash comes home and a missing
+  `RIVAL_UQ` (or 5,000 gold) is added. A New Game+ after an ended war draws the next unused rival name.
+- **Spared**: `allyOn()` holds from the kneel (`allyNow`), so the weekly trade and one siege's aid work in cycle one.
+- **Arch-nemeses**: each living arch-nemesis has a 1-in-7 `dayHash` chance a day to join the rival or the Successor
+  (`n.rc`); it fights among their followers and falls when the challenge is won. With the ally, every nemesis with
+  `wk > 0` loses one every 7th day.
+- **Expeditions**: *the thieves' cache* (2 nights, two stolen bodies home on a win) and *the ally's camp* (1 night,
+  every step roll safe, the weakest gate minion traded for one of the ally's bodies).
+- **Early Rival** is back in `ASC_RULES` (3 distinct clears, chapter 2 from the meeting, rival gold ×1.1). `ascOffer`
+  leaves it out while `S.ally` exists.
+- **The turncoat**: with the rival dead and no Successor here, an Ambitious apprentice's defection goes to the
+  Inquisition (`apprFoe.inq`) and they lead the next siege's first wave as an elite living reaper.
+- **Crypt, valley, Pit**: the Successor sends the rival's thieves; the ally's thieves remove one robber from each band;
+  the valley's Ledger thief has four texts (rival, Successor, ally courier, Inquisition clerk), and the courier's parcel
+  needs no fight; Pit XP ×1.25 with the ally.
+- **Not built**: the rival's Pit pet champion, the two Board contracts (challenge-day Ledger contract, weekly ally
+  contract) and the "+1 Reclaimed rank" reward. They add new reward kinds rather than links; R37 can pick them up.
+- Bots: `"off":["succ"]` turns off the Successor, the cycle-one ally and every hook above. The bot prefers the cache
+  over a band on expeditions and reports a line "after the rival (R36)" in run-balance.

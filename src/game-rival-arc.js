@@ -27,7 +27,7 @@ function arcOpen(n,r){   // a chapter opens: the day, a passage and the rival's 
   unlockStory('rarc'+n,r&&r.events?r:null); return true;
 }
 function arcTick(r){   // dawn, after a challenge and after a siege: the next chapter, a lapsed wager, their siege's warning
-  if(!S||!rivalArcOn()||!rivalOpen()) return; const g=rv(); if(!g.name||!g.met) return; const a=arc();
+  if(!S||!rivalArcOn()||!rivalOpen()||succLive()) return;   /* the Successor keeps chapter 1 (game-after.js) */ const g=rv(); if(!g.name||!g.met) return; const a=arc();
   if(a.wg&&(a.wg.day<S.day||!wagerLive())) a.wg=null;
   if(a.ch<2&&a.f>=ARC_FIGHTS) arcOpen(2,r);
   if(a.ch===2&&S.day>=(a.op[2]||0)+ARC_SIEGE_DAYS&&T_('siegeWins')>a.sw&&siegeOpen()) arcOpen(3,r);
@@ -163,13 +163,13 @@ const RIVAL_UQ=['r1','r2','r3'];
 function arcEnd(k){   // after the duel: 'end' or 'spare'
   const a=arc(), g=rv(); if(!a.pick||a.end||S.mode!=='town'||(k!=='end'&&k!=='spare')) return false; a.pick=0; a.ed=S.day; if(g.thefts<ARC_CLEAN) tally('arcClean');
   if(k==='end'){ a.end='ended'; tally('rivalEnded'); const got=RIVAL_UQ.filter(id=>addItem(id,null)).map(id=>ITEM[id].name), back=g.stash.map(b=>bodyMinion(b).m.nick); g.stash=[];
-    notify('You end '+g.name+'. Their ledger is yours: '+got.join(', ')+'.'+(back.length?' '+back.length+' stolen bodies come home Reclaimed.':''),'ok'); unlockStory('rend'); }
+    notify('You end '+g.name+'. Their ledger is yours: '+got.join(', ')+'.'+(back.length?' '+back.length+' stolen bodies come home Reclaimed.':''),'ok'); unlockStory('rend'); g.succ=succNew(S.day);   /* someone will pick up the pages (game-after.js) */ }
   else { a.end='spared'; tally('rivalSpared'); S.ally=allyFix({name:g.name,ngp:S.ngp||0,week:0,aid:-1,stash:g.stash.slice()}); g.stash=[];
-    notify('You spare '+g.name+'. They close their ledger and kneel. In the next cycle they will stand with you.','ok'); unlockStory('rspare'); }
+    notify('You spare '+g.name+'. They close their ledger and kneel. '+(allyNow()?'From today they stand with you: a weekly body trade on the Gates tab, and the first wave of a siege once a cycle.':'In the next cycle they will stand with you.'),'ok'); unlockStory('rspare'); if(allyNow()) unlockStory('rally'); }
   checkTitles(); return true;
 }
 // ----- The ally (New Game+ after sparing): a weekly body trade, and the first siege of each cycle's first wave
-const allyOn=()=>!!S&&!!S.ally&&(S.ngp||0)>S.ally.ngp;
+const allyOn=()=>!!S&&!!S.ally&&((S.ngp||0)>S.ally.ngp||allyNow());   /* from the day they kneel (game-after.js) */
 function allyOffer(){ if(!allyOn()||S.ally.week===trialWeek()||!S.ally.stash.length) return null; return S.ally.stash[dayHash(trialWeek(),S.ngp||0,61)%S.ally.stash.length]; }
 const allyCan=m=>{ const b=allyOffer(); return !!b&&!!m&&(S.reserve||[]).includes(m)&&!m.lk&&!m.boss&&!m.tw&&!m.cons&&!!gateMob(m.kind||m.name)&&m.rankI===b.rankI; };
 function allyTrade(uid){ if(S.mode!=='town') return false; const m=(S.reserve||[]).find(x=>x.uid===uid), b=allyOffer(); if(!allyCan(m)) return false;
@@ -196,7 +196,7 @@ function arcGateHTML(){
   if(rgOpen()) h+='<div class="rival-line arc"><b>The Rival\'s Ledger</b> is open for '+(a.gu-S.day)+' more day'+(a.gu-S.day===1?'':'s')+': four rooms of the dead '+g.name+' took, '+(g.stash||[]).length+' of them yours once. Stolen bodies killed there rise '+ARC_RECL_RAISE+'% easier. <button class="btn small primary" data-a="rgate"'+(S.watches>0?'':' disabled')+'>Enter (1 watch)</button></div>';
   else if(a.ch===4&&a.gr) h+='<div class="rival-line arc">The Rival\'s Ledger is closed. It opens again in '+(a.gr-S.day)+' days.</div>';
   if(a.ch===5&&!a.end&&!a.pick) h+='<div class="rival-line arc"><b>The Reckoning.</b> '+(S.day>=a.rd?g.name+' waits with their whole book: every move their stolen roles give, and a last page at half HP. <button class="btn small primary" data-a="reck"'+(S.watches>0?'':' disabled')+'>Face them (1 watch)</button>':g.name+' will wait for you again in '+(a.rd-S.day)+((a.rd-S.day)===1?' day.':' days.'))+'</div>';
-  if(a.pick) h+='<div class="rival-line arc"><b>'+g.name+' kneels.</b> End them: their three uniques and every body they hold come to you. Spare them: they stand with you in the next cycle (a weekly body trade, the first wave of a siege). <button class="btn small warn" data-a="rend" data-k="end">End them</button><button class="btn small" data-a="rend" data-k="spare">Spare them</button></div>';
+  if(a.pick) h+='<div class="rival-line arc"><b>'+g.name+' kneels.</b> End them: their three uniques and every body they hold come to you. Spare them: they stand with you '+(allyNow()?'from today':'in the next cycle')+' (a weekly body trade, the first wave of a siege). <button class="btn small warn" data-a="rend" data-k="end">End them</button><button class="btn small" data-a="rend" data-k="spare">Spare them</button></div>';
   const b=allyOffer(); if(b){ const ok=(S.reserve||[]).filter(allyCan); h+='<div class="rival-line arc"><b>'+S.ally.name+' offers a trade:</b> their '+b.name+' ('+RANKS[b.rankI]+') for one of your Reserve of the same rank.'+(ok.length?'<div class="chips">'+ok.map(m=>'<button class="btn small" data-a="atrade" data-k="'+m.uid+'">'+m.nick+'</button>').join('')+'</div>':' <span class="dim">No Reserve minion of that rank.</span>')+'</div>'; }
   return h;
 }
