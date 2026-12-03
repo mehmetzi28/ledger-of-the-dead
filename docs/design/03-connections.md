@@ -265,3 +265,73 @@ link between existing ones)
   **Closed by R30**: necromantic research, research points from study, Ledgered pages, torn pages, apprentices, second
   phases and secret masters; four branches of seven nodes, each node a small rule tying two systems, kept through New
   Game+.
+
+## 3.5 Connection audit (2026-12-03, after R1-R31)
+
+Every round from the gap list has shipped. Gaps G1-G39 are closed or reduced to tuning. The game now has 45 game
+modules. This audit measures how connected they really are, using the code rather than the docs.
+
+**Method.** For each `src/game-*.js` module, count how many other modules use at least two of its top-level names
+(its functions and constants). "In" means how many systems react to this one. "Out" means how many systems this one
+reads. A system with a low "in" count is an island: it reads the game but nothing reads it back. Repeat the count after
+each Phase 6 round (the script is in the R32 spec's appendix).
+
+| System (module) | In | Out | Who reads it |
+|---|---|---|---|
+| Bloodlines (`game-lines`) | 0 | 5 | only the core hooks that write to it |
+| Why did I lose (`game-lost`) | 1 | 4 | the run journal |
+| **The Bone Pit** (`game-pit`) | 1 | 7 | dawn only (the crypt borrows one helper) |
+| **The crypt** (`game-crypt`) | 1 | 7 | dawn only |
+| Expeditions (`game-exp`) | 2 | 8 | core, research, brewing |
+| Apprentices (`game-appr`) | 2 | 9 | dawn, siege guard, the abbey |
+| Nemeses (`game-nemesis`) | 2 | 7 | runs and doors |
+| Grave garden (`game-garden`) | 3 | 4 | weather, kits, apprentices |
+| The rival's war (`game-rival-arc`) | 3 | 10 | sieges, challenges, runs (and it ends for good) |
+| Scars, valley content, builds, army, roads, modes | 4 | 3-13 | |
+| Workshop, spirits, weather, siege tiers, collection, Rift | 5-12 | 5-13 | |
+| Pantheon, dread, town, kits, abbey | 11-20 | 6-13 | well woven |
+| Core (player, runs, data, market, town, gate rules, story) | 26-43 | 13-38 | the hub |
+
+**What the numbers say**
+
+1. **The newest systems hang off the core like spokes, but they don't touch each other.** The Pit, the crypt,
+   apprentices, the garden and bloodlines each read the army and the town. None of them reads another spoke. A Pit
+   champion is never a nemesis. Crypt intruders never come from a village. An apprentice never trains in the Pit.
+2. **Too many currencies live in one system each.** Rift Shards, Pit Tokens, Soul Essence, research points, construct
+   parts, spirits, ore and grain-salt each have one source, one or two sinks, and appear in only one or two modules.
+   Gold, dust and trophies are the only currencies that move between systems.
+3. **Five job boards overlap.** Daily orders, bounties, commissions, village favors and apprentice tasks each ask "do
+   this, get that" on different screens at different times. Add the weekly rhythms (Trials, the weekly dive, the black
+   market, commissions, favors, the tournament every 25 days, sieges every 7-10 days, crypt raids every 5-8 days, the
+   rival) and a dawn can carry a dozen separate notices.
+4. **Systems that hook into the rival lose those hooks once the rival is gone.** After the rival's war ends (R7), the
+   rival is gone for good, so its stash, arch-nemesis recruiting, Early Rival and the expedition target all fell out of
+   their specs.
+5. **Rounds cut corners.** Most rounds list a "Not built" line in their As-built section. Some of those cuts are dead
+   ends a player can see: abyssal trophies, delver gear, the tournament's heartforged line.
+6. **Late systems arrive late.** In a 100-day bot game, hero forms come around day 78 and the first construct around day
+   62. The abbey never opens on its own, Riftborn gear is never worn, and New Game+ (with all of ascension) is never
+   played by a bot.
+7. **Strong players still win rooms in one action** at late siege tiers, the Purge and the crypt. R31 tuned the numbers,
+   but its notes say the late tiers need rules a one-action wave can't skip.
+
+### New gaps (G40-G50): connections and polish
+
+- **G40. Spokes that don't touch.** The Pit, the crypt, apprentices, the garden, bloodlines and nemeses never read each
+  other. (Pit, crypt, apprentices, garden, lines, nemeses.) R34, R35.
+- **G41. Single-system currencies.** Shards, Tokens, Essence, research points, parts, spirits, ore and grain-salt each
+  have one home. (Economy.) R33.
+- **G42. Five job boards and a dozen rhythms.** Orders, bounties, commissions, favors and tasks overlap; dawn is a pile
+  of notices. (Town, villages, apprentices, calendar.) R32.
+- **G43. Rival hooks lost after the war.** The rival's end cut its stash, recruiting, Early Rival and the expedition
+  target. (Rival, nemeses, expeditions, ascension, villages.) R36.
+- **G44. Dead-end loot again.** Abyssal trophies, delver gear and the tournament's heartforged line were cut. (Loot,
+  Tower, crypt, Pit.) R33, R37.
+- **G45. "Not built" leftovers.** Visible half-features from the As-built sections. (Many systems.) R37.
+- **G46. A minion has no single story.** Bloodline, kills, name lines, garden origin, graft, avenged, Pit record and
+  construct parts are scattered across six screens. (Army, Memorial, lines, garden, Pit, workshop.) R35.
+- **G47. Late systems come too late, NG+ is never played.** (Pacing, ascension, abbey, forms, workshop, Riftborn.) R38.
+- **G48. One-action wins at the top.** Late siege tiers, the Purge, crypt raids. (Combat, sieges, crypt.) R39.
+- **G49. An interface built for ten systems carries forty.** The tabs, a Town tab that is a list, Codex structure,
+  naming consistency. (UI.) R40.
+- **G50. Still no human playtest.** The tools exist (R15) and no log has been reviewed. (Balance.) R41.
