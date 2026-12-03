@@ -19,7 +19,7 @@ function lintText(text,name,codeFrom){
   all.forEach((l,n)=>{ if(n<codeFrom) return; const i=commentAt(l); if(i<0) return; const c=l.slice(i+2);
     if(/;\s*[A-Za-z_$][\w$.\[\]'"]*\s*(=(?!=)|\()/.test(c)&&/[;})]\s*$/.test(c.trim())) hits.push(name+':'+(n+1)+': '+c.trim().slice(0,120)); });
   // Stray control characters (a backslash-b written through a script once became a real backspace and silently broke a regex).
-  all.forEach((l,n)=>{ const m=l.match(/[\x00-\x08\x0b\x0c\x0e-\x1f]/); if(m) hits.push(name+':'+(n+1)+': control character U+'+m[0].charCodeAt(0).toString(16).padStart(4,'0')+' near "'+l.slice(Math.max(0,m.index-30),m.index).trim()+'"'); });
+  all.forEach((l,n)=>{ const m=l.match(/[\x00-\x08\x0b\x0c\x0e-\x1f\u0080-\u009f]/);   /* C1 too: a mangled arrow once showed as "A" with a box (style.css) */ if(m) hits.push(name+':'+(n+1)+': control character U+'+m[0].charCodeAt(0).toString(16).padStart(4,'0')+' near "'+l.slice(Math.max(0,m.index-30),m.index).trim()+'"'); });
   return hits;
 }
 const arg=require.main===module&&process.argv[2];

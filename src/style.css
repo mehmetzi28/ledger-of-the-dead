@@ -149,7 +149,7 @@ details.more>summary:focus-visible{outline:1px solid var(--trim-hi,#a8843f);outl
 .more-l,.more-h{font:600 10.5px/1 var(--font-head);letter-spacing:.12em;text-transform:uppercase;color:var(--brass);margin-left:4px;white-space:nowrap}
 .more-h,details.more[open]>summary .more-l,details.more[open]:not(.keep)>summary .more-1{display:none}details.more[open]>summary .more-h{display:inline}
 .more-b{margin-top:3px}
-.sdesc>summary .more-l,.sdesc>summary .more-h{display:none!important}.sdesc>summary::after{content:'\25BE';color:var(--brass);font-size:12px;margin-left:5px}.sdesc[open]>summary::after{content:'\25B4'}
+.sdesc>summary .more-l,.sdesc>summary .more-h{display:none!important}.sdesc>summary .st-g::after{content:'\25BE';color:var(--brass);font-size:12px;margin-left:5px}.sdesc[open]>summary .st-g::after{content:'\25B4'}   /* the arrow rides with the icons, so it never wraps alone onto its own line */
 .sdesc>summary b{display:inline}.st-g{margin-left:6px;white-space:nowrap}.st-g .sg{width:.95em;height:.95em}
 .sdesc .more-b small{display:block}
 .derived .sg{display:flex;width:16px;height:16px;margin-bottom:6px}
@@ -211,7 +211,7 @@ button.unit.foe:hover{border-color:var(--blood)}
 .rift-w{border-color:#4a2a3a;background:linear-gradient(160deg,rgba(90,30,50,.22),transparent 60%),var(--panel)}
 .rift-w.locked{opacity:.75}
 .rift-pick{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.rift-pick b{font-size:17.5px;min-width:84px;text-align:center}
+.rift-pick>b{font-size:17.5px;min-width:84px;text-align:center}
 .door b kbd{margin-left:8px}
 i,em{font-style:normal}
 @keyframes flash{from{background:#4a1d17}to{background:var(--panel-2)}}

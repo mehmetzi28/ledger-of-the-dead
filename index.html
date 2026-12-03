@@ -160,7 +160,7 @@ details.more>summary:focus-visible{outline:1px solid var(--trim-hi,#a8843f);outl
 .more-l,.more-h{font:600 10.5px/1 var(--font-head);letter-spacing:.12em;text-transform:uppercase;color:var(--brass);margin-left:4px;white-space:nowrap}
 .more-h,details.more[open]>summary .more-l,details.more[open]:not(.keep)>summary .more-1{display:none}details.more[open]>summary .more-h{display:inline}
 .more-b{margin-top:3px}
-.sdesc>summary .more-l,.sdesc>summary .more-h{display:none!important}.sdesc>summary::after{content:'\25BE';color:var(--brass);font-size:12px;margin-left:5px}.sdesc[open]>summary::after{content:'\25B4'}
+.sdesc>summary .more-l,.sdesc>summary .more-h{display:none!important}.sdesc>summary .st-g::after{content:'\25BE';color:var(--brass);font-size:12px;margin-left:5px}.sdesc[open]>summary .st-g::after{content:'\25B4'}   /* the arrow rides with the icons, so it never wraps alone onto its own line */
 .sdesc>summary b{display:inline}.st-g{margin-left:6px;white-space:nowrap}.st-g .sg{width:.95em;height:.95em}
 .sdesc .more-b small{display:block}
 .derived .sg{display:flex;width:16px;height:16px;margin-bottom:6px}
@@ -222,7 +222,7 @@ button.unit.foe:hover{border-color:var(--blood)}
 .rift-w{border-color:#4a2a3a;background:linear-gradient(160deg,rgba(90,30,50,.22),transparent 60%),var(--panel)}
 .rift-w.locked{opacity:.75}
 .rift-pick{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.rift-pick b{font-size:17.5px;min-width:84px;text-align:center}
+.rift-pick>b{font-size:17.5px;min-width:84px;text-align:center}
 .door b kbd{margin-left:8px}
 i,em{font-style:normal}
 @keyframes flash{from{background:#4a1d17}to{background:var(--panel-2)}}
@@ -2085,7 +2085,8 @@ function loadGame(){
     try{ localStorage.setItem(SAVE_KEY+'-broken',raw); }catch(e){}   // never throw an unreadable save away
   }
   newGame();
-  if(raw) notify('Your saved game could not be read, so a new one was started. The old data was kept in this browser under "'+SAVE_KEY+'-broken".','bad');
+  if(raw){ let bak=false; try{ bak=!!localStorage.getItem(bakKey(1)); }catch(e){}
+    notify('Your saved game could not be read, so a new one was started. The old data was kept in this browser under "'+SAVE_KEY+'-broken".'+(bak?' An earlier autosave can be restored in Settings, under Earlier autosaves.':''),'bad'); }   /* point at the way back */
 }
 
 // ===== TITLES =====
@@ -4498,7 +4499,7 @@ const skB=k=>{ if(!S||!S.player) return 0;
 const skMod=id=>(sk(id)>=SK_MAX&&S.player.skMod&&S.player.skMod[id])||null;
 const hasMod=(id,c)=>skMod(id)===c;
 function chooseMod(id,c){ const P=S.player; if(S.mode!=='town'||!SKILL_MODS[id]||!SKILL_MODS[id][c]||sk(id)<SK_MAX||skMod(id)) return false; vitals(()=>{ P.skMod=P.skMod||{}; P.skMod[id]=c; }); return true; }
-const skCost=s=>Math.max(0,(hasMod('deathless','a')?Math.round(s.cost*DEEP_WELL):s.cost)-faithChill(s))*(S&&S.mode==='battle'&&S.run?naveK():1)*(marginReady()||hfFree()?0:1)*skillK()*soSkK()+scarSk1();   /* a Silenced scar (game-scars.js) */   /* Blood Altar (game-town2.js) */   // Deep Well; the Bishop's Echoing nave; Marginalia (game-abbey.js)   // Deep Well; the Bishop's Echoing nave
+const skCost=s=>Math.round(Math.max(0,(hasMod('deathless','a')?Math.round(s.cost*DEEP_WELL):s.cost)-faithChill(s))*(S&&S.mode==='battle'&&S.run?naveK():1)*(marginReady()||hfFree()?0:1)*skillK()*soSkK()+scarSk1());   /* whole mana: the multipliers left costs like 9.5 and fractional mana */   /* a Silenced scar (game-scars.js) */   /* Blood Altar (game-town2.js) */   // Deep Well; the Bishop's Echoing nave; Marginalia (game-abbey.js)   // Deep Well; the Bishop's Echoing nave
 const siphonCost=()=>hasMod('soulwell','b')?6:8;   // Soul Siphon: see the SOULS block for its armor piercing and Souls
 
 // ===== MINION COMMANDS =====
@@ -8177,7 +8178,7 @@ function modesFix(g){   // normalizeSave: the fields only when the save has them
   if(g.iron){ g.iron=true; g.ironDeaths=Math.max(0,Math.floor(num(g.ironDeaths,0))); } else { delete g.iron; delete g.ironDeaths; }
   if('custom' in g){ const c=g.custom&&typeof g.custom==='object'?custClamp(g.custom):null; if(c&&!custNorm(c)) g.custom=keepOrder(g.custom,c); else delete g.custom; }
 }
-const modeLabel=d=>{ const t=[]; if(d&&d.iron) t.push('Ironman, '+(d.ironDeaths|0)+' fall'+((d.ironDeaths|0)===1?'':'s')); if(d&&d.custom) t.push(custEasy(d.custom)?'Custom':'Hardened'); return t.join(' &middot; '); };
+const modeLabel=d=>{ const t=[]; if(d&&d.iron) t.push('Ironman, '+(d.ironDeaths|0)+' fall'+((d.ironDeaths|0)===1?'':'s')); if(d&&d.custom){ const pr=Object.values(CUSTOM_PRESETS).find(P=>CUSTOM_IDS.every(k=>P.c[k]===d.custom[k])); t.push(pr?pr.name:custEasy(d.custom)?'Custom':'Hardened'); }   /* a preset reads as its name: Story, not Custom */ return t.join(' &middot; '); };
 // ===== R15 PR B: CHALLENGE CODES AND THE PLAY LOG =====
 // A challenge code (base 36: a seed, then the rules, then a check letter) starts a new game in the same valley: the same dawn
 // rolls, the same day's curse, the same market stock and the same rooms behind the same doors on the same day. Seeded systems
@@ -14503,6 +14504,11 @@ TR_RX.push([new RegExp("^(.+) and its plague jumps to (.+)$"),"{t1}, vebası $2 
 TR_RX.push([new RegExp("^(Greater|Elder|Ancient|Eternal) at Lv (\\d+)$"),"{t1}: Sv $2"],[new RegExp("^x([\\d.]+) on (Normal|Hard|Brutal|Nightmare)$"),"{t2}: x$1"]);
 TR_RX.push([new RegExp("^New record: Rift depth (\\d+)\\+ in (\\d+) turns$"),"Yeni rekor: Yarık derinliği $1+ için $2 tur"],[new RegExp("^New record: (.+?), ([\\d.,]+) turns$"),"Yeni rekor: {t1}, $2 tur"],[new RegExp("^New record: (.+?), ([\\d.,]+)$"),"Yeni rekor: {t1}, $2"]);   // record flashes: History and Records
 TR_RX.push([/^Best (\d+) turns?$/,"En iyi $1 tur"],[/^(\d+) turns?$/,"$1 tur"],[/^New record: (.+?) in (\d+) turns?$/,"Yeni rekor: {t1}, $2 tur"],[/^(.+?) will wait for you again in (\d+) days?\.?$/,"$1 seni $2 gün sonra yeniden bekleyecek"],[/^Build: (.+) \((\d+) points?\)$/,"Yapı: {t1} ($2 puan)"]);   // singular forms ("1 turn", "1 day", "1 point")
+TR_RX.unshift([/^Your saved game could not be read, so a new one was started\. The old data was kept in this browser under "(.+?)"\. An earlier autosave can be restored in Settings, under Earlier autosaves$/,"Kayıtlı oyunun okunamadı, bu yüzden yeni bir oyun başladı. Eski veri bu tarayıcıda \"$1\" adıyla saklandı. Ayarlar'da, Önceki otomatik kayıtlar altında daha eski bir otomatik kaydı geri yükleyebilirsin"],[/^Your saved game could not be read, so a new one was started\. The old data was kept in this browser under "(.+?)"$/,"Kayıtlı oyunun okunamadı, bu yüzden yeni bir oyun başladı. Eski veri bu tarayıcıda \"$1\" adıyla saklandı"]);   // the broken-save notice
+TR_RX.unshift([/^1 Strike, 2 Soul Siphon, 3 Bone Ward, 4 to 9 your skills, R your ultimate \(from level (\d+)\), Q and W potions, (.+?) orders \((.+?)\), and \] and \[ to change target\. Tab moves between buttons as usual$/,"1 Vuruş, 2 Ruh Emme, 3 Kemik Kalkanı, 4-9 yeteneklerin, R nihai yeteneğin ($1. seviyeden), Q ve W iksirler, $2 emirler ({t3}), ] ve [ hedef değiştirir. Tab her zamanki gibi düğmeler arasında gezinir"]);   // the battle keys on How to play
+TR_RX.unshift([/^Clear the Throne of Ash to unlock New Game\+ (\d+)\. You start again at level 1 with your titles, your bestiary and one unique, against foes with (\d+)% more HP and attack that pay (\d+)% more XP and gold$/,"Yeni Oyun+ $1 için Throne of Ash kapısını temizle. Unvanların, canavar defterin ve bir eşsiz eşyayla 1. seviyeden yeniden başlarsın; düşmanların canı ve saldırısı %$2 daha fazladır, %$3 daha fazla XP ve altın verirler"],
+ [/^Bosses, Tower wardens, elites and sealed coffers sometimes hold the next page, but page (\d+) waits until you reach level (\d+)\. Secret masters always carry one$/,"Bosslar, Kule muhafızları, seçkinler ve mühürlü sandıklar bazen sonraki sayfayı taşır, ama $1. sayfa $2. seviyeye ulaşmanı bekler. Gizli efendiler her zaman bir tane taşır"],
+ [/^Bosses, Tower wardens, elites and sealed coffers sometimes hold the next page\. Secret masters always carry one$/,"Bosslar, Kule muhafızları, seçkinler ve mühürlü sandıklar bazen sonraki sayfayı taşır. Gizli efendiler her zaman bir tane taşır"]);   // New Game+ lock note and the Lore page note (the generic "Clear the ..." pattern mangled the first)
 [["Once you have cleared a gate, about #% of dawns bring an omen", "Bir kapıyı temizledikten sonra şafakların yaklaşık %#'i bir kehanet getirir"],
  ["It lasts the whole day and touches every gate, the Tower and the Rift, but never a siege or a Trial", "Bütün gün sürer ve her kapıyı, Kuleyi ve Yarığı etkiler, ama asla bir kuşatmayı ya da Sınavı etkilemez"],
  ["Mana (# per point), one army slot per # points, #% raise chance per point, #% minion power per point, and #% less chance per point that a downed minion shatters (never below #%)", "Mana (puan başına #), her # puanda bir ordu yuvası, puan başına %# diriltme şansı, puan başına %# hizmetkâr gücü ve yere düşen bir hizmetkârın parçalanma şansında puan başına %# azalma (asla %#'in altına inmez)"],
@@ -17324,13 +17330,30 @@ const phoneW=()=>typeof innerWidth==='number'&&innerWidth<=600;   // R18: a phon
 const TR_MEMO=new Map();   // R18: trText is a pure function of its text (the tables never change after load), so each text is worked out once
 function trText(s){
   if(!s||!/[A-Za-z]/.test(s)) return s; const hit=TR_MEMO.get(s); if(hit!==undefined) return hit;
-  const v=trText1(s); if(TR_MEMO.size>20000) TR_MEMO.clear(); TR_MEMO.set(s,v); return v;
+  const v=trSuffix(trText1(s)); if(TR_MEMO.size>20000) TR_MEMO.clear(); TR_MEMO.set(s,v); return v;
 }
+// Turkish case endings after a number follow how the number is read: "%20'si" (yirmi), "%30'u" (otuz), "%40'ı" (kırk), never one
+// fixed "'i" from the table. The table writes the ending once; trSuffix re-forms it for the number in front of it.
+const TR_NUM_W=['sıfır','bir','iki','üç','dört','beş','altı','yedi','sekiz','dokuz'], TR_TEN_W=['','on','yirmi','otuz','kırk','elli','altmış','yetmiş','seksen','doksan'];
+function trNumWord(d){ const f=String(d).match(/[.,](\d+)$/), n=f?+f[1]:parseInt(String(d),10);   /* "12.5" is read "on iki virgül beş": its decimals are read last */
+  if(!isFinite(n)) return null; if(n===0) return 'sıfır'; if(n%10) return TR_NUM_W[n%10]; if(n%100) return TR_TEN_W[(n%100)/10]; if(n%1000) return 'yüz'; if(n%1e6) return 'bin'; return 'milyon'; }
+function trEnding(w,suf,pc){   // pc: after a percent the ending is possessive ("yüzde yirmisi"); after a bare number it is a plain case ("yirmiyi", "otuzda")
+  const fam={'i':1,'si':1,'in':1,'nin':1,'ini':1,'sini':1,'ine':1,'sine':1,'inde':1,'sinde':1,'inden':1,'sinden':1,'iyle':1,'siyle':1,'e':1,'ye':1,'yi':1,'de':1,'den':1,'lik':1,'dir':1};
+  let c=suf.replace(/[ıuü]/g,'i').replace(/a/g,'e').replace(/t(?=e)/g,'d').replace(/^d(?=ir$)/,'d'); if(c.startsWith('ti')) c='d'+c.slice(1); if(!fam[c]) return null;
+  c=c.replace(/^s(?=i)/,'').replace(/^n(?=in$)/,'').replace(/^y(?=[ei]$)/,'');
+  const vs=w.match(/[aeıioöuü]/g), lv=vs[vs.length-1], vowelEnd=/[aeıioöuü]$/.test(w), hard=/[çfhkpsştç]$/.test(w);
+  const H={e:'i',i:'i',a:'ı',ı:'ı',o:'u',u:'u',ö:'ü',ü:'ü'}[lv], A=/[eiöü]/.test(lv)?'e':'a', D=hard?'t':'d';
+  const poss=pc?(vowelEnd?'s'+H:H):(vowelEnd?'y'+H:H);   /* the possessive "-(s)I", or a plain accusative "-(y)I" */
+  switch(c){ case 'i': return poss; case 'in': return vowelEnd?'n'+H+'n':H+'n';   /* the genitive reads the same either way */ case 'ini': return poss+'n'+H; case 'ine': return poss+'n'+A; case 'inde': return poss+'nd'+A; case 'inden': return poss+'nd'+A+'n';
+    case 'iyle': return poss+'yl'+A; case 'e': return (vowelEnd?'y':'')+A; case 'de': return D+A; case 'den': return D+A+'n'; case 'lik': return 'l'+H+'k'; case 'dir': return D+H+'r'; }
+  return null; }
+function trSuffix(v){ return typeof v!=='string'||v.indexOf("'")<0?v:v.replace(/(%?)(?<![A-Za-z\d.,])(\d+(?:[.,]\d+)?)'([a-zçğıöşü]+)/g,(m,p,d,suf)=>{ const w=trNumWord(d), e=w&&trEnding(w,suf,!!p); return e?p+d+"'"+e:m; }); }
 function trText1(s){
-  const m=s.match(/^([\s·.,:;+\-−–]*)([\s\S]*?)([\s·.,:;!?\-–]*)$/), pre=m[1], core=m[2], post=m[3]; if(!core) return s;
+  const m=s.match(/^([\s·.,:;+\-−–“]*)([\s\S]*?)([\s·.,:;!?\-–”]*)$/), pre=m[1], core=m[2], post=m[3]; if(!core) return s;
   let v=trCore(core);
   if(v==null&&/\((vanguard|striker|mender|reaper)/.test(core)){ const r2=core.replace(/\((vanguard|striker|mender|reaper)(, gear-bearer)?\)/g,(x,a,b)=>'('+trCore(a)+(b?', '+trCore('gear-bearer'):'')+')'); if(r2!==core) v=r2; }   // creature lists: names stay, roles translate
   if(v==null) for(const [re,rep] of TR_RX){ const g=core.match(re); if(g){ v=rep.replace(/\{t(\d)\}/g,(x,n)=>trText(g[+n]||'')).replace(/\$(\d)/g,(x,n)=>g[+n]||''); break; } }
+  if(v==null){ const i=core.indexOf(': '); if(i>0&&i<40){ const b=core.slice(i+2); let tb=trCore(b); if(tb==null&&b.includes('. ')){ const t=trText(b); if(t!==b) tb=t; } if(tb!=null) v=trText(core.slice(0,i))+': '+tb; } }   // "Label: a sentence the table knows" (rank-3 upgrades): before the comma split cuts the sentence in two
   if(v==null&&core.includes('. ')){ const P=core.split('. '), out=[]; let changed=false;   // sentences: take the longest run of them the table knows, then the next
     for(let i=0;i<P.length;){ let hit=null, j=P.length; for(;j>i;j--){ hit=trCore(P.slice(i,j).join('. ')); if(hit!=null) break; }
       if(hit!=null){ out.push(hit); changed=true; i=j; } else { const t=trText(P[i]); if(t!==P[i]) changed=true; out.push(t); i++; } }
@@ -20001,9 +20024,9 @@ function mapPlanHTML(){   // today's watches and steps as pips
 }
 function mapSVG(){
   const pos=mapPos(), sel=ui.vsel&&VALLEY_NODES[ui.vsel]?ui.vsel:pos, N=VALLEY_NODES, seen=id=>mapSeen(id);
-  let h='<svg class="vmap" viewBox="0 0 100 84" role="img" aria-label="Map of the valley"><defs><radialGradient id="vlm" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#3a3024"/><stop offset="1" stop-color="#17120d"/></radialGradient>'
-    +'<filter id="vsm"><feGaussianBlur stdDeviation="1.4"/></filter></defs><rect width="100" height="84" rx="2" fill="url(#vlm)"/>'
-    +'<path class="v-river" d="M100 44C88 46 80 52 70 56S52 68 24 84" fill="none" stroke="#2e3a36" stroke-width="2.4" opacity=".7"/>'
+  let h='<svg class="vmap" viewBox="0 0 100 88" role="img" aria-label="Map of the valley"><defs><radialGradient id="vlm" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#3a3024"/><stop offset="1" stop-color="#17120d"/></radialGradient>'
+    +'<filter id="vsm"><feGaussianBlur stdDeviation="1.4"/></filter></defs><rect width="100" height="88" rx="2" fill="url(#vlm)"/>'
+    +'<path class="v-river" d="M100 44C88 46 80 52 70 56S50 70 20 88" fill="none" stroke="#2e3a36" stroke-width="2.4" opacity=".7"/>'
     +'<path class="v-hills" d="M0 14C10 8 18 12 26 7S44 4 50 2M62 4C70 8 82 5 100 10" fill="none" stroke="#4a3d2c" stroke-width="1.2" opacity=".8"/>';
   for(const [p,q,n] of VALLEY_ROADS){ const a=N[p], b=N[q], both=seen(p)&&seen(q); if(!seen(p)&&!seen(q)) continue;
     h+='<line class="v-road'+(both?'':' faint')+'" x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'"/>'+(both?'<text class="v-steps" x="'+((a.x+b.x)/2)+'" y="'+((a.y+b.y)/2-.8)+'">'+n+'</text>':''); }

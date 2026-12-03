@@ -49,4 +49,4 @@ function modesFix(g){   // normalizeSave: the fields only when the save has them
   if(g.iron){ g.iron=true; g.ironDeaths=Math.max(0,Math.floor(num(g.ironDeaths,0))); } else { delete g.iron; delete g.ironDeaths; }
   if('custom' in g){ const c=g.custom&&typeof g.custom==='object'?custClamp(g.custom):null; if(c&&!custNorm(c)) g.custom=keepOrder(g.custom,c); else delete g.custom; }
 }
-const modeLabel=d=>{ const t=[]; if(d&&d.iron) t.push('Ironman, '+(d.ironDeaths|0)+' fall'+((d.ironDeaths|0)===1?'':'s')); if(d&&d.custom) t.push(custEasy(d.custom)?'Custom':'Hardened'); return t.join(' &middot; '); };
+const modeLabel=d=>{ const t=[]; if(d&&d.iron) t.push('Ironman, '+(d.ironDeaths|0)+' fall'+((d.ironDeaths|0)===1?'':'s')); if(d&&d.custom){ const pr=Object.values(CUSTOM_PRESETS).find(P=>CUSTOM_IDS.every(k=>P.c[k]===d.custom[k])); t.push(pr?pr.name:custEasy(d.custom)?'Custom':'Hardened'); }   /* a preset reads as its name: Story, not Custom */ return t.join(' &middot; '); };
