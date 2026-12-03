@@ -334,7 +334,7 @@ function gateHTML(i){
    +'<div class="badge r'+i+'">'+RANKS[i]+'</div><div class="g-body"><h3>'+D.name+'</h3>'
    +(gateMod(i)?(M=>'<div role="note" class="curse-line" title="Cursed: '+M.name+'. '+M.desc+' '+MOD_REWARD+'"><b class="curse-tag"><i aria-hidden="true">&#9760;</i> '+M.name+'</b> Foes +'+Math.round((CURSE_FOE-1)*100)+'% &middot; gold x'+MOD_GOLD+' &middot; XP +'+Math.round((MOD_XP-1)*100)+'% &middot; gear +'+Math.round((MOD_DROP-1)*100)+'%'+(S.ti&&S.ti.clr&&S.ti.clr[5]&&P.lvl-CURSE_GAP>RK[i].lv?' &middot; Foes Lv '+(P.lvl-CURSE_GAP):'')+'</div>')(MODS[gateMod(i)]):'')
    +rwLineHTML(i)+'<div class="g-stars" role="list" aria-label="Clears by difficulty">'+HEAT.map((x,lv)=>'<span role="listitem" class="g-star h'+lv+(stars[lv]?' on':'')+'" title="'+x.name+(stars[lv]?': cleared':': not cleared yet')+'">'+'<i aria-hidden="true">'+(stars[lv]?'&#9733;':'&#9734;')+'</i> '+x.name+'</span>').join('')
-   +(best?'<span class="g-best" title="Your fastest clear of this gate, day '+best.day+(best.heat?', '+HEAT[best.heat].name:'')+'">Best '+best.t+' turns</span>':'')+'</div>'
+   +(best?'<span class="g-best" title="Your fastest clear of this gate, day '+best.day+(best.heat?', '+HEAT[best.heat].name:'')+'">Best '+best.t+(best.t===1?' turn':' turns')+'</span>':'')+'</div>'
    +'<p>'+D.blurb+'</p>'
    +'<div class="meta">'+(locked?'Opens at level '+R.unlock:'<span class="danger-'+danger.toLowerCase()+'">'+danger+' for you</span>')+' &middot; <span class="rec-lv" title="Most necromancers clear this gate'+(heatOf(i)&&!locked?' on '+HEAT[heatOf(i)].name:'')+' from this hero level">Recommended Lv '+rec+'+</span>'
    +(DIFF.armor[i]?' &middot; '+armorTag(DIFF.armor[i]):'')+' &middot; '+resTag(GATE_RES[i],GATE_HITS[i])+' &middot; Boss: <b>'+(met?D.boss[0]:'???')+'</b>'
@@ -539,7 +539,7 @@ function skillsHTML(){
 function buildLineHTML(){   // the build summary on the Status panel: leaning path, signature, slotted runes (game-builds.js)
   const P=S.player, k=Object.keys(PATHS), best=Math.max(...k.map(pathPts)); if(best<=0) return ''; const p=k.filter(x=>pathPts(x)===best), lean=p.includes(P.capPath)?P.capPath:p[0], sp=sgnPath();
   const rn=Object.values(P.runes||{}).filter(id=>RUNES[id]).map(id=>RUNES[id].name);
-  return '<p class="u-sub"><span>Build: '+PATHS[lean].name+' ('+best+' points)</span>'+(sp?' &middot; <span>Signature: '+SGN[sp].name+'</span>':'')+(rn.length?' &middot; <span>Runes:</span> '+rn.map(n=>'<span>'+n+'</span>').join(', '):'')+'</p>'; }
+  return '<p class="u-sub"><span>Build: '+PATHS[lean].name+' ('+best+(best===1?' point)':' points)')+'</span>'+(sp?' &middot; <span>Signature: '+SGN[sp].name+'</span>':'')+(rn.length?' &middot; <span>Runes:</span> '+rn.map(n=>'<span>'+n+'</span>').join(', '):'')+'</p>'; }
 function sgnHTML(){   // the signature card on the Skills tab (game-builds.js)
   const P=S.player, p=sgnPath(); let h='<p class="group-h">Signature'+(P.lvl<SGN_LV?' &middot; opens at level '+SGN_LV:'')+'</p>';
   if(!p) return h+'<p class="q-note">'+(P.lvl<SGN_LV?'At level '+SGN_LV+' the path with the most skill points (at least '+CAP_MIN+') gives its signature: one active, '+SGN_COST+' mana, once a room.':'Spend at least '+CAP_MIN+' points in one path to gain its signature.')+'</p>';
@@ -702,8 +702,8 @@ function recordsHTML(){
    +row('Longest win streak',on(Rc.streak)+(S.life&&S.life.stk?' <span class="dim">&middot; now '+n(S.life.stk)+'</span>':''))+row('Most damage taken and survived in one run',on(Rc.taken))
    +row('Highest minion level',on(Rc.mlv))+row('Most traits on a fused minion',on(Rc.ftr))+row('Most gold held at once',on(Rc.held))+'</div>'
    +'<p class="group-h">Fastest climbs and dives</p><p class="q-note">The Tower: fewest turns for ten floors in a row in one climb. The Rift: fewest turns to clear a dive, for each band of '+RIFT_BAND+' depths (a dive at depth 12 counts for 10 and deeper).</p><div class="items">'
-   +row('Hell Tower, '+TW_SPLIT+' floors',Rc.tw10?'<b>'+Rc.tw10.v+' turns</b> <span class="dim">&middot; day '+Rc.tw10.day+'</span>':'<span class="dim">not yet</span>')
-   +(()=>{ const F=Rc.riftF||{}, ks=Object.keys(F).map(Number).filter(m=>m>0).sort((a,b)=>a-b); return ks.length?ks.map(m=>row('The Rift, depth '+m+'&ndash;'+(m+RIFT_BAND-1),'<b>'+F[m].t+' turns</b> <span class="dim">&middot; depth '+F[m].d+' &middot; day '+F[m].day+'</span>')).join(''):row('The Rift','<span class="dim">not yet</span>'); })()+'</div>'
+   +row('Hell Tower, '+TW_SPLIT+' floors',Rc.tw10?'<b>'+Rc.tw10.v+(Rc.tw10.v===1?' turn':' turns')+'</b> <span class="dim">&middot; day '+Rc.tw10.day+'</span>':'<span class="dim">not yet</span>')
+   +(()=>{ const F=Rc.riftF||{}, ks=Object.keys(F).map(Number).filter(m=>m>0).sort((a,b)=>a-b); return ks.length?ks.map(m=>row('The Rift, depth '+m+'&ndash;'+(m+RIFT_BAND-1),'<b>'+F[m].t+(F[m].t===1?' turn':' turns')+'</b> <span class="dim">&middot; depth '+F[m].d+' &middot; day '+F[m].day+'</span>')).join(''):row('The Rift','<span class="dim">not yet</span>'); })()+'</div>'
    +'<p class="group-h">Fastest clears</p><p class="q-note">Fewest turns from the first room to the fallen boss, on any difficulty.</p><div class="items">'
    +DUNGEONS.map((D,i)=>{ const o=Rc.fast&&Rc.fast[i]; return row(D.name,o?'<b>'+o.t+' turns</b> <span class="dim">&middot; day '+o.day+(o.heat&&HEAT[o.heat]?' &middot; '+HEAT[o.heat].name:'')+'</span>':'<span class="dim">not yet</span>'); }).join('')+'</div>';
   const sl=SECRET.map((B,i)=>({B,i})).filter(x=>Rc.sec&&Rc.sec[x.i]);

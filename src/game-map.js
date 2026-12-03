@@ -66,6 +66,7 @@ function mapGo(id,need){   // walk there: the steps add up today and every MAP_S
 function mapDawn(){ if(!S.map) return; const M=S.map, keep=vilSalt(M), lost=(M.bodies||[]).length-keep.length; M.pos='T'; M.st=0; M.bodies=keep;   /* grain-salt (game-villages.js) */ delete M.enc; if(lost) notify(lost+' dug bod'+(lost>1?'ies':'y')+' crumbled back into the earth at dawn.','info'); }
 // ----- sites
 const siteState=id=>{ const M=mapSt(); M.sites=M.sites||{}; return M.sites[id]=M.sites[id]||{}; };
+const siteUnfresh=id=>{ const M=mapSt(), st=siteState(id); delete st.fresh; if(!Object.keys(st).length) delete M.sites[id]; };   // an emptied site leaves no {} behind (the save drops it, so a reload would differ)
 const siteRest=id=>Math.max(0,((S.map&&S.map.sites&&S.map.sites[id]&&S.map.sites[id].rest)||0)-S.day);
 function siteReady(id){ const n=VALLEY_NODES[id]; if(!n) return false; if(n.k==='ford'&&wxFord()) return false;   /* rain (game-wx.js) */ if(n.k==='grave') return siteRest(id)===0; if(n.k==='field') return !!(S.map&&S.map.sites&&S.map.sites[id]&&S.map.sites[id].fresh); return SITE_REST[n.k]?siteRest(id)===0:false; }
 function nearGate(id){ let best=0, bd=Infinity; for(let i=0;i<GATE_N;i++){ const d=mapDist(id,gateNode(i)); if(d<bd||(d===bd&&i>best)){ bd=d; best=i; } } return Math.min(best,Math.max(0,topGate())); }
@@ -80,7 +81,7 @@ function siteBodies(id){   // what the site gives: old bodies of the nearest gat
 }
 function siteVisit(id){   // walk there (the walk must leave a watch: a day never ends on the road) and take what it gives
   const n=VALLEY_NODES[id]; if(!n||S.mode!=='town'||!['grave','field'].includes(n.k)||!siteReady(id)||!mapGo(id,1)) return null;
-  const M=mapSt(), b=siteBodies(id), st=siteState(id); if(n.k==='grave') st.rest=S.day+MAP_GY_REST; else delete st.fresh;
+  const M=mapSt(), b=siteBodies(id), st=siteState(id); if(n.k==='grave') st.rest=S.day+MAP_GY_REST; else siteUnfresh(id);
   M.bodies=(M.bodies||[]).concat(b.map(c=>({c,s:id}))).slice(-MAP_BODIES); M.dug=(M.dug||0)+b.length; tally(n.k==='grave'?'mapDug':'mapField',b.length); tally('mapSites');
   notify((n.k==='grave'?'You dig at '+n.name+': ':'You walk '+n.name+': ')+b.length+' bod'+(b.length>1?'ies':'y')+' to raise before dawn.','ok');
   return b;

@@ -155,7 +155,7 @@ function crLine(L){ const B=CR_BAND[L.band]; if(L.won) return B.name+' came in t
   return B.name+' got into your treasure room: '+(L.stole?L.stole+' was carried off':'-'+(L.lost||0)+' gold')+(L.broke?'; your '+L.broke+' is broken':'')+'.'; }
 // ----- standing watch (PR B)
 function crWatchWhy(){ if(!cryptOpen()) return 'Needs the Crypt.'; if(S.mode!=='town') return 'Only in town.'; if(!crTonight()) return 'No one is coming tonight.'; if(S.crypt.watch===S.day) return 'You stand watch tonight.'; if(S.watches<1) return 'Needs a watch.'; return ''; }
-function crWatch(){ if(crWatchWhy()) return false; S.watches--; S.crypt.watch=S.day; return true; }
+function crWatch(){ if(crWatchWhy()) return false; S.watches--; S.crypt.watch=S.day; if(S.watches<=0) endDay(); return true; }   // the last watch closes the day
 function cryptFix(g){   // normalizeSave
   if('crypt' in g){ const c=g.crypt; if(!c||typeof c!=='object'||!Array.isArray(c.rooms)){ delete g.crypt; }
     else { let R=c.rooms.filter(r=>r&&CR_ROOM[r.t]&&r.t!=='treasure').slice(0,CR_MAX-1).map(r=>({t:r.t,tr:[...new Set((Array.isArray(r.tr)?r.tr:[]).filter(k=>CR_TRAP[k]))].slice(0,CR_TRAPS)}));

@@ -160,7 +160,7 @@ details.more>summary:focus-visible{outline:1px solid var(--trim-hi,#a8843f);outl
 .more-l,.more-h{font:600 10.5px/1 var(--font-head);letter-spacing:.12em;text-transform:uppercase;color:var(--brass);margin-left:4px;white-space:nowrap}
 .more-h,details.more[open]>summary .more-l,details.more[open]:not(.keep)>summary .more-1{display:none}details.more[open]>summary .more-h{display:inline}
 .more-b{margin-top:3px}
-.sdesc>summary .more-l,.sdesc>summary .more-h{display:none!important}.sdesc>summary::after{content:'\25BE';color:var(--brass);font-size:12px;margin-left:5px}.sdesc[open]>summary::after{content:'\25B4'}
+.sdesc>summary .more-l,.sdesc>summary .more-h{display:none!important}.sdesc>summary .st-g::after{content:'\25BE';color:var(--brass);font-size:12px;margin-left:5px}.sdesc[open]>summary .st-g::after{content:'\25B4'}   /* the arrow rides with the icons, so it never wraps alone onto its own line */
 .sdesc>summary b{display:inline}.st-g{margin-left:6px;white-space:nowrap}.st-g .sg{width:.95em;height:.95em}
 .sdesc .more-b small{display:block}
 .derived .sg{display:flex;width:16px;height:16px;margin-bottom:6px}
@@ -222,7 +222,7 @@ button.unit.foe:hover{border-color:var(--blood)}
 .rift-w{border-color:#4a2a3a;background:linear-gradient(160deg,rgba(90,30,50,.22),transparent 60%),var(--panel)}
 .rift-w.locked{opacity:.75}
 .rift-pick{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.rift-pick b{font-size:17.5px;min-width:84px;text-align:center}
+.rift-pick>b{font-size:17.5px;min-width:84px;text-align:center}
 .door b kbd{margin-left:8px}
 i,em{font-style:normal}
 @keyframes flash{from{background:#4a1d17}to{background:var(--panel-2)}}
@@ -347,6 +347,7 @@ i,em{font-style:normal}
 .i-stats{display:flex;flex-wrap:wrap;gap:2px 12px;font:400 12px/1.4 var(--font-data);color:var(--bone)}
 .i-fx{font:400 15px/1.3 var(--font-lore);color:var(--gold)}
 .i-acts{display:flex;flex-direction:column;gap:6px}
+.item>.i-body:first-child{grid-column:1/3}   /* a card with no icon: its text takes the icon's column too, so the buttons stay narrow on the right */
 .item.t5{border-color:var(--t5);box-shadow:0 0 22px -8px var(--t5),inset 0 0 24px rgba(246,232,180,.06)}
 .item.t5 .i-name{background:linear-gradient(90deg,#f6e8b4,#fff,#e0b84d,#f6e8b4);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 3.5s linear infinite}
 @keyframes shimmer{to{background-position:-200% 0}}
@@ -613,6 +614,7 @@ kbd{border:0;background:rgba(0,0,0,.35);border-radius:3px;padding:1px 5px;opacit
 .mrow{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;grid-template-areas:"ico rk name role st" "ico hp hp hp acts";align-items:center;gap:3px 8px;padding:5px 8px;min-width:0;border:1px solid rgba(63,107,43,.5);background:var(--panel-2);font:500 13px/1.3 var(--font-body)}
 .mrow>.ico{grid-area:ico}.mrow>.rk{grid-area:rk}.mr-name{grid-area:name}.mr-role{grid-area:role;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mr-st{grid-area:st;white-space:nowrap}.mr-hp{grid-area:hp}.mr-acts{grid-area:acts}
 .mr-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch-list .mrow{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name name" "sub acts"}.ch-list .mrow>.u-sub{grid-area:sub;min-width:0}.ch-list .mr-name{white-space:normal}   /* the charm bench: its rows had borrowed the army grid and squeezed the name into the role column */
 .mr-mk{display:inline-block;padding:0 4px;border:1px solid rgba(211,166,77,.55);color:var(--gold);font:600 10px/1.4 var(--font-head);letter-spacing:.08em;vertical-align:1px}
 .mr-hp{display:flex;align-items:center;gap:6px;min-width:0;font-size:13px;white-space:nowrap}.mr-hp .bar{flex:1;min-width:40px;height:5px;margin:0}
 .mr-hp.low .num{color:var(--blood-text)}
@@ -979,7 +981,7 @@ body.compact .unit.mini .ico{width:34px;height:34px}body.compact .unit.mini .ico
 .next-obj{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;margin:0 0 10px;padding:9px 10px;text-align:left;font:inherit;color:var(--bone);background:var(--well);border:1px solid var(--brass);border-left:3px solid var(--gold);border-radius:4px;cursor:pointer}
 .next-obj b{grid-column:1/-1;font:700 11px/1.3 var(--font-data);letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
 .next-obj span{font-size:15px;line-height:1.35}.next-obj .next-go{align-self:end;white-space:nowrap;color:var(--gold);font-size:14px}
-.next-obj .next-go::after{content:" A"}
+.next-obj .next-go::after{content:" \2192"}
 .next-obj:hover,.next-obj:focus-visible{border-color:var(--gold);background:var(--panel-2)}
 @media (max-width:540px){.next-obj{grid-template-columns:1fr}.next-obj .next-go{justify-self:start}}
 .cx-new{margin-left:6px;padding:0 4px;font:700 9.5px/1.4 var(--font-data);letter-spacing:.06em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(211,166,77,.5);border-radius:3px;vertical-align:1px}
@@ -1271,7 +1273,7 @@ body.cv-skin .win{border-color:#9a7a66;box-shadow:inset 0 0 0 2px rgba(154,122,1
 .ts-art{position:absolute;inset:0}.ts-art svg{width:100%;height:100%;display:block}
 .ts-body{position:relative;display:contents;text-align:center}.ts-head{position:relative;padding:6vh 16px 0;text-align:center}.ts-low{position:relative;grid-row:3;padding:18px 16px 22px;text-align:center;background:linear-gradient(180deg,transparent,rgba(5,6,5,.85) 40%)}
 .ts-name{margin:0;font:600 clamp(30px,6vw,56px)/1.05 var(--font-head,serif);letter-spacing:.06em;color:var(--bone,#e8dcc8);text-shadow:0 2px 18px #000}
-.ts-sub{margin:6px 0 18px;color:var(--mute);font-style:italic}
+.ts-sub{margin:6px 0 18px;color:var(--mute);font-style:italic;text-shadow:0 0 6px #000,0 1px 14px #000}
 .ts-pages{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .ts-page{display:grid;gap:2px;min-width:180px;max-width:280px;padding:12px 16px;text-align:left;cursor:pointer;color:var(--bone,#e8dcc8);background:linear-gradient(180deg,#d8cdb0 0,#c4b894 100%);color:#2a2218;border:1px solid #6a5a40;box-shadow:0 6px 18px -8px #000,inset 0 0 18px rgba(90,70,40,.35);font:inherit}
 .ts-page b{font-size:16px}.ts-page span{font-size:12px;opacity:.8}
@@ -1336,6 +1338,7 @@ body.cv-skin .win{border-color:#9a7a66;box-shadow:inset 0 0 0 2px rgba(154,122,1
 .chip.scar{border-color:#7a3a30;color:#e0b0a0}.chip.scar.deep{border-color:#a04030;color:#f0c0a8}.chip.scar.rit{border-color:var(--brass);color:var(--gold)}
 .crypt-map{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:6px 0}.crypt-map>span{color:var(--dim,#8a7a66)}
 .rs-tier{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px;margin-bottom:4px}.rs-node.got{border-color:var(--brass)}.rs-node.cap h4{color:var(--gold)}
+@media (hover:none) and (pointer:coarse){.btn kbd,.door kbd,.ts-foot{display:none}}   /* touch screens: no keyboard hints ("Space", "R", "Press Enter") */
 </style>
 
 <canvas id="embers" aria-hidden="true"></canvas>
@@ -2083,7 +2086,8 @@ function loadGame(){
     try{ localStorage.setItem(SAVE_KEY+'-broken',raw); }catch(e){}   // never throw an unreadable save away
   }
   newGame();
-  if(raw) notify('Your saved game could not be read, so a new one was started. The old data was kept in this browser under "'+SAVE_KEY+'-broken".','bad');
+  if(raw){ let bak=false; try{ bak=!!localStorage.getItem(bakKey(1)); }catch(e){}
+    notify('Your saved game could not be read, so a new one was started. The old data was kept in this browser under "'+SAVE_KEY+'-broken".'+(bak?' An earlier autosave can be restored in Settings, under Earlier autosaves.':''),'bad'); }   /* point at the way back */
 }
 
 // ===== TITLES =====
@@ -2652,7 +2656,7 @@ function act(kind){
   sfx(kind==='strike'?'strike':kind==='guard'?'guard':kind.startsWith('pot:')?'heal':'skill');
   hungerAct();   /* the Last Entry counts your actions (game-abbey.js) */
   checkDeaths();
-  if(!liveFoes().length){ roomWon(); return; }
+  if(!liveFoes().length){ r.tt=(r.tt||0)+1; roomWon(); return; }   // the winning turn counts for the fastest-clear record too
   // minions act
   for(const m of S.army){
     if(m.hp<=0) continue;
@@ -2678,7 +2682,7 @@ function act(kind){
     checkDeaths();
   }
   r.focus=false; r.execute=false; HITTER=null;   // these orders last one minion phase
-  if(!liveFoes().length){ roomWon(); return; }
+  if(!liveFoes().length){ r.tt=(r.tt||0)+1; roomWon(); return; }
   // foes act
   checkPhase(); bossRoomTurn();
   const hpBefore=P.hp;
@@ -2712,10 +2716,10 @@ function act(kind){
     if(P.hp<=0&&playerFalls()) return;
   }
   hasteStrikes(); requiemStrikes(); if(P.hp<=0&&playerFalls()) return;   /* Requiem (game-builds.js) */
-  checkDeaths(); if(!liveFoes().length){ roomWon(); return; }
+  checkDeaths(); if(!liveFoes().length){ r.tt=(r.tt||0)+1; roomWon(); return; }
   tickDots(); if(P.hp<=0&&playerFalls()) return;
   if(P.hp<hpBefore){ sfx('hurt'); if(hpBefore-P.hp>=pMax()*.2) ui.shake=true; }   // a heavy turn shakes the screen
-  checkDeaths(); if(!liveFoes().length){ roomWon(); return; }
+  checkDeaths(); if(!liveFoes().length){ r.tt=(r.tt||0)+1; roomWon(); return; }
   tjTurn(r); r.turn++; if(!hasRunMod('drought')){ let g=1+G('regen')+sk('soulwell')+(hasMod('deathless','a')?DEEP_REGEN:0); g=rbLungs(sigRegen(g)); if(omen()==='soulstorm'){ r.mf=(r.mf||0)+g*STORM_REGEN; const x=Math.floor(r.mf); r.mf-=x; g+=x; } g=wxRegen(r,g); P.mana=Math.min(pMana(),P.mana+g); } skillTick(); wxStorm(r);   /* Heat, Storm (game-wx.js) */   // Soul Storm: +20%, the fractions carried
   echoTurn(); mfTurn(); bossEndTurn(); hfTurn();   /* Undone shieldbearers (game-kits.js), boss hazards (game-boss-kits.js) */
   if(!liveFoes().length){ checkDeaths(); if(S.mode==='battle'&&!liveFoes().length){ roomWon(); return; } }   /* a Bomber echo dragged under by a boss hazard can burst the last foes */
@@ -3167,7 +3171,7 @@ const fxText=f=>'+'+Math.round(f.hp*100)+'% HP, +'+Math.round(f.atk*100)+'% ATK'
 const hasTrait=(m,t)=>!m.unw&&!(m.read&&(m.read===t||(COMPOUND[m.read]&&COMPOUND[m.read].includes(t))))&&(!!(m.traits&&(m.traits.includes(t)||m.traits.some(x=>COMPOUND[x]&&COMPOUND[x].includes(t))))||ledgerBless(m,t));   // a trait read aloud is muted; the Ledger blessing (game-abbey.js)   // a fusion compound counts as both its halves
 const mName=m=>{ const s=STAGES[m.stage||0]; return m.name.startsWith('The ')?'The '+s+m.name.slice(4):s+m.name; };   // "The Elder Rat King", "Greater Crypt Ghoul"
 const withArticle=n=>n.startsWith('The ')?n:(/^[AEIOU]/i.test(n)?'an ':'a ')+n;
-const theName=n=>n.startsWith('The ')?n:'the '+n;
+const theName=n=>'the '+(n.startsWith('The ')?n.slice(4):n);   // mid-sentence: "Pall the Ancient Hunger", never "Pall The Ancient Hunger"
 // Commander: never rolled like the others. Only a raised elite or boss can have it (at the raise, or when it evolves).
 TRAITS.commander={name:'Commander',desc:'Can lead a raid on a cleared gate from the War table while you stay behind.'};
 // Affix traits: never rolled like the others (and so outside TRAIT_IDS). A minion gets one only by being raised from an elite with that affix.
@@ -3677,7 +3681,7 @@ function foeOnHit(e,tg){   // what a foe's hit leaves behind: affixes and the Wh
 function hasteStrikes(){   // the end of the turn: every Hasted unit strikes once more for half damage
   const r=S.run;
   for(const m of S.army){ if(!(m.hp>0)||!hasSt(m,'hasted')) continue; const tg=minionTarget(m); if(!tg) break;
-    let d=hit(m.atk*dmgMul()*(r.frenzy>0?r.frenzyMul:1)*HASTE_MUL*hexK(m)*rowK(m)*breakK(m,tg)); const cr=blurCrit(m); if(cr) d=Math.round(d*1.8); hurtFoe(tg,d,minionType(m)); fxe('mhit',tg,{by:fxKey(m)}); log(m.nick+' is hasted and strikes '+tg.name+' again for '+d+(cr?' (crit)':'')+'.'); const x=minionOnHit(m,tg); if(x) combo('swift',tg,'Swift Blow: '+tg.name+' is '+x.split(' and ').filter(Boolean).map(v=>({poisons:'poisoned',blights:'blighted',sunders:'sundered',hexes:'hexed',chills:'chilled',burns:'burning'})[v.split(' ')[0]]).join(', ')+'.'); checkDeaths(); }
+    let d=hit(m.atk*dmgMul()*(r.frenzy>0?r.frenzyMul:1)*HASTE_MUL*hexK(m)*rowK(m)*breakK(m,tg)); const cr=blurCrit(m); if(cr) d=Math.round(d*1.8); hurtFoe(tg,d,minionType(m)); fxe('mhit',tg,{by:fxKey(m)}); log(m.nick+' is hasted and strikes '+tg.name+' again for '+d+(cr?' (crit)':'')+'.'); const x=minionOnHit(m,tg), xs=x?x.split(' and ').map(v=>({poisons:'poisoned',blights:'blighted',sunders:'sundered',hexes:'hexed',chills:'chilled',burns:'burning'})[v.trim().split(' ')[0]]).filter(Boolean):[]; if(xs.length) combo('swift',tg,'Swift Blow: '+tg.name+' is '+xs.join(', ')+'.');   /* only the conditions it names: a follow-up that only drinks HP says nothing */ checkDeaths(); }
   for(const e of liveFoes()){ if(!hasSt(e,'hasted')||e.froze===r.turn) continue; let alive=allies().filter(a=>a.hp>0); if(!alive.length) break;
     alive=foeReach(e,alive);   // Taunt and the row rule hold for the follow-up too
     let tg=foeTarget(alive), d=hit(e.atk*HASTE_MUL*hexK(e)*enrage(e)*kitAtk(e)); const gv=guardBlow(tg,d); if(gv){ tg=gv; d=Math.round(d*SB_TAKE); } BLOW={n:e.name,k:'haste'}; hurtAlly(tg,d,foeHitType(e)); BLOW=null; fxe('hurt',tg,{by:e.id}); log(e.name+' is hasted and strikes '+(tg.id==='p'?'you':nameOf(tg))+' again for '+d+'.','bad');
@@ -3882,7 +3886,7 @@ function recRun(r,res){   // at the end of every run
   if(!r) return; recBest('kills',r.kills||0); recBest('gold',r.goldTot||0);
   if(res==null) res=runResult(r); if(res!=='fell') recBest('taken',r.dt||0); recBest('streak',(S.life&&S.life.stk)||0);
   { const om=omen(); if(om&&res!=='fell'){ tally('omenRuns'); tally('om_'+om); if(runWon(r,res)){ tally('omenWins'); tally('omw_'+om); } } }   // omen titles: survived and won under each omen
-  if(!r.tw&&!r.rift&&!r.trial&&r.cleared&&r.tt>0){ S.rec=S.rec||{}; const f=S.rec.fast=S.rec.fast||{}, o=f[r.di]; if(!o||r.tt<o.t){ f[r.di]={t:r.tt,day:S.day,heat:r.heat||0}; if(o) moment('New record: '+DUNGEONS[r.di].name+' in '+r.tt+' turns','gold'); } }
+  if(!r.tw&&!r.rift&&!r.trial&&!r.sweep&&r.cleared&&r.tt>0){   /* a sweep is not a fight: no fastest-clear record */ S.rec=S.rec||{}; const f=S.rec.fast=S.rec.fast||{}, o=f[r.di]; if(!o||r.tt<o.t){ f[r.di]={t:r.tt,day:S.day,heat:r.heat||0}; if(o) moment('New record: '+DUNGEONS[r.di].name+' in '+r.tt+(r.tt===1?' turn':' turns'),'gold'); } }
 }
 // ===== DOORS =====
 // After each gate room (not before the boss, not in the Tower) you pick the next room from two or three doors.
@@ -4496,7 +4500,7 @@ const skB=k=>{ if(!S||!S.player) return 0;
 const skMod=id=>(sk(id)>=SK_MAX&&S.player.skMod&&S.player.skMod[id])||null;
 const hasMod=(id,c)=>skMod(id)===c;
 function chooseMod(id,c){ const P=S.player; if(S.mode!=='town'||!SKILL_MODS[id]||!SKILL_MODS[id][c]||sk(id)<SK_MAX||skMod(id)) return false; vitals(()=>{ P.skMod=P.skMod||{}; P.skMod[id]=c; }); return true; }
-const skCost=s=>Math.max(0,(hasMod('deathless','a')?Math.round(s.cost*DEEP_WELL):s.cost)-faithChill(s))*(S&&S.mode==='battle'&&S.run?naveK():1)*(marginReady()||hfFree()?0:1)*skillK()*soSkK()+scarSk1();   /* a Silenced scar (game-scars.js) */   /* Blood Altar (game-town2.js) */   // Deep Well; the Bishop's Echoing nave; Marginalia (game-abbey.js)   // Deep Well; the Bishop's Echoing nave
+const skCost=s=>Math.round(Math.max(0,(hasMod('deathless','a')?Math.round(s.cost*DEEP_WELL):s.cost)-faithChill(s))*(S&&S.mode==='battle'&&S.run?naveK():1)*(marginReady()||hfFree()?0:1)*skillK()*soSkK()+scarSk1());   /* whole mana: the multipliers left costs like 9.5 and fractional mana */   /* a Silenced scar (game-scars.js) */   /* Blood Altar (game-town2.js) */   // Deep Well; the Bishop's Echoing nave; Marginalia (game-abbey.js)   // Deep Well; the Bishop's Echoing nave
 const siphonCost=()=>hasMod('soulwell','b')?6:8;   // Soul Siphon: see the SOULS block for its armor piercing and Souls
 
 // ===== MINION COMMANDS =====
@@ -5401,7 +5405,7 @@ const SIEGE_WAVE=[['vanguard','vanguard','striker'],['vanguard','striker','mende
 const SIEGE_NAMES=Object.values(SIEGE_FOES).map(f=>f[0]).concat([SIEGE_BOSS]);
 const SIEGE_PERK={
   crypt:  {t:n=>'minions have +'+b100(SIEGE_CRYPT*n)+'% max HP',                         d:'Minions have +'+b100(SIEGE_CRYPT)+'% max HP per level.'},
-  ossuary:{t:n=>'a fallen attacker rises for you at waves 2 and 3, at its level -'+SIEGE_OSS_GAP*Math.max(0,SIEGE_OSS_REF+1-n), d:'At the start of waves 2 and 3 one fallen attacker rises to fight for you for the rest of the siege, '+SIEGE_OSS_GAP*SIEGE_OSS_REF+' levels below its own at level 1 and '+SIEGE_OSS_GAP+' fewer per level.'},
+  ossuary:{t:n=>{ const g=SIEGE_OSS_GAP*Math.max(0,SIEGE_OSS_REF+1-n); return 'a fallen attacker rises for you at waves 2 and 3, at its '+(g?'level -'+g:'own level'); }, d:'At the start of waves 2 and 3 one fallen attacker rises to fight for you for the rest of the siege, '+SIEGE_OSS_GAP*SIEGE_OSS_REF+' levels below its own at level 1 and '+SIEGE_OSS_GAP+' fewer per level.'},
   altar:  {t:n=>'waves 2 and 3 start with +'+b100(SIEGE_ALT*n)+'% mana',                d:'Waves 2 and 3 start with +'+b100(SIEGE_ALT)+'% of your max mana per level.'},
   forge:  {t:n=>'attackers have '+b100(SIEGE_FORGE*n)+'% less armor',                    d:'Attackers have '+b100(SIEGE_FORGE)+'% less armor per level.'}
 };
@@ -6975,7 +6979,7 @@ function arcGateHTML(){
   if(!S||S.mode!=='town'||!S.rival||!rivalArcOn()) return ''; const a=arc(), g=rv(); let h='';
   if(rgOpen()) h+='<div class="rival-line arc"><b>The Rival\'s Ledger</b> is open for '+(a.gu-S.day)+' more day'+(a.gu-S.day===1?'':'s')+': four rooms of the dead '+g.name+' took, '+(g.stash||[]).length+' of them yours once. Stolen bodies killed there rise '+ARC_RECL_RAISE+'% easier. <button class="btn small primary" data-a="rgate"'+(S.watches>0?'':' disabled')+'>Enter (1 watch)</button></div>';
   else if(a.ch===4&&a.gr) h+='<div class="rival-line arc">The Rival\'s Ledger is closed. It opens again in '+(a.gr-S.day)+' days.</div>';
-  if(a.ch===5&&!a.end&&!a.pick) h+='<div class="rival-line arc"><b>The Reckoning.</b> '+(S.day>=a.rd?g.name+' waits with their whole book: every move their stolen roles give, and a last page at half HP. <button class="btn small primary" data-a="reck"'+(S.watches>0?'':' disabled')+'>Face them (1 watch)</button>':g.name+' will wait for you again in '+(a.rd-S.day)+' days.')+'</div>';
+  if(a.ch===5&&!a.end&&!a.pick) h+='<div class="rival-line arc"><b>The Reckoning.</b> '+(S.day>=a.rd?g.name+' waits with their whole book: every move their stolen roles give, and a last page at half HP. <button class="btn small primary" data-a="reck"'+(S.watches>0?'':' disabled')+'>Face them (1 watch)</button>':g.name+' will wait for you again in '+(a.rd-S.day)+((a.rd-S.day)===1?' day.':' days.'))+'</div>';
   if(a.pick) h+='<div class="rival-line arc"><b>'+g.name+' kneels.</b> End them: their three uniques and every body they hold come to you. Spare them: they stand with you in the next cycle (a weekly body trade, the first wave of a siege). <button class="btn small warn" data-a="rend" data-k="end">End them</button><button class="btn small" data-a="rend" data-k="spare">Spare them</button></div>';
   const b=allyOffer(); if(b){ const ok=(S.reserve||[]).filter(allyCan); h+='<div class="rival-line arc"><b>'+S.ally.name+' offers a trade:</b> their '+b.name+' ('+RANKS[b.rankI]+') for one of your Reserve of the same rank.'+(ok.length?'<div class="chips">'+ok.map(m=>'<button class="btn small" data-a="atrade" data-k="'+m.uid+'">'+m.nick+'</button>').join('')+'</div>':' <span class="dim">No Reserve minion of that rank.</span>')+'</div>'; }
   return h;
@@ -8175,7 +8179,7 @@ function modesFix(g){   // normalizeSave: the fields only when the save has them
   if(g.iron){ g.iron=true; g.ironDeaths=Math.max(0,Math.floor(num(g.ironDeaths,0))); } else { delete g.iron; delete g.ironDeaths; }
   if('custom' in g){ const c=g.custom&&typeof g.custom==='object'?custClamp(g.custom):null; if(c&&!custNorm(c)) g.custom=keepOrder(g.custom,c); else delete g.custom; }
 }
-const modeLabel=d=>{ const t=[]; if(d&&d.iron) t.push('Ironman, '+(d.ironDeaths|0)+' fall'+((d.ironDeaths|0)===1?'':'s')); if(d&&d.custom) t.push(custEasy(d.custom)?'Custom':'Hardened'); return t.join(' &middot; '); };
+const modeLabel=d=>{ const t=[]; if(d&&d.iron) t.push('Ironman, '+(d.ironDeaths|0)+' fall'+((d.ironDeaths|0)===1?'':'s')); if(d&&d.custom){ const pr=Object.values(CUSTOM_PRESETS).find(P=>CUSTOM_IDS.every(k=>P.c[k]===d.custom[k])); t.push(pr?pr.name:custEasy(d.custom)?'Custom':'Hardened'); }   /* a preset reads as its name: Story, not Custom */ return t.join(' &middot; '); };
 // ===== R15 PR B: CHALLENGE CODES AND THE PLAY LOG =====
 // A challenge code (base 36: a seed, then the rules, then a check letter) starts a new game in the same valley: the same dawn
 // rolls, the same day's curse, the same market stock and the same rooms behind the same doors on the same day. Seeded systems
@@ -8407,6 +8411,7 @@ function mapGo(id,need){   // walk there: the steps add up today and every MAP_S
 function mapDawn(){ if(!S.map) return; const M=S.map, keep=vilSalt(M), lost=(M.bodies||[]).length-keep.length; M.pos='T'; M.st=0; M.bodies=keep;   /* grain-salt (game-villages.js) */ delete M.enc; if(lost) notify(lost+' dug bod'+(lost>1?'ies':'y')+' crumbled back into the earth at dawn.','info'); }
 // ----- sites
 const siteState=id=>{ const M=mapSt(); M.sites=M.sites||{}; return M.sites[id]=M.sites[id]||{}; };
+const siteUnfresh=id=>{ const M=mapSt(), st=siteState(id); delete st.fresh; if(!Object.keys(st).length) delete M.sites[id]; };   // an emptied site leaves no {} behind (the save drops it, so a reload would differ)
 const siteRest=id=>Math.max(0,((S.map&&S.map.sites&&S.map.sites[id]&&S.map.sites[id].rest)||0)-S.day);
 function siteReady(id){ const n=VALLEY_NODES[id]; if(!n) return false; if(n.k==='ford'&&wxFord()) return false;   /* rain (game-wx.js) */ if(n.k==='grave') return siteRest(id)===0; if(n.k==='field') return !!(S.map&&S.map.sites&&S.map.sites[id]&&S.map.sites[id].fresh); return SITE_REST[n.k]?siteRest(id)===0:false; }
 function nearGate(id){ let best=0, bd=Infinity; for(let i=0;i<GATE_N;i++){ const d=mapDist(id,gateNode(i)); if(d<bd||(d===bd&&i>best)){ bd=d; best=i; } } return Math.min(best,Math.max(0,topGate())); }
@@ -8421,7 +8426,7 @@ function siteBodies(id){   // what the site gives: old bodies of the nearest gat
 }
 function siteVisit(id){   // walk there (the walk must leave a watch: a day never ends on the road) and take what it gives
   const n=VALLEY_NODES[id]; if(!n||S.mode!=='town'||!['grave','field'].includes(n.k)||!siteReady(id)||!mapGo(id,1)) return null;
-  const M=mapSt(), b=siteBodies(id), st=siteState(id); if(n.k==='grave') st.rest=S.day+MAP_GY_REST; else delete st.fresh;
+  const M=mapSt(), b=siteBodies(id), st=siteState(id); if(n.k==='grave') st.rest=S.day+MAP_GY_REST; else siteUnfresh(id);
   M.bodies=(M.bodies||[]).concat(b.map(c=>({c,s:id}))).slice(-MAP_BODIES); M.dug=(M.dug||0)+b.length; tally(n.k==='grave'?'mapDug':'mapField',b.length); tally('mapSites');
   notify((n.k==='grave'?'You dig at '+n.name+': ':'You walk '+n.name+': ')+b.length+' bod'+(b.length>1?'ies':'y')+' to raise before dawn.','ok');
   return b;
@@ -8805,7 +8810,7 @@ const vilGyK=id=>VIL_IDS.some(v=>vilGone(v)&&VILLAGES[v].gy===id)?VIL_GY_BIG:1; 
 // ----- the battlefield burial (Saint Aldric's favor) and the escort fight
 const buryOpen=id=>VALLEY_NODES[id]&&VALLEY_NODES[id].k==='field'&&favOpen('aldric','bury')&&siteReady(id);
 function buryField(id){   // walk a fresh battlefield and bury its dead: no bodies, the favor done
-  if(!buryOpen(id)||S.mode!=='town'||!mapGo(id,1)) return null; delete siteState(id).fresh; tally('buried'); tally('mapSites'); corrBury(Math.round((MAP_BF_N[0]+MAP_BF_N[1])/2));
+  if(!buryOpen(id)||S.mode!=='town'||!mapGo(id,1)) return null; siteUnfresh(id); tally('buried'); tally('mapSites'); corrBury(Math.round((MAP_BF_N[0]+MAP_BF_N[1])/2));
   const m='You bury the fallen at '+VALLEY_NODES[id].name+' as Saint Aldric\'s asked. '+favDone('aldric'); return m;
 }
 function escortRoom(list,r){   // svRoom: what waits on the cart's road (Miller's Ford: wolves; Greyhollow: iron things; Saint Aldric's: the nearest gate's kinds)
@@ -9923,6 +9928,8 @@ const SPELL={
   thorns:{d:'This turn, blows on you reflect 30% back.'},
   frenzy:{d:'Your army deals 20% more for 2 turns.'},
   banner:{d:'Your army deals 10% more for 3 turns.'},
+  unwritten:{d:'Strikes the target for your Siphon as shadow.'},   /* the abbey's two kits (game-abbey.js): their spirits had no spell, and slotting one broke the Market */
+  recite:{d:'Hexes and sunders the target for 2 turns.'},
   B:{d:'The boss\'s echo strikes the target for twice your Siphon as shadow.'}
 };
 const spellKit=k=>{ const p=spiritParse(k); return !p?null:spiritBoss(p.n)?'B':KIT_OF[p.n]||null; };
@@ -9948,6 +9955,8 @@ function castSpell(i){
   else if(K==='purify'){ allies().forEach(clearDots); m='your side is cleansed'; }
   else if(K==='burrow'){ if(!t||t.boss) return false; t.stun=Math.max(t.stun||0,1); m=t.name+' is held'; }
   else if(K==='thorns'){ r.spTh=r.turn; m='thorns rise around you'; }
+  else if(K==='unwritten'){ if(!t) return false; const d=hit(pSiph()); hurtFoe(t,d,'shad'); m=t.name+' takes '+d; }
+  else if(K==='recite'){ if(!t) return false; addSt(t,'hexed',2); addSt(t,'sundered',2); m=t.name+' is read aloud'; }
   else if(K==='B'){ if(!t) return false; const d=hit(pSiph()*2); hurtFoe(t,d,'shad'); m=t.name+' takes '+d; }
   S.spells=L.filter((x,j)=>j!==i); if(!S.spells.length) delete S.spells; r.spU=1; tally('spells');
   log('Spirit spell: '+nm+'\'s spirit is spent, '+m+'.','ok'); fxe('ward',P); checkDeaths(); if(S.mode==='battle'&&!liveFoes().length) roomWon(); return true;
@@ -9955,7 +9964,7 @@ function castSpell(i){
 const spellDr=a=>SPIRIT_ON&&S.run&&S.run.spSt===S.run.turn?SPELL_STANCE:1;   // soDr: a Bulwark spirit's turn
 const spellThorn=()=>SPIRIT_ON&&S.run&&S.run.spTh===S.run.turn?SPELL_THORN:0;
 // ----- wisps
-const WISP_OF={pack:'mpow',frenzy:'mpow',banner:'mpow',ambush:'mpow',bomb:'mpow',skirm:'mpow',marker:'mpow',burrow:'mpow',sapper:'mpow',shield:'drp',stance:'drp',thorns:'drp',purify:'drp',hexer:'drp',thief:'manap',call:'raise'};
+const WISP_OF={pack:'mpow',frenzy:'mpow',banner:'mpow',ambush:'mpow',bomb:'mpow',skirm:'mpow',marker:'mpow',burrow:'mpow',sapper:'mpow',shield:'drp',stance:'drp',thorns:'drp',purify:'drp',hexer:'drp',thief:'manap',call:'raise',unwritten:'mpow',recite:'drp'};   /* the abbey kits read "undefined" on the wisp button */
 const WISP_TXT={mpow:'+1% minion power',drp:'1% less damage taken',manap:'+1% max mana',raise:'+1% raise chance'};
 const wispN=()=>Object.values(S.wisps||{}).reduce((a,b)=>a+(b|0),0);
 const wispB=k=>{ if(!SPIRIT_ON||!S||!S.wisps) return 0; let n=0; for(const K in S.wisps) if(WISP_OF[K]===k) n+=S.wisps[K]|0; return n; };
@@ -10440,7 +10449,7 @@ function crLine(L){ const B=CR_BAND[L.band]; if(L.won) return B.name+' came in t
   return B.name+' got into your treasure room: '+(L.stole?L.stole+' was carried off':'-'+(L.lost||0)+' gold')+(L.broke?'; your '+L.broke+' is broken':'')+'.'; }
 // ----- standing watch (PR B)
 function crWatchWhy(){ if(!cryptOpen()) return 'Needs the Crypt.'; if(S.mode!=='town') return 'Only in town.'; if(!crTonight()) return 'No one is coming tonight.'; if(S.crypt.watch===S.day) return 'You stand watch tonight.'; if(S.watches<1) return 'Needs a watch.'; return ''; }
-function crWatch(){ if(crWatchWhy()) return false; S.watches--; S.crypt.watch=S.day; return true; }
+function crWatch(){ if(crWatchWhy()) return false; S.watches--; S.crypt.watch=S.day; if(S.watches<=0) endDay(); return true; }   // the last watch closes the day
 function cryptFix(g){   // normalizeSave
   if('crypt' in g){ const c=g.crypt; if(!c||typeof c!=='object'||!Array.isArray(c.rooms)){ delete g.crypt; }
     else { let R=c.rooms.filter(r=>r&&CR_ROOM[r.t]&&r.t!=='treasure').slice(0,CR_MAX-1).map(r=>({t:r.t,tr:[...new Set((Array.isArray(r.tr)?r.tr:[]).filter(k=>CR_TRAP[k]))].slice(0,CR_TRAPS)}));
@@ -10512,7 +10521,7 @@ function rsWhy(id){ const N=RS_NODE[id]; if(!RESEARCH_ON) return 'off'; if(!N) r
 function rsLearn(id){ if(rsWhy(id)) return false; const N=RS_NODE[id]; S.rp-=N.rp; if(!S.rp) delete S.rp; S.research=Object.assign({},S.research,{[id]:1}); tally('rsNodes'); if(N.cap) tally('rsCap_'+N.br); if(RS_IDS.every(rsHas)) tally('rsAll'); syncArmy(); return true; }
 const rsStudyRP=()=>RS_SRC.study+Math.max(0,bl('library')-RS_LIB_LV);
 function rsStudyWhy(){ if(!RESEARCH_ON) return 'off'; if(S.mode!=='town') return 'Only in town.'; if(!(bl('library')>=1)) return 'Needs the Library.'; if(S.watches<1) return 'Needs a watch.'; return ''; }
-function rsStudy(){ if(rsStudyWhy()) return 0; S.watches--; tally('rsStudy'); return rsGain(rsStudyRP(),'study'); }
+function rsStudy(){ if(rsStudyWhy()) return 0; S.watches--; tally('rsStudy'); const g=rsGain(rsStudyRP(),'study'); if(S.watches<=0) endDay(); return g; }   // the last watch closes the day, as a run's does (a reload would close it anyway)
 // ----- the rules the nodes change (read by hooks in the other files)
 const rsRaise=()=>rsHas('clean')?3:0;   // raiseChance
 const rsRaiseMax=()=>rsHas('perfect')?5:0;   // raiseChance's cap
@@ -14052,7 +14061,8 @@ const TR_DICT=new Map(Object.entries({
 "Burned in the last siege. Its effects, siege perk included, are lost until it is repaired. Repairs cost gold only":"Son kuşatmada yandı. Kuşatma avantajı dahil etkileri onarılana dek yok. Onarım yalnızca altına mal olur",
 "nothing until it is repaired":"onarılana dek hiçbir şey",
 "minions have +#% max HP":"hizmetkârların +%# azami canı olur",
-"a fallen attacker rises for you at waves # and #, at its level -#":"# ve # dalgalarında düşen bir saldırgan senin için kalkar, kendi seviyesinin -# altında",
+"a fallen attacker rises for you at waves # and #, at its level -#":"# ve # dalgalarında düşen bir saldırgan senin için kalkar, kendi seviyesinin # altında",
+"a fallen attacker rises for you at waves # and #, at its own level":"# ve # dalgalarında düşen bir saldırgan kendi seviyesinde senin için kalkar",
 "waves # and # start with +#% mana":"# ve # dalgaları +%# manayla başlar",
 "attackers have #% less armor":"saldırganların zırhı %# daha az",
 "Siege · Night of day #":"Kuşatma · # günün gecesi",
@@ -14499,6 +14509,12 @@ TR_RX.push([new RegExp("^(.+) and its plague jumps to (.+)$"),"{t1}, vebası $2 
  ["# kills each to study","incelemek için her birinden # öldürme"],["Clear bonus","Temizleme ödülü"],["# XP","# TP"]].forEach(([k,v])=>{ if(!TR_DICT.has(k)) TR_DICT.set(k,v); });   // the Army tab and the gate cards
 TR_RX.push([new RegExp("^(Greater|Elder|Ancient|Eternal) at Lv (\\d+)$"),"{t1}: Sv $2"],[new RegExp("^x([\\d.]+) on (Normal|Hard|Brutal|Nightmare)$"),"{t2}: x$1"]);
 TR_RX.push([new RegExp("^New record: Rift depth (\\d+)\\+ in (\\d+) turns$"),"Yeni rekor: Yarık derinliği $1+ için $2 tur"],[new RegExp("^New record: (.+?), ([\\d.,]+) turns$"),"Yeni rekor: {t1}, $2 tur"],[new RegExp("^New record: (.+?), ([\\d.,]+)$"),"Yeni rekor: {t1}, $2"]);   // record flashes: History and Records
+TR_RX.push([/^Best (\d+) turns?$/,"En iyi $1 tur"],[/^(\d+) turns?$/,"$1 tur"],[/^New record: (.+?) in (\d+) turns?$/,"Yeni rekor: {t1}, $2 tur"],[/^(.+?) will wait for you again in (\d+) days?\.?$/,"$1 seni $2 gün sonra yeniden bekleyecek"],[/^Build: (.+) \((\d+) points?\)$/,"Yapı: {t1} ($2 puan)"]);   // singular forms ("1 turn", "1 day", "1 point")
+TR_RX.unshift([/^Your saved game could not be read, so a new one was started\. The old data was kept in this browser under "(.+?)"\. An earlier autosave can be restored in Settings, under Earlier autosaves$/,"Kayıtlı oyunun okunamadı, bu yüzden yeni bir oyun başladı. Eski veri bu tarayıcıda \"$1\" adıyla saklandı. Ayarlar'da, Önceki otomatik kayıtlar altında daha eski bir otomatik kaydı geri yükleyebilirsin"],[/^Your saved game could not be read, so a new one was started\. The old data was kept in this browser under "(.+?)"$/,"Kayıtlı oyunun okunamadı, bu yüzden yeni bir oyun başladı. Eski veri bu tarayıcıda \"$1\" adıyla saklandı"]);   // the broken-save notice
+TR_RX.unshift([/^1 Strike, 2 Soul Siphon, 3 Bone Ward, 4 to 9 your skills, R your ultimate \(from level (\d+)\), Q and W potions, (.+?) orders \((.+?)\), and \] and \[ to change target\. Tab moves between buttons as usual$/,"1 Vuruş, 2 Ruh Emme, 3 Kemik Kalkanı, 4-9 yeteneklerin, R nihai yeteneğin ($1. seviyeden), Q ve W iksirler, $2 emirler ({t3}), ] ve [ hedef değiştirir. Tab her zamanki gibi düğmeler arasında gezinir"]);   // the battle keys on How to play
+TR_RX.unshift([/^Clear the Throne of Ash to unlock New Game\+ (\d+)\. You start again at level 1 with your titles, your bestiary and one unique, against foes with (\d+)% more HP and attack that pay (\d+)% more XP and gold$/,"Yeni Oyun+ $1 için Throne of Ash kapısını temizle. Unvanların, canavar defterin ve bir eşsiz eşyayla 1. seviyeden yeniden başlarsın; düşmanların canı ve saldırısı %$2 daha fazladır, %$3 daha fazla XP ve altın verirler"],
+ [/^Bosses, Tower wardens, elites and sealed coffers sometimes hold the next page, but page (\d+) waits until you reach level (\d+)\. Secret masters always carry one$/,"Bosslar, Kule muhafızları, seçkinler ve mühürlü sandıklar bazen sonraki sayfayı taşır, ama $1. sayfa $2. seviyeye ulaşmanı bekler. Gizli efendiler her zaman bir tane taşır"],
+ [/^Bosses, Tower wardens, elites and sealed coffers sometimes hold the next page\. Secret masters always carry one$/,"Bosslar, Kule muhafızları, seçkinler ve mühürlü sandıklar bazen sonraki sayfayı taşır. Gizli efendiler her zaman bir tane taşır"]);   // New Game+ lock note and the Lore page note (the generic "Clear the ..." pattern mangled the first)
 [["Once you have cleared a gate, about #% of dawns bring an omen", "Bir kapıyı temizledikten sonra şafakların yaklaşık %#'i bir kehanet getirir"],
  ["It lasts the whole day and touches every gate, the Tower and the Rift, but never a siege or a Trial", "Bütün gün sürer ve her kapıyı, Kuleyi ve Yarığı etkiler, ama asla bir kuşatmayı ya da Sınavı etkilemez"],
  ["Mana (# per point), one army slot per # points, #% raise chance per point, #% minion power per point, and #% less chance per point that a downed minion shatters (never below #%)", "Mana (puan başına #), her # puanda bir ordu yuvası, puan başına %# diriltme şansı, puan başına %# hizmetkâr gücü ve yere düşen bir hizmetkârın parçalanma şansında puan başına %# azalma (asla %#'in altına inmez)"],
@@ -16705,6 +16721,7 @@ TR_RX.unshift([/^(.+)'s spirit drifts into your lantern \((\d+)\/(\d+)\)\.?$/,"$
  ["Wards your most hurt minion for 25% of its max HP.","En yaralı köleni azami canının %25'i kadar siperler."],
  ["Strikes the target for your Strike, wherever it stands.","Hedefi nerede durursa dursun Vuruşun kadar vurur."],
  ["Gives you back 20% of your max mana.","Azami mananın %20'sini geri verir."],
+ ["Strikes the target for your Siphon as shadow.","Hedefe Emmen kadar gölge hasarı vurur."],["Hexes and sunders the target for 2 turns.","Hedefi 2 tur boyunca lanetler ve parçalar."],["is read aloud","yüksek sesle okundu"],
  ["Raises your first fallen minion again at 30% HP.","İlk düşen köleni %30 canla yeniden kaldırır."],
  ["Your army deals 15% more for 2 turns.","Ordun 2 tur boyunca %15 daha fazla vurur."],
  ["Bursts on the target for your Siphon as fire, and 30% of that on every other foe.","Hedefin üstünde Emme'n kadar ateş olarak patlar, bunun %30'u diğer her düşmana."],
@@ -17320,13 +17337,30 @@ const phoneW=()=>typeof innerWidth==='number'&&innerWidth<=600;   // R18: a phon
 const TR_MEMO=new Map();   // R18: trText is a pure function of its text (the tables never change after load), so each text is worked out once
 function trText(s){
   if(!s||!/[A-Za-z]/.test(s)) return s; const hit=TR_MEMO.get(s); if(hit!==undefined) return hit;
-  const v=trText1(s); if(TR_MEMO.size>20000) TR_MEMO.clear(); TR_MEMO.set(s,v); return v;
+  const v=trSuffix(trText1(s)); if(TR_MEMO.size>20000) TR_MEMO.clear(); TR_MEMO.set(s,v); return v;
 }
+// Turkish case endings after a number follow how the number is read: "%20'si" (yirmi), "%30'u" (otuz), "%40'ı" (kırk), never one
+// fixed "'i" from the table. The table writes the ending once; trSuffix re-forms it for the number in front of it.
+const TR_NUM_W=['sıfır','bir','iki','üç','dört','beş','altı','yedi','sekiz','dokuz'], TR_TEN_W=['','on','yirmi','otuz','kırk','elli','altmış','yetmiş','seksen','doksan'];
+function trNumWord(d){ const f=String(d).match(/[.,](\d+)$/), n=f?+f[1]:parseInt(String(d),10);   /* "12.5" is read "on iki virgül beş": its decimals are read last */
+  if(!isFinite(n)) return null; if(n===0) return 'sıfır'; if(n%10) return TR_NUM_W[n%10]; if(n%100) return TR_TEN_W[(n%100)/10]; if(n%1000) return 'yüz'; if(n%1e6) return 'bin'; return 'milyon'; }
+function trEnding(w,suf,pc){   // pc: after a percent the ending is possessive ("yüzde yirmisi"); after a bare number it is a plain case ("yirmiyi", "otuzda")
+  const fam={'i':1,'si':1,'in':1,'nin':1,'ini':1,'sini':1,'ine':1,'sine':1,'inde':1,'sinde':1,'inden':1,'sinden':1,'iyle':1,'siyle':1,'e':1,'ye':1,'yi':1,'de':1,'den':1,'lik':1,'dir':1};
+  let c=suf.replace(/[ıuü]/g,'i').replace(/a/g,'e').replace(/t(?=e)/g,'d').replace(/^d(?=ir$)/,'d'); if(c.startsWith('ti')) c='d'+c.slice(1); if(!fam[c]) return null;
+  c=c.replace(/^s(?=i)/,'').replace(/^n(?=in$)/,'').replace(/^y(?=[ei]$)/,'');
+  const vs=w.match(/[aeıioöuü]/g), lv=vs[vs.length-1], vowelEnd=/[aeıioöuü]$/.test(w), hard=/[çfhkpsştç]$/.test(w);
+  const H={e:'i',i:'i',a:'ı',ı:'ı',o:'u',u:'u',ö:'ü',ü:'ü'}[lv], A=/[eiöü]/.test(lv)?'e':'a', D=hard?'t':'d';
+  const poss=pc?(vowelEnd?'s'+H:H):(vowelEnd?'y'+H:H);   /* the possessive "-(s)I", or a plain accusative "-(y)I" */
+  switch(c){ case 'i': return poss; case 'in': return vowelEnd?'n'+H+'n':H+'n';   /* the genitive reads the same either way */ case 'ini': return poss+'n'+H; case 'ine': return poss+'n'+A; case 'inde': return poss+'nd'+A; case 'inden': return poss+'nd'+A+'n';
+    case 'iyle': return poss+'yl'+A; case 'e': return (vowelEnd?'y':'')+A; case 'de': return D+A; case 'den': return D+A+'n'; case 'lik': return 'l'+H+'k'; case 'dir': return D+H+'r'; }
+  return null; }
+function trSuffix(v){ return typeof v!=='string'||v.indexOf("'")<0?v:v.replace(/(%?)(?<![A-Za-z\d.,])(\d+(?:[.,]\d+)?)'([a-zçğıöşü]+)/g,(m,p,d,suf)=>{ const w=trNumWord(d), e=w&&trEnding(w,suf,!!p); return e?p+d+"'"+e:m; }); }
 function trText1(s){
-  const m=s.match(/^([\s·.,:;+\-−–]*)([\s\S]*?)([\s·.,:;!?\-–]*)$/), pre=m[1], core=m[2], post=m[3]; if(!core) return s;
+  const m=s.match(/^([\s·.,:;+\-−–“]*)([\s\S]*?)([\s·.,:;!?\-–”]*)$/), pre=m[1], core=m[2], post=m[3]; if(!core) return s;
   let v=trCore(core);
   if(v==null&&/\((vanguard|striker|mender|reaper)/.test(core)){ const r2=core.replace(/\((vanguard|striker|mender|reaper)(, gear-bearer)?\)/g,(x,a,b)=>'('+trCore(a)+(b?', '+trCore('gear-bearer'):'')+')'); if(r2!==core) v=r2; }   // creature lists: names stay, roles translate
   if(v==null) for(const [re,rep] of TR_RX){ const g=core.match(re); if(g){ v=rep.replace(/\{t(\d)\}/g,(x,n)=>trText(g[+n]||'')).replace(/\$(\d)/g,(x,n)=>g[+n]||''); break; } }
+  if(v==null){ const i=core.indexOf(': '); if(i>0&&i<40){ const b=core.slice(i+2); let tb=trCore(b); if(tb==null&&b.includes('. ')){ const t=trText(b); if(t!==b) tb=t; } if(tb!=null) v=trText(core.slice(0,i))+': '+tb; } }   // "Label: a sentence the table knows" (rank-3 upgrades): before the comma split cuts the sentence in two
   if(v==null&&core.includes('. ')){ const P=core.split('. '), out=[]; let changed=false;   // sentences: take the longest run of them the table knows, then the next
     for(let i=0;i<P.length;){ let hit=null, j=P.length; for(;j>i;j--){ hit=trCore(P.slice(i,j).join('. ')); if(hit!=null) break; }
       if(hit!=null){ out.push(hit); changed=true; i=j; } else { const t=trText(P[i]); if(t!==P[i]) changed=true; out.push(t); i++; } }
@@ -18549,7 +18583,7 @@ function gateHTML(i){
    +'<div class="badge r'+i+'">'+RANKS[i]+'</div><div class="g-body"><h3>'+D.name+'</h3>'
    +(gateMod(i)?(M=>'<div role="note" class="curse-line" title="Cursed: '+M.name+'. '+M.desc+' '+MOD_REWARD+'"><b class="curse-tag"><i aria-hidden="true">&#9760;</i> '+M.name+'</b> Foes +'+Math.round((CURSE_FOE-1)*100)+'% &middot; gold x'+MOD_GOLD+' &middot; XP +'+Math.round((MOD_XP-1)*100)+'% &middot; gear +'+Math.round((MOD_DROP-1)*100)+'%'+(S.ti&&S.ti.clr&&S.ti.clr[5]&&P.lvl-CURSE_GAP>RK[i].lv?' &middot; Foes Lv '+(P.lvl-CURSE_GAP):'')+'</div>')(MODS[gateMod(i)]):'')
    +rwLineHTML(i)+'<div class="g-stars" role="list" aria-label="Clears by difficulty">'+HEAT.map((x,lv)=>'<span role="listitem" class="g-star h'+lv+(stars[lv]?' on':'')+'" title="'+x.name+(stars[lv]?': cleared':': not cleared yet')+'">'+'<i aria-hidden="true">'+(stars[lv]?'&#9733;':'&#9734;')+'</i> '+x.name+'</span>').join('')
-   +(best?'<span class="g-best" title="Your fastest clear of this gate, day '+best.day+(best.heat?', '+HEAT[best.heat].name:'')+'">Best '+best.t+' turns</span>':'')+'</div>'
+   +(best?'<span class="g-best" title="Your fastest clear of this gate, day '+best.day+(best.heat?', '+HEAT[best.heat].name:'')+'">Best '+best.t+(best.t===1?' turn':' turns')+'</span>':'')+'</div>'
    +'<p>'+D.blurb+'</p>'
    +'<div class="meta">'+(locked?'Opens at level '+R.unlock:'<span class="danger-'+danger.toLowerCase()+'">'+danger+' for you</span>')+' &middot; <span class="rec-lv" title="Most necromancers clear this gate'+(heatOf(i)&&!locked?' on '+HEAT[heatOf(i)].name:'')+' from this hero level">Recommended Lv '+rec+'+</span>'
    +(DIFF.armor[i]?' &middot; '+armorTag(DIFF.armor[i]):'')+' &middot; '+resTag(GATE_RES[i],GATE_HITS[i])+' &middot; Boss: <b>'+(met?D.boss[0]:'???')+'</b>'
@@ -18754,7 +18788,7 @@ function skillsHTML(){
 function buildLineHTML(){   // the build summary on the Status panel: leaning path, signature, slotted runes (game-builds.js)
   const P=S.player, k=Object.keys(PATHS), best=Math.max(...k.map(pathPts)); if(best<=0) return ''; const p=k.filter(x=>pathPts(x)===best), lean=p.includes(P.capPath)?P.capPath:p[0], sp=sgnPath();
   const rn=Object.values(P.runes||{}).filter(id=>RUNES[id]).map(id=>RUNES[id].name);
-  return '<p class="u-sub"><span>Build: '+PATHS[lean].name+' ('+best+' points)</span>'+(sp?' &middot; <span>Signature: '+SGN[sp].name+'</span>':'')+(rn.length?' &middot; <span>Runes:</span> '+rn.map(n=>'<span>'+n+'</span>').join(', '):'')+'</p>'; }
+  return '<p class="u-sub"><span>Build: '+PATHS[lean].name+' ('+best+(best===1?' point)':' points)')+'</span>'+(sp?' &middot; <span>Signature: '+SGN[sp].name+'</span>':'')+(rn.length?' &middot; <span>Runes:</span> '+rn.map(n=>'<span>'+n+'</span>').join(', '):'')+'</p>'; }
 function sgnHTML(){   // the signature card on the Skills tab (game-builds.js)
   const P=S.player, p=sgnPath(); let h='<p class="group-h">Signature'+(P.lvl<SGN_LV?' &middot; opens at level '+SGN_LV:'')+'</p>';
   if(!p) return h+'<p class="q-note">'+(P.lvl<SGN_LV?'At level '+SGN_LV+' the path with the most skill points (at least '+CAP_MIN+') gives its signature: one active, '+SGN_COST+' mana, once a room.':'Spend at least '+CAP_MIN+' points in one path to gain its signature.')+'</p>';
@@ -18917,8 +18951,8 @@ function recordsHTML(){
    +row('Longest win streak',on(Rc.streak)+(S.life&&S.life.stk?' <span class="dim">&middot; now '+n(S.life.stk)+'</span>':''))+row('Most damage taken and survived in one run',on(Rc.taken))
    +row('Highest minion level',on(Rc.mlv))+row('Most traits on a fused minion',on(Rc.ftr))+row('Most gold held at once',on(Rc.held))+'</div>'
    +'<p class="group-h">Fastest climbs and dives</p><p class="q-note">The Tower: fewest turns for ten floors in a row in one climb. The Rift: fewest turns to clear a dive, for each band of '+RIFT_BAND+' depths (a dive at depth 12 counts for 10 and deeper).</p><div class="items">'
-   +row('Hell Tower, '+TW_SPLIT+' floors',Rc.tw10?'<b>'+Rc.tw10.v+' turns</b> <span class="dim">&middot; day '+Rc.tw10.day+'</span>':'<span class="dim">not yet</span>')
-   +(()=>{ const F=Rc.riftF||{}, ks=Object.keys(F).map(Number).filter(m=>m>0).sort((a,b)=>a-b); return ks.length?ks.map(m=>row('The Rift, depth '+m+'&ndash;'+(m+RIFT_BAND-1),'<b>'+F[m].t+' turns</b> <span class="dim">&middot; depth '+F[m].d+' &middot; day '+F[m].day+'</span>')).join(''):row('The Rift','<span class="dim">not yet</span>'); })()+'</div>'
+   +row('Hell Tower, '+TW_SPLIT+' floors',Rc.tw10?'<b>'+Rc.tw10.v+(Rc.tw10.v===1?' turn':' turns')+'</b> <span class="dim">&middot; day '+Rc.tw10.day+'</span>':'<span class="dim">not yet</span>')
+   +(()=>{ const F=Rc.riftF||{}, ks=Object.keys(F).map(Number).filter(m=>m>0).sort((a,b)=>a-b); return ks.length?ks.map(m=>row('The Rift, depth '+m+'&ndash;'+(m+RIFT_BAND-1),'<b>'+F[m].t+(F[m].t===1?' turn':' turns')+'</b> <span class="dim">&middot; depth '+F[m].d+' &middot; day '+F[m].day+'</span>')).join(''):row('The Rift','<span class="dim">not yet</span>'); })()+'</div>'
    +'<p class="group-h">Fastest clears</p><p class="q-note">Fewest turns from the first room to the fallen boss, on any difficulty.</p><div class="items">'
    +DUNGEONS.map((D,i)=>{ const o=Rc.fast&&Rc.fast[i]; return row(D.name,o?'<b>'+o.t+' turns</b> <span class="dim">&middot; day '+o.day+(o.heat&&HEAT[o.heat]?' &middot; '+HEAT[o.heat].name:'')+'</span>':'<span class="dim">not yet</span>'); }).join('')+'</div>';
   const sl=SECRET.map((B,i)=>({B,i})).filter(x=>Rc.sec&&Rc.sec[x.i]);
@@ -19997,9 +20031,9 @@ function mapPlanHTML(){   // today's watches and steps as pips
 }
 function mapSVG(){
   const pos=mapPos(), sel=ui.vsel&&VALLEY_NODES[ui.vsel]?ui.vsel:pos, N=VALLEY_NODES, seen=id=>mapSeen(id);
-  let h='<svg class="vmap" viewBox="0 0 100 84" role="img" aria-label="Map of the valley"><defs><radialGradient id="vlm" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#3a3024"/><stop offset="1" stop-color="#17120d"/></radialGradient>'
-    +'<filter id="vsm"><feGaussianBlur stdDeviation="1.4"/></filter></defs><rect width="100" height="84" rx="2" fill="url(#vlm)"/>'
-    +'<path class="v-river" d="M100 44C88 46 80 52 70 56S52 68 24 84" fill="none" stroke="#2e3a36" stroke-width="2.4" opacity=".7"/>'
+  let h='<svg class="vmap" viewBox="0 0 100 88" role="img" aria-label="Map of the valley"><defs><radialGradient id="vlm" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#3a3024"/><stop offset="1" stop-color="#17120d"/></radialGradient>'
+    +'<filter id="vsm"><feGaussianBlur stdDeviation="1.4"/></filter></defs><rect width="100" height="88" rx="2" fill="url(#vlm)"/>'
+    +'<path class="v-river" d="M100 44C88 46 80 52 70 56S50 70 20 88" fill="none" stroke="#2e3a36" stroke-width="2.4" opacity=".7"/>'
     +'<path class="v-hills" d="M0 14C10 8 18 12 26 7S44 4 50 2M62 4C70 8 82 5 100 10" fill="none" stroke="#4a3d2c" stroke-width="1.2" opacity=".8"/>';
   for(const [p,q,n] of VALLEY_ROADS){ const a=N[p], b=N[q], both=seen(p)&&seen(q); if(!seen(p)&&!seen(q)) continue;
     h+='<line class="v-road'+(both?'':' faint')+'" x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'"/>'+(both?'<text class="v-steps" x="'+((a.x+b.x)/2)+'" y="'+((a.y+b.y)/2-.8)+'">'+n+'</text>':''); }
@@ -20977,7 +21011,7 @@ function titleHTML(){
 const PAINTED={};   // the HTML last written for each part of the page: a part whose HTML is unchanged keeps its DOM (no re-parse, no style recalculation)
 function paintApp(hdr,mainH,rail,tail){   // rail: one HTML string per side panel, each a single element
   const P=PAINTED, top=app.firstElementChild, m=top&&app.querySelector('.main'), r=top&&app.querySelector('.rail'), tr=el=>{ try{ trDom(el); }catch(e){} };
-  if(top&&top===P.top&&m&&r&&P.lang===VIEW.lang&&P.tail===tail){   // the same page shell as last time: replace only what changed
+  if(top&&top===P.top&&P.hdr&&hdr&&m&&r&&P.lang===VIEW.lang&&P.tail===tail){   /* both shells have a header: the title screen paints none, so leaving it repaints everything */   // the same page shell as last time: replace only what changed
     if(P.hdr!==hdr){ top.outerHTML=hdr; tr(app.firstElementChild); }
     if(P.main!==mainH||ui.shake){ m.innerHTML=mainH; tr(m); }   // a shake replays its animation on fresh nodes
     const old=P.rail||[], kids=r.children;

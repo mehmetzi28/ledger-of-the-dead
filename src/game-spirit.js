@@ -172,6 +172,8 @@ const SPELL={
   thorns:{d:'This turn, blows on you reflect 30% back.'},
   frenzy:{d:'Your army deals 20% more for 2 turns.'},
   banner:{d:'Your army deals 10% more for 3 turns.'},
+  unwritten:{d:'Strikes the target for your Siphon as shadow.'},   /* the abbey's two kits (game-abbey.js): their spirits had no spell, and slotting one broke the Market */
+  recite:{d:'Hexes and sunders the target for 2 turns.'},
   B:{d:'The boss\'s echo strikes the target for twice your Siphon as shadow.'}
 };
 const spellKit=k=>{ const p=spiritParse(k); return !p?null:spiritBoss(p.n)?'B':KIT_OF[p.n]||null; };
@@ -197,6 +199,8 @@ function castSpell(i){
   else if(K==='purify'){ allies().forEach(clearDots); m='your side is cleansed'; }
   else if(K==='burrow'){ if(!t||t.boss) return false; t.stun=Math.max(t.stun||0,1); m=t.name+' is held'; }
   else if(K==='thorns'){ r.spTh=r.turn; m='thorns rise around you'; }
+  else if(K==='unwritten'){ if(!t) return false; const d=hit(pSiph()); hurtFoe(t,d,'shad'); m=t.name+' takes '+d; }
+  else if(K==='recite'){ if(!t) return false; addSt(t,'hexed',2); addSt(t,'sundered',2); m=t.name+' is read aloud'; }
   else if(K==='B'){ if(!t) return false; const d=hit(pSiph()*2); hurtFoe(t,d,'shad'); m=t.name+' takes '+d; }
   S.spells=L.filter((x,j)=>j!==i); if(!S.spells.length) delete S.spells; r.spU=1; tally('spells');
   log('Spirit spell: '+nm+'\'s spirit is spent, '+m+'.','ok'); fxe('ward',P); checkDeaths(); if(S.mode==='battle'&&!liveFoes().length) roomWon(); return true;
@@ -204,7 +208,7 @@ function castSpell(i){
 const spellDr=a=>SPIRIT_ON&&S.run&&S.run.spSt===S.run.turn?SPELL_STANCE:1;   // soDr: a Bulwark spirit's turn
 const spellThorn=()=>SPIRIT_ON&&S.run&&S.run.spTh===S.run.turn?SPELL_THORN:0;
 // ----- wisps
-const WISP_OF={pack:'mpow',frenzy:'mpow',banner:'mpow',ambush:'mpow',bomb:'mpow',skirm:'mpow',marker:'mpow',burrow:'mpow',sapper:'mpow',shield:'drp',stance:'drp',thorns:'drp',purify:'drp',hexer:'drp',thief:'manap',call:'raise'};
+const WISP_OF={pack:'mpow',frenzy:'mpow',banner:'mpow',ambush:'mpow',bomb:'mpow',skirm:'mpow',marker:'mpow',burrow:'mpow',sapper:'mpow',shield:'drp',stance:'drp',thorns:'drp',purify:'drp',hexer:'drp',thief:'manap',call:'raise',unwritten:'mpow',recite:'drp'};   /* the abbey kits read "undefined" on the wisp button */
 const WISP_TXT={mpow:'+1% minion power',drp:'1% less damage taken',manap:'+1% max mana',raise:'+1% raise chance'};
 const wispN=()=>Object.values(S.wisps||{}).reduce((a,b)=>a+(b|0),0);
 const wispB=k=>{ if(!SPIRIT_ON||!S||!S.wisps) return 0; let n=0; for(const K in S.wisps) if(WISP_OF[K]===k) n+=S.wisps[K]|0; return n; };

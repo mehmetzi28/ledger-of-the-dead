@@ -37,7 +37,7 @@ test('Minions: evolve at +5, +10, +18 and +28 levels, each stage with its own bu
 test('Minions: evolving through XP or the Bone Altar works too',()=>{ setLvl(30); const m=mkMinion({lvl:1}); minionXp(m,1e5); eq(m.stage,4); const k=mkMinion({lvl:1}); S.gold=1e6; for(let i=0;i<5;i++) empower(k.uid); eq(k.stage,1); });
 test('Minions: names read naturally',()=>{
   eq(mName({name:'The Rat King',stage:2}),'The Elder Rat King'); eq(mName({name:'Crypt Ghoul',stage:1}),'Greater Crypt Ghoul'); eq(mName({name:'Imp'}),'Imp');
-  eq(withArticle('Elder Imp'),'an Elder Imp'); eq(withArticle('Greater Imp'),'a Greater Imp'); eq(withArticle('The Elder Rat King'),'The Elder Rat King'); eq(theName('Imp'),'the Imp'); eq(theName('The Rat King'),'The Rat King');
+  eq(withArticle('Elder Imp'),'an Elder Imp'); eq(withArticle('Greater Imp'),'a Greater Imp'); eq(withArticle('The Elder Rat King'),'The Elder Rat King'); eq(theName('Imp'),'the Imp'); eq(theName('The Rat King'),'the Rat King');
 });
 test('Minions: releasing returns gear; trait rolls never repeat',()=>{
   const m=mkMinion({armed:true,eq:{weapon:{u:++S.uid,id:'0-wa'},armor:{u:++S.uid,id:'0-aa'},relic:null}}); release(m.uid); eq(S.army.length,0); eq(S.inv.length,2);

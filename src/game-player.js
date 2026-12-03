@@ -252,7 +252,8 @@ function loadGame(){
     try{ localStorage.setItem(SAVE_KEY+'-broken',raw); }catch(e){}   // never throw an unreadable save away
   }
   newGame();
-  if(raw) notify('Your saved game could not be read, so a new one was started. The old data was kept in this browser under "'+SAVE_KEY+'-broken".','bad');
+  if(raw){ let bak=false; try{ bak=!!localStorage.getItem(bakKey(1)); }catch(e){}
+    notify('Your saved game could not be read, so a new one was started. The old data was kept in this browser under "'+SAVE_KEY+'-broken".'+(bak?' An earlier autosave can be restored in Settings, under Earlier autosaves.':''),'bad'); }   /* point at the way back */
 }
 
 // ===== TITLES =====

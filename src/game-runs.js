@@ -232,7 +232,7 @@ function act(kind){
   sfx(kind==='strike'?'strike':kind==='guard'?'guard':kind.startsWith('pot:')?'heal':'skill');
   hungerAct();   /* the Last Entry counts your actions (game-abbey.js) */
   checkDeaths();
-  if(!liveFoes().length){ roomWon(); return; }
+  if(!liveFoes().length){ r.tt=(r.tt||0)+1; roomWon(); return; }   // the winning turn counts for the fastest-clear record too
   // minions act
   for(const m of S.army){
     if(m.hp<=0) continue;
@@ -258,7 +258,7 @@ function act(kind){
     checkDeaths();
   }
   r.focus=false; r.execute=false; HITTER=null;   // these orders last one minion phase
-  if(!liveFoes().length){ roomWon(); return; }
+  if(!liveFoes().length){ r.tt=(r.tt||0)+1; roomWon(); return; }
   // foes act
   checkPhase(); bossRoomTurn();
   const hpBefore=P.hp;
@@ -292,10 +292,10 @@ function act(kind){
     if(P.hp<=0&&playerFalls()) return;
   }
   hasteStrikes(); requiemStrikes(); if(P.hp<=0&&playerFalls()) return;   /* Requiem (game-builds.js) */
-  checkDeaths(); if(!liveFoes().length){ roomWon(); return; }
+  checkDeaths(); if(!liveFoes().length){ r.tt=(r.tt||0)+1; roomWon(); return; }
   tickDots(); if(P.hp<=0&&playerFalls()) return;
   if(P.hp<hpBefore){ sfx('hurt'); if(hpBefore-P.hp>=pMax()*.2) ui.shake=true; }   // a heavy turn shakes the screen
-  checkDeaths(); if(!liveFoes().length){ roomWon(); return; }
+  checkDeaths(); if(!liveFoes().length){ r.tt=(r.tt||0)+1; roomWon(); return; }
   tjTurn(r); r.turn++; if(!hasRunMod('drought')){ let g=1+G('regen')+sk('soulwell')+(hasMod('deathless','a')?DEEP_REGEN:0); g=rbLungs(sigRegen(g)); if(omen()==='soulstorm'){ r.mf=(r.mf||0)+g*STORM_REGEN; const x=Math.floor(r.mf); r.mf-=x; g+=x; } g=wxRegen(r,g); P.mana=Math.min(pMana(),P.mana+g); } skillTick(); wxStorm(r);   /* Heat, Storm (game-wx.js) */   // Soul Storm: +20%, the fractions carried
   echoTurn(); mfTurn(); bossEndTurn(); hfTurn();   /* Undone shieldbearers (game-kits.js), boss hazards (game-boss-kits.js) */
   if(!liveFoes().length){ checkDeaths(); if(S.mode==='battle'&&!liveFoes().length){ roomWon(); return; } }   /* a Bomber echo dragged under by a boss hazard can burst the last foes */
