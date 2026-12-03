@@ -116,7 +116,7 @@ function weekCells(){
     if(WX_ON&&seasonDay(d)===FEST_DAY) ic.push('fest');
     if(d>1&&(d-1)%7===0) ic.push('trial');
     if(d===bdWeekEnd()&&boardList().some(c=>(c.src==='market'||c.src.startsWith('vil:'))&&bdOpen(c))) ic.push('lapse');
-    if(cryptOpen()&&S.crypt&&bl('bell')>=2&&d===Math.max(S.day,S.crypt.next)) ic.push('crypt');
+    if(cryptOpen()&&S.crypt&&(bl('bell')>=2&&d===Math.max(S.day,S.crypt.next)||wxK('crypt','seen')&&d===S.day&&S.crypt.next<=S.day)) ic.push('crypt');   /* snow: tonight's tracks (game-wx.js) */
     out.push({d,s:WX_ON?seasonOf(d).id:'',ic:ic.filter(Boolean),wx:d===S.day+1&&wxSeen()?wxOf(d):null}); }
   return out;
 }

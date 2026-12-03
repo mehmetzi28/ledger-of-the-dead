@@ -51,7 +51,7 @@ function brewIt(id){   // spends the parts (cheapest first) or spare hearts (low
   const PT=B.hearts?null:granary(B); faithUsed(B.hearts||Object.values(PT).reduce((a,n)=>a+n,0));   /* Ulm's deed (game-pantheon.js) */
   if(B.hearts){ let need=B.hearts; for(const [k,n] of spareHearts()){ const t=Math.min(n,need); S.trophies[k]-=t; need-=t; if(!S.trophies[k]) delete S.trophies[k]; if(!need) break; } }
   else for(const r of Object.keys(PT)){ let need=PT[r]; for(const k of partKeys(r,B.g)){ const t=Math.min(S.trophies[k],need); S.trophies[k]-=t; need-=t; if(!S.trophies[k]) delete S.trophies[k]; if(!need) break; } }
-  const n=brewTwice()?2:1;   /* the Distillery (game-town2.js) */
+  let n=brewTwice()?2:1;   /* the Distillery (game-town2.js) */ if(wxK('brew','dose')&&S.wxb!==weekOf(S.day)){ S.wxb=weekOf(S.day); n++; tally('wxBrew'); }   /* the Harvest: a dose more, once a week (game-wx.js) */
   if(B.belt) S.belt[B.belt]=Math.min(beltMax(),(S.belt[B.belt]||0)+n); else { S.stash=S.stash||{}; S.stash[id]=Math.min(BREW_STASH,stashN(id)+n); }
   tally('brewed'); tally('brewG',brewGold(id)); sfx('heal'); return true;
 }

@@ -56,7 +56,7 @@ function nemDoor(r,out){   // rollDoors: the sigil door, once a run, in a gate a
 }
 function nemKit2(n,di){ const own=KIT_OF[n.base], ks=[...new Set(DUNGEONS[di].mobs.map(m=>KIT_OF[m[0]]).filter(k=>k&&k!==own))]; return ks.length?ks[n.id%ks.length]:null; }
 function nemFoe(n,di,lvl){
-  const row=DUNGEONS[di].mobs.find(m=>m[0]===n.base)||DUNGEONS[di].mobs[0], lv=lvl+nemUp(n), s=mobStats(di,lv,row[2],row[3],false,true);
+  const row=DUNGEONS[di].mobs.find(m=>m[0]===n.base)||DUNGEONS[di].mobs[0], lv=lvl+nemUp(n)+wxK('nem','lvl',0),   /* blood rain (game-wx.js) */ s=mobStats(di,lv,row[2],row[3],false,true);
   const e={id:'e'+(++S.uid),name:n.name,base:row[0],role:row[1],rankI:di,lvl:lv,hf:row[2],af:row[3],boss:false,elite:true,maxHp:s.hp,hp:s.hp,atk:s.atk,dead:false,nem:n.id};
   if(n.tr&&TRAITS[n.tr]) e.traits=[n.tr]; if((n.k|0)>=NEM_KIT2){ const k2=nemKit2(n,di); if(k2) e.kit2=k2; } if(n.arch) e.arch=1; if(n.ch) e.stun=1;   /* challenged in the Pit: it loses its first action (game-spokes.js) */
   return e;
@@ -77,7 +77,7 @@ function nemSlain(e,r){   // checkDeaths, after the kill's loot: trophies, the b
   spkSlain(n,undefined,r);   /* the villages it preyed on, the headstones' place (game-spokes.js) */ stAvenged(n,HITTER);   /* the blow's story, the victims' lines (game-story.js) */
   log(n.name+' falls. '+n.v.map(v=>v.n).join(', ')+(n.v.length>1?' are':' is')+' avenged.','story'); moment(n.name+' is avenged','gold');
 }
-const nemRaise=c=>c&&c.avg?NEM_RAISE:0;   // raiseChance
+const nemRaise=c=>c&&c.avg?NEM_RAISE+wxK('nem','rise',0):0;   /* blood rain: +15 (game-wx.js) */   // raiseChance
 const nemTrait=c=>c&&c.avg&&TRAITS[c.avg]?c.avg:null;   // the raise: the stolen trait comes home in place of the condition's or a random one
 function nemFix(g){   // normalizeSave: S.nem only when the save has it
   if(!('nem' in g)) return;

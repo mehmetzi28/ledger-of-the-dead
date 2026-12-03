@@ -56,8 +56,8 @@ function crRetype(i,t){ const C=crSt(), R=C.rooms[i|0]; if(!cryptOpen()||S.mode!
 function crPost(uid,i){ const C=crSt(), m=(S.reserve||[]).find(x=>x.uid===uid); if(!cryptOpen()||S.mode!=='town'||!crPostable(m)) return false;
   if(i==null||i<0){ delete m.post; return true; } i=i|0; if(!C.rooms[i]||crPosts(i).filter(x=>x!==m).length>=CR_POST) return false; m.post=i; return true; }
 function crTrapWhy(i,k){ const C=crGet(), R=C.rooms[i|0], T=CR_TRAP[k]; if(!cryptOpen()) return 'Needs the Crypt.'; if(S.mode!=='town') return 'Only in town.'; if(!R||!T) return 'No such trap.'; if(R.tr.length>=CR_TRAPS) return 'Two traps a room.';
-  if(R.tr.includes(k)) return 'Already set here.'; if(S.gold<T.g) return 'Needs '+T.g+' gold.'; if(T.d&&(S.dust||0)<T.d) return 'Needs '+T.d+' bone dust.'; return ''; }
-function crTrap(i,k){ if(crTrapWhy(i,k)) return false; const T=CR_TRAP[k]; S.gold-=T.g; if(T.d) S.dust-=T.d; crSt().rooms[i|0].tr.push(k); tally('cryptTraps'); if(k==='mirror') tally('crMirror'); return true; }
+  if(R.tr.includes(k)) return 'Already set here.'; if(S.gold<crTrapG(T)) return 'Needs '+crTrapG(T)+' gold.'; if(T.d&&(S.dust||0)<T.d) return 'Needs '+T.d+' bone dust.'; return ''; }
+function crTrap(i,k){ if(crTrapWhy(i,k)) return false; const T=CR_TRAP[k]; S.gold-=crTrapG(T); if(T.d) S.dust-=T.d; crSt().rooms[i|0].tr.push(k); tally('cryptTraps'); if(k==='mirror') tally('crMirror'); return true; }
 function crUntrap(i,k){ const R=crSt().rooms[i|0]; if(!R||S.mode!=='town') return false; const j=R.tr.indexOf(k); if(j<0) return false; R.tr.splice(j,1); return true; }
 function crShare(v){ if(!CR_SHARES.includes(+v)||S.mode!=='town') return false; crSt().share=+v; return true; }
 function crDefault(){   // the default layout: rooms you can afford, posts by role, spikes and gas
@@ -73,7 +73,8 @@ function crBandsOpen(){ const C=crGet(), L=['robbers']; if(C.rooms.length>=3) L.
   if(siegeOpen()&&siegeTier()>=2) L.push('templars'); if((S.rival&&S.rival.arc&&(S.rival.arc.ch|0)>=2&&!S.rival.arc.end)||succThieves()) L.push('thieves');   /* the Successor's thieves (game-after.js) */
   if(S.gold>=CR_DELVER_G&&dreadBand().id!=='terror') L.push('delvers'); if(spkVbOpen(S.day)) L.push('village');   /* a village that fears you (game-spokes.js) */ return L; }   // Terror: nobody dares delve
 function crBand(day){ const L=crBandsOpen(); if(L.includes('delvers')&&dayHash(day,0xde1)%3===0) return 'delvers'; return L[dayHash(day,0xba4)%L.length]; }
-const crGap=()=>{ const b=dreadBand().id; return b==='afraid'||b==='terror'?[4,6]:CR_GAP; };
+const crGap=()=>{ const b=dreadBand().id, g=b==='afraid'||b==='terror'?[4,6]:CR_GAP, x=wxK('crypt','gap',0); return x?g.map(v=>Math.max(1,v+x)):g; };   /* Thaw: a day sooner (game-wx.js) */
+const crTrapG=T=>Math.round(T.g*wxK('crypt','trap',1));   /* Thaw: traps 20% cheaper (game-wx.js) */
 const crTonight=()=>cryptOpen()&&!!S.crypt&&S.day>=S.crypt.next;
 function crParty(band,day){   // the intruders, fresh: stats at your gate's rank and your level
   const B=CR_BAND[band], rk=topGate(), lv=S.player.lvl, nm=band==='delvers'?CR_DELVERS.slice():null;
@@ -84,7 +85,7 @@ function crParty(band,day){   // the intruders, fresh: stats at your gate's rank
 // ----- the night
 function crSim(rooms,party,watch,seed){   // room by room; returns {won (you held), lines, fallen (intruders), out (your posts that fell), room (where it ended)}
   const rnd=trialRng(seed,9), lines=[], out=[], fallen=[], ks={}, shrineK=typeof SPIRIT_ON!=='undefined'&&SPIRIT_ON?Math.min(CR_SHRINE_MAX,new Set(Object.keys(S.spirits||{}).filter(k=>S.spirits[k]>0).map(k=>k.split('|')[0])).size):0;
-  const alive=()=>party.filter(u=>u.hp>0&&!u.gone); let ri=0; const broke=[];
+  const alive=()=>party.filter(u=>u.hp>0&&!u.gone); let ri=0; const broke=[], W=wxRule('crypt')||{}, tK=W.trapK||1;   /* fog and rain on the crypt (game-wx.js) */
   for(;ri<rooms.length&&alive().length;ri++){
     const R=rooms[ri], RN=CR_ROOM[R.t].name; party.forEach(u=>{ delete u.gone; delete u.root; delete u.pois; delete u.mir; });
     const posts=R.posts.map((m,j)=>{ const fk=stFamK(R.posts,m); let hp=m.maxHp*(R.t==='hall'?1+CR_HALL:1)*fk, atk=m.atk*fk;   /* a family guards its tomb (game-story.js) */ if(R.t==='works'&&m.cons){ hp*=1+CR_WORKS; atk*=1+CR_WORKS; } return {n:m.nick,uid:m.uid,role:m.role,hp:Math.round(hp),maxHp:Math.round(hp),atk:Math.round(atk),side:'p',j}; });
@@ -93,8 +94,8 @@ function crSim(rooms,party,watch,seed){   // room by room; returns {won (you hel
     // traps, unless a lockbreaker disarms the first
     let traps=R.tr.slice(); const lk=alive().find(u=>u.lock); if(lk&&traps.length){ const k=traps.shift(); lines.push([ri,lk.n+' disarms the '+CR_TRAP[k].name+'.']); }
     for(const k of traps){ const A=alive(); if(!A.length) break; const big=A.slice().sort((a,b)=>b.atk*2+b.hp/4-(a.atk*2+a.hp/4))[0];
-      if(k==='spikes'){ const d=Math.round(A[0].maxHp*.15); A[0].hp=Math.max(0,A[0].hp-d); lines.push([ri,'The '+CR_TRAP[k].name+' takes '+A[0].n+' for '+d+'.']); }
-      else if(k==='ceiling'){ A.forEach(u=>{ u.hp=Math.max(0,u.hp-Math.round(u.maxHp*.25)); }); broke.push([ri,k]); lines.push([ri,'The ceiling comes down on them.']); }
+      if(k==='spikes'){ const d=Math.round(A[0].maxHp*.15*tK); A[0].hp=Math.max(0,A[0].hp-d); lines.push([ri,'The '+CR_TRAP[k].name+' takes '+A[0].n+' for '+d+'.']); }
+      else if(k==='ceiling'){ A.forEach(u=>{ u.hp=Math.max(0,u.hp-Math.round(u.maxHp*.25*tK)); }); broke.push([ri,k]); lines.push([ri,'The ceiling comes down on them.']); }
       else if(k==='gas'){ A.forEach(u=>{ u.pois=3; }); lines.push([ri,'Grave-gas fills the room.']); }
       else if(k==='snare'){ big.root=2; lines.push([ri,'A bone snare roots '+big.n+'.']); }
       else if(k==='mirror'){ big.mir=1; lines.push([ri,'The Mirror of Names turns '+big.n+' against its own.']); }
@@ -109,6 +110,7 @@ function crSim(rooms,party,watch,seed){   // room by room; returns {won (you hel
       if(R.t==='maze') for(const u of F){ if(rnd()<CR_LOST){ u.gone=1; u.hp=Math.max(1,u.hp-Math.round(u.maxHp*.1)); lines.push([ri,u.n+' gets lost in the maze.']); } }
       const order=vault?posts.concat(party):party.concat(posts);
       for(const a of order){ if(a.hp<=0||a.gone) continue; const foeSide=a.side==='p'?'f':'p';
+        if(turn===1&&((W.blind&&!vault&&a.side==='p'&&!a.hero)||(W.flood&&vault&&a.side==='f'))) continue;   /* fog: the posts don't see them come; rain: the flooded vault holds them */
         let T=foeSide==='f'?alive():posts.filter(u=>u.hp>0); if(foeSide==='f'&&stair) T=T.slice(0,1); if(a.side==='f'&&a.mir&&turn===1){ T=alive().filter(u=>u!==a); }
         if(!T.length) continue; if(a.root>0){ a.root--; continue; }
         if(a.role==='mender'){ const own=(a.side==='p'?posts:alive()).filter(u=>u.hp>0), w=own.sort((x,y)=>x.hp/x.maxHp-y.hp/y.maxHp)[0]; if(w&&w.hp<w.maxHp*.8){ w.hp=Math.min(w.maxHp,w.hp+Math.round(a.atk*.9)); continue; } }
@@ -134,6 +136,7 @@ function cryptNight(){   // endDay, on a night with no siege: the band comes if 
   for(const uid of res.out){ const m=(S.reserve||[]).find(x=>x.uid===uid); if(m) m.crOut=day+1; }
   { const top=Math.max(1,...S.army.filter(m=>!m.thrall).map(m=>m.lvl)); for(const m of S.reserve||[]) if(rooms.some(R=>R.posts.some(x=>x.uid===m.uid))&&m.lvl<top) minionXp(m,Math.round(mneed(m.lvl)*CR_XP)); }   /* the posts learn, never past the army's top */
   if(C.watch===day) tally('crWatch'); stCryptNight(res,rooms,band);   /* the posts' kills and stories (game-story.js) */
+  if(WX_ON){ tally('crWx_'+wxNow()); if(res.won) tally('crWxW_'+wxNow()); }   /* R42: the bots' crypt by weather */
   if(res.won) crRepelled(C,L,band,res); else crRobbed(C,L,band,res);
   C.log=[L].concat(C.log||[]).slice(0,CR_LOG); C.n=(C.n|0)+1; delete C.watch;
   const g=crGap(); C.next=day+1+g[0]+dayHash(day,0x6a9)%(g[1]-g[0]+1); if(siegeOpen()&&sg().next===C.next) C.next++;   /* never on a siege night */

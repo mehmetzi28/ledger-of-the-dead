@@ -366,7 +366,7 @@ function sendRaid(cu,di,uids,t,nights){   // order an expedition for tonight: no
   t=t||{k:'gate',di}; di=t.di; if(S.mode!=='town') return false; const P=raidPool(), c=P.find(m=>m.uid===cu); if(!isCommander(c)||!tValid(t)||inOrder(c)) return false;
   nights=expNights(t.k).includes(nights)?nights:expNights(t.k)[0];
   const fol=[...new Set(uids||[])].map(u=>P.find(m=>m.uid===u&&m!==c)); if(fol.some(m=>!m||inOrder(m))||!fol.length||fol.length>squadMax(c)-1) return false;   // a Commander never marches alone
-  const o={di,day:S.day,cu:c.uid,uids:fol.map(m=>m.uid),t,nights}; bannerTake(o); S.raidOrders=raidOrders().concat([o]); tally('raidsSent'); sfx('raise'); return true;
+  nights+=wxK('exp','night',0);   /* snow: a night longer (game-wx.js) */ const o={di,day:S.day,cu:c.uid,uids:fol.map(m=>m.uid),t,nights}; bannerTake(o); S.raidOrders=raidOrders().concat([o]); tally('raidsSent'); sfx('raise'); return true;
 }
 function recallRaid(i){ if(S.mode!=='town'||!S.raidOrders||!S.raidOrders[i]) return false; S.raidOrders.splice(i,1); return true; }   // cancel tonight's order: free, any time before nightfall
 function marchRaids(){   // nightfall: every standing order marches with the squad as it now is

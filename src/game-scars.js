@@ -47,7 +47,7 @@ const scarsL=()=>(SCAR_ON&&S&&S.player&&Array.isArray(S.player.scars))?S.player.
 function scarHere(p){ if(!p) return true; const r=S&&S.run; if(!r) return false;
   if(p==='siege') return !!r.siege; if(p==='tw') return !!r.tw; if(p==='rift') return !!r.rift;
   return p[0]==='g'&&!r.siege&&!r.tw&&!r.rift&&!r.sv&&!r.trial&&(r.di|0)===+p.slice(1); }
-const scarSide=(s,side)=>{ const D=SCARS[s.k]; if(!D||(side==='bane'&&s.rit)) return []; const m=s.deep?SCAR_DEEP:1;
+const scarSide=(s,side)=>{ const D=SCARS[s.k]; if(!D||(side==='bane'&&s.rit)) return []; const m=(s.deep?SCAR_DEEP:1)*wxK('scars','k',1);   /* rain: old wounds ache (game-wx.js) */
   return D[side].map(([k,v,p])=>{ let x=v*m; if(side==='bane'&&k==='drp'&&typeof formIs==='function'&&formIs('colossus')) x=Math.abs(x); return [k,k==='slot'||k==='dotT'||k==='sk1'?Math.round(x):x,p]; }); };   // the Bone Colossus turns armor banes into boons
 function scarV(k){   // the sum of one effect over your scars, where you stand now
   if(!SCAR_ON||!S||!S.player) return 0; let v=0;
@@ -94,7 +94,7 @@ function scarLine(s,side){ const L=scarSide(Object.assign({deep:0,rit:0},s),side
 function scarReplace(i){ const P=S.player, p=P&&P.scarP; if(!SCAR_ON||!p||S.mode==='battle') return false; i=i|0; if(!P.scars[i]) return false; P.scars[i]={k:p.k,deep:0,rit:0,day:p.day}; delete P.scarP; tally('scars'); P.hp=Math.min(P.hp,pMax()); P.mana=Math.min(P.mana,pMana()); return true; }
 function scarFade(){ const P=S.player; if(!P||!P.scarP||S.mode==='battle') return false; delete P.scarP; return true; }
 // ----- the Temple heals, the Apothecary deepens, a heart ritualizes
-const scarHealG=()=>Math.round(SCAR_HEAL_G*S.player.lvl*(faithRank('hon')>=3?.5:1));   // Morrow's mercy: half
+const scarHealG=()=>Math.round(SCAR_HEAL_G*S.player.lvl*(faithRank('hon')>=3?.5:1)*wxK('scars','heal',1));   /* Planting Day (game-wx.js) */   // Morrow's mercy: half
 function scarHealWhy(i){ const s=scarsL()[i|0]; if(!s) return 'No such scar.'; if(S.mode!=='town') return 'Only in town.';
   if(!(bl('temple')>=1)&&!(faithRank('hon')>=3)) return 'The Temple (or Morrow at rank 3) heals scars.'; if(S.gold<scarHealG()) return 'Needs '+scarHealG()+' gold.'; return ''; }
 function scarHeal(i){ if(scarHealWhy(i)) return false; S.gold-=scarHealG(); S.player.scars.splice(i|0,1); if(!S.player.scars.length) delete S.player.scars; tally('scarHeals'); return true; }

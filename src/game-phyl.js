@@ -25,7 +25,7 @@ const phylOn=()=>PHYL_ON&&!!(S&&S.player&&S.player.phyl);
 const corrFloor=()=>phylOn()?PHYL_FLOOR:0;
 const corrSeen=()=>corr()>=CORR_SEEN;
 const phylNamed=()=>PHYL_ON&&!!(S&&S.player&&S.player.named);
-function corrAdd(n,why){ n=rsCorr(n);   /* Corruption Theory (game-research.js) */   // move corruption; crossing a band is announced
+function corrAdd(n,why){ n=rsCorr(n); if(n>0) n*=wxK('phyl','gain',1);   /* the Long Dark, blood rain (game-wx.js) */   /* Corruption Theory (game-research.js) */   // move corruption; crossing a band is announced
   if(!PHYL_ON||!n||!S||!S.player) return 0; const P=S.player, c0=corr(), b0=corrBand();
   P.corr=Math.round(clamp(c0+n,corrFloor(),100)*10)/10; const b=corrBand();
   if(b!==b0){ const up=CORR_BANDS.indexOf(b)>CORR_BANDS.indexOf(b0); notify('Corruption '+corrI()+': '+b.name+(why?' ('+why+')':'')+'.',up?'bad':'ok'); if(up) tally('corrBand_'+CORR_BANDS.indexOf(b)); }
@@ -51,7 +51,7 @@ const corrMem=()=>corrAdd(-CORR_MEM,'the Memorial honoured');
 function corrDawn(){   // closeDay0, after S.day moves on: the day that just closed
   if(!PHYL_ON) return; const P=S.player, was=S.day-1;
   if(P.phyl) P.phyl.cr=0;   // the phylactery mends
-  if(isFinite(P.rday)?P.rday!==was:was>=1) corrAdd(-CORR_CLEAN,'a day without raising');
+  if(isFinite(P.rday)?P.rday!==was:was>=1) corrAdd(-(CORR_CLEAN+wxK('phyl','clean',0))*wxK('phyl','cleanK',1),'a day without raising');
   if(dreadOn()&&dreadBand().id==='terror') corrAdd(CORR_TERROR,'the Terror');
   if((faithOf()==='hon'||faithOf()==='choir')&&faithRank()>=DEV_RANKS) corrAdd(-CORR_GOD,FAITH[faithOf()].short);
   if(corrSeen()&&VIL_ON&&S.vil) standAll(-1,'they fear a corrupted keeper');

@@ -982,6 +982,7 @@ function dawnDueLines(){
   if(bmOpen()) add('The black market is open today','tab','market','Market');
   if(typeof tourOpp==='function'&&tourOpp()) add('A tournament round in the Bone Pit today','tab','army','Pit');
   if(festToday()) add('Today is '+FESTS[seasonNow()].name+': '+FESTS[seasonNow()].d);
+  { const T=wxToday(); if(T.length) add('<b>Today\'s sky:</b> '+T.map(t=>'<span>'+t+'</span>').join(' ')); }   /* R42: the season and weather in every house (game-wx.js) */
   return out.join('')||'<p class="q-note">Nothing is due today.</p>';
 }
 function dawnHTML(){

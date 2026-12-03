@@ -48,7 +48,8 @@ function expOdds(units,t,o){   // {approach, fight, haul}: each step's chance; o
   o=o||{}; const b=Math.cbrt(typeof o.odds==='number'?o.odds:bannerOdds(o,expBase(units,t))), cv=expCover(units), pen=EXP_PRESS*(o.pressed||0)+(t.k==='curse'?EXP_CURSE:0);
   const st=x=>clamp(x-pen+rsExp(),EXP_STEP_MIN,EXP_STEP_MAX);   /* Supply Lines (game-research.js) */
   const fight=b+(cv.fight?Math.min(EXP_FIGHT_MAX,EXP_FIGHTER*cv.fight):-EXP_NO_FIGHT)+expTypeK(units,t)+(expBonded(units)?EXP_BOND:0)-(t.k==='hunt'?EXP_HUNT_KIT:0);
-  return {approach:o.risky?1:st(b-(cv.van?0:EXP_NO_VAN)),fight:t.k==='scav'?1:st(fight),haul:st(b)};
+  const W=wxRule('exp')||{};   /* High Sun, fog (game-wx.js) */
+  return {approach:o.risky?1:st(b-(cv.van?0:EXP_NO_VAN)+(W.app||0)),fight:t.k==='scav'?1:st(fight),haul:st(b+(W.haul||0))};
 }
 const expNightOdds=(units,t,o)=>{ const p=expOdds(units,t,o); return p.approach*p.fight*p.haul; };
 function expSpoils(x,k){   // one night's take, times k

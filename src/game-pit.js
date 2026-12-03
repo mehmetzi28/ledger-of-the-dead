@@ -53,8 +53,9 @@ function pitSim(mine,foes,tac,seed){
   const hexd={};
   const tk=u=>u.trK||1, dmgK=(a,t)=>(a.side==='p'&&tac==='fury'?1.15:1)*(a.tr==='venom'?1+.1*tk(a):1)*(a.tr==='berserk'&&a.hp<a.maxHp/2?1+.25*tk(a):1)*(hexd[a.side+a.j]>0?.8:1);
   const takeK=t=>(t.tr==='stalwart'?1-.2*tk(t):1)*(t.side==='p'&&tac==='guard'&&t.role==='vanguard'?.75:1)*(t.side==='p'&&tac==='fury'?1.15:1);
-  let turn=1;
-  for(;turn<=PIT_TURNS&&alive('p').length&&alive('f').length;turn++){
+  let turn=1; const W=wxRule('pit')||{}, wx=!W.nowx, maxT=wx&&W.turns?W.turns:PIT_TURNS;   /* heat, storm; the Long Dark keeps the weather out (game-wx.js) */
+  for(;turn<=maxT&&alive('p').length&&alive('f').length;turn++){
+    if(wx&&W.storm&&turn%WX_STORM_EVERY===0){ const L=all.filter(u=>u.hp>0), u=L[Math.floor(rnd()*L.length)]; if(u){ const d=Math.max(1,Math.round(u.maxHp*WX_STORM)); u.hp=Math.max(1,u.hp-d); log.push([turn,'Lightning','hits',u.n,d]); } }
     for(const a of all){ if(a.hp<=0) continue; const foe=a.side==='p'?'f':'p', F=alive(foe), A=alive(a.side); if(!F.length) break;
       if(a.tr==='mending'&&a.hp<a.maxHp) a.hp=Math.min(a.maxHp,a.hp+Math.round(a.maxHp*.05*tk(a)));
       if(a.role==='mender'){ const w=A.slice().sort((x,y)=>x.hp/x.maxHp-y.hp/y.maxHp)[0]; if(w&&w.hp<w.maxHp){ const h=Math.round(a.atk*.9*(a.side==='p'&&tac==='mend'?1.5:1)); w.hp=Math.min(w.maxHp,w.hp+h); log.push([turn,a.n,'heals',w.n,h]); continue; } }
@@ -68,7 +69,8 @@ function pitSim(mine,foes,tac,seed){
     }
     for(const k in hexd) if(hexd[k]>0) hexd[k]--;
   }
-  const won=alive('p').length>0&&!alive('f').length;
+  const hpF=s=>{ const L=all.filter(u=>u.side===s); return L.reduce((a,u)=>a+Math.max(0,u.hp),0)/Math.max(1,L.reduce((a,u)=>a+u.maxHp,0)); };
+  const won=alive('p').length>0&&(!alive('f').length||(wx&&!!W.turns&&turn>maxT&&hpF('p')>hpF('f')));   /* heat: decided on HP */
   return {won,turns:turn-1,log,mine,foes};
 }
 function pitOpp(){   // today's opponent: a tournament match (PR B), a rematch (PR B), else the next champion of the ladder
@@ -168,7 +170,7 @@ function tourAfter(won){   // your match is over: the other matches of the round
     else { const res=pitSim(pitChamp(a).map(u=>Object.assign(u,{side:'p'})),pitChamp(c),'none',dayHash(S.day,a,c,0x70b)); next.push(res.won?a:c); } }
   T.b=next; T.r++;
   if(!won){ T.out=true; return 'You are out of the tournament.'; }
-  if(next.length===1){ T.won=true; const P=pitSt(); P.tok=(P.tok|0)+PIT_TOUR_TOK; const g=Math.round(PIT_TOUR_GOLD*(1+P.rank/10)); S.gold+=g; tally('tourWins'); return 'You win the tournament: +'+PIT_TOUR_TOK+' tokens, +'+g+' gold.'+psTour()+spkTourDread(); }
+  if(next.length===1){ T.won=true; const P=pitSt(), tk=wxK('pit','tour',1), tt=Math.round(PIT_TOUR_TOK*tk); P.tok=(P.tok|0)+tt; const g=Math.round(PIT_TOUR_GOLD*(1+P.rank/10)*tk); S.gold+=g; tally('tourWins'); return 'You win the tournament: +'+tt+' tokens, +'+g+' gold'+(tk>1?' (High Sun crowds)':'')+'.'+psTour()+spkTourDread(); }
   return 'Through to the '+(next.length===2?'final':'semi-final')+'.';
 }
 function pitExhibit(){ const a=dayHash(S.day,0xe7)%PIT_CHAMPS.length, b=(a+1+dayHash(S.day,0xe8)%(PIT_CHAMPS.length-1))%PIT_CHAMPS.length; return [Math.min(a,b),Math.max(a,b)]; }

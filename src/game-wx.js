@@ -67,8 +67,9 @@ function wxRegen(r,g){   // the mana a turn: Heat takes a tenth, the fractions c
 }
 function wxStorm(r){   // end of a turn: every third, lightning
   if(!wxIs('storm')||!r||!(r.turn>0)||r.turn%WX_STORM_EVERY) return; const L=liveFoes().concat(S.army.filter(m=>m.hp>0)); if(!L.length) return;
-  const u=L[Math.floor(Math.random()*L.length)], d=Math.max(1,Math.round(u.maxHp*WX_STORM)); u.hp=Math.max(1,u.hp-d); tally('lightning');
-  log('Lightning strikes '+(u.nick||theName(u.name))+' for '+d+'.',S.army.includes(u)?'bad':'ok');
+  const u=L[Math.floor(Math.random()*L.length)], d=Math.max(1,Math.round(u.maxHp*WX_STORM)); tally('lightning');
+  if(u.cons&&S.army.includes(u)&&wxK('workshop','heal')){ u.hp=Math.min(u.maxHp,u.hp+d); tally('wxConsHeal'); log('Lightning strikes '+u.nick+', and the iron drinks it: +'+d+' HP.','ok'); return; }   /* R42 */
+  u.hp=Math.max(1,u.hp-d); log('Lightning strikes '+(u.nick||theName(u.name))+' for '+d+'.',S.army.includes(u)?'bad':'ok');
 }
 // ----- what the player reads
 const wxName=k=>(WEATHER[k]||WEATHER.clear).name;
@@ -81,7 +82,7 @@ function wxWin(r){   // a run won: weather deeds
   if(!WX_ON||!r) return; const w=wxNow(); if(w==='storm') tally('stormWins'); if(w==='snow') tally('snowWins');
 }
 function wxRaised(){ if(WX_ON&&wxIs('bloodrain')) tally('bloodRaised'); }
-function wxFix(g){ wxCallFix(g); if(typeof g.wxs!=='number'||!isFinite(g.wxs)) delete g.wxs; else g.wxs=Math.floor(Math.abs(g.wxs))%2147483647; if(typeof g.sunD!=='number') delete g.sunD; }   // normalizeSave
+function wxFix(g){ wxCallFix(g); if(typeof g.wxs!=='number'||!isFinite(g.wxs)) delete g.wxs; else g.wxs=Math.floor(Math.abs(g.wxs))%2147483647; if(typeof g.sunD!=='number') delete g.sunD; if(!Number.isInteger(g.wxb)||g.wxb<0) delete g.wxb; }   // normalizeSave (wxb: R42's Harvest brew week)
 // ----- titles, tip
 [['wx_year','Four Seasons','See a whole year through: every season once.',()=>T_('seasons')>=4,{xpp:3},3],
  ['wx_storm','Stormcaller','Win 20 fights in a storm.',()=>T_('stormWins')>=20,{dmgp:3},3],
@@ -142,3 +143,52 @@ STORY.push(
 function wxSeasonStory(){ if(WX_ON&&seasonDay()===1) unlockStory('season_'+seasonNow()); }   // closeDay0
 [['wx_names','Night of Names','Honor a name at the Memorial on the Night of Names.',()=>T_('nightNames')>=1,{hpp:3},3]
 ].forEach(([id,name,req,ok,b,r])=>{ for(const k in b) b[k]=Math.max(b[k],Math.round(b[k]*RARITY_MUL[r])); TITLE_RARITY[id]=r; const t={id,grp:'Deeds',name,req,ok,b,r}; TITLES.push(t); TITLE[id]=t; });
+// ===== R42: every season, everywhere. One small rule per system a season, one a weather, a few on the festivals; every hook
+// reads wxRule(sys) (or wxK), so "off":["weather"] turns all of it off with the rest of R25. The rows are the Codex and the
+// dawn page's "Today" line too.
+const WX_SYS=[
+  {s:'thaw',sys:'nem',k:{walk2:1},t:'Nemeses wake hungry: in the season\'s first week each walks two roads, not one.'},
+  {s:'thaw',sys:'crypt',k:{gap:-1,trap:.8},t:'Soft ground: tomb robbers come a day sooner, and crypt traps cost 20% less.'},
+  {s:'thaw',sys:'research',k:{study:1},t:'Spring cleaning at the Library: study pays +1 research point.'},
+  {s:'sun',sys:'pit',k:{tour:1.5},t:'Crowds at the Pit: a tournament pays 50% more tokens and gold.'},
+  {s:'sun',sys:'exp',k:{app:.05,haul:-.03},t:'Long days: an expedition\'s approach is 5% likelier, its haul 3% less (it spoils in the sun).'},
+  {s:'sun',sys:'spirit',k:{ch:-.1},t:'The veil is thick: a failed raise leaves a spirit 10 points less often.'},
+  {s:'harvest',sys:'workshop',k:{tro:-1},t:'Parts are plenty: sewing a construct part takes one trophy fewer.'},
+  {s:'harvest',sys:'brew',k:{dose:1},t:'A rich harvest: the first brew of each week yields one more dose.'},
+  {s:'harvest',sys:'rift',k:{rb:.01},t:'The folds are ripe: Riftborn pieces drop 6% a room, not 5%.'},
+  {s:'dark',sys:'spirit',k:{ch:.1,lantern:1},t:'The veil is thin: spirits come 10 points more often, and the lantern holds one more.'},
+  {s:'dark',sys:'research',k:{study:1},t:'Long nights by candle: study pays +1 research point.'},
+  {s:'dark',sys:'phyl',k:{gain:1.25,clean:1},t:'The dark is close: corruption gains are 25% larger, and a day without raising takes 1 more off.'},
+  {s:'dark',sys:'pit',k:{nowx:1},t:'The Pit moves under the town: no weather in its bouts.'},
+  {w:'fog',sys:'crypt',k:{trapK:1.25,blind:1},t:'Fog on the crypt: traps deal 25% more, but your posts lose their first turn outside the vaults.'},
+  {w:'fog',sys:'nem',k:{hide:1},t:'Fog on the roads: a walking nemesis shows only as a "?" on the map.'},
+  {w:'fog',sys:'exp',k:{app:.05,haul:-.05},t:'Fog: expeditions sneak in (approach +5%) and carry less out (haul -5%).'},
+  {w:'storm',sys:'pit',k:{storm:1},t:'Storm over the Pit: every third turn lightning strikes a fighter for 10% (never a killing blow).'},
+  {w:'storm',sys:'workshop',k:{heal:1},t:'Iron draws the charge: lightning heals a construct 10% instead of hurting it.'},
+  {w:'snow',sys:'crypt',k:{seen:1},t:'Tracks in the snow: tonight\'s crypt raid shows on the week strip.'},
+  {w:'snow',sys:'exp',k:{night:1},t:'Snow: an expedition sent today stays out a night longer, at the same pay a night.'},
+  {w:'snow',sys:'nem',k:{stay:1},t:'Snow: nemeses wait out the cold and do not walk.'},
+  {w:'rain',sys:'crypt',k:{flood:1},t:'Rain floods the vaults: intruders lose their first turn there.'},
+  {w:'rain',sys:'scars',k:{k:1.25},t:'Old wounds ache: every scar\'s bane and boon is 25% stronger today.'},
+  {w:'heat',sys:'garden',k:{age:1},t:'Heat: every plot in the grave garden ages a day (it ripens, and rots, a day sooner).'},
+  {w:'heat',sys:'pit',k:{turns:20},t:'Heat in the Pit: bouts last at most 20 turns, and are then decided on HP.'},
+  {w:'bloodrain',sys:'phyl',k:{gain:2,cleanK:2},t:'Blood rain: every corruption gain is doubled, and so is the day without raising.'},
+  {w:'bloodrain',sys:'nem',k:{lvl:1,rise:15},t:'Blood rain: a nemesis met today is a level higher, and its body rises at +15.'},
+  {w:'bloodrain',sys:'lines',k:{step:1},t:'Blood rain: a minion raised today inherits one more step of its line.'},
+  {f:'thaw',sys:'scars',k:{heal:.5},t:'Planting Day: the Temple heals scars at half price.'},
+  {f:'thaw',sys:'appr',k:{tend:5},t:'Planting Day: an apprentice who tends the garden today gains 5 loyalty.'}
+];
+const WX_SYS_NAME={nem:'Nemeses',crypt:'The crypt',research:'Research',pit:'The Pit',exp:'Expeditions',spirit:'Spirits',workshop:'The Workshop',brew:'Brewing',rift:'The Rift',phyl:'Corruption',scars:'Scars',garden:'The grave garden',lines:'Bloodlines',appr:'Apprentices'};
+const wxRowOn=(r,s,w)=>r.s?r.s===s:r.w?r.w===w:festToday(r.f);
+function wxRule(sys){ if(!WX_ON||!S) return null; const s=seasonNow(), w=wxNow(); let o=null; for(const r of WX_SYS) if(r.sys===sys&&wxRowOn(r,s,w)) o=Object.assign(o||{},r.k); return o; }
+const wxK=(sys,k,d)=>{ const R=wxRule(sys); return R&&R[k]!=null?R[k]:d; };
+const WX_SYS_OPEN={nem:()=>(S.nem||[]).length>0,crypt:()=>cryptOpen(),research:()=>typeof RESEARCH_ON!=='undefined'&&RESEARCH_ON&&bl('library')>=1,pit:()=>pitOpen(),
+  exp:()=>typeof raidPool==='function'&&raidPool().some(isCommander),spirit:()=>typeof SPIRIT_ON!=='undefined'&&SPIRIT_ON&&T_('spirits')>0,workshop:()=>consOpen(),brew:()=>bl('apoth')>=1,
+  rift:()=>riftOpen(),phyl:()=>typeof PHYL_ON!=='undefined'&&PHYL_ON&&corr()>0,scars:()=>scarsL().length>0,garden:()=>gardenOpen(),lines:()=>typeof LINES_ON!=='undefined'&&LINES_ON&&Object.keys(S.lines||{}).length>0,appr:()=>apprOpen()};
+function wxToday(){   // the dawn page: today's rules for the systems you have opened
+  if(!WX_ON||!S) return []; const s=seasonNow(), w=wxNow(); return WX_SYS.filter(r=>wxRowOn(r,s,w)&&(!WX_SYS_OPEN[r.sys]||(()=>{ try{ return !!WX_SYS_OPEN[r.sys](); }catch(e){ return false; } })())).map(r=>r.t);
+}
+function wxSysCxHTML(){
+  const nm=r=>r.s?SEASONS.find(x=>x.id===r.s).name:r.w?wxName(r.w):FESTS[r.f].name;
+  return '<p class="group-h">The seasons and the weather in every house</p>'+cxList(WX_SYS.map(r=>cxRow(nm(r)+': '+WX_SYS_NAME[r.sys],r.t)));
+}

@@ -126,3 +126,17 @@ absence, and it fights the Pit bout before a storm only if its odds are 70%+. Me
   brew and appr (13 systems that share none today).
 - [ ] Every day's rules show on the dawn page.
 - [ ] Bots within noise.
+
+## As built (#76)
+
+- `WX_SYS` is a list of 30 rows (`{s|w|f, sys, k, t}`) in `game-wx.js`; `wxRule(sys)` merges the rows that apply today and
+  `wxK(sys,key,default)` reads one value. Every hook is one `wxK` call, so `"off":["weather"]` restores every hook.
+- Built as specified, with these changes: High Sun's "haul spoils" is a 3% haul penalty (dug bodies have no keep-day on
+  an expedition); heat ages every garden plot a day at dawn (ripens and rots a day sooner, kept in the save as the plot's
+  day); fog's "posts lose their first turn" applies outside vaults until R39 adds initiative; rain's flooded vault takes
+  the intruders' first turn; the Harvest's extra dose is the week's first brew (`S.wxb` is the week).
+- **Not built**: Storm in the Rift (a sigil's next room shown), Midsummer's rune (needs R44), the Reaping's farmhand as a
+  Workshop frame, and the Night of Names' ancestor (needs R46). The bots' two changes (no snow-day expedition, Pit odds in
+  storms) were not needed: snow adds a paid night, and the Pit bot doesn't see the weather.
+- The dawn page shows "Today's sky" with each rule for a system you have opened; the Codex's Seasons page lists all rows.
+- Tests: `tests/groups/98-wx-reach.js` (10). Bots: an extra "weather reach (R42)" line (crypt held on fog vs clear nights).

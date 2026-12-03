@@ -32,8 +32,8 @@ const nemOut=n=>spkOn()&&MAP_ON&&!!n&&nemNode(n)!==nemHome(n);
 const nemEdge=n=>nemOut(n)&&VALLEY_ADJ[nemNode(n)].some(([v])=>v==='T');
 const nemVilOf=n=>{ const id=nemNode(n); return VIL_IDS.filter(v=>VALLEY_ADJ[id].some(([x])=>x===VILLAGES[v].node)); };
 function nemWalk(){   // nemDawn, the first dawn of a week: every nemesis takes one road toward town, never into it
-  if(!spkOn()||!MAP_ON) return;
-  for(const n of S.nem||[]){ const at=nemNode(n), d=mapDist(at,'T');
+  if(!spkOn()||!MAP_ON||wxK('nem','stay')) return; const steps=wxK('nem','walk2')&&seasonDay()<=7?2:1;   /* snow: they wait; Thaw's first week: two roads (game-wx.js) */
+  for(let st=0;st<steps;st++) for(const n of S.nem||[]){ const at=nemNode(n), d=mapDist(at,'T');
     const L=VALLEY_ADJ[at].map(([v])=>v).filter(v=>v!=='T'&&mapDist(v,'T')<d).sort((a,b)=>mapDist(a,'T')-mapDist(b,'T')||(a<b?-1:1)); if(!L.length) continue;
     n.node=L[0]; delete n.lr; tally('nemSteps'); spkNote(n.name+' walks out of the '+DUNGEONS[n.g].name+' toward the town. It stands at '+nodeName(n.node)+' now'+(nemEdge(n)?', at the town\'s edge: it will join the next siege.':'.'),'bad'); }
 }

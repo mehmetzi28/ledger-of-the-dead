@@ -656,6 +656,18 @@ Morrow's Thaw, the Choir's High Sun, Vesh's Long Dark (Ulm's Harvest stays +50%)
 clear skies for tomorrow, once a week (`S.wxCall`). Snow freezes the Oil cauldron. Four seasonal passages. Title
 *Night of Names*.
 
+**The weather in every house** (R42, `WX_SYS` in `src/game-wx.js`): 30 rows give each season, weather and two festivals one
+small rule in a later system, read through `wxRule(sys)`/`wxK(sys,key,default)`. Thaw: nemeses walk two roads in its first
+week, tomb robbers come a day sooner and traps cost 20% less, study +1 RP. High Sun: tournaments pay +50%, expeditions
+approach +5% and haul -3%, spirits -10 points. Harvest: a part takes one trophy fewer, the week's first brew a dose more,
+Riftborn 6%. Long Dark: spirits +10 points and a lantern slot, study +1 RP, corruption gains +25% and a clean day -1 more,
+no weather in the Pit. Fog: crypt traps +25% but posts outside vaults lose turn one, nemeses show as "?", expeditions
++5%/-5%. Storm: lightning in Pit bouts, and it heals constructs. Snow: tonight's crypt raid on the week strip, expeditions a
+night longer, nemeses stay. Rain: intruders lose turn one in vaults, scars ±25%. Heat: garden plots age a day, Pit bouts
+end at 20 turns on HP. Blood rain: corruption gains and clean days doubled, nemeses +1 level and +15 to raise, a raise
+inherits a line step more. Planting Day: scars healed at half price, tending apprentices +5 loyalty. The dawn page lists
+today's rules for the systems you have opened; the Codex's Seasons page lists them all.
+
 **Spirits and soulbinding** (R26 PR A, `src/game-spirit.js`): a body that fails its raise leaves a spirit of its kind
 40% of the time (60% an elite, always a boss), if the kind has a kit or is a boss (`spiritFrom`). Spirits ride in the
 run's Spirit Lantern (`r.lantern`, 6 places, 8 with the Altar at level 4) and bank at home into the Spirit Ledger
