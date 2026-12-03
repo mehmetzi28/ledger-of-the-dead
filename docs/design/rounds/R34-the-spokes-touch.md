@@ -285,3 +285,20 @@ files. Where it differs from the spec above:
   squad; `warOdds` itself is unchanged.
 - **The bot** pays its weekly tribute to a village within 10 of the band line, however far it is, so the default bot
   keeps its villages out of the band (the spec's "under 2 bands a bot").
+
+## As built: PR B (#73)
+
+- **Taking a nemesis alive** is a standing setting on the Pit page (*Take nemeses alive*), not a choice on the victory
+  screen: the victory screen comes after the kill has already paid out. It spends one of the run's Souls, never in a
+  siege. The nemesis fights at a Gold step's level plus its own levels, with the champion's last two fighters beside it,
+  every seventh day (day 3 of the week) unless a tournament or a rematch comes first. Your losses cost nothing; its third
+  loss kills it, and its victims' headstones say "in the Bone Pit".
+- **The village champion in the tournament** fights at the opponent's level and rank, not its own (it is a step-1 to
+  step-8 fighter otherwise). One village sends one champion; a hostile champion is never your ally.
+- **Challenged**: the nemesis starts its next fight frozen (`e.stun`, the game's own "loses its next action"), which is
+  how the hero's free first action reads in this combat. The mark is spent when you enter its room or meet it on the road.
+- **Pit fighters in the crypt** are recorded by the Pit itself (`S.pit.fd`), not by `S.pit.day` and the last bout's log.
+- **Tournament dread** is ±5 by band, once, when the tournament is won.
+- **Apprentice-born nemeses** roll on `dayHash` like the hero's (35%, +10% a stage past Greater) and count against the
+  usual three; the hunt is a 0.9 multiplier on the apprentice's odds at that gate (farm, climb, walls, expedition).
+- **The pacing test** runs 100 days of every event called three times a day and checks that no kind repeats in a week.

@@ -77,11 +77,11 @@ function apprOdds(a,t){   // the chance their task holds, for the fights (farm, 
   t=t||a.task; if(!t) return 0; const U=apprUnits(a), bk=a.t==='bookish'?APPR_BOOK:1;
   let p=t.k==='farm'?raidOdds(U,t.di):t.k==='climb'?expBase(U,{k:'band',f:apprClimbF()}):t.k==='hold'?raidOdds(U,siegeGate()):1;
   const pk=(a.p==='bone'?1.1:1)*(a.p==='frost'&&t.k==='climb'?1.1:1);   /* ordination (PR B) */
-  return t.k==='farm'||t.k==='climb'||t.k==='hold'?clamp(p*bk*pk,RAID_MIN,RAID_MAX):1;
+  return t.k==='farm'||t.k==='climb'||t.k==='hold'?clamp(p*bk*pk*spkHuntK(a,t.k==='farm'?t.di:t.k==='climb'?5:siegeGate()),RAID_MIN,RAID_MAX):1;   /* hunted by a nemesis (game-spokes.js) */
 }
 function apprXp(a,n){ a.xp=(a.xp|0)+n; while(a.lvl<S.player.lvl-2&&a.xp>=apprNeed(a.lvl)){ a.xp-=apprNeed(a.lvl); a.lvl++; notify(a.n+' reaches level '+a.lvl+'.','ok'); } if(a.lvl>=S.player.lvl-2) a.xp=Math.min(a.xp,apprNeed(a.lvl)-1); }
 function apprLosses(a,di){   // a lost fight: each of their minions may fall; a Careful one loses one at most
-  const out=[]; for(const m of (a.army||[]).slice()){ if(a.t==='careful'&&out.length) break; if(!hasTrait(m,'gravebound')&&Math.random()<RAID_LOSS&&!(a.p==='blood'&&Math.random()<.5)){ a.army=a.army.filter(x=>x!==m); memorialize(m,{raid:di,appr:a.n}); out.push(m.nick); } }
+  const out=[]; for(const m of (a.army||[]).slice()){ if(a.t==='careful'&&out.length) break; if(!hasTrait(m,'gravebound')&&Math.random()<RAID_LOSS&&!(a.p==='blood'&&Math.random()<.5)){ a.army=a.army.filter(x=>x!==m); memorialize(m,{raid:di,appr:a.n}); out.push(m.nick); spkApprNem(a,m,di); } }   /* a nemesis that hunts them (game-spokes.js) */
   if(out.length){ apprLoy(a,-APPR_FALL*out.length); tally('apprLost',out.length); } return out;
 }
 function apprBody(a,di){   // a body from the gate: into their army when there is room, else your Embalmery

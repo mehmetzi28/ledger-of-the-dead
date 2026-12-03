@@ -40,6 +40,15 @@ converter), essence 22% (doors). A first run let the bot buy a Soul at every bos
 of sockets and wisps and the Tower fell 2 floors (83.8/83.9), so the bot now pays at the door only above 20 essence.
 Abyssal trophies and Delver pieces do not appear in 100 bot days (the bots reach Tower ~85, and seals go to brewing).
 
+**R34, the spokes touch (#72, #73)**, against main after #71 (full, seeds 7700/9100). With the R34 switch off, seed 7700
+gives exactly R33's numbers (Tower 84.5, sieges 269/332). PR A: 88% clears, Tower 85.1, sieges 271/334 (81%), crypt raids
+repelled 81%; village bands 1.6 a bot (17 of 40 bots met 2 or more), crypt fields 8.6, apprentices' crypt posts 4.6 and
+expeditions 1.2. PR B: 88/88% clears, Tower 84.3/84.1, sieges 79%/80%, crypt 82%/85%; nemeses taken alive 0.4 a bot,
+Pit nemesis wins ~1, village allies in the tournament 0.7-1, tournament dread moves 0.5-0.7. All within noise. Finding:
+nemeses rarely walk (0.3 steps a bot) and road kills are 0.2 of ~2.5 slain, under the spec's 20-40%, because the bots kill
+most nemeses at their gate within days of birth. The challenge mark never fired for the bots (they rarely lose a Pit bout
+to a champion with a living nemesis's trait).
+
 **The global balance pass (R31, 2026-12-03)**: the current numbers. Baseline before it, with every round R1-R30 in:
 - market: 95/95% clears (E 91, D 96, C 96, B 96-97, A 90-93, S 96-97), Tower 81.5-83.4, Rift 20-21.
 - full: 93/93% (E 86-87, D 87-88, C 90-91, B 87-88, A 87-88, S 97-98), Tower 87.

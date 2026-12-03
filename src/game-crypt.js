@@ -125,13 +125,13 @@ function crSim(rooms,party,watch,seed){   // room by room; returns {won (you hel
 function cryptNight(){   // endDay, on a night with no siege: the band comes if it is due
   if(!crTonight()) return null; const C=S.crypt, day=S.day, band=crBand(day), vb=band==='village'?spkVbOpen(day):null; if(vb) spkVbSet(vb); const party=crParty(band,day);
   const lead=spkArch(band,day); if(lead) party.push(lead);   /* an arch-nemesis leads the band (game-spokes.js) */
-  const rooms=C.rooms.map((R,i)=>({t:R.t,tr:R.tr.slice(),posts:crPosts(i).filter(m=>!(m.crOut>=day)&&m.hp>0)})), ap=spkApprPost(rooms);   /* apprentices hold a room (game-spokes.js) */
+  const rooms=C.rooms.map((R,i)=>({t:R.t,tr:R.tr.slice(),posts:crPosts(i).filter(m=>!(m.crOut>=day)&&m.hp>0)})), ap=spkApprPost(rooms); spkCryptPit(rooms,day);   /* apprentices hold a room; today's Pit fighters (game-spokes.js) */
   const res=crSim(rooms,party,!!C.watch&&C.watch===day,dayHash(day,0xc2b));
   const L={day,band,won:res.won,lines:res.lines.slice(-60).map(x=>x[1])}; if(band==='delvers') L.party=party.map(u=>u.n); if(vb) L.v=vb; if(ap.length) L.ap=ap;
   spkArchAfter(L,res,party); if(vb) spkVbAfter(L,res.won); if(band==='templars'){ const t=spkTemplars(party,res.won); if(t) L.tpl=t; }   /* the leader, the village, the templars' report (game-spokes.js) */
   for(const [ri,k] of res.broke){ const R=C.rooms[ri]; const j=R&&R.tr.indexOf(k); if(j>=0) R.tr.splice(j,1); }
   for(const uid of res.out){ const m=(S.reserve||[]).find(x=>x.uid===uid); if(m) m.crOut=day+1; }
-  { const top=Math.max(1,...S.army.filter(m=>!m.thrall).map(m=>m.lvl)); for(const m of S.reserve||[]) if(rooms.some(R=>R.posts.includes(m))&&m.lvl<top) minionXp(m,Math.round(mneed(m.lvl)*CR_XP)); }   /* the posts learn, never past the army's top */
+  { const top=Math.max(1,...S.army.filter(m=>!m.thrall).map(m=>m.lvl)); for(const m of S.reserve||[]) if(rooms.some(R=>R.posts.some(x=>x.uid===m.uid))&&m.lvl<top) minionXp(m,Math.round(mneed(m.lvl)*CR_XP)); }   /* the posts learn, never past the army's top */
   if(C.watch===day) tally('crWatch');
   if(res.won) crRepelled(C,L,band,res); else crRobbed(C,L,band,res);
   C.log=[L].concat(C.log||[]).slice(0,CR_LOG); C.n=(C.n|0)+1; delete C.watch;

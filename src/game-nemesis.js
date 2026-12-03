@@ -58,7 +58,7 @@ function nemKit2(n,di){ const own=KIT_OF[n.base], ks=[...new Set(DUNGEONS[di].mo
 function nemFoe(n,di,lvl){
   const row=DUNGEONS[di].mobs.find(m=>m[0]===n.base)||DUNGEONS[di].mobs[0], lv=lvl+nemUp(n), s=mobStats(di,lv,row[2],row[3],false,true);
   const e={id:'e'+(++S.uid),name:n.name,base:row[0],role:row[1],rankI:di,lvl:lv,hf:row[2],af:row[3],boss:false,elite:true,maxHp:s.hp,hp:s.hp,atk:s.atk,dead:false,nem:n.id};
-  if(n.tr&&TRAITS[n.tr]) e.traits=[n.tr]; if((n.k|0)>=NEM_KIT2){ const k2=nemKit2(n,di); if(k2) e.kit2=k2; } if(n.arch) e.arch=1;
+  if(n.tr&&TRAITS[n.tr]) e.traits=[n.tr]; if((n.k|0)>=NEM_KIT2){ const k2=nemKit2(n,di); if(k2) e.kit2=k2; } if(n.arch) e.arch=1; if(n.ch) e.stun=1;   /* challenged in the Pit: it loses its first action (game-spokes.js) */
   return e;
 }
 function nemRoom(list,di,lvl){ const n=nemAt(di); if(!n) return; const e=nemFoe(n,di,lvl); if(list.length) list[0]=e; else list.push(e); }   // buildRoom, kind 'nem'
@@ -68,7 +68,7 @@ function nemHurt(e){   // hurtFoe: an arch-nemesis eats its stolen trait for a s
   log(e.name+' devours what it stole from your dead and rises again (+'+h+' HP).','bad');
 }
 function nemSlain(e,r){   // checkDeaths, after the kill's loot: trophies, the boss table's roll, the Avenged body and the headstones
-  if(!e.nem) return; const n=nemById(e.nem); if(!n) return;
+  if(!e.nem) return; const n=nemById(e.nem); if(!n) return; if(spkTake(n,r)) return;   /* taken alive for the Pit (game-spokes.js) */
   S.nem=S.nem.filter(x=>x!==n); tally('nemSlain'); psNemesis(n);   /* the purse (game-purse.js) */ if(S.day-n.born>=NEM_OLD) tally('nemOld');
   const key=trophyKey(e); if(TROPHY[key]){ r.troph=r.troph||{}; r.troph[key]=(r.troph[key]||0)+NEM_TRO; }
   r.loot.push(pickRow(tableFor(e.rankI,e.role,true,false)));
