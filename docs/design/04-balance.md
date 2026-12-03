@@ -8,7 +8,7 @@ to each constant in `src/` and in `claude.md`; this page is the summary to read 
 
 | What | Target | Why |
 |---|---|---|
-| Gate clears, `market` bot, entering at the Recommended level | ~80% per gate; ~85% over a 100-day game | Hard enough that a fair player sometimes falls |
+| Gate clears, `market` bot, entering at the Recommended level | ~80% per gate; ~85% per gate over a 100-day game (R31: D-A 85-91%; the aggregate sits ~91% because the bot farms S) | Hard enough that a fair player sometimes falls |
 | `full` bot (uses every system) vs `market` | 1 to 3 points above | Systems should help, not trivialize |
 | `full` bot on Normal only (`"heat":0`) | at most ~91-92% | The guard rail: Normal must not become a walk |
 | No-skill bot | clearly below the skill bot | Skills must matter |
@@ -17,12 +17,38 @@ to each constant in `src/` and in `claude.md`; this page is the summary to read 
 | Hell Tower (full) | ~85-90 by day 100 | Floor 100 stays a real goal |
 | Sieges held (full) | 80-87% | A real threat to the town |
 | Rival challenges won (full) | ~65-75% | They should win sometimes |
-| Expedition nights held (full) | ~75-80% (now ~84%) | A reliable but risky order |
+| Expedition nights held (full) | ~75-80% (85% at R31: the bot sends only at good odds) | A reliable but risky order |
 | Stat builds (Will + one other) | within ~4 points of each other on gates | No dead stat |
 | Rank-3 skill upgrades (a vs b) | within ~2 points | Both choices real |
 | Each system switched off (`"off"`) | costs about 1 point of clears or a few Tower floors | Every system pulls its weight |
 
 ## 4.2 Latest measurements (2026-11-26, seeds 7700 and 9100, 40 bots x 100 days)
+
+**The global balance pass (R31, 2026-12-03)**: the current numbers. Baseline before it, with every round R1-R30 in:
+- market: 95/95% clears (E 91, D 96, C 96, B 96-97, A 90-93, S 96-97), Tower 81.5-83.4, Rift 20-21.
+- full: 93/93% (E 86-87, D 87-88, C 90-91, B 87-88, A 87-88, S 97-98), Tower 87.
+- full side systems: sieges held 94-96% (tiers 3-5 97-100%), rival 78-81%, expeditions 85%, crypt raids repelled 88-90%.
+
+Retune: `DIFF.foeAtk` D/C/B/A, `STIER_K`, `CR_POW` (new), `RIVAL_HP`/`ATK`, then `REC_BASE` re-measured. After it:
+- market: 91/92% clears, with E 91-92, D 91, C 85-86, B 88-90, A 85-90 and S 96. Tower 82.1-82.9, Rift 17.7-18.8.
+- full: 91/91%, with E 86-87, D 82-84, C 82-86, B 83, A 84-85 and S 97-98. Tower 87.2-87.7. On Normal and Hard alike, 90-91%.
+- full side systems: sieges held 86-89% (t1 82-86, t2 86-93, t3 89-91, t4 95-96), rival 70-78%, expeditions 85%
+  (91 nights a bot, 78 held), crypt repelled 79-81%.
+- Gold at day 100: full ~12k, market ~26k average and ~13k median.
+- Off checks on the full bot (seed 7700):
+  - `"off":["crypt"]`: sieges 80% and Tower 85.4, so the crypt's posted Reserve is worth about 6 points of sieges and
+    2 Tower floors.
+  - `"off":["scars"]`: within noise, since banes and boons roughly cancel, as meant.
+  - `"off":["pit","crypt","research","scars"]` (20 bots): gates 2-3 points lower.
+- Hit-size probe (8 market bots): every hero death in a gate came from a boss move. Hits on the hero average 9% of max HP
+  at E, 19% at D, 26% at C and ~48% at B/A. Deaths from 90%+ HP happen only at B and S, a few times. The Soul Tether did
+  its job: rooms are now lost to two boss blows, not one.
+- Probes that set the numbers:
+  - foeAtk x1.15 to x1.6 on every gate (20 bots): B answers fastest (62% at x1.6), C slowest (87% at x1.6), S not at all.
+  - `STIER_K` sweeps: tiers 3-5 held 99/98/88% at 3/4.5/6x and 96/87/67% at 4/6.5/9x.
+  - `CR_POW` 1.15 and 1.35 gave 86%, and 1.7 gave 80%.
+- Read the aggregate with care. The market bot farms S 10 levels over, which is 40% of its runs at 96%, so 91-92% is
+  the floor for any tuning that leaves the S farm alone. The per-gate numbers are the ones to tune against.
 
 **After the valley map, PR A (R19, 2026-11-27)**: travel now costs watches, so the numbers moved a little, as meant.
 market 95% clears (unchanged), Tower 81 (was 83), Rift 20.8 (was 22.4); the bot walks 2.2 steps a day and spends 3.8%
@@ -279,12 +305,17 @@ Gold at day 100 (before Awakening and headstones): ~33-39k average held, ~1.1M l
    the shift passes `REC_DRIFT` (2 levels), and then the gate must be re-measured.
 9. **Collection perks are small by design** (R16). Three inscriptions are worth under half a Tower floor (market bot:
    Tower 83 with them, 82.6 without), and the 27 cosmetics change no rule at all, so the bot numbers are the same with them.
+10. **Late armies outgrow siege multipliers.** Tiers 3-5 meet an army that wipes a wave before it acts, so they held
+   97-100% at 1.5-2.2x and only began to bite past ~4x (R31: 6/7/8.5x). Gates answer foe attack per gate very
+   differently (B fast, C slow), so tune each gate on its own.
+11. **The aggregate clear is mostly the S farm.** The market bot spends 40% of its runs on S, 10 levels over, so read
+   gates one by one.
 
 ## 4.4 Known problems and open questions
 
 | # | Problem | Status / idea | Roadmap |
 |---|---|---|---|
-| B1 | `market` sits a few points over the ~85% target on gates (91% after the Con change) | Kits landed (R1 PR B) and E/D were retuned to stay near 90%: the kit-aware bot plays them well. Revisit once boss kits (R2) add their share | R1, R2 |
+| B1 | `market` sits a few points over the ~85% target on gates | R31 (2026-12-03) retuned D-A from 90-97% to 85-91% per gate. The aggregate stays at 91-92% because the bot farms S 10 levels over (40% of its runs at 96%); E is left at 91% for level-1 heroes. Open only if the S farm should bite | R31 |
 | B2 | Constitution builds trail Strength and Intelligence builds by ~10 Tower floors and ~20 Rift depths | Damage types and foe kits give Con-heavy builds a role (outlasting attrition kits) | R1, R11 |
 | B3 | Late gold surplus | Economy round: income curve and open-ended sinks that connect systems | R4 |
 | B4 | The `full` bot's Rift depth (~13) is far below `market` (~31) because it spends days elsewhere | Measure the Rift with a dedicated probe, not the 100-day average | R9 |

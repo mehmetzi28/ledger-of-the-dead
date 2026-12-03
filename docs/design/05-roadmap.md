@@ -49,7 +49,7 @@ substantial feature or rework; small fixes ride along inside one. Rounds name th
 | R28 | Scars: what death leaves on the hero | Shipped (#61) | G37 | | L | [spec](rounds/R28-scars.md) |
 | R29 | The crypt beneath: tomb robbers and a dungeon to defend | Shipped (#62, with R30) | G38 | R5 | XL | [spec](rounds/R29-the-crypt-beneath.md) |
 | R30 | Necromantic research: a tree that ties everything | Shipped (#62, with R29) | G39 | R5 | L | [spec](rounds/R30-necromantic-research.md) |
-| R31 | Full balance pass, after every round is built | P1 | B1 and the bands in 04-balance | R1-R30 | L | below |
+| R31 | Full balance pass, after every round is built | Shipped (#63) | B1 and the bands in 04-balance | R1-R30 | L | below |
 
 The order is a recommendation, not a queue: pick the highest round whose needs are met, unless a later one fixes
 something that hurts more right now.
@@ -454,6 +454,23 @@ siege or expedition difficulty. Scope, from the 2026-11-28 review: `market` clea
 `full` bot sits below `market` where it should be 1-3 points above; sieges and expeditions are held above their bands;
 the later siege tiers and the Purge are held 97-100%; fights still end in one blow (alpha-strike), so foe multipliers
 move little until that changes. Update B1 in 04-balance section 4.4 (it still says 91%) as part of the pass.
+
+**As built (#63, 2026-12-03)**: measured first (40 bots, seeds 7700 and 9100), then tuned in four places.
+- **Gates**: `DIFF.foeAtk` D/C/B/A .9/1/7/5.7 -> 1.17/1.6/9.45/8. The market bot went from 96/96/96-97/90-93% to
+  91/85-86/88-90/85-90% on those gates. E stays at 1.0, because at 1.15 a level-1 hero cleared it only 17-19% instead of 46%.
+  S stays too: the bots farm it 10-16 levels over, where foe attack barely moves it (96-98%).
+- **Recommended levels**: re-measured (`REC_BASE` 1/5/10/15/20/25/31).
+- **Siege tiers**: `STIER_K` .8/1.2/1.5/1.85/2.2 -> .85/1.65/6/7/8.5. Late armies wiped tiers 3-5 before the waves could act,
+  so those tiers only started to bite past ~4x. Sieges are now held 86-89% (was 94-96%).
+- **Crypt raids**: a new `CR_POW` of 1.7 brings raids repelled to 79-81% (was 87-88%).
+- **Rival**: `RIVAL_HP`/`ATK` 22/9 -> 24/10, so challenges are won 70-78% (was 77-83%).
+- **Probe findings**: hero deaths are boss moves landing on the hero, not one-shots, since the Soul Tether caps a lone blow.
+  Hits on the hero average 9-49% of max HP by gate.
+- **Bot fix**: the full bot hung forever when it tried to empower spirits during a siege night, and that is fixed.
+
+Left as measured: the aggregate market clear (91-92%), because the S farm is a third to a half of all runs; expeditions
+held ~85% (the bot only sends at good odds); the full bot 1-4 points under market per gate while it plays Hard on 60% of
+its runs (on Normal it sits ~4-5 over). See 04-balance.
 ---
 
 ## Ride-alongs

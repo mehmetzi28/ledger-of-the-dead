@@ -15,7 +15,7 @@ test('Playthrough: a bot plays 30 days, checking every rule after every action',
       while(S.inv.length>bagMax()-3){ const it=S.inv.find(x=>!ITEM[x.id].uq); if(!it) break; sellItem(it.u); }
       if(S.army.length&&S.gold>800) empower(S.army[0].uid);
       if(towerOpen()&&S.day%4===0){ startTower(Math.max(...towerStarts())); towers++; }
-      else { let g=0; for(let i=0;i<6;i++) if(P.lvl>=RK[i].unlock&&P.lvl>=SAFE[i]) g=i; startRun(g); }
+      else { let g=0; for(let i=0;i<6;i++) if(P.lvl>=RK[i].unlock&&P.lvl>=SAFE[i]&&mapCan(gateNode(i))) g=i; startRun(g); }   /* a gate within today's steps (game-map.js) */
       if(S.mode==='town') throw new Error('bot could not start a run on day '+S.day);
     } else if(S.mode==='battle'){
       let a='strike'; const use=['reap','blast','chill','spear','curse','frenzy','mend'].find(id=>canUse(id));
