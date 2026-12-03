@@ -81,7 +81,7 @@ const ACTIONS={
   graft:k=>{ const i=k.indexOf('|'), n=k.slice(i+1); if(graft(+k.slice(0,i),n)){ ui.gsel=null; ui.msg={mk:1,m:'The body takes a graft of '+n+'.',c:'ok'}; } },
   gdnraise:k=>{ const r=gardenRaise(+k); ui.msg=r?{mk:1,m:r.ok?'The garden gives it back: '+r.minion+'.':(r.m||'It does not answer. The plot is empty.'),c:r.ok?'ok':'bad'}:{mk:1,m:'Your army and the Reserve are full.',c:'bad'}; },
   aprec:()=>{ const c=S.apprCand; if(c&&apprRecruit()) ui.msg={mk:1,m:c.n+' is your apprentice now.',c:'ok'}; },
-  apset:k=>{ const [i,t,x]=k.split('|'); if(apprSet(+i,t,t==='farm'?{di:+x}:t==='study'?{kind:x}:{})) ui.apsel=null; },
+  apset:k=>{ const [i,t,x]=k.split('|'); if(apprSet(+i,t,t==='farm'||t==='exp'?{di:+x}:t==='study'?{kind:x}:{})) ui.apsel=null; },
   apord:k=>{ const [i,p]=k.split('|'); if(apprOrdain(+i,p)) ui.msg={mk:1,m:apprL()[+i].n+' is ordained.',c:'ok'}; },
   apheir:k=>{ apprHeirPick(+k); ui.confirm=null; },
   spell:k=>{ castSpell(+k); },

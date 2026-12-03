@@ -17,7 +17,7 @@ const NEM_NAMES=[   // one list a gate: proper nouns, never translated
 const NEM_VERB=['gnawed down','drowned','burned','silenced','cut down','unmade','erased'];   // "Gutter-Tooth, who gnawed down Ash"
 const nemOn=r=>!!r&&!r.tw&&!r.siege&&!r.trial&&!r.wk&&!r.rift&&!r.rg&&!r.rk&&!r.sv&&!!DUNGEONS[r.di];   // ordinary gate runs only
 const nemById=id=>(S.nem||[]).find(n=>n.id===id)||null;
-const nemAt=di=>(S.nem||[]).filter(n=>n.g===di).sort((a,b)=>nemUp(b)-nemUp(a))[0]||null;   // the strongest one haunting a gate
+const nemAt=di=>(S.nem||[]).filter(n=>n.g===di&&!nemOut(n)).sort((a,b)=>nemUp(b)-nemUp(a))[0]||null;   // the strongest one haunting a gate
 const nemUp=n=>(n.k|0)+(n.wk|0);   // levels above its room
 const nemTitle=n=>n.name+', who '+(NEM_VERB[n.g]||NEM_VERB[0])+' '+((n.v&&n.v[0]&&n.v[0].n)||'one of yours');
 const nemFoeOk=e=>!!e&&!e.boss&&!e.rival&&!e.secret&&!e.echo&&!e.guard&&!e.risen&&!e.living&&!e.stash;
@@ -48,9 +48,10 @@ function nemMake(e,r,vs){
 function nemDawn(){   // the first dawn of each week: every nemesis grows a level and taunts you (closeDay)
   if(!S.nem||!S.nem.length||(S.day-1)%7!==0) return;
   for(const n of S.nem){ n.wk=(n.wk|0)+1; notify(n.name+' still walks the '+DUNGEONS[n.g].name+' with '+n.v[0].n+'\'s name on its tally. It grows stronger (Lv +'+nemUp(n)+').','bad'); }
+  nemWalk();   /* the walk toward town (game-spokes.js) */
 }
 function nemDoor(r,out){   // rollDoors: the sigil door, once a run, in a gate a nemesis haunts
-  if(!nemOn(r)||r.nemU||!nemAt(r.di)||out.includes('boss')||out.includes('script')||out.includes('nem')) return out;
+  nemLair(r);   /* out walking: its lair lies open (game-spokes.js) */ if(!nemOn(r)||r.nemU||!nemAt(r.di)||out.includes('boss')||out.includes('script')||out.includes('nem')) return out;
   return out.concat(['nem']);
 }
 function nemKit2(n,di){ const own=KIT_OF[n.base], ks=[...new Set(DUNGEONS[di].mobs.map(m=>KIT_OF[m[0]]).filter(k=>k&&k!==own))]; return ks.length?ks[n.id%ks.length]:null; }
@@ -73,6 +74,7 @@ function nemSlain(e,r){   // checkDeaths, after the kill's loot: trophies, the b
   r.loot.push(pickRow(tableFor(e.rankI,e.role,true,false)));
   e.avg=n.tr||'+';   // corpseOf: the body rises Avenged, with the stolen trait
   for(const v of n.v){ const h=(S.memorial||[]).find(x=>x.nick===v.n&&!x.av); if(h) h.av=S.day; }
+  spkSlain(n,undefined,r);   /* the villages it preyed on, the headstones' place (game-spokes.js) */
   log(n.name+' falls. '+n.v.map(v=>v.n).join(', ')+(n.v.length>1?' are':' is')+' avenged.','story'); moment(n.name+' is avenged','gold');
 }
 const nemRaise=c=>c&&c.avg?NEM_RAISE:0;   // raiseChance
@@ -82,6 +84,6 @@ function nemFix(g){   // normalizeSave: S.nem only when the save has it
   const ok=n=>n&&typeof n==='object'&&typeof n.name==='string'&&DUNGEONS[n.g]&&typeof n.base==='string'&&DUNGEONS[n.g].mobs.some(m=>m[0]===n.base)&&Array.isArray(n.v)&&n.v.length;
   g.nem=Array.isArray(g.nem)?g.nem.filter(ok).slice(0,NEM_MAX).map(n=>{ const o={id:Math.floor(num(n.id,0)),name:cleanText(n.name).slice(0,40)||'Nameless',g:n.g,base:n.base,role:ROLES[n.role]?n.role:'striker',k:Math.max(1,Math.floor(num(n.k,1))),
     v:n.v.filter(v=>v&&typeof v.n==='string').slice(0,NEM_VMAX).map(v=>({n:cleanNick(v.n)||'Nameless',d:Math.max(1,Math.floor(num(v.d,1)))})),tr:TRAITS[n.tr]?n.tr:'',born:Math.max(1,Math.floor(num(n.born,1))),wk:Math.max(0,Math.floor(num(n.wk,0)))};
-    if(n.arch) o.arch=1; return keepOrder(n,o); }).filter(n=>n.v.length):[];
+    if(n.arch) o.arch=1; spkNemFix(n,o);   /* the walk (game-spokes.js) */ return keepOrder(n,o); }).filter(n=>n.v.length):[];
 }
 function keepOrder(src,o){ const out={}; for(const k of Object.keys(src)) if(k in o) out[k]=o[k]; for(const k of Object.keys(o)) if(!(k in out)) out[k]=o[k]; return out; }   // a repaired object keeps the save's key order

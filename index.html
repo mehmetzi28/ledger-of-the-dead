@@ -2048,7 +2048,7 @@ function normalizeSave(src){
   { const c=g.player.cmd; if(!hadCmd||!(obj(c)&&c.a>=0&&c.h>=0&&isFinite(c.a)&&isFinite(c.h))) g.player.cmd=cmdPow(Array.isArray(g.army)?g.army:[]); else g.player.cmd={a:Math.round(c.a),h:Math.round(c.h)}; }   // Command: an old or damaged save measures its army again
   const okB=b=>obj(b)&&BOUNTIES[b.id]&&typeof b.n==='number'&&typeof b.base==='number'&&obj(b.rw)&&typeof b.claimed==='boolean';
   g.bounty=(obj(g.bounty)&&typeof g.bounty.day==='number'&&Array.isArray(g.bounty.list)&&g.bounty.list.every(okB))?g.bounty:null;
-  memorialFix(g); nemFix(g); modesFix(g); codeFix(g); inscFix(g); collFix(g); cosFix(g); lostFix(g); mapFix(g); vilFix(g); phylFix(P); consFix(g); lineFix(g); gardenFix(g); heirFix(g); wxFix(g); spiritFix(g); spellFix(g); pitFix(g); scarFix(g); cryptFix(g); rsFix(g); loadoutsFix(g); boardFix(g); purseFix(g); rivalFix(g); g.ally=allyFix(g.ally); trialsFix(g); bondsFix(g); chainsFix(g);
+  memorialFix(g); nemFix(g); modesFix(g); codeFix(g); inscFix(g); collFix(g); cosFix(g); lostFix(g); mapFix(g); vilFix(g); phylFix(P); consFix(g); lineFix(g); gardenFix(g); heirFix(g); wxFix(g); spiritFix(g); spellFix(g); pitFix(g); scarFix(g); cryptFix(g); rsFix(g); loadoutsFix(g); boardFix(g); purseFix(g); spkFix(g); rivalFix(g); g.ally=allyFix(g.ally); trialsFix(g); bondsFix(g); chainsFix(g);
   return g;
 }
 function validSave(g){ return !!normalizeSave(g); }
@@ -2414,7 +2414,7 @@ function closeDay0(){
   if(!S.quest.claimed&&questDone()) claimQuest();   // an unfinished quest simply lapses
   const hon=remembered(); S.day++; dawnStart(); dawnSys('nem'); nemDawn(); S.watches=WATCHES-pactWatch(); if(hon) syncArmy();   /* dawnStart: the dawn page's collector (game-board.js) */   /* the Remembered buff ends at dawn; nemDawn: nemeses grow each week (game-nemesis.js) */
   S.quest={kills:0,rooms:0,clears:0,claimed:false};
-  dawnSys('raid'); const rr=resolveRaids(); placeWaiting(); dawnSys('map'); mapDawn(); dawnSys('road'); roadsDawn(); dawnSys('vil'); vilDawn(); dawnSys('corr'); corrDawn(); dawnSys('appr'); apprDawn(); dawnSys('garden'); gardenDawn(); dawnSys('wx'); wxDawn(); dawnSys('pit'); { const pm=pitDawn(); if(pm) notify(pm,'info'); } dawnSys('rs'); rsDawn(); dawnSys('crypt'); if(CR_DAWN){ notify(crLine(CR_DAWN),CR_DAWN.won?'ok':'bad'); CR_DAWN=null; }   /* the Bone Pit (game-pit.js) */   /* home at dawn, then the scouts and the raven (game-map.js, game-roads.js) */ dawnSys('bond'); bondsDawn(); dawnSys('yard'); yardDawn(); dawnSys('emb'); embDawn(); dawnSys('upkeep'); upkeepDawn(); dawnSys('dread'); dreadDawn(); dawnSys('faith'); faithDawn(); dawnSys('god'); godDreadDawn(); dawnSys('omen'); omenDusk();   /* upkeep and the town's dread (game-dread.js) */   /* the Charnel Yard, the Embalmery (game-town2.js) */
+  dawnSys('raid'); const rr=resolveRaids(); placeWaiting(); dawnSys('map'); mapDawn(); dawnSys('road'); roadsDawn(); dawnSys('vil'); vilDawn(); dawnSys('valley'); spkDawn(); dawnSys('corr'); corrDawn(); dawnSys('appr'); apprDawn(); dawnSys('garden'); gardenDawn(); dawnSys('wx'); wxDawn(); dawnSys('pit'); { const pm=pitDawn(); if(pm) notify(pm,'info'); } dawnSys('rs'); rsDawn(); dawnSys('crypt'); if(CR_DAWN){ notify(crLine(CR_DAWN),CR_DAWN.won?'ok':'bad'); CR_DAWN=null; }   /* the Bone Pit (game-pit.js) */   /* home at dawn, then the scouts and the raven (game-map.js, game-roads.js) */ dawnSys('bond'); bondsDawn(); dawnSys('yard'); yardDawn(); dawnSys('emb'); embDawn(); dawnSys('upkeep'); upkeepDawn(); dawnSys('dread'); dreadDawn(); dawnSys('faith'); faithDawn(); dawnSys('god'); godDreadDawn(); dawnSys('omen'); omenDusk();   /* upkeep and the town's dread (game-dread.js) */   /* the Charnel Yard, the Embalmery (game-town2.js) */
   P.hp=pMax(); P.mana=pMana(); P.shield=0;
   S.army.forEach(m=>m.hp=m.maxHp);
   dawnSys('day'); notify('Day '+S.day+' begins. You have '+S.watches+' watches.'+raidDayLine(rr)+wxDawnLine()+forecastLine());
@@ -5152,7 +5152,7 @@ function memorialFix(g){   // normalizeSave: keep well-formed entries only
   const ok=e=>e&&typeof e==='object'&&typeof e.nick==='string'&&typeof e.name==='string';
   g.memorial=Array.isArray(g.memorial)?g.memorial.filter(ok).slice(0,MEM_MAX).map(e=>{ const o={nick:cleanNick(e.nick)||'Nameless',kind:cleanText(typeof e.kind==='string'?e.kind:e.name),name:cleanText(e.name),rk:clamp(Math.floor(num(e.rk,0)),0,RANKS.length-1),
     lvl:Math.max(1,Math.floor(num(e.lvl,1))),st:clamp(Math.floor(num(e.st,0)),0,STAGE_MAX),tr:Array.isArray(e.tr)?e.tr.filter(t=>TRAITS[t]):[],role:ROLES[e.role]?e.role:'striker',day:Math.max(1,Math.floor(num(e.day,1)))};
-    if(num(e.kl,0)>0) o.kl=Math.floor(e.kl);   /* kills (game-army.js) */ if(e.boss) o.boss=1; if(e.elite) o.elite=1; for(const k of ['g','raid']) if(RK[e[k]]) o[k]=e[k]; for(const k of ['f','rd']) if(num(e[k],0)>0) o[k]=Math.floor(e[k]); if(typeof e.bd==='string'&&cleanNick(e.bd)) o.bd=cleanNick(e.bd); if(e.maus) o.maus=1; if(num(e.hs,0)>=1) o.hs=Math.min(HEAD_TOP,Math.floor(e.hs)); if(num(e.av,0)>0) o.av=Math.floor(e.av);   /* avenged (game-nemesis.js) */ return keepOrder(e,o); }):[];
+    if(num(e.kl,0)>0) o.kl=Math.floor(e.kl);   /* kills (game-army.js) */ if(e.boss) o.boss=1; if(e.elite) o.elite=1; for(const k of ['g','raid']) if(RK[e[k]]) o[k]=e[k]; for(const k of ['f','rd']) if(num(e[k],0)>0) o[k]=Math.floor(e[k]); if(typeof e.bd==='string'&&cleanNick(e.bd)) o.bd=cleanNick(e.bd); if(e.maus) o.maus=1; if(num(e.hs,0)>=1) o.hs=Math.min(HEAD_TOP,Math.floor(e.hs)); if(num(e.av,0)>0){ o.av=Math.floor(e.av); if(typeof e.avw==='string'&&cleanText(e.avw)) o.avw=cleanText(e.avw).slice(0,40); }   /* avenged (game-nemesis.js), and where (game-spokes.js) */ return keepOrder(e,o); }):[];
   g.honor=g.honor&&typeof g.honor==='object'&&typeof g.honor.day==='number'?{day:g.honor.day,nick:cleanNick(g.honor.nick)||'Nameless'}:null;
 }
 
@@ -5495,7 +5495,7 @@ function siegeOverflow(){ const n=S.army.filter(m=>!m.thrall&&!m.wall).length-sl
 function siegeEnd(){   // back from the walls (won, fell or fled): thralls crumble, the record is written, then dawn
   const r=S.run, g=sg(), w=S.army.filter(m=>m.wall); S.army=S.army.filter(m=>!m.thrall&&!m.wall); S.mode='town';
   if(r){ const res=r.cleared?'cleared':r.fled?'fled':'fell'; recordRun(S,r,res); recRun(r,res); const sm=spiritBank(r,res); if(sm) notify(sm,'ok'); }
-  S.run=null; mapSiege(); raidTierBack(); g.pending=false; g.next=0; delete g.guard; delete g.wall; delete g.road; wallHome(S,w); syncArmy();
+  S.run=null; mapSiege(); spkSiegeEnd(); raidTierBack(); g.pending=false; g.next=0; delete g.guard; delete g.wall; delete g.road; wallHome(S,w); syncArmy();
   const P=S.player; P.hp=pMax(); P.mana=pMana(); P.shield=0; allies().forEach(clearAll); S.army.forEach(m=>m.hp=m.maxHp);
   closeDay(); if(r&&r.siegeLoss) notify(r.siegeLoss,'bad'); else if(r&&r.siegePay) notify('Last night the necropolis held against the living: +'+r.siegePay.g+' gold, +'+r.siegePay.d+' bone dust.','ok');
 }
@@ -7732,7 +7732,7 @@ const NEM_NAMES=[   // one list a gate: proper nouns, never translated
 const NEM_VERB=['gnawed down','drowned','burned','silenced','cut down','unmade','erased'];   // "Gutter-Tooth, who gnawed down Ash"
 const nemOn=r=>!!r&&!r.tw&&!r.siege&&!r.trial&&!r.wk&&!r.rift&&!r.rg&&!r.rk&&!r.sv&&!!DUNGEONS[r.di];   // ordinary gate runs only
 const nemById=id=>(S.nem||[]).find(n=>n.id===id)||null;
-const nemAt=di=>(S.nem||[]).filter(n=>n.g===di).sort((a,b)=>nemUp(b)-nemUp(a))[0]||null;   // the strongest one haunting a gate
+const nemAt=di=>(S.nem||[]).filter(n=>n.g===di&&!nemOut(n)).sort((a,b)=>nemUp(b)-nemUp(a))[0]||null;   // the strongest one haunting a gate
 const nemUp=n=>(n.k|0)+(n.wk|0);   // levels above its room
 const nemTitle=n=>n.name+', who '+(NEM_VERB[n.g]||NEM_VERB[0])+' '+((n.v&&n.v[0]&&n.v[0].n)||'one of yours');
 const nemFoeOk=e=>!!e&&!e.boss&&!e.rival&&!e.secret&&!e.echo&&!e.guard&&!e.risen&&!e.living&&!e.stash;
@@ -7763,9 +7763,10 @@ function nemMake(e,r,vs){
 function nemDawn(){   // the first dawn of each week: every nemesis grows a level and taunts you (closeDay)
   if(!S.nem||!S.nem.length||(S.day-1)%7!==0) return;
   for(const n of S.nem){ n.wk=(n.wk|0)+1; notify(n.name+' still walks the '+DUNGEONS[n.g].name+' with '+n.v[0].n+'\'s name on its tally. It grows stronger (Lv +'+nemUp(n)+').','bad'); }
+  nemWalk();   /* the walk toward town (game-spokes.js) */
 }
 function nemDoor(r,out){   // rollDoors: the sigil door, once a run, in a gate a nemesis haunts
-  if(!nemOn(r)||r.nemU||!nemAt(r.di)||out.includes('boss')||out.includes('script')||out.includes('nem')) return out;
+  nemLair(r);   /* out walking: its lair lies open (game-spokes.js) */ if(!nemOn(r)||r.nemU||!nemAt(r.di)||out.includes('boss')||out.includes('script')||out.includes('nem')) return out;
   return out.concat(['nem']);
 }
 function nemKit2(n,di){ const own=KIT_OF[n.base], ks=[...new Set(DUNGEONS[di].mobs.map(m=>KIT_OF[m[0]]).filter(k=>k&&k!==own))]; return ks.length?ks[n.id%ks.length]:null; }
@@ -7788,6 +7789,7 @@ function nemSlain(e,r){   // checkDeaths, after the kill's loot: trophies, the b
   r.loot.push(pickRow(tableFor(e.rankI,e.role,true,false)));
   e.avg=n.tr||'+';   // corpseOf: the body rises Avenged, with the stolen trait
   for(const v of n.v){ const h=(S.memorial||[]).find(x=>x.nick===v.n&&!x.av); if(h) h.av=S.day; }
+  spkSlain(n,undefined,r);   /* the villages it preyed on, the headstones' place (game-spokes.js) */
   log(n.name+' falls. '+n.v.map(v=>v.n).join(', ')+(n.v.length>1?' are':' is')+' avenged.','story'); moment(n.name+' is avenged','gold');
 }
 const nemRaise=c=>c&&c.avg?NEM_RAISE:0;   // raiseChance
@@ -7797,7 +7799,7 @@ function nemFix(g){   // normalizeSave: S.nem only when the save has it
   const ok=n=>n&&typeof n==='object'&&typeof n.name==='string'&&DUNGEONS[n.g]&&typeof n.base==='string'&&DUNGEONS[n.g].mobs.some(m=>m[0]===n.base)&&Array.isArray(n.v)&&n.v.length;
   g.nem=Array.isArray(g.nem)?g.nem.filter(ok).slice(0,NEM_MAX).map(n=>{ const o={id:Math.floor(num(n.id,0)),name:cleanText(n.name).slice(0,40)||'Nameless',g:n.g,base:n.base,role:ROLES[n.role]?n.role:'striker',k:Math.max(1,Math.floor(num(n.k,1))),
     v:n.v.filter(v=>v&&typeof v.n==='string').slice(0,NEM_VMAX).map(v=>({n:cleanNick(v.n)||'Nameless',d:Math.max(1,Math.floor(num(v.d,1)))})),tr:TRAITS[n.tr]?n.tr:'',born:Math.max(1,Math.floor(num(n.born,1))),wk:Math.max(0,Math.floor(num(n.wk,0)))};
-    if(n.arch) o.arch=1; return keepOrder(n,o); }).filter(n=>n.v.length):[];
+    if(n.arch) o.arch=1; spkNemFix(n,o);   /* the walk (game-spokes.js) */ return keepOrder(n,o); }).filter(n=>n.v.length):[];
 }
 function keepOrder(src,o){ const out={}; for(const k of Object.keys(src)) if(k in o) out[k]=o[k]; for(const k of Object.keys(o)) if(!(k in out)) out[k]=o[k]; return out; }   // a repaired object keeps the save's key order
 // ===== R13 PR B: A LIVING VALLEY =====
@@ -8017,6 +8019,7 @@ function siegeWaveList(r,lvl,di){   // spawnSiege: the wave for this tier and wa
   const list=toks.map(k=>siegeFoe2(road==='river'&&k!=='boss'&&!k.endsWith('*')&&k!=='reaper'?k+'*':k,lvl,di,t));
   const K=STIER_K[t-1]; if(K!==1) for(const e of list){ e.maxHp=e.hp=Math.max(1,Math.round(e.maxHp*K)); e.atk=Math.max(1,Math.round(e.atk*K)); }
   if(road==='river') list.filter(e=>e.boss).forEach(e=>{ e.abilT=(e.abilT||0)+1; });
+  spkSiegeWave(list,r,lvl,di);   /* the templars' report, a nemesis from the town's edge (game-spokes.js) */
   return list;
 }
 function siegeBegin2(r){   // beginSiege: tonight's tier, wall and burnt perk
@@ -8025,7 +8028,7 @@ function siegeBegin2(r){   // beginSiege: tonight's tier, wall and burnt perk
   if(r.tier>1) log('Tier '+r.tier+': '+STIERS[r.tier-1].name+'. '+STIERS[r.tier-1].rule,'bad');
   if(r.road!=='grave') log('You hold the '+ROADS[r.road].name+'. '+ROADS[r.road].desc,'ok');
   if(b) log('The crusaders fire the '+BUILD[b].name+': its siege perk is lost for the night.','bad');
-  tally('road_'+r.road);
+  nemSiegeJoin(r);   /* game-spokes.js */ tally('road_'+r.road);
 }
 const ossN=()=>S.run&&S.run.siege&&S.run.road==='grave'?2:1;   // bodies the Ossuary raises at a wave
 const bellK=()=>S.run&&S.run.siege&&S.run.road==='north'?2:1;   // the Bell Tower's defenses on the North road
@@ -8127,7 +8130,7 @@ function stierFix2(g,q){   // normalizeSave: works, arc, the Purge and the peace
   const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
   if(obj(q.works)){ const w={}; for(const k of WORK_IDS) if(q.works[k]) w[k]=1; g.works=w; }
   if('arc' in q) g.arc=clamp(Math.floor(num(q.arc,0)),0,SIEGE_ARC.length);
-  if(q.pd) g.pd=1;
+  if(q.pd) g.pd=1; if(q.cr===1||q.cr===-1) g.cr=q.cr;   /* the templars' report (game-spokes.js) */
   if(obj(q.peace)) g.peace={until:Math.max(0,Math.floor(num(q.peace.until,0)))};
   if(obj(q.purge)) g.purge={won:Math.max(0,Math.floor(num(q.purge.won,0))),day:Math.max(0,Math.floor(num(q.purge.day,0)))};
 }
@@ -8409,12 +8412,12 @@ function mapCan(id,need){   // can you walk there and still have `need` watches 
 function mapGo(id,need){   // walk there: the steps add up today and every MAP_STEP of them spends a watch
   if(!MAP_ON) return true; if(!mapCan(id,need)) return false; const M=mapSt(), d=tripSteps(id); if(!d) { M.pos=id; return true; }
   const p=mapPath(mapPos(),id).path; M.rw=Array.isArray(M.rw)?M.rw:[]; for(let i=1;i<p.length;i++){ const j=roadIx(p[i-1],p[i]); if(j>=0&&!M.rw.includes(j)) M.rw.push(j); } M.rw.sort((a,b)=>a-b);   /* Every Road */
-  M.st=(M.st||0)+d; M.steps=(M.steps||0)+d; while(M.st>=mapStep()){ M.st-=mapStep(); S.watches--; tally('mapW'); } M.pos=id; tally('mapSteps',d); encRoll(d,p); return true;
+  M.st=(M.st||0)+d; M.steps=(M.steps||0)+d; while(M.st>=mapStep()){ M.st-=mapStep(); S.watches--; tally('mapW'); } M.pos=id; tally('mapSteps',d); nemMeet(p);   /* a nemesis on the road (game-spokes.js) */ encRoll(d,p); return true;
 }
 function mapDawn(){ if(!S.map) return; const M=S.map, keep=vilSalt(M), lost=(M.bodies||[]).length-keep.length; M.pos='T'; M.st=0; M.bodies=keep;   /* grain-salt (game-villages.js) */ delete M.enc; if(lost) notify(lost+' dug bod'+(lost>1?'ies':'y')+' crumbled back into the earth at dawn.','info'); }
 // ----- sites
 const siteState=id=>{ const M=mapSt(); M.sites=M.sites||{}; return M.sites[id]=M.sites[id]||{}; };
-const siteUnfresh=id=>{ const M=mapSt(), st=siteState(id); delete st.fresh; if(!Object.keys(st).length) delete M.sites[id]; };   // an emptied site leaves no {} behind (the save drops it, so a reload would differ)
+const siteUnfresh=id=>{ const M=mapSt(), st=siteState(id); delete st.fresh; delete st.b;   /* a crypt battlefield's dead (game-spokes.js) */ if(!Object.keys(st).length) delete M.sites[id]; };   // an emptied site leaves no {} behind (the save drops it, so a reload would differ)
 const siteRest=id=>Math.max(0,((S.map&&S.map.sites&&S.map.sites[id]&&S.map.sites[id].rest)||0)-S.day);
 function siteReady(id){ const n=VALLEY_NODES[id]; if(!n) return false; if(n.k==='ford'&&wxFord()) return false;   /* rain (game-wx.js) */ if(n.k==='grave') return siteRest(id)===0; if(n.k==='field') return !!(S.map&&S.map.sites&&S.map.sites[id]&&S.map.sites[id].fresh); return SITE_REST[n.k]?siteRest(id)===0:false; }
 function nearGate(id){ let best=0, bd=Infinity; for(let i=0;i<GATE_N;i++){ const d=mapDist(id,gateNode(i)); if(d<bd||(d===bd&&i>best)){ bd=d; best=i; } } return Math.min(best,Math.max(0,topGate())); }
@@ -8423,7 +8426,7 @@ function siteBodies(id){   // what the site gives: old bodies of the nearest gat
   const n=VALLEY_NODES[id], out=[];
   if(n.k==='grave'){ const g=nearGate(id), N=(MAP_GY_N[0]+Math.floor(Math.random()*(MAP_GY_N[1]-MAP_GY_N[0]+1)))*vilGyK(id);   /* an abandoned village's graveyard digs deeper (game-villages.js) */
     for(let i=0;i<N;i++){ const m=pick(DUNGEONS[g].mobs); out.push({name:m[0],base:m[0],role:m[1],rankI:g,lvl:siteLvl(g),hf:m[2]||1,af:m[3]||1,boss:false,elite:false,old:1}); } }
-  if(n.k==='field'){ const g=Math.max(0,Math.min(GATE_N-1,topGate())), N=MAP_BF_N[0]+Math.floor(Math.random()*(MAP_BF_N[1]-MAP_BF_N[0]+1)), roles=['vanguard','striker','mender','vanguard','striker'];
+  if(n.k==='field'){ const own=spkFieldBodies(id); if(own) return own;   /* the dead of a raid on the crypt (game-spokes.js) */ const g=Math.max(0,Math.min(GATE_N-1,topGate())), N=MAP_BF_N[0]+Math.floor(Math.random()*(MAP_BF_N[1]-MAP_BF_N[0]+1)), roles=['vanguard','striker','mender','vanguard','striker'];
     for(let i=0;i<N;i++){ const r=roles[i%roles.length], f=SIEGE_FOES[r]; out.push({name:f[0],base:f[0],role:r,rankI:g,lvl:Math.max(1,S.player.lvl-2),hf:f[1],af:f[2],boss:false,elite:false,fresh:1}); } }
   return out;
 }
@@ -8442,11 +8445,11 @@ function siteRaise(i){   // raise a dug body in town: the usual raise (no mana: 
   if(c.tried){ M.bodies.splice(i,1); if(res&&res.ok){ tally('mapRaised'); vilGrave(x.s); } } return res;
 }
 const mapRaise=c=>c&&c.old?-MAP_OLD:c&&c.fresh?MAP_FRESH:0;   // raiseChance: old bones and fresh dead
-function mapSiege(){ for(const id of MAP_IDS) if(VALLEY_NODES[id].k==='field') siteState(id).fresh=1; }   // siegeEnd: the battlefields fill
+function mapSiege(){ for(const id of MAP_IDS) if(VALLEY_NODES[id].k==='field'){ const st=siteState(id); st.fresh=1; delete st.b; } }   // siegeEnd: the battlefields fill
 function mapFix(g){   // normalizeSave
   if(!('map' in g)) return; const q=g.map&&typeof g.map==='object'?g.map:{}, o={pos:VALLEY_NODES[q.pos]?q.pos:'T',st:clamp(Math.floor(+q.st||0),0,MAP_STEP-1),seen:{},sites:{},steps:Math.max(0,Math.floor(+q.steps||0)),dug:Math.max(0,Math.floor(+q.dug||0)),bodies:[]};
   if(q.seen&&typeof q.seen==='object') for(const id in q.seen) if(VALLEY_NODES[id]&&q.seen[id]) o.seen[id]=true;
-  if(q.sites&&typeof q.sites==='object') for(const id in q.sites){ const s=q.sites[id]; if(!VALLEY_NODES[id]||!s||typeof s!=='object') continue; const t={}; if(isFinite(s.rest)&&s.rest>0) t.rest=Math.floor(s.rest); if(s.fresh) t.fresh=1; if(Object.keys(t).length) o.sites[id]=t; }
+  if(q.sites&&typeof q.sites==='object') for(const id in q.sites){ const s=q.sites[id]; if(!VALLEY_NODES[id]||!s||typeof s!=='object') continue; const t={}; if(isFinite(s.rest)&&s.rest>0) t.rest=Math.floor(s.rest); if(s.fresh) t.fresh=1; spkSiteFix(s,t); if(Object.keys(t).length) o.sites[id]=t; }
   if(Array.isArray(q.bodies)) o.bodies=q.bodies.filter(x=>x&&x.c&&typeof x.c.base==='string'&&typeof x.c.name==='string'&&VALLEY_NODES[x.s]).slice(0,MAP_BODIES).map(x=>{ const c={}; for(const k of ['name','base','role','rankI','lvl','hf','af','boss','elite','old','fresh','cd']) if(k==='boss'||k==='elite') c[k]=false; else if(x.c[k]!=null) c[k]=x.c[k]; c.name=cleanText(c.name); c.base=cleanText(c.base); c.lvl=clamp(c.lvl|0,1,999); c.rankI=clamp(c.rankI|0,0,RANKS.length-1); c.hf=isFinite(c.hf)&&c.hf>0?+c.hf:1; c.af=isFinite(c.af)&&c.af>0?+c.af:1; if(!['vanguard','striker','mender','reaper','hexer'].includes(c.role)) c.role='striker'; if(c.cd!=null&&!CORPSE_CONDS[c.cd]) delete c.cd; return {c,s:x.s}; });
   roadsFix(q,o); g.map=o;
 }
@@ -8548,14 +8551,14 @@ function svFoe(name,role,hf,af,rk,lvl,elite){ const s=mobStats(rk,lvl,hf,af,fals
 function svStart(id,enc,esc){   // a site's fight (a watch, after the walk), a road encounter's (no watch: it found you on the road) or a village's escort (esc: the village, R20; on the road, no watch)
   if(S.mode!=='town') return false;
   if(esc){ if(!VILLAGES[esc]||VILLAGES[esc].node!==id||!mapGo(id,1)) return false; tally('mapSites'); }   /* the cart's road: no watch, like the road's own fights */
-  else if(enc){ const E=S.map&&S.map.enc; if(!E||!['patrol','elite'].includes(E.k)) return false; }
+  else if(enc){ const E=S.map&&S.map.enc; if(!E||!(['patrol','elite'].includes(E.k)||nemEncN(E))) return false; }
   else { if(!SITE_FIGHT.includes(siteKind(id))||!siteReady(id)||!mapGo(id,1)) return false; S.watches--; siteState(id).rest=S.day+SITE_REST[siteKind(id)]; tally('mapSites'); tally('site_'+siteKind(id)); }
   const sg=Math.max(0,Math.min(GATE_N-1,topGate())), k=esc?'escort':enc?'enc':siteKind(id);
   S.runs++; S.notices=[];
-  S.run={di:sg,sv:k,svId:enc?S.map.enc.s:id,svE:enc?S.map.enc.k:null,svV:esc||null,room:0,rooms:k==='mine'?2:1,enemies:[],corpses:[],events:[],log:[],turn:1,target:null,pending:0,fx:{},kills:0,raised:0,cleared:false,gained:0,ups:0,loot:[],spoils:[],lostLoot:[],mod:null,heat:0};
+  S.run={di:sg,sv:k,svId:enc?S.map.enc.s:id,svE:enc?S.map.enc.k:null,svN:enc&&S.map.enc.k==='nem'?S.map.enc.id:undefined,svV:esc||null,room:0,rooms:k==='mine'?2:1,enemies:[],corpses:[],events:[],log:[],turn:1,target:null,pending:0,fx:{},kills:0,raised:0,cleared:false,gained:0,ups:0,loot:[],spoils:[],lostLoot:[],mod:null,heat:0};
   if(enc) delete S.map.enc;
   S.mode='battle'; titheSouls();
-  log(k==='escort'?'You walk beside the cart from '+VILLAGES[esc].name+'. Something follows it.':k==='mine'?'You climb down into the Old Iron Mine. Something still digs in the dark.':k==='den'?'You crawl into the Wolf Den. The bones in the doorway are fresh.':S.run.svE==='patrol'?'A patrol of the living bars the road.':'Something from the gates walks the road, far from home.');
+  log(k==='escort'?'You walk beside the cart from '+VILLAGES[esc].name+'. Something follows it.':k==='mine'?'You climb down into the Old Iron Mine. Something still digs in the dark.':k==='den'?'You crawl into the Wolf Den. The bones in the doorway are fresh.':S.run.svE==='patrol'?'A patrol of the living bars the road.':S.run.svE==='nem'?(nemById(S.run.svN)||{name:'Your nemesis'}).name+' turns to face you on the road.':'Something from the gates walks the road, far from home.');
   spawnRoom(); return true;
 }
 function svRoom(list,r,room){   // buildRoom for a site's fight
@@ -8564,6 +8567,7 @@ function svRoom(list,r,room){   // buildRoom for a site's fight
   const sg=r.di, lv=RK[sg].lv+room+(r.sv==='den'?1:0);
   if(r.sv==='mine'){ const M=DUNGEONS[4].mobs.filter(m=>m[1]!=='hexer'), n=room===0?3:4; for(let i=0;i<n;i++){ const m=pick(M); list.push(svFoe(m[0],m[1],m[2],m[3],sg,lv,room===1&&i===0)); } }
   else if(r.sv==='den'){ const b=BEASTS; list.push(svFoe(b.bear[0],b.bear[1],b.bear[2],b.bear[3],sg,lv+1,true)); list.push(svFoe(b.wolf[0],b.wolf[1],b.wolf[2],b.wolf[3],sg,lv)); list.push(svFoe(b.wolf[0],b.wolf[1],b.wolf[2],b.wolf[3],sg,lv)); list.push(svFoe(b.crow[0],b.crow[1],b.crow[2],b.crow[3],sg,lv)); }
+  else if(r.svE==='nem'&&nemRoad(list,r)){}   /* a nemesis on the road (game-spokes.js) */
   else if(r.svE==='patrol'){ const F=SIEGE_FOES; ['vanguard','striker','striker'].forEach(ro=>list.push(svFoe(F[ro][0],ro,F[ro][1],F[ro][2],sg,lv))); }
   else { const g=nearGate(r.svId||'T'), M=DUNGEONS[g].mobs, m=pick(M); list.push(svFoe(m[0],m[1],m[2],m[3],g,RK[g].lv+2,true)); for(let i=0;i<2;i++){ const a=pick(M); list.push(svFoe(a[0],a[1],a[2],a[3],g,RK[g].lv+1)); } }
   return list;
@@ -8583,12 +8587,13 @@ function encRoll(d,path){   // mapGo: each step walked may meet something on the
   const M=mapSt(); if(!MAP_ON||M.enc||!(d>0)) return; const ch=ENC_CH+(typeof dreadBand==='function'&&dreadBand().id==='terror'?ENC_TERROR:0);
   for(let i=0;i<d;i++) if(Math.random()<ch){ const s=path[Math.min(path.length-1,1+Math.floor(Math.random()*Math.max(1,path.length-1)))]||'T'; M.enc={k:pick(ENC_KINDS),s,d:S.day}; tally('encMet'); notify(encText(M.enc)+' It waits on the Valley map until dawn.','info'); return; }
 }
-function encText(E){ const w=nodeName(E.s);
+function encText(E){ const w=nodeName(E.s), n=nemEncN(E);
+  if(E.k==='nem') return n?nemTitle(n)+', bars the road at '+w+' (Lv +'+nemUp(n)+(n.arch?', an arch-nemesis':'')+').':'Something that hunted you once waited near '+w+'.';
   return E.k==='patrol'?'A patrol of the living stopped you near '+w+'.':E.k==='elite'?'Something from the gates walks the road near '+w+'.':E.k==='cart'?'A corpse cart creaks along the road near '+w+'.':'A pilgrim kneels by the road near '+w+'.'; }
 const encGold=k=>(k==='cart'?CART_GOLD*CART_N:BRIBE_GOLD)*priceK();
 function encOpts(){ const E=S.map&&S.map.enc; if(!E) return []; const out=[], add=(k,t,why)=>out.push({k,t,why:why||''}), g=encGold(E.k), gw=S.gold>=g?'':'Needs '+g+' gold.';
   if(E.k==='patrol'){ add('fight','Fight them'); add('bribe','Bribe them: '+g+' gold',gw); }
-  if(E.k==='elite') add('fight','Fight it');
+  if(E.k==='elite'||(E.k==='nem'&&nemEncN(E))) add('fight','Fight it');
   if(E.k==='cart') add('buy','Buy '+CART_N+' bodies: '+g+' gold',gw);
   if(E.k==='pilgrim'){ add('spare','Let the pilgrim go: the town calms'); add('take','Take the pilgrim\'s body'); }
   add('leave','Leave it on the road'); return out; }
@@ -8617,7 +8622,7 @@ function roadsDawn(){   // closeDay: the War Room's scouts and the raven each lo
   if(bl('war')>=2) look('The War Room\'s scouts'); if(M.raven) look('Your raven');
 }
 // ----- what the map shows of the other systems: nemeses (with the raven), squads in the field, tonight's siege road
-const mapNems=()=>ravenOn()?(S.nem||[]).filter(n=>DUNGEONS[n.g]).map(n=>({n,at:gateNode(n.g)})):[];
+const mapNems=()=>(S.nem||[]).filter(n=>DUNGEONS[n.g]&&(nemOut(n)||ravenOn())).map(n=>({n,at:nemNode(n)}));   // out walking: always seen (R34, game-spokes.js); at its gate: with the raven
 const mapSquads=()=>(S.raids||[]).map(x=>({x,at:x.t&&x.t.k==='band'?'tw':DUNGEONS[x.di]?gateNode(x.di):null})).filter(o=>o.at&&VALLEY_NODES[o.at]);
 const MAP_SIEGE_FROM={north:[50,-2],river:[102,44],grave:[46,86],all:[0,70]};
 const mapSiegeRoad=()=>typeof siegeWarned==='function'&&siegeWarned()?siegeRoad():null;
@@ -8629,6 +8634,7 @@ function roadsFix(q,o){   // mapFix: the PR B fields
   if(isFinite(q.pelt)&&q.pelt>0) o.pelt=Math.min(DEN_PELTS-1,Math.floor(q.pelt));
   if(q.raven) o.raven=1;
   const E=q.enc; if(E&&typeof E==='object'&&ENC_KINDS.includes(E.k)&&VALLEY_NODES[E.s]) o.enc={k:E.k,s:E.s,d:isFinite(E.d)?Math.floor(E.d):0};
+  else if(E&&typeof E==='object'&&E.k==='nem'&&VALLEY_NODES[E.s]&&Number.isInteger(E.id)) o.enc={k:'nem',s:E.s,d:isFinite(E.d)?Math.floor(E.d):0,id:E.id};   /* a nemesis on the road (game-spokes.js) */
 }
 // ----- titles: the map's four (two more than PR A's)
 [['v_cart','Cartographer','Know every place on the Valley map.',()=>!!S.map&&MAP_IDS.every(mapSeen),{xpp:3},3],
@@ -8695,7 +8701,7 @@ const vilShut=v=>vilGone(v)||vilSt(v)<=VIL_SHUT;
 const vilAlly=(v,n)=>VIL_ON&&!vilGone(v)&&vilSt(v)>=(n||VIL_ALLY);
 const knightOn=()=>VIL_ON&&!!(S&&S.vil&&S.vil.knight)&&vilAlly('aldric');
 function stand(v,n,why){   // move a village's standing; a new band is announced
-  if(!VIL_ON||!VILLAGES[v]||!n||vilGone(v)) return 0; const x=vil(v), b0=vilBand(v).id; x.st=clamp(Math.round(x.st+n),-100,100); const b=vilBand(v);
+  if(!VIL_ON||!VILLAGES[v]||!n||vilGone(v)) return 0; const x=vil(v), b0=vilBand(v).id, st0=x.st; x.st=spkFloor(v,st0,clamp(Math.round(x.st+n),-100,100));   /* an apprentice speaks for you (game-spokes.js) */ const b=vilBand(v);
   if(b.id!==b0){ notify(VILLAGES[v].name+': your standing is now '+b.name+(why?' ('+why+')':''),VIL_BANDS.indexOf(b)>VIL_BANDS.findIndex(y=>y.id===b0)?'ok':'bad'); tally('vband_'+b.id); }
   if(x.st>=VIL_ALLY) unlockStory('vil_'+v+'2');
   if(v==='aldric'){ const s=vilAll(); if(!s.knight&&x.st>=VIL_KNIGHT_AT){ s.knight=1; tally('knightJoined'); notify(KNIGHT_NICK+', the knight of Saint Aldric\'s, swears to ride with you: he will fight beside you in every gate and on the walls while the village holds you in allegiance.','ok'); }
@@ -8715,7 +8721,7 @@ function vilFav(v){   // this week's favor (made on first look): {w, k, done}
 const favOpen=(v,k)=>VIL_ON&&!vilShut(v)&&vilFav(v).k===k&&!vilFav(v).done;
 function favHook(k){ for(const v of VIL_IDS) if(favOpen(v,k)) favDone(v); }   // a deed elsewhere that a village asked for (the den, the mine, the ford, a shrine)
 function favDone(v){   // the favor is done: standing and the village's thanks
-  const f=vilFav(v); if(f.done) return ''; f.done=1; tally('favors'); tally('fav_'+v); stand(v,VIL_FAV*wxFav(),'a favor done');   /* Planting Day (game-wx.js) */ let m;
+  const f=vilFav(v); if(f.done) return ''; f.done=1; tally('favors'); tally('fav_'+v); stand(v,VIL_FAV*wxFav()*spkFavK(v),'a favor done');   /* a nemesis's death: the next favor pays double (game-spokes.js) */   /* Planting Day (game-wx.js) */ let m;
   if(v==='mill'){ const s=vilAll(); s.salt=Math.min(VIL_SALT_MAX,(s.salt|0)+2); const pot=S.belt&&S.belt.hp<beltMax(); if(pot) S.belt.hp++; m='Miller\'s Ford thanks you with two sacks of grain-salt'+(pot?' and a Healing Draught':'')+'.'; }
   else if(v==='grey'){ const M=mapSt(), g=VIL_FAV_GOLD*priceK(); M.ore=Math.min(ORE_HOLD,(M.ore|0)+2); S.gold+=g; m='Greyhollow pays its debt: two lumps of ore and '+g+' gold.'; }
   else { vilAll().bless=S.day+VIL_BLESS_DAYS; m='Saint Aldric\'s blesses your dead: menders heal '+Math.round(VIL_BLESS*100)+'% more for '+VIL_BLESS_DAYS+' days.'; }
@@ -8840,7 +8846,7 @@ function vilFix(g){   // normalizeSave
   if(!('vil' in g)) return; const q=g.vil&&typeof g.vil==='object'?g.vil:{}, o={};
   for(const v of VIL_IDS){ const x=q[v]&&typeof q[v]==='object'?q[v]:{}, y={st:clamp(Math.round(isFinite(x.st)?+x.st:VIL_ST0),-100,100),pop:clamp(Math.floor(isFinite(x.pop)?+x.pop:VILLAGES[v].pop),0,999)};
     const f=x.fav; if(f&&typeof f==='object'&&VILLAGES[v].favors.includes(f.k)&&isFinite(f.w)) y.fav={w:Math.max(0,Math.floor(f.w)),k:f.k,done:f.done?1:0};
-    if(isFinite(x.td)&&x.td>0) y.td=Math.floor(x.td); if(isFinite(x.cw)&&x.cw>=0) y.cw=Math.floor(x.cw); if(isFinite(x.aid)&&x.aid>=0) y.aid=Math.floor(x.aid); if(x.gone||y.pop<=0){ y.gone=1; y.pop=0; delete y.fav; } o[v]=y; }
+    if(isFinite(x.td)&&x.td>0) y.td=Math.floor(x.td); if(isFinite(x.cw)&&x.cw>=0) y.cw=Math.floor(x.cw); if(isFinite(x.aid)&&x.aid>=0) y.aid=Math.floor(x.aid); if(x.dbl) y.dbl=1; if(x.gone||y.pop<=0){ y.gone=1; y.pop=0; delete y.fav; delete y.dbl; } o[v]=y; }
   if(isFinite(q.salt)&&q.salt>0) o.salt=Math.min(VIL_SALT_MAX,Math.floor(q.salt)); if(isFinite(q.bless)&&q.bless>0) o.bless=Math.floor(q.bless); if(q.knight&&o.aldric&&!o.aldric.gone) o.knight=1;
   g.vil=o;
 }
@@ -8951,7 +8957,7 @@ function apprBountyPaid(b,out){   // claimBounty: a bounty an apprentice worked 
 }
 // ----- the dawn page: a collector around closeDay0
 let DAWN=null;   // {day, sys, list:[{s,m,c}]} while closeDay0 runs
-const DAWN_SYS={raid:'Raids',map:'The map',road:'The roads',vil:'The villages',corr:'Corruption',appr:'Apprentices',garden:'The garden',wx:'The weather',pit:'The Bone Pit',rs:'Research',crypt:'The crypt',bond:'Bonds',yard:'The Charnel Yard',emb:'The Embalmery',upkeep:'Upkeep',dread:'Dread',faith:'Faith',god:'The gods',omen:'The omen',nem:'Nemeses',siege:'The siege',rival:'The rival',inq:'The Inquisition',day:'The day'};
+const DAWN_SYS={raid:'Raids',map:'The map',road:'The roads',vil:'The villages',corr:'Corruption',appr:'Apprentices',garden:'The garden',wx:'The weather',pit:'The Bone Pit',rs:'Research',crypt:'The crypt',bond:'Bonds',yard:'The Charnel Yard',emb:'The Embalmery',upkeep:'Upkeep',dread:'Dread',faith:'Faith',god:'The gods',omen:'The omen',nem:'Nemeses',valley:'The valley',siege:'The siege',rival:'The rival',inq:'The Inquisition',day:'The day'};
 const DAWN_GO={raid:'army',map:'gates',road:'gates',vil:'gates',corr:'skills',appr:'town',garden:'town',pit:'army',rs:'skills',crypt:'army',bond:'army',yard:'town',emb:'town',upkeep:'town',dread:'town',faith:'town',god:'town',nem:'gates',siege:'town',rival:'gates',inq:'town'};
 const dawnSys=k=>{ if(DAWN) DAWN.sys=k; };
 function dawnStart(){ DAWN={day:S.day,sys:'day',list:[]}; }
@@ -9567,7 +9573,7 @@ const APPR_TEMPS={
 const APPR_TEMP_IDS=Object.keys(APPR_TEMPS);
 const APPR_NAMES=['Edda','Tamsin','Corvin','Hollis','Maudlin','Isolde','Bram','Wren','Oriel','Silas','Agathe','Fenn','Lisbet','Osric','Petra','Jory','Ysolde','Halvard','Nell','Ambrose'];
 const APPR_FROM=['a child of Saint Aldric\'s','a Greyhollow outcast','a drowned novice found at the abbey','a gravedigger\'s orphan','a runaway from Miller\'s Ford','a hedge-witch\'s daughter'];
-const APPR_TASKS={farm:'Farm a gate',study:'Study',tend:'Tend the garden',hold:'Hold the walls',climb:'Climb the Tower',bounty:'Work a bounty'};   /* bounty: R32, ordained only (game-board.js) */
+const APPR_TASKS={farm:'Farm a gate',study:'Study',tend:'Tend the garden',hold:'Hold the walls',climb:'Climb the Tower',bounty:'Work a bounty',crypt:'Hold the crypt',pit:'Train in the Pit',exp:'Lead an expedition'};   /* crypt, pit, exp: R34 (game-spokes.js) */   /* bounty: R32, ordained only (game-board.js) */
 const APPR_COST=[1500,6000,15000], APPR_LOY0=50, APPR_ARMY=2, APPR_GAP=5, APPR_CLIMB=30, APPR_PAY=.5, APPR_BODY=.3, APPR_CRUEL=.3,
   APPR_CAREFUL=.8, APPR_AMBIT=1.25, APPR_AMBIT_KEEP=.1, APPR_BOOK=.85, APPR_DREAD=2, APPR_DEV=2, APPR_STUDY=3,
   APPR_WIN=2, APPR_FAIL=3, APPR_FALL=5, APPR_GIVE=5, APPR_TAKE=3, APPR_GIFT=10, APPR_GIFT_G=150, APPR_REFUSE=2, APPR_HOLD=8, APPR_LOG=3;
@@ -9616,10 +9622,11 @@ function apprTaskWhy(k,o){   // why the task cannot be set ('' when it can)
   if(k==='hold') return siegeOpen()?'':'Sieges come to the necropolis first.';
   if(k==='climb') return apprClimbF()?'':'Tower floor '+(APPR_CLIMB+10)+' reached.';
   if(k==='bounty'){ const b=townOpen()&&S.bounty&&(S.bounty.list||[]).find(x=>x.id===o.id&&!x.claimed); return b&&!bountyDone(b)&&apprFarmGates().length?'':'An open bounty, and a gate to work it in.'; }
+  if(k==='crypt'||k==='pit'||k==='exp') return spkApprWhy(k,o);
   return '';
 }
-function apprSet(i,k,o){ const a=apprL()[i]; if(!a||S.mode!=='town') return false; if(k==='rest'){ a.task=null; return true; } o=o||{}; if(apprTaskWhy(k,o)) return false; if(k==='bounty'&&!a.p) return false;   /* only the ordained take a contract */
-  a.task=Object.assign({k},k==='farm'?{di:o.di}:{},k==='study'?{kind:o.kind}:{},k==='bounty'?{id:o.id}:{}); return true; }
+function apprSet(i,k,o){ const a=apprL()[i]; if(!a||S.mode!=='town') return false; if(k==='rest'){ a.task=null; return true; } o=o||{}; if(apprTaskWhy(k,o)) return false; if(k==='bounty'&&!a.p) return false;   /* only the ordained take a contract */ if(k==='exp'&&!a.p) return false; if((k==='crypt'||k==='pit'||k==='exp')&&!(a.army||[]).length) return false;   /* an expedition: the ordained; their dead go (game-spokes.js) */
+  a.task=Object.assign({k},k==='farm'?{di:o.di}:{},k==='study'?{kind:o.kind}:{},k==='bounty'?{id:o.id}:{},k==='exp'?{di:o.di}:{}); return true; }
 function apprOdds(a,t){   // the chance their task holds, for the fights (farm, climb, hold)
   t=t||a.task; if(!t) return 0; const U=apprUnits(a), bk=a.t==='bookish'?APPR_BOOK:1;
   let p=t.k==='farm'?raidOdds(U,t.di):t.k==='climb'?expBase(U,{k:'band',f:apprClimbF()}):t.k==='hold'?raidOdds(U,siegeGate()):1;
@@ -9657,6 +9664,7 @@ function apprDo(a){   // one dawn's task; the line for the report, or null
   else if(t.k==='bounty') m=apprBounty(a,t);
   else if(t.k==='study'){ const n=APPR_STUDY+Math.floor((a.lvl|0)/10), x=Math.round((a.t==='bookish'?2*n:n)*(a.p==='frost'?1.5:1)); studyFoe(t.kind,x-1); apprXp(a,8); rsGain(RS_SRC.appr,'an apprentice\'s study'); m='studied the '+t.kind+' ('+x+' kills\' worth).'; }
   else if(t.k==='tend'){ const L=gardenL(); if(!L.length) return 'tends an empty garden.'; L.forEach(p=>{ p.d=(p.d|0)-1; }); apprXp(a,6); tally('apprTended'); m='tended the grave garden: every plot grew a day.'; }
+  else if(t.k==='crypt'||t.k==='pit'||t.k==='exp') m=spkApprDo(a,t);   /* game-spokes.js */
   else if(t.k==='hold') return siegeWarned()?'is on the walls, waiting for the living.':'waits on the walls. No siege is coming yet.';
   if(a.t==='cruel'&&t.k!=='hold') dread(APPR_DREAD); if(a.t==='devout'&&faithOf()) deed(faithOf(),APPR_DEV); tally('apprTasks');
   return m;
@@ -9682,7 +9690,7 @@ function apprIn(g){   // before the army is repaired: tag each apprentice's mini
 function apprOut(g){   // after: split them back out and clean the rest
   if(!('appr' in g)){ delete g.apprCand; return; } const num=(v,d)=>typeof v==='number'&&isFinite(v)?v:d;
   g.appr=g.appr.map((a,i)=>{ const o={n:cleanNick(a.n)||'Nameless',t:APPR_TEMPS[a.t]?a.t:'careful',o:clamp(Math.floor(num(a.o,0)),0,APPR_FROM.length-1),lvl:Math.max(1,Math.floor(num(a.lvl,1))),xp:Math.max(0,Math.floor(num(a.xp,0))),loy:clamp(Math.round(num(a.loy,APPR_LOY0)),0,100),army:g.army.filter(m=>m._raid==='ap'+i).slice(0,5),task:null,log:[],day:Math.floor(num(a.day,0))};
-    const t=a.task; if(t&&typeof t==='object'&&APPR_TASKS[t.k]){ o.task={k:t.k}; if(t.k==='farm'){ if(RK[t.di]) o.task.di=t.di; else o.task=null; } if(t.k==='study'){ if(typeof t.kind==='string') o.task.kind=t.kind; else o.task=null; } if(t.k==='bounty'){ if(BOUNTIES[t.id]&&APPR_PATH[a.p]) o.task.id=t.id; else o.task=null; } }
+    const t=a.task; if(t&&typeof t==='object'&&APPR_TASKS[t.k]){ o.task={k:t.k}; if(t.k==='farm'){ if(RK[t.di]) o.task.di=t.di; else o.task=null; } if(t.k==='study'){ if(typeof t.kind==='string') o.task.kind=t.kind; else o.task=null; } if(t.k==='bounty'){ if(BOUNTIES[t.id]&&APPR_PATH[a.p]) o.task.id=t.id; else o.task=null; } if(t.k==='exp'){ if(RK[t.di]&&APPR_PATH[a.p]) o.task.di=t.di; else o.task=null; } }
     if(Array.isArray(a.log)) o.log=a.log.filter(x=>x&&typeof x.m==='string').slice(0,APPR_LOG).map(x=>({d:Math.floor(num(x.d,0)),m:cleanText(x.m)}));
     if(a.gd!=null) o.gd=Math.floor(num(a.gd,0)); if(APPR_PATH[a.p]) o.p=a.p; if(a.dv) o.dv=1; return o; });
   g.army=g.army.filter(m=>!(typeof m._raid==='string'&&m._raid.startsWith('ap'))); g.appr.forEach(a=>a.army.forEach(m=>{ delete m._raid; m.eq=null; m.armed=false; }));
@@ -10508,7 +10516,7 @@ function crAutoPost(){   // vanguards to the stairs and vaults, menders to the h
 // ----- who comes, and when
 function crBandsOpen(){ const C=crGet(), L=['robbers']; if(C.rooms.length>=3) L.push('hunters');
   if(siegeOpen()&&siegeTier()>=2) L.push('templars'); if(S.rival&&S.rival.arc&&(S.rival.arc.ch|0)>=2&&!S.rival.arc.end) L.push('thieves');
-  if(S.gold>=CR_DELVER_G&&dreadBand().id!=='terror') L.push('delvers'); return L; }   // Terror: nobody dares delve
+  if(S.gold>=CR_DELVER_G&&dreadBand().id!=='terror') L.push('delvers'); if(spkVbOpen(S.day)) L.push('village');   /* a village that fears you (game-spokes.js) */ return L; }   // Terror: nobody dares delve
 function crBand(day){ const L=crBandsOpen(); if(L.includes('delvers')&&dayHash(day,0xde1)%3===0) return 'delvers'; return L[dayHash(day,0xba4)%L.length]; }
 const crGap=()=>{ const b=dreadBand().id; return b==='afraid'||b==='terror'?[4,6]:CR_GAP; };
 const crTonight=()=>cryptOpen()&&!!S.crypt&&S.day>=S.crypt.next;
@@ -10550,7 +10558,7 @@ function crSim(rooms,party,watch,seed){   // room by room; returns {won (you hel
         if(a.role==='mender'){ const own=(a.side==='p'?posts:alive()).filter(u=>u.hp>0), w=own.sort((x,y)=>x.hp/x.maxHp-y.hp/y.maxHp)[0]; if(w&&w.hp<w.maxHp*.8){ w.hp=Math.min(w.maxHp,w.hp+Math.round(a.atk*.9)); continue; } }
         const van=T.filter(u=>u.role==='vanguard'); let t=a.role==='striker'||a.role==='reaper'?T.slice().sort((x,y)=>x.hp-y.hp)[0]:(van[0]||T[0]);
         let d=a.atk*(a.role==='hexer'?.6:1); if(a.role==='striker'&&rnd()<.25) d*=1.8; if(a.role==='reaper'&&t.hp<t.maxHp*.3) d*=2; d=Math.max(1,Math.round(d*(.9+rnd()*.2)));
-        t.hp=Math.max(0,t.hp-d); if(t.hp<=0){ if(t.side==='f'){ fallen.push(t); lines.push([ri,t.n+' falls.']); } else { out.push(t.uid); lines.push([ri,t.n+(t.hero?' are':' is')+' down.']); } }
+        t.hp=Math.max(0,t.hp-d); spkWind(t,ri,lines); if(t.hp<=0){ if(t.side==='f'){ fallen.push(t); lines.push([ri,t.n+' falls.']); } else { out.push(t.uid); lines.push([ri,t.n+(t.hero?' are':' is')+' down.']); } }
         if(!alive().length) break; }
       for(const u of alive()) if(u.pois>0){ u.pois--; u.hp=Math.max(0,u.hp-Math.round(u.maxHp*.04)); if(u.hp<=0){ fallen.push(u); lines.push([ri,u.n+' succumbs to the gas.']); } }
     }
@@ -10560,10 +10568,12 @@ function crSim(rooms,party,watch,seed){   // room by room; returns {won (you hel
   return {won,lines,fallen,out,room:Math.min(ri,rooms.length-1),broke};
 }
 function cryptNight(){   // endDay, on a night with no siege: the band comes if it is due
-  if(!crTonight()) return null; const C=S.crypt, day=S.day, band=crBand(day), party=crParty(band,day);
-  const rooms=C.rooms.map((R,i)=>({t:R.t,tr:R.tr.slice(),posts:crPosts(i).filter(m=>!(m.crOut>=day)&&m.hp>0)}));
+  if(!crTonight()) return null; const C=S.crypt, day=S.day, band=crBand(day), vb=band==='village'?spkVbOpen(day):null; if(vb) spkVbSet(vb); const party=crParty(band,day);
+  const lead=spkArch(band,day); if(lead) party.push(lead);   /* an arch-nemesis leads the band (game-spokes.js) */
+  const rooms=C.rooms.map((R,i)=>({t:R.t,tr:R.tr.slice(),posts:crPosts(i).filter(m=>!(m.crOut>=day)&&m.hp>0)})), ap=spkApprPost(rooms);   /* apprentices hold a room (game-spokes.js) */
   const res=crSim(rooms,party,!!C.watch&&C.watch===day,dayHash(day,0xc2b));
-  const L={day,band,won:res.won,lines:res.lines.slice(-60).map(x=>x[1])}; if(band==='delvers') L.party=party.map(u=>u.n);
+  const L={day,band,won:res.won,lines:res.lines.slice(-60).map(x=>x[1])}; if(band==='delvers') L.party=party.map(u=>u.n); if(vb) L.v=vb; if(ap.length) L.ap=ap;
+  spkArchAfter(L,res,party); if(vb) spkVbAfter(L,res.won); if(band==='templars'){ const t=spkTemplars(party,res.won); if(t) L.tpl=t; }   /* the leader, the village, the templars' report (game-spokes.js) */
   for(const [ri,k] of res.broke){ const R=C.rooms[ri]; const j=R&&R.tr.indexOf(k); if(j>=0) R.tr.splice(j,1); }
   for(const uid of res.out){ const m=(S.reserve||[]).find(x=>x.uid===uid); if(m) m.crOut=day+1; }
   { const top=Math.max(1,...S.army.filter(m=>!m.thrall).map(m=>m.lvl)); for(const m of S.reserve||[]) if(rooms.some(R=>R.posts.includes(m))&&m.lvl<top) minionXp(m,Math.round(mneed(m.lvl)*CR_XP)); }   /* the posts learn, never past the army's top */
@@ -10576,14 +10586,15 @@ function cryptNight(){   // endDay, on a night with no siege: the band comes if 
 function crRepelled(C,L,band,res){
   C.won=(C.won|0)+1; C.streak=(C.streak|0)+1; tally('crRepelled'); if(C.streak>=10) tally('crTen'); if(band==='delvers') tally('crDelvers');
   const share=(C.share||.1)/.1, rk=topGate(), g=Math.round((40+softLv(S.player.lvl)*12)*(1+rk)*CR_BAND[band].pow*share*ngpReward()); S.gold+=g; L.gold=g;
-  const tro={}; for(const u of res.fallen){ const k=TROPHY[u.kind]?u.kind:null; if(k) tro[k]=(tro[k]||0)+1; } S.trophies=S.trophies||{}; for(const k in tro) S.trophies[k]=(S.trophies[k]||0)+tro[k]; L.tro=Object.values(tro).reduce((a,b)=>a+b,0);
+  const tro={}; for(const u of res.fallen){ const k=TROPHY[u.kind]&&band!=='village'&&!u.nem?u.kind:null; if(k) tro[k]=(tro[k]||0)+1; } S.trophies=S.trophies||{}; for(const k in tro) S.trophies[k]=(S.trophies[k]||0)+tro[k]; L.tro=Object.values(tro).reduce((a,b)=>a+b,0);
   if(band==='delvers'){ for(const u of res.fallen){ const k='d:'+u.n.split(' the ').pop(); if(TROPHY[k]) S.trophies[k]=(S.trophies[k]||0)+1; } }
   psRepelled(L,band,res);   /* the purse (game-purse.js) */
   { const role=res.fallen.length?res.fallen[0].role:'vanguard', it=addItem(pickRow(tableFor(rk,role==='hexer'?'striker':role,band==='delvers',true))); if(it){ L.item=ITEM[it.id].name; } }
-  const best=res.fallen.slice().sort((a,b)=>b.atk*2+b.maxHp/4-(a.atk*2+a.maxHp/4))[0];
+  const best=spkBest(res)||res.fallen.slice().sort((a,b)=>b.atk*2+b.maxHp/4-(a.atk*2+a.maxHp/4))[0];   /* a fallen nemesis rises first (game-spokes.js) */ let risen=null;
   if(best&&reserveRoom()&&dayHash(L.day,0x41e)%100<CR_RISE*100){ const I=pitKindInfo(best.kind);
     const m={uid:++S.uid,armed:false,eq:null,nick:freeNick(),name:best.kind,kind:best.kind,role:I.role,rankI:Math.min(rk,RK.length-1),lvl:Math.max(1,S.player.lvl-2),xp:0,boss:false,elite:band==='delvers',hf:I.hf,af:I.af,hp:1,maxHp:null,atk:0,stage:0,traits:[rollTrait([])],crypt:1};
-    m.lvl0=m.lvl; syncMinion(m); m.hp=m.maxHp; S.reserve.push(m); L.body=m.nick+' ('+best.kind+')'; tally('crBodies'); }
+    spkRisen(m,best,L); m.lvl0=m.lvl; syncMinion(m); m.hp=m.maxHp; S.reserve.push(m); L.body=m.nick+' ('+best.kind+')'; tally('crBodies'); risen=best; }
+  spkField(L,band,res,risen);   /* the rest lie on the battlefield by their road (game-spokes.js) */
 }
 function crRobbed(C,L,band,res){
   delete C.streak; tally('crRobbed');
@@ -10591,8 +10602,8 @@ function crRobbed(C,L,band,res){
   const take=Math.round((S.gold||0)*(C.share||.1)*(.5+(dayHash(L.day,0x9a3)%51)/100)); S.gold=Math.max(0,S.gold-take); L.lost=take;
   const withT=C.rooms.map((R,i)=>[i,R]).filter(([,R])=>R.tr.length); if(withT.length){ const [i,R]=withT[dayHash(L.day,0x3b5)%withT.length]; L.broke=CR_TRAP[R.tr.pop()].name; }
 }
-function crLine(L){ const B=CR_BAND[L.band]; if(L.won) return B.name+' came in the night and were repelled: +'+(L.gold||0)+' gold'+(L.tro?', '+L.tro+' troph'+(L.tro>1?'ies':'y'):'')+(L.item?', '+L.item:'')+(L.body?', and '+L.body+' rises in your Reserve':'')+'.'+(L.ps?' The purse: '+L.ps+'.':'');
-  return B.name+' got into your treasure room: '+(L.stole?L.stole+' was carried off':'-'+(L.lost||0)+' gold')+(L.broke?'; your '+L.broke+' is broken':'')+'.'; }
+function crLine(L){ const B=L.band==='village'&&SPK_VB[L.v]?SPK_VB[L.v]:CR_BAND[L.band], X=spkCryptLine(L); if(L.won) return B.name+' came in the night and were repelled: +'+(L.gold||0)+' gold'+(L.tro?', '+L.tro+' troph'+(L.tro>1?'ies':'y'):'')+(L.item?', '+L.item:'')+(L.body?', and '+L.body+' rises in your Reserve':'')+'.'+(L.ps?' The purse: '+L.ps+'.':'')+X;
+  return B.name+' got into your treasure room: '+(L.stole?L.stole+' was carried off':'-'+(L.lost||0)+' gold')+(L.broke?'; your '+L.broke+' is broken':'')+'.'+X; }
 // ----- standing watch (PR B)
 function crWatchWhy(){ if(!cryptOpen()) return 'Needs the Crypt.'; if(S.mode!=='town') return 'Only in town.'; if(!crTonight()) return 'No one is coming tonight.'; if(S.crypt.watch===S.day) return 'You stand watch tonight.'; if(S.watches<1) return 'Needs a watch.'; return ''; }
 function crWatch(){ if(crWatchWhy()) return false; S.watches--; S.crypt.watch=S.day; if(S.watches<=0) endDay(); return true; }   // the last watch closes the day
@@ -10918,6 +10929,182 @@ function purseFix(g){   // normalizeSave
 // ----- tips
 TIPS.push({id:'purse',t:'The Purse',m:'Rift Shards, Pit tokens, Soul Essence, spirits, parts, ore and grain-salt each pay for things outside their home: the Forge\'s temper, the Library\'s lens, the Yard\'s drill, the crypt\'s traps, the garden and more. The Purse page in the Ledger lists every source and every sink.',when:()=>S.mode==='town'&&PURSE_ON&&S.day>=12});
 TIP_META.purse=['sys','purse'];
+// ===== R34 PR A: the spokes touch (nemeses, the crypt, the villages, the map, apprentices) =====
+// The valley's people meet. A nemesis no longer only waits at its gate: each week it walks one road toward town (n.node),
+// stops at the last node before it, and you may meet it on the road (a fight in place of a road encounter). Next to town it
+// joins the next siege's last wave and goes home after; next to a village it preys on the village (standing -1 a day), and
+// its death pays that village back. An arch-nemesis leads one crypt raid a month. A village that fears you (standing -30
+// or worse) sends its own people to rob the crypt, a fortnight apart at most. A repelled raid leaves its dead on the nearest
+// battlefield. Templars who escape the crypt add a foe to the next siege's first wave; templars who all fall take one away.
+// Apprentices can hold the crypt, train in the Pit and, once ordained, lead an expedition, and one born in a village speaks
+// for you there (its standing never falls below -30 while their loyalty is 50 or more). Pacing: one event of each kind a week
+// (S.spk = {kind: week}); every event is one line under "The valley" on the dawn page. No new Math.random outside the
+// apprentices' own tasks: walks, meetings and bands roll on dayHash.
+let SPOKES_ON=true;   // the bots' off-switch ("off":["spokes"])
+const SPK_KINDS=['meet','arch','vband','bf','tpl'], SPK_VIL=1, SPK_VIL_WK=7, SPK_SLAIN=10, SPK_ARCH_GAP=28, SPK_VB_AT=-30, SPK_VB_GAP=14, SPK_VB_ST=5,
+  SPK_FLOOR=-30, SPK_FLOOR_LOY=50, SPK_POST_K=.05, SPK_EXP_K=.1, SPK_EXP_MAX=.3, SPK_PIT_TOK=.5, SPK_PIT_LOY=2;
+const SPK_FROM={0:'aldric',1:'grey',4:'mill'};   // APPR_FROM: a child of Saint Aldric's, a Greyhollow outcast, a runaway from Miller's Ford
+const SPK_SRC={robbers:'cr',hunters:'cr',thieves:'cr',templars:'sh0',delvers:'mn'};   // the road a band comes by (a village band: its village)
+const SPK_VB={   // the villages' own bands: [title, kind of body, role]
+  mill:{name:'Farmhands of Miller\'s Ford',who:[['Farmhand','Tannery Brute','vanguard'],['Farmhand','Shiv Cutpurse','striker'],['Miller','Shiv Cutpurse','striker']]},
+  grey:{name:'Miners of Greyhollow',who:[['Miner','Tannery Brute','vanguard'],['Miner','Tannery Brute','vanguard'],['Foreman','Rust Knight','striker']]},
+  aldric:{name:'Pilgrims of Saint Aldric\'s',who:[['Pilgrim','Hollow Chorister','mender'],['Knight','Rust Knight','vanguard'],['Pilgrim','Tannery Brute','vanguard']]}
+};
+CR_BAND.village={name:'Villagers',pow:.85,who:SPK_VB.mill.who};   // its people are set for the night (crBandsOpen, crParty)
+const spkOn=()=>SPOKES_ON&&!!S;
+const spkWeek=()=>Math.floor(Math.max(0,S.day-1)/7);
+const spkFree=k=>spkOn()&&!(S.spk&&S.spk[k]===spkWeek());
+function spkUse(k){ S.spk=S.spk||{}; S.spk[k]=spkWeek(); }
+function spkNote(m,c){ const d=typeof DAWN!=='undefined'&&DAWN?DAWN:null, k=d?d.sys:null; if(d) d.sys='valley'; notify(m,c||'info'); if(d) d.sys=k; tally('spkEvents'); }   // one line under The valley
+// ----- nemeses on the map
+const nemHome=n=>gateNode(n.g);
+const nemNode=n=>n&&VALLEY_NODES[n.node]?n.node:nemHome(n);
+const nemOut=n=>spkOn()&&MAP_ON&&!!n&&nemNode(n)!==nemHome(n);
+const nemEdge=n=>nemOut(n)&&VALLEY_ADJ[nemNode(n)].some(([v])=>v==='T');
+const nemVilOf=n=>{ const id=nemNode(n); return VIL_IDS.filter(v=>VALLEY_ADJ[id].some(([x])=>x===VILLAGES[v].node)); };
+function nemWalk(){   // nemDawn, the first dawn of a week: every nemesis takes one road toward town, never into it
+  if(!spkOn()||!MAP_ON) return;
+  for(const n of S.nem||[]){ const at=nemNode(n), d=mapDist(at,'T');
+    const L=VALLEY_ADJ[at].map(([v])=>v).filter(v=>v!=='T'&&mapDist(v,'T')<d).sort((a,b)=>mapDist(a,'T')-mapDist(b,'T')||(a<b?-1:1)); if(!L.length) continue;
+    n.node=L[0]; delete n.lr; tally('nemSteps'); spkNote(n.name+' walks out of the '+DUNGEONS[n.g].name+' toward the town. It stands at '+nodeName(n.node)+' now'+(nemEdge(n)?', at the town\'s edge: it will join the next siege.':'.'),'bad'); }
+}
+function nemMeet(path){   // mapGo: a road through a node where a nemesis stands meets it (in place of a road encounter, once a week)
+  const M=mapSt(); if(!spkFree('meet')||M.enc||!Array.isArray(path)) return false;
+  for(const id of path){ const n=(S.nem||[]).find(x=>nemOut(x)&&nemNode(x)===id); if(!n) continue;
+    M.enc={k:'nem',s:id,d:S.day,id:n.id}; spkUse('meet'); tally('nemMet'); spkNote(n.name+' bars the road at '+nodeName(id)+'. It waits on the Valley map until dawn.','bad'); return true; }
+  return false;
+}
+const nemEncN=E=>E&&E.k==='nem'?nemById(E.id):null;
+function nemRoad(list,r){   // svRoom: the nemesis on the road, with two of its gate's kind
+  const n=nemById(r.svN); if(!n) return false; const g=n.g, M=DUNGEONS[g].mobs, lv=RK[g].lv+2;
+  list.push(nemFoe(n,g,lv)); for(let i=0;i<2;i++){ const a=M[dayHash(S.day,n.id,i,0x5e1)%M.length]; list.push(svFoe(a[0],a[1],a[2],a[3],g,lv-1)); } return true;
+}
+function nemLair(r){   // nemDoor: the nemesis is out walking: its lair lies open, once a walk (a bag of one piece, no fight)
+  if(!spkOn()||!nemOn(r)) return; const n=(S.nem||[]).find(x=>x.g===r.di&&nemOut(x)&&!x.lr); if(!n) return;
+  n.lr=1; const row=pickRow(tableFor(r.di,n.role==='hexer'?'striker':n.role,false,false)); const it=row&&addItem(row); if(it){ (r.spoils=r.spoils||[]).push(it.u); r.items=(r.items||0)+1; tally('nemLairs'); log(n.name+' is out on the roads. Its lair lies open: you take a piece of '+(n.v[0]?n.v[0].n+'\'s':'its victims\'')+' gear.','ok'); }
+}
+function nemSiegeJoin(r){   // siegeBegin2: a nemesis at the town's edge joins the last wave tonight
+  if(!spkOn()) return; const n=(S.nem||[]).filter(nemEdge).sort((a,b)=>nemUp(b)-nemUp(a))[0]; if(!n) return;
+  r.nemSg=n.id; n.sg=1; tally('nemSieges'); log(n.name+' has come down the road with the living. It waits for the last wave.','bad');
+}
+function spkSiegeWave(list,r,lvl,di){   // siegeWaveList: the templar report on the first wave, the nemesis on the last
+  if(!spkOn()) return; const g=sg(), K=STIER_K[(r.tier||1)-1]||1;
+  if(r.room===0&&(g.cr===1||g.cr===-1)){ r.cr=g.cr; delete g.cr;
+    if(r.cr>0){ const e=siegeFoe2('vanguard',lvl,di,r.tier||1); e.maxHp=e.hp=Math.max(1,Math.round(e.maxHp*K)); e.atk=Math.max(1,Math.round(e.atk*K)); list.push(e); log('The templars who fled your crypt bring a friend to the walls.','bad'); }
+    else if(list.length>1){ const j=list.map(e=>!e.boss).lastIndexOf(true); if(j>=0){ list.splice(j,1); log('The templars who should have led this wave lie dead in your crypt.','ok'); } } }
+  if(r.room===r.rooms-1&&r.nemSg){ const n=nemById(r.nemSg); if(n){ const row=DUNGEONS[n.g].mobs.find(m=>m[0]===n.base)||DUNGEONS[n.g].mobs[0], e=nemFoe(n,n.g,lvl), s=mobStats(di,e.lvl,row[2],row[3],false,true);
+    e.maxHp=e.hp=Math.max(1,Math.round(s.hp*SIEGE_HP*K)); e.atk=Math.max(1,Math.round(s.atk*SIEGE_ATK*K)); e.living=true; list.push(e); log(n.name+' climbs the wall with the last of the living.','bad'); } }
+}
+function spkSiegeEnd(){ for(const n of S.nem||[]) if(n.sg){ delete n.sg; n.node=nemHome(n); delete n.lr; spkNote(n.name+' goes back to the '+DUNGEONS[n.g].name+' after the siege.','info'); } }   // siegeEnd: win or lose, home
+// ----- nemeses and villages
+function spkDawn(){   // closeDay0: nemeses prey on the villages next to them (-1 a day, at most -7 a week each)
+  if(!spkOn()||!MAP_ON||typeof VIL_ON==='undefined'||!VIL_ON) return; const w=spkWeek();
+  for(const n of S.nem||[]) for(const v of nemVilOf(n)){ if(vilGone(v)) continue; if(!n.pw||n.pw.w!==w) n.pw={w,n:0}; if(n.pw.n>=SPK_VIL_WK) continue;
+    const first=n.pv!==v; n.pw.n+=SPK_VIL; n.pv=v; stand(v,-SPK_VIL,'you let '+n.name+' prey on them'); tally('nemPrey');
+    if(first) spkNote(VILLAGES[v].name+' says you let '+n.name+' prey on them: standing -'+SPK_VIL+' a day while it stands next to the village.','bad'); }
+}
+function spkSlain(n,where,r){   // nemSlain (anywhere): the village it stood next to, or preyed on, is paid back once, and its next favor pays double
+  if(r&&spkOn()) tally(r.sv?'nemRoad':r.siege?'nemSiegeSlain':'nemGate');
+  if(!spkOn()||typeof VIL_ON==='undefined'||!VIL_ON) return; const vs=[...new Set(nemVilOf(n).concat(n.pv&&VILLAGES[n.pv]?[n.pv]:[]))].filter(v=>!vilGone(v));
+  for(const v of vs){ stand(v,SPK_SLAIN,n.name+' is dead'); vil(v).dbl=1; spkNote(VILLAGES[v].name+' hears that '+n.name+' is dead: standing +'+SPK_SLAIN+', and its next favor pays double.','ok'); }
+  const at=where===undefined?nemNode(n):where; if(at&&at!==nemHome(n)&&VALLEY_NODES[at]) for(const v of n.v){ const h=(S.memorial||[]).find(x=>x.nick===v.n&&x.av===S.day); if(h) h.avw=nodeName(at); }
+}
+const spkFavK=v=>{ const x=S.vil&&S.vil[v]; if(!x||!x.dbl) return 1; delete x.dbl; return 2; };   // favDone: the doubled favor
+function spkFloor(v,st0,st){   // stand: an apprentice born in the village speaks for you (never below -30 while loyal)
+  if(!spkOn()||st>=st0||st>=SPK_FLOOR||!spkSpeaker(v)) return st; return Math.max(st,Math.min(st0,SPK_FLOOR)); }
+const spkSpeaker=v=>spkOn()&&typeof apprL==='function'?apprL().find(a=>SPK_FROM[a.o]===v&&a.loy>=SPK_FLOOR_LOY)||null:null;
+// ----- the crypt: arch-nemeses, village bands, battlefields, templars
+const spkVilBand=()=>{ if(!spkOn()||typeof VIL_ON==='undefined'||!VIL_ON||!S.vil) return null; const L=VIL_IDS.filter(v=>!vilGone(v)&&vilSt(v)<=SPK_VB_AT&&!spkSpeaker(v)).sort((a,b)=>vilSt(a)-vilSt(b)||(a<b?-1:1)); return L[0]||null; };
+const spkVbOpen=day=>{ const v=spkVilBand(); return v&&spkFree('vband')&&!(S.spk&&isFinite(S.spk.vbd)&&day-S.spk.vbd<SPK_VB_GAP)?v:null; };
+function spkVbSet(v){ const B=CR_BAND.village, V=SPK_VB[v]||SPK_VB.mill; B.who=V.who; B.name=V.name; }   // the band's people for tonight
+const spkArchNext=day=>spkOn()?(S.nem||[]).filter(n=>n.arch&&!n.sg&&!(isFinite(n.cr)&&day-n.cr<SPK_ARCH_GAP)).sort((a,b)=>nemUp(b)-nemUp(a))[0]||null:null;
+function spkArch(band,day){   // cryptNight: an arch-nemesis leads tonight's band (once in 28 days each, one a week)
+  if(!spkFree('arch')) return null; const n=spkArchNext(day); if(!n) return null; const I=pitKindInfo(n.base), B=CR_BAND[band]||CR_BAND.robbers, s=mobStats(topGate(),S.player.lvl+nemUp(n),I.hf,I.af,false,true);
+  const hp=Math.round(s.hp*B.pow*CR_POW*1.2); n.cr=day; spkUse('arch'); tally('nemRaids');
+  return {n:n.name,kind:n.base,role:n.role==='mender'?'striker':n.role,hp,maxHp:hp,atk:Math.round(s.atk*B.pow*CR_POW),side:'f',j:8,nem:n.id,arch:1};
+}
+function spkWind(t,ri,lines){ if(!t.arch||t.archU||!(t.hp>0)||t.hp>=t.maxHp*.5) return; t.archU=1; const h=Math.round(t.maxHp*NEM_ARCH_HEAL); t.hp=Math.min(t.maxHp,t.hp+h); lines.push([ri,t.n+' devours what it stole from your dead and rises again.']); }   // crSim: the second wind
+function spkArchAfter(L,res,party){   // cryptNight: the leader falls (avenged) or gets away (a level stronger)
+  const u=party.find(x=>x.nem); if(!u) return; const n=nemById(u.nem); if(!n) return; L.nem=n.name;
+  if(res.fallen.includes(u)){ S.nem=S.nem.filter(x=>x!==n); tally('nemSlain'); tally('nemCrypt'); psNemesis(n); if(S.day-n.born>=NEM_OLD) tally('nemOld');
+    if(TROPHY[n.base]){ S.trophies=S.trophies||{}; S.trophies[n.base]=(S.trophies[n.base]||0)+NEM_TRO; }
+    for(const v of n.v){ const h=(S.memorial||[]).find(x=>x.nick===v.n&&!x.av); if(h){ h.av=S.day; h.avw='your crypt'; } }
+    u.avg=n.tr||'+'; spkSlain(n,false); L.nemD=1; moment(n.name+' is avenged','gold'); }
+  else { n.wk=(n.wk|0)+1; }
+}
+function spkVbAfter(L,won){ const v=L.v; if(!VILLAGES[v]) return; S.spk=S.spk||{}; S.spk.vbd=L.day; spkUse('vband'); tally('vilBands');
+  if(won) stand(v,-SPK_VB_ST,'you killed our sons'); else stand(v,SPK_VB_ST,'we took back what was ours'); }
+function spkTemplars(party,won){   // cryptNight: templars who got away tell the Inquisition; templars who all fell are missed
+  if(!spkFree('tpl')||!siegeOpen()) return ''; const g=sg(); if(g.cr) return ''; const fled=party.some(u=>u.hp>0&&!u.nem);
+  g.cr=fled?1:-1; spkUse('tpl'); tally(fled?'tplFled':'tplFell'); return fled?'A templar got away: the next siege brings one more foe in its first wave.':'No templar got away: the next siege\'s first wave is one foe short.';
+}
+function spkField(L,band,res,risen){   // crRepelled: the intruders not raised lie on the battlefield nearest their road
+  if(!spkOn()||!MAP_ON||!spkFree('bf')) return; const src=band==='village'?(VILLAGES[L.v]||{}).node:SPK_SRC[band]; if(!VALLEY_NODES[src]) return;
+  const F=MAP_IDS.filter(id=>VALLEY_NODES[id].k==='field').sort((a,b)=>mapDist(src,a)-mapDist(src,b)||(a<b?-1:1))[0]; if(!F) return;
+  const cd=band==='village'?(VIL_PEOPLE[L.v]||{}).cd:null, b=res.fallen.filter(u=>u!==risen&&!u.nem).slice(0,MAP_BF_N[1]).map(u=>cd?{k:u.kind,cd}:{k:u.kind}); if(!b.length) return;
+  const st=siteState(F); st.fresh=1; st.b=b; spkUse('bf'); tally('crFields'); L.bf=nodeName(F);
+}
+function spkFieldBodies(id){   // siteBodies: a battlefield the crypt filled gives its own dead
+  const st=S.map&&S.map.sites&&S.map.sites[id]; if(!st||!Array.isArray(st.b)||!st.b.length) return null; const g=Math.max(0,Math.min(GATE_N-1,topGate()));
+  return st.b.map(x=>{ const I=pitKindInfo(x.k), c={name:x.k,base:x.k,role:I.role,rankI:g,lvl:Math.max(1,S.player.lvl-2),hf:I.hf,af:I.af,boss:false,elite:false,fresh:1}; if(x.cd&&CORPSE_CONDS[x.cd]) c.cd=x.cd; return c; });
+}
+function spkRisen(m,best,L){   // crRepelled: the body that rises keeps a nemesis's stolen trait, or a village's condition
+  if(!m||!best) return; if(best.nem&&best.avg&&TRAITS[best.avg]) m.traits=[best.avg];
+  else if(L.band==='village'){ const c=CORPSE_CONDS[(VIL_PEOPLE[L.v]||{}).cd]; if(c&&TRAITS[c.trait]) m.traits=[c.trait]; }
+}
+const spkBest=res=>res.fallen.find(u=>u.nem)||null;
+function spkCryptLine(L){ const bits=[]; if(L.nem) bits.push(L.nemD?L.nem+' led them and fell: avenged.':L.nem+' led them and got away, stronger.'); if(L.bf) bits.push('Their dead lie on '+L.bf+'.'); if(L.tpl) bits.push(L.tpl); if(L.ap) bits.push(L.ap.join(' and ')+' held a room with their dead.'); return bits.length?' '+bits.join(' '):''; }
+// ----- apprentices: the crypt, the Pit, an expedition
+const spkApprArmy=a=>(a.army||[]).filter(m=>m.maxHp>0).slice().sort((x,y)=>mPower(y)-mPower(x));
+function spkApprPost(rooms){   // cryptNight: each apprentice holding the crypt posts their best (up to three) in one empty room
+  if(!spkOn()||typeof apprL!=='function') return []; const out=[];
+  for(const a of apprL().filter(x=>x.task&&x.task.k==='crypt')){ const U=spkApprArmy(a).slice(0,CR_POST); if(!U.length) continue;
+    let i=rooms.findIndex(R=>R.t!=='treasure'&&!R.posts.length); if(i<0) i=rooms.map((R,j)=>[j,R.posts.length]).sort((x,y)=>x[1]-y[1]||x[0]-y[0])[0][0];
+    const k=1+SPK_POST_K*Math.floor((a.lvl|0)/10); rooms[i].posts=rooms[i].posts.concat(U.map(m=>({nick:m.nick,uid:m.uid,role:m.role,maxHp:Math.round(m.maxHp*k),atk:Math.round(m.atk*k),hp:1,cons:m.cons,ap:1}))); out.push(a.n); }
+  return out;
+}
+function spkApprWhy(k,o){   // apprTaskWhy for the new tasks
+  if(!spkOn()) return 'No such task.';
+  if(k==='crypt') return cryptOpen()?'':'The crypt beneath.';
+  if(k==='pit') return pitOpen()?'':'The Bone Pit.';
+  if(k==='exp') return raidGates().includes(o.di)?'':'A gate your squads can reach.';
+  return '';
+}
+const spkExpT=di=>({k:'gate',di});
+function spkExpOdds(a,di){   // an ordained apprentice leads their dead: the night's odds, +10% per 10 levels over the gate (at most +30%)
+  const U=apprUnits(a), t=spkExpT(di), lead=Math.min(SPK_EXP_MAX,SPK_EXP_K*Math.floor(Math.max(0,(a.lvl|0)-RK[di].lv)/10));
+  return clamp(expNightOdds(U,t,{})+lead,RAID_MIN,RAID_MAX);
+}
+const expCommander=x=>x&&x.appr!=null?{appr:x.appr}:x&&x.units?x.units.find(isCommander)||null:null;   // a minion, or an apprentice {appr:i}
+function spkApprPitOdds(a){ const i=pitNext(); if(i==null) return 0; const U=spkApprArmy(a).slice(0,pitSize(i)); if(!U.length) return 0; return pitOdds(spkPitMine(U),pitChamp(i),'none',i+0xa0); }
+const spkPitMine=U=>U.map((m,j)=>({n:m.nick,uid:m.uid,kind:m.kind,role:m.role,hp:m.maxHp,maxHp:m.maxHp,atk:m.atk,tr:hasTrait(m,'stalwart')?'stalwart':hasTrait(m,'venom')?'venom':'',side:'p',j}));
+function spkApprDo(a,t){   // apprDo: the line for the new tasks
+  if(t.k==='crypt'){ const C=S.crypt, L=C&&C.log&&C.log[0]; if(!L||L.day!==S.day-1||!(L.ap||[]).includes(a.n)) return 'waits in the crypt. No one came.';
+    if(L.won){ apprLoy(a,APPR_WIN); apprXp(a,10); tally('apprCrypt'); return 'held a room of the crypt: the raiders were repelled.'; } apprXp(a,5); return 'held a room of the crypt, but the raiders got past.'; }
+  if(t.k==='pit'){ const P=pitSt(), i=pitNext(); if(P.day===S.day-1) return 'watched you fight in the Pit.'; if(i==null) return 'finds no champion left in the Pit.';
+    const U=spkApprArmy(a).slice(0,pitSize(i)); if(!U.length) return 'has no dead to send into the Pit.';
+    const res=pitSim(spkPitMine(U),pitChamp(i),'none',dayHash(S.day,i,a.n.length,0xa77)), rk=pitRankOf(i); U.forEach(m=>minionXp(m,Math.round(mneed(m.lvl)*(res.won?PIT_XP_WIN:PIT_XP_LOSS)))); apprXp(a,8); tally('apprPit');
+    if(!res.won) return 'sent '+U.map(m=>m.nick).join(', ')+' against '+PIT_CHAMPS[i][0]+' in the Pit, and lost.';
+    const tk=Math.max(1,Math.round(PIT_TOK[rk]*SPK_PIT_TOK)); P.tok=(P.tok|0)+tk; apprLoy(a,SPK_PIT_LOY); tally('apprPitW'); return 'sent '+U.map(m=>m.nick).join(', ')+' against '+PIT_CHAMPS[i][0]+' in the Pit and won: +'+tk+' tokens.'; }
+  if(t.k==='exp'){ const di=t.di, ok=Math.random()<spkExpOdds(a,di); tally('apprExp');
+    if(!ok){ const lost=apprLosses(a,di); apprLoy(a,-APPR_FAIL); apprXp(a,5); return 'led their dead to the '+DUNGEONS[di].name+' and were beaten back'+(lost.length?': '+lost.join(', ')+' fell':'')+'.'; }
+    const x={t:spkExpT(di),units:apprUnits(a)}, sp=expSpoils(x,apprPayK(a)); let items=0; S.gold+=sp.g; if(sp.dust) S.dust=(S.dust||0)+sp.dust; for(const k in sp.tro) S.trophies[k]=(S.trophies[k]||0)+sp.tro[k]; for(const id of sp.items) if(addItem(id)) items++;
+    (a.army||[]).forEach(m=>minionXp(m,Math.round(mneed(m.lvl)*RAID_XP))); apprXp(a,12+5*di); apprLoy(a,APPR_WIN); tally('apprExpW');
+    const tro=Object.values(sp.tro).reduce((p,q)=>p+q,0); return 'led an expedition to the '+DUNGEONS[di].name+': +'+sp.g+' gold'+(tro?', '+tro+' troph'+(tro>1?'ies':'y'):'')+(items?', '+items+' piece'+(items>1?'s':'')+' of gear':'')+'.'; }
+  return null;
+}
+// ----- the save
+function spkFix(g){   // normalizeSave: the weekly marks, the nemeses' walks, a village's doubled favor
+  if('spk' in g){ const q=g.spk&&typeof g.spk==='object'?g.spk:{}, o={}; for(const k of Object.keys(q)) if((SPK_KINDS.includes(k)||k==='vbd')&&isFinite(q[k])&&q[k]>=0) o[k]=Math.floor(q[k]); if(Object.keys(o).length) g.spk=o; else delete g.spk; }
+}
+function spkNemFix(n,o){   // nemFix: one nemesis's walk fields
+  if(typeof n.node==='string'&&VALLEY_NODES[n.node]&&n.node!=='T'&&n.node!==gateNode(o.g)) o.node=n.node;
+  if(isFinite(n.cr)&&n.cr>0) o.cr=Math.floor(n.cr); if(n.lr&&o.node) o.lr=1; if(n.sg&&o.node) o.sg=1;
+  if(typeof n.pv==='string'&&VILLAGES[n.pv]) o.pv=n.pv; if(n.pw&&typeof n.pw==='object'&&isFinite(n.pw.w)&&isFinite(n.pw.n)&&n.pw.n>0) o.pw={w:Math.max(0,Math.floor(n.pw.w)),n:clamp(Math.floor(n.pw.n),1,SPK_VIL_WK)};
+}
+function spkSiteFix(s,t){ if(Array.isArray(s.b)&&t.fresh){ const b=s.b.filter(x=>x&&typeof x.k==='string'&&DUNGEONS.some(D=>D.mobs.some(m=>m[0]===x.k))).slice(0,MAP_BF_N[1]).map(x=>x.cd&&CORPSE_CONDS[x.cd]?{k:x.k,cd:x.cd}:{k:x.k}); if(b.length) t.b=b; } }   // mapFix: a crypt battlefield's dead
+TIPS.push({id:'spokes',t:'The valley\'s people',m:'Nemeses do not stay in their gates now. Each week one walks a road toward the town: meet it on the road, or let it reach the town\'s edge and join the next siege. A village that fears you sends its own people to rob your crypt, and an apprentice born there can speak for you.',when:()=>S.mode==='town'&&spkOn()&&MAP_ON&&(S.nem||[]).some(nemOut)});
+TIP_META.spokes=['sys','valleypeople'];
 // ===== R16 PR A: TITLES AND COLLECTION 2.0 =====
 // Families: every title belongs to one of ten families (FAM_OF, from its id; a new title falls back on its group). Inscribed
 // titles (S.insc): up to three earned titles written beside the worn one, slots at 40, 80 and 120 titles. Each gives its
@@ -17807,6 +17994,62 @@ TR_RX.unshift([/^Temper · (\d+) Rift Shards$/,"Tavla · $1 Yarık Kırığı"],
  [/^The (.+?) is set, half paid in Pit tokens$/,"{t1} kuruldu, yarısı Çukur jetonuyla ödendi"],[/^Construct parts make a (.+)$/,"Yapıt parçaları bir {t1} yapıyor"],[/^The black market converts: you get (.+)$/,"Kara pazar çeviriyor: {t1} alıyorsun"],
  [/^Abyssal trophies forge (.+?), (.+)$/,"Dipsiz ganimetler {t1} dövüyor, {t2}"],[/^Delver seals forge (.+?), a Delver piece$/,"Kazıcı mühürleri {t1} dövüyor, bir Kazıcı parçası"],[/^The champion's body is cut into (\d+) parts of (.+)$/,"Şampiyonun bedeni $1 parça {t2} olarak bölünüyor"],
  [/^A headstone for (.+?), tier (\d+), rubbed with a spirit of its kind$/,"{t1} için bir mezar taşı, $2. kademe, türünden bir ruhla kazındı"],[/^For (.+)$/,"{t1} karşılığında"]);
+// ----- R34: the valley's people (game-spokes.js)
+[["The valley's people","Vadinin halkı"],["The valley","Vadi"],["Touches","Dokunduğu yerler"],
+ ["The valley's people meet. Each link below uses a state the game already keeps, and each kind of event comes at most once a week. Every event is one line under The valley on the dawn page.","Vadinin halkı birbiriyle karşılaşıyor. Aşağıdaki her bağ oyunun zaten tuttuğu bir durumu kullanır ve her tür olay haftada en fazla bir kez gelir. Her olay şafak sayfasında Vadi başlığı altında tek satırdır."],
+ ["Nemeses on the road","Yoldaki baş düşmanlar"],["The walk","Yürüyüş"],["Meeting it","Onunla karşılaşmak"],["Its lair","İni"],["The town's edge","Kasabanın kıyısı"],["Headstones","Mezar taşları"],["Arch-nemeses","Büyük baş düşmanlar"],["Village bands","Köy çeteleri"],["Battlefields","Savaş alanları"],["Home village","Doğduğu köy"],
+ ["At the first dawn of each week every nemesis takes one road toward the town (never into it) and stops at the last node before it. The Valley map shows it in red with its name.","Her haftanın ilk şafağında her baş düşman kasabaya doğru bir yol yürür (asla içine girmez) ve ondan önceki son durakta durur. Vadi haritası onu adıyla kırmızı gösterir."],
+ ["A walk that passes a node where a nemesis stands meets it, once a week. It waits on the map until dawn like a road encounter: fight it (with two of its gate's kind) or leave it.","Bir baş düşmanın durduğu duraktan geçen yürüyüş onunla karşılaşır, haftada bir kez. Bir yol karşılaşması gibi şafağa dek haritada bekler: onunla (kapısının türünden iki yaratıkla birlikte) savaş ya da bırak."],
+ ["While it walks, its sigil door leads to its lair: a piece of its victims' gear, once a walk, and no fight.","O yürürken mühürlü kapısı inine açılır: kurbanlarının teçhizatından bir parça, yürüyüş başına bir kez, savaşsız."],
+ ["A nemesis next to the town joins the next siege's last wave as an elite, then goes back to its gate, win or lose.","Kasabanın yanındaki bir baş düşman sonraki kuşatmanın son dalgasına seçkin olarak katılır, sonra kazansa da kaybetse de kapısına döner."],
+ ["Next to a village it preys on it: standing -1 a day, at most -7 a week. Its death, anywhere, pays that village +10 once, and the next favor there pays double.","Bir köyün yanındaysa onu avlar: itibar günde -1, haftada en fazla -7. Ölümü, nerede olursa olsun, o köye bir kez +10 öder ve oradaki sonraki iyilik iki kat ödenir."],
+ ["Its victims' headstones say where it fell: on the road, in a gate or in your crypt.","Kurbanlarının mezar taşları nerede düştüğünü söyler: yolda, bir kapıda ya da kriptanda."],
+ ["An arch-nemesis leads one crypt raid in 28 days, as the band's leader with its second wind. Repelled: it is slain and avenged, and its body may rise with its stolen trait. If it gets away it grows a level. The Bell Tower's warning names it.","Büyük baş düşman 28 günde bir kripta baskınına, ikinci soluğuyla çetenin başı olarak önderlik eder. Püskürtülürse öldürülür ve öcü alınır, bedeni çaldığı özellikle dirilebilir. Kaçarsa bir seviye büyür. Çan Kulesi'nin uyarısı adını verir."],
+ ["A village at -30 standing or worse sends its own people, a fortnight apart at most: Farmhands of Miller's Ford, Miners of Greyhollow, Pilgrims of Saint Aldric's. Repelled: their bodies carry the village's condition, and standing -5. If they rob you: standing +5.","İtibarı -30 ya da daha kötü olan bir köy kendi insanlarını gönderir, en fazla iki haftada bir: Miller's Ford'un Rençperleri, Greyhollow'un Madencileri, Saint Aldric's'in Hacıları. Püskürtülürlerse bedenleri köyün durumunu taşır ve itibar -5. Seni soyarlarsa itibar +5."],
+ ["A repelled raid leaves the intruders not raised on the battlefield nearest the road they came by (robbers, hunters and thieves from the Crossroads, templars from Morrow's Lamp, delvers from the Old Iron Mine, a village band from its village). Walk it as after a siege.","Püskürtülen bir baskın, diriltilmeyen davetsizleri geldikleri yola en yakın savaş alanında bırakır (soyguncular, avcılar ve hırsızlar The Crossroads'tan, tapınakçılar Morrow's Lamp'ten, kazıcılar The Old Iron Mine'dan, bir köy çetesi kendi köyünden). Bir kuşatmadan sonraki gibi gez."],
+ ["A templar who escapes adds one foe to the next siege's first wave; if every templar falls, the first wave is one foe short. Once between sieges.","Kaçan bir tapınakçı sonraki kuşatmanın ilk dalgasına bir düşman ekler; her tapınakçı düşerse ilk dalga bir düşman eksik gelir. İki kuşatma arasında bir kez."],
+ ["Hold the crypt","Kriptayı tut"],["Train in the Pit","Çukurda talim et"],["Lead an expedition","Bir sefere önderlik et"],
+ ["Their best three dead hold an empty room of the crypt for tonight's raid, +5% for every 10 of the apprentice's levels. They never shatter (home ground).","En iyi üç ölüsü bu geceki baskın için kriptanın boş bir odasını tutar, çırağın her 10 seviyesi için +%5. Asla parçalanmazlar (kendi toprakları)."],
+ ["If you did not fight yesterday's bout, their best dead fight the next champion of the ladder (it does not move your step). A win pays 50% of the bout's tokens and loyalty +2; their dead earn Pit XP either way.","Dünkü dövüşe çıkmadıysan en iyi ölüleri merdivenin sıradaki şampiyonuyla dövüşür (senin basamağını değiştirmez). Zafer dövüşün jetonlarının %50'sini ve +2 sadakat öder; ölüleri her durumda Çukur TP'si kazanır."],
+ ["Ordained apprentices only. Their dead go to a gate for a night with the apprentice as Commander: the expedition odds, +10% for every 10 levels they stand over the gate (at most +30%). The spoils come to you; a lost fight may cost them their dead.","Yalnızca takdis edilmiş çıraklar. Ölüleri, çırak Komutan olarak, bir gece için bir kapıya gider: sefer olasılıkları, kapının üstünde durdukları her 10 seviye için +%10 (en fazla +%30). Ganimet sana gelir; kaybedilen bir dövüş ölülerine mal olabilir."],
+ ["An apprentice born in a village (a child of Saint Aldric's, a Greyhollow outcast, a runaway from Miller's Ford) speaks for you there: its standing never falls below -30 while their loyalty is 50 or more, and it sends no band against your crypt.","Bir köyde doğmuş çırak (Saint Aldric's'in bir çocuğu, Greyhollow'dan bir dışlanmış, Miller's Ford'dan bir kaçak) orada senin adına konuşur: sadakati 50 ya da daha fazlayken köyün itibarı asla -30'un altına düşmez ve kriptana çete göndermez."],
+ ["Nemeses walk the roads, prey on villages, join sieges and lead crypt raids.","Baş düşmanlar yollarda yürür, köyleri avlar, kuşatmalara katılır ve kripta baskınlarına önderlik eder."],
+ ["Arch-nemeses and frightened villages send bands; repelled raids fill a battlefield; templars report to the Inquisition; apprentices hold rooms.","Büyük baş düşmanlar ve korkmuş köyler çete gönderir; püskürtülen baskınlar bir savaş alanını doldurur; tapınakçılar Engizisyon'a haber verir; çıraklar oda tutar."],
+ ["Apprentices hold the crypt, train in the Pit, lead expeditions and speak for their home village.","Çıraklar kriptayı tutar, Çukurda talim eder, seferlere önderlik eder ve doğdukları köyde senin adına konuşur."],
+ ["Nemeses prey on villages; a village at -30 robs your crypt; an apprentice from it speaks for you.","Baş düşmanlar köyleri avlar; -30'daki bir köy kriptanı soyar; oradan bir çırak senin adına konuşur."],
+ ["Nemeses do not stay in their gates now. Each week one walks a road toward the town: meet it on the road, or let it reach the town's edge and join the next siege. A village that fears you sends its own people to rob your crypt, and an apprentice born there can speak for you.","Baş düşmanlar artık kapılarında kalmıyor. Her hafta biri kasabaya doğru bir yol yürür: onu yolda karşıla ya da kasabanın kıyısına varıp sonraki kuşatmaya katılmasına izin ver. Senden korkan bir köy kriptanı soymak için kendi insanlarını gönderir ve orada doğmuş bir çırak senin adına konuşabilir."],
+ ["Give them a minion first.","Önce ona bir yardakçı ver."],["The crypt beneath.","Alttaki kripta."],["A gate your squads can reach.","Birliklerinin ulaşabildiği bir kapı."],["(on the road)","(yolda)"],
+ ["They fear you enough to rob your crypt.","Senden kriptanı soyacak kadar korkuyorlar."],["Their next favor pays double: you killed what preyed on them.","Sonraki iyilikleri iki kat öder: onları avlayanı öldürdün."],
+ ["Farmhands of Miller's Ford","Miller's Ford'un Rençperleri"],["Miners of Greyhollow","Greyhollow'un Madencileri"],["Pilgrims of Saint Aldric's","Saint Aldric's'in Hacıları"],["Villagers","Köylüler"],
+ ["The templars who fled your crypt bring a friend to the walls.","Kriptandan kaçan tapınakçılar surlara bir dost getiriyor."],["The templars who should have led this wave lie dead in your crypt.","Bu dalgaya önderlik etmesi gereken tapınakçılar kriptanda ölü yatıyor."],
+ ["A templar got away: the next siege brings one more foe in its first wave.","Bir tapınakçı kaçtı: sonraki kuşatma ilk dalgasında bir düşman daha getirir."],["No templar got away: the next siege's first wave is one foe short.","Hiçbir tapınakçı kaçmadı: sonraki kuşatmanın ilk dalgası bir düşman eksik."],
+ ["waits in the crypt. No one came.","kriptada bekliyor. Kimse gelmedi."],["held a room of the crypt: the raiders were repelled.","kriptanın bir odasını tuttu: baskıncılar püskürtüldü."],["held a room of the crypt, but the raiders got past.","kriptanın bir odasını tuttu ama baskıncılar geçip gitti."],
+ ["watched you fight in the Pit.","Çukurda dövüşünü izledi."],["finds no champion left in the Pit.","Çukurda hiç şampiyon kalmamış buluyor."],["has no dead to send into the Pit.","Çukura gönderecek ölüsü yok."],
+ ["The road is clear again.","Yol yine temiz."],["Something that hunted you once waited near","Bir zamanlar seni avlayan bir şey yakınında bekliyordu"],["your crypt","kriptan"],["Your nemesis","Baş düşmanın"]
+].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
+TR_RX.unshift([/^(.+?) walks out of the (.+?) toward the town\. It stands at (.+?) now, at the town's edge: it will join the next siege$/,"$1 {t2} kapısından çıkıp kasabaya doğru yürüyor. Şimdi $3 yerinde, kasabanın kıyısında duruyor: sonraki kuşatmaya katılacak"],
+ [/^(.+?) walks out of the (.+?) toward the town\. It stands at (.+?) now$/,"$1 {t2} kapısından çıkıp kasabaya doğru yürüyor. Şimdi $3 yerinde duruyor"],
+ [/^(.+?) bars the road at (.+?)\. It waits on the Valley map until dawn$/,"$1 $2 yerinde yolu kesiyor. Şafağa dek Vadi haritasında bekliyor"],
+ [/^(.+?), who (.+?), bars the road at (.+?) \(Lv \+(\d+), an arch-nemesis\)$/,"$1 ($2) $3 yerinde yolu kesiyor (Sv +$4, büyük baş düşman)"],[/^(.+?), who (.+?), bars the road at (.+?) \(Lv \+(\d+)\)$/,"$1 ($2) $3 yerinde yolu kesiyor (Sv +$4)"],
+ [/^(.+?) turns to face you on the road$/,"$1 yolda sana dönüyor"],[/^(.+?) is out on the roads\. Its lair lies open: you take a piece of (.+?) gear$/,"$1 yollarda. İni açık: $2 teçhizatından bir parça alıyorsun"],
+ [/^(.+?) has come down the road with the living\. It waits for the last wave$/,"$1 dirilerle birlikte yoldan indi. Son dalgayı bekliyor"],[/^(.+?) climbs the wall with the last of the living$/,"$1 dirilerin sonuncularıyla surlara tırmanıyor"],
+ [/^(.+?) goes back to the (.+?) after the siege$/,"$1 kuşatmadan sonra {t2} kapısına dönüyor"],
+ [/^(.+?) says you let (.+?) prey on them: standing -(\d+) a day while it stands next to the village$/,"{t1}, $2 adlı baş düşmanın onları avlamasına göz yumduğunu söylüyor: o köyün yanında durdukça itibar günde -$3"],
+ [/^(.+?) hears that (.+?) is dead: standing \+(\d+), and its next favor pays double$/,"{t1}, $2 adlı baş düşmanın öldüğünü duyuyor: itibar +$3 ve sonraki iyiliği iki kat öder"],
+ [/^you let (.+?) prey on them$/,"$1 onları avladı"],[/^(.+?) is dead$/,"$1 öldü"],[/^you killed our sons$/,"oğullarımızı öldürdün"],[/^we took back what was ours$/,"bizim olanı geri aldık"],
+ [/^(.+?) led them and fell: avenged$/,"$1 onlara önderlik etti ve düştü: öcü alındı"],[/^(.+?) led them and got away, stronger$/,"$1 onlara önderlik etti ve kaçtı, daha güçlü"],[/^Their dead lie on (.+)$/,"Ölüleri $1 üzerinde yatıyor"],[/^(.+?) held a room with their dead$/,"$1 ölüleriyle bir oda tuttu"],
+ [/^(.+?) devours what it stole from your dead and rises again$/,"$1 ölülerinden çaldığını yutuyor ve yeniden doğruluyor"],
+ [/^The dead of a raid on your crypt lie here: (\d+) fresh bod(?:y|ies), (\d+)% easier to raise$/,"Kriptana yapılan bir baskının ölüleri burada yatıyor: $1 taze beden, diriltmesi %$2 daha kolay"],
+ [/^Your apprentice (.+?) speaks for you here: standing will not fall below -(\d+) while their loyalty holds at (\d+)$/,"Çırağın $1 burada senin adına konuşuyor: sadakati $3'te kaldıkça itibar -$2'nin altına düşmez"],
+ [/^(.+?) preys on them from (.+?): standing -(\d+) a day\. Kill it and they will thank you \(\+(\d+)\)$/,"$1 onları $2 yerinden avlıyor: itibar günde -$3. Onu öldür, sana teşekkür etsinler (+$4)"],
+ [/^Avenged on day (\d+), in your crypt$/,"$1. gün kriptanda öcü alındı"],[/^Avenged on day (\d+), on the road at (.+)$/,"$1. gün $2 yolunda öcü alındı"],
+ [/^(.+?), Lv \+(\d+) \(on the road\)$/,"$1, Sv +$2 (yolda)"],[/^(.+?), Lv \+(\d+)$/,"$1, Sv +$2"],
+ [/^Tomb robbers are near the crypt: a raid (tonight|tomorrow night), and (.+?) may lead it$/,"Mezar soyguncuları kriptanın yakınında: {t1} bir baskın, ona $2 önderlik edebilir"],[/^(.+?) may lead them$/,"Onlara $1 önderlik edebilir"],
+ [/^Leading an expedition to the (.+)$/,"{t1} kapısına bir sefere önderlik ediyor"],[/^Expedition: (.+?) · (\d+)%$/,"Sefer: {t1} · %$2"],[/^On the road at (.+?), Lv \+(\d+)$/,"$1 yolunda, Sv +$2"],
+ [/^(\S+) (waits in the crypt\. No one came|held a room of the crypt: the raiders were repelled|held a room of the crypt, but the raiders got past|watched you fight in the Pit|finds no champion left in the Pit|has no dead to send into the Pit)\.?$/,"$1 {t2}"],
+ [/^(\S+) sent (.+?) against (.+?) in the Pit, and lost\.?$/,"$1, $2 adlı ölülerini Çukurda $3 karşısına gönderdi ve kaybetti"],[/^(\S+) sent (.+?) against (.+?) in the Pit and won: \+(\d+) tokens\.?$/,"$1, $2 adlı ölülerini Çukurda $3 karşısına gönderdi ve kazandı: +$4 jeton"],
+ [/^(\S+) led their dead to the (.+?) and were beaten back: (.+?) fell\.?$/,"$1 ölülerini {t2} kapısına götürdü ve geri püskürtüldü: $3 düştü"],[/^(\S+) led their dead to the (.+?) and were beaten back\.?$/,"$1 ölülerini {t2} kapısına götürdü ve geri püskürtüldü"],
+ [/^(\S+) led an expedition to the (.+?): (.+?)\.?$/,"$1 {t2} kapısına bir sefere önderlik etti: {t3}"]);
 function trCore(t){ const nums=[]; const key=t.replace(/\d+(?:[.,]\d+)?/g,m=>{ nums.push(m); return '#'; }); let v=TR_DICT.get(key), low=false;
   if(v==null&&/^[a-z]/.test(key)){ v=TR_DICT.get(key[0].toUpperCase()+key.slice(1)); low=v!=null; }   // "every kill restores # mana" after "Censer: "
   if(v==null) return null; let i=0; v=v.replace(/#/g,()=>nums[i++]); return low?v[0].toLocaleLowerCase('tr')+v.slice(1):v; }
@@ -19484,7 +19727,7 @@ function memorialHTML(){   // the fallen, newest first, in a muted hand; honouri
   h+='<div class="mem-list">'+list.map((e,i)=>{ const c=honourCost(e);
     return '<div class="mem-row">'+ico(e.kind,e.rk,{boss:e.boss,elite:e.elite,role:e.role})+'<span class="rk r'+e.rk+'">'+RANKS[e.rk]+'</span><div class="mem-t"><b>'+e.nick+'</b> <span class="dim">'+theName(mName({name:e.name,stage:e.st}))+'</span>'
      +'<div class="u-sub"><span>'+memWhere(e)+'</span> &middot; <span>Day '+e.day+'</span> &middot; <span>Lv '+e.lvl+'</span>'+(e.kl?' &middot; <span>Kills '+e.kl+'</span>':'')+'</div>'
-     +(e.tr.length?'<div class="u-sub mem-tr">'+e.tr.map(t=>TRAITS[t].name).join(', ')+'</div>':'')+(e.bd?'<div class="u-sub mem-bd">Bonded to '+cleanText(e.bd)+'</div>':'')+(e.maus?'<div class="u-sub mem-maus">Rests in a mausoleum</div>':'')+(e.hs?'<div class="u-sub mem-hs">Headstone, tier '+e.hs+'</div>':'')+(e.av?'<div class="u-sub mem-av">Avenged on day '+e.av+'</div>':'')+'</div>'+(town?'<div class="mem-b">':'')+mausBtn(e,i)
+     +(e.tr.length?'<div class="u-sub mem-tr">'+e.tr.map(t=>TRAITS[t].name).join(', ')+'</div>':'')+(e.bd?'<div class="u-sub mem-bd">Bonded to '+cleanText(e.bd)+'</div>':'')+(e.maus?'<div class="u-sub mem-maus">Rests in a mausoleum</div>':'')+(e.hs?'<div class="u-sub mem-hs">Headstone, tier '+e.hs+'</div>':'')+(e.av?'<div class="u-sub mem-av">Avenged on day '+e.av+(e.avw?(e.avw==='your crypt'?', in your crypt':', on the road at '+cleanText(e.avw)):'')+'</div>':'')+'</div>'+(town?'<div class="mem-b">':'')+mausBtn(e,i)
      +(town&&(e.hs|0)<HEAD_TOP?'<button class="btn small" data-a="head" data-k="'+i+'"'+(S.gold<headCost(e)?' disabled title="Not enough gold"':'')+'>'+(e.hs?'Raise headstone':'Carve a headstone')+' &middot; '+headCost(e)+' gold</button>':'')+(town?psRubBtn(e,i):'')
      +(town&&e.st>=1&&!remembered()?'<button class="btn small" data-a="honour" data-k="'+i+'"'+(S.gold<c?' disabled title="Not enough gold"':'')+'>Honour &middot; '+c+' gold</button>':'')+(town?'</div>':'')+'</div>'; }).join('')+'</div>';
   if(M.length>MEM_SHOW) h+='<div class="btns"><button class="linkbtn" data-a="memall">'+(ui.memAll?'Show the newest '+MEM_SHOW:'Show all '+M.length)+'</button></div>';
@@ -19704,7 +19947,7 @@ function dawnDueLines(){
   const L=boardList(), q=L.filter(c=>c.src==='inq').length, o=L.filter(c=>c.src==='ledger'&&c.can).length, b=L.filter(c=>c.src==='town'&&c.can).length, cm=L.filter(c=>c.src==='market'&&c.can).length;
   const bits=[q?q+' Inquisition contract'+(q>1?'s':''):'',o?o+' Ledger orders':'',b?b+' bount'+(b>1?'ies':'y')+' ready':'',cm?cm+' commission'+(cm>1?'s':'')+' ready':''].filter(Boolean);
   if(bits.length) add(bits.join(' &middot; '),'goal','||quest','Board');
-  if(cryptOpen()&&S.crypt&&bl('bell')>=2&&S.crypt.next-S.day<=1) add('Tomb robbers are near the crypt: a raid '+(S.crypt.next<=S.day?'tonight':'tomorrow night'),'tab','army','Crypt');
+  if(cryptOpen()&&S.crypt&&bl('bell')>=2&&S.crypt.next-S.day<=1) { const ln=spkArchNext(S.crypt.next); add('Tomb robbers are near the crypt: a raid '+(S.crypt.next<=S.day?'tonight':'tomorrow night')+(ln?', and '+ln.name+' may lead it':''),'tab','army','Crypt'); }   /* R34: the arch-nemesis who leads the next raid (game-spokes.js) */
   if(bmOpen()) add('The black market is open today','tab','market','Market');
   if(typeof tourOpp==='function'&&tourOpp()) add('A tournament round in the Bone Pit today','tab','army','Pit');
   if(festToday()) add('Today is '+FESTS[seasonNow()].name+': '+FESTS[seasonNow()].d);
@@ -19797,7 +20040,7 @@ function purseCxHTML(){
    +'<p class="group-h">Loot that finishes</p>'+cxList([cxRow('Abyssal trophies','Every abyssal warden (floor 101 and up) leaves one. '+PS_AB_N+' forge a Throne of Ash piece with one abyssal line: '+Object.keys(ABYSS_LINE).map(l=>ABYSS_LINE[l].name+' ('+ABYSS_LINE[l].d+')').join(' or ')+'.'),cxRow('Delver pieces',PS_DV_N+' delver seals forge a piece of your best gate with the Delver mark. Two worn: +'+PS_DV_ROAD+'% damage on the roads and at map sites. Three: crypt traps fire again at half, and repelled delvers leave one more seal and '+PS_DV_RP+' more research points. With the crypt shut, the converter sells a seal a week.'),cxRow('The tournament\'s line','A tournament won adds a bonus line of your choice at '+Math.round(PS_HF_K*100)+'% of its best roll to a piece with room for it.')]); }
 // ----- the Codex: every rule and list in the game, read straight from the game's own tables so it never goes stale.
 // Enemies you have not met yet stay hidden, as in the bestiary.
-const CODEX=[['basics','Basics'],['raising','Raising'],['faith','Faith'],['omens','Omens'],['roles','Roles'],['traits','Traits'],['minions','Minion stats'],['army','Army'],['reserve','Reserve'],['pit','The Bone Pit'],['scars','Scars'],['crypt','The crypt beneath'],['research','Research'],['fusion','Fusion'],['affixes','Elite affixes'],['bosses','Bosses'],['status','Status effects'],['types','Damage types'],['kits','Foe kits'],['nemeses','Nemeses'],['skills','Skills'],['orders','Orders'],['board','The Board'],['purse','The Purse'],['dawn','The dawn'],
+const CODEX=[['basics','Basics'],['raising','Raising'],['faith','Faith'],['omens','Omens'],['roles','Roles'],['traits','Traits'],['minions','Minion stats'],['army','Army'],['reserve','Reserve'],['pit','The Bone Pit'],['scars','Scars'],['crypt','The crypt beneath'],['research','Research'],['fusion','Fusion'],['affixes','Elite affixes'],['bosses','Bosses'],['status','Status effects'],['types','Damage types'],['kits','Foe kits'],['nemeses','Nemeses'],['skills','Skills'],['orders','Orders'],['board','The Board'],['purse','The Purse'],['valleypeople','The valley\'s people'],['dawn','The dawn'],
   ['gates','Gates'],['valley','The valley'],['villages','The villages'],['phyl','The phylactery'],['tower','Hell Tower'],['gear','Gear'],['forge','Heartforge'],['uniques','Unique powers'],['sets','Sets'],['supplies','Supplies'],['trade','Commissions and black market'],['rooms','Doors and events'],['curses','Curses'],['raids','Raids'],['rift','The Rift'],['town','Town'],['sieges','Sieges'],['bounties','Bounties'],['rival','The Rival'],['trials','Trials'],['titles','Titles'],['collection','Collection'],['records','Records'],['modes','Modes'],['codes','Challenge codes'],['playlog','Play log'],['endings','Endings']];
 const CDX_ROLE={
   hexer:'Only raised from the hexer foes (one in each gate). It stands in the back row with low HP and attack, and each of its hits leaves a condition: a Hex by default, or its trait\'s wound (Rimeborn chills, Venomous poisons, Necrotic blights, Cinderborn burns). At most one hexer for every four army places brings its conditions; more fight plainly. As a foe it hexes your side.',
@@ -19920,8 +20163,8 @@ function codexSection(k){
       +cxList([cxRow('What it carries','One level above its room for every minion it has downed and every week it lives. The best trait of its victims (the victim keeps it). A second kit from its gate once it has downed '+NEM_KIT2+'.'),
         cxRow('Where it waits','In its own gate, behind a sigil-marked door that shows up once a run. The door is always read, whatever you know of the gate. At most '+NEM_MAX+' nemeses live at once; a new one pushes out the weakest.'),
         cxRow('Arch-nemesis','Once it has downed '+NEM_ARCH+' of yours. At half HP it eats the trait it stole and heals '+Math.round(NEM_ARCH_HEAL*100)+'%, once.'),
-        cxRow('Avenged','Killing it pays '+NEM_TRO+' more trophies and one roll on its gate boss\'s table. Its body rises Avenged: +'+NEM_RAISE+'% to raise, and it brings the stolen trait home. Its victims\' headstones in the Memorial say when.')])
-      +((S.nem||[]).length?'<p class="group-h">Alive now</p>'+cxList(S.nem.map(n=>cxRow(n.name,nemTitle(n)+'. '+DUNGEONS[n.g].name+', Lv +'+nemUp(n)+'.',n.arch?'Arch-nemesis':''))):'');
+        cxRow('Avenged','Killing it pays '+NEM_TRO+' more trophies and one roll on its gate boss\'s table. Its body rises Avenged: +'+NEM_RAISE+'% to raise, and it brings the stolen trait home. Its victims\' headstones in the Memorial say when, and where.')])+spkTouches('nemeses')
+      +((S.nem||[]).length?'<p class="group-h">Alive now</p>'+cxList(S.nem.map(n=>cxRow(n.name,nemTitle(n)+'. '+(nemOut(n)?'On the road at '+nodeName(nemNode(n)):DUNGEONS[n.g].name)+', Lv +'+nemUp(n)+'.',n.arch?'Arch-nemesis':''))):'');
   if(k==='types'){ const pc=v=>Math.round(Math.abs(v)*100)+'%', prof=(res,hits)=>{ const w=DT_IDS.filter(t=>res[t]<0), r=DT_IDS.filter(t=>res[t]>0); return (w.length?'Weak to '+w.map(t=>DTYPE[t].name+' (+'+pc(res[t])+')').join(', ')+'. ':'')+(r.length?'Resists '+r.map(t=>DTYPE[t].name+' (-'+pc(res[t])+')').join(', ')+'. ':'')+'Strikers deal '+DTYPE[hits].name+'.'; };
     return cxP('Every hit has one of five damage types: Physical, Shadow, Frost, Fire and Rot. Where foes stand decides what they are weak to and what they resist. A weakness adds to the damage, a resistance takes from it, once, after armor and before any shield. Armor and resistance are separate: piercing beats armor, the right type beats resistance.')
       +cxP('In a fight each hit shows its type: its number takes the type\'s colour and glyph, a hit on a weakness reads Weak and cracks, a resisted one reads Resisted. On the battle stage frost throws shards, fire embers, rot a mist and shadow ink.')
@@ -20041,9 +20284,10 @@ function codexSection(k){
     +cxList(MARK_IDS.map(k=>cxRow(MARK[k].name,MARK[k].desc(MARK[k].v)+'. Empowered: '+MARK[k].desc(2*MARK[k].v)+'.',ROLES[MARK[k].role].label)));
   if(k==='pit') return pitCxHTML();   /* R27 */
   if(k==='scars') return scarsCxHTML();   /* R28 */
-  if(k==='crypt') return cryptCxHTML();   /* R29 */
+  if(k==='crypt') return cryptCxHTML()+spkTouches('crypt');   /* R29; R34 (ui-map.js) */
   if(k==='board') return boardCxHTML(); if(k==='dawn') return dawnCxHTML();   /* R32 */
   if(k==='purse') return purseCxHTML();   /* R33 */
+  if(k==='valleypeople') return spkCxHTML();   /* R34 (ui-map.js) */
   if(k==='research') return researchCxHTML();   /* R30 */
   if(k==='reserve') return cxP('A bench beside the army. It opens with the Town tab and holds '+RESERVE_BASE+' minions, +'+RESERVE_CRYPT+' per Crypt level (now '+reserveMax()+').')
     +cxList([cxRow('On the bench','Benched minions do not fight, take damage, heal or earn XP. They keep their gear, traits, level and name, keep up with your Will and gear, and leave the bench at full HP with every wound gone.'),
@@ -20089,7 +20333,7 @@ function codexSection(k){
     +'<p class="group-h">History</p>'+cxP('The History page counts every run: runs, clears, falls, flights, rooms, kills, XP, gold, gear and the dead raised. Its lifetime analytics add your win rate, average turns per clear, favorite gate, bosses slain, Souls harvested and win streak. Each of the last '+HIST_N+' runs opens Details: the boss, your best minion, your level, damage dealt and taken, the biggest hit, the omen, the curse and the difficulty.');
   if(k==='valley') return cxValleyHTML();
   if(k==='phyl') return cxPhylHTML();   /* R21 (ui-panels.js) */
-  if(k==='villages') return cxVillagesHTML();   /* R20 (ui-map.js) */   /* R19 (ui-map.js) */
+  if(k==='villages') return cxVillagesHTML()+spkTouches('villages');   /* R20 (ui-map.js) */   /* R19 (ui-map.js) */
   if(k==='rival') return cxRivalHTML();
   if(k==='trials') return cxTrialsHTML();
   if(k==='bonds') return cxBondsHTML();
@@ -20384,13 +20628,13 @@ function apprHTML(){   // the Library: apprentices, their armies and tasks
   let h='<p class="group-h">Apprentices '+L.length+'/'+Math.max(apprCap(),L.length)+'</p>';
   if(c&&L.length<apprCap()) h+='<div class="b-row ap-cand"><span>'+c.n+', '+APPR_FROM[c.o]+'</span> <span class="u-tag">'+APPR_TEMPS[c.t].name+'</span><button class="btn small primary" data-a="aprec"'+(why?' disabled title="'+why+'"':'')+'>Take as apprentice &middot; '+gold(apprCost())+'</button><span class="u-sub">'+APPR_TEMPS[c.t].good+' <i>'+APPR_TEMPS[c.t].bad+'</i></span></div>';
   else if(why&&!L.length) h+='<p class="u-sub">'+why+'</p>';
-  return h+L.map((a,i)=>{ const T=APPR_TEMPS[a.t], t=a.task, conf=ui.confirm==='apdis'+i, odds=t&&['farm','climb','hold'].includes(t.k)?' <span class="u-sub">'+Math.round(apprOdds(a)*100)+'%</span>':'';
-    const tname=!t?'Resting':t.k==='farm'?'Farming the '+DUNGEONS[t.di].name:t.k==='study'?'Studying the '+t.kind:t.k==='climb'?'Climbing Tower floors '+apprClimbF()+'+':APPR_TASKS[t.k];
+  return h+L.map((a,i)=>{ const T=APPR_TEMPS[a.t], t=a.task, conf=ui.confirm==='apdis'+i, odds=t&&['farm','climb','hold'].includes(t.k)?' <span class="u-sub">'+Math.round(apprOdds(a)*100)+'%</span>':t&&t.k==='exp'&&RK[t.di]?' <span class="u-sub">'+Math.round(spkExpOdds(a,t.di)*100)+'%</span>':t&&t.k==='pit'&&pitOpen()&&pitNext()!=null?' <span class="u-sub">'+Math.round(spkApprPitOdds(a)*100)+'%</span>':'';
+    const tname=!t?'Resting':t.k==='farm'?'Farming the '+DUNGEONS[t.di].name:t.k==='study'?'Studying the '+t.kind:t.k==='climb'?'Climbing Tower floors '+apprClimbF()+'+':t.k==='exp'&&DUNGEONS[t.di]?'Leading an expedition to the '+DUNGEONS[t.di].name:APPR_TASKS[t.k];
     let r='<div class="ap-card"><div class="b-row"><span><b>'+a.n+'</b> <span>Lv '+a.lvl+'</span> <span class="u-tag">'+T.name+'</span>'+(a.p?' <span class="u-tag" title="'+APPR_PATH[a.p].d+'">'+APPR_PATH[a.p].name+'</span>':'')+(apprDevoted(a)?' <span class="u-tag">Devoted</span>':'')+'</span><span><span class="u-sub">'+tname+'</span>'+odds+'</span></div>'
      +'<div class="u-sub">Loyalty '+a.loy+'/100</div><div class="bar ap-loy"><i class="fill'+(a.loy<25?' bad':'')+'" style="width:'+a.loy+'%"></i></div>'
      +'<div class="u-sub"><span>Their dead '+(a.army||[]).length+'/'+apprArmyMax(a)+'</span> '+((a.army||[]).map(m=>'<span>'+m.nick+' &middot; '+mName(m)+' &middot; Lv '+m.lvl+'</span> <button class="btn tiny" data-a="aptake" data-k="'+i+'|'+m.uid+'" title="Back to you">&times;</button>').join(' ')||'<span>none yet</span>')+'</div>';
-    const tk=[['rest','Rest',''],...apprFarmGates().map(di=>['farm|'+di,'Farm: '+DUNGEONS[di].name,'']),['tend','Tend the garden',apprTaskWhy('tend')],['hold','Hold the walls',apprTaskWhy('hold')],['climb','Climb the Tower',apprTaskWhy('climb')]];
-    r+='<div class="btns">'+tk.map(([k,n,w])=>{ const on=k==='rest'?!t:t&&(t.k+(t.di!=null&&t.k==='farm'?'|'+t.di:''))===k; return '<button class="btn small'+(on?' primary':'')+'" data-a="apset" data-k="'+i+'|'+k+'"'+(w?' disabled title="'+w+'"':'')+'>'+n+(k.startsWith('farm')?' &middot; '+Math.round(apprOdds(a,{k:'farm',di:+k.split('|')[1]})*100)+'%':'')+'</button>'; }).join('')
+    const tk=[['rest','Rest',''],...apprFarmGates().map(di=>['farm|'+di,'Farm: '+DUNGEONS[di].name,'']),['tend','Tend the garden',apprTaskWhy('tend')],['hold','Hold the walls',apprTaskWhy('hold')],['climb','Climb the Tower',apprTaskWhy('climb')]].concat(SPOKES_ON?[['crypt',APPR_TASKS.crypt,apprTaskWhy('crypt')||((a.army||[]).length?'':'Give them a minion first.')],['pit',APPR_TASKS.pit,apprTaskWhy('pit')||((a.army||[]).length?'':'Give them a minion first.')]].concat(a.p&&(a.army||[]).length?raidGates().map(di=>['exp|'+di,'Expedition: '+DUNGEONS[di].name+' &middot; '+Math.round(spkExpOdds(a,di)*100)+'%','']):[]):[]);   /* R34 (game-spokes.js) */
+    r+='<div class="btns">'+tk.map(([k,n,w])=>{ const on=k==='rest'?!t:t&&(t.k+(t.di!=null&&(t.k==='farm'||t.k==='exp')?'|'+t.di:''))===k; return '<button class="btn small'+(on?' primary':'')+'" data-a="apset" data-k="'+i+'|'+k+'"'+(w?' disabled title="'+w+'"':'')+'>'+n+(k.startsWith('farm')?' &middot; '+Math.round(apprOdds(a,{k:'farm',di:+k.split('|')[1]})*100)+'%':'')+'</button>'; }).join('')
      +(bl('library')?'<button class="btn small'+(t&&t.k==='study'?' primary':'')+'" data-a="apsel" data-k="s'+i+'"'+(apprStudyKinds().length?'':' disabled')+'>Study&hellip;</button>':'')+'</div>';
     if(sel==='s'+i) r+='<div class="btns">'+apprStudyKinds().slice().sort((x,y)=>(S.kills[x]|0)-(S.kills[y]|0)).slice(0,10).map(k=>'<button class="btn small" data-a="apset" data-k="'+i+'|study|'+k+'">'+k+' &middot; '+(S.kills[k]|0)+' kills</button>').join('')+'</div>';
     const pool=S.army.concat(S.reserve||[]).filter(apprGiveable), full=(a.army||[]).length>=apprArmyMax(a);
@@ -20589,7 +20833,7 @@ function cryptHTML(){
   if(!CRYPT_ON||S.mode!=='town'||!cryptOpen()) return ''; const C=S.crypt||{rooms:[{t:'treasure',tr:[]}],share:.1,next:S.day+CR_GAP[1]}, sel=Math.min(C.rooms.length-1,Math.max(0,ui.crSel|0)), R=C.rooms[sel], L=(C.log||[])[0];
   let h='<section class="win crypt-w" aria-labelledby="h-crypt"><h2 class="win-h" id="h-crypt">The crypt beneath<span class="fold-sum">'+C.rooms.length+'/'+cryptCap()+' rooms &middot; '+(C.won|0)+' raids repelled</span></h2>'
    +brief('crypt','Tomb robbers come for the treasure room every few nights, never on a siege night. Lay out the rooms, post Reserve minions (three a room) and set traps (two a room). The raid plays out on its own; posted minions never shatter, but one that falls is out for a day.');
-  if(crTonight()) h+='<div class="siege-warn" role="status"><b>Tomb robbers come for your crypt tonight.</b> '+(crWatchWhy()?'<span class="u-sub">'+(S.crypt.watch===S.day?'You stand watch tonight.':crWatchWhy())+'</span>':'<button class="btn small" data-a="crwatch">Stand watch (a watch)</button>')+'</div>';
+  if(crTonight()) h+='<div class="siege-warn" role="status"><b>Tomb robbers come for your crypt tonight.</b> '+(bl('bell')>=2&&spkArchNext(S.day)?'<span>'+spkArchNext(S.day).name+' may lead them.</span> ':'')+(crWatchWhy()?'<span class="u-sub">'+(S.crypt.watch===S.day?'You stand watch tonight.':crWatchWhy())+'</span>':'<button class="btn small" data-a="crwatch">Stand watch (a watch)</button>')+'</div>';
   else h+='<p class="u-sub">Next raid: in about '+Math.max(1,C.next-S.day)+' day'+(C.next-S.day===1?'':'s')+'.</p>';
   if(L) h+='<div class="note '+(L.won?'ok':'bad')+'"><i>Day '+L.day+'</i><span>'+crLine(L)+'</span></div>'+detl('crlog','The night, room by room',L.lines.map(x=>'<div class="u-sub">'+x+'</div>').join(''),'pit-log');
   h+='<div class="crypt-map" role="list">'+C.rooms.map((x,i)=>'<button class="btn small crypt-room'+(i===sel?' primary':'')+'" role="listitem" data-a="crsel" data-k="'+i+'" title="'+CR_ROOM[x.t].d+'">'+(i+1)+'. '+CR_ROOM[x.t].name+' &middot; '+crPosts(i).length+'/'+CR_POST+' &middot; '+x.tr.length+'/'+CR_TRAPS+'</button>').join('<span aria-hidden="true">&rarr;</span>')+'</div>';
@@ -20665,7 +20909,7 @@ function mapSVG(){
       +'<text class="v-name" y="6.4">'+nodeName(id)+'</text></g>'; }
   const sr=mapSiegeRoad(); if(sr&&MAP_SIEGE_FROM[sr]){ const f=MAP_SIEGE_FROM[sr]; h+='<line class="v-siege" x1="'+f[0]+'" y1="'+f[1]+'" x2="'+N.T.x+'" y2="'+N.T.y+'"><title>Tonight\'s siege comes by this road</title></line>'; }
   for(const o of mapSquads()){ const a=N[o.at]; h+='<g class="v-squad" transform="translate('+(a.x+3.4)+' '+(a.y-3.4)+')"><title>Your squad is in the field here</title><path d="M-.3 1.6V-1.8H1.6L1-1.2L1.6-.6H.3V1.6Z"/></g>'; }
-  for(const o of mapNems()){ const a=N[o.at]; h+='<g class="v-nem" transform="translate('+(a.x-3.6)+' '+(a.y-3.4)+')"><title>'+o.n.name+' walks here</title><circle r="1.3"/></g>'; }
+  for(const o of mapNems()){ const a=N[o.at]; h+='<g class="v-nem" transform="translate('+(a.x-3.6)+' '+(a.y-3.4)+')"><title>'+o.n.name+', Lv +'+nemUp(o.n)+(nemOut(o.n)?' (on the road)':'')+'</title><circle r="1.3"/>'+(nemOut(o.n)?'<text class="v-nem-n" y="-1.8">'+o.n.name+'</text>':'')+'</g>'; }
   const E=S.map&&S.map.enc; if(E&&N[E.s]){ const a=N[E.s]; h+='<g class="v-enc" data-a="vnode" data-k="enc" transform="translate('+a.x+' '+(a.y+3.4)+')"><title>Something waits on the road</title><circle r="1.6"/><text y=".9">!</text></g>'; }
   const p=N[pos]; h+='<g class="v-me" transform="translate('+p.x+' '+(p.y-5.2)+')"><path d="M0 2.2L-1.6-.6A1.9 1.9 0 1 1 1.6-.6Z"/></g>';
   return h+'</svg>';
@@ -20679,6 +20923,7 @@ function siteText(id){
       gallows:'The hanged swing in the wind. Some were hexers.',stones:'Nine stones in a ring. Here you may call tomorrow\'s omen, once a week.',ford:'A ferryman, and the drowned under the water.',
       den:'Beasts the gates never made: wolves, crows and a bear. Their pelts make charms.'};
     return T[n.k]+rest; }
+  if(n.k==='field'&&siteReady(id)&&S.map.sites[id].b) return 'The dead of a raid on your crypt lie here: '+S.map.sites[id].b.length+' fresh bod'+(S.map.sites[id].b.length>1?'ies':'y')+', '+MAP_FRESH+'% easier to raise.';   /* R34 (game-spokes.js) */
   if(n.k==='field') return 'The fallen of the last siege lie here: '+MAP_BF_N[0]+' to '+MAP_BF_N[1]+' fresh bodies, '+MAP_FRESH+'% easier to raise. '+(siteReady(id)?'Fresh dead wait.':'Nothing here until the next siege.');
   return '';
 }
@@ -20694,6 +20939,7 @@ function villageCardHTML(id){   // R20: a village of the living: standing, peopl
   if(vilGone(v)) return '<p class="q-note bad">Abandoned. No one is left in '+V.name+'; its graveyard at '+VALLEY_NODES[V.gy].name+' lies open and deep.</p>';
   const f=vilFav(v);
   let h='<p>'+V.who+'</p><div class="v-stand"><span>Standing <b>'+(x.st>0?'+':'')+x.st+'</b> &middot; '+b.name+'</span><span class="bar"><i style="width:'+pct+'%"></i></span></div>'
+    +spkVilHTML(v)   /* R34: who speaks for you, who preys on them (game-spokes.js) */
     +'<p class="u-sub">'+x.pop+' souls: '+V.people+'. Prices '+(vilPriceK(v)<1?Math.round((1-vilPriceK(v))*100)+'% lower':vilPriceK(v)>1?Math.round((vilPriceK(v)-1)*100)+'% higher':'as usual')+'.'+(S.vil&&S.vil.salt?' Grain-salt held: '+S.vil.salt+'.':'')+'</p>';
   if(vilShut(v)) h+='<p class="q-note bad">They bar their doors to you. No trade, no favors, until they fear you less.</p>';
   else h+='<p class="group-h">This week\'s favor &middot; '+FAVOR_NAME[f.k]+(f.done?' &middot; done':'')+'</p><p class="'+(f.done?'u-sub':'')+'">'+FAVOR_TEXT[f.k]+'</p>'+(f.done?'':'<p class="u-sub">Pays standing +'+VIL_FAV+' and their thanks.</p>');
@@ -20777,6 +21023,31 @@ function cxVillagesHTML(){   // R20: the villages of the living, read from the t
    +'<p class="group-h">Allegiance</p>'+cxList(VIL_IDS.map(v=>cxRow(VILLAGES[v].name,allyLines(v).filter(([n])=>n>0).map(([n,t])=>'At +'+n+': '+t).join(' · '))).concat([cxRow('Hatred','At '+VIL_SHUT+' and below a village sends a mob of '+VIL_MOB+' with the first wave of every siege.'),cxRow(KNIGHT_NICK,'The knight of Saint Aldric\'s joins at +'+VIL_KNIGHT_AT+' and rides with you in every gate run and siege while the village holds you in allegiance (+'+VIL_ALLY+'). He is living: never raised, never evolved, and as strong as the village\'s standing.')]))
    +'<p class="group-h">Raiding</p>'+cxP('The dark path: walk there and spend a watch on a fight with the militia and the village\'s best. Win, and you take '+VIL_RAID_N[0]+' to '+VIL_RAID_N[1]+' of its people as bodies to raise before dawn ('+VIL_IDS.map(v=>CORPSE_CONDS[VIL_PEOPLE[v].cd].name+' from '+VILLAGES[v].name).join(', ')+'; each +'+CORPSE_CONDS.pious.raise+'% to raise, with a trait), gold and its goods. '+raidCost('mill')+'. Each raid empties the village by '+VIL_RAID_POP[0]+' to '+VIL_RAID_POP[1]+' souls; with none left it is abandoned for good, and its graveyard digs '+VIL_GY_BIG+' times as deep.')
    +'<p class="group-h">Grain-salt</p>'+cxP('Bought at Miller\'s Ford (you carry at most '+VIL_SALT_MAX+'). At dawn each sack keeps one dug body from crumbling for another day.');
+}
+// ===== R34: the valley's people (game-spokes.js) =====
+function spkVilHTML(v){ if(!spkOn()) return ''; const a=spkSpeaker(v), N=(S.nem||[]).filter(n=>nemVilOf(n).includes(v)), x=S.vil&&S.vil[v];
+  return (a?'<p class="q-note ok">Your apprentice '+a.n+' speaks for you here: standing will not fall below '+SPK_FLOOR+' while their loyalty holds at '+SPK_FLOOR_LOY+'.</p>':'')
+   +N.map(n=>'<p class="q-note bad">'+n.name+' preys on them from '+nodeName(nemNode(n))+': standing -'+SPK_VIL+' a day. Kill it and they will thank you (+'+SPK_SLAIN+').</p>').join('')
+   +(x&&x.dbl?'<p class="q-note ok">Their next favor pays double: you killed what preyed on them.</p>':'')
+   +(!a&&vilSt(v)<=SPK_VB_AT&&!vilGone(v)?'<p class="q-note bad">They fear you enough to rob your crypt.</p>':''); }
+function spkTouches(sys){ if(!SPOKES_ON) return ''; const T={nemeses:'Nemeses walk the roads, prey on villages, join sieges and lead crypt raids.',crypt:'Arch-nemeses and frightened villages send bands; repelled raids fill a battlefield; templars report to the Inquisition; apprentices hold rooms.',appr:'Apprentices hold the crypt, train in the Pit, lead expeditions and speak for their home village.',villages:'Nemeses prey on villages; a village at '+SPK_VB_AT+' robs your crypt; an apprentice from it speaks for you.'};
+  return T[sys]?'<p class="group-h">Touches</p>'+cxP(T[sys]+' <button class="btn tiny" data-a="cxgo" data-k="valleypeople">The valley\'s people</button>'):''; }
+function spkCxHTML(){
+  return cxP('The valley\'s people meet. Each link below uses a state the game already keeps, and each kind of event comes at most once a week. Every event is one line under The valley on the dawn page.')
+   +'<p class="group-h">Nemeses on the road</p>'+cxList([cxRow('The walk','At the first dawn of each week every nemesis takes one road toward the town (never into it) and stops at the last node before it. The Valley map shows it in red with its name.'),
+     cxRow('Meeting it','A walk that passes a node where a nemesis stands meets it, once a week. It waits on the map until dawn like a road encounter: fight it (with two of its gate\'s kind) or leave it.'),
+     cxRow('Its lair','While it walks, its sigil door leads to its lair: a piece of its victims\' gear, once a walk, and no fight.'),
+     cxRow('The town\'s edge','A nemesis next to the town joins the next siege\'s last wave as an elite, then goes back to its gate, win or lose.'),
+     cxRow('The villages','Next to a village it preys on it: standing -'+SPK_VIL+' a day, at most -'+SPK_VIL_WK+' a week. Its death, anywhere, pays that village +'+SPK_SLAIN+' once, and the next favor there pays double.'),
+     cxRow('Headstones','Its victims\' headstones say where it fell: on the road, in a gate or in your crypt.')])
+   +'<p class="group-h">The crypt</p>'+cxList([cxRow('Arch-nemeses','An arch-nemesis leads one crypt raid in '+SPK_ARCH_GAP+' days, as the band\'s leader with its second wind. Repelled: it is slain and avenged, and its body may rise with its stolen trait. If it gets away it grows a level. The Bell Tower\'s warning names it.'),
+     cxRow('Village bands','A village at '+SPK_VB_AT+' standing or worse sends its own people, a fortnight apart at most: '+VIL_IDS.map(v=>SPK_VB[v].name).join(', ')+'. Repelled: their bodies carry the village\'s condition, and standing -'+SPK_VB_ST+'. If they rob you: standing +'+SPK_VB_ST+'.'),
+     cxRow('Battlefields','A repelled raid leaves the intruders not raised on the battlefield nearest the road they came by (robbers, hunters and thieves from the Crossroads, templars from Morrow\'s Lamp, delvers from the Old Iron Mine, a village band from its village). Walk it as after a siege.'),
+     cxRow('Templars','A templar who escapes adds one foe to the next siege\'s first wave; if every templar falls, the first wave is one foe short. Once between sieges.')])
+   +'<p class="group-h">Apprentices</p>'+cxList([cxRow(APPR_TASKS.crypt,'Their best three dead hold an empty room of the crypt for tonight\'s raid, +'+Math.round(SPK_POST_K*100)+'% for every 10 of the apprentice\'s levels. They never shatter (home ground).'),
+     cxRow(APPR_TASKS.pit,'If you did not fight yesterday\'s bout, their best dead fight the next champion of the ladder (it does not move your step). A win pays '+Math.round(SPK_PIT_TOK*100)+'% of the bout\'s tokens and loyalty +'+SPK_PIT_LOY+'; their dead earn Pit XP either way.'),
+     cxRow(APPR_TASKS.exp,'Ordained apprentices only. Their dead go to a gate for a night with the apprentice as Commander: the expedition odds, +'+Math.round(SPK_EXP_K*100)+'% for every 10 levels they stand over the gate (at most +'+Math.round(SPK_EXP_MAX*100)+'%). The spoils come to you; a lost fight may cost them their dead.'),
+     cxRow('Home village','An apprentice born in a village (a child of Saint Aldric\'s, a Greyhollow outcast, a runaway from Miller\'s Ford) speaks for you there: its standing never falls below '+SPK_FLOOR+' while their loyalty is '+SPK_FLOOR_LOY+' or more, and it sends no band against your crypt.')]);
 }
 // ----- the Rival and Trials: icon, arena, Gates tab lines, the Trial card, Records, bestiary row, Codex pages
 // The rival: a second keeper in a tall pointed cowl and a standing collar, an open ledger in both hands, a sickle-staff
@@ -21686,7 +21957,7 @@ const ACTIONS={
   graft:k=>{ const i=k.indexOf('|'), n=k.slice(i+1); if(graft(+k.slice(0,i),n)){ ui.gsel=null; ui.msg={mk:1,m:'The body takes a graft of '+n+'.',c:'ok'}; } },
   gdnraise:k=>{ const r=gardenRaise(+k); ui.msg=r?{mk:1,m:r.ok?'The garden gives it back: '+r.minion+'.':(r.m||'It does not answer. The plot is empty.'),c:r.ok?'ok':'bad'}:{mk:1,m:'Your army and the Reserve are full.',c:'bad'}; },
   aprec:()=>{ const c=S.apprCand; if(c&&apprRecruit()) ui.msg={mk:1,m:c.n+' is your apprentice now.',c:'ok'}; },
-  apset:k=>{ const [i,t,x]=k.split('|'); if(apprSet(+i,t,t==='farm'?{di:+x}:t==='study'?{kind:x}:{})) ui.apsel=null; },
+  apset:k=>{ const [i,t,x]=k.split('|'); if(apprSet(+i,t,t==='farm'||t==='exp'?{di:+x}:t==='study'?{kind:x}:{})) ui.apsel=null; },
   apord:k=>{ const [i,p]=k.split('|'); if(apprOrdain(+i,p)) ui.msg={mk:1,m:apprL()[+i].n+' is ordained.',c:'ok'}; },
   apheir:k=>{ apprHeirPick(+k); ui.confirm=null; },
   spell:k=>{ castSpell(+k); },

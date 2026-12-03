@@ -758,7 +758,7 @@ function memorialHTML(){   // the fallen, newest first, in a muted hand; honouri
   h+='<div class="mem-list">'+list.map((e,i)=>{ const c=honourCost(e);
     return '<div class="mem-row">'+ico(e.kind,e.rk,{boss:e.boss,elite:e.elite,role:e.role})+'<span class="rk r'+e.rk+'">'+RANKS[e.rk]+'</span><div class="mem-t"><b>'+e.nick+'</b> <span class="dim">'+theName(mName({name:e.name,stage:e.st}))+'</span>'
      +'<div class="u-sub"><span>'+memWhere(e)+'</span> &middot; <span>Day '+e.day+'</span> &middot; <span>Lv '+e.lvl+'</span>'+(e.kl?' &middot; <span>Kills '+e.kl+'</span>':'')+'</div>'
-     +(e.tr.length?'<div class="u-sub mem-tr">'+e.tr.map(t=>TRAITS[t].name).join(', ')+'</div>':'')+(e.bd?'<div class="u-sub mem-bd">Bonded to '+cleanText(e.bd)+'</div>':'')+(e.maus?'<div class="u-sub mem-maus">Rests in a mausoleum</div>':'')+(e.hs?'<div class="u-sub mem-hs">Headstone, tier '+e.hs+'</div>':'')+(e.av?'<div class="u-sub mem-av">Avenged on day '+e.av+'</div>':'')+'</div>'+(town?'<div class="mem-b">':'')+mausBtn(e,i)
+     +(e.tr.length?'<div class="u-sub mem-tr">'+e.tr.map(t=>TRAITS[t].name).join(', ')+'</div>':'')+(e.bd?'<div class="u-sub mem-bd">Bonded to '+cleanText(e.bd)+'</div>':'')+(e.maus?'<div class="u-sub mem-maus">Rests in a mausoleum</div>':'')+(e.hs?'<div class="u-sub mem-hs">Headstone, tier '+e.hs+'</div>':'')+(e.av?'<div class="u-sub mem-av">Avenged on day '+e.av+(e.avw?(e.avw==='your crypt'?', in your crypt':', on the road at '+cleanText(e.avw)):'')+'</div>':'')+'</div>'+(town?'<div class="mem-b">':'')+mausBtn(e,i)
      +(town&&(e.hs|0)<HEAD_TOP?'<button class="btn small" data-a="head" data-k="'+i+'"'+(S.gold<headCost(e)?' disabled title="Not enough gold"':'')+'>'+(e.hs?'Raise headstone':'Carve a headstone')+' &middot; '+headCost(e)+' gold</button>':'')+(town?psRubBtn(e,i):'')
      +(town&&e.st>=1&&!remembered()?'<button class="btn small" data-a="honour" data-k="'+i+'"'+(S.gold<c?' disabled title="Not enough gold"':'')+'>Honour &middot; '+c+' gold</button>':'')+(town?'</div>':'')+'</div>'; }).join('')+'</div>';
   if(M.length>MEM_SHOW) h+='<div class="btns"><button class="linkbtn" data-a="memall">'+(ui.memAll?'Show the newest '+MEM_SHOW:'Show all '+M.length)+'</button></div>';
@@ -978,7 +978,7 @@ function dawnDueLines(){
   const L=boardList(), q=L.filter(c=>c.src==='inq').length, o=L.filter(c=>c.src==='ledger'&&c.can).length, b=L.filter(c=>c.src==='town'&&c.can).length, cm=L.filter(c=>c.src==='market'&&c.can).length;
   const bits=[q?q+' Inquisition contract'+(q>1?'s':''):'',o?o+' Ledger orders':'',b?b+' bount'+(b>1?'ies':'y')+' ready':'',cm?cm+' commission'+(cm>1?'s':'')+' ready':''].filter(Boolean);
   if(bits.length) add(bits.join(' &middot; '),'goal','||quest','Board');
-  if(cryptOpen()&&S.crypt&&bl('bell')>=2&&S.crypt.next-S.day<=1) add('Tomb robbers are near the crypt: a raid '+(S.crypt.next<=S.day?'tonight':'tomorrow night'),'tab','army','Crypt');
+  if(cryptOpen()&&S.crypt&&bl('bell')>=2&&S.crypt.next-S.day<=1) { const ln=spkArchNext(S.crypt.next); add('Tomb robbers are near the crypt: a raid '+(S.crypt.next<=S.day?'tonight':'tomorrow night')+(ln?', and '+ln.name+' may lead it':''),'tab','army','Crypt'); }   /* R34: the arch-nemesis who leads the next raid (game-spokes.js) */
   if(bmOpen()) add('The black market is open today','tab','market','Market');
   if(typeof tourOpp==='function'&&tourOpp()) add('A tournament round in the Bone Pit today','tab','army','Pit');
   if(festToday()) add('Today is '+FESTS[seasonNow()].name+': '+FESTS[seasonNow()].d);

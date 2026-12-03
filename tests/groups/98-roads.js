@@ -71,7 +71,7 @@ test('Roads: scouting looks down a road for a step; the War Room and the raven s
   ui.tab='gates'; ui.gsub='valley'; ui.vsel=scoutable()[0]; ok(/data-a="vscout"/.test(renderAll('scout card')));
   S.build=S.build||{}; S.build.war=2; const n0=MAP_IDS.filter(mapSeen).length; roadsDawn(); eq(MAP_IDS.filter(mapSeen).length,n0+1,'the War Room');
   S.build.library=3; roadsDawn(); ok(ravenOn(),'the Library\'s raven');
-  S.nem=[{id:9,name:'Grubjaw',g:0,lvl:5,k:1,v:[{n:'Bob',d:1}]}]; ok(/Grubjaw walks here/.test(renderAll('nem')));
+  S.nem=[{id:9,name:'Grubjaw',g:0,lvl:5,k:1,v:[{n:'Bob',d:1}]}]; ok(/Grubjaw, Lv/.test(renderAll('nem')));
 });
 test('Roads: the map shows tonight\'s siege road and your squads in the field',()=>{
   all(); ui.tab='gates'; ui.gsub='valley'; ok(!/v-siege/.test(renderAll('no siege')));

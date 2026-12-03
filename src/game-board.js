@@ -84,7 +84,7 @@ function apprBountyPaid(b,out){   // claimBounty: a bounty an apprentice worked 
 }
 // ----- the dawn page: a collector around closeDay0
 let DAWN=null;   // {day, sys, list:[{s,m,c}]} while closeDay0 runs
-const DAWN_SYS={raid:'Raids',map:'The map',road:'The roads',vil:'The villages',corr:'Corruption',appr:'Apprentices',garden:'The garden',wx:'The weather',pit:'The Bone Pit',rs:'Research',crypt:'The crypt',bond:'Bonds',yard:'The Charnel Yard',emb:'The Embalmery',upkeep:'Upkeep',dread:'Dread',faith:'Faith',god:'The gods',omen:'The omen',nem:'Nemeses',siege:'The siege',rival:'The rival',inq:'The Inquisition',day:'The day'};
+const DAWN_SYS={raid:'Raids',map:'The map',road:'The roads',vil:'The villages',corr:'Corruption',appr:'Apprentices',garden:'The garden',wx:'The weather',pit:'The Bone Pit',rs:'Research',crypt:'The crypt',bond:'Bonds',yard:'The Charnel Yard',emb:'The Embalmery',upkeep:'Upkeep',dread:'Dread',faith:'Faith',god:'The gods',omen:'The omen',nem:'Nemeses',valley:'The valley',siege:'The siege',rival:'The rival',inq:'The Inquisition',day:'The day'};
 const DAWN_GO={raid:'army',map:'gates',road:'gates',vil:'gates',corr:'skills',appr:'town',garden:'town',pit:'army',rs:'skills',crypt:'army',bond:'army',yard:'town',emb:'town',upkeep:'town',dread:'town',faith:'town',god:'town',nem:'gates',siege:'town',rival:'gates',inq:'town'};
 const dawnSys=k=>{ if(DAWN) DAWN.sys=k; };
 function dawnStart(){ DAWN={day:S.day,sys:'day',list:[]}; }

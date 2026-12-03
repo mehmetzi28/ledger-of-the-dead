@@ -90,6 +90,17 @@ Delver piece (`it.dv`) of the best gate: two worn give +10% on roads and map sit
 and pay delvers a seal and 5 RP more. A tournament win holds a heartforged line (`S.pit.hfl`) for a piece with fewer than
 3 lines, at 70% of its best roll.
 
+**The valley's people** (R34 PR A, `src/game-spokes.js`): the spokes touch. A nemesis walks one road a week toward town
+(`n.node`, `nemWalk` in `nemDawn`) and stops at the last node before it; a walk through its node meets it as a road
+encounter (`M.enc={k:'nem'}`, a fight with two of its gate's kind, `r.svE='nem'`); while it walks its sigil door is its
+lair (a piece of gear once a walk). At the town's edge it joins the next siege's last wave and goes home after. Next to
+a village it costs a point of standing a day (-7 a week at most); its death pays that village +10 and doubles its next
+favor (`S.vil[v].dbl`). An arch-nemesis leads one crypt raid in 28 days (`n.cr`); a village at -30 standing or worse
+sends its own band (`CR_BAND.village`, a fortnight apart); a repelled raid fills the battlefield nearest its road
+(`st.b`); templars report to the Inquisition (`S.siege.cr` = +1 or -1 foe in the next first wave). Apprentices hold the
+crypt, train in the Pit and, ordained, lead an expedition; one born in a village holds its standing at -30 while loyal.
+Each kind of event comes once a week at most (`S.spk`), as one line under *The valley* on the dawn page.
+
 **The town's dread** (`S.dread`, 0-100 from 30, once sieges begin): raises in the gates +0.1 each, a raid won on gates
 E-D +3, a building level +2, a siege lost +10, unpaid upkeep +1; a siege won -6 (Toll of the Dead -12), a commission -3,
 a tithe at the Old Shrine (5% of held gold, once a day) -5; each dawn a point toward 40. Bands (`DREAD_BANDS`): Calm

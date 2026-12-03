@@ -55,7 +55,7 @@ const vilShut=v=>vilGone(v)||vilSt(v)<=VIL_SHUT;
 const vilAlly=(v,n)=>VIL_ON&&!vilGone(v)&&vilSt(v)>=(n||VIL_ALLY);
 const knightOn=()=>VIL_ON&&!!(S&&S.vil&&S.vil.knight)&&vilAlly('aldric');
 function stand(v,n,why){   // move a village's standing; a new band is announced
-  if(!VIL_ON||!VILLAGES[v]||!n||vilGone(v)) return 0; const x=vil(v), b0=vilBand(v).id; x.st=clamp(Math.round(x.st+n),-100,100); const b=vilBand(v);
+  if(!VIL_ON||!VILLAGES[v]||!n||vilGone(v)) return 0; const x=vil(v), b0=vilBand(v).id, st0=x.st; x.st=spkFloor(v,st0,clamp(Math.round(x.st+n),-100,100));   /* an apprentice speaks for you (game-spokes.js) */ const b=vilBand(v);
   if(b.id!==b0){ notify(VILLAGES[v].name+': your standing is now '+b.name+(why?' ('+why+')':''),VIL_BANDS.indexOf(b)>VIL_BANDS.findIndex(y=>y.id===b0)?'ok':'bad'); tally('vband_'+b.id); }
   if(x.st>=VIL_ALLY) unlockStory('vil_'+v+'2');
   if(v==='aldric'){ const s=vilAll(); if(!s.knight&&x.st>=VIL_KNIGHT_AT){ s.knight=1; tally('knightJoined'); notify(KNIGHT_NICK+', the knight of Saint Aldric\'s, swears to ride with you: he will fight beside you in every gate and on the walls while the village holds you in allegiance.','ok'); }
@@ -75,7 +75,7 @@ function vilFav(v){   // this week's favor (made on first look): {w, k, done}
 const favOpen=(v,k)=>VIL_ON&&!vilShut(v)&&vilFav(v).k===k&&!vilFav(v).done;
 function favHook(k){ for(const v of VIL_IDS) if(favOpen(v,k)) favDone(v); }   // a deed elsewhere that a village asked for (the den, the mine, the ford, a shrine)
 function favDone(v){   // the favor is done: standing and the village's thanks
-  const f=vilFav(v); if(f.done) return ''; f.done=1; tally('favors'); tally('fav_'+v); stand(v,VIL_FAV*wxFav(),'a favor done');   /* Planting Day (game-wx.js) */ let m;
+  const f=vilFav(v); if(f.done) return ''; f.done=1; tally('favors'); tally('fav_'+v); stand(v,VIL_FAV*wxFav()*spkFavK(v),'a favor done');   /* a nemesis's death: the next favor pays double (game-spokes.js) */   /* Planting Day (game-wx.js) */ let m;
   if(v==='mill'){ const s=vilAll(); s.salt=Math.min(VIL_SALT_MAX,(s.salt|0)+2); const pot=S.belt&&S.belt.hp<beltMax(); if(pot) S.belt.hp++; m='Miller\'s Ford thanks you with two sacks of grain-salt'+(pot?' and a Healing Draught':'')+'.'; }
   else if(v==='grey'){ const M=mapSt(), g=VIL_FAV_GOLD*priceK(); M.ore=Math.min(ORE_HOLD,(M.ore|0)+2); S.gold+=g; m='Greyhollow pays its debt: two lumps of ore and '+g+' gold.'; }
   else { vilAll().bless=S.day+VIL_BLESS_DAYS; m='Saint Aldric\'s blesses your dead: menders heal '+Math.round(VIL_BLESS*100)+'% more for '+VIL_BLESS_DAYS+' days.'; }
@@ -200,7 +200,7 @@ function vilFix(g){   // normalizeSave
   if(!('vil' in g)) return; const q=g.vil&&typeof g.vil==='object'?g.vil:{}, o={};
   for(const v of VIL_IDS){ const x=q[v]&&typeof q[v]==='object'?q[v]:{}, y={st:clamp(Math.round(isFinite(x.st)?+x.st:VIL_ST0),-100,100),pop:clamp(Math.floor(isFinite(x.pop)?+x.pop:VILLAGES[v].pop),0,999)};
     const f=x.fav; if(f&&typeof f==='object'&&VILLAGES[v].favors.includes(f.k)&&isFinite(f.w)) y.fav={w:Math.max(0,Math.floor(f.w)),k:f.k,done:f.done?1:0};
-    if(isFinite(x.td)&&x.td>0) y.td=Math.floor(x.td); if(isFinite(x.cw)&&x.cw>=0) y.cw=Math.floor(x.cw); if(isFinite(x.aid)&&x.aid>=0) y.aid=Math.floor(x.aid); if(x.gone||y.pop<=0){ y.gone=1; y.pop=0; delete y.fav; } o[v]=y; }
+    if(isFinite(x.td)&&x.td>0) y.td=Math.floor(x.td); if(isFinite(x.cw)&&x.cw>=0) y.cw=Math.floor(x.cw); if(isFinite(x.aid)&&x.aid>=0) y.aid=Math.floor(x.aid); if(x.dbl) y.dbl=1; if(x.gone||y.pop<=0){ y.gone=1; y.pop=0; delete y.fav; delete y.dbl; } o[v]=y; }
   if(isFinite(q.salt)&&q.salt>0) o.salt=Math.min(VIL_SALT_MAX,Math.floor(q.salt)); if(isFinite(q.bless)&&q.bless>0) o.bless=Math.floor(q.bless); if(q.knight&&o.aldric&&!o.aldric.gone) o.knight=1;
   g.vil=o;
 }

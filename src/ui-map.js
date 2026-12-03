@@ -35,7 +35,7 @@ function mapSVG(){
       +'<text class="v-name" y="6.4">'+nodeName(id)+'</text></g>'; }
   const sr=mapSiegeRoad(); if(sr&&MAP_SIEGE_FROM[sr]){ const f=MAP_SIEGE_FROM[sr]; h+='<line class="v-siege" x1="'+f[0]+'" y1="'+f[1]+'" x2="'+N.T.x+'" y2="'+N.T.y+'"><title>Tonight\'s siege comes by this road</title></line>'; }
   for(const o of mapSquads()){ const a=N[o.at]; h+='<g class="v-squad" transform="translate('+(a.x+3.4)+' '+(a.y-3.4)+')"><title>Your squad is in the field here</title><path d="M-.3 1.6V-1.8H1.6L1-1.2L1.6-.6H.3V1.6Z"/></g>'; }
-  for(const o of mapNems()){ const a=N[o.at]; h+='<g class="v-nem" transform="translate('+(a.x-3.6)+' '+(a.y-3.4)+')"><title>'+o.n.name+' walks here</title><circle r="1.3"/></g>'; }
+  for(const o of mapNems()){ const a=N[o.at]; h+='<g class="v-nem" transform="translate('+(a.x-3.6)+' '+(a.y-3.4)+')"><title>'+o.n.name+', Lv +'+nemUp(o.n)+(nemOut(o.n)?' (on the road)':'')+'</title><circle r="1.3"/>'+(nemOut(o.n)?'<text class="v-nem-n" y="-1.8">'+o.n.name+'</text>':'')+'</g>'; }
   const E=S.map&&S.map.enc; if(E&&N[E.s]){ const a=N[E.s]; h+='<g class="v-enc" data-a="vnode" data-k="enc" transform="translate('+a.x+' '+(a.y+3.4)+')"><title>Something waits on the road</title><circle r="1.6"/><text y=".9">!</text></g>'; }
   const p=N[pos]; h+='<g class="v-me" transform="translate('+p.x+' '+(p.y-5.2)+')"><path d="M0 2.2L-1.6-.6A1.9 1.9 0 1 1 1.6-.6Z"/></g>';
   return h+'</svg>';
@@ -49,6 +49,7 @@ function siteText(id){
       gallows:'The hanged swing in the wind. Some were hexers.',stones:'Nine stones in a ring. Here you may call tomorrow\'s omen, once a week.',ford:'A ferryman, and the drowned under the water.',
       den:'Beasts the gates never made: wolves, crows and a bear. Their pelts make charms.'};
     return T[n.k]+rest; }
+  if(n.k==='field'&&siteReady(id)&&S.map.sites[id].b) return 'The dead of a raid on your crypt lie here: '+S.map.sites[id].b.length+' fresh bod'+(S.map.sites[id].b.length>1?'ies':'y')+', '+MAP_FRESH+'% easier to raise.';   /* R34 (game-spokes.js) */
   if(n.k==='field') return 'The fallen of the last siege lie here: '+MAP_BF_N[0]+' to '+MAP_BF_N[1]+' fresh bodies, '+MAP_FRESH+'% easier to raise. '+(siteReady(id)?'Fresh dead wait.':'Nothing here until the next siege.');
   return '';
 }
@@ -64,6 +65,7 @@ function villageCardHTML(id){   // R20: a village of the living: standing, peopl
   if(vilGone(v)) return '<p class="q-note bad">Abandoned. No one is left in '+V.name+'; its graveyard at '+VALLEY_NODES[V.gy].name+' lies open and deep.</p>';
   const f=vilFav(v);
   let h='<p>'+V.who+'</p><div class="v-stand"><span>Standing <b>'+(x.st>0?'+':'')+x.st+'</b> &middot; '+b.name+'</span><span class="bar"><i style="width:'+pct+'%"></i></span></div>'
+    +spkVilHTML(v)   /* R34: who speaks for you, who preys on them (game-spokes.js) */
     +'<p class="u-sub">'+x.pop+' souls: '+V.people+'. Prices '+(vilPriceK(v)<1?Math.round((1-vilPriceK(v))*100)+'% lower':vilPriceK(v)>1?Math.round((vilPriceK(v)-1)*100)+'% higher':'as usual')+'.'+(S.vil&&S.vil.salt?' Grain-salt held: '+S.vil.salt+'.':'')+'</p>';
   if(vilShut(v)) h+='<p class="q-note bad">They bar their doors to you. No trade, no favors, until they fear you less.</p>';
   else h+='<p class="group-h">This week\'s favor &middot; '+FAVOR_NAME[f.k]+(f.done?' &middot; done':'')+'</p><p class="'+(f.done?'u-sub':'')+'">'+FAVOR_TEXT[f.k]+'</p>'+(f.done?'':'<p class="u-sub">Pays standing +'+VIL_FAV+' and their thanks.</p>');
@@ -147,4 +149,29 @@ function cxVillagesHTML(){   // R20: the villages of the living, read from the t
    +'<p class="group-h">Allegiance</p>'+cxList(VIL_IDS.map(v=>cxRow(VILLAGES[v].name,allyLines(v).filter(([n])=>n>0).map(([n,t])=>'At +'+n+': '+t).join(' · '))).concat([cxRow('Hatred','At '+VIL_SHUT+' and below a village sends a mob of '+VIL_MOB+' with the first wave of every siege.'),cxRow(KNIGHT_NICK,'The knight of Saint Aldric\'s joins at +'+VIL_KNIGHT_AT+' and rides with you in every gate run and siege while the village holds you in allegiance (+'+VIL_ALLY+'). He is living: never raised, never evolved, and as strong as the village\'s standing.')]))
    +'<p class="group-h">Raiding</p>'+cxP('The dark path: walk there and spend a watch on a fight with the militia and the village\'s best. Win, and you take '+VIL_RAID_N[0]+' to '+VIL_RAID_N[1]+' of its people as bodies to raise before dawn ('+VIL_IDS.map(v=>CORPSE_CONDS[VIL_PEOPLE[v].cd].name+' from '+VILLAGES[v].name).join(', ')+'; each +'+CORPSE_CONDS.pious.raise+'% to raise, with a trait), gold and its goods. '+raidCost('mill')+'. Each raid empties the village by '+VIL_RAID_POP[0]+' to '+VIL_RAID_POP[1]+' souls; with none left it is abandoned for good, and its graveyard digs '+VIL_GY_BIG+' times as deep.')
    +'<p class="group-h">Grain-salt</p>'+cxP('Bought at Miller\'s Ford (you carry at most '+VIL_SALT_MAX+'). At dawn each sack keeps one dug body from crumbling for another day.');
+}
+// ===== R34: the valley's people (game-spokes.js) =====
+function spkVilHTML(v){ if(!spkOn()) return ''; const a=spkSpeaker(v), N=(S.nem||[]).filter(n=>nemVilOf(n).includes(v)), x=S.vil&&S.vil[v];
+  return (a?'<p class="q-note ok">Your apprentice '+a.n+' speaks for you here: standing will not fall below '+SPK_FLOOR+' while their loyalty holds at '+SPK_FLOOR_LOY+'.</p>':'')
+   +N.map(n=>'<p class="q-note bad">'+n.name+' preys on them from '+nodeName(nemNode(n))+': standing -'+SPK_VIL+' a day. Kill it and they will thank you (+'+SPK_SLAIN+').</p>').join('')
+   +(x&&x.dbl?'<p class="q-note ok">Their next favor pays double: you killed what preyed on them.</p>':'')
+   +(!a&&vilSt(v)<=SPK_VB_AT&&!vilGone(v)?'<p class="q-note bad">They fear you enough to rob your crypt.</p>':''); }
+function spkTouches(sys){ if(!SPOKES_ON) return ''; const T={nemeses:'Nemeses walk the roads, prey on villages, join sieges and lead crypt raids.',crypt:'Arch-nemeses and frightened villages send bands; repelled raids fill a battlefield; templars report to the Inquisition; apprentices hold rooms.',appr:'Apprentices hold the crypt, train in the Pit, lead expeditions and speak for their home village.',villages:'Nemeses prey on villages; a village at '+SPK_VB_AT+' robs your crypt; an apprentice from it speaks for you.'};
+  return T[sys]?'<p class="group-h">Touches</p>'+cxP(T[sys]+' <button class="btn tiny" data-a="cxgo" data-k="valleypeople">The valley\'s people</button>'):''; }
+function spkCxHTML(){
+  return cxP('The valley\'s people meet. Each link below uses a state the game already keeps, and each kind of event comes at most once a week. Every event is one line under The valley on the dawn page.')
+   +'<p class="group-h">Nemeses on the road</p>'+cxList([cxRow('The walk','At the first dawn of each week every nemesis takes one road toward the town (never into it) and stops at the last node before it. The Valley map shows it in red with its name.'),
+     cxRow('Meeting it','A walk that passes a node where a nemesis stands meets it, once a week. It waits on the map until dawn like a road encounter: fight it (with two of its gate\'s kind) or leave it.'),
+     cxRow('Its lair','While it walks, its sigil door leads to its lair: a piece of its victims\' gear, once a walk, and no fight.'),
+     cxRow('The town\'s edge','A nemesis next to the town joins the next siege\'s last wave as an elite, then goes back to its gate, win or lose.'),
+     cxRow('The villages','Next to a village it preys on it: standing -'+SPK_VIL+' a day, at most -'+SPK_VIL_WK+' a week. Its death, anywhere, pays that village +'+SPK_SLAIN+' once, and the next favor there pays double.'),
+     cxRow('Headstones','Its victims\' headstones say where it fell: on the road, in a gate or in your crypt.')])
+   +'<p class="group-h">The crypt</p>'+cxList([cxRow('Arch-nemeses','An arch-nemesis leads one crypt raid in '+SPK_ARCH_GAP+' days, as the band\'s leader with its second wind. Repelled: it is slain and avenged, and its body may rise with its stolen trait. If it gets away it grows a level. The Bell Tower\'s warning names it.'),
+     cxRow('Village bands','A village at '+SPK_VB_AT+' standing or worse sends its own people, a fortnight apart at most: '+VIL_IDS.map(v=>SPK_VB[v].name).join(', ')+'. Repelled: their bodies carry the village\'s condition, and standing -'+SPK_VB_ST+'. If they rob you: standing +'+SPK_VB_ST+'.'),
+     cxRow('Battlefields','A repelled raid leaves the intruders not raised on the battlefield nearest the road they came by (robbers, hunters and thieves from the Crossroads, templars from Morrow\'s Lamp, delvers from the Old Iron Mine, a village band from its village). Walk it as after a siege.'),
+     cxRow('Templars','A templar who escapes adds one foe to the next siege\'s first wave; if every templar falls, the first wave is one foe short. Once between sieges.')])
+   +'<p class="group-h">Apprentices</p>'+cxList([cxRow(APPR_TASKS.crypt,'Their best three dead hold an empty room of the crypt for tonight\'s raid, +'+Math.round(SPK_POST_K*100)+'% for every 10 of the apprentice\'s levels. They never shatter (home ground).'),
+     cxRow(APPR_TASKS.pit,'If you did not fight yesterday\'s bout, their best dead fight the next champion of the ladder (it does not move your step). A win pays '+Math.round(SPK_PIT_TOK*100)+'% of the bout\'s tokens and loyalty +'+SPK_PIT_LOY+'; their dead earn Pit XP either way.'),
+     cxRow(APPR_TASKS.exp,'Ordained apprentices only. Their dead go to a gate for a night with the apprentice as Commander: the expedition odds, +'+Math.round(SPK_EXP_K*100)+'% for every 10 levels they stand over the gate (at most +'+Math.round(SPK_EXP_MAX*100)+'%). The spoils come to you; a lost fight may cost them their dead.'),
+     cxRow('Home village','An apprentice born in a village (a child of Saint Aldric\'s, a Greyhollow outcast, a runaway from Miller\'s Ford) speaks for you there: its standing never falls below '+SPK_FLOOR+' while their loyalty is '+SPK_FLOOR_LOY+' or more, and it sends no band against your crypt.')]);
 }
