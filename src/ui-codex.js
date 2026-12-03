@@ -237,7 +237,7 @@ function codexSection(k){
       cxRow('Filters and order','Filter by role or show gear-bearers only, and sort the view by power, level, rank or stage. The view moves no one; the Order links re-order the army itself, and Cards or Compact sets how much each minion shows.'),
       cxRow('Gear-bearers','Armed foes (marked Armed) can wear a weapon, armor and relic from your bag once raised. On a minion, attack, strength, crit, Siphon and intelligence add to its attack; HP, constitution, ward, mana and will add to its HP.'),
       cxRow('Quick equip','In town: the best '+QG_N+' pieces in your bag for you, or for any gear-bearer in the army or the Reserve, with what each would change. Give puts it on at once, and what it replaces goes back to your bag.'),
-      cxRow('Raid squads','Tonight\'s raid orders and their odds as they stand. The War table sets them.')])
+      cxRow('Raid squads','Tonight\'s raid orders and their odds as they stand. The War table sets them.')])+stCodexHTML()
     +'<p class="group-h">Evolution</p>'+cxP('A minion evolves at set levels above the level it was raised at. Each stage adds its own buff and one more trait, and an elite or boss may become a Commander. The Evolution list shows who is closest to the next stage.')
     +cxList(STAGES.slice(1).map((n,i)=>cxRow(n.trim(),fxText(STAGE_FX[i+1])+' and one more trait.','+'+EVOLVE_AT[i+1]+' levels')))
     +'<p class="group-h">Marks</p>'+cxP('At Elder a minion chooses one of two marks for its role. At Eternal it either empowers that mark, doubling its numbers, or takes the other at base strength. A choice never interrupts a fight: it waits for you out of battle, in the Marks section of the Army tab. Fusion keeps the survivor\'s marks; the other\'s are lost.')

@@ -274,7 +274,7 @@ function rollCommand(m){ if(canLead(m)&&!hasTrait(m,'commander')&&Math.random()<
 function checkEvolve(m){
   m.traits=m.traits||[]; if(m.lvl0==null) m.lvl0=m.lvl;
   while((m.stage||0)<STAGE_MAX&&m.lvl>=m.lvl0+EVOLVE_AT[(m.stage||0)+1]){
-    m.stage=(m.stage||0)+1; const t=rollTrait(m.traits); if(t) m.traits.push(t); const led=rollCommand(m); tally('evolved'); if(m.stage===2) tally('elder'); if(m.stage===3) tally('ancient'); if(m.stage===4){ tally('eternal'); corrEternal(); } lineMark(m);
+    m.stage=(m.stage||0)+1; const t=rollTrait(m.traits); if(t) m.traits.push(t); const led=rollCommand(m); tally('evolved'); if(m.stage===2) tally('elder'); if(m.stage===3) tally('ancient'); if(m.stage===4){ tally('eternal'); corrEternal(); } stAdd(m,'ev',m.stage); lineMark(m);
     const msg=m.nick+' evolves into '+withArticle(mName(m))+(t?' and becomes '+TRAITS[t].name:'')+(led?'. It can now lead raids as a Commander':'')+'.'; moment(m.nick+' evolves: '+mName(m),'ok');
     if(S.run&&S.mode!=='battle') S.run.events.push({m:msg,c:'ok'}); else notify(msg,'ok');
     sfx('level');
@@ -309,7 +309,7 @@ const markPend=m=>Math.max(0,markDue(m)-((m&&m.marks)||[]).length);
 const markOpts=m=>{ const r=roleMarks(m.role), c=m.marks||[]; return c.length?[c[0],r.find(k=>k!==c[0])]:r; };   // first choice: the two marks; second: empower the first, or the other
 const markDesc=(m,k)=>MARK[k].desc(Math.max(1,markLv(m,k))*MARK[k].v);
 const normMarks=m=>{ const r=roleMarks(m.role), a=(Array.isArray(m.marks)?m.marks:[]).filter(k=>r.includes(k)).slice(0,markDue(m)); if(a.length) m.marks=a; else delete m.marks; };   // save repair
-function chooseMark(uid,k){ if(S.mode==='battle') return false; const m=findMinion(uid); if(!m||!markPend(m)||!markOpts(m).includes(k)) return false; (m.marks=m.marks||[]).push(k); return true; }
+function chooseMark(uid,k){ if(S.mode==='battle') return false; const m=findMinion(uid); if(!m||!markPend(m)||!markOpts(m).includes(k)) return false; (m.marks=m.marks||[]).push(k); stAdd(m,'mk',k); return true; }
 function bulwarkFor(tg,reach){   // a blow planned at your back row may be taken by a Bulwark in reach: rolled with the intent, so the foe card shows it
   if(!tg||rowOf(tg)!=='b') return null;
   for(const a of reach) if(a!==tg&&a.id!=='p'&&a.hp>0&&markV(a,'bulwark')&&Math.random()<markV(a,'bulwark')) return a;

@@ -85,7 +85,7 @@ function expHome(x){   // bank the spoils and bring everyone back
   const sp=x.sp||{}, t=x.t, di=tDi(t); let items=0, full=0;
   if(sp.g) S.gold+=sp.g; if(sp.dust) S.dust=(S.dust||0)+sp.dust; for(const k in sp.tro||{}) S.trophies[k]=(S.trophies[k]||0)+sp.tro[k];
   for(const id of sp.items||[]) if(addItem(id)) items++; else full++;
-  const ore=psOrchard(x);   /* the Iron Orchard's ore (game-purse.js) */
+  const ore=psOrchard(x);   /* the Iron Orchard's ore (game-purse.js) */ stExpHome(x);   /* the squad's kills and stories (game-story.js) */
   const nw=x.won||0; if(nw) x.units.forEach(m=>minionXp(m,Math.round(mneed(m.lvl)*RAID_XP*nw*(t.k==='scav'?EXP_SCAV_XP:1))));
   else x.units.forEach(m=>minionXp(m,Math.round(mneed(m.lvl)*RAID_XP*.25)));
   const won=nw>0; if(won){ tally('raidWins'); tally('exp_'+t.k); if(!x.lostN){ tally('expClean'); if((x.night||1)>=2) tally('expLong'); } if(di<=1&&t.k!=='scav') dread(DREAD_RAID); }

@@ -41,7 +41,7 @@ function nemMake(e,r,vs){
   if(n.k>=NEM_ARCH) n.arch=1;
   S.nem=S.nem||[];
   if(S.nem.length>=NEM_MAX){ const w=S.nem.slice().sort((a,b)=>nemUp(a)-nemUp(b))[0]; S.nem=S.nem.filter(x=>x!==w); notify(w.name+' is forgotten: a new grudge takes its place.',''); }
-  S.nem.push(n); tally('nemBorn');
+  S.nem.push(n); tally('nemBorn'); stNemBorn(n,vs);   /* the victims' stories (game-story.js) */
   notify(best.n+' fell to '+withArticle(e.base)+'. It lives, and the Ledger gives it a name: '+nemTitle(n)+'. It waits in the '+DUNGEONS[di].name+'.','bad');
   moment('A nemesis: '+n.name,'bad');
 }
@@ -74,7 +74,7 @@ function nemSlain(e,r){   // checkDeaths, after the kill's loot: trophies, the b
   r.loot.push(pickRow(tableFor(e.rankI,e.role,true,false)));
   e.avg=n.tr||'+';   // corpseOf: the body rises Avenged, with the stolen trait
   for(const v of n.v){ const h=(S.memorial||[]).find(x=>x.nick===v.n&&!x.av); if(h) h.av=S.day; }
-  spkSlain(n,undefined,r);   /* the villages it preyed on, the headstones' place (game-spokes.js) */
+  spkSlain(n,undefined,r);   /* the villages it preyed on, the headstones' place (game-spokes.js) */ stAvenged(n,HITTER);   /* the blow's story, the victims' lines (game-story.js) */
   log(n.name+' falls. '+n.v.map(v=>v.n).join(', ')+(n.v.length>1?' are':' is')+' avenged.','story'); moment(n.name+' is avenged','gold');
 }
 const nemRaise=c=>c&&c.avg?NEM_RAISE:0;   // raiseChance

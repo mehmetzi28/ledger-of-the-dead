@@ -90,7 +90,7 @@ function siteRaise(i){   // raise a dug body in town: the usual raise (no mana: 
   const M=S.map, x=M&&(M.bodies||[])[i]; if(!x||S.mode!=='town') return null;
   const c=Object.assign({id:'map'+i,tried:false},x.c), run0=S.run, mode0=S.mode, mana=S.player.mana; let res=null;
   S.run={corpses:[c],events:[],raised:0,di:c.rankI|0,enemies:[],log:[]}; S.mode='raise';
-  try{ S.player.mana=Math.max(mana,raiseCost(c)); tryRaise(c.id,false,true); if(c.tried) res={ok:c.result==='raised',m:(S.run.events[0]||{}).m||null,minion:c.minion}; } finally{ S.run=run0; S.mode=mode0; S.player.mana=mana; }
+  ST_FROM=x.s; try{ S.player.mana=Math.max(mana,raiseCost(c)); tryRaise(c.id,false,true); if(c.tried) res={ok:c.result==='raised',m:(S.run.events[0]||{}).m||null,minion:c.minion}; } finally{ ST_FROM=null; S.run=run0; S.mode=mode0; S.player.mana=mana; }   /* where it was taken from (game-story.js) */
   if(c.tried){ M.bodies.splice(i,1); if(res&&res.ok){ tally('mapRaised'); vilGrave(x.s); } } return res;
 }
 const mapRaise=c=>c&&c.old?-MAP_OLD:c&&c.fresh?MAP_FRESH:0;   // raiseChance: old bones and fresh dead

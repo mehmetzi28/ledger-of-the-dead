@@ -120,7 +120,7 @@ function buildCons(c){
   if(consWhy(c)) return null; const p=consCost(c);
   for(const k of [c.fr,c.ar,c.hd].concat(c.h2?[c.h2]:[])) usePart(k); payCore(c.co); S.gold-=p.g; S.dust-=p.d; S.watches--;
   const m={uid:++S.uid,armed:false,eq:null,nick:freeNick(),lvl:Math.max(1,S.player.lvl-2),xp:0,stage:0,traits:[],hp:1,maxHp:null,atk:0,cons:{fr:c.fr,ar:c.ar,hd:c.hd,co:c.co}};
-  if(c.h2) m.cons.h2=c.h2; consApply(m); m.lvl0=m.lvl; syncMinion(m); m.hp=m.maxHp;
+  if(c.h2) m.cons.h2=c.h2; consApply(m); stAdd(m,'rs','ws'); m.lvl0=m.lvl; syncMinion(m); m.hp=m.maxHp;
   if(armyUsed()<slots()) S.army.push(m); else (S.reserve=S.reserve||[]).push(m);
   tally('constructs'); S.ti=S.ti||{}; if(c.co.startsWith('heart:')) tally('heartCores'); if(new Set([c.fr,c.ar,c.hd].map(k=>kindInfo(k).g).concat([coreGate(c.co,-1)]).filter(g=>g>=0)).size>=4) tally('gatesInOne');
   if(consN()>=3) tally('patchwork'); sfx('raise'); moment(m.nick+' is sewn together','ok');
@@ -144,7 +144,7 @@ function replacePart(uid,slot,k){   // a new part in one slot; the old one is lo
   if(slot==='h2'&&!hasSpec('workshop',5,'a')) return false; if(CONS_EVO[slot]&&(!evoOpen(m,slot)||!evoOk(slot,k))) return false;
   const T=consTier(m.cons), g=CONS_REPLACE*((T?T.t:0)+1); if(S.gold<g) return false;
   if(slot==='co'||slot==='c2'){ if(!coreOpts().some(o=>o[0]===k)||!payCore(k)) return false; } else { if(!kindInfo(k)||!usePart(k)) return false; }
-  const fresh=CONS_EVO[slot]&&!m.cons[slot]; S.gold-=g; m.cons[slot]=k; consApply(m); syncMinion(m); m.hp=Math.min(m.hp,m.maxHp); tally(fresh?'evoSlots':'partsReplaced'); if(CONS_EVO_IDS.every(x=>m.cons[x])) tally('consFull'); return true;
+  const fresh=CONS_EVO[slot]&&!m.cons[slot]; S.gold-=g; m.cons[slot]=k; stAdd(m,'cp',slot); consApply(m); syncMinion(m); m.hp=Math.min(m.hp,m.maxHp); tally(fresh?'evoSlots':'partsReplaced'); if(CONS_EVO_IDS.every(x=>m.cons[x])) tally('consFull'); return true;
 }
 function consFix(g){   // normalizeSave
   const ok=m=>{ if(!m||!m.cons) return; const c=m.cons; if(typeof c!=='object'||!kindInfo(c.fr)||!kindInfo(c.ar)||!kindInfo(c.hd)||typeof c.co!=='string'){ delete m.cons; delete m.ht; return; }

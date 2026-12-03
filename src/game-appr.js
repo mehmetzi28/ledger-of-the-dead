@@ -41,7 +41,7 @@ function apprRecruit(){
 const apprGiveable=m=>!!m&&!m.cons&&!m.thrall&&!m.knight&&!m.wall&&!m.lk&&!inOrder(m);
 function apprGive(i,uid){
   const a=apprL()[i]; if(!a||S.mode!=='town'||(a.army||[]).length>=apprArmyMax(a)) return false; const m=findMinion(uid); if(!apprGiveable(m)) return false;
-  returnGear(m); S.army=S.army.filter(x=>x!==m); S.reserve=(S.reserve||[]).filter(x=>x!==m); bondsClean(); benchRest(m); delete m.post; a.army=(a.army||[]).concat([m]); apprLoy(a,APPR_GIVE); tally('apprGiven'); return true;
+  returnGear(m); S.army=S.army.filter(x=>x!==m); S.reserve=(S.reserve||[]).filter(x=>x!==m); bondsClean(); benchRest(m); delete m.post; a.army=(a.army||[]).concat([m]); apprLoy(a,APPR_GIVE); stApprGive(a,m); tally('apprGiven'); return true;
 }
 function apprTake(i,uid){
   const a=apprL()[i]; if(!a||S.mode!=='town'||!(armyRoom()||reserveRoom())) return false; const m=(a.army||[]).find(x=>x.uid===uid); if(!m) return false;
@@ -87,7 +87,7 @@ function apprLosses(a,di){   // a lost fight: each of their minions may fall; a 
 function apprBody(a,di){   // a body from the gate: into their army when there is room, else your Embalmery
   const D=DUNGEONS[di], t=pick(D.mobs), lv=Math.max(1,Math.min(S.player.lvl,a.lvl|0));
   if((a.army||[]).length<apprArmyMax(a)){ const m={uid:++S.uid,armed:false,eq:null,nick:freeNick(),name:t[0],kind:t[0],role:t[1],rankI:di,lvl:lv,lvl0:lv,xp:0,boss:false,elite:false,hf:t[2],af:t[3],hp:1,maxHp:null,atk:0,stage:0,traits:[rollTrait([])]};
-    syncMinion(m); m.hp=m.maxHp; a.army=(a.army||[]).concat([m]); tally('apprRaised'); return 'raised '+m.nick+' ('+t[0]+')'; }
+    stAdd(m,'rs',di); syncMinion(m); m.hp=m.maxHp; a.army=(a.army||[]).concat([m]); tally('apprRaised'); return 'raised '+m.nick+' ('+t[0]+')'; }
   const c={name:t[0],base:t[0],role:t[1],rankI:di,lvl:lv,hf:t[2],af:t[3],boss:false,elite:false}; return embKeep(c,true)?'kept a '+t[0]+' body for your Embalmery':'';
 }
 function apprPayK(a){ return (a.t==='careful'?APPR_CAREFUL:a.t==='ambitious'?APPR_AMBIT:1)*(a.p?APPR_ORD_PAY:1); }
@@ -138,7 +138,7 @@ function apprOut(g){   // after: split them back out and clean the rest
   g.appr=g.appr.map((a,i)=>{ const o={n:cleanNick(a.n)||'Nameless',t:APPR_TEMPS[a.t]?a.t:'careful',o:clamp(Math.floor(num(a.o,0)),0,APPR_FROM.length-1),lvl:Math.max(1,Math.floor(num(a.lvl,1))),xp:Math.max(0,Math.floor(num(a.xp,0))),loy:clamp(Math.round(num(a.loy,APPR_LOY0)),0,100),army:g.army.filter(m=>m._raid==='ap'+i).slice(0,5),task:null,log:[],day:Math.floor(num(a.day,0))};
     const t=a.task; if(t&&typeof t==='object'&&APPR_TASKS[t.k]){ o.task={k:t.k}; if(t.k==='farm'){ if(RK[t.di]) o.task.di=t.di; else o.task=null; } if(t.k==='study'){ if(typeof t.kind==='string') o.task.kind=t.kind; else o.task=null; } if(t.k==='bounty'){ if(BOUNTIES[t.id]&&APPR_PATH[a.p]) o.task.id=t.id; else o.task=null; } if(t.k==='exp'){ if(RK[t.di]&&APPR_PATH[a.p]) o.task.di=t.di; else o.task=null; } }
     if(Array.isArray(a.log)) o.log=a.log.filter(x=>x&&typeof x.m==='string').slice(0,APPR_LOG).map(x=>({d:Math.floor(num(x.d,0)),m:cleanText(x.m)}));
-    if(a.gd!=null) o.gd=Math.floor(num(a.gd,0)); if(APPR_PATH[a.p]) o.p=a.p; if(a.dv) o.dv=1; return o; });
+    if(a.gd!=null) o.gd=Math.floor(num(a.gd,0)); if(APPR_PATH[a.p]) o.p=a.p; if(a.dv) o.dv=1; if(a.lnG) o.lnG=1;   /* a line's gift, once (game-story.js) */ return keepOrder(a,o); });
   g.army=g.army.filter(m=>!(typeof m._raid==='string'&&m._raid.startsWith('ap'))); g.appr.forEach(a=>a.army.forEach(m=>{ delete m._raid; m.eq=null; m.armed=false; }));
   const c=g.apprCand; if(c&&typeof c==='object'&&typeof c.n==='string'&&APPR_TEMPS[c.t]) g.apprCand={n:cleanNick(c.n)||'Nameless',t:c.t,o:clamp(Math.floor(num(c.o,0)),0,APPR_FROM.length-1),day:Math.floor(num(c.day,0))}; else delete g.apprCand;
 }

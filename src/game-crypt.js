@@ -82,11 +82,11 @@ function crParty(band,day){   // the intruders, fresh: stats at your gate's rank
     const u={n,kind,role,hp,maxHp:hp,atk:Math.round(s.atk*B.pow*CR_POW),side:'f',j}; if(lock) u.lock=1; if(exo) u.exo=1; return u; }); }
 // ----- the night
 function crSim(rooms,party,watch,seed){   // room by room; returns {won (you held), lines, fallen (intruders), out (your posts that fell), room (where it ended)}
-  const rnd=trialRng(seed,9), lines=[], out=[], fallen=[], shrineK=typeof SPIRIT_ON!=='undefined'&&SPIRIT_ON?Math.min(CR_SHRINE_MAX,new Set(Object.keys(S.spirits||{}).filter(k=>S.spirits[k]>0).map(k=>k.split('|')[0])).size):0;
+  const rnd=trialRng(seed,9), lines=[], out=[], fallen=[], ks={}, shrineK=typeof SPIRIT_ON!=='undefined'&&SPIRIT_ON?Math.min(CR_SHRINE_MAX,new Set(Object.keys(S.spirits||{}).filter(k=>S.spirits[k]>0).map(k=>k.split('|')[0])).size):0;
   const alive=()=>party.filter(u=>u.hp>0&&!u.gone); let ri=0; const broke=[];
   for(;ri<rooms.length&&alive().length;ri++){
     const R=rooms[ri], RN=CR_ROOM[R.t].name; party.forEach(u=>{ delete u.gone; delete u.root; delete u.pois; delete u.mir; });
-    const posts=R.posts.map((m,j)=>{ let hp=m.maxHp*(R.t==='hall'?1+CR_HALL:1), atk=m.atk; if(R.t==='works'&&m.cons){ hp*=1+CR_WORKS; atk*=1+CR_WORKS; } return {n:m.nick,uid:m.uid,role:m.role,hp:Math.round(hp),maxHp:Math.round(hp),atk:Math.round(atk),side:'p',j}; });
+    const posts=R.posts.map((m,j)=>{ const fk=stFamK(R.posts,m); let hp=m.maxHp*(R.t==='hall'?1+CR_HALL:1)*fk, atk=m.atk*fk;   /* a family guards its tomb (game-story.js) */ if(R.t==='works'&&m.cons){ hp*=1+CR_WORKS; atk*=1+CR_WORKS; } return {n:m.nick,uid:m.uid,role:m.role,hp:Math.round(hp),maxHp:Math.round(hp),atk:Math.round(atk),side:'p',j}; });
     if(ri===rooms.length-1&&watch) posts.push({n:'You',hero:1,role:'vanguard',hp:pMax(),maxHp:pMax(),atk:Math.round(pAtk()*CR_WATCH_ATK),side:'p',j:9});
     lines.push([ri,RN+': '+alive().length+' intruder'+(alive().length>1?'s':'')+' enter'+(alive().length>1?'':'s')+(posts.length?', '+posts.length+' to meet them.':', and no one stands here.')]);
     // traps, unless a lockbreaker disarms the first
@@ -113,14 +113,14 @@ function crSim(rooms,party,watch,seed){   // room by room; returns {won (you hel
         if(a.role==='mender'){ const own=(a.side==='p'?posts:alive()).filter(u=>u.hp>0), w=own.sort((x,y)=>x.hp/x.maxHp-y.hp/y.maxHp)[0]; if(w&&w.hp<w.maxHp*.8){ w.hp=Math.min(w.maxHp,w.hp+Math.round(a.atk*.9)); continue; } }
         const van=T.filter(u=>u.role==='vanguard'); let t=a.role==='striker'||a.role==='reaper'?T.slice().sort((x,y)=>x.hp-y.hp)[0]:(van[0]||T[0]);
         let d=a.atk*(a.role==='hexer'?.6:1); if(a.role==='striker'&&rnd()<.25) d*=1.8; if(a.role==='reaper'&&t.hp<t.maxHp*.3) d*=2; d=Math.max(1,Math.round(d*(.9+rnd()*.2)));
-        t.hp=Math.max(0,t.hp-d); spkWind(t,ri,lines); if(t.hp<=0){ if(t.side==='f'){ fallen.push(t); lines.push([ri,t.n+' falls.']); } else { out.push(t.uid); lines.push([ri,t.n+(t.hero?' are':' is')+' down.']); } }
+        t.hp=Math.max(0,t.hp-d); spkWind(t,ri,lines); if(t.hp<=0){ if(t.side==='f'){ fallen.push(t); lines.push([ri,t.n+' falls.']); if(a.uid!=null) ks[a.uid]=(ks[a.uid]|0)+1; } else { out.push(t.uid); lines.push([ri,t.n+(t.hero?' are':' is')+' down.']); } }
         if(!alive().length) break; }
       for(const u of alive()) if(u.pois>0){ u.pois--; u.hp=Math.max(0,u.hp-Math.round(u.maxHp*.04)); if(u.hp<=0){ fallen.push(u); lines.push([ri,u.n+' succumbs to the gas.']); } }
     }
     if(alive().length&&posts.some(u=>u.hp>0)) lines.push([ri,'They push past your posts.']);
   }
   const won=!party.some(u=>u.hp>0);
-  return {won,lines,fallen,out,room:Math.min(ri,rooms.length-1),broke};
+  return {won,lines,fallen,out,room:Math.min(ri,rooms.length-1),broke,ks};
 }
 function cryptNight(){   // endDay, on a night with no siege: the band comes if it is due
   if(!crTonight()) return null; const C=S.crypt, day=S.day, band=crBand(day), vb=band==='village'?spkVbOpen(day):null; if(vb) spkVbSet(vb); const party=crParty(band,day);
@@ -132,7 +132,7 @@ function cryptNight(){   // endDay, on a night with no siege: the band comes if 
   for(const [ri,k] of res.broke){ const R=C.rooms[ri]; const j=R&&R.tr.indexOf(k); if(j>=0) R.tr.splice(j,1); }
   for(const uid of res.out){ const m=(S.reserve||[]).find(x=>x.uid===uid); if(m) m.crOut=day+1; }
   { const top=Math.max(1,...S.army.filter(m=>!m.thrall).map(m=>m.lvl)); for(const m of S.reserve||[]) if(rooms.some(R=>R.posts.some(x=>x.uid===m.uid))&&m.lvl<top) minionXp(m,Math.round(mneed(m.lvl)*CR_XP)); }   /* the posts learn, never past the army's top */
-  if(C.watch===day) tally('crWatch');
+  if(C.watch===day) tally('crWatch'); stCryptNight(res,rooms,band);   /* the posts' kills and stories (game-story.js) */
   if(res.won) crRepelled(C,L,band,res); else crRobbed(C,L,band,res);
   C.log=[L].concat(C.log||[]).slice(0,CR_LOG); C.n=(C.n|0)+1; delete C.watch;
   const g=crGap(); C.next=day+1+g[0]+dayHash(day,0x6a9)%(g[1]-g[0]+1); if(siegeOpen()&&sg().next===C.next) C.next++;   /* never on a siege night */
@@ -148,7 +148,7 @@ function crRepelled(C,L,band,res){
   const best=spkBest(res)||res.fallen.slice().sort((a,b)=>b.atk*2+b.maxHp/4-(a.atk*2+a.maxHp/4))[0];   /* a fallen nemesis rises first (game-spokes.js) */ let risen=null;
   if(best&&reserveRoom()&&dayHash(L.day,0x41e)%100<CR_RISE*100){ const I=pitKindInfo(best.kind);
     const m={uid:++S.uid,armed:false,eq:null,nick:freeNick(),name:best.kind,kind:best.kind,role:I.role,rankI:Math.min(rk,RK.length-1),lvl:Math.max(1,S.player.lvl-2),xp:0,boss:false,elite:band==='delvers',hf:I.hf,af:I.af,hp:1,maxHp:null,atk:0,stage:0,traits:[rollTrait([])],crypt:1};
-    spkRisen(m,best,L); m.lvl0=m.lvl; syncMinion(m); m.hp=m.maxHp; S.reserve.push(m); L.body=m.nick+' ('+best.kind+')'; tally('crBodies'); risen=best; }
+    spkRisen(m,best,L); stAdd(m,'rs','cr'); m.lvl0=m.lvl; syncMinion(m); m.hp=m.maxHp; S.reserve.push(m); L.body=m.nick+' ('+best.kind+')'; tally('crBodies'); risen=best; }
   spkField(L,band,res,risen);   /* the rest lie on the battlefield by their road (game-spokes.js) */
 }
 function crRobbed(C,L,band,res){

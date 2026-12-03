@@ -46,17 +46,17 @@ function pitChamp(i){   // the champion's fighters, fresh each bout
     return {n:C[1].length>1?n:C[0],kind:n,role:I.role,hp,maxHp:hp,atk:Math.round(s.atk*k),tr,side:'f',j}; });
 }
 const pitSize=i=>PIT_CHAMPS[i]?PIT_CHAMPS[i][1].length:1;
-function pitMine(uids){ return uids.map(u=>pitPool().find(m=>m.uid===u)).filter(Boolean).map((m,j)=>({n:m.nick,uid:m.uid,kind:m.kind,role:m.role,hp:m.maxHp,maxHp:m.maxHp,atk:m.atk,tr:hasTrait(m,'stalwart')?'stalwart':hasTrait(m,'venom')?'venom':'',side:'p',j})); }
+function pitMine(uids){ return uids.map(u=>pitPool().find(m=>m.uid===u)).filter(Boolean).map((m,j)=>({n:m.nick,uid:m.uid,kind:m.kind,role:m.role,hp:m.maxHp,maxHp:m.maxHp,atk:m.atk,tr:hasTrait(m,'stalwart')?'stalwart':hasTrait(m,'venom')?'venom':'',side:'p',j})).map((u,j)=>stPitTr(u,pitPool().find(m=>m.uid===u.uid))); }   /* a line's trait (game-story.js) */
 // ----- the bout
 function pitSim(mine,foes,tac,seed){
   const rnd=trialRng(seed,7), log=[], all=mine.concat(foes), alive=s=>all.filter(u=>u.side===s&&u.hp>0);
   const hexd={};
-  const dmgK=(a,t)=>(a.side==='p'&&tac==='fury'?1.15:1)*(a.tr==='venom'?1.1:1)*(a.tr==='berserk'&&a.hp<a.maxHp/2?1.25:1)*(hexd[a.side+a.j]>0?.8:1);
-  const takeK=t=>(t.tr==='stalwart'?.8:1)*(t.side==='p'&&tac==='guard'&&t.role==='vanguard'?.75:1)*(t.side==='p'&&tac==='fury'?1.15:1);
+  const tk=u=>u.trK||1, dmgK=(a,t)=>(a.side==='p'&&tac==='fury'?1.15:1)*(a.tr==='venom'?1+.1*tk(a):1)*(a.tr==='berserk'&&a.hp<a.maxHp/2?1+.25*tk(a):1)*(hexd[a.side+a.j]>0?.8:1);
+  const takeK=t=>(t.tr==='stalwart'?1-.2*tk(t):1)*(t.side==='p'&&tac==='guard'&&t.role==='vanguard'?.75:1)*(t.side==='p'&&tac==='fury'?1.15:1);
   let turn=1;
   for(;turn<=PIT_TURNS&&alive('p').length&&alive('f').length;turn++){
     for(const a of all){ if(a.hp<=0) continue; const foe=a.side==='p'?'f':'p', F=alive(foe), A=alive(a.side); if(!F.length) break;
-      if(a.tr==='mending'&&a.hp<a.maxHp) a.hp=Math.min(a.maxHp,a.hp+Math.round(a.maxHp*.05));
+      if(a.tr==='mending'&&a.hp<a.maxHp) a.hp=Math.min(a.maxHp,a.hp+Math.round(a.maxHp*.05*tk(a)));
       if(a.role==='mender'){ const w=A.slice().sort((x,y)=>x.hp/x.maxHp-y.hp/y.maxHp)[0]; if(w&&w.hp<w.maxHp){ const h=Math.round(a.atk*.9*(a.side==='p'&&tac==='mend'?1.5:1)); w.hp=Math.min(w.maxHp,w.hp+h); log.push([turn,a.n,'heals',w.n,h]); continue; } }
       const van=F.filter(u=>u.role==='vanguard');
       let t=(a.side==='p'&&tac==='focus')?F.slice().sort((x,y)=>x.hp-y.hp)[0]:a.role==='striker'||a.role==='reaper'?F.slice().sort((x,y)=>x.hp-y.hp)[0]:(van.length?van[0]:F[0]);
@@ -105,7 +105,7 @@ function pitFight(uids,tac,bet){
   } else if(o.k==='nem'){ note=spkPitNemAfter(o,res.won); tally(res.won?'pitWins':'pitLosses'); if(res.won){ g=Math.round(PIT_GOLD[rk]*.5); } }
   else if(o.k==='rematch'){ delete P.ch; if(res.won){ g=Math.round(PIT_GOLD[rk]*.5); tk=PIT_TOK[rk]; tally('pitWins'); note=' The rematch is yours.'; } else { P.rank=Math.max(0,P.rank-1); tally('pitLosses'); note=' You lose the rematch and a step of the ladder.'; } }
   else { note=tourAfter(res.won); if(res.won) tally('pitWins'); else tally('pitLosses'); }
-  note=[sideN,note,spkPitAfter(o,res,uids)].filter(Boolean).join(' ');
+  note=[sideN,note,spkPitAfter(o,res,uids)].filter(Boolean).join(' '); stPitAfter(o,res,uids);   /* the fighters' stories (game-story.js) */
   let bw=0; if(bet){ if(res.won){ bw=pitPay(bet,odds)-bet; tally('betWins'); } else bw=-bet; S.gold+=bw; tally('bets'); }
   S.gold+=g; P.tok=(P.tok|0)+tk;
   P.last={i,k:o.k,won:res.won,turns:res.turns,tac,g,tk,ups,bet,bw,note:note.trim(),log:res.log.slice(-40),mine:res.mine.map(u=>[u.n,u.hp,u.maxHp]),foes:res.foes.map(u=>[u.n,u.hp,u.maxHp])};
@@ -118,7 +118,7 @@ const pitBodyWhy=i=>!PIT_ON?'off':S.mode!=='town'?'Only in town.':!(pitSt().beat
 function pitBody(i){   // the champion's best fighter joins you at the champion's level, an Elder of the Pit
   if(pitBodyWhy(i)) return null; const P=pitSt(), C=PIT_CHAMPS[i], f=pitChamp(i).sort((a,b)=>b.atk*2+b.maxHp/4-(a.atk*2+a.maxHp/4))[0], I=pitKindInfo(f.kind);
   const m={uid:++S.uid,armed:false,eq:null,nick:freeNick(),name:f.kind,kind:f.kind,role:I.role,rankI:I.rankI,lvl:Math.min(S.player.lvl+2,C[2]),xp:0,boss:false,elite:true,hf:I.hf,af:I.af,hp:1,maxHp:null,atk:0,stage:0,traits:[rollTrait([])],pit:i};
-  m.lvl0=m.lvl; syncMinion(m); m.hp=m.maxHp; if(armyUsed()<slots()) S.army.push(m); else S.reserve.push(m);
+  m.lvl0=m.lvl; stAdd(m,'rp',C[0]); syncMinion(m); m.hp=m.maxHp; if(armyUsed()<slots()) S.army.push(m); else S.reserve.push(m);
   P.tok-=PIT_BODY; P.bodies=(P.bodies||[]).concat([i]); tally('pitBodies'); return m;
 }
 function pitFix(g){   // normalizeSave

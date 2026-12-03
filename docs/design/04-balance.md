@@ -49,6 +49,14 @@ nemeses rarely walk (0.3 steps a bot) and road kills are 0.2 of ~2.5 slain, unde
 most nemeses at their gate within days of birth. The challenge mark never fired for the bots (they rarely lose a Pit bout
 to a champion with a living nemesis's trait).
 
+**R35, a minion's story (#74)**, against main after #73 (full, seeds 7700/9100). `"off":["story"]` gives exactly R34's
+numbers (seed 7700: Tower 84.3, sieges 268/338). On: 88/88% clears, Tower 84.3/83.7, sieges 80%/81%, crypt 81%/84%: within
+noise. Name lines by day 100 rose from 4.4 to 5.5/4.8 a bot, because kills now count outside the army's fights (crypt ~32,
+Pit ~67 at half, expeditions ~210 a bot, against ~2,450 in gates and ~56 in sieges). The save at day 100 grew from 63 KB to
+68 KB (target: under +60 KB). Minions carry ~3 entries each, and ~42 headstones a bot keep a story. Avenging never doubled a
+victim's line and no apprentice got a 5+ line minion: the bots' nemeses rarely kill Elders, and the bots give apprentices
+fresh raises.
+
 **The global balance pass (R31, 2026-12-03)**: the current numbers. Baseline before it, with every round R1-R30 in:
 - market: 95/95% clears (E 91, D 96, C 96, B 96-97, A 90-93, S 96-97), Tower 81.5-83.4, Rift 20-21.
 - full: 93/93% (E 86-87, D 87-88, C 90-91, B 87-88, A 87-88, S 97-98), Tower 87.
