@@ -45,7 +45,29 @@ a hash of the day (a Hunt about 60% of days; Plunder in Terror), you take one in
 level: Hunt (clear the deepest gate or the one above it: +1 stat point), Harvest (raise 3 of a role: bone dust), Clean
 kill (a room with no minion downed: +5% raise chance tomorrow), Stand watch (spend a watch: the Charnel Yard trains
 twice), Tribute (fill a commission: dread -5), Climb (3 Tower floors: a Tower trophy), Old debt (claim a bounty: half its
-gold again), Plunder (half a siege's gold at once, dread +8).
+gold again), Plunder (half a siege's gold at once, dread +8). Since R32 Tribute and Old debt no longer post: on a day the
+draw lands on one, the first commission filled (dread -5) or bounty claimed (half its gold again) pays it as a bonus
+(`S.orders.bonus`), and the other orders are the ones the old draw gave.
+
+**The Board** (R32, `src/game-board.js`, the rail's first panel once the town opens): one list over five sources, each
+kept in its own state. The Ledger (daily orders, lapse at dawn), the town (bounties, never expire), the market
+(commissions, lapse at the week's end), each village (its weekly favor) and the Inquisition: at a siege warning it posts
+one contract for that night, two from tier 3 (`S.board.inq`, picked by `dayHash`; the Purge posts none). Hold the line
+(hero never under 50% HP, `r.hpLow`: dread -4), The road you chose (hold the North road: +25% of the siege gold again),
+None of yours lost (no minion down at the end: a Banner of Courage), Not one stone (tier 4+: guard the building they
+mean to burn: the next siege work costs 25% less, `S.board.wk`). They pay only when the siege is won. Filters: Today,
+This week, Open. Lines show source, ask, progress, deadline and every pay; ready ones sort first; a link mark joins two
+contracts from different sources one run in the same gate can serve. An ordained apprentice can work an open bounty
+(task `{k:'bounty', id}`): a win in their best gate moves it a quarter of the way (`b.ap`), and the bounty then pays 75%
+and the apprentice +2 loyalty. `"off":["inq"]` removes the Inquisition.
+
+**The dawn page** (R32): `closeDay0` tags every notice with the system that sent it (`DAWN`, kept as `S.board.dl`), and
+from day 5 a page opens over the tab once a dawn (Settings: open, button only, off): what happened (one line per system),
+what's due (the siege and its road, the rival, contracts, a crypt raid the Bell Tower hears, the black market, a Pit
+round, a festival), three watch slots (`S.plan`, reminders only), and the week strip. The dawn's toasts fold into one
+line. The **week strip** shows seven days with their season and only what the game knows: a warned siege (~ for one you
+reckon after your first), a warned challenge, the black market, the Pit's tournament, festivals, Trial weeks, the day
+contracts lapse, a crypt raid with the Bell Tower at 2+, tomorrow's weather when you can see it.
 
 **The town's dread** (`S.dread`, 0-100 from 30, once sieges begin): raises in the gates +0.1 each, a raid won on gates
 E-D +3, a building level +2, a siege lost +10, unpaid upkeep +1; a siege won -6 (Toll of the Dead -12), a commission -3,

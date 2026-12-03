@@ -243,18 +243,18 @@ function makeBounties(add){   // add: post that many new contracts onto the bank
   S.bounty={day:S.day,list};
 }
 function bounties(){ if(!S.bounty||!Array.isArray(S.bounty.list)) makeBounties(); else if(S.bounty.day!==S.day) makeBounties(Math.max(0,S.day-S.bounty.day)); return S.bounty.list; }
-const bountyGot=b=>Math.max(0,bountyVal(b.id)-b.base);
+const bountyGot=b=>Math.max(0,bountyVal(b.id)-b.base)+(b.ap|0);   // ap: what an apprentice worked of it (game-board.js)
 const bountyDone=b=>bountyGot(b)>=b.n;
 const topGate=()=>{ let g=0; for(let i=0;i<GATE_N;i++) if(S.player.lvl>=RK[i].unlock) g=i; return g; };
 function claimBounty(i){
   const b=bounties()[i]; if(!b||b.claimed||!bountyDone(b)||S.mode!=='town') return null;
   if(b.rw.gear&&S.inv.length>=bagMax()) return null;
-  b.claimed=true; const out=[]; orderEv('bounty',b.rw.g||0);
+  b.claimed=true; const out=[]; orderEv('bounty',b.rw.g||0); bdBonusPay('town',b.rw.g||0);   /* the Board's bonus (game-board.js) */
   if(b.rw.g){ S.gold+=b.rw.g; out.push(b.rw.g+' gold'); }
   if(b.rw.salt){ if(S.salts<SALT_MAX){ S.salts++; out.push('Grave Salts'); } else { const g=saltPrice(); S.gold+=g; out.push(g+' gold in place of salts (your pouch is full)'); } }
   if(b.rw.dust){ S.dust=(S.dust||0)+b.rw.dust; out.push(b.rw.dust+' bone dust'); }
   if(b.rw.gear){ const pool=Object.values(ITEM).filter(d=>!d.uq&&!d.tower&&d.set===topGate()), d=pick(pool), it=addItem(d.id,rollItem(d.id,true)); if(it) out.push(withArticle(d.name)); }
-  tally('bounties'); sfx('coin'); return out.join(', ');
+  apprBountyPaid(b,out); tally('bounties'); sfx('coin'); return out.join(', ');
 }
 
 // ===== SOULS AND ULTIMATE SKILLS =====
@@ -429,7 +429,7 @@ function siegeTick(){   // dawn, load and building: schedule the next siege, and
   if(!S||!siegeOpen()) return; const g=sg();
   if(siegePeace()){ if(g.next&&!g.pending) g.next=0; return; }   /* the Inquisition's peace (game-siege2.js) */
   if(!g.next||g.next<S.day) g.next=S.day+siegeGap();
-  if(S.day>=g.next-1-bellAhead()&&S.day<g.next&&!(g.warned>=g.next-1-bellAhead())){   /* the Bell Tower warns earlier (game-town2.js) */ g.warned=S.day; tally('siegeWarned'); notify('The living march on the necropolis tomorrow at dusk. When the day ends they will be at the walls. The Codex has a page on sieges.','bad'); }
+  if(S.day>=g.next-1-bellAhead()&&S.day<g.next&&!(g.warned>=g.next-1-bellAhead())){   /* the Bell Tower warns earlier (game-town2.js) */ g.warned=S.day; tally('siegeWarned'); notify('The living march on the necropolis tomorrow at dusk. When the day ends they will be at the walls. The Codex has a page on sieges.','bad'); inqPost(); }   /* the Inquisition's contracts (game-board.js) */
 }
 function siegeHpMul(m){ return S&&S.run&&S.run.siege&&!m.thrall?1+SIEGE_CRYPT*sbl('crypt'):1; }   // the Crypt's perk, for the length of the siege
 function siegeArmorK(){ return 1-SIEGE_FORGE*sbl('forge'); }
@@ -484,7 +484,7 @@ function siegeWon(r){   // the last wave falls: pay, and the raise screen for it
   S.gold+=g; S.dust=(S.dust||0)+d; tally('sieges'); tally('siegeWins'); sg().pending=false; sg().next=0;   /* settled: a reload from the raise screen does not fight it again */
   const id=pickNorm(tableFor(di,'reaper',true,false).filter(x=>!ITEM[x.id].uq&&(ROLL_LINES[ITEM[x.id].tier]||[0])[0]>0)), it=addItem(id,rollItem(id,true));   /* a tier that can carry a bonus line */
   if(it){ r.spoils.push(it.u); r.items=(r.items||0)+1; } else r.lostLoot.push(ITEM[id].name);
-  r.siegePay={g,d,item:it?ITEM[id].name:null}; townSiegeWon(r); standAll(VIL_SIEGE_WON,'a siege won');   /* the villages hear of it (game-villages.js) */ stierMove(true);   /* after the dread falls: the Purge's peace sets it (game-siege2.js) */ if(r.rivalSiege) rivalSiegeWon(r);   /* the Embalmery keeps a body */
+  r.siegePay={g,d,item:it?ITEM[id].name:null}; inqCheck(r,true); townSiegeWon(r); standAll(VIL_SIEGE_WON,'a siege won');   /* the villages hear of it (game-villages.js) */ stierMove(true);   /* after the dread falls: the Purge's peace sets it (game-siege2.js) */ if(r.rivalSiege) rivalSiegeWon(r);   /* the Embalmery keeps a body */
   r.events.push({m:'The living break and run. The town will remember this night. +'+g+' gold, +'+d+' bone dust'+(it?' and '+withArticle(ITEM[id].name)+' from the dead':'')+'.',c:'ok'});
   if(sg().guard&&BUILD[sg().guard]) r.events.push({m:'The '+BUILD[sg().guard].name+' stood under your guard all night.',c:'ok'});
   moment('The necropolis holds','gold'); return Math.round(RK[di].clear*SIEGE_XP);
@@ -496,7 +496,7 @@ function siegeLost(fled){   // fell or fled: the town pays. Nothing is deleted; 
     m=why+'They fired the '+BUILD[k].name+': its effects are lost until you repair it in town for '+repairCost()+' gold.'+(gd?' The '+BUILD[gd].name+' you guarded was spared.':''); }
   else { const f=Math.round(Math.min(S.gold*SIEGE_FINE,siegeGoldPay()*SIEGE_FINE_MAX/SIEGE_GOLD)); S.gold-=f;
     m=why+(g.dmg?'With the '+BUILD[g.dmg].name+' still in ruins they took what they could carry instead: ':'With the '+BUILD[gd].name+' under guard they took what they could carry instead: ')+f+' gold.'; }
-  tally('sieges'); tally('siegeLosses'); standAll(-VIL_SIEGE_LOST,'a siege lost'); stierMove(false); dread(DREAD_SIEGE_LOST); g.pending=false; g.next=0; if(r){ r.siegeLoss=m; r.lost=true; if(r.rivalSiege) rivalSiegeLost(r); } return m;
+  inqCheck(r,false); tally('sieges'); tally('siegeLosses'); standAll(-VIL_SIEGE_LOST,'a siege lost'); stierMove(false); dread(DREAD_SIEGE_LOST); g.pending=false; g.next=0; if(r){ r.siegeLoss=m; r.lost=true; if(r.rivalSiege) rivalSiegeLost(r); } return m;
 }
 function siegeOverflow(){ const n=S.army.filter(m=>!m.thrall&&!m.wall).length-slots();   /* only those at home: raiders' places sort themselves out at dawn */ if(n<=0) return; const out=S.army.filter(m=>!m.thrall&&!m.wall).slice(-n); S.army=S.army.filter(m=>!out.includes(m)); const w=homeLine(out.map(placeMinion)); if(w) notify(('The Crypt burned: '+w).trim(),'bad'); }
 function siegeEnd(){   // back from the walls (won, fell or fled): thralls crumble, the record is written, then dawn

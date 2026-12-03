@@ -50,7 +50,7 @@ substantial feature or rework; small fixes ride along inside one. Rounds name th
 | R29 | The crypt beneath: tomb robbers and a dungeon to defend | Shipped (#62, with R30) | G38 | R5 | XL | [spec](rounds/R29-the-crypt-beneath.md) |
 | R30 | Necromantic research: a tree that ties everything | Shipped (#62, with R29) | G39 | R5 | L | [spec](rounds/R30-necromantic-research.md) |
 | R31 | Full balance pass, after every round is built | Shipped (#63) | B1 and the bands in 04-balance | R1-R30 | L | below |
-| R32 | One dawn, one board: the day planner and the contract board | P6 | G42 |  | L | [spec](rounds/R32-one-dawn-one-board.md) |
+| R32 | One dawn, one board: the day planner and the contract board | Shipped (#70) | G42 |  | L | [spec](rounds/R32-one-dawn-one-board.md) |
 | R33 | One purse: currencies that travel, loot that finishes | P6 | G41, G44 |  | L | [spec](rounds/R33-one-purse.md) |
 | R34 | The spokes touch: the Pit, the crypt, apprentices and nemeses in one valley | P6 | G40 | R32 | XL | [spec](rounds/R34-the-spokes-touch.md) |
 | R35 | A minion's story: one record from raising to the Memorial | P6 | G46, G40 | R34 helps | L | [spec](rounds/R35-a-minions-story.md) |

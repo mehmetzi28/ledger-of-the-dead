@@ -33,10 +33,10 @@ test('Dread bands: Calm mourners bring a body; the Afraid leave a tribute',()=>{
 test('Orders: the quest stays until a building stands; then three orders a day from the day, Math.random untouched',()=>{
   fresh(10); S.build={}; ok(!ordersOn()); eq(orders(),null); ok(/Daily quest/.test(renderAll('quest')));
   town(30); const r=Math.random; Math.random=()=>{ throw new Error('orders must not use Math.random'); }; let O; try{ O=orders(); } finally{ Math.random=r; }
-  eq(O.list.length,3); eq(O.day,S.day); ok(orders()===O,'the same day'); eq(O.pick,-1); O.list.forEach(o=>ok(ORDERS[o.k],o.k));
+  eq(O.list.length+(O.bonus||[]).length,3,'three slots: orders, and a bonus where Tribute or Old debt was drawn (R32)'); eq(O.day,S.day); ok(orders()===O,'the same day'); eq(O.pick,-1); O.list.forEach(o=>ok(ORDERS[o.k],o.k));
   let hunts=0; for(let d=1;d<=100;d++){ S.day=d; S.orders=null; const L=orders().list; if(L.some(o=>o.k==='hunt')) hunts++; ok(new Set(L.map(o=>o.k)).size===L.length,'no repeats'); }
   ok(hunts>=45&&hunts<=75,'a Hunt about 60% of days: '+hunts);
-  ui.tab='gates'; const h=renderAll('orders'); ok(/Daily orders/.test(h)&&/data-a="ord"/.test(h));
+  ui.tab='gates'; const h=renderAll('orders'); ok(/The Board/.test(h)&&/data-a="ord"/.test(h));
   S.quest={kills:8,rooms:4,clears:1,claimed:false}; const pts=S.player.pts, x0=S.player.xp; claimQuest(); eq(S.player.pts,pts,'no stat point from the old quest'); ok(S.player.xp>x0,'a day\'s work still pays XP'); eq(T_('dayWork'),1);
 });
 test('Orders: take one in town, once; a Hunt pays a point when its gate or a deeper one falls',()=>{
