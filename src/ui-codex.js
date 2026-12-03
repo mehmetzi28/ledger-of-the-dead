@@ -1,6 +1,6 @@
 // ----- the Codex: every rule and list in the game, read straight from the game's own tables so it never goes stale.
 // Enemies you have not met yet stay hidden, as in the bestiary.
-const CODEX=[['basics','Basics'],['raising','Raising'],['faith','Faith'],['omens','Omens'],['roles','Roles'],['traits','Traits'],['minions','Minion stats'],['army','Army'],['reserve','Reserve'],['pit','The Bone Pit'],['scars','Scars'],['crypt','The crypt beneath'],['research','Research'],['fusion','Fusion'],['affixes','Elite affixes'],['bosses','Bosses'],['status','Status effects'],['types','Damage types'],['kits','Foe kits'],['nemeses','Nemeses'],['skills','Skills'],['orders','Orders'],['board','The Board'],['dawn','The dawn'],
+const CODEX=[['basics','Basics'],['raising','Raising'],['faith','Faith'],['omens','Omens'],['roles','Roles'],['traits','Traits'],['minions','Minion stats'],['army','Army'],['reserve','Reserve'],['pit','The Bone Pit'],['scars','Scars'],['crypt','The crypt beneath'],['research','Research'],['fusion','Fusion'],['affixes','Elite affixes'],['bosses','Bosses'],['status','Status effects'],['types','Damage types'],['kits','Foe kits'],['nemeses','Nemeses'],['skills','Skills'],['orders','Orders'],['board','The Board'],['purse','The Purse'],['dawn','The dawn'],
   ['gates','Gates'],['valley','The valley'],['villages','The villages'],['phyl','The phylactery'],['tower','Hell Tower'],['gear','Gear'],['forge','Heartforge'],['uniques','Unique powers'],['sets','Sets'],['supplies','Supplies'],['trade','Commissions and black market'],['rooms','Doors and events'],['curses','Curses'],['raids','Raids'],['rift','The Rift'],['town','Town'],['sieges','Sieges'],['bounties','Bounties'],['rival','The Rival'],['trials','Trials'],['titles','Titles'],['collection','Collection'],['records','Records'],['modes','Modes'],['codes','Challenge codes'],['playlog','Play log'],['endings','Endings']];
 const CDX_ROLE={
   hexer:'Only raised from the hexer foes (one in each gate). It stands in the back row with low HP and attack, and each of its hits leaves a condition: a Hex by default, or its trait\'s wound (Rimeborn chills, Venomous poisons, Necrotic blights, Cinderborn burns). At most one hexer for every four army places brings its conditions; more fight plainly. As a foe it hexes your side.',
@@ -246,6 +246,7 @@ function codexSection(k){
   if(k==='scars') return scarsCxHTML();   /* R28 */
   if(k==='crypt') return cryptCxHTML();   /* R29 */
   if(k==='board') return boardCxHTML(); if(k==='dawn') return dawnCxHTML();   /* R32 */
+  if(k==='purse') return purseCxHTML();   /* R33 */
   if(k==='research') return researchCxHTML();   /* R30 */
   if(k==='reserve') return cxP('A bench beside the army. It opens with the Town tab and holds '+RESERVE_BASE+' minions, +'+RESERVE_CRYPT+' per Crypt level (now '+reserveMax()+').')
     +cxList([cxRow('On the bench','Benched minions do not fight, take damage, heal or earn XP. They keep their gear, traits, level and name, keep up with your Will and gear, and leave the bench at full HP with every wound gone.'),
@@ -540,8 +541,9 @@ function bldExtra(k){
   if(k==='library'&&bl('library')>=2){ const c=respecCost(), rd=respecReady(), conf=ui.confirm==='respec';
     h+='<div class="btns"><button class="btn small'+(conf?' warn':'')+'" data-a="respec"'+(rd&&S.gold>=c.g&&(S.dust||0)>=c.d?'':' disabled')+'>'+(conf?'Confirm: every stat point comes back':'Respec your stats &middot; '+(c.g?gold(c.g)+' + '+dust(c.d):'free the first time'))+'</button>'+(rd?'':'<span class="u-sub">Once every '+RESPEC_DAYS+' days.</span>')+'</div>'; }
   if(k==='embalm'){ const L=S.embalm||[]; h+='<p class="u-sub">Kept bodies '+L.length+'/'+embHold()+'. Each run keeps '+embCap()+'.</p>'+L.map((x,i)=>'<div class="b-row"><span>'+x.c.name+' &middot; Lv '+x.c.lvl+'</span><span class="u-sub">spoils in '+Math.max(0,embDays(bl('embalm'))-(S.day-x.day))+' days</span><button class="btn small primary" data-a="embraise" data-k="'+i+'"'+(armyUsed()<slots()?'':' disabled title="Your army is full"')+'>Raise &middot; '+raiseChanceEmb(x.c)+'%</button>'+(gardenOpen()?'<button class="btn small" data-a="plant" data-k="'+i+'"'+(gardenL().length<gardenPlots()?'':' disabled title="Every plot is taken"')+'>Plant</button>':'')+'</div>').join('')+gardenHTML(); }
+  if(k==='embalm') h+=psSaltBtn();   /* R33 */
   if(k==='workshop') h+=wsHTML();
-  if(k==='yard') h+=retireHTML();   /* bloodlines (game-lines.js) */
+  if(k==='yard') h+=psDrillHTML()+retireHTML();   /* bloodlines (game-lines.js) */
   if(k==='yard'&&hasSpec('yard',5,'b')&&(S.reserve||[]).length) h+='<p class="u-sub">Grave Market: sell a Reserve minion.</p><div class="btns">'+S.reserve.filter(m=>!m.lk&&!m.cons).map(m=>'<button class="btn small" data-a="yardsell" data-k="'+m.uid+'">'+m.nick+' &middot; '+gold(Math.round(yardPrice(m)))+'</button>').join('')+'</div>';
   if(k==='temple'&&phylOn()){ const conf=ui.confirm==='shatter'; h+='<p class="u-sub ph-sh">The priests can break the vessel that holds your soul: corruption goes to 0, and Death\'s Door is gone.</p><div class="btns"><button class="btn small'+(conf?' warn':'')+'" data-a="phylshatter"'+(S.gold>=PHYL_SHATTER?'':' disabled title="Not enough gold"')+'>'+(conf?'Confirm: shatter the phylactery':'Shatter the phylactery &middot; '+gold(PHYL_SHATTER))+'</button></div>'; }
   if(k==='temple'&&bl('temple')>=5) h+='<div class="btns"><button class="btn small" data-a="callomen"'+(omenReady()?'':' disabled')+'>Call a new omen'+(omenReady()?'':' &middot; once a week')+'</button></div>';
@@ -554,7 +556,7 @@ function gardenHTML(){   // the Embalmery's grave garden: plots, growth, fertili
   if(!L.length) return h+'<p class="u-sub">Plant a kept body to let it grow: a level a day from the third day, a stage higher from the fifth, rotten from the eighth.</p>';
   return h+L.map((p,i)=>{ const G=gGrowth(p), f=p.f||{}, w=Math.min(100,Math.round(G.d/gRotAt(p)*100));
     const what=G.rot?'Over-ripe: it will rise Rotten':G.st?'Rises '+STAGES[G.st].trim()+(G.lv?', '+G.lv+' level'+(G.lv>1?'s':'')+' higher':''):G.lv?'Rises '+G.lv+' level'+(G.lv>1?'s':'')+' higher':'Rises as it was';
-    const ferts=[['meal','Bone Meal',GARDEN_MEAL+' dust: a level'],['salt','Grave Salt','a salt: a day before it rots'+(f.salt?' ('+f.salt+'/'+GARDEN_SALT_MAX+')':'')],['blood','Blood Soil',GARDEN_BLOOD+' mender trophies: it rises Warded'],['moon','Moonlit Water','only on a Pale Tide: a stage more']];
+    const ferts=[['meal','Bone Meal',GARDEN_MEAL+' dust: a level'],['salt','Grave Salt','a salt: a day before it rots'+(f.salt?' ('+f.salt+'/'+GARDEN_SALT_MAX+')':'')],['blood','Blood Soil',GARDEN_BLOOD+' mender trophies: it rises Warded'],['moon','Moonlit Water','only on a Pale Tide: a stage more']].concat(PURSE_ON?[['ess','Essence',PS_FERT+' Soul Essence: it ripens a day sooner'],['gsalt','Grain-salt','a sack of grain-salt: as Grave Salt']].filter(([k])=>k==='ess'?SPIRIT_ON&&(f.ess||psEss()>0):VIL_ON&&psSalt()>0):[]);
     return '<div class="b-row gdn"><span>'+p.c.name+' &middot; Lv '+p.c.lvl+' &middot; day '+G.d+(p.g?' &middot; grafted: '+p.g:'')+'</span><button class="btn small primary" data-a="gdnraise" data-k="'+i+'">Raise &middot; '+gardenChance(i)+'%</button>'
      +'<span class="u-sub">'+what+' &middot; +'+G.ch+'% to raise</span><div class="bar gdn-bar"><i class="fill'+(G.rot?' bad':'')+'" style="width:'+w+'%"></i></div>'
      +'<div class="btns">'+ferts.map(([k,n,d])=>'<button class="btn small" data-a="fert" data-k="'+i+'|'+k+'"'+(fertCan(p,k)?'':' disabled')+' title="'+d+'">'+n+((k==='salt'?f.salt>=GARDEN_SALT_MAX:f[k])?' &#10003;':'')+'</button>').join('')
@@ -658,7 +660,7 @@ function wsHTML(){
   const own=consAll();
   if(own.length) h+='<p class="group-h">Constructs '+own.filter(m=>!m.broken).length+'/'+consCap()+'</p>'+own.map(m=>{ const c=m.broken!=null?consRepairCost(m):null, rd=m.broken!=null&&consRepairReady(m);
     return '<div class="b-row"><span>'+m.nick+' &middot; '+m.name+' &middot; Lv '+m.lvl+'</span>'
-     +(m.broken!=null?'<button class="btn small" data-a="wsfix" data-k="'+m.uid+'"'+(rd&&S.gold>=c.g&&(S.dust||0)>=c.d?'':' disabled')+'>'+(rd?'Repair'+(c.g?' &middot; '+gold(c.g)+' + '+dust(c.d):' &middot; free'):'Broken: it can be mended tomorrow')+'</button>'
+     +(m.broken!=null?'<button class="btn small" data-a="wsfix" data-k="'+m.uid+'"'+(rd&&S.gold>=c.g&&(S.dust||0)>=c.d?'':' disabled')+'>'+(rd?'Repair'+(c.g?' &middot; '+gold(c.g)+' + '+dust(c.d):' &middot; free'):'Broken: it can be mended tomorrow')+'</button>'+(rd&&psPlateCan(m)?'<button class="btn small" data-a="wsfix" data-k="'+m.uid+'|o"'+((S.dust||0)>=c.d?'':' disabled')+'>Repair with plates &middot; '+PS_PLATE+' ore + '+dust(c.d)+'</button>':'')
       :'<button class="btn small" data-a="wsrep" data-k="'+m.uid+'">Replace a part</button>')+'<span class="u-sub">'+[m.cons.fr,m.cons.ar,m.cons.hd].concat(m.cons.h2?[m.cons.h2]:[]).join(' / ')+' &middot; '+coreName(m.cons.co)+CONS_EVO_IDS.filter(k=>m.cons[k]).map(k=>' &middot; '+CONS_SLOT_NAME[k]+': '+(k==='c2'?coreName(m.cons[k]):m.cons[k])).join('')+'</span></div>'; }).join('');
   return h;
 }
@@ -681,10 +683,10 @@ const soKitName=n=>spiritBoss(n)?'Boss':KITS[KIT_OF[n]]?KITS[KIT_OF[n]].name:'';
 function soPowTxt(n,slot,t){ const P=soPow(n,slot); if(!P) return ''; const K=soK({n,t,emp:0}); return P.st?STATL[P.st][0]+' line ('+(P.v>1?'x'+P.v+' ':'')+'a rolled line of the item\'s set at '+Math.round(K*100)+'%)':P.d(P.v*K); }
 function soLineHTML(it){ if(!it.so||!SPIRIT_ON) return ''; const e=it.so.emp|0;
   return '<div class="i-so"><span class="so-gem'+(spiritBoss(it.so.n)?' boss':'')+'" aria-hidden="true"></span>Soul socket &middot; '+it.so.n+' ('+RANKS[it.so.t]+')'+(e?' &middot; empowered '+e+'/'+SO_EMP_MAX:'')+': <b>'+soDesc(it)+'</b></div>'; }
-function lanternHTML(){ if(!SPIRIT_ON||!S.run) return ''; const n=(S.run.lantern||[]).length, L=spellsL(); if(!n&&!L.length&&S.player.lvl<5) return '';
+function lanternHTML(){ if(!SPIRIT_ON||!S.run) return ''; const n=(S.run.lantern||[]).length, L=spellsL(); if(!n&&!L.length&&S.player.lvl<5&&!psDoorBtn()) return '';
   const why=spellWhy();
   return '<div class="btns sp-row"><span class="lantern" title="Spirits of failed raises ride here until you are home. A run that falls loses them.">Lantern '+n+'/'+lanternCap()+'</span>'
-   +L.map((k,i)=>{ const K=spellKit(k), p=spiritParse(k); return '<button class="btn small spell" data-a="spell" data-k="'+i+'" title="'+SPELL[K].d+' Free: no mana, no turn; one a room."'+(why?' disabled':'')+'>'+p.n+'</button>'; }).join('')+'</div>'; }
+   +L.map((k,i)=>{ const K=spellKit(k), p=spiritParse(k); return '<button class="btn small spell" data-a="spell" data-k="'+i+'" title="'+SPELL[K].d+' Free: no mana, no turn; one a room."'+(why?' disabled':'')+'>'+p.n+'</button>'; }).join('')+psDoorBtn()+'</div>'; }
 function spiritsHTML(){
   if(!SPIRIT_ON) return ''; const ks=Object.keys(S.spirits||{}).filter(k=>S.spirits[k]>0).sort(), sel=ks.includes(ui.spk)?ui.spk:null, alt=bl('altar')>0;
   let h='<p class="group-h">Spirit Ledger &middot; '+(S.essence||0)+' Soul Essence</p>'+brief('spirits','A body that fails its raise leaves a spirit of its kind '+Math.round(SPIRIT_CH*100)+'% of the time ('+Math.round(SPIRIT_CH_ELITE*100)+'% an elite, always a boss), if its kind has a kit or is a boss. Spirits ride in the lantern ('+LANTERN+' places, '+(LANTERN+LANTERN_ALT)+' with the Altar at level '+LANTERN_ALT_LV+') and bank here when you come home; a run that falls loses them. At the Altar a spirit binds into a piece of gear as its soul socket: the kind\'s kit gives the power, by slot. Its strength grows with the spirit\'s gate and the kind\'s bestiary mastery (Ledgered x1.5). Rebinding destroys the old spirit. Every three Souls you did not spend in a run bank as one Soul Essence, which empowers a socket (+'+Math.round(SO_EMP*100)+'% a step, up to +'+Math.round(SO_EMP*SO_EMP_MAX*100)+'%).','q-note');
@@ -738,7 +740,8 @@ function pitHTML(){
       :'<div class="chips">'+[0,1].map(sd=>{ const q=sd?1-p:p; return '<button class="btn small" data-a="pitex" data-k="'+sd+'"'+(amt<1?' disabled':'')+'>Bet '+amt+' on '+PIT_CHAMPS[sd?b:a][0]+' ('+Math.round(q*100)+'%, pays '+pitPay(amt,q)+')</button>'; }).join('')+'</div>'); }
   const beat=P.beat||[];
   if((P.tok|0)>=PIT_REROLL||beat.length){ h+='<p class="group-h">Token shop</p>';
-    const bodies=beat.filter(b=>!(P.bodies||[]).includes(b)); if(bodies.length) h+='<div class="chips">'+bodies.map(b=>'<button class="btn small" data-a="pitbody" data-k="'+b+'"'+(pitBodyWhy(b)?' disabled title="'+pitBodyWhy(b)+'"':'')+'>'+PIT_CHAMPS[b][0]+'\'s body &middot; '+PIT_BODY+' tokens</button>').join('')+'</div>';
+    const bodies=beat.filter(b=>!(P.bodies||[]).includes(b)); if(bodies.length) h+='<div class="chips">'+bodies.map(b=>'<button class="btn small" data-a="pitbody" data-k="'+b+'"'+(pitBodyWhy(b)?' disabled title="'+pitBodyWhy(b)+'"':'')+'>'+PIT_CHAMPS[b][0]+'\'s body &middot; '+PIT_BODY+' tokens</button>'+psCutBtn(b)).join('')+'</div>';
+    h+=psHfHTML();
     const sel=(ui.pitSel||[]).map(u=>pitPool().find(m=>m.uid===u)).filter(Boolean)[0];
     h+=sel&&sel.traits&&sel.traits.length?'<div class="chips">'+sel.traits.map((t,ti)=>t==='commander'?'':'<button class="btn small" data-a="pitrr" data-k="'+sel.uid+'|'+ti+'"'+((P.tok|0)<PIT_REROLL?' disabled':'')+'>Reroll '+sel.nick+'\'s '+TRAITS[t].name+' &middot; '+PIT_REROLL+' tokens</button>').join('')+'</div>':'<p class="q-note">Pick a fighter to reroll one of their traits.</p>'; }
   return h+'</section>';
@@ -799,7 +802,7 @@ function cryptHTML(){
   if(crPosts(sel).length<CR_POST){ const free=(S.reserve||[]).filter(m=>crPostable(m)&&m.post==null).sort((a,b)=>mPower(b)-mPower(a)).slice(0,8);
     h+=free.length?'<div class="btns">'+free.map(m=>'<button class="btn small" data-a="crpost" data-k="'+m.uid+':'+sel+'">Post '+m.nick+' ('+m.role+')</button>').join('')+'</div>':'<p class="u-sub">No free minions in the Reserve.</p>'; }
   h+='<p class="group-h">Traps</p><div class="btns">'+R.tr.map(k=>'<button class="btn small warn" data-a="cruntrap" data-k="'+sel+':'+k+'" title="'+CR_TRAP[k].desc+'">'+CR_TRAP[k].name+' (take down)</button>').join('')
-   +Object.keys(CR_TRAP).filter(k=>!R.tr.includes(k)).map(k=>{ const w=crTrapWhy(sel,k); return '<button class="btn small" data-a="crtrap" data-k="'+sel+':'+k+'" title="'+CR_TRAP[k].desc+(w?' '+w:'')+'"'+(w?' disabled':'')+'>'+CR_TRAP[k].name+' &middot; '+CR_TRAP[k].g+' gold'+(CR_TRAP[k].d?', '+CR_TRAP[k].d+' dust':'')+'</button>'; }).join('')+'</div>';
+   +Object.keys(CR_TRAP).filter(k=>!R.tr.includes(k)).map(k=>{ const w=crTrapWhy(sel,k); return '<button class="btn small" data-a="crtrap" data-k="'+sel+':'+k+'" title="'+CR_TRAP[k].desc+(w?' '+w:'')+'"'+(w?' disabled':'')+'>'+CR_TRAP[k].name+' &middot; '+CR_TRAP[k].g+' gold'+(CR_TRAP[k].d?', '+CR_TRAP[k].d+' dust':'')+'</button>'+psTrapBtn(sel,k); }).join('')+'</div>';
   if(C.rooms.length<cryptCap()) h+='<p class="group-h">Dig a room ('+crRoomG()+' gold)</p><div class="btns">'+CR_TYPES.map(t=>{ const w=crAddWhy(t); return '<button class="btn small" data-a="cradd" data-k="'+t+'" title="'+CR_ROOM[t].d+(w?' '+w:'')+'"'+(w?' disabled':'')+'>'+CR_ROOM[t].name+'</button>'; }).join('')+'</div>';
   h+='<p class="group-h">The treasure room\'s share</p><div class="btns">'+CR_SHARES.map(v=>'<button class="btn small'+(C.share===v?' primary':'')+'" data-a="crshare" data-k="'+v+'">'+Math.round(v*100)+'% of your gold</button>').join('')+'<button class="btn small" data-a="crdef">Default layout</button></div>'
    +'<p class="u-sub">A bigger share draws more gold from the robbers you repel, and loses more when they get through.</p></section>';
@@ -817,11 +820,11 @@ function researchHTML(){
   if(!RESEARCH_ON||!(S.rp||S.research||bl('library')>=1)) return ''; const n=RS_IDS.filter(rsHas).length;
   let h='<section class="win rs-w" aria-labelledby="h-rs"><h2 class="win-h" id="h-rs">Research<span class="fold-sum">'+(S.rp|0)+' points &middot; '+n+'/'+RS_IDS.length+' nodes</span></h2>'
    +brief('rs','Research points come from study at the Library, bestiary pages reaching Ledgered, torn pages, apprentices\' study, a boss kind\'s second phase seen and secret masters slain. Each node ties two systems; a node needs two of the tier below in its branch. Research is knowledge: it stays through New Game+.');
-  if(S.mode==='town'&&bl('library')>=1){ const w=rsStudyWhy(); h+='<div class="btns"><button class="btn small" data-a="rsstudy"'+(w?' disabled title="'+w+'"':'')+'>Study at the Library (a watch, +'+rsStudyRP()+' points)</button></div>'; }
-  for(const br in RS_BR){ h+='<p class="group-h">'+RS_BR[br].name+' &middot; '+rsN(br)+'/7</p><p class="u-sub">'+RS_BR[br].d+'</p><div class="items rs-tree">';
+  if(S.mode==='town'&&bl('library')>=1){ const w=rsStudyWhy(); h+='<div class="btns"><button class="btn small" data-a="rsstudy"'+(w?' disabled title="'+w+'"':'')+'>Study at the Library (a watch, +'+rsStudyRP()+' points)</button>'+psLensBtns()+'</div>'; }
+  for(const br in RS_BR){ h+='<p class="group-h">'+RS_BR[br].name+' &middot; '+rsN(br)+'/'+RS_IDS.filter(id=>RS_NODE[id].br===br).length+'</p><p class="u-sub">'+RS_BR[br].d+'</p><div class="items rs-tree">';
     for(let t=1;t<=4;t++) h+='<div class="rs-tier">'+RS_IDS.filter(id=>RS_NODE[id].br===br&&RS_NODE[id].t===t).map(id=>{ const N=RS_NODE[id], got=rsHas(id), w=got?'':rsWhy(id);
       return '<div class="tt-row rs-node'+(got?' got':'')+(N.cap?' cap':'')+'"><div><h4>'+N.name+(got?' <span class="ok">researched</span>':'')+'</h4><small>'+N.d+'</small><small class="dim">Ties '+N.ties[0]+' and '+N.ties[1]+'.</small></div>'
-       +(got?'':'<div class="btns"><button class="btn small" data-a="rslearn" data-k="'+id+'"'+(w?' disabled title="'+w+'"':'')+'>Research &middot; '+N.rp+'</button></div>')+'</div>'; }).join('')+'</div>';
+       +(got?'':'<div class="btns"><button class="btn small" data-a="rslearn" data-k="'+id+'"'+(w?' disabled title="'+w+'"':'')+'>Research &middot; '+N.rp+(RS_COST2[id]&&PURSE_ON?' + '+RS_COST2[id][1]+' '+PS_CUR_NAME[RS_COST2[id][0]]:'')+'</button></div>')+'</div>'; }).join('')+'</div>';
     h+='</div>'; }
   return h+'</section>'; }
 function researchCxHTML(){

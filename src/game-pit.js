@@ -92,13 +92,13 @@ function pitFight(uids,tac,bet){
   const mine=pitMine(uids), foes=pitChamp(i); if(P.crown) mine.forEach(u=>{ u.atk=Math.round(u.atk*(1+PIT_CROWN)); u.hp=u.maxHp=Math.round(u.maxHp*(1+PIT_CROWN)); });
   const odds=bet?pitOdds(mine,foes,tac,i):0;
   const res=pitSim(mine,foes,tac,dayHash(S.day,S.ngp|0,i,0x917));
-  P.day=S.day; tally('pitBouts'); const rk=pitRankOf(i);
+  P.day=S.day; tally('pitBouts'); psPitFought(uids);   /* Pit Drills (game-purse.js) */ const rk=pitRankOf(i);
   const xp=res.won?PIT_XP_WIN:PIT_XP_LOSS, top=Math.max(1,...S.army.map(m=>m.lvl)); let ups=0;
   for(const u of uids){ const m=pitPool().find(x=>x.uid===u); if(!m) continue; let gain=Math.round(mneed(m.lvl)*xp); const cap=(S.reserve||[]).includes(m)?top:S.player.lvl+2; while(gain>0&&m.lvl<cap&&m.lvl<S.player.lvl+2){ const step=Math.min(gain,Math.max(1,mneed(m.lvl)-m.xp)); gain-=step; ups+=minionXp(m,step); } }
   let g=0, tk=0, note='';
   if(o.k==='ladder'){
     if(res.won){ P.rank=i+1; g=Math.round(PIT_GOLD[rk]*(1+i%6*.15)); tk=PIT_TOK[rk]; P.beat=(P.beat||[]).concat([i]); tally('pitWins'); if(i%6===5||i===PIT_CHAMPS.length-1) tally('pitRank'+rk);
-      { const v=PIT_VIL[i]; if(v&&typeof VIL_ON!=='undefined'&&VIL_ON&&typeof stand==='function'&&S.vil&&S.vil[v]&&!(P.vb||[]).includes(i)){ stand(v,PIT_VIL_ST,'their champion beaten fairly in the Pit'); P.vb=(P.vb||[]).concat([i]); note=' '+VILLAGES[v].name+' respects a fair fight (+'+PIT_VIL_ST+').'; } }
+      { const v=PIT_VIL[i]; if(v&&typeof VIL_ON!=='undefined'&&VIL_ON&&typeof stand==='function'&&S.vil&&S.vil[v]&&!(P.vb||[]).includes(i)){ stand(v,PIT_VIL_ST,'their champion beaten fairly in the Pit'); P.vb=(P.vb||[]).concat([i]); note=' '+VILLAGES[v].name+' respects a fair fight (+'+PIT_VIL_ST+')'+(psVillageChamp()?' and its people send two tokens.':'.'); } }
       if(i===PIT_CHAMPS.length-1&&!P.crown){ P.crown=1; note+=' The Crown of the Pit is yours.'; } }
     else tally('pitLosses');
   } else if(o.k==='rematch'){ delete P.ch; if(res.won){ g=Math.round(PIT_GOLD[rk]*.5); tk=PIT_TOK[rk]; tally('pitWins'); note=' The rematch is yours.'; } else { P.rank=Math.max(0,P.rank-1); tally('pitLosses'); note=' You lose the rematch and a step of the ladder.'; } }
@@ -125,6 +125,7 @@ function pitFix(g){   // normalizeSave
   if(p.last&&typeof p.last==='object'&&PIT_CHAMPS[p.last.i]) o.last=p.last;
   if(p.crown) o.crown=1; { const vb=ix(p.vb); if(vb.length) o.vb=vb; } if(p.exD!=null) o.exD=p.exD|0;
   if(p.ch&&PIT_CHAMPS[p.ch.i]) o.ch={d:p.ch.d|0,i:p.ch.i|0};
+  if(p.hfl) o.hfl=1; if(Array.isArray(p.du)) o.du=p.du;   /* the purse (game-purse.js) */
   if(p.tour&&Array.isArray(p.tour.b)&&[1,2,4,8].includes(p.tour.b.length)&&p.tour.b.every(x=>x===-1||PIT_CHAMPS[x])) o.tour={d:p.tour.d|0,b:p.tour.b.slice(),r:Math.max(0,Math.min(3,p.tour.r|0)),out:!!p.tour.out,won:!!p.tour.won};
   g.pit=o;
 }
@@ -164,7 +165,7 @@ function tourAfter(won){   // your match is over: the other matches of the round
     else { const res=pitSim(pitChamp(a).map(u=>Object.assign(u,{side:'p'})),pitChamp(c),'none',dayHash(S.day,a,c,0x70b)); next.push(res.won?a:c); } }
   T.b=next; T.r++;
   if(!won){ T.out=true; return 'You are out of the tournament.'; }
-  if(next.length===1){ T.won=true; const P=pitSt(); P.tok=(P.tok|0)+PIT_TOUR_TOK; const g=Math.round(PIT_TOUR_GOLD*(1+P.rank/10)); S.gold+=g; tally('tourWins'); return 'You win the tournament: +'+PIT_TOUR_TOK+' tokens, +'+g+' gold.'; }
+  if(next.length===1){ T.won=true; const P=pitSt(); P.tok=(P.tok|0)+PIT_TOUR_TOK; const g=Math.round(PIT_TOUR_GOLD*(1+P.rank/10)); S.gold+=g; tally('tourWins'); return 'You win the tournament: +'+PIT_TOUR_TOK+' tokens, +'+g+' gold.'+psTour(); }
   return 'Through to the '+(next.length===2?'final':'semi-final')+'.';
 }
 function pitExhibit(){ const a=dayHash(S.day,0xe7)%PIT_CHAMPS.length, b=(a+1+dayHash(S.day,0xe8)%(PIT_CHAMPS.length-1))%PIT_CHAMPS.length; return [Math.min(a,b),Math.max(a,b)]; }

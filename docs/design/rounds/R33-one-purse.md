@@ -220,3 +220,27 @@ for a form; converting surplus at the stall (any currency above `2 x` its weekly
 - **More buttons.** Every new sink is an alternative price on a button that already exists, not a new screen.
 - **Shard temper makes the Rift mandatory for gear.** It is capped at one step a day, and gold still pays for every
   step.
+
+## As built (#71)
+
+Shipped in `src/game-purse.js`, with hooks in the home systems and the buttons on their old screens. Where it differs
+from the spec above:
+
+- **Converter rates.** The spec's table had two lines that gained value against each other (10 essence for a heart at
+  essence 200, and 3 ore for 2 essence). `PURSE_VAL` is essence 100, part 500, ore 120, salt 80, and the lines are 5
+  shards for 10 C+ trophies, 5 tokens for 3 shards, 10 essence for a spare heart, a part for 4 tokens, **2 ore for 3
+  essence**, 5 salt for 50 dust, and a seal for 600 gold only while the crypt is shut. Every line gives at most 90% of
+  what it takes, and the graph has no cycle (test 5), so no chain can come back to where it started. The used lines
+  live in the existing `S.bm.used` as `cv:` keys, not a new `S.bm.cv`.
+- **Salted Roads costs 5 grain-salt**, not 20: you carry at most `VIL_SALT_MAX` 6.
+- **Delver pieces** are a mark (`it.dv`) on your best gate's set gear, not a new 7-piece set: the game wears three
+  pieces, and a new set index would touch every set table. Two worn give +10% damage in road and map-site fights;
+  three make crypt traps fire again at half and add a seal and 5 RP to a repelled delver party (the spec's 3-, 5- and
+  7-piece bonuses folded into 3). The treasure-room watch bonus was not built.
+- **Abyssal lines** are a mark on the item (`it.ab`), read by `purseB` in `xb`; they do not take a heartforged line.
+- **The Drill** trains as a Yard at its top level (twice), since a Yard level 1-2 pass is a few percent of a level.
+- **Spells unused at run end**: spells stay slotted between runs, so the source is "a run in which you cast no spirit
+  spell banks 1 essence per 2 slotted spells".
+- **Not built:** haul sacks (the War table), the nemesis's head part, and a nemesis slain in the Pit (R34's).
+- The tournament's line is held in `S.pit.hfl` and goes on any non-unique piece with fewer than 3 lines, chosen on the
+  Pit page.

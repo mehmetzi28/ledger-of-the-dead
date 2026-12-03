@@ -133,9 +133,10 @@ function consBreak(m,r){   // the shatter roll, Ironman's loss, a fever: a const
 }
 const consRepairCost=m=>{ if(hasSpec('workshop',5,'b')) return {g:0,d:0}; const t=(m.rankI|0)+1, h=bl('workshop')>=2?.5:1; return {g:Math.round(CONS_REPAIR_G*t*h),d:Math.round(CONS_REPAIR_D*t*h)}; };
 const consRepairReady=m=>!!m&&m.broken!=null&&(hasSpec('workshop',5,'b')||m.broken<S.day);
-function repairCons(uid){
-  const m=(S.broken||[]).find(x=>x.uid===uid); if(!m||S.mode!=='town'||!consRepairReady(m)) return false; const c=consRepairCost(m); if(S.gold<c.g||(S.dust||0)<c.d) return false;
+function repairCons(uid,ore){   // ore: plates, a lump of ore in place of the gold (game-purse.js)
+  const m=(S.broken||[]).find(x=>x.uid===uid); if(!m||S.mode!=='town'||!consRepairReady(m)) return false; const c=Object.assign({},consRepairCost(m)); if(ore){ if(!psPlateCan(m)) return false; c.g=0; } if(S.gold<c.g||(S.dust||0)<c.d) return false;
   const toArmy=armyUsed()<slots(); if(!toArmy&&!reserveRoom()) return false;
+  if(ore){ S.map.ore-=PS_PLATE; if(!S.map.ore) delete S.map.ore; tally('psPlates'); tally('psOreOut',PS_PLATE); }
   S.gold-=c.g; S.dust=(S.dust||0)-c.d; S.broken=S.broken.filter(x=>x!==m); delete m.broken; syncMinion(m); m.hp=m.maxHp; if(toArmy) S.army.push(m); else S.reserve.push(m); tally('repairs'); return true;
 }
 function replacePart(uid,slot,k){   // a new part in one slot; the old one is lost

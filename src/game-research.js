@@ -12,6 +12,7 @@ const RS_NODE={
   clean:   {br:'anatomy',  t:1,rp:10,name:'Clean Cuts',       d:'+3% raise chance on every body.',                         ties:['Raising','Corpse conditions']},
   sinew:   {br:'anatomy',  t:1,rp:15,name:'Sinew Grafts',     d:'Fusion keeps a fourth trait.',                            ties:['Fusion','Traits']},
   wind:    {br:'anatomy',  t:2,rp:20,name:'Second Wind',      d:'Downed minions bind back at 50% HP (was 40%).',            ties:['Shattering','Army']},
+  drills:  {br:'anatomy',  t:2,rp:20,name:'Pit Drills',       d:'The Charnel Yard trains once more any Reserve minion that fought in the Pit that day.', ties:['Bone Pit','Reserve']},   /* R33: also costs 30 Pit tokens (RS_COST2, game-purse.js) */
   yard:    {br:'anatomy',  t:2,rp:25,name:'Lineage Charts',   d:'Every seventh dawn the Charnel Yard trains the Reserve once more.', ties:['Reserve','Town']},
   soft:    {br:'anatomy',  t:3,rp:30,name:'Soft Tissue',      d:'Shatter chance 5 points lower.',                           ties:['Shattering','Will']},
   deathless:{br:'anatomy', t:3,rp:40,name:'Deathless Study',  d:'Eternals never shatter.',                                  ties:['Evolution','Shattering']},
@@ -19,6 +20,8 @@ const RS_NODE={
   manalines:{br:'occult',  t:1,rp:10,name:'Mana Lines',       d:'+1 mana from every Strike.',                               ties:['Hero','Combat']},
   ledgerm: {br:'occult',   t:1,rp:15,name:'Soul Ledger',      d:'+5% max mana.',                                            ties:['Souls','Hero'],b:{manap:5}},
   corr:    {br:'occult',   t:2,rp:20,name:'Corruption Theory',d:'Corruption rises 20% slower.',                             ties:['Phylactery','Hero']},
+  lens:    {br:'occult',   t:2,rp:20,name:'Shard Lenses',     d:'Riftborn powers work at 45% outside the Rift (was 30%).',  ties:['Rift','Gear']},   /* R33: also 20 Rift Shards */
+  wells:   {br:'occult',   t:2,rp:20,name:'Essence Wells',    d:'+1 lantern place; calling a boss costs 15 Soul Essence (was 20).', ties:['Spirits','Souls']},   /* R33: also 40 Soul Essence */
   weights: {br:'occult',   t:2,rp:25,name:'Soul Weights',     d:'Soul Siphon deals 10% more.',                              ties:['Souls','Skills']},
   grammar: {br:'occult',   t:3,rp:30,name:'Grave Grammar',    d:'Skill damage +5%.',                                        ties:['Skills','Hero']},
   wardmind:{br:'occult',   t:3,rp:40,name:'Warded Mind',      d:'Bone Ward is 15% stronger.',                               ties:['Hero','Combat']},
@@ -26,6 +29,7 @@ const RS_NODE={
   ledger:  {br:'logistics',t:1,rp:10,name:'Ledger Accounts',  d:'Trophies sell for 10% more.',                              ties:['Market','Trophies']},
   cold:    {br:'logistics',t:1,rp:15,name:'Cold Storage',     d:'Embalmery bodies keep 2 more days.',                       ties:['Embalmery','Raising']},
   roads:   {br:'logistics',t:2,rp:20,name:'Road Maps',        d:'A watch buys one more step of travel.',                    ties:['Map','Gates']},
+  salted:  {br:'logistics',t:2,rp:20,name:'Salted Roads',     d:'The last road into a village costs no step of travel at standing 30 or better.', ties:['Villages','Map']},   /* R33: also 5 grain-salt (you carry at most 6) */
   tithe:   {br:'logistics',t:2,rp:25,name:'Tithe Rolls',      d:'Trade with a village gives twice the standing.',           ties:['Villages','Market']},
   supply:  {br:'logistics',t:3,rp:30,name:'Supply Lines',     d:'Every step of an expedition is 5% likelier.',              ties:['Expeditions','Economy']},
   grand:   {br:'logistics',t:3,rp:40,name:'Grand Design',     d:'Building upkeep 30% lower.',                               ties:['Town','Economy']},
@@ -45,8 +49,8 @@ const rsN=br=>RS_IDS.filter(id=>RS_NODE[id].br===br&&rsHas(id)).length;
 function rsGain(n,why){ if(!RESEARCH_ON||!S||!(n>0)) return 0; S.rp=(S.rp|0)+n; tally('rpGot',n); return n; }
 function rsWhy(id){ const N=RS_NODE[id]; if(!RESEARCH_ON) return 'off'; if(!N) return 'No such node.'; if(rsHas(id)) return 'Already researched.'; if(S.mode!=='town') return 'Only in town.';
   if(N.t>1){ const lo=RS_IDS.filter(x=>RS_NODE[x].br===N.br&&RS_NODE[x].t===N.t-1&&rsHas(x)).length; if(lo<RS_TIER_NEED) return 'Needs '+RS_TIER_NEED+' nodes of tier '+(N.t-1)+' in '+RS_BR[N.br].name+'.'; }
-  if((S.rp|0)<N.rp) return 'Needs '+N.rp+' research points.'; return ''; }
-function rsLearn(id){ if(rsWhy(id)) return false; const N=RS_NODE[id]; S.rp-=N.rp; if(!S.rp) delete S.rp; S.research=Object.assign({},S.research,{[id]:1}); tally('rsNodes'); if(N.cap) tally('rsCap_'+N.br); if(RS_IDS.every(rsHas)) tally('rsAll'); syncArmy(); return true; }
+  if((S.rp|0)<N.rp) return 'Needs '+N.rp+' research points.'; return rsWhy2(id); }   /* a second currency (game-purse.js) */
+function rsLearn(id){ if(rsWhy(id)) return false; const N=RS_NODE[id]; S.rp-=N.rp; rsLearn2(id); if(!S.rp) delete S.rp; S.research=Object.assign({},S.research,{[id]:1}); tally('rsNodes'); if(N.cap) tally('rsCap_'+N.br); if(RS_IDS.every(rsHas)) tally('rsAll'); syncArmy(); return true; }
 const rsStudyRP=()=>RS_SRC.study+Math.max(0,bl('library')-RS_LIB_LV);
 function rsStudyWhy(){ if(!RESEARCH_ON) return 'off'; if(S.mode!=='town') return 'Only in town.'; if(!(bl('library')>=1)) return 'Needs the Library.'; if(S.watches<1) return 'Needs a watch.'; return ''; }
 function rsStudy(){ if(rsStudyWhy()) return 0; S.watches--; tally('rsStudy'); const g=rsGain(rsStudyRP(),'study'); if(S.watches<=0) endDay(); return g; }   // the last watch closes the day, as a run's does (a reload would close it anyway)
@@ -75,7 +79,7 @@ const rsWorks=()=>rsHas('siegecraft')?.75:1;   // siege works' price
 const rsTether=()=>rsHas('legion')?.05:0;   // ascTether
 function rsDoctrine(d){ const r=S&&S.run; if(!r||!BLOW||!BLOW.w||!rsHas('doctrine')) return d; if(!r.rsD){ r.rsD=BLOW.n||1; } return r.rsD===(BLOW.n||1)&&!r.rsD2?Math.max(1,Math.round(d*.75)):d; }   // hurtAlly: the first charged move
 function rsDoctrineDone(){ const r=S&&S.run; if(r&&r.rsD&&!r.rsD2) r.rsD2=1; }   // after that move has landed
-function rsDawn(){ if(rsHas('yard')&&S.day%7===0) yardDawn(); }   // closeDay0
+function rsDawn(){ if(rsHas('yard')&&S.day%7===0) yardDawn(); psPitDrills(); }   /* Pit Drills (game-purse.js) */   // closeDay0
 function rsKeep(keep){ if(S.rp) keep.rp=S.rp; if(S.research) keep.research=S.research; }   // startNGP: research is knowledge, kept
 function rsFix(g){   // normalizeSave
   if('rp' in g){ g.rp=Math.max(0,g.rp|0); if(!g.rp) delete g.rp; }

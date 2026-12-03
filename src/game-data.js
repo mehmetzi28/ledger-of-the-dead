@@ -329,7 +329,7 @@ const towerStarts=()=>{ const a=[1]; for(let k=1;k*10<=S.tower.best;k++) a.push(
 function towerBossLoot(f,r){
   if(f>100){   // the endless climb: every abyssal warden pays gold and a legendary
     const g=40*f, pool=Object.values(ITEM).filter(d=>!d.uq&&d.tier===4&&d.set!==ABBEY); r.gold=(r.gold||0)+g; r.loot.push(pick(pool).id);
-    r.events.push({m:'The abyssal warden of floor '+f+' leaves '+g+' gold and a legendary behind.',c:'ok'}); return;
+    r.events.push({m:'The abyssal warden of floor '+f+' leaves '+g+' gold and a legendary behind.',c:'ok'}); psAbyssDrop(f,r); return;   /* abyssal trophies (game-purse.js) */
   }
   for(const id of TW_IDS[f]||[]){
     const first=!S.tower.got[id];

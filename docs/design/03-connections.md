@@ -329,14 +329,16 @@ each Phase 6 round (the script is in the R32 spec's appendix).
 - **G40. Spokes that don't touch.** The Pit, the crypt, apprentices, the garden, bloodlines and nemeses never read each
   other. (Pit, crypt, apprentices, garden, lines, nemeses.) R34, R35.
 - **G41. Single-system currencies.** Shards, Tokens, Essence, research points, parts, spirits, ore and grain-salt each
-  have one home. (Economy.) R33.
+  have one home. (Economy.) R33. **Closed** by R33 (#71): every currency has two or more sources and sinks outside
+  its home, a weekly converter that always loses value, and four research nodes paid in a second currency.
 - **G42. Five job boards and a dozen rhythms.** Orders, bounties, commissions, favors and tasks overlap; dawn is a pile
   of notices. (Town, villages, apprentices, calendar.) R32. **Closed** by R32 (#70): one Board over the five sources plus
   the Inquisition's siege contracts, one dawn page that collects every dawn notice, and a week strip.
 - **G43. Rival hooks lost after the war.** The rival's end cut its stash, recruiting, Early Rival and the expedition
   target. (Rival, nemeses, expeditions, ascension, villages.) R36.
 - **G44. Dead-end loot again.** Abyssal trophies, delver gear and the tournament's heartforged line were cut. (Loot,
-  Tower, crypt, Pit.) R33, R37.
+  Tower, crypt, Pit.) R33, R37. **Partly closed** by R33 (#71): abyssal trophies forge abyssal lines, delver seals forge
+  Delver pieces, and a tournament win adds a heartforged line.
 - **G45. "Not built" leftovers.** Visible half-features from the As-built sections. (Many systems.) R37.
 - **G46. A minion has no single story.** Bloodline, kills, name lines, garden origin, graft, avenged, Pit record and
   construct parts are scattered across six screens. (Army, Memorial, lines, garden, Pit, workshop.) R35.

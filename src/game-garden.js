@@ -31,7 +31,7 @@ function fertCan(p,k){
   if(k==='salt') return (f.salt|0)<GARDEN_SALT_MAX&&(S.salts||0)>0;
   if(k==='blood') return !f.blood&&menderTrophies().reduce((a,x)=>a+(S.trophies[x]|0),0)>=GARDEN_BLOOD;
   if(k==='moon') return !f.moon&&omen()==='paletide';
-  return false;
+  return psFertCan(p,k);   /* essence and grain-salt (game-purse.js) */
 }
 function fertilize(i,k){
   const p=gardenL()[i]; if(!fertCan(p,k)) return false; p.f=p.f||{};
@@ -39,6 +39,7 @@ function fertilize(i,k){
   if(k==='salt'){ S.salts--; p.f.salt=(p.f.salt|0)+1; }
   if(k==='blood'){ let n=GARDEN_BLOOD; for(const x of menderTrophies().sort((a,b)=>S.trophies[b]-S.trophies[a])){ const t=Math.min(n,S.trophies[x]); S.trophies[x]-=t; n-=t; if(!S.trophies[x]) delete S.trophies[x]; if(!n) break; } p.f.blood=1; }
   if(k==='moon') p.f.moon=1;
+  psFert(p,k);
   tally('fertilized'); return true;
 }
 const graftOpts=p=>!p?[]:Object.keys(S.trophies||{}).filter(k=>!k.startsWith('b:')&&(S.trophies[k]|0)>=GRAFT_TRO).map(k=>k.replace(/^t:/,'')).filter((n,i,a)=>a.indexOf(n)===i&&KIT_OF[n]&&n!==p.c.base&&kindInfo(n));

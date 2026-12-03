@@ -37,7 +37,7 @@ const spiritBoss=n=>bossKind(n);
 const spiritKit=n=>spiritBoss(n)?null:(KIT_OF[n]||null);
 const spiritOk=n=>!!n&&(spiritBoss(n)||!!KIT_OF[n]);
 const spiritName=n=>(spiritBoss(n)?'':'')+n;
-const lanternCap=()=>LANTERN+(bl('altar')>=LANTERN_ALT_LV?LANTERN_ALT:0);
+const lanternCap=()=>LANTERN+(bl('altar')>=LANTERN_ALT_LV?LANTERN_ALT:0)+rsLantern();   /* Essence Wells (game-purse.js) */
 const spiritTier=r=>Math.max(0,Math.min(DUNGEONS.length-1,(r&&r.di)|0));
 // ----- spirits from failed raises (tryRaise)
 function spiritCh(c){ return Math.min(1,(c.boss?1:c.elite?SPIRIT_CH_ELITE:SPIRIT_CH)+soV('spk')); }
@@ -57,7 +57,8 @@ function spiritBank(r,res){
   if(L.length){ if(fell&&faithOf()!=='vesh') out.push('Your lantern went out when you fell: '+L.length+' spirit'+(L.length>1?'s':'')+' lost.');
     else { S.spirits=S.spirits||{}; for(const k of L) S.spirits[k]=(S.spirits[k]||0)+1; out.push(L.length+' spirit'+(L.length>1?'s':'')+' banked in the Spirit Ledger'+(fell?' (Vesh kept the lantern lit)':'')+'.'); } }
   r.lantern=[];
-  const n=fell?0:(r.souls|0);
+  { const e=psSpellsKept(r,fell); if(e) out.push('Your spirit spells went unspent: +'+e+' Soul Essence.'); }   /* the purse (game-purse.js) */
+  const n=fell?psFellSouls(r):(r.souls|0);   /* the Choir's rank 5 keeps half a fallen run's Souls */
   if(n>0){ const b=(S.soulB|0)+n*(faithOf()==='choir'?2:1), e=Math.floor(b/ESS_SOULS); S.soulB=b%ESS_SOULS; if(!S.soulB) delete S.soulB;
     if(e>0){ S.essence=(S.essence||0)+e; tally('essence',e); } out.push(n+' unspent Soul'+(n>1?'s':'')+' banked'+(e>0?': +'+e+' Soul Essence':'')+' ('+(S.soulB|0)+'/'+ESS_SOULS+' toward the next).'); }
   return out.join(' ');
@@ -202,7 +203,7 @@ function castSpell(i){
   else if(K==='unwritten'){ if(!t) return false; const d=hit(pSiph()); hurtFoe(t,d,'shad'); m=t.name+' takes '+d; }
   else if(K==='recite'){ if(!t) return false; addSt(t,'hexed',2); addSt(t,'sundered',2); m=t.name+' is read aloud'; }
   else if(K==='B'){ if(!t) return false; const d=hit(pSiph()*2); hurtFoe(t,d,'shad'); m=t.name+' takes '+d; }
-  S.spells=L.filter((x,j)=>j!==i); if(!S.spells.length) delete S.spells; r.spU=1; tally('spells');
+  S.spells=L.filter((x,j)=>j!==i); if(!S.spells.length) delete S.spells; r.spU=1; r.spX=1; tally('spells');
   log('Spirit spell: '+nm+'\'s spirit is spent, '+m+'.','ok'); fxe('ward',P); checkDeaths(); if(S.mode==='battle'&&!liveFoes().length) roomWon(); return true;
 }
 const spellDr=a=>SPIRIT_ON&&S.run&&S.run.spSt===S.run.turn?SPELL_STANCE:1;   // soDr: a Bulwark spirit's turn
@@ -218,8 +219,8 @@ function wispFree(k){ if(wispWhy(k)) return false; const kit=KIT_OF[spiritParse(
 // ----- boss spirits called back
 const bossTier=n=>{ const i=DUNGEONS.findIndex(D=>D.boss[0]===n); return i>=0?Math.min(i,DUNGEONS.length-1):SO_TIER_TOP; };
 const bossCallable=()=>Object.keys(S.kills||{}).filter(n=>bossKind(n)&&n!=='Rival Necromancer'&&(masteryOf(n)||{}).id==='ledgered').sort();
-function bossCallWhy(n){ if(!SPIRIT_ON) return 'off'; if(S.mode!=='town') return 'Only in town.'; if(!bossCallable().includes(n)) return 'Only a Ledgered boss answers.'; if((S.essence||0)<BOSS_CALL) return 'It takes '+BOSS_CALL+' Soul Essence.'; return ''; }
-function bossCall(n){ if(bossCallWhy(n)) return false; S.essence-=BOSS_CALL; const k=spiritKey(n,bossTier(n)); S.spirits=S.spirits||{}; S.spirits[k]=(S.spirits[k]||0)+1; tally('bossCalled'); return true; }
+function bossCallWhy(n){ if(!SPIRIT_ON) return 'off'; if(S.mode!=='town') return 'Only in town.'; if(!bossCallable().includes(n)) return 'Only a Ledgered boss answers.'; if((S.essence||0)<rsBossCall()) return 'It takes '+rsBossCall()+' Soul Essence.'; return ''; }
+function bossCall(n){ if(bossCallWhy(n)) return false; S.essence-=rsBossCall(); const k=spiritKey(n,bossTier(n)); S.spirits=S.spirits||{}; S.spirits[k]=(S.spirits[k]||0)+1; tally('bossCalled'); return true; }
 function spellFix(g){   // normalizeSave
   if('spells' in g){ const L=Array.isArray(g.spells)?g.spells.filter(k=>{ const p=spiritParse(k); return p&&spiritOk(p.n); }).slice(0,SPELL_MAX):[]; if(L.length) g.spells=L.map(k=>{ const p=spiritParse(k); return spiritKey(p.n,p.t); }); else delete g.spells; }
   if('wisps' in g){ const o={}; let n=0; if(g.wisps&&typeof g.wisps==='object') for(const K of KIT_IDS){ const v=Math.max(0,Math.min(WISP_MAX-n,Math.floor(+g.wisps[K]||0))); if(v){ o[K]=v; n+=v; } } if(n) g.wisps=o; else delete g.wisps; }

@@ -343,10 +343,10 @@ const TEMPER_GOLD=150, TEMPER_STEP=.25, TEMPER_GROW=1.5;   // TEMPER_GOLD 60->15
 const rollMax=(it,k)=>Math.max(1,Math.round(ROLL_KEYS[k]*TM[ITEM[it.id].set]));   // rollLine's best roll
 const temperCost=it=>{ const d=ITEM[it.id]; return Math.round(TEMPER_GOLD*(d.tier+1)*(1+.5*d.set)*Math.pow(TEMPER_GROW,it.tp||0)*temperK()); };   /* Bonewright (game-town2.js) */
 function temperTo(it,i){ const l=it&&!ITEM[it.id].uq&&it.ro&&it.ro[i]; if(!l) return null; const mx=rollMax(it,l[0]); return l[1]>=mx?null:Math.min(mx,l[1]+Math.max(1,Math.ceil((mx-l[1])*Math.min(1,TEMPER_STEP*temperStep())))); }
-function temper(u,i){
+function temper(u,i,pay){   // pay: 'g' gold (the default), 's' Rift Shards, 'o' ore (game-purse.js)
   const it=findItem(u); if(!it||S.mode!=='town'||!workOpen()) return false;
-  const v=temperTo(it,i), c=temperCost(it); if(v==null||S.gold<c) return false;
-  S.gold-=c; vitals(()=>{ const r=it.ro.slice(); r[i]=[r[i][0],v]; it.ro=r; }); it.tp=(it.tp||0)+1; tally('tempered'); sfx('level'); return true;
+  const v=temperTo(it,i), c=psTemperPay(it,temperCost(it),pay); if(v==null||c<0||S.gold<c) return false;
+  if(pay==='s'||pay==='o') psTemperSpend(it,pay); S.gold-=c; vitals(()=>{ const r=it.ro.slice(); r[i]=[r[i][0],v]; it.ro=r; }); it.tp=(it.tp||0)+1; tally('tempered'); sfx('level'); return true;
 }
 // ===== AWAKENING =====
 // Uniques take no bonus lines, so reforging, enchanting and tempering pass them by, and late gold had nothing left to buy that made you

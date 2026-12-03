@@ -52,7 +52,7 @@ function mapSeen(id){   // known on the map: the start, an open gate, the Tower 
   if(n.k==='gate'&&!gateLocked(n.g)) return true; if(n.k==='tower'&&towerOpen()) return true;
   const clr=S.ti&&S.ti.clr||{}; return VALLEY_ADJ[id].some(([v])=>VALLEY_NODES[v].k==='gate'&&clr[VALLEY_NODES[v].g]);
 }
-const tripSteps=id=>{ if(!MAP_ON) return 0; const d=mapDist(mapPos(),id); return (d>=2&&S.map&&S.map.ford===S.day?d-1:d)+wxLong(d); };   /* snow and the Long Dark (game-wx.js) */
+const tripSteps=id=>{ if(!MAP_ON) return 0; const d=mapDist(mapPos(),id); return Math.max(0,(d>=2&&S.map&&S.map.ford===S.day?d-1:d)+wxLong(d)-(d>=1?rsSalted(id):0)); };   /* Salted Roads (game-purse.js) */   /* snow and the Long Dark (game-wx.js) */
 const mapStep=()=>MAP_STEP+wxStep()+rsStep();   /* Road Maps (game-research.js) */   // High Sun: a watch walks a step more   /* the ferryman's boat: a step less on every longer walk today (game-roads.js) */
 function mapCan(id,need){   // can you walk there and still have `need` watches (1 for a run, 0 for a site)?
   if(!MAP_ON) return true; if(!VALLEY_NODES[id]||!mapSeen(id)) return false; const w=Math.floor((((S.map&&S.map.st)||0)+tripSteps(id))/mapStep());
