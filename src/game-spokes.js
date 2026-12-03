@@ -10,7 +10,7 @@
 // (S.spk = {kind: week}); every event is one line under "The valley" on the dawn page. No new Math.random outside the
 // apprentices' own tasks: walks, meetings and bands roll on dayHash.
 let SPOKES_ON=true;   // the bots' off-switch ("off":["spokes"])
-const SPK_KINDS=['meet','arch','vband','bf','tpl'], SPK_VIL=1, SPK_VIL_WK=7, SPK_SLAIN=10, SPK_ARCH_GAP=28, SPK_VB_AT=-30, SPK_VB_GAP=14, SPK_VB_ST=5,
+const SPK_KINDS=['meet','arch','vband','bf','tpl','pitnem','apnem'], SPK_VIL=1, SPK_VIL_WK=7, SPK_SLAIN=10, SPK_ARCH_GAP=28, SPK_VB_AT=-30, SPK_VB_GAP=14, SPK_VB_ST=5,
   SPK_FLOOR=-30, SPK_FLOOR_LOY=50, SPK_POST_K=.05, SPK_EXP_K=.1, SPK_EXP_MAX=.3, SPK_PIT_TOK=.5, SPK_PIT_LOY=2;
 const SPK_FROM={0:'aldric',1:'grey',4:'mill'};   // APPR_FROM: a child of Saint Aldric's, a Greyhollow outcast, a runaway from Miller's Ford
 const SPK_SRC={robbers:'cr',hunters:'cr',thieves:'cr',templars:'sh0',delvers:'mn'};   // the road a band comes by (a village band: its village)
@@ -46,7 +46,7 @@ function nemMeet(path){   // mapGo: a road through a node where a nemesis stands
 const nemEncN=E=>E&&E.k==='nem'?nemById(E.id):null;
 function nemRoad(list,r){   // svRoom: the nemesis on the road, with two of its gate's kind
   const n=nemById(r.svN); if(!n) return false; const g=n.g, M=DUNGEONS[g].mobs, lv=RK[g].lv+2;
-  list.push(nemFoe(n,g,lv)); for(let i=0;i<2;i++){ const a=M[dayHash(S.day,n.id,i,0x5e1)%M.length]; list.push(svFoe(a[0],a[1],a[2],a[3],g,lv-1)); } return true;
+  list.push(nemFoe(n,g,lv)); spkChUse(n); for(let i=0;i<2;i++){ const a=M[dayHash(S.day,n.id,i,0x5e1)%M.length]; list.push(svFoe(a[0],a[1],a[2],a[3],g,lv-1)); } return true;
 }
 function nemLair(r){   // nemDoor: the nemesis is out walking: its lair lies open, once a walk (a bag of one piece, no fight)
   if(!spkOn()||!nemOn(r)) return; const n=(S.nem||[]).find(x=>x.g===r.di&&nemOut(x)&&!x.lr); if(!n) return;
@@ -74,6 +74,7 @@ function spkDawn(){   // closeDay0: nemeses prey on the villages next to them (-
 }
 function spkSlain(n,where,r){   // nemSlain (anywhere): the village it stood next to, or preyed on, is paid back once, and its next favor pays double
   if(r&&spkOn()) tally(r.sv?'nemRoad':r.siege?'nemSiegeSlain':'nemGate');
+  if(spkOn()&&n.ap&&typeof apprL==='function'){ const ap=apprL().find(x=>x.n===n.ap); if(ap){ apprLoy(ap,SPK_AVENGE_LOY); spkNote(ap.n+' thanks you: '+n.name+' hunted them (loyalty +'+SPK_AVENGE_LOY+').','ok'); } }
   if(!spkOn()||typeof VIL_ON==='undefined'||!VIL_ON) return; const vs=[...new Set(nemVilOf(n).concat(n.pv&&VILLAGES[n.pv]?[n.pv]:[]))].filter(v=>!vilGone(v));
   for(const v of vs){ stand(v,SPK_SLAIN,n.name+' is dead'); vil(v).dbl=1; spkNote(VILLAGES[v].name+' hears that '+n.name+' is dead: standing +'+SPK_SLAIN+', and its next favor pays double.','ok'); }
   const at=where===undefined?nemNode(n):where; if(at&&at!==nemHome(n)&&VALLEY_NODES[at]) for(const v of n.v){ const h=(S.memorial||[]).find(x=>x.nick===v.n&&x.av===S.day); if(h) h.avw=nodeName(at); }
@@ -142,7 +143,7 @@ function spkApprWhy(k,o){   // apprTaskWhy for the new tasks
 const spkExpT=di=>({k:'gate',di});
 function spkExpOdds(a,di){   // an ordained apprentice leads their dead: the night's odds, +10% per 10 levels over the gate (at most +30%)
   const U=apprUnits(a), t=spkExpT(di), lead=Math.min(SPK_EXP_MAX,SPK_EXP_K*Math.floor(Math.max(0,(a.lvl|0)-RK[di].lv)/10));
-  return clamp(expNightOdds(U,t,{})+lead,RAID_MIN,RAID_MAX);
+  return clamp((expNightOdds(U,t,{})+lead)*spkHuntK(a,di),RAID_MIN,RAID_MAX);
 }
 const expCommander=x=>x&&x.appr!=null?{appr:x.appr}:x&&x.units?x.units.find(isCommander)||null:null;   // a minion, or an apprentice {appr:i}
 function spkApprPitOdds(a){ const i=pitNext(); if(i==null) return 0; const U=spkApprArmy(a).slice(0,pitSize(i)); if(!U.length) return 0; return pitOdds(spkPitMine(U),pitChamp(i),'none',i+0xa0); }
@@ -162,6 +163,67 @@ function spkApprDo(a,t){   // apprDo: the line for the new tasks
     const tro=Object.values(sp.tro).reduce((p,q)=>p+q,0); return 'led an expedition to the '+DUNGEONS[di].name+': +'+sp.g+' gold'+(tro?', '+tro+' troph'+(tro>1?'ies':'y'):'')+(items?', '+items+' piece'+(items>1?'s':'')+' of gear':'')+'.'; }
   return null;
 }
+// ===== R34 PR B: the Pit with the villages, nemeses, the crypt and dread; apprentices birth nemeses =====
+// A village at +30 standing or better sends its Pit champion to fight beside you in the tournament (a fourth); at -30 or
+// worse its champion fights you 20% stronger and beating it costs 3 standing. With "Take nemeses alive" set on the Pit page,
+// a nemesis slain while you hold a Soul goes to the Pit instead of its grave (S.pit.nem, two at most): once a week it calls
+// you to a Gold bout, each win pays its trophies again and 2 tokens, and the third win kills it (then it is avenged). A Pit
+// loss to a champion carrying a living nemesis's stolen trait marks that nemesis challenged (n.ch): it loses its first
+// action in your next fight with it. A Reserve minion that fought in the Pit today fights 10% harder in the crypt tonight.
+// A tournament won calms an uneasy town (-5 dread) and steadies a frightened one's respect (+5). An apprentice's task that
+// loses a Greater (or older) minion may birth a nemesis that hunts them: their tasks at its gate hold 10% less until it falls.
+const SPK_VIL_PIT=30, SPK_PIT_HOSTILE=1.2, SPK_PIT_SHAME=3, SPK_PIT_NEM_MAX=2, SPK_PIT_NEM_TOK=2, SPK_PIT_NEM_W=3, SPK_PIT_NEM_DAY=3, SPK_CRYPT_PIT=.1, SPK_TOUR_DREAD=5, SPK_HUNT=.9, SPK_AVENGE_LOY=10;
+const spkPitVils=()=>spkOn()&&typeof VIL_ON!=='undefined'&&VIL_ON&&S.vil?Object.keys(PIT_VIL).map(i=>[+i,PIT_VIL[i]]).filter(([,v])=>!vilGone(v)):[];
+const spkPitFriend=()=>spkPitVils().filter(([,v])=>vilSt(v)>=SPK_VIL_PIT).map(([i])=>i);
+const spkPitFoe=i=>{ const v=PIT_VIL[i]; return spkOn()&&v&&spkPitVils().some(([j])=>j===i)&&vilSt(v)<=-SPK_VIL_PIT?v:null; };
+function spkPitSides(o,mine,foes){   // pitFight: a friendly village's champion joins your tournament team; a hostile one fights you harder
+  if(!spkOn()||!o) return ''; let note='';
+  if(o.k==='tour'){ const f=spkPitFriend().filter(i=>i!==o.i)[0]; if(f!=null){ const C=PIT_CHAMPS[f], O=PIT_CHAMPS[o.i], I=pitKindInfo(C[1][0][0]), s=mobStats(I.rankI,O[2],I.hf,I.af,false,false), k=PIT_K[pitRankOf(o.i)], hp=Math.round(s.hp*k);
+      mine.push({n:C[0],kind:C[1][0][0],role:I.role,hp,maxHp:hp,atk:Math.round(s.atk*k),tr:C[1][0][1]||'',side:'p',j:mine.length,vil:1}); tally('pitVilAlly'); note=C[0]+' fights beside you for '+VILLAGES[PIT_VIL[f]].name+'.'; } }
+  if(o.k!=='nem'&&spkPitFoe(o.i)){ for(const u of foes){ u.hp=u.maxHp=Math.round(u.maxHp*SPK_PIT_HOSTILE); u.atk=Math.round(u.atk*SPK_PIT_HOSTILE); } note=(note?note+' ':'')+VILLAGES[spkPitFoe(o.i)].name+'\'s champion fights you with hate.'; }
+  return note;
+}
+function spkPitAfter(o,res,uids){   // pitFight, after the bout: shame, the challenge mark, today's fighters (for the crypt)
+  if(!spkOn()||!o) return ''; let note=''; const P=pitSt(); P.fd=[S.day].concat(uids.filter(u=>(S.reserve||[]).some(m=>m.uid===u)));
+  const v=o.k!=='nem'&&spkPitFoe(o.i); if(v&&res.won){ stand(v,-SPK_PIT_SHAME,'you shamed their champion'); note='You shamed '+VILLAGES[v].name+'\'s champion (standing -'+SPK_PIT_SHAME+').'; }
+  if(!res.won&&o.k!=='nem'){ const trs=new Set((PIT_CHAMPS[o.i]?PIT_CHAMPS[o.i][1]:[]).map(x=>x[1]).filter(Boolean)); const n=(S.nem||[]).find(x=>x.tr&&trs.has(x.tr)&&!x.ch);
+    if(n){ n.ch=1; tally('nemChallenged'); note=(note?note+' ':'')+'The champion fought with '+n.name+'\'s stolen trait. You know its trick now: it loses its first action against you.'; } }
+  return note;
+}
+const spkChUse=n=>{ if(n&&n.ch){ delete n.ch; return 1; } return 0; };
+// the nemeses in the Pit
+const spkPitNems=()=>S.pit&&Array.isArray(S.pit.nem)?S.pit.nem:[];
+function spkTake(n,r){   // nemSlain: taken alive for the Pit in place of avenged (the Pit page's setting; spends a Soul)
+  if(!spkOn()||!pitOpen()||!S.pit||!S.pit.take||!r||r.siege||!((r.souls|0)>0)||spkPitNems().length>=SPK_PIT_NEM_MAX) return false;
+  r.souls--; S.nem=S.nem.filter(x=>x!==n); const i=18+Math.min(5,n.g|0);
+  S.pit.nem=spkPitNems().concat([{name:n.name,kind:n.base,trait:TRAITS[n.tr]?n.tr:'',lvl:PIT_CHAMPS[i][2]+nemUp(n),w:0,g:n.g,v:n.v.map(x=>x.n).slice(0,NEM_VMAX)}]); tally('nemTaken');
+  log(n.name+' falls to its knees. You bind it with a Soul and send it to the Bone Pit, where it will fight for the crowd until it dies.','story'); moment(n.name+' goes to the Pit','gold'); return true;
+}
+function spkPitNemOpp(){ const L=spkPitNems(); if(!spkOn()||!L.length||S.day%7!==SPK_PIT_NEM_DAY||!spkFree('pitnem')) return null; return {k:'nem',j:0,i:18+Math.min(5,L[0].g|0)}; }   // pitOpp: once a week it calls you
+function spkPitNemFoes(o){ const N=spkPitNems()[o.j], C=pitChamp(o.i); if(!N||!C) return C; const I=pitKindInfo(N.kind), s=mobStats(I.rankI,N.lvl,I.hf,I.af,false,true), k=PIT_K[3], hp=Math.round(s.hp*k*1.3);
+  const e={n:N.name,kind:N.kind,role:I.role,hp,maxHp:hp,atk:Math.round(s.atk*k*1.2),tr:PIT_TR[N.trait]?N.trait:'',side:'f',j:0,nem:1}; return [e].concat(C.slice(-2).map((u,j)=>Object.assign(u,{j:j+1}))); }
+function spkPitNemAfter(o,won){   // pitFight: a bout with a nemesis of the Pit
+  spkUse('pitnem'); const P=pitSt(), L=spkPitNems(), N=L[o.j]; if(!N) return ''; if(!won) return N.name+' wins this one. The crowd roars for it.';
+  N.w=(N.w|0)+1; S.trophies=S.trophies||{}; if(TROPHY[N.kind]) S.trophies[N.kind]=(S.trophies[N.kind]||0)+NEM_TRO; P.tok=(P.tok|0)+SPK_PIT_NEM_TOK; tally('pitNemWins');
+  if(N.w<SPK_PIT_NEM_W){ spkNote('You beat '+N.name+' in the Pit: its trophies again and '+SPK_PIT_NEM_TOK+' tokens.','ok'); return 'You beat '+N.name+' again: +'+NEM_TRO+' trophies, +'+SPK_PIT_NEM_TOK+' tokens.'; }
+  P.nem=L.filter(x=>x!==N); if(!P.nem.length) delete P.nem; tally('nemSlain'); tally('nemPit'); for(const nk of N.v){ const h=(S.memorial||[]).find(x=>x.nick===nk&&!x.av); if(h){ h.av=S.day; h.avw='the Bone Pit'; } }
+  moment(N.name+' dies in the sand','gold'); spkNote(N.name+' dies in the sand of the Pit at its third loss. '+(N.v.join(', ')||'Its victims')+' are avenged.','ok'); return N.name+' dies in the sand at its third loss: avenged.';
+}
+function spkPitTake(on){ if(!spkOn()||S.mode!=='town'||!pitOpen()) return false; const P=pitSt(); if(on) P.take=1; else delete P.take; return true; }
+// the crypt, dread, apprentices
+function spkCryptPit(rooms,day){   // cryptNight: today's Pit fighters posted in the crypt fight 10% harder
+  const P=S.pit; if(!spkOn()||!P||!Array.isArray(P.fd)||P.fd[0]!==day) return; const U=new Set(P.fd.slice(1));
+  for(const R of rooms) R.posts=R.posts.map(m=>U.has(m.uid)&&!m.ap?{nick:m.nick,uid:m.uid,role:m.role,maxHp:Math.round(m.maxHp*(1+SPK_CRYPT_PIT)),atk:Math.round(m.atk*(1+SPK_CRYPT_PIT)),hp:1,cons:m.cons,pit:1}:m);
+}
+function spkTourDread(){ if(!spkOn()||!dreadOn()) return ''; const b=dreadBand().id; if(b==='calm'||b==='uneasy'){ dread(-SPK_TOUR_DREAD); tally('tourCalm'); return ' The town loved the spectacle (dread -'+SPK_TOUR_DREAD+').'; } dread(SPK_TOUR_DREAD); tally('tourFear'); return ' The town saw your strength (dread +'+SPK_TOUR_DREAD+').'; }   // tourAfter, a tournament won
+function spkApprNem(a,m,di){   // apprLosses: a Greater (or older) minion lost on a task may birth a nemesis that hunts the apprentice
+  if(!spkOn()||!m||(m.stage|0)<1||!DUNGEONS[di]||!spkFree('apnem')) return null; const ch=NEM_CH+NEM_STAGE*Math.max(0,(m.stage|0)-1); if(dayHash(S.day,m.uid|0,di,0x4e1)%1000/1000>=ch) return null;
+  const M=DUNGEONS[di].mobs, row=M[dayHash(S.day,m.uid|0,0x4e2)%M.length], L=NEM_NAMES[di]||NEM_NAMES[0], used=(S.nem||[]).map(n=>n.name); let name=L[dayHash(S.day,di,0x4e3)%L.length]; for(let j=0;j<L.length;j++){ const x=L[(L.indexOf(name)+j)%L.length]; if(!used.includes(x)){ name=x; break; } }
+  const t=topTrait(m), n={id:++S.uid,name,g:di,base:row[0],role:row[1],k:1,v:[{n:m.nick,d:S.day}],tr:TRAITS[t]?t:'',born:S.day,wk:0,ap:a.n};
+  S.nem=S.nem||[]; if(S.nem.length>=NEM_MAX){ const w=S.nem.slice().sort((x,y)=>nemUp(x)-nemUp(y))[0]; S.nem=S.nem.filter(x=>x!==w); }
+  S.nem.push(n); spkUse('apnem'); tally('nemBorn'); tally('nemAppr'); spkNote(m.nick+' fell on '+a.n+'\'s task. The thing that killed it lives, and the Ledger names it: '+n.name+'. It hunts '+a.n+' now.','bad'); return n;
+}
+const spkHuntK=(a,di)=>spkOn()&&a&&(S.nem||[]).some(n=>n.ap===a.n&&n.g===di)?SPK_HUNT:1;   // apprOdds, spkExpOdds
 // ----- the save
 function spkFix(g){   // normalizeSave: the weekly marks, the nemeses' walks, a village's doubled favor
   if('spk' in g){ const q=g.spk&&typeof g.spk==='object'?g.spk:{}, o={}; for(const k of Object.keys(q)) if((SPK_KINDS.includes(k)||k==='vbd')&&isFinite(q[k])&&q[k]>=0) o[k]=Math.floor(q[k]); if(Object.keys(o).length) g.spk=o; else delete g.spk; }
@@ -169,7 +231,11 @@ function spkFix(g){   // normalizeSave: the weekly marks, the nemeses' walks, a 
 function spkNemFix(n,o){   // nemFix: one nemesis's walk fields
   if(typeof n.node==='string'&&VALLEY_NODES[n.node]&&n.node!=='T'&&n.node!==gateNode(o.g)) o.node=n.node;
   if(isFinite(n.cr)&&n.cr>0) o.cr=Math.floor(n.cr); if(n.lr&&o.node) o.lr=1; if(n.sg&&o.node) o.sg=1;
-  if(typeof n.pv==='string'&&VILLAGES[n.pv]) o.pv=n.pv; if(n.pw&&typeof n.pw==='object'&&isFinite(n.pw.w)&&isFinite(n.pw.n)&&n.pw.n>0) o.pw={w:Math.max(0,Math.floor(n.pw.w)),n:clamp(Math.floor(n.pw.n),1,SPK_VIL_WK)};
+  if(typeof n.pv==='string'&&VILLAGES[n.pv]) o.pv=n.pv; if(n.ch) o.ch=1; if(typeof n.ap==='string'&&cleanNick(n.ap)) o.ap=cleanNick(n.ap); if(n.pw&&typeof n.pw==='object'&&isFinite(n.pw.w)&&isFinite(n.pw.n)&&n.pw.n>0) o.pw={w:Math.max(0,Math.floor(n.pw.w)),n:clamp(Math.floor(n.pw.n),1,SPK_VIL_WK)};
+}
+function spkPitFix(p,o){   // pitFix: the nemeses of the Pit, the setting, today's fighters
+  if(Array.isArray(p.nem)){ const L=p.nem.filter(x=>x&&typeof x.name==='string'&&typeof x.kind==='string').slice(0,SPK_PIT_NEM_MAX).map(x=>({name:cleanText(x.name).slice(0,40)||'Nameless',kind:x.kind,trait:TRAITS[x.trait]?x.trait:'',lvl:clamp(Math.floor(+x.lvl||1),1,999),w:clamp(Math.floor(+x.w||0),0,SPK_PIT_NEM_W-1),g:clamp(Math.floor(+x.g||0),0,GATE_N-1),v:Array.isArray(x.v)?x.v.filter(y=>typeof y==='string').map(cleanNick).filter(Boolean).slice(0,NEM_VMAX):[]})); if(L.length) o.nem=L; }
+  if(p.take) o.take=1; if(Array.isArray(p.fd)&&p.fd.length>1&&p.fd.every(x=>Number.isInteger(x))) o.fd=p.fd.slice(0,4);
 }
 function spkSiteFix(s,t){ if(Array.isArray(s.b)&&t.fresh){ const b=s.b.filter(x=>x&&typeof x.k==='string'&&DUNGEONS.some(D=>D.mobs.some(m=>m[0]===x.k))).slice(0,MAP_BF_N[1]).map(x=>x.cd&&CORPSE_CONDS[x.cd]?{k:x.k,cd:x.cd}:{k:x.k}); if(b.length) t.b=b; } }   // mapFix: a crypt battlefield's dead
 TIPS.push({id:'spokes',t:'The valley\'s people',m:'Nemeses do not stay in their gates now. Each week one walks a road toward the town: meet it on the road, or let it reach the town\'s edge and join the next siege. A village that fears you sends its own people to rob your crypt, and an apprentice born there can speak for you.',when:()=>S.mode==='town'&&spkOn()&&MAP_ON&&(S.nem||[]).some(nemOut)});

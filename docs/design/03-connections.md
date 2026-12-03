@@ -329,7 +329,8 @@ each Phase 6 round (the script is in the R32 spec's appendix).
 - **G40. Spokes that don't touch.** The Pit, the crypt, apprentices, the garden, bloodlines and nemeses never read each
   other. (Pit, crypt, apprentices, garden, lines, nemeses.) R34, R35. **World half closed** by R34 PR A (#72): nemeses walk the map and
   meet villages, sieges and the crypt; villages and templars reach the crypt; apprentices hold the crypt, the Pit and an
-  expedition. The Pit half is R34 PR B.
+  expedition. **Pit half closed** by R34 PR B (#73): the Pit reads villages, nemeses, the crypt and dread, and
+  apprentices birth nemeses.
 - **G41. Single-system currencies.** Shards, Tokens, Essence, research points, parts, spirits, ore and grain-salt each
   have one home. (Economy.) R33. **Closed** by R33 (#71): every currency has two or more sources and sinks outside
   its home, a weekly converter that always loses value, and four research nodes paid in a second currency.

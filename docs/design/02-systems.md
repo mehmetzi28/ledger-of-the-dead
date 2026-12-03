@@ -99,7 +99,13 @@ favor (`S.vil[v].dbl`). An arch-nemesis leads one crypt raid in 28 days (`n.cr`)
 sends its own band (`CR_BAND.village`, a fortnight apart); a repelled raid fills the battlefield nearest its road
 (`st.b`); templars report to the Inquisition (`S.siege.cr` = +1 or -1 foe in the next first wave). Apprentices hold the
 crypt, train in the Pit and, ordained, lead an expedition; one born in a village holds its standing at -30 while loyal.
-Each kind of event comes once a week at most (`S.spk`), as one line under *The valley* on the dawn page.
+Each kind of event comes once a week at most (`S.spk`), as one line under *The valley* on the dawn page. PR B: the Pit
+reads the valley. A village at +30 sends its champion to your tournament team (4v3); at -30 its champion fights you 20%
+stronger and beating it costs 3 standing. With *Take nemeses alive* set, a nemesis slain while you hold a Soul goes to the
+Pit (`S.pit.nem`, two at most): a weekly Gold bout, trophies and 2 tokens a win, dead at its third loss. A Pit loss to a
+champion carrying a living nemesis's trait marks it challenged (`n.ch`: it loses its first action). Today's Pit fighters
+guard the crypt 10% harder (`S.pit.fd`); a tournament won moves dread 5 toward the middle or past it by band; an
+apprentice's lost Greater minion may birth a nemesis that hunts them (`n.ap`, -10% at its gate).
 
 **The town's dread** (`S.dread`, 0-100 from 30, once sieges begin): raises in the gates +0.1 each, a raid won on gates
 E-D +3, a building level +2, a siege lost +10, unpaid upkeep +1; a siege won -6 (Toll of the Dead -12), a commission -3,

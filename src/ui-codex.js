@@ -242,7 +242,7 @@ function codexSection(k){
     +cxList(STAGES.slice(1).map((n,i)=>cxRow(n.trim(),fxText(STAGE_FX[i+1])+' and one more trait.','+'+EVOLVE_AT[i+1]+' levels')))
     +'<p class="group-h">Marks</p>'+cxP('At Elder a minion chooses one of two marks for its role. At Eternal it either empowers that mark, doubling its numbers, or takes the other at base strength. A choice never interrupts a fight: it waits for you out of battle, in the Marks section of the Army tab. Fusion keeps the survivor\'s marks; the other\'s are lost.')
     +cxList(MARK_IDS.map(k=>cxRow(MARK[k].name,MARK[k].desc(MARK[k].v)+'. Empowered: '+MARK[k].desc(2*MARK[k].v)+'.',ROLES[MARK[k].role].label)));
-  if(k==='pit') return pitCxHTML();   /* R27 */
+  if(k==='pit') return pitCxHTML()+spkTouches('pit');   /* R27; R34 */
   if(k==='scars') return scarsCxHTML();   /* R28 */
   if(k==='crypt') return cryptCxHTML()+spkTouches('crypt');   /* R29; R34 (ui-map.js) */
   if(k==='board') return boardCxHTML(); if(k==='dawn') return dawnCxHTML();   /* R32 */
@@ -729,7 +729,7 @@ function pitHTML(){
   if(P.crown) h+='<p class="q-note ok">The Crown of the Pit: your fighters are '+Math.round(PIT_CROWN*100)+'% stronger here.</p>';
   if(P.tour&&!P.tour.out&&!P.tour.won&&S.day<=P.tour.d+2) h+='<p class="group-h">Tournament &middot; '+['quarter-finals','semi-finals','final'][Math.min(2,P.tour.r)]+'</p><p class="q-note">'+P.tour.b.map(x=>x===-1?'<b>You</b>':PIT_CHAMPS[x][0]).join(' &middot; ')+'</p>';
   if(O&&O.k==='rematch') h+='<div class="btns"><span class="q-note">'+PIT_CHAMPS[i][0]+' calls you back for a rematch (until day '+(P.ch.d+6)+').</span><button class="btn small warn" data-a="pitdecl">Decline (a step down)</button></div>';
-  if(i!=null){ const C=PIT_CHAMPS[i], F=pitChamp(i), n=pitOppSize(O), sel=(ui.pitSel||[]).filter(u=>pitPool().some(m=>m.uid===u)), tac=PIT_TAC[ui.pitTac]?ui.pitTac:'none', why=pitWhy(sel);
+  if(i!=null){ const C=O.k==='nem'?[spkPitNems()[O.j].name,null,spkPitNems()[O.j].lvl]:PIT_CHAMPS[i], F=O.k==='nem'?spkPitNemFoes(O):pitChamp(i), n=pitOppSize(O), sel=(ui.pitSel||[]).filter(u=>pitPool().some(m=>m.uid===u)), tac=PIT_TAC[ui.pitTac]?ui.pitTac:'none', why=pitWhy(sel);
     h+='<p class="group-h">Next: '+C[0]+' &middot; '+n+'v'+n+' &middot; level '+C[2]+'</p><div class="items">'+F.map(f=>'<div class="tt-row"><div><h4>'+f.kind+(f.tr?' <span class="u-tag">'+PIT_TR[f.tr]+'</span>':'')+'</h4><div class="u-sub">'+ROLES[f.role].label+' &middot; ATK '+f.atk+' &middot; HP '+f.maxHp+'</div></div></div>').join('')+'</div>';
     h+='<p class="group-h">Your fighters &middot; '+sel.length+'/'+n+'</p><div class="chips">'+pitPool().sort((a,b)=>mPower(b)-mPower(a)).slice(0,24).map(m=>{ const on=sel.includes(m.uid); return '<button class="btn small'+(on?' primary':'')+'" data-a="pitpick" data-k="'+m.uid+'" aria-pressed="'+on+'">'+m.nick+' &middot; Lv '+m.lvl+' '+ROLES[m.role].label+'</button>'; }).join('')+'</div>';
     h+='<div class="chips">'+Object.keys(PIT_TAC).map(k=>'<button class="btn small'+(k===tac?' primary':'')+'" data-a="pittac" data-k="'+k+'" aria-pressed="'+(k===tac)+'" title="'+PIT_TAC[k].d+'">'+PIT_TAC[k].name+'</button>').join('')+'</div>'
@@ -739,6 +739,7 @@ function pitHTML(){
   { const [a,b]=pitExhibit(), p=pitExOdds(), amt=Math.floor((S.gold||0)*([.05,.1].includes(ui.pitBet)?ui.pitBet:.05));
     h+='<p class="group-h">Exhibition &middot; '+PIT_CHAMPS[a][0]+' against '+PIT_CHAMPS[b][0]+'</p>'+(P.exD===S.day&&P.ex?'<p class="q-note">'+PIT_CHAMPS[P.ex.won?P.ex.a:P.ex.b][0]+' won. Your bet '+(P.ex.d>0?'paid '+(P.ex.d+P.ex.bet)+' gold.':'was lost.')+'</p>'
       :'<div class="chips">'+[0,1].map(sd=>{ const q=sd?1-p:p; return '<button class="btn small" data-a="pitex" data-k="'+sd+'"'+(amt<1?' disabled':'')+'>Bet '+amt+' on '+PIT_CHAMPS[sd?b:a][0]+' ('+Math.round(q*100)+'%, pays '+pitPay(amt,q)+')</button>'; }).join('')+'</div>'); }
+  h+=spkPitHTML();   /* R34 PR B (ui-map.js) */
   const beat=P.beat||[];
   if((P.tok|0)>=PIT_REROLL||beat.length){ h+='<p class="group-h">Token shop</p>';
     const bodies=beat.filter(b=>!(P.bodies||[]).includes(b)); if(bodies.length) h+='<div class="chips">'+bodies.map(b=>'<button class="btn small" data-a="pitbody" data-k="'+b+'"'+(pitBodyWhy(b)?' disabled title="'+pitBodyWhy(b)+'"':'')+'>'+PIT_CHAMPS[b][0]+'\'s body &middot; '+PIT_BODY+' tokens</button>'+psCutBtn(b)).join('')+'</div>';
