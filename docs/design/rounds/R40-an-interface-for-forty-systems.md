@@ -3,76 +3,210 @@
 **Phase** 6 (connect and polish; no new systems). **Closes** G49. **Size** XL, two PRs.
 **Pillars served**: 3 (read the fight and the game), and every pillar indirectly: a system nobody finds is a system that
 doesn't exist.
+**Depends on**: R32 (the Board and the dawn page are placed here), R33 (the Purse), R35 (the Story and Shaping views)
+and R38 (*The road ahead*). It runs late on purpose, so it lays out what the other rounds built.
 
-## 1. The problem
+## 1. The problem, measured in the code
 
-The interface grew one panel per round. R18 paced the tips, linked panels to the Codex and fixed phones, but the shape
-is still the shape of a ten-system game:
+### 1.1 The tabs today
 
-- The **Town tab is a list** of buildings and services. R5's spec promised a town map, and R18 noted that "the town map
-  from the spec does not exist".
-- Services live where their round put them: the Board pieces on the Town tab, apprentices in the Library card, the Pit,
-  the crypt, the Workshop bench inside the Codex module (`wsHTML` in `ui-codex.js`), the charm bench, the Heartforge,
-  brewing, the garden on the Embalmery card.
-- The Codex has a page per system but no structure by player question ("how do I get stronger", "where do bodies come
-  from").
-- Names drift between rounds (Reserve, bench, Yard trainees; Heartforge, Forge tab; War table, War Room, expeditions).
-- `ui-codex.js` holds non-Codex UI. The UI modules are split by history, not by screen.
+`townHTML` (`ui-screens.js:7`) draws **nine top tabs** (Gates, Hell Tower, Gear, Market, Army, Town, Skills, Collection,
+Ledger) plus a settings button. Two of them have their own sub-tabs:
 
-## 2. Navigation
-
-Group the game into five homes, each a tab with sub-tabs:
-
-| Home | Holds |
+| Tab | Holds (the functions it calls) |
 |---|---|
-| **The Valley** | the map (R19), gates list, Tower, Rift, Trials, abbey, sites, villages |
-| **The Army** | army, Reserve, shaping (R35), Story (R35), the Flesh Pit, charms, Workshop, garden |
-| **The Necropolis** | a **town map** (buildings as places on a drawn plan, each opening its card), the Board (R32), market, black market, the Pit, the crypt, Library (apprentices, research), Temple |
-| **The Hero** | stats, skills, runes, gear, Heartforge, brewing, scars, phylactery and form, the Purse (R33) |
-| **The Ledger** | story, pages, the Memorial, titles and collection, Records, History, Why did I lose, the Codex |
+| Gates | sub-tabs from `gateSubs()`: the gates (open), Valley (`valleyHTML`), War table (`raidHTML`), Rift (`riftHTML`), Trials (`trialHTML`) |
+| Hell Tower | `towerHTML` |
+| Gear | `scarsHTML`, `loadoutHTML`, `bagHTML` (scars live on the Gear tab) |
+| Market | `marketHTML` (shop, trophies, salts, bag, commissions, black market) |
+| Army | `armyTabHTML` (army, Reserve, bonds, the Flesh Pit, charms...) |
+| Town | `buildHTML`: every building's card, including the Library (apprentices, study), the crypt, the Pit, the Workshop, the Embalmery (the garden), the Temple, the Yard |
+| Skills | `skillsHTML` and `researchHTML` (research sits under Skills) |
+| Collection | `titlesHTML` |
+| Ledger | sub-tabs from `LEDGER`: Lore, Codex, Bestiary, History, Records, Memorial, How I play, How to play |
 
-The dawn planner (R32) opens over whichever home is current.
+The rail beside them always shows `goalsHTML`, `questHTML` (orders), `statusHTML`, `equipHTML` and `bountyHTML`.
+
+### 1.2 What is wrong with it
+
+- **The Town tab is a list.** R5's spec promised a town map, and R18 noted that "the town map from the spec does not
+  exist". By day 60, `buildHTML` is the longest page in the game after the bag.
+- **Services live where their round put them.** The Workshop bench is drawn inside the Codex module (`wsHTML` in
+  `ui-codex.js`), research sits under Skills, scars under Gear, the garden on the Embalmery card, commissions in the
+  Market, and the Pit and the crypt in the building list.
+- **The Codex has a page per system but no structure by player question** ("how do I get stronger?").
+- **Names drift between rounds.** "bench" appears 57 times in the code where the noun is the Reserve. "War table" (27)
+  and "War Room" (14) name the same place.
+- **The UI modules are split by history, not by screen.** `ui-panels.js` (931 lines), `ui-codex.js` (829) and
+  `ui-screens.js` (679) each hold parts of every screen.
+- **Size.** `tools/perf.js` shows the Gear tab at 415 KB of HTML and 7.3 ms, the bestiary at 276 KB, and the Collection
+  at 166 KB and 7.8 ms. These are the pages to page or fold.
+
+## 2. Five homes
+
+The game becomes **five homes**, each a top tab with its own sub-tabs. The number keys 1-5 pick a home, and Shift+1-9
+picks a sub-tab.
+
+| Home | Sub-tabs (in order) | From today |
+|---|---|---|
+| **The Valley** | Gates · Map · Tower · Rift · Trials · Abbey · War table | Gates tab and its sub-tabs; Hell Tower tab |
+| **The Army** | Army · Reserve · Shaping (R35) · Story (R35) · Flesh Pit · Charms · Workshop · Garden | Army tab; Workshop and garden out of Town; the Workshop out of `ui-codex.js` |
+| **The Necropolis** | Town map · Board (R32) · Market · Black market · Pit · Crypt · Library · Temple | Town tab, Market tab; the Pit, the crypt and the Library as places |
+| **The Hero** | Stats · Skills · Runes · Gear · Heartforge · Brewing · Scars · Form · Purse (R33) | Skills tab, Gear tab; research moves to the Library |
+| **The Ledger** | Story · Pages · Memorial · Collection · Records · History · Why I lost · Codex · How to play | Ledger tab; Collection tab; Lore becomes *Story*; *How I play* folds into Records |
+
+**The rail** becomes: goals, the Board (R32, today's contracts only), status and equipment. The dawn planner (R32) opens
+over whichever home is current.
+
+Every panel that exists today gets exactly one home. The test in section 8 walks a list of all of them, and each must
+be reachable in at most two clicks from any home.
 
 ## 3. The town map
 
-The Necropolis home shows the town as a drawn plan (canvas, the palette, no outside art): each of the eleven buildings
-as a place, its level shown by size, damaged buildings smoking (sieges), the Pit and the crypt entrance. Tap a place to
-open its card (today's cards, unchanged). On phones the plan becomes a scrollable strip.
+### 3.1 What it shows
+
+The Necropolis home opens on a **drawn plan of the town**. It is a canvas drawn in the game's palette, with no outside
+art, in the same style as R19's valley map. It shows:
+
+- the **twelve buildings** (`BUILD`: Crypt, Forge, Ossuary, Altar, Charnel Yard, Library, Embalmery, Bell Tower,
+  Apothecary, War table, Temple, Bone Workshop) and the **market square** as places, laid out on fixed coordinates (`TOWN_PLAN`), each drawn as a small shape whose
+  size grows with its level (an outline at level 0 to show where it would stand);
+- the **Pit** as a ring and the **crypt entrance** as a stair, each opening its card;
+- damage: a building that lost its perk in last night's siege (`r.burnt`) smokes until dawn, and an unpaid building
+  (`S.unpaid`) is drawn grey;
+- people: apprentices at the Library, the ally (R36) at the gate, the Reserve in the Yard (dots, at most 12).
+
+```
+                N gate
+    ┌────────────┴────────────┐
+    │ Bell Tower ▲   Temple ✝ │
+    │ War table ⚑    Altar ◇  │
+    │ Yard ▣  Market ◎  Pit ○ │
+    │ Library ▤     Forge ⚒   │
+    │ Apothecary ⚗  Crypt ↧   │
+    │ Embalmery ▥ Ossuary ☗   │
+    │       Workshop ⚙        │
+    └────────────┬────────────┘
+              river gate
+```
+
+### 3.2 How it works
+
+- Tap or click a place to open its **card**, the same card `buildHTML` draws today, in a side panel (a sheet from the
+  bottom on phones).
+- Keyboard: Tab moves through the places in reading order, and Enter opens one. Every place has an `aria-label` with its
+  name, level and state ("Crypt, level 2, a raid due tomorrow").
+- **Phones** (under 600 px): the plan becomes a horizontally scrolling strip of places in the same order, with the cards
+  below.
+- A **list view** toggle keeps today's list for players who prefer it (remembered in `VIEW`).
+- Badges on places: something to do (a ready commission at the market, a ripe garden, the Pit's bout open, a contract
+  due).
 
 ## 4. The Codex by question
 
-Keep every page, and add a front page of eight questions with paths through the pages: *How do I get stronger? Where do
-bodies come from? What do I spend this on? (each currency) Why did I lose? What happens tonight? What should I do next?
-How does my army grow? What are the endings?*
+Every page stays. A **front page** of eight questions gets a path through the pages for each:
+
+| Question | Path (pages, in order) |
+|---|---|
+| *How do I get stronger?* | Levels and stats → Skills and runes → Gear, sets and the Heartforge → The army's growth → Research |
+| *Where do bodies come from?* | Raising → Corpse conditions → The Embalmery → The garden → Villages → The map's sites → The Pit's bodies |
+| *What do I spend this on?* | The Purse (R33) → one section per currency |
+| *Why did I lose?* | Why I lost (R15) → Boss kits → Foe kits → The tether → Shattering |
+| *What happens tonight?* | The dawn (R32) → Raids → Sieges → The crypt → Expeditions |
+| *What should I do next?* | The road ahead (R38) → The Board → Goals |
+| *How does my army grow?* | Roles → Evolution and marks → Traits and compounds → Bloodlines → A minion's story |
+| *What are the endings?* | The abbey → The endings → New Game+ and ascension |
+
+Each path is data (`CX_PATHS`), and each step is a link to an existing page anchor. A test checks every link.
 
 ## 5. One vocabulary
 
-A glossary table (`TERMS`) of each game noun with its one English name and its one Turkish name. A test checks that UI
-strings use the glossary terms (no "bench" where the noun is Reserve). Rename in place where needed; old saves are
-unaffected (ids don't change).
+### 5.1 `TERMS`
+
+A glossary table in `game-data.js`: `TERMS = {id: {en, tr, wrong:[...]}}`, one row per game noun. A first cut, from the
+audit:
+
+| id | English | Wrong forms in UI strings today |
+|---|---|---|
+| reserve | the Reserve | bench, benched, on the bench |
+| wartable | the War table | War Room |
+| heartforge | the Heartforge | Forge tab |
+| yard | the Charnel Yard | Yard (alone is fine after the first mention) |
+| contract | a contract | (new, R32) |
+| purse | the Purse | (new, R33) |
+| shaping | Shaping | (new, R35) |
+| essence | Soul Essence | essence (alone) |
+
+### 5.2 The glossary test
+
+A test scans every user-visible string (the `t:`, `d:`, `name:`, `desc:` fields, Codex text and tips) for each row's
+`wrong` forms and fails on any hit outside a code comment. Renames happen in place. Ids never change, so old saves are
+unaffected. `tr.js` uses the row's `tr` for each term, so Turkish stays consistent too.
 
 ## 6. Code shape
 
-UI modules by home: `ui-valley.js`, `ui-army.js`, `ui-town.js`, `ui-hero.js`, `ui-ledger.js` (moving code out of
-`ui-codex.js`, `ui-panels.js` and the others), with the build order updated. No behavior change, so tests and bots are
-the check.
+### 6.1 Modules by home
+
+| New file | Takes from |
+|---|---|
+| `ui-valley.js` | the Gates part of `ui-screens.js`, `ui-map.js`, `towerHTML`, `riftHTML`, `trialHTML` (from `ui-rival-trials.js`), `raidHTML` |
+| `ui-army.js` | `armyTabHTML` and its helpers from `ui-panels.js`; `wsHTML` from `ui-codex.js`; the charm bench; the garden card |
+| `ui-town.js` | `buildHTML` and the building cards from `ui-panels.js`; `marketHTML`; the Board and the dawn page (R32); the town map |
+| `ui-hero.js` | `skillsHTML`, `bagHTML`, `loadoutHTML`, `scarsHTML`, the Heartforge, brewing, forms, the Purse (R33) |
+| `ui-ledger.js` | `codexHTML` and the Codex pages (from `ui-codex.js`), `loreHTML`, `memorialHTML`, `recordsHTML`, `histHTML`, `titlesHTML` |
+
+`ui-screens.js` keeps the battle, raise, defeat and siege screens and the home shell. `ui-panels.js` keeps the rail.
+The build order in `tools/build.js` is updated, and `build.js --check` fails on a function defined twice.
+
+### 6.2 The heavy pages
+
+| Page | Today (perf.js) | Change | Target |
+|---|---|---|---|
+| Gear (bag) | 415 KB, 7.3 ms | the bag pages at 40 items, with a filter that remembers its setting | under 150 KB, 4 ms |
+| Bestiary | 276 KB, 3.8 ms | entries fold to one line until opened | under 120 KB |
+| Collection | 166 KB, 7.8 ms | titles grouped by category, closed categories show counts only | under 80 KB, 4 ms |
+
+No behavior change. The tests and the bots are the check.
 
 ## 7. The recurring bug hunt
 
-Make the Dec 3 hunt (PR #65) a tool: `tools/hunt.js` runs the real-browser random-click fuzzer on two bot saves (day 26,
-day 101) at 1280 and 390 px, the leftover-English and "undefined/NaN" scan in both languages, and writes a report. Run it
-at the end of every round from now on (documented in claude.md).
+The Dec 3 hunt (PR #65) becomes a tool, `tools/hunt.js`:
 
-## 8. Tests
+1. It builds `index.html` and loads two bot saves from `tests/fixtures/saves/` (day 26 and day 101, made by the bot with
+   `"saveAt":[26,101]`).
+2. It runs the real-browser random-click fuzzer (Playwright, the pre-installed Chromium) for N clicks (default 2,000) on
+   each save at **1280 px and 390 px**, in **English and Turkish**.
+3. After each click, it scans the page for "undefined", "NaN", "[object", leftover English in Turkish mode (words not in
+   `tr.js`'s allow list), and console errors.
+4. It writes `hunt-report.md`: each finding with the click path that led to it and a screenshot at 1x.
 
-`ui-shape`: every old tab's panel is reachable from a home; the town map opens every building card; Codex question paths
-link to existing pages; the glossary test; mobile-check (R18's tool) passes at 360 px for every home.
+`claude.md` gets a line: run `node tools/hunt.js` at the end of every round, and fix or list what it finds in the PR.
+
+## 8. Tests (`tests/groups/98-ui-shape.js`)
+
+1. Every old tab's panel is reachable from a home in at most two clicks (a list of today's panel functions, each mapped
+   to its home and sub-tab).
+2. The town map opens every building card, the Pit and the crypt, by click and by keyboard.
+3. Every `CX_PATHS` link points at an existing Codex anchor.
+4. The glossary test (5.2).
+5. `tools/mobile-check.js` (R18) passes at 360 px for every home and sub-tab.
+6. The heavy pages are under their targets on the test's rich state (6.2).
+7. The number keys: 1-5 pick homes, and Shift+digits pick sub-tabs.
 
 ## 9. Bot and balance
 
-No rule change. Bots must match R39's numbers exactly.
+No rule change. The bots must match R39's numbers **exactly**: same seeds, same results. Any difference is a bug in the
+move.
 
-## 10. PR split
+## 10. Acceptance
 
-- **PR A**: the five homes, moving panels, the code split, the glossary.
-- **PR B**: the town map, the Codex by question, the hunt tool.
+- [ ] Five top tabs, and every panel in at most two clicks.
+- [ ] The town map on desktop and as a strip on phones.
+- [ ] No "bench" or "War Room" in any user-visible string.
+- [ ] `ui-codex.js` holds only the Codex.
+- [ ] `tools/hunt.js` runs and its report is in the PR.
+
+## 11. PR split
+
+- **PR A**: the five homes, moving panels, the code split, the glossary and its test, the heavy pages.
+- **PR B**: the town map, the Codex by question, the hunt tool and its fixture saves.

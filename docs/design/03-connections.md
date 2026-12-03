@@ -315,6 +315,15 @@ each Phase 6 round (the script is in the R32 spec's appendix).
 7. **Strong players still win rooms in one action** at late siege tiers, the Purge and the crypt. R31 tuned the numbers,
    but its notes say the late tiers need rules a one-action wave can't skip.
 
+**Checked against the code (2026-12-03, second pass).** Three readings above needed care:
+
+- The Pit's one "touch" is real but small. It calls `stand()` once (`PIT_VIL`: the first fair win over three village
+  champions, +5 standing). The count needs two names to score a link, so it misses this. R34 builds on it rather than
+  starting from zero.
+- Bloodlines' 0 is literal: `lineAdd` is called from `memorialize` and `retire`, and `m.lin` is read only inside the
+  module's own hooks. R35 gives it six readers.
+- A crypt post can't earn kills (`mKill` checks `S.army`), so the crypt also never feeds name lines. R35 fixes it.
+
 ### New gaps (G40-G50): connections and polish
 
 - **G40. Spokes that don't touch.** The Pit, the crypt, apprentices, the garden, bloodlines and nemeses never read each
