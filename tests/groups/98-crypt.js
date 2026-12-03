@@ -58,6 +58,13 @@ test('The save keeps and cleans the crypt; the Army tab shows it; the Codex page
   for(const x of ['The crypt beneath','Narrow stair','Pit of spikes','Grave robbers','Delver heroes','Tomb robbers come for your crypt tonight.','Stand watch (a watch)','Dungeon Keeper','Repel a party of delver heroes.','Grave robbers came in the night and were repelled: +50 gold.','Narrow stair: 3 intruders enter, and no one stands here.','The night, room by room']) ok(tr(x)!==x,'Turkish: '+x);
   invariants('crypt ui');
 });
+test('A post survives the siege wall and a reload; it is left behind for the army or an apprentice',()=>{   /* R31: the fuzz found a walled minion losing its post on reload */
+  if(!open()) return ok(true); const m=res(); S.crypt={rooms:[{t:'hall',tr:[]},{t:'treasure',tr:[]}],share:.1,next:S.day+9}; m.post=0;
+  S.reserve=S.reserve.filter(x=>x!==m); m.wall=true; S.army.push(m);   // beginSiege puts the wall into the army
+  const j=normalizeSave(JSON.parse(JSON.stringify(S))); eq(j.army.find(x=>x.uid===m.uid).post,0,'kept on the wall');
+  S.army=S.army.filter(x=>x!==m); delete m.wall; S.reserve.push(m); S.army=S.army.slice(0,Math.max(0,slots()-1)); syncArmy();
+  ok(toArmy(m.uid),'called up'); ok(m.post==null,'the army leaves its post');
+});
 test('Off: no crypt, no raids',()=>{
   if(!open()) return ok(true); crSt().next=S.day; CRYPT_ON=false; try{ ok(!cryptOpen()); eq(cryptNight(),null); ui.tab='army'; ok(!renderAll('off').includes('The crypt beneath')); } finally { CRYPT_ON=true; }
 });
