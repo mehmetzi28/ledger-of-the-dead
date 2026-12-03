@@ -21,16 +21,16 @@ const RIVAL_TAUNT={   // what they say into the Ledger: after a theft, the dawn 
   warn:['Tomorrow, then. Bring the dead you still have.','I have set a place for you. Do not keep me waiting.','Come and see what your stolen dead have learned.'],
   beaten:['You bleed ink like the rest of us. I will remember where.','A win. Write it small. The book has many pages left.','I am not finished. Neither is my ledger.'],
   won:[RIVAL_LINES.win,'Get up. I want you whole when I come for the rest.','Your dead looked at me before they looked at you. Remember that.']};
-const rivalTaunt=(k,salt)=>{ const L=RIVAL_TAUNT[k]; return rv().name+': "'+L[dayHash(S.day,salt,rv().enc,k.length,41)%L.length]+'"'; };   // a day hash, not Math.random: the bots' dice stay where they were
+const rivalTaunt=(k,salt)=>{ if(succLive()&&(k==='warn'||k==='beaten')){ const t=succTaunt(k); if(t) return t; } const L=RIVAL_TAUNT[k]; return rv().name+': "'+L[dayHash(S.day,salt,rv().enc,k.length,41)%L.length]+'"'; };   // a day hash, not Math.random: the bots' dice stay where they were
 function rivalWant(){   // the role your army leans on: the most minions, then the most levels between them; null with no army
   const n={}; for(const m of S.army||[]) if(ROLES[m.role]) n[m.role]=(n[m.role]||0)+1000+(m.lvl||0);
   let best=null; for(const k in n) if(!best||n[k]>n[best]) best=k; return best;
 }
 const arcDef=()=>({ch:1,op:{},wg:null,ww:0,wl:0,rs:0,rw:0,f:0,sw:0,gu:0,gr:0,rd:0,pick:0,end:null,ed:0});   // the rival's war (game-rival-arc.js)
 const rivalDef=()=>({name:'',met:0,enc:0,wins:0,losses:0,thefts:0,page:-1,step:0,next:0,gi:-1,warned:0,done:0,steal:0,stash:[],arc:arcDef()});
-const rv=()=>{ if(!S.rival) S.rival=rivalDef(); return S.rival; };
+const rv=()=>{ if(!S.rival) S.rival=rivalDef(); const s=S.rival.succ; return s&&SUCC_ON&&s.met&&!s.gone?s:S.rival; };   /* the Successor's record while they are here (game-after.js) */
 const distinctClears=()=>Object.keys((S.ti&&S.ti.clr)||{}).filter(k=>S.ti.clr[k]).length;
-let rivalOpen=()=>!!S&&!!S.player&&!(S.rival&&S.rival.arc&&S.rival.arc.end)&&(distinctClears()>=RIVAL_AT||(!!(S.rival&&S.rival.met)&&distinctClears()>=3));   /* an ended or spared rival steals no more (game-rival-arc.js) */   // let: the balance bot switches the rival off with "off":["rival"]
+let rivalOpen=()=>!!S&&!!S.player&&(succLive()||!(S.rival&&S.rival.arc&&S.rival.arc.end)&&(distinctClears()>=rivalAt()||(!!(S.rival&&S.rival.met)&&distinctClears()>=3)));   /* the Successor; Early Rival (game-after.js) */   /* an ended or spared rival steals no more (game-rival-arc.js) */   // let: the balance bot switches the rival off with "off":["rival"]
 function dayHash(){ let a=0x9e3779b9; for(const x of arguments){ a=Math.imul(a^(x|0),2654435761)>>>0; a^=a>>>15; } a=Math.imul(a,2246822519)>>>0; return (a^(a>>>13))>>>0; }
 const rivalGap=salt=>RIVAL_GAP[0]+dayHash(S.day,salt,T_('rivalWins'),S.ngp||0,11)%(RIVAL_GAP[1]-RIVAL_GAP[0]+1);
 const theftGap=()=>(RIVAL_THEFT[0]+dayHash(S.day,T_('rivalThefts'),S.ngp||0,23)%(RIVAL_THEFT[1]-RIVAL_THEFT[0]+1))*(hasInsc('rival')?2:1)*spyK();   /* Of the Rival; the Spy Network (game-town2.js) */
@@ -40,10 +40,10 @@ function rivalMeet(r){   // the third distinct clear: a name (once per save), a 
   if(!g.name) g.name=RIVAL_NAMES[dayHash(S.day,S.ngp||0,T_('clrN0'),5)%RIVAL_NAMES.length];
   g.met=S.day; const m='A rival necromancer, '+g.name+', has opened a ledger of their own. They will take bodies from your gates, and some days they will wait for you in one.';
   if(r&&r.events) r.events.push({m,c:'bad'}); else notify(m,'bad');
-  unlockStory('rival0',r&&r.events?r:null); rivalTick(); return true;
+  unlockStory('rival0',r&&r.events?r:null); if(erOn()&&arc().ch<2) arcOpen(2,r&&r.events?r:null);   /* Early Rival starts at chapter 2 (game-after.js) */ rivalTick(); return true;
 }
 function rivalTick(){   // dawn, load and every clear: the theft and challenge schedule, and the warning the dawn before
-  if(!S||!S.player||!rivalOpen()) return; const g=rv(); if(!g.name||!g.met){ rivalMeet(); return; }
+  if(S&&S.player) succTick();   /* the Successor arrives (game-after.js) */ if(!S||!S.player||!rivalOpen()) return; const g=rv(); if(!g.name||!g.met){ rivalMeet(); return; }
   if(!g.next||g.next<S.day||(g.done&&g.done>=g.next)){ g.next=S.day+rivalGap(1); g.gi=-1; g.warned=0; }   // first schedule, or a challenge missed or fought
   if(!g.steal) g.steal=Math.max(S.day+theftGap(),g.next-1);   // the first theft waits for the first challenge's warning: they show their face before they steal
   if(S.day>=g.next-1&&g.gi<0){ const gs=rivalGates(); if(gs.length) g.gi=gs[dayHash(g.next,S.ngp||0,g.enc,7)%gs.length]; }
@@ -53,17 +53,17 @@ function rivalTick(){   // dawn, load and every clear: the theft and challenge s
 const rivalToday=()=>!!S&&rivalOpen()&&!!rv().name&&rv().next===S.day&&rv().gi>=0&&rv().done!==S.day&&!!(S.ti&&S.ti.clr&&S.ti.clr[rv().gi]);
 const rivalWarned=()=>rivalToday()||(!!S&&rivalOpen()&&!!rv().name&&rv().gi>=0&&S.day===rv().next-1);
 const rivalHere=di=>{ const r=S.run; return !!r&&!r.tw&&!r.rift&&!r.siege&&!r.trial&&rivalToday()&&rv().gi===di; };
-const rivalFollowers=()=>Math.min(RIVAL_FOLLOW[1],RIVAL_FOLLOW[0]+Math.floor(rv().step/2));
+const rivalFollowers=()=>Math.min(RIVAL_FOLLOW[1],RIVAL_FOLLOW[0]+Math.floor(rv().step/2))-(succLive()?1:0);   /* the Successor: a follower fewer */
 function makeRival(di,lvl){
   const g=rv(), sg=Math.max(di,topGate()), L=Math.max(lvl+2,S.player.lvl+RIVAL_LV), st=mobStats(sg,L,1,1,true,false);
   const grow=(1+SB_GROW*Math.max(0,S.player.lvl-SAFE[sg]))*(1+RIVAL_STEP*g.step);   // a necromancer past the gates, and every win, make them grow
   const e={id:'e'+(++S.uid),name:g.name,base:RIVAL_KIND,role:'reaper',rankI:sg,lvl:L,hf:1,af:1,boss:true,elite:false,rival:true,dead:false,maxHp:1,hp:1,atk:1};
-  e.maxHp=e.hp=Math.round(st.hp*RIVAL_HP*grow); e.atk=Math.max(1,Math.round(st.atk*RIVAL_ATK*(1+RIVAL_STEP*g.step)));
+  e.maxHp=e.hp=Math.round(st.hp*RIVAL_HP*grow*succK()); e.atk=Math.max(1,Math.round(st.atk*RIVAL_ATK*(1+RIVAL_STEP*g.step)*succK()));   /* the Successor is weaker (game-after.js) */
   giveAbility(e,RIVAL_ABIL); const rk=rivalKitMove(); if(rk) giveKit(e,[RIVAL_ABIL,RIVAL_MOVE[rk]]); return e;   /* the bodies they stole shape their kit (game-boss-kits.js) */
 }
 function rivalRoom(list,di,lvl){   // the boss room on a challenge day: the rival and raised followers of kinds you have met in this gate
   const g=rv(), riv=makeRival(di,lvl); list.push(riv); rivalFollowersAdd(list,di,riv);
-  g.done=S.day; S.run.rival=true; tally('rivalMet');
+  g.done=S.day; S.run.rival=true; tally('rivalMet'); if(succLive()) tally('succMetN');
 }
 function rivalFollowersAdd(list,di,riv){   // their stolen bodies first (this gate's, newest), then raised kinds you have met in this gate
   const g=rv(), D=DUNGEONS[di], sg=Math.max(di,topGate());
@@ -79,6 +79,7 @@ function rivalFollowersAdd(list,di,riv){   // their stolen bodies first (this ga
     const s=mobStats(sg,riv.lvl,t[2],t[3],false,false);
     list.push({id:'e'+(++S.uid),name:t[0],base:t[0],role:t[1],rankI:di,lvl:riv.lvl,hf:t[2],af:t[3],boss:false,elite:false,follower:true,maxHp:s.hp,hp:s.hp,atk:s.atk,dead:false});
   }
+  rcFollowers(list,di,riv);   /* an arch-nemesis they recruited (game-after.js) */
 }
 function rivalLegend(){ const rows=tableFor(topGate(),'reaper',true,false).filter(x=>ITEM[x.id].tier===4&&!ITEM[x.id].uq); return rows.length?pickNorm(rows):pick(Object.values(ITEM).filter(d=>!d.uq&&!d.tower&&d.tier===4&&d.set!==ABBEY)).id; }
 function rivalBeaten(e,r){   // the rival falls: a legendary, the gold (in killLoot), the page back, and the next challenge pushed back
@@ -87,9 +88,10 @@ function rivalBeaten(e,r){   // the rival falls: a legendary, the gold (in killL
   if(g.page>=0){ const P0=LORE_PAGES[g.page]; r.rivalPage=g.page; g.page=-1; log(g.name+' drops the page they took: "'+(P0?P0.t:'')+'". It is yours again.','ok'); }
   g.next=S.day+rivalGap(2)+RIVAL_PUSH; g.gi=-1; g.warned=0;
   moment(g.name+' retreats','gold'); log(g.name+' retreats into the dark, and the Ledger writes the win in red.','story'); log(rivalTaunt('beaten',g.wins),'boss');
+  rcBeaten(r); if(succLive()){ tally('succWins'); succLeave(r); }   /* their recruit falls; the Successor's third loss (game-after.js) */
 }
 function rivalLost(r){   // you fell or fled with the rival standing: a page is borrowed (never deleted), or a little gold
-  const g=rv(), di=r.di; g.losses++; g.enc++; tally('rivalLosses');
+  const g=rv(), di=r.di; g.losses++; g.enc++; tally('rivalLosses'); if(succLive()) tally('succLosses');
   g.next=S.day+rivalGap(3); g.gi=-1; g.warned=0;
   let m;
   if((S.pages||0)>0&&g.page<0){ g.page=dayHash(S.day,g.losses,S.pages,9)%S.pages; m=g.name+' takes a torn page from your Ledger: "'+LORE_PAGES[g.page].t+'". Beat them to get it back.'; }
@@ -120,9 +122,9 @@ function rivalFix(g){   // normalizeSave
   const mob=b=>{ for(const D of DUNGEONS){ const m=D.mobs.find(x=>x[0]===b); if(m) return m; } return null; };
   out.stash=(Array.isArray(o.stash)?o.stash:[]).filter(b=>b&&typeof b==='object'&&mob(b.base)).map(b=>{ const m=mob(b.base), x={base:m[0],name:typeof b.name==='string'&&b.name?b.name.slice(0,60):m[0],role:m[1],rankI:RK[n(b.rankI,-1)]?n(b.rankI,0):0,hf:m[2],af:m[3],elite:!!b.elite,di:0,day:Math.max(0,n(b.day,0))};
     x.di=RK[n(b.di,-1)]?n(b.di,0):x.rankI; if(typeof b.mine==='string'&&b.mine) x.mine=cleanNick(b.mine); const a=Array.isArray(b.aff)?b.aff.filter(k=>AFFIX[k]):[]; if(a.length) x.aff=a; if(CORPSE_CONDS[b.cd]) x.cd=b.cd; return x; }).slice(-RIVAL_STASH);
-  out.arc=arcFix(o.arc,out); g.rival=out;
+  out.arc=arcFix(o.arc,out); if(o.succ){ const s=succFix(o.succ,g); if(s) out.succ=s; } else if(out.arc.end==='ended'&&out.arc.ed) out.succ=succNew(out.arc.ed);   /* the Successor (game-after.js) */ g.rival=out;
 }
-const rivalNgp=o=>Object.assign(rivalDef(),o?{name:o.name,met:o.met,enc:o.enc,wins:o.wins,losses:o.losses,thefts:o.thefts,page:o.page}:{},o&&o.arc&&o.arc.end?{arc:Object.assign(arcDef(),{ch:5,end:o.arc.end,ed:o.arc.ed})}:{});   // New Game+: the name and record stay; an ended or spared rival stays so   // New Game+: the name and record stay
+const rivalNgp=o=>rivalNgpSucc(o)||Object.assign(rivalDef(),o?{name:o.name,met:o.met,enc:o.enc,wins:o.wins,losses:o.losses,thefts:o.thefts,page:o.page}:{},o&&o.arc&&o.arc.end?{arc:Object.assign(arcDef(),{ch:5,end:o.arc.end,ed:o.arc.ed})}:{});   // New Game+: the name and record stay; an ended or spared rival stays so   // New Game+: the name and record stay
 // Gold and bone dust worth about one clear of a gate (the siege's yardstick: about 20 kills of coin at the gate's level).
 const clearGold=di=>Math.round(20*(1+(RK[di].lv+1)*.5)*(1+di*.5)*ngpReward());
 const clearDust=di=>Math.round((6+Math.floor(S.player.lvl/4))*(1+BOUNTY_GATE*di));

@@ -339,7 +339,10 @@ each Phase 6 round (the script is in the R32 spec's appendix).
   of notices. (Town, villages, apprentices, calendar.) R32. **Closed** by R32 (#70): one Board over the five sources plus
   the Inquisition's siege contracts, one dawn page that collects every dawn notice, and a week strip.
 - **G43. Rival hooks lost after the war.** The rival's end cut its stash, recruiting, Early Rival and the expedition
-  target. (Rival, nemeses, expeditions, ascension, villages.) R36.
+  target. (Rival, nemeses, expeditions, ascension, villages.) R36. **Closed** by R36 (#75): after *End them* a Successor
+  keeps chapter 1 (thefts and challenges) alive until beaten three times; after *Spare them* the ally works from the day
+  they kneel. Arch-nemeses join the rival or the Successor and the ally hunts them; expeditions gain the thieves' cache and
+  the ally's camp; Early Rival is back in ascension; with no rival left a turncoat apprentice goes to the Inquisition.
 - **G44. Dead-end loot again.** Abyssal trophies, delver gear and the tournament's heartforged line were cut. (Loot,
   Tower, crypt, Pit.) R33, R37. **Partly closed** by R33 (#71): abyssal trophies forge abyssal lines, delver seals forge
   Delver pieces, and a tournament win adds a heartforged line.

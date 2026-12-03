@@ -3062,7 +3062,7 @@ const trophyKey=e=>e.boss?'b:'+e.base:(e.tw?'t:':'')+e.base;
 function killLoot(e,r){   // called once per kill, from checkDeaths
   hfKill(e); townKill(e); if(e.secret) rsGain(RS_SRC.secret,'a secret master');   /* research (game-research.js) */   /* Hungry Page (game-forge.js), Grave Altar (game-town2.js) */
   const cursed=runMod()?MOD_GOLD:1;
-  const coin=Math.max(1,Math.round((1+softLv(e.lvl)*.5)*(1+e.rankI*.5)*(e.boss?5:1)*(e.secret?SB_REWARD:1)*(e.rival?RIVAL_GOLD:1)*(e.elite?2:1)*rnd(.7,1.3)*ngpReward()*cursed*heatK('gold')*(r.rift?riftRew():rbGoldOut())*(roomKind()==='elite'?ELITE_GOLD:1)*(1+xb('goldp')/100)*((e.boss||e.elite)&&hasMod('robber','a')?POCKETS:1)));   // Deep Pockets: elites and bosses
+  const coin=Math.max(1,Math.round((1+softLv(e.lvl)*.5)*(1+e.rankI*.5)*(e.boss?5:1)*(e.secret?SB_REWARD:1)*(e.rival?RIVAL_GOLD*erGold():1)*(e.elite?2:1)*rnd(.7,1.3)*ngpReward()*cursed*heatK('gold')*(r.rift?riftRew():rbGoldOut())*(roomKind()==='elite'?ELITE_GOLD:1)*(1+xb('goldp')/100)*((e.boss||e.elite)&&hasMod('robber','a')?POCKETS:1)));   // Deep Pockets: elites and bosses
   r.gold=(r.gold||0)+coin;
   if(omen()==='boneharvest'&&!r.trial&&(e.boss||Math.random()<HARVEST_DUST)) r.bdust=(r.bdust||0)+(e.boss?HARVEST_DUST_BOSS:1);   // Bone Harvest: bone dust from the dead
   const key=trophyKey(e); if(!TROPHY[key]||e.stash) return;
@@ -5525,16 +5525,16 @@ const RIVAL_TAUNT={   // what they say into the Ledger: after a theft, the dawn 
   warn:['Tomorrow, then. Bring the dead you still have.','I have set a place for you. Do not keep me waiting.','Come and see what your stolen dead have learned.'],
   beaten:['You bleed ink like the rest of us. I will remember where.','A win. Write it small. The book has many pages left.','I am not finished. Neither is my ledger.'],
   won:[RIVAL_LINES.win,'Get up. I want you whole when I come for the rest.','Your dead looked at me before they looked at you. Remember that.']};
-const rivalTaunt=(k,salt)=>{ const L=RIVAL_TAUNT[k]; return rv().name+': "'+L[dayHash(S.day,salt,rv().enc,k.length,41)%L.length]+'"'; };   // a day hash, not Math.random: the bots' dice stay where they were
+const rivalTaunt=(k,salt)=>{ if(succLive()&&(k==='warn'||k==='beaten')){ const t=succTaunt(k); if(t) return t; } const L=RIVAL_TAUNT[k]; return rv().name+': "'+L[dayHash(S.day,salt,rv().enc,k.length,41)%L.length]+'"'; };   // a day hash, not Math.random: the bots' dice stay where they were
 function rivalWant(){   // the role your army leans on: the most minions, then the most levels between them; null with no army
   const n={}; for(const m of S.army||[]) if(ROLES[m.role]) n[m.role]=(n[m.role]||0)+1000+(m.lvl||0);
   let best=null; for(const k in n) if(!best||n[k]>n[best]) best=k; return best;
 }
 const arcDef=()=>({ch:1,op:{},wg:null,ww:0,wl:0,rs:0,rw:0,f:0,sw:0,gu:0,gr:0,rd:0,pick:0,end:null,ed:0});   // the rival's war (game-rival-arc.js)
 const rivalDef=()=>({name:'',met:0,enc:0,wins:0,losses:0,thefts:0,page:-1,step:0,next:0,gi:-1,warned:0,done:0,steal:0,stash:[],arc:arcDef()});
-const rv=()=>{ if(!S.rival) S.rival=rivalDef(); return S.rival; };
+const rv=()=>{ if(!S.rival) S.rival=rivalDef(); const s=S.rival.succ; return s&&SUCC_ON&&s.met&&!s.gone?s:S.rival; };   /* the Successor's record while they are here (game-after.js) */
 const distinctClears=()=>Object.keys((S.ti&&S.ti.clr)||{}).filter(k=>S.ti.clr[k]).length;
-let rivalOpen=()=>!!S&&!!S.player&&!(S.rival&&S.rival.arc&&S.rival.arc.end)&&(distinctClears()>=RIVAL_AT||(!!(S.rival&&S.rival.met)&&distinctClears()>=3));   /* an ended or spared rival steals no more (game-rival-arc.js) */   // let: the balance bot switches the rival off with "off":["rival"]
+let rivalOpen=()=>!!S&&!!S.player&&(succLive()||!(S.rival&&S.rival.arc&&S.rival.arc.end)&&(distinctClears()>=rivalAt()||(!!(S.rival&&S.rival.met)&&distinctClears()>=3)));   /* the Successor; Early Rival (game-after.js) */   /* an ended or spared rival steals no more (game-rival-arc.js) */   // let: the balance bot switches the rival off with "off":["rival"]
 function dayHash(){ let a=0x9e3779b9; for(const x of arguments){ a=Math.imul(a^(x|0),2654435761)>>>0; a^=a>>>15; } a=Math.imul(a,2246822519)>>>0; return (a^(a>>>13))>>>0; }
 const rivalGap=salt=>RIVAL_GAP[0]+dayHash(S.day,salt,T_('rivalWins'),S.ngp||0,11)%(RIVAL_GAP[1]-RIVAL_GAP[0]+1);
 const theftGap=()=>(RIVAL_THEFT[0]+dayHash(S.day,T_('rivalThefts'),S.ngp||0,23)%(RIVAL_THEFT[1]-RIVAL_THEFT[0]+1))*(hasInsc('rival')?2:1)*spyK();   /* Of the Rival; the Spy Network (game-town2.js) */
@@ -5544,10 +5544,10 @@ function rivalMeet(r){   // the third distinct clear: a name (once per save), a 
   if(!g.name) g.name=RIVAL_NAMES[dayHash(S.day,S.ngp||0,T_('clrN0'),5)%RIVAL_NAMES.length];
   g.met=S.day; const m='A rival necromancer, '+g.name+', has opened a ledger of their own. They will take bodies from your gates, and some days they will wait for you in one.';
   if(r&&r.events) r.events.push({m,c:'bad'}); else notify(m,'bad');
-  unlockStory('rival0',r&&r.events?r:null); rivalTick(); return true;
+  unlockStory('rival0',r&&r.events?r:null); if(erOn()&&arc().ch<2) arcOpen(2,r&&r.events?r:null);   /* Early Rival starts at chapter 2 (game-after.js) */ rivalTick(); return true;
 }
 function rivalTick(){   // dawn, load and every clear: the theft and challenge schedule, and the warning the dawn before
-  if(!S||!S.player||!rivalOpen()) return; const g=rv(); if(!g.name||!g.met){ rivalMeet(); return; }
+  if(S&&S.player) succTick();   /* the Successor arrives (game-after.js) */ if(!S||!S.player||!rivalOpen()) return; const g=rv(); if(!g.name||!g.met){ rivalMeet(); return; }
   if(!g.next||g.next<S.day||(g.done&&g.done>=g.next)){ g.next=S.day+rivalGap(1); g.gi=-1; g.warned=0; }   // first schedule, or a challenge missed or fought
   if(!g.steal) g.steal=Math.max(S.day+theftGap(),g.next-1);   // the first theft waits for the first challenge's warning: they show their face before they steal
   if(S.day>=g.next-1&&g.gi<0){ const gs=rivalGates(); if(gs.length) g.gi=gs[dayHash(g.next,S.ngp||0,g.enc,7)%gs.length]; }
@@ -5557,17 +5557,17 @@ function rivalTick(){   // dawn, load and every clear: the theft and challenge s
 const rivalToday=()=>!!S&&rivalOpen()&&!!rv().name&&rv().next===S.day&&rv().gi>=0&&rv().done!==S.day&&!!(S.ti&&S.ti.clr&&S.ti.clr[rv().gi]);
 const rivalWarned=()=>rivalToday()||(!!S&&rivalOpen()&&!!rv().name&&rv().gi>=0&&S.day===rv().next-1);
 const rivalHere=di=>{ const r=S.run; return !!r&&!r.tw&&!r.rift&&!r.siege&&!r.trial&&rivalToday()&&rv().gi===di; };
-const rivalFollowers=()=>Math.min(RIVAL_FOLLOW[1],RIVAL_FOLLOW[0]+Math.floor(rv().step/2));
+const rivalFollowers=()=>Math.min(RIVAL_FOLLOW[1],RIVAL_FOLLOW[0]+Math.floor(rv().step/2))-(succLive()?1:0);   /* the Successor: a follower fewer */
 function makeRival(di,lvl){
   const g=rv(), sg=Math.max(di,topGate()), L=Math.max(lvl+2,S.player.lvl+RIVAL_LV), st=mobStats(sg,L,1,1,true,false);
   const grow=(1+SB_GROW*Math.max(0,S.player.lvl-SAFE[sg]))*(1+RIVAL_STEP*g.step);   // a necromancer past the gates, and every win, make them grow
   const e={id:'e'+(++S.uid),name:g.name,base:RIVAL_KIND,role:'reaper',rankI:sg,lvl:L,hf:1,af:1,boss:true,elite:false,rival:true,dead:false,maxHp:1,hp:1,atk:1};
-  e.maxHp=e.hp=Math.round(st.hp*RIVAL_HP*grow); e.atk=Math.max(1,Math.round(st.atk*RIVAL_ATK*(1+RIVAL_STEP*g.step)));
+  e.maxHp=e.hp=Math.round(st.hp*RIVAL_HP*grow*succK()); e.atk=Math.max(1,Math.round(st.atk*RIVAL_ATK*(1+RIVAL_STEP*g.step)*succK()));   /* the Successor is weaker (game-after.js) */
   giveAbility(e,RIVAL_ABIL); const rk=rivalKitMove(); if(rk) giveKit(e,[RIVAL_ABIL,RIVAL_MOVE[rk]]); return e;   /* the bodies they stole shape their kit (game-boss-kits.js) */
 }
 function rivalRoom(list,di,lvl){   // the boss room on a challenge day: the rival and raised followers of kinds you have met in this gate
   const g=rv(), riv=makeRival(di,lvl); list.push(riv); rivalFollowersAdd(list,di,riv);
-  g.done=S.day; S.run.rival=true; tally('rivalMet');
+  g.done=S.day; S.run.rival=true; tally('rivalMet'); if(succLive()) tally('succMetN');
 }
 function rivalFollowersAdd(list,di,riv){   // their stolen bodies first (this gate's, newest), then raised kinds you have met in this gate
   const g=rv(), D=DUNGEONS[di], sg=Math.max(di,topGate());
@@ -5583,6 +5583,7 @@ function rivalFollowersAdd(list,di,riv){   // their stolen bodies first (this ga
     const s=mobStats(sg,riv.lvl,t[2],t[3],false,false);
     list.push({id:'e'+(++S.uid),name:t[0],base:t[0],role:t[1],rankI:di,lvl:riv.lvl,hf:t[2],af:t[3],boss:false,elite:false,follower:true,maxHp:s.hp,hp:s.hp,atk:s.atk,dead:false});
   }
+  rcFollowers(list,di,riv);   /* an arch-nemesis they recruited (game-after.js) */
 }
 function rivalLegend(){ const rows=tableFor(topGate(),'reaper',true,false).filter(x=>ITEM[x.id].tier===4&&!ITEM[x.id].uq); return rows.length?pickNorm(rows):pick(Object.values(ITEM).filter(d=>!d.uq&&!d.tower&&d.tier===4&&d.set!==ABBEY)).id; }
 function rivalBeaten(e,r){   // the rival falls: a legendary, the gold (in killLoot), the page back, and the next challenge pushed back
@@ -5591,9 +5592,10 @@ function rivalBeaten(e,r){   // the rival falls: a legendary, the gold (in killL
   if(g.page>=0){ const P0=LORE_PAGES[g.page]; r.rivalPage=g.page; g.page=-1; log(g.name+' drops the page they took: "'+(P0?P0.t:'')+'". It is yours again.','ok'); }
   g.next=S.day+rivalGap(2)+RIVAL_PUSH; g.gi=-1; g.warned=0;
   moment(g.name+' retreats','gold'); log(g.name+' retreats into the dark, and the Ledger writes the win in red.','story'); log(rivalTaunt('beaten',g.wins),'boss');
+  rcBeaten(r); if(succLive()){ tally('succWins'); succLeave(r); }   /* their recruit falls; the Successor's third loss (game-after.js) */
 }
 function rivalLost(r){   // you fell or fled with the rival standing: a page is borrowed (never deleted), or a little gold
-  const g=rv(), di=r.di; g.losses++; g.enc++; tally('rivalLosses');
+  const g=rv(), di=r.di; g.losses++; g.enc++; tally('rivalLosses'); if(succLive()) tally('succLosses');
   g.next=S.day+rivalGap(3); g.gi=-1; g.warned=0;
   let m;
   if((S.pages||0)>0&&g.page<0){ g.page=dayHash(S.day,g.losses,S.pages,9)%S.pages; m=g.name+' takes a torn page from your Ledger: "'+LORE_PAGES[g.page].t+'". Beat them to get it back.'; }
@@ -5624,9 +5626,9 @@ function rivalFix(g){   // normalizeSave
   const mob=b=>{ for(const D of DUNGEONS){ const m=D.mobs.find(x=>x[0]===b); if(m) return m; } return null; };
   out.stash=(Array.isArray(o.stash)?o.stash:[]).filter(b=>b&&typeof b==='object'&&mob(b.base)).map(b=>{ const m=mob(b.base), x={base:m[0],name:typeof b.name==='string'&&b.name?b.name.slice(0,60):m[0],role:m[1],rankI:RK[n(b.rankI,-1)]?n(b.rankI,0):0,hf:m[2],af:m[3],elite:!!b.elite,di:0,day:Math.max(0,n(b.day,0))};
     x.di=RK[n(b.di,-1)]?n(b.di,0):x.rankI; if(typeof b.mine==='string'&&b.mine) x.mine=cleanNick(b.mine); const a=Array.isArray(b.aff)?b.aff.filter(k=>AFFIX[k]):[]; if(a.length) x.aff=a; if(CORPSE_CONDS[b.cd]) x.cd=b.cd; return x; }).slice(-RIVAL_STASH);
-  out.arc=arcFix(o.arc,out); g.rival=out;
+  out.arc=arcFix(o.arc,out); if(o.succ){ const s=succFix(o.succ,g); if(s) out.succ=s; } else if(out.arc.end==='ended'&&out.arc.ed) out.succ=succNew(out.arc.ed);   /* the Successor (game-after.js) */ g.rival=out;
 }
-const rivalNgp=o=>Object.assign(rivalDef(),o?{name:o.name,met:o.met,enc:o.enc,wins:o.wins,losses:o.losses,thefts:o.thefts,page:o.page}:{},o&&o.arc&&o.arc.end?{arc:Object.assign(arcDef(),{ch:5,end:o.arc.end,ed:o.arc.ed})}:{});   // New Game+: the name and record stay; an ended or spared rival stays so   // New Game+: the name and record stay
+const rivalNgp=o=>rivalNgpSucc(o)||Object.assign(rivalDef(),o?{name:o.name,met:o.met,enc:o.enc,wins:o.wins,losses:o.losses,thefts:o.thefts,page:o.page}:{},o&&o.arc&&o.arc.end?{arc:Object.assign(arcDef(),{ch:5,end:o.arc.end,ed:o.arc.ed})}:{});   // New Game+: the name and record stay; an ended or spared rival stays so   // New Game+: the name and record stay
 // Gold and bone dust worth about one clear of a gate (the siege's yardstick: about 20 kills of coin at the gate's level).
 const clearGold=di=>Math.round(20*(1+(RK[di].lv+1)*.5)*(1+di*.5)*ngpReward());
 const clearDust=di=>Math.round((6+Math.floor(S.player.lvl/4))*(1+BOUNTY_GATE*di));
@@ -6657,8 +6659,8 @@ function upkeepLine(k){
 // squad presses on (spoils +50%, steps -5%), takes the risky path (no Approach, spoils doubled, a failed Fight costs the
 // weakest follower outright) or comes home at once. A night's odds are the old raid odds spread over three steps (each
 // step its cube root), then each step's cover and modifiers apply. x.t = {k, di, f, kind}; x.nights, x.night, x.sp, x.pick.
-const EXP_TARGETS=['gate','curse','band','hunt','scav'];
-const EXP_NAME={gate:'Gate',curse:'Cursed gate',band:'Tower band',hunt:'Hunt',scav:'Scavenge'};
+const EXP_TARGETS=['gate','curse','band','hunt','scav','cache','camp'];   /* cache, camp: R36 (game-after.js) */
+const EXP_NAME={gate:'Gate',curse:'Cursed gate',band:'Tower band',hunt:'Hunt',scav:'Scavenge',cache:'The thieves\' cache',camp:'The ally\'s camp'};
 const EXP_STEPS=['approach','fight','haul'], EXP_STEP_NAME={approach:'Approach',fight:'Fight',haul:'Haul'};
 const EXP_NO_VAN=.10, EXP_NO_FIGHT=.15, EXP_FIGHTER=.03, EXP_FIGHT_MAX=.09, EXP_TYPE=.03, EXP_BOND=.03, EXP_PRESS=.05, EXP_PRESS_PAY=.5,
   EXP_RISKY_PAY=1, EXP_CURSE=.05, EXP_CURSE_PAY=1.25, EXP_HUNT_KIT=.05, EXP_HUNT_TRO=3, EXP_HEART=.25, EXP_WARDEN=.2, EXP_WARDEN_HIT=.10,
@@ -6673,18 +6675,18 @@ function expEvent(x){   // something on the road (10% of nights that hold): a lo
   const won=Math.random()<.6; if(!won){ const fol=x.units.slice(1).filter(m=>!hasTrait(m,'gravebound')); if(fol.length&&Math.random()<RAID_LOSS){ const m=pick(fol); returnGear(m); memorialize(m,{raid:di}); x.units=x.units.filter(y=>y!==m); x.lostN=(x.lostN||0)+1; return {k,won,m:'Another keeper\'s squad on the same road. '+m.nick+' fell in the skirmish.'}; } }
   return {k,won,m:'Another keeper\'s squad on the same road. '+(won?'Your dead drove them off and took their share: spoils +50% tonight.':'They slipped away.')};
 }
-const expNights=(k,add)=>(k==='gate'||k==='curse'?[1,2]:k==='band'?[2]:[1]).map(n=>n+(add==null?pactWatch():add));   /* Short Nights: one night more (game-progression.js) */
+const expNights=(k,add)=>(k==='gate'||k==='curse'?[1,2]:k==='band'||k==='cache'?[2]:[1]).map(n=>n+(add==null?pactWatch():add));   /* Short Nights: one night more (game-progression.js) */
 const tDi=t=>t.k==='band'?5:t.di;   // the gate whose loot and resistances a target uses
 function expTargets(){   // what the War table offers today
   const out=[], G=raidGates(); G.forEach(di=>out.push({k:'gate',di}));
   const m=dayMod(); if(m&&m.id&&G.includes(m.gi)) out.push({k:'curse',di:m.gi});
   if(S.tower&&S.tower.best>=EXP_BAND_AT) out.push({k:'band',di:5,f:Math.max(10,Math.floor((S.tower.best-10)/10)*10)});
   G.forEach(di=>{ DUNGEONS[di].mobs.map(x=>x[0]).concat([DUNGEONS[di].boss[0]]).forEach(kind=>{ if(masteryOf(kind)) out.push({k:'hunt',di,kind}); }); });
-  out.push({k:'scav',di:G.length?G[G.length-1]:0}); return out;
+  out.push({k:'scav',di:G.length?G[G.length-1]:0}); afterTargets(out,G); return out;
 }
 const tKey=t=>t.k+':'+t.di+':'+(t.f||0)+':'+(t.kind||'');
 const tValid=t=>!!t&&EXP_TARGETS.includes(t.k)&&expTargets().some(x=>tKey(x)===tKey(t));
-function tName(t){ const D=DUNGEONS[t.di]; return t.k==='gate'?'the '+D.name:t.k==='curse'?'the cursed '+D.name:t.k==='band'?'Tower floors '+t.f+'-'+(t.f+9):t.k==='hunt'?'a hunt for '+(bossKind(t.kind)?t.kind:t.kind+'s')+' in the '+D.name:'a scavenge near the '+D.name; }
+function tName(t){ const D=DUNGEONS[t.di]; return t.k==='gate'?'the '+D.name:t.k==='curse'?'the cursed '+D.name:t.k==='band'?'Tower floors '+t.f+'-'+(t.f+9):t.k==='hunt'?'a hunt for '+(bossKind(t.kind)?t.kind:t.kind+'s')+' in the '+D.name:t.k==='cache'?'the thieves\' cache':t.k==='camp'?(S.ally?S.ally.name+'\'s camp':'the ally\'s camp'):'a scavenge near the '+D.name; }
 function bandThreat(f){ const lv=twLvl(f), a=towerStats(f,lv,1,1,false,false), b=towerStats(f+9-(f+9)%10||10,lv+2,1,1,true,false); return {hp:a.hp*13+b.hp*.5,atk:a.atk*3+b.atk*.3}; }
 function expBase(units,t){   // the old raid odds against the target
   if(t.k!=='band') return raidOdds(units,t.di);
@@ -6708,6 +6710,8 @@ function expSpoils(x,k){   // one night's take, times k
   if(t.k==='gate'){ sp.g=g0*k; gear(3); }
   else if(t.k==='curse'){ sp.g=g0*EXP_CURSE_PAY*k; gear(2); }
   else if(t.k==='band'){ sp.g=g0*.5*k; const ks=TW_MOBS.map(m=>'t:'+m[0]); for(let i=0;i<2;i++) tro(pick(ks),Math.round(k)); gear(1); if(Math.random()<EXP_WARDEN) tro('b:'+TW_BOSS[(t.f/10)%TW_BOSS.length],1); }
+  else if(t.k==='cache'){ sp.g=g0*.5*k; gear(1); }
+  else if(t.k==='camp'){ sp.g=g0*.25*k; }
   else if(t.k==='hunt'){ sp.g=g0*.25*k; if(bossKind(t.kind)){ if(Math.random()<EXP_HEART*k) tro('b:'+t.kind,1); } else tro(t.kind,Math.round(EXP_HUNT_TRO*k)); }
   else { sp.dust=Math.round(5*(di+1)*k); const ks=DUNGEONS[di].mobs.map(m=>m[0]); tro(pick(ks),Math.round(2*k)); }
   sp.g=Math.round(sp.g); return sp;
@@ -6718,6 +6722,7 @@ function expNight(x){   // dawn: resolve one night; returns the night's record
   const t=x.t, units=x.units, lead=units[0], o={pressed:x.pressed||0,risky:x.pick==='risky',odds:x.night>0?undefined:x.odds,bn:x.bn}, p=expOdds(units,t,o);
   const roll={}, lost=[]; let ok=true, saved=null;
   for(const s of EXP_STEPS){ if((s==='approach'&&o.risky)||(s==='fight'&&t.k==='scav')){ roll[s]=1; continue; } roll[s]=Math.random()<p[s]?1:0; if(s==='approach'&&!roll[s]){ ok=false; break; } if(s==='fight'&&!roll[s]){ ok=false; break; } }
+  if(t.k==='camp'){ for(const s of EXP_STEPS) roll[s]=1; ok=true; }   /* the ally's camp: a safe night (game-after.js) */
   if(roll.fight===0){   // a lost fight: followers may fall; the risky path takes the weakest outright
     const fol=units.slice(1).filter(m=>!hasTrait(m,'gravebound'));
     if(o.risky&&fol.length){ lost.push(fol.slice().sort((a,b)=>a.atk*a.maxHp-b.atk*b.maxHp)[0]); }
@@ -6741,7 +6746,7 @@ function expHome(x){   // bank the spoils and bring everyone back
   const won=nw>0; if(won){ tally('raidWins'); tally('exp_'+t.k); if(!x.lostN){ tally('expClean'); if((x.night||1)>=2) tally('expLong'); } if(di<=1&&t.k!=='scav') dread(DREAD_RAID); }
   const tro=Object.values(sp.tro||{}).reduce((a,b)=>a+b,0), got=[sp.g?'+'+sp.g+' gold':'',sp.dust?'+'+sp.dust+' bone dust':'',tro?tro+' troph'+(tro>1?'ies':'y'):'',items?items+' piece'+(items>1?'s':'')+' of gear':'',ore?ore+' ore':''].filter(Boolean).join(', ');
   let msg=x.units[0].nick+' is back from '+tName(t)+(won?': '+(got||'nothing worth carrying'):' with nothing')+(full?' ('+full+' left behind: your bag is full)':'')+'.';
-  msg+=homeLine(x.units.map(m=>placeMinion(m,Array.isArray(x.res)&&x.res.includes(m.uid)))); notify(msg,won?'ok':'bad');
+  msg+=afterHome(x);   /* the cache's bodies, the camp's trade (game-after.js) */ msg+=homeLine(x.units.map(m=>placeMinion(m,Array.isArray(x.res)&&x.res.includes(m.uid)))); notify(msg,won?'ok':'bad');
   const lostN=x.lostN||0; S.raidLog=[{day:S.day,di:t.di,won,nick:x.units[0].nick,lost:lostN,k:t.k,nights:x.night||1}].concat(S.raidLog||[]).slice(0,RAID_LOG);
   return {won,lost:lostN};
 }
@@ -6813,7 +6818,7 @@ function arcOpen(n,r){   // a chapter opens: the day, a passage and the rival's 
   unlockStory('rarc'+n,r&&r.events?r:null); return true;
 }
 function arcTick(r){   // dawn, after a challenge and after a siege: the next chapter, a lapsed wager, their siege's warning
-  if(!S||!rivalArcOn()||!rivalOpen()) return; const g=rv(); if(!g.name||!g.met) return; const a=arc();
+  if(!S||!rivalArcOn()||!rivalOpen()||succLive()) return;   /* the Successor keeps chapter 1 (game-after.js) */ const g=rv(); if(!g.name||!g.met) return; const a=arc();
   if(a.wg&&(a.wg.day<S.day||!wagerLive())) a.wg=null;
   if(a.ch<2&&a.f>=ARC_FIGHTS) arcOpen(2,r);
   if(a.ch===2&&S.day>=(a.op[2]||0)+ARC_SIEGE_DAYS&&T_('siegeWins')>a.sw&&siegeOpen()) arcOpen(3,r);
@@ -6949,13 +6954,13 @@ const RIVAL_UQ=['r1','r2','r3'];
 function arcEnd(k){   // after the duel: 'end' or 'spare'
   const a=arc(), g=rv(); if(!a.pick||a.end||S.mode!=='town'||(k!=='end'&&k!=='spare')) return false; a.pick=0; a.ed=S.day; if(g.thefts<ARC_CLEAN) tally('arcClean');
   if(k==='end'){ a.end='ended'; tally('rivalEnded'); const got=RIVAL_UQ.filter(id=>addItem(id,null)).map(id=>ITEM[id].name), back=g.stash.map(b=>bodyMinion(b).m.nick); g.stash=[];
-    notify('You end '+g.name+'. Their ledger is yours: '+got.join(', ')+'.'+(back.length?' '+back.length+' stolen bodies come home Reclaimed.':''),'ok'); unlockStory('rend'); }
+    notify('You end '+g.name+'. Their ledger is yours: '+got.join(', ')+'.'+(back.length?' '+back.length+' stolen bodies come home Reclaimed.':''),'ok'); unlockStory('rend'); g.succ=succNew(S.day);   /* someone will pick up the pages (game-after.js) */ }
   else { a.end='spared'; tally('rivalSpared'); S.ally=allyFix({name:g.name,ngp:S.ngp||0,week:0,aid:-1,stash:g.stash.slice()}); g.stash=[];
-    notify('You spare '+g.name+'. They close their ledger and kneel. In the next cycle they will stand with you.','ok'); unlockStory('rspare'); }
+    notify('You spare '+g.name+'. They close their ledger and kneel. '+(allyNow()?'From today they stand with you: a weekly body trade on the Gates tab, and the first wave of a siege once a cycle.':'In the next cycle they will stand with you.'),'ok'); unlockStory('rspare'); if(allyNow()) unlockStory('rally'); }
   checkTitles(); return true;
 }
 // ----- The ally (New Game+ after sparing): a weekly body trade, and the first siege of each cycle's first wave
-const allyOn=()=>!!S&&!!S.ally&&(S.ngp||0)>S.ally.ngp;
+const allyOn=()=>!!S&&!!S.ally&&((S.ngp||0)>S.ally.ngp||allyNow());   /* from the day they kneel (game-after.js) */
 function allyOffer(){ if(!allyOn()||S.ally.week===trialWeek()||!S.ally.stash.length) return null; return S.ally.stash[dayHash(trialWeek(),S.ngp||0,61)%S.ally.stash.length]; }
 const allyCan=m=>{ const b=allyOffer(); return !!b&&!!m&&(S.reserve||[]).includes(m)&&!m.lk&&!m.boss&&!m.tw&&!m.cons&&!!gateMob(m.kind||m.name)&&m.rankI===b.rankI; };
 function allyTrade(uid){ if(S.mode!=='town') return false; const m=(S.reserve||[]).find(x=>x.uid===uid), b=allyOffer(); if(!allyCan(m)) return false;
@@ -6982,7 +6987,7 @@ function arcGateHTML(){
   if(rgOpen()) h+='<div class="rival-line arc"><b>The Rival\'s Ledger</b> is open for '+(a.gu-S.day)+' more day'+(a.gu-S.day===1?'':'s')+': four rooms of the dead '+g.name+' took, '+(g.stash||[]).length+' of them yours once. Stolen bodies killed there rise '+ARC_RECL_RAISE+'% easier. <button class="btn small primary" data-a="rgate"'+(S.watches>0?'':' disabled')+'>Enter (1 watch)</button></div>';
   else if(a.ch===4&&a.gr) h+='<div class="rival-line arc">The Rival\'s Ledger is closed. It opens again in '+(a.gr-S.day)+' days.</div>';
   if(a.ch===5&&!a.end&&!a.pick) h+='<div class="rival-line arc"><b>The Reckoning.</b> '+(S.day>=a.rd?g.name+' waits with their whole book: every move their stolen roles give, and a last page at half HP. <button class="btn small primary" data-a="reck"'+(S.watches>0?'':' disabled')+'>Face them (1 watch)</button>':g.name+' will wait for you again in '+(a.rd-S.day)+((a.rd-S.day)===1?' day.':' days.'))+'</div>';
-  if(a.pick) h+='<div class="rival-line arc"><b>'+g.name+' kneels.</b> End them: their three uniques and every body they hold come to you. Spare them: they stand with you in the next cycle (a weekly body trade, the first wave of a siege). <button class="btn small warn" data-a="rend" data-k="end">End them</button><button class="btn small" data-a="rend" data-k="spare">Spare them</button></div>';
+  if(a.pick) h+='<div class="rival-line arc"><b>'+g.name+' kneels.</b> End them: their three uniques and every body they hold come to you. Spare them: they stand with you '+(allyNow()?'from today':'in the next cycle')+' (a weekly body trade, the first wave of a siege). <button class="btn small warn" data-a="rend" data-k="end">End them</button><button class="btn small" data-a="rend" data-k="spare">Spare them</button></div>';
   const b=allyOffer(); if(b){ const ok=(S.reserve||[]).filter(allyCan); h+='<div class="rival-line arc"><b>'+S.ally.name+' offers a trade:</b> their '+b.name+' ('+RANKS[b.rankI]+') for one of your Reserve of the same rank.'+(ok.length?'<div class="chips">'+ok.map(m=>'<button class="btn small" data-a="atrade" data-k="'+m.uid+'">'+m.nick+'</button>').join('')+'</div>':' <span class="dim">No Reserve minion of that rank.</span>')+'</div>'; }
   return h;
 }
@@ -7305,7 +7310,7 @@ const ascPicks=()=>ascNext()==='closed'?0:ascNext()==='kept'?2:1;   // the Quiet
 const carryN=()=>ascNext()==='closed'?2:1;   // the Quiet Valley's carry choice is free: two
 function ascOffer(){   // three rules not yet chosen (four when two are picked), fixed for the next level
   if(!ascPicks()) return [];
-  const L=ASC_IDS.filter(k=>!ascRules().includes(k)), out=[], n=ascLvl()+1;
+  const L=ASC_IDS.filter(k=>!ascRules().includes(k)&&!(k==='earlyrival'&&S&&S.ally)), out=[], n=ascLvl()+1;
   for(let i=0;i<ASC_OFFER+ascPicks()-1&&L.length;i++) out.push(L.splice(dayHash(n,ascRules().length,i,401)%L.length,1)[0]);
   return out;
 }
@@ -7765,7 +7770,7 @@ function nemMake(e,r,vs){
 function nemDawn(){   // the first dawn of each week: every nemesis grows a level and taunts you (closeDay)
   if(!S.nem||!S.nem.length||(S.day-1)%7!==0) return;
   for(const n of S.nem){ n.wk=(n.wk|0)+1; notify(n.name+' still walks the '+DUNGEONS[n.g].name+' with '+n.v[0].n+'\'s name on its tally. It grows stronger (Lv +'+nemUp(n)+').','bad'); }
-  nemWalk();   /* the walk toward town (game-spokes.js) */
+  nemWalk();   /* the walk toward town (game-spokes.js) */ rcDawn();   /* recruited by the rival, hunted by the ally (game-after.js) */
 }
 function nemDoor(r,out){   // rollDoors: the sigil door, once a run, in a gate a nemesis haunts
   nemLair(r);   /* out walking: its lair lies open (game-spokes.js) */ if(!nemOn(r)||r.nemU||!nemAt(r.di)||out.includes('boss')||out.includes('script')||out.includes('nem')) return out;
@@ -7801,7 +7806,7 @@ function nemFix(g){   // normalizeSave: S.nem only when the save has it
   const ok=n=>n&&typeof n==='object'&&typeof n.name==='string'&&DUNGEONS[n.g]&&typeof n.base==='string'&&DUNGEONS[n.g].mobs.some(m=>m[0]===n.base)&&Array.isArray(n.v)&&n.v.length;
   g.nem=Array.isArray(g.nem)?g.nem.filter(ok).slice(0,NEM_MAX).map(n=>{ const o={id:Math.floor(num(n.id,0)),name:cleanText(n.name).slice(0,40)||'Nameless',g:n.g,base:n.base,role:ROLES[n.role]?n.role:'striker',k:Math.max(1,Math.floor(num(n.k,1))),
     v:n.v.filter(v=>v&&typeof v.n==='string').slice(0,NEM_VMAX).map(v=>({n:cleanNick(v.n)||'Nameless',d:Math.max(1,Math.floor(num(v.d,1)))})),tr:TRAITS[n.tr]?n.tr:'',born:Math.max(1,Math.floor(num(n.born,1))),wk:Math.max(0,Math.floor(num(n.wk,0)))};
-    if(n.arch) o.arch=1; spkNemFix(n,o);   /* the walk (game-spokes.js) */ return keepOrder(n,o); }).filter(n=>n.v.length):[];
+    if(n.arch) o.arch=1; if(n.rc) o.rc=1; spkNemFix(n,o);   /* the walk (game-spokes.js) */ return keepOrder(n,o); }).filter(n=>n.v.length):[];
 }
 function keepOrder(src,o){ const out={}; for(const k of Object.keys(src)) if(k in o) out[k]=o[k]; for(const k of Object.keys(o)) if(!(k in out)) out[k]=o[k]; return out; }   // a repaired object keeps the save's key order
 // ===== R13 PR B: A LIVING VALLEY =====
@@ -7880,7 +7885,7 @@ function valleyEv(ev,ch){   // resolveEvent for the valley's events: {m,c}, or n
   if(id==='bell'&&ch==='silence'){ S.omenNext={day:S.day+1,id:null}; return {m:'You muffle the bell with mud. Tomorrow\'s sky will be still.',c:''}; }
   if(id==='statue'&&ch==='read'){ if(findPage('statue',r)) return {m:'You read the worn words, and under the bowl lies a torn page.',c:'ok'}; const xp=chainXp(); return {m:'The words are a prayer for the dead. You learn something from them (+'+xp+' XP).',c:'ok'}; }
   if(id==='statue'&&ch==='tears'){ if(S.belt.mp<beltMax()){ S.belt.mp++; return {m:'You bottle the black tears: a mana draught for your belt.',c:'ok'}; } const g=gold(.5); return {m:'Your belt is full. You sell the tears to the next dead man you meet: '+g+' gold.',c:'ok'}; }
-  if(id==='thief'&&ch==='duel'){ const d=chainHp(.2); tally('thiefDuels'); if(findPage('statue',r)) return {m:'You cut the agent down for '+d+' HP of your own and take back the stolen page.',c:'ok'}; const g=gold(1.2); return {m:'You cut the agent down for '+d+' HP of your own. The page burns, but their purse does not: '+g+' gold.',c:'ok'}; }
+  if(id==='thief'&&ch==='duel'){ const al=thiefAlly(r); if(al) return al;   /* the ally's courier (game-after.js) */ } if(id==='thief'&&ch==='duel'){ const d=chainHp(.2); tally('thiefDuels'); if(findPage('statue',r)) return {m:'You cut the agent down for '+d+' HP of your own and take back the stolen page.',c:'ok'}; const g=gold(1.2); return {m:'You cut the agent down for '+d+' HP of your own. The page burns, but their purse does not: '+g+' gold.',c:'ok'}; }
   if(id==='fever'&&ch==='throw'){ const m=weakMinion(); if(!m) return null; tally('fever');
     if(Math.random()<FEVER_LOSS){ if(consBreak(m,null)) return {m:m.nick+' comes apart in the fever pit. The Workshop can mend it.',c:'bad'}; returnGear(m); S.army=S.army.filter(x=>x!==m); memorialize(m,{g:r.di}); return {m:m.nick+' sinks into the fever pit and does not come back.',c:'bad'}; }
     const old=m.traits.length?m.traits[m.traits.length-1]:null, nt=rollTrait(m.traits.filter(t=>t!==old)); if(old) m.traits[m.traits.length-1]=nt; else m.traits.push(nt); syncMinion(m);
@@ -8021,7 +8026,7 @@ function siegeWaveList(r,lvl,di){   // spawnSiege: the wave for this tier and wa
   const list=toks.map(k=>siegeFoe2(road==='river'&&k!=='boss'&&!k.endsWith('*')&&k!=='reaper'?k+'*':k,lvl,di,t));
   const K=STIER_K[t-1]; if(K!==1) for(const e of list){ e.maxHp=e.hp=Math.max(1,Math.round(e.maxHp*K)); e.atk=Math.max(1,Math.round(e.atk*K)); }
   if(road==='river') list.filter(e=>e.boss).forEach(e=>{ e.abilT=(e.abilT||0)+1; });
-  spkSiegeWave(list,r,lvl,di);   /* the templars' report, a nemesis from the town's edge (game-spokes.js) */
+  spkSiegeWave(list,r,lvl,di);   /* the templars' report, a nemesis from the town's edge (game-spokes.js) */ apprInqWave(list,r,lvl);   /* an apprentice in the Inquisition's grey (game-after.js) */
   return list;
 }
 function siegeBegin2(r){   // beginSiege: tonight's tier, wall and burnt perk
@@ -9726,9 +9731,9 @@ function apprGuard(){   // playerFalls: in a siege, a Devoted apprentice takes t
   r.apGuard=1; S.player.hp=Math.max(1,Math.round(pMax()*APPR_DEV_HP)); apprLoy(a,-10); tally('apprGuarded'); log(a.n+' throws themselves between you and the blow. You stand at '+S.player.hp+' HP.','story'); return true;
 }
 function apprDefect(a){   // apprDawn: an Ambitious apprentice with little loyalty left may go over to the rival
-  if(!APPR_ON||a.t!=='ambitious'||a.loy>=APPR_DEFECT_LOY||!rivalOpen()||!(S.rival&&S.rival.met&&S.rival.name)) return false; if(Math.random()>=APPR_DEFECT) return false;
+  if(!APPR_ON||a.t!=='ambitious'||a.loy>=APPR_DEFECT_LOY) return false; if(!rivalOpen()) return apprInqDefect(a);   /* no rival left: the Inquisition (game-after.js) */ if(!(rv().met&&rv().name)) return false; if(Math.random()>=APPR_DEFECT) return false;
   const di=a.task&&a.task.k==='farm'?a.task.di:Math.max(0,...raidGates()), k=(a.army||[]).slice(0,2).map(m=>m.kind).filter(n=>DUNGEONS[di].mobs.some(x=>x[0]===n));
-  S.appr=apprL().filter(x=>x!==a); S.apprFoe={n:a.n,lvl:Math.max(1,a.lvl|0),di,k}; tally('apprDefected'); notify(a.n+' has gone over to '+S.rival.name+', and waits for you in the '+DUNGEONS[di].name+' with their dead.','bad'); return true;
+  S.appr=apprL().filter(x=>x!==a); S.apprFoe={n:a.n,lvl:Math.max(1,a.lvl|0),di,k}; tally('apprDefected'); notify(a.n+' has gone over to '+rv().name+', and waits for you in the '+DUNGEONS[di].name+' with their dead.','bad'); return true;
 }
 function turncoatRoom(list,di,room,lvl){   // buildRoom: the turncoat in the first room of their gate
   const F=S.apprFoe, r=S.run; if(!F||F.di!==di||room!==0||!r||r.trial||r.rift||r.sv||r.rg||r.rk||r.wk||r.tw) return;
@@ -9754,7 +9759,8 @@ const heirB=k=>(S&&S.heir&&APPR_HEIR[S.heir.t]&&APPR_HEIR[S.heir.t].k===k?APPR_H
 function heirFix(g){   // normalizeSave
   if(g.heir&&typeof g.heir==='object'&&typeof g.heir.n==='string'&&APPR_TEMPS[g.heir.t]) g.heir={n:cleanNick(g.heir.n)||'Nameless',t:g.heir.t,p:APPR_PATH[g.heir.p]?g.heir.p:'bone'}; else delete g.heir;
   if(g.mentor&&typeof g.mentor==='object') g.mentor={n:'The old keeper'}; else delete g.mentor;
-  if(g.apprFoe&&typeof g.apprFoe==='object'&&typeof g.apprFoe.n==='string'&&RK[g.apprFoe.di]) g.apprFoe={n:cleanNick(g.apprFoe.n)||'Nameless',lvl:Math.max(1,Math.floor(+g.apprFoe.lvl||1)),di:g.apprFoe.di,k:Array.isArray(g.apprFoe.k)?g.apprFoe.k.filter(x=>typeof x==='string').slice(0,2):[]}; else delete g.apprFoe;
+  if(g.apprFoe&&typeof g.apprFoe==='object'&&typeof g.apprFoe.n==='string'&&g.apprFoe.inq) g.apprFoe={n:cleanNick(g.apprFoe.n)||'Nameless',lvl:Math.max(1,Math.floor(+g.apprFoe.lvl||1)),di:-1,k:[],inq:1};   /* the Inquisition's turncoat (game-after.js) */
+  else if(g.apprFoe&&typeof g.apprFoe==='object'&&typeof g.apprFoe.n==='string'&&RK[g.apprFoe.di]) g.apprFoe={n:cleanNick(g.apprFoe.n)||'Nameless',lvl:Math.max(1,Math.floor(+g.apprFoe.lvl||1)),di:g.apprFoe.di,k:Array.isArray(g.apprFoe.k)?g.apprFoe.k.filter(x=>typeof x==='string').slice(0,2):[]}; else delete g.apprFoe;
   if(!Number.isInteger(g.heirPick)) delete g.heirPick;
 }
 [['ap_ordained','Ordained','Ordain an apprentice.',()=>T_('apprOrdained')>=1,{mpow:3},3],
@@ -10230,7 +10236,7 @@ function pitFight(uids,tac,bet){
   const odds=bet?pitOdds(mine,foes,tac,i):0;
   const res=pitSim(mine,foes,tac,dayHash(S.day,S.ngp|0,i,0x917));
   P.day=S.day; tally('pitBouts'); psPitFought(uids);   /* Pit Drills (game-purse.js) */ const rk=pitRankOf(i);
-  const xp=res.won?PIT_XP_WIN:PIT_XP_LOSS, top=Math.max(1,...S.army.map(m=>m.lvl)); let ups=0;
+  const xp=(res.won?PIT_XP_WIN:PIT_XP_LOSS)*allyPitK(),   /* the ally spars (game-after.js) */ top=Math.max(1,...S.army.map(m=>m.lvl)); let ups=0;
   for(const u of uids){ const m=pitPool().find(x=>x.uid===u); if(!m) continue; let gain=Math.round(mneed(m.lvl)*xp); const cap=(S.reserve||[]).includes(m)?top:S.player.lvl+2; while(gain>0&&m.lvl<cap&&m.lvl<S.player.lvl+2){ const step=Math.min(gain,Math.max(1,mneed(m.lvl)-m.xp)); gain-=step; ups+=minionXp(m,step); } }
   let g=0, tk=0, note='';
   if(o.k==='ladder'){
@@ -10520,14 +10526,15 @@ function crAutoPost(){   // vanguards to the stairs and vaults, menders to the h
   for(let i=C.rooms.length-1;i>=0;i--){ const t=C.rooms[i].t; for(let k=0;k<CR_POST;k++){ const j=pool.map((m,x)=>[x,fit(m,t)*1000+mPower(m)]).sort((a,b)=>b[1]-a[1])[0]; if(!j) break; pool[j[0]].post=i; pool.splice(j[0],1); } } }
 // ----- who comes, and when
 function crBandsOpen(){ const C=crGet(), L=['robbers']; if(C.rooms.length>=3) L.push('hunters');
-  if(siegeOpen()&&siegeTier()>=2) L.push('templars'); if(S.rival&&S.rival.arc&&(S.rival.arc.ch|0)>=2&&!S.rival.arc.end) L.push('thieves');
+  if(siegeOpen()&&siegeTier()>=2) L.push('templars'); if((S.rival&&S.rival.arc&&(S.rival.arc.ch|0)>=2&&!S.rival.arc.end)||succThieves()) L.push('thieves');   /* the Successor's thieves (game-after.js) */
   if(S.gold>=CR_DELVER_G&&dreadBand().id!=='terror') L.push('delvers'); if(spkVbOpen(S.day)) L.push('village');   /* a village that fears you (game-spokes.js) */ return L; }   // Terror: nobody dares delve
 function crBand(day){ const L=crBandsOpen(); if(L.includes('delvers')&&dayHash(day,0xde1)%3===0) return 'delvers'; return L[dayHash(day,0xba4)%L.length]; }
 const crGap=()=>{ const b=dreadBand().id; return b==='afraid'||b==='terror'?[4,6]:CR_GAP; };
 const crTonight=()=>cryptOpen()&&!!S.crypt&&S.day>=S.crypt.next;
 function crParty(band,day){   // the intruders, fresh: stats at your gate's rank and your level
   const B=CR_BAND[band], rk=topGate(), lv=S.player.lvl, nm=band==='delvers'?CR_DELVERS.slice():null;
-  return B.who.map(([title,kind,role,lock,exo],j)=>{ const I=pitKindInfo(kind), s=mobStats(rk,lv,I.hf,I.af,false,band==='delvers'); const hp=Math.round(s.hp*B.pow*CR_POW*(role==='vanguard'?1.2:1));
+  const who=band==='robbers'&&allyGuard()?B.who.slice(1):B.who;   /* the ally's thieves guard: a robber fewer (game-after.js) */
+  return who.map(([title,kind,role,lock,exo],j)=>{ const I=pitKindInfo(kind), s=mobStats(rk,lv,I.hf,I.af,false,band==='delvers'); const hp=Math.round(s.hp*B.pow*CR_POW*(role==='vanguard'?1.2:1));
     let n=title; if(nm){ const x=dayHash(day,j,0xd31)%nm.length; n=nm.splice(x,1)[0]+' the '+title; }
     const u={n,kind,role,hp,maxHp:hp,atk:Math.round(s.atk*B.pow*CR_POW),side:'f',j}; if(lock) u.lock=1; if(exo) u.exo=1; return u; }); }
 // ----- the night
@@ -11350,6 +11357,121 @@ function stCodexHTML(){   // the Codex's army page
    +'<p class="group-h">What a bloodline gives</p>'+cxList([cxRow('The grave garden','A body of a kind whose line is '+ST_LINE_GARDEN+'+ ripens a day sooner.'),cxRow('The Pit','A fighter of a line of '+ST_LINE_PIT+'+ starts each bout with its line\'s best trait at half strength.'),
      cxRow('The crypt','Posts of the same kind in one room fight '+Math.round(ST_LINE_CRYPT*100)+'% harder for each kin past the first.'),cxRow('Apprentices','An apprentice given a minion of a line of '+ST_LINE_APPR+'+ grows more loyal (+'+ST_LINE_APPR_LOY+', once).'),
      cxRow('Nemeses','Avenging a nemesis makes each of its victims count twice in their line.'),cxRow('Raising','The raise card shows each body\'s line and its best ancestor.')]);
+}
+// ===== R36: after the rival, the hooks a finished war left behind =====
+// End them: the Successor (S.rival.succ, the rival's own record under a flag) arrives SUCC_WAIT days later and runs chapter 1
+// only (thefts and challenges, at SUCC_K of the rival's strength, a follower fewer) until beaten SUCC_BEAT times, then leaves
+// with their stash coming home and a rival unique or gold. rv() returns their record while they are here, so every theft and
+// challenge is the rival's code. Spare them: the ally works from the day they kneel. With a living rival or the Successor an
+// arch-nemesis may join them; the ally hunts nemeses instead. Expeditions gain the thieves' cache and the ally's camp; Early
+// Rival returns to ascension; with no rival left an Ambitious apprentice defects to the Inquisition and leads a siege's first
+// wave; the ally's thieves guard the crypt; the Ledger thief of the valley speaks for whoever is there; the ally spars in the Pit.
+let SUCC_ON=true;   // the bots' off-switch ("off":["succ"]): no Successor, the ally only in New Game+, the hooks as before
+const SUCC_NAMES=['Wren Coldbrook','Oswin Pale','Hesper Lyle','Tobiah Grieve','Maud Ferrow','Ansel Vane'], SUCC_WAIT=10, SUCC_K=.6, SUCC_BEAT=3, SUCC_GOLD=5000,
+  RC_CH=7, CACHE_BODIES=2, ALLY_PIT_XP=.25, ER_GOLD=1.1;
+const SUCC_LINES={
+  'Wren Coldbrook':{warn:'I found the pages in the ashes. Some of them have your name.',beaten:'Fine. I will read slower next time.'},
+  'Oswin Pale':{warn:'Someone has to keep the margins full. Tomorrow, then.',beaten:'You fight like the one who burned my master\'s book.'},
+  'Hesper Lyle':{warn:'I am not them. I am worse at this. I am trying anyway.',beaten:'Every loss is a lesson. I keep a ledger of those too.'},
+  'Tobiah Grieve':{warn:'The dead you took were promised to us. I have come to collect.',beaten:'Not yet, then. Not yet.'},
+  'Maud Ferrow':{warn:'A book does not die with its keeper. Come and see.',beaten:'You have a hard hand, scribe. I will remember it.'},
+  'Ansel Vane':{warn:'I bound what was left. It still remembers how to steal.',beaten:'Your valley. For now. Only for now.'}
+};
+const succRec=()=>S&&S.rival&&S.rival.succ&&typeof S.rival.succ==='object'?S.rival.succ:null;
+const succLive=()=>SUCC_ON&&!!succRec()&&!!succRec().met&&!succRec().gone;   // here, and stealing
+const rivalDead=()=>!!(S&&S.rival&&S.rival.arc&&S.rival.arc.end);
+function succNew(ed){ return Object.assign(rivalDef(),{name:SUCC_NAMES[dayHash(ed|0,S&&S.ngp||0,0x5cc)%SUCC_NAMES.length],arr:(ed|0)+SUCC_WAIT,gone:0}); }   // arcEnd('end'): the record waits for its day
+function succTick(){   // rivalTick, first: the Successor arrives
+  const s=succRec(); if(!SUCC_ON||!s||s.met||s.gone||!S.player||S.day<s.arr) return false;
+  s.met=S.day; tally('succMet'); notify('Someone has picked up the torn pages. '+s.name+', a lesser keeper, has bound what was left of the rival\'s book. They will steal from your gates and wait for you in one, until you beat them '+SUCC_BEAT+' times.','bad');
+  unlockStory('succ1'); return true;
+}
+const succTaunt=k=>{ const s=succRec(), L=s&&SUCC_LINES[s.name]; return L&&L[k]?s.name+': "'+L[k]+'"':null; };   // rivalTaunt: the Successor's own warning and defeat
+function succLeave(r){   // rivalBeaten: the third loss, and they leave the valley for good
+  const s=succRec(); if(!s||s.gone||s.wins<SUCC_BEAT) return false; s.gone=S.day; tally('succGone');
+  const back=s.stash.map(b=>bodyMinion(b).m.nick); s.stash=[]; s.next=0; s.gi=-1;
+  const own=ownedUniques(), id=RIVAL_UQ.find(x=>!own.includes(x)); let got; if(id&&addItem(id,null)) got=ITEM[id].name; else { S.gold+=SUCC_GOLD; got=SUCC_GOLD+' gold'; }
+  const m=s.name+' leaves the valley for good. A note on the ruined stall: "Your valley. Keep it." You take '+got+(back.length?', and '+back.length+' stolen bod'+(back.length>1?'ies come':'y comes')+' home Reclaimed':'')+'.';
+  if(r&&r.events) r.events.push({m,c:'ok'}); else notify(m,'ok'); unlockStory('succ2',r&&r.events?r:null); return true;
+}
+const succK=()=>succLive()?SUCC_K:1;   // makeRival
+// ----- New Game+ after an ended rival: a new keeper takes the empty name
+function rivalNext(o){ const i=RIVAL_NAMES.indexOf(o.name), ally=S&&S.ally?S.ally.name:''; for(let j=1;j<=RIVAL_NAMES.length;j++){ const n=RIVAL_NAMES[(i+j+RIVAL_NAMES.length)%RIVAL_NAMES.length]; if(n!==o.name&&n!==ally) return n; } return ''; }
+const rivalNgpSucc=o=>SUCC_ON&&!!o&&!!o.arc&&o.arc.end==='ended'?Object.assign(rivalDef(),{name:rivalNext(o),wins:o.wins|0,losses:o.losses|0,thefts:o.thefts|0}):null;   // rivalNgp
+// ----- the ally from the kneel
+const allyNow=()=>SUCC_ON;   // allyOn: the spared rival works in the same cycle
+// ----- arch-nemeses: recruited by the rival or the Successor, hunted by the ally
+function rcDawn(){   // nemDawn
+  if(!SUCC_ON||!S||!Array.isArray(S.nem)||!S.nem.length) return;
+  if(rivalOpen()&&rv().name&&rv().met){ const n=S.nem.find(x=>x.arch&&!x.rc&&dayHash(S.day,x.id,0x2c1)%RC_CH===0); if(n){ n.rc=1; tally('nemRecruited'); dawnSys('valley'); notify(n.name+' has gone over to '+rv().name+'. It will stand among their dead at the next challenge.','bad'); } return; }
+  if(allyOn()&&S.day%7===0){ const L=S.nem.filter(x=>(x.wk|0)>0); L.forEach(x=>{ x.wk--; }); if(L.length){ tally('allyHunts'); notify(S.ally.name+'\'s dead hunt your nemeses: '+L.map(x=>x.name).join(', ')+' '+(L.length>1?'are':'is')+' a level weaker.','ok'); } }
+}
+function rcFollowers(list,di,riv){ if(!SUCC_ON||!Array.isArray(S.nem)) return; for(const n of S.nem.filter(x=>x.rc)){ const e=nemFoe(n,di,Math.max(1,riv.lvl-2)); e.follower=true; e.rc=1; list.push(e); } }   // rivalFollowersAdd
+function rcBeaten(r){ if(!SUCC_ON||!r) return; for(const e of r.enemies.filter(x=>x.rc&&x.nem&&x.hp>0)){ e.hp=0; e.dead=true; nemSlain(e,r); } }   // rivalBeaten: their recruit falls with them
+// ----- the crypt
+const succThieves=()=>succLive();   // crBandsOpen: the Successor sends the rival's thieves
+const allyGuard=()=>SUCC_ON&&allyOn();   // crParty: the ally's thieves guard instead (one robber fewer)
+// ----- apprentices with no rival left: the Inquisition
+function apprInqDefect(a){   // apprDefect, when no rival is open
+  if(!SUCC_ON||rivalOpen()||!rivalDead()||!siegeOpen()) return false; if(Math.random()>=APPR_DEFECT) return false;
+  S.appr=apprL().filter(x=>x!==a); S.apprFoe={n:a.n,lvl:Math.max(1,a.lvl|0),di:-1,k:[],inq:1}; tally('apprDefected'); tally('apprInq'); notify(a.n+' has gone over to the Inquisition. They will lead the living at your walls in the next siege.','bad'); return true;
+}
+function apprInqWave(list,r,lvl){   // siegeWaveList, the first wave: the turncoat leads the living
+  const F=S.apprFoe; if(!F||!F.inq||!r||r.room!==0) return; const t=SIEGE_FOES.reaper||Object.values(SIEGE_FOES)[0], s=mobStats(r.di,Math.max(lvl,F.lvl),t[1],t[2],false,true);
+  list.unshift({id:'e'+(++S.uid),name:F.n+' the Turncoat',base:t[0],role:'reaper',rankI:r.di,lvl:Math.max(lvl,F.lvl),hf:t[1],af:t[2],boss:false,elite:true,maxHp:Math.round(s.hp*SIEGE_HP*APPR_TURN_HP),hp:0,atk:Math.max(1,Math.round(s.atk*SIEGE_ATK*APPR_TURN_ATK)),dead:false,living:true,turncoat:1});
+  delete S.apprFoe; tally('turncoatMet'); log(F.n+' marches at the head of the living, in the Inquisition\'s grey. "You taught me well enough."','bad');
+}
+// ----- expeditions: the thieves' cache and the ally's camp
+const cacheOpen=()=>SUCC_ON&&rivalOpen()&&!!rv().met&&(rv().stash||[]).length>0;
+const campOpen=()=>SUCC_ON&&allyOn();
+function afterTargets(out,G){ const di=G.length?G[G.length-1]:0; if(cacheOpen()) out.push({k:'cache',di}); if(campOpen()) out.push({k:'camp',di}); }   // expTargets
+function afterHome(x){   // expHome: what the two targets bring
+  const t=x.t; if(!t||!x.won) return '';
+  if(t.k==='cache'){ const g=rv(), n=Math.min(CACHE_BODIES,(g.stash||[]).length); if(!n) return ''; const back=g.stash.splice(-n,n).map(b=>bodyMinion(b).m.nick); tally('cacheBodies',back.length); return ' From the thieves\' cache: '+back.join(' and ')+' come'+(back.length===1?'s':'')+' home Reclaimed.'; }
+  if(t.k==='camp'&&S.ally&&S.ally.stash.length){ const m=x.units.slice(1).filter(u=>gateMob(u.kind||u.name)&&!u.boss&&!u.cons).sort((a,b)=>a.lvl-b.lvl)[0]; if(!m) return '';
+    const b=S.ally.stash.shift(); x.units=x.units.filter(u=>u!==m); const mb=minionBody(m); rv().stash=rv().stash.filter(y=>y!==mb); delete mb.mine; S.ally.stash.push(mb); S.ally=allyFix(S.ally); const p=bodyMinion(b); tally('campTrades');
+    return ' At '+S.ally.name+'\'s camp, '+m.nick+' stays with them and '+p.m.nick+', once '+withArticle(b.base)+', comes home with you.'; }
+  return '';
+}
+// ----- the valley's Ledger thief speaks for whoever is there
+function thiefText(){
+  if(SUCC_ON&&allyOn()) return S.ally.name+'\'s courier waits beside a body, with a parcel and a page torn from your own Ledger.';
+  if(succLive()) return 'A masked agent of '+rv().name+' crouches over a body with a knife and a stolen page.';
+  if(SUCC_ON&&rivalDead()) return 'An Inquisition clerk crouches over a body with a knife and a page torn from a dead keeper\'s ledger.';
+  return 'A masked agent of your rival crouches over a body with a knife and a stolen page.';
+}
+const thiefOpts=()=>SUCC_ON&&allyOn()?[['duel','Take the parcel (a trophy of your top gate, or the page)'],['pass','Leave it']]:SUCC_ON&&rivalDead()&&!succLive()?[['duel','Cut down the clerk (lose 20% HP: the page or its price)'],['pass','Let them go']]:[['duel','Duel the agent (lose 20% HP: the page or its price)'],['pass','Let them go']];
+function thiefAlly(r){   // the courier's parcel: no fight
+  if(!(SUCC_ON&&allyOn())) return null; tally('allyCourier'); if(findPage('statue',r)) return {m:S.ally.name+'\'s courier hands you the page. It is yours again.',c:'ok'};
+  const k=DUNGEONS[topGate()].mobs.map(m=>m[0]).find(x=>TROPHY[x]); if(k){ S.trophies[k]=(S.trophies[k]||0)+1; return {m:S.ally.name+'\'s courier leaves you a parcel: a trophy of '+k+'.',c:'ok'}; } return {m:'The courier nods and goes.',c:''};
+}
+Object.defineProperty(EVENTS.thief,'text',{get:thiefText,enumerable:true,configurable:true});
+Object.defineProperty(EVENTS.thief,'opts',{get:thiefOpts,enumerable:true,configurable:true});
+// ----- the Pit: the ally's champion spars with your fighters
+const allyPitK=()=>SUCC_ON&&allyOn()?1+ALLY_PIT_XP:1;   // pitFight
+// ----- ascension: Early Rival
+ASC_RULES.earlyrival={name:'Early Rival',desc:'The rival comes after three distinct gate clears and starts at chapter 2.',rew:'The rival drops 10% more gold.'};
+if(!ASC_IDS.includes('earlyrival')) ASC_IDS.push('earlyrival');
+const erOn=()=>typeof ascOn==='function'&&ascOn('earlyrival');
+const rivalAt=()=>erOn()?3:RIVAL_AT;   // rivalOpen
+const erGold=()=>erOn()?ER_GOLD:1;   // killLoot
+// ----- the save
+function succFix(o,g){   // rivalFix: the Successor's record, through the rival's own repair
+  if(!o||typeof o!=='object'||Array.isArray(o)) return null; const t={rival:Object.assign({},o,{name:RIVAL_NAMES[0]}),pages:g.pages}; delete t.rival.succ; rivalFix(t);
+  const out=t.rival; delete out.succ; out.name=SUCC_NAMES.includes(o.name)?o.name:SUCC_NAMES[0]; if(!o.met) out.met=0; out.arc=arcDef();
+  out.arr=Math.max(0,Math.floor(+o.arr||0)); out.gone=Math.max(0,Math.floor(+o.gone||0)); return out;
+}
+// ----- story, codex
+STORY.push(
+  {act:5,id:'succ1',t:'Someone else picked up the pages',m:'The book you burned had a spine. Someone has bound what was left: the margins are full again, in a smaller hand that presses too hard. The Ledger has seen this hand before, writing under the rival\'s. It did not think it would see it alone.'},
+  {act:5,id:'succ2',t:'The last of the thieves',m:'The stall in the market where the rival\'s agents met is empty. On the counter, weighed down with a stone, a note in the smaller hand: "Your valley. Keep it." The Ledger kept the note. It keeps everything.'},
+  {act:5,id:'rally',t:'An uneasy guest',m:'They came to the gate at dawn with their dead behind them and their hands empty. They did not ask to come in. They asked what you needed. The Ledger wrote the answer down, in red, under the mercy.'});
+['succ1','succ2','rally'].forEach(id=>{ STORY_BY[id]=STORY.find(s=>s.id===id); });
+function succCxHTML(){
+  return '<p class="group-h">After the war</p>'+cxList([cxRow('End them','Ten days later a lesser keeper picks up the torn pages: the Successor. They steal and challenge as the rival did in its first chapter, at '+Math.round(SUCC_K*100)+'% of its strength and a follower fewer, until you beat them '+SUCC_BEAT+' times. Then they leave for good: their stash comes home Reclaimed, with a rival unique you lack (or '+SUCC_GOLD+' gold). In the next cycle a new rival opens a ledger.'),
+    cxRow('Spare them','They stand with you from the day they kneel: a weekly body trade on the Gates tab, the first wave of one siege a cycle, a camp your expeditions can visit, their thieves guarding your crypt (one robber fewer), their courier on the valley\'s roads, and sparring that gives your Pit fighters 25% more XP. They hunt your nemeses: each loses a level a week.'),
+    cxRow('Arch-nemeses','While a rival or the Successor keeps a ledger, an arch-nemesis may go over to them and stand among their dead at the next challenge. Beat the challenge and it falls with them.'),
+    cxRow('With no one left','An Ambitious apprentice who would have gone to the rival goes to the Inquisition instead, and leads the living at your walls in the next siege.')]);
 }
 // ===== R16 PR A: TITLES AND COLLECTION 2.0 =====
 // Families: every title belongs to one of ten families (FAM_OF, from its id; a new title falls back on its group). Inscribed
@@ -18340,6 +18462,39 @@ TR_RX.unshift([/^Raised in (.+?), its body (.+)$/,"{t1} içinde diriltildi, bede
  [/^Its (.+?) was replaced$/,"{t1} parçası değiştirildi"],[/^Fell in (.+?) to (.+)$/,"{t1} içinde {t2} karşısında düştü"],[/^Fell in (.+)$/,"{t1} içinde düştü"],[/^Fell to (.+)$/,"{t1} karşısında düştü"],
  [/^and (\d+) more, folded away$/,"ve katlanmış $1 kayıt daha"],[/^Held its post through (\d+) raids?$/,"$1 baskında görevini tuttu"],[/^Held (\d+) sieges?$/,"$1 kuşatmada dayandı"],[/^Line of (\d+)$/,"$1 kuşaklık soy"],
  [/^best ancestor (.+?) \((.+)\)$/,"en iyi ata $1 ({t2})"],[/^best ancestor (.+)$/,"en iyi ata $1"],[/^Pit reroll \((\d+) tokens\)$/,"Çukurda yeniden atma ($1 jeton)"]);
+// ----- R36: after the rival (game-after.js)
+[["Early Rival","Erken Rakip"],["The rival comes after three distinct gate clears and starts at chapter 2.","Rakip üç farklı kapı temizliğinden sonra gelir ve 2. bölümden başlar."],["The rival drops 10% more gold.","Rakip %10 daha fazla altın bırakır."],
+ ["After the war","Savaştan sonra"],["Arch-nemeses","Baş düşman liderleri"],["With no one left","Kimse kalmayınca"],["The Successor","Halef"],["The thieves' cache","Hırsızların zulası"],["The ally's camp","Müttefikin kampı"],["the thieves' cache","hırsızların zulası"],["the ally's camp","müttefikin kampı"],
+ ["Ten days later a lesser keeper picks up the torn pages: the Successor. They steal and challenge as the rival did in its first chapter, at 60% of its strength and a follower fewer, until you beat them 3 times. Then they leave for good: their stash comes home Reclaimed, with a rival unique you lack (or 5000 gold). In the next cycle a new rival opens a ledger.","On gün sonra daha küçük bir defter tutucu yırtık sayfaları toplar: Halef. Rakibin ilk bölümünde yaptığı gibi çalar ve meydan okur; gücünün %60'ıyla ve bir takipçi eksik, sen onu 3 kez yenene dek. Sonra sonsuza dek gider: zulası Geri Alınmış olarak eve döner, yanında sende olmayan bir rakip benzersizi (ya da 5000 altın). Sonraki döngüde yeni bir rakip defter açar."],
+ ["They stand with you from the day they kneel: a weekly body trade on the Gates tab, the first wave of one siege a cycle, a camp your expeditions can visit, their thieves guarding your crypt (one robber fewer), their courier on the valley's roads, and sparring that gives your Pit fighters 25% more XP. They hunt your nemeses: each loses a level a week.","Diz çöktükleri günden itibaren yanında dururlar: Kapılar sekmesinde haftalık beden takası, döngüde bir kuşatmanın ilk dalgası, seferlerinin uğrayabileceği bir kamp, kriptanı koruyan hırsızları (bir soyguncu eksik), vadinin yollarında habercileri ve Çukur dövüşçülerine %25 daha fazla TP veren idmanlar. Baş düşmanlarını avlarlar: her biri haftada bir seviye kaybeder."],
+ ["While a rival or the Successor keeps a ledger, an arch-nemesis may go over to them and stand among their dead at the next challenge. Beat the challenge and it falls with them.","Bir rakip ya da Halef defter tuttuğu sürece, bir baş düşman lideri onlara katılıp bir sonraki meydan okumada ölüleri arasında durabilir. Meydan okumayı kazan, o da onlarla birlikte düşer."],
+ ["An Ambitious apprentice who would have gone to the rival goes to the Inquisition instead, and leads the living at your walls in the next siege.","Rakibe gidecek olan Hırslı bir çırak bunun yerine Engizisyona gider ve bir sonraki kuşatmada surlarına gelen yaşayanlara önderlik eder."],
+ ["Someone else picked up the pages","Sayfaları başka biri topladı"],["The last of the thieves","Hırsızların sonuncusu"],["An uneasy guest","Huzursuz bir konuk"],
+ ["The book you burned had a spine. Someone has bound what was left: the margins are full again, in a smaller hand that presses too hard. The Ledger has seen this hand before, writing under the rival's. It did not think it would see it alone.","Yaktığın kitabın bir sırtı vardı. Biri kalanları ciltlemiş: kenar boşlukları yine dolu, fazla bastıran daha küçük bir elle. Defter bu eli daha önce, rakibinkinin altında yazarken görmüştü. Onu yalnız göreceğini düşünmemişti."],
+ ["The stall in the market where the rival's agents met is empty. On the counter, weighed down with a stone, a note in the smaller hand: \"Your valley. Keep it.\" The Ledger kept the note. It keeps everything.","Pazarda rakibin ajanlarının buluştuğu tezgâh boş. Tezgâhın üstünde, bir taşla bastırılmış, küçük elin yazdığı bir not: \"Vadin senin. Onu koru.\" Defter notu sakladı. Her şeyi saklar."],
+ ["They came to the gate at dawn with their dead behind them and their hands empty. They did not ask to come in. They asked what you needed. The Ledger wrote the answer down, in red, under the mercy.","Şafakta ölüleri arkalarında, elleri boş kapıya geldiler. İçeri girmeyi istemediler. Neye ihtiyacın olduğunu sordular. Defter cevabı merhametin altına kırmızıyla yazdı."],
+ ["I found the pages in the ashes. Some of them have your name.","Sayfaları küllerin içinde buldum. Bazılarında senin adın var."],["Fine. I will read slower next time.","Peki. Bir dahaki sefere daha yavaş okurum."],
+ ["Someone has to keep the margins full. Tomorrow, then.","Birinin kenar boşluklarını doldurması gerek. Yarın o hâlde."],["You fight like the one who burned my master's book.","Ustamın kitabını yakan gibi dövüşüyorsun."],
+ ["I am not them. I am worse at this. I am trying anyway.","Ben o değilim. Bu işte daha kötüyüm. Yine de deniyorum."],["Every loss is a lesson. I keep a ledger of those too.","Her yenilgi bir derstir. Onların da defterini tutarım."],
+ ["The dead you took were promised to us. I have come to collect.","Aldığın ölüler bize vaat edilmişti. Tahsile geldim."],["Not yet, then. Not yet.","Henüz değil o hâlde. Henüz değil."],
+ ["A book does not die with its keeper. Come and see.","Bir kitap sahibiyle ölmez. Gel de gör."],["You have a hard hand, scribe. I will remember it.","Elin ağır, kâtip. Bunu hatırlayacağım."],
+ ["I bound what was left. It still remembers how to steal.","Kalanı ciltledim. Hâlâ çalmayı hatırlıyor."],["Your valley. For now. Only for now.","Vadin senin. Şimdilik. Yalnızca şimdilik."],
+ ["Take the parcel (a trophy of your top gate, or the page)","Paketi al (en derin kapının bir ganimeti ya da sayfa)"],["Leave it","Bırak"],["Cut down the clerk (lose 20% HP: the page or its price)","Kâtibi indir (CP'nin %20'sini kaybet: sayfa ya da bedeli)"],
+ ["An Inquisition clerk crouches over a body with a knife and a page torn from a dead keeper's ledger.","Bir Engizisyon kâtibi elinde bir bıçak ve ölü bir defter tutucunun defterinden yırtılmış bir sayfayla bir cesedin üstüne eğilmiş."],["The courier nods and goes.","Haberci başını sallayıp gidiyor."]
+].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
+TR_RX.unshift([/^Someone has picked up the torn pages\. (.+?), a lesser keeper, has bound what was left of the rival's book\. They will steal from your gates and wait for you in one, until you beat them (\d+) times$/,"Biri yırtık sayfaları topladı. Daha küçük bir defter tutucu olan $1, rakibin kitabından kalanları ciltledi. Sen onu $2 kez yenene dek kapılarından çalacak ve birinde seni bekleyecek"],
+ [/^(.+?) leaves the valley for good\. A note on the ruined stall: "Your valley\. Keep it\." You take (.+?)(?:, and (\d+) stolen bod(?:ies come|y comes) home Reclaimed)?$/,"$1 vadiyi sonsuza dek terk ediyor. Yıkık tezgâhta bir not: \"Vadin senin. Onu koru.\" {t2} senin oluyor"],
+ [/^(.+?) has gone over to (.+?)\. It will stand among their dead at the next challenge$/,"$1, $2 tarafına geçti. Bir sonraki meydan okumada onların ölüleri arasında duracak"],
+ [/^(.+?)'s dead hunt your nemeses: (.+?) (?:are|is) a level weaker$/,"$1 ölüleri baş düşmanlarını avlıyor: $2 bir seviye zayıfladı"],
+ [/^(.+?) has gone over to the Inquisition\. They will lead the living at your walls in the next siege$/,"$1 Engizisyona geçti. Bir sonraki kuşatmada surlarına gelen yaşayanlara önderlik edecek"],
+ [/^(.+?) marches at the head of the living, in the Inquisition's grey\. "You taught me well enough\."$/,"$1 Engizisyonun grisi içinde yaşayanların başında yürüyor. \"Bana yeterince iyi öğrettin.\""],
+ [/^You spare (.+?)\. They close their ledger and kneel\. From today they stand with you: a weekly body trade on the Gates tab, and the first wave of a siege once a cycle$/,"$1 adlı rakibi bağışlıyorsun. Defterlerini kapatıp diz çöküyorlar. Bugünden itibaren yanında duruyorlar: Kapılar sekmesinde haftalık beden takası ve döngüde bir kez bir kuşatmanın ilk dalgası"],
+ [/^(.+?)'s courier waits beside a body, with a parcel and a page torn from your own Ledger$/,"$1 habercisi bir cesedin yanında, bir paket ve kendi Defterinden yırtılmış bir sayfayla bekliyor"],
+ [/^A masked agent of (.+?) crouches over a body with a knife and a stolen page$/,"$1 adına çalışan maskeli bir ajan elinde bir bıçak ve çalınmış bir sayfayla bir cesedin üstüne eğilmiş"],
+ [/^(.+?)'s courier hands you the page\. It is yours again$/,"$1 habercisi sayfayı sana uzatıyor. Yine senin"],[/^(.+?)'s courier leaves you a parcel: a trophy of (.+)$/,"$1 habercisi sana bir paket bırakıyor: bir $2 ganimeti"],
+ [/^From the thieves' cache: (.+?) comes? home Reclaimed$/,"Hırsızların zulasından: $1 Geri Alınmış olarak eve dönüyor"],[/^At (.+?)'s camp, (.+?) stays with them and (.+?), once an? (.+?), comes home with you$/,"$1 kampında $2 onlarla kalıyor ve bir zamanlar {t4} olan $3 seninle eve dönüyor"],
+ [/^(.+?)'s camp$/,"$1 kampı"],[/^A lesser keeper with the rival's torn pages: beaten (\d+) of (\d+) times\. They leave for good at the (\d+)rd$/,"Rakibin yırtık sayfalarını taşıyan daha küçük bir defter tutucu: $2 kezden $1 kez yenildi. $3. yenilgide sonsuza dek giderler"],
+ [/^End them: their three uniques and every body they hold come to you\. Spare them: they stand with you from today \(a weekly body trade, the first wave of a siege\)$/,"Onları bitir: üç benzersizleri ve tuttukları her beden sana gelir. Bağışla: bugünden itibaren yanında dururlar (haftalık beden takası, bir kuşatmanın ilk dalgası)"]);
 function trCore(t){ const nums=[]; const key=t.replace(/\d+(?:[.,]\d+)?/g,m=>{ nums.push(m); return '#'; }); let v=TR_DICT.get(key), low=false;
   if(v==null&&/^[a-z]/.test(key)){ v=TR_DICT.get(key[0].toUpperCase()+key.slice(1)); low=v!=null; }   // "every kill restores # mana" after "Censer: "
   if(v==null) return null; let i=0; v=v.replace(/#/g,()=>nums[i++]); return low?v[0].toLocaleLowerCase('tr')+v.slice(1):v; }
@@ -21378,11 +21533,11 @@ function rivalWarnHTML(){   // the Gates tab, the day before and the day itself
     :'<b>'+g.name+' comes tomorrow to the '+D.name+'.</b> Your first visit there tomorrow meets them in the boss room instead of its master.')+'</div>'+wagerHTML();
 }
 function rivalCardHTML(){   // Records: the rival's page in the Ledger
-  const g=S.rival; if(!g||!g.name||!g.met) return '';
+  const sc=succLive(), g=sc?rv():S.rival; if(!g||!g.name||!g.met) return '';   /* the Successor's page while they are here (game-after.js) */
   const row=(t,v)=>'<div class="tt-row"><div><h4>'+t+'</h4></div><div class="rec-v">'+v+'</div></div>';
   const next=rivalWarned()?'<b>'+(rivalToday()?'today':'in 1 day')+'</b> <span class="dim">&middot; '+DUNGEONS[g.gi].name+'</span>':'<span class="dim">unknown until you are warned</span>';
-  return '<p class="group-h">The Rival</p><div class="rival-card">'+ico(RIVAL_KIND,topGate(),{boss:true,role:'reaper'})+'<div><h4 class="rival-name">'+g.name+'</h4><div class="u-sub">Met on day '+g.met+'</div></div></div>'
-   +arcTrackHTML()+'<div class="items">'+row('Encounters','<b>'+g.enc+'</b>')+row('Your wins','<b>'+g.wins+'</b>')+row('Your losses','<b>'+g.losses+'</b>')+row('Bodies taken','<b>'+g.thefts+'</b>')
+  return '<p class="group-h">'+(sc?'The Successor':'The Rival')+'</p><div class="rival-card">'+ico(RIVAL_KIND,topGate(),{boss:true,role:'reaper'})+'<div><h4 class="rival-name">'+g.name+'</h4><div class="u-sub">Met on day '+g.met+'</div></div></div>'
+   +(sc?'<p class="u-sub">A lesser keeper with the rival\'s torn pages: beaten '+g.wins+' of '+SUCC_BEAT+' times. They leave for good at the '+SUCC_BEAT+'rd.</p>':arcTrackHTML())+'<div class="items">'+row('Encounters','<b>'+g.enc+'</b>')+row('Your wins','<b>'+g.wins+'</b>')+row('Your losses','<b>'+g.losses+'</b>')+row('Bodies taken','<b>'+g.thefts+'</b>')
    +row('Hunting',(w=>w?'<b>your '+ROLES[w].label.toLowerCase()+'s</b> <span class="dim">&middot; the kind your army leans on</span>':'<span class="dim">whatever lies freshest</span>')(rivalWant()))
    +row('Borrowed page',g.page>=0&&LORE_PAGES[g.page]?'<b>'+LORE_PAGES[g.page].t+'</b>':'<span class="dim">none</span>')+row('Next challenge',next)+'</div>'
    +'<p class="group-h">Bodies it holds</p>'+((g.stash||[]).length?'<div class="items">'+g.stash.map(b=>row(b.name+(b.mine?' ('+b.mine+')':''),'<span class="dim">'+(b.mine?'once yours &middot; ':'')+DUNGEONS[b.di].name+(b.cd&&CORPSE_CONDS[b.cd]?' &middot; '+CORPSE_CONDS[b.cd].name:'')+'</span>')).join('')+'</div>':'<p class="q-note">None. Bodies they steal stand with them at their next challenge.</p>');
@@ -21437,7 +21592,7 @@ function cxRivalHTML(){
      cxRow('Their gate','Once their siege has been fought, won or lost, Their Own Gate opens: the Rival\'s Ledger, on the Gates tab for '+ARC_GATE_DAYS+' days (closed, it opens again '+ARC_GATE_WAIT+' days later). Four rooms at your deepest open gate and never below your level, every foe '+pct(ARC_GATE_K-1)+' stronger: their newest stolen dead, the ones that were yours, their best body as an elite, and a lieutenant in the shape of your strongest minion. No doors, no events, no thefts. A stolen body killed there rises '+ARC_RECL_RAISE+'% easier.'),
      cxRow('The Reckoning','Clear their gate and the last chapter opens the next day: the rival waits with every move their stolen roles give, '+(ARC_DUEL_K>1?pct(ARC_DUEL_K-1)+' stronger than':ARC_DUEL_K<1?pct(1-ARC_DUEL_K)+' weaker than':'as strong as')+' a challenge (their whole book is the danger), and their stolen dead. At half HP they turn The Last Page: every follower still standing burns and heals them '+pct(ARC_LAST_HEAL)+' of their HP each. Fall or flee and they take your weakest Reserve minion and wait '+ARC_DUEL_WAIT+' days. No Retry.'),
      cxRow('The end','Beaten, they kneel, and you choose on the Gates tab. End them: The Thief\'s Quill, the Margin-Stitched Coat and The Other Ledger (the Rival\'s Book set) are yours, and every body they hold comes home Reclaimed. Spare them: they close their book and stand with you in the next cycle. Either way their thefts and challenges end for good.'),
-     cxRow('The ally','Spared, from the next cycle on they offer one trade a week (a body of theirs for a Reserve minion of the same rank) and hold the first wave of one siege a cycle alone.')])
+     cxRow('The ally','Spared, from the next cycle on they offer one trade a week (a body of theirs for a Reserve minion of the same rank) and hold the first wave of one siege a cycle alone.')])+succCxHTML()   /* R36 (game-after.js) */
    +(g.name&&g.met?cxP(g.name+': '+g.enc+' encounters, '+g.wins+' won, '+g.losses+' lost.'):'');
 }
 function cxTrialsHTML(){

@@ -95,7 +95,7 @@ function siegeWaveList(r,lvl,di){   // spawnSiege: the wave for this tier and wa
   const list=toks.map(k=>siegeFoe2(road==='river'&&k!=='boss'&&!k.endsWith('*')&&k!=='reaper'?k+'*':k,lvl,di,t));
   const K=STIER_K[t-1]; if(K!==1) for(const e of list){ e.maxHp=e.hp=Math.max(1,Math.round(e.maxHp*K)); e.atk=Math.max(1,Math.round(e.atk*K)); }
   if(road==='river') list.filter(e=>e.boss).forEach(e=>{ e.abilT=(e.abilT||0)+1; });
-  spkSiegeWave(list,r,lvl,di);   /* the templars' report, a nemesis from the town's edge (game-spokes.js) */
+  spkSiegeWave(list,r,lvl,di);   /* the templars' report, a nemesis from the town's edge (game-spokes.js) */ apprInqWave(list,r,lvl);   /* an apprentice in the Inquisition's grey (game-after.js) */
   return list;
 }
 function siegeBegin2(r){   // beginSiege: tonight's tier, wall and burnt perk

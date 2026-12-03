@@ -57,6 +57,14 @@ Pit ~67 at half, expeditions ~210 a bot, against ~2,450 in gates and ~56 in sieg
 victim's line and no apprentice got a 5+ line minion: the bots' nemeses rarely kill Elders, and the bots give apprentices
 fresh raises.
 
+**R36, after the rival (#75)**, against main after #74 (full, seeds 7700/9100, and 7700 with `"off":["succ"]`). Clears
+88%/88%, Tower 84.4/83.6, sieges held 81%/81% (off: 88%, 84.3, 80%): within noise. The rival ends around day 82, so the
+Successor arrives around day 92 and the bots meet it 0.9 times with 0.2-0.4 challenges (all won) before day 100; nobody
+beats it three times inside the window. Days with an active thief after day 70 rise from 12.9 to 21.7/21.9 (target
+15-25). All rival challenges won 71%/67% (off 69%). The bots never spare, so the ally hooks, the camp, the hunts and the
+turncoat stay at 0; the cache is open while the rival holds bodies but the bot still prefers cursed gates (0 nights).
+These are measured by the tests, not the bots.
+
 **The global balance pass (R31, 2026-12-03)**: the current numbers. Baseline before it, with every round R1-R30 in:
 - market: 95/95% clears (E 91, D 96, C 96, B 96-97, A 90-93, S 96-97), Tower 81.5-83.4, Rift 20-21.
 - full: 93/93% (E 86-87, D 87-88, C 90-91, B 87-88, A 87-88, S 97-98), Tower 87.

@@ -26,11 +26,11 @@ function rivalWarnHTML(){   // the Gates tab, the day before and the day itself
     :'<b>'+g.name+' comes tomorrow to the '+D.name+'.</b> Your first visit there tomorrow meets them in the boss room instead of its master.')+'</div>'+wagerHTML();
 }
 function rivalCardHTML(){   // Records: the rival's page in the Ledger
-  const g=S.rival; if(!g||!g.name||!g.met) return '';
+  const sc=succLive(), g=sc?rv():S.rival; if(!g||!g.name||!g.met) return '';   /* the Successor's page while they are here (game-after.js) */
   const row=(t,v)=>'<div class="tt-row"><div><h4>'+t+'</h4></div><div class="rec-v">'+v+'</div></div>';
   const next=rivalWarned()?'<b>'+(rivalToday()?'today':'in 1 day')+'</b> <span class="dim">&middot; '+DUNGEONS[g.gi].name+'</span>':'<span class="dim">unknown until you are warned</span>';
-  return '<p class="group-h">The Rival</p><div class="rival-card">'+ico(RIVAL_KIND,topGate(),{boss:true,role:'reaper'})+'<div><h4 class="rival-name">'+g.name+'</h4><div class="u-sub">Met on day '+g.met+'</div></div></div>'
-   +arcTrackHTML()+'<div class="items">'+row('Encounters','<b>'+g.enc+'</b>')+row('Your wins','<b>'+g.wins+'</b>')+row('Your losses','<b>'+g.losses+'</b>')+row('Bodies taken','<b>'+g.thefts+'</b>')
+  return '<p class="group-h">'+(sc?'The Successor':'The Rival')+'</p><div class="rival-card">'+ico(RIVAL_KIND,topGate(),{boss:true,role:'reaper'})+'<div><h4 class="rival-name">'+g.name+'</h4><div class="u-sub">Met on day '+g.met+'</div></div></div>'
+   +(sc?'<p class="u-sub">A lesser keeper with the rival\'s torn pages: beaten '+g.wins+' of '+SUCC_BEAT+' times. They leave for good at the '+SUCC_BEAT+'rd.</p>':arcTrackHTML())+'<div class="items">'+row('Encounters','<b>'+g.enc+'</b>')+row('Your wins','<b>'+g.wins+'</b>')+row('Your losses','<b>'+g.losses+'</b>')+row('Bodies taken','<b>'+g.thefts+'</b>')
    +row('Hunting',(w=>w?'<b>your '+ROLES[w].label.toLowerCase()+'s</b> <span class="dim">&middot; the kind your army leans on</span>':'<span class="dim">whatever lies freshest</span>')(rivalWant()))
    +row('Borrowed page',g.page>=0&&LORE_PAGES[g.page]?'<b>'+LORE_PAGES[g.page].t+'</b>':'<span class="dim">none</span>')+row('Next challenge',next)+'</div>'
    +'<p class="group-h">Bodies it holds</p>'+((g.stash||[]).length?'<div class="items">'+g.stash.map(b=>row(b.name+(b.mine?' ('+b.mine+')':''),'<span class="dim">'+(b.mine?'once yours &middot; ':'')+DUNGEONS[b.di].name+(b.cd&&CORPSE_CONDS[b.cd]?' &middot; '+CORPSE_CONDS[b.cd].name:'')+'</span>')).join('')+'</div>':'<p class="q-note">None. Bodies they steal stand with them at their next challenge.</p>');
@@ -85,7 +85,7 @@ function cxRivalHTML(){
      cxRow('Their gate','Once their siege has been fought, won or lost, Their Own Gate opens: the Rival\'s Ledger, on the Gates tab for '+ARC_GATE_DAYS+' days (closed, it opens again '+ARC_GATE_WAIT+' days later). Four rooms at your deepest open gate and never below your level, every foe '+pct(ARC_GATE_K-1)+' stronger: their newest stolen dead, the ones that were yours, their best body as an elite, and a lieutenant in the shape of your strongest minion. No doors, no events, no thefts. A stolen body killed there rises '+ARC_RECL_RAISE+'% easier.'),
      cxRow('The Reckoning','Clear their gate and the last chapter opens the next day: the rival waits with every move their stolen roles give, '+(ARC_DUEL_K>1?pct(ARC_DUEL_K-1)+' stronger than':ARC_DUEL_K<1?pct(1-ARC_DUEL_K)+' weaker than':'as strong as')+' a challenge (their whole book is the danger), and their stolen dead. At half HP they turn The Last Page: every follower still standing burns and heals them '+pct(ARC_LAST_HEAL)+' of their HP each. Fall or flee and they take your weakest Reserve minion and wait '+ARC_DUEL_WAIT+' days. No Retry.'),
      cxRow('The end','Beaten, they kneel, and you choose on the Gates tab. End them: The Thief\'s Quill, the Margin-Stitched Coat and The Other Ledger (the Rival\'s Book set) are yours, and every body they hold comes home Reclaimed. Spare them: they close their book and stand with you in the next cycle. Either way their thefts and challenges end for good.'),
-     cxRow('The ally','Spared, from the next cycle on they offer one trade a week (a body of theirs for a Reserve minion of the same rank) and hold the first wave of one siege a cycle alone.')])
+     cxRow('The ally','Spared, from the next cycle on they offer one trade a week (a body of theirs for a Reserve minion of the same rank) and hold the first wave of one siege a cycle alone.')])+succCxHTML()   /* R36 (game-after.js) */
    +(g.name&&g.met?cxP(g.name+': '+g.enc+' encounters, '+g.wins+' won, '+g.losses+' lost.'):'');
 }
 function cxTrialsHTML(){

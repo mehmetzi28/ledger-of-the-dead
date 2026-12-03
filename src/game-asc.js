@@ -36,7 +36,7 @@ const ascPicks=()=>ascNext()==='closed'?0:ascNext()==='kept'?2:1;   // the Quiet
 const carryN=()=>ascNext()==='closed'?2:1;   // the Quiet Valley's carry choice is free: two
 function ascOffer(){   // three rules not yet chosen (four when two are picked), fixed for the next level
   if(!ascPicks()) return [];
-  const L=ASC_IDS.filter(k=>!ascRules().includes(k)), out=[], n=ascLvl()+1;
+  const L=ASC_IDS.filter(k=>!ascRules().includes(k)&&!(k==='earlyrival'&&S&&S.ally)), out=[], n=ascLvl()+1;
   for(let i=0;i<ASC_OFFER+ascPicks()-1&&L.length;i++) out.push(L.splice(dayHash(n,ascRules().length,i,401)%L.length,1)[0]);
   return out;
 }

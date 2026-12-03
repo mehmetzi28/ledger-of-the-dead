@@ -170,9 +170,9 @@ function apprGuard(){   // playerFalls: in a siege, a Devoted apprentice takes t
   r.apGuard=1; S.player.hp=Math.max(1,Math.round(pMax()*APPR_DEV_HP)); apprLoy(a,-10); tally('apprGuarded'); log(a.n+' throws themselves between you and the blow. You stand at '+S.player.hp+' HP.','story'); return true;
 }
 function apprDefect(a){   // apprDawn: an Ambitious apprentice with little loyalty left may go over to the rival
-  if(!APPR_ON||a.t!=='ambitious'||a.loy>=APPR_DEFECT_LOY||!rivalOpen()||!(S.rival&&S.rival.met&&S.rival.name)) return false; if(Math.random()>=APPR_DEFECT) return false;
+  if(!APPR_ON||a.t!=='ambitious'||a.loy>=APPR_DEFECT_LOY) return false; if(!rivalOpen()) return apprInqDefect(a);   /* no rival left: the Inquisition (game-after.js) */ if(!(rv().met&&rv().name)) return false; if(Math.random()>=APPR_DEFECT) return false;
   const di=a.task&&a.task.k==='farm'?a.task.di:Math.max(0,...raidGates()), k=(a.army||[]).slice(0,2).map(m=>m.kind).filter(n=>DUNGEONS[di].mobs.some(x=>x[0]===n));
-  S.appr=apprL().filter(x=>x!==a); S.apprFoe={n:a.n,lvl:Math.max(1,a.lvl|0),di,k}; tally('apprDefected'); notify(a.n+' has gone over to '+S.rival.name+', and waits for you in the '+DUNGEONS[di].name+' with their dead.','bad'); return true;
+  S.appr=apprL().filter(x=>x!==a); S.apprFoe={n:a.n,lvl:Math.max(1,a.lvl|0),di,k}; tally('apprDefected'); notify(a.n+' has gone over to '+rv().name+', and waits for you in the '+DUNGEONS[di].name+' with their dead.','bad'); return true;
 }
 function turncoatRoom(list,di,room,lvl){   // buildRoom: the turncoat in the first room of their gate
   const F=S.apprFoe, r=S.run; if(!F||F.di!==di||room!==0||!r||r.trial||r.rift||r.sv||r.rg||r.rk||r.wk||r.tw) return;
@@ -198,7 +198,8 @@ const heirB=k=>(S&&S.heir&&APPR_HEIR[S.heir.t]&&APPR_HEIR[S.heir.t].k===k?APPR_H
 function heirFix(g){   // normalizeSave
   if(g.heir&&typeof g.heir==='object'&&typeof g.heir.n==='string'&&APPR_TEMPS[g.heir.t]) g.heir={n:cleanNick(g.heir.n)||'Nameless',t:g.heir.t,p:APPR_PATH[g.heir.p]?g.heir.p:'bone'}; else delete g.heir;
   if(g.mentor&&typeof g.mentor==='object') g.mentor={n:'The old keeper'}; else delete g.mentor;
-  if(g.apprFoe&&typeof g.apprFoe==='object'&&typeof g.apprFoe.n==='string'&&RK[g.apprFoe.di]) g.apprFoe={n:cleanNick(g.apprFoe.n)||'Nameless',lvl:Math.max(1,Math.floor(+g.apprFoe.lvl||1)),di:g.apprFoe.di,k:Array.isArray(g.apprFoe.k)?g.apprFoe.k.filter(x=>typeof x==='string').slice(0,2):[]}; else delete g.apprFoe;
+  if(g.apprFoe&&typeof g.apprFoe==='object'&&typeof g.apprFoe.n==='string'&&g.apprFoe.inq) g.apprFoe={n:cleanNick(g.apprFoe.n)||'Nameless',lvl:Math.max(1,Math.floor(+g.apprFoe.lvl||1)),di:-1,k:[],inq:1};   /* the Inquisition's turncoat (game-after.js) */
+  else if(g.apprFoe&&typeof g.apprFoe==='object'&&typeof g.apprFoe.n==='string'&&RK[g.apprFoe.di]) g.apprFoe={n:cleanNick(g.apprFoe.n)||'Nameless',lvl:Math.max(1,Math.floor(+g.apprFoe.lvl||1)),di:g.apprFoe.di,k:Array.isArray(g.apprFoe.k)?g.apprFoe.k.filter(x=>typeof x==='string').slice(0,2):[]}; else delete g.apprFoe;
   if(!Number.isInteger(g.heirPick)) delete g.heirPick;
 }
 [['ap_ordained','Ordained','Ordain an apprentice.',()=>T_('apprOrdained')>=1,{mpow:3},3],
