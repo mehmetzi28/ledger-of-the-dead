@@ -138,12 +138,12 @@ const ascRetry=()=>!ascOn('noretreat');   // canRetry
 const ascReward=()=>1+(ascOn('noretreat')?ASC_XP:0)+(ascOn('blackomens')?ASC_OMEN_PAY:0);   // ngpReward: XP and gold
 const ascDreadRest=()=>ascOn('coldtown')?ASC_DREAD_REST:null;
 const ascSiege=()=>ascOn('coldtown')?ASC_SIEGE:1;
-const ascTether=()=>ascOn('thintether')?ASC_TETHER:TETHER;
+const ascTether=()=>(ascOn('thintether')?ASC_TETHER:TETHER)-rsTether();   /* Undying Legion (game-research.js) */
 const ascArmyHp=()=>ascOn('thintether')?ASC_ARMY_HP:1;
 const ascOmen=()=>ascOn('blackomens')?(Math.random()<ASC_OMEN?pick(ASC_HARSH):null):undefined;   // dayOmen: undefined leaves the dawn as it was
 const ascSecret=()=>ascOn('wandering')?ASC_SECRET:1;
 const ascSecretHp=()=>ascOn('wandering')?ASC_SECRET_HP:1;
-const ascBind=()=>ascOn('deepscars')?ASC_BIND:BIND_HP;
+const ascBind=()=>(ascOn('deepscars')?ASC_BIND:BIND_HP)+rsBind();   /* Second Wind (game-research.js) */
 const ascShatter=()=>ascOn('deepscars')?ASC_SHATTER:0;
 const ascStock=()=>ascOn('ironmarket')?ASC_STOCK:STOCK_N;
 const ascHf=()=>ascOn('ironmarket')?ASC_HF:1;

@@ -25,7 +25,7 @@ const phylOn=()=>PHYL_ON&&!!(S&&S.player&&S.player.phyl);
 const corrFloor=()=>phylOn()?PHYL_FLOOR:0;
 const corrSeen=()=>corr()>=CORR_SEEN;
 const phylNamed=()=>PHYL_ON&&!!(S&&S.player&&S.player.named);
-function corrAdd(n,why){   // move corruption; crossing a band is announced
+function corrAdd(n,why){ n=rsCorr(n);   /* Corruption Theory (game-research.js) */   // move corruption; crossing a band is announced
   if(!PHYL_ON||!n||!S||!S.player) return 0; const P=S.player, c0=corr(), b0=corrBand();
   P.corr=Math.round(clamp(c0+n,corrFloor(),100)*10)/10; const b=corrBand();
   if(b!==b0){ const up=CORR_BANDS.indexOf(b)>CORR_BANDS.indexOf(b0); notify('Corruption '+corrI()+': '+b.name+(why?' ('+why+')':'')+'.',up?'bad':'ok'); if(up) tally('corrBand_'+CORR_BANDS.indexOf(b)); }
