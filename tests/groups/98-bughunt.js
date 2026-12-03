@@ -38,4 +38,12 @@ test('Bug hunt: the Story preset reads as Story; the Ossuary at its top level sa
   fresh(); newGameMode('custom',{foeHp:80,foeAtk:100,raise:100,gold:100,siege:100}); eq(modeLabel(S),'Custom');
   ok(/own level$/.test(SIEGE_PERK.ossuary.t(SIEGE_OSS_REF+1)),'no "level -0"'); ok(/level -\d+$/.test(SIEGE_PERK.ossuary.t(1)));
 });
+test('Bug hunt: studying at the Library or standing watch in the Crypt on the last watch closes the day (a reload used to)',()=>{
+  fresh(10); S.build=S.build||{}; S.build.library=1; S.watches=1; const d0=S.day; ok(!rsStudyWhy(),'can study'); rsStudy(); ok(S.day===d0+1||S.mode==='siege','the day closed'); ok(S.watches>0||S.mode==='siege');
+  fresh(10); S.watches=2; const d1=S.day; S.build.library=1; rsStudy(); eq(S.day,d1,'a watch left: the same day'); eq(S.watches,1);
+});
+test('Bug hunt: every foe kit has a spirit spell (the abbey\'s Ink Wraith and Chained Lector broke the Market)',()=>{
+  for(const k of new Set(Object.values(KIT_OF))) ok(SPELL[k]&&SPELL[k].d,'a spell for '+k);
+  fresh(30); S.spells=['Chained Lector|5','Ink Wraith|5']; S.mode='town'; ui.tab='market'; ui.mk='spirits'; const h=renderAll('spirit spells from the abbey'); ok(h.includes('Hexes and sunders the target'),'the Lector\'s spell is listed');
+});
 })();

@@ -8410,6 +8410,7 @@ function mapGo(id,need){   // walk there: the steps add up today and every MAP_S
 function mapDawn(){ if(!S.map) return; const M=S.map, keep=vilSalt(M), lost=(M.bodies||[]).length-keep.length; M.pos='T'; M.st=0; M.bodies=keep;   /* grain-salt (game-villages.js) */ delete M.enc; if(lost) notify(lost+' dug bod'+(lost>1?'ies':'y')+' crumbled back into the earth at dawn.','info'); }
 // ----- sites
 const siteState=id=>{ const M=mapSt(); M.sites=M.sites||{}; return M.sites[id]=M.sites[id]||{}; };
+const siteUnfresh=id=>{ const M=mapSt(), st=siteState(id); delete st.fresh; if(!Object.keys(st).length) delete M.sites[id]; };   // an emptied site leaves no {} behind (the save drops it, so a reload would differ)
 const siteRest=id=>Math.max(0,((S.map&&S.map.sites&&S.map.sites[id]&&S.map.sites[id].rest)||0)-S.day);
 function siteReady(id){ const n=VALLEY_NODES[id]; if(!n) return false; if(n.k==='ford'&&wxFord()) return false;   /* rain (game-wx.js) */ if(n.k==='grave') return siteRest(id)===0; if(n.k==='field') return !!(S.map&&S.map.sites&&S.map.sites[id]&&S.map.sites[id].fresh); return SITE_REST[n.k]?siteRest(id)===0:false; }
 function nearGate(id){ let best=0, bd=Infinity; for(let i=0;i<GATE_N;i++){ const d=mapDist(id,gateNode(i)); if(d<bd||(d===bd&&i>best)){ bd=d; best=i; } } return Math.min(best,Math.max(0,topGate())); }
@@ -8424,7 +8425,7 @@ function siteBodies(id){   // what the site gives: old bodies of the nearest gat
 }
 function siteVisit(id){   // walk there (the walk must leave a watch: a day never ends on the road) and take what it gives
   const n=VALLEY_NODES[id]; if(!n||S.mode!=='town'||!['grave','field'].includes(n.k)||!siteReady(id)||!mapGo(id,1)) return null;
-  const M=mapSt(), b=siteBodies(id), st=siteState(id); if(n.k==='grave') st.rest=S.day+MAP_GY_REST; else delete st.fresh;
+  const M=mapSt(), b=siteBodies(id), st=siteState(id); if(n.k==='grave') st.rest=S.day+MAP_GY_REST; else siteUnfresh(id);
   M.bodies=(M.bodies||[]).concat(b.map(c=>({c,s:id}))).slice(-MAP_BODIES); M.dug=(M.dug||0)+b.length; tally(n.k==='grave'?'mapDug':'mapField',b.length); tally('mapSites');
   notify((n.k==='grave'?'You dig at '+n.name+': ':'You walk '+n.name+': ')+b.length+' bod'+(b.length>1?'ies':'y')+' to raise before dawn.','ok');
   return b;
@@ -8808,7 +8809,7 @@ const vilGyK=id=>VIL_IDS.some(v=>vilGone(v)&&VILLAGES[v].gy===id)?VIL_GY_BIG:1; 
 // ----- the battlefield burial (Saint Aldric's favor) and the escort fight
 const buryOpen=id=>VALLEY_NODES[id]&&VALLEY_NODES[id].k==='field'&&favOpen('aldric','bury')&&siteReady(id);
 function buryField(id){   // walk a fresh battlefield and bury its dead: no bodies, the favor done
-  if(!buryOpen(id)||S.mode!=='town'||!mapGo(id,1)) return null; delete siteState(id).fresh; tally('buried'); tally('mapSites'); corrBury(Math.round((MAP_BF_N[0]+MAP_BF_N[1])/2));
+  if(!buryOpen(id)||S.mode!=='town'||!mapGo(id,1)) return null; siteUnfresh(id); tally('buried'); tally('mapSites'); corrBury(Math.round((MAP_BF_N[0]+MAP_BF_N[1])/2));
   const m='You bury the fallen at '+VALLEY_NODES[id].name+' as Saint Aldric\'s asked. '+favDone('aldric'); return m;
 }
 function escortRoom(list,r){   // svRoom: what waits on the cart's road (Miller's Ford: wolves; Greyhollow: iron things; Saint Aldric's: the nearest gate's kinds)
@@ -9926,6 +9927,8 @@ const SPELL={
   thorns:{d:'This turn, blows on you reflect 30% back.'},
   frenzy:{d:'Your army deals 20% more for 2 turns.'},
   banner:{d:'Your army deals 10% more for 3 turns.'},
+  unwritten:{d:'Strikes the target for your Siphon as shadow.'},   /* the abbey's two kits (game-abbey.js): their spirits had no spell, and slotting one broke the Market */
+  recite:{d:'Hexes and sunders the target for 2 turns.'},
   B:{d:'The boss\'s echo strikes the target for twice your Siphon as shadow.'}
 };
 const spellKit=k=>{ const p=spiritParse(k); return !p?null:spiritBoss(p.n)?'B':KIT_OF[p.n]||null; };
@@ -9951,6 +9954,8 @@ function castSpell(i){
   else if(K==='purify'){ allies().forEach(clearDots); m='your side is cleansed'; }
   else if(K==='burrow'){ if(!t||t.boss) return false; t.stun=Math.max(t.stun||0,1); m=t.name+' is held'; }
   else if(K==='thorns'){ r.spTh=r.turn; m='thorns rise around you'; }
+  else if(K==='unwritten'){ if(!t) return false; const d=hit(pSiph()); hurtFoe(t,d,'shad'); m=t.name+' takes '+d; }
+  else if(K==='recite'){ if(!t) return false; addSt(t,'hexed',2); addSt(t,'sundered',2); m=t.name+' is read aloud'; }
   else if(K==='B'){ if(!t) return false; const d=hit(pSiph()*2); hurtFoe(t,d,'shad'); m=t.name+' takes '+d; }
   S.spells=L.filter((x,j)=>j!==i); if(!S.spells.length) delete S.spells; r.spU=1; tally('spells');
   log('Spirit spell: '+nm+'\'s spirit is spent, '+m+'.','ok'); fxe('ward',P); checkDeaths(); if(S.mode==='battle'&&!liveFoes().length) roomWon(); return true;
@@ -10443,7 +10448,7 @@ function crLine(L){ const B=CR_BAND[L.band]; if(L.won) return B.name+' came in t
   return B.name+' got into your treasure room: '+(L.stole?L.stole+' was carried off':'-'+(L.lost||0)+' gold')+(L.broke?'; your '+L.broke+' is broken':'')+'.'; }
 // ----- standing watch (PR B)
 function crWatchWhy(){ if(!cryptOpen()) return 'Needs the Crypt.'; if(S.mode!=='town') return 'Only in town.'; if(!crTonight()) return 'No one is coming tonight.'; if(S.crypt.watch===S.day) return 'You stand watch tonight.'; if(S.watches<1) return 'Needs a watch.'; return ''; }
-function crWatch(){ if(crWatchWhy()) return false; S.watches--; S.crypt.watch=S.day; return true; }
+function crWatch(){ if(crWatchWhy()) return false; S.watches--; S.crypt.watch=S.day; if(S.watches<=0) endDay(); return true; }   // the last watch closes the day
 function cryptFix(g){   // normalizeSave
   if('crypt' in g){ const c=g.crypt; if(!c||typeof c!=='object'||!Array.isArray(c.rooms)){ delete g.crypt; }
     else { let R=c.rooms.filter(r=>r&&CR_ROOM[r.t]&&r.t!=='treasure').slice(0,CR_MAX-1).map(r=>({t:r.t,tr:[...new Set((Array.isArray(r.tr)?r.tr:[]).filter(k=>CR_TRAP[k]))].slice(0,CR_TRAPS)}));
@@ -10515,7 +10520,7 @@ function rsWhy(id){ const N=RS_NODE[id]; if(!RESEARCH_ON) return 'off'; if(!N) r
 function rsLearn(id){ if(rsWhy(id)) return false; const N=RS_NODE[id]; S.rp-=N.rp; if(!S.rp) delete S.rp; S.research=Object.assign({},S.research,{[id]:1}); tally('rsNodes'); if(N.cap) tally('rsCap_'+N.br); if(RS_IDS.every(rsHas)) tally('rsAll'); syncArmy(); return true; }
 const rsStudyRP=()=>RS_SRC.study+Math.max(0,bl('library')-RS_LIB_LV);
 function rsStudyWhy(){ if(!RESEARCH_ON) return 'off'; if(S.mode!=='town') return 'Only in town.'; if(!(bl('library')>=1)) return 'Needs the Library.'; if(S.watches<1) return 'Needs a watch.'; return ''; }
-function rsStudy(){ if(rsStudyWhy()) return 0; S.watches--; tally('rsStudy'); return rsGain(rsStudyRP(),'study'); }
+function rsStudy(){ if(rsStudyWhy()) return 0; S.watches--; tally('rsStudy'); const g=rsGain(rsStudyRP(),'study'); if(S.watches<=0) endDay(); return g; }   // the last watch closes the day, as a run's does (a reload would close it anyway)
 // ----- the rules the nodes change (read by hooks in the other files)
 const rsRaise=()=>rsHas('clean')?3:0;   // raiseChance
 const rsRaiseMax=()=>rsHas('perfect')?5:0;   // raiseChance's cap
@@ -16715,6 +16720,7 @@ TR_RX.unshift([/^(.+)'s spirit drifts into your lantern \((\d+)\/(\d+)\)\.?$/,"$
  ["Wards your most hurt minion for 25% of its max HP.","En yaralı köleni azami canının %25'i kadar siperler."],
  ["Strikes the target for your Strike, wherever it stands.","Hedefi nerede durursa dursun Vuruşun kadar vurur."],
  ["Gives you back 20% of your max mana.","Azami mananın %20'sini geri verir."],
+ ["Strikes the target for your Siphon as shadow.","Hedefe Emmen kadar gölge hasarı vurur."],["Hexes and sunders the target for 2 turns.","Hedefi 2 tur boyunca lanetler ve parçalar."],["is read aloud","yüksek sesle okundu"],
  ["Raises your first fallen minion again at 30% HP.","İlk düşen köleni %30 canla yeniden kaldırır."],
  ["Your army deals 15% more for 2 turns.","Ordun 2 tur boyunca %15 daha fazla vurur."],
  ["Bursts on the target for your Siphon as fire, and 30% of that on every other foe.","Hedefin üstünde Emme'n kadar ateş olarak patlar, bunun %30'u diğer her düşmana."],

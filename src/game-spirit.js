@@ -172,6 +172,8 @@ const SPELL={
   thorns:{d:'This turn, blows on you reflect 30% back.'},
   frenzy:{d:'Your army deals 20% more for 2 turns.'},
   banner:{d:'Your army deals 10% more for 3 turns.'},
+  unwritten:{d:'Strikes the target for your Siphon as shadow.'},   /* the abbey's two kits (game-abbey.js): their spirits had no spell, and slotting one broke the Market */
+  recite:{d:'Hexes and sunders the target for 2 turns.'},
   B:{d:'The boss\'s echo strikes the target for twice your Siphon as shadow.'}
 };
 const spellKit=k=>{ const p=spiritParse(k); return !p?null:spiritBoss(p.n)?'B':KIT_OF[p.n]||null; };
@@ -197,6 +199,8 @@ function castSpell(i){
   else if(K==='purify'){ allies().forEach(clearDots); m='your side is cleansed'; }
   else if(K==='burrow'){ if(!t||t.boss) return false; t.stun=Math.max(t.stun||0,1); m=t.name+' is held'; }
   else if(K==='thorns'){ r.spTh=r.turn; m='thorns rise around you'; }
+  else if(K==='unwritten'){ if(!t) return false; const d=hit(pSiph()); hurtFoe(t,d,'shad'); m=t.name+' takes '+d; }
+  else if(K==='recite'){ if(!t) return false; addSt(t,'hexed',2); addSt(t,'sundered',2); m=t.name+' is read aloud'; }
   else if(K==='B'){ if(!t) return false; const d=hit(pSiph()*2); hurtFoe(t,d,'shad'); m=t.name+' takes '+d; }
   S.spells=L.filter((x,j)=>j!==i); if(!S.spells.length) delete S.spells; r.spU=1; tally('spells');
   log('Spirit spell: '+nm+'\'s spirit is spent, '+m+'.','ok'); fxe('ward',P); checkDeaths(); if(S.mode==='battle'&&!liveFoes().length) roomWon(); return true;

@@ -4570,6 +4570,7 @@ TR_RX.unshift([/^(.+)'s spirit drifts into your lantern \((\d+)\/(\d+)\)\.?$/,"$
  ["Wards your most hurt minion for 25% of its max HP.","En yaralı köleni azami canının %25'i kadar siperler."],
  ["Strikes the target for your Strike, wherever it stands.","Hedefi nerede durursa dursun Vuruşun kadar vurur."],
  ["Gives you back 20% of your max mana.","Azami mananın %20'sini geri verir."],
+ ["Strikes the target for your Siphon as shadow.","Hedefe Emmen kadar gölge hasarı vurur."],["Hexes and sunders the target for 2 turns.","Hedefi 2 tur boyunca lanetler ve parçalar."],["is read aloud","yüksek sesle okundu"],
  ["Raises your first fallen minion again at 30% HP.","İlk düşen köleni %30 canla yeniden kaldırır."],
  ["Your army deals 15% more for 2 turns.","Ordun 2 tur boyunca %15 daha fazla vurur."],
  ["Bursts on the target for your Siphon as fire, and 30% of that on every other foe.","Hedefin üstünde Emme'n kadar ateş olarak patlar, bunun %30'u diğer her düşmana."],
