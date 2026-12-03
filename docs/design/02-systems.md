@@ -96,7 +96,7 @@ skills built on it 0.5% per Intelligence point, max HP 0.04% of that HP per Cons
 start, on the way home and after town actions.
 
 Derived: max HP `(24 + 5 Con + 4 lvl + gear) x Bone Armor x %HP`; Strike `3 + 2.2 Str + lvl + gear`; Siphon
-`6 + 2.8 Int + lvl + gear`; army slots `1 + Will x 0.4 + lvl/4 + gear + Crypt` (cap 12 + Crypt). All damage reduction
+`6 + 2.8 Int + lvl + gear`; army slots `1 + Will x 0.4 + lvl/4 + gear + Crypt` (cap 10 + Crypt). All damage reduction
 together is capped at 75% (`DR_CAP`). Leveling needs `64 x lvl^1.85` XP.
 
 **Base actions**: Strike (+3 mana, 10% base crit), Soul Siphon (8 mana, pierces 25% armor, double damage under 30% HP,

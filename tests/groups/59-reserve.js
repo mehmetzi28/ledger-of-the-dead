@@ -107,4 +107,8 @@ test('Reserve: the screens, the Codex, How to play, the tip and Turkish',()=>{
     'A raid is an order for tonight: the squad fights the rest of today\'s runs with you and marches when the day ends. Odds are taken then, from whoever is left. Cancel any time before nightfall. Reserve minions can march too. Away overnight, each keeps its place in the army or the Reserve','Back from a raid, with no room in your army or the Reserve. Make room, or let one go',
     'A bench for minions you keep but do not take along. They do not fight, take damage or earn XP, and keep their gear. Moving one in or out is free, in town']) ok(trText(s)!==s,'Turkish: '+s);
 });
+test('Reserve: an army of 12 from before the cap of 10 loads unchanged and raises no one new until it is under the cap',()=>{
+  setLvl(60); S.player.stats.will=100; S.mode='town'; S.build.crypt=0; S.army=[]; for(let i=0;i<12;i++) mkMinion({}); eq(S.army.length,12);
+  eq(slots(),10); applyLoaded(normalizeSave(JSON.parse(JSON.stringify(S)))); eq(S.army.length,12,'loading never changes the game'); ok(armyUsed()>=slots(),'counts as full, so raises go to the Reserve or wait');
+});
 })();
