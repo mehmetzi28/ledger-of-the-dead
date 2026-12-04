@@ -2,7 +2,7 @@
 
 Balance is measured with bots, never guessed. This page holds the targets, the latest numbers, what we have learned
 about how the game behaves, the known problems, and the levers. The full measurement history lives in the comments next
-to each constant in `src/` and in `claude.md`; this page is the summary to read first.
+to each constant in `src/` and in `docs/tuning.md`; this page is the summary to read first.
 
 ## 4.1 Targets
 

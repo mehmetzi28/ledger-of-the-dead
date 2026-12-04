@@ -23,7 +23,7 @@ round), the game is never published or deployed, and a round's PR is merged once
    urgent came up (a bug, a balance break), put it in the roadmap first, then pick.
 2. **Plan** from the round's spec in [rounds/](rounds/) and against [02-systems.md](02-systems.md) and [03-connections.md](03-connections.md): list every system the
    round touches and every gap (G-number) it closes. A round should connect at least two systems, not add an island.
-3. **Build** in `src/` (see `claude.md` for the build, save and Turkish rules), with tests in `tests/groups/`. Test group numbers in the specs are working names: use the next free number when
+3. **Build** in `src/` (see `claude.md` for the build, save and Turkish rules, and `docs/source-map.md` for which file holds what), with tests in `tests/groups/`. Test group numbers in the specs are working names: use the next free number when
    building, and keep `99-playthrough` last.
 4. **Measure** with the balance bot (`node tests/run-balance.js`, both seeds 7700 and 9100, market and full) and compare
    with the targets in [04-balance.md](04-balance.md). Retune until the targets hold.
