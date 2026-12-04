@@ -248,6 +248,11 @@ minion is a Choir deed once a day. At 10, 25 and 50 falls the oldest bare name g
 last 40 lines. The Memorial ends with the Ledger of the Dead: one row per kind with its line, names, headstone tiers,
 banked spirits, your falls to it and its study.
 
+**Finished cuts, R37 PR A** (`game-cuts.js`): the War table names the target's two foe kits with their answers (an
+answering role: Fight +3%); a gate can be sent at a difficulty you have cleared there (`t.h`: its foes and gold); Vane
+Abbey is a 3-night target once open (its trophies, 5% a night of a Regalia piece); once a week 5 shards buy a second
+weekly dive; a body can be released as a spirit on the raise screen; honouring a name teaches every apprentice.
+
 **Titles** (`game-player.js`: `TITLES`). 148 titles, earned once and kept through New Game+. The worn title gives a
 small bonus scaled by rarity (Common to Unique; Epic and up hidden until earned). Every 10 titles add 1% gold from kills
 (max 10%).

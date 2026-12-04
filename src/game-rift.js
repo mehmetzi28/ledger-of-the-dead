@@ -135,7 +135,7 @@ function riftFix(g){   // normalizeSave
   if('shards' in R) R.shards=Math.max(0,Math.floor(n(R.shards,0))); if('xs' in R) R.xs=Math.max(0,Math.min(SIGIL_IDS.length,Math.floor(n(R.xs,0))));
   if('sig' in R) R.sig=Array.isArray(R.sig)?R.sig.filter((k,i,a)=>SIGILS[k]&&a.indexOf(k)===i).slice(0,SIGIL_MAX):[];
   if('fr' in R) R.fr=Math.max(0,Math.min(RIFT_FRAGS.length,Math.floor(n(R.fr,0)))); if('hb' in R) R.hb=Math.max(0,Math.floor(n(R.hb,0)));
-  if('wk' in R){ const W=R.wk; if(W&&typeof W==='object'&&n(W.w,0)>=1) R.wk={w:Math.floor(W.w),b:Math.max(0,Math.floor(n(W.b,0))),day:Math.max(0,Math.floor(n(W.day,0))),top:Math.max(0,Math.floor(n(W.top,0)))}; else delete R.wk; }
+  if('wk' in R){ const W=R.wk; if(W&&typeof W==='object'&&n(W.w,0)>=1) R.wk=Object.assign({w:Math.floor(W.w),b:Math.max(0,Math.floor(n(W.b,0))),day:Math.max(0,Math.floor(n(W.day,0))),top:Math.max(0,Math.floor(n(W.top,0)))},W.x?{x:1}:{});   /* x: a second attempt bought (R37) */ else delete R.wk; }
   if(R.gk&&typeof R.gk==='object'){ const o={}; for(const k in R.gk) if(GUARDIANS[k]&&isFinite(R.gk[k])) o[k]=Math.max(0,Math.floor(R.gk[k])); R.gk=o; } else delete R.gk;
 }
 

@@ -99,6 +99,12 @@ of its own fallen Elders, its falls give 25 kinds' worth of study and 0.7-0.9 bo
 milestones carve 2 headstones. The bot lays no ancestor to rest (it has no policy for the Memorial; R41 can add one).
 The save is 65 KB at day 100, of which the falls' journals are 7 KB after the 40-line trim.
 
+**R37 PR A, finishing the cuts (#81)**, against main after #80 (full; seeds 7700/9100, and 7700 with `"off":["cuts"]`).
+Clears 88%/88%, Tower 83.7/82.3, sieges held 83%/78% (off: 89%, 81.6, 80%): within noise. Expeditions hold 87-88% of
+93 nights (off: 86% of 87); the kit intel's +3% shows as about 5 more nights held. Each bot sends 0.6-0.8 expeditions
+at a difficulty; abbey expeditions stay at 0 because the abbey opens only in the measuring runs. The bot releases no
+bodies and buys no second weekly dive (no policy for either; R41 can add them).
+
 **The global balance pass (R31, 2026-12-03)**: the current numbers. Baseline before it, with every round R1-R30 in:
 - market: 95/95% clears (E 91, D 96, C 96, B 96-97, A 90-93, S 96-97), Tower 81.5-83.4, Rift 20-21.
 - full: 93/93% (E 86-87, D 87-88, C 90-91, B 87-88, A 87-88, S 97-98), Tower 87.

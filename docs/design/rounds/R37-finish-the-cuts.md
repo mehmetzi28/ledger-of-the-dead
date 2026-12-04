@@ -120,3 +120,24 @@ construct; Release when the lantern has room and the body's raise chance is unde
 
 - **PR A**: B1-B8 (systems) and P1-P3.
 - **PR B**: B9-B14 (presentation, story, drag), P4-P6, the drops, the Codex lint and the As-built notes.
+
+## As built, PR A (#81)
+
+- `game-cuts.js` holds PR A's rules. `CUTS_ON` is the bots' switch (`"off":["cuts"]`).
+- **B1, built.** The War table names the target's two most common kits among met kinds, with each kit's answer and the
+  role that carries it (`KIT_ANSWER`). A squad with that role gets +3% to the Fight.
+- **B2, built.** A gate target can carry a difficulty (`t.h`) you have cleared there. Odds are taken against foes
+  `HEAT[h].foe` times stronger, and the gold is `HEAT[h].gold` times. The target keeps `h` through a save.
+- **B3, built.** Vane Abbey is a 3-night target once it is open. It pays the abbey's trophies, and each night held has a
+  5% chance of a Scribe's Regalia piece. Abbey trophies are not brewable (R45 did not build that).
+- **B5, built.** Once a week, 5 shards buy a second weekly dive on a day already dived (`S.rift.wk.x`).
+- **B7, built.** *Release its spirit* on the raise card spends the body and puts its spirit in the lantern, or in the
+  Spirit Ledger when the lantern is full.
+- **B8, built.** Honouring a name gives every apprentice a quarter of a level and +2 loyalty.
+- **B4 (Fold Sense) and B6 (a boss core's signature): moved to PR B.**
+- **P1, dropped in R37.** The game has no ash weather. R42's heat and the Ashen Barrow's own profile cover the idea.
+- **P2, dropped in R37.** There are no ambush doors to double. R42's Long Dark rules (thin veil, lantern, study and
+  corruption) give the season its night.
+- **P3: moved to PR B.**
+- The bot sends a squad to a gate at a difficulty when the odds are 75%+, and to the abbey when it is open at 75%+.
+- Tests: `tests/groups/98-cuts.js` (6).
