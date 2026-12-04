@@ -2048,7 +2048,7 @@ function normalizeSave(src){
   { const c=g.player.cmd; if(!hadCmd||!(obj(c)&&c.a>=0&&c.h>=0&&isFinite(c.a)&&isFinite(c.h))) g.player.cmd=cmdPow(Array.isArray(g.army)?g.army:[]); else g.player.cmd={a:Math.round(c.a),h:Math.round(c.h)}; }   // Command: an old or damaged save measures its army again
   const okB=b=>obj(b)&&BOUNTIES[b.id]&&typeof b.n==='number'&&typeof b.base==='number'&&obj(b.rw)&&typeof b.claimed==='boolean';
   g.bounty=(obj(g.bounty)&&typeof g.bounty.day==='number'&&Array.isArray(g.bounty.list)&&g.bounty.list.every(okB))?g.bounty:null;
-  memorialFix(g); mkFix(g);   /* R44 (game-marks.js) */ nemFix(g); modesFix(g); codeFix(g); inscFix(g); collFix(g); cosFix(g); lostFix(g); mapFix(g); vilFix(g); phylFix(P); consFix(g); lineFix(g); gardenFix(g); heirFix(g); wxFix(g); spiritFix(g); spellFix(g); pitFix(g); scarFix(g); cryptFix(g); rsFix(g); loadoutsFix(g); boardFix(g); purseFix(g); spkFix(g); rivalFix(g); g.ally=allyFix(g.ally); trialsFix(g); bondsFix(g); chainsFix(g);
+  memorialFix(g); mkFix(g); dpFix(g);   /* R45 (game-deep.js) */   /* R44 (game-marks.js) */ nemFix(g); modesFix(g); codeFix(g); inscFix(g); collFix(g); cosFix(g); lostFix(g); mapFix(g); vilFix(g); phylFix(P); consFix(g); lineFix(g); gardenFix(g); heirFix(g); wxFix(g); spiritFix(g); spellFix(g); pitFix(g); scarFix(g); cryptFix(g); rsFix(g); loadoutsFix(g); boardFix(g); purseFix(g); spkFix(g); rivalFix(g); g.ally=allyFix(g.ally); trialsFix(g); bondsFix(g); chainsFix(g);
   return g;
 }
 function validSave(g){ return !!normalizeSave(g); }
@@ -2737,7 +2737,7 @@ function gateCleared(r){   // the boss room of a gate is won: story, clear talli
   }
   if(r.mod){ tally('cur_'+r.mod); tally('cursed'); }
   if(!r.hurt) tally('flawless');
-  if(!r.lostN) deed('hon',10); faithHarvest(r);   /* Morrow: a clear with no minion lost; Ulm's Harvest Home (game-pantheon.js) */
+  if(!r.lostN) deed('hon',10); faithHarvest(r); dpFoldClear(r); dpHunger(r);   /* the fold door, the Hunger beaten (game-deep.js) */   /* Morrow: a clear with no minion lost; Ulm's Harvest Home (game-pantheon.js) */
   return Math.round(RK[di].clear*fk);
 }
 function roomWon(){
@@ -2756,7 +2756,7 @@ function roomWon(){
   if(bound.length){ const ch=Math.max(...bound.map(shatterOdds)); downs.push({m:'Downed but bound back together at '+Math.round(ascBind()*100)+'% HP: '+bound.map(m=>m.nick).join(', ')+'. '+(ch?'The chance to shatter was '+ch+'%.':'None of them could shatter.'),c:'down'}); }
   r.events.unshift(...downs);
   if(r.tw){
-    const f=r.tw; S.tower.best=Math.max(S.tower.best,f); recBest('floor',f); towerSplit(r); for(const k of [10,25,40,50,60,75,90,100]) if(S.tower.best>=k) unlockStory('t'+k,r);
+    const f=r.tw; dpTowerMile(S.tower.best,f);   /* milestone floors (game-deep.js) */ S.tower.best=Math.max(S.tower.best,f); recBest('floor',f); towerSplit(r); for(const k of [10,25,40,50,60,75,90,100]) if(S.tower.best>=k) unlockStory('t'+k,r);
     if(f%10===0){ xp+=120*f; S.quest.clears++; towerBossLoot(f,r); }
     if(f===100) r.cleared=true;   // floor 100 ends the first climb; floor 101 onward is the endless abyss
   } else if(last){ xp+=r.siege?siegeWon(r):r.rift?riftCleared(r):r.trial?trialCleared(r):r.rg?rgCleared(r):r.rk?reckCleared(r):r.sv?svCleared(r):gateCleared(r); if(!r.siege&&!r.rift&&!r.trial&&!r.rg&&!r.rk&&!r.sv) rivalMeet(r); }   /* a site's or the road's fight (game-roads.js) */
@@ -3349,10 +3349,10 @@ function riftScale(list){   // rift foes stand at the deepest gate's strength, a
     e.maxHp=e.hp=Math.round(e.maxHp*a.hp/b.hp*k); e.atk=Math.max(1,Math.round(e.atk*a.atk/b.atk*k)); e.rankI=5; e.rift=true; }
 }
 function riftCleared(r){
-  r.cleared=true; S.quest.clears++; tally('rifts'); S.rift=S.rift||{best:0};
+  r.cleared=true; S.quest.clears++; tally('rifts'); S.rift=S.rift||{best:0}; dpSigils();
   if(r.rift>S.rift.best){ S.rift.best=r.rift; r.riftRec=true; recBest('rift',r.rift); const pool=Object.values(ITEM).filter(d=>!d.uq&&!d.tower&&d.tier===4&&d.set!==ABBEY); r.loot.push(pick(pool).id);
     moment('Rift depth '+r.rift+' conquered','gold'); }
-  if(!r.hurt) tally('flawless'); riftFast(r); riftShardsPay(r);
+  if(!r.hurt) tally('flawless'); riftFast(r); riftShardsPay(r); dpSigils(); dpRiftVil(r);   /* R45 (game-deep.js) */
   return Math.round(RK[5].clear*(1+.15*r.rift)*riftRew());
 }
 
@@ -5181,7 +5181,7 @@ function memorialize(m,at){
   notify(m.nick+' '+theName(mName(m)).replace(/^The /,'the ')+' is written into the Memorial.','');
   return e;
 }
-const memWhere=e=>e.raid!=null&&DUNGEONS[e.raid]?'Fell on a raid to the '+DUNGEONS[e.raid].name:e.f?'Shattered in the Hell Tower, floor '+e.f:e.rd?'Shattered in the Rift, depth '+e.rd:DUNGEONS[e.g]?'Shattered in the '+DUNGEONS[e.g].name:'Shattered';
+const memWhere=e=>e.uw?'Unwritten in Vane Abbey':e.raid!=null&&DUNGEONS[e.raid]?'Fell on a raid to the '+DUNGEONS[e.raid].name:e.f?'Shattered in the Hell Tower, floor '+e.f:e.rd?'Shattered in the Rift, depth '+e.rd:DUNGEONS[e.g]?'Shattered in the '+DUNGEONS[e.g].name:'Shattered';
 const honourCost=e=>Math.round(mneed(e.lvl)*MEM_COST);   // about one Bone Altar level at its level (before the Altar building's discount)
 const remembered=()=>!!(S&&S.honor&&S.honor.day<=S.day&&S.honor.day>S.day-Math.max(honourDays(),wxHonor(S.honor.day)));   /* the Night of Names (game-wx.js) */   /* the Choir: two days (game-pantheon.js) */
 const canHonour=e=>!!e&&e.st>=1&&S.mode==='town'&&!remembered()&&S.gold>=honourCost(e);
@@ -5202,7 +5202,7 @@ function memorialFix(g){   // normalizeSave: keep well-formed entries only
   const ok=e=>e&&typeof e==='object'&&typeof e.nick==='string'&&typeof e.name==='string';
   g.memorial=Array.isArray(g.memorial)?g.memorial.filter(ok).slice(0,MEM_MAX).map(e=>{ const o={nick:cleanNick(e.nick)||'Nameless',kind:cleanText(typeof e.kind==='string'?e.kind:e.name),name:cleanText(e.name),rk:clamp(Math.floor(num(e.rk,0)),0,RANKS.length-1),
     lvl:Math.max(1,Math.floor(num(e.lvl,1))),st:clamp(Math.floor(num(e.st,0)),0,STAGE_MAX),tr:Array.isArray(e.tr)?e.tr.filter(t=>TRAITS[t]):[],role:ROLES[e.role]?e.role:'striker',day:Math.max(1,Math.floor(num(e.day,1)))};
-    if(num(e.kl,0)>0) o.kl=Math.floor(e.kl);   /* kills (game-army.js) */ if(e.boss) o.boss=1; if(e.elite) o.elite=1; for(const k of ['g','raid']) if(RK[e[k]]) o[k]=e[k]; for(const k of ['f','rd']) if(num(e[k],0)>0) o[k]=Math.floor(e[k]); if(typeof e.bd==='string'&&cleanNick(e.bd)) o.bd=cleanNick(e.bd); if(e.maus) o.maus=1; if(num(e.hs,0)>=1) o.hs=Math.min(HEAD_TOP,Math.floor(e.hs)); if(num(e.av,0)>0){ o.av=Math.floor(e.av); if(typeof e.avw==='string'&&cleanText(e.avw)) o.avw=cleanText(e.avw).slice(0,40); } stFixMem(e,o);   /* the story (game-story.js) */   /* avenged (game-nemesis.js), and where (game-spokes.js) */ return keepOrder(e,o); }):[];
+    if(num(e.kl,0)>0) o.kl=Math.floor(e.kl);   /* kills (game-army.js) */ if(e.boss) o.boss=1; if(e.elite) o.elite=1; for(const k of ['g','raid']) if(RK[e[k]]) o[k]=e[k]; for(const k of ['f','rd']) if(num(e[k],0)>0) o[k]=Math.floor(e[k]); if(typeof e.bd==='string'&&cleanNick(e.bd)) o.bd=cleanNick(e.bd); if(e.maus) o.maus=1; if(e.uw) o.uw=1;   /* Unwritten (game-deep.js) */ if(num(e.hs,0)>=1) o.hs=Math.min(HEAD_TOP,Math.floor(e.hs)); if(num(e.av,0)>0){ o.av=Math.floor(e.av); if(typeof e.avw==='string'&&cleanText(e.avw)) o.avw=cleanText(e.avw).slice(0,40); } stFixMem(e,o);   /* the story (game-story.js) */   /* avenged (game-nemesis.js), and where (game-spokes.js) */ return keepOrder(e,o); }):[];
   g.honor=g.honor&&typeof g.honor==='object'&&typeof g.honor.day==='number'?{day:g.honor.day,nick:cleanNick(g.honor.nick)||'Nameless'}:null;
 }
 
@@ -5545,7 +5545,7 @@ function siegeOverflow(){ const n=S.army.filter(m=>!m.thrall&&!m.wall).length-sl
 function siegeEnd(){   // back from the walls (won, fell or fled): thralls crumble, the record is written, then dawn
   const r=S.run, g=sg(), w=S.army.filter(m=>m.wall); S.army=S.army.filter(m=>!m.thrall&&!m.wall); S.mode='town';
   if(r){ const res=r.cleared?'cleared':r.fled?'fled':'fell'; recordRun(S,r,res); recRun(r,res); const sm=spiritBank(r,res); if(sm) notify(sm,'ok'); }
-  S.run=null; mapSiege(); spkSiegeEnd(); raidTierBack(); g.pending=false; g.next=0; delete g.guard; delete g.wall; delete g.road; wallHome(S,w); syncArmy();
+  S.run=null; mapSiege(); spkSiegeEnd(); dpSiegeDone(); raidTierBack(); g.pending=false; g.next=0; delete g.guard; delete g.wall; delete g.road; wallHome(S,w); syncArmy();
   const P=S.player; P.hp=pMax(); P.mana=pMana(); P.shield=0; allies().forEach(clearAll); S.army.forEach(m=>m.hp=m.maxHp);
   closeDay(); if(r&&r.siegeLoss) notify(r.siegeLoss,'bad'); else if(r&&r.siegePay) notify('Last night the necropolis held against the living: +'+r.siegePay.g+' gold, +'+r.siegePay.d+' bone dust.','ok');
 }
@@ -5728,7 +5728,7 @@ function trialCleared(r){   // the fourth room falls: the score, the week's and 
   else if(s<e.s){ e.s=s; e.day=S.day; r.trialRes.better=true; }
   if(!T.best||s<T.best.s){ if(T.best) r.trialRes.record=true; T.best={s,day:S.day,w:r.trial,di:r.di,t:r.heat||0}; }
   if(!e.paid){ e.paid=1; const g=clearGold(r.di), d=clearDust(r.di); S.gold+=g; S.dust=(S.dust||0)+d; r.goldTot=(r.goldTot||0)+g; r.trialRes.g=g; r.trialRes.d=d; }
-  if(s<=TRIAL_PAR&&!e.hp){ e.hp=1; const k=trialHeartKey(r.di), n=trialHearts(r.heat); S.trophies[k]=(S.trophies[k]||0)+n; r.trialRes.h=n; r.trialRes.hk=k; tally('trialHearts',n); }   // par beaten: the gate's boss's hearts, once a week
+  if(s<=TRIAL_PAR&&!e.hp){ e.hp=1; const k=trialHeartKey(r.di), n=trialHearts(r.heat); S.trophies[k]=(S.trophies[k]||0)+n; r.trialRes.h=n; r.trialRes.hk=k; tally('trialHearts',n); dpParVil(r); }   /* the nearest village (game-deep.js) */   // par beaten: the gate's boss's hearts, once a week
   r.events.push({m:'Trial complete: '+(r.tt||0)+' turns, '+(r.downs||0)+' minion'+((r.downs||0)===1?'':'s')+' downed. Score '+s+(r.trialRes.g?'. First completion this week: +'+r.trialRes.g+' gold, +'+r.trialRes.d+' bone dust':'')+'.',c:'ok'});
   if(r.trialRes.h) r.events.push({m:'Par '+TRIAL_PAR+' beaten: +'+r.trialRes.h+' Heart'+(r.trialRes.h===1?'':'s')+' of '+DUNGEONS[r.di].boss[0]+'.',c:'ok'});
   moment(first?'Trial complete: score '+s:r.trialRes.better?'Trial: new best this week, '+s:'Trial: score '+s,'gold');
@@ -5850,7 +5850,7 @@ const gateLocked=i=>i===ABBEY?!abbeyOpen():S.player.lvl<RK[i].unlock;   // the a
 const throneDown=()=>!!(S.ti&&S.ti.clr&&S.ti.clr[5]);
 const mastersSlain=()=>SECRET.filter((B,i)=>T_('secret_'+i)>0).length;
 const ABBEY_KEYS={
-  deep:  {name:'The deep route',  parts:()=>[['The Throne of Ash cleared',throneDown()],['Hell Tower floor '+ABBEY_TOWER,((S.tower&&S.tower.best)||0)>=ABBEY_TOWER],[ABBEY_PAGES+' torn pages found',(S.pages||0)>=ABBEY_PAGES]]},
+  deep:  {name:'The deep route',  parts:()=>[['The Throne of Ash cleared',throneDown()],['Hell Tower floor '+ABBEY_TOWER+(dpClimbF()?' ('+dpClimbF()+' climbed by apprentices)':''),((S.tower&&S.tower.best)||0)+dpClimbF()>=ABBEY_TOWER],[ABBEY_PAGES+' torn pages found',(S.pages||0)>=ABBEY_PAGES]]},
   secret:{name:'The secret route',parts:()=>[['The Throne of Ash cleared',throneDown()],['All six secret masters slain ('+mastersSlain()+'/'+SECRET.length+')',mastersSlain()>=SECRET.length]]}
 };
 const keyDone=k=>ABBEY_KEYS[k].parts().every(p=>p[1]);
@@ -5869,8 +5869,8 @@ const canCross=m=>!!m&&!m.thrall&&S.mode==='raise'&&!!S.run&&S.run.quiet==='scri
 function scriptCross(uid){   // cross out a name: the minion leaves for good (not to the Memorial)
   const r=S.run, m=S.army.concat(S.reserve||[]).find(x=>x.uid===uid); if(!canCross(m)) return false;
   returnGear(m); S.army=S.army.filter(x=>x!==m); if(S.reserve) S.reserve=S.reserve.filter(x=>x!==m);
-  const t=topTrait(m); r.crossed={nick:m.nick}; if(t) r.lbless=t; tally('scriptor'); cmdSync();
-  r.events.push({m:'You draw a line through '+m.nick+'. The name is gone from the Ledger, and from the Memorial before it could be written there. The Hunger will call one echo fewer'+(t?', and every minion of yours carries '+TRAITS[t].name+' against it.':'.'),c:'story'}); sfx('carve');
+  const t=topTrait(m); r.crossed={nick:m.nick}; if(t) r.lbless=t; tally('scriptor'); cmdSync(); const uw=dpUnwritten(m);   /* Unwritten (game-deep.js) */
+  r.events.push({m:'You draw a line through '+m.nick+'. The name is gone from the Ledger'+(uw?', and the Memorial writes it down as Unwritten.':', and from the Memorial before it could be written there.')+' The Hunger will call one echo fewer'+(t?', and every minion of yours carries '+TRAITS[t].name+' against it.':'.'),c:'story'}); sfx('carve');
   return true;
 }
 const ledgerBless=(m,t)=>{ const r=S&&S.run; return !!r&&r.lbless===t&&m.uid!=null&&m.id==null&&r.di===ABBEY&&!r.tw&&r.room===r.rooms-1; };   // hasTrait: the blessing holds in the boss room only
@@ -6602,8 +6602,8 @@ function bellDefense(list,r){   // townSiegeWave, before the fight starts
 const upkeepOf=(k,lv)=>Math.round(Math.max(0,(lv==null?blRaw(k):lv)-2)*UPKEEP*(topGate()+1)*inscTown()*rsUpkeep());   /* the Town inscription (game-collection.js) */
 const upkeepAll=()=>Object.keys(BUILD).reduce((a,k)=>a+(sg().dmg===k?0:upkeepOf(k)),0);
 function upkeepDawn(){   // closeDay: pay each building in order; one that cannot be paid loses its top level until a dawn pays it
-  const was=S.unpaid||{}; S.unpaid={}; let paid=0; const left=[];
-  for(const k of Object.keys(BUILD)){ const c=sg().dmg===k?0:upkeepOf(k); if(!c) continue; if(S.gold>=c){ S.gold-=c; paid+=c; } else { S.unpaid[k]=1; left.push(BUILD[k].name); } }
+  const was=S.unpaid||{}; S.unpaid={}; let paid=0; const left=[], fk=dpUpKey();   /* a Tower milestone (game-deep.js) */
+  for(const k of Object.keys(BUILD)){ const c=sg().dmg===k||k===fk?0:upkeepOf(k); if(!c) continue; if(S.gold>=c){ S.gold-=c; paid+=c; } else { S.unpaid[k]=1; left.push(BUILD[k].name); } }
   if(paid) tally('upkeepG',paid);
   if(left.length){ dread(DREAD_UNPAID); notify('Upkeep unpaid: '+left.join(', ')+' lose'+(left.length>1?'':'s')+' a level until a dawn can pay.','bad'); }
   else if(Object.keys(was).length) notify('Upkeep paid: every building works again.','ok');
@@ -6748,7 +6748,7 @@ function expTypeK(units,t){ const R=t.k==='band'?TOWER_RES:GATE_RES[t.di]||{}; l
 function expBonded(units){ return bondPairs().some(([a,b])=>units.includes(a)&&units.includes(b)); }
 function expOdds(units,t,o){   // {approach, fight, haul}: each step's chance; o: {pressed, risky, odds (taken at nightfall)}
   o=o||{}; const b=Math.cbrt(typeof o.odds==='number'?o.odds:bannerOdds(o,expBase(units,t))), cv=expCover(units), pen=EXP_PRESS*(o.pressed||0)+(t.k==='curse'?EXP_CURSE:0);
-  const st=x=>clamp(x-pen+rsExp(),EXP_STEP_MIN,EXP_STEP_MAX);   /* Supply Lines (game-research.js) */
+  const st=x=>clamp(x-pen+rsExp()+dpExpK(t),EXP_STEP_MIN,EXP_STEP_MAX);   /* a par Trial's gate (game-deep.js) */   /* Supply Lines (game-research.js) */
   const fight=b+(cv.fight?Math.min(EXP_FIGHT_MAX,EXP_FIGHTER*cv.fight):-EXP_NO_FIGHT)+expTypeK(units,t)+(expBonded(units)?EXP_BOND:0)-(t.k==='hunt'?EXP_HUNT_KIT:0);
   const W=wxRule('exp')||{};   /* High Sun, fog (game-wx.js) */
   return {approach:o.risky?1:st(b-(cv.van?0:EXP_NO_VAN)+(W.app||0)),fight:t.k==='scav'?1:st(fight),haul:st(b+(W.haul||0))};
@@ -7084,7 +7084,7 @@ const riftRew=sig=>1+(sig||riftSigs()).reduce((a,k)=>a+(SIGILS[k]?SIGILS[k].rew:
 const riftShards=()=>(S.rift&&S.rift.shards)||0;
 function toggleSigil(k){ if(S.mode!=='town'||!sigOpen(k)) return false; S.rift=S.rift||{best:0}; const L=sigPicked(), i=L.indexOf(k); if(i>=0) L.splice(i,1); else { if(L.length>=SIGIL_MAX) return false; L.push(k); } S.rift.sig=L; return true; }
 const unlockCost=()=>SHARD_UNLOCK*(((S.rift&&S.rift.xs)||0)+1);
-function unlockSigil(){ if(S.mode!=='town'||sigOpenN()>=SIGIL_IDS.length||riftShards()<unlockCost()) return false; const c=unlockCost(); S.rift.shards-=c; S.rift.xs=(S.rift.xs||0)+1; tally('sigUnlocks'); return SIGIL_IDS[sigOpenN()-1]; }
+function unlockSigil(){ if(S.mode!=='town'||sigOpenN()>=SIGIL_IDS.length||riftShards()<unlockCost()) return false; dpSigils(); const c=unlockCost(); S.rift.shards-=c; S.rift.xs=(S.rift.xs||0)+1; tally('sigUnlocks'); dpSigils();   /* research points (game-deep.js) */ return SIGIL_IDS[sigOpenN()-1]; }
 function gainShards(n,why){ if(!(n>0)) return 0; S.rift=S.rift||{best:0}; S.rift.shards=riftShards()+n; tally('shards',n); if(S.run&&S.run.events) S.run.events.push({m:'+'+n+' Rift Shard'+(n>1?'s':'')+' ('+why+').',c:'ok'}); return n; }
 // ----- the sigils' rules (each hook is read where its system lives)
 function sigDive(r){ sigApply(r,sigPicked()); }   // startRift: the dive takes the picked sigils (sigApply, PR B)
@@ -7281,7 +7281,7 @@ function weekRoom(r){   // roomWon: a depth held
 }
 function weekEnd(r){   // returnTown: the dive's depth is recorded
   if(!r||!r.wk||r.wkDone) return; r.wkDone=1; const W=wkSt(), d=r.wkD||0; if(W.w!==r.wk) return;
-  if(d>W.b){ const s=Math.floor(d/WEEK_SHARD)-Math.floor(W.b/WEEK_SHARD); if(s) gainShards(s,'the weekly dive, depth '+d); W.b=d; tally('weekBests'); if(d>(W.top||0)) W.top=d; moment('Weekly dive: depth '+d,'gold');
+  if(d>W.b){ dpFoldOpen(d);   /* a fold door (game-deep.js) */ const s=Math.floor(d/WEEK_SHARD)-Math.floor(W.b/WEEK_SHARD); if(s) gainShards(s,'the weekly dive, depth '+d); W.b=d; tally('weekBests'); if(d>(W.top||0)) W.top=d; moment('Weekly dive: depth '+d,'gold');
     if(d>=RB_AT){ const it=makeRiftborn(d,dayHash(r.tseed,d,317),'for a new weekly best'); if(!it) notify('Your bag is full: the weekly dive\'s Riftborn piece was lost.','bad'); } }
 }
 // ----- the sigils on a dive (startRift takes the picked set; the weekly dive its fixed three)
@@ -8046,7 +8046,7 @@ Object.assign(PHASE_LINES,{'The Grand Inquisitor':'Templars, to me! I absolve yo
 // ----- the tier
 const stierRaw=()=>{ const t=sg().tier; return Number.isInteger(t)&&t>=1&&t<=STIER_MAX?t:1; };
 const stierShift=()=>{ const b=dreadBand().id; return b==='calm'?-1:b==='terror'?1:0; };
-const siegeTier=()=>!STIERS_ON?1:sg().pd?STIER_MAX:clamp(stierRaw()+stierShift()+wxPyresTier(),1,STIER_MAX);   /* Midsummer Pyres (game-wx.js) */   /* the Purge: tier 5 whatever the dread */   // the tier tonight's siege is fought at
+const siegeTier=()=>!STIERS_ON?1:sg().pd?STIER_MAX:clamp(stierRaw()+stierShift()+wxPyresTier()+dpSiegeEase(),1,STIER_MAX);   /* Midsummer Pyres (game-wx.js) */   /* the Purge: tier 5 whatever the dread */   // the tier tonight's siege is fought at
 const runTier=()=>S.run&&S.run.siege&&S.run.tier?S.run.tier:1;
 const siegeRooms=t=>{ t=t||siegeTier(); return t<=1?SIEGE_WAVES:STIER_WAVES[t-1].length; };
 const siegeBossName=t=>SIEGE_BOSSES[STIER_BOSS[(t||runTier())-1]]||SIEGE_BOSS;
@@ -9348,7 +9348,7 @@ SIEGE_PERK.workshop={t:()=>'constructs on the wall have +'+b100(CONS_SIEGE)+'% m
 // ----- kinds, parts, cores
 function kindInfo(name){   // a part's source: a gate foe (or a Tower foe, as gate 4)
   for(let g=0;g<DUNGEONS.length;g++){ const m=DUNGEONS[g].mobs.find(x=>x[0]===name); if(m) return {name,role:m[1],hf:m[2]||1,af:m[3]||1,g}; }
-  const t=TW_MOBS.find(x=>x[0]===name); return t?{name,role:t[1],hf:t[2]||1,af:t[3]||1,g:4,tw:1}:null;
+  const t=TW_MOBS.find(x=>x[0]===name); return t?{name,role:t[1],hf:t[2]||1,af:t[3]||1,g:dpTwG(),tw:1}:null;   /* the Throne's tier for a deep climber (game-deep.js) */
 }
 const consOpen=()=>CONS_ON&&bl('workshop')>=1;
 const consCapOf=n=>n>=5?3:n>=2?2:n>=1?1:0;
@@ -9716,7 +9716,7 @@ function apprFight(a,t,di){   // farm and climb: the roll, the pay, the losses
   const keep=a.t==='ambitious'&&Math.random()<APPR_AMBIT_KEEP, bits=['+'+g+' gold'];
   if(!keep){ const n=Math.max(1,Math.round(2*k)), key=t.k==='climb'?'t:'+pick(TW_MOBS)[0]:pick(DUNGEONS[di].mobs)[0]; if(TROPHY[key]){ S.trophies[key]=(S.trophies[key]||0)+n; bits.push(n+' '+key.replace(/^t:/,'')+' troph'+(n>1?'ies':'y')); }
     if(t.k==='farm'&&Math.random()<APPR_BODY+(a.t==='cruel'?APPR_CRUEL:0)+(a.p==='rot'?.25:0)){ const b=apprBody(a,di); if(b) bits.push(b); } }
-  (a.army||[]).forEach(m=>minionXp(m,Math.round(mneed(m.lvl)*RAID_XP*.5))); apprXp(a,10+5*di); apprLoy(a,APPR_WIN); tally('apprWins');
+  (a.army||[]).forEach(m=>minionXp(m,Math.round(mneed(m.lvl)*RAID_XP*.5))); apprXp(a,10+5*di); apprLoy(a,APPR_WIN); tally('apprWins'); if(t.k==='climb') dpClimb();   /* toward the abbey's key (game-deep.js) */
   return 'came back with '+bits.join(', ')+(keep?' (and kept the trophies and a body for themselves)':'')+'.';
 }
 function apprDo(a){   // one dawn's task; the line for the report, or null
@@ -9727,7 +9727,7 @@ function apprDo(a){   // one dawn's task; the line for the report, or null
   if(t.k==='farm') m=apprFight(a,t,t.di)+'';
   else if(t.k==='climb') m=apprFight(a,t,5);
   else if(t.k==='bounty') m=apprBounty(a,t);
-  else if(t.k==='study'){ const n=APPR_STUDY+Math.floor((a.lvl|0)/10), x=Math.round((a.t==='bookish'?2*n:n)*(a.p==='frost'?1.5:1)); studyFoe(t.kind,x-1); apprXp(a,8); rsGain(RS_SRC.appr,'an apprentice\'s study'); m='studied the '+t.kind+' ('+x+' kills\' worth).'; }
+  else if(t.k==='study'){ const n=APPR_STUDY+Math.floor((a.lvl|0)/10), x=Math.round((a.t==='bookish'?2*n:n)*(a.p==='frost'?1.5:1)*dpStudyK(t.kind));   /* the week's Trial gate (game-deep.js) */ studyFoe(t.kind,x-1); apprXp(a,8); rsGain(RS_SRC.appr,'an apprentice\'s study'); m='studied the '+t.kind+' ('+x+' kills\' worth).'; }
   else if(t.k==='tend'){ const L=gardenL(); if(!L.length) return 'tends an empty garden.'; L.forEach(p=>{ p.d=(p.d|0)-1; }); apprXp(a,6); tally('apprTended'); if(wxK('appr','tend')){ apprLoy(a,wxK('appr','tend',0)); tally('wxApprTend'); }   /* Planting Day (game-wx.js) */ m='tended the grave garden: every plot grew a day.'; }
   else if(t.k==='crypt'||t.k==='pit'||t.k==='exp') m=spkApprDo(a,t);   /* game-spokes.js */
   else if(t.k==='hold') return siegeWarned()?'is on the walls, waiting for the living.':'waits on the walls. No siege is coming yet.';
@@ -10809,7 +10809,7 @@ function rsWhy(id){ const N=RS_NODE[id]; if(!RESEARCH_ON) return 'off'; if(!N) r
   if(N.t>1){ const lo=RS_IDS.filter(x=>RS_NODE[x].br===N.br&&RS_NODE[x].t===N.t-1&&rsHas(x)).length; if(lo<RS_TIER_NEED) return 'Needs '+RS_TIER_NEED+' nodes of tier '+(N.t-1)+' in '+RS_BR[N.br].name+'.'; }
   if((S.rp|0)<N.rp) return 'Needs '+N.rp+' research points.'; return rsWhy2(id); }   /* a second currency (game-purse.js) */
 function rsLearn(id){ if(rsWhy(id)) return false; const N=RS_NODE[id]; S.rp-=N.rp; rsLearn2(id); if(!S.rp) delete S.rp; S.research=Object.assign({},S.research,{[id]:1}); tally('rsNodes'); if(N.cap) tally('rsCap_'+N.br); deedAt('research',N.br); if(N.cap) deedAt('research','cap');   /* the gods (game-pantheon.js) */ if(RS_IDS.every(rsHas)) tally('rsAll'); syncArmy(); return true; }
-const rsStudyRP=()=>RS_SRC.study+Math.max(0,bl('library')-RS_LIB_LV)+wxK('research','study',0)+mkStudy();   /* a Lich (game-marks.js); Thaw, the Long Dark (game-wx.js) */
+const rsStudyRP=()=>RS_SRC.study+Math.max(0,bl('library')-RS_LIB_LV)+wxK('research','study',0)+mkStudy()+dpRegRP();   /* the Scribe's Regalia (game-deep.js) */   /* a Lich (game-marks.js); Thaw, the Long Dark (game-wx.js) */
 function rsStudyWhy(){ if(!RESEARCH_ON) return 'off'; if(S.mode!=='town') return 'Only in town.'; if(!(bl('library')>=1)) return 'Needs the Library.'; if(S.watches<1) return 'Needs a watch.'; return ''; }
 function rsStudy(){ if(rsStudyWhy()) return 0; S.watches--; tally('rsStudy'); const g=rsGain(rsStudyRP(),'study'); if(S.watches<=0) endDay(); return g; }   // the last watch closes the day, as a run's does (a reload would close it anyway)
 // ----- the rules the nodes change (read by hooks in the other files)
@@ -11653,6 +11653,87 @@ function mkCxHTML(){
 }
 function mkRuneBtn(){ if(!MARKS_ON||typeof RUNE_IDS==='undefined') return ''; const rp=S.runeTo!=='dust';
   return '<p class="u-sub">A rune you already hold becomes: <button class="btn small'+(rp?' on':'')+'" data-a="runeto" data-k="rp">'+MK_RUNE_RP+' research points</button> <button class="btn small'+(rp?'':' on')+'" data-a="runeto" data-k="dust">'+RUNE_DUST+' bone dust</button></p>'; }
+// ===== R45: the deep places open outward. The Rift leaks a fold door into a gate after a new weekly best, tears the sky over
+// Saint Aldric's and sells Greyhollow Riftstone tools on a deep dive, and pays research points for every sigil it opens. The
+// Tower's milestone floors pay a building's upkeep for a week, an apprentice's climbs count toward the abbey's deep key, and
+// a deep climber's Tower parts sew at the Throne's tier. A Trial at par pays the nearest village, guides the week's
+// expeditions to its gate and sharpens an apprentice's study of its kinds. The abbey writes the crossed-out name into the
+// Memorial as Unwritten (its line gains a double ancestor); the Hunger beaten softens the next siege and cheers the valley;
+// the full Scribe's Regalia makes study pay more. S.dp holds the state (dropped by New Game+, so the abbey's news is once a cycle).
+let DEEP_ON=true;   // the bots' off-switch ("off":["deep"])
+const DP_FOLD_DAYS=3, DP_RIFT_VIL=20, DP_RIFT_ALD=-3, DP_RIFT_GREY=3, DP_SIG_RP=3, DP_TW_MILE=[25,50,75,100], DP_UP_DAYS=7, DP_CLIMB_MAX=10,
+  DP_TW_G5=75, DP_PAR_STAND=5, DP_PAR_EXP=.05, DP_HUNGER_STAND=10, DP_REG_RP=2;
+const dpOn=()=>DEEP_ON&&!!S&&!!S.player;
+const dpSt=()=>{ if(!S.dp||typeof S.dp!=='object'||Array.isArray(S.dp)) S.dp={}; return S.dp; };
+// ----- the Rift leaks
+function dpFoldOpen(d){   // weekEnd: a new weekly best opens a fold door in one cleared gate (the week's hash)
+  if(!dpOn()) return null; const gs=[]; for(let i=0;i<GATE_N;i++) if(S.ti&&S.ti.clr&&S.ti.clr[i]) gs.push(i); if(!gs.length) return null;
+  const g=gs[dayHash(weekNo(),d|0,0x45f)%gs.length]; dpSt().fold={g,until:S.day+DP_FOLD_DAYS,d:d|0}; tally('dpFolds');
+  notify('The Rift leaks: a fold door opens in the '+DUNGEONS[g].name+' until day '+(S.day+DP_FOLD_DAYS)+'. Clear the gate to pass through it.','story'); return g;
+}
+const dpFold=g=>{ const f=dpOn()&&S.dp&&S.dp.fold; return f&&f.until>=S.day&&(g==null||f.g===g)?f:null; };
+function dpFoldClear(r){   // gateCleared: the fold door pays a shard, and a Riftborn piece from a deep enough week
+  const f=r&&dpFold(r.di); if(!f||r.tw||r.rift||r.trial||r.siege) return false; delete S.dp.fold; tally('dpFoldWon'); gainShards(1,'a fold door');
+  let it=null; if(f.d>=RB_AT){ it=makeRiftborn(f.d,dayHash(S.day,f.d,0x461),'through a fold door'); if(!it) notify('Your bag is full: the fold door\'s Riftborn piece was lost.','bad'); }
+  if(r.events) r.events.push({m:'You pass through the fold door in the '+DUNGEONS[r.di].name+': the Rift pays its toll.',c:'ok'}); return true;
+}
+const dpGateLine=i=>{ const f=dpFold(i); return f?'<div role="note" class="q-note ok">A fold door stands open here until day '+f.until+'. Clear the gate to pass through it.</div>':''; };   // the gate's card
+function dpRiftVil(r){   // riftCleared: a deep dive is heard in the valley, once a day
+  if(!dpOn()||!r||!(r.rift>DP_RIFT_VIL)||typeof stand!=='function'||!VIL_ON) return; const s=dpSt(); if(s.rv===S.day) return; s.rv=S.day;
+  stand('aldric',DP_RIFT_ALD,'the sky tears over them'); stand('grey',DP_RIFT_GREY,'Riftstone tools'); tally('dpRiftVil');
+}
+function dpSigils(){   // riftCleared, unlockSigil: each sigil that opens pays research points (the first call only counts)
+  if(!dpOn()||typeof sigOpenN!=='function') return 0; const s=dpSt(), n=sigOpenN(); if(typeof s.sg!=='number'){ s.sg=n; return 0; }
+  if(n<=s.sg) return 0; const k=n-s.sg; s.sg=n; tally('dpSigRP',k); return typeof rsGain==='function'?rsGain(DP_SIG_RP*k,'new sigils'):0;
+}
+// ----- the Tower reaches the town
+function dpTowerMile(f0,f){   // a floor won: a milestone floor reached for the first time pays the costliest building's upkeep for a week
+  if(!dpOn()) return; for(const k of DP_TW_MILE) if(f0<k&&f>=k){ dpSt().up=S.day+DP_UP_DAYS; tally('dpMile'); notify('Floor '+k+' of the Hell Tower: the town hears of it and pays your costliest building\'s upkeep for a week.','ok'); }
+}
+const dpUpKey=()=>{ if(!dpOn()||!S.dp||!(S.dp.up>=S.day)||typeof upkeepOf!=='function') return null; let b=null,c=0; for(const k of Object.keys(BUILD)){ const x=upkeepOf(k); if(x>c){ c=x; b=k; } } return b; };   // upkeepDawn
+function dpClimb(){   // apprFight: a climb that held counts a floor of yours toward the abbey's deep key for each ten they climbed
+  if(!dpOn()||typeof apprClimbF!=='function') return; const s=dpSt(), c=Math.min(DP_CLIMB_MAX,(s.cl|0)+Math.floor(apprClimbF()/10)); if(c>(s.cl|0)){ s.cl=c; tally('dpClimb'); }
+}
+const dpClimbF=()=>dpOn()&&S.dp?S.dp.cl|0:0;   // ABBEY_KEYS.deep
+const dpTwG=()=>dpOn()&&S.tower&&S.tower.best>=DP_TW_G5?5:4;   // kindInfo: a Tower part sews at the Throne's tier for a deep climber
+// ----- Trials teach the valley
+const dpParDi=()=>{ if(!dpOn()||typeof trialBestWeek!=='function'||!S.trials) return -1; const e=trialBestWeek(); return e&&e.hp?e.di:-1; };   // this week's par gate
+const dpNearVil=di=>{ if(typeof VIL_IDS==='undefined') return null; let b=null,bd=Infinity; for(const v of VIL_IDS){ const d=mapDist(VILLAGES[v].node,gateNode(di)); if(d<bd){ bd=d; b=v; } } return b; };
+function dpParVil(r){   // trialCleared, par beaten (once a week): the nearest village heard of the clean work
+  if(!dpOn()||!VIL_ON) return; const v=dpNearVil(r.di); if(!v||vilGone(v)) return; stand(v,DP_PAR_STAND,'a clean Trial'); tally('dpParVil');
+  if(r.events) r.events.push({m:VILLAGES[v].name+' hears of the clean work: +'+DP_PAR_STAND+' standing.',c:'ok'});
+}
+const dpExpK=t=>t&&t.di!=null&&t.k!=='band'&&dpParDi()===t.di?DP_PAR_EXP:0;   // expOdds: every step
+const dpStudyK=kind=>{ if(!dpOn()||!S.trials||!S.trials.cur) return 1; const c=S.trials.cur; return c.w===trialWeek()&&c.di>=0&&DUNGEONS[c.di]&&DUNGEONS[c.di].mobs.some(m=>m[0]===kind)?2:1; };   // apprDo: study
+// ----- the abbey answers
+function dpUnwritten(m){   // scriptCross: the crossed-out name is written in the Memorial as Unwritten, and its line gains a double ancestor
+  if(!dpOn()||!m) return false; const e=Object.assign({nick:m.nick,kind:m.kind||m.name,name:m.name,rk:m.rankI|0,lvl:m.lvl,st:m.stage||0,tr:(m.traits||[]).slice(),role:m.role,day:S.day},m.kills?{kl:m.kills}:{},{uw:1,hs:1});
+  S.memorial=[e].concat(S.memorial||[]); while(S.memorial.length>MEM_MAX){ const j=S.memorial.map(x=>!x.maus&&!x.hs).lastIndexOf(true); S.memorial.splice(j<0?MEM_MAX:j,1); }
+  if(typeof lineAdd==='function') lineAdd(m,true); tally('dpUnwritten'); return true;
+}
+function dpHunger(r){   // gateCleared in the abbey: the Inquisition and the villages hear, once a cycle
+  if(!dpOn()||!r||r.di!==ABBEY) return; const s=dpSt(); if(s.hn) return; s.hn=1; s.hs=1; tally('dpHunger');
+  if(typeof standAll==='function'&&VIL_ON) standAll(DP_HUNGER_STAND,'the Hunger beaten');
+  if(r.events) r.events.push({m:'The valley hears that the Hunger is beaten: every village +'+DP_HUNGER_STAND+' standing, and the next siege comes a tier lower.',c:'ok'});
+}
+const dpSiegeEase=()=>dpOn()&&S.dp&&S.dp.hs?-1:0;   // siegeTier
+function dpSiegeDone(){ if(S&&S.dp&&S.dp.hs) delete S.dp.hs; }   // siegeEnd: the ease is spent
+const dpRegRP=()=>dpOn()&&typeof setCount==='function'&&setCount(ABBEY)>=3?DP_REG_RP:0;   // rsStudyRP: the full Scribe's Regalia
+// ----- save and Codex
+function dpFix(g){   // normalizeSave
+  if(!('dp' in g)) return; const o=g.dp, n=v=>typeof v==='number'&&isFinite(v); if(!o||typeof o!=='object'||Array.isArray(o)){ delete g.dp; return; }
+  const x={}; const f=o.fold; if(f&&typeof f==='object'&&Number.isInteger(f.g)&&f.g>=0&&f.g<GATE_N&&n(f.until)&&n(f.d)) x.fold={g:f.g,until:Math.floor(f.until),d:Math.max(0,Math.floor(f.d))};
+  for(const k of ['rv','up','sg']) if(n(o[k])&&o[k]>=0) x[k]=Math.floor(o[k]); if(n(o.cl)&&o.cl>0) x.cl=Math.min(DP_CLIMB_MAX,Math.floor(o.cl)); if(o.hn) x.hn=1; if(o.hs) x.hs=1;
+  g.dp=keepOrder(o,x);
+}
+function dpCxHTML(){
+  return '<p class="group-h">The deep places open outward</p>'+cxList([
+    cxRow('Fold doors','A new weekly best in the Rift opens a fold door in one cleared gate for '+DP_FOLD_DAYS+' days. Clear that gate: a shard, and a Riftborn piece from a week deep enough.'),
+    cxRow('Deep dives','A Rift depth past '+DP_RIFT_VIL+' cleared: Saint Aldric\'s '+DP_RIFT_ALD+' standing, Greyhollow +'+DP_RIFT_GREY+', once a day. Each sigil that opens pays '+DP_SIG_RP+' research points.'),
+    cxRow('The Tower\'s floors','<span>Floors 25, 50, 75 and 100: the town pays your costliest building\'s upkeep for a week.</span> <span>An apprentice\'s climb counts a floor of yours toward the abbey\'s deep key for every ten they climb (at most '+DP_CLIMB_MAX+').</span> <span>From floor '+DP_TW_G5+', Tower parts sew at the Throne\'s tier.</span>'),
+    cxRow('Trials','<span>A Trial at par: the nearest village +'+DP_PAR_STAND+' standing.</span> <span>Expeditions to that gate this week are '+Math.round(DP_PAR_EXP*100)+'% likelier on every step.</span> <span>An apprentice studying a kind of the week\'s Trial gate learns twice as much.</span>'),
+    cxRow('Vane Abbey','<span>The name you cross out is written in the Memorial as Unwritten, with a headstone, and its line gains an ancestor counting double.</span> <span>The Hunger beaten: every village +'+DP_HUNGER_STAND+' standing and the next siege a tier lower, once a cycle.</span> <span>The full Scribe\'s Regalia: study pays +'+DP_REG_RP+' research points.</span>')]);
+}
 // ===== R16 PR A: TITLES AND COLLECTION 2.0 =====
 // Families: every title belongs to one of ten families (FAM_OF, from its id; a new title falls back on its group). Inscribed
 // titles (S.insc): up to three earned titles written beside the worn one, slots at 40, 80 and 120 titles. Each gives its
@@ -18751,6 +18832,31 @@ TR_RX.unshift([/^Vesh's frost takes (.+?) in the vault$/,"Veshin ayazı mahzende
 ].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
 TR_RX.unshift([/^With (.+?) dead, its scar stops aching: (.+?)'s Bite keeps only its boon$/,"$1 ölünce yarası sızlamayı bırakıyor: $2 Isırığı yalnızca lütfunu koruyor"],
  [/^A rune you already hold \((.+?)\) goes to the Library: \+(\d+) research points$/,"Zaten sahip olduğun bir rün ($1) Kütüphaneye gidiyor: +$2 araştırma puanı"],[/^(.+?)'s Bite$/,"$1 Isırığı"]);
+// ----- R45: the deep places open outward (game-deep.js)
+[
+ ["The deep places open outward","Derin yerler dışa açılıyor"],["Fold doors","Kıvrım kapıları"],["Deep dives","Derin dalışlar"],["The Tower's floors","Kule'nin katları"],["Vane Abbey","Vane Manastırı"],
+ ["A new weekly best in the Rift opens a fold door in one cleared gate for 3 days. Clear that gate: a shard, and a Riftborn piece from a week deep enough.","Yarık'ta haftanın yeni rekoru, temizlenmiş bir kapıda 3 günlüğüne bir kıvrım kapısı açar. O kapıyı temizle: bir kırık ve yeterince derin bir haftadan bir Yarıkdoğan parça."],
+ ["A Rift depth past 20 cleared: Saint Aldric's -3 standing, Greyhollow +3, once a day. Each sigil that opens pays 3 research points.","20'nin ötesinde bir Yarık derinliği temizlendi: Saint Aldric's -3 itibar, Greyhollow +3, günde bir kez. Açılan her mühür 3 araştırma puanı öder."],
+ ["Floors 25, 50, 75 and 100: the town pays your costliest building's upkeep for a week.","25, 50, 75 ve 100. katlar: kasaba en pahalı binanın bakımını bir hafta boyunca öder."],
+ ["An apprentice's climb counts a floor of yours toward the abbey's deep key for every ten they climb (at most 10).","Bir çırağın tırmanışı, tırmandığı her on kat için manastırın derin anahtarına senin bir katın olarak sayılır (en çok 10)."],
+ ["From floor 75, Tower parts sew at the Throne's tier.","75. kattan itibaren Kule parçaları Taht'ın kademesinde dikilir."],
+ ["A Trial at par: the nearest village +5 standing.","Par'da bir Sınav: en yakın köy +5 itibar."],
+ ["Expeditions to that gate this week are 5% likelier on every step.","Bu hafta o kapıya giden seferler her adımda %5 daha olası."],
+ ["An apprentice studying a kind of the week's Trial gate learns twice as much.","Haftanın Sınav kapısındaki bir türü inceleyen çırak iki kat öğrenir."],
+ ["The name you cross out is written in the Memorial as Unwritten, with a headstone, and its line gains an ancestor counting double.","Üstünü çizdiğin ad Anıt'a Yazılmamış olarak, bir mezar taşıyla yazılır ve soyu iki sayılan bir ata kazanır."],
+ ["The Hunger beaten: every village +10 standing and the next siege a tier lower, once a cycle.","Hunger yenildi: her köy +10 itibar ve sonraki kuşatma bir kademe düşük, döngüde bir kez."],
+ ["The full Scribe's Regalia: study pays +2 research points.","Tam Kâtibin Nişanları: inceleme +2 araştırma puanı öder."],
+ ["A fold door stands open here until day 3. Clear the gate to pass through it.","Burada gün 3'e kadar bir kıvrım kapısı açık. İçinden geçmek için kapıyı temizle."],
+ ["Your bag is full: the fold door's Riftborn piece was lost.","Çantan dolu: kıvrım kapısının Yarıkdoğan parçası kayboldu."],
+ ["Floor 25 of the Hell Tower: the town hears of it and pays your costliest building's upkeep for a week.","Cehennem Kulesi'nin 25. katı: kasaba bunu duyar ve en pahalı binanın bakımını bir hafta öder."],
+ ["The valley hears that the Hunger is beaten: every village +10 standing, and the next siege comes a tier lower.","Vadi Hunger'ın yenildiğini duyuyor: her köy +10 itibar ve sonraki kuşatma bir kademe düşük geliyor."],
+ ["Unwritten in Vane Abbey","Vane Manastırı'nda Yazılmamış"],["the sky tears over them","gök üstlerinde yırtılıyor"],["Riftstone tools","Yarıktaşı aletler"],["a clean Trial","temiz bir Sınav"],["the Hunger beaten","Hunger yenildi"],["new sigils","yeni mühürler"],["a fold door","bir kıvrım kapısı"]
+].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
+TR_RX.unshift([/^The Rift leaks: a fold door opens in the (.+?) until day (\d+)\. Clear the gate to pass through it\.?$/,"Yarık sızıyor: {t1} içinde gün $2'ye kadar bir kıvrım kapısı açılıyor. İçinden geçmek için kapıyı temizle."],
+ [/^You pass through the fold door in the (.+?): the Rift pays its toll\.?$/,"{t1} içindeki kıvrım kapısından geçiyorsun: Yarık bedelini ödüyor."],
+ [/^(.+?) hears of the clean work: \+(\d+) standing\.?$/,"$1 temiz işi duyuyor: +$2 itibar."],
+ [/^You draw a line through (.+?)\. The name is gone from the Ledger, and the Memorial writes it down as Unwritten\. The Hunger will call one echo fewer(?:, and every minion of yours carries (.+?) against it)?\.?$/,"$1 adının üstünü çiziyorsun. Ad Defterden silindi ve Anıt onu Yazılmamış olarak kaydediyor. Hunger bir yankı eksik çağıracak"],
+ [/^Hell Tower floor (\d+) \((\d+) climbed by apprentices\)$/,"Cehennem Kulesi $1. kat (çıraklar $2 kat tırmandı)"]);
 function trCore(t){ const nums=[]; const key=t.replace(/\d+(?:[.,]\d+)?/g,m=>{ nums.push(m); return '#'; }); let v=TR_DICT.get(key), low=false;
   if(v==null&&/^[a-z]/.test(key)){ v=TR_DICT.get(key[0].toUpperCase()+key.slice(1)); low=v!=null; }   // "every kill restores # mana" after "Censer: "
   if(v==null) return null; let i=0; v=v.replace(/#/g,()=>nums[i++]); return low?v[0].toLocaleLowerCase('tr')+v.slice(1):v; }
@@ -20005,7 +20111,7 @@ function gateHTML(i){
    +(met?'<span class="g-por gate-mark">'+ico(D.boss[0],i,{boss:true})+'</span>':'<span class="g-por unknown">'+G_UNKNOWN+'</span>')+'</div>'
    +'<div class="badge r'+i+'">'+RANKS[i]+'</div><div class="g-body"><h3>'+D.name+'</h3>'
    +(gateMod(i)?(M=>'<div role="note" class="curse-line" title="Cursed: '+M.name+'. '+M.desc+' '+MOD_REWARD+'"><b class="curse-tag"><i aria-hidden="true">&#9760;</i> '+M.name+'</b> Foes +'+Math.round((CURSE_FOE-1)*100)+'% &middot; gold x'+MOD_GOLD+' &middot; XP +'+Math.round((MOD_XP-1)*100)+'% &middot; gear +'+Math.round((MOD_DROP-1)*100)+'%'+(S.ti&&S.ti.clr&&S.ti.clr[5]&&P.lvl-CURSE_GAP>RK[i].lv?' &middot; Foes Lv '+(P.lvl-CURSE_GAP):'')+'</div>')(MODS[gateMod(i)]):'')
-   +rwLineHTML(i)+'<div class="g-stars" role="list" aria-label="Clears by difficulty">'+HEAT.map((x,lv)=>'<span role="listitem" class="g-star h'+lv+(stars[lv]?' on':'')+'" title="'+x.name+(stars[lv]?': cleared':': not cleared yet')+'">'+'<i aria-hidden="true">'+(stars[lv]?'&#9733;':'&#9734;')+'</i> '+x.name+'</span>').join('')
+   +rwLineHTML(i)+dpGateLine(i)+'<div class="g-stars" role="list" aria-label="Clears by difficulty">'+HEAT.map((x,lv)=>'<span role="listitem" class="g-star h'+lv+(stars[lv]?' on':'')+'" title="'+x.name+(stars[lv]?': cleared':': not cleared yet')+'">'+'<i aria-hidden="true">'+(stars[lv]?'&#9733;':'&#9734;')+'</i> '+x.name+'</span>').join('')
    +(best?'<span class="g-best" title="Your fastest clear of this gate, day '+best.day+(best.heat?', '+HEAT[best.heat].name:'')+'">Best '+best.t+(best.t===1?' turn':' turns')+'</span>':'')+'</div>'
    +'<p>'+D.blurb+'</p>'
    +'<div class="meta">'+(locked?'Opens at level '+R.unlock:'<span class="danger-'+danger.toLowerCase()+'">'+danger+' for you</span>')+' &middot; <span class="rec-lv" title="Most necromancers clear this gate'+(heatOf(i)&&!locked?' on '+HEAT[heatOf(i)].name:'')+' from this hero level">Recommended Lv '+rec+'+</span>'
@@ -20950,7 +21056,7 @@ function codexSection(k){
     +'<p class="group-h">Rift events</p>'+cxP('Half the events between a dive\'s rooms come from the Rift itself (never in the weekly dive).')
     +cxList(RIFT_EV_IDS.map(e=>cxRow(EVENTS[e].name,EVENTS[e].text+' Choices: '+EVENTS[e].opts.map(o=>o[1]).join(' or ')+'.')))
     +'<p class="group-h">The other half</p>'+cxList(RIFT_FRAGS.map((F,i)=>i<fragN()?cxRow(F.t,F.m):cxRow('???','Not yet found.')))
-    +cxP('Spend '+RB_HEART+' Rift Shards for the heart of a secret master, for the Heartforge.');
+    +cxP('Spend '+RB_HEART+' Rift Shards for the heart of a secret master, for the Heartforge.')+dpCxHTML();   /* R45 (game-deep.js) */
   if(k==='curses') return cxP('Each day one gate you have cleared is cursed. '+MOD_REWARD+' Once the Throne of Ash has fallen, a cursed gate\'s foes rise to '+CURSE_GAP+' levels below yours, so cursed days stay a real fight.')+cxList(Object.keys(MODS).map(m=>cxRow(MODS[m].name,MODS[m].desc)));
   if(k==='town') return cxP('The Town tab, the bounty board and the Reserve open once '+OPEN_AT.town+' gates are cleared.')+'<p class="group-h">Buildings</p>'+cxP('Each has '+BUILD_MAX+' levels, costing '+BUILD_COST.map((c,i)=>'level '+(i+1)+': '+c[0]+' gold'+(c[1]?' + '+c[1]+' bone dust':'')).join('; ')+'. The '+Object.keys(BUILD).filter(k=>BUILD[k].step).map(k=>BUILD[k].name).join(' and the ')+' cost one step less: level 2 at the level-1 price, level 3 at the level-2 price. They last until New Game+.')
     +cxList(Object.keys(BUILD).map(b=>cxRow(BUILD[b].name,BUILD[b].desc,'Level '+bl(b)+'/'+BUILD_MAX)))

@@ -208,7 +208,7 @@ function codexSection(k){
     +'<p class="group-h">Rift events</p>'+cxP('Half the events between a dive\'s rooms come from the Rift itself (never in the weekly dive).')
     +cxList(RIFT_EV_IDS.map(e=>cxRow(EVENTS[e].name,EVENTS[e].text+' Choices: '+EVENTS[e].opts.map(o=>o[1]).join(' or ')+'.')))
     +'<p class="group-h">The other half</p>'+cxList(RIFT_FRAGS.map((F,i)=>i<fragN()?cxRow(F.t,F.m):cxRow('???','Not yet found.')))
-    +cxP('Spend '+RB_HEART+' Rift Shards for the heart of a secret master, for the Heartforge.');
+    +cxP('Spend '+RB_HEART+' Rift Shards for the heart of a secret master, for the Heartforge.')+dpCxHTML();   /* R45 (game-deep.js) */
   if(k==='curses') return cxP('Each day one gate you have cleared is cursed. '+MOD_REWARD+' Once the Throne of Ash has fallen, a cursed gate\'s foes rise to '+CURSE_GAP+' levels below yours, so cursed days stay a real fight.')+cxList(Object.keys(MODS).map(m=>cxRow(MODS[m].name,MODS[m].desc)));
   if(k==='town') return cxP('The Town tab, the bounty board and the Reserve open once '+OPEN_AT.town+' gates are cleared.')+'<p class="group-h">Buildings</p>'+cxP('Each has '+BUILD_MAX+' levels, costing '+BUILD_COST.map((c,i)=>'level '+(i+1)+': '+c[0]+' gold'+(c[1]?' + '+c[1]+' bone dust':'')).join('; ')+'. The '+Object.keys(BUILD).filter(k=>BUILD[k].step).map(k=>BUILD[k].name).join(' and the ')+' cost one step less: level 2 at the level-1 price, level 3 at the level-2 price. They last until New Game+.')
     +cxList(Object.keys(BUILD).map(b=>cxRow(BUILD[b].name,BUILD[b].desc,'Level '+bl(b)+'/'+BUILD_MAX)))

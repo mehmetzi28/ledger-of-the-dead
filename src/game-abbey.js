@@ -19,7 +19,7 @@ const gateLocked=i=>i===ABBEY?!abbeyOpen():S.player.lvl<RK[i].unlock;   // the a
 const throneDown=()=>!!(S.ti&&S.ti.clr&&S.ti.clr[5]);
 const mastersSlain=()=>SECRET.filter((B,i)=>T_('secret_'+i)>0).length;
 const ABBEY_KEYS={
-  deep:  {name:'The deep route',  parts:()=>[['The Throne of Ash cleared',throneDown()],['Hell Tower floor '+ABBEY_TOWER,((S.tower&&S.tower.best)||0)>=ABBEY_TOWER],[ABBEY_PAGES+' torn pages found',(S.pages||0)>=ABBEY_PAGES]]},
+  deep:  {name:'The deep route',  parts:()=>[['The Throne of Ash cleared',throneDown()],['Hell Tower floor '+ABBEY_TOWER+(dpClimbF()?' ('+dpClimbF()+' climbed by apprentices)':''),((S.tower&&S.tower.best)||0)+dpClimbF()>=ABBEY_TOWER],[ABBEY_PAGES+' torn pages found',(S.pages||0)>=ABBEY_PAGES]]},
   secret:{name:'The secret route',parts:()=>[['The Throne of Ash cleared',throneDown()],['All six secret masters slain ('+mastersSlain()+'/'+SECRET.length+')',mastersSlain()>=SECRET.length]]}
 };
 const keyDone=k=>ABBEY_KEYS[k].parts().every(p=>p[1]);
@@ -38,8 +38,8 @@ const canCross=m=>!!m&&!m.thrall&&S.mode==='raise'&&!!S.run&&S.run.quiet==='scri
 function scriptCross(uid){   // cross out a name: the minion leaves for good (not to the Memorial)
   const r=S.run, m=S.army.concat(S.reserve||[]).find(x=>x.uid===uid); if(!canCross(m)) return false;
   returnGear(m); S.army=S.army.filter(x=>x!==m); if(S.reserve) S.reserve=S.reserve.filter(x=>x!==m);
-  const t=topTrait(m); r.crossed={nick:m.nick}; if(t) r.lbless=t; tally('scriptor'); cmdSync();
-  r.events.push({m:'You draw a line through '+m.nick+'. The name is gone from the Ledger, and from the Memorial before it could be written there. The Hunger will call one echo fewer'+(t?', and every minion of yours carries '+TRAITS[t].name+' against it.':'.'),c:'story'}); sfx('carve');
+  const t=topTrait(m); r.crossed={nick:m.nick}; if(t) r.lbless=t; tally('scriptor'); cmdSync(); const uw=dpUnwritten(m);   /* Unwritten (game-deep.js) */
+  r.events.push({m:'You draw a line through '+m.nick+'. The name is gone from the Ledger'+(uw?', and the Memorial writes it down as Unwritten.':', and from the Memorial before it could be written there.')+' The Hunger will call one echo fewer'+(t?', and every minion of yours carries '+TRAITS[t].name+' against it.':'.'),c:'story'}); sfx('carve');
   return true;
 }
 const ledgerBless=(m,t)=>{ const r=S&&S.run; return !!r&&r.lbless===t&&m.uid!=null&&m.id==null&&r.di===ABBEY&&!r.tw&&r.room===r.rooms-1; };   // hasTrait: the blessing holds in the boss room only

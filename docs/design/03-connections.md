@@ -382,7 +382,9 @@ R32-R41 close some of them. The rest cluster around five systems that touch almo
   change a place outside combat, and gives runes from the tournament, the delvers and arch-nemeses (a duplicate becomes
   research points).
 - **G54. The deep places pay and feed nothing back.** The Rift, the Tower, Trials and the abbey pay their own loot and
-  rarely touch a gate, a village, the map or the town. R45.
+  rarely touch a gate, a village, the map or the town. R45. **Closed** by R45 (#79): `game-deep.js` opens fold doors into
+  the gates, lets deep dives and par Trials move village standing, pays research for sigils and the Regalia, lets Tower
+  milestones pay upkeep and apprentices' climbs count toward the abbey's key, and writes the crossed-out name as Unwritten.
 - **G55. The dead are remembered five times, separately.** Spirits are only foes', the Memorial, bloodlines, the fall
   journals and the death ledger never read each other, and the journals are a third of the save. R46.
 

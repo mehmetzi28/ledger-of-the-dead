@@ -99,3 +99,21 @@ names the PR replaces with the real call site.
 
 - [ ] The Rift, the Tower, Trials and the abbey each feed the valley in at least four places.
 - [ ] Bots within noise.
+
+## As built (#79)
+
+- `game-deep.js` holds every rule, with one small `dp…` helper at each hook. The state lives in `S.dp` (`fold`, `rv`, `sg`,
+  `up`, `cl`, `hn`, `hs`), not in `S.rift`, `S.map` or `S.crypt`. New Game+ drops it, so the Hunger's news comes once a cycle.
+  `DEEP_ON` is the bots' switch (`"off":["deep"]`).
+- The Rift: a fold door is a gate that pays a shard and a Riftborn piece when cleared within 3 days (not a separate Rift
+  room). Deep dives move village standing, and each sigil that opens pays research points.
+- The Tower: a milestone floor pays the costliest building's upkeep for a week (not a Board contract). Apprentices' climbs
+  count toward the deep key. From floor 75, Tower parts sew at the Throne's tier (gate 5, not floor/25).
+- Trials: par moves the nearest village, guides expeditions to the gate, and doubles study of the gate's kinds.
+- The abbey: the crossed-out name is Unwritten in the Memorial with a first headstone tier. It does not go through
+  `memorialize`, so it is not a "loss" for the Choir's vow. The Hunger beaten softens the next siege and cheers the
+  villages. The full Regalia adds +2 to study.
+- **Not built**: Fold-touched corpses (a corpse condition needs a new trait), Rift guardians roaming the map, warden moves
+  in the Pit's Iron rank, the crypt's Boss echo trap, the Purse page's exact sink values, abbey trophies for brewing, and
+  the Hunger's echo spirits. Each one is new content or a new mechanic rather than a link.
+- Tests: `tests/groups/98-deep-places.js` (7). The abbey test now expects the Unwritten entry.

@@ -230,6 +230,16 @@ counts double); Plague Herald, garden plots age a day each dawn. A tournament wo
 arch-nemesis slain each give a rune you don't hold; a duplicate becomes 2 research points once the Library stands (or bone
 dust, `S.runeTo`, chosen in the Research panel).
 
+**The deep places open outward** (R45, `game-deep.js`, `S.dp`): a new weekly best in the Rift opens a fold door in one
+cleared gate for 3 days (`S.dp.fold`); clearing that gate pays a shard and, from a week deep enough, a Riftborn piece. A
+Rift depth past 20 cleared moves Saint Aldric's -3 and Greyhollow +3 (once a day), and each sigil that opens pays 3
+research points. Tower floors 25, 50, 75 and 100 pay the costliest building's upkeep for a week; an apprentice's climb
+counts a floor toward the abbey's deep key for every ten they climb (at most 10, `S.dp.cl`); from floor 75 Tower parts
+sew at the Throne's tier. A Trial at par gives the nearest village +5 standing, makes expeditions to that gate 5% likelier
+on every step for the week, and doubles an apprentice's study of the week's Trial kinds. In Vane Abbey the crossed-out
+name goes into the Memorial as Unwritten (with a headstone) and its line gains a double ancestor; the Hunger beaten
+gives every village +10 and the next siege a tier lower, once a cycle; the full Scribe's Regalia makes study pay +2.
+
 **Titles** (`game-player.js`: `TITLES`). 148 titles, earned once and kept through New Game+. The worn title gives a
 small bonus scaled by rarity (Common to Unique; Epic and up hidden until earned). Every 10 titles add 1% gold from kills
 (max 10%).

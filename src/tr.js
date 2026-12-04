@@ -5505,3 +5505,28 @@ TR_RX.unshift([/^Vesh's frost takes (.+?) in the vault$/,"Veshin ayazı mahzende
 ].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
 TR_RX.unshift([/^With (.+?) dead, its scar stops aching: (.+?)'s Bite keeps only its boon$/,"$1 ölünce yarası sızlamayı bırakıyor: $2 Isırığı yalnızca lütfunu koruyor"],
  [/^A rune you already hold \((.+?)\) goes to the Library: \+(\d+) research points$/,"Zaten sahip olduğun bir rün ($1) Kütüphaneye gidiyor: +$2 araştırma puanı"],[/^(.+?)'s Bite$/,"$1 Isırığı"]);
+// ----- R45: the deep places open outward (game-deep.js)
+[
+ ["The deep places open outward","Derin yerler dışa açılıyor"],["Fold doors","Kıvrım kapıları"],["Deep dives","Derin dalışlar"],["The Tower's floors","Kule'nin katları"],["Vane Abbey","Vane Manastırı"],
+ ["A new weekly best in the Rift opens a fold door in one cleared gate for 3 days. Clear that gate: a shard, and a Riftborn piece from a week deep enough.","Yarık'ta haftanın yeni rekoru, temizlenmiş bir kapıda 3 günlüğüne bir kıvrım kapısı açar. O kapıyı temizle: bir kırık ve yeterince derin bir haftadan bir Yarıkdoğan parça."],
+ ["A Rift depth past 20 cleared: Saint Aldric's -3 standing, Greyhollow +3, once a day. Each sigil that opens pays 3 research points.","20'nin ötesinde bir Yarık derinliği temizlendi: Saint Aldric's -3 itibar, Greyhollow +3, günde bir kez. Açılan her mühür 3 araştırma puanı öder."],
+ ["Floors 25, 50, 75 and 100: the town pays your costliest building's upkeep for a week.","25, 50, 75 ve 100. katlar: kasaba en pahalı binanın bakımını bir hafta boyunca öder."],
+ ["An apprentice's climb counts a floor of yours toward the abbey's deep key for every ten they climb (at most 10).","Bir çırağın tırmanışı, tırmandığı her on kat için manastırın derin anahtarına senin bir katın olarak sayılır (en çok 10)."],
+ ["From floor 75, Tower parts sew at the Throne's tier.","75. kattan itibaren Kule parçaları Taht'ın kademesinde dikilir."],
+ ["A Trial at par: the nearest village +5 standing.","Par'da bir Sınav: en yakın köy +5 itibar."],
+ ["Expeditions to that gate this week are 5% likelier on every step.","Bu hafta o kapıya giden seferler her adımda %5 daha olası."],
+ ["An apprentice studying a kind of the week's Trial gate learns twice as much.","Haftanın Sınav kapısındaki bir türü inceleyen çırak iki kat öğrenir."],
+ ["The name you cross out is written in the Memorial as Unwritten, with a headstone, and its line gains an ancestor counting double.","Üstünü çizdiğin ad Anıt'a Yazılmamış olarak, bir mezar taşıyla yazılır ve soyu iki sayılan bir ata kazanır."],
+ ["The Hunger beaten: every village +10 standing and the next siege a tier lower, once a cycle.","Hunger yenildi: her köy +10 itibar ve sonraki kuşatma bir kademe düşük, döngüde bir kez."],
+ ["The full Scribe's Regalia: study pays +2 research points.","Tam Kâtibin Nişanları: inceleme +2 araştırma puanı öder."],
+ ["A fold door stands open here until day 3. Clear the gate to pass through it.","Burada gün 3'e kadar bir kıvrım kapısı açık. İçinden geçmek için kapıyı temizle."],
+ ["Your bag is full: the fold door's Riftborn piece was lost.","Çantan dolu: kıvrım kapısının Yarıkdoğan parçası kayboldu."],
+ ["Floor 25 of the Hell Tower: the town hears of it and pays your costliest building's upkeep for a week.","Cehennem Kulesi'nin 25. katı: kasaba bunu duyar ve en pahalı binanın bakımını bir hafta öder."],
+ ["The valley hears that the Hunger is beaten: every village +10 standing, and the next siege comes a tier lower.","Vadi Hunger'ın yenildiğini duyuyor: her köy +10 itibar ve sonraki kuşatma bir kademe düşük geliyor."],
+ ["Unwritten in Vane Abbey","Vane Manastırı'nda Yazılmamış"],["the sky tears over them","gök üstlerinde yırtılıyor"],["Riftstone tools","Yarıktaşı aletler"],["a clean Trial","temiz bir Sınav"],["the Hunger beaten","Hunger yenildi"],["new sigils","yeni mühürler"],["a fold door","bir kıvrım kapısı"]
+].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
+TR_RX.unshift([/^The Rift leaks: a fold door opens in the (.+?) until day (\d+)\. Clear the gate to pass through it\.?$/,"Yarık sızıyor: {t1} içinde gün $2'ye kadar bir kıvrım kapısı açılıyor. İçinden geçmek için kapıyı temizle."],
+ [/^You pass through the fold door in the (.+?): the Rift pays its toll\.?$/,"{t1} içindeki kıvrım kapısından geçiyorsun: Yarık bedelini ödüyor."],
+ [/^(.+?) hears of the clean work: \+(\d+) standing\.?$/,"$1 temiz işi duyuyor: +$2 itibar."],
+ [/^You draw a line through (.+?)\. The name is gone from the Ledger, and the Memorial writes it down as Unwritten\. The Hunger will call one echo fewer(?:, and every minion of yours carries (.+?) against it)?\.?$/,"$1 adının üstünü çiziyorsun. Ad Defterden silindi ve Anıt onu Yazılmamış olarak kaydediyor. Hunger bir yankı eksik çağıracak"],
+ [/^Hell Tower floor (\d+) \((\d+) climbed by apprentices\)$/,"Cehennem Kulesi $1. kat (çıraklar $2 kat tırmandı)"]);
