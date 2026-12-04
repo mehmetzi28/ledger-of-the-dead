@@ -10587,6 +10587,7 @@ function scarFall(r){   // defeat: the death ledger, and maybe a scar
   const e={day:S.day,g:r.siege?-2:r.tw?-1:r.di|0,room:r.room|0,by:fb.n||(fb.k==='dot'?(DOTS[fb.dot]?DOTS[fb.dot].name:'A wound'):'Unknown'),b:fb.k==='dot'?'dot':fb.mv||fb.k||'hit'};
   if(r.tw) e.tw=r.tw; if(r.rift) e.rift=r.rift; if(left) e.sc=left;
   S.deaths=Array.isArray(S.deaths)?S.deaths:[]; S.deaths.push(e); if(S.deaths.length>DEATH_N){ S.deathsOld=(S.deathsOld|0)+S.deaths.length-DEATH_N; S.deaths.splice(0,S.deaths.length-DEATH_N); }
+  if(left){ P.hp=Math.min(P.hp,pMax()); P.mana=Math.min(P.mana,pMana()); }   /* a new scar's bane can lower max HP or mana at once (the Dec 4 fuzz) */
   if(left&&left!=='reopened'){ r.scar=left; if(!P.scarP||P.scarP.k!==left) notify('The fall leaves a scar: '+D.name+' ('+scarLine({k:left},'bane')+'; '+scarLine({k:left},'boon')+').','bad'); else notify('The fall leaves a sixth scar, '+D.name+'. Choose one to replace or let it fade (Status).','bad'); }
   return e;
 }
