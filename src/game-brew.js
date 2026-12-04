@@ -40,8 +40,9 @@ const partCount=(role,g)=>partKeys(role,g).reduce((a,k)=>a+S.trophies[k],0);
 const spareHearts=()=>Object.keys(S.trophies||{}).filter(k=>k.startsWith('b:')&&TROPHY[k]).map(k=>[k,S.trophies[k]-heartsKept(k)]).filter(([,n])=>n>0).sort((a,b)=>TROPHY[a[0]].value-TROPHY[b[0]].value);
 const brewGold=id=>{ const B=BREWS[id]; if(freeBrew()||(B.kind==='banner'&&bannerFree())) return 0; return Math.round((B.hearts?BREW_GOLD*10:BREW_GOLD*((B.g||0)+1))*apoBrewK()); };   /* the Apothecary, the Quartermaster (game-town2.js) */
 const stashN=id=>(S.stash&&S.stash[id])||0;
+const brewOpen=()=>!!S&&(!PACE_ON||T_('brewed')>0||Object.values(S.trophies||{}).some(b=>(b|0)>=PACE_BREW_TRO));   // R38: on the first set of trophies of one kind (game-pacing.js)
 function brewCan(id){
-  const B=BREWS[id]; if(!B||S.mode!=='town'||S.gold<brewGold(id)) return false;
+  const B=BREWS[id]; if(!B||S.mode!=='town'||!brewOpen()||S.gold<brewGold(id)) return false;
   if(B.belt){ if((S.belt[B.belt]||0)>=beltMax()) return false; } else if(stashN(id)>=BREW_STASH) return false;
   if(B.hearts) return spareHearts().reduce((a,[,n])=>a+n,0)>=B.hearts;
   const P=granary(B); return Object.keys(P).every(r=>partCount(r,B.g)>=P[r]);   /* Ulm's Granary */

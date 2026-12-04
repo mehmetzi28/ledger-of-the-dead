@@ -9,8 +9,9 @@ const kit=(k,n)=>{ S.parts=S.parts||{}; S.parts[k]=(S.parts[k]||0)+(n||1); };
 const stock=()=>{ kit(D.fr); kit(D.ar); kit(D.hd); };
 
 test('Workshop: opens at the Crypt level 2; parts are sewn from trophies (4 with the Bonesmith) or cut from kept bodies',()=>{
-  shop(0); S.build.crypt=1; ok(!BUILD.workshop.open(),'Crypt 1'); S.build.crypt=2; ok(BUILD.workshop.open()); ok(!consOpen(),'not built');
-  shop(); S.trophies={'Tunnel Rat':5}; ok(!sewPart('Tunnel Rat'),'five is not enough'); S.trophies['Tunnel Rat']=6; ok(sewPart('Tunnel Rat')); eq(partsOf('Tunnel Rat'),1); ok(!S.trophies['Tunnel Rat'],'spent');
+  shop(0); S.build.crypt=1; ok(!BUILD.workshop.open(),'Crypt 1'); S.ti=S.ti||{}; S.ti.crRepelled=PACE_WS_HELD; ok(BUILD.workshop.open(),'R38: the crypt held PACE_WS_HELD raids'); S.ti.crRepelled=0; S.build.crypt=2; ok(BUILD.workshop.open()); ok(!consOpen(),'not built');
+  shop(); S.trophies={'Tunnel Rat':3}; ok(sewPart('Tunnel Rat'),'R38: the first construct\'s parts at half');
+  shop(); S.ti=S.ti||{}; S.ti.constructs=1; S.trophies={'Tunnel Rat':5}; ok(!sewPart('Tunnel Rat'),'five is not enough'); S.trophies['Tunnel Rat']=6; ok(sewPart('Tunnel Rat')); eq(partsOf('Tunnel Rat'),1); ok(!S.trophies['Tunnel Rat'],'spent');
   S.build.workshop=3; S.spec={workshop:{3:'a'}}; S.trophies['Tunnel Rat']=4; ok(sewPart('Tunnel Rat'),'Bonesmith'); eq(partsOf('Tunnel Rat'),2);
   S.embalm=[{c:{base:'Crypt Ghoul',name:'Crypt Ghoul',lvl:5},day:S.day},{c:{base:'The Crypt Warden',name:'Boss',lvl:5,boss:true},day:S.day}];
   ok(!cutPart(1),'not a boss'); ok(cutPart(0)); eq(partsOf('Crypt Ghoul'),1); eq(S.embalm.length,1);

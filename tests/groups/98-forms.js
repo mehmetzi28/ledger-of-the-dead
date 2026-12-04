@@ -8,9 +8,9 @@ const ready=(k,c)=>{ fresh(40); S.mode='town'; S.run=null; S.gold=1e6; S.notices
   S.player.stats={strength:5,constitution:5,intelligence:5,will:5}; if(STAT[k]) S.player.stats[STAT[k]]=40; if(k==='herald') S.player.skills={blast:3}; return S.player; };
 const take=(k,c)=>{ ready(k,c); ok(takeForm(k),'took '+k); return S.player; };
 
-test('Forms: five, each needs its build, bound at corruption 50, once a cycle; the Status panel offers them',()=>{
+test('Forms: five, each needs its build, bound at corruption '+FM_FORM_AT+', once a cycle; the Status panel offers them',()=>{
   eq(FORM_IDS.join(),'lich,blood,colossus,saint,herald');
-  ready('lich',49); ok(!formCan('lich'),'corruption 49'); S.player.corr=50; ok(formCan('lich')); ok(!formCan('blood'),'Strength is not highest'); ok(!formCan('herald'),'no Rot path');
+  ready('lich',FM_FORM_AT-1); ok(!formCan('lich'),'corruption '+(FM_FORM_AT-1)); S.player.corr=FM_FORM_AT; ok(formCan('lich')); ok(!formCan('blood'),'Strength is not highest'); ok(!formCan('herald'),'no Rot path');
   ui.tab='gates'; const h=renderAll('forms'); ok(h.includes('data-a="form"'),'the offer');
   delete S.player.phyl; ok(!formCan('lich'),'needs the phylactery'); S.player.phyl={v:'clasp',cr:0};
   for(const k of FORM_IDS){ ready(k); ok(formCan(k),k+' with its build'); }
@@ -42,8 +42,8 @@ test('Plague Herald: a fallen foe passes its rot, Corpse Explosion leaves plague
   take('herald'); eq(formMendK(),.85); const a=foe({hp:1}), b=foe({hp:1e6}); arena([a,b]); a.dots={poison:{d:5,t:2}}; a.hp=0; checkDeaths(); ok(b.dots&&b.dots.poison,'the poison passes');
   b.dots={}; formBlast(); ok(b.dots.poison,'plague'); corrAdd(25); const c=foe({hp:1000}); formRoom([c]); ok(c.dots&&c.dots.poison,'Rotting Air');
 });
-test('Stages: the second at 75, the apotheosis at 100, both stay open; the apotheosis once a run for each form',()=>{
-  for(const k of FORM_IDS){ take(k,55); eq(formSt(),1); corrAdd(19); eq(formSt(),1); corrAdd(1); eq(formSt(),2,k+' stage 2'); corrAdd(30); eq(formSt(),3); corrAdd(-60); eq(formSt(),3,'stays open');
+test('Stages: the second at '+FM_FORM_S2+', the apotheosis at '+FM_FORM_S3+', both stay open; the apotheosis once a run for each form',()=>{
+  for(const k of FORM_IDS){ take(k,FM_FORM_S2-20); eq(formSt(),1); corrAdd(19); eq(formSt(),1); corrAdd(1); eq(formSt(),2,k+' stage 2'); corrAdd(FM_FORM_S3-FM_FORM_S2+5); eq(formSt(),3); corrAdd(-60); eq(formSt(),3,'stays open');
     const r=arena([foe({hp:1e6}),foe({hp:1e6})]); mkMinion({role:'striker'}); ok(canApo()); const t0=T_('apo'); fix(.5); act('apo'); eq(T_('apo'),t0+1); ok(r.apoU); ok(!canApo(),'once a run');
     ok(r.enemies.some(e=>e.hp<1e6||e.stun||(e.dots&&e.dots.poison))||r.frenzy>0,k+' did something'); S.mode='town'; S.run=null; }
   ok(String(renderAll('apo')).length>0);

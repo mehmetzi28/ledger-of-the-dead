@@ -204,7 +204,7 @@ function loadoutsFix(g){   // normalizeSave: shape only; ids that no longer exis
     const gear={}; if(s) for(const sl of GEAR_SLOTS){ const x=s.gear&&s.gear[sl]; gear[sl]=pair(x)?[x[0],x[1]]:null; }
     return {n:cleanNick(o.n),s:s?{gear,army:(Array.isArray(s.army)?s.army:[]).filter(pair).slice(0,40).map(x=>[x[0],cleanNick(x[1])||'Nameless']),res:(Array.isArray(s.res)?s.res:[]).filter(pair).slice(0,60).map(x=>[x[0],cleanNick(x[1])||'Nameless']),ult:ULTS[s.ult]?s.ult:null}:null}; });
 }
-const workOpen=()=>!!S&&(S.player.lvl>=6||(S.dust||0)>0);
+const workOpen=()=>!!S&&(S.player.lvl>=6||(PACE_ON?(anyClear()&&((S.dust||0)>0||(S.inv||[]).length>0))||T_('salvaged')>0:(S.dust||0)>0));   /* R38: on the first gear that wants it, not day 1 (game-pacing.js) */
 
 // ===== BOUNTY BOARD =====
 // The board banks up to BOUNTY_N contracts: it starts full, and each dawn one new contract is posted while fewer are up (claimed ones
