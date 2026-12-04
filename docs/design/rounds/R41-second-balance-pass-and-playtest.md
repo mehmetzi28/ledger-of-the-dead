@@ -133,3 +133,19 @@ The drift test and every balance-bound test updated to the new constants. No new
 - **The playtest disagrees with the bots**: section 2.3 decides who wins.
 - **Phase 6 moved more than expected**: if a band is more than 10 points off, the round that moved it is reopened
   instead of covering it with a multiplier here (lesson 3: rules over bigger numbers).
+
+## As built (#87)
+
+- **Measured first** (both seeds, 40 bots): market, full, full on Normal, by level, the tier probe, no skills and NG+
+  cycles; then 21 `"off"` switches and three stat builds (20 bots, seed 7700). The table is 04-balance 4.2; the old
+  per-round notes moved to 4.7.
+- **Tuned four numbers**: `STIER_K` t1 .85->.75 and t3 4->4.5 (sieges 79-80% -> 82%, tier 1 72-73% -> 78-81%, tier 3
+  96-100% -> 90-98%); `CR_POW` 1.2->1.3 (crypt 86/90% -> 84-86%); `DIFF.foeAtk` A 8->7 (market A 78/70% -> 84/78%), with
+  `REC_AT` following and `REC_BASE` re-measured at Lv20. The drift tests pass.
+- **Not met, listed in 4.4**: expeditions 84-87% (B9: two probes moved how often the bot sends, not the rate, so they
+  were left out), the full Tower 83 (B10), the B gate's Brutal and Nightmare advice 3-4 levels low (B11), the abbey (B12)
+  and the Purge (B13) unmeasured within 100 days.
+- **The playtest**: no log yet; the row in 04-balance is open, and Mehmet was asked for one on 2026-12-04.
+- **03-connections**: 55 modules; every system read by 3+ except the Phase 6 link modules; 312 of 465 pairs at zero
+  (335 before Phase 6).
+- Tests: 1208, unchanged (the drift test follows `REC_AT`).
