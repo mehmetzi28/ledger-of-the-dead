@@ -57,6 +57,7 @@ test('Screens: the Town tab, bounty board, salvage and enchanting appear only on
   ui.tab='town'; renderAll('locked town'); eq(ui.tab,'gates','a closed tab falls back to the gates');
   setLvl(6); S.ti=S.ti||{}; S.ti.clr={0:1}; ui.tab='gates'; h=renderAll('one clear'); ok(!/data-k="town"/.test(h)&&!/The Board/.test(h),'one clear is not enough, whatever the level'); setLvl(1);
   S.ti.clr={0:1,1:1}; h=renderAll('after two clears'); ok(/data-k="town"/.test(h)&&/The Board/.test(h)); ok(TIPS.find(t=>t.id==='townopen').when());
-  ui.tab='gear'; ok(!/data-a="salvage"/.test(renderAll('still early'))); S.dust=1; ok(/data-a="salvage"/.test(renderAll('with dust'))); S.dust=0; setLvl(6); ok(/data-a="ench"/.test(renderAll('level 6')));
+  ui.tab='gear'; ok(/data-a="salvage"/.test(renderAll('a clear and spare gear')),'R38: the workbench opens on the first gear that wants it');
+  PACE_ON=false; try{ ok(!/data-a="salvage"/.test(renderAll('still early'))); S.dust=1; ok(/data-a="salvage"/.test(renderAll('with dust'))); S.dust=0; setLvl(6); ok(/data-a="ench"/.test(renderAll('level 6'))); } finally { PACE_ON=true; }
 });
 })();

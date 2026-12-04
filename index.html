@@ -1400,6 +1400,8 @@ body.cv-skin .win{border-color:#9a7a66;box-shadow:inset 0 0 0 2px rgba(154,122,1
 'use strict';
 //==LOGIC==
 const SAVE_KEY = 'ledger-of-the-dead-v1';
+let PACE_ON=true;   // R38 (game-pacing.js): the bots' off-switch ("off":["pace"]) for the old open rules
+const PACE_BREW_TRO=4, PACE_WS_HELD=2;
 const RANKS = ['E','D','C','B','A','S','SS'];
 const GATE_N=6, ABBEY=6;   // the six gates of the valley; the seventh, Vane Abbey (rank SS), opens only by its keys (game-abbey.js)
 // hp/atk: stat multiplier by rank. pen: raise-chance penalty. clear: bonus xp. unlock: player level needed. lv: enemy base level.
@@ -2065,7 +2067,7 @@ function normalizeSave(src){
   { const c=g.player.cmd; if(!hadCmd||!(obj(c)&&c.a>=0&&c.h>=0&&isFinite(c.a)&&isFinite(c.h))) g.player.cmd=cmdPow(Array.isArray(g.army)?g.army:[]); else g.player.cmd={a:Math.round(c.a),h:Math.round(c.h)}; }   // Command: an old or damaged save measures its army again
   const okB=b=>obj(b)&&BOUNTIES[b.id]&&typeof b.n==='number'&&typeof b.base==='number'&&obj(b.rw)&&typeof b.claimed==='boolean';
   g.bounty=(obj(g.bounty)&&typeof g.bounty.day==='number'&&Array.isArray(g.bounty.list)&&g.bounty.list.every(okB))?g.bounty:null;
-  memorialFix(g); mkFix(g); dpFix(g); dmFix(g);   /* R45 (game-deep.js), R46 (game-dead.js) */   /* R44 (game-marks.js) */ nemFix(g); modesFix(g); codeFix(g); inscFix(g); collFix(g); cosFix(g); lostFix(g); mapFix(g); vilFix(g); phylFix(P); consFix(g); lineFix(g); gardenFix(g); heirFix(g); wxFix(g); spiritFix(g); spellFix(g); pitFix(g); scarFix(g); cryptFix(g); rsFix(g); loadoutsFix(g); boardFix(g); purseFix(g); spkFix(g); rivalFix(g); g.ally=allyFix(g.ally); trialsFix(g); bondsFix(g); chainsFix(g);
+  memorialFix(g); mkFix(g); dpFix(g); dmFix(g); unlkFix(g);   /* R45 (game-deep.js), R46 (game-dead.js) */   /* R44 (game-marks.js) */ nemFix(g); modesFix(g); codeFix(g); inscFix(g); collFix(g); cosFix(g); lostFix(g); mapFix(g); vilFix(g); phylFix(P); consFix(g); lineFix(g); gardenFix(g); heirFix(g); wxFix(g); spiritFix(g); spellFix(g); pitFix(g); scarFix(g); cryptFix(g); rsFix(g); loadoutsFix(g); boardFix(g); purseFix(g); spkFix(g); rivalFix(g); g.ally=allyFix(g.ally); trialsFix(g); bondsFix(g); chainsFix(g);
   return g;
 }
 function validSave(g){ return !!normalizeSave(g); }
@@ -2435,7 +2437,7 @@ function closeDay0(){
   P.hp=pMax(); P.mana=pMana(); P.shield=0;
   S.army.forEach(m=>m.hp=m.maxHp);
   dawnSys('day'); notify('Day '+S.day+' begins. You have '+S.watches+' watches.'+raidDayLine(rr)+wxDawnLine()+forecastLine());
-  dawnSys('siege'); siegeTick(); dawnSys('rival'); rivalTick(); dawnEnd();
+  dawnSys('siege'); siegeTick(); dawnSys('rival'); rivalTick(); unlkTick(true); dawnEnd();   /* New: (game-pacing.js) */
 }
 function restDay(){ if(S.mode!=='town') return; S.watches=0; endDay(); }
 
@@ -2845,7 +2847,7 @@ function returnTown(){
   const P=S.player;
   lnClear(); knightLeave(); if(S.run){ plogEnd(S.run); weekEnd(S.run); recordRun(S,S.run,runResult(S.run)); recRun(S.run); { const sm=spiritBank(S.run,runResult(S.run)); if(sm) notify(sm,'ok'); } }   /* spirits and essence (game-spirit.js); the weekly dive's depth (game-rift.js) */
   S.army.forEach(m=>m.hp=m.maxHp); cmdSync(); P.hp=pMax(); P.mana=pMana(); P.shield=0; allies().forEach(clearAll);
-  const rd=S.run&&S.run.read; S.run=null; S.mode='town'; if(rd) syncArmy();   /* the Book Hungers lets go (game-asc.js) */
+  const rd=S.run&&S.run.read; S.run=null; S.mode='town'; if(rd) syncArmy(); unlkTick(true);   /* R38 (game-pacing.js) */   /* the Book Hungers lets go (game-asc.js) */
   if(S.watches<=0) endDay();
   save();
 }
@@ -5264,7 +5266,7 @@ function loadoutsFix(g){   // normalizeSave: shape only; ids that no longer exis
     const gear={}; if(s) for(const sl of GEAR_SLOTS){ const x=s.gear&&s.gear[sl]; gear[sl]=pair(x)?[x[0],x[1]]:null; }
     return {n:cleanNick(o.n),s:s?{gear,army:(Array.isArray(s.army)?s.army:[]).filter(pair).slice(0,40).map(x=>[x[0],cleanNick(x[1])||'Nameless']),res:(Array.isArray(s.res)?s.res:[]).filter(pair).slice(0,60).map(x=>[x[0],cleanNick(x[1])||'Nameless']),ult:ULTS[s.ult]?s.ult:null}:null}; });
 }
-const workOpen=()=>!!S&&(S.player.lvl>=6||(S.dust||0)>0);
+const workOpen=()=>!!S&&(S.player.lvl>=6||(PACE_ON?(anyClear()&&((S.dust||0)>0||(S.inv||[]).length>0))||T_('salvaged')>0:(S.dust||0)>0));   /* R38: on the first gear that wants it, not day 1 (game-pacing.js) */
 
 // ===== BOUNTY BOARD =====
 // The board banks up to BOUNTY_N contracts: it starts full, and each dawn one new contract is posted while fewer are up (claimed ones
@@ -5856,7 +5858,7 @@ const pactDone=n=>!!(S&&S.ngp>0&&S.ti&&S.ti.clr&&S.ti.clr[5]&&pactList().length>
 // Run-only: r.crossed {nick}, r.lbless (the Ledger blessing: a trait every minion of yours carries in the boss fight), r.p3n
 // (your actions in the Hunger's last phase), r.notes (Marginalia), r.lcU (the Ledger-Chain spent this room); on foes e.hunger,
 // e.ph (1-3), e.echo {kind, day, bd}, e.echoN, e.devU, e.fireT, e.readT; on minions m.read (a trait read aloud, muted).
-const ABBEY_TOWER=90, ABBEY_PAGES=20, ABBEY_ROOMS=5;
+const ABBEY_TOWER=80, ABBEY_PAGES=20, ABBEY_ROOMS=5;
 const HUNGER_ECHO=.6, HUNGER_AT=[.6,.3], HUNGER_REGEN=.03, HUNGER_DR=.5, HUNGER_ACTS=6, HUNGER_ECHOES=3, HUNGER_HEAL=.05, ECHO_TIER_MAX=2, ECHO_BOND=1.3;
 const LECTOR_ATK=1.25, CHAIN_HEAD=.01, CHAIN_MAX=.2, CHAIN_SPEAR=.85;
 // ----- the door and its keys
@@ -6290,8 +6292,9 @@ const partCount=(role,g)=>partKeys(role,g).reduce((a,k)=>a+S.trophies[k],0);
 const spareHearts=()=>Object.keys(S.trophies||{}).filter(k=>k.startsWith('b:')&&TROPHY[k]).map(k=>[k,S.trophies[k]-heartsKept(k)]).filter(([,n])=>n>0).sort((a,b)=>TROPHY[a[0]].value-TROPHY[b[0]].value);
 const brewGold=id=>{ const B=BREWS[id]; if(freeBrew()||(B.kind==='banner'&&bannerFree())) return 0; return Math.round((B.hearts?BREW_GOLD*10:BREW_GOLD*((B.g||0)+1))*apoBrewK()); };   /* the Apothecary, the Quartermaster (game-town2.js) */
 const stashN=id=>(S.stash&&S.stash[id])||0;
+const brewOpen=()=>!!S&&(!PACE_ON||T_('brewed')>0||Object.values(S.trophies||{}).some(b=>(b|0)>=PACE_BREW_TRO));   // R38: on the first set of trophies of one kind (game-pacing.js)
 function brewCan(id){
-  const B=BREWS[id]; if(!B||S.mode!=='town'||S.gold<brewGold(id)) return false;
+  const B=BREWS[id]; if(!B||S.mode!=='town'||!brewOpen()||S.gold<brewGold(id)) return false;
   if(B.belt){ if((S.belt[B.belt]||0)>=beltMax()) return false; } else if(stashN(id)>=BREW_STASH) return false;
   if(B.hearts) return spareHearts().reduce((a,[,n])=>a+n,0)>=B.hearts;
   const P=granary(B); return Object.keys(P).every(r=>partCount(r,B.g)>=P[r]);   /* Ulm's Granary */
@@ -9098,7 +9101,7 @@ TIP_META.board=['sys','board']; TIP_META.dawn=['sys','dawn'];
 // the Grand Inquisitor names you (S.player.named): siege captains come harder and the Hunger reads you from the book.
 // The forms (R21 PR B) open on top of this.
 let PHYL_ON=true;   // the bots' off-switch ("off":["phyl"])
-const CORR_BOSS=3, CORR_DARK=.2, CORR_DARK_DAY=.5, CORR_ALTAR=5, CORR_ETERNAL=5, CORR_RAID=10, CORR_TERROR=1,
+const CORR_ELITE=1, CORR_BOSS=3, CORR_DARK=.2, CORR_DARK_DAY=.5, CORR_ALTAR=5, CORR_ETERNAL=5, CORR_RAID=10, CORR_TERROR=1,
   CORR_CLEAN=2, CORR_BURY=1, CORR_MEM=2, CORR_GOD=1,
   PHYL_LV=30, PHYL_AT=25, PHYL_FLOOR=25, PHYL_SHATTER=20000,
   CORR_SEEN=50, CORR_HUNGER=75, CORR_HUNGER_P=.1, CORR_NAMED=100, HUNGER_DMG=.05, HUNGER_HP=.05, NAMED_BOSS=1.15;
@@ -9124,7 +9127,7 @@ function corrAdd(n,why){ n=rsCorr(n); if(n>0) n*=wxK('phyl','gain',1);   /* the 
   return P.corr-c0;
 }
 // ----- hooks: what raises it
-function corrRaised(c){ if(!PHYL_ON) return; S.player.rday=S.day; if(c&&c.boss) corrAdd(CORR_BOSS,'a boss raised'); }   // tryRaise, on a raise
+function corrRaised(c){ if(!PHYL_ON) return; S.player.rday=S.day; if(c&&c.boss) corrAdd(CORR_BOSS,'a boss raised'); else if(c&&c.elite&&PACE_ON) corrAdd(CORR_ELITE,'an elite raised'); }   /* R38 */   // tryRaise, on a raise
 function corrDark(){   // dark skills and orders: +0.2 a use, at most +1 a day (S.player.cdk: {d: the day, n: what today has added})
   if(!PHYL_ON) return 0; const P=S.player; if(!P.cdk||P.cdk.d!==S.day) P.cdk={d:S.day,n:0}; if(P.cdk.n>=CORR_DARK_DAY-1e-9) return 0;
   const n=Math.min(CORR_DARK,CORR_DARK_DAY-P.cdk.n); P.cdk.n=Math.round((P.cdk.n+n)*10)/10; return corrAdd(n);
@@ -9211,11 +9214,11 @@ STORY.push(
 );
 ['phyl_bound','phyl_named','phyl_mortal'].forEach(id=>{ STORY_BY[id]=STORY.find(x=>x.id===id); });
 // ===== R21 PR B: the forms =====
-// Bound, at corruption 50, the hero may take one form (S.player.form={k, st}), once per cycle; only a shattering or New Game+
+// Bound, at corruption FM_FORM_AT (40 since R38), the hero may take one form (S.player.form={k, st}), once per cycle; only a shattering or New Game+
 // clears it. Each form needs its build (the highest stat, or the Rot path deepest), replaces part of the kit and has a
-// cost. Its second stage opens at corruption 75 and its apotheosis (a once-a-run ultimate, act('apo')) at 100; both stay
+// cost. Its second stage opens at corruption FM_FORM_S2 (65) and its apotheosis (a once-a-run ultimate, act('apo')) at FM_FORM_S3 (90); both stay
 // open once reached (st: 1, 2, 3).
-const FM_FORM_AT=50, FM_FORM_S2=75, FM_FORM_S3=100,
+const FM_FORM_AT=40, FM_FORM_S2=65, FM_FORM_S3=90,   /* R38: 50, 75, 100 before */
   FM_LICH_ELEM=1.15, FM_LICH_HEAL=.7, FM_LICH_WARD=.8, FM_LICH_PW=.2,
   FM_BLOOD_HEAL=.15, FM_BLOOD_FIEND=2, FM_BLOOD_SUN=.9, FM_BLOOD_KILL=.04,
   FM_COL_HP=1.4, FM_COL_ROW=.5, FM_COL_SIPH=.75, FM_COL_DR=.85,
@@ -9255,7 +9258,7 @@ function takeForm(k){
   if(!formCan(k)) return false; const P=S.player; P.form={k,st:1}; formStage(); tally('form_'+k); S.ti=S.ti||{}; syncArmy(); sfx('raise'); moment(FORMS[k].name,'gold');
   notify('The Ledger rewrites you. You take the form of the '+FORMS[k].name+'.','story'); unlockStory('form_'+k); return true;
 }
-function formStage(){   // corrAdd: the second stage at 75, the apotheosis at 100; once open they stay open
+function formStage(){   // corrAdd: the second stage at FM_FORM_S2, the apotheosis at FM_FORM_S3; once open they stay open
   const P=S.player, f=P.form; if(!f||!FORMS[f.k]) return; const c=corr(), st=c>=FM_FORM_S3?3:c>=FM_FORM_S2?2:1;
   if(st>(f.st|0)){ const F=FORMS[f.k]; if(st>=2&&(f.st|0)<2) notify('The '+F.name+'\'s second stage: '+F.s2[0]+'. '+F.s2[1]+'.','ok'); if(st>=3) notify('Apotheosis: '+F.apo[0]+'. '+F.apo[1]+', once a run.','ok'); f.st=st; syncArmy(); }
 }
@@ -9338,7 +9341,7 @@ function phylEnding(k){   // endingVariant: Close the book with a clean hand, or
 const FORM_TINT={lich:0xa8c4ff,blood:0xff9a8e,colossus:0xeadfc4,saint:0xffe2a0,herald:0xbfe08c};
 const formTint=()=>FORM_TINT[formOf()]||0xffffff;   // fx.js: the hero's sprite
 // ===== R22 PR A: the Bone Workshop, constructs built from parts =====
-// A new building (opens at the Crypt level 2). Parts are cut from bodies kept in the Embalmery (one part a body, two with
+// A new building (opens at the Crypt level 2, or R38: once the crypt has held PACE_WS_HELD raids). Parts are cut from bodies kept in the Embalmery (one part a body, two with
 // the Flesh Sculptor) or sewn from trophies (CONS_TROPHIES of one kind, 4 with the Bonesmith) into the parts pouch
 // S.parts = {kind: n}. A construct takes four slots: a frame (its role and HP factor; its gate sets the tier), arms (its
 // attack factor and damage type), a head (the kind's kit as a full echo, and its role's trait)
@@ -9361,7 +9364,7 @@ const evoRule=k=>k==='pl'?'Plate (Greater): a vanguard part; '+b100(CONS_PLATE)+
   :'Crown (Eternal): any part; the head\'s kit echoes on the minions beside it in the army at '+b100(CONS_CROWN)+'%.';
 const evoOpen=(m,k)=>!!m&&!!m.cons&&(m.stage||0)>=CONS_EVO[k];
 const evoOk=(k,v)=>k==='c2'?typeof v==='string'&&(v==='soul'||v==='shard'||v.startsWith('heart:')):k==='pl'?!!kindInfo(v)&&kindInfo(v).role==='vanguard':!!kindInfo(v);
-Object.assign(BUILD,{workshop:{name:'Bone Workshop',open:()=>blRaw('crypt')>=2,desc:'Sew constructs from parts: bodies from the Embalmery or trophies. Level 1 keeps one construct, level 2 two (and repairs cost half), level 4 gives them +'+b100(CONS_L4)+'% max HP, level 5 three.',now:n=>consCapOf(n)+' construct'+(consCapOf(n)>1?'s':'')+(n>=2?', repairs half price':'')+(n>=4?', +'+b100(CONS_L4)+'% HP':'')}});
+Object.assign(BUILD,{workshop:{name:'Bone Workshop',open:()=>blRaw('crypt')>=2||(PACE_ON&&blRaw('crypt')>=1&&T_('crRepelled')>=PACE_WS_HELD),desc:'Sew constructs from parts: bodies from the Embalmery or trophies. Level 1 keeps one construct, level 2 two (and repairs cost half), level 4 gives them +'+b100(CONS_L4)+'% max HP, level 5 three.',now:n=>consCapOf(n)+' construct'+(consCapOf(n)>1?'s':'')+(n>=2?', repairs half price':'')+(n>=4?', +'+b100(CONS_L4)+'% HP':'')}});
 SPEC.workshop={3:[['Bonesmith','A part takes '+CONS_TROPHIES_SMITH+' trophies instead of '+CONS_TROPHIES+'.'],['Flesh Sculptor','Each body gives two parts.']],5:[['Masterwork','A construct may take a second head.'],['Living Steel','Repairs cost nothing and need no day to set.']]};
 SIEGE_PERK.workshop={t:()=>'constructs on the wall have +'+b100(CONS_SIEGE)+'% max HP',d:'Constructs have +'+b100(CONS_SIEGE)+'% max HP in a siege.'};
 // ----- kinds, parts, cores
@@ -9375,7 +9378,7 @@ const consCap=()=>consCapOf(bl('workshop'));
 const consAll=()=>S.army.concat(S.reserve||[],S.broken||[]).filter(m=>m.cons);
 const consN=()=>consAll().length;
 const partsOf=k=>(S.parts&&S.parts[k])|0;
-const partTrophies=()=>(hasSpec('workshop',3,'a')?CONS_TROPHIES_SMITH:CONS_TROPHIES)+wxK('workshop','tro',0)+godPartK();   /* the Harvest (game-wx.js); Ulm, rank 3 (game-pantheon.js) */   /* the Harvest (game-wx.js) */
+const partTrophies=()=>(n=>PACE_ON&&T_('constructs')<1?Math.ceil(n/2):n)((hasSpec('workshop',3,'a')?CONS_TROPHIES_SMITH:CONS_TROPHIES)+wxK('workshop','tro',0)+godPartK());   /* R38: the first construct's parts at half */   /* the Harvest (game-wx.js); Ulm, rank 3 (game-pantheon.js) */   /* the Harvest (game-wx.js) */
 const partKinds=()=>Object.keys(S.parts||{}).filter(k=>partsOf(k)>0&&kindInfo(k));
 const armsType=I=>I.role==='striker'?GATE_HITS[I.g]||'phys':'phys';
 function addPart(k,n){ S.parts=S.parts&&typeof S.parts==='object'?S.parts:{}; S.parts[k]=partsOf(k)+n; }
@@ -9499,7 +9502,7 @@ function consFix(g){   // normalizeSave
  ['ws_gates','Every Gate in One','Build a construct from parts of four different gates.',()=>T_('gatesInOne')>=1,{mpow:4},4],
  ['ws_eternal','Eternal Machine','Fill a construct\'s plate, second core, wings and crown.',()=>T_('consFull')>=1,{mpow:6,hpp:3},5]
 ].forEach(([id,name,req,ok,b,r])=>{ for(const k in b) b[k]=Math.max(b[k],Math.round(b[k]*RARITY_MUL[r])); TITLE_RARITY[id]=r; const t={id,grp:'Deeds',name,req,ok,b,r}; TITLES.push(t); TITLE[id]=t; });
-TIPS.push({id:'workshop',t:'The Bone Workshop',m:'With the Crypt at level 2 you can build the Bone Workshop. It sews constructs from parts: bodies kept in the Embalmery, or trophies of one kind. A construct never shatters; it breaks, and the Workshop mends it.',when:()=>S.mode==='town'&&CONS_ON&&blRaw('crypt')>=2&&!blRaw('workshop')});
+TIPS.push({id:'workshop',t:'The Bone Workshop',m:'With the Crypt at level 2 you can build the Bone Workshop. It sews constructs from parts: bodies kept in the Embalmery, or trophies of one kind. A construct never shatters; it breaks, and the Workshop mends it.',when:()=>S.mode==='town'&&CONS_ON&&blRaw('crypt')>=2&&!blRaw('workshop')});   /* R38: the Workshop may open sooner (BUILD.workshop.open), and the town card says so */
 TIP_META.workshop=['sys','town'];
 // ===== R23 PR A: bloodlines and retirement =====
 // Every kind of foe keeps a line, S.lines = {kind: [{n, t, mk, kl, d, dbl}]}: an Elder or older minion that falls (memorialize)
@@ -11916,6 +11919,60 @@ function cutDrop(drag,room){ const [k,x]=String(drag).split(':'); room=+room; if
   if(k==='crpost') return !!crPost(+x,room); if(k==='crtrap') return !!crTrap(room,x); return false; }
 // ----- P4: a rewritten gate's boss leaves a written-over page (a torn page of the Ledger, toward the abbey's key)
 function cutRwPage(r){ if(!CUTS_ON||typeof findPage!=='function') return false; const ok=findPage('secret',r); if(ok) tally('cutRwPage'); return ok; }
+// ===== R38: pacing the long game. One table (UNLOCK) names every system, when it opens and what opens it. Each row's cond
+// is the system's own open check (the modules keep their names: townOpen, pitOpen...; unlocked(id) reads the row). S.unlk
+// keeps the first day each row was open, recorded quietly on the way home from a run and at each dawn, when the dawn page
+// says "New:". The Codex's *The road ahead* page lists the rows: open ones with their day, the next step of the others
+// with its hint, and "Later" for a row whose own step has not opened yet (pre). Also here: the late kit pulled earlier
+// (the Workshop by the crypt, the first construct's parts at half, corruption from elites, the forms' thresholds, the
+// abbey's Tower floor) live in their modules, named in 02-systems.
+const UNLOCK=[
+  {id:'gates',   ph:'core', name:'Gates and raising',  cond:()=>true, hint:''},
+  {id:'work',    ph:'core', name:'Salvage and enchanting', cond:()=>workOpen(), hint:'Clear a gate with spare gear or bone dust in hand, or reach level 6.'},
+  {id:'brew',    ph:'core', name:'Brewing',             cond:()=>brewOpen(), hint:'Carry '+PACE_BREW_TRO+' trophies of one kind.'},
+  {id:'town',    ph:'core', name:'The town and the Reserve', cond:()=>townOpen(), hint:'Clear '+OPEN_AT.town+' different gates.'},
+  {id:'orders',  ph:'core', name:'Orders and dread',    pre:'town', cond:()=>ordersOn(), hint:'Raise a building in town.'},
+  {id:'rival',   ph:'core', name:'The rival',           pre:'town', cond:()=>rivalOpen(), hint:'Clear '+RIVAL_AT+' different gates.'},
+  {id:'faith',   ph:'web',  name:'Faith',               cond:()=>faithOpen(), hint:'Clear '+OPEN_AT.faith+' gates and reach level '+FAITH_LV+'.'},
+  {id:'tower',   ph:'web',  name:'The Hell Tower',      cond:()=>towerOpen(), hint:'Clear '+OPEN_AT.tower+' gates and reach level '+TW.unlock+'.'},
+  {id:'heat',    ph:'web',  name:'Harder gates',        cond:()=>DUNGEONS.some((D,i)=>heatMax(i)>0), hint:'Clear a gate once to open its Hard difficulty.'},
+  {id:'sieges',  ph:'web',  name:'Sieges',              pre:'orders', cond:()=>siegeOpen(), hint:'Your buildings reach '+SIEGE_BUILT+' levels in all.'},
+  {id:'raids',   ph:'web',  name:'Expeditions',         pre:'town', cond:()=>raidGates().length>0&&raidPool().some(isCommander), hint:'Raise a Commander (an elite or a boss may rise as one).'},
+  {id:'pit',     ph:'web',  name:'The Bone Pit',        pre:'town', cond:()=>pitOpen(), hint:'Raise the Charnel Yard to level '+PIT_YARD+', or beat the rival once.'},
+  {id:'appr',    ph:'web',  name:'Apprentices',         pre:'town', cond:()=>apprOpen(), hint:'Raise the Library to level 2.'},
+  {id:'garden',  ph:'web',  name:'The grave garden',    pre:'town', cond:()=>gardenOpen(), hint:'Build the Embalmery.'},
+  {id:'bm',      ph:'web',  name:'The black market',    pre:'town', cond:()=>S.day>=BM_DAY, hint:'Day '+BM_DAY+': it comes every seventh day.'},
+  {id:'ult',     ph:'web',  name:'Ultimates',           cond:()=>S.player.lvl>=ULT_LV, hint:'Reach level '+ULT_LV+'.'},
+  {id:'crypt',   ph:'late', name:'The crypt beneath',   pre:'town', cond:()=>cryptOpen(), hint:'Build the Crypt.'},
+  {id:'workshop',ph:'late', name:'The Bone Workshop',   pre:'crypt', cond:()=>blRaw('workshop')>0||!!(BUILD.workshop&&BUILD.workshop.open()), hint:'Your crypt holds '+PACE_WS_HELD+' raids, or the Crypt reaches level 2.'},
+  {id:'cons',    ph:'late', name:'Constructs',          pre:'workshop', cond:()=>consOpen(), hint:'Build the Bone Workshop. The first construct\'s parts take half the trophies.'},
+  {id:'phyl',    ph:'late', name:'The phylactery',      cond:()=>phylOn()||phylCan(), hint:'Reach level '+PHYL_LV+' with corruption '+PHYL_AT+' (bosses and elites raised add to it).'},
+  {id:'forms',   ph:'late', name:'Hero forms',          pre:'phyl', cond:()=>!!S.player.form||(phylOn()&&corr()>=FM_FORM_AT), hint:'Bound to a phylactery, reach corruption '+FM_FORM_AT+'.'},
+  {id:'trials',  ph:'late', name:'Trials',              pre:'tower', cond:()=>trialOpen(), hint:'Break the Throne of Ash.'},
+  {id:'rift',    ph:'late', name:'The Rift',            pre:'trials', cond:()=>riftOpen(), hint:'Break the Throne of Ash and reach level '+RIFT_LV+'.'},
+  {id:'abbey',   ph:'late', name:'Vane Abbey',          pre:'trials', cond:()=>abbeyOpen(), hint:'Climb the Tower to floor '+ABBEY_TOWER+' and gather '+ABBEY_PAGES+' torn pages, or find the secret way.'},
+  {id:'ngp',     ph:'late', name:'New Game+',           pre:'trials', cond:()=>canNGP(), hint:'Break the Throne of Ash, then close the book or keep writing.'}];
+const UNLOCK_BY=Object.fromEntries(UNLOCK.map(u=>[u.id,u]));
+function unlocked(id){ const u=UNLOCK_BY[id]; if(!u||!S||!S.player) return false; try{ return !!u.cond(); }catch(e){ return false; } }
+// The first day each row was open. A save with no record yet (a new game, an old save) is seeded quietly, with no "New:".
+function unlkTick(say){
+  if(!S||!S.player) return []; const seed=!S.unlk||typeof S.unlk!=='object', U=seed?(S.unlk={}):S.unlk, fresh=[];
+  for(const u of UNLOCK) if(!U[u.id]&&unlocked(u.id)){ U[u.id]=Math.max(1,S.day|0); if(!seed&&u.id!=='gates') fresh.push(u); }
+  if(say) for(const u of fresh) notify('New: '+u.name+'. Read about it in the Codex (The road ahead).','story');
+  return fresh;
+}
+const unlkDay=id=>(S&&S.unlk&&S.unlk[id])|0;
+function unlkFix(g){   // normalizeSave
+  if(!('unlk' in g)) return; const o=g.unlk; if(!o||typeof o!=='object'||Array.isArray(o)){ delete g.unlk; return; } const x={};
+  for(const k in o) if(UNLOCK_BY[k]&&typeof o[k]==='number'&&isFinite(o[k])&&o[k]>=1) x[k]=Math.floor(o[k]); g.unlk=keepOrder(o,x);
+}
+// The road ahead: a row is open (its day), next (its hint: its own step is open), or Later.
+function roadRows(){ return UNLOCK.map(u=>{ const on=unlocked(u.id), pre=u.pre&&!unlocked(u.pre); return {u,on,day:unlkDay(u.id),st:on?'open':pre?'later':'next'}; }); }
+function roadHTML(){
+  const R=roadRows(), PH={core:'The first days',web:'The web (days 10 to 40)',late:'The late kit (days 40 to 70)'};
+  return cxP('Every system of the game, in the order it usually opens. An open one shows the day it opened; a closed one shows its next step, or Later while the step before it is still closed.')
+    +Object.keys(PH).map(ph=>'<p class="group-h">'+PH[ph]+'</p>'+cxList(R.filter(r=>r.u.ph===ph).map(r=>cxRow(r.u.name,r.st==='open'?(r.day?'<span>Open since day '+r.day+'.</span>':'<span>Open.</span>'):r.st==='later'?'<span>Later.</span>':'<span>'+r.u.hint+'</span>',r.st==='open'?'Open':r.st==='later'?'':'Next')))).join('');
+}
 // ===== R16 PR A: TITLES AND COLLECTION 2.0 =====
 // Families: every title belongs to one of ten families (FAM_OF, from its id; a new title falls back on its group). Inscribed
 // titles (S.insc): up to three earned titles written beside the worn one, slots at 40, 80 and 120 titles. Each gives its
@@ -19087,6 +19144,31 @@ TR_RX.unshift([/^(.+?) is laid to rest\. Its line remembers it twice\.?$/,"$1 hu
 TR_RX.unshift([/^In the margin, in (.+?)'s hand and then in another: "We both kept a book\. Only one of us kept the dead\."$/,"Kenarda, önce $1 elinden sonra bir başkasının: \"İkimiz de bir defter tuttuk. Ölüleri yalnızca birimiz tuttu.\""],
  [/^In the margin, in (.+?)'s hand: "You let me live, so I read to the end\. I would have done the same\. I hope\."$/,"Kenarda, $1 elinden: \"Yaşamama izin verdin, ben de sonuna kadar okudum. Ben de aynısını yapardım. Umarım.\""],
  [/^In the margin, in (.+?)'s hand, the last line they ever wrote: "Write me down properly\."$/,"Kenarda, $1 elinden, yazdığı son satır: \"Beni düzgün yaz.\""]);
+[ // R38: the road ahead (game-pacing.js)
+ ["The road ahead","Önümüzdeki yol"],["The first days","İlk günler"],["The web (days 10 to 40)","Ağ (10. ile 40. günler arası)"],["The late kit (days 40 to 70)","Geç donanım (40. ile 70. günler arası)"],
+ ["Every system of the game, in the order it usually opens. An open one shows the day it opened; a closed one shows its next step, or Later while the step before it is still closed.","Oyunun her sistemi, genelde açıldığı sırayla. Açık olan, açıldığı günü gösterir; kapalı olan bir sonraki adımını, ondan önceki adım hâlâ kapalıyken de Sonra yazar."],
+ ["Open since day #","#. günden beri açık"],["Open","Açık"],["Later","Sonra"],["Next","Sıradaki"],
+ ["Gates and raising","Kapılar ve diriltme"],["Salvage and enchanting","Söküm ve büyüleme"],["Brewing","Demleme"],["The town and the Reserve","Kasaba ve Yedek"],["Orders and dread","Emirler ve dehşet"],["The rival","Rakip"],
+ ["Faith","İnanç"],["The Hell Tower","Cehennem Kulesi"],["Harder gates","Daha zor kapılar"],["Sieges","Kuşatmalar"],["Expeditions","Seferler"],["The Bone Pit","Kemik Çukuru"],["Apprentices","Çıraklar"],["The grave garden","Mezar bahçesi"],
+ ["The black market","Kara pazar"],["Ultimates","Nihai güçler"],["The crypt beneath","Alttaki mahzen"],["The Bone Workshop","Kemik Atölyesi"],["Constructs","Yapıtlar"],["The phylactery","Filakteri"],["Hero forms","Kahraman biçimleri"],
+ ["Trials","Sınavlar"],["The Rift","Yarık"],["Vane Abbey","Vane Manastırı"],["New Game+","Yeni Oyun+"],
+ ["Clear a gate with spare gear or bone dust in hand, or reach level #","Elinde artan teçhizat ya da kemik tozu varken bir kapıyı temizle ya da #. seviyeye ulaş"],
+ ["Carry # trophies of one kind","Aynı türden # ganimet taşı"],["Clear # different gates","# farklı kapıyı temizle"],["Raise a building in town","Kasabada bir bina yükselt"],
+ ["Clear # gates and reach level #","# kapıyı temizle ve #. seviyeye ulaş"],["Clear a gate once to open its Hard difficulty","Zor seviyesini açmak için bir kapıyı bir kez temizle"],
+ ["Your buildings reach # levels in all","Binaların toplamda # seviyeye ulaşsın"],["Raise a Commander (an elite or a boss may rise as one)","Bir Komutan dirilt (seçkin ya da patron biri öyle kalkabilir)"],
+ ["Raise the Charnel Yard to level #, or beat the rival once","Kemik Avlusu'nu #. seviyeye yükselt ya da rakibi bir kez yen"],["Raise the Library to level #","Kütüphane'yi #. seviyeye yükselt"],["Build the Embalmery","Mumyahane'yi kur"],
+ ["Day #: it comes every seventh day","#. gün: her yedinci gün gelir"],["Reach level #","#. seviyeye ulaş"],["Build the Crypt","Kripta'yı kur"],
+ ["Your crypt holds # raids, or the Crypt reaches level #","Kriptan # baskına dayansın ya da Kripta #. seviyeye ulaşsın"],
+ ["Build the Bone Workshop. The first construct's parts take half the trophies","Kemik Atölyesi'ni kur. İlk yapıtın parçaları ganimetlerin yarısını ister"],
+ ["Reach level # with corruption # (bosses and elites raised add to it)","Yozlaşma # iken #. seviyeye ulaş (diriltilen patronlar ve seçkinler onu artırır)"],
+ ["Bound to a phylactery, reach corruption #","Bir filakteriye bağlıyken yozlaşma #'e ulaş"],["Break the Throne of Ash","Kül Tahtı'nı kır"],["Break the Throne of Ash and reach level #","Kül Tahtı'nı kır ve #. seviyeye ulaş"],
+ ["Climb the Tower to floor # and gather # torn pages, or find the secret way","Kule'de #. kata çık ve # yırtık sayfa topla ya da gizli yolu bul"],
+ ["Break the Throne of Ash, then close the book or keep writing","Kül Tahtı'nı kır, sonra defteri kapat ya da yazmaya devam et"],
+ ["an elite raised","bir seçkin diriltildi"],
+ ["The Workshop also opens once your crypt has held # raids, and your first construct's parts take half the trophies","Atölye, kriptan # baskına dayandığında da açılır ve ilk yapıtının parçaları ganimetlerin yarısını ister"],
+ ["Or sooner: once your crypt has held # raids","Ya da daha erken: kriptan # baskına dayandığında"]
+].forEach(([k,v])=>{ k=k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''); if(!TR_DICT.has(k)) TR_DICT.set(k,v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')); });
+TR_RX.unshift([/^New: (.+?)\. Read about it in the Codex \(The road ahead\)\.$/,(m,n)=>'Yeni: '+trText(n)+'. Kodeks\'te oku (Önümüzdeki yol).']);
 function trCore(t){ const nums=[]; const key=t.replace(/\d+(?:[.,]\d+)?/g,m=>{ nums.push(m); return '#'; }); let v=TR_DICT.get(key), low=false;
   if(v==null&&/^[a-z]/.test(key)){ v=TR_DICT.get(key[0].toUpperCase()+key.slice(1)); low=v!=null; }   // "every kill restores # mana" after "Censer: "
   if(v==null) return null; let i=0; v=v.replace(/#/g,()=>nums[i++]); return low?v[0].toLocaleLowerCase('tr')+v.slice(1):v; }
@@ -20455,7 +20537,7 @@ function marketHTML(){
    +brief('market','The dead pay well for what the living leave behind. Sell trophies and spare gear here, and buy supplies before you go down. The merchant\'s wares change every dawn.','lede');
   if(ui.msg&&ui.msg.mk) h+='<div class="note '+(ui.msg.c||'')+'"><i>Market</i><span>'+ui.msg.m+'</span></div>';
   const sec=MK_SECS.some(x=>x[0]===ui.mk)?ui.mk:'buy';
-  h+='<div class="chips sub-nav" role="tablist">'+MK_SECS.map(x=>'<button class="btn small'+(x[0]===sec?' primary':'')+'" role="tab" data-a="mk" data-k="'+x[0]+'" aria-selected="'+(x[0]===sec)+'">'+x[1]+'</button>').join('')+'</div>';
+  h+='<div class="chips sub-nav" role="tablist">'+MK_SECS.filter(x=>x[0]!=='brew'||brewOpen()||sec==='brew').map(x=>'<button class="btn small'+(x[0]===sec?' primary':'')+'" role="tab" data-a="mk" data-k="'+x[0]+'" aria-selected="'+(x[0]===sec)+'">'+x[1]+'</button>').join('')+'</div>';
   if(sec==='buy'){
   // supplies
   h+='<p class="group-h">Supplies &middot; carry up to '+beltMax()+' of each</p><div class="items">'+Object.keys(POTIONS).map(k=>{ const p=POTIONS[k], c=p.price(), full=S.belt[k]>=beltMax();
@@ -21079,7 +21161,7 @@ function purseCxHTML(){
    +'<p class="group-h">Loot that finishes</p>'+cxList([cxRow('Abyssal trophies','Every abyssal warden (floor 101 and up) leaves one. '+PS_AB_N+' forge a Throne of Ash piece with one abyssal line: '+Object.keys(ABYSS_LINE).map(l=>ABYSS_LINE[l].name+' ('+ABYSS_LINE[l].d+')').join(' or ')+'.'),cxRow('Delver pieces',PS_DV_N+' delver seals forge a piece of your best gate with the Delver mark. Two worn: +'+PS_DV_ROAD+'% damage on the roads and at map sites. Three: crypt traps fire again at half, and repelled delvers leave one more seal and '+PS_DV_RP+' more research points. With the crypt shut, the converter sells a seal a week.'),cxRow('The tournament\'s line','A tournament won adds a bonus line of your choice at '+Math.round(PS_HF_K*100)+'% of its best roll to a piece with room for it.')]); }
 // ----- the Codex: every rule and list in the game, read straight from the game's own tables so it never goes stale.
 // Enemies you have not met yet stay hidden, as in the bestiary.
-const CODEX=[['basics','Basics'],['raising','Raising'],['faith','Faith'],['omens','Omens'],['roles','Roles'],['traits','Traits'],['minions','Minion stats'],['army','Army'],['reserve','Reserve'],['pit','The Bone Pit'],['scars','Scars'],['crypt','The crypt beneath'],['research','Research'],['fusion','Fusion'],['affixes','Elite affixes'],['bosses','Bosses'],['status','Status effects'],['types','Damage types'],['kits','Foe kits'],['nemeses','Nemeses'],['skills','Skills'],['orders','Orders'],['board','The Board'],['purse','The Purse'],['valleypeople','The valley\'s people'],['dawn','The dawn'],
+const CODEX=[['basics','Basics'],['road','The road ahead'],['raising','Raising'],['faith','Faith'],['omens','Omens'],['roles','Roles'],['traits','Traits'],['minions','Minion stats'],['army','Army'],['reserve','Reserve'],['pit','The Bone Pit'],['scars','Scars'],['crypt','The crypt beneath'],['research','Research'],['fusion','Fusion'],['affixes','Elite affixes'],['bosses','Bosses'],['status','Status effects'],['types','Damage types'],['kits','Foe kits'],['nemeses','Nemeses'],['skills','Skills'],['orders','Orders'],['board','The Board'],['purse','The Purse'],['valleypeople','The valley\'s people'],['dawn','The dawn'],
   ['gates','Gates'],['valley','The valley'],['villages','The villages'],['phyl','The phylactery'],['tower','Hell Tower'],['gear','Gear'],['forge','Heartforge'],['uniques','Unique powers'],['sets','Sets'],['supplies','Supplies'],['trade','Commissions and black market'],['rooms','Doors and events'],['curses','Curses'],['raids','Raids'],['rift','The Rift'],['town','Town'],['sieges','Sieges'],['bounties','Bounties'],['rival','The Rival'],['trials','Trials'],['titles','Titles'],['collection','Collection'],['records','Records'],['modes','Modes'],['codes','Challenge codes'],['playlog','Play log'],['endings','Endings']];
 const CDX_ROLE={
   hexer:'Only raised from the hexer foes (one in each gate). It stands in the back row with low HP and attack, and each of its hits leaves a condition: a Hex by default, or its trait\'s wound (Rimeborn chills, Venomous poisons, Necrotic blights, Cinderborn burns). At most one hexer for every four army places brings its conditions; more fight plainly. As a foe it hexes your side.',
@@ -21105,6 +21187,7 @@ const cxP=t=>'<p class="help-p">'+t+'</p>';
 const cxList=a=>'<div class="items">'+a.join('')+'</div>';
 const metName=n=>!!(S.kills&&S.kills[n]>0);
 function codexSection(k){
+  if(k==='road') return roadHTML();   /* R38 (game-pacing.js) */
   if(k==='capstones') return cxCapHTML(); if(k==='pacts') return cxPactHTML();   // src/ui-progression.js
   const pct=v=>Math.round(v*100)+'%';
   if(k==='basics') return cxP('A day has '+WATCHES+' watches. Entering a gate or the Tower uses one; when the last is spent the day ends. The daily quest asks you to defeat '+QUEST.kills+' foes, clear '+QUEST.rooms+' rooms (gate rooms or Tower floors) and clear '+QUEST.clears+' dungeon. Finish it for '+QUEST_PTS+' stat point'+(QUEST_PTS>1?'s':'')+' and '+pct(QUEST_XP)+' of a level in XP. Leave it unfinished and it simply lapses at dawn, at no cost.')
@@ -21707,6 +21790,7 @@ function linesCxHTML(){
 }
 function consCxHTML(){
   return '<p class="group-h">Constructs</p>'+cxP('The Bone Workshop (Crypt level 2) sews a construct from four slots. The frame gives its role and HP, and its gate sets the tier. The arms give its attack (a striker\'s arms strike with its gate\'s damage). The head gives its kind\'s kit as a full echo and a trait for its role: a vanguard\'s Stalwart, a striker\'s Vicious, a mender\'s Warded, a reaper\'s Wrathful, a hexer\'s Hexing. The core is a spare boss heart (+'+b100(CONS_HEART)+'% HP and attack, +'+b100(CONS_HEART_SB)+'% from a secret master), a Soul core ('+CONS_SOUL_DUST+' bone dust: a Soul once a room when it kills) or a Rift core ('+CONS_SHARD+' shards: +'+b100(CONS_SHARD_K)+'% attack, +'+b100(CONS_SHARD_RIFT)+'% in the Rift). Parts below the frame\'s gate cost '+b100(CONS_LOW)+'% a step.')
+   +(PACE_ON?cxP('The Workshop also opens once your crypt has held '+PACE_WS_HELD+' raids, and your first construct\'s parts take half the trophies.'):'')   /* R38 */
    +cxP('Parts are sewn from '+CONS_TROPHIES+' trophies of one kind, or cut from a body kept in the Embalmery. Building costs '+CONS_GOLD+' gold and '+CONS_DUST+' bone dust a tier, and a watch. A construct levels and evolves like any minion but can never be fused. It never shatters: it breaks, and after a day the Workshop repairs it for '+CONS_REPAIR_G+' gold and '+CONS_REPAIR_D+' dust a tier. A part can be replaced in town for '+CONS_REPLACE+' gold a tier; the old part is lost.')
    +cxP('Each stage of evolution opens a fifth slot, filled in town like a replaced part:')+cxList(CONS_EVO_IDS.map(k=>cxRow(CONS_SLOT_NAME[k],evoRule(k),STAGES[CONS_EVO[k]].trim())))
    +(consOpen()?cxP('You keep '+consN()+' of '+consCap()+' constructs.'):'');

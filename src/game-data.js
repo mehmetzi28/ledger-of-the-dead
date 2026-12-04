@@ -1,6 +1,8 @@
 'use strict';
 //==LOGIC==
 const SAVE_KEY = 'ledger-of-the-dead-v1';
+let PACE_ON=true;   // R38 (game-pacing.js): the bots' off-switch ("off":["pace"]) for the old open rules
+const PACE_BREW_TRO=4, PACE_WS_HELD=2;
 const RANKS = ['E','D','C','B','A','S','SS'];
 const GATE_N=6, ABBEY=6;   // the six gates of the valley; the seventh, Vane Abbey (rank SS), opens only by its keys (game-abbey.js)
 // hp/atk: stat multiplier by rank. pen: raise-chance penalty. clear: bonus xp. unlock: player level needed. lv: enemy base level.

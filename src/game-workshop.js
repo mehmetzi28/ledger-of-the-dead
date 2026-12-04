@@ -1,5 +1,5 @@
 // ===== R22 PR A: the Bone Workshop, constructs built from parts =====
-// A new building (opens at the Crypt level 2). Parts are cut from bodies kept in the Embalmery (one part a body, two with
+// A new building (opens at the Crypt level 2, or R38: once the crypt has held PACE_WS_HELD raids). Parts are cut from bodies kept in the Embalmery (one part a body, two with
 // the Flesh Sculptor) or sewn from trophies (CONS_TROPHIES of one kind, 4 with the Bonesmith) into the parts pouch
 // S.parts = {kind: n}. A construct takes four slots: a frame (its role and HP factor; its gate sets the tier), arms (its
 // attack factor and damage type), a head (the kind's kit as a full echo, and its role's trait)
@@ -22,7 +22,7 @@ const evoRule=k=>k==='pl'?'Plate (Greater): a vanguard part; '+b100(CONS_PLATE)+
   :'Crown (Eternal): any part; the head\'s kit echoes on the minions beside it in the army at '+b100(CONS_CROWN)+'%.';
 const evoOpen=(m,k)=>!!m&&!!m.cons&&(m.stage||0)>=CONS_EVO[k];
 const evoOk=(k,v)=>k==='c2'?typeof v==='string'&&(v==='soul'||v==='shard'||v.startsWith('heart:')):k==='pl'?!!kindInfo(v)&&kindInfo(v).role==='vanguard':!!kindInfo(v);
-Object.assign(BUILD,{workshop:{name:'Bone Workshop',open:()=>blRaw('crypt')>=2,desc:'Sew constructs from parts: bodies from the Embalmery or trophies. Level 1 keeps one construct, level 2 two (and repairs cost half), level 4 gives them +'+b100(CONS_L4)+'% max HP, level 5 three.',now:n=>consCapOf(n)+' construct'+(consCapOf(n)>1?'s':'')+(n>=2?', repairs half price':'')+(n>=4?', +'+b100(CONS_L4)+'% HP':'')}});
+Object.assign(BUILD,{workshop:{name:'Bone Workshop',open:()=>blRaw('crypt')>=2||(PACE_ON&&blRaw('crypt')>=1&&T_('crRepelled')>=PACE_WS_HELD),desc:'Sew constructs from parts: bodies from the Embalmery or trophies. Level 1 keeps one construct, level 2 two (and repairs cost half), level 4 gives them +'+b100(CONS_L4)+'% max HP, level 5 three.',now:n=>consCapOf(n)+' construct'+(consCapOf(n)>1?'s':'')+(n>=2?', repairs half price':'')+(n>=4?', +'+b100(CONS_L4)+'% HP':'')}});
 SPEC.workshop={3:[['Bonesmith','A part takes '+CONS_TROPHIES_SMITH+' trophies instead of '+CONS_TROPHIES+'.'],['Flesh Sculptor','Each body gives two parts.']],5:[['Masterwork','A construct may take a second head.'],['Living Steel','Repairs cost nothing and need no day to set.']]};
 SIEGE_PERK.workshop={t:()=>'constructs on the wall have +'+b100(CONS_SIEGE)+'% max HP',d:'Constructs have +'+b100(CONS_SIEGE)+'% max HP in a siege.'};
 // ----- kinds, parts, cores
@@ -36,7 +36,7 @@ const consCap=()=>consCapOf(bl('workshop'));
 const consAll=()=>S.army.concat(S.reserve||[],S.broken||[]).filter(m=>m.cons);
 const consN=()=>consAll().length;
 const partsOf=k=>(S.parts&&S.parts[k])|0;
-const partTrophies=()=>(hasSpec('workshop',3,'a')?CONS_TROPHIES_SMITH:CONS_TROPHIES)+wxK('workshop','tro',0)+godPartK();   /* the Harvest (game-wx.js); Ulm, rank 3 (game-pantheon.js) */   /* the Harvest (game-wx.js) */
+const partTrophies=()=>(n=>PACE_ON&&T_('constructs')<1?Math.ceil(n/2):n)((hasSpec('workshop',3,'a')?CONS_TROPHIES_SMITH:CONS_TROPHIES)+wxK('workshop','tro',0)+godPartK());   /* R38: the first construct's parts at half */   /* the Harvest (game-wx.js); Ulm, rank 3 (game-pantheon.js) */   /* the Harvest (game-wx.js) */
 const partKinds=()=>Object.keys(S.parts||{}).filter(k=>partsOf(k)>0&&kindInfo(k));
 const armsType=I=>I.role==='striker'?GATE_HITS[I.g]||'phys':'phys';
 function addPart(k,n){ S.parts=S.parts&&typeof S.parts==='object'?S.parts:{}; S.parts[k]=partsOf(k)+n; }
@@ -160,5 +160,5 @@ function consFix(g){   // normalizeSave
  ['ws_gates','Every Gate in One','Build a construct from parts of four different gates.',()=>T_('gatesInOne')>=1,{mpow:4},4],
  ['ws_eternal','Eternal Machine','Fill a construct\'s plate, second core, wings and crown.',()=>T_('consFull')>=1,{mpow:6,hpp:3},5]
 ].forEach(([id,name,req,ok,b,r])=>{ for(const k in b) b[k]=Math.max(b[k],Math.round(b[k]*RARITY_MUL[r])); TITLE_RARITY[id]=r; const t={id,grp:'Deeds',name,req,ok,b,r}; TITLES.push(t); TITLE[id]=t; });
-TIPS.push({id:'workshop',t:'The Bone Workshop',m:'With the Crypt at level 2 you can build the Bone Workshop. It sews constructs from parts: bodies kept in the Embalmery, or trophies of one kind. A construct never shatters; it breaks, and the Workshop mends it.',when:()=>S.mode==='town'&&CONS_ON&&blRaw('crypt')>=2&&!blRaw('workshop')});
+TIPS.push({id:'workshop',t:'The Bone Workshop',m:'With the Crypt at level 2 you can build the Bone Workshop. It sews constructs from parts: bodies kept in the Embalmery, or trophies of one kind. A construct never shatters; it breaks, and the Workshop mends it.',when:()=>S.mode==='town'&&CONS_ON&&blRaw('crypt')>=2&&!blRaw('workshop')});   /* R38: the Workshop may open sooner (BUILD.workshop.open), and the town card says so */
 TIP_META.workshop=['sys','town'];

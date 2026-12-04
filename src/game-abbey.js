@@ -8,7 +8,7 @@
 // Run-only: r.crossed {nick}, r.lbless (the Ledger blessing: a trait every minion of yours carries in the boss fight), r.p3n
 // (your actions in the Hunger's last phase), r.notes (Marginalia), r.lcU (the Ledger-Chain spent this room); on foes e.hunger,
 // e.ph (1-3), e.echo {kind, day, bd}, e.echoN, e.devU, e.fireT, e.readT; on minions m.read (a trait read aloud, muted).
-const ABBEY_TOWER=90, ABBEY_PAGES=20, ABBEY_ROOMS=5;
+const ABBEY_TOWER=80, ABBEY_PAGES=20, ABBEY_ROOMS=5;
 const HUNGER_ECHO=.6, HUNGER_AT=[.6,.3], HUNGER_REGEN=.03, HUNGER_DR=.5, HUNGER_ACTS=6, HUNGER_ECHOES=3, HUNGER_HEAL=.05, ECHO_TIER_MAX=2, ECHO_BOND=1.3;
 const LECTOR_ATK=1.25, CHAIN_HEAD=.01, CHAIN_MAX=.2, CHAIN_SPEAR=.85;
 // ----- the door and its keys

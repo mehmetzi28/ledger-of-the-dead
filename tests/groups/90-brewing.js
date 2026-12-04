@@ -6,11 +6,11 @@ const town=()=>{ fresh(40); S.mode='town'; S.gold=1e5; S.dust=1e3; return S; };
 
 test('Brewing: every trophy kind has a role; recipes need their parts from a deep enough gate, spend the cheapest and some gold',()=>{
   Object.keys(TROPHY).filter(k=>!k.startsWith('b:')).forEach(k=>ok(TROPHY_PART[TROPHY[k].role],k+' has a role'));
-  town(); S.trophies={}; ok(!brewCan('oil_fire'),'no parts');
+  town(); S.ti=S.ti||{}; S.ti.brewed=1; S.trophies={}; ok(!brewCan('oil_fire'),'no parts');   /* R38: brewing open (game-pacing) */
   const lo=Object.keys(TROPHY).filter(k=>!k.startsWith('b:')&&!k.startsWith('t:')&&trophyGate(k)<2);
   lo.forEach(k=>S.trophies[k]=9); ok(!brewCan('oil_fire'),'gate E and D parts do not make an oil'); ok(brewCan('inc_low')===lo.some(k=>TROPHY[k].role==='mender'&&trophyGate(k)>=1),'Low Incense takes gate D menders');
   pouch(2,3); const n0=Object.values(S.trophies).reduce((a,b)=>a+b,0), g=S.gold; ok(brewIt('oil_fire')); eq(stashN('oil_fire'),1); eq(g-S.gold,brewGold('oil_fire')); eq(n0-Object.values(S.trophies).reduce((a,b)=>a+b,0),4,'3 striker + 1 reaper');
-  const tw=Object.keys(TROPHY).filter(k=>k.startsWith('t:')); S.trophies={}; tw.forEach(k=>S.trophies[k]=3); ok(brewCan('bn_courage')||!tw.some(k=>TROPHY[k].role==='vanguard'),'Tower trophies count as the deepest gate');
+  const tw=Object.keys(TROPHY).filter(k=>k.startsWith('t:')); S.trophies={}; tw.forEach(k=>S.trophies[k]=Math.max(3,PACE_BREW_TRO));   /* R38: brewing opens on a set of one kind */ ok(brewCan('bn_courage')||!tw.some(k=>TROPHY[k].role==='vanguard'),'Tower trophies count as the deepest gate');
   S.mode='battle'; pouch(0,9); ok(!brewIt('dr_iron'),'only in town');
 });
 test('Brewing: the stash holds five of each; charms take spare hearts, never those a unique still needs',()=>{

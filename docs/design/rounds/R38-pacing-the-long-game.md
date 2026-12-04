@@ -176,3 +176,29 @@ door).
 
 - **PR A**: the unlock map, the earlier late kit, the Riftborn bot policy, the first-hour re-run, `98-pacing` 1-4 and 6.
 - **PR B**: the NG+ cycle mode, cycle measurements, ascension tuning from them, the abbey key, test 5.
+
+## As built (#83)
+
+One PR (A and B together).
+
+- **The map.** `src/game-pacing.js`: `UNLOCK`, 25 rows in three phases (core, web, late), each with its `cond`, its
+  `hint` and the row it waits on (`pre`). The modules keep their own open checks (`townOpen`, `pitOpen`...), and each
+  row calls them, so the table can't drift from the game; `unlocked(id)` reads a row. 25 rows, not 45: villages, map
+  sites, dread and research open with the rows they belong to.
+- **First days.** `S.unlk` keeps the first day of each row, recorded at dawn and on the way home from a run, never on a
+  render. A save with no record is seeded quietly; after that a newly open row gets a "New:" line pointing to the Codex.
+  There is no `~` mark for seeded days.
+- **The road ahead**, the Codex's second page: open rows with their day, the next step of the others, and "Later" for
+  a row whose own step is still closed.
+- **Levers.** The workbench opens on a clear with gear or bone dust in hand (or level 6); brewing on 4 trophies of one
+  kind (`PACE_BREW_TRO`); the Bone Workshop at Crypt level 1 once the crypt has held 2 raids (`PACE_WS_HELD`; the spec
+  said 3, which measured day 43-45); the first construct's parts take half the trophies; a raised elite adds 1
+  corruption (`CORR_ELITE`); forms at 40/65/90; `ABBEY_TOWER` 80. `"off":["pace"]` puts the old rules back.
+- **Not met: one system a day on day 1.** The bot clears its first gate on day 1 with gear in hand, so salvage, brewing
+  and Hard open that day for it. A rule that held Hard to day 2 broke too many day-1 fixtures to be worth it.
+- **Not met: the abbey for 10 of 40 bots.** The bot climbs the Tower after its days, so floor 80 comes too late; R41.
+- **Bot.** Riftborn pieces are valued by depth in the Rift and at `RB_OUT` outside it, and the inventory trim keeps
+  them. The cycles mode (`"cycles"`, `"cycleDays"`, `"ending"`) plays real New Game+ cycles: the ending, the cheapest
+  measured rules first, a carried trait. Test 5 (two short cycles) is the bot's cycle mode, not a unit test. The bot
+  also takes `"js"`, a tuning line run in the game before the bots start.
+- Numbers in 04-balance. Tests: `tests/groups/98-pacing.js` (6), 1193 in all.

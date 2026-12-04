@@ -258,6 +258,14 @@ second line in a Quiet Valley cycle, and the rival speaks in the last entry; Res
 onto crypt rooms; a rewritten gate's boss leaves a torn page; *Paid in Full* has a banner. A Codex lint
 (`98-codex-lint.js`) and an As-built lint (`tests/lint.js`) keep the cuts answered.
 
+**Pacing, R38 PR A** (`game-pacing.js`): one table, `UNLOCK`, names every system with its open check, its phase (the
+first days, the web, the late kit), its step before (`pre`) and a hint. `S.unlk` keeps the first day each row opened
+(recorded at dawn, which says "New:", and on the way home). The Codex's first page after Basics, *The road ahead*, lists
+every row: open with its day, closed with its next step, or Later. The late kit comes sooner: the Bone Workshop opens at
+Crypt 1 once the crypt has held 2 raids, the first construct's parts take half the trophies, a raised elite adds 1
+corruption, the forms open at corruption 40 (stage 2 at 65, the apotheosis at 90) and the abbey's deep key needs Tower
+floor 80. The workbench opens on a clear with spare gear or dust in hand, brewing at 4 trophies.
+
 **Titles** (`game-player.js`: `TITLES`). 148 titles, earned once and kept through New Game+. The worn title gives a
 small bonus scaled by rarity (Common to Unique; Epic and up hidden until earned). Every 10 titles add 1% gold from kills
 (max 10%).

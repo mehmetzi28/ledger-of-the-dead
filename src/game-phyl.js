@@ -9,7 +9,7 @@
 // the Grand Inquisitor names you (S.player.named): siege captains come harder and the Hunger reads you from the book.
 // The forms (R21 PR B) open on top of this.
 let PHYL_ON=true;   // the bots' off-switch ("off":["phyl"])
-const CORR_BOSS=3, CORR_DARK=.2, CORR_DARK_DAY=.5, CORR_ALTAR=5, CORR_ETERNAL=5, CORR_RAID=10, CORR_TERROR=1,
+const CORR_ELITE=1, CORR_BOSS=3, CORR_DARK=.2, CORR_DARK_DAY=.5, CORR_ALTAR=5, CORR_ETERNAL=5, CORR_RAID=10, CORR_TERROR=1,
   CORR_CLEAN=2, CORR_BURY=1, CORR_MEM=2, CORR_GOD=1,
   PHYL_LV=30, PHYL_AT=25, PHYL_FLOOR=25, PHYL_SHATTER=20000,
   CORR_SEEN=50, CORR_HUNGER=75, CORR_HUNGER_P=.1, CORR_NAMED=100, HUNGER_DMG=.05, HUNGER_HP=.05, NAMED_BOSS=1.15;
@@ -35,7 +35,7 @@ function corrAdd(n,why){ n=rsCorr(n); if(n>0) n*=wxK('phyl','gain',1);   /* the 
   return P.corr-c0;
 }
 // ----- hooks: what raises it
-function corrRaised(c){ if(!PHYL_ON) return; S.player.rday=S.day; if(c&&c.boss) corrAdd(CORR_BOSS,'a boss raised'); }   // tryRaise, on a raise
+function corrRaised(c){ if(!PHYL_ON) return; S.player.rday=S.day; if(c&&c.boss) corrAdd(CORR_BOSS,'a boss raised'); else if(c&&c.elite&&PACE_ON) corrAdd(CORR_ELITE,'an elite raised'); }   /* R38 */   // tryRaise, on a raise
 function corrDark(){   // dark skills and orders: +0.2 a use, at most +1 a day (S.player.cdk: {d: the day, n: what today has added})
   if(!PHYL_ON) return 0; const P=S.player; if(!P.cdk||P.cdk.d!==S.day) P.cdk={d:S.day,n:0}; if(P.cdk.n>=CORR_DARK_DAY-1e-9) return 0;
   const n=Math.min(CORR_DARK,CORR_DARK_DAY-P.cdk.n); P.cdk.n=Math.round((P.cdk.n+n)*10)/10; return corrAdd(n);
@@ -122,11 +122,11 @@ STORY.push(
 );
 ['phyl_bound','phyl_named','phyl_mortal'].forEach(id=>{ STORY_BY[id]=STORY.find(x=>x.id===id); });
 // ===== R21 PR B: the forms =====
-// Bound, at corruption 50, the hero may take one form (S.player.form={k, st}), once per cycle; only a shattering or New Game+
+// Bound, at corruption FM_FORM_AT (40 since R38), the hero may take one form (S.player.form={k, st}), once per cycle; only a shattering or New Game+
 // clears it. Each form needs its build (the highest stat, or the Rot path deepest), replaces part of the kit and has a
-// cost. Its second stage opens at corruption 75 and its apotheosis (a once-a-run ultimate, act('apo')) at 100; both stay
+// cost. Its second stage opens at corruption FM_FORM_S2 (65) and its apotheosis (a once-a-run ultimate, act('apo')) at FM_FORM_S3 (90); both stay
 // open once reached (st: 1, 2, 3).
-const FM_FORM_AT=50, FM_FORM_S2=75, FM_FORM_S3=100,
+const FM_FORM_AT=40, FM_FORM_S2=65, FM_FORM_S3=90,   /* R38: 50, 75, 100 before */
   FM_LICH_ELEM=1.15, FM_LICH_HEAL=.7, FM_LICH_WARD=.8, FM_LICH_PW=.2,
   FM_BLOOD_HEAL=.15, FM_BLOOD_FIEND=2, FM_BLOOD_SUN=.9, FM_BLOOD_KILL=.04,
   FM_COL_HP=1.4, FM_COL_ROW=.5, FM_COL_SIPH=.75, FM_COL_DR=.85,
@@ -166,7 +166,7 @@ function takeForm(k){
   if(!formCan(k)) return false; const P=S.player; P.form={k,st:1}; formStage(); tally('form_'+k); S.ti=S.ti||{}; syncArmy(); sfx('raise'); moment(FORMS[k].name,'gold');
   notify('The Ledger rewrites you. You take the form of the '+FORMS[k].name+'.','story'); unlockStory('form_'+k); return true;
 }
-function formStage(){   // corrAdd: the second stage at 75, the apotheosis at 100; once open they stay open
+function formStage(){   // corrAdd: the second stage at FM_FORM_S2, the apotheosis at FM_FORM_S3; once open they stay open
   const P=S.player, f=P.form; if(!f||!FORMS[f.k]) return; const c=corr(), st=c>=FM_FORM_S3?3:c>=FM_FORM_S2?2:1;
   if(st>(f.st|0)){ const F=FORMS[f.k]; if(st>=2&&(f.st|0)<2) notify('The '+F.name+'\'s second stage: '+F.s2[0]+'. '+F.s2[1]+'.','ok'); if(st>=3) notify('Apotheosis: '+F.apo[0]+'. '+F.apo[1]+', once a run.','ok'); f.st=st; syncArmy(); }
 }

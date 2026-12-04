@@ -105,6 +105,20 @@ Clears 88%/88%, Tower 83.7/82.3, sieges held 83%/78% (off: 89%, 81.6, 80%): with
 at a difficulty; abbey expeditions stay at 0 because the abbey opens only in the measuring runs. The bot releases no
 bodies and buys no second weekly dive (no policy for either; R41 can add them).
 
+**R38, pacing the long game**, against main after #82 (full; seeds 7700/9100, and 7700 with `"off":["pace"]`).
+Clears 88%/88%, Tower 81.6/81.4, sieges held 76%/77% (off: 88%, 83.3, 82%). The median first day of each row (40
+bots): the Workshop 34-39 (was ~45 with the old Crypt level 2 rule), constructs 35-40, the phylactery 53-55 (off 58),
+forms 54-55 (off 88), the crypt 17, the Pit 42, apprentices 64-67. Forms reach stage 2 by day 100 for 32 of 40 bots
+(off 11). The bot now wears Riftborn: every bot that reached depth 10 wore a piece for its last dives (deepest 36-38),
+and 33-37 of 36-37 keep one on outside the Rift (its inventory trim used to throw them away). Sieges sit 5 points under
+the off run: the earlier forms and constructs change no siege rule, so this is the seed spread plus the army the bot
+spends on the crypt; R39 retunes the siege tiers anyway. The abbey still opens for no bot by day 100 (the Tower climb
+to floor 80 comes after the bot's days). The bot clears a gate on day 1, so salvage, brewing and Hard open that day
+for it (3.7-3.8 systems on day 1); days 2-10 open at most 1.3 a day.
+New Game+ cycles (20 bots, `"cycles":3`, 60 days each, *Keep writing*): clears 88%, 90%, 91% at ascension 1-3 (cycle 0:
+87%), Tower 62.6-63.2 by day 60. Rules picked cheapest first: wandering, then hungry, then ironmarket; every bot carries
+a trait. The rewritten gate clears 91%, 91%, 90%, beside 88-91% for the cycle's other gates.
+
 **The global balance pass (R31, 2026-12-03)**: the current numbers. Baseline before it, with every round R1-R30 in:
 - market: 95/95% clears (E 91, D 96, C 96, B 96-97, A 90-93, S 96-97), Tower 81.5-83.4, Rift 20-21.
 - full: 93/93% (E 86-87, D 87-88, C 90-91, B 87-88, A 87-88, S 97-98), Tower 87.

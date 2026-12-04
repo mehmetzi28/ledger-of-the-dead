@@ -404,7 +404,7 @@ function returnTown(){
   const P=S.player;
   lnClear(); knightLeave(); if(S.run){ plogEnd(S.run); weekEnd(S.run); recordRun(S,S.run,runResult(S.run)); recRun(S.run); { const sm=spiritBank(S.run,runResult(S.run)); if(sm) notify(sm,'ok'); } }   /* spirits and essence (game-spirit.js); the weekly dive's depth (game-rift.js) */
   S.army.forEach(m=>m.hp=m.maxHp); cmdSync(); P.hp=pMax(); P.mana=pMana(); P.shield=0; allies().forEach(clearAll);
-  const rd=S.run&&S.run.read; S.run=null; S.mode='town'; if(rd) syncArmy();   /* the Book Hungers lets go (game-asc.js) */
+  const rd=S.run&&S.run.read; S.run=null; S.mode='town'; if(rd) syncArmy(); unlkTick(true);   /* R38 (game-pacing.js) */   /* the Book Hungers lets go (game-asc.js) */
   if(S.watches<=0) endDay();
   save();
 }

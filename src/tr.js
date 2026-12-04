@@ -5577,3 +5577,28 @@ TR_RX.unshift([/^(.+?) is laid to rest\. Its line remembers it twice\.?$/,"$1 hu
 TR_RX.unshift([/^In the margin, in (.+?)'s hand and then in another: "We both kept a book\. Only one of us kept the dead\."$/,"Kenarda, önce $1 elinden sonra bir başkasının: \"İkimiz de bir defter tuttuk. Ölüleri yalnızca birimiz tuttu.\""],
  [/^In the margin, in (.+?)'s hand: "You let me live, so I read to the end\. I would have done the same\. I hope\."$/,"Kenarda, $1 elinden: \"Yaşamama izin verdin, ben de sonuna kadar okudum. Ben de aynısını yapardım. Umarım.\""],
  [/^In the margin, in (.+?)'s hand, the last line they ever wrote: "Write me down properly\."$/,"Kenarda, $1 elinden, yazdığı son satır: \"Beni düzgün yaz.\""]);
+[ // R38: the road ahead (game-pacing.js)
+ ["The road ahead","Önümüzdeki yol"],["The first days","İlk günler"],["The web (days 10 to 40)","Ağ (10. ile 40. günler arası)"],["The late kit (days 40 to 70)","Geç donanım (40. ile 70. günler arası)"],
+ ["Every system of the game, in the order it usually opens. An open one shows the day it opened; a closed one shows its next step, or Later while the step before it is still closed.","Oyunun her sistemi, genelde açıldığı sırayla. Açık olan, açıldığı günü gösterir; kapalı olan bir sonraki adımını, ondan önceki adım hâlâ kapalıyken de Sonra yazar."],
+ ["Open since day #","#. günden beri açık"],["Open","Açık"],["Later","Sonra"],["Next","Sıradaki"],
+ ["Gates and raising","Kapılar ve diriltme"],["Salvage and enchanting","Söküm ve büyüleme"],["Brewing","Demleme"],["The town and the Reserve","Kasaba ve Yedek"],["Orders and dread","Emirler ve dehşet"],["The rival","Rakip"],
+ ["Faith","İnanç"],["The Hell Tower","Cehennem Kulesi"],["Harder gates","Daha zor kapılar"],["Sieges","Kuşatmalar"],["Expeditions","Seferler"],["The Bone Pit","Kemik Çukuru"],["Apprentices","Çıraklar"],["The grave garden","Mezar bahçesi"],
+ ["The black market","Kara pazar"],["Ultimates","Nihai güçler"],["The crypt beneath","Alttaki mahzen"],["The Bone Workshop","Kemik Atölyesi"],["Constructs","Yapıtlar"],["The phylactery","Filakteri"],["Hero forms","Kahraman biçimleri"],
+ ["Trials","Sınavlar"],["The Rift","Yarık"],["Vane Abbey","Vane Manastırı"],["New Game+","Yeni Oyun+"],
+ ["Clear a gate with spare gear or bone dust in hand, or reach level #","Elinde artan teçhizat ya da kemik tozu varken bir kapıyı temizle ya da #. seviyeye ulaş"],
+ ["Carry # trophies of one kind","Aynı türden # ganimet taşı"],["Clear # different gates","# farklı kapıyı temizle"],["Raise a building in town","Kasabada bir bina yükselt"],
+ ["Clear # gates and reach level #","# kapıyı temizle ve #. seviyeye ulaş"],["Clear a gate once to open its Hard difficulty","Zor seviyesini açmak için bir kapıyı bir kez temizle"],
+ ["Your buildings reach # levels in all","Binaların toplamda # seviyeye ulaşsın"],["Raise a Commander (an elite or a boss may rise as one)","Bir Komutan dirilt (seçkin ya da patron biri öyle kalkabilir)"],
+ ["Raise the Charnel Yard to level #, or beat the rival once","Kemik Avlusu'nu #. seviyeye yükselt ya da rakibi bir kez yen"],["Raise the Library to level #","Kütüphane'yi #. seviyeye yükselt"],["Build the Embalmery","Mumyahane'yi kur"],
+ ["Day #: it comes every seventh day","#. gün: her yedinci gün gelir"],["Reach level #","#. seviyeye ulaş"],["Build the Crypt","Kripta'yı kur"],
+ ["Your crypt holds # raids, or the Crypt reaches level #","Kriptan # baskına dayansın ya da Kripta #. seviyeye ulaşsın"],
+ ["Build the Bone Workshop. The first construct's parts take half the trophies","Kemik Atölyesi'ni kur. İlk yapıtın parçaları ganimetlerin yarısını ister"],
+ ["Reach level # with corruption # (bosses and elites raised add to it)","Yozlaşma # iken #. seviyeye ulaş (diriltilen patronlar ve seçkinler onu artırır)"],
+ ["Bound to a phylactery, reach corruption #","Bir filakteriye bağlıyken yozlaşma #'e ulaş"],["Break the Throne of Ash","Kül Tahtı'nı kır"],["Break the Throne of Ash and reach level #","Kül Tahtı'nı kır ve #. seviyeye ulaş"],
+ ["Climb the Tower to floor # and gather # torn pages, or find the secret way","Kule'de #. kata çık ve # yırtık sayfa topla ya da gizli yolu bul"],
+ ["Break the Throne of Ash, then close the book or keep writing","Kül Tahtı'nı kır, sonra defteri kapat ya da yazmaya devam et"],
+ ["an elite raised","bir seçkin diriltildi"],
+ ["The Workshop also opens once your crypt has held # raids, and your first construct's parts take half the trophies","Atölye, kriptan # baskına dayandığında da açılır ve ilk yapıtının parçaları ganimetlerin yarısını ister"],
+ ["Or sooner: once your crypt has held # raids","Ya da daha erken: kriptan # baskına dayandığında"]
+].forEach(([k,v])=>{ k=k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''); if(!TR_DICT.has(k)) TR_DICT.set(k,v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')); });
+TR_RX.unshift([/^New: (.+?)\. Read about it in the Codex \(The road ahead\)\.$/,(m,n)=>'Yeni: '+trText(n)+'. Kodeks\'te oku (Önümüzdeki yol).']);
