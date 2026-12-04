@@ -4,7 +4,7 @@ const {test,ok,eq,near,finite,fmt,BAD_TEXT,cleanHTML,mulberry32,seed,fix,seq,H,f
 test('Codex: a tab with a page for every part of the game, each rendering cleanly',()=>{
   ui.tab='gates'; ok(/data-a="tab" data-k="h-ledger"/.test(renderAll('tabs'))); eq(new Set(CODEX.map(c=>c[0])).size,CODEX.length);
   for(const [k] of CODEX){ const h=cdx(k); ok(new RegExp('data-a="cx" data-k="'+k+'"[^>]*aria-selected="true"').test(h),k+' selected'); ok(codexSection(k).length>200,k+' has content'); }
-  ui.cx='nope'; ok(/Codex &middot; Basics/.test(renderAll('fallback')));
+  ui.cx='nope'; ok(/Codex &middot; Questions/.test(renderAll('fallback')));
 });
 test('Codex: lists every role, trait, affix, boss move, status, skill, order, power, set, building, door, event, curse and bounty',()=>{
   const has=(k,names)=>{ const h=cdx(k); names.forEach(n=>ok(h.includes(n),k+' is missing '+n)); };

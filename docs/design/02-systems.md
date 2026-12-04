@@ -1020,6 +1020,15 @@ the Hunger (2.7).
   home remembers its last page; closed pages are hidden. Every old link (`data-a="tab"`, `gsub`) still lands. Each home's
   panels live in its own file (`ui-valley.js`, `ui-army.js`, `ui-town.js`, `ui-hero.js`, `ui-ledger.js`); `ui-codex.js`
   holds only the Codex, and the build fails on a function defined twice. Settings is the gear button.
+- **The town plan** (R40 PR B, `TOWN_PLAN`, `townPlanHTML` in ui-town.js): the Buildings page opens on a drawn plan of
+  the necropolis, the twelve buildings, the market square, the Pit's ring and the crypt stair on fixed spots. A building
+  grows with its level (an outline at level 0), smokes when the siege burnt it, goes grey with its upkeep unpaid; dots
+  show apprentices, the Reserve and the ally; a gold dot marks something to do. Each place is a keyboard button (Tab,
+  Enter) with its name, level and state as its label; the card sits beside it. Under 600 px the village strip takes its
+  place, and "Show the buildings as a strip" keeps the strip everywhere (`VIEW.tmap`).
+- **The Codex by question** (R40 PR B, `CX_PATHS` in ui-codex.js): the front page asks eight questions (how to get
+  stronger, where bodies come from, what to spend on, why I lost, what happens tonight, what next, how the army grows,
+  the endings), each a path through existing pages; a page on the path shows where you are and the next one.
 - **One vocabulary** (R40, `TERMS` in game-data.js): the Reserve (never "bench"), the War table (the building too, never
   "War Room"), the Necropolis, and the pages by their names ("the Gear page", never "the Gear tab"). The glossary test
   scans every page, the Codex, tips, titles, buildings and the road ahead for the wrong forms. Keyboard shortcuts for

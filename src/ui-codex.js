@@ -1,6 +1,6 @@
 // ----- the Codex: every rule and list in the game, read straight from the game's own tables so it never goes stale.
 // Enemies you have not met yet stay hidden, as in the bestiary.
-const CODEX=[['basics','Basics'],['road','The road ahead'],['raising','Raising'],['faith','Faith'],['omens','Omens'],['roles','Roles'],['traits','Traits'],['minions','Minion stats'],['army','Army'],['reserve','Reserve'],['pit','The Bone Pit'],['scars','Scars'],['crypt','The crypt beneath'],['research','Research'],['fusion','Fusion'],['affixes','Elite affixes'],['bosses','Bosses'],['status','Status effects'],['types','Damage types'],['kits','Foe kits'],['nemeses','Nemeses'],['skills','Skills'],['orders','Orders'],['board','The Board'],['purse','The Purse'],['valleypeople','The valley\'s people'],['dawn','The dawn'],
+const CODEX=[['ask','Questions'],['basics','Basics'],['road','The road ahead'],['raising','Raising'],['faith','Faith'],['omens','Omens'],['roles','Roles'],['traits','Traits'],['minions','Minion stats'],['army','Army'],['reserve','Reserve'],['pit','The Bone Pit'],['scars','Scars'],['crypt','The crypt beneath'],['research','Research'],['fusion','Fusion'],['affixes','Elite affixes'],['bosses','Bosses'],['status','Status effects'],['types','Damage types'],['kits','Foe kits'],['nemeses','Nemeses'],['skills','Skills'],['orders','Orders'],['board','The Board'],['purse','The Purse'],['valleypeople','The valley\'s people'],['dawn','The dawn'],
   ['gates','Gates'],['valley','The valley'],['villages','The villages'],['phyl','The phylactery'],['tower','Hell Tower'],['gear','Gear'],['forge','Heartforge'],['uniques','Unique powers'],['sets','Sets'],['supplies','Supplies'],['trade','Commissions and black market'],['rooms','Doors and events'],['curses','Curses'],['raids','Raids'],['rift','The Rift'],['town','Town'],['sieges','Sieges'],['bounties','Bounties'],['rival','The Rival'],['trials','Trials'],['titles','Titles'],['collection','Collection'],['records','Records'],['modes','Modes'],['codes','Challenge codes'],['playlog','Play log'],['endings','Endings']];
 const CDX_ROLE={
   hexer:'Only raised from the hexer foes (one in each gate). It stands in the back row with low HP and attack, and each of its hits leaves a condition: a Hex by default, or its trait\'s wound (Rimeborn chills, Venomous poisons, Necrotic blights, Cinderborn burns). At most one hexer for every four army places brings its conditions; more fight plainly. As a foe it hexes your side.',
@@ -25,7 +25,27 @@ const cxRow=(title,body,tag)=>'<div class="tt-row cx-row"><div><h4>'+title+(tag?
 const cxP=t=>'<p class="help-p">'+t+'</p>';
 const cxList=a=>'<div class="items">'+a.join('')+'</div>';
 const metName=n=>!!(S.kills&&S.kills[n]>0);
+// R40 PR B: the Codex by question. The front page asks eight questions; each is a path through pages that already exist
+// (CX_PATHS: [page, what to read there]). On a page of the path you follow, a strip shows where you are and the next step.
+const CX_PATHS=[
+  ['How do I get stronger?',[['basics','levels, stats and mastery'],['skills','skills and runes'],['capstones','capstones'],['gear','gear and its affixes'],['sets','sets'],['forge','the Heartforge'],['research','research']]],
+  ['Where do bodies come from?',[['raising','raising and corpse conditions'],['town','the Embalmery and the grave garden'],['villages','the villages'],['valley','the valley\'s sites'],['pit','the Pit\'s bodies']]],
+  ['What do I spend this on?',[['purse','the Purse: every currency'],['trade','commissions and the black market'],['forge','the Heartforge'],['town','buildings and their upkeep']]],
+  ['Why did I lose?',[['bosses','boss kits'],['kits','foe kits'],['status','status effects'],['types','damage types'],['phyl','the phylactery and shattering']]],
+  ['What happens tonight?',[['dawn','the dawn'],['raids','raids and expeditions'],['sieges','sieges'],['crypt','raids on the crypt']]],
+  ['What should I do next?',[['road','the road ahead'],['board','the Board'],['bounties','bounties']]],
+  ['How does my army grow?',[['roles','roles'],['minions','minion stats'],['army','evolution and marks'],['traits','traits'],['fusion','fusion and compounds'],['bonds','bonds'],['reserve','the Reserve']]],
+  ['What are the endings?',[['trials','the Trials'],['endings','the endings'],['modes','New Game+ and ascension']]]];
+function cxAskHTML(){
+  return cxP('Every page of the Codex stays below. If you came with a question, start here: each one walks a few pages in order.')
+    +'<div class="cx-ask">'+CX_PATHS.map(([q,L],i)=>'<div class="cx-q1"><p class="group-h">'+q+'</p><ol class="cx-path">'+L.map(([k,t])=>'<li><button class="linkbtn" data-a="cxpath" data-k="'+i+'|'+k+'">'+(CODEX.find(c=>c[0]===k)||[k,k])[1]+'</button> <span class="u-sub">'+t+'</span></li>').join('')+'</ol></div>').join('')+'</div>';
+}
+function cxPathStrip(k){   // on a page of the path you follow: where you are, and the next page
+  const P=CX_PATHS[ui.cxp]; if(!P) return ''; const i=P[1].findIndex(x=>x[0]===k); if(i<0) return ''; const nx=P[1][i+1], nm=x=>(CODEX.find(c=>c[0]===x)||[x,x])[1];
+  return '<p class="q-note cx-strip"><b>'+P[0]+'</b> <span>'+(i+1)+' of '+P[1].length+': '+P[1][i][1]+'.</span> '+(nx?'<button class="linkbtn" data-a="cxpath" data-k="'+ui.cxp+'|'+nx[0]+'">Then: '+nm(nx[0])+'</button>':'<button class="linkbtn" data-a="cx" data-k="ask">Back to the questions</button>')+'</p>';
+}
 function codexSection(k){
+  if(k==='ask') return cxAskHTML();
   if(k==='road') return roadHTML();   /* R38 (game-pacing.js) */
   if(k==='capstones') return cxCapHTML(); if(k==='pacts') return cxPactHTML();   // src/ui-progression.js
   const pct=v=>Math.round(v*100)+'%';
@@ -327,7 +347,7 @@ const CX_ENT={'&middot;':'·','&amp;':'&','&rarr;':'→','&minus;':'−','&quot;
 const cxPlain=x=>cxLow(x.split(/<[^>]+>/).map(t=>{ t=t.replace(/&[a-z#0-9]+;/gi,e=>CX_ENT[e]||' '); return VIEW.lang==='tr'&&/[A-Za-z]/.test(t)?trText(t):t; }).join(' '));   // the text as shown, in the current language
 function cxSearchHTML(){   // every row and paragraph of every page that mentions the search, grouped by page
   const q=cxQuery(); let n=0, h='';
-  for(const [k,name] of CODEX){ const html=codexSection(k); if(!html) continue;
+  for(const [k,name] of CODEX){ if(k==='ask') continue; const html=codexSection(k); if(!html) continue;
     const bits=(html.match(/<div class="tt-row cx-row">[\s\S]*?<\/div><\/div><\/div>|<p class="help-p">[\s\S]*?<\/p>/g)||[]).filter(b=>cxPlain(b).includes(q));
     if(!bits.length) continue; n+=bits.length;
     h+='<p class="group-h">'+name+' <button class="linkbtn" data-a="cx" data-k="'+k+'">open page</button></p>'+bits.map(b=>b.startsWith('<p')?b:'<div class="items">'+b+'</div>').join(''); }
@@ -365,11 +385,11 @@ function cxHeads(html){
     return open+(i<0?inner+q:inner.slice(0,i)+q+inner.slice(i))+close; });
 }
 function codexHTML(){
-  const k=CODEX.some(c=>c[0]===ui.cx)?ui.cx:'basics', name=CODEX.find(c=>c[0]===k)[1];
+  const k=CODEX.some(c=>c[0]===ui.cx)?ui.cx:'ask', name=CODEX.find(c=>c[0]===k)[1];   /* R40: the questions are the front page */
   return '<section class="win" aria-labelledby="h-cx"><h2 class="win-h" id="h-cx">Codex &middot; '+name+'</h2>'
    +'<input id="cxq" class="cx-q" type="search" data-a="cxq" placeholder="Search every page (poison, armor, Lifedrain...)" aria-label="Search the Codex" value="'+String(ui.cxq||'').replace(/[&"<>]/g,c=>({'&':'&amp;','"':'&quot;','<':'&lt;','>':'&gt;'}[c]))+'">'
    +(cxQuery()?cxSearchHTML():(fresh=>'<div class="chips cx-nav" role="tablist">'+CODEX.map(c=>'<button class="btn small'+(c[0]===k?' primary':'')+'" role="tab" data-a="cx" data-k="'+c[0]+'" aria-selected="'+(c[0]===k)+'">'+c[1]+(fresh.includes(c[0])?'<span class="cx-new" title="Changed since you last read it">new</span>':'')+'</button>').join('')+'</div>')(cxFresh(k))
-   +codexSection(k))+'</section>';
+   +cxPathStrip(k)+codexSection(k))+'</section>';
 }
 
 

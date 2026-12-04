@@ -33,6 +33,32 @@ test('Homes: keys 1-5 pick a home and Shift+1-9 a page; the sheet says so',()=>{
   ACTIONS.keys(); ok(/Shift\+1-9/.test(renderAll('sheet'))); ACTIONS.keys();
   if(window.__listeners){ ui.tab='gates'; const ev={key:'!',code:'Digit2',shiftKey:true,target:{tagName:'BODY'},preventDefault(){},ctrlKey:false,metaKey:false,altKey:false}; window.__listeners.keydown.forEach(f=>f(ev)); eq(ui.tab,'gates','no page under the key in a test DOM: nothing happens'); }
 });
+test('Town plan: every open building, the market, the Pit and the crypt stair are places; a click or Enter opens each; phones keep the strip',()=>{
+  rich(); S.build=Object.assign({},S.build,{crypt:2,yard:PIT_YARD,library:1}); S.gold=0; ui.tab='town'; ui.tlist=false; VIEW.tmap='plan'; let h=renderAll('plan');
+  const places=[...h.matchAll(/<g class="tp-p[^"]*" data-a="tsel" data-k="([a-z]+)" tabindex="0" role="button" aria-label="([^"]+)"/g)];
+  const want=Object.keys(TOWN_PLAN).filter(tpOpen); eq(places.map(m=>m[1]).sort().join(),want.sort().join(),'one place per open spot');
+  ok(want.includes('market')&&want.includes('pit')&&want.includes('stair'),'the square, the ring and the stair'); ok(/aria-label="Crypt, level 2/.test(h),'a label says name and level');
+  ok(/class="village gs-vil tp-phone"/.test(h),'the strip stays for phones'); ok(/min-width:600px\)\{\.village\.tp-phone\{display:none\}/.test(window.__css)&&/max-width:599px/.test(window.__css),'shown under 600 px');
+  const kd=t=>window.__listeners.keydown.forEach(f=>f({key:'Enter',code:'Enter',target:t,preventDefault(){},shiftKey:false,ctrlKey:false,metaKey:false,altKey:false}));
+  for(const k of want){ ui.tab='town'; if(BUILD[k]){ ACTIONS.tsel(k); eq(ui.bsel,k,'click '+k); ok(new RegExp('data-k="'+k+'" tabindex="0" role="button" aria-label="[^"]*" aria-pressed="true"').test(renderAll(k)),k+' lit');
+      ui.bsel=null; kd({tagName:'g',getAttribute:a=>a==='role'?'button':null,dataset:{a:'tsel',k}}); eq(ui.bsel,k,'Enter '+k); }
+    else { ACTIONS.tsel(k); eq(ui.tab,TP_PAGE[k],'click '+k); ui.tab='town'; kd({tagName:'g',getAttribute:a=>a==='role'?'button':null,dataset:{a:'tsel',k}}); eq(ui.tab,TP_PAGE[k],'Enter '+k); } }
+  S.unpaid={forge:1}; S.siege.dmg='crypt'; ui.tab='town'; h=renderAll('marks'); ok(/class="tp-p tp-b[^"]* tp-dmg[^"]*" data-a="tsel" data-k="crypt"/.test(h)&&/tp-smoke/.test(h),'a burnt building smokes'); ok(/class="tp-p tp-b[^"]* tp-up[^"]*" data-a="tsel" data-k="forge"/.test(h),'unpaid is grey');
+  S.unpaid={}; S.siege.dmg=null; ACTIONS.tmap(); eq(VIEW.tmap,'list'); h=renderAll('list'); ok(!/class="tplan"/.test(h)&&/class="village gs-vil"/.test(h),'the list view keeps today\'s strip'); ACTIONS.tmap(); eq(VIEW.tmap,'plan');
+  ACTIONS.tsel('nope'); ACTIONS.tsel('tower'); eq(ui.tab,'town','unknown places do nothing');
+});
+test('Codex by question: eight questions, each a path through pages that exist; a page on the path shows the next step',()=>{
+  rich(); eq(CX_PATHS.length,8); const ids=CODEX.map(c=>c[0]); eq(ids[0],'ask','the questions come first');
+  CX_PATHS.forEach(([q,L])=>{ ok(L.length>=3,q); L.forEach(([k,t])=>ok(ids.includes(k)&&codexSection(k)&&t,q+' -> '+k)); });
+  ui.tab='codex'; ui.cx=null; let h=renderAll('front'); ok(/Codex &middot; Questions/.test(h)&&CX_PATHS.every(p=>h.includes(p[0].replace(/'/g,'&#39;'))||h.includes(p[0])),'the front page');
+  const L=CX_PATHS[3][1]; ACTIONS.cxpath('3|'+L[0][0]); eq(ui.cx,L[0][0]); h=renderAll('path'); ok(h.includes('1 of '+L.length)&&new RegExp('data-a="cxpath" data-k="3\\|'+L[1][0]+'"').test(h),'where you are and the next page');
+  ACTIONS.cxpath('3|'+L[L.length-1][0]); ok(/Back to the questions/.test(renderAll('end')),'the last step goes back'); ACTIONS.cx('ask'); eq(ui.cxp,null);
+  ACTIONS.cxpath('9|basics'); ACTIONS.cxpath('0|nope'); eq(ui.cx,'ask','a bad step does nothing');
+});
+test('Hunt finds: the Board names every apprentice task (crypt, Pit, expedition) and links the Library page',()=>{
+  rich(); if(!APPR_ON) return; S.build=Object.assign({},S.build,{library:2}); S.appr=[{n:'Ada',t:Object.keys(APPR_TEMPS)[0],o:Object.keys(APPR_FROM)[0],lvl:5,loy:60,army:[],log:[],task:{k:'exp',di:0}},{n:'Bo',t:Object.keys(APPR_TEMPS)[0],o:Object.keys(APPR_FROM)[0],lvl:5,loy:60,army:[],log:[],task:{k:'pit'}}];
+  const h=apprBoardLine(); ok(h&&!/undefined/.test(h),h); ok(/1 on an expedition/.test(h)&&/1 training in the Pit/.test(h)); ok(/data-a="tab" data-k="library"/.test(h)); ok(trText('Apprentices: 1 on an expedition (set at the Library).')!=='Apprentices: 1 on an expedition (set at the Library).');
+});
 // the glossary: every wrong form, as a word, in everything a player reads
 const WRONG=()=>Object.values(TERMS).flatMap(t=>t.wrong);
 const hits=txt=>WRONG().filter(w=>new RegExp('(^|[^A-Za-z])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^A-Za-z])').test(txt));

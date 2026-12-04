@@ -745,7 +745,7 @@ function vbIcon(k,lv){   // lv 0: ruin; the altar's rune glows mana blue
 }
 // ----- display settings (per browser, not in the save): text size, reduced motion, high contrast
 const LANGS={en:'English',tr:'Türkçe'};   // see LANGUAGE below
-const VIEW={size:0,calm:false,hc:false,nobg:false,lang:'en',fx:'auto',army:'grid',fold:{},notitle:false,dawn:'open',bag:'all'};   /* R40: bag: the bag's slot filter */
+const VIEW={size:0,calm:false,hc:false,nobg:false,lang:'en',fx:'auto',army:'grid',fold:{},notitle:false,dawn:'open',bag:'all',tmap:'plan'};   /* R40: bag: the bag's slot filter; tmap: the town as a plan or a strip */
 const FX_MODES={auto:'Auto',full:'Full',light:'Light'};
 const fxLight=()=>VIEW.fx==='light'||(VIEW.fx==='auto'&&((window.innerWidth||1200)<=540||((typeof navigator!=='undefined'&&navigator.hardwareConcurrency)||8)<=4));   // phones and weak machines get the cheap painting
 try{
@@ -757,6 +757,7 @@ try{
     VIEW.nobg=!!v.nobg;
     VIEW.notitle=!!v.notitle;
     VIEW.bag=['all','weapon','armor','relic'].includes(v.bag)?v.bag:'all';
+    VIEW.tmap=v.tmap==='list'?'list':'plan';
     VIEW.lang=LANGS[v.lang]?v.lang:'en';
     VIEW.fx=FX_MODES[v.fx]?v.fx:'auto';
     VIEW.army=v.army==='compact'?'compact':'grid';

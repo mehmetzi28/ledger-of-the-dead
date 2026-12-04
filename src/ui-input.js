@@ -159,7 +159,7 @@ const ACTIONS={
   fuse:k=>{ if(ui.confirm!=='fu'+k){ ui.confirm='fu'+k; return; } ui.confirm=null; const was=((S.ti&&S.ti.compounds)||[]).length, m=fuse(ui.fuse,+k), nw=m&&S.ti.compounds.length>was; ui.fuse=null; ui.msg=m?{mk:1,m:'The pit closes over them. '+m.nick+' climbs out at level '+m.lvl+' with '+m.traits.map(t=>TRAITS[t].name).join(', ')+'.'+(nw?' Something new has formed in the pit.':''),c:'ok'}:null; },
   salvage:k=>{ const it=S.inv.find(x=>x.u===+k), nm=it&&ITEM[it.id].name, n=salvage(+k); if(n) sfx('fail'); ui.msg=n?{mk:1,m:'Salvaged '+nm+' into '+n+' bone dust.',c:'ok'}:null; },
   sjunk:()=>{ if(ui.confirm!=='sjunk'){ ui.confirm='sjunk'; return; } ui.confirm=null; const r=salvageJunk(); ui.msg=r&&r.n?{mk:1,m:'Salvaged '+r.n+' piece'+(r.n>1?'s':'')+' of junk into '+r.d+' bone dust.',c:'ok'}:null; },
-  ench:k=>{ ui.ench=ui.ench===+k?null:+k; }, cx:k=>{ ui.cx=k; },
+  ench:k=>{ ui.ench=ui.ench===+k?null:+k; }, cx:k=>{ ui.cx=k; if(k==='ask') ui.cxp=null; }, cxpath:v=>{ const [i,k]=String(v).split('|'); if(CX_PATHS[+i]&&CX_PATHS[+i][1].some(x=>x[0]===k)){ ui.cxp=+i; ui.cx=k; ui.cxq=''; } },   // R40: a question's path through the Codex
   enchadd:k=>{ const it=findItem(+k); ui.msg=enchant(+k,-1)?{mk:1,m:ITEM[it.id].name+' gains a bonus line.',c:'ok'}:null; },
   temper:k=>{ const a=k.split('|'), it=findItem(+a[0]); ui.msg=temper(+a[0],+a[1],a[2])?{mk:1,m:'Tempered a line on '+ITEM[it.id].name+'.',c:'ok'}:null; },
   enchline:k=>{ const a=k.split('|'), it=findItem(+a[0]); ui.msg=enchant(+a[0],+a[1])?{mk:1,m:'Re-rolled a line on '+ITEM[it.id].name+'.',c:'ok'}:null; },
@@ -175,7 +175,8 @@ const ACTIONS={
   tabsync:()=>{ TAB.blocked=false; TAB.last=null; loadGame(); ui.tab='gates'; ui.msg=null; },
   lock:k=>{ lockItem(+k); }, asort:k=>{ sortArmy(k); }, mdet:k=>{ ui.mdet=ui.mdet===+k?null:+k; ui.mtab=null; }, mtab:k=>{ ui.mtab=ui.mtab===k?null:k; }, mrow:k=>{ setRow(+k); },
   afr:k=>{ ui.afr=ui.afr===k||!ROLES[k]?'':k; }, agb:()=>{ ui.agb=!ui.agb; }, asv:k=>{ ui.asv=AV_SORTS[k]!=null?k:''; }, aqt:k=>{ ui.aqt=k; },   // the Army page's filters, view order and Quick equip target
-  war:()=>{ tabGo('war')||tabGo('gates'); ui.msg=null; }, gdet:k=>{ ui.gdet=ui.gdet===+k?null:+k; }, bsel:k=>{ if(k==='list') ui.tlist=!ui.tlist; else if(BUILD[k]){ ui.bsel=k; ui.tlist=false; } },   // bsel: a building in the Necropolis's village, or the list of them all   // gdet: a gate card's Details
+  war:()=>{ tabGo('war')||tabGo('gates'); ui.msg=null; }, gdet:k=>{ ui.gdet=ui.gdet===+k?null:+k; }, tsel:k=>{ if(TP_PAGE[k]) ACTIONS.tab(TP_PAGE[k]); else if(BUILD[k]&&bOpen(k)){ ui.bsel=k; ui.tlist=false; } }, tmap:()=>{ VIEW.tmap=VIEW.tmap==='list'?'plan':'list'; saveView(); },   // R40: a place on the town plan; the plan or the strip
+  bsel:k=>{ if(k==='list') ui.tlist=!ui.tlist; else if(BUILD[k]){ ui.bsel=k; ui.tlist=false; } },   // bsel: a building in the Necropolis's village, or the list of them all   // gdet: a gate card's Details
   keys:()=>{ ui.keys=!ui.keys; },
   renameo:k=>{ ui.rename=+k; const m=findMinion(+k); ui.rn=m?m.nick:''; }, renamex:()=>{ ui.rename=null; },
   rename:k=>{ if(renameMinion(+k,ui.rn)) ui.rename=null; },
@@ -298,6 +299,7 @@ document.addEventListener('keydown',e=>{
   if(e.target&&e.target.id==='lrn'){ if(e.key==='Escape'){ e.preventDefault(); ui.lren=null; settled(); return; } if(e.key==='Enter'&&ui.lren!=null){ e.preventDefault(); ACTIONS.loren(String(ui.lren)); settled(); } return; }   // typing a loadout's new name
   if(e.target&&e.target.id==='rn'){ if(e.key==='Escape'){ e.preventDefault(); ui.rename=null; settled(); return; } if(e.key==='Enter'&&ui.rename!=null){ e.preventDefault(); ACTIONS.rename(String(ui.rename)); settled(); } return; }   // typing a minion's new name
   if(e.ctrlKey||e.metaKey||e.altKey) return;
+  { const t=e.target; if((e.key==='Enter'||e.key===' ')&&t&&t.tagName!=='BUTTON'&&t.getAttribute&&t.getAttribute('role')==='button'&&t.dataset&&t.dataset.a&&ACTIONS[t.dataset.a]){ e.preventDefault(); ACTIONS[t.dataset.a](t.dataset.k); settled(); return; } }   // R40: a drawn place (the town plan) works like a button
   const typing=e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
   if(ui.title){ if(!typing&&(e.key==='Enter'||e.key==='Escape'||e.key===' ')&&!(e.target&&e.target.tagName==='BUTTON')){ e.preventDefault(); ui.title=false; settled(); } return; }   /* R17: the title screen */
   if(e.key==='?'&&!typing){ e.preventDefault(); ui.keys=!ui.keys; settled(); return; }   // the shortcut sheet
