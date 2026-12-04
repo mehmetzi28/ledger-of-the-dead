@@ -580,6 +580,7 @@ function wxCxHTML(){
    +'<p class="group-h">Weather</p>'+cxP('Every day has weather from its season. It shows beside the day count; the Bell Tower or a god shows tomorrow\'s too. A storm never strikes the killing blow.')
    +cxList(Object.keys(WEATHER).map(k=>cxRow(WEATHER[k].name,WEATHER[k].d,SEASONS.filter(s=>WX_TABLE[s.id][k]).map(s=>s.name).join(', '))))
    +'<p class="group-h">Festivals</p>'+cxP('The living keep a festival on day '+FEST_DAY+' of every season.')+cxList(SEASONS.map(s=>cxRow(FESTS[s.id].name,FESTS[s.id].d,s.name)))
+   +wxSysCxHTML()   /* R42 */
    +'<p class="group-h">Seasonal foes</p>'+cxP('In their season one foe in five in some gates comes as a variant that resists one more type by '+Math.round(WX_VAR_RES*100)+'%. In the Harvest one gate room in eight may hold a Scarecrow-thing: an elite, tougher, weak to fire.')+cxList(Object.keys(WX_VARS).map(k=>cxRow(WX_VARS[k].pre,'Resists '+DTYPE[WX_VARS[k].res].name.toLowerCase()+'.',WX_VARS[k].gates.map(i=>DUNGEONS[i].name).join(', '))))
    +'<p class="group-h">The gods\' seasons</p>'+cxP('Each god likes a season: deeds count '+Math.round((WX_GOD-1)*100)+'% more in it (Ulm\'s Harvest +'+Math.round((WX_ULM-1)*100)+'%). Morrow: the Thaw. The Choir: the High Sun. Ulm: the Harvest. Vesh: the Long Dark. At rank '+WX_CALL_RANK+' Vesh can call snow and Morrow clear skies for tomorrow, once a week. Snow freezes the Oil cauldron.');
 }

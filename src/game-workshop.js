@@ -36,7 +36,7 @@ const consCap=()=>consCapOf(bl('workshop'));
 const consAll=()=>S.army.concat(S.reserve||[],S.broken||[]).filter(m=>m.cons);
 const consN=()=>consAll().length;
 const partsOf=k=>(S.parts&&S.parts[k])|0;
-const partTrophies=()=>hasSpec('workshop',3,'a')?CONS_TROPHIES_SMITH:CONS_TROPHIES;
+const partTrophies=()=>(hasSpec('workshop',3,'a')?CONS_TROPHIES_SMITH:CONS_TROPHIES)+wxK('workshop','tro',0);   /* the Harvest (game-wx.js) */
 const partKinds=()=>Object.keys(S.parts||{}).filter(k=>partsOf(k)>0&&kindInfo(k));
 const armsType=I=>I.role==='striker'?GATE_HITS[I.g]||'phys':'phys';
 function addPart(k,n){ S.parts=S.parts&&typeof S.parts==='object'?S.parts:{}; S.parts[k]=partsOf(k)+n; }

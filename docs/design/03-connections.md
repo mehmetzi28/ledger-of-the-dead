@@ -371,7 +371,8 @@ R32-R41 close some of them. The rest cluster around five systems that touch almo
 | Spirits, bloodlines, Why did I lose (`game-spirit`, `game-lines`, `game-lost`) | 28 / 30 / 30 | R46 |
 
 - **G51. The seasons stop at the gates.** The weather changes combat, walking, bodies and villages, but not the Pit,
-  the crypt, expeditions, nemeses, spirits, research, corruption or the Workshop. R42.
+  the crypt, expeditions, nemeses, spirits, research, corruption or the Workshop. R42. **Closed** by R42 (#76): `WX_SYS`
+  gives 14 systems a season or weather rule (30 rows), read through `wxRule(sys)` and listed on the dawn page.
 - **G52. The gods don't see the spokes.** No god has a deed in expeditions, bloodlines, the map, nemeses, the Pit,
   research or the Workshop. R43.
 - **G53. The hero's marks stay on the hero.** Scars don't name their source, corruption bands and forms change combat

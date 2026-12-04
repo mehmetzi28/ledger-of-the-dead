@@ -3308,7 +3308,7 @@ function sendRaid(cu,di,uids,t,nights){   // order an expedition for tonight: no
   t=t||{k:'gate',di}; di=t.di; if(S.mode!=='town') return false; const P=raidPool(), c=P.find(m=>m.uid===cu); if(!isCommander(c)||!tValid(t)||inOrder(c)) return false;
   nights=expNights(t.k).includes(nights)?nights:expNights(t.k)[0];
   const fol=[...new Set(uids||[])].map(u=>P.find(m=>m.uid===u&&m!==c)); if(fol.some(m=>!m||inOrder(m))||!fol.length||fol.length>squadMax(c)-1) return false;   // a Commander never marches alone
-  const o={di,day:S.day,cu:c.uid,uids:fol.map(m=>m.uid),t,nights}; bannerTake(o); S.raidOrders=raidOrders().concat([o]); tally('raidsSent'); sfx('raise'); return true;
+  nights+=wxK('exp','night',0);   /* snow: a night longer (game-wx.js) */ const o={di,day:S.day,cu:c.uid,uids:fol.map(m=>m.uid),t,nights}; bannerTake(o); S.raidOrders=raidOrders().concat([o]); tally('raidsSent'); sfx('raise'); return true;
 }
 function recallRaid(i){ if(S.mode!=='town'||!S.raidOrders||!S.raidOrders[i]) return false; S.raidOrders.splice(i,1); return true; }   // cancel tonight's order: free, any time before nightfall
 function marchRaids(){   // nightfall: every standing order marches with the squad as it now is
@@ -6234,7 +6234,7 @@ function brewIt(id){   // spends the parts (cheapest first) or spare hearts (low
   const PT=B.hearts?null:granary(B); faithUsed(B.hearts||Object.values(PT).reduce((a,n)=>a+n,0));   /* Ulm's deed (game-pantheon.js) */
   if(B.hearts){ let need=B.hearts; for(const [k,n] of spareHearts()){ const t=Math.min(n,need); S.trophies[k]-=t; need-=t; if(!S.trophies[k]) delete S.trophies[k]; if(!need) break; } }
   else for(const r of Object.keys(PT)){ let need=PT[r]; for(const k of partKeys(r,B.g)){ const t=Math.min(S.trophies[k],need); S.trophies[k]-=t; need-=t; if(!S.trophies[k]) delete S.trophies[k]; if(!need) break; } }
-  const n=brewTwice()?2:1;   /* the Distillery (game-town2.js) */
+  let n=brewTwice()?2:1;   /* the Distillery (game-town2.js) */ if(wxK('brew','dose')&&S.wxb!==weekOf(S.day)){ S.wxb=weekOf(S.day); n++; tally('wxBrew'); }   /* the Harvest: a dose more, once a week (game-wx.js) */
   if(B.belt) S.belt[B.belt]=Math.min(beltMax(),(S.belt[B.belt]||0)+n); else { S.stash=S.stash||{}; S.stash[id]=Math.min(BREW_STASH,stashN(id)+n); }
   tally('brewed'); tally('brewG',brewGold(id)); sfx('heal'); return true;
 }
@@ -6700,7 +6700,8 @@ function expOdds(units,t,o){   // {approach, fight, haul}: each step's chance; o
   o=o||{}; const b=Math.cbrt(typeof o.odds==='number'?o.odds:bannerOdds(o,expBase(units,t))), cv=expCover(units), pen=EXP_PRESS*(o.pressed||0)+(t.k==='curse'?EXP_CURSE:0);
   const st=x=>clamp(x-pen+rsExp(),EXP_STEP_MIN,EXP_STEP_MAX);   /* Supply Lines (game-research.js) */
   const fight=b+(cv.fight?Math.min(EXP_FIGHT_MAX,EXP_FIGHTER*cv.fight):-EXP_NO_FIGHT)+expTypeK(units,t)+(expBonded(units)?EXP_BOND:0)-(t.k==='hunt'?EXP_HUNT_KIT:0);
-  return {approach:o.risky?1:st(b-(cv.van?0:EXP_NO_VAN)),fight:t.k==='scav'?1:st(fight),haul:st(b)};
+  const W=wxRule('exp')||{};   /* High Sun, fog (game-wx.js) */
+  return {approach:o.risky?1:st(b-(cv.van?0:EXP_NO_VAN)+(W.app||0)),fight:t.k==='scav'?1:st(fight),haul:st(b+(W.haul||0))};
 }
 const expNightOdds=(units,t,o)=>{ const p=expOdds(units,t,o); return p.approach*p.fight*p.haul; };
 function expSpoils(x,k){   // one night's take, times k
@@ -7182,7 +7183,7 @@ function makeRiftborn(d,h,why){   // a Riftborn piece of depth d, chosen and rol
 }
 function rbDrop(r,last){   // roomWon, after the room's loot: a guardian always leaves one, any other room from depth RB_AT at RB_DROP (not in the weekly dive)
   const n=r.rift; if(!(n>=RB_AT)||r.wk) return; const g=!!guardAt(n)&&last, h=dayHash(S.uid,S.runs,r.room,n,211);
-  if(!g&&(h%10000)/10000>=RB_DROP*riftRew()) return;
+  if(!g&&(h%10000)/10000>=(RB_DROP+wxK('rift','rb',0))*riftRew()) return;   /* the Harvest (game-wx.js) */
   const it=makeRiftborn(n,h,g?'left by '+guardAt(n).name:'');
   if(it){ r.spoils.push(it.u); r.items=(r.items||0)+1; r.events.push({m:'Riftborn: '+ITEM[it.id].name+', '+RB_POW[it.rb.p].name+' at depth '+it.rb.d+'.',c:'ok'}); }
   else r.lostLoot.push('a Riftborn piece');
@@ -7778,7 +7779,7 @@ function nemDoor(r,out){   // rollDoors: the sigil door, once a run, in a gate a
 }
 function nemKit2(n,di){ const own=KIT_OF[n.base], ks=[...new Set(DUNGEONS[di].mobs.map(m=>KIT_OF[m[0]]).filter(k=>k&&k!==own))]; return ks.length?ks[n.id%ks.length]:null; }
 function nemFoe(n,di,lvl){
-  const row=DUNGEONS[di].mobs.find(m=>m[0]===n.base)||DUNGEONS[di].mobs[0], lv=lvl+nemUp(n), s=mobStats(di,lv,row[2],row[3],false,true);
+  const row=DUNGEONS[di].mobs.find(m=>m[0]===n.base)||DUNGEONS[di].mobs[0], lv=lvl+nemUp(n)+wxK('nem','lvl',0),   /* blood rain (game-wx.js) */ s=mobStats(di,lv,row[2],row[3],false,true);
   const e={id:'e'+(++S.uid),name:n.name,base:row[0],role:row[1],rankI:di,lvl:lv,hf:row[2],af:row[3],boss:false,elite:true,maxHp:s.hp,hp:s.hp,atk:s.atk,dead:false,nem:n.id};
   if(n.tr&&TRAITS[n.tr]) e.traits=[n.tr]; if((n.k|0)>=NEM_KIT2){ const k2=nemKit2(n,di); if(k2) e.kit2=k2; } if(n.arch) e.arch=1; if(n.ch) e.stun=1;   /* challenged in the Pit: it loses its first action (game-spokes.js) */
   return e;
@@ -7799,7 +7800,7 @@ function nemSlain(e,r){   // checkDeaths, after the kill's loot: trophies, the b
   spkSlain(n,undefined,r);   /* the villages it preyed on, the headstones' place (game-spokes.js) */ stAvenged(n,HITTER);   /* the blow's story, the victims' lines (game-story.js) */
   log(n.name+' falls. '+n.v.map(v=>v.n).join(', ')+(n.v.length>1?' are':' is')+' avenged.','story'); moment(n.name+' is avenged','gold');
 }
-const nemRaise=c=>c&&c.avg?NEM_RAISE:0;   // raiseChance
+const nemRaise=c=>c&&c.avg?NEM_RAISE+wxK('nem','rise',0):0;   /* blood rain: +15 (game-wx.js) */   // raiseChance
 const nemTrait=c=>c&&c.avg&&TRAITS[c.avg]?c.avg:null;   // the raise: the stolen trait comes home in place of the condition's or a random one
 function nemFix(g){   // normalizeSave: S.nem only when the save has it
   if(!('nem' in g)) return;
@@ -8996,7 +8997,7 @@ function weekCells(){
     if(WX_ON&&seasonDay(d)===FEST_DAY) ic.push('fest');
     if(d>1&&(d-1)%7===0) ic.push('trial');
     if(d===bdWeekEnd()&&boardList().some(c=>(c.src==='market'||c.src.startsWith('vil:'))&&bdOpen(c))) ic.push('lapse');
-    if(cryptOpen()&&S.crypt&&bl('bell')>=2&&d===Math.max(S.day,S.crypt.next)) ic.push('crypt');
+    if(cryptOpen()&&S.crypt&&(bl('bell')>=2&&d===Math.max(S.day,S.crypt.next)||wxK('crypt','seen')&&d===S.day&&S.crypt.next<=S.day)) ic.push('crypt');   /* snow: tonight's tracks (game-wx.js) */
     out.push({d,s:WX_ON?seasonOf(d).id:'',ic:ic.filter(Boolean),wx:d===S.day+1&&wxSeen()?wxOf(d):null}); }
   return out;
 }
@@ -9039,7 +9040,7 @@ const phylOn=()=>PHYL_ON&&!!(S&&S.player&&S.player.phyl);
 const corrFloor=()=>phylOn()?PHYL_FLOOR:0;
 const corrSeen=()=>corr()>=CORR_SEEN;
 const phylNamed=()=>PHYL_ON&&!!(S&&S.player&&S.player.named);
-function corrAdd(n,why){ n=rsCorr(n);   /* Corruption Theory (game-research.js) */   // move corruption; crossing a band is announced
+function corrAdd(n,why){ n=rsCorr(n); if(n>0) n*=wxK('phyl','gain',1);   /* the Long Dark, blood rain (game-wx.js) */   /* Corruption Theory (game-research.js) */   // move corruption; crossing a band is announced
   if(!PHYL_ON||!n||!S||!S.player) return 0; const P=S.player, c0=corr(), b0=corrBand();
   P.corr=Math.round(clamp(c0+n,corrFloor(),100)*10)/10; const b=corrBand();
   if(b!==b0){ const up=CORR_BANDS.indexOf(b)>CORR_BANDS.indexOf(b0); notify('Corruption '+corrI()+': '+b.name+(why?' ('+why+')':'')+'.',up?'bad':'ok'); if(up) tally('corrBand_'+CORR_BANDS.indexOf(b)); }
@@ -9065,7 +9066,7 @@ const corrMem=()=>corrAdd(-CORR_MEM,'the Memorial honoured');
 function corrDawn(){   // closeDay0, after S.day moves on: the day that just closed
   if(!PHYL_ON) return; const P=S.player, was=S.day-1;
   if(P.phyl) P.phyl.cr=0;   // the phylactery mends
-  if(isFinite(P.rday)?P.rday!==was:was>=1) corrAdd(-CORR_CLEAN,'a day without raising');
+  if(isFinite(P.rday)?P.rday!==was:was>=1) corrAdd(-(CORR_CLEAN+wxK('phyl','clean',0))*wxK('phyl','cleanK',1),'a day without raising');
   if(dreadOn()&&dreadBand().id==='terror') corrAdd(CORR_TERROR,'the Terror');
   if((faithOf()==='hon'||faithOf()==='choir')&&faithRank()>=DEV_RANKS) corrAdd(-CORR_GOD,FAITH[faithOf()].short);
   if(corrSeen()&&VIL_ON&&S.vil) standAll(-1,'they fear a corrupted keeper');
@@ -9300,7 +9301,7 @@ const consCap=()=>consCapOf(bl('workshop'));
 const consAll=()=>S.army.concat(S.reserve||[],S.broken||[]).filter(m=>m.cons);
 const consN=()=>consAll().length;
 const partsOf=k=>(S.parts&&S.parts[k])|0;
-const partTrophies=()=>hasSpec('workshop',3,'a')?CONS_TROPHIES_SMITH:CONS_TROPHIES;
+const partTrophies=()=>(hasSpec('workshop',3,'a')?CONS_TROPHIES_SMITH:CONS_TROPHIES)+wxK('workshop','tro',0);   /* the Harvest (game-wx.js) */
 const partKinds=()=>Object.keys(S.parts||{}).filter(k=>partsOf(k)>0&&kindInfo(k));
 const armsType=I=>I.role==='striker'?GATE_HITS[I.g]||'phys':'phys';
 function addPart(k,n){ S.parts=S.parts&&typeof S.parts==='object'?S.parts:{}; S.parts[k]=partsOf(k)+n; }
@@ -9447,7 +9448,7 @@ function lineAdd(m,dbl){   // an ancestor joins its kind's line; the oldest sing
 }
 const lineK=m=>LINES_ON&&m&&m.lin?LINE_K[Math.min(LINE_CAP,m.lin|0)]||0:0;   // extraMul: every stat
 function lineRise(m){   // tryRaise: the new minion inherits from its line
-  if(!LINES_ON||!m||m.thrall) return null; const k=lineKind(m), n=lineN(k); if(!n) return null; m.lin=n;
+  if(!LINES_ON||!m||m.thrall) return null; const k=lineKind(m), n=Math.min(LINE_CAP,lineN(k)+(lineN(k)?wxK('lines','step',0):0)); if(!n) return null; m.lin=n;   /* blood rain: a step more (game-wx.js) */
   const L=lineOf(k).filter(x=>x.t&&TRAITS[x.t]); let t=null;
   if(L.length&&LINE_TR[n]>0&&Math.random()<LINE_TR[n]){ t=L[Math.floor(Math.random()*L.length)].t; if(!m.traits.includes(t)){ m.traits[0]=t; tally('lineTraits'); } }
   if(n>=LINE_LV_AT) m.lvl=Math.max(m.lvl,Math.min(S.player.lvl+2,m.lvl+1));
@@ -9545,6 +9546,7 @@ function gardenRise(m){   // tryRaise: the stage the plot grew, Blood Soil's war
 const graftV=(m,k)=>GARDEN_ON&&m&&m.graft&&KIT_OF[m.graft]===k?GRAFT_K:0;   // echoV
 const graftKits=m=>GARDEN_ON&&m&&m.graft&&KIT_OF[m.graft]?[KIT_OF[m.graft]]:[];   // echoKits
 function gardenDawn(){   // closeDay0: a plot that turns over-ripe tonight is announced once
+  if(wxK('garden','age')&&gardenL().length){ gardenL().forEach(p=>{ p.d=(p.d|0)-1; }); tally('wxGardenAge'); }   /* heat: every plot ages a day (game-wx.js) */
   for(const p of gardenL()) if(gRotten(p)&&!p.rot){ p.rot=1; tally('overripe'); notify(p.c.name+' has gone over-ripe in the grave garden: it will rise Rotten.','bad'); }
 }
 function gardenFix(g){   // normalizeSave: only what is there
@@ -9670,7 +9672,7 @@ function apprDo(a){   // one dawn's task; the line for the report, or null
   else if(t.k==='climb') m=apprFight(a,t,5);
   else if(t.k==='bounty') m=apprBounty(a,t);
   else if(t.k==='study'){ const n=APPR_STUDY+Math.floor((a.lvl|0)/10), x=Math.round((a.t==='bookish'?2*n:n)*(a.p==='frost'?1.5:1)); studyFoe(t.kind,x-1); apprXp(a,8); rsGain(RS_SRC.appr,'an apprentice\'s study'); m='studied the '+t.kind+' ('+x+' kills\' worth).'; }
-  else if(t.k==='tend'){ const L=gardenL(); if(!L.length) return 'tends an empty garden.'; L.forEach(p=>{ p.d=(p.d|0)-1; }); apprXp(a,6); tally('apprTended'); m='tended the grave garden: every plot grew a day.'; }
+  else if(t.k==='tend'){ const L=gardenL(); if(!L.length) return 'tends an empty garden.'; L.forEach(p=>{ p.d=(p.d|0)-1; }); apprXp(a,6); tally('apprTended'); if(wxK('appr','tend')){ apprLoy(a,wxK('appr','tend',0)); tally('wxApprTend'); }   /* Planting Day (game-wx.js) */ m='tended the grave garden: every plot grew a day.'; }
   else if(t.k==='crypt'||t.k==='pit'||t.k==='exp') m=spkApprDo(a,t);   /* game-spokes.js */
   else if(t.k==='hold') return siegeWarned()?'is on the walls, waiting for the living.':'waits on the walls. No siege is coming yet.';
   if(a.t==='cruel'&&t.k!=='hold') dread(APPR_DREAD); if(a.t==='devout'&&faithOf()) deed(faithOf(),APPR_DEV); tally('apprTasks');
@@ -9836,8 +9838,9 @@ function wxRegen(r,g){   // the mana a turn: Heat takes a tenth, the fractions c
 }
 function wxStorm(r){   // end of a turn: every third, lightning
   if(!wxIs('storm')||!r||!(r.turn>0)||r.turn%WX_STORM_EVERY) return; const L=liveFoes().concat(S.army.filter(m=>m.hp>0)); if(!L.length) return;
-  const u=L[Math.floor(Math.random()*L.length)], d=Math.max(1,Math.round(u.maxHp*WX_STORM)); u.hp=Math.max(1,u.hp-d); tally('lightning');
-  log('Lightning strikes '+(u.nick||theName(u.name))+' for '+d+'.',S.army.includes(u)?'bad':'ok');
+  const u=L[Math.floor(Math.random()*L.length)], d=Math.max(1,Math.round(u.maxHp*WX_STORM)); tally('lightning');
+  if(u.cons&&S.army.includes(u)&&wxK('workshop','heal')){ u.hp=Math.min(u.maxHp,u.hp+d); tally('wxConsHeal'); log('Lightning strikes '+u.nick+', and the iron drinks it: +'+d+' HP.','ok'); return; }   /* R42 */
+  u.hp=Math.max(1,u.hp-d); log('Lightning strikes '+(u.nick||theName(u.name))+' for '+d+'.',S.army.includes(u)?'bad':'ok');
 }
 // ----- what the player reads
 const wxName=k=>(WEATHER[k]||WEATHER.clear).name;
@@ -9850,7 +9853,7 @@ function wxWin(r){   // a run won: weather deeds
   if(!WX_ON||!r) return; const w=wxNow(); if(w==='storm') tally('stormWins'); if(w==='snow') tally('snowWins');
 }
 function wxRaised(){ if(WX_ON&&wxIs('bloodrain')) tally('bloodRaised'); }
-function wxFix(g){ wxCallFix(g); if(typeof g.wxs!=='number'||!isFinite(g.wxs)) delete g.wxs; else g.wxs=Math.floor(Math.abs(g.wxs))%2147483647; if(typeof g.sunD!=='number') delete g.sunD; }   // normalizeSave
+function wxFix(g){ wxCallFix(g); if(typeof g.wxs!=='number'||!isFinite(g.wxs)) delete g.wxs; else g.wxs=Math.floor(Math.abs(g.wxs))%2147483647; if(typeof g.sunD!=='number') delete g.sunD; if(!Number.isInteger(g.wxb)||g.wxb<0) delete g.wxb; }   // normalizeSave (wxb: R42's Harvest brew week)
 // ----- titles, tip
 [['wx_year','Four Seasons','See a whole year through: every season once.',()=>T_('seasons')>=4,{xpp:3},3],
  ['wx_storm','Stormcaller','Win 20 fights in a storm.',()=>T_('stormWins')>=20,{dmgp:3},3],
@@ -9911,6 +9914,55 @@ STORY.push(
 function wxSeasonStory(){ if(WX_ON&&seasonDay()===1) unlockStory('season_'+seasonNow()); }   // closeDay0
 [['wx_names','Night of Names','Honor a name at the Memorial on the Night of Names.',()=>T_('nightNames')>=1,{hpp:3},3]
 ].forEach(([id,name,req,ok,b,r])=>{ for(const k in b) b[k]=Math.max(b[k],Math.round(b[k]*RARITY_MUL[r])); TITLE_RARITY[id]=r; const t={id,grp:'Deeds',name,req,ok,b,r}; TITLES.push(t); TITLE[id]=t; });
+// ===== R42: every season, everywhere. One small rule per system a season, one a weather, a few on the festivals; every hook
+// reads wxRule(sys) (or wxK), so "off":["weather"] turns all of it off with the rest of R25. The rows are the Codex and the
+// dawn page's "Today" line too.
+const WX_SYS=[
+  {s:'thaw',sys:'nem',k:{walk2:1},t:'Nemeses wake hungry: in the season\'s first week each walks two roads, not one.'},
+  {s:'thaw',sys:'crypt',k:{gap:-1,trap:.8},t:'Soft ground: tomb robbers come a day sooner, and crypt traps cost 20% less.'},
+  {s:'thaw',sys:'research',k:{study:1},t:'Spring cleaning at the Library: study pays +1 research point.'},
+  {s:'sun',sys:'pit',k:{tour:1.5},t:'Crowds at the Pit: a tournament pays 50% more tokens and gold.'},
+  {s:'sun',sys:'exp',k:{app:.05,haul:-.03},t:'Long days: an expedition\'s approach is 5% likelier, its haul 3% less (it spoils in the sun).'},
+  {s:'sun',sys:'spirit',k:{ch:-.1},t:'The veil is thick: a failed raise leaves a spirit 10 points less often.'},
+  {s:'harvest',sys:'workshop',k:{tro:-1},t:'Parts are plenty: sewing a construct part takes one trophy fewer.'},
+  {s:'harvest',sys:'brew',k:{dose:1},t:'A rich harvest: the first brew of each week yields one more dose.'},
+  {s:'harvest',sys:'rift',k:{rb:.01},t:'The folds are ripe: Riftborn pieces drop 6% a room, not 5%.'},
+  {s:'dark',sys:'spirit',k:{ch:.1,lantern:1},t:'The veil is thin: spirits come 10 points more often, and the lantern holds one more.'},
+  {s:'dark',sys:'research',k:{study:1},t:'Long nights by candle: study pays +1 research point.'},
+  {s:'dark',sys:'phyl',k:{gain:1.15,clean:1},t:'The dark is close: corruption gains are 15% larger, and a day without raising takes 1 more off.'},
+  {s:'dark',sys:'pit',k:{nowx:1},t:'The Pit moves under the town: no weather in its bouts.'},
+  {w:'fog',sys:'crypt',k:{trapK:1.25,blind:1},t:'Fog on the crypt: traps deal 25% more, but your posts lose their first turn outside the vaults.'},
+  {w:'fog',sys:'nem',k:{hide:1},t:'Fog on the roads: a walking nemesis shows only as a "?" on the map.'},
+  {w:'fog',sys:'exp',k:{app:.05,haul:-.05},t:'Fog: expeditions sneak in (approach +5%) and carry less out (haul -5%).'},
+  {w:'storm',sys:'pit',k:{storm:1},t:'Storm over the Pit: every third turn lightning strikes a fighter for 10% (never a killing blow).'},
+  {w:'storm',sys:'workshop',k:{heal:1},t:'Iron draws the charge: lightning heals a construct 10% instead of hurting it.'},
+  {w:'snow',sys:'crypt',k:{seen:1},t:'Tracks in the snow: tonight\'s crypt raid shows on the week strip.'},
+  {w:'snow',sys:'exp',k:{night:1},t:'Snow: an expedition sent today stays out a night longer, at the same pay a night.'},
+  {w:'snow',sys:'nem',k:{stay:1},t:'Snow: nemeses wait out the cold and do not walk.'},
+  {w:'rain',sys:'crypt',k:{flood:1},t:'Rain floods the vaults: intruders lose their first turn there.'},
+  {w:'rain',sys:'scars',k:{k:1.15},t:'Old wounds ache: every scar\'s bane and boon is 15% stronger today.'},
+  {w:'heat',sys:'garden',k:{age:1},t:'Heat: every plot in the grave garden ages a day (it ripens, and rots, a day sooner).'},
+  {w:'heat',sys:'pit',k:{turns:20},t:'Heat in the Pit: bouts last at most 20 turns, and are then decided on HP.'},
+  {w:'bloodrain',sys:'phyl',k:{gain:2,cleanK:2},t:'Blood rain: every corruption gain is doubled, and so is the day without raising.'},
+  {w:'bloodrain',sys:'nem',k:{lvl:1,rise:15},t:'Blood rain: a nemesis met today is a level higher, and its body rises at +15.'},
+  {w:'bloodrain',sys:'lines',k:{step:1},t:'Blood rain: a minion raised today inherits one more step of its line.'},
+  {f:'thaw',sys:'scars',k:{heal:.5},t:'Planting Day: the Temple heals scars at half price.'},
+  {f:'thaw',sys:'appr',k:{tend:5},t:'Planting Day: an apprentice who tends the garden today gains 5 loyalty.'}
+];
+const WX_SYS_NAME={nem:'Nemeses',crypt:'The crypt',research:'Research',pit:'The Pit',exp:'Expeditions',spirit:'Spirits',workshop:'The Workshop',brew:'Brewing',rift:'The Rift',phyl:'Corruption',scars:'Scars',garden:'The grave garden',lines:'Bloodlines',appr:'Apprentices'};
+const wxRowOn=(r,s,w)=>r.s?r.s===s:r.w?r.w===w:festToday(r.f);
+function wxRule(sys){ if(!WX_ON||!S) return null; const s=seasonNow(), w=wxNow(); let o=null; for(const r of WX_SYS) if(r.sys===sys&&wxRowOn(r,s,w)) o=Object.assign(o||{},r.k); return o; }
+const wxK=(sys,k,d)=>{ const R=wxRule(sys); return R&&R[k]!=null?R[k]:d; };
+const WX_SYS_OPEN={nem:()=>(S.nem||[]).length>0,crypt:()=>cryptOpen(),research:()=>typeof RESEARCH_ON!=='undefined'&&RESEARCH_ON&&bl('library')>=1,pit:()=>pitOpen(),
+  exp:()=>typeof raidPool==='function'&&raidPool().some(isCommander),spirit:()=>typeof SPIRIT_ON!=='undefined'&&SPIRIT_ON&&T_('spirits')>0,workshop:()=>consOpen(),brew:()=>bl('apoth')>=1,
+  rift:()=>riftOpen(),phyl:()=>typeof PHYL_ON!=='undefined'&&PHYL_ON&&corr()>0,scars:()=>scarsL().length>0,garden:()=>gardenOpen(),lines:()=>typeof LINES_ON!=='undefined'&&LINES_ON&&Object.keys(S.lines||{}).length>0,appr:()=>apprOpen()};
+function wxToday(){   // the dawn page: today's rules for the systems you have opened
+  if(!WX_ON||!S) return []; const s=seasonNow(), w=wxNow(); return WX_SYS.filter(r=>wxRowOn(r,s,w)&&(!WX_SYS_OPEN[r.sys]||(()=>{ try{ return !!WX_SYS_OPEN[r.sys](); }catch(e){ return false; } })())).map(r=>r.t);
+}
+function wxSysCxHTML(){
+  const nm=r=>r.s?SEASONS.find(x=>x.id===r.s).name:r.w?wxName(r.w):FESTS[r.f].name;
+  return '<p class="group-h">The seasons and the weather in every house</p>'+cxList(WX_SYS.map(r=>cxRow(nm(r)+': '+WX_SYS_NAME[r.sys],r.t)));
+}
 // ===== R26 PR A: spirits and soulbinding =====
 // A body that fails its raise leaves a spirit of its kind 40% of the time (60% for an elite, always for a boss), if its kind
 // has a foe kit or is a boss. Spirits ride in the Spirit Lantern for the run (6 places, 8 with the Altar at level 4) and bank
@@ -9950,10 +10002,10 @@ const spiritBoss=n=>bossKind(n);
 const spiritKit=n=>spiritBoss(n)?null:(KIT_OF[n]||null);
 const spiritOk=n=>!!n&&(spiritBoss(n)||!!KIT_OF[n]);
 const spiritName=n=>(spiritBoss(n)?'':'')+n;
-const lanternCap=()=>LANTERN+(bl('altar')>=LANTERN_ALT_LV?LANTERN_ALT:0)+rsLantern();   /* Essence Wells (game-purse.js) */
+const lanternCap=()=>LANTERN+(bl('altar')>=LANTERN_ALT_LV?LANTERN_ALT:0)+rsLantern()+wxK('spirit','lantern',0);   /* the Long Dark (game-wx.js) */   /* Essence Wells (game-purse.js) */
 const spiritTier=r=>Math.max(0,Math.min(DUNGEONS.length-1,(r&&r.di)|0));
 // ----- spirits from failed raises (tryRaise)
-function spiritCh(c){ return Math.min(1,(c.boss?1:c.elite?SPIRIT_CH_ELITE:SPIRIT_CH)+soV('spk')); }
+function spiritCh(c){ return Math.max(0,Math.min(1,(c.boss?1:c.elite?SPIRIT_CH_ELITE:SPIRIT_CH)+soV('spk')+(c.boss?0:wxK('spirit','ch',0)))); }   /* the veil: thick in High Sun, thin in the Long Dark (game-wx.js) */
 function spiritFrom(c){
   const r=S.run; if(!SPIRIT_ON||!r||!c||!spiritOk(c.base)) return false;
   if(Math.random()>=spiritCh(c)) return false;
@@ -10195,8 +10247,9 @@ function pitSim(mine,foes,tac,seed){
   const hexd={};
   const tk=u=>u.trK||1, dmgK=(a,t)=>(a.side==='p'&&tac==='fury'?1.15:1)*(a.tr==='venom'?1+.1*tk(a):1)*(a.tr==='berserk'&&a.hp<a.maxHp/2?1+.25*tk(a):1)*(hexd[a.side+a.j]>0?.8:1);
   const takeK=t=>(t.tr==='stalwart'?1-.2*tk(t):1)*(t.side==='p'&&tac==='guard'&&t.role==='vanguard'?.75:1)*(t.side==='p'&&tac==='fury'?1.15:1);
-  let turn=1;
-  for(;turn<=PIT_TURNS&&alive('p').length&&alive('f').length;turn++){
+  let turn=1; const W=wxRule('pit')||{}, wx=!W.nowx, maxT=wx&&W.turns?W.turns:PIT_TURNS;   /* heat, storm; the Long Dark keeps the weather out (game-wx.js) */
+  for(;turn<=maxT&&alive('p').length&&alive('f').length;turn++){
+    if(wx&&W.storm&&turn%WX_STORM_EVERY===0){ const L=all.filter(u=>u.hp>0), u=L[Math.floor(rnd()*L.length)]; if(u){ const d=Math.max(1,Math.round(u.maxHp*WX_STORM)); u.hp=Math.max(1,u.hp-d); log.push([turn,'Lightning','hits',u.n,d]); } }
     for(const a of all){ if(a.hp<=0) continue; const foe=a.side==='p'?'f':'p', F=alive(foe), A=alive(a.side); if(!F.length) break;
       if(a.tr==='mending'&&a.hp<a.maxHp) a.hp=Math.min(a.maxHp,a.hp+Math.round(a.maxHp*.05*tk(a)));
       if(a.role==='mender'){ const w=A.slice().sort((x,y)=>x.hp/x.maxHp-y.hp/y.maxHp)[0]; if(w&&w.hp<w.maxHp){ const h=Math.round(a.atk*.9*(a.side==='p'&&tac==='mend'?1.5:1)); w.hp=Math.min(w.maxHp,w.hp+h); log.push([turn,a.n,'heals',w.n,h]); continue; } }
@@ -10210,7 +10263,8 @@ function pitSim(mine,foes,tac,seed){
     }
     for(const k in hexd) if(hexd[k]>0) hexd[k]--;
   }
-  const won=alive('p').length>0&&!alive('f').length;
+  const hpF=s=>{ const L=all.filter(u=>u.side===s); return L.reduce((a,u)=>a+Math.max(0,u.hp),0)/Math.max(1,L.reduce((a,u)=>a+u.maxHp,0)); };
+  const won=alive('p').length>0&&(!alive('f').length||(wx&&!!W.turns&&turn>maxT&&hpF('p')>hpF('f')));   /* heat: decided on HP */
   return {won,turns:turn-1,log,mine,foes};
 }
 function pitOpp(){   // today's opponent: a tournament match (PR B), a rematch (PR B), else the next champion of the ladder
@@ -10310,7 +10364,7 @@ function tourAfter(won){   // your match is over: the other matches of the round
     else { const res=pitSim(pitChamp(a).map(u=>Object.assign(u,{side:'p'})),pitChamp(c),'none',dayHash(S.day,a,c,0x70b)); next.push(res.won?a:c); } }
   T.b=next; T.r++;
   if(!won){ T.out=true; return 'You are out of the tournament.'; }
-  if(next.length===1){ T.won=true; const P=pitSt(); P.tok=(P.tok|0)+PIT_TOUR_TOK; const g=Math.round(PIT_TOUR_GOLD*(1+P.rank/10)); S.gold+=g; tally('tourWins'); return 'You win the tournament: +'+PIT_TOUR_TOK+' tokens, +'+g+' gold.'+psTour()+spkTourDread(); }
+  if(next.length===1){ T.won=true; const P=pitSt(), tk=wxK('pit','tour',1), tt=Math.round(PIT_TOUR_TOK*tk); P.tok=(P.tok|0)+tt; const g=Math.round(PIT_TOUR_GOLD*(1+P.rank/10)*tk); S.gold+=g; tally('tourWins'); return 'You win the tournament: +'+tt+' tokens, +'+g+' gold'+(tk>1?' (High Sun crowds)':'')+'.'+psTour()+spkTourDread(); }
   return 'Through to the '+(next.length===2?'final':'semi-final')+'.';
 }
 function pitExhibit(){ const a=dayHash(S.day,0xe7)%PIT_CHAMPS.length, b=(a+1+dayHash(S.day,0xe8)%(PIT_CHAMPS.length-1))%PIT_CHAMPS.length; return [Math.min(a,b),Math.max(a,b)]; }
@@ -10373,7 +10427,7 @@ const scarsL=()=>(SCAR_ON&&S&&S.player&&Array.isArray(S.player.scars))?S.player.
 function scarHere(p){ if(!p) return true; const r=S&&S.run; if(!r) return false;
   if(p==='siege') return !!r.siege; if(p==='tw') return !!r.tw; if(p==='rift') return !!r.rift;
   return p[0]==='g'&&!r.siege&&!r.tw&&!r.rift&&!r.sv&&!r.trial&&(r.di|0)===+p.slice(1); }
-const scarSide=(s,side)=>{ const D=SCARS[s.k]; if(!D||(side==='bane'&&s.rit)) return []; const m=s.deep?SCAR_DEEP:1;
+const scarSide=(s,side)=>{ const D=SCARS[s.k]; if(!D||(side==='bane'&&s.rit)) return []; const m=(s.deep?SCAR_DEEP:1)*wxK('scars','k',1);   /* rain: old wounds ache (game-wx.js) */
   return D[side].map(([k,v,p])=>{ let x=v*m; if(side==='bane'&&k==='drp'&&typeof formIs==='function'&&formIs('colossus')) x=Math.abs(x); return [k,k==='slot'||k==='dotT'||k==='sk1'?Math.round(x):x,p]; }); };   // the Bone Colossus turns armor banes into boons
 function scarV(k){   // the sum of one effect over your scars, where you stand now
   if(!SCAR_ON||!S||!S.player) return 0; let v=0;
@@ -10420,7 +10474,7 @@ function scarLine(s,side){ const L=scarSide(Object.assign({deep:0,rit:0},s),side
 function scarReplace(i){ const P=S.player, p=P&&P.scarP; if(!SCAR_ON||!p||S.mode==='battle') return false; i=i|0; if(!P.scars[i]) return false; P.scars[i]={k:p.k,deep:0,rit:0,day:p.day}; delete P.scarP; tally('scars'); P.hp=Math.min(P.hp,pMax()); P.mana=Math.min(P.mana,pMana()); return true; }
 function scarFade(){ const P=S.player; if(!P||!P.scarP||S.mode==='battle') return false; delete P.scarP; return true; }
 // ----- the Temple heals, the Apothecary deepens, a heart ritualizes
-const scarHealG=()=>Math.round(SCAR_HEAL_G*S.player.lvl*(faithRank('hon')>=3?.5:1));   // Morrow's mercy: half
+const scarHealG=()=>Math.round(SCAR_HEAL_G*S.player.lvl*(faithRank('hon')>=3?.5:1)*wxK('scars','heal',1));   /* Planting Day (game-wx.js) */   // Morrow's mercy: half
 function scarHealWhy(i){ const s=scarsL()[i|0]; if(!s) return 'No such scar.'; if(S.mode!=='town') return 'Only in town.';
   if(!(bl('temple')>=1)&&!(faithRank('hon')>=3)) return 'The Temple (or Morrow at rank 3) heals scars.'; if(S.gold<scarHealG()) return 'Needs '+scarHealG()+' gold.'; return ''; }
 function scarHeal(i){ if(scarHealWhy(i)) return false; S.gold-=scarHealG(); S.player.scars.splice(i|0,1); if(!S.player.scars.length) delete S.player.scars; tally('scarHeals'); return true; }
@@ -10512,8 +10566,8 @@ function crRetype(i,t){ const C=crSt(), R=C.rooms[i|0]; if(!cryptOpen()||S.mode!
 function crPost(uid,i){ const C=crSt(), m=(S.reserve||[]).find(x=>x.uid===uid); if(!cryptOpen()||S.mode!=='town'||!crPostable(m)) return false;
   if(i==null||i<0){ delete m.post; return true; } i=i|0; if(!C.rooms[i]||crPosts(i).filter(x=>x!==m).length>=CR_POST) return false; m.post=i; return true; }
 function crTrapWhy(i,k){ const C=crGet(), R=C.rooms[i|0], T=CR_TRAP[k]; if(!cryptOpen()) return 'Needs the Crypt.'; if(S.mode!=='town') return 'Only in town.'; if(!R||!T) return 'No such trap.'; if(R.tr.length>=CR_TRAPS) return 'Two traps a room.';
-  if(R.tr.includes(k)) return 'Already set here.'; if(S.gold<T.g) return 'Needs '+T.g+' gold.'; if(T.d&&(S.dust||0)<T.d) return 'Needs '+T.d+' bone dust.'; return ''; }
-function crTrap(i,k){ if(crTrapWhy(i,k)) return false; const T=CR_TRAP[k]; S.gold-=T.g; if(T.d) S.dust-=T.d; crSt().rooms[i|0].tr.push(k); tally('cryptTraps'); if(k==='mirror') tally('crMirror'); return true; }
+  if(R.tr.includes(k)) return 'Already set here.'; if(S.gold<crTrapG(T)) return 'Needs '+crTrapG(T)+' gold.'; if(T.d&&(S.dust||0)<T.d) return 'Needs '+T.d+' bone dust.'; return ''; }
+function crTrap(i,k){ if(crTrapWhy(i,k)) return false; const T=CR_TRAP[k]; S.gold-=crTrapG(T); if(T.d) S.dust-=T.d; crSt().rooms[i|0].tr.push(k); tally('cryptTraps'); if(k==='mirror') tally('crMirror'); return true; }
 function crUntrap(i,k){ const R=crSt().rooms[i|0]; if(!R||S.mode!=='town') return false; const j=R.tr.indexOf(k); if(j<0) return false; R.tr.splice(j,1); return true; }
 function crShare(v){ if(!CR_SHARES.includes(+v)||S.mode!=='town') return false; crSt().share=+v; return true; }
 function crDefault(){   // the default layout: rooms you can afford, posts by role, spikes and gas
@@ -10529,7 +10583,8 @@ function crBandsOpen(){ const C=crGet(), L=['robbers']; if(C.rooms.length>=3) L.
   if(siegeOpen()&&siegeTier()>=2) L.push('templars'); if((S.rival&&S.rival.arc&&(S.rival.arc.ch|0)>=2&&!S.rival.arc.end)||succThieves()) L.push('thieves');   /* the Successor's thieves (game-after.js) */
   if(S.gold>=CR_DELVER_G&&dreadBand().id!=='terror') L.push('delvers'); if(spkVbOpen(S.day)) L.push('village');   /* a village that fears you (game-spokes.js) */ return L; }   // Terror: nobody dares delve
 function crBand(day){ const L=crBandsOpen(); if(L.includes('delvers')&&dayHash(day,0xde1)%3===0) return 'delvers'; return L[dayHash(day,0xba4)%L.length]; }
-const crGap=()=>{ const b=dreadBand().id; return b==='afraid'||b==='terror'?[4,6]:CR_GAP; };
+const crGap=()=>{ const b=dreadBand().id, g=b==='afraid'||b==='terror'?[4,6]:CR_GAP, x=wxK('crypt','gap',0); return x?g.map(v=>Math.max(1,v+x)):g; };   /* Thaw: a day sooner (game-wx.js) */
+const crTrapG=T=>Math.round(T.g*wxK('crypt','trap',1));   /* Thaw: traps 20% cheaper (game-wx.js) */
 const crTonight=()=>cryptOpen()&&!!S.crypt&&S.day>=S.crypt.next;
 function crParty(band,day){   // the intruders, fresh: stats at your gate's rank and your level
   const B=CR_BAND[band], rk=topGate(), lv=S.player.lvl, nm=band==='delvers'?CR_DELVERS.slice():null;
@@ -10540,7 +10595,7 @@ function crParty(band,day){   // the intruders, fresh: stats at your gate's rank
 // ----- the night
 function crSim(rooms,party,watch,seed){   // room by room; returns {won (you held), lines, fallen (intruders), out (your posts that fell), room (where it ended)}
   const rnd=trialRng(seed,9), lines=[], out=[], fallen=[], ks={}, shrineK=typeof SPIRIT_ON!=='undefined'&&SPIRIT_ON?Math.min(CR_SHRINE_MAX,new Set(Object.keys(S.spirits||{}).filter(k=>S.spirits[k]>0).map(k=>k.split('|')[0])).size):0;
-  const alive=()=>party.filter(u=>u.hp>0&&!u.gone); let ri=0; const broke=[];
+  const alive=()=>party.filter(u=>u.hp>0&&!u.gone); let ri=0; const broke=[], W=wxRule('crypt')||{}, tK=W.trapK||1;   /* fog and rain on the crypt (game-wx.js) */
   for(;ri<rooms.length&&alive().length;ri++){
     const R=rooms[ri], RN=CR_ROOM[R.t].name; party.forEach(u=>{ delete u.gone; delete u.root; delete u.pois; delete u.mir; });
     const posts=R.posts.map((m,j)=>{ const fk=stFamK(R.posts,m); let hp=m.maxHp*(R.t==='hall'?1+CR_HALL:1)*fk, atk=m.atk*fk;   /* a family guards its tomb (game-story.js) */ if(R.t==='works'&&m.cons){ hp*=1+CR_WORKS; atk*=1+CR_WORKS; } return {n:m.nick,uid:m.uid,role:m.role,hp:Math.round(hp),maxHp:Math.round(hp),atk:Math.round(atk),side:'p',j}; });
@@ -10549,8 +10604,8 @@ function crSim(rooms,party,watch,seed){   // room by room; returns {won (you hel
     // traps, unless a lockbreaker disarms the first
     let traps=R.tr.slice(); const lk=alive().find(u=>u.lock); if(lk&&traps.length){ const k=traps.shift(); lines.push([ri,lk.n+' disarms the '+CR_TRAP[k].name+'.']); }
     for(const k of traps){ const A=alive(); if(!A.length) break; const big=A.slice().sort((a,b)=>b.atk*2+b.hp/4-(a.atk*2+a.hp/4))[0];
-      if(k==='spikes'){ const d=Math.round(A[0].maxHp*.15); A[0].hp=Math.max(0,A[0].hp-d); lines.push([ri,'The '+CR_TRAP[k].name+' takes '+A[0].n+' for '+d+'.']); }
-      else if(k==='ceiling'){ A.forEach(u=>{ u.hp=Math.max(0,u.hp-Math.round(u.maxHp*.25)); }); broke.push([ri,k]); lines.push([ri,'The ceiling comes down on them.']); }
+      if(k==='spikes'){ const d=Math.round(A[0].maxHp*.15*tK); A[0].hp=Math.max(0,A[0].hp-d); lines.push([ri,'The '+CR_TRAP[k].name+' takes '+A[0].n+' for '+d+'.']); }
+      else if(k==='ceiling'){ A.forEach(u=>{ u.hp=Math.max(0,u.hp-Math.round(u.maxHp*.25*tK)); }); broke.push([ri,k]); lines.push([ri,'The ceiling comes down on them.']); }
       else if(k==='gas'){ A.forEach(u=>{ u.pois=3; }); lines.push([ri,'Grave-gas fills the room.']); }
       else if(k==='snare'){ big.root=2; lines.push([ri,'A bone snare roots '+big.n+'.']); }
       else if(k==='mirror'){ big.mir=1; lines.push([ri,'The Mirror of Names turns '+big.n+' against its own.']); }
@@ -10565,6 +10620,7 @@ function crSim(rooms,party,watch,seed){   // room by room; returns {won (you hel
       if(R.t==='maze') for(const u of F){ if(rnd()<CR_LOST){ u.gone=1; u.hp=Math.max(1,u.hp-Math.round(u.maxHp*.1)); lines.push([ri,u.n+' gets lost in the maze.']); } }
       const order=vault?posts.concat(party):party.concat(posts);
       for(const a of order){ if(a.hp<=0||a.gone) continue; const foeSide=a.side==='p'?'f':'p';
+        if(turn===1&&((W.blind&&!vault&&a.side==='p'&&!a.hero)||(W.flood&&vault&&a.side==='f'))) continue;   /* fog: the posts don't see them come; rain: the flooded vault holds them */
         let T=foeSide==='f'?alive():posts.filter(u=>u.hp>0); if(foeSide==='f'&&stair) T=T.slice(0,1); if(a.side==='f'&&a.mir&&turn===1){ T=alive().filter(u=>u!==a); }
         if(!T.length) continue; if(a.root>0){ a.root--; continue; }
         if(a.role==='mender'){ const own=(a.side==='p'?posts:alive()).filter(u=>u.hp>0), w=own.sort((x,y)=>x.hp/x.maxHp-y.hp/y.maxHp)[0]; if(w&&w.hp<w.maxHp*.8){ w.hp=Math.min(w.maxHp,w.hp+Math.round(a.atk*.9)); continue; } }
@@ -10590,6 +10646,7 @@ function cryptNight(){   // endDay, on a night with no siege: the band comes if 
   for(const uid of res.out){ const m=(S.reserve||[]).find(x=>x.uid===uid); if(m) m.crOut=day+1; }
   { const top=Math.max(1,...S.army.filter(m=>!m.thrall).map(m=>m.lvl)); for(const m of S.reserve||[]) if(rooms.some(R=>R.posts.some(x=>x.uid===m.uid))&&m.lvl<top) minionXp(m,Math.round(mneed(m.lvl)*CR_XP)); }   /* the posts learn, never past the army's top */
   if(C.watch===day) tally('crWatch'); stCryptNight(res,rooms,band);   /* the posts' kills and stories (game-story.js) */
+  if(WX_ON){ tally('crWx_'+wxNow()); if(res.won) tally('crWxW_'+wxNow()); }   /* R42: the bots' crypt by weather */
   if(res.won) crRepelled(C,L,band,res); else crRobbed(C,L,band,res);
   C.log=[L].concat(C.log||[]).slice(0,CR_LOG); C.n=(C.n|0)+1; delete C.watch;
   const g=crGap(); C.next=day+1+g[0]+dayHash(day,0x6a9)%(g[1]-g[0]+1); if(siegeOpen()&&sg().next===C.next) C.next++;   /* never on a siege night */
@@ -10692,7 +10749,7 @@ function rsWhy(id){ const N=RS_NODE[id]; if(!RESEARCH_ON) return 'off'; if(!N) r
   if(N.t>1){ const lo=RS_IDS.filter(x=>RS_NODE[x].br===N.br&&RS_NODE[x].t===N.t-1&&rsHas(x)).length; if(lo<RS_TIER_NEED) return 'Needs '+RS_TIER_NEED+' nodes of tier '+(N.t-1)+' in '+RS_BR[N.br].name+'.'; }
   if((S.rp|0)<N.rp) return 'Needs '+N.rp+' research points.'; return rsWhy2(id); }   /* a second currency (game-purse.js) */
 function rsLearn(id){ if(rsWhy(id)) return false; const N=RS_NODE[id]; S.rp-=N.rp; rsLearn2(id); if(!S.rp) delete S.rp; S.research=Object.assign({},S.research,{[id]:1}); tally('rsNodes'); if(N.cap) tally('rsCap_'+N.br); if(RS_IDS.every(rsHas)) tally('rsAll'); syncArmy(); return true; }
-const rsStudyRP=()=>RS_SRC.study+Math.max(0,bl('library')-RS_LIB_LV);
+const rsStudyRP=()=>RS_SRC.study+Math.max(0,bl('library')-RS_LIB_LV)+wxK('research','study',0);   /* Thaw, the Long Dark (game-wx.js) */
 function rsStudyWhy(){ if(!RESEARCH_ON) return 'off'; if(S.mode!=='town') return 'Only in town.'; if(!(bl('library')>=1)) return 'Needs the Library.'; if(S.watches<1) return 'Needs a watch.'; return ''; }
 function rsStudy(){ if(rsStudyWhy()) return 0; S.watches--; tally('rsStudy'); const g=rsGain(rsStudyRP(),'study'); if(S.watches<=0) endDay(); return g; }   // the last watch closes the day, as a run's does (a reload would close it anyway)
 // ----- the rules the nodes change (read by hooks in the other files)
@@ -10975,8 +11032,8 @@ const nemOut=n=>spkOn()&&MAP_ON&&!!n&&nemNode(n)!==nemHome(n);
 const nemEdge=n=>nemOut(n)&&VALLEY_ADJ[nemNode(n)].some(([v])=>v==='T');
 const nemVilOf=n=>{ const id=nemNode(n); return VIL_IDS.filter(v=>VALLEY_ADJ[id].some(([x])=>x===VILLAGES[v].node)); };
 function nemWalk(){   // nemDawn, the first dawn of a week: every nemesis takes one road toward town, never into it
-  if(!spkOn()||!MAP_ON) return;
-  for(const n of S.nem||[]){ const at=nemNode(n), d=mapDist(at,'T');
+  if(!spkOn()||!MAP_ON||wxK('nem','stay')) return; const steps=wxK('nem','walk2')&&seasonDay()<=7?2:1;   /* snow: they wait; Thaw's first week: two roads (game-wx.js) */
+  for(let st=0;st<steps;st++) for(const n of S.nem||[]){ const at=nemNode(n), d=mapDist(at,'T');
     const L=VALLEY_ADJ[at].map(([v])=>v).filter(v=>v!=='T'&&mapDist(v,'T')<d).sort((a,b)=>mapDist(a,'T')-mapDist(b,'T')||(a<b?-1:1)); if(!L.length) continue;
     n.node=L[0]; delete n.lr; tally('nemSteps'); spkNote(n.name+' walks out of the '+DUNGEONS[n.g].name+' toward the town. It stands at '+nodeName(n.node)+' now'+(nemEdge(n)?', at the town\'s edge: it will join the next siege.':'.'),'bad'); }
 }
@@ -18495,6 +18552,43 @@ TR_RX.unshift([/^Someone has picked up the torn pages\. (.+?), a lesser keeper, 
  [/^From the thieves' cache: (.+?) comes? home Reclaimed$/,"Hırsızların zulasından: $1 Geri Alınmış olarak eve dönüyor"],[/^At (.+?)'s camp, (.+?) stays with them and (.+?), once an? (.+?), comes home with you$/,"$1 kampında $2 onlarla kalıyor ve bir zamanlar {t4} olan $3 seninle eve dönüyor"],
  [/^(.+?)'s camp$/,"$1 kampı"],[/^A lesser keeper with the rival's torn pages: beaten (\d+) of (\d+) times\. They leave for good at the (\d+)rd$/,"Rakibin yırtık sayfalarını taşıyan daha küçük bir defter tutucu: $2 kezden $1 kez yenildi. $3. yenilgide sonsuza dek giderler"],
  [/^End them: their three uniques and every body they hold come to you\. Spare them: they stand with you from today \(a weekly body trade, the first wave of a siege\)$/,"Onları bitir: üç benzersizleri ve tuttukları her beden sana gelir. Bağışla: bugünden itibaren yanında dururlar (haftalık beden takası, bir kuşatmanın ilk dalgası)"]);
+// ----- R42: every season, everywhere (game-wx.js)
+[["The seasons and the weather in every house","Her evde mevsimler ve hava"],["Today's sky:","Bugünün göğü:"],["Something walks in the fog","Siste bir şey yürüyor"],
+ ["Nemeses","Baş düşmanlar"],["The crypt","Kripta"],["Research","Araştırma"],["Expeditions","Seferler"],["Spirits","Ruhlar"],["The Workshop","Atölye"],["Brewing","Demleme"],["The Rift","Yarık"],["Corruption","Yozlaşma"],["Scars","Yaralar"],["The grave garden","Mezar bahçesi"],["Bloodlines","Soy hatları"],["Apprentices","Çıraklar"],
+ ["Nemeses wake hungry: in the season's first week each walks two roads, not one.","Baş düşmanlar aç uyanır: mevsimin ilk haftasında her biri bir değil iki yol yürür."],
+ ["Soft ground: tomb robbers come a day sooner, and crypt traps cost 20% less.","Yumuşak toprak: mezar soyguncuları bir gün erken gelir ve kripta tuzakları %20 daha ucuzdur."],
+ ["Spring cleaning at the Library: study pays +1 research point.","Kütüphanede bahar temizliği: çalışma +1 araştırma puanı verir."],
+ ["Crowds at the Pit: a tournament pays 50% more tokens and gold.","Çukurda kalabalık: turnuva %50 daha fazla jeton ve altın öder."],
+ ["Long days: an expedition's approach is 5% likelier, its haul 3% less (it spoils in the sun).","Uzun günler: seferin yaklaşması %5 daha olası, ganimeti %3 daha az (güneşte bozulur)."],
+ ["The veil is thick: a failed raise leaves a spirit 10 points less often.","Perde kalın: başarısız bir diriltme 10 puan daha seyrek ruh bırakır."],
+ ["Parts are plenty: sewing a construct part takes one trophy fewer.","Parça bol: bir yapıt parçası dikmek bir ganimet daha az ister."],
+ ["A rich harvest: the first brew of each week yields one more dose.","Bereketli hasat: her haftanın ilk demlemesi bir doz fazla verir."],
+ ["The folds are ripe: Riftborn pieces drop 6% a room, not 5%.","Kıvrımlar olgun: Yarıkdoğan parçalar oda başına %5 değil %6 düşer."],
+ ["The veil is thin: spirits come 10 points more often, and the lantern holds one more.","Perde ince: ruhlar 10 puan daha sık gelir ve fener bir tane fazla tutar."],
+ ["Long nights by candle: study pays +1 research point.","Mum ışığında uzun geceler: çalışma +1 araştırma puanı verir."],
+ ["The dark is close: corruption gains are 15% larger, and a day without raising takes 1 more off.","Karanlık yakın: yozlaşma artışları %15 daha büyük, diriltmesiz bir gün 1 fazla düşürür."],
+ ["The Pit moves under the town: no weather in its bouts.","Çukur kasabanın altına taşınır: dövüşlerinde hava yok."],
+ ["Fog on the crypt: traps deal 25% more, but your posts lose their first turn outside the vaults.","Kriptada sis: tuzaklar %25 fazla vurur, ama nöbetçilerin mahzenler dışında ilk turlarını kaybeder."],
+ ["Fog on the roads: a walking nemesis shows only as a \"?\" on the map.","Yollarda sis: yürüyen bir baş düşman haritada yalnızca \"?\" olarak görünür."],
+ ["Fog: expeditions sneak in (approach +5%) and carry less out (haul -5%).","Sis: seferler gizlice girer (yaklaşma +%5) ve daha az taşır (ganimet -%5)."],
+ ["Storm over the Pit: every third turn lightning strikes a fighter for 10% (never a killing blow).","Çukurun üstünde fırtına: her üç turda bir yıldırım bir dövüşçüye %10 vurur (asla öldürmez)."],
+ ["Iron draws the charge: lightning heals a construct 10% instead of hurting it.","Demir yükü çeker: yıldırım bir yapıtı incitmek yerine %10 iyileştirir."],
+ ["Tracks in the snow: tonight's crypt raid shows on the week strip.","Karda izler: bu geceki kripta baskını hafta şeridinde görünür."],
+ ["Snow: an expedition sent today stays out a night longer, at the same pay a night.","Kar: bugün gönderilen sefer bir gece fazla kalır, gece başına aynı ücretle."],
+ ["Snow: nemeses wait out the cold and do not walk.","Kar: baş düşmanlar soğuğun geçmesini bekler ve yürümez."],
+ ["Rain floods the vaults: intruders lose their first turn there.","Yağmur mahzenleri basar: davetsiz misafirler orada ilk turlarını kaybeder."],
+ ["Old wounds ache: every scar's bane and boon is 15% stronger today.","Eski yaralar sızlar: bugün her yaranın kusuru ve lütfu %15 daha güçlü."],
+ ["Heat: every plot in the grave garden ages a day (it ripens, and rots, a day sooner).","Sıcak: mezar bahçesindeki her parsel bir gün yaşlanır (bir gün erken olgunlaşır ve çürür)."],
+ ["Heat in the Pit: bouts last at most 20 turns, and are then decided on HP.","Çukurda sıcak: dövüşler en fazla 20 tur sürer, sonra Can'a göre karar verilir."],
+ ["Blood rain: every corruption gain is doubled, and so is the day without raising.","Kan yağmuru: her yozlaşma artışı ikiye katlanır, diriltmesiz gün de öyle."],
+ ["Blood rain: a nemesis met today is a level higher, and its body rises at +15.","Kan yağmuru: bugün karşılaşılan baş düşman bir seviye yüksek ve bedeni +15 ile dirilir."],
+ ["Blood rain: a minion raised today inherits one more step of its line.","Kan yağmuru: bugün diriltilen bir köle soyundan bir basamak fazla miras alır."],
+ ["Planting Day: the Temple heals scars at half price.","Ekim Günü: Tapınak yaraları yarı fiyatına iyileştirir."],
+ ["Planting Day: an apprentice who tends the garden today gains 5 loyalty.","Ekim Günü: bugün bahçeye bakan çırak 5 sadakat kazanır."]
+].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
+TR_RX.unshift([/^(Thaw|High Sun|Harvest|Long Dark|Fog|Storm|Snow|Rain|Heat|Blood rain|Planting Day): (Nemeses|The crypt|Research|The Pit|Expeditions|Spirits|The Workshop|Brewing|The Rift|Corruption|Scars|The grave garden|Bloodlines|Apprentices)$/,"{t1}: {t2}"],
+ [/^You win the tournament: \+(\d+) tokens, \+(\d+) gold \(High Sun crowds\)\.?$/,"Turnuvayı kazandın: +$1 jeton, +$2 altın (Yüksek Güneş kalabalığı)."],
+ [/^Lightning strikes (.+?), and the iron drinks it: \+(\d+) HP$/,"Yıldırım $1 üzerine düşüyor ve demir onu içiyor: +$2 Can"]);
 function trCore(t){ const nums=[]; const key=t.replace(/\d+(?:[.,]\d+)?/g,m=>{ nums.push(m); return '#'; }); let v=TR_DICT.get(key), low=false;
   if(v==null&&/^[a-z]/.test(key)){ v=TR_DICT.get(key[0].toUpperCase()+key.slice(1)); low=v!=null; }   // "every kill restores # mana" after "Censer: "
   if(v==null) return null; let i=0; v=v.replace(/#/g,()=>nums[i++]); return low?v[0].toLocaleLowerCase('tr')+v.slice(1):v; }
@@ -20396,6 +20490,7 @@ function dawnDueLines(){
   if(bmOpen()) add('The black market is open today','tab','market','Market');
   if(typeof tourOpp==='function'&&tourOpp()) add('A tournament round in the Bone Pit today','tab','army','Pit');
   if(festToday()) add('Today is '+FESTS[seasonNow()].name+': '+FESTS[seasonNow()].d);
+  { const T=wxToday(); if(T.length) add('<b>Today\'s sky:</b> '+T.map(t=>'<span>'+t+'</span>').join(' ')); }   /* R42: the season and weather in every house (game-wx.js) */
   return out.join('')||'<p class="q-note">Nothing is due today.</p>';
 }
 function dawnHTML(){
@@ -21065,6 +21160,7 @@ function wxCxHTML(){
    +'<p class="group-h">Weather</p>'+cxP('Every day has weather from its season. It shows beside the day count; the Bell Tower or a god shows tomorrow\'s too. A storm never strikes the killing blow.')
    +cxList(Object.keys(WEATHER).map(k=>cxRow(WEATHER[k].name,WEATHER[k].d,SEASONS.filter(s=>WX_TABLE[s.id][k]).map(s=>s.name).join(', '))))
    +'<p class="group-h">Festivals</p>'+cxP('The living keep a festival on day '+FEST_DAY+' of every season.')+cxList(SEASONS.map(s=>cxRow(FESTS[s.id].name,FESTS[s.id].d,s.name)))
+   +wxSysCxHTML()   /* R42 */
    +'<p class="group-h">Seasonal foes</p>'+cxP('In their season one foe in five in some gates comes as a variant that resists one more type by '+Math.round(WX_VAR_RES*100)+'%. In the Harvest one gate room in eight may hold a Scarecrow-thing: an elite, tougher, weak to fire.')+cxList(Object.keys(WX_VARS).map(k=>cxRow(WX_VARS[k].pre,'Resists '+DTYPE[WX_VARS[k].res].name.toLowerCase()+'.',WX_VARS[k].gates.map(i=>DUNGEONS[i].name).join(', '))))
    +'<p class="group-h">The gods\' seasons</p>'+cxP('Each god likes a season: deeds count '+Math.round((WX_GOD-1)*100)+'% more in it (Ulm\'s Harvest +'+Math.round((WX_ULM-1)*100)+'%). Morrow: the Thaw. The Choir: the High Sun. Ulm: the Harvest. Vesh: the Long Dark. At rank '+WX_CALL_RANK+' Vesh can call snow and Morrow clear skies for tomorrow, once a week. Snow freezes the Oil cauldron.');
 }
@@ -21355,7 +21451,7 @@ function mapSVG(){
       +'<text class="v-name" y="6.4">'+nodeName(id)+'</text></g>'; }
   const sr=mapSiegeRoad(); if(sr&&MAP_SIEGE_FROM[sr]){ const f=MAP_SIEGE_FROM[sr]; h+='<line class="v-siege" x1="'+f[0]+'" y1="'+f[1]+'" x2="'+N.T.x+'" y2="'+N.T.y+'"><title>Tonight\'s siege comes by this road</title></line>'; }
   for(const o of mapSquads()){ const a=N[o.at]; h+='<g class="v-squad" transform="translate('+(a.x+3.4)+' '+(a.y-3.4)+')"><title>Your squad is in the field here</title><path d="M-.3 1.6V-1.8H1.6L1-1.2L1.6-.6H.3V1.6Z"/></g>'; }
-  for(const o of mapNems()){ const a=N[o.at]; h+='<g class="v-nem" transform="translate('+(a.x-3.6)+' '+(a.y-3.4)+')"><title>'+o.n.name+', Lv +'+nemUp(o.n)+(nemOut(o.n)?' (on the road)':'')+'</title><circle r="1.3"/>'+(nemOut(o.n)?'<text class="v-nem-n" y="-1.8">'+o.n.name+'</text>':'')+'</g>'; }
+  for(const o of mapNems()){ const a=N[o.at]; if(nemOut(o.n)&&wxK('nem','hide')){ h+='<g class="v-nem" transform="translate('+(a.x-3.6)+' '+(a.y-3.4)+')"><title>Something walks in the fog</title><circle r="1.3"/><text class="v-nem-n" y="-1.8">?</text></g>'; continue; }   /* fog hides it (game-wx.js) */ h+='<g class="v-nem" transform="translate('+(a.x-3.6)+' '+(a.y-3.4)+')"><title>'+o.n.name+', Lv +'+nemUp(o.n)+(nemOut(o.n)?' (on the road)':'')+'</title><circle r="1.3"/>'+(nemOut(o.n)?'<text class="v-nem-n" y="-1.8">'+o.n.name+'</text>':'')+'</g>'; }
   const E=S.map&&S.map.enc; if(E&&N[E.s]){ const a=N[E.s]; h+='<g class="v-enc" data-a="vnode" data-k="enc" transform="translate('+a.x+' '+(a.y+3.4)+')"><title>Something waits on the road</title><circle r="1.6"/><text y=".9">!</text></g>'; }
   const p=N[pos]; h+='<g class="v-me" transform="translate('+p.x+' '+(p.y-5.2)+')"><path d="M0 2.2L-1.6-.6A1.9 1.9 0 1 1 1.6-.6Z"/></g>';
   return h+'</svg>';

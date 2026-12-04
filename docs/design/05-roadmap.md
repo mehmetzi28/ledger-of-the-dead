@@ -60,7 +60,7 @@ substantial feature or rework; small fixes ride along inside one. Rounds name th
 | R39 | Fights one action can't skip: the top of the curve | P6 | G48, G2 | R34 | L | [spec](rounds/R39-fights-one-action-cant-skip.md) |
 | R40 | An interface for forty systems | P6 | G49 | R32, R33, R35, R38 | XL | [spec](rounds/R40-an-interface-for-forty-systems.md) |
 | R41 | The second balance pass, with a human playtest | P6 | G50, B6 | R32-R40, R42-R46 | L | [spec](rounds/R41-second-balance-pass-and-playtest.md) |
-| R42 | Every season, everywhere: the weather reaches the newest systems | P6 | G51 | R32, R34 | L | [spec](rounds/R42-every-season-everywhere.md) |
+| R42 | Every season, everywhere: the weather reaches the newest systems | Shipped (#76) | G51 | R32, R34 | L | [spec](rounds/R42-every-season-everywhere.md) |
 | R43 | The gods in every house: devotion reaches the spokes | P6 | G52 | R34, R35 | L | [spec](rounds/R43-the-gods-in-every-house.md) |
 | R44 | The hero's marks: scars, corruption, forms and runes in the valley | P6 | G53 | R33, R34 | L | [spec](rounds/R44-the-heros-marks.md) |
 | R45 | The deep places open outward: the Rift, the Tower, the Trials and the abbey | P6 | G54 | R33, R34 | L | [spec](rounds/R45-the-deep-places-open-outward.md) |

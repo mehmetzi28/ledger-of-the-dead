@@ -19,7 +19,7 @@ function lineAdd(m,dbl){   // an ancestor joins its kind's line; the oldest sing
 }
 const lineK=m=>LINES_ON&&m&&m.lin?LINE_K[Math.min(LINE_CAP,m.lin|0)]||0:0;   // extraMul: every stat
 function lineRise(m){   // tryRaise: the new minion inherits from its line
-  if(!LINES_ON||!m||m.thrall) return null; const k=lineKind(m), n=lineN(k); if(!n) return null; m.lin=n;
+  if(!LINES_ON||!m||m.thrall) return null; const k=lineKind(m), n=Math.min(LINE_CAP,lineN(k)+(lineN(k)?wxK('lines','step',0):0)); if(!n) return null; m.lin=n;   /* blood rain: a step more (game-wx.js) */
   const L=lineOf(k).filter(x=>x.t&&TRAITS[x.t]); let t=null;
   if(L.length&&LINE_TR[n]>0&&Math.random()<LINE_TR[n]){ t=L[Math.floor(Math.random()*L.length)].t; if(!m.traits.includes(t)){ m.traits[0]=t; tally('lineTraits'); } }
   if(n>=LINE_LV_AT) m.lvl=Math.max(m.lvl,Math.min(S.player.lvl+2,m.lvl+1));

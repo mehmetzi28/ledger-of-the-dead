@@ -179,7 +179,7 @@ function makeRiftborn(d,h,why){   // a Riftborn piece of depth d, chosen and rol
 }
 function rbDrop(r,last){   // roomWon, after the room's loot: a guardian always leaves one, any other room from depth RB_AT at RB_DROP (not in the weekly dive)
   const n=r.rift; if(!(n>=RB_AT)||r.wk) return; const g=!!guardAt(n)&&last, h=dayHash(S.uid,S.runs,r.room,n,211);
-  if(!g&&(h%10000)/10000>=RB_DROP*riftRew()) return;
+  if(!g&&(h%10000)/10000>=(RB_DROP+wxK('rift','rb',0))*riftRew()) return;   /* the Harvest (game-wx.js) */
   const it=makeRiftborn(n,h,g?'left by '+guardAt(n).name:'');
   if(it){ r.spoils.push(it.u); r.items=(r.items||0)+1; r.events.push({m:'Riftborn: '+ITEM[it.id].name+', '+RB_POW[it.rb.p].name+' at depth '+it.rb.d+'.',c:'ok'}); }
   else r.lostLoot.push('a Riftborn piece');
