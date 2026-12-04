@@ -18,7 +18,7 @@ const NEM_VERB=['gnawed down','drowned','burned','silenced','cut down','unmade',
 const nemOn=r=>!!r&&!r.tw&&!r.siege&&!r.trial&&!r.wk&&!r.rift&&!r.rg&&!r.rk&&!r.sv&&!!DUNGEONS[r.di];   // ordinary gate runs only
 const nemById=id=>(S.nem||[]).find(n=>n.id===id)||null;
 const nemAt=di=>(S.nem||[]).filter(n=>n.g===di&&!nemOut(n)).sort((a,b)=>nemUp(b)-nemUp(a))[0]||null;   // the strongest one haunting a gate
-const nemUp=n=>(n.k|0)+(n.wk|0);   // levels above its room
+const nemUp=n=>(n.k|0)-(n.hm?Math.floor((n.k|0)/2):0)+(n.wk|0);   // hm: Morrow's mercy, rank 5 (game-pantheon.js)   // levels above its room
 const nemTitle=n=>n.name+', who '+(NEM_VERB[n.g]||NEM_VERB[0])+' '+((n.v&&n.v[0]&&n.v[0].n)||'one of yours');
 const nemFoeOk=e=>!!e&&!e.boss&&!e.rival&&!e.secret&&!e.echo&&!e.guard&&!e.risen&&!e.living&&!e.stash;
 function nemDown(e,tg){   // a foe downed a minion (the foes' turn in act)
@@ -38,7 +38,7 @@ function nemMake(e,r,vs){
   const di=r.di, L=NEM_NAMES[di]||NEM_NAMES[0], used=(S.nem||[]).map(n=>n.name), i0=dayHash(S.day,S.runs,di,7)%L.length;
   let name=L[i0]; for(let j=0;j<L.length;j++){ const x=L[(i0+j)%L.length]; if(!used.includes(x)){ name=x; break; } }
   const best=vs.slice().sort((a,b)=>b.s-a.s)[0], n={id:++S.uid,name,g:di,base:e.base,role:e.role,k:vs.length,v:vs.map(x=>({n:x.n,d:S.day})),tr:TRAITS[best.t]?best.t:'',born:S.day,wk:0};
-  if(n.k>=NEM_ARCH) n.arch=1;
+  if(n.k>=NEM_ARCH) n.arch=1; godNemHalf(n);
   S.nem=S.nem||[];
   if(S.nem.length>=NEM_MAX){ const w=S.nem.slice().sort((a,b)=>nemUp(a)-nemUp(b))[0]; S.nem=S.nem.filter(x=>x!==w); notify(w.name+' is forgotten: a new grudge takes its place.',''); }
   S.nem.push(n); tally('nemBorn'); stNemBorn(n,vs);   /* the victims' stories (game-story.js) */
@@ -70,7 +70,8 @@ function nemHurt(e){   // hurtFoe: an arch-nemesis eats its stolen trait for a s
 function nemSlain(e,r){   // checkDeaths, after the kill's loot: trophies, the boss table's roll, the Avenged body and the headstones
   if(!e.nem) return; const n=nemById(e.nem); if(!n) return; if(spkTake(n,r)) return;   /* taken alive for the Pit (game-spokes.js) */
   S.nem=S.nem.filter(x=>x!==n); tally('nemSlain'); psNemesis(n);   /* the purse (game-purse.js) */ if(S.day-n.born>=NEM_OLD) tally('nemOld');
-  const key=trophyKey(e); if(TROPHY[key]){ r.troph=r.troph||{}; r.troph[key]=(r.troph[key]||0)+NEM_TRO; }
+  const key=trophyKey(e); if(TROPHY[key]){ r.troph=r.troph||{}; r.troph[key]=(r.troph[key]||0)+Math.round(NEM_TRO*godNemTro()); }   /* the Profane, rank 3 */
+  if(!S.army.some(m=>m.hp<=0)) deedAt('nem','clean'); if(e.stun>0) deedAt('nem','frozen'); if(typeof HITTER!=='undefined'&&HITTER&&named(HITTER)) deedAt('nem','named');   /* the gods (game-pantheon.js) */
   r.loot.push(pickRow(tableFor(e.rankI,e.role,true,false)));
   e.avg=n.tr||'+';   // corpseOf: the body rises Avenged, with the stolen trait
   for(const v of n.v){ const h=(S.memorial||[]).find(x=>x.nick===v.n&&!x.av); if(h) h.av=S.day; }
@@ -84,6 +85,6 @@ function nemFix(g){   // normalizeSave: S.nem only when the save has it
   const ok=n=>n&&typeof n==='object'&&typeof n.name==='string'&&DUNGEONS[n.g]&&typeof n.base==='string'&&DUNGEONS[n.g].mobs.some(m=>m[0]===n.base)&&Array.isArray(n.v)&&n.v.length;
   g.nem=Array.isArray(g.nem)?g.nem.filter(ok).slice(0,NEM_MAX).map(n=>{ const o={id:Math.floor(num(n.id,0)),name:cleanText(n.name).slice(0,40)||'Nameless',g:n.g,base:n.base,role:ROLES[n.role]?n.role:'striker',k:Math.max(1,Math.floor(num(n.k,1))),
     v:n.v.filter(v=>v&&typeof v.n==='string').slice(0,NEM_VMAX).map(v=>({n:cleanNick(v.n)||'Nameless',d:Math.max(1,Math.floor(num(v.d,1)))})),tr:TRAITS[n.tr]?n.tr:'',born:Math.max(1,Math.floor(num(n.born,1))),wk:Math.max(0,Math.floor(num(n.wk,0)))};
-    if(n.arch) o.arch=1; if(n.rc) o.rc=1; spkNemFix(n,o);   /* the walk (game-spokes.js) */ return keepOrder(n,o); }).filter(n=>n.v.length):[];
+    if(n.arch) o.arch=1; if(n.rc) o.rc=1; if(n.hm) o.hm=1; spkNemFix(n,o);   /* the walk (game-spokes.js) */ return keepOrder(n,o); }).filter(n=>n.v.length):[];
 }
 function keepOrder(src,o){ const out={}; for(const k of Object.keys(src)) if(k in o) out[k]=o[k]; for(const k of Object.keys(o)) if(!(k in out)) out[k]=o[k]; return out; }   // a repaired object keeps the save's key order

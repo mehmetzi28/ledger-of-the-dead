@@ -36,14 +36,14 @@ const consCap=()=>consCapOf(bl('workshop'));
 const consAll=()=>S.army.concat(S.reserve||[],S.broken||[]).filter(m=>m.cons);
 const consN=()=>consAll().length;
 const partsOf=k=>(S.parts&&S.parts[k])|0;
-const partTrophies=()=>(hasSpec('workshop',3,'a')?CONS_TROPHIES_SMITH:CONS_TROPHIES)+wxK('workshop','tro',0);   /* the Harvest (game-wx.js) */
+const partTrophies=()=>(hasSpec('workshop',3,'a')?CONS_TROPHIES_SMITH:CONS_TROPHIES)+wxK('workshop','tro',0)+godPartK();   /* the Harvest (game-wx.js); Ulm, rank 3 (game-pantheon.js) */   /* the Harvest (game-wx.js) */
 const partKinds=()=>Object.keys(S.parts||{}).filter(k=>partsOf(k)>0&&kindInfo(k));
 const armsType=I=>I.role==='striker'?GATE_HITS[I.g]||'phys':'phys';
 function addPart(k,n){ S.parts=S.parts&&typeof S.parts==='object'?S.parts:{}; S.parts[k]=partsOf(k)+n; }
 function usePart(k){ if(partsOf(k)<1) return false; S.parts[k]--; if(!S.parts[k]) delete S.parts[k]; return true; }
 function sewPart(name){   // trophies into a part
   const I=kindInfo(name), key=I&&(I.tw?'t:':'')+name, need=partTrophies(); if(!consOpen()||S.mode!=='town'||!I||((S.trophies||{})[key]|0)<need) return false;
-  S.trophies[key]-=need; if(!S.trophies[key]) delete S.trophies[key]; addPart(name,1); tally('partsSewn'); return true;
+  S.trophies[key]-=need; if(!S.trophies[key]) delete S.trophies[key]; addPart(name,1); tally('partsSewn'); deedAt('workshop','sew',need); return true;
 }
 function cutPart(i){   // an Embalmery body into a part (two with the Flesh Sculptor)
   const L=S.embalm||[], x=L[i], I=x&&x.c&&kindInfo(x.c.base); if(!consOpen()||S.mode!=='town'||!I||x.c.boss) return false;
@@ -122,13 +122,13 @@ function buildCons(c){
   const m={uid:++S.uid,armed:false,eq:null,nick:freeNick(),lvl:Math.max(1,S.player.lvl-2),xp:0,stage:0,traits:[],hp:1,maxHp:null,atk:0,cons:{fr:c.fr,ar:c.ar,hd:c.hd,co:c.co}};
   if(c.h2) m.cons.h2=c.h2; consApply(m); stAdd(m,'rs','ws'); m.lvl0=m.lvl; syncMinion(m); m.hp=m.maxHp;
   if(armyUsed()<slots()) S.army.push(m); else (S.reserve=S.reserve||[]).push(m);
-  tally('constructs'); S.ti=S.ti||{}; if(c.co.startsWith('heart:')) tally('heartCores'); if(new Set([c.fr,c.ar,c.hd].map(k=>kindInfo(k).g).concat([coreGate(c.co,-1)]).filter(g=>g>=0)).size>=4) tally('gatesInOne');
+  tally('constructs'); deedAt('workshop','build'); { const hk=kindInfo(c.hd); if(hk&&GATE_HITS[hk.g]==='frost') deedAt('workshop','frost'); }   /* the gods (game-pantheon.js) */ S.ti=S.ti||{}; if(c.co.startsWith('heart:')) tally('heartCores'); if(new Set([c.fr,c.ar,c.hd].map(k=>kindInfo(k).g).concat([coreGate(c.co,-1)]).filter(g=>g>=0)).size>=4) tally('gatesInOne');
   if(consN()>=3) tally('patchwork'); sfx('raise'); moment(m.nick+' is sewn together','ok');
   notify(m.nick+', a construct of '+c.fr+', stands up in the Workshop.','ok'); if(S.watches<=0) endDay(); return m;
 }
 function consBreak(m,r){   // the shatter roll, Ironman's loss, a fever: a construct breaks instead (true: handled)
   if(!m||!m.cons) return false; S.army=S.army.filter(x=>x!==m); if(S.reserve) S.reserve=S.reserve.filter(x=>x!==m); bondsClean();
-  m.hp=0; m.broken=S.day; (S.broken=Array.isArray(S.broken)?S.broken:[]).push(m); tally('consBroken');
+  m.hp=0; m.broken=S.day; (S.broken=Array.isArray(S.broken)?S.broken:[]).push(m); tally('consBroken'); if(r) deedAt('workshop','broken');
   if(r&&r.events) r.events.push({m:m.nick+' breaks apart. The Workshop can mend it.',c:'bad'}); return true;
 }
 const consRepairCost=m=>{ if(hasSpec('workshop',5,'b')) return {g:0,d:0}; const t=(m.rankI|0)+1, h=bl('workshop')>=2?.5:1; return {g:Math.round(CONS_REPAIR_G*t*h),d:Math.round(CONS_REPAIR_D*t*h)}; };
@@ -137,7 +137,7 @@ function repairCons(uid,ore){   // ore: plates, a lump of ore in place of the go
   const m=(S.broken||[]).find(x=>x.uid===uid); if(!m||S.mode!=='town'||!consRepairReady(m)) return false; const c=Object.assign({},consRepairCost(m)); if(ore){ if(!psPlateCan(m)) return false; c.g=0; } if(S.gold<c.g||(S.dust||0)<c.d) return false;
   const toArmy=armyUsed()<slots(); if(!toArmy&&!reserveRoom()) return false;
   if(ore){ S.map.ore-=PS_PLATE; if(!S.map.ore) delete S.map.ore; tally('psPlates'); tally('psOreOut',PS_PLATE); }
-  S.gold-=c.g; S.dust=(S.dust||0)-c.d; S.broken=S.broken.filter(x=>x!==m); delete m.broken; syncMinion(m); m.hp=m.maxHp; if(toArmy) S.army.push(m); else S.reserve.push(m); tally('repairs'); return true;
+  S.gold-=c.g; S.dust=(S.dust||0)-c.d; S.broken=S.broken.filter(x=>x!==m); delete m.broken; syncMinion(m); m.hp=m.maxHp; if(toArmy) S.army.push(m); else S.reserve.push(m); tally('repairs'); deedAt('workshop','repair'); return true;
 }
 function replacePart(uid,slot,k){   // a new part in one slot; the old one is lost
   const m=S.army.concat(S.reserve||[]).find(x=>x.uid===uid); if(!m||!m.cons||S.mode!=='town'||!['fr','ar','hd','co','h2'].concat(CONS_EVO_IDS).includes(slot)) return false;

@@ -61,7 +61,7 @@ function mapCan(id,need){   // can you walk there and still have `need` watches 
 function mapGo(id,need){   // walk there: the steps add up today and every MAP_STEP of them spends a watch
   if(!MAP_ON) return true; if(!mapCan(id,need)) return false; const M=mapSt(), d=tripSteps(id); if(!d) { M.pos=id; return true; }
   const p=mapPath(mapPos(),id).path; M.rw=Array.isArray(M.rw)?M.rw:[]; for(let i=1;i<p.length;i++){ const j=roadIx(p[i-1],p[i]); if(j>=0&&!M.rw.includes(j)) M.rw.push(j); } M.rw.sort((a,b)=>a-b);   /* Every Road */
-  M.st=(M.st||0)+d; M.steps=(M.steps||0)+d; while(M.st>=mapStep()){ M.st-=mapStep(); S.watches--; tally('mapW'); } M.pos=id; tally('mapSteps',d); nemMeet(p);   /* a nemesis on the road (game-spokes.js) */ encRoll(d,p); return true;
+  M.st=(M.st||0)+d; M.steps=(M.steps||0)+d; while(M.st>=mapStep()){ M.st-=mapStep(); S.watches--; tally('mapW'); } M.pos=id; tally('mapSteps',d); if(d>0&&wxIs('snow')) deedAt('map','snow');   /* Vesh (game-pantheon.js) */ nemMeet(p);   /* a nemesis on the road (game-spokes.js) */ encRoll(d,p); return true;
 }
 function mapDawn(){ if(!S.map) return; const M=S.map, keep=vilSalt(M), lost=(M.bodies||[]).length-keep.length; M.pos='T'; M.st=0; M.bodies=keep;   /* grain-salt (game-villages.js) */ delete M.enc; if(lost) notify(lost+' dug bod'+(lost>1?'ies':'y')+' crumbled back into the earth at dawn.','info'); }
 // ----- sites
@@ -82,7 +82,7 @@ function siteBodies(id){   // what the site gives: old bodies of the nearest gat
 function siteVisit(id){   // walk there (the walk must leave a watch: a day never ends on the road) and take what it gives
   const n=VALLEY_NODES[id]; if(!n||S.mode!=='town'||!['grave','field'].includes(n.k)||!siteReady(id)||!mapGo(id,1)) return null;
   const M=mapSt(), b=siteBodies(id), st=siteState(id); if(n.k==='grave') st.rest=S.day+MAP_GY_REST; else siteUnfresh(id);
-  M.bodies=(M.bodies||[]).concat(b.map(c=>({c,s:id}))).slice(-MAP_BODIES); M.dug=(M.dug||0)+b.length; tally(n.k==='grave'?'mapDug':'mapField',b.length); tally('mapSites');
+  M.bodies=(M.bodies||[]).concat(b.map(c=>({c,s:id}))).slice(-MAP_BODIES); M.dug=(M.dug||0)+b.length; tally(n.k==='grave'?'mapDug':'mapField',b.length); tally('mapSites'); if(n.k==='grave') deedAt('map','dig');   /* Ulm (game-pantheon.js) */
   notify((n.k==='grave'?'You dig at '+n.name+': ':'You walk '+n.name+': ')+b.length+' bod'+(b.length>1?'ies':'y')+' to raise before dawn.','ok');
   return b;
 }

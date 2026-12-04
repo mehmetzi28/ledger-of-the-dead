@@ -104,7 +104,7 @@ function crSim(rooms,party,watch,seed){   // room by room; returns {won (you hel
       lines.push([ri,'The traps catch them a second time.']); for(const u of A) if(u.hp<=0&&!fallen.includes(u)){ fallen.push(u); lines.push([ri,u.n+' falls.']); } }
     if(R.t==='shrine'&&shrineK){ const ex=alive().some(u=>u.exo); if(ex) lines.push([ri,'An exorcist silences the shrine.']); else { alive().forEach(u=>{ u.hp=Math.max(1,u.hp-Math.round(u.hp*CR_SHRINE*shrineK)); }); lines.push([ri,'The shrine\'s spirits haunt them ('+shrineK+' kinds).']); } }
     if(!posts.length) continue;
-    const vault=R.t==='vault', stair=R.t==='stair';
+    const vault=R.t==='vault', stair=R.t==='stair'; if(vault&&godVaultFreeze()){ const f0=alive()[0]; if(f0){ f0.root=Math.max(f0.root|0,1); lines.push([ri,'Vesh\'s frost takes '+f0.n+' in the vault.']); } }   /* Vesh, rank 3 (game-pantheon.js) */
     for(let turn=1;turn<=CR_TURNS;turn++){
       const P=posts.filter(u=>u.hp>0), F=alive(); if(!P.length||!F.length) break;
       if(R.t==='maze') for(const u of F){ if(rnd()<CR_LOST){ u.gone=1; u.hp=Math.max(1,u.hp-Math.round(u.maxHp*.1)); lines.push([ri,u.n+' gets lost in the maze.']); } }

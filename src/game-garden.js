@@ -15,7 +15,7 @@ const gDays=p=>Math.max(0,S.day-(p.d|0));
 const gRotAt=p=>GARDEN_ROT+Math.min(GARDEN_SALT_MAX,(p.f&&p.f.salt)|0);
 const gRotten=p=>!iceHouse()&&gDays(p)>=gRotAt(p);
 function gGrowth(p){   // what the plot would rise as today: levels, stage, raise bonus
-  const d=gDays(p), dg=d+wxGarden(d)+stGardenDay(p), f=p.f||{};   /* a strong line ripens sooner (game-story.js) */ let lv=0, st=0, ch=GARDEN_CH[0];   /* Thaw: a day ahead (game-wx.js) */
+  const d=gDays(p), dg=d+wxGarden(d)+stGardenDay(p)+godGarden(),   /* Ulm, rank 5 (game-pantheon.js) */ f=p.f||{};   /* a strong line ripens sooner (game-story.js) */ let lv=0, st=0, ch=GARDEN_CH[0];   /* Thaw: a day ahead (game-wx.js) */
   if(dg>=5){ lv=2; st=1; ch=GARDEN_CH[2]; } else if(dg>=3){ lv=dg-2; ch=GARDEN_CH[1]; }
   if(f.meal) lv++; if(f.moon) st++;
   return {d,lv,st:Math.min(2,st),ch,rot:gRotten(p)};
@@ -53,7 +53,7 @@ function gardenRaise(i){   // the usual raise in town, with what the plot grew
   const run0=S.run, mode0=S.mode, mana=S.player.mana; let res=null;
   S.run={corpses:[c],events:[],raised:0,di:c.rankI|0,enemies:[],log:[]}; S.mode='raise'; GARDEN_RISE={st:G.st,blood:!!(p.f&&p.f.blood),g:p.g||null,f:['blood','moon','meal','salt'].find(k=>p.f&&p.f[k])||null}; GARDEN_RAISING=G.ch;
   try{ S.player.mana=Math.max(mana,raiseCost(c)); tryRaise(c.id,false,true); if(c.tried) res={ok:c.result==='raised',m:(S.run.events[0]||{}).m||null,minion:c.minion}; } finally{ GARDEN_RISE=null; GARDEN_RAISING=0; S.run=run0; S.mode=mode0; S.player.mana=mana; }
-  if(c.tried){ L.splice(i,1); if(res&&res.ok){ tally('gardenRaised'); if(p.g) tally('graftRaised'); } } return res;
+  if(c.tried){ L.splice(i,1); if(res&&res.ok){ tally('gardenRaised'); if(p.g) tally('graftRaised'); if(lineN(c.base||c.name)>=3) deedAt('lines','garden'); vowSpoke('raise'); } } return res;   /* the gods (game-pantheon.js) */
 }
 function gardenRise(m){   // tryRaise: the stage the plot grew, Blood Soil's ward, the graft
   const R=GARDEN_RISE; if(!R||!m) return;

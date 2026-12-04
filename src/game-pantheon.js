@@ -72,7 +72,7 @@ function vowBreak(g,why){   // the vow breaks: a rank and today's points, once a
 }
 const vowWarn=k=>k==='raise'?faithOf()==='hon'&&!!S.run&&(S.run.raised||0)>=MORROW_RAISE&&S.faith.vb!==S.day:k==='sell'?faithOf()==='ulm'&&S.faith.vb!==S.day:false;   // the UI asks once before an action that breaks the vow
 function faithDawn(){   // closeDay: the Profane path's devotion fades
-  const f=S.faith; if(!f||faithOf()!=='dis') return; const r0=faithRank(); f.dev=Math.max(0,(f.dev||0)-profDecay()); if(faithRank()<r0) vitals(()=>{});
+  const f=S.faith; if(!f||faithOf()!=='dis') return; const r0=faithRank(); f.dev=Math.max(0,(f.dev||0)-profDecay()*profTown()); f.rd=S.runs;   /* a day wholly in town fades twice (R43) */ if(faithRank()<r0) vitals(()=>{});
 }
 // ----- the deed and vow hooks (called from the systems they watch)
 function faithKill(e,r){   // checkDeaths, after a foe falls
@@ -121,7 +121,7 @@ function faithFix(g){   // normalizeSave: an old two-oath faith becomes Morrow o
   const n=(v,d)=>typeof v==='number'&&isFinite(v)?v:d, day=Math.floor(n(g.day,1));
   let dev=n(o.dev,null); if(dev==null){ const d=day-o.day; dev=d>=25?4*DEV_STEP:d>=10?2*DEV_STEP:0; }
   g.faith={id:o.id,day:Math.floor(o.day),dev:clamp(dev,0,DEV_STEP*DEV_RANKS*4),dd:Math.max(0,n(o.dd,0)),dday:Math.floor(n(o.dday,day)),vb:Math.max(0,Math.floor(n(o.vb,0))),cv:Math.max(0,Math.floor(n(o.cv,0)))};
-  Object.keys(o).forEach(k=>{ if((k==='pc'||k==='cd')&&typeof o[k]==='number'&&isFinite(o[k])) g.faith[k]=Math.floor(o[k]); });   /* the Profane's free call and the call cooldown day survive a save */
+  Object.keys(o).forEach(k=>{ if(['pc','cd','ew','rd','xd','xr'].includes(k)&&typeof o[k]==='number'&&isFinite(o[k])) g.faith[k]=Math.floor(o[k]); });   /* R43: ew Morrow's weekly save, rd runs at dawn, xd/xr raises out of a run */   /* the Profane's free call and the call cooldown day survive a save */
 }
 // ----- story: a passage per god at ranks 1 and 5 (Morrow's and the Profane's rank-5 passages are the old blessings)
 STORY.push(
@@ -182,3 +182,53 @@ const captainLine=()=>{ const id=faithOf(); return id?' The Captain: '+CAPTAIN_S
 const forecastLine=()=>{ const f=forecast(); return f?' '+FAITH[faithOf()].short.replace(/^the /,'The ')+' shows you tomorrow: '+(f.id?OMENS[f.id].name:'no omen')+'.':''; };   // closeDay's notice
 const GOD_TOWN={hon:'the dread falls '+MORROW_DREAD+' more each dawn',vesh:'a siege\'s third wave stands frozen for a turn',ulm:'commissions pay '+Math.round((ULM_COMM-1)*100)+'% more gold',
   choir:'sieges pay '+Math.round((CHOIR_PAY-1)*100)+'% more gold',dis:'the dread settles '+PROFANE_DREAD+' points higher, so sieges come sooner'};
+// ===== R43: the gods in every house. Each god watches every spoke (one deed each), answers in one at ranks 3 and 5 (a second
+// line beside the boon), and its vow reaches one. The spokes call deedAt(sys, event); the table is the Temple card's fold.
+const DEEDS_SPOKE={
+  exp:     {hon:['clean',5,'a squad home with no losses'],vesh:['cold',5,'a squad that held on a snow or Long Dark night'],ulm:['haul',3,'a haul of 10+ trophies'],choir:['named',5,'a squad led by a named minion'],dis:['risky',5,'a risky target held']},
+  lines:   {hon:['retire',10,'a minion retired at the Yard'],vesh:['pres',5,'an ancestor from a Preserved body'],ulm:['garden',3,'a planted body of a 3+ line raised'],choir:['anc',5,'an ancestor added'],dis:['line8',10,'a line reaching '+8]},
+  map:     {hon:['bury',5,'a battlefield buried'],vesh:['snow',1,'a walk in the snow'],ulm:['dig',3,'a graveyard dug'],choir:['sing',5,'a shrine sung at'],dis:['desecrate',5,'a shrine desecrated']},
+  nem:     {hon:['clean',10,'a nemesis avenged with no minion down'],vesh:['frozen',5,'a nemesis frozen as it fell'],ulm:['raised',5,'a nemesis\'s body raised'],choir:['named',10,'a nemesis avenged by a named minion'],dis:['taken',5,'a nemesis taken alive for the Pit']},
+  pit:     {hon:['clean',3,'a bout won with no fighter falling'],vesh:['cold',2,'a bout won in snow or the Long Dark'],ulm:['venom',2,'a bout won with a venomous fighter'],choir:['named',3,'a bout won by a named minion'],dis:['bet',2,'a bet won']},
+  research:{hon:['anatomy',10,'an Anatomy node learned'],vesh:['occult',10,'an Occult node learned'],ulm:['logistics',10,'a Logistics node learned'],choir:['cap',20,'a capstone learned'],dis:['warfare',10,'a Warfare node learned']},
+  workshop:{hon:['repair',2,'a construct repaired'],vesh:['frost',5,'a construct with a frost head built'],ulm:['sew',1,'a part sewn from trophies'],choir:['build',3,'a construct built'],dis:['broken',2,'a construct broken in a fight']}
+};
+const DEEDS_SYS={exp:'Expeditions',lines:'Bloodlines',map:'The valley',nem:'Nemeses',pit:'The Pit',research:'Research',workshop:'The Workshop'};
+let GODS_REACH_ON=true;   // the bots' off-switch ("off":["gods2"])
+function deedAt(sys,ev,n){   // a spoke's event: the current god's deed there, if it is this one
+  const id=faithOf(), R=GODS_REACH_ON&&id&&DEEDS_SPOKE[sys]&&DEEDS_SPOKE[sys][id]; if(!R||R[0]!==ev) return 0; tally('deedSpoke'); return deed(id,R[1]*(n||1));
+}
+const BOONS2={
+  hon:  [3,'Expeditions: once a week a squad member who would be lost comes home instead.',5,'Nemeses: a nemesis born from a fall starts at half its level.'],
+  vesh: [3,'The crypt: the first intruder in a vault freezes for a turn.',5,'Bloodlines: a raise inherits its line\'s trait twice as often.'],
+  ulm:  [3,'The Workshop: a part sewn from trophies takes one fewer.',5,'The garden: every plot ripens a day sooner.'],
+  choir:[3,'The Pit: named minions fight at +10%.',5,'Bloodlines: an ancestor with a name line counts double.'],
+  dis:  [3,'Nemeses: a slain nemesis leaves 50% more trophies.',5,'The Pit: bets pay as if the house took nothing.']
+};
+const god2=(id,r)=>GODS_REACH_ON&&faithRank(id)>=r;
+const godExpSave=()=>{ if(!god2('hon',3)) return false; const w=weekOf(S.day); if(S.faith.ew===w) return false; S.faith.ew=w; tally('godExpSave'); return true; };   // expNight
+const godNemHalf=n=>{ if(god2('hon',5)&&n) n.hm=1; };   // nemMake
+const godVaultFreeze=()=>god2('vesh',3);   // crSim
+const godLineTr=()=>god2('vesh',5)?2:1;   // lineRise
+const godPartK=()=>god2('ulm',3)?-1:0;   // partTrophies
+const godGarden=()=>god2('ulm',5)?1:0;   // gGrowth
+const godPitNamed=m=>god2('choir',3)&&named(m)?1.1:1;   // pitMine
+const godAncDbl=x=>god2('choir',5)&&!!x&&Array.isArray(S.nameLines)&&S.nameLines.some(l=>l.name===x.n);   // lineN
+const godNemTro=()=>god2('dis',3)?1.5:1;   // nemSlain
+const godHouse=()=>god2('dis',5)?0:PIT_HOUSE;   // pitPay
+// ----- the vows in the spokes
+function vowSpoke(sys){   // Morrow: raises out of a run (the garden, the Pit's bodies) count toward the ten
+  if(!GODS_REACH_ON||!faithOf()) return false;
+  if(sys==='raise'&&faithOf()==='hon'){ const f=S.faith; if(f.xd!==S.day){ f.xd=S.day; f.xr=0; } f.xr++; if(((S.run&&S.run.raised)|0)+f.xr>MORROW_RAISE) return vowBreak('hon','more than '+MORROW_RAISE+' raised today, the garden and the Pit with them'); return false; }
+  return false;
+}
+const profTown=()=>GODS_REACH_ON&&faithOf()==='dis'&&S.faith.rd===S.runs?2:1;   // faithDawn: a day spent wholly in town fades twice
+function godsReachHTML(id){   // the Temple card's fold
+  return '<details class="more"><summary>In the valley</summary>'+Object.keys(DEEDS_SPOKE).map(s=>{ const R=DEEDS_SPOKE[s][id]; return '<div class="u-sub"><b>'+DEEDS_SYS[s]+':</b> <span>'+R[2]+'</span> <span class="u-tag">+'+R[1]+'</span></div>'; }).join('')
+    +'<div class="u-sub"><b>Rank '+BOONS2[id][0]+':</b> <span>'+BOONS2[id][1]+'</span></div><div class="u-sub"><b>Rank '+BOONS2[id][2]+':</b> <span>'+BOONS2[id][3]+'</span></div></details>';
+}
+function godsReachCx(){   // the Codex: every god's deed in every spoke, and the second lines
+  return '<p class="group-h">The gods in every house</p>'+cxP('Every god watches every part of the valley. Each line is the god, then its deed there and its points (times the god\'s pace).')
+    +cxList(GODS.flatMap(k=>Object.keys(DEEDS_SPOKE).map(s=>cxRow(DEEDS_SYS[s],DEEDS_SPOKE[s][k][2]+' <span class="u-tag">+'+DEEDS_SPOKE[s][k][1]+'</span>',FAITH[k].name))))
+    +'<p class="group-h">Second lines</p>'+cxList(GODS.flatMap(k=>[cxRow('Rank '+BOONS2[k][0],BOONS2[k][1],FAITH[k].name),cxRow('Rank '+BOONS2[k][2],BOONS2[k][3],FAITH[k].name)]));
+}
