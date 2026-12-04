@@ -377,7 +377,10 @@ R32-R41 close some of them. The rest cluster around five systems that touch almo
   research or the Workshop. R43. **Closed** by R43 (#77): `DEEDS_SPOKE` gives each god a deed in all seven, `BOONS2` a
   second line at ranks 3 and 5, and Morrow's and the Profane's vows reach the garden, the Pit and the town day.
 - **G53. The hero's marks stay on the hero.** Scars don't name their source, corruption bands and forms change combat
-  only, and runes come from three late fights and crumble into dust. R44.
+  only, and runes come from three late fights and crumble into dust. R44. **Closed** by R44 (#78): `game-marks.js` names
+  a nemesis's scar for it and heals its bane on revenge, gives Pit fighters a Pit scar, lets each corruption band and form
+  change a place outside combat, and gives runes from the tournament, the delvers and arch-nemeses (a duplicate becomes
+  research points).
 - **G54. The deep places pay and feed nothing back.** The Rift, the Tower, Trials and the abbey pay their own loot and
   rarely touch a gate, a village, the map or the town. R45.
 - **G55. The dead are remembered five times, separately.** Spirits are only foes', the Memorial, bloodlines, the fall

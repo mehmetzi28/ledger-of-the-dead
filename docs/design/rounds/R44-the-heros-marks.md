@@ -114,3 +114,20 @@ isn't aiming for apotheosis; grind spare runes into charms. Measure:
 - [ ] Every scar names its source, and a nemesis scar can be cured by revenge.
 - [ ] Every form changes one place outside combat.
 - [ ] Runes come from the Pit, the crypt and nemeses as well as the late fights.
+
+## As built (#78)
+
+- `game-marks.js` holds every rule; each spoke calls one small `mk…` helper at its hook. `MARKS_ON` is the bots' switch
+  (`"off":["marks"]`, one switch for the whole round rather than a separate `formspoke`).
+- Scars: `scarFall` asks `mkScarNem` whether the blow came from a nemesis and stores `sc.nem` and `sc.nn`; the scar shows
+  as "<name>'s Bite". `nemSlain` calls `mkNemScarHeal`, which sets `sc.av`: `scarSide` drops the bane and the Scars list
+  tags it Avenged. Pit scars (`m.pitScar`) go through `extraMul`, so the card, the fight and the Pit read the same numbers.
+- Corruption: Stained, Marked, Hungering and Named each reach the spokes listed in section 3, from their band up
+  (`mkBand`). Forms: each has one place at stage 1; the Lich and the Saint also have a stage-2 place.
+- Runes: a tournament won, a delver party repelled and an arch-nemesis slain each give a rune you don't hold yet (a random
+  one rather than a pick tied to the killing skill). A duplicate becomes 2 research points once the Library stands; the
+  Research panel switches it back to bone dust (`S.runeTo`).
+- **Not built**: crypt scars, villages, the bestiary and spirits reading scars, the restraint sources of section 3,
+  stage-2 places for the Blood Lord, the Colossus and the Plague Herald, grinding runes into charms, and the Midsummer
+  rune. Each needs a system the game doesn't have yet (crypt deaths for the hero, a charm recipe) or would be new content.
+- Tests: `tests/groups/98-marks.js` (6).

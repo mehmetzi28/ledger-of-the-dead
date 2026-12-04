@@ -218,6 +218,18 @@ Profane: nemeses leave 50% more trophies, Pit bets with no house cut). Morrow's 
 bodies on the day; the Profane's devotion fades twice on a day with no run. The Temple card folds the god's spoke deeds
 under "In the valley"; the Codex lists them all.
 
+**The hero's marks** (R44, `game-marks.js`): a scar a nemesis leaves is named for it ("Gutter-Tooth's Bite", `sc.nem`,
+`sc.nn`); killing that nemesis heals the scar's bane and keeps its boon (`sc.av`). A Pit fighter that falls in a bout
+carries a Pit scar (`m.pitScar`: 5% less HP, 10% more damage; never a construct). Corruption reaches the spokes from its
+band up: Stained, devout apprentices lose a loyalty a week and cruel ones gain one; Marked, Pit champions hit 5% softer,
+tournaments pay 25% less gold and failed raises leave spirits 5 points more often; Hungering, tomb robbers come a day later
+and expeditions carry 10% more; Named, every new nemesis is an arch-nemesis. Each form changes a place outside combat:
+Lich, crypt traps hit 50% harder (stage 2: Library study +1 point); Blood Lord, Pit fighters heal 5% of the damage they
+deal; Colossus, constructs cost 25% less gold; Saint, apprentices gain a loyalty a day in town (stage 2: an ancestor added
+counts double); Plague Herald, garden plots age a day each dawn. A tournament won, a delver party repelled and an
+arch-nemesis slain each give a rune you don't hold; a duplicate becomes 2 research points once the Library stands (or bone
+dust, `S.runeTo`, chosen in the Research panel).
+
 **Titles** (`game-player.js`: `TITLES`). 148 titles, earned once and kept through New Game+. The worn title gives a
 small bonus scaled by rarity (Common to Unique; Epic and up hidden until earned). Every 10 titles add 1% gold from kills
 (max 10%).

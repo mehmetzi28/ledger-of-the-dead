@@ -95,7 +95,7 @@ const ACTIONS={
   pitbet:k=>{ ui.pitBet=+k; },
   pitex:k=>{ pitExBet(+k,Math.floor((S.gold||0)*([.05,.1].includes(ui.pitBet)?ui.pitBet:.05))); },
   pitdecl:()=>{ pitDecline(); },
-  rsstudy:()=>{ rsStudy(); }, rslearn:k=>{ rsLearn(k); },   /* R30 */
+  rsstudy:()=>{ rsStudy(); }, runeto:k=>{ mkRuneTo(k); }, rslearn:k=>{ rsLearn(k); },   /* R30 */
   pslens:k=>{ const g=psLens(+k); ui.msg=g?{mk:1,m:'The lens grinds '+k+' Rift Shards into '+g+' research points.',c:'ok'}:null; },   /* R33: the purse (game-purse.js) */
   psdrill:k=>{ const m=(S.reserve||[]).find(x=>x.uid===+k), n=m&&!psDrillWhy(+k)?psDrill(+k):-1; ui.msg=n>=0?{mk:1,m:m.nick+' drills in the Charnel Yard'+(n?': +'+n+' level'+(n>1?'s':''):'')+'.',c:'ok'}:null; },
   pssalt:()=>{ ui.msg=psSaltMake()?{mk:1,m:'The Embalmery packs a sack of grain-salt.',c:'ok'}:null; },

@@ -40,7 +40,7 @@ const spiritName=n=>(spiritBoss(n)?'':'')+n;
 const lanternCap=()=>LANTERN+(bl('altar')>=LANTERN_ALT_LV?LANTERN_ALT:0)+rsLantern()+wxK('spirit','lantern',0);   /* the Long Dark (game-wx.js) */   /* Essence Wells (game-purse.js) */
 const spiritTier=r=>Math.max(0,Math.min(DUNGEONS.length-1,(r&&r.di)|0));
 // ----- spirits from failed raises (tryRaise)
-function spiritCh(c){ return Math.max(0,Math.min(1,(c.boss?1:c.elite?SPIRIT_CH_ELITE:SPIRIT_CH)+soV('spk')+(c.boss?0:wxK('spirit','ch',0)))); }   /* the veil: thick in High Sun, thin in the Long Dark (game-wx.js) */
+function spiritCh(c){ return Math.max(0,Math.min(1,(c.boss?1:c.elite?SPIRIT_CH_ELITE:SPIRIT_CH)+soV('spk')+(c.boss?0:wxK('spirit','ch',0)+mkSpirit()))); }   /* Marked (game-marks.js) */   /* the veil: thick in High Sun, thin in the Long Dark (game-wx.js) */
 function spiritFrom(c){
   const r=S.run; if(!SPIRIT_ON||!r||!c||!spiritOk(c.base)) return false;
   if(Math.random()>=spiritCh(c)) return false;

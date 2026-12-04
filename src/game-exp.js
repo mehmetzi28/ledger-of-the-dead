@@ -53,7 +53,7 @@ function expOdds(units,t,o){   // {approach, fight, haul}: each step's chance; o
 }
 const expNightOdds=(units,t,o)=>{ const p=expOdds(units,t,o); return p.approach*p.fight*p.haul; };
 function expSpoils(x,k){   // one night's take, times k
-  const t=x.t, di=tDi(t), g0=(15+S.player.lvl*4)*(1+di)*RAID_GOLD*ngpReward()*bannerGold(x)*warGold(), sp={g:0,items:[],tro:{},dust:0};
+  const t=x.t, di=tDi(t), g0=(15+S.player.lvl*4)*(1+di)*RAID_GOLD*ngpReward()*bannerGold(x)*warGold()*mkHaul(),   /* Hungering (game-marks.js) */ sp={g:0,items:[],tro:{},dust:0};
   const tro=(key,n)=>{ if(TROPHY[key]) sp.tro[key]=(sp.tro[key]||0)+n; };
   const gear=n=>{ for(let i=0;i<n;i++){ if(i===2&&Math.random()>=RAID_ITEM3) break; sp.items.push(pickNorm(tableFor(di,'vanguard',i===0,false).filter(r=>!ITEM[r.id].uq))); } };
   if(t.k==='gate'){ sp.g=g0*k; gear(3); }

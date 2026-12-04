@@ -89,6 +89,7 @@ const runeOwned=id=>!!S&&Array.isArray(S.runes)&&S.runes.includes(id);
 function slotRune(skid,id){ if(S.mode!=='town'||!SKILL[skid]||SKILL[skid].type!=='active') return false; S.player.runes=S.player.runes||{};
   if(id==null||S.player.runes[skid]===id){ delete S.player.runes[skid]; return true; } if(!RUNES[id]||RUNES[id].sk!==skid||!runeOwned(id)) return false; S.player.runes[skid]=id; return true; }
 function gainRune(id,r,why){ if(!RUNES[id]) return; S.runes=Array.isArray(S.runes)?S.runes:[];
+  if(S.runes.includes(id)&&mkRuneRP()){ rsGain(MK_RUNE_RP,'a rune'); tally('mkRuneRP'); if(r&&r.events) r.events.push({m:'A rune you already hold ('+RUNES[id].name+') goes to the Library: +'+MK_RUNE_RP+' research points.',c:''}); return; }   /* R44 (game-marks.js) */
   if(S.runes.includes(id)){ S.dust=(S.dust||0)+RUNE_DUST; if(r&&r.events) r.events.push({m:'A rune you already hold ('+RUNES[id].name+') crumbles into '+RUNE_DUST+' bone dust.',c:''}); return; }
   S.runes.push(id); tally('runes'); const t='A skill rune: '+RUNES[id].name+' for '+SKILL[RUNES[id].sk].name+(why?', '+why:'')+'.'; if(r&&r.events) r.events.push({m:t,c:'ok'}); if(r&&r.log) log(t,'story'); }
 function runeDrop(e,r){   // checkDeaths: Tower wardens (their two runes on the first kill, then 10%), secret masters (one each), Rift guardians (15%)
