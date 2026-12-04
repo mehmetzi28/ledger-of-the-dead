@@ -63,7 +63,7 @@ substantial feature or rework; small fixes ride along inside one. Rounds name th
 | R42 | Every season, everywhere: the weather reaches the newest systems | Shipped (#76) | G51 | R32, R34 | L | [spec](rounds/R42-every-season-everywhere.md) |
 | R43 | The gods in every house: devotion reaches the spokes | Shipped (#77) | G52 | R34, R35 | L | [spec](rounds/R43-the-gods-in-every-house.md) |
 | R44 | The hero's marks: scars, corruption, forms and runes in the valley | Shipped (#78) | G53 | R33, R34 | L | [spec](rounds/R44-the-heros-marks.md) |
-| R45 | The deep places open outward: the Rift, the Tower, the Trials and the abbey | P6 | G54 | R33, R34 | L | [spec](rounds/R45-the-deep-places-open-outward.md) |
+| R45 | The deep places open outward: the Rift, the Tower, the Trials and the abbey | Shipped (#79) | G54 | R33, R34 | L | [spec](rounds/R45-the-deep-places-open-outward.md) |
 | R46 | The dead remember: spirits, headstones, bloodlines and the fall journal as one memory | P6 | G55 | R35, R45 | L | [spec](rounds/R46-the-dead-remember.md) |
 
 The order is a recommendation, not a queue: pick the highest round whose needs are met, unless a later one fixes
@@ -584,7 +584,7 @@ The phase is done when every line below holds. Each round's spec has its own acc
 | R42 | `98-wx-reach` | (the existing `weather`) | none |
 | R43 | `98-gods-reach` | (the existing faith switches) | none |
 | R44 | `98-marks` | `formspoke` | `sc.nem`, `m.pitScar`, `S.runeTo` |
-| R45 | `98-deep-places` | `deep` | `S.rift.fold`, `S.map.rg`, `S.crypt.echo` |
+| R45 | `98-deep-places` | `deep` | `S.dp` (as built) |
 | R46 | `98-dead-remember` | `memory` | `m:` spirits, `S.spMem` |
 | R41 | none (constants only) | | |
 

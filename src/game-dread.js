@@ -55,8 +55,8 @@ function bellDefense(list,r){   // townSiegeWave, before the fight starts
 const upkeepOf=(k,lv)=>Math.round(Math.max(0,(lv==null?blRaw(k):lv)-2)*UPKEEP*(topGate()+1)*inscTown()*rsUpkeep());   /* the Town inscription (game-collection.js) */
 const upkeepAll=()=>Object.keys(BUILD).reduce((a,k)=>a+(sg().dmg===k?0:upkeepOf(k)),0);
 function upkeepDawn(){   // closeDay: pay each building in order; one that cannot be paid loses its top level until a dawn pays it
-  const was=S.unpaid||{}; S.unpaid={}; let paid=0; const left=[];
-  for(const k of Object.keys(BUILD)){ const c=sg().dmg===k?0:upkeepOf(k); if(!c) continue; if(S.gold>=c){ S.gold-=c; paid+=c; } else { S.unpaid[k]=1; left.push(BUILD[k].name); } }
+  const was=S.unpaid||{}; S.unpaid={}; let paid=0; const left=[], fk=dpUpKey();   /* a Tower milestone (game-deep.js) */
+  for(const k of Object.keys(BUILD)){ const c=sg().dmg===k||k===fk?0:upkeepOf(k); if(!c) continue; if(S.gold>=c){ S.gold-=c; paid+=c; } else { S.unpaid[k]=1; left.push(BUILD[k].name); } }
   if(paid) tally('upkeepG',paid);
   if(left.length){ dread(DREAD_UNPAID); notify('Upkeep unpaid: '+left.join(', ')+' lose'+(left.length>1?'':'s')+' a level until a dawn can pay.','bad'); }
   else if(Object.keys(was).length) notify('Upkeep paid: every building works again.','ok');

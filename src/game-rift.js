@@ -27,7 +27,7 @@ const riftRew=sig=>1+(sig||riftSigs()).reduce((a,k)=>a+(SIGILS[k]?SIGILS[k].rew:
 const riftShards=()=>(S.rift&&S.rift.shards)||0;
 function toggleSigil(k){ if(S.mode!=='town'||!sigOpen(k)) return false; S.rift=S.rift||{best:0}; const L=sigPicked(), i=L.indexOf(k); if(i>=0) L.splice(i,1); else { if(L.length>=SIGIL_MAX) return false; L.push(k); } S.rift.sig=L; return true; }
 const unlockCost=()=>SHARD_UNLOCK*(((S.rift&&S.rift.xs)||0)+1);
-function unlockSigil(){ if(S.mode!=='town'||sigOpenN()>=SIGIL_IDS.length||riftShards()<unlockCost()) return false; const c=unlockCost(); S.rift.shards-=c; S.rift.xs=(S.rift.xs||0)+1; tally('sigUnlocks'); return SIGIL_IDS[sigOpenN()-1]; }
+function unlockSigil(){ if(S.mode!=='town'||sigOpenN()>=SIGIL_IDS.length||riftShards()<unlockCost()) return false; dpSigils(); const c=unlockCost(); S.rift.shards-=c; S.rift.xs=(S.rift.xs||0)+1; tally('sigUnlocks'); dpSigils();   /* research points (game-deep.js) */ return SIGIL_IDS[sigOpenN()-1]; }
 function gainShards(n,why){ if(!(n>0)) return 0; S.rift=S.rift||{best:0}; S.rift.shards=riftShards()+n; tally('shards',n); if(S.run&&S.run.events) S.run.events.push({m:'+'+n+' Rift Shard'+(n>1?'s':'')+' ('+why+').',c:'ok'}); return n; }
 // ----- the sigils' rules (each hook is read where its system lives)
 function sigDive(r){ sigApply(r,sigPicked()); }   // startRift: the dive takes the picked sigils (sigApply, PR B)
@@ -224,7 +224,7 @@ function weekRoom(r){   // roomWon: a depth held
 }
 function weekEnd(r){   // returnTown: the dive's depth is recorded
   if(!r||!r.wk||r.wkDone) return; r.wkDone=1; const W=wkSt(), d=r.wkD||0; if(W.w!==r.wk) return;
-  if(d>W.b){ const s=Math.floor(d/WEEK_SHARD)-Math.floor(W.b/WEEK_SHARD); if(s) gainShards(s,'the weekly dive, depth '+d); W.b=d; tally('weekBests'); if(d>(W.top||0)) W.top=d; moment('Weekly dive: depth '+d,'gold');
+  if(d>W.b){ dpFoldOpen(d);   /* a fold door (game-deep.js) */ const s=Math.floor(d/WEEK_SHARD)-Math.floor(W.b/WEEK_SHARD); if(s) gainShards(s,'the weekly dive, depth '+d); W.b=d; tally('weekBests'); if(d>(W.top||0)) W.top=d; moment('Weekly dive: depth '+d,'gold');
     if(d>=RB_AT){ const it=makeRiftborn(d,dayHash(r.tseed,d,317),'for a new weekly best'); if(!it) notify('Your bag is full: the weekly dive\'s Riftborn piece was lost.','bad'); } }
 }
 // ----- the sigils on a dive (startRift takes the picked set; the weekly dive its fixed three)

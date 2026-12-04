@@ -174,7 +174,7 @@ function trialCleared(r){   // the fourth room falls: the score, the week's and 
   else if(s<e.s){ e.s=s; e.day=S.day; r.trialRes.better=true; }
   if(!T.best||s<T.best.s){ if(T.best) r.trialRes.record=true; T.best={s,day:S.day,w:r.trial,di:r.di,t:r.heat||0}; }
   if(!e.paid){ e.paid=1; const g=clearGold(r.di), d=clearDust(r.di); S.gold+=g; S.dust=(S.dust||0)+d; r.goldTot=(r.goldTot||0)+g; r.trialRes.g=g; r.trialRes.d=d; }
-  if(s<=TRIAL_PAR&&!e.hp){ e.hp=1; const k=trialHeartKey(r.di), n=trialHearts(r.heat); S.trophies[k]=(S.trophies[k]||0)+n; r.trialRes.h=n; r.trialRes.hk=k; tally('trialHearts',n); }   // par beaten: the gate's boss's hearts, once a week
+  if(s<=TRIAL_PAR&&!e.hp){ e.hp=1; const k=trialHeartKey(r.di), n=trialHearts(r.heat); S.trophies[k]=(S.trophies[k]||0)+n; r.trialRes.h=n; r.trialRes.hk=k; tally('trialHearts',n); dpParVil(r); }   /* the nearest village (game-deep.js) */   // par beaten: the gate's boss's hearts, once a week
   r.events.push({m:'Trial complete: '+(r.tt||0)+' turns, '+(r.downs||0)+' minion'+((r.downs||0)===1?'':'s')+' downed. Score '+s+(r.trialRes.g?'. First completion this week: +'+r.trialRes.g+' gold, +'+r.trialRes.d+' bone dust':'')+'.',c:'ok'});
   if(r.trialRes.h) r.events.push({m:'Par '+TRIAL_PAR+' beaten: +'+r.trialRes.h+' Heart'+(r.trialRes.h===1?'':'s')+' of '+DUNGEONS[r.di].boss[0]+'.',c:'ok'});
   moment(first?'Trial complete: score '+s:r.trialRes.better?'Trial: new best this week, '+s:'Trial: score '+s,'gold');

@@ -407,10 +407,10 @@ function riftScale(list){   // rift foes stand at the deepest gate's strength, a
     e.maxHp=e.hp=Math.round(e.maxHp*a.hp/b.hp*k); e.atk=Math.max(1,Math.round(e.atk*a.atk/b.atk*k)); e.rankI=5; e.rift=true; }
 }
 function riftCleared(r){
-  r.cleared=true; S.quest.clears++; tally('rifts'); S.rift=S.rift||{best:0};
+  r.cleared=true; S.quest.clears++; tally('rifts'); S.rift=S.rift||{best:0}; dpSigils();
   if(r.rift>S.rift.best){ S.rift.best=r.rift; r.riftRec=true; recBest('rift',r.rift); const pool=Object.values(ITEM).filter(d=>!d.uq&&!d.tower&&d.tier===4&&d.set!==ABBEY); r.loot.push(pick(pool).id);
     moment('Rift depth '+r.rift+' conquered','gold'); }
-  if(!r.hurt) tally('flawless'); riftFast(r); riftShardsPay(r);
+  if(!r.hurt) tally('flawless'); riftFast(r); riftShardsPay(r); dpSigils(); dpRiftVil(r);   /* R45 (game-deep.js) */
   return Math.round(RK[5].clear*(1+.15*r.rift)*riftRew());
 }
 

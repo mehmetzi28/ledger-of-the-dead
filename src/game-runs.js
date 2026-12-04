@@ -313,7 +313,7 @@ function gateCleared(r){   // the boss room of a gate is won: story, clear talli
   }
   if(r.mod){ tally('cur_'+r.mod); tally('cursed'); }
   if(!r.hurt) tally('flawless');
-  if(!r.lostN) deed('hon',10); faithHarvest(r);   /* Morrow: a clear with no minion lost; Ulm's Harvest Home (game-pantheon.js) */
+  if(!r.lostN) deed('hon',10); faithHarvest(r); dpFoldClear(r); dpHunger(r);   /* the fold door, the Hunger beaten (game-deep.js) */   /* Morrow: a clear with no minion lost; Ulm's Harvest Home (game-pantheon.js) */
   return Math.round(RK[di].clear*fk);
 }
 function roomWon(){
@@ -332,7 +332,7 @@ function roomWon(){
   if(bound.length){ const ch=Math.max(...bound.map(shatterOdds)); downs.push({m:'Downed but bound back together at '+Math.round(ascBind()*100)+'% HP: '+bound.map(m=>m.nick).join(', ')+'. '+(ch?'The chance to shatter was '+ch+'%.':'None of them could shatter.'),c:'down'}); }
   r.events.unshift(...downs);
   if(r.tw){
-    const f=r.tw; S.tower.best=Math.max(S.tower.best,f); recBest('floor',f); towerSplit(r); for(const k of [10,25,40,50,60,75,90,100]) if(S.tower.best>=k) unlockStory('t'+k,r);
+    const f=r.tw; dpTowerMile(S.tower.best,f);   /* milestone floors (game-deep.js) */ S.tower.best=Math.max(S.tower.best,f); recBest('floor',f); towerSplit(r); for(const k of [10,25,40,50,60,75,90,100]) if(S.tower.best>=k) unlockStory('t'+k,r);
     if(f%10===0){ xp+=120*f; S.quest.clears++; towerBossLoot(f,r); }
     if(f===100) r.cleared=true;   // floor 100 ends the first climb; floor 101 onward is the endless abyss
   } else if(last){ xp+=r.siege?siegeWon(r):r.rift?riftCleared(r):r.trial?trialCleared(r):r.rg?rgCleared(r):r.rk?reckCleared(r):r.sv?svCleared(r):gateCleared(r); if(!r.siege&&!r.rift&&!r.trial&&!r.rg&&!r.rk&&!r.sv) rivalMeet(r); }   /* a site's or the road's fight (game-roads.js) */

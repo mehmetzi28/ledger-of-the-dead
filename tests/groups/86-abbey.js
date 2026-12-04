@@ -43,7 +43,7 @@ test('Scriptorium: cross out a name for good; the Hunger calls one echo fewer an
   fresh(36); const r=inAbbey(); r.room=r.rooms-3; quietRoom('script'); const a=mkMinion({lvl:30,role:'striker',traits:['vicious'],nick:'Ash'}), b=mkMinion({lvl:30,role:'vanguard',nick:'Bram'});
   ui.tab='gates'; let h=renderAll('scriptorium'); ok(/data-a="cross"/.test(h)&&/carries Vicious/.test(h));
   ACTIONS.cross(String(a.uid)); ok(S.army.includes(a),'first press only asks'); ok(/Confirm: cross out Ash/.test(renderAll('confirm')));
-  ACTIONS.cross(String(a.uid)); ok(!S.army.includes(a),'gone'); ok(!(S.memorial||[]).some(e=>e.nick==='Ash'),'not to the Memorial'); eq(r.crossed.nick,'Ash'); eq(r.lbless,'vicious'); eq(T_('scriptor'),1);
+  ACTIONS.cross(String(a.uid)); ok(!S.army.includes(a),'gone'); ok((S.memorial||[]).some(e=>e.nick==='Ash'&&e.uw),'Unwritten in the Memorial (R45)'); eq(r.crossed.nick,'Ash'); eq(r.lbless,'vicious'); eq(T_('scriptor'),1);
   ok(!scriptCross(b.uid),'one name a run'); ok(/You crossed out/.test(renderAll('after')));
   eq(echoCap(),HUNGER_ECHOES-1); ok(!hasTrait(b,'vicious'),'not before the boss room'); r.room=r.rooms-1; ok(hasTrait(b,'vicious'),'the Ledger blessing');
 });

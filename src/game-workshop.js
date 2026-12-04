@@ -28,7 +28,7 @@ SIEGE_PERK.workshop={t:()=>'constructs on the wall have +'+b100(CONS_SIEGE)+'% m
 // ----- kinds, parts, cores
 function kindInfo(name){   // a part's source: a gate foe (or a Tower foe, as gate 4)
   for(let g=0;g<DUNGEONS.length;g++){ const m=DUNGEONS[g].mobs.find(x=>x[0]===name); if(m) return {name,role:m[1],hf:m[2]||1,af:m[3]||1,g}; }
-  const t=TW_MOBS.find(x=>x[0]===name); return t?{name,role:t[1],hf:t[2]||1,af:t[3]||1,g:4,tw:1}:null;
+  const t=TW_MOBS.find(x=>x[0]===name); return t?{name,role:t[1],hf:t[2]||1,af:t[3]||1,g:dpTwG(),tw:1}:null;   /* the Throne's tier for a deep climber (game-deep.js) */
 }
 const consOpen=()=>CONS_ON&&bl('workshop')>=1;
 const consCapOf=n=>n>=5?3:n>=2?2:n>=1?1:0;
