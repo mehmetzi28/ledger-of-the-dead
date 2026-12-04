@@ -57,7 +57,7 @@ test('Story: the crypt counts each post\'s kills and a repelled night; the walls
 test('Story: the card\'s Story and Shaping views; an old minion\'s default',()=>{
   fresh(30); const m=mkMinion({traits:['venom']}); stAdd(m,'rs',1); m.kills=7; m.kl={g:5};
   const h=stStoryHTML(m); ok(/Raised in the/.test(h)); ok(/gates 5, before the Ledger counted 2/.test(h));
-  const s=stShapeHTML(m); for(const r of ['Traits','Mark','Specialization','Charm','Line']) ok(s.includes('<b>'+r+'</b>'),'row '+r); ok(/Venomous \(from raised in the/.test(s),s);
+  const s=stShapeHTML(m); for(const r of ['Traits','Mark','Specialization','Charm','Line']) ok(s.includes('<b>'+r+'</b>'),'row '+r); ok(/Venomous \(raised in the/.test(s),s);   /* the Dec 4 hunt: "raised in the ...", not "from raised in the ..." */
   const o=mkMinion({}); ok(/Raised before the Ledger kept stories/.test(stStoryHTML(o)));
   ui.tab='army'; ui.mdet=m.uid; ui.mtab='story'; ok(/st-story/.test(minionCard(m,true))); ui.mtab='shape'; ok(/st-shape/.test(minionCard(m,true))); ACTIONS.mtab('shape'); eq(ui.mtab,null); ACTIONS.mdet(String(m.uid)); eq(ui.mtab,null);
   ok(/A minion's story/.test(stCodexHTML()));

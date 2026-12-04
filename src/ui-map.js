@@ -28,12 +28,14 @@ function mapSVG(){
     +'<path class="v-hills" d="M0 14C10 8 18 12 26 7S44 4 50 2M62 4C70 8 82 5 100 10" fill="none" stroke="#4a3d2c" stroke-width="1.2" opacity=".8"/>';
   for(const [p,q,n] of VALLEY_ROADS){ const a=N[p], b=N[q], both=seen(p)&&seen(q); if(!seen(p)&&!seen(q)) continue;
     h+='<line class="v-road'+(both?'':' faint')+'" x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'"/>'+(both?'<text class="v-steps" x="'+((a.x+b.x)/2)+'" y="'+((a.y+b.y)/2-.8)+'">'+n+'</text>':''); }
+  h+='<!--siege-->'; let names='';   // the siege road lies under the nodes
   for(const id of MAP_IDS){ const n=N[id];
     if(!seen(id)){ const sc=scoutable().includes(id); h+=sc?'<g class="v-fog scout'+(id===sel?' sel':'')+'" data-a="vnode" data-k="'+id+'"><title>An unknown place</title><ellipse cx="'+n.x+'" cy="'+n.y+'" rx="4" ry="2.6" filter="url(#vsm)"/><text class="v-q" x="'+n.x+'" y="'+(n.y+1)+'">?</text></g>':'<ellipse class="v-fog" cx="'+n.x+'" cy="'+n.y+'" rx="4" ry="2.6" filter="url(#vsm)"/>'; continue; }
     const rest=(n.k==='grave'||n.k==='field'||isSite(id))&&!siteReady(id);
     h+='<g class="v-node k-'+n.k+(id===sel?' sel':'')+(rest?' rest':'')+'" data-a="vnode" data-k="'+id+'" transform="translate('+n.x+' '+n.y+')"><title>'+nodeName(id)+'</title><circle r="3.6"/><path d="'+MAP_GLYPH[n.k]+'"/>'
-      +'<text class="v-name" y="6.4">'+nodeName(id)+'</text></g>'; }
-  const sr=mapSiegeRoad(); if(sr&&MAP_SIEGE_FROM[sr]){ const f=MAP_SIEGE_FROM[sr]; h+='<line class="v-siege" x1="'+f[0]+'" y1="'+f[1]+'" x2="'+N.T.x+'" y2="'+N.T.y+'"><title>Tonight\'s siege comes by this road</title></line>'; }
+      +'</g>'; names+='<text class="v-name'+(rest?' rest':'')+'" data-a="vnode" data-k="'+id+'" x="'+n.x+'" y="'+(n.y+6.4)+'">'+nodeName(id)+'</text>'; }
+  const sr=mapSiegeRoad(); if(sr&&MAP_SIEGE_FROM[sr]){ const f=MAP_SIEGE_FROM[sr]; h=h.replace('<!--siege-->','<line class="v-siege" x1="'+f[0]+'" y1="'+f[1]+'" x2="'+N.T.x+'" y2="'+N.T.y+'"><title>Tonight\'s siege comes by this road</title></line>'); }
+  h+='<g class="v-names">'+names+'</g>';   /* the names last, over every road, node and the siege line, so none is hidden */
   for(const o of mapSquads()){ const a=N[o.at]; h+='<g class="v-squad" transform="translate('+(a.x+3.4)+' '+(a.y-3.4)+')"><title>Your squad is in the field here</title><path d="M-.3 1.6V-1.8H1.6L1-1.2L1.6-.6H.3V1.6Z"/></g>'; }
   for(const o of mapNems()){ const a=N[o.at]; if(nemOut(o.n)&&wxK('nem','hide')){ h+='<g class="v-nem" transform="translate('+(a.x-3.6)+' '+(a.y-3.4)+')"><title>Something walks in the fog</title><circle r="1.3"/><text class="v-nem-n" y="-1.8">?</text></g>'; continue; }   /* fog hides it (game-wx.js) */ h+='<g class="v-nem" transform="translate('+(a.x-3.6)+' '+(a.y-3.4)+')"><title>'+o.n.name+', Lv +'+nemUp(o.n)+(nemOut(o.n)?' (on the road)':'')+'</title><circle r="1.3"/>'+(nemOut(o.n)?'<text class="v-nem-n" y="-1.8">'+o.n.name+'</text>':'')+'</g>'; }
   const E=S.map&&S.map.enc; if(E&&N[E.s]){ const a=N[E.s]; h+='<g class="v-enc" data-a="vnode" data-k="enc" transform="translate('+a.x+' '+(a.y+3.4)+')"><title>Something waits on the road</title><circle r="1.6"/><text y=".9">!</text></g>'; }

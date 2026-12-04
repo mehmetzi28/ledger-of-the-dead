@@ -1,6 +1,13 @@
 function trCore(t){ const nums=[]; const key=t.replace(/\d+(?:[.,]\d+)?/g,m=>{ nums.push(m); return '#'; }); let v=TR_DICT.get(key), low=false;
   if(v==null&&/^[a-z]/.test(key)){ v=TR_DICT.get(key[0].toUpperCase()+key.slice(1)); low=v!=null; }   // "every kill restores # mana" after "Censer: "
-  if(v==null) return null; let i=0; v=v.replace(/#/g,()=>nums[i++]); return low?v[0].toLocaleLowerCase('tr')+v.slice(1):v; }
+  if(v==null) return null; v=trFill(key,v,nums); return low?v[0].toLocaleLowerCase('tr')+v.slice(1):v; }
+// Turkish often puts a sentence's numbers in another order ("for 3 turns" comes first). A percent in the English ("20%") fills
+// the Turkish table's next percent ("%#") and a bare number its next bare "#", so "deal 20% more for 3 turns" reads
+// "3 tur boyunca %20 daha fazla" even when the table wrote the kinds in another order.
+function trFill(key,v,nums){ const kk=[...key.matchAll(/#(%?)/g)].map(m=>m[1]?'p':'n'), vk=[...v.matchAll(/(%?)#/g)].map(m=>m[1]?'p':'n');
+  if(kk.length!==vk.length||kk.join('')===vk.join('')){ let i=0; return v.replace(/#/g,()=>nums[i++]); }
+  const q={p:[],n:[]}; kk.forEach((k,i)=>q[k].push(nums[i])); if(q.p.length!==vk.filter(k=>k==='p').length){ let i=0; return v.replace(/#/g,()=>nums[i++]); }
+  let j=0; return v.replace(/#/g,()=>q[vk[j++]].shift()); }
 const phoneW=()=>typeof innerWidth==='number'&&innerWidth<=600;   // R18: a phone-width window (the short battle log)
 const TR_MEMO=new Map();   // R18: trText is a pure function of its text (the tables never change after load), so each text is worked out once
 function trText(s){
@@ -27,14 +34,14 @@ function trText1(s){
   const m=s.match(/^([\s·.,:;+\-−–“]*)([\s\S]*?)([\s·.,:;!?\-–”]*)$/), pre=m[1], core=m[2], post=m[3]; if(!core) return s;
   let v=trCore(core);
   if(v==null&&/\((vanguard|striker|mender|reaper)/.test(core)){ const r2=core.replace(/\((vanguard|striker|mender|reaper)(, gear-bearer)?\)/g,(x,a,b)=>'('+trCore(a)+(b?', '+trCore('gear-bearer'):'')+')'); if(r2!==core) v=r2; }   // creature lists: names stay, roles translate
-  if(v==null) for(const [re,rep] of TR_RX){ const g=core.match(re); if(g){ v=rep.replace(/\{t(\d)\}/g,(x,n)=>trText(g[+n]||'')).replace(/\$(\d)/g,(x,n)=>g[+n]||''); break; } }
+  if(v==null) for(const [re,rep] of TR_RX){ const g=core.match(re); if(g&&typeof rep==='function'){ const r=rep(g); if(r!=null){ v=r; break; } continue; } if(g){ v=rep.replace(/\{t(\d)\}/g,(x,n)=>trText(g[+n]||'')).replace(/\$(\d)/g,(x,n)=>g[+n]||''); break; } }
   if(v==null){ const i=core.indexOf(': '); if(i>0&&i<40){ const b=core.slice(i+2); let tb=trCore(b); if(tb==null&&b.includes('. ')){ const t=trText(b); if(t!==b) tb=t; } if(tb!=null) v=trText(core.slice(0,i))+': '+tb; } }   // "Label: a sentence the table knows" (rank-3 upgrades): before the comma split cuts the sentence in two
   if(v==null&&core.includes('. ')){ const P=core.split('. '), out=[]; let changed=false;   // sentences: take the longest run of them the table knows, then the next
     for(let i=0;i<P.length;){ let hit=null, j=P.length; for(;j>i;j--){ hit=trCore(P.slice(i,j).join('. ')); if(hit!=null) break; }
       if(hit!=null){ out.push(hit); changed=true; i=j; } else { const t=trText(P[i]); if(t!==P[i]) changed=true; out.push(t); i++; } }
     if(changed) v=out.join('. '); }
   if(v==null) for(const sep of [' · ',', ',': ']){ if(!core.includes(sep)) continue; const parts=core.split(sep), out=parts.map(x=>trText(x)); if(out.some((x,i)=>x!==parts[i])){ v=out.join(sep); break; } }
-  if(v==null){ const k=core.match(/^([+-]?\d+(?:\.\d+)?%?) (.+)$/); if(k){ const r=trCore('# '+k[2])||trCore(k[2]); if(r!=null) v=r.startsWith(k[1])?r:k[1]+' '+r; } }
+  if(v==null){ const k=core.match(/^([+-]?\d+(?:[.,]\d+)*%?) (.+)$/);   /* "11,397 gold" too */ if(k){ const r=trCore('# '+k[2])||trCore(k[2]); if(r!=null) v=r.startsWith(k[1])?r:k[1]+' '+r; } }
   return v==null?s:pre+v+post;
 }
 function trDom(root){

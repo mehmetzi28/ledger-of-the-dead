@@ -148,7 +148,7 @@ function stShapeHTML(m){   // the Shaping view: where each feature came from and
   const gr=from('gr'), origin=L.find(e=>ST_ORIGIN.includes(e[1]));
   const tSrc=(t,i)=>t==='commander'?'its evolution':m.graft&&i===0&&gr?'its graft':i===0?(origin?stLine(origin).replace(/^\w/,c=>c.toLowerCase()):'its raising'):'evolution or fusion';
   let h='<div class="m-det st-shape">';
-  h+=row('Traits',plain.map((t,i)=>TRAITS[t].name+' (from '+tSrc(t,i)+')').join(', ')||'none',[PIT_ON&&pitOpen()?'Pit reroll ('+PIT_REROLL+' tokens)':'','fusion can add'].filter(Boolean).join(', '));
+  h+=row('Traits',plain.map((t,i)=>{ const w=tSrc(t,i); return TRAITS[t].name+' ('+(/^(taken|raised|rose|built|grown|bought|reclaimed) /.test(w)?w:'from '+w)+')'; }).join(', ')||'none',[PIT_ON&&pitOpen()?'Pit reroll ('+PIT_REROLL+' tokens)':'','fusion can add'].filter(Boolean).join(', '));
   if(comp.length) h+=row('Compound',comp.map(t=>TRAITS[t].name).join(', '),'the Fever Pit, fusion');
   h+=row('Mark',(m.marks||[]).map(x=>MARK[x]?MARK[x].name:x).join(', ')||(markPend(m)?'a choice waits on the Army page':'none yet'),(m.marks||[]).length?'fixed':'at Elder and Eternal');
   h+=row('Specialization',m.spec&&SPECS[m.spec]?SPECS[m.spec].name:'none',m.spec?'fixed':'at Elder');

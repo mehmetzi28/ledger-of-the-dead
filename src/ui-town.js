@@ -51,7 +51,7 @@ function townPlanHTML(sel){
   const keys=Object.keys(TOWN_PLAN).filter(tpOpen);
   let h='<svg class="tplan" viewBox="0 0 100 118" role="group" aria-label="Plan of the town"><defs><radialGradient id="tpg" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#2c241b"/><stop offset="1" stop-color="#120e0a"/></radialGradient></defs>'
     +'<rect width="100" height="118" rx="2" fill="url(#tpg)"/><path class="tp-wall" d="M6 4H44M56 4H94V114H56M44 114H6V4"/><text class="tp-gate" x="50" y="5.4">North gate</text><text class="tp-gate" x="50" y="116.6">River gate</text>'
-    +'<path class="tp-road" d="M50 4V114M18 47H82M26 15V95M74 15V95"/>';
+    +'<path class="tp-road" d="M50 7V111.5M18 47H82M26 15V95M74 15V95"/>';   /* the road stops short of the gate names */
   for(const k of keys){ const [x,y]=TOWN_PLAN[k], B=BUILD[k], lv=B?blRaw(k):1, dmg=B&&sg().dmg===k, up=B&&S.unpaid&&S.unpaid[k], b=tpBadge(k), V=B&&VB_SHAPE[k], s=B?(lv?9+lv*1.6:10):0;
     const name=B?B.name:k==='market'?'Market':k==='pit'?'The Pit':'Crypt stair', on=B&&k===sel;
     h+='<g class="tp-p'+(B?' tp-b':' tp-x tp-'+k)+(B&&!lv?' tp-0':'')+(dmg?' tp-dmg':'')+(up?' tp-up':'')+(on?' sel':'')+'" data-a="tsel" data-k="'+k+'" tabindex="0" role="button" aria-label="'+tpLabel(k)+'"'+(B?' aria-pressed="'+on+'"':'')+' transform="translate('+x+' '+y+')"><title>'+tpLabel(k)+'</title>';
@@ -63,9 +63,10 @@ function townPlanHTML(sel){
     if(b) h+='<circle class="tp-bdg" cx="'+(B?s/2:4.5)+'" cy="-4.6" r="1.5"/>';
     h+='<text class="tp-n" y="'+(B?s*.4+3:8.4)+'">'+name+(B?' <tspan>'+lv+'</tspan>':'')+'</text></g>'; }
   // people: apprentices at the Library, the ally at the north gate, the Reserve in the Yard (at most 12 dots)
-  const dots=(n,[x,y],c,t)=>{ let r=''; for(let i=0;i<Math.min(12,n);i++) r+='<circle class="tp-dot '+c+'" cx="'+(x-5+(i%6)*2)+'" cy="'+(y-7.5-Math.floor(i/6)*2)+'" r=".7"/>'; return n?'<g aria-hidden="true"><title>'+t+'</title>'+r+'</g>':''; };
-  if(keys.includes('library')&&typeof apprL==='function') h+=dots(apprL().length,TOWN_PLAN.library,'ap',apprL().length+' apprentice'+(apprL().length>1?'s':''));
-  if(keys.includes('yard')) h+=dots((S.reserve||[]).length,TOWN_PLAN.yard,'rs','The Reserve: '+(S.reserve||[]).length);
+  // two columns of dots beside the building (dx: which side), clear of the names above and below it
+  const dots=(n,[x,y],c,t,dx)=>{ let r=''; for(let i=0;i<Math.min(12,n);i++) r+='<circle class="tp-dot '+c+'" cx="'+(x+dx+(i%2)*2*Math.sign(dx))+'" cy="'+(y-5+Math.floor(i/2)*2)+'" r=".7"/>'; return n?'<g aria-hidden="true"><title>'+t+'</title>'+r+'</g>':''; };
+  if(keys.includes('library')&&typeof apprL==='function') h+=dots(apprL().length,TOWN_PLAN.library,'ap',apprL().length+' apprentice'+(apprL().length>1?'s':''),9);
+  if(keys.includes('yard')) h+=dots((S.reserve||[]).length,TOWN_PLAN.yard,'rs','The Reserve: '+(S.reserve||[]).length,-8);
   if(typeof allyOn==='function'&&allyOn()) h+='<g class="tp-ally" aria-hidden="true"><title>'+S.ally.name+', your ally</title><circle cx="57" cy="8" r="1.1"/></g>';
   return '<div class="tplan-wrap">'+h+'</svg></div>';
 }
