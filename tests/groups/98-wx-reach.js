@@ -50,7 +50,7 @@ test('Weather reach: nemeses stay in snow, rise higher in blood rain, and hide i
 });
 test('Weather reach: scars ache in rain; heat ages the garden; blood rain deepens a line; Planting Day',()=>{
   fresh(20); on(); if(typeof SCAR_ON!=='undefined') SCAR_ON=true; S.player.scars=[{k:'battered',deep:0,rit:0,day:1}];
-  at('rain','thaw'); near(scarSide(S.player.scars[0],'boon')[0][1],5*1.25,1e-9); clearIn('thaw'); near(scarSide(S.player.scars[0],'boon')[0][1],5,1e-9);
+  at('rain','thaw'); near(scarSide(S.player.scars[0],'boon')[0][1],5*1.15,1e-9); clearIn('thaw'); near(scarSide(S.player.scars[0],'boon')[0][1],5,1e-9);
   S.garden=[{c:{name:'Tunnel Rat'},d:S.day,f:{}}]; at('heat','sun'); const d0=S.garden[0].d; gardenDawn(); eq(S.garden[0].d,d0-1); clearIn('sun'); gardenDawn(); eq(S.garden[0].d,d0-1);
   S.day=FEST_DAY; ok(festToday('thaw')); eq(wxK('scars','heal'),.5); eq(wxK('appr','tend'),5); S.day=FEST_DAY+1; eq(wxK('scars','heal',1),1);
   const bd=dayOf('bloodrain','harvest'); S.day=bd; eq(wxK('lines','step'),1);

@@ -65,6 +65,15 @@ beats it three times inside the window. Days with an active thief after day 70 r
 turncoat stay at 0; the cache is open while the rival holds bodies but the bot still prefers cursed gates (0 nights).
 These are measured by the tests, not the bots.
 
+**R42, every season everywhere (#76)**, against main after #75 (full; seeds 7700/9100, and 7700 with `"off":["weather"]`).
+Clears 88%/88%, Tower 82.5/82.5, sieges held 75%/80% (R36: 81%/81%; weather off 79%). Rival challenges 64%/68%. The
+7700 dip in sieges is spread over the rules: switching off the scars row gives 79%, the expedition rows 78%, the
+corruption and nemesis rows 76%, so it is the seed's noise plus small pulls from each. The round's own rule (no row past
+±15%) was then applied to the two rows the spec wrote larger: Long Dark corruption +25% → +15%, rain on scars ±25% → ±15%.
+The crypt held 93-95% on fog nights against 78-82% on clear ones (only ~1.4-2 fog raids a bot, so the gap is not
+measured well). Constructs healed by lightning 1.2-1.3 times a bot; the Harvest's extra dose 4 times. Garden heat ages and
+Planting Day tending stay at 0 (the bot plants no garden and its apprentices rarely tend). These will be re-measured in R41.
+
 **The global balance pass (R31, 2026-12-03)**: the current numbers. Baseline before it, with every round R1-R30 in:
 - market: 95/95% clears (E 91, D 96, C 96, B 96-97, A 90-93, S 96-97), Tower 81.5-83.4, Rift 20-21.
 - full: 93/93% (E 86-87, D 87-88, C 90-91, B 87-88, A 87-88, S 97-98), Tower 87.

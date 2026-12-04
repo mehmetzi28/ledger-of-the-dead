@@ -169,7 +169,7 @@ const WX_SYS=[
   {w:'snow',sys:'exp',k:{night:1},t:'Snow: an expedition sent today stays out a night longer, at the same pay a night.'},
   {w:'snow',sys:'nem',k:{stay:1},t:'Snow: nemeses wait out the cold and do not walk.'},
   {w:'rain',sys:'crypt',k:{flood:1},t:'Rain floods the vaults: intruders lose their first turn there.'},
-  {w:'rain',sys:'scars',k:{k:1.25},t:'Old wounds ache: every scar\'s bane and boon is 25% stronger today.'},
+  {w:'rain',sys:'scars',k:{k:1.15},t:'Old wounds ache: every scar\'s bane and boon is 15% stronger today.'},
   {w:'heat',sys:'garden',k:{age:1},t:'Heat: every plot in the grave garden ages a day (it ripens, and rots, a day sooner).'},
   {w:'heat',sys:'pit',k:{turns:20},t:'Heat in the Pit: bouts last at most 20 turns, and are then decided on HP.'},
   {w:'bloodrain',sys:'phyl',k:{gain:2,cleanK:2},t:'Blood rain: every corruption gain is doubled, and so is the day without raising.'},

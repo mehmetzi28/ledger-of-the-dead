@@ -663,7 +663,7 @@ approach +5% and haul -3%, spirits -10 points. Harvest: a part takes one trophy 
 Riftborn 6%. Long Dark: spirits +10 points and a lantern slot, study +1 RP, corruption gains +15% and a clean day -1 more,
 no weather in the Pit. Fog: crypt traps +25% but posts outside vaults lose turn one, nemeses show as "?", expeditions
 +5%/-5%. Storm: lightning in Pit bouts, and it heals constructs. Snow: tonight's crypt raid on the week strip, expeditions a
-night longer, nemeses stay. Rain: intruders lose turn one in vaults, scars ±25%. Heat: garden plots age a day, Pit bouts
+night longer, nemeses stay. Rain: intruders lose turn one in vaults, scars ±15%. Heat: garden plots age a day, Pit bouts
 end at 20 turns on HP. Blood rain: corruption gains and clean days doubled, nemeses +1 level and +15 to raise, a raise
 inherits a line step more. Planting Day: scars healed at half price, tending apprentices +5 loyalty. The dawn page lists
 today's rules for the systems you have opened; the Codex's Seasons page lists them all.
