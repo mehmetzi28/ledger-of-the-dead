@@ -5466,3 +5466,25 @@ TR_RX.unshift([/^Someone has picked up the torn pages\. (.+?), a lesser keeper, 
 TR_RX.unshift([/^(Thaw|High Sun|Harvest|Long Dark|Fog|Storm|Snow|Rain|Heat|Blood rain|Planting Day): (Nemeses|The crypt|Research|The Pit|Expeditions|Spirits|The Workshop|Brewing|The Rift|Corruption|Scars|The grave garden|Bloodlines|Apprentices)$/,"{t1}: {t2}"],
  [/^You win the tournament: \+(\d+) tokens, \+(\d+) gold \(High Sun crowds\)\.?$/,"Turnuvayı kazandın: +$1 jeton, +$2 altın (Yüksek Güneş kalabalığı)."],
  [/^Lightning strikes (.+?), and the iron drinks it: \+(\d+) HP$/,"Yıldırım $1 üzerine düşüyor ve demir onu içiyor: +$2 Can"]);
+// ----- R43: the gods in every house (game-pantheon.js)
+[["The gods in every house","Her evde tanrılar"],["Second lines","İkinci satırlar"],["In the valley","Vadide"],["Bloodlines","Soy hatları"],["The valley","Vadi"],
+ ["Every god watches every part of the valley. Each line is the god, then its deed there and its points (times the god's pace).","Her tanrı vadinin her köşesini izler. Her satır tanrıyı, oradaki işini ve puanını gösterir (tanrının hızıyla çarpılır)."],
+ ["a squad home with no losses","kayıpsız eve dönen bir bölük"],["a squad that held on a snow or Long Dark night","karlı ya da Uzun Karanlık gecesinde dayanan bir bölük"],["a haul of 10+ trophies","10+ ganimetlik bir yük"],["a squad led by a named minion","adlı bir kölenin yönettiği bölük"],["a risky target held","tutulan riskli bir hedef"],
+ ["a minion retired at the Yard","Avluda emekli edilen bir köle"],["an ancestor from a Preserved body","Korunmuş bir bedenden bir ata"],["a planted body of a 3+ line raised","3+ soydan ekilmiş bir bedenin diriltilmesi"],["an ancestor added","eklenen bir ata"],["a line reaching 8","8'e ulaşan bir soy"],
+ ["a battlefield buried","gömülen bir savaş alanı"],["a walk in the snow","karda bir yürüyüş"],["a graveyard dug","kazılan bir mezarlık"],["a shrine sung at","başında ilahi söylenen bir sunak"],["a shrine desecrated","kirletilen bir sunak"],
+ ["a nemesis avenged with no minion down","hiçbir köle düşmeden alınan bir baş düşman intikamı"],["a nemesis frozen as it fell","düşerken donan bir baş düşman"],["a nemesis's body raised","bir baş düşmanın bedeninin diriltilmesi"],["a nemesis avenged by a named minion","adlı bir kölenin aldığı baş düşman intikamı"],["a nemesis taken alive for the Pit","Çukur için diri alınan bir baş düşman"],
+ ["a bout won with no fighter falling","hiçbir dövüşçü düşmeden kazanılan dövüş"],["a bout won in snow or the Long Dark","karda ya da Uzun Karanlıkta kazanılan dövüş"],["a bout won with a venomous fighter","zehirli bir dövüşçüyle kazanılan dövüş"],["a bout won by a named minion","adlı bir kölenin kazandığı dövüş"],["a bet won","kazanılan bir bahis"],
+ ["an Anatomy node learned","öğrenilen bir Anatomi düğümü"],["an Occult node learned","öğrenilen bir Okült düğümü"],["a Logistics node learned","öğrenilen bir Lojistik düğümü"],["a capstone learned","öğrenilen bir doruk düğüm"],["a Warfare node learned","öğrenilen bir Savaş düğümü"],
+ ["a construct repaired","onarılan bir yapıt"],["a construct with a frost head built","ayaz başlı bir yapıtın yapılması"],["a part sewn from trophies","ganimetlerden dikilen bir parça"],["a construct built","yapılan bir yapıt"],["a construct broken in a fight","bir dövüşte kırılan bir yapıt"],
+ ["Expeditions: once a week a squad member who would be lost comes home instead.","Seferler: haftada bir kez, kaybolacak bir bölük üyesi bunun yerine eve döner."],
+ ["Nemeses: a nemesis born from a fall starts at half its level.","Baş düşmanlar: bir düşüşten doğan baş düşman seviyesinin yarısıyla başlar."],
+ ["The crypt: the first intruder in a vault freezes for a turn.","Kripta: bir mahzendeki ilk davetsiz misafir bir tur donar."],
+ ["Bloodlines: a raise inherits its line's trait twice as often.","Soy hatları: bir diriltme soyunun özelliğini iki kat daha sık miras alır."],
+ ["The Workshop: a part sewn from trophies takes one fewer.","Atölye: ganimetten dikilen bir parça bir tane daha az ister."],
+ ["The garden: every plot ripens a day sooner.","Bahçe: her parsel bir gün erken olgunlaşır."],
+ ["The Pit: named minions fight at +10%.","Çukur: adlı köleler %10 fazlasıyla dövüşür."],
+ ["Bloodlines: an ancestor with a name line counts double.","Soy hatları: ad satırı olan bir ata iki sayılır."],
+ ["Nemeses: a slain nemesis leaves 50% more trophies.","Baş düşmanlar: öldürülen bir baş düşman %50 daha fazla ganimet bırakır."],
+ ["The Pit: bets pay as if the house took nothing.","Çukur: bahisler kasa hiçbir şey almamış gibi öder."]
+].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
+TR_RX.unshift([/^Vesh's frost takes (.+?) in the vault$/,"Veshin ayazı mahzende $1 üzerine çöküyor"]);

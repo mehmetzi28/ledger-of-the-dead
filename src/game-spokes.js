@@ -196,7 +196,7 @@ const spkPitNems=()=>S.pit&&Array.isArray(S.pit.nem)?S.pit.nem:[];
 function spkTake(n,r){   // nemSlain: taken alive for the Pit in place of avenged (the Pit page's setting; spends a Soul)
   if(!spkOn()||!pitOpen()||!S.pit||!S.pit.take||!r||r.siege||!((r.souls|0)>0)||spkPitNems().length>=SPK_PIT_NEM_MAX) return false;
   r.souls--; S.nem=S.nem.filter(x=>x!==n); const i=18+Math.min(5,n.g|0);
-  S.pit.nem=spkPitNems().concat([{name:n.name,kind:n.base,trait:TRAITS[n.tr]?n.tr:'',lvl:PIT_CHAMPS[i][2]+nemUp(n),w:0,g:n.g,v:n.v.map(x=>x.n).slice(0,NEM_VMAX)}]); tally('nemTaken');
+  deedAt('nem','taken'); S.pit.nem=spkPitNems().concat([{name:n.name,kind:n.base,trait:TRAITS[n.tr]?n.tr:'',lvl:PIT_CHAMPS[i][2]+nemUp(n),w:0,g:n.g,v:n.v.map(x=>x.n).slice(0,NEM_VMAX)}]); tally('nemTaken');
   log(n.name+' falls to its knees. You bind it with a Soul and send it to the Bone Pit, where it will fight for the crowd until it dies.','story'); moment(n.name+' goes to the Pit','gold'); return true;
 }
 function spkPitNemOpp(){ const L=spkPitNems(); if(!spkOn()||!L.length||S.day%7!==SPK_PIT_NEM_DAY||!spkFree('pitnem')) return null; return {k:'nem',j:0,i:18+Math.min(5,L[0].g|0)}; }   // pitOpp: once a week it calls you

@@ -101,3 +101,21 @@ The full bot already swears to each god in turn (`GODS[b % 5]`). Measure:
 - [ ] `game-pantheon.js` shares names with exp, lines, map, nemesis, pit, research and workshop.
 - [ ] Each god's Temple card names a deed in every spoke.
 - [ ] No god ranks up more than 10 days faster than another.
+
+## As built (#77)
+
+- `DEEDS_SPOKE` (35 cells) and `deedAt(sys, ev, n)` in `game-pantheon.js`; the spokes call it at the moment of the event.
+  `BOONS2` holds the ten second lines, each read by a small `god…` helper at its hook. `GODS_REACH_ON` is the bots' switch
+  (`"off":["gods2"]`).
+- Changed cells: Vesh's Pit deed is "a bout won in snow or the Long Dark" (Pit bouts have no freeze); Vesh's bloodline deed
+  is an ancestor whose story begins with a Preserved raise; Ulm's map deed is any graveyard dug; the Choir's Workshop deed
+  is a construct built (constructs have no names of their own yet); the Choir's nemesis deed is a nemesis avenged by a
+  named minion (bond partners aren't tracked on the blow). Vesh's rank 5 doubles a raise's chance to inherit its line's
+  trait rather than keeping a body Preserved; the Profane's rank 3 is trophies only (a nemesis drops no gold of its own).
+- Vows: Morrow's ten counts garden raises and the Pit's champion bodies by the day (`S.faith.xd`/`xr`); the Profane fades
+  twice on a day with no run (`S.faith.rd`). The Choir's vow already covered a named minion lost anywhere (every loss goes
+  through `memorialize`). **Not built**: Vesh's Pit Blight (bouts have no Blight) and Ulm's scrapping (there is no way to
+  sell parts back or scrap a construct).
+- The Temple card folds the god's seven spoke deeds and two second lines under "In the valley"; the Codex lists all 35.
+- Also in this PR: an expedition sent on a snow day (R42, one night longer) keeps its length through a save.
+- Tests: `tests/groups/98-gods-reach.js` (7).

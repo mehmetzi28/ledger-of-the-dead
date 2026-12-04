@@ -2904,7 +2904,7 @@ function tryRaise(id,salt,bench){   // bench: raise to the Reserve, only when th
     if(hasFlag('bindsouls')) m.lvl=Math.min(S.player.lvl+2,m.lvl+2);
     if(hasMod('mastery','a')) m.lvl=Math.max(m.lvl,Math.min(S.player.lvl+2,m.lvl+GRAVECALLER));   // Gravecaller
     { const ml=masteryLv(c.base); if(ml) m.lvl=Math.max(m.lvl,Math.min(S.player.lvl+2,m.lvl+ml)); }   // a Ledgered kind rises higher, never past your level + 2
-    m.lvl0=m.lvl; m.stage=0; m.traits=[nemTrait(c)||(c.cd&&CORPSE_CONDS[c.cd]?CORPSE_CONDS[c.cd].trait:rollTrait([]))]; if(c.avg) tally('avengedRaised'); cantorStage(c,m); if(c.boss) m.traits.push(rollTrait(m.traits)); if(c.cd&&CORPSE_CONDS[c.cd]) m.cd=c.cd; if(c.recl){ m.recl=1; tally('reclaimed'); }   // bosses rise with two traits; how the body died replaces the random one
+    m.lvl0=m.lvl; m.stage=0; m.traits=[nemTrait(c)||(c.cd&&CORPSE_CONDS[c.cd]?CORPSE_CONDS[c.cd].trait:rollTrait([]))]; if(c.avg){ tally('avengedRaised'); deedAt('nem','raised'); } cantorStage(c,m); if(c.boss) m.traits.push(rollTrait(m.traits)); if(c.cd&&CORPSE_CONDS[c.cd]) m.cd=c.cd; if(c.recl){ m.recl=1; tally('reclaimed'); }   // bosses rise with two traits; how the body died replaces the random one
     if(c.aff&&c.aff.length){ const t=AFFIX[pick(c.aff)].trait; if(!m.traits.includes(t)) m.traits.push(t); }   // an elite keeps one of its affixes
     { const ct=carryTrait(m); if(ct) r.events.push({m:m.nick+' rises with the trait you carried: '+TRAITS[ct].name+'.',c:'ok'}); }   /* a carried trait (game-asc.js) */
     { const li=lineRise(m); if(li) r.events.push({m:m.nick+' rises from a line of '+li.n+(li.t?', with an ancestor\'s '+TRAITS[li.t].name:'')+'.',c:'ok'}); }   /* bloodlines (game-lines.js) */
@@ -4881,7 +4881,7 @@ function vowBreak(g,why){   // the vow breaks: a rank and today's points, once a
 }
 const vowWarn=k=>k==='raise'?faithOf()==='hon'&&!!S.run&&(S.run.raised||0)>=MORROW_RAISE&&S.faith.vb!==S.day:k==='sell'?faithOf()==='ulm'&&S.faith.vb!==S.day:false;   // the UI asks once before an action that breaks the vow
 function faithDawn(){   // closeDay: the Profane path's devotion fades
-  const f=S.faith; if(!f||faithOf()!=='dis') return; const r0=faithRank(); f.dev=Math.max(0,(f.dev||0)-profDecay()); if(faithRank()<r0) vitals(()=>{});
+  const f=S.faith; if(!f||faithOf()!=='dis') return; const r0=faithRank(); f.dev=Math.max(0,(f.dev||0)-profDecay()*profTown()); f.rd=S.runs;   /* a day wholly in town fades twice (R43) */ if(faithRank()<r0) vitals(()=>{});
 }
 // ----- the deed and vow hooks (called from the systems they watch)
 function faithKill(e,r){   // checkDeaths, after a foe falls
@@ -4930,7 +4930,7 @@ function faithFix(g){   // normalizeSave: an old two-oath faith becomes Morrow o
   const n=(v,d)=>typeof v==='number'&&isFinite(v)?v:d, day=Math.floor(n(g.day,1));
   let dev=n(o.dev,null); if(dev==null){ const d=day-o.day; dev=d>=25?4*DEV_STEP:d>=10?2*DEV_STEP:0; }
   g.faith={id:o.id,day:Math.floor(o.day),dev:clamp(dev,0,DEV_STEP*DEV_RANKS*4),dd:Math.max(0,n(o.dd,0)),dday:Math.floor(n(o.dday,day)),vb:Math.max(0,Math.floor(n(o.vb,0))),cv:Math.max(0,Math.floor(n(o.cv,0)))};
-  Object.keys(o).forEach(k=>{ if((k==='pc'||k==='cd')&&typeof o[k]==='number'&&isFinite(o[k])) g.faith[k]=Math.floor(o[k]); });   /* the Profane's free call and the call cooldown day survive a save */
+  Object.keys(o).forEach(k=>{ if(['pc','cd','ew','rd','xd','xr'].includes(k)&&typeof o[k]==='number'&&isFinite(o[k])) g.faith[k]=Math.floor(o[k]); });   /* R43: ew Morrow's weekly save, rd runs at dawn, xd/xr raises out of a run */   /* the Profane's free call and the call cooldown day survive a save */
 }
 // ----- story: a passage per god at ranks 1 and 5 (Morrow's and the Profane's rank-5 passages are the old blessings)
 STORY.push(
@@ -4991,6 +4991,56 @@ const captainLine=()=>{ const id=faithOf(); return id?' The Captain: '+CAPTAIN_S
 const forecastLine=()=>{ const f=forecast(); return f?' '+FAITH[faithOf()].short.replace(/^the /,'The ')+' shows you tomorrow: '+(f.id?OMENS[f.id].name:'no omen')+'.':''; };   // closeDay's notice
 const GOD_TOWN={hon:'the dread falls '+MORROW_DREAD+' more each dawn',vesh:'a siege\'s third wave stands frozen for a turn',ulm:'commissions pay '+Math.round((ULM_COMM-1)*100)+'% more gold',
   choir:'sieges pay '+Math.round((CHOIR_PAY-1)*100)+'% more gold',dis:'the dread settles '+PROFANE_DREAD+' points higher, so sieges come sooner'};
+// ===== R43: the gods in every house. Each god watches every spoke (one deed each), answers in one at ranks 3 and 5 (a second
+// line beside the boon), and its vow reaches one. The spokes call deedAt(sys, event); the table is the Temple card's fold.
+const DEEDS_SPOKE={
+  exp:     {hon:['clean',5,'a squad home with no losses'],vesh:['cold',5,'a squad that held on a snow or Long Dark night'],ulm:['haul',3,'a haul of 10+ trophies'],choir:['named',5,'a squad led by a named minion'],dis:['risky',5,'a risky target held']},
+  lines:   {hon:['retire',10,'a minion retired at the Yard'],vesh:['pres',5,'an ancestor from a Preserved body'],ulm:['garden',3,'a planted body of a 3+ line raised'],choir:['anc',5,'an ancestor added'],dis:['line8',10,'a line reaching '+8]},
+  map:     {hon:['bury',5,'a battlefield buried'],vesh:['snow',1,'a walk in the snow'],ulm:['dig',3,'a graveyard dug'],choir:['sing',5,'a shrine sung at'],dis:['desecrate',5,'a shrine desecrated']},
+  nem:     {hon:['clean',10,'a nemesis avenged with no minion down'],vesh:['frozen',5,'a nemesis frozen as it fell'],ulm:['raised',5,'a nemesis\'s body raised'],choir:['named',10,'a nemesis avenged by a named minion'],dis:['taken',5,'a nemesis taken alive for the Pit']},
+  pit:     {hon:['clean',3,'a bout won with no fighter falling'],vesh:['cold',2,'a bout won in snow or the Long Dark'],ulm:['venom',2,'a bout won with a venomous fighter'],choir:['named',3,'a bout won by a named minion'],dis:['bet',2,'a bet won']},
+  research:{hon:['anatomy',10,'an Anatomy node learned'],vesh:['occult',10,'an Occult node learned'],ulm:['logistics',10,'a Logistics node learned'],choir:['cap',20,'a capstone learned'],dis:['warfare',10,'a Warfare node learned']},
+  workshop:{hon:['repair',2,'a construct repaired'],vesh:['frost',5,'a construct with a frost head built'],ulm:['sew',1,'a part sewn from trophies'],choir:['build',3,'a construct built'],dis:['broken',2,'a construct broken in a fight']}
+};
+const DEEDS_SYS={exp:'Expeditions',lines:'Bloodlines',map:'The valley',nem:'Nemeses',pit:'The Pit',research:'Research',workshop:'The Workshop'};
+let GODS_REACH_ON=true;   // the bots' off-switch ("off":["gods2"])
+function deedAt(sys,ev,n){   // a spoke's event: the current god's deed there, if it is this one
+  const id=faithOf(), R=GODS_REACH_ON&&id&&DEEDS_SPOKE[sys]&&DEEDS_SPOKE[sys][id]; if(!R||R[0]!==ev) return 0; tally('deedSpoke'); return deed(id,R[1]*(n||1));
+}
+const BOONS2={
+  hon:  [3,'Expeditions: once a week a squad member who would be lost comes home instead.',5,'Nemeses: a nemesis born from a fall starts at half its level.'],
+  vesh: [3,'The crypt: the first intruder in a vault freezes for a turn.',5,'Bloodlines: a raise inherits its line\'s trait twice as often.'],
+  ulm:  [3,'The Workshop: a part sewn from trophies takes one fewer.',5,'The garden: every plot ripens a day sooner.'],
+  choir:[3,'The Pit: named minions fight at +10%.',5,'Bloodlines: an ancestor with a name line counts double.'],
+  dis:  [3,'Nemeses: a slain nemesis leaves 50% more trophies.',5,'The Pit: bets pay as if the house took nothing.']
+};
+const god2=(id,r)=>GODS_REACH_ON&&faithRank(id)>=r;
+const godExpSave=()=>{ if(!god2('hon',3)) return false; const w=weekOf(S.day); if(S.faith.ew===w) return false; S.faith.ew=w; tally('godExpSave'); return true; };   // expNight
+const godNemHalf=n=>{ if(god2('hon',5)&&n) n.hm=1; };   // nemMake
+const godVaultFreeze=()=>god2('vesh',3);   // crSim
+const godLineTr=()=>god2('vesh',5)?2:1;   // lineRise
+const godPartK=()=>god2('ulm',3)?-1:0;   // partTrophies
+const godGarden=()=>god2('ulm',5)?1:0;   // gGrowth
+const godPitNamed=m=>god2('choir',3)&&named(m)?1.1:1;   // pitMine
+const godAncDbl=x=>god2('choir',5)&&!!x&&Array.isArray(S.nameLines)&&S.nameLines.some(l=>l.name===x.n);   // lineN
+const godNemTro=()=>god2('dis',3)?1.5:1;   // nemSlain
+const godHouse=()=>god2('dis',5)?0:PIT_HOUSE;   // pitPay
+// ----- the vows in the spokes
+function vowSpoke(sys){   // Morrow: raises out of a run (the garden, the Pit's bodies) count toward the ten
+  if(!GODS_REACH_ON||!faithOf()) return false;
+  if(sys==='raise'&&faithOf()==='hon'){ const f=S.faith; if(f.xd!==S.day){ f.xd=S.day; f.xr=0; } f.xr++; if(((S.run&&S.run.raised)|0)+f.xr>MORROW_RAISE) return vowBreak('hon','more than '+MORROW_RAISE+' raised today, the garden and the Pit with them'); return false; }
+  return false;
+}
+const profTown=()=>GODS_REACH_ON&&faithOf()==='dis'&&S.faith.rd===S.runs?2:1;   // faithDawn: a day spent wholly in town fades twice
+function godsReachHTML(id){   // the Temple card's fold
+  return '<details class="more"><summary>In the valley</summary>'+Object.keys(DEEDS_SPOKE).map(s=>{ const R=DEEDS_SPOKE[s][id]; return '<div class="u-sub"><b>'+DEEDS_SYS[s]+':</b> <span>'+R[2]+'</span> <span class="u-tag">+'+R[1]+'</span></div>'; }).join('')
+    +'<div class="u-sub"><b>Rank '+BOONS2[id][0]+':</b> <span>'+BOONS2[id][1]+'</span></div><div class="u-sub"><b>Rank '+BOONS2[id][2]+':</b> <span>'+BOONS2[id][3]+'</span></div></details>';
+}
+function godsReachCx(){   // the Codex: every god's deed in every spoke, and the second lines
+  return '<p class="group-h">The gods in every house</p>'+cxP('Every god watches every part of the valley. Each line is the god, then its deed there and its points (times the god\'s pace).')
+    +cxList(GODS.flatMap(k=>Object.keys(DEEDS_SPOKE).map(s=>cxRow(DEEDS_SYS[s],DEEDS_SPOKE[s][k][2]+' <span class="u-tag">+'+DEEDS_SPOKE[s][k][1]+'</span>',FAITH[k].name))))
+    +'<p class="group-h">Second lines</p>'+cxList(GODS.flatMap(k=>[cxRow('Rank '+BOONS2[k][0],BOONS2[k][1],FAITH[k].name),cxRow('Rank '+BOONS2[k][2],BOONS2[k][3],FAITH[k].name)]));
+}
 // ===== BOSS PHASES =====
 // At half HP a boss (gate or Tower) enters its second phase: its moves come a turn sooner, every move is announced a turn
 // ahead, and it adds Sundering Blow. Taunt turns that blow onto a vanguard; a Focus crit or Grave Chill breaks any charging move.
@@ -6727,8 +6777,9 @@ function expNight(x){   // dawn: resolve one night; returns the night's record
   if(roll.fight===0){   // a lost fight: followers may fall; the risky path takes the weakest outright
     const fol=units.slice(1).filter(m=>!hasTrait(m,'gravebound'));
     if(o.risky&&fol.length){ lost.push(fol.slice().sort((a,b)=>a.atk*a.maxHp-b.atk*b.maxHp)[0]); }
-    else for(const m of fol) if(Math.random()<RAID_LOSS){ if(!x.saved&&isCommander(lead)){ x.saved=1; saved=m; continue; } lost.push(m); }
+    else for(const m of fol) if(Math.random()<RAID_LOSS){ if(!x.saved&&isCommander(lead)){ x.saved=1; saved=m; continue; } if(!saved&&godExpSave()){ saved=m; continue; }   /* Morrow, rank 3 (game-pantheon.js) */ lost.push(m); }
   }
+  if(ok&&o.risky) x.rk=1;   /* a risky night held: the Profane's deed (game-pantheon.js) */
   lost.forEach(m=>{ returnGear(m); memorialize(m,{raid:tDi(t)}); }); x.units=units.filter(m=>!lost.includes(m)); if(lost.length) x.lostN=(x.lostN||0)+lost.length;
   let half=false;
   let ev=null; if(ok&&Math.random()<EXP_EVENT) ev=expEvent(x);
@@ -6745,7 +6796,9 @@ function expHome(x){   // bank the spoils and bring everyone back
   const nw=x.won||0; if(nw) x.units.forEach(m=>minionXp(m,Math.round(mneed(m.lvl)*RAID_XP*nw*(t.k==='scav'?EXP_SCAV_XP:1))));
   else x.units.forEach(m=>minionXp(m,Math.round(mneed(m.lvl)*RAID_XP*.25)));
   const won=nw>0; if(won){ tally('raidWins'); tally('exp_'+t.k); if(!x.lostN){ tally('expClean'); if((x.night||1)>=2) tally('expLong'); } if(di<=1&&t.k!=='scav') dread(DREAD_RAID); }
-  const tro=Object.values(sp.tro||{}).reduce((a,b)=>a+b,0), got=[sp.g?'+'+sp.g+' gold':'',sp.dust?'+'+sp.dust+' bone dust':'',tro?tro+' troph'+(tro>1?'ies':'y'):'',items?items+' piece'+(items>1?'s':'')+' of gear':'',ore?ore+' ore':''].filter(Boolean).join(', ');
+  const tro=Object.values(sp.tro||{}).reduce((a,b)=>a+b,0);
+  if(won){ if(!x.lostN) deedAt('exp','clean'); if(wxIs('snow')||seasonNow()==='dark') deedAt('exp','cold'); if(tro>=10) deedAt('exp','haul'); if(named(x.units[0])) deedAt('exp','named'); if(x.rk) deedAt('exp','risky'); }   /* the gods watch (game-pantheon.js) */
+  const got=[sp.g?'+'+sp.g+' gold':'',sp.dust?'+'+sp.dust+' bone dust':'',tro?tro+' troph'+(tro>1?'ies':'y'):'',items?items+' piece'+(items>1?'s':'')+' of gear':'',ore?ore+' ore':''].filter(Boolean).join(', ');
   let msg=x.units[0].nick+' is back from '+tName(t)+(won?': '+(got||'nothing worth carrying'):' with nothing')+(full?' ('+full+' left behind: your bag is full)':'')+'.';
   msg+=afterHome(x);   /* the cache's bodies, the camp's trade (game-after.js) */ msg+=homeLine(x.units.map(m=>placeMinion(m,Array.isArray(x.res)&&x.res.includes(m.uid)))); notify(msg,won?'ok':'bad');
   const lostN=x.lostN||0; S.raidLog=[{day:S.day,di:t.di,won,nick:x.units[0].nick,lost:lostN,k:t.k,nights:x.night||1}].concat(S.raidLog||[]).slice(0,RAID_LOG);
@@ -6759,9 +6812,9 @@ function expChoose(i,c){   // the dawn choice for a squad still out: press on, t
 const expOut=()=>(S.raids||[]).filter(x=>(x.night||0)<(x.nights||1)&&(x.night||0)>0);   // squads in the field during the day
 function expFix(x){   // the loader: a raid from before expeditions is a one-night gate expedition
   const t=x.t&&EXP_TARGETS.includes(x.t.k)&&RK[x.t.di]?{k:x.t.k,di:x.t.di}:{k:'gate',di:x.di}; if(t.k==='band') t.f=Math.max(10,Math.floor((+x.t.f||10)/10)*10); if(t.k==='hunt'){ if(typeof x.t.kind==='string'&&TROPHY[bossKind(x.t.kind)?'b:'+x.t.kind:x.t.kind]) t.kind=x.t.kind; else { t.k='gate'; } }
-  const nights=expNights(t.k,0).concat(expNights(t.k,1)).includes(x.nights)?x.nights:expNights(t.k)[0],   /* either length: the loader does not read the pacts */ out={t,nights,night:clamp(Math.floor(+x.night||0),0,nights)};
+  const NL=expNights(t.k,0).concat(expNights(t.k,1)), nights=NL.includes(x.nights)||NL.includes(x.nights-1)?x.nights:   /* snow: a night more (R42) */expNights(t.k)[0],   /* either length: the loader does not read the pacts */ out={t,nights,night:clamp(Math.floor(+x.night||0),0,nights)};
   if(x.sp&&typeof x.sp==='object'){ const sp={g:Math.max(0,Math.floor(+x.sp.g||0)),dust:Math.max(0,Math.floor(+x.sp.dust||0)),items:Array.isArray(x.sp.items)?x.sp.items.filter(id=>ITEM[id]):[],tro:{}}; for(const k in x.sp.tro||{}) if(TROPHY[k]&&x.sp.tro[k]>0) sp.tro[k]=Math.floor(x.sp.tro[k]); out.sp=sp; }
-  for(const k of ['won','pressed','saved','lostN']) if(x[k]>0) out[k]=Math.floor(x[k]); if(x.pick==='press'||x.pick==='risky') out.pick=x.pick;
+  for(const k of ['won','pressed','saved','lostN','rk']) if(x[k]>0) out[k]=Math.floor(x[k]); if(x.pick==='press'||x.pick==='risky') out.pick=x.pick;
   if(Array.isArray(x.log)) out.log=x.log.filter(r=>r&&typeof r==='object').slice(-3).map(r=>({n:Math.floor(+r.n||1),roll:Object.fromEntries(EXP_STEPS.filter(s=>r.roll&&s in r.roll).map(s=>[s,r.roll[s]?1:0])),ok:!!r.ok,lost:Array.isArray(r.lost)?r.lost.filter(s=>typeof s==='string').map(cleanNick):[],saved:typeof r.saved==='string'?cleanNick(r.saved):null,half:!!r.half}));
   const o={}; for(const k of Object.keys(x)) if(k in out) o[k]=out[k]; for(const k in out) if(!(k in o)) o[k]=out[k];   /* keep the save's key order: a round trip must give the same game */
   return o;
@@ -7741,7 +7794,7 @@ const NEM_VERB=['gnawed down','drowned','burned','silenced','cut down','unmade',
 const nemOn=r=>!!r&&!r.tw&&!r.siege&&!r.trial&&!r.wk&&!r.rift&&!r.rg&&!r.rk&&!r.sv&&!!DUNGEONS[r.di];   // ordinary gate runs only
 const nemById=id=>(S.nem||[]).find(n=>n.id===id)||null;
 const nemAt=di=>(S.nem||[]).filter(n=>n.g===di&&!nemOut(n)).sort((a,b)=>nemUp(b)-nemUp(a))[0]||null;   // the strongest one haunting a gate
-const nemUp=n=>(n.k|0)+(n.wk|0);   // levels above its room
+const nemUp=n=>(n.k|0)-(n.hm?Math.floor((n.k|0)/2):0)+(n.wk|0);   // hm: Morrow's mercy, rank 5 (game-pantheon.js)   // levels above its room
 const nemTitle=n=>n.name+', who '+(NEM_VERB[n.g]||NEM_VERB[0])+' '+((n.v&&n.v[0]&&n.v[0].n)||'one of yours');
 const nemFoeOk=e=>!!e&&!e.boss&&!e.rival&&!e.secret&&!e.echo&&!e.guard&&!e.risen&&!e.living&&!e.stash;
 function nemDown(e,tg){   // a foe downed a minion (the foes' turn in act)
@@ -7761,7 +7814,7 @@ function nemMake(e,r,vs){
   const di=r.di, L=NEM_NAMES[di]||NEM_NAMES[0], used=(S.nem||[]).map(n=>n.name), i0=dayHash(S.day,S.runs,di,7)%L.length;
   let name=L[i0]; for(let j=0;j<L.length;j++){ const x=L[(i0+j)%L.length]; if(!used.includes(x)){ name=x; break; } }
   const best=vs.slice().sort((a,b)=>b.s-a.s)[0], n={id:++S.uid,name,g:di,base:e.base,role:e.role,k:vs.length,v:vs.map(x=>({n:x.n,d:S.day})),tr:TRAITS[best.t]?best.t:'',born:S.day,wk:0};
-  if(n.k>=NEM_ARCH) n.arch=1;
+  if(n.k>=NEM_ARCH) n.arch=1; godNemHalf(n);
   S.nem=S.nem||[];
   if(S.nem.length>=NEM_MAX){ const w=S.nem.slice().sort((a,b)=>nemUp(a)-nemUp(b))[0]; S.nem=S.nem.filter(x=>x!==w); notify(w.name+' is forgotten: a new grudge takes its place.',''); }
   S.nem.push(n); tally('nemBorn'); stNemBorn(n,vs);   /* the victims' stories (game-story.js) */
@@ -7793,7 +7846,8 @@ function nemHurt(e){   // hurtFoe: an arch-nemesis eats its stolen trait for a s
 function nemSlain(e,r){   // checkDeaths, after the kill's loot: trophies, the boss table's roll, the Avenged body and the headstones
   if(!e.nem) return; const n=nemById(e.nem); if(!n) return; if(spkTake(n,r)) return;   /* taken alive for the Pit (game-spokes.js) */
   S.nem=S.nem.filter(x=>x!==n); tally('nemSlain'); psNemesis(n);   /* the purse (game-purse.js) */ if(S.day-n.born>=NEM_OLD) tally('nemOld');
-  const key=trophyKey(e); if(TROPHY[key]){ r.troph=r.troph||{}; r.troph[key]=(r.troph[key]||0)+NEM_TRO; }
+  const key=trophyKey(e); if(TROPHY[key]){ r.troph=r.troph||{}; r.troph[key]=(r.troph[key]||0)+Math.round(NEM_TRO*godNemTro()); }   /* the Profane, rank 3 */
+  if(!S.army.some(m=>m.hp<=0)) deedAt('nem','clean'); if(e.stun>0) deedAt('nem','frozen'); if(typeof HITTER!=='undefined'&&HITTER&&named(HITTER)) deedAt('nem','named');   /* the gods (game-pantheon.js) */
   r.loot.push(pickRow(tableFor(e.rankI,e.role,true,false)));
   e.avg=n.tr||'+';   // corpseOf: the body rises Avenged, with the stolen trait
   for(const v of n.v){ const h=(S.memorial||[]).find(x=>x.nick===v.n&&!x.av); if(h) h.av=S.day; }
@@ -7807,7 +7861,7 @@ function nemFix(g){   // normalizeSave: S.nem only when the save has it
   const ok=n=>n&&typeof n==='object'&&typeof n.name==='string'&&DUNGEONS[n.g]&&typeof n.base==='string'&&DUNGEONS[n.g].mobs.some(m=>m[0]===n.base)&&Array.isArray(n.v)&&n.v.length;
   g.nem=Array.isArray(g.nem)?g.nem.filter(ok).slice(0,NEM_MAX).map(n=>{ const o={id:Math.floor(num(n.id,0)),name:cleanText(n.name).slice(0,40)||'Nameless',g:n.g,base:n.base,role:ROLES[n.role]?n.role:'striker',k:Math.max(1,Math.floor(num(n.k,1))),
     v:n.v.filter(v=>v&&typeof v.n==='string').slice(0,NEM_VMAX).map(v=>({n:cleanNick(v.n)||'Nameless',d:Math.max(1,Math.floor(num(v.d,1)))})),tr:TRAITS[n.tr]?n.tr:'',born:Math.max(1,Math.floor(num(n.born,1))),wk:Math.max(0,Math.floor(num(n.wk,0)))};
-    if(n.arch) o.arch=1; if(n.rc) o.rc=1; spkNemFix(n,o);   /* the walk (game-spokes.js) */ return keepOrder(n,o); }).filter(n=>n.v.length):[];
+    if(n.arch) o.arch=1; if(n.rc) o.rc=1; if(n.hm) o.hm=1; spkNemFix(n,o);   /* the walk (game-spokes.js) */ return keepOrder(n,o); }).filter(n=>n.v.length):[];
 }
 function keepOrder(src,o){ const out={}; for(const k of Object.keys(src)) if(k in o) out[k]=o[k]; for(const k of Object.keys(o)) if(!(k in out)) out[k]=o[k]; return out; }   // a repaired object keeps the save's key order
 // ===== R13 PR B: A LIVING VALLEY =====
@@ -8420,7 +8474,7 @@ function mapCan(id,need){   // can you walk there and still have `need` watches 
 function mapGo(id,need){   // walk there: the steps add up today and every MAP_STEP of them spends a watch
   if(!MAP_ON) return true; if(!mapCan(id,need)) return false; const M=mapSt(), d=tripSteps(id); if(!d) { M.pos=id; return true; }
   const p=mapPath(mapPos(),id).path; M.rw=Array.isArray(M.rw)?M.rw:[]; for(let i=1;i<p.length;i++){ const j=roadIx(p[i-1],p[i]); if(j>=0&&!M.rw.includes(j)) M.rw.push(j); } M.rw.sort((a,b)=>a-b);   /* Every Road */
-  M.st=(M.st||0)+d; M.steps=(M.steps||0)+d; while(M.st>=mapStep()){ M.st-=mapStep(); S.watches--; tally('mapW'); } M.pos=id; tally('mapSteps',d); nemMeet(p);   /* a nemesis on the road (game-spokes.js) */ encRoll(d,p); return true;
+  M.st=(M.st||0)+d; M.steps=(M.steps||0)+d; while(M.st>=mapStep()){ M.st-=mapStep(); S.watches--; tally('mapW'); } M.pos=id; tally('mapSteps',d); if(d>0&&wxIs('snow')) deedAt('map','snow');   /* Vesh (game-pantheon.js) */ nemMeet(p);   /* a nemesis on the road (game-spokes.js) */ encRoll(d,p); return true;
 }
 function mapDawn(){ if(!S.map) return; const M=S.map, keep=vilSalt(M), lost=(M.bodies||[]).length-keep.length; M.pos='T'; M.st=0; M.bodies=keep;   /* grain-salt (game-villages.js) */ delete M.enc; if(lost) notify(lost+' dug bod'+(lost>1?'ies':'y')+' crumbled back into the earth at dawn.','info'); }
 // ----- sites
@@ -8441,7 +8495,7 @@ function siteBodies(id){   // what the site gives: old bodies of the nearest gat
 function siteVisit(id){   // walk there (the walk must leave a watch: a day never ends on the road) and take what it gives
   const n=VALLEY_NODES[id]; if(!n||S.mode!=='town'||!['grave','field'].includes(n.k)||!siteReady(id)||!mapGo(id,1)) return null;
   const M=mapSt(), b=siteBodies(id), st=siteState(id); if(n.k==='grave') st.rest=S.day+MAP_GY_REST; else siteUnfresh(id);
-  M.bodies=(M.bodies||[]).concat(b.map(c=>({c,s:id}))).slice(-MAP_BODIES); M.dug=(M.dug||0)+b.length; tally(n.k==='grave'?'mapDug':'mapField',b.length); tally('mapSites');
+  M.bodies=(M.bodies||[]).concat(b.map(c=>({c,s:id}))).slice(-MAP_BODIES); M.dug=(M.dug||0)+b.length; tally(n.k==='grave'?'mapDug':'mapField',b.length); tally('mapSites'); if(n.k==='grave') deedAt('map','dig');   /* Ulm (game-pantheon.js) */
   notify((n.k==='grave'?'You dig at '+n.name+': ':'You walk '+n.name+': ')+b.length+' bod'+(b.length>1?'ies':'y')+' to raise before dawn.','ok');
   return b;
 }
@@ -8539,7 +8593,7 @@ function siteChoice(id,k,dry){   // the choice itself; dry: only say whether it 
   if(k==='pray'){ if(f!==n.g) return null; if(!dry){ deed(n.g,DEV_SHRINE/DEED_K[n.g]); favHook('shrine'); } return 'You pray at '+n.name+'. '+FAITH[n.g].name+' hears you.'; }
   if(k==='swear'){ if(f||!faithOpen()) return null; if(!dry){ if(!swear(n.g)) return null; favHook('shrine'); } return 'You swear your oath to '+FAITH[n.g].name+' at '+n.name+'.'; }
   if(k==='convert'){ if(!f||f===n.g) return null; if(!dry){ if(!convert(n.g)) return null; favHook('shrine'); } return 'You kneel to '+FAITH[n.g].name+' at '+n.name+'. Half your devotion comes with you.'; }
-  if(k==='desecrate'){ if(f!=='dis'||n.g==='dis') return null; const g=Math.round((10+P.lvl*3)*(1+topGate())*ngpReward()); if(!dry){ S.gold+=g; deed('dis',10/DEED_K.dis); tally('desecrated'); stand('aldric',-VIL_DESECRATE,'a shrine broken'); corrAltar('a shrine broken'); } return 'You break '+n.name+' and take '+g+' gold from its offerings.'; }
+  if(k==='desecrate'){ if(f!=='dis'||n.g==='dis') return null; const g=Math.round((10+P.lvl*3)*(1+topGate())*ngpReward()); if(!dry){ S.gold+=g; deed('dis',10/DEED_K.dis); deedAt('map','desecrate'); tally('desecrated'); stand('aldric',-VIL_DESECRATE,'a shrine broken'); corrAltar('a shrine broken'); } return 'You break '+n.name+' and take '+g+' gold from its offerings.'; }
   if(k==='pedlar'){ if(crossOffer(id)!=='pedlar') return null; const p=crossPot(id), c=Math.ceil(POTIONS[p].price()/2); if(S.gold<c||S.belt[p]>=beltMax()) return null; if(!dry){ S.gold-=c; S.belt[p]++; } return 'A pedlar at the crossroads sells you a '+POTIONS[p].name+' for '+c+' gold.'; }
   if(k==='bounty'){ if(crossOffer(id)!=='bounty') return null; const t=bountyKind(), g=BOUNTY_GOLD*priceK(); if(!t) return null; if(!dry){ S.trophies[t]-=BOUNTY_TRO; if(!S.trophies[t]) delete S.trophies[t]; S.gold+=g; tally('bountyCross'); } return 'A bounty-man pays '+g+' gold for '+BOUNTY_TRO+' trophies.'; }
   if(k==='raven'){ if(crossOffer(id)!=='stranger'||S.gold<RAVEN_GOLD) return null; if(!dry){ S.gold-=RAVEN_GOLD; mapSt().raven=1; tally('raven'); } return 'A stranger in grey sells you a raven. It will scout the roads at dawn and watch the nemeses for you.'; }
@@ -8547,7 +8601,7 @@ function siteChoice(id,k,dry){   // the choice itself; dry: only say whether it 
   if(k==='page'){ const t=hermitKind(); if(!t||nextPage()<0) return null; if(!dry){ S.trophies[t]-=HERMIT_TRO; if(!S.trophies[t]) delete S.trophies[t]; const i=S.pages|0; S.pages=i+1; rsGain(RS_SRC.page,'a page'); tally('pages'); moment('Torn page '+(i+1)+'/'+LORE_PAGES.length,'gold'); return 'The hermit gives you a torn page of the Ledger ('+(i+1)+'/'+LORE_PAGES.length+'): "'+LORE_PAGES[i].t+'". Read it on the Lore page (Ledger tab).'; } return ''; }
   if(k==='lesson'){ const t=hermitKind(), l=lessonKind(); if(!t||!l) return null; if(!dry){ S.trophies[t]-=HERMIT_TRO; if(!S.trophies[t]) delete S.trophies[t]; S.kills[l]=KNOW_AT; tally('lessons'); } return 'The hermit tells you all he knows of '+l+'. You have studied its kind.'; }
   if(k==='cut'){ const b=gallowsBody(id); if(!b) return null; if(!dry){ const m=b.m; mapBody({name:m[0],base:m[0],role:m[1],rankI:b.g,lvl:siteLvl(b.g),hf:m[2]||1,af:m[3]||1,boss:false,elite:false,old:1},id); } return 'You cut down the hanged '+b.m[0]+'. Its body waits to be raised before dawn.'; }
-  if(k==='sing'){ if(!dry){ if(f==='choir') deed('choir',DEV_SHRINE/DEED_K.choir); else dread(-GALLOWS_DREAD); favHook('shrine'); } return f==='choir'?'You sing for the hanged, and the Choir sings with you.':'You sing for the hanged. The living hear of it, and the town breathes easier.'; }
+  if(k==='sing'){ if(!dry){ deedAt('map','sing'); if(f==='choir') deed('choir',DEV_SHRINE/DEED_K.choir); else dread(-GALLOWS_DREAD); favHook('shrine'); } return f==='choir'?'You sing for the hanged, and the Choir sings with you.':'You sing for the hanged. The living hear of it, and the town breathes easier.'; }
   if(k.startsWith('call:')){ const o=k.slice(5); if(!stoneOmens(id).includes(o)) return null; if(!dry){ S.omenNext={day:S.day+1,id:o,by:'stones'}; tally('stoneCalls'); } return 'You call '+OMENS[o].name+' at the Nine Stones. Tomorrow belongs to it.'; }
   if(k==='toll'){ const c=FORD_TOLL*priceK(); if(S.gold<c||(S.map&&S.map.ford===S.day)) return null; if(!dry){ S.gold-=c; mapSt().ford=S.day; tally('mapFord'); } return 'The ferryman will carry you: a step less on every longer walk today.'; }
   if(k==='search'){ if(!dry){ const g=nearGate(id), m=pick(DUNGEONS[g].mobs.filter(x=>x[1]!=='hexer')); mapBody({name:m[0],base:m[0],role:m[1],rankI:g,lvl:siteLvl(g),hf:m[2]||1,af:m[3]||1,boss:false,elite:false,cd:'preserved'},id); tally('mapFord'); favHook('ford'); } return 'You pull a drowned body from the shallows, cold and whole (Preserved).'; }
@@ -8827,7 +8881,7 @@ const vilGyK=id=>VIL_IDS.some(v=>vilGone(v)&&VILLAGES[v].gy===id)?VIL_GY_BIG:1; 
 // ----- the battlefield burial (Saint Aldric's favor) and the escort fight
 const buryOpen=id=>VALLEY_NODES[id]&&VALLEY_NODES[id].k==='field'&&favOpen('aldric','bury')&&siteReady(id);
 function buryField(id){   // walk a fresh battlefield and bury its dead: no bodies, the favor done
-  if(!buryOpen(id)||S.mode!=='town'||!mapGo(id,1)) return null; siteUnfresh(id); tally('buried'); tally('mapSites'); corrBury(Math.round((MAP_BF_N[0]+MAP_BF_N[1])/2));
+  if(!buryOpen(id)||S.mode!=='town'||!mapGo(id,1)) return null; siteUnfresh(id); tally('buried'); tally('mapSites'); deedAt('map','bury'); corrBury(Math.round((MAP_BF_N[0]+MAP_BF_N[1])/2));
   const m='You bury the fallen at '+VALLEY_NODES[id].name+' as Saint Aldric\'s asked. '+favDone('aldric'); return m;
 }
 function escortRoom(list,r){   // svRoom: what waits on the cart's road (Miller's Ford: wolves; Greyhollow: iron things; Saint Aldric's: the nearest gate's kinds)
@@ -9301,14 +9355,14 @@ const consCap=()=>consCapOf(bl('workshop'));
 const consAll=()=>S.army.concat(S.reserve||[],S.broken||[]).filter(m=>m.cons);
 const consN=()=>consAll().length;
 const partsOf=k=>(S.parts&&S.parts[k])|0;
-const partTrophies=()=>(hasSpec('workshop',3,'a')?CONS_TROPHIES_SMITH:CONS_TROPHIES)+wxK('workshop','tro',0);   /* the Harvest (game-wx.js) */
+const partTrophies=()=>(hasSpec('workshop',3,'a')?CONS_TROPHIES_SMITH:CONS_TROPHIES)+wxK('workshop','tro',0)+godPartK();   /* the Harvest (game-wx.js); Ulm, rank 3 (game-pantheon.js) */   /* the Harvest (game-wx.js) */
 const partKinds=()=>Object.keys(S.parts||{}).filter(k=>partsOf(k)>0&&kindInfo(k));
 const armsType=I=>I.role==='striker'?GATE_HITS[I.g]||'phys':'phys';
 function addPart(k,n){ S.parts=S.parts&&typeof S.parts==='object'?S.parts:{}; S.parts[k]=partsOf(k)+n; }
 function usePart(k){ if(partsOf(k)<1) return false; S.parts[k]--; if(!S.parts[k]) delete S.parts[k]; return true; }
 function sewPart(name){   // trophies into a part
   const I=kindInfo(name), key=I&&(I.tw?'t:':'')+name, need=partTrophies(); if(!consOpen()||S.mode!=='town'||!I||((S.trophies||{})[key]|0)<need) return false;
-  S.trophies[key]-=need; if(!S.trophies[key]) delete S.trophies[key]; addPart(name,1); tally('partsSewn'); return true;
+  S.trophies[key]-=need; if(!S.trophies[key]) delete S.trophies[key]; addPart(name,1); tally('partsSewn'); deedAt('workshop','sew',need); return true;
 }
 function cutPart(i){   // an Embalmery body into a part (two with the Flesh Sculptor)
   const L=S.embalm||[], x=L[i], I=x&&x.c&&kindInfo(x.c.base); if(!consOpen()||S.mode!=='town'||!I||x.c.boss) return false;
@@ -9387,13 +9441,13 @@ function buildCons(c){
   const m={uid:++S.uid,armed:false,eq:null,nick:freeNick(),lvl:Math.max(1,S.player.lvl-2),xp:0,stage:0,traits:[],hp:1,maxHp:null,atk:0,cons:{fr:c.fr,ar:c.ar,hd:c.hd,co:c.co}};
   if(c.h2) m.cons.h2=c.h2; consApply(m); stAdd(m,'rs','ws'); m.lvl0=m.lvl; syncMinion(m); m.hp=m.maxHp;
   if(armyUsed()<slots()) S.army.push(m); else (S.reserve=S.reserve||[]).push(m);
-  tally('constructs'); S.ti=S.ti||{}; if(c.co.startsWith('heart:')) tally('heartCores'); if(new Set([c.fr,c.ar,c.hd].map(k=>kindInfo(k).g).concat([coreGate(c.co,-1)]).filter(g=>g>=0)).size>=4) tally('gatesInOne');
+  tally('constructs'); deedAt('workshop','build'); { const hk=kindInfo(c.hd); if(hk&&GATE_HITS[hk.g]==='frost') deedAt('workshop','frost'); }   /* the gods (game-pantheon.js) */ S.ti=S.ti||{}; if(c.co.startsWith('heart:')) tally('heartCores'); if(new Set([c.fr,c.ar,c.hd].map(k=>kindInfo(k).g).concat([coreGate(c.co,-1)]).filter(g=>g>=0)).size>=4) tally('gatesInOne');
   if(consN()>=3) tally('patchwork'); sfx('raise'); moment(m.nick+' is sewn together','ok');
   notify(m.nick+', a construct of '+c.fr+', stands up in the Workshop.','ok'); if(S.watches<=0) endDay(); return m;
 }
 function consBreak(m,r){   // the shatter roll, Ironman's loss, a fever: a construct breaks instead (true: handled)
   if(!m||!m.cons) return false; S.army=S.army.filter(x=>x!==m); if(S.reserve) S.reserve=S.reserve.filter(x=>x!==m); bondsClean();
-  m.hp=0; m.broken=S.day; (S.broken=Array.isArray(S.broken)?S.broken:[]).push(m); tally('consBroken');
+  m.hp=0; m.broken=S.day; (S.broken=Array.isArray(S.broken)?S.broken:[]).push(m); tally('consBroken'); if(r) deedAt('workshop','broken');
   if(r&&r.events) r.events.push({m:m.nick+' breaks apart. The Workshop can mend it.',c:'bad'}); return true;
 }
 const consRepairCost=m=>{ if(hasSpec('workshop',5,'b')) return {g:0,d:0}; const t=(m.rankI|0)+1, h=bl('workshop')>=2?.5:1; return {g:Math.round(CONS_REPAIR_G*t*h),d:Math.round(CONS_REPAIR_D*t*h)}; };
@@ -9402,7 +9456,7 @@ function repairCons(uid,ore){   // ore: plates, a lump of ore in place of the go
   const m=(S.broken||[]).find(x=>x.uid===uid); if(!m||S.mode!=='town'||!consRepairReady(m)) return false; const c=Object.assign({},consRepairCost(m)); if(ore){ if(!psPlateCan(m)) return false; c.g=0; } if(S.gold<c.g||(S.dust||0)<c.d) return false;
   const toArmy=armyUsed()<slots(); if(!toArmy&&!reserveRoom()) return false;
   if(ore){ S.map.ore-=PS_PLATE; if(!S.map.ore) delete S.map.ore; tally('psPlates'); tally('psOreOut',PS_PLATE); }
-  S.gold-=c.g; S.dust=(S.dust||0)-c.d; S.broken=S.broken.filter(x=>x!==m); delete m.broken; syncMinion(m); m.hp=m.maxHp; if(toArmy) S.army.push(m); else S.reserve.push(m); tally('repairs'); return true;
+  S.gold-=c.g; S.dust=(S.dust||0)-c.d; S.broken=S.broken.filter(x=>x!==m); delete m.broken; syncMinion(m); m.hp=m.maxHp; if(toArmy) S.army.push(m); else S.reserve.push(m); tally('repairs'); deedAt('workshop','repair'); return true;
 }
 function replacePart(uid,slot,k){   // a new part in one slot; the old one is lost
   const m=S.army.concat(S.reserve||[]).find(x=>x.uid===uid); if(!m||!m.cons||S.mode!=='town'||!['fr','ar','hd','co','h2'].concat(CONS_EVO_IDS).includes(slot)) return false;
@@ -9437,20 +9491,20 @@ let LINES_ON=true;   // the bots' off-switch ("off":["lines"])
 const LINE_CAP=8, LINE_K=[0,.03,.06,.09,.09,.12,.12,.12,.15], LINE_TR=[0,0,.25,.5,.5,1,1,1,1], LINE_LV_AT=5, LINE_MARK_AT=8, LINE_STAGE=2, RETIRE_YARD=1;
 const lineKind=m=>m&&(m.kind||m.name);
 const lineOf=k=>(S&&S.lines&&Array.isArray(S.lines[k]))?S.lines[k]:[];
-const lineN=k=>Math.min(LINE_CAP,lineOf(k).reduce((a,x)=>a+(x.dbl?2:1),0));
+const lineN=k=>Math.min(LINE_CAP,lineOf(k).reduce((a,x)=>a+(x.dbl||godAncDbl(x)?2:1),0));   /* the Choir, rank 5 (game-pantheon.js) */
 const lineCan=m=>LINES_ON&&!!m&&!m.thrall&&!m.cons&&!m.knight&&(m.stage||0)>=LINE_STAGE&&!!lineKind(m);
 function lineAdd(m,dbl){   // an ancestor joins its kind's line; the oldest single goes first once the line is full
   if(!lineCan(m)) return false; const k=lineKind(m); S.lines=S.lines&&typeof S.lines==='object'?S.lines:{}; const L=S.lines[k]=lineOf(k).slice();
   const best=(m.traits||[]).filter(t=>TRAITS[t]).slice(-1)[0]||null;   /* its latest trait: the one evolution gave it */
   L.push(Object.assign({n:m.nick,d:S.day,st:m.stage|0},best?{t:best}:{},m.marks&&m.marks.length?{mk:m.marks[0]}:{},m.kills?{kl:m.kills}:{},dbl?{dbl:1}:{}));
   while(L.reduce((a,x)=>a+(x.dbl?2:1),0)>LINE_CAP&&L.length>1){ const i=L.findIndex(x=>!x.dbl); L.splice(i<0?0:i,1); }
-  tally('ancestors'); if(lineN(k)>=LINE_CAP) tally('dynasty'); return true;
+  tally('ancestors'); if(lineN(k)>=LINE_CAP) tally('dynasty'); deedAt('lines','anc'); if((m.sty||[]).some(e=>e[1]==='rs'&&e[3]==='preserved')) deedAt('lines','pres'); if(lineN(k)>=8) deedAt('lines','line8');   /* the gods watch (game-pantheon.js) */ return true;
 }
 const lineK=m=>LINES_ON&&m&&m.lin?LINE_K[Math.min(LINE_CAP,m.lin|0)]||0:0;   // extraMul: every stat
 function lineRise(m){   // tryRaise: the new minion inherits from its line
   if(!LINES_ON||!m||m.thrall) return null; const k=lineKind(m), n=Math.min(LINE_CAP,lineN(k)+(lineN(k)?wxK('lines','step',0):0)); if(!n) return null; m.lin=n;   /* blood rain: a step more (game-wx.js) */
   const L=lineOf(k).filter(x=>x.t&&TRAITS[x.t]); let t=null;
-  if(L.length&&LINE_TR[n]>0&&Math.random()<LINE_TR[n]){ t=L[Math.floor(Math.random()*L.length)].t; if(!m.traits.includes(t)){ m.traits[0]=t; tally('lineTraits'); } }
+  if(L.length&&LINE_TR[n]>0&&Math.random()<LINE_TR[n]*godLineTr()){   /* Vesh, rank 5 (game-pantheon.js) */ t=L[Math.floor(Math.random()*L.length)].t; if(!m.traits.includes(t)){ m.traits[0]=t; tally('lineTraits'); } }
   if(n>=LINE_LV_AT) m.lvl=Math.max(m.lvl,Math.min(S.player.lvl+2,m.lvl+1));
   return {n,t};
 }
@@ -9464,7 +9518,7 @@ const retireCan=m=>!!m&&lineCan(m)&&S.mode==='town'&&bl('yard')>=RETIRE_YARD&&!m
 function retire(uid){
   const m=findMinion(uid); if(!retireCan(m)) return false;
   lineAdd(m,true); returnGear(m); S.army=S.army.filter(x=>x!==m); if(S.reserve) S.reserve=S.reserve.filter(x=>x!==m); bondsClean();
-  const e=memorialize(m,{ret:1}); if(e) e.hs=Math.max(1,e.hs|0); tally('retired'); syncArmy(); return true;
+  const e=memorialize(m,{ret:1}); if(e) e.hs=Math.max(1,e.hs|0); tally('retired'); deedAt('lines','retire'); syncArmy(); return true;
 }
 function lineFix(g){   // normalizeSave: only what is there
   if(!('lines' in g)) return; const o={}; if(g.lines&&typeof g.lines==='object') for(const k in g.lines){ const L=Array.isArray(g.lines[k])?g.lines[k]:[];
@@ -9496,7 +9550,7 @@ const gDays=p=>Math.max(0,S.day-(p.d|0));
 const gRotAt=p=>GARDEN_ROT+Math.min(GARDEN_SALT_MAX,(p.f&&p.f.salt)|0);
 const gRotten=p=>!iceHouse()&&gDays(p)>=gRotAt(p);
 function gGrowth(p){   // what the plot would rise as today: levels, stage, raise bonus
-  const d=gDays(p), dg=d+wxGarden(d)+stGardenDay(p), f=p.f||{};   /* a strong line ripens sooner (game-story.js) */ let lv=0, st=0, ch=GARDEN_CH[0];   /* Thaw: a day ahead (game-wx.js) */
+  const d=gDays(p), dg=d+wxGarden(d)+stGardenDay(p)+godGarden(),   /* Ulm, rank 5 (game-pantheon.js) */ f=p.f||{};   /* a strong line ripens sooner (game-story.js) */ let lv=0, st=0, ch=GARDEN_CH[0];   /* Thaw: a day ahead (game-wx.js) */
   if(dg>=5){ lv=2; st=1; ch=GARDEN_CH[2]; } else if(dg>=3){ lv=dg-2; ch=GARDEN_CH[1]; }
   if(f.meal) lv++; if(f.moon) st++;
   return {d,lv,st:Math.min(2,st),ch,rot:gRotten(p)};
@@ -9534,7 +9588,7 @@ function gardenRaise(i){   // the usual raise in town, with what the plot grew
   const run0=S.run, mode0=S.mode, mana=S.player.mana; let res=null;
   S.run={corpses:[c],events:[],raised:0,di:c.rankI|0,enemies:[],log:[]}; S.mode='raise'; GARDEN_RISE={st:G.st,blood:!!(p.f&&p.f.blood),g:p.g||null,f:['blood','moon','meal','salt'].find(k=>p.f&&p.f[k])||null}; GARDEN_RAISING=G.ch;
   try{ S.player.mana=Math.max(mana,raiseCost(c)); tryRaise(c.id,false,true); if(c.tried) res={ok:c.result==='raised',m:(S.run.events[0]||{}).m||null,minion:c.minion}; } finally{ GARDEN_RISE=null; GARDEN_RAISING=0; S.run=run0; S.mode=mode0; S.player.mana=mana; }
-  if(c.tried){ L.splice(i,1); if(res&&res.ok){ tally('gardenRaised'); if(p.g) tally('graftRaised'); } } return res;
+  if(c.tried){ L.splice(i,1); if(res&&res.ok){ tally('gardenRaised'); if(p.g) tally('graftRaised'); if(lineN(c.base||c.name)>=3) deedAt('lines','garden'); vowSpoke('raise'); } } return res;   /* the gods (game-pantheon.js) */
 }
 function gardenRise(m){   // tryRaise: the stage the plot grew, Blood Soil's ward, the graft
   const R=GARDEN_RISE; if(!R||!m) return;
@@ -10240,7 +10294,7 @@ function pitChamp(i){   // the champion's fighters, fresh each bout
     return {n:C[1].length>1?n:C[0],kind:n,role:I.role,hp,maxHp:hp,atk:Math.round(s.atk*k),tr,side:'f',j}; });
 }
 const pitSize=i=>PIT_CHAMPS[i]?PIT_CHAMPS[i][1].length:1;
-function pitMine(uids){ return uids.map(u=>pitPool().find(m=>m.uid===u)).filter(Boolean).map((m,j)=>({n:m.nick,uid:m.uid,kind:m.kind,role:m.role,hp:m.maxHp,maxHp:m.maxHp,atk:m.atk,tr:hasTrait(m,'stalwart')?'stalwart':hasTrait(m,'venom')?'venom':'',side:'p',j})).map((u,j)=>stPitTr(u,pitPool().find(m=>m.uid===u.uid))); }   /* a line's trait (game-story.js) */
+function pitMine(uids){ return uids.map(u=>pitPool().find(m=>m.uid===u)).filter(Boolean).map((m,j)=>({n:m.nick,uid:m.uid,kind:m.kind,role:m.role,hp:m.maxHp,maxHp:m.maxHp,atk:Math.round(m.atk*godPitNamed(m)),tr:hasTrait(m,'stalwart')?'stalwart':hasTrait(m,'venom')?'venom':'',side:'p',j})).map((u,j)=>stPitTr(u,pitPool().find(m=>m.uid===u.uid))); }   /* a line's trait (game-story.js) */
 // ----- the bout
 function pitSim(mine,foes,tac,seed){
   const rnd=trialRng(seed,7), log=[], all=mine.concat(foes), alive=s=>all.filter(u=>u.side===s&&u.hp>0);
@@ -10282,7 +10336,7 @@ function pitWhy(uids){
 }
 const pitBetMax=()=>Math.floor((S.gold||0)*PIT_BET_CAP);
 function pitOdds(mine,foes,tac,salt){ let w=0; for(let j=0;j<PIT_ODDS_N;j++) if(pitSim(mine.map(u=>Object.assign({},u)),foes.map(u=>Object.assign({},u)),tac,dayHash(S.day,salt|0,j,0xbe7)).won) w++; return Math.max(.05,Math.min(.95,(w+.5)/(PIT_ODDS_N+1))); }   // honest odds: the same bout fought sixteen other ways
-const pitPay=(bet,p)=>Math.round(bet*(1-PIT_HOUSE)/p);
+const pitPay=(bet,p)=>Math.round(bet*(1-godHouse())/p);   /* the Profane, rank 5 (game-pantheon.js) */
 function pitFight(uids,tac,bet){
   if(pitWhy(uids)) return null; const P=pitSt(), o=pitOpp(), i=o.i; tac=PIT_TAC[tac]?tac:'none';
   bet=Math.max(0,Math.min(pitBetMax(),Math.floor(+bet||0)));
@@ -10302,7 +10356,8 @@ function pitFight(uids,tac,bet){
   else if(o.k==='rematch'){ delete P.ch; if(res.won){ g=Math.round(PIT_GOLD[rk]*.5); tk=PIT_TOK[rk]; tally('pitWins'); note=' The rematch is yours.'; } else { P.rank=Math.max(0,P.rank-1); tally('pitLosses'); note=' You lose the rematch and a step of the ladder.'; } }
   else { note=tourAfter(res.won); if(res.won) tally('pitWins'); else tally('pitLosses'); }
   note=[sideN,note,spkPitAfter(o,res,uids)].filter(Boolean).join(' '); stPitAfter(o,res,uids);   /* the fighters' stories (game-story.js) */
-  let bw=0; if(bet){ if(res.won){ bw=pitPay(bet,odds)-bet; tally('betWins'); } else bw=-bet; S.gold+=bw; tally('bets'); }
+  if(res.won){ if(res.mine.every(u=>u.hp>0)) deedAt('pit','clean'); if(wxIs('snow')||seasonNow()==='dark') deedAt('pit','cold'); if(res.mine.some(u=>u.tr==='venom')) deedAt('pit','venom'); if(uids.some(u=>named(pitPool().find(m=>m.uid===u)))) deedAt('pit','named'); }   /* the gods (game-pantheon.js) */
+  let bw=0; if(bet){ if(res.won){ bw=pitPay(bet,odds)-bet; tally('betWins'); deedAt('pit','bet'); } else bw=-bet; S.gold+=bw; tally('bets'); }
   S.gold+=g; P.tok=(P.tok|0)+tk;
   P.last={i,k:o.k,won:res.won,turns:res.turns,tac,g,tk,ups,bet,bw,note:note.trim(),log:res.log.slice(-40),mine:res.mine.map(u=>[u.n,u.hp,u.maxHp]),foes:res.foes.map(u=>[u.n,u.hp,u.maxHp])};
   return P.last;
@@ -10315,7 +10370,7 @@ function pitBody(i){   // the champion's best fighter joins you at the champion'
   if(pitBodyWhy(i)) return null; const P=pitSt(), C=PIT_CHAMPS[i], f=pitChamp(i).sort((a,b)=>b.atk*2+b.maxHp/4-(a.atk*2+a.maxHp/4))[0], I=pitKindInfo(f.kind);
   const m={uid:++S.uid,armed:false,eq:null,nick:freeNick(),name:f.kind,kind:f.kind,role:I.role,rankI:I.rankI,lvl:Math.min(S.player.lvl+2,C[2]),xp:0,boss:false,elite:true,hf:I.hf,af:I.af,hp:1,maxHp:null,atk:0,stage:0,traits:[rollTrait([])],pit:i};
   m.lvl0=m.lvl; stAdd(m,'rp',C[0]); syncMinion(m); m.hp=m.maxHp; if(armyUsed()<slots()) S.army.push(m); else S.reserve.push(m);
-  P.tok-=PIT_BODY; P.bodies=(P.bodies||[]).concat([i]); tally('pitBodies'); return m;
+  P.tok-=PIT_BODY; P.bodies=(P.bodies||[]).concat([i]); tally('pitBodies'); vowSpoke('raise');   /* Morrow's ten (game-pantheon.js) */ return m;
 }
 function pitFix(g){   // normalizeSave
   if(!('pit' in g)) return; const p=g.pit; if(!p||typeof p!=='object'){ delete g.pit; return; }
@@ -10614,7 +10669,7 @@ function crSim(rooms,party,watch,seed){   // room by room; returns {won (you hel
       lines.push([ri,'The traps catch them a second time.']); for(const u of A) if(u.hp<=0&&!fallen.includes(u)){ fallen.push(u); lines.push([ri,u.n+' falls.']); } }
     if(R.t==='shrine'&&shrineK){ const ex=alive().some(u=>u.exo); if(ex) lines.push([ri,'An exorcist silences the shrine.']); else { alive().forEach(u=>{ u.hp=Math.max(1,u.hp-Math.round(u.hp*CR_SHRINE*shrineK)); }); lines.push([ri,'The shrine\'s spirits haunt them ('+shrineK+' kinds).']); } }
     if(!posts.length) continue;
-    const vault=R.t==='vault', stair=R.t==='stair';
+    const vault=R.t==='vault', stair=R.t==='stair'; if(vault&&godVaultFreeze()){ const f0=alive()[0]; if(f0){ f0.root=Math.max(f0.root|0,1); lines.push([ri,'Vesh\'s frost takes '+f0.n+' in the vault.']); } }   /* Vesh, rank 3 (game-pantheon.js) */
     for(let turn=1;turn<=CR_TURNS;turn++){
       const P=posts.filter(u=>u.hp>0), F=alive(); if(!P.length||!F.length) break;
       if(R.t==='maze') for(const u of F){ if(rnd()<CR_LOST){ u.gone=1; u.hp=Math.max(1,u.hp-Math.round(u.maxHp*.1)); lines.push([ri,u.n+' gets lost in the maze.']); } }
@@ -10748,7 +10803,7 @@ function rsGain(n,why){ if(!RESEARCH_ON||!S||!(n>0)) return 0; S.rp=(S.rp|0)+n; 
 function rsWhy(id){ const N=RS_NODE[id]; if(!RESEARCH_ON) return 'off'; if(!N) return 'No such node.'; if(rsHas(id)) return 'Already researched.'; if(S.mode!=='town') return 'Only in town.';
   if(N.t>1){ const lo=RS_IDS.filter(x=>RS_NODE[x].br===N.br&&RS_NODE[x].t===N.t-1&&rsHas(x)).length; if(lo<RS_TIER_NEED) return 'Needs '+RS_TIER_NEED+' nodes of tier '+(N.t-1)+' in '+RS_BR[N.br].name+'.'; }
   if((S.rp|0)<N.rp) return 'Needs '+N.rp+' research points.'; return rsWhy2(id); }   /* a second currency (game-purse.js) */
-function rsLearn(id){ if(rsWhy(id)) return false; const N=RS_NODE[id]; S.rp-=N.rp; rsLearn2(id); if(!S.rp) delete S.rp; S.research=Object.assign({},S.research,{[id]:1}); tally('rsNodes'); if(N.cap) tally('rsCap_'+N.br); if(RS_IDS.every(rsHas)) tally('rsAll'); syncArmy(); return true; }
+function rsLearn(id){ if(rsWhy(id)) return false; const N=RS_NODE[id]; S.rp-=N.rp; rsLearn2(id); if(!S.rp) delete S.rp; S.research=Object.assign({},S.research,{[id]:1}); tally('rsNodes'); if(N.cap) tally('rsCap_'+N.br); deedAt('research',N.br); if(N.cap) deedAt('research','cap');   /* the gods (game-pantheon.js) */ if(RS_IDS.every(rsHas)) tally('rsAll'); syncArmy(); return true; }
 const rsStudyRP=()=>RS_SRC.study+Math.max(0,bl('library')-RS_LIB_LV)+wxK('research','study',0);   /* Thaw, the Long Dark (game-wx.js) */
 function rsStudyWhy(){ if(!RESEARCH_ON) return 'off'; if(S.mode!=='town') return 'Only in town.'; if(!(bl('library')>=1)) return 'Needs the Library.'; if(S.watches<1) return 'Needs a watch.'; return ''; }
 function rsStudy(){ if(rsStudyWhy()) return 0; S.watches--; tally('rsStudy'); const g=rsGain(rsStudyRP(),'study'); if(S.watches<=0) endDay(); return g; }   // the last watch closes the day, as a run's does (a reload would close it anyway)
@@ -11196,7 +11251,7 @@ const spkPitNems=()=>S.pit&&Array.isArray(S.pit.nem)?S.pit.nem:[];
 function spkTake(n,r){   // nemSlain: taken alive for the Pit in place of avenged (the Pit page's setting; spends a Soul)
   if(!spkOn()||!pitOpen()||!S.pit||!S.pit.take||!r||r.siege||!((r.souls|0)>0)||spkPitNems().length>=SPK_PIT_NEM_MAX) return false;
   r.souls--; S.nem=S.nem.filter(x=>x!==n); const i=18+Math.min(5,n.g|0);
-  S.pit.nem=spkPitNems().concat([{name:n.name,kind:n.base,trait:TRAITS[n.tr]?n.tr:'',lvl:PIT_CHAMPS[i][2]+nemUp(n),w:0,g:n.g,v:n.v.map(x=>x.n).slice(0,NEM_VMAX)}]); tally('nemTaken');
+  deedAt('nem','taken'); S.pit.nem=spkPitNems().concat([{name:n.name,kind:n.base,trait:TRAITS[n.tr]?n.tr:'',lvl:PIT_CHAMPS[i][2]+nemUp(n),w:0,g:n.g,v:n.v.map(x=>x.n).slice(0,NEM_VMAX)}]); tally('nemTaken');
   log(n.name+' falls to its knees. You bind it with a Soul and send it to the Bone Pit, where it will fight for the crowd until it dies.','story'); moment(n.name+' goes to the Pit','gold'); return true;
 }
 function spkPitNemOpp(){ const L=spkPitNems(); if(!spkOn()||!L.length||S.day%7!==SPK_PIT_NEM_DAY||!spkFree('pitnem')) return null; return {k:'nem',j:0,i:18+Math.min(5,L[0].g|0)}; }   // pitOpp: once a week it calls you
@@ -18589,6 +18644,28 @@ TR_RX.unshift([/^Someone has picked up the torn pages\. (.+?), a lesser keeper, 
 TR_RX.unshift([/^(Thaw|High Sun|Harvest|Long Dark|Fog|Storm|Snow|Rain|Heat|Blood rain|Planting Day): (Nemeses|The crypt|Research|The Pit|Expeditions|Spirits|The Workshop|Brewing|The Rift|Corruption|Scars|The grave garden|Bloodlines|Apprentices)$/,"{t1}: {t2}"],
  [/^You win the tournament: \+(\d+) tokens, \+(\d+) gold \(High Sun crowds\)\.?$/,"Turnuvayı kazandın: +$1 jeton, +$2 altın (Yüksek Güneş kalabalığı)."],
  [/^Lightning strikes (.+?), and the iron drinks it: \+(\d+) HP$/,"Yıldırım $1 üzerine düşüyor ve demir onu içiyor: +$2 Can"]);
+// ----- R43: the gods in every house (game-pantheon.js)
+[["The gods in every house","Her evde tanrılar"],["Second lines","İkinci satırlar"],["In the valley","Vadide"],["Bloodlines","Soy hatları"],["The valley","Vadi"],
+ ["Every god watches every part of the valley. Each line is the god, then its deed there and its points (times the god's pace).","Her tanrı vadinin her köşesini izler. Her satır tanrıyı, oradaki işini ve puanını gösterir (tanrının hızıyla çarpılır)."],
+ ["a squad home with no losses","kayıpsız eve dönen bir bölük"],["a squad that held on a snow or Long Dark night","karlı ya da Uzun Karanlık gecesinde dayanan bir bölük"],["a haul of 10+ trophies","10+ ganimetlik bir yük"],["a squad led by a named minion","adlı bir kölenin yönettiği bölük"],["a risky target held","tutulan riskli bir hedef"],
+ ["a minion retired at the Yard","Avluda emekli edilen bir köle"],["an ancestor from a Preserved body","Korunmuş bir bedenden bir ata"],["a planted body of a 3+ line raised","3+ soydan ekilmiş bir bedenin diriltilmesi"],["an ancestor added","eklenen bir ata"],["a line reaching 8","8'e ulaşan bir soy"],
+ ["a battlefield buried","gömülen bir savaş alanı"],["a walk in the snow","karda bir yürüyüş"],["a graveyard dug","kazılan bir mezarlık"],["a shrine sung at","başında ilahi söylenen bir sunak"],["a shrine desecrated","kirletilen bir sunak"],
+ ["a nemesis avenged with no minion down","hiçbir köle düşmeden alınan bir baş düşman intikamı"],["a nemesis frozen as it fell","düşerken donan bir baş düşman"],["a nemesis's body raised","bir baş düşmanın bedeninin diriltilmesi"],["a nemesis avenged by a named minion","adlı bir kölenin aldığı baş düşman intikamı"],["a nemesis taken alive for the Pit","Çukur için diri alınan bir baş düşman"],
+ ["a bout won with no fighter falling","hiçbir dövüşçü düşmeden kazanılan dövüş"],["a bout won in snow or the Long Dark","karda ya da Uzun Karanlıkta kazanılan dövüş"],["a bout won with a venomous fighter","zehirli bir dövüşçüyle kazanılan dövüş"],["a bout won by a named minion","adlı bir kölenin kazandığı dövüş"],["a bet won","kazanılan bir bahis"],
+ ["an Anatomy node learned","öğrenilen bir Anatomi düğümü"],["an Occult node learned","öğrenilen bir Okült düğümü"],["a Logistics node learned","öğrenilen bir Lojistik düğümü"],["a capstone learned","öğrenilen bir doruk düğüm"],["a Warfare node learned","öğrenilen bir Savaş düğümü"],
+ ["a construct repaired","onarılan bir yapıt"],["a construct with a frost head built","ayaz başlı bir yapıtın yapılması"],["a part sewn from trophies","ganimetlerden dikilen bir parça"],["a construct built","yapılan bir yapıt"],["a construct broken in a fight","bir dövüşte kırılan bir yapıt"],
+ ["Expeditions: once a week a squad member who would be lost comes home instead.","Seferler: haftada bir kez, kaybolacak bir bölük üyesi bunun yerine eve döner."],
+ ["Nemeses: a nemesis born from a fall starts at half its level.","Baş düşmanlar: bir düşüşten doğan baş düşman seviyesinin yarısıyla başlar."],
+ ["The crypt: the first intruder in a vault freezes for a turn.","Kripta: bir mahzendeki ilk davetsiz misafir bir tur donar."],
+ ["Bloodlines: a raise inherits its line's trait twice as often.","Soy hatları: bir diriltme soyunun özelliğini iki kat daha sık miras alır."],
+ ["The Workshop: a part sewn from trophies takes one fewer.","Atölye: ganimetten dikilen bir parça bir tane daha az ister."],
+ ["The garden: every plot ripens a day sooner.","Bahçe: her parsel bir gün erken olgunlaşır."],
+ ["The Pit: named minions fight at +10%.","Çukur: adlı köleler %10 fazlasıyla dövüşür."],
+ ["Bloodlines: an ancestor with a name line counts double.","Soy hatları: ad satırı olan bir ata iki sayılır."],
+ ["Nemeses: a slain nemesis leaves 50% more trophies.","Baş düşmanlar: öldürülen bir baş düşman %50 daha fazla ganimet bırakır."],
+ ["The Pit: bets pay as if the house took nothing.","Çukur: bahisler kasa hiçbir şey almamış gibi öder."]
+].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
+TR_RX.unshift([/^Vesh's frost takes (.+?) in the vault$/,"Veshin ayazı mahzende $1 üzerine çöküyor"]);
 function trCore(t){ const nums=[]; const key=t.replace(/\d+(?:[.,]\d+)?/g,m=>{ nums.push(m); return '#'; }); let v=TR_DICT.get(key), low=false;
   if(v==null&&/^[a-z]/.test(key)){ v=TR_DICT.get(key[0].toUpperCase()+key.slice(1)); low=v!=null; }   // "every kill restores # mana" after "Censer: "
   if(v==null) return null; let i=0; v=v.replace(/#/g,()=>nums[i++]); return low?v[0].toLocaleLowerCase('tr')+v.slice(1):v; }
@@ -20652,7 +20729,7 @@ function codexSection(k){
     +'<div class="btns"><button class="btn small" data-a="cx" data-k="army">Army</button><button class="btn small" data-a="cx" data-k="reserve">Reserve</button><button class="btn small" data-a="cx" data-k="fusion">Fusion</button></div>';
   if(k==='faith') return cxP('Once '+OPEN_AT.faith+' gates are cleared, from level '+FAITH_LV+', the Pantheon on the Town tab takes an oath to one of five Old Gods, or to none (the Profane path). Devotion is earned by deeds your god likes; every '+DEV_STEP+' points is a rank, up to '+DEV_RANKS+', and each rank opens a boon. Each god asks a vow: break it and you lose a rank and that day\'s devotion (once a day). Renouncing costs 100 gold per level and starts devotion over. Swearing and renouncing happen in town.')
     +cxP('In about '+pct(FAITH_EVENT)+' of the events between rooms a sworn necromancer meets a shrine: their own god\'s (pray: heal, refill mana, +'+DEV_SHRINE+' devotion), or another god\'s, which offers a conversion (that god, keeping '+pct(CONVERT_KEEP)+' of your devotion points). The Profane may desecrate another god\'s shrine instead.')
-    +cxList(GODS.map(k=>{ const F=FAITH[k]; return cxRow(F.name,F.domain+'. '+F.about+'<br><b>Vow:</b> '+F.vow+'<br><b>Deeds:</b> '+F.deeds+BOONS[k].map((b,i)=>'<br><b>Rank '+(i+1)+':</b> '+b.t+'.').join('')+'<br><b>Omens:</b> '+godOmens(k).map(o=>OMENS[o].name).join(', ')+'.<br><b>Temple chapel:</b> '+CHAPELS[k].name+': '+CHAPELS[k].d+'.<br><b>The town:</b> '+GOD_TOWN[k]+'.',faithOf()===k?'Sworn':''); }));
+    +cxList(GODS.map(k=>{ const F=FAITH[k]; return cxRow(F.name,F.domain+'. '+F.about+'<br><b>Vow:</b> '+F.vow+'<br><b>Deeds:</b> '+F.deeds+BOONS[k].map((b,i)=>'<br><b>Rank '+(i+1)+':</b> '+b.t+'.').join('')+'<br><b>Omens:</b> '+godOmens(k).map(o=>OMENS[o].name).join(', ')+'.<br><b>Temple chapel:</b> '+CHAPELS[k].name+': '+CHAPELS[k].d+'.<br><b>The town:</b> '+GOD_TOWN[k]+'.',faithOf()===k?'Sworn':''); }))+godsReachCx();   /* R43 (game-pantheon.js) */
   if(k==='omens') return cxP('Once you have cleared a gate, about '+pct(OMEN_CHANCE)+' of dawns bring an omen. It lasts the whole day and touches every gate, the Tower and the Rift, but never a siege or a Trial. Today: '+(omen()?OMENS[omen()].name:'no omen')+'.')
     +cxP('A sworn necromancer sees tomorrow\'s omen a day ahead. Once a day they may spend '+CALL_COST+' devotion (a rank, or the points past rank '+DEV_RANKS+') to call one of their god\'s two omens for tomorrow, or to ward off the omen foreseen. The Temple at level 5 makes one call a week free. The Profane cannot ward, but once a week calls a random omen for free. Long Night, Rot Bloom and Choir Night never come at dawn: only a god calls them.')
     +cxList(Object.keys(OMENS).map(o=>cxRow(OMENS[o].name,OMENS[o].desc+(OMENS[o].god?' Only '+FAITH[OMENS[o].god].short+' calls it.':''),omen()===o?'Today':forecast()&&forecast().id===o?'Tomorrow':'')));
@@ -20968,11 +21045,11 @@ function faithHTML(){
   if(id){ const F=FAITH[id], k=faithRank(), dv=Math.floor(faithDev()), nx=k<DEV_RANKS?(k+1)*DEV_STEP:null, pc=nx?Math.round((dv-k*DEV_STEP)/DEV_STEP*100):100;
     return h+'<div class="items"><div class="tt-row on god-'+id+'"><div><h4>'+F.name+' <span class="u-tag">rank '+k+'/'+DEV_RANKS+'</span></h4><div class="u-sub">'+F.domain+'. '+F.about+'</div>'
       +'<div class="dev-bar" title="'+dv+' devotion"><i style="width:'+pc+'%"></i></div><div class="u-sub">'+(nx?dv+' of '+nx+' devotion for rank '+(k+1)+'.':'Your devotion is complete ('+dv+' points).')+(S.faith.dday===S.day&&S.faith.dd?' Today: +'+Math.round(S.faith.dd)+'.':'')+'</div>'
-      +'<div class="u-sub"><b>Vow:</b> '+F.vow+(S.faith.vb===S.day?' <span class="bad">Broken today.</span>':'')+'</div><div class="u-sub"><b>Deeds:</b> '+F.deeds+'</div>'+boonList(id,k)+omenCallHTML(id)+'</div>'
+      +'<div class="u-sub"><b>Vow:</b> '+F.vow+(S.faith.vb===S.day?' <span class="bad">Broken today.</span>':'')+'</div><div class="u-sub"><b>Deeds:</b> '+F.deeds+'</div>'+godsReachHTML(id)+boonList(id,k)+omenCallHTML(id)+'</div>'
       +'<button class="btn small warn" data-a="renounce"'+(S.gold<renounceCost()?' disabled':'')+'>'+(ui.confirm==='renounce'?'Confirm: renounce for '+renounceCost()+' gold':'Renounce &middot; '+gold(renounceCost()))+'</button></div></div>';
   }
   return h+brief('faith','Swear to a god. Devotion grows with the deeds they like, each rank opens a boon, and each god asks a vow. Renouncing costs gold and starts devotion over.','q-note')+'<div class="items">'
-   +GODS.map(k=>{ const F=FAITH[k]; return '<div class="tt-row god-'+k+'"><div><h4>'+F.name+'</h4><div class="u-sub">'+F.domain+'. '+F.about+'</div><div class="u-sub"><b>Vow:</b> '+F.vow+'</div><div class="u-sub"><b>Deeds:</b> '+F.deeds+'</div>'+boonList(k,0)+'</div>'
+   +GODS.map(k=>{ const F=FAITH[k]; return '<div class="tt-row god-'+k+'"><div><h4>'+F.name+'</h4><div class="u-sub">'+F.domain+'. '+F.about+'</div><div class="u-sub"><b>Vow:</b> '+F.vow+'</div><div class="u-sub"><b>Deeds:</b> '+F.deeds+'</div>'+godsReachHTML(k)+boonList(k,0)+'</div>'
      +'<button class="btn small primary" data-a="swear" data-k="'+k+'">'+(ui.confirm==='swear'+k?'Confirm the oath':'Swear')+'</button></div>'; }).join('')+'</div>';
 }
 function buildHTML(){

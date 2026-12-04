@@ -374,7 +374,8 @@ R32-R41 close some of them. The rest cluster around five systems that touch almo
   the crypt, expeditions, nemeses, spirits, research, corruption or the Workshop. R42. **Closed** by R42 (#76): `WX_SYS`
   gives 14 systems a season or weather rule (30 rows), read through `wxRule(sys)` and listed on the dawn page.
 - **G52. The gods don't see the spokes.** No god has a deed in expeditions, bloodlines, the map, nemeses, the Pit,
-  research or the Workshop. R43.
+  research or the Workshop. R43. **Closed** by R43 (#77): `DEEDS_SPOKE` gives each god a deed in all seven, `BOONS2` a
+  second line at ranks 3 and 5, and Morrow's and the Profane's vows reach the garden, the Pit and the town day.
 - **G53. The hero's marks stay on the hero.** Scars don't name their source, corruption bands and forms change combat
   only, and runes come from three late fights and crumble into dust. R44.
 - **G54. The deep places pay and feed nothing back.** The Rift, the Tower, Trials and the abbey pay their own loot and

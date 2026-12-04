@@ -8,20 +8,20 @@ let LINES_ON=true;   // the bots' off-switch ("off":["lines"])
 const LINE_CAP=8, LINE_K=[0,.03,.06,.09,.09,.12,.12,.12,.15], LINE_TR=[0,0,.25,.5,.5,1,1,1,1], LINE_LV_AT=5, LINE_MARK_AT=8, LINE_STAGE=2, RETIRE_YARD=1;
 const lineKind=m=>m&&(m.kind||m.name);
 const lineOf=k=>(S&&S.lines&&Array.isArray(S.lines[k]))?S.lines[k]:[];
-const lineN=k=>Math.min(LINE_CAP,lineOf(k).reduce((a,x)=>a+(x.dbl?2:1),0));
+const lineN=k=>Math.min(LINE_CAP,lineOf(k).reduce((a,x)=>a+(x.dbl||godAncDbl(x)?2:1),0));   /* the Choir, rank 5 (game-pantheon.js) */
 const lineCan=m=>LINES_ON&&!!m&&!m.thrall&&!m.cons&&!m.knight&&(m.stage||0)>=LINE_STAGE&&!!lineKind(m);
 function lineAdd(m,dbl){   // an ancestor joins its kind's line; the oldest single goes first once the line is full
   if(!lineCan(m)) return false; const k=lineKind(m); S.lines=S.lines&&typeof S.lines==='object'?S.lines:{}; const L=S.lines[k]=lineOf(k).slice();
   const best=(m.traits||[]).filter(t=>TRAITS[t]).slice(-1)[0]||null;   /* its latest trait: the one evolution gave it */
   L.push(Object.assign({n:m.nick,d:S.day,st:m.stage|0},best?{t:best}:{},m.marks&&m.marks.length?{mk:m.marks[0]}:{},m.kills?{kl:m.kills}:{},dbl?{dbl:1}:{}));
   while(L.reduce((a,x)=>a+(x.dbl?2:1),0)>LINE_CAP&&L.length>1){ const i=L.findIndex(x=>!x.dbl); L.splice(i<0?0:i,1); }
-  tally('ancestors'); if(lineN(k)>=LINE_CAP) tally('dynasty'); return true;
+  tally('ancestors'); if(lineN(k)>=LINE_CAP) tally('dynasty'); deedAt('lines','anc'); if((m.sty||[]).some(e=>e[1]==='rs'&&e[3]==='preserved')) deedAt('lines','pres'); if(lineN(k)>=8) deedAt('lines','line8');   /* the gods watch (game-pantheon.js) */ return true;
 }
 const lineK=m=>LINES_ON&&m&&m.lin?LINE_K[Math.min(LINE_CAP,m.lin|0)]||0:0;   // extraMul: every stat
 function lineRise(m){   // tryRaise: the new minion inherits from its line
   if(!LINES_ON||!m||m.thrall) return null; const k=lineKind(m), n=Math.min(LINE_CAP,lineN(k)+(lineN(k)?wxK('lines','step',0):0)); if(!n) return null; m.lin=n;   /* blood rain: a step more (game-wx.js) */
   const L=lineOf(k).filter(x=>x.t&&TRAITS[x.t]); let t=null;
-  if(L.length&&LINE_TR[n]>0&&Math.random()<LINE_TR[n]){ t=L[Math.floor(Math.random()*L.length)].t; if(!m.traits.includes(t)){ m.traits[0]=t; tally('lineTraits'); } }
+  if(L.length&&LINE_TR[n]>0&&Math.random()<LINE_TR[n]*godLineTr()){   /* Vesh, rank 5 (game-pantheon.js) */ t=L[Math.floor(Math.random()*L.length)].t; if(!m.traits.includes(t)){ m.traits[0]=t; tally('lineTraits'); } }
   if(n>=LINE_LV_AT) m.lvl=Math.max(m.lvl,Math.min(S.player.lvl+2,m.lvl+1));
   return {n,t};
 }
@@ -35,7 +35,7 @@ const retireCan=m=>!!m&&lineCan(m)&&S.mode==='town'&&bl('yard')>=RETIRE_YARD&&!m
 function retire(uid){
   const m=findMinion(uid); if(!retireCan(m)) return false;
   lineAdd(m,true); returnGear(m); S.army=S.army.filter(x=>x!==m); if(S.reserve) S.reserve=S.reserve.filter(x=>x!==m); bondsClean();
-  const e=memorialize(m,{ret:1}); if(e) e.hs=Math.max(1,e.hs|0); tally('retired'); syncArmy(); return true;
+  const e=memorialize(m,{ret:1}); if(e) e.hs=Math.max(1,e.hs|0); tally('retired'); deedAt('lines','retire'); syncArmy(); return true;
 }
 function lineFix(g){   // normalizeSave: only what is there
   if(!('lines' in g)) return; const o={}; if(g.lines&&typeof g.lines==='object') for(const k in g.lines){ const L=Array.isArray(g.lines[k])?g.lines[k]:[];

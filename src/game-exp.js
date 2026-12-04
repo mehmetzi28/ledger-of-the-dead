@@ -75,8 +75,9 @@ function expNight(x){   // dawn: resolve one night; returns the night's record
   if(roll.fight===0){   // a lost fight: followers may fall; the risky path takes the weakest outright
     const fol=units.slice(1).filter(m=>!hasTrait(m,'gravebound'));
     if(o.risky&&fol.length){ lost.push(fol.slice().sort((a,b)=>a.atk*a.maxHp-b.atk*b.maxHp)[0]); }
-    else for(const m of fol) if(Math.random()<RAID_LOSS){ if(!x.saved&&isCommander(lead)){ x.saved=1; saved=m; continue; } lost.push(m); }
+    else for(const m of fol) if(Math.random()<RAID_LOSS){ if(!x.saved&&isCommander(lead)){ x.saved=1; saved=m; continue; } if(!saved&&godExpSave()){ saved=m; continue; }   /* Morrow, rank 3 (game-pantheon.js) */ lost.push(m); }
   }
+  if(ok&&o.risky) x.rk=1;   /* a risky night held: the Profane's deed (game-pantheon.js) */
   lost.forEach(m=>{ returnGear(m); memorialize(m,{raid:tDi(t)}); }); x.units=units.filter(m=>!lost.includes(m)); if(lost.length) x.lostN=(x.lostN||0)+lost.length;
   let half=false;
   let ev=null; if(ok&&Math.random()<EXP_EVENT) ev=expEvent(x);
@@ -93,7 +94,9 @@ function expHome(x){   // bank the spoils and bring everyone back
   const nw=x.won||0; if(nw) x.units.forEach(m=>minionXp(m,Math.round(mneed(m.lvl)*RAID_XP*nw*(t.k==='scav'?EXP_SCAV_XP:1))));
   else x.units.forEach(m=>minionXp(m,Math.round(mneed(m.lvl)*RAID_XP*.25)));
   const won=nw>0; if(won){ tally('raidWins'); tally('exp_'+t.k); if(!x.lostN){ tally('expClean'); if((x.night||1)>=2) tally('expLong'); } if(di<=1&&t.k!=='scav') dread(DREAD_RAID); }
-  const tro=Object.values(sp.tro||{}).reduce((a,b)=>a+b,0), got=[sp.g?'+'+sp.g+' gold':'',sp.dust?'+'+sp.dust+' bone dust':'',tro?tro+' troph'+(tro>1?'ies':'y'):'',items?items+' piece'+(items>1?'s':'')+' of gear':'',ore?ore+' ore':''].filter(Boolean).join(', ');
+  const tro=Object.values(sp.tro||{}).reduce((a,b)=>a+b,0);
+  if(won){ if(!x.lostN) deedAt('exp','clean'); if(wxIs('snow')||seasonNow()==='dark') deedAt('exp','cold'); if(tro>=10) deedAt('exp','haul'); if(named(x.units[0])) deedAt('exp','named'); if(x.rk) deedAt('exp','risky'); }   /* the gods watch (game-pantheon.js) */
+  const got=[sp.g?'+'+sp.g+' gold':'',sp.dust?'+'+sp.dust+' bone dust':'',tro?tro+' troph'+(tro>1?'ies':'y'):'',items?items+' piece'+(items>1?'s':'')+' of gear':'',ore?ore+' ore':''].filter(Boolean).join(', ');
   let msg=x.units[0].nick+' is back from '+tName(t)+(won?': '+(got||'nothing worth carrying'):' with nothing')+(full?' ('+full+' left behind: your bag is full)':'')+'.';
   msg+=afterHome(x);   /* the cache's bodies, the camp's trade (game-after.js) */ msg+=homeLine(x.units.map(m=>placeMinion(m,Array.isArray(x.res)&&x.res.includes(m.uid)))); notify(msg,won?'ok':'bad');
   const lostN=x.lostN||0; S.raidLog=[{day:S.day,di:t.di,won,nick:x.units[0].nick,lost:lostN,k:t.k,nights:x.night||1}].concat(S.raidLog||[]).slice(0,RAID_LOG);
@@ -107,9 +110,9 @@ function expChoose(i,c){   // the dawn choice for a squad still out: press on, t
 const expOut=()=>(S.raids||[]).filter(x=>(x.night||0)<(x.nights||1)&&(x.night||0)>0);   // squads in the field during the day
 function expFix(x){   // the loader: a raid from before expeditions is a one-night gate expedition
   const t=x.t&&EXP_TARGETS.includes(x.t.k)&&RK[x.t.di]?{k:x.t.k,di:x.t.di}:{k:'gate',di:x.di}; if(t.k==='band') t.f=Math.max(10,Math.floor((+x.t.f||10)/10)*10); if(t.k==='hunt'){ if(typeof x.t.kind==='string'&&TROPHY[bossKind(x.t.kind)?'b:'+x.t.kind:x.t.kind]) t.kind=x.t.kind; else { t.k='gate'; } }
-  const nights=expNights(t.k,0).concat(expNights(t.k,1)).includes(x.nights)?x.nights:expNights(t.k)[0],   /* either length: the loader does not read the pacts */ out={t,nights,night:clamp(Math.floor(+x.night||0),0,nights)};
+  const NL=expNights(t.k,0).concat(expNights(t.k,1)), nights=NL.includes(x.nights)||NL.includes(x.nights-1)?x.nights:   /* snow: a night more (R42) */expNights(t.k)[0],   /* either length: the loader does not read the pacts */ out={t,nights,night:clamp(Math.floor(+x.night||0),0,nights)};
   if(x.sp&&typeof x.sp==='object'){ const sp={g:Math.max(0,Math.floor(+x.sp.g||0)),dust:Math.max(0,Math.floor(+x.sp.dust||0)),items:Array.isArray(x.sp.items)?x.sp.items.filter(id=>ITEM[id]):[],tro:{}}; for(const k in x.sp.tro||{}) if(TROPHY[k]&&x.sp.tro[k]>0) sp.tro[k]=Math.floor(x.sp.tro[k]); out.sp=sp; }
-  for(const k of ['won','pressed','saved','lostN']) if(x[k]>0) out[k]=Math.floor(x[k]); if(x.pick==='press'||x.pick==='risky') out.pick=x.pick;
+  for(const k of ['won','pressed','saved','lostN','rk']) if(x[k]>0) out[k]=Math.floor(x[k]); if(x.pick==='press'||x.pick==='risky') out.pick=x.pick;
   if(Array.isArray(x.log)) out.log=x.log.filter(r=>r&&typeof r==='object').slice(-3).map(r=>({n:Math.floor(+r.n||1),roll:Object.fromEntries(EXP_STEPS.filter(s=>r.roll&&s in r.roll).map(s=>[s,r.roll[s]?1:0])),ok:!!r.ok,lost:Array.isArray(r.lost)?r.lost.filter(s=>typeof s==='string').map(cleanNick):[],saved:typeof r.saved==='string'?cleanNick(r.saved):null,half:!!r.half}));
   const o={}; for(const k of Object.keys(x)) if(k in out) o[k]=out[k]; for(const k in out) if(!(k in o)) o[k]=out[k];   /* keep the save's key order: a round trip must give the same game */
   return o;
