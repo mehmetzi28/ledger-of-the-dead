@@ -55,7 +55,7 @@ substantial feature or rework; small fixes ride along inside one. Rounds name th
 | R34 | The spokes touch: the Pit, the crypt, apprentices and nemeses in one valley | Shipped (#72, #73) | G40 | R32 | XL | [spec](rounds/R34-the-spokes-touch.md) |
 | R35 | A minion's story: one record from raising to the Memorial | Shipped (#74) | G46, G40 | R34 helps | L | [spec](rounds/R35-a-minions-story.md) |
 | R36 | After the rival: the hooks a finished war left behind | Shipped (#75) | G43 | R34 | L | [spec](rounds/R36-after-the-rival.md) |
-| R37 | Finish the cuts: the "Not built" lines | PR A shipped (#81) | G45, G44 | R33, R34 | L | [spec](rounds/R37-finish-the-cuts.md) |
+| R37 | Finish the cuts: the "Not built" lines | Shipped (#81, #82) | G45, G44 | R33, R34 | L | [spec](rounds/R37-finish-the-cuts.md) |
 | R38 | Pacing the long game: when each system arrives, and New Game+ played | P6 | G47 | R32-R37, R42-R46 | L | [spec](rounds/R38-pacing-the-long-game.md) |
 | R39 | Fights one action can't skip: the top of the curve | P6 | G48, G2 | R34 | L | [spec](rounds/R39-fights-one-action-cant-skip.md) |
 | R40 | An interface for forty systems | P6 | G49 | R32, R33, R35, R38 | XL | [spec](rounds/R40-an-interface-for-forty-systems.md) |

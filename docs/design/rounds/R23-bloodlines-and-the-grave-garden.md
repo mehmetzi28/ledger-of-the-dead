@@ -129,7 +129,7 @@ vanguard bodies.
   at 60% (`graftV`/`graftKits` in echoV/echoKits), once a plot.
 - **Raising** (`gardenRaise`, like the Embalmery's raise: `tryRaise` in town with the plot's raise bonus; `gardenRise`
   gives the stage with a rolled trait a stage, the ward and the graft). The plot empties whatever the roll.
-- **Not built**: the spec's "keep planting" auto-replant (planting is one press a body already).
+- **Not built** (dropped in R37): the spec's "keep planting" auto-replant (planting is one press a body already).
 - **UI**: the garden on the Embalmery card (plots with days, growth, chance, fertilizer and graft buttons, a Plant
   button on each kept body), the Codex's Grave garden and Grafting sections, the tip. Turkish.
 - **Titles**: *Green Thumb*, *Over-Ripe*, *Strange Fruit* (247 in all).

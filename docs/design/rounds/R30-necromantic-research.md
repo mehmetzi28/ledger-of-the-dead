@@ -119,7 +119,7 @@ Research by a fixed order per build (Warfare first for market-style, Anatomy for
   like a found one.
 - **Tiers**: 2 + 2 + 2 nodes and a capstone per branch (28 nodes); a node needs two of the tier below.
 - **Changed nodes** (the spec's node needed a system that has no clean hook, or would change the dice): Bone Reading,
-  Rune Theory, Omenology, The Long Name and Foe Manuals are not built; in their place *Soft Tissue* (shatter -5),
+  Rune Theory, Omenology, The Long Name and Foe Manuals are not built (R37 keeps the replacements); in their place *Soft Tissue* (shatter -5),
   *Soul Ledger* (+5% max mana), *Grave Grammar* (skill damage +5%), *Warded Mind* (Bone Ward +15%), *Field Notes* (study
   doubling +10 points), *Iron Discipline* (2% less damage taken). *Lineage Charts* trains the Reserve one more time each
   week instead of speeding bloodlines; *War College* is +3% damage instead of a second free order.

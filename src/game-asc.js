@@ -111,7 +111,7 @@ function rwEnter(r){   // startRun: the passage on the cycle's first entry
   const W=S.asc&&S.asc.rw; if(!W||W.seen||!rwRun(r)) return; W.seen=1; unlockStory('rewritten');
   log('The page was written over. '+DUNGEONS[r.di].name+' is not the place you remember.','story');
 }
-function rwCleared(r){ const W=S.asc&&S.asc.rw; if(!W||W.clr||!rwRun(r)) return; W.clr=1; tally('rewritten'); notify('You cleared the rewritten '+DUNGEONS[r.di].name+'.','ok'); }   // gateCleared
+function rwCleared(r){ const W=S.asc&&S.asc.rw; if(!W||W.clr||!rwRun(r)) return; W.clr=1; tally('rewritten'); notify('You cleared the rewritten '+DUNGEONS[r.di].name+'.','ok'); cutRwPage(r); }   /* a written-over page (R37) */   // gateCleared
 const rwTro=e=>e&&e.rwv?RW_TRO:1;   // killLoot
 // ----- Kits Plus and Heavy Souls
 function ascKits(list){   // buildRoom: Kits Plus gives ordinary gate foes a second kit from their gate's kinds

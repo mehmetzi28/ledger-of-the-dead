@@ -252,6 +252,11 @@ banked spirits, your falls to it and its study.
 answering role: Fight +3%); a gate can be sent at a difficulty you have cleared there (`t.h`: its foes and gold); Vane
 Abbey is a 3-night target once open (its trophies, 5% a night of a Regalia piece); once a week 5 shards buy a second
 weekly dive; a body can be released as a spirit on the raise screen; honouring a name teaches every apprentice.
+**PR B**: the hero's figure wears its first three scars (a slash, a burn or a brand by kind); the stage and the village
+map take the day's weather (a tint and falling rain, snow or ash, still with calm effects); Act I's passages read a
+second line in a Quiet Valley cycle, and the rival speaks in the last entry; Reserve minions and traps can be dragged
+onto crypt rooms; a rewritten gate's boss leaves a torn page; *Paid in Full* has a banner. A Codex lint
+(`98-codex-lint.js`) and an As-built lint (`tests/lint.js`) keep the cuts answered.
 
 **Titles** (`game-player.js`: `TITLES`). 148 titles, earned once and kept through New Game+. The worn title gives a
 small bonus scaled by rarity (Common to Unique; Epic and up hidden until earned). Every 10 titles add 1% gold from kills

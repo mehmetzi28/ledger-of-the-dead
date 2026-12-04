@@ -751,7 +751,7 @@ const STAFF_HEAD={
   quill:P('M53 16C49 10 49 4 56 0C57 6 56 11 53 16Z','bn')+L('M53 16C54 10 55 5 56 0',.6)+L('M51 9L54 7M51 12L54 10M52 5L55 3',.45),
   crown:P('M47 13L48 5L51 9L53 3L55 9L58 5L59 13Z','gd')+E(53,10,1.2,'#e85a5a')+L('M47 13H59',.7)
 };
-function heroArt(o){ const st=o.staff!==undefined?o.staff:(typeof cosOf==='function'?cosOf('staff'):null); const b=IC.Necromancer; return st&&STAFF_HEAD[st]?b.replace(STAFF_SKULL,STAFF_HEAD[st]):b; }
+function heroArt(o){ const st=o.staff!==undefined?o.staff:(typeof cosOf==='function'?cosOf('staff'):null); const b=IC.Necromancer; return (st&&STAFF_HEAD[st]?b.replace(STAFF_SKULL,STAFF_HEAD[st]):b)+(typeof cutScarArt==='function'&&!o.plain?cutScarArt():''); }   /* scars on the figure (R37, game-cuts.js) */
 const heroRobe=o=>{ const rb=o.robe!==undefined?o.robe:(typeof cosOf==='function'?cosOf('robe'):null); return rb&&COS.robe[rb]?COS.robe[rb].c:null; };
 function ico(key,rankI,o){ o=o||{}; const M=matOf(key), hero=key==='Necromancer', col=(hero&&heroRobe(o))||M[1], E=!hero&&o.stage?evoLook(o):null;   /* R17: evolution looks (fx-cues.js) */
   return '<span class="ico r'+rankI+(o.boss?' boss':'')+(o.secret?' secret':'')+(o.elite?' elite':'')+(E?E.cls:'')+'" aria-hidden="true"><svg viewBox="0 0 64 64" class="mt-'+M[0]+'" style="color:'+col+(E?';'+E.style:'')+'">'+(E?E.pre:'')+'<g filter="url(#paint)">'+(hero?heroArt(o):(IC[key]||IC._))+'</g>'+(E?E.post:'')+'</svg>'+(key!=='Necromancer'?roleBadge(o.role):'')+'</span>'; }

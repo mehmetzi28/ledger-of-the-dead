@@ -684,7 +684,7 @@ function loreHTML(){
    +'<p class="lede">The story unfolds as you play: passages for the gates, the Tower and the milestones along the way, and torn pages of the Ledger&#39;s own history. '+seen.length+'/'+STORY.length+' passages, '+np+'/'+LORE_PAGES.length+' pages.</p>';
   for(let a=1;a<ACTS.length;a++){ const all=STORY.filter(st=>st.act===a), got=all.filter(st=>S.story&&S.story[st.id]); if(!got.length&&a>1&&!STORY.filter(st=>st.act===a-1).some(st=>S.story&&S.story[st.id])) break;
     h+='<p class="group-h">'+ACTS[a].replace(' · ',' &middot; ')+' &middot; '+got.length+'/'+all.length+'</p>'
-     +got.sort((x,y)=>S.story[x.id]-S.story[y.id]).map(st=>'<details class="chron"'+(st===last?' open':'')+'><summary>'+st.t+' <span class="dim">&middot; day '+S.story[st.id]+'</span></summary><p>'+st.m+'</p></details>').join('')
+     +got.sort((x,y)=>S.story[x.id]-S.story[y.id]).map(st=>'<details class="chron"'+(st===last?' open':'')+'><summary>'+st.t+' <span class="dim">&middot; day '+S.story[st.id]+'</span></summary><p>'+storyM(st)+'</p></details>').join('')
      +(got.length<all.length?'<p class="q-note">'+(all.length-got.length)+' more in this act.</p>':''); }
   h+='<p class="group-h">Torn pages &middot; '+np+'/'+LORE_PAGES.length+'</p>'
    +LORE_PAGES.slice(0,np).map((P0,i)=>S.rival&&S.rival.page===i?'<details class="chron borrowed"><summary>'+(i+1)+'. Borrowed by '+S.rival.name+'</summary><p class="dim">The page is gone from the binding. Beat '+S.rival.name+' to bring it back.</p></details>':'<details class="chron"'+(i===np-1?' open':'')+'><summary>'+(i+1)+'. '+P0.t+'</summary><p>'+P0.m+'</p></details>').join('')

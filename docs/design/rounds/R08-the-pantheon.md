@@ -172,7 +172,7 @@ the vow; call the god's best omen on boss days. `"off":["gods"]` uses today's bi
   The specced Hospice (a full heal at dawn) already happens for everyone, so it changed.
 - **The town**: Morrow -1 dread each dawn, the Profane's dread drifts toward 50 instead of 40 (`dreadRest`), the Choir's
   sieges pay x1.1, Ulm's commissions x1.2, Vesh freezes a siege's third wave for a turn. The Inquisitor Captain has a
-  line for each god. Not built: the Profane's extra witch-hunter (the higher dread already brings sieges sooner).
+  line for each god. Not built (dropped in R37): the Profane's extra witch-hunter (the higher dread already brings sieges sooner).
 - **Title**: Weather-Maker (20 calls), 184 titles.
 - **Bot**: with devotion past rank 5 or a free Temple call, calls its god's best omen (Pale Tide, Long Night, Bone
   Harvest, Black Eclipse; the Profane its free random call) and wards Soul Storm; `"off":["calls"]`.

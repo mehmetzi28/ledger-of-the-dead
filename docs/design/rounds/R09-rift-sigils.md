@@ -140,7 +140,7 @@ Dive with the sigils the probe rates best for its build; attune the best Riftbor
   HP a turn), the Counting Dead (Count: the third count fells a minion; Tally; Two at a Time). They speak (but the
   Tear), have icons, cards and Codex rows.
 - **Shards**: 1 + depth/10 a guardian, 1 per sigil on a cleared dive. Spent on opening sigils early (more in PR B).
-- **Not built**: Fold Sense, presets beyond the last set.
+- **Not built**: Fold Sense, presets beyond the last set. Both dropped in R37 (see R37's As built, PR B).
 - **Bot**: after its Rift push, 12 dives at best-4 with every sigil it may carry (BOT_SIG order), opening sigils with
   shards; reports "rift sigils". `"off":["sigils"]`.
 - **Measured**: guardians cost ~0.5-1 depth; sigiled dives at best-4 with 3 sigils clear 53-55%. See 04-balance.
@@ -157,7 +157,7 @@ Dive with the sigils the probe rates best for its build; attune the best Riftbor
   softer, up to 30%; replaces Fold Sense). Bulwark of the Deep replaces Carry Over (no buffs carry between depths: a depth
   is one run). Full in the Rift, 30% elsewhere; the deepest worn piece of a power counts. Rolled from `dayHash` with a
   seeded generator, never Math.random. Attunement: +5 depth for 5, 10, 15... shards, up to 100.
-- **Shards** also buy a secret master's heart (40, in turn) for the Heartforge; the weekly dive's extra attempt was not built.
+- **Shards** also buy a secret master's heart (40, in turn) for the Heartforge; the weekly dive's extra attempt was not built (built in R37, #81: `S.rift.wk.x`).
 - **The weekly dive** (`S.rift.wk={w,b,day,top}`): once a day and no watch; the week seeds the rooms (`trialRng`) and three
   sigils; one room a depth from depth 1, a guardian on every fifth, no doors, events or Retry. It pays no XP, gold,
   trophies or gear, and nothing shatters or loses XP in it. A new weekly best pays a shard per 5 depths it adds and, from

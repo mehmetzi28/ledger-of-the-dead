@@ -114,9 +114,10 @@ mirror late; stand watch only when the band is delvers.
   .95, templars 1.05, thieves .95, delvers 1.35 and elite).
 - **Rewards**: gold scaled by the treasure share; trophies of the fallen; one item (Epic-leaning for delvers); 60% one
   body joins the Reserve (the spec's "+10% raise" is folded in); delvers drop seals (`d:Paladin`... value 300, brewing
-  parts by role). Delver *gear* to forge is not built.
+  parts by role). Delver *gear* to forge is not built (moved to R33: the Delver set).
 - **The replay** is the night's log, room by room, on the crypt page (not the battle stage).
-- **Not built**: drag-and-drop editing (buttons), the dread rule "more robbers" beyond a shorter gap.
+- **Not built**: drag-and-drop editing (buttons), the dread rule "more robbers" beyond a shorter gap. Dragging: built
+  in R37 (PR B); "more robbers": dropped in R37.
 - **Titles** (280): *Dungeon Keeper*, *Nothing Taken*, *Adventurer's End*, *Eight Rooms*, *Mirror of Names*, *Home Ground*.
 - **Tests**: `tests/groups/98-crypt.js` (7 tests); 1062 in all.
 - **Bot**: digs while it holds four times the next room's price (stair, hall, vault, maze...), posts its Reserve by role

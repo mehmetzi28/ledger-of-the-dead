@@ -137,7 +137,7 @@ Fever Pit unless the minion is in the Reserve. `"off":["nemesis"]`.
     taunt notice).
   - The top trait of its best victim; a second kit from its gate (`kit2`) at 2 victims.
   - At 3 victims it is an arch-nemesis: once, at half HP, it eats the stolen trait and heals 20%.
-  - The rival's recruiting of arch-nemeses is not built (the rival is gone for good after its war).
+  - The rival's recruiting of arch-nemeses is not built (dropped in R37) (the rival is gone for good after its war).
 - **The sigil door** (`DOORS.nem`): once a run, in a gate a nemesis haunts, an extra door joins the doors. The room behind it
   is an ordinary room whose first foe is the strongest nemesis of that gate, as an elite; the door is always read (door
   sight 2), whatever you know of the gate.

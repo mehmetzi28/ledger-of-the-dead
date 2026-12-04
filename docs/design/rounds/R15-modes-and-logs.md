@@ -104,7 +104,7 @@ log.
   frequency in `siegeGap` (0 turns sieges off through `siegeOpen`; otherwise 50-150%). Easing any (foes or sieges below
   100, raise or gold above) is Custom: `checkTitles` earns nothing. Presets Story (foes 60%, raise 130%) and Hardened (foes
   150%, gold 75%; earns titles).
-- **Not built**: the doc's "Year length" slider (the game has no year).
+- **Not built** (dropped in R37): the doc's "Year length" slider (the game has no year).
 - **UI**: New game in Settings opens mode cards (Normal, Ironman, Story, Hardened, Custom) with +/- steps for each
   setting; the save list and Settings show the mode (Ironman with its falls; Custom or Harder). The Codex has a Modes page.
 - **Bot**: `"iron":true` and `"custom":{...}` probes.

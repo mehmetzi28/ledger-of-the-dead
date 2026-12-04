@@ -151,12 +151,12 @@ Shipped in one PR, src/game-exp.js (included after game-dread.js), 2026-11-26.
   -5%, gold x1.25, two pieces of gear at most), ten Tower floors below your best once it reaches floor 20 (2 nights, Tower
   trophies, half the gold, one piece, a warden's heart 20% of nights), a hunt for a kind you have **mastered** (1 night,
   Fight -5%, three of its trophies, a boss's heart 25% of nights) and a scavenge near your deepest gate (1 night, no Fight,
-  bone dust and trophies, half the XP). Not built: difficulties as targets, Vane Abbey (3 nights), the rival's stash (R7).
+  bone dust and trophies, half the XP). Not built: difficulties as targets, Vane Abbey (3 nights), the rival's stash (R7). Difficulties and the abbey: built in R37 (#81).
 - **Odds**: each step is the cube root of the old raid odds (so a covered night is about the old raid's odds), then its
   cover: Approach -10% with no vanguard; Fight -15% with no striker or reaper, +3% each up to +9%, +-3% per member the
   gate is weak to or resists (GATE_RES, TOWER_RES for a band), +3% for a bonded pair, -5% on a hunt; the curse and
   each pressed night -5% on every step; clamped 15-97%. War banners and the War Room act through the old odds
-  (`bannerOdds`, `warOdds`). The spec's new power formula and kit intel were not built.
+  (`bannerOdds`, `warOdds`). The spec's new power formula and kit intel were not built (kit intel: built in R37, #81; the formula: dropped in R37).
 - **Nights and the dawn choice**: spoils are carried (`x.sp`) and banked by `expHome`; at each dawn with nights left the
   squad waits in the field (`expOut`; the War table stays open for it and the hub says so) for press on (+50% spoils a
   night pressed), the risky path (no Approach, spoils doubled, a lost Fight takes the weakest follower) or come home.

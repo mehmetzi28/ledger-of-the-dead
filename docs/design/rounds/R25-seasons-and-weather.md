@@ -101,7 +101,7 @@ Brew the oil that weather favors; prefer gates whose foes the weather weakens; `
   closed road), Fog hides intents for every non-boss foe's first turn and the Ambusher's bonus gains half (30% to 45%),
   Snow lengthens the Hoarfrost Lance's freeze, a Storm never takes the last HP. **Ashfall wind** was left out (no
   gate is named the Ashen Barrow now, and pulling another gate's foes in needs per-gate stats).
-- **Not built**: the Long Dark's extra night watch (a 26th watch a season is a large economy change: kept for R31's pass).
+- **Not built**: the Long Dark's extra night watch (a 26th watch a season is a large economy change: kept for R31's pass; dropped in R37, R42 gave the Long Dark its night).
 - **Forecast**: tomorrow's weather with the Bell Tower or any god, on the day bar's tooltip and the dawn notice.
 - **UI**: the season and weather chip on the day bar (coloured by weather), the dawn line, the fog intent, the Codex's
   Seasons and Weather sections on the damage types page, the tip. Turkish.
@@ -125,6 +125,6 @@ Brew the oil that weather favors; prefer gates whose foes the weather weakens; `
   is that rule.
 - **Story**: four seasonal passages, each at its season's first dawn.
 - **Not built**: the stage and map tint and weather particles (presentation; the day bar colours the weather), a
-  weather-reading bot policy (the bots are weather-blind; the spec's ~1 point probe waits for R31).
+  weather-reading bot policy (the bots are weather-blind; the spec's ~1 point probe waits for R31). The tint and particles: built in R37 (PR B).
 - **Titles**: *Night of Names* (257 in all).
 - **Tests**: 3 more in `tests/groups/98-wx.js`; 1031 in all.

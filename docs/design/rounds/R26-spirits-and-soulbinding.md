@@ -96,7 +96,7 @@ ultimate on boss runs.
 ### PR A: spirits, the lantern, soul sockets and Soul Essence
 - **Spirits** (`src/game-spirit.js`): a failed raise leaves a spirit 40% (elite 60%, boss always) of kinds with a kit and
   of bosses; the spirit roll is skipped when spirits are off. *Releasing* a body for a spirit is not built: there is no
-  release of an unraised body.
+  release of an unraised body. Built in R37 (#81): *Release its spirit* on the raise card.
 - **The lantern**: 6 places, +2 with the Altar at level 4; a full lantern lets the spirit go. A run that falls loses the
   lantern; Vesh keeps it (the spec's "Vesh preserves spirits").
 - **The Spirit Ledger**: a pouch keyed by kind and gate (`S.spirits={"Tunnel Rat|0":n}`): the spec's "by kind", with the
