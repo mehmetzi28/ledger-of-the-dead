@@ -126,7 +126,7 @@ Pick rules by the probe's measured cost (cheapest first); carry the best trait. 
   raiseCost/raiseChance, canRetry, dreadRest, siegeGoldPay, the tether cap, extraMul (Thin Tether +10% army HP, the read
   minion -20% damage), secretChance and makeSecret HP, shatterOdds/bind HP, the shop stock, hfCost, potion price and heal,
   dayOmen, startRun (`ascRead` picks the read minion; minionXp doubles its share).
-- **Not built yet** (PR B): Kits Plus, Early Rival, Short Year, Fewer Souls; valley rewrites; pacts as rules; carry
+- **Not built yet** (PR B, below; R37 replaced the cycle curse with a written-over page and dropped the mark carry): Kits Plus, Early Rival, Short Year, Fewer Souls; valley rewrites; pacts as rules; carry
   choices; the endings tie-in; the *Rewritten* title.
 - **Titles** (4): Ascendant III / VI / X and Every Rule (all 13). Total 193.
 - **Save**: `S.asc={rules:[]}`; `ascFix` drops unknown and repeated rules. Old NG+ saves keep their cycle count with no

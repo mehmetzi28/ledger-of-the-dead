@@ -100,7 +100,8 @@ Keep scars whose boon fits its next gate; heal banes on its top stat.
 - **Heal**: the Temple at level 1, or Morrow at rank 3 for half price, 100 gold a level. **Deepen**: 10 deaths, the
   Apothecary, ten trophies from the scar's gate (Tower trophies for *Hellmarked*, any for the rest); free for the Choir.
   **Ritual**: 25 deaths, a deepened boss scar and a spare heart.
-- **Not built**: scars on the hero sprite (the Status strip shows them), the bestiary link, the Ironman note.
+- **Not built**: scars on the hero sprite (the Status strip shows them), the bestiary link, the Ironman note. The sprite
+  scars: built in R37 (PR B); the bestiary link and the Ironman note: dropped in R37.
 - **Titles** (274): *Scarred*, *Five Scars*, *Mark of Survival*, *Hard to Kill*, *Clean Skin* (enter the Throne of Ash with
   no scars).
 - **Tests**: `tests/groups/98-scars.js` (7 tests); 1055 in all.

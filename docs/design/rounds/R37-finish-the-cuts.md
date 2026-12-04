@@ -141,3 +141,34 @@ construct; Release when the lantern has room and the body's raise chance is unde
 - **P3: moved to PR B.**
 - The bot sends a squad to a gate at a difficulty when the odds are 75%+, and to the abbey when it is open at 75%+.
 - Tests: `tests/groups/98-cuts.js` (6).
+
+## As built, PR B (#82)
+
+- **B9, built.** The hero's figure on the stage wears its first three scars, one mark per kind: a slash, a burn (fire,
+  frost and rot scars) or a brand (names, decrees and marks). `cutScarArt` in `heroArt`; the plain figure has none.
+- **B11, built.** The stage, the raise screen and the village map take the day's weather as a class (`cutWxCls`): a
+  tint, and falling rain, snow or ash drawn in CSS. With calm effects (`VIEW.calm`, `fxQuiet`) the tint stays and
+  nothing falls; reduced motion stops it too.
+- **B12, built.** In a cycle that began in the Quiet Valley, seven Act I passages read one more line on the Lore page
+  (`CUT_SECOND`, `storyM`).
+- **B13, built.** The last entry (`g6`) gains the rival's line in the margin: ended, spared, or gone as the Successor.
+- **B14, built.** A Reserve minion's post button and a trap button can be dragged onto a crypt room (`cutDrop`). The
+  buttons stay for keyboards and phones.
+- **P4, built.** A rewritten gate's boss leaves a torn page of the Ledger, which counts toward the abbey's key
+  (`cutRwPage` in `rwCleared`).
+- **P5, built.** *Paid in Full* unlocks a banner (`COS.banner.paid`): 28 banners.
+- **P6, kept.** R30's replacement nodes stay; the old names are in the Codex lint's dropped list.
+- **B4 (Fold Sense), dropped in R37.** The game has no intent line two turns ahead: guardians' telegraphed moves
+  already show a turn early with their targets marked, and a power that only moved that by a turn needed a new
+  countdown on the stage.
+- **B6 (a boss core's signature), dropped in R37.** Constructs have no turn hook of their own; a boss heart core
+  already gives +15% HP and attack (+25% from a secret master's).
+- **B10 (scar to bestiary link), dropped in R37.** The bestiary has no per-kind page to open.
+- **P3 (mark carry), dropped in R37.** Marks belong to a role and a stage, so carrying a choice across a cycle had nothing to hold it.
+- **The 8 drops** of section 2.4 are named nowhere in the Codex, tips or titles (the Codex lint checks it). Two lines
+  more were answered here: R6's new power formula and R13's rival recruiting arch-nemeses are dropped (the old odds
+  serve, and the rival is gone after its war).
+- **The As-built lint** (`tests/lint.js`): every "not built" line in an As-built section of R0-R30 names a round from
+  R31 on within two lines. The Codex lint (`tests/groups/98-codex-lint.js`, 3 tests): constants named in the Codex
+  exist, Codex links open a page, dropped names are absent and a planted one fails.
+- Tests: `tests/groups/98-cuts.js` (11), 1187 in all.

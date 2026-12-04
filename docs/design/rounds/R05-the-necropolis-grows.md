@@ -163,7 +163,7 @@ else the reward the bot values most that day.
   Charnel Yard (town open), Library (3 gates cleared), Embalmery (4), Bell Tower (a siege warned), Apothecary (Forge 2),
   War Room (a raid sent), Temple (an oath sworn). The Town tab lists only open buildings.
 - Specializations (`SPEC`, `S.spec[k][3|5]`, `chooseSpec`, `hasSpec`) for the ten buildings with picks; the Temple has
-  none until R8. Picks that needed systems not built yet were replaced with plain numbers: Smithy (+10% masterwork, the
+  none until R8. Picks that needed systems not built yet (kept as they are in R37) were replaced with plain numbers: Smithy (+10% masterwork, the
   Tower forge an extra line), Bonewright (temper 25% cheaper), Great Forge (heart-forging 25% cheaper), Tempering Pit
   (each temper moves twice as far), Deep Ossuary (+5% on every raise), Bone Altar (Bone Altar 25% cheaper), Black Altar
   (+10% max mana), Grave Altar (a Soul when a boss falls), Catacombs (the Yard trains twice as fast), Drill Yard (+50%

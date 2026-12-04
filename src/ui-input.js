@@ -248,6 +248,9 @@ function settled(){ sgTipHide(); if(S&&S.mode==='town') cmdSync(); checkTitles()
 // the vow warning (game-pantheon.js): the first press says what breaks; the next one goes ahead (ui.vowOk for the rest of the day)
 function vowAsk(k){ if(!vowWarn(k)||ui.vowOk===k+S.day) return false; ui.vowOk=k+S.day; ui.msg={m:k==='raise'?'Raising another body breaks your vow to Morrow (no more than '+MORROW_RAISE+' in a run). Press again to raise anyway.':'Selling a trophy breaks your vow to Ulm. Press again to sell anyway.',c:'bad'}; return true; }
 const CONFIRM_ACTS=['titleslot','titlenew','ngmode','ngstep','ascpick','carrypick','release','respec','cross','ending','hforge','newgame','ngcode','plogclr','ngp','ngppick','skreset','sellitem','discard','slotsave','slotload','slotdel','loadcode','junk','loadfile','fuse','sjunk','bakload','swear','renounce','selltier','salvtier','repair','losave','phylshatter','retire','apdis'];   // two-press actions: a click on these keeps the pending confirm
+document.addEventListener('dragstart',e=>{ const d=e.target&&e.target.closest&&e.target.closest('[data-drag]'); if(d&&e.dataTransfer){ e.dataTransfer.setData('text/plain',d.getAttribute('data-drag')); e.dataTransfer.effectAllowed='move'; } });   /* R37: the crypt by drag (game-cuts.js) */
+document.addEventListener('dragover',e=>{ if(e.target&&e.target.closest&&e.target.closest('[data-drop]')) e.preventDefault(); });
+document.addEventListener('drop',e=>{ const t=e.target&&e.target.closest&&e.target.closest('[data-drop]'); if(!t||!e.dataTransfer) return; e.preventDefault(); if(cutDrop(e.dataTransfer.getData('text/plain'),t.getAttribute('data-drop'))){ save(); render(); } });
 document.addEventListener('click',e=>{
   MUSIC.armed=true;
   const b=e.target.closest('[data-a]'); if(!b||b.disabled) return;

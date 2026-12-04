@@ -158,7 +158,7 @@ heart-forging rules in its bot policy only if they cost under a point.
 - Minor powers, simplified: Brood is +25% poison damage (no mites), Verse makes every third skill free (no echo),
   Mirror makes the first skill in each room free; Tide, Scales and Regrowth are as written; the Hunger's Hungry Page
   mends 3% max HP per kill.
-- Tower trophies: 6 forge a Throne-set piece for 3,000 gold, 20% with an extra line. Abyssal trophies are not built yet.
+- Tower trophies: 6 forge a Throne-set piece for 3,000 gold, 20% with an extra line. Abyssal trophies are not built yet (built in R33: abyssal wardens drop them, `psAbyssDrop`).
 - Fix: the Scribe's Regalia (the abbey's set) no longer drops outside the abbey.
 - Bot: `hfPolicy` forges for a worn slot (not a unique or a heartforged piece) from spare hearts of a set at least as
   high as the worn piece, keeping 3,000 gold; `"off":["forge"]`. Measured: 1.5-1.7 pieces a bot, ~20k gold, gold held
@@ -183,7 +183,7 @@ heart-forging rules in its bot policy only if they cost under a point.
 - Commissions (`S.comm`, three a week on the bounty board): trophy parts of a role from a gate (3x their price plus a
   little), a heartforged piece of a slot, or a Greater+ minion of a role. Town standing waits for R5.
 - Black market (`S.bm`, a market section every seventh day from day 7, each trade weekly): the spec's trades, but 8 Tower
-  trophies buy a warden's heart (abyssal trophies are not built) and the Soul waits for the next run (`S.prep.soul`).
+  trophies buy a warden's heart (abyssal trophies are not built here; built in R33) and the Soul waits for the next run (`S.prep.soul`).
 - Bot: `brewPolicy` (`"off":["brew"]`), measured in 04: ~160 brews and ~40k gold a game, about a Tower floor more and
   about a point fewer gate clears.
 - Tests: `90-brewing` (8), `91-trade` (5).

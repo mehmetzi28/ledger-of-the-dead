@@ -127,7 +127,7 @@ Hold the graveyard when the Ossuary is 3+, else the river gate; buy the palisade
 - **Tier 4+**: the strongest perk building you did not guard loses its siege perk for the night (`S.run.burnt`; every
   perk read goes through `sbl(k)`). The intro screen marks it "burnt tonight".
 - **Pay**: `siegeGoldPay` x `STIER_PAY` (1, 1.2, 1.4, 1.7, 2) x the wall's pay.
-- **Not built**: the doc's "unheld walls below Bell Tower 3" rule; the guard already decides what burns.
+- **Not built** (dropped in R37): the doc's "unheld walls below Bell Tower 3" rule; the guard already decides what burns.
 - **UI**: the tier chip and wave count on the intro screen, the wall chips (`sroad`), the tier and streak on the Town tab;
   the Codex's sieges page gains Siege tiers, Walls and The living by tier; the bosses page lists all four siege bosses.
 - **Tests**: `tests/groups/98-siege2.js` (6 tests). The invariant on siege waves now reads `S.run.rooms`.

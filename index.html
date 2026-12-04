@@ -1339,6 +1339,23 @@ body.cv-skin .win{border-color:#9a7a66;box-shadow:inset 0 0 0 2px rgba(154,122,1
 .crypt-map{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:6px 0}.crypt-map>span{color:var(--dim,#8a7a66)}
 .rs-tier{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px;margin-bottom:4px}.rs-node.got{border-color:var(--brass)}.rs-node.cap h4{color:var(--gold)}
 @media (hover:none) and (pointer:coarse){.btn kbd,.door kbd,.ts-foot{display:none}}   /* touch screens: no keyboard hints ("Space", "R", "Press Enter") */
+/* R37: the day's weather on the stage and the map (game-cuts.js cutWxCls): a tint, and rain, snow or ash falling unless effects are calm */
+.stage.wx-rain,.vmap-wrap.wx-rain{filter:saturate(.82) brightness(.92)}
+.stage.wx-fog,.vmap-wrap.wx-fog{filter:saturate(.7) brightness(1.04) contrast(.86)}
+.stage.wx-snow,.vmap-wrap.wx-snow{filter:saturate(.75) brightness(1.06) hue-rotate(-8deg)}
+.stage.wx-heat,.vmap-wrap.wx-heat{filter:saturate(1.12) sepia(.18)}
+.stage.wx-storm,.vmap-wrap.wx-storm{filter:saturate(.8) brightness(.84)}
+.stage.wx-bloodrain,.vmap-wrap.wx-bloodrain{filter:sepia(.25) hue-rotate(-28deg) saturate(1.2)}
+.stage[class*=" wx-"],.vmap-wrap[class*=" wx-"]{position:relative}
+.stage.wx-rain::after,.stage.wx-storm::after,.stage.wx-bloodrain::after,.stage.wx-snow::after,.stage.wx-heat::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35}
+.stage.wx-rain::after,.stage.wx-storm::after{background:repeating-linear-gradient(105deg,transparent 0 9px,rgba(180,200,220,.35) 9px 10px);background-size:40px 40px;animation:wx-fall .6s linear infinite}
+.stage.wx-bloodrain::after{background:repeating-linear-gradient(105deg,transparent 0 9px,rgba(170,40,30,.4) 9px 10px);background-size:40px 40px;animation:wx-fall .7s linear infinite}
+.stage.wx-snow::after{background:radial-gradient(circle,rgba(240,240,250,.8) 0 1.5px,transparent 2px);background-size:26px 26px;animation:wx-fall 4s linear infinite}
+.stage.wx-heat::after{background:radial-gradient(circle,rgba(120,110,100,.6) 0 1px,transparent 1.6px);background-size:34px 34px;animation:wx-fall 7s linear infinite}
+.stage.wx-still::after{animation:none}
+@keyframes wx-fall{from{background-position:0 0}to{background-position:-10px 40px}}
+@media (prefers-reduced-motion:reduce){.stage[class*=" wx-"]::after{animation:none}}
+[data-drop].drag-over{outline:2px dashed var(--gold,#c9a54a)}
 </style>
 
 <canvas id="embers" aria-hidden="true"></canvas>
@@ -7441,7 +7458,7 @@ function rwEnter(r){   // startRun: the passage on the cycle's first entry
   const W=S.asc&&S.asc.rw; if(!W||W.seen||!rwRun(r)) return; W.seen=1; unlockStory('rewritten');
   log('The page was written over. '+DUNGEONS[r.di].name+' is not the place you remember.','story');
 }
-function rwCleared(r){ const W=S.asc&&S.asc.rw; if(!W||W.clr||!rwRun(r)) return; W.clr=1; tally('rewritten'); notify('You cleared the rewritten '+DUNGEONS[r.di].name+'.','ok'); }   // gateCleared
+function rwCleared(r){ const W=S.asc&&S.asc.rw; if(!W||W.clr||!rwRun(r)) return; W.clr=1; tally('rewritten'); notify('You cleared the rewritten '+DUNGEONS[r.di].name+'.','ok'); cutRwPage(r); }   /* a written-over page (R37) */   // gateCleared
 const rwTro=e=>e&&e.rwv?RW_TRO:1;   // killLoot
 // ----- Kits Plus and Heavy Souls
 function ascKits(list){   // buildRoom: Kits Plus gives ordinary gate foes a second kit from their gate's kinds
@@ -11857,8 +11874,48 @@ function cutCxHTML(){
     cxRow('Vane Abbey by night','<span>Once the abbey is open, a squad can spend '+CUT_ABBEY_NIGHTS+' nights in it: its trophies, and a '+Math.round(CUT_REGALIA*100)+'% chance a night of a Scribe\'s Regalia piece.</span>'),
     cxRow('The weekly dive again','Once a week, after the day\'s dive, '+CUT_WK_SHARDS+' Rift Shards buy a second attempt the same day.'),
     cxRow('Releasing a body','On the raise screen, a body can be released: it is spent, and its spirit goes into your lantern (or the Spirit Ledger if the lantern is full).'),
-    cxRow('Honouring teaches','Honouring a name at the Memorial gives every apprentice a quarter of a level and +'+CUT_HON_LOY+' loyalty.')]);
+    cxRow('Honouring teaches','Honouring a name at the Memorial gives every apprentice a quarter of a level and +'+CUT_HON_LOY+' loyalty.'),
+    cxRow('A written-over page','A rewritten gate\'s boss leaves a torn page of the Ledger, if one is waiting for you.'),
+    cxRow('The crypt by hand','Drag a Reserve minion\'s Post button or a trap onto a crypt room.')]);
 }
+// ===== R37 PR B: the presentation and story cuts. Scars on the hero's figure, the day's weather on the stage, Act I's
+// second reading in a Quiet Valley cycle, the rival's voice in the last entry, crypt editing by drag, a rewritten gate's
+// written-over page, and Paid in Full's banner.
+// ----- B9: scars on the hero's figure (heroArt): a slash, a burn or a brand by scar kind, the first three scars
+const CUT_SCAR_ART={
+  slash:'<path d="M22 30l14 9" stroke="#7a1c14" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>',
+  burn:'<ellipse cx="40" cy="44" rx="5" ry="3.2" fill="#3a2418" opacity=".7"/>',
+  brand:'<circle cx="27" cy="45" r="3.4" fill="none" stroke="#a8401c" stroke-width="1.6" opacity=".85"/><path d="M27 42v6M24 45h6" stroke="#a8401c" stroke-width="1.2"/>'};
+const CUT_SCAR_KIND={burned:'burn',seared:'burn',wyrmburned:'burn',frostbitten:'burn',plagued:'burn',rotted:'burn',decreed:'brand',unwritten:'brand',hellmarked:'brand',nameless:'brand',tidemarked:'brand',silenced:'brand',deafened:'brand'};
+function cutScarArt(){ if(!CUTS_ON||!S||!S.player||!Array.isArray(S.player.scars)) return ''; const seen=new Set(); let h='';
+  for(const s of S.player.scars.slice(0,3)){ const k=CUT_SCAR_KIND[s.k]||'slash'; if(seen.has(k)) continue; seen.add(k); h+=CUT_SCAR_ART[k]; } return h; }
+// ----- B11: the day's weather on the stage and the map (a class: a tint, and falling rain, snow or ash unless effects are calm)
+const cutWxCls=()=>{ if(!CUTS_ON||typeof WX_ON==='undefined'||!WX_ON||!S) return ''; const w=wxNow(); if(w==='clear') return ''; let calm=false; try{ calm=!!VIEW.calm||(typeof fxQuiet==='function'&&fxQuiet()); }catch(e){ calm=true; } return ' wx-'+w+(calm?' wx-still':''); };
+// ----- B12: Act I's second reading, in a cycle that began in the Quiet Valley
+const CUT_SECOND={
+  intro:'This time, when you wrote your name, the graves did not turn over. They waited, as if they had heard it before.',
+  g0:'The second page is still there from the last time. The ink has not faded at all.',
+  g1:'You have relieved him before. He salutes you as you pass, and you are not sure he knows it.',
+  raise1:'It looks at you a moment longer than the first one did, the last time. It may remember.',
+  fall1:'The ground has let you go before. It lets you go faster now, as if it has stopped expecting you.',
+  lv5:'The stain under your nails is the same shape it was the last time.',
+  evolve1:'It speaks the same name it spoke before, and this time the Ledger already has it written.'};
+// ----- B13: the rival speaks in the last entry
+function cutRivalVoice(){ const R=S&&S.rival; if(!R||!R.name) return '';
+  if(R.succ&&R.succ.gone) return 'In the margin, in '+R.name+'\'s hand and then in another: "We both kept a book. Only one of us kept the dead."';
+  if(S.ally||T_('rivalSpared')>0) return 'In the margin, in '+R.name+'\'s hand: "You let me live, so I read to the end. I would have done the same. I hope."';
+  if(T_('rivalEnded')>0) return 'In the margin, in '+R.name+'\'s hand, the last line they ever wrote: "Write me down properly."';
+  return ''; }
+function storyM(st){   // a story passage as the Lore page reads it now (each added line its own span, so each is translated)
+  if(!st) return ''; let m='<span>'+st.m+'</span>'; if(!CUTS_ON||!S) return m;
+  if(S.cycle==='quiet'&&st.act===1&&CUT_SECOND[st.id]) m+=' <span class="lore-2">'+CUT_SECOND[st.id]+'</span>';
+  if(st.id==='g6'){ const v=cutRivalVoice(); if(v) m+=' <span class="lore-2">'+v+'</span>'; } return m;
+}
+// ----- B14: drag a Reserve minion onto a crypt room to post it, or a trap onto a room to set it (buttons stay for keyboards and phones)
+function cutDrop(drag,room){ const [k,x]=String(drag).split(':'); room=+room; if(!CUTS_ON||!S.crypt||!(room>=0)) return false;
+  if(k==='crpost') return !!crPost(+x,room); if(k==='crtrap') return !!crTrap(room,x); return false; }
+// ----- P4: a rewritten gate's boss leaves a written-over page (a torn page of the Ledger, toward the abbey's key)
+function cutRwPage(r){ if(!CUTS_ON||typeof findPage!=='function') return false; const ok=findPage('secret',r); if(ok) tally('cutRwPage'); return ok; }
 // ===== R16 PR A: TITLES AND COLLECTION 2.0 =====
 // Families: every title belongs to one of ten families (FAM_OF, from its id; a new title falls back on its group). Inscribed
 // titles (S.insc): up to three earned titles written beside the worn one, slots at 40, 80 and 120 titles. Each gives its
@@ -11997,7 +12054,8 @@ const COS={
     ember:  {name:'Ember',c:'#8a3416',t:'#f0a040',src:['fam','endless']},
     choir:  {name:'Choir',c:'#d6cdb2',t:'#8a7a4a',src:['title','f_choir']},
     orchard:{name:'Orchard',c:'#4a5a26',t:'#c8c870',src:['fam','town']},
-    ash:    {name:'Ash',c:'#3a3632',t:'#e8dec6',src:['fam','army']}
+    ash:    {name:'Ash',c:'#3a3632',t:'#e8dec6',src:['fam','army']},
+    paid:   {name:'Paid in Full',c:'#4a3a1a',t:'#e0c070',src:['title','c_paid']}   /* R37 */
   },
   stage:{
     g0:{name:'Rat Warren by night',src:['ms','sets',1]},
@@ -19013,6 +19071,22 @@ TR_RX.unshift([/^(.+?) is laid to rest\. Its line remembers it twice\.?$/,"$1 hu
  ["Dive again today · 5 shards (once a week)","Bugün yeniden dal · 5 kırık (haftada bir)"],["Dive first today.","Önce bugün dal."],["Once a week.","Haftada bir."],["Not enough shards.","Yeterli kırık yok."],
  ["The Rift opens the weekly dive once more today.","Yarık bugün haftalık dalışı bir kez daha açıyor."],["Your squad carries an answer: Fight +3%.","Bölüğün bir cevap taşıyor: Dövüş +%3."]
 ].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
+// ----- R37 PR B: finish the cuts (game-cuts.js)
+[
+ ["A written-over page","Üstü yazılmış bir sayfa"],["The crypt by hand","Elle mahzen"],["Paid in Full","Tamamen Ödendi"],
+ ["A rewritten gate's boss leaves a torn page of the Ledger, if one is waiting for you.","Yeniden yazılmış bir kapının patronu, seni bekleyen varsa Defterden yırtık bir sayfa bırakır."],
+ ["Drag a Reserve minion's Post button or a trap onto a crypt room.","Bir Yedek hizmetkârın Yerleştir düğmesini ya da bir tuzağı bir mahzen odasına sürükle."],
+ ["This time, when you wrote your name, the graves did not turn over. They waited, as if they had heard it before.","Bu kez adını yazdığında mezarlar dönmedi. Daha önce duymuş gibi beklediler."],
+ ["The second page is still there from the last time. The ink has not faded at all.","İkinci sayfa geçen seferden beri orada. Mürekkep hiç solmamış."],
+ ["You have relieved him before. He salutes you as you pass, and you are not sure he knows it.","Onu daha önce de görevden aldın. Geçerken seni selamlıyor ve bunu bildiğinden emin değilsin."],
+ ["It looks at you a moment longer than the first one did, the last time. It may remember.","Sana geçen seferki ilkinden biraz daha uzun bakıyor. Hatırlıyor olabilir."],
+ ["The ground has let you go before. It lets you go faster now, as if it has stopped expecting you.","Toprak seni daha önce de bıraktı. Şimdi daha çabuk bırakıyor, sanki seni beklemeyi bırakmış gibi."],
+ ["The stain under your nails is the same shape it was the last time.","Tırnaklarının altındaki leke geçen seferkiyle aynı biçimde."],
+ ["It speaks the same name it spoke before, and this time the Ledger already has it written.","Daha önce söylediği adı söylüyor ve bu kez Defter onu çoktan yazmış."]
+].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
+TR_RX.unshift([/^In the margin, in (.+?)'s hand and then in another: "We both kept a book\. Only one of us kept the dead\."$/,"Kenarda, önce $1 elinden sonra bir başkasının: \"İkimiz de bir defter tuttuk. Ölüleri yalnızca birimiz tuttu.\""],
+ [/^In the margin, in (.+?)'s hand: "You let me live, so I read to the end\. I would have done the same\. I hope\."$/,"Kenarda, $1 elinden: \"Yaşamama izin verdin, ben de sonuna kadar okudum. Ben de aynısını yapardım. Umarım.\""],
+ [/^In the margin, in (.+?)'s hand, the last line they ever wrote: "Write me down properly\."$/,"Kenarda, $1 elinden, yazdığı son satır: \"Beni düzgün yaz.\""]);
 function trCore(t){ const nums=[]; const key=t.replace(/\d+(?:[.,]\d+)?/g,m=>{ nums.push(m); return '#'; }); let v=TR_DICT.get(key), low=false;
   if(v==null&&/^[a-z]/.test(key)){ v=TR_DICT.get(key[0].toUpperCase()+key.slice(1)); low=v!=null; }   // "every kill restores # mana" after "Censer: "
   if(v==null) return null; let i=0; v=v.replace(/#/g,()=>nums[i++]); return low?v[0].toLocaleLowerCase('tr')+v.slice(1):v; }
@@ -19822,7 +19896,7 @@ const STAFF_HEAD={
   quill:P('M53 16C49 10 49 4 56 0C57 6 56 11 53 16Z','bn')+L('M53 16C54 10 55 5 56 0',.6)+L('M51 9L54 7M51 12L54 10M52 5L55 3',.45),
   crown:P('M47 13L48 5L51 9L53 3L55 9L58 5L59 13Z','gd')+E(53,10,1.2,'#e85a5a')+L('M47 13H59',.7)
 };
-function heroArt(o){ const st=o.staff!==undefined?o.staff:(typeof cosOf==='function'?cosOf('staff'):null); const b=IC.Necromancer; return st&&STAFF_HEAD[st]?b.replace(STAFF_SKULL,STAFF_HEAD[st]):b; }
+function heroArt(o){ const st=o.staff!==undefined?o.staff:(typeof cosOf==='function'?cosOf('staff'):null); const b=IC.Necromancer; return (st&&STAFF_HEAD[st]?b.replace(STAFF_SKULL,STAFF_HEAD[st]):b)+(typeof cutScarArt==='function'&&!o.plain?cutScarArt():''); }   /* scars on the figure (R37, game-cuts.js) */
 const heroRobe=o=>{ const rb=o.robe!==undefined?o.robe:(typeof cosOf==='function'?cosOf('robe'):null); return rb&&COS.robe[rb]?COS.robe[rb].c:null; };
 function ico(key,rankI,o){ o=o||{}; const M=matOf(key), hero=key==='Necromancer', col=(hero&&heroRobe(o))||M[1], E=!hero&&o.stage?evoLook(o):null;   /* R17: evolution looks (fx-cues.js) */
   return '<span class="ico r'+rankI+(o.boss?' boss':'')+(o.secret?' secret':'')+(o.elite?' elite':'')+(E?E.cls:'')+'" aria-hidden="true"><svg viewBox="0 0 64 64" class="mt-'+M[0]+'" style="color:'+col+(E?';'+E.style:'')+'">'+(E?E.pre:'')+'<g filter="url(#paint)">'+(hero?heroArt(o):(IC[key]||IC._))+'</g>'+(E?E.post:'')+'</svg>'+(key!=='Necromancer'?roleBadge(o.role):'')+'</span>'; }
@@ -20616,7 +20690,7 @@ function loreHTML(){
    +'<p class="lede">The story unfolds as you play: passages for the gates, the Tower and the milestones along the way, and torn pages of the Ledger&#39;s own history. '+seen.length+'/'+STORY.length+' passages, '+np+'/'+LORE_PAGES.length+' pages.</p>';
   for(let a=1;a<ACTS.length;a++){ const all=STORY.filter(st=>st.act===a), got=all.filter(st=>S.story&&S.story[st.id]); if(!got.length&&a>1&&!STORY.filter(st=>st.act===a-1).some(st=>S.story&&S.story[st.id])) break;
     h+='<p class="group-h">'+ACTS[a].replace(' · ',' &middot; ')+' &middot; '+got.length+'/'+all.length+'</p>'
-     +got.sort((x,y)=>S.story[x.id]-S.story[y.id]).map(st=>'<details class="chron"'+(st===last?' open':'')+'><summary>'+st.t+' <span class="dim">&middot; day '+S.story[st.id]+'</span></summary><p>'+st.m+'</p></details>').join('')
+     +got.sort((x,y)=>S.story[x.id]-S.story[y.id]).map(st=>'<details class="chron"'+(st===last?' open':'')+'><summary>'+st.t+' <span class="dim">&middot; day '+S.story[st.id]+'</span></summary><p>'+storyM(st)+'</p></details>').join('')
      +(got.length<all.length?'<p class="q-note">'+(all.length-got.length)+' more in this act.</p>':''); }
   h+='<p class="group-h">Torn pages &middot; '+np+'/'+LORE_PAGES.length+'</p>'
    +LORE_PAGES.slice(0,np).map((P0,i)=>S.rival&&S.rival.page===i?'<details class="chron borrowed"><summary>'+(i+1)+'. Borrowed by '+S.rival.name+'</summary><p class="dim">The page is gone from the binding. Beat '+S.rival.name+' to bring it back.</p></details>':'<details class="chron"'+(i===np-1?' open':'')+'><summary>'+(i+1)+'. '+P0.t+'</summary><p>'+P0.m+'</p></details>').join('')
@@ -21803,14 +21877,14 @@ function cryptHTML(){
   if(crTonight()) h+='<div class="siege-warn" role="status"><b>Tomb robbers come for your crypt tonight.</b> '+(bl('bell')>=2&&spkArchNext(S.day)?'<span>'+spkArchNext(S.day).name+' may lead them.</span> ':'')+(crWatchWhy()?'<span class="u-sub">'+(S.crypt.watch===S.day?'You stand watch tonight.':crWatchWhy())+'</span>':'<button class="btn small" data-a="crwatch">Stand watch (a watch)</button>')+'</div>';
   else h+='<p class="u-sub">Next raid: in about '+Math.max(1,C.next-S.day)+' day'+(C.next-S.day===1?'':'s')+'.</p>';
   if(L) h+='<div class="note '+(L.won?'ok':'bad')+'"><i>Day '+L.day+'</i><span>'+crLine(L)+'</span></div>'+detl('crlog','The night, room by room',L.lines.map(x=>'<div class="u-sub">'+x+'</div>').join(''),'pit-log');
-  h+='<div class="crypt-map" role="list">'+C.rooms.map((x,i)=>'<button class="btn small crypt-room'+(i===sel?' primary':'')+'" role="listitem" data-a="crsel" data-k="'+i+'" title="'+CR_ROOM[x.t].d+'">'+(i+1)+'. '+CR_ROOM[x.t].name+' &middot; '+crPosts(i).length+'/'+CR_POST+' &middot; '+x.tr.length+'/'+CR_TRAPS+'</button>').join('<span aria-hidden="true">&rarr;</span>')+'</div>';
+  h+='<div class="crypt-map" role="list">'+C.rooms.map((x,i)=>'<button class="btn small crypt-room'+(i===sel?' primary':'')+'" role="listitem" data-a="crsel" data-k="'+i+'" data-drop="'+i+'" title="'+CR_ROOM[x.t].d+'">'+(i+1)+'. '+CR_ROOM[x.t].name+' &middot; '+crPosts(i).length+'/'+CR_POST+' &middot; '+x.tr.length+'/'+CR_TRAPS+'</button>').join('<span aria-hidden="true">&rarr;</span>')+'</div>';
   h+='<p class="group-h">'+(sel+1)+'. '+CR_ROOM[R.t].name+'</p><p class="u-sub">'+CR_ROOM[R.t].d+'</p>';
   if(R.t!=='treasure') h+='<div class="btns">'+CR_TYPES.filter(t=>t!==R.t).map(t=>'<button class="btn small" data-a="crtype" data-k="'+sel+':'+t+'" title="'+CR_ROOM[t].d+'"'+(S.gold<CR_RETYPE?' disabled':'')+'>Make it a '+CR_ROOM[t].name+' &middot; '+CR_RETYPE+' gold</button>').join('')+'</div>';
   h+='<p class="group-h">Posts</p><div class="items">'+crPosts(sel).map(m=>'<div class="tt-row"><div><h4>'+m.nick+'</h4><small>'+m.kind+' &middot; '+m.role+' &middot; level '+m.lvl+(m.crOut>=S.day?' &middot; out for the day':'')+'</small></div><div class="btns"><button class="btn small" data-a="crpost" data-k="'+m.uid+':-1">Take off</button></div></div>').join('')+'</div>';
   if(crPosts(sel).length<CR_POST){ const free=(S.reserve||[]).filter(m=>crPostable(m)&&m.post==null).sort((a,b)=>mPower(b)-mPower(a)).slice(0,8);
-    h+=free.length?'<div class="btns">'+free.map(m=>'<button class="btn small" data-a="crpost" data-k="'+m.uid+':'+sel+'">Post '+m.nick+' ('+m.role+')</button>').join('')+'</div>':'<p class="u-sub">No free minions in the Reserve.</p>'; }
+    h+=free.length?'<div class="btns">'+free.map(m=>'<button class="btn small" data-a="crpost" data-k="'+m.uid+':'+sel+'" draggable="true" data-drag="crpost:'+m.uid+'">Post '+m.nick+' ('+m.role+')</button>').join('')+'</div>':'<p class="u-sub">No free minions in the Reserve.</p>'; }
   h+='<p class="group-h">Traps</p><div class="btns">'+R.tr.map(k=>'<button class="btn small warn" data-a="cruntrap" data-k="'+sel+':'+k+'" title="'+CR_TRAP[k].desc+'">'+CR_TRAP[k].name+' (take down)</button>').join('')
-   +Object.keys(CR_TRAP).filter(k=>!R.tr.includes(k)).map(k=>{ const w=crTrapWhy(sel,k); return '<button class="btn small" data-a="crtrap" data-k="'+sel+':'+k+'" title="'+CR_TRAP[k].desc+(w?' '+w:'')+'"'+(w?' disabled':'')+'>'+CR_TRAP[k].name+' &middot; '+CR_TRAP[k].g+' gold'+(CR_TRAP[k].d?', '+CR_TRAP[k].d+' dust':'')+'</button>'+psTrapBtn(sel,k); }).join('')+'</div>';
+   +Object.keys(CR_TRAP).filter(k=>!R.tr.includes(k)).map(k=>{ const w=crTrapWhy(sel,k); return '<button class="btn small" data-a="crtrap" data-k="'+sel+':'+k+'" draggable="true" data-drag="crtrap:'+k+'" title="'+CR_TRAP[k].desc+(w?' '+w:'')+'"'+(w?' disabled':'')+'>'+CR_TRAP[k].name+' &middot; '+CR_TRAP[k].g+' gold'+(CR_TRAP[k].d?', '+CR_TRAP[k].d+' dust':'')+'</button>'+psTrapBtn(sel,k); }).join('')+'</div>';
   if(C.rooms.length<cryptCap()) h+='<p class="group-h">Dig a room ('+crRoomG()+' gold)</p><div class="btns">'+CR_TYPES.map(t=>{ const w=crAddWhy(t); return '<button class="btn small" data-a="cradd" data-k="'+t+'" title="'+CR_ROOM[t].d+(w?' '+w:'')+'"'+(w?' disabled':'')+'>'+CR_ROOM[t].name+'</button>'; }).join('')+'</div>';
   h+='<p class="group-h">The treasure room\'s share</p><div class="btns">'+CR_SHARES.map(v=>'<button class="btn small'+(C.share===v?' primary':'')+'" data-a="crshare" data-k="'+v+'">'+Math.round(v*100)+'% of your gold</button>').join('')+'<button class="btn small" data-a="crdef">Default layout</button></div>'
    +'<p class="u-sub">A bigger share draws more gold from the robbers you repel, and loses more when they get through.</p></section>';
@@ -21943,7 +22017,7 @@ function dugHTML(){   // the bodies dug today, raised in town before dawn
 function valleyHTML(){
   const pos=mapPos(), E=S.map&&S.map.enc, sel=ui.vsel==='enc'&&E?'enc':ui.vsel&&VALLEY_NODES[ui.vsel]&&(mapSeen(ui.vsel)||scoutable().includes(ui.vsel))?ui.vsel:pos, known=MAP_IDS.filter(mapSeen);
   return '<section class="win" aria-labelledby="h-valley"><h2 class="win-h" id="h-valley">The valley</h2>'+mapPlanHTML()+(MAP_ON?'':'<p class="q-note">The map is off: every road is free.</p>')
-   +'<div class="vmap-wrap">'+mapSVG()+'</div>'+(E&&sel!=='enc'?encCardHTML():'')+nodeCardHTML(sel)+dugHTML()
+   +'<div class="vmap-wrap'+cutWxCls()+'">'+mapSVG()+'</div>'+(E&&sel!=='enc'?encCardHTML():'')+nodeCardHTML(sel)+dugHTML()
    +'<p class="group-h">Known places &middot; '+known.length+'/'+MAP_IDS.length+'</p><div class="chips v-list">'+known.map(id=>'<button class="btn small'+(id===sel?' primary':'')+'" data-a="vnode" data-k="'+id+'" aria-pressed="'+(id===sel)+'">'+nodeName(id)+(tripSteps(id)?' &middot; '+tripSteps(id):'')+'</button>').join('')+'</div>'
    +'<div class="btns"><button class="btn small" data-a="rest">Rest until dawn</button></div></section>';
 }
@@ -22363,7 +22437,7 @@ function battleHTML(){
      +(r.heat?'<span class="bad" title="Difficulty: '+HEAT[r.heat].name+(r.mod?', and the curse feeds on it':'')+'.">'+HEAT[r.heat].name+'</span>':'')
      +(r.bless?'<span class="ok" title="Blood-blessed: you and your army hit 15% harder in this gate.">Blood-blessed +15%</span>':'')+'</div>':'')
    +'<div class="bat"><div class="bat-main">'
-   +(st?'<div class="stage" aria-hidden="true" style="height:'+(FXS.h||300)+'px"></div>':'')
+   +(st?'<div class="stage'+cutWxCls()+'" aria-hidden="true" style="height:'+(FXS.h||300)+'px"></div>':'')
    +(st?stripHTML(foeH,r.enemies,'foe'):'<p class="group-h">'+foeH+'</p>'+rowsHTML(r.enemies,'row',e=>unitCard(e,'foe')))
    +armyBannerHTML()+(st?stripHTML(sideH,[S.player].concat(S.army),'ally'):'<p class="group-h">'+sideH+'</p>'+rowsHTML([S.player].concat(S.army),'row minis side',u=>u.id==='p'?unitCard(u,'ally'):unitCard(u,'ally',true)))
    +'</div><div class="bat-cmd">'
@@ -22662,7 +22736,7 @@ function raiseHTML(){
    +'<h3 class="win-title">'+(r.trial?(done?'The Trial is over.':'No bodies rise in a Trial. On to the next room.'):r.siege?'The living break and run. Their dead are yours.':r.tw?(done?'Abaddon is dead. The Tower is yours.':'The floor is still.'):(r.sweep&&done?'Swept: the gate\'s dead never stood a chance.':done?'The gate falls silent.':q?q.name:'The room is still.'))+'</h3>'
    +(r.sweep&&done?'<p class="lede">'+r.rooms+' rooms &middot; '+r.kills+' kills &middot; +'+r.gained+' XP'+(r.ups?' &middot; '+r.ups+' level'+(r.ups>1?'s':'')+' up':'')+' &middot; '+(r.goldTot||0)+' gold &middot; kill XP '+Math.round(SWEEP_XP*100)+'%, nothing raised</p>':q?'<p class="lede">No fight here &middot; Mana '+P.mana+'/'+pMana()+'</p>':'<p class="lede">+'+r.lastXp+' XP'+(r.ups?' &middot; level up':'')+' &middot; Mana '+P.mana+'/'+pMana()+' &middot; <span title="Whatever you do not raise is gone when you move on">unraised bodies are lost</span></p>')
    +(r.events.length?'<div class="notes">'+r.events.map(e=>'<div class="note '+e.c+'"><i>Log</i><span>'+e.m+'</span></div>').join('')+'</div>':'')
-   +(st?'<div class="stage raise-st" aria-hidden="true" style="height:'+(FXS.h||300)+'px"></div>':'')
+   +(st?'<div class="stage raise-st'+cutWxCls()+'" aria-hidden="true" style="height:'+(FXS.h||300)+'px"></div>':'')
    +(full&&r.corpses.some(c=>!c.tried)?(w=>'<div class="note bad"><i>Full</i><span>'+(bench?'Army full &middot; Reserve: '+(reserveMax()-S.reserve.length)+' free':'Army full &middot; release someone')+'</span>'+(w?'<button class="btn small warn" data-a="release" data-k="'+w.uid+'">'+(ui.confirm===w.uid?'Confirm: release '+w.nick:'Release your weakest, '+w.nick+' (Lv '+w.lvl+' '+ROLES[w.role].label.toLowerCase()+')')+'</button>':'')+'</div>')(weakest()):'')
    +(!full&&r.corpses.filter(c=>!c.tried).length>=2?'<div class="btns"><button class="btn small primary" data-a="raisebest" title="Tries every body, most valuable first; uses salts on bosses and elites" aria-keyshortcuts="Space">Raise the best<kbd>Space</kbd></button></div>':'')
    +(r.trial?trialResultHTML(r):'')+eventHTML()+scriptHTML()+spoilsHTML()+((q||r.trial||r.sweep)&&!r.corpses.length?'':'<p class="group-h">The fallen</p><div class="corpses'+(st?' staged':'')+'">'+(corpses||'<p class="lede">Nothing left to raise.</p>')+'</div>')
@@ -23102,6 +23176,9 @@ function settled(){ sgTipHide(); if(S&&S.mode==='town') cmdSync(); checkTitles()
 // the vow warning (game-pantheon.js): the first press says what breaks; the next one goes ahead (ui.vowOk for the rest of the day)
 function vowAsk(k){ if(!vowWarn(k)||ui.vowOk===k+S.day) return false; ui.vowOk=k+S.day; ui.msg={m:k==='raise'?'Raising another body breaks your vow to Morrow (no more than '+MORROW_RAISE+' in a run). Press again to raise anyway.':'Selling a trophy breaks your vow to Ulm. Press again to sell anyway.',c:'bad'}; return true; }
 const CONFIRM_ACTS=['titleslot','titlenew','ngmode','ngstep','ascpick','carrypick','release','respec','cross','ending','hforge','newgame','ngcode','plogclr','ngp','ngppick','skreset','sellitem','discard','slotsave','slotload','slotdel','loadcode','junk','loadfile','fuse','sjunk','bakload','swear','renounce','selltier','salvtier','repair','losave','phylshatter','retire','apdis'];   // two-press actions: a click on these keeps the pending confirm
+document.addEventListener('dragstart',e=>{ const d=e.target&&e.target.closest&&e.target.closest('[data-drag]'); if(d&&e.dataTransfer){ e.dataTransfer.setData('text/plain',d.getAttribute('data-drag')); e.dataTransfer.effectAllowed='move'; } });   /* R37: the crypt by drag (game-cuts.js) */
+document.addEventListener('dragover',e=>{ if(e.target&&e.target.closest&&e.target.closest('[data-drop]')) e.preventDefault(); });
+document.addEventListener('drop',e=>{ const t=e.target&&e.target.closest&&e.target.closest('[data-drop]'); if(!t||!e.dataTransfer) return; e.preventDefault(); if(cutDrop(e.dataTransfer.getData('text/plain'),t.getAttribute('data-drop'))){ save(); render(); } });
 document.addEventListener('click',e=>{
   MUSIC.armed=true;
   const b=e.target.closest('[data-a]'); if(!b||b.disabled) return;

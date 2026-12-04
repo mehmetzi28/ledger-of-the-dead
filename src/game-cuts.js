@@ -55,5 +55,45 @@ function cutCxHTML(){
     cxRow('Vane Abbey by night','<span>Once the abbey is open, a squad can spend '+CUT_ABBEY_NIGHTS+' nights in it: its trophies, and a '+Math.round(CUT_REGALIA*100)+'% chance a night of a Scribe\'s Regalia piece.</span>'),
     cxRow('The weekly dive again','Once a week, after the day\'s dive, '+CUT_WK_SHARDS+' Rift Shards buy a second attempt the same day.'),
     cxRow('Releasing a body','On the raise screen, a body can be released: it is spent, and its spirit goes into your lantern (or the Spirit Ledger if the lantern is full).'),
-    cxRow('Honouring teaches','Honouring a name at the Memorial gives every apprentice a quarter of a level and +'+CUT_HON_LOY+' loyalty.')]);
+    cxRow('Honouring teaches','Honouring a name at the Memorial gives every apprentice a quarter of a level and +'+CUT_HON_LOY+' loyalty.'),
+    cxRow('A written-over page','A rewritten gate\'s boss leaves a torn page of the Ledger, if one is waiting for you.'),
+    cxRow('The crypt by hand','Drag a Reserve minion\'s Post button or a trap onto a crypt room.')]);
 }
+// ===== R37 PR B: the presentation and story cuts. Scars on the hero's figure, the day's weather on the stage, Act I's
+// second reading in a Quiet Valley cycle, the rival's voice in the last entry, crypt editing by drag, a rewritten gate's
+// written-over page, and Paid in Full's banner.
+// ----- B9: scars on the hero's figure (heroArt): a slash, a burn or a brand by scar kind, the first three scars
+const CUT_SCAR_ART={
+  slash:'<path d="M22 30l14 9" stroke="#7a1c14" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>',
+  burn:'<ellipse cx="40" cy="44" rx="5" ry="3.2" fill="#3a2418" opacity=".7"/>',
+  brand:'<circle cx="27" cy="45" r="3.4" fill="none" stroke="#a8401c" stroke-width="1.6" opacity=".85"/><path d="M27 42v6M24 45h6" stroke="#a8401c" stroke-width="1.2"/>'};
+const CUT_SCAR_KIND={burned:'burn',seared:'burn',wyrmburned:'burn',frostbitten:'burn',plagued:'burn',rotted:'burn',decreed:'brand',unwritten:'brand',hellmarked:'brand',nameless:'brand',tidemarked:'brand',silenced:'brand',deafened:'brand'};
+function cutScarArt(){ if(!CUTS_ON||!S||!S.player||!Array.isArray(S.player.scars)) return ''; const seen=new Set(); let h='';
+  for(const s of S.player.scars.slice(0,3)){ const k=CUT_SCAR_KIND[s.k]||'slash'; if(seen.has(k)) continue; seen.add(k); h+=CUT_SCAR_ART[k]; } return h; }
+// ----- B11: the day's weather on the stage and the map (a class: a tint, and falling rain, snow or ash unless effects are calm)
+const cutWxCls=()=>{ if(!CUTS_ON||typeof WX_ON==='undefined'||!WX_ON||!S) return ''; const w=wxNow(); if(w==='clear') return ''; let calm=false; try{ calm=!!VIEW.calm||(typeof fxQuiet==='function'&&fxQuiet()); }catch(e){ calm=true; } return ' wx-'+w+(calm?' wx-still':''); };
+// ----- B12: Act I's second reading, in a cycle that began in the Quiet Valley
+const CUT_SECOND={
+  intro:'This time, when you wrote your name, the graves did not turn over. They waited, as if they had heard it before.',
+  g0:'The second page is still there from the last time. The ink has not faded at all.',
+  g1:'You have relieved him before. He salutes you as you pass, and you are not sure he knows it.',
+  raise1:'It looks at you a moment longer than the first one did, the last time. It may remember.',
+  fall1:'The ground has let you go before. It lets you go faster now, as if it has stopped expecting you.',
+  lv5:'The stain under your nails is the same shape it was the last time.',
+  evolve1:'It speaks the same name it spoke before, and this time the Ledger already has it written.'};
+// ----- B13: the rival speaks in the last entry
+function cutRivalVoice(){ const R=S&&S.rival; if(!R||!R.name) return '';
+  if(R.succ&&R.succ.gone) return 'In the margin, in '+R.name+'\'s hand and then in another: "We both kept a book. Only one of us kept the dead."';
+  if(S.ally||T_('rivalSpared')>0) return 'In the margin, in '+R.name+'\'s hand: "You let me live, so I read to the end. I would have done the same. I hope."';
+  if(T_('rivalEnded')>0) return 'In the margin, in '+R.name+'\'s hand, the last line they ever wrote: "Write me down properly."';
+  return ''; }
+function storyM(st){   // a story passage as the Lore page reads it now (each added line its own span, so each is translated)
+  if(!st) return ''; let m='<span>'+st.m+'</span>'; if(!CUTS_ON||!S) return m;
+  if(S.cycle==='quiet'&&st.act===1&&CUT_SECOND[st.id]) m+=' <span class="lore-2">'+CUT_SECOND[st.id]+'</span>';
+  if(st.id==='g6'){ const v=cutRivalVoice(); if(v) m+=' <span class="lore-2">'+v+'</span>'; } return m;
+}
+// ----- B14: drag a Reserve minion onto a crypt room to post it, or a trap onto a room to set it (buttons stay for keyboards and phones)
+function cutDrop(drag,room){ const [k,x]=String(drag).split(':'); room=+room; if(!CUTS_ON||!S.crypt||!(room>=0)) return false;
+  if(k==='crpost') return !!crPost(+x,room); if(k==='crtrap') return !!crTrap(room,x); return false; }
+// ----- P4: a rewritten gate's boss leaves a written-over page (a torn page of the Ledger, toward the abbey's key)
+function cutRwPage(r){ if(!CUTS_ON||typeof findPage!=='function') return false; const ok=findPage('secret',r); if(ok) tally('cutRwPage'); return ok; }

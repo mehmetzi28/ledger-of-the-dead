@@ -5561,3 +5561,19 @@ TR_RX.unshift([/^(.+?) is laid to rest\. Its line remembers it twice\.?$/,"$1 hu
  ["Dive again today · 5 shards (once a week)","Bugün yeniden dal · 5 kırık (haftada bir)"],["Dive first today.","Önce bugün dal."],["Once a week.","Haftada bir."],["Not enough shards.","Yeterli kırık yok."],
  ["The Rift opens the weekly dive once more today.","Yarık bugün haftalık dalışı bir kez daha açıyor."],["Your squad carries an answer: Fight +3%.","Bölüğün bir cevap taşıyor: Dövüş +%3."]
 ].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
+// ----- R37 PR B: finish the cuts (game-cuts.js)
+[
+ ["A written-over page","Üstü yazılmış bir sayfa"],["The crypt by hand","Elle mahzen"],["Paid in Full","Tamamen Ödendi"],
+ ["A rewritten gate's boss leaves a torn page of the Ledger, if one is waiting for you.","Yeniden yazılmış bir kapının patronu, seni bekleyen varsa Defterden yırtık bir sayfa bırakır."],
+ ["Drag a Reserve minion's Post button or a trap onto a crypt room.","Bir Yedek hizmetkârın Yerleştir düğmesini ya da bir tuzağı bir mahzen odasına sürükle."],
+ ["This time, when you wrote your name, the graves did not turn over. They waited, as if they had heard it before.","Bu kez adını yazdığında mezarlar dönmedi. Daha önce duymuş gibi beklediler."],
+ ["The second page is still there from the last time. The ink has not faded at all.","İkinci sayfa geçen seferden beri orada. Mürekkep hiç solmamış."],
+ ["You have relieved him before. He salutes you as you pass, and you are not sure he knows it.","Onu daha önce de görevden aldın. Geçerken seni selamlıyor ve bunu bildiğinden emin değilsin."],
+ ["It looks at you a moment longer than the first one did, the last time. It may remember.","Sana geçen seferki ilkinden biraz daha uzun bakıyor. Hatırlıyor olabilir."],
+ ["The ground has let you go before. It lets you go faster now, as if it has stopped expecting you.","Toprak seni daha önce de bıraktı. Şimdi daha çabuk bırakıyor, sanki seni beklemeyi bırakmış gibi."],
+ ["The stain under your nails is the same shape it was the last time.","Tırnaklarının altındaki leke geçen seferkiyle aynı biçimde."],
+ ["It speaks the same name it spoke before, and this time the Ledger already has it written.","Daha önce söylediği adı söylüyor ve bu kez Defter onu çoktan yazmış."]
+].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
+TR_RX.unshift([/^In the margin, in (.+?)'s hand and then in another: "We both kept a book\. Only one of us kept the dead\."$/,"Kenarda, önce $1 elinden sonra bir başkasının: \"İkimiz de bir defter tuttuk. Ölüleri yalnızca birimiz tuttu.\""],
+ [/^In the margin, in (.+?)'s hand: "You let me live, so I read to the end\. I would have done the same\. I hope\."$/,"Kenarda, $1 elinden: \"Yaşamama izin verdin, ben de sonuna kadar okudum. Ben de aynısını yapardım. Umarım.\""],
+ [/^In the margin, in (.+?)'s hand, the last line they ever wrote: "Write me down properly\."$/,"Kenarda, $1 elinden, yazdığı son satır: \"Beni düzgün yaz.\""]);

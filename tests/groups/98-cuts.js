@@ -36,4 +36,28 @@ test('Cuts: honouring a name gives every apprentice a quarter level and +2 loyal
   fresh(30); if(typeof apprL!=='function') return; S.appr=[{n:'Ada',lvl:5,xp:0,loy:50,t:'bookish',p:''}]; S.mode='town';
   S.memorial=[{nick:'Old',kind:'Tunnel Rat',name:'Tunnel Rat',rk:0,lvl:5,st:1,tr:[],role:'striker',day:1}]; S.gold=1e6; ok(honour(0)); eq(S.appr[0].loy,52); eq(S.appr[0].xp,Math.round(apprNeed(5)*CUT_HON_LV));
 });
+test('Cuts B: the hero\'s figure wears up to three scars by kind; the plain figure and the off-switch wear none',()=>{
+  fresh(10); S.player.scars=[]; eq(cutScarArt(),''); S.player.scars=[{k:'burned',deep:0,rit:0,day:1},{k:'decreed',deep:0,rit:0,day:1},{k:'cut',deep:0,rit:0,day:1},{k:'seared',deep:0,rit:0,day:1}];
+  const h=cutScarArt(); ok(h.includes(CUT_SCAR_ART.burn)&&h.includes(CUT_SCAR_ART.brand)&&h.includes(CUT_SCAR_ART.slash)); eq(h.split('<ellipse').length,2,'one burn mark');
+  ok(heroArt({}).includes(CUT_SCAR_ART.burn)); ok(!heroArt({plain:1}).includes(CUT_SCAR_ART.burn)); CUTS_ON=false; try{ eq(cutScarArt(),''); } finally { CUTS_ON=true; }
+});
+test('Cuts B: the day\'s weather tints the stage and the map, and stills with calm effects',()=>{
+  fresh(10); if(typeof WX_ON==='undefined') return; WX_ON=true; let d=0; for(;d<400&&wxOf(d)==='clear';d++); S.day=d; const w=wxNow(); ok(w!=='clear');
+  ok(cutWxCls().includes(' wx-'+w)); const c=VIEW.calm; VIEW.calm=true; try{ ok(/wx-still/.test(cutWxCls())); } finally { VIEW.calm=c; }
+  let e=0; for(;e<400&&wxOf(e)!=='clear';e++); S.day=e; eq(cutWxCls(),''); WX_ON=false; S.day=d; eq(cutWxCls(),''); WX_ON=true;
+});
+test('Cuts B: Act I reads twice in a Quiet Valley cycle, and the rival speaks in the last entry',()=>{
+  fresh(10); const st=STORY_BY.intro; ok(!/lore-2/.test(storyM(st))); S.cycle='quiet'; ok(storyM(st).includes(CUT_SECOND.intro)); ok(!/lore-2/.test(storyM(STORY_BY.t25||{id:'x',act:3,m:'m'})));
+  S.cycle=null; const g6={act:6,id:'g6',m:'The end.'}; S.rival=S.rival||{}; S.rival.name='Corvin'; eq(cutRivalVoice(),''); ok(!/lore-2/.test(storyM(g6)));
+  S.ti=S.ti||{}; S.ti.rivalEnded=1; ok(/Write me down properly/.test(storyM(g6))); S.ti.rivalSpared=1; ok(/You let me live/.test(cutRivalVoice())); S.rival.succ={gone:5}; ok(/Only one of us kept the dead/.test(cutRivalVoice()));
+  Object.keys(CUT_SECOND).forEach(k=>ok(STORY_BY[k]&&STORY_BY[k].act===1,k+' is an Act I passage'));
+});
+test('Cuts B: a rewritten gate\'s boss leaves a written-over page; Paid in Full has a banner',()=>{
+  fresh(20); const p=S.pages|0; const r={events:[],di:0}; ok(cutRwPage(r)||(S.pages|0)>=LORE_PAGES.length); if((S.pages|0)<=LORE_PAGES.length) eq(S.pages|0,Math.min(LORE_PAGES.length,p+1));
+  ok(COS.banner.paid&&COS.banner.paid.name==='Paid in Full');
+});
+test('Cuts B: dragging a Reserve minion or a trap onto a crypt room posts it or sets it, as the buttons do',()=>{
+  fresh(30); if(typeof crSt!=='function') return; ok(!cutDrop('crpost:1','x'),'no room'); ok(!cutDrop('nope:1',0)); S.mode='town';
+  const trap=Object.keys(CR_TRAP)[0]; S.gold=1e6; S.dust=1e4; S.build.crypt=1; ok(cryptOpen()); const n=crSt().rooms[0].tr.length; ok(cutDrop('crtrap:'+trap,0)); eq(crSt().rooms[0].tr.length,n+1);
+});
 })();

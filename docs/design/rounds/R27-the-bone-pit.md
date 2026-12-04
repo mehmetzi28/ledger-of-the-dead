@@ -104,7 +104,7 @@ Field the strongest 3 Reserve minions to train them; bet never (`"pit":"bet"` pr
   pet champions are names, not your nemesis or the rival's real pet.
 - **Rewards**: gold by rank, Pit Tokens, Pit XP 15% of a level for a win and 6% for a loss. The token shop sells trait
   rerolls and beaten champions' bodies; charms, mark changes and cosmetics are not sold (they have their own sources).
-- **Not built**: "out for the day" for a downed fighter (one bout a day already).
+- **Not built** (dropped in R37): "out for the day" for a downed fighter (one bout a day already).
 - **Titles** (267): five ranks.
 - **Tests**: `tests/groups/98-pit.js` (4 tests).
 
@@ -115,7 +115,7 @@ Field the strongest 3 Reserve minions to train them; bet never (`"pit":"bet"` pr
   seventh day (a higher champion is already the next bout).
 - **Tournament**: day 23 of every 25 (works with the weather off), from the ladder's fourth step: you and seven
   champions near your step, three 3v3 rounds over three days; the purse is 30 tokens and gold. The spec's heartforged
-  line on an item is not built.
+  line on an item is not built (moved to R33: the tournament purse).
 - **The Crown of the Pit**: built as a crown (+10% for your fighters in the Pit), not a unique relic.
 - **Villages**: beating the Twins of the Ford, the Greyhollow miner or the Hound of Saint Aldric's the first time gives
   their village +5.

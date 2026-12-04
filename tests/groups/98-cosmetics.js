@@ -3,8 +3,8 @@
 const {test,ok,eq,fix,fresh,setLvl,foe,arena,renderAll,cdx,invariants}=window.LOTD_T;
 const tr=s=>{ VIEW.lang='tr'; try{ return trText(s); } finally { VIEW.lang='en'; } };
 const famAll=f=>{ S.ti=S.ti||{}; S.ti.got=S.ti.got||{}; for(const t of TITLES) if(famOf(t)===f) S.ti.got[t.id]=1; };
-test('Cosmetics: 27 looks, each from a family, a milestone step or a title; milestones name theirs',()=>{
-  eq(cosTotal(),27); for(const k of COS_KIND_IDS) for(const id in COS[k]){ const [w,a,b]=COS[k][id].src;
+test('Cosmetics: 28 looks, each from a family, a milestone step or a title; milestones name theirs',()=>{
+  eq(cosTotal(),28); for(const k of COS_KIND_IDS) for(const id in COS[k]){ const [w,a,b]=COS[k][id].src;
     ok(w==='fam'?!!FAMS[a]:w==='ms'?!!MILESTONES[a]&&b>=1&&b<=3:w==='title'?!!TITLE[a]:false,'source of '+k+' '+id); ok(cosSrc(k,id).length>4); }
   for(const m of MS_IDS){ const r=MILESTONES[m].rew; ok(/^the /.test(r[0])&&/^the /.test(r[2])&&!/^the /.test(r[1]),'named: '+r.join(' / ')); }
   eq(MILESTONES.ledger.rew[0],'the Bone banner'); eq(MILESTONES.sets.rew[0],'the Rat Warren night backdrop');
@@ -34,7 +34,7 @@ test('Cosmetics on screen: the hero\'s robe and staff, the army banner, night ba
   for(let g=0;g<6;g++) ok(!/undefined|NaN/.test(scNight('g'+g)),'night '+g);
   cosWear('stage','g1'); S.run.di=1; const el={dataset:{k:''},innerHTML:'',classList:{toggle(){}}}, gid=document.getElementById; document.getElementById=id=>id==='scene'?el:gid.call(document,id);
   try{ scene(); ok(/\|night$/.test(el.dataset.k)&&/<svg/.test(el.innerHTML),'gate 2 by night: '+el.dataset.k); S.run.di=0; scene(); ok(!/night/.test(el.dataset.k),'other gates by day'); } finally { document.getElementById=gid; }
-  S.mode='town'; S.run=null; ui.tab='titles'; ACTIONS.collsub('cos'); let h=renderAll('wardrobe'); ok(/Cosmetics &middot; \d+\/27/.test(h)&&/data-a="coswear"/.test(h)&&/Locked/.test(h));
+  S.mode='town'; S.run=null; ui.tab='titles'; ACTIONS.collsub('cos'); let h=renderAll('wardrobe'); ok(/Cosmetics &middot; \d+\/28/.test(h)&&/data-a="coswear"/.test(h)&&/Locked/.test(h));
   ACTIONS.coswear('robe|drowned'); eq(cosOf('robe'),null,'take off from the wardrobe'); ACTIONS.coswear('robe|drowned'); eq(cosOf('robe'),'drowned');
   ACTIONS.collsub('tt'); ok(/class="seals"/.test(sealsHTML())&&sealsHTML().includes('Army family complete'),'seals');
   const cx=cdx('collection'); ok(/Cosmetics/.test(cx)&&/Gravecloth/.test(cx)&&/Night backdrops/.test(cx));

@@ -121,7 +121,7 @@ Farm gates with Careful apprentices; study with Bookish; keep loyalty above 50 w
 - **Loyalty**: +2 a win, +8 holding the walls, +5 a minion given, +10 a daily gift (150 gold a level), -3 a loss, -5 a
   fallen minion, -3 a minion taken back, -2 a refusal. At 0 they leave and take their army. Dismissal brings it home.
 - **Not built**: Run an expedition (the War table's squads stay the hero's: an apprentice leading a squad would need
-  the expedition rules to take a non-minion Commander) and honoring at the Memorial for XP.
+  the expedition rules to take a non-minion Commander) and honoring at the Memorial for XP. The expedition: moved to R34 (*Lead an expedition*); honoring: built in R37 (#81).
 - **UI**: the Library card (candidate, each apprentice's loyalty bar, army, task buttons with odds, study picker, give
   list, gift, dismissal in two presses, the last three dawn reports), the Codex's Apprentices and Tasks sections, the
   tip. Turkish.

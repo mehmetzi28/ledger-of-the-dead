@@ -136,7 +136,8 @@ const COS={
     ember:  {name:'Ember',c:'#8a3416',t:'#f0a040',src:['fam','endless']},
     choir:  {name:'Choir',c:'#d6cdb2',t:'#8a7a4a',src:['title','f_choir']},
     orchard:{name:'Orchard',c:'#4a5a26',t:'#c8c870',src:['fam','town']},
-    ash:    {name:'Ash',c:'#3a3632',t:'#e8dec6',src:['fam','army']}
+    ash:    {name:'Ash',c:'#3a3632',t:'#e8dec6',src:['fam','army']},
+    paid:   {name:'Paid in Full',c:'#4a3a1a',t:'#e0c070',src:['title','c_paid']}   /* R37 */
   },
   stage:{
     g0:{name:'Rat Warren by night',src:['ms','sets',1]},
