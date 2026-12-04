@@ -5488,3 +5488,20 @@ TR_RX.unshift([/^(Thaw|High Sun|Harvest|Long Dark|Fog|Storm|Snow|Rain|Heat|Blood
  ["The Pit: bets pay as if the house took nothing.","Çukur: bahisler kasa hiçbir şey almamış gibi öder."]
 ].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
 TR_RX.unshift([/^Vesh's frost takes (.+?) in the vault$/,"Veshin ayazı mahzende $1 üzerine çöküyor"]);
+// ----- R44: the hero's marks (game-marks.js)
+[["The hero's marks in the valley","Kahramanın vadideki izleri"],["A nemesis's scar","Bir baş düşmanın yarası"],["Pit scars","Çukur yaraları"],
+ ["A scar a nemesis leaves is named for it. Kill that nemesis and the scar keeps only its boon.","Bir baş düşmanın bıraktığı yara onun adını taşır. O baş düşmanı öldür, yara yalnızca lütfunu korur."],
+ ["A fighter that falls in a bout carries a Pit scar: 5% less HP, 10% more damage.","Bir dövüşte düşen dövüşçü bir Çukur yarası taşır: %5 daha az Can, %10 daha fazla hasar."],
+ ["Devout apprentices lose a loyalty a week; cruel ones gain one.","Dindar çıraklar haftada bir sadakat kaybeder; zalimler bir kazanır."],
+ ["Pit champions fear you (5% less attack) and the crowd hates you (tournaments pay 25% less gold); failed raises leave spirits 5 points more often.","Çukur şampiyonları senden korkar (%5 daha az saldırı) ve kalabalık senden nefret eder (turnuvalar %25 daha az altın öder); başarısız diriltmeler 5 puan daha sık ruh bırakır."],
+ ["Tomb robbers come a day later; expeditions carry 10% more.","Mezar soyguncuları bir gün geç gelir; seferler %10 daha fazla taşır."],
+ ["Every nemesis born now is an arch-nemesis.","Artık doğan her baş düşman bir baş düşman lideridir."],
+ ["A tournament won, a delver party repelled or an arch-nemesis slain gives a rune. A rune you already hold becomes 2 research points (or bone dust, your choice at the Library).","Kazanılan bir turnuva, püskürtülen bir kazıcı grubu ya da öldürülen bir baş düşman lideri bir rün verir. Zaten sahip olduğun bir rün 2 araştırma puanı olur (ya da kemik tozu, Kütüphanede seçim senin)."],
+ ["The crypt: its traps hit 50% harder.","Kripta: tuzakları %50 daha sert vurur."],["Research: study pays +1 research point.","Araştırma: çalışma +1 araştırma puanı verir."],
+ ["The Pit: your fighters heal 5% of the damage they deal.","Çukur: dövüşçülerin verdikleri hasarın %5'i kadar iyileşir."],["The Workshop: constructs cost 25% less gold.","Atölye: yapıtlar %25 daha az altına mal olur."],
+ ["Apprentices: +1 loyalty a day.","Çıraklar: günde +1 sadakat."],["Bloodlines: an ancestor added counts double.","Soy hatları: eklenen bir ata iki sayılır."],
+ ["The grave garden: every plot ages a day each dawn.","Mezar bahçesi: her parsel her şafakta bir gün yaşlanır."],
+ ["A rune you already hold becomes:","Zaten sahip olduğun bir rün şuna dönüşür:"],["research points","araştırma puanı"],["bone dust","kemik tozu"]
+].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
+TR_RX.unshift([/^With (.+?) dead, its scar stops aching: (.+?)'s Bite keeps only its boon$/,"$1 ölünce yarası sızlamayı bırakıyor: $2 Isırığı yalnızca lütfunu koruyor"],
+ [/^A rune you already hold \((.+?)\) goes to the Library: \+(\d+) research points$/,"Zaten sahip olduğun bir rün ($1) Kütüphaneye gidiyor: +$2 araştırma puanı"],[/^(.+?)'s Bite$/,"$1 Isırığı"]);

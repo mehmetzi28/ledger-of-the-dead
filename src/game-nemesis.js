@@ -38,7 +38,7 @@ function nemMake(e,r,vs){
   const di=r.di, L=NEM_NAMES[di]||NEM_NAMES[0], used=(S.nem||[]).map(n=>n.name), i0=dayHash(S.day,S.runs,di,7)%L.length;
   let name=L[i0]; for(let j=0;j<L.length;j++){ const x=L[(i0+j)%L.length]; if(!used.includes(x)){ name=x; break; } }
   const best=vs.slice().sort((a,b)=>b.s-a.s)[0], n={id:++S.uid,name,g:di,base:e.base,role:e.role,k:vs.length,v:vs.map(x=>({n:x.n,d:S.day})),tr:TRAITS[best.t]?best.t:'',born:S.day,wk:0};
-  if(n.k>=NEM_ARCH) n.arch=1; godNemHalf(n);
+  if(n.k>=NEM_ARCH) n.arch=1; godNemHalf(n); mkNamedArch(n);   /* Named: every one an arch-nemesis (game-marks.js) */
   S.nem=S.nem||[];
   if(S.nem.length>=NEM_MAX){ const w=S.nem.slice().sort((a,b)=>nemUp(a)-nemUp(b))[0]; S.nem=S.nem.filter(x=>x!==w); notify(w.name+' is forgotten: a new grudge takes its place.',''); }
   S.nem.push(n); tally('nemBorn'); stNemBorn(n,vs);   /* the victims' stories (game-story.js) */
@@ -69,7 +69,7 @@ function nemHurt(e){   // hurtFoe: an arch-nemesis eats its stolen trait for a s
 }
 function nemSlain(e,r){   // checkDeaths, after the kill's loot: trophies, the boss table's roll, the Avenged body and the headstones
   if(!e.nem) return; const n=nemById(e.nem); if(!n) return; if(spkTake(n,r)) return;   /* taken alive for the Pit (game-spokes.js) */
-  S.nem=S.nem.filter(x=>x!==n); tally('nemSlain'); psNemesis(n);   /* the purse (game-purse.js) */ if(S.day-n.born>=NEM_OLD) tally('nemOld');
+  S.nem=S.nem.filter(x=>x!==n); tally('nemSlain'); mkNemScarHeal(n,r); if(n.arch) mkRuneGift(r,'left by '+n.name,n.id);   /* R44 (game-marks.js) */ psNemesis(n);   /* the purse (game-purse.js) */ if(S.day-n.born>=NEM_OLD) tally('nemOld');
   const key=trophyKey(e); if(TROPHY[key]){ r.troph=r.troph||{}; r.troph[key]=(r.troph[key]||0)+Math.round(NEM_TRO*godNemTro()); }   /* the Profane, rank 3 */
   if(!S.army.some(m=>m.hp<=0)) deedAt('nem','clean'); if(e.stun>0) deedAt('nem','frozen'); if(typeof HITTER!=='undefined'&&HITTER&&named(HITTER)) deedAt('nem','named');   /* the gods (game-pantheon.js) */
   r.loot.push(pickRow(tableFor(e.rankI,e.role,true,false)));

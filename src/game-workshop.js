@@ -100,7 +100,7 @@ function crownV(m,k){   // echoV: the crown of a construct beside it in the army
 }
 const crownKits=m=>{ if(!CONS_ON||!m) return []; const i=S.army.indexOf(m); if(i<0) return []; const o=[]; for(const n of [S.army[i-1],S.army[i+1]]) if(n&&n!==m&&n.cons&&n.cons.cr&&n.hp>0) for(const k of consKits(n)) if(!o.includes(k)) o.push(k); return o; };
 // ----- building, breaking, repairing, replacing
-const consCost=c=>{ const T=consTier(c); return T?{g:Math.round(CONS_GOLD*(T.t+1)*(inscOn('town')?inscTown():1)),d:CONS_DUST*(T.t+1)}:null; };
+const consCost=c=>{ const T=consTier(c); return T?{g:Math.round(CONS_GOLD*(T.t+1)*(inscOn('town')?inscTown():1)*mkConsG()),d:CONS_DUST*(T.t+1)}:null; };
 function consWhy(c){   // why this design cannot be built now, or ''
   if(!consOpen()) return 'Build the Bone Workshop first.'; if(S.mode!=='town') return 'Only in town.';
   if(!c||!c.fr||!c.ar||!c.hd||!c.co) return 'Fill all four slots.'; if(consN()>=consCap()) return 'The Workshop keeps '+consCap()+' construct'+(consCap()>1?'s':'')+' at once.';

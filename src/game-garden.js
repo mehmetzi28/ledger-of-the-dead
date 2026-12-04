@@ -65,6 +65,7 @@ function gardenRise(m){   // tryRaise: the stage the plot grew, Blood Soil's war
 const graftV=(m,k)=>GARDEN_ON&&m&&m.graft&&KIT_OF[m.graft]===k?GRAFT_K:0;   // echoV
 const graftKits=m=>GARDEN_ON&&m&&m.graft&&KIT_OF[m.graft]?[KIT_OF[m.graft]]:[];   // echoKits
 function gardenDawn(){   // closeDay0: a plot that turns over-ripe tonight is announced once
+  mkHeraldDawn();   /* a Plague Herald (game-marks.js) */
   if(wxK('garden','age')&&gardenL().length){ gardenL().forEach(p=>{ p.d=(p.d|0)-1; }); tally('wxGardenAge'); }   /* heat: every plot ages a day (game-wx.js) */
   for(const p of gardenL()) if(gRotten(p)&&!p.rot){ p.rot=1; tally('overripe'); notify(p.c.name+' has gone over-ripe in the grave garden: it will rise Rotten.','bad'); }
 }

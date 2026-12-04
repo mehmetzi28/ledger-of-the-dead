@@ -80,6 +80,12 @@ Clears 88%/88%, Tower 84.5/82.7, sieges held 78%/79% (off: 88%, 82.5, 78%): with
 Rank 5 comes on day 35.5-36.5 (Ulm) to 48.5 (the Choir); with the round off it was 36.3 to 53.1, so the spokes close the
 gap from 17 days to 13 (the spec asked for 10; the Choir is the slow god, re-measured in R41).
 
+**R44, the hero's marks (#78)**, against main after #77 (full; seeds 7700/9100, and 7700 with `"off":["marks"]`).
+Clears 88%/88%, Tower 83.2/82.2, sieges held 78%/79% (off: 88%, 80.9, 76%): within noise. The bots carry 0.3-0.4 Pit
+scars and get 0.7-0.8 runes a bot from the new sources. Nemesis scars are avenged 0 times and corruption names 0-0.1
+arch-nemeses, because the bot rarely meets its scar's nemesis again and its corruption stays under the Named band. The
+Herald stays at 0 because the bot plants no garden. The tests measure these rules instead.
+
 **The global balance pass (R31, 2026-12-03)**: the current numbers. Baseline before it, with every round R1-R30 in:
 - market: 95/95% clears (E 91, D 96, C 96, B 96-97, A 90-93, S 96-97), Tower 81.5-83.4, Rift 20-21.
 - full: 93/93% (E 86-87, D 87-88, C 90-91, B 87-88, A 87-88, S 97-98), Tower 87.

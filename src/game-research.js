@@ -51,7 +51,7 @@ function rsWhy(id){ const N=RS_NODE[id]; if(!RESEARCH_ON) return 'off'; if(!N) r
   if(N.t>1){ const lo=RS_IDS.filter(x=>RS_NODE[x].br===N.br&&RS_NODE[x].t===N.t-1&&rsHas(x)).length; if(lo<RS_TIER_NEED) return 'Needs '+RS_TIER_NEED+' nodes of tier '+(N.t-1)+' in '+RS_BR[N.br].name+'.'; }
   if((S.rp|0)<N.rp) return 'Needs '+N.rp+' research points.'; return rsWhy2(id); }   /* a second currency (game-purse.js) */
 function rsLearn(id){ if(rsWhy(id)) return false; const N=RS_NODE[id]; S.rp-=N.rp; rsLearn2(id); if(!S.rp) delete S.rp; S.research=Object.assign({},S.research,{[id]:1}); tally('rsNodes'); if(N.cap) tally('rsCap_'+N.br); deedAt('research',N.br); if(N.cap) deedAt('research','cap');   /* the gods (game-pantheon.js) */ if(RS_IDS.every(rsHas)) tally('rsAll'); syncArmy(); return true; }
-const rsStudyRP=()=>RS_SRC.study+Math.max(0,bl('library')-RS_LIB_LV)+wxK('research','study',0);   /* Thaw, the Long Dark (game-wx.js) */
+const rsStudyRP=()=>RS_SRC.study+Math.max(0,bl('library')-RS_LIB_LV)+wxK('research','study',0)+mkStudy();   /* a Lich (game-marks.js); Thaw, the Long Dark (game-wx.js) */
 function rsStudyWhy(){ if(!RESEARCH_ON) return 'off'; if(S.mode!=='town') return 'Only in town.'; if(!(bl('library')>=1)) return 'Needs the Library.'; if(S.watches<1) return 'Needs a watch.'; return ''; }
 function rsStudy(){ if(rsStudyWhy()) return 0; S.watches--; tally('rsStudy'); const g=rsGain(rsStudyRP(),'study'); if(S.watches<=0) endDay(); return g; }   // the last watch closes the day, as a run's does (a reload would close it anyway)
 // ----- the rules the nodes change (read by hooks in the other files)

@@ -47,7 +47,7 @@ const scarsL=()=>(SCAR_ON&&S&&S.player&&Array.isArray(S.player.scars))?S.player.
 function scarHere(p){ if(!p) return true; const r=S&&S.run; if(!r) return false;
   if(p==='siege') return !!r.siege; if(p==='tw') return !!r.tw; if(p==='rift') return !!r.rift;
   return p[0]==='g'&&!r.siege&&!r.tw&&!r.rift&&!r.sv&&!r.trial&&(r.di|0)===+p.slice(1); }
-const scarSide=(s,side)=>{ const D=SCARS[s.k]; if(!D||(side==='bane'&&s.rit)) return []; const m=(s.deep?SCAR_DEEP:1)*wxK('scars','k',1);   /* rain: old wounds ache (game-wx.js) */
+const scarSide=(s,side)=>{ const D=SCARS[s.k]; if(!D||(side==='bane'&&(s.rit||s.av))) return [];   /* av: its nemesis slain (game-marks.js) */ const m=(s.deep?SCAR_DEEP:1)*wxK('scars','k',1);   /* rain: old wounds ache (game-wx.js) */
   return D[side].map(([k,v,p])=>{ let x=v*m; if(side==='bane'&&k==='drp'&&typeof formIs==='function'&&formIs('colossus')) x=Math.abs(x); return [k,k==='slot'||k==='dotT'||k==='sk1'?Math.round(x):x,p]; }); };   // the Bone Colossus turns armor banes into boons
 function scarV(k){   // the sum of one effect over your scars, where you stand now
   if(!SCAR_ON||!S||!S.player) return 0; let v=0;
@@ -82,7 +82,7 @@ function scarFall(r){   // defeat: the death ledger, and maybe a scar
   if(got){ if(D.boss) tally('scb_'+k);
     const L=P.scars||[]; if(L.some(s=>s.k===k)) left='reopened';
     else if(L.length>=SCAR_MAX){ P.scarP={k,day:S.day}; left=k; }
-    else { P.scars=L; P.scars.push({k,deep:0,rit:0,day:S.day}); left=k; tally('scars'); if(P.scars.length>=SCAR_MAX) tally('scar5'); } }
+    else { P.scars=L; P.scars.push(Object.assign({k,deep:0,rit:0,day:S.day},mkScarNem(r,k)||{})); left=k;   /* a nemesis's name (game-marks.js) */ tally('scars'); if(P.scars.length>=SCAR_MAX) tally('scar5'); } }
   const e={day:S.day,g:r.siege?-2:r.tw?-1:r.di|0,room:r.room|0,by:fb.n||(fb.k==='dot'?(DOTS[fb.dot]?DOTS[fb.dot].name:'A wound'):'Unknown'),b:fb.k==='dot'?'dot':fb.mv||fb.k||'hit'};
   if(r.tw) e.tw=r.tw; if(r.rift) e.rift=r.rift; if(left) e.sc=left;
   S.deaths=Array.isArray(S.deaths)?S.deaths:[]; S.deaths.push(e); if(S.deaths.length>DEATH_N){ S.deathsOld=(S.deathsOld|0)+S.deaths.length-DEATH_N; S.deaths.splice(0,S.deaths.length-DEATH_N); }
@@ -115,7 +115,7 @@ function scarRitWhy(i){ const s=scarsL()[i|0]; if(!s) return 'No such scar.'; if
 function scarRit(i){ if(scarRitWhy(i)) return false; const s=S.player.scars[i|0], k=scarHeartK(s); S.trophies[k]--; if(!S.trophies[k]) delete S.trophies[k]; s.rit=1; tally('scarRit'); return true; }
 function scarRoom(r){ if(SCAR_ON&&r&&!r.tw&&!r.siege&&!r.rift&&!r.sv&&!r.trial&&(r.di|0)===5&&r.room===0&&!scarsL().length) tally('cleanThrone'); }   // spawnRoom: Clean Skin
 function scarFix(g){   // normalizeSave
-  const P=g.player; if(P){ if('scars' in P){ const seen=new Set(); const L=(Array.isArray(P.scars)?P.scars:[]).filter(s=>s&&SCARS[s.k]&&!seen.has(s.k)&&seen.add(s.k)).slice(0,SCAR_MAX).map(s=>{ const o={k:s.k,deep:s.deep?1:0,rit:s.rit&&s.deep&&SCARS[s.k].boss?1:0,day:s.day|0}; return o; }); if(L.length) P.scars=L; else delete P.scars; }
+  const P=g.player; if(P){ if('scars' in P){ const seen=new Set(); const L=(Array.isArray(P.scars)?P.scars:[]).filter(s=>s&&SCARS[s.k]&&!seen.has(s.k)&&seen.add(s.k)).slice(0,SCAR_MAX).map(s=>{ const o={k:s.k,deep:s.deep?1:0,rit:s.rit&&s.deep&&SCARS[s.k].boss?1:0,day:s.day|0}; if(s.k==='hunted'&&Number.isInteger(s.nem)&&typeof s.nn==='string'){ o.nem=s.nem; o.nn=cleanText(s.nn).slice(0,40); if(s.av) o.av=1; } return keepOrder(s,o);   /* R44 */ }); if(L.length) P.scars=L; else delete P.scars; }
     if('scarP' in P){ if(P.scarP&&SCARS[P.scarP.k]&&!(P.scars||[]).some(s=>s.k===P.scarP.k)) P.scarP={k:P.scarP.k,day:P.scarP.day|0}; else delete P.scarP; } }
   if('deaths' in g){ const L=(Array.isArray(g.deaths)?g.deaths:[]).filter(e=>e&&typeof e==='object'&&isFinite(e.day)).map(e=>{ const o={day:e.day|0,g:e.g|0,room:Math.max(0,e.room|0),by:String(e.by||'Unknown').slice(0,60),b:String(e.b||'hit').slice(0,20)}; if(e.tw) o.tw=e.tw|0; if(e.rift) o.rift=e.rift|0; if(e.sc&&(SCARS[e.sc]||e.sc==='reopened')) o.sc=e.sc; return o; });
     if(L.length>DEATH_N){ g.deathsOld=(g.deathsOld|0)+L.length-DEATH_N; L.splice(0,L.length-DEATH_N); } if(L.length) g.deaths=L; else delete g.deaths; }

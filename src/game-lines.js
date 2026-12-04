@@ -11,7 +11,7 @@ const lineOf=k=>(S&&S.lines&&Array.isArray(S.lines[k]))?S.lines[k]:[];
 const lineN=k=>Math.min(LINE_CAP,lineOf(k).reduce((a,x)=>a+(x.dbl||godAncDbl(x)?2:1),0));   /* the Choir, rank 5 (game-pantheon.js) */
 const lineCan=m=>LINES_ON&&!!m&&!m.thrall&&!m.cons&&!m.knight&&(m.stage||0)>=LINE_STAGE&&!!lineKind(m);
 function lineAdd(m,dbl){   // an ancestor joins its kind's line; the oldest single goes first once the line is full
-  if(!lineCan(m)) return false; const k=lineKind(m); S.lines=S.lines&&typeof S.lines==='object'?S.lines:{}; const L=S.lines[k]=lineOf(k).slice();
+  if(!lineCan(m)) return false; dbl=dbl||mkSaintLine();   /* a Choir Saint (game-marks.js) */ const k=lineKind(m); S.lines=S.lines&&typeof S.lines==='object'?S.lines:{}; const L=S.lines[k]=lineOf(k).slice();
   const best=(m.traits||[]).filter(t=>TRAITS[t]).slice(-1)[0]||null;   /* its latest trait: the one evolution gave it */
   L.push(Object.assign({n:m.nick,d:S.day,st:m.stage|0},best?{t:best}:{},m.marks&&m.marks.length?{mk:m.marks[0]}:{},m.kills?{kl:m.kills}:{},dbl?{dbl:1}:{}));
   while(L.reduce((a,x)=>a+(x.dbl?2:1),0)>LINE_CAP&&L.length>1){ const i=L.findIndex(x=>!x.dbl); L.splice(i<0?0:i,1); }

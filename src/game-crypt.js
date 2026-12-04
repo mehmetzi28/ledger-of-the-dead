@@ -73,7 +73,7 @@ function crBandsOpen(){ const C=crGet(), L=['robbers']; if(C.rooms.length>=3) L.
   if(siegeOpen()&&siegeTier()>=2) L.push('templars'); if((S.rival&&S.rival.arc&&(S.rival.arc.ch|0)>=2&&!S.rival.arc.end)||succThieves()) L.push('thieves');   /* the Successor's thieves (game-after.js) */
   if(S.gold>=CR_DELVER_G&&dreadBand().id!=='terror') L.push('delvers'); if(spkVbOpen(S.day)) L.push('village');   /* a village that fears you (game-spokes.js) */ return L; }   // Terror: nobody dares delve
 function crBand(day){ const L=crBandsOpen(); if(L.includes('delvers')&&dayHash(day,0xde1)%3===0) return 'delvers'; return L[dayHash(day,0xba4)%L.length]; }
-const crGap=()=>{ const b=dreadBand().id, g=b==='afraid'||b==='terror'?[4,6]:CR_GAP, x=wxK('crypt','gap',0); return x?g.map(v=>Math.max(1,v+x)):g; };   /* Thaw: a day sooner (game-wx.js) */
+const crGap=()=>{ const b=dreadBand().id, g=b==='afraid'||b==='terror'?[4,6]:CR_GAP, x=wxK('crypt','gap',0)+mkCryptGap();   /* Hungering (game-marks.js) */ return x?g.map(v=>Math.max(1,v+x)):g; };   /* Thaw: a day sooner (game-wx.js) */
 const crTrapG=T=>Math.round(T.g*wxK('crypt','trap',1));   /* Thaw: traps 20% cheaper (game-wx.js) */
 const crTonight=()=>cryptOpen()&&!!S.crypt&&S.day>=S.crypt.next;
 function crParty(band,day){   // the intruders, fresh: stats at your gate's rank and your level
@@ -85,7 +85,7 @@ function crParty(band,day){   // the intruders, fresh: stats at your gate's rank
 // ----- the night
 function crSim(rooms,party,watch,seed){   // room by room; returns {won (you held), lines, fallen (intruders), out (your posts that fell), room (where it ended)}
   const rnd=trialRng(seed,9), lines=[], out=[], fallen=[], ks={}, shrineK=typeof SPIRIT_ON!=='undefined'&&SPIRIT_ON?Math.min(CR_SHRINE_MAX,new Set(Object.keys(S.spirits||{}).filter(k=>S.spirits[k]>0).map(k=>k.split('|')[0])).size):0;
-  const alive=()=>party.filter(u=>u.hp>0&&!u.gone); let ri=0; const broke=[], W=wxRule('crypt')||{}, tK=W.trapK||1;   /* fog and rain on the crypt (game-wx.js) */
+  const alive=()=>party.filter(u=>u.hp>0&&!u.gone); let ri=0; const broke=[], W=wxRule('crypt')||{}, tK=(W.trapK||1)*mkTrapK();   /* a Lich's stone (game-marks.js) */   /* fog and rain on the crypt (game-wx.js) */
   for(;ri<rooms.length&&alive().length;ri++){
     const R=rooms[ri], RN=CR_ROOM[R.t].name; party.forEach(u=>{ delete u.gone; delete u.root; delete u.pois; delete u.mir; });
     const posts=R.posts.map((m,j)=>{ const fk=stFamK(R.posts,m); let hp=m.maxHp*(R.t==='hall'?1+CR_HALL:1)*fk, atk=m.atk*fk;   /* a family guards its tomb (game-story.js) */ if(R.t==='works'&&m.cons){ hp*=1+CR_WORKS; atk*=1+CR_WORKS; } return {n:m.nick,uid:m.uid,role:m.role,hp:Math.round(hp),maxHp:Math.round(hp),atk:Math.round(atk),side:'p',j}; });
@@ -143,7 +143,7 @@ function cryptNight(){   // endDay, on a night with no siege: the band comes if 
   return L;
 }
 function crRepelled(C,L,band,res){
-  C.won=(C.won|0)+1; C.streak=(C.streak|0)+1; tally('crRepelled'); if(C.streak>=10) tally('crTen'); if(band==='delvers') tally('crDelvers');
+  C.won=(C.won|0)+1; C.streak=(C.streak|0)+1; tally('crRepelled'); if(C.streak>=10) tally('crTen'); if(band==='delvers'){ tally('crDelvers'); mkRuneGift(null,'from the delvers\' packs',C.n|0); }
   const share=(C.share||.1)/.1, rk=topGate(), g=Math.round((40+softLv(S.player.lvl)*12)*(1+rk)*CR_BAND[band].pow*share*ngpReward()); S.gold+=g; L.gold=g;
   const tro={}; for(const u of res.fallen){ const k=TROPHY[u.kind]&&band!=='village'&&!u.nem?u.kind:null; if(k) tro[k]=(tro[k]||0)+1; } S.trophies=S.trophies||{}; for(const k in tro) S.trophies[k]=(S.trophies[k]||0)+tro[k]; L.tro=Object.values(tro).reduce((a,b)=>a+b,0);
   if(band==='delvers'){ for(const u of res.fallen){ const k='d:'+u.n.split(' the ').pop(); if(TROPHY[k]) S.trophies[k]=(S.trophies[k]||0)+1; } }

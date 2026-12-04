@@ -118,7 +118,8 @@ function apprDo(a){   // one dawn's task; the line for the report, or null
 function apprLeave(a,why){ S.appr=apprL().filter(x=>x!==a); tally('apprLeft'); notify(a.n+' leaves the Library '+why+', and takes '+((a.army||[]).length?'their '+a.army.length+' dead':'nothing')+' with them.','bad'); }
 function apprDawn(){   // closeDay0: each apprentice's task, the week's new face, and anyone whose loyalty ran out
   if(!APPR_ON) return; if(apprCap()&&(!S.apprCand||S.day-(S.apprCand.day|0)>=7)) apprNewCand();
-  for(const a of apprL().slice()){ const m=apprDo(a); if(m){ a.log=[{d:S.day,m}].concat(a.log||[]).slice(0,APPR_LOG); notify(a.n+' '+m,''); }
+  mkSaintDay();   /* a Choir Saint (game-marks.js) */
+  for(const a of apprL().slice()){ mkApprWeek(a); const m=apprDo(a); if(m){ a.log=[{d:S.day,m}].concat(a.log||[]).slice(0,APPR_LOG); notify(a.n+' '+m,''); }
     apprDevCheck(a); if(apprDefect(a)) continue; if(a.loy<=0) apprLeave(a,'in anger'); }
 }
 function apprAid(r){   // beginSiege: apprentices on the walls hold the first wave if their fight holds
