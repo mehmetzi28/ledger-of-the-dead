@@ -74,6 +74,12 @@ The crypt held 93-95% on fog nights against 78-82% on clear ones (only ~1.4-2 fo
 measured well). Constructs healed by lightning 1.2-1.3 times a bot; the Harvest's extra dose 4 times. Garden heat ages and
 Planting Day tending stay at 0 (the bot plants no garden and its apprentices rarely tend). These will be re-measured in R41.
 
+**R43, the gods in every house (#77)**, against main after #76 (full; seeds 7700/9100, and 7700 with `"off":["gods2"]`).
+Clears 88%/88%, Tower 84.5/82.7, sieges held 78%/79% (off: 88%, 82.5, 78%): within noise. Spoke deeds a bot: Morrow
+97-99, Vesh 48-52, Ulm 30, the Choir 31-32, the Profane 3-4 (its deeds are late: nemesis trophies and the Pit's bets).
+Rank 5 comes on day 35.5-36.5 (Ulm) to 48.5 (the Choir); with the round off it was 36.3 to 53.1, so the spokes close the
+gap from 17 days to 13 (the spec asked for 10; the Choir is the slow god, re-measured in R41).
+
 **The global balance pass (R31, 2026-12-03)**: the current numbers. Baseline before it, with every round R1-R30 in:
 - market: 95/95% clears (E 91, D 96, C 96, B 96-97, A 90-93, S 96-97), Tower 81.5-83.4, Rift 20-21.
 - full: 93/93% (E 86-87, D 87-88, C 90-91, B 87-88, A 87-88, S 97-98), Tower 87.
