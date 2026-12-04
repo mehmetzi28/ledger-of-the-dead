@@ -61,7 +61,7 @@ test('Valley: the save keeps the map and cleans a bad one',()=>{
   fresh(20); town(); clr({0:1}); mapSt(); S.map.pos='g0'; S.map.st=2; siteVisit('gy0');
   const g=normalizeSave(JSON.parse(JSON.stringify(S))); eq(JSON.stringify(g.map),JSON.stringify(S.map),'round trip');
   const bad=JSON.parse(JSON.stringify(S)); bad.map={pos:'zz',st:99,seen:{zz:1,g3:1},sites:{gy0:{rest:'x'},nope:{rest:5},bf0:{fresh:1}},steps:-4,bodies:[{c:{name:'<b>x</b>',base:'Tunnel Rat',lvl:'q',role:'king',rankI:99},s:'gy0'},{c:{name:1},s:'gy0'},{c:{name:'a',base:'b'},s:'zz'},5]};
-  const m=normalizeSave(bad).map; eq(m.pos,'T'); ok(m.st>=0&&m.st<MAP_STEP); eq(JSON.stringify(m.seen),'{"g3":true}'); ok(!m.sites.gy0&&!m.sites.nope&&m.sites.bf0.fresh); eq(m.steps,0);
+  const m=normalizeSave(bad).map; eq(m.pos,'T'); ok(m.st>=0&&m.st<=MAP_STEP+3,'clamped to the longest day (weather and roads add steps)'); eq(JSON.stringify(m.seen),'{"g3":true}'); ok(!m.sites.gy0&&!m.sites.nope&&m.sites.bf0.fresh); eq(m.steps,0);
   eq(m.bodies.length,1); ok(!/</.test(m.bodies[0].c.name),'name cleaned'); eq(m.bodies[0].c.lvl,1); eq(m.bodies[0].c.role,'striker'); ok(m.bodies[0].c.rankI<RANKS.length);
   const old=JSON.parse(JSON.stringify(S)); delete old.map; ok(!('map' in normalizeSave(old))||normalizeSave(old).map,'an old save loads');
 });

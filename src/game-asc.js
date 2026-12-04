@@ -43,7 +43,7 @@ function ascOffer(){   // three rules not yet chosen (four when two are picked),
 function ascStart(keep,rule,carry){   // startNGP, before newGame: the chosen rules join the ones the valley remembers; the carries are packed
   const R=ascRules().slice(), off=ascOffer(), want=(Array.isArray(rule)?rule:rule?[rule]:[]).filter((k,i,a)=>off.includes(k)&&a.indexOf(k)===i).slice(0,ascPicks());
   R.push(...want);
-  keep.asc={rules:R,rwP:S.asc&&S.asc.rw?S.asc.rw.g:null,kp:0};
+  keep.asc=Object.assign({rules:R},S.asc&&S.asc.rw&&Number.isInteger(S.asc.rw.g)?{rwP:S.asc.rw.g}:{},{kp:0});   /* no rwP key when there was no rewritten gate: a save drops a null (the fuzz's save/load check, R41) */
   keep.carryPack=carryPack(carry); return keep;
 }
 function ascBegin(){   // after newGame in startNGP
