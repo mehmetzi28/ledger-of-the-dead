@@ -39,7 +39,7 @@ const CR_BAND={
   thieves:{name:'The rival\'s thieves',pow:.95,who:[['Body-thief','Ash Revenant','striker'],['Body-thief','Ash Revenant','striker'],['Cutthroat','Crownless Duelist','striker',1]]},
   delvers:{name:'Delver heroes',  pow:1.35,who:[['Paladin','Throne Guard','vanguard'],['Ranger','Fruit Reaver','striker'],['Priest','Pallbearer','mender'],['Rogue','Crownless Duelist','striker',1]]}
 };
-let CR_POW=1.2;   /* let: R39's tuning probe sets it */   /* R39 (2026-12-04): with the posts' initiative, 12-bot probes repelled 85% and 88% of raids at 1.2. R31 (2026-12-03): every band's strength, on top of its own pow. The full bot repelled 87-88% of raids at 1, 86% at 1.15 and 1.35, 79-81% at 1.7 (the spec aims at 80-85%) */
+let CR_POW=1.3;   /* let: R39's tuning probe sets it */   /* R41 (2026-12-04): 1.2->1.3, repelled 86/90% -> 84-86% (full, 40 bots, both seeds). R39 (2026-12-04): with the posts' initiative, 12-bot probes repelled 85% and 88% of raids at 1.2. R31 (2026-12-03): every band's strength, on top of its own pow. The full bot repelled 87-88% of raids at 1, 86% at 1.15 and 1.35, 79-81% at 1.7 (the spec aims at 80-85%) */
 const CR_DELVERS=['Ser Aldous Vane','Mira of the Long Road','Brother Tamsin','Quick Hal','Dame Elsbet','Corwin Ashgrove','Sister Maud','Jory Lightfingers','Ser Edric the Bold','Wren of Greyhollow','Father Odo','Nell Two-Knives'];
 const cryptOpen=()=>CRYPT_ON&&!!S&&townOpen()&&bl('crypt')>=1;
 const crSt=()=>{ if(!S.crypt) S.crypt={rooms:[{t:'treasure',tr:[]}],share:.1,next:S.day+CR_GAP[1]}; return S.crypt; };

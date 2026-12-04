@@ -324,6 +324,15 @@ each Phase 6 round (the script is in the R32 spec's appendix).
   module's own hooks. R35 gives it six readers.
 - A crypt post can't earn kills (`mKill` checks `S.army`), so the crypt also never feeds name lines. R35 fixes it.
 
+### Re-count after Phase 6 (R41, 2026-12-04)
+
+The same script on main after R40 (#86): 55 game modules. The old islands are read by more systems now: the Pit, the
+crypt, apprentices, nemeses, expeditions and the garden by 4 or more each; bloodlines (`game-lines`) by 3 (dead,
+pantheon, story) and the rival's war by 4. Read by fewer than 3: `game-dead` (0), `game-lost` (1, runs), `game-cuts` (1,
+exp), `game-pacing` (1, player), `game-board` (2), `game-fights` (2): all of them are link modules from Phase 6 that
+read many systems and hook into the core, so nothing needs to read them back. The pair count fell from 335 to **312 of
+465** pairs at zero. Target met for the systems; the link modules are the expected exceptions.
+
 ### New gaps (G40-G50): connections and polish
 
 - **G40. Spokes that don't touch.** The Pit, the crypt, apprentices, the garden, bloodlines and nemeses never read each
