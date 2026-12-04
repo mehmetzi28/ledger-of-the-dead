@@ -80,7 +80,7 @@ test('Titles: six rarities; rarer ones give bigger bonuses, and Epic and rarer s
   TITLES.forEach(t=>ok(TITLE_RARITY[t.id]!=null,t.id+' has a rarity')); for(let r=0;r<6;r++) ok(TITLES.some(t=>t.r===r),TIERS[r]+' titles exist');
   eq(TITLE.t100.r,4); eq(TITLE.tw200.r,5); eq(TITLE.g0.r,0); ok(TITLE.tw200.b.dmgp>=24,'unique: x3');
   ui.tab='titles'; let h=renderAll('titles'); ok(!h.includes('Lord of the Abyss')&&!h.includes(TITLE.tw200.req),'hidden'); ok(/A hidden unique title/.test(h)); ok(h.includes('Ratcatcher'),'common ones show');
-  checkTitles(); S.ti.got.tw200=1; h=renderAll('earned'); ok(h.includes('Lord of the Abyss'),'revealed once earned'); ok(/t-rar t5">Unique/.test(h));
+  checkTitles(); S.ti.got.tw200=1; ACTIONS.ttfam(famOf(TITLE.tw200)); h=renderAll('earned');   /* R40: its family open */ ok(h.includes('Lord of the Abyss'),'revealed once earned'); ok(/t-rar t5">Unique/.test(h));
 });
 const earnN=n=>{ S.ti=S.ti||{}; S.ti.got={}; TITLES.slice(0,n).forEach(t=>S.ti.got[t.id]=1); S.ti.sel=null; };
 test('Titles collection: +1% gold from kills per 10 titles earned, capped at +10%, and nothing else',()=>{

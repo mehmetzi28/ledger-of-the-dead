@@ -22,7 +22,7 @@ const gateMob=k=>{ for(const D of DUNGEONS.slice(0,GATE_N)){ const m=D.mobs.find
 function arcOpen(n,r){   // a chapter opens: the day, a passage and the rival's line
   const a=arc(); if(a.ch>=n) return false; a.ch=n; a.op[n]=S.day; tally('arcCh'+n);
   if(n===2) a.sw=T_('siegeWins'); if(n===3) a.rs=1; if(n===4) a.gu=S.day+ARC_GATE_DAYS; if(n===5) a.rd=S.day+1;
-  const m='The rival\'s war, chapter '+n+': '+ARC_CH[n]+'. '+(n===2?'Before a challenge you may now stake a Reserve minion against one of their stolen bodies (the Gates tab).':n===3?'Their next siege is coming, and the rival walks with it.':n===4?'The Rival\'s Ledger, a gate built from the dead they stole, is open on the Gates tab for '+ARC_GATE_DAYS+' days.':n===5?'Their gate has fallen. From tomorrow '+rv().name+' waits for the last duel (the Gates tab).':'');
+  const m='The rival\'s war, chapter '+n+': '+ARC_CH[n]+'. '+(n===2?'Before a challenge you may now stake a Reserve minion against one of their stolen bodies (the Gates page).':n===3?'Their next siege is coming, and the rival walks with it.':n===4?'The Rival\'s Ledger, a gate built from the dead they stole, is open on the Gates page for '+ARC_GATE_DAYS+' days.':n===5?'Their gate has fallen. From tomorrow '+rv().name+' waits for the last duel (the Gates page).':'');
   if(r&&r.events) r.events.push({m,c:'bad'}); else notify(m,'bad'); const v=arcVoice(n); if(v){ if(r&&r.events) r.events.push({m:v,c:'bad'}); else notify(v,'bad'); }
   unlockStory('rarc'+n,r&&r.events?r:null); return true;
 }
@@ -32,7 +32,7 @@ function arcTick(r){   // dawn, after a challenge and after a siege: the next ch
   if(a.ch<2&&a.f>=ARC_FIGHTS) arcOpen(2,r);
   if(a.ch===2&&S.day>=(a.op[2]||0)+ARC_SIEGE_DAYS&&T_('siegeWins')>a.sw&&siegeOpen()) arcOpen(3,r);
   if(a.ch===3&&a.rs>=2) arcOpen(4,r);
-  if(a.ch===4){ if(a.gu&&S.day>=a.gu){ a.gu=0; a.gr=S.day+ARC_GATE_WAIT; notify('The Rival\'s Ledger closes. '+g.name+' will open it again in '+ARC_GATE_WAIT+' days.','bad'); } else if(!a.gu&&a.gr&&S.day>=a.gr){ a.gr=0; a.gu=S.day+ARC_GATE_DAYS; notify('The Rival\'s Ledger opens again on the Gates tab for '+ARC_GATE_DAYS+' days.','bad'); } }
+  if(a.ch===4){ if(a.gu&&S.day>=a.gu){ a.gu=0; a.gr=S.day+ARC_GATE_WAIT; notify('The Rival\'s Ledger closes. '+g.name+' will open it again in '+ARC_GATE_WAIT+' days.','bad'); } else if(!a.gu&&a.gr&&S.day>=a.gr){ a.gr=0; a.gu=S.day+ARC_GATE_DAYS; notify('The Rival\'s Ledger opens again on the Gates page for '+ARC_GATE_DAYS+' days.','bad'); } }
   if(a.ch===3&&a.rs===1&&siegeWarned()&&a.rw!==sg().next){ a.rw=sg().next; notify(g.name+' has paid the living. Their siege comes with the rival and their stolen dead in the Captain\'s place.','bad'); }
 }
 // ----- Wagers (chapter 2+)
@@ -98,7 +98,7 @@ function arcTrackHTML(){   // the Rival's page: the five chapters, the one you a
    +(a.ch===3?'<p class="u-sub">'+(a.rs===1?'Their siege is coming: the rival and their stolen dead hold the last wave.':a.rs===2?'You broke their siege. The rival is gathering what dead they have left.':'Their siege burned your walls. The rival is gathering their dead.')+'</p>':'')
    +(a.ww||a.wl?'<p class="u-sub">Wagers: '+a.ww+' won, '+a.wl+' lost.</p>':'');
 }
-function wagerHTML(){   // the Gates tab, under the rival's warning: stake a Reserve minion
+function wagerHTML(){   // the Gates page, under the rival's warning: stake a Reserve minion
   if(!wagerOpen()) return ''; const a=arc(), g=rv();
   if(wagerLive()){ const m=wagerMine(), b=wagerTheirs(); return '<div class="rival-line wager"><b>Wager:</b> your '+m.nick+' ('+RANKS[m.rankI]+') against their '+b.name+' ('+RANKS[b.rankI]+(b.elite?', elite':'')+'). Win and it joins you Reclaimed; lose and '+m.nick+' joins their book. <button class="btn small" data-a="wager" data-k="none">Withdraw</button></div>'; }
   const ok=(S.reserve||[]).filter(canStake);
@@ -152,7 +152,7 @@ function reckLastPage(e){   // checkPhase: The Last Page, they burn their own fo
   const h=Math.round(e.maxHp*ARC_LAST_HEAL*burn.length); e.hp=Math.min(e.maxHp,e.hp+h); log('The Last Page: '+e.name+' burns '+burn.length+' of their own dead and heals '+h+'.','bad');
 }
 function reckDown(e,r){ arc().pick=1; tally('reckWins'); r.reckWon=1; moment(e.name+' kneels','gold'); log(e.name+' kneels in the torn pages. Their fate is yours to write.','story'); }
-function reckCleared(r){ r.cleared=true; r.events.push({m:rv().name+' kneels. Choose their fate on the Gates tab: end them, or spare them.',c:'ok'}); return Math.round(RK[r.di].clear); }
+function reckCleared(r){ r.cleared=true; r.events.push({m:rv().name+' kneels. Choose their fate on the Gates page: end them, or spare them.',c:'ok'}); return Math.round(RK[r.di].clear); }
 function reckLost(r){   // fell or fled with the rival standing: one more body, and the duel again in a week
   const a=arc(), g=rv(); a.rd=S.day+ARC_DUEL_WAIT; tally('reckLosses'); const m=(S.reserve||[]).filter(x=>!x.lk&&!x.boss&&!x.tw&&!x.cons&&gateMob(x.kind||x.name)).sort((x,y)=>x.lvl-y.lvl)[0];
   notify(g.name+' stands over you in the torn pages.'+(m?' They take '+m.nick+' from your Reserve.':'')+' They will wait for you again in '+ARC_DUEL_WAIT+' days.','bad'); if(m) minionBody(m);
@@ -165,7 +165,7 @@ function arcEnd(k){   // after the duel: 'end' or 'spare'
   if(k==='end'){ a.end='ended'; tally('rivalEnded'); const got=RIVAL_UQ.filter(id=>addItem(id,null)).map(id=>ITEM[id].name), back=g.stash.map(b=>bodyMinion(b).m.nick); g.stash=[];
     notify('You end '+g.name+'. Their ledger is yours: '+got.join(', ')+'.'+(back.length?' '+back.length+' stolen bodies come home Reclaimed.':''),'ok'); unlockStory('rend'); g.succ=succNew(S.day);   /* someone will pick up the pages (game-after.js) */ }
   else { a.end='spared'; tally('rivalSpared'); S.ally=allyFix({name:g.name,ngp:S.ngp||0,week:0,aid:-1,stash:g.stash.slice()}); g.stash=[];
-    notify('You spare '+g.name+'. They close their ledger and kneel. '+(allyNow()?'From today they stand with you: a weekly body trade on the Gates tab, and the first wave of a siege once a cycle.':'In the next cycle they will stand with you.'),'ok'); unlockStory('rspare'); if(allyNow()) unlockStory('rally'); }
+    notify('You spare '+g.name+'. They close their ledger and kneel. '+(allyNow()?'From today they stand with you: a weekly body trade on the Gates page, and the first wave of a siege once a cycle.':'In the next cycle they will stand with you.'),'ok'); unlockStory('rspare'); if(allyNow()) unlockStory('rally'); }
   checkTitles(); return true;
 }
 // ----- The ally (New Game+ after sparing): a weekly body trade, and the first siege of each cycle's first wave
@@ -190,7 +190,7 @@ const rivalBook=()=>usetCount(USET.length-1)>=3;   // extraMul: Reclaimed minion
 const quillK=(r,n)=>n&&hasFlag('quill')&&r.qr!==r.room?(r.qr=r.room,2):1;
 function secondHand(m,r){ if(!hasFlag('secondhand')||r.shU) return false; r.shU=1; tally('secondHand'); r.events.push({m:'Second Hand: '+m.nick+' is stolen back from the dark.',c:'ok'}); return true; }
 const twoBooks=()=>hasFlag('twobooks')?Math.min(TWO_BOOKS_MAX,T_('reclaimed')):0;
-// ----- UI for chapters 4-5, the endings and the ally (the Gates tab)
+// ----- UI for chapters 4-5, the endings and the ally (the Gates page)
 function arcGateHTML(){
   if(!S||S.mode!=='town'||!S.rival||!rivalArcOn()) return ''; const a=arc(), g=rv(); let h='';
   if(rgOpen()) h+='<div class="rival-line arc"><b>The Rival\'s Ledger</b> is open for '+(a.gu-S.day)+' more day'+(a.gu-S.day===1?'':'s')+': four rooms of the dead '+g.name+' took, '+(g.stash||[]).length+' of them yours once. Stolen bodies killed there rise '+ARC_RECL_RAISE+'% easier. <button class="btn small primary" data-a="rgate"'+(S.watches>0?'':' disabled')+'>Enter (1 watch)</button></div>';

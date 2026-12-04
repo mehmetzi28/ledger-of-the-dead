@@ -43,7 +43,7 @@ const lnClear=()=>{ if(S&&S.army) S.army=S.army.filter(m=>!m.ln); };   // roomWo
 // ----- titles: a fight of LONG_HAUL turns won; a path at five skills of rank 3
 const fiveByFive=()=>Object.keys(PATHS).some(p=>PATHS[p].skills.length>=5&&PATHS[p].skills.every(id=>sk(id)>=SK_MAX));
 // ===== R11 PR B: signature actives and skill runes =====
-// From level SGN_LV the path with the most skill points (ties as capstones: the path chosen on the Skills tab) offers its
+// From level SGN_LV the path with the most skill points (ties as capstones: the path chosen on the Skills page) offers its
 // signature: one active, SGN_COST mana, once per room, and it does not use your turn (like a Rally). Forget the skills and lean another way to change it.
 const SGN={
   bone:{name:'Ossuary Gate',desc:()=>'Every minion gains a ward of '+capPct(SGN_WARD)+' of its max HP.'},

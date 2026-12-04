@@ -13,7 +13,7 @@ module.exports=function loadGame(extraFiles){
     requestAnimationFrame:()=>0, matchMedia:()=>({matches:true}), innerWidth:1200, innerHeight:800, devicePixelRatio:1,
     addEventListener:(t,f)=>{ (listeners['w:'+t]=listeners['w:'+t]||[]).push(f); },   // window listeners, kept apart from document ones
     document:{
-      body:{classList:{toggle:(c,v)=>{ (v===undefined?!classes.has(c):v)?classes.add(c):classes.delete(c); }, contains:c=>classes.has(c), add:c=>classes.add(c), remove:c=>classes.delete(c)}},
+      body:{classList:{toggle:(c,v)=>{ (v===undefined?!classes.has(c):v)?classes.add(c):classes.delete(c); }, contains:c=>classes.has(c), add:c=>classes.add(c), remove:c=>classes.delete(c)}, insertAdjacentHTML:()=>{}},   // R40: the glyph sprite goes in here in a browser
       activeElement:null,
       getElementById:id=>id==='app'?app:id==='embers'?{}:null,
       addEventListener:(t,f)=>{ (listeners[t]=listeners[t]||[]).push(f); },

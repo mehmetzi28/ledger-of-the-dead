@@ -71,7 +71,7 @@ test('Valley: the view draws the map, the card and the list; the Gates list stil
   ok(/data-a="cxgo" data-k="valley"/.test(h),'the "?" opens the Codex'); ok(/Watches /.test(h)&&/You stand at/.test(h),'the plan');
   ACTIONS.vnode('gy0'); eq(ui.vsel,'gy0'); h=renderAll('site card'); ok(/data-a="vsite" data-k="gy0"/.test(h),'Dig'); ACTIONS.vsite('gy0'); ok(S.map.bodies.length>0);
   ACTIONS.vnode('zz'); eq(ui.vsel,'gy0','a bad node is ignored');
-  ui.gsub='open'; h=renderAll('list'); ok(/data-a="enter" data-k="0"/.test(h),'the list view enters gates');
+  ui.tab='gates'; ui.gsub='open'; h=renderAll('list'); ok(/data-a="enter" data-k="0"/.test(h),'the list view enters gates');
   ok(CODEX.some(c=>c[0]==='valley')); const cx=cxValleyHTML(); ok(cx.includes('Every '+MAP_STEP+' steps')&&cx.includes(MAP_GY_REST+' days'),'from the constants');
   ok(TIPS.some(t=>t.id==='valley')&&tipKind(TIPS.find(t=>t.id==='valley'))==='sys');
 });

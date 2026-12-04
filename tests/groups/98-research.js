@@ -38,7 +38,7 @@ test('Each node does what it says',()=>{
 test('New Game+ keeps research and points; the save cleans it; the page, the Codex and Turkish',()=>{
   fresh(20); S.rp=7; S.research={clean:1,bogus:1}; const j=normalizeSave(JSON.parse(JSON.stringify(S))); eq(Object.keys(j.research).join(),'clean'); eq(j.rp,7); const g={rp:-3,research:{}}; rsFix(g); ok(!('rp' in g)&&!('research' in g));
   S.research={clean:1}; const keep={}; rsKeep(keep); eq(keep.rp,7); eq(keep.research.clean,1);
-  S.mode='town'; S.build=Object.assign({},S.build,{library:1}); S.watches=1; ui.tab='skills'; const h=renderAll('rs'); ok(h.includes('Research')&&h.includes('data-a="rslearn"')&&h.includes('data-a="rsstudy"')&&h.includes('Clean Cuts')&&h.includes('Ties'),'the page');
+  S.mode='town'; S.build=Object.assign({},S.build,{library:1}); S.watches=1; ui.tab='library'; const h=renderAll('rs'); ok(h.includes('Research')&&h.includes('data-a="rslearn"')&&h.includes('data-a="rsstudy"')&&h.includes('Clean Cuts')&&h.includes('Ties'),'the page');
   const c=cdx('research'); ok(c.includes('Anatomy')&&c.includes('Undying Legion')&&c.includes('Research points'),'codex');
   for(const x of ['Research','Anatomy','Clean Cuts','The Perfect Dead','+3% raise chance on every body.','Ties Raising and Corpse conditions.','Research · 10','Needs 2 nodes of tier 1 in Anatomy.','Study at the Library (a watch, +3 points)','The Whole Book','Research every node of the tree.','7 points · 1/32 nodes']) ok(tr(x)!==x,'Turkish: '+x);
   invariants('rs ui');

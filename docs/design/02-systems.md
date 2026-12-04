@@ -1013,8 +1013,17 @@ the Hunger (2.7).
   its own seeded dice (never the game's). No audio files.
 - **Title screen and epilogues** (R17 PR B): the drowned chapel at night with the Ledger on its lectern; its pages go on,
   open a slot or begin a new book (Settings can turn it off). Each ending's last page is painted (`scEpilogue`).
-- **Tabs**: Gates (with Tower, Rift, Trial and War table views), Army, Gear, Market, Skills, Town, Codex, the Ledger
-  (Bestiary, Titles, Lore, Records, History, Memorial), Help, Settings. Keyboard shortcuts for every action (`?` lists them).
+- **Five homes** (R40 PR A, `HOMES` in ui-screens.js): the Valley (Gates, Map, Tower, Rift, Trials, War table), the Army
+  (Army, Charms, Flesh Pit, Workshop, Garden), the Necropolis (Buildings, Market, Black market, the Pit, the crypt, Library
+  with research, Temple), the Hero (Skills, Gear, Heartforge, Brewing, Scars, Purse) and the Ledger (Story, Memorial,
+  Collection, Records with How I play, History, Bestiary, Codex, How to play). Keys 1-5 pick a home, Shift+1-9 a page; a
+  home remembers its last page; closed pages are hidden. Every old link (`data-a="tab"`, `gsub`) still lands. Each home's
+  panels live in its own file (`ui-valley.js`, `ui-army.js`, `ui-town.js`, `ui-hero.js`, `ui-ledger.js`); `ui-codex.js`
+  holds only the Codex, and the build fails on a function defined twice. Settings is the gear button.
+- **One vocabulary** (R40, `TERMS` in game-data.js): the Reserve (never "bench"), the War table (the building too, never
+  "War Room"), the Necropolis, and the pages by their names ("the Gear page", never "the Gear tab"). The glossary test
+  scans every page, the Codex, tips, titles, buildings and the road ahead for the wrong forms. Keyboard shortcuts for
+  every action (`?` lists them).
 - **Language**: English in the page, Turkish laid over it after each render (`tr.js`, ~2,450 lines of `TR_DICT` and
   `TR_RX`). Every new string needs a Turkish entry.
 - **Display settings**: text size (90% to 130% in five steps, R18), reduced motion, high contrast, light effects (per
@@ -1024,7 +1033,9 @@ the Hunger (2.7).
   the battle log cut to its newest three lines with a toggle, and a tap on anything with a tooltip opens it in a sheet at
   the bottom of the screen. `tools/mobile-check.js` (Playwright, run by hand) checks every tab, a fight and the raise
   screen at 360 px for anything wider than the screen.
-- **Late saves** (R18): the bag shows 60 pieces at a time (Show more); off-screen item and minion cards skip layout
+- **Late saves** (R18, R40): the bag shows 30 pieces at a time (Show more) with a slot filter the browser remembers
+  (`VIEW.bag`); the bestiary opens one gate at a time and the Collection one title family under All; stat glyphs are drawn
+  once in a hidden sprite (`SG_SPRITE`) and used by reference; off-screen item and minion cards skip layout
   (`content-visibility`); Turkish text is worked out once per string (`TR_MEMO`). The save's size shows in Settings, and a
   save past 4 MB, or a write the browser refused, warns on every screen.
 

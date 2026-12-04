@@ -210,3 +210,26 @@ move.
 
 - **PR A**: the five homes, moving panels, the code split, the glossary and its test, the heavy pages.
 - **PR B**: the town map, the Codex by question, the hunt tool and its fixture saves.
+
+## As built, PR A
+
+- **Five homes** (`HOMES`, `HOME_PANEL`, `tabGo` in ui-screens.js) as section 2, with these differences: the Valley has
+  no Abbey page (the abbey is a gate on the Gates page); the Army has no Reserve, Shaping or Story pages of its own (the
+  Reserve sits beside the army as before, and Shaping and a minion's story are on the minion card); the Board stays in the
+  rail; the Hero has no Stats, Runes or Form pages (stats are the rail's Status, runes sit under each skill, the form
+  under the phylactery in the Status panel); the Ledger has no Pages or Why I lost pages (the torn pages are in the
+  Story, the death ledger in Records). Every page id is a `ui.tab` value, so old links land; `play` opens Records,
+  `ledger` the Ledger's last page. Keys 1-5 and Shift+1-9.
+- **Moved panels**: the Flesh Pit out of the building list, the Workshop bench, the garden, apprentices and research,
+  the Temple's Pantheon, brewing, the Heartforge and the black market to their own pages; each old card keeps a link.
+- **Code split**: `ui-valley.js`, `ui-army.js`, `ui-town.js`, `ui-hero.js`, `ui-ledger.js` take their homes' panels;
+  `ui-codex.js` holds only the Codex; `tools/build.js` fails on a function defined twice.
+- **Glossary** (`TERMS`): "bench" and "War Room" are gone from player text (the War Room building is the War table), and
+  the pages are named as pages. The Turkish follows ("sayfa", "Savaş masası", "Nekropol").
+- **Heavy pages** (richState in `tools/perf.js`): the bestiary 281 to 107 KB (one gate open at a time), the Collection
+  171 to 63 KB and 11 to 3 ms (one family open under All), the Gear page 422 to 247 KB. Its target was not met at 40 a
+  page (184-206 KB for the bag alone), so the bag pages at **30** with a slot filter, and the stat glyphs became a
+  sprite (a card's glyph paths were a third of it). The item icons can't share a sprite: their materials and ranks are
+  styled through their parents.
+- Tests: `tests/groups/98-ui-shape.js` (5: homes and two clicks, closed pages and old links, keys, the glossary, heavy
+  pages); `tools/mobile-check.js` walks every page at 360 px. 1205 in all. The bots match R39 exactly (4 bots, seed 7700: the same report line for line).

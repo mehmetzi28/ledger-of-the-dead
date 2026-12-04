@@ -6,7 +6,7 @@ function capRows(p){
   const on=capsOn();
   return [1,2].map(i=>{ const id=p+i, C=CAPS[id]; return '<div class="u-sub'+(on.includes(id)?' ok':'')+'"><b>'+C.name+'</b> <span class="u-tag'+(on.includes(id)?' ok':'')+'">'+(on.includes(id)?'Active':'Level '+(i===1?CAP_LV1:CAP_LV2))+'</span> '+C.desc()+'</div>'; }).join('');
 }
-function capHTML(){   // on the Skills tab
+function capHTML(){   // on the Skills page
   const P=S.player, cur=capPath(), tied=capTied();
   let h='<p class="group-h">Mastery paths'+(P.lvl<CAP_LV1?' &middot; capstones open at level '+CAP_LV1:'')+'</p>'
    +'<p class="q-note" title="Every skill belongs to a path. At level '+CAP_LV1+' the path with the most skill points (at least '+CAP_MIN+') grants its first capstone, and at level '+CAP_LV2+' its second. Forgetting skills recounts them.">Most points (min '+CAP_MIN+') wins &middot; capstones at Lv '+CAP_LV1+' and '+CAP_LV2+'</p><div class="items">';
@@ -32,7 +32,7 @@ function pactChipsHTML(){   // on the Status panel
 function cxCapHTML(){
   const on=capsOn(), cur=capPath();
   let h=cxP('Every skill belongs to one of four paths: Bone, Blood, Frost and Rot. From level '+CAP_LV1+' the path with the most skill points spent (at least '+CAP_MIN+') grants its first capstone; from level '+CAP_LV2+' it grants its second as well. Only one path pays out at a time.')
-   +cxP('Ties go to the path you follow on the Skills tab, or else the first in this list. Forgetting your skills in town recounts the paths at once.');
+   +cxP('Ties go to the path you follow on the Skills page, or else the first in this list. Forgetting your skills in town recounts the paths at once.');
   for(const p in PATHS) h+=cxList([cxRow(PATHS[p].name+' path',PATHS[p].skills.map(id=>SKILL[id].name).join(', '),ptsTxt(pathPts(p)))]
     .concat([1,2].map(i=>{ const id=p+i, C=CAPS[id]; return cxRow(C.name,C.desc(),on.includes(id)?'Active':'Level '+(i===1?CAP_LV1:CAP_LV2)); })));
   return h+cxP(cur?'You follow the '+PATHS[cur].name+' path.':'No path grants a capstone yet.');

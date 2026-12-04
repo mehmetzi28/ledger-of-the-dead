@@ -56,7 +56,7 @@ test('Faith: an oath from level 8, one god at a time; devotion ranks open boons 
   ok(swear('dis')); S.faith.dev=4*DEV_STEP; eq(faithB('dmgp'),20); eq(faithB('hpp'),-10); eq(faithB('goldp'),15); P.hp=Math.min(P.hp,pMax()); invariants('faith');
 });
 test('Faith: the Pantheon on the Town tab, five gods with vows and boons; saves keep only a real oath and old oaths convert',()=>{
-  setLvl(8); S.ti=Object.assign(S.ti||{},{clr:{0:1,1:1,2:1}}); ui.tab='town'; let h=renderAll('shrine'); ok(/The Pantheon/.test(h)); GODS.forEach(k=>ok(new RegExp('data-a="swear" data-k="'+k+'"').test(h),k)); ok(h.includes(FAITH.ulm.vow));
+  setLvl(8); S.ti=Object.assign(S.ti||{},{clr:{0:1,1:1,2:1}}); ui.tab='pantheon'; let h=renderAll('shrine'); ok(/The Pantheon/.test(h)); GODS.forEach(k=>ok(new RegExp('data-a="swear" data-k="'+k+'"').test(h),k)); ok(h.includes(FAITH.ulm.vow));
   ACTIONS.swear('dis'); eq(faithOf(),null,'asks first'); ACTIONS.swear('dis'); eq(faithOf(),'dis'); h=renderAll('sworn'); ok(/The Profane/.test(h)&&/rank 0\/5/.test(h)&&/faith-l dis/.test(h));
   eq(buffTxt({drp:-3}),'+3% Damage taken'); eq(buffTxt({drp:3}),'&minus;3% Damage taken'); ok(TIPS.find(t=>t.id==='faith').m.includes('Pantheon'),'tip names the Pantheon');
   const g=normalizeSave({v:2,player:{lvl:9},faith:{id:'nope',day:1}}); eq('faith' in g,false); eq(normalizeSave({v:2,player:{lvl:9},faith:{id:'hon',day:3}}).faith.id,'hon');

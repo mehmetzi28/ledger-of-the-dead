@@ -28,7 +28,7 @@ test('Black market: open every seventh day; each trade is exact and once a week'
   S.mode='town'; S.run=null; S.day=21; ok(!bmUsed('dust'),'a new week');
 });
 test('Trade: the board, the stall, the Codex and Turkish',()=>{
-  town(7); S.comm=null; ui.tab='gates'; let h=renderAll('board'); ok(/The market<\/span>/.test(h),'commissions on the Board'); ui.tab='market'; ui.mk='bm'; h=renderAll('bm'); ok(/data-a="bmt"/.test(h));
+  town(7); S.comm=null; ui.tab='gates'; let h=renderAll('board'); ok(/The market<\/span>/.test(h),'commissions on the Board'); ui.tab='bm'; h=renderAll('bm'); ok(/data-a="bmt"/.test(h));
   S.day=8; h=renderAll('shut'); ok(/The stall is shut/.test(h)&&/day 14/.test(h));
   const c=codexSection('trade'); ok(c.includes('Black market')&&c.includes('Commissions')); const s=codexSection('supplies'); ok(s.includes('Iron Draught')&&s.includes('Second Draft'));
   VIEW.lang='tr'; Object.values(BM_TRADES).forEach(T=>ok(trText(T.name)!==T.name,T.name)); commissions().forEach(x=>ok(trText(commTxt(x))!==commTxt(x),commTxt(x))); VIEW.lang='en';

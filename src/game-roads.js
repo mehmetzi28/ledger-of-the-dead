@@ -12,7 +12,7 @@
 //   the wolf den           beasts (Dire Wolf, Carrion Crows, Grave Bear): pelts; every DEN_PELTS of them make a charm
 // Road encounters: each step walked has ENC_CH (more at Terror) of one, held until dawn (S.map.enc): a patrol of the living (fight
 // or bribe), a wandering elite (fight), a corpse cart (bodies for gold), a pilgrim (spare: the town calms; or take the body).
-// Scouting: a step to look down a road at an unknown place next to a known one. The War Room at level 2 scouts one at dawn; the
+// Scouting: a step to look down a road at an unknown place next to a known one. The War table at level 2 scouts one at dawn; the
 // raven (the crossroads stranger, or the Library at level 3) scouts one too and shows where the nemeses walk.
 const SITE_REST={shrine:7,cross:3,hermit:7,mine:5,gallows:7,stones:7,ford:3,den:5};
 const SITE_KINDS=Object.keys(SITE_REST), SITE_FIGHT=['mine','den'];
@@ -76,7 +76,7 @@ function siteChoice(id,k,dry){   // the choice itself; dry: only say whether it 
   if(k==='bounty'){ if(crossOffer(id)!=='bounty') return null; const t=bountyKind(), g=BOUNTY_GOLD*priceK(); if(!t) return null; if(!dry){ S.trophies[t]-=BOUNTY_TRO; if(!S.trophies[t]) delete S.trophies[t]; S.gold+=g; tally('bountyCross'); } return 'A bounty-man pays '+g+' gold for '+BOUNTY_TRO+' trophies.'; }
   if(k==='raven'){ if(crossOffer(id)!=='stranger'||S.gold<RAVEN_GOLD) return null; if(!dry){ S.gold-=RAVEN_GOLD; mapSt().raven=1; tally('raven'); } return 'A stranger in grey sells you a raven. It will scout the roads at dawn and watch the nemeses for you.'; }
   if(k==='mapsell'){ if(crossOffer(id)!=='mapsell'||S.gold<MAPSELL_GOLD||!scoutable().length) return null; const L=scoutable().slice(0,2); if(!dry){ S.gold-=MAPSELL_GOLD; L.forEach(x=>{ mapSt().seen[x]=true; }); } return 'A map-seller marks '+L.map(nodeName).join(' and ')+' on your map.'; }
-  if(k==='page'){ const t=hermitKind(); if(!t||nextPage()<0) return null; if(!dry){ S.trophies[t]-=HERMIT_TRO; if(!S.trophies[t]) delete S.trophies[t]; const i=S.pages|0; S.pages=i+1; rsGain(RS_SRC.page,'a page'); tally('pages'); moment('Torn page '+(i+1)+'/'+LORE_PAGES.length,'gold'); return 'The hermit gives you a torn page of the Ledger ('+(i+1)+'/'+LORE_PAGES.length+'): "'+LORE_PAGES[i].t+'". Read it on the Lore page (Ledger tab).'; } return ''; }
+  if(k==='page'){ const t=hermitKind(); if(!t||nextPage()<0) return null; if(!dry){ S.trophies[t]-=HERMIT_TRO; if(!S.trophies[t]) delete S.trophies[t]; const i=S.pages|0; S.pages=i+1; rsGain(RS_SRC.page,'a page'); tally('pages'); moment('Torn page '+(i+1)+'/'+LORE_PAGES.length,'gold'); return 'The hermit gives you a torn page of the Ledger ('+(i+1)+'/'+LORE_PAGES.length+'): "'+LORE_PAGES[i].t+'". Read it on the Story page (the Ledger).'; } return ''; }
   if(k==='lesson'){ const t=hermitKind(), l=lessonKind(); if(!t||!l) return null; if(!dry){ S.trophies[t]-=HERMIT_TRO; if(!S.trophies[t]) delete S.trophies[t]; S.kills[l]=KNOW_AT; tally('lessons'); } return 'The hermit tells you all he knows of '+l+'. You have studied its kind.'; }
   if(k==='cut'){ const b=gallowsBody(id); if(!b) return null; if(!dry){ const m=b.m; mapBody({name:m[0],base:m[0],role:m[1],rankI:b.g,lvl:siteLvl(b.g),hf:m[2]||1,af:m[3]||1,boss:false,elite:false,old:1},id); } return 'You cut down the hanged '+b.m[0]+'. Its body waits to be raised before dawn.'; }
   if(k==='sing'){ if(!dry){ deedAt('map','sing'); if(f==='choir') deed('choir',DEV_SHRINE/DEED_K.choir); else dread(-GALLOWS_DREAD); favHook('shrine'); } return f==='choir'?'You sing for the hanged, and the Choir sings with you.':'You sing for the hanged. The living hear of it, and the town breathes easier.'; }
@@ -115,7 +115,7 @@ function svRoom(list,r,room){   // buildRoom for a site's fight
 function svCleared(r){   // the last room of a site's fight: what it pays
   r.cleared=true; const M=mapSt(); if(r.sv==='raid') return raidWon(r);
   if(r.sv==='mine'){ const o=1+(Math.random()<.5?1:0); M.ore=Math.min(ORE_HOLD,(M.ore|0)+o); tally('ore',o); favHook('mine'); r.events.push({m:'You carry '+o+' ore out of the mine ('+M.ore+' held). Each makes heart-forging '+Math.round(ORE_K*100)+'% cheaper.',c:'ok'}); }
-  else if(r.sv==='den'){ M.pelt=(M.pelt|0)+1; tally('denClears'); favHook('den'); if(M.pelt>=DEN_PELTS){ M.pelt-=DEN_PELTS; const b=pick(BEAST_NAMES); S.charms=Array.isArray(S.charms)?S.charms:[]; S.charms.push({k:KIT_OF[b],src:b}); tally('charms'); r.events.push({m:'The pelts are cured into a charm: '+charmName({k:KIT_OF[b]})+' (in the Army tab\'s pouch).',c:'ok'}); }
+  else if(r.sv==='den'){ M.pelt=(M.pelt|0)+1; tally('denClears'); favHook('den'); if(M.pelt>=DEN_PELTS){ M.pelt-=DEN_PELTS; const b=pick(BEAST_NAMES); S.charms=Array.isArray(S.charms)?S.charms:[]; S.charms.push({k:KIT_OF[b],src:b}); tally('charms'); r.events.push({m:'The pelts are cured into a charm: '+charmName({k:KIT_OF[b]})+' (in the Army page\'s pouch).',c:'ok'}); }
     else r.events.push({m:'You skin the den\'s beasts: '+M.pelt+'/'+DEN_PELTS+' pelts toward a charm.',c:'ok'}); }
   else if(r.sv==='escort') escortWon(r);
   else { tally('encWon'); r.events.push({m:'The road is clear again.',c:'ok'}); }
@@ -155,11 +155,11 @@ function scoutWhy(id){ if(!MAP_ON) return 'The map is off.'; if(S.mode!=='town')
 function scout(id){   // a step of walking to look down a road: the place is known (you stay where you stand)
   if(scoutWhy(id)) return false; const M=mapSt(); M.st=(M.st||0)+SCOUT_STEPS; M.steps=(M.steps||0)+SCOUT_STEPS; while(M.st>=MAP_STEP){ M.st-=MAP_STEP; S.watches--; tally('mapW'); }
   M.seen[id]=true; tally('scouted'); tally('mapSteps',SCOUT_STEPS); return true; }
-function roadsDawn(){   // closeDay: the War Room's scouts and the raven each look down one road
+function roadsDawn(){   // closeDay: the War table's scouts and the raven each look down one road
   if(!S.map||!MAP_ON) return; const M=S.map; M.seen=M.seen||{};
   if(!M.raven&&bl('library')>=3){ M.raven=1; notify('A raven has nested in the Library. It will scout the roads at dawn and watch the nemeses for you.','ok'); }
   const look=who=>{ const L=scoutable(); if(!L.length) return; const id=L[dayHash(S.day,MAP_IDS.length,who.length)%L.length]; M.seen[id]=true; tally('scouted'); notify(who+' found '+nodeName(id)+' on the Valley map.','info'); };
-  if(bl('war')>=2) look('The War Room\'s scouts'); if(M.raven) look('Your raven');
+  if(bl('war')>=2) look('The War table\'s scouts'); if(M.raven) look('Your raven');
 }
 // ----- what the map shows of the other systems: nemeses (with the raven), squads in the field, tonight's siege road
 const mapNems=()=>(S.nem||[]).filter(n=>DUNGEONS[n.g]&&(nemOut(n)||ravenOn())).map(n=>({n,at:nemNode(n)}));   // out walking: always seen (R34, game-spokes.js); at its gate: with the raven

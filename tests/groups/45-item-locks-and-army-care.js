@@ -31,7 +31,7 @@ test('Army: re-order by strength, role or level, and open a minion\'s details',(
 
 test('Army: its own tab is a command view: power, roles, filters, army beside the Reserve, quick equip, evolution and tonight\'s raids',()=>{
   setLvl(30); S.ti=Object.assign(S.ti||{},{clr:{0:1,1:1,2:1}}); S.mode='town'; const a=mkMinion({role:'mender',lvl:5}), b=mkMinion({role:'vanguard',lvl:20,armed:true,eq:{weapon:null,armor:null,relic:null}}), c=mkMinion({role:'striker',lvl:12});
-  let h=renderAll('gates'); ok(!/id="h-army"/.test(h),'no army under the gate list'); ok(/data-k="army" aria-keyshortcuts="5"[^>]*>Army &middot; 3/.test(h),'an Army tab, key 5');
+  let h=renderAll('gates'); ok(!/id="h-army"/.test(h),'no army under the gate list'); ok(/data-k="h-army" aria-keyshortcuts="2"[^>]*>The Army &middot; 3/.test(h),'R40: the Army home, key 2');
   ui.tab='gear'; ok(!/id="h-army"/.test(renderAll('gear')),'none on Gear'); ui.tab='town'; ok(!/id="h-army"/.test(renderAll('town')),'none on Town');
   ui.tab='army'; h=renderAll('army'); ok(/class="army-cols"/.test(h)&&/class="reserve"/.test(h),'army and Reserve side by side');
   ok(h.includes('<b class="num">'+Math.round(S.army.reduce((s,m)=>s+mPower(m),0)).toLocaleString()+'</b>'),'power, from mPower');
@@ -42,11 +42,11 @@ test('Army: its own tab is a command view: power, roles, filters, army beside th
   ACTIONS.asv('level'); h=renderAll('by level'); ok(h.indexOf('data-a="release" data-k="'+b.uid+'"')<h.indexOf('data-a="release" data-k="'+c.uid+'"')&&h.indexOf('data-a="release" data-k="'+c.uid+'"')<h.indexOf('data-a="release" data-k="'+a.uid+'"'),'shown by level');
   eq(S.army.map(m=>m.uid).join(),[a.uid,b.uid,c.uid].join(),'the view order leaves the army order alone'); ACTIONS.asv('nonsense'); eq(ui.asv,'');
   const it=give('0-wa'), atk=b.atk; ACTIONS.aqt(String(b.uid)); h=renderAll('quick equip'); const d=gearDelta(b,it);
-  ok(d.atk>0&&b.atk===atk&&!b.eq.weapon,'a dry run: nothing changes'); ok(h.includes('data-a="give" data-k="'+b.uid+'|'+it.u+'"')&&h.includes('aria-label="ATK"><svg viewBox="0 0 10 10" aria-hidden="true">'+SG_PATH.atk+'</svg></span>+'+d.atk),'what it would add, and Give');
+  ok(d.atk>0&&b.atk===atk&&!b.eq.weapon,'a dry run: nothing changes'); ok(h.includes('data-a="give" data-k="'+b.uid+'|'+it.u+'"')&&h.includes('aria-label="ATK"><svg viewBox="0 0 10 10" aria-hidden="true"><use href="#sgp-atk"/></svg></span>+'+d.atk),'what it would add, and Give');
   ACTIONS.give(b.uid+'|'+it.u); eq(b.atk,atk+d.atk,'the preview matched'); ACTIONS.aqt('p'); ok(/data-a="equip"/.test(renderAll('you'))||!S.inv.length);
   ok(/id="h-evo"/.test(h)&&h.includes('Greater at Lv 10'),'evolution progress');
   S.raidOrders=[{di:0,day:S.day,cu:b.uid,uids:[c.uid]}]; h=renderAll('raid'); ok(/Raid squads &middot; 1 tonight/.test(h)&&/leads 2 to the Rat Warren tonight/.test(h),'tonight\'s squad');
-  ACTIONS.war(); eq(ui.tab+'|'+ui.gsub,'gates|war'); h=renderAll('war'); ok(/id="h-army"/.test(h)&&/data-a="tab" data-k="army"/.test(h)&&!/data-a="release"/.test(h),'a compact read-only army beside the War table');
+  ACTIONS.war(); eq(ui.tab+'|'+ui.gsub,'war|war','R40: the Valley\'s War table page'); h=renderAll('war'); ok(/id="h-army"/.test(h)&&/data-a="tab" data-k="army"/.test(h)&&!/data-a="release"/.test(h),'a compact read-only army beside the War table');
   eq(trText('Damage per turn'),'Tur başına hasar'); eq(trText('Greater at Lv 10'),'Büyük: Sv 10'); eq(trText('Quick equip'),'Hızlı kuşan'); eq(trText('Raid squads'),'Akın bölükleri');
 });
 })();

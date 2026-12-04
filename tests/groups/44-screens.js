@@ -3,7 +3,7 @@
 const {test,ok,eq,near,finite,fmt,BAD_TEXT,cleanHTML,mulberry32,seed,fix,seq,H,fresh,setLvl,foe,arena,mkMinion,corpse,raiseScene,wear,give,canon,firstDiff,renderAll,TABS,richState,invariants,NODE,bossFight,earn,eventScene,cursedRun,wonRoom,master,board,cdx}=window.LOTD_T;
 test('Screens: the Ledger tab holds the Codex, Bestiary, History and How to play, and remembers the last page',()=>{
   ui.tab='gates'; let h=renderAll('tabs'); ok(!/data-k="bes"/.test(h)&&!/data-k="hist"/.test(h),'old tabs folded in');
-  ACTIONS.tab('ledger'); eq(ui.tab,'codex','opens on the Codex'); h=renderAll('ledger'); ok(/data-k="ledger" aria-keyshortcuts="[0-9]" aria-selected="true"/.test(h)); LEDGER.forEach(x=>ok(new RegExp('data-a="tab" data-k="'+x[0]+'"').test(h),x[0]));
+  ACTIONS.tab('ledger'); eq(ui.tab,'codex','opens on the Codex'); h=renderAll('ledger'); ok(/data-k="h-ledger" aria-keyshortcuts="[0-9]" aria-selected="true"/.test(h)); LEDGER.forEach(x=>ok(new RegExp('data-a="tab" data-k="'+x[0]+'"').test(h),x[0]));
   ACTIONS.tab('hist'); renderAll('hist'); ACTIONS.tab('gates'); ACTIONS.tab('ledger'); eq(ui.tab,'hist','back to the last page');
 });
 test('Screens: the Market is split into Buy, Forge, Altar and bag, and Sell',()=>{
@@ -27,7 +27,7 @@ test('Screens: the army list has a Compact view, one row per minion with the sam
   let h=armyHTML(); eq(VIEW.army,'grid','portraits by default'); ok(/class="minion"/.test(h)&&!/class="mrow"/.test(h)&&!/class="mport/.test(h),'cards outside the Army tab'); ok(/data-k="army\|compact" aria-pressed="false"/.test(h));
   ACTIONS.view('army|compact'); eq(VIEW.army,'compact'); eq(JSON.parse(localStorage.getItem('lotd-view')).army,'compact','saved');
   h=armyHTML(); eq((h.match(/class="mrow"/g)||[]).length,3,'one row each'); ok(!/class="minion"/.test(h)); eq((h.match(/data-a="release"/g)||[]).length,3); eq((h.match(/data-a="mdet"/g)||[]).length,3); eq((h.match(/data-a="renameo"/g)||[]).length,3);
-  ok(/class="mr-hp low"/.test(h),'low HP marked'); ok(h.includes('Lv '+c.lvl+' &middot; ')&&h.includes('aria-label="ATK"><svg viewBox="0 0 10 10" aria-hidden="true">'+SG_PATH.atk+'</svg></span>'+c.atk),'level and attack: the attack glyph, labelled ATK, then the number'); ok(!/data-a="(fuse|releaseall|bulk)/.test(h),'no bulk action');
+  ok(/class="mr-hp low"/.test(h),'low HP marked'); ok(h.includes('Lv '+c.lvl+' &middot; ')&&h.includes('aria-label="ATK"><svg viewBox="0 0 10 10" aria-hidden="true"><use href="#sgp-atk"/></svg></span>'+c.atk),'level and attack: the attack glyph, labelled ATK, then the number'); ok(!/data-a="(fuse|releaseall|bulk)/.test(h),'no bulk action');
   ui.confirm=a.uid; ok(/Confirm release/.test(armyHTML()),'release keeps its two presses'); ui.confirm=null;
   ui.mdet=b.uid; h=armyHTML(); eq((h.match(/class="minion"/g)||[]).length,1,'Details expands that row'); eq((h.match(/class="mrow"/g)||[]).length,2); ui.mdet=null;
   ui.rename=c.uid; ok(/id="rn"/.test(armyHTML()),'Rename expands that row'); ui.rename=null;
@@ -106,9 +106,9 @@ test('Screens: item lines are stat glyphs with numbers, each glyph labelled with
 });
 test('Screens: long text folds behind Details (native, keyboard-ready) and stays open across renders; the full text is kept',()=>{
   S.mode='town'; ui.tab='town'; const h=buildHTML();
-  ok(/<details class="more brief lede" data-det="town"><summary title="Build up the necropolis\. [^"]+"><span class="more-l">How it works<\/span>/.test(h),'the lede is one small link, its text in the tooltip'); ok(h.includes('which you get by salvaging gear on the Gear tab.</div></details>'),'the whole paragraph is in Details');
+  ok(/<details class="more brief lede" data-det="town"><summary title="Build up the necropolis\. [^"]+"><span class="more-l">How it works<\/span>/.test(h),'the lede is one small link, its text in the tooltip'); ok(h.includes('which you get by salvaging gear on the Gear page.</div></details>'),'the whole paragraph is in Details');
   ok(h.includes('data-det="bcrypt"')&&h.includes(BUILD.crypt.desc),'building descriptions fold, kept whole');
-  ok(/data-det="pit"/.test(h),'the Flesh Pit intro folds'); ui.det={town:true}; ok(/data-det="town" open>/.test(buildHTML()),'remembered open');
+  ok(/data-det="pit"/.test(fleshPitHTML()),'the Flesh Pit intro folds'); ui.det={town:true}; ok(/data-det="town" open>/.test(buildHTML()),'remembered open');
   ui.det={}; const it=give('w1'), c=itemCard(it,''); ok(/<details class="more i-fx"[^>]*><summary><span class="more-1">[^<:]+<\/span>/.test(c)&&c.includes(FLAGS[ITEM.w1.flag]),'a unique effect: its name, the rule one press away');
   setLvl(10); S.player.pts=1; const st=statusHTML(); ok(/<details class="more keep sdesc" data-det="ststrength"><summary><b>Strength<\/b>/.test(st)&&st.includes('Strike damage, crit chance'),'stat descriptions fold');
   ok(/<small class="gain">Next: <span class="sv"><span class="sg sg-atk"/.test(st),'the next point in glyphs'); ok(/class="derived"><div><span class="sg sg-atk"[^>]*aria-label="Strike"/.test(st),'derived stats as glyphs');

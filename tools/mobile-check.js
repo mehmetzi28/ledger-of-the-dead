@@ -6,7 +6,7 @@
 //                                       the budget (Town and Army under 50 ms)
 // Exits 1 on a failure. Uses the built index.html.
 const path=require('path'); let chromium; try{ ({chromium}=require('playwright')); }catch(e){ console.log('Playwright is not installed: nothing checked.'); process.exit(0); }
-const url='file://'+(process.env.LOTD_HTML||path.join(__dirname,'..','index.html')), TABS=['gates','gear','bes','skills','market','army','town','tower','titles','settings','help','hist','rec','mem','lore','codex'];
+const url='file://'+(process.env.LOTD_HTML||path.join(__dirname,'..','index.html')), TABS=['gates','vmap','tower','rift','trial','war','army','charms','fuse','workshop','garden','town','market','bm','pit','crypt','library','pantheon','skills','gear','hforge','brew','scars','purse','lore','mem','titles','rec','hist','bes','codex','help','settings']   /* R40: every page of the five homes */;
 (async()=>{
   const b=await chromium.launch(), fails=[]; const errs=[];
   const setup=`(()=>{ ui.title=false; newGame(); S.player.lvl=30; S.gold=99999; S.ti=S.ti||{}; S.ti.clr={0:1,1:1,2:1,3:1,4:1,5:1}; S.tips={off:1};

@@ -108,7 +108,7 @@ function tickSt(){ const r=S.run; if(!r) return; for(const u of r.enemies.concat
 function foeTarget(alive){ const w=alive.map(a=>a.role==='vanguard'?5:2); let roll=Math.random()*w.reduce((x,y)=>x+y,0), tg=alive[0];   // vanguards draw the eye
   for(let i=0;i<alive.length;i++){ roll-=w[i]; if(roll<=0){ tg=alive[i]; break; } } return tg; }
 // ===== ROWS =====
-// Every unit stands in the Front ('f') or Back ('b') row. A minion's row is m.row (switched on the Army tab), else vanguards and reapers stand in front;
+// Every unit stands in the Front ('f') or Back ('b') row. A minion's row is m.row (switched on the Army page), else vanguards and reapers stand in front;
 // you stand at the back. Foes: bosses, the rival, vanguards and reapers in front. Vanguards and reapers are melee: while the other side has a
 // standing front row they reach only it. Strikers, menders and bosses reach anyone; Taunt, your Strike and skills, cleaves and splash ignore rows.
 // Your vanguards and reapers moved to the back row strike over the line for BACK_MELEE of their damage: safety costs reach.
@@ -430,7 +430,7 @@ function runBoss(r){ const b=(r.enemies||[]).find(e=>e.boss&&!e.dead&&e.hp>0); r
 function runMvp(){ const a=(S.army||[]).filter(m=>!m.thrall).sort((x,y)=>((y.hp>0)-(x.hp>0))||(y.lvl-x.lvl)); const m=a[0]; return m?[m.nick||m.name,m.role||'',m.lvl||1]:null; }   // a standing minion first, then the highest level
 function recordRun(target,r,res){
   const h={d:S.day,g:r.tw?-1:r.di,f0:r.tw0||0,f1:r.tw||0,rooms:r.won||0,kills:r.kills||0,xp:r.gained||0,gold:r.goldTot||0,items:r.items||0,raised:r.raised||0,mod:r.mod||null,res}; if(r.heat) h.heat=r.heat; if(r.secret) h.sec=r.secret; if(r.rift) h.rift=r.rift; if(r.riftRec) h.rr=1; if(r.siege) h.siege=1; if(r.trial) h.trial=r.trial;
-  { if(r.tt) h.tt=r.tt; if(r.mod2) h.m2=r.mod2; const om=omen(); if(om) h.om=om; const bo=runBoss(r); if(bo) h.bo=bo; const mv=runMvp(); if(mv) h.mvp=mv; h.lv=S.player.lvl; if(r.dd) h.dd=Math.round(r.dd); if(r.mh) h.mh=Math.round(r.mh); if(r.dt) h.dt=Math.round(r.dt); if(res==='fell'&&r.felled) h.fb=r.felled; }   // the details row of the History table
+  { if(r.tt) h.tt=r.tt; if(r.mod2) h.m2=r.mod2; const om=omen(); if(om) h.om=om; const bo=runBoss(r); if(bo) h.bo=bo; const mv=runMvp(); if(mv) h.mvp=mv; h.lv=S.player.lvl; if(r.dd) h.dd=Math.round(r.dd); if(r.mh) h.mh=Math.round(r.mh); if(r.dt) h.dt=Math.round(r.dt); if(res==='fell'&&r.felled) h.fb=r.felled; }   // the details row of the History pagele
   target.hist=(target.hist||[]).concat([h]).slice(-HIST_N);
   const L=target.life=target.life||{}; LIFE_KEYS.forEach(k=>{ L[k]=L[k]||0; });
   L.runs++; if(res==='cleared') L.clears++; if(res==='fell') L.deaths++; if(res==='fled') L.fled++;

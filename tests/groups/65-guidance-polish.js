@@ -26,7 +26,7 @@ test('Goals: claims, upgrades, gear, gates, buildings and the Memorial',()=>{
 });
 test('Goals: each button takes you there, and the panel folds like the others',()=>{
   fresh(); S.player.sp=1; S.player.pts=0; ACTIONS.goal('skills'); eq(ui.tab,'skills');
-  ACTIONS.goal('gates|war'); eq(ui.tab,'gates'); eq(ui.gsub,'war');
+  ACTIONS.goal('gates|war'); eq(ui.tab,'gates','R40: the War table is closed in a new game');
   VIEW.fold.bounty=true; ACTIONS.goal('||bounty'); eq(ui.goto,'h-bty'); ok(!VIEW.fold.bounty,'a folded bounty board opens');
   render(); ok(!ui.goto,'scroll target used once');
   ACTIONS.fold('goal'); ok(VIEW.fold.goal,'folds'); S.player.sp=1; ok(renderAll('town').includes('goals folded'),'folded class'); ACTIONS.fold('goal'); ok(!VIEW.fold.goal,'unfolds');

@@ -856,6 +856,11 @@ const SG_HINT={hp:'Damage it can take before it falls',atk:'Damage of a basic hi
   pierce:'Share of foe armor your Strike ignores',dr:'Less damage from every hit you take',heal:'More healing from every source',skill:'More damage from your skills',
   fres:'Less fire damage taken by you',frres:'Less frost damage taken by you',rres:'Less rot damage taken by you',sres:'Less shadow damage taken by you',
   fdmg:'More fire damage from you and your army',frdmg:'More frost damage from you and your army',rdmg:'More rot damage from you and your army',sdmg:'More shadow damage from you and your army'};   // the stat tooltip's second line (sgTipShow, ui-input.js)
-const sgl=(k,lab)=>{ lab=lab||SG_WORD[k]||(STATL[k]&&STATL[k][0])||k; return '<span class="sg sg-'+k+'" role="img" data-k="'+k+'" aria-label="'+lab+'"><svg viewBox="0 0 10 10" aria-hidden="true">'+(SG_PATH[k]||'')+'</svg></span>'; };
+// R40: each glyph's paths are drawn once, as a symbol in a hidden sprite, and every use points at it: an item card was half
+// glyph paths, and the bag, the bestiary and the Collection repeat them hundreds of times. Without a document (tests) the
+// paths stay inline.
+const SG_SPRITE=(()=>{ try{ if(typeof document==='undefined'||!document.body||!document.body.insertAdjacentHTML) return false;
+  document.body.insertAdjacentHTML('afterbegin','<svg class="sgsym" width="0" height="0" style="position:absolute" aria-hidden="true">'+Object.keys(SG_PATH).map(k=>'<symbol id="sgp-'+k+'" viewBox="0 0 10 10">'+SG_PATH[k]+'</symbol>').join('')+'</svg>'); return true; }catch(e){ return false; } })();
+const sgl=(k,lab)=>{ lab=lab||SG_WORD[k]||(STATL[k]&&STATL[k][0])||k; return '<span class="sg sg-'+k+'" role="img" data-k="'+k+'" aria-label="'+lab+'"><svg viewBox="0 0 10 10" aria-hidden="true">'+(SG_SPRITE&&SG_PATH[k]?'<use href="#sgp-'+k+'"/>':(SG_PATH[k]||''))+'</svg></span>'; };
 const manaCost=n=>'<span class="mcost">'+sgl('mana','Mana cost')+n+'</span>';   // battle buttons: what an action costs, so a bare "10" reads as 10 mana
 const statG=(k,v)=>'<span class="sv">'+sgl(k)+(v>0?'+':'&minus;')+Math.abs(v)+STATL[k][1]+'</span>';   // item lines: mark and signed number

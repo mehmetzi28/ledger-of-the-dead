@@ -34,7 +34,7 @@ test('The cap: a sixth scar waits; replace one or let it fade; Five Scars, Scarr
   fresh(20); const P=S.player; P.scars=['broken','burned','rotted','hollowed'].map(k=>({k,deep:0,rit:0,day:1})); S.ti=S.ti||{};
   fall({n:'The Rat King',k:'hit'},[foe({name:'The Rat King',base:'The Rat King',boss:true})]); eq(P.scars.length,5); eq(T_('scar5'),1); S.mode='town'; S.run=null;
   fall({n:'The Crypt Warden',k:'hit'},[foe({name:'The Crypt Warden',base:'The Crypt Warden',boss:true})],1); eq(P.scars.length,5); eq(P.scarP.k,'drowned'); S.mode='town'; S.run=null;
-  ui.tab='gear'; let h=renderAll('gear'); ok(h.includes('A sixth scar waits')&&h.includes('data-a="scrp"')&&h.includes('data-a="scfd"'),'the replace dialog');
+  ui.tab='scars'; let h=renderAll('gear'); ok(h.includes('A sixth scar waits')&&h.includes('data-a="scrp"')&&h.includes('data-a="scfd"'),'the replace dialog');
   ok(scarReplace(0)); eq(P.scars[0].k,'drowned'); ok(!P.scarP); P.scarP={k:'seared',day:2}; ok(scarFade()); ok(!P.scarP); eq(P.scars.length,5);
   checkTitles(); ok(S.ti.got.sc_scarred&&S.ti.got.sc_five,'titles');
 });
@@ -70,7 +70,7 @@ test('The save keeps and cleans scars and the ledger; the ledger caps at 200; th
   eq(j.deaths.length,DEATH_N); eq(j.deathsOld,30); eq(j.deaths[0].day,30);
   S.deaths=[{day:4,g:0,room:2,by:'The Rat King',b:'hit',sc:'gnawed'}]; P.scars=[{k:'gnawed',deep:0,rit:0,day:4}]; delete P.scarP; P.hp=Math.min(P.hp,pMax()); S.ti=S.ti||{}; S.ti.deaths=1;
   ui.tab='rec'; let h=renderAll('rec'); ok(h.includes('The death ledger')&&h.includes('The Rat King')&&h.includes('Gnawed'),'the ledger page');
-  S.mode='town'; S.run=null; ui.tab='gear'; h=renderAll('gear'); ok(h.includes('Scars')&&h.includes('data-a="schl"')&&h.includes('data-a="scdp"')&&h.includes('data-a="scrt"'),'the Gear tab');
+  S.mode='town'; S.run=null; ui.tab='scars'; h=renderAll('gear'); ok(h.includes('Scars')&&h.includes('data-a="schl"')&&h.includes('data-a="scdp"')&&h.includes('data-a="scrt"'),'the Gear tab');
   const c=cdx('scars'); ok(c.includes('Deepening and rituals')&&c.includes('The death ledger')&&c.includes('Gnawed'),'codex');
   for(const x of ['Scars','The death ledger','Gnawed','Mark of Survival','Death Knows Your Name','Bane: -5% max HP','Boon: +10% damage in the Rat Warren, +10% rot resistance','Carry your first scar.','Heal · 2000 gold','The fall leaves a scar: Gnawed (-5% max HP; +10% damage in the Rat Warren, +10% rot resistance).']) ok(tr(x)!==x,'Turkish: '+x);
   invariants('save');

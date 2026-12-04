@@ -50,7 +50,7 @@ function dmKinds(){
   for(const k in K) K[k].kills=(S.kills&&S.kills[k])|0;
   return Object.values(K).sort((a,b)=>(b.line+b.names)-(a.line+a.names)||a.k.localeCompare(b.k));
 }
-function dmLedgerHTML(){   // the Memorial tab: every memory of a kind in one row
+function dmLedgerHTML(){   // the Memorial page: every memory of a kind in one row
   if(!DEAD_ON) return ''; const L=dmKinds(); if(!L.length) return '';
   return '<p class="group-h">The Ledger of the Dead, by kind</p><div class="mem-kinds">'+L.slice(0,ui.memAll?L.length:12).map(r=>'<div class="u-sub mem-kind"><b>'+r.k+'</b> &middot; '
     +['<span>Line '+r.line+'</span>','<span>Names '+r.names+'</span>','<span>Headstone tiers '+r.hs+'</span>','<span>Spirits '+r.sp+'</span>','<span>Your falls to it '+r.falls+'</span>','<span>Studied '+Math.min(r.kills,KNOW_AT)+'/'+KNOW_AT+'</span>'].join(' &middot; ')+'</div>').join('')+'</div>';

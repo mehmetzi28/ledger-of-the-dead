@@ -59,7 +59,7 @@ test('Pantheon: rank-ups say so, write a passage at ranks 1 and 5, and earn the 
   const t0=templeDev(); S.build={temple:2}; S.faith.dev=0; deed('ulm',10); near(dev(),10*templeDev(),1e-9); ok(templeDev()>t0,'the Temple speeds devotion');
 });
 test('Pantheon: the Codex, the Pantheon screen and Turkish',()=>{
-  sworn('choir',2); ui.tab='town'; const h=renderAll('pantheon'); ok(/rank 2\/5/.test(h)&&/dev-bar/.test(h)&&h.includes(FAITH.choir.vow)); ok(/faith-l choir/.test(h));
+  sworn('choir',2); ui.tab='pantheon'; const h=renderAll('pantheon'); ok(/rank 2\/5/.test(h)&&/dev-bar/.test(h)&&h.includes(FAITH.choir.vow)); ok(/faith-l choir/.test(h));
   const c=cdx('faith'); GODS.forEach(k=>ok(c.includes(FAITH[k].name),k)); ok(c.includes('Requiem Chorus'));
   VIEW.lang='tr'; try{ ['Morrow grants you rank 3: Fire kills scorch the foes beside them for 20% of the blow.','You broke your vow to Ulm (a trophy sold). You lose a rank of devotion and today\'s.','120 of 200 devotion for rank 2.','Raising another body breaks your vow to Morrow (no more than 10 in a run). Press again to raise anyway.','Selling a trophy breaks your vow to Ulm. Press again to sell anyway.'].forEach(s=>ok(trText(s)!==s,'untranslated: '+s)); } finally { VIEW.lang='en'; }
 });
@@ -82,7 +82,7 @@ test('Omens of the gods: Rot Bloom blights every foe, Choir Night silences the r
   const b=foe({hp:1e6,boss:true,abil:'sunder',rankI:2}); arena([b]); b.abilT=3; S.run.silence=0; roomStart([b]); ok(S.run.silence>0,'silenced'); eq(b.abilT,4,'the boss waits a turn');
 });
 test('The Temple\'s chapels and the town: each god changes something at home',()=>{
-  sworn('hon'); const m=mkMinion({lvl:10}); const s0=shatterOdds(m); S.build={temple:3}; eq(shatterOdds(m),s0-HOSPICE_SHATTER,'Hospice'); ui.tab='town'; ok(/Hospice/.test(renderAll('chapel')),'the chapel on the Pantheon');
+  sworn('hon'); const m=mkMinion({lvl:10}); const s0=shatterOdds(m); S.build={temple:3}; eq(shatterOdds(m),s0-HOSPICE_SHATTER,'Hospice'); ui.tab='pantheon'; ok(/Hospice/.test(renderAll('chapel')),'the chapel on the Pantheon');
   sworn('vesh'); S.build={temple:3,embalm:1}; ok(embDays(1)>1000,'Ice House');
   sworn('ulm'); S.build={temple:3}; const B=Object.values(BREWS).find(x=>x.parts&&Object.values(x.parts).some(n=>n>1)); const P=granary(B); eq(Object.values(P).reduce((a,n)=>a+n,0),Object.values(B.parts).reduce((a,n)=>a+n,0)-1,'Granary');
   const c={k:'min',st:1}; const p1=commPay(c).g; S.faith.id='hon'; eq(Math.round(commPay(c).g*ULM_COMM),p1,'Ulm: commissions +20%');
@@ -93,7 +93,7 @@ test('The Temple\'s chapels and the town: each god changes something at home',()
   sworn('vesh'); const w=[foe(),foe()]; arena(w); godSiegeWave(w,{room:2}); ok(w.every(x=>x.stun>=1),'the third wave frozen'); const w2=[foe()]; godSiegeWave(w2,{room:1}); ok(!w2[0].stun);
 });
 test('Omens of the gods: the Pantheon screen, the Codex and Turkish',()=>{
-  sworn('choir',2); S.mode='town'; S.omenNext={day:S.day+1,id:'bloodmoon'}; ui.tab='town'; const h=renderAll('calls'); ok(/data-a="gcall" data-k="eclipse"/.test(h)&&/data-a="gcall" data-k="choirnight"/.test(h)&&/data-a="gward"/.test(h)); ok(h.includes('Blood Moon'));
+  sworn('choir',2); S.mode='town'; S.omenNext={day:S.day+1,id:'bloodmoon'}; ui.tab='pantheon'; const h=renderAll('calls'); ok(/data-a="gcall" data-k="eclipse"/.test(h)&&/data-a="gcall" data-k="choirnight"/.test(h)&&/data-a="gward"/.test(h)); ok(h.includes('Blood Moon'));
   ACTIONS.gcall('choirnight'); eq(forecast().id,'choirnight'); const o=cdx('omens'); ok(o.includes('Choir Night')&&o.includes('ward off')); ok(cdx('faith').includes('Bell Choir'));
   VIEW.lang='tr'; try{ [OMENS.longnight.name,OMENS.rotbloom.desc,OMENS.choirnight.desc,CHAPELS.vesh.name+': '+CHAPELS.vesh.d,GOD_TOWN.dis,'Tomorrow: Rot Bloom (foreseen by Ulm).','Day 4 begins. You have 3 watches. Vesh shows you tomorrow: Long Night.',
     'Siege, wave 3 of 3. The Inquisitor Captain comes through the smoke.'+(S.faith.id='ulm',captainLine()),'Call Rot Bloom · 100 devotion','Ward it off · 100 devotion','Your god calls tomorrow\'s omen: Choir Night.','Vesh breathes on the third wave. It stands frozen for a turn.'].forEach(s=>ok(trText(s)!==s&&!/Captain:|shows you|foreseen/.test(trText(s)),s.slice(0,50))); } finally { VIEW.lang='en'; }

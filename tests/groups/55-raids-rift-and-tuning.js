@@ -140,7 +140,7 @@ test('Language: Turkish lays over the English text, numbers and names kept; unkn
 });
 
 test('Gates tab: the War table and the Rift are sub-tabs, shown once they exist',()=>{
-  ui.tab='gates'; ok(!/data-a="gsub" data-k="(war|rift|trial)"/.test(renderAll('fresh'))&&/data-a="gsub" data-k="valley"/.test(renderAll('fresh')),'a new game: only the gates and the Valley map');
+  ui.tab='gates'; ok(!/data-a="tab" data-k="(war|rift|trial)"/.test(renderAll('fresh'))&&/data-a="tab" data-k="vmap"/.test(renderAll('fresh')),'a new game: only the gates and the Valley map');
   S.ti=S.ti||{}; S.ti.clr={5:1}; setLvl(30); let h=renderAll('rift teaser'); ok(/data-k="rift"/.test(h)&&/The Rift &middot; Lv 40/.test(h)); ok(!/data-k="war"/.test(h));
   ACTIONS.gsub('rift'); h=renderAll('rift tab'); ok(/opens at level 40/.test(h)&&!/h-gates/.test(h),'only the Rift');
   ACTIONS.gsub('nonsense'); eq(ui.gsub,'open'); ok(/h-gates/.test(renderAll('back to gates')));
@@ -203,8 +203,8 @@ test('Tuning: cursed foes x1.15 on Normal, x1.5 with a difficulty; Nightmare foe
   eq(UQ_MOB,.01); eq(raiseCost(corpse({}))>0,true); eq(DUST_TIER.join(),'1,1,2,4,7');
 });
 test('Keys: town tabs carry number keys, ? opens the shortcut sheet, and the new-day line sums up raids',()=>{
-  S.mode='town'; ui.tab='gates'; let h=renderAll('tabs'); ok(/data-k="gates" aria-keyshortcuts="1"/.test(h)&&/data-a="keys"/.test(h),'tab keys and ? button'); ok(/Gear &middot; [0-9]+<kbd aria-hidden="true">2<\/kbd>/.test(h),'the tab hint stays out of the name, and the closed Tower tab is skipped');
-  ACTIONS.keys(); h=renderAll('keys'); ok(/keys-ov/.test(h)&&/Switch tabs/.test(h)&&/Raise the best/.test(h),'sheet lists the keys'); ACTIONS.keys(); ok(!/keys-ov/.test(renderAll('closed')));
+  S.mode='town'; ui.tab='gates'; let h=renderAll('tabs'); ok(/data-k="h-valley" aria-keyshortcuts="1"/.test(h)&&/data-a="keys"/.test(h),'tab keys and ? button'); ok(/The Necropolis<kbd aria-hidden="true">3<\/kbd>/.test(h),'the tab hint stays out of the name'); ok(/aria-keyshortcuts="Shift\+2"/.test(h),'R40: Shift+digits on the pages');
+  ACTIONS.keys(); h=renderAll('keys'); ok(/keys-ov/.test(h)&&/Switch homes/.test(h)&&/Raise the best/.test(h),'sheet lists the keys'); ACTIONS.keys(); ok(!/keys-ov/.test(renderAll('closed')));
   eq(raidDayLine([]),''); eq(raidDayLine([{won:true,lost:0},{won:false,lost:2}]),' Raids: 1 won, 1 thrown back, 2 fallen.');
   ok(Array.isArray(resolveRaids()),'resolveRaids returns results');
 });
@@ -237,7 +237,7 @@ test('Gates tab: a one-line army strip with health, the fallen and hurt, tonight
   S.ti=S.ti||{}; S.ti.clr=Object.assign({},S.ti.clr,{0:1}); const k=cmdr(); ok(sendRaid(k.uid,0,[a.uid]),'raid ordered'); ok(/Raid tonight: /.test(renderAll('raid'))&&renderAll('raid').includes(DUNGEONS[0].name));
   S.waiting=[Object.assign({},a,{uid:++S.uid}),Object.assign({},b,{uid:++S.uid})]; ok(/2 raiders waiting at the gate/.test(renderAll('waiting')));
   ui.gsub='war'; ok(!/gate-army/.test(renderAll('war table')),'only on the gates list'); ui.gsub='open';
-  eq(trText('2 raiders waiting at the gate'),'Kapıda bekleyen 2 akıncı'); eq(trText('1 down'),'1 düştü'); eq(trText('Army tab'),'Ordu sekmesi');
+  eq(trText('2 raiders waiting at the gate'),'Kapıda bekleyen 2 akıncı'); eq(trText('1 down'),'1 düştü'); eq(trText('Army page'),'Ordu sayfası');
   ok(/^Bu gece akın: /.test(trText('Raid tonight: Mn1 to the '+DUNGEONS[0].name)),'Turkish');
   S.waiting=[]; S.raidOrders=[];
 });

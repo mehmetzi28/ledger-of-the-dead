@@ -52,7 +52,7 @@ test('Purse: the converter: every line loses at least 10% at PURSE_VAL, the trad
   const reach=(a,seen)=>{ for(const [x,y] of edges) if(x===a&&!seen.has(y)){ seen.add(y); reach(y,seen); } return seen; };
   for(const [a] of edges) ok(!reach(a,new Set()).has(a),'no cycle through '+a);
   S.day=49; ok(bmOpen()); S.dust=100; vilAll().salt=0; ok(psCv('salt')); eq(S.vil.salt,5); eq(psCvWhy('salt'),'Traded this week.'); S.rift={best:0,shards:5}; ok(psCv('tok')); eq(S.rift.shards,2);
-  ui.tab='market'; ui.mk='bm'; ok(/The converter/.test(renderAll('m2'))); ui.mk=null; S.day=50; ok(psCvWhy('tok')!=='','shut on other days');
+  ui.tab='bm'; ok(/The converter/.test(renderAll('m2'))); ui.mk=null; S.day=50; ok(psCvWhy('tok')!=='','shut on other days');
   CRYPT_ON=false; S.day=56; const g=S.gold; ok(psCv('seal')); eq(g-S.gold,PS_SEAL_G); ok(psSeals()>=1); CRYPT_ON=true; S.day=63; eq(psCvWhy('seal'),'off','the seal is for a shut crypt only');
 });
 test('Purse: abyssal trophies drop past floor 100 only, forge a Throne piece with one abyssal line, and the lines cap',()=>{

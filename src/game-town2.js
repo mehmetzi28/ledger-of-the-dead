@@ -3,7 +3,7 @@
 // specialization (S.spec[k][3|5] = 'a'|'b'), final for this cycle. Seven new buildings open as the town grows (BUILD[k].open):
 // the Charnel Yard trains the Reserve at dawn, the Library speeds study and sells a stat respec, the Embalmery keeps bodies
 // out of the gate to raise in town, the Bell Tower warns of sieges earlier, the Apothecary cheapens potions and brewing,
-// the War Room strengthens raids, the Temple deepens your oath. Every new building has a siege perk.
+// the War table strengthens raids, the Temple deepens your oath. Every new building has a siege perk.
 const B4_LOCK=3;   // levels past this need the Throne of Ash
 const YARD_XP=.04, YARD_GAP=2, YARD_SELL=150, LIB_STUDY=20, RESPEC_GOLD=500, RESPEC_DUST=20, RESPEC_DAYS=7;
 const EMB_DAYS=3, EMB_RAISE=5, APO_POT=.1, APO_BREW=.1, WAR_ODDS=.02, TEMPLE_DEV=.1, TEMPLE_BUFF=.25;
@@ -14,7 +14,7 @@ Object.assign(BUILD,{
   embalm:{name:'Embalmery',    open:()=>clearsN()>=4, desc:'Keep one untried body from each gate run and raise it in town later, +'+EMB_RAISE+'% raise chance per level. Bodies keep for '+EMB_DAYS+' days and a day more per level.', now:n=>'keeps a body '+embDays(n)+' days, +'+EMB_RAISE*n+'% to raise it'},
   bell:  {name:'Bell Tower',   open:()=>T_('siegeWarned')>0, desc:'The siege warning comes one dawn earlier for every two levels.', now:n=>'sieges warned '+(1+Math.floor(n/2))+' dawn'+(Math.floor(n/2)?'s':'')+' ahead'},
   apoth: {name:'Apothecary',   open:()=>blRaw('forge')>=2, desc:'Potions cost '+b100(APO_POT)+'% less and brewing '+b100(APO_BREW)+'% less gold per level. At level 3 the belt holds one more of each.', now:n=>'potions '+b100(APO_POT*n)+'% and brewing '+b100(APO_BREW*n)+'% cheaper'+(n>=3?', one more on the belt':'')},
-  war:   {name:'War Room',     open:()=>T_('raidsSent')>0, desc:'A Commander leads one more follower at levels 1, 3 and 5, and raids are '+b100(WAR_ODDS)+'% likelier to win per level.', now:n=>'+'+warSquad(n)+' squad, raids +'+b100(WAR_ODDS*n)+'%'},
+  war:   {name:'War table',     open:()=>T_('raidsSent')>0, desc:'A Commander leads one more follower at levels 1, 3 and 5, and raids are '+b100(WAR_ODDS)+'% likelier to win per level.', now:n=>'+'+warSquad(n)+' squad, raids +'+b100(WAR_ODDS*n)+'%'},
   temple:{name:'Temple',       open:()=>!!faithOf(), desc:'Devotion grows '+b100(TEMPLE_DEV)+'% faster per level. At level 3 your oath\'s gifts are '+b100(TEMPLE_BUFF)+'% stronger and your god\'s chapel opens; at level 5 you can call a new omen once a week, today\'s or, through your god, tomorrow\'s.', now:n=>'devotion '+b100(TEMPLE_DEV*n)+'% faster'+(n>=3?', gifts +'+b100(TEMPLE_BUFF)+'%':'')+(n>=5?', a weekly omen':'')}
 });
 const clearsN=()=>Object.keys((S.ti&&S.ti.clr)||{}).filter(k=>S.ti.clr[k]).length;

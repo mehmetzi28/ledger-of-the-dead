@@ -109,7 +109,7 @@ STORY.push(
 ['succ1','succ2','rally'].forEach(id=>{ STORY_BY[id]=STORY.find(s=>s.id===id); });
 function succCxHTML(){
   return '<p class="group-h">After the war</p>'+cxList([cxRow('End them','Ten days later a lesser keeper picks up the torn pages: the Successor. They steal and challenge as the rival did in its first chapter, at '+Math.round(SUCC_K*100)+'% of its strength and a follower fewer, until you beat them '+SUCC_BEAT+' times. Then they leave for good: their stash comes home Reclaimed, with a rival unique you lack (or '+SUCC_GOLD+' gold). In the next cycle a new rival opens a ledger.'),
-    cxRow('Spare them','They stand with you from the day they kneel: a weekly body trade on the Gates tab, the first wave of one siege a cycle, a camp your expeditions can visit, their thieves guarding your crypt (one robber fewer), their courier on the valley\'s roads, and sparring that gives your Pit fighters 25% more XP. They hunt your nemeses: each loses a level a week.'),
+    cxRow('Spare them','They stand with you from the day they kneel: a weekly body trade on the Gates page, the first wave of one siege a cycle, a camp your expeditions can visit, their thieves guarding your crypt (one robber fewer), their courier on the valley\'s roads, and sparring that gives your Pit fighters 25% more XP. They hunt your nemeses: each loses a level a week.'),
     cxRow('Arch-nemeses','While a rival or the Successor keeps a ledger, an arch-nemesis may go over to them and stand among their dead at the next challenge. Beat the challenge and it falls with them.'),
     cxRow('With no one left','An Ambitious apprentice who would have gone to the rival goes to the Inquisition instead, and leads the living at your walls in the next siege.')]);
 }

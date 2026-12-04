@@ -31,7 +31,7 @@ test('Raising a plot: the stage, the levels, the ward and the graft rise with it
   yard(); plant(0); S.day+=9; fix(0); gardenRaise(0); const q=S.army.concat(S.reserve||[]).slice(-1)[0]; ok(q.cd==='rot'||q.traits.includes('necrotic'),'it rose Rotten');
 });
 test('The garden on the Embalmery card; the Codex; Turkish; the save',()=>{
-  yard(); ui.tab='town'; ui.bsel='embalm'; let h=renderAll('garden empty'); ok(h.includes('data-a="plant"'));
+  yard(); ui.tab='garden'; let h=renderAll('garden empty'); ok(h.includes('data-a="plant"'));
   ACTIONS.plant('0'); S.trophies={'Grave Beetle':3}; h=renderAll('garden plot'); ok(h.includes('data-a="gdnraise"')&&h.includes('data-a="fert"')&&h.includes('data-a="gsel"'));
   ACTIONS.gsel('0'); h=renderAll('graft pick'); ok(h.includes('data-a="graft"')); ACTIONS.graft('0|Grave Beetle'); eq(gardenL()[0].g,'Grave Beetle'); ACTIONS.fert('0|meal'); ok(gardenL()[0].f.meal);
   ok(gardenCxHTML().includes('Grafting'));

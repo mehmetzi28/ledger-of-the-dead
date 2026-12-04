@@ -57,7 +57,7 @@ test('Roads: the den\'s beasts; every '+DEN_PELTS+' clears make a charm; a fall 
 });
 test('Roads: something on the road: held until dawn; fight it for no watch, bribe, buy bodies, spare or take a pilgrim',()=>{
   all(); const R=Math.random; try{ Math.random=()=>0; S.map.pos='T'; mapGo('g3',1); } finally{ Math.random=R; } ok(S.map.enc,'met'); ok(S.notices.some(n=>/until dawn/.test(n.m)));
-  ui.tab='gates'; ui.gsub='valley'; let h=renderAll('enc'); ok(/On the road/.test(h)&&/data-a="venc"/.test(h)); ui.gsub='open'; ok(/Valley map<\/button>/.test(renderAll('list')));
+  ui.tab='gates'; ui.gsub='valley'; let h=renderAll('enc'); ok(/On the road/.test(h)&&/data-a="venc"/.test(h)); ui.tab='gates'; ui.gsub='open'; ok(/Valley map<\/button>/.test(renderAll('list')));
   const go=k=>{ S.map.enc={k,s:'g0',d:S.day}; S.mode='town'; S.run=null; };
   go('patrol'); let g=S.gold; ok(encAct('bribe')); ok(S.gold<g); ok(!S.map.enc);
   go('cart'); const n=(S.map.bodies||[]).length; ok(encAct('buy')); eq(S.map.bodies.length,Math.min(MAP_BODIES,n+CART_N));

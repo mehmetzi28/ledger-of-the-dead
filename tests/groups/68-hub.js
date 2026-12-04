@@ -40,8 +40,8 @@ test('Hub: an unfinished daily quest costs nothing at dawn, and the Codex and he
 test('Hub: the town opens after the 2nd clear, the shrine and the Tower after the 3rd, the rival after the 4th, whatever the level',()=>{
   setLvl(60); S.mode='town'; clears(1); ok(!townOpen()&&!faithOpen()&&!towerOpen()&&!rivalOpen()&&!siegeOpen(),'one clear');
   ui.tab='gates'; let h=renderAll('one clear'); ok(!/data-k="town"/.test(h)&&!/data-k="tower"/.test(h)&&!/The Board/.test(h),'no tabs, no board');
-  clears(2); ok(townOpen()&&!faithOpen()&&!towerOpen()); h=renderAll('two'); ok(/data-k="town"/.test(h)&&/The Board/.test(h));
-  clears(3); ok(faithOpen()&&towerOpen()&&!rivalOpen()); h=renderAll('three'); ok(/data-k="tower"/.test(h));
+  clears(2); ok(townOpen()&&!faithOpen()&&!towerOpen()); h=renderAll('two'); ok(/The Board/.test(h)); ui.tab='market'; ok(/data-k="town"/.test(renderAll('two, the Necropolis'))); ui.tab='gates';
+  clears(3); ok(faithOpen()&&towerOpen()&&!rivalOpen()); h=renderAll('three'); ok(/data-k="tower"/.test(h),'R40: the Tower is a Valley page');
   const keys=[...h.matchAll(/aria-keyshortcuts="(\d)"/g)].map(m=>+m[1]); eq(keys.join(),keys.map((x,i)=>i+1).join(),'number keys run 1, 2, 3... over the shown tabs');
   clears(4); ok(rivalOpen()); setLvl(9); clears(3); ok(!towerOpen()&&faithOpen(),'the Tower keeps its level 10 rule, the shrine its level 8');
   setLvl(7); ok(!faithOpen()&&!swear('hon'));
