@@ -86,6 +86,13 @@ scars and get 0.7-0.8 runes a bot from the new sources. Nemesis scars are avenge
 arch-nemeses, because the bot rarely meets its scar's nemesis again and its corruption stays under the Named band. The
 Herald stays at 0 because the bot plants no garden. The tests measure these rules instead.
 
+**R45, the deep places open outward (#79)**, against main after #78 (full; seeds 7700/9100, and 7700 with
+`"off":["deep"]`). Clears 88%/88%, Tower 81.7/83.3, sieges held 79%/79% (off: 88%, 83.2, 78%): within noise. Each bot opens
+7 fold doors but takes only 1.4-1.6 of them (target 3-8): the bot doesn't steer toward the fold gate, and it only goes
+there when it is the gate it would pick anyway. Each bot is paid for 7 sigils (21 research points), hears 0.6-0.8 deep
+dives, reaches 2.9 Tower milestones, pays 4.6-4.9 par villages and gets the Hunger's news once (in the measuring runs).
+Apprentice climbs counted 0: the bot's apprentices farm and study.
+
 **The global balance pass (R31, 2026-12-03)**: the current numbers. Baseline before it, with every round R1-R30 in:
 - market: 95/95% clears (E 91, D 96, C 96, B 96-97, A 90-93, S 96-97), Tower 81.5-83.4, Rift 20-21.
 - full: 93/93% (E 86-87, D 87-88, C 90-91, B 87-88, A 87-88, S 97-98), Tower 87.
