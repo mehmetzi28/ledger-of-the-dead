@@ -5187,7 +5187,7 @@ const remembered=()=>!!(S&&S.honor&&S.honor.day<=S.day&&S.honor.day>S.day-Math.m
 const canHonour=e=>!!e&&e.st>=1&&S.mode==='town'&&!remembered()&&S.gold>=honourCost(e);
 function honour(i){
   const e=(S.memorial||[])[i]; if(!canHonour(e)) return false;
-  S.gold-=honourCost(e); S.honor={day:S.day,nick:e.nick}; wxNames(); deed('choir',5); corrMem(); syncArmy(); S.army.concat(S.reserve||[]).forEach(m=>{ m.hp=Math.min(m.hp,m.maxHp); }); sfx('raise'); return true;
+  S.gold-=honourCost(e); S.honor={day:S.day,nick:e.nick}; wxNames(); deed('choir',5); cutHonourAppr();   /* the apprentices learn (game-cuts.js) */ corrMem(); syncArmy(); S.army.concat(S.reserve||[]).forEach(m=>{ m.hp=Math.min(m.hp,m.maxHp); }); sfx('raise'); return true;
 }
 // HEADSTONES: an uncapped late gold sink. In town, carve a headstone over any name in the Memorial (the released are never written
 // there) and raise it tier by tier; the next tier of a stone costs HEAD_GOLD*HEAD_GROW^(its tier). Each tier of every stone adds about
@@ -6709,8 +6709,8 @@ function upkeepLine(k){
 // squad presses on (spoils +50%, steps -5%), takes the risky path (no Approach, spoils doubled, a failed Fight costs the
 // weakest follower outright) or comes home at once. A night's odds are the old raid odds spread over three steps (each
 // step its cube root), then each step's cover and modifiers apply. x.t = {k, di, f, kind}; x.nights, x.night, x.sp, x.pick.
-const EXP_TARGETS=['gate','curse','band','hunt','scav','cache','camp'];   /* cache, camp: R36 (game-after.js) */
-const EXP_NAME={gate:'Gate',curse:'Cursed gate',band:'Tower band',hunt:'Hunt',scav:'Scavenge',cache:'The thieves\' cache',camp:'The ally\'s camp'};
+const EXP_TARGETS=['gate','curse','band','hunt','scav','cache','camp','abbey'];   /* abbey: R37 (game-cuts.js) */   /* cache, camp: R36 (game-after.js) */
+const EXP_NAME={gate:'Gate',curse:'Cursed gate',band:'Tower band',hunt:'Hunt',scav:'Scavenge',cache:'The thieves\' cache',camp:'The ally\'s camp',abbey:'Vane Abbey'};
 const EXP_STEPS=['approach','fight','haul'], EXP_STEP_NAME={approach:'Approach',fight:'Fight',haul:'Haul'};
 const EXP_NO_VAN=.10, EXP_NO_FIGHT=.15, EXP_FIGHTER=.03, EXP_FIGHT_MAX=.09, EXP_TYPE=.03, EXP_BOND=.03, EXP_PRESS=.05, EXP_PRESS_PAY=.5,
   EXP_RISKY_PAY=1, EXP_CURSE=.05, EXP_CURSE_PAY=1.25, EXP_HUNT_KIT=.05, EXP_HUNT_TRO=3, EXP_HEART=.25, EXP_WARDEN=.2, EXP_WARDEN_HIT=.10,
@@ -6725,21 +6725,21 @@ function expEvent(x){   // something on the road (10% of nights that hold): a lo
   const won=Math.random()<.6; if(!won){ const fol=x.units.slice(1).filter(m=>!hasTrait(m,'gravebound')); if(fol.length&&Math.random()<RAID_LOSS){ const m=pick(fol); returnGear(m); memorialize(m,{raid:di}); x.units=x.units.filter(y=>y!==m); x.lostN=(x.lostN||0)+1; return {k,won,m:'Another keeper\'s squad on the same road. '+m.nick+' fell in the skirmish.'}; } }
   return {k,won,m:'Another keeper\'s squad on the same road. '+(won?'Your dead drove them off and took their share: spoils +50% tonight.':'They slipped away.')};
 }
-const expNights=(k,add)=>(k==='gate'||k==='curse'?[1,2]:k==='band'||k==='cache'?[2]:[1]).map(n=>n+(add==null?pactWatch():add));   /* Short Nights: one night more (game-progression.js) */
+const expNights=(k,add)=>(k==='gate'||k==='curse'?[1,2]:k==='band'||k==='cache'?[2]:k==='abbey'?[CUT_ABBEY_NIGHTS]:[1]).map(n=>n+(add==null?pactWatch():add));   /* Short Nights: one night more (game-progression.js) */
 const tDi=t=>t.k==='band'?5:t.di;   // the gate whose loot and resistances a target uses
 function expTargets(){   // what the War table offers today
-  const out=[], G=raidGates(); G.forEach(di=>out.push({k:'gate',di}));
+  const out=[], G=raidGates(); G.forEach(di=>out.push({k:'gate',di})); cutHeatTargets(out,G); cutAbbeyTarget(out);   /* R37 (game-cuts.js) */
   const m=dayMod(); if(m&&m.id&&G.includes(m.gi)) out.push({k:'curse',di:m.gi});
   if(S.tower&&S.tower.best>=EXP_BAND_AT) out.push({k:'band',di:5,f:Math.max(10,Math.floor((S.tower.best-10)/10)*10)});
   G.forEach(di=>{ DUNGEONS[di].mobs.map(x=>x[0]).concat([DUNGEONS[di].boss[0]]).forEach(kind=>{ if(masteryOf(kind)) out.push({k:'hunt',di,kind}); }); });
   out.push({k:'scav',di:G.length?G[G.length-1]:0}); afterTargets(out,G); return out;
 }
-const tKey=t=>t.k+':'+t.di+':'+(t.f||0)+':'+(t.kind||'');
+const tKey=t=>t.k+':'+t.di+':'+(t.f||0)+':'+(t.kind||'')+(t.h?':h'+t.h:'');
 const tValid=t=>!!t&&EXP_TARGETS.includes(t.k)&&expTargets().some(x=>tKey(x)===tKey(t));
-function tName(t){ const D=DUNGEONS[t.di]; return t.k==='gate'?'the '+D.name:t.k==='curse'?'the cursed '+D.name:t.k==='band'?'Tower floors '+t.f+'-'+(t.f+9):t.k==='hunt'?'a hunt for '+(bossKind(t.kind)?t.kind:t.kind+'s')+' in the '+D.name:t.k==='cache'?'the thieves\' cache':t.k==='camp'?(S.ally?S.ally.name+'\'s camp':'the ally\'s camp'):'a scavenge near the '+D.name; }
+function tName(t){ const D=DUNGEONS[t.di]; return t.k==='gate'?'the '+D.name+cutHeatName(t):t.k==='abbey'?'Vane Abbey':t.k==='curse'?'the cursed '+D.name:t.k==='band'?'Tower floors '+t.f+'-'+(t.f+9):t.k==='hunt'?'a hunt for '+(bossKind(t.kind)?t.kind:t.kind+'s')+' in the '+D.name:t.k==='cache'?'the thieves\' cache':t.k==='camp'?(S.ally?S.ally.name+'\'s camp':'the ally\'s camp'):'a scavenge near the '+D.name; }
 function bandThreat(f){ const lv=twLvl(f), a=towerStats(f,lv,1,1,false,false), b=towerStats(f+9-(f+9)%10||10,lv+2,1,1,true,false); return {hp:a.hp*13+b.hp*.5,atk:a.atk*3+b.atk*.3}; }
 function expBase(units,t){   // the old raid odds against the target
-  if(t.k!=='band') return raidOdds(units,t.di);
+  if(t.k!=='band') return cutHeatOdds(raidOdds(units,t.di),t);   /* a difficulty (game-cuts.js) */
   const T=bandThreat(t.f); let atk=0,hp=0; for(const m of units){ atk+=m.atk; hp+=m.maxHp; }
   const c=units.find(isCommander), lead=c?1+.1*(c.stage||0)+(c.boss?.15:0):1, x=Math.sqrt(atk*hp/(T.hp*T.atk))*lead/RAID_K; return clamp(x/(1+x)+warOdds(),RAID_MIN,RAID_MAX);
 }
@@ -6749,7 +6749,7 @@ function expBonded(units){ return bondPairs().some(([a,b])=>units.includes(a)&&u
 function expOdds(units,t,o){   // {approach, fight, haul}: each step's chance; o: {pressed, risky, odds (taken at nightfall)}
   o=o||{}; const b=Math.cbrt(typeof o.odds==='number'?o.odds:bannerOdds(o,expBase(units,t))), cv=expCover(units), pen=EXP_PRESS*(o.pressed||0)+(t.k==='curse'?EXP_CURSE:0);
   const st=x=>clamp(x-pen+rsExp()+dpExpK(t),EXP_STEP_MIN,EXP_STEP_MAX);   /* a par Trial's gate (game-deep.js) */   /* Supply Lines (game-research.js) */
-  const fight=b+(cv.fight?Math.min(EXP_FIGHT_MAX,EXP_FIGHTER*cv.fight):-EXP_NO_FIGHT)+expTypeK(units,t)+(expBonded(units)?EXP_BOND:0)-(t.k==='hunt'?EXP_HUNT_KIT:0);
+  const fight=b+(cv.fight?Math.min(EXP_FIGHT_MAX,EXP_FIGHTER*cv.fight):-EXP_NO_FIGHT)+expTypeK(units,t)+(expBonded(units)?EXP_BOND:0)+cutAnsK(units,t)-(t.k==='hunt'?EXP_HUNT_KIT:0);
   const W=wxRule('exp')||{};   /* High Sun, fog (game-wx.js) */
   return {approach:o.risky?1:st(b-(cv.van?0:EXP_NO_VAN)+(W.app||0)),fight:t.k==='scav'?1:st(fight),haul:st(b+(W.haul||0))};
 }
@@ -6758,7 +6758,8 @@ function expSpoils(x,k){   // one night's take, times k
   const t=x.t, di=tDi(t), g0=(15+S.player.lvl*4)*(1+di)*RAID_GOLD*ngpReward()*bannerGold(x)*warGold()*mkHaul(),   /* Hungering (game-marks.js) */ sp={g:0,items:[],tro:{},dust:0};
   const tro=(key,n)=>{ if(TROPHY[key]) sp.tro[key]=(sp.tro[key]||0)+n; };
   const gear=n=>{ for(let i=0;i<n;i++){ if(i===2&&Math.random()>=RAID_ITEM3) break; sp.items.push(pickNorm(tableFor(di,'vanguard',i===0,false).filter(r=>!ITEM[r.id].uq))); } };
-  if(t.k==='gate'){ sp.g=g0*k; gear(3); }
+  if(t.k==='gate'){ sp.g=g0*k*cutHeatPay(t); gear(3); }
+  else if(t.k==='abbey') cutAbbeySpoils(sp,k,g0,tro);   /* R37 (game-cuts.js) */
   else if(t.k==='curse'){ sp.g=g0*EXP_CURSE_PAY*k; gear(2); }
   else if(t.k==='band'){ sp.g=g0*.5*k; const ks=TW_MOBS.map(m=>'t:'+m[0]); for(let i=0;i<2;i++) tro(pick(ks),Math.round(k)); gear(1); if(Math.random()<EXP_WARDEN) tro('b:'+TW_BOSS[(t.f/10)%TW_BOSS.length],1); }
   else if(t.k==='cache'){ sp.g=g0*.5*k; gear(1); }
@@ -6812,6 +6813,7 @@ function expChoose(i,c){   // the dawn choice for a squad still out: press on, t
 const expOut=()=>(S.raids||[]).filter(x=>(x.night||0)<(x.nights||1)&&(x.night||0)>0);   // squads in the field during the day
 function expFix(x){   // the loader: a raid from before expeditions is a one-night gate expedition
   const t=x.t&&EXP_TARGETS.includes(x.t.k)&&RK[x.t.di]?{k:x.t.k,di:x.t.di}:{k:'gate',di:x.di}; if(t.k==='band') t.f=Math.max(10,Math.floor((+x.t.f||10)/10)*10); if(t.k==='hunt'){ if(typeof x.t.kind==='string'&&TROPHY[bossKind(x.t.kind)?'b:'+x.t.kind:x.t.kind]) t.kind=x.t.kind; else { t.k='gate'; } }
+  if(t.k==='gate'&&x.t&&x.t.h>=1&&x.t.h<HEAT.length) t.h=Math.floor(x.t.h);   /* a difficulty (R37) */
   const NL=expNights(t.k,0).concat(expNights(t.k,1)), nights=NL.includes(x.nights)||NL.includes(x.nights-1)?x.nights:   /* snow: a night more (R42) */expNights(t.k)[0],   /* either length: the loader does not read the pacts */ out={t,nights,night:clamp(Math.floor(+x.night||0),0,nights)};
   if(x.sp&&typeof x.sp==='object'){ const sp={g:Math.max(0,Math.floor(+x.sp.g||0)),dust:Math.max(0,Math.floor(+x.sp.dust||0)),items:Array.isArray(x.sp.items)?x.sp.items.filter(id=>ITEM[id]):[],tro:{}}; for(const k in x.sp.tro||{}) if(TROPHY[k]&&x.sp.tro[k]>0) sp.tro[k]=Math.floor(x.sp.tro[k]); out.sp=sp; }
   for(const k of ['won','pressed','saved','lostN','rk']) if(x[k]>0) out[k]=Math.floor(x[k]); if(x.pick==='press'||x.pick==='risky') out.pick=x.pick;
@@ -6819,7 +6821,7 @@ function expFix(x){   // the loader: a raid from before expeditions is a one-nig
   const o={}; for(const k of Object.keys(x)) if(k in out) o[k]=out[k]; for(const k in out) if(!(k in o)) o[k]=out[k];   /* keep the save's key order: a round trip must give the same game */
   return o;
 }
-function expOrderFix(o){ const t=o.t&&EXP_TARGETS.includes(o.t.k)&&RK[o.t.di]?Object.assign({k:o.t.k,di:o.t.di},o.t.k==='band'?{f:Math.max(10,Math.floor((+o.t.f||10)/10)*10)}:{},o.t.k==='hunt'&&typeof o.t.kind==='string'?{kind:o.t.kind}:{}):null; return t?{t,nights:expNights(t.k).includes(o.nights)?o.nights:expNights(t.k)[0]}:{}; }
+function expOrderFix(o){ const t=o.t&&EXP_TARGETS.includes(o.t.k)&&RK[o.t.di]?Object.assign({k:o.t.k,di:o.t.di},o.t.k==='band'?{f:Math.max(10,Math.floor((+o.t.f||10)/10)*10)}:{},o.t.k==='hunt'&&typeof o.t.kind==='string'?{kind:o.t.kind}:{},o.t.k==='gate'&&o.t.h>=1&&o.t.h<HEAT.length?{h:Math.floor(o.t.h)}:{}):null; return t?{t,nights:expNights(t.k).includes(o.nights)?o.nights:expNights(t.k)[0]}:{}; }
 function resolveRaid(x){   // one night for x; home when its nights are done (a raid from before expeditions is one night at a gate)
   if(!x.t) x.t={k:'gate',di:x.di}; if(!x.nights) x.nights=1; const rec=expNight(x);
   if(x.night>=x.nights){ if(rec.evm) notify(rec.evm,rec.ev==='keeper'&&!rec.ok?'bad':'ok'); const r=expHome(x); return {won:r.won,lost:rec.lost.length,home:true}; }
@@ -7192,7 +7194,7 @@ function riftFix(g){   // normalizeSave
   if('shards' in R) R.shards=Math.max(0,Math.floor(n(R.shards,0))); if('xs' in R) R.xs=Math.max(0,Math.min(SIGIL_IDS.length,Math.floor(n(R.xs,0))));
   if('sig' in R) R.sig=Array.isArray(R.sig)?R.sig.filter((k,i,a)=>SIGILS[k]&&a.indexOf(k)===i).slice(0,SIGIL_MAX):[];
   if('fr' in R) R.fr=Math.max(0,Math.min(RIFT_FRAGS.length,Math.floor(n(R.fr,0)))); if('hb' in R) R.hb=Math.max(0,Math.floor(n(R.hb,0)));
-  if('wk' in R){ const W=R.wk; if(W&&typeof W==='object'&&n(W.w,0)>=1) R.wk={w:Math.floor(W.w),b:Math.max(0,Math.floor(n(W.b,0))),day:Math.max(0,Math.floor(n(W.day,0))),top:Math.max(0,Math.floor(n(W.top,0)))}; else delete R.wk; }
+  if('wk' in R){ const W=R.wk; if(W&&typeof W==='object'&&n(W.w,0)>=1) R.wk=Object.assign({w:Math.floor(W.w),b:Math.max(0,Math.floor(n(W.b,0))),day:Math.max(0,Math.floor(n(W.day,0))),top:Math.max(0,Math.floor(n(W.top,0)))},W.x?{x:1}:{});   /* x: a second attempt bought (R37) */ else delete R.wk; }
   if(R.gk&&typeof R.gk==='object'){ const o={}; for(const k in R.gk) if(GUARDIANS[k]&&isFinite(R.gk[k])) o[k]=Math.max(0,Math.floor(R.gk[k])); R.gk=o; } else delete R.gk;
 }
 
@@ -11797,6 +11799,65 @@ function dmCxHTML(){
     cxRow('Laying to rest','<span>At the Memorial, lay an ancestor to rest with its spirit: a free headstone tier and an ancestor counting double in its line.</span> <span>Corruption -'+DM_REST_CORR+'.</span>'),
     cxRow('A fall teaches','<span>The kind that dealt the blow gains '+DM_STUDY+' kills\' worth of study.</span> <span>The first fall to each boss move pays '+DM_RP+' research points.</span> <span>A fall shared with a minion is a deed for the Choir, once a day.</span>'),
     cxRow('The Ledger counts its own','At 10, 25 and 50 falls, the oldest name with no headstone gets one.')]);
+}
+// ===== R37 PR A: finish the cuts. Lines that earlier rounds left "not built", now built on the systems they named: the War
+// table reads the target's foe kits and their answers, sends squads to a gate at a difficulty you have cleared there or to
+// Vane Abbey, the weekly dive sells a second attempt, a body can be released as a spirit, and honouring a name teaches the
+// apprentices. CUTS_ON is the bots' switch ("off":["cuts"]).
+let CUTS_ON=true;
+const CUT_ANS=.03, CUT_WK_SHARDS=5, CUT_ABBEY_NIGHTS=3, CUT_REGALIA=.05, CUT_HON_LV=.25, CUT_HON_LOY=2;
+const cutOn=()=>CUTS_ON&&!!S&&!!S.player;
+// ----- B1: the War table's kit intel
+const KIT_ANSWER={shield:'reaper',ambush:'vanguard',thief:'vanguard',call:'reaper',pack:'striker',bomb:'reaper',sapper:'striker',skirm:'striker',
+  stance:'reaper',hexer:'vanguard',marker:'vanguard',purify:'striker',burrow:'mender',thorns:'striker',frenzy:'reaper',banner:'striker'};   // the role that carries each kit's answer
+function cutKits(di){   // the target's two most common foe kits, among kinds you have met
+  const D=DUNGEONS[di]; if(!D) return []; const n={}; for(const m of D.mobs){ const k=KIT_OF[m[0]]; if(k&&KITS[k]&&metName(m[0])) n[k]=(n[k]||0)+1; }
+  return Object.keys(n).sort((a,b)=>n[b]-n[a]||a.localeCompare(b)).slice(0,2);
+}
+const cutKitT=t=>!!t&&t.di!=null&&t.k!=='band'&&t.k!=='scav'&&t.k!=='camp'&&t.k!=='cache';
+const cutAnsK=(units,t)=>cutOn()&&cutKitT(t)&&Array.isArray(units)&&cutKits(t.di).some(k=>units.some(m=>m&&m.role===KIT_ANSWER[k]))?CUT_ANS:0;   // expOdds: the fight
+function cutIntelHTML(t,units){   // the War table, under the steps
+  if(!cutOn()||!cutKitT(t)) return ''; const ks=cutKits(t.di); if(!ks.length) return '';
+  return '<div class="u-sub exp-intel">'+ks.map(k=>'<div><b>'+KITS[k].name+'</b> &middot; <span>'+KITS[k].ans+'</span> &middot; <span class="dim">'+ROLES[KIT_ANSWER[k]].label+'</span></div>').join('')+(cutAnsK(units,t)?'<div class="ok">Your squad carries an answer: Fight +'+Math.round(CUT_ANS*100)+'%.</div>':'')+'</div>';
+}
+// ----- B2: a gate at a difficulty you have cleared there
+const cutHeatOk=(di,h)=>cutOn()&&h>=1&&h<HEAT.length&&((S.heatMax&&S.heatMax[di])|0)>=h;
+function cutHeatTargets(out,G){ if(!cutOn()) return; G.forEach(di=>{ for(let h=1;h<HEAT.length;h++) if(cutHeatOk(di,h)) out.push({k:'gate',di,h}); }); }   // expTargets
+function cutHeatOdds(p,t){   // expBase: the squad's strength against foes HEAT[h].foe times stronger
+  if(!t||!t.h||!HEAT[t.h]) return p; const x=p/Math.max(1e-6,1-p)/HEAT[t.h].foe; return clamp(x/(1+x),RAID_MIN,RAID_MAX);
+}
+const cutHeatPay=t=>t&&t.h&&HEAT[t.h]?HEAT[t.h].gold:1;   // expSpoils: the gate's gold
+const cutHeatName=t=>t&&t.h&&HEAT[t.h]?' ('+HEAT[t.h].name+')':'';
+// ----- B3: Vane Abbey as a target
+function cutAbbeyTarget(out){ if(cutOn()&&typeof abbeyOpen==='function'&&abbeyOpen()) out.push({k:'abbey',di:ABBEY}); }   // expTargets
+function cutAbbeySpoils(sp,k,g0,tro){   // expSpoils: the abbey's trophies, and now and then a piece of the Scribe's Regalia
+  sp.g=g0*.75*k; const ks=DUNGEONS[ABBEY].mobs.map(m=>m[0]).filter(n=>TROPHY[n]); for(let i=0;i<2&&ks.length;i++) tro(pick(ks),Math.round(2*k));
+  if(Math.random()<CUT_REGALIA){ const L=Object.values(ITEM).filter(d=>d.set===ABBEY&&!d.uq); if(L.length){ sp.items.push(pick(L).id); tally('cutRegalia'); } }
+}
+// ----- B5: the weekly dive's second attempt
+const cutWeekWhy=()=>{ if(!cutOn()||S.mode!=='town'||typeof riftOpen!=='function'||!riftOpen()) return 'closed'; const W=S.rift&&S.rift.wk;
+  if(!W||W.w!==weekNo()||W.day!==S.day) return 'Dive first today.'; if(W.x) return 'Once a week.'; if(riftShards()<CUT_WK_SHARDS) return 'Not enough shards.'; return ''; };
+function cutWeekAgain(){ if(cutWeekWhy()) return false; const W=wkSt(); S.rift.shards-=CUT_WK_SHARDS; W.x=1; W.day=0; tally('cutWeekX'); return true; }
+function cutWeekBtn(){ const w=cutWeekWhy(); if(w==='closed'||w==='Dive first today.'||w==='Once a week.') return '';
+  return '<button class="btn small" data-a="wagain"'+(w?' disabled title="'+w+'"':'')+'>Dive again today &middot; '+CUT_WK_SHARDS+' shards (once a week)</button>'; }
+// ----- B7: release a body as a spirit
+const cutRelCan=c=>cutOn()&&!!c&&!c.tried&&S.mode==='raise'&&!!S.run&&typeof SPIRIT_ON!=='undefined'&&SPIRIT_ON&&spiritOk(c.base)&&!soulBound(c);
+function cutRelease(id){
+  const r=S.run, c=r&&(r.corpses||[]).find(x=>x.id===id); if(!cutRelCan(c)) return false; c.tried=true; c.result='released';
+  const k=spiritKey(c.base,spiritTier(r)); r.lantern=r.lantern||[]; if(r.lantern.length<lanternCap()) r.lantern.push(k); else { S.spirits=S.spirits||{}; S.spirits[k]=(S.spirits[k]||0)+1; }
+  tally('spirits'); tally('cutRelease'); return true;
+}
+const cutRelBtn=c=>cutRelCan(c)?'<button class="btn small" data-a="release" data-k="'+c.id+'" title="Spend the body: its spirit goes into your lantern">Release its spirit</button>':'';
+// ----- B8: honouring a name teaches the apprentices
+function cutHonourAppr(){ if(!cutOn()||typeof apprL!=='function') return; for(const a of apprL()){ apprXp(a,Math.round(apprNeed(a.lvl)*CUT_HON_LV)); apprLoy(a,CUT_HON_LOY); } }
+function cutCxHTML(){
+  return '<p class="group-h">Finished in R37</p>'+cxList([
+    cxRow('Expedition intel','The War table names the target\'s two most common foe kits and their answers. A squad that carries an answering role: Fight +'+Math.round(CUT_ANS*100)+'%.'),
+    cxRow('Expeditions at a difficulty','<span>A gate can be sent at any difficulty you have cleared there.</span> <span>Its foes are as much stronger as in a run, and it pays that difficulty\'s gold.</span>'),
+    cxRow('Vane Abbey by night','<span>Once the abbey is open, a squad can spend '+CUT_ABBEY_NIGHTS+' nights in it: its trophies, and a '+Math.round(CUT_REGALIA*100)+'% chance a night of a Scribe\'s Regalia piece.</span>'),
+    cxRow('The weekly dive again','Once a week, after the day\'s dive, '+CUT_WK_SHARDS+' Rift Shards buy a second attempt the same day.'),
+    cxRow('Releasing a body','On the raise screen, a body can be released: it is spent, and its spirit goes into your lantern (or the Spirit Ledger if the lantern is full).'),
+    cxRow('Honouring teaches','Honouring a name at the Memorial gives every apprentice a quarter of a level and +'+CUT_HON_LOY+' loyalty.')]);
 }
 // ===== R16 PR A: TITLES AND COLLECTION 2.0 =====
 // Families: every title belongs to one of ten families (FAM_OF, from its id; a new title falls back on its group). Inscribed
@@ -18938,6 +18999,20 @@ TR_RX.unshift([/^The Rift leaks: a fold door opens in the (.+?) until day (\d+)\
 ].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
 TR_RX.unshift([/^(.+?) is laid to rest\. Its line remembers it twice\.?$/,"$1 huzura erdi. Soyu onu iki kez hatırlıyor."],
  [/^The Ledger counts its own: (\d+) falls\. A headstone is carved over (.+?)\.?$/,"Defter kendininkileri sayar: $1 düşüş. $2 için bir mezar taşı oyuldu."]);
+// ----- R37 PR A: finish the cuts (game-cuts.js)
+[
+ ["Finished in R37","R37'de tamamlananlar"],["Expedition intel","Sefer istihbaratı"],["Expeditions at a difficulty","Bir zorlukta seferler"],["Vane Abbey by night","Gece Vane Manastırı"],["The weekly dive again","Haftalık dalış yeniden"],["Releasing a body","Bir bedeni salmak"],["Honouring teaches","Onurlandırmak öğretir"],
+ ["The War table names the target's two most common foe kits and their answers. A squad that carries an answering role: Fight +3%.","Savaş masası hedefin en yaygın iki düşman takımını ve cevaplarını söyler. Cevap veren bir rol taşıyan bölük: Dövüş +%3."],
+ ["A gate can be sent at any difficulty you have cleared there.","Bir kapıya orada temizlediğin herhangi bir zorlukta gönderilebilir."],
+ ["Its foes are as much stronger as in a run, and it pays that difficulty's gold.","Düşmanları bir akındaki kadar güçlüdür ve o zorluğun altınını öder."],
+ ["Once the abbey is open, a squad can spend 3 nights in it: its trophies, and a 5% chance a night of a Scribe's Regalia piece.","Manastır açıldığında bir bölük orada 3 gece geçirebilir: ganimetleri ve her gece %5 ihtimalle bir Kâtibin Nişanları parçası."],
+ ["Once a week, after the day's dive, 5 Rift Shards buy a second attempt the same day.","Haftada bir, günün dalışından sonra 5 Yarık Kırığı aynı gün ikinci bir deneme satın alır."],
+ ["On the raise screen, a body can be released: it is spent, and its spirit goes into your lantern (or the Spirit Ledger if the lantern is full).","Diriltme ekranında bir beden salınabilir: harcanır ve ruhu fenerine gider (fener doluysa Ruh Defterine)."],
+ ["Honouring a name at the Memorial gives every apprentice a quarter of a level and +2 loyalty.","Anıt'ta bir adı onurlandırmak her çırağa çeyrek seviye ve +2 sadakat verir."],
+ ["Release its spirit","Ruhunu sal"],["Released as a spirit","Ruh olarak salındı"],["Spend the body: its spirit goes into your lantern","Bedeni harca: ruhu fenerine gider"],["Vane Abbey","Vane Manastırı"],
+ ["Dive again today · 5 shards (once a week)","Bugün yeniden dal · 5 kırık (haftada bir)"],["Dive first today.","Önce bugün dal."],["Once a week.","Haftada bir."],["Not enough shards.","Yeterli kırık yok."],
+ ["The Rift opens the weekly dive once more today.","Yarık bugün haftalık dalışı bir kez daha açıyor."],["Your squad carries an answer: Fight +3%.","Bölüğün bir cevap taşıyor: Dövüş +%3."]
+].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
 function trCore(t){ const nums=[]; const key=t.replace(/\d+(?:[.,]\d+)?/g,m=>{ nums.push(m); return '#'; }); let v=TR_DICT.get(key), low=false;
   if(v==null&&/^[a-z]/.test(key)){ v=TR_DICT.get(key[0].toUpperCase()+key.slice(1)); low=v!=null; }   // "every kill restores # mana" after "Censer: "
   if(v==null) return null; let i=0; v=v.replace(/#/g,()=>nums[i++]); return low?v[0].toLocaleLowerCase('tr')+v.slice(1):v; }
@@ -21126,7 +21201,7 @@ function codexSection(k){
       cxRow('Targets','A cleared gate (one or two nights). Today\'s cursed gate (one or two nights): steps '+pct(EXP_CURSE)+' harder, gold x'+EXP_CURSE_PAY+', two pieces of gear at most. Ten floors of the Hell Tower once your best is floor '+EXP_BAND_AT+' (two nights): Tower trophies, half the gold, a warden\'s heart '+pct(EXP_WARDEN)+' of nights. A hunt for a kind you have mastered (one night): the Fight '+pct(EXP_HUNT_KIT)+' harder, '+EXP_HUNT_TRO+' of its trophies, or a boss\'s heart '+pct(EXP_HEART)+' of nights. A scavenge near your deepest gate (one night): no Fight, bone dust and trophies, half the XP.'),
       cxRow('Dawn','With nights left, the squad waits at dawn for your word: press on (spoils '+pct(EXP_PRESS_PAY)+' more for each night pressed, steps '+pct(EXP_PRESS)+' harder), the risky path (no Approach and spoils doubled, but a lost Fight costs the weakest follower outright) or come home now. Spoils come home with the squad.'),
       cxRow('On the road','One night in ten that holds brings something on the road: a lost patrol of the living (the Embalmery keeps one, or the town calms), an old camp (bone dust) or another keeper\'s squad (win: spoils +50% that night; lose: a follower may fall).'),
-      cxRow('Rally','In battle, a Commander in your army gives one free order a room: Strike harder (your minions deal '+pct(RALLY_DMG)+' more damage this turn, '+pct(RALLY_DMG+RALLY_TWO)+' with two Commanders) or Steady (every minion sheds one condition). An Elder Commander (evolved twice) also makes Taunt last a turn longer and Bone Shield '+pct(ELDER_SHIELD-1)+' stronger.')]);
+      cxRow('Rally','In battle, a Commander in your army gives one free order a room: Strike harder (your minions deal '+pct(RALLY_DMG)+' more damage this turn, '+pct(RALLY_DMG+RALLY_TWO)+' with two Commanders) or Steady (every minion sheds one condition). An Elder Commander (evolved twice) also makes Taunt last a turn longer and Bone Shield '+pct(ELDER_SHIELD-1)+' stronger.')])+cutCxHTML();   /* R37 (game-cuts.js) */
   if(k==='rift') return cxP('Opens at level '+RIFT_LV+' once the Throne of Ash has fallen. Each depth is a '+RIFT_ROOMS+'-room run through a random gate\'s dead, at your level plus one per three depths, as strong as the deepest gate and '+pct(RIFT_STEP)+' harder per depth. Gear drops rise '+pct(RIFT_DROP)+' per depth (at most x'+RIFT_DROP_MAX+'). Clearing your deepest depth opens the next and leaves an extra legendary. No curses, no difficulty levels.')
     +'<p class="group-h">Sigils</p>'+cxP('Before a dive, pick up to '+SIGIL_MAX+' sigils. Each makes the dive harder in one way and adds to its reward multiplier, for gold, XP and gear drops. The first three open at depth '+SIGIL_AT+', one more every '+SIGIL_STEP+' depths of your deepest dive, or sooner for Rift Shards. A cleared dive pays '+SHARD_SIGIL+' shard per sigil.')
     +cxList(SIGIL_IDS.map(k=>cxRow(SIGILS[k].name,SIGILS[k].desc+' Rewards +'+Math.round(SIGILS[k].rew*100)+'%.',sigOpen(k)?(sigPicked().includes(k)?'Picked':'Open'):'')))
@@ -22390,7 +22465,7 @@ function riftHTML(){
 function weekHTML(){   // the weekly seeded dive (game-rift.js)
   const p=weekPlan(), b=weekBest(), top=(S.rift&&S.rift.wk&&S.rift.wk.top)||0, done=!!(S.rift&&S.rift.wk&&S.rift.wk.w===weekNo()&&S.rift.wk.day===S.day);
   let h='<p class="group-h">Weekly dive &middot; week '+p.w+'</p><p class="u-sub">The same rooms all week, from depth 1 down, one room a depth, a guardian every '+GUARD_EVERY+'th. Sigils: '+p.sig.map(k=>'<b title="'+SIGILS[k].desc+'">'+SIGILS[k].name+'</b>').join(', ')+'. Best this week: '+(b?'depth '+b:'none')+(top?' &middot; best ever: depth '+top:'')+'. No watch, no XP, gold or gear: a new weekly best pays a shard per '+WEEK_SHARD+' depths it adds, and from depth '+RB_AT+' a Riftborn piece.</p>';
-  h+='<div class="btns"><button class="btn" data-a="wdive"'+(weekReady()?'':' disabled')+'>'+(done?'Dived today':'Weekly dive')+'</button>';
+  h+='<div class="btns"><button class="btn" data-a="wdive"'+(weekReady()?'':' disabled')+'>'+(done?'Dived today':'Weekly dive')+'</button>'+cutWeekBtn();
   if(heartOpts().length) h+='<button class="btn small" data-a="rheart"'+(riftShards()>=RB_HEART?'':' disabled')+' title="A secret master\'s heart, for the Heartforge">Trade '+RB_HEART+' shards for a secret master\'s heart</button>';
   return h+'</div>';
 }
@@ -22417,14 +22492,14 @@ function raidHTML(){   // the War table: expeditions (game-exp.js)
   if(cmds.length&&raidGates().length){
     const c=cmds.find(m=>m.uid===ui.rc)||cmds[0], t=T.find(x=>tKey(x)===ui.rt)||T.filter(x=>x.k==='gate').slice(-1)[0], NN=expNights(t.k), nights=NN.includes(ui.rn)?ui.rn:NN[0], max=squadMax(c)-1;
     const sel=(ui.rsq||[]).filter(u=>pool.some(m=>m.uid===u&&m!==c&&!inOrder(m))).slice(0,max), units=[c].concat(sel.map(u=>pool.find(m=>m.uid===u)));
-    const rtag=m=>inReserve(m)?' &middot; Reserve':'', chip=x=>'<button class="btn small'+(tKey(x)===tKey(t)?' primary':'')+'" data-a="rtgt" data-k="'+tKey(x)+'" aria-pressed="'+(tKey(x)===tKey(t))+'">'+(x.k==='hunt'?x.kind:x.k==='gate'?DUNGEONS[x.di].name:EXP_NAME[x.k]+(x.k==='band'?' '+x.f+'-'+(x.f+9):x.k==='curse'?': '+DUNGEONS[x.di].name:''))+'</button>';
+    const rtag=m=>inReserve(m)?' &middot; Reserve':'', chip=x=>'<button class="btn small'+(tKey(x)===tKey(t)?' primary':'')+'" data-a="rtgt" data-k="'+tKey(x)+'" aria-pressed="'+(tKey(x)===tKey(t))+'">'+(x.k==='hunt'?x.kind:x.k==='gate'?DUNGEONS[x.di].name+cutHeatName(x):EXP_NAME[x.k]+(x.k==='band'?' '+x.f+'-'+(x.f+9):x.k==='curse'?': '+DUNGEONS[x.di].name:''))+'</button>';
     const p=expOdds(units,t,{}), cv=expCover(units), hunts=T.filter(x=>x.k==='hunt');
     h+=(cmds.length>1?'<p class="group-h">Commander</p><div class="chips">'+cmds.map(m=>'<button class="btn small'+(m===c?' primary':'')+'" data-a="rcmd" data-k="'+m.uid+'" aria-pressed="'+(m===c)+'">'+m.nick+rtag(m)+'</button>').join('')+'</div>':'<p class="u-sub">Commander: <b>'+c.nick+'</b>, '+theName(mName(c))+rtag(c)+'</p>')
      +'<p class="group-h">Target</p><div class="chips">'+T.filter(x=>x.k!=='hunt').map(chip).join('')+'</div>'+(hunts.length?'<p class="group-h">Hunts</p><div class="chips">'+hunts.map(chip).join('')+'</div>':'')
      +(NN.length>1?'<p class="group-h">Nights</p><div class="chips">'+NN.map(n=>'<button class="btn small'+(n===nights?' primary':'')+'" data-a="rnight" data-k="'+n+'" aria-pressed="'+(n===nights)+'">'+n+' night'+(n>1?'s':'')+'</button>').join('')+'</div>':'')
      +'<p class="group-h">Squad &middot; '+sel.length+'/'+max+'</p><div class="chips">'+pool.filter(m=>m!==c&&!inOrder(m)).map(m=>{ const on=sel.includes(m.uid); return '<button class="btn small'+(on?' primary':'')+'" data-a="rsq" data-k="'+m.uid+'" aria-pressed="'+on+'"'+(!on&&sel.length>=max?' disabled':'')+'>'+m.nick+' &middot; '+ROLES[m.role].label+' &middot; Lv '+m.lvl+rtag(m)+'</button>'; }).join('')+'</div>'
      +'<div class="exp-steps u-sub">'+EXP_STEPS.filter(s=>!(s==='fight'&&t.k==='scav')).map(s=>'<span>'+EXP_STEP_NAME[s]+' '+Math.round(p[s]*100)+'%'+(s==='approach'&&!cv.van?' (no vanguard)':s==='fight'&&!cv.fight?' (no striker or reaper)':s==='haul'&&!cv.mend?' (no mender: half the spoils lost)':'')+'</span>').join(' &middot; ')+'</div>'
-     +'<p class="u-sub war-note">An expedition is an order for tonight: the squad fights the rest of today\'s runs with you and marches when the day ends. Each night has three steps: a vanguard covers the Approach, strikers and reapers the Fight, a mender the Haul. Away, each keeps its place in the army or the Reserve. Cancel any time before nightfall.</p>'+siegeWarNote()
+     +cutIntelHTML(t,units)+'<p class="u-sub war-note">An expedition is an order for tonight: the squad fights the rest of today\'s runs with you and marches when the day ends. Each night has three steps: a vanguard covers the Approach, strikers and reapers the Fight, a mender the Haul. Away, each keeps its place in the army or the Reserve. Cancel any time before nightfall.</p>'+siegeWarNote()
      +'<div class="btns"><button class="btn primary" data-a="raid"'+(sel.length?'':' disabled title="Pick at least one follower"')+'>Send on '+tName(t)+' &middot; '+Math.round(expNightOdds(units,t,{})*100)+'% a night</button></div>';
   } else if(cmds.length) h+='<p class="lede">Clear a gate first.</p>';
   if(logs.length) h+='<p class="group-h">Last expeditions</p><ul class="raid-log">'+logs.slice(0,3).map(x=>'<li class="'+(x.won?'ok':'bad')+'">Day '+x.day+': '+x.nick+', '+(x.k&&x.k!=='gate'?EXP_NAME[x.k]+', ':'')+DUNGEONS[x.di].name+(x.nights>1?' &middot; '+x.nights+' nights':'')+' &middot; '+(x.won?'won':'lost'+(x.lost?' ('+x.lost+' fell)':''))+'</li>').join('')+'</ul>';
@@ -22567,13 +22642,14 @@ function raiseHTML(){
   const corpses=r.corpses.map(c=>{
     const ch=raiseChance(c), cost=raiseCost(c);
     let right;
-    if(c.tried) right=c.result==='raised'?'<span class="ok num">'+(c.res?'Raised to the Reserve as ':'Raised as ')+c.minion+'</span>':c.result==='exploded'?'<span class="dim num">Burst apart</span>':c.result==='taken'?'<span class="dim num rival-took">Taken by '+c.taken+'</span>':'<span class="bad num">Crumbled</span>';
+    if(c.tried) right=c.result==='raised'?'<span class="ok num">'+(c.res?'Raised to the Reserve as ':'Raised as ')+c.minion+'</span>':c.result==='exploded'?'<span class="dim num">Burst apart</span>':c.result==='taken'?'<span class="dim num rival-took">Taken by '+c.taken+'</span>':c.result==='released'?'<span class="dim num">Released as a spirit</span>':'<span class="bad num">Crumbled</span>';
     else if(quietLocked()) right='<span class="dim" title="The Quiet Valley: nothing rises until your first gate clear of this cycle.">The Ledger is quiet</span>';
     else if(soulBound(c)) right='<span class="dim num" title="'+SOUL_BOUND+'">Soul already bound</span>';
     else if(bench) right='<div class="btns" style="margin:0"><button class="btn primary small res-raise" data-a="raiseres" data-k="'+c.id+'"'+(P.mana<cost?' disabled':'')+' title="Your army is full: the minion goes to the Reserve">Raise to the Reserve &middot; '+ch+'% &middot; '+cost+' mana</button>'
       +(S.salts>0?'<button class="btn small" data-a="raiseressalt" data-k="'+c.id+'"'+(P.mana<cost?' disabled':'')+' title="Uses one Grave Salts ('+S.salts+' left)">With salts &middot; '+saltChance(c)+'%</button>':'')+'</div>';
     else right='<div class="btns" style="margin:0"><button class="btn primary small" data-a="raise" data-k="'+c.id+'"'+(P.mana<cost||full?' disabled':'')+(firstRaise()?' title="Your first raise always answers"':'')+'>Raise &middot; '+ch+'% &middot; '+cost+' mana</button>'
       +(S.salts>0?'<button class="btn small" data-a="raisesalt" data-k="'+c.id+'"'+(P.mana<cost||full?' disabled':'')+' title="Uses one Grave Salts ('+S.salts+' left)">With salts &middot; '+saltChance(c)+'%</button>':'')+'</div>';
+    right+=cutRelBtn(c);   /* R37 (game-cuts.js) */
     if(embCan(c)) right+='<button class="btn small" data-a="embkeep" data-k="'+c.id+'" title="Keep it in the Embalmery and raise it in town later">Keep for the Embalmery</button>';   /* game-town2.js */
     return '<div class="corpse'+(c.tried?' done '+c.result:'')+'" data-u="'+c.id+'"><div><div class="u-head">'+ico(c.base,c.rankI,c)+'<div class="u-id"><div class="u-top"><span class="rk r'+c.rankI+'">'+RANKS[c.rankI]+'</span><span class="u-tag">'+ROLES[c.role].label+(c.armed?' &middot; Armed':'')+(c.boss?' &middot; Boss':'')+(c.elite?' &middot; Elite':'')+'</span></div>'
      +'<div class="u-name" style="'+(c.elite?'color:var(--gold)':'')+'">'+c.name+'</div><div class="u-sub num">Lv '+c.lvl+masteryTag(c.base)+(LINES_ON&&lineN(c.base)?' &middot; <span class="line-t">'+lineTxt(c.base)+(lineBestTxt(c.base)?', '+lineBestTxt(c.base):'')+'</span>':'')
@@ -22844,7 +22920,7 @@ const ACTIONS={
   hfsw:k=>{ ui.hfsw=ui.hfsw===+k?null:+k; }, hfswap:k=>{ const a=k.split('|'); hfSwap(+a[0],+a[1],a[2]); ui.hfsw=null; },
   spec:k=>{ const a=k.split('|'); ui.msg=chooseSpec(a[0],+a[1],a[2])?{mk:1,m:'The '+BUILD[a[0]].name+' becomes the '+specName(a[0],+a[1],a[2])+'.',c:'ok'}:null; },
   respec:()=>{ if(ui.confirm!=='respec'){ ui.confirm='respec'; return; } ui.confirm=null; const n=respec(); ui.msg=n?{mk:1,m:n+' stat points come back to you. Spend them on the Hero tab.',c:'ok'}:null; },
-  embkeep:k=>{ embKeepId(k); },
+  embkeep:k=>{ embKeepId(k); }, release:k=>{ cutRelease(k); },
   embraise:k=>{ const r=embRaise(+k); ui.msg=r?{mk:1,m:r.ok?'The kept body rises: '+r.minion+'.':(r.m||'The kept body does not answer. It is gone.'),c:r.ok?'ok':'bad'}:{mk:1,m:'Your army and the Reserve are full.',c:'bad'}; },
   yardsell:k=>{ const g=yardSell(+k); ui.msg=g?{mk:1,m:'Sold at the Grave Market for '+g+' gold.',c:'ok'}:null; },
   ord:k=>{ pickOrder(+k); }, bfilter:k=>{ ui.bf=BD_F.some(x=>x[0]===k)?k:'all'; }, dawn:()=>{ ui.dawn=1; ui.tab=ui.tab||'gates'; }, dawnx:()=>{ ui.dawn=0; dawnSeen(); }, plan:k=>{ const [i,v]=String(k).split('|'); planSet(+i,v||''); },
@@ -22955,7 +23031,7 @@ const ACTIONS={
   keys:()=>{ ui.keys=!ui.keys; },
   renameo:k=>{ ui.rename=+k; const m=findMinion(+k); ui.rn=m?m.nick:''; }, renamex:()=>{ ui.rename=null; },
   rename:k=>{ if(renameMinion(+k,ui.rn)) ui.rename=null; },
-  honour:k=>{ const e=(S.memorial||[])[+k]; if(e&&honour(+k)) notify(e.nick+' is honoured. Your army is Remembered until dawn.','ok'); }, memall:()=>{ ui.memAll=!ui.memAll; }, dmrest:k=>{ const e=(S.memorial||[])[+k]; if(e&&dmRest(+k)) notify(e.nick+' is laid to rest. Its line remembers it twice.','ok'); }, maus:k=>{ const e=(S.memorial||[])[+k]; if(e&&raiseMaus(+k)) notify('A mausoleum rises over '+e.nick+'. Your minions have +'+Math.round(mausN()*MAUS_K*100)+'% max HP and attack for good.','ok'); },
+  honour:k=>{ const e=(S.memorial||[])[+k]; if(e&&honour(+k)) notify(e.nick+' is honoured. Your army is Remembered until dawn.','ok'); }, memall:()=>{ ui.memAll=!ui.memAll; }, wagain:()=>{ if(cutWeekAgain()) notify('The Rift opens the weekly dive once more today.','ok'); }, dmrest:k=>{ const e=(S.memorial||[])[+k]; if(e&&dmRest(+k)) notify(e.nick+' is laid to rest. Its line remembers it twice.','ok'); }, maus:k=>{ const e=(S.memorial||[])[+k]; if(e&&raiseMaus(+k)) notify('A mausoleum rises over '+e.nick+'. Your minions have +'+Math.round(mausN()*MAUS_K*100)+'% max HP and attack for good.','ok'); },
   head:k=>{ const e=(S.memorial||[])[+k]; if(e&&carveHead(+k)) notify('A headstone for '+e.nick+', tier '+e.hs+'. Your minions have +'+(headBonus()*100).toFixed(1)+'% max HP for good.','ok'); },
   losave:k=>{ const i=+k, L=(S.loadouts||[])[i]; if(L&&L.s&&ui.confirm!=='lo'+i){ ui.confirm='lo'+i; return; } ui.confirm=null; if(saveLoadout(i)) notify('Saved to '+loadoutName(i)+'.','ok'); },
   louse:k=>{ useLoadout(+k); }, loreno:k=>{ ui.lren=+k; ui.lrn=loadoutName(+k); }, lorenx:()=>{ ui.lren=null; }, loren:k=>{ if(renameLoadout(+k,ui.lrn)) ui.lren=null; },

@@ -5547,3 +5547,17 @@ TR_RX.unshift([/^The Rift leaks: a fold door opens in the (.+?) until day (\d+)\
 ].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
 TR_RX.unshift([/^(.+?) is laid to rest\. Its line remembers it twice\.?$/,"$1 huzura erdi. Soyu onu iki kez hatırlıyor."],
  [/^The Ledger counts its own: (\d+) falls\. A headstone is carved over (.+?)\.?$/,"Defter kendininkileri sayar: $1 düşüş. $2 için bir mezar taşı oyuldu."]);
+// ----- R37 PR A: finish the cuts (game-cuts.js)
+[
+ ["Finished in R37","R37'de tamamlananlar"],["Expedition intel","Sefer istihbaratı"],["Expeditions at a difficulty","Bir zorlukta seferler"],["Vane Abbey by night","Gece Vane Manastırı"],["The weekly dive again","Haftalık dalış yeniden"],["Releasing a body","Bir bedeni salmak"],["Honouring teaches","Onurlandırmak öğretir"],
+ ["The War table names the target's two most common foe kits and their answers. A squad that carries an answering role: Fight +3%.","Savaş masası hedefin en yaygın iki düşman takımını ve cevaplarını söyler. Cevap veren bir rol taşıyan bölük: Dövüş +%3."],
+ ["A gate can be sent at any difficulty you have cleared there.","Bir kapıya orada temizlediğin herhangi bir zorlukta gönderilebilir."],
+ ["Its foes are as much stronger as in a run, and it pays that difficulty's gold.","Düşmanları bir akındaki kadar güçlüdür ve o zorluğun altınını öder."],
+ ["Once the abbey is open, a squad can spend 3 nights in it: its trophies, and a 5% chance a night of a Scribe's Regalia piece.","Manastır açıldığında bir bölük orada 3 gece geçirebilir: ganimetleri ve her gece %5 ihtimalle bir Kâtibin Nişanları parçası."],
+ ["Once a week, after the day's dive, 5 Rift Shards buy a second attempt the same day.","Haftada bir, günün dalışından sonra 5 Yarık Kırığı aynı gün ikinci bir deneme satın alır."],
+ ["On the raise screen, a body can be released: it is spent, and its spirit goes into your lantern (or the Spirit Ledger if the lantern is full).","Diriltme ekranında bir beden salınabilir: harcanır ve ruhu fenerine gider (fener doluysa Ruh Defterine)."],
+ ["Honouring a name at the Memorial gives every apprentice a quarter of a level and +2 loyalty.","Anıt'ta bir adı onurlandırmak her çırağa çeyrek seviye ve +2 sadakat verir."],
+ ["Release its spirit","Ruhunu sal"],["Released as a spirit","Ruh olarak salındı"],["Spend the body: its spirit goes into your lantern","Bedeni harca: ruhu fenerine gider"],["Vane Abbey","Vane Manastırı"],
+ ["Dive again today · 5 shards (once a week)","Bugün yeniden dal · 5 kırık (haftada bir)"],["Dive first today.","Önce bugün dal."],["Once a week.","Haftada bir."],["Not enough shards.","Yeterli kırık yok."],
+ ["The Rift opens the weekly dive once more today.","Yarık bugün haftalık dalışı bir kez daha açıyor."],["Your squad carries an answer: Fight +3%.","Bölüğün bir cevap taşıyor: Dövüş +%3."]
+].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
