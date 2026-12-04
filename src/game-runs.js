@@ -54,6 +54,7 @@ function spawnRoom(){
   if(S.run.tw){ plogEnter('floor'); return chSeeded(spawnFloor,CH_SYS.floor,S.run.tw); }   /* challenge codes and the play log (game-playlog.js) */
   const r=S.run, room=r.room, boss=roomBoss(r,room);
   const list=(!boss&&r.pre&&r.pre[r.roomKind])||buildRoom(room,r.roomKind); r.pre=null;   // a door's room was rolled with the doors: what it showed is what waits
+  courtSetup(r,boss);   /* game-fights.js */
   r.enemies=list; r.corpses=[]; r.events=[]; r.turn=1; r.tj=[]; r.tjh={}; r.fx={}; r.target=list[0].id; delete r.lcU; delete r.mirU; delete r.mirS; delete r.flU; r.loot=[]; r.spoils=[]; r.lostLoot=[]; r.cmd={}; r.taunt=0; r.quiet=null; curseRoom(r); roomStart(list); soRoom(r); scarRoom(r); delete r.rsD; delete r.rsD2; plogEnter(r.roomKind,PLOG_OF); PLOG_OF=null;   /* Hunger (game-valley.js) */
   log(boss?(list[0].rival?list[0].name+' stands where the master should be, with their own dead around them.':list[0].secret?'The air turns wrong. This is not the master you came for.':'The air thickens. Something large waits ahead.'):(r.trial?'Trial, room ':'Room ')+(room+1)+' of '+r.rooms+(r.roomKind==='elite'?', behind the bloodied arch. These foes are stronger.':'.'));
   if(boss){ bossSpeaks(list[0],'hi'); fxe('boss',list[0]); }
@@ -94,6 +95,7 @@ function hurtFoe(e,d,ty){ if(abbeyMiss(e)) return; ty=MARGIN||(DTYPE[ty]?ty:'phy
   { const ik=inscDmgK(); if(ik!==1) d=Math.round(d*ik); }   /* the Gates, Tower and Rift, and Rival inscriptions (game-collection.js) */
   d=bossTaken(e,kitTaken(e,d));   /* Heartwood (game-boss-kits.js) */   /* Bulwark stance, a Banner-bearer beside it (game-kits.js) */
   if(e.shield>0){ const s=Math.min(e.shield,d); e.shield-=s; d-=s; if(d<=0){ mark(e,0,0); return; } }   // Bone Wall shield soaks damage first
+  d=fgHold(e,d); if(d<=0){ mark(e,0,0); return; }   /* the phase gate, a relic banner (game-fights.js) */
   if(e.hp>0&&d>=e.hp){ e.cd=deathCond(e,d); e.kb=d; }   /* kb: the killing blow (Morrow's scorch) */   // the killing blow decides the body's condition
   recBest('hit',d); d=Math.min(d,e.hp); e.hp-=d; mark(e,d,0); markType(e,d,ty,rs); if(ty!=='phys'||rs) fxe('typed',e,{ty,w:rs<0?1:rs>0?-1:0}); siegeHurt(e); kitHurt(e); nemHurt(e); bossHurt(e,d,ty); { const r=S.run; r.dd=(r.dd||0)+d; if(d>(r.mh||0)) r.mh=d; } }   /* damage dealt and the biggest hit this run, for the History */
 function hurtAlly(a,d,ty){
@@ -263,7 +265,7 @@ function act(kind){
   checkPhase(); bossRoomTurn();
   const hpBefore=P.hp;
   for(const e of liveFoes()){
-    if(e.hp<=0) continue; let alive=allies().filter(hittable); if(!alive.length) break;
+    if(e.hp<=0) continue; pgLift(e);   /* a boss that acts lets its phase line go (game-fights.js) */ let alive=allies().filter(hittable); if(!alive.length) break;
     if(e.stun>0){ delete e.it; delete e.burrow; e.stun--; e.froze=r.turn; if(e.charging) breakCharge(e,e.name+' is frozen. The frost breaks its focus and'); else log(e.name+' is frozen and cannot act.','ok'); continue; }
     if(e.abil&&bossTurn(e)){ if(P.hp<=0&&playerFalls()) return; checkDeaths(); continue; }   // a move turn keeps the planned blow for its next turn
     if(!intentOk(e)) rollIntent(e);   // the planned action, rolled again only if its target fell or Taunt pulled it away
@@ -296,7 +298,7 @@ function act(kind){
   tickDots(); if(P.hp<=0&&playerFalls()) return;
   inqHp(r); if(P.hp<hpBefore){ sfx('hurt'); if(hpBefore-P.hp>=pMax()*.2) ui.shake=true; }   // a heavy turn shakes the screen
   checkDeaths(); if(!liveFoes().length){ r.tt=(r.tt||0)+1; roomWon(); return; }
-  tjTurn(r); r.turn++; if(!hasRunMod('drought')){ let g=1+G('regen')+sk('soulwell')+(hasMod('deathless','a')?DEEP_REGEN:0); g=rbLungs(sigRegen(g)); if(omen()==='soulstorm'){ r.mf=(r.mf||0)+g*STORM_REGEN; const x=Math.floor(r.mf); r.mf-=x; g+=x; } g=wxRegen(r,g); P.mana=Math.min(pMana(),P.mana+g); } skillTick(); wxStorm(r);   /* Heat, Storm (game-wx.js) */   // Soul Storm: +20%, the fractions carried
+  tjTurn(r); r.turn++; rankTurn(r);   /* the second rank, a court (game-fights.js) */ if(!hasRunMod('drought')){ let g=1+G('regen')+sk('soulwell')+(hasMod('deathless','a')?DEEP_REGEN:0); g=rbLungs(sigRegen(g)); if(omen()==='soulstorm'){ r.mf=(r.mf||0)+g*STORM_REGEN; const x=Math.floor(r.mf); r.mf-=x; g+=x; } g=wxRegen(r,g); P.mana=Math.min(pMana(),P.mana+g); } skillTick(); wxStorm(r);   /* Heat, Storm (game-wx.js) */   // Soul Storm: +20%, the fractions carried
   echoTurn(); mfTurn(); bossEndTurn(); hfTurn();   /* Undone shieldbearers (game-kits.js), boss hazards (game-boss-kits.js) */
   if(!liveFoes().length){ checkDeaths(); if(S.mode==='battle'&&!liveFoes().length){ roomWon(); return; } }   /* a Bomber echo dragged under by a boss hazard can burst the last foes */
   if(hasFlag('halo')) allies().forEach(a=>{ if(a.hp>0) healAlly(a,Math.round((a.id==='p'?pMax():a.maxHp)*.04)); });
@@ -317,6 +319,7 @@ function gateCleared(r){   // the boss room of a gate is won: story, clear talli
   return Math.round(RK[di].clear*fk);
 }
 function roomWon(){
+  if(rankHeld(S.run)) return; fgWaveDone(S.run);   /* a wave's second rank; the turns it took (game-fights.js) */
   const r=S.run, P=S.player; r.events=[]; r.focus=false; r.execute=false; thinRoom(r); bondsRoom();   /* Thin (game-valley.js) */ lnClear(); if(r.turn>=LONG_HAUL&&!r.sweep) tally('longHaul');   /* The Long Name's thralls go; Long Haul (game-builds.js) */   /* Focus and Execute end with the room even if no minion phase came */
   let xp=r.wk?0:r.pending; r.pending=0; const dn0=r.downs||0;   /* the weekly dive pays only its own rewards (game-rift.js) */
   const last=r.room===r.rooms-1;

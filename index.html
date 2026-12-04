@@ -2497,6 +2497,7 @@ function spawnRoom(){
   if(S.run.tw){ plogEnter('floor'); return chSeeded(spawnFloor,CH_SYS.floor,S.run.tw); }   /* challenge codes and the play log (game-playlog.js) */
   const r=S.run, room=r.room, boss=roomBoss(r,room);
   const list=(!boss&&r.pre&&r.pre[r.roomKind])||buildRoom(room,r.roomKind); r.pre=null;   // a door's room was rolled with the doors: what it showed is what waits
+  courtSetup(r,boss);   /* game-fights.js */
   r.enemies=list; r.corpses=[]; r.events=[]; r.turn=1; r.tj=[]; r.tjh={}; r.fx={}; r.target=list[0].id; delete r.lcU; delete r.mirU; delete r.mirS; delete r.flU; r.loot=[]; r.spoils=[]; r.lostLoot=[]; r.cmd={}; r.taunt=0; r.quiet=null; curseRoom(r); roomStart(list); soRoom(r); scarRoom(r); delete r.rsD; delete r.rsD2; plogEnter(r.roomKind,PLOG_OF); PLOG_OF=null;   /* Hunger (game-valley.js) */
   log(boss?(list[0].rival?list[0].name+' stands where the master should be, with their own dead around them.':list[0].secret?'The air turns wrong. This is not the master you came for.':'The air thickens. Something large waits ahead.'):(r.trial?'Trial, room ':'Room ')+(room+1)+' of '+r.rooms+(r.roomKind==='elite'?', behind the bloodied arch. These foes are stronger.':'.'));
   if(boss){ bossSpeaks(list[0],'hi'); fxe('boss',list[0]); }
@@ -2537,6 +2538,7 @@ function hurtFoe(e,d,ty){ if(abbeyMiss(e)) return; ty=MARGIN||(DTYPE[ty]?ty:'phy
   { const ik=inscDmgK(); if(ik!==1) d=Math.round(d*ik); }   /* the Gates, Tower and Rift, and Rival inscriptions (game-collection.js) */
   d=bossTaken(e,kitTaken(e,d));   /* Heartwood (game-boss-kits.js) */   /* Bulwark stance, a Banner-bearer beside it (game-kits.js) */
   if(e.shield>0){ const s=Math.min(e.shield,d); e.shield-=s; d-=s; if(d<=0){ mark(e,0,0); return; } }   // Bone Wall shield soaks damage first
+  d=fgHold(e,d); if(d<=0){ mark(e,0,0); return; }   /* the phase gate, a relic banner (game-fights.js) */
   if(e.hp>0&&d>=e.hp){ e.cd=deathCond(e,d); e.kb=d; }   /* kb: the killing blow (Morrow's scorch) */   // the killing blow decides the body's condition
   recBest('hit',d); d=Math.min(d,e.hp); e.hp-=d; mark(e,d,0); markType(e,d,ty,rs); if(ty!=='phys'||rs) fxe('typed',e,{ty,w:rs<0?1:rs>0?-1:0}); siegeHurt(e); kitHurt(e); nemHurt(e); bossHurt(e,d,ty); { const r=S.run; r.dd=(r.dd||0)+d; if(d>(r.mh||0)) r.mh=d; } }   /* damage dealt and the biggest hit this run, for the History */
 function hurtAlly(a,d,ty){
@@ -2706,7 +2708,7 @@ function act(kind){
   checkPhase(); bossRoomTurn();
   const hpBefore=P.hp;
   for(const e of liveFoes()){
-    if(e.hp<=0) continue; let alive=allies().filter(hittable); if(!alive.length) break;
+    if(e.hp<=0) continue; pgLift(e);   /* a boss that acts lets its phase line go (game-fights.js) */ let alive=allies().filter(hittable); if(!alive.length) break;
     if(e.stun>0){ delete e.it; delete e.burrow; e.stun--; e.froze=r.turn; if(e.charging) breakCharge(e,e.name+' is frozen. The frost breaks its focus and'); else log(e.name+' is frozen and cannot act.','ok'); continue; }
     if(e.abil&&bossTurn(e)){ if(P.hp<=0&&playerFalls()) return; checkDeaths(); continue; }   // a move turn keeps the planned blow for its next turn
     if(!intentOk(e)) rollIntent(e);   // the planned action, rolled again only if its target fell or Taunt pulled it away
@@ -2739,7 +2741,7 @@ function act(kind){
   tickDots(); if(P.hp<=0&&playerFalls()) return;
   inqHp(r); if(P.hp<hpBefore){ sfx('hurt'); if(hpBefore-P.hp>=pMax()*.2) ui.shake=true; }   // a heavy turn shakes the screen
   checkDeaths(); if(!liveFoes().length){ r.tt=(r.tt||0)+1; roomWon(); return; }
-  tjTurn(r); r.turn++; if(!hasRunMod('drought')){ let g=1+G('regen')+sk('soulwell')+(hasMod('deathless','a')?DEEP_REGEN:0); g=rbLungs(sigRegen(g)); if(omen()==='soulstorm'){ r.mf=(r.mf||0)+g*STORM_REGEN; const x=Math.floor(r.mf); r.mf-=x; g+=x; } g=wxRegen(r,g); P.mana=Math.min(pMana(),P.mana+g); } skillTick(); wxStorm(r);   /* Heat, Storm (game-wx.js) */   // Soul Storm: +20%, the fractions carried
+  tjTurn(r); r.turn++; rankTurn(r);   /* the second rank, a court (game-fights.js) */ if(!hasRunMod('drought')){ let g=1+G('regen')+sk('soulwell')+(hasMod('deathless','a')?DEEP_REGEN:0); g=rbLungs(sigRegen(g)); if(omen()==='soulstorm'){ r.mf=(r.mf||0)+g*STORM_REGEN; const x=Math.floor(r.mf); r.mf-=x; g+=x; } g=wxRegen(r,g); P.mana=Math.min(pMana(),P.mana+g); } skillTick(); wxStorm(r);   /* Heat, Storm (game-wx.js) */   // Soul Storm: +20%, the fractions carried
   echoTurn(); mfTurn(); bossEndTurn(); hfTurn();   /* Undone shieldbearers (game-kits.js), boss hazards (game-boss-kits.js) */
   if(!liveFoes().length){ checkDeaths(); if(S.mode==='battle'&&!liveFoes().length){ roomWon(); return; } }   /* a Bomber echo dragged under by a boss hazard can burst the last foes */
   if(hasFlag('halo')) allies().forEach(a=>{ if(a.hp>0) healAlly(a,Math.round((a.id==='p'?pMax():a.maxHp)*.04)); });
@@ -2760,6 +2762,7 @@ function gateCleared(r){   // the boss room of a gate is won: story, clear talli
   return Math.round(RK[di].clear*fk);
 }
 function roomWon(){
+  if(rankHeld(S.run)) return; fgWaveDone(S.run);   /* a wave's second rank; the turns it took (game-fights.js) */
   const r=S.run, P=S.player; r.events=[]; r.focus=false; r.execute=false; thinRoom(r); bondsRoom();   /* Thin (game-valley.js) */ lnClear(); if(r.turn>=LONG_HAUL&&!r.sweep) tally('longHaul');   /* The Long Name's thralls go; Long Haul (game-builds.js) */   /* Focus and Execute end with the room even if no minion phase came */
   let xp=r.wk?0:r.pending; r.pending=0; const dn0=r.downs||0;   /* the weekly dive pays only its own rewards (game-rift.js) */
   const last=r.room===r.rooms-1;
@@ -5074,7 +5077,7 @@ const PHASE_LINES={
 };
 function checkPhase(){
   if(!S.run) return;
-  for(const e of liveFoes()) if(e.boss&&e.abil&&!e.phase2&&!e.hunger&&(e.tw||e.rival||e.rankI>=1||runHeat()>=2)&&e.hp<=e.maxHp*phaseAt()&&!hibernates(e)){   /* Vesh's Hibernation (game-pantheon.js) */   // the Rat King, a new player's first boss, keeps one phase
+  for(const e of liveFoes()) if(e.boss&&e.abil&&!e.phase2&&!e.hunger&&(e.tw||e.rival||e.rankI>=1||runHeat()>=2)&&e.hp<=e.maxHp*(e.pgAt||phaseAt())&&!hibernates(e)){   /* Vesh's Hibernation (game-pantheon.js) */   // the Rat King, a new player's first boss, keeps one phase
     e.phase2=true; e.fast=(e.fast||0)+1; e.alt=true; e.abilT=Math.min(e.abilT,2); if(e.reck) reckLastPage(e); if(!T_('rph_'+e.base)){ tally('rph_'+e.base); rsGain(RS_SRC.phase,'a second phase'); }   /* research (game-research.js) */   /* The Last Page (game-rival-arc.js) */   // Sundering Blow comes first (a boss with a move set has a twist instead)
     const l=PHASE_LINES[e.base]; log(e.name+(l?': "'+l+'"':' rises in fury.'),'boss'); const tw=bossTwist(e);
     log(tw?e.name+' enters its second phase: '+tw.name+'. '+tw.desc+' It moves faster and warns before every move.':e.name+' enters its second phase. It moves faster, warns before every move, and adds Sundering Blow.','bad'); sfx('phase'); fxe('phase',e); tally('phases'); moment(e.name+' enters its second phase','bad');
@@ -5517,7 +5520,7 @@ function spawnSiege(){   // one wave of the living
   const r=S.run, lvl=siegeLvl(), di=r.di, list=siegeWaveList(r,lvl,di);   /* the tier's wave and the wall (game-siege2.js) */
   if(r.room===r.rooms-1&&rivalSiegeNow()) rivalSiegeWave(list,r);   /* the rival's war, chapter 3 (game-rival-arc.js) */
   foeScale(list,DIFF.foeAtk[di]); affixAll(list); townSiegeWave(list,r);   /* the Bell Tower, the Library, the Apothecary (game-town2.js) */
-  r.enemies=list; r.corpses=[]; r.events=[]; r.turn=1; r.fx={}; r.target=list[0].id; r.loot=[]; r.spoils=[]; r.lostLoot=[]; r.cmd={}; r.taunt=0; r.quiet=null;
+  r.enemies=rankSplit(r,list); r.corpses=[]; r.events=[]; r.turn=1; r.fx={}; r.target=r.enemies[0].id;   /* two ranks from tier 3 (game-fights.js) */ r.loot=[]; r.spoils=[]; r.lostLoot=[]; r.cmd={}; r.taunt=0; r.quiet=null;
   log('Siege, wave '+(r.room+1)+' of '+r.rooms+'. '+(r.room===r.rooms-1?(r.rivalSiege?rv().name+' comes through the smoke with your stolen dead.':siegeBossLine(r)):r.room?'More of the living climb the walls.':'Torches at the walls. The living have come for you.'));
   if(r.room&&sbl('altar')){ const P=S.player, n=Math.round(pMana()*SIEGE_ALT*sbl('altar')); P.mana=Math.min(pMana(),P.mana+n); log('The Altar answers: +'+n+' mana.','ok'); }
   if(r.room&&sbl('ossuary')) for(let oi=0;oi<ossN()&&r.fallen&&r.fallen.length;oi++){ const c=r.fallen.splice(Math.floor(Math.random()*r.fallen.length),1)[0], lv=Math.max(1,c.lvl-SIEGE_OSS_GAP*Math.max(0,SIEGE_OSS_REF+1-sbl('ossuary')));   /* the Graveyard: two (game-siege2.js) */
@@ -8017,7 +8020,7 @@ PAGE_CHANCE.statue=.5;
 // S.siege gains tier and streak (written only once they change; absent means tier 1, no streak) and road (tonight's wall, kept
 // with guard and wall while a siege is pending). S.run.tier, S.run.road, S.run.burnt: the siege being fought.
 let STIERS_ON=true;   // the bots' "off":["siegetiers"]: every siege at tier 1
-const STIER_MAX=5, STIER_UP=2, STIER_PAY=[1,1.2,1.4,1.7,2], STIER_K=[.85,1.65,6,7,8.5] /* R31 (2026-12-03): was .8/1.2/1.5/1.85/2.2; the full bot held tiers 3-5 97-100% (a late army wipes a wave before it acts) and 94-96% of all sieges. Tiers 3-5 answered only past ~4x (at 3/4.5/6: 99/98/88%); now t1 82-86%, t2 86-93%, t3 89-91%, t4 95-96%, all sieges 86-89% (seeds 7700/9100) */, WITCH_MARK=1.5, SERMON_K=1.2, MARTYR_HP=.3, ABSOLVE_HEAL=.2, ABSOLVE_DR=.5;
+const STIER_MAX=5, STIER_UP=2, STIER_PAY=[1,1.2,1.4,1.7,2], STIER_K=[.85,1.65,4,5,6] /* R39 (2026-12-04): with ranks, banners and phase gates, 12-bot probes held t3 100% at 3x and 94% at 4x (t4-5 100% of few), all sieges 81% at both; 4/5/6 is the step down this round takes. R31 (2026-12-03): was .8/1.2/1.5/1.85/2.2; the full bot held tiers 3-5 97-100% (a late army wipes a wave before it acts) and 94-96% of all sieges. Tiers 3-5 answered only past ~4x (at 3/4.5/6: 99/98/88%); now t1 82-86%, t2 86-93%, t3 89-91%, t4 95-96%, all sieges 86-89% (seeds 7700/9100) */, WITCH_MARK=1.5, SERMON_K=1.2, MARTYR_HP=.3, ABSOLVE_HEAL=.2, ABSOLVE_DR=.5;
 const STIERS=[
   {name:'Militia',     rule:'The militia, crossbowmen, chaplains and a witch-hunter; the Inquisitor Captain leads.'},
   {name:'Templars',    rule:'Templar Shieldwalls and Flagellants join; the first wave brings a Templar elite.'},
@@ -8098,10 +8101,10 @@ function siegeFoe2(tok,lvl,di,t){   // one of the living from a wave token
   e.hp=e.maxHp; return e;
 }
 function siegeWaveList(r,lvl,di){   // spawnSiege: the wave for this tier and wall
-  const t=r.tier||1, W=t<=1?SIEGE_WAVE:STIER_WAVES[t-1], toks=(W[r.room]||W[W.length-1]).slice(), road=r.road;
+  const t=r.tier||1, W=purgeWave(r,t<=1?SIEGE_WAVE:STIER_WAVES[t-1]), toks=(W[r.room]||W[W.length-1]).slice(), road=r.road;
   if((road==='north'||road==='all')&&toks.length<5) toks.push('vanguard');
   if(road==='river'&&toks.length>2) toks.pop();
-  const list=toks.map(k=>siegeFoe2(road==='river'&&k!=='boss'&&!k.endsWith('*')&&k!=='reaper'?k+'*':k,lvl,di,t));
+  const list=toks.map(k=>siegeFoe2(road==='river'&&k!=='boss'&&!k.endsWith('*')&&k!=='reaper'?k+'*':k,lvl,di,t)); list.forEach(purgeBoss);   /* the Inquisitor's two gates (game-fights.js) */
   const K=STIER_K[t-1]; if(K!==1) for(const e of list){ e.maxHp=e.hp=Math.max(1,Math.round(e.maxHp*K)); e.atk=Math.max(1,Math.round(e.atk*K)); }
   if(road==='river') list.filter(e=>e.boss).forEach(e=>{ e.abilT=(e.abilT||0)+1; });
   spkSiegeWave(list,r,lvl,di);   /* the templars' report, a nemesis from the town's edge (game-spokes.js) */ apprInqWave(list,r,lvl);   /* an apprentice in the Inquisition's grey (game-after.js) */
@@ -8109,7 +8112,7 @@ function siegeWaveList(r,lvl,di){   // spawnSiege: the wave for this tier and wa
 }
 function siegeBegin2(r){   // beginSiege: tonight's tier, wall and burnt perk
   if(STIERS_ON&&sg().pd){ r.purge=1; log('The Purge: the Grand Inquisitor comes at every wall at once.','bad'); }
-  r.tier=siegeTier(); r.road=siegeRoad(); r.rooms=siegeRooms(r.tier); const b=siegeBurnPick(r.tier); if(b) r.burnt=b;
+  r.tier=siegeTier(); r.road=siegeRoad(); r.rooms=siegeRooms(r.tier); purgeSetup(r); const b=siegeBurnPick(r.tier); if(b) r.burnt=b;
   if(r.tier>1) log('Tier '+r.tier+': '+STIERS[r.tier-1].name+'. '+STIERS[r.tier-1].rule,'bad');
   if(r.road!=='grave') log('You hold the '+ROADS[r.road].name+'. '+ROADS[r.road].desc,'ok');
   if(b) log('The crusaders fire the '+BUILD[b].name+': its siege perk is lost for the night.','bad');
@@ -10321,13 +10324,14 @@ function pitChamp(i){   // the champion's fighters, fresh each bout
 const pitSize=i=>PIT_CHAMPS[i]?PIT_CHAMPS[i][1].length:1;
 function pitMine(uids){ return uids.map(u=>pitPool().find(m=>m.uid===u)).filter(Boolean).map((m,j)=>({n:m.nick,uid:m.uid,kind:m.kind,role:m.role,hp:m.maxHp,maxHp:m.maxHp,atk:Math.round(m.atk*godPitNamed(m)),tr:hasTrait(m,'stalwart')?'stalwart':hasTrait(m,'venom')?'venom':'',side:'p',j})).map((u,j)=>stPitTr(u,pitPool().find(m=>m.uid===u.uid))); }   /* a line's trait (game-story.js) */
 // ----- the bout
-function pitSim(mine,foes,tac,seed){
-  const rnd=trialRng(seed,7), log=[], all=mine.concat(foes), alive=s=>all.filter(u=>u.side===s&&u.hp>0);
+function pitSim(mine,foes,tacs,seed,upto){   // tacs: one order, or one a turn (R39: the bout turn by turn; the last order holds); upto: stop after that turn
+  const rnd=trialRng(seed,7), log=[], all=mine.concat(foes), alive=s=>all.filter(u=>u.side===s&&u.hp>0), tacAt=t=>Array.isArray(tacs)?(PIT_TAC[tacs[Math.min(t,tacs.length)-1]]?tacs[Math.min(t,tacs.length)-1]:'none'):tacs; let tac=tacAt(1);
   const hexd={};
   const tk=u=>u.trK||1, dmgK=(a,t)=>(a.side==='p'&&tac==='fury'?1.15:1)*(a.tr==='venom'?1+.1*tk(a):1)*(a.tr==='berserk'&&a.hp<a.maxHp/2?1+.25*tk(a):1)*(hexd[a.side+a.j]>0?.8:1);
   const takeK=t=>(t.tr==='stalwart'?1-.2*tk(t):1)*(t.side==='p'&&tac==='guard'&&t.role==='vanguard'?.75:1)*(t.side==='p'&&tac==='fury'?1.15:1);
   const lch=mkLeech(); let turn=1; const W=wxRule('pit')||{}, wx=!W.nowx, maxT=wx&&W.turns?W.turns:PIT_TURNS;   /* heat, storm; the Long Dark keeps the weather out (game-wx.js) */
-  for(;turn<=maxT&&alive('p').length&&alive('f').length;turn++){
+  const stopT=upto>0?Math.min(maxT,upto):maxT;
+  for(;turn<=stopT&&alive('p').length&&alive('f').length;turn++){ tac=tacAt(turn);
     if(wx&&W.storm&&turn%WX_STORM_EVERY===0){ const L=all.filter(u=>u.hp>0), u=L[Math.floor(rnd()*L.length)]; if(u){ const d=Math.max(1,Math.round(u.maxHp*WX_STORM)); u.hp=Math.max(1,u.hp-d); log.push([turn,'Lightning','hits',u.n,d]); } }
     for(const a of all){ if(a.hp<=0) continue; const foe=a.side==='p'?'f':'p', F=alive(foe), A=alive(a.side); if(!F.length) break;
       if(a.tr==='mending'&&a.hp<a.maxHp) a.hp=Math.min(a.maxHp,a.hp+Math.round(a.maxHp*.05*tk(a)));
@@ -10344,7 +10348,7 @@ function pitSim(mine,foes,tac,seed){
   }
   const hpF=s=>{ const L=all.filter(u=>u.side===s); return L.reduce((a,u)=>a+Math.max(0,u.hp),0)/Math.max(1,L.reduce((a,u)=>a+u.maxHp,0)); };
   const won=alive('p').length>0&&(!alive('f').length||(wx&&!!W.turns&&turn>maxT&&hpF('p')>hpF('f')));   /* heat: decided on HP */
-  return {won,turns:turn-1,log,mine,foes};
+  return {won,turns:turn-1,log,mine,foes,done:!alive('p').length||!alive('f').length||turn>maxT};
 }
 function pitOpp(){   // today's opponent: a tournament match (PR B), a rematch (PR B), else the next champion of the ladder
   const P=pitSt(); const t=tourOpp(); if(t) return t;
@@ -10363,7 +10367,7 @@ const pitBetMax=()=>Math.floor((S.gold||0)*PIT_BET_CAP);
 function pitOdds(mine,foes,tac,salt){ let w=0; for(let j=0;j<PIT_ODDS_N;j++) if(pitSim(mine.map(u=>Object.assign({},u)),foes.map(u=>Object.assign({},u)),tac,dayHash(S.day,salt|0,j,0xbe7)).won) w++; return Math.max(.05,Math.min(.95,(w+.5)/(PIT_ODDS_N+1))); }   // honest odds: the same bout fought sixteen other ways
 const pitPay=(bet,p)=>Math.round(bet*(1-godHouse())/p);   /* the Profane, rank 5 (game-pantheon.js) */
 function pitFight(uids,tac,bet){
-  if(pitWhy(uids)) return null; const P=pitSt(), o=pitOpp(), i=o.i; tac=PIT_TAC[tac]?tac:'none';
+  if(pitWhy(uids)) return null; const P=pitSt(), o=pitOpp(), i=o.i; tac=Array.isArray(tac)?tac.map(k=>PIT_TAC[k]?k:'none'):PIT_TAC[tac]?tac:'none';
   bet=Math.max(0,Math.min(pitBetMax(),Math.floor(+bet||0)));
   const mine=pitMine(uids), foes=o.k==='nem'?spkPitNemFoes(o):pitChamp(i), sideN=spkPitSides(o,mine,foes);   /* the villages' champions, a nemesis of the Pit (game-spokes.js) */ if(P.crown) mine.forEach(u=>{ u.atk=Math.round(u.atk*(1+PIT_CROWN)); u.hp=u.maxHp=Math.round(u.maxHp*(1+PIT_CROWN)); });
   if(mkPitFear()!==1) foes.forEach(u=>{ u.atk=Math.max(1,Math.round(u.atk*mkPitFear())); });   /* Marked: they fear you (game-marks.js) */
@@ -10406,7 +10410,7 @@ function pitFix(g){   // normalizeSave
   if(p.last&&typeof p.last==='object'&&PIT_CHAMPS[p.last.i]) o.last=p.last;
   if(p.crown) o.crown=1; { const vb=ix(p.vb); if(vb.length) o.vb=vb; } if(p.exD!=null) o.exD=p.exD|0;
   if(p.ch&&PIT_CHAMPS[p.ch.i]) o.ch={d:p.ch.d|0,i:p.ch.i|0};
-  if(p.hfl) o.hfl=1; if(Array.isArray(p.du)) o.du=p.du; spkPitFix(p,o);   /* game-spokes.js */   /* the purse (game-purse.js) */
+  pitStepFix(p,o);   /* R39 (game-fights.js) */ if(p.hfl) o.hfl=1; if(Array.isArray(p.du)) o.du=p.du; spkPitFix(p,o);   /* game-spokes.js */   /* the purse (game-purse.js) */
   if(p.tour&&Array.isArray(p.tour.b)&&[1,2,4,8].includes(p.tour.b.length)&&p.tour.b.every(x=>x===-1||PIT_CHAMPS[x])) o.tour={d:p.tour.d|0,b:p.tour.b.slice(),r:Math.max(0,Math.min(3,p.tour.r|0)),out:!!p.tour.out,won:!!p.tour.won};
   g.pit=o;
 }
@@ -10631,7 +10635,7 @@ const CR_BAND={
   thieves:{name:'The rival\'s thieves',pow:.95,who:[['Body-thief','Ash Revenant','striker'],['Body-thief','Ash Revenant','striker'],['Cutthroat','Crownless Duelist','striker',1]]},
   delvers:{name:'Delver heroes',  pow:1.35,who:[['Paladin','Throne Guard','vanguard'],['Ranger','Fruit Reaver','striker'],['Priest','Pallbearer','mender'],['Rogue','Crownless Duelist','striker',1]]}
 };
-const CR_POW=1.7;   /* R31 (2026-12-03): every band's strength, on top of its own pow. The full bot repelled 87-88% of raids at 1, 86% at 1.15 and 1.35, 79-81% at 1.7 (the spec aims at 80-85%) */
+let CR_POW=1.2;   /* let: R39's tuning probe sets it */   /* R39 (2026-12-04): with the posts' initiative, 12-bot probes repelled 85% and 88% of raids at 1.2. R31 (2026-12-03): every band's strength, on top of its own pow. The full bot repelled 87-88% of raids at 1, 86% at 1.15 and 1.35, 79-81% at 1.7 (the spec aims at 80-85%) */
 const CR_DELVERS=['Ser Aldous Vane','Mira of the Long Road','Brother Tamsin','Quick Hal','Dame Elsbet','Corwin Ashgrove','Sister Maud','Jory Lightfingers','Ser Edric the Bold','Wren of Greyhollow','Father Odo','Nell Two-Knives'];
 const cryptOpen=()=>CRYPT_ON&&!!S&&townOpen()&&bl('crypt')>=1;
 const crSt=()=>{ if(!S.crypt) S.crypt={rooms:[{t:'treasure',tr:[]}],share:.1,next:S.day+CR_GAP[1]}; return S.crypt; };
@@ -10673,14 +10677,14 @@ function crParty(band,day){   // the intruders, fresh: stats at your gate's rank
   const who=band==='robbers'&&allyGuard()?B.who.slice(1):B.who;   /* the ally's thieves guard: a robber fewer (game-after.js) */
   return who.map(([title,kind,role,lock,exo],j)=>{ const I=pitKindInfo(kind), s=mobStats(rk,lv,I.hf,I.af,false,band==='delvers'); const hp=Math.round(s.hp*B.pow*CR_POW*(role==='vanguard'?1.2:1));
     let n=title; if(nm){ const x=dayHash(day,j,0xd31)%nm.length; n=nm.splice(x,1)[0]+' the '+title; }
-    const u={n,kind,role,hp,maxHp:hp,atk:Math.round(s.atk*B.pow*CR_POW),side:'f',j}; if(lock) u.lock=1; if(exo) u.exo=1; return u; }); }
+    const u={n,kind,role,hp,maxHp:hp,atk:Math.round(s.atk*B.pow*CR_POW),side:'f',j,lvl:lv}; if(lock) u.lock=1; if(exo) u.exo=1; return u; }); }
 // ----- the night
 function crSim(rooms,party,watch,seed){   // room by room; returns {won (you held), lines, fallen (intruders), out (your posts that fell), room (where it ended)}
   const rnd=trialRng(seed,9), lines=[], out=[], fallen=[], ks={}, shrineK=typeof SPIRIT_ON!=='undefined'&&SPIRIT_ON?Math.min(CR_SHRINE_MAX,new Set(Object.keys(S.spirits||{}).filter(k=>S.spirits[k]>0).map(k=>k.split('|')[0])).size):0;
   const alive=()=>party.filter(u=>u.hp>0&&!u.gone); let ri=0; const broke=[], W=wxRule('crypt')||{}, tK=(W.trapK||1)*mkTrapK();   /* a Lich's stone (game-marks.js) */   /* fog and rain on the crypt (game-wx.js) */
   for(;ri<rooms.length&&alive().length;ri++){
     const R=rooms[ri], RN=CR_ROOM[R.t].name; party.forEach(u=>{ delete u.gone; delete u.root; delete u.pois; delete u.mir; });
-    const posts=R.posts.map((m,j)=>{ const fk=stFamK(R.posts,m); let hp=m.maxHp*(R.t==='hall'?1+CR_HALL:1)*fk, atk=m.atk*fk;   /* a family guards its tomb (game-story.js) */ if(R.t==='works'&&m.cons){ hp*=1+CR_WORKS; atk*=1+CR_WORKS; } return {n:m.nick,uid:m.uid,role:m.role,hp:Math.round(hp),maxHp:Math.round(hp),atk:Math.round(atk),side:'p',j}; });
+    const posts=R.posts.map((m,j)=>{ const fk=stFamK(R.posts,m); let hp=m.maxHp*(R.t==='hall'?1+CR_HALL:1)*fk, atk=m.atk*fk;   /* a family guards its tomb (game-story.js) */ if(R.t==='works'&&m.cons){ hp*=1+CR_WORKS; atk*=1+CR_WORKS; } return {n:m.nick,uid:m.uid,role:m.role,hp:Math.round(hp),maxHp:Math.round(hp),atk:Math.round(atk),side:'p',j,lvl:m.lvl|0}; });
     if(ri===rooms.length-1&&watch) posts.push({n:'You',hero:1,role:'vanguard',hp:pMax(),maxHp:pMax(),atk:Math.round(pAtk()*CR_WATCH_ATK),side:'p',j:9});
     lines.push([ri,RN+': '+alive().length+' intruder'+(alive().length>1?'s':'')+' enter'+(alive().length>1?'':'s')+(posts.length?', '+posts.length+' to meet them.':', and no one stands here.')]);
     // traps, unless a lockbreaker disarms the first
@@ -10700,7 +10704,7 @@ function crSim(rooms,party,watch,seed){   // room by room; returns {won (you hel
     for(let turn=1;turn<=CR_TURNS;turn++){
       const P=posts.filter(u=>u.hp>0), F=alive(); if(!P.length||!F.length) break;
       if(R.t==='maze') for(const u of F){ if(rnd()<CR_LOST){ u.gone=1; u.hp=Math.max(1,u.hp-Math.round(u.maxHp*.1)); lines.push([ri,u.n+' gets lost in the maze.']); } }
-      const order=vault?posts.concat(party):party.concat(posts);
+      const order=crInit(R,posts,party)?posts.concat(party):party.concat(posts);   /* initiative (game-fights.js) */
       for(const a of order){ if(a.hp<=0||a.gone) continue; const foeSide=a.side==='p'?'f':'p';
         if(turn===1&&((W.blind&&!vault&&a.side==='p'&&!a.hero)||(W.flood&&vault&&a.side==='f'))) continue;   /* fog: the posts don't see them come; rain: the flooded vault holds them */
         let T=foeSide==='f'?alive():posts.filter(u=>u.hp>0); if(foeSide==='f'&&stair) T=T.slice(0,1); if(a.side==='f'&&a.mir&&turn===1){ T=alive().filter(u=>u!==a); }
@@ -11972,6 +11976,98 @@ function roadHTML(){
   const R=roadRows(), PH={core:'The first days',web:'The web (days 10 to 40)',late:'The late kit (days 40 to 70)'};
   return cxP('Every system of the game, in the order it usually opens. An open one shows the day it opened; a closed one shows its next step, or Later while the step before it is still closed.')
     +Object.keys(PH).map(ph=>'<p class="group-h">'+PH[ph]+'</p>'+cxList(R.filter(r=>r.u.ph===ph).map(r=>cxRow(r.u.name,r.st==='open'?(r.day?'<span>Open since day '+r.day+'.</span>':'<span>Open.</span>'):r.st==='later'?'<span>Later.</span>':'<span>'+r.u.hint+'</span>',r.st==='open'?'Open':r.st==='later'?'':'Next')))).join('');
+}
+// ===== R39: fights one action can't skip. At the top of the curve a late army wiped a wave before it acted, and the cure
+// was ever bigger multipliers. These are rules instead. The phase gate: a boss with a second phase still to come holds at
+// its phase line against one action's damage (overkill is lost) until it has acted once, so its twist always shows; for
+// siege bosses from tier 3, the Purge's Grand Inquisitor (two gates, 66% and 33%, the second its Last Rite), gate bosses
+// at Brutal and Nightmare, Tower wardens from floor 50 and Rift guardians. Siege waves from tier 3 come in two ranks: the
+// front (vanguards, Shieldwalls, the boss) at once and the rest at the start of turn 2, whatever became of the first. A
+// Relic Bearer's banner keeps its rank from the first lethal blow. The Purge is three waves of two ranks. A Brutal or
+// Nightmare gate boss is joined by one of its court on turn 2. The crypt's posts strike first in vaults, on stairs and
+// where they outrank the band. The Pit's bouts can be fought turn by turn (pitSim takes one order a turn).
+// Run state only: e.pgate (held), e.pgAt (its line), e.gi/e.lr (the Inquisitor's gates), e.rk/e.bnU (rank, banner used),
+// r.rank2 (the rank still to come), r.addT (a court still to come); S.pit.step (a bout fought turn by turn).
+let PGATE_ON=true, RANKS_ON=true;   // the bots' "off":["pgate"] and "off":["ranks"]
+const PG_TW_FLOOR=50, RANK_TIER=3, GI_GATES=[.66,.33], PURGE_WAVES=3, LAST_RITE_HEAL=.2;
+const PURGE_TBL=[['templar*','flag','striker','exor','mender'],['templar','exor','pyre','hound','dog','relic'],['boss','templar','pyre','relic','flag','mender']];
+// ----- the phase gate
+function pgOn(e){ const r=S.run; if(!PGATE_ON||!r||!e||!e.boss||!e.abil||e.hunger) return false;
+  if(r.siege) return (r.tier|0)>=RANK_TIER; if(r.rift) return !!e.guard; if(r.tw) return (r.tw|0)>=PG_TW_FLOOR; return runHeat()>=2; }
+const pgLine=(e,p)=>Math.max(1,Math.floor(e.maxHp*p));
+function fgHold(e,d){   // hurtFoe, before the blow lands: the phase gate, the Last Rite's gate and a relic banner
+  if(!(d>0)||!S.run) return d;
+  if(pgOn(e)){
+    const p=e.pgAt||phaseAt(), L=pgLine(e,p);
+    if(e.pgate) return Math.max(0,Math.min(d,e.hp-(e.pgL||L)));
+    if(!e.phase2&&e.hp>L&&e.hp-d<L&&!hibernates(e)){ e.pgate=1; e.pgL=L; tally('pgate'); log(e.name+' holds at the edge of its second phase. It will show its twist before it falls further.','bad'); return e.hp-L; }
+    if(e.gi&&e.phase2&&!e.lr){ const L2=pgLine(e,GI_GATES[1]); if(e.hp>L2&&e.hp-d<L2){ e.pgate=1; e.pgL=L2; e.lr=1; tally('pgate'); lastRite(e); return e.hp-L2; } }
+  }
+  if(RANKS_ON&&e.rk&&!e.bnU&&d>=e.hp&&e.hp>1&&S.run.enemies.some(o=>o!==e&&o.hp>0&&o.base==='Relic Bearer'&&o.rk===e.rk)){ e.bnU=1; tally('bannerSave'); log('The Relic Bearer\'s banner holds '+e.name+' up at 1 HP.','bad'); return e.hp-1; }
+  return d;
+}
+function pgLift(e){ if(e&&e.pgate){ delete e.pgate; delete e.pgL; } }   // the foes' turn: a boss that acts lets its line go
+function lastRite(e){   // the Grand Inquisitor's second gate: the current rank mends
+  let n=0; for(const f of liveFoes()){ const h=Math.min(f.maxHp-f.hp,Math.round(f.maxHp*LAST_RITE_HEAL)); if(h>0&&f!==e){ f.hp+=h; n++; } }
+  log(e.name+' speaks the Last Rite: '+n+' of the living mend, and it will not fall further this turn.','bad'); moment('The Last Rite','bad'); sfx('phase');
+}
+// ----- ranks: siege waves from tier 3, the Purge, a Brutal gate boss's court
+const RANK_FRONT=e=>e.boss||e.role==='vanguard'||e.base==='Templar Shieldwall';
+function rankSplit(r,list){   // spawnSiege: the front rank now, the rest at the start of turn 2
+  delete r.rank2; if(!RANKS_ON||!r.siege||(r.tier|0)<RANK_TIER||list.length<2) return list;
+  let a=list.filter(RANK_FRONT), b=list.filter(e=>!RANK_FRONT(e));
+  if((r.tier|0)===4) b.sort((x,y)=>(/Hound/.test(y.base)?1:0)-(/Hound/.test(x.base)?1:0));   // the Hound Master's hounds lead the second rank
+  if(!b.length) b=[a.splice(a.findIndex(e=>!e.boss)>=0?a.findIndex(e=>!e.boss):a.length-1,1)[0]]; if(!a.length) a=[b.shift()];
+  a.forEach(e=>{ e.rk=1; }); b.forEach(e=>{ e.rk=2; }); r.rank2=b; return a;
+}
+function rankIn(r){   // the second rank (or a boss's court) arrives; true when it did
+  if(r.rank2&&r.rank2.length){ const L=r.rank2; delete r.rank2; r.enemies.push(...L); tally('rank2'); log('The second rank comes over the wall: '+L.map(e=>e.name).join(', ')+'.','bad'); fxe('boss',L[0]); return true; }
+  if(r.addT){ delete r.addT; const b=liveFoes().find(e=>e.boss); if(b){ const a=summonAdd(b); if(a){ tally('court'); log(b.name+'\'s court answers: '+a.name+' joins the fight.','bad'); return true; } } }
+  return false;
+}
+function rankTurn(r){ if(r.turn>=2&&(r.rank2||r.addT)) rankIn(r); }   // after r.turn++
+const rankHeld=r=>!!(r&&r.rank2&&r.rank2.length&&rankIn(r));   // roomWon: a wave isn't over while its second rank waits
+function courtSetup(r,boss){   // spawnRoom: a Brutal or Nightmare gate boss gets its court on turn 2
+  delete r.addT; if(RANKS_ON&&boss&&!r.tw&&!r.rift&&!r.siege&&!r.trial&&!r.sv&&runHeat()>=2) r.addT=1;
+}
+function purgeSetup(r){ if(RANKS_ON&&r.purge) r.rooms=PURGE_WAVES; }   // siegeBegin2
+const purgeWave=(r,W)=>RANKS_ON&&r.purge?PURGE_TBL:W;   // siegeWaveList
+function purgeBoss(e){ if(RANKS_ON&&S.run&&S.run.purge&&e&&e.base==='The Grand Inquisitor'){ e.gi=1; e.pgAt=GI_GATES[0]; } }   // siegeWaveList
+function fgWaveDone(r){ if(!r) return; if(r.siege){ tally('sgWaves'); tally('sgWaveT',r.turn|0); } else if(roomBoss(r,r.room)&&runHeat()>=2&&!r.tw&&!r.rift) { tally('bbRooms'); tally('bbT',r.turn|0); } }   // roomWon: turns a wave or a hard boss room took
+const fgRankTag=r=>r&&r.rank2&&r.rank2.length?' &middot; <span class="bad">Rank 2 arrives next turn ('+r.rank2.length+')</span>':r&&r.addT?' &middot; <span class="bad">Its court arrives next turn</span>':'';   // the battle's Foes header
+// ----- the crypt: initiative
+const crInit=(R,posts,party)=>R.t==='vault'||R.t==='stair'||(RANKS_ON&&posts.reduce((a,u)=>a+(u.lvl|0),0)>party.filter(u=>u.hp>0).reduce((a,u)=>a+(u.lvl|0),0));
+// ----- the Pit: a bout turn by turn (S.pit.step = {u: fighters, o: the orders so far, b: the bet})
+const pitStepSt=()=>{ const P=pitSt(); return P.step&&Array.isArray(P.step.u)&&Array.isArray(P.step.o)?P.step:null; };
+function pitStepStart(uids,bet){ if(pitStepSt()||pitWhy(uids)) return false; pitSt().step={u:uids.slice(),o:[],b:Math.max(0,Math.min(pitBetMax(),Math.floor(+bet||0)))}; return true; }
+function pitStepView(){   // the bout so far, replayed from the orders (the same dice as the bout at once)
+  const st=pitStepSt(); if(!st) return null; const o=pitOpp(); if(!o) return null; const mine=pitMine(st.u), foes=o.k==='nem'?spkPitNemFoes(o):pitChamp(o.i);
+  return pitSim(mine,foes,st.o.length?st.o:'none',dayHash(S.day,S.ngp|0,o.i,0x917),st.o.length);
+}
+function pitStep(order){   // one turn with this order; the bout settles through pitFight when it ends
+  const st=pitStepSt(); if(!st||!PIT_TAC[order]) return null; st.o.push(order); const v=pitStepView();
+  if(v&&(v.done||st.o.length>=PIT_TURNS)){ const o=st.o.slice(), u=st.u, b=st.b; delete pitSt().step; return pitFight(u,o,b); }
+  return v;
+}
+function pitStepAll(){ const st=pitStepSt(); if(!st) return null; const o=st.o.slice(), u=st.u, b=st.b; delete pitSt().step; return pitFight(u,o.length?o:'none',b); }   // resolve at once: the last order holds to the end
+function pitStepFix(p,o){ const s=p.step; if(s&&Array.isArray(s.u)&&Array.isArray(s.o)&&s.o.every(k=>PIT_TAC[k])) o.step={u:s.u.filter(x=>Number.isInteger(x)),o:s.o.slice(0,PIT_TURNS),b:Math.max(0,s.b|0)}; }   // pitFix
+function pitStepHTML(){   // the Pit card while a bout is fought turn by turn
+  const v=pitStepView(), st=pitStepSt(); if(!v||!st) return ''; const n=st.o.length, bar=u=>'<div class="tt-row"><div><h4>'+u.n+'</h4><div class="u-sub">'+(u.hp>0?Math.round(u.hp)+' / '+u.maxHp+' HP':'Down')+'</div></div></div>';
+  const last=v.log.filter(x=>x[0]===n);
+  return '<p class="group-h">Turn by turn &middot; turn '+(n+1)+'</p><div class="items">'+v.mine.map(bar).join('')+'</div><p class="group-h">Against</p><div class="items">'+v.foes.map(bar).join('')+'</div>'
+    +(last.length?'<div class="pit-log">'+last.map(x=>'<div class="u-sub">'+x[1]+' '+(x[2]==='falls'?'falls':x[2]+' '+x[3]+' for '+x[4])+'</div>').join('')+'</div>':'')
+    +'<p class="q-note">This turn\'s order:</p><div class="chips">'+Object.keys(PIT_TAC).map(k=>'<button class="btn small" data-a="pitturn" data-k="'+k+'" title="'+PIT_TAC[k].d+'">'+PIT_TAC[k].name+'</button>').join('')+'</div>'
+    +'<div class="btns"><button class="btn small" data-a="pitall">Resolve at once</button></div>';
+}
+// ----- the Codex
+function fgCxHTML(){
+  return '<p class="group-h">Fights one action can\'t skip</p>'+cxList([
+    cxRow('The phase gate','<span>A boss with its second phase still to come holds at the line against one action: the rest of the blow is lost, and it falls further only after it has acted once.</span> <span>Siege bosses from tier '+RANK_TIER+', gate bosses at Brutal and Nightmare, Tower wardens from floor '+PG_TW_FLOOR+' and Rift guardians.</span>'),
+    cxRow('Two ranks','<span>From siege tier '+RANK_TIER+', a wave comes in two ranks: the vanguards, Shieldwalls and the boss at once, the rest at the start of turn 2.</span> <span>A Relic Bearer\'s banner keeps its rank from the first lethal blow, once each, while it stands.</span>'),
+    cxRow('The Purge','<span>'+PURGE_WAVES+' waves of two ranks.</span> <span>The Grand Inquisitor holds at 66% and at 33%: Absolution, then the Last Rite.</span>'),
+    cxRow('A Brutal court','At Brutal and Nightmare, a gate boss is joined by one of its court on turn 2.'),
+    cxRow('The crypt\'s initiative','In a vault, on the stairs, or where your posts outrank the band, your posts strike first.'),
+    cxRow('Turn by turn in the Pit','<span>A bout can be fought one turn at a time, with a new order each turn.</span> <span>Resolve at once keeps the last order to the end.</span>')]);
 }
 // ===== R16 PR A: TITLES AND COLLECTION 2.0 =====
 // Families: every title belongs to one of ten families (FAM_OF, from its id; a new title falls back on its group). Inscribed
@@ -19169,6 +19265,25 @@ TR_RX.unshift([/^In the margin, in (.+?)'s hand and then in another: "We both ke
  ["Or sooner: once your crypt has held # raids","Ya da daha erken: kriptan # baskına dayandığında"]
 ].forEach(([k,v])=>{ k=k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''); if(!TR_DICT.has(k)) TR_DICT.set(k,v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')); });
 TR_RX.unshift([/^New: (.+?)\. Read about it in the Codex \(The road ahead\)\.$/,(m,n)=>'Yeni: '+trText(n)+'. Kodeks\'te oku (Önümüzdeki yol).']);
+[ // R39: fights one action can't skip (game-fights.js)
+ ["Fights one action can't skip","Tek hamlenin atlayamayacağı dövüşler"],["The phase gate","Evre kapısı"],
+ ["A boss with its second phase still to come holds at the line against one action: the rest of the blow is lost, and it falls further only after it has acted once","İkinci evresi henüz gelmemiş bir patron tek bir hamleye karşı çizgide durur: darbenin geri kalanı boşa gider ve ancak bir kez davrandıktan sonra daha aşağı düşer"],
+ ["Siege bosses from tier #, gate bosses at Brutal and Nightmare, Tower wardens from floor # and Rift guardians","#. kademeden kuşatma patronları, Acımasız ve Kâbus'ta kapı patronları, #. kattan Kule gardiyanları ve Yarık bekçileri"],
+ ["Two ranks","İki saf"],["From siege tier #, a wave comes in two ranks: the vanguards, Shieldwalls and the boss at once, the rest at the start of turn #","#. kuşatma kademesinden itibaren bir dalga iki saf hâlinde gelir: öncüler, Kalkan Duvarları ve patron hemen, geri kalanı #. turun başında"],
+ ["A Relic Bearer's banner keeps its rank from the first lethal blow, once each, while it stands","Bir Emanet Taşıyıcısı'nın sancağı, ayakta kaldıkça safını ilk ölümcül darbeden birer kez korur"],
+ ["The Purge","Arınma"],["# waves of two ranks","İki saflı # dalga"],["The Grand Inquisitor holds at #% and at #%: Absolution, then the Last Rite","Büyük Engizisyoncu %#'te ve %#'te durur: önce Günah Çıkarma, sonra Son Ayin"],
+ ["A Brutal court","Acımasız bir maiyet"],["At Brutal and Nightmare, a gate boss is joined by one of its court on turn #","Acımasız ve Kâbus'ta bir kapı patronuna #. turda maiyetinden biri katılır"],
+ ["The crypt's initiative","Kriptanın ilk hamlesi"],["In a vault, on the stairs, or where your posts outrank the band, your posts strike first","Bir mahzen odasında, merdivenlerde ya da nöbetçilerin çeteden üstün olduğu yerde, nöbetçilerin önce vurur"],
+ ["Turn by turn in the Pit","Çukur'da tur tur"],["A bout can be fought one turn at a time, with a new order each turn","Bir maç her tur yeni bir emirle tur tur dövüşülebilir"],["Resolve at once keeps the last order to the end","Hemen bitir, son emri sonuna kadar korur"],
+ ["Held at the line","Çizgide tutuluyor"],["It will show its twist before it falls further","Daha aşağı düşmeden önce dönüşünü gösterecek"],["Its court arrives next turn","Maiyeti gelecek tur geliyor"],
+ ["Turn by turn","Tur tur"],["Against","Karşısında"],["This turn's order:","Bu turun emri:"],["Resolve at once","Hemen bitir"],["Fight turn by turn","Tur tur dövüş"],["Give a new order each turn","Her tur yeni bir emir ver"],["Down","Düştü"],
+ ["The Last Rite","Son Ayin"]
+].forEach(([k,v])=>{ k=k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''); if(!TR_DICT.has(k)) TR_DICT.set(k,v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')); });
+TR_RX.unshift([/^Rank 2 arrives next turn \((\d+)\)$/,"2. saf gelecek tur geliyor ($1)"],[/^Turn by turn · turn (\d+)$/,"Tur tur · $1. tur"],
+ [/^(.+?) holds at the edge of its second phase\. It will show its twist before it falls further\.$/,"$1 ikinci evresinin eşiğinde duruyor. Daha aşağı düşmeden önce dönüşünü gösterecek."],
+ [/^The Relic Bearer's banner holds (.+?) up at 1 HP\.$/,"Emanet Taşıyıcısı'nın sancağı $1'i 1 canla ayakta tutuyor."],
+ [/^(.+?) speaks the Last Rite: (\d+) of the living mend, and it will not fall further this turn\.$/,"$1 Son Ayin'i okuyor: yaşayanlardan $2 kişi iyileşiyor ve bu tur daha aşağı düşmeyecek."],
+ [/^The second rank comes over the wall: (.+)\.$/,"İkinci saf surdan aşıyor: $1."],[/^(.+?)'s court answers: (.+?) joins the fight\.$/,"$1'in maiyeti cevap veriyor: $2 dövüşe katılıyor."]);
 function trCore(t){ const nums=[]; const key=t.replace(/\d+(?:[.,]\d+)?/g,m=>{ nums.push(m); return '#'; }); let v=TR_DICT.get(key), low=false;
   if(v==null&&/^[a-z]/.test(key)){ v=TR_DICT.get(key[0].toUpperCase()+key.slice(1)); low=v!=null; }   // "every kill restores # mana" after "Censer: "
   if(v==null) return null; let i=0; v=v.replace(/#/g,()=>nums[i++]); return low?v[0].toLocaleLowerCase('tr')+v.slice(1):v; }
@@ -21391,7 +21506,8 @@ function codexSection(k){
       cxRow('Victory','Gold worth about '+SIEGE_GOLD+' clears of the deepest open gate, bone dust, one piece of that gate\'s gear with a bonus line, and the raise screen for the last wave\'s bodies.'),
       cxRow('Guard and wall','On the night, before the first wave, choose one building to guard: a defeat cannot burn it (another burns instead, or you pay the fine if none is left). You can also send up to '+SIEGE_WALL+' Reserve minions to the wall: they fight this siege in your front row without taking army places, and go back to the Reserve when it ends. Raiders and minions waiting at the gate cannot go.'),
       cxRow('Defeat','Fleeing counts as one. No XP is lost and nothing is deleted. One built building is damaged: its effects, siege perk included, are lost until you repair it on the Town tab for '+pct(SIEGE_REPAIR)+' of its current level\'s gold. Only one can be damaged at a time; a defeat while one is costs '+pct(SIEGE_FINE)+' of the gold you carry instead (at most about '+SIEGE_FINE_MAX+' clear\'s worth).')])
-    +'<p class="group-h">Buildings on the walls</p>'+cxList(Object.keys(BUILD).filter(b=>SIEGE_PERK[b]).map(b=>cxRow(BUILD[b].name,SIEGE_PERK[b].d,'Level '+bl(b)+'/'+BUILD_MAX)))+siegeTiersCx()
+    +'<p class="group-h">Buildings on the walls</p>'+cxList(Object.keys(BUILD).filter(b=>SIEGE_PERK[b]).map(b=>cxRow(BUILD[b].name,SIEGE_PERK[b].d,'Level '+bl(b)+'/'+BUILD_MAX)))+siegeTiersCx()+fgCxHTML()   /* R39 (game-fights.js) */
+    
     +(T_('sieges')?cxP('Sieges fought: '+T_('sieges')+', held: '+T_('siegeWins')+'.'):'');
   if(k==='army') return cxP('The Army tab is the command view over your army and the Reserve. Only its buttons change anything; filters and sorting change only what it shows.')
     +cxList([cxRow('Command','Power (attack x2 plus a quarter of health, added up over the army), damage per turn (the attack of every minion that strikes; menders heal instead), health, and the Reserve\'s power. Below them, one bar per role shows its share of the army; press one to show only that role.'),
@@ -21893,13 +22009,14 @@ function pitHTML(){
   if(P.crown) h+='<p class="q-note ok">The Crown of the Pit: your fighters are '+Math.round(PIT_CROWN*100)+'% stronger here.</p>';
   if(P.tour&&!P.tour.out&&!P.tour.won&&S.day<=P.tour.d+2) h+='<p class="group-h">Tournament &middot; '+['quarter-finals','semi-finals','final'][Math.min(2,P.tour.r)]+'</p><p class="q-note">'+P.tour.b.map(x=>x===-1?'<b>You</b>':PIT_CHAMPS[x][0]).join(' &middot; ')+'</p>';
   if(O&&O.k==='rematch') h+='<div class="btns"><span class="q-note">'+PIT_CHAMPS[i][0]+' calls you back for a rematch (until day '+(P.ch.d+6)+').</span><button class="btn small warn" data-a="pitdecl">Decline (a step down)</button></div>';
+  if(pitStepSt()) return h+pitStepHTML()+'</section>';   /* R39: a bout turn by turn */
   if(i!=null){ const C=O.k==='nem'?[spkPitNems()[O.j].name,null,spkPitNems()[O.j].lvl]:PIT_CHAMPS[i], F=O.k==='nem'?spkPitNemFoes(O):pitChamp(i), n=pitOppSize(O), sel=(ui.pitSel||[]).filter(u=>pitPool().some(m=>m.uid===u)), tac=PIT_TAC[ui.pitTac]?ui.pitTac:'none', why=pitWhy(sel);
     h+='<p class="group-h">Next: '+C[0]+' &middot; '+n+'v'+n+' &middot; level '+C[2]+'</p><div class="items">'+F.map(f=>'<div class="tt-row"><div><h4>'+f.kind+(f.tr?' <span class="u-tag">'+PIT_TR[f.tr]+'</span>':'')+'</h4><div class="u-sub">'+ROLES[f.role].label+' &middot; ATK '+f.atk+' &middot; HP '+f.maxHp+'</div></div></div>').join('')+'</div>';
     h+='<p class="group-h">Your fighters &middot; '+sel.length+'/'+n+'</p><div class="chips">'+pitPool().sort((a,b)=>mPower(b)-mPower(a)).slice(0,24).map(m=>{ const on=sel.includes(m.uid); return '<button class="btn small'+(on?' primary':'')+'" data-a="pitpick" data-k="'+m.uid+'" aria-pressed="'+on+'">'+m.nick+' &middot; Lv '+m.lvl+' '+ROLES[m.role].label+'</button>'; }).join('')+'</div>';
     h+='<div class="chips">'+Object.keys(PIT_TAC).map(k=>'<button class="btn small'+(k===tac?' primary':'')+'" data-a="pittac" data-k="'+k+'" aria-pressed="'+(k===tac)+'" title="'+PIT_TAC[k].d+'">'+PIT_TAC[k].name+'</button>').join('')+'</div>'
      +(function(){ const bf=[0,.05,.1].includes(ui.pitBet)?ui.pitBet:0, amt=Math.floor((S.gold||0)*bf), p=amt&&!why?pitOdds(pitMine(sel),pitChamp(i),tac,i):0;
         return '<div class="chips"><span class="q-note">Bet:</span>'+[0,.05,.1].map(f=>'<button class="btn small'+(f===bf?' primary':'')+'" data-a="pitbet" data-k="'+f+'" aria-pressed="'+(f===bf)+'">'+(f?Math.floor((S.gold||0)*f)+' gold':'None')+'</button>').join('')+(p?'<span class="q-note">Odds '+Math.round(p*100)+'%: a win pays '+pitPay(amt,p)+'.</span>':'')+'</div>'; })()
-     +'<div class="btns"><button class="btn primary" data-a="pitgo"'+(why?' disabled title="'+why+'"':'')+'>Fight</button>'+(pitFoughtToday()?'<span class="q-note">One bout a day. Come back tomorrow.</span>':'')+'</div>'; }
+     +'<div class="btns"><button class="btn'+(O.k==='tour'?'':' primary')+'" data-a="pitgo"'+(why?' disabled title="'+why+'"':'')+'>Fight</button><button class="btn'+(O.k==='tour'?' primary':'')+'" data-a="pitstep"'+(why?' disabled title="'+why+'"':'')+' title="Give a new order each turn">Fight turn by turn</button>'+(pitFoughtToday()?'<span class="q-note">One bout a day. Come back tomorrow.</span>':'')+'</div>'; }
   { const [a,b]=pitExhibit(), p=pitExOdds(), amt=Math.floor((S.gold||0)*([.05,.1].includes(ui.pitBet)?ui.pitBet:.05));
     h+='<p class="group-h">Exhibition &middot; '+PIT_CHAMPS[a][0]+' against '+PIT_CHAMPS[b][0]+'</p>'+(P.exD===S.day&&P.ex?'<p class="q-note">'+PIT_CHAMPS[P.ex.won?P.ex.a:P.ex.b][0]+' won. Your bet '+(P.ex.d>0?'paid '+(P.ex.d+P.ex.bet)+' gold.':'was lost.')+'</p>'
       :'<div class="chips">'+[0,1].map(sd=>{ const q=sd?1-p:p; return '<button class="btn small" data-a="pitex" data-k="'+sd+'"'+(amt<1?' disabled':'')+'>Bet '+amt+' on '+PIT_CHAMPS[sd?b:a][0]+' ('+Math.round(q*100)+'%, pays '+pitPay(amt,q)+')</button>'; }).join('')+'</div>'); }
@@ -22433,7 +22550,7 @@ function unitCard(u,side,mini){
   const sel=side==='foe'&&r.target===u.id&&!dead, ch=side==='foe'&&!isP?chargeInfo(u):null;
   const tag=isP?'Necromancer':ROLES[u.role].label+(isArmed(u.base||u.name)?' &middot; Armed':'')+(u.boss?' &middot; Boss':'')
     +(u.elite?' &middot; Elite':'')+(u.abil&&!isP&&!u.kit?' &middot; <span title="'+BOSS_ABIL[u.abil].desc+'">'+BOSS_ABIL[u.abil].name+'</span>':'')+(u.kit&&!isP?bossRotChip(u):'')
-    +(u.phase2&&!isP?' &middot; <span class="phase-t">Second phase</span>':'')
+    +(u.phase2&&!isP?' &middot; <span class="phase-t">Second phase</span>':'')+(u.pgate&&!isP?' &middot; <span class="phase-t pg-lock" title="It will show its twist before it falls further.">&#128274; Held at the line</span>':'')
     +(u.aff&&!isP?u.aff.map(a=>' &middot; <span class="aff" title="'+AFFIX[a].desc+'">'+AFFIX[a].name+'</span>').join(''):'')+(side==='foe'&&!isP?kitChip(u):echoKits(u).length?echoKits(u).map(k=>' &middot; <span class="kit" title="'+echoTxt(k)+'">Echo: '+KITS[k].name+'</span>').join(''):'')
     +(u.scd&&CORPSE_CONDS[u.scd]?' &middot; <span class="stash-t" title="A body the rival stole. '+CORPSE_CONDS[u.scd].when+'">'+CORPSE_CONDS[u.scd].name+'</span>':'');
   const rk=isP?'':'<span class="rk r'+u.rankI+'">'+RANKS[u.rankI]+'</span>';
@@ -22514,7 +22631,7 @@ function stageRaise(k){   // a body clicked on the raise stage (fx.js): the same
 function battleHTML(){
   currentTarget();
   const r=S.run, D=DUNGEONS[r.di], P=S.player, boss=roomBoss(r,r.room), ans=chargeAns(), st=stageOn();   /* st: the battle stage (fx.js) shows the fight; the cards fold into a strip */
-  const foeH='Foes'+(foeArmor()?' &middot; '+armorTag(foeArmor()):'')+(t=>t?' &middot; '+t:'')(resTag(placeRes(),r.siege?SIEGE_HITS:r.tw?TOWER_HITS:GATE_HITS[r.di])), sideH='Your side'+(r.frenzy>0?' &middot; <span class="ok">Frenzy '+r.frenzy+'</span>':'')+(r.silence>0?' &middot; <span class="bad">Silenced '+r.silence+'</span>':'')+(r.taunt>0?' &middot; <span class="ok">Taunting '+r.taunt+'</span>':'');
+  const foeH='Foes'+(foeArmor()?' &middot; '+armorTag(foeArmor()):'')+(t=>t?' &middot; '+t:'')(resTag(placeRes(),r.siege?SIEGE_HITS:r.tw?TOWER_HITS:GATE_HITS[r.di]))+fgRankTag(r), sideH='Your side'+(r.frenzy>0?' &middot; <span class="ok">Frenzy '+r.frenzy+'</span>':'')+(r.silence>0?' &middot; <span class="bad">Silenced '+r.silence+'</span>':'')+(r.taunt>0?' &middot; <span class="ok">Taunting '+r.taunt+'</span>':'');
   const mini='<div class="mini-hp" aria-hidden="true"><div><span>HP '+Math.max(0,P.hp)+'/'+pMax()+(P.shield?' +'+P.shield:'')+'</span><div class="bar"><i class="fill hp" style="width:'+pct(P.hp,pMax())+'%"></i></div></div><div><span>Mana '+P.mana+'/'+pMana()+'</span><div class="bar"><i class="fill mp" style="width:'+pct(P.mana,pMana())+'%"></i></div></div></div>';
   return '<section class="win'+(st?' staged':'')+'" aria-labelledby="h-battle">'+mini+'<h2 class="win-h" id="h-battle">'+(r.tw?'Hell Tower &middot; Floor '+r.tw+(r.tw%10===0?' &middot; Warden':'')+' &middot; Turn '+r.turn:(r.siege?'Siege &middot; Wave '+(r.room+1)+'/'+r.rooms+' &middot; Turn '+r.turn:r.trial?'Trial &middot; Room '+(r.room+1)+'/'+r.rooms+' &middot; Turn '+((r.tt||0)+1):r.wk?'Weekly dive &middot; Depth '+r.rift+(boss?' &middot; Guardian':'')+' &middot; '+D.name+' &middot; Turn '+r.turn:(r.rift?'The Rift &middot; Depth '+r.rift+' &middot; ':'')+D.name+' &middot; Room '+(r.room+1)+'/'+r.rooms+(boss?' &middot; Boss':'')+' &middot; Turn '+r.turn))+'</h2>'
    +((r.mod||r.mod2||r.heat||r.bless)?'<div class="facts run-mods">'+[r.mod,r.mod2].filter(m=>m&&MODS[m]).map(m=>'<span class="bad" title="Cursed: '+MODS[m].name+'. '+MODS[m].desc+'"><i aria-hidden="true">&#9760;</i> '+MODS[m].name+'</span>').join('')
@@ -23104,6 +23221,8 @@ const ACTIONS={
   bcall:k=>{ if(bossCall(k)) ui.msg={mk:1,m:k+'\'s spirit answers the Ledger.',c:'ok'}; },
   pitpick:k=>{ const u=+k, L=(ui.pitSel||[]).filter(x=>pitPool().some(m=>m.uid===x)); ui.pitSel=L.includes(u)?L.filter(x=>x!==u):L.concat([u]).slice(-pitOppSize(pitOpp())); },
   pittac:k=>{ ui.pitTac=PIT_TAC[k]?k:'none'; },
+  pitstep:()=>{ if(pitStepStart(ui.pitSel||[],Math.floor((S.gold||0)*([0,.05,.1].includes(ui.pitBet)?ui.pitBet:0)))){ ui.pitSel=[]; ui.msg=null; } },   // R39: a bout turn by turn (game-fights.js)
+  pitturn:k=>{ pitStep(k); }, pitall:()=>{ pitStepAll(); },
   pitbet:k=>{ ui.pitBet=+k; },
   pitex:k=>{ pitExBet(+k,Math.floor((S.gold||0)*([.05,.1].includes(ui.pitBet)?ui.pitBet:.05))); },
   pitdecl:()=>{ pitDecline(); },

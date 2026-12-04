@@ -3,7 +3,7 @@
 const {test,ok,eq,near,fix,fresh,setLvl,mkMinion,renderAll,cdx,invariants,canon}=window.LOTD_T;
 const town=(lv,b)=>{ fresh(lv||40); S.ti=S.ti||{}; S.ti.clr={0:1,1:1,2:1}; S.build=Object.assign({crypt:1,forge:1},b||{}); S.mode='town'; S.run=null; S.watches=WATCHES; S.dread=30; siegeTick(); return S.siege; };
 const night=(tier,road)=>{ const g=sg(); if(tier>1) g.tier=tier; S.siege.next=S.day; S.watches=0; endDay(); if(road) siegeRoadPick(road); };
-const killWave=()=>{ S.run.enemies.forEach(e=>{ e.hp=0; }); checkDeaths(); roomWon(); };
+const killWave=()=>{ for(let i=0;i<3;i++){ const more=!!(S.run&&S.run.rank2&&S.run.rank2.length); S.run.enemies.forEach(e=>{ e.hp=0; }); checkDeaths(); roomWon(); if(!more) break; } };   // R39: a second rank comes in when the first falls
 const tr=s=>{ VIEW.lang='tr'; try{ return trText(s); } finally { VIEW.lang='en'; } };
 test('Siege tiers: two held in a row raise the tier, a loss lowers it, dread shifts the night; the save keeps it',()=>{
   const g=town(); eq(siegeTier(),1); ok(!('tier' in g)&&!('streak' in g),'nothing written on a new save');
@@ -21,7 +21,7 @@ test('Siege tiers: two held in a row raise the tier, a loss lowers it, dread shi
 test('Siege tiers: each tier brings its own living with kits, its waves and its pay; the rooms follow the tier',()=>{
   const seen=new Set(), pay={};
   for(const t of [1,2,3,4,5]){ town(40,{crypt:2,forge:2}); mkMinion({lvl:40}); night(t); eq(siegeTier(),t); pay[t]=siegeGoldPay(); beginSiege(); const r=S.run; eq(r.tier,t); eq(r.rooms,siegeRooms(t));
-    for(let w=0;w<r.rooms;w++){ eq(r.room,w); r.enemies.forEach(e=>seen.add(e.base)); if(w===0&&t>1) ok(r.enemies[0].base==='Templar Shieldwall'&&r.enemies[0].elite,'tier '+t+': a Templar elite leads'); if(w===r.rooms-1) eq(r.enemies.find(e=>e.boss).base,siegeBossName(t)); killWave(); }
+    for(let w=0;w<r.rooms;w++){ eq(r.room,w); r.enemies.concat(r.rank2||[]).forEach(e=>seen.add(e.base)); if(w===0&&t>1) ok(r.enemies[0].base==='Templar Shieldwall'&&r.enemies[0].elite,'tier '+t+': a Templar elite leads'); if(w===r.rooms-1) eq(r.enemies.find(e=>e.boss).base,siegeBossName(t)); if(t>=RANK_TIER) ok(r.rank2&&r.rank2.length,'tier '+t+': two ranks'); killWave(); }
     eq(S.mode,'raise',t+' won'); returnTown(); }
   Object.values(SIEGE2_FOES).forEach(f=>{ ok(seen.has(f[0]),f[0]+' comes'); ok(KITS[KIT_OF[f[0]]],f[0]+' has a kit'); });
   [2,3,4,5].forEach(t=>near(pay[t]/pay[1],STIER_PAY[t-1],.02,'tier '+t+' pays x'+STIER_PAY[t-1]));
@@ -51,7 +51,7 @@ test('Siege bosses: the Witchfinder marks and burns and keeps Iron Faith; the Sa
   town(40); mkMinion({lvl:40,role:'vanguard'}); mkMinion({lvl:40,role:'striker'}).row='b'; night(4); beginSiege(); const r2=S.run; while(r2.room<r2.rooms-1) killWave();
   const P=r2.enemies.find(e=>e.boss); eq(P.base,'The Saint of Pyres'); const f0=foeBlowK(P); fireAbility(P,'sermon'); near(kitAtk(P)/f0,SERMON_K,1e-9,'the Sermon');
   const hs=S.army.map(m=>m.hp); fireAbility(P,'pillar'); eq(S.army.filter((m,i)=>m.hp<hs[i]).length,2,'a column: one front, one back');
-  hurtFoe(P,P.hp+10,'phys'); ok(P.hp>0&&P.martyrU,'the Martyr rises'); near(P.hp,Math.round(P.maxHp*MARTYR_HP),1); hurtFoe(P,P.hp+10,'phys'); ok(P.hp<=0,'only once'); returnTown();
+  P.phase2=true; hurtFoe(P,P.hp+10,'phys'); ok(P.hp>0&&P.martyrU,'the Martyr rises'); near(P.hp,Math.round(P.maxHp*MARTYR_HP),1); hurtFoe(P,P.hp+10,'phys'); ok(P.hp<=0,'only once'); returnTown();
   town(40); mkMinion({lvl:40}); night(5); beginSiege(); const r3=S.run; eq(r3.rooms,5); while(r3.room<r3.rooms-1) killWave();
   const G=r3.enemies.find(e=>e.boss); eq(G.base,'The Grand Inquisitor'); ok(r3.enemies.some(e=>e.base==='Templar Shieldwall'),'his Templars'); r3.enemies.forEach(e=>{ if(e!==G) e.hp=Math.round(e.maxHp/2); });
   G.hp=Math.round(G.maxHp*.4); checkPhase(); eq(G.twist,'absolve'); ok(r3.enemies.filter(e=>e!==G).every(e=>e.hp>e.maxHp/2),'Absolution heals the living');
@@ -85,7 +85,7 @@ test('Siege works: built once in town, each serves every siege: caltrops, oil, p
 test('The Inquisition: a passage at each new tier, then the Purge; breaking it brings the peace and a heart, losing it drops the tier',()=>{
   let g=town(40); for(let i=0;i<8;i++) stierMove(true); eq(g.tier,5); eq(g.arc,4,'four passages'); ok(S.notices.some(n=>/The last crusade/.test(n.m)),'the arc'); eq(g.pd,1,'the Purge is due'); eq(T_('stier5'),1);
   S.dread=5; eq(siegeTier(),5,'the Purge ignores the dread'); mkMinion({lvl:40}); night(5); eq(siegeRoad(),'all','every wall'); ok(!siegeRoadPick('north'),'no wall to choose'); ok(!/data-a="sroad"/.test(renderAll('purge intro')),'no wall chips');
-  beginSiege(); let r=S.run; ok(r.purge); eq(r.rooms,5); eq(r.enemies.length,4,'one more foe at every wall'); while(r.room<r.rooms-1) killWave(); eq(r.enemies.find(e=>e.boss).base,'The Grand Inquisitor'); killWave(); eq(S.mode,'raise');
+  beginSiege(); let r=S.run; ok(r.purge); eq(r.rooms,PURGE_WAVES); ok(r.enemies.length>=1&&r.rank2&&r.rank2.length>=1,'the Purge comes in two ranks'); while(r.room<r.rooms-1) killWave(); eq(r.enemies.find(e=>e.boss).base,'The Grand Inquisitor'); killWave(); eq(S.mode,'raise');
   ok(!g.pd); eq(g.tier,PURGE_RESET); eq(g.purge.won,1); ok(g.peace.until>S.day+PEACE_DAYS-1); eq(S.trophies['b:The Inquisition'],1,'his heart'); ok(hfInfo('The Inquisition'),'the Forge works it'); eq(T_('purgeWon'),1);
   returnTown(); ok(dreadOf()<=PEACE_DREAD+1,'Calm (one dawn of drift)'); ok(siegePeace()); S.day+=5; siegeTick(); eq(g.next,0,'no siege in the peace'); ui.tab='town'; ok(/The Inquisition's peace/.test(renderAll('peace')));
   S.day=g.peace.until; siegeTick(); ok(g.next>S.day,'the sieges return'); const c=normalizeSave(JSON.parse(JSON.stringify(S))); eq(JSON.stringify(c.siege.purge),JSON.stringify(g.purge)); eq(c.siege.peace.until,g.peace.until);

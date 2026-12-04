@@ -160,3 +160,23 @@ All of it is measured on both seeds with 40 full bots. R31's bands are the targe
 - **Phase gates feel cheap.** They show on the boss bar as a lock with the reason, and they never add HP.
 - **Slower sieges.** At most one extra beat per wave, and the Purge drops from 5 waves to 3.
 - **Pit step mode is slow.** It is the default only for tournament bouts, and the toggle is remembered.
+
+## As built (#84)
+
+- **The phase gate** (`src/game-fights.js`, `fgHold` in `hurtFoe`, `pgLift` as each foe acts): damage from one action
+  stops at the boss's phase line while its second phase is still to come, and the line lifts when the boss acts. It
+  covers siege bosses from tier 3, the Rift's guardians, Tower wardens from floor 50 (`PG_TW_FLOOR`) and gate bosses at
+  Brutal and above. The boss chip shows "Held at the line". `"off":["pgate"]`.
+- **Ranks**: siege waves from tier 3 (`RANK_TIER`) split in two (`rankSplit`): the boss, vanguards and Shieldwalls in
+  front, the rest at the start of turn 2; a wave ends only when both have fallen (`rankHeld`). The Foes header says
+  "Rank 2 arrives next turn". A Relic Bearer's banner leaves a foe of its rank at 1 HP once. `"off":["ranks"]`.
+- **The Purge**: 3 waves (`PURGE_TBL`) of two ranks, the Grand Inquisitor with gates at 66% and 33% (`GI_GATES`):
+  *Absolution* (heals the current rank only), then *The Last Rite*.
+- **Brutal and Nightmare boss rooms**: a second rank of adds at turn 2 (`courtSetup`).
+- **The crypt**: the posts act first in vaults, on stairs, and where their levels outweigh the band's (`crInit`).
+  `CR_POW` 1.2. The layout probe (auto layout against the bot's own) was not run: the bot builds only the auto layout.
+- **The Pit turn by turn**: `pitSim` takes an order a turn; `pitStepStart`, `pitStep`, `pitStepAll`; tournament bouts
+  offer "Fight turn by turn" first, and the same orders give the same result as the bout at once (a test checks it).
+- **Not met: `STIER_K` at ~3.** It is 4/5/6 (from 6/7/8.5): at 3x tier 3 held 100%. Sieges hold 79-80%.
+- **Not met: 2-4 actions a wave.** A wave takes about 5 turns, with the rules on or off.
+- Numbers in 04-balance. Tests: `tests/groups/98-top-fights.js` (7), 1200 in all.

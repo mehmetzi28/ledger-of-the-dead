@@ -119,6 +119,17 @@ New Game+ cycles (20 bots, `"cycles":3`, 60 days each, *Keep writing*): clears 8
 87%), Tower 62.6-63.2 by day 60. Rules picked cheapest first: wandering, then hungry, then ironmarket; every bot carries
 a trait. The rewritten gate clears 91%, 91%, 90%, beside 88-91% for the cycle's other gates.
 
+**R39, fights one action can't skip**, against main after #83 (full; seeds 7700/9100, and 7700 with
+`"off":["pgate","ranks"]`). `STIER_K` for tiers 3-5 goes from 6/7/8.5 to 4/5/6 and `CR_POW` from 1.7 to 1.2.
+Clears 88%/88%, Tower 82.0/80.8, sieges held 80%/79% (off: 88%, 80.8, 79%); by tier t1 72-73%, t2 78-82%, t3 96-100%,
+t4 86-89% (13-18 sieges a seed). Crypt raids repelled 86%/90% (off 87%). Each bot sees about 20 phase gates hold (of
+~178 second phases); second ranks arrive 4.4-5.6 times and banners save 2-2.3 foes a bot. A siege wave lasts 4.9-5.1
+turns (off: 5.0). Probes before it (12 bots): tiers at 3/3.5/4 held t3 100%, at 4/5/6 94%; all sieges 81% at both.
+What it shows: the full bot still wins most top fights in the same number of turns with the rules on or off, so the
+rules are what let the multipliers come down without the late fights turning trivial, not a new difficulty. Tier 3 at
+4x is still easy (96-100%), and `STIER_K` stays above the spec's ~3; R41 takes it from there. Brutal boss rooms
+(courts) aren't measured: the full bot plays Normal and Hard. The Pit's bot wins every bout (pre-existing).
+
 **The global balance pass (R31, 2026-12-03)**: the current numbers. Baseline before it, with every round R1-R30 in:
 - market: 95/95% clears (E 91, D 96, C 96, B 96-97, A 90-93, S 96-97), Tower 81.5-83.4, Rift 20-21.
 - full: 93/93% (E 86-87, D 87-88, C 90-91, B 87-88, A 87-88, S 97-98), Tower 87.
