@@ -92,6 +92,8 @@ const ACTIONS={
   bcall:k=>{ if(bossCall(k)) ui.msg={mk:1,m:k+'\'s spirit answers the Ledger.',c:'ok'}; },
   pitpick:k=>{ const u=+k, L=(ui.pitSel||[]).filter(x=>pitPool().some(m=>m.uid===x)); ui.pitSel=L.includes(u)?L.filter(x=>x!==u):L.concat([u]).slice(-pitOppSize(pitOpp())); },
   pittac:k=>{ ui.pitTac=PIT_TAC[k]?k:'none'; },
+  pitstep:()=>{ if(pitStepStart(ui.pitSel||[],Math.floor((S.gold||0)*([0,.05,.1].includes(ui.pitBet)?ui.pitBet:0)))){ ui.pitSel=[]; ui.msg=null; } },   // R39: a bout turn by turn (game-fights.js)
+  pitturn:k=>{ pitStep(k); }, pitall:()=>{ pitStepAll(); },
   pitbet:k=>{ ui.pitBet=+k; },
   pitex:k=>{ pitExBet(+k,Math.floor((S.gold||0)*([.05,.1].includes(ui.pitBet)?ui.pitBet:.05))); },
   pitdecl:()=>{ pitDecline(); },

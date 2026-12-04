@@ -39,7 +39,7 @@ const CR_BAND={
   thieves:{name:'The rival\'s thieves',pow:.95,who:[['Body-thief','Ash Revenant','striker'],['Body-thief','Ash Revenant','striker'],['Cutthroat','Crownless Duelist','striker',1]]},
   delvers:{name:'Delver heroes',  pow:1.35,who:[['Paladin','Throne Guard','vanguard'],['Ranger','Fruit Reaver','striker'],['Priest','Pallbearer','mender'],['Rogue','Crownless Duelist','striker',1]]}
 };
-const CR_POW=1.7;   /* R31 (2026-12-03): every band's strength, on top of its own pow. The full bot repelled 87-88% of raids at 1, 86% at 1.15 and 1.35, 79-81% at 1.7 (the spec aims at 80-85%) */
+let CR_POW=1.2;   /* let: R39's tuning probe sets it */   /* R39 (2026-12-04): with the posts' initiative, 12-bot probes repelled 85% and 88% of raids at 1.2. R31 (2026-12-03): every band's strength, on top of its own pow. The full bot repelled 87-88% of raids at 1, 86% at 1.15 and 1.35, 79-81% at 1.7 (the spec aims at 80-85%) */
 const CR_DELVERS=['Ser Aldous Vane','Mira of the Long Road','Brother Tamsin','Quick Hal','Dame Elsbet','Corwin Ashgrove','Sister Maud','Jory Lightfingers','Ser Edric the Bold','Wren of Greyhollow','Father Odo','Nell Two-Knives'];
 const cryptOpen=()=>CRYPT_ON&&!!S&&townOpen()&&bl('crypt')>=1;
 const crSt=()=>{ if(!S.crypt) S.crypt={rooms:[{t:'treasure',tr:[]}],share:.1,next:S.day+CR_GAP[1]}; return S.crypt; };
@@ -81,14 +81,14 @@ function crParty(band,day){   // the intruders, fresh: stats at your gate's rank
   const who=band==='robbers'&&allyGuard()?B.who.slice(1):B.who;   /* the ally's thieves guard: a robber fewer (game-after.js) */
   return who.map(([title,kind,role,lock,exo],j)=>{ const I=pitKindInfo(kind), s=mobStats(rk,lv,I.hf,I.af,false,band==='delvers'); const hp=Math.round(s.hp*B.pow*CR_POW*(role==='vanguard'?1.2:1));
     let n=title; if(nm){ const x=dayHash(day,j,0xd31)%nm.length; n=nm.splice(x,1)[0]+' the '+title; }
-    const u={n,kind,role,hp,maxHp:hp,atk:Math.round(s.atk*B.pow*CR_POW),side:'f',j}; if(lock) u.lock=1; if(exo) u.exo=1; return u; }); }
+    const u={n,kind,role,hp,maxHp:hp,atk:Math.round(s.atk*B.pow*CR_POW),side:'f',j,lvl:lv}; if(lock) u.lock=1; if(exo) u.exo=1; return u; }); }
 // ----- the night
 function crSim(rooms,party,watch,seed){   // room by room; returns {won (you held), lines, fallen (intruders), out (your posts that fell), room (where it ended)}
   const rnd=trialRng(seed,9), lines=[], out=[], fallen=[], ks={}, shrineK=typeof SPIRIT_ON!=='undefined'&&SPIRIT_ON?Math.min(CR_SHRINE_MAX,new Set(Object.keys(S.spirits||{}).filter(k=>S.spirits[k]>0).map(k=>k.split('|')[0])).size):0;
   const alive=()=>party.filter(u=>u.hp>0&&!u.gone); let ri=0; const broke=[], W=wxRule('crypt')||{}, tK=(W.trapK||1)*mkTrapK();   /* a Lich's stone (game-marks.js) */   /* fog and rain on the crypt (game-wx.js) */
   for(;ri<rooms.length&&alive().length;ri++){
     const R=rooms[ri], RN=CR_ROOM[R.t].name; party.forEach(u=>{ delete u.gone; delete u.root; delete u.pois; delete u.mir; });
-    const posts=R.posts.map((m,j)=>{ const fk=stFamK(R.posts,m); let hp=m.maxHp*(R.t==='hall'?1+CR_HALL:1)*fk, atk=m.atk*fk;   /* a family guards its tomb (game-story.js) */ if(R.t==='works'&&m.cons){ hp*=1+CR_WORKS; atk*=1+CR_WORKS; } return {n:m.nick,uid:m.uid,role:m.role,hp:Math.round(hp),maxHp:Math.round(hp),atk:Math.round(atk),side:'p',j}; });
+    const posts=R.posts.map((m,j)=>{ const fk=stFamK(R.posts,m); let hp=m.maxHp*(R.t==='hall'?1+CR_HALL:1)*fk, atk=m.atk*fk;   /* a family guards its tomb (game-story.js) */ if(R.t==='works'&&m.cons){ hp*=1+CR_WORKS; atk*=1+CR_WORKS; } return {n:m.nick,uid:m.uid,role:m.role,hp:Math.round(hp),maxHp:Math.round(hp),atk:Math.round(atk),side:'p',j,lvl:m.lvl|0}; });
     if(ri===rooms.length-1&&watch) posts.push({n:'You',hero:1,role:'vanguard',hp:pMax(),maxHp:pMax(),atk:Math.round(pAtk()*CR_WATCH_ATK),side:'p',j:9});
     lines.push([ri,RN+': '+alive().length+' intruder'+(alive().length>1?'s':'')+' enter'+(alive().length>1?'':'s')+(posts.length?', '+posts.length+' to meet them.':', and no one stands here.')]);
     // traps, unless a lockbreaker disarms the first
@@ -108,7 +108,7 @@ function crSim(rooms,party,watch,seed){   // room by room; returns {won (you hel
     for(let turn=1;turn<=CR_TURNS;turn++){
       const P=posts.filter(u=>u.hp>0), F=alive(); if(!P.length||!F.length) break;
       if(R.t==='maze') for(const u of F){ if(rnd()<CR_LOST){ u.gone=1; u.hp=Math.max(1,u.hp-Math.round(u.maxHp*.1)); lines.push([ri,u.n+' gets lost in the maze.']); } }
-      const order=vault?posts.concat(party):party.concat(posts);
+      const order=crInit(R,posts,party)?posts.concat(party):party.concat(posts);   /* initiative (game-fights.js) */
       for(const a of order){ if(a.hp<=0||a.gone) continue; const foeSide=a.side==='p'?'f':'p';
         if(turn===1&&((W.blind&&!vault&&a.side==='p'&&!a.hero)||(W.flood&&vault&&a.side==='f'))) continue;   /* fog: the posts don't see them come; rain: the flooded vault holds them */
         let T=foeSide==='f'?alive():posts.filter(u=>u.hp>0); if(foeSide==='f'&&stair) T=T.slice(0,1); if(a.side==='f'&&a.mir&&turn===1){ T=alive().filter(u=>u!==a); }

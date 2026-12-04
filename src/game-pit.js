@@ -48,13 +48,14 @@ function pitChamp(i){   // the champion's fighters, fresh each bout
 const pitSize=i=>PIT_CHAMPS[i]?PIT_CHAMPS[i][1].length:1;
 function pitMine(uids){ return uids.map(u=>pitPool().find(m=>m.uid===u)).filter(Boolean).map((m,j)=>({n:m.nick,uid:m.uid,kind:m.kind,role:m.role,hp:m.maxHp,maxHp:m.maxHp,atk:Math.round(m.atk*godPitNamed(m)),tr:hasTrait(m,'stalwart')?'stalwart':hasTrait(m,'venom')?'venom':'',side:'p',j})).map((u,j)=>stPitTr(u,pitPool().find(m=>m.uid===u.uid))); }   /* a line's trait (game-story.js) */
 // ----- the bout
-function pitSim(mine,foes,tac,seed){
-  const rnd=trialRng(seed,7), log=[], all=mine.concat(foes), alive=s=>all.filter(u=>u.side===s&&u.hp>0);
+function pitSim(mine,foes,tacs,seed,upto){   // tacs: one order, or one a turn (R39: the bout turn by turn; the last order holds); upto: stop after that turn
+  const rnd=trialRng(seed,7), log=[], all=mine.concat(foes), alive=s=>all.filter(u=>u.side===s&&u.hp>0), tacAt=t=>Array.isArray(tacs)?(PIT_TAC[tacs[Math.min(t,tacs.length)-1]]?tacs[Math.min(t,tacs.length)-1]:'none'):tacs; let tac=tacAt(1);
   const hexd={};
   const tk=u=>u.trK||1, dmgK=(a,t)=>(a.side==='p'&&tac==='fury'?1.15:1)*(a.tr==='venom'?1+.1*tk(a):1)*(a.tr==='berserk'&&a.hp<a.maxHp/2?1+.25*tk(a):1)*(hexd[a.side+a.j]>0?.8:1);
   const takeK=t=>(t.tr==='stalwart'?1-.2*tk(t):1)*(t.side==='p'&&tac==='guard'&&t.role==='vanguard'?.75:1)*(t.side==='p'&&tac==='fury'?1.15:1);
   const lch=mkLeech(); let turn=1; const W=wxRule('pit')||{}, wx=!W.nowx, maxT=wx&&W.turns?W.turns:PIT_TURNS;   /* heat, storm; the Long Dark keeps the weather out (game-wx.js) */
-  for(;turn<=maxT&&alive('p').length&&alive('f').length;turn++){
+  const stopT=upto>0?Math.min(maxT,upto):maxT;
+  for(;turn<=stopT&&alive('p').length&&alive('f').length;turn++){ tac=tacAt(turn);
     if(wx&&W.storm&&turn%WX_STORM_EVERY===0){ const L=all.filter(u=>u.hp>0), u=L[Math.floor(rnd()*L.length)]; if(u){ const d=Math.max(1,Math.round(u.maxHp*WX_STORM)); u.hp=Math.max(1,u.hp-d); log.push([turn,'Lightning','hits',u.n,d]); } }
     for(const a of all){ if(a.hp<=0) continue; const foe=a.side==='p'?'f':'p', F=alive(foe), A=alive(a.side); if(!F.length) break;
       if(a.tr==='mending'&&a.hp<a.maxHp) a.hp=Math.min(a.maxHp,a.hp+Math.round(a.maxHp*.05*tk(a)));
@@ -71,7 +72,7 @@ function pitSim(mine,foes,tac,seed){
   }
   const hpF=s=>{ const L=all.filter(u=>u.side===s); return L.reduce((a,u)=>a+Math.max(0,u.hp),0)/Math.max(1,L.reduce((a,u)=>a+u.maxHp,0)); };
   const won=alive('p').length>0&&(!alive('f').length||(wx&&!!W.turns&&turn>maxT&&hpF('p')>hpF('f')));   /* heat: decided on HP */
-  return {won,turns:turn-1,log,mine,foes};
+  return {won,turns:turn-1,log,mine,foes,done:!alive('p').length||!alive('f').length||turn>maxT};
 }
 function pitOpp(){   // today's opponent: a tournament match (PR B), a rematch (PR B), else the next champion of the ladder
   const P=pitSt(); const t=tourOpp(); if(t) return t;
@@ -90,7 +91,7 @@ const pitBetMax=()=>Math.floor((S.gold||0)*PIT_BET_CAP);
 function pitOdds(mine,foes,tac,salt){ let w=0; for(let j=0;j<PIT_ODDS_N;j++) if(pitSim(mine.map(u=>Object.assign({},u)),foes.map(u=>Object.assign({},u)),tac,dayHash(S.day,salt|0,j,0xbe7)).won) w++; return Math.max(.05,Math.min(.95,(w+.5)/(PIT_ODDS_N+1))); }   // honest odds: the same bout fought sixteen other ways
 const pitPay=(bet,p)=>Math.round(bet*(1-godHouse())/p);   /* the Profane, rank 5 (game-pantheon.js) */
 function pitFight(uids,tac,bet){
-  if(pitWhy(uids)) return null; const P=pitSt(), o=pitOpp(), i=o.i; tac=PIT_TAC[tac]?tac:'none';
+  if(pitWhy(uids)) return null; const P=pitSt(), o=pitOpp(), i=o.i; tac=Array.isArray(tac)?tac.map(k=>PIT_TAC[k]?k:'none'):PIT_TAC[tac]?tac:'none';
   bet=Math.max(0,Math.min(pitBetMax(),Math.floor(+bet||0)));
   const mine=pitMine(uids), foes=o.k==='nem'?spkPitNemFoes(o):pitChamp(i), sideN=spkPitSides(o,mine,foes);   /* the villages' champions, a nemesis of the Pit (game-spokes.js) */ if(P.crown) mine.forEach(u=>{ u.atk=Math.round(u.atk*(1+PIT_CROWN)); u.hp=u.maxHp=Math.round(u.maxHp*(1+PIT_CROWN)); });
   if(mkPitFear()!==1) foes.forEach(u=>{ u.atk=Math.max(1,Math.round(u.atk*mkPitFear())); });   /* Marked: they fear you (game-marks.js) */
@@ -133,7 +134,7 @@ function pitFix(g){   // normalizeSave
   if(p.last&&typeof p.last==='object'&&PIT_CHAMPS[p.last.i]) o.last=p.last;
   if(p.crown) o.crown=1; { const vb=ix(p.vb); if(vb.length) o.vb=vb; } if(p.exD!=null) o.exD=p.exD|0;
   if(p.ch&&PIT_CHAMPS[p.ch.i]) o.ch={d:p.ch.d|0,i:p.ch.i|0};
-  if(p.hfl) o.hfl=1; if(Array.isArray(p.du)) o.du=p.du; spkPitFix(p,o);   /* game-spokes.js */   /* the purse (game-purse.js) */
+  pitStepFix(p,o);   /* R39 (game-fights.js) */ if(p.hfl) o.hfl=1; if(Array.isArray(p.du)) o.du=p.du; spkPitFix(p,o);   /* game-spokes.js */   /* the purse (game-purse.js) */
   if(p.tour&&Array.isArray(p.tour.b)&&[1,2,4,8].includes(p.tour.b.length)&&p.tour.b.every(x=>x===-1||PIT_CHAMPS[x])) o.tour={d:p.tour.d|0,b:p.tour.b.slice(),r:Math.max(0,Math.min(3,p.tour.r|0)),out:!!p.tour.out,won:!!p.tour.won};
   g.pit=o;
 }

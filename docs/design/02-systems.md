@@ -266,6 +266,14 @@ Crypt 1 once the crypt has held 2 raids, the first construct's parts take half t
 corruption, the forms open at corruption 40 (stage 2 at 65, the apotheosis at 90) and the abbey's deep key needs Tower
 floor 80. The workbench opens on a clear with spare gear or dust in hand, brewing at 4 trophies.
 
+**Fights one action can't skip, R39** (`game-fights.js`): the phase gate holds a boss with its second phase to come at
+its line against one action (the rest is lost) until it acts, so its twist shows: siege bosses from tier 3, gate bosses
+at Brutal and Nightmare, Tower wardens from floor 50, Rift guardians. Siege waves from tier 3 come in two ranks (the
+front at once, the rest on turn 2); a Relic Bearer's banner keeps its rank from one lethal blow each. The Purge is three
+waves of two ranks, and the Grand Inquisitor holds at 66% (Absolution) and 33% (the Last Rite). A Brutal gate boss's
+court joins on turn 2. In the crypt the posts strike first in vaults, on stairs and where they outrank the band. A Pit
+bout can be fought turn by turn, an order each turn.
+
 **Titles** (`game-player.js`: `TITLES`). 148 titles, earned once and kept through New Game+. The worn title gives a
 small bonus scaled by rarity (Common to Unique; Epic and up hidden until earned). Every 10 titles add 1% gold from kills
 (max 10%).

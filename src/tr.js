@@ -5602,3 +5602,22 @@ TR_RX.unshift([/^In the margin, in (.+?)'s hand and then in another: "We both ke
  ["Or sooner: once your crypt has held # raids","Ya da daha erken: kriptan # baskına dayandığında"]
 ].forEach(([k,v])=>{ k=k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''); if(!TR_DICT.has(k)) TR_DICT.set(k,v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')); });
 TR_RX.unshift([/^New: (.+?)\. Read about it in the Codex \(The road ahead\)\.$/,(m,n)=>'Yeni: '+trText(n)+'. Kodeks\'te oku (Önümüzdeki yol).']);
+[ // R39: fights one action can't skip (game-fights.js)
+ ["Fights one action can't skip","Tek hamlenin atlayamayacağı dövüşler"],["The phase gate","Evre kapısı"],
+ ["A boss with its second phase still to come holds at the line against one action: the rest of the blow is lost, and it falls further only after it has acted once","İkinci evresi henüz gelmemiş bir patron tek bir hamleye karşı çizgide durur: darbenin geri kalanı boşa gider ve ancak bir kez davrandıktan sonra daha aşağı düşer"],
+ ["Siege bosses from tier #, gate bosses at Brutal and Nightmare, Tower wardens from floor # and Rift guardians","#. kademeden kuşatma patronları, Acımasız ve Kâbus'ta kapı patronları, #. kattan Kule gardiyanları ve Yarık bekçileri"],
+ ["Two ranks","İki saf"],["From siege tier #, a wave comes in two ranks: the vanguards, Shieldwalls and the boss at once, the rest at the start of turn #","#. kuşatma kademesinden itibaren bir dalga iki saf hâlinde gelir: öncüler, Kalkan Duvarları ve patron hemen, geri kalanı #. turun başında"],
+ ["A Relic Bearer's banner keeps its rank from the first lethal blow, once each, while it stands","Bir Emanet Taşıyıcısı'nın sancağı, ayakta kaldıkça safını ilk ölümcül darbeden birer kez korur"],
+ ["The Purge","Arınma"],["# waves of two ranks","İki saflı # dalga"],["The Grand Inquisitor holds at #% and at #%: Absolution, then the Last Rite","Büyük Engizisyoncu %#'te ve %#'te durur: önce Günah Çıkarma, sonra Son Ayin"],
+ ["A Brutal court","Acımasız bir maiyet"],["At Brutal and Nightmare, a gate boss is joined by one of its court on turn #","Acımasız ve Kâbus'ta bir kapı patronuna #. turda maiyetinden biri katılır"],
+ ["The crypt's initiative","Kriptanın ilk hamlesi"],["In a vault, on the stairs, or where your posts outrank the band, your posts strike first","Bir mahzen odasında, merdivenlerde ya da nöbetçilerin çeteden üstün olduğu yerde, nöbetçilerin önce vurur"],
+ ["Turn by turn in the Pit","Çukur'da tur tur"],["A bout can be fought one turn at a time, with a new order each turn","Bir maç her tur yeni bir emirle tur tur dövüşülebilir"],["Resolve at once keeps the last order to the end","Hemen bitir, son emri sonuna kadar korur"],
+ ["Held at the line","Çizgide tutuluyor"],["It will show its twist before it falls further","Daha aşağı düşmeden önce dönüşünü gösterecek"],["Its court arrives next turn","Maiyeti gelecek tur geliyor"],
+ ["Turn by turn","Tur tur"],["Against","Karşısında"],["This turn's order:","Bu turun emri:"],["Resolve at once","Hemen bitir"],["Fight turn by turn","Tur tur dövüş"],["Give a new order each turn","Her tur yeni bir emir ver"],["Down","Düştü"],
+ ["The Last Rite","Son Ayin"]
+].forEach(([k,v])=>{ k=k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''); if(!TR_DICT.has(k)) TR_DICT.set(k,v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')); });
+TR_RX.unshift([/^Rank 2 arrives next turn \((\d+)\)$/,"2. saf gelecek tur geliyor ($1)"],[/^Turn by turn · turn (\d+)$/,"Tur tur · $1. tur"],
+ [/^(.+?) holds at the edge of its second phase\. It will show its twist before it falls further\.$/,"$1 ikinci evresinin eşiğinde duruyor. Daha aşağı düşmeden önce dönüşünü gösterecek."],
+ [/^The Relic Bearer's banner holds (.+?) up at 1 HP\.$/,"Emanet Taşıyıcısı'nın sancağı $1'i 1 canla ayakta tutuyor."],
+ [/^(.+?) speaks the Last Rite: (\d+) of the living mend, and it will not fall further this turn\.$/,"$1 Son Ayin'i okuyor: yaşayanlardan $2 kişi iyileşiyor ve bu tur daha aşağı düşmeyecek."],
+ [/^The second rank comes over the wall: (.+)\.$/,"İkinci saf surdan aşıyor: $1."],[/^(.+?)'s court answers: (.+?) joins the fight\.$/,"$1'in maiyeti cevap veriyor: $2 dövüşe katılıyor."]);
