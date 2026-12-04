@@ -24,7 +24,7 @@ function lostFix(g){   // normalizeSave: only well-formed records, at most LOST_
   if(!('lost' in g)) return; const ok=x=>x&&typeof x==='object'&&isFinite(x.d)&&isFinite(x.g)&&Array.isArray(x.turns);
   const L=(Array.isArray(g.lost)?g.lost:[]).filter(ok).slice(0,LOST_N).map(x=>Object.assign({},x,{
     room:Math.max(0,x.room|0),lv:Math.max(1,x.lv|0),g:x.g|0,d:x.d|0,
-    turns:x.turns.filter(t=>Array.isArray(t)&&isFinite(t[0])&&typeof t[1]==='string').slice(-TJ_MAX).map(t=>[t[0]|0,t[1],typeof t[2]==='string'?t[2]:'']),
+    turns:x.turns.filter(t=>Array.isArray(t)&&isFinite(t[0])&&typeof t[1]==='string').slice(-(typeof DM_TJ!=='undefined'?DM_TJ:TJ_MAX))   /* R46: the last 40 lines (game-dead.js) */.map(t=>[t[0]|0,t[1],typeof t[2]==='string'?t[2]:'']),
     hp:x.hp&&typeof x.hp==='object'?x.hp:{},foes:Array.isArray(x.foes)?x.foes.filter(f=>f&&typeof f.n==='string').slice(0,8):[]}));
   if(L.length) g.lost=L; else delete g.lost;
 }

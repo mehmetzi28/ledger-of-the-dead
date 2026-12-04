@@ -243,7 +243,7 @@ function codexSection(k){
     +'<p class="group-h">Marks</p>'+cxP('At Elder a minion chooses one of two marks for its role. At Eternal it either empowers that mark, doubling its numbers, or takes the other at base strength. A choice never interrupts a fight: it waits for you out of battle, in the Marks section of the Army tab. Fusion keeps the survivor\'s marks; the other\'s are lost.')
     +cxList(MARK_IDS.map(k=>cxRow(MARK[k].name,MARK[k].desc(MARK[k].v)+'. Empowered: '+MARK[k].desc(2*MARK[k].v)+'.',ROLES[MARK[k].role].label)));
   if(k==='pit') return pitCxHTML()+spkTouches('pit');   /* R27; R34 */
-  if(k==='scars') return scarsCxHTML();   /* R28 */
+  if(k==='scars') return scarsCxHTML()+dmCxHTML();   /* R28; R46 (game-dead.js) */
   if(k==='crypt') return cryptCxHTML()+spkTouches('crypt');   /* R29; R34 (ui-map.js) */
   if(k==='board') return boardCxHTML(); if(k==='dawn') return dawnCxHTML();   /* R32 */
   if(k==='purse') return purseCxHTML();   /* R33 */

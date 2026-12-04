@@ -357,7 +357,7 @@ function defeat(){
   ironFall(r);   /* Ironman: the run's spoils and one of the fallen (game-modes.js) */
   S.army.forEach(m=>{ if(m.hp<=0) m.hp=Math.ceil(m.maxHp*.4); });
   if(rivalStanding(r)) rivalLost(r); if(reckStanding(r)) reckLost(r); nemBirth(r);   /* a foe that downed a Greater minion may live on (game-nemesis.js) */
-  if(r.blow) r.felled=r.blow; scarFall(r); plogDeath(r); lostRecord(r);   /* the death ledger and a scar (game-scars.js) */   /* Why did I lose (game-lost.js) */   /* the play log (game-playlog.js) */
+  if(r.blow) r.felled=r.blow; scarFall(r); plogDeath(r); dmFall(r,lostRecord(r));   /* a fall teaches (game-dead.js) */   /* the death ledger and a scar (game-scars.js) */   /* Why did I lose (game-lost.js) */   /* the play log (game-playlog.js) */
   if(r.wk) notify('The weekly dive ends at depth '+(r.wkD||0)+'. It costs you no XP.','bad'); else notify('You were dragged out of '+(r.tw?'the Hell Tower on floor '+r.tw:r.sv?svWhere(r):'the '+DUNGEONS[r.di].name)+'. That room\'s spoils are lost, and you lose '+Math.round(DIFF.deathXp*100)+'% of a level in XP.','bad');
 }
 // ----- the fall: the blow that felled you, and Instant Retry
