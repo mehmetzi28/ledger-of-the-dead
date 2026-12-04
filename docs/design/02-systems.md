@@ -256,7 +256,7 @@ weekly dive; a body can be released as a spirit on the raise screen; honouring a
 map take the day's weather (a tint and falling rain, snow or ash, still with calm effects); Act I's passages read a
 second line in a Quiet Valley cycle, and the rival speaks in the last entry; Reserve minions and traps can be dragged
 onto crypt rooms; a rewritten gate's boss leaves a torn page; *Paid in Full* has a banner. A Codex lint
-(`98-codex-lint.js`) and an As-built lint (`tests/lint.js`) keep the cuts answered.
+(`tests/groups/codex-history-bestiary.js`) and an As-built lint (`tests/lint.js`) keep the cuts answered.
 
 **Pacing, R38 PR A** (`game-pacing.js`): one table, `UNLOCK`, names every system with its open check, its phase (the
 first days, the web, the late kit), its step before (`pre`) and a hint. `S.unlk` keeps the first day each row opened
@@ -710,7 +710,7 @@ HP, never killing); Snow (frost +15%, the Hoarfrost Lance's freeze +1 turn, walk
 (crits +10% both sides, +5 to raise). Types act through `wxRes` in foeRes and hurtAlly. The day bar shows the season
 and the weather (`wxChip`), tomorrow's with the Bell Tower or a god; the dawn notice names them. Titles *Four
 Seasons*, *Stormcaller*, *Snowbound*, *Blood Rain*. `WX_ON` is the bots' switch; the test runner turns it off
-except in `98-wx.js`.
+except in the weather tests (`tests/groups/valley.js`).
 PR B: **festivals** on day 13 of each season: Planting Day (favors x2 standing), Midsummer Pyres (a siege in days 13-19
 of High Sun is a tier lower and pays half), The Reaping (a village at +30 sends a Farmhand body to the Embalmery at
 dawn), the Night of Names (an honor that day keeps the army Remembered 7 days). **Seasonal foes** (`wxVariants` in
@@ -1057,7 +1057,7 @@ from pasted codes). A second open tab stops saving until reload. An unreadable s
 ## 2.12 Tooling
 
 - `node tools/build.js` builds `index.html` from `src/` (`--check` in CI); `node tools/serve.js` serves and rebuilds.
-- `node tests/run-tests.js`: 663 tests in Node with a fake browser, a lint pass and a 30-day bot playthrough.
+- `node tests/run-tests.js`: about 790 tests in Node with a fake browser, a lint pass and a 30-day bot playthrough.
 - `node tests/fuzz.js`: random clicks with invariant checks (12 seeds in CI).
 - `node tests/run-balance.js`: the balance bot (modes `market` and `full`, options for seeds, stats, skill upgrades,
   switching systems off, tier probes, by-level curves). See [04-balance.md](04-balance.md).

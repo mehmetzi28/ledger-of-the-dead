@@ -12,7 +12,8 @@ Ledger of the Dead: a single-file HTML/CSS/JS necromancer RPG.
 - Play locally with `node tools/serve.js` (http://localhost:5173). It rebuilds when a src file changes. Use port 5174 for a play-test with separate saves and 5175 for throwaway checks (a second tab on a port in use stops that game saving). Browsers block localStorage on `data:` pages, so test saves through the server.
 
 ## Tests (run after every change)
-- `node tests/run-tests.js` checks the build, lints `src/`, then runs every test group (`tests/groups/`, one file per system) and a 30-day bot playthrough in Node. Add a word (e.g. `market`) to run only matching tests. CI runs this plus the fuzzer on every push.
+- `node tests/run-tests.js` checks the build, lints `src/`, then runs every test group (`tests/groups/`, one file per system; small checks of one feature share a test through `steps`) and a 30-day bot playthrough in Node. Add a word (e.g. `market`) to run only matching tests. CI runs this plus the fuzzer on every push.
+- Keep the suite lean: add a test for new behaviour, a save change or a fixed bug, in its system's file; not for wording or translations.
 - Lint rule: never put a `//` comment in the middle of a one-line statement. Use `/* */` or put it at the end of the line.
 - `node tests/fuzz.js`: random clicks with rule checks. Run after big changes, and don't rebuild while it runs.
 - `node tools/hunt.js`: the bug hunt in a real browser. Run it at the end of every round and fix or list its findings in the PR.
