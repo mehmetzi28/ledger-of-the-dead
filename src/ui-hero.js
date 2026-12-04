@@ -57,7 +57,7 @@ function bagHTML(){
    +'<p class="lede">Uniques ignore the bag limit. Green lines are bonus rolls.</p>'
    +(ui.msg&&ui.msg.mk?'<div class="note '+(ui.msg.c||'')+'"><span>'+ui.msg.m+'</span></div>':'')
    +(S.inv.length?'<div class="bag-tools">Sort: '+Object.keys(BAG_SORTS).map(k=>'<button class="linkbtn" data-a="sort" data-k="'+k+'" aria-pressed="'+((ui.sort||'tier')===k)+'">'+BAG_SORTS[k]+'</button>').join('')+' &middot; Show: '+[['all','All']].concat(GEAR_SLOTS.map(x=>[x,SLOTS[x]])).map(([k,t])=>'<button class="linkbtn" data-a="bagsl" data-k="'+k+'" aria-pressed="'+(sl===k)+'">'+t+'</button>').join('')+junkHTML()+salvJunkHTML()+tierBulkHTML('salv')+'</div>':'')
-   +(rows?'<div class="items">'+rows+'</div>':'<p class="lede">Empty. Kill things and clear rooms to fill it.</p>')
+   +(rows?'<div class="items">'+rows+'</div>':(S.inv.length?'<p class="lede">No '+(SLOTS[sl]||'').toLowerCase()+' pieces in the bag. <button class="linkbtn" data-a="bagsl" data-k="all">Show all</button></p>':'<p class="lede">Empty. Kill things and clear rooms to fill it.</p>'))
    +(more>0?'<div class="btns"><button class="btn small" data-a="bagmore">Show '+Math.min(BAG_PAGE,more)+' more ('+more+' not shown)</button></div>':'')+'</section>';
 }
 function skillsHTML(){

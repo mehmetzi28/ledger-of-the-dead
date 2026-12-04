@@ -1294,7 +1294,7 @@ body.cv-skin .win{border-color:#9a7a66;box-shadow:inset 0 0 0 2px rgba(154,122,1
 .vmap-wrap{margin:10px 0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#17120d}.vmap{display:block;width:100%;height:auto}
 .vmap .v-road{stroke:#a8946c;stroke-width:.5;stroke-dasharray:1.2 1}.vmap .v-road.faint{opacity:.3}.vmap .v-steps{fill:#c9b28a;font:600 2.2px/1 var(--font-body);text-anchor:middle}
 .vmap .v-fog{fill:#5a4c3a;opacity:.55}.vmap .v-node{cursor:pointer}.vmap .v-node circle{fill:#221b14;stroke:#a8843f;stroke-width:.45}.vmap .v-node path{fill:#d8c49e}
-.vmap .v-node.k-gate circle{stroke:#c9a565}.vmap .v-node.k-tower path{fill:#e5776a}.vmap .v-node.k-grave path{fill:#b8a48c}.vmap .v-node.k-field path{fill:#c98a6a}.vmap .v-node.rest{opacity:.55}
+.vmap .v-node.k-gate circle{stroke:#c9a565}.vmap .v-node.k-tower path{fill:#e5776a}.vmap .v-node.k-grave path{fill:#b8a48c}.vmap .v-node.k-field path{fill:#c98a6a}.vmap .v-node.rest,.vmap .v-name.rest{opacity:.55}.vmap .v-name{cursor:pointer}
 .vmap .v-node.sel circle{stroke:#f0d48a;stroke-width:.9}.vmap .v-node:hover circle{stroke:#f0d48a}.vmap .v-name{fill:#e8dcc8;font:600 2.3px/1 var(--font-body);text-anchor:middle;paint-order:stroke;stroke:#0a0807;stroke-width:.6}
 .vmap .v-me path{fill:#e8c66a;stroke:#0a0807;stroke-width:.3}
 .vmap .v-fog.scout{cursor:pointer}.vmap .v-fog.scout ellipse{fill:#6a5a44;opacity:.7}.vmap .v-fog.scout.sel ellipse{fill:#8a7454}.vmap .v-q{fill:#e8dcc8;font:700 2.4px/1 var(--font-body);text-anchor:middle;pointer-events:none}
@@ -1349,9 +1349,10 @@ body.cv-skin .win{border-color:#9a7a66;box-shadow:inset 0 0 0 2px rgba(154,122,1
 /* R40 PR B: the town plan (ui-town.js townPlanHTML); phones keep the village strip */
 .tp-lay{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start;margin:10px 0}
 .tp-lay>.items{margin-top:0}
+.tp-lay>.items>.tt-row.bld{grid-template-columns:minmax(0,1fr);gap:8px}.tp-lay>.items>.tt-row.bld>.btn,.tp-lay>.items>.tt-row.bld>.u-tag{justify-self:start}   /* the card beside the plan is narrow: the button goes under the text */
 .tplan-wrap{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#120e0a}.tplan{display:block;width:100%;height:auto}
 .tplan .tp-wall{fill:none;stroke:#4a3d2c;stroke-width:1.2}.tplan .tp-road{fill:none;stroke:#3a3024;stroke-width:1.6;stroke-dasharray:1.4 1}
-.tplan .tp-gate{fill:#a8946c;font:600 2.2px/1 var(--font-body);text-anchor:middle;letter-spacing:.08em}
+.tplan .tp-gate{fill:#a8946c;font:600 2.2px/1 var(--font-body);text-anchor:middle;letter-spacing:.08em;paint-order:stroke;stroke:#120e0a;stroke-width:.8}
 .tplan .tp-p{cursor:pointer;outline:none}.tplan .tp-sh{fill:#1c1712;stroke:#a8843f;stroke-width:9}
 .tplan .tp-0 .tp-sh{fill:none;stroke:#8a7a62;stroke-dasharray:30 20;opacity:.75}.tplan .tp-up .tp-sh{stroke:#6b665e;fill:#262422}
 .tplan .tp-dmg .tp-sh{stroke:#c0503a}.tplan .tp-smoke{fill:none;stroke:#8a837a;stroke-width:.6;stroke-linecap:round;opacity:.7}
