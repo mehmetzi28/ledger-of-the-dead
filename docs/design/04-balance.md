@@ -110,7 +110,7 @@ at #86.
 | B11 | Tier advice for the B gate at Brutal and Nightmare is 3-4 levels low | Tier probe (seed 7700): B Brutal 16% at its advice of 20 (57% at 22, 91% at 24), B Nightmare 13% at 22 (41% at 24, 85% at 26); B Hard, A and S are within ~2 levels. `REC_TIER` is one share for all gates; B's foe attack (9.45) makes its tiers steeper. Idea: a per-gate tier share | R41 |
 | B12 | Vane Abbey never opens within 100 days | 0 of 80 bots (R38 brought the Tower key to floor `ABBEY_TOWER`, but the bot climbs only after its days). The 8 measuring runs force it open | R3, R38 |
 | B13 | The Purge is almost never reached | 1 fought in 80 full bots (tier 5 on day 100 is rare: average tier 3.1-3.4). R39's 3-wave Purge is tested but not measured | R14, R39 |
-| B14 | 180 lines still English in Turkish mode | Found by `tools/hunt.js` (R40); listed in `docs/design/hunt/R40-hunt-report.md`. Mostly built sentences | R40 |
+| ~~B14~~ | 180 lines still English in Turkish mode | Closed by the Dec 4 bug hunt: about 300 lines and 40 patterns added (the battle log's blow tails, events' choices, the Codex's town costs and boss kits, building lines). The reader now takes "11,397 gold", nested brackets in a choice and "Turn 2: ..." lines; a page sweep of every home and Codex page found no English left beyond names. A random hunt can still turn up a rare line | R40, Dec 4 hunt |
 
 ## 4.5 Levers
 

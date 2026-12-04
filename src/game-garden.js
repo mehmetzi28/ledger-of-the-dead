@@ -71,7 +71,7 @@ function gardenDawn(){   // closeDay0: a plot that turns over-ripe tonight is an
 }
 function gardenFix(g){   // normalizeSave: only what is there
   if('garden' in g){ g.garden=(Array.isArray(g.garden)?g.garden:[]).filter(p=>p&&typeof p==='object'&&p.c&&typeof p.c==='object'&&typeof p.c.name==='string').slice(0,6).map(p=>{ const f=p.f&&typeof p.f==='object'?p.f:{}, o={c:p.c,d:p.d|0,f:{}};
-    if(f.meal) o.f.meal=1; if(f.salt>0) o.f.salt=Math.min(GARDEN_SALT_MAX,f.salt|0); if(f.blood) o.f.blood=1; if(f.moon) o.f.moon=1; if(p.g&&KIT_OF[p.g]) o.g=p.g; if(p.rot) o.rot=1; return o; }); }
+    if(f.meal) o.f.meal=1; if(f.salt>0) o.f.salt=Math.min(GARDEN_SALT_MAX,f.salt|0); if(f.blood) o.f.blood=1; if(f.moon) o.f.moon=1; if(f.ess) o.f.ess=1;   /* the Soul Essence fertilizer (game-purse.js): once a plot */  if(p.g&&KIT_OF[p.g]) o.g=p.g; if(p.rot) o.rot=1; return o; }); }
   for(const m of (g.army||[]).concat(g.reserve||[],g.waiting||[])) if(m&&'graft' in m&&!KIT_OF[m.graft]) delete m.graft;
 }
 // ----- titles, tip

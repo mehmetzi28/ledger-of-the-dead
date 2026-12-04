@@ -1,6 +1,13 @@
 function trCore(t){ const nums=[]; const key=t.replace(/\d+(?:[.,]\d+)?/g,m=>{ nums.push(m); return '#'; }); let v=TR_DICT.get(key), low=false;
   if(v==null&&/^[a-z]/.test(key)){ v=TR_DICT.get(key[0].toUpperCase()+key.slice(1)); low=v!=null; }   // "every kill restores # mana" after "Censer: "
-  if(v==null) return null; let i=0; v=v.replace(/#/g,()=>nums[i++]); return low?v[0].toLocaleLowerCase('tr')+v.slice(1):v; }
+  if(v==null) return null; v=trFill(key,v,nums); return low?v[0].toLocaleLowerCase('tr')+v.slice(1):v; }
+// Turkish often puts a sentence's numbers in another order ("for 3 turns" comes first). A percent in the English ("20%") fills
+// the Turkish table's next percent ("%#") and a bare number its next bare "#", so "deal 20% more for 3 turns" reads
+// "3 tur boyunca %20 daha fazla" even when the table wrote the kinds in another order.
+function trFill(key,v,nums){ const kk=[...key.matchAll(/#(%?)/g)].map(m=>m[1]?'p':'n'), vk=[...v.matchAll(/(%?)#/g)].map(m=>m[1]?'p':'n');
+  if(kk.length!==vk.length||kk.join('')===vk.join('')){ let i=0; return v.replace(/#/g,()=>nums[i++]); }
+  const q={p:[],n:[]}; kk.forEach((k,i)=>q[k].push(nums[i])); if(q.p.length!==vk.filter(k=>k==='p').length){ let i=0; return v.replace(/#/g,()=>nums[i++]); }
+  let j=0; return v.replace(/#/g,()=>q[vk[j++]].shift()); }
 const phoneW=()=>typeof innerWidth==='number'&&innerWidth<=600;   // R18: a phone-width window (the short battle log)
 const TR_MEMO=new Map();   // R18: trText is a pure function of its text (the tables never change after load), so each text is worked out once
 function trText(s){
