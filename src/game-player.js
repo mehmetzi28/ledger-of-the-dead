@@ -75,7 +75,7 @@ function freshState(){
      mod:null,hist:[],story:{},life:Object.fromEntries(LIFE_KEYS.map(k=>[k,0])),build:{},dust:0,bounty:null,heat:{},heatMax:{},raids:[],raidOrders:[],raidLog:[],abbey:abbeyFix(null),inscriptions:[],endHist:[],ending:null,lastPage:0,cycle:null,rift:{best:0},siege:{next:0,pending:false,dmg:null,warned:0},reserve:[],waiting:[],
      memorial:[],honor:null,loadouts:[{n:'',s:null},{n:'',s:null},{n:'',s:null}],rival:rivalDef(),trials:trialDef(),pacts:[],ally:null};
 }
-const OPEN_HELP={on:false};   // a brand-new game opens on the Gates tab, with a link to How to play at the top
+const OPEN_HELP={on:false};   // a brand-new game opens on the Gates page, with a link to How to play at the top
 function newGame(){
   S=freshState(); OPEN_HELP.on=true; if(WX_ON) S.wxs=Math.floor(Math.random()*2147483647);   /* the save's own weather (game-wx.js) */
   S.player.hp=pMax(); S.player.mana=pMana();
@@ -191,7 +191,7 @@ function normalizeSave(src){
   g.mod=(obj(g.mod)&&typeof g.mod.day==='number'&&typeof g.mod.gi==='number'&&(g.mod.gi<0||(MODS[g.mod.id]&&RK[g.mod.gi])))?{day:g.mod.day,gi:g.mod.gi,id:g.mod.gi<0?null:g.mod.id}:null;
   const so=obj(g.story)?g.story:{}; g.story={}; for(const k in so) if(STORY_BY[k]&&typeof so[k]==='number') g.story[k]=so[k];
   g.hist=Array.isArray(g.hist)?g.hist.filter(h=>obj(h)&&fin(h.d)&&['cleared','fell','fled','left'].includes(h.res)&&(h.g<0||RK[h.g])).slice(-HIST_N):[];   // g: the gate, -1 for the Tower
-  g.hist.forEach(h=>{ for(const k of ['d','rooms','kills','xp','gold','items','raised','f0','f1','rift','trial']) if(k in h) h[k]=Math.max(0,Math.floor(num(h[k],0))); });   // shown in the History table
+  g.hist.forEach(h=>{ for(const k of ['d','rooms','kills','xp','gold','items','raised','f0','f1','rift','trial']) if(k in h) h[k]=Math.max(0,Math.floor(num(h[k],0))); });   // shown in the History pagele
   g.hist.forEach(h=>{ if('sec' in h&&secretOf(h.sec)<0) delete h.sec; if('heat' in h&&!HEAT[h.heat]) delete h.heat; });
   g.hist.forEach(h=>{ for(const k of ['bo','mvp']) if(k in h&&!(Array.isArray(h[k])&&typeof h[k][0]==='string')) delete h[k]; for(const k of ['om','m2']) if(k in h&&typeof h[k]!=='string') delete h[k]; for(const k of ['tt','lv','dd','mh','dt']) if(k in h&&!(typeof h[k]==='number'&&h[k]>=0)) delete h[k]; if('fb' in h&&!(obj(h.fb)&&typeof h.fb.k==='string')) delete h.fb; });   // the details of newer runs; older runs simply lack them
   const L=obj(g.life)?g.life:{}; g.life={}; for(const k of LIFE_KEYS) g.life[k]=Math.max(0,num(L[k],0));
@@ -535,7 +535,7 @@ function checkTitles(){
     if(ok){ T.got[t.id]=S.day; if(!next) next=t.id; won.push(t); }   // only auto-worn if you wear none
   }
   if(won.length===1){ const t=won[0]; notify('Title earned: '+t.name+'. '+t.req+(buffTxt(t.b)?' Worn, it gives '+buffTxt(t.b)+'.':''),'ok'); }
-  else if(won.length>1) notify(won.length+' titles earned: '+won.map(t=>t.name).join(', ')+'. See the Titles tab for what each one gives.','ok');   // one line, not a pile
+  else if(won.length>1) notify(won.length+' titles earned: '+won.map(t=>t.name).join(', ')+'. See the Collection page for what each one gives.','ok');   // one line, not a pile
   if(won.length&&typeof moment==='function') moment(won.length>1?won.length+' titles earned':'Title earned: '+won[0].name,'gold','title');
   // a title put on or taken off here changes stats like wearing it by hand: HP, mana and the army follow
   if(next!==sel0){ const P=S.player; T.sel=sel0; vitals(()=>{ T.sel=next; }); P.hp=Math.min(P.hp,pMax()); P.mana=Math.min(P.mana,pMana()); syncArmy(); }   // a title's army bonus follows too

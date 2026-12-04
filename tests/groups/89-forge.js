@@ -31,7 +31,7 @@ test('Heartforge: lines respect the slot; secret masters and the Hunger add thei
 test('Heartforge: it warns before it spends a heart a held unique still needs; the press-again forges anyway',()=>{
   rich(); const u=Object.values(ITEM).find(d=>d.uq&&!d.tower&&d.set===1); S.inv.push({u:++S.uid,id:u.id}); const k=uniqHeart(u.id), b=k.slice(2); heart(b);
   ok(hfGuard(b),'the unique still needs it'); const L=lines(b,'weapon',2); ok(!heartforge(b,'weapon',L),'not without force');
-  ui.tab='market'; ui.mk='forge'; ui.hfB=b; ui.hfS='weapon'; ui.hfL=L.slice(); ACTIONS.hforge(); eq(ui.confirm,'hf','first press asks'); ok(/Press again: a unique you hold still needs this heart/.test(renderAll('confirm')));
+  ui.tab='hforge'; ui.hfB=b; ui.hfS='weapon'; ui.hfL=L.slice(); ACTIONS.hforge(); eq(ui.confirm,'hf','first press asks'); ok(/Press again: a unique you hold still needs this heart/.test(renderAll('confirm')));
   ACTIONS.hforge(); ok(S.inv.some(it=>it.hf===b),'forged on the second press'); ok(!S.trophies[k]);
   rich(); heart(b,heartsKept(k)+1); ok(!hfGuard(b),'a spare heart forges freely');
 });
@@ -71,7 +71,7 @@ test('Abbey gear stays in the abbey: the Scribe\'s Regalia drops nowhere else',(
   ok((towerTable?towerTable(100):[]).every(row=>{ const id=Array.isArray(row)?row[0]:row.id||row; return !ITEM[id]||ITEM[id].set!==ABBEY; }),'not in the Tower');
 });
 test('Heartforge: the Forge, the Codex and Turkish',()=>{
-  rich(); heart(SECRET[0].name); heart(DUNGEONS[1].boss[0]); S.kills[SECRET[0].name]=1; S.kills[DUNGEONS[1].boss[0]]=1; ui.tab='market'; ui.mk='forge'; ui.hfB=SECRET[0].name;
+  rich(); heart(SECRET[0].name); heart(DUNGEONS[1].boss[0]); S.kills[SECRET[0].name]=1; S.kills[DUNGEONS[1].boss[0]]=1; ui.tab='hforge'; ui.hfB=SECRET[0].name;
   const h=renderAll('forge'); ok(/Heartforge/.test(h)&&/data-a="hfb"/.test(h)&&/data-a="hfl"/.test(h)&&/data-a="hforge"/.test(h)); ok(h.includes(HF_POW[powOf(SECRET[0].name)].name),'the power is named');
   ACTIONS.hfl(lines(SECRET[0].name,'weapon',1)[0]); ACTIONS.hfl(lines(SECRET[0].name,'weapon',2)[1]); eq(ui.hfL.length,2); ACTIONS.hforge(); ok(S.inv.some(it=>it.pw===powOf(SECRET[0].name)),'forged from the screen');
   const c=codexSection('forge'); ok(c.includes(SECRET[0].name)&&c.includes('Hell Tower forge')&&c.includes('Late gold'));

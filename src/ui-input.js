@@ -1,5 +1,5 @@
 function render(){   // draws only: titles and lore are settled by the input handlers (settled), so a drawn and an undrawn turn play the same
-  document.body.classList.toggle('hell', S.mode==='town'?ui.tab==='tower':!!(S.run&&S.run.tw));   // hell backdrop on the Tower tab and during a climb
+  document.body.classList.toggle('hell', S.mode==='town'?ui.tab==='tower':!!(S.run&&S.run.tw));   // hell backdrop on the Tower page and during a climb
   document.body.classList.toggle('fight', S.mode!=='town');   // a slimmer header while you are in a gate or the Tower
   const f=document.activeElement; let key=null;
   if(f&&f.dataset&&f.dataset.a) key='[data-a="'+f.dataset.a+'"]'+(f.dataset.k?'[data-k="'+f.dataset.k+'"]':'');
@@ -38,7 +38,7 @@ function paintApp(hdr,mainH,rail,tail){   // rail: one HTML string per side pane
   Object.assign(P,{top:app.firstElementChild,hdr,main:mainH,rail,tail,lang:VIEW.lang});
 }
 const ACTIONS={
-  equip:k=>equip(+k), unequip:k=>unequip(k), tab:k=>{ if((k==='tower'&&!towerOpen())||(k==='town'&&!townOpen())) return; ui.tab=k==='ledger'?(ui.ledger||'codex'):k; ui.msg=null; }, bes:k=>{ ui.bes=ui.bes===k?null:k; },
+  equip:k=>equip(+k), unequip:k=>unequip(k), tab:k=>{ if(k==='ledger'&&ui.ledger&&homeOf(ui.ledger)===HOMES[4]) k=ui.ledger; if(tabGo(k)) ui.msg=null; }   /* R40: a home or one of its pages (ui-screens.js) */, bes:k=>{ ui.bes=ui.bes===k?null:k; }, ttfam:k=>{ if(FAM_IDS.includes(k)) ui.ttfam=k; }, besg:k=>{ ui.besg=ui.besg===+k?-1:+k; },   /* R40: the bestiary opens one gate at a time */
   discard:k=>{ if(ui.confirm==='d'+k){ discard(+k); ui.confirm=null; } else ui.confirm='d'+k; },
   alloc:k=>alloc(k), learn:k=>learnSkill(k),
   ngppick:k=>{ ui.ngpPick=ui.ngpPick===k?null:k; },
@@ -65,7 +65,7 @@ const ACTIONS={
   twforge:k=>{ const res=forgeTower(k); ui.msg=res?{mk:1,m:(res.extra?'An extra line! ':'')+'The Tower trophies forge '+ITEM[res.it.id].name+'. It is in your bag.',c:'ok'}:null; },
   hfsw:k=>{ ui.hfsw=ui.hfsw===+k?null:+k; }, hfswap:k=>{ const a=k.split('|'); hfSwap(+a[0],+a[1],a[2]); ui.hfsw=null; },
   spec:k=>{ const a=k.split('|'); ui.msg=chooseSpec(a[0],+a[1],a[2])?{mk:1,m:'The '+BUILD[a[0]].name+' becomes the '+specName(a[0],+a[1],a[2])+'.',c:'ok'}:null; },
-  respec:()=>{ if(ui.confirm!=='respec'){ ui.confirm='respec'; return; } ui.confirm=null; const n=respec(); ui.msg=n?{mk:1,m:n+' stat points come back to you. Spend them on the Hero tab.',c:'ok'}:null; },
+  respec:()=>{ if(ui.confirm!=='respec'){ ui.confirm='respec'; return; } ui.confirm=null; const n=respec(); ui.msg=n?{mk:1,m:n+' stat points come back to you. Spend them on the Hero home.',c:'ok'}:null; },
   embkeep:k=>{ embKeepId(k); }, release:k=>{ cutRelease(k); },
   embraise:k=>{ const r=embRaise(+k); ui.msg=r?{mk:1,m:r.ok?'The kept body rises: '+r.minion+'.':(r.m||'The kept body does not answer. It is gone.'),c:r.ok?'ok':'bad'}:{mk:1,m:'Your army and the Reserve are full.',c:'bad'}; },
   yardsell:k=>{ const g=yardSell(+k); ui.msg=g?{mk:1,m:'Sold at the Grave Market for '+g+' gold.',c:'ok'}:null; },
@@ -174,8 +174,8 @@ const ACTIONS={
   dropfile:()=>{ ui.file=null; }, goal:k=>goGoal(k), fold:k=>{ if(!['equip','quest','bounty','goal'].includes(k)) return; if(VIEW.fold[k]) delete VIEW.fold[k]; else VIEW.fold[k]=true; saveView(); }, sort:k=>{ ui.sort=BAG_SORTS[k]?k:'tier'; }, mk:k=>{ ui.mk=k; ui.msg=null; },
   tabsync:()=>{ TAB.blocked=false; TAB.last=null; loadGame(); ui.tab='gates'; ui.msg=null; },
   lock:k=>{ lockItem(+k); }, asort:k=>{ sortArmy(k); }, mdet:k=>{ ui.mdet=ui.mdet===+k?null:+k; ui.mtab=null; }, mtab:k=>{ ui.mtab=ui.mtab===k?null:k; }, mrow:k=>{ setRow(+k); },
-  afr:k=>{ ui.afr=ui.afr===k||!ROLES[k]?'':k; }, agb:()=>{ ui.agb=!ui.agb; }, asv:k=>{ ui.asv=AV_SORTS[k]!=null?k:''; }, aqt:k=>{ ui.aqt=k; },   // the Army tab's filters, view order and Quick equip target
-  war:()=>{ ui.tab='gates'; ui.gsub='war'; ui.msg=null; }, gdet:k=>{ ui.gdet=ui.gdet===+k?null:+k; }, bsel:k=>{ if(k==='list') ui.tlist=!ui.tlist; else if(BUILD[k]){ ui.bsel=k; ui.tlist=false; } },   // bsel: a building in the Town tab's village, or the list of them all   // gdet: a gate card's Details
+  afr:k=>{ ui.afr=ui.afr===k||!ROLES[k]?'':k; }, agb:()=>{ ui.agb=!ui.agb; }, asv:k=>{ ui.asv=AV_SORTS[k]!=null?k:''; }, aqt:k=>{ ui.aqt=k; },   // the Army page's filters, view order and Quick equip target
+  war:()=>{ tabGo('war')||tabGo('gates'); ui.msg=null; }, gdet:k=>{ ui.gdet=ui.gdet===+k?null:+k; }, bsel:k=>{ if(k==='list') ui.tlist=!ui.tlist; else if(BUILD[k]){ ui.bsel=k; ui.tlist=false; } },   // bsel: a building in the Necropolis's village, or the list of them all   // gdet: a gate card's Details
   keys:()=>{ ui.keys=!ui.keys; },
   renameo:k=>{ ui.rename=+k; const m=findMinion(+k); ui.rn=m?m.nick:''; }, renamex:()=>{ ui.rename=null; },
   rename:k=>{ if(renameMinion(+k,ui.rn)) ui.rename=null; },
@@ -185,7 +185,7 @@ const ACTIONS={
   louse:k=>{ useLoadout(+k); }, loreno:k=>{ ui.lren=+k; ui.lrn=loadoutName(+k); }, lorenx:()=>{ ui.lren=null; }, loren:k=>{ if(renameLoadout(+k,ui.lrn)) ui.lren=null; },
   awaken:k=>{ const it=findItem(+k); ui.msg=awaken(+k)?{mk:1,m:ITEM[it.id].name+' is now Awakened '+AWAKEN_RN[it.aw]+'.',c:'ok'}:null; },
   reforge:k=>{ const it=findItem(+k), c=it&&reforgeCost(it); ui.msg=reforge(+k)?{mk:1,m:'Reforged '+ITEM[it.id].name+' for '+c+' gold.',c:'ok'}:null; },
-  rift:k=>{ startRift(+k); }, gsub:k=>{ ui.gsub=['open','valley','war','rift','trial'].includes(k)?k:'open'; ui.msg=null; }, vnode:k=>{ if(VALLEY_NODES[k]||(k==='enc'&&S.map&&S.map.enc)) ui.vsel=k; }, vpick:k=>{ const [id,c]=String(k).split('|'), m=siteAct(id,c); if(m) ui.msg={m,c:'ok'}; }, vvil:k=>{ const [id,c]=String(k).split('|'), m=vilAct(id,c); if(m) ui.msg={m,c:'ok'}; }, vbury:k=>{ const m=buryField(k); if(m) ui.msg={m,c:'ok'}; }, vscout:k=>{ if(scout(k)) ui.msg={m:'You find '+nodeName(k)+' down the road.',c:'ok'}; }, venc:k=>{ const m=encAct(k); if(m) ui.msg={m,c:'info'}; if(ui.vsel==='enc') ui.vsel=null; }, vsite:k=>{ siteVisit(k); }, vraise:k=>{ const r=siteRaise(+k); if(r) ui.msg={m:r.ok?'Risen: '+r.minion+'.':(r.m||'It did not rise.'),c:r.ok?'ok':'bad'}; }, trial:()=>{ startTrial(); },
+  rift:k=>{ startRift(+k); }, gsub:k=>{ tabGo(GSUB_TAB[k]||'gates')||tabGo('gates'); ui.msg=null; }, vnode:k=>{ if(VALLEY_NODES[k]||(k==='enc'&&S.map&&S.map.enc)) ui.vsel=k; }, vpick:k=>{ const [id,c]=String(k).split('|'), m=siteAct(id,c); if(m) ui.msg={m,c:'ok'}; }, vvil:k=>{ const [id,c]=String(k).split('|'), m=vilAct(id,c); if(m) ui.msg={m,c:'ok'}; }, vbury:k=>{ const m=buryField(k); if(m) ui.msg={m,c:'ok'}; }, vscout:k=>{ if(scout(k)) ui.msg={m:'You find '+nodeName(k)+' down the road.',c:'ok'}; }, venc:k=>{ const m=encAct(k); if(m) ui.msg={m,c:'info'}; if(ui.vsel==='enc') ui.vsel=null; }, vsite:k=>{ siteVisit(k); }, vraise:k=>{ const r=siteRaise(+k); if(r) ui.msg={m:r.ok?'Risen: '+r.minion+'.':(r.m||'It did not rise.'),c:r.ok?'ok':'bad'}; }, trial:()=>{ startTrial(); },
   rsig:k=>{ toggleSigil(k); },
   attune:k=>{ const ok=attune(+k); ui.msg=ok?{m:'Attuned: its depth rises by '+RB_ATT_STEP+'.',c:'ok'}:null; },
   wdive:()=>{ startWeek(); },
@@ -232,7 +232,7 @@ const ACTIONS={
   ttf:k=>{ ui.ttf=(k in {all:1,got:1,locked:1,close:1}||/^r[0-5]$/.test(k))?k:'all'; },
   tower:k=>startTower(+k),
   act:k=>act(k),
-  target:k=>setTarget(k), logall:()=>{ ui.logAll=!ui.logAll; }, bagmore:()=>{ ui.bagN=Math.max(BAG_PAGE,ui.bagN|0)+BAG_PAGE; }, lostv:k=>{ ui.lostV=ui.lostV===+k?null:+k; },
+  target:k=>setTarget(k), logall:()=>{ ui.logAll=!ui.logAll; }, bagmore:()=>{ ui.bagN=Math.max(BAG_PAGE,ui.bagN|0)+BAG_PAGE; }, bagsl:k=>{ VIEW.bag=k==='all'||GEAR_SLOTS.includes(k)?k:'all'; ui.bagN=0; saveView(); },   /* R40: the bag's slot filter, remembered */ lostv:k=>{ ui.lostV=ui.lostV===+k?null:+k; },
   flee:()=>flee(),
   raise:k=>{ if(!vowAsk('raise')) tryRaise(k); }, descend:()=>descend(), town:()=>returnTown(), retry:()=>{ retryRoom(); }, rest:()=>restDay(),
   release:k=>{ if(ui.confirm===+k){ release(+k); ui.confirm=null; } else ui.confirm=+k; },
@@ -301,12 +301,13 @@ document.addEventListener('keydown',e=>{
   const typing=e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
   if(ui.title){ if(!typing&&(e.key==='Enter'||e.key==='Escape'||e.key===' ')&&!(e.target&&e.target.tagName==='BUTTON')){ e.preventDefault(); ui.title=false; settled(); } return; }   /* R17: the title screen */
   if(e.key==='?'&&!typing){ e.preventDefault(); ui.keys=!ui.keys; settled(); return; }   // the shortcut sheet
-  if(e.key==='Escape'){ let ch=true;   // closes the sheet, then a pending confirm, a rename, a Gates sub-tab, then any other town tab
+  if(e.key==='Escape'){ let ch=true;   // closes the sheet, then a pending confirm, a rename, a Valley page, then any other town tab
     if(ui.keys) ui.keys=false; else if(ui.confirm) ui.confirm=null; else if(ui.rename!=null) ui.rename=null;
-    else if(S.mode==='town'&&ui.tab==='gates'&&ui.gsub&&ui.gsub!=='open') ui.gsub='open';
-    else if(S.mode==='town'&&ui.tab&&ui.tab!=='gates'){ ui.tab='gates'; ui.gsub='open'; } else ch=false;
+    else if(S.mode==='town'&&ui.tab&&ui.tab!=='gates') tabGo('gates'); else ch=false;
     if(ch){ e.preventDefault(); ui.msg=null; settled(); } return; }
   if(ui.keys) return;
+  if(S.mode==='town'&&!typing&&e.shiftKey&&/^Digit[1-9]$/.test(e.code||'')){ const b=app.querySelectorAll('.home-subs>button')[+e.code.slice(5)-1];   // R40: Shift+1-9 pick a page of the home
+    if(b&&b.dataset.k){ e.preventDefault(); ACTIONS.tab(b.dataset.k); settled(); } return; }
   if(S.mode==='town'&&!typing&&/^[1-9]$/.test(e.key)){ const b=app.querySelectorAll('.tabs>.tab:not(.keyhint)')[+e.key-1];   // town: 1-9 switch tabs
     if(b&&!b.disabled&&b.dataset.k){ e.preventDefault(); ACTIONS.tab(b.dataset.k); settled(); } return; }
   if(S.mode==='raise'&&e.target&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){   // between rooms: 1-4 pick a door

@@ -38,7 +38,7 @@ test('Faith: rank 5 grants the last boon — Grace saves Morrow\'s faithful, the
   arena([foe({hp:1e6})]); const P=S.player; S.run.tw=5; P.hp=0; ok(playerFalls(),'no Grace in the Tower'); S.mode='town'; S.run=null; arena([foe({hp:1e6})]); P.hp=0; ok(!playerFalls(),'saved'); eq(P.hp,Math.round(pMax()*GRACE_HP)); P.hp=0; ok(playerFalls(),'only once a run');
   returnTown(); S.mode='town'; ok(renounce()); ok(swear('dis')); ok(!blessed('dis'),'devotion starts over'); S.watches=3; startRun(0); eq(S.run.souls||0,0); flee();
   S.faith.dev=DEV_RANKS*DEV_STEP; S.watches=3; startRun(0); eq(S.run.souls,TITHE_SOULS); flee();
-  ui.tab='town'; ok(renderAll('shrine').includes('Tithe of Souls')); ui.tab='codex'; ui.cx='faith'; ok(renderAll('cx faith').includes('Grace: once a gate run'));
+  ui.tab='pantheon'; ok(renderAll('shrine').includes('Tithe of Souls')); ui.tab='codex'; ui.cx='faith'; ok(renderAll('cx faith').includes('Grace: once a gate run'));
 });
 test('Tower tab: not shown at all until the Tower opens (three gate clears and level 10)',()=>{
   setLvl(TW.unlock); S.mode='town'; ui.tab='gates'; ACTIONS.tab('tower'); eq(ui.tab,'gates'); ui.tab='tower'; const h=renderAll('closed');

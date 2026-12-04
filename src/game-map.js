@@ -105,5 +105,5 @@ function mapFix(g){   // normalizeSave
 [['v_dig','Grave Digger','Dig 100 bodies out of the valley\'s old graveyards.',()=>T_('mapDug')>=100,{hpp:3},3],
  ['v_walk','Wayfarer','Walk 300 steps on the valley\'s roads.',()=>((S.map&&S.map.steps)||0)>=300,{goldp:3},2]
 ].forEach(([id,name,req,ok,b,r])=>{ for(const k in b) b[k]=Math.max(b[k],Math.round(b[k]*RARITY_MUL[r])); TITLE_RARITY[id]=r; const t={id,grp:'Deeds',name,req,ok,b,r}; TITLES.push(t); TITLE[id]=t; });
-TIPS.push({id:'valley',t:'The valley',m:'The Gates tab has a Valley map. A run from where you stand is free; walking to another gate costs steps, and every '+MAP_STEP+' steps spend a watch. Old graveyards and battlefields between the gates hold bodies to dig and raise in town before dawn.',when:()=>S.mode==='town'&&MAP_ON&&S.day>=2});
+TIPS.push({id:'valley',t:'The valley',m:'The Gates page has a Valley map. A run from where you stand is free; walking to another gate costs steps, and every '+MAP_STEP+' steps spend a watch. Old graveyards and battlefields between the gates hold bodies to dig and raise in town before dawn.',when:()=>S.mode==='town'&&MAP_ON&&S.day>=2});
 TIP_META.valley=['sys','valley'];

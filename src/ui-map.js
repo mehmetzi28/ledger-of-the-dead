@@ -1,4 +1,4 @@
-// ===== R19 PR A: the Valley map view (Gates tab, "Valley map") =====
+// ===== R19 PR A: the Valley map view (Gates page, "Valley map") =====
 // An SVG painting of the valley from VALLEY_NODES and VALLEY_ROADS (game-map.js): roads as dotted lines with their steps,
 // known places as marks with their names, unknown ones as smudges, the hero's marker where you stand. A press on a place opens
 // its card; the list under the map holds the same places as buttons, for the keyboard and small screens.
@@ -87,7 +87,7 @@ function nodeCardHTML(id){
   let h='<div class="v-card"><h3>'+nodeName(id)+'</h3><p class="u-sub">'+KIND_NAME[n.k]+(here?' &middot; you stand here':note?' &middot; '+note:'')+'</p>';
   if(n.k==='gate'){ const i=n.g, locked=gateLocked(i);
     h+=(locked?'<p class="q-note">Not open to you yet.</p>':'<div class="btns"><button class="btn primary" data-a="enter" data-k="'+i+'"'+away+'>Enter'+(note?' &middot; '+stepTxt(tripSteps(id)):'')+'</button>'+(i===5&&riftOpen()?'<button class="btn small" data-a="gsub" data-k="rift">The Rift lies under it</button>':'')+'</div>'); }
-  if(n.k==='tower') h+='<div class="btns"><button class="btn primary" data-a="tab" data-k="tower">Climb from the Tower tab</button></div>';
+  if(n.k==='tower') h+='<div class="btns"><button class="btn primary" data-a="tab" data-k="tower">Climb from the Tower page</button></div>';
   if(n.k==='town') h+='<p class="q-note">Buildings, the market and your army wait here whatever road you stand on. The Ledger pulls you home at dawn.</p>';
   if(isSite(id)) h+=siteCardHTML(id);
   if(n.k==='village') h+=villageCardHTML(id);
@@ -108,7 +108,7 @@ function valleyHTML(){
 }
 function cxValleyHTML(){   // the Codex page: travel, fog and the sites, read from the tables
   const gy=MAP_IDS.filter(id=>VALLEY_NODES[id].k==='grave').length, bf=MAP_IDS.filter(id=>VALLEY_NODES[id].k==='field').length;
-  return cxP('The Valley map on the Gates tab shows the valley as a place: your town, the gates, the Hell Tower and the sites between them, joined by roads of 1 to 3 steps. The Gates list still starts every gate; its cards show the road.')
+  return cxP('The Valley map on the Gates page shows the valley as a place: your town, the gates, the Hell Tower and the sites between them, joined by roads of 1 to 3 steps. The Gates list still starts every gate; its cards show the road.')
    +'<p class="group-h">Travel</p>'+cxList([cxRow('Where you stand','A run from the place you stand on costs no travel. From anywhere else you walk the road first, by the fewest steps. After a run you stand at that gate.'),
      cxRow('Steps and watches','Every '+MAP_STEP+' steps walked in a day spend a watch. Steps left over count toward the next. A walk that would leave no watch for the run is refused.'),
      cxRow('Home','At dawn the Ledger pulls you home to the town, with no steps carried over. Town work needs no walking.'),
@@ -128,7 +128,7 @@ function cxValleyHTML(){   // the Codex page: travel, fog and the sites, read fr
      cxRow('The Wolf Den','A fight with beasts the gates never made: the Grave Bear, Dire Wolves and Carrion Crows. Every '+DEN_PELTS+' clears make a charm of one of their kits. Rests '+SITE_REST.den+' days.')])
    +'<p class="group-h">On the road</p>'+cxP('Every step walked has a '+Math.round(ENC_CH*100)+'% chance to meet something ('+Math.round((ENC_CH+ENC_TERROR)*100)+'% when the town is in Terror). It waits on the Valley map until dawn: a patrol of the living (fight, or bribe), a wandering elite of the nearest gate (fight), a corpse cart ('+CART_N+' bodies for gold), or a pilgrim (let go: the town\'s dread falls by '+PILGRIM_DREAD+'; or take the body: it rises). A fight on the road costs no watch.')
    +'<p class="group-h">Scouting</p>'+cxList([cxRow('Scout','An unknown place next to a known one can be scouted from the map for '+SCOUT_STEPS+' step. You stay where you stand.'),
-     cxRow('The War Room','At level 2 its scouts find one unknown place each dawn.'),
+     cxRow('The War table','At level 2 its scouts find one unknown place each dawn.'),
      cxRow('The raven','Bought from the stranger at the Crossroads, or nesting in the Library at level 3. It finds one unknown place each dawn and shows where the nemeses walk.'),
      cxRow('Also on the map','Your squads in the field, and on a siege\'s eve the road the living will come by.')]);
 }

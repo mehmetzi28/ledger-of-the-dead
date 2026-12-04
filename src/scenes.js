@@ -699,9 +699,9 @@ function scEpilogue(k){   // closed: dawn over a quiet valley, the book shut on 
   return scCalm(o);
 }
 
-// ----- small paintings: each gate's backdrop on its Gates tile and the village strip on the Town tab. Drawn once into a stylesheet as
+// ----- small paintings: each gate's backdrop on its Gates tile and the village strip on the Necropolis. Drawn once into a stylesheet as
 // SVG images (classes gs-g0..gs-g5, gs-vil), so a render only names a class; as images they hold still and cost nothing to redraw.
-function scVillage(){   // the strip behind the Town tab's buildings: dusk, far cottages, the Old Shrine and a churchyard fence; the ground line sits at y 330 of 400
+function scVillage(){   // the strip behind the Necropolis's buildings: dusk, far cottages, the Old Shrine and a churchyard fence; the ground line sits at y 330 of 400
   const r=scRand(31);
   let o='<defs>'+scSky('skV','#0e0d0a','#2a2218','#433322')+'</defs><rect width="1600" height="400" fill="url(#skV)"/>'+scStars(r,46,200)
     +scGlow(1330,90,110,'#e0d6b8',.2)+'<circle cx="1330" cy="90" r="34" fill="#d8cfb2" opacity=".66"/><circle cx="1320" cy="82" r="7" fill="#b0a68a" opacity=".45"/>'
@@ -721,7 +721,7 @@ function scThumbs(){
     let css='.gs-vil{background-image:'+img(scVillage(),400)+'}'; for(let i=0;i<DUNGEONS.length;i++) if(BACKDROPS['g'+i]) css+='.gs-g'+i+'{background-image:'+img(BACKDROPS['g'+i](),900)+'}';
     const st=document.createElement('style'); st.id='sc-thumbs'; st.textContent=css; document.head.appendChild(st); }catch(e){}   // no document head (the tests' fake browser): the tiles keep their plain gradient
 }
-// The Town tab's buildings, one painted silhouette each on a 100x90 ground (ground line y 86): lit windows and fire once built, a dashed outline over rubble while not.
+// The Necropolis's buildings, one painted silhouette each on a 100x90 ground (ground line y 86): lit windows and fire once built, a dashed outline over rubble while not.
 const VB_SHAPE={
   crypt:{d:'M8 86V80H16V46H12L50 22L88 46H84V80H92V86ZM48 22V9H52V22ZM43 13H57V16.5H43Z',lit:'M42 80V64A8 8 0 0 1 58 64V80Z',dim:'M24 50V78M34 50V78M66 50V78M76 50V78'},
   forge:{d:'M6 86V52L38 34L62 47V12H74V54L74 86ZM78 86V82H82V78H75V73H95V78H88V82H92V86Z',lit:'M22 86V64H46V86Z',dim:'M10 60H58M10 72H18M50 72H58'},
@@ -745,7 +745,7 @@ function vbIcon(k,lv){   // lv 0: ruin; the altar's rune glows mana blue
 }
 // ----- display settings (per browser, not in the save): text size, reduced motion, high contrast
 const LANGS={en:'English',tr:'Türkçe'};   // see LANGUAGE below
-const VIEW={size:0,calm:false,hc:false,nobg:false,lang:'en',fx:'auto',army:'grid',fold:{},notitle:false,dawn:'open'};
+const VIEW={size:0,calm:false,hc:false,nobg:false,lang:'en',fx:'auto',army:'grid',fold:{},notitle:false,dawn:'open',bag:'all'};   /* R40: bag: the bag's slot filter */
 const FX_MODES={auto:'Auto',full:'Full',light:'Light'};
 const fxLight=()=>VIEW.fx==='light'||(VIEW.fx==='auto'&&((window.innerWidth||1200)<=540||((typeof navigator!=='undefined'&&navigator.hardwareConcurrency)||8)<=4));   // phones and weak machines get the cheap painting
 try{
@@ -756,6 +756,7 @@ try{
     VIEW.hc=!!v.hc;
     VIEW.nobg=!!v.nobg;
     VIEW.notitle=!!v.notitle;
+    VIEW.bag=['all','weapon','armor','relic'].includes(v.bag)?v.bag:'all';
     VIEW.lang=LANGS[v.lang]?v.lang:'en';
     VIEW.fx=FX_MODES[v.fx]?v.fx:'auto';
     VIEW.army=v.army==='compact'?'compact':'grid';

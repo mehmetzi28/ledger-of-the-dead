@@ -70,10 +70,10 @@ test('Compounds: Plaguebearer spreads, Patchwork rises twice, Deathless Husk at 
 });
 test('Compounds: discovery, the Flesh Pit preview and the Codex, in Turkish too',()=>{
   fresh(); setLvl(20); S.ti=Object.assign(S.ti||{},{clr:{0:1,1:1}}); S.gold=1e5; delete S.ti.compounds;
-  const a=mkMinion({role:'mender',lvl:9,traits:['venom','thick']}), b=mkMinion({role:'mender',lvl:8,traits:['necrotic']}); ui.tab='town'; ACTIONS.fusepick(String(a.uid));
+  const a=mkMinion({role:'mender',lvl:9,traits:['venom','thick']}), b=mkMinion({role:'mender',lvl:8,traits:['necrotic']}); ui.tab='fuse'; ACTIONS.fusepick(String(a.uid));
   let h=renderAll('preview'); ok(h.includes('Becomes: Thick-boned, ???')||h.includes('Becomes: ???, Thick-boned'),'traits shown, the unfound one hidden'); ok(h.includes('Something new will form')); ok(!h.includes('Plaguebearer'));
   let c=cdx('fusion'); ok(c.includes('Compounds')&&!c.includes('Plaguebearer')&&(c.match(/\?\?\?/g)||[]).length>=12,'all 12 listed as ???');
-  S.ti.compounds=['plaguebearer']; ui.tab='town'; ACTIONS.fusepick(String(a.uid)); ACTIONS.fusepick(String(a.uid)); h=renderAll('found'); ok(h.includes('Plaguebearer')&&!h.includes('Something new will form'),'named once found');
+  S.ti.compounds=['plaguebearer']; ui.tab='fuse'; ACTIONS.fusepick(String(a.uid)); ACTIONS.fusepick(String(a.uid)); h=renderAll('found'); ok(h.includes('Plaguebearer')&&!h.includes('Something new will form'),'named once found');
   delete S.ti.compounds; ACTIONS.fuse(String(b.uid)); ACTIONS.fuse(String(b.uid)); ok(compoundFound('plaguebearer')); ok(ui.msg&&/Something new has formed/.test(ui.msg.m));
   c=cdx('fusion'); ok(c.includes('Plaguebearer')&&c.includes('Found'),'found in the Codex');
   S.ti.compounds=COMPOUNDS.map(x=>x[0]);

@@ -129,7 +129,7 @@ function dreadFix(g){
   } else g.orders=null;
   for(const k of ['titheDay','cleanDay']) if(g[k]!=null&&!isFinite(g[k])) delete g[k];
 }
-// ----- UI: the orders panel (instead of the daily quest), the dread card and upkeep lines on the Town tab
+// ----- UI: the orders panel (instead of the daily quest), the dread card and upkeep lines on the Necropolis
 function ordersHTML(){
   const O=orders(), town=S.mode==='town', o=O.pick>=0?O.list[O.pick]:null;
   const prog=x=>ORDERS[x.k].n?' ('+Math.min(O.n,ORDERS[x.k].n)+'/'+ORDERS[x.k].n+')':'';

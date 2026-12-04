@@ -9,7 +9,7 @@ const nextDay=()=>{ S.run=null; S.mode='town'; S.day++; S.watches=WATCHES; };
 
 test('Trials: open once the Throne of Ash has fallen (kept through New Game+), with a Gates sub-tab and a tip',()=>{
   setLvl(50); S.ti={clr:{0:1,1:1,2:1,3:1,4:1}}; ok(!trialOpen()&&!trialPlan(),'not before the Throne'); ui.tab='gates'; ok(!/data-k="trial"/.test(renderAll('gates')));
-  const p=open(); ok(trialOpen()&&p,'open'); ok(/data-a="gsub" data-k="trial"/.test(renderAll('gates')),'a sub-tab'); ok(TIPS.find(t=>t.id==='trial').when(),'the tip');
+  const p=open(); ok(trialOpen()&&p,'open'); ok(/data-a="tab" data-k="trial"/.test(renderAll('gates')),'a sub-tab'); ok(TIPS.find(t=>t.id==='trial').when(),'the tip');
   S.ti.clr={}; tri().cur=null; ok(trialOpen(),'a past Throne clear keeps it open'); ok(!trialPlan(),'but a gate must be cleared in this book');
 });
 

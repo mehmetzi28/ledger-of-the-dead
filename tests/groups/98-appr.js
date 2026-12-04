@@ -42,7 +42,7 @@ test('Study, tend, climb, hold the walls; Bookish studies twice; Cruel adds drea
 });
 test('The Library card, the Codex, Turkish, the save',()=>{
   school(); const a=pupil('ambitious',{lvl:12}); const m=mkMinion({lvl:8}); apprGive(0,m.uid); apprSet(0,'farm',{di:0}); a.log=[{d:3,m:'was beaten back.'}];
-  ui.tab='town'; ui.bsel='library'; let h=renderAll('library apprentices'); ok(h.includes('data-a="apset"')&&h.includes('data-a="apgift"')&&h.includes('data-a="apdis"'));
+  ui.tab='library'; let h=renderAll('library apprentices'); ok(h.includes('data-a="apset"')&&h.includes('data-a="apgift"')&&h.includes('data-a="apdis"'));
   ACTIONS.apsel('g0'); h=renderAll('give list'); ok(h.includes('data-a="apgive"')||!S.army.concat(S.reserve).some(apprGiveable)); ACTIONS.apset('0|rest'); ok(!a.task);
   ACTIONS.apdis('0'); ok(apprL().length===1,'two presses'); ui.confirm=null;
   ok(apprCxHTML().includes('Temperament')||apprCxHTML().includes('temperament'));

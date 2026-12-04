@@ -56,7 +56,7 @@ test('Three constructs at level 5 earn Patchwork Army; four gates in one; the ca
   shop(); kit('Ember Stalker'); kit('Crypt Ghoul'); kit('Tunnel Rat'); S.trophies={'b:The Choir Eternal':1}; ok(buildCons({fr:'Ember Stalker',ar:'Crypt Ghoul',hd:'Tunnel Rat',co:'heart:The Choir Eternal'})); eq(T_('gatesInOne'),1);
 });
 test('The bench on the Town tab: sew, cut, the slots, the preview card, build, repair; the Codex section; Turkish',()=>{
-  shop(); S.trophies={'Tunnel Rat':6}; S.embalm=[{c:{base:'Crypt Ghoul',name:'Crypt Ghoul',lvl:5},day:S.day}]; ui.tab='town'; ui.bsel='workshop';
+  shop(); S.trophies={'Tunnel Rat':6}; S.embalm=[{c:{base:'Crypt Ghoul',name:'Crypt Ghoul',lvl:5},day:S.day}]; ui.tab='workshop';
   let h=renderAll('workshop'); ok(h.includes('data-a="wssew"')&&h.includes('data-a="wscut"')&&h.includes('data-a="wsslot"'),'the bench');
   ACTIONS.wssew('Tunnel Rat'); eq(partsOf('Tunnel Rat'),1); stock();
   ACTIONS.wsslot('fr'); ACTIONS.wspick(D.fr); eq(ui.ws.fr,D.fr); eq(ui.ws.s,'ar','moves on'); ACTIONS.wspick(D.ar); ACTIONS.wspick(D.hd); eq(ui.ws.s,'co'); ACTIONS.wspick('soul');
@@ -64,7 +64,7 @@ test('The bench on the Town tab: sew, cut, the slots, the preview card, build, r
   ACTIONS.wsbuild(); eq(consN(),1); const m=consAll()[0]; consBreak(m); S.day++; h=renderAll('workshop broken'); ok(h.includes('data-a="wsfix"')); ACTIONS.wsfix(String(m.uid)); ok(S.army.includes(m));
   ACTIONS.wsrep(String(m.uid)); eq(ui.ws.r,m.uid); h=renderAll('workshop replace'); ok(h.includes('Replacing a part'));
   ui.tab='codex'; ok(consCxHTML().includes('Constructs'));
-  for(const s of ['Bone Workshop','Build the Bone Workshop first.','Fill all four slots.','First Stitch','Constructs','The bench']) ok(tr(s)!==s,'Turkish: '+s);
+  for(const s of ['Bone Workshop','Build the Bone Workshop first.','Fill all four slots.','First Stitch','Constructs','The workbench']) ok(tr(s)!==s,'Turkish: '+s);
   invariants();
 });
 test('Save: parts, constructs and the broken survive; bad data is cleaned; off switch',()=>{
@@ -83,7 +83,7 @@ test('Evolution slots: Greater opens the plate (a vanguard part), Elder a second
   S.mode='town'; S.run=null; m.stage=4; ok(replacePart(m.uid,'cr','Tunnel Rat')); eq(T_('consFull'),1); const a=mkMinion({role:'striker'}), b=mkMinion({role:'striker'}); S.army=[a,m,b]; const k=KIT_OF[D.hd];
   eq(echoV(a,k),CONS_CROWN,'the crown, beside it'); eq(echoV(b,k),CONS_CROWN); ok(echoKits(a).includes(k)); S.army=[a,b,m]; eq(echoV(a,k),0,'not beside it'); eq(echoV(m,k),1,'its own head in full');
   const j={army:[JSON.parse(JSON.stringify(m))],reserve:[]}; j.army[0].cons.pl='Tunnel Rat'; consFix(j); ok(!j.army[0].cons.pl,'a plate must be a vanguard part'); eq(j.army[0].cons.cr,'Tunnel Rat');
-  ui.tab='town'; ui.bsel='workshop'; ACTIONS.wsrep(String(m.uid)); const h=renderAll('evolution slots'); ok(h.includes('Plate')&&h.includes('Crown'));
+  ui.tab='workshop'; ACTIONS.wsrep(String(m.uid)); const h=renderAll('evolution slots'); ok(h.includes('Plate')&&h.includes('Crown'));
   for(const x of ['Plate','Second core','Wings','Crown','Eternal Machine',evoRule('pl'),evoRule('wg')]) ok(tr(x)!==x,'Turkish: '+x);
   invariants();
 });

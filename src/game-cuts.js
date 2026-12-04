@@ -87,7 +87,7 @@ function cutRivalVoice(){ const R=S&&S.rival; if(!R||!R.name) return '';
   if(S.ally||T_('rivalSpared')>0) return 'In the margin, in '+R.name+'\'s hand: "You let me live, so I read to the end. I would have done the same. I hope."';
   if(T_('rivalEnded')>0) return 'In the margin, in '+R.name+'\'s hand, the last line they ever wrote: "Write me down properly."';
   return ''; }
-function storyM(st){   // a story passage as the Lore page reads it now (each added line its own span, so each is translated)
+function storyM(st){   // a story passage as the Story page reads it now (each added line its own span, so each is translated)
   if(!st) return ''; let m='<span>'+st.m+'</span>'; if(!CUTS_ON||!S) return m;
   if(S.cycle==='quiet'&&st.act===1&&CUT_SECOND[st.id]) m+=' <span class="lore-2">'+CUT_SECOND[st.id]+'</span>';
   if(st.id==='g6'){ const v=cutRivalVoice(); if(v) m+=' <span class="lore-2">'+v+'</span>'; } return m;

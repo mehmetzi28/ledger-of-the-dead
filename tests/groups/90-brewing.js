@@ -57,7 +57,7 @@ test('Abbot\'s Incense brings a Soul to the boss room; a Quiet Grave pushes the 
   S.stash={bn_host:1}; S.prep={banner:'bn_host'}; const c={stage:0,boss:false}; eq(squadMax(c),1+RAID_SQUAD+1,'the Host');
 });
 test('Brewing: the market, the Gates tab, the battle buttons and Turkish',()=>{
-  town(); pouch(3,30); brewIt('oil_fire'); brewIt('dr_iron'); ui.tab='market'; ui.mk='brew'; let h=renderAll('brew'); ok(/data-a="brewx"/.test(h)&&h.includes('Oil of Embers')&&h.includes('Bone charms'));
+  town(); pouch(3,30); brewIt('oil_fire'); brewIt('dr_iron'); ui.tab='brew'; let h=renderAll('brew'); ok(/data-a="brewx"/.test(h)&&h.includes('Oil of Embers')&&h.includes('Bone charms'));
   ACTIONS.brewx('inc_low'); eq(stashN('inc_low'),1); ui.tab='gates'; h=renderAll('gates'); ok(/Run prep/.test(h)&&/data-a="prep"/.test(h)); ACTIONS.prep('oil|oil_fire'); eq(S.prep.oil,'oil_fire');
   fresh(30); arena([foe({hp:1e6})],0); S.mode='battle'; S.belt.iron=1; h=renderAll('battle'); ok(/data-k="pot:iron"/.test(h),'the draught button');
   VIEW.lang='tr'; BREW_IDS.forEach(id=>{ ok(trText(BREWS[id].name)!==BREWS[id].name,id); ok(trText(BREWS[id].desc)!==BREWS[id].desc,id+' desc'); });

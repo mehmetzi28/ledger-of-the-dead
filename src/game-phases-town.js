@@ -74,7 +74,7 @@ function build(k){
 }
 
 // ===== WHAT IS OPEN YET =====
-// New players meet the game gradually, counted from gate clears (S.ti.clr, no stored flags): the Town tab, bounty board and sieges after
+// New players meet the game gradually, counted from gate clears (S.ti.clr, no stored flags): the Necropolis, bounty board and sieges after
 // the 2nd clear, the Old Shrine and the Hell Tower after the 3rd, the Rival after the 4th (RIVAL_AT). A save that already used a feature
 // keeps it (buildings, the Reserve, an oath, a Tower floor). Salvage and enchanting at level 6 (or once you hold bone dust).
 // The functions work regardless; this only hides the buttons.
@@ -85,7 +85,7 @@ const faithOpen=()=>!!S&&(!!S.faith||(distinctClears()>=OPEN_AT.faith&&S.player.
 const towerOpen=()=>!!S&&((S.tower&&S.tower.best>0)||(distinctClears()>=OPEN_AT.tower&&S.player.lvl>=TW.unlock));
 
 // ===== THE RESERVE =====
-// A bench beside the army that opens with the Town tab: RESERVE_BASE places, +RESERVE_CRYPT per Crypt level. Benched minions do not
+// A bench beside the army that opens with the Necropolis: RESERVE_BASE places, +RESERVE_CRYPT per Crypt level. Minions in the Reserve do not
 // fight, take damage, heal or earn XP, and keep their gear, traits, level and name. Moving one is free and instant, in town only
 // (the raise screen may raise straight into it when the army is full). Marched raiders keep their places overnight (army or Reserve, see raidHeld);
 // coming home they fill the army, then the Reserve, and when both are full (a burned Crypt, say) they wait at the gate (S.waiting). A Reserve loaded
@@ -259,7 +259,7 @@ function claimBounty(i){
 
 // ===== SOULS AND ULTIMATE SKILLS =====
 // Soul Siphon harvests a Soul, and so does every elite or boss that falls. Souls last for the whole run (up to five).
-// From level 20 you choose one ultimate on the Skills tab; with five Souls you can unleash it in battle (key R).
+// From level 20 you choose one ultimate on the Skills page; with five Souls you can unleash it in battle (key R).
 const TOLL_MUL=4, TOLL_EXEC=.2;   // Death's Toll: x your Siphon to every foe, and the execute line
 const SOUL_MAX=5, ULT_LV=20, SIPHON_PIERCE=.25, SIPHON_LOW=.3, SIPHON_HEAL=.35, SIPHON_HEAL_LD=.8;
 const ULTS={
@@ -382,9 +382,9 @@ function enchant(u,line){   // line < 0 adds a line; otherwise re-rolls that lin
 }
 
 // ===== SIEGE NIGHTS =====
-// The town fears the necromancer. Once the Town tab is open and the town has SIEGE_BUILT building levels, the living march on the
+// The town fears the necromancer. Once the Necropolis is open and the town has SIEGE_BUILT building levels, the living march on the
 // necropolis every SIEGE_GAP days (drawn from the day, not from Math.random, so no other roll moves). The dawn before, a notice and
-// a banner on the Town tab warn of it. When the siege day ends (last watch or Rest until dawn), after tonight's raids have marched,
+// a banner on the Necropolis warn of it. When the siege day ends (last watch or Rest until dawn), after tonight's raids have marched,
 // the player defends: SIEGE_WAVES waves on the normal battle screen, the between-room heal between waves, no doors, events or
 // raising until the last wave falls. Downed minions never shatter (home ground); a defeat costs no XP. Curses, omens and difficulty
 // do not apply. Each built building lends a perk (siegePerk). Victory: gold worth about SIEGE_GOLD clears of the deepest open gate,
@@ -478,7 +478,7 @@ function nextWave(){   // between waves: the usual between-room heal, then the n
   r.cd={}; r.frenzy=0; r.silence=0; r.serm=0; r.event=null; r.doors=null; allies().forEach(clearAll); r.room++; r.roomKind='fight';
   const ev=r.events; spawnSiege(); for(const x of ev) log(x.m,x.c==='bad'?'bad':'ok');
 }
-const siegeGoldPay=()=>{ const di=siegeGate(), lv=RK[di].lv+1; return Math.round(wxPyresPay()*SIEGE_GOLD*20*(1+lv*.5)*(1+di*.5)*ngpReward()*siegePayK()*ascSiege()*siegePay2()*scarPay()); };   /* tier and wall (game-siege2.js) */   /* the War Room, the Belfry */   // a clear is about 20 kills' worth of coin at the gate's level
+const siegeGoldPay=()=>{ const di=siegeGate(), lv=RK[di].lv+1; return Math.round(wxPyresPay()*SIEGE_GOLD*20*(1+lv*.5)*(1+di*.5)*ngpReward()*siegePayK()*ascSiege()*siegePay2()*scarPay()); };   /* tier and wall (game-siege2.js) */   /* the War table, the Belfry */   // a clear is about 20 kills' worth of coin at the gate's level
 function siegeWon(r){   // the last wave falls: pay, and the raise screen for its bodies
   const di=r.di, g=siegeGoldPay(), d=Math.round(SIEGE_DUST*(6+Math.floor(S.player.lvl/4))*(1+BOUNTY_GATE*di)*siegeDustK()); r.cleared=true; S.quest.clears++;
   S.gold+=g; S.dust=(S.dust||0)+d; tally('sieges'); tally('siegeWins'); sg().pending=false; sg().next=0;   /* settled: a reload from the raise screen does not fight it again */

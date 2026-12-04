@@ -33,7 +33,7 @@ test('Memorial: the Ledger page lists the fallen newest first with icons, and an
   setLvl(8); S.mode='town'; const m=mkMinion({nick:'Brine',stage:1,traits:['thick']}); shatter(m); const n=mkMinion({nick:'Ash'}); shatter(n);
   ui.tab='mem'; h=renderAll('memorial'); ok(h.indexOf('<b>Ash</b>')<h.indexOf('<b>Brine</b>'),'newest first'); eq((h.match(/class="mem-row"/g)||[]).length,2);
   ok(/mem-row"><span class="ico r0/.test(h),'the army icon'); ok(/the Greater Tunnel Rat/.test(h)&&/Shattered in the /.test(h)&&/Day \d+/.test(h)&&/Thick/.test(h));
-  ok(/Memorial is written|Shattered|Memorial/.test(cdx('raising'))&&/written into the Memorial on the Ledger tab/.test(cdx('raising')),'Codex');
+  ok(/Memorial is written|Shattered|Memorial/.test(cdx('raising'))&&/written into the Memorial on the Ledger/.test(cdx('raising')),'Codex');
 });
 
 test('Memorial: honour once a day in town for about a Bone Altar level; +5% max HP for the living army until dawn',()=>{

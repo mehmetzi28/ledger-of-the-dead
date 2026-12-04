@@ -1,7 +1,7 @@
 // ===== MASTERY PATHS AND CAPSTONES =====
 // Every skill belongs to one of four paths. From level CAP_LV1 the path with the most skill points spent (at least CAP_MIN)
 // grants its first capstone, and from CAP_LV2 its second as well. Read live from the skills, so forgetting skills in town
-// recomputes it. A tie goes to the path the player chose on the Skills tab (S.player.capPath), else the first in PATHS order.
+// recomputes it. A tie goes to the path the player chose on the Skills page (S.player.capPath), else the first in PATHS order.
 const CAP_LV1=30, CAP_LV2=50, CAP_MIN=10;
 const PATHS={
   bone:{name:'Bone',skills:['spear','bonearmor','calcify','mastery','thrift']},

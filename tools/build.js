@@ -28,6 +28,8 @@ function build(){
     parts.push(Buffer.from(text,'utf8'), readClean(path.join(SRC,m[1]))); text='';
   }
   parts.push(Buffer.from(text,'utf8'));
+  { const seen={}; for(const f of used) if(/\.js$/.test(f)) for(const m of fs.readFileSync(path.join(SRC,f),'utf8').matchAll(/^function ([A-Za-z0-9_$]+)\(/gm)){   // R40: one definition a function
+      if(seen[m[1]]) fail('function '+m[1]+' is defined twice: src/'+seen[m[1]]+' and src/'+f); seen[m[1]]=f; } }
   const extra=srcFiles().filter(f=>!used.has(f));
   if(extra.length) fail('not listed in src/index.template.html: '+extra.map(f=>'src/'+f).join(', ')+' (add an @@include line or remove the file)');
   return Buffer.concat(parts);

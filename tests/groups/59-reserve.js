@@ -52,7 +52,7 @@ test('Reserve: Raise the best, release your weakest, shatter and the army Order 
 test('Reserve: fusion, the Bone Altar and renaming work on benched minions',()=>{
   setLvl(10); S.mode='town'; S.gold=1e6; const a=mkMinion({lvl:5,role:'striker'}), r=bench({lvl:6,role:'striker'});
   ok(renameMinion(r.uid,'Benchwarmer')); eq(r.nick,'Benchwarmer'); const l=r.lvl; ok(empower(r.uid)); eq(r.lvl,l+1);
-  ui.tab='town'; ok(renderAll('pit').includes('data-a="fusepick" data-k="'+r.uid+'"'),'the Flesh Pit lists the Reserve');
+  ui.tab='fuse'; ok(renderAll('pit').includes('data-a="fusepick" data-k="'+r.uid+'"'),'the Flesh Pit lists the Reserve');
   const k=fuse(a.uid,r.uid); eq(k,r,'the higher level one is kept'); ok(S.reserve.includes(r)&&!S.army.includes(a),'the keeper stays where it was'); invariants('fused on the bench');
 });
 
@@ -97,7 +97,7 @@ test('Reserve: the screens, the Codex, How to play, the tip and Turkish',()=>{
   ACTIONS.swap(a.uid+'|'+r.uid); ok(S.army.includes(r)&&S.reserve.includes(a)&&ui.swap==null);
   bench({lvl:5}); VIEW.army='compact'; h=renderAll('compact'); ok((h.match(/class="mrow"/g)||[]).length>=2,'rows in the Reserve too'); ok(/data-a="rsort"/.test(h),'its own Order links'); VIEW.army='cards';
   ok(/Reserve/.test(cdx('raising'))&&new RegExp(RESERVE_BASE+' places, \\+'+RESERVE_CRYPT+' per Crypt level').test(cdx('raising')),'Codex Raising'); ok(!/still fill their slots/.test(cdx('raids'))&&/keep their places in the army or the Reserve/.test(cdx('raids')),'Codex Raids');
-  ui.tab='help'; ok(/the Reserve \(a bench of 6 places/.test(renderAll('help')),'How to play');
+  ui.tab='help'; ok(/the Reserve \(a row of 6 places/.test(renderAll('help')),'How to play');
   ok(TIPS.some(t=>t.id==='reserve')); S.tips={}; TIPS.forEach(t=>{ if(t.id!=='reserve') S.tips[t.id]=1; }); ui.tab='gates'; eq(currentTip()&&currentTip().id,'reserve');
   eq(trText('Reserve 2/6'),'Yedek 2/6'); eq(trText('To army'),'Orduya'); eq(trText('To reserve'),'Yedeğe'); eq(trText('Swap…'),'Değiştir…');
   eq(trText('Raise to the Reserve · 40% · 9 mana'),'Yedeğe dirilt · %40 · 9 mana'); eq(trText('Raised to the Reserve as Grim (Vicious)'),'Yedeğe diriltildi: Grim (Vicious)');

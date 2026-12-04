@@ -109,7 +109,7 @@ function collFix(g){   // normalizeSave
 }
 // ===== R16 PR B: COSMETICS =====
 // Twenty-seven looks drawn by the game's own painter: robes (the hero's colour), staff heads, army banners (behind your side in
-// a fight), night backdrops for each gate's battles and Ledger covers (the frame of the Ledger tab's pages). Each comes from a
+// a fight), night backdrops for each gate's battles and Ledger covers (the frame of the Ledger's pages). Each comes from a
 // finished title family, a milestone step or a deed; ownership is read from those (all kept for good), so only the worn look is
 // saved: S.cos = {robe, staff, banner, stage, cover}. Purely cosmetic.
 const COS_KINDS={robe:'Robes',staff:'Staff heads',banner:'Army banners',stage:'Night backdrops',cover:'Ledger covers'};

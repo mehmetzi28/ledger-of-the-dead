@@ -159,7 +159,7 @@ const ACTS=['','Act I · The name','Act II · The valley','Act III · The climb'
 function loreCheck(){
   if(!S||!S.player) return; S.story=S.story||{};
   const due=STORY.filter(st=>{ if(!st.when||S.story[st.id]) return false; try{ return !!st.when(); }catch(e){ return false; } });
-  if(due.length>2){ due.forEach(st=>{ S.story[st.id]=S.day; }); notify('The Ledger remembers '+due.length+' passages of your story. Read them on the Lore page (Ledger tab).','story'); return; }   /* catch-up, e.g. an old save */
+  if(due.length>2){ due.forEach(st=>{ S.story[st.id]=S.day; }); notify('The Ledger remembers '+due.length+' passages of your story. Read them on the Story page (the Ledger).','story'); return; }   /* catch-up, e.g. an old save */
   for(const st of due) unlockStory(st.id,S.mode==='raise'&&S.run?S.run:null);
 }
 // ===== TORN PAGES =====
@@ -192,7 +192,7 @@ const PAGE_CHANCE={boss:.35,warden:.5,elite:.04,coffer:.2,secret:1};
 const nextPage=()=>{ const n=S.pages||0; return n<LORE_PAGES.length&&S.player.lvl>=PAGE_LV(n)&&(!abbeyPage(n)||!!(S.run&&S.run.di===ABBEY&&!S.run.tw&&!S.run.rift&&!S.run.siege&&!S.run.trial))?n:-1; };   // the last three pages lie only in Vane Abbey
 function findPage(src,r){
   const n=nextPage(); if(n<0||!(Math.random()<(PAGE_CHANCE[src]||0))) return false;
-  S.pages=n+1; tally('pages'); rsGain(RS_SRC.page,'a page'); const P0=LORE_PAGES[n], m='You find a torn page of the Ledger ('+(n+1)+'/'+LORE_PAGES.length+'): "'+P0.t+'". Read it on the Lore page (Ledger tab).';
+  S.pages=n+1; tally('pages'); rsGain(RS_SRC.page,'a page'); const P0=LORE_PAGES[n], m='You find a torn page of the Ledger ('+(n+1)+'/'+LORE_PAGES.length+'): "'+P0.t+'". Read it on the Story page (the Ledger).';
   if(r&&r.events) r.events.push({m,c:'story'}); else notify(m,'story'); moment('Torn page '+(n+1)+'/'+LORE_PAGES.length,'gold'); return true;
 }
 function unlockStory(id,r){

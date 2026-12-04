@@ -150,9 +150,9 @@ function stShapeHTML(m){   // the Shaping view: where each feature came from and
   let h='<div class="m-det st-shape">';
   h+=row('Traits',plain.map((t,i)=>TRAITS[t].name+' (from '+tSrc(t,i)+')').join(', ')||'none',[PIT_ON&&pitOpen()?'Pit reroll ('+PIT_REROLL+' tokens)':'','fusion can add'].filter(Boolean).join(', '));
   if(comp.length) h+=row('Compound',comp.map(t=>TRAITS[t].name).join(', '),'the Fever Pit, fusion');
-  h+=row('Mark',(m.marks||[]).map(x=>MARK[x]?MARK[x].name:x).join(', ')||(markPend(m)?'a choice waits on the Army tab':'none yet'),(m.marks||[]).length?'fixed':'at Elder and Eternal');
+  h+=row('Mark',(m.marks||[]).map(x=>MARK[x]?MARK[x].name:x).join(', ')||(markPend(m)?'a choice waits on the Army page':'none yet'),(m.marks||[]).length?'fixed':'at Elder and Eternal');
   h+=row('Specialization',m.spec&&SPECS[m.spec]?SPECS[m.spec].name:'none',m.spec?'fixed':'at Elder');
-  h+=row('Charm',m.charm&&KITS[m.charm.k]?KITS[m.charm.k].name:'none','the charm bench');
+  h+=row('Charm',m.charm&&KITS[m.charm.k]?KITS[m.charm.k].name:'none','the charm workbench');
   if((m.stage||0)>=MA_AT&&ACTIVES[m.role]) h+=row('Active',ACTIVES[m.role].name,'from its role');
   if(m.cons) h+=row('Construct',Object.keys(m.cons).filter(s=>CONS_SLOT_NAME[s]).map(s=>CONS_SLOT_NAME[s]).join(', '),'the Workshop');
   if(m.graft) h+=row('Graft',m.graft,'the grave garden');

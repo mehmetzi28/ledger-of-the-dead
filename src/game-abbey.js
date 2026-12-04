@@ -1,5 +1,5 @@
 // ===== VANE ABBEY: THE SEVENTH GATE (R3) =====
-// Under the drowned chapel lies the abbey where Oswin Vane bound the Ledger. Its door shows on the Gates tab once the Throne of Ash falls,
+// Under the drowned chapel lies the abbey where Oswin Vane bound the Ledger. Its door shows on the Gates page once the Throne of Ash falls,
 // sealed, with two keys: the deep route (Throne of Ash cleared, Tower floor ABBEY_TOWER, ABBEY_PAGES torn pages) and the secret
 // route (Throne of Ash cleared, all six secret masters slain in any cycle of this save). Either one opens it for the cycle
 // (S.abbey = {keys:{deep,secret}, open}; reset by New Game+). Gate index ABBEY (6), rank SS. Five rooms: three fights, the
@@ -28,7 +28,7 @@ function abbeyCheck(){   // after every action (checkTitles): a finished route t
   if(!S||!S.player||!S.ti) return; const A=abbeyState();
   lastPageCheck();
   for(const k of abbeyKeyIds()) if(!A.keys[k]&&keyDone(k)){ A.keys[k]=1; notify('A key turns in the drowned door of Vane Abbey: '+ABBEY_KEYS[k].name+'.','story'); }
-  if(!A.open&&abbeyKeyIds().some(k=>A.keys[k])){ A.open=1; tally('abbeyOpened'); moment('Vane Abbey opens','gold'); notify('The river turns back. Vane Abbey, the seventh gate, stands open on the Gates tab.','story'); }
+  if(!A.open&&abbeyKeyIds().some(k=>A.keys[k])){ A.open=1; tally('abbeyOpened'); moment('Vane Abbey opens','gold'); notify('The river turns back. Vane Abbey, the seventh gate, stands open on the Gates page.','story'); }
 }
 // ----- the Scriptorium: one name crossed out before the Hunger
 DOORS.script={name:'The Scriptorium',desc:'No fight. The Ledger lets you cross out one name: a minion leaves for good, the Hunger calls one echo fewer, and every minion of yours carries its trait in the boss fight.',s:'Cross out a name, or pass'};
@@ -217,7 +217,7 @@ ACTS[6]='Act VI · The seventh gate';
 BOSS_LINES['The Hunger']=['You brought me so many names. Let me read them back to you.','There... are no more pages...'];
 PHASE_LINES['The Hunger']='Every name you ever wrote, I can wear.';
 // ===== THE LAST PAGE: THE ENDING (R3 PR B) =====
-// When the Hunger falls the Ledger offers two answers (S.lastPage = the day; the page waits on the Gates tab until you answer):
+// When the Hunger falls the Ledger offers two answers (S.lastPage = the day; the page waits on the Gates page until you answer):
 // Close the book (S.ending.k 'closed': New Game+ becomes the Quiet Valley) or Keep writing ('kept': the Keeper's Cycle).
 // Each ending writes one Ledger inscription you earned this cycle (S.inscriptions, kept forever, at most INSC_MAX).
 // S.endHist lists every ending of the save; S.cycle ('quiet'|'keeper'|null) and S.ledgerBoss (Keeper's Cycle: a gate boss in

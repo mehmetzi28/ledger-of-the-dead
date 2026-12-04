@@ -1,6 +1,19 @@
 'use strict';
 //==LOGIC==
 const SAVE_KEY = 'ledger-of-the-dead-v1';
+// R40: one vocabulary. A row per game noun: its English, its Turkish, and the forms that must not appear in anything a
+// player reads (tests/groups/98-ui-shape.js scans every page, the Codex, tips and titles for them). Ids never change.
+const TERMS={
+  reserve:{en:'the Reserve',tr:'Yedek',wrong:['bench','benched','on the bench']},
+  wartable:{en:'the War table',tr:'Savaş masası',wrong:['War Room']},
+  heartforge:{en:'the Heartforge',tr:'Kalp Ocağı',wrong:['Forge tab']},
+  yard:{en:'the Charnel Yard',tr:'Ceset Avlusu',wrong:[]},
+  contract:{en:'a contract',tr:'sözleşme',wrong:[]},
+  purse:{en:'the Purse',tr:'Kese',wrong:[]},
+  shaping:{en:'Shaping',tr:'Biçimleme',wrong:[]},
+  essence:{en:'Soul Essence',tr:'Ruh Özü',wrong:[]},
+  necropolis:{en:'the Necropolis',tr:'Nekropol',wrong:['Town tab']},
+  homes:{en:'the five homes',tr:'beş yuva',wrong:['Gates tab','Army tab','Skills tab','Gear tab','Ledger tab','Collection tab','Titles tab','History tab','Memorial tab','Hero tab']}};
 let PACE_ON=true;   // R38 (game-pacing.js): the bots' off-switch ("off":["pace"]) for the old open rules
 const PACE_BREW_TRO=4, PACE_WS_HELD=2;
 const RANKS = ['E','D','C','B','A','S','SS'];

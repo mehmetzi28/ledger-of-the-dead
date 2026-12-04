@@ -65,7 +65,7 @@ test('Sieges: every new building has a perk; the Bell Tower and Library soften t
   fresh(30); arena([foe({hp:1e6})],0); S.build={apoth:2}; S.player.hp=1; townSiegeWave([],{room:1}); ok(S.player.hp>1,'the salves');
 });
 test('Town: the Codex lists the new buildings, their open conditions and the specializations, in Turkish too',()=>{
-  const c=codexSection('town'); ['Charnel Yard','Library','Embalmery','Bell Tower','Apothecary','War Room','Temple','Specializations'].forEach(s=>ok(c.includes(s),s));
+  const c=codexSection('town'); ['Charnel Yard','Library','Embalmery','Bell Tower','Apothecary','War table','Temple','Specializations'].forEach(s=>ok(c.includes(s),s));
   VIEW.lang='tr'; Object.keys(BUILD).forEach(k=>{ ok(trText(BUILD[k].name)!==BUILD[k].name,BUILD[k].name); ok(trText(BUILD[k].desc)!==BUILD[k].desc,k+' desc'); }); VIEW.lang='en';
 });
 })();
