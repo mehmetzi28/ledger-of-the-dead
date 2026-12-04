@@ -25,6 +25,50 @@ function faithHTML(){
    +GODS.map(k=>{ const F=FAITH[k]; return '<div class="tt-row god-'+k+'"><div><h4>'+F.name+'</h4><div class="u-sub">'+F.domain+'. '+F.about+'</div><div class="u-sub"><b>Vow:</b> '+F.vow+'</div><div class="u-sub"><b>Deeds:</b> '+F.deeds+'</div>'+godsReachHTML(k)+boonList(k,0)+'</div>'
      +'<button class="btn small primary" data-a="swear" data-k="'+k+'">'+(ui.confirm==='swear'+k?'Confirm the oath':'Swear')+'</button></div>'; }).join('')+'</div>';
 }
+// ----- R40 PR B: the town plan. Twelve buildings, the market square, the Pit's ring and the crypt stair on fixed spots (TOWN_PLAN),
+// in the valley map's style: a place grows with its level, an outline at level 0; smoke on a burnt building, grey for unpaid upkeep;
+// dots for apprentices, the ally and the Reserve; a badge for something to do. Each place is a keyboard button (tsel opens its card).
+const TOWN_PLAN={bell:[26,15],temple:[74,15],war:[26,31],altar:[74,31],yard:[18,47],market:[50,47],pit:[82,47],library:[26,63],forge:[74,63],
+  apoth:[26,79],crypt:[66,79],stair:[84,79],embalm:[26,95],ossuary:[74,95],workshop:[50,103]};
+const TP_PAGE={market:'market',pit:'pit',stair:'crypt'};   // the three places that are pages, not buildings
+function tpBadge(k){   // something to do here (read only: the page never makes a week's commissions)
+  if(BUILD[k]){ const c=buildCost(k); if(sg().dmg!==k&&c&&buildReady(k)&&S.gold>=c[0]&&(S.dust||0)>=c[1]) return 'You can build here';
+    if(k==='embalm'&&typeof gardenOpen==='function'&&gardenOpen()&&gardenL().some(p=>{ const g=gGrowth(p); return g.lv>=2&&!g.rot; })) return 'A body is ripe in the garden';
+    return ''; }
+  if(k==='market') return S.comm&&Array.isArray(S.comm.list)&&S.comm.week===weekOf(S.day)&&S.comm.list.some((c,i)=>commCan(i))?'A commission is ready':'';
+  if(k==='pit') return PIT_ON&&pitOpen()&&!pitFoughtToday()&&pitOpp()?'A bout is open today':'';
+  if(k==='stair') return CRYPT_ON&&cryptOpen()&&S.crypt&&S.crypt.next<=S.day+1?(S.crypt.next<=S.day?'A raid comes tonight':'A raid comes tomorrow'):'';
+  return '';
+}
+function tpOpen(k){ return BUILD[k]?bOpen(k):k==='market'?townOpen():k==='pit'?!!(PIT_ON&&pitOpen()):k==='stair'?!!(CRYPT_ON&&cryptOpen()):false; }
+function tpLabel(k){
+  const B=BUILD[k], b=tpBadge(k);
+  if(!B) return (k==='market'?'The market square':k==='pit'?'The Bone Pit':'The crypt beneath')+(b?', '+b.toLowerCase():'');
+  const lv=blRaw(k), st=sg().dmg===k?'burnt in the siege':S.unpaid&&S.unpaid[k]?'upkeep unpaid':lv?'':'not built yet';
+  return B.name+', level '+lv+(st?', '+st:'')+(b?', '+b.toLowerCase():'');
+}
+function townPlanHTML(sel){
+  const keys=Object.keys(TOWN_PLAN).filter(tpOpen);
+  let h='<svg class="tplan" viewBox="0 0 100 118" role="group" aria-label="Plan of the town"><defs><radialGradient id="tpg" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#2c241b"/><stop offset="1" stop-color="#120e0a"/></radialGradient></defs>'
+    +'<rect width="100" height="118" rx="2" fill="url(#tpg)"/><path class="tp-wall" d="M6 4H44M56 4H94V114H56M44 114H6V4"/><text class="tp-gate" x="50" y="5.4">North gate</text><text class="tp-gate" x="50" y="116.6">River gate</text>'
+    +'<path class="tp-road" d="M50 4V114M18 47H82M26 15V95M74 15V95"/>';
+  for(const k of keys){ const [x,y]=TOWN_PLAN[k], B=BUILD[k], lv=B?blRaw(k):1, dmg=B&&sg().dmg===k, up=B&&S.unpaid&&S.unpaid[k], b=tpBadge(k), V=B&&VB_SHAPE[k], s=B?(lv?9+lv*1.6:10):0;
+    const name=B?B.name:k==='market'?'Market':k==='pit'?'The Pit':'Crypt stair', on=B&&k===sel;
+    h+='<g class="tp-p'+(B?' tp-b':' tp-x tp-'+k)+(B&&!lv?' tp-0':'')+(dmg?' tp-dmg':'')+(up?' tp-up':'')+(on?' sel':'')+'" data-a="tsel" data-k="'+k+'" tabindex="0" role="button" aria-label="'+tpLabel(k)+'"'+(B?' aria-pressed="'+on+'"':'')+' transform="translate('+x+' '+y+')"><title>'+tpLabel(k)+'</title>';
+    if(V) h+='<path class="tp-sh" d="'+V.d+'" transform="translate('+(-s/2)+' '+(-s*.6)+') scale('+(s/100)+')"/>';
+    else if(k==='market') h+='<circle class="tp-sq" r="5"/><circle class="tp-sq2" r="1.4"/>';
+    else if(k==='pit') h+='<circle class="tp-ring" r="4.6"/><circle class="tp-ring2" r="2.4"/>';
+    else h+='<path class="tp-st" d="M-4 3H4M-3 1H3M-2-1H2M-1-3H1"/>';
+    if(dmg) h+='<path class="tp-smoke" d="M0-6C-2-9 2-10 0-13M3-5C1-8 5-9 3-12"/>';
+    if(b) h+='<circle class="tp-bdg" cx="'+(B?s/2:4.5)+'" cy="-4.6" r="1.5"/>';
+    h+='<text class="tp-n" y="'+(B?s*.4+3:8.4)+'">'+name+(B?' <tspan>'+lv+'</tspan>':'')+'</text></g>'; }
+  // people: apprentices at the Library, the ally at the north gate, the Reserve in the Yard (at most 12 dots)
+  const dots=(n,[x,y],c,t)=>{ let r=''; for(let i=0;i<Math.min(12,n);i++) r+='<circle class="tp-dot '+c+'" cx="'+(x-5+(i%6)*2)+'" cy="'+(y-7.5-Math.floor(i/6)*2)+'" r=".7"/>'; return n?'<g aria-hidden="true"><title>'+t+'</title>'+r+'</g>':''; };
+  if(keys.includes('library')&&typeof apprL==='function') h+=dots(apprL().length,TOWN_PLAN.library,'ap',apprL().length+' apprentice'+(apprL().length>1?'s':''));
+  if(keys.includes('yard')) h+=dots((S.reserve||[]).length,TOWN_PLAN.yard,'rs','The Reserve: '+(S.reserve||[]).length);
+  if(typeof allyOn==='function'&&allyOn()) h+='<g class="tp-ally" aria-hidden="true"><title>'+S.ally.name+', your ally</title><circle cx="57" cy="8" r="1.1"/></g>';
+  return '<div class="tplan-wrap">'+h+'</svg></div>';
+}
 function buildHTML(){
   const P=S.player;
   let h='<section class="win" aria-labelledby="h-bld"><h2 class="win-h" id="h-bld">The town</h2><h3 class="win-title">You have '+gold(S.gold)+' and '+dust(S.dust||0)+'</h3>'
@@ -33,13 +77,18 @@ function buildHTML(){
   h+=siegeTownHTML()+dreadHTML();
   const so=siegeOpen(), keys=Object.keys(BUILD).filter(bOpen), sel=keys.includes(ui.bsel)?ui.bsel:sg().dmg||keys[0], list=!!ui.tlist; scThumbs();
   // the village: one painted building per BUILD entry, a button that opens that building's row below; List shows every row at once
-  h+='<div class="village gs-vil'+(list?' listed':'')+'" role="group" aria-label="Buildings">'+keys.map(k=>{ const lv=blRaw(k), dmg=sg().dmg===k, c=buildCost(k), can=c&&!dmg&&S.gold>=c[0]&&(S.dust||0)>=c[1];
+  const plan=VIEW.tmap!=='list'&&!list;   // R40: the plan on wide screens (the village strip on phones); List keeps today's strip everywhere
+  if(plan) h+='<div class="tp-lay">'+townPlanHTML(sel);
+  h+='<div class="village gs-vil'+(list?' listed':'')+(plan?' tp-phone':'')+'" role="group" aria-label="Buildings">'+keys.map(k=>{ const lv=blRaw(k), dmg=sg().dmg===k, c=buildCost(k), can=c&&!dmg&&S.gold>=c[0]&&(S.dust||0)>=c[1];
      return '<button class="vb'+(lv?' built':'')+(dmg?' dmg':'')+(can?' can':'')+'" data-a="bsel" data-k="'+k+'" aria-pressed="'+(!list&&k===sel)+'">'+vbIcon(k,dmg?0:lv)
       +'<span class="vb-n">'+BUILD[k].name+'</span><span class="vb-lv">Level '+lv+'/'+BUILD_MAX+'</span>'+'<span class="vb-st'+(dmg?' bad">Damaged':can?' ok">Can build':'">')+'</span>'+'</button>'; }).join('')
-   +'</div><p class="vb-tog"><button class="linkbtn" data-a="bsel" data-k="list" aria-pressed="'+list+'">Show every building as a list</button></p>';
+   +'</div>';
+  const tog='<p class="vb-tog"><button class="linkbtn" data-a="bsel" data-k="list" aria-pressed="'+list+'">Show every building as a list</button> <button class="linkbtn" data-a="tmap" aria-pressed="'+(VIEW.tmap!=='list')+'">'+(VIEW.tmap==='list'?'Show the plan of the town':'Show the buildings as a strip')+'</button></p>';
+  if(!plan) h+=tog;
   h+='<div class="items">'+keys.filter(k=>list||k===sel).map(k=>{ const B=BUILD[k], lv=blRaw(k), dmg=sg().dmg===k, c=buildCost(k), can=c&&S.gold>=c[0]&&(S.dust||0)>=c[1];
     return '<div class="tt-row bld'+(dmg?' b-dmg':'')+'"><div><h4>'+B.name+' <span class="u-tag">Level '+lv+'/'+BUILD_MAX+'</span>'+(dmg?' <span class="u-tag bad">Damaged</span>':'')+'</h4>'+(i=>i<0?'<div class="u-sub">'+B.desc+'</div>':detl('b'+k,B.desc.slice(0,i+1),B.desc,'u-sub'))(B.desc.indexOf('. '))+''+(lv?'<div class="u-sub b-now">Now: '+(dmg?'nothing until it is repaired':B.now(lv))+'.</div>'+(so&&SIEGE_PERK[k]?'<div class="u-sub b-siege">Siege: '+(dmg?'nothing until it is repaired':SIEGE_PERK[k].t(lv))+'.</div>':''):'')+'</div>'
      +(dmg?'<span class="u-tag bad">Repair first</span>':c&&!buildReady(k)?'<span class="u-tag">Level 4 waits for the Throne of Ash</span>':c?'<button class="btn small primary" data-a="build" data-k="'+k+'"'+(can?'':' disabled')+'>'+(lv?'Upgrade':'Build')+' &middot; '+gold(c[0])+(c[1]?' + '+dust(c[1]):'')+'</button>':'<span class="u-tag ok">Complete</span>')+'</div>'+bldExtra(k); }).join('')+'</div>';
+  if(plan) h+='</div>'+tog;
   return h+'</section>';
 }
 // ----- the necropolis grows (game-town2.js): specializations and what each new building lets you do
@@ -278,8 +327,8 @@ function bdPayHTML(c){
 }
 function apprBoardLine(){
   if(!APPR_ON||!apprOpen()||!apprL().length) return ''; const n={}; apprL().forEach(a=>{ const k=a.task?a.task.k:'rest'; n[k]=(n[k]||0)+1; });
-  const W={farm:'farming',study:'studying',tend:'tending the garden',hold:'on the walls',climb:'climbing',bounty:'on a bounty',rest:'resting'};
-  return '<p class="q-note bd-appr">Apprentices: '+Object.keys(n).map(k=>n[k]+' '+W[k]).join(', ')+' (set at the Library). <button class="linkbtn" data-a="tab" data-k="town">Library</button></p>';
+  const W={farm:'farming',study:'studying',tend:'tending the garden',hold:'on the walls',climb:'climbing',bounty:'on a bounty',crypt:'holding the crypt',pit:'training in the Pit',exp:'on an expedition',rest:'resting'};   /* crypt, pit, exp: R34's tasks (the R40 hunt found them missing) */
+  return '<p class="q-note bd-appr">Apprentices: '+Object.keys(n).map(k=>n[k]+' '+(W[k]||'busy')).join(', ')+' (set at the Library). <button class="linkbtn" data-a="tab" data-k="library">Library</button></p>';
 }
 function weekStripHTML(){
   if(!S||S.day<DAWN_FROM) return ''; const C=weekCells();

@@ -1357,6 +1357,26 @@ body.cv-skin .win{border-color:#9a7a66;box-shadow:inset 0 0 0 2px rgba(154,122,1
 @media (prefers-reduced-motion:reduce){.stage[class*=" wx-"]::after{animation:none}}
 [data-drop].drag-over{outline:2px dashed var(--gold,#c9a54a)}
 .bes-fold{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:1px solid var(--line,rgba(255,255,255,.08));border-radius:6px;padding:8px 10px;margin:6px 0;color:inherit;font:inherit;cursor:pointer}.bes-fold .badge{flex:none}.bes-fold .u-sub{flex:1}   /* R40: a folded bestiary gate */
+/* R40 PR B: the town plan (ui-town.js townPlanHTML); phones keep the village strip */
+.tp-lay{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start;margin:10px 0}
+.tp-lay>.items{margin-top:0}
+.tplan-wrap{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#120e0a}.tplan{display:block;width:100%;height:auto}
+.tplan .tp-wall{fill:none;stroke:#4a3d2c;stroke-width:1.2}.tplan .tp-road{fill:none;stroke:#3a3024;stroke-width:1.6;stroke-dasharray:1.4 1}
+.tplan .tp-gate{fill:#a8946c;font:600 2.2px/1 var(--font-body);text-anchor:middle;letter-spacing:.08em}
+.tplan .tp-p{cursor:pointer;outline:none}.tplan .tp-sh{fill:#1c1712;stroke:#a8843f;stroke-width:9}
+.tplan .tp-0 .tp-sh{fill:none;stroke:#8a7a62;stroke-dasharray:30 20;opacity:.75}.tplan .tp-up .tp-sh{stroke:#6b665e;fill:#262422}
+.tplan .tp-dmg .tp-sh{stroke:#c0503a}.tplan .tp-smoke{fill:none;stroke:#8a837a;stroke-width:.6;stroke-linecap:round;opacity:.7}
+.tplan .tp-sq{fill:#221b14;stroke:#c9a565;stroke-width:.5}.tplan .tp-sq2{fill:#c9a565}.tplan .tp-ring{fill:#1a120d;stroke:#b06a4a;stroke-width:.7}.tplan .tp-ring2{fill:none;stroke:#7a4a34;stroke-width:.4}
+.tplan .tp-st{fill:none;stroke:#c9b28a;stroke-width:.8;stroke-linecap:round}
+.tplan .tp-n{fill:#e8dcc8;font:600 2.4px/1 var(--font-body);text-anchor:middle;paint-order:stroke;stroke:#0a0807;stroke-width:.6}
+.tplan .tp-bdg{fill:#e0b04a;stroke:#0a0807;stroke-width:.4}
+.tplan .tp-p:hover .tp-sh,.tplan .tp-p.sel .tp-sh{stroke:#f0d48a}.tplan .tp-p:focus-visible .tp-n{fill:#f0d48a;text-decoration:underline}
+.tplan .tp-p.sel .tp-n{fill:#f0d48a}
+.tplan .tp-dot.ap{fill:#9fc0e8}.tplan .tp-dot.rs{fill:#c9b28a}.tplan .tp-ally circle{fill:#8fd08a;stroke:#0a0807;stroke-width:.3}
+@media (min-width:600px){.village.tp-phone{display:none}}
+@media (max-width:599px){.tp-lay{display:block}.tp-lay>.tplan-wrap{display:none}}
+.cx-ask{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 18px}.cx-path{margin:2px 0 8px;padding-left:1.4em}.cx-path li{margin:2px 0}
+.cx-strip{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
 </style>
 
 <canvas id="embers" aria-hidden="true"></canvas>
@@ -13004,7 +13024,7 @@ function vbIcon(k,lv){   // lv 0: ruin; the altar's rune glows mana blue
 }
 // ----- display settings (per browser, not in the save): text size, reduced motion, high contrast
 const LANGS={en:'English',tr:'Türkçe'};   // see LANGUAGE below
-const VIEW={size:0,calm:false,hc:false,nobg:false,lang:'en',fx:'auto',army:'grid',fold:{},notitle:false,dawn:'open',bag:'all'};   /* R40: bag: the bag's slot filter */
+const VIEW={size:0,calm:false,hc:false,nobg:false,lang:'en',fx:'auto',army:'grid',fold:{},notitle:false,dawn:'open',bag:'all',tmap:'plan'};   /* R40: bag: the bag's slot filter; tmap: the town as a plan or a strip */
 const FX_MODES={auto:'Auto',full:'Full',light:'Light'};
 const fxLight=()=>VIEW.fx==='light'||(VIEW.fx==='auto'&&((window.innerWidth||1200)<=540||((typeof navigator!=='undefined'&&navigator.hardwareConcurrency)||8)<=4));   // phones and weak machines get the cheap painting
 try{
@@ -13016,6 +13036,7 @@ try{
     VIEW.nobg=!!v.nobg;
     VIEW.notitle=!!v.notitle;
     VIEW.bag=['all','weapon','armor','relic'].includes(v.bag)?v.bag:'all';
+    VIEW.tmap=v.tmap==='list'?'list':'plan';
     VIEW.lang=LANGS[v.lang]?v.lang:'en';
     VIEW.fx=FX_MODES[v.fx]?v.fx:'auto';
     VIEW.army=v.army==='compact'?'compact':'grid';
@@ -14152,7 +14173,7 @@ const TR_DICT=new Map(Object.entries({
 "(It whimpers, and the gate behind it falls open.)":"(İnler ve ardındaki kapı açılır.)",
 "(The Hound lowers three heads and breathes sulphur.)":"(Tazı üç başını eğer ve kükürt solur.)",
 "A Commander":"Bir Komutan",
-"The Necropolis has opened its Buildings page: build up the necropolis and fuse minions in the Flesh Pit. A bounty board in the side panel now posts three contracts every dawn":"Bir Nekropol sayfasi belirdi: nekropolü inşa et ve Et Çukuru'nda hizmetkârları birleştir. Yan paneldeki ödül panosu artık her şafak üç sözleşme asıyor",
+"The Necropolis has opened its Buildings page: build up the necropolis and fuse minions in the Flesh Pit. A bounty board in the side panel now posts three contracts every dawn":"Bir Nekropol sayfasÄ± belirdi: nekropolü inşa et ve Et Çukuru'nda hizmetkârları birleştir. Yan paneldeki ödül panosu artık her şafak üç sözleşme asıyor",
 "A bad one":"Kötü bir haber",
 "A blood shrine":"Bir kan tapınağı",
 "A bloodied arch":"Kanlı bir kemer",
@@ -14206,7 +14227,7 @@ const TR_DICT=new Map(Object.entries({
 "After a room, every foe that fell leaves a body. Raising one costs mana and can fail: the chance starts at #% and rises with Will (#% a point), your level above the body's, gear, the Ossuary and Master of Bones. Deeper ranks are harder to raise; elites cost #% and bosses #%. Odds stay between #% and #% (#% with salts)":"Bir odadan sonra düşen her düşman bir ceset bırakır. Birini diriltmek mana harcar ve başarısız olabilir: şans %#'te başlar ve İrade (puan başına %#), cesedin üstündeki seviyen, teçhizat, Kemiklik ve Kemiklerin Efendisi ile artar. Derin rütbeleri diriltmek daha zordur; seçkinler %#, bosslar %# düşürür. Şans %# ile %# arasında kalır (tuzla %#)",
 "After each gate room you choose the next from two or three doors. The first is always an ordinary fight; the room before the boss leads only to the boss":"Her kapı odasından sonra sonrakini iki ya da üç kapı arasından seçersin. İlki her zaman sıradan bir dövüştür; bosstan önceki oda yalnızca bossa çıkar",
 "After the tanner the book passed from hand to hand, and every keeper left something behind: a warden at a door, a knight at a fire, a bishop and his choir. The gates of the valley are not dungeons. They are the graves of the Ledger's keepers":"Tabaktan sonra kitap elden ele geçti ve her bekçi geride bir şey bıraktı: bir kapıda bir muhafız, bir ateşte bir şövalye, bir piskopos ve korosu. Vadinin kapıları zindan değil. Onlar Defterin bekçilerinin mezarları",
-"After your first clear (or level #) a Necropolis and a bounty board appear: buildings, fusion and daily contracts":"İlk temizlemenden (ya da seviye #'den) sonra bir Nekropol sayfasi ve ödül panosu belirir: binalar, birleştirme ve günlük sözleşmeler",
+"After your first clear (or level #) a Necropolis and a bounty board appear: buildings, fusion and daily contracts":"İlk temizlemenden (ya da seviye #'den) sonra bir Nekropol sayfasÄ± ve ödül panosu belirir: binalar, birleştirme ve günlük sözleşmeler",
 "All":"Tümü",
 "All damage dealt by you and your minions is increased by #%":"Senin ve hizmetkârlarının verdiği tüm hasar %# artar",
 "All the old masters":"Bütün eski efendiler",
@@ -14248,8 +14269,8 @@ const TR_DICT=new Map(Object.entries({
 "At level # or after your first clear: buildings, the Flesh Pit and three daily contracts":"Seviye #'de ya da ilk temizlemenden sonra: binalar, Et Çukuru ve üç günlük sözleşme",
 "At level # or after your first clear: buildings, the Flesh Pit, the Reserve (a row of # places for spare minions) and three daily contracts":"Seviye #'de ya da ilk temizlemenden sonra: binalar, Et Çukuru, Yedek (fazla hizmetkârlar için # yerlik bir yedek sırası) ve üç günlük sözleşme",
 "At level # or once you have bone dust: break spare gear into dust and add bonus lines":"Seviye #'de ya da kemik tozun olunca: yedek teçhizatı toza çevir ve ek satırlar ekle",
-"At level # the Old Shrine (the Necropolis) takes an oath: Honored One or Dishonored One, each with a gift and a price":"Seviye #'de Eski Tapınak (Nekropol sayfasi) bir ant kabul eder: Onurlu ya da Onursuz, her birinin bir armağanı ve bedeli var",
-"At level # the Old Shrine on the Necropolis takes an oath: Honored One or Dishonored One. Each path gives a bonus and takes something in return":"Seviye #'de Nekropol sayfasindeki Eski Tapınak bir ant kabul eder: Onurlu ya da Onursuz. Her yol bir bonus verir ve karşılığında bir şey alır",
+"At level # the Old Shrine (the Necropolis) takes an oath: Honored One or Dishonored One, each with a gift and a price":"Seviye #'de Eski Tapınak (Nekropol sayfasÄ±) bir ant kabul eder: Onurlu ya da Onursuz, her birinin bir armağanı ve bedeli var",
+"At level # the Old Shrine on the Necropolis takes an oath: Honored One or Dishonored One. Each path gives a bonus and takes something in return":"Seviye #'de Nekropol sayfasÄ±ndaki Eski Tapınak bir ant kabul eder: Onurlu ya da Onursuz. Her yol bir bonus verir ve karşılığında bir şey alır",
 "At level # you can choose an ultimate on the Skills page. Soul Siphon, elites and bosses give Souls; with five, press R in battle to unleash it":"Seviye #'de Yetenekler sayfasından bir nihai seçebilirsin. Ruh Emme, seçkinler ve bosslar Ruh verir; beş tane olunca savaşta salıvermek için R'ye bas",
 "At level #: one fight per floor and a unique on every tenth floor":"Seviye #'de: kat başına bir dövüş ve her onuncu katta bir eşsiz",
 "At the end of each turn you and your minions heal #% of max HP":"Her turun sonunda sen ve hizmetkârların azami canın %#'i kadar iyileşir",
@@ -14611,7 +14632,7 @@ const TR_DICT=new Map(Object.entries({
 "From Venomous minions and the Grave Gas upgrade of Corpse Explosion. #% of the poisoner's attack (Grave Gas: #% of your Siphon) each turn for # turns":"Zehirli hizmetkârlardan ve Ceset Patlaması'nın Mezar Gazı yükseltmesinden. # tur boyunca her tur zehirleyenin saldırısının %#'i (Mezar Gazı: Emmenin %#'i)",
 "From a Cinder Wave. #% of the boss's attack each turn for # turns":"Bir Kor Dalgası'ndan. # tur boyunca her tur bossun saldırısının %#'i",
 "From an enemy striker's crit. #% of its attack each turn for # turns":"Bir düşman vurucunun kritiğinden. # tur boyunca her tur saldırısının %#'i",
-"From level # the Old Shrine on the Necropolis takes an oath. Devotion grows with the days you keep it: the gift grows x# after # days and x# after #; the price stays as it is. Renouncing costs # gold per level and starts devotion over. Swearing and renouncing happen in town":"Seviye #'den itibaren Nekropol sayfasindeki Eski Tapınak bir ant kabul eder. Bağlılık tuttuğun günlerle büyür: armağan # gün sonra x#, # gün sonra x# büyür; bedel olduğu gibi kalır. Vazgeçmek seviye başına # altına mal olur ve bağlılığı sıfırlar. Ant içmek ve vazgeçmek kasabada olur",
+"From level # the Old Shrine on the Necropolis takes an oath. Devotion grows with the days you keep it: the gift grows x# after # days and x# after #; the price stays as it is. Renouncing costs # gold per level and starts devotion over. Swearing and renouncing happen in town":"Seviye #'den itibaren Nekropol sayfasÄ±ndaki Eski Tapınak bir ant kabul eder. Bağlılık tuttuğun günlerle büyür: armağan # gün sonra x#, # gün sonra x# büyür; bedel olduğu gibi kalır. Vazgeçmek seviye başına # altına mal olur ve bağlılığı sıfırlar. Ant içmek ve vazgeçmek kasabada olur",
 "From level #, choose one ultimate on the Skills page (switch for free in town). With # Souls, unleash it in battle with R; it uses your turn and all your Souls":"Seviye #'den itibaren Yetenekler sayfasından bir nihai seç (kasabada bedava değiştir). # Ruh ile savaşta R ile salıver; turunu ve tüm Ruhlarını harcar",
 "From the Hymn of Silence. Your skills cannot be used for # turns":"Sessizlik İlahisi'nden. Yeteneklerin # tur kullanılamaz",
 "Frozen":"Donmuş",
@@ -15461,7 +15482,7 @@ const TR_DICT=new Map(Object.entries({
 "You have # watches":"# nöbetin var",
 "You have a skill point":"Bir yetenek puanın var",
 "You have cleared a gate, so its card now offers Hard difficulty: stronger foes for more XP, gold and gear. Clear each level to open the next. On a cursed day the two stack":"Bir kapıyı temizledin, bu yüzden kartı artık Zor zorluğu sunuyor: daha çok TP, altın ve teçhizat için daha güçlü düşmanlar. Sonrakini açmak için her seviyeyi temizle. Lanetli bir günde ikisi üst üste biner",
-"You have kept your oath long enough: its blessing is now active. The Old Shrine on the Necropolis shows what it does":"Antını yeterince uzun tuttun: kutsaması artık etkin. Nekropol sayfasindeki Eski Tapınak ne yaptığını gösterir",
+"You have kept your oath long enough: its blessing is now active. The Old Shrine on the Necropolis shows what it does":"Antını yeterince uzun tuttun: kutsaması artık etkin. Nekropol sayfasÄ±ndaki Eski Tapınak ne yaptığını gösterir",
 "You have slain a secret master of the gate":"Kapının gizli bir efendisini öldürdün",
 "You have written more names than the valley has living people. Some nights you take the Ledger out just to read them, the way other people read letters from home. You have started to forget which of them you knew in life":"Vadide yaşayan insandan daha fazla isim yazdın. Bazı geceler Defteri sadece onları okumak için çıkarıyorsun, başkalarının evden gelen mektupları okuduğu gibi. Hangilerini hayattayken tanıdığını unutmaya başladın",
 "You hold # ward":"# kalkanın var",
@@ -15558,7 +15579,7 @@ const TR_DICT=new Map(Object.entries({
 "# went to the Reserve: your army is full":"# tanesi Yedeğe gitti: ordun dolu",
 "# wait at the gate: your army and Reserve are full":"# tanesi kapıda bekliyor: ordun ve Yedek dolu",
 "Your army list now has a Reserve below it: places for minions you want to keep but not take along. Minions in the Reserve do not fight or grow. Moving one in or out is free, in town. When your army is full, a raised body can go straight to the Reserve":"Ordu listenin altında artık bir Yedek var: tutmak isteyip yanına almadığın hizmetkârlar için bir yedek sırası. Yedekteki hizmetkârlar savaşmaz ve gelişmez. Birini içeri ya da dışarı almak kasabada bedavadır. Ordun doluyken diriltilen bir ceset doğrudan Yedeğe gidebilir",
-"Opens with the Necropolis: # places, +# per Crypt level. Minions in the Reserve do not fight, take damage or earn XP, and keep their gear. Moving one is free, in town; a full army can raise straight into it":"Nekropol sayfasiyle açılır: # yer, Kripta seviyesi başına +#. Yedekteki hizmetkârlar savaşmaz, hasar almaz, TP kazanmaz ve teçhizatlarını korur. Birini taşımak kasabada bedavadır; dolu bir ordu doğrudan oraya diriltebilir",
+"Opens with the Necropolis: # places, +# per Crypt level. Minions in the Reserve do not fight, take damage or earn XP, and keep their gear. Moving one is free, in town; a full army can raise straight into it":"Nekropol sayfasÄ±yla açılır: # yer, Kripta seviyesi başına +#. Yedekteki hizmetkârlar savaşmaz, hasar almaz, TP kazanmaz ve teçhizatlarını korur. Birini taşımak kasabada bedavadır; dolu bir ordu doğrudan oraya diriltebilir",
 "A raid is an order for tonight: the squad fights the rest of today's runs with you and marches when the day ends. Odds are taken then, from whoever is left. Cancel any time before nightfall. Reserve minions can march too. Away overnight, each keeps its place in the army or the Reserve":"Akın bu gecenin emridir: bölük bugünün kalan seferlerinde seninle savaşır ve gün bitince yürür. Şans o an, geriye kim kaldıysa ondan hesaplanır. Gece çökmeden istediğin an iptal et. Yedekteki hizmetkârlar da yürüyebilir. Gece uzaktayken her biri orduda ya da Yedekte kendi yerini korur",
 "Order the raid for tonight · #% odds":"Akını bu geceye emret · %# şans",
 "War table · # tonight":"Savaş masası · bu gece #",
@@ -15631,7 +15652,7 @@ const TR_DICT=new Map(Object.entries({
 "By order of the Inquisition this house is to be burned, with every name in it":"Engizisyonun emriyle bu ev, içindeki her isimle birlikte yakılacak",
 "Write me down, then. Others will come to read it":"Yaz o zaman beni. Okumaya başkaları gelecek",
 "A siege is coming":"Bir kuşatma geliyor",
-"The living march on the necropolis tomorrow at dusk. When the day ends you defend it in three waves. Each building lends a perk (the Necropolis), and a raid ordered for tonight marches before they come. Hold, and the town pays; fall, and a building burns until you repair it":"Yaşayanlar yarın alacakaranlıkta nekropole yürüyor. Gün bitince onu üç dalgada savunursun. Her bina bir avantaj verir (Nekropol sayfasi) ve bu geceye emredilen akın onlar gelmeden yürür. Dayanırsan kasaba öder; düşersen sen onarana dek bir bina yanar",
+"The living march on the necropolis tomorrow at dusk. When the day ends you defend it in three waves. Each building lends a perk (the Necropolis), and a raid ordered for tonight marches before they come. Hold, and the town pays; fall, and a building burns until you repair it":"Yaşayanlar yarın alacakaranlıkta nekropole yürüyor. Gün bitince onu üç dalgada savunursun. Her bina bir avantaj verir (Nekropol sayfasÄ±) ve bu geceye emredilen akın onlar gelmeden yürür. Dayanırsan kasaba öder; düşersen sen onarana dek bir bina yanar",
 "A pedlar who still trades with you at the back gate would not meet your eyes tonight. The town has been counting its dead and finding the count short. They have written to the Inquisition, and the Inquisition has written back. The Ledger does not mind. It has always liked visitors":"Arka kapıda seninle hâlâ alışveriş eden bir seyyar satıcı bu gece gözlerine bakmadı. Kasaba ölülerini sayıyor ve sayıyı eksik buluyor. Engizisyona yazdılar ve Engizisyon cevap yazdı. Defter aldırmıyor. Misafirleri hep sevmiştir",
 "The walls held":"Surlar dayandı",
 "They came with torches, prayers and good iron, and by dawn the prayers were the only thing still standing. You walked the walls afterwards and found the captain's name stitched inside his collar. The Ledger took it gladly. Somewhere down in the town a bell rang for a long time, and then stopped":"Meşalelerle, dualarla ve iyi demirle geldiler ve şafağa dek ayakta kalan tek şey dualardı. Sonra surlarda yürüdün ve yüzbaşının adını yakasının içine dikilmiş buldun. Defter onu memnuniyetle aldı. Aşağıda kasabada bir çan uzun süre çaldı, sonra sustu",
@@ -15644,14 +15665,14 @@ const TR_DICT=new Map(Object.entries({
 "The living":"Yaşayanlar",
 "They come in sieges and carry the deepest open gate's gear, at reduced odds":"Kuşatmalarda gelirler ve en derin açık kapının teçhizatını düşük şansla taşırlar",
 "Once your buildings have # levels, the living march on the necropolis every # to # days, at the end of a day you are warned about":"Binaların # seviyeye ulaşınca yaşayanlar her # ile # günde bir, önceden uyarıldığın bir günün sonunda nekropole yürür",
-"Once the Necropolis is open and your buildings have # levels between them, the living march on the necropolis every # to # days. The dawn before, a notice and a banner on the Necropolis warn you. The siege comes when that day ends (your last watch, or Rest until dawn), after tonight's raids have marched, so a Commander sent raiding is not on the walls. It costs no watch and cannot be skipped. Closing the game does not stop it: it starts again from the first wave":"Nekropol sayfasi açılıp binaların toplamda # seviyeye ulaşınca yaşayanlar her # ile # günde bir nekropole yürür. Bir önceki şafak bir duyuru ve Nekropol sayfasindeki bir afiş seni uyarır. Kuşatma o gün bitince gelir (son nöbetin ya da Şafağa kadar dinlen), bu gecenin akınları yürüdükten sonra; yani akına gönderilen bir Komutan surlarda olmaz. Nöbet harcamaz ve atlanamaz. Oyunu kapatmak onu durdurmaz: ilk dalgadan yeniden başlar",
+"Once the Necropolis is open and your buildings have # levels between them, the living march on the necropolis every # to # days. The dawn before, a notice and a banner on the Necropolis warn you. The siege comes when that day ends (your last watch, or Rest until dawn), after tonight's raids have marched, so a Commander sent raiding is not on the walls. It costs no watch and cannot be skipped. Closing the game does not stop it: it starts again from the first wave":"Nekropol sayfasÄ± açılıp binaların toplamda # seviyeye ulaşınca yaşayanlar her # ile # günde bir nekropole yürür. Bir önceki şafak bir duyuru ve Nekropol sayfasÄ±ndaki bir afiş seni uyarır. Kuşatma o gün bitince gelir (son nöbetin ya da Şafağa kadar dinlen), bu gecenin akınları yürüdükten sonra; yani akına gönderilen bir Komutan surlarda olmaz. Nöbet harcamaz ve atlanamaz. Oyunu kapatmak onu durdurmaz: ilk dalgadan yeniden başlar",
 "The fight":"Dövüş",
 "Victory":"Zafer",
 "Defeat":"Yenilgi",
 "# waves on the normal battle screen, with every skill, order, potion and ultimate. Between waves you heal as between rooms (#% HP, #% mana, your army #%); no doors, no events, no raising until the last wave falls. Downed minions never shatter. Curses, omens and difficulty do not apply":"Olağan savaş ekranında # dalga; her yetenek, emir, iksir ve nihai güçle. Dalgalar arasında odalar arasındaki gibi iyileşirsin (%# can, %# mana, ordun %#); son dalga düşene dek kapı yok, olay yok, diriltme yok. Yere düşen hizmetkârlar asla parçalanmaz. Lanetler, kehanetler ve zorluk geçerli değil",
 "Militia spearmen (vanguard), crossbowmen (striker), chaplains (mender) and a witch-hunter (an elite reaper). The last wave is led by the Inquisitor Captain, who speaks a telegraphed Royal Decree. They stand at your level -# (the captain +#), as hard as the deepest gate open to you. They drop that gate's gear at #% of the usual odds":"Milis mızrakçılar (öncü), arbaletçiler (vurucu), papazlar (onarıcı) ve bir cadı avcısı (seçkin bir biçici). Son dalgaya, önceden belli bir Kraliyet Fermanı okuyan Inquisitor Captain önderlik eder. Senin seviyenin -# altındadırlar (yüzbaşı +#), sana açık en derin kapı kadar zorlu. O kapının teçhizatını olağan şansın %# kadarıyla düşürürler",
 "Gold worth about # clears of the deepest open gate, bone dust, one piece of that gate's gear with a bonus line, and the raise screen for the last wave's bodies":"En derin açık kapının yaklaşık # temizliği değerinde altın, kemik tozu, o kapıdan bonus satırlı bir parça teçhizat ve son dalganın cesetleri için diriltme ekranı",
-"Fleeing counts as one. No XP is lost and nothing is deleted. One built building is damaged: its effects, siege perk included, are lost until you repair it on the Necropolis for #% of its current level's gold. Only one can be damaged at a time; a defeat while one is costs #% of the gold you carry instead (at most about # clear's worth)":"Kaçmak da yenilgi sayılır. TP kaybedilmez ve hiçbir şey silinmez. Yapılmış bir bina hasar görür: kuşatma avantajı dahil etkileri, Nekropol sayfasinde mevcut seviyesinin altın bedelinin %#'ine onarana dek yok olur. Aynı anda yalnızca biri hasarlı olabilir; biri hasarlıyken gelen yenilgi bunun yerine taşıdığın altının %#'ine mal olur (en fazla yaklaşık # temizlik değeri)",
+"Fleeing counts as one. No XP is lost and nothing is deleted. One built building is damaged: its effects, siege perk included, are lost until you repair it on the Necropolis for #% of its current level's gold. Only one can be damaged at a time; a defeat while one is costs #% of the gold you carry instead (at most about # clear's worth)":"Kaçmak da yenilgi sayılır. TP kaybedilmez ve hiçbir şey silinmez. Yapılmış bir bina hasar görür: kuşatma avantajı dahil etkileri, Nekropol sayfasÄ±nda mevcut seviyesinin altın bedelinin %#'ine onarana dek yok olur. Aynı anda yalnızca biri hasarlı olabilir; biri hasarlıyken gelen yenilgi bunun yerine taşıdığın altının %#'ine mal olur (en fazla yaklaşık # temizlik değeri)",
 "Buildings on the walls":"Surlardaki binalar",
 "Minions have +#% max HP per level":"Hizmetkârlar seviye başına +%# azami can kazanır",
 "At the start of waves # and # one fallen attacker rises to fight for you for the rest of the siege, # levels below its own at level # and # fewer per level":"# ve # dalgalarının başında düşen bir saldırgan kuşatmanın geri kalanında senin için savaşmaya kalkar; kendi seviyesinin # altında (# seviyede), her seviyede # daha az",
@@ -16076,7 +16097,7 @@ TR_RX.unshift([/^Clear the Throne of Ash to unlock New Game\+ (\d+)\. You start 
  ["In town: the best # pieces in your bag for you, or for any gear-bearer in the army or the Reserve, with what each would change. Give puts it on at once, and what it replaces goes back to your bag", "Kasabada: çantandaki en iyi # parça, senin için ya da ordudaki veya Yedekteki herhangi bir teçhizat taşıyıcı için, her birinin neyi değiştireceğiyle. Ver onu hemen kuşandırır, yerine geçtiği parça çantana döner"],
  ["Tonight's raid orders and their odds as they stand. The War table sets them", "Bu gecenin akın emirleri ve şu anki şansları. Savaş masası bunları belirler"],
  ["A minion evolves at set levels above the level it was raised at. Each stage adds its own buff and one more trait, and an elite or boss may become a Commander. The Evolution list shows who is closest to the next stage", "Bir hizmetkâr, diriltildiği seviyenin belli seviyeler üstünde evrilir. Her evre kendi güçlendirmesini ve bir özellik daha ekler; bir seçkin ya da boss Komutan olabilir. Evrim listesi bir sonraki evreye en yakın olanı gösterir"],
- ["Places beside the army. It opens with the Necropolis and holds # minions, +# per Crypt level (now #)", "Ordunun yanında bir yedek sırası. Nekropol sayfasiyle açılır ve # hizmetkâr alır, her Kripta seviyesi için +# (şu an #)"],
+ ["Places beside the army. It opens with the Necropolis and holds # minions, +# per Crypt level (now #)", "Ordunun yanında bir yedek sırası. Nekropol sayfasÄ±yla açılır ve # hizmetkâr alır, her Kripta seviyesi için +# (şu an #)"],
  ["In the Reserve", "Yedekte"],
  ["Minions in the Reserve do not fight, take damage, heal or earn XP. They keep their gear, traits, level and name, keep up with your Will and gear, and leave the Reserve at full HP with every wound gone", "Yedekteki hizmetkârlar dövüşmez, hasar almaz, iyileşmez ve TP kazanmaz. Teçhizatlarını, özelliklerini, seviyelerini ve adlarını korur, İradene ve teçhizatına ayak uydurur ve yedekten tam canla, bütün yaraları geçmiş olarak çıkar"],
  ["Moving", "Taşıma"],
@@ -16088,7 +16109,7 @@ TR_RX.unshift([/^Clear the Throne of Ash to unlock New Game\+ (\d+)\. You start 
  ["The Flesh Pit fuses minions in the Reserve too, and Quick equip can arm a gear-bearer in the Reserve", "Et Çukuru yedekteki hizmetkârları da birleştirir; Hızlı kuşan yedekteki bir teçhizat taşıyıcıyı donatabilir"],
  ["Over the limit", "Sınırın üstünde"],
  ["A Reserve holding more than its places keeps everyone; it only takes no one new", "Yerinden fazlasını tutan bir Yedek herkesi korur; yalnızca yeni kimseyi almaz"],
- ["The Flesh Pit on the Necropolis fuses two minions of the same role into one, in town. Minions in the Reserve can be fused too", "Nekropol sayfasindeki Et Çukuru, aynı roldeki iki hizmetkârı kasabada bire birleştirir. Yedekteki hizmetkârlar da birleştirilebilir"],
+ ["The Flesh Pit on the Necropolis fuses two minions of the same role into one, in town. Minions in the Reserve can be fused too", "Nekropol sayfasÄ±ndaki Et Çukuru, aynı roldeki iki hizmetkârı kasabada bire birleştirir. Yedekteki hizmetkârlar da birleştirilebilir"],
  ["Who survives", "Kim kalır"],
  ["The higher level (on a tie, the higher evolution). It ends # level above the higher of the two, never past your level + #, keeps the higher evolution stage of the two, starts its next level afresh and rises at full HP. The new level may make it evolve on the spot", "Seviyesi yüksek olan (eşitlikte evrimi yüksek olan). İkisinden yüksek olanın # seviye üstünde biter, asla seviyen + #'yi geçmez, ikisinin yüksek evrim evresini korur, sonraki seviyesine sıfırdan başlar ve tam canla kalkar. Yeni seviye onu hemen evriltebilir"],
  ["The survivor keeps its own traits, then takes the other's that it lacks until it carries #. Commander passes only to an elite or a boss", "Kalan kendi özelliklerini korur, sonra # özellik taşıyana dek ötekinin kendinde olmayanlarını alır. Komutan yalnızca bir seçkine ya da bossa geçer"],
@@ -16296,20 +16317,20 @@ TR_RX.push([new RegExp("^(Preserved|Clean|Rotten|Tainted|Charred|Mangled) ([+-]\
  ["Unfinished at dawn, it simply lapses","Şafağa kadar bitmezse sessizce düşer"],
  ["Defeat foes, clear rooms and clear a dungeon in one day for a stat point and XP. An unfinished quest costs nothing","Bir günde düşman yen, oda temizle ve bir zindan temizle; karşılığı bir nitelik puanı ve TP. Bitmemiş görevin bedeli yok"],
  ["A day has # watches. Entering a gate or the Tower uses one; when the last is spent the day ends. The daily quest asks you to defeat # foes, clear # rooms (gate rooms or Tower floors) and clear # dungeon. Finish it for # stat point and #% of a level in XP. Leave it unfinished and it simply lapses at dawn, at no cost","Bir günün # nöbeti var. Bir kapıya ya da Kuleye girmek birini harcar; sonuncusu bitince gün biter. Günlük görev # düşman yenmeni, # oda temizlemeni (kapı odaları ya da Kule katları) ve # zindan temizlemeni ister. Bitirince # nitelik puanı ve bir seviyenin %#'i kadar TP. Bitirmezsen şafakta bedelsizce düşer"],
- ["Clear # gates and a Necropolis and a bounty board appear: buildings, fusion and contracts","# kapı temizle; bir Nekropol sayfasi ve bir ödül panosu belirir: binalar, birleştirme ve sözleşmeler"],
+ ["Clear # gates and a Necropolis and a bounty board appear: buildings, fusion and contracts","# kapı temizle; bir Nekropol sayfasÄ± ve bir ödül panosu belirir: binalar, birleştirme ve sözleşmeler"],
  ["Once # gates are cleared, from level #, a separate climb opens: one fight per floor, a warden with a unique every tenth floor, checkpoints as you go","# kapı temizlenince, seviye #'den itibaren ayrı bir tırmanış açılır: kat başına bir dövüş, her onuncu katta eşsiz bir eşya taşıyan bir gardiyan, ilerledikçe kontrol noktaları"],
  ["Once # gates are cleared: buildings, the Flesh Pit, the Reserve (a row of # places for spare minions) and a board of up to three contracts","# kapı temizlenince: binalar, Et Çukuru, Yedek (yedek hizmetkârlar için # yerlik bir sıra) ve en çok üç sözleşmelik bir pano"],
- ["Once # gates are cleared, from level #, the Old Shrine (the Necropolis) takes an oath: Honored One or Dishonored One, each with a gift and a price","# kapı temizlenince, seviye #'den itibaren Eski Tapınak (Nekropol sayfasi) bir ant kabul eder: Onurlu ya da Onursuz, her birinin bir armağanı ve bir bedeli var"],
+ ["Once # gates are cleared, from level #, the Old Shrine (the Necropolis) takes an oath: Honored One or Dishonored One, each with a gift and a price","# kapı temizlenince, seviye #'den itibaren Eski Tapınak (Nekropol sayfasÄ±) bir ant kabul eder: Onurlu ya da Onursuz, her birinin bir armağanı ve bir bedeli var"],
  ["Once # gates are cleared, from level #: one fight per floor and a unique on every tenth floor","# kapı temizlenince, seviye #'den itibaren: kat başına bir dövüş ve her onuncu katta bir eşsiz"],
  ["The Tower opens once # gates are cleared, from level #","Kule, # kapı temizlenince ve seviye #'den itibaren açılır"],
  ["Up to # contracts; a new one goes up each dawn while there is room. They never expire. Claim finished ones in town","En çok # sözleşme; yer oldukça her şafak yenisi asılır. Süreleri hiç dolmaz. Bitenleri kasabada al"],
  ["A cracked altar at the edge of town. It will hear an oath once # gates are cleared, from a necromancer of level # or more","Kasabanın kıyısında çatlak bir sunak. # kapı temizlendiğinde, seviye # ya da üstü bir ölü çağırıcıdan ant dinleyecek"],
- ["Once # gates are cleared, from level #, the Old Shrine on the Necropolis takes an oath. Devotion grows with the days you keep it: the gift grows x# after # days and x# after #; the price stays as it is. Renouncing costs # gold per level and starts devotion over. Swearing and renouncing happen in town","# kapı temizlenince, seviye #'den itibaren Nekropol sayfasindeki Eski Tapınak bir ant kabul eder. Bağlılık tuttuğun günlerle büyür: armağan # gün sonra x#, # gün sonra x# büyür; bedel olduğu gibi kalır. Vazgeçmek seviye başına # altına mal olur ve bağlılığı sıfırlar. Ant içmek ve vazgeçmek kasabada olur"],
+ ["Once # gates are cleared, from level #, the Old Shrine on the Necropolis takes an oath. Devotion grows with the days you keep it: the gift grows x# after # days and x# after #; the price stays as it is. Renouncing costs # gold per level and starts devotion over. Swearing and renouncing happen in town","# kapı temizlenince, seviye #'den itibaren Nekropol sayfasÄ±ndaki Eski Tapınak bir ant kabul eder. Bağlılık tuttuğun günlerle büyür: armağan # gün sonra x#, # gün sonra x# büyür; bedel olduğu gibi kalır. Vazgeçmek seviye başına # altına mal olur ve bağlılığı sıfırlar. Ant içmek ve vazgeçmek kasabada olur"],
  ["Opens once # gates are cleared, from level #. One fight per floor and a warden every tenth floor, each carrying a unique: guaranteed the first time, #% after (as gold while you carry one). Floors you clear become checkpoints every ten floors. Past floor # the Abyss never ends, and each tenth floor pays gold and a legendary. Tower foes wear #% armor","# kapı temizlenince, seviye #'den itibaren açılır. Kat başına bir dövüş ve her onuncu katta eşsiz taşıyan bir muhafız: ilk sefer garantili, sonra %# (birini taşırken altın olarak). Temizlediğin katlar her on katta bir kontrol noktası olur. Kat #'den sonra Uçurum hiç bitmez ve her onuncu kat altın ve bir efsanevi öder. Kule düşmanları %# zırh giyer"],
- ["The Necropolis, the bounty board and the Reserve open once # gates are cleared","Nekropol sayfasi, ödül panosu ve Yedek, # kapı temizlenince açılır"],
+ ["The Necropolis, the bounty board and the Reserve open once # gates are cleared","Nekropol sayfasÄ±, ödül panosu ve Yedek, # kapı temizlenince açılır"],
  ["The board holds up to # contracts. It starts full, and each dawn one new contract goes up while there is room; progress counts from then. Contracts never expire and leaving one costs nothing. Claim finished ones in town. Rewards are gold, Grave Salts, bone dust, or a piece of gear from your deepest open gate with bonus lines. Gold and bone dust grow with your level and your deepest open gate","Pano en çok # sözleşme tutar. Dolu başlar ve yer oldukça her şafak yeni bir sözleşme asılır; ilerleme o andan sayılır. Sözleşmelerin süresi hiç dolmaz ve birini bırakmanın bedeli yok. Bitenleri kasabada al. Ödüller altın, Mezar Tuzu, kemik tozu ya da en derin açık kapından bonus satırlı bir teçhizattır. Altın ve kemik tozu seviyenle ve en derin açık kapınla büyür"],
- ["The Necropolis has opened its Buildings page: build up the necropolis and fuse minions in the Flesh Pit. A bounty board in the side panel now holds up to three contracts, with a new one each dawn","Bir Nekropol sayfasi belirdi: nekropolü inşa et ve Et Çukuru'nda hizmetkârları birleştir. Yan paneldeki ödül panosu artık en çok üç sözleşme tutuyor, her şafak bir yenisi geliyor"],
- ["The Old Shrine on the Necropolis now takes an oath: Honored One or Dishonored One. Each path gives a bonus and takes something in return","Nekropol sayfasindeki Eski Tapınak artık bir ant kabul ediyor: Onurlu ya da Onursuz. Her yol bir bonus verir ve karşılığında bir şey alır"],
+ ["The Necropolis has opened its Buildings page: build up the necropolis and fuse minions in the Flesh Pit. A bounty board in the side panel now holds up to three contracts, with a new one each dawn","Bir Nekropol sayfasÄ± belirdi: nekropolü inşa et ve Et Çukuru'nda hizmetkârları birleştir. Yan paneldeki ödül panosu artık en çok üç sözleşme tutuyor, her şafak bir yenisi geliyor"],
+ ["The Old Shrine on the Necropolis now takes an oath: Honored One or Dishonored One. Each path gives a bonus and takes something in return","Nekropol sayfasÄ±ndaki Eski Tapınak artık bir ant kabul ediyor: Onurlu ya da Onursuz. Her yol bir bonus verir ve karşılığında bir şey alır"],
  ["Defeat # foes","# düşman yen"],["Raise # of the dead","# ölü dirilt"]
 ].forEach(([k,v])=>{ if(!TR_DICT.has(k)) TR_DICT.set(k,v); });
 TR_RX.unshift([/^Clear the (.+) \(recommended Lv (\d+)\)$/,"$1 kapısını temizle (önerilen Sv $2)"],   // ahead of the general "Clear the ..." patterns
@@ -16923,14 +16944,14 @@ TR_RX.unshift([/^Reflection of (.+)$/,"$1 Yansıması"],[/^(.+?)'s Lieutenant$/,
  ["#% army damage per name with a headstone (up to #%)","%# ordu hasarı, mezar taşı olan her isim için (en fazla %#)"],["Requiem Chorus: +#% army damage per name in the Memorial (up to #%)","Ağıt Korosu: Anıt'taki her isim için ordu hasarı +%# (en fazla %#)"],
  ["#% damage","%# daha fazla hasar"],["#% gold","%# daha fazla altın"],["# Soul held past the ultimate's five","# Ruh daha, nihai gücün beşinin ötesinde tutulur"],["#% damage, -#% max HP","%# daha fazla hasar, azami can -%#"],["Tithe of Souls: every run begins with # Souls","Ruh Öşrü: her akın # Ruhla başlar"],
  ["Once # gates are cleared, from level #, the Pantheon on the Necropolis takes an oath to one of five Old Gods, or to none (the Profane path). Devotion is earned by deeds your god likes; every # points is a rank, up to #, and each rank opens a boon. Each god asks a vow: break it and you lose a rank and that day's devotion (once a day). Renouncing costs # gold per level and starts devotion over. Swearing and renouncing happen in town",
-  "# kapı temizlendikten sonra, #. seviyeden itibaren Nekropol sayfasindeki Panteon beş Eski Tanrıdan birine ya da hiçbirine (Kâfir yolu) yemin alır. Bağlılık tanrının sevdiği işlerle kazanılır; her # puan bir rütbedir, en fazla #, ve her rütbe bir lütuf açar. Her tanrı bir yemin ister: bozarsan bir rütbeni ve o günün bağlılığını kaybedersin (günde bir kez). Yeminden dönmek seviye başına # altına mal olur ve bağlılığı sıfırlar. Yemin etmek ve dönmek kasabada olur"],
+  "# kapı temizlendikten sonra, #. seviyeden itibaren Nekropol sayfasÄ±ndaki Panteon beş Eski Tanrıdan birine ya da hiçbirine (Kâfir yolu) yemin alır. Bağlılık tanrının sevdiği işlerle kazanılır; her # puan bir rütbedir, en fazla #, ve her rütbe bir lütuf açar. Her tanrı bir yemin ister: bozarsan bir rütbeni ve o günün bağlılığını kaybedersin (günde bir kez). Yeminden dönmek seviye başına # altına mal olur ve bağlılığı sıfırlar. Yemin etmek ve dönmek kasabada olur"],
  ["In about #% of the events between rooms a sworn necromancer meets a shrine: their own god's (pray: heal, refill mana, +# devotion), or another god's, which offers a conversion (that god, keeping #% of your devotion points). The Profane may desecrate another god's shrine instead",
   "Odalar arasındaki olayların yaklaşık %#'inde yeminli bir ölü çağırıcı bir sunakla karşılaşır: kendi tanrısınınki (dua: iyileşme, mana dolumu, +# bağlılık) ya da başka bir tanrınınki, ki o bir din değiştirme sunar (o tanrıya, bağlılık puanlarının %#'ini koruyarak). Kâfirler bunun yerine başka bir tanrının sunağına saygısızlık edebilir"],
  ["A ring of cracked altars at the edge of town. They will hear an oath once # gates are cleared, from a necromancer of level # or more","Kasabanın kenarında bir çember çatlak sunak. # kapı temizlendiğinde, # ya da daha yüksek seviyede bir ölü çağırıcının yeminini dinlerler"],
  ["Swear to a god. Devotion grows with the deeds they like, each rank opens a boon, and each god asks a vow. Renouncing costs gold and starts devotion over","Bir tanrıya yemin et. Bağlılık sevdikleri işlerle büyür, her rütbe bir lütuf açar ve her tanrı bir yemin ister. Yeminden dönmek altına mal olur ve bağlılığı sıfırlar"],
- ["The Pantheon on the Necropolis now takes an oath to one of five Old Gods, or to none. Each god grows with the deeds it likes, gives a boon at every rank and asks a vow","Nekropol sayfasindeki Panteon artık beş Eski Tanrıdan birine ya da hiçbirine yemin alıyor. Her tanrı sevdiği işlerle büyür, her rütbede bir lütuf verir ve bir yemin ister"],
- ["Your god has granted its fifth rank and its last boon. The Pantheon on the Necropolis shows what it does","Tanrın beşinci rütbesini ve son lütfunu verdi. Nekropol sayfasindeki Panteon ne yaptığını gösterir"],
- ["Once # gates are cleared, from level #, the Pantheon (the Necropolis) takes an oath to one of five Old Gods or to none: devotion grows with deeds, every rank gives a boon, and each god asks a vow","# kapı temizlendikten sonra, #. seviyeden itibaren Panteon (Nekropol sayfasi) beş Eski Tanrıdan birine ya da hiçbirine yemin alır: bağlılık işlerle büyür, her rütbe bir lütuf verir ve her tanrı bir yemin ister"],
+ ["The Pantheon on the Necropolis now takes an oath to one of five Old Gods, or to none. Each god grows with the deeds it likes, gives a boon at every rank and asks a vow","Nekropol sayfasÄ±ndaki Panteon artık beş Eski Tanrıdan birine ya da hiçbirine yemin alıyor. Her tanrı sevdiği işlerle büyür, her rütbede bir lütuf verir ve bir yemin ister"],
+ ["Your god has granted its fifth rank and its last boon. The Pantheon on the Necropolis shows what it does","Tanrın beşinci rütbesini ve son lütfunu verdi. Nekropol sayfasÄ±ndaki Panteon ne yaptığını gösterir"],
+ ["Once # gates are cleared, from level #, the Pantheon (the Necropolis) takes an oath to one of five Old Gods or to none: devotion grows with deeds, every rank gives a boon, and each god asks a vow","# kapı temizlendikten sonra, #. seviyeden itibaren Panteon (Nekropol sayfasÄ±) beş Eski Tanrıdan birine ya da hiçbirine yemin alır: bağlılık işlerle büyür, her rütbe bir lütuf verir ve her tanrı bir yemin ister"],
  ["A new oath starts at rank # of devotion","Yeni bir yemin #. bağlılık rütbesinden başlar"],
  ["A shrine of Morrow","Morrow'un sunağı"],["A shrine of Vesh","Vesh'in sunağı"],["A shrine of Ulm","Ulm'un sunağı"],["A shrine of the Choir","Koro'nun sunağı"],["Another god's shrine","Başka bir tanrının sunağı"],
  ["A clean stone in a dirty place, still warm with the Last Light. Morrow knows its own","Kirli bir yerde temiz bir taş, Son Işık'la hâlâ sıcak. Morrow kendininkini tanır"],
@@ -17417,7 +17438,7 @@ TR_RX.unshift([/^Tier (\d): ([A-Za-z]+)\.?$/,"Kademe $1: {t2}"],[/^Tier (\d)$/,"
  [/^Your sieges stand at tier (\d)(?: \(tier (\d) with the town's dread\))?\.?$/,"Kuşatmaların kademe $1 seviyesinde"]);
 // ----- R14 PR B: siege works, the Inquisition's arc, the Purge and the peace
 [
- ["Siege works","Kuşatma tahkimatı"],["built","inşa edildi"],["Built once on the Necropolis with gold and bone dust; each serves every siege after","Nekropol sayfasinde altın ve kemik tozuyla bir kez inşa edilir; her biri sonraki her kuşatmada işe yarar"],
+ ["Siege works","Kuşatma tahkimatı"],["built","inşa edildi"],["Built once on the Necropolis with gold and bone dust; each serves every siege after","Nekropol sayfasÄ±nda altın ve kemik tozuyla bir kez inşa edilir; her biri sonraki her kuşatmada işe yarar"],
  ["Caltrop field","Çivi tarlası"],["Every attacker in the first wave bleeds for #% of its max HP a turn for # turns","İlk dalgadaki her saldıran # tur boyunca her tur azami canının %#'i kadar kanar"],
  ["Oil cauldron","Yağ kazanı"],["The first wave's front row is scalded for #% of its max HP as fire","İlk dalganın ön sırası azami canının %#'i kadar ateşle haşlanır"],
  ["Bone palisade","Kemik çit"],["At the start of every wave your front-row minions gain a Bone Shield worth #% of their max HP","Her dalganın başında ön sıradaki hizmetkârların azami canlarının %#'i değerinde bir Kemik Kalkan kazanır"],
@@ -17586,7 +17607,7 @@ TR_RX.unshift([/^Press again to open slot (\d+)$/,"Yuva $1'i açmak için tekrar
  ["A heart to forge","Dövülecek bir yürek"],["You carry a boss heart. At the Forge on the Market tab it becomes a heartforged piece of that boss's set, in the slot you pick, with the bonus lines you choose at the top of their range","Bir boss yüreği taşıyorsun. Pazar sayfasındaki Demirhanede o bossun takımından, seçtiğin yuvada, seçtiğin bonus satırları aralıklarının en üstünde olan yürekten dövülmüş bir parçaya dönüşür"],
  ["Brewing","Demleme"],["Trophy parts of a role (the part word in a trophy's name) brew drinks, oils and charms at the Market. Arm one oil or charm on the Gates page before a run","Bir rolün ganimet parçaları (ganimet adındaki parça sözcüğü) Pazarda içecek, yağ ve tılsım olarak demlenir. Bir koşudan önce Kapılar sayfasında bir yağ ya da tılsım kuşan"],
  ["Daily orders","Günlük emirler"],["A building stands, so the daily quest gives way to orders: three are posted each dawn in the side panel. Take one and it pays once; only a Hunt pays a stat point","Bir bina ayakta, bu yüzden günlük görev yerini emirlere bırakıyor: her şafak yan panele üç emir asılır. Birini al, bir kez öder; yalnızca Av bir stat puanı verir"],
- ["The town's dread","Kasabanın dehşeti"],["The living now fear the necropolis. Raising in the gates, raids on near gates and new buildings raise dread; sieges won, commissions and a tithe calm it. Its band (the Necropolis) sets market prices and how often and how hard sieges come","Yaşayanlar artık nekropolden korkuyor. Kapılarda diriltmek, yakın kapılara akınlar ve yeni binalar dehşeti artırır; kazanılan kuşatmalar, siparişler ve bir öşür onu yatıştırır. Kuşağı (Nekropol sayfasi) pazar fiyatlarını ve kuşatmaların ne sıklıkta ve ne sertlikte geldiğini belirler"],
+ ["The town's dread","Kasabanın dehşeti"],["The living now fear the necropolis. Raising in the gates, raids on near gates and new buildings raise dread; sieges won, commissions and a tithe calm it. Its band (the Necropolis) sets market prices and how often and how hard sieges come","Yaşayanlar artık nekropolden korkuyor. Kapılarda diriltmek, yakın kapılara akınlar ve yeni binalar dehşeti artırır; kazanılan kuşatmalar, siparişler ve bir öşür onu yatıştırır. Kuşağı (Nekropol sayfasÄ±) pazar fiyatlarını ve kuşatmaların ne sıklıkta ve ne sertlikte geldiğini belirler"],
  ["A nemesis","Bir baş düşman"],["A foe that downed one of your grown minions lived on and took a name. It waits in its gate behind a sigil-marked door and grows with every minion it downs. Kill it to avenge them: it pays well, and its body rises","Büyümüş hizmetkârlarından birini deviren bir düşman hayatta kaldı ve bir ad aldı. Kapısında mühürlü bir kapının ardında bekler ve devirdiği her hizmetkârla büyür. Onların öcünü almak için öldür: iyi öder ve bedeni dirilir"],
  ["Choose a mark","Bir nişan seç"],["A minion has grown enough to take a mark. Open the Army page and pick one on its card: a lasting edge of its own","Bir hizmetkâr bir nişan alacak kadar büyüdü. Ordu sayfasını aç ve kartında birini seç: kendine özgü kalıcı bir üstünlük"],
  ["Awaken a unique","Bir eşsizi uyandır"],["A unique you wear can be awakened on the Gear page: gold, bone dust and its boss's heart make its power stronger","Kuşandığın bir eşsiz Teçhizat sayfasında uyandırılabilir: altın, kemik tozu ve bossunun yüreği gücünü artırır"],
@@ -18902,7 +18923,7 @@ TR_RX.unshift([/^(All|Today|This week|Open) · (\d+)$/,"{t1} · $2"],[/^Pays (.+
  [/^The Inquisition posts (a contract|two contracts) for tomorrow night: (.+?)\. They are on the Board\.?$/,"Engizisyon yarın gece için {t1} asıyor: {t2}. Panoda duruyorlar."],[/^a contract$/,"bir sözleşme"],[/^two contracts$/,"iki sözleşme"],
  [/^The Inquisition's contract is met \((.+?)\): (.+?)\.?$/,"Engizisyon'un sözleşmesi yerine geldi ({t1}): {t2}."],[/^the town calms$/,"kasaba yatışıyor"],
  [/^One run in the (.+?) serves both$/,"$1 içindeki tek bir sefer ikisini de karşılar"],
- [/^Apprentices: (.+?) \(set at the Library\)\.?$/,"Çıraklar: {t1} (Kütüphanede ayarlanır)."],[/^(\d+) (farming|studying|tending the garden|on the walls|climbing|on a bounty|resting)$/,"$1 {t2}"],
+ [/^Apprentices: (.+?) \(set at the Library\)\.?$/,"Çıraklar: {t1} (Kütüphanede ayarlanır)"],[/^(\d+) (farming|studying|tending the garden|on the walls|climbing|on a bounty|holding the crypt|training in the Pit|on an expedition|busy|resting)$/,"$1 {t2}"],
  [/^(\d+) Inquisition contracts?$/,"$1 Engizisyon sözleşmesi"],[/^(\d+) Ledger orders$/,"$1 Defter emri"],[/^(\d+) bount(?:y|ies) ready$/,"$1 ödül hazır"],[/^(\d+) commissions? ready$/,"$1 sipariş hazır"],
  [/^Tomb robbers are near the crypt: a raid (tonight|tomorrow night)$/,"Mezar soyguncuları kriptanın yakınında: {t1} bir baskın"],[/^tonight$/,"bu gece"],[/^tomorrow night$/,"yarın gece"],
  [/^Today is (.+?): (.+)$/,"Bugün $1: {t2}"],[/^worked the bounty "(.+?)" \(\+(\d+)\)\.?$/,"\"{t1}\" ödülü üstünde çalıştı (+$2)."],[/^\((\d+)%: (.+?) worked it\)$/,"(%$1: $2 üstünde çalıştı)"],
@@ -19279,7 +19300,7 @@ TR_RX.unshift([/^In the margin, in (.+?)'s hand and then in another: "We both ke
  ["The Workshop also opens once your crypt has held # raids, and your first construct's parts take half the trophies","Atölye, kriptan # baskına dayandığında da açılır ve ilk yapıtının parçaları ganimetlerin yarısını ister"],
  ["Or sooner: once your crypt has held # raids","Ya da daha erken: kriptan # baskına dayandığında"]
 ].forEach(([k,v])=>{ k=k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''); if(!TR_DICT.has(k)) TR_DICT.set(k,v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')); });
-TR_RX.unshift([/^New: (.+?)\. Read about it in the Codex \(The road ahead\)\.$/,(m,n)=>'Yeni: '+trText(n)+'. Kodeks\'te oku (Önümüzdeki yol).']);
+TR_RX.unshift([/^New: (.+?)\. Read about it in the Codex \(The road ahead\)$/,"Yeni: {t1}. Kodeks'te oku (Önümüzdeki yol)"]);
 [ // R39: fights one action can't skip (game-fights.js)
  ["Fights one action can't skip","Tek hamlenin atlayamayacağı dövüşler"],["The phase gate","Evre kapısı"],
  ["A boss with its second phase still to come holds at the line against one action: the rest of the blow is lost, and it falls further only after it has acted once","İkinci evresi henüz gelmemiş bir patron tek bir hamleye karşı çizgide durur: darbenin geri kalanı boşa gider ve ancak bir kez davrandıktan sonra daha aşağı düşer"],
@@ -19295,10 +19316,10 @@ TR_RX.unshift([/^New: (.+?)\. Read about it in the Codex \(The road ahead\)\.$/,
  ["The Last Rite","Son Ayin"]
 ].forEach(([k,v])=>{ k=k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''); if(!TR_DICT.has(k)) TR_DICT.set(k,v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')); });
 TR_RX.unshift([/^Rank 2 arrives next turn \((\d+)\)$/,"2. saf gelecek tur geliyor ($1)"],[/^Turn by turn · turn (\d+)$/,"Tur tur · $1. tur"],
- [/^(.+?) holds at the edge of its second phase\. It will show its twist before it falls further\.$/,"$1 ikinci evresinin eşiğinde duruyor. Daha aşağı düşmeden önce dönüşünü gösterecek."],
- [/^The Relic Bearer's banner holds (.+?) up at 1 HP\.$/,"Emanet Taşıyıcısı'nın sancağı $1'i 1 canla ayakta tutuyor."],
- [/^(.+?) speaks the Last Rite: (\d+) of the living mend, and it will not fall further this turn\.$/,"$1 Son Ayin'i okuyor: yaşayanlardan $2 kişi iyileşiyor ve bu tur daha aşağı düşmeyecek."],
- [/^The second rank comes over the wall: (.+)\.$/,"İkinci saf surdan aşıyor: $1."],[/^(.+?)'s court answers: (.+?) joins the fight\.$/,"$1'in maiyeti cevap veriyor: $2 dövüşe katılıyor."]);
+ [/^(.+?) holds at the edge of its second phase\. It will show its twist before it falls further$/,"$1 ikinci evresinin eşiğinde duruyor. Daha aşağı düşmeden önce dönüşünü gösterecek"],
+ [/^The Relic Bearer's banner holds (.+?) up at 1 HP$/,"Emanet Taşıyıcısı'nın sancağı $1'i 1 canla ayakta tutuyor"],
+ [/^(.+?) speaks the Last Rite: (\d+) of the living mend, and it will not fall further this turn$/,"$1 Son Ayin'i okuyor: yaşayanlardan $2 kişi iyileşiyor ve bu tur daha aşağı düşmeyecek"],
+ [/^The second rank comes over the wall: (.+)$/,"İkinci saf surdan aşıyor: {t1}"],[/^(.+?)'s court answers: (.+?) joins the fight$/,"$1'in maiyeti cevap veriyor: $2 dövüşe katılıyor"]);
 // R40: the five homes, their pages and the lines that point between them
 [["The Valley","Vadi"],["The Army","Ordu"],["The Necropolis","Nekropol"],["The Hero","Kahraman"],["The Ledger","Defter"],["Tower","Kule"],["Trials","Sınavlar"],["Flesh Pit","Et Çukuru"],
  ["Garden","Bahçe"],["Heartforge","Kalp Ocağı"],["The Heartforge","Kalp Ocağı"],["Fuse two minions","İki yardakçıyı kaynaştır"],["The Temple","Tapınak"],["The Library","Kütüphane"],["Story","Hikâye"],
@@ -19307,9 +19328,53 @@ TR_RX.unshift([/^Rank 2 arrives next turn \((\d+)\)$/,"2. saf gelecek tur geliyo
  ["Apprentices come to the Library at level 2.","Çıraklar Kütüphane 2. seviyedeyken gelir."],["Apprentices and research:","Çıraklar ve araştırma:"],["the Library page","Kütüphane sayfası"],
  ["The grave garden:","Mezar bahçesi:"],["its page in the Army","Ordu'daki sayfası"],["Sew and cut:","Dik ve kes:"],["the Workshop page in the Army","Ordu'daki Atölye sayfası"],
  ["Hearts, abyssal and Delver pieces are forged at","Yürekler, uçurum ve Kazıcı parçaları şurada dövülür:"],["the Heartforge","Kalp Ocağı"],["The Necropolis has opened its Buildings page","Nekropol Binalar sayfasını açtı"]
-].forEach(([k,v])=>{ if(!TR_DICT.has(k)) TR_DICT.set(k,v); });
+].forEach(([k,v])=>{ k=k.replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''); if(!TR_DICT.has(k)) TR_DICT.set(k,v.replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')); });
 TR_RX.unshift([/^Trials · tried today$/,"Sınavlar · bugün denendi"]);
 [["Show:","Göster:"],["#/# · complete","#/# · tamam"]].forEach(([k,v])=>{ if(!TR_DICT.has(k)) TR_DICT.set(k,v); });   // R40: the bag's slot filter, a folded title family
+// R40 PR B: the town plan and the Codex by question
+[["Questions","Sorular"],["holding the crypt","mahzeni tutuyor"],["training in the Pit","Çukur'da talim ediyor"],["on an expedition","seferde"],["busy","meşgul"],["Plan of the town","Kasabanın planı"],["North gate","Kuzey kapısı"],["River gate","Nehir kapısı"],["Market","Pazar"],["Crypt stair","Kripta merdiveni"],
+ ["The market square","Pazar meydanı"],["Show the plan of the town","Kasabanın planını göster"],["Show the buildings as a strip","Binaları şerit olarak göster"],
+ ["burnt in the siege","kuşatmada yandı"],["upkeep unpaid","bakım ödenmedi"],["not built yet","henüz yapılmadı"],["you can build here","burada inşa edebilirsin"],["You can build here","Burada inşa edebilirsin"],
+ ["a body is ripe in the garden","bahçede bir beden olgunlaştı"],["A body is ripe in the garden","Bahçede bir beden olgunlaştı"],["a commission is ready","bir sipariş hazır"],["A commission is ready","Bir sipariş hazır"],
+ ["a bout is open today","bugün bir dövüş açık"],["A bout is open today","Bugün bir dövüş açık"],["a raid comes tonight","bu gece bir baskın geliyor"],["A raid comes tonight","Bu gece bir baskın geliyor"],
+ ["a raid comes tomorrow","yarın bir baskın geliyor"],["A raid comes tomorrow","Yarın bir baskın geliyor"],
+ ["Every page of the Codex stays below. If you came with a question, start here: each one walks a few pages in order.","Kodeks'in her sayfası aşağıda duruyor. Bir sorunla geldiysen buradan başla: her soru birkaç sayfayı sırayla dolaşır."],
+ ["How do I get stronger?","Nasıl güçlenirim?"],["Where do bodies come from?","Bedenler nereden gelir?"],["What do I spend this on?","Bunu neye harcarım?"],["Why did I lose?","Neden kaybettim?"],
+ ["What happens tonight?","Bu gece ne olacak?"],["What should I do next?","Sırada ne yapmalıyım?"],["How does my army grow?","Ordum nasıl büyür?"],["What are the endings?","Sonlar neler?"],
+ ["levels, stats and mastery","seviyeler, nitelikler ve ustalık"],["skills and runes","yetenekler ve rünler"],["capstones","doruklar"],["gear and its affixes","teçhizat ve ekleri"],["sets","takımlar"],["the Heartforge","Kalp Ocağı"],["research","araştırma"],
+ ["raising and corpse conditions","diriltme ve ceset durumları"],["the Embalmery and the grave garden","Mumyahane ve mezar bahçesi"],["the villages","köyler"],["the valley's sites","vadinin yerleri"],["the Pit's bodies","Çukur'un bedenleri"],
+ ["the Purse: every currency","Kese: her para birimi"],["commissions and the black market","siparişler ve kara pazar"],["buildings and their upkeep","binalar ve bakımları"],
+ ["boss kits","boss takımları"],["foe kits","düşman takımları"],["status effects","durum etkileri"],["damage types","hasar türleri"],["the phylactery and shattering","filakter ve parçalanma"],
+ ["the dawn","şafak"],["raids and expeditions","baskınlar ve seferler"],["sieges","kuşatmalar"],["raids on the crypt","mahzene baskınlar"],["the road ahead","önümüzdeki yol"],["the Board","Pano"],["bounties","ödüller"],
+ ["roles","roller"],["minion stats","yardakçı nitelikleri"],["evolution and marks","evrim ve izler"],["traits","özellikler"],["fusion and compounds","kaynaşma ve bileşikler"],["bonds","bağlar"],["the Reserve","Yedek"],
+ ["the Trials","Sınavlar"],["the endings","sonlar"],["New Game+ and ascension","Yeni Oyun+ ve yükseliş"],["Back to the questions","Sorulara dön"]
+].forEach(([k,v])=>{ k=k.replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''); if(!TR_DICT.has(k)) TR_DICT.set(k,v.replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')); });
+TR_RX.push([/^(\d+) of (\d+): (.+)$/,"$1/$2: {t3}"],[/^Then: (.+)$/,"Sonra: {t1}"],[/^(The market square|The Bone Pit|The crypt beneath), ([a-z][^,]+)$/,"{t1}, {t2}"],
+ [/^(.+?), level (\d+)$/,"{t1}, seviye $2"],[/^(.+?), level (\d+), ([a-z][^,]+)$/,"{t1}, seviye $2, {t3}"],[/^(.+?), level (\d+), ([a-z][^,]+), ([a-z][^,]+)$/,"{t1}, seviye $2, {t3}, {t4}"],
+ [/^(.+?), your ally$/,"$1, müttefikin"],[/^(\d+) apprentices?$/,"$1 çırak"],[/^The Reserve: (\d+)$/,"Yedek: $1"]);
+// R40 PR B: what the first bug hunt (tools/hunt.js) found untranslated
+[["Something older than the Rat King gnaws beneath the Warren.","Sıçan Kral'dan daha yaşlı bir şey İnin altında kemiriyor."],
+ ["Below the Crypt's lowest step, the water is still praying.","Kripta'nın en alt basamağının altında su hâlâ dua ediyor."],
+ ["The Barrow's embers breathe, slow and even, as if something sleeps in them.","Höyüğün közleri yavaş ve düzenli soluyor, sanki içlerinde bir şey uyuyor."],
+ ["When the Cathedral falls quiet, a choir keeps singing somewhere under it.","Katedral sustuğunda altında bir yerde bir koro şarkı söylemeyi sürdürüyor."],
+ ["The Orchard's roots run deeper than any tree that stands on them.","Bahçenin kökleri, üzerinde duran her ağaçtan daha derine iner."],
+ ["An empty page in the Ledger, older than the Throne, waits for a name.","Defter'de Taht'tan daha eski boş bir sayfa bir isim bekliyor."],
+ ["Press again to forget all skills","Tüm yetenekleri unutmak için tekrar bas"],["Press again: this replaces your current game","Tekrar bas: bu, şu anki oyununun yerini alır"],
+ ["replaces your current game","şu anki oyununun yerini alır"],["Add a line","Bir satır ekle"],["Tier mix unknown. Study an enemy here to learn it.","Kademe karışımı bilinmiyor. Öğrenmek için buradan bir düşmanı incele."],
+ ["Defeat it to add it to the ledger.","Deftere eklemek için onu yen."],["your vanguards bellow, and every foe turns on them","öncülerin böğürüyor ve her düşman onlara dönüyor"],
+ ["your strikers pick their spots","vurucuların hedeflerini seçiyor"],["your reapers look for the weak","biçicilerin zayıfı arıyor"],["your menders ward you","şifacıların seni koruyor"]
+].forEach(([k,v])=>{ k=k.replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''); if(!TR_DICT.has(k)) TR_DICT.set(k,v.replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')); });
+TR_RX.push([/^Its drops are still a mystery\. Defeat it (\d+) more times? to study it$/,"Ganimetleri hâlâ bir sır. İncelemek için onu $1 kez daha yen"],
+ [/^Its drops are still a mystery\. Defeat (.+?) (\d+) more times? to study it$/,"Ganimetleri hâlâ bir sır. İncelemek için $2 kez daha yen: {t1}"],
+ [/^Reforged (.+) for (\d+) gold$/,"{t1} $2 altına yeniden dövüldü"],[/^Re-rolled a line on (.+)$/,"{t1} üzerinde bir satır yeniden atıldı"],
+ [/^The vault gives up (\d+) gold and an? (.+)$/,"Kasa $1 altın ve {t2} veriyor"],[/^The vault gives up (\d+) gold$/,"Kasa $1 altın veriyor"],
+ [/^Unholy Frenzy: your army surges with (\d+)% more damage$/,"Kutsal Olmayan Çılgınlık: ordun %$1 daha fazla hasarla kabarıyor"],
+ [/^Autosave: on · last saved (.+)$/,"Otomatik kayıt: açık · son kayıt $1"],[/^(.+) by night$/,"{t1}, gece"]);
+[["#% is the compact view","%# sıkı görünümdür"],["it fits more on a phone, with tighter spacing and tabs on one swipeable line","telefona daha çok sığar, aralıklar daha dardır ve sekmeler kaydırılabilir tek bir satırdadır"],["it fits more on a phone, with tighter spacing and tabs on one swipeable line (recommended on this screen)","telefona daha çok sığar, aralıklar daha dardır ve sekmeler kaydırılabilir tek bir satırdadır (bu ekranda önerilir)"],
+ ["#% is the compact view: it fits more on a phone, with tighter spacing and tabs on one swipeable line","%# sıkı görünümdür: telefona daha çok sığar, aralıklar daha dardır ve sekmeler kaydırılabilir tek bir satırdadır"],
+ ["#% is the compact view: it fits more on a phone, with tighter spacing and tabs on one swipeable line (recommended on this screen)","%# sıkı görünümdür: telefona daha çok sığar, aralıklar daha dardır ve sekmeler kaydırılabilir tek bir satırdadır (bu ekranda önerilir)"]
+].forEach(([k,v])=>{ if(!TR_DICT.has(k)) TR_DICT.set(k,v); });
+TR_RX.unshift([/^Clear the (.+?) or a deeper gate$/,"$1 ya da daha derin bir kapıyı temizle"]);
 function trCore(t){ const nums=[]; const key=t.replace(/\d+(?:[.,]\d+)?/g,m=>{ nums.push(m); return '#'; }); let v=TR_DICT.get(key), low=false;
   if(v==null&&/^[a-z]/.test(key)){ v=TR_DICT.get(key[0].toUpperCase()+key.slice(1)); low=v!=null; }   // "every kill restores # mana" after "Censer: "
   if(v==null) return null; let i=0; v=v.replace(/#/g,()=>nums[i++]); return low?v[0].toLocaleLowerCase('tr')+v.slice(1):v; }
@@ -20689,7 +20754,7 @@ const GOAL_N=3;
 const goals=()=>goalsAll().slice(0,GOAL_N);
 // ----- the Codex: every rule and list in the game, read straight from the game's own tables so it never goes stale.
 // Enemies you have not met yet stay hidden, as in the bestiary.
-const CODEX=[['basics','Basics'],['road','The road ahead'],['raising','Raising'],['faith','Faith'],['omens','Omens'],['roles','Roles'],['traits','Traits'],['minions','Minion stats'],['army','Army'],['reserve','Reserve'],['pit','The Bone Pit'],['scars','Scars'],['crypt','The crypt beneath'],['research','Research'],['fusion','Fusion'],['affixes','Elite affixes'],['bosses','Bosses'],['status','Status effects'],['types','Damage types'],['kits','Foe kits'],['nemeses','Nemeses'],['skills','Skills'],['orders','Orders'],['board','The Board'],['purse','The Purse'],['valleypeople','The valley\'s people'],['dawn','The dawn'],
+const CODEX=[['ask','Questions'],['basics','Basics'],['road','The road ahead'],['raising','Raising'],['faith','Faith'],['omens','Omens'],['roles','Roles'],['traits','Traits'],['minions','Minion stats'],['army','Army'],['reserve','Reserve'],['pit','The Bone Pit'],['scars','Scars'],['crypt','The crypt beneath'],['research','Research'],['fusion','Fusion'],['affixes','Elite affixes'],['bosses','Bosses'],['status','Status effects'],['types','Damage types'],['kits','Foe kits'],['nemeses','Nemeses'],['skills','Skills'],['orders','Orders'],['board','The Board'],['purse','The Purse'],['valleypeople','The valley\'s people'],['dawn','The dawn'],
   ['gates','Gates'],['valley','The valley'],['villages','The villages'],['phyl','The phylactery'],['tower','Hell Tower'],['gear','Gear'],['forge','Heartforge'],['uniques','Unique powers'],['sets','Sets'],['supplies','Supplies'],['trade','Commissions and black market'],['rooms','Doors and events'],['curses','Curses'],['raids','Raids'],['rift','The Rift'],['town','Town'],['sieges','Sieges'],['bounties','Bounties'],['rival','The Rival'],['trials','Trials'],['titles','Titles'],['collection','Collection'],['records','Records'],['modes','Modes'],['codes','Challenge codes'],['playlog','Play log'],['endings','Endings']];
 const CDX_ROLE={
   hexer:'Only raised from the hexer foes (one in each gate). It stands in the back row with low HP and attack, and each of its hits leaves a condition: a Hex by default, or its trait\'s wound (Rimeborn chills, Venomous poisons, Necrotic blights, Cinderborn burns). At most one hexer for every four army places brings its conditions; more fight plainly. As a foe it hexes your side.',
@@ -20714,7 +20779,27 @@ const cxRow=(title,body,tag)=>'<div class="tt-row cx-row"><div><h4>'+title+(tag?
 const cxP=t=>'<p class="help-p">'+t+'</p>';
 const cxList=a=>'<div class="items">'+a.join('')+'</div>';
 const metName=n=>!!(S.kills&&S.kills[n]>0);
+// R40 PR B: the Codex by question. The front page asks eight questions; each is a path through pages that already exist
+// (CX_PATHS: [page, what to read there]). On a page of the path you follow, a strip shows where you are and the next step.
+const CX_PATHS=[
+  ['How do I get stronger?',[['basics','levels, stats and mastery'],['skills','skills and runes'],['capstones','capstones'],['gear','gear and its affixes'],['sets','sets'],['forge','the Heartforge'],['research','research']]],
+  ['Where do bodies come from?',[['raising','raising and corpse conditions'],['town','the Embalmery and the grave garden'],['villages','the villages'],['valley','the valley\'s sites'],['pit','the Pit\'s bodies']]],
+  ['What do I spend this on?',[['purse','the Purse: every currency'],['trade','commissions and the black market'],['forge','the Heartforge'],['town','buildings and their upkeep']]],
+  ['Why did I lose?',[['bosses','boss kits'],['kits','foe kits'],['status','status effects'],['types','damage types'],['phyl','the phylactery and shattering']]],
+  ['What happens tonight?',[['dawn','the dawn'],['raids','raids and expeditions'],['sieges','sieges'],['crypt','raids on the crypt']]],
+  ['What should I do next?',[['road','the road ahead'],['board','the Board'],['bounties','bounties']]],
+  ['How does my army grow?',[['roles','roles'],['minions','minion stats'],['army','evolution and marks'],['traits','traits'],['fusion','fusion and compounds'],['bonds','bonds'],['reserve','the Reserve']]],
+  ['What are the endings?',[['trials','the Trials'],['endings','the endings'],['modes','New Game+ and ascension']]]];
+function cxAskHTML(){
+  return cxP('Every page of the Codex stays below. If you came with a question, start here: each one walks a few pages in order.')
+    +'<div class="cx-ask">'+CX_PATHS.map(([q,L],i)=>'<div class="cx-q1"><p class="group-h">'+q+'</p><ol class="cx-path">'+L.map(([k,t])=>'<li><button class="linkbtn" data-a="cxpath" data-k="'+i+'|'+k+'">'+(CODEX.find(c=>c[0]===k)||[k,k])[1]+'</button> <span class="u-sub">'+t+'</span></li>').join('')+'</ol></div>').join('')+'</div>';
+}
+function cxPathStrip(k){   // on a page of the path you follow: where you are, and the next page
+  const P=CX_PATHS[ui.cxp]; if(!P) return ''; const i=P[1].findIndex(x=>x[0]===k); if(i<0) return ''; const nx=P[1][i+1], nm=x=>(CODEX.find(c=>c[0]===x)||[x,x])[1];
+  return '<p class="q-note cx-strip"><b>'+P[0]+'</b> <span>'+(i+1)+' of '+P[1].length+': '+P[1][i][1]+'.</span> '+(nx?'<button class="linkbtn" data-a="cxpath" data-k="'+ui.cxp+'|'+nx[0]+'">Then: '+nm(nx[0])+'</button>':'<button class="linkbtn" data-a="cx" data-k="ask">Back to the questions</button>')+'</p>';
+}
 function codexSection(k){
+  if(k==='ask') return cxAskHTML();
   if(k==='road') return roadHTML();   /* R38 (game-pacing.js) */
   if(k==='capstones') return cxCapHTML(); if(k==='pacts') return cxPactHTML();   // src/ui-progression.js
   const pct=v=>Math.round(v*100)+'%';
@@ -21016,7 +21101,7 @@ const CX_ENT={'&middot;':'·','&amp;':'&','&rarr;':'→','&minus;':'−','&quot;
 const cxPlain=x=>cxLow(x.split(/<[^>]+>/).map(t=>{ t=t.replace(/&[a-z#0-9]+;/gi,e=>CX_ENT[e]||' '); return VIEW.lang==='tr'&&/[A-Za-z]/.test(t)?trText(t):t; }).join(' '));   // the text as shown, in the current language
 function cxSearchHTML(){   // every row and paragraph of every page that mentions the search, grouped by page
   const q=cxQuery(); let n=0, h='';
-  for(const [k,name] of CODEX){ const html=codexSection(k); if(!html) continue;
+  for(const [k,name] of CODEX){ if(k==='ask') continue; const html=codexSection(k); if(!html) continue;
     const bits=(html.match(/<div class="tt-row cx-row">[\s\S]*?<\/div><\/div><\/div>|<p class="help-p">[\s\S]*?<\/p>/g)||[]).filter(b=>cxPlain(b).includes(q));
     if(!bits.length) continue; n+=bits.length;
     h+='<p class="group-h">'+name+' <button class="linkbtn" data-a="cx" data-k="'+k+'">open page</button></p>'+bits.map(b=>b.startsWith('<p')?b:'<div class="items">'+b+'</div>').join(''); }
@@ -21054,11 +21139,11 @@ function cxHeads(html){
     return open+(i<0?inner+q:inner.slice(0,i)+q+inner.slice(i))+close; });
 }
 function codexHTML(){
-  const k=CODEX.some(c=>c[0]===ui.cx)?ui.cx:'basics', name=CODEX.find(c=>c[0]===k)[1];
+  const k=CODEX.some(c=>c[0]===ui.cx)?ui.cx:'ask', name=CODEX.find(c=>c[0]===k)[1];   /* R40: the questions are the front page */
   return '<section class="win" aria-labelledby="h-cx"><h2 class="win-h" id="h-cx">Codex &middot; '+name+'</h2>'
    +'<input id="cxq" class="cx-q" type="search" data-a="cxq" placeholder="Search every page (poison, armor, Lifedrain...)" aria-label="Search the Codex" value="'+String(ui.cxq||'').replace(/[&"<>]/g,c=>({'&':'&amp;','"':'&quot;','<':'&lt;','>':'&gt;'}[c]))+'">'
    +(cxQuery()?cxSearchHTML():(fresh=>'<div class="chips cx-nav" role="tablist">'+CODEX.map(c=>'<button class="btn small'+(c[0]===k?' primary':'')+'" role="tab" data-a="cx" data-k="'+c[0]+'" aria-selected="'+(c[0]===k)+'">'+c[1]+(fresh.includes(c[0])?'<span class="cx-new" title="Changed since you last read it">new</span>':'')+'</button>').join('')+'</div>')(cxFresh(k))
-   +codexSection(k))+'</section>';
+   +cxPathStrip(k)+codexSection(k))+'</section>';
 }
 
 
@@ -21919,6 +22004,50 @@ function faithHTML(){
    +GODS.map(k=>{ const F=FAITH[k]; return '<div class="tt-row god-'+k+'"><div><h4>'+F.name+'</h4><div class="u-sub">'+F.domain+'. '+F.about+'</div><div class="u-sub"><b>Vow:</b> '+F.vow+'</div><div class="u-sub"><b>Deeds:</b> '+F.deeds+'</div>'+godsReachHTML(k)+boonList(k,0)+'</div>'
      +'<button class="btn small primary" data-a="swear" data-k="'+k+'">'+(ui.confirm==='swear'+k?'Confirm the oath':'Swear')+'</button></div>'; }).join('')+'</div>';
 }
+// ----- R40 PR B: the town plan. Twelve buildings, the market square, the Pit's ring and the crypt stair on fixed spots (TOWN_PLAN),
+// in the valley map's style: a place grows with its level, an outline at level 0; smoke on a burnt building, grey for unpaid upkeep;
+// dots for apprentices, the ally and the Reserve; a badge for something to do. Each place is a keyboard button (tsel opens its card).
+const TOWN_PLAN={bell:[26,15],temple:[74,15],war:[26,31],altar:[74,31],yard:[18,47],market:[50,47],pit:[82,47],library:[26,63],forge:[74,63],
+  apoth:[26,79],crypt:[66,79],stair:[84,79],embalm:[26,95],ossuary:[74,95],workshop:[50,103]};
+const TP_PAGE={market:'market',pit:'pit',stair:'crypt'};   // the three places that are pages, not buildings
+function tpBadge(k){   // something to do here (read only: the page never makes a week's commissions)
+  if(BUILD[k]){ const c=buildCost(k); if(sg().dmg!==k&&c&&buildReady(k)&&S.gold>=c[0]&&(S.dust||0)>=c[1]) return 'You can build here';
+    if(k==='embalm'&&typeof gardenOpen==='function'&&gardenOpen()&&gardenL().some(p=>{ const g=gGrowth(p); return g.lv>=2&&!g.rot; })) return 'A body is ripe in the garden';
+    return ''; }
+  if(k==='market') return S.comm&&Array.isArray(S.comm.list)&&S.comm.week===weekOf(S.day)&&S.comm.list.some((c,i)=>commCan(i))?'A commission is ready':'';
+  if(k==='pit') return PIT_ON&&pitOpen()&&!pitFoughtToday()&&pitOpp()?'A bout is open today':'';
+  if(k==='stair') return CRYPT_ON&&cryptOpen()&&S.crypt&&S.crypt.next<=S.day+1?(S.crypt.next<=S.day?'A raid comes tonight':'A raid comes tomorrow'):'';
+  return '';
+}
+function tpOpen(k){ return BUILD[k]?bOpen(k):k==='market'?townOpen():k==='pit'?!!(PIT_ON&&pitOpen()):k==='stair'?!!(CRYPT_ON&&cryptOpen()):false; }
+function tpLabel(k){
+  const B=BUILD[k], b=tpBadge(k);
+  if(!B) return (k==='market'?'The market square':k==='pit'?'The Bone Pit':'The crypt beneath')+(b?', '+b.toLowerCase():'');
+  const lv=blRaw(k), st=sg().dmg===k?'burnt in the siege':S.unpaid&&S.unpaid[k]?'upkeep unpaid':lv?'':'not built yet';
+  return B.name+', level '+lv+(st?', '+st:'')+(b?', '+b.toLowerCase():'');
+}
+function townPlanHTML(sel){
+  const keys=Object.keys(TOWN_PLAN).filter(tpOpen);
+  let h='<svg class="tplan" viewBox="0 0 100 118" role="group" aria-label="Plan of the town"><defs><radialGradient id="tpg" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#2c241b"/><stop offset="1" stop-color="#120e0a"/></radialGradient></defs>'
+    +'<rect width="100" height="118" rx="2" fill="url(#tpg)"/><path class="tp-wall" d="M6 4H44M56 4H94V114H56M44 114H6V4"/><text class="tp-gate" x="50" y="5.4">North gate</text><text class="tp-gate" x="50" y="116.6">River gate</text>'
+    +'<path class="tp-road" d="M50 4V114M18 47H82M26 15V95M74 15V95"/>';
+  for(const k of keys){ const [x,y]=TOWN_PLAN[k], B=BUILD[k], lv=B?blRaw(k):1, dmg=B&&sg().dmg===k, up=B&&S.unpaid&&S.unpaid[k], b=tpBadge(k), V=B&&VB_SHAPE[k], s=B?(lv?9+lv*1.6:10):0;
+    const name=B?B.name:k==='market'?'Market':k==='pit'?'The Pit':'Crypt stair', on=B&&k===sel;
+    h+='<g class="tp-p'+(B?' tp-b':' tp-x tp-'+k)+(B&&!lv?' tp-0':'')+(dmg?' tp-dmg':'')+(up?' tp-up':'')+(on?' sel':'')+'" data-a="tsel" data-k="'+k+'" tabindex="0" role="button" aria-label="'+tpLabel(k)+'"'+(B?' aria-pressed="'+on+'"':'')+' transform="translate('+x+' '+y+')"><title>'+tpLabel(k)+'</title>';
+    if(V) h+='<path class="tp-sh" d="'+V.d+'" transform="translate('+(-s/2)+' '+(-s*.6)+') scale('+(s/100)+')"/>';
+    else if(k==='market') h+='<circle class="tp-sq" r="5"/><circle class="tp-sq2" r="1.4"/>';
+    else if(k==='pit') h+='<circle class="tp-ring" r="4.6"/><circle class="tp-ring2" r="2.4"/>';
+    else h+='<path class="tp-st" d="M-4 3H4M-3 1H3M-2-1H2M-1-3H1"/>';
+    if(dmg) h+='<path class="tp-smoke" d="M0-6C-2-9 2-10 0-13M3-5C1-8 5-9 3-12"/>';
+    if(b) h+='<circle class="tp-bdg" cx="'+(B?s/2:4.5)+'" cy="-4.6" r="1.5"/>';
+    h+='<text class="tp-n" y="'+(B?s*.4+3:8.4)+'">'+name+(B?' <tspan>'+lv+'</tspan>':'')+'</text></g>'; }
+  // people: apprentices at the Library, the ally at the north gate, the Reserve in the Yard (at most 12 dots)
+  const dots=(n,[x,y],c,t)=>{ let r=''; for(let i=0;i<Math.min(12,n);i++) r+='<circle class="tp-dot '+c+'" cx="'+(x-5+(i%6)*2)+'" cy="'+(y-7.5-Math.floor(i/6)*2)+'" r=".7"/>'; return n?'<g aria-hidden="true"><title>'+t+'</title>'+r+'</g>':''; };
+  if(keys.includes('library')&&typeof apprL==='function') h+=dots(apprL().length,TOWN_PLAN.library,'ap',apprL().length+' apprentice'+(apprL().length>1?'s':''));
+  if(keys.includes('yard')) h+=dots((S.reserve||[]).length,TOWN_PLAN.yard,'rs','The Reserve: '+(S.reserve||[]).length);
+  if(typeof allyOn==='function'&&allyOn()) h+='<g class="tp-ally" aria-hidden="true"><title>'+S.ally.name+', your ally</title><circle cx="57" cy="8" r="1.1"/></g>';
+  return '<div class="tplan-wrap">'+h+'</svg></div>';
+}
 function buildHTML(){
   const P=S.player;
   let h='<section class="win" aria-labelledby="h-bld"><h2 class="win-h" id="h-bld">The town</h2><h3 class="win-title">You have '+gold(S.gold)+' and '+dust(S.dust||0)+'</h3>'
@@ -21927,13 +22056,18 @@ function buildHTML(){
   h+=siegeTownHTML()+dreadHTML();
   const so=siegeOpen(), keys=Object.keys(BUILD).filter(bOpen), sel=keys.includes(ui.bsel)?ui.bsel:sg().dmg||keys[0], list=!!ui.tlist; scThumbs();
   // the village: one painted building per BUILD entry, a button that opens that building's row below; List shows every row at once
-  h+='<div class="village gs-vil'+(list?' listed':'')+'" role="group" aria-label="Buildings">'+keys.map(k=>{ const lv=blRaw(k), dmg=sg().dmg===k, c=buildCost(k), can=c&&!dmg&&S.gold>=c[0]&&(S.dust||0)>=c[1];
+  const plan=VIEW.tmap!=='list'&&!list;   // R40: the plan on wide screens (the village strip on phones); List keeps today's strip everywhere
+  if(plan) h+='<div class="tp-lay">'+townPlanHTML(sel);
+  h+='<div class="village gs-vil'+(list?' listed':'')+(plan?' tp-phone':'')+'" role="group" aria-label="Buildings">'+keys.map(k=>{ const lv=blRaw(k), dmg=sg().dmg===k, c=buildCost(k), can=c&&!dmg&&S.gold>=c[0]&&(S.dust||0)>=c[1];
      return '<button class="vb'+(lv?' built':'')+(dmg?' dmg':'')+(can?' can':'')+'" data-a="bsel" data-k="'+k+'" aria-pressed="'+(!list&&k===sel)+'">'+vbIcon(k,dmg?0:lv)
       +'<span class="vb-n">'+BUILD[k].name+'</span><span class="vb-lv">Level '+lv+'/'+BUILD_MAX+'</span>'+'<span class="vb-st'+(dmg?' bad">Damaged':can?' ok">Can build':'">')+'</span>'+'</button>'; }).join('')
-   +'</div><p class="vb-tog"><button class="linkbtn" data-a="bsel" data-k="list" aria-pressed="'+list+'">Show every building as a list</button></p>';
+   +'</div>';
+  const tog='<p class="vb-tog"><button class="linkbtn" data-a="bsel" data-k="list" aria-pressed="'+list+'">Show every building as a list</button> <button class="linkbtn" data-a="tmap" aria-pressed="'+(VIEW.tmap!=='list')+'">'+(VIEW.tmap==='list'?'Show the plan of the town':'Show the buildings as a strip')+'</button></p>';
+  if(!plan) h+=tog;
   h+='<div class="items">'+keys.filter(k=>list||k===sel).map(k=>{ const B=BUILD[k], lv=blRaw(k), dmg=sg().dmg===k, c=buildCost(k), can=c&&S.gold>=c[0]&&(S.dust||0)>=c[1];
     return '<div class="tt-row bld'+(dmg?' b-dmg':'')+'"><div><h4>'+B.name+' <span class="u-tag">Level '+lv+'/'+BUILD_MAX+'</span>'+(dmg?' <span class="u-tag bad">Damaged</span>':'')+'</h4>'+(i=>i<0?'<div class="u-sub">'+B.desc+'</div>':detl('b'+k,B.desc.slice(0,i+1),B.desc,'u-sub'))(B.desc.indexOf('. '))+''+(lv?'<div class="u-sub b-now">Now: '+(dmg?'nothing until it is repaired':B.now(lv))+'.</div>'+(so&&SIEGE_PERK[k]?'<div class="u-sub b-siege">Siege: '+(dmg?'nothing until it is repaired':SIEGE_PERK[k].t(lv))+'.</div>':''):'')+'</div>'
      +(dmg?'<span class="u-tag bad">Repair first</span>':c&&!buildReady(k)?'<span class="u-tag">Level 4 waits for the Throne of Ash</span>':c?'<button class="btn small primary" data-a="build" data-k="'+k+'"'+(can?'':' disabled')+'>'+(lv?'Upgrade':'Build')+' &middot; '+gold(c[0])+(c[1]?' + '+dust(c[1]):'')+'</button>':'<span class="u-tag ok">Complete</span>')+'</div>'+bldExtra(k); }).join('')+'</div>';
+  if(plan) h+='</div>'+tog;
   return h+'</section>';
 }
 // ----- the necropolis grows (game-town2.js): specializations and what each new building lets you do
@@ -22172,8 +22306,8 @@ function bdPayHTML(c){
 }
 function apprBoardLine(){
   if(!APPR_ON||!apprOpen()||!apprL().length) return ''; const n={}; apprL().forEach(a=>{ const k=a.task?a.task.k:'rest'; n[k]=(n[k]||0)+1; });
-  const W={farm:'farming',study:'studying',tend:'tending the garden',hold:'on the walls',climb:'climbing',bounty:'on a bounty',rest:'resting'};
-  return '<p class="q-note bd-appr">Apprentices: '+Object.keys(n).map(k=>n[k]+' '+W[k]).join(', ')+' (set at the Library). <button class="linkbtn" data-a="tab" data-k="town">Library</button></p>';
+  const W={farm:'farming',study:'studying',tend:'tending the garden',hold:'on the walls',climb:'climbing',bounty:'on a bounty',crypt:'holding the crypt',pit:'training in the Pit',exp:'on an expedition',rest:'resting'};   /* crypt, pit, exp: R34's tasks (the R40 hunt found them missing) */
+  return '<p class="q-note bd-appr">Apprentices: '+Object.keys(n).map(k=>n[k]+' '+(W[k]||'busy')).join(', ')+' (set at the Library). <button class="linkbtn" data-a="tab" data-k="library">Library</button></p>';
 }
 function weekStripHTML(){
   if(!S||S.day<DAWN_FROM) return ''; const C=weekCells();
@@ -23344,7 +23478,7 @@ const ACTIONS={
   fuse:k=>{ if(ui.confirm!=='fu'+k){ ui.confirm='fu'+k; return; } ui.confirm=null; const was=((S.ti&&S.ti.compounds)||[]).length, m=fuse(ui.fuse,+k), nw=m&&S.ti.compounds.length>was; ui.fuse=null; ui.msg=m?{mk:1,m:'The pit closes over them. '+m.nick+' climbs out at level '+m.lvl+' with '+m.traits.map(t=>TRAITS[t].name).join(', ')+'.'+(nw?' Something new has formed in the pit.':''),c:'ok'}:null; },
   salvage:k=>{ const it=S.inv.find(x=>x.u===+k), nm=it&&ITEM[it.id].name, n=salvage(+k); if(n) sfx('fail'); ui.msg=n?{mk:1,m:'Salvaged '+nm+' into '+n+' bone dust.',c:'ok'}:null; },
   sjunk:()=>{ if(ui.confirm!=='sjunk'){ ui.confirm='sjunk'; return; } ui.confirm=null; const r=salvageJunk(); ui.msg=r&&r.n?{mk:1,m:'Salvaged '+r.n+' piece'+(r.n>1?'s':'')+' of junk into '+r.d+' bone dust.',c:'ok'}:null; },
-  ench:k=>{ ui.ench=ui.ench===+k?null:+k; }, cx:k=>{ ui.cx=k; },
+  ench:k=>{ ui.ench=ui.ench===+k?null:+k; }, cx:k=>{ ui.cx=k; if(k==='ask') ui.cxp=null; }, cxpath:v=>{ const [i,k]=String(v).split('|'); if(CX_PATHS[+i]&&CX_PATHS[+i][1].some(x=>x[0]===k)){ ui.cxp=+i; ui.cx=k; ui.cxq=''; } },   // R40: a question's path through the Codex
   enchadd:k=>{ const it=findItem(+k); ui.msg=enchant(+k,-1)?{mk:1,m:ITEM[it.id].name+' gains a bonus line.',c:'ok'}:null; },
   temper:k=>{ const a=k.split('|'), it=findItem(+a[0]); ui.msg=temper(+a[0],+a[1],a[2])?{mk:1,m:'Tempered a line on '+ITEM[it.id].name+'.',c:'ok'}:null; },
   enchline:k=>{ const a=k.split('|'), it=findItem(+a[0]); ui.msg=enchant(+a[0],+a[1])?{mk:1,m:'Re-rolled a line on '+ITEM[it.id].name+'.',c:'ok'}:null; },
@@ -23360,7 +23494,8 @@ const ACTIONS={
   tabsync:()=>{ TAB.blocked=false; TAB.last=null; loadGame(); ui.tab='gates'; ui.msg=null; },
   lock:k=>{ lockItem(+k); }, asort:k=>{ sortArmy(k); }, mdet:k=>{ ui.mdet=ui.mdet===+k?null:+k; ui.mtab=null; }, mtab:k=>{ ui.mtab=ui.mtab===k?null:k; }, mrow:k=>{ setRow(+k); },
   afr:k=>{ ui.afr=ui.afr===k||!ROLES[k]?'':k; }, agb:()=>{ ui.agb=!ui.agb; }, asv:k=>{ ui.asv=AV_SORTS[k]!=null?k:''; }, aqt:k=>{ ui.aqt=k; },   // the Army page's filters, view order and Quick equip target
-  war:()=>{ tabGo('war')||tabGo('gates'); ui.msg=null; }, gdet:k=>{ ui.gdet=ui.gdet===+k?null:+k; }, bsel:k=>{ if(k==='list') ui.tlist=!ui.tlist; else if(BUILD[k]){ ui.bsel=k; ui.tlist=false; } },   // bsel: a building in the Necropolis's village, or the list of them all   // gdet: a gate card's Details
+  war:()=>{ tabGo('war')||tabGo('gates'); ui.msg=null; }, gdet:k=>{ ui.gdet=ui.gdet===+k?null:+k; }, tsel:k=>{ if(TP_PAGE[k]) ACTIONS.tab(TP_PAGE[k]); else if(BUILD[k]&&bOpen(k)){ ui.bsel=k; ui.tlist=false; } }, tmap:()=>{ VIEW.tmap=VIEW.tmap==='list'?'plan':'list'; saveView(); },   // R40: a place on the town plan; the plan or the strip
+  bsel:k=>{ if(k==='list') ui.tlist=!ui.tlist; else if(BUILD[k]){ ui.bsel=k; ui.tlist=false; } },   // bsel: a building in the Necropolis's village, or the list of them all   // gdet: a gate card's Details
   keys:()=>{ ui.keys=!ui.keys; },
   renameo:k=>{ ui.rename=+k; const m=findMinion(+k); ui.rn=m?m.nick:''; }, renamex:()=>{ ui.rename=null; },
   rename:k=>{ if(renameMinion(+k,ui.rn)) ui.rename=null; },
@@ -23483,6 +23618,7 @@ document.addEventListener('keydown',e=>{
   if(e.target&&e.target.id==='lrn'){ if(e.key==='Escape'){ e.preventDefault(); ui.lren=null; settled(); return; } if(e.key==='Enter'&&ui.lren!=null){ e.preventDefault(); ACTIONS.loren(String(ui.lren)); settled(); } return; }   // typing a loadout's new name
   if(e.target&&e.target.id==='rn'){ if(e.key==='Escape'){ e.preventDefault(); ui.rename=null; settled(); return; } if(e.key==='Enter'&&ui.rename!=null){ e.preventDefault(); ACTIONS.rename(String(ui.rename)); settled(); } return; }   // typing a minion's new name
   if(e.ctrlKey||e.metaKey||e.altKey) return;
+  { const t=e.target; if((e.key==='Enter'||e.key===' ')&&t&&t.tagName!=='BUTTON'&&t.getAttribute&&t.getAttribute('role')==='button'&&t.dataset&&t.dataset.a&&ACTIONS[t.dataset.a]){ e.preventDefault(); ACTIONS[t.dataset.a](t.dataset.k); settled(); return; } }   // R40: a drawn place (the town plan) works like a button
   const typing=e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
   if(ui.title){ if(!typing&&(e.key==='Enter'||e.key==='Escape'||e.key===' ')&&!(e.target&&e.target.tagName==='BUTTON')){ e.preventDefault(); ui.title=false; settled(); } return; }   /* R17: the title screen */
   if(e.key==='?'&&!typing){ e.preventDefault(); ui.keys=!ui.keys; settled(); return; }   // the shortcut sheet

@@ -1,6 +1,7 @@
 // Runs the balance bot (tests/balance-test.js) in Node.
 //   node tests/run-balance.js                                  market bot, 40 bots x 100 days, seed 7700
 //   node tests/run-balance.js '{"modes":["skills"],"days":40}'  any LOTD_BALANCE.run options as JSON
+//   node tests/run-balance.js '{"saveAt":[26,101],"modes":["full"],"bots":1,"days":101}'  R40: writes the bot's saves on those days to tests/fixtures/saves/ (tools/hunt.js)
 //   node tests/run-balance.js '{"byLvl":true}'                 also prints each gate's clear rate by hero level on entry (Normal runs)
 //   node tests/run-balance.js '{"tiers":{"gates":[1,2],"near":8}}'  every 2nd dawn (tiers.every) each listed gate is also fought once per
 //        difficulty (tiers.heats, default Hard/Brutal/Nightmare) from a copy of the bot, within `near` levels of tierRec; prints clear % by level
@@ -12,6 +13,8 @@ let LOG=null;
 if(opts.log){ const REPLAY=require('./replay-log'); LOG=JSON.parse(require('fs').readFileSync(opts.log,'utf8')); if(!REPLAY.valid(LOG)){ console.error(opts.log+' is not a play log (Records, Export play log).'); process.exit(1); } opts.raw=true;
   require('vm').runInContext('var BOT_DOORS={}; (function(){ const d0=descend; descend=function(kind){ const r=S.run; if(r&&r.doors&&r.doors.length>1){ const k=kind==null?r.doors[0]:kind; if(r.doors.includes(k)) BOT_DOORS[k]=(BOT_DOORS[k]|0)+1; } return d0.apply(this,arguments); }; })();',ctx); }
 const out=ctx.LOTD_BALANCE.run(opts);
+if(opts.saveAt){ const fs=require('fs'), path=require('path'), dir=path.join(__dirname,'fixtures','saves'); fs.mkdirSync(dir,{recursive:true});   // R40 PR B: '{"saveAt":[26,101],"modes":["full"],"bots":1,"days":101}'
+  for(const [d,j] of Object.entries(ctx.BOT_SAVES||{})){ const f=path.join(dir,'day'+d+'.json'); fs.writeFileSync(f,j); console.log('saved '+f+' ('+Math.round(j.length/1024)+' KB)'); } }
 if(LOG){ const REPLAY=require('./replay-log'), m=opts.modes[opts.modes.length-1], names=require('vm').runInContext("DUNGEONS.map((D,i)=>RANKS[i]+' '+D.name)",ctx);
   console.log('\n'+REPLAY.lines(REPLAY.compare(LOG,(out[m]&&out[m].raw)||[],ctx.BOT_DOORS,names)).join('\n')); }
 for(const m of Object.keys(out).filter(k=>/^(noSkills|skills|market|full)(_c\d+)?$/.test(k)).sort((a,b)=>['noSkills','skills','market','full'].indexOf(a.split('_')[0])-['noSkills','skills','market','full'].indexOf(b.split('_')[0])||a.length-b.length||a.localeCompare(b))){

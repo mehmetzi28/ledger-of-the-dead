@@ -233,3 +233,34 @@ move.
   styled through their parents.
 - Tests: `tests/groups/98-ui-shape.js` (5: homes and two clicks, closed pages and old links, keys, the glossary, heavy
   pages); `tools/mobile-check.js` walks every page at 360 px. 1205 in all. The bots match R39 exactly (4 bots, seed 7700: the same report line for line).
+
+## As built, PR B
+
+- **The town plan** (`TOWN_PLAN`, `townPlanHTML`, `tpBadge`, `tpLabel` in ui-town.js): the Buildings page draws the
+  twelve buildings, the market square, the Pit's ring and the crypt stair on the section 3.1 layout, each building's own
+  painted outline (`VB_SHAPE`) sized by its level, an outline at level 0; smoke for the building the siege burnt, grey for
+  unpaid upkeep; dots for apprentices, the Reserve and the ally; a gold dot for something to do (you can build, a ripe
+  body in the garden, a ready commission, the Pit's bout, a crypt raid tonight or tomorrow). Each place is
+  `role="button"` with a label ("Crypt, level 2, a raid comes tomorrow"); Enter or Space on any such drawn button runs
+  it (ui-input.js). The card sits beside the plan (not a side sheet). Under 600 px the village strip stands in for the
+  plan, and "Show the buildings as a strip" keeps the strip everywhere (`VIEW.tmap`, remembered). Not built: closed
+  buildings are not drawn (no spoilers), and the plan is SVG, not a canvas, so it can carry the buttons.
+- **The Codex by question** (`CX_PATHS`, `cxAskHTML`, `cxPathStrip` in ui-codex.js): "Questions" is the Codex's first
+  page and its front page; eight questions, each a path of 3 to 7 existing pages with what to read on each. A page on the
+  path you follow shows "2 of 7" and a link to the next. The paths point at pages, not anchors inside them; R41's
+  playtest can say which need finer steps. Codex search skips the questions page.
+- **The bug hunt** (`tools/hunt.js`): builds, loads `tests/fixtures/saves/day26.json` and `day101.json` (the full bot's
+  saves, `"saveAt"` in `run-balance.js`), presses random buttons (never the ones that wipe, swap or download the save,
+  nor the language switch) at 1280 and 390 px in English and Turkish, and reports "undefined", "NaN", "[object", console
+  errors and English left in Turkish mode (a common English word once names and capitalised phrases are taken out),
+  each once with the ten presses before it and a screenshot. `--clicks`, `--saves`, `--widths`, `--langs`, `--shots no`.
+- **What the first hunts found**: one bug, the Board's apprentice line read "1 undefined" for R34's crypt, Pit and
+  expedition tasks (fixed, with a test), and its link went to the old Town tab. No console errors and no NaN. The rest
+  was Turkish: the secret masters' hints, order cries, reforge and vault lines, the bestiary's study line and others
+  were added; R39's Turkish patterns never matched (they expected the final period, which the lookup strips) and PR A's
+  new keys with a colon didn't either (fixed); PR A's "sayfasi" forms broke vowel harmony (now "sayfası", "sayfasında").
+  What is still English in Turkish mode is listed in the PR; most are built sentences (event outcomes, gate lore lines,
+  title rewards, the Pit's turn log).
+- Tests: 98-ui-shape gains the town plan (every place by click and by Enter, damage and upkeep marks, the strip and list
+  views), the Codex by question (every step a real page, the strip, bad steps ignored) and the hunt's Board fix; 1208 in
+  all. `tools/mobile-check.js` passes at 360 px.
