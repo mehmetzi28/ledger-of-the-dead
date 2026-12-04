@@ -93,6 +93,12 @@ there when it is the gate it would pick anyway. Each bot is paid for 7 sigils (2
 dives, reaches 2.9 Tower milestones, pays 4.6-4.9 par villages and gets the Hunger's news once (in the measuring runs).
 Apprentice climbs counted 0: the bot's apprentices farm and study.
 
+**R46, the dead remember (#80)**, against main after #79 (full; seeds 7700/9100, and 7700 with `"off":["dead"]`).
+Clears 89%/88%, Tower 81.6/81.6, sieges held 80%/78% (off: 88%, 81.7, 79%): within noise. Each bot banks 0.6-0.9 spirits
+of its own fallen Elders, its falls give 25 kinds' worth of study and 0.7-0.9 boss moves learned, and the death
+milestones carve 2 headstones. The bot lays no ancestor to rest (it has no policy for the Memorial; R41 can add one).
+The save is 65 KB at day 100, of which the falls' journals are 7 KB after the 40-line trim.
+
 **The global balance pass (R31, 2026-12-03)**: the current numbers. Baseline before it, with every round R1-R30 in:
 - market: 95/95% clears (E 91, D 96, C 96, B 96-97, A 90-93, S 96-97), Tower 81.5-83.4, Rift 20-21.
 - full: 93/93% (E 86-87, D 87-88, C 90-91, B 87-88, A 87-88, S 97-98), Tower 87.

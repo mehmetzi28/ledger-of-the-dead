@@ -96,3 +96,21 @@ key). The loaders default and trim.
 - [ ] A fallen Elder leaves a spirit you can carry or lay to rest.
 - [ ] Dying to a move teaches the bestiary and research.
 - [ ] The Ledger of the Dead page shows every memory of a kind in one row.
+
+## As built (#80)
+
+- `game-dead.js` holds every rule. The state is `S.dm` (`bm` the boss moves already learned, `cd` the Choir's day, `ms` the
+  last death milestone) plus two marks on a Memorial entry: `sp` (it left its own spirit) and `lr` (laid to rest).
+  `DEAD_ON` is the bots' switch (`"off":["dead"]`).
+- Ancestor spirits are spirits of the minion's kind and gate (`S.spirits["Kind|gate"]`), so they socket, spell and rub like
+  any other spirit. They are not a new `m:` key type with their own echo. Laying to rest spends one spirit of that kind.
+- A fall: the killing kind gets `DM_STUDY` (15) kills of study through `studyFoe` (so a boss is not studied this way). The
+  first fall to each boss move pays 2 RP. A fall where minions were lost is a Choir deed (5) once a day. Falls 10, 25 and
+  50 carve the oldest bare headstone. New journals keep their last 40 lines (`rec.cut` counts the rest), and loading trims
+  old ones the same way.
+- The Ledger of the Dead is the last section of the Memorial, since R40's Ledger home is not built yet: one row per kind.
+- **Not built**: the lantern bonus for a socketed ancestor, the garden plot beside a headstone, the Pit echo, the Board's
+  "beat the room that killed you" contract, the "one to watch" on the defeat screen, and mausoleum spirits.
+- Also in this PR: raid orders keep their key order through a save. The loader used to move a banner ahead of the target,
+  and the fuzz found it.
+- Tests: `tests/groups/98-dead-remember.js` (6).

@@ -5530,3 +5530,20 @@ TR_RX.unshift([/^The Rift leaks: a fold door opens in the (.+?) until day (\d+)\
  [/^(.+?) hears of the clean work: \+(\d+) standing\.?$/,"$1 temiz işi duyuyor: +$2 itibar."],
  [/^You draw a line through (.+?)\. The name is gone from the Ledger, and the Memorial writes it down as Unwritten\. The Hunger will call one echo fewer(?:, and every minion of yours carries (.+?) against it)?\.?$/,"$1 adının üstünü çiziyorsun. Ad Defterden silindi ve Anıt onu Yazılmamış olarak kaydediyor. Hunger bir yankı eksik çağıracak"],
  [/^Hell Tower floor (\d+) \((\d+) climbed by apprentices\)$/,"Cehennem Kulesi $1. kat (çıraklar $2 kat tırmandı)"]);
+// ----- R46: the dead remember (game-dead.js)
+[
+ ["The dead remember","Ölüler hatırlar"],["Your own spirits","Kendi ruhların"],["Laying to rest","Huzura erdirmek"],["A fall teaches","Bir düşüş öğretir"],["The Ledger counts its own","Defter kendininkileri sayar"],
+ ["A minion of Elder or older that falls leaves a spirit of its kind in the Spirit Ledger.","Kadim ya da daha yaşlı bir hizmetkâr düşünce Ruh Defterine kendi türünden bir ruh bırakır."],
+ ["At the Memorial, lay an ancestor to rest with its spirit: a free headstone tier and an ancestor counting double in its line.","Anıt'ta bir atayı ruhuyla huzura erdir: bedava bir mezar taşı kademesi ve soyunda iki sayılan bir ata."],
+ ["Corruption -2.","Yozlaşma -2."],
+ ["The kind that dealt the blow gains 15 kills' worth of study.","Darbeyi vuran tür 15 öldürmelik inceleme kazanır."],
+ ["The first fall to each boss move pays 2 research points.","Her patron hamlesine ilk düşüş 2 araştırma puanı öder."],
+ ["A fall shared with a minion is a deed for the Choir, once a day.","Bir hizmetkârla paylaşılan düşüş, günde bir kez Koro için bir iş sayılır."],
+ ["At 10, 25 and 50 falls, the oldest name with no headstone gets one.","10, 25 ve 50 düşüşte mezar taşı olmayan en eski ada bir taş dikilir."],
+ ["Lay to rest","Huzura erdir"],["Laid to rest","Huzura erdi"],["Left a spirit of its own","Kendi ruhunu bıraktı"],["The Ledger of the Dead, by kind","Ölülerin Defteri, türe göre"],
+ ["Line 3","Soy 3"],["Names 3","Adlar 3"],["Headstone tiers 3","Mezar taşı kademeleri 3"],["Spirits 3","Ruhlar 3"],["Your falls to it 3","Ona düşüşlerin 3"],["Studied 3/25","İncelendi 3/25"],
+ ["No spirit of its own.","Kendi ruhu yok."],["Already laid to rest.","Zaten huzura erdi."],["In town only.","Yalnızca kasabada."],["Its spirit is no longer in the Spirit Ledger.","Ruhu artık Ruh Defterinde değil."],
+ ["You know how it ends now: +2 research points.","Artık nasıl bittiğini biliyorsun: +2 araştırma puanı."],["an ancestor laid to rest","huzura eren bir ata"],["a fall","bir düşüş"]
+].forEach(([k,v])=>TR_DICT.set(k.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,''),v.replace(/\d+(?:[.,]\d+)?/g,'#').replace(/^[\s·.,:;+\-−–]+|[\s·.,:;!?\-–]+$/g,'')));
+TR_RX.unshift([/^(.+?) is laid to rest\. Its line remembers it twice\.?$/,"$1 huzura erdi. Soyu onu iki kez hatırlıyor."],
+ [/^The Ledger counts its own: (\d+) falls\. A headstone is carved over (.+?)\.?$/,"Defter kendininkileri sayar: $1 düşüş. $2 için bir mezar taşı oyuldu."]);

@@ -240,6 +240,14 @@ on every step for the week, and doubles an apprentice's study of the week's Tria
 name goes into the Memorial as Unwritten (with a headstone) and its line gains a double ancestor; the Hunger beaten
 gives every village +10 and the next siege a tier lower, once a cycle; the full Scribe's Regalia makes study pay +2.
 
+**The dead remember** (R46, `game-dead.js`, `S.dm`): a minion of Elder or older that falls leaves a spirit of its kind
+in the Spirit Ledger (its headstone is marked `sp`). At the Memorial that spirit can lay it to rest: a free headstone tier,
+an ancestor counting double in its line, corruption -2 (`lr`, once). A fall teaches: the kind that dealt the blow gains
+15 kills' worth of study, the first fall to each boss move pays 2 research points (`S.dm.bm`), and a fall shared with a
+minion is a Choir deed once a day. At 10, 25 and 50 falls the oldest bare name gets a headstone. Fall journals keep their
+last 40 lines. The Memorial ends with the Ledger of the Dead: one row per kind with its line, names, headstone tiers,
+banked spirits, your falls to it and its study.
+
 **Titles** (`game-player.js`: `TITLES`). 148 titles, earned once and kept through New Game+. The worn title gives a
 small bonus scaled by rarity (Common to Unique; Epic and up hidden until earned). Every 10 titles add 1% gold from kills
 (max 10%).

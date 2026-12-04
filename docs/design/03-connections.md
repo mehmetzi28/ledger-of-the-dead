@@ -386,7 +386,10 @@ R32-R41 close some of them. The rest cluster around five systems that touch almo
   the gates, lets deep dives and par Trials move village standing, pays research for sigils and the Regalia, lets Tower
   milestones pay upkeep and apprentices' climbs count toward the abbey's key, and writes the crossed-out name as Unwritten.
 - **G55. The dead are remembered five times, separately.** Spirits are only foes', the Memorial, bloodlines, the fall
-  journals and the death ledger never read each other, and the journals are a third of the save. R46.
+  journals and the death ledger never read each other, and the journals are a third of the save. R46. **Closed** by R46
+  (#80): `game-dead.js` gives a fallen Elder a spirit of its kind, lets the Memorial lay it to rest into a headstone and a
+  double ancestor, makes a fall teach the bestiary, research and the Choir, carves headstones at death milestones, trims
+  the journals to 40 lines, and shows every memory of a kind in one row on the Memorial.
 
 The phase target adds: **every pair that makes sense touches**. A pair that stays at zero gets a reason in this table
 (for example, the collection and the Pit: titles already count Pit wins through `T_()`).
