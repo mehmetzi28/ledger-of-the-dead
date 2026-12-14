@@ -32,7 +32,7 @@ const str=s=>JSON.stringify(s).replace(/[\u2028\u2029]/g,c=>c==='\u2028'?'\\u202
 // ------------------------------------------------------------------ the symbol table: every top-level name, by file
 const SHARED=new Map();   // name -> {file, cls, kind:'func'|'var'}: the page's globals
 // inside.js's names are its own (one closure): they win inside inside.js, and no other file sees them
-let CUR=null;
+let CUR=null, PROF=false;
 const GLOBALS={get:n=>CUR&&CUR.own&&CUR.own.has(n)?CUR.own.get(n):SHARED.get(n), has:n=>!!(CUR&&CUR.own&&CUR.own.has(n))||SHARED.has(n)};
 const PARSED=[];
 for(const F of FILES){
@@ -189,7 +189,14 @@ function translateFile(F){
     const fake={type:'FunctionExpression',params:[],body:{type:'BlockStatement',body:topStmts},start:0,end:F.code.length};
     emitFunction(ctxBase,'_top',fake,0,true);
   }
-  for(const fn of funcs){ const g=GLOBALS.get(fn.name); emitFunction(ctxBase,gdName(fn.name)+(g&&g.reassigned&&g.node===fn.node?'__f':''),fn.node,0,false); }
+  for(const fn of funcs){ const g=GLOBALS.get(fn.name); const nm=gdName(fn.name)+(g&&g.reassigned&&g.node===fn.node?'__f':'');
+    if(PROF){   // JS2GD_PROF=1: every function timed (J.prof_in/out), for finding where the time goes
+      const np=fn.node.params.filter(p=>p.type!=='RestElement').length+(fn.node.params.some(p=>p.type==='RestElement')||usesArguments(fn.node)?8:0);
+      const ps=[...Array(np)].map((_,i)=>'p'+i);
+      W.line(0,'static func '+nm+'('+ps.map(p=>p+' = null').join(', ')+'):'); W.line(1,'J.prof_in('+str(F.f+':'+fn.name)+')');
+      W.line(1,'var r = '+nm+'__p('+ps.join(', ')+')'); W.line(1,'J.prof_out()'); W.line(1,'return r'); W.line(0,'');
+      emitFunction(ctxBase,nm+'__p',fn.node,0,false);
+    } else emitFunction(ctxBase,nm,fn.node,0,false); }
   return W.lines.join('\n')+'\n';
 }
 
@@ -818,6 +825,7 @@ function assign(E,n,want){
 
 // ------------------------------------------------------------------ run
 const only=process.argv.slice(2);
+PROF=!!process.env.JS2GD_PROF;
 fs.mkdirSync(OUT,{recursive:true});
 let n=0;
 for(const F of PARSED){

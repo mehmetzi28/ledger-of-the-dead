@@ -1783,3 +1783,28 @@ static func _from_json(v) -> Variant:   # Godot's JSON reads whole numbers as fl
 				if typeof(x) == TYPE_ARRAY or typeof(x) == TYPE_DICTIONARY: v[k] = _from_json(x)
 		TYPE_INT: return float(v)
 	return v
+
+# ------------------------------------------------------------------ a profiler for the generated code (JS2GD_PROF=1)
+static var _pst := []
+static var prof := {}
+static func prof_in(name: String) -> void:
+	_pst.append([name, Time.get_ticks_usec(), 0])
+static func prof_out() -> void:
+	var e = _pst.pop_back()
+	var dt: int = Time.get_ticks_usec() - e[1]
+	var r = prof.get(e[0])
+	if r == null:
+		r = [0, 0, 0]
+		prof[e[0]] = r
+	r[0] += 1
+	r[1] += dt - e[2]
+	var nested := false
+	for x in _pst:
+		if x[0] == e[0]: nested = true
+	if not nested: r[2] += dt
+	if not _pst.is_empty(): _pst.back()[2] += dt
+static func prof_dump(top: int = 40) -> void:
+	var ks := prof.keys()
+	ks.sort_custom(func(a, b): return prof[a][1] > prof[b][1])
+	printerr("self ms / total ms / calls")
+	for k in ks.slice(0, top): printerr("%8.1f %8.1f %8d  %s" % [prof[k][1] / 1000.0, prof[k][2] / 1000.0, prof[k][0], k])

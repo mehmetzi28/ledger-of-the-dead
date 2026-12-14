@@ -98,7 +98,8 @@ static func _top():
 			for p in J.iter(parts):
 				spec = J.add(spec, (((10000.0 if J.t(J.g(p, "id")) else 0.0) + (((J.length_(J.g(p, "cls")) + J.length_(J.g(p, "at"))) + J.length_(J.g(p, "not"))) * 100.0)) + (1.0 if J.t(J.g(p, "tag")) else 0.0)))
 				pass
-			return {"parts": parts, "spec": spec}
+			var need_ = J.mc_filter(J.mc_map(J.mc_slice(parts, 1.0), ckey), J.builtin("Boolean"))
+			return {"parts": parts, "spec": spec, "need": need_}
 		sel[0] = _fn6
 		var _fn8 = func(head = null, body = null):
 			var decl = []
@@ -599,6 +600,28 @@ static func blocks(html = null):
 	J.fcall(flush, [])
 	return out
 
+static func ckey(c = null):
+	return (("#" + J.s(J.g(c, "id"))) if J.t(J.g(c, "id")) else (("." + J.s(J.gi(J.g(c, "cls"), 0.0))) if J.t(J.length_(J.g(c, "cls"))) else (J.g(c, "tag") if J.t(J.g(c, "tag")) else null)))
+
+static func ancKeys(el = null):
+	if J.t(J.g(el, "ak")):
+		return J.g(el, "ak")
+		pass
+	var a = {}
+	var P_ = J.g(el, "up")
+	if J.t(P_):
+		J.call_static("Object", "assign", [a, ancKeys(P_)])
+		J.si(a, J.g(P_, "tag"), 1.0)
+		for c in J.iter(J.g(P_, "cls")):
+			J.si(a, ("." + J.s(c)), 1.0)
+			pass
+		if J.t(J.g(J.g(P_, "at"), "id")):
+			J.si(a, ("#" + J.s(J.g(J.g(P_, "at"), "id"))), 1.0)
+			pass
+		pass
+	J.sk(el, "ak", a)
+	return a
+
 static func cmatch(c = null, el = null):
 	if (J.t(J.g(c, "tag")) and (not J.eq(J.g(c, "tag"), J.g(el, "tag")))):
 		return false
@@ -798,11 +821,19 @@ static func styleOf(el = null, P_ = null):
 		return J.mc_get(STY_MEMO, sig)
 		pass
 	var hits = []
+	var ak = ancKeys(el)
 	var _f5 = func(k_2 = null):
 		var L_ = J.mc_get(J.g(CSSX, "idx"), k_2)
 		if J.t(L_):
 			for r in J.iter(L_):
-				if J.t(smatch(J.g(r, "parts"), 0.0, el)):
+				var ok = true
+				for x in J.iter(J.g(r, "need")):
+					if not J.t(J.gi(ak, x)):
+						ok = false
+						break
+						pass
+					pass
+				if (J.t(ok) and J.t(smatch(J.g(r, "parts"), 0.0, el))):
 					J.mc_push(hits, r)
 					pass
 				pass
@@ -835,12 +866,12 @@ static func styleOf(el = null, P_ = null):
 			pass
 		pass
 	if J.t(J.g(J.g(el, "at"), "style")):
-		for x in J.iter(splitDecl(J.g(J.g(el, "at"), "style"))):
-			var i = J.mc_indexOf(x, ":")
+		for x_1 in J.iter(splitDecl(J.g(J.g(el, "at"), "style"))):
+			var i = J.mc_indexOf(x_1, ":")
 			if J.gt(i, 0.0):
-				var p_1 = J.mc_toLowerCase(J.mc_trim(J.mc_slice(x, 0.0, i)))
+				var p_1 = J.mc_toLowerCase(J.mc_trim(J.mc_slice(x_1, 0.0, i)))
 				if not J.t(J.gi(d, ("!" + J.s(p_1)))):
-					J.si(d, p_1, J.mc_trim(J.mc_slice(x, J.add(i, 1.0))))
+					J.si(d, p_1, J.mc_trim(J.mc_slice(x_1, J.add(i, 1.0))))
 					pass
 				pass
 			pass
@@ -935,9 +966,9 @@ static func styleOf(el = null, P_ = null):
 		pass
 	var c_1 = J.fcall(g, ["color"])
 	if J.t(c_1):
-		var x_1 = (J.g(P_, "color") if J.mc_test(J.re("^currentcolor$", "i"), J.mc_trim(c_1)) else colr(J.mc_replace(c_1, J.re("currentcolor", "gi"), J.g(P_, "color"))))
-		if J.t(x_1):
-			J.sk(s, "color", x_1)
+		var x_2 = (J.g(P_, "color") if J.mc_test(J.re("^currentcolor$", "i"), J.mc_trim(c_1)) else colr(J.mc_replace(c_1, J.re("currentcolor", "gi"), J.g(P_, "color"))))
+		if J.t(x_2):
+			J.sk(s, "color", x_2)
 			pass
 		pass
 	var op = J.fcall(g, ["opacity"])
@@ -1004,8 +1035,8 @@ static func styleOf(el = null, P_ = null):
 	if (J.t(bcc) and J.t(colr(bcc))):
 		bc[0] = colr(bcc)
 		pass
-	var _f25 = func(x_2 = null):
-		return x_2
+	var _f25 = func(x_3 = null):
+		return x_3
 	if (J.t(bc[0]) and J.mc_some(bw, _f25)):
 		J.sk(s, "bd", bc[0])
 		J.sk(s, "bw", bw)
@@ -1023,8 +1054,8 @@ static func styleOf(el = null, P_ = null):
 		pass
 	var pad = J.fcall(g, ["padding"])
 	if J.t(pad):
-		var _f26 = func(x_3 = null):
-			var m_3 = J.mc_match(x_3, J.re("^([\\d.]+)(px|em)$", ""))
+		var _f26 = func(x_4 = null):
+			var m_3 = J.mc_match(x_4, J.re("^([\\d.]+)(px|em)$", ""))
 			return (((J.n(J.gi(m_3, 1.0)) * J.n(J.g(s, "fz"))) if J.eq(J.gi(m_3, 2.0), "em") else J.n(J.gi(m_3, 1.0))) if J.t(m_3) else 0.0)
 		var L__1 = J.mc_map(J.mc_split(pad, J.re("\\s+", "")), _f26)
 		J.sk(s, "pad", J.mc_map([(J.gi(L__1, 0.0) if J.t(J.gi(L__1, 0.0)) else 0.0), (J.gi(L__1, 1.0) if (J.gi(L__1, 1.0) != null) else (J.gi(L__1, 0.0) if J.t(J.gi(L__1, 0.0)) else 0.0)), (J.gi(L__1, 2.0) if (J.gi(L__1, 2.0) != null) else (J.gi(L__1, 0.0) if J.t(J.gi(L__1, 0.0)) else 0.0)), (J.gi(L__1, 3.0) if (J.gi(L__1, 3.0) != null) else (J.gi(L__1, 1.0) if (J.gi(L__1, 1.0) != null) else (J.gi(L__1, 0.0) if J.t(J.gi(L__1, 0.0)) else 0.0)))], J.g(J.builtin("Math"), "round")))

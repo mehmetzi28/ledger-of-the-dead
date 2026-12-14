@@ -72,6 +72,17 @@ have, a fighter stands that the rules say is down, or the fight does not end. CI
 `--gate=N`, `--do=a:k;a:k` (press the page's own buttons instead of entering a gate: `tower:1`, `rift:1`,
 `rest;siegego`; CI runs all three on the day 101 save), `--save=PATH`, and `--shot=PATH --at=battle|raise|town` for a screenshot (needs a display, not `--headless`).
 
+## The rules in GDScript (phase 7)
+
+`godot/game/` holds the whole game's JavaScript translated to GDScript by `node godot/port/js2gd.js` (generated: fix the
+translator, never the files; `j.gd` is the hand-written runtime). `godot/port/host.gd` answers the bridge's commands from
+it, and `compare.js` checks it against Node:
+
+    node godot/port/js2gd.js     # after any change to src/*.js or inside.js; then godot --headless --path godot --import
+    node godot/bridge/compare.js godot --headless --path godot -s res://port/host.gd
+
+The client does not use it yet (it is about 30 times slower than Node for now). See docs/design/07-godot.md.
+
 ## What works and what does not yet
 
 Works: loading any save (browser code or file, the bot's saves, a new game); every fight action the web game offers

@@ -17,7 +17,7 @@ JavaScript rules (as below), so the game stays playable at every step.
 
 | Part | Today | After the port |
 |---|---|---|
-| Rules (every system in 02-systems) | `src/game-*.js`, run inside the build as a QuickJS program (`godot/bridge/pack.js`), unpacked once to the player's data folder | `godot/rules/*.gd`, one script per system, the same names as the `game-*.js` files they replace; a `Rules` autoload answers the same commands the bridge does (`press`, `state`, `load_json`, `export`...), so the client above it does not change |
+| Rules (every system in 02-systems) | `src/game-*.js`, run inside the build as a QuickJS program (`godot/bridge/pack.js`), unpacked once to the player's data folder; translated to `godot/game/*.gd` by `godot/port/js2gd.js` and checked (R47) | `godot/game/*.gd`, one script per file it came from, then cleaned by hand (R54); a `Rules` autoload answers the same commands the bridge does (`press`, `state`, `load_json`, `export`...), so the client above it does not change |
 | Data tables (`DUNGEONS`, `ITEM`, kits, `MAT`, `VALLEY_NODES`, `TOWN_PLAN`...) | `src/game-data.js` and the other `game-*.js` | `godot/data/*.json`, dumped once from the JavaScript by a tool and owned by Godot from then on |
 | Pages (town tabs, raising, events, doors, the fall, sieges, the Codex) | `src/ui-*.js` (HTML) and `src/style.css`, read by the bridge into a layout tree that `godot/scripts/page.gd` draws | GDScript page builders that write the same layout tree directly (`page.gd` already draws it), so the look stays |
 | Places and fights | `godot/scripts/` (`arena.gd`, `world.gd`, `figure.gd`, `model.gd`) | unchanged |
@@ -45,6 +45,34 @@ bots. So every stage is checked against the JavaScript rules:
    program are removed, and `src/` stays in git history only. Until then, no new feature work: rule changes land in
    both, or wait.
 
+## What R47 found: translate first, then make it fast and clean
+
+Porting ~11,000 lines by hand, system by system, would leave the game half in each language for months. R47 instead
+wrote a translator, and the whole game runs in GDScript today:
+
+- `godot/port/js2gd.js` (with acorn, vendored) reads `src/*.js` in the build's order and `godot/bridge/inside.js`, and
+  writes `godot/game/<file>.gd`, one class per file (`L_GameData`, `L_GameFights`...): top-level names become static
+  vars and static funcs, closures become lambdas (a captured variable that changes goes in a one-element box), lazy
+  `&&` / `||` / `?:` stay lazy. `godot/game/page_css.gd` carries `src/style.css` and `rules_order.gd` runs the files' top
+  levels in the page's order. **The generated files are not edited by hand**: fix the translator and run it again. CI
+  fails if `godot/game` is stale.
+- `godot/game/j.gd` (class `J`, hand-written) gives the generated code JavaScript's meaning: truthiness, `+` on
+  strings, `===` across types, numbers printed as JavaScript prints them, object keys in JavaScript's order, the
+  array and string methods (a stable sort with a comparator), regexes through PCRE2 with `$1` and function replacers,
+  Set and Map, JSON as JavaScript writes it, `toFixed` and `toLocaleString` as the QuickJS host does, the seeded dice,
+  and the same small fake browser the Node tests use (`localStorage`, `document`, `window`).
+- `godot/port/host.gd` answers the bridge's line protocol from the GDScript rules, so `compare.js` checks it exactly as
+  it checks the QuickJS program: `node godot/bridge/compare.js godot --headless --path godot -s res://port/host.gd`.
+  Every answer is the whole state and page tree, so a difference anywhere shows.
+- Two dev tools: `JS2GD_PROF=1 node godot/port/js2gd.js` times every function (then `LOTD_PROF=1` on the host prints
+  the table), and `godot/port/split.gd` times a command's rules apart from its pages.
+- Not modelled: exceptions (a `throw` logs and returns; `try` runs its block). The checks pass because the rules only
+  throw on bad input; the in-engine round (R49) revisits this with the fuzz scripts.
+
+**Speed is the open problem.** The generated code plays exactly right but about 30 times slower than Node: 0.2 to 0.6 s
+of rules and 0.2 to 0.9 s of page layout per press (the pages are still HTML laid out by the CSS reader). R48 makes it
+fast before R49 moves it inside the engine; until then the client keeps the JavaScript rules program.
+
 ## Rules for work from now on
 
 - **Godot is the target.** A round is done when it plays right in the Godot client: check its pages and places with the
@@ -55,8 +83,8 @@ bots. So every stage is checked against the JavaScript rules:
 - **Builds stay local.** `node godot/bridge/export.js` writes to `build/` (ignored by git), one file per platform with
   nothing beside it. Never upload a build, attach it to a release, or host it.
 - **CI** checks every push: the Node tests and fuzzer, the Godot smoke tests (a fight, the Tower, the Rift, a siege, all
-  pages in English and Turkish), the packed rules against Node (on Linux and on a Windows runner), and, from R47 on, the
-  diff tool for every system ported so far.
+  pages in English and Turkish), the packed rules against Node (on Linux and on a Windows runner), and, from R47 on, that
+  `godot/game` is fresh from the JavaScript and answers every check exactly as Node does.
 
 ## Not doing (engine)
 

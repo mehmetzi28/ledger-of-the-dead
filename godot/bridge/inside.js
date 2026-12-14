@@ -84,6 +84,8 @@ function blocks(html){
 // descendant and child; a rule with a state (:hover), a pseudo element or a sibling combinator is left out. The media
 // queries are read for a 1280 px wide window.
 const VW=1280;
+// a compound selector's most telling key (#id, .class or tag)
+const ckey=c=>c.id?'#'+c.id:c.cls.length?'.'+c.cls[0]:c.tag||null;
 const CSSX=(()=>{
   const src=String(window.__css||'').replace(/\/\*[\s\S]*?\*\//g,'');
   const vars={}, idx=new Map(); let order=0;
@@ -102,7 +104,8 @@ const CSSX=(()=>{
     const toks=s.replace(/\s*>\s*/g,' > ').split(/\s+/), parts=[]; let comb=null;
     for(let i=toks.length-1;i>=0;i--){ if(toks[i]==='>'){ comb='>'; continue; } const c=comp(toks[i]); if(!c) return null; if(parts.length) parts[parts.length-1].comb=comb||' '; parts.push(c); comb=null; }
     let spec=0; for(const p of parts) spec+=(p.id?10000:0)+(p.cls.length+p.at.length+p.not.length)*100+(p.tag?1:0);
-    return {parts,spec}; }
+    const need=parts.slice(1).map(ckey).filter(Boolean);   // what some ancestor must have: a quick no before smatch
+    return {parts,spec,need}; }
   function addRule(head,body){
     const decl=[]; for(const d of splitTop(body,';')){ const i=d.indexOf(':'); if(i<0) continue; const p=d.slice(0,i).trim().toLowerCase(); let v=d.slice(i+1).trim();
       if(!KEEP.test(p)) continue; const imp=/!important\s*$/.test(v); v=v.replace(/\s*!important\s*$/,''); decl.push([p,v,imp]); }
@@ -120,6 +123,8 @@ const CSSX=(()=>{
     i=j; } })(src);
   return {vars,idx};
 })();
+// the keys (#id, .class, tag) on an element's ancestors, worked out once per element
+const ancKeys=el=>{ if(el.ak) return el.ak; const a={}, P=el.up; if(P){ Object.assign(a,ancKeys(P)); a[P.tag]=1; for(const c of P.cls) a['.'+c]=1; if(P.at.id) a['#'+P.at.id]=1; } return el.ak=a; };
 const cmatch=(c,el)=>{ if(c.tag&&c.tag!==el.tag) return false; if(c.id&&el.at.id!==c.id) return false;
   for(const k of c.cls) if(!el.cls.includes(k)) return false;
   for(const [n,op,v] of c.at){ const x=el.at[n]; if(x==null) return false; if(op==='='&&x!==v) return false; if(op==='^='&&!x.startsWith(v)) return false; if(op==='*='&&!x.includes(v)) return false; if(op==='~='&&!x.split(/\s+/).includes(v)) return false; if(op==='$='&&!x.endsWith(v)) return false; }
@@ -158,7 +163,7 @@ const STY_MEMO=new Map();
 function styleOf(el,P){
   const sig=P.key+'>'+el.tag+'.'+el.cls.join('.')+'['+Object.keys(el.at).filter(k=>k!=='class'&&k!=='data-k'&&k!=='title'&&k!=='data-h'&&k!=='aria-label').map(k=>k+'='+el.at[k]).join(',')+']';
   if(STY_MEMO.has(sig)) return STY_MEMO.get(sig);
-  const hits=[]; const look=k=>{ const L=CSSX.idx.get(k); if(L) for(const r of L) if(smatch(r.parts,0,el)) hits.push(r); };
+  const hits=[], ak=ancKeys(el); const look=k=>{ const L=CSSX.idx.get(k); if(L) for(const r of L){ let ok=true; for(const x of r.need) if(!ak[x]){ ok=false; break; } if(ok&&smatch(r.parts,0,el)) hits.push(r); } };
   for(const c of el.cls) look('.'+c); look(el.tag); look('*');
   const seen=new Set(), H=hits.filter(r=>!seen.has(r)&&seen.add(r)).sort((a,b)=>a.spec-b.spec||a.order-b.order);
   const d={}; for(const r of H) for(const [p,v,imp] of r.decl) if(imp||!d['!'+p]){ d[p]=v; if(imp) d['!'+p]=1; }
