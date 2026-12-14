@@ -285,6 +285,58 @@ func _para(txt: String, c := DIM) -> Label:
 	return l
 
 
+# ---------- the page's painted icons: items in their tier's colour, creatures in their own
+const TIER_COL := [Color("b4ab9d"), Color("7fd35a"), Color("5fa8f0"), Color("b684ec"), Color("f2902e"), Color("f6e8b4")]   # the web game's --t0..--t5
+var _pics := {}   # icon id -> Texture2D (null if it would not load)
+
+
+func _fetch_pics(blocks: Array) -> void:
+	var want: Array = []
+	for b in blocks:
+		if b.has("icon") and not _pics.has(str(b.icon.k)) and not want.has(str(b.icon.k)):
+			want.append(str(b.icon.k))
+	if want.is_empty():
+		return
+	var r := Bridge.call_cmd({"cmd": "svgs", "ids": want})
+	var svgs: Array = r.data.svg if r.get("ok", false) else []
+	for i in want.size():
+		var tex: Texture2D = null
+		if i < svgs.size() and str(svgs[i]) != "":
+			var img := Image.new()
+			if img.load_svg_from_string(str(svgs[i]), 1.25) == Error.OK:
+				img.generate_mipmaps()
+				tex = ImageTexture.create_from_image(img)
+		_pics[want[i]] = tex
+
+
+func _pic(ic: Dictionary) -> Texture2D:
+	return _pics.get(str(ic.get("k", "")))
+
+
+func _tier_col(ic: Dictionary) -> Color:
+	var t := str(ic.get("tier", ""))
+	return TIER_COL[int(t)] if t.is_valid_int() and int(t) < TIER_COL.size() else Color()
+
+
+func _pic_frame(ic: Dictionary, px: int) -> Control:
+	var frame := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.05, 0.04, 0.035, 0.85)
+	var tc := _tier_col(ic)
+	sb.border_color = tc.darkened(0.15) if tc != Color() else Color("3a342c")
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(3)
+	sb.set_content_margin_all(2)
+	frame.add_theme_stylebox_override("panel", sb)
+	var tr := TextureRect.new()
+	tr.texture = _pic(ic)
+	tr.custom_minimum_size = Vector2(px, px)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	frame.add_child(tr)
+	return frame
+
+
 func _clear_sheet() -> void:
 	for c in _sheet_box.get_children():
 		c.queue_free()
@@ -638,6 +690,7 @@ func _clear(box: Node) -> void:
 ## Draws a page the web game wrote, from the bridge's blocks: headings, text, rows of buttons, choices and bars.
 ## Any screen without its own Godot scene is still fully playable this way.
 func _render_blocks(box: VBoxContainer, blocks: Array) -> void:
+	_fetch_pics(blocks)
 	var flow: HFlowContainer = null
 	for b in blocks:
 		var t := str(b.get("t", ""))
@@ -648,11 +701,32 @@ func _render_blocks(box: VBoxContainer, blocks: Array) -> void:
 				var lv := int(b.get("lv", 3))
 				box.add_child(_heading(str(b.text), GOLD, 24 if lv <= 2 else 19))
 			"p":
-				box.add_child(_para(str(b.text), BONE))
+				if b.has("icon") and _pic(b.icon):
+					# an item or a creature with its painting beside it, framed in its tier's colour
+					var row := HBoxContainer.new()
+					row.add_theme_constant_override("separation", 10)
+					row.add_child(_pic_frame(b.icon, 44))
+					var lbl := _para(str(b.text), BONE)
+					lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+					lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+					row.add_child(lbl)
+					box.add_child(row)
+				else:
+					box.add_child(_para(str(b.text), BONE))
 			"btn":
 				if b.a in PAGE_SKIP:
 					continue
 				var btn := _button(str(b.label), func(): _press(str(b.a), b.k), b.on, str(b.get("tip", "")))
+				if b.has("icon") and _pic(b.icon):
+					btn.icon = _pic(b.icon)
+					btn.add_theme_constant_override("icon_max_width", 40 if str(b.label) == "" else 26)
+					if str(b.label) == "":
+						btn.custom_minimum_size = Vector2(54, 54)
+						btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+					var tc := _tier_col(b.icon)
+					if tc != Color():
+						btn.add_theme_color_override("icon_normal_color", Color.WHITE)
+						btn.add_theme_color_override("font_color", tc.lerp(BONE, 0.35))
 				if b.get("sel", false):
 					btn.add_theme_color_override("font_color", GOLD)
 					btn.add_theme_stylebox_override("normal", _sel_box)
@@ -741,6 +815,12 @@ func _auto() -> void:
 		get_tree().quit(0)
 		return
 	if opts.has("shot") and opts.get("at") == "town":
+		# --do first (dawnx closes the morning report), then --tab again so the page is the one asked for
+		for step in str(opts.get("do", "")).split(";", false):
+			var ak := step.split(":", true, 1)
+			await _press(ak[0], ak[1] if ak.size() > 1 and ak[1] != "" else null)
+		if opts.has("tab"):
+			await _press("tab", str(opts.tab))
 		await _shot()
 		return
 	speed = 4.0
@@ -848,6 +928,15 @@ func _auto() -> void:
 		if _sheet_box.get_child_count() < 3:
 			fail.call("the %s page drew nothing" % tab)
 			return
+		if tab in ["gear", "army"]:
+			# the page's painted icons come through: items in their tier's frame, your dead on their buttons
+			var shown := 0
+			for b in blocks:
+				if b.has("icon") and _pic(b.icon) != null:
+					shown += 1
+			if shown == 0:
+				fail.call("the %s page shows no icons" % tab)
+				return
 		var want: String = {"vmap": "valley", "town": "town"}.get(tab, "")
 		if want != "" and (not arena.world.visible or arena.world.scene != want):
 			fail.call("the %s page did not draw the %s in 3D" % [tab, want])
@@ -864,6 +953,11 @@ func _auto() -> void:
 
 
 func _shot() -> void:
+	if opts.has("scroll"):
+		# --scroll=PX: the page scrolled down that far
+		await get_tree().process_frame
+		var sc: ScrollContainer = _sheet_box.get_parent()
+		sc.scroll_vertical = int(opts.scroll)
 	if opts.has("zoom"):
 		# --zoom=SIZE[,X,Z]: a close look (the camera's height in world units, centred on X, Z), with the panels hidden
 		var z := str(opts.zoom).split(",")

@@ -35,14 +35,16 @@ const SKIP={svg:1,style:1,script:1,kbd:1,template:1,noscript:1,canvas:1};
 const BLOCK={div:1,p:1,section:1,li:1,ul:1,ol:1,header:1,footer:1,nav:1,table:1,tr:1,details:1,summary:1,article:1,aside:1,h1:1,h2:1,h3:1,h4:1,h5:1,dl:1,dt:1,dd:1,label:1,fieldset:1,figure:1,blockquote:1};
 const tx=s=>{ s=plain(s); return VIEW.lang==='tr'&&/[A-Za-z]/.test(s)?trText(s):s; };
 function blocks(html){
-  const out=[], stack=[]; let para='', skip=0, ctl=null;   // ctl: the button or select being read
-  const flush=()=>{ const t=para.replace(/\s+/g,' ').trim(); para=''; if(!t) return; const h=stack.find(x=>x.head); out.push(h?{t:'h',text:t,lv:h.head}:{t:'p',text:t}); };
+  html=markIcons(String(html||''));
+  const out=[], stack=[]; let para='', skip=0, ctl=null, pic=null;   // ctl: the button or select being read; pic: an icon waiting for its line
+  const flush=()=>{ const t=para.replace(/\s+/g,' ').trim(); para=''; if(!t) return; const h=stack.find(x=>x.head); const b=h?{t:'h',text:t,lv:h.head}:{t:'p',text:t}; if(pic&&!h){ b.icon=pic; pic=null; } out.push(b); };
   const re=/<!--[\s\S]*?-->|<(\/?)([a-zA-Z0-9]+)([^>]*)>|([^<]+)/g; let m;
   while((m=re.exec(html))){
     if(m[4]!=null){ if(skip) continue; const s=tx(m[4]); if(!s) continue; if(ctl) ctl.text+=' '+s; else para+=(para&&!/\s$/.test(para)?' ':'')+s; continue; }
     if(!m[2]) continue;
     const close=!!m[1], tag=m[2].toLowerCase(), at=m[3]||'';
     if(!close){
+      if(tag==='lotdicon'){ if(!skip){ const ic={k:attr(at,'k'),tier:attr(at,'tier'),rank:attr(at,'rank')}; if(ctl&&ctl.t==='btn') ctl.icon=ctl.icon||ic; else { if(para.trim()) flush(); pic=ic; } } continue; }
       if((tag==='input'||tag==='textarea')&&!skip&&!ctl){ const id=attr(at,'id'), ty=attr(at,'type')||'text';
         if(id&&!/file|hidden|checkbox|radio/.test(ty)&&!/\sreadonly/.test(at)){ flush(); out.push({t:'input',id,value:attr(at,'value')||'',ph:tx(attr(at,'placeholder')||attr(at,'aria-label')||''),max:+(attr(at,'maxlength')||0)}); } }
       if(VOID[tag]||/\/\s*$/.test(at)) { if(tag==='br'&&!ctl) para+=' '; continue; }
@@ -67,7 +69,7 @@ function blocks(html){
       let i=stack.length-1; while(i>=0&&stack[i].tag!==tag) i--; if(i<0) continue;
       while(stack.length>i){ const fr=stack.pop();
         if(fr.skip) skip--;
-        if(fr.ctl&&ctl){ if(ctl.t==='btn'){ ctl.label=ctl.text.replace(/\s+/g,' ').trim()||ctl.tip||ctl.a; delete ctl.text; if(ctl.label) out.push(ctl); } else { delete ctl.text; out.push(ctl); } ctl=null; }
+        if(fr.ctl&&ctl){ if(ctl.t==='btn'){ ctl.label=ctl.text.replace(/\s+/g,' ').trim()||ctl.tip||(ctl.icon||pic?'':ctl.a); delete ctl.text; if(!ctl.icon&&pic){ ctl.icon=pic; pic=null; } if(ctl.label||ctl.icon) out.push(ctl); } else { delete ctl.text; out.push(ctl); } ctl=null; }
         else if(!skip&&(BLOCK[fr.tag]||fr.head)) flush();
       }
       if(ctl&&ctl.t==='sel'&&tag==='option'&&ctl.opts.length){ const o=ctl.opts[ctl.opts.length-1]; o.text=ctl.text.replace(/\s+/g,' ').trim(); ctl.text=''; }
@@ -93,7 +95,12 @@ function mixHex(a,b,t){ const p=h=>{ h=h.replace('#',''); if(h.length===3) h=h.s
 function iconSVG(kind,rank,o){
   const key=kind+'|'+rank+'|'+(o&&o.stage||0)+'|'+(o&&o.boss?1:0);
   if(ICO_MEMO.has(key)) return ICO_MEMO.get(key);
-  const h=ico(kind,rank|0,o||{}), m=h.match(/<svg[^>]*?style="color:([^;"]+)[^"]*"[^>]*>([\s\S]*)<\/svg>/);
+  const svg=cleanIco(ico(kind,rank|0,o||{}));
+  ICO_MEMO.set(key,svg); return svg;
+}
+// any of the page's painted icons (a creature's ico() or an item's iico()) as a standalone SVG
+function cleanIco(h){
+  const m=h.match(/<svg[^>]*?style="color:([^;"]+)[^"]*"[^>]*>([\s\S]*)<\/svg>/);
   if(!m) return '';
   const C=/^#[0-9a-f]{3,6}$/i.test(m[1])?m[1]:'#8a7f70', M=mixHex(C,'#0a0807',.62);
   let body=m[2].replace(/\sfilter="[^"]*"/g,'')
@@ -104,8 +111,27 @@ function iconSVG(kind,rank,o){
         .replace(/\sstyle="([^"]*)"/g,(y,v)=>{ own+=(own?';':'')+v; return ''; });
       const st=[cls,own].filter(Boolean).join(';'); return '<'+tag+at+(st?' style="'+st+'"':'')+sl+'>'; })
     .replace(/\bC\b(?=[;"])/g,C).replace(/\bM\b(?=[;"])/g,M).replace(/currentColor/g,C).replace(/url\(#[^)]*\)/g,'none');
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="'+C+'">'+body+'</svg>';
-  ICO_MEMO.set(key,svg); return svg;
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="'+C+'">'+body+'</svg>';
+}
+// The icons on a page: each painted <span class="ico ..."> becomes a <lotdicon> mark the page reader attaches to the
+// next button or line; the SVG itself is sent once per id (command svgs), so a page with many items stays small.
+const PIC_ID=new Map(), PIC_SVG=[];
+function markIcons(html){
+  let out='', i=0;
+  for(;;){
+    const at=html.indexOf('<span class="ico ',i); if(at<0){ out+=html.slice(i); break; }
+    out+=html.slice(i,at);
+    let d=0, j=at; const re=/<(\/?)span\b[^>]*>/g; re.lastIndex=at; let m;   // the span's balanced end
+    while((m=re.exec(html))){ d+=m[1]?-1:1; if(d===0){ j=re.lastIndex; break; } }
+    if(d!==0){ out+=html.slice(at); break; }
+    const span=html.slice(at,j), cls=(span.match(/^<span class="([^"]*)"/)||[])[1]||'';
+    const svg=cleanIco(span); let id='';
+    if(svg){ if(!PIC_ID.has(svg)){ PIC_ID.set(svg,'i'+PIC_SVG.length); PIC_SVG.push(svg); } id=PIC_ID.get(svg); }
+    const tier=(cls.match(/\bt(\d)\b/)||[])[1], rank=(cls.match(/\br(\d)\b/)||[])[1];
+    out+=id?'<lotdicon k="'+id+'" tier="'+(tier==null?'':tier)+'" rank="'+(rank==null?'':rank)+'">':'';
+    i=j;
+  }
+  return out;
 }
 
 // ---------- the places the client draws in 3D: the valley map and the town plan, read from the same tables as the SVG
@@ -183,6 +209,7 @@ const CMDS={
   export:()=>({save:JSON.stringify(S),code:exportCode()}),
   type:c=>{ const t={id:String(c.id),value:String(c.value==null?'':c.value),tagName:'INPUT',dataset:{}}; for(const f of (window.__listeners.input||[])) f({target:t}); return {}; },   // a text field, as the page's input listener reads it
   icons:c=>({svg:(c.list||[]).map(x=>iconSVG(String(x.kind),x.rank|0,{boss:!!x.boss,elite:!!x.elite,stage:x.stage|0,role:x.role}))}),
+  svgs:c=>({svg:(c.ids||[]).map(id=>PIC_SVG[+String(id).slice(1)]||'')}),   // the icons a page named, by id
   tr:c=>({out:(c.s||[]).map(x=>tx(String(x)))}),   // the client's own words, through the same tables
   lang:c=>{ VIEW.lang=c.v==='tr'?'tr':'en'; saveView(); return {}; },
   press:c=>{ const f=ACTIONS[c.a]; if(!f) throw new Error('No such action: '+c.a); f(c.k==null?undefined:String(c.k)); settled(); return {}; },

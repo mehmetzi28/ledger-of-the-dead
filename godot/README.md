@@ -76,7 +76,24 @@ Drawn natively in 3D so far: fights (each gate lit its own way, plus three place
 black spires, fire seams and rising embers; the Rift's broken floor over the void with drifting stones and crystals;
 a siege on your own walls at night, with the barred gate, braziers and barricades), the army in the yard, the valley map (fog, roads, steps, where you stand, the
 road's encounters) and the town plan (buildings by level, burnt and unpaid ones, badges). Everything else is the page
-reader: plain, but complete. Not yet: item icons on the pages (the page reader leaves SVG out).
+reader: plain, but complete. Item and creature icons on the pages come through too: the bridge turns each painted icon into a plain SVG, sent once
+by id, and the client frames items in their tier's colour.
+
+## Build it
+
+`godot/export_presets.cfg` holds local build settings for Linux and Windows (x86_64). Exporting only writes files on
+your own machine. Install the Godot 4.8 export templates once (Editor > Manage Export Templates, or unpack the
+templates for your platform into Godot's `export_templates/4.8.stable` folder), then from the repository root:
+
+```
+node tools/build.js && node godot/bridge/pack.js
+godot --headless --path godot --export-release "Linux" ../build/linux/ledger-of-the-dead.x86_64
+cp godot/bridge/bin/lotd-rules build/linux/
+```
+
+On Windows use the "Windows" preset and `lotd-rules.exe`. The game and its rules program are then the whole build: no
+Godot editor, Node or repository needed. `build/` is ignored by git. An exported Linux build passes the same smoke test
+(`ledger-of-the-dead.x86_64 --headless -- --smoke --rules=packed --save=PATH`).
 
 ## Sound and music
 
