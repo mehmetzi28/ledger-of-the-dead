@@ -5,6 +5,9 @@
 //                                      inside a small JavaScript engine, about 7 MB. Needs curl, tar, make and a C
 //                                      compiler the first time (QuickJS is fetched from bellard.org, checked by its
 //                                      SHA-256, and built in godot/bridge/.quickjs). On Windows, build under MSYS2/MinGW.
+//   node godot/bridge/pack.js --win    QuickJS for Windows from Linux (lotd-rules.exe), with MinGW-w64
+//                                      (apt install gcc-mingw-w64-x86-64): QuickJS is built a second time for Windows
+//                                      and the compiled rules are linked against it, as a windowless program.
 //   node godot/bridge/pack.js --node   Node's single executable applications: host.js, tests/load-game.js, inside.js
 //                                      and the built game inside a copy of this node binary, about 120 MB.
 //
@@ -16,7 +19,8 @@ const fs=require('fs'), path=require('path'), cp=require('child_process');
 const ROOT=path.join(__dirname,'..','..');
 const BIN=path.join(__dirname,'bin');
 const WIN=process.platform==='win32', MAC=process.platform==='darwin';
-const OUT=path.join(BIN,WIN?'lotd-rules.exe':'lotd-rules');
+const CROSS=process.argv.includes('--win')&&!WIN;   // Windows rules from Linux
+const OUT=path.join(BIN,WIN||CROSS?'lotd-rules.exe':'lotd-rules');
 const html=path.join(ROOT,'index.html');
 if(!fs.existsSync(html)){ console.error('index.html is missing: run node tools/build.js first'); process.exit(1); }
 fs.mkdirSync(BIN,{recursive:true});
@@ -72,8 +76,17 @@ function packQuickJS(){
   const tmp=fs.mkdtempSync(path.join(require('os').tmpdir(),'lotd-qjs-'));
   fs.writeFileSync(path.join(tmp,'embed.js'),'globalThis.__LOTD_EMBED='+JSON.stringify({game:m[1],inside:fs.readFileSync(path.join(__dirname,'inside.js'),'utf8'),
     css:(page.match(/<style>([\s\S]*?)<\/style>/)||[])[1]||''})+';\n');
-  sh(path.join(SRC,'qjsc'),['-s','-S','8388608','-o',OUT,path.join(tmp,'embed.js'),path.join(__dirname,'qhost.js')],tmp);
-  if(!WIN&&!MAC) cp.spawnSync('strip',[OUT]);
+  if(CROSS){
+    // QuickJS again, built for Windows; the host's qjsc (the same version) writes the bytecode as C, MinGW links it
+    const WD=path.join(QD,'win'), WS=path.join(WD,'quickjs-'+VER);
+    if(!fs.existsSync(path.join(WS,'libquickjs.a'))){ fs.mkdirSync(WD,{recursive:true}); sh('tar',['xf',path.join(QD,'quickjs-'+VER+'.tar.xz')],WD); sh('make',['-j4','CONFIG_WIN32=y','libquickjs.a'],WS); }
+    sh(path.join(SRC,'qjsc'),['-e','-s','-S','8388608','-o',path.join(tmp,'rules.c'),path.join(tmp,'embed.js'),path.join(__dirname,'qhost.js')],tmp);
+    // -mwindows: no console window flashes up when the game starts it; its stdin and stdout are the game's pipes
+    sh('x86_64-w64-mingw32-gcc',['-O2','-s','-mwindows','-I'+WS,'-o',OUT,path.join(tmp,'rules.c'),path.join(WS,'libquickjs.a'),'-lm','-static','-lpthread'],tmp);
+  } else {
+    sh(path.join(SRC,'qjsc'),['-s','-S','8388608','-o',OUT,path.join(tmp,'embed.js'),path.join(__dirname,'qhost.js')],tmp);
+    if(!WIN&&!MAC) cp.spawnSync('strip',[OUT]);
+  }
   fs.rmSync(tmp,{recursive:true,force:true});
   console.log('packed (QuickJS): '+OUT+' ('+(fs.statSync(OUT).size/1048576).toFixed(1)+' MB)');
 }
