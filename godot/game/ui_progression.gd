@@ -11,23 +11,23 @@ static func _top():
 	J.mc_splice(L_UiCodex.CODEX, J.mc_findIndex(L_UiCodex.CODEX, _f2), 0.0, ["pacts", "Pacts"])
 
 static func ptsTxt(n = null):
-	return ((J.s(n) + " point") + ("" if J.eq(n, 1.0) else "s"))
+	return ((J.s(n) + " point") + ("" if (n is float and n == 1.0) else "s"))
 
 static func capRows(p = null):
 	var on = L_GameProgression.capsOn()
 	var _f1 = func(i = null):
 		var id = J.add(p, i)
 		var C = J.gi(L_GameProgression.CAPS, id)
-		return (((((((((("<div class=\"u-sub" + (" ok" if J.mc_includes(on, id) else "")) + "\"><b>") + J.s(J.g(C, "name"))) + "</b> <span class=\"u-tag") + (" ok" if J.mc_includes(on, id) else "")) + "\">") + ("Active" if J.mc_includes(on, id) else ("Level " + J.s((L_GameProgression.CAP_LV1 if J.eq(i, 1.0) else L_GameProgression.CAP_LV2))))) + "</span> ") + J.s(J.mcall(C, "desc", []))) + "</div>")
+		return (((((((((("<div class=\"u-sub" + (" ok" if J.mc_includes(on, id) else "")) + "\"><b>") + J.s((C.get("name") if C is Dictionary else J.g(C, "name")))) + "</b> <span class=\"u-tag") + (" ok" if J.mc_includes(on, id) else "")) + "\">") + ("Active" if J.mc_includes(on, id) else ("Level " + J.s((L_GameProgression.CAP_LV1 if (i is float and i == 1.0) else L_GameProgression.CAP_LV2))))) + "</span> ") + J.s(J.mcall(C, "desc", []))) + "</div>")
 	return J.mc_join(J.mc_map([1.0, 2.0], _f1), "")
 
 static func capHTML():
-	var P_ = J.g(L_GameData.S, "player")
+	var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 	var cur = L_GameProgression.capPath()
 	var tied = L_GameProgression.capTied()
-	var h = ((((((((((((((("<p class=\"group-h\">Mastery paths" + ((" &middot; capstones open at level " + J.s(L_GameProgression.CAP_LV1)) if J.lt(J.g(P_, "lvl"), L_GameProgression.CAP_LV1) else "")) + "</p>") + "<p class=\"q-note\" title=\"Every skill belongs to a path. At level ") + J.s(L_GameProgression.CAP_LV1)) + " the path with the most skill points (at least ") + J.s(L_GameProgression.CAP_MIN)) + ") grants its first capstone, and at level ") + J.s(L_GameProgression.CAP_LV2)) + " its second. Forgetting skills recounts them.\">Most points (min ") + J.s(L_GameProgression.CAP_MIN)) + ") wins &middot; capstones at Lv ") + J.s(L_GameProgression.CAP_LV1)) + " and ") + J.s(L_GameProgression.CAP_LV2)) + "</p><div class=\"items\">")
+	var h = ((((((((((((((("<p class=\"group-h\">Mastery paths" + ((" &middot; capstones open at level " + J.s(L_GameProgression.CAP_LV1)) if J.lt((P_.get("lvl") if P_ is Dictionary else J.g(P_, "lvl")), L_GameProgression.CAP_LV1) else "")) + "</p>") + "<p class=\"q-note\" title=\"Every skill belongs to a path. At level ") + J.s(L_GameProgression.CAP_LV1)) + " the path with the most skill points (at least ") + J.s(L_GameProgression.CAP_MIN)) + ") grants its first capstone, and at level ") + J.s(L_GameProgression.CAP_LV2)) + " its second. Forgetting skills recounts them.\">Most points (min ") + J.s(L_GameProgression.CAP_MIN)) + ") wins &middot; capstones at Lv ") + J.s(L_GameProgression.CAP_LV1)) + " and ") + J.s(L_GameProgression.CAP_LV2)) + "</p><div class=\"items\">")
 	for p in J.keys(L_GameProgression.PATHS):
-		var pick_ = (("<span class=\"u-tag ok\">Followed</span>" if (J.eq(J.g(P_, "capPath"), p) or (not J.mc_includes(tied, J.g(P_, "capPath")) and J.eq(J.gi(tied, 0.0), p))) else (("<button class=\"btn small primary\" data-a=\"cappath\" data-k=\"" + J.s(p)) + "\">Follow</button>")) if ((J.length_(tied) > 1.0) and J.mc_includes(tied, p)) else "")
+		var pick_ = (("<span class=\"u-tag ok\">Followed</span>" if (J.eq((P_.get("capPath") if P_ is Dictionary else J.g(P_, "capPath")), p) or (not J.mc_includes(tied, (P_.get("capPath") if P_ is Dictionary else J.g(P_, "capPath"))) and J.eq(J.gi(tied, 0.0), p))) else (("<button class=\"btn small primary\" data-a=\"cappath\" data-k=\"" + J.s(p)) + "\">Follow</button>")) if ((J.length_(tied) > 1.0) and J.mc_includes(tied, p)) else "")
 		var _f1 = func(id = null):
 			return J.g(J.gi(L_GameSkillsMarket.SKILL, id), "name")
 		h = (J.s(h) + (((((((((((("<div class=\"tt-row" + (" on" if J.eq(cur, p) else "")) + "\"><div><h4>") + J.s(J.g(J.gi(L_GameProgression.PATHS, p), "name"))) + " path <span class=\"u-tag\">") + J.s(ptsTxt(L_GameProgression.pathPts(p)))) + "</span></h4><div class=\"u-sub dim\">") + J.mc_join(J.mc_map(J.g(J.gi(L_GameProgression.PATHS, p), "skills"), _f1), ", ")) + "</div>") + J.s(capRows(p))) + "</div>") + J.s(pick_)) + "</div>"))
@@ -38,7 +38,7 @@ static func togglePact(k = null):
 	if not J.t(J.gi(L_GameProgression.PACTS, k)):
 		return null
 		pass
-	var a = L_GameProgression.cleanPacts(J.g(L_UiIcons.ui, "ngpPacts"))
+	var a = L_GameProgression.cleanPacts((L_UiIcons.ui.get("ngpPacts") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "ngpPacts")))
 	var i = J.mc_indexOf(a, k)
 	if J.ge(i, 0.0):
 		J.mc_splice(a, i, 1.0)
@@ -50,12 +50,12 @@ static func togglePact(k = null):
 	J.sk(L_UiIcons.ui, "ngpPacts", a)
 
 static func pactPickHTML():
-	var sel = L_GameProgression.cleanPacts(J.g(L_UiIcons.ui, "ngpPacts"))
+	var sel = L_GameProgression.cleanPacts((L_UiIcons.ui.get("ngpPacts") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "ngpPacts")))
 	var rw = L_GameProgression.pactRw(sel)
 	var _f1 = func(k = null):
 		var A_ = J.gi(L_GameProgression.PACTS, k)
 		var on = J.mc_includes(sel, k)
-		return ((((((((((((((((((("<div class=\"tt-row" + (" on" if J.t(on) else "")) + "\"><div><h4>") + J.s(J.g(A_, "name"))) + " <span class=\"u-tag\">+") + J.s(J.g(A_, "rw"))) + "%</span></h4><div class=\"u-sub\">") + J.s(J.mcall(A_, "desc", []))) + "</div></div>") + "<button class=\"btn small") + (" primary" if J.t(on) else "")) + "\" data-a=\"ngppact\" data-k=\"") + J.s(k)) + "\" aria-pressed=\"") + J.s(on)) + "\"") + (" disabled" if (not J.t(on) and J.ge(J.length_(sel), L_GameProgression.PACT_MAX)) else "")) + ">") + ("Sworn" if J.t(on) else "Swear")) + "</button></div>")
+		return ((((((((((((((((((("<div class=\"tt-row" + (" on" if (on is Array or on is Dictionary or (on and on == on)) else "")) + "\"><div><h4>") + J.s((A_.get("name") if A_ is Dictionary else J.g(A_, "name")))) + " <span class=\"u-tag\">+") + J.s((A_.get("rw") if A_ is Dictionary else J.g(A_, "rw")))) + "%</span></h4><div class=\"u-sub\">") + J.s(J.mcall(A_, "desc", []))) + "</div></div>") + "<button class=\"btn small") + (" primary" if (on is Array or on is Dictionary or (on and on == on)) else "")) + "\" data-a=\"ngppact\" data-k=\"") + J.s(k)) + "\" aria-pressed=\"") + J.s(on)) + "\"") + (" disabled" if (not (on is Array or on is Dictionary or (on and on == on)) and J.ge(J.length_(sel), L_GameProgression.PACT_MAX)) else "")) + ">") + ("Sworn" if (on is Array or on is Dictionary or (on and on == on)) else "Swear")) + "</button></div>")
 	return ((((((("<p class=\"q-note\">Swear up to " + J.s(L_GameProgression.PACT_MAX)) + " pacts for this cycle (optional). Each makes it harder and pays more; they last until the next New Game+.</p><div class=\"items\">") + J.mc_join(J.mc_map(J.call_static("Object", "keys", [L_GameProgression.PACTS]), _f1), "")) + "</div>") + "<p class=\"q-note\">") + ((((((((J.s(J.length_(sel)) + " of ") + J.s(L_GameProgression.PACT_MAX)) + " pacts: +") + J.s(rw)) + "% XP and gold, +") + J.s(J.div(J.n(rw), 2.0))) + "% gear drops.") if J.t(J.length_(sel)) else "No pacts.")) + "</p>")
 
 static func pactChipsHTML():
@@ -77,10 +77,10 @@ static func cxCapHTML():
 		var _f2 = func(i = null):
 			var id_1 = J.add(p, i)
 			var C = J.gi(L_GameProgression.CAPS, id_1)
-			return L_UiCodex.cxRow(J.g(C, "name"), J.mcall(C, "desc", []), ("Active" if J.mc_includes(on, id_1) else ("Level " + J.s((L_GameProgression.CAP_LV1 if J.eq(i, 1.0) else L_GameProgression.CAP_LV2)))))
+			return L_UiCodex.cxRow((C.get("name") if C is Dictionary else J.g(C, "name")), J.mcall(C, "desc", []), ("Active" if J.mc_includes(on, id_1) else ("Level " + J.s((L_GameProgression.CAP_LV1 if (i is float and i == 1.0) else L_GameProgression.CAP_LV2)))))
 		h = J.add(h, L_UiCodex.cxList(J.mc_concat([L_UiCodex.cxRow((J.s(J.g(J.gi(L_GameProgression.PATHS, p), "name")) + " path"), J.mc_join(J.mc_map(J.g(J.gi(L_GameProgression.PATHS, p), "skills"), _f1), ", "), ptsTxt(L_GameProgression.pathPts(p)))], J.mc_map([1.0, 2.0], _f2))))
 		pass
-	return J.add(h, L_UiCodex.cxP(((("You follow the " + J.s(J.g(J.gi(L_GameProgression.PATHS, cur), "name"))) + " path.") if J.t(cur) else "No path grants a capstone yet.")))
+	return J.add(h, L_UiCodex.cxP(((("You follow the " + J.s(J.g(J.gi(L_GameProgression.PATHS, cur), "name"))) + " path.") if (cur is Array or cur is Dictionary or (cur and cur == cur)) else "No path grants a capstone yet.")))
 
 static func cxPactHTML():
 	var l = L_GameProgression.pactList()
@@ -88,5 +88,5 @@ static func cxPactHTML():
 		return L_UiCodex.cxRow(J.g(J.gi(L_GameProgression.PACTS, k), "name"), J.mcall(J.gi(L_GameProgression.PACTS, k), "desc", []), (("+" + J.s(J.g(J.gi(L_GameProgression.PACTS, k), "rw"))) + "% XP and gold"))
 	var _f2 = func(k_1 = null):
 		return J.g(J.gi(L_GameProgression.PACTS, k_1), "name")
-	return J.add(J.add(J.add(L_UiCodex.cxP((("When you begin New Game+ you may swear up to " + J.s(L_GameProgression.PACT_MAX)) + " pacts. They last for that whole cycle, until the next New Game+, and cannot be broken. Each makes the gates harder and adds its share to the XP and gold you earn, and half of it to gear drop chances.")), L_UiCodex.cxP((((("Finish a cycle (clear the Throne of Ash) under at least one pact to earn " + J.s(J.g(J.g(L_GamePlayer.TITLE, "pk1"), "name"))) + ", and under three to earn ") + J.s(J.g(J.g(L_GamePlayer.TITLE, "pk3"), "name"))) + "."))), L_UiCodex.cxList(J.mc_map(J.call_static("Object", "keys", [L_GameProgression.PACTS]), _f1))), (L_UiCodex.cxP((("This cycle: " + J.mc_join(J.mc_map(l, _f2), ", ")) + ".")) if J.t(J.length_(l)) else L_UiCodex.cxP("You swore no pacts this cycle.")))
+	return J.add(J.add(J.add(L_UiCodex.cxP((("When you begin New Game+ you may swear up to " + J.s(L_GameProgression.PACT_MAX)) + " pacts. They last for that whole cycle, until the next New Game+, and cannot be broken. Each makes the gates harder and adds its share to the XP and gold you earn, and half of it to gear drop chances.")), L_UiCodex.cxP((((("Finish a cycle (clear the Throne of Ash) under at least one pact to earn " + J.s(J.g((L_GamePlayer.TITLE.get("pk1") if L_GamePlayer.TITLE is Dictionary else J.g(L_GamePlayer.TITLE, "pk1")), "name"))) + ", and under three to earn ") + J.s(J.g((L_GamePlayer.TITLE.get("pk3") if L_GamePlayer.TITLE is Dictionary else J.g(L_GamePlayer.TITLE, "pk3")), "name"))) + "."))), L_UiCodex.cxList(J.mc_map(J.call_static("Object", "keys", [L_GameProgression.PACTS]), _f1))), (L_UiCodex.cxP((("This cycle: " + J.mc_join(J.mc_map(l, _f2), ", ")) + ".")) if J.t(J.length_(l)) else L_UiCodex.cxP("You swore no pacts this cycle.")))
 

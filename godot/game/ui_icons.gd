@@ -272,7 +272,7 @@ static func _top():
 	J.si(IC, "The Tear Itself", (((J.s(J.add(J.fcall(P, ["M32 2C40 14 46 22 46 34C46 48 40 58 32 62C24 58 18 48 18 34C18 22 24 14 32 2Z", "m"]), D("M32 12C36 20 38 26 38 34C38 44 35 50 32 54C29 50 26 44 26 34C26 26 28 20 32 12Z"))) + "<path d=\"M32 16C33 26 31 38 32 50\" stroke=\"#c8a0ff\" stroke-width=\"2\" fill=\"none\"/>") + J.s(E(32.0, 30.0, 1.6, "#c8a0ff"))) + "<path d=\"M10 20L16 24M54 20L48 24M8 44L15 42M56 44L49 42\" stroke=\"#c8a0ff\" stroke-width=\"1.4\" opacity=\".6\"/>"))
 	J.si(IC, "The Counting Dead", J.add(J.add(J.add(J.add(J.add(J.add(J.add(J.add(J.fcall(P, ["M8 62C8 48 16 40 32 40S56 48 56 62Z", "m"]), J.fcall(P, ["M32 4C41 4 46 11 46 20C46 29 40 36 32 36S18 29 18 20C18 11 23 4 32 4Z", "bn"])), D("M24 18C24 14 30 14 30 18S24 22 24 18ZM34 18C34 14 40 14 40 18S34 22 34 18Z")), E(27.0, 18.0, 1.1, "#ff9a5c")), E(37.0, 18.0, 1.1, "#ff9a5c")), J.fcall(L_, ["M27 28H37", 1.0])), J.fcall(L_, ["M28 26V30M31 26V30M34 26V30", 0.7])), J.fcall(L_, ["M16 48V58M20 48V58M24 48V58M28 48V58M12 56L30 50", 1.2])), J.fcall(L_, ["M40 48V58M44 48V58M48 48V58", 1.2])))
 	var _f10 = func(B = null, i_2 = null):
-		J.si(IC, J.g(B, "name"), J.gi(IC, J.gi(J.g(J.gi(L_GameData.DUNGEONS, i_2), "boss"), 0.0)))
+		J.si(IC, (B.get("name") if B is Dictionary else J.g(B, "name")), J.gi(IC, J.gi(J.g(J.gi(L_GameData.DUNGEONS, i_2), "boss"), 0.0)))
 	J.mc_forEach(L_GameData.SECRET, _f10)
 	MAT = {"Tunnel Rat": ["fur", "#6f6253"], "Grave Beetle": ["chitin", "#3d4a3c"], "Marrow Mite": ["chitin", "#8a7556"], "The Rat King": ["fur", "#7a5f45"], "Tannery Brute": ["flesh", "#8a5a48"], "Shiv Cutpurse": ["cloth", "#4f4a40"], "Tallow Chandler": ["cloth", "#6b5a44"], "Warren Bandit": ["cloth", "#4e463c"], "Skeleton Guard": ["metal", "#5d6a66"], "Crypt Ghoul": ["flesh", "#7d8a6e"], "Drowned Priest": ["flesh", "#5f7a74"], "The Crypt Warden": ["metal", "#556160"], "Drowned Sentinel": ["metal", "#4f6a68"], "Coffin Crawler": ["wood", "#5a4636"], "Tide Acolyte": ["flesh", "#4f7268"], "Crypt Legionnaire": ["metal", "#4f5f58"], "Ash Husk": ["stone", "#6a5f58"], "Barrow Wight": ["spirit", "#8f8a7c"], "Pyre Witch": ["cloth", "#6e2f22"], "The Ember Knight": ["metal", "#6a5248"], "Barrow Thrall": ["flesh", "#6d665c"], "Ember Stalker": ["flesh", "#7a4a30"], "Cinder Weaver": ["chitin", "#5a3a28"], "Barrow Champion": ["metal", "#6a5a40"], "Stone Gargoyle": ["stone", "#6b6a66"], "Nave Stalker": ["flesh", "#6b2f2a"], "Hollow Chorister": ["cloth", "#5a5048"], "The Bishop of Teeth": ["cloth", "#6a5a48"], "Glass Sentinel": ["glass", "#5f8c86"], "Tooth Collector": ["metal", "#5a4a3a"], "Vestment Wraith": ["cloth", "#5a3a2e"], "Cathedral Templar": ["metal", "#6e6650"], "Thorn Troll": ["flesh", "#5d6b44"], "Rust Knight": ["metal", "#7a4a2c"], "Sap Weaver": ["chitin", "#4f5a3a"], "The Orchard Mother": ["wood", "#4d5a36"], "Iron Scarecrow": ["wood", "#6b5a40"], "Fruit Reaver": ["wood", "#5a4632"], "Grove Shepherd": ["wood", "#55603e"], "Orchard Marshal": ["flesh", "#6e3a2e"], "Throne Guard": ["metal", "#6a665c"], "Ash Revenant": ["stone", "#5f5650"], "Whisper Choir": ["spirit", "#6d7a6a"], "The Pale Sovereign": ["cloth", "#6b6458"], "Ember Herald": ["cloth", "#7a3a24"], "Crownless Duelist": ["cloth", "#4a3e36"], "Pallbearer": ["wood", "#5a4838"], "Ash Praetorian": ["metal", "#6a6058"], "Imp": ["flesh", "#7a3a30"], "Hellhound": ["flesh", "#5a2e26"], "Chain Devil": ["flesh", "#6e3428"], "Pit Warden": ["metal", "#5a3a2c"], "Soul Tender": ["glass", "#6a3a30"], "Brimstone Chanter": ["cloth", "#6e4a2a"], "Hell Legionary": ["metal", "#4e4a48"], "Infernal Duelist": ["flesh", "#4f5e3e"], "The Gate Hound": ["fur", "#4e4440"], "Cinder Matron": ["flesh", "#7a4a36"], "The Iron Inquisitor": ["metal", "#7a6a48"], "Lord of Flies": ["chitin", "#6a4a2a"], "The Bone Cantor": ["cloth", "#4a2a2a"], "Duke of Chains": ["metal", "#5e5a54"], "The Pale Executioner": ["metal", "#55585a"], "Archdevil Vael": ["flesh", "#6b3a2a"], "The Hollow Seraph": ["spirit", "#b0a68a"], "Abaddon, King of Hell": ["flesh", "#7a2e22"], "Necromancer": ["cloth", "#3e3a44"], "_": ["bone", "#cfc4a8"]}
 	var _f11 = func(_p0 = null, i_3 = null):
@@ -337,72 +337,72 @@ static func _top():
 	SG_SPRITE = J.fcall(_f15, [])
 
 static func E(x = null, y = null, r = null, c = null):
-	r = (r if J.t(r) else 1.8)
-	c = (c if J.t(c) else "#ffd27a")
+	r = (r if (r is Array or r is Dictionary or (r and r == r)) else 1.8)
+	c = (c if (c is Array or c is Dictionary or (c and c == c)) else "#ffd27a")
 	return (((((((((((((((((((("<ellipse cx=\"" + J.s(x)) + "\" cy=\"") + J.s(y)) + "\" rx=\"") + J.s((J.n(r) * 2.6))) + "\" ry=\"") + J.s((J.n(r) * 1.7))) + "\" fill=\"") + J.s(c)) + "\" opacity=\".2\"/><ellipse cx=\"") + J.s(x)) + "\" cy=\"") + J.s(y)) + "\" rx=\"") + J.s((J.n(r) * 1.25))) + "\" ry=\"") + J.s((J.n(r) * 0.6))) + "\" fill=\"") + J.s(c)) + "\"/>")
 
 static func P__f(d = null, c = null):
-	return (((((((((("<path class=\"" + J.s((c if J.t(c) else "b"))) + "\" d=\"") + J.s(d)) + "\"/><path class=\"tx tx-") + J.s((c if J.t(c) else "b"))) + "\" d=\"") + J.s(d)) + "\"/><path d=\"") + J.s(d)) + "\" fill=\"url(#gSh)\"/>")
+	return (((((((((("<path class=\"" + J.s((c if (c is Array or c is Dictionary or (c and c == c)) else "b"))) + "\" d=\"") + J.s(d)) + "\"/><path class=\"tx tx-") + J.s((c if (c is Array or c is Dictionary or (c and c == c)) else "b"))) + "\" d=\"") + J.s(d)) + "\"/><path d=\"") + J.s(d)) + "\" fill=\"url(#gSh)\"/>")
 
 static func D(d = null):
 	return (("<path class=\"dk\" d=\"" + J.s(d)) + "\"/>")
 
 static func L___f(d = null, w = null):
-	return (((("<path class=\"st\" d=\"" + J.s(d)) + "\"") + (((" style=\"stroke-width:" + J.s(w)) + "\"") if J.t(w) else "")) + "/>")
+	return (((("<path class=\"st\" d=\"" + J.s(d)) + "\"") + (((" style=\"stroke-width:" + J.s(w)) + "\"") if (w is Array or w is Dictionary or (w and w == w)) else "")) + "/>")
 
 static func T__f(d = null, w = null, c = null):
-	return ((((("<path class=\"stb\" d=\"" + J.s(d)) + "\" style=\"stroke-width:") + J.s((w if J.t(w) else 2.0))) + ((";stroke:" + J.s(c)) if J.t(c) else "")) + "\"/>")
+	return ((((("<path class=\"stb\" d=\"" + J.s(d)) + "\" style=\"stroke-width:") + J.s((w if (w is Array or w is Dictionary or (w and w == w)) else 2.0))) + ((";stroke:" + J.s(c)) if (c is Array or c is Dictionary or (c and c == c)) else "")) + "\"/>")
 
 static func GR(t = null, s = null):
 	return (((("<g transform=\"" + J.s(t)) + "\">") + J.s(s)) + "</g>")
 
 static func FLM(x = null, y = null, s = null, c = null):
-	return GR((((((("translate(" + J.s(x)) + " ") + J.s(y)) + ") scale(") + J.s((s if J.t(s) else 1.0))) + ")"), (("<path d=\"M0-14C-5-7 4-5 0 2C-6 0-9-6-4-11C-4-8-2-8 0-14ZM1 6C-7 5-8-3-3-8C-1-3 7-1 5 5C4 6 2 6 1 6Z\" fill=\"" + J.s((c if J.t(c) else "#e08a3c"))) + "\"/><path d=\"M0-5C-3-1 3 0 0 5C-4 3-4-2 0-5Z\" fill=\"#ffd27a\"/>"))
+	return GR((((((("translate(" + J.s(x)) + " ") + J.s(y)) + ") scale(") + J.s((s if (s is Array or s is Dictionary or (s and s == s)) else 1.0))) + ")"), (("<path d=\"M0-14C-5-7 4-5 0 2C-6 0-9-6-4-11C-4-8-2-8 0-14ZM1 6C-7 5-8-3-3-8C-1-3 7-1 5 5C4 6 2 6 1 6Z\" fill=\"" + J.s((c if (c is Array or c is Dictionary or (c and c == c)) else "#e08a3c"))) + "\"/><path d=\"M0-5C-3-1 3 0 0 5C-4 3-4-2 0-5Z\" fill=\"#ffd27a\"/>"))
 
 static func SKULL(x = null, y = null, s = null, c = null, eye = null):
-	return GR((((((("translate(" + J.s(x)) + " ") + J.s(y)) + ") scale(") + J.s((s if J.t(s) else 1.0))) + ")"), (((J.s(J.fcall(P, ["M0-17C-10-17-16-10-16-1C-16 5-13 8-10 10V17H10V10C13 8 16 5 16-1C16-10 10-17 0-17Z", (c if J.t(c) else "bn")])) + "<ellipse class=\"dk\" cx=\"-6.2\" cy=\"-1\" rx=\"4.6\" ry=\"5.2\"/><ellipse class=\"dk\" cx=\"6.2\" cy=\"-1\" rx=\"4.6\" ry=\"5.2\"/><path class=\"dk\" d=\"M0 5L-2.8 10.5H2.8Z\"/>") + "<path class=\"st\" d=\"M-6.5 13.5v3.5M-2.2 13.5v3.5M2.2 13.5v3.5M6.5 13.5v3.5\" style=\"stroke-width:1.3\"/>") + J.s((J.add(E((-6.2), (-1.0), 1.7, eye), E(6.2, (-1.0), 1.7, eye)) if J.t(eye) else ""))))
+	return GR((((((("translate(" + J.s(x)) + " ") + J.s(y)) + ") scale(") + J.s((s if (s is Array or s is Dictionary or (s and s == s)) else 1.0))) + ")"), (((J.s(J.fcall(P, ["M0-17C-10-17-16-10-16-1C-16 5-13 8-10 10V17H10V10C13 8 16 5 16-1C16-10 10-17 0-17Z", (c if (c is Array or c is Dictionary or (c and c == c)) else "bn")])) + "<ellipse class=\"dk\" cx=\"-6.2\" cy=\"-1\" rx=\"4.6\" ry=\"5.2\"/><ellipse class=\"dk\" cx=\"6.2\" cy=\"-1\" rx=\"4.6\" ry=\"5.2\"/><path class=\"dk\" d=\"M0 5L-2.8 10.5H2.8Z\"/>") + "<path class=\"st\" d=\"M-6.5 13.5v3.5M-2.2 13.5v3.5M2.2 13.5v3.5M6.5 13.5v3.5\" style=\"stroke-width:1.3\"/>") + J.s((J.add(E((-6.2), (-1.0), 1.7, eye), E(6.2, (-1.0), 1.7, eye)) if (eye is Array or eye is Dictionary or (eye and eye == eye)) else ""))))
 
 static func HELM(x = null, y = null, s = null, c = null, slit = null):
-	return GR((((((("translate(" + J.s(x)) + " ") + J.s(y)) + ") scale(") + J.s((s if J.t(s) else 1.0))) + ")"), J.add(J.add(J.add(J.fcall(P, ["M-17 20V-4C-17-14-9-21 0-21S17-14 17-4V20H8V9H-8V20Z", (c if J.t(c) else "b")]), D("M-12-3H12V3H-12Z")), J.fcall(L_, ["M0-21V-3M0 3V9", 1.4])), (J.add(E((-6.0), 0.0, 1.5, slit), E(6.0, 0.0, 1.5, slit)) if J.t(slit) else "")))
+	return GR((((((("translate(" + J.s(x)) + " ") + J.s(y)) + ") scale(") + J.s((s if (s is Array or s is Dictionary or (s and s == s)) else 1.0))) + ")"), J.add(J.add(J.add(J.fcall(P, ["M-17 20V-4C-17-14-9-21 0-21S17-14 17-4V20H8V9H-8V20Z", (c if (c is Array or c is Dictionary or (c and c == c)) else "b")]), D("M-12-3H12V3H-12Z")), J.fcall(L_, ["M0-21V-3M0 3V9", 1.4])), (J.add(E((-6.0), 0.0, 1.5, slit), E(6.0, 0.0, 1.5, slit)) if (slit is Array or slit is Dictionary or (slit and slit == slit)) else "")))
 
 static func HORNP(x = null, y = null, s = null, c = null):
-	return GR((((((("translate(" + J.s(x)) + " ") + J.s(y)) + ") scale(") + J.s((s if J.t(s) else 1.0))) + ")"), J.add(J.fcall(P, ["M-8 0C-14-2-19-8-18-17C-14-11-9-8-5-6Z", "bn"]), J.fcall(P, ["M8 0C14-2 19-8 18-17C14-11 9-8 5-6Z", "bn"])))
+	return GR((((((("translate(" + J.s(x)) + " ") + J.s(y)) + ") scale(") + J.s((s if (s is Array or s is Dictionary or (s and s == s)) else 1.0))) + ")"), J.add(J.fcall(P, ["M-8 0C-14-2-19-8-18-17C-14-11-9-8-5-6Z", "bn"]), J.fcall(P, ["M8 0C14-2 19-8 18-17C14-11 9-8 5-6Z", "bn"])))
 
 static func HOODP(x = null, y = null, s = null, c = null):
-	return GR((((((("translate(" + J.s(x)) + " ") + J.s(y)) + ") scale(") + J.s((s if J.t(s) else 1.0))) + ")"), (J.s(J.fcall(P, ["M0-24C-13-24-19-13-19-2C-19 10-25 20-29 30H29C25 20 19 10 19-2C19-13 13-24 0-24Z", (c if J.t(c) else "b")])) + "<path class=\"dk\" d=\"M0-14C-8-14-12-8-12-1C-12 7-7 12 0 12S12 7 12-1C12-8 8-14 0-14Z\"/>"))
+	return GR((((((("translate(" + J.s(x)) + " ") + J.s(y)) + ") scale(") + J.s((s if (s is Array or s is Dictionary or (s and s == s)) else 1.0))) + ")"), (J.s(J.fcall(P, ["M0-24C-13-24-19-13-19-2C-19 10-25 20-29 30H29C25 20 19 10 19-2C19-13 13-24 0-24Z", (c if (c is Array or c is Dictionary or (c and c == c)) else "b")])) + "<path class=\"dk\" d=\"M0-14C-8-14-12-8-12-1C-12 7-7 12 0 12S12 7 12-1C12-8 8-14 0-14Z\"/>"))
 
 static func CROWNP(x = null, y = null, s = null):
-	return GR((((((("translate(" + J.s(x)) + " ") + J.s(y)) + ") scale(") + J.s((s if J.t(s) else 1.0))) + ")"), (J.s(J.fcall(P, ["M-14 8L-17-8L-8-1L0-12L8-1L17-8L14 8Z", "gd"])) + "<circle cx=\"0\" cy=\"-12\" r=\"2\" fill=\"#ffe9a8\"/><circle cx=\"-17\" cy=\"-8\" r=\"1.7\" fill=\"#ffe9a8\"/><circle cx=\"17\" cy=\"-8\" r=\"1.7\" fill=\"#ffe9a8\"/>"))
+	return GR((((((("translate(" + J.s(x)) + " ") + J.s(y)) + ") scale(") + J.s((s if (s is Array or s is Dictionary or (s and s == s)) else 1.0))) + ")"), (J.s(J.fcall(P, ["M-14 8L-17-8L-8-1L0-12L8-1L17-8L14 8Z", "gd"])) + "<circle cx=\"0\" cy=\"-12\" r=\"2\" fill=\"#ffe9a8\"/><circle cx=\"-17\" cy=\"-8\" r=\"1.7\" fill=\"#ffe9a8\"/><circle cx=\"17\" cy=\"-8\" r=\"1.7\" fill=\"#ffe9a8\"/>"))
 
 static func WINGS(c = null):
-	return J.add(J.add(J.fcall(P, ["M26 30C14 14 4 12 1 14C3 24 10 34 22 38Z", (c if J.t(c) else "m")]), J.fcall(P, ["M38 30C50 14 60 12 63 14C61 24 54 34 42 38Z", (c if J.t(c) else "m")])), J.fcall(L_, ["M22 30C14 24 8 20 4 17M22 33C15 29 10 26 6 24M42 30C50 24 56 20 60 17M42 33C49 29 54 26 58 24", 1.0]))
+	return J.add(J.add(J.fcall(P, ["M26 30C14 14 4 12 1 14C3 24 10 34 22 38Z", (c if (c is Array or c is Dictionary or (c and c == c)) else "m")]), J.fcall(P, ["M38 30C50 14 60 12 63 14C61 24 54 34 42 38Z", (c if (c is Array or c is Dictionary or (c and c == c)) else "m")])), J.fcall(L_, ["M22 30C14 24 8 20 4 17M22 33C15 29 10 26 6 24M42 30C50 24 56 20 60 17M42 33C49 29 54 26 58 24", 1.0]))
 
 static func GEM(x = null, y = null, r = null, c = null):
-	return (((((((((((((("<circle cx=\"" + J.s(x)) + "\" cy=\"") + J.s(y)) + "\" r=\"") + J.s(r)) + "\" fill=\"") + J.s((c if J.t(c) else "#ff5a3c"))) + "\"/><circle cx=\"") + J.s((J.n(x) - (J.n(r) * 0.3)))) + "\" cy=\"") + J.s((J.n(y) - (J.n(r) * 0.3)))) + "\" r=\"") + J.s((J.n(r) * 0.35))) + "\" fill=\"#fff\" opacity=\".55\"/>")
+	return (((((((((((((("<circle cx=\"" + J.s(x)) + "\" cy=\"") + J.s(y)) + "\" r=\"") + J.s(r)) + "\" fill=\"") + J.s((c if (c is Array or c is Dictionary or (c and c == c)) else "#ff5a3c"))) + "\"/><circle cx=\"") + J.s((J.n(x) - (J.n(r) * 0.3)))) + "\" cy=\"") + J.s((J.n(y) - (J.n(r) * 0.3)))) + "\" r=\"") + J.s((J.n(r) * 0.35))) + "\" fill=\"#fff\" opacity=\".55\"/>")
 
 static func roleBadge(r = null):
 	return ((((("<span class=\"rb rb-" + J.s(r)) + "\"><svg viewBox=\"0 0 16 16\"><path d=\"") + J.s(J.gi(ROLE_BADGE, r))) + "\"/></svg></span>") if J.t(J.gi(ROLE_BADGE, r)) else "")
 
 static func RIM(d = null, w = null):
-	return (((("<path d=\"" + J.s(d)) + "\" fill=\"none\" stroke=\"#fff3dc\" stroke-opacity=\".28\" stroke-width=\"") + J.s((w if J.t(w) else 1.2))) + "\" stroke-linecap=\"round\"/>")
+	return (((("<path d=\"" + J.s(d)) + "\" fill=\"none\" stroke=\"#fff3dc\" stroke-opacity=\".28\" stroke-width=\"") + J.s((w if (w is Array or w is Dictionary or (w and w == w)) else 1.2))) + "\" stroke-linecap=\"round\"/>")
 
 static func FOLD(d = null, w = null):
-	return (((("<path d=\"" + J.s(d)) + "\" fill=\"none\" stroke=\"#000\" stroke-opacity=\".38\" stroke-width=\"") + J.s((w if J.t(w) else 1.1))) + "\" stroke-linecap=\"round\"/>")
+	return (((("<path d=\"" + J.s(d)) + "\" fill=\"none\" stroke=\"#000\" stroke-opacity=\".38\" stroke-width=\"") + J.s((w if (w is Array or w is Dictionary or (w and w == w)) else 1.1))) + "\" stroke-linecap=\"round\"/>")
 
 static func CIR(x = null, y = null, r = null, w = null):
-	return (((((((((((((((((((("M" + J.s((J.n(x) - J.n(r)))) + " ") + J.s(y)) + "a") + J.s(r)) + " ") + J.s(r)) + " 0 1 ") + J.s((1.0 if J.t(w) else 0.0))) + " ") + J.s((2.0 * J.n(r)))) + " 0a") + J.s(r)) + " ") + J.s(r)) + " 0 1 ") + J.s((1.0 if J.t(w) else 0.0))) + " ") + J.s(((-2.0) * J.n(r)))) + " 0Z")
+	return (((((((((((((((((((("M" + J.s((J.n(x) - J.n(r)))) + " ") + J.s(y)) + "a") + J.s(r)) + " ") + J.s(r)) + " 0 1 ") + J.s((1.0 if (w is Array or w is Dictionary or (w and w == w)) else 0.0))) + " ") + J.s((2.0 * J.n(r)))) + " 0a") + J.s(r)) + " ") + J.s(r)) + " 0 1 ") + J.s((1.0 if (w is Array or w is Dictionary or (w and w == w)) else 0.0))) + " ") + J.s(((-2.0) * J.n(r)))) + " 0Z")
 
 static func ANN(x = null, y = null, R = null, r = null):
 	return J.add(CIR(x, y, R), CIR(x, y, r, 1.0))
 
 static func CHN(y = null, c = null):
-	return (((((((((("<path d=\"M13 0C13 " + J.s(y)) + " 22 ") + J.s(J.add(y, 10.0))) + " 32 ") + J.s(J.add(y, 10.0))) + "S51 ") + J.s(y)) + " 51 0\" fill=\"none\" stroke=\"") + J.s((c if J.t(c) else "#a9a090"))) + "\" stroke-width=\"2.4\" stroke-dasharray=\"3.2 1.4\"/>")
+	return (((((((((("<path d=\"M13 0C13 " + J.s(y)) + " 22 ") + J.s(J.add(y, 10.0))) + " 32 ") + J.s(J.add(y, 10.0))) + "S51 ") + J.s(y)) + " 51 0\" fill=\"none\" stroke=\"") + J.s((c if (c is Array or c is Dictionary or (c and c == c)) else "#a9a090"))) + "\" stroke-width=\"2.4\" stroke-dasharray=\"3.2 1.4\"/>")
 
 static func CORD(y = null):
 	return (((((((("<path d=\"M13 0C13 " + J.s(y)) + " 22 ") + J.s(J.add(y, 10.0))) + " 32 ") + J.s(J.add(y, 10.0))) + "S51 ") + J.s(y)) + " 51 0\" fill=\"none\" stroke=\"#5a4426\" stroke-width=\"2\"/>")
 
 static func GRIP(y = null, c = null):
-	return J.add(J.add(J.fcall(P, [(((("M29 " + J.s(y)) + "H35V") + J.s(J.add(y, 12.0))) + "H29Z"), (c if J.t(c) else "m")]), J.fcall(L_, [((((((("M29 " + J.s(J.add(y, 3.0))) + "L35 ") + J.s(J.add(y, 5.0))) + "M29 ") + J.s(J.add(y, 7.0))) + "L35 ") + J.s(J.add(y, 9.0))), 1.1])), J.fcall(P, [CIR(32.0, J.add(y, 15.0), 3.2), "gd"]))
+	return J.add(J.add(J.fcall(P, [(((("M29 " + J.s(y)) + "H35V") + J.s(J.add(y, 12.0))) + "H29Z"), (c if (c is Array or c is Dictionary or (c and c == c)) else "m")]), J.fcall(L_, [((((((("M29 " + J.s(J.add(y, 3.0))) + "L35 ") + J.s(J.add(y, 5.0))) + "M29 ") + J.s(J.add(y, 7.0))) + "L35 ") + J.s(J.add(y, 9.0))), 1.1])), J.fcall(P, [CIR(32.0, J.add(y, 15.0), 3.2), "gd"]))
 
 static func SWD(r = null, s = null):
 	return GR((("rotate(" + J.s(r)) + " 32 32)"), s)
@@ -418,7 +418,7 @@ static func BEADS(cx = null, cy = null, rx = null, ry = null, n = null, r = null
 		_first1 = false
 		if not (J.lt(i, n)):
 			break
-		if (J.t(skip) and J.eq(i, 0.0)):
+		if ((skip is Array or skip is Dictionary or (skip and skip == skip)) and (i is float and i == 0.0)):
 			continue
 			pass
 		var a = (J.div(PI, 2.0) + J.div(((J.n(i) * 2.0) * PI), J.n(n)))
@@ -438,54 +438,54 @@ static func SND(d = null):
 	return (("<path d=\"" + J.s(d)) + "\" fill=\"none\" stroke=\"#e9dfc6\" stroke-opacity=\".45\" stroke-width=\"1.4\" stroke-linecap=\"round\"/>")
 
 static func iglyph(d = null):
-	return (J.g(d, "glyph") if (J.t(J.g(d, "glyph")) and J.t(J.gi(IC, J.g(d, "glyph")))) else (("i_" + J.s(J.g(d, "id"))) if J.t(J.gi(IC, ("i_" + J.s(J.g(d, "id"))))) else ("i_" + J.s(J.g(d, "kind")))))
+	return ((d.get("glyph") if d is Dictionary else J.g(d, "glyph")) if (J.t((d.get("glyph") if d is Dictionary else J.g(d, "glyph"))) and J.t(J.gi(IC, (d.get("glyph") if d is Dictionary else J.g(d, "glyph"))))) else (("i_" + J.s((d.get("id") if d is Dictionary else J.g(d, "id")))) if J.t(J.gi(IC, ("i_" + J.s((d.get("id") if d is Dictionary else J.g(d, "id")))))) else ("i_" + J.s((d.get("kind") if d is Dictionary else J.g(d, "kind"))))))
 
 static func TEETH(pts = null, c = null):
 	var _f1 = func(_p0 = null):
 		var x = J.gi(_p0, 0.0)
 		var y = J.gi(_p0, 1.0)
 		var h = J.gi(_p0, 2.0)
-		return (((((((("M" + J.s((J.n(x) - 0.9))) + " ") + J.s(y)) + "l.9 ") + J.s((h if J.t(h) else 3.0))) + " .9-") + J.s((h if J.t(h) else 3.0))) + "z")
-	return (((("<path fill=\"" + J.s((c if J.t(c) else "#e3d6b8"))) + "\" d=\"") + J.mc_join(J.mc_map(pts, _f1), "")) + "\"/>")
+		return (((((((("M" + J.s((J.n(x) - 0.9))) + " ") + J.s(y)) + "l.9 ") + J.s((h if (h is Array or h is Dictionary or (h and h == h)) else 3.0))) + " .9-") + J.s((h if (h is Array or h is Dictionary or (h and h == h)) else 3.0))) + "z")
+	return (((("<path fill=\"" + J.s((c if (c is Array or c is Dictionary or (c and c == c)) else "#e3d6b8"))) + "\" d=\"") + J.mc_join(J.mc_map(pts, _f1), "")) + "\"/>")
 
 static func MAILSH():
 	return (((((J.s(J.fcall(P, ["M4 64V50C4 42 11 38 20 38H44C53 38 60 42 60 50V64Z", "m"])) + "<path class=\"st\" style=\"stroke-width:.8;opacity:.55\" d=\"") + J.s(ROWS(10.0, 46.0, 4.0, 5.0, 6.0, 7.3, 3.0))) + "\"/>") + J.s(J.fcall(P, ["M4 50C4 42 9 38.5 17 39L19 50ZM60 50C60 42 55 38.5 47 39L45 50Z"]))) + J.s(RIM("M6 47C6.5 43 9.5 40.5 14 40", 1.1)))
 
 static func QUILLP(x = null, y = null, s = null):
-	return GR((((((("translate(" + J.s(x)) + " ") + J.s(y)) + ") scale(") + J.s((s if J.t(s) else 1.0))) + ")"), J.add(J.add(J.fcall(P, ["M0-22C8-16 9-4 2 8L0 12L-2 8C-6-2-5-14 0-22Z", "bn"]), J.fcall(L_, ["M0-18V10", 1.0])), J.fcall(L_, ["M0-12L4-15M0-6L5-9M0 0L4-3", 0.8])))
+	return GR((((((("translate(" + J.s(x)) + " ") + J.s(y)) + ") scale(") + J.s((s if (s is Array or s is Dictionary or (s and s == s)) else 1.0))) + ")"), J.add(J.add(J.fcall(P, ["M0-22C8-16 9-4 2 8L0 12L-2 8C-6-2-5-14 0-22Z", "bn"]), J.fcall(L_, ["M0-18V10", 1.0])), J.fcall(L_, ["M0-12L4-15M0-6L5-9M0 0L4-3", 0.8])))
 
 static func PAGEP(x = null, y = null, s = null, r = null):
-	return GR((((((((("translate(" + J.s(x)) + " ") + J.s(y)) + ") rotate(") + J.s((r if J.t(r) else 0.0))) + ") scale(") + J.s((s if J.t(s) else 1.0))) + ")"), J.add(J.fcall(P, ["M-8-10H6L9-7V10H-8Z", "bn"]), J.fcall(L_, ["M-5-5H5M-5-1H6M-5 3H4M-5 7H5", 0.7])))
+	return GR((((((((("translate(" + J.s(x)) + " ") + J.s(y)) + ") rotate(") + J.s((r if (r is Array or r is Dictionary or (r and r == r)) else 0.0))) + ") scale(") + J.s((s if (s is Array or s is Dictionary or (s and s == s)) else 1.0))) + ")"), J.add(J.fcall(P, ["M-8-10H6L9-7V10H-8Z", "bn"]), J.fcall(L_, ["M-5-5H5M-5-1H6M-5 3H4M-5 7H5", 0.7])))
 
 static func matOf(key = null):
 	var _f1 = func():
 		var _f2 = func(B = null):
-			return J.eq(J.g(B, "name"), key)
+			return J.eq((B.get("name") if B is Dictionary else J.g(B, "name")), key)
 		var i = J.mc_findIndex(L_GameData.SECRET, _f2)
 		return (J.gi(MAT, J.gi(J.g(J.gi(L_GameData.DUNGEONS, i), "boss"), 0.0)) if J.ge(i, 0.0) else null)
 	var _t3 = (J.gi(MAT, key) if J.t(J.gi(MAT, key)) else J.fcall(_f1, []))
-	return (_t3 if J.t(_t3) else J.g(MAT, "_"))
+	return (_t3 if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else (MAT.get("_") if MAT is Dictionary else J.g(MAT, "_")))
 
 static func heroArt(o = null):
-	var st = (J.g(o, "staff") if (J.g(o, "staff") != null) else (L_GameCollection.cosOf("staff") if J.eq(J.typeof_(L_GameCollection.cosOf), "function") else null))
-	var b = J.g(IC, "Necromancer")
-	return J.add((J.mc_replace(b, STAFF_SKULL, J.gi(STAFF_HEAD, st)) if (J.t(st) and J.t(J.gi(STAFF_HEAD, st))) else b), (L_GameCuts.cutScarArt() if (J.eq(J.typeof_(L_GameCuts.cutScarArt), "function") and not J.t(J.g(o, "plain"))) else ""))
+	var st = ((o.get("staff") if o is Dictionary else J.g(o, "staff")) if ((o.get("staff") if o is Dictionary else J.g(o, "staff")) != null) else (L_GameCollection.cosOf("staff") if J.eq(J.typeof_(L_GameCollection.cosOf), "function") else null))
+	var b = (IC.get("Necromancer") if IC is Dictionary else J.g(IC, "Necromancer"))
+	return J.add((J.mc_replace(b, STAFF_SKULL, J.gi(STAFF_HEAD, st)) if ((st is Array or st is Dictionary or (st and st == st)) and J.t(J.gi(STAFF_HEAD, st))) else b), (L_GameCuts.cutScarArt() if (J.eq(J.typeof_(L_GameCuts.cutScarArt), "function") and not J.t((o.get("plain") if o is Dictionary else J.g(o, "plain")))) else ""))
 
 static func heroRobe(o = null):
-	var rb = (J.g(o, "robe") if (J.g(o, "robe") != null) else (L_GameCollection.cosOf("robe") if J.eq(J.typeof_(L_GameCollection.cosOf), "function") else null))
-	return (J.g(J.gi(J.g(L_GameCollection.COS, "robe"), rb), "c") if (J.t(rb) and J.t(J.gi(J.g(L_GameCollection.COS, "robe"), rb))) else null)
+	var rb = ((o.get("robe") if o is Dictionary else J.g(o, "robe")) if ((o.get("robe") if o is Dictionary else J.g(o, "robe")) != null) else (L_GameCollection.cosOf("robe") if J.eq(J.typeof_(L_GameCollection.cosOf), "function") else null))
+	return (J.g(J.gi((L_GameCollection.COS.get("robe") if L_GameCollection.COS is Dictionary else J.g(L_GameCollection.COS, "robe")), rb), "c") if ((rb is Array or rb is Dictionary or (rb and rb == rb)) and J.t(J.gi((L_GameCollection.COS.get("robe") if L_GameCollection.COS is Dictionary else J.g(L_GameCollection.COS, "robe")), rb))) else null)
 
 static func ico(key = null, rankI = null, o = null):
-	o = (o if J.t(o) else {})
+	o = (o if (o is Array or o is Dictionary or (o and o == o)) else {})
 	var M = matOf(key)
-	var hero = J.eq(key, "Necromancer")
-	var _t1 = (heroRobe(o) if J.t(hero) else hero)
-	var col = (_t1 if J.t(_t1) else J.gi(M, 1.0))
-	var E_ = (L_FxCues.evoLook(o) if (not J.t(hero) and J.t(J.g(o, "stage"))) else null)
-	return ((((((((((((((((((("<span class=\"ico r" + J.s(rankI)) + (" boss" if J.t(J.g(o, "boss")) else "")) + (" secret" if J.t(J.g(o, "secret")) else "")) + (" elite" if J.t(J.g(o, "elite")) else "")) + J.s((J.g(E_, "cls") if J.t(E_) else ""))) + "\" aria-hidden=\"true\"><svg viewBox=\"0 0 64 64\" class=\"mt-") + J.s(J.gi(M, 0.0))) + "\" style=\"color:") + J.s(col)) + ((";" + J.s(J.g(E_, "style"))) if J.t(E_) else "")) + "\">") + J.s((J.g(E_, "pre") if J.t(E_) else ""))) + "<g filter=\"url(#paint)\">") + J.s((heroArt(o) if J.t(hero) else (J.gi(IC, key) if J.t(J.gi(IC, key)) else J.g(IC, "_"))))) + "</g>") + J.s((J.g(E_, "post") if J.t(E_) else ""))) + "</svg>") + J.s((roleBadge(J.g(o, "role")) if (not J.eq(key, "Necromancer")) else ""))) + "</span>")
+	var hero = (key is String and key == "Necromancer")
+	var _t1 = (heroRobe(o) if (hero is Array or hero is Dictionary or (hero and hero == hero)) else hero)
+	var col = (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else J.gi(M, 1.0))
+	var E_ = (L_FxCues.evoLook(o) if (not (hero is Array or hero is Dictionary or (hero and hero == hero)) and J.t((o.get("stage") if o is Dictionary else J.g(o, "stage")))) else null)
+	return ((((((((((((((((((("<span class=\"ico r" + J.s(rankI)) + (" boss" if J.t((o.get("boss") if o is Dictionary else J.g(o, "boss"))) else "")) + (" secret" if J.t((o.get("secret") if o is Dictionary else J.g(o, "secret"))) else "")) + (" elite" if J.t((o.get("elite") if o is Dictionary else J.g(o, "elite"))) else "")) + J.s(((E_.get("cls") if E_ is Dictionary else J.g(E_, "cls")) if (E_ is Array or E_ is Dictionary or (E_ and E_ == E_)) else ""))) + "\" aria-hidden=\"true\"><svg viewBox=\"0 0 64 64\" class=\"mt-") + J.s(J.gi(M, 0.0))) + "\" style=\"color:") + J.s(col)) + ((";" + J.s((E_.get("style") if E_ is Dictionary else J.g(E_, "style")))) if (E_ is Array or E_ is Dictionary or (E_ and E_ == E_)) else "")) + "\">") + J.s(((E_.get("pre") if E_ is Dictionary else J.g(E_, "pre")) if (E_ is Array or E_ is Dictionary or (E_ and E_ == E_)) else ""))) + "<g filter=\"url(#paint)\">") + J.s((heroArt(o) if (hero is Array or hero is Dictionary or (hero and hero == hero)) else (J.gi(IC, key) if J.t(J.gi(IC, key)) else (IC.get("_") if IC is Dictionary else J.g(IC, "_")))))) + "</g>") + J.s(((E_.get("post") if E_ is Dictionary else J.g(E_, "post")) if (E_ is Array or E_ is Dictionary or (E_ and E_ == E_)) else ""))) + "</svg>") + J.s((roleBadge((o.get("role") if o is Dictionary else J.g(o, "role"))) if (not (key is String and key == "Necromancer")) else ""))) + "</span>")
 
 static func pct(v = null, m = null):
-	return J.m_max_v([0.0, J.m_min_v([100.0, ((J.div(J.n(v), J.n(m)) * 100.0) if J.t(m) else 0.0)])])
+	return J.m_max_v([0.0, J.m_min_v([100.0, ((J.div(J.n(v), J.n(m)) * 100.0) if (m is Array or m is Dictionary or (m and m == m)) else 0.0)])])
 
 static func vial(label = null, v = null, m = null, cls = null):
 	v = J.m_max_v([0.0, J.m_round(v)])
@@ -497,9 +497,9 @@ static func meter(label = null, v = null, m = null, cls = null):
 	return (((((((((("<div class=\"meter\"><div class=\"m-top\"><span>" + J.s(label)) + "</span><span class=\"num\">") + J.s(J.m_max_v([0.0, J.m_round(v)]))) + " / ") + J.s(m)) + "</span></div><div class=\"bar\"><i class=\"fill ") + J.s(cls)) + "\" style=\"width:") + J.s(pct(v, m))) + "%\"></i></div></div>")
 
 static func sgl(k = null, lab = null):
-	var _t1 = ((lab if J.t(lab) else J.gi(SG_WORD, k)) if J.t((lab if J.t(lab) else J.gi(SG_WORD, k))) else (J.gi(J.gi(L_GameData.STATL, k), 0.0) if J.t(J.gi(L_GameData.STATL, k)) else J.gi(L_GameData.STATL, k)))
-	lab = (_t1 if J.t(_t1) else k)
-	return (((((((("<span class=\"sg sg-" + J.s(k)) + "\" role=\"img\" data-k=\"") + J.s(k)) + "\" aria-label=\"") + J.s(lab)) + "\"><svg viewBox=\"0 0 10 10\" aria-hidden=\"true\">") + J.s(((("<use href=\"#sgp-" + J.s(k)) + "\"/>") if (J.t(SG_SPRITE) and J.t(J.gi(SG_PATH, k))) else (J.gi(SG_PATH, k) if J.t(J.gi(SG_PATH, k)) else "")))) + "</svg></span>")
+	var _t1 = ((lab if (lab is Array or lab is Dictionary or (lab and lab == lab)) else J.gi(SG_WORD, k)) if J.t((lab if (lab is Array or lab is Dictionary or (lab and lab == lab)) else J.gi(SG_WORD, k))) else (J.gi(J.gi(L_GameData.STATL, k), 0.0) if J.t(J.gi(L_GameData.STATL, k)) else J.gi(L_GameData.STATL, k)))
+	lab = (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else k)
+	return (((((((("<span class=\"sg sg-" + J.s(k)) + "\" role=\"img\" data-k=\"") + J.s(k)) + "\" aria-label=\"") + J.s(lab)) + "\"><svg viewBox=\"0 0 10 10\" aria-hidden=\"true\">") + J.s(((("<use href=\"#sgp-" + J.s(k)) + "\"/>") if ((SG_SPRITE is Array or SG_SPRITE is Dictionary or (SG_SPRITE and SG_SPRITE == SG_SPRITE)) and J.t(J.gi(SG_PATH, k))) else (J.gi(SG_PATH, k) if J.t(J.gi(SG_PATH, k)) else "")))) + "</svg></span>")
 
 static func manaCost(n = null):
 	return ((("<span class=\"mcost\">" + J.s(sgl("mana", "Mana cost"))) + J.s(n)) + "</span>")

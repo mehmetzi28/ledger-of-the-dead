@@ -19,7 +19,7 @@ static func trCore(t = null):
 	var key = J.mc_replace(t, J.re("\\d+(?:[.,]\\d+)?", "g"), _f1)
 	var v = J.mc_get(L_Tr.TR_DICT, key)
 	var low = false
-	if ((v == null) and J.mc_test(J.re("^[a-z]", ""), key)):
+	if ((v == null) and J.mc_test(_RE0, key)):
 		v = J.mc_get(L_Tr.TR_DICT, (J.mc_toUpperCase(J.gi(key, 0.0)) + J.s(J.mc_slice(key, 1.0))))
 		low = (v != null)
 		pass
@@ -27,7 +27,7 @@ static func trCore(t = null):
 		return null
 		pass
 	v = trFill(key, v, nums)
-	return ((J.mc_toLocaleLowerCase(J.gi(v, 0.0), "tr") + J.s(J.mc_slice(v, 1.0))) if J.t(low) else v)
+	return ((J.mc_toLocaleLowerCase(J.gi(v, 0.0), "tr") + J.s(J.mc_slice(v, 1.0))) if (low is Array or low is Dictionary or (low and low == low)) else v)
 
 static func trFill(key = null, v = null, nums = null):
 	var _f1 = func(m = null):
@@ -50,8 +50,8 @@ static func trFill(key = null, v = null, nums = null):
 		return J.mc_push(J.gi(q, k), J.gi(nums, i_1))
 	J.mc_forEach(kk, _f5)
 	var _f6 = func(k_1 = null):
-		return J.eq(k_1, "p")
-	if (not J.eq(J.length_(J.g(q, "p")), J.length_(J.mc_filter(vk, _f6)))):
+		return (k_1 is String and k_1 == "p")
+	if (not J.eq(J.length_((q.get("p") if q is Dictionary else J.g(q, "p"))), J.length_(J.mc_filter(vk, _f6)))):
 		var i_2 = [null]
 		i_2[0] = 0.0
 		var _f7 = func():
@@ -72,7 +72,7 @@ static func phoneW():
 	return (J.le(J.get_global("innerWidth"), 600.0) if J.t(J.eq(J.typeof_global("innerWidth"), "number")) else J.eq(J.typeof_global("innerWidth"), "number"))
 
 static func trText(s = null):
-	if (not J.t(s) or not J.mc_test(J.re("[A-Za-z]", ""), s)):
+	if (not (s is Array or s is Dictionary or (s and s == s)) or not J.mc_test(_RE1, s)):
 		return s
 		pass
 	var hit_ = J.mc_get(TR_MEMO, s)
@@ -80,19 +80,19 @@ static func trText(s = null):
 		return hit_
 		pass
 	var v = trSuffix(trText1(s))
-	if J.gt(J.g(TR_MEMO, "size"), 20000.0):
+	if J.gt((TR_MEMO.get("size") if TR_MEMO is Dictionary else J.g(TR_MEMO, "size")), 20000.0):
 		J.mc_clear(TR_MEMO)
 		pass
 	J.mc_set(TR_MEMO, s, v)
 	return v
 
 static func trNumWord(d = null):
-	var f = J.mc_match(J.s(d), J.re("[.,](\\d+)$", ""))
-	var n = (J.n(J.gi(f, 1.0)) if J.t(f) else J.parse_int(J.s(d), 10.0))
+	var f = J.mc_match(J.s(d), _RE2)
+	var n = (J.n(J.gi(f, 1.0)) if (f is Array or f is Dictionary or (f and f == f)) else J.parse_int(J.s(d), 10.0))
 	if not J.is_finite_(n):
 		return null
 		pass
-	if J.eq(n, 0.0):
+	if (n is float and n == 0.0):
 		return "sıfır"
 		pass
 	if J.t(J.mod(n, 10.0)):
@@ -111,81 +111,81 @@ static func trNumWord(d = null):
 
 static func trEnding(w = null, suf = null, pc_ = null):
 	var fam = {"i": 1.0, "si": 1.0, "in": 1.0, "nin": 1.0, "ini": 1.0, "sini": 1.0, "ine": 1.0, "sine": 1.0, "inde": 1.0, "sinde": 1.0, "inden": 1.0, "sinden": 1.0, "iyle": 1.0, "siyle": 1.0, "e": 1.0, "ye": 1.0, "yi": 1.0, "de": 1.0, "den": 1.0, "lik": 1.0, "dir": 1.0}
-	var c = J.mc_replace(J.mc_replace(J.mc_replace(J.mc_replace(suf, J.re("[ıuü]", "g"), "i"), J.re("a", "g"), "e"), J.re("t(?=e)", "g"), "d"), J.re("^d(?=ir$)", ""), "d")
+	var c = J.mc_replace(J.mc_replace(J.mc_replace(J.mc_replace(suf, J.re("[ıuü]", "g"), "i"), J.re("a", "g"), "e"), J.re("t(?=e)", "g"), "d"), _RE3, "d")
 	if J.mc_startsWith(c, "ti"):
 		c = ("d" + J.s(J.mc_slice(c, 1.0)))
 		pass
 	if not J.t(J.gi(fam, c)):
 		return null
 		pass
-	c = J.mc_replace(J.mc_replace(J.mc_replace(c, J.re("^s(?=i)", ""), ""), J.re("^n(?=in$)", ""), ""), J.re("^y(?=[ei]$)", ""), "")
+	c = J.mc_replace(J.mc_replace(J.mc_replace(c, _RE4, ""), _RE5, ""), _RE6, "")
 	var vs = J.mc_match(w, J.re("[aeıioöuü]", "g"))
 	var lv = J.gi(vs, (J.length_(vs) - 1.0))
-	var vowelEnd = J.mc_test(J.re("[aeıioöuü]$", ""), w)
-	var hard = J.mc_test(J.re("[çfhkpsştç]$", ""), w)
+	var vowelEnd = J.mc_test(_RE7, w)
+	var hard = J.mc_test(_RE8, w)
 	var H = J.gi({"e": "i", "i": "i", "a": "ı", "ı": "ı", "o": "u", "u": "u", "ö": "ü", "ü": "ü"}, lv)
-	var A_ = ("e" if J.mc_test(J.re("[eiöü]", ""), lv) else "a")
-	var D_ = ("t" if J.t(hard) else "d")
-	var poss = ((("s" + J.s(H)) if J.t(vowelEnd) else H) if J.t(pc_) else (("y" + J.s(H)) if J.t(vowelEnd) else H))
+	var A_ = ("e" if J.mc_test(_RE9, lv) else "a")
+	var D_ = ("t" if (hard is Array or hard is Dictionary or (hard and hard == hard)) else "d")
+	var poss = ((("s" + J.s(H)) if (vowelEnd is Array or vowelEnd is Dictionary or (vowelEnd and vowelEnd == vowelEnd)) else H) if (pc_ is Array or pc_ is Dictionary or (pc_ and pc_ == pc_)) else (("y" + J.s(H)) if (vowelEnd is Array or vowelEnd is Dictionary or (vowelEnd and vowelEnd == vowelEnd)) else H))
 	var _sw1 = c
 	var _m2 = false
 	while true:
-		if not _m2 and J.eq(_sw1, "i"):
+		if not _m2 and (_sw1 is String and _sw1 == "i"):
 			_m2 = true
 		if _m2:
 			return poss
 			pass
-		if not _m2 and J.eq(_sw1, "in"):
+		if not _m2 and (_sw1 is String and _sw1 == "in"):
 			_m2 = true
 		if _m2:
-			return ((("n" + J.s(H)) + "n") if J.t(vowelEnd) else (J.s(H) + "n"))
+			return ((("n" + J.s(H)) + "n") if (vowelEnd is Array or vowelEnd is Dictionary or (vowelEnd and vowelEnd == vowelEnd)) else (J.s(H) + "n"))
 			pass
-		if not _m2 and J.eq(_sw1, "ini"):
+		if not _m2 and (_sw1 is String and _sw1 == "ini"):
 			_m2 = true
 		if _m2:
 			return ((J.s(poss) + "n") + J.s(H))
 			pass
-		if not _m2 and J.eq(_sw1, "ine"):
+		if not _m2 and (_sw1 is String and _sw1 == "ine"):
 			_m2 = true
 		if _m2:
 			return ((J.s(poss) + "n") + J.s(A_))
 			pass
-		if not _m2 and J.eq(_sw1, "inde"):
+		if not _m2 and (_sw1 is String and _sw1 == "inde"):
 			_m2 = true
 		if _m2:
 			return ((J.s(poss) + "nd") + J.s(A_))
 			pass
-		if not _m2 and J.eq(_sw1, "inden"):
+		if not _m2 and (_sw1 is String and _sw1 == "inden"):
 			_m2 = true
 		if _m2:
 			return (((J.s(poss) + "nd") + J.s(A_)) + "n")
 			pass
-		if not _m2 and J.eq(_sw1, "iyle"):
+		if not _m2 and (_sw1 is String and _sw1 == "iyle"):
 			_m2 = true
 		if _m2:
 			return ((J.s(poss) + "yl") + J.s(A_))
 			pass
-		if not _m2 and J.eq(_sw1, "e"):
+		if not _m2 and (_sw1 is String and _sw1 == "e"):
 			_m2 = true
 		if _m2:
-			return (("y" if J.t(vowelEnd) else "") + J.s(A_))
+			return (("y" if (vowelEnd is Array or vowelEnd is Dictionary or (vowelEnd and vowelEnd == vowelEnd)) else "") + J.s(A_))
 			pass
-		if not _m2 and J.eq(_sw1, "de"):
+		if not _m2 and (_sw1 is String and _sw1 == "de"):
 			_m2 = true
 		if _m2:
 			return J.add(D_, A_)
 			pass
-		if not _m2 and J.eq(_sw1, "den"):
+		if not _m2 and (_sw1 is String and _sw1 == "den"):
 			_m2 = true
 		if _m2:
 			return (J.s(J.add(D_, A_)) + "n")
 			pass
-		if not _m2 and J.eq(_sw1, "lik"):
+		if not _m2 and (_sw1 is String and _sw1 == "lik"):
 			_m2 = true
 		if _m2:
 			return (("l" + J.s(H)) + "k")
 			pass
-		if not _m2 and J.eq(_sw1, "dir"):
+		if not _m2 and (_sw1 is String and _sw1 == "dir"):
 			_m2 = true
 		if _m2:
 			return (J.s(J.add(D_, H)) + "r")
@@ -196,22 +196,22 @@ static func trEnding(w = null, suf = null, pc_ = null):
 static func trSuffix(v = null):
 	var _f1 = func(m = null, p = null, d = null, suf = null):
 		var w = trNumWord(d)
-		var e = (trEnding(w, suf, (not not J.t(p))) if J.t(w) else w)
-		return (((J.s(J.add(p, d)) + "'") + J.s(e)) if J.t(e) else m)
+		var e = (trEnding(w, suf, (not not (p is Array or p is Dictionary or (p and p == p)))) if (w is Array or w is Dictionary or (w and w == w)) else w)
+		return (((J.s(J.add(p, d)) + "'") + J.s(e)) if (e is Array or e is Dictionary or (e and e == e)) else m)
 	return (v if ((not J.eq(J.typeof_(v), "string")) or (J.mc_indexOf(v, "'") < 0.0)) else J.mc_replace(v, J.re("(%?)(?<![A-Za-z\\d.,])(\\d+(?:[.,]\\d+)?)'([a-zçğıöşü]+)", "g"), _f1))
 
 static func trText1(s = null):
-	var m = J.mc_match(s, J.re("^([\\s·.,:;+\\-−–“]*)([\\s\\S]*?)([\\s·.,:;!?\\-–”]*)$", ""))
+	var m = J.mc_match(s, _RE10)
 	var pre = J.gi(m, 1.0)
 	var core = J.gi(m, 2.0)
 	var post = J.gi(m, 3.0)
-	if not J.t(core):
+	if not (core is Array or core is Dictionary or (core and core == core)):
 		return s
 		pass
 	var v = trCore(core)
-	if ((v == null) and J.mc_test(J.re("\\((vanguard|striker|mender|reaper)", ""), core)):
+	if ((v == null) and J.mc_test(_RE11, core)):
 		var _f1 = func(x = null, a = null, b = null):
-			return ((("(" + J.s(trCore(a))) + ((", " + J.s(trCore("gear-bearer"))) if J.t(b) else "")) + ")")
+			return ((("(" + J.s(trCore(a))) + ((", " + J.s(trCore("gear-bearer"))) if (b is Array or b is Dictionary or (b and b == b)) else "")) + ")")
 		var r2 = J.mc_replace(core, J.re("\\((vanguard|striker|mender|reaper)(, gear-bearer)?\\)", "g"), _f1)
 		if (not J.eq(r2, core)):
 			v = r2
@@ -222,7 +222,7 @@ static func trText1(s = null):
 			var re = J.gi(_it2, 0.0)
 			var rep = J.gi(_it2, 1.0)
 			var g = J.mc_match(core, re)
-			if (J.t(g) and J.eq(J.typeof_(rep), "function")):
+			if ((g is Array or g is Dictionary or (g and g == g)) and J.eq(J.typeof_(rep), "function")):
 				var r = J.fcall(rep, [g])
 				if (r != null):
 					v = r
@@ -230,7 +230,7 @@ static func trText1(s = null):
 					pass
 				continue
 				pass
-			if J.t(g):
+			if (g is Array or g is Dictionary or (g and g == g)):
 				var _f3 = func(x_1 = null, n = null):
 					return trText((J.gi(g, J.n(n)) if J.t(J.gi(g, J.n(n))) else ""))
 				var _f4 = func(x_2 = null, n_1 = null):
@@ -295,7 +295,7 @@ static func trText1(s = null):
 				i_1 = J.n(i_1) + 1.0
 				pass
 			pass
-		if J.t(changed):
+		if (changed is Array or changed is Dictionary or (changed and changed == changed)):
 			v = J.mc_join(out, ". ")
 			pass
 		pass
@@ -317,10 +317,10 @@ static func trText1(s = null):
 			pass
 		pass
 	if (v == null):
-		var k = J.mc_match(core, J.re("^([+-]?\\d+(?:[.,]\\d+)*%?) (.+)$", ""))
-		if J.t(k):
+		var k = J.mc_match(core, _RE12)
+		if (k is Array or k is Dictionary or (k and k == k)):
 			var _t9 = trCore(("# " + J.s(J.gi(k, 2.0))))
-			var r_1 = (_t9 if J.t(_t9) else trCore(J.gi(k, 2.0)))
+			var r_1 = (_t9 if (_t9 is Array or _t9 is Dictionary or (_t9 and _t9 == _t9)) else trCore(J.gi(k, 2.0)))
 			if (r_1 != null):
 				v = (r_1 if J.mc_startsWith(r_1, J.gi(k, 1.0)) else ((J.s(J.gi(k, 1.0)) + " ") + J.s(r_1)))
 				pass
@@ -329,7 +329,7 @@ static func trText1(s = null):
 	return (s if (v == null) else J.add(J.add(pre, v), post))
 
 static func trDom(root = null):
-	if (((not J.eq(J.g(L_Scenes.VIEW, "lang"), "tr")) or not J.t(root)) or (not J.eq(J.typeof_(J.g(J.builtin("document"), "createTreeWalker")), "function"))):
+	if (((not J.eq((L_Scenes.VIEW.get("lang") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "lang")), "tr")) or not (root is Array or root is Dictionary or (root and root == root))) or (not J.eq(J.typeof_(J.g(J.builtin("document"), "createTreeWalker")), "function"))):
 		return null
 		pass
 	var w = J.call_static("document", "createTreeWalker", [root, 4.0])
@@ -337,10 +337,10 @@ static func trDom(root = null):
 	while true:
 		var _t2 = J.mcall(w, "nextNode", [])
 		n = _t2
-		if not (J.t(_t2)):
+		if not ((_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2))):
 			break
-		var v = J.g(n, "nodeValue")
-		if J.mc_test(J.re("[A-Za-z]", ""), v):
+		var v = (n.get("nodeValue") if n is Dictionary else J.g(n, "nodeValue"))
+		if J.mc_test(_RE1, v):
 			var t = trText(v)
 			if (not J.eq(t, v)):
 				J.sk(n, "nodeValue", t)
@@ -350,7 +350,7 @@ static func trDom(root = null):
 	var _f3 = func(el = null):
 		for a in J.iter(["title", "aria-label", "placeholder"]):
 			var v_1 = J.mcall(el, "getAttribute", [a])
-			if J.t(v_1):
+			if (v_1 is Array or v_1 is Dictionary or (v_1 and v_1 == v_1)):
 				var t_1 = trText(v_1)
 				if (not J.eq(t_1, v_1)):
 					J.mcall(el, "setAttribute", [a, t_1])
@@ -364,24 +364,24 @@ static func saveView():
 
 static func applyView():
 	var c = J.g(J.g(J.builtin("document"), "body"), "classList")
-	J.mcall(c, "toggle", ["compact", J.eq(J.g(L_Scenes.VIEW, "size"), (-1.0))])
-	J.mcall(c, "toggle", ["ts1", J.eq(J.g(L_Scenes.VIEW, "size"), 1.0)])
-	J.mcall(c, "toggle", ["ts2", J.eq(J.g(L_Scenes.VIEW, "size"), 2.0)])
-	J.mcall(c, "toggle", ["ts3", J.eq(J.g(L_Scenes.VIEW, "size"), 3.0)])
-	J.mcall(c, "toggle", ["calm", J.g(L_Scenes.VIEW, "calm")])
-	J.mcall(c, "toggle", ["hc", J.g(L_Scenes.VIEW, "hc")])
-	J.mcall(c, "toggle", ["nobg", J.g(L_Scenes.VIEW, "nobg")])
+	J.mcall(c, "toggle", ["compact", J.eq((L_Scenes.VIEW.get("size") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "size")), (-1.0))])
+	J.mcall(c, "toggle", ["ts1", J.eq((L_Scenes.VIEW.get("size") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "size")), 1.0)])
+	J.mcall(c, "toggle", ["ts2", J.eq((L_Scenes.VIEW.get("size") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "size")), 2.0)])
+	J.mcall(c, "toggle", ["ts3", J.eq((L_Scenes.VIEW.get("size") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "size")), 3.0)])
+	J.mcall(c, "toggle", ["calm", (L_Scenes.VIEW.get("calm") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "calm"))])
+	J.mcall(c, "toggle", ["hc", (L_Scenes.VIEW.get("hc") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "hc"))])
+	J.mcall(c, "toggle", ["nobg", (L_Scenes.VIEW.get("nobg") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "nobg"))])
 	J.mcall(c, "toggle", ["lite", L_Scenes.fxLight()])
 
 static func downloadSave():
 	var code = L_GamePlayer.exportCode()
-	if not J.t(code):
+	if not (code is Array or code is Dictionary or (code and code == code)):
 		return false
 		pass
 	var url = J.call_static("URL", "createObjectURL", [J.new_obj("Blob", [[code], {"type": "text/plain"}])])
 	var a = J.call_static("document", "createElement", ["a"])
 	J.sk(a, "href", url)
-	J.sk(a, "download", (((("ledger-of-the-dead-day" + J.s(J.g(L_GameData.S, "day"))) + "-lv") + J.s(J.g(J.g(L_GameData.S, "player"), "lvl"))) + ".txt"))
+	J.sk(a, "download", (((("ledger-of-the-dead-day" + J.s((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))) + "-lv") + J.s(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl"))) + ".txt"))
 	J.mcall(J.g(J.builtin("document"), "body"), "appendChild", [a])
 	J.mcall(a, "click", [])
 	J.mcall(a, "remove", [])
@@ -391,9 +391,22 @@ static func downloadSave():
 	return true
 
 static func importText(txt = null):
-	txt = J.mc_trim(J.s((txt if J.t(txt) else "")))
+	txt = J.mc_trim(J.s((txt if (txt is Array or txt is Dictionary or (txt and txt == txt)) else "")))
 	if J.eq(J.mc_indexOf(txt, L_GamePlayer.CODE_TAG), 0.0):
 		return L_GamePlayer.importCode(txt)
 		pass
 	return L_GamePlayer.adoptSave(J.call_static("JSON", "parse", [txt]))
 
+static var _RE0 = J.re("^[a-z]", "")
+static var _RE1 = J.re("[A-Za-z]", "")
+static var _RE2 = J.re("[.,](\\d+)$", "")
+static var _RE3 = J.re("^d(?=ir$)", "")
+static var _RE4 = J.re("^s(?=i)", "")
+static var _RE5 = J.re("^n(?=in$)", "")
+static var _RE6 = J.re("^y(?=[ei]$)", "")
+static var _RE7 = J.re("[aeıioöuü]$", "")
+static var _RE8 = J.re("[çfhkpsştç]$", "")
+static var _RE9 = J.re("[eiöü]", "")
+static var _RE10 = J.re("^([\\s·.,:;+\\-−–“]*)([\\s\\S]*?)([\\s·.,:;!?\\-–”]*)$", "")
+static var _RE11 = J.re("\\((vanguard|striker|mender|reaper)", "")
+static var _RE12 = J.re("^([+-]?\\d+(?:[.,]\\d+)*%?) (.+)$", "")
