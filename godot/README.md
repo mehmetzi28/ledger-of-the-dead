@@ -11,24 +11,21 @@ and Godot only draws what that code says. A fight in Godot and a fight in the br
 
 ## Play without Node
 
-`node godot/bridge/pack.js` packs the rules into one program, `godot/bridge/bin/lotd-rules` (`.exe` on Windows), with
-Node's single executable applications. The built game, `inside.js`, the fake browser and the host all go inside a copy of
-the node binary, so the machine that plays needs no Node. The client looks for that program first: through `LOTD_RULES`,
-then next to its own executable (where it goes beside an exported game), then in `bridge/bin`. Only if none of those
-exists does it fall back to `node host.js`. The commands are the same either way. The program is about 120 MB (it is
-Node), it is built for the machine that packs it, and it is not committed (`bridge/bin` is ignored). Pack again after
-every `node tools/build.js`, because the rules inside are the ones from when it was packed.
+`node godot/bridge/pack.js` packs the rules into one program, `godot/bridge/bin/lotd-rules` (`.exe` on Windows), so
+the machine that plays needs no Node. By default it uses [QuickJS](https://bellard.org/quickjs/), a small JavaScript
+engine: `bridge/qhost.js` (the same fake browser as `tests/load-game.js`, with the en-US number and date formatting Node
+has), the game's script and `inside.js` are compiled to bytecode inside it. The result is about 7 MB and answers a press in
+about 70 ms. The first pack downloads QuickJS 2025-09-13 from bellard.org, checks it against its SHA-256 and builds it
+in `bridge/.quickjs` (needs curl, tar, make and a C compiler; on Windows, MSYS2/MinGW). `pack.js --node` makes the
+older kind instead: the rules inside a copy of Node (single executable applications, about 120 MB, no compiler needed).
 
-To ship a build: export the project from the Godot editor for a platform, pack the rules on that platform, and put
-`lotd-rules` beside the exported executable. CI packs it on Linux and plays the smoke test with Node out of reach
-(`--rules=packed` fails if the client fell back to Node).
+`node godot/bridge/compare.js` plays the same commands with the same seeded dice through `node host.js` and through the
+packed program (a day 101 save: every page, a gate fight, the Tower, the Rift, Turkish, the icons, export) and fails on
+any difference. CI packs with QuickJS, runs it, and plays the smoke test with Node out of reach.
 
-The menu offers the bot's saves (day 26 and day 101), a new game, or a save from the browser: paste a save code, or open a
-save file downloaded from the web game's Settings. The client keeps its own save in Godot's user folder whenever you come
-home, and **Copy the save code** in the town takes it back to the browser.
-
-In a fight: click a foe to target it (or press Tab), press 1 to 9 for the first nine actions, and use Speed in the top bar
-to play the turns faster.
+The client looks for the program through `LOTD_RULES`, then next to its own executable (where it goes beside an exported
+game), then in `bridge/bin`, which it skips while developing if the program is older than `index.html` or the bridge
+files. Only then does it fall back to `node host.js`. Pack again after every `node tools/build.js`.
 
 ## How it fits together
 
@@ -36,7 +33,7 @@ to play the turns faster.
 |---|---|
 | `bridge/host.js` | Loads the built `index.html` into Node with the same small fake browser the tests use (`tests/load-game.js`) and answers one JSON command per line on stdin. |
 | `bridge/inside.js` | Runs inside the game's scope. A press calls the page's own `ACTIONS[a](k)` and `settled()`, exactly as a click does. It returns the state to draw, the buttons the page would show on this screen (read from the page's HTML), and the turn's log lines and combat cues (the `fxe` calls the PixiJS stage also listens to). |
-| `bridge/pack.js` | Packs host, rules and game into one program that needs no Node (see "Play without Node"). |
+| `bridge/pack.js`, `bridge/qhost.js`, `bridge/compare.js` | Pack the rules into one program that needs no Node (QuickJS by default), and check it plays exactly as Node does (see "Play without Node"). |
 | `scripts/bridge.gd` | Starts the packed rules program, or `host.js` under Node, and talks to it (autoload `Bridge`). |
 | `scripts/sound.gd` | The game's effects and music, synthesized from the same numbers as `src/scenes.js` (autoload `Sound`). |
 | `scripts/arena.gd` | The isometric field: orthographic camera at the true isometric angle, a stone floor, pillars, graves and torches lit per gate, your side on the left and the foes on the right in their front and back rows. Plays each turn's cues in order: lunges, casts, hits, falls. |
@@ -124,8 +121,8 @@ The fonts are the web game's own (SIL Open Font License, `fonts/OFL.txt`).
 
 ## Notes for the next steps
 
-- **A smaller rules program.** The packed program carries all of Node. An embedded JavaScript engine (QuickJS as a
-  GDExtension) would make it a few MB and remove the second process, and the commands would stay the same.
+- **One process.** The rules run in a small second program. QuickJS inside Godot as a GDExtension would remove the
+  process too; the commands would stay the same.
 - **Art.** The bodies are built from primitives in `model.gd`, one function per plan. Hand-made models could replace one
   plan at a time; the joints (hips, torso, head, arms, legs) are what the animations need.
 - **Screens.** A screen the client does not draw natively can still be read from the page's buttons; native screens

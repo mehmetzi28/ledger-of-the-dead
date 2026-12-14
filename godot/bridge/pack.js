@@ -1,14 +1,16 @@
 #!/usr/bin/env node
-// Packs the rules host into one program that needs no Node.js installed: Node's single executable applications.
-// The built game (index.html), inside.js, the fake browser (tests/load-game.js) and host.js all go inside a copy of
-// this machine's node binary. The Godot client finds it next to itself (or in godot/bridge/bin while developing) and
-// starts it instead of `node host.js index.html`; the commands are the same.
+// Packs the rules into one program, so the machine that plays needs no Node.js. Two ways:
 //
-//   node tools/build.js            # build index.html first
-//   node godot/bridge/pack.js      # -> godot/bridge/bin/lotd-rules (lotd-rules.exe on Windows)
+//   node godot/bridge/pack.js          QuickJS (default): qhost.js, the game's script and inside.js compiled to bytecode
+//                                      inside a small JavaScript engine, about 7 MB. Needs curl, tar, make and a C
+//                                      compiler the first time (QuickJS is fetched from bellard.org, checked by its
+//                                      SHA-256, and built in godot/bridge/.quickjs). On Windows, build under MSYS2/MinGW.
+//   node godot/bridge/pack.js --node   Node's single executable applications: host.js, tests/load-game.js, inside.js
+//                                      and the built game inside a copy of this node binary, about 120 MB.
 //
-// It builds for the machine it runs on (copy the result next to an exported game for that platform). It needs
-// `postject` from npm, fetched with npx the first time.
+// Both give godot/bridge/bin/lotd-rules (lotd-rules.exe on Windows), which the client starts instead of
+// `node host.js index.html`; the commands are the same, and compare.js checks both play exactly as Node does.
+// Build index.html first (node tools/build.js): the rules inside are the ones from when it was packed.
 'use strict';
 const fs=require('fs'), path=require('path'), cp=require('child_process');
 const ROOT=path.join(__dirname,'..','..');
@@ -19,6 +21,8 @@ const html=path.join(ROOT,'index.html');
 if(!fs.existsSync(html)){ console.error('index.html is missing: run node tools/build.js first'); process.exit(1); }
 fs.mkdirSync(BIN,{recursive:true});
 fs.writeFileSync(path.join(BIN,'.gdignore'),'');   // Godot leaves the folder alone (no import of a 100 MB program)
+
+if(!process.argv.includes('--node')){ packQuickJS(); process.exit(0); }
 const tmp=fs.mkdtempSync(path.join(require('os').tmpdir(),'lotd-sea-'));
 
 // One script, no relative requires (a single executable can only require Node's own modules): load-game.js and
@@ -47,4 +51,29 @@ if(MAC) run('codesign',['--remove-signature',OUT]);
 run('npx',['--yes','postject@1.0.0-alpha.6',OUT,'NODE_SEA_BLOB',path.join(tmp,'sea.blob'),'--sentinel-fuse','NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2'].concat(MAC?['--macho-segment-name','NODE_SEA']:[]));
 if(MAC) run('codesign',['--sign','-',OUT]);
 fs.rmSync(tmp,{recursive:true,force:true});
-console.log('packed: '+OUT+' ('+(fs.statSync(OUT).size/1048576).toFixed(0)+' MB)');
+console.log('packed (Node): '+OUT+' ('+(fs.statSync(OUT).size/1048576).toFixed(0)+' MB)');
+
+function packQuickJS(){
+  const VER='2025-09-13', SHA='6f1f322aea3bb3a90858db85c9fe717013fde4df7dfcafe2f57e78f5bb4b4a0c';
+  const QD=path.join(__dirname,'.quickjs'), SRC=path.join(QD,'quickjs-'+VER);
+  const sh=(cmd,args,cwd)=>{ const r=cp.spawnSync(cmd,args,{stdio:'inherit',cwd,shell:WIN}); if(r.status!==0){ console.error('failed: '+cmd+' '+args.join(' ')); process.exit(1); } };
+  fs.mkdirSync(QD,{recursive:true}); fs.writeFileSync(path.join(QD,'.gdignore'),'');
+  if(!fs.existsSync(path.join(SRC,'libquickjs.a'))||!fs.existsSync(path.join(SRC,WIN?'qjsc.exe':'qjsc'))){
+    const tar=path.join(QD,'quickjs-'+VER+'.tar.xz');
+    if(!fs.existsSync(tar)) sh('curl',['-sSL','-o',tar,'https://bellard.org/quickjs/quickjs-'+VER+'.tar.xz']);
+    const got=require('crypto').createHash('sha256').update(fs.readFileSync(tar)).digest('hex');
+    if(got!==SHA){ fs.rmSync(tar); console.error('QuickJS download does not match its SHA-256 ('+got+'): removed, try again'); process.exit(1); }
+    sh('tar',['xf',tar],QD);
+    sh('make',['-j4','libquickjs.a','qjsc'],SRC);
+  }
+  // the game's script and inside.js, built in as strings; qhost.js picks them up instead of reading files
+  const page=fs.readFileSync(html,'utf8'), m=page.match(/<script>([\s\S]*)<\/script>/);
+  if(!m){ console.error('No inline <script> in index.html'); process.exit(1); }
+  const tmp=fs.mkdtempSync(path.join(require('os').tmpdir(),'lotd-qjs-'));
+  fs.writeFileSync(path.join(tmp,'embed.js'),'globalThis.__LOTD_EMBED='+JSON.stringify({game:m[1],inside:fs.readFileSync(path.join(__dirname,'inside.js'),'utf8'),
+    css:(page.match(/<style>([\s\S]*?)<\/style>/)||[])[1]||''})+';\n');
+  sh(path.join(SRC,'qjsc'),['-s','-S','8388608','-o',OUT,path.join(tmp,'embed.js'),path.join(__dirname,'qhost.js')],tmp);
+  if(!WIN&&!MAC) cp.spawnSync('strip',[OUT]);
+  fs.rmSync(tmp,{recursive:true,force:true});
+  console.log('packed (QuickJS): '+OUT+' ('+(fs.statSync(OUT).size/1048576).toFixed(1)+' MB)');
+}

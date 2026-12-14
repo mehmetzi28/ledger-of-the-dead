@@ -54,9 +54,15 @@ jobs:
             grep -q "SMOKE OK" smoke.log
             ! grep -q "SCRIPT ERROR" smoke.log
           done
-      - name: Pack the rules into one program and play with no Node
+      - name: Cache QuickJS
+        uses: actions/cache@v4
+        with:
+          path: godot/bridge/.quickjs
+          key: quickjs-2025-09-13-${{ runner.os }}
+      - name: Pack the rules with QuickJS, check they play as Node does, and play with no Node
         run: |
           node godot/bridge/pack.js
+          node godot/bridge/compare.js
           LOTD_NODE=/nonexistent/node timeout 300 ~/godot/godot --headless --path godot -- --smoke --rules=packed 2>&1 | tee smoke.log
           grep -q "SMOKE OK" smoke.log
           ! grep -q "SCRIPT ERROR" smoke.log
