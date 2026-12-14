@@ -1,1 +1,4 @@
 hunt/
+
+# Godot editor cache
+godot/.godot/

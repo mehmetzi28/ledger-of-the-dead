@@ -1,0 +1,61 @@
+# Ledger of the Dead in Godot (proof of concept)
+
+An isometric client for the game, built in Godot 4.8. It does not copy the rules: the web game's own code runs next to it
+and Godot only draws what that code says. A fight in Godot and a fight in the browser are the same fight.
+
+## Run it
+
+1. Install [Godot 4.8](https://godotengine.org/download) and Node.js 20 or newer (the same Node the tests use).
+2. Build the web game once if `index.html` is stale: `node tools/build.js`.
+3. Open this `godot/` folder in the Godot editor and press Play, or run `godot --path godot` from the repository root.
+
+The menu offers the bot's saves (day 26 and day 101), a new game, or a save from the browser: paste a save code, or open a
+save file downloaded from the web game's Settings. The client keeps its own save in Godot's user folder whenever you come
+home, and **Copy the save code** in the town takes it back to the browser.
+
+In a fight: click a foe to target it (or press Tab), press 1 to 9 for the first nine actions, and use Speed in the top bar
+to play the turns faster.
+
+## How it fits together
+
+| Piece | What it does |
+|---|---|
+| `bridge/host.js` | Loads the built `index.html` into Node with the same small fake browser the tests use (`tests/load-game.js`) and answers one JSON command per line on stdin. |
+| `bridge/inside.js` | Runs inside the game's scope. A press calls the page's own `ACTIONS[a](k)` and `settled()`, exactly as a click does. It returns the state to draw, the buttons the page would show on this screen (read from the page's HTML), and the turn's log lines and combat cues (the `fxe` calls the PixiJS stage also listens to). |
+| `scripts/bridge.gd` | Starts `host.js` and talks to it (autoload `Bridge`). |
+| `scripts/arena.gd` | The isometric field: orthographic camera at the true isometric angle, a stone floor, pillars, graves and torches lit per gate, your side on the left and the foes on the right in their front and back rows. Plays each turn's cues in order: lunges, casts, hits, falls. |
+| `scripts/figure.gd` | One fighter, built from simple shapes for now: role sets the silhouette (shield, blade, staff, scythe, orb), kind sets the colour, bosses are large and crowned, elites wear a gold band. Overhead: HP bar, name, conditions, and a foe's intent. |
+| `scripts/main.gd` | The menu, the town's gate list, the action bar, the log, and the screens between rooms (raising, events, doors, the fall). |
+
+Commands the host understands: `hello`, `state`, `new_game`, `load_json {save}`, `load_code {code}`, `export`,
+`press {a, k}`. `press` takes any `data-a`/`data-k` pair from the web page, so a screen the client does not draw yet can
+still be played through its buttons.
+
+## Test it
+
+```
+godot --headless --path godot --import          # once, builds the editor cache
+godot --headless --path godot -- --smoke        # loads the day 26 save, fights a room, checks the field, goes home
+```
+
+`--smoke` fails (exit code 1) if the save does not load, the field shows a different number of fighters than the rules
+have, a fighter stands that the rules say is down, or the fight does not end. CI runs it on every push. Options:
+`--gate=N`, `--save=PATH`, and `--shot=PATH --at=battle|raise|town` for a screenshot (needs a display, not `--headless`).
+
+## What works and what does not yet
+
+Works: loading any save (browser code or file, the bot's saves, a new game), the gate list, every fight action the web
+game offers (strike, siphon, ward, skills, orders, potions, ultimates, Elder actives, flee), targeting, the foes'
+intents, raising, events between rooms, doors, the fall and Instant Retry, going home, saving.
+
+Not yet: the town's own pages (market, buildings, skills, army management and the rest are in the browser; the save code
+moves between the two), the valley map, the Tower, the Rift, sieges as their own scene, Turkish, music and sound, real
+models and animation.
+
+## Notes for the next steps
+
+- **Shipping without Node installed.** The host can be packed with Node's single executable applications into one file that
+  ships next to the Godot export, or replaced by a JavaScript engine inside Godot. Either way the commands stay the same.
+- **Art.** Every figure is built in `figure.gd` from its role, kind and rank, so swapping in models is one function.
+- **Screens.** A screen the client does not draw natively can still be read from the page's buttons; native screens
+  replace them one by one.
