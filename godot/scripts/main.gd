@@ -18,9 +18,9 @@ extends Node
 const Arena = preload("res://scripts/arena.gd")
 const Figure = preload("res://scripts/figure.gd")
 const Gothic = preload("res://scripts/gothic.gd")
+const PageView = preload("res://scripts/page.gd")
 const SAVE_PATH := "user://lotd-save.json"
 const SETTINGS_PATH := "user://settings.json"
-const PAGE_SKIP := ["keys", "settings", "fold"]
 const UI_ONLY := ["asort", "view", "mdet", "mtab", "renameo", "rename", "renamex", "logall", "keys", "lostv", "settings", "spell"]
 const BONE := Gothic.BONE
 const DIM := Gothic.DIM
@@ -58,6 +58,7 @@ var _menu_btn: Button
 var _rail_panel: PanelContainer
 var _rail_box: VBoxContainer
 var _sel_box: StyleBox
+var _page
 
 
 func _ready() -> void:
@@ -239,6 +240,7 @@ func _build_ui() -> void:
 	_rail_box = VBoxContainer.new()
 	_rail_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rs.add_child(_rail_box)
+	_page = PageView.new(self)
 	_sel_box = _ui.theme.get_stylebox("hover", "Button").duplicate()   # the chosen tab wears the gold edge
 
 	_toast = Label.new()
@@ -290,11 +292,11 @@ const TIER_COL := [Color("b4ab9d"), Color("7fd35a"), Color("5fa8f0"), Color("b68
 var _pics := {}   # icon id -> Texture2D (null if it would not load)
 
 
-func _fetch_pics(blocks: Array) -> void:
+func _fetch_ids(ids: Array) -> void:
 	var want: Array = []
-	for b in blocks:
-		if b.has("icon") and not _pics.has(str(b.icon.k)) and not want.has(str(b.icon.k)):
-			want.append(str(b.icon.k))
+	for id in ids:
+		if not _pics.has(str(id)) and not want.has(str(id)):
+			want.append(str(id))
 	if want.is_empty():
 		return
 	var r := Bridge.call_cmd({"cmd": "svgs", "ids": want})
@@ -710,87 +712,11 @@ func _clear(box: Node) -> void:
 		c.queue_free()
 
 
-## Draws a page the web game wrote, from the bridge's blocks: headings, text, rows of buttons, choices and bars.
-## Any screen without its own Godot scene is still fully playable this way.
-func _render_blocks(box: VBoxContainer, blocks: Array) -> void:
-	_fetch_pics(blocks)
-	var flow: HFlowContainer = null
-	for b in blocks:
-		var t := str(b.get("t", ""))
-		if t != "btn":
-			flow = null
-		match t:
-			"h":
-				var lv := int(b.get("lv", 3))
-				box.add_child(_heading(str(b.text), GOLD, 24 if lv <= 2 else 19))
-			"p":
-				if b.has("icon") and _pic(b.icon):
-					# an item or a creature with its painting beside it, framed in its tier's colour
-					var row := HBoxContainer.new()
-					row.add_theme_constant_override("separation", 10)
-					row.add_child(_pic_frame(b.icon, 44))
-					var lbl := _para(str(b.text), BONE)
-					lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-					lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-					row.add_child(lbl)
-					box.add_child(row)
-				else:
-					box.add_child(_para(str(b.text), BONE))
-			"btn":
-				if b.a in PAGE_SKIP:
-					continue
-				var btn := _button(str(b.label), func(): _press(str(b.a), b.k), b.on, str(b.get("tip", "")))
-				if b.has("icon") and _pic(b.icon):
-					btn.icon = _pic(b.icon)
-					btn.add_theme_constant_override("icon_max_width", 40 if str(b.label) == "" else 26)
-					if str(b.label) == "":
-						btn.custom_minimum_size = Vector2(54, 54)
-						btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-					var tc := _tier_col(b.icon)
-					if tc != Color():
-						btn.add_theme_color_override("icon_normal_color", Color.WHITE)
-						btn.add_theme_color_override("font_color", tc.lerp(BONE, 0.35))
-				if b.get("sel", false):
-					btn.add_theme_color_override("font_color", GOLD)
-					btn.add_theme_stylebox_override("normal", _sel_box)
-				if str(b.label).length() > 48:
-					# a long button (a door, an event's choice) takes the full width and wraps
-					btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-					btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-					box.add_child(btn)
-					flow = null
-					continue
-				if flow == null:
-					flow = HFlowContainer.new()
-					flow.add_theme_constant_override("h_separation", 6)
-					flow.add_theme_constant_override("v_separation", 6)
-					box.add_child(flow)
-				flow.add_child(btn)
-			"sel":
-				var ob := OptionButton.new()
-				var opts: Array = b.get("opts", [])
-				for i in opts.size():
-					ob.add_item(str(opts[i].text), i)
-					if opts[i].get("on", false):
-						ob.select(i)
-				ob.item_selected.connect(func(i): _press(str(b.a), opts[i].v))
-				box.add_child(ob)
-			"input":
-				var le := LineEdit.new()
-				le.text = str(b.get("value", ""))
-				le.placeholder_text = str(b.get("ph", ""))
-				if int(b.get("max", 0)) > 0:
-					le.max_length = int(b.max)
-				# what is typed goes to the page's own input listener, as in the browser
-				le.text_changed.connect(func(v): Bridge.call_cmd({"cmd": "type", "id": str(b.id), "value": v}))
-				le.text_submitted.connect(func(v): _submit_input(str(b.id), v))
-				box.add_child(le)
-			"bar":
-				var pb := ProgressBar.new()
-				pb.custom_minimum_size = Vector2(240, 8)
-				pb.show_percentage = false
-				pb.value = float(b.v)
-				box.add_child(pb)
+## Draws a page the web game wrote, laid out from the bridge's tree (see page.gd). Any screen without its own Godot
+## scene is still fully playable this way.
+func _render_blocks(box: VBoxContainer, nodes: Array) -> void:
+	var w := 260.0 if box == _rail_box else (-_sheet.offset_left - 12.0 - 56.0)
+	_page.render(box, nodes, w)
 
 
 # ======================================================================= the smoke test and screenshots
@@ -940,7 +866,7 @@ func _auto() -> void:
 	var bad := RegEx.create_from_string("undefined|\\bNaN\\b|\\[object")
 	for tab in ["army", "market", "skills", "gear", "lore", "codex", "vmap", "town"]:
 		await _press("tab", tab)
-		var blocks: Array = state.get("page", [])
+		var blocks: Array = PageView.flatten(state.get("page", []))
 		if blocks.size() < 3:
 			fail.call("the %s page is empty" % tab)
 			return
@@ -948,14 +874,14 @@ func _auto() -> void:
 		if bad.search(text):
 			fail.call("the %s page shows %s" % [tab, bad.search(text).get_string()])
 			return
-		if _sheet_box.get_child_count() < 3:
+		if _sheet_box.get_child_count() < 3 or _sheet_box.get_combined_minimum_size().y < 300:
 			fail.call("the %s page drew nothing" % tab)
 			return
 		if tab in ["gear", "army"]:
 			# the page's painted icons come through: items in their tier's frame, your dead on their buttons
 			var shown := 0
 			for b in blocks:
-				if b.has("icon") and _pic(b.icon) != null:
+				if b.has("icon") and _pic(b.icon) != null or (b.has("r") and b.r.any(func(r): return r.has("ic") and _pic(r.ic) != null)):
 					shown += 1
 			if shown == 0:
 				fail.call("the %s page shows no icons" % tab)
