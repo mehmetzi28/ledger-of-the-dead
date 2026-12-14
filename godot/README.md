@@ -1,4 +1,4 @@
-# Ledger of the Dead in Godot (proof of concept)
+# Ledger of the Dead in Godot
 
 An isometric client for the game, built in Godot 4.8. It does not copy the rules: the web game's own code runs next to it
 and Godot only draws what that code says. A fight in Godot and a fight in the browser are the same fight.
@@ -8,6 +8,15 @@ and Godot only draws what that code says. A fight in Godot and a fight in the br
 1. Install [Godot 4.8](https://godotengine.org/download) and Node.js 20 or newer (the same Node the tests use).
 2. Build the web game once if `index.html` is stale: `node tools/build.js`.
 3. Open this `godot/` folder in the Godot editor and press Play, or run `godot --path godot` from the repository root.
+
+The menu offers the bot's saves (day 26 and day 101, when the repository is there), a new game, or a save from the
+browser: paste a save code, or open a save file downloaded from the web game's Settings. The client keeps its own save in
+Godot's user folder whenever you come home, and **Copy the save code** in the town takes it back to the browser.
+
+In a fight: click a foe to target it (or press Tab), press 1 to 9 for the first nine actions, and use Speed in the top bar
+to play the turns faster. The mouse wheel brings the field closer, F11 switches to full screen (remembered), and the action
+bar grows to show every row of actions, moving the field up with it. Sound, Music, a volume slider and Models/Paintings
+sit in the top bar.
 
 ## Play without Node
 
