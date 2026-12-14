@@ -140,7 +140,29 @@ func _ready() -> void:
 
 ## The camera's zoom (world units on screen, top to bottom) and where the scene's centre sits, in pixels from the
 ## screen's centre (negative x: left), so the panels never cover it.
+var _view_size := 11.0
+var _view_off := Vector2.ZERO
+var ui_bottom := 0.0   # how much taller than usual the action bar stands: the fight moves up by half of it
+var _zoom := 1.0   # the player's own zoom (mouse wheel), on top of each view's size
+
+
+func set_ui_bottom(px: float) -> void:
+	if absf(px - ui_bottom) < 1.0:
+		return
+	ui_bottom = px
+	if _view == "fight" or _view == "yard":
+		set_view(11.0, Vector2(-190, 30 - ui_bottom / 2.0))
+
+
+func zoom_by(f: float) -> void:
+	_zoom = clampf(_zoom * f, 0.55, 1.4)
+	set_view(_view_size, _view_off)
+
+
 func set_view(size: float, offset_px: Vector2) -> void:
+	_view_size = size
+	_view_off = offset_px
+	size *= _zoom
 	cam.size = size
 	var px := size / 900.0
 	cam.position = Vector3(0, 0.6, 0) + cam.basis.z * 40.0 - cam.basis.x * offset_px.x * px + cam.basis.y * offset_px.y * px
@@ -546,7 +568,7 @@ func sync(state: Dictionary, animate_new := true) -> void:
 			"town":
 				set_view(16.5, Vector2(-250, -10))
 			_:
-				set_view(11.0, Vector2(-190, 30))
+				set_view(11.0, Vector2(-190, 30 - ui_bottom / 2.0))
 	if place:
 		set_target("")
 		return

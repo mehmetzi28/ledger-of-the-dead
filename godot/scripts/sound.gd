@@ -344,6 +344,7 @@ func _start_theme(info: Dictionary) -> Dictionary:
 		p.set_meta("part", lp[3])
 		p.play()
 		th.players.append(p)
+	_prerender(th)
 	_echo.feedback_delay_ms = 60.0 / float(P.bpm) * 0.75 * 1000.0
 	_echo.feedback_level_db = linear_to_db(float(P.get("echo", 0.36)))
 	return th
@@ -416,6 +417,38 @@ func _tick(th: Dictionary) -> void:
 		th.step += 1
 
 
+## Every note the theme can play (its wander stays within -3..9 steps, the motif and its answer a little above), made
+## on a worker thread as the theme starts, so the first bars never wait for a render.
+func _prerender(th: Dictionary) -> void:
+	var V = th.V
+	if V == null:
+		return
+	var semis := {}
+	if th.P.get("atonal"):
+		for n in range(-9, 22):
+			semis[n] = true
+	else:
+		for d in range(-3, 14):
+			semis[_deg(th.M, d)] = true
+	var todo := []
+	for n in semis:
+		var f := float(th.P.root) * pow(2.0, (int(n) + 12 * (2 + int(V.oct))) / 12.0)
+		var key := "%s|%s|%.2f" % [th.P.lead, JSON.stringify(V), f]
+		if not _note_cache.has(key):
+			_note_cache[key] = []   # being made
+			todo.append([key, f])
+	if todo.is_empty():
+		return
+	WorkerThreadPool.add_task(func():
+		for t in todo:
+			var buf := _render_note(V, t[1])
+			_store_note.call_deferred(t[0], buf))
+
+
+func _store_note(key: String, buf: PackedFloat32Array) -> void:
+	_note_cache[key] = [_wav(buf), 0.25]
+
+
 static func _deg(M: Array, d: int) -> int:
 	var L := M.size()
 	return int(M[posmod(d, L)]) + 12 * floori(float(d) / L)
@@ -430,7 +463,11 @@ func _note(th: Dictionary, semis: int) -> void:
 	if not _note_cache.has(key):
 		var buf := _render_note(V, f)
 		_note_cache[key] = [_wav(buf), 0.25]   # rendered at four times its level, for 16 bits
+	elif _note_cache[key].is_empty():
+		return   # still being made in the background: this one note is skipped rather than stalling a frame
 	var c: Array = _note_cache[key]
+	if c.is_empty():
+		return
 	var p := _note_players[_rr % _note_players.size()]
 	_rr += 1
 	p.stream = c[0]

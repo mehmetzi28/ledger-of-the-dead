@@ -357,6 +357,8 @@ func _load_sound() -> void:
 	var st := _settings()
 	Sound.set_options(bool(st.get("sound", true)), bool(st.get("music", true)), float(st.get("music_vol", 0.7)))
 	_vol.set_value_no_signal(Sound.music_vol)
+	if bool(st.get("fullscreen", false)) and not opts.has("smoke") and not opts.has("shot"):
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	arena.figure_style = str(opts.get("figures", st.get("figures", "models")))
 	_sound_labels()
 
@@ -432,7 +434,7 @@ func _show_menu() -> void:
 	_clear_sheet()
 	_sheet.visible = true
 	_sheet_box.add_child(_heading("Ledger of the Dead", GOLD, 34))
-	_sheet_box.add_child(_para("The Godot client, an early proof of concept. The rules are the web game's own; this window draws them on an isometric field. Saves are the same as the browser's: a save code or a save file from Settings works here, and the code this client makes works there."))
+	_sheet_box.add_child(_para("The rules are the web game's own; this window draws them on an isometric field, with its own sound and figures. Saves are the same as the browser's: a save code or a save file from Settings works here, and the code this window makes works there.\n\nIn a fight: click a foe or press Tab to target, 1 to 9 for the first nine actions, the mouse wheel to come closer. F11: full screen."))
 	if FileAccess.file_exists(SAVE_PATH):
 		_sheet_box.add_child(_button("Continue", func(): _load_text(FileAccess.get_file_as_string(SAVE_PATH))))
 	_sheet_box.add_child(_button("Start a new game", func(): _apply(Bridge.call_cmd({"cmd": "new_game"}))))
@@ -549,6 +551,14 @@ func _on_unit(key: String) -> void:
 
 
 func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		arena.zoom_by(0.9 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1.1)   # the wheel brings the field closer
+		return
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F11:
+		var fs := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if fs else DisplayServer.WINDOW_MODE_FULLSCREEN)
+		_save_setting("fullscreen", not fs)
+		return
 	if busy or not (e is InputEventKey) or not e.pressed or e.echo:
 		return
 	if state.get("mode") != "battle":
@@ -634,7 +644,20 @@ func _draw_actions() -> void:
 		if b.a == "flee":
 			btn.add_theme_color_override("font_color", BAD)
 		_acts.add_child(btn)
+	_fit_actions.call_deferred()
 
+
+## The action bar grows to show every row of actions (up to four), and the hero's box and the log move up with it.
+func _fit_actions() -> void:
+	await get_tree().process_frame
+	var rows_h := _acts.get_combined_minimum_size().y
+	var h := clampf(rows_h + 44.0, 110.0, 240.0)
+	_acts_panel.offset_top = -12.0 - h
+	var hp: Control = _hero_box.get_parent()
+	hp.offset_bottom = _acts_panel.offset_top - 2.0
+	hp.offset_top = hp.offset_bottom - maxf(110.0, hp.get_combined_minimum_size().y)
+	_log_panel.offset_bottom = _acts_panel.offset_top - 2.0
+	arena.set_ui_bottom(h - 138.0)
 
 func _draw_town() -> void:
 	_clear_sheet()
