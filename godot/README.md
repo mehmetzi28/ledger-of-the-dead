@@ -32,8 +32,8 @@ older kind instead: the rules inside a copy of Node (single executable applicati
 packed program (a day 101 save: every page, a gate fight, the Tower, the Rift, Turkish, the icons, export) and fails on
 any difference. CI packs with QuickJS, runs it, and plays the smoke test with Node out of reach.
 
-The client looks for the program through `LOTD_RULES`, then next to its own executable (where it goes beside an exported
-game), then in `bridge/bin`, which it skips while developing if the program is older than `index.html` or the bridge
+The client looks for the program through `LOTD_RULES`, then next to its own executable, then inside its own file (an
+exported build carries it: see "Build it"), then in `bridge/bin`, which it skips while developing if the program is older than `index.html` or the bridge
 files. Only then does it fall back to `node host.js`. Pack again after every `node tools/build.js`.
 
 ## How it fits together
@@ -88,19 +88,25 @@ by id, and the client frames items in their tier's colour.
 
 ## Build it
 
-`godot/export_presets.cfg` holds local build settings for Linux and Windows (x86_64). Exporting only writes files on
-your own machine. Install the Godot 4.8 export templates once (Editor > Manage Export Templates, or unpack the
-templates for your platform into Godot's `export_templates/4.8.stable` folder), then from the repository root:
+A build is one file per platform: the game, its fonts and its rules program are all inside it, with nothing beside it.
+`godot/export_presets.cfg` holds the local build settings for Linux and Windows (x86_64); exporting only writes files on
+your own machine. Install the Godot 4.8 export templates once (Editor > Manage Export Templates, or unpack the templates
+into Godot's `export_templates/4.8.stable` folder), then from the repository root:
 
 ```
-node tools/build.js && node godot/bridge/pack.js
-godot --headless --path godot --export-release "Linux" ../build/linux/ledger-of-the-dead.x86_64
-cp godot/bridge/bin/lotd-rules build/linux/
+node godot/bridge/export.js                 # build/linux/ledger-of-the-dead.x86_64 and build/windows/ledger-of-the-dead.exe
+node godot/bridge/export.js --only linux    # one of them
 ```
 
-On Windows use the "Windows" preset and `lotd-rules.exe`. The game and its rules program are then the whole build: no
-Godot editor, Node or repository needed. `build/` is ignored by git. An exported Linux build passes the same smoke test
-(`ledger-of-the-dead.x86_64 --headless -- --smoke --rules=packed --save=PATH`).
+It builds `index.html`, packs the rules for each platform (the Windows ones cross-built with MinGW-w64 on Linux:
+`apt install gcc-mingw-w64-x86-64`), puts them in `godot/rules` for the export, exports, and removes `godot/rules`.
+On its first start a build unpacks its rules program into the player's data folder (`user://rules`, again only when the
+build carries a different one) and runs it from there. No Godot editor, Node or repository is needed to play. `build/`
+and `godot/rules/` are ignored by git.
+
+Checks: the exported Linux file, alone in an empty folder with Node out of reach, passes the smoke test
+(`ledger-of-the-dead.x86_64 --headless -- --smoke --save=PATH`). CI cross-builds the Windows rules on Linux and plays them
+against Node on a Windows runner with `compare.js`.
 
 ## Sound and music
 

@@ -8,7 +8,9 @@ extends Node
 ##   2. lotd-rules (lotd-rules.exe) next to the game's executable, or in res://bridge/bin while developing: the rules
 ##      packed into one program (bridge/pack.js: QuickJS, about 7 MB, or Node's single executable, about 120 MB), so
 ##      players need no Node;
-##   3. node (or LOTD_NODE) running bridge/host.js on ../index.html.
+##   3. the same program carried inside the game's own file (res://rules, put there by bridge/export.js): unpacked once
+##      into the player's data folder and started from there, so a build is one file with nothing beside it;
+##   4. node (or LOTD_NODE) running bridge/host.js on ../index.html.
 ## The commands are the same either way, so nothing above this file has to change.
 
 signal failed(message: String)
@@ -44,6 +46,9 @@ func packed_rules() -> String:
 	var beside := OS.get_executable_path().get_base_dir().path_join(exe)
 	if FileAccess.file_exists(beside):
 		return beside
+	var inside := embedded_rules(exe) if OS.has_feature("template") else ""   # an exported build only
+	if inside != "":
+		return inside
 	# while developing: only if it was packed after the last change to the game or the bridge, so a stale pack never
 	# plays old rules (node runs the current ones instead)
 	var dev := ProjectSettings.globalize_path("res://bridge/bin").path_join(exe)
@@ -55,6 +60,32 @@ func packed_rules() -> String:
 				return ""
 		return dev
 	return ""
+
+
+## The rules program the build carries in its own file, unpacked to user://rules (again only when it changed, by its
+## MD5), and made runnable. "" when the build carries none.
+func embedded_rules(exe: String) -> String:
+	var src := "res://rules/" + exe
+	if not FileAccess.file_exists(src):
+		return ""
+	var dir := "user://rules"
+	DirAccess.make_dir_recursive_absolute(dir)
+	var dst := dir.path_join(exe)
+	var want := FileAccess.get_md5(src)
+	if not FileAccess.file_exists(dst) or FileAccess.get_md5(dst) != want:
+		var data := FileAccess.get_file_as_bytes(src)
+		var tmp := dst + ".part"
+		var f := FileAccess.open(tmp, FileAccess.WRITE)
+		if f == null:
+			push_warning("The rules could not be unpacked to " + ProjectSettings.globalize_path(dir))
+			return ""
+		f.store_buffer(data)
+		f.close()
+		DirAccess.remove_absolute(dst)
+		DirAccess.rename_absolute(tmp, dst)
+	if OS.get_name() != "Windows":
+		FileAccess.set_unix_permissions(dst, FileAccess.UNIX_READ_OWNER | FileAccess.UNIX_WRITE_OWNER | FileAccess.UNIX_EXECUTE_OWNER)
+	return ProjectSettings.globalize_path(dst)
 
 
 func start() -> bool:

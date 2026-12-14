@@ -71,7 +71,7 @@ something that hurts more right now.
 
 ## Phases
 
-The rounds fall into six phases. Phase 5 rounds are new systems; they can be picked earlier when their needs are met
+The rounds fall into seven phases. Phase 5 rounds are new systems; they can be picked earlier when their needs are met
 and one fits what the game needs most at the time. A phase is done when its rounds have shipped and 04-balance.md shows its numbers.
 
 | Phase | Rounds | The game after it |
@@ -82,6 +82,7 @@ and one fits what the game needs most at the time. A phase is done when its roun
 | **4. A finished game** | R13-R18 | content depth, modes, collection, music and art, and a UX pass over everything |
 | **5. New systems** | R19-R30 | the valley becomes a place with villages, seasons and a crypt to defend; the hero can be corrupted and scarred; minions can be designed, bred, trained in a pit and succeeded by apprentices; a research tree ties it all |
 | **6. Connect and polish** | R32-R46 | no new systems (Mehmet, 2026-12-03): one dawn and one board, currencies that travel, the newest systems wired to each other, one story per minion, the rival's leftover hooks, the seasons, gods, the hero's marks, the deep places and the dead woven through every system, the cut features finished, the late kit brought earlier and New Game+ measured, top fights with rules, an interface organized into five homes, then a second balance pass with a human playtest |
+| **7. The Godot game** | R47-R54 | Godot is the game (2026-12-14, see [07-godot.md](07-godot.md)): the rules, data, pages, Turkish, tests and bots rewritten in GDScript, each stage checked against the JavaScript rules, then the JavaScript removed |
 
 ## Dependencies
 
@@ -612,6 +613,27 @@ Checking each spec against the code turned up claims that were wrong. They are f
 
 ---
 
+## P7: the Godot game
+
+Mehmet's calls (2026-12-14): full Godot from now on, and the rules rewritten in GDScript. The plan and its checks are in
+[07-godot.md](07-godot.md): each stage ports a group of systems and is checked against the JavaScript rules (same dice,
+same save after every press). No new features and no balance changes during the port. Specs get written in
+[rounds/](rounds/) when a round is picked. Sizes are larger than earlier rounds: each may take several PRs.
+
+| Round | What gets ported (the `game-*.js` files) | Done when |
+|---|---|---|
+| R47 | **The harness and the core**: the diff tool, the dev `call` command, a `Rules` autoload with the bridge's commands, the data tables dumped to `godot/data/`, the seeded dice, saves (`normalizeSave`, `applyLoaded`, export and save codes), the player, levels and the day (`game-data`, `game-player`, `game-progression`, `game-pacing`) | old saves load in GDScript and the diff tool matches a day of town presses |
+| R48 | **Fights**: rooms, foes and their kits, damage types, statuses, bosses and their kits, raising and corpses, doors and events (`game-fights`, `game-kits`, `game-boss-kits`, `game-gate-rules`, `game-dead`, `game-cuts`, `game-lines`) | the diff tool matches every gate run in the scripts and 50 fuzz seeds |
+| R49 | **Gear and the purse**: items, affixes, sets, the market, forge, Heartforge, brewing, salvage, the black market, the Purse (`game-forge`, `game-brew`, `game-purse`, `game-skills-market`, `game-builds`) | as above, with the market and forge pages in the scripts |
+| R50 | **The army**: roles, charms, evolutions, bonds, the Workshop, the grave garden and bloodlines, spirits, the Bone Pit, apprentices (`game-army`, `game-workshop`, `game-garden`, `game-spirit`, `game-pit`, `game-appr`, `game-phyl`, `game-scars`) | as above |
+| R51 | **The town and the valley**: buildings, dread, raids and expeditions, sieges, the crypt, the valley map, villages, roads, seasons and weather, gods (`game-town2`, `game-phases-town`, `game-dread`, `game-siege2`, `game-crypt`, `game-exp`, `game-map`, `game-valley`, `game-villages`, `game-roads`, `game-wx`, `game-pantheon`) | as above, over a 30-day bot game |
+| R52 | **The deep places and the long game**: Tower, Rift, Trials, the rival, nemeses, the abbey, New Game+, the story, titles, the Board, collection, research, records, play log (the remaining `game-*.js`) | the diff tool matches the whole 101-day bot game |
+| R53 | **Pages and Turkish in GDScript**: every `ui-*.js` page as a GDScript builder of the same layout tree, `tr.js` as data | every page's tree matches the JavaScript one, in English and Turkish |
+| R54 | **Tests, bots and the cut-over**: the test groups, fuzzer and balance bots in Godot; QuickJS, the bridge and the rules program removed from the build | CI runs only Godot; a build carries no JavaScript; the bots measure the same bands as 04-balance |
+
+Afterwards (optional, as before): the army hall scene, fights that read at a glance, a Godot-first interface pass, a
+macOS build (all local).
+
 ## Ride-alongs
 
 Small fixes to bundle into the round named. Don't ship them alone.
@@ -682,3 +704,6 @@ Ideas worth keeping that are not yet a round:
 | R4 PR B: brewing from role parts, a growing belt, run prep, commissions, the black market | #16 | 2026-11-26 |
 | R5 PR A: seven new buildings, levels 4-5, forty specializations, the Charnel Yard, respec, the Embalmery | #17 | 2026-11-26 |
 | R5 PR B: the town's dread and its bands, daily orders, upkeep, Bell Tower defenses | #18 | 2026-11-26 |
+| Godot client: proof of concept to full port (isometric fights, valley and town in 3D, gothic look, sound, models, icons, QuickJS rules) | #91-#101 | 2026-12-14 |
+| Godot pages laid out from the web game's own stylesheet | #102 | 2026-12-14 |
+| Godot builds as one file per platform; Godot becomes the game's engine and the GDScript rules port is planned (07-godot.md, phase 7) | #103 | 2026-12-14 |

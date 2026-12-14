@@ -22,7 +22,7 @@ jobs:
 
   godot:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -66,3 +66,32 @@ jobs:
           LOTD_NODE=/nonexistent/node timeout 300 ~/godot/godot --headless --path godot -- --smoke --rules=packed 2>&1 | tee smoke.log
           grep -q "SMOKE OK" smoke.log
           ! grep -q "SCRIPT ERROR" smoke.log
+      - name: Pack the Windows rules (MinGW, from Linux)
+        run: |
+          sudo apt-get install -y -q gcc-mingw-w64-x86-64 >/dev/null
+          node godot/bridge/pack.js --win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-rules
+          path: godot/bridge/bin/lotd-rules.exe
+          retention-days: 1
+
+  # The Windows rules program, made on Linux above, plays exactly as Node does on a real Windows machine. CI only: the
+  # file is kept for a day for the next job and is not a release.
+  windows-rules:
+    needs: godot
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-rules
+          path: godot/bridge/bin
+      - name: Same answers as Node
+        run: |
+          node tools/build.js
+          node godot/bridge/compare.js godot/bridge/bin/lotd-rules.exe
