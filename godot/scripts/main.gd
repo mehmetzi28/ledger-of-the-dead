@@ -12,14 +12,15 @@ extends Node
 
 const Arena = preload("res://scripts/arena.gd")
 const Figure = preload("res://scripts/figure.gd")
+const Gothic = preload("res://scripts/gothic.gd")
 const SAVE_PATH := "user://lotd-save.json"
 const SETTINGS_PATH := "user://settings.json"
 const PAGE_SKIP := ["keys", "settings", "fold"]
 const UI_ONLY := ["asort", "view", "mdet", "mtab", "renameo", "rename", "renamex", "logall", "keys", "lostv", "settings", "spell"]
-const BONE := Color("d9cfb8")
-const DIM := Color("8f8676")
-const GOLD := Color("c9a24a")
-const BAD := Color("e0705a")
+const BONE := Gothic.BONE
+const DIM := Gothic.DIM
+const GOLD := Gothic.GOLD
+const BAD := Color("d0604a")
 const OK := Color("9fc47a")
 
 var arena: Arena
@@ -46,7 +47,7 @@ var _speed_btn: Button
 var _menu_btn: Button
 var _rail_panel: PanelContainer
 var _rail_box: VBoxContainer
-var _sel_box: StyleBoxFlat
+var _sel_box: StyleBox
 
 
 func _ready() -> void:
@@ -74,17 +75,31 @@ func _notification(what: int) -> void:
 
 # ======================================================================= UI scaffolding
 func _build_ui() -> void:
+	var shade := CanvasLayer.new()
+	shade.layer = 0
+	add_child(shade)
+	shade.add_child(Gothic.vignette())
 	var layer := CanvasLayer.new()
+	layer.layer = 1
 	add_child(layer)
 	_ui = Control.new()
 	_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_ui.theme = _make_theme()
+	_ui.theme = Gothic.theme()
 	layer.add_child(_ui)
 
 	var top := PanelContainer.new()
 	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	top.custom_minimum_size.y = 44
+	var iron := StyleBoxFlat.new()   # a dark iron band across the top
+	iron.bg_color = Color("120e0b")
+	iron.border_color = Color("4a3d2c")
+	iron.border_width_bottom = 2
+	iron.content_margin_left = 14
+	iron.content_margin_right = 8
+	iron.content_margin_top = 4
+	iron.content_margin_bottom = 4
+	top.add_theme_stylebox_override("panel", iron)
 	_ui.add_child(top)
 	var th := HBoxContainer.new()
 	top.add_child(th)
@@ -93,6 +108,8 @@ func _build_ui() -> void:
 	th.add_child(_top_left)
 	_top_mid = Label.new()
 	_top_mid.add_theme_color_override("font_color", GOLD)
+	if Gothic.heading_font():
+		_top_mid.add_theme_font_override("font", Gothic.heading_font())
 	_top_mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_top_mid.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	th.add_child(_top_mid)
@@ -121,9 +138,9 @@ func _build_ui() -> void:
 	hp_panel.add_child(_hero_box)
 	_hero_lbl = Label.new()
 	_hero_box.add_child(_hero_lbl)
-	_hp = _bar(Color("8e2e24"))
+	_hp = _bar(Gothic.CRIMSON)
 	_hero_box.add_child(_hp)
-	_mp = _bar(Color("3d5f8a"))   # mana is blue, the one exception the game allows
+	_mp = _bar(Color("34506e"))   # mana is blue, the one exception the game allows
 	_hero_box.add_child(_mp)
 
 	# actions, bottom
@@ -134,7 +151,7 @@ func _build_ui() -> void:
 	_acts_panel.anchor_bottom = 1.0
 	_acts_panel.offset_left = 12
 	_acts_panel.offset_right = -12
-	_acts_panel.offset_top = -140
+	_acts_panel.offset_top = -150
 	_acts_panel.offset_bottom = -12
 	_ui.add_child(_acts_panel)
 	var sc := ScrollContainer.new()
@@ -195,13 +212,7 @@ func _build_ui() -> void:
 	_rail_box = VBoxContainer.new()
 	_rail_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rs.add_child(_rail_box)
-	_sel_box = StyleBoxFlat.new()
-	_sel_box.bg_color = Color("2e2418")
-	_sel_box.border_color = GOLD
-	_sel_box.set_border_width_all(1)
-	_sel_box.set_content_margin_all(8)
-	_sel_box.content_margin_left = 12
-	_sel_box.content_margin_right = 12
+	_sel_box = _ui.theme.get_stylebox("hover", "Button").duplicate()   # the chosen tab wears the gold edge
 
 	_toast = Label.new()
 	_toast.anchor_left = 0.5
@@ -214,50 +225,15 @@ func _build_ui() -> void:
 	_ui.add_child(_toast)
 
 
-func _make_theme() -> Theme:
-	var t := Theme.new()
-	t.default_font_size = 17
-	var panel := StyleBoxFlat.new()
-	panel.bg_color = Color(0.07, 0.06, 0.05, 0.9)
-	panel.border_color = Color("3a2f25")
-	panel.set_border_width_all(1)
-	panel.set_content_margin_all(10)
-	panel.set_corner_radius_all(2)
-	t.set_stylebox("panel", "PanelContainer", panel)
-	var mk := func(bg: Color, border: Color) -> StyleBoxFlat:
-		var s := StyleBoxFlat.new()
-		s.bg_color = bg
-		s.border_color = border
-		s.set_border_width_all(1)
-		s.set_content_margin_all(8)
-		s.content_margin_left = 12
-		s.content_margin_right = 12
-		return s
-	t.set_stylebox("normal", "Button", mk.call(Color("221b15"), Color("4a3b2c")))
-	t.set_stylebox("hover", "Button", mk.call(Color("33281e"), Color("8a6d3e")))
-	t.set_stylebox("pressed", "Button", mk.call(Color("15110d"), Color("c9a24a")))
-	t.set_stylebox("disabled", "Button", mk.call(Color("151210"), Color("2a231c")))
-	t.set_stylebox("focus", "Button", mk.call(Color(0, 0, 0, 0), Color("c9a24a")))
-	t.set_color("font_color", "Button", BONE)
-	t.set_color("font_hover_color", "Button", Color("f0e6d2"))
-	t.set_color("font_disabled_color", "Button", Color("5f584d"))
-	t.set_color("font_color", "Label", BONE)
-	t.set_color("default_color", "RichTextLabel", BONE)
-	t.set_stylebox("normal", "LineEdit", mk.call(Color("120f0c"), Color("4a3b2c")))
-	t.set_color("font_color", "LineEdit", BONE)
-	return t
-
-
 func _bar(c: Color) -> ProgressBar:
 	var b := ProgressBar.new()
 	b.custom_minimum_size = Vector2(260, 18)
 	b.show_percentage = false
 	var fill := StyleBoxFlat.new()
 	fill.bg_color = c
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color("120f0c")
-	b.add_theme_stylebox_override("fill", fill)
-	b.add_theme_stylebox_override("background", bg)
+	fill.border_color = c.lightened(0.25)
+	fill.border_width_top = 1
+	b.add_theme_stylebox_override("fill", fill)   # the trough comes from the theme
 	return b
 
 
@@ -271,16 +247,14 @@ func _button(txt: String, cb: Callable, on := true, tip := "") -> Button:
 
 
 func _heading(txt: String, c := GOLD, px := 22) -> Label:
-	var l := Label.new()
-	l.text = txt
-	l.add_theme_color_override("font_color", c)
-	l.add_theme_font_size_override("font_size", px)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	return l
+	return Gothic.heading(txt, px, c)
 
 
 func _para(txt: String, c := DIM) -> Label:
-	var l := _heading(txt, c, 16)
+	var l := Label.new()
+	l.text = txt
+	l.add_theme_color_override("font_color", c)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return l
 
 
@@ -643,8 +617,7 @@ func _auto() -> void:
 	if state.get("mode") != "town":
 		fail.call("the save did not load into the town")
 		return
-	if opts.has("lang"):
-		await _set_lang(str(opts.lang))
+	await _set_lang(str(opts.get("lang", "en")))   # a test starts in a known language, whatever was chosen last
 	if opts.has("tab"):
 		await _press("tab", str(opts.tab))
 	print("loaded day %d, %d minions" % [state.day, state.army.size()])
