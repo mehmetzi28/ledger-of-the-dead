@@ -152,7 +152,8 @@ function state(){
   const h=mainHTML();
   o.buttons=buttons(h).filter(b=>b.a!=='target'); o.text=plain(h).slice(0,1600);
   if(r){
-    o.run={di:r.di|0,gate:r.tw?'Hell Tower':r.siege?'Siege':(DUNGEONS[r.di]||{}).name||'',room:r.room|0,rooms:r.rooms|0,turn:r.turn|0,kind:r.roomKind||'fight',
+    const place=r.tw?'tower':r.rift?'rift':r.siege?'siege':r.trial?'trial':r.sv?'site':'gate';
+    o.run={di:r.di|0,place,gate:tx(r.tw?'The Hell Tower · Floor '+r.tw:r.rift?'The Rift · Depth '+r.rift:r.siege?'Siege · Wave '+((r.room|0)+1):(DUNGEONS[r.di]||{}).name||''),room:r.room|0,rooms:r.rooms|0,turn:r.turn|0,kind:r.roomKind||'fight',
       tower:r.tw|0,boss:!!(r.enemies&&r.enemies.some(e=>e.boss)),log:(r.log||[]).map(x=>({m:tx(x.m),c:x.c||''}))};
     o.foes=(r.enemies||[]).map(foeUnit); o.target=r.target!=null?String(r.target):null;
     o.fx={}; for(const k in (r.fx||{})) o.fx[k]={d:n(r.fx[k].d),h:n(r.fx[k].h),ty:r.fx[k].ty||null,w:r.fx[k].w||null};

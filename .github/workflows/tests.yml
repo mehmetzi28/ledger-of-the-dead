@@ -47,3 +47,10 @@ jobs:
           ~/godot/godot --headless --path godot -- --smoke 2>&1 | tee smoke.log
           grep -q "SMOKE OK" smoke.log
           ! grep -q "SCRIPT ERROR" smoke.log
+      - name: Smoke test the Tower, the Rift and a siege
+        run: |
+          for d in "tower:1" "rift:1" "rest;siegego"; do
+            ~/godot/godot --headless --path godot -- --smoke "--do=$d" --save=$PWD/tests/fixtures/saves/day101.json 2>&1 | tee smoke.log
+            grep -q "SMOKE OK" smoke.log
+            ! grep -q "SCRIPT ERROR" smoke.log
+          done

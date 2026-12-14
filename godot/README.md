@@ -44,7 +44,8 @@ godot --headless --path godot -- --smoke        # loads the day 26 save, fights 
 
 `--smoke` fails (exit code 1) if the save does not load, the field shows a different number of fighters than the rules
 have, a fighter stands that the rules say is down, or the fight does not end. CI runs it on every push. Options:
-`--gate=N`, `--save=PATH`, and `--shot=PATH --at=battle|raise|town` for a screenshot (needs a display, not `--headless`).
+`--gate=N`, `--do=a:k;a:k` (press the page's own buttons instead of entering a gate: `tower:1`, `rift:1`,
+`rest;siegego`; CI runs all three on the day 101 save), `--save=PATH`, and `--shot=PATH --at=battle|raise|town` for a screenshot (needs a display, not `--headless`).
 
 ## What works and what does not yet
 
@@ -53,9 +54,11 @@ Works: loading any save (browser code or file, the bot's saves, a new game); eve
 events between rooms, doors, the fall and Instant Retry; every page of the five homes (Valley, Army, Necropolis, Hero,
 Ledger) with its buttons, dropdowns and text fields, through the page reader; English and Turkish; saving.
 
-Drawn natively in 3D so far: fights, the army in the yard, the valley map (fog, roads, steps, where you stand, the
+Drawn natively in 3D so far: fights (each gate lit its own way, plus three places of their own: the Hell Tower's
+black spires, fire seams and rising embers; the Rift's broken floor over the void with drifting stones and crystals;
+a siege on your own walls at night, with the barred gate, braziers and barricades), the army in the yard, the valley map (fog, roads, steps, where you stand, the
 road's encounters) and the town plan (buildings by level, burnt and unpaid ones, badges). Everything else is the page
-reader: plain, but complete. Not yet: native scenes for the Tower, the Rift and sieges; item icons on the pages (the page reader leaves SVG out);
+reader: plain, but complete. Not yet: item icons on the pages (the page reader leaves SVG out);
 music and sound; 3D models and animation (the painted figures stand in for them).
 
 ## The look

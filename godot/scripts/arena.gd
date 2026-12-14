@@ -17,7 +17,12 @@ const THEMES := {
 	4: [Color("2d241d"), Color("100b08"), Color("c09a78"), Color("e08a40")],    # Iron Orchard: rust
 	5: [Color("2a2724"), Color("0d0c0a"), Color("cfc4a8"), Color("ffcf70")],    # Throne of Ash: ash and gold
 	6: [Color("1f1e1d"), Color("060606"), Color("a8a39a"), Color("b0ff90")],    # Vane Abbey: ink
+	# places that are not gates (see place_theme)
+	10: [Color("2a1714"), Color("140504"), Color("d07a5a"), Color("ff5a20")],   # the Hell Tower: scorched red stone
+	11: [Color("1d2624"), Color("040a09"), Color("8fc0b0"), Color("9fe8c8")],   # the Rift: a broken floor over the void
+	12: [Color("2a2a2c"), Color("07080b"), Color("a8b4c4"), Color("ffb060")],   # a siege: your own walls at night
 }
+const PLACE_THEMES := {"tower": 10, "rift": 11, "siege": 12}
 const COLS := 12
 const ROWS := 8
 const TILE := 1.0
@@ -36,6 +41,7 @@ var _torches: Array[OmniLight3D] = []
 var _t := 0.0
 var world: Node3D
 var _tex := {}   # icon key -> Texture2D: the game's own creature art
+var _bobbers: Array = []   # [node, base y, phase]: the Rift's floating stones
 
 
 static func icon_key(u: Dictionary) -> String:
@@ -133,6 +139,15 @@ func _process(dt: float) -> void:
 	_ring.rotation.y += dt * 1.2
 	for i in _torches.size():
 		_torches[i].light_energy = 1.4 + 0.25 * sin(_t * 7.0 + i * 1.7) + 0.12 * sin(_t * 13.0 + i)
+	for b in _bobbers:
+		if is_instance_valid(b[0]):
+			b[0].position.y = b[1] + 0.12 * sin(_t * 0.9 + b[2])
+			b[0].rotation.y += dt * 0.08 * (1.0 if int(b[2] * 10) % 2 == 0 else -1.0)
+
+
+## The look for where a fight happens: a gate's own theme, or the Tower, the Rift or a siege.
+static func place_theme(place: String, gate: int) -> int:
+	return PLACE_THEMES.get(place, gate)
 
 
 # ---------- the place
@@ -150,6 +165,7 @@ func set_theme(gate: int) -> void:
 	for c in _props_root.get_children():
 		c.queue_free()
 	_torches.clear()
+	_bobbers.clear()
 	_rng.seed = 7919 * (gate + 3)
 	var stone := StandardMaterial3D.new()
 	stone.albedo_color = th[0]
@@ -163,19 +179,244 @@ func set_theme(gate: int) -> void:
 	mm.mesh = tile
 	mm.instance_count = COLS * ROWS
 	var i := 0
+	var cracks: Array[Vector3] = []
 	for x in COLS:
 		for z in ROWS:
 			var p := Vector3((x - COLS / 2.0 + 0.5) * TILE, -0.125 + _rng.randf_range(-0.03, 0.03), (z - ROWS / 2.0 + 0.5) * TILE)
-			mm.set_instance_transform(i, Transform3D(Basis().rotated(Vector3.UP, _rng.randf_range(-0.02, 0.02)), p))
+			var bs := Basis().rotated(Vector3.UP, _rng.randf_range(-0.02, 0.02))
+			if gate == 11 and (absf(p.x) > 4.6 or absf(p.z) > 3.0):
+				# the Rift: the edge of the floor has broken away; what is left hangs at odd heights or is gone
+				if _rng.randf() < 0.4:
+					p.y = -60.0   # gone
+				else:
+					p.y += _rng.randf_range(-0.9, 0.25)
+					bs = Basis.from_euler(Vector3(_rng.randf_range(-0.12, 0.12), _rng.randf_range(-0.3, 0.3), _rng.randf_range(-0.12, 0.12)))
+			mm.set_instance_transform(i, Transform3D(bs, p))
 			var k := _rng.randf_range(0.75, 1.15)
 			mm.set_instance_color(i, Color(k, k, k))
+			if gate == 10 and _rng.randf() < 0.22:
+				cracks.append(p + Vector3(0, 0.128, 0))
 			i += 1
 	stone.vertex_color_use_as_albedo = true
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
 	mmi.material_override = stone
 	_floor_root.add_child(mmi)
-	_add_props(th)
+	for c in cracks:
+		_floor_root.add_child(_crack(c, th[3]))
+	match gate:
+		10: _add_tower(th)
+		11: _add_rift(th)
+		12: _add_siege(th)
+		_: _add_props(th)
+
+
+func _glow(c: Color, energy := 3.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = c
+	m.emission_enabled = true
+	m.emission = c
+	m.emission_energy_multiplier = energy
+	return m
+
+
+func _rock_mat(c: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.roughness = 1.0
+	return m
+
+
+func _box(size: Vector3, pos: Vector3, mat: Material, parent: Node3D = null) -> MeshInstance3D:
+	var b := BoxMesh.new()
+	b.size = size
+	var mi := MeshInstance3D.new()
+	mi.mesh = b
+	mi.material_override = mat
+	mi.position = pos
+	(parent if parent else _props_root).add_child(mi)
+	return mi
+
+
+## A glowing seam in a floor tile: two or three thin bright strips at odd angles.
+func _crack(at: Vector3, c: Color) -> Node3D:
+	var n := Node3D.new()
+	n.position = at
+	n.rotation.y = _rng.randf_range(0, PI)
+	var m := _glow(c.lerp(Color("ffd070"), 0.3), 2.5)
+	var x := -0.3
+	for j in _rng.randi_range(2, 3):
+		var ln := _rng.randf_range(0.18, 0.34)
+		var seg := _box(Vector3(ln, 0.01, 0.025), Vector3(x + ln / 2.0, 0, _rng.randf_range(-0.12, 0.12)), m, n)
+		seg.rotation.y = _rng.randf_range(-0.7, 0.7)
+		x += ln * 0.8
+	return n
+
+
+## Light that drifts up (embers) or hangs and wanders (motes), over the whole field.
+func _drift(c: Color, up: float, amount: int, size: float) -> void:
+	var p := CPUParticles3D.new()
+	p.amount = amount
+	p.lifetime = 6.0
+	p.preprocess = 6.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(COLS / 2.0, 0.2, ROWS / 2.0)
+	p.position = Vector3(0, 0.1 if up > 0 else -1.5, 0)
+	p.direction = Vector3(0, 1, 0)
+	p.spread = 25.0
+	p.gravity = Vector3(0, 0, 0)
+	p.initial_velocity_min = up * 0.5
+	p.initial_velocity_max = up
+	var q := QuadMesh.new()
+	q.size = Vector2(size, size)
+	var m := _glow(c, 3.0)
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	q.material = m
+	p.mesh = q
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 0))
+	fade.add_point(0.2, Color(1, 1, 1, 1))
+	fade.set_color(fade.get_point_count() - 1, Color(1, 1, 1, 0))
+	p.color_ramp = fade
+	_props_root.add_child(p)
+
+
+func _light(pos: Vector3, c: Color, rng := 6.0, flicker := true) -> void:
+	var l := OmniLight3D.new()
+	l.light_color = c
+	l.omni_range = rng
+	l.light_energy = 1.4
+	l.position = pos
+	_props_root.add_child(l)
+	if flicker:
+		_torches.append(l)
+
+
+## The Hell Tower: a ring of black spires around a scorched floor, cracks of fire, embers rising.
+func _add_tower(th: Array) -> void:
+	var rock := _rock_mat(th[0].darkened(0.25))
+	var vein := _glow(th[3], 2.0)
+	var spots: Array[Vector3] = []
+	for j in 6:
+		spots.append(Vector3(-COLS / 2.0 + 0.8 + j * (COLS - 1.6) / 5.0, 0, -ROWS / 2.0 - 0.6))
+	for j in 4:
+		spots.append(Vector3(-COLS / 2.0 - 0.6, 0, -ROWS / 2.0 + 1.0 + j * (ROWS - 1.5) / 3.0))
+	for s in spots:
+		var h := _rng.randf_range(2.2, 4.6)
+		var sp := CylinderMesh.new()
+		sp.top_radius = 0.0
+		sp.bottom_radius = _rng.randf_range(0.3, 0.5)
+		sp.height = h
+		sp.radial_segments = 5
+		var mi := MeshInstance3D.new()
+		mi.mesh = sp
+		mi.material_override = rock
+		mi.position = s + Vector3(0, h / 2.0, 0)
+		mi.rotation_degrees = Vector3(_rng.randf_range(-6, 6), _rng.randf_range(0, 72), _rng.randf_range(-6, 6))
+		_props_root.add_child(mi)
+		# a seam of fire up the spire's face
+		_box(Vector3(0.04, h * 0.45, 0.04), s + Vector3(0.18, h * 0.25, 0.18), vein)
+	# chained braziers of hellfire at the far corners
+	for pos in [Vector3(-COLS / 2.0 + 0.6, 0, -ROWS / 2.0 + 0.3), Vector3(COLS / 2.0 - 0.6, 0, -ROWS / 2.0 + 0.3), Vector3(-COLS / 2.0 + 0.3, 0, ROWS / 2.0 - 0.8)]:
+		_box(Vector3(0.5, 0.5, 0.5), pos + Vector3(0, 0.25, 0), rock)
+		var f := SphereMesh.new()
+		f.radius = 0.2
+		f.height = 0.35
+		var fm := MeshInstance3D.new()
+		fm.mesh = f
+		fm.material_override = _glow(th[3], 4.0)
+		fm.position = pos + Vector3(0, 0.6, 0)
+		_props_root.add_child(fm)
+		_light(pos + Vector3(0, 1.0, 0), th[3], 7.0)
+	_light(Vector3(0, -0.3, 0), Color("ff3010"), 9.0, false)   # the floor's own glow from below
+	_drift(Color("ff8a3a"), 0.8, 90, 0.05)
+
+
+## The Rift: what is left of a floor hanging over nothing, stones drifting past, pale motes in the dark.
+func _add_rift(th: Array) -> void:
+	var rock := _rock_mat(th[0].lightened(0.05))
+	var shard := _glow(th[3], 1.6)
+	for j in 16:
+		var a := _rng.randf_range(0, TAU)
+		var r := _rng.randf_range(6.5, 10.0)
+		var size := Vector3(_rng.randf_range(0.4, 1.4), _rng.randf_range(0.3, 0.9), _rng.randf_range(0.4, 1.2))
+		var pos := Vector3(cos(a) * r, _rng.randf_range(-2.5, 1.5), sin(a) * r * 0.75)
+		if pos.x > 2.0 and pos.z > 2.0:
+			pos.y -= 3.0   # never between the camera and the fight
+		var mi := _box(size, pos, rock)
+		mi.rotation = Vector3(_rng.randf_range(-0.5, 0.5), _rng.randf_range(0, TAU), _rng.randf_range(-0.5, 0.5))
+		_bobbers.append([mi, pos.y, _rng.randf_range(0, TAU)])
+		if j % 3 == 0:
+			# a crystal grown on the stone
+			_box(Vector3(0.08, 0.5, 0.08), Vector3(0, size.y / 2.0 + 0.2, 0), shard, mi).rotation.z = 0.3
+	# standing shards at the floor's broken edge
+	for j in 5:
+		var s := _box(Vector3(0.12, _rng.randf_range(0.6, 1.4), 0.12), Vector3(-COLS / 2.0 + 0.6 + j * 2.6, 0.4, -ROWS / 2.0 + 0.6), shard)
+		s.rotation = Vector3(_rng.randf_range(-0.3, 0.3), _rng.randf_range(0, TAU), _rng.randf_range(-0.3, 0.3))
+	_light(Vector3(-4, 2.0, -3), th[3], 9.0)
+	_light(Vector3(4, 2.0, -3), th[3], 9.0)
+	_drift(Color("c8f0e0"), 0.15, 70, 0.04)
+
+
+## A siege: the town's own wall behind your line, a barred gate, braziers on the walk, cold night.
+func _add_siege(th: Array) -> void:
+	var wall := _rock_mat(th[0].lightened(0.1))
+	var wood := _rock_mat(Color("3a2a1c"))
+	var iron := _rock_mat(Color("2a2a2e"))
+	var wx := -COLS / 2.0 - 0.6
+	# the curtain wall along the far left edge, with merlons on top and a gatehouse in the middle
+	for z in range(-ROWS / 2, ROWS / 2 + 1):
+		if absi(z) <= 1:
+			continue
+		_box(Vector3(0.9, 2.4, 1.0), Vector3(wx, 1.2, z), wall)
+		if z % 2 == 0:
+			_box(Vector3(0.9, 0.4, 0.55), Vector3(wx, 2.6, z), wall)
+	for z in [-1.6, 1.6]:
+		_box(Vector3(1.3, 3.4, 1.1), Vector3(wx, 1.7, z), wall)
+		_box(Vector3(1.3, 0.45, 0.4), Vector3(wx, 3.6, z - 0.3), wall)
+		_box(Vector3(1.3, 0.45, 0.4), Vector3(wx, 3.6, z + 0.3), wall)
+	_box(Vector3(1.0, 0.6, 2.2), Vector3(wx, 2.6, 0), wall)
+	_box(Vector3(0.2, 2.2, 2.0), Vector3(wx + 0.2, 1.1, 0), wood)
+	for z in [-0.6, 0.0, 0.6]:
+		_box(Vector3(0.24, 2.2, 0.07), Vector3(wx + 0.32, 1.1, z), iron)
+	# the back wall: a lower rampart with a walk
+	for x in range(-COLS / 2, COLS / 2 + 1):
+		_box(Vector3(1.0, 1.4, 0.8), Vector3(x, 0.7, -ROWS / 2.0 - 0.6), wall)
+		if x % 2 == 0:
+			_box(Vector3(0.5, 0.35, 0.8), Vector3(x, 1.55, -ROWS / 2.0 - 0.6), wall)
+	# braziers, barricades and spent arrows
+	for pos in [Vector3(-COLS / 2.0 + 0.6, 0, -ROWS / 2.0 + 0.4), Vector3(COLS / 2.0 - 0.8, 0, -ROWS / 2.0 + 0.4), Vector3(-COLS / 2.0 + 0.5, 0, 2.6), Vector3(-COLS / 2.0 + 0.5, 0, -2.6)]:
+		var bowl := CylinderMesh.new()
+		bowl.top_radius = 0.28
+		bowl.bottom_radius = 0.12
+		bowl.height = 0.3
+		var bm := MeshInstance3D.new()
+		bm.mesh = bowl
+		bm.material_override = iron
+		bm.position = pos + Vector3(0, 0.85, 0)
+		_props_root.add_child(bm)
+		_box(Vector3(0.08, 0.7, 0.08), pos + Vector3(0, 0.35, 0), iron)
+		var f := SphereMesh.new()
+		f.radius = 0.2
+		f.height = 0.3
+		var fm := MeshInstance3D.new()
+		fm.mesh = f
+		fm.material_override = _glow(th[3], 4.0)
+		fm.position = pos + Vector3(0, 1.05, 0)
+		_props_root.add_child(fm)
+		_light(pos + Vector3(0, 1.4, 0), th[3], 6.0)
+	for j in 3:
+		var x := _rng.randf_range(4.6, 5.6)
+		var z := -3.0 + j * 2.6
+		var b := _box(Vector3(0.12, 0.12, 1.4), Vector3(x, 0.4, z), wood)
+		b.rotation = Vector3(0.5, 0, 0)
+		var c := _box(Vector3(0.12, 0.12, 1.4), Vector3(x, 0.4, z), wood)
+		c.rotation = Vector3(-0.5, 0, 0)
+	for j in 14:
+		var a := _box(Vector3(0.02, 0.02, 0.5), Vector3(_rng.randf_range(-5, 5), 0.12, _rng.randf_range(-3.6, 3.6)), wood)
+		a.rotation = Vector3(_rng.randf_range(-0.9, -0.4), _rng.randf_range(0, TAU), 0)
 
 
 func _add_props(th: Array) -> void:
