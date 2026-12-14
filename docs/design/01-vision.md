@@ -58,7 +58,8 @@ These decide arguments. An idea that serves two pillars beats one that serves no
 ## Audience and platform
 
 - One player, offline, on a Linux or Windows computer: one Godot build per platform, one file with nothing beside it
-  (see [07-godot.md](07-godot.md)). The rules are built from `src/` and run inside it.
+  (see [07-godot.md](07-godot.md)). The rules are being rewritten in GDScript; until then they are built from `src/`
+  and run inside it.
 - Keyboard and mouse. English and Turkish.
 - Sessions can be short (a run is a few minutes, the save happens after every action) or long.
 - No accounts, no server, no monetization. **The game is not published or deployed** unless Mehmet asks.
