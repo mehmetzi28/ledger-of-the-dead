@@ -231,7 +231,13 @@ const INLINE_TAG={span:1,b:1,strong:1,i:1,em:1,a:1,small:1,code:1,abbr:1,sup:1,s
 // the page sits in <body><div id="app">, as in the browser, so rules that name them apply
 const BODY_EL={tag:'body',cls:[],at:{},up:null}, APP_EL={tag:'div',cls:[],at:{id:'app'},up:BODY_EL};
 let APP_STY=null; const appSty=()=>APP_STY||(APP_STY=styleOf(APP_EL,styleOf(BODY_EL,ROOT_STY)));
+// the same HTML draws the same tree (the rail and a page often stay as they were): the last few are kept
+const VIEW_MEMO=new Map();
 function view(html){
+  const key=VIEW.lang+'|'+String(html||''), hit=VIEW_MEMO.get(key); if(hit) return hit;
+  const out=view0(html); VIEW_MEMO.set(key,out); if(VIEW_MEMO.size>8) for(const k of VIEW_MEMO.keys()){ VIEW_MEMO.delete(k); break; }
+  return out; }
+function view0(html){
   html=markIcons(String(html||''));
   const root={t:'box',L:'v',kids:[]};
   const top={el:APP_EL,st:appSty(),box:root,runs:[],skip:0};
@@ -474,7 +480,8 @@ function state(){
 // ---------- commands
 function adopt(g){ ui.title=false; for(const k in ui) if(k!=='confirm') delete ui[k]; ui.confirm=null; ui.tab='gates'; return adoptSave(g); }
 const CMDS={
-  seed:c=>{ let x=(c.n>>>0)||1; Math.random=()=>{ x=(Math.imul(x,1664525)+1013904223)>>>0; return x/4294967296; }; return {}; },   // tests: the same dice in every engine
+  seed:c=>{ let x=(c.n>>>0)||1; Math.random=()=>{ x=(Math.imul(x,1664525)+1013904223)>>>0; return x/4294967296; };
+    if(c.t!=null){ const t=+c.t; Date.now=()=>t; } return {}; },   // t: a fixed clock, so saves and their times match too   // tests: the same dice in every engine
   hello:()=>({engine:'Ledger of the Dead (web rules)',gates:DUNGEONS.length,saveKey:SAVE_KEY}),
   state:()=>({}),
   new_game:()=>{ newGame(); ui.title=false; return {}; },
@@ -487,6 +494,19 @@ const CMDS={
   tr:c=>({out:(c.s||[]).map(x=>tx(String(x)))}),   // the client's own words, through the same tables
   lang:c=>{ VIEW.lang=c.v==='tr'?'tr':'en'; saveView(); return {}; },
   press:c=>{ const f=ACTIONS[c.a]; if(!f) throw new Error('No such action: '+c.a); f(c.k==null?undefined:String(c.k)); settled(); return {}; },
+};
+// render() draws the page for the browser; here state() draws it for Godot. So the bridge's render() does only what
+// render() does besides drawing (ui-input.js): moments, the scroll key, sound and scene cues, the save.
+render=function(){
+  document.body.classList.toggle('hell', S.mode==='town'?ui.tab==='tower':!!(S.run&&S.run.tw));
+  document.body.classList.toggle('fight', S.mode!=='town');
+  MOMENTS.length=0;
+  if(ui.title){ try{ scene(); }catch(e){} try{ music(); }catch(e){} return; }
+  ui.scr=S.mode+'|'+(S.mode==='town'?ui.tab:(S.run?(S.run.tw||'g')+':'+S.run.room:''));
+  ui.goto=null; if(ui.shake&&!VIEW.calm) ui.shake=false;
+  try{ bossBg(); }catch(e){} try{ scene(); }catch(e){} try{ srAnnounce(); }catch(e){}
+  try{ music(); }catch(e){} try{ fxSync(); }catch(e){}
+  save();
 };
 window.__bridge={handle(cmd){
   TL.length=0;

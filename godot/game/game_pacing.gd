@@ -30,7 +30,7 @@ static func _top():
 		return J.fcall(L_GamePhasesTown.siegeOpen, [])
 	var _f12 = func():
 		var _t13 = (J.length_(L_GameSkillsMarket.raidGates()) > 0.0)
-		return (J.mc_some(L_GameSkillsMarket.raidPool(), L_GameSkillsMarket.isCommander) if J.t(_t13) else _t13)
+		return (J.mc_some(L_GameSkillsMarket.raidPool(), L_GameSkillsMarket.isCommander) if (_t13 is Array or _t13 is Dictionary or (_t13 and _t13 == _t13)) else _t13)
 	var _f14 = func():
 		return L_GamePit.pitOpen()
 	var _f15 = func():
@@ -38,24 +38,24 @@ static func _top():
 	var _f16 = func():
 		return L_GameGarden.gardenOpen()
 	var _f17 = func():
-		return J.ge(J.g(L_GameData.S, "day"), L_GameBrew.BM_DAY)
+		return J.ge((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), L_GameBrew.BM_DAY)
 	var _f18 = func():
-		return J.ge(J.g(J.g(L_GameData.S, "player"), "lvl"), L_GamePhasesTown.ULT_LV)
+		return J.ge(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl"), L_GamePhasesTown.ULT_LV)
 	var _f19 = func():
 		return L_GameCrypt.cryptOpen()
 	var _f20 = func():
 		var _t21 = J.gt(L_GamePhasesTown.blRaw("workshop"), 0.0)
-		return (_t21 if J.t(_t21) else (not not (J.t(J.g(L_GamePhasesTown.BUILD, "workshop")) and J.t(J.mcall(J.g(L_GamePhasesTown.BUILD, "workshop"), "open", [])))))
+		return (_t21 if (_t21 is Array or _t21 is Dictionary or (_t21 and _t21 == _t21)) else (not not (J.t((L_GamePhasesTown.BUILD.get("workshop") if L_GamePhasesTown.BUILD is Dictionary else J.g(L_GamePhasesTown.BUILD, "workshop"))) and J.t(J.mcall((L_GamePhasesTown.BUILD.get("workshop") if L_GamePhasesTown.BUILD is Dictionary else J.g(L_GamePhasesTown.BUILD, "workshop")), "open", [])))))
 	var _f22 = func():
 		return L_GameWorkshop.consOpen()
 	var _f23 = func():
 		var _t24 = L_GamePhyl.phylOn()
-		return (_t24 if J.t(_t24) else L_GamePhyl.phylCan())
+		return (_t24 if (_t24 is Array or _t24 is Dictionary or (_t24 and _t24 == _t24)) else L_GamePhyl.phylCan())
 	var _f25 = func():
-		var _t27 = (not not J.t(J.g(J.g(L_GameData.S, "player"), "form")))
-		if not J.t(_t27):
+		var _t27 = (not not J.t(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "form")))
+		if not (_t27 is Array or _t27 is Dictionary or (_t27 and _t27 == _t27)):
 			var _t28 = L_GamePhyl.phylOn()
-			_t27 = (J.ge(L_GamePhyl.corr(), L_GamePhyl.FM_FORM_AT) if J.t(_t28) else _t28)
+			_t27 = (J.ge(L_GamePhyl.corr(), L_GamePhyl.FM_FORM_AT) if (_t28 is Array or _t28 is Dictionary or (_t28 and _t28 == _t28)) else _t28)
 		return _t27
 	var _f29 = func():
 		return L_GameRivalTrials.trialOpen()
@@ -65,56 +65,57 @@ static func _top():
 		return L_GameAbbey.abbeyOpen()
 	var _f32 = func():
 		return L_GamePlayer.canNGP()
-	UNLOCK = [{"id": "gates", "ph": "core", "name": "Gates and raising", "cond": _f1, "hint": ""}, {"id": "work", "ph": "core", "name": "Salvage and enchanting", "cond": _f2, "hint": "Clear a gate with spare gear or bone dust in hand, or reach level 6."}, {"id": "brew", "ph": "core", "name": "Brewing", "cond": _f3, "hint": (("Carry " + J.s(L_GameData.PACE_BREW_TRO)) + " trophies of one kind.")}, {"id": "town", "ph": "core", "name": "The town and the Reserve", "cond": _f4, "hint": (("Clear " + J.s(J.g(L_GamePhasesTown.OPEN_AT, "town"))) + " different gates.")}, {"id": "orders", "ph": "core", "name": "Orders and dread", "pre": "town", "cond": _f5, "hint": "Raise a building in town."}, {"id": "rival", "ph": "core", "name": "The rival", "pre": "town", "cond": _f6, "hint": (("Clear " + J.s(L_GameRivalTrials.RIVAL_AT)) + " different gates.")}, {"id": "faith", "ph": "web", "name": "Faith", "cond": _f7, "hint": (((("Clear " + J.s(J.g(L_GamePhasesTown.OPEN_AT, "faith"))) + " gates and reach level ") + J.s(L_GamePantheon.FAITH_LV)) + ".")}, {"id": "tower", "ph": "web", "name": "The Hell Tower", "cond": _f8, "hint": (((("Clear " + J.s(J.g(L_GamePhasesTown.OPEN_AT, "tower"))) + " gates and reach level ") + J.s(J.g(L_GameData.TW, "unlock"))) + ".")}, {"id": "heat", "ph": "web", "name": "Harder gates", "cond": _f9, "hint": "Clear a gate once to open its Hard difficulty."}, {"id": "sieges", "ph": "web", "name": "Sieges", "pre": "orders", "cond": _f11, "hint": (("Your buildings reach " + J.s(L_GamePhasesTown.SIEGE_BUILT)) + " levels in all.")}, {"id": "raids", "ph": "web", "name": "Expeditions", "pre": "town", "cond": _f12, "hint": "Raise a Commander (an elite or a boss may rise as one)."}, {"id": "pit", "ph": "web", "name": "The Bone Pit", "pre": "town", "cond": _f14, "hint": (("Raise the Charnel Yard to level " + J.s(L_GamePit.PIT_YARD)) + ", or beat the rival once.")}, {"id": "appr", "ph": "web", "name": "Apprentices", "pre": "town", "cond": _f15, "hint": "Raise the Library to level 2."}, {"id": "garden", "ph": "web", "name": "The grave garden", "pre": "town", "cond": _f16, "hint": "Build the Embalmery."}, {"id": "bm", "ph": "web", "name": "The black market", "pre": "town", "cond": _f17, "hint": (("Day " + J.s(L_GameBrew.BM_DAY)) + ": it comes every seventh day.")}, {"id": "ult", "ph": "web", "name": "Ultimates", "cond": _f18, "hint": (("Reach level " + J.s(L_GamePhasesTown.ULT_LV)) + ".")}, {"id": "crypt", "ph": "late", "name": "The crypt beneath", "pre": "town", "cond": _f19, "hint": "Build the Crypt."}, {"id": "workshop", "ph": "late", "name": "The Bone Workshop", "pre": "crypt", "cond": _f20, "hint": (("Your crypt holds " + J.s(L_GameData.PACE_WS_HELD)) + " raids, or the Crypt reaches level 2.")}, {"id": "cons", "ph": "late", "name": "Constructs", "pre": "workshop", "cond": _f22, "hint": "Build the Bone Workshop. The first construct's parts take half the trophies."}, {"id": "phyl", "ph": "late", "name": "The phylactery", "cond": _f23, "hint": (((("Reach level " + J.s(L_GamePhyl.PHYL_LV)) + " with corruption ") + J.s(L_GamePhyl.PHYL_AT)) + " (bosses and elites raised add to it).")}, {"id": "forms", "ph": "late", "name": "Hero forms", "pre": "phyl", "cond": _f25, "hint": (("Bound to a phylactery, reach corruption " + J.s(L_GamePhyl.FM_FORM_AT)) + ".")}, {"id": "trials", "ph": "late", "name": "Trials", "pre": "tower", "cond": _f29, "hint": "Break the Throne of Ash."}, {"id": "rift", "ph": "late", "name": "The Rift", "pre": "trials", "cond": _f30, "hint": (("Break the Throne of Ash and reach level " + J.s(L_GameSkillsMarket.RIFT_LV)) + ".")}, {"id": "abbey", "ph": "late", "name": "Vane Abbey", "pre": "trials", "cond": _f31, "hint": (((("Climb the Tower to floor " + J.s(L_GameAbbey.ABBEY_TOWER)) + " and gather ") + J.s(L_GameAbbey.ABBEY_PAGES)) + " torn pages, or find the secret way.")}, {"id": "ngp", "ph": "late", "name": "New Game+", "pre": "trials", "cond": _f32, "hint": "Break the Throne of Ash, then close the book or keep writing."}]
+	UNLOCK = [{"id": "gates", "ph": "core", "name": "Gates and raising", "cond": _f1, "hint": ""}, {"id": "work", "ph": "core", "name": "Salvage and enchanting", "cond": _f2, "hint": "Clear a gate with spare gear or bone dust in hand, or reach level 6."}, {"id": "brew", "ph": "core", "name": "Brewing", "cond": _f3, "hint": (("Carry " + J.s(L_GameData.PACE_BREW_TRO)) + " trophies of one kind.")}, {"id": "town", "ph": "core", "name": "The town and the Reserve", "cond": _f4, "hint": (("Clear " + J.s((L_GamePhasesTown.OPEN_AT.get("town") if L_GamePhasesTown.OPEN_AT is Dictionary else J.g(L_GamePhasesTown.OPEN_AT, "town")))) + " different gates.")}, {"id": "orders", "ph": "core", "name": "Orders and dread", "pre": "town", "cond": _f5, "hint": "Raise a building in town."}, {"id": "rival", "ph": "core", "name": "The rival", "pre": "town", "cond": _f6, "hint": (("Clear " + J.s(L_GameRivalTrials.RIVAL_AT)) + " different gates.")}, {"id": "faith", "ph": "web", "name": "Faith", "cond": _f7, "hint": (((("Clear " + J.s((L_GamePhasesTown.OPEN_AT.get("faith") if L_GamePhasesTown.OPEN_AT is Dictionary else J.g(L_GamePhasesTown.OPEN_AT, "faith")))) + " gates and reach level ") + J.s(L_GamePantheon.FAITH_LV)) + ".")}, {"id": "tower", "ph": "web", "name": "The Hell Tower", "cond": _f8, "hint": (((("Clear " + J.s((L_GamePhasesTown.OPEN_AT.get("tower") if L_GamePhasesTown.OPEN_AT is Dictionary else J.g(L_GamePhasesTown.OPEN_AT, "tower")))) + " gates and reach level ") + J.s((L_GameData.TW.get("unlock") if L_GameData.TW is Dictionary else J.g(L_GameData.TW, "unlock")))) + ".")}, {"id": "heat", "ph": "web", "name": "Harder gates", "cond": _f9, "hint": "Clear a gate once to open its Hard difficulty."}, {"id": "sieges", "ph": "web", "name": "Sieges", "pre": "orders", "cond": _f11, "hint": (("Your buildings reach " + J.s(L_GamePhasesTown.SIEGE_BUILT)) + " levels in all.")}, {"id": "raids", "ph": "web", "name": "Expeditions", "pre": "town", "cond": _f12, "hint": "Raise a Commander (an elite or a boss may rise as one)."}, {"id": "pit", "ph": "web", "name": "The Bone Pit", "pre": "town", "cond": _f14, "hint": (("Raise the Charnel Yard to level " + J.s(L_GamePit.PIT_YARD)) + ", or beat the rival once.")}, {"id": "appr", "ph": "web", "name": "Apprentices", "pre": "town", "cond": _f15, "hint": "Raise the Library to level 2."}, {"id": "garden", "ph": "web", "name": "The grave garden", "pre": "town", "cond": _f16, "hint": "Build the Embalmery."}, {"id": "bm", "ph": "web", "name": "The black market", "pre": "town", "cond": _f17, "hint": (("Day " + J.s(L_GameBrew.BM_DAY)) + ": it comes every seventh day.")}, {"id": "ult", "ph": "web", "name": "Ultimates", "cond": _f18, "hint": (("Reach level " + J.s(L_GamePhasesTown.ULT_LV)) + ".")}, {"id": "crypt", "ph": "late", "name": "The crypt beneath", "pre": "town", "cond": _f19, "hint": "Build the Crypt."}, {"id": "workshop", "ph": "late", "name": "The Bone Workshop", "pre": "crypt", "cond": _f20, "hint": (("Your crypt holds " + J.s(L_GameData.PACE_WS_HELD)) + " raids, or the Crypt reaches level 2.")}, {"id": "cons", "ph": "late", "name": "Constructs", "pre": "workshop", "cond": _f22, "hint": "Build the Bone Workshop. The first construct's parts take half the trophies."}, {"id": "phyl", "ph": "late", "name": "The phylactery", "cond": _f23, "hint": (((("Reach level " + J.s(L_GamePhyl.PHYL_LV)) + " with corruption ") + J.s(L_GamePhyl.PHYL_AT)) + " (bosses and elites raised add to it).")}, {"id": "forms", "ph": "late", "name": "Hero forms", "pre": "phyl", "cond": _f25, "hint": (("Bound to a phylactery, reach corruption " + J.s(L_GamePhyl.FM_FORM_AT)) + ".")}, {"id": "trials", "ph": "late", "name": "Trials", "pre": "tower", "cond": _f29, "hint": "Break the Throne of Ash."}, {"id": "rift", "ph": "late", "name": "The Rift", "pre": "trials", "cond": _f30, "hint": (("Break the Throne of Ash and reach level " + J.s(L_GameSkillsMarket.RIFT_LV)) + ".")}, {"id": "abbey", "ph": "late", "name": "Vane Abbey", "pre": "trials", "cond": _f31, "hint": (((("Climb the Tower to floor " + J.s(L_GameAbbey.ABBEY_TOWER)) + " and gather ") + J.s(L_GameAbbey.ABBEY_PAGES)) + " torn pages, or find the secret way.")}, {"id": "ngp", "ph": "late", "name": "New Game+", "pre": "trials", "cond": _f32, "hint": "Break the Throne of Ash, then close the book or keep writing."}]
 	var _f33 = func(u = null):
-		return [J.g(u, "id"), u]
+		return [(u.get("id") if u is Dictionary else J.g(u, "id")), u]
 	UNLOCK_BY = J.call_static("Object", "fromEntries", [J.mc_map(UNLOCK, _f33)])
 
 static func unlocked(id = null):
 	var u = J.gi(UNLOCK_BY, id)
-	if ((not J.t(u) or not J.t(L_GameData.S)) or not J.t(J.g(L_GameData.S, "player"))):
+	if ((not (u is Array or u is Dictionary or (u and u == u)) or not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))) or not J.t((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")))):
 		return false
 		pass
 	return (not not J.t(J.mcall(u, "cond", [])))
 
 static func unlkTick(say = null):
-	if (not J.t(L_GameData.S) or not J.t(J.g(L_GameData.S, "player"))):
+	if (not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) or not J.t((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")))):
 		return []
 		pass
-	var seed_ = ((not J.t(J.g(L_GameData.S, "unlk"))) if J.t((not J.t(J.g(L_GameData.S, "unlk")))) else (not J.eq(J.typeof_(J.g(L_GameData.S, "unlk")), "object")))
+	var seed_ = ((not J.t((L_GameData.S.get("unlk") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unlk")))) if J.t((not J.t((L_GameData.S.get("unlk") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unlk"))))) else (not J.eq(J.typeof_((L_GameData.S.get("unlk") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unlk"))), "object")))
 	var _t2 = null
-	if J.t(seed_):
+	if (seed_ is Array or seed_ is Dictionary or (seed_ and seed_ == seed_)):
 		var _t3 = {}
-		J.sk(L_GameData.S, "unlk", _t3)
+		if L_GameData.S is Dictionary: L_GameData.S["unlk"] = _t3
+		else: J.sk(L_GameData.S, "unlk", _t3)
 		_t2 = _t3
 	else:
-		_t2 = J.g(L_GameData.S, "unlk")
+		_t2 = (L_GameData.S.get("unlk") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unlk"))
 	var U = _t2
 	var fresh = []
 	for u in J.iter(UNLOCK):
-		if (not J.t(J.gi(U, J.g(u, "id"))) and J.t(unlocked(J.g(u, "id")))):
-			J.si(U, J.g(u, "id"), J.m_max_v([1.0, J.bor(J.g(L_GameData.S, "day"), 0.0)]))
-			if (not J.t(seed_) and (not J.eq(J.g(u, "id"), "gates"))):
+		if (not J.t(J.gi(U, (u.get("id") if u is Dictionary else J.g(u, "id")))) and J.t(unlocked((u.get("id") if u is Dictionary else J.g(u, "id"))))):
+			J.si(U, (u.get("id") if u is Dictionary else J.g(u, "id")), J.m_max_v([1.0, J.bor((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), 0.0)]))
+			if (not (seed_ is Array or seed_ is Dictionary or (seed_ and seed_ == seed_)) and (not J.eq((u.get("id") if u is Dictionary else J.g(u, "id")), "gates"))):
 				J.mc_push(fresh, u)
 				pass
 			pass
 		pass
-	if J.t(say):
+	if (say is Array or say is Dictionary or (say and say == say)):
 		for u_1 in J.iter(fresh):
-			L_GamePlayer.notify((("New: " + J.s(J.g(u_1, "name"))) + ". Read about it in the Codex (The road ahead)."), "story")
+			L_GamePlayer.notify((("New: " + J.s((u_1.get("name") if u_1 is Dictionary else J.g(u_1, "name")))) + ". Read about it in the Codex (The road ahead)."), "story")
 			pass
 		pass
 	return fresh
 
 static func unlkDay(id = null):
-	return J.bor((J.gi(J.g(L_GameData.S, "unlk"), id) if J.t((J.g(L_GameData.S, "unlk") if J.t(L_GameData.S) else L_GameData.S)) else (J.g(L_GameData.S, "unlk") if J.t(L_GameData.S) else L_GameData.S)), 0.0)
+	return J.bor((J.gi((L_GameData.S.get("unlk") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unlk")), id) if J.t(((L_GameData.S.get("unlk") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unlk")) if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else L_GameData.S)) else ((L_GameData.S.get("unlk") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unlk")) if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else L_GameData.S)), 0.0)
 
 static func unlkFix(g = null):
 	if not J.has_key(g, "unlk"):
 		return null
 		pass
-	var o = J.g(g, "unlk")
-	if ((not J.t(o) or (not J.eq(J.typeof_(o), "object"))) or J.call_static("Array", "isArray", [o])):
+	var o = (g.get("unlk") if g is Dictionary else J.g(g, "unlk"))
+	if ((not (o is Array or o is Dictionary or (o and o == o)) or (not J.eq(J.typeof_(o), "object"))) or J.call_static("Array", "isArray", [o])):
 		J.del(g, "unlk")
 		return null
 		pass
@@ -124,13 +125,14 @@ static func unlkFix(g = null):
 			J.si(x, k, J.m_floor(J.gi(o, k)))
 			pass
 		pass
-	J.sk(g, "unlk", L_GameNemesis.keepOrder(o, x))
+	if g is Dictionary: g["unlk"] = L_GameNemesis.keepOrder(o, x)
+	else: J.sk(g, "unlk", L_GameNemesis.keepOrder(o, x))
 
 static func roadRows():
 	var _f1 = func(u = null):
-		var on = unlocked(J.g(u, "id"))
-		var pre = ((not J.t(unlocked(J.g(u, "pre")))) if J.t(J.g(u, "pre")) else J.g(u, "pre"))
-		return {"u": u, "on": on, "day": unlkDay(J.g(u, "id")), "st": ("open" if J.t(on) else ("later" if J.t(pre) else "next"))}
+		var on = unlocked((u.get("id") if u is Dictionary else J.g(u, "id")))
+		var pre = ((not J.t(unlocked((u.get("pre") if u is Dictionary else J.g(u, "pre"))))) if J.t((u.get("pre") if u is Dictionary else J.g(u, "pre"))) else (u.get("pre") if u is Dictionary else J.g(u, "pre")))
+		return {"u": u, "on": on, "day": unlkDay((u.get("id") if u is Dictionary else J.g(u, "id"))), "st": ("open" if (on is Array or on is Dictionary or (on and on == on)) else ("later" if (pre is Array or pre is Dictionary or (pre and pre == pre)) else "next"))}
 	return J.mc_map(UNLOCK, _f1)
 
 static func roadHTML():
@@ -138,9 +140,9 @@ static func roadHTML():
 	var PH = {"core": "The first days", "web": "The web (days 10 to 40)", "late": "The late kit (days 40 to 70)"}
 	var _f1 = func(ph = null):
 		var _f2 = func(r = null):
-			return J.eq(J.g(J.g(r, "u"), "ph"), ph)
+			return J.eq(J.g((r.get("u") if r is Dictionary else J.g(r, "u")), "ph"), ph)
 		var _f3 = func(r_1 = null):
-			return L_UiCodex.cxRow(J.g(J.g(r_1, "u"), "name"), (((("<span>Open since day " + J.s(J.g(r_1, "day"))) + ".</span>") if J.t(J.g(r_1, "day")) else "<span>Open.</span>") if J.eq(J.g(r_1, "st"), "open") else ("<span>Later.</span>" if J.eq(J.g(r_1, "st"), "later") else (("<span>" + J.s(J.g(J.g(r_1, "u"), "hint"))) + "</span>"))), ("Open" if J.eq(J.g(r_1, "st"), "open") else ("" if J.eq(J.g(r_1, "st"), "later") else "Next")))
+			return L_UiCodex.cxRow(J.g((r_1.get("u") if r_1 is Dictionary else J.g(r_1, "u")), "name"), (((("<span>Open since day " + J.s((r_1.get("day") if r_1 is Dictionary else J.g(r_1, "day")))) + ".</span>") if J.t((r_1.get("day") if r_1 is Dictionary else J.g(r_1, "day"))) else "<span>Open.</span>") if J.eq((r_1.get("st") if r_1 is Dictionary else J.g(r_1, "st")), "open") else ("<span>Later.</span>" if J.eq((r_1.get("st") if r_1 is Dictionary else J.g(r_1, "st")), "later") else (("<span>" + J.s(J.g((r_1.get("u") if r_1 is Dictionary else J.g(r_1, "u")), "hint"))) + "</span>"))), ("Open" if J.eq((r_1.get("st") if r_1 is Dictionary else J.g(r_1, "st")), "open") else ("" if J.eq((r_1.get("st") if r_1 is Dictionary else J.g(r_1, "st")), "later") else "Next")))
 		return ((("<p class=\"group-h\">" + J.s(J.gi(PH, ph))) + "</p>") + J.s(L_UiCodex.cxList(J.mc_map(J.mc_filter(R, _f2), _f3))))
 	return (J.s(L_UiCodex.cxP("Every system of the game, in the order it usually opens. An open one shows the day it opened; a closed one shows its next step, or Later while the step before it is still closed.")) + J.mc_join(J.mc_map(J.call_static("Object", "keys", [PH]), _f1), ""))
 

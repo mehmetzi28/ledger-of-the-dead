@@ -195,30 +195,29 @@ static func ident(x = null) -> Variant: return x
 
 # ------------------------------------------------------------------ conversions
 static func t(v) -> bool:   # JavaScript truthiness
-	match typeof(v):
-		TYPE_NIL: return false
-		TYPE_BOOL: return v
-		TYPE_FLOAT: return v != 0.0 and not is_nan(v)
-		TYPE_INT: return v != 0
-		TYPE_STRING: return v != ""
-		TYPE_STRING_NAME: return v != &""
+	if v == null: return false
+	var ty := typeof(v)
+	if ty == TYPE_BOOL: return v
+	if ty == TYPE_FLOAT: return v != 0.0 and v == v
+	if ty == TYPE_STRING: return v != ""
+	if ty == TYPE_INT: return v != 0
 	return true
 
 static func s(v) -> String:   # String(v)
-	match typeof(v):
-		TYPE_STRING: return v
-		TYPE_FLOAT: return num_s(v)
-		TYPE_INT: return str(v)
-		TYPE_NIL: return "undefined"
-		TYPE_BOOL: return "true" if v else "false"
-		TYPE_ARRAY: return mc_join(v)
-		TYPE_DICTIONARY: return "[object Object]"
-		TYPE_CALLABLE: return "function"
-		TYPE_STRING_NAME: return String(v)
-		TYPE_OBJECT:
-			if v is JRe: return "/" + v.source + "/" + v.flags
-			if v is JDate: return "Date"
-			return "[object Object]"
+	var _mv2 := typeof(v)
+	if _mv2 == TYPE_STRING: return v
+	elif _mv2 == TYPE_FLOAT: return num_s(v)
+	elif _mv2 == TYPE_INT: return str(v)
+	elif _mv2 == TYPE_NIL: return "undefined"
+	elif _mv2 == TYPE_BOOL: return "true" if v else "false"
+	elif _mv2 == TYPE_ARRAY: return mc_join(v)
+	elif _mv2 == TYPE_DICTIONARY: return "[object Object]"
+	elif _mv2 == TYPE_CALLABLE: return "function"
+	elif _mv2 == TYPE_STRING_NAME: return String(v)
+	elif _mv2 == TYPE_OBJECT:
+		if v is JRe: return "/" + v.source + "/" + v.flags
+		if v is JDate: return "Date"
+		return "[object Object]"
 	return str(v)
 
 static func num_s(x: float) -> String:   # Number.prototype.toString(): the shortest string that reads back the same
@@ -240,18 +239,18 @@ static func _plain(x: float) -> String:
 	return String.num(x, 20)
 
 static func n(v = null) -> float:   # Number(v)
-	match typeof(v):
-		TYPE_FLOAT: return v
-		TYPE_INT: return float(v)
-		TYPE_BOOL: return 1.0 if v else 0.0
-		TYPE_NIL: return NAN
-		TYPE_STRING: return _str_num(v)
-		TYPE_ARRAY:
-			if v.is_empty(): return 0.0
-			if v.size() == 1: return n(s(v[0]) if v[0] != null else "")
-			return NAN
-		TYPE_OBJECT:
-			if v is JDate: return v.t
+	var _mv3 := typeof(v)
+	if _mv3 == TYPE_FLOAT: return v
+	elif _mv3 == TYPE_INT: return float(v)
+	elif _mv3 == TYPE_BOOL: return 1.0 if v else 0.0
+	elif _mv3 == TYPE_NIL: return NAN
+	elif _mv3 == TYPE_STRING: return _str_num(v)
+	elif _mv3 == TYPE_ARRAY:
+		if v.is_empty(): return 0.0
+		if v.size() == 1: return n(s(v[0]) if v[0] != null else "")
+		return NAN
+	elif _mv3 == TYPE_OBJECT:
+		if v is JDate: return v.t
 	return NAN
 
 static func _str_num(x: String) -> float:
@@ -269,14 +268,14 @@ static func key(k) -> String:   # a property key
 	return s(k)
 
 static func typeof_(v) -> String:
-	match typeof(v):
-		TYPE_NIL: return "undefined"
-		TYPE_BOOL: return "boolean"
-		TYPE_FLOAT, TYPE_INT: return "number"
-		TYPE_STRING, TYPE_STRING_NAME: return "string"
-		TYPE_CALLABLE: return "function"
-		TYPE_DICTIONARY:
-			return "function" if v.has("__call") else "object"
+	var _mv4 := typeof(v)
+	if _mv4 == TYPE_NIL: return "undefined"
+	elif _mv4 == TYPE_BOOL: return "boolean"
+	elif _mv4 == TYPE_FLOAT or _mv4 == TYPE_INT: return "number"
+	elif _mv4 == TYPE_STRING or _mv4 == TYPE_STRING_NAME: return "string"
+	elif _mv4 == TYPE_CALLABLE: return "function"
+	elif _mv4 == TYPE_DICTIONARY:
+		return "function" if v.has("__call") else "object"
 	return "object"
 
 # ------------------------------------------------------------------ operators
@@ -420,89 +419,89 @@ static func m_imul(a = null, b = null) -> float:
 
 # ------------------------------------------------------------------ properties
 static func g(o, k: String) -> Variant:   # o.k
-	match typeof(o):
-		TYPE_DICTIONARY:
-			var v = o.get(k)
-			if typeof(v) == TYPE_OBJECT and v is JGetter: return v.f.call()
-			return v
-		TYPE_ARRAY, TYPE_STRING:
-			if k == "length": return float(o.length() if typeof(o) == TYPE_STRING else o.size())
-			if k.is_valid_int(): return gi(o, k.to_float())
-			return null
-		TYPE_OBJECT: return _obj_get(o, k)
-		TYPE_CALLABLE:
-			if k == "name": return o.get_method()
+	var _mv5 := typeof(o)
+	if _mv5 == TYPE_DICTIONARY:
+		var v = o.get(k)
+		if typeof(v) == TYPE_OBJECT and v is JGetter: return v.f.call()
+		return v
+	elif _mv5 == TYPE_ARRAY or _mv5 == TYPE_STRING:
+		if k == "length": return float(o.length() if typeof(o) == TYPE_STRING else o.size())
+		if k.is_valid_int(): return gi(o, k.to_float())
+		return null
+	elif _mv5 == TYPE_OBJECT: return _obj_get(o, k)
+	elif _mv5 == TYPE_CALLABLE:
+		if k == "name": return o.get_method()
 	return null
 
 static func _obj_get(o, k: String) -> Variant:
 	if o is JSet or o is JMap:
 		if k == "size": return float(o.d.size())
 	elif o is JRe:
-		match k:
-			"lastIndex": return float(o.last)
-			"source": return o.source
-			"flags": return o.flags
-			"global": return o.global
+		var _mv6 = k
+		if _mv6 == "lastIndex": return float(o.last)
+		elif _mv6 == "source": return o.source
+		elif _mv6 == "flags": return o.flags
+		elif _mv6 == "global": return o.global
 	return null
 
 static func gi(o, k) -> Variant:   # o[k]
-	match typeof(o):
-		TYPE_ARRAY:
-			var tk := typeof(k)
-			if tk == TYPE_FLOAT or tk == TYPE_INT:
-				var i := int(k)
-				if i >= 0 and i < o.size() and i == k: return o[i]
-				return null
-			if tk == TYPE_STRING:
-				if k == "length": return float(o.size())
-				if k.is_valid_int(): return gi(o, k.to_float())
+	var _mv7 := typeof(o)
+	if _mv7 == TYPE_ARRAY:
+		var tk := typeof(k)
+		if tk == TYPE_FLOAT or tk == TYPE_INT:
+			var i := int(k)
+			if i >= 0 and i < o.size() and i == k: return o[i]
 			return null
-		TYPE_DICTIONARY:
-			var v = o.get(k if typeof(k) == TYPE_STRING else key(k))
-			if typeof(v) == TYPE_OBJECT and v is JGetter: return v.f.call()
-			return v
-		TYPE_STRING:
-			var tk := typeof(k)
-			if tk == TYPE_FLOAT or tk == TYPE_INT:
-				var i := int(k)
-				if i >= 0 and i < o.length() and i == k: return o[i]
-				return null
-			return g(o, key(k))
-		TYPE_OBJECT: return _obj_get(o, key(k))
+		if tk == TYPE_STRING:
+			if k == "length": return float(o.size())
+			if k.is_valid_int(): return gi(o, k.to_float())
+		return null
+	elif _mv7 == TYPE_DICTIONARY:
+		var v = o.get(k if typeof(k) == TYPE_STRING else key(k))
+		if typeof(v) == TYPE_OBJECT and v is JGetter: return v.f.call()
+		return v
+	elif _mv7 == TYPE_STRING:
+		var tk := typeof(k)
+		if tk == TYPE_FLOAT or tk == TYPE_INT:
+			var i := int(k)
+			if i >= 0 and i < o.length() and i == k: return o[i]
+			return null
+		return g(o, key(k))
+	elif _mv7 == TYPE_OBJECT: return _obj_get(o, key(k))
 	return null
 
 static func sk(o, k: String, v) -> Variant:   # o.k = v
-	match typeof(o):
-		TYPE_DICTIONARY:
-			o[k] = v
-		TYPE_ARRAY:
-			if k == "length": set_len(o, v)
-			elif k.is_valid_int(): si(o, k.to_float(), v)
-		TYPE_OBJECT:
-			if o is JRe and k == "lastIndex": o.last = int(n(v))
-		TYPE_NIL:
-			warn("set ." + k + " on undefined")
+	var _mv8 := typeof(o)
+	if _mv8 == TYPE_DICTIONARY:
+		o[k] = v
+	elif _mv8 == TYPE_ARRAY:
+		if k == "length": set_len(o, v)
+		elif k.is_valid_int(): si(o, k.to_float(), v)
+	elif _mv8 == TYPE_OBJECT:
+		if o is JRe and k == "lastIndex": o.last = int(n(v))
+	elif _mv8 == TYPE_NIL:
+		warn("set ." + k + " on undefined")
 	return v
 
 static func si(o, k, v) -> Variant:   # o[k] = v
-	match typeof(o):
-		TYPE_ARRAY:
-			var tk := typeof(k)
-			if tk == TYPE_FLOAT or tk == TYPE_INT:
-				var i := int(k)
-				if i < 0 or i != k: return v
-				if i >= o.size(): o.resize(i + 1)
-				o[i] = v
-				return v
-			if tk == TYPE_STRING:
-				if k == "length": set_len(o, v)
-				elif k.is_valid_int(): si(o, k.to_float(), v)
-		TYPE_DICTIONARY:
-			o[k if typeof(k) == TYPE_STRING else key(k)] = v
-		TYPE_OBJECT:
-			sk(o, key(k), v)
-		TYPE_NIL:
-			warn("set [" + key(k) + "] on undefined")
+	var _mv9 := typeof(o)
+	if _mv9 == TYPE_ARRAY:
+		var tk := typeof(k)
+		if tk == TYPE_FLOAT or tk == TYPE_INT:
+			var i := int(k)
+			if i < 0 or i != k: return v
+			if i >= o.size(): o.resize(i + 1)
+			o[i] = v
+			return v
+		if tk == TYPE_STRING:
+			if k == "length": set_len(o, v)
+			elif k.is_valid_int(): si(o, k.to_float(), v)
+	elif _mv9 == TYPE_DICTIONARY:
+		o[k if typeof(k) == TYPE_STRING else key(k)] = v
+	elif _mv9 == TYPE_OBJECT:
+		sk(o, key(k), v)
+	elif _mv9 == TYPE_NIL:
+		warn("set [" + key(k) + "] on undefined")
 	return v
 
 static func set_len(o, v) -> Variant:
@@ -510,44 +509,44 @@ static func set_len(o, v) -> Variant:
 	return v
 
 static func length_(o) -> Variant:
-	match typeof(o):
-		TYPE_ARRAY: return float(o.size())
-		TYPE_STRING: return float(o.length())
-		TYPE_DICTIONARY: return g(o, "length")
-		TYPE_CALLABLE: return float(o.get_argument_count())
+	var _mv10 := typeof(o)
+	if _mv10 == TYPE_ARRAY: return float(o.size())
+	elif _mv10 == TYPE_STRING: return float(o.length())
+	elif _mv10 == TYPE_DICTIONARY: return g(o, "length")
+	elif _mv10 == TYPE_CALLABLE: return float(o.get_argument_count())
 	return null
 
 static func del(o, k) -> bool:
-	match typeof(o):
-		TYPE_DICTIONARY: o.erase(key(k))
-		TYPE_ARRAY:
-			var i := int(n(k))
-			if i >= 0 and i < o.size(): o[i] = null
+	var _mv11 := typeof(o)
+	if _mv11 == TYPE_DICTIONARY: o.erase(key(k))
+	elif _mv11 == TYPE_ARRAY:
+		var i := int(n(k))
+		if i >= 0 and i < o.size(): o[i] = null
 	return true
 
 static func has_key(o, k) -> bool:   # k in o
-	match typeof(o):
-		TYPE_DICTIONARY: return o.has(key(k))
-		TYPE_ARRAY:
-			if typeof(k) == TYPE_STRING and k == "length": return true
-			var i := n(k)
-			return i >= 0 and i < o.size() and i == floor(i)
-		TYPE_OBJECT:
-			return _obj_get(o, key(k)) != null
+	var _mv12 := typeof(o)
+	if _mv12 == TYPE_DICTIONARY: return o.has(key(k))
+	elif _mv12 == TYPE_ARRAY:
+		if typeof(k) == TYPE_STRING and k == "length": return true
+		var i := n(k)
+		return i >= 0 and i < o.size() and i == floor(i)
+	elif _mv12 == TYPE_OBJECT:
+		return _obj_get(o, key(k)) != null
 	return false
 
 static func getter(f) -> JGetter: return JGetter.new(f)
 
 static func instance_of(a, b) -> bool:
 	if typeof(b) != TYPE_DICTIONARY: return false
-	match b.get("__name", ""):
-		"Array": return typeof(a) == TYPE_ARRAY
-		"Object": return typeof(a) == TYPE_DICTIONARY or typeof(a) == TYPE_ARRAY or typeof(a) == TYPE_OBJECT
-		"Set": return typeof(a) == TYPE_OBJECT and a is JSet
-		"Map": return typeof(a) == TYPE_OBJECT and a is JMap
-		"RegExp": return typeof(a) == TYPE_OBJECT and a is JRe
-		"Date": return typeof(a) == TYPE_OBJECT and a is JDate
-		"Error": return typeof(a) == TYPE_DICTIONARY and a.has("__error")
+	var _mv13 = b.get("__name", "")
+	if _mv13 == "Array": return typeof(a) == TYPE_ARRAY
+	elif _mv13 == "Object": return typeof(a) == TYPE_DICTIONARY or typeof(a) == TYPE_ARRAY or typeof(a) == TYPE_OBJECT
+	elif _mv13 == "Set": return typeof(a) == TYPE_OBJECT and a is JSet
+	elif _mv13 == "Map": return typeof(a) == TYPE_OBJECT and a is JMap
+	elif _mv13 == "RegExp": return typeof(a) == TYPE_OBJECT and a is JRe
+	elif _mv13 == "Date": return typeof(a) == TYPE_OBJECT and a is JDate
+	elif _mv13 == "Error": return typeof(a) == TYPE_DICTIONARY and a.has("__error")
 	return false
 
 static func _mk(v) -> Variant:   # a Set/Map key (SameValueZero: every number a float)
@@ -556,26 +555,26 @@ static func _mk(v) -> Variant:   # a Set/Map key (SameValueZero: every number a 
 
 # ------------------------------------------------------------------ objects
 static func keys(o = null) -> Array:   # Object.keys and for..in, in JavaScript's order
-	match typeof(o):
-		TYPE_DICTIONARY:
-			var ks: Array = o.keys()
-			var ints := []
-			for k in ks:
-				if _is_index(k): ints.append(k)
-			if ints.is_empty(): return ks
-			ints.sort_custom(func(a, b): return a.to_int() < b.to_int())
-			var rest := []
-			for k in ks:
-				if not _is_index(k): rest.append(k)
-			return ints + rest
-		TYPE_ARRAY:
-			var r := []
-			for i in o.size(): r.append(str(i))
-			return r
-		TYPE_STRING:
-			var r := []
-			for i in o.length(): r.append(str(i))
-			return r
+	var _mv14 := typeof(o)
+	if _mv14 == TYPE_DICTIONARY:
+		var ks: Array = o.keys()
+		var ints := []
+		for k in ks:
+			if _is_index(k): ints.append(k)
+		if ints.is_empty(): return ks
+		ints.sort_custom(func(a, b): return a.to_int() < b.to_int())
+		var rest := []
+		for k in ks:
+			if not _is_index(k): rest.append(k)
+		return ints + rest
+	elif _mv14 == TYPE_ARRAY:
+		var r := []
+		for i in o.size(): r.append(str(i))
+		return r
+	elif _mv14 == TYPE_STRING:
+		var r := []
+		for i in o.length(): r.append(str(i))
+		return r
 	return []
 
 static func _is_index(k: String) -> bool:
@@ -621,13 +620,13 @@ static func obj_create(proto = null, _p = null) -> Dictionary:   # the prototype
 static func obj_spread(parts: Array) -> Dictionary:
 	var r := {}
 	for p in parts:
-		match typeof(p):
-			TYPE_DICTIONARY:
-				for k in p: r[k] = gi(p, k)
-			TYPE_ARRAY:
-				for i in p.size(): r[str(i)] = p[i]
-			TYPE_STRING:
-				for i in p.length(): r[str(i)] = p[i]
+		var _mv15 := typeof(p)
+		if _mv15 == TYPE_DICTIONARY:
+			for k in p: r[k] = gi(p, k)
+		elif _mv15 == TYPE_ARRAY:
+			for i in p.size(): r[str(i)] = p[i]
+		elif _mv15 == TYPE_STRING:
+			for i in p.length(): r[str(i)] = p[i]
 	return r
 
 static func omit(o, taken: Array) -> Dictionary:
@@ -643,17 +642,17 @@ static func to_object(x = null) -> Variant: return {} if x == null else x
 static func is_array(x = null) -> bool: return typeof(x) == TYPE_ARRAY
 
 static func to_array(x) -> Array:   # what [...x] spreads
-	match typeof(x):
-		TYPE_ARRAY: return x
-		TYPE_STRING:
-			var r := []
-			for c in x: r.append(c)
-			return r
-		TYPE_OBJECT:
-			if x is JSet: return x.d.values()
-			if x is JMap: return x.d.values().map(func(e): return [e[0], e[1]])
-		TYPE_NIL:
-			warn("spread of undefined")
+	var _mv16 := typeof(x)
+	if _mv16 == TYPE_ARRAY: return x
+	elif _mv16 == TYPE_STRING:
+		var r := []
+		for c in x: r.append(c)
+		return r
+	elif _mv16 == TYPE_OBJECT:
+		if x is JSet: return x.d.values()
+		if x is JMap: return x.d.values().map(func(e): return [e[0], e[1]])
+	elif _mv16 == TYPE_NIL:
+		warn("spread of undefined")
 	return []
 
 static func iter(x) -> Array:   # for..of
@@ -706,11 +705,11 @@ static func _na(x) -> bool: return typeof(x) == TYPE_STRING and x == NA
 
 # ------------------------------------------------------------------ calls
 static func _fn(f) -> Callable:
-	match typeof(f):
-		TYPE_CALLABLE: return f
-		TYPE_DICTIONARY:
-			var c = f.get("__call")
-			if typeof(c) == TYPE_CALLABLE: return c
+	var _mv17 := typeof(f)
+	if _mv17 == TYPE_CALLABLE: return f
+	elif _mv17 == TYPE_DICTIONARY:
+		var c = f.get("__call")
+		if typeof(c) == TYPE_CALLABLE: return c
 	return Callable()
 
 static func _argc(f) -> int:
@@ -719,11 +718,11 @@ static func _argc(f) -> int:
 	return c.get_argument_count()
 
 static func _cb(f: Callable, c: int, a, i, arr) -> Variant:   # a callback with as many arguments as it takes
-	match c:
-		0: return f.call()
-		1: return f.call(a)
-		2: return f.call(a, float(i))
-		_: return f.call(a, float(i), arr)
+	var _mv18 = c
+	if _mv18 == 0: return f.call()
+	elif _mv18 == 1: return f.call(a)
+	elif _mv18 == 2: return f.call(a, float(i))
+	else: return f.call(a, float(i), arr)
 
 static func fcall(f, args: Array) -> Variant:   # f(...args)
 	var c := _fn(f)
@@ -760,40 +759,40 @@ static func _methods() -> Dictionary:
 	return _MT
 
 static func mcall(o, m: String, args: Array) -> Variant:   # o.m(...args)
-	match typeof(o):
-		TYPE_DICTIONARY:
-			var f = gi(o, m)
-			if f != null: return fcall(f, args)
-			if m == "hasOwnProperty": return o.has(key(args[0] if args.size() > 0 else null))
-			if m == "toString": return "[object Object]"
-			warn("no method " + m + " on an object")
-			return null
-		TYPE_CALLABLE:
-			match m:
-				"call": return fcall(o, args.slice(1))
-				"apply": return fcall(o, to_array(args[1]) if args.size() > 1 and args[1] != null else [])
-				"bind":
-					var pre := args.slice(1)
-					return func(a = NA, b = NA, c = NA, d = NA, e = NA, f = NA): return J.fcall(o, pre + J._args([a, b, c, d, e, f]))
-		TYPE_NIL:
-			warn("method " + m + " of undefined")
-			return null
+	var _mv19 := typeof(o)
+	if _mv19 == TYPE_DICTIONARY:
+		var f = gi(o, m)
+		if f != null: return fcall(f, args)
+		if m == "hasOwnProperty": return o.has(key(args[0] if args.size() > 0 else null))
+		if m == "toString": return "[object Object]"
+		warn("no method " + m + " on an object")
+		return null
+	elif _mv19 == TYPE_CALLABLE:
+		match m:
+			"call": return fcall(o, args.slice(1))
+			"apply": return fcall(o, to_array(args[1]) if args.size() > 1 and args[1] != null else [])
+			"bind":
+				var pre := args.slice(1)
+				return func(a = NA, b = NA, c = NA, d = NA, e = NA, f = NA): return J.fcall(o, pre + J._args([a, b, c, d, e, f]))
+	elif _mv19 == TYPE_NIL:
+		warn("method " + m + " of undefined")
+		return null
 	if typeof(o) == TYPE_ARRAY and m.is_valid_int():   # a function held in an array: x[2]()
 		return fcall(gi(o, m), args)
 	if typeof(o) == TYPE_ARRAY and args.size() > 6:   # long argument lists
-		match m:
-			"push":
-				o.append_array(args)
-				return float(o.size())
-			"unshift":
-				for i in range(args.size() - 1, -1, -1): o.push_front(args[i])
-				return float(o.size())
-			"concat":
-				var r: Array = o.duplicate()
-				for x in args:
-					if typeof(x) == TYPE_ARRAY: r.append_array(x)
-					else: r.append(x)
-				return r
+		var _mv20 = m
+		if _mv20 == "push":
+			o.append_array(args)
+			return float(o.size())
+		elif _mv20 == "unshift":
+			for i in range(args.size() - 1, -1, -1): o.push_front(args[i])
+			return float(o.size())
+		elif _mv20 == "concat":
+			var r: Array = o.duplicate()
+			for x in args:
+				if typeof(x) == TYPE_ARRAY: r.append_array(x)
+				else: r.append(x)
+			return r
 	var t_: Dictionary = _methods()
 	var f = t_.get(m)
 	if f == null:
@@ -830,15 +829,15 @@ static func mc_forEach(o, f = null, _x = NA) -> Variant:
 			if not o.d.has(k): continue
 			var v = o.d[k]
 			if o is JMap:
-				match c:
-					0: fn.call()
-					1: fn.call(v[1])
-					_: fn.call(v[1], v[0])
+				var _mv21 = c
+				if _mv21 == 0: fn.call()
+				elif _mv21 == 1: fn.call(v[1])
+				else: fn.call(v[1], v[0])
 			else:
-				match c:
-					0: fn.call()
-					1: fn.call(v)
-					_: fn.call(v, v)
+				var _mv22 = c
+				if _mv22 == 0: fn.call()
+				elif _mv22 == 1: fn.call(v)
+				else: fn.call(v, v)
 		return null
 	return _dcall(o, "forEach", [f])
 
@@ -905,10 +904,10 @@ static func mc_reduce(o, f = null, init = NA) -> Variant:
 		acc = o[0]
 		i = 1
 	while i < o.size():
-		match c:
-			0, 1, 2: acc = fn.call(acc, o[i]) if c == 2 else (fn.call(acc) if c == 1 else fn.call())
-			3: acc = fn.call(acc, o[i], float(i))
-			_: acc = fn.call(acc, o[i], float(i), o)
+		var _mv23 = c
+		if _mv23 == 0 or _mv23 == 1 or _mv23 == 2: acc = fn.call(acc, o[i]) if c == 2 else (fn.call(acc) if c == 1 else fn.call())
+		elif _mv23 == 3: acc = fn.call(acc, o[i], float(i))
+		else: acc = fn.call(acc, o[i], float(i), o)
 		i += 1
 	return acc
 
@@ -957,15 +956,15 @@ static func _rel(i, size: int, dflt: int) -> int:   # a relative index, clamped
 	return mini(size, int(x) if x < INF else size)
 
 static func mc_slice(o, a = null, b = null) -> Variant:
-	match typeof(o):
-		TYPE_ARRAY:
-			var i := _rel(a, o.size(), 0)
-			var e := _rel(b, o.size(), o.size())
-			return o.slice(i, e) if e > i else []
-		TYPE_STRING:
-			var i := _rel(a, o.length(), 0)
-			var e := _rel(b, o.length(), o.length())
-			return o.substr(i, e - i) if e > i else ""
+	var _mv24 := typeof(o)
+	if _mv24 == TYPE_ARRAY:
+		var i := _rel(a, o.size(), 0)
+		var e := _rel(b, o.size(), o.size())
+		return o.slice(i, e) if e > i else []
+	elif _mv24 == TYPE_STRING:
+		var i := _rel(a, o.length(), 0)
+		var e := _rel(b, o.length(), o.length())
+		return o.substr(i, e - i) if e > i else ""
 	return _dcall(o, "slice", [a, b])
 
 static func mc_splice(o, start = NA, count = NA, a = NA, b = NA, c = NA, d = NA, e = NA, f = NA) -> Variant:
@@ -1007,37 +1006,40 @@ static func _same_zero(a, b) -> bool:
 	return typeof(a) == TYPE_FLOAT and typeof(b) == TYPE_FLOAT and is_nan(a) and is_nan(b)
 
 static func mc_includes(o, x = null, from = null) -> bool:
-	match typeof(o):
-		TYPE_ARRAY:
-			var tx := typeof(x)
-			if tx == TYPE_STRING or tx == TYPE_NIL or tx == TYPE_BOOL:
-				for i in range(_rel(from, o.size(), 0), o.size()):
-					if typeof(o[i]) == tx and o[i] == x: return true
-				return false
+	var _mv25 := typeof(o)
+	if _mv25 == TYPE_ARRAY:
+		var tx := typeof(x)
+		if from == null and (tx == TYPE_STRING or tx == TYPE_NIL or (tx == TYPE_FLOAT and x == x)): return o.has(x)
+		if tx == TYPE_STRING or tx == TYPE_NIL or tx == TYPE_BOOL:
 			for i in range(_rel(from, o.size(), 0), o.size()):
-				if _same_zero(o[i], x): return true
+				if typeof(o[i]) == tx and o[i] == x: return true
 			return false
-		TYPE_STRING: return o.find(s(x), _rel(from, o.length(), 0)) >= 0
-		TYPE_OBJECT:
-			if o is JSet: return o.d.has(_mk(x))
+		for i in range(_rel(from, o.size(), 0), o.size()):
+			if _same_zero(o[i], x): return true
+		return false
+	elif _mv25 == TYPE_STRING: return o.find(s(x), _rel(from, o.length(), 0)) >= 0
+	elif _mv25 == TYPE_OBJECT:
+		if o is JSet: return o.d.has(_mk(x))
 	return t(_dcall(o, "includes", [x]))
 
 static func mc_indexOf(o, x = null, from = null) -> float:
-	match typeof(o):
-		TYPE_ARRAY:
-			for i in range(_rel(from, o.size(), 0), o.size()):
-				if eq(o[i], x): return float(i)
-			return -1.0
-		TYPE_STRING: return float(o.find(s(x), _rel(from, o.length(), 0)))
+	var _mv26 := typeof(o)
+	if _mv26 == TYPE_ARRAY:
+		var tx := typeof(x)
+		if from == null and (tx == TYPE_STRING or tx == TYPE_NIL or (tx == TYPE_FLOAT and x == x)): return float(o.find(x))
+		for i in range(_rel(from, o.size(), 0), o.size()):
+			if eq(o[i], x): return float(i)
+		return -1.0
+	elif _mv26 == TYPE_STRING: return float(o.find(s(x), _rel(from, o.length(), 0)))
 	return n(_dcall(o, "indexOf", [x]))
 
 static func mc_lastIndexOf(o, x = null) -> float:
-	match typeof(o):
-		TYPE_ARRAY:
-			for i in range(o.size() - 1, -1, -1):
-				if eq(o[i], x): return float(i)
-			return -1.0
-		TYPE_STRING: return float(o.rfind(s(x)))
+	var _mv27 := typeof(o)
+	if _mv27 == TYPE_ARRAY:
+		for i in range(o.size() - 1, -1, -1):
+			if eq(o[i], x): return float(i)
+		return -1.0
+	elif _mv27 == TYPE_STRING: return float(o.rfind(s(x)))
 	return n(_dcall(o, "lastIndexOf", [x]))
 
 static func mc_at(o, i = null) -> Variant:
@@ -1125,33 +1127,33 @@ static func _cmpv(fn: Callable, a, b) -> float:
 	return 0.0 if is_nan(r) else r
 
 static func mc_keys(o) -> Variant:
-	match typeof(o):
-		TYPE_ARRAY:
-			var r := []
-			for i in o.size(): r.append(float(i))
-			return r
-		TYPE_OBJECT:
-			if o is JSet: return o.d.values()
-			if o is JMap: return o.d.values().map(func(e): return e[0])
+	var _mv28 := typeof(o)
+	if _mv28 == TYPE_ARRAY:
+		var r := []
+		for i in o.size(): r.append(float(i))
+		return r
+	elif _mv28 == TYPE_OBJECT:
+		if o is JSet: return o.d.values()
+		if o is JMap: return o.d.values().map(func(e): return e[0])
 	return _dcall(o, "keys", [])
 
 static func mc_values(o) -> Variant:
-	match typeof(o):
-		TYPE_ARRAY: return o
-		TYPE_OBJECT:
-			if o is JSet: return o.d.values()
-			if o is JMap: return o.d.values().map(func(e): return e[1])
+	var _mv29 := typeof(o)
+	if _mv29 == TYPE_ARRAY: return o
+	elif _mv29 == TYPE_OBJECT:
+		if o is JSet: return o.d.values()
+		if o is JMap: return o.d.values().map(func(e): return e[1])
 	return _dcall(o, "values", [])
 
 static func mc_entries(o) -> Variant:
-	match typeof(o):
-		TYPE_ARRAY:
-			var r := []
-			for i in o.size(): r.append([float(i), o[i]])
-			return r
-		TYPE_OBJECT:
-			if o is JSet: return o.d.values().map(func(v): return [v, v])
-			if o is JMap: return o.d.values().map(func(e): return [e[0], e[1]])
+	var _mv30 := typeof(o)
+	if _mv30 == TYPE_ARRAY:
+		var r := []
+		for i in o.size(): r.append([float(i), o[i]])
+		return r
+	elif _mv30 == TYPE_OBJECT:
+		if o is JSet: return o.d.values().map(func(v): return [v, v])
+		if o is JMap: return o.d.values().map(func(e): return [e[0], e[1]])
 	return _dcall(o, "entries", [])
 
 # Set and Map
@@ -1564,6 +1566,13 @@ static func mc_replace(o, pat = null, rep = null) -> Variant:
 		var i: int = o.find(p)
 		if i < 0: return o
 		return _replace_with(o, [[i, [p]]], rep)
+	if typeof(rep) == TYPE_STRING and not rep.contains("$"):   # a plain replacement: PCRE2 does it natively
+		if r.global: r.last = 0
+		return r.rx.sub(o, rep, r.global)
+	var first := r.rx.search(o)
+	if first == null:
+		if r.global: r.last = 0
+		return o
 	var list := []
 	if r.global:
 		for m in _all(r, o): list.append([m.get_start(), _match_arr(m)])
@@ -1681,17 +1690,17 @@ static func atob(x = null) -> String:
 
 static func new_obj(name: String, args: Array) -> Variant:
 	var a0 = args[0] if args.size() > 0 else null
-	match name:
-		"RegExp":
-			var r := _as_re(a0)
-			var fl := s(args[1]) if args.size() > 1 and args[1] != null else (r.flags if r != null else "")
-			return re(r.source if r != null else s(a0), fl)
-		"Set": return JSet.new(a0)
-		"Map", "WeakMap": return JMap.new(a0)
-		"Date": return JDate.new(clock() if a0 == null else n(a0))
-		"Error": return {"__error": true, "message": s(a0) if a0 != null else ""}
-		"Array": return new_array.callv(args.slice(0, 8))
-		"Object": return {}
+	var _mv31 = name
+	if _mv31 == "RegExp":
+		var r := _as_re(a0)
+		var fl := s(args[1]) if args.size() > 1 and args[1] != null else (r.flags if r != null else "")
+		return re(r.source if r != null else s(a0), fl)
+	elif _mv31 == "Set": return JSet.new(a0)
+	elif _mv31 == "Map" or _mv31 == "WeakMap": return JMap.new(a0)
+	elif _mv31 == "Date": return JDate.new(clock() if a0 == null else n(a0))
+	elif _mv31 == "Error": return {"__error": true, "message": s(a0) if a0 != null else ""}
+	elif _mv31 == "Array": return new_array.callv(args.slice(0, 8))
+	elif _mv31 == "Object": return {}
 	warn("new " + name)
 	return {}
 
@@ -1709,60 +1718,60 @@ static func _quote(x: String) -> String:
 	var r := "\""
 	for ch in x:
 		var c := ch.unicode_at(0)
-		match ch:
-			"\"": r += "\\\""
-			"\\": r += "\\\\"
-			"\n": r += "\\n"
-			"\r": r += "\\r"
-			"\t": r += "\\t"
-			"\b": r += "\\b"
-			"\f": r += "\\f"
-			_:
-				if c < 0x20: r += "\\u" + ("%04x" % c)
-				else: r += ch
+		var _mv32 = ch
+		if _mv32 == "\"": r += "\\\""
+		elif _mv32 == "\\": r += "\\\\"
+		elif _mv32 == "\n": r += "\\n"
+		elif _mv32 == "\r": r += "\\r"
+		elif _mv32 == "\t": r += "\\t"
+		elif _mv32 == "\b": r += "\\b"
+		elif _mv32 == "\f": r += "\\f"
+		else:
+			if c < 0x20: r += "\\u" + ("%04x" % c)
+			else: r += ch
 	return r + "\""
 
 static func _js(v, ind: String, cur: String, out: PackedStringArray) -> void:
-	match typeof(v):
-		TYPE_NIL: out.append("null")
-		TYPE_BOOL: out.append("true" if v else "false")
-		TYPE_FLOAT:
-			out.append("null" if is_nan(v) or is_inf(v) else num_s(v))
-		TYPE_INT: out.append(str(v))
-		TYPE_STRING: out.append(_quote(v))
-		TYPE_ARRAY:
-			if v.is_empty():
-				out.append("[]")
-				return
-			var inner := cur + ind
-			out.append("[")
-			for i in v.size():
-				if i > 0: out.append(",")
-				if ind != "": out.append("\n" + inner)
-				var x = v[i]
-				if x == null or typeof(x) == TYPE_CALLABLE: out.append("null")
-				else: _js(x, ind, inner, out)
-			if ind != "": out.append("\n" + cur)
-			out.append("]")
-		TYPE_DICTIONARY:
-			var inner := cur + ind
-			var first := true
-			out.append("{")
-			for k in keys(v):
-				var x = gi(v, k)
-				if typeof(x) == TYPE_CALLABLE: continue
-				if typeof(x) == TYPE_OBJECT and x is JGetter: x = x.f.call()
-				if not first: out.append(",")
-				first = false
-				if ind != "": out.append("\n" + inner)
-				out.append(_quote(k) + (": " if ind != "" else ":"))
-				_js(x, ind, inner, out)
-			if ind != "" and not first: out.append("\n" + cur)
-			out.append("}")
-		TYPE_OBJECT:
-			if v is JDate: out.append(_quote(mc_toISOString(v)))
-			else: out.append("{}")
-		_: out.append("null")
+	var _mv33 := typeof(v)
+	if _mv33 == TYPE_NIL: out.append("null")
+	elif _mv33 == TYPE_BOOL: out.append("true" if v else "false")
+	elif _mv33 == TYPE_FLOAT:
+		out.append("null" if is_nan(v) or is_inf(v) else num_s(v))
+	elif _mv33 == TYPE_INT: out.append(str(v))
+	elif _mv33 == TYPE_STRING: out.append(_quote(v))
+	elif _mv33 == TYPE_ARRAY:
+		if v.is_empty():
+			out.append("[]")
+			return
+		var inner := cur + ind
+		out.append("[")
+		for i in v.size():
+			if i > 0: out.append(",")
+			if ind != "": out.append("\n" + inner)
+			var x = v[i]
+			if x == null or typeof(x) == TYPE_CALLABLE: out.append("null")
+			else: _js(x, ind, inner, out)
+		if ind != "": out.append("\n" + cur)
+		out.append("]")
+	elif _mv33 == TYPE_DICTIONARY:
+		var inner := cur + ind
+		var first := true
+		out.append("{")
+		for k in keys(v):
+			var x = gi(v, k)
+			if typeof(x) == TYPE_CALLABLE: continue
+			if typeof(x) == TYPE_OBJECT and x is JGetter: x = x.f.call()
+			if not first: out.append(",")
+			first = false
+			if ind != "": out.append("\n" + inner)
+			out.append(_quote(k) + (": " if ind != "" else ":"))
+			_js(x, ind, inner, out)
+		if ind != "" and not first: out.append("\n" + cur)
+		out.append("}")
+	elif _mv33 == TYPE_OBJECT:
+		if v is JDate: out.append(_quote(mc_toISOString(v)))
+		else: out.append("{}")
+	else: out.append("null")
 
 static func json_parse(x = null, _reviver = null) -> Variant:
 	var j := JSON.new()
@@ -1772,16 +1781,16 @@ static func json_parse(x = null, _reviver = null) -> Variant:
 	return _from_json(j.data)
 
 static func _from_json(v) -> Variant:   # Godot's JSON reads whole numbers as floats already; keep keys in their order
-	match typeof(v):
-		TYPE_ARRAY:
-			for i in v.size():
-				var x = v[i]
-				if typeof(x) == TYPE_ARRAY or typeof(x) == TYPE_DICTIONARY: v[i] = _from_json(x)
-		TYPE_DICTIONARY:
-			for k in v:
-				var x = v[k]
-				if typeof(x) == TYPE_ARRAY or typeof(x) == TYPE_DICTIONARY: v[k] = _from_json(x)
-		TYPE_INT: return float(v)
+	var _mv34 := typeof(v)
+	if _mv34 == TYPE_ARRAY:
+		for i in v.size():
+			var x = v[i]
+			if typeof(x) == TYPE_ARRAY or typeof(x) == TYPE_DICTIONARY: v[i] = _from_json(x)
+	elif _mv34 == TYPE_DICTIONARY:
+		for k in v:
+			var x = v[k]
+			if typeof(x) == TYPE_ARRAY or typeof(x) == TYPE_DICTIONARY: v[k] = _from_json(x)
+	elif _mv34 == TYPE_INT: return float(v)
 	return v
 
 # ------------------------------------------------------------------ a profiler for the generated code (JS2GD_PROF=1)

@@ -1,0 +1,26 @@
+extends SceneTree
+# Times drawing pages (HTML to layout tree) after a save loads: godot --headless --path godot -s res://port/pagebench.gd
+func _init() -> void:
+	L_Order.run_all()
+	var save = J.json_parse(FileAccess.get_file_as_string("res://../tests/fixtures/saves/day101.json"))
+	var br = J.get_global("__bridge")
+	J.mcall(br, "handle", [{"cmd": "seed", "n": 42.0}])
+	J.mcall(br, "handle", [{"cmd": "load_json", "save": save}])
+	J.mcall(br, "handle", [{"cmd": "press", "a": "dawnx"}])
+	for tab in ["army", "gates", "army", "market", "market", "gear"]:
+		J.mcall(br, "handle", [{"cmd": "press", "a": "tab", "k": tab}])
+		var t0 := Time.get_ticks_usec()
+		var h = L_UiScreens.townHTML()
+		var t1 := Time.get_ticks_usec()
+		J.prof.clear()
+		L_Inside.view0(h)
+		var t2 := Time.get_ticks_usec()
+		if OS.get_environment("LOTD_PROF") != "" and tab == "gear": J.prof_dump(40)
+		L_Inside.view0(h)
+		var t3 := Time.get_ticks_usec()
+		var tr = L_Inside.rail()
+		var t4 := Time.get_ticks_usec()
+		var st = L_Inside.state()
+		var t5 := Time.get_ticks_usec()
+		print("%-8s html %5.1f ms  view %5.1f ms  view again %5.1f ms  rail %5.1f  state %5.1f  (%d chars)" % [tab, (t1-t0)/1000.0, (t2-t1)/1000.0, (t3-t2)/1000.0, (t4-t3)/1000.0, (t5-t4)/1000.0, h.length()])
+	quit()

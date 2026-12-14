@@ -32,7 +32,7 @@ const str=s=>JSON.stringify(s).replace(/[\u2028\u2029]/g,c=>c==='\u2028'?'\\u202
 // ------------------------------------------------------------------ the symbol table: every top-level name, by file
 const SHARED=new Map();   // name -> {file, cls, kind:'func'|'var'}: the page's globals
 // inside.js's names are its own (one closure): they win inside inside.js, and no other file sees them
-let CUR=null, PROF=false;
+let CUR=null, PROF=false, PRN=0;
 const GLOBALS={get:n=>CUR&&CUR.own&&CUR.own.has(n)?CUR.own.get(n):SHARED.get(n), has:n=>!!(CUR&&CUR.own&&CUR.own.has(n))||SHARED.has(n)};
 const PARSED=[];
 for(const F of FILES){
@@ -58,6 +58,34 @@ for(const F of PARSED){
     if(x.type==='AssignmentExpression'&&x.left.type==='Identifier'){ const g=GLOBALS.get(x.left.name); if(g&&g.kind==='func'){ g.kind='var'; g.reassigned=true; } }
     for(const k in x){ const v=x[k]; if(Array.isArray(v)) v.forEach(y=>y&&typeof y.type==='string'&&w(y)); else if(v&&typeof v.type==='string') w(v); } })(F.ast);
 }
+// property names some object reads through a getter (get x(){}, Object.defineProperty): J.g keeps those
+const GETTERS=new Set();
+for(const F of PARSED){
+  (function w(x){ if(!x||typeof x.type!=='string') return;
+    if(x.type==='Property'&&x.kind==='get'&&!x.computed) GETTERS.add(x.key.type==='Identifier'?x.key.name:String(x.key.value));
+    if(x.type==='CallExpression'&&x.callee.type==='MemberExpression'&&x.callee.property.name==='defineProperty'&&x.arguments[1]&&x.arguments[1].type==='Literal') GETTERS.add(String(x.arguments[1].value));
+    for(const k in x){ const v=x[k]; if(Array.isArray(v)) v.forEach(y=>y&&typeof y.type==='string'&&w(y)); else if(v&&typeof v.type==='string') w(v); } })(F.ast);
+}
+// The commonest runtime calls, written out in place when their operand is a plain name (a GDScript call costs more than
+// the test itself): truthiness, === against a literal, reading a property of a Dictionary.
+const SIMPLE='(?!(?:null|true|false|INF|NAN|PI)\\b)([A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)?)', STRLIT='("(?:[^"\\\\]|\\\\.)*")', NUMLIT='(-?\\d+\\.\\d+(?:e-?\\d+)?)';
+const INLINE=[
+  [new RegExp('J\\.t\\('+SIMPLE+'\\)','g'),(m,x)=>'('+x+' is Array or '+x+' is Dictionary or ('+x+' and '+x+' == '+x+'))'],
+  [new RegExp('J\\.eq\\('+SIMPLE+', '+STRLIT+'\\)','g'),(m,x,l)=>'('+x+' is String and '+x+' == '+l+')'],
+  [new RegExp('J\\.eq\\('+STRLIT+', '+SIMPLE+'\\)','g'),(m,l,x)=>'('+x+' is String and '+x+' == '+l+')'],
+  [new RegExp('J\\.eq\\('+SIMPLE+', '+NUMLIT+'\\)','g'),(m,x,l)=>'('+x+' is float and '+x+' == '+l+')'],
+  [new RegExp('J\\.gi\\('+SIMPLE+', (\\d+)\\.0\\)','g'),(m,x,i)=>'('+x+'['+i+'] if '+x+' is Array and '+x+'.size() > '+i+' else '+m+')'],
+  [new RegExp('J\\.length_\\('+SIMPLE+'\\)','g'),(m,x)=>'(float('+x+'.size()) if '+x+' is Array else '+m+')'],
+  [new RegExp('J\\.g\\('+SIMPLE+', '+STRLIT+'\\)','g'),(m,x,k)=>GETTERS.has(JSON.parse(k))?m:'('+x+'.get('+k+') if '+x+' is Dictionary else '+m+')'],
+];
+const SK_LINE=new RegExp('^(\\t*)J\\.sk\\('+SIMPLE+', '+STRLIT+', (.*)\\)$');
+const inlineLine=l=>{
+  const sk=l.match(SK_LINE);   // o.k = v as a statement: a Dictionary takes it directly
+  if(sk&&!GETTERS.has(JSON.parse(sk[3]))&&balanced(sk[4])) return sk[1]+'if '+sk[2]+' is Dictionary: '+sk[2]+'['+sk[3]+'] = '+inlineExpr(sk[4])+'\n'+sk[1]+'else: '+inlineExpr(l.trim());
+  return inlineExpr(l); };
+const inlineExpr=l=>{
+  if(!/J\.(t|eq|g|gi|length_)\(/.test(l)) return l; for(const [re,f] of INLINE) l=l.replace(re,f); return l; };
+const balanced=x=>{ let d=0, q=false; for(let i=0;i<x.length;i++){ const c=x[i]; if(q){ if(c==='\\') i++; else if(c==='"') q=false; continue; } if(c==='"') q=true; else if(c==='('||c==='['||c==='{') d++; else if(c===')'||c===']'||c==='}'){ if(--d<0) return false; } } return d===0&&!q; };
 function patternNames(p,out=[]){
   if(!p) return out;
   if(p.type==='Identifier') out.push(p.name);
@@ -197,7 +225,8 @@ function translateFile(F){
       W.line(1,'var r = '+nm+'__p('+ps.join(', ')+')'); W.line(1,'J.prof_out()'); W.line(1,'return r'); W.line(0,'');
       emitFunction(ctxBase,nm+'__p',fn.node,0,false);
     } else emitFunction(ctxBase,nm,fn.node,0,false); }
-  return W.lines.join('\n')+'\n';
+  if(F.res) for(const [mk,nm] of F.res) W.line(0,'static var '+nm+' = '+mk);
+  return W.lines.map(inlineLine).join('\n')+'\n';
 }
 
 // a function: static func at the top level, or a lambda assigned to a variable inside one
@@ -219,7 +248,8 @@ function emitFunction(base,name,fn,ind,isTop,asLambda,outerFC){
   const named=params.slice();
   if(useArgs) for(let k=0;k<8;k++) params.push('_a'+k);
   const sig=params.map(p=>p+' = null').join(', ');
-  if(asLambda) W.line(ind,asLambda+'func('+sig+'):');
+  const lam=asLambda&&PROF?asLambda.replace(/ = $/,'__p = '):asLambda;
+  if(asLambda) W.line(ind,lam+'func('+sig+'):');
   else W.line(ind,'static func '+name+'('+sig+'):');
   const E={W,ind:ind+1,FC,scope,file:base.file,base};
   const saveScope=FC.curScope; FC.curScope=scope;
@@ -241,6 +271,11 @@ function emitFunction(base,name,fn,ind,isTop,asLambda,outerFC){
   }
   if(body&&!body.length||!W.lines[W.lines.length-1].startsWith('\t'.repeat(ind+1))) W.line(ind+1,'pass');
   FC.curScope=saveScope;
+  if(asLambda&&PROF){   // JS2GD_PROF=1: the lambda timed under its file and line
+    const nm=asLambda.replace(/^var /,'').replace(/ = $/,''), line=base.file.code.slice(0,fn.start).split('\n').length;
+    W.line(ind,asLambda+'func('+sig+'):'); W.line(ind+1,'J.prof_in('+str(base.file.f+':'+line+' (lambda)')+')');
+    const pr='_pr'+(++PRN); W.line(ind+1,'var '+pr+' = '+nm+'__p.call('+params.join(', ')+')'); W.line(ind+1,'J.prof_out()'); W.line(ind+1,'return '+pr);
+  }
   if(!asLambda) W.line(0,'');
 }
 // a function (not an arrow) that reads `arguments`, outside any nested function of its own
@@ -521,7 +556,11 @@ function setK(n,k){ K.set(n,k); }
 function ex0(E,n){
   switch(n.type){
     case 'Literal':
-      if(n.regex){ setK(n,''); return 'J.re('+str(n.regex.pattern)+', '+str(n.regex.flags)+')'; }
+      if(n.regex){ setK(n,'');
+        const mk='J.re('+str(n.regex.pattern)+', '+str(n.regex.flags)+')';
+        if(/[gy]/.test(n.regex.flags)) return mk;   // a /g or /y regex keeps lastIndex: a fresh one each time, as in JavaScript
+        const F=E.file; F.res=F.res||new Map(); if(!F.res.has(mk)) F.res.set(mk,'_RE'+F.res.size);   // the rest are made once per file
+        return F.res.get(mk); }
       if(typeof n.value==='number'){ setK(n,'num'); return num(n.value); }
       if(typeof n.value==='string'){ setK(n,'str'); return str(n.value); }
       if(typeof n.value==='boolean'){ setK(n,'bool'); return n.value?'true':'false'; }

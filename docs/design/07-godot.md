@@ -69,7 +69,14 @@ wrote a translator, and the whole game runs in GDScript today:
 - Not modelled: exceptions (a `throw` logs and returns; `try` runs its block). The checks pass because the rules only
   throw on bad input; the in-engine round (R49) revisits this with the fuzz scripts.
 
-**Speed is the open problem.** The generated code plays exactly right but about 30 times slower than Node: 0.2 to 0.6 s
+**Speed (R48).** The runtime avoids GDScript's `match` (about 3 times the cost of an `if` chain), lets PCRE2 do plain
+regex replacements and Godot do array searches, and the translator writes the commonest checks in place when the operand
+is a plain name. The bridge's render() no longer builds the browser's HTML (state() draws for Godot), and an unchanged
+page reuses its tree. A press now takes 30 to 190 ms of rules and 70 to 430 ms of state and pages on the dev container;
+the rest is the HTML and CSS reading of big town pages, which R51 removes. Dev tools: `godot/port/split.gd` (rules apart
+from pages), `godot/port/pagebench.gd` (one page's HTML and tree), `godot/port/bench.gd` (runtime calls).
+
+**Before R48, speed was the open problem.** The generated code plays exactly right but about 30 times slower than Node: 0.2 to 0.6 s
 of rules and 0.2 to 0.9 s of page layout per press (the pages are still HTML laid out by the CSS reader). R48 makes it
 fast before R49 moves it inside the engine; until then the client keeps the JavaScript rules program.
 
