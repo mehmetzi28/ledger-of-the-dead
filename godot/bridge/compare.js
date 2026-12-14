@@ -18,7 +18,7 @@ for(let i=0;i<8;i++) C.push({cmd:'press',a:'act',k:'strike'});
 C.push({cmd:'press',a:'town'},{cmd:'press',a:'rift',k:'1'},{cmd:'press',a:'act',k:'strike'});
 C.push({cmd:'lang',v:'tr'},{cmd:'press',a:'tab',k:'army'},{cmd:'press',a:'tab',k:'gear'},{cmd:'svgs',ids:['i0','i1','i2']},{cmd:'export'},{cmd:'quit'});
 const input=C.map((c,i)=>JSON.stringify(Object.assign({id:i+1},c))).join('\n')+'\n';
-const run=(cmd,args)=>{ const r=cp.spawnSync(cmd,args,{input,encoding:'utf8',maxBuffer:1<<28}); if(r.error) throw r.error; return r.stdout.split('\n').filter(Boolean); };
+const run=(cmd,args)=>{ const r=cp.spawnSync(cmd,args,{input,encoding:'utf8',maxBuffer:1<<28}); if(r.error) throw r.error; return r.stdout.split('\n').filter(l=>l.startsWith('{')); };   // a Godot program prints its banner first
 const norm=l=>{ const o=JSON.parse(l); if(o.data&&o.data.save){ const s=JSON.parse(o.data.save); delete s.savedAt; o.data.save=s; delete o.data.code; } return JSON.stringify(o); };
 const t0=Date.now(); const a=run(process.execPath,[path.join(__dirname,'host.js'),path.join(ROOT,'index.html')]);
 const t1=Date.now(); const b=run(prog,process.argv.slice(3));

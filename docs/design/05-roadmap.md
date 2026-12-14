@@ -616,20 +616,21 @@ Checking each spec against the code turned up claims that were wrong. They are f
 ## P7: the Godot game
 
 Mehmet's calls (2026-12-14): full Godot from now on, and the rules rewritten in GDScript. The plan and its checks are in
-[07-godot.md](07-godot.md): each stage ports a group of systems and is checked against the JavaScript rules (same dice,
-same save after every press). No new features and no balance changes during the port. Specs get written in
+[07-godot.md](07-godot.md): every stage is checked against the JavaScript rules (same dice, same answers after every
+press). R47 found a faster road than porting system by system: the whole game translated at once by a tool, then made
+fast, moved inside the engine, and cleaned by hand. No new features and no balance changes during the port. Specs get written in
 [rounds/](rounds/) when a round is picked. Sizes are larger than earlier rounds: each may take several PRs.
 
-| Round | What gets ported (the `game-*.js` files) | Done when |
+| Round | What | Done when |
 |---|---|---|
-| R47 | **The harness and the core**: the diff tool, the dev `call` command, a `Rules` autoload with the bridge's commands, the data tables dumped to `godot/data/`, the seeded dice, saves (`normalizeSave`, `applyLoaded`, export and save codes), the player, levels and the day (`game-data`, `game-player`, `game-progression`, `game-pacing`) | old saves load in GDScript and the diff tool matches a day of town presses |
-| R48 | **Fights**: rooms, foes and their kits, damage types, statuses, bosses and their kits, raising and corpses, doors and events (`game-fights`, `game-kits`, `game-boss-kits`, `game-gate-rules`, `game-dead`, `game-cuts`, `game-lines`) | the diff tool matches every gate run in the scripts and 50 fuzz seeds |
-| R49 | **Gear and the purse**: items, affixes, sets, the market, forge, Heartforge, brewing, salvage, the black market, the Purse (`game-forge`, `game-brew`, `game-purse`, `game-skills-market`, `game-builds`) | as above, with the market and forge pages in the scripts |
-| R50 | **The army**: roles, charms, evolutions, bonds, the Workshop, the grave garden and bloodlines, spirits, the Bone Pit, apprentices (`game-army`, `game-workshop`, `game-garden`, `game-spirit`, `game-pit`, `game-appr`, `game-phyl`, `game-scars`) | as above |
-| R51 | **The town and the valley**: buildings, dread, raids and expeditions, sieges, the crypt, the valley map, villages, roads, seasons and weather, gods (`game-town2`, `game-phases-town`, `game-dread`, `game-siege2`, `game-crypt`, `game-exp`, `game-map`, `game-valley`, `game-villages`, `game-roads`, `game-wx`, `game-pantheon`) | as above, over a 30-day bot game |
-| R52 | **The deep places and the long game**: Tower, Rift, Trials, the rival, nemeses, the abbey, New Game+, the story, titles, the Board, collection, research, records, play log (the remaining `game-*.js`) | the diff tool matches the whole 101-day bot game |
-| R53 | **Pages and Turkish in GDScript**: every `ui-*.js` page as a GDScript builder of the same layout tree, `tr.js` as data | every page's tree matches the JavaScript one, in English and Turkish |
-| R54 | **Tests, bots and the cut-over**: the test groups, fuzzer and balance bots in Godot; QuickJS, the bridge and the rules program removed from the build | CI runs only Godot; a build carries no JavaScript; the bots measure the same bands as 04-balance |
+| R47 | **The harness and the whole port, translated** (shipped): `godot/port/js2gd.js` translates every `src/*.js` file and the bridge into GDScript (`godot/game/`, one class per file) over a runtime with JavaScript's semantics (`godot/game/j.gd`); `godot/port/host.gd` answers the bridge's commands from it; CI checks the generated code is fresh and plays the same | `compare.js` against the GDScript host: all 48 answers identical (pages, a gate fight, Tower, Rift, Turkish, export) |
+| R48 | **Speed**: the generated rules fast enough to play inside the engine. Measured in R47: 0.2 to 0.6 s of rules and 0.2 to 0.9 s of pages per press, about 30 times Node. Typed fast paths in the translator where a value's kind is known, native helpers in `j.gd`, the save's JSON written by Godot, the page drawn once per press instead of twice (render() and page()) | a press under 60 ms of rules and a town page under 100 ms on the CI runner, answers still identical |
+| R49 | **The rules inside the engine**: a `Rules` autoload runs `godot/game` in-process with the bridge's commands; the client's `--rules=gd` switch, then the default; the diff tool over fuzz scripts (random presses, 50 seeds) and the day 26 save | the smoke tests pass on the in-engine rules; 50 fuzz seeds identical |
+| R50 | **Data out**: the tables (`DUNGEONS`, `ITEM`, kits, `MAT`, `VALLEY_NODES`, `TOWN_PLAN`...) dumped to `godot/data/*.json` and read from there | diff tool identical |
+| R51 | **Pages in GDScript**: every `ui-*.js` page as a builder of the layout tree `page.gd` draws (no HTML or CSS at run time), `tr.js` as data | every page's tree matches the JavaScript one, in English and Turkish |
+| R52 | **Tests and bots in Godot**: the Node test groups, the fuzzer and the balance bots as Godot command-line modes | the bots measure the same bands as 04-balance |
+| R53 | **The cut-over**: the generated code becomes the source (the translator retired), QuickJS, the bridge and the rules program leave the build, `src/` stays in git history | CI runs only Godot; a build carries no JavaScript |
+| R54 | **Clean GDScript**: system by system, the generated code rewritten into readable typed GDScript (the `J.*` calls replaced by plain Godot code), each step checked by the bots and the tests | no system needs `J` for its own logic |
 
 Afterwards (optional, as before): the army hall scene, fights that read at a glance, a Godot-first interface pass, a
 macOS build (all local).

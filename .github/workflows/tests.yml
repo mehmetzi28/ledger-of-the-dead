@@ -22,7 +22,7 @@ jobs:
 
   godot:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -54,6 +54,11 @@ jobs:
             grep -q "SMOKE OK" smoke.log
             ! grep -q "SCRIPT ERROR" smoke.log
           done
+      - name: The GDScript rules (phase 7) are fresh from the JS and play exactly as it does
+        run: |
+          node godot/port/js2gd.js
+          git diff --exit-code --stat -- godot/game || { echo "godot/game is stale: run node godot/port/js2gd.js and commit"; exit 1; }
+          timeout 600 node godot/bridge/compare.js ~/godot/godot --headless --path godot -s res://port/host.gd
       - name: Cache QuickJS
         uses: actions/cache@v4
         with:
