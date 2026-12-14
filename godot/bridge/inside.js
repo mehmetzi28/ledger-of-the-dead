@@ -201,6 +201,7 @@ function state(){
 // ---------- commands
 function adopt(g){ ui.title=false; for(const k in ui) if(k!=='confirm') delete ui[k]; ui.confirm=null; ui.tab='gates'; return adoptSave(g); }
 const CMDS={
+  seed:c=>{ let x=(c.n>>>0)||1; Math.random=()=>{ x=(Math.imul(x,1664525)+1013904223)>>>0; return x/4294967296; }; return {}; },   // tests: the same dice in every engine
   hello:()=>({engine:'Ledger of the Dead (web rules)',gates:DUNGEONS.length,saveKey:SAVE_KEY}),
   state:()=>({}),
   new_game:()=>{ newGame(); ui.title=false; return {}; },

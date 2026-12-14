@@ -4,3 +4,4 @@ hunt/
 godot/.godot/
 godot/bridge/bin/
 build/
+godot/bridge/.quickjs/

@@ -6,7 +6,8 @@ extends Node
 ## same code. That process is, in order of preference:
 ##   1. LOTD_RULES, if set: a packed rules program;
 ##   2. lotd-rules (lotd-rules.exe) next to the game's executable, or in res://bridge/bin while developing: the rules
-##      packed into one program with Node's single executable applications (bridge/pack.js), so players need no Node;
+##      packed into one program (bridge/pack.js: QuickJS, about 7 MB, or Node's single executable, about 120 MB), so
+##      players need no Node;
 ##   3. node (or LOTD_NODE) running bridge/host.js on ../index.html.
 ## The commands are the same either way, so nothing above this file has to change.
 
@@ -48,7 +49,7 @@ func packed_rules() -> String:
 	var dev := ProjectSettings.globalize_path("res://bridge/bin").path_join(exe)
 	if FileAccess.file_exists(dev):
 		var t := FileAccess.get_modified_time(dev)
-		for src in [repo_root().path_join("index.html"), ProjectSettings.globalize_path("res://bridge/inside.js"), ProjectSettings.globalize_path("res://bridge/host.js")]:
+		for src in [repo_root().path_join("index.html"), ProjectSettings.globalize_path("res://bridge/inside.js"), ProjectSettings.globalize_path("res://bridge/host.js"), ProjectSettings.globalize_path("res://bridge/qhost.js")]:
 			if FileAccess.file_exists(src) and FileAccess.get_modified_time(src) > t:
 				push_warning("The packed rules are older than %s; using node. Pack again: node godot/bridge/pack.js" % src.get_file())
 				return ""

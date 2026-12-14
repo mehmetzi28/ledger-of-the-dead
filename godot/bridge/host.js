@@ -21,8 +21,8 @@ rl.on('line',line=>{
   if(!line.trim()) return;
   let cmd, res;
   try{ cmd=JSON.parse(line); }catch(e){ out(JSON.stringify({id:null,ok:false,error:'Bad JSON'})+'\n'); return; }
-  if(cmd.cmd==='quit'){ out(JSON.stringify({id:cmd.id,ok:true})+'\n'); process.exit(0); }
+  if(cmd.cmd==='quit'){ out(JSON.stringify({id:cmd.id,ok:true})+'\n',()=>process.exit(0)); rl.close(); return; }   // exit once the pipe has every answer
   try{ res=ctx.__bridge.handle(cmd); }catch(e){ res={ok:false,error:String(e&&e.stack||e)}; }
   res.id=cmd.id; out(JSON.stringify(res)+'\n');
 });
-rl.on('close',()=>process.exit(0));
+rl.on('close',()=>out('',()=>process.exit(0)));
