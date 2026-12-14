@@ -25,6 +25,7 @@ to play the turns faster.
 | `scripts/bridge.gd` | Starts `host.js` and talks to it (autoload `Bridge`). |
 | `scripts/arena.gd` | The isometric field: orthographic camera at the true isometric angle, a stone floor, pillars, graves and torches lit per gate, your side on the left and the foes on the right in their front and back rows. Plays each turn's cues in order: lunges, casts, hits, falls. |
 | `scripts/figure.gd` | One fighter, built from simple shapes for now: role sets the silhouette (shield, blade, staff, scythe, orb), kind sets the colour, bosses are large and crowned, elites wear a gold band. Overhead: HP bar, name, conditions, and a foe's intent. |
+| `scripts/world.gd` | The valley map and the town plan in 3D, from the same tables the web page's SVG reads (`VALLEY_NODES`, `VALLEY_ROADS`, `TOWN_PLAN`, what you have seen, building levels, burnt or unpaid buildings, badges). Every place is a landmark you can click: it presses the same button as the web map or plan. |
 | `scripts/main.gd` | The menu, the action bar, the log, and a page reader that draws every other screen (all town pages, raising, events, doors, the fall, sieges) from blocks the bridge reads out of the web page: headings, text, rows of buttons, dropdowns, text fields and bars. |
 
 Commands the host understands: `hello`, `state`, `new_game`, `load_json {save}`, `load_code {code}`, `export`,
@@ -52,8 +53,9 @@ Works: loading any save (browser code or file, the bot's saves, a new game); eve
 events between rooms, doors, the fall and Instant Retry; every page of the five homes (Valley, Army, Necropolis, Hero,
 Ledger) with its buttons, dropdowns and text fields, through the page reader; English and Turkish; saving.
 
-Drawn natively in 3D so far: fights and the town yard. Everything else is the page reader: plain, but complete. Not yet:
-native scenes for the map, the Tower, the Rift and sieges; item and creature icons (the page's SVG icons are left out);
+Drawn natively in 3D so far: fights, the army in the yard, the valley map (fog, roads, steps, where you stand, the
+road's encounters) and the town plan (buildings by level, burnt and unpaid ones, badges). Everything else is the page
+reader: plain, but complete. Not yet: native scenes for the Tower, the Rift and sieges; item and creature icons (the page's SVG icons are left out);
 music and sound; real models and animation.
 
 ## Notes for the next steps

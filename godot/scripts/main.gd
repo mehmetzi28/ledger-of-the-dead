@@ -56,6 +56,7 @@ func _ready() -> void:
 	arena = Arena.new()
 	add_child(arena)
 	arena.unit_clicked.connect(_on_unit)
+	arena.world.picked.connect(func(a, k): _press(a, k))
 	_build_ui()
 	Bridge.failed.connect(func(m): _say(m, BAD))
 	if opts.has("smoke") or opts.has("shot"):
@@ -483,10 +484,11 @@ func _draw_hud() -> void:
 		_top_mid.text = T("The Necropolis")
 	_set_battle_ui(mode == "battle")
 	_sheet.visible = mode != "battle"
-	_sheet.offset_left = -860 if mode == "town" else -600
+	var place: bool = str(state.get("world", {}).get("scene", "")) in ["valley", "town"]
+	_sheet.offset_left = -860 if mode == "town" and not place else -600
 	_speed_btn.text = T("Speed") + " ×%d" % int(speed)
 	_menu_btn.text = T("Menu")
-	_rail_panel.visible = mode == "town"
+	_rail_panel.visible = mode == "town" and not place
 	match mode:
 		"battle":
 			_draw_actions()
@@ -706,6 +708,10 @@ func _auto() -> void:
 			return
 		if _sheet_box.get_child_count() < 3:
 			fail.call("the %s page drew nothing" % tab)
+			return
+		var want: String = {"vmap": "valley", "town": "town"}.get(tab, "")
+		if want != "" and (not arena.world.visible or arena.world.scene != want):
+			fail.call("the %s page did not draw the %s in 3D" % [tab, want])
 			return
 	var en_txt := JSON.stringify(state.page)
 	await _set_lang("tr")

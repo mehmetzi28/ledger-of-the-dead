@@ -72,6 +72,25 @@ function page(){
   if(S.mode!=='town') return blocks(mainHTML());
   return blocks(townHTML());
 }
+// ---------- the places the client draws in 3D: the valley map and the town plan, read from the same tables as the SVG
+function world(){
+  if(S.mode!=='town') return {scene:'fight'};
+  if(ui.tab==='vmap'&&MAP_ON){
+    const pos=mapPos(), sc=scoutable(), N=VALLEY_NODES;
+    return {scene:'valley',pos,sel:ui.vsel&&N[ui.vsel]?ui.vsel:pos,
+      nodes:MAP_IDS.map(id=>{ const n=N[id], seen=mapSeen(id);
+        return {id,k:n.k,x:n.x,y:n.y,g:n.k==='gate'?n.g:null,seen,scout:!seen&&sc.includes(id),name:seen?tx(nodeName(id)):'',steps:seen?tripSteps(id):0}; }),
+      roads:VALLEY_ROADS.filter(([p,q])=>mapSeen(p)||mapSeen(q)).map(([p,q,n])=>[p,q,n,mapSeen(p)&&mapSeen(q)]),
+      enc:S.map&&S.map.enc&&N[S.map.enc.s]?S.map.enc.s:null};
+  }
+  if(ui.tab==='town'&&townOpen()){
+    return {scene:'town',sel:ui.bsel||null,places:Object.keys(TOWN_PLAN).filter(tpOpen).map(k=>{ const B=BUILD[k];
+      return {k,x:TOWN_PLAN[k][0],y:TOWN_PLAN[k][1],b:!!B,lv:B?blRaw(k):1,dmg:!!(B&&sg().dmg===k),unpaid:!!(B&&S.unpaid&&S.unpaid[k]),
+        badge:tx(tpBadge(k)),name:tx(B?B.name:k==='market'?'Market':k==='pit'?'The Pit':'Crypt stair'),label:tx(tpLabel(k))}; }),
+      reserve:(S.reserve||[]).length};
+  }
+  return {scene:'yard'};
+}
 const rail=()=>S.mode==='town'?blocks([goalsHTML(),statusHTML()].filter(Boolean).join('')):[];
 
 // ---------- the state the client draws
@@ -101,7 +120,7 @@ function state(){
   const P=S.player, r=S.run, o={mode:S.mode,day:S.day,watches:S.watches,gold:S.gold|0,lvl:P.lvl,xp:P.xp,need:need(P.lvl),
     hero:unit(P,'ally'),army:S.army.map(m=>unit(m,'ally'))};
   o.lang=VIEW.lang; o.tab=ui.tab||'gates';
-  if(S.mode!=='battle'){ o.page=page(); o.rail=rail(); }
+  if(S.mode!=='battle'){ o.page=page(); o.rail=rail(); } o.world=world();
   if(S.mode==='town'){ o.gates=gates(); return o; }
   const h=mainHTML();
   o.buttons=buttons(h).filter(b=>b.a!=='target'); o.text=plain(h).slice(0,1600);
