@@ -593,6 +593,9 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 			if on_log.is_valid():
 				on_log.call(ev)
 			continue
+		if ev.get("t") == "sfx":
+			Sound.play(str(ev.get("k", "")))
+			continue
 		var kind := str(ev.get("kind", ""))
 		var k := str(ev.get("k", ""))
 		var o = ev.get("o")

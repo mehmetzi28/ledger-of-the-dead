@@ -11,6 +11,15 @@ const TL=[];   // what happened during one command, in order: log lines and comb
 const log0=log;
 log=function(m,c){ TL.push({t:'log',m:String(m),c:c||''}); return log0(m,c); };   // eslint-disable-line no-global-assign
 FXL.spy=(kind,k,o)=>{ TL.push({t:'fx',kind,k,o:o||null}); };
+// the page's sound cues, in order with the rest; the browser drops a repeat of the same cue within 70 ms, and every cue of
+// one press comes in the same instant, so a press keeps each kind once
+sfx=function(k){ k=String(k); if(!TL.some(e=>e.t==='sfx'&&e.k===k)) TL.push({t:'sfx',k}); };   // eslint-disable-line no-global-assign
+
+// ---------- the music: which theme plays where, and everything the client needs to play it the way scenes.js does
+function musicInfo(){
+  const scene=musicScene(), P=themeOf(scene);
+  return {scene,seed:strHash(scene),P,mode:MODES[P.mode]||MODES.aeo,voice:VOICES[P.lead]||null,pad:P.pad&&PADS[P.pad]||null};
+}
 
 // ---------- the buttons of a screen, read from the page's own HTML
 const ENT={'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&#39;':"'",'&middot;':'·','&rarr;':'→','&larr;':'←','&times;':'×','&minus;':'−','&hellip;':'…','&nbsp;':' ','&mdash;':'—','&ndash;':'–'};
@@ -146,7 +155,7 @@ function gates(){
 function state(){
   const P=S.player, r=S.run, o={mode:S.mode,day:S.day,watches:S.watches,gold:S.gold|0,lvl:P.lvl,xp:P.xp,need:need(P.lvl),
     hero:unit(P,'ally'),army:S.army.map(m=>unit(m,'ally'))};
-  o.lang=VIEW.lang; o.tab=ui.tab||'gates';
+  o.lang=VIEW.lang; o.tab=ui.tab||'gates'; o.music=musicInfo();
   if(S.mode!=='battle'){ o.page=page(); o.rail=rail(); } o.world=world();
   if(S.mode==='town'){ o.gates=gates(); return o; }
   const h=mainHTML();

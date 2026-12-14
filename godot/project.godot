@@ -13,6 +13,7 @@ config/features=PackedStringArray("4.8", "GL Compatibility")
 [autoload]
 
 Bridge="*res://scripts/bridge.gd"
+Sound="*res://scripts/sound.gd"
 
 [display]
 

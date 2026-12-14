@@ -1,0 +1,490 @@
+extends Node
+## The game's sound, played the way the web page plays it (src/scenes.js), with no audio files: every effect and every
+## note is synthesized here from the same numbers.
+##
+## Effects: the page's sfx(kind) cues reach the client in order with the rest of a press (the bridge records them), and
+## each kind is rendered once, at start-up, from the same tones and noise bursts as the browser's.
+##
+## Music: the bridge reports the page's own musicScene() and its theme (themeOf: root, mode, tempo, lead voice, pad,
+## noise bed, drum, density, motif), with the mode's steps, the voice and the pad resolved. The client builds the same
+## graph (pad through a low-pass that breathes, a sub, a noise bed, the lead with its echo, a pulse) and runs the same
+## phrase generator with the same seeded random numbers, so a place sounds as it does in the browser. Themes crossfade
+## over 1.5 s.
+
+const RATE := 32000
+
+var sfx_on := true
+var music_on := true
+var music_vol := 0.7
+
+var _sfx := {}                       # kind -> AudioStreamWAV
+var _sfx_last := {}                  # kind -> msec, the browser's 70 ms guard
+var _sfx_players: Array[AudioStreamPlayer] = []
+var _note_players: Array[AudioStreamPlayer] = []
+var _pulse_players: Array[AudioStreamPlayer] = []
+var _note_cache := {}                # "voice|freq" -> AudioStreamWAV
+var _pulse := []                     # [normal, accented]
+var _rr := 0
+var _rp := 0
+var _t := 0.0
+var _themes: Array = []              # playing themes, the newest last; older ones fade out
+var _scene := ""
+var _lp: AudioEffectLowPassFilter
+var _echo: AudioEffectDelay
+var rendered_notes := 0              # for the smoke test
+
+
+func _ready() -> void:
+	_buses()
+	for i in 8:
+		_sfx_players.append(_player("SFX"))
+	for i in 12:
+		_note_players.append(_player("MusicLead"))
+	for i in 3:
+		_pulse_players.append(_player("Music"))
+	for k in SFX:
+		_sfx[k] = _wav(_render_sfx(SFX[k]))
+	_pulse = [_wav(_render_pulse(false)), _wav(_render_pulse(true))]
+
+
+func _buses() -> void:
+	# Music (the volume slider) <- MusicPad (the breathing low-pass) and MusicLead (the echo); SFX beside it
+	for nm in ["SFX", "Music", "MusicPad", "MusicLead"]:
+		if AudioServer.get_bus_index(nm) == -1:
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(AudioServer.bus_count - 1, nm)
+	AudioServer.set_bus_send(AudioServer.get_bus_index("SFX"), "Master")
+	AudioServer.set_bus_send(AudioServer.get_bus_index("Music"), "Master")
+	AudioServer.set_bus_send(AudioServer.get_bus_index("MusicPad"), "Music")
+	AudioServer.set_bus_send(AudioServer.get_bus_index("MusicLead"), "Music")
+	_lp = AudioEffectLowPassFilter.new()
+	_lp.resonance = 0.75
+	AudioServer.add_bus_effect(AudioServer.get_bus_index("MusicPad"), _lp)
+	_echo = AudioEffectDelay.new()
+	_echo.dry = 1.0
+	_echo.tap1_active = false
+	_echo.tap2_active = false
+	_echo.feedback_active = true
+	_echo.feedback_lowpass = 1800.0
+	AudioServer.add_bus_effect(AudioServer.get_bus_index("MusicLead"), _echo)
+	_apply_volumes()
+
+
+func _player(bus: String) -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.bus = bus
+	add_child(p)
+	return p
+
+
+func set_options(sound: bool, music_: bool, vol: float) -> void:
+	sfx_on = sound
+	music_on = music_
+	music_vol = clampf(vol, 0.0, 1.0)
+	_apply_volumes()
+	if not music_on:
+		_fade_all()
+		_scene = ""
+
+
+func _apply_volumes() -> void:
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), linear_to_db(maxf(0.0001, music_vol)))
+	AudioServer.set_bus_mute(AudioServer.get_bus_index("Music"), not music_on or music_vol <= 0.0)
+	AudioServer.set_bus_mute(AudioServer.get_bus_index("SFX"), not sfx_on)
+
+
+# ---------------------------------------------------------------- effects
+## The browser's sfx(): [tone f0 f1 dur wave vol delay] and [noise dur vol cutoff delay], as in scenes.js.
+const SFX := {
+	"strike": [["n", .09, .25, 1800, 0], ["t", 140, 70, .1, "triangle", .18, 0]],
+	"skill": [["n", .25, .12, 3000, 0], ["t", 300, 900, .22, "sine", .08, 0]],
+	"hurt": [["t", 130, 55, .18, "square", .07, 0], ["n", .12, .15, 600, 0]],
+	"heal": [["t", 440, 0, .12, "sine", .1, 0], ["t", 660, 0, .16, "sine", .1, .08]],
+	"kill": [["t", 330, 110, .25, "sawtooth", .06, 0]],
+	"raise": [["t", 180, 420, .5, "sine", .12, 0], ["t", 183, 425, .5, "sine", .06, 0]],
+	"fail": [["t", 220, 90, .3, "triangle", .08, 0]],
+	"coin": [["t", 1250, 0, .08, "triangle", .08, 0], ["t", 1650, 0, .12, "triangle", .08, .06]],
+	"level": [["t", 523, 0, .18, "triangle", .1, 0], ["t", 659, 0, .18, "triangle", .1, .09], ["t", 784, 0, .18, "triangle", .1, .18], ["t", 1047, 0, .18, "triangle", .1, .27]],
+	"warn": [["t", 310, 0, .12, "square", .06, 0], ["t", 310, 0, .12, "square", .06, .18]],
+	"boss": [["t", 70, 40, .5, "sawtooth", .12, 0], ["n", .45, .2, 400, 0]],
+	"death": [["t", 200, 40, .9, "sawtooth", .1, 0]],
+	"guard": [["n", .12, .22, 700, 0], ["t", 95, 60, .18, "triangle", .16, 0], ["t", 880, 0, .3, "triangle", .035, .02]],
+	"guardblow": [["n", .18, .3, 900, 0], ["t", 160, 45, .3, "square", .08, 0], ["t", 620, 560, .4, "triangle", .05, .03]],
+	"carve": [["n", .05, .22, 4200, 0], ["n", .05, .22, 4200, .11], ["n", .05, .22, 4200, .22], ["t", 210, 0, .4, "triangle", .07, .3]],
+	"phase": [["t", 55, 110, .7, "sawtooth", .1, 0], ["t", 82, 41, .8, "sawtooth", .07, .1], ["n", .6, .18, 300, 0]],
+	"crumble": [["n", .3, .14, 1400, 0], ["t", 900, 0, .05, "triangle", .05, 0], ["t", 750, 0, .05, "triangle", .05, .07], ["t", 600, 0, .05, "triangle", .05, .15], ["t", 450, 0, .05, "triangle", .05, .24], ["t", 120, 50, .3, "triangle", .06, 0]],
+}
+
+
+func play(kind: String) -> void:
+	if not sfx_on or not _sfx.has(kind):
+		return
+	var now := Time.get_ticks_msec()
+	if now - int(_sfx_last.get(kind, -1000)) < 70:
+		return
+	_sfx_last[kind] = now
+	var p := _sfx_players[_rr % _sfx_players.size()]
+	_rr += 1
+	p.stream = _sfx[kind]
+	p.volume_db = 0.0
+	p.play()
+
+
+func has_sfx(kind: String) -> bool:
+	return _sfx.has(kind)
+
+
+func _render_sfx(ops: Array) -> PackedFloat32Array:
+	var length := 0.0
+	for op in ops:
+		length = maxf(length, (op[3] + op[6] + 0.02) if op[0] == "t" else (op[1] + op[4]))
+	var buf := PackedFloat32Array()
+	buf.resize(int(length * RATE) + 1)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	for op in ops:
+		if op[0] == "t":
+			_tone(buf, op[1], op[2], op[3], op[4], op[5], op[6])
+		else:
+			_noise(buf, op[1], op[2], op[3], op[4], rng)
+	return buf
+
+
+## tone(): exponential glide f0 -> f1, 10 ms exponential attack to vol, exponential fall to silence at dur.
+func _tone(buf: PackedFloat32Array, f0: float, f1: float, dur: float, wave: String, vol: float, delay: float) -> void:
+	var start := int(delay * RATE)
+	var n := int((dur + 0.02) * RATE)
+	var ph := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		var f := f0 * pow(f1 / f0, minf(t / dur, 1.0)) if f1 > 0 else f0
+		var e := _env(t, 0.01, dur, vol)
+		var dt := f / RATE
+		ph = fmod(ph + dt, 1.0)
+		if start + i < buf.size():
+			buf[start + i] += _osc(wave, ph, dt) * e
+
+
+## noise(): white noise falling linearly to nothing, through a low-pass.
+func _noise(buf: PackedFloat32Array, dur: float, vol: float, freq: float, delay: float, rng: RandomNumberGenerator) -> void:
+	var start := int(delay * RATE)
+	var n := int(dur * RATE)
+	var src := PackedFloat32Array()
+	src.resize(n)
+	for i in n:
+		src[i] = rng.randf_range(-1.0, 1.0) * (1.0 - float(i) / n)
+	src = _biquad(src, "lowpass", freq, 1.0, 1)
+	for i in n:
+		if start + i < buf.size():
+			buf[start + i] += src[i] * vol
+
+
+## The exponential envelope WebAudio draws: from 0.0001 up to peak over att, then down to 0.0001 at end.
+static func _env(t: float, att: float, end: float, peak: float) -> float:
+	if t < att:
+		return 0.0001 * pow(peak / 0.0001, t / att)
+	if t < end:
+		return peak * pow(0.0001 / peak, (t - att) / maxf(0.0001, end - att))
+	return 0.0
+
+
+## One sample of a wave at phase ph (0-1); saw and square are band-limited (polyBLEP) the way the browser's are.
+static func _osc(wave: String, ph: float, dt: float) -> float:
+	match wave:
+		"sine":
+			return sin(TAU * ph)
+		"triangle":
+			return 1.0 - 4.0 * absf(ph - 0.5)
+		"sawtooth":
+			return 2.0 * ph - 1.0 - _blep(ph, dt)
+		"square":
+			return (1.0 if ph < 0.5 else -1.0) + _blep(ph, dt) - _blep(fmod(ph + 0.5, 1.0), dt)
+	return 0.0
+
+
+static func _blep(t: float, dt: float) -> float:
+	if t < dt:
+		t /= dt
+		return t + t - t * t - 1.0
+	if t > 1.0 - dt:
+		t = (t - 1.0) / dt
+		return t * t + t + t + 1.0
+	return 0.0
+
+
+## The browser's BiquadFilterNode (lowpass, bandpass, highpass), run `passes` times over a loop so its end meets its start.
+static func _biquad(x: PackedFloat32Array, type: String, f: float, q: float, passes: int) -> PackedFloat32Array:
+	var w := TAU * minf(f, RATE * 0.45) / RATE
+	var a := sin(w) / (2.0 * q)
+	var c := cos(w)
+	var b0 := 0.0
+	var b1 := 0.0
+	var b2 := 0.0
+	match type:
+		"lowpass":
+			b0 = (1.0 - c) / 2.0; b1 = 1.0 - c; b2 = b0
+		"highpass":
+			b0 = (1.0 + c) / 2.0; b1 = -(1.0 + c); b2 = b0
+		_:
+			b0 = a; b1 = 0.0; b2 = -a
+	var a0 := 1.0 + a
+	var a1 := -2.0 * c
+	var a2 := 1.0 - a
+	var y := PackedFloat32Array()
+	y.resize(x.size())
+	var x1 := 0.0
+	var x2 := 0.0
+	var y1 := 0.0
+	var y2 := 0.0
+	for p in passes:
+		for i in x.size():
+			var v := (b0 * x[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0
+			x2 = x1; x1 = x[i]; y2 = y1; y1 = v
+			y[i] = v
+	return y
+
+
+static func _wav(buf: PackedFloat32Array, loop := false) -> AudioStreamWAV:
+	var bytes := PackedByteArray()
+	bytes.resize(buf.size() * 2)
+	for i in buf.size():
+		bytes.encode_s16(i * 2, int(clampf(buf[i], -1.0, 1.0) * 32767.0))
+	var w := AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS
+	w.mix_rate = RATE
+	w.stereo = false
+	w.data = bytes
+	if loop:
+		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		w.loop_begin = 0
+		w.loop_end = buf.size()
+	return w
+
+
+## Scales a buffer so its loudest sample is 1 and returns the factor it was scaled by (played back as volume).
+static func _normalize(buf: PackedFloat32Array) -> float:
+	var m := 0.0001
+	for v in buf:
+		m = maxf(m, absf(v))
+	for i in buf.size():
+		buf[i] /= m
+	return m
+
+
+# ---------------------------------------------------------------- music
+## The page's MUSIC graph for a theme: call with the bridge's state.music whenever the state changes.
+func set_music(info: Dictionary) -> void:
+	if not music_on or info.is_empty():
+		return
+	var scene := str(info.get("scene", ""))
+	if scene == _scene:
+		return
+	_scene = scene
+	_fade_all()
+	_themes.append(_start_theme(info))
+
+
+func current_scene() -> String:
+	return _scene
+
+
+func _fade_all() -> void:
+	for th in _themes:
+		th.fading = true
+
+
+func _start_theme(info: Dictionary) -> Dictionary:
+	var P: Dictionary = info.P
+	var M: Array = info.mode
+	var root := float(P.root)
+	var th := {"P": P, "M": M, "V": info.get("voice"), "fade": 0.0, "fading": false, "players": [], "a": int(info.seed) & 0xffffffff,
+		"next": _t + 1.2, "step": 0, "wander": 0, "shift": 0, "cut": float(P.cut), "water": P.get("noise") == "water"}
+	var loops := []   # [buffer, scale, bus, name]
+	var PD = info.get("pad")
+	var L := 4.0   # loops whose every partial has a whole number of cycles, so they repeat without a seam
+	if PD:
+		var buf := PackedFloat32Array()
+		buf.resize(int(L * RATE))
+		var waves: Array = PD.w
+		var notes: Array = PD.n
+		for i in notes.size():
+			var nn: int = M[2] if int(notes[i]) == 3 else int(notes[i])
+			for det in [-6.0, 5.0]:
+				var f := snappedf(root * pow(2.0, nn / 12.0) * pow(2.0, det / 1200.0), 1.0 / L)
+				var ph := 0.0
+				var wv := str(waves[i % waves.size()])
+				for s in buf.size():
+					ph = fmod(ph + f / RATE, 1.0)
+					buf[s] += _osc(wv, ph, f / RATE) * 0.5
+		loops.append([buf, _normalize(buf), "MusicPad", "pad"])
+	var sub := PackedFloat32Array()
+	sub.resize(int(L * RATE))
+	var sf := snappedf(root / 2.0, 1.0 / L)
+	for s in sub.size():
+		sub[s] = sin(TAU * sf * s / RATE) * (0.5 if PD else 0.25)
+	loops.append([sub, _normalize(sub), "Music", "sub"])
+	if P.get("noise"):
+		var NZ: Array = {"water": ["lowpass", 380, .05], "crackle": ["bandpass", 2600, .02], "hiss": ["highpass", 3200, .012], "scratch": ["bandpass", 1300, .018]}.get(str(P.noise), ["bandpass", 180, .03])
+		var nb := PackedFloat32Array()
+		nb.resize(2 * RATE)
+		var r := RandomNumberGenerator.new()
+		r.seed = int(info.seed)
+		for s in nb.size():
+			nb[s] = r.randf_range(-1.0, 1.0)
+		nb = _biquad(nb, NZ[0], NZ[1], 1.0, 2)
+		for s in nb.size():
+			nb[s] *= NZ[2] * 8.0
+		th.nz = NZ[2]
+		loops.append([nb, _normalize(nb), "Music", "noise"])
+	for lp in loops:
+		var p := _player(lp[2])
+		p.stream = _wav(lp[0], true)
+		p.volume_db = -80.0
+		p.set_meta("scale", lp[1])
+		p.set_meta("part", lp[3])
+		p.play()
+		th.players.append(p)
+	_echo.feedback_delay_ms = 60.0 / float(P.bpm) * 0.75 * 1000.0
+	_echo.feedback_level_db = linear_to_db(float(P.get("echo", 0.36)))
+	return th
+
+
+## scRand: the page's seeded random numbers (an LCG), so the phrases come out the same.
+func _rand(th: Dictionary) -> float:
+	th.a = (int(th.a) * 1664525 + 1013904223) & 0xffffffff
+	return float((int(th.a) >> 8) & 0xffff) / 65536.0
+
+
+func _process(dt: float) -> void:
+	_t += dt
+	var keep := []
+	for th in _themes:
+		th.fade = clampf(th.fade + (dt / 1.5) * (-1.0 if th.fading else 1.0), 0.0, 1.0)
+		if th.fading and th.fade <= 0.0:
+			for p in th.players:
+				p.queue_free()
+			continue
+		keep.append(th)
+		var g: float = float(th.P.vol) * float(th.fade)
+		for p in th.players:
+			var part := str(p.get_meta("part"))
+			var amp: float = g * float(p.get_meta("scale"))
+			if part == "noise" and th.water:
+				amp *= (8.0 + 5.0 * sin(TAU * 0.13 * _t)) / 8.0   # water laps
+			p.volume_db = linear_to_db(maxf(0.00001, amp))
+		if not th.fading:
+			_lp.cutoff_hz = th.cut + th.cut * 0.4 * sin(TAU * 0.06 * _t)
+			_tick(th)
+	_themes = keep
+
+
+## musicTick: the motif, a varied answer that leans on it, then a wandering line with rests; a pulse under it.
+func _tick(th: Dictionary) -> void:
+	var P: Dictionary = th.P
+	var beat := 60.0 / float(P.bpm)
+	var mo: Array = P.get("motif", [0])
+	var L := mo.size()
+	var phrase := maxi(16, L * 4)
+	if th.next < _t - 0.5:
+		th.next = _t   # the clock ran late (a hitch): skip what was missed
+	while th.next <= _t:
+		var s: int = int(th.step) % phrase
+		var half := s % 2 == 0
+		if s == 0 and P.get("atonal"):
+			th.shift = floori(_rand(th) * 12) - 6
+		if half and P.get("lead"):
+			var i := s / 2
+			var d = null
+			if i < L:
+				d = int(mo[i])
+			elif i < 2 * L:
+				if _rand(th) < 0.7:
+					d = int(mo[i - L]) + (0 if i - L == L - 1 else [0, 0, 1, -1, 2][floori(_rand(th) * 5)])
+			elif _rand(th) < float(P.dens) and not (float(P.get("rest", 0)) > 0 and _rand(th) < float(P.rest)):
+				th.wander = clampi(int(th.wander) + [-2, -1, 1, 1, 2][floori(_rand(th) * 5)], -3, 9)
+				d = th.wander
+			if d != null:
+				_note(th, int(d) + int(th.shift) if P.get("atonal") else _deg(th.M, int(d)))
+		var drum := float(P.get("drum", 0))
+		if drum > 0 and (half if P.get("march") else s % 4 == 0) and _rand(th) < 0.5 + drum / 2.0:
+			var p := _pulse_players[_rp % _pulse_players.size()]
+			_rp += 1
+			p.stream = _pulse[1 if s % 8 == 0 else 0]
+			p.volume_db = linear_to_db(maxf(0.00001, drum * float(P.vol) * th.fade))
+			p.play()
+		th.next += beat / 2.0
+		th.step += 1
+
+
+static func _deg(M: Array, d: int) -> int:
+	var L := M.size()
+	return int(M[posmod(d, L)]) + 12 * floori(float(d) / L)
+
+
+func _note(th: Dictionary, semis: int) -> void:
+	var V = th.V
+	if V == null:
+		return
+	var f := float(th.P.root) * pow(2.0, (semis + 12 * (2 + int(V.oct))) / 12.0)
+	var key := "%s|%s|%.2f" % [th.P.lead, JSON.stringify(V), f]
+	if not _note_cache.has(key):
+		var buf := _render_note(V, f)
+		_note_cache[key] = [_wav(buf), 0.25]   # rendered at four times its level, for 16 bits
+	var c: Array = _note_cache[key]
+	var p := _note_players[_rr % _note_players.size()]
+	_rr += 1
+	p.stream = c[0]
+	p.volume_db = linear_to_db(maxf(0.00001, float(c[1]) * float(th.P.vol) * th.fade))
+	p.play()
+
+
+## musicNote: one lead note: the voice's wave and envelope, detuned twins (a choir), a ring partial (bells, metal),
+## vibrato (the single voice), and a low-pass.
+func _render_note(V: Dictionary, f: float) -> PackedFloat32Array:
+	rendered_notes += 1
+	var wave := str(V.wave)
+	var att := float(V.att)
+	var dec := float(V.dec)
+	var peak := 0.06 if wave == "sawtooth" or wave == "square" else 0.13
+	var n := int((att + dec + 0.05) * RATE)
+	var buf := PackedFloat32Array()
+	buf.resize(n)
+	var parts := [[f, 0.0, 1.0, true]]   # freq, detune cents, amplitude, takes vibrato
+	if V.has("det"):
+		parts.append([f, float(V.det), 1.0, false])
+		parts.append([f, -float(V.det), 1.0, false])
+	if V.has("ring"):
+		parts.append([f * float(V.ring), 0.0, 0.25, false])
+	var vib := float(V.get("vib", 0))
+	for pt in parts:
+		var ph := 0.0
+		var base: float = pt[0] * pow(2.0, pt[1] / 1200.0)
+		for i in n:
+			var fr := base
+			if pt[3] and vib > 0:
+				fr += f * 0.012 * sin(TAU * vib * i / RATE)
+			ph = fmod(ph + fr / RATE, 1.0)
+			buf[i] += _osc(wave, ph, fr / RATE) * pt[2]
+	if V.has("cut"):
+		buf = _biquad(buf, "lowpass", float(V.cut), 1.0, 1)
+	for i in n:
+		buf[i] *= _env(float(i) / RATE, att, att + dec, peak)
+	# its true level peaks at 0.06-0.13 a voice: stored four times louder so 16 bits keep its tail, played back at a quarter
+	for i in n:
+		buf[i] *= 4.0
+	return buf
+
+
+## musicPulse: a low thump falling to 36 Hz (louder on the bar).
+func _render_pulse(acc: bool) -> PackedFloat32Array:
+	var n := int(0.32 * RATE)
+	var buf := PackedFloat32Array()
+	buf.resize(n)
+	var f0 := 78.0 if acc else 66.0
+	var ph := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		var f := f0 * pow(36.0 / f0, minf(t / 0.25, 1.0))
+		ph = fmod(ph + f / RATE, 1.0)
+		buf[i] = sin(TAU * ph) * _env(t, 0.01, 0.3, 0.6 if acc else 0.42)
+	return buf

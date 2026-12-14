@@ -42,7 +42,8 @@ godot --headless --path godot --import          # once, builds the editor cache
 godot --headless --path godot -- --smoke        # loads the day 26 save, fights a room, checks the field, goes home
 ```
 
-`--smoke` fails (exit code 1) if the save does not load, the field shows a different number of fighters than the rules
+`--smoke` fails (exit code 1) if the save does not load, a sound was not made, a fight makes no sound or plays
+another theme than the page's, the field shows a different number of fighters than the rules
 have, a fighter stands that the rules say is down, or the fight does not end. CI runs it on every push. Options:
 `--gate=N`, `--do=a:k;a:k` (press the page's own buttons instead of entering a gate: `tower:1`, `rift:1`,
 `rest;siegego`; CI runs all three on the day 101 save), `--save=PATH`, and `--shot=PATH --at=battle|raise|town` for a screenshot (needs a display, not `--headless`).
@@ -59,7 +60,20 @@ black spires, fire seams and rising embers; the Rift's broken floor over the voi
 a siege on your own walls at night, with the barred gate, braziers and barricades), the army in the yard, the valley map (fog, roads, steps, where you stand, the
 road's encounters) and the town plan (buildings by level, burnt and unpaid ones, badges). Everything else is the page
 reader: plain, but complete. Not yet: item icons on the pages (the page reader leaves SVG out);
-music and sound; 3D models and animation (the painted figures stand in for them).
+3D models and animation (the painted figures stand in for them).
+
+## Sound and music
+
+`scripts/sound.gd` (autoload `Sound`) plays the web game's own sound with no audio files. The bridge records every
+`sfx(kind)` cue the page gives, in order with the log and the combat cues, and each kind is synthesized at start-up from
+the same tones and noise bursts as `src/scenes.js`. For music the bridge reports the page's `musicScene()` and its
+theme (`themeOf`), with the mode, lead voice and pad resolved; the client builds the same graph (a pad through a
+breathing low-pass, a sub, a noise bed, the lead with its echo, a pulse) and runs the same phrase generator with the
+same seeded random numbers. Bosses, their second phase, the Tower's bands, the Rift and the town's dread all come from
+the page, so nothing is decided twice. Themes crossfade over 1.5 s. The top bar has Sound, Music and a volume slider,
+kept in `user://settings.json`; both are on by default here (the browser waits for a first click).
+
+`--listen=SECS --record=FILE.wav` (with `--save`, `--do`) stays that long and saves what played, to check by ear.
 
 ## The look
 
