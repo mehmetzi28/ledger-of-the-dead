@@ -64,7 +64,10 @@ func _part(mesh: Mesh, mat: Material, pos: Vector3, rot := Vector3.ZERO, parent:
 	return mi
 
 
-func build(u: Dictionary, cam_basis: Basis) -> void:
+var _sprite: Sprite3D
+
+
+func build(u: Dictionary, cam_basis: Basis, art: Texture2D = null) -> void:
 	data = u
 	key = str(u.get("key", ""))
 	side = str(u.get("side", "ally"))
@@ -190,6 +193,24 @@ func build(u: Dictionary, cam_basis: Basis) -> void:
 	elif elite:
 		_body.scale = Vector3.ONE * 1.12
 		_height *= 1.12
+
+	if art:
+		# the game's own painting of this creature, standing on its disc like a paper figure on a board
+		for c in _body.get_children():
+			if c is MeshInstance3D:
+				c.visible = false
+		var hgt := (1.35 if not hero else 1.5) * _body.scale.y
+		_sprite = Sprite3D.new()
+		_sprite.texture = art
+		_sprite.pixel_size = hgt / float(art.get_height())
+		_sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+		_sprite.shaded = false   # readable at a glance; the torches still tint the ground and the discs
+		_sprite.modulate = Color(0.92, 0.88, 0.82)
+		_sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_sprite.position.y = hgt / 2.0 + 0.04
+		add_child(_sprite)
+		_height = hgt
 
 	# click shape
 	var area := Area3D.new()
@@ -346,12 +367,21 @@ func lunge_to(target: Vector3, t := 0.28) -> void:
 
 
 func cast() -> void:
+	if _sprite:
+		var y0 := _height / 2.0 + 0.04
+		var tc := create_tween()
+		tc.tween_property(_sprite, "position:y", y0 + 0.25, 0.14).set_trans(Tween.TRANS_SINE)
+		tc.tween_property(_sprite, "position:y", y0, 0.2).set_trans(Tween.TRANS_SINE)
+		return
 	var tw := create_tween()
 	tw.tween_property(_body, "position:y", 0.25, 0.14).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(_body, "position:y", 0.0, 0.2).set_trans(Tween.TRANS_SINE)
 
 
 func flash(c := Color(1, 0.3, 0.2)) -> void:
+	if _sprite:
+		_sprite.modulate = Color(1, 1, 1).lerp(c, 0.6) * 1.8
+		create_tween().tween_property(_sprite, "modulate", Color(0.92, 0.88, 0.82) if not down else Color(0.35, 0.33, 0.3), 0.3)
 	for m in _mats:
 		if not m.has_meta("e0"):
 			m.set_meta("e0", [m.emission_enabled, m.emission, m.emission_energy_multiplier])
@@ -366,13 +396,23 @@ func flash(c := Color(1, 0.3, 0.2)) -> void:
 			m.emission = e0[1]
 			m.emission_energy_multiplier = e0[2])
 	var sh := create_tween()
-	sh.tween_property(_body, "position:x", 0.08, 0.04)
-	sh.tween_property(_body, "position:x", -0.08, 0.06)
-	sh.tween_property(_body, "position:x", 0.0, 0.05)
+	var shaken: Node3D = _sprite if _sprite else _body
+	var x0 := shaken.position.x
+	sh.tween_property(shaken, "position:x", x0 + 0.08, 0.04)
+	sh.tween_property(shaken, "position:x", x0 - 0.08, 0.06)
+	sh.tween_property(shaken, "position:x", x0, 0.05)
 
 
 func fall() -> void:
 	down = true
+	if _sprite:
+		# a painted figure folds down where it stood, darkened
+		var tf := create_tween().set_parallel(true)
+		tf.tween_property(_sprite, "scale:y", 0.3, 0.4).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		tf.tween_property(_sprite, "position:y", _height * 0.15 + 0.04, 0.4).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		tf.tween_property(_sprite, "modulate", Color(0.35, 0.33, 0.3), 0.4)
+		_bar_root.visible = false
+		return
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(_body, "rotation_degrees:z", 82.0 * facing, 0.45).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	tw.tween_property(_body, "position:y", 0.05, 0.45)
@@ -381,6 +421,13 @@ func fall() -> void:
 
 func rise() -> void:
 	down = false
+	if _sprite:
+		var tr := create_tween().set_parallel(true)
+		tr.tween_property(_sprite, "scale:y", 1.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tr.tween_property(_sprite, "position:y", _height / 2.0 + 0.04, 0.45)
+		tr.tween_property(_sprite, "modulate", Color(0.92, 0.88, 0.82), 0.45)
+		_bar_root.visible = true
+		return
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(_body, "rotation_degrees:z", 0.0, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(_body, "position:y", 0.0, 0.5)
@@ -388,6 +435,11 @@ func rise() -> void:
 
 
 func emerge() -> void:
+	if _sprite:
+		var y0 := _height / 2.0 + 0.04
+		_sprite.position.y = y0 - 1.6
+		create_tween().tween_property(_sprite, "position:y", y0, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		return
 	_body.position.y = -1.6
 	var tw := create_tween()
 	tw.tween_property(_body, "position:y", 0.0, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

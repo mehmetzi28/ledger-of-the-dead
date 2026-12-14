@@ -8,7 +8,7 @@ extends Node
 ##   --save=PATH      start straight from a save file or code
 ##   --gate=N         with --smoke or --shot: the gate to enter (default 1)
 ##   --lang=tr        play in Turkish;  --tab=PAGE  open a town page first (army, market, skills...)
-##   --at=WHEN        with --shot: battle (default), raise (after the room is won) or town
+##   --at=WHEN        with --shot: enter (the room as it opens), battle (default), raise (after the room is won) or town
 
 const Arena = preload("res://scripts/arena.gd")
 const Figure = preload("res://scripts/figure.gd")
@@ -56,6 +56,7 @@ func _ready() -> void:
 	arena = Arena.new()
 	add_child(arena)
 	arena.unit_clicked.connect(_on_unit)
+	arena.world.picked.connect(func(a, k): _press(a, k))
 	_build_ui()
 	Bridge.failed.connect(func(m): _say(m, BAD))
 	if opts.has("smoke") or opts.has("shot"):
@@ -483,10 +484,11 @@ func _draw_hud() -> void:
 		_top_mid.text = T("The Necropolis")
 	_set_battle_ui(mode == "battle")
 	_sheet.visible = mode != "battle"
-	_sheet.offset_left = -860 if mode == "town" else -600
+	var place: bool = str(state.get("world", {}).get("scene", "")) in ["valley", "town"]
+	_sheet.offset_left = -860 if mode == "town" and not place else -600
 	_speed_btn.text = T("Speed") + " ×%d" % int(speed)
 	_menu_btn.text = T("Menu")
-	_rail_panel.visible = mode == "town"
+	_rail_panel.visible = mode == "town" and not place
 	match mode:
 		"battle":
 			_draw_actions()
@@ -658,6 +660,10 @@ func _auto() -> void:
 		fail.call("the field shows %d fighters, the rules have %d" % [arena.figures.size(), 1 + state.army.size() + state.foes.size()])
 		return
 	print("fight: %s, %d foes" % [state.run.gate, state.foes.size()])
+	if opts.has("shot") and opts.get("at") == "enter":
+		await get_tree().create_timer(1.0).timeout
+		await _shot()
+		return
 	if opts.has("shot") and opts.get("at", "battle") == "battle":
 		speed = 1.0
 		await _press("act", "strike")
@@ -706,6 +712,10 @@ func _auto() -> void:
 			return
 		if _sheet_box.get_child_count() < 3:
 			fail.call("the %s page drew nothing" % tab)
+			return
+		var want: String = {"vmap": "valley", "town": "town"}.get(tab, "")
+		if want != "" and (not arena.world.visible or arena.world.scene != want):
+			fail.call("the %s page did not draw the %s in 3D" % [tab, want])
 			return
 	var en_txt := JSON.stringify(state.page)
 	await _set_lang("tr")

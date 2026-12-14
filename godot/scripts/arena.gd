@@ -3,6 +3,7 @@ extends Node3D
 ## the foes on the right, each in a front and a back row as the rules place them. It only draws what the rules say.
 
 const Figure = preload("res://scripts/figure.gd")
+const World = preload("res://scripts/world.gd")
 
 signal unit_clicked(key: String)
 
@@ -33,15 +34,42 @@ var _theme := -2
 var _rng := RandomNumberGenerator.new()
 var _torches: Array[OmniLight3D] = []
 var _t := 0.0
+var world: Node3D
+var _tex := {}   # icon key -> Texture2D: the game's own creature art
+
+
+static func icon_key(u: Dictionary) -> String:
+	return "%s|%d|%d|%d" % [u.get("kind", ""), int(u.get("rank", 0)), 1 if u.get("boss", false) else 0, int(u.get("stage", 0))]
+
+
+## Fetches the art of any kind not seen yet, in one call, and keeps it for the session.
+func _fetch_icons(units: Array) -> void:
+	var want := []
+	var keys := []
+	for u in units:
+		var k := icon_key(u)
+		if not _tex.has(k) and not keys.has(k):
+			keys.append(k)
+			want.append({"kind": u.get("kind", ""), "rank": u.get("rank", 0), "boss": u.get("boss", false), "stage": u.get("stage", 0)})
+	if want.is_empty():
+		return
+	var res: Dictionary = Bridge.call_cmd({"cmd": "icons", "list": want})
+	var svgs: Array = res.get("data", {}).get("svg", []) if res.get("ok", false) else []
+	for i in keys.size():
+		var tex: Texture2D = null
+		if i < svgs.size() and str(svgs[i]) != "":
+			var img := Image.new()
+			if img.load_svg_from_string(str(svgs[i]), 4.0) == OK:
+				img.generate_mipmaps()
+				tex = ImageTexture.create_from_image(img)
+		_tex[keys[i]] = tex
+var _view := ""
 
 
 func _ready() -> void:
 	cam = Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	cam.size = 11.0
 	cam.rotation_degrees = Vector3(-35.264, 45, 0)   # true isometric
-	# the field sits left of the log and above the action bar, so the camera looks a little right of and below its centre
-	cam.position = Vector3(0, 0.6, 0) + cam.basis.z * 40.0 + cam.basis.x * 1.9 + cam.basis.y * 0.3
 	cam.near = 1.0
 	cam.far = 120.0
 	add_child(cam)
@@ -86,7 +114,18 @@ func _ready() -> void:
 	_ring.material_override = rm
 	_ring.visible = false
 	add_child(_ring)
+	world = World.new()
+	add_child(world)
 	set_theme(-1)
+	set_view(11.0, Vector2(-190, 30))
+
+
+## The camera's zoom (world units on screen, top to bottom) and where the scene's centre sits, in pixels from the
+## screen's centre (negative x: left), so the panels never cover it.
+func set_view(size: float, offset_px: Vector2) -> void:
+	cam.size = size
+	var px := size / 900.0
+	cam.position = Vector3(0, 0.6, 0) + cam.basis.z * 40.0 - cam.basis.x * offset_px.x * px + cam.basis.y * offset_px.y * px
 
 
 func _process(dt: float) -> void:
@@ -238,6 +277,26 @@ func layout(units: Array) -> Dictionary:
 
 ## Brings the field in line with a state: new fighters rise, missing ones go, everyone else moves to their spot.
 func sync(state: Dictionary, animate_new := true) -> void:
+	var w: Dictionary = state.get("world", {})
+	var sc := str(w.get("scene", "yard" if state.get("mode", "town") == "town" else "fight"))
+	world.show_world(w)
+	var place := sc == "valley" or sc == "town"
+	_floor_root.visible = not place
+	_props_root.visible = not place
+	for f in figures.values():
+		f.visible = not place
+	if sc != _view:
+		_view = sc
+		match sc:
+			"valley":
+				set_view(18.0, Vector2(-240, 10))
+			"town":
+				set_view(16.5, Vector2(-250, -10))
+			_:
+				set_view(11.0, Vector2(-190, 30))
+	if place:
+		set_target("")
+		return
 	var units: Array = []
 	if state.has("hero"):
 		units.append(state.hero)
@@ -245,6 +304,7 @@ func sync(state: Dictionary, animate_new := true) -> void:
 	var foes: Array = state.get("foes", []) if state.get("mode", "town") != "town" else []
 	var pos := layout(units)
 	pos.merge(layout(foes))
+	_fetch_icons(units + foes)
 	var seen := {}
 	for u in units + foes:
 		var k := str(u.key)
@@ -255,7 +315,7 @@ func sync(state: Dictionary, animate_new := true) -> void:
 			add_child(f)
 			f.position = pos[k]
 			f.home = pos[k]
-			f.build(u, cam.global_transform.basis)
+			f.build(u, cam.global_transform.basis, _tex.get(icon_key(u)))
 			f.clicked.connect(func(key): unit_clicked.emit(key))
 			figures[k] = f
 			if animate_new:

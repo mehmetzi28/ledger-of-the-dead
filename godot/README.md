@@ -24,11 +24,12 @@ to play the turns faster.
 | `bridge/inside.js` | Runs inside the game's scope. A press calls the page's own `ACTIONS[a](k)` and `settled()`, exactly as a click does. It returns the state to draw, the buttons the page would show on this screen (read from the page's HTML), and the turn's log lines and combat cues (the `fxe` calls the PixiJS stage also listens to). |
 | `scripts/bridge.gd` | Starts `host.js` and talks to it (autoload `Bridge`). |
 | `scripts/arena.gd` | The isometric field: orthographic camera at the true isometric angle, a stone floor, pillars, graves and torches lit per gate, your side on the left and the foes on the right in their front and back rows. Plays each turn's cues in order: lunges, casts, hits, falls. |
-| `scripts/figure.gd` | One fighter, built from simple shapes for now: role sets the silhouette (shield, blade, staff, scythe, orb), kind sets the colour, bosses are large and crowned, elites wear a gold band. Overhead: HP bar, name, conditions, and a foe's intent. |
+| `scripts/figure.gd` | One fighter: the game's own painting of the creature (its `ico()` art, sent by the bridge as a plain SVG without the page's CSS, filter and textures) standing on a disc like a paper figure on a board, at boss or elite size. Without the art it falls back to simple shapes by role. Overhead: HP bar, name, conditions, and a foe's intent. |
+| `scripts/world.gd` | The valley map and the town plan in 3D, from the same tables the web page's SVG reads (`VALLEY_NODES`, `VALLEY_ROADS`, `TOWN_PLAN`, what you have seen, building levels, burnt or unpaid buildings, badges). Every place is a landmark you can click: it presses the same button as the web map or plan. |
 | `scripts/main.gd` | The menu, the action bar, the log, and a page reader that draws every other screen (all town pages, raising, events, doors, the fall, sieges) from blocks the bridge reads out of the web page: headings, text, rows of buttons, dropdowns, text fields and bars. |
 
 Commands the host understands: `hello`, `state`, `new_game`, `load_json {save}`, `load_code {code}`, `export`,
-`press {a, k}`, `type {id, value}`, `lang {v}`, `tr {s}`. `press` takes any `data-a`/`data-k` pair from the web page and
+`press {a, k}`, `type {id, value}`, `lang {v}`, `tr {s}`, `icons {list}`. `press` takes any `data-a`/`data-k` pair from the web page and
 `type` feeds a text field to the page's own input listener, so every screen plays through the page's own controls.
 
 Turkish: the bridge translates each text piece the way the browser's `trDom` does, with the same `TR_DICT` and `TR_RX`
@@ -52,9 +53,10 @@ Works: loading any save (browser code or file, the bot's saves, a new game); eve
 events between rooms, doors, the fall and Instant Retry; every page of the five homes (Valley, Army, Necropolis, Hero,
 Ledger) with its buttons, dropdowns and text fields, through the page reader; English and Turkish; saving.
 
-Drawn natively in 3D so far: fights and the town yard. Everything else is the page reader: plain, but complete. Not yet:
-native scenes for the map, the Tower, the Rift and sieges; item and creature icons (the page's SVG icons are left out);
-music and sound; real models and animation.
+Drawn natively in 3D so far: fights, the army in the yard, the valley map (fog, roads, steps, where you stand, the
+road's encounters) and the town plan (buildings by level, burnt and unpaid ones, badges). Everything else is the page
+reader: plain, but complete. Not yet: native scenes for the Tower, the Rift and sieges; item icons on the pages (the page reader leaves SVG out);
+music and sound; 3D models and animation (the painted figures stand in for them).
 
 ## Notes for the next steps
 
