@@ -11,6 +11,9 @@ extends Node
 ##   3. the same program carried inside the game's own file (res://rules, put there by bridge/export.js): unpacked once
 ##      into the player's data folder and started from there, so a build is one file with nothing beside it;
 ##   4. node (or LOTD_NODE) running bridge/host.js on ../index.html.
+##   0. with --rules=gd (or LOTD_RULES=gd): no process at all. The rules translated to GDScript (res://game, made by
+##      port/js2gd.js and checked against the JavaScript by bridge/compare.js) run inside the engine, answering the same
+##      commands through the same bridge code.
 ## The commands are the same either way, so nothing above this file has to change.
 
 signal failed(message: String)
@@ -34,7 +37,9 @@ func node_path() -> String:
 	return "node.exe" if OS.get_name() == "Windows" else "node"
 
 
-var engine := ""   # which rules process runs: the packed program's path, or "node"
+var engine := ""   # which rules run: the packed program's path, "node", or "gdscript" (in the engine)
+var _gd: Script = null   # the in-engine rules' runtime (res://game/j.gd), loaded only when they are used
+var _gd_bridge = null
 
 
 ## The packed rules program, if there is one.
@@ -88,9 +93,30 @@ func embedded_rules(exe: String) -> String:
 	return ProjectSettings.globalize_path(dst)
 
 
+func wants_gd() -> bool:
+	return OS.get_environment("LOTD_RULES") == "gd" or OS.get_cmdline_user_args().has("--rules=gd")
+
+
+## The GDScript rules, loaded on first use (they are big: the client in another mode never compiles them).
+func _start_gd() -> bool:
+	var order: Script = load("res://game/rules_order.gd")
+	_gd = load("res://game/j.gd")
+	if order == null or _gd == null:
+		return _fail("The GDScript rules (res://game) could not be loaded.")
+	order.run_all()
+	_gd_bridge = _gd.get_global("__bridge")
+	if _gd_bridge == null:
+		return _fail("The GDScript rules did not set up their bridge.")
+	engine = "gdscript"
+	ready_ok = true
+	return true
+
+
 func start() -> bool:
 	if ready_ok:
 		return true
+	if wants_gd():
+		return _start_gd()
 	var info := {}
 	var packed := packed_rules()
 	if packed != "":
@@ -123,9 +149,15 @@ func call_cmd(cmd: Dictionary) -> Dictionary:
 		return {"ok": false, "error": last_error}
 	cmd["id"] = _next_id
 	_next_id += 1
-	_pipe.store_string(JSON.stringify(cmd) + "\n")
-	_pipe.flush()
-	var res := _read()
+	var res: Dictionary
+	if _gd != null:   # in the engine: the same JSON both ways as the process, so answers look alike and share nothing
+		var out = _gd.mcall(_gd_bridge, "handle", [_gd.json_parse(JSON.stringify(cmd))])
+		var parsed = JSON.parse_string(_gd.json_stringify(out)) if typeof(out) == TYPE_DICTIONARY else null
+		res = parsed if typeof(parsed) == TYPE_DICTIONARY else {"ok": false, "error": "The GDScript rules gave no answer."}
+	else:
+		_pipe.store_string(JSON.stringify(cmd) + "\n")
+		_pipe.flush()
+		res = _read()
 	if not res.get("ok", false):
 		last_error = str(res.get("error", "unknown error"))
 		push_warning("Rules: " + last_error)

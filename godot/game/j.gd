@@ -115,6 +115,9 @@ static func _by_id(id = null) -> Variant:
 	if id == "embers": return {}
 	return null
 static func _match_media(_q = null) -> Dictionary: return {"matches": true}
+static func _create_element(tag = null) -> Dictionary:   # a page element nobody shows (the rules make a few for the browser)
+	return {"tagName": s(tag).to_upper(), "style": {}, "dataset": {}, "appendChild": J._noop, "setAttribute": J._noop, "remove": J._noop,
+		"classList": {"add": J._noop, "remove": J._noop, "toggle": J._noop, "contains": J._noop}}
 static func _console(a = null, b = null, c = null, d = null) -> Variant:
 	var parts := []
 	for x in [a, b, c, d]:
@@ -148,7 +151,7 @@ static func _boot() -> void:
 			"length": JGetter.new(J._ls_len)},
 		"document": {"body": {"classList": {"toggle": J._cl_toggle, "contains": J._cl_contains, "add": J._cl_add, "remove": J._cl_remove},
 			"insertAdjacentHTML": J._noop}, "activeElement": null, "getElementById": J._by_id, "addEventListener": J._noop,
-			"execCommand": J._noop},
+			"execCommand": J._noop, "createElement": J._create_element, "head": {"appendChild": J._noop}},
 		"navigator": {},
 		"URL": {"createObjectURL": J._noop, "revokeObjectURL": J._noop},
 		"Set": {"__name": "Set"}, "Map": {"__name": "Map"}, "RegExp": {"__name": "RegExp"}, "Error": {"__name": "Error"},
@@ -256,12 +259,27 @@ static func n(v = null) -> float:   # Number(v)
 static func _str_num(x: String) -> float:
 	var q := x.strip_edges()
 	if q == "": return 0.0
-	if q.is_valid_float(): return q.to_float()
+	if q.is_valid_float(): return dec(q)
 	if q.begins_with("0x") or q.begins_with("0X"):
 		return float(q.substr(2).hex_to_int()) if q.substr(2).is_valid_hex_number() else NAN
 	if q == "Infinity" or q == "+Infinity": return INF
 	if q == "-Infinity": return -INF
 	return NAN
+
+# Godot reads decimals up to an ulp off ("99.99859474575437" gives ...436). JavaScript writes every number in the
+# shortest form that reads back exactly, so the right double is the neighbour that writes back as the same text.
+static func dec(q: String) -> float:
+	var v := q.to_float()
+	if not (q.contains(".") or q.contains("e") or q.contains("E")) or num_s(v) == q: return v
+	var b := PackedByteArray()
+	b.resize(8)
+	b.encode_double(0, v)
+	var bits := b.decode_s64(0)
+	for d in [1, -1, 2, -2]:
+		b.encode_s64(0, bits + d)
+		var c := b.decode_double(0)
+		if num_s(c) == q: return c
+	return v
 
 static func key(k) -> String:   # a property key
 	if typeof(k) == TYPE_STRING: return k
@@ -1773,25 +1791,47 @@ static func _js(v, ind: String, cur: String, out: PackedStringArray) -> void:
 		else: out.append("{}")
 	else: out.append("null")
 
+static var _num_rx: RegEx = null
 static func json_parse(x = null, _reviver = null) -> Variant:
+	var text := s(x)
 	var j := JSON.new()
-	if j.parse(s(x)) != OK:
+	if j.parse(text) != OK:
 		warn("JSON.parse failed")
 		return null
-	return _from_json(j.data)
+	# the decimals, read again exactly (see dec()), in the order they appear: the order the parsed values are walked in
+	if _num_rx == null: _num_rx = RegEx.create_from_string("\"(?:[^\"\\\\]|\\\\.)*\"|-?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?")
+	var toks := []
+	if text.contains("."):
+		for m in _num_rx.search_all(text):
+			var t_ := m.get_string()
+			if not t_.begins_with("\""): toks.append(t_)
+	var at := [0]
+	return _from_json(j.data, toks, at)
 
-static func _from_json(v) -> Variant:   # Godot's JSON reads whole numbers as floats already; keep keys in their order
-	var _mv34 := typeof(v)
-	if _mv34 == TYPE_ARRAY:
+static func _from_json(v, toks: Array, at: Array) -> Variant:   # whole numbers are floats already; decimals made exact
+	var ty := typeof(v)
+	if ty == TYPE_ARRAY:
 		for i in v.size():
 			var x = v[i]
-			if typeof(x) == TYPE_ARRAY or typeof(x) == TYPE_DICTIONARY: v[i] = _from_json(x)
-	elif _mv34 == TYPE_DICTIONARY:
+			var tx := typeof(x)
+			if tx == TYPE_ARRAY or tx == TYPE_DICTIONARY: v[i] = _from_json(x, toks, at)
+			elif tx == TYPE_FLOAT or tx == TYPE_INT: v[i] = _num_tok(x, toks, at)
+	elif ty == TYPE_DICTIONARY:
 		for k in v:
 			var x = v[k]
-			if typeof(x) == TYPE_ARRAY or typeof(x) == TYPE_DICTIONARY: v[k] = _from_json(x)
-	elif _mv34 == TYPE_INT: return float(v)
+			var tx := typeof(x)
+			if tx == TYPE_ARRAY or tx == TYPE_DICTIONARY: v[k] = _from_json(x, toks, at)
+			elif tx == TYPE_FLOAT or tx == TYPE_INT: v[k] = _num_tok(x, toks, at)
+	elif ty == TYPE_FLOAT or ty == TYPE_INT: return _num_tok(v, toks, at)
 	return v
+
+static func _num_tok(x, toks: Array, at: Array) -> float:
+	var i: int = at[0]
+	at[0] = i + 1
+	if i < toks.size():
+		var t_: String = toks[i]
+		if t_.contains(".") or t_.contains("e") or t_.contains("E"): return dec(t_)
+	return float(x)
 
 # ------------------------------------------------------------------ a profiler for the generated code (JS2GD_PROF=1)
 static var _pst := []

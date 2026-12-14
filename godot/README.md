@@ -81,7 +81,11 @@ it, and `compare.js` checks it against Node:
     node godot/port/js2gd.js     # after any change to src/*.js or inside.js; then godot --headless --path godot --import
     node godot/bridge/compare.js godot --headless --path godot -s res://port/host.gd
 
-The client does not use it yet (it is about 30 times slower than Node for now). See docs/design/07-godot.md.
+    node godot/port/fuzzdiff.js 1 3 40     # random seeded play: 3 seeds of 40 presses, every answer compared
+
+Play on it with `--rules=gd` (or `LOTD_RULES=gd`): no rules process at all, the GDScript rules run inside the engine
+behind the same `Bridge` calls. It is not the default yet: a press takes a few hundred ms there (pages are still HTML
+read by the CSS reader, until R51). See docs/design/07-godot.md.
 
 ## What works and what does not yet
 
