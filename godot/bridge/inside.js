@@ -16,22 +16,70 @@ FXL.spy=(kind,k,o)=>{ TL.push({t:'fx',kind,k,o:o||null}); };
 const ENT={'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&#39;':"'",'&middot;':'·','&rarr;':'→','&larr;':'←','&times;':'×','&minus;':'−','&hellip;':'…','&nbsp;':' ','&mdash;':'—','&ndash;':'–'};
 const plain=h=>String(h||'').replace(/<kbd>[\s\S]*?<\/kbd>/g,'').replace(/<[^>]*>/g,' ').replace(/&#(\d+);/g,(_,n)=>String.fromCharCode(+n)).replace(/&[a-z]+;|&#39;/g,e=>ENT[e]||' ').replace(/\s+/g,' ').trim();
 const attr=(s,n)=>{ const m=s.match(new RegExp('\\s'+n+'="([^"]*)"')); return m?plain(m[1]):null; };
-function buttons(html){
-  const out=[], re=/<(button|[a-z]+)\b([^>]*\bdata-a="[^"]*"[^>]*)>([\s\S]*?)<\/\1>/g; let m;
+function buttons(html){ return blocks(html).filter(b=>b.t==='btn').map(b=>({a:b.a,k:b.k,label:b.label,on:b.on,tip:b.tip})); }
+
+// ---------- a whole page as blocks: headings, paragraphs, buttons, choices, bars
+// The client draws any screen it has no native scene for from these, in the page's own order. Text is translated the way
+// trDom translates the page: one text piece at a time, so the Turkish tables match exactly as in the browser.
+const VOID={br:1,img:1,input:1,hr:1,meta:1,link:1,wbr:1,source:1};
+const SKIP={svg:1,style:1,script:1,kbd:1,template:1,noscript:1,canvas:1};
+const BLOCK={div:1,p:1,section:1,li:1,ul:1,ol:1,header:1,footer:1,nav:1,table:1,tr:1,details:1,summary:1,article:1,aside:1,h1:1,h2:1,h3:1,h4:1,h5:1,dl:1,dt:1,dd:1,label:1,fieldset:1,figure:1,blockquote:1};
+const tx=s=>{ s=plain(s); return VIEW.lang==='tr'&&/[A-Za-z]/.test(s)?trText(s):s; };
+function blocks(html){
+  const out=[], stack=[]; let para='', skip=0, ctl=null;   // ctl: the button or select being read
+  const flush=()=>{ const t=para.replace(/\s+/g,' ').trim(); para=''; if(!t) return; const h=stack.find(x=>x.head); out.push(h?{t:'h',text:t,lv:h.head}:{t:'p',text:t}); };
+  const re=/<!--[\s\S]*?-->|<(\/?)([a-zA-Z0-9]+)([^>]*)>|([^<]+)/g; let m;
   while((m=re.exec(html))){
-    const at=m[2]; if(m[1]!=='button'&&!/role="button"/.test(at)) continue;
-    const a=attr(at,'data-a'); if(!a||!ACTIONS[a]) continue;
-    out.push({a,k:attr(at,'data-k'),label:plain(m[3])||attr(at,'aria-label')||a,on:!/\sdisabled(\s|=|$)/.test(at),tip:attr(at,'title')||''});
+    if(m[4]!=null){ if(skip) continue; const s=tx(m[4]); if(!s) continue; if(ctl) ctl.text+=' '+s; else para+=(para&&!/\s$/.test(para)?' ':'')+s; continue; }
+    if(!m[2]) continue;
+    const close=!!m[1], tag=m[2].toLowerCase(), at=m[3]||'';
+    if(!close){
+      if((tag==='input'||tag==='textarea')&&!skip&&!ctl){ const id=attr(at,'id'), ty=attr(at,'type')||'text';
+        if(id&&!/file|hidden|checkbox|radio/.test(ty)&&!/\sreadonly/.test(at)){ flush(); out.push({t:'input',id,value:attr(at,'value')||'',ph:tx(attr(at,'placeholder')||attr(at,'aria-label')||''),max:+(attr(at,'maxlength')||0)}); } }
+      if(VOID[tag]||/\/\s*$/.test(at)) { if(tag==='br'&&!ctl) para+=' '; continue; }
+      const hidden=/aria-hidden="true"/.test(at)||/class="[^"]*\b(sr-only|vh)\b/.test(at);
+      const fr={tag,skip:SKIP[tag]||hidden};
+      if(fr.skip) skip++;
+      if(!skip){
+        const cls=attr(at,'class')||'';
+        const head=/^h[1-5]$/.test(tag)?+tag[1]:/\b(win-h|group-h|rub|sect-h|card-h)\b/.test(cls)?3:0;
+        if(BLOCK[tag]||head) flush();
+        if(head) fr.head=head;
+        const a=attr(at,'data-a');
+        if(!ctl&&a&&ACTIONS[a]&&(tag==='button'||/role="button"/.test(at))){ flush(); ctl={t:'btn',a,k:attr(at,'data-k'),text:'',on:!/\sdisabled(\s|=|$)/.test(at),tip:tx(attr(at,'title')||''),sel:/aria-(pressed|selected)="true"/.test(at)||/\bprimary\b/.test(cls)&&/role="tab"/.test(at),tab:/role="tab"/.test(at)}; fr.ctl=true; }
+        else if(!ctl&&tag==='select'&&a&&ACTIONS[a]){ flush(); ctl={t:'sel',a,opts:[],text:'',label:tx(attr(at,'aria-label')||'')}; fr.ctl=true; }
+        else if(ctl&&ctl.t==='sel'&&tag==='option'){ ctl.opts.push({v:attr(at,'value'),text:'',on:/\sselected/.test(at)}); }
+        const w=tag==='i'&&/\bfill\b/.test(cls)?(at.match(/width:\s*([\d.]+)%/)||[])[1]:null;
+        if(w!=null&&!ctl){ flush(); out.push({t:'bar',v:+w,k:(cls.match(/\bfill\s+(\w+)/)||[])[1]||''}); }
+      }
+      stack.push(fr);
+    }else{
+      // close the nearest open tag of this name (the page's HTML is well formed; this only guards stray tags)
+      let i=stack.length-1; while(i>=0&&stack[i].tag!==tag) i--; if(i<0) continue;
+      while(stack.length>i){ const fr=stack.pop();
+        if(fr.skip) skip--;
+        if(fr.ctl&&ctl){ if(ctl.t==='btn'){ ctl.label=ctl.text.replace(/\s+/g,' ').trim()||ctl.tip||ctl.a; delete ctl.text; if(ctl.label) out.push(ctl); } else { delete ctl.text; out.push(ctl); } ctl=null; }
+        else if(!skip&&(BLOCK[fr.tag]||fr.head)) flush();
+      }
+      if(ctl&&ctl.t==='sel'&&tag==='option'&&ctl.opts.length){ const o=ctl.opts[ctl.opts.length-1]; o.text=ctl.text.replace(/\s+/g,' ').trim(); ctl.text=''; }
+    }
   }
+  flush();
   return out;
 }
+function page(){
+  if(S.mode==='battle') return [];
+  if(S.mode!=='town') return blocks(mainHTML());
+  return blocks(townHTML());
+}
+const rail=()=>S.mode==='town'?blocks([goalsHTML(),statusHTML()].filter(Boolean).join('')):[];
 
 // ---------- the state the client draws
 const n=v=>typeof v==='number'&&isFinite(v)?v:0;
 const stList=u=>Object.keys(u.st||{}).concat(Object.keys(u.dots||{}));
 function unit(u,side){
   const P=u.id==='p';
-  const o={key:fxKey(u),side,name:P?'You':(u.nick||u.name),kind:P?'Necromancer':(u.kind||u.base||u.name),role:P?'hero':u.role,
+  const o={key:fxKey(u),side,name:P?tx('You'):(u.nick||u.name),kind:P?'Necromancer':(u.kind||u.base||u.name),role:P?'hero':u.role,
     rank:u.rankI|0,lvl:P?S.player.lvl:u.lvl|0,hp:Math.max(0,n(u.hp)),max:P?pMax():n(u.maxHp),row:rowOf(u),
     boss:!!u.boss,elite:!!u.elite,st:stList(u),shield:P?n(S.player.shield):n(u.ward||0)};
   if(P){ o.mana=n(S.player.mana); o.maxMana=pMana(); }
@@ -39,7 +87,7 @@ function unit(u,side){
 }
 function foeUnit(e){
   const o=unit(e,'foe'), it=intentInfo(e);
-  o.intent=it?{k:it.k,txt:plain(it.txt),tip:plain(it.tip||'')}:null; o.aim=e.it&&e.it.t!=null?String(e.it.t):null;
+  o.intent=it?{k:it.k,txt:tx(it.txt),tip:tx(it.tip||'')}:null; o.aim=e.it&&e.it.t!=null?String(e.it.t):null;
   o.charging=!!e.charging; o.reach=reachable(e); o.rival=!!e.rival;
   return o;
 }
@@ -52,12 +100,14 @@ function gates(){
 function state(){
   const P=S.player, r=S.run, o={mode:S.mode,day:S.day,watches:S.watches,gold:S.gold|0,lvl:P.lvl,xp:P.xp,need:need(P.lvl),
     hero:unit(P,'ally'),army:S.army.map(m=>unit(m,'ally'))};
+  o.lang=VIEW.lang; o.tab=ui.tab||'gates';
+  if(S.mode!=='battle'){ o.page=page(); o.rail=rail(); }
   if(S.mode==='town'){ o.gates=gates(); return o; }
   const h=mainHTML();
   o.buttons=buttons(h).filter(b=>b.a!=='target'); o.text=plain(h).slice(0,1600);
   if(r){
     o.run={di:r.di|0,gate:r.tw?'Hell Tower':r.siege?'Siege':(DUNGEONS[r.di]||{}).name||'',room:r.room|0,rooms:r.rooms|0,turn:r.turn|0,kind:r.roomKind||'fight',
-      tower:r.tw|0,boss:!!(r.enemies&&r.enemies.some(e=>e.boss)),log:(r.log||[]).map(x=>({m:plain(x.m),c:x.c||''}))};
+      tower:r.tw|0,boss:!!(r.enemies&&r.enemies.some(e=>e.boss)),log:(r.log||[]).map(x=>({m:tx(x.m),c:x.c||''}))};
     o.foes=(r.enemies||[]).map(foeUnit); o.target=r.target!=null?String(r.target):null;
     o.fx={}; for(const k in (r.fx||{})) o.fx[k]={d:n(r.fx[k].d),h:n(r.fx[k].h),ty:r.fx[k].ty||null,w:r.fx[k].w||null};
     if(S.mode==='raise') o.corpses=(r.corpses||[]).map(c=>({id:c.id,name:c.name,base:c.base,role:c.role,rank:c.rankI|0,lvl:c.lvl|0,boss:!!c.boss,elite:!!c.elite,tried:!!c.tried,result:c.result||null,chance:raiseChance(c)}));
@@ -74,12 +124,15 @@ const CMDS={
   load_json:c=>{ const g=typeof c.save==='string'?JSON.parse(c.save):c.save; if(!adopt(g)) throw new Error('That save could not be read.'); return {}; },
   load_code:c=>{ ui.title=false; if(!importCode(c.code)) throw new Error('That save code could not be read.'); return {}; },
   export:()=>({save:JSON.stringify(S),code:exportCode()}),
+  type:c=>{ const t={id:String(c.id),value:String(c.value==null?'':c.value),tagName:'INPUT',dataset:{}}; for(const f of (window.__listeners.input||[])) f({target:t}); return {}; },   // a text field, as the page's input listener reads it
+  tr:c=>({out:(c.s||[]).map(x=>tx(String(x)))}),   // the client's own words, through the same tables
+  lang:c=>{ VIEW.lang=c.v==='tr'?'tr':'en'; saveView(); return {}; },
   press:c=>{ const f=ACTIONS[c.a]; if(!f) throw new Error('No such action: '+c.a); f(c.k==null?undefined:String(c.k)); settled(); return {}; },
 };
 window.__bridge={handle(cmd){
   TL.length=0;
   const f=CMDS[cmd&&cmd.cmd]; if(!f) return {ok:false,error:'Unknown command '+(cmd&&cmd.cmd)};
-  try{ const data=f(cmd)||{}; return {ok:true,data,events:TL.slice(),state:state()}; }
+  try{ const data=f(cmd)||{}; return {ok:true,data,events:TL.map(e=>e.t==='log'?{t:'log',m:tx(e.m),c:e.c}:e),state:state()}; }
   catch(e){ return {ok:false,error:String(e&&e.message||e),events:TL.slice(),state:S?state():null}; }
 }};
 })();

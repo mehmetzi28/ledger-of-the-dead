@@ -25,11 +25,14 @@ to play the turns faster.
 | `scripts/bridge.gd` | Starts `host.js` and talks to it (autoload `Bridge`). |
 | `scripts/arena.gd` | The isometric field: orthographic camera at the true isometric angle, a stone floor, pillars, graves and torches lit per gate, your side on the left and the foes on the right in their front and back rows. Plays each turn's cues in order: lunges, casts, hits, falls. |
 | `scripts/figure.gd` | One fighter, built from simple shapes for now: role sets the silhouette (shield, blade, staff, scythe, orb), kind sets the colour, bosses are large and crowned, elites wear a gold band. Overhead: HP bar, name, conditions, and a foe's intent. |
-| `scripts/main.gd` | The menu, the town's gate list, the action bar, the log, and the screens between rooms (raising, events, doors, the fall). |
+| `scripts/main.gd` | The menu, the action bar, the log, and a page reader that draws every other screen (all town pages, raising, events, doors, the fall, sieges) from blocks the bridge reads out of the web page: headings, text, rows of buttons, dropdowns, text fields and bars. |
 
 Commands the host understands: `hello`, `state`, `new_game`, `load_json {save}`, `load_code {code}`, `export`,
-`press {a, k}`. `press` takes any `data-a`/`data-k` pair from the web page, so a screen the client does not draw yet can
-still be played through its buttons.
+`press {a, k}`, `type {id, value}`, `lang {v}`, `tr {s}`. `press` takes any `data-a`/`data-k` pair from the web page and
+`type` feeds a text field to the page's own input listener, so every screen plays through the page's own controls.
+
+Turkish: the bridge translates each text piece the way the browser's `trDom` does, with the same `TR_DICT` and `TR_RX`
+tables, and the client's own few words go through them too (`tr`). Nothing is translated twice or by hand.
 
 ## Test it
 
@@ -44,13 +47,14 @@ have, a fighter stands that the rules say is down, or the fight does not end. CI
 
 ## What works and what does not yet
 
-Works: loading any save (browser code or file, the bot's saves, a new game), the gate list, every fight action the web
-game offers (strike, siphon, ward, skills, orders, potions, ultimates, Elder actives, flee), targeting, the foes'
-intents, raising, events between rooms, doors, the fall and Instant Retry, going home, saving.
+Works: loading any save (browser code or file, the bot's saves, a new game); every fight action the web game offers
+(strike, siphon, ward, skills, orders, potions, ultimates, Elder actives, flee), targeting, the foes' intents; raising,
+events between rooms, doors, the fall and Instant Retry; every page of the five homes (Valley, Army, Necropolis, Hero,
+Ledger) with its buttons, dropdowns and text fields, through the page reader; English and Turkish; saving.
 
-Not yet: the town's own pages (market, buildings, skills, army management and the rest are in the browser; the save code
-moves between the two), the valley map, the Tower, the Rift, sieges as their own scene, Turkish, music and sound, real
-models and animation.
+Drawn natively in 3D so far: fights and the town yard. Everything else is the page reader: plain, but complete. Not yet:
+native scenes for the map, the Tower, the Rift and sieges; item and creature icons (the page's SVG icons are left out);
+music and sound; real models and animation.
 
 ## Notes for the next steps
 
