@@ -56,7 +56,7 @@ Ledger) with its buttons, dropdowns and text fields, through the page reader; En
 Drawn natively in 3D so far: fights, the army in the yard, the valley map (fog, roads, steps, where you stand, the
 road's encounters) and the town plan (buildings by level, burnt and unpaid ones, badges). Everything else is the page
 reader: plain, but complete. Not yet: native scenes for the Tower, the Rift and sieges; item icons on the pages (the page reader leaves SVG out);
-music and sound; real models and animation.
+music and sound; 3D models and animation (the painted figures stand in for them).
 
 ## Notes for the next steps
 
