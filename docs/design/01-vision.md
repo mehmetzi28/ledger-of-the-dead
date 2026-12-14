@@ -3,7 +3,7 @@
 ## The pitch
 
 You found a book in a drowned chapel. When you wrote your name in it, every grave in the valley turned over. **Ledger of
-the Dead** is a single-player, turn-based necromancer RPG that runs in one HTML file in the browser. You fight through six
+the Dead** is a single-player, turn-based necromancer RPG made in Godot: one file to run, an isometric field for its fights. You fight through six
 gates, raise what you kill, and grow an army of the dead that fights beside you, evolves, bonds, grieves, leads raids
 and holds your walls. Behind the gates wait a 100-floor Hell Tower, an endless Rift, weekly Trials, a rival keeper and
 New Game+, and running through all of it is the story of the Ledger itself and the keepers who held it before you.
@@ -57,8 +57,9 @@ These decide arguments. An idea that serves two pillars beats one that serves no
 
 ## Audience and platform
 
-- One player, offline, any modern browser; one shipped `index.html` (about 1.3 MB) built from `src/`.
-- Keyboard and mouse or touch. English and Turkish.
+- One player, offline, on a Linux or Windows computer: one Godot build per platform, one file with nothing beside it
+  (see [07-godot.md](07-godot.md)). The rules are built from `src/` and run inside it.
+- Keyboard and mouse. English and Turkish.
 - Sessions can be short (a run is a few minutes, the save happens after every action) or long.
 - No accounts, no server, no monetization. **The game is not published or deployed** unless Mehmet asks.
 

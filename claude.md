@@ -1,9 +1,9 @@
-Ledger of the Dead: a single-file HTML/CSS/JS necromancer RPG.
+Ledger of the Dead: a necromancer RPG played in Godot, with its rules and pages written in HTML/CSS/JS (`src/`).
 
 ## Where things are
 - `src/`: the game source. Which file holds what, and the full tool and style notes: [docs/source-map.md](docs/source-map.md).
 - `index.html`: the shipped game, built from `src/` and committed. Never edit it by hand.
-- `godot/`: the isometric Godot client (proof of concept). It runs the built game's own rules through `godot/bridge/`; see [godot/README.md](godot/README.md). Rule changes never go there.
+- `godot/`: **the game** (Godot 4.8, since 2026-12-14). It runs the built game's own rules through `godot/bridge/` and lays out the pages from `src/ui-*.js` and `style.css`; see [godot/README.md](godot/README.md) and [docs/design/07-godot.md](docs/design/07-godot.md). Rule changes never go there. Builds: `node godot/bridge/export.js` (local only, never uploaded).
 - `docs/design/`: vision, systems, how they connect, balance targets and the roadmap. Start each round there, and update the sections you touched (02 systems, 03 gaps, 04 measurements, 05 roadmap status) in the same PR.
 - Difficulty constants, the balance bot and past measurements: [docs/tuning.md](docs/tuning.md). Current targets and numbers: `docs/design/04-balance.md`.
 

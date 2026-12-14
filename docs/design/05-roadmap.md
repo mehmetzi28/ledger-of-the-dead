@@ -71,7 +71,7 @@ something that hurts more right now.
 
 ## Phases
 
-The rounds fall into six phases. Phase 5 rounds are new systems; they can be picked earlier when their needs are met
+The rounds fall into seven phases. Phase 5 rounds are new systems; they can be picked earlier when their needs are met
 and one fits what the game needs most at the time. A phase is done when its rounds have shipped and 04-balance.md shows its numbers.
 
 | Phase | Rounds | The game after it |
@@ -82,6 +82,7 @@ and one fits what the game needs most at the time. A phase is done when its roun
 | **4. A finished game** | R13-R18 | content depth, modes, collection, music and art, and a UX pass over everything |
 | **5. New systems** | R19-R30 | the valley becomes a place with villages, seasons and a crypt to defend; the hero can be corrupted and scarred; minions can be designed, bred, trained in a pit and succeeded by apprentices; a research tree ties it all |
 | **6. Connect and polish** | R32-R46 | no new systems (Mehmet, 2026-12-03): one dawn and one board, currencies that travel, the newest systems wired to each other, one story per minion, the rival's leftover hooks, the seasons, gods, the hero's marks, the deep places and the dead woven through every system, the cut features finished, the late kit brought earlier and New Game+ measured, top fights with rules, an interface organized into five homes, then a second balance pass with a human playtest |
+| **7. The Godot game** | R47-R52 | Godot is the game (2026-12-14, see [07-godot.md](07-godot.md)): the screens players use most get their own scenes, fights read at a glance on the field, every page is checked in Godot by CI, and the build stays one file |
 
 ## Dependencies
 
@@ -612,6 +613,23 @@ Checking each spec against the code turned up claims that were wrong. They are f
 
 ---
 
+## P7: the Godot game
+
+Mehmet's call (2026-12-14): full Godot from now on. Phase 6's rule still holds (connect and polish, no new systems);
+these rounds move the game's presentation into Godot. The rules stay in `src/game-*.js` ([07-godot.md](07-godot.md)).
+Specs get written in [rounds/](rounds/) when a round is picked.
+
+| Round | What changes for the player | Size |
+|---|---|---|
+| R47 | **Every page checked in Godot**: CI opens every page and sub-page in the Godot client (English and Turkish), fails on text that overflows its panel or a page that draws nothing, and keeps screenshots as CI files; the bug hunt (`tools/hunt.js`) gets a Godot mode that presses random page buttons in the client | L |
+| R48 | **The army hall**: the Army page becomes a Godot scene, your dead standing in their ranks on the field, each opening its card (Story, gear, traits) as the page does today; reserve and Memorial beside it | L |
+| R49 | **Fights read at a glance**: damage types, statuses, shields, charging foes and boss phases drawn on the field and the figures (all from the fx cues the rules already send), a turn order strip, and targets chosen with the keyboard | L |
+| R50 | **A Godot-first interface pass**: page tooltips (`data-h`), keyboard shortcuts for tabs and common buttons, the dawn report and the Board as Godot panels, settings and saves (slots, codes, files) in the client's own menu | L |
+| R51 | **One process** (optional): the rules inside Godot itself through a QuickJS GDExtension, unpacked from the build like the rules program today, so a press needs no pipe; only if the build stays one file and `compare.js` still passes | L |
+| R52 | **A macOS build** (local only, like the others): a preset, the rules packed for macOS, and the smoke test on a macOS runner | L |
+
+Suggested order: R47 first (it guards everything after it), then R49 and R48, R50, and R51/R52 when wanted.
+
 ## Ride-alongs
 
 Small fixes to bundle into the round named. Don't ship them alone.
@@ -682,3 +700,6 @@ Ideas worth keeping that are not yet a round:
 | R4 PR B: brewing from role parts, a growing belt, run prep, commissions, the black market | #16 | 2026-11-26 |
 | R5 PR A: seven new buildings, levels 4-5, forty specializations, the Charnel Yard, respec, the Embalmery | #17 | 2026-11-26 |
 | R5 PR B: the town's dread and its bands, daily orders, upkeep, Bell Tower defenses | #18 | 2026-11-26 |
+| Godot client: proof of concept to full port (isometric fights, valley and town in 3D, gothic look, sound, models, icons, QuickJS rules) | #91-#101 | 2026-12-14 |
+| Godot pages laid out from the web game's own stylesheet | #102 | 2026-12-14 |
+| Godot builds as one file per platform; Godot becomes the game's engine (07-godot.md, phase 7) | #103 | 2026-12-14 |
