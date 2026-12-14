@@ -8,6 +8,7 @@ extends Node
 ##   --save=PATH      start straight from a save file or code
 ##   --gate=N         with --smoke or --shot: the gate to enter (default 1)
 ##   --do=a:k;a:k     instead of a gate: press these buttons in order (tower:1, rift:1, rest;siegego)
+##   --listen=SECS    stay that long after loading (and any --do) and quit: --record=FILE.wav saves what played
 ##   --lang=tr        play in Turkish;  --tab=PAGE  open a town page first (army, market, skills...)
 ##   --at=WHEN        with --shot: enter (the room as it opens), battle (default), raise (after the room is won) or town
 
@@ -45,6 +46,10 @@ var _sheet: PanelContainer
 var _sheet_box: VBoxContainer
 var _toast: Label
 var _speed_btn: Button
+var _sound_btn: Button
+var _music_btn: Button
+var _vol: HSlider
+var _sfx_heard := 0   # sound cues the page gave, for the smoke test
 var _menu_btn: Button
 var _rail_panel: PanelContainer
 var _rail_box: VBoxContainer
@@ -60,8 +65,9 @@ func _ready() -> void:
 	arena.unit_clicked.connect(_on_unit)
 	arena.world.picked.connect(func(a, k): _press(a, k))
 	_build_ui()
+	_load_sound()
 	Bridge.failed.connect(func(m): _say(m, BAD))
-	if opts.has("smoke") or opts.has("shot"):
+	if opts.has("smoke") or opts.has("shot") or opts.has("listen"):
 		_auto.call_deferred()
 	elif opts.has("save"):
 		_load_file(str(opts.save))
@@ -118,6 +124,19 @@ func _build_ui() -> void:
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.alignment = BoxContainer.ALIGNMENT_END
 	th.add_child(right)
+	_sound_btn = _button("Sound", func(): _toggle_sound("sound"))
+	right.add_child(_sound_btn)
+	_music_btn = _button("Music", func(): _toggle_sound("music"))
+	right.add_child(_music_btn)
+	_vol = HSlider.new()
+	_vol.min_value = 0.0
+	_vol.max_value = 1.0
+	_vol.step = 0.1
+	_vol.custom_minimum_size = Vector2(90, 0)
+	_vol.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_vol.tooltip_text = "Music volume"
+	_vol.value_changed.connect(func(v): _toggle_sound("vol", v))
+	right.add_child(_vol)
 	_speed_btn = _button("Speed ×1", func(): _cycle_speed())
 	right.add_child(_speed_btn)
 	_menu_btn = _button("Menu", func(): _show_menu())
@@ -273,9 +292,61 @@ func _say(msg: String, c := BONE) -> void:
 	tw.tween_property(_toast, "modulate:a", 0.0, 0.8)
 
 
+## Sound and music: on by default here (a desktop window may play at once; the browser waits for a click), kept in
+## user://settings.json with the language.
+func _load_sound() -> void:
+	var st := _settings()
+	Sound.set_options(bool(st.get("sound", true)), bool(st.get("music", true)), float(st.get("music_vol", 0.7)))
+	_vol.set_value_no_signal(Sound.music_vol)
+	_sound_labels()
+
+
+func _toggle_sound(what: String, v = null) -> void:
+	var on_s := Sound.sfx_on
+	var on_m := Sound.music_on
+	var vol := Sound.music_vol
+	match what:
+		"sound": on_s = not on_s
+		"music": on_m = not on_m
+		"vol":
+			vol = float(v)
+			on_m = vol > 0.0
+	Sound.set_options(on_s, on_m, vol)
+	_save_setting("sound", on_s)
+	_save_setting("music", on_m)
+	_save_setting("music_vol", vol)
+	if on_m:
+		Sound.set_music(state.get("music", {}))
+	_sound_labels()
+
+
+func _sound_labels() -> void:
+	_sound_btn.text = T("Sound")
+	_music_btn.text = T("Music")
+	_sound_btn.modulate = Color.WHITE if Sound.sfx_on else Color(1, 1, 1, 0.4)
+	_music_btn.modulate = Color.WHITE if Sound.music_on else Color(1, 1, 1, 0.4)
+
+
+func _settings() -> Dictionary:
+	if FileAccess.file_exists(SETTINGS_PATH):
+		var st = JSON.parse_string(FileAccess.get_file_as_string(SETTINGS_PATH))
+		if typeof(st) == TYPE_DICTIONARY:
+			return st
+	return {}
+
+
+func _save_setting(k: String, v) -> void:
+	var st := _settings()
+	st[k] = v
+	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(st))
+
+
 func _cycle_speed() -> void:
 	speed = {1.0: 2.0, 2.0: 4.0, 4.0: 1.0}[speed]
 	_speed_btn.text = T("Speed") + " ×%d" % int(speed)
+	_sound_labels()
 
 
 # ======================================================================= the menu
@@ -329,10 +400,9 @@ func _load_text(txt: String) -> void:
 	if txt == "":
 		_say("Nothing to load.", BAD)
 		return
-	if FileAccess.file_exists(SETTINGS_PATH):
-		var st = JSON.parse_string(FileAccess.get_file_as_string(SETTINGS_PATH))
-		if typeof(st) == TYPE_DICTIONARY and st.has("lang"):
-			Bridge.call_cmd({"cmd": "lang", "v": str(st.lang)})
+	var st := _settings()
+	if st.has("lang"):
+		Bridge.call_cmd({"cmd": "lang", "v": str(st.lang)})
 	var res: Dictionary
 	if txt.begins_with("{"):
 		res = Bridge.call_cmd({"cmd": "load_json", "save": txt})
@@ -361,6 +431,10 @@ func _apply(res: Dictionary) -> void:
 	state = res.get("state", {})
 	var mode := str(state.get("mode", "town"))
 	var events: Array = res.get("events", [])
+	for ev in events:
+		if ev.get("t") == "sfx":
+			_sfx_heard += 1
+	Sound.set_music(state.get("music", {}))
 	busy = true
 	_set_acts_enabled(false)
 	var gate := -1
@@ -373,6 +447,8 @@ func _apply(res: Dictionary) -> void:
 		for ev in events:
 			if ev.t == "log":
 				_log_line(ev.m, ev.c)
+			elif ev.t == "sfx":
+				Sound.play(str(ev.k))
 		arena.sync(state)
 	else:
 		await arena.play(events, speed, func(ev): _log_line(ev.m, ev.c))
@@ -462,6 +538,7 @@ func _draw_hud() -> void:
 	var place: bool = str(state.get("world", {}).get("scene", "")) in ["valley", "town"]
 	_sheet.offset_left = -860 if mode == "town" and not place else -600
 	_speed_btn.text = T("Speed") + " ×%d" % int(speed)
+	_sound_labels()
 	_menu_btn.text = T("Menu")
 	_rail_panel.visible = mode == "town" and not place
 	match mode:
@@ -533,9 +610,7 @@ func _submit_input(id: String, v: String) -> void:
 func _set_lang(v: String) -> void:
 	if busy:
 		return
-	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify({"lang": v}))
+	_save_setting("lang", v)
 	await _apply(Bridge.call_cmd({"cmd": "lang", "v": v}))
 
 
@@ -622,6 +697,29 @@ func _auto() -> void:
 	if opts.has("tab"):
 		await _press("tab", str(opts.tab))
 	print("loaded day %d, %d minions" % [state.day, state.army.size()])
+	Sound.set_options(true, true, 0.7)   # a test hears everything, whatever was chosen last
+	Sound.set_music(state.get("music", {}))
+	for kind in Sound.SFX:
+		if not Sound.has_sfx(kind):
+			fail.call("the %s sound was not made" % kind)
+			return
+	if opts.has("listen"):
+		# --listen=SECONDS: stay that long (after any --do presses) and quit; with --write-movie it records the music
+		for step in str(opts.get("do", "")).split(";", false):
+			var ak := step.split(":", true, 1)
+			await _press(ak[0], ak[1] if ak.size() > 1 and ak[1] != "" else null)
+		var rec: AudioEffectRecord = null
+		if opts.has("record"):
+			rec = AudioEffectRecord.new()
+			AudioServer.add_bus_effect(0, rec)
+			rec.set_recording_active(true)
+		await get_tree().create_timer(float(opts.listen)).timeout
+		if rec:
+			rec.set_recording_active(false)
+			rec.get_recording().save_to_wav(str(opts.record))
+		print("listened: %s, %d notes made" % [Sound.current_scene(), Sound.rendered_notes])
+		get_tree().quit(0)
+		return
 	if opts.has("shot") and opts.get("at") == "town":
 		await _shot()
 		return
@@ -636,7 +734,10 @@ func _auto() -> void:
 	if arena.figures.size() != 1 + state.army.size() + state.foes.size():
 		fail.call("the field shows %d fighters, the rules have %d" % [arena.figures.size(), 1 + state.army.size() + state.foes.size()])
 		return
-	print("fight: %s, %d foes" % [state.run.gate, state.foes.size()])
+	print("fight: %s, %d foes, music %s" % [state.run.gate, state.foes.size(), Sound.current_scene()])
+	if Sound.current_scene() != str(state.music.scene) or Sound.current_scene().begins_with("town"):
+		fail.call("the fight plays the %s music, the page plays %s" % [Sound.current_scene(), state.music.scene])
+		return
 	if opts.has("shot") and opts.get("at") == "enter":
 		await get_tree().create_timer(1.0).timeout
 		await _shot()
@@ -651,7 +752,10 @@ func _auto() -> void:
 	while state.get("mode") == "battle" and turns < 80:
 		await _press("act", "strike")
 		turns += 1
-	print("after %d turns: %s" % [turns, state.get("mode")])
+	print("after %d turns: %s, %d sound cues, %d notes made" % [turns, state.get("mode"), _sfx_heard, Sound.rendered_notes])
+	if _sfx_heard == 0:
+		fail.call("a whole fight made no sound")
+		return
 	if opts.has("shot"):
 		await get_tree().create_timer(1.5).timeout
 		await _shot()
@@ -674,6 +778,9 @@ func _auto() -> void:
 	await _press("town")
 	if state.get("mode") != "town":
 		fail.call("could not go home")
+		return
+	if not Sound.current_scene().begins_with("town"):
+		fail.call("home plays the %s music" % Sound.current_scene())
 		return
 	# every town page draws from the web game's own page, in English and in Turkish
 	var bad := RegEx.create_from_string("undefined|\\bNaN\\b|\\[object")
