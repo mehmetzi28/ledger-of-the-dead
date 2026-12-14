@@ -7,6 +7,7 @@ extends Node
 ##   --shot=PATH      the same, but stop mid-fight and save a screenshot to PATH (needs a real renderer, not --headless)
 ##   --save=PATH      start straight from a save file or code
 ##   --gate=N         with --smoke or --shot: the gate to enter (default 1)
+##   --do=a:k;a:k     instead of a gate: press these buttons in order (tower:1, rift:1, rest;siegego)
 ##   --lang=tr        play in Turkish;  --tab=PAGE  open a town page first (army, market, skills...)
 ##   --at=WHEN        with --shot: enter (the room as it opens), battle (default), raise (after the room is won) or town
 
@@ -364,7 +365,7 @@ func _apply(res: Dictionary) -> void:
 	_set_acts_enabled(false)
 	var gate := -1
 	if state.has("run") and mode != "town":
-		gate = int(state.run.di)
+		gate = Arena.place_theme(str(state.run.get("place", "gate")), int(state.run.di))
 	var new_room := mode == "battle" and (prev_mode != "battle" or int(state.run.room) != prev_room)
 	if new_room:
 		arena.set_theme(gate)
@@ -625,9 +626,12 @@ func _auto() -> void:
 		await _shot()
 		return
 	speed = 4.0
-	await _press("enter", int(opts.get("gate", 1)))
+	# --do=a:k;a:k presses the page's own buttons in order (the Tower: tower:1, the Rift: rift:1, a siege: rest;siegego)
+	for step in str(opts.get("do", "enter:%d" % int(opts.get("gate", 1)))).split(";"):
+		var ak := step.split(":", true, 1)
+		await _press(ak[0], ak[1] if ak.size() > 1 and ak[1] != "" else null)
 	if state.get("mode") != "battle":
-		fail.call("entering the gate did not start a fight")
+		fail.call("%s did not start a fight (mode %s)" % [opts.get("do", "entering the gate"), state.get("mode")])
 		return
 	if arena.figures.size() != 1 + state.army.size() + state.foes.size():
 		fail.call("the field shows %d fighters, the rules have %d" % [arena.figures.size(), 1 + state.army.size() + state.foes.size()])
