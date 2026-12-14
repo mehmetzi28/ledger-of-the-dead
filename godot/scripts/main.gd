@@ -7,11 +7,14 @@ extends Node
 ##   --shot=PATH      the same, but stop mid-fight and save a screenshot to PATH (needs a real renderer, not --headless)
 ##   --save=PATH      start straight from a save file or code
 ##   --gate=N         with --smoke or --shot: the gate to enter (default 1)
+##   --lang=tr        play in Turkish;  --tab=PAGE  open a town page first (army, market, skills...)
 ##   --at=WHEN        with --shot: battle (default), raise (after the room is won) or town
 
 const Arena = preload("res://scripts/arena.gd")
 const Figure = preload("res://scripts/figure.gd")
 const SAVE_PATH := "user://lotd-save.json"
+const SETTINGS_PATH := "user://settings.json"
+const PAGE_SKIP := ["keys", "settings", "fold"]
 const UI_ONLY := ["asort", "view", "mdet", "mtab", "renameo", "rename", "renamex", "logall", "keys", "lostv", "settings", "spell"]
 const BONE := Color("d9cfb8")
 const DIM := Color("8f8676")
@@ -40,6 +43,10 @@ var _sheet: PanelContainer
 var _sheet_box: VBoxContainer
 var _toast: Label
 var _speed_btn: Button
+var _menu_btn: Button
+var _rail_panel: PanelContainer
+var _rail_box: VBoxContainer
+var _sel_box: StyleBoxFlat
 
 
 func _ready() -> void:
@@ -94,7 +101,8 @@ func _build_ui() -> void:
 	th.add_child(right)
 	_speed_btn = _button("Speed ×1", func(): _cycle_speed())
 	right.add_child(_speed_btn)
-	right.add_child(_button("Menu", func(): _show_menu()))
+	_menu_btn = _button("Menu", func(): _show_menu())
+	right.add_child(_menu_btn)
 
 	# your hero, bottom left
 	var hp_panel := PanelContainer.new()
@@ -171,6 +179,28 @@ func _build_ui() -> void:
 	_sheet_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_sheet_box.add_theme_constant_override("separation", 8)
 	ss.add_child(_sheet_box)
+
+	_rail_panel = PanelContainer.new()
+	_rail_panel.anchor_top = 0.0
+	_rail_panel.anchor_bottom = 1.0
+	_rail_panel.offset_left = 12
+	_rail_panel.offset_right = 312
+	_rail_panel.offset_top = 56
+	_rail_panel.offset_bottom = -272
+	_ui.add_child(_rail_panel)
+	var rs := ScrollContainer.new()
+	rs.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_rail_panel.add_child(rs)
+	_rail_box = VBoxContainer.new()
+	_rail_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rs.add_child(_rail_box)
+	_sel_box = StyleBoxFlat.new()
+	_sel_box.bg_color = Color("2e2418")
+	_sel_box.border_color = GOLD
+	_sel_box.set_border_width_all(1)
+	_sel_box.set_content_margin_all(8)
+	_sel_box.content_margin_left = 12
+	_sel_box.content_margin_right = 12
 
 	_toast = Label.new()
 	_toast.anchor_left = 0.5
@@ -269,7 +299,7 @@ func _say(msg: String, c := BONE) -> void:
 
 func _cycle_speed() -> void:
 	speed = {1.0: 2.0, 2.0: 4.0, 4.0: 1.0}[speed]
-	_speed_btn.text = "Speed ×%d" % int(speed)
+	_speed_btn.text = T("Speed") + " ×%d" % int(speed)
 
 
 # ======================================================================= the menu
@@ -280,6 +310,8 @@ func _show_menu() -> void:
 	arena.set_theme(-1)
 	arena.sync({"mode": "town"}, false)
 	_set_battle_ui(false)
+	_rail_panel.visible = false
+	_sheet.offset_left = -600
 	_top_left.text = ""
 	_top_mid.text = "Ledger of the Dead"
 	_clear_sheet()
@@ -321,6 +353,10 @@ func _load_text(txt: String) -> void:
 	if txt == "":
 		_say("Nothing to load.", BAD)
 		return
+	if FileAccess.file_exists(SETTINGS_PATH):
+		var st = JSON.parse_string(FileAccess.get_file_as_string(SETTINGS_PATH))
+		if typeof(st) == TYPE_DICTIONARY and st.has("lang"):
+			Bridge.call_cmd({"cmd": "lang", "v": str(st.lang)})
 	var res: Dictionary
 	if txt.begins_with("{"):
 		res = Bridge.call_cmd({"cmd": "load_json", "save": txt})
@@ -431,22 +467,26 @@ func _set_acts_enabled(on: bool) -> void:
 func _draw_hud() -> void:
 	var mode := str(state.get("mode", "town"))
 	var h: Dictionary = state.get("hero", {})
-	_top_left.text = "Day %d · %d watch%s left · %d gold · Lv %d" % [state.day, state.watches, "" if state.watches == 1 else "es", state.gold, state.lvl]
+	_top_left.text = " · ".join([T("Day %d" % state.day), T("%d of %d watches left" % [state.watches, 3]), T("%d gold" % state.gold), T("Lv %d" % state.lvl)])
 	if h.size():
-		_hero_lbl.text = "You, Lv %d%s" % [state.lvl, ("  ·  ward " + str(int(h.shield))) if h.shield > 0 else ""]
+		_hero_lbl.text = T("Lv %d" % state.lvl) + (("  ·  " + T("Bone Ward") + " " + str(int(h.shield))) if h.shield > 0 else "")
 		_hp.max_value = h.max
 		_hp.value = h.hp
 		_hp.tooltip_text = "HP %d / %d" % [h.hp, h.max]
 		_mp.max_value = maxf(1, h.get("maxMana", 1))
 		_mp.value = h.get("mana", 0)
-		_hero_lbl.text += "\nHP %d / %d    Mana %d / %d" % [h.hp, h.max, h.get("mana", 0), h.get("maxMana", 0)]
+		_hero_lbl.text += "\n%s %d / %d    %s %d / %d" % [T("HP"), h.hp, h.max, T("Mana"), h.get("mana", 0), h.get("maxMana", 0)]
 	if state.has("run") and mode != "town":
 		var r: Dictionary = state.run
-		_top_mid.text = "%s · Room %d of %d%s" % [r.gate, r.room + 1, r.rooms, (" · Turn %d" % r.turn) if mode == "battle" else ""]
+		_top_mid.text = "%s · %s%s" % [r.gate, T("Room %d of %d" % [r.room + 1, r.rooms]), (" · " + T("Turn %d" % r.turn)) if mode == "battle" else ""]
 	else:
-		_top_mid.text = "The necropolis"
+		_top_mid.text = T("The Necropolis")
 	_set_battle_ui(mode == "battle")
 	_sheet.visible = mode != "battle"
+	_sheet.offset_left = -860 if mode == "town" else -600
+	_speed_btn.text = T("Speed") + " ×%d" % int(speed)
+	_menu_btn.text = T("Menu")
+	_rail_panel.visible = mode == "town"
 	match mode:
 		"battle":
 			_draw_actions()
@@ -476,74 +516,116 @@ func _draw_actions() -> void:
 
 func _draw_town() -> void:
 	_clear_sheet()
-	_sheet_box.add_child(_heading("The necropolis, day %d" % state.day, GOLD, 26))
-	var army: Array = state.get("army", [])
-	_sheet_box.add_child(_para("Your army stands in the yard: %d raised dead. %d watch%s left today." % [army.size(), state.watches, "" if state.watches == 1 else "es"]))
-	_sheet_box.add_child(_heading("The gates", GOLD, 20))
-	for g in state.get("gates", []):
-		var row := VBoxContainer.new()
-		var b := _button("Enter " + str(g.name) + ("" if g.can else "  (" + str(g.why) + ")"), func(): _press("enter", g.i), g.can)
-		row.add_child(b)
-		row.add_child(_para(str(g.blurb)))
-		_sheet_box.add_child(row)
-	_sheet_box.add_child(_heading("Saves", GOLD, 20))
-	_sheet_box.add_child(_para("This game saves itself here whenever you come home. The town's own pages (market, buildings, skills and the rest) are still only in the browser; take the save code there to use them."))
-	_sheet_box.add_child(_button("Copy the save code", func():
+	var bar := HFlowContainer.new()
+	bar.add_child(_button(T("Copy the save code"), func():
 		var r := Bridge.call_cmd({"cmd": "export"})
 		if r.get("ok", false):
 			DisplayServer.clipboard_set(str(r.data.code))
-			_say("Save code copied. Paste it into the web game under Settings.", OK)))
-
-
-const GROUPS := [
-	["The fallen", ["raise", "raisesalt", "raisebest", "raiseres", "raiseressalt"]],
-	["Something waits", ["event"]],
-	["Onward", ["door", "descend", "retry"]],
-	["Leave", ["town", "flee"]],
-]
+			_say(T("Save code copied. Paste it into the web game under Settings."), OK)))
+	bar.add_child(_button("Türkçe" if state.get("lang", "en") != "tr" else "English", func(): _set_lang("en" if state.get("lang", "en") == "tr" else "tr")))
+	_sheet_box.add_child(bar)
+	_render_blocks(_sheet_box, state.get("page", []))
+	_clear(_rail_box)
+	_render_blocks(_rail_box, state.get("rail", []))
 
 
 func _draw_screen() -> void:
 	_clear_sheet()
-	var mode := str(state.mode)
-	var title: String = {"raise": "The room is won", "defeat": "You fall", "siege": "Nightfall"}.get(mode, mode.capitalize())
-	_sheet_box.add_child(_heading(title, BAD if mode == "defeat" else GOLD, 28))
-	var btns: Array = state.get("buttons", []).filter(func(b): return not (b.a in UI_ONLY))
-	if mode == "raise":
-		for c in state.get("corpses", []):
-			var txt := "%s, Lv %d %s%s" % [c.name, c.lvl, c.role, ", tried: " + str(c.result) if c.tried else ""]
-			_sheet_box.add_child(_para(txt, BONE))
-			var row := HFlowContainer.new()
-			for b in btns:
-				if str(b.k) == str(c.id):
-					row.add_child(_button(str(b.label), func(): _press(str(b.a), b.k), b.on, str(b.tip)))
-			_sheet_box.add_child(row)
-		btns = btns.filter(func(b): return not str(b.k).begins_with("c"))
-	elif mode == "defeat" or mode == "siege":
-		_sheet_box.add_child(_para(str(state.get("text", "")).left(700)))
-	var used := {}
-	for g in GROUPS:
-		var these := btns.filter(func(b): return b.a in g[1])
-		if these.is_empty():
-			continue
-		_sheet_box.add_child(_heading(g[0], GOLD, 20))
-		for b in these:
-			used[b] = true
-			var btn := _button(str(b.label), func(): _press(str(b.a), b.k), b.on, str(b.tip))
-			btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			_sheet_box.add_child(btn)
-	var rest := btns.filter(func(b): return not used.has(b))
-	if rest.size():
-		_sheet_box.add_child(_heading("Your army", GOLD, 20))
-		var names := {}
-		for m in state.get("army", []):
-			names[str(m.key).trim_prefix("m")] = str(m.name)
-		var flow := HFlowContainer.new()
-		for b in rest:
-			var who := str(names.get(str(b.k), ""))
-			var txt := str(b.label) if who == "" or str(b.label).contains(who) else who + ": " + str(b.label)
-			flow.add_child(_button(txt, func(): _press(str(b.a), b.k), b.on, str(b.tip)))
-		_sheet_box.add_child(flow)
+	_render_blocks(_sheet_box, state.get("page", []))
+
+
+var _tr_cache := {}
+
+
+## The client's own words in the player's language, looked up in the web game's Turkish tables (numbers as #).
+func T(s: String) -> String:
+	if state.get("lang", "en") != "tr":
+		return s
+	if not _tr_cache.has(s):
+		var r := Bridge.call_cmd({"cmd": "tr", "s": [s]})
+		_tr_cache[s] = str(r.data.out[0]) if r.get("ok", false) else s
+	return _tr_cache[s]
+
+
+func _submit_input(id: String, v: String) -> void:
+	# Enter: the page reads the field again (the Codex search shows its results); a field with a Save button next to it
+	# keeps what was typed for that button
+	await _apply(Bridge.call_cmd({"cmd": "type", "id": id, "value": v}))
+
+
+func _set_lang(v: String) -> void:
+	if busy:
+		return
+	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify({"lang": v}))
+	await _apply(Bridge.call_cmd({"cmd": "lang", "v": v}))
+
+
+func _clear(box: Node) -> void:
+	for c in box.get_children():
+		c.queue_free()
+
+
+## Draws a page the web game wrote, from the bridge's blocks: headings, text, rows of buttons, choices and bars.
+## Any screen without its own Godot scene is still fully playable this way.
+func _render_blocks(box: VBoxContainer, blocks: Array) -> void:
+	var flow: HFlowContainer = null
+	for b in blocks:
+		var t := str(b.get("t", ""))
+		if t != "btn":
+			flow = null
+		match t:
+			"h":
+				var lv := int(b.get("lv", 3))
+				box.add_child(_heading(str(b.text), GOLD, 24 if lv <= 2 else 19))
+			"p":
+				box.add_child(_para(str(b.text), BONE))
+			"btn":
+				if b.a in PAGE_SKIP:
+					continue
+				var btn := _button(str(b.label), func(): _press(str(b.a), b.k), b.on, str(b.get("tip", "")))
+				if b.get("sel", false):
+					btn.add_theme_color_override("font_color", GOLD)
+					btn.add_theme_stylebox_override("normal", _sel_box)
+				if str(b.label).length() > 48:
+					# a long button (a door, an event's choice) takes the full width and wraps
+					btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+					btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+					box.add_child(btn)
+					flow = null
+					continue
+				if flow == null:
+					flow = HFlowContainer.new()
+					flow.add_theme_constant_override("h_separation", 6)
+					flow.add_theme_constant_override("v_separation", 6)
+					box.add_child(flow)
+				flow.add_child(btn)
+			"sel":
+				var ob := OptionButton.new()
+				var opts: Array = b.get("opts", [])
+				for i in opts.size():
+					ob.add_item(str(opts[i].text), i)
+					if opts[i].get("on", false):
+						ob.select(i)
+				ob.item_selected.connect(func(i): _press(str(b.a), opts[i].v))
+				box.add_child(ob)
+			"input":
+				var le := LineEdit.new()
+				le.text = str(b.get("value", ""))
+				le.placeholder_text = str(b.get("ph", ""))
+				if int(b.get("max", 0)) > 0:
+					le.max_length = int(b.max)
+				# what is typed goes to the page's own input listener, as in the browser
+				le.text_changed.connect(func(v): Bridge.call_cmd({"cmd": "type", "id": str(b.id), "value": v}))
+				le.text_submitted.connect(func(v): _submit_input(str(b.id), v))
+				box.add_child(le)
+			"bar":
+				var pb := ProgressBar.new()
+				pb.custom_minimum_size = Vector2(240, 8)
+				pb.show_percentage = false
+				pb.value = float(b.v)
+				box.add_child(pb)
 
 
 # ======================================================================= the smoke test and screenshots
@@ -559,6 +641,10 @@ func _auto() -> void:
 	if state.get("mode") != "town":
 		fail.call("the save did not load into the town")
 		return
+	if opts.has("lang"):
+		await _set_lang(str(opts.lang))
+	if opts.has("tab"):
+		await _press("tab", str(opts.tab))
 	print("loaded day %d, %d minions" % [state.day, state.army.size()])
 	if opts.has("shot") and opts.get("at") == "town":
 		await _shot()
@@ -606,6 +692,28 @@ func _auto() -> void:
 	if state.get("mode") != "town":
 		fail.call("could not go home")
 		return
+	# every town page draws from the web game's own page, in English and in Turkish
+	var bad := RegEx.create_from_string("undefined|\\bNaN\\b|\\[object")
+	for tab in ["army", "market", "skills", "gear", "lore", "codex", "vmap", "town"]:
+		await _press("tab", tab)
+		var blocks: Array = state.get("page", [])
+		if blocks.size() < 3:
+			fail.call("the %s page is empty" % tab)
+			return
+		var text := JSON.stringify(blocks)
+		if bad.search(text):
+			fail.call("the %s page shows %s" % [tab, bad.search(text).get_string()])
+			return
+		if _sheet_box.get_child_count() < 3:
+			fail.call("the %s page drew nothing" % tab)
+			return
+	var en_txt := JSON.stringify(state.page)
+	await _set_lang("tr")
+	if JSON.stringify(state.page) == en_txt or not T("Day 1").begins_with("Gün"):
+		fail.call("Turkish did not apply")
+		return
+	await _set_lang("en")
+	print("pages OK")
 	print("SMOKE OK")
 	get_tree().quit(0)
 
