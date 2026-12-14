@@ -295,6 +295,9 @@ func _bar(c: Color, prio: int) -> MeshInstance3D:
 
 func _label(px: int, c: Color) -> Label3D:
 	var l := Label3D.new()
+	var f: Font = preload("res://scripts/gothic.gd").strong_font()
+	if f:
+		l.font = f
 	l.font_size = px
 	l.pixel_size = 0.0062
 	l.modulate = c

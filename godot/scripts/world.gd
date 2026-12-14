@@ -84,6 +84,9 @@ func _mesh(parent: Node3D, mesh: Mesh, pos: Vector3, mat: Material, rot := Vecto
 
 func _label(parent: Node3D, txt: String, pos: Vector3, c := Color("e6dccb"), px := 30) -> Label3D:
 	var l := Label3D.new()
+	var f: Font = preload("res://scripts/gothic.gd").strong_font()
+	if f:
+		l.font = f
 	l.text = txt
 	l.font_size = px
 	l.pixel_size = 0.009

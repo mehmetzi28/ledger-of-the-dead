@@ -58,6 +58,13 @@ road's encounters) and the town plan (buildings by level, burnt and unpaid ones,
 reader: plain, but complete. Not yet: native scenes for the Tower, the Rift and sieges; item icons on the pages (the page reader leaves SVG out);
 music and sound; 3D models and animation (the painted figures stand in for them).
 
+## The look
+
+`scripts/gothic.gd` gives the client its face: worn stone frames with rivets around dark, ink-stained parchment, a
+crimson rule under Cinzel headings in old gold, EB Garamond text, crimson bars in iron troughs, and a vignette over the
+field. The mood follows dark gothic dungeon games; every texture is drawn from noise at start-up, nothing is borrowed.
+The fonts are the web game's own (SIL Open Font License, `fonts/OFL.txt`).
+
 ## Notes for the next steps
 
 - **Shipping without Node installed.** The host can be packed with Node's single executable applications into one file that
