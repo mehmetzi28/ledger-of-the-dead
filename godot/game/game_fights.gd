@@ -51,18 +51,23 @@ static func fgHold(e = null, d = null):
 			return J.m_max_v([0.0, J.m_min_v([d, (J.n((e.get("hp") if e is Dictionary else J.g(e, "hp"))) - J.n(((e.get("pgL") if e is Dictionary else J.g(e, "pgL")) if J.t((e.get("pgL") if e is Dictionary else J.g(e, "pgL"))) else L_)))])])
 			pass
 		if (((not J.t((e.get("phase2") if e is Dictionary else J.g(e, "phase2"))) and J.gt((e.get("hp") if e is Dictionary else J.g(e, "hp")), L_)) and J.lt((J.n((e.get("hp") if e is Dictionary else J.g(e, "hp"))) - J.n(d)), L_)) and not J.t(L_GamePantheon.hibernates(e))):
-			J.sk(e, "pgate", 1.0)
-			J.sk(e, "pgL", L_)
+			if e is Dictionary: e["pgate"] = 1.0
+			else: J.sk(e, "pgate", 1.0)
+			if e is Dictionary: e["pgL"] = L_
+			else: J.sk(e, "pgL", L_)
 			L_GamePlayer.tally("pgate")
 			J.fcall(L_GameRuns.log_, [(J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " holds at the edge of its second phase. It will show its twist before it falls further."), "bad"])
 			return (J.n((e.get("hp") if e is Dictionary else J.g(e, "hp"))) - J.n(L_))
 			pass
 		if ((J.t((e.get("gi") if e is Dictionary else J.g(e, "gi"))) and J.t((e.get("phase2") if e is Dictionary else J.g(e, "phase2")))) and not J.t((e.get("lr") if e is Dictionary else J.g(e, "lr")))):
-			var L2 = pgLine(e, J.gi(GI_GATES, 1.0))
+			var L2 = pgLine(e, (GI_GATES[1] if GI_GATES is Array and GI_GATES.size() > 1 else J.gi(GI_GATES, 1.0)))
 			if (J.gt((e.get("hp") if e is Dictionary else J.g(e, "hp")), L2) and J.lt((J.n((e.get("hp") if e is Dictionary else J.g(e, "hp"))) - J.n(d)), L2)):
-				J.sk(e, "pgate", 1.0)
-				J.sk(e, "pgL", L2)
-				J.sk(e, "lr", 1.0)
+				if e is Dictionary: e["pgate"] = 1.0
+				else: J.sk(e, "pgate", 1.0)
+				if e is Dictionary: e["pgL"] = L2
+				else: J.sk(e, "pgL", L2)
+				if e is Dictionary: e["lr"] = 1.0
+				else: J.sk(e, "lr", 1.0)
 				L_GamePlayer.tally("pgate")
 				lastRite(e)
 				return (J.n((e.get("hp") if e is Dictionary else J.g(e, "hp"))) - J.n(L2))
@@ -73,7 +78,8 @@ static func fgHold(e = null, d = null):
 		var _t2 = (J.eq((o.get("base") if o is Dictionary else J.g(o, "base")), "Relic Bearer") if J.t((J.gt((o.get("hp") if o is Dictionary else J.g(o, "hp")), 0.0) if J.t((not J.eq(o, e))) else (not J.eq(o, e)))) else (J.gt((o.get("hp") if o is Dictionary else J.g(o, "hp")), 0.0) if J.t((not J.eq(o, e))) else (not J.eq(o, e))))
 		return (J.eq((o.get("rk") if o is Dictionary else J.g(o, "rk")), (e.get("rk") if e is Dictionary else J.g(e, "rk"))) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
 	if ((((((RANKS_ON is Array or RANKS_ON is Dictionary or (RANKS_ON and RANKS_ON == RANKS_ON)) and J.t((e.get("rk") if e is Dictionary else J.g(e, "rk")))) and not J.t((e.get("bnU") if e is Dictionary else J.g(e, "bnU")))) and J.ge(d, (e.get("hp") if e is Dictionary else J.g(e, "hp")))) and J.gt((e.get("hp") if e is Dictionary else J.g(e, "hp")), 1.0)) and J.mc_some(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "enemies"), _f1)):
-		J.sk(e, "bnU", 1.0)
+		if e is Dictionary: e["bnU"] = 1.0
+		else: J.sk(e, "bnU", 1.0)
 		L_GamePlayer.tally("bannerSave")
 		J.fcall(L_GameRuns.log_, [(("The Relic Bearer's banner holds " + J.s((e.get("name") if e is Dictionary else J.g(e, "name")))) + " up at 1 HP."), "bad"])
 		return (J.n((e.get("hp") if e is Dictionary else J.g(e, "hp"))) - 1.0)
@@ -93,7 +99,8 @@ static func lastRite(e = null):
 		if (J.gt(h, 0.0) and (not J.eq(f, e))):
 			var _o1 = f
 			var _t2 = J.add((_o1.get("hp") if _o1 is Dictionary else J.g(_o1, "hp")), h)
-			J.sk(_o1, "hp", _t2)
+			if _o1 is Dictionary: _o1["hp"] = _t2
+			else: J.sk(_o1, "hp", _t2)
 			n = J.n(n) + 1.0
 			pass
 		pass
@@ -106,7 +113,7 @@ static func RANK_FRONT(e = null):
 
 static func rankSplit(r = null, list = null):
 	J.del(r, "rank2")
-	if (((not (RANKS_ON is Array or RANKS_ON is Dictionary or (RANKS_ON and RANKS_ON == RANKS_ON)) or not J.t((r.get("siege") if r is Dictionary else J.g(r, "siege")))) or J.lt(J.bor((r.get("tier") if r is Dictionary else J.g(r, "tier")), 0.0), RANK_TIER)) or (J.length_(list) < 2.0)):
+	if (((not (RANKS_ON is Array or RANKS_ON is Dictionary or (RANKS_ON and RANKS_ON == RANKS_ON)) or not J.t((r.get("siege") if r is Dictionary else J.g(r, "siege")))) or J.lt(J.bor((r.get("tier") if r is Dictionary else J.g(r, "tier")), 0.0), RANK_TIER)) or ((float(list.size()) if list is Array else J.length_(list)) < 2.0)):
 		return list
 		pass
 	var a = J.mc_filter(list, RANK_FRONT)
@@ -118,23 +125,26 @@ static func rankSplit(r = null, list = null):
 			return ((1.0 if J.mc_test(_RE0, (y.get("base") if y is Dictionary else J.g(y, "base"))) else 0.0) - (1.0 if J.mc_test(_RE0, (x.get("base") if x is Dictionary else J.g(x, "base"))) else 0.0))
 		J.mc_sort(b, _f2)
 		pass
-	if not J.t(J.length_(b)):
+	if not J.t((float(b.size()) if b is Array else J.length_(b))):
 		var _f3 = func(e_1 = null):
 			return (not J.t((e_1.get("boss") if e_1 is Dictionary else J.g(e_1, "boss"))))
 		var _f4 = func(e_2 = null):
 			return (not J.t((e_2.get("boss") if e_2 is Dictionary else J.g(e_2, "boss"))))
-		b = [J.gi(J.mc_splice(a, (J.mc_findIndex(a, _f4) if (J.mc_findIndex(a, _f3) >= 0.0) else (J.length_(a) - 1.0)), 1.0), 0.0)]
+		b = [J.gi(J.mc_splice(a, (J.mc_findIndex(a, _f4) if (J.mc_findIndex(a, _f3) >= 0.0) else ((float(a.size()) if a is Array else J.length_(a)) - 1.0)), 1.0), 0.0)]
 		pass
-	if not J.t(J.length_(a)):
+	if not J.t((float(a.size()) if a is Array else J.length_(a))):
 		a = [J.mc_shift(b)]
 		pass
 	var _f5 = func(e_3 = null):
-		J.sk(e_3, "rk", 1.0)
+		if e_3 is Dictionary: e_3["rk"] = 1.0
+		else: J.sk(e_3, "rk", 1.0)
 	J.mc_forEach(a, _f5)
 	var _f6 = func(e_4 = null):
-		J.sk(e_4, "rk", 2.0)
+		if e_4 is Dictionary: e_4["rk"] = 2.0
+		else: J.sk(e_4, "rk", 2.0)
 	J.mc_forEach(b, _f6)
-	J.sk(r, "rank2", b)
+	if r is Dictionary: r["rank2"] = b
+	else: J.sk(r, "rank2", b)
 	return a
 
 static func rankIn(r = null):
@@ -146,7 +156,7 @@ static func rankIn(r = null):
 		var _f1 = func(e = null):
 			return (e.get("name") if e is Dictionary else J.g(e, "name"))
 		J.fcall(L_GameRuns.log_, [(("The second rank comes over the wall: " + J.mc_join(J.mc_map(L_, _f1), ", ")) + "."), "bad"])
-		L_Fx.fxe("boss", J.gi(L_, 0.0))
+		L_Fx.fxe("boss", (L_[0] if L_ is Array and L_.size() > 0 else J.gi(L_, 0.0)))
 		return true
 		pass
 	if J.t((r.get("addT") if r is Dictionary else J.g(r, "addT"))):
@@ -176,12 +186,14 @@ static func rankHeld(r = null):
 static func courtSetup(r = null, boss = null):
 	J.del(r, "addT")
 	if ((((((((RANKS_ON is Array or RANKS_ON is Dictionary or (RANKS_ON and RANKS_ON == RANKS_ON)) and (boss is Array or boss is Dictionary or (boss and boss == boss))) and not J.t((r.get("tw") if r is Dictionary else J.g(r, "tw")))) and not J.t((r.get("rift") if r is Dictionary else J.g(r, "rift")))) and not J.t((r.get("siege") if r is Dictionary else J.g(r, "siege")))) and not J.t((r.get("trial") if r is Dictionary else J.g(r, "trial")))) and not J.t((r.get("sv") if r is Dictionary else J.g(r, "sv")))) and J.ge(L_GameGateRules.runHeat(), 2.0)):
-		J.sk(r, "addT", 1.0)
+		if r is Dictionary: r["addT"] = 1.0
+		else: J.sk(r, "addT", 1.0)
 		pass
 
 static func purgeSetup(r = null):
 	if ((RANKS_ON is Array or RANKS_ON is Dictionary or (RANKS_ON and RANKS_ON == RANKS_ON)) and J.t((r.get("purge") if r is Dictionary else J.g(r, "purge")))):
-		J.sk(r, "rooms", PURGE_WAVES)
+		if r is Dictionary: r["rooms"] = PURGE_WAVES
+		else: J.sk(r, "rooms", PURGE_WAVES)
 		pass
 
 static func purgeWave(r = null, W = null):
@@ -189,8 +201,10 @@ static func purgeWave(r = null, W = null):
 
 static func purgeBoss(e = null):
 	if (((((RANKS_ON is Array or RANKS_ON is Dictionary or (RANKS_ON and RANKS_ON == RANKS_ON)) and J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")))) and J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "purge"))) and (e is Array or e is Dictionary or (e and e == e))) and J.eq((e.get("base") if e is Dictionary else J.g(e, "base")), "The Grand Inquisitor")):
-		J.sk(e, "gi", 1.0)
-		J.sk(e, "pgAt", J.gi(GI_GATES, 0.0))
+		if e is Dictionary: e["gi"] = 1.0
+		else: J.sk(e, "gi", 1.0)
+		if e is Dictionary: e["pgAt"] = (GI_GATES[0] if GI_GATES is Array and GI_GATES.size() > 0 else J.gi(GI_GATES, 0.0))
+		else: J.sk(e, "pgAt", (GI_GATES[0] if GI_GATES is Array and GI_GATES.size() > 0 else J.gi(GI_GATES, 0.0)))
 		pass
 
 static func fgWaveDone(r = null):
@@ -230,7 +244,8 @@ static func pitStepStart(uids = null, bet = null):
 		pass
 	var _o1 = L_GamePit.pitSt()
 	var _t2 = {"u": J.mc_slice(uids), "o": [], "b": J.m_max_v([0.0, J.m_min_v([L_GamePit.pitBetMax(), J.m_floor((J.n(bet) if J.t(J.n(bet)) else 0.0))])])}
-	J.sk(_o1, "step", _t2)
+	if _o1 is Dictionary: _o1["step"] = _t2
+	else: J.sk(_o1, "step", _t2)
 	return true
 
 static func pitStepView():
@@ -271,7 +286,7 @@ static func pitStepAll():
 	var u = (st.get("u") if st is Dictionary else J.g(st, "u"))
 	var b = (st.get("b") if st is Dictionary else J.g(st, "b"))
 	J.del(L_GamePit.pitSt(), "step")
-	return L_GamePit.pitFight(u, (o if J.t(J.length_(o)) else "none"), b)
+	return L_GamePit.pitFight(u, (o if J.t((float(o.size()) if o is Array else J.length_(o))) else "none"), b)
 
 static func pitStepFix(p = null, o = null):
 	var s = (p.get("step") if p is Dictionary else J.g(p, "step"))
@@ -280,7 +295,8 @@ static func pitStepFix(p = null, o = null):
 	if ((((s is Array or s is Dictionary or (s and s == s)) and J.call_static("Array", "isArray", [(s.get("u") if s is Dictionary else J.g(s, "u"))])) and J.call_static("Array", "isArray", [(s.get("o") if s is Dictionary else J.g(s, "o"))])) and J.mc_every((s.get("o") if s is Dictionary else J.g(s, "o")), _f1)):
 		var _f2 = func(x = null):
 			return J.call_static("Number", "isInteger", [x])
-		J.sk(o, "step", {"u": J.mc_filter((s.get("u") if s is Dictionary else J.g(s, "u")), _f2), "o": J.mc_slice((s.get("o") if s is Dictionary else J.g(s, "o")), 0.0, L_GamePit.PIT_TURNS), "b": J.m_max_v([0.0, J.bor((s.get("b") if s is Dictionary else J.g(s, "b")), 0.0)])})
+		if o is Dictionary: o["step"] = {"u": J.mc_filter((s.get("u") if s is Dictionary else J.g(s, "u")), _f2), "o": J.mc_slice((s.get("o") if s is Dictionary else J.g(s, "o")), 0.0, L_GamePit.PIT_TURNS), "b": J.m_max_v([0.0, J.bor((s.get("b") if s is Dictionary else J.g(s, "b")), 0.0)])}
+		else: J.sk(o, "step", {"u": J.mc_filter((s.get("u") if s is Dictionary else J.g(s, "u")), _f2), "o": J.mc_slice((s.get("o") if s is Dictionary else J.g(s, "o")), 0.0, L_GamePit.PIT_TURNS), "b": J.m_max_v([0.0, J.bor((s.get("b") if s is Dictionary else J.g(s, "b")), 0.0)])})
 		pass
 
 static func pitStepHTML():
@@ -294,13 +310,13 @@ static func pitStepHTML():
 		return (((("<div class=\"tt-row\"><div><h4>" + J.s((u.get("n") if u is Dictionary else J.g(u, "n")))) + "</h4><div class=\"u-sub\">") + ((((J.s(J.m_round((u.get("hp") if u is Dictionary else J.g(u, "hp")))) + " / ") + J.s((u.get("maxHp") if u is Dictionary else J.g(u, "maxHp")))) + " HP") if J.gt((u.get("hp") if u is Dictionary else J.g(u, "hp")), 0.0) else "Down")) + "</div></div></div>")
 	var bar = _f1
 	var _f2 = func(x = null):
-		return J.eq(J.gi(x, 0.0), n)
+		return J.eq((x[0] if x is Array and x.size() > 0 else J.gi(x, 0.0)), n)
 	var last = J.mc_filter((v.get("log") if v is Dictionary else J.g(v, "log")), _f2)
 	var _f3 = func(x_1 = null):
-		return (((("<div class=\"u-sub\">" + J.s(J.gi(x_1, 1.0))) + " ") + ("falls" if J.eq(J.gi(x_1, 2.0), "falls") else ((((J.s(J.gi(x_1, 2.0)) + " ") + J.s(J.gi(x_1, 3.0))) + " for ") + J.s(J.gi(x_1, 4.0))))) + "</div>")
+		return (((("<div class=\"u-sub\">" + J.s((x_1[1] if x_1 is Array and x_1.size() > 1 else J.gi(x_1, 1.0)))) + " ") + ("falls" if J.eq((x_1[2] if x_1 is Array and x_1.size() > 2 else J.gi(x_1, 2.0)), "falls") else ((((J.s((x_1[2] if x_1 is Array and x_1.size() > 2 else J.gi(x_1, 2.0))) + " ") + J.s((x_1[3] if x_1 is Array and x_1.size() > 3 else J.gi(x_1, 3.0)))) + " for ") + J.s((x_1[4] if x_1 is Array and x_1.size() > 4 else J.gi(x_1, 4.0)))))) + "</div>")
 	var _f4 = func(k = null):
 		return (((((("<button class=\"btn small\" data-a=\"pitturn\" data-k=\"" + J.s(k)) + "\" title=\"") + J.s(J.g(J.gi(L_GamePit.PIT_TAC, k), "d"))) + "\">") + J.s(J.g(J.gi(L_GamePit.PIT_TAC, k), "name"))) + "</button>")
-	return ((((((((((("<p class=\"group-h\">Turn by turn &middot; turn " + J.s(J.add(n, 1.0))) + "</p><div class=\"items\">") + J.mc_join(J.mc_map((v.get("mine") if v is Dictionary else J.g(v, "mine")), bar), "")) + "</div><p class=\"group-h\">Against</p><div class=\"items\">") + J.mc_join(J.mc_map((v.get("foes") if v is Dictionary else J.g(v, "foes")), bar), "")) + "</div>") + ((("<div class=\"pit-log\">" + J.mc_join(J.mc_map(last, _f3), "")) + "</div>") if J.t(J.length_(last)) else "")) + "<p class=\"q-note\">This turn's order:</p><div class=\"chips\">") + J.mc_join(J.mc_map(J.call_static("Object", "keys", [L_GamePit.PIT_TAC]), _f4), "")) + "</div>") + "<div class=\"btns\"><button class=\"btn small\" data-a=\"pitall\">Resolve at once</button></div>")
+	return ((((((((((("<p class=\"group-h\">Turn by turn &middot; turn " + J.s(J.add(n, 1.0))) + "</p><div class=\"items\">") + J.mc_join(J.mc_map((v.get("mine") if v is Dictionary else J.g(v, "mine")), bar), "")) + "</div><p class=\"group-h\">Against</p><div class=\"items\">") + J.mc_join(J.mc_map((v.get("foes") if v is Dictionary else J.g(v, "foes")), bar), "")) + "</div>") + ((("<div class=\"pit-log\">" + J.mc_join(J.mc_map(last, _f3), "")) + "</div>") if J.t((float(last.size()) if last is Array else J.length_(last))) else "")) + "<p class=\"q-note\">This turn's order:</p><div class=\"chips\">") + J.mc_join(J.mc_map(J.call_static("Object", "keys", [L_GamePit.PIT_TAC]), _f4), "")) + "</div>") + "<div class=\"btns\"><button class=\"btn small\" data-a=\"pitall\">Resolve at once</button></div>")
 
 static func fgCxHTML():
 	return ("<p class=\"group-h\">Fights one action can't skip</p>" + J.s(L_UiCodex.cxList([L_UiCodex.cxRow("The phase gate", (((("<span>A boss with its second phase still to come holds at the line against one action: the rest of the blow is lost, and it falls further only after it has acted once.</span> <span>Siege bosses from tier " + J.s(RANK_TIER)) + ", gate bosses at Brutal and Nightmare, Tower wardens from floor ") + J.s(PG_TW_FLOOR)) + " and Rift guardians.</span>")), L_UiCodex.cxRow("Two ranks", (("<span>From siege tier " + J.s(RANK_TIER)) + ", a wave comes in two ranks: the vanguards, Shieldwalls and the boss at once, the rest at the start of turn 2.</span> <span>A Relic Bearer's banner keeps its rank from the first lethal blow, once each, while it stands.</span>")), L_UiCodex.cxRow("The Purge", (("<span>" + J.s(PURGE_WAVES)) + " waves of two ranks.</span> <span>The Grand Inquisitor holds at 66% and at 33%: Absolution, then the Last Rite.</span>")), L_UiCodex.cxRow("A Brutal court", "At Brutal and Nightmare, a gate boss is joined by one of its court on turn 2."), L_UiCodex.cxRow("The crypt's initiative", "In a vault, on the stairs, or where your posts outrank the band, your posts strike first."), L_UiCodex.cxRow("Turn by turn in the Pit", "<span>A bout can be fought one turn at a time, with a new order each turn.</span> <span>Resolve at once keeps the last order to the end.</span>")])))

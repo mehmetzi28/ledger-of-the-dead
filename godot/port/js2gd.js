@@ -74,9 +74,18 @@ const INLINE=[
   [new RegExp('J\\.eq\\('+SIMPLE+', '+STRLIT+'\\)','g'),(m,x,l)=>'('+x+' is String and '+x+' == '+l+')'],
   [new RegExp('J\\.eq\\('+STRLIT+', '+SIMPLE+'\\)','g'),(m,l,x)=>'('+x+' is String and '+x+' == '+l+')'],
   [new RegExp('J\\.eq\\('+SIMPLE+', '+NUMLIT+'\\)','g'),(m,x,l)=>'('+x+' is float and '+x+' == '+l+')'],
+  [new RegExp('J\\.gi\\('+SIMPLE+', (\\d+)\\.0\\)','g'),(m,x,i)=>'('+x+'['+i+'] if '+x+' is Array and '+x+'.size() > '+i+' else '+m+')'],
+  [new RegExp('J\\.length_\\('+SIMPLE+'\\)','g'),(m,x)=>'(float('+x+'.size()) if '+x+' is Array else '+m+')'],
   [new RegExp('J\\.g\\('+SIMPLE+', '+STRLIT+'\\)','g'),(m,x,k)=>GETTERS.has(JSON.parse(k))?m:'('+x+'.get('+k+') if '+x+' is Dictionary else '+m+')'],
 ];
-const inlineLine=l=>{ if(!/J\.(t|eq|g)\(/.test(l)) return l; for(const [re,f] of INLINE) l=l.replace(re,f); return l; };
+const SK_LINE=new RegExp('^(\\t*)J\\.sk\\('+SIMPLE+', '+STRLIT+', (.*)\\)$');
+const inlineLine=l=>{
+  const sk=l.match(SK_LINE);   // o.k = v as a statement: a Dictionary takes it directly
+  if(sk&&!GETTERS.has(JSON.parse(sk[3]))&&balanced(sk[4])) return sk[1]+'if '+sk[2]+' is Dictionary: '+sk[2]+'['+sk[3]+'] = '+inlineExpr(sk[4])+'\n'+sk[1]+'else: '+inlineExpr(l.trim());
+  return inlineExpr(l); };
+const inlineExpr=l=>{
+  if(!/J\.(t|eq|g|gi|length_)\(/.test(l)) return l; for(const [re,f] of INLINE) l=l.replace(re,f); return l; };
+const balanced=x=>{ let d=0, q=false; for(let i=0;i<x.length;i++){ const c=x[i]; if(q){ if(c==='\\') i++; else if(c==='"') q=false; continue; } if(c==='"') q=true; else if(c==='('||c==='['||c==='{') d++; else if(c===')'||c===']'||c==='}'){ if(--d<0) return false; } } return d===0&&!q; };
 function patternNames(p,out=[]){
   if(!p) return out;
   if(p.type==='Identifier') out.push(p.name);

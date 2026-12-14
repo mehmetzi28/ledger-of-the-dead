@@ -37,8 +37,8 @@ static func cutKits(di = null):
 		pass
 	var n = {}
 	for m in J.iter((D_.get("mobs") if D_ is Dictionary else J.g(D_, "mobs"))):
-		var k = J.gi(L_GameKits.KIT_OF, J.gi(m, 0.0))
-		if (((k is Array or k is Dictionary or (k and k == k)) and J.t(J.gi(L_GameKits.KITS, k))) and J.t(L_UiCodex.metName(J.gi(m, 0.0)))):
+		var k = J.gi(L_GameKits.KIT_OF, (m[0] if m is Array and m.size() > 0 else J.gi(m, 0.0)))
+		if (((k is Array or k is Dictionary or (k and k == k)) and J.t(J.gi(L_GameKits.KITS, k))) and J.t(L_UiCodex.metName((m[0] if m is Array and m.size() > 0 else J.gi(m, 0.0))))):
 			J.si(n, k, J.add((J.gi(n, k) if J.t(J.gi(n, k)) else 0.0), 1.0))
 			pass
 		pass
@@ -63,7 +63,7 @@ static func cutIntelHTML(t = null, units = null):
 		return ""
 		pass
 	var ks = cutKits((t.get("di") if t is Dictionary else J.g(t, "di")))
-	if not J.t(J.length_(ks)):
+	if not J.t((float(ks.size()) if ks is Array else J.length_(ks))):
 		return ""
 		pass
 	var _f1 = func(k = null):
@@ -73,7 +73,7 @@ static func cutIntelHTML(t = null, units = null):
 static func cutHeatOk(di = null, h = null):
 	var _t1 = cutOn()
 	var _t2 = (J.ge(h, 1.0) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)
-	var _t3 = (J.lt(h, J.length_(L_GameGateRules.HEAT)) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
+	var _t3 = (J.lt(h, (float(L_GameGateRules.HEAT.size()) if L_GameGateRules.HEAT is Array else J.length_(L_GameGateRules.HEAT))) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
 	return (J.ge(J.bor((J.gi((L_GameData.S.get("heatMax") if L_GameData.S is Dictionary else J.g(L_GameData.S, "heatMax")), di) if J.t((L_GameData.S.get("heatMax") if L_GameData.S is Dictionary else J.g(L_GameData.S, "heatMax"))) else (L_GameData.S.get("heatMax") if L_GameData.S is Dictionary else J.g(L_GameData.S, "heatMax"))), 0.0), h) if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else _t3)
 
 static func cutHeatTargets(out = null, G_ = null):
@@ -88,7 +88,7 @@ static func cutHeatTargets(out = null, G_ = null):
 				h = J.n(h) + 1.0
 				pass
 			_first2 = false
-			if not (J.lt(h, J.length_(L_GameGateRules.HEAT))):
+			if not (J.lt(h, (float(L_GameGateRules.HEAT.size()) if L_GameGateRules.HEAT is Array else J.length_(L_GameGateRules.HEAT)))):
 				break
 			if J.t(cutHeatOk(di, h)):
 				J.mc_push(out, {"k": "gate", "di": di, "h": h})
@@ -115,9 +115,10 @@ static func cutAbbeyTarget(out = null):
 		pass
 
 static func cutAbbeySpoils(sp = null, k = null, g0 = null, tro = null):
-	J.sk(sp, "g", ((J.n(g0) * 0.75) * J.n(k)))
+	if sp is Dictionary: sp["g"] = ((J.n(g0) * 0.75) * J.n(k))
+	else: J.sk(sp, "g", ((J.n(g0) * 0.75) * J.n(k)))
 	var _f1 = func(m = null):
-		return J.gi(m, 0.0)
+		return (m[0] if m is Array and m.size() > 0 else J.gi(m, 0.0))
 	var _f2 = func(n = null):
 		return J.gi(L_GameSkillsMarket.TROPHY, n)
 	var ks = J.mc_filter(J.mc_map(J.g(J.gi(L_GameData.DUNGEONS, L_GameData.ABBEY), "mobs"), _f1), _f2)
@@ -128,7 +129,7 @@ static func cutAbbeySpoils(sp = null, k = null, g0 = null, tro = null):
 			i = J.n(i) + 1.0
 			pass
 		_first3 = false
-		if not ((J.lt(i, 2.0) and J.t(J.length_(ks)))):
+		if not ((J.lt(i, 2.0) and J.t((float(ks.size()) if ks is Array else J.length_(ks))))):
 			break
 		J.fcall(tro, [L_GameData.pick(ks), J.m_round((2.0 * J.n(k)))])
 		pass
@@ -136,7 +137,7 @@ static func cutAbbeySpoils(sp = null, k = null, g0 = null, tro = null):
 		var _f4 = func(d = null):
 			return ((not J.t((d.get("uq") if d is Dictionary else J.g(d, "uq")))) if J.t(J.eq((d.get("set") if d is Dictionary else J.g(d, "set")), L_GameData.ABBEY)) else J.eq((d.get("set") if d is Dictionary else J.g(d, "set")), L_GameData.ABBEY))
 		var L_ = J.mc_filter(J.call_static("Object", "values", [L_GameData.ITEM]), _f4)
-		if J.t(J.length_(L_)):
+		if J.t((float(L_.size()) if L_ is Array else J.length_(L_))):
 			J.mc_push((sp.get("items") if sp is Dictionary else J.g(sp, "items")), J.g(L_GameData.pick(L_), "id"))
 			L_GamePlayer.tally("cutRegalia")
 			pass
@@ -165,9 +166,12 @@ static func cutWeekAgain():
 	var W = L_GameRift.wkSt()
 	var _o1 = (L_GameData.S.get("rift") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rift"))
 	var _t2 = (J.n((_o1.get("shards") if _o1 is Dictionary else J.g(_o1, "shards"))) - J.n(CUT_WK_SHARDS))
-	J.sk(_o1, "shards", _t2)
-	J.sk(W, "x", 1.0)
-	J.sk(W, "day", 0.0)
+	if _o1 is Dictionary: _o1["shards"] = _t2
+	else: J.sk(_o1, "shards", _t2)
+	if W is Dictionary: W["x"] = 1.0
+	else: J.sk(W, "x", 1.0)
+	if W is Dictionary: W["day"] = 0.0
+	else: J.sk(W, "day", 0.0)
 	L_GamePlayer.tally("cutWeekX")
 	return true
 
@@ -197,15 +201,19 @@ static func cutRelease(id = null):
 	if not J.t(cutRelCan(c)):
 		return false
 		pass
-	J.sk(c, "tried", true)
-	J.sk(c, "result", "released")
+	if c is Dictionary: c["tried"] = true
+	else: J.sk(c, "tried", true)
+	if c is Dictionary: c["result"] = "released"
+	else: J.sk(c, "result", "released")
 	var k = L_GameSpirit.spiritKey((c.get("base") if c is Dictionary else J.g(c, "base")), L_GameSpirit.spiritTier(r))
-	J.sk(r, "lantern", ((r.get("lantern") if r is Dictionary else J.g(r, "lantern")) if J.t((r.get("lantern") if r is Dictionary else J.g(r, "lantern"))) else []))
+	if r is Dictionary: r["lantern"] = ((r.get("lantern") if r is Dictionary else J.g(r, "lantern")) if J.t((r.get("lantern") if r is Dictionary else J.g(r, "lantern"))) else [])
+	else: J.sk(r, "lantern", ((r.get("lantern") if r is Dictionary else J.g(r, "lantern")) if J.t((r.get("lantern") if r is Dictionary else J.g(r, "lantern"))) else []))
 	if J.lt(J.length_((r.get("lantern") if r is Dictionary else J.g(r, "lantern"))), L_GameSpirit.lanternCap()):
 		J.mc_push((r.get("lantern") if r is Dictionary else J.g(r, "lantern")), k)
 		pass
 	else:
-		J.sk(L_GameData.S, "spirits", ((L_GameData.S.get("spirits") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spirits")) if J.t((L_GameData.S.get("spirits") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spirits"))) else {}))
+		if L_GameData.S is Dictionary: L_GameData.S["spirits"] = ((L_GameData.S.get("spirits") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spirits")) if J.t((L_GameData.S.get("spirits") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spirits"))) else {})
+		else: J.sk(L_GameData.S, "spirits", ((L_GameData.S.get("spirits") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spirits")) if J.t((L_GameData.S.get("spirits") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spirits"))) else {}))
 		J.si((L_GameData.S.get("spirits") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spirits")), k, J.add((J.gi((L_GameData.S.get("spirits") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spirits")), k) if J.t(J.gi((L_GameData.S.get("spirits") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spirits")), k)) else 0.0), 1.0))
 		pass
 	L_GamePlayer.tally("spirits")
@@ -292,8 +300,8 @@ static func storyM(st = null):
 
 static func cutDrop(drag = null, room = null):
 	var _d1 = J.mc_split(J.s(drag), ":")
-	var k = J.gi(_d1, 0.0)
-	var x = J.gi(_d1, 1.0)
+	var k = (_d1[0] if _d1 is Array and _d1.size() > 0 else J.gi(_d1, 0.0))
+	var x = (_d1[1] if _d1 is Array and _d1.size() > 1 else J.gi(_d1, 1.0))
 	room = J.n(room)
 	if ((not (CUTS_ON is Array or CUTS_ON is Dictionary or (CUTS_ON and CUTS_ON == CUTS_ON)) or not J.t((L_GameData.S.get("crypt") if L_GameData.S is Dictionary else J.g(L_GameData.S, "crypt")))) or not J.ge(room, 0.0)):
 		return false

@@ -87,12 +87,12 @@ static func _top():
 	var _f17 = func():
 		return pactDone(3.0)
 	var _f18 = func(_p0 = null):
-		var id = J.gi(_p0, 0.0)
-		var name = J.gi(_p0, 1.0)
-		var req = J.gi(_p0, 2.0)
-		var ok = J.gi(_p0, 3.0)
-		var b = J.gi(_p0, 4.0)
-		var r = J.gi(_p0, 5.0)
+		var id = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+		var name = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
+		var req = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
+		var ok = (_p0[3] if _p0 is Array and _p0.size() > 3 else J.gi(_p0, 3.0))
+		var b = (_p0[4] if _p0 is Array and _p0.size() > 4 else J.gi(_p0, 4.0))
+		var r = (_p0[5] if _p0 is Array and _p0.size() > 5 else J.gi(_p0, 5.0))
 		for k in J.keys(b):
 			J.si(b, k, J.m_max_v([J.gi(b, k), J.m_round((J.n(J.gi(b, k)) * J.n(J.gi(L_GamePlayer.RARITY_MUL, r))))]))
 			pass
@@ -129,7 +129,7 @@ static func capPath():
 		return null
 		pass
 	var t = capTied()
-	return ((P_.get("capPath") if P_ is Dictionary else J.g(P_, "capPath")) if J.mc_includes(t, (P_.get("capPath") if P_ is Dictionary else J.g(P_, "capPath"))) else (J.gi(t, 0.0) if J.t(J.gi(t, 0.0)) else null))
+	return ((P_.get("capPath") if P_ is Dictionary else J.g(P_, "capPath")) if J.mc_includes(t, (P_.get("capPath") if P_ is Dictionary else J.g(P_, "capPath"))) else ((t[0] if t is Array and t.size() > 0 else J.gi(t, 0.0)) if J.t((t[0] if t is Array and t.size() > 0 else J.gi(t, 0.0))) else null))
 
 static func capsOn():
 	var p = capPath()
@@ -182,18 +182,22 @@ static func capFester(d = null):
 static func progRoom():
 	if J.t(capOn("bone1")):
 		var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
-		J.sk(P_, "shield", J.m_max_v([((P_.get("shield") if P_ is Dictionary else J.g(P_, "shield")) if J.t((P_.get("shield") if P_ is Dictionary else J.g(P_, "shield"))) else 0.0), J.m_round(((J.n(L_GamePlayer.pMax()) * J.n(CAP_WARD)) * (2.0 if J.t(capOn("bone2")) else 1.0)))]))
+		if P_ is Dictionary: P_["shield"] = J.m_max_v([((P_.get("shield") if P_ is Dictionary else J.g(P_, "shield")) if J.t((P_.get("shield") if P_ is Dictionary else J.g(P_, "shield"))) else 0.0), J.m_round(((J.n(L_GamePlayer.pMax()) * J.n(CAP_WARD)) * (2.0 if J.t(capOn("bone2")) else 1.0)))])
+		else: J.sk(P_, "shield", J.m_max_v([((P_.get("shield") if P_ is Dictionary else J.g(P_, "shield")) if J.t((P_.get("shield") if P_ is Dictionary else J.g(P_, "shield"))) else 0.0), J.m_round(((J.n(L_GamePlayer.pMax()) * J.n(CAP_WARD)) * (2.0 if J.t(capOn("bone2")) else 1.0)))]))
 		pass
 
 static func progFoes(list = null):
 	for e in J.iter(list):
 		if J.t(pactOn("hides")):
 			var _t1 = J.m_round((J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))) * J.n(J.add(1.0, PACT_HP))))
-			J.sk(e, "hp", _t1)
-			J.sk(e, "maxHp", _t1)
+			if e is Dictionary: e["hp"] = _t1
+			else: J.sk(e, "hp", _t1)
+			if e is Dictionary: e["maxHp"] = _t1
+			else: J.sk(e, "maxHp", _t1)
 			pass
 		if J.t(pactOn("claws")):
-			J.sk(e, "atk", J.m_max_v([1.0, J.m_round((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * J.n(J.add(1.0, PACT_ATK))))]))
+			if e is Dictionary: e["atk"] = J.m_max_v([1.0, J.m_round((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * J.n(J.add(1.0, PACT_ATK))))])
+			else: J.sk(e, "atk", J.m_max_v([1.0, J.m_round((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * J.n(J.add(1.0, PACT_ATK))))]))
 			pass
 		pass
 
@@ -205,12 +209,14 @@ static func progTick():
 	if J.t(capOn("frost2")):
 		for e in J.iter(L_GameRuns.liveFoes()):
 			if ((((e.get("froze") if e is Dictionary else J.g(e, "froze")) != null) and J.eq((e.get("froze") if e is Dictionary else J.g(e, "froze")), (J.n((r.get("turn") if r is Dictionary else J.g(r, "turn"))) - 1.0))) and (not J.eq((e.get("capW") if e is Dictionary else J.g(e, "capW")), (e.get("froze") if e is Dictionary else J.g(e, "froze"))))):
-				J.sk(e, "capW", (e.get("froze") if e is Dictionary else J.g(e, "froze")))
+				if e is Dictionary: e["capW"] = (e.get("froze") if e is Dictionary else J.g(e, "froze"))
+				else: J.sk(e, "capW", (e.get("froze") if e is Dictionary else J.g(e, "froze")))
 				var d = J.m_min_v([(J.n((e.get("hp") if e is Dictionary else J.g(e, "hp"))) - 1.0), J.fcall(L_GameRuns.hit, [((J.n(L_GamePlayer.pSiph()) * J.n(CAP_WINTER)) * J.n(L_GameData.pierceMul(1.0)))])])
 				if J.gt(d, 0.0):
 					L_GameRuns.hurtFoe(e, d, "frost")
 					if not J.gt((e.get("hp") if e is Dictionary else J.g(e, "hp")), 0.0):
-						J.sk(e, "hp", 1.0)
+						if e is Dictionary: e["hp"] = 1.0
+						else: J.sk(e, "hp", 1.0)
 						pass
 					pass
 				L_GameGateRules.addSt(e, "chilled", 2.0)
@@ -224,7 +230,8 @@ static func progTick():
 				if J.gt(h, 0.0):
 					var _o1 = e_1
 					var _t2 = J.add((_o1.get("hp") if _o1 is Dictionary else J.g(_o1, "hp")), h)
-					J.sk(_o1, "hp", _t2)
+					if _o1 is Dictionary: _o1["hp"] = _t2
+					else: J.sk(_o1, "hp", _t2)
 					L_GameRuns.mark(e_1, 0.0, h)
 					pass
 				pass

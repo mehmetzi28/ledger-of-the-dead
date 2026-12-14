@@ -53,7 +53,7 @@ static func threatKeys(e = null):
 		var _f3 = func(u_2 = null):
 			return (J.eq(L_GameGateRules.rowOf(u_2), "f") if J.t((not J.eq((u_2.get("id") if u_2 is Dictionary else J.g(u_2, "id")), "p"))) else (not J.eq((u_2.get("id") if u_2 is Dictionary else J.g(u_2, "id")), "p")))
 		var f = J.mc_filter(side, _f3)
-		return J.mc_map((f if J.t(J.length_(f)) else [(L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))]), K)
+		return J.mc_map((f if J.t((float(f.size()) if f is Array else J.length_(f))) else [(L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))]), K)
 		pass
 	if (at is String and at == "back"):
 		var _f4 = func(u_3 = null):
@@ -77,7 +77,7 @@ static func threatMap():
 		pass
 	for e in J.iter((J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "enemies") if J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "enemies")) else [])):
 		var ks = threatKeys(e)
-		if not J.t(J.length_(ks)):
+		if not J.t((float(ks.size()) if ks is Array else J.length_(ks))):
 			continue
 			pass
 		var n = (J.g(J.gi(L_GameGateRules.BOSS_ABIL, ((e.get("move") if e is Dictionary else J.g(e, "move")) if J.t((e.get("move") if e is Dictionary else J.g(e, "move"))) else (e.get("abil") if e is Dictionary else J.g(e, "abil")))), "name") if J.t(J.gi(L_GameGateRules.BOSS_ABIL, ((e.get("move") if e is Dictionary else J.g(e, "move")) if J.t((e.get("move") if e is Dictionary else J.g(e, "move"))) else (e.get("abil") if e is Dictionary else J.g(e, "abil"))))) else (e.get("name") if e is Dictionary else J.g(e, "name")))
@@ -92,7 +92,7 @@ static func threatMap():
 
 static func evoLook(o = null):
 	var st = (J.bor((o.get("stage") if o is Dictionary else J.g(o, "stage")), 0.0) if (o is Array or o is Dictionary or (o and o == o)) else o)
-	var L_ = J.gi(STAGE_LOOK, J.m_min_v([st, (J.length_(STAGE_LOOK) - 1.0)]))
+	var L_ = J.gi(STAGE_LOOK, J.m_min_v([st, ((float(STAGE_LOOK.size()) if STAGE_LOOK is Array else J.length_(STAGE_LOOK)) - 1.0)]))
 	if not (L_ is Array or L_ is Dictionary or (L_ and L_ == L_)):
 		return null
 		pass

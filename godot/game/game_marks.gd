@@ -53,7 +53,8 @@ static func mkNemScarHeal(n = null, r = null):
 		pass
 	for s in J.iter(L_GameScars.scarsL()):
 		if (J.eq((s.get("nem") if s is Dictionary else J.g(s, "nem")), (n.get("id") if n is Dictionary else J.g(n, "id"))) and not J.t((s.get("av") if s is Dictionary else J.g(s, "av")))):
-			J.sk(s, "av", 1.0)
+			if s is Dictionary: s["av"] = 1.0
+			else: J.sk(s, "av", 1.0)
 			L_GamePlayer.tally("mkScarAvenged")
 			var m = (((("With " + J.s((n.get("name") if n is Dictionary else J.g(n, "name")))) + " dead, its scar stops aching: ") + J.s(scarName(s))) + " keeps only its boon.")
 			if ((r is Array or r is Dictionary or (r and r == r)) and J.t((r.get("events") if r is Dictionary else J.g(r, "events")))):
@@ -76,7 +77,8 @@ static func mkPitScars(res = null, uids = null):
 				return J.eq((x.get("uid") if x is Dictionary else J.g(x, "uid")), (u.get("uid") if u is Dictionary else J.g(u, "uid")))
 			var m = J.mc_find(L_GamePit.pitPool(), _f1)
 			if (((m is Array or m is Dictionary or (m and m == m)) and not J.t((m.get("pitScar") if m is Dictionary else J.g(m, "pitScar")))) and not J.t((m.get("cons") if m is Dictionary else J.g(m, "cons")))):
-				J.sk(m, "pitScar", 1.0)
+				if m is Dictionary: m["pitScar"] = 1.0
+				else: J.sk(m, "pitScar", 1.0)
 				L_GamePlayer.tally("mkPitScars")
 				L_GamePlayer.syncMinion(m)
 				pass
@@ -121,7 +123,8 @@ static func mkHaul():
 
 static func mkNamedArch(n = null):
 	if ((J.t(mkBand(L_GamePhyl.CORR_NAMED)) and (n is Array or n is Dictionary or (n and n == n))) and not J.t((n.get("arch") if n is Dictionary else J.g(n, "arch")))):
-		J.sk(n, "arch", 1.0)
+		if n is Dictionary: n["arch"] = 1.0
+		else: J.sk(n, "arch", 1.0)
 		L_GamePlayer.tally("mkNamedArch")
 		pass
 
@@ -158,7 +161,8 @@ static func mkHeraldDawn():
 		return null
 		pass
 	var _f1 = func(p = null):
-		J.sk(p, "d", (J.bor((p.get("d") if p is Dictionary else J.g(p, "d")), 0.0) - 1.0))
+		if p is Dictionary: p["d"] = (J.bor((p.get("d") if p is Dictionary else J.g(p, "d")), 0.0) - 1.0)
+		else: J.sk(p, "d", (J.bor((p.get("d") if p is Dictionary else J.g(p, "d")), 0.0) - 1.0))
 	J.mc_forEach(L_GameGarden.gardenL(), _f1)
 	L_GamePlayer.tally("mkHerald")
 
@@ -170,9 +174,9 @@ static func mkRuneGift(r = null, why = null, salt = null):
 	var _f1 = func(id = null):
 		return (not J.mc_includes(own, id))
 	var L_ = J.mc_filter(L_GameBuilds.RUNE_IDS, _f1)
-	var P_ = (L_ if J.t(J.length_(L_)) else L_GameBuilds.RUNE_IDS)
+	var P_ = (L_ if J.t((float(L_.size()) if L_ is Array else J.length_(L_))) else L_GameBuilds.RUNE_IDS)
 	L_GamePlayer.tally("mkRunes")
-	L_GameBuilds.gainRune(J.gi(P_, J.mod(L_GameRivalTrials.dayHash((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), J.bor((L_GameData.S.get("runs") if L_GameData.S is Dictionary else J.g(L_GameData.S, "runs")), 0.0), J.bor(salt, 0.0), 2020.0), J.length_(P_))), r, why)
+	L_GameBuilds.gainRune(J.gi(P_, J.mod(L_GameRivalTrials.dayHash((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), J.bor((L_GameData.S.get("runs") if L_GameData.S is Dictionary else J.g(L_GameData.S, "runs")), 0.0), J.bor(salt, 0.0), 2020.0), (float(P_.size()) if P_ is Array else J.length_(P_)))), r, why)
 
 static func mkRuneRP():
 	var _t1 = mkOn()
@@ -189,7 +193,8 @@ static func mkRuneTo(k = null):
 		J.del(L_GameData.S, "runeTo")
 		pass
 	else:
-		J.sk(L_GameData.S, "runeTo", "dust")
+		if L_GameData.S is Dictionary: L_GameData.S["runeTo"] = "dust"
+		else: J.sk(L_GameData.S, "runeTo", "dust")
 		pass
 	return true
 
@@ -200,7 +205,8 @@ static func mkFix(g = null):
 	for m in J.iter(J.mc_concat(((g.get("army") if g is Dictionary else J.g(g, "army")) if J.t((g.get("army") if g is Dictionary else J.g(g, "army"))) else []), ((g.get("reserve") if g is Dictionary else J.g(g, "reserve")) if J.t((g.get("reserve") if g is Dictionary else J.g(g, "reserve"))) else []), ((g.get("waiting") if g is Dictionary else J.g(g, "waiting")) if J.t((g.get("waiting") if g is Dictionary else J.g(g, "waiting"))) else []))):
 		if ((m is Array or m is Dictionary or (m and m == m)) and J.has_key(m, "pitScar")):
 			if J.t((m.get("pitScar") if m is Dictionary else J.g(m, "pitScar"))):
-				J.sk(m, "pitScar", 1.0)
+				if m is Dictionary: m["pitScar"] = 1.0
+				else: J.sk(m, "pitScar", 1.0)
 				pass
 			else:
 				J.del(m, "pitScar")

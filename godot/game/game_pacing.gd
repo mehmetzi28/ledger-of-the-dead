@@ -85,7 +85,8 @@ static func unlkTick(say = null):
 	var _t2 = null
 	if (seed_ is Array or seed_ is Dictionary or (seed_ and seed_ == seed_)):
 		var _t3 = {}
-		J.sk(L_GameData.S, "unlk", _t3)
+		if L_GameData.S is Dictionary: L_GameData.S["unlk"] = _t3
+		else: J.sk(L_GameData.S, "unlk", _t3)
 		_t2 = _t3
 	else:
 		_t2 = (L_GameData.S.get("unlk") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unlk"))
@@ -124,7 +125,8 @@ static func unlkFix(g = null):
 			J.si(x, k, J.m_floor(J.gi(o, k)))
 			pass
 		pass
-	J.sk(g, "unlk", L_GameNemesis.keepOrder(o, x))
+	if g is Dictionary: g["unlk"] = L_GameNemesis.keepOrder(o, x)
+	else: J.sk(g, "unlk", L_GameNemesis.keepOrder(o, x))
 
 static func roadRows():
 	var _f1 = func(u = null):

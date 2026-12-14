@@ -28,12 +28,15 @@ static var sfx = L_Scenes.sfx__f
 
 static func _top():
 	SFX = {"on": true, "ctx": null, "last": {}}
-	J.sk(SFX, "on", (not J.eq(J.call_static("localStorage", "getItem", ["lotd-sound"]), "off")))
+	if SFX is Dictionary: SFX["on"] = (not J.eq(J.call_static("localStorage", "getItem", ["lotd-sound"]), "off"))
+	else: J.sk(SFX, "on", (not J.eq(J.call_static("localStorage", "getItem", ["lotd-sound"]), "off")))
 	MUSIC = {"on": false, "armed": false, "scene": null, "nodes": null, "vol": 0.7}
-	J.sk(MUSIC, "on", J.eq(J.call_static("localStorage", "getItem", ["lotd-music"]), "on"))
+	if MUSIC is Dictionary: MUSIC["on"] = J.eq(J.call_static("localStorage", "getItem", ["lotd-music"]), "on")
+	else: J.sk(MUSIC, "on", J.eq(J.call_static("localStorage", "getItem", ["lotd-music"]), "on"))
 	var v = J.parse_float(J.call_static("localStorage", "getItem", ["lotd-music-vol"]))
 	if J.is_finite_(v):
-		J.sk(MUSIC, "vol", J.m_max_v([0.0, J.m_min_v([1.0, v])]))
+		if MUSIC is Dictionary: MUSIC["vol"] = J.m_max_v([0.0, J.m_min_v([1.0, v])])
+		else: J.sk(MUSIC, "vol", J.m_max_v([0.0, J.m_min_v([1.0, v])]))
 		pass
 	MODES = {"ion": [0.0, 2.0, 4.0, 5.0, 7.0, 9.0, 11.0], "dor": [0.0, 2.0, 3.0, 5.0, 7.0, 9.0, 10.0], "phr": [0.0, 1.0, 3.0, 5.0, 7.0, 8.0, 10.0], "aeo": [0.0, 2.0, 3.0, 5.0, 7.0, 8.0, 10.0], "loc": [0.0, 1.0, 3.0, 5.0, 6.0, 8.0, 10.0], "hm": [0.0, 2.0, 3.0, 5.0, 7.0, 8.0, 11.0], "whl": [0.0, 2.0, 4.0, 6.0, 8.0, 10.0]}
 	VOICES = {"pluck": {"wave": "triangle", "att": 0.004, "dec": 0.32, "oct": 1.0}, "box": {"wave": "sine", "att": 0.002, "dec": 0.9, "oct": 2.0, "ring": 4.0}, "bell": {"wave": "sine", "att": 0.003, "dec": 1.8, "oct": 1.0, "ring": 2.76}, "brass": {"wave": "sawtooth", "att": 0.07, "dec": 0.9, "oct": 0.0, "cut": 900.0}, "choir": {"wave": "sawtooth", "att": 0.28, "dec": 1.5, "oct": 1.0, "det": 9.0, "cut": 1300.0}, "metal": {"wave": "square", "att": 0.003, "dec": 0.45, "oct": 1.0, "ring": 3.5, "cut": 2400.0}, "march": {"wave": "triangle", "att": 0.02, "dec": 0.55, "oct": 0.0}, "voice": {"wave": "sine", "att": 0.35, "dec": 2.4, "oct": 1.0, "vib": 5.0}, "lead": {"wave": "triangle", "att": 0.012, "dec": 0.7, "oct": 1.0}}
@@ -48,9 +51,9 @@ static func _top():
 	var _f1 = func():
 		var r = scRand(17.0)
 		var _f2 = func(_p0 = null, i = null):
-			var x = J.gi(_p0, 0.0)
-			var y = J.gi(_p0, 1.0)
-			var w = J.gi(_p0, 2.0)
+			var x = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+			var y = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
+			var w = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
 			return (((((((((("<ellipse class=\"sc-fog" + (" d2" if J.t(J.mod(i, 2.0)) else "")) + "\" cx=\"") + J.s(x)) + "\" cy=\"") + J.s(y)) + "\" rx=\"") + J.s(w)) + "\" ry=\"") + J.s((J.n(w) * 0.2))) + "\" fill=\"#4a1208\" opacity=\".55\" filter=\"url(#scB)\"/>")
 		var o = (((((("<defs>" + J.s(scSky("skW", "#0a0302", "#2a0805", "#5a140a"))) + "<linearGradient id=\"lava\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffb050\"/><stop offset=\"1\" stop-color=\"#c8321a\"/></linearGradient></defs><rect width=\"1600\" height=\"900\" fill=\"url(#skW)\"/>") + J.mc_join(J.mc_map([[300.0, 150.0, 380.0], [1250.0, 120.0, 420.0], [800.0, 230.0, 560.0]], _f2), "")) + J.s(scGlow(800.0, 820.0, 520.0, "#ff5a1a", 0.32))) + J.s(scPar(J.add(J.add(scRidge(scRand(117.0), 470.0, 150.0, 80.0, "#2a0a05", 0.85), scRuin(330.0, 560.0, 120.0, 170.0, "#220805")), scRuin(1290.0, 560.0, 110.0, 150.0, "#220805", 1.0))))) + "<path d=\"M0 560L90 500L160 530L240 470L320 520L380 480L470 530L540 460L620 510L700 490L780 530L860 470L950 520L1030 480L1120 530L1200 470L1280 515L1360 485L1440 525L1520 475L1600 520V900H0Z\" fill=\"#2e0c06\"/>")
 		var i_1 = 0.0
@@ -78,8 +81,8 @@ static func _top():
 				pass
 			pass
 		var _f4 = func(_p0 = null):
-			var x_2 = J.gi(_p0, 0.0)
-			var y_1 = J.gi(_p0, 1.0)
+			var x_2 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+			var y_1 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			return (((((J.s(scGlow(J.add(x_2, 3.0), J.add(y_1, 5.0), 14.0, "#ff7a2a", 0.3)) + "<rect class=\"sc-flk\" x=\"") + J.s(x_2)) + "\" y=\"") + J.s(y_1)) + "\" width=\"6\" height=\"11\" fill=\"#ffb050\"/>")
 		o = (J.s(o) + ((((((((((("<path d=\"M700 760L715 640L735 640L740 500L755 500L760 380L775 380L785 250L800 140L815 250L825 380L840 380L845 500L860 500L865 640L885 640L900 760Z\" fill=\"#0d0302\"/>" + "<path d=\"M786 262C770 244 764 224 770 202C777 226 786 240 796 252ZM814 262C830 244 836 224 830 202C823 226 814 240 804 252Z\" fill=\"#0d0302\"/>") + "<path d=\"M800 140L815 250L825 380L840 380L845 500L860 500L865 640\" stroke=\"#ff6a2a\" stroke-opacity=\".25\" stroke-width=\"2\" fill=\"none\"/>") + J.mc_join(J.mc_map([[797.0, 300.0], [762.0, 430.0], [832.0, 430.0], [797.0, 520.0], [745.0, 600.0], [850.0, 600.0], [797.0, 680.0]], _f4), "")) + J.s(scPar(scMist("mW", 590.0, 150.0, "#ff5a1a", 0.09), 1.0))) + "<path d=\"M0 700L80 660L150 690L230 640L310 690L380 660L460 700L520 760H0ZM1080 760L1140 700L1210 670L1280 700L1350 650L1420 690L1490 655L1560 690L1600 670V760Z\" fill=\"#120403\"/>") + J.s(scBrazier(250.0, 700.0, 1.1, "#0d0302"))) + J.s(scBrazier(1350.0, 692.0, 1.1, "#0d0302"))) + J.s(scSway((J.s(J.add(J.add(J.add(scChain(130.0, 0.0, 250.0, "#140504", 4.0), scChain(215.0, 0.0, 170.0, "#140504", 3.0)), scChain(1385.0, 0.0, 210.0, "#140504", 3.0)), scChain(1470.0, 0.0, 290.0, "#140504", 4.0))) + "<path d=\"M1452 300H1488V346Q1470 356 1452 346ZM1458 300V348M1470 300V352M1482 300V348\" stroke=\"#140504\" stroke-width=\"3\" fill=\"none\"/>")))) + "<path d=\"M760 760C700 800 620 810 560 840S420 880 380 900H520C560 880 640 860 700 840S790 800 840 760Z\" fill=\"url(#lava)\" opacity=\".85\" class=\"sc-flk\"/><path d=\"M760 760C700 800 620 810 560 840S420 880 380 900\" stroke=\"#ffe0a0\" stroke-opacity=\".5\" stroke-width=\"2\" fill=\"none\"/>") + J.s(scGlow(600.0, 840.0, 140.0, "#ff7a2a", 0.35))) + "<path d=\"M0 760H1600V900H0Z\" fill=\"#0a0202\" opacity=\".5\"/>"))
 		var i_2 = 0.0
@@ -162,17 +165,17 @@ static func _top():
 		var _f14 = func(y_6 = null, i_7 = null):
 			return (((((((("<path class=\"sc-fog" + (" d2" if J.t(J.mod(i_7, 2.0)) else "")) + "\" d=\"M") + J.s((420.0 - (J.n(i_7) * 130.0)))) + " ") + J.s(y_6)) + "H") + J.s((1180.0 + (J.n(i_7) * 130.0)))) + "\"/>")
 		var _f15 = func(_p0 = null):
-			var x_6 = J.gi(_p0, 0.0)
-			var a = J.gi(_p0, 1.0)
-			var b = J.gi(_p0, 2.0)
+			var x_6 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+			var a = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
+			var b = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
 			return (((((("<path d=\"M" + J.s(x_6)) + " ") + J.s(a)) + "V") + J.s(b)) + "\"/>")
 		var _f16 = func(_p0 = null):
-			var x_7 = J.gi(_p0, 0.0)
-			var l = J.gi(_p0, 1.0)
+			var x_7 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+			var l = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			return (((((((((((((("<path d=\"M" + J.s(x_7)) + " 0C") + J.s(J.add(x_7, 8.0))) + " ") + J.s((J.n(l) * 0.4))) + " ") + J.s((J.n(x_7) - 6.0))) + " ") + J.s((J.n(l) * 0.7))) + " ") + J.s(J.add(x_7, 3.0))) + " ") + J.s(l)) + "\"/>")
 		var _f17 = func(_p0 = null):
-			var x_8 = J.gi(_p0, 0.0)
-			var y_7 = J.gi(_p0, 1.0)
+			var x_8 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+			var y_7 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			return (((("<circle class=\"sc-flk\" cx=\"" + J.s(x_8)) + "\" cy=\"") + J.s(y_7)) + "\" r=\"2.3\"/>")
 		o_2 = (J.s(o_2) + ((((((((((((((((((((((((((J.s(scGlow(800.0, 530.0, 190.0, "#e0b060", 0.24)) + "<path d=\"M770 700V560H830V700\" stroke=\"#0a0806\" stroke-width=\"5\" fill=\"none\"/>") + "<g stroke=\"#0a0806\" stroke-width=\"3\">") + J.mc_join(J.mc_map([580.0, 610.0, 640.0, 670.0], _f13), "")) + "</g>") + "<path d=\"M0 700H1600V900H0Z\" fill=\"#0c0f0b\"/><ellipse cx=\"800\" cy=\"760\" rx=\"70\" ry=\"150\" fill=\"#e0b060\" opacity=\".14\" filter=\"url(#scB)\"/>") + "<g stroke=\"#b8a070\" stroke-opacity=\".2\" stroke-width=\"2\">") + J.mc_join(J.mc_map([722.0, 745.0, 775.0, 815.0, 865.0], _f14), "")) + "</g>") + "<path d=\"M0 500H250Q275 500 275 525V700M1600 520H1350Q1325 520 1325 545V700\" stroke=\"#1d160d\" stroke-width=\"24\" fill=\"none\"/><path d=\"M0 492H250M1600 512H1350\" stroke=\"#4a3a22\" stroke-opacity=\".4\" stroke-width=\"3\"/>") + "<g stroke=\"#5a7a50\" stroke-opacity=\".35\" stroke-width=\"2\">") + J.mc_join(J.mc_map([[275.0, 540.0, 620.0], [1325.0, 560.0, 650.0], [420.0, 300.0, 380.0], [1180.0, 320.0, 420.0]], _f15), "")) + "</g>") + "<g stroke=\"#120d08\" stroke-width=\"2.5\" fill=\"none\">") + J.mc_join(J.mc_map([[560.0, 120.0], [640.0, 90.0], [960.0, 100.0], [1040.0, 130.0], [700.0, 70.0], [900.0, 60.0]], _f16), "")) + "</g>") + "<g fill=\"#ff5a3c\">") + J.mc_join(J.mc_map([[250.0, 650.0], [262.0, 650.0], [1290.0, 665.0], [1301.0, 665.0], [560.0, 690.0], [571.0, 690.0], [1050.0, 688.0], [1060.0, 688.0]], _f17), "")) + "</g>") + J.s(scTorch(150.0, 420.0, 1.1, "#100c08"))) + J.s(scTorch(1450.0, 440.0, 1.1, "#100c08"))) + J.s(scSway(J.add(J.add(J.add(scChain(380.0, 0.0, 230.0, "#120d08", 3.0), scChain(430.0, 0.0, 150.0, "#120d08", 2.4)), scChain(1220.0, 0.0, 210.0, "#120d08", 3.0)), scChain(1170.0, 0.0, 130.0, "#120d08", 2.4))))) + J.s(scRuin(120.0, 710.0, 150.0, 200.0, "#0e0b07"))) + J.s(scRuin(1480.0, 712.0, 140.0, 180.0, "#0e0b07", 1.0))) + J.s(scPar(scMist("mR", 630.0, 130.0, "#8a8a60", 0.12), 1.0))) + J.s(scFog(705.0, 0.14, "#7a7a58", 900.0))) + J.s(scMotes(r_2, 18.0, "#c8b080", 380.0, 690.0))))
 		return o_2
@@ -221,14 +224,14 @@ static func _top():
 				pass
 			pass
 		var _f23 = func(_p0 = null):
-			var x_10 = J.gi(_p0, 0.0)
-			var y_9 = J.gi(_p0, 1.0)
-			var w_3 = J.gi(_p0, 2.0)
+			var x_10 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+			var y_9 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
+			var w_3 = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
 			return (((((((((((((((((((((("<path d=\"M" + J.s((J.n(x_10) - J.div(J.n(w_3), 2.0)))) + " ") + J.s(y_9)) + "V") + J.s((J.n(y_9) - (J.n(w_3) * 0.28)))) + "H") + J.s(J.add(x_10, J.div(J.n(w_3), 2.0)))) + "V") + J.s(y_9)) + "Z\"/><path d=\"M") + J.s(((J.n(x_10) - J.div(J.n(w_3), 2.0)) - 6.0))) + " ") + J.s((J.n(y_9) - (J.n(w_3) * 0.28)))) + "H") + J.s(J.add(J.add(x_10, J.div(J.n(w_3), 2.0)), 6.0))) + "L") + J.s(J.add(x_10, J.div(J.n(w_3), 2.0)))) + " ") + J.s((J.n(y_9) - (J.n(w_3) * 0.36)))) + "H") + J.s((J.n(x_10) - J.div(J.n(w_3), 2.0)))) + "Z\"/>")
 		var _f24 = func(_p0 = null):
-			var x_11 = J.gi(_p0, 0.0)
-			var a_1 = J.gi(_p0, 1.0)
-			var b_1 = J.gi(_p0, 2.0)
+			var x_11 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+			var a_1 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
+			var b_1 = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
 			return (((((("<path d=\"M" + J.s(x_11)) + " ") + J.s(a_1)) + "V") + J.s(b_1)) + "\" stroke-dasharray=\"6 3\"/>")
 		var _f25 = func(q_1 = null):
 			return scSway(J.add(J.add(J.add(scBanner(q_1, 190.0, 30.0, 46.0, 200.0, "#1a2420", "#8aa890"), scBanner(q_1, 1410.0, 30.0, 46.0, 200.0, "#1a2420", "#8aa890")), scBanner(q_1, 400.0, 30.0, 34.0, 140.0, "#16201c", "#8aa890")), scBanner(q_1, 1200.0, 30.0, 34.0, 140.0, "#16201c", "#8aa890")))
@@ -241,11 +244,11 @@ static func _top():
 	var _f28 = func():
 		var r_4 = scRand(3.0)
 		var _f29 = func(_p0 = null):
-			var x_13 = J.gi(_p0, 0.0)
-			var y_11 = J.gi(_p0, 1.0)
-			var w_4 = J.gi(_p0, 2.0)
-			var c_1 = J.gi(_p0, 3.0)
-			var op = J.gi(_p0, 4.0)
+			var x_13 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+			var y_11 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
+			var w_4 = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
+			var c_1 = (_p0[3] if _p0 is Array and _p0.size() > 3 else J.gi(_p0, 3.0))
+			var op = (_p0[4] if _p0 is Array and _p0.size() > 4 else J.gi(_p0, 4.0))
 			return (((((((((((((("<ellipse class=\"sc-fog" + (" d2" if J.gt(x_13, 800.0) else "")) + "\" cx=\"") + J.s(x_13)) + "\" cy=\"") + J.s(y_11)) + "\" rx=\"") + J.s(w_4)) + "\" ry=\"") + J.s((J.n(w_4) * 0.22))) + "\" fill=\"") + J.s(c_1)) + "\" opacity=\"") + J.s(op)) + "\" filter=\"url(#scB)\"/>")
 		var o_4 = (((((((("<defs>" + J.s(scSky("skB", "#0c0705", "#2c140a", "#5a240e"))) + "</defs><rect width=\"1600\" height=\"900\" fill=\"url(#skB)\"/>") + J.mc_join(J.mc_map([[400.0, 180.0, 420.0, "#3a1a0e", 0.5], [1200.0, 140.0, 380.0, "#3a1a0e", 0.45], [800.0, 260.0, 520.0, "#5a2610", 0.35], [300.0, 330.0, 300.0, "#1a0c08", 0.6], [1300.0, 300.0, 320.0, "#1a0c08", 0.6]], _f29), "")) + J.s(scGlow(800.0, 700.0, 480.0, "#d8622a", 0.3))) + J.s(scPar(J.add(J.add(scRidge(scRand(103.0), 590.0, 130.0, 80.0, "#2a120a", 0.85), scRuin(210.0, 610.0, 110.0, 160.0, "#1e0d07")), scRuin(1400.0, 606.0, 90.0, 120.0, "#1e0d07", 1.0))))) + J.s(scPar(scRidge(scRand(203.0), 630.0, 50.0, 60.0, "#25110a"), 1.0))) + "<path d=\"M0 640Q300 600 520 625T1000 610T1600 630V900H0Z\" fill=\"#221009\"/>") + "<path d=\"M370 700Q560 410 800 395Q1040 410 1230 700Z\" fill=\"#160a06\"/><path d=\"M420 700Q590 450 800 440\" stroke=\"#5a2a14\" stroke-opacity=\".5\" stroke-width=\"5\" fill=\"none\"/>")
 		var i_12 = 0.0
@@ -263,14 +266,14 @@ static func _top():
 			o_4 = (J.s(o_4) + (((((("<path d=\"M" + J.mc_toFixed(x_14, 0.0)) + " ") + J.mc_toFixed(y_12, 0.0)) + "l") + J.mc_toFixed(((J.n(J.fcall(r_4, [])) * 6.0) - 3.0), 1.0)) + " -12\" stroke=\"#2a140a\" stroke-width=\"2\"/>"))
 			pass
 		var _f31 = func(_p0 = null):
-			var x_15 = J.gi(_p0, 0.0)
-			var y_13 = J.gi(_p0, 1.0)
-			var w_5 = J.gi(_p0, 2.0)
-			var h_3 = J.gi(_p0, 3.0)
+			var x_15 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+			var y_13 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
+			var w_5 = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
+			var h_3 = (_p0[3] if _p0 is Array and _p0.size() > 3 else J.gi(_p0, 3.0))
 			return (((((((((((((((("<path d=\"M" + J.s((J.n(x_15) - J.div(J.n(w_5), 2.0)))) + " ") + J.s(y_13)) + "L") + J.s((J.n(x_15) - (J.n(w_5) * 0.4)))) + " ") + J.s((J.n(y_13) - J.n(h_3)))) + "L") + J.s(J.add(x_15, (J.n(w_5) * 0.35)))) + " ") + J.s((J.n(y_13) - (J.n(h_3) * 1.04)))) + "L") + J.s(J.add(x_15, J.div(J.n(w_5), 2.0)))) + " ") + J.s(y_13)) + "Z\"/>")
 		var _f32 = func(_p0 = null):
-			var x_16 = J.gi(_p0, 0.0)
-			var y_14 = J.gi(_p0, 1.0)
+			var x_16 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+			var y_14 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			return (((((((("<path d=\"M" + J.s((J.n(x_16) - 5.0))) + " ") + J.s(y_14)) + "l5-8 5 8M") + J.s(x_16)) + " ") + J.s(J.add(y_14, 12.0))) + "v-6\"/>")
 		var _f33 = func(q_2 = null):
 			return scSway(J.add(scBanner(q_2, 142.0, 524.0, 40.0, 120.0, "#3a1a10", "#c8783a"), scBanner(q_2, 1502.0, 524.0, 40.0, 120.0, "#3a1a10", "#c8783a")))
@@ -289,14 +292,14 @@ static func _top():
 			o_4 = (J.s(o_4) + (((((((((("<path d=\"M" + J.mc_toFixed(x_17, 0.0)) + " ") + J.mc_toFixed(y_15, 0.0)) + "q") + J.mc_toFixed(((J.n(J.fcall(r_4, [])) * 6.0) - 3.0), 1.0)) + " -10 ") + J.mc_toFixed(((J.n(J.fcall(r_4, [])) * 10.0) - 5.0), 1.0)) + " -") + J.mc_toFixed((12.0 + (J.n(J.fcall(r_4, [])) * 14.0)), 0.0)) + "\" stroke=\"#1e100a\" stroke-width=\"1.6\" fill=\"none\"/>"))
 			pass
 		var _f35 = func(_p0 = null):
-			var x_18 = J.gi(_p0, 0.0)
-			var y_16 = J.gi(_p0, 1.0)
+			var x_18 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+			var y_16 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			return (((((((((((("<ellipse cx=\"" + J.s(x_18)) + "\" cy=\"") + J.s(y_16)) + "\" rx=\"11\" ry=\"9\"/><path d=\"M") + J.s(J.add(x_18, 10.0))) + " ") + J.s(J.add(y_16, 2.0))) + "l40 -6M") + J.s(J.add(x_18, 12.0))) + " ") + J.s(J.add(y_16, 6.0))) + "l34 4\" stroke=\"#2a1a12\" stroke-width=\"3\"/>")
 		var _f36 = func(_p0 = null):
-			var a_2 = J.gi(_p0, 0.0)
-			var b_2 = J.gi(_p0, 1.0)
-			var c_2 = J.gi(_p0, 2.0)
-			var d = J.gi(_p0, 3.0)
+			var a_2 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+			var b_2 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
+			var c_2 = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
+			var d = (_p0[3] if _p0 is Array and _p0.size() > 3 else J.gi(_p0, 3.0))
 			return (((((((("<path d=\"M" + J.s(a_2)) + " ") + J.s(b_2)) + "L") + J.s(c_2)) + " ") + J.s(d)) + "\"/>")
 		var _f37 = func():
 			return (((("<path d=\"M" + J.mc_toFixed((J.n(J.fcall(r_4, [])) * 1600.0), 0.0)) + " ") + J.mc_toFixed((J.n(J.fcall(r_4, [])) * 900.0), 0.0)) + "l-8 18\"/>")
@@ -336,9 +339,9 @@ static func _top():
 		o_5[0] = J.add(o_5[0], J.add(scGlow(800.0, 210.0, 90.0, "#c8a060", 0.12), scPar(scArcade(700.0, 280.0, 120.0, "#0a0908", 0.55, 10.0))))
 		o_5[0] = (J.s(o_5[0]) + "<circle cx=\"800\" cy=\"210\" r=\"30\" fill=\"#9a7a30\" opacity=\".35\" stroke=\"#0c0a09\" stroke-width=\"6\"/><circle cx=\"800\" cy=\"210\" r=\"100\" fill=\"none\" stroke=\"#0c0a09\" stroke-width=\"8\"/>")
 		var _f41 = func(_p0 = null, i_16 = null):
-			var x_19 = J.gi(_p0, 0.0)
-			var w_6 = J.gi(_p0, 1.0)
-			var h_4 = J.gi(_p0, 2.0)
+			var x_19 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+			var w_6 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
+			var h_4 = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
 			o_5[0] = (J.s(o_5[0]) + (J.s(scGothic(x_19, 700.0, J.add(w_6, 24.0), J.add(h_4, 24.0), "#0c0a09")) + J.mc_replace(scGothic(x_19, 690.0, w_6, h_4, J.gi(glass, J.mod(J.add(i_16, 1.0), 5.0))), "fill=", "opacity=\".46\" fill=")))
 			o_5[0] = (J.s(o_5[0]) + ((((((((((((((((((((((((((((((("<path d=\"M" + J.s(x_19)) + " ") + J.s((690.0 - J.n(h_4)))) + "V690M") + J.s((J.n(x_19) - J.div(J.n(w_6), 2.0)))) + " ") + J.s((690.0 - (J.n(h_4) * 0.45)))) + "H") + J.s(J.add(x_19, J.div(J.n(w_6), 2.0)))) + "M") + J.s((J.n(x_19) - J.div(J.n(w_6), 2.0)))) + " ") + J.s((690.0 - (J.n(h_4) * 0.2)))) + "H") + J.s(J.add(x_19, J.div(J.n(w_6), 2.0)))) + "\" stroke=\"#0c0a09\" stroke-width=\"") + J.s((J.n(w_6) * 0.06))) + "\"/>") + "<path d=\"M") + J.s((J.n(x_19) - (J.n(w_6) * 0.3)))) + " ") + J.s((690.0 - (J.n(h_4) * 0.7)))) + "l") + J.s((J.n(w_6) * 0.25))) + " ") + J.s((J.n(h_4) * 0.08))) + "l") + J.s(((-J.n(w_6)) * 0.12))) + " ") + J.s((J.n(h_4) * 0.1))) + "Z\" fill=\"#0c0a09\"/>"))
 		J.mc_forEach([[480.0, 120.0, 560.0], [1120.0, 120.0, 560.0], [260.0, 90.0, 420.0], [1340.0, 90.0, 420.0]], _f41)
@@ -368,9 +371,9 @@ static func _top():
 		var o_6 = [null]
 		o_6[0] = ((((((("<defs>" + J.s(scSky("skO", "#0b0c07", "#232812", "#353a18"))) + "</defs><rect width=\"1600\" height=\"900\" fill=\"url(#skO)\"/>") + J.s(scStars(r_6, 40.0, 300.0))) + J.s(scGlow(920.0, 470.0, 240.0, "#c8c070", 0.2))) + "<circle cx=\"920\" cy=\"470\" r=\"92\" fill=\"#b8b070\" opacity=\".32\"/>") + J.s(scPar(J.add(J.add(scRidge(scRand(111.0), 600.0, 95.0, 100.0, "#1c200e", 0.85), scRuin(1380.0, 600.0, 100.0, 140.0, "#181b0c", 1.0)), scRuin(190.0, 604.0, 80.0, 110.0, "#181b0c"))))) + "<path d=\"M0 620Q400 590 800 610T1600 600V900H0Z\" fill=\"#171a0b\"/>")
 		var _f47 = func(_p0 = null):
-			var k_3 = J.gi(_p0, 0.0)
-			var y_18 = J.gi(_p0, 1.0)
-			var c_3 = J.gi(_p0, 2.0)
+			var k_3 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+			var y_18 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
+			var c_3 = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
 			var i_18 = 0.0
 			var _first48 = true
 			while true:
@@ -386,13 +389,13 @@ static func _top():
 			o_6[0] = J.add(o_6[0], scFog((J.n(y_18) - 20.0), (0.08 + (J.n(k_3) * 0.05)), "#a8a878", 1200.0, (1.0 if J.gt(k_3, 0.5) else 0.0)))
 		J.mc_forEach([[0.35, 640.0, "#1d2110"], [0.55, 690.0, "#14170a"], [0.8, 760.0, "#0d0e07"]], _f47)
 		var _f49 = func(_p0 = null):
-			var x_23 = J.gi(_p0, 0.0)
-			var a_5 = J.gi(_p0, 1.0)
-			var b_3 = J.gi(_p0, 2.0)
+			var x_23 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+			var a_5 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
+			var b_3 = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
 			return (((((("<path d=\"M" + J.s(x_23)) + " ") + J.s(a_5)) + "V") + J.s(b_3)) + "\"/>")
 		var _f50 = func(_p0 = null):
-			var x_24 = J.gi(_p0, 0.0)
-			var y_19 = J.gi(_p0, 1.0)
+			var x_24 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+			var y_19 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			return (((((((((((((((((((((((((((((((((("<path d=\"M" + J.s((J.n(x_24) - 16.0))) + " ") + J.s(y_19)) + "H") + J.s(J.add(x_24, 16.0))) + "V") + J.s(J.add(y_19, 46.0))) + "Q") + J.s(x_24)) + " ") + J.s(J.add(y_19, 56.0))) + " ") + J.s((J.n(x_24) - 16.0))) + " ") + J.s(J.add(y_19, 46.0))) + "Z\" fill=\"none\" stroke=\"#0a0a06\" stroke-width=\"3\"/><path d=\"M") + J.s((J.n(x_24) - 8.0))) + " ") + J.s(y_19)) + "V") + J.s(J.add(y_19, 50.0))) + "M") + J.s(x_24)) + " ") + J.s(y_19)) + "V") + J.s(J.add(y_19, 53.0))) + "M") + J.s(J.add(x_24, 8.0))) + " ") + J.s(y_19)) + "V") + J.s(J.add(y_19, 50.0))) + "\" stroke=\"#0a0a06\" stroke-width=\"2\"/>")
 		o_6[0] = (J.s(o_6[0]) + (J.s(J.add(J.add(J.add(J.add(scPar(scMist("mO", 560.0, 170.0, "#a8a878", 0.09), 1.0), scSway(((("<g stroke=\"#0a0a06\" stroke-width=\"2\">" + J.mc_join(J.mc_map([[300.0, 390.0, 450.0], [1290.0, 400.0, 470.0]], _f49), "")) + "</g>") + J.mc_join(J.mc_map([[300.0, 450.0], [1290.0, 470.0]], _f50), "")))), scCrow(640.0, 420.0, 1.1, "#0a0a06")), scCrow(700.0, 400.0, 0.9, "#0a0a06")), scCrow(1100.0, 380.0, 1.0, "#0a0a06"))) + "<path d=\"M0 820H1600V900H0Z\" fill=\"#080905\"/><g fill=\"#0b0b0b\">"))
 		var x_25 = 10.0
@@ -418,8 +421,8 @@ static func _top():
 		var _f54 = func(x_27 = null, i_19 = null):
 			return (((((((((((((((((((((((((((((("<path d=\"M" + J.s((J.n(x_27) - 30.0))) + " 200H") + J.s(J.add(x_27, 30.0))) + "V") + J.s((470.0 + (J.n(i_19) * 20.0)))) + "L") + J.s(J.add(x_27, 10.0))) + " ") + J.s((450.0 + (J.n(i_19) * 20.0)))) + "L") + J.s(x_27)) + " ") + J.s((480.0 + (J.n(i_19) * 20.0)))) + "L") + J.s((J.n(x_27) - 14.0))) + " ") + J.s((455.0 + (J.n(i_19) * 20.0)))) + "L") + J.s((J.n(x_27) - 30.0))) + " ") + J.s((475.0 + (J.n(i_19) * 20.0)))) + "Z\" fill=\"#3a1812\" opacity=\".8\"/><path d=\"M") + J.s((J.n(x_27) - 12.0))) + " 240L") + J.s(x_27)) + " 220L") + J.s(J.add(x_27, 12.0))) + " 240L") + J.s(x_27)) + " 290Z\" fill=\"#8a6a2a\" opacity=\".35\"/>")
 		var _f55 = func(_p0 = null):
-			var x_28 = J.gi(_p0, 0.0)
-			var y_21 = J.gi(_p0, 1.0)
+			var x_28 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+			var y_21 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			return (((((((((((((((((((((((((((("<path d=\"M" + J.s((J.n(x_28) - 18.0))) + " ") + J.s(y_21)) + "L") + J.s((J.n(x_28) - 10.0))) + " ") + J.s((J.n(y_21) - 60.0))) + "H") + J.s(J.add(x_28, 10.0))) + "L") + J.s(J.add(x_28, 18.0))) + " ") + J.s(y_21)) + "Z\" fill=\"#0a0908\"/><path d=\"M") + J.s((J.n(x_28) - 22.0))) + " ") + J.s((J.n(y_21) - 60.0))) + "H") + J.s(J.add(x_28, 22.0))) + "L") + J.s(J.add(x_28, 16.0))) + " ") + J.s((J.n(y_21) - 74.0))) + "H") + J.s((J.n(x_28) - 16.0))) + "Z\" fill=\"#0a0908\"/>") + J.s(scFlame(x_28, (J.n(y_21) - 74.0), 1.6))) + J.s(scGlow(x_28, (J.n(y_21) - 90.0), 70.0, "#ff9a40", 0.18)))
 		var _f56 = func(_u_1 = null, i_20 = null):
 			var side = (1.0 if J.t(J.mod(i_20, 2.0)) else (-1.0))
@@ -436,8 +439,8 @@ static func _top():
 	var _f58 = func():
 		var r_8 = scRand(6.0)
 		var _f59 = func(_p0 = null):
-			var x_31 = J.gi(_p0, 0.0)
-			var y_24 = J.gi(_p0, 1.0)
+			var x_31 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+			var y_24 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			return ((((((((((((((((((((((((((((((((((((((((((((((((((((("<path d=\"M" + J.s((J.n(x_31) - 70.0))) + " ") + J.s(y_24)) + "H") + J.s(J.add(x_31, 70.0))) + "L") + J.s(J.add(x_31, 60.0))) + " ") + J.s(J.add(y_24, 16.0))) + "H") + J.s((J.n(x_31) - 60.0))) + "ZM") + J.s((J.n(x_31) - 54.0))) + " ") + J.s(J.add(y_24, 16.0))) + "V") + J.s(J.add(y_24, 70.0))) + "H") + J.s((J.n(x_31) - 46.0))) + "V") + J.s(J.add(y_24, 16.0))) + "ZM") + J.s(J.add(x_31, 46.0))) + " ") + J.s(J.add(y_24, 16.0))) + "V") + J.s(J.add(y_24, 70.0))) + "H") + J.s(J.add(x_31, 54.0))) + "V") + J.s(J.add(y_24, 16.0))) + "Z\"/><path d=\"M") + J.s((J.n(x_31) - 30.0))) + " ") + J.s((J.n(y_24) - 30.0))) + "C") + J.s((J.n(x_31) - 30.0))) + " ") + J.s((J.n(y_24) - 60.0))) + " ") + J.s(J.add(x_31, 30.0))) + " ") + J.s((J.n(y_24) - 60.0))) + " ") + J.s(J.add(x_31, 30.0))) + " ") + J.s((J.n(y_24) - 30.0))) + "V") + J.s(y_24)) + "H") + J.s((J.n(x_31) - 30.0))) + "Z\"/>") + J.s(scFlame(J.add(x_31, 50.0), (J.n(y_24) - 6.0), 1.0)))
 		var _f60 = func(_u_3 = null, i_22 = null):
 			return (((((("<path class=\"sc-fog" + (" d2" if J.t(J.mod(i_22, 2.0)) else "")) + "\" d=\"M") + J.mc_toFixed((J.n(J.fcall(r_8, [])) * 1400.0), 0.0)) + " ") + J.s((720.0 + (J.n(i_22) * 14.0)))) + "q60 -8 120 0t120 0\"/>")
@@ -446,10 +449,10 @@ static func _top():
 	var _f61 = func():
 		var r_9 = scRand(13.0)
 		var _f62 = func(_p0 = null):
-			var x_32 = J.gi(_p0, 0.0)
-			var y_25 = J.gi(_p0, 1.0)
-			var w_8 = J.gi(_p0, 2.0)
-			var c_4 = J.gi(_p0, 3.0)
+			var x_32 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+			var y_25 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
+			var w_8 = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
+			var c_4 = (_p0[3] if _p0 is Array and _p0.size() > 3 else J.gi(_p0, 3.0))
 			return (((((((((("<ellipse class=\"sc-fog\" cx=\"" + J.s(x_32)) + "\" cy=\"") + J.s(y_25)) + "\" rx=\"") + J.s(w_8)) + "\" ry=\"") + J.s((J.n(w_8) * 0.45))) + "\" fill=\"") + J.s(c_4)) + "\" opacity=\".45\" filter=\"url(#scB)\"/>")
 		var o_9 = (("<defs><radialGradient id=\"rf\" cx=\"50%\" cy=\"45%\" r=\"70%\"><stop offset=\"0\" stop-color=\"#3a120c\"/><stop offset=\".5\" stop-color=\"#120706\"/><stop offset=\"1\" stop-color=\"#040202\"/></radialGradient></defs><rect width=\"1600\" height=\"900\" fill=\"url(#rf)\"/>" + J.s(scStars(r_9, 110.0, 900.0))) + J.mc_join(J.mc_map([[420.0, 300.0, 260.0, "#4a140e"], [1180.0, 560.0, 300.0, "#3a100a"], [800.0, 140.0, 220.0, "#5a1a10"], [300.0, 700.0, 240.0, "#2a0c08"]], _f62), ""))
 		var d_1 = "M800 40"
@@ -470,8 +473,8 @@ static func _top():
 		var br = [null]
 		br[0] = ""
 		var _f64 = func(_p0 = null, i_23 = null):
-			var x_34 = J.gi(_p0, 0.0)
-			var y_27 = J.gi(_p0, 1.0)
+			var x_34 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+			var y_27 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			if J.eq(J.mod(i_23, 3.0), 1.0):
 				var dir = ((-1.0) if J.lt(J.fcall(r_9, []), 0.5) else 1.0)
 				br[0] = (J.s(br[0]) + ((((((((((("M" + J.mc_toFixed(x_34, 0.0)) + " ") + J.s(y_27)) + "l") + J.mc_toFixed((J.n(dir) * (40.0 + (J.n(J.fcall(r_9, [])) * 60.0))), 0.0)) + " ") + J.mc_toFixed((10.0 + (J.n(J.fcall(r_9, [])) * 30.0)), 0.0)) + "l") + J.mc_toFixed((J.n(dir) * (20.0 + (J.n(J.fcall(r_9, [])) * 30.0))), 0.0)) + " ") + J.mc_toFixed(((J.n(J.fcall(r_9, [])) * 30.0) - 10.0), 0.0)))
@@ -527,8 +530,8 @@ static func _top():
 	var _f71 = func(r_11 = null):
 		var _f72 = func(c1_1 = null, c2_1 = null):
 			var _f73 = func(_p0 = null):
-				var x_37 = J.gi(_p0, 0.0)
-				var y_30 = J.gi(_p0, 1.0)
+				var x_37 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+				var y_30 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 				return (((((((((((((((((("<circle cx=\"" + J.s(x_37)) + "\" cy=\"") + J.s(y_30)) + "\" r=\"22\"/><path d=\"M") + J.s(J.add(x_37, 22.0))) + " ") + J.s(y_30)) + "H") + J.s(J.add(x_37, 70.0))) + "M") + J.s(J.add(x_37, 56.0))) + " ") + J.s(y_30)) + "v14M") + J.s(J.add(x_37, 66.0))) + " ") + J.s(y_30)) + "v10\"/>")
 			return ((((((((((((((J.s(arSil("M520 760V300Q520 160 800 140Q1080 160 1080 300V760H980V320Q980 240 800 230Q620 240 620 320V760Z")) + "<path d=\"M620 760V320Q620 240 800 230Q980 240 980 320V760Z\" fill=\"") + J.s(c2_1)) + "\" opacity=\".12\"/>") + "<circle cx=\"800\" cy=\"430\" r=\"70\" fill=\"#050403\"/><path d=\"M770 470H830L850 640H750Z\" fill=\"#050403\"/><circle cx=\"800\" cy=\"430\" r=\"40\" fill=\"") + J.s(c2_1)) + "\" opacity=\".3\" class=\"sc-flk\"/>") + J.s(arChain(520.0, 180.0, 780.0, 380.0))) + J.s(arChain(1080.0, 180.0, 820.0, 380.0))) + J.s(arChain(560.0, 760.0, 760.0, 520.0))) + J.s(arChain(1040.0, 760.0, 840.0, 520.0))) + "<g stroke=\"#c8a24a\" stroke-width=\"6\" fill=\"none\" opacity=\".45\">") + J.mc_join(J.mc_map([[360.0, 300.0], [1240.0, 320.0], [420.0, 520.0], [1180.0, 540.0]], _f73), "")) + "</g>") + "<path d=\"M0 720H1600V760H0Z\" fill=\"#3a6a5a\" opacity=\".18\"/>")
 		return arFrame("The Crypt Warden", r_11, _f72, [22.0, "#a8d8c8"])
@@ -705,8 +708,8 @@ static func _top():
 					pass
 				pass
 			var _f98 = func(_p0 = null):
-				var x_46 = J.gi(_p0, 0.0)
-				var y_33 = J.gi(_p0, 1.0)
+				var x_46 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+				var y_33 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 				return (((("<ellipse cx=\"" + J.s(x_46)) + "\" cy=\"") + J.s(y_33)) + "\" rx=\"40\" ry=\"8\" fill=\"#3a1406\"/>")
 			o_16 = (J.s(o_16) + (("<ellipse cx=\"800\" cy=\"790\" rx=\"520\" ry=\"60\" fill=\"#ff6a1a\" opacity=\".5\" class=\"sc-flk\"/><ellipse cx=\"800\" cy=\"790\" rx=\"380\" ry=\"38\" fill=\"#ffc060\" opacity=\".45\"/>" + J.mc_join(J.mc_map([[700.0, 790.0], [900.0, 800.0], [620.0, 810.0], [980.0, 810.0]], _f98), "")) + J.s(arSil("M760 790V480Q760 440 800 430Q840 440 840 480V790Z", 0.9))))
 			var i_35 = 0.0
@@ -738,8 +741,8 @@ static func _top():
 				o_17 = (J.s(o_17) + (((((((((((("<path d=\"M800 380L" + J.mc_toFixed((800.0 + (J.m_cos(a_12) * 200.0)), 0.0)) + " ") + J.mc_toFixed((380.0 + (J.m_sin(a_12) * 200.0)), 0.0)) + "\" stroke=\"#3a3a36\" stroke-width=\"10\"/><path d=\"M") + J.mc_toFixed((800.0 + (J.m_cos(a_12) * 200.0)), 0.0)) + " ") + J.mc_toFixed((380.0 + (J.m_sin(a_12) * 200.0)), 0.0)) + "l") + J.mc_toFixed((J.m_cos(a_12) * 26.0), 0.0)) + " ") + J.mc_toFixed((J.m_sin(a_12) * 26.0), 0.0)) + "\" stroke=\"#6a6a62\" stroke-width=\"6\"/>"))
 				pass
 			var _f103 = func(_p0 = null):
-				var x_47 = J.gi(_p0, 0.0)
-				var y_34 = J.gi(_p0, 1.0)
+				var x_47 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+				var y_34 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 				var _f104 = func(_u_4 = null, i_37 = null):
 					return (((("<circle cx=\"" + J.s(((J.n(x_47) - 24.0) + (J.n(i_37) * 12.0)))) + "\" cy=\"") + J.s((J.n(y_34) - 150.0))) + "\" r=\"2.5\" fill=\"#8a8a80\"/>")
 				return ((((((((((((((((((((((("<path d=\"M" + J.s((J.n(x_47) - 50.0))) + " ") + J.s(y_34)) + "V") + J.s((J.n(y_34) - 260.0))) + "Q") + J.s(x_47)) + " ") + J.s((J.n(y_34) - 330.0))) + " ") + J.s(J.add(x_47, 50.0))) + " ") + J.s((J.n(y_34) - 260.0))) + "V") + J.s(y_34)) + "Z\" fill=\"#1a1a18\"/><path d=\"M") + J.s((J.n(x_47) - 30.0))) + " ") + J.s((J.n(y_34) - 240.0))) + "H") + J.s(J.add(x_47, 30.0))) + "\" stroke=\"#6a6a62\" stroke-width=\"3\"/>") + J.mc_join(J.call_static("Array", "from", [{"length": 5.0}, _f104]), ""))
@@ -835,8 +838,8 @@ static func _top():
 				pass
 			o_20 = (J.s(o_20) + ("<circle cx=\"800\" cy=\"400\" r=\"60\" fill=\"#0a0806\"/>" + J.s(arRing(800.0, 400.0, 60.0, c2_11, 4.0, 0.5))))
 			for _it117 in J.iter([[460.0, 280.0], [1140.0, 300.0], [620.0, 520.0], [980.0, 540.0]]):
-				var x_52 = J.gi(_it117, 0.0)
-				var y_38 = J.gi(_it117, 1.0)
+				var x_52 = (_it117[0] if _it117 is Array and _it117.size() > 0 else J.gi(_it117, 0.0))
+				var y_38 = (_it117[1] if _it117 is Array and _it117.size() > 1 else J.gi(_it117, 1.0))
 				var _f118 = func(_u_6 = null, i_43 = null):
 					return (((((("<path d=\"M" + J.s(((J.n(x_52) - 18.0) + (J.n(i_43) * 12.0)))) + " ") + J.s(y_38)) + "V") + J.s(J.add(y_38, 98.0))) + "\" stroke=\"#0a0806\" stroke-width=\"3\"/>")
 				o_20 = (J.s(o_20) + ((((((((((((((((((((("<path d=\"M" + J.s(x_52)) + " 0V") + J.s(y_38)) + "\" stroke=\"#0a0806\" stroke-width=\"3\"/><path d=\"M") + J.s((J.n(x_52) - 30.0))) + " ") + J.s(y_38)) + "H") + J.s(J.add(x_52, 30.0))) + "V") + J.s(J.add(y_38, 90.0))) + "Q") + J.s(x_52)) + " ") + J.s(J.add(y_38, 110.0))) + " ") + J.s((J.n(x_52) - 30.0))) + " ") + J.s(J.add(y_38, 90.0))) + "Z\" fill=\"none\" stroke=\"#0a0806\" stroke-width=\"5\"/>") + J.mc_join(J.call_static("Array", "from", [{"length": 4.0}, _f118]), "")))
@@ -931,8 +934,8 @@ static func _top():
 				o_24 = J.add(o_24, arRing(800.0, 820.0, (300.0 + (J.n(i_48) * 140.0)), "#ff3a1a", (8.0 - J.n(i_48)), (0.35 - (J.n(i_48) * 0.06)), "sc-flk"))
 				pass
 			var _f133 = func(_p0 = null):
-				var x_56 = J.gi(_p0, 0.0)
-				var y_40 = J.gi(_p0, 1.0)
+				var x_56 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+				var y_40 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 				return scFlame(x_56, y_40, 4.0)
 			o_24 = (J.s(o_24) + (((J.s(arSil("M420 760C400 520 480 320 620 240C560 140 600 40 660 20C640 100 660 170 720 220C760 210 840 210 880 220C940 170 960 100 940 20C1000 40 1040 140 980 240C1120 320 1200 520 1180 760Z", 0.95)) + "<ellipse cx=\"740\" cy=\"330\" rx=\"22\" ry=\"9\" fill=\"#ff5a1a\" class=\"sc-flk\"/><ellipse cx=\"860\" cy=\"330\" rx=\"22\" ry=\"9\" fill=\"#ff5a1a\" class=\"sc-flk\"/>") + J.s(arSil("M640 760V640H960V760Z"))) + J.mc_join(J.mc_map([[560.0, 640.0], [1040.0, 640.0]], _f133), "")))
 			return o_24
@@ -1146,17 +1149,28 @@ static func _top():
 	var _t162 = J.call_static("localStorage", "getItem", ["lotd-view"])
 	var v_1 = J.call_static("JSON", "parse", [(_t162 if (_t162 is Array or _t162 is Dictionary or (_t162 and _t162 == _t162)) else "null")])
 	if ((v_1 is Array or v_1 is Dictionary or (v_1 and v_1 == v_1)) and J.eq(J.typeof_(v_1), "object")):
-		J.sk(VIEW, "size", L_GameData.clamp_((J.n((v_1.get("size") if v_1 is Dictionary else J.g(v_1, "size"))) if J.t(J.n((v_1.get("size") if v_1 is Dictionary else J.g(v_1, "size")))) else 0.0), (-1.0), 3.0))
-		J.sk(VIEW, "calm", (not not J.t((v_1.get("calm") if v_1 is Dictionary else J.g(v_1, "calm")))))
-		J.sk(VIEW, "hc", (not not J.t((v_1.get("hc") if v_1 is Dictionary else J.g(v_1, "hc")))))
-		J.sk(VIEW, "nobg", (not not J.t((v_1.get("nobg") if v_1 is Dictionary else J.g(v_1, "nobg")))))
-		J.sk(VIEW, "notitle", (not not J.t((v_1.get("notitle") if v_1 is Dictionary else J.g(v_1, "notitle")))))
-		J.sk(VIEW, "bag", ((v_1.get("bag") if v_1 is Dictionary else J.g(v_1, "bag")) if J.mc_includes(["all", "weapon", "armor", "relic"], (v_1.get("bag") if v_1 is Dictionary else J.g(v_1, "bag"))) else "all"))
-		J.sk(VIEW, "tmap", ("list" if J.eq((v_1.get("tmap") if v_1 is Dictionary else J.g(v_1, "tmap")), "list") else "plan"))
-		J.sk(VIEW, "lang", ((v_1.get("lang") if v_1 is Dictionary else J.g(v_1, "lang")) if J.t(J.gi(LANGS, (v_1.get("lang") if v_1 is Dictionary else J.g(v_1, "lang")))) else "en"))
-		J.sk(VIEW, "fx", ((v_1.get("fx") if v_1 is Dictionary else J.g(v_1, "fx")) if J.t(J.gi(FX_MODES, (v_1.get("fx") if v_1 is Dictionary else J.g(v_1, "fx")))) else "auto"))
-		J.sk(VIEW, "army", ("compact" if J.eq((v_1.get("army") if v_1 is Dictionary else J.g(v_1, "army")), "compact") else "grid"))
-		J.sk(VIEW, "dawn", ((v_1.get("dawn") if v_1 is Dictionary else J.g(v_1, "dawn")) if (J.eq((v_1.get("dawn") if v_1 is Dictionary else J.g(v_1, "dawn")), "btn") or J.eq((v_1.get("dawn") if v_1 is Dictionary else J.g(v_1, "dawn")), "off")) else "open"))
+		if VIEW is Dictionary: VIEW["size"] = L_GameData.clamp_((J.n((v_1.get("size") if v_1 is Dictionary else J.g(v_1, "size"))) if J.t(J.n((v_1.get("size") if v_1 is Dictionary else J.g(v_1, "size")))) else 0.0), (-1.0), 3.0)
+		else: J.sk(VIEW, "size", L_GameData.clamp_((J.n((v_1.get("size") if v_1 is Dictionary else J.g(v_1, "size"))) if J.t(J.n((v_1.get("size") if v_1 is Dictionary else J.g(v_1, "size")))) else 0.0), (-1.0), 3.0))
+		if VIEW is Dictionary: VIEW["calm"] = (not not J.t((v_1.get("calm") if v_1 is Dictionary else J.g(v_1, "calm"))))
+		else: J.sk(VIEW, "calm", (not not J.t((v_1.get("calm") if v_1 is Dictionary else J.g(v_1, "calm")))))
+		if VIEW is Dictionary: VIEW["hc"] = (not not J.t((v_1.get("hc") if v_1 is Dictionary else J.g(v_1, "hc"))))
+		else: J.sk(VIEW, "hc", (not not J.t((v_1.get("hc") if v_1 is Dictionary else J.g(v_1, "hc")))))
+		if VIEW is Dictionary: VIEW["nobg"] = (not not J.t((v_1.get("nobg") if v_1 is Dictionary else J.g(v_1, "nobg"))))
+		else: J.sk(VIEW, "nobg", (not not J.t((v_1.get("nobg") if v_1 is Dictionary else J.g(v_1, "nobg")))))
+		if VIEW is Dictionary: VIEW["notitle"] = (not not J.t((v_1.get("notitle") if v_1 is Dictionary else J.g(v_1, "notitle"))))
+		else: J.sk(VIEW, "notitle", (not not J.t((v_1.get("notitle") if v_1 is Dictionary else J.g(v_1, "notitle")))))
+		if VIEW is Dictionary: VIEW["bag"] = ((v_1.get("bag") if v_1 is Dictionary else J.g(v_1, "bag")) if J.mc_includes(["all", "weapon", "armor", "relic"], (v_1.get("bag") if v_1 is Dictionary else J.g(v_1, "bag"))) else "all")
+		else: J.sk(VIEW, "bag", ((v_1.get("bag") if v_1 is Dictionary else J.g(v_1, "bag")) if J.mc_includes(["all", "weapon", "armor", "relic"], (v_1.get("bag") if v_1 is Dictionary else J.g(v_1, "bag"))) else "all"))
+		if VIEW is Dictionary: VIEW["tmap"] = ("list" if J.eq((v_1.get("tmap") if v_1 is Dictionary else J.g(v_1, "tmap")), "list") else "plan")
+		else: J.sk(VIEW, "tmap", ("list" if J.eq((v_1.get("tmap") if v_1 is Dictionary else J.g(v_1, "tmap")), "list") else "plan"))
+		if VIEW is Dictionary: VIEW["lang"] = ((v_1.get("lang") if v_1 is Dictionary else J.g(v_1, "lang")) if J.t(J.gi(LANGS, (v_1.get("lang") if v_1 is Dictionary else J.g(v_1, "lang")))) else "en")
+		else: J.sk(VIEW, "lang", ((v_1.get("lang") if v_1 is Dictionary else J.g(v_1, "lang")) if J.t(J.gi(LANGS, (v_1.get("lang") if v_1 is Dictionary else J.g(v_1, "lang")))) else "en"))
+		if VIEW is Dictionary: VIEW["fx"] = ((v_1.get("fx") if v_1 is Dictionary else J.g(v_1, "fx")) if J.t(J.gi(FX_MODES, (v_1.get("fx") if v_1 is Dictionary else J.g(v_1, "fx")))) else "auto")
+		else: J.sk(VIEW, "fx", ((v_1.get("fx") if v_1 is Dictionary else J.g(v_1, "fx")) if J.t(J.gi(FX_MODES, (v_1.get("fx") if v_1 is Dictionary else J.g(v_1, "fx")))) else "auto"))
+		if VIEW is Dictionary: VIEW["army"] = ("compact" if J.eq((v_1.get("army") if v_1 is Dictionary else J.g(v_1, "army")), "compact") else "grid")
+		else: J.sk(VIEW, "army", ("compact" if J.eq((v_1.get("army") if v_1 is Dictionary else J.g(v_1, "army")), "compact") else "grid"))
+		if VIEW is Dictionary: VIEW["dawn"] = ((v_1.get("dawn") if v_1 is Dictionary else J.g(v_1, "dawn")) if (J.eq((v_1.get("dawn") if v_1 is Dictionary else J.g(v_1, "dawn")), "btn") or J.eq((v_1.get("dawn") if v_1 is Dictionary else J.g(v_1, "dawn")), "off")) else "open")
+		else: J.sk(VIEW, "dawn", ((v_1.get("dawn") if v_1 is Dictionary else J.g(v_1, "dawn")) if (J.eq((v_1.get("dawn") if v_1 is Dictionary else J.g(v_1, "dawn")), "btn") or J.eq((v_1.get("dawn") if v_1 is Dictionary else J.g(v_1, "dawn")), "off")) else "open"))
 		if (J.t((v_1.get("fold") if v_1 is Dictionary else J.g(v_1, "fold"))) and J.eq(J.typeof_((v_1.get("fold") if v_1 is Dictionary else J.g(v_1, "fold"))), "object")):
 			for k_7 in J.iter(["equip", "quest", "bounty", "goal"]):
 				if J.t(J.gi((v_1.get("fold") if v_1 is Dictionary else J.g(v_1, "fold")), k_7)):
@@ -1166,9 +1180,11 @@ static func _top():
 			pass
 		pass
 	else:
-		J.sk(VIEW, "calm", (not not (J.t(J.g(J.builtin("window"), "matchMedia")) and J.t(J.g(J.fcall(J.get_global("matchMedia"), ["(prefers-reduced-motion: reduce)"]), "matches")))))
+		if VIEW is Dictionary: VIEW["calm"] = (not not (J.t(J.g(J.builtin("window"), "matchMedia")) and J.t(J.g(J.fcall(J.get_global("matchMedia"), ["(prefers-reduced-motion: reduce)"]), "matches"))))
+		else: J.sk(VIEW, "calm", (not not (J.t(J.g(J.builtin("window"), "matchMedia")) and J.t(J.g(J.fcall(J.get_global("matchMedia"), ["(prefers-reduced-motion: reduce)"]), "matches")))))
 		if J.le(J.g(J.builtin("window"), "innerWidth"), 540.0):
-			J.sk(VIEW, "fold", {"equip": true, "bounty": true})
+			if VIEW is Dictionary: VIEW["fold"] = {"equip": true, "bounty": true}
+			else: J.sk(VIEW, "fold", {"equip": true, "bounty": true})
 			pass
 		pass
 	FOLD_NAME = {"equip": "Equipment", "quest": "Daily quest", "bounty": "Bounty board", "goal": "What next"}
@@ -1179,7 +1195,8 @@ static func sfxCtx():
 		if not (C is Array or C is Dictionary or (C and C == C)):
 			return null
 			pass
-		J.sk(SFX, "ctx", J.new_call(C, []))
+		if SFX is Dictionary: SFX["ctx"] = J.new_call(C, [])
+		else: J.sk(SFX, "ctx", J.new_call(C, []))
 		pass
 	if J.eq(J.g((SFX.get("ctx") if SFX is Dictionary else J.g(SFX, "ctx")), "state"), "suspended"):
 		J.mcall((SFX.get("ctx") if SFX is Dictionary else J.g(SFX, "ctx")), "resume", [])
@@ -1190,7 +1207,8 @@ static func tone(c = null, f0 = null, f1 = null, dur = null, type = null, vol = 
 	var t = J.add((c.get("currentTime") if c is Dictionary else J.g(c, "currentTime")), (delay if (delay is Array or delay is Dictionary or (delay and delay == delay)) else 0.0))
 	var o = J.mcall(c, "createOscillator", [])
 	var g = J.mcall(c, "createGain", [])
-	J.sk(o, "type", (type if (type is Array or type is Dictionary or (type and type == type)) else "sine"))
+	if o is Dictionary: o["type"] = (type if (type is Array or type is Dictionary or (type and type == type)) else "sine")
+	else: J.sk(o, "type", (type if (type is Array or type is Dictionary or (type and type == type)) else "sine"))
 	J.mcall((o.get("frequency") if o is Dictionary else J.g(o, "frequency")), "setValueAtTime", [f0, t])
 	if (f1 is Array or f1 is Dictionary or (f1 and f1 == f1)):
 		J.mcall((o.get("frequency") if o is Dictionary else J.g(o, "frequency")), "exponentialRampToValueAtTime", [f1, J.add(t, dur)])
@@ -1221,8 +1239,10 @@ static func noise(c = null, dur = null, vol = null, freq = null, delay = null):
 	var s = J.mcall(c, "createBufferSource", [])
 	var f = J.mcall(c, "createBiquadFilter", [])
 	var g = J.mcall(c, "createGain", [])
-	J.sk(s, "buffer", b)
-	J.sk(f, "type", "lowpass")
+	if s is Dictionary: s["buffer"] = b
+	else: J.sk(s, "buffer", b)
+	if f is Dictionary: f["type"] = "lowpass"
+	else: J.sk(f, "type", "lowpass")
 	J.sk((f.get("frequency") if f is Dictionary else J.g(f, "frequency")), "value", (freq if (freq is Array or freq is Dictionary or (freq and freq == freq)) else 1200.0))
 	J.sk((g.get("gain") if g is Dictionary else J.g(g, "gain")), "value", (vol if (vol is Array or vol is Dictionary or (vol and vol == vol)) else 0.2))
 	J.mcall(J.mcall(J.mcall(s, "connect", [f]), "connect", [g]), "connect", [(c.get("destination") if c is Dictionary else J.g(c, "destination"))])
@@ -1381,7 +1401,7 @@ static func strHash(s = null):
 			i = J.n(i) + 1.0
 			pass
 		_first1 = false
-		if not (J.lt(i, J.length_(s))):
+		if not (J.lt(i, (float(s.size()) if s is Array else J.length_(s)))):
 			break
 		h = J.m_imul(J.bxor(h, J.mc_charCodeAt(s, i)), 16777619.0)
 		pass
@@ -1431,8 +1451,8 @@ static func themeOf(sc = null):
 	var P_ = null
 	if J.mc_startsWith(sc, "boss:"):
 		var _d1 = J.mc_split(J.mc_slice(sc, 5.0), "|")
-		var n = J.gi(_d1, 0.0)
-		var ph = J.gi(_d1, 1.0)
+		var n = (_d1[0] if _d1 is Array and _d1.size() > 0 else J.gi(_d1, 0.0))
+		var ph = (_d1[1] if _d1 is Array and _d1.size() > 1 else J.gi(_d1, 1.0))
 		var _f2 = func(D_ = null):
 			return J.eq(J.gi((D_.get("boss") if D_ is Dictionary else J.g(D_, "boss")), 0.0), n)
 		var gi = J.mc_findIndex(L_GameData.DUNGEONS, _f2)
@@ -1441,12 +1461,13 @@ static func themeOf(sc = null):
 		var t = J.gi(BOSS_THEME, n)
 		P_ = J.call_static("Object", "assign", [{}, G_, {"boss": n, "dens": J.add((G_.get("dens") if G_ is Dictionary else J.g(G_, "dens")), 0.12), "vol": 0.06, "cut": J.add((G_.get("cut") if G_ is Dictionary else J.g(G_, "cut")), 140.0), "drum": J.m_min_v([1.0, J.add((G_.get("drum") if G_ is Dictionary else J.g(G_, "drum")), 0.2)]), "bpm": J.m_round((J.n((G_.get("bpm") if G_ is Dictionary else J.g(G_, "bpm"))) * 1.15)), "rest": 0.0}])
 		if (t is Array or t is Dictionary or (t and t == t)):
-			J.call_static("Object", "assign", [P_, {"root": J.gi(t, 0.0), "mode": J.gi(t, 1.0), "bpm": J.gi(t, 2.0), "drum": J.gi(t, 4.0), "noise": ("hiss" if J.gt(J.gi(t, 5.0), 0.04) else (P_.get("noise") if P_ is Dictionary else J.g(P_, "noise"))), "lead": ((G_.get("lead") if G_ is Dictionary else J.g(G_, "lead")) if J.ge(gi, 0.0) else (J.gi(BOSS_LEAD, J.gi(t, 3.0)) if J.t(J.gi(BOSS_LEAD, J.gi(t, 3.0))) else "lead"))}])
+			J.call_static("Object", "assign", [P_, {"root": (t[0] if t is Array and t.size() > 0 else J.gi(t, 0.0)), "mode": (t[1] if t is Array and t.size() > 1 else J.gi(t, 1.0)), "bpm": (t[2] if t is Array and t.size() > 2 else J.gi(t, 2.0)), "drum": (t[4] if t is Array and t.size() > 4 else J.gi(t, 4.0)), "noise": ("hiss" if J.gt((t[5] if t is Array and t.size() > 5 else J.gi(t, 5.0)), 0.04) else (P_.get("noise") if P_ is Dictionary else J.g(P_, "noise"))), "lead": ((G_.get("lead") if G_ is Dictionary else J.g(G_, "lead")) if J.ge(gi, 0.0) else (J.gi(BOSS_LEAD, (t[3] if t is Array and t.size() > 3 else J.gi(t, 3.0))) if J.t(J.gi(BOSS_LEAD, (t[3] if t is Array and t.size() > 3 else J.gi(t, 3.0)))) else "lead"))}])
 			pass
 		if J.lt(gi, 0.0):
 			var _f4 = func(i = null):
 				return J.mod(J.ushr(strHash(n), (J.n(i) * 3.0)), 7.0)
-			J.sk(P_, "motif", J.mc_slice(J.mc_map([0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0], _f4), 0.0, (4.0 + J.mod(strHash(n), 3.0))))
+			if P_ is Dictionary: P_["motif"] = J.mc_slice(J.mc_map([0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0], _f4), 0.0, (4.0 + J.mod(strHash(n), 3.0)))
+			else: J.sk(P_, "motif", J.mc_slice(J.mc_map([0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0], _f4), 0.0, (4.0 + J.mod(strHash(n), 3.0))))
 			pass
 		if (ph is String and ph == "2"):
 			J.call_static("Object", "assign", [P_, {"bpm": J.m_round((J.n((P_.get("bpm") if P_ is Dictionary else J.g(P_, "bpm"))) * 1.25)), "root": (J.n((P_.get("root") if P_ is Dictionary else J.g(P_, "root"))) * J.m_pow(2.0, J.div(2.0, 12.0))), "drum": J.m_min_v([1.0, J.add((P_.get("drum") if P_ is Dictionary else J.g(P_, "drum")), 0.25)]), "dens": J.m_min_v([0.8, J.add((P_.get("dens") if P_ is Dictionary else J.g(P_, "dens")), 0.1)]), "phase": 2.0}])
@@ -1469,8 +1490,10 @@ static func musicVol():
 static func stopMusic():
 	var n = (MUSIC.get("nodes") if MUSIC is Dictionary else J.g(MUSIC, "nodes"))
 	var c = (SFX.get("ctx") if SFX is Dictionary else J.g(SFX, "ctx"))
-	J.sk(MUSIC, "nodes", null)
-	J.sk(MUSIC, "scene", null)
+	if MUSIC is Dictionary: MUSIC["nodes"] = null
+	else: J.sk(MUSIC, "nodes", null)
+	if MUSIC is Dictionary: MUSIC["scene"] = null
+	else: J.sk(MUSIC, "scene", null)
 	if not (n is Array or n is Dictionary or (n and n == n)):
 		return null
 		pass
@@ -1498,7 +1521,8 @@ static func musicGraph(c = null, P_ = null):
 	J.mcall((g.get("gain") if g is Dictionary else J.g(g, "gain")), "setValueAtTime", [0.0001, t])
 	J.mcall((g.get("gain") if g is Dictionary else J.g(g, "gain")), "linearRampToValueAtTime", [(J.n((P_.get("vol") if P_ is Dictionary else J.g(P_, "vol"))) * J.n(musicVol())), J.add(t, 1.5)])
 	J.mcall(g, "connect", [(c.get("destination") if c is Dictionary else J.g(c, "destination"))])
-	J.sk(lp, "type", "lowpass")
+	if lp is Dictionary: lp["type"] = "lowpass"
+	else: J.sk(lp, "type", "lowpass")
 	J.sk((lp.get("frequency") if lp is Dictionary else J.g(lp, "frequency")), "value", (P_.get("cut") if P_ is Dictionary else J.g(P_, "cut")))
 	J.sk((lp.get("Q") if lp is Dictionary else J.g(lp, "Q")), "value", 2.5)
 	J.sk((lfo.get("frequency") if lfo is Dictionary else J.g(lfo, "frequency")), "value", 0.06)
@@ -1511,7 +1535,7 @@ static func musicGraph(c = null, P_ = null):
 		return (J.n((P_.get("root") if P_ is Dictionary else J.g(P_, "root"))) * J.m_pow(2.0, J.div(J.n(n), 12.0)))
 	var st = _f1
 	var _f2 = func(d = null):
-		var L_ = J.length_(M)
+		var L_ = (float(M.size()) if M is Array else J.length_(M))
 		var o = J.m_floor(J.div(J.n(d), J.n(L_)))
 		return J.add(J.gi(M, J.mod(J.add(J.mod(d, L_), L_), L_)), (12.0 * J.n(o)))
 	var deg = _f2
@@ -1521,10 +1545,11 @@ static func musicGraph(c = null, P_ = null):
 		J.sk((padG.get("gain") if padG is Dictionary else J.g(padG, "gain")), "value", 0.5)
 		J.mcall(padG, "connect", [lp])
 		var _f3 = func(n_1 = null, i = null):
-			var nn = (J.gi(M, 2.0) if (n_1 is float and n_1 == 3.0) else n_1)
+			var nn = ((M[2] if M is Array and M.size() > 2 else J.gi(M, 2.0)) if (n_1 is float and n_1 == 3.0) else n_1)
 			for det in J.iter([(-6.0), 5.0]):
 				var o_1 = J.mcall(c, "createOscillator", [])
-				J.sk(o_1, "type", J.gi((PD.get("w") if PD is Dictionary else J.g(PD, "w")), J.mod(i, J.length_((PD.get("w") if PD is Dictionary else J.g(PD, "w"))))))
+				if o_1 is Dictionary: o_1["type"] = J.gi((PD.get("w") if PD is Dictionary else J.g(PD, "w")), J.mod(i, J.length_((PD.get("w") if PD is Dictionary else J.g(PD, "w")))))
+				else: J.sk(o_1, "type", J.gi((PD.get("w") if PD is Dictionary else J.g(PD, "w")), J.mod(i, J.length_((PD.get("w") if PD is Dictionary else J.g(PD, "w"))))))
 				J.sk((o_1.get("frequency") if o_1 is Dictionary else J.g(o_1, "frequency")), "value", J.fcall(st, [nn]))
 				J.sk((o_1.get("detune") if o_1 is Dictionary else J.g(o_1, "detune")), "value", det)
 				J.mcall(o_1, "connect", [padG])
@@ -1561,16 +1586,19 @@ static func musicGraph(c = null, P_ = null):
 		var ng = J.mcall(c, "createGain", [])
 		var _t5 = J.gi({"water": ["lowpass", 380.0, 0.05], "crackle": ["bandpass", 2600.0, 0.02], "hiss": ["highpass", 3200.0, 0.012], "scratch": ["bandpass", 1300.0, 0.018]}, (P_.get("noise") if P_ is Dictionary else J.g(P_, "noise")))
 		var NZ = (_t5 if (_t5 is Array or _t5 is Dictionary or (_t5 and _t5 == _t5)) else ["bandpass", 180.0, 0.03])
-		J.sk(ns, "buffer", b)
-		J.sk(ns, "loop", true)
-		J.sk(f, "type", J.gi(NZ, 0.0))
-		J.sk((f.get("frequency") if f is Dictionary else J.g(f, "frequency")), "value", J.gi(NZ, 1.0))
-		J.sk((ng.get("gain") if ng is Dictionary else J.g(ng, "gain")), "value", (J.n(J.gi(NZ, 2.0)) * 8.0))
+		if ns is Dictionary: ns["buffer"] = b
+		else: J.sk(ns, "buffer", b)
+		if ns is Dictionary: ns["loop"] = true
+		else: J.sk(ns, "loop", true)
+		if f is Dictionary: f["type"] = (NZ[0] if NZ is Array and NZ.size() > 0 else J.gi(NZ, 0.0))
+		else: J.sk(f, "type", (NZ[0] if NZ is Array and NZ.size() > 0 else J.gi(NZ, 0.0)))
+		J.sk((f.get("frequency") if f is Dictionary else J.g(f, "frequency")), "value", (NZ[1] if NZ is Array and NZ.size() > 1 else J.gi(NZ, 1.0)))
+		J.sk((ng.get("gain") if ng is Dictionary else J.g(ng, "gain")), "value", (J.n((NZ[2] if NZ is Array and NZ.size() > 2 else J.gi(NZ, 2.0))) * 8.0))
 		if J.eq((P_.get("noise") if P_ is Dictionary else J.g(P_, "noise")), "water"):
 			var wl = J.mcall(c, "createOscillator", [])
 			var wg = J.mcall(c, "createGain", [])
 			J.sk((wl.get("frequency") if wl is Dictionary else J.g(wl, "frequency")), "value", 0.13)
-			J.sk((wg.get("gain") if wg is Dictionary else J.g(wg, "gain")), "value", (J.n(J.gi(NZ, 2.0)) * 5.0))
+			J.sk((wg.get("gain") if wg is Dictionary else J.g(wg, "gain")), "value", (J.n((NZ[2] if NZ is Array and NZ.size() > 2 else J.gi(NZ, 2.0))) * 5.0))
 			J.mcall(J.mcall(wl, "connect", [wg]), "connect", [(ng.get("gain") if ng is Dictionary else J.g(ng, "gain"))])
 			J.mcall(wl, "start", [t])
 			J.mc_push(src, wl)
@@ -1585,7 +1613,8 @@ static func musicGraph(c = null, P_ = null):
 	var mel = J.mcall(c, "createGain", [])
 	J.sk((dl.get("delayTime") if dl is Dictionary else J.g(dl, "delayTime")), "value", (J.div(60.0, J.n((P_.get("bpm") if P_ is Dictionary else J.g(P_, "bpm")))) * 0.75))
 	J.sk((fb.get("gain") if fb is Dictionary else J.g(fb, "gain")), "value", ((P_.get("echo") if P_ is Dictionary else J.g(P_, "echo")) if J.t((P_.get("echo") if P_ is Dictionary else J.g(P_, "echo"))) else 0.36))
-	J.sk(dlp, "type", "lowpass")
+	if dlp is Dictionary: dlp["type"] = "lowpass"
+	else: J.sk(dlp, "type", "lowpass")
 	J.sk((dlp.get("frequency") if dlp is Dictionary else J.g(dlp, "frequency")), "value", 1800.0)
 	J.sk((mel.get("gain") if mel is Dictionary else J.g(mel, "gain")), "value", 1.0)
 	J.mcall(mel, "connect", [g])
@@ -1605,7 +1634,8 @@ static func musicNote(c = null, n = null, at = null, d = null):
 	var out = (J.mcall(c, "createBiquadFilter", []) if J.t((V.get("cut") if V is Dictionary else J.g(V, "cut"))) else null)
 	var peak = (0.06 if (J.eq((V.get("wave") if V is Dictionary else J.g(V, "wave")), "sawtooth") or J.eq((V.get("wave") if V is Dictionary else J.g(V, "wave")), "square")) else 0.13)
 	if (out is Array or out is Dictionary or (out and out == out)):
-		J.sk(out, "type", "lowpass")
+		if out is Dictionary: out["type"] = "lowpass"
+		else: J.sk(out, "type", "lowpass")
 		J.sk((out.get("frequency") if out is Dictionary else J.g(out, "frequency")), "value", (V.get("cut") if V is Dictionary else J.g(V, "cut")))
 		J.mcall(out, "connect", [(n.get("mel") if n is Dictionary else J.g(n, "mel"))])
 		pass
@@ -1615,7 +1645,8 @@ static func musicNote(c = null, n = null, at = null, d = null):
 	J.mcall(e, "connect", [(out if (out is Array or out is Dictionary or (out and out == out)) else (n.get("mel") if n is Dictionary else J.g(n, "mel")))])
 	var _f1 = func(fr = null, det = null, amp = null):
 		var o = J.mcall(c, "createOscillator", [])
-		J.sk(o, "type", (V.get("wave") if V is Dictionary else J.g(V, "wave")))
+		if o is Dictionary: o["type"] = (V.get("wave") if V is Dictionary else J.g(V, "wave"))
+		else: J.sk(o, "type", (V.get("wave") if V is Dictionary else J.g(V, "wave")))
 		J.sk((o.get("frequency") if o is Dictionary else J.g(o, "frequency")), "value", fr)
 		if (det is Array or det is Dictionary or (det and det == det)):
 			J.sk((o.get("detune") if o is Dictionary else J.g(o, "detune")), "value", det)
@@ -1654,7 +1685,8 @@ static func musicPulse(c = null, n = null, at = null, acc = null):
 	var P_ = (n.get("P") if n is Dictionary else J.g(n, "P"))
 	var o = J.mcall(c, "createOscillator", [])
 	var e = J.mcall(c, "createGain", [])
-	J.sk(o, "type", "sine")
+	if o is Dictionary: o["type"] = "sine"
+	else: J.sk(o, "type", "sine")
 	J.mcall((o.get("frequency") if o is Dictionary else J.g(o, "frequency")), "setValueAtTime", [(78.0 if (acc is Array or acc is Dictionary or (acc and acc == acc)) else 66.0), at])
 	J.mcall((o.get("frequency") if o is Dictionary else J.g(o, "frequency")), "exponentialRampToValueAtTime", [36.0, J.add(at, 0.25)])
 	J.mcall((e.get("gain") if e is Dictionary else J.g(e, "gain")), "setValueAtTime", [0.0001, at])
@@ -1669,16 +1701,18 @@ static func musicTick(c = null, n = null, now = null, ahead = null):
 	var beat = J.div(60.0, J.n((P_.get("bpm") if P_ is Dictionary else J.g(P_, "bpm"))))
 	var r = (n.get("rng") if n is Dictionary else J.g(n, "rng"))
 	var mo = ((P_.get("motif") if P_ is Dictionary else J.g(P_, "motif")) if J.t((P_.get("motif") if P_ is Dictionary else J.g(P_, "motif"))) else [0.0])
-	var L_ = J.length_(mo)
+	var L_ = (float(mo.size()) if mo is Array else J.length_(mo))
 	var phrase = J.m_max_v([16.0, (J.n(L_) * 4.0)])
 	if J.lt((n.get("next") if n is Dictionary else J.g(n, "next")), now):
-		J.sk(n, "next", J.add(now, 0.05))
+		if n is Dictionary: n["next"] = J.add(now, 0.05)
+		else: J.sk(n, "next", J.add(now, 0.05))
 		pass
 	while J.lt((n.get("next") if n is Dictionary else J.g(n, "next")), J.add(now, ahead)):
 		var s = J.mod((n.get("step") if n is Dictionary else J.g(n, "step")), phrase)
 		var half = J.eq(J.mod(s, 2.0), 0.0)
 		if ((s is float and s == 0.0) and J.t((P_.get("atonal") if P_ is Dictionary else J.g(P_, "atonal")))):
-			J.sk(n, "shift", (J.m_floor((J.n(J.fcall(r, [])) * 12.0)) - 6.0))
+			if n is Dictionary: n["shift"] = (J.m_floor((J.n(J.fcall(r, [])) * 12.0)) - 6.0)
+			else: J.sk(n, "shift", (J.m_floor((J.n(J.fcall(r, [])) * 12.0)) - 6.0))
 			pass
 		if ((half is Array or half is Dictionary or (half and half == half)) and J.t((P_.get("lead") if P_ is Dictionary else J.g(P_, "lead")))):
 			var i = J.div(J.n(s), 2.0)
@@ -1692,7 +1726,8 @@ static func musicTick(c = null, n = null, now = null, ahead = null):
 					pass
 				else:
 					if (J.lt(J.fcall(r, []), (P_.get("dens") if P_ is Dictionary else J.g(P_, "dens"))) and not (J.t((P_.get("rest") if P_ is Dictionary else J.g(P_, "rest"))) and J.lt(J.fcall(r, []), (P_.get("rest") if P_ is Dictionary else J.g(P_, "rest"))))):
-						J.sk(n, "wander", J.m_max_v([(-3.0), J.m_min_v([9.0, J.add((n.get("wander") if n is Dictionary else J.g(n, "wander")), J.gi([(-2.0), (-1.0), 1.0, 1.0, 2.0], J.m_floor((J.n(J.fcall(r, [])) * 5.0))))])]))
+						if n is Dictionary: n["wander"] = J.m_max_v([(-3.0), J.m_min_v([9.0, J.add((n.get("wander") if n is Dictionary else J.g(n, "wander")), J.gi([(-2.0), (-1.0), 1.0, 1.0, 2.0], J.m_floor((J.n(J.fcall(r, [])) * 5.0))))])])
+						else: J.sk(n, "wander", J.m_max_v([(-3.0), J.m_min_v([9.0, J.add((n.get("wander") if n is Dictionary else J.g(n, "wander")), J.gi([(-2.0), (-1.0), 1.0, 1.0, 2.0], J.m_floor((J.n(J.fcall(r, [])) * 5.0))))])]))
 						d = (n.get("wander") if n is Dictionary else J.g(n, "wander"))
 						pass
 			if (d != null):
@@ -1704,10 +1739,12 @@ static func musicTick(c = null, n = null, now = null, ahead = null):
 			pass
 		var _o1 = n
 		var _t2 = J.add((_o1.get("next") if _o1 is Dictionary else J.g(_o1, "next")), J.div(J.n(beat), 2.0))
-		J.sk(_o1, "next", _t2)
+		if _o1 is Dictionary: _o1["next"] = _t2
+		else: J.sk(_o1, "next", _t2)
 		var _o3 = n
 		var _t4 = J.n((_o3.get("step") if _o3 is Dictionary else J.g(_o3, "step")))
-		J.sk(_o3, "step", _t4 + 1.0)
+		if _o3 is Dictionary: _o3["step"] = _t4 + 1.0
+		else: J.sk(_o3, "step", _t4 + 1.0)
 		pass
 
 static func music():
@@ -1728,22 +1765,28 @@ static func music():
 		return null
 		pass
 	stopMusic()
-	J.sk(MUSIC, "scene", sc)
+	if MUSIC is Dictionary: MUSIC["scene"] = sc
+	else: J.sk(MUSIC, "scene", sc)
 	var n = musicGraph(c[0], themeOf(sc))
 	var _f1 = func():
 		if (not J.eq((MUSIC.get("nodes") if MUSIC is Dictionary else J.g(MUSIC, "nodes")), n)):
 			return null
 			pass
 		musicTick(c[0], n, J.g(c[0], "currentTime"), (1.5 if J.t(J.g(J.builtin("document"), "hidden")) else 0.35))
-	J.sk(n, "timer", J.fcall(J.get_global("setInterval"), [_f1, 120.0]))
-	J.sk(MUSIC, "nodes", n)
+	if n is Dictionary: n["timer"] = J.fcall(J.get_global("setInterval"), [_f1, 120.0])
+	else: J.sk(n, "timer", J.fcall(J.get_global("setInterval"), [_f1, 120.0]))
+	if MUSIC is Dictionary: MUSIC["nodes"] = n
+	else: J.sk(MUSIC, "nodes", n)
 
 static func musicSetVol(v = null):
-	J.sk(MUSIC, "vol", J.m_max_v([0.0, J.m_min_v([1.0, J.div(J.m_round((J.n(v) * 10.0)), 10.0)])]))
+	if MUSIC is Dictionary: MUSIC["vol"] = J.m_max_v([0.0, J.m_min_v([1.0, J.div(J.m_round((J.n(v) * 10.0)), 10.0)])])
+	else: J.sk(MUSIC, "vol", J.m_max_v([0.0, J.m_min_v([1.0, J.div(J.m_round((J.n(v) * 10.0)), 10.0)])]))
 	J.call_static("localStorage", "setItem", ["lotd-music-vol", J.s((MUSIC.get("vol") if MUSIC is Dictionary else J.g(MUSIC, "vol")))])
 	if (J.gt((MUSIC.get("vol") if MUSIC is Dictionary else J.g(MUSIC, "vol")), 0.0) and not J.t((MUSIC.get("on") if MUSIC is Dictionary else J.g(MUSIC, "on")))):
-		J.sk(MUSIC, "on", true)
-		J.sk(MUSIC, "armed", true)
+		if MUSIC is Dictionary: MUSIC["on"] = true
+		else: J.sk(MUSIC, "on", true)
+		if MUSIC is Dictionary: MUSIC["armed"] = true
+		else: J.sk(MUSIC, "armed", true)
 		J.call_static("localStorage", "setItem", ["lotd-music", "on"])
 		pass
 	var n = (MUSIC.get("nodes") if MUSIC is Dictionary else J.g(MUSIC, "nodes"))
@@ -1766,9 +1809,10 @@ static func bossBg():
 	if not (L_ is Array or L_ is Dictionary or (L_ and L_ == L_)):
 		return null
 		pass
-	J.sk(el, "className", ("bb-" + J.s(J.gi(L_, 2.0))))
-	J.mcall((el.get("style") if el is Dictionary else J.g(el, "style")), "setProperty", ["--bb1", J.gi(L_, 0.0)])
-	J.mcall((el.get("style") if el is Dictionary else J.g(el, "style")), "setProperty", ["--bb2", J.gi(L_, 1.0)])
+	if el is Dictionary: el["className"] = ("bb-" + J.s((L_[2] if L_ is Array and L_.size() > 2 else J.gi(L_, 2.0))))
+	else: J.sk(el, "className", ("bb-" + J.s((L_[2] if L_ is Array and L_.size() > 2 else J.gi(L_, 2.0)))))
+	J.mcall((el.get("style") if el is Dictionary else J.g(el, "style")), "setProperty", ["--bb1", (L_[0] if L_ is Array and L_.size() > 0 else J.gi(L_, 0.0))])
+	J.mcall((el.get("style") if el is Dictionary else J.g(el, "style")), "setProperty", ["--bb2", (L_[1] if L_ is Array and L_.size() > 1 else J.gi(L_, 1.0))])
 
 static func scRand(seed_ = null):
 	var a = [null]
@@ -2083,8 +2127,8 @@ static func scTorch(x = null, y = null, k = null, c = null):
 
 static func arFrame(name = null, r = null, motif = null, motes = null):
 	var L_ = (J.gi(BOSS_LOOK, name) if J.t(J.gi(BOSS_LOOK, name)) else ["#1a1714", "#8a7a5a"])
-	var c1 = J.gi(L_, 0.0)
-	var c2 = J.gi(L_, 1.0)
+	var c1 = (L_[0] if L_ is Array and L_.size() > 0 else J.gi(L_, 0.0))
+	var c2 = (L_[1] if L_ is Array and L_.size() > 1 else J.gi(L_, 1.0))
 	var _f1 = func(_u = null, i = null):
 		var th = (PI * (0.06 + (J.n(i) * 0.11)))
 		var len_ = (260.0 + (J.n(J.fcall(r, [])) * 260.0))
@@ -2111,7 +2155,7 @@ static func arFrame(name = null, r = null, motif = null, motes = null):
 		var y_1 = (790.0 + (J.n(J.fcall(r, [])) * 100.0))
 		var w = (6.0 + (J.n(J.fcall(r, [])) * 16.0))
 		return (((((((((((("<path d=\"M" + J.mc_toFixed(x_1, 0.0)) + " ") + J.mc_toFixed(y_1, 0.0)) + "l") + J.mc_toFixed(w, 0.0)) + " -") + J.mc_toFixed((J.n(w) * 0.6), 0.0)) + "l") + J.mc_toFixed((J.n(w) * 0.8), 0.0)) + " ") + J.mc_toFixed((J.n(w) * 0.6), 0.0)) + "Z\"/>")
-	return (((((((((((((((((((((((((((((((((("<defs><radialGradient id=\"arG\" cx=\"50%\" cy=\"44%\" r=\"72%\"><stop offset=\"0\" stop-color=\"" + J.s(c2)) + "\" stop-opacity=\".55\"/><stop offset=\".38\" stop-color=\"") + J.s(c1)) + "\"/><stop offset=\"1\" stop-color=\"#030202\"/></radialGradient>") + "<linearGradient id=\"arF\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"") + J.s(c1)) + "\"/><stop offset=\"1\" stop-color=\"#030202\"/></linearGradient>") + "<linearGradient id=\"arS\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"") + J.s(c2)) + "\" stop-opacity=\".22\"/><stop offset=\"1\" stop-color=\"") + J.s(c2)) + "\" stop-opacity=\"0\"/></linearGradient></defs>") + "<rect width=\"1600\" height=\"900\" fill=\"url(#arG)\"/>") + J.s(scGlow(800.0, 400.0, 260.0, c2, 0.22))) + J.s(J.fcall(motif, [c1, c2]))) + "<path d=\"M0 760Q800 720 1600 760V900H0Z\" fill=\"url(#arF)\"/><path d=\"M0 760Q800 720 1600 760\" stroke=\"") + J.s(c2)) + "\" stroke-opacity=\".22\" stroke-width=\"2\" fill=\"none\"/>") + "<ellipse cx=\"800\" cy=\"770\" rx=\"420\" ry=\"40\" fill=\"") + J.s(c2)) + "\" opacity=\".1\" filter=\"url(#scB)\"/><ellipse cx=\"800\" cy=\"830\" rx=\"90\" ry=\"70\" fill=\"") + J.s(c2)) + "\" opacity=\".1\" filter=\"url(#scB)\"/>") + "<g stroke=\"#000\" stroke-opacity=\".55\" stroke-width=\"2.2\" fill=\"none\">") + J.mc_join(J.call_static("Array", "from", [{"length": 9.0}, _f1]), "")) + "</g>") + "<g fill=\"#050403\">") + J.mc_join(J.call_static("Array", "from", [{"length": 16.0}, _f3]), "")) + "</g>") + J.s(scSmoke(180.0, 800.0, 320.0))) + J.s(scSmoke(1420.0, 800.0, 300.0))) + J.s(scSmoke(260.0, 820.0, 240.0))) + J.s(scMotes(r, ((J.gi(motes, 0.0) if (motes is Array or motes is Dictionary or (motes and motes == motes)) else motes) if J.t((J.gi(motes, 0.0) if (motes is Array or motes is Dictionary or (motes and motes == motes)) else motes)) else 28.0), ((J.gi(motes, 1.0) if (motes is Array or motes is Dictionary or (motes and motes == motes)) else motes) if J.t((J.gi(motes, 1.0) if (motes is Array or motes is Dictionary or (motes and motes == motes)) else motes)) else c2), 120.0, 880.0, ((J.gi(motes, 2.0) if (motes is Array or motes is Dictionary or (motes and motes == motes)) else motes) if J.t((J.gi(motes, 2.0) if (motes is Array or motes is Dictionary or (motes and motes == motes)) else motes)) else "sc-mote")))) + J.s(scFog(770.0, 0.12, c2, 1000.0)))
+	return (((((((((((((((((((((((((((((((((("<defs><radialGradient id=\"arG\" cx=\"50%\" cy=\"44%\" r=\"72%\"><stop offset=\"0\" stop-color=\"" + J.s(c2)) + "\" stop-opacity=\".55\"/><stop offset=\".38\" stop-color=\"") + J.s(c1)) + "\"/><stop offset=\"1\" stop-color=\"#030202\"/></radialGradient>") + "<linearGradient id=\"arF\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"") + J.s(c1)) + "\"/><stop offset=\"1\" stop-color=\"#030202\"/></linearGradient>") + "<linearGradient id=\"arS\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"") + J.s(c2)) + "\" stop-opacity=\".22\"/><stop offset=\"1\" stop-color=\"") + J.s(c2)) + "\" stop-opacity=\"0\"/></linearGradient></defs>") + "<rect width=\"1600\" height=\"900\" fill=\"url(#arG)\"/>") + J.s(scGlow(800.0, 400.0, 260.0, c2, 0.22))) + J.s(J.fcall(motif, [c1, c2]))) + "<path d=\"M0 760Q800 720 1600 760V900H0Z\" fill=\"url(#arF)\"/><path d=\"M0 760Q800 720 1600 760\" stroke=\"") + J.s(c2)) + "\" stroke-opacity=\".22\" stroke-width=\"2\" fill=\"none\"/>") + "<ellipse cx=\"800\" cy=\"770\" rx=\"420\" ry=\"40\" fill=\"") + J.s(c2)) + "\" opacity=\".1\" filter=\"url(#scB)\"/><ellipse cx=\"800\" cy=\"830\" rx=\"90\" ry=\"70\" fill=\"") + J.s(c2)) + "\" opacity=\".1\" filter=\"url(#scB)\"/>") + "<g stroke=\"#000\" stroke-opacity=\".55\" stroke-width=\"2.2\" fill=\"none\">") + J.mc_join(J.call_static("Array", "from", [{"length": 9.0}, _f1]), "")) + "</g>") + "<g fill=\"#050403\">") + J.mc_join(J.call_static("Array", "from", [{"length": 16.0}, _f3]), "")) + "</g>") + J.s(scSmoke(180.0, 800.0, 320.0))) + J.s(scSmoke(1420.0, 800.0, 300.0))) + J.s(scSmoke(260.0, 820.0, 240.0))) + J.s(scMotes(r, (((motes[0] if motes is Array and motes.size() > 0 else J.gi(motes, 0.0)) if (motes is Array or motes is Dictionary or (motes and motes == motes)) else motes) if J.t(((motes[0] if motes is Array and motes.size() > 0 else J.gi(motes, 0.0)) if (motes is Array or motes is Dictionary or (motes and motes == motes)) else motes)) else 28.0), (((motes[1] if motes is Array and motes.size() > 1 else J.gi(motes, 1.0)) if (motes is Array or motes is Dictionary or (motes and motes == motes)) else motes) if J.t(((motes[1] if motes is Array and motes.size() > 1 else J.gi(motes, 1.0)) if (motes is Array or motes is Dictionary or (motes and motes == motes)) else motes)) else c2), 120.0, 880.0, (((motes[2] if motes is Array and motes.size() > 2 else J.gi(motes, 2.0)) if (motes is Array or motes is Dictionary or (motes and motes == motes)) else motes) if J.t(((motes[2] if motes is Array and motes.size() > 2 else J.gi(motes, 2.0)) if (motes is Array or motes is Dictionary or (motes and motes == motes)) else motes)) else "sc-mote")))) + J.s(scFog(770.0, 0.12, c2, 1000.0)))
 
 static func arRing(cx = null, cy = null, rr = null, c = null, w = null, o = null, cls = null):
 	return (((((((((((((("<circle" + (((" class=\"" + J.s(cls)) + "\"") if (cls is Array or cls is Dictionary or (cls and cls == cls)) else "")) + " cx=\"") + J.s(cx)) + "\" cy=\"") + J.s(cy)) + "\" r=\"") + J.s(rr)) + "\" fill=\"none\" stroke=\"") + J.s(c)) + "\" stroke-width=\"") + J.s((w if (w is Array or w is Dictionary or (w and w == w)) else 3.0))) + "\" opacity=\"") + J.s((0.5 if (o == null) else o))) + "\"/>")
@@ -2167,7 +2211,7 @@ static func scAtmos(k = null):
 	else:
 		_t3 = (J.gi(SC_TINT, k) if J.t(J.gi(SC_TINT, k)) else "#c8b890")
 	var tint = _t3
-	var r = scRand(((J.length_(k) * 31.0) + 7.0))
+	var r = scRand((((float(k.size()) if k is Array else J.length_(k)) * 31.0) + 7.0))
 	var o = ((((((("<defs><linearGradient id=\"atR\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"" + J.s(tint)) + "\" stop-opacity=\".16\"/><stop offset=\"1\" stop-color=\"") + J.s(tint)) + "\" stop-opacity=\"0\"/></linearGradient>") + "<linearGradient id=\"atG\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#050608\" stop-opacity=\".24\"/><stop offset=\".45\" stop-color=\"#000\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"") + J.s(tint)) + "\" stop-opacity=\".07\"/></linearGradient></defs>")
 	var i = 0.0
 	var _first6 = true
@@ -2197,7 +2241,7 @@ static func scAtmos(k = null):
 	return (((J.s(o) + "<circle class=\"sc-pulse\" cx=\"800\" cy=\"440\" r=\"320\" fill=\"") + J.s(tint)) + "\" opacity=\".07\" filter=\"url(#scB)\"/><rect width=\"1600\" height=\"900\" fill=\"url(#atG)\"/>")
 
 static func scNight(k = null):
-	var r = scRand(((J.length_(k) * 53.0) + 11.0))
+	var r = scRand((((float(k.size()) if k is Array else J.length_(k)) * 53.0) + 11.0))
 	return ((((("<rect width=\"1600\" height=\"900\" fill=\"#0a1430\" opacity=\".42\" style=\"mix-blend-mode:multiply\"/>" + J.s(scStars(r, 70.0, 360.0))) + J.s(scGlow(1240.0, 130.0, 150.0, "#c8d4ff", 0.18))) + "<circle cx=\"1240\" cy=\"130\" r=\"44\" fill=\"#dfe4f0\" opacity=\".7\"/><circle cx=\"1226\" cy=\"120\" r=\"9\" fill=\"#b8c0d4\" opacity=\".5\"/>") + J.s(scGlow(800.0, 700.0, 420.0, "#ffb060", 0.06))) + J.s(scMist("mN", 560.0, 340.0, "#4a5a8a", 0.1)))
 
 static func sceneKey():
@@ -2231,7 +2275,7 @@ static func scene():
 	var k = sceneKey()
 	var boss = J.mc_startsWith(k, "b:")
 	var _f1 = func():
-		return scCalm(scLift(J.mcall(ARENAS, J.key(J.mc_slice(k, 2.0)), [scRand(((J.length_(k) * 97.0) + J.mc_charCodeAt(k, 2.0)))]), 1.22))
+		return scCalm(scLift(J.mcall(ARENAS, J.key(J.mc_slice(k, 2.0)), [scRand((((float(k.size()) if k is Array else J.length_(k)) * 97.0) + J.mc_charCodeAt(k, 2.0)))]), 1.22))
 	var _f2 = func():
 		return scLift(J.mcall(BACKDROPS, J.key(k), []))
 	var build_ = (_f1 if (boss is Array or boss is Dictionary or (boss and boss == boss)) else _f2)
@@ -2242,7 +2286,8 @@ static func scene():
 	var ck = (((J.s(k) + ("|calm" if J.t((VIEW.get("calm") if VIEW is Dictionary else J.g(VIEW, "calm"))) else "")) + ("|night" if (night is Array or night is Dictionary or (night and night == night)) else "")) if (k is Array or k is Dictionary or (k and k == k)) else k)
 	if (not J.eq(J.g((el.get("dataset") if el is Dictionary else J.g(el, "dataset")), "k"), ck)):
 		J.sk((el.get("dataset") if el is Dictionary else J.g(el, "dataset")), "k", ck)
-		J.sk(el, "innerHTML", ((((((((("<svg viewBox=\"0 0 " + J.s(SC_W)) + " ") + J.s(SC_H)) + "\" preserveAspectRatio=\"xMidYMax slice\"><defs><filter id=\"scB\" x=\"-30%\" y=\"-200%\" width=\"160%\" height=\"500%\"><feGaussianBlur stdDeviation=\"34\"/></filter><filter id=\"scB2\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\"><feGaussianBlur stdDeviation=\"6\"/></filter><radialGradient id=\"scV\" cx=\"50%\" cy=\"48%\" r=\"75%\"><stop offset=\".58\" stop-color=\"#000\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#000\" stop-opacity=\".62\"/></radialGradient></defs>") + J.s(J.fcall(build_, []))) + J.s(scCalm(scAtmos(k)))) + J.s((scNight(k) if (night is Array or night is Dictionary or (night and night == night)) else ""))) + "<rect width=\"1600\" height=\"900\" fill=\"url(#scV)\"/></svg>") if ((k is Array or k is Dictionary or (k and k == k)) and J.t((J.gi(ARENAS, J.mc_slice(k, 2.0)) if (boss is Array or boss is Dictionary or (boss and boss == boss)) else J.gi(BACKDROPS, k)))) else ""))
+		if el is Dictionary: el["innerHTML"] = ((((((((("<svg viewBox=\"0 0 " + J.s(SC_W)) + " ") + J.s(SC_H)) + "\" preserveAspectRatio=\"xMidYMax slice\"><defs><filter id=\"scB\" x=\"-30%\" y=\"-200%\" width=\"160%\" height=\"500%\"><feGaussianBlur stdDeviation=\"34\"/></filter><filter id=\"scB2\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\"><feGaussianBlur stdDeviation=\"6\"/></filter><radialGradient id=\"scV\" cx=\"50%\" cy=\"48%\" r=\"75%\"><stop offset=\".58\" stop-color=\"#000\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#000\" stop-opacity=\".62\"/></radialGradient></defs>") + J.s(J.fcall(build_, []))) + J.s(scCalm(scAtmos(k)))) + J.s((scNight(k) if (night is Array or night is Dictionary or (night and night == night)) else ""))) + "<rect width=\"1600\" height=\"900\" fill=\"url(#scV)\"/></svg>") if ((k is Array or k is Dictionary or (k and k == k)) and J.t((J.gi(ARENAS, J.mc_slice(k, 2.0)) if (boss is Array or boss is Dictionary or (boss and boss == boss)) else J.gi(BACKDROPS, k)))) else "")
+		else: J.sk(el, "innerHTML", ((((((((("<svg viewBox=\"0 0 " + J.s(SC_W)) + " ") + J.s(SC_H)) + "\" preserveAspectRatio=\"xMidYMax slice\"><defs><filter id=\"scB\" x=\"-30%\" y=\"-200%\" width=\"160%\" height=\"500%\"><feGaussianBlur stdDeviation=\"34\"/></filter><filter id=\"scB2\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\"><feGaussianBlur stdDeviation=\"6\"/></filter><radialGradient id=\"scV\" cx=\"50%\" cy=\"48%\" r=\"75%\"><stop offset=\".58\" stop-color=\"#000\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#000\" stop-opacity=\".62\"/></radialGradient></defs>") + J.s(J.fcall(build_, []))) + J.s(scCalm(scAtmos(k)))) + J.s((scNight(k) if (night is Array or night is Dictionary or (night and night == night)) else ""))) + "<rect width=\"1600\" height=\"900\" fill=\"url(#scV)\"/></svg>") if ((k is Array or k is Dictionary or (k and k == k)) and J.t((J.gi(ARENAS, J.mc_slice(k, 2.0)) if (boss is Array or boss is Dictionary or (boss and boss == boss)) else J.gi(BACKDROPS, k)))) else ""))
 		pass
 	J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "toggle", ["towerscene", (k is String and k == "tower")])
 	J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "toggle", ["scened", (not not (k is Array or k is Dictionary or (k and k == k)))])
@@ -2288,10 +2333,10 @@ static func scVillage():
 	var r = scRand(31.0)
 	var o = (((((((("<defs>" + J.s(scSky("skV", "#0e0d0a", "#2a2218", "#433322"))) + "</defs><rect width=\"1600\" height=\"400\" fill=\"url(#skV)\"/>") + J.s(scStars(r, 46.0, 200.0))) + J.s(scGlow(1330.0, 90.0, 110.0, "#e0d6b8", 0.2))) + "<circle cx=\"1330\" cy=\"90\" r=\"34\" fill=\"#d8cfb2\" opacity=\".66\"/><circle cx=\"1320\" cy=\"82\" r=\"7\" fill=\"#b0a68a\" opacity=\".45\"/>") + J.s(scRidge(scRand(131.0), 268.0, 90.0, 80.0, "#1e1913", 0.9))) + J.s(scRuin(160.0, 300.0, 70.0, 100.0, "#1a1511"))) + "<path d=\"M0 300Q300 270 640 290T1240 284T1600 276V400H0Z\" fill=\"#251f17\"/>")
 	for _it1 in J.iter([[40.0, 56.0, 38.0, 0.8], [110.0, 44.0, 30.0, 0.0], [330.0, 50.0, 34.0, 0.6], [600.0, 42.0, 28.0, 0.0], [905.0, 54.0, 36.0, 0.9], [1130.0, 46.0, 32.0, 0.0], [1460.0, 58.0, 40.0, 0.7], [1530.0, 42.0, 28.0, 0.0]]):
-		var x = J.gi(_it1, 0.0)
-		var w = J.gi(_it1, 1.0)
-		var h = J.gi(_it1, 2.0)
-		var l = J.gi(_it1, 3.0)
+		var x = (_it1[0] if _it1 is Array and _it1.size() > 0 else J.gi(_it1, 0.0))
+		var w = (_it1[1] if _it1 is Array and _it1.size() > 1 else J.gi(_it1, 1.0))
+		var h = (_it1[2] if _it1 is Array and _it1.size() > 2 else J.gi(_it1, 2.0))
+		var l = (_it1[3] if _it1 is Array and _it1.size() > 3 else J.gi(_it1, 3.0))
 		o = J.add(o, scHouse(x, 312.0, w, h, "#14110d", l, r))
 		pass
 	var _f2 = func(_u = null, i = null):
@@ -2315,15 +2360,17 @@ static func scThumbs():
 			i = J.n(i) + 1.0
 			pass
 		_first2 = false
-		if not (J.lt(i, J.length_(L_GameData.DUNGEONS))):
+		if not (J.lt(i, (float(L_GameData.DUNGEONS.size()) if L_GameData.DUNGEONS is Array else J.length_(L_GameData.DUNGEONS)))):
 			break
 		if J.t(J.gi(BACKDROPS, ("g" + J.s(i)))):
 			css = (J.s(css) + ((((".gs-g" + J.s(i)) + "{background-image:") + J.s(J.fcall(img, [J.mcall(BACKDROPS, J.key(("g" + J.s(i))), []), 900.0]))) + "}"))
 			pass
 		pass
 	var st = J.call_static("document", "createElement", ["style"])
-	J.sk(st, "id", "sc-thumbs")
-	J.sk(st, "textContent", css)
+	if st is Dictionary: st["id"] = "sc-thumbs"
+	else: J.sk(st, "id", "sc-thumbs")
+	if st is Dictionary: st["textContent"] = css
+	else: J.sk(st, "textContent", css)
 	J.mcall(J.g(J.builtin("document"), "head"), "appendChild", [st])
 
 static func vbIcon(k = null, lv = null):

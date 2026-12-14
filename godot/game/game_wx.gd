@@ -67,12 +67,12 @@ static func _top():
 	var _f4 = func():
 		return J.ge(L_GamePlayer.T_("bloodRaised"), 10.0)
 	var _f5 = func(_p0 = null):
-		var id = J.gi(_p0, 0.0)
-		var name = J.gi(_p0, 1.0)
-		var req = J.gi(_p0, 2.0)
-		var ok = J.gi(_p0, 3.0)
-		var b = J.gi(_p0, 4.0)
-		var r = J.gi(_p0, 5.0)
+		var id = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+		var name = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
+		var req = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
+		var ok = (_p0[3] if _p0 is Array and _p0.size() > 3 else J.gi(_p0, 3.0))
+		var b = (_p0[4] if _p0 is Array and _p0.size() > 4 else J.gi(_p0, 4.0))
+		var r = (_p0[5] if _p0 is Array and _p0.size() > 5 else J.gi(_p0, 5.0))
 		for k in J.keys(b):
 			J.si(b, k, J.m_max_v([J.gi(b, k), J.m_round((J.n(J.gi(b, k)) * J.n(J.gi(L_GamePlayer.RARITY_MUL, r))))]))
 			pass
@@ -85,7 +85,8 @@ static func _top():
 		var _t7 = (WX_ON if J.t(J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")) else J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))
 		return ((not J.eq(wxNow(), "clear")) if J.t((J.ge((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), 3.0) if (_t7 is Array or _t7 is Dictionary or (_t7 and _t7 == _t7)) else _t7)) else (J.ge((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), 3.0) if (_t7 is Array or _t7 is Dictionary or (_t7 and _t7 == _t7)) else _t7))
 	J.mc_push(L_GameSkillsMarket.TIPS, {"id": "weather", "t": "Seasons and weather", "m": "The year has four seasons of 25 days, and every day has weather beside the day count. Rain weakens fire, snow strengthens frost, fog hides what foes will do. The Bell Tower or a god shows you tomorrow's sky.", "when": _f6})
-	J.sk(L_GameSkillsMarket.TIP_META, "weather", ["sys", "town"])
+	if L_GameSkillsMarket.TIP_META is Dictionary: L_GameSkillsMarket.TIP_META["weather"] = ["sys", "town"]
+	else: J.sk(L_GameSkillsMarket.TIP_META, "weather", ["sys", "town"])
 	FEST_DAY = 13.0
 	FEST_WEEK = 7.0
 	FEST_REAP = 30.0
@@ -116,12 +117,12 @@ static func _top():
 	var _f14 = func():
 		return J.ge(L_GamePlayer.T_("nightNames"), 1.0)
 	var _f15 = func(_p0 = null):
-		var id_2 = J.gi(_p0, 0.0)
-		var name_1 = J.gi(_p0, 1.0)
-		var req_1 = J.gi(_p0, 2.0)
-		var ok_1 = J.gi(_p0, 3.0)
-		var b_1 = J.gi(_p0, 4.0)
-		var r_1 = J.gi(_p0, 5.0)
+		var id_2 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+		var name_1 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
+		var req_1 = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
+		var ok_1 = (_p0[3] if _p0 is Array and _p0.size() > 3 else J.gi(_p0, 3.0))
+		var b_1 = (_p0[4] if _p0 is Array and _p0.size() > 4 else J.gi(_p0, 4.0))
+		var r_1 = (_p0[5] if _p0 is Array and _p0.size() > 5 else J.gi(_p0, 5.0))
 		for k_1 in J.keys(b_1):
 			J.si(b_1, k_1, J.m_max_v([J.gi(b_1, k_1), J.m_round((J.n(J.gi(b_1, k_1)) * J.n(J.gi(L_GamePlayer.RARITY_MUL, r_1))))]))
 			pass
@@ -289,18 +290,22 @@ static func wxRunStart(r = null):
 	if ((not (r is Array or r is Dictionary or (r and r == r)) or (not J.eq(seasonNow(), "sun"))) or J.eq((L_GameData.S.get("sunD") if L_GameData.S is Dictionary else J.g(L_GameData.S, "sunD")), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))):
 		return null
 		pass
-	J.sk(L_GameData.S, "sunD", (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))
-	J.sk(r, "sun", 1.0)
+	if L_GameData.S is Dictionary: L_GameData.S["sunD"] = (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))
+	else: J.sk(L_GameData.S, "sunD", (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))
+	if r is Dictionary: r["sun"] = 1.0
+	else: J.sk(r, "sun", 1.0)
 
 static func wxRegen(r = null, g = null):
 	if (not J.t(wxIs("heat")) or not (r is Array or r is Dictionary or (r and r == r))):
 		return g
 		pass
-	J.sk(r, "hx", J.add(((r.get("hx") if r is Dictionary else J.g(r, "hx")) if J.t((r.get("hx") if r is Dictionary else J.g(r, "hx"))) else 0.0), (J.n(g) * J.n(WX_HEAT_REGEN))))
+	if r is Dictionary: r["hx"] = J.add(((r.get("hx") if r is Dictionary else J.g(r, "hx")) if J.t((r.get("hx") if r is Dictionary else J.g(r, "hx"))) else 0.0), (J.n(g) * J.n(WX_HEAT_REGEN)))
+	else: J.sk(r, "hx", J.add(((r.get("hx") if r is Dictionary else J.g(r, "hx")) if J.t((r.get("hx") if r is Dictionary else J.g(r, "hx"))) else 0.0), (J.n(g) * J.n(WX_HEAT_REGEN))))
 	var x = J.m_floor((r.get("hx") if r is Dictionary else J.g(r, "hx")))
 	var _o1 = r
 	var _t2 = (J.n((_o1.get("hx") if _o1 is Dictionary else J.g(_o1, "hx"))) - J.n(x))
-	J.sk(_o1, "hx", _t2)
+	if _o1 is Dictionary: _o1["hx"] = _t2
+	else: J.sk(_o1, "hx", _t2)
 	return J.m_max_v([0.0, (J.n(g) - J.n(x))])
 
 static func wxStorm(r = null):
@@ -310,19 +315,21 @@ static func wxStorm(r = null):
 	var _f1 = func(m = null):
 		return J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0)
 	var L_ = J.mc_concat(L_GameRuns.liveFoes(), J.mc_filter((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), _f1))
-	if not J.t(J.length_(L_)):
+	if not J.t((float(L_.size()) if L_ is Array else J.length_(L_))):
 		return null
 		pass
-	var u = J.gi(L_, J.m_floor((J.m_random() * J.length_(L_))))
+	var u = J.gi(L_, J.m_floor((J.m_random() * (float(L_.size()) if L_ is Array else J.length_(L_)))))
 	var d = J.m_max_v([1.0, J.m_round((J.n((u.get("maxHp") if u is Dictionary else J.g(u, "maxHp"))) * J.n(WX_STORM)))])
 	L_GamePlayer.tally("lightning")
 	if ((J.t((u.get("cons") if u is Dictionary else J.g(u, "cons"))) and J.mc_includes((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), u)) and J.t(wxK("workshop", "heal"))):
-		J.sk(u, "hp", J.m_min_v([(u.get("maxHp") if u is Dictionary else J.g(u, "maxHp")), J.add((u.get("hp") if u is Dictionary else J.g(u, "hp")), d)]))
+		if u is Dictionary: u["hp"] = J.m_min_v([(u.get("maxHp") if u is Dictionary else J.g(u, "maxHp")), J.add((u.get("hp") if u is Dictionary else J.g(u, "hp")), d)])
+		else: J.sk(u, "hp", J.m_min_v([(u.get("maxHp") if u is Dictionary else J.g(u, "maxHp")), J.add((u.get("hp") if u is Dictionary else J.g(u, "hp")), d)]))
 		L_GamePlayer.tally("wxConsHeal")
 		J.fcall(L_GameRuns.log_, [(((("Lightning strikes " + J.s((u.get("nick") if u is Dictionary else J.g(u, "nick")))) + ", and the iron drinks it: +") + J.s(d)) + " HP."), "ok"])
 		return null
 		pass
-	J.sk(u, "hp", J.m_max_v([1.0, (J.n((u.get("hp") if u is Dictionary else J.g(u, "hp"))) - J.n(d))]))
+	if u is Dictionary: u["hp"] = J.m_max_v([1.0, (J.n((u.get("hp") if u is Dictionary else J.g(u, "hp"))) - J.n(d))])
+	else: J.sk(u, "hp", J.m_max_v([1.0, (J.n((u.get("hp") if u is Dictionary else J.g(u, "hp"))) - J.n(d))]))
 	J.fcall(L_GameRuns.log_, [(((("Lightning strikes " + J.s(((u.get("nick") if u is Dictionary else J.g(u, "nick")) if J.t((u.get("nick") if u is Dictionary else J.g(u, "nick"))) else L_GameSkillsMarket.theName((u.get("name") if u is Dictionary else J.g(u, "name")))))) + " for ") + J.s(d)) + "."), ("bad" if J.mc_includes((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), u) else "ok")])
 
 static func wxName(k = null):
@@ -383,7 +390,8 @@ static func wxFix(g = null):
 		J.del(g, "wxs")
 		pass
 	else:
-		J.sk(g, "wxs", J.mod(J.m_floor(J.m_abs((g.get("wxs") if g is Dictionary else J.g(g, "wxs")))), 2147483647.0))
+		if g is Dictionary: g["wxs"] = J.mod(J.m_floor(J.m_abs((g.get("wxs") if g is Dictionary else J.g(g, "wxs")))), 2147483647.0)
+		else: J.sk(g, "wxs", J.mod(J.m_floor(J.m_abs((g.get("wxs") if g is Dictionary else J.g(g, "wxs")))), 2147483647.0))
 		pass
 	if (not J.eq(J.typeof_((g.get("sunD") if g is Dictionary else J.g(g, "sunD"))), "number")):
 		J.del(g, "sunD")
@@ -432,9 +440,12 @@ static func wxVariants(list = null, di = null, room = null):
 			if ((J.t((e.get("boss") if e is Dictionary else J.g(e, "boss"))) or J.t((e.get("wxv") if e is Dictionary else J.g(e, "wxv")))) or J.ge(J.m_random(), WX_VAR)):
 				continue
 				pass
-			J.sk(e, "wxv", s)
-			J.sk(e, "name", ((J.s((V.get("pre") if V is Dictionary else J.g(V, "pre"))) + " ") + J.s((e.get("name") if e is Dictionary else J.g(e, "name")))))
-			J.sk(e, "res", J.call_static("Object", "assign", [{}, ((e.get("res") if e is Dictionary else J.g(e, "res")) if J.t((e.get("res") if e is Dictionary else J.g(e, "res"))) else {})]))
+			if e is Dictionary: e["wxv"] = s
+			else: J.sk(e, "wxv", s)
+			if e is Dictionary: e["name"] = ((J.s((V.get("pre") if V is Dictionary else J.g(V, "pre"))) + " ") + J.s((e.get("name") if e is Dictionary else J.g(e, "name"))))
+			else: J.sk(e, "name", ((J.s((V.get("pre") if V is Dictionary else J.g(V, "pre"))) + " ") + J.s((e.get("name") if e is Dictionary else J.g(e, "name")))))
+			if e is Dictionary: e["res"] = J.call_static("Object", "assign", [{}, ((e.get("res") if e is Dictionary else J.g(e, "res")) if J.t((e.get("res") if e is Dictionary else J.g(e, "res"))) else {})])
+			else: J.sk(e, "res", J.call_static("Object", "assign", [{}, ((e.get("res") if e is Dictionary else J.g(e, "res")) if J.t((e.get("res") if e is Dictionary else J.g(e, "res"))) else {})]))
 			J.si((e.get("res") if e is Dictionary else J.g(e, "res")), (V.get("res") if V is Dictionary else J.g(V, "res")), J.add((J.gi((e.get("res") if e is Dictionary else J.g(e, "res")), (V.get("res") if V is Dictionary else J.g(V, "res"))) if J.t(J.gi((e.get("res") if e is Dictionary else J.g(e, "res")), (V.get("res") if V is Dictionary else J.g(V, "res")))) else 0.0), WX_VAR_RES))
 			L_GamePlayer.tally("wxVariants")
 			pass
@@ -446,14 +457,21 @@ static func wxVariants(list = null, di = null, room = null):
 			return ((not J.t((e_2.get("elite") if e_2 is Dictionary else J.g(e_2, "elite")))) if J.t((not J.t((e_2.get("boss") if e_2 is Dictionary else J.g(e_2, "boss"))))) else (not J.t((e_2.get("boss") if e_2 is Dictionary else J.g(e_2, "boss")))))
 		var t = J.mc_find(list, _f2)
 		if (t is Array or t is Dictionary or (t and t == t)):
-			J.sk(t, "name", "Scarecrow-thing")
-			J.sk(t, "elite", true)
-			J.sk(t, "wxv", "scare")
+			if t is Dictionary: t["name"] = "Scarecrow-thing"
+			else: J.sk(t, "name", "Scarecrow-thing")
+			if t is Dictionary: t["elite"] = true
+			else: J.sk(t, "elite", true)
+			if t is Dictionary: t["wxv"] = "scare"
+			else: J.sk(t, "wxv", "scare")
 			var _t3 = J.m_round((J.n((t.get("maxHp") if t is Dictionary else J.g(t, "maxHp"))) * 1.6))
-			J.sk(t, "hp", _t3)
-			J.sk(t, "maxHp", _t3)
-			J.sk(t, "atk", J.m_max_v([1.0, J.m_round((J.n((t.get("atk") if t is Dictionary else J.g(t, "atk"))) * 1.3))]))
-			J.sk(t, "res", J.call_static("Object", "assign", [{}, ((t.get("res") if t is Dictionary else J.g(t, "res")) if J.t((t.get("res") if t is Dictionary else J.g(t, "res"))) else {}), {"fire": (-0.25)}]))
+			if t is Dictionary: t["hp"] = _t3
+			else: J.sk(t, "hp", _t3)
+			if t is Dictionary: t["maxHp"] = _t3
+			else: J.sk(t, "maxHp", _t3)
+			if t is Dictionary: t["atk"] = J.m_max_v([1.0, J.m_round((J.n((t.get("atk") if t is Dictionary else J.g(t, "atk"))) * 1.3))])
+			else: J.sk(t, "atk", J.m_max_v([1.0, J.m_round((J.n((t.get("atk") if t is Dictionary else J.g(t, "atk"))) * 1.3))]))
+			if t is Dictionary: t["res"] = J.call_static("Object", "assign", [{}, ((t.get("res") if t is Dictionary else J.g(t, "res")) if J.t((t.get("res") if t is Dictionary else J.g(t, "res"))) else {}), {"fire": (-0.25)}])
+			else: J.sk(t, "res", J.call_static("Object", "assign", [{}, ((t.get("res") if t is Dictionary else J.g(t, "res")) if J.t((t.get("res") if t is Dictionary else J.g(t, "res"))) else {}), {"fire": (-0.25)}]))
 			L_GamePlayer.tally("scarecrows")
 			pass
 		pass
@@ -495,7 +513,8 @@ static func wxCall():
 		pass
 	var id = wxCallGod()
 	var k = J.gi(WX_CALLS, id)
-	J.sk(L_GameData.S, "wxCall", {"d": J.add((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), 1.0), "k": k, "w": L_GameVillages.vilWeek()})
+	if L_GameData.S is Dictionary: L_GameData.S["wxCall"] = {"d": J.add((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), 1.0), "k": k, "w": L_GameVillages.vilWeek()}
+	else: J.sk(L_GameData.S, "wxCall", {"d": J.add((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), 1.0), "k": k, "w": L_GameVillages.vilWeek()})
 	L_GamePlayer.tally("wxCalls")
 	L_GamePlayer.notify((((J.s(J.g(J.gi(L_GamePantheon.FAITH, id), "short")) + " answers: tomorrow will be ") + J.mc_toLowerCase(J.g(J.gi(WEATHER, k), "name"))) + "."), "ok")
 	return true
@@ -503,7 +522,8 @@ static func wxCall():
 static func wxCallFix(g = null):
 	var c = (g.get("wxCall") if g is Dictionary else J.g(g, "wxCall"))
 	if ((((c is Array or c is Dictionary or (c and c == c)) and J.eq(J.typeof_(c), "object")) and J.t(J.gi(WEATHER, (c.get("k") if c is Dictionary else J.g(c, "k"))))) and J.call_static("Number", "isInteger", [(c.get("d") if c is Dictionary else J.g(c, "d"))])):
-		J.sk(g, "wxCall", {"d": (c.get("d") if c is Dictionary else J.g(c, "d")), "k": (c.get("k") if c is Dictionary else J.g(c, "k")), "w": J.m_floor((J.n((c.get("w") if c is Dictionary else J.g(c, "w"))) if J.t(J.n((c.get("w") if c is Dictionary else J.g(c, "w")))) else 0.0))})
+		if g is Dictionary: g["wxCall"] = {"d": (c.get("d") if c is Dictionary else J.g(c, "d")), "k": (c.get("k") if c is Dictionary else J.g(c, "k")), "w": J.m_floor((J.n((c.get("w") if c is Dictionary else J.g(c, "w"))) if J.t(J.n((c.get("w") if c is Dictionary else J.g(c, "w")))) else 0.0))}
+		else: J.sk(g, "wxCall", {"d": (c.get("d") if c is Dictionary else J.g(c, "d")), "k": (c.get("k") if c is Dictionary else J.g(c, "k")), "w": J.m_floor((J.n((c.get("w") if c is Dictionary else J.g(c, "w"))) if J.t(J.n((c.get("w") if c is Dictionary else J.g(c, "w")))) else 0.0))})
 		pass
 	else:
 		J.del(g, "wxCall")

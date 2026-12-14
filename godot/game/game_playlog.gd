@@ -63,7 +63,7 @@ static func chSeeded(fn = null, _a0 = null, _a1 = null, _a2 = null, _a3 = null, 
 static func chRules(iron = null, c = null):
 	c = L_GameModes.custClamp((c if (c is Array or c is Dictionary or (c and c == c)) else {}))
 	var v = 0.0
-	var i = (J.length_(L_GameModes.CUSTOM_IDS) - 1.0)
+	var i = ((float(L_GameModes.CUSTOM_IDS.size()) if L_GameModes.CUSTOM_IDS is Array else J.length_(L_GameModes.CUSTOM_IDS)) - 1.0)
 	var _first1 = true
 	while true:
 		if not _first1:
@@ -89,9 +89,9 @@ static func chDecode(code = null):
 	if not (m is Array or m is Dictionary or (m and m == m)):
 		return null
 		pass
-	var s = J.parse_int(J.gi(m, 1.0), 36.0)
-	var r = J.parse_int(J.gi(m, 2.0), 36.0)
-	if ((not (J.ge(s, 0.0) and J.le(s, 4294967295.0)) or not J.ge(r, 0.0)) or (not J.eq(chCheck(s, r), J.gi(m, 3.0)))):
+	var s = J.parse_int((m[1] if m is Array and m.size() > 1 else J.gi(m, 1.0)), 36.0)
+	var r = J.parse_int((m[2] if m is Array and m.size() > 2 else J.gi(m, 2.0)), 36.0)
+	if ((not (J.ge(s, 0.0) and J.le(s, 4294967295.0)) or not J.ge(r, 0.0)) or (not J.eq(chCheck(s, r), (m[3] if m is Array and m.size() > 3 else J.gi(m, 3.0))))):
 		return null
 		pass
 	var c = {}
@@ -123,10 +123,12 @@ static func newChallenge(code = null):
 	J.sk(J.builtin("Math"), "random", L_GameRivalTrials.trialRng(L_GameRivalTrials.dayHash((d.get("s") if d is Dictionary else J.g(d, "s")), (CH_SYS.get("start") if CH_SYS is Dictionary else J.g(CH_SYS, "start"))), 0.0))
 	L_GameModes.newGameMode(("iron" if J.t((d.get("iron") if d is Dictionary else J.g(d, "iron"))) else "custom"), (d.get("c") if d is Dictionary else J.g(d, "c")))
 	if (J.t((d.get("iron") if d is Dictionary else J.g(d, "iron"))) and not J.t(L_GameModes.custNorm((d.get("c") if d is Dictionary else J.g(d, "c"))))):
-		J.sk(L_GameData.S, "custom", (d.get("c") if d is Dictionary else J.g(d, "c")))
+		if L_GameData.S is Dictionary: L_GameData.S["custom"] = (d.get("c") if d is Dictionary else J.g(d, "c"))
+		else: J.sk(L_GameData.S, "custom", (d.get("c") if d is Dictionary else J.g(d, "c")))
 		pass
 	J.sk(J.builtin("Math"), "random", R0)
-	J.sk(L_GameData.S, "code", {"c": chEncode((d.get("s") if d is Dictionary else J.g(d, "s")), (d.get("iron") if d is Dictionary else J.g(d, "iron")), (d.get("c") if d is Dictionary else J.g(d, "c"))), "s": (d.get("s") if d is Dictionary else J.g(d, "s"))})
+	if L_GameData.S is Dictionary: L_GameData.S["code"] = {"c": chEncode((d.get("s") if d is Dictionary else J.g(d, "s")), (d.get("iron") if d is Dictionary else J.g(d, "iron")), (d.get("c") if d is Dictionary else J.g(d, "c"))), "s": (d.get("s") if d is Dictionary else J.g(d, "s"))}
+	else: J.sk(L_GameData.S, "code", {"c": chEncode((d.get("s") if d is Dictionary else J.g(d, "s")), (d.get("iron") if d is Dictionary else J.g(d, "iron")), (d.get("c") if d is Dictionary else J.g(d, "c"))), "s": (d.get("s") if d is Dictionary else J.g(d, "s"))})
 	L_GamePlayer.notify((("Challenge " + J.s(J.g((L_GameData.S.get("code") if L_GameData.S is Dictionary else J.g(L_GameData.S, "code")), "c"))) + ": the same valley for everyone who plays this code."), "ok")
 	chHistNote()
 	return true
@@ -143,9 +145,11 @@ static func codeFix(g = null):
 	if ((d is Array or d is Dictionary or (d and d == d)) and J.eq((d.get("s") if d is Dictionary else J.g(d, "s")), (c.get("s") if c is Dictionary else J.g(c, "s")))):
 		var o = {"c": chEncode((d.get("s") if d is Dictionary else J.g(d, "s")), (d.get("iron") if d is Dictionary else J.g(d, "iron")), (d.get("c") if d is Dictionary else J.g(d, "c"))), "s": (d.get("s") if d is Dictionary else J.g(d, "s"))}
 		if J.gt((c.get("t0") if c is Dictionary else J.g(c, "t0")), 0.0):
-			J.sk(o, "t0", J.m_floor((c.get("t0") if c is Dictionary else J.g(c, "t0"))))
+			if o is Dictionary: o["t0"] = J.m_floor((c.get("t0") if c is Dictionary else J.g(c, "t0")))
+			else: J.sk(o, "t0", J.m_floor((c.get("t0") if c is Dictionary else J.g(c, "t0"))))
 			pass
-		J.sk(g, "code", o)
+		if g is Dictionary: g["code"] = o
+		else: J.sk(g, "code", o)
 		pass
 	else:
 		J.del(g, "code")
@@ -196,9 +200,11 @@ static func plogOn():
 
 static func plogSet(on = null):
 	var p = plogLoad()
-	J.sk(p, "on", (not not (on is Array or on is Dictionary or (on and on == on))))
+	if p is Dictionary: p["on"] = (not not (on is Array or on is Dictionary or (on and on == on)))
+	else: J.sk(p, "on", (not not (on is Array or on is Dictionary or (on and on == on))))
 	if ((on is Array or on is Dictionary or (on and on == on)) and not J.t((p.get("t0") if p is Dictionary else J.g(p, "t0")))):
-		J.sk(p, "t0", J.call_static("Date", "now", []))
+		if p is Dictionary: p["t0"] = J.call_static("Date", "now", [])
+		else: J.sk(p, "t0", J.call_static("Date", "now", []))
 		pass
 	PLOG_RUN = null
 	plogFlush(true)
@@ -207,16 +213,18 @@ static func plogSet(on = null):
 static func plogClear():
 	var on = plogOn()
 	PLOG = plogBlank()
-	J.sk(PLOG, "on", on)
+	if PLOG is Dictionary: PLOG["on"] = on
+	else: J.sk(PLOG, "on", on)
 	PLOG_RUN = null
 	plogFlush(true)
 
 static func plogPrune(p = null, max_ = null):
 	var j = J.call_static("JSON", "stringify", [p])
-	while (J.gt(J.length_(j), max_) and ((J.length_((p.get("runs") if p is Dictionary else J.g(p, "runs"))) > 1.0) or (J.length_((p.get("days") if p is Dictionary else J.g(p, "days"))) > 1.0))):
+	while (J.gt((float(j.size()) if j is Array else J.length_(j)), max_) and ((J.length_((p.get("runs") if p is Dictionary else J.g(p, "runs"))) > 1.0) or (J.length_((p.get("days") if p is Dictionary else J.g(p, "days"))) > 1.0))):
 		J.mc_splice((p.get("runs") if p is Dictionary else J.g(p, "runs")), 0.0, J.m_max_v([1.0, J.m_ceil(J.div(J.length_((p.get("runs") if p is Dictionary else J.g(p, "runs"))), 10.0))]))
 		J.mc_splice((p.get("days") if p is Dictionary else J.g(p, "days")), 0.0, J.m_max_v([1.0, J.m_ceil(J.div(J.length_((p.get("days") if p is Dictionary else J.g(p, "days"))), 10.0))]))
-		J.sk(p, "pruned", (J.bor((p.get("pruned") if p is Dictionary else J.g(p, "pruned")), 0.0) + 1.0))
+		if p is Dictionary: p["pruned"] = (J.bor((p.get("pruned") if p is Dictionary else J.g(p, "pruned")), 0.0) + 1.0)
+		else: J.sk(p, "pruned", (J.bor((p.get("pruned") if p is Dictionary else J.g(p, "pruned")), 0.0) + 1.0))
 		j = J.call_static("JSON", "stringify", [p])
 		pass
 	return j
@@ -241,8 +249,10 @@ static func plogNow():
 static func plogActive(o = null):
 	var t = plogNow()
 	var d = ((J.n(t) - J.n((o.get("last") if o is Dictionary else J.g(o, "last")))) if J.t((o.get("last") if o is Dictionary else J.g(o, "last"))) else 0.0)
-	J.sk(o, "ms", (J.bor((o.get("ms") if o is Dictionary else J.g(o, "ms")), 0.0) + J.m_min_v([J.m_max_v([0.0, d]), PLOG_IDLE])))
-	J.sk(o, "last", t)
+	if o is Dictionary: o["ms"] = (J.bor((o.get("ms") if o is Dictionary else J.g(o, "ms")), 0.0) + J.m_min_v([J.m_max_v([0.0, d]), PLOG_IDLE]))
+	else: J.sk(o, "ms", (J.bor((o.get("ms") if o is Dictionary else J.g(o, "ms")), 0.0) + J.m_min_v([J.m_max_v([0.0, d]), PLOG_IDLE])))
+	if o is Dictionary: o["last"] = t
+	else: J.sk(o, "last", t)
 
 static func plogRun():
 	var r = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
@@ -261,22 +271,28 @@ static func plogRun():
 	if not (e is Array or e is Dictionary or (e and e == e)):
 		e = {"key": key, "g": g, "d": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "lv": J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl"), "h": J.bor((r.get("heat") if r is Dictionary else J.g(r, "heat")), 0.0), "rooms": [], "acts": 0.0, "ms": 0.0}
 		if J.t((r.get("mod") if r is Dictionary else J.g(r, "mod"))):
-			J.sk(e, "mod", (r.get("mod") if r is Dictionary else J.g(r, "mod")))
+			if e is Dictionary: e["mod"] = (r.get("mod") if r is Dictionary else J.g(r, "mod"))
+			else: J.sk(e, "mod", (r.get("mod") if r is Dictionary else J.g(r, "mod")))
 			pass
 		if J.t((r.get("tw") if r is Dictionary else J.g(r, "tw"))):
-			J.sk(e, "fl", (r.get("tw") if r is Dictionary else J.g(r, "tw")))
+			if e is Dictionary: e["fl"] = (r.get("tw") if r is Dictionary else J.g(r, "tw"))
+			else: J.sk(e, "fl", (r.get("tw") if r is Dictionary else J.g(r, "tw")))
 			pass
 		if J.t((r.get("rift") if r is Dictionary else J.g(r, "rift"))):
-			J.sk(e, "dp", (r.get("rift") if r is Dictionary else J.g(r, "rift")))
+			if e is Dictionary: e["dp"] = (r.get("rift") if r is Dictionary else J.g(r, "rift"))
+			else: J.sk(e, "dp", (r.get("rift") if r is Dictionary else J.g(r, "rift")))
 			pass
 		if J.t((L_GameData.S.get("ngp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ngp"))):
-			J.sk(e, "ngp", (L_GameData.S.get("ngp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ngp")))
+			if e is Dictionary: e["ngp"] = (L_GameData.S.get("ngp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ngp"))
+			else: J.sk(e, "ngp", (L_GameData.S.get("ngp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ngp")))
 			pass
 		if J.t(chOn()):
-			J.sk(e, "code", J.g((L_GameData.S.get("code") if L_GameData.S is Dictionary else J.g(L_GameData.S, "code")), "c"))
+			if e is Dictionary: e["code"] = J.g((L_GameData.S.get("code") if L_GameData.S is Dictionary else J.g(L_GameData.S, "code")), "c")
+			else: J.sk(e, "code", J.g((L_GameData.S.get("code") if L_GameData.S is Dictionary else J.g(L_GameData.S, "code")), "c"))
 			pass
 		if J.t((L_GameData.S.get("iron") if L_GameData.S is Dictionary else J.g(L_GameData.S, "iron"))):
-			J.sk(e, "iron", 1.0)
+			if e is Dictionary: e["iron"] = 1.0
+			else: J.sk(e, "iron", 1.0)
 			pass
 		J.mc_push((p.get("runs") if p is Dictionary else J.g(p, "runs")), e)
 		PLOG_DIRTY = true
@@ -294,8 +310,9 @@ static func plogEnter(kind = null, offered = null):
 		return null
 		pass
 	var o = {"i": J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "room"), "k": (kind if (kind is Array or kind is Dictionary or (kind and kind == kind)) else "fight"), "acts": 0.0}
-	if ((offered is Array or offered is Dictionary or (offered and offered == offered)) and (J.length_(offered) > 1.0)):
-		J.sk(o, "of", J.mc_slice(offered))
+	if ((offered is Array or offered is Dictionary or (offered and offered == offered)) and ((float(offered.size()) if offered is Array else J.length_(offered)) > 1.0)):
+		if o is Dictionary: o["of"] = J.mc_slice(offered)
+		else: J.sk(o, "of", J.mc_slice(offered))
 		pass
 	J.mc_push((e.get("rooms") if e is Dictionary else J.g(e, "rooms")), o)
 	PLOG_DIRTY = true
@@ -308,14 +325,17 @@ static func plogAct(kind = null):
 	var o = plogRoom()
 	var _o1 = e
 	var _t2 = J.n((_o1.get("acts") if _o1 is Dictionary else J.g(_o1, "acts")))
-	J.sk(_o1, "acts", _t2 + 1.0)
+	if _o1 is Dictionary: _o1["acts"] = _t2 + 1.0
+	else: J.sk(_o1, "acts", _t2 + 1.0)
 	plogActive(e)
 	if (o is Array or o is Dictionary or (o and o == o)):
 		var _o3 = o
 		var _t4 = J.n((_o3.get("acts") if _o3 is Dictionary else J.g(_o3, "acts")))
-		J.sk(_o3, "acts", _t4 + 1.0)
+		if _o3 is Dictionary: _o3["acts"] = _t4 + 1.0
+		else: J.sk(_o3, "acts", _t4 + 1.0)
 		if ((kind is Array or kind is Dictionary or (kind and kind == kind)) and (not (kind is String and kind == "strike"))):
-			J.sk(o, "sk", ((o.get("sk") if o is Dictionary else J.g(o, "sk")) if J.t((o.get("sk") if o is Dictionary else J.g(o, "sk"))) else {}))
+			if o is Dictionary: o["sk"] = ((o.get("sk") if o is Dictionary else J.g(o, "sk")) if J.t((o.get("sk") if o is Dictionary else J.g(o, "sk"))) else {})
+			else: J.sk(o, "sk", ((o.get("sk") if o is Dictionary else J.g(o, "sk")) if J.t((o.get("sk") if o is Dictionary else J.g(o, "sk"))) else {}))
 			J.si((o.get("sk") if o is Dictionary else J.g(o, "sk")), kind, (J.bor(J.gi((o.get("sk") if o is Dictionary else J.g(o, "sk")), kind), 0.0) + 1.0))
 			pass
 		pass
@@ -324,8 +344,10 @@ static func plogAct(kind = null):
 static func plogWon():
 	var o = plogRoom()
 	if (o is Array or o is Dictionary or (o and o == o)):
-		J.sk(o, "won", 1.0)
-		J.sk(o, "t", J.bor(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "turn"), 0.0))
+		if o is Dictionary: o["won"] = 1.0
+		else: J.sk(o, "won", 1.0)
+		if o is Dictionary: o["t"] = J.bor(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "turn"), 0.0)
+		else: J.sk(o, "t", J.bor(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "turn"), 0.0))
 		PLOG_DIRTY = true
 		pass
 
@@ -336,7 +358,8 @@ static func plogChoice(k = null, v = null):
 		pass
 	if (k is String and k == "ord"):
 		var _t1 = ((o.get("ord") if o is Dictionary else J.g(o, "ord")) if J.t((o.get("ord") if o is Dictionary else J.g(o, "ord"))) else [])
-		J.sk(o, "ord", _t1)
+		if o is Dictionary: o["ord"] = _t1
+		else: J.sk(o, "ord", _t1)
 		J.mc_push(_t1, v)
 		pass
 	else:
@@ -362,19 +385,25 @@ static func plogDeath(r = null):
 	var b = ((r.get("blow") if r is Dictionary else J.g(r, "blow")) if J.t((r.get("blow") if r is Dictionary else J.g(r, "blow"))) else {})
 	var d = {"rm": J.bor((r.get("room") if r is Dictionary else J.g(r, "room")), 0.0), "n": ((b.get("n") if b is Dictionary else J.g(b, "n")) if J.t((b.get("n") if b is Dictionary else J.g(b, "n"))) else ""), "k": ((b.get("k") if b is Dictionary else J.g(b, "k")) if J.t((b.get("k") if b is Dictionary else J.g(b, "k"))) else "")}
 	if J.t((b.get("mv") if b is Dictionary else J.g(b, "mv"))):
-		J.sk(d, "mv", (b.get("mv") if b is Dictionary else J.g(b, "mv")))
+		if d is Dictionary: d["mv"] = (b.get("mv") if b is Dictionary else J.g(b, "mv"))
+		else: J.sk(d, "mv", (b.get("mv") if b is Dictionary else J.g(b, "mv")))
 		pass
 	if J.t((b.get("dot") if b is Dictionary else J.g(b, "dot"))):
-		J.sk(d, "dot", (b.get("dot") if b is Dictionary else J.g(b, "dot")))
+		if d is Dictionary: d["dot"] = (b.get("dot") if b is Dictionary else J.g(b, "dot"))
+		else: J.sk(d, "dot", (b.get("dot") if b is Dictionary else J.g(b, "dot")))
 		pass
 	if J.t((b.get("c") if b is Dictionary else J.g(b, "c"))):
-		J.sk(d, "c", J.mc_slice((b.get("c") if b is Dictionary else J.g(b, "c"))))
+		if d is Dictionary: d["c"] = J.mc_slice((b.get("c") if b is Dictionary else J.g(b, "c")))
+		else: J.sk(d, "c", J.mc_slice((b.get("c") if b is Dictionary else J.g(b, "c"))))
 		pass
 	if (PLOG_HIT is Array or PLOG_HIT is Dictionary or (PLOG_HIT and PLOG_HIT == PLOG_HIT)):
-		J.sk(d, "hp", (PLOG_HIT.get("hp") if PLOG_HIT is Dictionary else J.g(PLOG_HIT, "hp")))
-		J.sk(d, "sh", (1.0 if J.t((PLOG_HIT.get("sh") if PLOG_HIT is Dictionary else J.g(PLOG_HIT, "sh"))) else 0.0))
+		if d is Dictionary: d["hp"] = (PLOG_HIT.get("hp") if PLOG_HIT is Dictionary else J.g(PLOG_HIT, "hp"))
+		else: J.sk(d, "hp", (PLOG_HIT.get("hp") if PLOG_HIT is Dictionary else J.g(PLOG_HIT, "hp")))
+		if d is Dictionary: d["sh"] = (1.0 if J.t((PLOG_HIT.get("sh") if PLOG_HIT is Dictionary else J.g(PLOG_HIT, "sh"))) else 0.0)
+		else: J.sk(d, "sh", (1.0 if J.t((PLOG_HIT.get("sh") if PLOG_HIT is Dictionary else J.g(PLOG_HIT, "sh"))) else 0.0))
 		pass
-	J.sk(e, "death", d)
+	if e is Dictionary: e["death"] = d
+	else: J.sk(e, "death", d)
 	PLOG_DIRTY = true
 
 static func plogEnd(r = null):
@@ -384,8 +413,10 @@ static func plogEnd(r = null):
 		pass
 	plogActive(e)
 	J.del(e, "last")
-	J.sk(e, "out", ("clear" if J.t((r.get("cleared") if r is Dictionary else J.g(r, "cleared"))) else ("death" if J.t((e.get("death") if e is Dictionary else J.g(e, "death"))) else ("fled" if J.t((r.get("fled") if r is Dictionary else J.g(r, "fled"))) else "left"))))
-	J.sk(e, "won", J.bor((r.get("won") if r is Dictionary else J.g(r, "won")), 0.0))
+	if e is Dictionary: e["out"] = ("clear" if J.t((r.get("cleared") if r is Dictionary else J.g(r, "cleared"))) else ("death" if J.t((e.get("death") if e is Dictionary else J.g(e, "death"))) else ("fled" if J.t((r.get("fled") if r is Dictionary else J.g(r, "fled"))) else "left")))
+	else: J.sk(e, "out", ("clear" if J.t((r.get("cleared") if r is Dictionary else J.g(r, "cleared"))) else ("death" if J.t((e.get("death") if e is Dictionary else J.g(e, "death"))) else ("fled" if J.t((r.get("fled") if r is Dictionary else J.g(r, "fled"))) else "left"))))
+	if e is Dictionary: e["won"] = J.bor((r.get("won") if r is Dictionary else J.g(r, "won")), 0.0)
+	else: J.sk(e, "won", J.bor((r.get("won") if r is Dictionary else J.g(r, "won")), 0.0))
 	PLOG_RUN = null
 	PLOG_DIRTY = true
 	plogFlush()
@@ -479,7 +510,8 @@ static func plogWrap(A_ = null):
 				plogChoice("ev", ((J.s(id) + ":") + J.s(k_5)))
 				pass
 			return out_1
-		J.sk(A_, "event", _f7)
+		if A_ is Dictionary: A_["event"] = _f7
+		else: J.sk(A_, "event", _f7)
 		pass
 
 static func plogNever():
@@ -489,7 +521,7 @@ static func plogNever():
 		return (((not (t is String and t == "town")) if J.t((not (t is String and t == "town"))) else L_GamePhasesTown.townOpen()) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
 	var tabs = J.mc_filter(PLOG_TABS, _f1)
 	var _f3 = func(x = null):
-		return J.gi(x, 0.0)
+		return (x[0] if x is Array and x.size() > 0 else J.gi(x, 0.0))
 	var _f4 = func(k = null):
 		return (not J.t(J.gi(J.g((p.get("seen") if p is Dictionary else J.g(p, "seen")), "cx"), k)))
 	var cx = J.mc_filter(J.mc_map(L_UiCodex.CODEX, _f3), _f4)
@@ -509,8 +541,10 @@ static func plogExport():
 static func plogDownload():
 	var url = J.call_static("URL", "createObjectURL", [J.new_obj("Blob", [[plogExport()], {"type": "application/json"}])])
 	var a = J.call_static("document", "createElement", ["a"])
-	J.sk(a, "href", url)
-	J.sk(a, "download", (("ledger-play-log-day" + J.s((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))) + ".json"))
+	if a is Dictionary: a["href"] = url
+	else: J.sk(a, "href", url)
+	if a is Dictionary: a["download"] = (("ledger-play-log-day" + J.s((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))) + ".json")
+	else: J.sk(a, "download", (("ledger-play-log-day" + J.s((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))) + ".json"))
 	J.mcall(J.g(J.builtin("document"), "body"), "appendChild", [a])
 	J.mcall(a, "click", [])
 	J.mcall(a, "remove", [])
@@ -577,6 +611,6 @@ static func plogStats():
 		return J.add(a_1, (J.gi((PLOG_BOT.get("clr") if PLOG_BOT is Dictionary else J.g(PLOG_BOT, "clr")), (e_9.get("g") if e_9 is Dictionary else J.g(e_9, "g"))) if J.t(J.gi((PLOG_BOT.get("clr") if PLOG_BOT is Dictionary else J.g(PLOG_BOT, "clr")), (e_9.get("g") if e_9 is Dictionary else J.g(e_9, "g")))) else 90.0))
 	var _f8 = func(e_10 = null):
 		return J.eq((e_10.get("out") if e_10 is Dictionary else J.g(e_10, "out")), "clear")
-	return {"runs": J.length_(R), "clears": J.length_(J.mc_filter(R, _f5)), "deaths": deaths, "dn": dn, "unseen": unseen, "rooms": rooms, "apr": (J.div(J.n(acts), J.n(rooms)) if (rooms is Array or rooms is Dictionary or (rooms and rooms == rooms)) else 0.0), "bpr": (J.div(J.n(bot), J.n(rooms)) if (rooms is Array or rooms is Dictionary or (rooms and rooms == rooms)) else 0.0), "doors": doors, "picks": picks, "tab": tab, "ms": (J.div(J.n(J.mc_reduce(R, _f6, 0.0)), J.length_(R)) if J.t(J.length_(R)) else 0.0), "botClr": (J.div(J.n(J.mc_reduce(gates, _f7, 0.0)), J.length_(gates)) if J.t(J.length_(gates)) else 0.0), "gClr": ((J.div(J.length_(J.mc_filter(gates, _f8)), J.length_(gates)) * 100.0) if J.t(J.length_(gates)) else 0.0), "gn": J.length_(gates)}
+	return {"runs": (float(R.size()) if R is Array else J.length_(R)), "clears": J.length_(J.mc_filter(R, _f5)), "deaths": deaths, "dn": dn, "unseen": unseen, "rooms": rooms, "apr": (J.div(J.n(acts), J.n(rooms)) if (rooms is Array or rooms is Dictionary or (rooms and rooms == rooms)) else 0.0), "bpr": (J.div(J.n(bot), J.n(rooms)) if (rooms is Array or rooms is Dictionary or (rooms and rooms == rooms)) else 0.0), "doors": doors, "picks": picks, "tab": tab, "ms": (J.div(J.n(J.mc_reduce(R, _f6, 0.0)), (float(R.size()) if R is Array else J.length_(R))) if J.t((float(R.size()) if R is Array else J.length_(R))) else 0.0), "botClr": (J.div(J.n(J.mc_reduce(gates, _f7, 0.0)), (float(gates.size()) if gates is Array else J.length_(gates))) if J.t((float(gates.size()) if gates is Array else J.length_(gates))) else 0.0), "gClr": ((J.div(J.length_(J.mc_filter(gates, _f8)), (float(gates.size()) if gates is Array else J.length_(gates))) * 100.0) if J.t((float(gates.size()) if gates is Array else J.length_(gates))) else 0.0), "gn": (float(gates.size()) if gates is Array else J.length_(gates))}
 
 static var _RE0 = J.re("^([0-9A-Z]{1,7})-([0-9A-Z]{1,6})([0-9A-Z])$", "")

@@ -29,12 +29,12 @@ static func _top():
 	var _f5 = func():
 		return J.ge(L_GamePlayer.T_("rsAll"), 1.0)
 	var _f6 = func(_p0 = null):
-		var id = J.gi(_p0, 0.0)
-		var name = J.gi(_p0, 1.0)
-		var req = J.gi(_p0, 2.0)
-		var ok = J.gi(_p0, 3.0)
-		var b = J.gi(_p0, 4.0)
-		var r = J.gi(_p0, 5.0)
+		var id = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+		var name = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
+		var req = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
+		var ok = (_p0[3] if _p0 is Array and _p0.size() > 3 else J.gi(_p0, 3.0))
+		var b = (_p0[4] if _p0 is Array and _p0.size() > 4 else J.gi(_p0, 4.0))
+		var r = (_p0[5] if _p0 is Array and _p0.size() > 5 else J.gi(_p0, 5.0))
 		for k in J.keys(b):
 			J.si(b, k, J.m_max_v([J.gi(b, k), J.m_round((J.n(J.gi(b, k)) * J.n(J.gi(L_GamePlayer.RARITY_MUL, r))))]))
 			pass
@@ -70,7 +70,8 @@ static func rsGain(n = null, why = null):
 	if ((not (RESEARCH_ON is Array or RESEARCH_ON is Dictionary or (RESEARCH_ON and RESEARCH_ON == RESEARCH_ON)) or not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))) or not J.gt(n, 0.0)):
 		return 0.0
 		pass
-	J.sk(L_GameData.S, "rp", J.add(J.bor((L_GameData.S.get("rp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rp")), 0.0), n))
+	if L_GameData.S is Dictionary: L_GameData.S["rp"] = J.add(J.bor((L_GameData.S.get("rp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rp")), 0.0), n)
+	else: J.sk(L_GameData.S, "rp", J.add(J.bor((L_GameData.S.get("rp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rp")), 0.0), n))
 	L_GamePlayer.tally("rpGot", n)
 	return n
 
@@ -109,12 +110,14 @@ static func rsLearn(id = null):
 	var N = J.gi(RS_NODE, id)
 	var _o1 = L_GameData.S
 	var _t2 = (J.n((_o1.get("rp") if _o1 is Dictionary else J.g(_o1, "rp"))) - J.n((N.get("rp") if N is Dictionary else J.g(N, "rp"))))
-	J.sk(_o1, "rp", _t2)
+	if _o1 is Dictionary: _o1["rp"] = _t2
+	else: J.sk(_o1, "rp", _t2)
 	L_GamePurse.rsLearn2(id)
 	if not J.t((L_GameData.S.get("rp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rp"))):
 		J.del(L_GameData.S, "rp")
 		pass
-	J.sk(L_GameData.S, "research", J.call_static("Object", "assign", [{}, (L_GameData.S.get("research") if L_GameData.S is Dictionary else J.g(L_GameData.S, "research")), {J.key(id): 1.0}]))
+	if L_GameData.S is Dictionary: L_GameData.S["research"] = J.call_static("Object", "assign", [{}, (L_GameData.S.get("research") if L_GameData.S is Dictionary else J.g(L_GameData.S, "research")), {J.key(id): 1.0}])
+	else: J.sk(L_GameData.S, "research", J.call_static("Object", "assign", [{}, (L_GameData.S.get("research") if L_GameData.S is Dictionary else J.g(L_GameData.S, "research")), {J.key(id): 1.0}]))
 	L_GamePlayer.tally("rsNodes")
 	if J.t((N.get("cap") if N is Dictionary else J.g(N, "cap"))):
 		L_GamePlayer.tally(("rsCap_" + J.s((N.get("br") if N is Dictionary else J.g(N, "br")))))
@@ -153,7 +156,8 @@ static func rsStudy():
 		pass
 	var _o1 = L_GameData.S
 	var _t2 = J.n((_o1.get("watches") if _o1 is Dictionary else J.g(_o1, "watches")))
-	J.sk(_o1, "watches", _t2 + -1.0)
+	if _o1 is Dictionary: _o1["watches"] = _t2 + -1.0
+	else: J.sk(_o1, "watches", _t2 + -1.0)
 	L_GamePlayer.tally("rsStudy")
 	var g = rsGain(rsStudyRP(), "study")
 	if J.le((L_GameData.S.get("watches") if L_GameData.S is Dictionary else J.g(L_GameData.S, "watches")), 0.0):
@@ -233,14 +237,16 @@ static func rsDoctrine(d = null):
 		return d
 		pass
 	if not J.t((r.get("rsD") if r is Dictionary else J.g(r, "rsD"))):
-		J.sk(r, "rsD", ((L_GameRuns.BLOW.get("n") if L_GameRuns.BLOW is Dictionary else J.g(L_GameRuns.BLOW, "n")) if J.t((L_GameRuns.BLOW.get("n") if L_GameRuns.BLOW is Dictionary else J.g(L_GameRuns.BLOW, "n"))) else 1.0))
+		if r is Dictionary: r["rsD"] = ((L_GameRuns.BLOW.get("n") if L_GameRuns.BLOW is Dictionary else J.g(L_GameRuns.BLOW, "n")) if J.t((L_GameRuns.BLOW.get("n") if L_GameRuns.BLOW is Dictionary else J.g(L_GameRuns.BLOW, "n"))) else 1.0)
+		else: J.sk(r, "rsD", ((L_GameRuns.BLOW.get("n") if L_GameRuns.BLOW is Dictionary else J.g(L_GameRuns.BLOW, "n")) if J.t((L_GameRuns.BLOW.get("n") if L_GameRuns.BLOW is Dictionary else J.g(L_GameRuns.BLOW, "n"))) else 1.0))
 		pass
 	return (J.m_max_v([1.0, J.m_round((J.n(d) * 0.75))]) if (J.eq((r.get("rsD") if r is Dictionary else J.g(r, "rsD")), ((L_GameRuns.BLOW.get("n") if L_GameRuns.BLOW is Dictionary else J.g(L_GameRuns.BLOW, "n")) if J.t((L_GameRuns.BLOW.get("n") if L_GameRuns.BLOW is Dictionary else J.g(L_GameRuns.BLOW, "n"))) else 1.0)) and not J.t((r.get("rsD2") if r is Dictionary else J.g(r, "rsD2")))) else d)
 
 static func rsDoctrineDone():
 	var r = ((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")) if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else L_GameData.S)
 	if (((r is Array or r is Dictionary or (r and r == r)) and J.t((r.get("rsD") if r is Dictionary else J.g(r, "rsD")))) and not J.t((r.get("rsD2") if r is Dictionary else J.g(r, "rsD2")))):
-		J.sk(r, "rsD2", 1.0)
+		if r is Dictionary: r["rsD2"] = 1.0
+		else: J.sk(r, "rsD2", 1.0)
 		pass
 
 static func rsDawn():
@@ -251,15 +257,18 @@ static func rsDawn():
 
 static func rsKeep(keep = null):
 	if J.t((L_GameData.S.get("rp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rp"))):
-		J.sk(keep, "rp", (L_GameData.S.get("rp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rp")))
+		if keep is Dictionary: keep["rp"] = (L_GameData.S.get("rp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rp"))
+		else: J.sk(keep, "rp", (L_GameData.S.get("rp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rp")))
 		pass
 	if J.t((L_GameData.S.get("research") if L_GameData.S is Dictionary else J.g(L_GameData.S, "research"))):
-		J.sk(keep, "research", (L_GameData.S.get("research") if L_GameData.S is Dictionary else J.g(L_GameData.S, "research")))
+		if keep is Dictionary: keep["research"] = (L_GameData.S.get("research") if L_GameData.S is Dictionary else J.g(L_GameData.S, "research"))
+		else: J.sk(keep, "research", (L_GameData.S.get("research") if L_GameData.S is Dictionary else J.g(L_GameData.S, "research")))
 		pass
 
 static func rsFix(g = null):
 	if J.has_key(g, "rp"):
-		J.sk(g, "rp", J.m_max_v([0.0, J.bor((g.get("rp") if g is Dictionary else J.g(g, "rp")), 0.0)]))
+		if g is Dictionary: g["rp"] = J.m_max_v([0.0, J.bor((g.get("rp") if g is Dictionary else J.g(g, "rp")), 0.0)])
+		else: J.sk(g, "rp", J.m_max_v([0.0, J.bor((g.get("rp") if g is Dictionary else J.g(g, "rp")), 0.0)]))
 		if not J.t((g.get("rp") if g is Dictionary else J.g(g, "rp"))):
 			J.del(g, "rp")
 			pass
@@ -274,7 +283,8 @@ static func rsFix(g = null):
 				pass
 			pass
 		if J.t(J.length_(J.call_static("Object", "keys", [o]))):
-			J.sk(g, "research", o)
+			if g is Dictionary: g["research"] = o
+			else: J.sk(g, "research", o)
 			pass
 		else:
 			J.del(g, "research")

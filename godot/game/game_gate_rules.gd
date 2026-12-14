@@ -168,10 +168,14 @@ static func giveAbility(e = null, id = null, faster = null):
 	for k in J.iter(["kit", "kitIx", "mvN", "twist", "imm", "res", "edictT"]):
 		J.del(e, k)
 		pass
-	J.sk(e, "abil", id)
-	J.sk(e, "abilT", (J.n(J.g(J.gi(BOSS_ABIL, id), "every")) - J.n((faster if (faster is Array or faster is Dictionary or (faster and faster == faster)) else 0.0))))
-	J.sk(e, "summoned", 0.0)
-	J.sk(e, "fast", (faster if (faster is Array or faster is Dictionary or (faster and faster == faster)) else 0.0))
+	if e is Dictionary: e["abil"] = id
+	else: J.sk(e, "abil", id)
+	if e is Dictionary: e["abilT"] = (J.n(J.g(J.gi(BOSS_ABIL, id), "every")) - J.n((faster if (faster is Array or faster is Dictionary or (faster and faster == faster)) else 0.0)))
+	else: J.sk(e, "abilT", (J.n(J.g(J.gi(BOSS_ABIL, id), "every")) - J.n((faster if (faster is Array or faster is Dictionary or (faster and faster == faster)) else 0.0))))
+	if e is Dictionary: e["summoned"] = 0.0
+	else: J.sk(e, "summoned", 0.0)
+	if e is Dictionary: e["fast"] = (faster if (faster is Array or faster is Dictionary or (faster and faster == faster)) else 0.0)
+	else: J.sk(e, "fast", (faster if (faster is Array or faster is Dictionary or (faster and faster == faster)) else 0.0))
 
 static func bossTurn(e = null):
 	if not J.t(J.gi(BOSS_ABIL, (e.get("abil") if e is Dictionary else J.g(e, "abil")))):
@@ -182,8 +186,10 @@ static func bossTurn(e = null):
 	var gap = _f1
 	if J.t((e.get("charging") if e is Dictionary else J.g(e, "charging"))):
 		var mv_1 = ((e.get("move") if e is Dictionary else J.g(e, "move")) if J.t((e.get("move") if e is Dictionary else J.g(e, "move"))) else (e.get("abil") if e is Dictionary else J.g(e, "abil")))
-		J.sk(e, "charging", false)
-		J.sk(e, "move", null)
+		if e is Dictionary: e["charging"] = false
+		else: J.sk(e, "charging", false)
+		if e is Dictionary: e["move"] = null
+		else: J.sk(e, "move", null)
 		L_GameRuns.BLOW = {"n": (e.get("name") if e is Dictionary else J.g(e, "name")), "k": "sig", "mv": mv_1, "w": 1.0}
 		fireAbility(e, mv_1)
 		L_GameResearch.rsDoctrineDone()
@@ -191,23 +197,28 @@ static func bossTurn(e = null):
 		if (J.t((e.get("kit") if e is Dictionary else J.g(e, "kit"))) and (not (mv_1 is String and mv_1 == "sunder"))):
 			L_GameBossKits.nextMove(e)
 			pass
-		J.sk(e, "abilT", J.fcall(gap, [mv_1]))
+		if e is Dictionary: e["abilT"] = J.fcall(gap, [mv_1])
+		else: J.sk(e, "abilT", J.fcall(gap, [mv_1]))
 		return true
 		pass
 	var _o2 = e
 	var _t3 = J.n((_o2.get("abilT") if _o2 is Dictionary else J.g(_o2, "abilT")))
-	J.sk(_o2, "abilT", _t3 + -1.0)
+	if _o2 is Dictionary: _o2["abilT"] = _t3 + -1.0
+	else: J.sk(_o2, "abilT", _t3 + -1.0)
 	if ((_t3 + -1.0) > 0.0):
 		return false
 		pass
 	var mv_2 = sigMove(e)
 	var A_ = J.gi(BOSS_ABIL, mv_2)
 	if (J.t((e.get("phase2") if e is Dictionary else J.g(e, "phase2"))) and not J.t((e.get("twist") if e is Dictionary else J.g(e, "twist")))):
-		J.sk(e, "alt", (not J.t((e.get("alt") if e is Dictionary else J.g(e, "alt")))))
+		if e is Dictionary: e["alt"] = (not J.t((e.get("alt") if e is Dictionary else J.g(e, "alt"))))
+		else: J.sk(e, "alt", (not J.t((e.get("alt") if e is Dictionary else J.g(e, "alt")))))
 		pass
 	if (J.t((A_.get("warn") if A_ is Dictionary else J.g(A_, "warn"))) or J.t((e.get("phase2") if e is Dictionary else J.g(e, "phase2")))):
-		J.sk(e, "charging", true)
-		J.sk(e, "move", mv_2)
+		if e is Dictionary: e["charging"] = true
+		else: J.sk(e, "charging", true)
+		if e is Dictionary: e["move"] = mv_2
+		else: J.sk(e, "move", mv_2)
 		if (mv_2 is String and mv_2 == "block"):
 			L_GameBossKits.blockTarget(e)
 			pass
@@ -226,7 +237,8 @@ static func bossTurn(e = null):
 	if J.t((e.get("kit") if e is Dictionary else J.g(e, "kit"))):
 		L_GameBossKits.nextMove(e)
 		pass
-	J.sk(e, "abilT", J.fcall(gap, [mv_2]))
+	if e is Dictionary: e["abilT"] = J.fcall(gap, [mv_2])
+	else: J.sk(e, "abilT", J.fcall(gap, [mv_2]))
 	return true
 
 static func chargeInfo(e = null):
@@ -274,7 +286,8 @@ static func summonAdd(e = null, kind = null, role = null):
 			setKind(a, kind)
 			pass
 		if (role is Array or role is Dictionary or (role and role == role)):
-			J.sk(a, "role", role)
+			if a is Dictionary: a["role"] = role
+			else: J.sk(a, "role", role)
 			pass
 		return a
 	var mk = _f1
@@ -309,28 +322,37 @@ static func summonAdd(e = null, kind = null, role = null):
 	foeRise([a_1])
 	var _o4 = e
 	var _t5 = J.n((_o4.get("summoned") if _o4 is Dictionary else J.g(_o4, "summoned")))
-	J.sk(_o4, "summoned", _t5 + 1.0)
+	if _o4 is Dictionary: _o4["summoned"] = _t5 + 1.0
+	else: J.sk(_o4, "summoned", _t5 + 1.0)
 	J.mc_push(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "enemies"), a_1)
 	return a_1
 
 static func setKind(a = null, kind = null):
 	for D_ in J.iter(L_GameData.DUNGEONS):
 		var _f1 = func(m = null):
-			return J.eq(J.gi(m, 0.0), kind)
+			return J.eq((m[0] if m is Array and m.size() > 0 else J.gi(m, 0.0)), kind)
 		var t = J.mc_find((D_.get("mobs") if D_ is Dictionary else J.g(D_, "mobs")), _f1)
 		if not (t is Array or t is Dictionary or (t and t == t)):
 			continue
 			pass
-		var s = L_GamePlayer.mobStats((a.get("rankI") if a is Dictionary else J.g(a, "rankI")), (a.get("lvl") if a is Dictionary else J.g(a, "lvl")), J.gi(t, 2.0), J.gi(t, 3.0), false, (a.get("elite") if a is Dictionary else J.g(a, "elite")))
-		J.sk(a, "name", (((J.s(J.gi(J.mc_split((a.get("name") if a is Dictionary else J.g(a, "name")), " "), 0.0)) + " ") if J.t((a.get("elite") if a is Dictionary else J.g(a, "elite"))) else "") + J.s(J.gi(t, 0.0))))
-		J.sk(a, "base", J.gi(t, 0.0))
-		J.sk(a, "role", J.gi(t, 1.0))
-		J.sk(a, "hf", J.gi(t, 2.0))
-		J.sk(a, "af", J.gi(t, 3.0))
+		var s = L_GamePlayer.mobStats((a.get("rankI") if a is Dictionary else J.g(a, "rankI")), (a.get("lvl") if a is Dictionary else J.g(a, "lvl")), (t[2] if t is Array and t.size() > 2 else J.gi(t, 2.0)), (t[3] if t is Array and t.size() > 3 else J.gi(t, 3.0)), false, (a.get("elite") if a is Dictionary else J.g(a, "elite")))
+		if a is Dictionary: a["name"] = (((J.s(J.gi(J.mc_split((a.get("name") if a is Dictionary else J.g(a, "name")), " "), 0.0)) + " ") if J.t((a.get("elite") if a is Dictionary else J.g(a, "elite"))) else "") + J.s((t[0] if t is Array and t.size() > 0 else J.gi(t, 0.0))))
+		else: J.sk(a, "name", (((J.s(J.gi(J.mc_split((a.get("name") if a is Dictionary else J.g(a, "name")), " "), 0.0)) + " ") if J.t((a.get("elite") if a is Dictionary else J.g(a, "elite"))) else "") + J.s((t[0] if t is Array and t.size() > 0 else J.gi(t, 0.0)))))
+		if a is Dictionary: a["base"] = (t[0] if t is Array and t.size() > 0 else J.gi(t, 0.0))
+		else: J.sk(a, "base", (t[0] if t is Array and t.size() > 0 else J.gi(t, 0.0)))
+		if a is Dictionary: a["role"] = (t[1] if t is Array and t.size() > 1 else J.gi(t, 1.0))
+		else: J.sk(a, "role", (t[1] if t is Array and t.size() > 1 else J.gi(t, 1.0)))
+		if a is Dictionary: a["hf"] = (t[2] if t is Array and t.size() > 2 else J.gi(t, 2.0))
+		else: J.sk(a, "hf", (t[2] if t is Array and t.size() > 2 else J.gi(t, 2.0)))
+		if a is Dictionary: a["af"] = (t[3] if t is Array and t.size() > 3 else J.gi(t, 3.0))
+		else: J.sk(a, "af", (t[3] if t is Array and t.size() > 3 else J.gi(t, 3.0)))
 		var _t2 = (s.get("hp") if s is Dictionary else J.g(s, "hp"))
-		J.sk(a, "hp", _t2)
-		J.sk(a, "maxHp", _t2)
-		J.sk(a, "atk", (s.get("atk") if s is Dictionary else J.g(s, "atk")))
+		if a is Dictionary: a["hp"] = _t2
+		else: J.sk(a, "hp", _t2)
+		if a is Dictionary: a["maxHp"] = _t2
+		else: J.sk(a, "maxHp", _t2)
+		if a is Dictionary: a["atk"] = (s.get("atk") if s is Dictionary else J.g(s, "atk"))
+		else: J.sk(a, "atk", (s.get("atk") if s is Dictionary else J.g(s, "atk")))
 		return a
 		pass
 	return a
@@ -348,17 +370,19 @@ static func fireAbility(e = null, mv = null):
 		var got = J.mc_filter(J.mc_concat([summonAdd(e), summonAdd(e)], ([summonAdd(e)] if J.eq((e.get("twist") if e is Dictionary else J.g(e, "twist")), "crown") else [])), J.builtin("Boolean"))
 		if J.eq((e.get("twist") if e is Dictionary else J.g(e, "twist")), "crown"):
 			var _f1 = func(a = null):
-				J.sk(a, "kitO", "pack")
+				if a is Dictionary: a["kitO"] = "pack"
+				else: J.sk(a, "kitO", "pack")
 			J.mc_forEach(got, _f1)
 			pass
 		var _f2 = func(x = null):
 			return (x.get("name") if x is Dictionary else J.g(x, "name"))
-		J.fcall(L_GameRuns.log_, [((((((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " uses ") + J.s((A_.get("name") if A_ is Dictionary else J.g(A_, "name")))) + ": ") + J.mc_join(J.mc_map(got, _f2), " and ")) + " join the fight.") if J.t(J.length_(got)) else (J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " calls, but nothing more answers.")), "bad"])
+		J.fcall(L_GameRuns.log_, [((((((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " uses ") + J.s((A_.get("name") if A_ is Dictionary else J.g(A_, "name")))) + ": ") + J.mc_join(J.mc_map(got, _f2), " and ")) + " join the fight.") if J.t((float(got.size()) if got is Array else J.length_(got))) else (J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " calls, but nothing more answers.")), "bad"])
 		pass
 	else:
 		if (mv is String and mv == "bonewall"):
 			var _f3 = func(f = null):
-				J.sk(f, "shield", J.m_min_v([J.m_round((J.n((f.get("maxHp") if f is Dictionary else J.g(f, "maxHp"))) * 0.4)), J.add(((f.get("shield") if f is Dictionary else J.g(f, "shield")) if J.t((f.get("shield") if f is Dictionary else J.g(f, "shield"))) else 0.0), J.m_round((J.n((f.get("maxHp") if f is Dictionary else J.g(f, "maxHp"))) * 0.2)))]))
+				if f is Dictionary: f["shield"] = J.m_min_v([J.m_round((J.n((f.get("maxHp") if f is Dictionary else J.g(f, "maxHp"))) * 0.4)), J.add(((f.get("shield") if f is Dictionary else J.g(f, "shield")) if J.t((f.get("shield") if f is Dictionary else J.g(f, "shield"))) else 0.0), J.m_round((J.n((f.get("maxHp") if f is Dictionary else J.g(f, "maxHp"))) * 0.2)))])
+				else: J.sk(f, "shield", J.m_min_v([J.m_round((J.n((f.get("maxHp") if f is Dictionary else J.g(f, "maxHp"))) * 0.4)), J.add(((f.get("shield") if f is Dictionary else J.g(f, "shield")) if J.t((f.get("shield") if f is Dictionary else J.g(f, "shield"))) else 0.0), J.m_round((J.n((f.get("maxHp") if f is Dictionary else J.g(f, "maxHp"))) * 0.2)))]))
 				L_Fx.fxe("ward", f)
 			J.mc_forEach(foes, _f3)
 			J.fcall(L_GameRuns.log_, [(J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " raises a Bone Wall. Every foe is shielded."), "bad"])
@@ -383,20 +407,24 @@ static func fireAbility(e = null, mv = null):
 				pass
 			else:
 				if (mv is String and mv == "hymn"):
-					J.sk(r, "silence", L_GamePantheon.silenceT(3.0))
+					if r is Dictionary: r["silence"] = L_GamePantheon.silenceT(3.0)
+					else: J.sk(r, "silence", L_GamePantheon.silenceT(3.0))
 					var _f6 = func(f_1 = null):
-						J.sk(f_1, "hp", J.m_min_v([(f_1.get("maxHp") if f_1 is Dictionary else J.g(f_1, "maxHp")), J.add((f_1.get("hp") if f_1 is Dictionary else J.g(f_1, "hp")), J.m_round((J.n((f_1.get("maxHp") if f_1 is Dictionary else J.g(f_1, "maxHp"))) * 0.1)))]))
+						if f_1 is Dictionary: f_1["hp"] = J.m_min_v([(f_1.get("maxHp") if f_1 is Dictionary else J.g(f_1, "maxHp")), J.add((f_1.get("hp") if f_1 is Dictionary else J.g(f_1, "hp")), J.m_round((J.n((f_1.get("maxHp") if f_1 is Dictionary else J.g(f_1, "maxHp"))) * 0.1)))])
+						else: J.sk(f_1, "hp", J.m_min_v([(f_1.get("maxHp") if f_1 is Dictionary else J.g(f_1, "maxHp")), J.add((f_1.get("hp") if f_1 is Dictionary else J.g(f_1, "hp")), J.m_round((J.n((f_1.get("maxHp") if f_1 is Dictionary else J.g(f_1, "maxHp"))) * 0.1)))]))
 					J.mc_forEach(foes, _f6)
 					J.fcall(L_GameRuns.log_, [(J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " sings the Hymn of Silence. Your skills are silenced for 2 turns and every foe mends."), "bad"])
 					pass
 				else:
 					if (mv is String and mv == "seedfall"):
 						var _f7 = func(f_2 = null):
-							J.sk(f_2, "hp", J.m_min_v([(f_2.get("maxHp") if f_2 is Dictionary else J.g(f_2, "maxHp")), J.add((f_2.get("hp") if f_2 is Dictionary else J.g(f_2, "hp")), J.m_round((J.n((f_2.get("maxHp") if f_2 is Dictionary else J.g(f_2, "maxHp"))) * 0.15)))]))
+							if f_2 is Dictionary: f_2["hp"] = J.m_min_v([(f_2.get("maxHp") if f_2 is Dictionary else J.g(f_2, "maxHp")), J.add((f_2.get("hp") if f_2 is Dictionary else J.g(f_2, "hp")), J.m_round((J.n((f_2.get("maxHp") if f_2 is Dictionary else J.g(f_2, "maxHp"))) * 0.15)))])
+							else: J.sk(f_2, "hp", J.m_min_v([(f_2.get("maxHp") if f_2 is Dictionary else J.g(f_2, "maxHp")), J.add((f_2.get("hp") if f_2 is Dictionary else J.g(f_2, "hp")), J.m_round((J.n((f_2.get("maxHp") if f_2 is Dictionary else J.g(f_2, "maxHp"))) * 0.15)))]))
 						J.mc_forEach(foes, _f7)
 						var a_3 = summonAdd(e)
 						if ((a_3 is Array or a_3 is Dictionary or (a_3 and a_3 == a_3)) and J.t((e.get("kit") if e is Dictionary else J.g(e, "kit")))):
-							J.sk(a_3, "seed", (r.get("turn") if r is Dictionary else J.g(r, "turn")))
+							if a_3 is Dictionary: a_3["seed"] = (r.get("turn") if r is Dictionary else J.g(r, "turn"))
+							else: J.sk(a_3, "seed", (r.get("turn") if r is Dictionary else J.g(r, "turn")))
 							pass
 						J.fcall(L_GameRuns.log_, [(((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " scatters Seedfall. Every foe mends") + (((" and " + J.s((a_3.get("name") if a_3 is Dictionary else J.g(a_3, "name")))) + " sprouts from the ground") if (a_3 is Array or a_3 is Dictionary or (a_3 and a_3 == a_3)) else "")) + "."), "bad"])
 						pass
@@ -415,7 +443,7 @@ static func fireAbility(e = null, mv = null):
 									var _f8 = func(m = null):
 										return (J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0) if J.t(J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "vanguard")) else J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "vanguard"))
 									var v = (J.mc_filter((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), _f8) if J.gt((r.get("taunt") if r is Dictionary else J.g(r, "taunt")), 0.0) else [])
-									if J.t(J.length_(v)):
+									if J.t((float(v.size()) if v is Array else J.length_(v))):
 										var t = L_GameData.pick(v)
 										var d_2 = J.fcall(L_GameRuns.hit, [((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * 2.2) * J.n(L_GameData.enrage(e)))])
 										L_GameRuns.hurtAlly(t, d_2)
@@ -438,14 +466,18 @@ static func playerFalls():
 	var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 	var lim = (2.0 if J.t(L_GameData.hasFlag("deathless")) else (1.0 if J.t(L_GameData.hasFlag("undying")) else 0.0))
 	if J.lt(((r.get("revives") if r is Dictionary else J.g(r, "revives")) if J.t((r.get("revives") if r is Dictionary else J.g(r, "revives"))) else 0.0), lim):
-		J.sk(r, "revives", J.add(((r.get("revives") if r is Dictionary else J.g(r, "revives")) if J.t((r.get("revives") if r is Dictionary else J.g(r, "revives"))) else 0.0), 1.0))
-		J.sk(P_, "hp", J.m_round((J.n(L_GamePlayer.pMax()) * (0.5 if J.t(L_GameData.hasFlag("deathless")) else 0.3))))
+		if r is Dictionary: r["revives"] = J.add(((r.get("revives") if r is Dictionary else J.g(r, "revives")) if J.t((r.get("revives") if r is Dictionary else J.g(r, "revives"))) else 0.0), 1.0)
+		else: J.sk(r, "revives", J.add(((r.get("revives") if r is Dictionary else J.g(r, "revives")) if J.t((r.get("revives") if r is Dictionary else J.g(r, "revives"))) else 0.0), 1.0))
+		if P_ is Dictionary: P_["hp"] = J.m_round((J.n(L_GamePlayer.pMax()) * (0.5 if J.t(L_GameData.hasFlag("deathless")) else 0.3)))
+		else: J.sk(P_, "hp", J.m_round((J.n(L_GamePlayer.pMax()) * (0.5 if J.t(L_GameData.hasFlag("deathless")) else 0.3))))
 		J.fcall(L_GameRuns.log_, [(("Your armor refuses to break. You rise at " + J.s((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")))) + " HP."), "ok"])
 		return false
 		pass
 	if ((J.t(L_GamePantheon.blessed("hon")) and not J.t((r.get("tw") if r is Dictionary else J.g(r, "tw")))) and not J.t((r.get("grace") if r is Dictionary else J.g(r, "grace")))):
-		J.sk(r, "grace", true)
-		J.sk(P_, "hp", J.m_max_v([1.0, J.m_round((J.n(L_GamePlayer.pMax()) * J.n(L_GamePantheon.GRACE_HP)))]))
+		if r is Dictionary: r["grace"] = true
+		else: J.sk(r, "grace", true)
+		if P_ is Dictionary: P_["hp"] = J.m_max_v([1.0, J.m_round((J.n(L_GamePlayer.pMax()) * J.n(L_GamePantheon.GRACE_HP)))])
+		else: J.sk(P_, "hp", J.m_max_v([1.0, J.m_round((J.n(L_GamePlayer.pMax()) * J.n(L_GamePantheon.GRACE_HP)))]))
 		L_GamePlayer.tally("graced")
 		J.fcall(L_GameRuns.log_, [(("The Old Gods will not let you fall. You rise at " + J.s((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")))) + " HP."), "story"])
 		L_GamePlayer.moment("Grace", "gold")
@@ -482,7 +514,8 @@ static func sellItem(u = null):
 	var g = L_GameSkillsMarket.sellValue(it)
 	var _o2 = L_GameData.S
 	var _t3 = J.add((_o2.get("gold") if _o2 is Dictionary else J.g(_o2, "gold")), g)
-	J.sk(_o2, "gold", _t3)
+	if _o2 is Dictionary: _o2["gold"] = _t3
+	else: J.sk(_o2, "gold", _t3)
 	L_GamePlayer.tally("soldItems")
 	J.fcall(L_Scenes.sfx, ["coin"])
 	return g
@@ -508,7 +541,7 @@ static func sellTier(t = null):
 	for it in J.iter(list):
 		g = J.add(g, sellItem((it.get("u") if it is Dictionary else J.g(it, "u"))))
 		pass
-	return {"n": J.length_(list), "g": g}
+	return {"n": (float(list.size()) if list is Array else J.length_(list)), "g": g}
 
 static func sellJunk():
 	if (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")):
@@ -519,7 +552,7 @@ static func sellJunk():
 	for it in J.iter(list):
 		g = J.add(g, sellItem((it.get("u") if it is Dictionary else J.g(it, "u"))))
 		pass
-	return {"n": J.length_(list), "g": g}
+	return {"n": (float(list.size()) if list is Array else J.length_(list)), "g": g}
 
 static func addDot(u = null, k = null, d = null, t = null):
 	d = J.m_round(L_GameForge.hfPoison(u, k, d))
@@ -530,7 +563,8 @@ static func addDot(u = null, k = null, d = null, t = null):
 		t = J.add(t, L_GameWx.wxBurn())
 		pass
 	t = J.add(t, L_GameScars.scarDotT(u, k))
-	J.sk(u, "dots", ((u.get("dots") if u is Dictionary else J.g(u, "dots")) if J.t((u.get("dots") if u is Dictionary else J.g(u, "dots"))) else {}))
+	if u is Dictionary: u["dots"] = ((u.get("dots") if u is Dictionary else J.g(u, "dots")) if J.t((u.get("dots") if u is Dictionary else J.g(u, "dots"))) else {})
+	else: J.sk(u, "dots", ((u.get("dots") if u is Dictionary else J.g(u, "dots")) if J.t((u.get("dots") if u is Dictionary else J.g(u, "dots"))) else {}))
 	var o = J.gi((u.get("dots") if u is Dictionary else J.g(u, "dots")), k)
 	J.si((u.get("dots") if u is Dictionary else J.g(u, "dots")), k, ({"d": J.m_max_v([(o.get("d") if o is Dictionary else J.g(o, "d")), d]), "t": J.m_max_v([(o.get("t") if o is Dictionary else J.g(o, "t")), t])} if (o is Array or o is Dictionary or (o and o == o)) else {"d": d, "t": t}))
 
@@ -546,7 +580,8 @@ static func addSt(u = null, k = null, t = null):
 	if (((not (u is Array or u is Dictionary or (u and u == u)) or not J.gt((u.get("hp") if u is Dictionary else J.g(u, "hp")), 0.0)) or not J.t(J.gi(CONDS, k))) or J.t(L_GameSkillsMarket.stImmune(u, k))):
 		return false
 		pass
-	J.sk(u, "st", ((u.get("st") if u is Dictionary else J.g(u, "st")) if J.t((u.get("st") if u is Dictionary else J.g(u, "st"))) else {}))
+	if u is Dictionary: u["st"] = ((u.get("st") if u is Dictionary else J.g(u, "st")) if J.t((u.get("st") if u is Dictionary else J.g(u, "st"))) else {})
+	else: J.sk(u, "st", ((u.get("st") if u is Dictionary else J.g(u, "st")) if J.t((u.get("st") if u is Dictionary else J.g(u, "st"))) else {}))
 	J.si((u.get("st") if u is Dictionary else J.g(u, "st")), k, J.m_max_v([(J.gi((u.get("st") if u is Dictionary else J.g(u, "st")), k) if J.t(J.gi((u.get("st") if u is Dictionary else J.g(u, "st")), k)) else 0.0), t]))
 	return true
 
@@ -574,7 +609,8 @@ static func clearAll(u = null):
 		J.del(u, "readBy")
 		if ((u.get("prow") if u is Dictionary else J.g(u, "prow")) != null):
 			if J.t((u.get("prow") if u is Dictionary else J.g(u, "prow"))):
-				J.sk(u, "row", (u.get("prow") if u is Dictionary else J.g(u, "prow")))
+				if u is Dictionary: u["row"] = (u.get("prow") if u is Dictionary else J.g(u, "prow"))
+				else: J.sk(u, "row", (u.get("prow") if u is Dictionary else J.g(u, "prow")))
 				pass
 			else:
 				J.del(u, "row")
@@ -613,7 +649,7 @@ static func foeTarget(alive = null):
 	var _f2 = func(x = null, y = null):
 		return J.add(x, y)
 	var roll = (J.m_random() * J.n(J.mc_reduce(w, _f2, 0.0)))
-	var tg = J.gi(alive, 0.0)
+	var tg = (alive[0] if alive is Array and alive.size() > 0 else J.gi(alive, 0.0))
 	var i = 0.0
 	var _first3 = true
 	while true:
@@ -621,7 +657,7 @@ static func foeTarget(alive = null):
 			i = J.n(i) + 1.0
 			pass
 		_first3 = false
-		if not (J.lt(i, J.length_(alive))):
+		if not (J.lt(i, (float(alive.size()) if alive is Array else J.length_(alive)))):
 			break
 		roll = (J.n(roll) - J.n(J.gi(w, i)))
 		if J.le(roll, 0.0):
@@ -652,7 +688,7 @@ static func foeReach(e = null, alive = null):
 		return t
 		pass
 	var f = frontOf(alive)
-	return (f if J.t(J.length_(f)) else alive)
+	return (f if J.t((float(f.size()) if f is Array else J.length_(f))) else alive)
 
 static func minionTarget(m = null):
 	var t = L_GameAbbey.abbeyTarget(m, L_GameRuns.currentTarget())
@@ -672,7 +708,8 @@ static func setRow(uid = null):
 		return J.eq((x.get("uid") if x is Dictionary else J.g(x, "uid")), uid)
 	var m = J.mc_find(J.mc_concat((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), ((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve")) if J.t((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve"))) else [])), _f1)
 	if ((m is Array or m is Dictionary or (m and m == m)) and not J.t((m.get("wall") if m is Dictionary else J.g(m, "wall")))):
-		J.sk(m, "row", ("b" if J.eq(rowOf(m), "f") else "f"))
+		if m is Dictionary: m["row"] = ("b" if J.eq(rowOf(m), "f") else "f")
+		else: J.sk(m, "row", ("b" if J.eq(rowOf(m), "f") else "f"))
 		pass
 
 static func tauntPool(alive = null):
@@ -684,7 +721,7 @@ static func tauntPool(alive = null):
 		var _f1 = func(a = null):
 			return ((not J.eq((a.get("id") if a is Dictionary else J.g(a, "id")), "p")) if J.t(J.eq((a.get("role") if a is Dictionary else J.g(a, "role")), "vanguard")) else J.eq((a.get("role") if a is Dictionary else J.g(a, "role")), "vanguard"))
 		var v = J.mc_filter(alive, _f1)
-		if J.t(J.length_(v)):
+		if J.t((float(v.size()) if v is Array else J.length_(v))):
 			return v
 			pass
 		pass
@@ -700,7 +737,7 @@ static func mendTarget():
 static func rollIntent(e = null, k = null):
 	k = (k if (k is Array or k is Dictionary or (k and k == k)) else "it")
 	var alive = J.mc_filter(L_GameRuns.allies(), L_GameBossKits.hittable)
-	if not J.t(J.length_(alive)):
+	if not J.t((float(alive.size()) if alive is Array else J.length_(alive))):
 		J.si(e, k, null)
 		return null
 		pass
@@ -726,23 +763,27 @@ static func rollIntent(e = null, k = null):
 		var _f2 = func(a = null):
 			return (J.eq(rowOf(a), "b") if J.t((not J.eq((a.get("id") if a is Dictionary else J.g(a, "id")), "p"))) else (not J.eq((a.get("id") if a is Dictionary else J.g(a, "id")), "p")))
 		var back = J.mc_filter(alive, _f2)
-		tg = (L_GameData.pick(back) if J.t(J.length_(back)) else (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")))
+		tg = (L_GameData.pick(back) if J.t((float(back.size()) if back is Array else J.length_(back))) else (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")))
 		pass
 	var bw = (null if ((ki is Array or ki is Dictionary or (ki and ki == ki)) and J.t((ki.get("amb") if ki is Dictionary else J.g(ki, "amb")))) else L_GameSkillsMarket.bulwarkFor(tg, reach))
 	var _t3 = ({"k": "atk", "t": L_GameRuns.fxKey(bw), "bw": 1.0} if (bw is Array or bw is Dictionary or (bw and bw == bw)) else {"k": "atk", "t": L_GameRuns.fxKey(tg)})
 	J.si(e, k, _t3)
 	var it = _t3
 	if ((ki is Array or ki is Dictionary or (ki and ki == ki)) and J.t((ki.get("amb") if ki is Dictionary else J.g(ki, "amb")))):
-		J.sk(it, "amb", 1.0)
+		if it is Dictionary: it["amb"] = 1.0
+		else: J.sk(it, "amb", 1.0)
 		pass
 	if ((ki is Array or ki is Dictionary or (ki and ki == ki)) and J.t((ki.get("sf") if ki is Dictionary else J.g(ki, "sf")))):
-		J.sk(it, "sf", 1.0)
+		if it is Dictionary: it["sf"] = 1.0
+		else: J.sk(it, "sf", 1.0)
 		pass
 	if (mk is Array or mk is Dictionary or (mk and mk == mk)):
-		J.sk(it, "mk", 1.0)
+		if it is Dictionary: it["mk"] = 1.0
+		else: J.sk(it, "mk", 1.0)
 		pass
 	if (taunted is Array or taunted is Dictionary or (taunted and taunted == taunted)):
-		J.sk(it, "tn", 1.0)
+		if it is Dictionary: it["tn"] = 1.0
+		else: J.sk(it, "tn", 1.0)
 		pass
 	return it
 
@@ -798,7 +839,8 @@ static func planFoes():
 		pass
 	for e in J.iter(L_GameRuns.liveFoes()):
 		if (not J.t((e.get("it") if e is Dictionary else J.g(e, "it"))) and J.t((e.get("it2") if e is Dictionary else J.g(e, "it2")))):
-			J.sk(e, "it", (e.get("it2") if e is Dictionary else J.g(e, "it2")))
+			if e is Dictionary: e["it"] = (e.get("it2") if e is Dictionary else J.g(e, "it2"))
+			else: J.sk(e, "it", (e.get("it2") if e is Dictionary else J.g(e, "it2")))
 			J.del(e, "it2")
 			pass
 		if (J.eq((e.get("role") if e is Dictionary else J.g(e, "role")), "mender") and J.t((e.get("it") if e is Dictionary else J.g(e, "it")))):
@@ -986,28 +1028,35 @@ static func foeKnow(e = null):
 	var i = intentInfo(e)
 	var mv = (((e.get("move") if e is Dictionary else J.g(e, "move")) if J.t((e.get("move") if e is Dictionary else J.g(e, "move"))) else (e.get("abil") if e is Dictionary else J.g(e, "abil"))) if J.t((e.get("charging") if e is Dictionary else J.g(e, "charging"))) else ((i.get("mv") if i is Dictionary else J.g(i, "mv")) if (i is Array or i is Dictionary or (i and i == i)) else i))
 	if ((i is Array or i is Dictionary or (i and i == i)) and J.eq((i.get("k") if i is Dictionary else J.g(i, "k")), "atk")):
-		J.sk(o, "dmg", foeBlow(e, (i.get("tg") if i is Dictionary else J.g(i, "tg"))))
-		J.sk(o, "crit", ((not J.t(hasSt(e, "hexed"))) if J.t(J.eq((e.get("role") if e is Dictionary else J.g(e, "role")), "striker")) else J.eq((e.get("role") if e is Dictionary else J.g(e, "role")), "striker")))
+		if o is Dictionary: o["dmg"] = foeBlow(e, (i.get("tg") if i is Dictionary else J.g(i, "tg")))
+		else: J.sk(o, "dmg", foeBlow(e, (i.get("tg") if i is Dictionary else J.g(i, "tg"))))
+		if o is Dictionary: o["crit"] = ((not J.t(hasSt(e, "hexed"))) if J.t(J.eq((e.get("role") if e is Dictionary else J.g(e, "role")), "striker")) else J.eq((e.get("role") if e is Dictionary else J.g(e, "role")), "striker"))
+		else: J.sk(o, "crit", ((not J.t(hasSt(e, "hexed"))) if J.t(J.eq((e.get("role") if e is Dictionary else J.g(e, "role")), "striker")) else J.eq((e.get("role") if e is Dictionary else J.g(e, "role")), "striker")))
 		pass
 	if J.ge((o.get("lv") if o is Dictionary else J.g(o, "lv")), 2.0):
-		J.sk(o, "next", nextInfo(e))
+		if o is Dictionary: o["next"] = nextInfo(e)
+		else: J.sk(o, "next", nextInfo(e))
 		if (J.t((e.get("aff") if e is Dictionary else J.g(e, "aff"))) and J.t(J.length_((e.get("aff") if e is Dictionary else J.g(e, "aff"))))):
-			J.sk(o, "aff", (e.get("aff") if e is Dictionary else J.g(e, "aff")))
+			if o is Dictionary: o["aff"] = (e.get("aff") if e is Dictionary else J.g(e, "aff"))
+			else: J.sk(o, "aff", (e.get("aff") if e is Dictionary else J.g(e, "aff")))
 			pass
 		pass
 	if (J.ge((o.get("lv") if o is Dictionary else J.g(o, "lv")), 3.0) and (mv is Array or mv is Dictionary or (mv and mv == mv))):
-		J.sk(o, "sig", sigBlow(e, mv))
+		if o is Dictionary: o["sig"] = sigBlow(e, mv)
+		else: J.sk(o, "sig", sigBlow(e, mv))
 		pass
 	if J.ge((o.get("lv") if o is Dictionary else J.g(o, "lv")), 4.0):
 		if (mv is Array or mv is Dictionary or (mv and mv == mv)):
 			var c = L_GameRuns.blowCounters({"k": "sig", "mv": mv, "w": (1.0 if (J.t((e.get("charging") if e is Dictionary else J.g(e, "charging"))) or J.t(sigCharged(e, mv))) else 0.0)})
 			var _f1 = func(x = null):
 				return (not (x is String and x == "ward"))
-			J.sk(o, "ans", (c if J.t((o.get("sig") if o is Dictionary else J.g(o, "sig"))) else J.mc_filter(c, _f1)))
+			if o is Dictionary: o["ans"] = (c if J.t((o.get("sig") if o is Dictionary else J.g(o, "sig"))) else J.mc_filter(c, _f1))
+			else: J.sk(o, "ans", (c if J.t((o.get("sig") if o is Dictionary else J.g(o, "sig"))) else J.mc_filter(c, _f1)))
 			pass
 		else:
 			if ((((i is Array or i is Dictionary or (i and i == i)) and J.eq((i.get("k") if i is Dictionary else J.g(i, "k")), "atk")) and J.eq(J.g((i.get("tg") if i is Dictionary else J.g(i, "tg")), "id"), "p")) and J.ge((o.get("dmg") if o is Dictionary else J.g(o, "dmg")), (J.n(L_GamePlayer.pMax()) * 0.15))):
-				J.sk(o, "ans", L_GameRuns.blowCounters({"k": "hit"}))
+				if o is Dictionary: o["ans"] = L_GameRuns.blowCounters({"k": "hit"})
+				else: J.sk(o, "ans", L_GameRuns.blowCounters({"k": "hit"}))
 				pass
 		pass
 	return o
@@ -1034,7 +1083,8 @@ static func orderHints():
 				return J.eq((i.get("mv") if i is Dictionary else J.g(i, "mv")), "sunder")
 				pass
 			return ((not (J.eq(J.g((i.get("tg") if i is Dictionary else J.g(i, "tg")), "role"), "vanguard") and (not J.eq(J.g((i.get("tg") if i is Dictionary else J.g(i, "tg")), "id"), "p")))) if J.t(J.eq((i.get("k") if i is Dictionary else J.g(i, "k")), "atk")) else J.eq((i.get("k") if i is Dictionary else J.g(i, "k")), "atk"))
-		J.sk(h, "vanguard", J.length_(J.mc_filter(L_GameRuns.liveFoes(), _f1)))
+		if h is Dictionary: h["vanguard"] = J.length_(J.mc_filter(L_GameRuns.liveFoes(), _f1))
+		else: J.sk(h, "vanguard", J.length_(J.mc_filter(L_GameRuns.liveFoes(), _f1)))
 		pass
 	if J.t(L_GameFaithStory.canCommand("mender")):
 		var _f2 = func(m = null):
@@ -1042,7 +1092,8 @@ static func orderHints():
 		var _f3 = func(a = null, m_1 = null):
 			return J.add(a, J.m_round((J.n((m_1.get("atk") if m_1 is Dictionary else J.g(m_1, "atk"))) * 1.5)))
 		var w = J.mc_reduce(J.mc_filter((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), _f2), _f3, 0.0)
-		J.sk(h, "mender", (J.m_min_v([J.m_round((J.n(L_GamePlayer.pMax()) * 0.6)), J.add((P_.get("shield") if P_ is Dictionary else J.g(P_, "shield")), w)]) - J.n((P_.get("shield") if P_ is Dictionary else J.g(P_, "shield")))))
+		if h is Dictionary: h["mender"] = (J.m_min_v([J.m_round((J.n(L_GamePlayer.pMax()) * 0.6)), J.add((P_.get("shield") if P_ is Dictionary else J.g(P_, "shield")), w)]) - J.n((P_.get("shield") if P_ is Dictionary else J.g(P_, "shield"))))
+		else: J.sk(h, "mender", (J.m_min_v([J.m_round((J.n(L_GamePlayer.pMax()) * 0.6)), J.add((P_.get("shield") if P_ is Dictionary else J.g(P_, "shield")), w)]) - J.n((P_.get("shield") if P_ is Dictionary else J.g(P_, "shield")))))
 		pass
 	return h
 
@@ -1065,7 +1116,8 @@ static func combo(k = null, units = null, msg = null):
 			J.si((r.get("fx") if r is Dictionary else J.g(r, "fx")), id, _t3)
 			_t2 = _t3
 		var f = _t2
-		J.sk(f, "c", J.g(J.gi(COMBOS, k), "name"))
+		if f is Dictionary: f["c"] = J.g(J.gi(COMBOS, k), "name")
+		else: J.sk(f, "c", J.g(J.gi(COMBOS, k), "name"))
 		pass
 
 static func frozenChilled(t = null):
@@ -1073,7 +1125,8 @@ static func frozenChilled(t = null):
 	return (hasSt(t, "chilled") if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)
 
 static func frostbreak(t = null):
-	J.sk(t, "stun", 0.0)
+	if t is Dictionary: t["stun"] = 0.0
+	else: J.sk(t, "stun", 0.0)
 	combo("frostbreak", t, (("Frostbreak: " + J.s((t.get("name") if t is Dictionary else J.g(t, "name")))) + " shatters out of the ice."))
 
 static func foeOnHit(e = null, tg = null):
@@ -1131,7 +1184,7 @@ static func hasteStrikes():
 		var _f1 = func(v = null):
 			return J.gi({"poisons": "poisoned", "blights": "blighted", "sunders": "sundered", "hexes": "hexed", "chills": "chilled", "burns": "burning"}, J.gi(J.mc_split(J.mc_trim(v), " "), 0.0))
 		var xs = (J.mc_filter(J.mc_map(J.mc_split(x, " and "), _f1), J.builtin("Boolean")) if (x is Array or x is Dictionary or (x and x == x)) else [])
-		if J.t(J.length_(xs)):
+		if J.t((float(xs.size()) if xs is Array else J.length_(xs))):
 			combo("swift", tg, (((("Swift Blow: " + J.s((tg.get("name") if tg is Dictionary else J.g(tg, "name")))) + " is ") + J.mc_join(xs, ", ")) + "."))
 			pass
 		L_GameRuns.checkDeaths()
@@ -1143,7 +1196,7 @@ static func hasteStrikes():
 		var _f2 = func(a = null):
 			return J.gt((a.get("hp") if a is Dictionary else J.g(a, "hp")), 0.0)
 		var alive = J.mc_filter(L_GameRuns.allies(), _f2)
-		if not J.t(J.length_(alive)):
+		if not J.t((float(alive.size()) if alive is Array else J.length_(alive))):
 			break
 			pass
 		alive = foeReach(e, alive)
@@ -1186,7 +1239,8 @@ static func tickDots():
 				pass
 			var _o2 = o
 			var _t3 = J.n((_o2.get("t") if _o2 is Dictionary else J.g(_o2, "t")))
-			J.sk(_o2, "t", _t3 + -1.0)
+			if _o2 is Dictionary: _o2["t"] = _t3 + -1.0
+			else: J.sk(_o2, "t", _t3 + -1.0)
 			if ((_t3 + -1.0) <= 0.0):
 				J.del((u.get("dots") if u is Dictionary else J.g(u, "dots")), k)
 				pass
@@ -1216,7 +1270,8 @@ static func tickDots():
 			var n = J.m_min_v([d_1, (u_2.get("hp") if u_2 is Dictionary else J.g(u_2, "hp"))])
 			var _o6 = u_2
 			var _t7 = (J.n((_o6.get("hp") if _o6 is Dictionary else J.g(_o6, "hp"))) - J.n(n))
-			J.sk(_o6, "hp", _t7)
+			if _o6 is Dictionary: _o6["hp"] = _t7
+			else: J.sk(_o6, "hp", _t7)
 			if J.gt(n, 0.0):
 				L_GameRuns.mark(u_2, n, 0.0)
 				if J.eq((u_2.get("id") if u_2 is Dictionary else J.g(u_2, "id")), "p"):
@@ -1264,27 +1319,34 @@ static func rollEvent():
 	if J.eq((ev.get("id") if ev is Dictionary else J.g(ev, "id")), "godshrine"):
 		var _f6 = func(g = null):
 			return (not J.eq(g, L_GamePantheon.faithOf()))
-		J.sk(ev, "g", L_GameData.pick(J.mc_filter(L_GamePantheon.GODS, _f6)))
+		if ev is Dictionary: ev["g"] = L_GameData.pick(J.mc_filter(L_GamePantheon.GODS, _f6))
+		else: J.sk(ev, "g", L_GameData.pick(J.mc_filter(L_GamePantheon.GODS, _f6)))
 		pass
 	if J.eq((ev.get("id") if ev is Dictionary else J.g(ev, "id")), "pedlar"):
-		J.sk(ev, "pot", L_GameData.pick(J.call_static("Object", "keys", [L_GameSkillsMarket.POTIONS])))
-		J.sk(ev, "price", J.m_ceil(J.div(J.n(J.mcall(J.gi(L_GameSkillsMarket.POTIONS, (ev.get("pot") if ev is Dictionary else J.g(ev, "pot"))), "price", [])), 2.0)))
+		if ev is Dictionary: ev["pot"] = L_GameData.pick(J.call_static("Object", "keys", [L_GameSkillsMarket.POTIONS]))
+		else: J.sk(ev, "pot", L_GameData.pick(J.call_static("Object", "keys", [L_GameSkillsMarket.POTIONS])))
+		if ev is Dictionary: ev["price"] = J.m_ceil(J.div(J.n(J.mcall(J.gi(L_GameSkillsMarket.POTIONS, (ev.get("pot") if ev is Dictionary else J.g(ev, "pot"))), "price", [])), 2.0))
+		else: J.sk(ev, "price", J.m_ceil(J.div(J.n(J.mcall(J.gi(L_GameSkillsMarket.POTIONS, (ev.get("pot") if ev is Dictionary else J.g(ev, "pot"))), "price", [])), 2.0)))
 		pass
 	return ev
 
 static func corpseOf(e = null):
 	var c = {"id": ("c" + J.s((e.get("id") if e is Dictionary else J.g(e, "id")))), "armed": L_GameData.isArmed((e.get("base") if e is Dictionary else J.g(e, "base"))), "name": (e.get("name") if e is Dictionary else J.g(e, "name")), "base": (e.get("base") if e is Dictionary else J.g(e, "base")), "role": (e.get("role") if e is Dictionary else J.g(e, "role")), "rankI": (e.get("rankI") if e is Dictionary else J.g(e, "rankI")), "lvl": (e.get("lvl") if e is Dictionary else J.g(e, "lvl")), "hf": (e.get("hf") if e is Dictionary else J.g(e, "hf")), "af": (e.get("af") if e is Dictionary else J.g(e, "af")), "tw": (e.get("tw") if e is Dictionary else J.g(e, "tw")), "boss": (e.get("boss") if e is Dictionary else J.g(e, "boss")), "elite": (e.get("elite") if e is Dictionary else J.g(e, "elite")), "tried": false, "result": null, "minion": null}
 	if (J.t((e.get("aff") if e is Dictionary else J.g(e, "aff"))) and J.t(J.length_((e.get("aff") if e is Dictionary else J.g(e, "aff"))))):
-		J.sk(c, "aff", J.mc_slice((e.get("aff") if e is Dictionary else J.g(e, "aff"))))
+		if c is Dictionary: c["aff"] = J.mc_slice((e.get("aff") if e is Dictionary else J.g(e, "aff")))
+		else: J.sk(c, "aff", J.mc_slice((e.get("aff") if e is Dictionary else J.g(e, "aff"))))
 		pass
 	if (J.t((e.get("dots") if e is Dictionary else J.g(e, "dots"))) and J.t(J.g((e.get("dots") if e is Dictionary else J.g(e, "dots")), "blight"))):
-		J.sk(c, "bl", J.g(J.g((e.get("dots") if e is Dictionary else J.g(e, "dots")), "blight"), "d"))
+		if c is Dictionary: c["bl"] = J.g(J.g((e.get("dots") if e is Dictionary else J.g(e, "dots")), "blight"), "d")
+		else: J.sk(c, "bl", J.g(J.g((e.get("dots") if e is Dictionary else J.g(e, "dots")), "blight"), "d"))
 		pass
 	if (J.t((e.get("cd") if e is Dictionary else J.g(e, "cd"))) and J.le((e.get("hp") if e is Dictionary else J.g(e, "hp")), 0.0)):
-		J.sk(c, "cd", (e.get("cd") if e is Dictionary else J.g(e, "cd")))
+		if c is Dictionary: c["cd"] = (e.get("cd") if e is Dictionary else J.g(e, "cd"))
+		else: J.sk(c, "cd", (e.get("cd") if e is Dictionary else J.g(e, "cd")))
 		pass
 	if J.t((e.get("avg") if e is Dictionary else J.g(e, "avg"))):
-		J.sk(c, "avg", (e.get("avg") if e is Dictionary else J.g(e, "avg")))
+		if c is Dictionary: c["avg"] = (e.get("avg") if e is Dictionary else J.g(e, "avg"))
+		else: J.sk(c, "avg", (e.get("avg") if e is Dictionary else J.g(e, "avg")))
 		pass
 	return c
 
@@ -1298,8 +1360,10 @@ static func stitchUp(a = null):
 	if (((J.eq((a.get("id") if a is Dictionary else J.g(a, "id")), "p") or J.gt((a.get("hp") if a is Dictionary else J.g(a, "hp")), 0.0)) or not J.t(L_GameSkillsMarket.hasTrait(a, "stitched"))) or J.ge(((a.get("sx") if a is Dictionary else J.g(a, "sx")) if J.t((a.get("sx") if a is Dictionary else J.g(a, "sx"))) else 0.0), (2.0 if J.t(L_GameSkillsMarket.hasTrait(a, "patchwork")) else 1.0))):
 		return false
 		pass
-	J.sk(a, "sx", J.add(((a.get("sx") if a is Dictionary else J.g(a, "sx")) if J.t((a.get("sx") if a is Dictionary else J.g(a, "sx"))) else 0.0), 1.0))
-	J.sk(a, "hp", J.m_max_v([1.0, J.m_round((J.n((a.get("maxHp") if a is Dictionary else J.g(a, "maxHp"))) * J.n((0.5 if J.t(L_GameSkillsMarket.hasTrait(a, "deathlesshusk")) else STITCH_HP))))]))
+	if a is Dictionary: a["sx"] = J.add(((a.get("sx") if a is Dictionary else J.g(a, "sx")) if J.t((a.get("sx") if a is Dictionary else J.g(a, "sx"))) else 0.0), 1.0)
+	else: J.sk(a, "sx", J.add(((a.get("sx") if a is Dictionary else J.g(a, "sx")) if J.t((a.get("sx") if a is Dictionary else J.g(a, "sx"))) else 0.0), 1.0))
+	if a is Dictionary: a["hp"] = J.m_max_v([1.0, J.m_round((J.n((a.get("maxHp") if a is Dictionary else J.g(a, "maxHp"))) * J.n((0.5 if J.t(L_GameSkillsMarket.hasTrait(a, "deathlesshusk")) else STITCH_HP))))])
+	else: J.sk(a, "hp", J.m_max_v([1.0, J.m_round((J.n((a.get("maxHp") if a is Dictionary else J.g(a, "maxHp"))) * J.n((0.5 if J.t(L_GameSkillsMarket.hasTrait(a, "deathlesshusk")) else STITCH_HP))))]))
 	J.fcall(L_GameRuns.log_, [(J.s((a.get("nick") if a is Dictionary else J.g(a, "nick"))) + " is Stitched together and gets up again."), "ok"])
 	return true
 
@@ -1351,8 +1415,10 @@ static func resolveEvent(ch = null):
 						var d = J.m_max_v([0.0, J.m_min_v([(J.n((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp"))) - 1.0), J.m_round((J.n(L_GamePlayer.pMax()) * 0.2))])])
 						var _o1 = P_
 						var _t2 = (J.n((_o1.get("hp") if _o1 is Dictionary else J.g(_o1, "hp"))) - J.n(d))
-						J.sk(_o1, "hp", _t2)
-						J.sk(r, "bless", true)
+						if _o1 is Dictionary: _o1["hp"] = _t2
+						else: J.sk(_o1, "hp", _t2)
+						if r is Dictionary: r["bless"] = true
+						else: J.sk(r, "bless", true)
 						L_GamePlayer.tally("shrine")
 						m = (("The shrine drinks " + J.s(d)) + " HP. You and your army hit 15% harder for the rest of this gate.")
 						c = "ok"
@@ -1364,7 +1430,8 @@ static func resolveEvent(ch = null):
 								pass
 							var _o3 = L_GameData.S
 							var _t4 = (J.n((_o3.get("gold") if _o3 is Dictionary else J.g(_o3, "gold"))) - J.n((ev.get("price") if ev is Dictionary else J.g(ev, "price"))))
-							J.sk(_o3, "gold", _t4)
+							if _o3 is Dictionary: _o3["gold"] = _t4
+							else: J.sk(_o3, "gold", _t4)
 							var _o5 = (L_GameData.S.get("belt") if L_GameData.S is Dictionary else J.g(L_GameData.S, "belt"))
 							var _k6 = (ev.get("pot") if ev is Dictionary else J.g(ev, "pot"))
 							var _t7 = J.n(J.gi(_o5, _k6))
@@ -1381,12 +1448,15 @@ static func resolveEvent(ch = null):
 									var g = J.m_round((((10.0 + (J.n((P_.get("lvl") if P_ is Dictionary else J.g(P_, "lvl"))) * 4.0)) * J.n(J.add(1.0, (r.get("di") if r is Dictionary else J.g(r, "di"))))) * J.n(L_GameData.ngpReward())))
 									var _o8 = L_GameData.S
 									var _t9 = J.add((_o8.get("gold") if _o8 is Dictionary else J.g(_o8, "gold")), g)
-									J.sk(_o8, "gold", _t9)
-									J.sk(r, "goldTot", J.add(((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot")) if J.t((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot"))) else 0.0), g))
+									if _o8 is Dictionary: _o8["gold"] = _t9
+									else: J.sk(_o8, "gold", _t9)
+									if r is Dictionary: r["goldTot"] = J.add(((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot")) if J.t((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot"))) else 0.0), g)
+									else: J.sk(r, "goldTot", J.add(((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot")) if J.t((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot"))) else 0.0), g))
 									var it = L_GameRuns.addItem(L_GameData.pickRow(L_GameData.tableFor((r.get("di") if r is Dictionary else J.g(r, "di")), "vanguard", false, true)))
 									if (it is Array or it is Dictionary or (it and it == it)):
 										J.mc_push((r.get("spoils") if r is Dictionary else J.g(r, "spoils")), (it.get("u") if it is Dictionary else J.g(it, "u")))
-										J.sk(r, "items", J.add(((r.get("items") if r is Dictionary else J.g(r, "items")) if J.t((r.get("items") if r is Dictionary else J.g(r, "items"))) else 0.0), 1.0))
+										if r is Dictionary: r["items"] = J.add(((r.get("items") if r is Dictionary else J.g(r, "items")) if J.t((r.get("items") if r is Dictionary else J.g(r, "items"))) else 0.0), 1.0)
+										else: J.sk(r, "items", J.add(((r.get("items") if r is Dictionary else J.g(r, "items")) if J.t((r.get("items") if r is Dictionary else J.g(r, "items"))) else 0.0), 1.0))
 										pass
 									L_GameFaithStory.findPage("coffer", r)
 									m = ((("Inside: " + J.s(g)) + " gold") + (((" and " + J.s(L_GameSkillsMarket.withArticle(J.g(J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id"))), "name")))) + ".") if (it is Array or it is Dictionary or (it and it == it)) else ". There was gear too, but your bag is full."))
@@ -1397,7 +1467,8 @@ static func resolveEvent(ch = null):
 									var d_1 = J.m_max_v([0.0, J.m_min_v([(J.n((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp"))) - 1.0), J.m_round((J.n(L_GamePlayer.pMax()) * 0.25))])])
 									var _o10 = P_
 									var _t11 = (J.n((_o10.get("hp") if _o10 is Dictionary else J.g(_o10, "hp"))) - J.n(d_1))
-									J.sk(_o10, "hp", _t11)
+									if _o10 is Dictionary: _o10["hp"] = _t11
+									else: J.sk(_o10, "hp", _t11)
 									L_GamePlayer.tally("trap")
 									m = (("A needle trap. You lose " + J.s(d_1)) + " HP and find nothing.")
 									c = "bad"
@@ -1407,7 +1478,8 @@ static func resolveEvent(ch = null):
 							else:
 								if (J.mc_includes(["oldgods", "vshrine", "ushrine", "cshrine"], (ev.get("id") if ev is Dictionary else J.g(ev, "id"))) and (ch is String and ch == "pray")):
 									var h = L_GameRuns.healAlly(P_, J.m_round((J.n(L_GamePlayer.pMax()) * 0.3)))
-									J.sk(P_, "mana", L_GamePlayer.pMana())
+									if P_ is Dictionary: P_["mana"] = L_GamePlayer.pMana()
+									else: J.sk(P_, "mana", L_GamePlayer.pMana())
 									L_GamePlayer.tally("prayed")
 									L_GamePantheon.deed(L_GamePantheon.faithOf(), J.div(J.div(J.n(L_GamePantheon.DEV_SHRINE), J.n(J.gi(L_GamePantheon.DEED_K, L_GamePantheon.faithOf()))), J.n(L_GameTown2.templeDev())))
 									m = (((J.mc_replace(J.g(J.gi(L_GamePantheon.FAITH, L_GamePantheon.faithOf()), "short"), _RE0, "The ") + " hears you. You recover ") + J.s(h)) + " HP, your mana is full and your devotion grows.")
@@ -1432,8 +1504,10 @@ static func resolveEvent(ch = null):
 											var g_2 = J.m_round((((10.0 + (J.n((P_.get("lvl") if P_ is Dictionary else J.g(P_, "lvl"))) * 3.0)) * J.n(J.add(1.0, (r.get("di") if r is Dictionary else J.g(r, "di"))))) * J.n(L_GameData.ngpReward())))
 											var _o12 = L_GameData.S
 											var _t13 = J.add((_o12.get("gold") if _o12 is Dictionary else J.g(_o12, "gold")), g_2)
-											J.sk(_o12, "gold", _t13)
-											J.sk(r, "goldTot", J.add(((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot")) if J.t((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot"))) else 0.0), g_2))
+											if _o12 is Dictionary: _o12["gold"] = _t13
+											else: J.sk(_o12, "gold", _t13)
+											if r is Dictionary: r["goldTot"] = J.add(((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot")) if J.t((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot"))) else 0.0), g_2)
+											else: J.sk(r, "goldTot", J.add(((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot")) if J.t((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot"))) else 0.0), g_2))
 											L_GamePantheon.deed("dis", J.div(J.div(10.0, J.n((L_GamePantheon.DEED_K.get("dis") if L_GamePantheon.DEED_K is Dictionary else J.g(L_GamePantheon.DEED_K, "dis")))), J.n(L_GameTown2.templeDev())))
 											L_GamePlayer.tally("desecrated")
 											m = (((("You break the shrine of " + J.s(J.g(J.gi(L_GamePantheon.FAITH, (ev.get("g") if ev is Dictionary else J.g(ev, "g"))), "name"))) + " and take ") + J.s(g_2)) + " gold from its offerings.")
@@ -1446,11 +1520,14 @@ static func resolveEvent(ch = null):
 												var g_3 = J.m_round((((10.0 + (J.n((P_.get("lvl") if P_ is Dictionary else J.g(P_, "lvl"))) * 3.0)) * J.n(J.add(1.0, (r.get("di") if r is Dictionary else J.g(r, "di"))))) * J.n(L_GameData.ngpReward())))
 												var _o14 = P_
 												var _t15 = (J.n((_o14.get("hp") if _o14 is Dictionary else J.g(_o14, "hp"))) - J.n(d_2))
-												J.sk(_o14, "hp", _t15)
+												if _o14 is Dictionary: _o14["hp"] = _t15
+												else: J.sk(_o14, "hp", _t15)
 												var _o16 = L_GameData.S
 												var _t17 = J.add((_o16.get("gold") if _o16 is Dictionary else J.g(_o16, "gold")), g_3)
-												J.sk(_o16, "gold", _t17)
-												J.sk(r, "goldTot", J.add(((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot")) if J.t((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot"))) else 0.0), g_3))
+												if _o16 is Dictionary: _o16["gold"] = _t17
+												else: J.sk(_o16, "gold", _t17)
+												if r is Dictionary: r["goldTot"] = J.add(((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot")) if J.t((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot"))) else 0.0), g_3)
+												else: J.sk(r, "goldTot", J.add(((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot")) if J.t((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot"))) else 0.0), g_3))
 												var got = L_GamePhasesTown.gainSoul()
 												L_GamePlayer.tally("defiled")
 												L_GamePhyl.corrAltar("a defiled altar")
@@ -1463,7 +1540,8 @@ static func resolveEvent(ch = null):
 												if (J.eq((ev.get("id") if ev is Dictionary else J.g(ev, "id")), "straggler") and (ch is String and ch == "raise")):
 													var e = L_GameRuns.makeEnemy((r.get("di") if r is Dictionary else J.g(r, "di")), lvl, false)
 													var cp = corpseOf(e)
-													J.sk(cp, "free", true)
+													if cp is Dictionary: cp["free"] = true
+													else: J.sk(cp, "free", true)
 													J.mc_push((r.get("corpses") if r is Dictionary else J.g(r, "corpses")), cp)
 													m = (J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " waits with the other bodies. Raising it costs no mana.")
 													c = "ok"
@@ -1474,17 +1552,20 @@ static func resolveEvent(ch = null):
 														var xp = J.m_round((J.n(L_GameRuns.killXp(e_1)) * 1.5))
 														var _o18 = r
 														var _t19 = J.add((_o18.get("gained") if _o18 is Dictionary else J.g(_o18, "gained")), xp)
-														J.sk(_o18, "gained", _t19)
+														if _o18 is Dictionary: _o18["gained"] = _t19
+														else: J.sk(_o18, "gained", _t19)
 														var _o20 = r
 														var _t21 = J.add((_o20.get("ups") if _o20 is Dictionary else J.g(_o20, "ups")), L_GamePlayer.addXp(xp))
-														J.sk(_o20, "ups", _t21)
+														if _o20 is Dictionary: _o20["ups"] = _t21
+														else: J.sk(_o20, "ups", _t21)
 														m = (((("You finish " + J.s(L_GameSkillsMarket.theName((e_1.get("name") if e_1 is Dictionary else J.g(e_1, "name"))))) + ". +") + J.s(xp)) + " XP.")
 														c = "ok"
 														pass
 													else:
 														return false
 														pass
-	J.sk(ev, "done", m)
+	if ev is Dictionary: ev["done"] = m
+	else: J.sk(ev, "done", m)
 	J.mc_push((r.get("events") if r is Dictionary else J.g(r, "events")), {"m": m, "c": c})
 	return true
 
@@ -1498,8 +1579,9 @@ static func dayMod():
 			return (J.ge(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl"), J.g(J.gi(L_GameData.RK, i_1), "unlock")) if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)) else _t4)
 		var cl = J.mc_filter(J.mc_map(L_GameData.DUNGEONS, _f1), _f2)
 		var _f5 = func():
-			return ({"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "gi": L_GameData.pick(cl), "id": L_GameData.pick(J.call_static("Object", "keys", [MODS]))} if J.t(J.length_(cl)) else {"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "gi": (-1.0), "id": null})
-		J.sk(L_GameData.S, "mod", L_GamePlaylog.chSeeded(_f5, (L_GamePlaylog.CH_SYS.get("curse") if L_GamePlaylog.CH_SYS is Dictionary else J.g(L_GamePlaylog.CH_SYS, "curse")), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))))
+			return ({"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "gi": L_GameData.pick(cl), "id": L_GameData.pick(J.call_static("Object", "keys", [MODS]))} if J.t((float(cl.size()) if cl is Array else J.length_(cl))) else {"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "gi": (-1.0), "id": null})
+		if L_GameData.S is Dictionary: L_GameData.S["mod"] = L_GamePlaylog.chSeeded(_f5, (L_GamePlaylog.CH_SYS.get("curse") if L_GamePlaylog.CH_SYS is Dictionary else J.g(L_GamePlaylog.CH_SYS, "curse")), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))
+		else: J.sk(L_GameData.S, "mod", L_GamePlaylog.chSeeded(_f5, (L_GamePlaylog.CH_SYS.get("curse") if L_GamePlaylog.CH_SYS is Dictionary else J.g(L_GamePlaylog.CH_SYS, "curse")), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))))
 		pass
 	return (L_GameData.S.get("mod") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mod"))
 
@@ -1542,7 +1624,8 @@ static func foeRise(list = null):
 	for e in J.iter(list):
 		L_GamePantheon.godOmenRise(e)
 		if J.eq(omen(), "soulstorm"):
-			J.sk(e, "atk", J.m_max_v([1.0, J.m_round((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * J.n(STORM_ATK)))]))
+			if e is Dictionary: e["atk"] = J.m_max_v([1.0, J.m_round((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * J.n(STORM_ATK)))])
+			else: J.sk(e, "atk", J.m_max_v([1.0, J.m_round((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * J.n(STORM_ATK)))]))
 			pass
 		if J.t(L_GamePhasesTown.hasAff(e, "swift")):
 			addSt(e, "hasted", 3.0)
@@ -1553,7 +1636,8 @@ static func dayOmen():
 	if (not J.t((L_GameData.S.get("omen") if L_GameData.S is Dictionary else J.g(L_GameData.S, "omen"))) or (not J.eq(J.g((L_GameData.S.get("omen") if L_GameData.S is Dictionary else J.g(L_GameData.S, "omen")), "day"), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))))):
 		var f = (L_GameData.S.get("omenNext") if L_GameData.S is Dictionary else J.g(L_GameData.S, "omenNext"))
 		var ao = (null if ((f is Array or f is Dictionary or (f and f == f)) and J.eq((f.get("day") if f is Dictionary else J.g(f, "day")), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))) else L_GameAsc.ascOmen())
-		J.sk(L_GameData.S, "omen", ({"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "id": (f.get("id") if f is Dictionary else J.g(f, "id"))} if ((f is Array or f is Dictionary or (f and f == f)) and J.eq((f.get("day") if f is Dictionary else J.g(f, "day")), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))) else ({"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "id": (ao if J.t(L_GamePhasesTown.anyClear()) else null)} if (ao != null) else {"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "id": (L_GameData.pick(OMEN_NAT) if (J.t(L_GamePhasesTown.anyClear()) and J.lt(J.m_random(), OMEN_CHANCE)) else null)})))
+		if L_GameData.S is Dictionary: L_GameData.S["omen"] = ({"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "id": (f.get("id") if f is Dictionary else J.g(f, "id"))} if ((f is Array or f is Dictionary or (f and f == f)) and J.eq((f.get("day") if f is Dictionary else J.g(f, "day")), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))) else ({"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "id": (ao if J.t(L_GamePhasesTown.anyClear()) else null)} if (ao != null) else {"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "id": (L_GameData.pick(OMEN_NAT) if (J.t(L_GamePhasesTown.anyClear()) and J.lt(J.m_random(), OMEN_CHANCE)) else null)}))
+		else: J.sk(L_GameData.S, "omen", ({"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "id": (f.get("id") if f is Dictionary else J.g(f, "id"))} if ((f is Array or f is Dictionary or (f and f == f)) and J.eq((f.get("day") if f is Dictionary else J.g(f, "day")), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))) else ({"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "id": (ao if J.t(L_GamePhasesTown.anyClear()) else null)} if (ao != null) else {"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "id": (L_GameData.pick(OMEN_NAT) if (J.t(L_GamePhasesTown.anyClear()) and J.lt(J.m_random(), OMEN_CHANCE)) else null)})))
 		if ((f is Array or f is Dictionary or (f and f == f)) and J.le((f.get("day") if f is Dictionary else J.g(f, "day")), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))):
 			J.del(L_GameData.S, "omenNext")
 			pass
@@ -1591,8 +1675,10 @@ static func bulwark(list = null):
 	if J.t(hasRunMod("bulwark")):
 		for e in J.iter(list):
 			var _t1 = J.m_round((J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))) * 1.3))
-			J.sk(e, "hp", _t1)
-			J.sk(e, "maxHp", _t1)
+			if e is Dictionary: e["hp"] = _t1
+			else: J.sk(e, "hp", _t1)
+			if e is Dictionary: e["maxHp"] = _t1
+			else: J.sk(e, "maxHp", _t1)
 			pass
 		pass
 
@@ -1602,11 +1688,13 @@ static func volatileBurst(e = null):
 	var s = J.m_min_v([(P_.get("shield") if P_ is Dictionary else J.g(P_, "shield")), d])
 	var _o1 = P_
 	var _t2 = (J.n((_o1.get("shield") if _o1 is Dictionary else J.g(_o1, "shield"))) - J.n(s))
-	J.sk(_o1, "shield", _t2)
+	if _o1 is Dictionary: _o1["shield"] = _t2
+	else: J.sk(_o1, "shield", _t2)
 	d = J.m_max_v([0.0, J.m_min_v([(J.n(d) - J.n(s)), (J.n((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp"))) - 1.0)])])
 	var _o3 = P_
 	var _t4 = (J.n((_o3.get("hp") if _o3 is Dictionary else J.g(_o3, "hp"))) - J.n(d))
-	J.sk(_o3, "hp", _t4)
+	if _o3 is Dictionary: _o3["hp"] = _t4
+	else: J.sk(_o3, "hp", _t4)
 	if (d is Array or d is Dictionary or (d and d == d)):
 		L_GameRuns.mark("p", d, 0.0)
 		J.sk((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "hurt", true)
@@ -1630,7 +1718,7 @@ static func heatRoom(list = null, di = null):
 		var _f3 = func(e_2 = null):
 			return (not J.t((e_2.get("boss") if e_2 is Dictionary else J.g(e_2, "boss"))))
 		var c = J.mc_filter(list, _f3)
-		if J.t(J.length_(c)):
+		if J.t((float(c.size()) if c is Array else J.length_(c))):
 			var e_3 = L_GameData.pick(c)
 			var s = L_GamePlayer.mobStats(di, (e_3.get("lvl") if e_3 is Dictionary else J.g(e_3, "lvl")), (e_3.get("hf") if e_3 is Dictionary else J.g(e_3, "hf")), (e_3.get("af") if e_3 is Dictionary else J.g(e_3, "af")), false, true)
 			J.call_static("Object", "assign", [e_3, {"elite": true, "hx": 1.0, "name": ((J.s(L_GameData.pick(L_GameData.ELITE)) + " ") + J.s((e_3.get("base") if e_3 is Dictionary else J.g(e_3, "base")))), "maxHp": (s.get("hp") if s is Dictionary else J.g(s, "hp")), "hp": (s.get("hp") if s is Dictionary else J.g(s, "hp")), "atk": (s.get("atk") if s is Dictionary else J.g(s, "atk"))}])
@@ -1638,10 +1726,14 @@ static func heatRoom(list = null, di = null):
 		pass
 	for e_4 in J.iter(list):
 		if ((J.t((e_4.get("boss") if e_4 is Dictionary else J.g(e_4, "boss"))) and J.t((e_4.get("abil") if e_4 is Dictionary else J.g(e_4, "abil")))) and not J.t((e_4.get("phase2") if e_4 is Dictionary else J.g(e_4, "phase2")))):
-			J.sk(e_4, "phase2", true)
-			J.sk(e_4, "fast", J.add(((e_4.get("fast") if e_4 is Dictionary else J.g(e_4, "fast")) if J.t((e_4.get("fast") if e_4 is Dictionary else J.g(e_4, "fast"))) else 0.0), 1.0))
-			J.sk(e_4, "alt", true)
-			J.sk(e_4, "abilT", J.m_min_v([(e_4.get("abilT") if e_4 is Dictionary else J.g(e_4, "abilT")), 2.0]))
+			if e_4 is Dictionary: e_4["phase2"] = true
+			else: J.sk(e_4, "phase2", true)
+			if e_4 is Dictionary: e_4["fast"] = J.add(((e_4.get("fast") if e_4 is Dictionary else J.g(e_4, "fast")) if J.t((e_4.get("fast") if e_4 is Dictionary else J.g(e_4, "fast"))) else 0.0), 1.0)
+			else: J.sk(e_4, "fast", J.add(((e_4.get("fast") if e_4 is Dictionary else J.g(e_4, "fast")) if J.t((e_4.get("fast") if e_4 is Dictionary else J.g(e_4, "fast"))) else 0.0), 1.0))
+			if e_4 is Dictionary: e_4["alt"] = true
+			else: J.sk(e_4, "alt", true)
+			if e_4 is Dictionary: e_4["abilT"] = J.m_min_v([(e_4.get("abilT") if e_4 is Dictionary else J.g(e_4, "abilT")), 2.0])
+			else: J.sk(e_4, "abilT", J.m_min_v([(e_4.get("abilT") if e_4 is Dictionary else J.g(e_4, "abilT")), 2.0]))
 			pass
 		pass
 
@@ -1659,14 +1751,17 @@ static func heatScale(list = null):
 				continue
 				pass
 			var _t1 = J.m_round((J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))) * J.n(f)))
-			J.sk(e, "hp", _t1)
-			J.sk(e, "maxHp", _t1)
-			J.sk(e, "atk", J.m_max_v([1.0, J.m_round((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * J.n(f)))]))
+			if e is Dictionary: e["hp"] = _t1
+			else: J.sk(e, "hp", _t1)
+			if e is Dictionary: e["maxHp"] = _t1
+			else: J.sk(e, "maxHp", _t1)
+			if e is Dictionary: e["atk"] = J.m_max_v([1.0, J.m_round((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * J.n(f)))])
+			else: J.sk(e, "atk", J.m_max_v([1.0, J.m_round((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * J.n(f)))]))
 			pass
 		pass
 
 static func heatMax(di = null):
-	return J.m_min_v([(J.length_(HEAT) - 1.0), (J.add((J.gi((L_GameData.S.get("heatMax") if L_GameData.S is Dictionary else J.g(L_GameData.S, "heatMax")), di) if (J.t((L_GameData.S.get("heatMax") if L_GameData.S is Dictionary else J.g(L_GameData.S, "heatMax"))) and (J.gi((L_GameData.S.get("heatMax") if L_GameData.S is Dictionary else J.g(L_GameData.S, "heatMax")), di) != null)) else 0.0), 1.0) if ((J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) and J.t(J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "clr"))) and J.t(J.gi(J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "clr"), di))) else 0.0)])
+	return J.m_min_v([((float(HEAT.size()) if HEAT is Array else J.length_(HEAT)) - 1.0), (J.add((J.gi((L_GameData.S.get("heatMax") if L_GameData.S is Dictionary else J.g(L_GameData.S, "heatMax")), di) if (J.t((L_GameData.S.get("heatMax") if L_GameData.S is Dictionary else J.g(L_GameData.S, "heatMax"))) and (J.gi((L_GameData.S.get("heatMax") if L_GameData.S is Dictionary else J.g(L_GameData.S, "heatMax")), di) != null)) else 0.0), 1.0) if ((J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) and J.t(J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "clr"))) and J.t(J.gi(J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "clr"), di))) else 0.0)])
 
 static func heatOf(di = null):
 	var _t1 = (J.gi((L_GameData.S.get("heat") if L_GameData.S is Dictionary else J.g(L_GameData.S, "heat")), di) if J.t((L_GameData.S.get("heat") if L_GameData.S is Dictionary else J.g(L_GameData.S, "heat"))) else (L_GameData.S.get("heat") if L_GameData.S is Dictionary else J.g(L_GameData.S, "heat")))
@@ -1676,7 +1771,8 @@ static func setHeat(di = null, lv = null):
 	if (((not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")) or not J.t(J.gi(L_GameData.RK, di))) or not (J.ge(lv, 0.0) and J.le(lv, heatMax(di)))):
 		return false
 		pass
-	J.sk(L_GameData.S, "heat", ((L_GameData.S.get("heat") if L_GameData.S is Dictionary else J.g(L_GameData.S, "heat")) if J.t((L_GameData.S.get("heat") if L_GameData.S is Dictionary else J.g(L_GameData.S, "heat"))) else {}))
+	if L_GameData.S is Dictionary: L_GameData.S["heat"] = ((L_GameData.S.get("heat") if L_GameData.S is Dictionary else J.g(L_GameData.S, "heat")) if J.t((L_GameData.S.get("heat") if L_GameData.S is Dictionary else J.g(L_GameData.S, "heat"))) else {})
+	else: J.sk(L_GameData.S, "heat", ((L_GameData.S.get("heat") if L_GameData.S is Dictionary else J.g(L_GameData.S, "heat")) if J.t((L_GameData.S.get("heat") if L_GameData.S is Dictionary else J.g(L_GameData.S, "heat"))) else {}))
 	if (lv is Array or lv is Dictionary or (lv and lv == lv)):
 		J.si((L_GameData.S.get("heat") if L_GameData.S is Dictionary else J.g(L_GameData.S, "heat")), di, lv)
 		pass
@@ -1727,134 +1823,170 @@ static func runMvp():
 	var _f2 = func(x = null, y = null):
 		return ((J.n(J.gt((y.get("hp") if y is Dictionary else J.g(y, "hp")), 0.0)) - J.n(J.gt((x.get("hp") if x is Dictionary else J.g(x, "hp")), 0.0))) if J.t((J.n(J.gt((y.get("hp") if y is Dictionary else J.g(y, "hp")), 0.0)) - J.n(J.gt((x.get("hp") if x is Dictionary else J.g(x, "hp")), 0.0)))) else (J.n((y.get("lvl") if y is Dictionary else J.g(y, "lvl"))) - J.n((x.get("lvl") if x is Dictionary else J.g(x, "lvl")))))
 	var a = J.mc_sort(J.mc_filter(((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")) if J.t((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army"))) else []), _f1), _f2)
-	var m_1 = J.gi(a, 0.0)
+	var m_1 = (a[0] if a is Array and a.size() > 0 else J.gi(a, 0.0))
 	return ([((m_1.get("nick") if m_1 is Dictionary else J.g(m_1, "nick")) if J.t((m_1.get("nick") if m_1 is Dictionary else J.g(m_1, "nick"))) else (m_1.get("name") if m_1 is Dictionary else J.g(m_1, "name"))), ((m_1.get("role") if m_1 is Dictionary else J.g(m_1, "role")) if J.t((m_1.get("role") if m_1 is Dictionary else J.g(m_1, "role"))) else ""), ((m_1.get("lvl") if m_1 is Dictionary else J.g(m_1, "lvl")) if J.t((m_1.get("lvl") if m_1 is Dictionary else J.g(m_1, "lvl"))) else 1.0)] if (m_1 is Array or m_1 is Dictionary or (m_1 and m_1 == m_1)) else null)
 
 static func recordRun(target = null, r = null, res = null):
 	var h = {"d": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "g": ((-1.0) if J.t((r.get("tw") if r is Dictionary else J.g(r, "tw"))) else (r.get("di") if r is Dictionary else J.g(r, "di"))), "f0": ((r.get("tw0") if r is Dictionary else J.g(r, "tw0")) if J.t((r.get("tw0") if r is Dictionary else J.g(r, "tw0"))) else 0.0), "f1": ((r.get("tw") if r is Dictionary else J.g(r, "tw")) if J.t((r.get("tw") if r is Dictionary else J.g(r, "tw"))) else 0.0), "rooms": ((r.get("won") if r is Dictionary else J.g(r, "won")) if J.t((r.get("won") if r is Dictionary else J.g(r, "won"))) else 0.0), "kills": ((r.get("kills") if r is Dictionary else J.g(r, "kills")) if J.t((r.get("kills") if r is Dictionary else J.g(r, "kills"))) else 0.0), "xp": ((r.get("gained") if r is Dictionary else J.g(r, "gained")) if J.t((r.get("gained") if r is Dictionary else J.g(r, "gained"))) else 0.0), "gold": ((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot")) if J.t((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot"))) else 0.0), "items": ((r.get("items") if r is Dictionary else J.g(r, "items")) if J.t((r.get("items") if r is Dictionary else J.g(r, "items"))) else 0.0), "raised": ((r.get("raised") if r is Dictionary else J.g(r, "raised")) if J.t((r.get("raised") if r is Dictionary else J.g(r, "raised"))) else 0.0), "mod": ((r.get("mod") if r is Dictionary else J.g(r, "mod")) if J.t((r.get("mod") if r is Dictionary else J.g(r, "mod"))) else null), "res": res}
 	if J.t((r.get("heat") if r is Dictionary else J.g(r, "heat"))):
-		J.sk(h, "heat", (r.get("heat") if r is Dictionary else J.g(r, "heat")))
+		if h is Dictionary: h["heat"] = (r.get("heat") if r is Dictionary else J.g(r, "heat"))
+		else: J.sk(h, "heat", (r.get("heat") if r is Dictionary else J.g(r, "heat")))
 		pass
 	if J.t((r.get("secret") if r is Dictionary else J.g(r, "secret"))):
-		J.sk(h, "sec", (r.get("secret") if r is Dictionary else J.g(r, "secret")))
+		if h is Dictionary: h["sec"] = (r.get("secret") if r is Dictionary else J.g(r, "secret"))
+		else: J.sk(h, "sec", (r.get("secret") if r is Dictionary else J.g(r, "secret")))
 		pass
 	if J.t((r.get("rift") if r is Dictionary else J.g(r, "rift"))):
-		J.sk(h, "rift", (r.get("rift") if r is Dictionary else J.g(r, "rift")))
+		if h is Dictionary: h["rift"] = (r.get("rift") if r is Dictionary else J.g(r, "rift"))
+		else: J.sk(h, "rift", (r.get("rift") if r is Dictionary else J.g(r, "rift")))
 		pass
 	if J.t((r.get("riftRec") if r is Dictionary else J.g(r, "riftRec"))):
-		J.sk(h, "rr", 1.0)
+		if h is Dictionary: h["rr"] = 1.0
+		else: J.sk(h, "rr", 1.0)
 		pass
 	if J.t((r.get("siege") if r is Dictionary else J.g(r, "siege"))):
-		J.sk(h, "siege", 1.0)
+		if h is Dictionary: h["siege"] = 1.0
+		else: J.sk(h, "siege", 1.0)
 		pass
 	if J.t((r.get("trial") if r is Dictionary else J.g(r, "trial"))):
-		J.sk(h, "trial", (r.get("trial") if r is Dictionary else J.g(r, "trial")))
+		if h is Dictionary: h["trial"] = (r.get("trial") if r is Dictionary else J.g(r, "trial"))
+		else: J.sk(h, "trial", (r.get("trial") if r is Dictionary else J.g(r, "trial")))
 		pass
 	if J.t((r.get("tt") if r is Dictionary else J.g(r, "tt"))):
-		J.sk(h, "tt", (r.get("tt") if r is Dictionary else J.g(r, "tt")))
+		if h is Dictionary: h["tt"] = (r.get("tt") if r is Dictionary else J.g(r, "tt"))
+		else: J.sk(h, "tt", (r.get("tt") if r is Dictionary else J.g(r, "tt")))
 		pass
 	if J.t((r.get("mod2") if r is Dictionary else J.g(r, "mod2"))):
-		J.sk(h, "m2", (r.get("mod2") if r is Dictionary else J.g(r, "mod2")))
+		if h is Dictionary: h["m2"] = (r.get("mod2") if r is Dictionary else J.g(r, "mod2"))
+		else: J.sk(h, "m2", (r.get("mod2") if r is Dictionary else J.g(r, "mod2")))
 		pass
 	var om = omen()
 	if (om is Array or om is Dictionary or (om and om == om)):
-		J.sk(h, "om", om)
+		if h is Dictionary: h["om"] = om
+		else: J.sk(h, "om", om)
 		pass
 	var bo = runBoss(r)
 	if (bo is Array or bo is Dictionary or (bo and bo == bo)):
-		J.sk(h, "bo", bo)
+		if h is Dictionary: h["bo"] = bo
+		else: J.sk(h, "bo", bo)
 		pass
 	var mv = runMvp()
 	if (mv is Array or mv is Dictionary or (mv and mv == mv)):
-		J.sk(h, "mvp", mv)
+		if h is Dictionary: h["mvp"] = mv
+		else: J.sk(h, "mvp", mv)
 		pass
-	J.sk(h, "lv", J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl"))
+	if h is Dictionary: h["lv"] = J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl")
+	else: J.sk(h, "lv", J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl"))
 	if J.t((r.get("dd") if r is Dictionary else J.g(r, "dd"))):
-		J.sk(h, "dd", J.m_round((r.get("dd") if r is Dictionary else J.g(r, "dd"))))
+		if h is Dictionary: h["dd"] = J.m_round((r.get("dd") if r is Dictionary else J.g(r, "dd")))
+		else: J.sk(h, "dd", J.m_round((r.get("dd") if r is Dictionary else J.g(r, "dd"))))
 		pass
 	if J.t((r.get("mh") if r is Dictionary else J.g(r, "mh"))):
-		J.sk(h, "mh", J.m_round((r.get("mh") if r is Dictionary else J.g(r, "mh"))))
+		if h is Dictionary: h["mh"] = J.m_round((r.get("mh") if r is Dictionary else J.g(r, "mh")))
+		else: J.sk(h, "mh", J.m_round((r.get("mh") if r is Dictionary else J.g(r, "mh"))))
 		pass
 	if J.t((r.get("dt") if r is Dictionary else J.g(r, "dt"))):
-		J.sk(h, "dt", J.m_round((r.get("dt") if r is Dictionary else J.g(r, "dt"))))
+		if h is Dictionary: h["dt"] = J.m_round((r.get("dt") if r is Dictionary else J.g(r, "dt")))
+		else: J.sk(h, "dt", J.m_round((r.get("dt") if r is Dictionary else J.g(r, "dt"))))
 		pass
 	if ((res is String and res == "fell") and J.t((r.get("felled") if r is Dictionary else J.g(r, "felled")))):
-		J.sk(h, "fb", (r.get("felled") if r is Dictionary else J.g(r, "felled")))
+		if h is Dictionary: h["fb"] = (r.get("felled") if r is Dictionary else J.g(r, "felled"))
+		else: J.sk(h, "fb", (r.get("felled") if r is Dictionary else J.g(r, "felled")))
 		pass
-	J.sk(target, "hist", J.mc_slice(J.mc_concat(((target.get("hist") if target is Dictionary else J.g(target, "hist")) if J.t((target.get("hist") if target is Dictionary else J.g(target, "hist"))) else []), [h]), (-J.n(HIST_N))))
+	if target is Dictionary: target["hist"] = J.mc_slice(J.mc_concat(((target.get("hist") if target is Dictionary else J.g(target, "hist")) if J.t((target.get("hist") if target is Dictionary else J.g(target, "hist"))) else []), [h]), (-J.n(HIST_N)))
+	else: J.sk(target, "hist", J.mc_slice(J.mc_concat(((target.get("hist") if target is Dictionary else J.g(target, "hist")) if J.t((target.get("hist") if target is Dictionary else J.g(target, "hist"))) else []), [h]), (-J.n(HIST_N))))
 	var _t1 = ((target.get("life") if target is Dictionary else J.g(target, "life")) if J.t((target.get("life") if target is Dictionary else J.g(target, "life"))) else {})
-	J.sk(target, "life", _t1)
+	if target is Dictionary: target["life"] = _t1
+	else: J.sk(target, "life", _t1)
 	var L_ = _t1
 	var _f2 = func(k = null):
 		J.si(L_, k, (J.gi(L_, k) if J.t(J.gi(L_, k)) else 0.0))
 	J.mc_forEach(LIFE_KEYS, _f2)
 	var _o3 = L_
 	var _t4 = J.n((_o3.get("runs") if _o3 is Dictionary else J.g(_o3, "runs")))
-	J.sk(_o3, "runs", _t4 + 1.0)
+	if _o3 is Dictionary: _o3["runs"] = _t4 + 1.0
+	else: J.sk(_o3, "runs", _t4 + 1.0)
 	if (res is String and res == "cleared"):
 		var _o5 = L_
 		var _t6 = J.n((_o5.get("clears") if _o5 is Dictionary else J.g(_o5, "clears")))
-		J.sk(_o5, "clears", _t6 + 1.0)
+		if _o5 is Dictionary: _o5["clears"] = _t6 + 1.0
+		else: J.sk(_o5, "clears", _t6 + 1.0)
 		pass
 	if (res is String and res == "fell"):
 		var _o7 = L_
 		var _t8 = J.n((_o7.get("deaths") if _o7 is Dictionary else J.g(_o7, "deaths")))
-		J.sk(_o7, "deaths", _t8 + 1.0)
+		if _o7 is Dictionary: _o7["deaths"] = _t8 + 1.0
+		else: J.sk(_o7, "deaths", _t8 + 1.0)
 		pass
 	if (res is String and res == "fled"):
 		var _o9 = L_
 		var _t10 = J.n((_o9.get("fled") if _o9 is Dictionary else J.g(_o9, "fled")))
-		J.sk(_o9, "fled", _t10 + 1.0)
+		if _o9 is Dictionary: _o9["fled"] = _t10 + 1.0
+		else: J.sk(_o9, "fled", _t10 + 1.0)
 		pass
 	var _o11 = L_
 	var _t12 = J.add((_o11.get("rooms") if _o11 is Dictionary else J.g(_o11, "rooms")), (h.get("rooms") if h is Dictionary else J.g(h, "rooms")))
-	J.sk(_o11, "rooms", _t12)
+	if _o11 is Dictionary: _o11["rooms"] = _t12
+	else: J.sk(_o11, "rooms", _t12)
 	var _o13 = L_
 	var _t14 = J.add((_o13.get("kills") if _o13 is Dictionary else J.g(_o13, "kills")), (h.get("kills") if h is Dictionary else J.g(h, "kills")))
-	J.sk(_o13, "kills", _t14)
+	if _o13 is Dictionary: _o13["kills"] = _t14
+	else: J.sk(_o13, "kills", _t14)
 	var _o15 = L_
 	var _t16 = J.add((_o15.get("xp") if _o15 is Dictionary else J.g(_o15, "xp")), (h.get("xp") if h is Dictionary else J.g(h, "xp")))
-	J.sk(_o15, "xp", _t16)
+	if _o15 is Dictionary: _o15["xp"] = _t16
+	else: J.sk(_o15, "xp", _t16)
 	var _o17 = L_
 	var _t18 = J.add((_o17.get("gold") if _o17 is Dictionary else J.g(_o17, "gold")), (h.get("gold") if h is Dictionary else J.g(h, "gold")))
-	J.sk(_o17, "gold", _t18)
+	if _o17 is Dictionary: _o17["gold"] = _t18
+	else: J.sk(_o17, "gold", _t18)
 	var _o19 = L_
 	var _t20 = J.add((_o19.get("items") if _o19 is Dictionary else J.g(_o19, "items")), (h.get("items") if h is Dictionary else J.g(h, "items")))
-	J.sk(_o19, "items", _t20)
+	if _o19 is Dictionary: _o19["items"] = _t20
+	else: J.sk(_o19, "items", _t20)
 	var _o21 = L_
 	var _t22 = J.add((_o21.get("raised") if _o21 is Dictionary else J.g(_o21, "raised")), (h.get("raised") if h is Dictionary else J.g(h, "raised")))
-	J.sk(_o21, "raised", _t22)
+	if _o21 is Dictionary: _o21["raised"] = _t22
+	else: J.sk(_o21, "raised", _t22)
 	var _o23 = L_
 	var _t24 = J.add((_o23.get("souls") if _o23 is Dictionary else J.g(_o23, "souls")), ((r.get("soulT") if r is Dictionary else J.g(r, "soulT")) if J.t((r.get("soulT") if r is Dictionary else J.g(r, "soulT"))) else 0.0))
-	J.sk(_o23, "souls", _t24)
+	if _o23 is Dictionary: _o23["souls"] = _t24
+	else: J.sk(_o23, "souls", _t24)
 	var _o25 = L_
 	var _t26 = J.n((_o25.get("wt") if _o25 is Dictionary else J.g(_o25, "wt")))
-	J.sk(_o25, "wt", _t26 + 1.0)
+	if _o25 is Dictionary: _o25["wt"] = _t26 + 1.0
+	else: J.sk(_o25, "wt", _t26 + 1.0)
 	if J.t(runWon(r, res)):
 		var _o27 = L_
 		var _t28 = J.n((_o27.get("wn") if _o27 is Dictionary else J.g(_o27, "wn")))
-		J.sk(_o27, "wn", _t28 + 1.0)
+		if _o27 is Dictionary: _o27["wn"] = _t28 + 1.0
+		else: J.sk(_o27, "wn", _t28 + 1.0)
 		var _o29 = L_
 		var _t30 = J.n((_o29.get("stk") if _o29 is Dictionary else J.g(_o29, "stk")))
-		J.sk(_o29, "stk", _t30 + 1.0)
+		if _o29 is Dictionary: _o29["stk"] = _t30 + 1.0
+		else: J.sk(_o29, "stk", _t30 + 1.0)
 		pass
 	else:
 		if ((res is String and res == "fell") or (res is String and res == "fled")):
-			J.sk(L_, "stk", 0.0)
+			if L_ is Dictionary: L_["stk"] = 0.0
+			else: J.sk(L_, "stk", 0.0)
 			pass
 	if ((((((res is String and res == "cleared") and not J.t((r.get("tw") if r is Dictionary else J.g(r, "tw")))) and not J.t((r.get("rift") if r is Dictionary else J.g(r, "rift")))) and not J.t((r.get("siege") if r is Dictionary else J.g(r, "siege")))) and not J.t((r.get("trial") if r is Dictionary else J.g(r, "trial")))) and J.gt((r.get("tt") if r is Dictionary else J.g(r, "tt")), 0.0)):
 		var _o31 = L_
 		var _t32 = J.add((_o31.get("ct") if _o31 is Dictionary else J.g(_o31, "ct")), (r.get("tt") if r is Dictionary else J.g(r, "tt")))
-		J.sk(_o31, "ct", _t32)
+		if _o31 is Dictionary: _o31["ct"] = _t32
+		else: J.sk(_o31, "ct", _t32)
 		var _o33 = L_
 		var _t34 = J.n((_o33.get("cn") if _o33 is Dictionary else J.g(_o33, "cn")))
-		J.sk(_o33, "cn", _t34 + 1.0)
+		if _o33 is Dictionary: _o33["cn"] = _t34 + 1.0
+		else: J.sk(_o33, "cn", _t34 + 1.0)
 		pass
 
 static func recFlash(k = null, txt = null):
 	var r = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
 	if (r is Array or r is Dictionary or (r and r == r)):
-		J.sk(r, "recF", ((r.get("recF") if r is Dictionary else J.g(r, "recF")) if J.t((r.get("recF") if r is Dictionary else J.g(r, "recF"))) else {}))
+		if r is Dictionary: r["recF"] = ((r.get("recF") if r is Dictionary else J.g(r, "recF")) if J.t((r.get("recF") if r is Dictionary else J.g(r, "recF"))) else {})
+		else: J.sk(r, "recF", ((r.get("recF") if r is Dictionary else J.g(r, "recF")) if J.t((r.get("recF") if r is Dictionary else J.g(r, "recF"))) else {}))
 		if J.t(J.gi((r.get("recF") if r is Dictionary else J.g(r, "recF")), k)):
 			return null
 			pass
@@ -1866,7 +1998,8 @@ static func recBest(k = null, v = null, quiet = null):
 	if (not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) or not J.gt(v, 0.0)):
 		return null
 		pass
-	J.sk(L_GameData.S, "rec", ((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")) if J.t((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec"))) else {}))
+	if L_GameData.S is Dictionary: L_GameData.S["rec"] = ((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")) if J.t((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec"))) else {})
+	else: J.sk(L_GameData.S, "rec", ((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")) if J.t((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec"))) else {}))
 	var o = J.gi((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")), k)
 	if (not (o is Array or o is Dictionary or (o and o == o)) or J.gt(v, (o.get("v") if o is Dictionary else J.g(o, "v")))):
 		J.si((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")), k, {"v": J.m_round(v), "day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))})
@@ -1879,7 +2012,8 @@ static func recLow(k = null, v = null):
 	if (not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) or not J.gt(v, 0.0)):
 		return null
 		pass
-	J.sk(L_GameData.S, "rec", ((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")) if J.t((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec"))) else {}))
+	if L_GameData.S is Dictionary: L_GameData.S["rec"] = ((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")) if J.t((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec"))) else {})
+	else: J.sk(L_GameData.S, "rec", ((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")) if J.t((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec"))) else {}))
 	var o = J.gi((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")), k)
 	if (not (o is Array or o is Dictionary or (o and o == o)) or J.lt(v, (o.get("v") if o is Dictionary else J.g(o, "v")))):
 		J.si((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")), k, {"v": J.m_round(v), "day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))})
@@ -1893,7 +2027,8 @@ static func recV(k = null):
 	return ((J.g(J.gi((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")), k), "v") if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1) if J.t((J.g(J.gi((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")), k), "v") if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)) else 0.0)
 
 static func towerSplit(r = null):
-	J.sk(r, "twT", ((r.get("twT") if r is Dictionary else J.g(r, "twT")) if J.t((r.get("twT") if r is Dictionary else J.g(r, "twT"))) else [0.0]))
+	if r is Dictionary: r["twT"] = ((r.get("twT") if r is Dictionary else J.g(r, "twT")) if J.t((r.get("twT") if r is Dictionary else J.g(r, "twT"))) else [0.0])
+	else: J.sk(r, "twT", ((r.get("twT") if r is Dictionary else J.g(r, "twT")) if J.t((r.get("twT") if r is Dictionary else J.g(r, "twT"))) else [0.0]))
 	J.mc_push((r.get("twT") if r is Dictionary else J.g(r, "twT")), ((r.get("tt") if r is Dictionary else J.g(r, "tt")) if J.t((r.get("tt") if r is Dictionary else J.g(r, "tt"))) else 0.0))
 	var n = J.length_((r.get("twT") if r is Dictionary else J.g(r, "twT")))
 	if J.gt(n, TW_SPLIT):
@@ -1905,7 +2040,8 @@ static func riftFast(r = null):
 	if (not J.ge(m, RIFT_BAND) or not J.gt((r.get("tt") if r is Dictionary else J.g(r, "tt")), 0.0)):
 		return null
 		pass
-	J.sk(L_GameData.S, "rec", ((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")) if J.t((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec"))) else {}))
+	if L_GameData.S is Dictionary: L_GameData.S["rec"] = ((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")) if J.t((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec"))) else {})
+	else: J.sk(L_GameData.S, "rec", ((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")) if J.t((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec"))) else {}))
 	var _t1 = (J.g((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")), "riftF") if J.t(J.g((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")), "riftF")) else {})
 	J.sk((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")), "riftF", _t1)
 	var F = _t1
@@ -1965,7 +2101,8 @@ static func recRun(r = null, res = null):
 			pass
 		pass
 	if (((((not J.t((r.get("tw") if r is Dictionary else J.g(r, "tw"))) and not J.t((r.get("rift") if r is Dictionary else J.g(r, "rift")))) and not J.t((r.get("trial") if r is Dictionary else J.g(r, "trial")))) and not J.t((r.get("sweep") if r is Dictionary else J.g(r, "sweep")))) and J.t((r.get("cleared") if r is Dictionary else J.g(r, "cleared")))) and J.gt((r.get("tt") if r is Dictionary else J.g(r, "tt")), 0.0)):
-		J.sk(L_GameData.S, "rec", ((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")) if J.t((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec"))) else {}))
+		if L_GameData.S is Dictionary: L_GameData.S["rec"] = ((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")) if J.t((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec"))) else {})
+		else: J.sk(L_GameData.S, "rec", ((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")) if J.t((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec"))) else {}))
 		var _t2 = (J.g((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")), "fast") if J.t(J.g((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")), "fast")) else {})
 		J.sk((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")), "fast", _t2)
 		var f = _t2
@@ -1988,7 +2125,7 @@ static func rollDoors(r = null):
 	var pool = ["elite", "elite", "elite", "rest", "rest", "treasure"]
 	var out = ["fight"]
 	var n = (2.0 if (J.m_random() < 0.4) else 1.0)
-	while (J.lt(J.length_(out), J.add(1.0, n)) and J.t(J.length_(pool))):
+	while (J.lt((float(out.size()) if out is Array else J.length_(out)), J.add(1.0, n)) and J.t((float(pool.size()) if pool is Array else J.length_(pool)))):
 		var k = L_GameData.pick(pool)
 		J.mc_push(out, k)
 		var _f1 = func(x = null):
@@ -2005,19 +2142,30 @@ static func quietRoom(kind = null):
 	var r = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
 	var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 	var m = null
-	J.sk(r, "corpses", [])
-	J.sk(r, "spoils", [])
-	J.sk(r, "lostLoot", [])
-	J.sk(r, "events", [])
-	J.sk(r, "lastXp", 0.0)
-	J.sk(r, "lastGold", 0.0)
-	J.sk(r, "lastTroph", {})
-	J.sk(r, "enemies", [])
+	if r is Dictionary: r["corpses"] = []
+	else: J.sk(r, "corpses", [])
+	if r is Dictionary: r["spoils"] = []
+	else: J.sk(r, "spoils", [])
+	if r is Dictionary: r["lostLoot"] = []
+	else: J.sk(r, "lostLoot", [])
+	if r is Dictionary: r["events"] = []
+	else: J.sk(r, "events", [])
+	if r is Dictionary: r["lastXp"] = 0.0
+	else: J.sk(r, "lastXp", 0.0)
+	if r is Dictionary: r["lastGold"] = 0.0
+	else: J.sk(r, "lastGold", 0.0)
+	if r is Dictionary: r["lastTroph"] = {}
+	else: J.sk(r, "lastTroph", {})
+	if r is Dictionary: r["enemies"] = []
+	else: J.sk(r, "enemies", [])
 	if (kind is String and kind == "rest"):
-		J.sk(P_, "hp", J.m_min_v([L_GamePlayer.pMax(), J.add((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")), J.m_round((J.n(L_GamePlayer.pMax()) * J.n(REST_HEAL))))]))
-		J.sk(P_, "mana", J.m_min_v([L_GamePlayer.pMana(), J.add((P_.get("mana") if P_ is Dictionary else J.g(P_, "mana")), J.m_round((J.n(L_GamePlayer.pMana()) * J.n(REST_HEAL))))]))
+		if P_ is Dictionary: P_["hp"] = J.m_min_v([L_GamePlayer.pMax(), J.add((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")), J.m_round((J.n(L_GamePlayer.pMax()) * J.n(REST_HEAL))))])
+		else: J.sk(P_, "hp", J.m_min_v([L_GamePlayer.pMax(), J.add((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")), J.m_round((J.n(L_GamePlayer.pMax()) * J.n(REST_HEAL))))]))
+		if P_ is Dictionary: P_["mana"] = J.m_min_v([L_GamePlayer.pMana(), J.add((P_.get("mana") if P_ is Dictionary else J.g(P_, "mana")), J.m_round((J.n(L_GamePlayer.pMana()) * J.n(REST_HEAL))))])
+		else: J.sk(P_, "mana", J.m_min_v([L_GamePlayer.pMana(), J.add((P_.get("mana") if P_ is Dictionary else J.g(P_, "mana")), J.m_round((J.n(L_GamePlayer.pMana()) * J.n(REST_HEAL))))]))
 		var _f1 = func(x = null):
-			J.sk(x, "hp", J.m_min_v([(x.get("maxHp") if x is Dictionary else J.g(x, "maxHp")), J.add((x.get("hp") if x is Dictionary else J.g(x, "hp")), J.m_round((J.n((x.get("maxHp") if x is Dictionary else J.g(x, "maxHp"))) * J.n(REST_HEAL))))]))
+			if x is Dictionary: x["hp"] = J.m_min_v([(x.get("maxHp") if x is Dictionary else J.g(x, "maxHp")), J.add((x.get("hp") if x is Dictionary else J.g(x, "hp")), J.m_round((J.n((x.get("maxHp") if x is Dictionary else J.g(x, "maxHp"))) * J.n(REST_HEAL))))])
+			else: J.sk(x, "hp", J.m_min_v([(x.get("maxHp") if x is Dictionary else J.g(x, "maxHp")), J.add((x.get("hp") if x is Dictionary else J.g(x, "hp")), J.m_round((J.n((x.get("maxHp") if x is Dictionary else J.g(x, "maxHp"))) * J.n(REST_HEAL))))]))
 		J.mc_forEach((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), _f1)
 		m = "You rest among the bones. You and your army recover."
 		J.fcall(L_Scenes.sfx, ["heal"])
@@ -2032,45 +2180,54 @@ static func quietRoom(kind = null):
 			var g = J.m_round(((((15.0 + (J.n(L_GameForge.softLv((P_.get("lvl") if P_ is Dictionary else J.g(P_, "lvl")))) * 5.0)) * J.n(J.add(1.0, (r.get("di") if r is Dictionary else J.g(r, "di"))))) * J.n(L_GameData.ngpReward())) * (1.0 + J.div(J.n(L_GameFaithStory.xb("goldp")), 100.0))))
 			var _o2 = L_GameData.S
 			var _t3 = J.add((_o2.get("gold") if _o2 is Dictionary else J.g(_o2, "gold")), g)
-			J.sk(_o2, "gold", _t3)
-			J.sk(r, "goldTot", J.add(((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot")) if J.t((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot"))) else 0.0), g))
-			J.sk(r, "lastGold", g)
+			if _o2 is Dictionary: _o2["gold"] = _t3
+			else: J.sk(_o2, "gold", _t3)
+			if r is Dictionary: r["goldTot"] = J.add(((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot")) if J.t((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot"))) else 0.0), g)
+			else: J.sk(r, "goldTot", J.add(((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot")) if J.t((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot"))) else 0.0), g))
+			if r is Dictionary: r["lastGold"] = g
+			else: J.sk(r, "lastGold", g)
 			var it = L_GameRuns.addItem(L_GameData.pickRow(L_GameData.tableFor((r.get("di") if r is Dictionary else J.g(r, "di")), "vanguard", true, false)))
 			if (it is Array or it is Dictionary or (it and it == it)):
 				J.mc_push((r.get("spoils") if r is Dictionary else J.g(r, "spoils")), (it.get("u") if it is Dictionary else J.g(it, "u")))
-				J.sk(r, "items", J.add(((r.get("items") if r is Dictionary else J.g(r, "items")) if J.t((r.get("items") if r is Dictionary else J.g(r, "items"))) else 0.0), 1.0))
+				if r is Dictionary: r["items"] = J.add(((r.get("items") if r is Dictionary else J.g(r, "items")) if J.t((r.get("items") if r is Dictionary else J.g(r, "items"))) else 0.0), 1.0)
+				else: J.sk(r, "items", J.add(((r.get("items") if r is Dictionary else J.g(r, "items")) if J.t((r.get("items") if r is Dictionary else J.g(r, "items"))) else 0.0), 1.0))
 				pass
 			m = (((("The vault gives up " + J.s(g)) + " gold") + ((" and " + J.s(L_GameSkillsMarket.withArticle(J.g(J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id"))), "name")))) if (it is Array or it is Dictionary or (it and it == it)) else "")) + ".")
 			J.fcall(L_Scenes.sfx, ["coin"])
 			pass
 	J.mc_push((r.get("events") if r is Dictionary else J.g(r, "events")), {"m": m, "c": "ok"})
-	J.sk(r, "quiet", kind)
+	if r is Dictionary: r["quiet"] = kind
+	else: J.sk(r, "quiet", kind)
 	var _f4 = func():
 		return rollDoors(r)
-	J.sk(r, "doors", L_GamePlaylog.chSeeded(_f4, (L_GamePlaylog.CH_SYS.get("doors") if L_GamePlaylog.CH_SYS is Dictionary else J.g(L_GamePlaylog.CH_SYS, "doors")), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), J.bor((r.get("di") if r is Dictionary else J.g(r, "di")), 0.0), (r.get("room") if r is Dictionary else J.g(r, "room")), J.bor((r.get("rift") if r is Dictionary else J.g(r, "rift")), 0.0)))
+	if r is Dictionary: r["doors"] = L_GamePlaylog.chSeeded(_f4, (L_GamePlaylog.CH_SYS.get("doors") if L_GamePlaylog.CH_SYS is Dictionary else J.g(L_GamePlaylog.CH_SYS, "doors")), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), J.bor((r.get("di") if r is Dictionary else J.g(r, "di")), 0.0), (r.get("room") if r is Dictionary else J.g(r, "room")), J.bor((r.get("rift") if r is Dictionary else J.g(r, "rift")), 0.0))
+	else: J.sk(r, "doors", L_GamePlaylog.chSeeded(_f4, (L_GamePlaylog.CH_SYS.get("doors") if L_GamePlaylog.CH_SYS is Dictionary else J.g(L_GamePlaylog.CH_SYS, "doors")), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), J.bor((r.get("di") if r is Dictionary else J.g(r, "di")), 0.0), (r.get("room") if r is Dictionary else J.g(r, "room")), J.bor((r.get("rift") if r is Dictionary else J.g(r, "rift")), 0.0)))
 	preRooms(r)
-	J.sk(L_GameData.S, "mode", "raise")
+	if L_GameData.S is Dictionary: L_GameData.S["mode"] = "raise"
+	else: J.sk(L_GameData.S, "mode", "raise")
 	L_GamePlaylog.plogEnter(kind, L_GamePlaylog.PLOG_OF)
 	L_GamePlaylog.PLOG_OF = null
 
 static func preRooms(r = null):
-	J.sk(r, "pre", null)
+	if r is Dictionary: r["pre"] = null
+	else: J.sk(r, "pre", null)
 	for k in J.iter(((r.get("doors") if r is Dictionary else J.g(r, "doors")) if J.t((r.get("doors") if r is Dictionary else J.g(r, "doors"))) else [])):
 		if (((k is String and k == "fight") or (k is String and k == "elite")) or (k is String and k == "nem")):
-			J.sk(r, "pre", ((r.get("pre") if r is Dictionary else J.g(r, "pre")) if J.t((r.get("pre") if r is Dictionary else J.g(r, "pre"))) else {}))
+			if r is Dictionary: r["pre"] = ((r.get("pre") if r is Dictionary else J.g(r, "pre")) if J.t((r.get("pre") if r is Dictionary else J.g(r, "pre"))) else {})
+			else: J.sk(r, "pre", ((r.get("pre") if r is Dictionary else J.g(r, "pre")) if J.t((r.get("pre") if r is Dictionary else J.g(r, "pre"))) else {}))
 			J.si((r.get("pre") if r is Dictionary else J.g(r, "pre")), k, L_GameRuns.buildRoom(J.add((r.get("room") if r is Dictionary else J.g(r, "room")), 1.0), k))
 			pass
 		pass
 
 static func doorSight(di = null):
 	var ms = J.g(J.gi(L_GameData.DUNGEONS, di), "mobs")
-	var need_ = J.m_min_v([2.0, J.length_(ms)])
+	var need_ = J.m_min_v([2.0, (float(ms.size()) if ms is Array else J.length_(ms))])
 	var _f1 = func(id = null):
 		var _f2 = func(t = null):
 			return J.eq((t.get("id") if t is Dictionary else J.g(t, "id")), id)
 		var at = J.mc_findIndex(L_GameData.MASTERY, _f2)
 		var _f3 = func(m = null):
-			return J.ge(J.mc_indexOf(L_GameData.MASTERY, L_GameData.masteryOf(J.gi(m, 0.0))), at)
+			return J.ge(J.mc_indexOf(L_GameData.MASTERY, L_GameData.masteryOf((m[0] if m is Array and m.size() > 0 else J.gi(m, 0.0)))), at)
 		return J.length_(J.mc_filter(ms, _f3))
 	var n = _f1
 	return J.m_max_v([0.0, (J.n(L_GameBrew.brewSight(di, L_GameCollection.collSight((2.0 if J.ge(J.fcall(n, ["known"]), need_) else (1.0 if J.ge(J.fcall(n, ["studied"]), need_) else 0.0))))) - J.n(L_GameWx.wxSight()))])
@@ -2110,7 +2267,7 @@ static func setB(k = null):
 			i = J.n(i) + 1.0
 			pass
 		_first1 = false
-		if not (J.lt(i, J.length_(SET_BONUS))):
+		if not (J.lt(i, (float(SET_BONUS.size()) if SET_BONUS is Array else J.length_(SET_BONUS)))):
 			break
 		var c = setCount(i)
 		if J.ge(c, 2.0):
@@ -2138,7 +2295,7 @@ static func usetB(k = null):
 			i = J.n(i) + 1.0
 			pass
 		_first1 = false
-		if not (J.lt(i, J.length_(USET))):
+		if not (J.lt(i, (float(USET.size()) if USET is Array else J.length_(USET)))):
 			break
 		var c = usetCount(i)
 		if J.ge(c, 2.0):
