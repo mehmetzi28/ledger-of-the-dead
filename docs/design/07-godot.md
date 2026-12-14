@@ -76,6 +76,16 @@ page reuses its tree. A press now takes 30 to 190 ms of rules and 70 to 430 ms o
 the rest is the HTML and CSS reading of big town pages, which R51 removes. Dev tools: `godot/port/split.gd` (rules apart
 from pages), `godot/port/pagebench.gd` (one page's HTML and tree), `godot/port/bench.gd` (runtime calls).
 
+**Inside the engine (R49).** `--rules=gd` (or `LOTD_RULES=gd`) plays with no rules process: `bridge.gd` loads
+`res://game` on first use and hands each command to the same bridge code, with the same JSON both ways, so nothing above
+it changes. `godot/port/fuzzdiff.js` plays random seeded presses (picked from the buttons each answer offers, from the day
+26 and day 101 saves) through Node, then through the GDScript host, and compares every answer; 50 seeds of 40 presses
+were identical before R49 shipped. Two things the fuzzing found: Godot reads some decimals an ulp off (`J.dec()` picks
+the neighbour that writes back as the same text, for strings and for JSON), and GDScript has one null where JavaScript
+has null and undefined (a key whose value is undefined is written as null in a GDScript save and left out of a
+JavaScript one, so the checks compare with null-valued keys left out). The rules program stays the default until the
+pages are native (R51).
+
 **Before R48, speed was the open problem.** The generated code plays exactly right but about 30 times slower than Node: 0.2 to 0.6 s
 of rules and 0.2 to 0.9 s of page layout per press (the pages are still HTML laid out by the CSS reader). R48 makes it
 fast before R49 moves it inside the engine; until then the client keeps the JavaScript rules program.

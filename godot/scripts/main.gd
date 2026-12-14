@@ -10,6 +10,7 @@ extends Node
 ##   --do=a:k;a:k     instead of a gate: press these buttons in order (tower:1, rift:1, rest;siegego)
 ##   --listen=SECS    stay that long after loading (and any --do) and quit: --record=FILE.wav saves what played
 ##   --rules=packed   with --smoke: fail unless the packed rules program (bridge/pack.js) ran, not node
+##   --rules=gd       play on the rules translated to GDScript, inside the engine (res://game); with --smoke, check it
 ##   --zoom=SIZE,X,Z  with --shot: a close look (camera height in world units, centred on X, Z), panels hidden
 ##   --figures=paintings  the game's paintings instead of the built bodies (the Models/Paintings button)
 ##   --lang=tr        play in Turkish;  --tab=PAGE  open a town page first (army, market, skills...)
@@ -728,7 +729,8 @@ func _auto() -> void:
 		fail.call(Bridge.last_error)
 		return
 	print("rules: " + Bridge.engine)
-	if opts.has("rules") and (str(opts.rules) == "packed") != (Bridge.engine != "node"):
+	var want_engine := {"packed": Bridge.engine != "node" and Bridge.engine != "gdscript", "node": Bridge.engine == "node", "gd": Bridge.engine == "gdscript"}
+	if opts.has("rules") and not want_engine.get(str(opts.rules), false):
 		fail.call("the rules ran in %s, not the %s ones" % [Bridge.engine, opts.rules])
 		return
 	var p := str(opts.get("save", Bridge.repo_root().path_join("tests/fixtures/saves/day26.json")))
