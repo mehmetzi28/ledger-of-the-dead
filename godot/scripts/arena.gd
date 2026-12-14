@@ -70,6 +70,18 @@ func _fetch_icons(units: Array) -> void:
 				tex = ImageTexture.create_from_image(img)
 		_tex[keys[i]] = tex
 var _view := ""
+var figure_style := "models"   # models: bodies built in code (model.gd); paintings: the game's own art on cards
+
+
+## Switches between built bodies and the game's paintings: every fighter is built again where it stands.
+func set_figure_style(style: String, state: Dictionary) -> void:
+	if style == figure_style:
+		return
+	figure_style = style
+	for f in figures.values():
+		f.queue_free()
+	figures.clear()
+	sync(state, false)
 
 
 func _ready() -> void:
@@ -545,7 +557,8 @@ func sync(state: Dictionary, animate_new := true) -> void:
 	var foes: Array = state.get("foes", []) if state.get("mode", "town") != "town" else []
 	var pos := layout(units)
 	pos.merge(layout(foes))
-	_fetch_icons(units + foes)
+	if figure_style == "paintings":
+		_fetch_icons(units + foes)
 	var seen := {}
 	for u in units + foes:
 		var k := str(u.key)
@@ -556,7 +569,7 @@ func sync(state: Dictionary, animate_new := true) -> void:
 			add_child(f)
 			f.position = pos[k]
 			f.home = pos[k]
-			f.build(u, cam.global_transform.basis, _tex.get(icon_key(u)))
+			f.build(u, cam.global_transform.basis, _tex.get(icon_key(u)) if figure_style == "paintings" else null)
 			f.clicked.connect(func(key): unit_clicked.emit(key))
 			figures[k] = f
 			if animate_new:

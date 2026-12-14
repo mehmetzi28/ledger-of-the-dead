@@ -138,6 +138,7 @@ function unit(u,side){
     rank:u.rankI|0,lvl:P?S.player.lvl:u.lvl|0,hp:Math.max(0,n(u.hp)),max:P?pMax():n(u.maxHp),row:rowOf(u),
     boss:!!u.boss,elite:!!u.elite,stage:u.stage|0,st:stList(u),shield:P?n(S.player.shield):n(u.ward||0)};
   if(P){ o.mana=n(S.player.mana); o.maxMana=pMana(); }
+  const M=matOf(o.kind); o.mat=[M[0],P?(heroRobe({})||M[1]):M[1]];   // the web game's material and colour for this creature
   return o;
 }
 function foeUnit(e){

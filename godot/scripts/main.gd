@@ -10,6 +10,8 @@ extends Node
 ##   --do=a:k;a:k     instead of a gate: press these buttons in order (tower:1, rift:1, rest;siegego)
 ##   --listen=SECS    stay that long after loading (and any --do) and quit: --record=FILE.wav saves what played
 ##   --rules=packed   with --smoke: fail unless the packed rules program (bridge/pack.js) ran, not node
+##   --zoom=SIZE,X,Z  with --shot: a close look (camera height in world units, centred on X, Z), panels hidden
+##   --figures=paintings  the game's paintings instead of the built bodies (the Models/Paintings button)
 ##   --lang=tr        play in Turkish;  --tab=PAGE  open a town page first (army, market, skills...)
 ##   --at=WHEN        with --shot: enter (the room as it opens), battle (default), raise (after the room is won) or town
 
@@ -50,6 +52,7 @@ var _speed_btn: Button
 var _sound_btn: Button
 var _music_btn: Button
 var _vol: HSlider
+var _fig_btn: Button
 var _sfx_heard := 0   # sound cues the page gave, for the smoke test
 var _menu_btn: Button
 var _rail_panel: PanelContainer
@@ -138,6 +141,9 @@ func _build_ui() -> void:
 	_vol.tooltip_text = "Music volume"
 	_vol.value_changed.connect(func(v): _toggle_sound("vol", v))
 	right.add_child(_vol)
+	_fig_btn = _button("Models", func(): _toggle_figures())
+	_fig_btn.tooltip_text = "Bodies built for this window, or the game's own paintings"
+	right.add_child(_fig_btn)
 	_speed_btn = _button("Speed ×1", func(): _cycle_speed())
 	right.add_child(_speed_btn)
 	_menu_btn = _button("Menu", func(): _show_menu())
@@ -299,6 +305,14 @@ func _load_sound() -> void:
 	var st := _settings()
 	Sound.set_options(bool(st.get("sound", true)), bool(st.get("music", true)), float(st.get("music_vol", 0.7)))
 	_vol.set_value_no_signal(Sound.music_vol)
+	arena.figure_style = str(opts.get("figures", st.get("figures", "models")))
+	_sound_labels()
+
+
+func _toggle_figures() -> void:
+	var style := "paintings" if arena.figure_style == "models" else "models"
+	_save_setting("figures", style)
+	arena.set_figure_style(style, state if not state.is_empty() else {"mode": "town"})
 	_sound_labels()
 
 
@@ -324,6 +338,7 @@ func _toggle_sound(what: String, v = null) -> void:
 func _sound_labels() -> void:
 	_sound_btn.text = T("Sound")
 	_music_btn.text = T("Music")
+	_fig_btn.text = T("Models") if arena.figure_style == "models" else T("Paintings")
 	_sound_btn.modulate = Color.WHITE if Sound.sfx_on else Color(1, 1, 1, 0.4)
 	_music_btn.modulate = Color.WHITE if Sound.music_on else Color(1, 1, 1, 0.4)
 
@@ -739,6 +754,37 @@ func _auto() -> void:
 	if arena.figures.size() != 1 + state.army.size() + state.foes.size():
 		fail.call("the field shows %d fighters, the rules have %d" % [arena.figures.size(), 1 + state.army.size() + state.foes.size()])
 		return
+	# every body plan builds, and a skeleton that falls apart stands up whole again
+	var Model = preload("res://scripts/model.gd")
+	var plans := {}
+	for m in ["bone", "flesh", "cloth", "metal", "spirit", "stone", "wood", "glass", "chitin", "fur"]:
+		for role in ["vanguard", "striker", "mender", "reaper", "hexer"]:
+			var md = Model.new()
+			md.build({"key": "t", "kind": "Test " + m, "role": role, "mat": [m, "#7a6a5a"], "boss": role == "hexer", "elite": role == "mender"}, Color("7a6a5a"), true)
+			plans[md.plan] = true
+			if md.find_children("*", "MeshInstance3D", true, false).size() < 8:
+				fail.call("the %s body (%s) has hardly any parts" % [md.plan, m])
+				return
+			md.free()
+	if plans.size() < 10:
+		fail.call("only %d body plans: %s" % [plans.size(), plans.keys()])
+		return
+	var fig := Figure.new()
+	arena.add_child(fig)
+	var bones := {"key": "tf", "side": "foe", "kind": "Bones", "role": "striker", "mat": ["bone", "#cfc4a8"], "hp": 0, "max": 10}
+	fig.build(bones, arena.cam.global_transform.basis)
+	bones.hp = 5
+	fig.refresh(bones)
+	if fig.down or fig._rig == null or fig._rig.scattered():
+		fail.call("a fallen skeleton did not stand up again")
+		return
+	fig.free()
+	arena.set_figure_style("paintings", state)
+	var n_paint := arena.figures.size()
+	arena.set_figure_style("models", state)
+	if n_paint != arena.figures.size() or n_paint != 1 + state.army.size() + state.foes.size():
+		fail.call("switching to the paintings and back lost fighters")
+		return
 	print("fight: %s, %d foes, music %s" % [state.run.gate, state.foes.size(), Sound.current_scene()])
 	if Sound.current_scene() != str(state.music.scene) or Sound.current_scene().begins_with("town"):
 		fail.call("the fight plays the %s music, the page plays %s" % [Sound.current_scene(), state.music.scene])
@@ -818,6 +864,13 @@ func _auto() -> void:
 
 
 func _shot() -> void:
+	if opts.has("zoom"):
+		# --zoom=SIZE[,X,Z]: a close look (the camera's height in world units, centred on X, Z), with the panels hidden
+		var z := str(opts.zoom).split(",")
+		arena.set_view(float(z[0]), Vector2.ZERO)
+		if z.size() >= 3:
+			arena.cam.position += Vector3(float(z[1]), 0, float(z[2]))
+		_ui.visible = false
 	await get_tree().create_timer(0.8).timeout
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
