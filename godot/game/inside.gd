@@ -26,7 +26,6 @@ static var PIC_SVG = null
 static var RAW_ID = null
 static var RAW_SVG = null
 static var CMDS = null
-static var n = L_Inside.n__f
 
 static func _top():
 	"use strict"
@@ -54,6 +53,14 @@ static func _top():
 	BLOCK = {"div": 1.0, "p": 1.0, "section": 1.0, "li": 1.0, "ul": 1.0, "ol": 1.0, "header": 1.0, "footer": 1.0, "nav": 1.0, "table": 1.0, "tr": 1.0, "details": 1.0, "summary": 1.0, "article": 1.0, "aside": 1.0, "h1": 1.0, "h2": 1.0, "h3": 1.0, "h4": 1.0, "h5": 1.0, "dl": 1.0, "dt": 1.0, "dd": 1.0, "label": 1.0, "fieldset": 1.0, "figure": 1.0, "blockquote": 1.0}
 	VW = 1280.0
 	var _f5 = func():
+		var src = [null]
+		var vars = [null]
+		var idx = [null]
+		var order = [null]
+		var KEEP = [null]
+		var mediaOk = [null]
+		var splitTop_ = [null]
+		var comp = [null]
 		var sel = [null]
 		var addRule = [null]
 		var _fn6 = func(s = null):
@@ -77,7 +84,7 @@ static func _top():
 					comb = ">"
 					continue
 					pass
-				var c_1 = J.fcall(J.get_global("comp"), [J.gi(toks, i)])
+				var c_1 = J.fcall(comp[0], [J.gi(toks, i)])
 				if not J.t(c_1):
 					return null
 					pass
@@ -95,14 +102,14 @@ static func _top():
 		sel[0] = _fn6
 		var _fn8 = func(head = null, body = null):
 			var decl = []
-			for d in J.iter(splitTop(body, ";")):
+			for d in J.iter(J.fcall(splitTop_[0], [body, ";"])):
 				var i_1 = J.mc_indexOf(d, ":")
 				if J.lt(i_1, 0.0):
 					continue
 					pass
 				var p_1 = J.mc_toLowerCase(J.mc_trim(J.mc_slice(d, 0.0, i_1)))
 				var v = J.mc_trim(J.mc_slice(d, J.add(i_1, 1.0)))
-				if not J.mc_test(J.get_global("KEEP"), p_1):
+				if not J.mc_test(KEEP[0], p_1):
 					continue
 					pass
 				var imp = J.mc_test(J.re("!important\\s*$", ""), v)
@@ -112,13 +119,13 @@ static func _top():
 			if not J.t(J.length_(decl)):
 				return null
 				pass
-			for s_1 in J.iter(splitTop(head, ",")):
+			for s_1 in J.iter(J.fcall(splitTop_[0], [head, ","])):
 				if J.eq(J.mc_trim(s_1), ":root"):
 					for _it9 in J.iter(decl):
 						var p_2 = J.gi(_it9, 0.0)
 						var v_1 = J.gi(_it9, 1.0)
 						if J.mc_startsWith(p_2, "--"):
-							J.si(J.get_global("vars"), p_2, v_1)
+							J.si(vars[0], p_2, v_1)
 							pass
 						pass
 					continue
@@ -128,23 +135,22 @@ static func _top():
 					continue
 					pass
 				J.sk(S_, "decl", decl)
-				var _t10 = J.n(J.get_global("order"))
-				J.set_global("order", _t10 + 1.0)
+				var _t10 = J.n(order[0])
+				order[0] = _t10 + 1.0
 				J.sk(S_, "order", _t10)
 				var r = J.gi(J.g(S_, "parts"), 0.0)
 				var key = (("." + J.s(J.gi(J.g(r, "cls"), 0.0))) if J.t(J.length_(J.g(r, "cls"))) else (J.g(r, "tag") if J.t(J.g(r, "tag")) else "*"))
-				if not J.mc_has(J.get_global("idx"), key):
-					J.mc_set(J.get_global("idx"), key, [])
+				if not J.mc_has(idx[0], key):
+					J.mc_set(idx[0], key, [])
 					pass
-				J.mc_push(J.mc_get(J.get_global("idx"), key), S_)
+				J.mc_push(J.mc_get(idx[0], key), S_)
 				pass
 		addRule[0] = _fn8
-		var src = J.mc_replace(J.s((J.g(J.builtin("window"), "__css") if J.t(J.g(J.builtin("window"), "__css")) else "")), J.re("\\/\\*[\\s\\S]*?\\*\\/", "g"), "")
-		var vars = {}
-		var idx = J.new_obj("Map", [])
-		var order = [null]
+		src[0] = J.mc_replace(J.s((J.g(J.builtin("window"), "__css") if J.t(J.g(J.builtin("window"), "__css")) else "")), J.re("\\/\\*[\\s\\S]*?\\*\\/", "g"), "")
+		vars[0] = {}
+		idx[0] = J.new_obj("Map", [])
 		order[0] = 0.0
-		var KEEP = J.re("^(display|grid-template-columns|flex-direction|flex-wrap|flex|flex-grow|justify-content|grid-column|color|background|background-color|border|border-(top|right|bottom|left)|border-color|border-width|border-style|border-radius|font|font-(size|weight|style|family|variant)|text-transform|text-align|opacity|gap|column-gap|padding|width|height|min-width|max-width|margin-left|visibility|text-decoration|--[\\w-]+)$", "")
+		KEEP[0] = J.re("^(display|grid-template-columns|flex-direction|flex-wrap|flex|flex-grow|justify-content|grid-column|color|background|background-color|border|border-(top|right|bottom|left)|border-color|border-width|border-style|border-radius|font|font-(size|weight|style|family|variant)|text-transform|text-align|opacity|gap|column-gap|padding|width|height|min-width|max-width|margin-left|visibility|text-decoration|--[\\w-]+)$", "")
 		var _f11 = func(h = null):
 			var _f12 = func(q = null):
 				q = J.mc_trim(q)
@@ -161,7 +167,7 @@ static func _top():
 				J.mc_replace(q, J.re("\\((max|min)-width:\\s*([\\d.]+)px\\)", "g"), _f13)
 				return ok[0]
 			return J.mc_some(J.mc_split(J.mc_replace(h, J.re("^@media", ""), ""), ","), _f12)
-		var mediaOk = _f11
+		mediaOk[0] = _f11
 		var _f14 = func(s_2 = null, ch = null):
 			var out = []
 			var d_1 = 0.0
@@ -197,8 +203,7 @@ static func _top():
 				pass
 			J.mc_push(out, cur)
 			return out
-		var splitTop_ = _f14
-		var comp = [null]
+		splitTop_[0] = _f14
 		var _f15 = func(s_3 = null):
 			var c_3 = {"tag": null, "cls": [], "at": [], "not": []}
 			var _f16 = func(_u_1 = null, x = null):
@@ -230,6 +235,7 @@ static func _top():
 			rest = J.mc_replace(rest, J.re("^(\\*|[a-zA-Z][\\w-]*)", ""), _f20)
 			return (null if (J.t(rest) or J.t(J.g(c_3, "bad"))) else c_3)
 		comp[0] = _f15
+		var walk = [null]
 		var _f21 = func(s_4 = null):
 			var i_2 = 0.0
 			while J.lt(i_2, J.length_(s_4)):
@@ -264,8 +270,8 @@ static func _top():
 					pass
 				var body_1 = J.mc_slice(s_4, J.add(ob, 1.0), (J.n(j) - 1.0))
 				if J.mc_startsWith(head_1, "@"):
-					if (J.mc_test(J.re("^@media", ""), head_1) and J.t(J.fcall(mediaOk, [head_1]))):
-						J.fcall(J.get_global("walk"), [body_1])
+					if (J.mc_test(J.re("^@media", ""), head_1) and J.t(J.fcall(mediaOk[0], [head_1]))):
+						J.fcall(walk[0], [body_1])
 						pass
 					pass
 				else:
@@ -273,8 +279,9 @@ static func _top():
 					pass
 				i_2 = j
 				pass
-		J.fcall(_f21, [src])
-		return {"vars": vars, "idx": idx}
+		walk[0] = _f21
+		J.fcall(_f21, [src[0]])
+		return {"vars": vars[0], "idx": idx[0]}
 	CSSX = J.fcall(_f5, [])
 	NAMED = {"white": "#ffffff", "black": "#000000", "red": "#ff0000", "transparent": null}
 	INHERIT = ["color", "fz", "fw", "fi", "fd", "caps", "ta"]
@@ -1870,7 +1877,7 @@ static func world():
 static func rail():
 	return (view(J.mc_join(J.mc_filter([L_UiPanels.goalsHTML(), L_UiPanels.statusHTML()], J.builtin("Boolean")), "")) if J.eq(J.g(L_GameData.S, "mode"), "town") else [])
 
-static func n__f(v = null):
+static func n(v = null):
 	return (v if (J.eq(J.typeof_(v), "number") and J.is_finite_(v)) else 0.0)
 
 static func stList(u = null):
@@ -1878,9 +1885,9 @@ static func stList(u = null):
 
 static func unit(u = null, side = null):
 	var P_ = J.eq(J.g(u, "id"), "p")
-	var o = {"key": L_GameRuns.fxKey(u), "side": side, "name": (tx("You") if J.t(P_) else (J.g(u, "nick") if J.t(J.g(u, "nick")) else J.g(u, "name"))), "kind": ("Necromancer" if J.t(P_) else ((J.g(u, "kind") if J.t(J.g(u, "kind")) else J.g(u, "base")) if J.t((J.g(u, "kind") if J.t(J.g(u, "kind")) else J.g(u, "base"))) else J.g(u, "name"))), "role": ("hero" if J.t(P_) else J.g(u, "role")), "rank": J.bor(J.g(u, "rankI"), 0.0), "lvl": (J.g(J.g(L_GameData.S, "player"), "lvl") if J.t(P_) else J.bor(J.g(u, "lvl"), 0.0)), "hp": J.m_max_v([0.0, J.fcall(n, [J.g(u, "hp")])]), "max": (L_GamePlayer.pMax() if J.t(P_) else J.fcall(n, [J.g(u, "maxHp")])), "row": L_GameGateRules.rowOf(u), "boss": (not not J.t(J.g(u, "boss"))), "elite": (not not J.t(J.g(u, "elite"))), "stage": J.bor(J.g(u, "stage"), 0.0), "st": stList(u), "shield": (J.fcall(n, [J.g(J.g(L_GameData.S, "player"), "shield")]) if J.t(P_) else J.fcall(n, [(J.g(u, "ward") if J.t(J.g(u, "ward")) else 0.0)]))}
+	var o = {"key": L_GameRuns.fxKey(u), "side": side, "name": (tx("You") if J.t(P_) else (J.g(u, "nick") if J.t(J.g(u, "nick")) else J.g(u, "name"))), "kind": ("Necromancer" if J.t(P_) else ((J.g(u, "kind") if J.t(J.g(u, "kind")) else J.g(u, "base")) if J.t((J.g(u, "kind") if J.t(J.g(u, "kind")) else J.g(u, "base"))) else J.g(u, "name"))), "role": ("hero" if J.t(P_) else J.g(u, "role")), "rank": J.bor(J.g(u, "rankI"), 0.0), "lvl": (J.g(J.g(L_GameData.S, "player"), "lvl") if J.t(P_) else J.bor(J.g(u, "lvl"), 0.0)), "hp": J.m_max_v([0.0, n(J.g(u, "hp"))]), "max": (L_GamePlayer.pMax() if J.t(P_) else n(J.g(u, "maxHp"))), "row": L_GameGateRules.rowOf(u), "boss": (not not J.t(J.g(u, "boss"))), "elite": (not not J.t(J.g(u, "elite"))), "stage": J.bor(J.g(u, "stage"), 0.0), "st": stList(u), "shield": (n(J.g(J.g(L_GameData.S, "player"), "shield")) if J.t(P_) else n((J.g(u, "ward") if J.t(J.g(u, "ward")) else 0.0)))}
 	if J.t(P_):
-		J.sk(o, "mana", J.fcall(n, [J.g(J.g(L_GameData.S, "player"), "mana")]))
+		J.sk(o, "mana", n(J.g(J.g(L_GameData.S, "player"), "mana")))
 		J.sk(o, "maxMana", L_GamePlayer.pMana())
 		pass
 	var M = L_UiIcons.matOf(J.g(o, "kind"))
@@ -1964,7 +1971,7 @@ static func state():
 		J.sk(o, "target", (J.s(J.g(r, "target")) if (J.g(r, "target") != null) else null))
 		J.sk(o, "fx", {})
 		for k in J.keys((J.g(r, "fx") if J.t(J.g(r, "fx")) else {})):
-			J.si(J.g(o, "fx"), k, {"d": J.fcall(n, [J.g(J.gi(J.g(r, "fx"), k), "d")]), "h": J.fcall(n, [J.g(J.gi(J.g(r, "fx"), k), "h")]), "ty": (J.g(J.gi(J.g(r, "fx"), k), "ty") if J.t(J.g(J.gi(J.g(r, "fx"), k), "ty")) else null), "w": (J.g(J.gi(J.g(r, "fx"), k), "w") if J.t(J.g(J.gi(J.g(r, "fx"), k), "w")) else null)})
+			J.si(J.g(o, "fx"), k, {"d": n(J.g(J.gi(J.g(r, "fx"), k), "d")), "h": n(J.g(J.gi(J.g(r, "fx"), k), "h")), "ty": (J.g(J.gi(J.g(r, "fx"), k), "ty") if J.t(J.g(J.gi(J.g(r, "fx"), k), "ty")) else null), "w": (J.g(J.gi(J.g(r, "fx"), k), "w") if J.t(J.g(J.gi(J.g(r, "fx"), k), "w")) else null)})
 			pass
 		if J.eq(J.g(L_GameData.S, "mode"), "raise"):
 			var _f20 = func(c = null):

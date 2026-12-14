@@ -63,8 +63,8 @@ static func _top():
 			var _t5 = (J.ge(L_GamePhasesTown.blRaw("crypt"), 1.0) if J.t(L_GameData.PACE_ON) else L_GameData.PACE_ON)
 			_t4 = (J.ge(L_GamePlayer.T_("crRepelled"), L_GameData.PACE_WS_HELD) if J.t(_t5) else _t5)
 		return _t4
-	var _f6 = func(n_ = null):
-		return ((((J.s(consCapOf(n_)) + " construct") + ("s" if J.gt(consCapOf(n_), 1.0) else "")) + (", repairs half price" if J.ge(n_, 2.0) else "")) + (((", +" + J.s(L_GamePhasesTown.b100(CONS_L4))) + "% HP") if J.ge(n_, 4.0) else ""))
+	var _f6 = func(n = null):
+		return ((((J.s(consCapOf(n)) + " construct") + ("s" if J.gt(consCapOf(n), 1.0) else "")) + (", repairs half price" if J.ge(n, 2.0) else "")) + (((", +" + J.s(L_GamePhasesTown.b100(CONS_L4))) + "% HP") if J.ge(n, 4.0) else ""))
 	J.call_static("Object", "assign", [L_GamePhasesTown.BUILD, {"workshop": {"name": "Bone Workshop", "open": _f1, "desc": (("Sew constructs from parts: bodies from the Embalmery or trophies. Level 1 keeps one construct, level 2 two (and repairs cost half), level 4 gives them +" + J.s(L_GamePhasesTown.b100(CONS_L4))) + "% max HP, level 5 three."), "now": _f6}}])
 	J.sk(L_GameTown2.SPEC, "workshop", {"3": [["Bonesmith", (((("A part takes " + J.s(CONS_TROPHIES_SMITH)) + " trophies instead of ") + J.s(CONS_TROPHIES)) + ".")], ["Flesh Sculptor", "Each body gives two parts."]], "5": [["Masterwork", "A construct may take a second head."], ["Living Steel", "Repairs cost nothing and need no day to set."]]})
 	var _f7 = func():
@@ -141,8 +141,8 @@ static func kindInfo(name = null):
 static func consOpen():
 	return (J.ge(L_GamePhasesTown.bl("workshop"), 1.0) if J.t(CONS_ON) else CONS_ON)
 
-static func consCapOf(n_ = null):
-	return (3.0 if J.ge(n_, 5.0) else (2.0 if J.ge(n_, 2.0) else (1.0 if J.ge(n_, 1.0) else 0.0)))
+static func consCapOf(n = null):
+	return (3.0 if J.ge(n, 5.0) else (2.0 if J.ge(n, 2.0) else (1.0 if J.ge(n, 1.0) else 0.0)))
 
 static func consCap():
 	return consCapOf(L_GamePhasesTown.bl("workshop"))
@@ -159,8 +159,8 @@ static func partsOf(k = null):
 	return J.bor((J.gi(J.g(L_GameData.S, "parts"), k) if J.t(J.g(L_GameData.S, "parts")) else J.g(L_GameData.S, "parts")), 0.0)
 
 static func partTrophies():
-	var _f1 = func(n_ = null):
-		return (J.m_ceil(J.div(J.n(n_), 2.0)) if (J.t(L_GameData.PACE_ON) and J.lt(L_GamePlayer.T_("constructs"), 1.0)) else n_)
+	var _f1 = func(n = null):
+		return (J.m_ceil(J.div(J.n(n), 2.0)) if (J.t(L_GameData.PACE_ON) and J.lt(L_GamePlayer.T_("constructs"), 1.0)) else n)
 	return J.fcall(_f1, [J.add(J.add((CONS_TROPHIES_SMITH if J.t(L_GameTown2.hasSpec("workshop", 3.0, "a")) else CONS_TROPHIES), L_GameWx.wxK("workshop", "tro", 0.0)), L_GamePantheon.godPartK())])
 
 static func partKinds():
@@ -172,9 +172,9 @@ static func partKinds():
 static func armsType(I = null):
 	return ((J.gi(L_GameData.GATE_HITS, J.g(I, "g")) if J.t(J.gi(L_GameData.GATE_HITS, J.g(I, "g"))) else "phys") if J.eq(J.g(I, "role"), "striker") else "phys")
 
-static func addPart(k = null, n_ = null):
+static func addPart(k = null, n = null):
 	J.sk(L_GameData.S, "parts", (J.g(L_GameData.S, "parts") if (J.t(J.g(L_GameData.S, "parts")) and J.eq(J.typeof_(J.g(L_GameData.S, "parts")), "object")) else {}))
-	J.si(J.g(L_GameData.S, "parts"), k, J.add(partsOf(k), n_))
+	J.si(J.g(L_GameData.S, "parts"), k, J.add(partsOf(k), n))
 
 static func usePart(k = null):
 	if J.lt(partsOf(k), 1.0):
@@ -223,18 +223,18 @@ static func cutPart(i = null):
 static func sewable():
 	var _f1 = func(k = null):
 		return J.mc_replace(k, J.re("^t:", ""), "")
-	var _f2 = func(n_ = null, i = null, a = null):
-		var _t3 = J.eq(J.mc_indexOf(a, n_), i)
-		var _t4 = (kindInfo(n_) if J.t(_t3) else _t3)
-		return (J.ge(J.bor(J.gi((J.g(L_GameData.S, "trophies") if J.t(J.g(L_GameData.S, "trophies")) else {}), (("t:" if J.t(J.g(kindInfo(n_), "tw")) else "") + J.s(n_))), 0.0), partTrophies()) if J.t(_t4) else _t4)
+	var _f2 = func(n = null, i = null, a = null):
+		var _t3 = J.eq(J.mc_indexOf(a, n), i)
+		var _t4 = (kindInfo(n) if J.t(_t3) else _t3)
+		return (J.ge(J.bor(J.gi((J.g(L_GameData.S, "trophies") if J.t(J.g(L_GameData.S, "trophies")) else {}), (("t:" if J.t(J.g(kindInfo(n), "tw")) else "") + J.s(n))), 0.0), partTrophies()) if J.t(_t4) else _t4)
 	return J.mc_filter(J.mc_map(J.call_static("Object", "keys", [(J.g(L_GameData.S, "trophies") if J.t(J.g(L_GameData.S, "trophies")) else {})]), _f1), _f2)
 
 static func coreOpts():
 	var o = []
 	for _it1 in J.iter((L_GameBrew.spareHearts() if J.eq(J.typeof_(L_GameBrew.spareHearts), "function") else [])):
 		var k = J.gi(_it1, 0.0)
-		var n_ = J.gi(_it1, 1.0)
-		if (J.gt(n_, 0.0) and J.t(J.gi(L_GameSkillsMarket.TROPHY, k))):
+		var n = J.gi(_it1, 1.0)
+		if (J.gt(n, 0.0) and J.t(J.gi(L_GameSkillsMarket.TROPHY, k))):
 			J.mc_push(o, [J.mc_replace(k, J.re("^b:", ""), "heart:"), J.g(J.gi(L_GameSkillsMarket.TROPHY, k), "name"), J.bor(J.g(J.gi(L_GameSkillsMarket.TROPHY, k), "rankI"), 0.0)])
 			pass
 		pass
@@ -439,9 +439,9 @@ static func crownKits(m = null):
 		return []
 		pass
 	var o = []
-	for n_ in J.iter([J.gi(J.g(L_GameData.S, "army"), (J.n(i) - 1.0)), J.gi(J.g(L_GameData.S, "army"), J.add(i, 1.0))]):
-		if ((((J.t(n_) and (not J.eq(n_, m))) and J.t(J.g(n_, "cons"))) and J.t(J.g(J.g(n_, "cons"), "cr"))) and J.gt(J.g(n_, "hp"), 0.0)):
-			for k in J.iter(consKits(n_)):
+	for n in J.iter([J.gi(J.g(L_GameData.S, "army"), (J.n(i) - 1.0)), J.gi(J.g(L_GameData.S, "army"), J.add(i, 1.0))]):
+		if ((((J.t(n) and (not J.eq(n, m))) and J.t(J.g(n, "cons"))) and J.t(J.g(J.g(n, "cons"), "cr"))) and J.gt(J.g(n, "hp"), 0.0)):
+			for k in J.iter(consKits(n)):
 				if not J.mc_includes(o, k):
 					J.mc_push(o, k)
 					pass
@@ -741,9 +741,9 @@ static func consFix(g = null):
 		var o = {}
 		if (J.t(J.g(g, "parts")) and J.eq(J.typeof_(J.g(g, "parts")), "object")):
 			for k_1 in J.keys(J.g(g, "parts")):
-				var n_ = J.m_floor(J.n(J.gi(J.g(g, "parts"), k_1)))
-				if (J.t(kindInfo(k_1)) and J.gt(n_, 0.0)):
-					J.si(o, k_1, n_)
+				var n = J.m_floor(J.n(J.gi(J.g(g, "parts"), k_1)))
+				if (J.t(kindInfo(k_1)) and J.gt(n, 0.0)):
+					J.si(o, k_1, n)
 					pass
 				pass
 			pass

@@ -94,8 +94,8 @@ static func siteKind(id = null):
 	return J.g((J.gi(L_GameMap.VALLEY_NODES, id) if J.t(J.gi(L_GameMap.VALLEY_NODES, id)) else {}), "k")
 
 static func beastKills():
-	var _f1 = func(a = null, n_ = null):
-		return J.add(a, J.bor((J.gi(J.g(L_GameData.S, "kills"), n_) if J.t(J.g(L_GameData.S, "kills")) else J.g(L_GameData.S, "kills")), 0.0))
+	var _f1 = func(a = null, n = null):
+		return J.add(a, J.bor((J.gi(J.g(L_GameData.S, "kills"), n) if J.t(J.g(L_GameData.S, "kills")) else J.g(L_GameData.S, "kills")), 0.0))
 	return J.mc_reduce(BEAST_NAMES, _f1, 0.0)
 
 static func oreUse():
@@ -140,8 +140,8 @@ static func hermitKind():
 
 static func lessonKind():
 	var K = (J.g(L_GameData.S, "kills") if J.t(J.g(L_GameData.S, "kills")) else {})
-	var _f1 = func(n_ = null):
-		return (J.lt(J.bor(J.gi(K, n_), 0.0), L_GameData.KNOW_AT) if J.t((J.bor(J.gi(K, n_), 0.0) > 0.0)) else (J.bor(J.gi(K, n_), 0.0) > 0.0))
+	var _f1 = func(n = null):
+		return (J.lt(J.bor(J.gi(K, n), 0.0), L_GameData.KNOW_AT) if J.t((J.bor(J.gi(K, n), 0.0) > 0.0)) else (J.bor(J.gi(K, n), 0.0) > 0.0))
 	var _f2 = func(a = null, b = null):
 		return ((J.bor(J.gi(K, b), 0.0) - J.bor(J.gi(K, a), 0.0)) if J.t((J.bor(J.gi(K, b), 0.0) - J.bor(J.gi(K, a), 0.0))) else ((-1.0) if J.lt(a, b) else 1.0))
 	var _t3 = J.gi(J.mc_sort(J.mc_filter(J.mc_concat(L_GamePlayer.allNames(), L_GamePhasesTown.SIEGE_NAMES, BEAST_NAMES), _f1), _f2), 0.0)
@@ -180,7 +180,7 @@ static func stoneOmens(id = null):
 	return J.mc_filter(J.mc_map([0.0, 1.0, 2.0], _f3), _f4)
 
 static func siteOpts(id = null):
-	var n_ = J.gi(L_GameMap.VALLEY_NODES, id)
+	var n = J.gi(L_GameMap.VALLEY_NODES, id)
 	if not J.t(isSite(id)):
 		return []
 		pass
@@ -194,8 +194,8 @@ static func siteOpts(id = null):
 	var _f2 = func(c = null):
 		return ("" if J.ge(J.g(L_GameData.S, "gold"), c) else (("Needs " + J.s(c)) + " gold."))
 	gold_[0] = _f2
-	if J.eq(J.g(n_, "k"), "shrine"):
-		var g = J.g(n_, "g")
+	if J.eq(J.g(n, "k"), "shrine"):
+		var g = J.g(n, "g")
 		if J.eq(f, g):
 			J.fcall(add, ["pray", (("Pray: +" + J.s(L_GamePantheon.DEV_SHRINE)) + " devotion")])
 			pass
@@ -210,7 +210,7 @@ static func siteOpts(id = null):
 					pass
 				pass
 		pass
-	if J.eq(J.g(n_, "k"), "cross"):
+	if J.eq(J.g(n, "k"), "cross"):
 		var o = crossOffer(id)
 		if J.eq(o, "pedlar"):
 			var k_1 = crossPot(id)
@@ -228,30 +228,30 @@ static func siteOpts(id = null):
 			J.fcall(add, ["mapsell", (("Buy a map of two unknown places for " + J.s(MAPSELL_GOLD)) + " gold"), ("Nothing on the roads is unknown to you." if not J.t(J.length_(scoutable())) else J.fcall(gold_[0], [MAPSELL_GOLD]))])
 			pass
 		pass
-	if J.eq(J.g(n_, "k"), "hermit"):
+	if J.eq(J.g(n, "k"), "hermit"):
 		var k_3 = hermitKind()
 		var why_1 = ("" if J.t(k_3) else (("Needs " + J.s(HERMIT_TRO)) + " trophies of one kind."))
 		J.fcall(add, ["page", (("Trade " + J.s(HERMIT_TRO)) + " trophies for a torn page"), (why_1 if J.t(why_1) else ("He has no page you can read yet." if J.lt(L_GameFaithStory.nextPage(), 0.0) else ""))])
 		var l = lessonKind()
 		J.fcall(add, ["lesson", ((("Trade " + J.s(HERMIT_TRO)) + " trophies for a lesson") + ((" on " + J.s(l)) if J.t(l) else "")), (why_1 if J.t(why_1) else ("" if J.t(l) else "You are studying no kind."))])
 		pass
-	if J.eq(J.g(n_, "k"), "mine"):
+	if J.eq(J.g(n, "k"), "mine"):
 		J.fcall(add, ["fight", "Go down the mine (two rooms)", ("Only from town." if (not J.eq(J.g(L_GameData.S, "mode"), "town")) else "")])
 		pass
-	if J.eq(J.g(n_, "k"), "den"):
+	if J.eq(J.g(n, "k"), "den"):
 		J.fcall(add, ["fight", "Go into the den", ("Only from town." if (not J.eq(J.g(L_GameData.S, "mode"), "town")) else "")])
 		pass
-	if J.eq(J.g(n_, "k"), "gallows"):
+	if J.eq(J.g(n, "k"), "gallows"):
 		var b = gallowsBody(id)
 		J.fcall(add, ["cut", "Cut down the hanged: a hexer's body", ("" if J.t(b) else "No hexer hangs here yet.")])
 		J.fcall(add, ["sing", ((("Sing for them: +" + J.s(L_GamePantheon.DEV_SHRINE)) + " devotion") if J.eq(f, "choir") else "Sing for them: the town calms")])
 		pass
-	if J.eq(J.g(n_, "k"), "stones"):
+	if J.eq(J.g(n, "k"), "stones"):
 		for o_1 in J.iter(stoneOmens(id)):
 			J.fcall(add, [("call:" + J.s(o_1)), (("Call " + J.s(J.g(J.gi(L_GameGateRules.OMENS, o_1), "name"))) + " for tomorrow"), ("Tomorrow is already called." if ((J.t(J.g(L_GameData.S, "omenNext")) and J.eq(J.g(J.g(L_GameData.S, "omenNext"), "day"), J.add(J.g(L_GameData.S, "day"), 1.0))) and J.eq(J.g(J.g(L_GameData.S, "omenNext"), "by"), "stones")) else "")])
 			pass
 		pass
-	if J.eq(J.g(n_, "k"), "ford"):
+	if J.eq(J.g(n, "k"), "ford"):
 		J.fcall(add, ["toll", (("Pay the ferryman " + J.s((J.n(FORD_TOLL) * J.n(priceK())))) + " gold: a step less on longer walks today"), ("You paid today." if (J.t(J.g(L_GameData.S, "map")) and J.eq(J.g(J.g(L_GameData.S, "map"), "ford"), J.g(L_GameData.S, "day"))) else J.fcall(gold_[0], [(J.n(FORD_TOLL) * J.n(priceK()))]))])
 		J.fcall(add, ["search", "Search the shallows for a drowned body"])
 		pass
@@ -285,8 +285,8 @@ static func siteAct(id = null, k = null):
 	if J.t(siteWhy(id, k)):
 		return null
 		pass
-	var n_ = J.gi(L_GameMap.VALLEY_NODES, id)
-	if J.mc_includes(SITE_FIGHT, J.g(n_, "k")):
+	var n = J.gi(L_GameMap.VALLEY_NODES, id)
+	if J.mc_includes(SITE_FIGHT, J.g(n, "k")):
 		return ("" if J.t(svStart(id)) else null)
 		pass
 	var c = siteChoice(id, k, true)
@@ -301,53 +301,53 @@ static func siteAct(id = null, k = null):
 		return null
 		pass
 	var _o1 = L_GameMap.siteState(id)
-	var _t2 = J.add(J.g(L_GameData.S, "day"), J.gi(SITE_REST, J.g(n_, "k")))
+	var _t2 = J.add(J.g(L_GameData.S, "day"), J.gi(SITE_REST, J.g(n, "k")))
 	J.sk(_o1, "rest", _t2)
 	L_GamePlayer.tally("mapSites")
-	L_GamePlayer.tally(("site_" + J.s(J.g(n_, "k"))))
+	L_GamePlayer.tally(("site_" + J.s(J.g(n, "k"))))
 	L_GamePlayer.notify(m, "ok")
 	return m
 
 static func siteChoice(id = null, k = null, dry = null):
-	var n_ = J.gi(L_GameMap.VALLEY_NODES, id)
+	var n = J.gi(L_GameMap.VALLEY_NODES, id)
 	var P_ = J.g(L_GameData.S, "player")
 	var f = L_GamePantheon.faithOf()
 	if J.eq(k, "pray"):
-		if (not J.eq(f, J.g(n_, "g"))):
+		if (not J.eq(f, J.g(n, "g"))):
 			return null
 			pass
 		if not J.t(dry):
-			L_GamePantheon.deed(J.g(n_, "g"), J.div(J.n(L_GamePantheon.DEV_SHRINE), J.n(J.gi(L_GamePantheon.DEED_K, J.g(n_, "g")))))
+			L_GamePantheon.deed(J.g(n, "g"), J.div(J.n(L_GamePantheon.DEV_SHRINE), J.n(J.gi(L_GamePantheon.DEED_K, J.g(n, "g")))))
 			L_GameVillages.favHook("shrine")
 			pass
-		return (((("You pray at " + J.s(J.g(n_, "name"))) + ". ") + J.s(J.g(J.gi(L_GamePantheon.FAITH, J.g(n_, "g")), "name"))) + " hears you.")
+		return (((("You pray at " + J.s(J.g(n, "name"))) + ". ") + J.s(J.g(J.gi(L_GamePantheon.FAITH, J.g(n, "g")), "name"))) + " hears you.")
 		pass
 	if J.eq(k, "swear"):
 		if (J.t(f) or not J.t(L_GamePhasesTown.faithOpen())):
 			return null
 			pass
 		if not J.t(dry):
-			if not J.t(L_GamePantheon.swear(J.g(n_, "g"))):
+			if not J.t(L_GamePantheon.swear(J.g(n, "g"))):
 				return null
 				pass
 			L_GameVillages.favHook("shrine")
 			pass
-		return (((("You swear your oath to " + J.s(J.g(J.gi(L_GamePantheon.FAITH, J.g(n_, "g")), "name"))) + " at ") + J.s(J.g(n_, "name"))) + ".")
+		return (((("You swear your oath to " + J.s(J.g(J.gi(L_GamePantheon.FAITH, J.g(n, "g")), "name"))) + " at ") + J.s(J.g(n, "name"))) + ".")
 		pass
 	if J.eq(k, "convert"):
-		if (not J.t(f) or J.eq(f, J.g(n_, "g"))):
+		if (not J.t(f) or J.eq(f, J.g(n, "g"))):
 			return null
 			pass
 		if not J.t(dry):
-			if not J.t(L_GamePantheon.convert_(J.g(n_, "g"))):
+			if not J.t(L_GamePantheon.convert_(J.g(n, "g"))):
 				return null
 				pass
 			L_GameVillages.favHook("shrine")
 			pass
-		return (((("You kneel to " + J.s(J.g(J.gi(L_GamePantheon.FAITH, J.g(n_, "g")), "name"))) + " at ") + J.s(J.g(n_, "name"))) + ". Half your devotion comes with you.")
+		return (((("You kneel to " + J.s(J.g(J.gi(L_GamePantheon.FAITH, J.g(n, "g")), "name"))) + " at ") + J.s(J.g(n, "name"))) + ". Half your devotion comes with you.")
 		pass
 	if J.eq(k, "desecrate"):
-		if ((not J.eq(f, "dis")) or J.eq(J.g(n_, "g"), "dis")):
+		if ((not J.eq(f, "dis")) or J.eq(J.g(n, "g"), "dis")):
 			return null
 			pass
 		var g = J.m_round((((10.0 + (J.n(J.g(P_, "lvl")) * 3.0)) * J.n(J.add(1.0, L_GamePhasesTown.topGate()))) * J.n(L_GameData.ngpReward())))
@@ -361,7 +361,7 @@ static func siteChoice(id = null, k = null, dry = null):
 			L_GameVillages.stand("aldric", (-J.n(L_GameVillages.VIL_DESECRATE)), "a shrine broken")
 			L_GamePhyl.corrAltar("a shrine broken")
 			pass
-		return (((("You break " + J.s(J.g(n_, "name"))) + " and take ") + J.s(g)) + " gold from its offerings.")
+		return (((("You break " + J.s(J.g(n, "name"))) + " and take ") + J.s(g)) + " gold from its offerings.")
 		pass
 	if J.eq(k, "pedlar"):
 		if (not J.eq(crossOffer(id), "pedlar")):
@@ -643,7 +643,7 @@ static func svRoom(list = null, r = null, room = null):
 		var _f1 = func(m = null):
 			return (not J.eq(J.gi(m, 1.0), "hexer"))
 		var M = J.mc_filter(J.g(J.gi(L_GameData.DUNGEONS, 4.0), "mobs"), _f1)
-		var n_ = (3.0 if J.eq(room, 0.0) else 4.0)
+		var n = (3.0 if J.eq(room, 0.0) else 4.0)
 		var i = 0.0
 		var _first2 = true
 		while true:
@@ -651,7 +651,7 @@ static func svRoom(list = null, r = null, room = null):
 				i = J.n(i) + 1.0
 				pass
 			_first2 = false
-			if not (J.lt(i, n_)):
+			if not (J.lt(i, n)):
 				break
 			var m_1 = L_GameData.pick(M)
 			J.mc_push(list, svFoe(J.gi(m_1, 0.0), J.gi(m_1, 1.0), J.gi(m_1, 2.0), J.gi(m_1, 3.0), sg_, lv, (J.eq(i, 0.0) if J.t(J.eq(room, 1.0)) else J.eq(room, 1.0))))
@@ -767,9 +767,9 @@ static func encRoll(d = null, path = null):
 
 static func encText(E_ = null):
 	var w = L_GameMap.nodeName(J.g(E_, "s"))
-	var n_ = L_GameSpokes.nemEncN(E_)
+	var n = L_GameSpokes.nemEncN(E_)
 	if J.eq(J.g(E_, "k"), "nem"):
-		return (((((((J.s(L_GameNemesis.nemTitle(n_)) + ", bars the road at ") + J.s(w)) + " (Lv +") + J.s(L_GameNemesis.nemUp(n_))) + (", an arch-nemesis" if J.t(J.g(n_, "arch")) else "")) + ").") if J.t(n_) else (("Something that hunted you once waited near " + J.s(w)) + "."))
+		return (((((((J.s(L_GameNemesis.nemTitle(n)) + ", bars the road at ") + J.s(w)) + " (Lv +") + J.s(L_GameNemesis.nemUp(n))) + (", an arch-nemesis" if J.t(J.g(n, "arch")) else "")) + ").") if J.t(n) else (("Something that hunted you once waited near " + J.s(w)) + "."))
 		pass
 	return ((("A patrol of the living stopped you near " + J.s(w)) + ".") if J.eq(J.g(E_, "k"), "patrol") else ((("Something from the gates walks the road near " + J.s(w)) + ".") if J.eq(J.g(E_, "k"), "elite") else ((("A corpse cart creaks along the road near " + J.s(w)) + ".") if J.eq(J.g(E_, "k"), "cart") else (("A pilgrim kneels by the road near " + J.s(w)) + "."))))
 
@@ -935,14 +935,14 @@ static func roadsDawn():
 		pass
 
 static func mapNems():
-	var _f1 = func(n_ = null):
-		var _t3 = J.gi(L_GameData.DUNGEONS, J.g(n_, "g"))
+	var _f1 = func(n = null):
+		var _t3 = J.gi(L_GameData.DUNGEONS, J.g(n, "g"))
 		if J.t(_t3):
-			var _t4 = L_GameSpokes.nemOut(n_)
+			var _t4 = L_GameSpokes.nemOut(n)
 			_t3 = (_t4 if J.t(_t4) else ravenOn())
 		return _t3
-	var _f5 = func(n__1 = null):
-		return {"n": n__1, "at": L_GameSpokes.nemNode(n__1)}
+	var _f5 = func(n_1 = null):
+		return {"n": n_1, "at": L_GameSpokes.nemNode(n_1)}
 	return J.mc_map(J.mc_filter((J.g(L_GameData.S, "nem") if J.t(J.g(L_GameData.S, "nem")) else []), _f1), _f5)
 
 static func mapSquads():

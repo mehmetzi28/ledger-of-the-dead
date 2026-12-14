@@ -202,8 +202,8 @@ static func scarFall(r = null):
 		J.del(P_, "scars")
 		pass
 	var first = ((not J.t(L_GamePlayer.T_(("scb_" + J.s(k))))) if J.t((not not J.t(J.g(D_, "boss")))) else (not not J.t(J.g(D_, "boss"))))
-	var n_ = L_GamePlayer.T_("deaths")
-	var got = (first if J.t(first) else (J.mod(L_GameRivalTrials.dayHash(J.g(L_GameData.S, "day"), n_, J.bor(J.g(r, "room"), 0.0), 23714.0), 1000.0) < (J.n(SCAR_CH) * 1000.0)))
+	var n = L_GamePlayer.T_("deaths")
+	var got = (first if J.t(first) else (J.mod(L_GameRivalTrials.dayHash(J.g(L_GameData.S, "day"), n, J.bor(J.g(r, "room"), 0.0), 23714.0), 1000.0) < (J.n(SCAR_CH) * 1000.0)))
 	var left = ""
 	if J.t(got):
 		if J.t(J.g(D_, "boss")):

@@ -78,8 +78,8 @@ static func charmName(c = null):
 	return ((J.s(J.g(J.gi(L_GameKits.KITS, J.g(c, "k")), "name")) + " charm") if (J.t(c) and J.t(J.gi(L_GameKits.KITS, J.g(c, "k")))) else "")
 
 static func charmKinds():
-	var _f1 = func(n_ = null):
-		return charmKey(n_)
+	var _f1 = func(n = null):
+		return charmKey(n)
 	return J.mc_filter(J.call_static("Object", "keys", [L_GameKits.KIT_OF]), _f1)
 
 static func craftWhy(name = null, pp = null):
@@ -92,13 +92,13 @@ static func craftWhy(name = null, pp = null):
 		return (("Know the kind first (" + J.s(J.g(J.mc_find(L_GameData.masteryRungs(name), _f1), "at"))) + " kills).")
 		pass
 	var _t2 = J.gi((J.g(L_GameData.S, "trophies") if J.t(J.g(L_GameData.S, "trophies")) else {}), charmKey(name))
-	var n_ = (_t2 if J.t(_t2) else 0.0)
+	var n = (_t2 if J.t(_t2) else 0.0)
 	var need_ = (L_GamePurse.psCharmTro(name) if J.t(pp) else CHARM_TROPHIES)
 	if (J.t(pp) and not J.t(L_GamePurse.psCharmParts(name))):
 		return "No parts of this kind."
 		pass
-	if J.lt(n_, need_):
-		return (((("Needs " + J.s(need_)) + " trophies (") + J.s(n_)) + ").")
+	if J.lt(n, need_):
+		return (((("Needs " + J.s(need_)) + " trophies (") + J.s(n)) + ").")
 		pass
 	if J.lt(J.g(L_GameData.S, "gold"), charmCost(name)):
 		return (("Needs " + J.s(charmCost(name))) + " gold.")
@@ -347,13 +347,13 @@ static func mfSave(a = null):
 		return false
 		pass
 	J.sk(r, "mfS", (J.g(r, "mfS") if J.t(J.g(r, "mfS")) else {}))
-	var n_ = (J.gi(J.g(r, "mfS"), J.g(a, "uid")) if J.t(J.gi(J.g(r, "mfS"), J.g(a, "uid"))) else 0.0)
+	var n = (J.gi(J.g(r, "mfS"), J.g(a, "uid")) if J.t(J.gi(J.g(r, "mfS"), J.g(a, "uid"))) else 0.0)
 	var cap = ((1.0 if J.t(mfHas(a, "undying")) else 0.0) + (2.0 if J.t(mfHas(a, "deathless")) else 0.0))
-	if J.ge(n_, cap):
+	if J.ge(n, cap):
 		return false
 		pass
-	J.si(J.g(r, "mfS"), J.g(a, "uid"), J.add(n_, 1.0))
-	J.sk(a, "hp", J.m_max_v([1.0, J.m_round((J.n(J.g(a, "maxHp")) * (0.2 if (J.t(mfHas(a, "deathless")) and J.ge(n_, (1.0 if J.t(mfHas(a, "undying")) else 0.0))) else 0.12)))]))
+	J.si(J.g(r, "mfS"), J.g(a, "uid"), J.add(n, 1.0))
+	J.sk(a, "hp", J.m_max_v([1.0, J.m_round((J.n(J.g(a, "maxHp")) * (0.2 if (J.t(mfHas(a, "deathless")) and J.ge(n, (1.0 if J.t(mfHas(a, "undying")) else 0.0))) else 0.12)))]))
 	J.fcall(L_GameRuns.log_, [(((J.s(J.g(a, "nick")) + " refuses to fall and stands at ") + J.s(J.g(a, "hp"))) + " HP."), "ok"])
 	return true
 

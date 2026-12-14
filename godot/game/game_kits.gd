@@ -355,18 +355,18 @@ static func bomb(e = null):
 		return null
 		pass
 	var d = J.m_max_v([1.0, J.m_round(((J.n(J.g(e, "atk")) * J.n(KIT_BOMB)) * J.n(L_GameSpirit.soBomb())))])
-	var n_ = 0.0
+	var n = 0.0
 	for a in J.iter(J.g(L_GameData.S, "army")):
 		if (J.gt(J.g(a, "hp"), 0.0) and J.eq(L_GameGateRules.rowOf(a), "f")):
 			L_GameRuns.hurtAlly(a, d, "fire")
 			L_Fx.fxe("hurt", a, {"fire": 1.0})
-			n_ = J.n(n_) + 1.0
+			n = J.n(n) + 1.0
 			if J.le(J.g(a, "hp"), 0.0):
 				J.fcall(L_GameRuns.log_, [(J.s(J.g(a, "nick")) + " is down."), "bad"])
 				pass
 			pass
 		pass
-	J.fcall(L_GameRuns.log_, [(((J.s(J.g(e, "name")) + " bursts in fire") + (((" over your front row, " + J.s(d)) + " to each") if J.t(n_) else ", but no one stands in front")) + "."), "bad"])
+	J.fcall(L_GameRuns.log_, [(((J.s(J.g(e, "name")) + " bursts in fire") + (((" over your front row, " + J.s(d)) + " to each") if J.t(n) else ", but no one stands in front")) + "."), "bad"])
 
 static func kitOnHit(e = null, tg = null):
 	var x = ""
@@ -426,8 +426,8 @@ static func kitState(e = null):
 		return ("Ambush spent" if J.t(J.g(e, "ambU")) else "Ambush ready")
 		pass
 	if J.eq(K, "pack"):
-		var n_ = packN(e)
-		return ((("+" + J.s(J.m_round(((J.n(KIT_PACK) * J.n(n_)) * 100.0)))) + "% from the pack") if J.t(n_) else "Alone")
+		var n = packN(e)
+		return ((("+" + J.s(J.m_round(((J.n(KIT_PACK) * J.n(n)) * 100.0)))) + "% from the pack") if J.t(n) else "Alone")
 		pass
 	if J.eq(K, "frenzy"):
 		return ((("+" + J.s(J.m_round(((J.n(KIT_FRENZY) * J.n(J.g(e, "fz"))) * 100.0)))) + "% from the fallen") if J.t(J.g(e, "fz")) else "Not yet frenzied")
@@ -718,14 +718,14 @@ static func sweep(di = null):
 			return true
 			pass
 		if J.eq(J.g(L_GameData.S, "mode"), "battle"):
-			var n_ = 0.0
+			var n = 0.0
 			var _first4 = true
 			while true:
 				if not _first4:
-					n_ = J.n(n_) + 1.0
+					n = J.n(n) + 1.0
 					pass
 				_first4 = false
-				if not ((J.lt(n_, 10.0) and J.t(J.length_(L_GameRuns.liveFoes())))):
+				if not ((J.lt(n, 10.0) and J.t(J.length_(L_GameRuns.liveFoes())))):
 					break
 				for e_2 in J.iter(L_GameRuns.liveFoes()):
 					J.sk(e_2, "lt", null)

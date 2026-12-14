@@ -81,15 +81,15 @@ static func rivalTaunt(k = null, salt = null):
 	return (((J.s(J.g(rv(), "name")) + ": \"") + J.s(J.gi(L_, J.mod(dayHash(J.g(L_GameData.S, "day"), salt, J.g(rv(), "enc"), J.length_(k), 41.0), J.length_(L_))))) + "\"")
 
 static func rivalWant():
-	var n_ = {}
+	var n = {}
 	for m in J.iter((J.g(L_GameData.S, "army") if J.t(J.g(L_GameData.S, "army")) else [])):
 		if J.t(J.gi(L_GameData.ROLES, J.g(m, "role"))):
-			J.si(n_, J.g(m, "role"), J.add(J.add((J.gi(n_, J.g(m, "role")) if J.t(J.gi(n_, J.g(m, "role"))) else 0.0), 1000.0), (J.g(m, "lvl") if J.t(J.g(m, "lvl")) else 0.0)))
+			J.si(n, J.g(m, "role"), J.add(J.add((J.gi(n, J.g(m, "role")) if J.t(J.gi(n, J.g(m, "role"))) else 0.0), 1000.0), (J.g(m, "lvl") if J.t(J.g(m, "lvl")) else 0.0)))
 			pass
 		pass
 	var best = null
-	for k in J.keys(n_):
-		if (not J.t(best) or J.gt(J.gi(n_, k), J.gi(n_, best))):
+	for k in J.keys(n):
+		if (not J.t(best) or J.gt(J.gi(n, k), J.gi(n, best))):
 			best = k
 			pass
 		pass
@@ -483,17 +483,17 @@ static func rivalFix(g = null):
 	var o = (J.g(g, "rival") if ((J.t(J.g(g, "rival")) and J.eq(J.typeof_(J.g(g, "rival")), "object")) and not J.call_static("Array", "isArray", [J.g(g, "rival")])) else {})
 	var _f1 = func(v = null, def = null):
 		return (J.m_floor(v) if (J.eq(J.typeof_(v), "number") and J.is_finite_(v)) else def)
-	var n_ = _f1
+	var n = _f1
 	var out = rivalDef()
 	J.sk(out, "name", (J.g(o, "name") if (J.eq(J.typeof_(J.g(o, "name")), "string") and J.mc_includes(RIVAL_NAMES, J.g(o, "name"))) else ""))
 	for k in J.iter(["met", "enc", "wins", "losses", "thefts", "step", "next", "warned", "done", "steal"]):
-		J.si(out, k, J.m_max_v([0.0, J.fcall(n_, [J.gi(o, k), J.gi(d, k)])]))
+		J.si(out, k, J.m_max_v([0.0, J.fcall(n, [J.gi(o, k), J.gi(d, k)])]))
 		pass
-	J.sk(out, "page", J.fcall(n_, [J.g(o, "page"), (-1.0)]))
+	J.sk(out, "page", J.fcall(n, [J.g(o, "page"), (-1.0)]))
 	if not (J.ge(J.g(out, "page"), 0.0) and J.lt(J.g(out, "page"), (J.g(g, "pages") if J.t(J.g(g, "pages")) else 0.0))):
 		J.sk(out, "page", (-1.0))
 		pass
-	J.sk(out, "gi", J.fcall(n_, [J.g(o, "gi"), (-1.0)]))
+	J.sk(out, "gi", J.fcall(n, [J.g(o, "gi"), (-1.0)]))
 	if not J.t(J.gi(L_GameData.RK, J.g(out, "gi"))):
 		J.sk(out, "gi", (-1.0))
 		pass
@@ -515,8 +515,8 @@ static func rivalFix(g = null):
 		return (J.fcall(mob, [J.g(b_1, "base")]) if J.t((J.eq(J.typeof_(b_1), "object") if J.t(b_1) else b_1)) else (J.eq(J.typeof_(b_1), "object") if J.t(b_1) else b_1))
 	var _f5 = func(b_2 = null):
 		var m_1 = J.fcall(mob, [J.g(b_2, "base")])
-		var x_1 = {"base": J.gi(m_1, 0.0), "name": (J.mc_slice(J.g(b_2, "name"), 0.0, 60.0) if (J.eq(J.typeof_(J.g(b_2, "name")), "string") and J.t(J.g(b_2, "name"))) else J.gi(m_1, 0.0)), "role": J.gi(m_1, 1.0), "rankI": (J.fcall(n_, [J.g(b_2, "rankI"), 0.0]) if J.t(J.gi(L_GameData.RK, J.fcall(n_, [J.g(b_2, "rankI"), (-1.0)]))) else 0.0), "hf": J.gi(m_1, 2.0), "af": J.gi(m_1, 3.0), "elite": (not not J.t(J.g(b_2, "elite"))), "di": 0.0, "day": J.m_max_v([0.0, J.fcall(n_, [J.g(b_2, "day"), 0.0])])}
-		J.sk(x_1, "di", (J.fcall(n_, [J.g(b_2, "di"), 0.0]) if J.t(J.gi(L_GameData.RK, J.fcall(n_, [J.g(b_2, "di"), (-1.0)]))) else J.g(x_1, "rankI")))
+		var x_1 = {"base": J.gi(m_1, 0.0), "name": (J.mc_slice(J.g(b_2, "name"), 0.0, 60.0) if (J.eq(J.typeof_(J.g(b_2, "name")), "string") and J.t(J.g(b_2, "name"))) else J.gi(m_1, 0.0)), "role": J.gi(m_1, 1.0), "rankI": (J.fcall(n, [J.g(b_2, "rankI"), 0.0]) if J.t(J.gi(L_GameData.RK, J.fcall(n, [J.g(b_2, "rankI"), (-1.0)]))) else 0.0), "hf": J.gi(m_1, 2.0), "af": J.gi(m_1, 3.0), "elite": (not not J.t(J.g(b_2, "elite"))), "di": 0.0, "day": J.m_max_v([0.0, J.fcall(n, [J.g(b_2, "day"), 0.0])])}
+		J.sk(x_1, "di", (J.fcall(n, [J.g(b_2, "di"), 0.0]) if J.t(J.gi(L_GameData.RK, J.fcall(n, [J.g(b_2, "di"), (-1.0)]))) else J.g(x_1, "rankI")))
 		if (J.eq(J.typeof_(J.g(b_2, "mine")), "string") and J.t(J.g(b_2, "mine"))):
 			J.sk(x_1, "mine", L_GamePhasesTown.cleanNick(J.g(b_2, "mine")))
 			pass
@@ -731,11 +731,11 @@ static func trialCleared(r = null):
 	if (J.le(s, TRIAL_PAR) and not J.t(J.g(e, "hp"))):
 		J.sk(e, "hp", 1.0)
 		var k = trialHeartKey(J.g(r, "di"))
-		var n_ = trialHearts(J.g(r, "heat"))
-		J.si(J.g(L_GameData.S, "trophies"), k, J.add((J.gi(J.g(L_GameData.S, "trophies"), k) if J.t(J.gi(J.g(L_GameData.S, "trophies"), k)) else 0.0), n_))
-		J.sk(J.g(r, "trialRes"), "h", n_)
+		var n = trialHearts(J.g(r, "heat"))
+		J.si(J.g(L_GameData.S, "trophies"), k, J.add((J.gi(J.g(L_GameData.S, "trophies"), k) if J.t(J.gi(J.g(L_GameData.S, "trophies"), k)) else 0.0), n))
+		J.sk(J.g(r, "trialRes"), "h", n)
 		J.sk(J.g(r, "trialRes"), "hk", k)
-		L_GamePlayer.tally("trialHearts", n_)
+		L_GamePlayer.tally("trialHearts", n)
 		L_GameDeep.dpParVil(r)
 		pass
 	J.mc_push(J.g(r, "events"), {"m": ((((((((("Trial complete: " + J.s((J.g(r, "tt") if J.t(J.g(r, "tt")) else 0.0))) + " turns, ") + J.s((J.g(r, "downs") if J.t(J.g(r, "downs")) else 0.0))) + " minion") + ("" if J.eq((J.g(r, "downs") if J.t(J.g(r, "downs")) else 0.0), 1.0) else "s")) + " downed. Score ") + J.s(s)) + (((((". First completion this week: +" + J.s(J.g(J.g(r, "trialRes"), "g"))) + " gold, +") + J.s(J.g(J.g(r, "trialRes"), "d"))) + " bone dust") if J.t(J.g(J.g(r, "trialRes"), "g")) else "")) + "."), "c": "ok"})
@@ -750,34 +750,34 @@ static func trialsFix(g = null):
 	var _f1 = func(v = null):
 		var _t2 = (J.is_finite_(v) if J.t(J.eq(J.typeof_(v), "number")) else J.eq(J.typeof_(v), "number"))
 		return (J.ge(v, 0.0) if J.t(_t2) else _t2)
-	var n_ = _f1
+	var n = _f1
 	var _f3 = func(o2 = null):
 		return (J.eq(J.typeof_(o2), "object") if J.t(o2) else o2)
 	var ok = _f3
 	var c = J.g(o, "cur")
 	var cur = null
-	if (J.t(J.fcall(ok, [c])) and J.t(J.fcall(n_, [J.g(c, "w")]))):
+	if (J.t(J.fcall(ok, [c])) and J.t(J.fcall(n, [J.g(c, "w")]))):
 		if J.eq(J.g(c, "di"), (-1.0)):
 			cur = {"w": J.m_floor(J.g(c, "w")), "di": (-1.0)}
 			pass
 		else:
 			var _f4 = func(k = null):
 				return J.gi(L_GameGateRules.MODS, k)
-			if ((((((((J.t(J.gi(L_GameData.RK, J.g(c, "di"))) and J.t(J.fcall(n_, [J.g(c, "tier")]))) and J.lt(J.g(c, "tier"), TRIAL_TIERS)) and J.call_static("Array", "isArray", [J.g(c, "mods")])) and (J.length_(J.g(c, "mods")) >= 1.0)) and (J.length_(J.g(c, "mods")) <= 2.0)) and J.mc_every(J.g(c, "mods"), _f4)) and J.t(J.fcall(n_, [J.g(c, "lv")]))) and J.t(J.fcall(n_, [J.g(c, "seed")]))):
+			if ((((((((J.t(J.gi(L_GameData.RK, J.g(c, "di"))) and J.t(J.fcall(n, [J.g(c, "tier")]))) and J.lt(J.g(c, "tier"), TRIAL_TIERS)) and J.call_static("Array", "isArray", [J.g(c, "mods")])) and (J.length_(J.g(c, "mods")) >= 1.0)) and (J.length_(J.g(c, "mods")) <= 2.0)) and J.mc_every(J.g(c, "mods"), _f4)) and J.t(J.fcall(n, [J.g(c, "lv")]))) and J.t(J.fcall(n, [J.g(c, "seed")]))):
 				cur = {"w": J.m_floor(J.g(c, "w")), "di": J.g(c, "di"), "tier": J.m_floor(J.g(c, "tier")), "mods": J.mc_slice(J.g(c, "mods")), "lv": J.m_floor(J.g(c, "lv")), "seed": J.m_floor(J.g(c, "seed"))}
 				pass
 		pass
 	var _f5 = func(x = null):
 		var _t6 = J.fcall(ok, [x])
-		var _t7 = (J.fcall(n_, [J.g(x, "w")]) if J.t(_t6) else _t6)
+		var _t7 = (J.fcall(n, [J.g(x, "w")]) if J.t(_t6) else _t6)
 		var _t8 = (J.gi(L_GameData.RK, J.g(x, "di")) if J.t(_t7) else _t7)
-		var _t9 = (J.fcall(n_, [J.g(x, "s")]) if J.t(_t8) else _t8)
-		var _t10 = (J.fcall(n_, [J.g(x, "day")]) if J.t(_t9) else _t9)
-		var _t11 = (J.fcall(n_, [J.g(x, "t")]) if J.t(_t10) else _t10)
+		var _t9 = (J.fcall(n, [J.g(x, "s")]) if J.t(_t8) else _t8)
+		var _t10 = (J.fcall(n, [J.g(x, "day")]) if J.t(_t9) else _t9)
+		var _t11 = (J.fcall(n, [J.g(x, "t")]) if J.t(_t10) else _t10)
 		return (J.lt(J.g(x, "t"), TRIAL_TIERS) if J.t(_t11) else _t11)
 	var okE = _f5
 	var _f12 = func(x_1 = null):
 		return {"w": J.m_floor(J.g(x_1, "w")), "di": J.g(x_1, "di"), "t": J.m_floor(J.g(x_1, "t")), "s": J.m_floor(J.g(x_1, "s")), "day": J.m_floor(J.g(x_1, "day")), "paid": (1.0 if J.t(J.g(x_1, "paid")) else 0.0), "hp": (1.0 if J.t(J.g(x_1, "hp")) else 0.0)}
 	var log_ = (J.mc_map(J.mc_slice(J.mc_filter(J.g(o, "log"), okE), 0.0, TRIAL_LOG), _f12) if J.call_static("Array", "isArray", [J.g(o, "log")]) else [])
-	J.sk(g, "trials", {"cur": cur, "day": (J.m_floor(J.g(o, "day")) if J.t(J.fcall(n_, [J.g(o, "day")])) else 0.0), "log": log_, "best": ({"s": J.m_floor(J.g(J.g(o, "best"), "s")), "day": J.m_floor(J.g(J.g(o, "best"), "day")), "w": J.m_floor(J.g(J.g(o, "best"), "w")), "di": J.g(J.g(o, "best"), "di"), "t": J.m_floor(J.g(J.g(o, "best"), "t"))} if J.t(J.fcall(okE, [J.g(o, "best")])) else null)})
+	J.sk(g, "trials", {"cur": cur, "day": (J.m_floor(J.g(o, "day")) if J.t(J.fcall(n, [J.g(o, "day")])) else 0.0), "log": log_, "best": ({"s": J.m_floor(J.g(J.g(o, "best"), "s")), "day": J.m_floor(J.g(J.g(o, "best"), "day")), "w": J.m_floor(J.g(J.g(o, "best"), "w")), "di": J.g(J.g(o, "best"), "di"), "t": J.m_floor(J.g(J.g(o, "best"), "t"))} if J.t(J.fcall(okE, [J.g(o, "best")])) else null)})
 

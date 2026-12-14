@@ -171,8 +171,8 @@ static func apprNewCand():
 	var _f1 = func(a = null):
 		return J.g(a, "n")
 	var used = J.mc_map(apprL(), _f1)
-	var _f2 = func(n_ = null):
-		return (not J.mc_includes(used, n_))
+	var _f2 = func(n = null):
+		return (not J.mc_includes(used, n))
 	var f = J.mc_filter(APPR_NAMES, _f2)
 	J.sk(L_GameData.S, "apprCand", {"n": L_GameData.pick((f if J.t(J.length_(f)) else APPR_NAMES)), "t": L_GameData.pick(APPR_TEMP_IDS), "o": J.m_floor((J.m_random() * J.length_(APPR_FROM))), "day": J.g(L_GameData.S, "day")})
 	return J.g(L_GameData.S, "apprCand")
@@ -280,8 +280,8 @@ static func apprDismiss(i = null):
 	L_GamePlayer.notify((J.s(J.g(a, "n")) + " leaves the Library with your blessing. Their dead come home."), "")
 	return true
 
-static func apprLoy(a = null, n_ = null):
-	J.sk(a, "loy", L_GameData.clamp_(J.m_round(J.add(J.bor(J.g(a, "loy"), 0.0), n_)), 0.0, 100.0))
+static func apprLoy(a = null, n = null):
+	J.sk(a, "loy", L_GameData.clamp_(J.m_round(J.add(J.bor(J.g(a, "loy"), 0.0), n)), 0.0, 100.0))
 
 static func apprSelf(a = null):
 	var s = L_GamePlayer.mobStats(0.0, J.m_max_v([1.0, J.bor(J.g(a, "lvl"), 0.0)]), 1.0, 1.0, false, false)
@@ -373,8 +373,8 @@ static func apprOdds(a = null, t = null):
 	var pk = ((1.1 if J.eq(J.g(a, "p"), "bone") else 1.0) * (1.1 if (J.eq(J.g(a, "p"), "frost") and J.eq(J.g(t, "k"), "climb")) else 1.0))
 	return (L_GameData.clamp_((((J.n(p) * J.n(bk)) * J.n(pk)) * J.n(L_GameSpokes.spkHuntK(a, (J.g(t, "di") if J.eq(J.g(t, "k"), "farm") else (5.0 if J.eq(J.g(t, "k"), "climb") else L_GamePhasesTown.siegeGate()))))), L_GameSkillsMarket.RAID_MIN, L_GameSkillsMarket.RAID_MAX) if ((J.eq(J.g(t, "k"), "farm") or J.eq(J.g(t, "k"), "climb")) or J.eq(J.g(t, "k"), "hold")) else 1.0)
 
-static func apprXp(a = null, n_ = null):
-	J.sk(a, "xp", J.add(J.bor(J.g(a, "xp"), 0.0), n_))
+static func apprXp(a = null, n = null):
+	J.sk(a, "xp", J.add(J.bor(J.g(a, "xp"), 0.0), n))
 	while (J.lt(J.g(a, "lvl"), (J.n(J.g(J.g(L_GameData.S, "player"), "lvl")) - 2.0)) and J.ge(J.g(a, "xp"), apprNeed(J.g(a, "lvl")))):
 		var _o1 = a
 		var _t2 = (J.n(J.g(_o1, "xp")) - J.n(apprNeed(J.g(a, "lvl"))))
@@ -447,11 +447,11 @@ static func apprFight(a = null, t = null, di = null):
 	var keep = (J.lt(J.m_random(), APPR_AMBIT_KEEP) if J.t(J.eq(J.g(a, "t"), "ambitious")) else J.eq(J.g(a, "t"), "ambitious"))
 	var bits = [(("+" + J.s(g)) + " gold")]
 	if not J.t(keep):
-		var n_ = J.m_max_v([1.0, J.m_round((2.0 * J.n(k)))])
+		var n = J.m_max_v([1.0, J.m_round((2.0 * J.n(k)))])
 		var key = (("t:" + J.s(J.gi(L_GameData.pick(L_GameData.TW_MOBS), 0.0))) if J.eq(J.g(t, "k"), "climb") else J.gi(L_GameData.pick(J.g(J.gi(L_GameData.DUNGEONS, di), "mobs")), 0.0))
 		if J.t(J.gi(L_GameSkillsMarket.TROPHY, key)):
-			J.si(J.g(L_GameData.S, "trophies"), key, J.add((J.gi(J.g(L_GameData.S, "trophies"), key) if J.t(J.gi(J.g(L_GameData.S, "trophies"), key)) else 0.0), n_))
-			J.mc_push(bits, ((((J.s(n_) + " ") + J.mc_replace(key, J.re("^t:", ""), "")) + " troph") + ("ies" if J.gt(n_, 1.0) else "y")))
+			J.si(J.g(L_GameData.S, "trophies"), key, J.add((J.gi(J.g(L_GameData.S, "trophies"), key) if J.t(J.gi(J.g(L_GameData.S, "trophies"), key)) else 0.0), n))
+			J.mc_push(bits, ((((J.s(n) + " ") + J.mc_replace(key, J.re("^t:", ""), "")) + " troph") + ("ies" if J.gt(n, 1.0) else "y")))
 			pass
 		if (J.eq(J.g(t, "k"), "farm") and J.lt(J.m_random(), J.add(J.add(APPR_BODY, (APPR_CRUEL if J.eq(J.g(a, "t"), "cruel") else 0.0)), (0.25 if J.eq(J.g(a, "p"), "rot") else 0.0)))):
 			var b = apprBody(a, di)
@@ -499,8 +499,8 @@ static func apprDo(a = null):
 				pass
 			else:
 				if J.eq(J.g(t, "k"), "study"):
-					var n_ = J.add(APPR_STUDY, J.m_floor(J.div(J.bor(J.g(a, "lvl"), 0.0), 10.0)))
-					var x = J.m_round(((J.n(((2.0 * J.n(n_)) if J.eq(J.g(a, "t"), "bookish") else n_)) * (1.5 if J.eq(J.g(a, "p"), "frost") else 1.0)) * J.n(L_GameDeep.dpStudyK(J.g(t, "kind")))))
+					var n = J.add(APPR_STUDY, J.m_floor(J.div(J.bor(J.g(a, "lvl"), 0.0), 10.0)))
+					var x = J.m_round(((J.n(((2.0 * J.n(n)) if J.eq(J.g(a, "t"), "bookish") else n)) * (1.5 if J.eq(J.g(a, "p"), "frost") else 1.0)) * J.n(L_GameDeep.dpStudyK(J.g(t, "kind")))))
 					L_GameRuns.studyFoe(J.g(t, "kind"), (J.n(x) - 1.0))
 					apprXp(a, 8.0)
 					L_GameResearch.rsGain(J.g(L_GameResearch.RS_SRC, "appr"), "an apprentice's study")
@@ -762,9 +762,9 @@ static func apprDefect(a = null):
 	var di = (J.g(J.g(a, "task"), "di") if (J.t(J.g(a, "task")) and J.eq(J.g(J.g(a, "task"), "k"), "farm")) else J.m_max_v(J.concat_all([[0.0], J.to_array(L_GameSkillsMarket.raidGates())])))
 	var _f1 = func(m = null):
 		return J.g(m, "kind")
-	var _f2 = func(n_ = null):
+	var _f2 = func(n = null):
 		var _f3 = func(x = null):
-			return J.eq(J.gi(x, 0.0), n_)
+			return J.eq(J.gi(x, 0.0), n)
 		return J.mc_some(J.g(J.gi(L_GameData.DUNGEONS, di), "mobs"), _f3)
 	var k = J.mc_filter(J.mc_map(J.mc_slice((J.g(a, "army") if J.t(J.g(a, "army")) else []), 0.0, 2.0), _f1), _f2)
 	var _f4 = func(x_1 = null):

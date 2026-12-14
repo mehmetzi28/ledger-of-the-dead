@@ -81,7 +81,7 @@ static func _top():
 	SOUL_REAP_HEAL = 0.25
 	SOUL_REAP_MANA = 10.0
 	SKILL_MODS = {"spear": {"a": ["Impaler", "Pierces all foe armor."], "b": ["Splinter", "Also hits another foe for 50%."]}, "bonearmor": {"a": ["Ossified", (("Every room starts with a Ward worth " + J.s(J.m_round((J.n(OSSIFIED) * 100.0)))) + "% of your max HP.")], "b": ["Marrow Ward", (("Bone Ward grants " + J.s(J.m_round(((J.n(MARROW) - 1.0) * 100.0)))) + "% more ward.")]}, "mend": {"a": ["Deep Mending", "Also pulls your strongest downed minion back up at 30% of its HP."], "b": ["Shared Flesh", "Also heals you for 15% of your max HP."]}, "blast": {"a": ["Bigger Bang", "Deals 30% more damage and Sunders every foe it hits for 2 turns."], "b": ["Grave Gas", "Also poisons and Blights every foe it hits."]}, "soulwell": {"a": ["Overflow", "Every Soul you harvest restores 5 mana."], "b": ["Thrift", "Soul Siphon costs 6 mana instead of 8."]}, "curse": {"a": ["Lingering", "Lasts 5 turns."], "b": ["Spreading", "Curses every foe, at 80% strength."]}, "gravepact": {"a": ["Blood Oath", "Every minion gains +10% crit chance; strikers crit 35% of the time."], "b": ["Bone Shell", "Your minions take 10% less damage."]}, "chill": {"a": ["Deep Freeze", "Bosses resist 20% less often."], "b": ["Shatter", "Frozen foes take 25% more damage."]}, "edge": {"a": ["Rending", (("Strike has +" + J.s(RENDING)) + "% crit chance, and its crits Sunder the target for 2 turns.")], "b": ["Bloodletting", (("Strike heals you for 10% of its damage and makes the target Bleed for " + J.s(J.m_round((J.n(BLOODLET) * 100.0)))) + "% of it for 2 turns.")]}, "frenzy": {"a": ["Bloodlust", "Lasts 2 turns longer."], "b": ["Unholy Vigor", "Also heals each minion for 15% of its HP."]}, "mastery": {"a": ["Gravecaller", "Raised minions rise 2 levels higher, never past your level + 2."], "b": ["Thrifty Rites", "Raising costs 25% less mana."]}, "reap": {"a": ["Harvest Moon", (((("Doubles below " + J.s(J.m_round((J.n(MOON_LOW) * 100.0)))) + "% HP instead of 35%, and above that deals ") + J.s(J.m_round(((J.n(MOON_HIGH) - 1.0) * 100.0)))) + "% more.")], "b": ["Soul Reap", (((("Reap heals you for " + J.s(J.m_round((J.n(SOUL_REAP_HEAL) * 100.0)))) + "% of its damage, and a kill with it refunds ") + J.s(SOUL_REAP_MANA)) + " mana.")]}, "robber": {"a": ["Deep Pockets", "Elites and bosses drop 50% more gold."], "b": ["Keen Eye", "Foes drop trophies more often, 75% instead of 60%, and gear 10% more often."]}, "scholar": {"a": ["Insight", "Elites and bosses give 25% more XP."], "b": ["Field Notes", "Every second kill counts twice toward studying and mastering its kind."]}, "calcify": {"a": ["Petrified", "Enemy crits cannot crit you: they land as plain hits and open no wound."], "b": ["Barbed Hide", "Foes that hit you take 15% of the blow back."]}, "sanguine": {"a": ["Blood Feast", "Healing past your max HP becomes Ward, up to 30% of your max HP."], "b": ["Clear Mind", "Healing you receive also restores mana worth 10% of it."]}, "thrift": {"a": ["Frugal Rites", "A failed raise refunds half its mana."], "b": ["Grave Sense", "Grave Salts add 30% to a raise instead of 20%."]}, "lance": {"a": ["Shatterpoint", (("A frozen target takes the lance at x" + J.s(L_GameData.LANCE_SHATTER)) + ".")], "b": ["Rime Spread", "Also freezes one foe beside it (not a boss)."]}, "pest": {"a": ["Contagion", "A foe that dies with two or more wounds passes one to another foe."], "b": ["Virulence", "The wounds on your foes can crit, at your Strike's crit chance."]}, "deathless": {"a": ["Deep Well", (("Active skills cost 15% less mana, and you regain " + J.s(DEEP_REGEN)) + " more mana every turn in battle.")], "b": ["Iron Will", (((((("You take " + J.s(J.m_round(((1.0 - J.n(IRON_BASE)) * 100.0)))) + "% less damage, and ") + J.s(J.m_round(((1.0 - J.n(IRON_WILL)) * 100.0)))) + "% less below ") + J.s(J.m_round((J.n(IRON_LOW) * 100.0)))) + "% HP.")]}}
-	L_Inside.CMDS = {"vanguard": {"name": "Taunt", "desc": "For 2 turns, foes aim their attacks at your vanguards, and a vanguard takes any Sundering Blow (other boss moves still land where they land)."}, "striker": {"name": "Focus", "desc": "This turn your strikers always crit, and a focused crit breaks a boss's charging move."}, "mender": {"name": "Bone Shield", "desc": "Each mender wards you for 150% of its attack."}, "reaper": {"name": "Execute", "desc": "This turn your reapers deal double damage to foes below 40% HP."}}
+	CMDS = {"vanguard": {"name": "Taunt", "desc": "For 2 turns, foes aim their attacks at your vanguards, and a vanguard takes any Sundering Blow (other boss moves still land where they land)."}, "striker": {"name": "Focus", "desc": "This turn your strikers always crit, and a focused crit breaks a boss's charging move."}, "mender": {"name": "Bone Shield", "desc": "Each mender wards you for 150% of its attack."}, "reaper": {"name": "Execute", "desc": "This turn your reapers deal double damage to foes below 40% HP."}}
 	SB_TAKE = 1.5
 	GUARD = {"name": "Guard", "desc": (("Costs your turn. Until your next turn, the first foe blow that would kill you, boss moves included, is taken by a vanguard in your front row at " + J.s(J.m_round((J.n(SB_TAKE) * 100.0)))) + "% of its damage. It may fall to it.")}
 	TETHER = 0.5
@@ -289,7 +289,7 @@ static func siphonCost():
 
 static func canCommand(role = null):
 	var _t1 = ((not J.t(L_GameValley.silentNow())) if J.t(J.eq(J.g(L_GameData.S, "mode"), "battle")) else J.eq(J.g(L_GameData.S, "mode"), "battle"))
-	var _t4 = ((not not J.t(J.gi(L_Inside.CMDS, role))) if J.t(_t1) else _t1)
+	var _t4 = ((not not J.t(J.gi(CMDS, role))) if J.t(_t1) else _t1)
 	var _t5 = _t4
 	if J.t(_t5):
 		var _t6 = (not (J.t(J.g(J.g(L_GameData.S, "run"), "cmd")) and J.t(J.gi(J.g(J.g(L_GameData.S, "run"), "cmd"), role))))
@@ -446,26 +446,26 @@ static func PAGE_LV(i = null):
 	return (1.0 if J.ge(i, L_GameAbbey.ABBEY_PAGES) else (2.0 + (J.n(i) * 3.0)))
 
 static func nextPage():
-	var n_ = (J.g(L_GameData.S, "pages") if J.t(J.g(L_GameData.S, "pages")) else 0.0)
-	return (n_ if ((J.lt(n_, J.length_(LORE_PAGES)) and J.ge(J.g(J.g(L_GameData.S, "player"), "lvl"), PAGE_LV(n_))) and (not J.t(L_GameAbbey.abbeyPage(n_)) or not not (((((J.t(J.g(L_GameData.S, "run")) and J.eq(J.g(J.g(L_GameData.S, "run"), "di"), L_GameData.ABBEY)) and not J.t(J.g(J.g(L_GameData.S, "run"), "tw"))) and not J.t(J.g(J.g(L_GameData.S, "run"), "rift"))) and not J.t(J.g(J.g(L_GameData.S, "run"), "siege"))) and not J.t(J.g(J.g(L_GameData.S, "run"), "trial"))))) else (-1.0))
+	var n = (J.g(L_GameData.S, "pages") if J.t(J.g(L_GameData.S, "pages")) else 0.0)
+	return (n if ((J.lt(n, J.length_(LORE_PAGES)) and J.ge(J.g(J.g(L_GameData.S, "player"), "lvl"), PAGE_LV(n))) and (not J.t(L_GameAbbey.abbeyPage(n)) or not not (((((J.t(J.g(L_GameData.S, "run")) and J.eq(J.g(J.g(L_GameData.S, "run"), "di"), L_GameData.ABBEY)) and not J.t(J.g(J.g(L_GameData.S, "run"), "tw"))) and not J.t(J.g(J.g(L_GameData.S, "run"), "rift"))) and not J.t(J.g(J.g(L_GameData.S, "run"), "siege"))) and not J.t(J.g(J.g(L_GameData.S, "run"), "trial"))))) else (-1.0))
 
 static func findPage(src = null, r = null):
-	var n_ = nextPage()
-	if (J.lt(n_, 0.0) or not J.lt(J.m_random(), (J.gi(PAGE_CHANCE, src) if J.t(J.gi(PAGE_CHANCE, src)) else 0.0))):
+	var n = nextPage()
+	if (J.lt(n, 0.0) or not J.lt(J.m_random(), (J.gi(PAGE_CHANCE, src) if J.t(J.gi(PAGE_CHANCE, src)) else 0.0))):
 		return false
 		pass
-	J.sk(L_GameData.S, "pages", J.add(n_, 1.0))
+	J.sk(L_GameData.S, "pages", J.add(n, 1.0))
 	L_GamePlayer.tally("pages")
 	L_GameResearch.rsGain(J.g(L_GameResearch.RS_SRC, "page"), "a page")
-	var P0 = J.gi(LORE_PAGES, n_)
-	var m = (((((("You find a torn page of the Ledger (" + J.s(J.add(n_, 1.0))) + "/") + J.s(J.length_(LORE_PAGES))) + "): \"") + J.s(J.g(P0, "t"))) + "\". Read it on the Story page (the Ledger).")
+	var P0 = J.gi(LORE_PAGES, n)
+	var m = (((((("You find a torn page of the Ledger (" + J.s(J.add(n, 1.0))) + "/") + J.s(J.length_(LORE_PAGES))) + "): \"") + J.s(J.g(P0, "t"))) + "\". Read it on the Story page (the Ledger).")
 	if (J.t(r) and J.t(J.g(r, "events"))):
 		J.mc_push(J.g(r, "events"), {"m": m, "c": "story"})
 		pass
 	else:
 		L_GamePlayer.notify(m, "story")
 		pass
-	L_GamePlayer.moment(((("Torn page " + J.s(J.add(n_, 1.0))) + "/") + J.s(J.length_(LORE_PAGES))), "gold")
+	L_GamePlayer.moment(((("Torn page " + J.s(J.add(n, 1.0))) + "/") + J.s(J.length_(LORE_PAGES))), "gold")
 	return true
 
 static func unlockStory(id = null, r = null):
@@ -621,8 +621,8 @@ static func bondsRoom():
 			pass
 		pass
 
-static func setMood(p = null, k = null, n_ = null, u = null):
-	J.sk(p, "mood", {"k": k, "u": u, "n": n_})
+static func setMood(p = null, k = null, n = null, u = null):
+	J.sk(p, "mood", {"k": k, "u": u, "n": n})
 	J.del(p, "bond")
 	L_GamePlayer.syncMinion(p)
 	J.sk(p, "hp", J.m_min_v([J.g(p, "hp"), J.g(p, "maxHp")]))
@@ -634,7 +634,7 @@ static func bondFall(m = null, at = null):
 	if not J.t(J.g(m, "bond")):
 		return (J.g(J.g(m, "mood"), "n") if (J.t(J.g(m, "mood")) and J.t(moodOn(m))) else null)
 		pass
-	var n_ = bondName(m)
+	var n = bondName(m)
 	var p = bondMate(m)
 	var raid = ((J.g(at, "raid") != null) if J.t((not not J.t(at))) else (not not J.t(at)))
 	if J.t(p):
@@ -646,7 +646,7 @@ static func bondFall(m = null, at = null):
 		J.sk(L_GameData.S, "bondPend", (J.g(L_GameData.S, "bondPend") if J.t(J.g(L_GameData.S, "bondPend")) else {}))
 		J.si(J.g(L_GameData.S, "bondPend"), J.g(J.g(m, "bond"), "u"), {"n": J.g(m, "nick")})
 		pass
-	return (n_ if J.t(n_) else null)
+	return (n if J.t(n) else null)
 
 static func bondsDawn():
 	var P_ = (J.g(L_GameData.S, "bondPend") if J.t(J.g(L_GameData.S, "bondPend")) else {})

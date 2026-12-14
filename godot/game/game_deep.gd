@@ -119,16 +119,16 @@ static func dpSigils():
 		return 0.0
 		pass
 	var s = dpSt()
-	var n_ = L_GameRift.sigOpenN()
+	var n = L_GameRift.sigOpenN()
 	if (not J.eq(J.typeof_(J.g(s, "sg")), "number")):
-		J.sk(s, "sg", n_)
+		J.sk(s, "sg", n)
 		return 0.0
 		pass
-	if J.le(n_, J.g(s, "sg")):
+	if J.le(n, J.g(s, "sg")):
 		return 0.0
 		pass
-	var k = (J.n(n_) - J.n(J.g(s, "sg")))
-	J.sk(s, "sg", n_)
+	var k = (J.n(n) - J.n(J.g(s, "sg")))
+	J.sk(s, "sg", n)
 	L_GamePlayer.tally("dpSigRP", k)
 	return (L_GameResearch.rsGain((J.n(DP_SIG_RP) * J.n(k)), "new sigils") if J.eq(J.typeof_(L_GameResearch.rsGain), "function") else 0.0)
 
@@ -280,22 +280,22 @@ static func dpFix(g = null):
 	var o = J.g(g, "dp")
 	var _f1 = func(v = null):
 		return (J.is_finite_(v) if J.t(J.eq(J.typeof_(v), "number")) else J.eq(J.typeof_(v), "number"))
-	var n_ = _f1
+	var n = _f1
 	if ((not J.t(o) or (not J.eq(J.typeof_(o), "object"))) or J.call_static("Array", "isArray", [o])):
 		J.del(g, "dp")
 		return null
 		pass
 	var x = {}
 	var f = J.g(o, "fold")
-	if ((((((J.t(f) and J.eq(J.typeof_(f), "object")) and J.call_static("Number", "isInteger", [J.g(f, "g")])) and J.ge(J.g(f, "g"), 0.0)) and J.lt(J.g(f, "g"), L_GameData.GATE_N)) and J.t(J.fcall(n_, [J.g(f, "until")]))) and J.t(J.fcall(n_, [J.g(f, "d")]))):
+	if ((((((J.t(f) and J.eq(J.typeof_(f), "object")) and J.call_static("Number", "isInteger", [J.g(f, "g")])) and J.ge(J.g(f, "g"), 0.0)) and J.lt(J.g(f, "g"), L_GameData.GATE_N)) and J.t(J.fcall(n, [J.g(f, "until")]))) and J.t(J.fcall(n, [J.g(f, "d")]))):
 		J.sk(x, "fold", {"g": J.g(f, "g"), "until": J.m_floor(J.g(f, "until")), "d": J.m_max_v([0.0, J.m_floor(J.g(f, "d"))])})
 		pass
 	for k in J.iter(["rv", "up", "sg"]):
-		if (J.t(J.fcall(n_, [J.gi(o, k)])) and J.ge(J.gi(o, k), 0.0)):
+		if (J.t(J.fcall(n, [J.gi(o, k)])) and J.ge(J.gi(o, k), 0.0)):
 			J.si(x, k, J.m_floor(J.gi(o, k)))
 			pass
 		pass
-	if (J.t(J.fcall(n_, [J.g(o, "cl")])) and J.gt(J.g(o, "cl"), 0.0)):
+	if (J.t(J.fcall(n, [J.g(o, "cl")])) and J.gt(J.g(o, "cl"), 0.0)):
 		J.sk(x, "cl", J.m_min_v([DP_CLIMB_MAX, J.m_floor(J.g(o, "cl"))]))
 		pass
 	if J.t(J.g(o, "hn")):

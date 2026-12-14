@@ -392,12 +392,12 @@ static func crParty(band = null, day = null):
 		var I = L_GamePit.pitKindInfo(kind)
 		var s = L_GamePlayer.mobStats(rk, lv, J.g(I, "hf"), J.g(I, "af"), false, J.eq(band, "delvers"))
 		var hp = J.m_round((((J.n(J.g(s, "hp")) * J.n(J.g(B, "pow"))) * J.n(CR_POW)) * (1.2 if J.eq(role, "vanguard") else 1.0)))
-		var n_ = title
+		var n = title
 		if J.t(nm):
 			var x = J.mod(L_GameRivalTrials.dayHash(day, j, 3377.0), J.length_(nm))
-			n_ = ((J.s(J.gi(J.mc_splice(nm, x, 1.0), 0.0)) + " the ") + J.s(title))
+			n = ((J.s(J.gi(J.mc_splice(nm, x, 1.0), 0.0)) + " the ") + J.s(title))
 			pass
-		var u = {"n": n_, "kind": kind, "role": role, "hp": hp, "maxHp": hp, "atk": J.m_round(((J.n(J.g(s, "atk")) * J.n(J.g(B, "pow"))) * J.n(CR_POW))), "side": "f", "j": j, "lvl": lv}
+		var u = {"n": n, "kind": kind, "role": role, "hp": hp, "maxHp": hp, "atk": J.m_round(((J.n(J.g(s, "atk")) * J.n(J.g(B, "pow"))) * J.n(CR_POW))), "side": "f", "j": j, "lvl": lv}
 		if J.t(lock):
 			J.sk(u, "lock", 1.0)
 			pass
@@ -985,7 +985,7 @@ static func cryptFix(g = null):
 				pass
 			pass
 		pass
-	var n_ = (J.length_(J.g(J.g(g, "crypt"), "rooms")) if J.t(J.g(g, "crypt")) else 0.0)
+	var n = (J.length_(J.g(J.g(g, "crypt"), "rooms")) if J.t(J.g(g, "crypt")) else 0.0)
 	var cnt = {}
 	for m in J.iter((J.g(g, "army") if J.t(J.g(g, "army")) else [])):
 		if not J.t(J.g(m, "wall")):
@@ -997,7 +997,7 @@ static func cryptFix(g = null):
 	for m_2 in J.iter(J.mc_concat((J.g(g, "reserve") if J.t(J.g(g, "reserve")) else []), J.mc_filter((J.g(g, "army") if J.t(J.g(g, "army")) else []), _f9))):
 		if (J.g(m_2, "post") != null):
 			var i = J.bor(J.g(m_2, "post"), 0.0)
-			if (((not J.t(J.g(g, "crypt")) or J.lt(i, 0.0)) or J.ge(i, n_)) or J.ge(J.bor(J.gi(cnt, i), 0.0), CR_POST)):
+			if (((not J.t(J.g(g, "crypt")) or J.lt(i, 0.0)) or J.ge(i, n)) or J.ge(J.bor(J.gi(cnt, i), 0.0), CR_POST)):
 				J.del(m_2, "post")
 				pass
 			else:

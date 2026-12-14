@@ -87,17 +87,17 @@ static func pgLift(e = null):
 		pass
 
 static func lastRite(e = null):
-	var n_ = 0.0
+	var n = 0.0
 	for f in J.iter(L_GameRuns.liveFoes()):
 		var h = J.m_min_v([(J.n(J.g(f, "maxHp")) - J.n(J.g(f, "hp"))), J.m_round((J.n(J.g(f, "maxHp")) * J.n(LAST_RITE_HEAL)))])
 		if (J.gt(h, 0.0) and (not J.eq(f, e))):
 			var _o1 = f
 			var _t2 = J.add(J.g(_o1, "hp"), h)
 			J.sk(_o1, "hp", _t2)
-			n_ = J.n(n_) + 1.0
+			n = J.n(n) + 1.0
 			pass
 		pass
-	J.fcall(L_GameRuns.log_, [(((J.s(J.g(e, "name")) + " speaks the Last Rite: ") + J.s(n_)) + " of the living mend, and it will not fall further this turn."), "bad"])
+	J.fcall(L_GameRuns.log_, [(((J.s(J.g(e, "name")) + " speaks the Last Rite: ") + J.s(n)) + " of the living mend, and it will not fall further this turn."), "bad"])
 	L_GamePlayer.moment("The Last Rite", "bad")
 	J.fcall(L_Scenes.sfx, ["phase"])
 
@@ -289,18 +289,18 @@ static func pitStepHTML():
 	if (not J.t(v) or not J.t(st)):
 		return ""
 		pass
-	var n_ = J.length_(J.g(st, "o"))
+	var n = J.length_(J.g(st, "o"))
 	var _f1 = func(u = null):
 		return (((("<div class=\"tt-row\"><div><h4>" + J.s(J.g(u, "n"))) + "</h4><div class=\"u-sub\">") + ((((J.s(J.m_round(J.g(u, "hp"))) + " / ") + J.s(J.g(u, "maxHp"))) + " HP") if J.gt(J.g(u, "hp"), 0.0) else "Down")) + "</div></div></div>")
 	var bar = _f1
 	var _f2 = func(x = null):
-		return J.eq(J.gi(x, 0.0), n_)
+		return J.eq(J.gi(x, 0.0), n)
 	var last = J.mc_filter(J.g(v, "log"), _f2)
 	var _f3 = func(x_1 = null):
 		return (((("<div class=\"u-sub\">" + J.s(J.gi(x_1, 1.0))) + " ") + ("falls" if J.eq(J.gi(x_1, 2.0), "falls") else ((((J.s(J.gi(x_1, 2.0)) + " ") + J.s(J.gi(x_1, 3.0))) + " for ") + J.s(J.gi(x_1, 4.0))))) + "</div>")
 	var _f4 = func(k = null):
 		return (((((("<button class=\"btn small\" data-a=\"pitturn\" data-k=\"" + J.s(k)) + "\" title=\"") + J.s(J.g(J.gi(L_GamePit.PIT_TAC, k), "d"))) + "\">") + J.s(J.g(J.gi(L_GamePit.PIT_TAC, k), "name"))) + "</button>")
-	return ((((((((((("<p class=\"group-h\">Turn by turn &middot; turn " + J.s(J.add(n_, 1.0))) + "</p><div class=\"items\">") + J.mc_join(J.mc_map(J.g(v, "mine"), bar), "")) + "</div><p class=\"group-h\">Against</p><div class=\"items\">") + J.mc_join(J.mc_map(J.g(v, "foes"), bar), "")) + "</div>") + ((("<div class=\"pit-log\">" + J.mc_join(J.mc_map(last, _f3), "")) + "</div>") if J.t(J.length_(last)) else "")) + "<p class=\"q-note\">This turn's order:</p><div class=\"chips\">") + J.mc_join(J.mc_map(J.call_static("Object", "keys", [L_GamePit.PIT_TAC]), _f4), "")) + "</div>") + "<div class=\"btns\"><button class=\"btn small\" data-a=\"pitall\">Resolve at once</button></div>")
+	return ((((((((((("<p class=\"group-h\">Turn by turn &middot; turn " + J.s(J.add(n, 1.0))) + "</p><div class=\"items\">") + J.mc_join(J.mc_map(J.g(v, "mine"), bar), "")) + "</div><p class=\"group-h\">Against</p><div class=\"items\">") + J.mc_join(J.mc_map(J.g(v, "foes"), bar), "")) + "</div>") + ((("<div class=\"pit-log\">" + J.mc_join(J.mc_map(last, _f3), "")) + "</div>") if J.t(J.length_(last)) else "")) + "<p class=\"q-note\">This turn's order:</p><div class=\"chips\">") + J.mc_join(J.mc_map(J.call_static("Object", "keys", [L_GamePit.PIT_TAC]), _f4), "")) + "</div>") + "<div class=\"btns\"><button class=\"btn small\" data-a=\"pitall\">Resolve at once</button></div>")
 
 static func fgCxHTML():
 	return ("<p class=\"group-h\">Fights one action can't skip</p>" + J.s(L_UiCodex.cxList([L_UiCodex.cxRow("The phase gate", (((("<span>A boss with its second phase still to come holds at the line against one action: the rest of the blow is lost, and it falls further only after it has acted once.</span> <span>Siege bosses from tier " + J.s(RANK_TIER)) + ", gate bosses at Brutal and Nightmare, Tower wardens from floor ") + J.s(PG_TW_FLOOR)) + " and Rift guardians.</span>")), L_UiCodex.cxRow("Two ranks", (("<span>From siege tier " + J.s(RANK_TIER)) + ", a wave comes in two ranks: the vanguards, Shieldwalls and the boss at once, the rest at the start of turn 2.</span> <span>A Relic Bearer's banner keeps its rank from the first lethal blow, once each, while it stands.</span>")), L_UiCodex.cxRow("The Purge", (("<span>" + J.s(PURGE_WAVES)) + " waves of two ranks.</span> <span>The Grand Inquisitor holds at 66% and at 33%: Absolution, then the Last Rite.</span>")), L_UiCodex.cxRow("A Brutal court", "At Brutal and Nightmare, a gate boss is joined by one of its court on turn 2."), L_UiCodex.cxRow("The crypt's initiative", "In a vault, on the stairs, or where your posts outrank the band, your posts strike first."), L_UiCodex.cxRow("Turn by turn in the Pit", "<span>A bout can be fought one turn at a time, with a new order each turn.</span> <span>Resolve at once keeps the last order to the end.</span>")])))

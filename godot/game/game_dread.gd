@@ -100,18 +100,18 @@ static func dreadBand():
 		pass
 	return b
 
-static func dread(n_ = null):
-	if (not J.t(dreadOn()) or not J.t(n_)):
+static func dread(n = null):
+	if (not J.t(dreadOn()) or not J.t(n)):
 		return 0.0
 		pass
 	var b0 = J.g(dreadBand(), "id")
-	J.sk(L_GameData.S, "dread", J.div(J.m_round((J.n(L_GameData.clamp_(J.add(dreadOf(), n_), 0.0, 100.0)) * 10.0)), 10.0))
+	J.sk(L_GameData.S, "dread", J.div(J.m_round((J.n(L_GameData.clamp_(J.add(dreadOf(), n), 0.0, 100.0)) * 10.0)), 10.0))
 	var b = dreadBand()
 	if (not J.eq(J.g(b, "id"), b0)):
 		L_GamePlayer.notify(((("The town is " + J.mc_toLowerCase(J.g(b, "name"))) + " now. ") + J.s(J.g(b, "fx"))), ("bad" if J.ge(J.g(b, "min"), 50.0) else "ok"))
 		L_GamePlayer.tally(("band_" + J.s(J.g(b, "id"))))
 		pass
-	return n_
+	return n
 
 static func dreadPriceK():
 	return J.g(dreadBand(), "price")
@@ -201,34 +201,34 @@ static func dreadDawn():
 		pass
 
 static func bellDefense(list = null, r = null):
-	var n_ = L_GameSiege2.sbl("bell")
+	var n = L_GameSiege2.sbl("bell")
 	var k = L_GameSiege2.bellK()
-	if (not J.t(n_) or not J.t(r)):
+	if (not J.t(n) or not J.t(r)):
 		return null
 		pass
-	if (J.ge(n_, 1.0) and J.eq(J.g(r, "room"), 0.0)):
+	if (J.ge(n, 1.0) and J.eq(J.g(r, "room"), 0.0)):
 		var _f1 = func(e = null):
 			return L_GameGateRules.addDot(e, "bleed", J.m_max_v([1.0, J.m_round(((J.n(J.g(e, "maxHp")) * 0.02) * J.n(k)))]), 3.0)
 		J.mc_forEach(list, _f1)
 		pass
-	if (J.ge(n_, 2.0) and J.eq(J.g(r, "room"), 1.0)):
+	if (J.ge(n, 2.0) and J.eq(J.g(r, "room"), 1.0)):
 		var _f2 = func(e_1 = null):
 			J.sk(e_1, "hp", J.m_max_v([1.0, (J.n(J.g(e_1, "hp")) - J.m_round((((J.n(J.g(e_1, "maxHp")) * 0.1) * J.n(k)) * (1.0 - J.n(L_GameData.foeRes(e_1, "fire"))))))]))
 		J.mc_forEach(list, _f2)
 		pass
-	if J.ge(n_, 3.0):
+	if J.ge(n, 3.0):
 		var _f3 = func(e_2 = null):
 			return J.g(e_2, "boss")
 		var _f4 = func(e_3 = null):
 			J.sk(e_3, "stun", J.m_max_v([(J.g(e_3, "stun") if J.t(J.g(e_3, "stun")) else 0.0), k]))
 		J.mc_forEach(J.mc_filter(list, _f3), _f4)
 		pass
-	if J.ge(n_, 4.0):
+	if J.ge(n, 4.0):
 		var _f5 = func(e_4 = null):
 			J.sk(e_4, "hp", J.m_max_v([1.0, (J.n(J.g(e_4, "hp")) - J.m_round(((J.n(J.g(e_4, "maxHp")) * 0.05) * J.n(k))))]))
 		J.mc_forEach(list, _f5)
 		pass
-	if J.ge(n_, 5.0):
+	if J.ge(n, 5.0):
 		var P_ = J.g(L_GameData.S, "player")
 		J.sk(P_, "shield", J.m_max_v([(J.g(P_, "shield") if J.t(J.g(P_, "shield")) else 0.0), J.m_round(((J.n(L_GamePlayer.pMax()) * 0.1) * J.n(k)))]))
 		pass
@@ -285,8 +285,8 @@ static func ordersOn():
 static func plunderGold():
 	return J.m_round((J.n(L_GamePhasesTown.siegeGoldPay()) * 0.5))
 
-static func ordHash(n_ = null):
-	var a = J.ushr(J.bxor(J.bxor(J.m_imul(J.add(J.g(L_GameData.S, "day"), 11.0), 2654435761.0), J.m_imul(J.add(n_, 5.0), 40503.0)), J.m_imul(J.add((J.g(L_GameData.S, "ngp") if J.t(J.g(L_GameData.S, "ngp")) else 0.0), 3.0), 97.0)), 0.0)
+static func ordHash(n = null):
+	var a = J.ushr(J.bxor(J.bxor(J.m_imul(J.add(J.g(L_GameData.S, "day"), 11.0), 2654435761.0), J.m_imul(J.add(n, 5.0), 40503.0)), J.m_imul(J.add((J.g(L_GameData.S, "ngp") if J.t(J.g(L_GameData.S, "ngp")) else 0.0), 3.0), 97.0)), 0.0)
 	a = J.bxor(a, J.ushr(a, 15.0))
 	a = J.ushr(J.m_imul(a, 2246822519.0), 0.0)
 	return J.div(J.ushr(J.bxor(a, J.ushr(a, 13.0)), 0.0), 4294967296.0)
@@ -395,8 +395,8 @@ static func orderDone():
 				pass
 			else:
 				if J.eq(J.g(o, "k"), "watch"):
-					var n_ = J.add(L_GameTown2.yardDawn(), L_GameTown2.yardDawn())
-					m = (((("the Charnel Yard trains twice (" + J.s(n_)) + " level") + ("" if J.eq(n_, 1.0) else "s")) + ")")
+					var n = J.add(L_GameTown2.yardDawn(), L_GameTown2.yardDawn())
+					m = (((("the Charnel Yard trains twice (" + J.s(n)) + " level") + ("" if J.eq(n, 1.0) else "s")) + ")")
 					pass
 				else:
 					if J.eq(J.g(o, "k"), "tribute"):

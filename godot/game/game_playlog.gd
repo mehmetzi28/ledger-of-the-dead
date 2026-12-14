@@ -348,10 +348,10 @@ static func plogHit(a = null):
 	if ((not J.t(plogOn()) or not J.t(J.g(L_GameData.S, "run"))) or (not J.eq(J.g(a, "id"), "p"))):
 		return null
 		pass
-	var n_ = (J.g(L_GameRuns.BLOW, "n") if J.t(L_GameRuns.BLOW) else L_GameRuns.BLOW)
+	var n = (J.g(L_GameRuns.BLOW, "n") if J.t(L_GameRuns.BLOW) else L_GameRuns.BLOW)
 	var _f1 = func(x = null):
-		return ((not J.t(J.g(x, "dead"))) if J.t(J.eq(J.g(x, "name"), n_)) else J.eq(J.g(x, "name"), n_))
-	var e = (J.mc_find((J.g(J.g(L_GameData.S, "run"), "enemies") if J.t(J.g(J.g(L_GameData.S, "run"), "enemies")) else []), _f1) if J.t(n_) else n_)
+		return ((not J.t(J.g(x, "dead"))) if J.t(J.eq(J.g(x, "name"), n)) else J.eq(J.g(x, "name"), n))
+	var e = (J.mc_find((J.g(J.g(L_GameData.S, "run"), "enemies") if J.t(J.g(J.g(L_GameData.S, "run"), "enemies")) else []), _f1) if J.t(n) else n)
 	PLOG_HIT = {"hp": J.g(a, "hp"), "sh": (not not (J.t(L_GameRuns.BLOW) and (J.t(J.g(L_GameRuns.BLOW, "w")) or ((J.t(e) and J.eq(J.typeof_(L_GameGateRules.intentInfo), "function")) and J.t(L_GameGateRules.intentInfo(e))))))}
 
 static func plogDeath(r = null):
@@ -526,7 +526,7 @@ static func plogStats():
 	var R = J.mc_filter(J.g(p, "runs"), _f1)
 	var _f2 = func(e_1 = null):
 		return J.eq(J.typeof_(J.g(e_1, "g")), "number")
-	var gates_ = J.mc_filter(R, _f2)
+	var gates = J.mc_filter(R, _f2)
 	var deaths = {}
 	for e_2 in J.iter(R):
 		if J.t(J.g(e_2, "death")):
@@ -538,7 +538,7 @@ static func plogStats():
 	var rooms = 0.0
 	var acts = 0.0
 	var bot = 0.0
-	for e_3 in J.iter(gates_):
+	for e_3 in J.iter(gates):
 		for o in J.iter(J.g(e_3, "rooms")):
 			if J.t(J.g(o, "acts")):
 				rooms = J.n(rooms) + 1.0
@@ -577,5 +577,5 @@ static func plogStats():
 		return J.add(a_1, (J.gi(J.g(PLOG_BOT, "clr"), J.g(e_9, "g")) if J.t(J.gi(J.g(PLOG_BOT, "clr"), J.g(e_9, "g"))) else 90.0))
 	var _f8 = func(e_10 = null):
 		return J.eq(J.g(e_10, "out"), "clear")
-	return {"runs": J.length_(R), "clears": J.length_(J.mc_filter(R, _f5)), "deaths": deaths, "dn": dn, "unseen": unseen, "rooms": rooms, "apr": (J.div(J.n(acts), J.n(rooms)) if J.t(rooms) else 0.0), "bpr": (J.div(J.n(bot), J.n(rooms)) if J.t(rooms) else 0.0), "doors": doors, "picks": picks, "tab": tab, "ms": (J.div(J.n(J.mc_reduce(R, _f6, 0.0)), J.length_(R)) if J.t(J.length_(R)) else 0.0), "botClr": (J.div(J.n(J.mc_reduce(gates_, _f7, 0.0)), J.length_(gates_)) if J.t(J.length_(gates_)) else 0.0), "gClr": ((J.div(J.length_(J.mc_filter(gates_, _f8)), J.length_(gates_)) * 100.0) if J.t(J.length_(gates_)) else 0.0), "gn": J.length_(gates_)}
+	return {"runs": J.length_(R), "clears": J.length_(J.mc_filter(R, _f5)), "deaths": deaths, "dn": dn, "unseen": unseen, "rooms": rooms, "apr": (J.div(J.n(acts), J.n(rooms)) if J.t(rooms) else 0.0), "bpr": (J.div(J.n(bot), J.n(rooms)) if J.t(rooms) else 0.0), "doors": doors, "picks": picks, "tab": tab, "ms": (J.div(J.n(J.mc_reduce(R, _f6, 0.0)), J.length_(R)) if J.t(J.length_(R)) else 0.0), "botClr": (J.div(J.n(J.mc_reduce(gates, _f7, 0.0)), J.length_(gates)) if J.t(J.length_(gates)) else 0.0), "gClr": ((J.div(J.length_(J.mc_filter(gates, _f8)), J.length_(gates)) * 100.0) if J.t(J.length_(gates)) else 0.0), "gn": J.length_(gates)}
 

@@ -10,8 +10,8 @@ static func _top():
 		return J.eq(J.gi(c_1, 0.0), "titles")
 	J.mc_splice(L_UiCodex.CODEX, J.mc_findIndex(L_UiCodex.CODEX, _f2), 0.0, ["pacts", "Pacts"])
 
-static func ptsTxt(n_ = null):
-	return ((J.s(n_) + " point") + ("" if J.eq(n_, 1.0) else "s"))
+static func ptsTxt(n = null):
+	return ((J.s(n) + " point") + ("" if J.eq(n, 1.0) else "s"))
 
 static func capRows(p = null):
 	var on = L_GameProgression.capsOn()

@@ -398,9 +398,9 @@ static func faithRot():
 static func faithBlastCd():
 	return (1.0 if J.ge(faithRank("ulm"), 4.0) else 0.0)
 
-static func faithUsed(n_ = null):
-	if J.gt(n_, 0.0):
-		deed("ulm", n_)
+static func faithUsed(n = null):
+	if J.gt(n, 0.0):
+		deed("ulm", n)
 		pass
 
 static func faithHarvest(r = null):
@@ -481,14 +481,14 @@ static func faithFix(g = null):
 		pass
 	var _f1 = func(v = null, d = null):
 		return (v if (J.eq(J.typeof_(v), "number") and J.is_finite_(v)) else d)
-	var n_ = _f1
-	var day = J.m_floor(J.fcall(n_, [J.g(g, "day"), 1.0]))
-	var dev = J.fcall(n_, [J.g(o, "dev"), null])
+	var n = _f1
+	var day = J.m_floor(J.fcall(n, [J.g(g, "day"), 1.0]))
+	var dev = J.fcall(n, [J.g(o, "dev"), null])
 	if (dev == null):
 		var d_1 = (J.n(day) - J.n(J.g(o, "day")))
 		dev = ((4.0 * J.n(DEV_STEP)) if J.ge(d_1, 25.0) else ((2.0 * J.n(DEV_STEP)) if J.ge(d_1, 10.0) else 0.0))
 		pass
-	J.sk(g, "faith", {"id": J.g(o, "id"), "day": J.m_floor(J.g(o, "day")), "dev": L_GameData.clamp_(dev, 0.0, ((J.n(DEV_STEP) * J.n(DEV_RANKS)) * 4.0)), "dd": J.m_max_v([0.0, J.fcall(n_, [J.g(o, "dd"), 0.0])]), "dday": J.m_floor(J.fcall(n_, [J.g(o, "dday"), day])), "vb": J.m_max_v([0.0, J.m_floor(J.fcall(n_, [J.g(o, "vb"), 0.0]))]), "cv": J.m_max_v([0.0, J.m_floor(J.fcall(n_, [J.g(o, "cv"), 0.0]))])})
+	J.sk(g, "faith", {"id": J.g(o, "id"), "day": J.m_floor(J.g(o, "day")), "dev": L_GameData.clamp_(dev, 0.0, ((J.n(DEV_STEP) * J.n(DEV_RANKS)) * 4.0)), "dd": J.m_max_v([0.0, J.fcall(n, [J.g(o, "dd"), 0.0])]), "dday": J.m_floor(J.fcall(n, [J.g(o, "dday"), day])), "vb": J.m_max_v([0.0, J.m_floor(J.fcall(n, [J.g(o, "vb"), 0.0]))]), "cv": J.m_max_v([0.0, J.m_floor(J.fcall(n, [J.g(o, "cv"), 0.0]))])})
 	var _f2 = func(k = null):
 		if ((J.mc_includes(["pc", "cd", "ew", "rd", "xd", "xr"], k) and J.eq(J.typeof_(J.gi(o, k)), "number")) and J.is_finite_(J.gi(o, k))):
 			J.si(J.g(g, "faith"), k, J.m_floor(J.gi(o, k)))
@@ -557,11 +557,11 @@ static func canWard():
 	var _t3 = ((not J.t(callUsed())) if J.t(_t2) else _t2)
 	return (J.ge(faithDev(), CALL_COST) if J.t(_t3) else _t3)
 
-static func spendDev(n_ = null):
+static func spendDev(n = null):
 	var f = J.g(L_GameData.S, "faith")
 	var r0 = faithRank()
-	J.sk(f, "dev", J.m_max_v([0.0, (J.n((J.g(f, "dev") if J.t(J.g(f, "dev")) else 0.0)) - J.n(n_))]))
-	L_GamePlayer.tally("devSpent", n_)
+	J.sk(f, "dev", J.m_max_v([0.0, (J.n((J.g(f, "dev") if J.t(J.g(f, "dev")) else 0.0)) - J.n(n))]))
+	L_GamePlayer.tally("devSpent", n)
 	if (not J.eq(faithRank(), r0)):
 		var _f1 = func():
 			pass
@@ -707,7 +707,7 @@ static func forecastLine():
 	var f = forecast()
 	return (((((" " + J.mc_replace(J.g(J.gi(FAITH, faithOf()), "short"), J.re("^the ", ""), "The ")) + " shows you tomorrow: ") + J.s((J.g(J.gi(L_GameGateRules.OMENS, J.g(f, "id")), "name") if J.t(J.g(f, "id")) else "no omen"))) + ".") if J.t(f) else "")
 
-static func deedAt(sys = null, ev = null, n_ = null):
+static func deedAt(sys = null, ev = null, n = null):
 	var id = faithOf()
 	var _t1 = (J.gi(DEEDS_SPOKE, sys) if J.t((id if J.t(GODS_REACH_ON) else GODS_REACH_ON)) else (id if J.t(GODS_REACH_ON) else GODS_REACH_ON))
 	var R = (J.gi(J.gi(DEEDS_SPOKE, sys), id) if J.t(_t1) else _t1)
@@ -715,7 +715,7 @@ static func deedAt(sys = null, ev = null, n_ = null):
 		return 0.0
 		pass
 	L_GamePlayer.tally("deedSpoke")
-	return deed(id, (J.n(J.gi(R, 1.0)) * J.n((n_ if J.t(n_) else 1.0))))
+	return deed(id, (J.n(J.gi(R, 1.0)) * J.n((n if J.t(n) else 1.0))))
 
 static func god2(id = null, r = null):
 	return (J.ge(faithRank(id), r) if J.t(GODS_REACH_ON) else GODS_REACH_ON)
@@ -732,9 +732,9 @@ static func godExpSave():
 	L_GamePlayer.tally("godExpSave")
 	return true
 
-static func godNemHalf(n_ = null):
-	if (J.t(god2("hon", 5.0)) and J.t(n_)):
-		J.sk(n_, "hm", 1.0)
+static func godNemHalf(n = null):
+	if (J.t(god2("hon", 5.0)) and J.t(n)):
+		J.sk(n, "hm", 1.0)
 		pass
 
 static func godVaultFreeze():

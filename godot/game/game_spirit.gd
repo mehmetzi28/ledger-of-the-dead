@@ -146,8 +146,8 @@ static func _top():
 static func pcs(v = null):
 	return (J.s(J.div(J.m_round((J.n(v) * 1000.0)), 10.0)) + "%")
 
-static func spiritKey(n_ = null, t = null):
-	return ((J.s(n_) + "|") + J.s(J.bor(t, 0.0)))
+static func spiritKey(n = null, t = null):
+	return ((J.s(n) + "|") + J.s(J.bor(t, 0.0)))
 
 static func spiritParse(k = null):
 	var i = J.mc_lastIndexOf(J.s(k), "|")
@@ -159,21 +159,21 @@ static func spiritParse(k = null):
 		_t2 = {"n": J.mc_slice(k, 0.0, i), "t": (_t3 if J.t(_t3) else 0.0)}
 	return _t2
 
-static func spiritBoss(n_ = null):
-	return L_GameData.bossKind(n_)
+static func spiritBoss(n = null):
+	return L_GameData.bossKind(n)
 
-static func spiritKit(n_ = null):
-	return (null if J.t(spiritBoss(n_)) else (J.gi(L_GameKits.KIT_OF, n_) if J.t(J.gi(L_GameKits.KIT_OF, n_)) else null))
+static func spiritKit(n = null):
+	return (null if J.t(spiritBoss(n)) else (J.gi(L_GameKits.KIT_OF, n) if J.t(J.gi(L_GameKits.KIT_OF, n)) else null))
 
-static func spiritOk(n_ = null):
-	var _t2 = (not not J.t(n_))
+static func spiritOk(n = null):
+	var _t2 = (not not J.t(n))
 	if J.t(_t2):
-		var _t3 = spiritBoss(n_)
-		_t2 = (_t3 if J.t(_t3) else (not not J.t(J.gi(L_GameKits.KIT_OF, n_))))
+		var _t3 = spiritBoss(n)
+		_t2 = (_t3 if J.t(_t3) else (not not J.t(J.gi(L_GameKits.KIT_OF, n))))
 	return _t2
 
-static func spiritName(n_ = null):
-	return (("" if J.t(spiritBoss(n_)) else "") + J.s(n_))
+static func spiritName(n = null):
+	return (("" if J.t(spiritBoss(n)) else "") + J.s(n))
 
 static func lanternCap():
 	return J.add(J.add(J.add(LANTERN, (LANTERN_ALT if J.ge(L_GamePhasesTown.bl("altar"), LANTERN_ALT_LV) else 0.0)), L_GamePurse.rsLantern()), L_GameWx.wxK("spirit", "lantern", 0.0))
@@ -232,9 +232,9 @@ static func spiritBank(r = null, res = null):
 	if J.t(e):
 		J.mc_push(out, (("Your spirit spells went unspent: +" + J.s(e)) + " Soul Essence."))
 		pass
-	var n_ = (L_GamePurse.psFellSouls(r) if J.t(fell) else J.bor(J.g(r, "souls"), 0.0))
-	if J.gt(n_, 0.0):
-		var b = (J.bor(J.g(L_GameData.S, "soulB"), 0.0) + (J.n(n_) * (2.0 if J.eq(L_GamePantheon.faithOf(), "choir") else 1.0)))
+	var n = (L_GamePurse.psFellSouls(r) if J.t(fell) else J.bor(J.g(r, "souls"), 0.0))
+	if J.gt(n, 0.0):
+		var b = (J.bor(J.g(L_GameData.S, "soulB"), 0.0) + (J.n(n) * (2.0 if J.eq(L_GamePantheon.faithOf(), "choir") else 1.0)))
 		var e_1 = J.m_floor(J.div(J.n(b), J.n(ESS_SOULS)))
 		J.sk(L_GameData.S, "soulB", J.mod(b, ESS_SOULS))
 		if not J.t(J.g(L_GameData.S, "soulB")):
@@ -244,7 +244,7 @@ static func spiritBank(r = null, res = null):
 			J.sk(L_GameData.S, "essence", J.add((J.g(L_GameData.S, "essence") if J.t(J.g(L_GameData.S, "essence")) else 0.0), e_1))
 			L_GamePlayer.tally("essence", e_1)
 			pass
-		J.mc_push(out, (((((((((J.s(n_) + " unspent Soul") + ("s" if J.gt(n_, 1.0) else "")) + " banked") + (((": +" + J.s(e_1)) + " Soul Essence") if J.gt(e_1, 0.0) else "")) + " (") + J.s(J.bor(J.g(L_GameData.S, "soulB"), 0.0))) + "/") + J.s(ESS_SOULS)) + " toward the next)."))
+		J.mc_push(out, (((((((((J.s(n) + " unspent Soul") + ("s" if J.gt(n, 1.0) else "")) + " banked") + (((": +" + J.s(e_1)) + " Soul Essence") if J.gt(e_1, 0.0) else "")) + " (") + J.s(J.bor(J.g(L_GameData.S, "soulB"), 0.0))) + "/") + J.s(ESS_SOULS)) + " toward the next)."))
 		pass
 	return J.mc_join(out, " ")
 
@@ -256,12 +256,12 @@ static func soK(so = null):
 	var m = L_GameData.masteryOf(J.g(so, "n"))
 	return (((0.6 + (0.4 * J.n(t))) * J.n(((J.gi(SO_MAST, J.g(m, "id")) if J.t(m) else m) if J.t((J.gi(SO_MAST, J.g(m, "id")) if J.t(m) else m)) else 1.0))) * (1.0 + (J.n(SO_EMP) * J.m_min_v([SO_EMP_MAX, J.bor(J.g(so, "emp"), 0.0)]))))
 
-static func soPow(n_ = null, slot = null):
+static func soPow(n = null, slot = null):
 	var s = (J.gi(SO_SL, slot) if J.t(J.gi(SO_SL, slot)) else slot)
-	if J.t(spiritBoss(n_)):
+	if J.t(spiritBoss(n)):
 		return (J.gi(SOCK_BOSS, s) if J.t(J.gi(SOCK_BOSS, s)) else null)
 		pass
-	var k = J.gi(L_GameKits.KIT_OF, n_)
+	var k = J.gi(L_GameKits.KIT_OF, n)
 	return ((J.gi(J.gi(SOCK, k), s) if J.t(J.gi(J.gi(SOCK, k), s)) else null) if (J.t(k) and J.t(J.gi(SOCK, k))) else null)
 
 static func soStatVal(it = null, P_ = null, K = null):
@@ -369,10 +369,10 @@ static func soStrikeAfter(t = null, d = null):
 	if not J.gt(J.g(t, "hp"), 0.0):
 		var b = soV("burst")
 		if J.t(b):
-			var n_ = J.m_max_v([1.0, J.m_round((J.n(d) * J.n(b)))])
+			var n = J.m_max_v([1.0, J.m_round((J.n(d) * J.n(b)))])
 			for o in J.iter(L_GameRuns.liveFoes()):
 				if (not J.eq(o, t)):
-					L_GameRuns.hurtFoe(o, n_, "fire")
+					L_GameRuns.hurtFoe(o, n, "fire")
 					pass
 				pass
 			pass
@@ -515,10 +515,10 @@ static func spiritFix(g = null):
 		if (J.t(J.g(g, "spirits")) and J.eq(J.typeof_(J.g(g, "spirits")), "object")):
 			for k in J.keys(J.g(g, "spirits")):
 				var p = spiritParse(k)
-				var n_ = J.m_floor(J.n(J.gi(J.g(g, "spirits"), k)))
-				if ((J.t(p) and J.t(spiritOk(J.g(p, "n")))) and J.gt(n_, 0.0)):
+				var n = J.m_floor(J.n(J.gi(J.g(g, "spirits"), k)))
+				if ((J.t(p) and J.t(spiritOk(J.g(p, "n")))) and J.gt(n, 0.0)):
 					var kk = spiritKey(J.g(p, "n"), J.g(p, "t"))
-					J.si(o, kk, J.add((J.gi(o, kk) if J.t(J.gi(o, kk)) else 0.0), n_))
+					J.si(o, kk, J.add((J.gi(o, kk) if J.t(J.gi(o, kk)) else 0.0), n))
 					pass
 				pass
 			pass
@@ -646,9 +646,9 @@ static func castSpell(i = null):
 			pass
 		else:
 			if J.eq(K, "thief"):
-				var n_ = J.m_round((J.n(L_GamePlayer.pMana()) * 0.2))
-				J.sk(P_, "mana", J.m_min_v([L_GamePlayer.pMana(), J.add(J.g(P_, "mana"), n_)]))
-				m = (("+" + J.s(n_)) + " mana")
+				var n = J.m_round((J.n(L_GamePlayer.pMana()) * 0.2))
+				J.sk(P_, "mana", J.m_min_v([L_GamePlayer.pMana(), J.add(J.g(P_, "mana"), n)]))
+				m = (("+" + J.s(n)) + " mana")
 				pass
 			else:
 				if J.eq(K, "call"):
@@ -664,8 +664,8 @@ static func castSpell(i = null):
 				else:
 					if ((J.eq(K, "pack") or J.eq(K, "frenzy")) or J.eq(K, "banner")):
 						var v = (1.2 if J.eq(K, "frenzy") else (1.15 if J.eq(K, "pack") else 1.1))
-						var n__1 = (3.0 if J.eq(K, "banner") else 2.0)
-						J.sk(r, "frenzy", J.m_max_v([(J.g(r, "frenzy") if J.t(J.g(r, "frenzy")) else 0.0), n__1]))
+						var n_1 = (3.0 if J.eq(K, "banner") else 2.0)
+						J.sk(r, "frenzy", J.m_max_v([(J.g(r, "frenzy") if J.t(J.g(r, "frenzy")) else 0.0), n_1]))
 						J.sk(r, "frenzyMul", J.m_max_v([(J.g(r, "frenzyMul") if J.t(J.g(r, "frenzyMul")) else 1.0), v]))
 						m = "your army surges"
 						pass
@@ -799,13 +799,13 @@ static func wispB(k = null):
 	if ((not J.t(SPIRIT_ON) or not J.t(L_GameData.S)) or not J.t(J.g(L_GameData.S, "wisps"))):
 		return 0.0
 		pass
-	var n_ = 0.0
+	var n = 0.0
 	for K in J.keys(J.g(L_GameData.S, "wisps")):
 		if J.eq(J.gi(WISP_OF, K), k):
-			n_ = J.add(n_, J.bor(J.gi(J.g(L_GameData.S, "wisps"), K), 0.0))
+			n = J.add(n, J.bor(J.gi(J.g(L_GameData.S, "wisps"), K), 0.0))
 			pass
 		pass
-	return n_
+	return n
 
 static func wispWhy(k = null):
 	var p = spiritParse(k)
@@ -850,31 +850,31 @@ static func wispFree(k = null):
 	L_GamePlayer.syncArmy()
 	return true
 
-static func bossTier(n_ = null):
+static func bossTier(n = null):
 	var _f1 = func(D_ = null):
-		return J.eq(J.gi(J.g(D_, "boss"), 0.0), n_)
+		return J.eq(J.gi(J.g(D_, "boss"), 0.0), n)
 	var i = J.mc_findIndex(L_GameData.DUNGEONS, _f1)
 	return (J.m_min_v([i, (J.length_(L_GameData.DUNGEONS) - 1.0)]) if J.ge(i, 0.0) else SO_TIER_TOP)
 
 static func bossCallable():
-	var _f1 = func(n_ = null):
-		var _t2 = L_GameData.bossKind(n_)
-		var _t4 = ((not J.eq(n_, "Rival Necromancer")) if J.t(_t2) else _t2)
+	var _f1 = func(n = null):
+		var _t2 = L_GameData.bossKind(n)
+		var _t4 = ((not J.eq(n, "Rival Necromancer")) if J.t(_t2) else _t2)
 		var _t5 = _t4
 		if J.t(_t5):
-			var _t6 = L_GameData.masteryOf(n_)
+			var _t6 = L_GameData.masteryOf(n)
 			_t5 = J.eq(J.g((_t6 if J.t(_t6) else {}), "id"), "ledgered")
 		return _t5
 	return J.mc_sort(J.mc_filter(J.call_static("Object", "keys", [(J.g(L_GameData.S, "kills") if J.t(J.g(L_GameData.S, "kills")) else {})]), _f1))
 
-static func bossCallWhy(n_ = null):
+static func bossCallWhy(n = null):
 	if not J.t(SPIRIT_ON):
 		return "off"
 		pass
 	if (not J.eq(J.g(L_GameData.S, "mode"), "town")):
 		return "Only in town."
 		pass
-	if not J.mc_includes(bossCallable(), n_):
+	if not J.mc_includes(bossCallable(), n):
 		return "Only a Ledgered boss answers."
 		pass
 	if J.lt((J.g(L_GameData.S, "essence") if J.t(J.g(L_GameData.S, "essence")) else 0.0), L_GamePurse.rsBossCall()):
@@ -882,14 +882,14 @@ static func bossCallWhy(n_ = null):
 		pass
 	return ""
 
-static func bossCall(n_ = null):
-	if J.t(bossCallWhy(n_)):
+static func bossCall(n = null):
+	if J.t(bossCallWhy(n)):
 		return false
 		pass
 	var _o1 = L_GameData.S
 	var _t2 = (J.n(J.g(_o1, "essence")) - J.n(L_GamePurse.rsBossCall()))
 	J.sk(_o1, "essence", _t2)
-	var k = spiritKey(n_, bossTier(n_))
+	var k = spiritKey(n, bossTier(n))
 	J.sk(L_GameData.S, "spirits", (J.g(L_GameData.S, "spirits") if J.t(J.g(L_GameData.S, "spirits")) else {}))
 	J.si(J.g(L_GameData.S, "spirits"), k, J.add((J.gi(J.g(L_GameData.S, "spirits"), k) if J.t(J.gi(J.g(L_GameData.S, "spirits"), k)) else 0.0), 1.0))
 	L_GamePlayer.tally("bossCalled")
@@ -913,17 +913,17 @@ static func spellFix(g = null):
 		pass
 	if J.has_key(g, "wisps"):
 		var o = {}
-		var n_ = 0.0
+		var n = 0.0
 		if (J.t(J.g(g, "wisps")) and J.eq(J.typeof_(J.g(g, "wisps")), "object")):
 			for K in J.iter(L_GameKits.KIT_IDS):
-				var v = J.m_max_v([0.0, J.m_min_v([(J.n(WISP_MAX) - J.n(n_)), J.m_floor((J.n(J.gi(J.g(g, "wisps"), K)) if J.t(J.n(J.gi(J.g(g, "wisps"), K))) else 0.0))])])
+				var v = J.m_max_v([0.0, J.m_min_v([(J.n(WISP_MAX) - J.n(n)), J.m_floor((J.n(J.gi(J.g(g, "wisps"), K)) if J.t(J.n(J.gi(J.g(g, "wisps"), K))) else 0.0))])])
 				if J.t(v):
 					J.si(o, K, v)
-					n_ = J.add(n_, v)
+					n = J.add(n, v)
 					pass
 				pass
 			pass
-		if J.t(n_):
+		if J.t(n):
 			J.sk(g, "wisps", o)
 			pass
 		else:

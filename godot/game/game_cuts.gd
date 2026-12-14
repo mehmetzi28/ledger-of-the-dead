@@ -35,16 +35,16 @@ static func cutKits(di = null):
 	if not J.t(D_):
 		return []
 		pass
-	var n_ = {}
+	var n = {}
 	for m in J.iter(J.g(D_, "mobs")):
 		var k = J.gi(L_GameKits.KIT_OF, J.gi(m, 0.0))
 		if ((J.t(k) and J.t(J.gi(L_GameKits.KITS, k))) and J.t(L_UiCodex.metName(J.gi(m, 0.0)))):
-			J.si(n_, k, J.add((J.gi(n_, k) if J.t(J.gi(n_, k)) else 0.0), 1.0))
+			J.si(n, k, J.add((J.gi(n, k) if J.t(J.gi(n, k)) else 0.0), 1.0))
 			pass
 		pass
 	var _f1 = func(a = null, b = null):
-		return ((J.n(J.gi(n_, b)) - J.n(J.gi(n_, a))) if J.t((J.n(J.gi(n_, b)) - J.n(J.gi(n_, a)))) else J.mc_localeCompare(a, b))
-	return J.mc_slice(J.mc_sort(J.call_static("Object", "keys", [n_]), _f1), 0.0, 2.0)
+		return ((J.n(J.gi(n, b)) - J.n(J.gi(n, a))) if J.t((J.n(J.gi(n, b)) - J.n(J.gi(n, a)))) else J.mc_localeCompare(a, b))
+	return J.mc_slice(J.mc_sort(J.call_static("Object", "keys", [n]), _f1), 0.0, 2.0)
 
 static func cutKitT(t = null):
 	var _t1 = ((not J.eq(J.g(t, "k"), "band")) if J.t(((J.g(t, "di") != null) if J.t((not not J.t(t))) else (not not J.t(t)))) else ((J.g(t, "di") != null) if J.t((not not J.t(t))) else (not not J.t(t))))
@@ -118,8 +118,8 @@ static func cutAbbeySpoils(sp = null, k = null, g0 = null, tro = null):
 	J.sk(sp, "g", ((J.n(g0) * 0.75) * J.n(k)))
 	var _f1 = func(m = null):
 		return J.gi(m, 0.0)
-	var _f2 = func(n_ = null):
-		return J.gi(L_GameSkillsMarket.TROPHY, n_)
+	var _f2 = func(n = null):
+		return J.gi(L_GameSkillsMarket.TROPHY, n)
 	var ks = J.mc_filter(J.mc_map(J.g(J.gi(L_GameData.DUNGEONS, L_GameData.ABBEY), "mobs"), _f1), _f2)
 	var i = 0.0
 	var _first3 = true

@@ -84,13 +84,13 @@ static func ironFall(r = null):
 		pass
 	var tn = 0.0
 	for k in J.keys((J.g(r, "trTot") if J.t(J.g(r, "trTot")) else {})):
-		var n_ = J.m_min_v([(J.gi(J.g(L_GameData.S, "trophies"), k) if J.t(J.gi(J.g(L_GameData.S, "trophies"), k)) else 0.0), J.gi(J.g(r, "trTot"), k)])
-		if J.gt(n_, 0.0):
+		var n = J.m_min_v([(J.gi(J.g(L_GameData.S, "trophies"), k) if J.t(J.gi(J.g(L_GameData.S, "trophies"), k)) else 0.0), J.gi(J.g(r, "trTot"), k)])
+		if J.gt(n, 0.0):
 			var _o3 = J.g(L_GameData.S, "trophies")
 			var _k4 = k
-			var _t5 = (J.n(J.gi(_o3, _k4)) - J.n(n_))
+			var _t5 = (J.n(J.gi(_o3, _k4)) - J.n(n))
 			J.si(_o3, _k4, _t5)
-			tn = J.add(tn, n_)
+			tn = J.add(tn, n)
 			if not J.t(J.gi(J.g(L_GameData.S, "trophies"), k)):
 				J.del(J.g(L_GameData.S, "trophies"), k)
 				pass

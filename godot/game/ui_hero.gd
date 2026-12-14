@@ -39,10 +39,10 @@ static func hfSwapHTML(it = null):
 		return ""
 		pass
 	var _t1 = J.gi(J.g(L_GameData.S, "trophies"), L_GameForge.hfKey(J.g(it, "hf")))
-	var n_ = (_t1 if J.t(_t1) else 0.0)
+	var n = (_t1 if J.t(_t1) else 0.0)
 	var open = J.eq(J.g(L_UiIcons.ui, "hfsw"), J.g(it, "u"))
-	var h = (((((((((("<button class=\"btn small\" data-a=\"hfsw\" data-k=\"" + J.s(J.g(it, "u"))) + "\" aria-expanded=\"") + J.s(open)) + "\"") + ("" if J.t(n_) else " disabled")) + " title=\"A heart of ") + J.s(J.g(it, "hf"))) + " swaps one line for another of its list\">Swap a line &middot; 1 heart (") + J.s(n_)) + ")</button>")
-	if (J.t(open) and J.t(n_)):
+	var h = (((((((((("<button class=\"btn small\" data-a=\"hfsw\" data-k=\"" + J.s(J.g(it, "u"))) + "\" aria-expanded=\"") + J.s(open)) + "\"") + ("" if J.t(n) else " disabled")) + " title=\"A heart of ") + J.s(J.g(it, "hf"))) + " swaps one line for another of its list\">Swap a line &middot; 1 heart (") + J.s(n)) + ")</button>")
+	if (J.t(open) and J.t(n)):
 		var _f2 = func(k = null):
 			var _f3 = func(r = null):
 				return J.eq(J.gi(r, 0.0), k)
@@ -123,22 +123,22 @@ static func salvJunkHTML():
 		pass
 	var _f1 = func(a = null, it = null):
 		return J.add(a, L_GamePhasesTown.dustValue(it))
-	var n_ = J.mc_reduce(j, _f1, 0.0)
-	return (("<button class=\"btn small\" data-a=\"sjunk\">" + (((("Press again to salvage " + J.s(J.length_(j))) + " for ") + J.s(L_UiPanels.dust(n_))) if J.eq(J.g(L_UiIcons.ui, "confirm"), "sjunk") else ("Salvage junk &middot; " + J.s(L_UiPanels.dust(n_))))) + "</button>")
+	var n = J.mc_reduce(j, _f1, 0.0)
+	return (("<button class=\"btn small\" data-a=\"sjunk\">" + (((("Press again to salvage " + J.s(J.length_(j))) + " for ") + J.s(L_UiPanels.dust(n))) if J.eq(J.g(L_UiIcons.ui, "confirm"), "sjunk") else ("Salvage junk &middot; " + J.s(L_UiPanels.dust(n))))) + "</button>")
 
 static func bagHTML():
 	var sl = (J.g(L_Scenes.VIEW, "bag") if J.t(J.g(L_Scenes.VIEW, "bag")) else "all")
 	var _f1 = func(it = null):
 		return (J.eq(sl, "all") if J.t(J.eq(sl, "all")) else J.eq(J.g(J.gi(L_GameData.ITEM, J.g(it, "id")), "slot"), sl))
 	var all = J.mc_filter(sortedBag(), _f1)
-	var n_ = J.m_max_v([L_UiPanels.BAG_PAGE, J.bor(J.g(L_UiIcons.ui, "bagN"), 0.0)])
-	var more = (J.length_(all) - J.n(n_))
+	var n = J.m_max_v([L_UiPanels.BAG_PAGE, J.bor(J.g(L_UiIcons.ui, "bagN"), 0.0)])
+	var more = (J.length_(all) - J.n(n))
 	var _f2 = func(it_1 = null):
 		var d = J.gi(L_GameData.ITEM, J.g(it_1, "id"))
 		var cur = J.gi(J.g(L_GameData.S, "equip"), J.g(d, "slot"))
 		var conf = J.eq(J.g(L_UiIcons.ui, "confirm"), ("d" + J.s(J.g(it_1, "u"))))
 		return L_UiPanels.itemCard(it_1, ((((((("<button class=\"btn small primary\" data-a=\"equip\" data-k=\"" + J.s(J.g(it_1, "u"))) + "\">") + ("Swap" if J.t(cur) else "Equip")) + "</button>") + J.s(("" if J.t(J.g(d, "uq")) else L_UiPanels.lockBtn(it_1)))) + J.s(L_UiPanels.reforgeBtn(it_1))) + ("" if (J.t(J.g(d, "uq")) or J.t(J.g(it_1, "lk"))) else (((((((((("<button class=\"btn small\" data-a=\"salvage\" data-k=\"" + J.s(J.g(it_1, "u"))) + "\" title=\"Break it into bone dust\">Salvage &middot; ") + J.s(L_UiPanels.dust(L_GamePhasesTown.dustValue(it_1)))) + "</button>") if J.t(L_GamePhasesTown.workOpen()) else "") + "<button class=\"btn small warn\" data-a=\"discard\" data-k=\"") + J.s(J.g(it_1, "u"))) + "\">") + ("Confirm" if J.t(conf) else "Discard")) + "</button>"))), true)
-	var rows = J.mc_join(J.mc_map(J.mc_slice(all, 0.0, n_), _f2), "")
+	var rows = J.mc_join(J.mc_map(J.mc_slice(all, 0.0, n), _f2), "")
 	var _f3 = func(k = null):
 		return (((((("<button class=\"linkbtn\" data-a=\"sort\" data-k=\"" + J.s(k)) + "\" aria-pressed=\"") + J.s(J.eq((J.g(L_UiIcons.ui, "sort") if J.t(J.g(L_UiIcons.ui, "sort")) else "tier"), k))) + "\">") + J.s(J.gi(L_UiPanels.BAG_SORTS, k))) + "</button>")
 	var _f4 = func(x = null):
@@ -204,8 +204,8 @@ static func buildLineHTML():
 	var _f3 = func(id_1 = null):
 		return J.g(J.gi(L_GameBuilds.RUNES, id_1), "name")
 	var rn = J.mc_map(J.mc_filter(J.call_static("Object", "values", [(J.g(P_, "runes") if J.t(J.g(P_, "runes")) else {})]), _f2), _f3)
-	var _f4 = func(n_ = null):
-		return (("<span>" + J.s(n_)) + "</span>")
+	var _f4 = func(n = null):
+		return (("<span>" + J.s(n)) + "</span>")
 	return (((((((("<p class=\"u-sub\"><span>Build: " + J.s(J.g(J.gi(L_GameProgression.PATHS, lean), "name"))) + " (") + J.s(best)) + (" point)" if J.eq(best, 1.0) else " points)")) + "</span>") + (((" &middot; <span>Signature: " + J.s(J.g(J.gi(L_GameBuilds.SGN, sp), "name"))) + "</span>") if J.t(sp) else "")) + ((" &middot; <span>Runes:</span> " + J.mc_join(J.mc_map(rn, _f4), ", ")) if J.t(J.length_(rn)) else "")) + "</p>")
 
 static func sgnHTML():
@@ -241,17 +241,17 @@ static func brewHTML():
 	var _f1 = func(r = null):
 		return ((J.s(L_GameBrew.partCount(r, 0.0)) + " ") + J.s(r))
 	var _f2 = func(a = null, _p1 = null):
-		var n_ = J.gi(_p1, 1.0)
-		return J.add(a, n_)
+		var n = J.gi(_p1, 1.0)
+		return J.add(a, n)
 	h = (J.s(h) + (((("<p class=\"q-note\">Your parts: " + J.mc_join(J.mc_map(["striker", "reaper", "mender", "vanguard"], _f1), " &middot; ")) + " &middot; spare hearts ") + J.s(J.mc_reduce(L_GameBrew.spareHearts(), _f2, 0.0))) + "</p>"))
 	for kind in J.iter(L_GameBrew.BREW_KINDS):
 		var _f3 = func(id = null):
 			return J.eq(J.g(J.gi(L_GameBrew.BREWS, id), "kind"), kind)
 		var _f4 = func(id_1 = null):
 			var B = J.gi(L_GameBrew.BREWS, id_1)
-			var n__1 = ((J.gi(J.g(L_GameData.S, "belt"), J.g(B, "belt")) if J.t(J.gi(J.g(L_GameData.S, "belt"), J.g(B, "belt"))) else 0.0) if J.t(J.g(B, "belt")) else L_GameBrew.stashN(id_1))
+			var n_1 = ((J.gi(J.g(L_GameData.S, "belt"), J.g(B, "belt")) if J.t(J.gi(J.g(L_GameData.S, "belt"), J.g(B, "belt"))) else 0.0) if J.t(J.g(B, "belt")) else L_GameBrew.stashN(id_1))
 			var cap = (L_GameBrew.beltMax() if J.t(J.g(B, "belt")) else L_GameBrew.BREW_STASH)
-			return (((((((((((((((("<div class=\"tt-row\"><div><h4>" + J.s(J.g(B, "name"))) + " <span class=\"u-tag\">") + J.s(n__1)) + "/") + J.s(cap)) + "</span></h4><div class=\"u-sub\">") + J.s(J.g(B, "desc"))) + " Needs ") + J.s(L_UiPanels.partsTxt(B))) + ".</div></div><button class=\"btn small primary\" data-a=\"brewx\" data-k=\"") + J.s(id_1)) + "\"") + ("" if J.t(L_GameBrew.brewCan(id_1)) else " disabled")) + ">Brew &middot; ") + J.s(L_UiPanels.gold(L_GameBrew.brewGold(id_1)))) + "</button></div>")
+			return (((((((((((((((("<div class=\"tt-row\"><div><h4>" + J.s(J.g(B, "name"))) + " <span class=\"u-tag\">") + J.s(n_1)) + "/") + J.s(cap)) + "</span></h4><div class=\"u-sub\">") + J.s(J.g(B, "desc"))) + " Needs ") + J.s(L_UiPanels.partsTxt(B))) + ".</div></div><button class=\"btn small primary\" data-a=\"brewx\" data-k=\"") + J.s(id_1)) + "\"") + ("" if J.t(L_GameBrew.brewCan(id_1)) else " disabled")) + ">Brew &middot; ") + J.s(L_UiPanels.gold(L_GameBrew.brewGold(id_1)))) + "</button></div>")
 		h = (J.s(h) + (((("<p class=\"group-h\">" + J.s(J.gi(L_GameBrew.BREW_KIND_NAME, kind))) + "</p><div class=\"items\">") + J.mc_join(J.mc_map(J.mc_filter(L_GameBrew.BREW_IDS, _f3), _f4), "")) + "</div>"))
 		pass
 	return h
@@ -354,7 +354,7 @@ static func psForgeHTML(bagFull = null):
 	return h
 
 static func purseRowHTML(C = null):
-	var n_ = J.mcall(C, "held", [])
+	var n = J.mcall(C, "held", [])
 	var off = ((not J.t(J.mcall(C, "on", []))) if J.t(J.g(C, "on")) else J.g(C, "on"))
 	var _f1 = func(k = null):
 		return J.gt(J.gi(J.g(L_GameData.S, "spirits"), k), 0.0)
@@ -364,13 +364,13 @@ static func purseRowHTML(C = null):
 		return J.gt(J.gi(J.g(L_GameData.S, "parts"), k_2), 0.0)
 	var _f4 = func(k_3 = null):
 		return ((J.s(k_3) + " ") + J.s(J.gi(J.g(L_GameData.S, "parts"), k_3)))
-	var v = (((J.s(n_) + "/") + J.s(L_GameRoads.ORE_HOLD)) if J.eq(J.g(C, "k"), "ore") else (((J.s(n_) + "/") + J.s(L_GameVillages.VIL_SALT_MAX)) if J.eq(J.g(C, "k"), "salt") else ((((J.s(n_) + " (") + J.s(J.g(J.new_obj("Set", [J.mc_map(J.mc_filter(J.call_static("Object", "keys", [(J.g(L_GameData.S, "spirits") if J.t(J.g(L_GameData.S, "spirits")) else {})]), _f1), _f2)]), "size"))) + " kinds)") if J.eq(J.g(C, "k"), "spirits") else ((J.s(n_) + (((" (" + J.mc_join(J.mc_map(J.mc_slice(J.mc_filter(J.call_static("Object", "keys", [(J.g(L_GameData.S, "parts") if J.t(J.g(L_GameData.S, "parts")) else {})]), _f3), 0.0, 3.0), _f4), ", ")) + ")") if J.t(n_) else "")) if J.eq(J.g(C, "k"), "parts") else J.s(n_)))))
+	var v = (((J.s(n) + "/") + J.s(L_GameRoads.ORE_HOLD)) if J.eq(J.g(C, "k"), "ore") else (((J.s(n) + "/") + J.s(L_GameVillages.VIL_SALT_MAX)) if J.eq(J.g(C, "k"), "salt") else ((((J.s(n) + " (") + J.s(J.g(J.new_obj("Set", [J.mc_map(J.mc_filter(J.call_static("Object", "keys", [(J.g(L_GameData.S, "spirits") if J.t(J.g(L_GameData.S, "spirits")) else {})]), _f1), _f2)]), "size"))) + " kinds)") if J.eq(J.g(C, "k"), "spirits") else ((J.s(n) + (((" (" + J.mc_join(J.mc_map(J.mc_slice(J.mc_filter(J.call_static("Object", "keys", [(J.g(L_GameData.S, "parts") if J.t(J.g(L_GameData.S, "parts")) else {})]), _f3), 0.0, 3.0), _f4), ", ")) + ")") if J.t(n) else "")) if J.eq(J.g(C, "k"), "parts") else J.s(n)))))
 	var _f5 = func(L_ = null):
 		var _f6 = func(x = null):
 			return (("<span>" + J.s(J.gi(x, 0.0))) + "</span>")
 		return J.mc_join(J.mc_map(L_, _f6), ", ")
 	var list = _f5
-	return (((((((("<div class=\"tt-row ps-row" + (" dim" if J.t(off) else "")) + "\"><div><h4>") + J.s(J.g(C, "name"))) + " <span class=\"u-tag num\">") + J.s(("off" if J.t(off) else v))) + "</span></h4>") + ((((("<div class=\"u-sub\">from: " + J.s(J.fcall(list, [J.g(C, "src")]))) + "</div><div class=\"u-sub\">spent: ") + J.s(J.fcall(list, [J.g(C, "sink")]))) + "</div>") if (J.t(n_) or J.t(off)) else (("<div class=\"u-sub\">Not met yet: " + J.s(J.gi(J.gi(J.g(C, "src"), 0.0), 0.0))) + ".</div>"))) + "</div></div>")
+	return (((((((("<div class=\"tt-row ps-row" + (" dim" if J.t(off) else "")) + "\"><div><h4>") + J.s(J.g(C, "name"))) + " <span class=\"u-tag num\">") + J.s(("off" if J.t(off) else v))) + "</span></h4>") + ((((("<div class=\"u-sub\">from: " + J.s(J.fcall(list, [J.g(C, "src")]))) + "</div><div class=\"u-sub\">spent: ") + J.s(J.fcall(list, [J.g(C, "sink")]))) + "</div>") if (J.t(n) or J.t(off)) else (("<div class=\"u-sub\">Not met yet: " + J.s(J.gi(J.gi(J.g(C, "src"), 0.0), 0.0))) + ".</div>"))) + "</div></div>")
 
 static func purseHTML():
 	var h = ("<section class=\"win ps-w\" aria-labelledby=\"h-ps\"><h2 class=\"win-h\" id=\"h-ps\">The Purse</h2>" + J.s(L_UiPanels.brief("purse", "Every currency you hold, where it comes from and where it goes. Most can pay part of a price outside their home: look for a second price on the Forge, the Library, the Yard, the crypt, the garden, the Memorial and the black market.", "q-note")))
@@ -423,12 +423,12 @@ static func scarsHTML():
 	var row = _f1
 	return ((((((((((((((((((("<section class=\"win\" aria-labelledby=\"h-scars\"><h2 class=\"win-h\" id=\"h-scars\">Scars &middot; " + J.s(J.length_(L_))) + "/") + J.s(L_GameScars.SCAR_MAX)) + "</h2>") + ((((((("<div class=\"tt-row\"><div><h4 class=\"bad\">The fall left a sixth scar: " + J.s(J.g(J.gi(L_GameScars.SCARS, J.g(p, "k")), "name"))) + ".</h4><small class=\"bad\">Bane: ") + J.s(L_GameScars.scarLine(p, "bane"))) + "</small><small class=\"ok\">Boon: ") + J.s(L_GameScars.scarLine(p, "boon"))) + "</small><small>Replace one below, or let it fade.</small></div><div class=\"btns\"><button class=\"btn small\" data-a=\"scfd\">Let it fade</button></div></div>") if J.t(p) else "")) + "<div class=\"items\">") + J.mc_join(J.mc_map(L_, row), "")) + "</div>") + "<p class=\"dim\">") + J.s(L_GamePlayer.T_("deaths"))) + " deaths. Deepening opens at ") + J.s(L_GameScars.SCAR_M_DEEP)) + ", the ritual at ") + J.s(L_GameScars.SCAR_M_RIT)) + "; at ") + J.s(L_GameScars.SCAR_M_NAME)) + " death knows your name (+") + J.s(L_GameScars.SCAR_NAME_HP)) + "% max HP).</p></section>")
 
-static func soPowTxt(n_ = null, slot = null, t = null):
-	var P_ = L_GameSpirit.soPow(n_, slot)
+static func soPowTxt(n = null, slot = null, t = null):
+	var P_ = L_GameSpirit.soPow(n, slot)
 	if not J.t(P_):
 		return ""
 		pass
-	var K = L_GameSpirit.soK({"n": n_, "t": t, "emp": 0.0})
+	var K = L_GameSpirit.soK({"n": n, "t": t, "emp": 0.0})
 	return ((((((J.s(J.gi(J.gi(L_GameData.STATL, J.g(P_, "st")), 0.0)) + " line (") + ((("x" + J.s(J.g(P_, "v"))) + " ") if J.gt(J.g(P_, "v"), 1.0) else "")) + "a rolled line of the item's set at ") + J.s(J.m_round((J.n(K) * 100.0)))) + "%)") if J.t(J.g(P_, "st")) else J.mcall(P_, "d", [(J.n(J.g(P_, "v")) * J.n(K))]))
 
 static func soLineHTML(it = null):
@@ -438,6 +438,6 @@ static func soLineHTML(it = null):
 	var e = J.bor(J.g(J.g(it, "so"), "emp"), 0.0)
 	return (((((((((("<div class=\"i-so\"><span class=\"so-gem" + (" boss" if J.t(L_GameSpirit.spiritBoss(J.g(J.g(it, "so"), "n"))) else "")) + "\" aria-hidden=\"true\"></span>Soul socket &middot; ") + J.s(J.g(J.g(it, "so"), "n"))) + " (") + J.s(J.gi(L_GameData.RANKS, J.g(J.g(it, "so"), "t")))) + ")") + ((((" &middot; empowered " + J.s(e)) + "/") + J.s(L_GameSpirit.SO_EMP_MAX)) if J.t(e) else "")) + ": <b>") + J.s(L_GameSpirit.soDesc(it))) + "</b></div>")
 
-static func soKitName(n_ = null):
-	return ("Boss" if J.t(L_GameSpirit.spiritBoss(n_)) else (J.g(J.gi(L_GameKits.KITS, J.gi(L_GameKits.KIT_OF, n_)), "name") if J.t(J.gi(L_GameKits.KITS, J.gi(L_GameKits.KIT_OF, n_))) else ""))
+static func soKitName(n = null):
+	return ("Boss" if J.t(L_GameSpirit.spiritBoss(n)) else (J.g(J.gi(L_GameKits.KITS, J.gi(L_GameKits.KIT_OF, n)), "name") if J.t(J.gi(L_GameKits.KITS, J.gi(L_GameKits.KIT_OF, n))) else ""))
 

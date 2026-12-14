@@ -615,7 +615,8 @@ static func obj_define(o = null, k = null, desc = null) -> Variant:
 		else: o[key(k)] = desc.get("value")
 	return o
 
-static func obj_create(_proto = null, _p = null) -> Dictionary: return {}
+static func obj_create(proto = null, _p = null) -> Dictionary:   # the prototype's properties, copied (read as inherited ones)
+	return proto.duplicate() if typeof(proto) == TYPE_DICTIONARY else {}
 
 static func obj_spread(parts: Array) -> Dictionary:
 	var r := {}
@@ -777,6 +778,8 @@ static func mcall(o, m: String, args: Array) -> Variant:   # o.m(...args)
 		TYPE_NIL:
 			warn("method " + m + " of undefined")
 			return null
+	if typeof(o) == TYPE_ARRAY and m.is_valid_int():   # a function held in an array: x[2]()
+		return fcall(gi(o, m), args)
 	if typeof(o) == TYPE_ARRAY and args.size() > 6:   # long argument lists
 		match m:
 			"push":

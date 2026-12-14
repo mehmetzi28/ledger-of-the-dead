@@ -118,9 +118,9 @@ static func _top():
 				J.si(TROPHY, key, {"name": name, "value": value, "ico": ico_, "rankI": rankI, "gate": gate, "role": role})
 				pass
 		var add = _f24
-		var _f25 = func(n_ = null, role_1 = null):
+		var _f25 = func(n = null, role_1 = null):
 			var p = (J.gi(TROPHY_PART, role_1) if J.t(J.gi(TROPHY_PART, role_1)) else J.g(TROPHY_PART, "vanguard"))
-			return ((J.s(n_) + " ") + J.s(J.gi(p, J.mod(J.fcall(h, [n_]), J.length_(p)))))
+			return ((J.s(n) + " ") + J.s(J.gi(p, J.mod(J.fcall(h, [n]), J.length_(p)))))
 		var part = _f25
 		var _f26 = func(D_ = null, i = null):
 			var _f27 = func(m = null):
@@ -131,8 +131,8 @@ static func _top():
 		var _f28 = func(m_1 = null):
 			return J.fcall(add, [("t:" + J.s(J.gi(m_1, 0.0))), J.fcall(part, [J.gi(m_1, 0.0), J.gi(m_1, 1.0)]), 40.0, J.gi(m_1, 0.0), 4.0, null, J.gi(m_1, 1.0)])
 		J.mc_forEach(L_GameData.TW_MOBS, _f28)
-		var _f29 = func(n__1 = null, i_1 = null):
-			return J.fcall(add, [("b:" + J.s(n__1)), ("Heart of " + J.s(n__1)), (120.0 * J.n(J.add(i_1, 1.0))), n__1, 5.0])
+		var _f29 = func(n_1 = null, i_1 = null):
+			return J.fcall(add, [("b:" + J.s(n_1)), ("Heart of " + J.s(n_1)), (120.0 * J.n(J.add(i_1, 1.0))), n_1, 5.0])
 		J.mc_forEach(L_GameData.TW_BOSS, _f29)
 		var _f30 = func(B = null, i_2 = null):
 			return J.fcall(add, [("b:" + J.s(J.g(B, "name"))), ("Heart of " + J.mc_replace(J.g(B, "name"), J.re("^The ", ""), "")), (J.n(J.gi(TROPHY_VAL, i_2)) * 40.0), J.g(B, "name"), i_2, i_2])
@@ -602,11 +602,11 @@ static func useSkill(id = null, t = null):
 						if J.t(L_GameBuilds.hasRune("curse", "a")):
 							var _f13 = func(o_6 = null):
 								return (not J.t(J.g(o_6, "curse")))
-							var n_ = J.mc_find(L_GameBuilds.foeNbrs(t), _f13)
-							if J.t(n_):
-								J.sk(n_, "curse", {"mul": (1.0 + (J.n(bonus) * J.n(L_GameData.RUNE_SPREAD))), "t": turns})
-								L_GameRuns.mark(n_, 0.0, 0.0)
-								J.fcall(L_GameRuns.log_, [(("Spread: " + J.s(J.g(n_, "name"))) + " is cursed too.")])
+							var n = J.mc_find(L_GameBuilds.foeNbrs(t), _f13)
+							if J.t(n):
+								J.sk(n, "curse", {"mul": (1.0 + (J.n(bonus) * J.n(L_GameData.RUNE_SPREAD))), "t": turns})
+								L_GameRuns.mark(n, 0.0, 0.0)
+								J.fcall(L_GameRuns.log_, [(("Spread: " + J.s(J.g(n, "name"))) + " is cursed too.")])
 								pass
 							pass
 						pass
@@ -817,11 +817,11 @@ static func killLoot(e = null, r = null):
 		pass
 	var har = J.eq(L_GameGateRules.omen(), "boneharvest")
 	var tch = ((J.n(J.add((0.6 * J.n((J.add(1.0, L_GameGateRules.HARVEST_TRO) if J.t(har) else 1.0))), (L_GameFaithStory.KEEN_TRO if J.t(L_GameFaithStory.hasMod("robber", "b")) else 0.0))) * J.n(L_GamePantheon.faithTro())) * J.n(L_GameWx.wxTro()))
-	var n_ = ((J.n((J.add(((1.0 + (1.0 if (J.t(J.g(e, "secret")) and J.t(L_GameAbbey.hasInsc("masters"))) else 0.0)) * J.n((L_GameAbbey.LEDGER_HEART if J.t(J.g(e, "ledger")) else 1.0))), L_GameAsc.ascHearts(e)) if J.t(J.g(e, "boss")) else ((2.0 + (1.0 if J.t(har) else 0.0)) if J.t(J.g(e, "elite")) else (1.0 if J.lt(J.m_random(), tch) else 0.0)))) * J.n(cursed)) * J.n(L_GameAsc.rwTro(e)))
-	if J.t(n_):
-		var q = L_GameRivalArc.quillK(r, n_)
+	var n = ((J.n((J.add(((1.0 + (1.0 if (J.t(J.g(e, "secret")) and J.t(L_GameAbbey.hasInsc("masters"))) else 0.0)) * J.n((L_GameAbbey.LEDGER_HEART if J.t(J.g(e, "ledger")) else 1.0))), L_GameAsc.ascHearts(e)) if J.t(J.g(e, "boss")) else ((2.0 + (1.0 if J.t(har) else 0.0)) if J.t(J.g(e, "elite")) else (1.0 if J.lt(J.m_random(), tch) else 0.0)))) * J.n(cursed)) * J.n(L_GameAsc.rwTro(e)))
+	if J.t(n):
+		var q = L_GameRivalArc.quillK(r, n)
 		J.sk(r, "troph", (J.g(r, "troph") if J.t(J.g(r, "troph")) else {}))
-		J.si(J.g(r, "troph"), key, J.add((J.gi(J.g(r, "troph"), key) if J.t(J.gi(J.g(r, "troph"), key)) else 0.0), (J.n(n_) * J.n(q))))
+		J.si(J.g(r, "troph"), key, J.add((J.gi(J.g(r, "troph"), key) if J.t(J.gi(J.g(r, "troph"), key)) else 0.0), (J.n(n) * J.n(q))))
 		pass
 
 static func bankLoot(r = null):
@@ -989,11 +989,11 @@ static func buyStock(i = null):
 	return true
 
 static func sellTrophy(k = null, all = null):
-	var n_ = (J.gi(J.g(L_GameData.S, "trophies"), k) if J.t(J.gi(J.g(L_GameData.S, "trophies"), k)) else 0.0)
-	if ((not J.t(n_) or not J.t(J.gi(TROPHY, k))) or (not J.eq(J.g(L_GameData.S, "mode"), "town"))):
+	var n = (J.gi(J.g(L_GameData.S, "trophies"), k) if J.t(J.gi(J.g(L_GameData.S, "trophies"), k)) else 0.0)
+	if ((not J.t(n) or not J.t(J.gi(TROPHY, k))) or (not J.eq(J.g(L_GameData.S, "mode"), "town"))):
 		return 0.0
 		pass
-	var q = (n_ if J.t(all) else 1.0)
+	var q = (n if J.t(all) else 1.0)
 	var _o1 = J.g(L_GameData.S, "trophies")
 	var _k2 = k
 	var _t3 = (J.n(J.gi(_o1, _k2)) - J.n(q))
@@ -1018,14 +1018,14 @@ static func sellAllTrophies():
 			g = J.add(g, sellTrophy(k, true))
 			pass
 		else:
-			var n_ = (J.n(J.gi(J.g(L_GameData.S, "trophies"), k)) - J.n(keep))
+			var n = (J.n(J.gi(J.g(L_GameData.S, "trophies"), k)) - J.n(keep))
 			var _first1 = true
 			while true:
 				if not _first1:
-					n_ = J.n(n_) + -1.0
+					n = J.n(n) + -1.0
 					pass
 				_first1 = false
-				if not (J.gt(n_, 0.0)):
+				if not (J.gt(n, 0.0)):
 					break
 				g = J.add(g, sellTrophy(k))
 				pass
@@ -1090,17 +1090,17 @@ static func saltMaxN():
 	return (0.0 if (not J.eq(J.g(L_GameData.S, "mode"), "town")) else J.m_max_v([0.0, J.m_min_v([(J.n(L_GameRuns.SALT_MAX) - J.n(J.g(L_GameData.S, "salts"))), J.m_floor(J.div(J.n(J.g(L_GameData.S, "gold")), J.n(L_GameRuns.saltPrice())))])]))
 
 static func buySaltMax():
-	var n_ = 0.0
+	var n = 0.0
 	var g = 0.0
-	while J.lt(n_, L_GameRuns.SALT_MAX):
+	while J.lt(n, L_GameRuns.SALT_MAX):
 		var c = L_GameRuns.saltPrice()
 		if not J.t(buySalt()):
 			break
 			pass
-		n_ = J.n(n_) + 1.0
+		n = J.n(n) + 1.0
 		g = J.add(g, c)
 		pass
-	return {"n": n_, "g": g}
+	return {"n": n, "g": g}
 
 static func trophyGate(k = null):
 	var t = J.gi(TROPHY, k)
@@ -1110,13 +1110,13 @@ static func trophyPts(k = null):
 	return (5.0 if J.mc_startsWith(k, "b:") else 1.0)
 
 static func forgePoints(gi = null):
-	var n_ = 0.0
+	var n = 0.0
 	for k in J.keys(J.g(L_GameData.S, "trophies")):
 		if J.eq(trophyGate(k), gi):
-			n_ = J.add(n_, (J.n(J.gi(J.g(L_GameData.S, "trophies"), k)) * J.n(trophyPts(k))))
+			n = J.add(n, (J.n(J.gi(J.g(L_GameData.S, "trophies"), k)) * J.n(trophyPts(k))))
 			pass
 		pass
-	return n_
+	return n
 
 static func forgeGold(gi = null):
 	return J.m_round((J.n(J.gi(SET_PRICE, gi)) * J.n(FORGE_GOLD)))
@@ -1170,8 +1170,8 @@ static func forgeGear(gi = null, slot = null):
 static func brew(k = null):
 	var _f1 = func(a = null, b = null):
 		return J.add(a, b)
-	var n_ = J.mc_reduce(J.call_static("Object", "values", [J.g(L_GameData.S, "trophies")]), _f1, 0.0)
-	if ((((not J.eq(J.g(L_GameData.S, "mode"), "town")) or not J.t(J.gi(POTIONS, k))) or J.ge(J.gi(J.g(L_GameData.S, "belt"), k), L_GameBrew.beltMax())) or J.lt(n_, BREW_N)):
+	var n = J.mc_reduce(J.call_static("Object", "values", [J.g(L_GameData.S, "trophies")]), _f1, 0.0)
+	if ((((not J.eq(J.g(L_GameData.S, "mode"), "town")) or not J.t(J.gi(POTIONS, k))) or J.ge(J.gi(J.g(L_GameData.S, "belt"), k), L_GameBrew.beltMax())) or J.lt(n, BREW_N)):
 		return false
 		pass
 	var _f2 = func():
@@ -1222,11 +1222,11 @@ static func mName(m = null):
 	var s = J.gi(STAGES, (J.g(m, "stage") if J.t(J.g(m, "stage")) else 0.0))
 	return ((("The " + J.s(s)) + J.s(J.mc_slice(J.g(m, "name"), 4.0))) if J.mc_startsWith(J.g(m, "name"), "The ") else J.add(s, J.g(m, "name")))
 
-static func withArticle(n_ = null):
-	return (n_ if J.mc_startsWith(n_, "The ") else (("an " if J.mc_test(J.re("^[AEIOU]", "i"), n_) else "a ") + J.s(n_)))
+static func withArticle(n = null):
+	return (n if J.mc_startsWith(n, "The ") else (("an " if J.mc_test(J.re("^[AEIOU]", "i"), n) else "a ") + J.s(n)))
 
-static func theName(n_ = null):
-	return ("the " + J.s((J.mc_slice(n_, 4.0) if J.mc_startsWith(n_, "The ") else n_)))
+static func theName(n = null):
+	return ("the " + J.s((J.mc_slice(n, 4.0) if J.mc_startsWith(n, "The ") else n)))
 
 static func stImmune(u = null, k = null):
 	var _t2 = J.eq(k, "chilled")
@@ -1385,10 +1385,10 @@ static func markHit(m = null, tg = null, d = null):
 		pass
 	var _f2 = func(e = null):
 		return ((not J.t(J.g(e, "dead"))) if J.t(J.le(J.g(e, "hp"), 0.0)) else J.le(J.g(e, "hp"), 0.0))
-	var n_ = J.length_(J.mc_filter(J.g(r, "enemies"), _f2))
+	var n = J.length_(J.mc_filter(J.g(r, "enemies"), _f2))
 	while true:
-		var _t4 = J.n(n_)
-		n_ = _t4 + -1.0
+		var _t4 = J.n(n)
+		n = _t4 + -1.0
 		if not (((_t4 > 0.0) and J.lt((J.gi(J.g(r, "hv"), J.g(m, "uid")) if J.t(J.gi(J.g(r, "hv"), J.g(m, "uid"))) else 0.0), hv))):
 			break
 		J.si(J.g(r, "hv"), J.g(m, "uid"), J.add((J.gi(J.g(r, "hv"), J.g(m, "uid")) if J.t(J.gi(J.g(r, "hv"), J.g(m, "uid"))) else 0.0), 1.0))
@@ -1623,15 +1623,15 @@ static func riftBest():
 	var _t1 = (J.g(J.g(L_GameData.S, "rift"), "best") if J.t(J.g(L_GameData.S, "rift")) else J.g(L_GameData.S, "rift"))
 	return (_t1 if J.t(_t1) else 0.0)
 
-static func riftMul(n_ = null):
-	return (1.0 + (J.n(RIFT_STEP) * (J.n(n_) - 1.0)))
+static func riftMul(n = null):
+	return (1.0 + (J.n(RIFT_STEP) * (J.n(n) - 1.0)))
 
-static func riftLvl(n_ = null):
-	return J.add(J.g(J.g(L_GameData.S, "player"), "lvl"), J.m_floor(J.div(J.n(n_), 3.0)))
+static func riftLvl(n = null):
+	return J.add(J.g(J.g(L_GameData.S, "player"), "lvl"), J.m_floor(J.div(J.n(n), 3.0)))
 
-static func startRift(n_ = null):
-	n_ = J.m_floor(J.n(n_))
-	if (((((not J.eq(J.g(L_GameData.S, "mode"), "town")) or J.le(J.g(L_GameData.S, "watches"), 0.0)) or not J.t(riftOpen())) or not (J.ge(n_, 1.0) and J.le(n_, J.add(riftBest(), 1.0)))) or not J.t(L_GameMap.mapCan("g5"))):
+static func startRift(n = null):
+	n = J.m_floor(J.n(n))
+	if (((((not J.eq(J.g(L_GameData.S, "mode"), "town")) or J.le(J.g(L_GameData.S, "watches"), 0.0)) or not J.t(riftOpen())) or not (J.ge(n, 1.0) and J.le(n, J.add(riftBest(), 1.0)))) or not J.t(L_GameMap.mapCan("g5"))):
 		return false
 		pass
 	L_GameMap.mapGo("g5")
@@ -1643,25 +1643,25 @@ static func startRift(n_ = null):
 	var _t4 = J.n(J.g(_o3, "runs"))
 	J.sk(_o3, "runs", _t4 + 1.0)
 	J.sk(L_GameData.S, "notices", [])
-	J.sk(L_GameData.S, "run", {"di": di, "rift": n_, "room": 0.0, "rooms": RIFT_ROOMS, "enemies": [], "corpses": [], "events": [], "log": [], "turn": 1.0, "target": null, "pending": 0.0, "fx": {}, "kills": 0.0, "raised": 0.0, "cleared": false, "gained": 0.0, "ups": 0.0, "loot": [], "spoils": [], "lostLoot": [], "mod": null, "heat": 0.0})
+	J.sk(L_GameData.S, "run", {"di": di, "rift": n, "room": 0.0, "rooms": RIFT_ROOMS, "enemies": [], "corpses": [], "events": [], "log": [], "turn": 1.0, "target": null, "pending": 0.0, "fx": {}, "kills": 0.0, "raised": 0.0, "cleared": false, "gained": 0.0, "ups": 0.0, "loot": [], "spoils": [], "lostLoot": [], "mod": null, "heat": 0.0})
 	J.sk(L_GameData.S, "mode", "battle")
 	L_GamePantheon.titheSouls()
 	L_GamePlayer.tally("riftRuns")
 	L_GameRift.sigDive(J.g(L_GameData.S, "run"))
-	J.fcall(L_GameRuns.log_, [(((("You tear the Rift open at depth " + J.s(n_)) + ". The dead of the ") + J.s(J.g(J.gi(L_GameData.DUNGEONS, di), "name"))) + " wait beyond it.")])
+	J.fcall(L_GameRuns.log_, [(((("You tear the Rift open at depth " + J.s(n)) + ". The dead of the ") + J.s(J.g(J.gi(L_GameData.DUNGEONS, di), "name"))) + " wait beyond it.")])
 	L_GameRuns.spawnRoom()
 	return true
 
 static func riftScale(list = null):
 	var r = J.g(L_GameData.S, "run")
-	var n_ = J.g(r, "rift")
-	if not J.t(n_):
+	var n = J.g(r, "rift")
+	if not J.t(n):
 		return null
 		pass
 	for e in J.iter(list):
 		var a = L_GamePlayer.mobStats(5.0, J.g(e, "lvl"), 1.0, 1.0, false, false)
 		var b = L_GamePlayer.mobStats(J.g(e, "rankI"), J.g(e, "lvl"), 1.0, 1.0, false, false)
-		var k = riftMul(n_)
+		var k = riftMul(n)
 		var _t1 = J.m_round((J.div((J.n(J.g(e, "maxHp")) * J.n(J.g(a, "hp"))), J.n(J.g(b, "hp"))) * J.n(k)))
 		J.sk(e, "hp", _t1)
 		J.sk(e, "maxHp", _t1)

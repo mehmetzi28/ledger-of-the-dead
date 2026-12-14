@@ -47,15 +47,15 @@ static func mkScarNem(r = null, k = null):
 static func scarName(s = null):
 	return ((J.s(J.g(s, "nn")) + "'s Bite") if (J.t(s) and J.t(J.g(s, "nn"))) else J.g((J.gi(L_GameScars.SCARS, J.g(s, "k")) if J.t(J.gi(L_GameScars.SCARS, J.g(s, "k"))) else {}), "name"))
 
-static func mkNemScarHeal(n_ = null, r = null):
-	if (not J.t(mkOn()) or not J.t(n_)):
+static func mkNemScarHeal(n = null, r = null):
+	if (not J.t(mkOn()) or not J.t(n)):
 		return null
 		pass
 	for s in J.iter(L_GameScars.scarsL()):
-		if (J.eq(J.g(s, "nem"), J.g(n_, "id")) and not J.t(J.g(s, "av"))):
+		if (J.eq(J.g(s, "nem"), J.g(n, "id")) and not J.t(J.g(s, "av"))):
 			J.sk(s, "av", 1.0)
 			L_GamePlayer.tally("mkScarAvenged")
-			var m = (((("With " + J.s(J.g(n_, "name"))) + " dead, its scar stops aching: ") + J.s(scarName(s))) + " keeps only its boon.")
+			var m = (((("With " + J.s(J.g(n, "name"))) + " dead, its scar stops aching: ") + J.s(scarName(s))) + " keeps only its boon.")
 			if (J.t(r) and J.t(J.g(r, "events"))):
 				J.mc_push(J.g(r, "events"), {"m": m, "c": "ok"})
 				pass
@@ -86,11 +86,11 @@ static func mkPitScars(res = null, uids = null):
 static func mkPitScarK(m = null, k = null):
 	return ((J.add(1.0, MK_PIT_SCAR_DMG) if J.eq(k, "atk") else (1.0 - J.n(MK_PIT_SCAR_HP))) if ((J.t(MARKS_ON) and J.t(m)) and J.t(J.g(m, "pitScar"))) else 1.0)
 
-static func mkBand(n_ = null):
+static func mkBand(n = null):
 	var _t1 = mkOn()
 	var _t2 = ((not J.eq(J.typeof_(L_GamePhyl.PHYL_ON), "undefined")) if J.t(_t1) else _t1)
 	var _t3 = (L_GamePhyl.PHYL_ON if J.t(_t2) else _t2)
-	return (J.ge(L_GamePhyl.corr(), n_) if J.t(_t3) else _t3)
+	return (J.ge(L_GamePhyl.corr(), n) if J.t(_t3) else _t3)
 
 static func mkApprWeek(a = null):
 	if ((not J.t(mkBand(L_GamePhyl.PHYL_AT)) or (not J.eq(J.mod((J.n(J.g(L_GameData.S, "day")) - 1.0), 7.0), 0.0))) or not J.t(a)):
@@ -119,9 +119,9 @@ static func mkCryptGap():
 static func mkHaul():
 	return (J.add(1.0, MK_EXP_HAUL) if J.t(mkBand(L_GamePhyl.CORR_HUNGER)) else 1.0)
 
-static func mkNamedArch(n_ = null):
-	if ((J.t(mkBand(L_GamePhyl.CORR_NAMED)) and J.t(n_)) and not J.t(J.g(n_, "arch"))):
-		J.sk(n_, "arch", 1.0)
+static func mkNamedArch(n = null):
+	if ((J.t(mkBand(L_GamePhyl.CORR_NAMED)) and J.t(n)) and not J.t(J.g(n, "arch"))):
+		J.sk(n, "arch", 1.0)
 		L_GamePlayer.tally("mkNamedArch")
 		pass
 

@@ -407,16 +407,16 @@ static func fireKitMove(e = null, mv = null):
 																	pass
 																else:
 																	if J.eq(mv, "rally"):
-																		var n_ = [null]
-																		n_[0] = 0.0
+																		var n = [null]
+																		n[0] = 0.0
 																		var _f29 = func(o_5 = null):
 																			if not J.t(J.g(o_5, "rallied")):
 																				J.sk(o_5, "rallied", 1.0)
 																				J.sk(o_5, "atk", J.m_round((J.n(J.g(o_5, "atk")) * J.n(BK_RALLY))))
-																				n_[0] = J.n(n_[0]) + 1.0
+																				n[0] = J.n(n[0]) + 1.0
 																				pass
 																		J.mc_forEach(foes, _f29)
-																		J.fcall(L_GameRuns.log_, [(((J.s(J.g(e, "name")) + " rallies the militia: ") + J.s(n_[0])) + " foes hit harder."), "bad"])
+																		J.fcall(L_GameRuns.log_, [(((J.s(J.g(e, "name")) + " rallies the militia: ") + J.s(n[0])) + " foes hit harder."), "bad"])
 																		pass
 																	else:
 																		return fireKitMove2(e, mv)
@@ -584,12 +584,12 @@ static func rivalKitMove():
 	if not J.t(J.length_(st)):
 		return null
 		pass
-	var n_ = {}
+	var n = {}
 	var _f2 = func(b = null):
-		J.si(n_, J.g(b, "role"), J.add((J.gi(n_, J.g(b, "role")) if J.t(J.gi(n_, J.g(b, "role"))) else 0.0), 1.0))
+		J.si(n, J.g(b, "role"), J.add((J.gi(n, J.g(b, "role")) if J.t(J.gi(n, J.g(b, "role"))) else 0.0), 1.0))
 	J.mc_forEach(st, _f2)
 	var _f3 = func(a = null, k = null):
-		return (k if J.gt((J.gi(n_, k) if J.t(J.gi(n_, k)) else 0.0), (J.gi(n_, a) if J.t(J.gi(n_, a)) else 0.0)) else a)
+		return (k if J.gt((J.gi(n, k) if J.t(J.gi(n, k)) else 0.0), (J.gi(n, a) if J.t(J.gi(n, a)) else 0.0)) else a)
 	return J.mc_reduce(["vanguard", "striker", "mender", "reaper"], _f3, "vanguard")
 
 static func rivalKitName():
@@ -931,13 +931,13 @@ static func fireKitMove2(e = null, mv = null):
 																									pass
 																								else:
 																									if J.eq(mv, "otherhalf"):
-																										var n_ = (J.g(r, "souls") if J.t(J.g(r, "souls")) else 0.0)
+																										var n = (J.g(r, "souls") if J.t(J.g(r, "souls")) else 0.0)
 																										J.sk(r, "souls", 0.0)
-																										var h_2 = J.m_min_v([(J.n(J.g(e, "maxHp")) - J.n(J.g(e, "hp"))), J.m_round(((J.n(J.g(e, "maxHp")) * 0.05) * J.n(n_)))])
+																										var h_2 = J.m_min_v([(J.n(J.g(e, "maxHp")) - J.n(J.g(e, "hp"))), J.m_round(((J.n(J.g(e, "maxHp")) * 0.05) * J.n(n)))])
 																										var _o25 = e
 																										var _t26 = J.add(J.g(_o25, "hp"), h_2)
 																										J.sk(_o25, "hp", _t26)
-																										J.fcall(L_GameRuns.log_, [((((((J.s(J.g(e, "name")) + " takes the Other Half: ") + J.s(n_)) + " Souls, and mends ") + J.s(h_2)) + ".") if J.t(n_) else (J.s(J.g(e, "name")) + " reaches for your Souls, but you hold none.")), "bad"])
+																										J.fcall(L_GameRuns.log_, [((((((J.s(J.g(e, "name")) + " takes the Other Half: ") + J.s(n)) + " Souls, and mends ") + J.s(h_2)) + ".") if J.t(n) else (J.s(J.g(e, "name")) + " reaches for your Souls, but you hold none.")), "bad"])
 																										pass
 																									else:
 																										return L_GameAbbey.fireKitMove3(e, mv)
@@ -1111,9 +1111,9 @@ static func bossChip2(e = null):
 		pass
 	for _it1 in J.iter([["molten", "Molten"], ["hw", "Heartwood"], ["halo", "Halo"]]):
 		var k = J.gi(_it1, 0.0)
-		var n_ = J.gi(_it1, 1.0)
+		var n = J.gi(_it1, 1.0)
 		if J.gt(J.gi(e, k), J.g(r, "turn")):
-			h = (J.s(h) + ((((" &middot; <span class=\"kit\" title=\"" + J.s(J.g(J.gi(L_GameGateRules.BOSS_ABIL, ("heartwood" if J.eq(k, "hw") else k)), "desc"))) + "\">") + J.s(n_)) + "</span>"))
+			h = (J.s(h) + ((((" &middot; <span class=\"kit\" title=\"" + J.s(J.g(J.gi(L_GameGateRules.BOSS_ABIL, ("heartwood" if J.eq(k, "hw") else k)), "desc"))) + "\">") + J.s(n)) + "</span>"))
 			pass
 		pass
 	if J.t(J.g(e, "barg")):

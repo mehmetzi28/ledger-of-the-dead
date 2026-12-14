@@ -720,8 +720,8 @@ static func hungerKitTxt():
 		return ((((((("Page " + J.s(p)) + ", ") + J.s(J.g(J.gi(HUNGER_PH, p), "name"))) + ": ") + J.mc_join(J.mc_map(J.g(J.gi(HUNGER_PH, p), "kit"), _f2), " · ")) + ". ") + J.s(J.g(J.gi(HUNGER_PH, p), "desc")))
 	return J.mc_join(J.mc_map([1.0, 2.0, 3.0], _f1), " ")
 
-static func abbeyPage(n_ = null):
-	return (not not (J.t(J.gi(L_GameFaithStory.LORE_PAGES, n_)) and J.t(J.g(J.gi(L_GameFaithStory.LORE_PAGES, n_), "abbey"))))
+static func abbeyPage(n = null):
+	return (not not (J.t(J.gi(L_GameFaithStory.LORE_PAGES, n)) and J.t(J.g(J.gi(L_GameFaithStory.LORE_PAGES, n), "abbey"))))
 
 static func cyc(k = null):
 	var _t1 = (J.gi(J.g(L_GameData.S, "cyc0"), k) if J.t(J.g(L_GameData.S, "cyc0")) else J.g(L_GameData.S, "cyc0"))

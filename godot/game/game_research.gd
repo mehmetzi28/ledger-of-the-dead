@@ -66,13 +66,13 @@ static func rsN(br = null):
 		return (rsHas(id) if J.t(J.eq(J.g(J.gi(RS_NODE, id), "br"), br)) else J.eq(J.g(J.gi(RS_NODE, id), "br"), br))
 	return J.length_(J.mc_filter(RS_IDS, _f1))
 
-static func rsGain(n_ = null, why = null):
-	if ((not J.t(RESEARCH_ON) or not J.t(L_GameData.S)) or not J.gt(n_, 0.0)):
+static func rsGain(n = null, why = null):
+	if ((not J.t(RESEARCH_ON) or not J.t(L_GameData.S)) or not J.gt(n, 0.0)):
 		return 0.0
 		pass
-	J.sk(L_GameData.S, "rp", J.add(J.bor(J.g(L_GameData.S, "rp"), 0.0), n_))
-	L_GamePlayer.tally("rpGot", n_)
-	return n_
+	J.sk(L_GameData.S, "rp", J.add(J.bor(J.g(L_GameData.S, "rp"), 0.0), n))
+	L_GamePlayer.tally("rpGot", n)
+	return n
 
 static func rsWhy(id = null):
 	var N = J.gi(RS_NODE, id)
@@ -179,8 +179,8 @@ static func rsShatter(m = null):
 static func rsStrikeMana():
 	return (1.0 if J.t(rsHas("manalines")) else 0.0)
 
-static func rsCorr(n_ = null):
-	return ((J.n(n_) * 0.8) if (J.gt(n_, 0.0) and J.t(rsHas("corr"))) else n_)
+static func rsCorr(n = null):
+	return ((J.n(n) * 0.8) if (J.gt(n, 0.0) and J.t(rsHas("corr"))) else n)
 
 static func rsSiph():
 	return (1.1 if J.t(rsHas("weights")) else 1.0)

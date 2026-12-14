@@ -81,17 +81,17 @@ static func curseRoom(r = null):
 		pass
 
 static func armyTrait():
-	var n_ = {}
+	var n = {}
 	for m in J.iter(J.g(L_GameData.S, "army")):
 		if not J.t(J.g(m, "thrall")):
 			for t in J.iter((J.g(m, "traits") if J.t(J.g(m, "traits")) else [])):
-				J.si(n_, t, J.add((J.gi(n_, t) if J.t(J.gi(n_, t)) else 0.0), 1.0))
+				J.si(n, t, J.add((J.gi(n, t) if J.t(J.gi(n, t)) else 0.0), 1.0))
 				pass
 			pass
 		pass
 	var b = null
-	for t_1 in J.iter(J.call_static("Object", "keys", [n_])):
-		if (not J.t(b) or J.gt(J.gi(n_, t_1), J.gi(n_, b))):
+	for t_1 in J.iter(J.call_static("Object", "keys", [n])):
+		if (not J.t(b) or J.gt(J.gi(n, t_1), J.gi(n, b))):
 			b = t_1
 			pass
 		pass

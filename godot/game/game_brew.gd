@@ -118,8 +118,8 @@ static func spareHearts():
 	var _f3 = func(k_1 = null):
 		return [k_1, (J.n(J.gi(J.g(L_GameData.S, "trophies"), k_1)) - J.n(L_GamePhasesTown.heartsKept(k_1)))]
 	var _f4 = func(_p0 = null):
-		var n_ = J.gi(_p0, 1.0)
-		return J.gt(n_, 0.0)
+		var n = J.gi(_p0, 1.0)
+		return J.gt(n, 0.0)
 	var _f5 = func(a = null, b = null):
 		return (J.n(J.g(J.gi(L_GameSkillsMarket.TROPHY, J.gi(a, 0.0)), "value")) - J.n(J.g(J.gi(L_GameSkillsMarket.TROPHY, J.gi(b, 0.0)), "value")))
 	return J.mc_sort(J.mc_filter(J.mc_map(J.mc_filter(J.call_static("Object", "keys", [(J.g(L_GameData.S, "trophies") if J.t(J.g(L_GameData.S, "trophies")) else {})]), _f1), _f3), _f4), _f5)
@@ -162,8 +162,8 @@ static func brewCan(id = null):
 			pass
 	if J.t(J.g(B, "hearts")):
 		var _f1 = func(a = null, _p1 = null):
-			var n_ = J.gi(_p1, 1.0)
-			return J.add(a, n_)
+			var n = J.gi(_p1, 1.0)
+			return J.add(a, n)
 		return J.ge(J.mc_reduce(spareHearts(), _f1, 0.0), J.g(B, "hearts"))
 		pass
 	var P_ = L_GamePantheon.granary(B)
@@ -189,15 +189,15 @@ static func brewIt(id = null):
 			pass
 		pass
 	var PT = (null if J.t(J.g(B, "hearts")) else L_GamePantheon.granary(B))
-	var _f3 = func(a = null, n_ = null):
-		return J.add(a, n_)
+	var _f3 = func(a = null, n = null):
+		return J.add(a, n)
 	L_GamePantheon.faithUsed((J.g(B, "hearts") if J.t(J.g(B, "hearts")) else J.mc_reduce(J.call_static("Object", "values", [PT]), _f3, 0.0)))
 	if J.t(J.g(B, "hearts")):
 		var need_ = J.g(B, "hearts")
 		for _it4 in J.iter(spareHearts()):
 			var k = J.gi(_it4, 0.0)
-			var n__1 = J.gi(_it4, 1.0)
-			var t = J.m_min_v([n__1, need_])
+			var n_1 = J.gi(_it4, 1.0)
+			var t = J.m_min_v([n_1, need_])
 			var _o5 = J.g(L_GameData.S, "trophies")
 			var _k6 = k
 			var _t7 = (J.n(J.gi(_o5, _k6)) - J.n(t))
@@ -230,18 +230,18 @@ static func brewIt(id = null):
 				pass
 			pass
 		pass
-	var n__2 = (2.0 if J.t(L_GameTown2.brewTwice()) else 1.0)
+	var n_2 = (2.0 if J.t(L_GameTown2.brewTwice()) else 1.0)
 	if (J.t(L_GameWx.wxK("brew", "dose")) and (not J.eq(J.g(L_GameData.S, "wxb"), weekOf(J.g(L_GameData.S, "day"))))):
 		J.sk(L_GameData.S, "wxb", weekOf(J.g(L_GameData.S, "day")))
-		n__2 = J.n(n__2) + 1.0
+		n_2 = J.n(n_2) + 1.0
 		L_GamePlayer.tally("wxBrew")
 		pass
 	if J.t(J.g(B, "belt")):
-		J.si(J.g(L_GameData.S, "belt"), J.g(B, "belt"), J.m_min_v([beltMax(), J.add((J.gi(J.g(L_GameData.S, "belt"), J.g(B, "belt")) if J.t(J.gi(J.g(L_GameData.S, "belt"), J.g(B, "belt"))) else 0.0), n__2)]))
+		J.si(J.g(L_GameData.S, "belt"), J.g(B, "belt"), J.m_min_v([beltMax(), J.add((J.gi(J.g(L_GameData.S, "belt"), J.g(B, "belt")) if J.t(J.gi(J.g(L_GameData.S, "belt"), J.g(B, "belt"))) else 0.0), n_2)]))
 		pass
 	else:
 		J.sk(L_GameData.S, "stash", (J.g(L_GameData.S, "stash") if J.t(J.g(L_GameData.S, "stash")) else {}))
-		J.si(J.g(L_GameData.S, "stash"), id, J.m_min_v([BREW_STASH, J.add(stashN(id), n__2)]))
+		J.si(J.g(L_GameData.S, "stash"), id, J.m_min_v([BREW_STASH, J.add(stashN(id), n_2)]))
 		pass
 	L_GamePlayer.tally("brewed")
 	L_GamePlayer.tally("brewG", brewGold(id))
@@ -495,8 +495,8 @@ static func makeComm():
 			return J.mc_some(J.g(J.gi(L_GameData.DUNGEONS, g), "mobs"), _f5)
 		var _t6 = J.mc_filter(roles, _f4)
 		var role = L_GameData.pick((_t6 if J.t(_t6) else roles))
-		var n_ = (4.0 + J.m_floor((J.m_random() * 5.0)))
-		J.mc_push(list, {"k": "tro", "role": role, "g": g, "n": n_})
+		var n = (4.0 + J.m_floor((J.m_random() * 5.0)))
+		J.mc_push(list, {"k": "tro", "role": role, "g": g, "n": n})
 		pass
 	J.sk(L_GameData.S, "comm", {"week": weekOf(J.g(L_GameData.S, "day")), "list": list})
 
@@ -795,9 +795,9 @@ static func brewFix(g = null):
 	var st = {}
 	if (J.t(J.g(g, "stash")) and J.eq(J.typeof_(J.g(g, "stash")), "object")):
 		for k in J.keys(J.g(g, "stash")):
-			var n_ = J.m_floor((J.n(J.gi(J.g(g, "stash"), k)) if J.t(J.n(J.gi(J.g(g, "stash"), k))) else 0.0))
-			if ((J.t(J.gi(BREWS, k)) and not J.t(J.g(J.gi(BREWS, k), "belt"))) and J.gt(n_, 0.0)):
-				J.si(st, k, J.m_min_v([BREW_STASH, n_]))
+			var n = J.m_floor((J.n(J.gi(J.g(g, "stash"), k)) if J.t(J.n(J.gi(J.g(g, "stash"), k))) else 0.0))
+			if ((J.t(J.gi(BREWS, k)) and not J.t(J.g(J.gi(BREWS, k), "belt"))) and J.gt(n, 0.0)):
+				J.si(st, k, J.m_min_v([BREW_STASH, n]))
 				pass
 			pass
 		pass

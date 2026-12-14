@@ -37,9 +37,9 @@ static func _top():
 		for _it2 in J.iter(VALLEY_ROADS):
 			var p = J.gi(_it2, 0.0)
 			var q = J.gi(_it2, 1.0)
-			var n_ = J.gi(_it2, 2.0)
-			J.mc_push(J.gi(a, p), [q, n_])
-			J.mc_push(J.gi(a, q), [p, n_])
+			var n = J.gi(_it2, 2.0)
+			J.mc_push(J.gi(a, p), [q, n])
+			J.mc_push(J.gi(a, q), [p, n])
 			pass
 		return a
 	VALLEY_ADJ = J.fcall(_f1, [])
@@ -70,17 +70,17 @@ static func _top():
 	J.sk(L_GameSkillsMarket.TIP_META, "valley", ["sys", "valley"])
 
 static func nodeName(id = null):
-	var n_ = J.gi(VALLEY_NODES, id)
+	var n = J.gi(VALLEY_NODES, id)
 	var _t4 = null
-	if not J.t(n_):
+	if not J.t(n):
 		_t4 = ""
 	else:
 		var _t6 = null
-		if J.eq(J.g(n_, "k"), "gate"):
-			var _t7 = J.g((J.gi(L_GameData.DUNGEONS, J.g(n_, "g")) if J.t(J.gi(L_GameData.DUNGEONS, J.g(n_, "g"))) else {}), "name")
+		if J.eq(J.g(n, "k"), "gate"):
+			var _t7 = J.g((J.gi(L_GameData.DUNGEONS, J.g(n, "g")) if J.t(J.gi(L_GameData.DUNGEONS, J.g(n, "g"))) else {}), "name")
 			_t6 = (_t7 if J.t(_t7) else "")
 		else:
-			_t6 = J.g(n_, "name")
+			_t6 = J.g(n, "name")
 		_t4 = _t6
 	return _t4
 
@@ -128,9 +128,9 @@ static func mapPath(a = null, b = null):
 		J.mc_add(done, u)
 		for _it2 in J.iter(J.gi(VALLEY_ADJ, u)):
 			var v = J.gi(_it2, 0.0)
-			var n_ = J.gi(_it2, 1.0)
-			if ((J.gi(d, v) == null) or J.lt(J.add(J.gi(d, u), n_), J.gi(d, v))):
-				J.si(d, v, J.add(J.gi(d, u), n_))
+			var n = J.gi(_it2, 1.0)
+			if ((J.gi(d, v) == null) or J.lt(J.add(J.gi(d, u), n), J.gi(d, v))):
+				J.si(d, v, J.add(J.gi(d, u), n))
 				J.si(from, v, u)
 				pass
 			pass
@@ -147,17 +147,17 @@ static func roadIx(a = null, b = null):
 	return J.mc_findIndex(VALLEY_ROADS, _f1)
 
 static func mapSeen(id = null):
-	var n_ = J.gi(VALLEY_NODES, id)
-	if not J.t(n_):
+	var n = J.gi(VALLEY_NODES, id)
+	if not J.t(n):
 		return false
 		pass
-	if ((J.mc_includes(MAP_START, id) or J.eq(J.g(n_, "k"), "village")) or ((J.t(J.g(L_GameData.S, "map")) and J.t(J.g(J.g(L_GameData.S, "map"), "seen"))) and J.t(J.gi(J.g(J.g(L_GameData.S, "map"), "seen"), id)))):
+	if ((J.mc_includes(MAP_START, id) or J.eq(J.g(n, "k"), "village")) or ((J.t(J.g(L_GameData.S, "map")) and J.t(J.g(J.g(L_GameData.S, "map"), "seen"))) and J.t(J.gi(J.g(J.g(L_GameData.S, "map"), "seen"), id)))):
 		return true
 		pass
-	if (J.eq(J.g(n_, "k"), "gate") and not J.t(L_GameAbbey.gateLocked(J.g(n_, "g")))):
+	if (J.eq(J.g(n, "k"), "gate") and not J.t(L_GameAbbey.gateLocked(J.g(n, "g")))):
 		return true
 		pass
-	if (J.eq(J.g(n_, "k"), "tower") and J.t(L_GamePhasesTown.towerOpen())):
+	if (J.eq(J.g(n, "k"), "tower") and J.t(L_GamePhasesTown.towerOpen())):
 		return true
 		pass
 	var _t1 = (J.g(J.g(L_GameData.S, "ti"), "clr") if J.t(J.g(L_GameData.S, "ti")) else J.g(L_GameData.S, "ti"))
@@ -277,20 +277,20 @@ static func siteRest(id = null):
 	return J.m_max_v([0.0, (J.n((_t2 if J.t(_t2) else 0.0)) - J.n(J.g(L_GameData.S, "day")))])
 
 static func siteReady(id = null):
-	var n_ = J.gi(VALLEY_NODES, id)
-	if not J.t(n_):
+	var n = J.gi(VALLEY_NODES, id)
+	if not J.t(n):
 		return false
 		pass
-	if (J.eq(J.g(n_, "k"), "ford") and J.t(L_GameWx.wxFord())):
+	if (J.eq(J.g(n, "k"), "ford") and J.t(L_GameWx.wxFord())):
 		return false
 		pass
-	if J.eq(J.g(n_, "k"), "grave"):
+	if J.eq(J.g(n, "k"), "grave"):
 		return J.eq(siteRest(id), 0.0)
 		pass
-	if J.eq(J.g(n_, "k"), "field"):
+	if J.eq(J.g(n, "k"), "field"):
 		return (not not (((J.t(J.g(L_GameData.S, "map")) and J.t(J.g(J.g(L_GameData.S, "map"), "sites"))) and J.t(J.gi(J.g(J.g(L_GameData.S, "map"), "sites"), id))) and J.t(J.g(J.gi(J.g(J.g(L_GameData.S, "map"), "sites"), id), "fresh"))))
 		pass
-	return (J.eq(siteRest(id), 0.0) if J.t(J.gi(L_GameRoads.SITE_REST, J.g(n_, "k"))) else false)
+	return (J.eq(siteRest(id), 0.0) if J.t(J.gi(L_GameRoads.SITE_REST, J.g(n, "k"))) else false)
 
 static func nearGate(id = null):
 	var best = 0.0
@@ -316,9 +316,9 @@ static func siteLvl(g = null):
 	return J.m_max_v([1.0, J.m_min_v([J.g(J.g(L_GameData.S, "player"), "lvl"), L_GameData.tierRec(g, 0.0)])])
 
 static func siteBodies(id = null):
-	var n_ = J.gi(VALLEY_NODES, id)
+	var n = J.gi(VALLEY_NODES, id)
 	var out = []
-	if J.eq(J.g(n_, "k"), "grave"):
+	if J.eq(J.g(n, "k"), "grave"):
 		var g = nearGate(id)
 		var N = (J.n(J.add(J.gi(MAP_GY_N, 0.0), J.m_floor((J.m_random() * ((J.n(J.gi(MAP_GY_N, 1.0)) - J.n(J.gi(MAP_GY_N, 0.0))) + 1.0))))) * J.n(L_GameVillages.vilGyK(id)))
 		var i = 0.0
@@ -334,7 +334,7 @@ static func siteBodies(id = null):
 			J.mc_push(out, {"name": J.gi(m, 0.0), "base": J.gi(m, 0.0), "role": J.gi(m, 1.0), "rankI": g, "lvl": siteLvl(g), "hf": (J.gi(m, 2.0) if J.t(J.gi(m, 2.0)) else 1.0), "af": (J.gi(m, 3.0) if J.t(J.gi(m, 3.0)) else 1.0), "boss": false, "elite": false, "old": 1.0})
 			pass
 		pass
-	if J.eq(J.g(n_, "k"), "field"):
+	if J.eq(J.g(n, "k"), "field"):
 		var own = L_GameSpokes.spkFieldBodies(id)
 		if J.t(own):
 			return own
@@ -359,14 +359,14 @@ static func siteBodies(id = null):
 	return out
 
 static func siteVisit(id = null):
-	var n_ = J.gi(VALLEY_NODES, id)
-	if ((((not J.t(n_) or (not J.eq(J.g(L_GameData.S, "mode"), "town"))) or not J.mc_includes(["grave", "field"], J.g(n_, "k"))) or not J.t(siteReady(id))) or not J.t(mapGo(id, 1.0))):
+	var n = J.gi(VALLEY_NODES, id)
+	if ((((not J.t(n) or (not J.eq(J.g(L_GameData.S, "mode"), "town"))) or not J.mc_includes(["grave", "field"], J.g(n, "k"))) or not J.t(siteReady(id))) or not J.t(mapGo(id, 1.0))):
 		return null
 		pass
 	var M = mapSt()
 	var b = siteBodies(id)
 	var st = siteState(id)
-	if J.eq(J.g(n_, "k"), "grave"):
+	if J.eq(J.g(n, "k"), "grave"):
 		J.sk(st, "rest", J.add(J.g(L_GameData.S, "day"), MAP_GY_REST))
 		pass
 	else:
@@ -376,12 +376,12 @@ static func siteVisit(id = null):
 		return {"c": c, "s": id}
 	J.sk(M, "bodies", J.mc_slice(J.mc_concat((J.g(M, "bodies") if J.t(J.g(M, "bodies")) else []), J.mc_map(b, _f1)), (-J.n(MAP_BODIES))))
 	J.sk(M, "dug", J.add((J.g(M, "dug") if J.t(J.g(M, "dug")) else 0.0), J.length_(b)))
-	L_GamePlayer.tally(("mapDug" if J.eq(J.g(n_, "k"), "grave") else "mapField"), J.length_(b))
+	L_GamePlayer.tally(("mapDug" if J.eq(J.g(n, "k"), "grave") else "mapField"), J.length_(b))
 	L_GamePlayer.tally("mapSites")
-	if J.eq(J.g(n_, "k"), "grave"):
+	if J.eq(J.g(n, "k"), "grave"):
 		L_GamePantheon.deedAt("map", "dig")
 		pass
-	L_GamePlayer.notify(((((((("You dig at " + J.s(J.g(n_, "name"))) + ": ") if J.eq(J.g(n_, "k"), "grave") else (("You walk " + J.s(J.g(n_, "name"))) + ": ")) + J.s(J.length_(b))) + " bod") + ("ies" if (J.length_(b) > 1.0) else "y")) + " to raise before dawn."), "ok")
+	L_GamePlayer.notify(((((((("You dig at " + J.s(J.g(n, "name"))) + ": ") if J.eq(J.g(n, "k"), "grave") else (("You walk " + J.s(J.g(n, "name"))) + ": ")) + J.s(J.length_(b))) + " bod") + ("ies" if (J.length_(b) > 1.0) else "y")) + " to raise before dawn."), "ok")
 	return b
 
 static func siteRaise(i = null):

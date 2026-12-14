@@ -284,8 +284,8 @@ static func _top():
 	DOT_TYPE = {"poison": "rot", "blight": "rot", "burn": "fire", "bleed": "phys"}
 	S = null
 
-static func isArmed(n_ = null):
-	return J.mc_has(ARMED, n_)
+static func isArmed(n = null):
+	return J.mc_has(ARMED, n)
 
 static func secretChance(di = null):
 	return (J.n(J.add(J.add(SECRET_CHANCE, (J.n(SECRET_HEAT) * J.n(L_GameGateRules.runHeat()))), (J.n(SECRET_PITY) * J.n(((J.gi(J.g(S, "sbPity"), di) if J.t(J.g(S, "sbPity")) else J.g(S, "sbPity")) if J.t((J.gi(J.g(S, "sbPity"), di) if J.t(J.g(S, "sbPity")) else J.g(S, "sbPity"))) else 0.0))))) * J.n(L_GameAsc.ascSecret()))
@@ -304,9 +304,9 @@ static func secretRoll(di = null):
 		pass
 	return hit_
 
-static func secretOf(n_ = null):
+static func secretOf(n = null):
 	var _f1 = func(x = null):
-		return J.eq(J.g(x, "name"), n_)
+		return J.eq(J.g(x, "name"), n)
 	return J.mc_findIndex(SECRET, _f1)
 
 static func secretHinted(i = null):
@@ -499,12 +499,12 @@ static func bossKind(name = null):
 		var _f2 = func(B = null):
 			return J.mc_add(BOSS_KINDS, J.g(B, "name"))
 		J.mc_forEach(SECRET, _f2)
-		var _f3 = func(n_ = null):
-			return J.mc_add(BOSS_KINDS, n_)
+		var _f3 = func(n = null):
+			return J.mc_add(BOSS_KINDS, n)
 		J.mc_forEach(TW_BOSS, _f3)
 		J.mc_add(BOSS_KINDS, L_GamePhasesTown.SIEGE_BOSS)
-		var _f4 = func(n__1 = null):
-			return J.mc_add(BOSS_KINDS, n__1)
+		var _f4 = func(n_1 = null):
+			return J.mc_add(BOSS_KINDS, n_1)
 		J.mc_forEach(L_GameSiege2.SIEGE_BOSSES, _f4)
 		J.mc_add(BOSS_KINDS, "Rival Necromancer")
 		pass
@@ -615,18 +615,18 @@ static func baseStat(it = null, d = null, k = null):
 
 static func itStat(it = null, k = null):
 	var d = J.gi(ITEM, J.g(it, "id"))
-	var n_ = baseStat(it, d, k)
+	var n = baseStat(it, d, k)
 	if J.t(J.g(it, "ro")):
 		for r in J.iter(J.g(it, "ro")):
 			if J.eq(J.gi(r, 0.0), k):
-				n_ = J.add(n_, J.gi(r, 1.0))
+				n = J.add(n, J.gi(r, 1.0))
 				pass
 			pass
 		pass
 	if J.t(J.g(it, "so")):
-		n_ = J.add(n_, L_GameSpirit.soStat(it, k))
+		n = J.add(n, L_GameSpirit.soStat(it, k))
 		pass
-	return n_
+	return n
 
 static func itStats(it = null):
 	var d = J.gi(ITEM, J.g(it, "id"))
@@ -650,16 +650,16 @@ static func itStats(it = null):
 	return o
 
 static func G(k = null):
-	var n_ = 0.0
+	var n = 0.0
 	if (J.t(S) and J.t(J.g(S, "equip"))):
 		for sl in J.keys(J.g(S, "equip")):
 			var it = J.gi(J.g(S, "equip"), sl)
 			if (J.t(it) and J.t(J.gi(ITEM, J.g(it, "id")))):
-				n_ = J.add(n_, itStat(it, k))
+				n = J.add(n, itStat(it, k))
 				pass
 			pass
 		pass
-	return J.add(n_, L_GameFaithStory.xb(k))
+	return J.add(n, L_GameFaithStory.xb(k))
 
 static func A(k = null):
 	return J.add(J.gi(J.g(J.g(S, "player"), "stats"), k), G(k))
@@ -813,7 +813,7 @@ static func spawnFloor():
 			pass
 		pass
 	else:
-		var n_ = (3.0 if J.lt(f, 30.0) else ((3.0 + (1.0 if (J.m_random() < 0.5) else 0.0)) if J.lt(f, 70.0) else 4.0))
+		var n = (3.0 if J.lt(f, 30.0) else ((3.0 + (1.0 if (J.m_random() < 0.5) else 0.0)) if J.lt(f, 70.0) else 4.0))
 		var i_1 = 0.0
 		var _first2 = true
 		while true:
@@ -821,7 +821,7 @@ static func spawnFloor():
 				i_1 = J.n(i_1) + 1.0
 				pass
 			_first2 = false
-			if not (J.lt(i_1, n_)):
+			if not (J.lt(i_1, n)):
 				break
 			spawnTowerOne(list, f, 0.0)
 			pass
@@ -1005,9 +1005,9 @@ static func ngpReward():
 	return (((1.0 + (J.n(NGP_REWARD) * J.n(((J.g(S, "ngp") if J.t(S) else S) if J.t((J.g(S, "ngp") if J.t(S) else S)) else 0.0)))) * J.n(L_GameProgression.pactReward())) * J.n(L_GameAsc.ascReward()))
 
 static func foeScale(list = null, a = null):
-	var n_ = ngpFoe()
-	var ch = (J.n(n_) * J.n(L_GameModes.custK("foeHp")))
-	var ca = ((J.n(a) * J.n(n_)) * J.n(L_GameModes.custK("foeAtk")))
+	var n = ngpFoe()
+	var ch = (J.n(n) * J.n(L_GameModes.custK("foeHp")))
+	var ca = ((J.n(a) * J.n(n)) * J.n(L_GameModes.custK("foeAtk")))
 	for e in J.iter(list):
 		if (not J.eq(ch, 1.0)):
 			var _t1 = J.m_max_v([1.0, J.m_round((J.n(J.g(e, "maxHp")) * J.n(ch)))])
@@ -1026,9 +1026,9 @@ static func foeArmor():
 	var a = (J.g(TW, "armor") if J.t(J.g(J.g(S, "run"), "tw")) else (J.n(J.gi(J.g(DIFF, "armor"), (L_GameRivalTrials.TRIAL_GATE if J.t(J.g(J.g(S, "run"), "trial")) else J.g(J.g(S, "run"), "di")))) * J.n((L_GamePhasesTown.siegeArmorK() if J.t(J.g(J.g(S, "run"), "siege")) else 1.0))))
 	return L_GameRift.sigArmor(((1.0 - J.div((1.0 - J.n(a)), J.n(L_GameGateRules.IRON_ARMOR))) if J.eq(L_GameGateRules.omen(), "ironrain") else a))
 
-static func riftRes(n_ = null):
-	var w = J.gi(DT_IDS, J.mod(((J.n(n_) * 7.0) + 2.0), 5.0))
-	var r = J.gi(DT_IDS, J.mod((((J.n(n_) * 3.0) + J.shr(n_, 2.0)) + 4.0), 5.0))
+static func riftRes(n = null):
+	var w = J.gi(DT_IDS, J.mod(((J.n(n) * 7.0) + 2.0), 5.0))
+	var r = J.gi(DT_IDS, J.mod((((J.n(n) * 3.0) + J.shr(n, 2.0)) + 4.0), 5.0))
 	var o = {}
 	J.si(o, w, (-0.25))
 	if (not J.eq(r, w)):

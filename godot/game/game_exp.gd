@@ -104,8 +104,8 @@ static func expEvent(x = null):
 	return {"k": k, "won": won, "m": ("Another keeper's squad on the same road. " + ("Your dead drove them off and took their share: spoils +50% tonight." if J.t(won) else "They slipped away."))}
 
 static func expNights(k = null, add = null):
-	var _f1 = func(n_ = null):
-		return J.add(n_, (L_GameProgression.pactWatch() if (add == null) else add))
+	var _f1 = func(n = null):
+		return J.add(n, (L_GameProgression.pactWatch() if (add == null) else add))
 	return J.mc_map(([1.0, 2.0] if (J.eq(k, "gate") or J.eq(k, "curse")) else ([2.0] if (J.eq(k, "band") or J.eq(k, "cache")) else ([L_GameCuts.CUT_ABBEY_NIGHTS] if J.eq(k, "abbey") else [1.0]))), _f1)
 
 static func tDi(t = null):
@@ -230,12 +230,12 @@ static func expSpoils(x = null, k = null):
 	var g0 = (((((((15.0 + (J.n(J.g(J.g(L_GameData.S, "player"), "lvl")) * 4.0)) * J.n(J.add(1.0, di))) * J.n(L_GameSkillsMarket.RAID_GOLD)) * J.n(L_GameData.ngpReward())) * J.n(L_GameBrew.bannerGold(x))) * J.n(L_GameTown2.warGold())) * J.n(L_GameMarks.mkHaul()))
 	var sp = {"g": 0.0, "items": [], "tro": {}, "dust": 0.0}
 	var tro = [null]
-	var _f1 = func(key = null, n_ = null):
+	var _f1 = func(key = null, n = null):
 		if J.t(J.gi(L_GameSkillsMarket.TROPHY, key)):
-			J.si(J.g(sp, "tro"), key, J.add((J.gi(J.g(sp, "tro"), key) if J.t(J.gi(J.g(sp, "tro"), key)) else 0.0), n_))
+			J.si(J.g(sp, "tro"), key, J.add((J.gi(J.g(sp, "tro"), key) if J.t(J.gi(J.g(sp, "tro"), key)) else 0.0), n))
 			pass
 	tro[0] = _f1
-	var _f2 = func(n__1 = null):
+	var _f2 = func(n_1 = null):
 		var i = 0.0
 		var _first3 = true
 		while true:
@@ -243,7 +243,7 @@ static func expSpoils(x = null, k = null):
 				i = J.n(i) + 1.0
 				pass
 			_first3 = false
-			if not (J.lt(i, n__1)):
+			if not (J.lt(i, n_1)):
 				break
 			if (J.eq(i, 2.0) and J.ge(J.m_random(), L_GameSkillsMarket.RAID_ITEM3)):
 				break
@@ -330,9 +330,9 @@ static func spAdd(a = null, b = null, half = null):
 	J.sk(a, "items", J.mc_concat((J.g(a, "items") if J.t(J.g(a, "items")) else []), (J.mc_filter(J.g(b, "items"), _f2) if J.t(half) else J.g(b, "items"))))
 	J.sk(a, "tro", (J.g(a, "tro") if J.t(J.g(a, "tro")) else {}))
 	for k in J.keys(J.g(b, "tro")):
-		var n_ = J.fcall(h, [J.gi(J.g(b, "tro"), k)])
-		if J.t(n_):
-			J.si(J.g(a, "tro"), k, J.add((J.gi(J.g(a, "tro"), k) if J.t(J.gi(J.g(a, "tro"), k)) else 0.0), n_))
+		var n = J.fcall(h, [J.gi(J.g(b, "tro"), k)])
+		if J.t(n):
+			J.si(J.g(a, "tro"), k, J.add((J.gi(J.g(a, "tro"), k) if J.t(J.gi(J.g(a, "tro"), k)) else 0.0), n))
 			pass
 		pass
 	return a
@@ -690,23 +690,23 @@ static func rally(k = null):
 		J.fcall(L_GameRuns.log_, [(((("Rally: " + J.s(J.g(c, "nick"))) + " roars, and your dead strike ") + J.s(J.m_round(((J.n(rallyK(true)) - 1.0) * 100.0)))) + "% harder this turn."), "ok"])
 		pass
 	else:
-		var n_ = 0.0
+		var n = 0.0
 		for m in J.iter(J.g(L_GameData.S, "army")):
 			if J.gt(J.g(m, "hp"), 0.0):
 				var st = J.call_static("Object", "keys", [(J.g(m, "st") if J.t(J.g(m, "st")) else {})])
 				var dt = J.call_static("Object", "keys", [(J.g(m, "dots") if J.t(J.g(m, "dots")) else {})])
 				if J.t(J.length_(st)):
 					J.del(J.g(m, "st"), J.gi(st, 0.0))
-					n_ = J.n(n_) + 1.0
+					n = J.n(n) + 1.0
 					pass
 				else:
 					if J.t(J.length_(dt)):
 						J.del(J.g(m, "dots"), J.gi(dt, 0.0))
-						n_ = J.n(n_) + 1.0
+						n = J.n(n) + 1.0
 						pass
 				pass
 			pass
-		J.fcall(L_GameRuns.log_, [(((((("Rally: " + J.s(J.g(c, "nick"))) + " steadies the line. ") + J.s(n_)) + " minion") + (" sheds" if J.eq(n_, 1.0) else "s shed")) + " a condition."), "ok"])
+		J.fcall(L_GameRuns.log_, [(((((("Rally: " + J.s(J.g(c, "nick"))) + " steadies the line. ") + J.s(n)) + " minion") + (" sheds" if J.eq(n, 1.0) else "s shed")) + " a condition."), "ok"])
 		pass
 	J.fcall(L_Scenes.sfx, ["skill"])
 	return true

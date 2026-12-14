@@ -200,17 +200,17 @@ static func unlockSigil():
 	L_GameDeep.dpSigils()
 	return J.gi(SIGIL_IDS, (J.n(sigOpenN()) - 1.0))
 
-static func gainShards(n_ = null, why = null):
-	if not J.gt(n_, 0.0):
+static func gainShards(n = null, why = null):
+	if not J.gt(n, 0.0):
 		return 0.0
 		pass
 	J.sk(L_GameData.S, "rift", (J.g(L_GameData.S, "rift") if J.t(J.g(L_GameData.S, "rift")) else {"best": 0.0}))
-	J.sk(J.g(L_GameData.S, "rift"), "shards", J.add(riftShards(), n_))
-	L_GamePlayer.tally("shards", n_)
+	J.sk(J.g(L_GameData.S, "rift"), "shards", J.add(riftShards(), n))
+	L_GamePlayer.tally("shards", n)
 	if (J.t(J.g(L_GameData.S, "run")) and J.t(J.g(J.g(L_GameData.S, "run"), "events"))):
-		J.mc_push(J.g(J.g(L_GameData.S, "run"), "events"), {"m": (((((("+" + J.s(n_)) + " Rift Shard") + ("s" if J.gt(n_, 1.0) else "")) + " (") + J.s(why)) + ")."), "c": "ok"})
+		J.mc_push(J.g(J.g(L_GameData.S, "run"), "events"), {"m": (((((("+" + J.s(n)) + " Rift Shard") + ("s" if J.gt(n, 1.0) else "")) + " (") + J.s(why)) + ")."), "c": "ok"})
 		pass
-	return n_
+	return n
 
 static func sigDive(r = null):
 	sigApply(r, sigPicked())
@@ -277,14 +277,14 @@ static func sigNamed(list = null):
 			pass
 		pass
 
-static func guardIx(n_ = null):
-	return J.mod((J.m_floor(J.div(J.n(n_), J.n(GUARD_EVERY))) - 1.0), J.length_(GUARDIANS))
+static func guardIx(n = null):
+	return J.mod((J.m_floor(J.div(J.n(n), J.n(GUARD_EVERY))) - 1.0), J.length_(GUARDIANS))
 
-static func guardAt(n_ = null):
-	return (J.gi(GUARDIANS, guardIx(n_)) if (J.gt(n_, 0.0) and J.eq(J.mod(n_, GUARD_EVERY), 0.0)) else null)
+static func guardAt(n = null):
+	return (J.gi(GUARDIANS, guardIx(n)) if (J.gt(n, 0.0) and J.eq(J.mod(n, GUARD_EVERY), 0.0)) else null)
 
-static func makeGuardian(di = null, lvl = null, n_ = null):
-	var G_ = guardAt(n_)
+static func makeGuardian(di = null, lvl = null, n = null):
+	var G_ = guardAt(n)
 	var e = L_GameRuns.makeEnemy(di, lvl, true)
 	var _t1 = J.g(G_, "name")
 	J.sk(e, "base", _t1)
@@ -413,7 +413,7 @@ static func guardMove(e = null, mv = null):
 											if J.eq(mv, "count"):
 												J.sk(r, "cnt", (J.g(r, "cnt") if J.t(J.g(r, "cnt")) else {}))
 												var pool = J.mc_slice(liveM)
-												var n_ = (2.0 if J.eq(J.g(e, "twist"), "counttwo") else 1.0)
+												var n = (2.0 if J.eq(J.g(e, "twist"), "counttwo") else 1.0)
 												var i = 0.0
 												var _first10 = true
 												while true:
@@ -421,7 +421,7 @@ static func guardMove(e = null, mv = null):
 														i = J.n(i) + 1.0
 														pass
 													_first10 = false
-													if not ((J.lt(i, n_) and J.t(J.length_(pool)))):
+													if not ((J.lt(i, n) and J.t(J.length_(pool)))):
 														break
 													var m_4 = J.gi(J.mc_splice(pool, J.m_floor((J.m_random() * J.length_(pool))), 1.0), 0.0)
 													var _t11 = J.add((J.gi(J.g(r, "cnt"), J.g(m_4, "uid")) if J.t(J.gi(J.g(r, "cnt"), J.g(m_4, "uid"))) else 0.0), 1.0)
@@ -441,8 +441,8 @@ static func guardMove(e = null, mv = null):
 												if J.eq(mv, "tally"):
 													var _f12 = func(a_2 = null, b_1 = null):
 														return J.add(a_2, b_1)
-													var n__1 = J.mc_reduce(J.call_static("Object", "values", [(J.g(r, "cnt") if J.t(J.g(r, "cnt")) else {})]), _f12, 0.0)
-													var h_2 = J.m_round(((J.n(J.g(e, "maxHp")) * J.n(GUARD_TALLY)) * J.m_max_v([1.0, n__1])))
+													var n_1 = J.mc_reduce(J.call_static("Object", "values", [(J.g(r, "cnt") if J.t(J.g(r, "cnt")) else {})]), _f12, 0.0)
+													var h_2 = J.m_round(((J.n(J.g(e, "maxHp")) * J.n(GUARD_TALLY)) * J.m_max_v([1.0, n_1])))
 													J.sk(e, "hp", J.m_min_v([J.g(e, "maxHp"), J.add(J.g(e, "hp"), h_2)]))
 													J.fcall(L_GameRuns.log_, [(((J.s(J.g(e, "name")) + " tallies its counts and mends ") + J.s(h_2)) + "."), "bad"])
 													pass
@@ -475,18 +475,18 @@ static func guardFold(u = null):
 	return ((not J.t(J.g(u, "wall"))) if J.t(_t2) else _t2)
 
 static func riftShardsPay(r = null):
-	var n_ = J.g(r, "rift")
-	var G_ = guardAt(n_)
+	var n = J.g(r, "rift")
+	var G_ = guardAt(n)
 	var s = 0.0
 	if J.t(G_):
-		s = J.add(s, (1.0 + J.m_floor(J.div(J.n(n_), 10.0))))
+		s = J.add(s, (1.0 + J.m_floor(J.div(J.n(n), 10.0))))
 		L_GamePlayer.tally("guardians")
-		L_GamePlayer.tally(("gd_" + J.s(guardIx(n_))))
+		L_GamePlayer.tally(("gd_" + J.s(guardIx(n))))
 		J.sk(J.g(L_GameData.S, "rift"), "gk", (J.g(J.g(L_GameData.S, "rift"), "gk") if J.t(J.g(J.g(L_GameData.S, "rift"), "gk")) else {}))
-		var band = J.m_floor(J.div(J.n(n_), 30.0))
-		if not J.ge(J.gi(J.g(J.g(L_GameData.S, "rift"), "gk"), guardIx(n_)), J.add(band, 1.0)):
+		var band = J.m_floor(J.div(J.n(n), 30.0))
+		if not J.ge(J.gi(J.g(J.g(L_GameData.S, "rift"), "gk"), guardIx(n)), J.add(band, 1.0)):
 			var _o1 = J.g(J.g(L_GameData.S, "rift"), "gk")
-			var _k2 = guardIx(n_)
+			var _k2 = guardIx(n)
 			var _t3 = J.add(band, 1.0)
 			J.si(_o1, _k2, _t3)
 			L_GamePlayer.moment((J.s(J.g(G_, "name")) + " falls"), "gold")
@@ -495,7 +495,7 @@ static func riftShardsPay(r = null):
 	if (J.t(J.g(r, "sig")) and J.t(J.length_(J.g(r, "sig")))):
 		s = J.add(s, (J.n(SHARD_SIGIL) * J.length_(J.g(r, "sig"))))
 		pass
-	if ((J.t(J.g(r, "sig")) and J.ge(J.length_(J.g(r, "sig")), SIGIL_MAX)) and J.ge(n_, 20.0)):
+	if ((J.t(J.g(r, "sig")) and J.ge(J.length_(J.g(r, "sig")), SIGIL_MAX)) and J.ge(n, 20.0)):
 		L_GamePlayer.tally("sig3_20")
 		pass
 	return gainShards(s, ((J.s(J.g(G_, "name")) + (" and your sigils" if (J.t(J.g(r, "sig")) and J.t(J.length_(J.g(r, "sig")))) else "")) if J.t(G_) else "your sigils"))
@@ -507,18 +507,18 @@ static func riftFix(g = null):
 	var R = J.g(g, "rift")
 	var _f1 = func(v = null, d = null):
 		return (v if (J.eq(J.typeof_(v), "number") and J.is_finite_(v)) else d)
-	var n_ = _f1
-	J.sk(R, "best", J.m_max_v([0.0, J.m_floor(J.fcall(n_, [J.g(R, "best"), 0.0]))]))
+	var n = _f1
+	J.sk(R, "best", J.m_max_v([0.0, J.m_floor(J.fcall(n, [J.g(R, "best"), 0.0]))]))
 	for k in J.iter(J.call_static("Object", "keys", [R])):
 		if not J.mc_includes(["best", "shards", "xs", "sig", "gk", "wk", "fr", "hb"], k):
 			J.del(R, k)
 			pass
 		pass
 	if J.has_key(R, "shards"):
-		J.sk(R, "shards", J.m_max_v([0.0, J.m_floor(J.fcall(n_, [J.g(R, "shards"), 0.0]))]))
+		J.sk(R, "shards", J.m_max_v([0.0, J.m_floor(J.fcall(n, [J.g(R, "shards"), 0.0]))]))
 		pass
 	if J.has_key(R, "xs"):
-		J.sk(R, "xs", J.m_max_v([0.0, J.m_min_v([J.length_(SIGIL_IDS), J.m_floor(J.fcall(n_, [J.g(R, "xs"), 0.0]))])]))
+		J.sk(R, "xs", J.m_max_v([0.0, J.m_min_v([J.length_(SIGIL_IDS), J.m_floor(J.fcall(n, [J.g(R, "xs"), 0.0]))])]))
 		pass
 	if J.has_key(R, "sig"):
 		var _f2 = func(k_1 = null, i = null, a = null):
@@ -526,15 +526,15 @@ static func riftFix(g = null):
 		J.sk(R, "sig", (J.mc_slice(J.mc_filter(J.g(R, "sig"), _f2), 0.0, SIGIL_MAX) if J.call_static("Array", "isArray", [J.g(R, "sig")]) else []))
 		pass
 	if J.has_key(R, "fr"):
-		J.sk(R, "fr", J.m_max_v([0.0, J.m_min_v([J.length_(RIFT_FRAGS), J.m_floor(J.fcall(n_, [J.g(R, "fr"), 0.0]))])]))
+		J.sk(R, "fr", J.m_max_v([0.0, J.m_min_v([J.length_(RIFT_FRAGS), J.m_floor(J.fcall(n, [J.g(R, "fr"), 0.0]))])]))
 		pass
 	if J.has_key(R, "hb"):
-		J.sk(R, "hb", J.m_max_v([0.0, J.m_floor(J.fcall(n_, [J.g(R, "hb"), 0.0]))]))
+		J.sk(R, "hb", J.m_max_v([0.0, J.m_floor(J.fcall(n, [J.g(R, "hb"), 0.0]))]))
 		pass
 	if J.has_key(R, "wk"):
 		var W = J.g(R, "wk")
-		if ((J.t(W) and J.eq(J.typeof_(W), "object")) and J.ge(J.fcall(n_, [J.g(W, "w"), 0.0]), 1.0)):
-			J.sk(R, "wk", J.call_static("Object", "assign", [{"w": J.m_floor(J.g(W, "w")), "b": J.m_max_v([0.0, J.m_floor(J.fcall(n_, [J.g(W, "b"), 0.0]))]), "day": J.m_max_v([0.0, J.m_floor(J.fcall(n_, [J.g(W, "day"), 0.0]))]), "top": J.m_max_v([0.0, J.m_floor(J.fcall(n_, [J.g(W, "top"), 0.0]))])}, ({"x": 1.0} if J.t(J.g(W, "x")) else {})]))
+		if ((J.t(W) and J.eq(J.typeof_(W), "object")) and J.ge(J.fcall(n, [J.g(W, "w"), 0.0]), 1.0)):
+			J.sk(R, "wk", J.call_static("Object", "assign", [{"w": J.m_floor(J.g(W, "w")), "b": J.m_max_v([0.0, J.m_floor(J.fcall(n, [J.g(W, "b"), 0.0]))]), "day": J.m_max_v([0.0, J.m_floor(J.fcall(n, [J.g(W, "day"), 0.0]))]), "top": J.m_max_v([0.0, J.m_floor(J.fcall(n, [J.g(W, "top"), 0.0]))])}, ({"x": 1.0} if J.t(J.g(W, "x")) else {})]))
 			pass
 		else:
 			J.del(R, "wk")
@@ -605,11 +605,11 @@ static func rbLungs(g = null):
 		pass
 	var r = J.g(L_GameData.S, "run")
 	J.sk(r, "lf", J.add((J.g(r, "lf") if J.t(J.g(r, "lf")) else 0.0), (J.n(L_GamePlayer.pMana()) * J.m_min_v([(J.n(J.g(r, "rift")) * J.n(RB_LUNG)), (J.n(x) * J.n(RB_LUNG))]))))
-	var n_ = J.m_floor(J.g(r, "lf"))
+	var n = J.m_floor(J.g(r, "lf"))
 	var _o1 = r
-	var _t2 = (J.n(J.g(_o1, "lf")) - J.n(n_))
+	var _t2 = (J.n(J.g(_o1, "lf")) - J.n(n))
 	J.sk(_o1, "lf", _t2)
-	return J.add(g, n_)
+	return J.add(g, n)
 
 static func rbWalk():
 	var d = rbD("walker")
@@ -658,17 +658,17 @@ static func makeRiftborn(d = null, h = null, why = null):
 	return it[0]
 
 static func rbDrop(r = null, last = null):
-	var n_ = J.g(r, "rift")
-	if (not J.ge(n_, RB_AT) or J.t(J.g(r, "wk"))):
+	var n = J.g(r, "rift")
+	if (not J.ge(n, RB_AT) or J.t(J.g(r, "wk"))):
 		return null
 		pass
-	var _t1 = (not not J.t(guardAt(n_)))
+	var _t1 = (not not J.t(guardAt(n)))
 	var g = (last if J.t(_t1) else _t1)
-	var h = L_GameRivalTrials.dayHash(J.g(L_GameData.S, "uid"), J.g(L_GameData.S, "runs"), J.g(r, "room"), n_, 211.0)
+	var h = L_GameRivalTrials.dayHash(J.g(L_GameData.S, "uid"), J.g(L_GameData.S, "runs"), J.g(r, "room"), n, 211.0)
 	if (not J.t(g) and (J.div(J.mod(h, 10000.0), 10000.0) >= (J.n(J.add(RB_DROP, L_GameWx.wxK("rift", "rb", 0.0))) * J.n(riftRew())))):
 		return null
 		pass
-	var it = makeRiftborn(n_, h, (("left by " + J.s(J.g(guardAt(n_), "name"))) if J.t(g) else ""))
+	var it = makeRiftborn(n, h, (("left by " + J.s(J.g(guardAt(n), "name"))) if J.t(g) else ""))
 	if J.t(it):
 		J.mc_push(J.g(r, "spoils"), J.g(it, "u"))
 		J.sk(r, "items", J.add((J.g(r, "items") if J.t(J.g(r, "items")) else 0.0), 1.0))
@@ -874,14 +874,14 @@ static func sigApply(r = null, sig = null):
 		J.mc_forEach(J.g(L_GameData.S, "army"), _f2)
 		pass
 	if J.mc_includes(J.g(r, "sig"), "typed"):
-		var n_ = {}
+		var n = {}
 		var _f3 = func(m_1 = null):
 			var t = L_GameData.minionType(m_1)
-			J.si(n_, t, J.add((J.gi(n_, t) if J.t(J.gi(n_, t)) else 0.0), 1.0))
+			J.si(n, t, J.add((J.gi(n, t) if J.t(J.gi(n, t)) else 0.0), 1.0))
 		J.mc_forEach(J.g(L_GameData.S, "army"), _f3)
 		var _f4 = func(a = null, b = null):
-			return (J.n(J.gi(n_, b)) - J.n(J.gi(n_, a)))
-		var _t5 = J.gi(J.mc_sort(J.call_static("Object", "keys", [n_]), _f4), 0.0)
+			return (J.n(J.gi(n, b)) - J.n(J.gi(n, a)))
+		var _t5 = J.gi(J.mc_sort(J.call_static("Object", "keys", [n]), _f4), 0.0)
 		J.sk(r, "sigT", (_t5 if J.t(_t5) else "phys"))
 		pass
 	var _f6 = func(k_1 = null):
@@ -968,13 +968,13 @@ static func riftEvResolve(ev = null, ch = null):
 		return {"m": (((("You let " + J.s((J.g(x_1, "nick") if J.t(x_1) else "it"))) + " go. Your army mends") + (" and the Choir sings it home" if J.eq(L_GamePantheon.faithOf(), "choir") else "")) + "."), "c": "ok"}
 		pass
 	if (J.eq(J.g(ev, "id"), "rfrag") and J.eq(ch, "read")):
-		var n_ = fragN()
-		if J.ge(n_, J.length_(RIFT_FRAGS)):
+		var n = fragN()
+		if J.ge(n, J.length_(RIFT_FRAGS)):
 			return null
 			pass
-		J.sk(J.g(L_GameData.S, "rift"), "fr", J.add(n_, 1.0))
+		J.sk(J.g(L_GameData.S, "rift"), "fr", J.add(n, 1.0))
 		L_GamePlayer.tally("riftFrags")
-		var F = J.gi(RIFT_FRAGS, n_)
+		var F = J.gi(RIFT_FRAGS, n)
 		J.fcall(L_GameRuns.log_, [((J.s(J.g(F, "t")) + ": ") + J.s(J.g(F, "m"))), "story"])
 		return {"m": ((J.s(J.g(F, "t")) + ". ") + J.s(J.g(F, "m"))), "c": "ok"}
 		pass

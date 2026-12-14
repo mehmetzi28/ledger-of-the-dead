@@ -38,7 +38,7 @@ static func _top():
 		var _t3 = (J.g(J.g(L_GameData.S, "coll"), "u") if J.t(J.g(L_GameData.S, "coll")) else J.g(L_GameData.S, "coll"))
 		return J.length_((_t3 if J.t(_t3) else []))
 	var _f4 = func():
-		var _f5 = func(n_ = null, i = null):
+		var _f5 = func(n = null, i = null):
 			return setDone(i)
 		return J.length_(J.mc_filter(L_GameGateRules.SET_NAMES, _f5))
 	var _f6 = func():
@@ -75,9 +75,9 @@ static func titleGate(t = null):
 	var m = J.mc_exec(J.re("^(?:g|m|nm|sb|b_ub|hd|dm)(\\d)$", ""), J.g(t, "id"))
 	return (J.n(J.gi(m, 1.0)) if (J.t(m) and J.lt(J.n(J.gi(m, 1.0)), L_GameData.GATE_N)) else null)
 
-static func inscSlots(n_ = null):
+static func inscSlots(n = null):
 	var _f1 = func(a = null):
-		return J.ge((L_GamePlayer.titlesGot() if (n_ == null) else n_), a)
+		return J.ge((L_GamePlayer.titlesGot() if (n == null) else n), a)
 	return J.length_(J.mc_filter(INSC_AT, _f1))
 
 static func inscList():
@@ -235,8 +235,8 @@ static func setDone(i = null):
 
 static func msSteps(k = null):
 	var M = J.gi(MILESTONES, k)
-	var _f1 = func(n_ = null):
-		return (n_ if J.t(n_) else (J.length_(trophyKinds()) if J.eq(k, "tro") else (J.length_(L_GameFaithStory.LORE_PAGES) if J.eq(k, "pages") else n_)))
+	var _f1 = func(n = null):
+		return (n if J.t(n) else (J.length_(trophyKinds()) if J.eq(k, "tro") else (J.length_(L_GameFaithStory.LORE_PAGES) if J.eq(k, "pages") else n)))
 	return J.mc_map(J.g(M, "steps"), _f1)
 
 static func msAt(k = null):
@@ -266,14 +266,14 @@ static func collCheck():
 	for k in J.iter(MS_IDS):
 		var st = msSteps(k)
 		var v = J.mc_get(J.gi(MILESTONES, k))
-		var n_ = J.bor(J.gi(C, k), 0.0)
-		while (J.lt(n_, 3.0) and J.ge(v, J.gi(st, n_))):
-			n_ = J.n(n_) + 1.0
+		var n = J.bor(J.gi(C, k), 0.0)
+		while (J.lt(n, 3.0) and J.ge(v, J.gi(st, n))):
+			n = J.n(n) + 1.0
 			ch = true
-			L_GamePlayer.notify(((((((("Collection milestone: " + J.s(J.g(J.gi(MILESTONES, k), "name"))) + " ") + J.s(J.gi(st, (J.n(n_) - 1.0)))) + ". ") + J.mc_toUpperCase(J.mc_charAt(J.gi(J.g(J.gi(MILESTONES, k), "rew"), (J.n(n_) - 1.0)), 0.0))) + J.s(J.mc_slice(J.gi(J.g(J.gi(MILESTONES, k), "rew"), (J.n(n_) - 1.0)), 1.0))) + "."), "ok")
+			L_GamePlayer.notify(((((((("Collection milestone: " + J.s(J.g(J.gi(MILESTONES, k), "name"))) + " ") + J.s(J.gi(st, (J.n(n) - 1.0)))) + ". ") + J.mc_toUpperCase(J.mc_charAt(J.gi(J.g(J.gi(MILESTONES, k), "rew"), (J.n(n) - 1.0)), 0.0))) + J.s(J.mc_slice(J.gi(J.g(J.gi(MILESTONES, k), "rew"), (J.n(n) - 1.0)), 1.0))) + "."), "ok")
 			pass
-		if J.t(n_):
-			J.si(C, k, n_)
+		if J.t(n):
+			J.si(C, k, n)
 			pass
 		pass
 	if not J.t(J.length_(J.call_static("Object", "keys", [C]))):
@@ -323,9 +323,9 @@ static func collFix(g = null):
 	var o = {}
 	for k in J.keys(c):
 		if J.mc_includes(MS_IDS, k):
-			var n_ = J.m_floor(L_GamePlayer.num(J.gi(c, k), 0.0))
-			if J.ge(n_, 1.0):
-				J.si(o, k, J.m_min_v([3.0, n_]))
+			var n = J.m_floor(L_GamePlayer.num(J.gi(c, k), 0.0))
+			if J.ge(n, 1.0):
+				J.si(o, k, J.m_min_v([3.0, n]))
 				pass
 			pass
 		else:
@@ -402,15 +402,15 @@ static func cosWear(kind = null, id = null):
 	return true
 
 static func cosCount():
-	var _f1 = func(n_ = null, k = null):
+	var _f1 = func(n = null, k = null):
 		var _f2 = func(id = null):
 			return cosOwned(k, id)
-		return J.add(n_, J.length_(J.mc_filter(J.call_static("Object", "keys", [J.gi(COS, k)]), _f2)))
+		return J.add(n, J.length_(J.mc_filter(J.call_static("Object", "keys", [J.gi(COS, k)]), _f2)))
 	return J.mc_reduce(COS_KIND_IDS, _f1, 0.0)
 
 static func cosTotal():
-	var _f1 = func(n_ = null, k = null):
-		return J.add(n_, J.length_(J.call_static("Object", "keys", [J.gi(COS, k)])))
+	var _f1 = func(n = null, k = null):
+		return J.add(n, J.length_(J.call_static("Object", "keys", [J.gi(COS, k)])))
 	return J.mc_reduce(COS_KIND_IDS, _f1, 0.0)
 
 static func cosFix(g = null):

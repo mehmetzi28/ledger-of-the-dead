@@ -116,26 +116,26 @@ static func lineRise(m = null):
 		return null
 		pass
 	var k = lineKind(m)
-	var n_ = J.m_min_v([LINE_CAP, J.add(lineN(k), (L_GameWx.wxK("lines", "step", 0.0) if J.t(lineN(k)) else 0.0))])
-	if not J.t(n_):
+	var n = J.m_min_v([LINE_CAP, J.add(lineN(k), (L_GameWx.wxK("lines", "step", 0.0) if J.t(lineN(k)) else 0.0))])
+	if not J.t(n):
 		return null
 		pass
-	J.sk(m, "lin", n_)
+	J.sk(m, "lin", n)
 	var _f1 = func(x = null):
 		return (J.gi(L_GameSkillsMarket.TRAITS, J.g(x, "t")) if J.t(J.g(x, "t")) else J.g(x, "t"))
 	var L_ = J.mc_filter(lineOf(k), _f1)
 	var t = null
-	if ((J.t(J.length_(L_)) and J.gt(J.gi(LINE_TR, n_), 0.0)) and (J.m_random() < (J.n(J.gi(LINE_TR, n_)) * J.n(L_GamePantheon.godLineTr())))):
+	if ((J.t(J.length_(L_)) and J.gt(J.gi(LINE_TR, n), 0.0)) and (J.m_random() < (J.n(J.gi(LINE_TR, n)) * J.n(L_GamePantheon.godLineTr())))):
 		t = J.g(J.gi(L_, J.m_floor((J.m_random() * J.length_(L_)))), "t")
 		if not J.mc_includes(J.g(m, "traits"), t):
 			J.si(J.g(m, "traits"), 0.0, t)
 			L_GamePlayer.tally("lineTraits")
 			pass
 		pass
-	if J.ge(n_, LINE_LV_AT):
+	if J.ge(n, LINE_LV_AT):
 		J.sk(m, "lvl", J.m_max_v([J.g(m, "lvl"), J.m_min_v([J.add(J.g(J.g(L_GameData.S, "player"), "lvl"), 2.0), J.add(J.g(m, "lvl"), 1.0)])]))
 		pass
-	return {"n": n_, "t": t}
+	return {"n": n, "t": t}
 
 static func lineMark(m = null):
 	if (((((not J.t(LINES_ON) or not J.t(m)) or J.lt(J.bor(J.g(m, "lin"), 0.0), LINE_MARK_AT)) or (not J.eq(J.g(m, "stage"), J.gi(L_GameSkillsMarket.MARK_AT, 0.0)))) or (not J.eq(J.typeof_(L_GameSkillsMarket.markPend), "function"))) or not J.t(L_GameSkillsMarket.markPend(m))):
@@ -158,8 +158,8 @@ static func lineMark(m = null):
 		pass
 
 static func lineTxt(k = null):
-	var n_ = lineN(k)
-	return ((((((((("Line of " + J.s(k)) + ": ") + J.s(n_)) + " ancestor") + ("s" if J.gt(n_, 1.0) else "")) + ", +") + J.s(J.m_round((J.n(J.gi(LINE_K, n_)) * 100.0)))) + "%") if J.t(n_) else "")
+	var n = lineN(k)
+	return ((((((((("Line of " + J.s(k)) + ": ") + J.s(n)) + " ancestor") + ("s" if J.gt(n, 1.0) else "")) + ", +") + J.s(J.m_round((J.n(J.gi(LINE_K, n)) * 100.0)))) + "%") if J.t(n) else "")
 
 static func retireCan(m = null):
 	var _t1 = (lineCan(m) if J.t((not not J.t(m))) else (not not J.t(m)))
@@ -218,9 +218,9 @@ static func lineFix(g = null):
 	J.sk(g, "lines", o)
 	for m in J.iter(J.mc_concat((J.g(g, "army") if J.t(J.g(g, "army")) else []), (J.g(g, "reserve") if J.t(J.g(g, "reserve")) else []), (J.g(g, "waiting") if J.t(J.g(g, "waiting")) else []))):
 		if (J.t(m) and J.has_key(m, "lin")):
-			var n_ = J.m_floor(J.n(J.g(m, "lin")))
-			if J.gt(n_, 0.0):
-				J.sk(m, "lin", J.m_min_v([LINE_CAP, n_]))
+			var n = J.m_floor(J.n(J.g(m, "lin")))
+			if J.gt(n, 0.0):
+				J.sk(m, "lin", J.m_min_v([LINE_CAP, n]))
 				pass
 			else:
 				J.del(m, "lin")

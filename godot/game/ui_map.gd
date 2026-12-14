@@ -9,8 +9,8 @@ static func _top():
 	MAP_GLYPH = {"town": "M-2.6 1.8V-.6L0-2.6L2.6-.6V1.8Z", "gate": "M-2.2 2.4V-.8A2.2 2.2 0 0 1 2.2-.8V2.4Z", "tower": "M-1.3 2.6V-1.6L0-3.2L1.3-1.6V2.6Z", "grave": "M-.5-2.8H.5V-1.4H1.8V-.4H.5V2.6H-.5V-.4H-1.8V-1.4H-.5Z", "field": "M-2.4 2.2L-.6-2.4L.2-.2L1.2-1.8L2.4 2.2Z", "shrine": "M-2 2.4H2V1.4H1.2V-1H-1.2V1.4H-2ZM0-1.4C-1-2.2 0-3.2 0-3.2S1-2.2 0-1.4Z", "cross": "M-.4 2.6V-2.6H.4V2.6ZM-2.2-2.2H1.6L2.4-1.6L1.6-1H-2.2ZM2.2.2H-1.6L-2.4.8L-1.6 1.4H2.2Z", "hermit": "M-2.4 2.4V0L0-2.4L2.4 0V2.4H.6V.8H-.6V2.4Z", "mine": "M-2.6 2.4A2.6 2.6 0 0 1 2.6 2.4H1.2A1.2 1.2 0 0 0-1.2 2.4ZM-1.8-2.6L1.8-1.4L1.6-.9L-2-2.1Z", "gallows": "M-1.8 2.6V-2.6H1.8V-1.8H-1V2.6ZM1.2-1.8H1.6V-.2H1.2Z", "stones": "M-2.6 2.4V-.6L-1.8-1.4L-1 -.6V2.4ZM-.6 2.4V-2L0-2.8L.6-2V2.4ZM1 2.4V-1L1.8-1.8L2.6-1V2.4Z", "ford": "M-2.6-.8Q-1.3-1.8 0-.8T2.6-.8V0Q1.3-1 0 0T-2.6 0ZM-2.6 1.2Q-1.3.2 0 1.2T2.6 1.2V2Q1.3 1 0 2T-2.6 2Z", "den": "M-2.4 2.4L-1.6-1.6L-.8.6L0-2.6L.8.6L1.6-1.6L2.4 2.4Z", "village": "M-2.6 2.4V0L-1.4-1.2L-.2 0V2.4ZM.2 2.4V-.8L1.4-2.2L2.6-.8V2.4ZM1.1-2.9H1.7V-2H1.1Z"}
 	KIND_NAME = {"town": "Your town", "gate": "A gate", "tower": "The Tower", "grave": "An old graveyard", "field": "A battlefield", "shrine": "A ruined shrine", "cross": "A crossroads", "hermit": "A hermit's hut", "mine": "An old mine", "gallows": "A gallows", "stones": "Standing stones", "ford": "A ford", "den": "A wolf den", "village": "A village of the living"}
 
-static func stepTxt(n_ = null):
-	return ((J.s(n_) + " step") + ("" if J.eq(n_, 1.0) else "s"))
+static func stepTxt(n = null):
+	return ((J.s(n) + " step") + ("" if J.eq(n, 1.0) else "s"))
 
 static func tripNote(id = null):
 	if not J.t(L_GameMap.MAP_ON):
@@ -71,7 +71,7 @@ static func mapSVG():
 	for _it2 in J.iter(L_GameMap.VALLEY_ROADS):
 		var p = J.gi(_it2, 0.0)
 		var q = J.gi(_it2, 1.0)
-		var n_ = J.gi(_it2, 2.0)
+		var n = J.gi(_it2, 2.0)
 		var a = J.gi(N, p)
 		var b = J.gi(N, q)
 		var _t3 = J.fcall(seen, [p])
@@ -79,22 +79,22 @@ static func mapSVG():
 		if (not J.t(J.fcall(seen, [p])) and not J.t(J.fcall(seen, [q]))):
 			continue
 			pass
-		h = (J.s(h) + ((((((((((("<line class=\"v-road" + ("" if J.t(both) else " faint")) + "\" x1=\"") + J.s(J.g(a, "x"))) + "\" y1=\"") + J.s(J.g(a, "y"))) + "\" x2=\"") + J.s(J.g(b, "x"))) + "\" y2=\"") + J.s(J.g(b, "y"))) + "\"/>") + ((((((("<text class=\"v-steps\" x=\"" + J.s(J.div(J.n(J.add(J.g(a, "x"), J.g(b, "x"))), 2.0))) + "\" y=\"") + J.s((J.div(J.n(J.add(J.g(a, "y"), J.g(b, "y"))), 2.0) - 0.8))) + "\">") + J.s(n_)) + "</text>") if J.t(both) else "")))
+		h = (J.s(h) + ((((((((((("<line class=\"v-road" + ("" if J.t(both) else " faint")) + "\" x1=\"") + J.s(J.g(a, "x"))) + "\" y1=\"") + J.s(J.g(a, "y"))) + "\" x2=\"") + J.s(J.g(b, "x"))) + "\" y2=\"") + J.s(J.g(b, "y"))) + "\"/>") + ((((((("<text class=\"v-steps\" x=\"" + J.s(J.div(J.n(J.add(J.g(a, "x"), J.g(b, "x"))), 2.0))) + "\" y=\"") + J.s((J.div(J.n(J.add(J.g(a, "y"), J.g(b, "y"))), 2.0) - 0.8))) + "\">") + J.s(n)) + "</text>") if J.t(both) else "")))
 		pass
 	h = (J.s(h) + "<!--siege-->")
 	var names = ""
 	for id_1 in J.iter(L_GameMap.MAP_IDS):
-		var n__1 = J.gi(N, id_1)
+		var n_1 = J.gi(N, id_1)
 		if not J.t(J.fcall(seen, [id_1])):
 			var sc = J.mc_includes(L_GameRoads.scoutable(), id_1)
-			h = (J.s(h) + ((((((((((((("<g class=\"v-fog scout" + (" sel" if J.eq(id_1, sel) else "")) + "\" data-a=\"vnode\" data-k=\"") + J.s(id_1)) + "\"><title>An unknown place</title><ellipse cx=\"") + J.s(J.g(n__1, "x"))) + "\" cy=\"") + J.s(J.g(n__1, "y"))) + "\" rx=\"4\" ry=\"2.6\" filter=\"url(#vsm)\"/><text class=\"v-q\" x=\"") + J.s(J.g(n__1, "x"))) + "\" y=\"") + J.s(J.add(J.g(n__1, "y"), 1.0))) + "\">?</text></g>") if J.t(sc) else (((("<ellipse class=\"v-fog\" cx=\"" + J.s(J.g(n__1, "x"))) + "\" cy=\"") + J.s(J.g(n__1, "y"))) + "\" rx=\"4\" ry=\"2.6\" filter=\"url(#vsm)\"/>")))
+			h = (J.s(h) + ((((((((((((("<g class=\"v-fog scout" + (" sel" if J.eq(id_1, sel) else "")) + "\" data-a=\"vnode\" data-k=\"") + J.s(id_1)) + "\"><title>An unknown place</title><ellipse cx=\"") + J.s(J.g(n_1, "x"))) + "\" cy=\"") + J.s(J.g(n_1, "y"))) + "\" rx=\"4\" ry=\"2.6\" filter=\"url(#vsm)\"/><text class=\"v-q\" x=\"") + J.s(J.g(n_1, "x"))) + "\" y=\"") + J.s(J.add(J.g(n_1, "y"), 1.0))) + "\">?</text></g>") if J.t(sc) else (((("<ellipse class=\"v-fog\" cx=\"" + J.s(J.g(n_1, "x"))) + "\" cy=\"") + J.s(J.g(n_1, "y"))) + "\" rx=\"4\" ry=\"2.6\" filter=\"url(#vsm)\"/>")))
 			continue
 			pass
-		var _t4 = (J.eq(J.g(n__1, "k"), "grave") if J.t(J.eq(J.g(n__1, "k"), "grave")) else J.eq(J.g(n__1, "k"), "field"))
+		var _t4 = (J.eq(J.g(n_1, "k"), "grave") if J.t(J.eq(J.g(n_1, "k"), "grave")) else J.eq(J.g(n_1, "k"), "field"))
 		var _t5 = (_t4 if J.t(_t4) else L_GameRoads.isSite(id_1))
 		var rest = ((not J.t(L_GameMap.siteReady(id_1))) if J.t(_t5) else _t5)
-		h = (J.s(h) + ((((((((((((((("<g class=\"v-node k-" + J.s(J.g(n__1, "k"))) + (" sel" if J.eq(id_1, sel) else "")) + (" rest" if J.t(rest) else "")) + "\" data-a=\"vnode\" data-k=\"") + J.s(id_1)) + "\" transform=\"translate(") + J.s(J.g(n__1, "x"))) + " ") + J.s(J.g(n__1, "y"))) + ")\"><title>") + J.s(L_GameMap.nodeName(id_1))) + "</title><circle r=\"3.6\"/><path d=\"") + J.s(J.gi(MAP_GLYPH, J.g(n__1, "k")))) + "\"/>") + "</g>"))
-		names = (J.s(names) + (((((((((("<text class=\"v-name" + (" rest" if J.t(rest) else "")) + "\" data-a=\"vnode\" data-k=\"") + J.s(id_1)) + "\" x=\"") + J.s(J.g(n__1, "x"))) + "\" y=\"") + J.s(J.add(J.g(n__1, "y"), 6.4))) + "\">") + J.s(L_GameMap.nodeName(id_1))) + "</text>"))
+		h = (J.s(h) + ((((((((((((((("<g class=\"v-node k-" + J.s(J.g(n_1, "k"))) + (" sel" if J.eq(id_1, sel) else "")) + (" rest" if J.t(rest) else "")) + "\" data-a=\"vnode\" data-k=\"") + J.s(id_1)) + "\" transform=\"translate(") + J.s(J.g(n_1, "x"))) + " ") + J.s(J.g(n_1, "y"))) + ")\"><title>") + J.s(L_GameMap.nodeName(id_1))) + "</title><circle r=\"3.6\"/><path d=\"") + J.s(J.gi(MAP_GLYPH, J.g(n_1, "k")))) + "\"/>") + "</g>"))
+		names = (J.s(names) + (((((((((("<text class=\"v-name" + (" rest" if J.t(rest) else "")) + "\" data-a=\"vnode\" data-k=\"") + J.s(id_1)) + "\" x=\"") + J.s(J.g(n_1, "x"))) + "\" y=\"") + J.s(J.add(J.g(n_1, "y"), 6.4))) + "\">") + J.s(L_GameMap.nodeName(id_1))) + "</text>"))
 		pass
 	var sr = L_GameRoads.mapSiegeRoad()
 	if (J.t(sr) and J.t(J.gi(L_GameRoads.MAP_SIEGE_FROM, sr))):
@@ -124,36 +124,36 @@ static func mapSVG():
 	return (J.s(h) + "</svg>")
 
 static func siteText(id = null):
-	var n_ = J.gi(L_GameMap.VALLEY_NODES, id)
-	if J.eq(J.g(n_, "k"), "grave"):
+	var n = J.gi(L_GameMap.VALLEY_NODES, id)
+	if J.eq(J.g(n, "k"), "grave"):
 		var r = L_GameMap.siteRest(id)
 		return ((((((((("Old bones of the " + J.s(J.g(J.gi(L_GameData.DUNGEONS, L_GameMap.nearGate(id)), "name"))) + "'s kinds: ") + J.s(J.gi(L_GameMap.MAP_GY_N, 0.0))) + " to ") + J.s(J.gi(L_GameMap.MAP_GY_N, 1.0))) + " bodies to raise before dawn, ") + J.s(L_GameMap.MAP_OLD)) + "% harder to raise. ") + ((((("Dug over: ready in " + J.s(r)) + " day") + ("s" if J.gt(r, 1.0) else "")) + ".") if J.t(r) else "Ready to dig."))
 		pass
 	if J.t(L_GameRoads.isSite(id)):
 		var r_1 = L_GameMap.siteRest(id)
 		var rest = (((((" It rests: ready in " + J.s(r_1)) + " day") + ("s" if J.gt(r_1, 1.0) else "")) + ".") if J.t(r_1) else "")
-		var T_ = {"shrine": (("A ruined shrine to " + J.s(J.g((J.gi(L_GamePantheon.FAITH, J.g(n_, "g")) if J.t(J.gi(L_GamePantheon.FAITH, J.g(n_, "g"))) else {}), "name"))) + ". Pray here if it is your god; swear or convert if not."), "cross": "Roads meet here, and so do strangers. Each day brings someone new.", "hermit": "An old man who knew the valley before the Ledger. He trades what he knows for trophies.", "mine": "Iron foes still dig in the dark, two rooms down. Ore from here makes heart-forging cheaper.", "gallows": "The hanged swing in the wind. Some were hexers.", "stones": "Nine stones in a ring. Here you may call tomorrow's omen, once a week.", "ford": "A ferryman, and the drowned under the water.", "den": "Beasts the gates never made: wolves, crows and a bear. Their pelts make charms."}
-		return J.add(J.gi(T_, J.g(n_, "k")), rest)
+		var T_ = {"shrine": (("A ruined shrine to " + J.s(J.g((J.gi(L_GamePantheon.FAITH, J.g(n, "g")) if J.t(J.gi(L_GamePantheon.FAITH, J.g(n, "g"))) else {}), "name"))) + ". Pray here if it is your god; swear or convert if not."), "cross": "Roads meet here, and so do strangers. Each day brings someone new.", "hermit": "An old man who knew the valley before the Ledger. He trades what he knows for trophies.", "mine": "Iron foes still dig in the dark, two rooms down. Ore from here makes heart-forging cheaper.", "gallows": "The hanged swing in the wind. Some were hexers.", "stones": "Nine stones in a ring. Here you may call tomorrow's omen, once a week.", "ford": "A ferryman, and the drowned under the water.", "den": "Beasts the gates never made: wolves, crows and a bear. Their pelts make charms."}
+		return J.add(J.gi(T_, J.g(n, "k")), rest)
 		pass
-	if ((J.eq(J.g(n_, "k"), "field") and J.t(L_GameMap.siteReady(id))) and J.t(J.g(J.gi(J.g(J.g(L_GameData.S, "map"), "sites"), id), "b"))):
+	if ((J.eq(J.g(n, "k"), "field") and J.t(L_GameMap.siteReady(id))) and J.t(J.g(J.gi(J.g(J.g(L_GameData.S, "map"), "sites"), id), "b"))):
 		return (((((("The dead of a raid on your crypt lie here: " + J.s(J.length_(J.g(J.gi(J.g(J.g(L_GameData.S, "map"), "sites"), id), "b")))) + " fresh bod") + ("ies" if (J.length_(J.g(J.gi(J.g(J.g(L_GameData.S, "map"), "sites"), id), "b")) > 1.0) else "y")) + ", ") + J.s(L_GameMap.MAP_FRESH)) + "% easier to raise.")
 		pass
-	if J.eq(J.g(n_, "k"), "field"):
+	if J.eq(J.g(n, "k"), "field"):
 		return ((((((("The fallen of the last siege lie here: " + J.s(J.gi(L_GameMap.MAP_BF_N, 0.0))) + " to ") + J.s(J.gi(L_GameMap.MAP_BF_N, 1.0))) + " fresh bodies, ") + J.s(L_GameMap.MAP_FRESH)) + "% easier to raise. ") + ("Fresh dead wait." if J.t(L_GameMap.siteReady(id)) else "Nothing here until the next siege."))
 		pass
 	return ""
 
 static func siteCardHTML(id = null):
-	var n_ = J.gi(L_GameMap.VALLEY_NODES, id)
+	var n = J.gi(L_GameMap.VALLEY_NODES, id)
 	var note = tripNote(id)
 	var rdy = L_GameMap.siteReady(id)
 	var _t1 = (not J.t(L_GameMap.mapCan(id, L_GameRoads.siteNeed())))
 	var far = ((not J.eq(id, L_GameMap.mapPos())) if J.t(_t1) else _t1)
 	var h = (("<p>" + J.s(siteText(id))) + "</p>")
-	if (J.eq(J.g(n_, "k"), "mine") and (J.t(J.g(L_GameData.S, "map")) and J.t(J.g(J.g(L_GameData.S, "map"), "ore")))):
+	if (J.eq(J.g(n, "k"), "mine") and (J.t(J.g(L_GameData.S, "map")) and J.t(J.g(J.g(L_GameData.S, "map"), "ore")))):
 		h = (J.s(h) + (((("<p class=\"u-sub\">Ore held: " + J.s(J.g(J.g(L_GameData.S, "map"), "ore"))) + " (heart-forging ") + J.s(J.m_round(((J.n(L_GameRoads.ORE_K) * 100.0) * J.n(L_GameRoads.oreUse()))))) + "% cheaper)</p>"))
 		pass
-	if (J.eq(J.g(n_, "k"), "den") and (J.t(J.g(L_GameData.S, "map")) and J.t(J.g(J.g(L_GameData.S, "map"), "pelt")))):
+	if (J.eq(J.g(n, "k"), "den") and (J.t(J.g(L_GameData.S, "map")) and J.t(J.g(J.g(L_GameData.S, "map"), "pelt")))):
 		h = (J.s(h) + (((("<p class=\"u-sub\">Pelts: " + J.s(J.g(J.g(L_GameData.S, "map"), "pelt"))) + "/") + J.s(L_GameRoads.DEN_PELTS)) + "</p>"))
 		pass
 	if not J.t(rdy):
@@ -189,9 +189,9 @@ static func villageCardHTML(id = null):
 		h = (J.s(h) + (((((((("<p class=\"group-h\">This week's favor &middot; " + J.s(J.gi(L_GameVillages.FAVOR_NAME, J.g(f, "k")))) + (" &middot; done" if J.t(J.g(f, "done")) else "")) + "</p><p class=\"") + ("u-sub" if J.t(J.g(f, "done")) else "")) + "\">") + J.s(J.gi(L_GameVillages.FAVOR_TEXT, J.g(f, "k")))) + "</p>") + ("" if J.t(J.g(f, "done")) else (("<p class=\"u-sub\">Pays standing +" + J.s(L_GameVillages.VIL_FAV)) + " and their thanks.</p>"))))
 		pass
 	var _f2 = func(_p0 = null):
-		var n_ = J.gi(_p0, 0.0)
+		var n = J.gi(_p0, 0.0)
 		var t = J.gi(_p0, 1.0)
-		return ((((((("<li class=\"" + ("ok" if J.t(L_GameVillages.vilAlly(v, n_)) else "u-sub")) + "\">At ") + ("+" if J.gt(n_, 0.0) else "")) + J.s(n_)) + ": ") + J.s(t)) + "</li>")
+		return ((((((("<li class=\"" + ("ok" if J.t(L_GameVillages.vilAlly(v, n)) else "u-sub")) + "\">At ") + ("+" if J.gt(n, 0.0) else "")) + J.s(n)) + ": ") + J.s(t)) + "</li>")
 	h = (J.s(h) + (("<p class=\"group-h\">Allegiance</p><ul class=\"v-ally\">" + J.mc_join(J.mc_map(allyLines(v), _f2), "")) + "</ul>"))
 	if (J.eq(v, "aldric") and J.t(L_GameVillages.knightOn())):
 		h = (J.s(h) + (("<p class=\"ok\">" + J.s(L_GameVillages.KNIGHT_NICK)) + " rides with you in every gate and on the walls.</p>"))
@@ -228,31 +228,31 @@ static func nodeCardHTML(id = null):
 	if not J.t(L_GameMap.mapSeen(id)):
 		return scoutCardHTML(id)
 		pass
-	var n_ = J.gi(L_GameMap.VALLEY_NODES, id)
+	var n = J.gi(L_GameMap.VALLEY_NODES, id)
 	var here = J.eq(id, L_GameMap.mapPos())
 	var can = L_GameMap.mapCan(id, 1.0)
 	var note = tripNote(id)
 	var away = (" disabled title=\"Too far for the watches left today\"" if (not J.t(can) and not J.t(here)) else "")
-	var h = ((((("<div class=\"v-card\"><h3>" + J.s(L_GameMap.nodeName(id))) + "</h3><p class=\"u-sub\">") + J.s(J.gi(KIND_NAME, J.g(n_, "k")))) + (" &middot; you stand here" if J.t(here) else ((" &middot; " + J.s(note)) if J.t(note) else ""))) + "</p>")
-	if J.eq(J.g(n_, "k"), "gate"):
-		var i = J.g(n_, "g")
+	var h = ((((("<div class=\"v-card\"><h3>" + J.s(L_GameMap.nodeName(id))) + "</h3><p class=\"u-sub\">") + J.s(J.gi(KIND_NAME, J.g(n, "k")))) + (" &middot; you stand here" if J.t(here) else ((" &middot; " + J.s(note)) if J.t(note) else ""))) + "</p>")
+	if J.eq(J.g(n, "k"), "gate"):
+		var i = J.g(n, "g")
 		var locked = L_GameAbbey.gateLocked(i)
 		h = (J.s(h) + ("<p class=\"q-note\">Not open to you yet.</p>" if J.t(locked) else (((((((("<div class=\"btns\"><button class=\"btn primary\" data-a=\"enter\" data-k=\"" + J.s(i)) + "\"") + J.s(away)) + ">Enter") + ((" &middot; " + J.s(stepTxt(L_GameMap.tripSteps(id)))) if J.t(note) else "")) + "</button>") + ("<button class=\"btn small\" data-a=\"gsub\" data-k=\"rift\">The Rift lies under it</button>" if (J.eq(i, 5.0) and J.t(L_GameSkillsMarket.riftOpen())) else "")) + "</div>")))
 		pass
-	if J.eq(J.g(n_, "k"), "tower"):
+	if J.eq(J.g(n, "k"), "tower"):
 		h = (J.s(h) + "<div class=\"btns\"><button class=\"btn primary\" data-a=\"tab\" data-k=\"tower\">Climb from the Tower page</button></div>")
 		pass
-	if J.eq(J.g(n_, "k"), "town"):
+	if J.eq(J.g(n, "k"), "town"):
 		h = (J.s(h) + "<p class=\"q-note\">Buildings, the market and your army wait here whatever road you stand on. The Ledger pulls you home at dawn.</p>")
 		pass
 	if J.t(L_GameRoads.isSite(id)):
 		h = J.add(h, siteCardHTML(id))
 		pass
-	if J.eq(J.g(n_, "k"), "village"):
+	if J.eq(J.g(n, "k"), "village"):
 		h = J.add(h, villageCardHTML(id))
 		pass
-	if (J.eq(J.g(n_, "k"), "grave") or J.eq(J.g(n_, "k"), "field")):
-		h = (J.s(h) + ((("<p>" + J.s(siteText(id))) + "</p>") + (((((((((("<div class=\"btns\"><button class=\"btn primary\" data-a=\"vsite\" data-k=\"" + J.s(id)) + "\"") + J.s(away)) + ">") + ("Dig" if J.eq(J.g(n_, "k"), "grave") else "Walk the field")) + ((" &middot; " + J.s(stepTxt(L_GameMap.tripSteps(id)))) if J.t(note) else "")) + "</button>") + ((((("<button class=\"btn small\" data-a=\"vbury\" data-k=\"" + J.s(id)) + "\"") + J.s(away)) + ">Bury the dead (Saint Aldric's favor)</button>") if J.t(L_GameVillages.buryOpen(id)) else "")) + "</div>") if J.t(L_GameMap.siteReady(id)) else "")))
+	if (J.eq(J.g(n, "k"), "grave") or J.eq(J.g(n, "k"), "field")):
+		h = (J.s(h) + ((("<p>" + J.s(siteText(id))) + "</p>") + (((((((((("<div class=\"btns\"><button class=\"btn primary\" data-a=\"vsite\" data-k=\"" + J.s(id)) + "\"") + J.s(away)) + ">") + ("Dig" if J.eq(J.g(n, "k"), "grave") else "Walk the field")) + ((" &middot; " + J.s(stepTxt(L_GameMap.tripSteps(id)))) if J.t(note) else "")) + "</button>") + ((((("<button class=\"btn small\" data-a=\"vbury\" data-k=\"" + J.s(id)) + "\"") + J.s(away)) + ">Bury the dead (Saint Aldric's favor)</button>") if J.t(L_GameVillages.buryOpen(id)) else "")) + "</div>") if J.t(L_GameMap.siteReady(id)) else "")))
 		pass
 	return (J.s(h) + "</div>")
 
@@ -304,12 +304,12 @@ static func cxVillagesHTML():
 		return L_UiCodex.cxRow(J.gi(L_GameVillages.FAVOR_NAME, k), (((J.s(J.gi(L_GameVillages.FAVOR_TEXT, k)) + "<br>Asked by ") + J.mc_join(J.mc_map(J.mc_filter(L_GameVillages.VIL_IDS, _f5), _f6), ", ")) + "."))
 	var _f7 = func(v_3 = null):
 		var _f8 = func(_p0 = null):
-			var n_ = J.gi(_p0, 0.0)
-			return J.gt(n_, 0.0)
+			var n = J.gi(_p0, 0.0)
+			return J.gt(n, 0.0)
 		var _f9 = func(_p0 = null):
-			var n__1 = J.gi(_p0, 0.0)
+			var n_1 = J.gi(_p0, 0.0)
 			var t = J.gi(_p0, 1.0)
-			return ((("At +" + J.s(n__1)) + ": ") + J.s(t))
+			return ((("At +" + J.s(n_1)) + ": ") + J.s(t))
 		return L_UiCodex.cxRow(J.g(J.gi(L_GameVillages.VILLAGES, v_3), "name"), J.mc_join(J.mc_map(J.mc_filter(allyLines(v_3), _f8), _f9), " · "))
 	var _f10 = func(v_4 = null):
 		return ((J.s(J.g(J.gi(L_GameGateRules.CORPSE_CONDS, J.g(J.gi(L_GameVillages.VIL_PEOPLE, v_4), "cd")), "name")) + " from ") + J.s(J.g(J.gi(L_GameVillages.VILLAGES, v_4), "name")))
@@ -320,12 +320,12 @@ static func spkVilHTML(v = null):
 		return ""
 		pass
 	var a = L_GameSpokes.spkSpeaker(v)
-	var _f1 = func(n_ = null):
-		return J.mc_includes(L_GameSpokes.nemVilOf(n_), v)
+	var _f1 = func(n = null):
+		return J.mc_includes(L_GameSpokes.nemVilOf(n), v)
 	var N = J.mc_filter((J.g(L_GameData.S, "nem") if J.t(J.g(L_GameData.S, "nem")) else []), _f1)
 	var x = (J.gi(J.g(L_GameData.S, "vil"), v) if J.t(J.g(L_GameData.S, "vil")) else J.g(L_GameData.S, "vil"))
-	var _f2 = func(n__1 = null):
-		return (((((((("<p class=\"q-note bad\">" + J.s(J.g(n__1, "name"))) + " preys on them from ") + J.s(L_GameMap.nodeName(L_GameSpokes.nemNode(n__1)))) + ": standing -") + J.s(L_GameSpokes.SPK_VIL)) + " a day. Kill it and they will thank you (+") + J.s(L_GameSpokes.SPK_SLAIN)) + ").</p>")
+	var _f2 = func(n_1 = null):
+		return (((((((("<p class=\"q-note bad\">" + J.s(J.g(n_1, "name"))) + " preys on them from ") + J.s(L_GameMap.nodeName(L_GameSpokes.nemNode(n_1)))) + ": standing -") + J.s(L_GameSpokes.SPK_VIL)) + " a day. Kill it and they will thank you (+") + J.s(L_GameSpokes.SPK_SLAIN)) + ").</p>")
 	return (((((((((("<p class=\"q-note ok\">Your apprentice " + J.s(J.g(a, "n"))) + " speaks for you here: standing will not fall below ") + J.s(L_GameSpokes.SPK_FLOOR)) + " while their loyalty holds at ") + J.s(L_GameSpokes.SPK_FLOOR_LOY)) + ".</p>") if J.t(a) else "") + J.mc_join(J.mc_map(N, _f2), "")) + ("<p class=\"q-note ok\">Their next favor pays double: you killed what preyed on them.</p>" if (J.t(x) and J.t(J.g(x, "dbl"))) else "")) + ("<p class=\"q-note bad\">They fear you enough to rob your crypt.</p>" if ((not J.t(a) and J.le(L_GameVillages.vilSt(v), L_GameSpokes.SPK_VB_AT)) and not J.t(L_GameVillages.vilGone(v))) else ""))
 
 static func spkTouches(sys = null):

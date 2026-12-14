@@ -237,18 +237,18 @@ static func corrSeen():
 static func phylNamed():
 	return ((not not ((J.t(L_GameData.S) and J.t(J.g(L_GameData.S, "player"))) and J.t(J.g(J.g(L_GameData.S, "player"), "named")))) if J.t(PHYL_ON) else PHYL_ON)
 
-static func corrAdd(n_ = null, why = null):
-	n_ = L_GameResearch.rsCorr(n_)
-	if J.gt(n_, 0.0):
-		n_ = (J.n(n_) * J.n(L_GameWx.wxK("phyl", "gain", 1.0)))
+static func corrAdd(n = null, why = null):
+	n = L_GameResearch.rsCorr(n)
+	if J.gt(n, 0.0):
+		n = (J.n(n) * J.n(L_GameWx.wxK("phyl", "gain", 1.0)))
 		pass
-	if (((not J.t(PHYL_ON) or not J.t(n_)) or not J.t(L_GameData.S)) or not J.t(J.g(L_GameData.S, "player"))):
+	if (((not J.t(PHYL_ON) or not J.t(n)) or not J.t(L_GameData.S)) or not J.t(J.g(L_GameData.S, "player"))):
 		return 0.0
 		pass
 	var P_ = J.g(L_GameData.S, "player")
 	var c0 = corr()
 	var b0 = corrBand()
-	J.sk(P_, "corr", J.div(J.m_round((J.n(L_GameData.clamp_(J.add(c0, n_), corrFloor(), 100.0)) * 10.0)), 10.0))
+	J.sk(P_, "corr", J.div(J.m_round((J.n(L_GameData.clamp_(J.add(c0, n), corrFloor(), 100.0)) * 10.0)), 10.0))
 	var b = corrBand()
 	if (not J.eq(b, b0)):
 		var up = (J.mc_indexOf(CORR_BANDS, b) > J.mc_indexOf(CORR_BANDS, b0))
@@ -263,11 +263,11 @@ static func corrAdd(n_ = null, why = null):
 		L_GamePlayer.notify("The Grand Inquisitor has written your name on the Church's rolls. Its sieges will come for you by name.", "bad")
 		L_GameFaithStory.unlockStory("phyl_named")
 		pass
-	if J.gt(n_, 0.0):
+	if J.gt(n, 0.0):
 		J.sk(L_GameData.S, "ti", (J.g(L_GameData.S, "ti") if J.t(J.g(L_GameData.S, "ti")) else {}))
 		J.sk(J.g(L_GameData.S, "ti"), "corrTop", J.m_max_v([(J.g(J.g(L_GameData.S, "ti"), "corrTop") if J.t(J.g(J.g(L_GameData.S, "ti"), "corrTop")) else 0.0), J.g(P_, "corr")]))
 		pass
-	if (J.gt(n_, 0.0) and J.t(J.g(P_, "form"))):
+	if (J.gt(n, 0.0) and J.t(J.g(P_, "form"))):
 		formStage()
 		pass
 	return (J.n(J.g(P_, "corr")) - J.n(c0))
@@ -296,9 +296,9 @@ static func corrDark():
 	if J.ge(J.g(J.g(P_, "cdk"), "n"), (J.n(CORR_DARK_DAY) - 1.0e-9)):
 		return 0.0
 		pass
-	var n_ = J.m_min_v([CORR_DARK, (J.n(CORR_DARK_DAY) - J.n(J.g(J.g(P_, "cdk"), "n")))])
-	J.sk(J.g(P_, "cdk"), "n", J.div(J.m_round((J.n(J.add(J.g(J.g(P_, "cdk"), "n"), n_)) * 10.0)), 10.0))
-	return corrAdd(n_)
+	var n = J.m_min_v([CORR_DARK, (J.n(CORR_DARK_DAY) - J.n(J.g(J.g(P_, "cdk"), "n")))])
+	J.sk(J.g(P_, "cdk"), "n", J.div(J.m_round((J.n(J.add(J.g(J.g(P_, "cdk"), "n"), n)) * 10.0)), 10.0))
+	return corrAdd(n)
 
 static func corrSkill(id = null):
 	if (J.eq(id, "blast") or J.eq(id, "reap")):
@@ -317,8 +317,8 @@ static func corrEternal():
 static func corrRaid():
 	return corrAdd(CORR_RAID, "a village raided")
 
-static func corrBury(n_ = null):
-	return corrAdd(((-J.n(CORR_BURY)) * J.m_max_v([1.0, J.bor(n_, 0.0)])), "the dead buried")
+static func corrBury(n = null):
+	return corrAdd(((-J.n(CORR_BURY)) * J.m_max_v([1.0, J.bor(n, 0.0)])), "the dead buried")
 
 static func corrMem():
 	return corrAdd((-J.n(CORR_MEM)), "the Memorial honoured")
@@ -671,8 +671,8 @@ static func formArmyK():
 static func formDr(d = null):
 	return (J.m_max_v([1.0, J.m_round((J.n(d) * J.n(FM_COL_DR)))]) if (J.t(formIs("colossus")) and J.ge(formSt(), 2.0)) else d)
 
-static func formMark(n_ = null):
-	return (J.add(n_, 1.0) if (J.t(n_) and J.t(formIs("saint"))) else n_)
+static func formMark(n = null):
+	return (J.add(n, 1.0) if (J.t(n) and J.t(formIs("saint"))) else n)
 
 static func formSiphon(t = null, d = null):
 	if not J.t(formIs("lich")):
@@ -699,15 +699,15 @@ static func formStrike(t = null, d = null):
 		pass
 	if J.t(formIs("colossus")):
 		var row = L_GameGateRules.rowOf(t)
-		var n_ = 0.0
+		var n = 0.0
 		for o in J.iter(L_GameRuns.liveFoes()):
 			if ((not J.eq(o, t)) and J.eq(L_GameGateRules.rowOf(o), row)):
 				L_GameRuns.hurtFoe(o, J.m_round((J.n(d) * J.n(FM_COL_ROW))))
-				n_ = J.n(n_) + 1.0
+				n = J.n(n) + 1.0
 				pass
 			pass
-		if J.t(n_):
-			J.fcall(L_GameRuns.log_, [(("The Colossus's blow carries through " + J.s(n_)) + " more in that row."), "ok"])
+		if J.t(n):
+			J.fcall(L_GameRuns.log_, [(("The Colossus's blow carries through " + J.s(n)) + " more in that row."), "ok"])
 			pass
 		pass
 
@@ -726,14 +726,14 @@ static func formDeath(e = null):
 		var o = J.mc_filter(L_GameRuns.liveFoes(), _f1)
 		if J.t(J.length_(o)):
 			var to = J.gi(o, 0.0)
-			var n_ = 0.0
+			var n = 0.0
 			for k in J.iter(["poison", "blight"]):
 				if J.t(J.gi(J.g(e, "dots"), k)):
 					L_GameGateRules.addDot(to, k, J.g(J.gi(J.g(e, "dots"), k), "d"), J.m_max_v([2.0, J.g(J.gi(J.g(e, "dots"), k), "t")]))
-					n_ = J.n(n_) + 1.0
+					n = J.n(n) + 1.0
 					pass
 				pass
-			if J.t(n_):
+			if J.t(n):
 				L_GamePlayer.tally("plagueSpread")
 				J.fcall(L_GameRuns.log_, [(((("The plague leaves " + J.s(J.g(e, "name"))) + " for ") + J.s(J.g(to, "name"))) + "."), "ok"])
 				pass

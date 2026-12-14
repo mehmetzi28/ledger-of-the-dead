@@ -1213,18 +1213,18 @@ static func tickDots():
 			if J.t(rs):
 				d_1 = J.m_max_v([1.0, J.m_round((J.n(d_1) * (1.0 - J.n(rs))))])
 				pass
-			var n_ = J.m_min_v([d_1, J.g(u_2, "hp")])
+			var n = J.m_min_v([d_1, J.g(u_2, "hp")])
 			var _o6 = u_2
-			var _t7 = (J.n(J.g(_o6, "hp")) - J.n(n_))
+			var _t7 = (J.n(J.g(_o6, "hp")) - J.n(n))
 			J.sk(_o6, "hp", _t7)
-			if J.gt(n_, 0.0):
-				L_GameRuns.mark(u_2, n_, 0.0)
+			if J.gt(n, 0.0):
+				L_GameRuns.mark(u_2, n, 0.0)
 				if J.eq(J.g(u_2, "id"), "p"):
 					J.sk(J.g(L_GameData.S, "run"), "hurt", true)
 					J.sk(J.g(L_GameData.S, "run"), "blow", {"k": "dot", "dot": k_2})
 					pass
 				pass
-			ourD[0] = J.add(ourD[0], n_)
+			ourD[0] = J.add(ourD[0], n)
 			if (((J.le(J.g(u_2, "hp"), 0.0) and (not J.eq(J.g(u_2, "id"), "p"))) and not J.t(stitchUp(u_2))) and not J.t(L_GamePantheon.faithSave(u_2))):
 				J.fcall(L_GameRuns.log_, [(J.s(J.g(u_2, "nick")) + " succumbs."), "bad"])
 				L_Fx.fxe("death", u_2)
@@ -1895,9 +1895,9 @@ static func recV(k = null):
 static func towerSplit(r = null):
 	J.sk(r, "twT", (J.g(r, "twT") if J.t(J.g(r, "twT")) else [0.0]))
 	J.mc_push(J.g(r, "twT"), (J.g(r, "tt") if J.t(J.g(r, "tt")) else 0.0))
-	var n_ = J.length_(J.g(r, "twT"))
-	if J.gt(n_, TW_SPLIT):
-		recLow("tw10", J.m_max_v([1.0, (J.n(J.gi(J.g(r, "twT"), (J.n(n_) - 1.0))) - J.n(J.gi(J.g(r, "twT"), ((J.n(n_) - 1.0) - J.n(TW_SPLIT)))))]))
+	var n = J.length_(J.g(r, "twT"))
+	if J.gt(n, TW_SPLIT):
+		recLow("tw10", J.m_max_v([1.0, (J.n(J.gi(J.g(r, "twT"), (J.n(n) - 1.0))) - J.n(J.gi(J.g(r, "twT"), ((J.n(n) - 1.0) - J.n(TW_SPLIT)))))]))
 		pass
 
 static func riftFast(r = null):
@@ -1987,8 +1987,8 @@ static func rollDoors(r = null):
 		pass
 	var pool = ["elite", "elite", "elite", "rest", "rest", "treasure"]
 	var out = ["fight"]
-	var n_ = (2.0 if (J.m_random() < 0.4) else 1.0)
-	while (J.lt(J.length_(out), J.add(1.0, n_)) and J.t(J.length_(pool))):
+	var n = (2.0 if (J.m_random() < 0.4) else 1.0)
+	while (J.lt(J.length_(out), J.add(1.0, n)) and J.t(J.length_(pool))):
 		var k = L_GameData.pick(pool)
 		J.mc_push(out, k)
 		var _f1 = func(x = null):
@@ -2072,8 +2072,8 @@ static func doorSight(di = null):
 		var _f3 = func(m = null):
 			return J.ge(J.mc_indexOf(L_GameData.MASTERY, L_GameData.masteryOf(J.gi(m, 0.0))), at)
 		return J.length_(J.mc_filter(ms, _f3))
-	var n_ = _f1
-	return J.m_max_v([0.0, (J.n(L_GameBrew.brewSight(di, L_GameCollection.collSight((2.0 if J.ge(J.fcall(n_, ["known"]), need_) else (1.0 if J.ge(J.fcall(n_, ["studied"]), need_) else 0.0))))) - J.n(L_GameWx.wxSight()))])
+	var n = _f1
+	return J.m_max_v([0.0, (J.n(L_GameBrew.brewSight(di, L_GameCollection.collSight((2.0 if J.ge(J.fcall(n, ["known"]), need_) else (1.0 if J.ge(J.fcall(n, ["studied"]), need_) else 0.0))))) - J.n(L_GameWx.wxSight()))])
 
 static func doorBoss(di = null):
 	var t = L_GameData.masteryOf(J.gi(J.g(J.gi(L_GameData.DUNGEONS, di), "boss"), 0.0))
@@ -2102,7 +2102,7 @@ static func setCount(si = null):
 	return (J.length_(J.mc_filter(L_GameData.GEAR_SLOTS, _f1)) if (J.t(L_GameData.S) and J.t(J.g(L_GameData.S, "equip"))) else 0.0)
 
 static func setB(k = null):
-	var n_ = 0.0
+	var n = 0.0
 	var i = 0.0
 	var _first1 = true
 	while true:
@@ -2114,13 +2114,13 @@ static func setB(k = null):
 			break
 		var c = setCount(i)
 		if J.ge(c, 2.0):
-			n_ = J.add(n_, (J.gi(J.gi(J.gi(SET_BONUS, i), 2.0), k) if J.t(J.gi(J.gi(J.gi(SET_BONUS, i), 2.0), k)) else 0.0))
+			n = J.add(n, (J.gi(J.gi(J.gi(SET_BONUS, i), 2.0), k) if J.t(J.gi(J.gi(J.gi(SET_BONUS, i), 2.0), k)) else 0.0))
 			pass
 		if J.ge(c, 3.0):
-			n_ = J.add(n_, (J.gi(J.gi(J.gi(SET_BONUS, i), 3.0), k) if J.t(J.gi(J.gi(J.gi(SET_BONUS, i), 3.0), k)) else 0.0))
+			n = J.add(n, (J.gi(J.gi(J.gi(SET_BONUS, i), 3.0), k) if J.t(J.gi(J.gi(J.gi(SET_BONUS, i), 3.0), k)) else 0.0))
 			pass
 		pass
-	return n_
+	return n
 
 static func usetCount(i = null):
 	var _f1 = func(id = null):
@@ -2130,7 +2130,7 @@ static func usetCount(i = null):
 	return (J.length_(J.mc_filter(J.g(J.gi(USET, i), "ids"), _f1)) if (J.t(L_GameData.S) and J.t(J.g(L_GameData.S, "equip"))) else 0.0)
 
 static func usetB(k = null):
-	var n_ = 0.0
+	var n = 0.0
 	var i = 0.0
 	var _first1 = true
 	while true:
@@ -2142,11 +2142,11 @@ static func usetB(k = null):
 			break
 		var c = usetCount(i)
 		if J.ge(c, 2.0):
-			n_ = J.add(n_, (J.gi(J.gi(J.g(J.gi(USET, i), "b"), 2.0), k) if J.t(J.gi(J.gi(J.g(J.gi(USET, i), "b"), 2.0), k)) else 0.0))
+			n = J.add(n, (J.gi(J.gi(J.g(J.gi(USET, i), "b"), 2.0), k) if J.t(J.gi(J.gi(J.g(J.gi(USET, i), "b"), 2.0), k)) else 0.0))
 			pass
 		if J.ge(c, 3.0):
-			n_ = J.add(n_, (J.gi(J.gi(J.g(J.gi(USET, i), "b"), 3.0), k) if J.t(J.gi(J.gi(J.g(J.gi(USET, i), "b"), 3.0), k)) else 0.0))
+			n = J.add(n, (J.gi(J.gi(J.g(J.gi(USET, i), "b"), 3.0), k) if J.t(J.gi(J.gi(J.g(J.gi(USET, i), "b"), 3.0), k)) else 0.0))
 			pass
 		pass
-	return n_
+	return n
 

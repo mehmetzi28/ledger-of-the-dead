@@ -54,8 +54,8 @@ static func _top():
 	var _f1 = func(f = null):
 		return J.mc_push(L_GamePhasesTown.SIEGE_NAMES, J.gi(f, 0.0))
 	J.mc_forEach(J.call_static("Object", "values", [SIEGE2_FOES]), _f1)
-	var _f2 = func(n_ = null):
-		return J.mc_push(L_GamePhasesTown.SIEGE_NAMES, n_)
+	var _f2 = func(n = null):
+		return J.mc_push(L_GamePhasesTown.SIEGE_NAMES, n)
 	J.mc_forEach(J.mc_slice(SIEGE_BOSSES, 1.0), _f2)
 	ROAD_IDS = ["north", "river", "grave"]
 	ROADS = {"north": {"name": "North road", "pay": 1.25, "desc": "One more foe in every wave, and the Bell Tower's defenses work twice as hard. Pays 25% more."}, "river": {"name": "River gate", "pay": 1.15, "desc": "One foe fewer in every wave, but every one an elite, and the boss acts a turn later. Pays 15% more."}, "grave": {"name": "Graveyard", "pay": 1.0, "desc": "Waves as usual. The Ossuary raises two fallen attackers at each wave instead of one."}}
@@ -185,20 +185,20 @@ static func sbl(k = null):
 
 static func siegeFoe2(tok = null, lvl = null, di = null, t = null):
 	if J.eq(tok, "boss"):
-		var n_ = siegeBossName(t)
-		var f = (J.gi(SBOSS_F, n_) if J.t(J.gi(SBOSS_F, n_)) else [1.0, 1.0])
+		var n = siegeBossName(t)
+		var f = (J.gi(SBOSS_F, n) if J.t(J.gi(SBOSS_F, n)) else [1.0, 1.0])
 		var s = L_GamePlayer.mobStats(di, J.add(lvl, L_GamePhasesTown.SIEGE_BOSS_LV), J.gi(f, 0.0), J.gi(f, 1.0), true, false)
 		var _o1 = L_GameData.S
 		var _t2 = J.n(J.g(_o1, "uid"))
 		J.sk(_o1, "uid", _t2 + 1.0)
-		var e = {"id": ("e" + J.s((_t2 + 1.0))), "name": n_, "base": n_, "role": "reaper", "rankI": di, "lvl": J.add(lvl, L_GamePhasesTown.SIEGE_BOSS_LV), "hf": J.gi(f, 0.0), "af": J.gi(f, 1.0), "boss": true, "elite": false, "maxHp": J.m_round((J.n(J.g(s, "hp")) * J.n(L_GamePhasesTown.SIEGE_HP))), "hp": 0.0, "atk": J.m_max_v([1.0, J.m_round((J.n(J.g(s, "atk")) * J.n(L_GamePhasesTown.SIEGE_ATK)))]), "dead": false, "living": true}
+		var e = {"id": ("e" + J.s((_t2 + 1.0))), "name": n, "base": n, "role": "reaper", "rankI": di, "lvl": J.add(lvl, L_GamePhasesTown.SIEGE_BOSS_LV), "hf": J.gi(f, 0.0), "af": J.gi(f, 1.0), "boss": true, "elite": false, "maxHp": J.m_round((J.n(J.g(s, "hp")) * J.n(L_GamePhasesTown.SIEGE_HP))), "hp": 0.0, "atk": J.m_max_v([1.0, J.m_round((J.n(J.g(s, "atk")) * J.n(L_GamePhasesTown.SIEGE_ATK)))]), "dead": false, "living": true}
 		J.sk(e, "hp", J.g(e, "maxHp"))
-		L_GameGateRules.giveAbility(e, (L_GamePhasesTown.SIEGE_MOVE if J.eq(n_, L_GamePhasesTown.SIEGE_BOSS) else J.gi(J.g(J.gi(L_GameBossKits.BOSS_KIT, n_), "moves"), 0.0)))
+		L_GameGateRules.giveAbility(e, (L_GamePhasesTown.SIEGE_MOVE if J.eq(n, L_GamePhasesTown.SIEGE_BOSS) else J.gi(J.g(J.gi(L_GameBossKits.BOSS_KIT, n), "moves"), 0.0)))
 		L_GameBossKits.giveKit(e)
-		if J.eq(n_, "The Witchfinder General"):
+		if J.eq(n, "The Witchfinder General"):
 			J.sk(e, "faith", 1.0)
 			pass
-		if J.eq(n_, "The Saint of Pyres"):
+		if J.eq(n, "The Saint of Pyres"):
 			J.sk(e, "martyr", 1.0)
 			pass
 		return e
@@ -284,8 +284,8 @@ static func bellK():
 	return (2.0 if ((J.t(J.g(L_GameData.S, "run")) and J.t(J.g(J.g(L_GameData.S, "run"), "siege"))) and J.eq(J.g(J.g(L_GameData.S, "run"), "road"), "north")) else 1.0)
 
 static func siegeBossLine(r = null):
-	var n_ = siegeBossName(J.g(r, "tier"))
-	return (("The Inquisitor Captain comes through the smoke." + J.s(L_GamePantheon.captainLine())) if J.eq(n_, L_GamePhasesTown.SIEGE_BOSS) else (J.s(n_) + " comes through the smoke."))
+	var n = siegeBossName(J.g(r, "tier"))
+	return (("The Inquisitor Captain comes through the smoke." + J.s(L_GamePantheon.captainLine())) if J.eq(n, L_GamePhasesTown.SIEGE_BOSS) else (J.s(n) + " comes through the smoke."))
 
 static func fireKitMove4(e = null, mv = null):
 	var r = J.g(L_GameData.S, "run")
@@ -372,35 +372,35 @@ static func siegeTwist(e = null):
 	if (not J.eq(J.g(e, "twist"), "absolve")):
 		return null
 		pass
-	var n_ = 0.0
+	var n = 0.0
 	for f in J.iter(L_GameRuns.liveFoes()):
 		var h = J.m_min_v([(J.n(J.g(f, "maxHp")) - J.n(J.g(f, "hp"))), J.m_round((J.n(J.g(f, "maxHp")) * J.n(ABSOLVE_HEAL)))])
 		if J.gt(h, 0.0):
 			var _o1 = f
 			var _t2 = J.add(J.g(_o1, "hp"), h)
 			J.sk(_o1, "hp", _t2)
-			n_ = J.n(n_) + 1.0
+			n = J.n(n) + 1.0
 			pass
 		pass
-	J.fcall(L_GameRuns.log_, [(((J.s(J.g(e, "name")) + " grants Absolution: ") + J.s(n_)) + " of the living mend, and it shelters behind its Templars."), "bad"])
+	J.fcall(L_GameRuns.log_, [(((J.s(J.g(e, "name")) + " grants Absolution: ") + J.s(n)) + " of the living mend, and it shelters behind its Templars."), "bad"])
 
 static func absolveDr(e = null, d = null):
 	var _f1 = func(o = null):
 		return (J.eq(J.g(o, "base"), "Templar Shieldwall") if J.t((J.gt(J.g(o, "hp"), 0.0) if J.t((not J.eq(o, e))) else (not J.eq(o, e)))) else (J.gt(J.g(o, "hp"), 0.0) if J.t((not J.eq(o, e))) else (not J.eq(o, e))))
 	return (J.m_round((J.n(d) * J.n(ABSOLVE_DR))) if ((J.eq(J.g(e, "twist"), "absolve") and J.t(J.g(L_GameData.S, "run"))) and J.mc_some(J.g(J.g(L_GameData.S, "run"), "enemies"), _f1)) else d)
 
-static func siegeRoleOf(n_ = null):
-	if J.mc_includes(SIEGE_BOSSES, n_):
+static func siegeRoleOf(n = null):
+	if J.mc_includes(SIEGE_BOSSES, n):
 		return "reaper"
 		pass
 	var _f1 = func(r = null):
-		return J.eq(J.gi(J.gi(L_GamePhasesTown.SIEGE_FOES, r), 0.0), n_)
+		return J.eq(J.gi(J.gi(L_GamePhasesTown.SIEGE_FOES, r), 0.0), n)
 	var a = J.mc_find(J.call_static("Object", "keys", [L_GamePhasesTown.SIEGE_FOES]), _f1)
 	if J.t(a):
 		return a
 		pass
 	var _f2 = func(f = null):
-		return J.eq(J.gi(f, 0.0), n_)
+		return J.eq(J.gi(f, 0.0), n)
 	var b = J.mc_find(J.call_static("Object", "values", [SIEGE2_FOES]), _f2)
 	return (J.gi(b, 1.0) if J.t(b) else "vanguard")
 

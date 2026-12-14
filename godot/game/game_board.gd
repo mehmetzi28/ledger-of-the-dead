@@ -328,12 +328,12 @@ static func apprBounty(a = null, t = null):
 		L_GameAppr.apprLoy(a, (-J.n(L_GameAppr.APPR_FAIL)))
 		return (("was beaten back working the bounty" + (((": " + J.mc_join(lost, ", ")) + " fell") if J.t(J.length_(lost)) else "")) + ".")
 		pass
-	var n_ = J.m_max_v([1.0, J.m_round((J.n(J.g(b, "n")) * J.n(APPR_BTY_K)))])
-	J.sk(b, "ap", J.add(J.bor(J.g(b, "ap"), 0.0), n_))
+	var n = J.m_max_v([1.0, J.m_round((J.n(J.g(b, "n")) * J.n(APPR_BTY_K)))])
+	J.sk(b, "ap", J.add(J.bor(J.g(b, "ap"), 0.0), n))
 	J.sk(b, "apn", J.g(a, "n"))
 	L_GameAppr.apprXp(a, (8.0 + (4.0 * J.n(di))))
 	L_GamePlayer.tally("apprBounty")
-	return (((("worked the bounty \"" + J.s(J.mcall(J.gi(L_GamePhasesTown.BOUNTIES, J.g(b, "id")), "t", [J.g(b, "n")]))) + "\" (+") + J.s(n_)) + ").")
+	return (((("worked the bounty \"" + J.s(J.mcall(J.gi(L_GamePhasesTown.BOUNTIES, J.g(b, "id")), "t", [J.g(b, "n")]))) + "\" (+") + J.s(n)) + ").")
 
 static func apprBountyPaid(b = null, out = null):
 	if not J.gt(J.g(b, "ap"), 0.0):

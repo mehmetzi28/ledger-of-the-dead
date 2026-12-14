@@ -211,22 +211,22 @@ static func vilShut(v = null):
 	var _t1 = vilGone(v)
 	return (_t1 if J.t(_t1) else J.le(vilSt(v), VIL_SHUT))
 
-static func vilAlly(v = null, n_ = null):
+static func vilAlly(v = null, n = null):
 	var _t1 = ((not J.t(vilGone(v))) if J.t(VIL_ON) else VIL_ON)
-	return (J.ge(vilSt(v), (n_ if J.t(n_) else VIL_ALLY)) if J.t(_t1) else _t1)
+	return (J.ge(vilSt(v), (n if J.t(n) else VIL_ALLY)) if J.t(_t1) else _t1)
 
 static func knightOn():
 	var _t1 = ((not not ((J.t(L_GameData.S) and J.t(J.g(L_GameData.S, "vil"))) and J.t(J.g(J.g(L_GameData.S, "vil"), "knight")))) if J.t(VIL_ON) else VIL_ON)
 	return (vilAlly("aldric") if J.t(_t1) else _t1)
 
-static func stand(v = null, n_ = null, why = null):
-	if (((not J.t(VIL_ON) or not J.t(J.gi(VILLAGES, v))) or not J.t(n_)) or J.t(vilGone(v))):
+static func stand(v = null, n = null, why = null):
+	if (((not J.t(VIL_ON) or not J.t(J.gi(VILLAGES, v))) or not J.t(n)) or J.t(vilGone(v))):
 		return 0.0
 		pass
 	var x = vil(v)
 	var b0 = J.g(vilBand(v), "id")
 	var st0 = J.g(x, "st")
-	J.sk(x, "st", L_GameSpokes.spkFloor(v, st0, L_GameData.clamp_(J.m_round(J.add(J.g(x, "st"), n_)), (-100.0), 100.0)))
+	J.sk(x, "st", L_GameSpokes.spkFloor(v, st0, L_GameData.clamp_(J.m_round(J.add(J.g(x, "st"), n)), (-100.0), 100.0)))
 	var b = vilBand(v)
 	if (not J.eq(J.g(b, "id"), b0)):
 		var _f1 = func(y = null):
@@ -250,11 +250,11 @@ static func stand(v = null, n_ = null, why = null):
 				L_GamePlayer.notify((J.s(KNIGHT_NICK) + " rides home to Saint Aldric's. He will not fight for a keeper they no longer trust."), "bad")
 				pass
 		pass
-	return n_
+	return n
 
-static func standAll(n_ = null, why = null):
+static func standAll(n = null, why = null):
 	var _f1 = func(v = null):
-		return stand(v, n_, why)
+		return stand(v, n, why)
 	return J.mc_forEach(VIL_IDS, _f1)
 
 static func vilPriceK(v = null):
@@ -568,8 +568,8 @@ static func raidWon(r = null):
 	var P_ = J.gi(VIL_PEOPLE, v)
 	var M = L_GameMap.mapSt()
 	var sg_ = J.g(r, "di")
-	var n_ = J.add(J.gi(VIL_RAID_N, 0.0), J.m_floor((J.m_random() * ((J.n(J.gi(VIL_RAID_N, 1.0)) - J.n(J.gi(VIL_RAID_N, 0.0))) + 1.0))))
-	var take = J.m_min_v([n_, J.m_max_v([0.0, J.g(x, "pop")])])
+	var n = J.add(J.gi(VIL_RAID_N, 0.0), J.m_floor((J.m_random() * ((J.n(J.gi(VIL_RAID_N, 1.0)) - J.n(J.gi(VIL_RAID_N, 0.0))) + 1.0))))
+	var take = J.m_min_v([n, J.m_max_v([0.0, J.g(x, "pop")])])
 	var i = 0.0
 	var _first1 = true
 	while true:
@@ -834,16 +834,16 @@ static func vilSalt(M = null):
 	if ((not J.t(s) or not J.gt(J.g(s, "salt"), 0.0)) or not J.t(J.length_(B))):
 		return []
 		pass
-	var n_ = J.m_min_v([J.g(s, "salt"), J.length_(B)])
-	var keep = J.mc_slice(B, 0.0, n_)
+	var n = J.m_min_v([J.g(s, "salt"), J.length_(B)])
+	var keep = J.mc_slice(B, 0.0, n)
 	var _o1 = s
-	var _t2 = (J.n(J.g(_o1, "salt")) - J.n(n_))
+	var _t2 = (J.n(J.g(_o1, "salt")) - J.n(n))
 	J.sk(_o1, "salt", _t2)
 	if not J.t(J.g(s, "salt")):
 		J.del(s, "salt")
 		pass
-	L_GamePlayer.tally("salted", n_)
-	L_GamePlayer.notify((((("Grain-salt keeps " + J.s(n_)) + " dug bod") + ("ies" if J.gt(n_, 1.0) else "y")) + " through the dawn."), "ok")
+	L_GamePlayer.tally("salted", n)
+	L_GamePlayer.notify((((("Grain-salt keeps " + J.s(n)) + " dug bod") + ("ies" if J.gt(n, 1.0) else "y")) + " through the dawn."), "ok")
 	return keep
 
 static func vilGrave(sid = null):

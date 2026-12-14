@@ -88,23 +88,23 @@ static func trText(s = null):
 
 static func trNumWord(d = null):
 	var f = J.mc_match(J.s(d), J.re("[.,](\\d+)$", ""))
-	var n_ = (J.n(J.gi(f, 1.0)) if J.t(f) else J.parse_int(J.s(d), 10.0))
-	if not J.is_finite_(n_):
+	var n = (J.n(J.gi(f, 1.0)) if J.t(f) else J.parse_int(J.s(d), 10.0))
+	if not J.is_finite_(n):
 		return null
 		pass
-	if J.eq(n_, 0.0):
+	if J.eq(n, 0.0):
 		return "sıfır"
 		pass
-	if J.t(J.mod(n_, 10.0)):
-		return J.gi(TR_NUM_W, J.mod(n_, 10.0))
+	if J.t(J.mod(n, 10.0)):
+		return J.gi(TR_NUM_W, J.mod(n, 10.0))
 		pass
-	if J.t(J.mod(n_, 100.0)):
-		return J.gi(TR_TEN_W, J.div(J.mod(n_, 100.0), 10.0))
+	if J.t(J.mod(n, 100.0)):
+		return J.gi(TR_TEN_W, J.div(J.mod(n, 100.0), 10.0))
 		pass
-	if J.t(J.mod(n_, 1000.0)):
+	if J.t(J.mod(n, 1000.0)):
 		return "yüz"
 		pass
-	if J.t(J.mod(n_, 1000000.0)):
+	if J.t(J.mod(n, 1000000.0)):
 		return "bin"
 		pass
 	return "milyon"
@@ -231,10 +231,10 @@ static func trText1(s = null):
 				continue
 				pass
 			if J.t(g):
-				var _f3 = func(x_1 = null, n_ = null):
-					return trText((J.gi(g, J.n(n_)) if J.t(J.gi(g, J.n(n_))) else ""))
-				var _f4 = func(x_2 = null, n__1 = null):
-					return (J.gi(g, J.n(n__1)) if J.t(J.gi(g, J.n(n__1))) else "")
+				var _f3 = func(x_1 = null, n = null):
+					return trText((J.gi(g, J.n(n)) if J.t(J.gi(g, J.n(n))) else ""))
+				var _f4 = func(x_2 = null, n_1 = null):
+					return (J.gi(g, J.n(n_1)) if J.t(J.gi(g, J.n(n_1))) else "")
 				v = J.mc_replace(J.mc_replace(rep, J.re("\\{t(\\d)\\}", "g"), _f3), J.re("\\$(\\d)", "g"), _f4)
 				break
 				pass
@@ -333,17 +333,17 @@ static func trDom(root = null):
 		return null
 		pass
 	var w = J.call_static("document", "createTreeWalker", [root, 4.0])
-	var n_ = null
+	var n = null
 	while true:
 		var _t2 = J.mcall(w, "nextNode", [])
-		n_ = _t2
+		n = _t2
 		if not (J.t(_t2)):
 			break
-		var v = J.g(n_, "nodeValue")
+		var v = J.g(n, "nodeValue")
 		if J.mc_test(J.re("[A-Za-z]", ""), v):
 			var t = trText(v)
 			if (not J.eq(t, v)):
-				J.sk(n_, "nodeValue", t)
+				J.sk(n, "nodeValue", t)
 				pass
 			pass
 		pass

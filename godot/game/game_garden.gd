@@ -157,20 +157,20 @@ static func fertilize(i = null, k = null):
 		J.sk(J.g(p, "f"), "salt", (J.bor(J.g(J.g(p, "f"), "salt"), 0.0) + 1.0))
 		pass
 	if J.eq(k, "blood"):
-		var n_ = GARDEN_BLOOD
+		var n = GARDEN_BLOOD
 		var _f5 = func(a = null, b = null):
 			return (J.n(J.gi(J.g(L_GameData.S, "trophies"), b)) - J.n(J.gi(J.g(L_GameData.S, "trophies"), a)))
 		for x in J.iter(J.mc_sort(menderTrophies(), _f5)):
-			var t = J.m_min_v([n_, J.gi(J.g(L_GameData.S, "trophies"), x)])
+			var t = J.m_min_v([n, J.gi(J.g(L_GameData.S, "trophies"), x)])
 			var _o6 = J.g(L_GameData.S, "trophies")
 			var _k7 = x
 			var _t8 = (J.n(J.gi(_o6, _k7)) - J.n(t))
 			J.si(_o6, _k7, _t8)
-			n_ = (J.n(n_) - J.n(t))
+			n = (J.n(n) - J.n(t))
 			if not J.t(J.gi(J.g(L_GameData.S, "trophies"), x)):
 				J.del(J.g(L_GameData.S, "trophies"), x)
 				pass
-			if not J.t(n_):
+			if not J.t(n):
 				break
 				pass
 			pass
@@ -189,11 +189,11 @@ static func graftOpts(p = null):
 		return (J.ge(J.bor(J.gi(J.g(L_GameData.S, "trophies"), k), 0.0), GRAFT_TRO) if J.t(_t2) else _t2)
 	var _f3 = func(k_1 = null):
 		return J.mc_replace(k_1, J.re("^t:", ""), "")
-	var _f4 = func(n_ = null, i = null, a = null):
-		var _t5 = J.eq(J.mc_indexOf(a, n_), i)
-		var _t6 = (J.gi(L_GameKits.KIT_OF, n_) if J.t(_t5) else _t5)
-		var _t7 = ((not J.eq(n_, J.g(J.g(p, "c"), "base"))) if J.t(_t6) else _t6)
-		return (L_GameWorkshop.kindInfo(n_) if J.t(_t7) else _t7)
+	var _f4 = func(n = null, i = null, a = null):
+		var _t5 = J.eq(J.mc_indexOf(a, n), i)
+		var _t6 = (J.gi(L_GameKits.KIT_OF, n) if J.t(_t5) else _t5)
+		var _t7 = ((not J.eq(n, J.g(J.g(p, "c"), "base"))) if J.t(_t6) else _t6)
+		return (L_GameWorkshop.kindInfo(n) if J.t(_t7) else _t7)
 	return ([] if not J.t(p) else J.mc_filter(J.mc_map(J.mc_filter(J.call_static("Object", "keys", [(J.g(L_GameData.S, "trophies") if J.t(J.g(L_GameData.S, "trophies")) else {})]), _f1), _f3), _f4))
 
 static func graft(i = null, kind = null):

@@ -200,52 +200,52 @@ static func psSeals():
 		return J.add(a, J.bor(J.gi(J.g(L_GameData.S, "trophies"), k_1), 0.0))
 	return J.mc_reduce(J.mc_filter(J.call_static("Object", "keys", [(J.g(L_GameData.S, "trophies") if J.t(J.g(L_GameData.S, "trophies")) else {})]), _f1), _f2, 0.0)
 
-static func psAddTok(n_ = null):
-	if (((not J.t(pOn()) or not J.gt(n_, 0.0)) or J.eq(J.typeof_(L_GamePit.PIT_ON), "undefined")) or not J.t(L_GamePit.PIT_ON)):
+static func psAddTok(n = null):
+	if (((not J.t(pOn()) or not J.gt(n, 0.0)) or J.eq(J.typeof_(L_GamePit.PIT_ON), "undefined")) or not J.t(L_GamePit.PIT_ON)):
 		return 0.0
 		pass
 	var P_ = L_GamePit.pitSt()
-	J.sk(P_, "tok", J.add(J.bor(J.g(P_, "tok"), 0.0), n_))
-	L_GamePlayer.tally("psTok", n_)
-	return n_
+	J.sk(P_, "tok", J.add(J.bor(J.g(P_, "tok"), 0.0), n))
+	L_GamePlayer.tally("psTok", n)
+	return n
 
-static func psAddShards(n_ = null, why = null):
-	if ((not J.t(pOn()) or not J.gt(n_, 0.0)) or ((not J.eq(J.typeof_global("RIFT_ON"), "undefined")) and not J.t(J.get_global("RIFT_ON")))):
+static func psAddShards(n = null, why = null):
+	if ((not J.t(pOn()) or not J.gt(n, 0.0)) or ((not J.eq(J.typeof_global("RIFT_ON"), "undefined")) and not J.t(J.get_global("RIFT_ON")))):
 		return 0.0
 		pass
-	L_GamePlayer.tally("psShards", n_)
-	return L_GameRift.gainShards(n_, (why if J.t(why) else "the purse"))
+	L_GamePlayer.tally("psShards", n)
+	return L_GameRift.gainShards(n, (why if J.t(why) else "the purse"))
 
-static func psAddOre(n_ = null):
-	if ((not J.t(pOn()) or not J.gt(n_, 0.0)) or not J.t(L_GameMap.MAP_ON)):
+static func psAddOre(n = null):
+	if ((not J.t(pOn()) or not J.gt(n, 0.0)) or not J.t(L_GameMap.MAP_ON)):
 		return 0.0
 		pass
 	var M = L_GameMap.mapSt()
 	var was = J.bor(J.g(M, "ore"), 0.0)
-	J.sk(M, "ore", J.m_min_v([L_GameRoads.ORE_HOLD, J.add(was, n_)]))
+	J.sk(M, "ore", J.m_min_v([L_GameRoads.ORE_HOLD, J.add(was, n)]))
 	L_GamePlayer.tally("psOre", (J.n(J.g(M, "ore")) - J.n(was)))
 	return (J.n(J.g(M, "ore")) - J.n(was))
 
-static func psAddEss(n_ = null):
-	if ((not J.t(pOn()) or not J.gt(n_, 0.0)) or not J.t(L_GameSpirit.SPIRIT_ON)):
+static func psAddEss(n = null):
+	if ((not J.t(pOn()) or not J.gt(n, 0.0)) or not J.t(L_GameSpirit.SPIRIT_ON)):
 		return 0.0
 		pass
-	J.sk(L_GameData.S, "essence", J.add((J.g(L_GameData.S, "essence") if J.t(J.g(L_GameData.S, "essence")) else 0.0), n_))
-	L_GamePlayer.tally("essence", n_)
-	L_GamePlayer.tally("psEss", n_)
-	return n_
+	J.sk(L_GameData.S, "essence", J.add((J.g(L_GameData.S, "essence") if J.t(J.g(L_GameData.S, "essence")) else 0.0), n))
+	L_GamePlayer.tally("essence", n)
+	L_GamePlayer.tally("psEss", n)
+	return n
 
-static func psAddSalt(n_ = null):
-	if (((not J.t(pOn()) or not J.gt(n_, 0.0)) or J.eq(J.typeof_(L_GameVillages.VIL_ON), "undefined")) or not J.t(L_GameVillages.VIL_ON)):
+static func psAddSalt(n = null):
+	if (((not J.t(pOn()) or not J.gt(n, 0.0)) or J.eq(J.typeof_(L_GameVillages.VIL_ON), "undefined")) or not J.t(L_GameVillages.VIL_ON)):
 		return 0.0
 		pass
 	var s = L_GameVillages.vilAll()
 	var was = J.bor(J.g(s, "salt"), 0.0)
-	J.sk(s, "salt", J.m_min_v([L_GameVillages.VIL_SALT_MAX, J.add(was, n_)]))
+	J.sk(s, "salt", J.m_min_v([L_GameVillages.VIL_SALT_MAX, J.add(was, n)]))
 	return (J.n(J.g(s, "salt")) - J.n(was))
 
-static func psRP(n_ = null):
-	return (L_GameResearch.rsGain(n_, "purse") if J.t(pOn()) else 0.0)
+static func psRP(n = null):
+	return (L_GameResearch.rsGain(n, "purse") if J.t(pOn()) else 0.0)
 
 static func psRepelled(L_ = null, band = null, res = null):
 	if not J.t(pOn()):
@@ -283,12 +283,12 @@ static func psRepelled(L_ = null, band = null, res = null):
 		J.sk(L_, "ps", J.mc_join(got, ", "))
 		pass
 
-static func psNemesis(n_ = null):
+static func psNemesis(n = null):
 	if not J.t(pOn()):
 		return null
 		pass
 	psRP(3.0)
-	if J.ge(J.g(n_, "g"), 5.0):
+	if J.ge(J.g(n, "g"), 5.0):
 		psAddShards(3.0, "it walked through the folds")
 		pass
 
@@ -320,8 +320,8 @@ static func psSpellsKept(r = null, fell = null):
 	if (((not J.t(pOn()) or not J.t(L_GameSpirit.SPIRIT_ON)) or J.t(fell)) or J.t(J.g(r, "spX"))):
 		return 0.0
 		pass
-	var n_ = J.m_floor(J.div(J.length_(L_GameSpirit.spellsL()), J.n(PS_SPELL)))
-	return (psAddEss(n_) if J.gt(n_, 0.0) else 0.0)
+	var n = J.m_floor(J.div(J.length_(L_GameSpirit.spellsL()), J.n(PS_SPELL)))
+	return (psAddEss(n) if J.gt(n, 0.0) else 0.0)
 
 static func psSaltWhy():
 	if not J.t(pOn()):
@@ -405,35 +405,35 @@ static func psTemperPay(it = null, c = null, pay = null):
 
 static func psTemperSpend(it = null, pay = null):
 	if J.eq(pay, "s"):
-		var n_ = psShardTemper(it)
+		var n = psShardTemper(it)
 		var _o1 = J.g(L_GameData.S, "rift")
-		var _t2 = (J.n(J.g(_o1, "shards")) - J.n(n_))
+		var _t2 = (J.n(J.g(_o1, "shards")) - J.n(n))
 		J.sk(_o1, "shards", _t2)
 		var _o3 = psSt()
 		var _t4 = J.g(L_GameData.S, "day")
 		J.sk(_o3, "d", _t4)
 		J.sk(J.g(L_GameData.S, "purse"), "st", J.g(L_GameData.S, "day"))
 		L_GamePlayer.tally("psShardTemper")
-		L_GamePlayer.tally("psShardsOut", n_)
+		L_GamePlayer.tally("psShardsOut", n)
 		pass
 	else:
 		if J.eq(pay, "o"):
-			var n__1 = psOreUse()
+			var n_1 = psOreUse()
 			var _o5 = J.g(L_GameData.S, "map")
-			var _t6 = (J.n(J.g(_o5, "ore")) - J.n(n__1))
+			var _t6 = (J.n(J.g(_o5, "ore")) - J.n(n_1))
 			J.sk(_o5, "ore", _t6)
 			if not J.t(J.g(J.g(L_GameData.S, "map"), "ore")):
 				J.del(J.g(L_GameData.S, "map"), "ore")
 				pass
 			L_GamePlayer.tally("psOreTemper")
-			L_GamePlayer.tally("psOreOut", n__1)
+			L_GamePlayer.tally("psOreOut", n_1)
 			pass
 
 static func psLensLeft():
 	var P_ = (J.g(L_GameData.S, "purse") if J.t(J.g(L_GameData.S, "purse")) else {})
 	return (J.m_max_v([0.0, (J.n(PS_LENS_WK) - J.bor(J.g(P_, "ln"), 0.0))]) if J.eq(J.g(P_, "lw"), L_GameBrew.weekOf(J.g(L_GameData.S, "day"))) else PS_LENS_WK)
 
-static func psLensWhy(n_ = null):
+static func psLensWhy(n = null):
 	if ((not J.t(pOn()) or not J.t(L_GameResearch.RESEARCH_ON)) or ((not J.eq(J.typeof_global("RIFT_ON"), "undefined")) and not J.t(J.get_global("RIFT_ON")))):
 		return "off"
 		pass
@@ -443,21 +443,21 @@ static func psLensWhy(n_ = null):
 	if not J.ge(L_GamePhasesTown.bl("library"), 1.0):
 		return "Needs the Library."
 		pass
-	n_ = J.bor(n_, 0.0)
-	if J.lt(n_, 1.0):
+	n = J.bor(n, 0.0)
+	if J.lt(n, 1.0):
 		return "Nothing to grind."
 		pass
-	if J.lt(psLensLeft(), n_):
+	if J.lt(psLensLeft(), n):
 		return (((("The lens takes " + J.s(PS_LENS_WK)) + " shards a week (") + J.s(psLensLeft())) + " left).")
 		pass
-	if J.lt(psShards(), n_):
-		return (("Needs " + J.s(n_)) + " Rift Shards.")
+	if J.lt(psShards(), n):
+		return (("Needs " + J.s(n)) + " Rift Shards.")
 		pass
 	return ""
 
-static func psLens(n_ = null):
-	n_ = J.bor(n_, 0.0)
-	if J.t(psLensWhy(n_)):
+static func psLens(n = null):
+	n = J.bor(n, 0.0)
+	if J.t(psLensWhy(n)):
 		return 0.0
 		pass
 	var P_ = psSt()
@@ -467,14 +467,14 @@ static func psLens(n_ = null):
 		J.sk(P_, "ln", 0.0)
 		pass
 	var _o1 = P_
-	var _t2 = J.add(J.g(_o1, "ln"), n_)
+	var _t2 = J.add(J.g(_o1, "ln"), n)
 	J.sk(_o1, "ln", _t2)
 	var _o3 = J.g(L_GameData.S, "rift")
-	var _t4 = (J.n(J.g(_o3, "shards")) - J.n(n_))
+	var _t4 = (J.n(J.g(_o3, "shards")) - J.n(n))
 	J.sk(_o3, "shards", _t4)
-	L_GamePlayer.tally("psShardsOut", n_)
-	L_GamePlayer.tally("psLens", n_)
-	return L_GameResearch.rsGain((J.n(n_) * J.n(PS_LENS_RP)), "lens")
+	L_GamePlayer.tally("psShardsOut", n)
+	L_GamePlayer.tally("psLens", n)
+	return L_GameResearch.rsGain((J.n(n) * J.n(PS_LENS_RP)), "lens")
 
 static func psTrain(m = null, times = null, lv = null):
 	var _f1 = func(x = null):
@@ -610,16 +610,16 @@ static func psTrap(i = null, k = null):
 		return false
 		pass
 	var T_ = J.gi(L_GameCrypt.CR_TRAP, k)
-	var n_ = psTrapTok(T_)
+	var n = psTrapTok(T_)
 	var _o1 = J.g(L_GameData.S, "pit")
-	var _t2 = (J.n(J.g(_o1, "tok")) - J.n(n_))
+	var _t2 = (J.n(J.g(_o1, "tok")) - J.n(n))
 	J.sk(_o1, "tok", _t2)
 	var _o3 = L_GameData.S
 	var _t4 = J.add(J.g(_o3, "gold"), J.m_ceil(J.div(J.n(J.g(T_, "g")), 2.0)))
 	J.sk(_o3, "gold", _t4)
 	if not J.t(L_GameCrypt.crTrap(i, k)):
 		var _o5 = J.g(L_GameData.S, "pit")
-		var _t6 = J.add(J.g(_o5, "tok"), n_)
+		var _t6 = J.add(J.g(_o5, "tok"), n)
 		J.sk(_o5, "tok", _t6)
 		var _o7 = L_GameData.S
 		var _t8 = (J.n(J.g(_o7, "gold")) - J.m_ceil(J.div(J.n(J.g(T_, "g")), 2.0)))
@@ -627,7 +627,7 @@ static func psTrap(i = null, k = null):
 		return false
 		pass
 	L_GamePlayer.tally("psTrap")
-	L_GamePlayer.tally("psTokOut", n_)
+	L_GamePlayer.tally("psTokOut", n)
 	return true
 
 static func psDoorWhy():
@@ -821,14 +821,14 @@ static func psCloth(id = null):
 	if J.t(psClothWhy(id)):
 		return false
 		pass
-	var n_ = PS_CLOTH
+	var n = PS_CLOTH
 	var _f1 = func(a = null, b = null):
 		return (J.n(J.gi(J.g(L_GameData.S, "parts"), b)) - J.n(J.gi(J.g(L_GameData.S, "parts"), a)))
 	for k in J.iter(J.mc_sort(J.call_static("Object", "keys", [J.g(L_GameData.S, "parts")]), _f1)):
-		while (J.gt(n_, 0.0) and J.t(L_GameWorkshop.usePart(k))):
-			n_ = J.n(n_) + -1.0
+		while (J.gt(n, 0.0) and J.t(L_GameWorkshop.usePart(k))):
+			n = J.n(n) + -1.0
 			pass
-		if not J.t(n_):
+		if not J.t(n):
 			break
 			pass
 		pass
@@ -846,22 +846,22 @@ static func psPlateCan(m = null):
 static func psHave(k = null):
 	return (psShards() if J.eq(k, "shards") else (psTok() if J.eq(k, "tok") else (psEss() if J.eq(k, "ess") else (psSalt() if J.eq(k, "salt") else 0.0))))
 
-static func psSpend(k = null, n_ = null):
+static func psSpend(k = null, n = null):
 	if J.eq(k, "shards"):
 		var _o1 = J.g(L_GameData.S, "rift")
-		var _t2 = (J.n(J.g(_o1, "shards")) - J.n(n_))
+		var _t2 = (J.n(J.g(_o1, "shards")) - J.n(n))
 		J.sk(_o1, "shards", _t2)
 		pass
 	else:
 		if J.eq(k, "tok"):
 			var _o3 = J.g(L_GameData.S, "pit")
-			var _t4 = (J.n(J.g(_o3, "tok")) - J.n(n_))
+			var _t4 = (J.n(J.g(_o3, "tok")) - J.n(n))
 			J.sk(_o3, "tok", _t4)
 			pass
 		else:
 			if J.eq(k, "ess"):
 				var _o5 = L_GameData.S
-				var _t6 = (J.n(J.g(_o5, "essence")) - J.n(n_))
+				var _t6 = (J.n(J.g(_o5, "essence")) - J.n(n))
 				J.sk(_o5, "essence", _t6)
 				if not J.t(J.g(L_GameData.S, "essence")):
 					J.del(L_GameData.S, "essence")
@@ -870,13 +870,13 @@ static func psSpend(k = null, n_ = null):
 			else:
 				if J.eq(k, "salt"):
 					var _o7 = J.g(L_GameData.S, "vil")
-					var _t8 = (J.n(J.g(_o7, "salt")) - J.n(n_))
+					var _t8 = (J.n(J.g(_o7, "salt")) - J.n(n))
 					J.sk(_o7, "salt", _t8)
 					if not J.t(J.g(J.g(L_GameData.S, "vil"), "salt")):
 						J.del(J.g(L_GameData.S, "vil"), "salt")
 						pass
 					pass
-	L_GamePlayer.tally((("ps" + ("Shards" if J.eq(k, "shards") else ("Tok" if J.eq(k, "tok") else ("Ess" if J.eq(k, "ess") else "Salt")))) + "Out"), n_)
+	L_GamePlayer.tally((("ps" + ("Shards" if J.eq(k, "shards") else ("Tok" if J.eq(k, "tok") else ("Ess" if J.eq(k, "ess") else "Salt")))) + "Out"), n)
 
 static func rsWhy2(id = null):
 	var c = J.gi(RS_COST2, id)
@@ -925,10 +925,10 @@ static func psHeart():
 static func psPartKind():
 	var _f1 = func(k = null):
 		return J.mc_replace(k, J.re("^t:", ""), "")
-	var _f2 = func(n_ = null, i = null, a = null):
-		var _t3 = J.eq(J.mc_indexOf(a, n_), i)
-		var _t4 = (L_GameWorkshop.kindInfo(n_) if J.t(_t3) else _t3)
-		return (L_GameArmy.charmKnown(n_) if J.t(_t4) else _t4)
+	var _f2 = func(n = null, i = null, a = null):
+		var _t3 = J.eq(J.mc_indexOf(a, n), i)
+		var _t4 = (L_GameWorkshop.kindInfo(n) if J.t(_t3) else _t3)
+		return (L_GameArmy.charmKnown(n) if J.t(_t4) else _t4)
 	var K = J.mc_filter(J.mc_concat(J.mc_map(J.call_static("Object", "keys", [(J.g(L_GameData.S, "trophies") if J.t(J.g(L_GameData.S, "trophies")) else {})]), _f1), J.call_static("Object", "keys", [(J.g(L_GameData.S, "parts") if J.t(J.g(L_GameData.S, "parts")) else {})])), _f2)
 	return (J.gi(K, 0.0) if J.t(J.gi(K, 0.0)) else null)
 

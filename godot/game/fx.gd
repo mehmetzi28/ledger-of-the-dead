@@ -176,24 +176,24 @@ static func fxSpoils():
 	J.sk(FXB, "loot", k)
 	var bag = fxBox(J.mcall(el, "querySelector", [".lf-bag"]))
 	var its = J.call_static("Array", "from", [J.mcall(el, "querySelectorAll", [".lf-i"])])
-	var _f2 = func(i = null, n_ = null):
+	var _f2 = func(i = null, n = null):
 		var b = fxBox(i)
 		if (J.t(b) and J.t(bag)):
 			J.mcall(J.g(i, "style"), "setProperty", ["--dx", (J.s(((J.n(J.add(J.g(bag, "x"), J.div(J.n(J.g(bag, "w")), 2.0))) - J.n(J.g(b, "x"))) - J.div(J.n(J.g(b, "w")), 2.0))) + "px")])
 			J.mcall(J.g(i, "style"), "setProperty", ["--dy", (J.s(((J.n(J.add(J.g(bag, "y"), J.div(J.n(J.g(bag, "h")), 2.0))) - J.n(J.g(b, "y"))) - J.div(J.n(J.g(b, "h")), 2.0))) + "px")])
 			pass
-		J.mcall(J.g(i, "style"), "setProperty", ["--d", (J.s((J.n(n_) * 90.0)) + "ms")])
+		J.mcall(J.g(i, "style"), "setProperty", ["--d", (J.s((J.n(n) * 90.0)) + "ms")])
 	J.mc_forEach(its, _f2)
 	J.mcall(J.g(el, "style"), "setProperty", ["--e", (J.s(((J.length_(its) * 90.0) + 1350.0)) + "ms")])
 	J.mc_add(J.g(el, "classList"), "go")
 	var g = J.mcall(el, "querySelector", [".gold-up"])
-	var n__1 = (J.n(J.mcall(g, "getAttribute", ["data-n"])) if J.t(g) else 0.0)
-	if (J.gt(n__1, 0.0) and J.t(J.g(J.builtin("window"), "requestAnimationFrame"))):
+	var n_1 = (J.n(J.mcall(g, "getAttribute", ["data-n"])) if J.t(g) else 0.0)
+	if (J.gt(n_1, 0.0) and J.t(J.g(J.builtin("window"), "requestAnimationFrame"))):
 		var t0 = J.call_static("performance", "now", [])
 		var f = [null]
 		var _f3 = func(t = null):
 			var q = J.m_min_v([1.0, J.div((J.n(t) - J.n(t0)), 800.0)])
-			J.sk(g, "textContent", J.mc_toLocaleString(J.m_round((J.n(n__1) * (1.0 - ((1.0 - J.n(q)) * (1.0 - J.n(q))))))))
+			J.sk(g, "textContent", J.mc_toLocaleString(J.m_round((J.n(n_1) * (1.0 - ((1.0 - J.n(q)) * (1.0 - J.n(q))))))))
 			if (J.lt(q, 1.0) and J.t(J.g(g, "isConnected"))):
 				J.fcall(J.get_global("requestAnimationFrame"), [f[0]])
 				pass
@@ -358,8 +358,8 @@ static func fxColours():
 	var cs = [null]
 	cs[0] = null
 	cs[0] = J.fcall(J.get_global("getComputedStyle"), [J.g(J.builtin("document"), "documentElement")])
-	var _f2 = func(n_ = null, d_1 = null):
-		return (J.fcall(hex, [J.mcall(cs[0], "getPropertyValue", [n_]), d_1]) if J.t(cs[0]) else d_1)
+	var _f2 = func(n = null, d_1 = null):
+		return (J.fcall(hex, [J.mcall(cs[0], "getPropertyValue", [n]), d_1]) if J.t(cs[0]) else d_1)
 	var g = _f2
 	return {"bone": J.fcall(g, ["--bone", 15261382.0]), "ash": J.fcall(g, ["--mute", 10129281.0]), "ember": J.fcall(g, ["--ember", 14715452.0]), "soul": J.fcall(g, ["--soul", 9426026.0]), "blood": J.fcall(g, ["--blood", 12073514.0]), "gold": J.fcall(g, ["--gold", 13870669.0]), "ward": J.fcall(g, ["--ward", 14537656.0]), "soot": 1840144.0}
 
@@ -460,7 +460,7 @@ static func fxGo():
 static func fxC(r = null):
 	return {"x": J.add(J.g(r, "x"), J.div(J.n(J.g(r, "w")), 2.0)), "y": J.add(J.g(r, "y"), J.div(J.n(J.g(r, "h")), 2.0))}
 
-static func fxChips(c = null, n_ = null, t = null, col = null, big = null):
+static func fxChips(c = null, n = null, t = null, col = null, big = null):
 	var i = 0.0
 	var _first1 = true
 	while true:
@@ -468,7 +468,7 @@ static func fxChips(c = null, n_ = null, t = null, col = null, big = null):
 			i = J.n(i) + 1.0
 			pass
 		_first1 = false
-		if not (J.lt(i, n_)):
+		if not (J.lt(i, n)):
 			break
 		var a = fxR((-PI), 0.0)
 		var v = (J.n(fxR(0.08, 0.22)) * (1.4 if J.t(big) else 1.0))
@@ -485,7 +485,7 @@ static func fxSlash(r = null, t = null, col = null, crit = null):
 		pass
 	fxChips(c, (9.0 if J.t(crit) else 5.0), J.add(t, 30.0), col, crit)
 
-static func fxSpark(r = null, t = null, col = null, n_ = null):
+static func fxSpark(r = null, t = null, col = null, n = null):
 	var c = fxC(r)
 	var x = J.add(J.g(c, "x"), fxR(((-J.n(J.g(r, "w"))) * 0.25), (J.n(J.g(r, "w")) * 0.25)))
 	var y = J.add(J.g(c, "y"), fxR(((-J.n(J.g(r, "h"))) * 0.2), (J.n(J.g(r, "h")) * 0.2)))
@@ -497,7 +497,7 @@ static func fxSpark(r = null, t = null, col = null, n_ = null):
 			i = J.n(i) + 1.0
 			pass
 		_first1 = false
-		if not (J.lt(i, n_)):
+		if not (J.lt(i, n)):
 			break
 		var a = fxR(0.0, 6.3)
 		var v = fxR(0.06, 0.16)
@@ -523,7 +523,7 @@ static func fxHurt(r = null, t = null, col = null, o = null):
 		fxP({"tex": "core", "x": J.add(J.g(c, "x"), fxR((-10.0), 10.0)), "y": J.add(J.g(c, "y"), fxR((-8.0), 8.0)), "vx": (J.m_cos(a) * J.n(v)), "vy": (J.m_sin(a) * J.n(v)), "g": 0.0008, "life": fxR(350.0, 500.0), "delay": t, "tint": tint, "sx0": fxR(0.4, 0.75), "sx1": 0.3, "a0": 0.85})
 		pass
 
-static func fxSiphon(from = null, to = null, t = null, col = null, n_ = null):
+static func fxSiphon(from = null, to = null, t = null, col = null, n = null):
 	var a = fxC(from)
 	var b = fxC(to)
 	var dx = (J.n(J.g(b, "x")) - J.n(J.g(a, "x")))
@@ -537,7 +537,7 @@ static func fxSiphon(from = null, to = null, t = null, col = null, n_ = null):
 			i = J.n(i) + 1.0
 			pass
 		_first2 = false
-		if not (J.lt(i, n_)):
+		if not (J.lt(i, n)):
 			break
 		var bend = (J.n(fxR((-0.45), 0.45)) * J.n(d))
 		var mx = (J.div(J.n(J.add(J.g(a, "x"), J.g(b, "x"))), 2.0) - (J.div(J.n(dy), J.n(d)) * J.n(bend)))
@@ -587,7 +587,7 @@ static func fxDeath(r = null, t = null, col = null, ember = null):
 		fxP({"tex": ("chip" if J.t(J.mod(i, 3.0)) else "core"), "x": J.add(J.g(r, "x"), (J.n(fxR(0.15, 0.85)) * J.n(J.g(r, "w")))), "y": J.add(J.g(r, "y"), (J.n(fxR(0.15, 0.6)) * J.n(J.g(r, "h")))), "vx": fxR((-0.03), 0.03), "vy": fxR((-0.06), 0.01), "g": 0.0007, "life": fxR(480.0, 700.0), "delay": J.add(t, fxR(0.0, 80.0)), "tint": (J.g(col, "bone") if J.eq(J.mod(i, 4.0), 0.0) else (J.g(col, "ember") if (J.t(ember) and J.t(J.mod(i, 2.0))) else J.g(col, "ash"))), "sx0": fxR(0.5, 1.0), "sx1": 0.4, "rot": fxR(0.0, 6.3), "vr": fxR((-0.012), 0.012), "a0": 0.9})
 		pass
 
-static func fxMotes(r = null, t = null, col = null, n_ = null, tint = null):
+static func fxMotes(r = null, t = null, col = null, n = null, tint = null):
 	var i = 0.0
 	var _first1 = true
 	while true:
@@ -595,7 +595,7 @@ static func fxMotes(r = null, t = null, col = null, n_ = null, tint = null):
 			i = J.n(i) + 1.0
 			pass
 		_first1 = false
-		if not (J.lt(i, n_)):
+		if not (J.lt(i, n)):
 			break
 		fxP({"tex": ("core" if J.t(J.mod(i, 2.0)) else "dot"), "x": J.add(J.g(r, "x"), (J.n(fxR(0.15, 0.85)) * J.n(J.g(r, "w")))), "y": J.add(J.g(r, "y"), (J.n(fxR(0.5, 0.95)) * J.n(J.g(r, "h")))), "vx": fxR((-0.012), 0.012), "vy": (-J.n(fxR(0.05, 0.11))), "life": fxR(560.0, 700.0), "delay": J.add(t, fxR(0.0, 160.0)), "tint": (tint if J.t(tint) else J.g(col, "soul")), "add": 1.0, "sx0": (fxR(0.5, 0.8) if J.t(J.mod(i, 2.0)) else fxR(0.35, 0.55)), "sx1": 0.15, "a0": (0.9 if J.t(J.mod(i, 2.0)) else 0.4), "fi": 0.25})
 		pass
@@ -982,10 +982,10 @@ static func fxStageInit():
 	J.sk(J.g(a, "ticker"), "maxFPS", 40.0)
 	J.sk(J.g(a, "canvas"), "className", "stage-cv")
 	J.mcall(J.g(a, "canvas"), "setAttribute", ["aria-hidden", "true"])
-	var _f1 = func(n_ = null):
+	var _f1 = func(n = null):
 		var _f2 = func(x = null):
 			return J.mc_replace(J.mc_trim(x), J.re("^['\"]|['\"]$", "g"), "")
-		var v = J.mc_filter(J.mc_map(J.mc_split(J.mcall(J.fcall(J.get_global("getComputedStyle"), [J.g(J.builtin("document"), "documentElement")]), "getPropertyValue", [n_]), ","), _f2), J.builtin("Boolean"))
+		var v = J.mc_filter(J.mc_map(J.mc_split(J.mcall(J.fcall(J.get_global("getComputedStyle"), [J.g(J.builtin("document"), "documentElement")]), "getPropertyValue", [n]), ","), _f2), J.builtin("Boolean"))
 		return (v if J.t(J.length_(v)) else ["serif"])
 	var fam = _f1
 	J.sk(FXS, "font", J.fcall(fam, ["--font-data"]))
@@ -1070,8 +1070,8 @@ static func fxIcoCss():
 			pass
 		pass
 	var cs = J.fcall(J.get_global("getComputedStyle"), [J.g(J.builtin("document"), "documentElement")])
-	var _f1 = func(n_ = null):
-		return J.mc_trim(J.mcall(cs, "getPropertyValue", [n_]))
+	var _f1 = func(n = null):
+		return J.mc_trim(J.mcall(cs, "getPropertyValue", [n]))
 	var v = _f1
 	var _t2 = (((((((J.s(s) + ".ico svg,.ico>svg,.ico.boss svg,.ico.boss>svg{width:64px!important;height:64px!important;overflow:visible}g.ico{--well:") + J.s(J.fcall(v, ["--well"]))) + ";--gold:") + J.s(J.fcall(v, ["--gold"]))) + ";--ember:") + J.s(J.fcall(v, ["--ember"]))) + "}")
 	J.sk(FXS, "css", _t2)
@@ -1196,10 +1196,10 @@ static func fxFitText(T_ = null, s = null, w = null, two = null):
 		J.sk(T_, "text", s)
 		pass
 	var lim = ((J.n(fs) * 2.6) if J.t(two) else (J.n(fs) * 1.6))
-	var n_ = J.length_(s)
-	while (J.gt(n_, 3.0) and (J.gt(J.g(T_, "width"), J.add(w, 1.0)) or J.gt(J.g(T_, "height"), lim))):
-		n_ = J.n(n_) + -1.0
-		J.sk(T_, "text", (J.s(J.mc_slice(s, 0.0, n_)) + "…"))
+	var n = J.length_(s)
+	while (J.gt(n, 3.0) and (J.gt(J.g(T_, "width"), J.add(w, 1.0)) or J.gt(J.g(T_, "height"), lim))):
+		n = J.n(n) + -1.0
+		J.sk(T_, "text", (J.s(J.mc_slice(s, 0.0, n)) + "…"))
 		pass
 
 static func fxUpd(F = null, p = null, cell = null, tg = null, r = null):
@@ -1323,8 +1323,8 @@ static func fxStage():
 				return J.mcall(J.g(F, "c"), "destroy", [{"children": true}])
 			J.mc_forEach(J.g(FXS, "f"), _f4)
 			J.mc_clear(J.g(FXS, "f"))
-			var _f5 = func(n_ = null):
-				return J.mcall(J.g(n_, "T"), "destroy", [])
+			var _f5 = func(n = null):
+				return J.mcall(J.g(n, "T"), "destroy", [])
 			J.mc_forEach(J.g(FXS, "nums"), _f5)
 			J.sk(FXS, "nums", [])
 			pass
@@ -1359,8 +1359,8 @@ static func fxStage():
 	var L_ = J.mc_filter(J.mc_map([[foes, "b", fk], [foes, "f", fk], [all, "f", 0.0], [all, "b", 0.0]], _f6), _f8)
 	var _f9 = func(l_2 = null):
 		return J.length_(J.g(l_2, "u"))
-	var n__1 = J.m_max_v(J.concat_all([[3.0], J.to_array(J.mc_map(L_, _f9))]))
-	var cell = J.div(J.n(W), J.n(n__1))
+	var n_1 = J.m_max_v(J.concat_all([[3.0], J.to_array(J.mc_map(L_, _f9))]))
+	var cell = J.div(J.n(W), J.n(n_1))
 	var s = J.m_round(J.m_max_v([(40.0 if J.lt(W, 520.0) else 56.0), J.m_min_v([96.0, (J.n(cell) * 0.72)])]))
 	var pos = J.new_obj("Map", [])
 	var tg = J.new_obj("Set", [])
@@ -1689,8 +1689,8 @@ static func fxNum(F = null, txt = null, col = null, t = null, big = null, small 
 	J.mcall(J.g(FXS, "root"), "addChild", [T_])
 	var _f1 = func(o = null):
 		return (J.lt(J.g(o, "age"), 500.0) if J.t(J.eq(J.g(o, "F"), F)) else J.eq(J.g(o, "F"), F))
-	var n_ = J.length_(J.mc_filter(J.g(FXS, "nums"), _f1))
-	J.mc_push(J.g(FXS, "nums"), {"T": T_, "F": F, "x": J.add(J.add(J.g(F, "x"), fxR(((-J.n(J.g(F, "s"))) * 0.1), (J.n(J.g(F, "s")) * 0.1))), ((((1.0 if J.t(J.mod(n_, 2.0)) else (-1.0)) * J.m_min_v([n_, 3.0])) * J.n(J.g(F, "s"))) * 0.12)), "y": ((J.n(J.g(F, "y")) - (J.n(J.g(F, "s")) * (1.05 if J.t(small) else 0.7))) - (J.n(n_) * 14.0)), "age": (-J.n(t)), "life": (1050.0 if J.t(big) else 850.0), "big": big, "dx": ((1.0 if J.t(J.mod(n_, 2.0)) else (-1.0)) * 0.012)})
+	var n = J.length_(J.mc_filter(J.g(FXS, "nums"), _f1))
+	J.mc_push(J.g(FXS, "nums"), {"T": T_, "F": F, "x": J.add(J.add(J.g(F, "x"), fxR(((-J.n(J.g(F, "s"))) * 0.1), (J.n(J.g(F, "s")) * 0.1))), ((((1.0 if J.t(J.mod(n, 2.0)) else (-1.0)) * J.m_min_v([n, 3.0])) * J.n(J.g(F, "s"))) * 0.12)), "y": ((J.n(J.g(F, "y")) - (J.n(J.g(F, "s")) * (1.05 if J.t(small) else 0.7))) - (J.n(n) * 14.0)), "age": (-J.n(t)), "life": (1050.0 if J.t(big) else 850.0), "big": big, "dx": ((1.0 if J.t(J.mod(n, 2.0)) else (-1.0)) * 0.012)})
 
 static func fxStageAfter(hit_ = null):
 	var _t1 = (L_GameData.S if J.t((not J.eq(J.typeof_(L_GameData.S), "undefined"))) else (not J.eq(J.typeof_(L_GameData.S), "undefined")))
@@ -1967,23 +1967,23 @@ static func fxStageStep(tk = null):
 		_first21 = false
 		if not (J.ge(i_1, 0.0)):
 			break
-		var n_ = J.gi(J.g(FXS, "nums"), i_1)
-		var _o22 = n_
+		var n = J.gi(J.g(FXS, "nums"), i_1)
+		var _o22 = n
 		var _t23 = J.add(J.g(_o22, "age"), dt)
 		J.sk(_o22, "age", _t23)
-		if J.lt(J.g(n_, "age"), 0.0):
+		if J.lt(J.g(n, "age"), 0.0):
 			continue
 			pass
-		var k_1 = J.div(J.n(J.g(n_, "age")), J.n(J.g(n_, "life")))
+		var k_1 = J.div(J.n(J.g(n, "age")), J.n(J.g(n, "life")))
 		if J.ge(k_1, 1.0):
-			J.mcall(J.g(n_, "T"), "destroy", [])
+			J.mcall(J.g(n, "T"), "destroy", [])
 			J.mc_splice(J.g(FXS, "nums"), i_1, 1.0)
 			continue
 			pass
-		J.sk(J.g(n_, "T"), "visible", true)
-		J.sk(J.g(n_, "T"), "x", J.add(J.g(n_, "x"), (J.n((J.g(n_, "dx") if J.t(J.g(n_, "dx")) else 0.0)) * J.n(J.g(n_, "age")))))
-		J.sk(J.g(n_, "T"), "y", (J.n(J.g(n_, "y")) - (36.0 * (1.0 - ((1.0 - J.n(k_1)) * (1.0 - J.n(k_1)))))))
-		J.sk(J.g(n_, "T"), "alpha", (J.div((1.0 - J.n(k_1)), 0.4) if J.gt(k_1, 0.6) else 1.0))
-		J.mc_set(J.g(J.g(n_, "T"), "scale"), ((1.5 - (0.5 * J.m_min_v([1.0, (J.n(k_1) * 5.0)]))) if J.t(J.g(n_, "big")) else 1.0))
+		J.sk(J.g(n, "T"), "visible", true)
+		J.sk(J.g(n, "T"), "x", J.add(J.g(n, "x"), (J.n((J.g(n, "dx") if J.t(J.g(n, "dx")) else 0.0)) * J.n(J.g(n, "age")))))
+		J.sk(J.g(n, "T"), "y", (J.n(J.g(n, "y")) - (36.0 * (1.0 - ((1.0 - J.n(k_1)) * (1.0 - J.n(k_1)))))))
+		J.sk(J.g(n, "T"), "alpha", (J.div((1.0 - J.n(k_1)), 0.4) if J.gt(k_1, 0.6) else 1.0))
+		J.mc_set(J.g(J.g(n, "T"), "scale"), ((1.5 - (0.5 * J.m_min_v([1.0, (J.n(k_1) * 5.0)]))) if J.t(J.g(n, "big")) else 1.0))
 		pass
 

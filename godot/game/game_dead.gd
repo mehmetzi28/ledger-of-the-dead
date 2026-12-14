@@ -39,11 +39,11 @@ static func dmAncSpirit(m = null, e = null):
 	if (((((((not J.t(dmOn()) or J.eq(J.typeof_(L_GameSpirit.SPIRIT_ON), "undefined")) or not J.t(L_GameSpirit.SPIRIT_ON)) or not J.t(m)) or not J.t(e)) or J.t(J.g(m, "cons"))) or J.t(J.g(m, "thrall"))) or J.lt(J.bor(J.g(m, "stage"), 0.0), DM_ANC_ST)):
 		return false
 		pass
-	var n_ = dmKind(m)
-	if not J.t(L_GameSpirit.spiritOk(n_)):
+	var n = dmKind(m)
+	if not J.t(L_GameSpirit.spiritOk(n)):
 		return false
 		pass
-	var k = L_GameSpirit.spiritKey(n_, J.bor(J.g(m, "rankI"), 0.0))
+	var k = L_GameSpirit.spiritKey(n, J.bor(J.g(m, "rankI"), 0.0))
 	J.sk(L_GameData.S, "spirits", (J.g(L_GameData.S, "spirits") if J.t(J.g(L_GameData.S, "spirits")) else {}))
 	J.si(J.g(L_GameData.S, "spirits"), k, J.add((J.gi(J.g(L_GameData.S, "spirits"), k) if J.t(J.gi(J.g(L_GameData.S, "spirits"), k)) else 0.0), 1.0))
 	J.sk(e, "sp", 1.0)

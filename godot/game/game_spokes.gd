@@ -98,27 +98,27 @@ static func spkNote(m = null, c = null):
 		pass
 	L_GamePlayer.tally("spkEvents")
 
-static func nemHome(n_ = null):
-	return L_GameMap.gateNode(J.g(n_, "g"))
+static func nemHome(n = null):
+	return L_GameMap.gateNode(J.g(n, "g"))
 
-static func nemNode(n_ = null):
-	return (J.g(n_, "node") if (J.t(n_) and J.t(J.gi(L_GameMap.VALLEY_NODES, J.g(n_, "node")))) else nemHome(n_))
+static func nemNode(n = null):
+	return (J.g(n, "node") if (J.t(n) and J.t(J.gi(L_GameMap.VALLEY_NODES, J.g(n, "node")))) else nemHome(n))
 
-static func nemOut(n_ = null):
+static func nemOut(n = null):
 	var _t1 = spkOn()
 	var _t2 = (L_GameMap.MAP_ON if J.t(_t1) else _t1)
-	var _t3 = ((not not J.t(n_)) if J.t(_t2) else _t2)
-	return ((not J.eq(nemNode(n_), nemHome(n_))) if J.t(_t3) else _t3)
+	var _t3 = ((not not J.t(n)) if J.t(_t2) else _t2)
+	return ((not J.eq(nemNode(n), nemHome(n))) if J.t(_t3) else _t3)
 
-static func nemEdge(n_ = null):
+static func nemEdge(n = null):
 	var _f1 = func(_p0 = null):
 		var v = J.gi(_p0, 0.0)
 		return J.eq(v, "T")
-	var _t2 = nemOut(n_)
-	return (J.mc_some(J.gi(L_GameMap.VALLEY_ADJ, nemNode(n_)), _f1) if J.t(_t2) else _t2)
+	var _t2 = nemOut(n)
+	return (J.mc_some(J.gi(L_GameMap.VALLEY_ADJ, nemNode(n)), _f1) if J.t(_t2) else _t2)
 
-static func nemVilOf(n_ = null):
-	var id = nemNode(n_)
+static func nemVilOf(n = null):
+	var id = nemNode(n)
 	var _f1 = func(v = null):
 		var _f2 = func(_p0 = null):
 			var x = J.gi(_p0, 0.0)
@@ -140,8 +140,8 @@ static func nemWalk():
 		_first1 = false
 		if not (J.lt(st, steps)):
 			break
-		for n_ in J.iter((J.g(L_GameData.S, "nem") if J.t(J.g(L_GameData.S, "nem")) else [])):
-			var at = nemNode(n_)
+		for n in J.iter((J.g(L_GameData.S, "nem") if J.t(J.g(L_GameData.S, "nem")) else [])):
+			var at = nemNode(n)
 			var d = L_GameMap.mapDist(at, "T")
 			var _f2 = func(_p0 = null):
 				var v = J.gi(_p0, 0.0)
@@ -155,10 +155,10 @@ static func nemWalk():
 			if not J.t(J.length_(L_)):
 				continue
 				pass
-			J.sk(n_, "node", J.gi(L_, 0.0))
-			J.del(n_, "lr")
+			J.sk(n, "node", J.gi(L_, 0.0))
+			J.del(n, "lr")
 			L_GamePlayer.tally("nemSteps")
-			spkNote(((((((J.s(J.g(n_, "name")) + " walks out of the ") + J.s(J.g(J.gi(L_GameData.DUNGEONS, J.g(n_, "g")), "name"))) + " toward the town. It stands at ") + J.s(L_GameMap.nodeName(J.g(n_, "node")))) + " now") + (", at the town's edge: it will join the next siege." if J.t(nemEdge(n_)) else ".")), "bad")
+			spkNote(((((((J.s(J.g(n, "name")) + " walks out of the ") + J.s(J.g(J.gi(L_GameData.DUNGEONS, J.g(n, "g")), "name"))) + " toward the town. It stands at ") + J.s(L_GameMap.nodeName(J.g(n, "node")))) + " now") + (", at the town's edge: it will join the next siege." if J.t(nemEdge(n)) else ".")), "bad")
 			pass
 		pass
 
@@ -171,14 +171,14 @@ static func nemMeet(path = null):
 		var _f1 = func(x = null):
 			var _t2 = nemOut(x)
 			return (J.eq(nemNode(x), id) if J.t(_t2) else _t2)
-		var n_ = J.mc_find((J.g(L_GameData.S, "nem") if J.t(J.g(L_GameData.S, "nem")) else []), _f1)
-		if not J.t(n_):
+		var n = J.mc_find((J.g(L_GameData.S, "nem") if J.t(J.g(L_GameData.S, "nem")) else []), _f1)
+		if not J.t(n):
 			continue
 			pass
-		J.sk(M, "enc", {"k": "nem", "s": id, "d": J.g(L_GameData.S, "day"), "id": J.g(n_, "id")})
+		J.sk(M, "enc", {"k": "nem", "s": id, "d": J.g(L_GameData.S, "day"), "id": J.g(n, "id")})
 		spkUse("meet")
 		L_GamePlayer.tally("nemMet")
-		spkNote((((J.s(J.g(n_, "name")) + " bars the road at ") + J.s(L_GameMap.nodeName(id))) + ". It waits on the Valley map until dawn."), "bad")
+		spkNote((((J.s(J.g(n, "name")) + " bars the road at ") + J.s(L_GameMap.nodeName(id))) + ". It waits on the Valley map until dawn."), "bad")
 		return true
 		pass
 	return false
@@ -187,15 +187,15 @@ static func nemEncN(E_ = null):
 	return (L_GameNemesis.nemById(J.g(E_, "id")) if (J.t(E_) and J.eq(J.g(E_, "k"), "nem")) else null)
 
 static func nemRoad(list = null, r = null):
-	var n_ = L_GameNemesis.nemById(J.g(r, "svN"))
-	if not J.t(n_):
+	var n = L_GameNemesis.nemById(J.g(r, "svN"))
+	if not J.t(n):
 		return false
 		pass
-	var g = J.g(n_, "g")
+	var g = J.g(n, "g")
 	var M = J.g(J.gi(L_GameData.DUNGEONS, g), "mobs")
 	var lv = J.add(J.g(J.gi(L_GameData.RK, g), "lv"), 2.0)
-	J.mc_push(list, L_GameNemesis.nemFoe(n_, g, lv))
-	spkChUse(n_)
+	J.mc_push(list, L_GameNemesis.nemFoe(n, g, lv))
+	spkChUse(n)
 	var i = 0.0
 	var _first1 = true
 	while true:
@@ -205,7 +205,7 @@ static func nemRoad(list = null, r = null):
 		_first1 = false
 		if not (J.lt(i, 2.0)):
 			break
-		var a = J.gi(M, J.mod(L_GameRivalTrials.dayHash(J.g(L_GameData.S, "day"), J.g(n_, "id"), i, 1505.0), J.length_(M)))
+		var a = J.gi(M, J.mod(L_GameRivalTrials.dayHash(J.g(L_GameData.S, "day"), J.g(n, "id"), i, 1505.0), J.length_(M)))
 		J.mc_push(list, L_GameRoads.svFoe(J.gi(a, 0.0), J.gi(a, 1.0), J.gi(a, 2.0), J.gi(a, 3.0), g, (J.n(lv) - 1.0)))
 		pass
 	return true
@@ -217,12 +217,12 @@ static func nemLair(r = null):
 	var _f1 = func(x = null):
 		var _t2 = (nemOut(x) if J.t(J.eq(J.g(x, "g"), J.g(r, "di"))) else J.eq(J.g(x, "g"), J.g(r, "di")))
 		return ((not J.t(J.g(x, "lr"))) if J.t(_t2) else _t2)
-	var n_ = J.mc_find((J.g(L_GameData.S, "nem") if J.t(J.g(L_GameData.S, "nem")) else []), _f1)
-	if not J.t(n_):
+	var n = J.mc_find((J.g(L_GameData.S, "nem") if J.t(J.g(L_GameData.S, "nem")) else []), _f1)
+	if not J.t(n):
 		return null
 		pass
-	J.sk(n_, "lr", 1.0)
-	var row = L_GameData.pickRow(L_GameData.tableFor(J.g(r, "di"), ("striker" if J.eq(J.g(n_, "role"), "hexer") else J.g(n_, "role")), false, false))
+	J.sk(n, "lr", 1.0)
+	var row = L_GameData.pickRow(L_GameData.tableFor(J.g(r, "di"), ("striker" if J.eq(J.g(n, "role"), "hexer") else J.g(n, "role")), false, false))
 	var it = (L_GameRuns.addItem(row) if J.t(row) else row)
 	if J.t(it):
 		var _t3 = (J.g(r, "spoils") if J.t(J.g(r, "spoils")) else [])
@@ -230,7 +230,7 @@ static func nemLair(r = null):
 		J.mc_push(_t3, J.g(it, "u"))
 		J.sk(r, "items", J.add((J.g(r, "items") if J.t(J.g(r, "items")) else 0.0), 1.0))
 		L_GamePlayer.tally("nemLairs")
-		J.fcall(L_GameRuns.log_, [(((J.s(J.g(n_, "name")) + " is out on the roads. Its lair lies open: you take a piece of ") + ((J.s(J.g(J.gi(J.g(n_, "v"), 0.0), "n")) + "'s") if J.t(J.gi(J.g(n_, "v"), 0.0)) else "its victims'")) + " gear."), "ok"])
+		J.fcall(L_GameRuns.log_, [(((J.s(J.g(n, "name")) + " is out on the roads. Its lair lies open: you take a piece of ") + ((J.s(J.g(J.gi(J.g(n, "v"), 0.0), "n")) + "'s") if J.t(J.gi(J.g(n, "v"), 0.0)) else "its victims'")) + " gear."), "ok"])
 		pass
 
 static func nemSiegeJoin(r = null):
@@ -239,14 +239,14 @@ static func nemSiegeJoin(r = null):
 		pass
 	var _f1 = func(a = null, b = null):
 		return (J.n(L_GameNemesis.nemUp(b)) - J.n(L_GameNemesis.nemUp(a)))
-	var n_ = J.gi(J.mc_sort(J.mc_filter((J.g(L_GameData.S, "nem") if J.t(J.g(L_GameData.S, "nem")) else []), nemEdge), _f1), 0.0)
-	if not J.t(n_):
+	var n = J.gi(J.mc_sort(J.mc_filter((J.g(L_GameData.S, "nem") if J.t(J.g(L_GameData.S, "nem")) else []), nemEdge), _f1), 0.0)
+	if not J.t(n):
 		return null
 		pass
-	J.sk(r, "nemSg", J.g(n_, "id"))
-	J.sk(n_, "sg", 1.0)
+	J.sk(r, "nemSg", J.g(n, "id"))
+	J.sk(n, "sg", 1.0)
 	L_GamePlayer.tally("nemSieges")
-	J.fcall(L_GameRuns.log_, [(J.s(J.g(n_, "name")) + " has come down the road with the living. It waits for the last wave."), "bad"])
+	J.fcall(L_GameRuns.log_, [(J.s(J.g(n, "name")) + " has come down the road with the living. It waits for the last wave."), "bad"])
 
 static func spkSiegeWave(list = null, r = null, lvl = null, di = null):
 	if not J.t(spkOn()):
@@ -279,13 +279,13 @@ static func spkSiegeWave(list = null, r = null, lvl = null, di = null):
 				pass
 		pass
 	if (J.eq(J.g(r, "room"), (J.n(J.g(r, "rooms")) - 1.0)) and J.t(J.g(r, "nemSg"))):
-		var n_ = L_GameNemesis.nemById(J.g(r, "nemSg"))
-		if J.t(n_):
+		var n = L_GameNemesis.nemById(J.g(r, "nemSg"))
+		if J.t(n):
 			var _f4 = func(m = null):
-				return J.eq(J.gi(m, 0.0), J.g(n_, "base"))
-			var _t5 = J.mc_find(J.g(J.gi(L_GameData.DUNGEONS, J.g(n_, "g")), "mobs"), _f4)
-			var row = (_t5 if J.t(_t5) else J.gi(J.g(J.gi(L_GameData.DUNGEONS, J.g(n_, "g")), "mobs"), 0.0))
-			var e_2 = L_GameNemesis.nemFoe(n_, J.g(n_, "g"), lvl)
+				return J.eq(J.gi(m, 0.0), J.g(n, "base"))
+			var _t5 = J.mc_find(J.g(J.gi(L_GameData.DUNGEONS, J.g(n, "g")), "mobs"), _f4)
+			var row = (_t5 if J.t(_t5) else J.gi(J.g(J.gi(L_GameData.DUNGEONS, J.g(n, "g")), "mobs"), 0.0))
+			var e_2 = L_GameNemesis.nemFoe(n, J.g(n, "g"), lvl)
 			var s = L_GamePlayer.mobStats(di, J.g(e_2, "lvl"), J.gi(row, 2.0), J.gi(row, 3.0), false, true)
 			var _t6 = J.m_max_v([1.0, J.m_round(((J.n(J.g(s, "hp")) * J.n(L_GamePhasesTown.SIEGE_HP)) * J.n(K)))])
 			J.sk(e_2, "hp", _t6)
@@ -293,17 +293,17 @@ static func spkSiegeWave(list = null, r = null, lvl = null, di = null):
 			J.sk(e_2, "atk", J.m_max_v([1.0, J.m_round(((J.n(J.g(s, "atk")) * J.n(L_GamePhasesTown.SIEGE_ATK)) * J.n(K)))]))
 			J.sk(e_2, "living", true)
 			J.mc_push(list, e_2)
-			J.fcall(L_GameRuns.log_, [(J.s(J.g(n_, "name")) + " climbs the wall with the last of the living."), "bad"])
+			J.fcall(L_GameRuns.log_, [(J.s(J.g(n, "name")) + " climbs the wall with the last of the living."), "bad"])
 			pass
 		pass
 
 static func spkSiegeEnd():
-	for n_ in J.iter((J.g(L_GameData.S, "nem") if J.t(J.g(L_GameData.S, "nem")) else [])):
-		if J.t(J.g(n_, "sg")):
-			J.del(n_, "sg")
-			J.sk(n_, "node", nemHome(n_))
-			J.del(n_, "lr")
-			spkNote((((J.s(J.g(n_, "name")) + " goes back to the ") + J.s(J.g(J.gi(L_GameData.DUNGEONS, J.g(n_, "g")), "name"))) + " after the siege."), "info")
+	for n in J.iter((J.g(L_GameData.S, "nem") if J.t(J.g(L_GameData.S, "nem")) else [])):
+		if J.t(J.g(n, "sg")):
+			J.del(n, "sg")
+			J.sk(n, "node", nemHome(n))
+			J.del(n, "lr")
+			spkNote((((J.s(J.g(n, "name")) + " goes back to the ") + J.s(J.g(J.gi(L_GameData.DUNGEONS, J.g(n, "g")), "name"))) + " after the siege."), "info")
 			pass
 		pass
 
@@ -312,41 +312,41 @@ static func spkDawn():
 		return null
 		pass
 	var w = spkWeek()
-	for n_ in J.iter((J.g(L_GameData.S, "nem") if J.t(J.g(L_GameData.S, "nem")) else [])):
-		for v in J.iter(nemVilOf(n_)):
+	for n in J.iter((J.g(L_GameData.S, "nem") if J.t(J.g(L_GameData.S, "nem")) else [])):
+		for v in J.iter(nemVilOf(n)):
 			if J.t(L_GameVillages.vilGone(v)):
 				continue
 				pass
-			if (not J.t(J.g(n_, "pw")) or (not J.eq(J.g(J.g(n_, "pw"), "w"), w))):
-				J.sk(n_, "pw", {"w": w, "n": 0.0})
+			if (not J.t(J.g(n, "pw")) or (not J.eq(J.g(J.g(n, "pw"), "w"), w))):
+				J.sk(n, "pw", {"w": w, "n": 0.0})
 				pass
-			if J.ge(J.g(J.g(n_, "pw"), "n"), SPK_VIL_WK):
+			if J.ge(J.g(J.g(n, "pw"), "n"), SPK_VIL_WK):
 				continue
 				pass
-			var first = (not J.eq(J.g(n_, "pv"), v))
-			var _o1 = J.g(n_, "pw")
+			var first = (not J.eq(J.g(n, "pv"), v))
+			var _o1 = J.g(n, "pw")
 			var _t2 = J.add(J.g(_o1, "n"), SPK_VIL)
 			J.sk(_o1, "n", _t2)
-			J.sk(n_, "pv", v)
-			L_GameVillages.stand(v, (-J.n(SPK_VIL)), (("you let " + J.s(J.g(n_, "name"))) + " prey on them"))
+			J.sk(n, "pv", v)
+			L_GameVillages.stand(v, (-J.n(SPK_VIL)), (("you let " + J.s(J.g(n, "name"))) + " prey on them"))
 			L_GamePlayer.tally("nemPrey")
 			if J.t(first):
-				spkNote((((((J.s(J.g(J.gi(L_GameVillages.VILLAGES, v), "name")) + " says you let ") + J.s(J.g(n_, "name"))) + " prey on them: standing -") + J.s(SPK_VIL)) + " a day while it stands next to the village."), "bad")
+				spkNote((((((J.s(J.g(J.gi(L_GameVillages.VILLAGES, v), "name")) + " says you let ") + J.s(J.g(n, "name"))) + " prey on them: standing -") + J.s(SPK_VIL)) + " a day while it stands next to the village."), "bad")
 				pass
 			pass
 		pass
 
-static func spkSlain(n_ = null, where = null, r = null):
+static func spkSlain(n = null, where = null, r = null):
 	if (J.t(r) and J.t(spkOn())):
 		L_GamePlayer.tally(("nemRoad" if J.t(J.g(r, "sv")) else ("nemSiegeSlain" if J.t(J.g(r, "siege")) else "nemGate")))
 		pass
-	if ((J.t(spkOn()) and J.t(J.g(n_, "ap"))) and J.eq(J.typeof_(L_GameAppr.apprL), "function")):
+	if ((J.t(spkOn()) and J.t(J.g(n, "ap"))) and J.eq(J.typeof_(L_GameAppr.apprL), "function")):
 		var _f1 = func(x = null):
-			return J.eq(J.g(x, "n"), J.g(n_, "ap"))
+			return J.eq(J.g(x, "n"), J.g(n, "ap"))
 		var ap = J.mc_find(L_GameAppr.apprL(), _f1)
 		if J.t(ap):
 			L_GameAppr.apprLoy(ap, SPK_AVENGE_LOY)
-			spkNote((((((J.s(J.g(ap, "n")) + " thanks you: ") + J.s(J.g(n_, "name"))) + " hunted them (loyalty +") + J.s(SPK_AVENGE_LOY)) + ")."), "ok")
+			spkNote((((((J.s(J.g(ap, "n")) + " thanks you: ") + J.s(J.g(n, "name"))) + " hunted them (loyalty +") + J.s(SPK_AVENGE_LOY)) + ")."), "ok")
 			pass
 		pass
 	if ((not J.t(spkOn()) or J.eq(J.typeof_(L_GameVillages.VIL_ON), "undefined")) or not J.t(L_GameVillages.VIL_ON)):
@@ -354,17 +354,17 @@ static func spkSlain(n_ = null, where = null, r = null):
 		pass
 	var _f2 = func(v = null):
 		return (not J.t(L_GameVillages.vilGone(v)))
-	var vs = J.mc_filter(J.concat_all([J.to_array(J.new_obj("Set", [J.mc_concat(nemVilOf(n_), ([J.g(n_, "pv")] if (J.t(J.g(n_, "pv")) and J.t(J.gi(L_GameVillages.VILLAGES, J.g(n_, "pv")))) else []))]))]), _f2)
+	var vs = J.mc_filter(J.concat_all([J.to_array(J.new_obj("Set", [J.mc_concat(nemVilOf(n), ([J.g(n, "pv")] if (J.t(J.g(n, "pv")) and J.t(J.gi(L_GameVillages.VILLAGES, J.g(n, "pv")))) else []))]))]), _f2)
 	for v_1 in J.iter(vs):
-		L_GameVillages.stand(v_1, SPK_SLAIN, (J.s(J.g(n_, "name")) + " is dead"))
+		L_GameVillages.stand(v_1, SPK_SLAIN, (J.s(J.g(n, "name")) + " is dead"))
 		var _o3 = L_GameVillages.vil(v_1)
 		var _t4 = 1.0
 		J.sk(_o3, "dbl", _t4)
-		spkNote((((((J.s(J.g(J.gi(L_GameVillages.VILLAGES, v_1), "name")) + " hears that ") + J.s(J.g(n_, "name"))) + " is dead: standing +") + J.s(SPK_SLAIN)) + ", and its next favor pays double."), "ok")
+		spkNote((((((J.s(J.g(J.gi(L_GameVillages.VILLAGES, v_1), "name")) + " hears that ") + J.s(J.g(n, "name"))) + " is dead: standing +") + J.s(SPK_SLAIN)) + ", and its next favor pays double."), "ok")
 		pass
-	var at = (nemNode(n_) if (where == null) else where)
-	if ((J.t(at) and (not J.eq(at, nemHome(n_)))) and J.t(J.gi(L_GameMap.VALLEY_NODES, at))):
-		for v_2 in J.iter(J.g(n_, "v")):
+	var at = (nemNode(n) if (where == null) else where)
+	if ((J.t(at) and (not J.eq(at, nemHome(n)))) and J.t(J.gi(L_GameMap.VALLEY_NODES, at))):
+		for v_2 in J.iter(J.g(n, "v")):
 			var _f5 = func(x_1 = null):
 				return (J.eq(J.g(x_1, "av"), J.g(L_GameData.S, "day")) if J.t(J.eq(J.g(x_1, "nick"), J.g(v_2, "n"))) else J.eq(J.g(x_1, "nick"), J.g(v_2, "n")))
 			var h = J.mc_find((J.g(L_GameData.S, "memorial") if J.t(J.g(L_GameData.S, "memorial")) else []), _f5)
@@ -426,14 +426,14 @@ static func spkVbSet(v = null):
 	J.sk(B, "name", J.g(V, "name"))
 
 static func spkArchNext(day = null):
-	var _f1 = func(n_ = null):
-		return ((not (J.is_finite_(J.g(n_, "cr")) and J.lt((J.n(day) - J.n(J.g(n_, "cr"))), SPK_ARCH_GAP))) if J.t(((not J.t(J.g(n_, "sg"))) if J.t(J.g(n_, "arch")) else J.g(n_, "arch"))) else ((not J.t(J.g(n_, "sg"))) if J.t(J.g(n_, "arch")) else J.g(n_, "arch")))
+	var _f1 = func(n = null):
+		return ((not (J.is_finite_(J.g(n, "cr")) and J.lt((J.n(day) - J.n(J.g(n, "cr"))), SPK_ARCH_GAP))) if J.t(((not J.t(J.g(n, "sg"))) if J.t(J.g(n, "arch")) else J.g(n, "arch"))) else ((not J.t(J.g(n, "sg"))) if J.t(J.g(n, "arch")) else J.g(n, "arch")))
 	var _f2 = func(a = null, b = null):
 		return (J.n(L_GameNemesis.nemUp(b)) - J.n(L_GameNemesis.nemUp(a)))
 	var _t4 = null
 	if J.t(spkOn()):
-		var _f5 = func(n__1 = null):
-			return ((not (J.is_finite_(J.g(n__1, "cr")) and J.lt((J.n(day) - J.n(J.g(n__1, "cr"))), SPK_ARCH_GAP))) if J.t(((not J.t(J.g(n__1, "sg"))) if J.t(J.g(n__1, "arch")) else J.g(n__1, "arch"))) else ((not J.t(J.g(n__1, "sg"))) if J.t(J.g(n__1, "arch")) else J.g(n__1, "arch")))
+		var _f5 = func(n_1 = null):
+			return ((not (J.is_finite_(J.g(n_1, "cr")) and J.lt((J.n(day) - J.n(J.g(n_1, "cr"))), SPK_ARCH_GAP))) if J.t(((not J.t(J.g(n_1, "sg"))) if J.t(J.g(n_1, "arch")) else J.g(n_1, "arch"))) else ((not J.t(J.g(n_1, "sg"))) if J.t(J.g(n_1, "arch")) else J.g(n_1, "arch")))
 		var _f6 = func(a_1 = null, b_1 = null):
 			return (J.n(L_GameNemesis.nemUp(b_1)) - J.n(L_GameNemesis.nemUp(a_1)))
 		var _t7 = J.gi(J.mc_sort(J.mc_filter((J.g(L_GameData.S, "nem") if J.t(J.g(L_GameData.S, "nem")) else []), _f5), _f6), 0.0)
@@ -446,18 +446,18 @@ static func spkArch(band = null, day = null):
 	if not J.t(spkFree("arch")):
 		return null
 		pass
-	var n_ = spkArchNext(day)
-	if not J.t(n_):
+	var n = spkArchNext(day)
+	if not J.t(n):
 		return null
 		pass
-	var I = L_GamePit.pitKindInfo(J.g(n_, "base"))
+	var I = L_GamePit.pitKindInfo(J.g(n, "base"))
 	var B = (J.gi(L_GameCrypt.CR_BAND, band) if J.t(J.gi(L_GameCrypt.CR_BAND, band)) else J.g(L_GameCrypt.CR_BAND, "robbers"))
-	var s = L_GamePlayer.mobStats(L_GamePhasesTown.topGate(), J.add(J.g(J.g(L_GameData.S, "player"), "lvl"), L_GameNemesis.nemUp(n_)), J.g(I, "hf"), J.g(I, "af"), false, true)
+	var s = L_GamePlayer.mobStats(L_GamePhasesTown.topGate(), J.add(J.g(J.g(L_GameData.S, "player"), "lvl"), L_GameNemesis.nemUp(n)), J.g(I, "hf"), J.g(I, "af"), false, true)
 	var hp = J.m_round((((J.n(J.g(s, "hp")) * J.n(J.g(B, "pow"))) * J.n(L_GameCrypt.CR_POW)) * 1.2))
-	J.sk(n_, "cr", day)
+	J.sk(n, "cr", day)
 	spkUse("arch")
 	L_GamePlayer.tally("nemRaids")
-	return {"n": J.g(n_, "name"), "kind": J.g(n_, "base"), "role": ("striker" if J.eq(J.g(n_, "role"), "mender") else J.g(n_, "role")), "hp": hp, "maxHp": hp, "atk": J.m_round(((J.n(J.g(s, "atk")) * J.n(J.g(B, "pow"))) * J.n(L_GameCrypt.CR_POW))), "side": "f", "j": 8.0, "nem": J.g(n_, "id"), "arch": 1.0}
+	return {"n": J.g(n, "name"), "kind": J.g(n, "base"), "role": ("striker" if J.eq(J.g(n, "role"), "mender") else J.g(n, "role")), "hp": hp, "maxHp": hp, "atk": J.m_round(((J.n(J.g(s, "atk")) * J.n(J.g(B, "pow"))) * J.n(L_GameCrypt.CR_POW))), "side": "f", "j": 8.0, "nem": J.g(n, "id"), "arch": 1.0}
 
 static func spkWind(t = null, ri = null, lines = null):
 	if (((not J.t(J.g(t, "arch")) or J.t(J.g(t, "archU"))) or not J.gt(J.g(t, "hp"), 0.0)) or J.ge(J.g(t, "hp"), (J.n(J.g(t, "maxHp")) * 0.5))):
@@ -475,26 +475,26 @@ static func spkArchAfter(L_ = null, res = null, party = null):
 	if not J.t(u):
 		return null
 		pass
-	var n_ = L_GameNemesis.nemById(J.g(u, "nem"))
-	if not J.t(n_):
+	var n = L_GameNemesis.nemById(J.g(u, "nem"))
+	if not J.t(n):
 		return null
 		pass
-	J.sk(L_, "nem", J.g(n_, "name"))
+	J.sk(L_, "nem", J.g(n, "name"))
 	if J.mc_includes(J.g(res, "fallen"), u):
 		var _f2 = func(x_1 = null):
-			return (not J.eq(x_1, n_))
+			return (not J.eq(x_1, n))
 		J.sk(L_GameData.S, "nem", J.mc_filter(J.g(L_GameData.S, "nem"), _f2))
 		L_GamePlayer.tally("nemSlain")
 		L_GamePlayer.tally("nemCrypt")
-		L_GamePurse.psNemesis(n_)
-		if J.ge((J.n(J.g(L_GameData.S, "day")) - J.n(J.g(n_, "born"))), L_GameNemesis.NEM_OLD):
+		L_GamePurse.psNemesis(n)
+		if J.ge((J.n(J.g(L_GameData.S, "day")) - J.n(J.g(n, "born"))), L_GameNemesis.NEM_OLD):
 			L_GamePlayer.tally("nemOld")
 			pass
-		if J.t(J.gi(L_GameSkillsMarket.TROPHY, J.g(n_, "base"))):
+		if J.t(J.gi(L_GameSkillsMarket.TROPHY, J.g(n, "base"))):
 			J.sk(L_GameData.S, "trophies", (J.g(L_GameData.S, "trophies") if J.t(J.g(L_GameData.S, "trophies")) else {}))
-			J.si(J.g(L_GameData.S, "trophies"), J.g(n_, "base"), J.add((J.gi(J.g(L_GameData.S, "trophies"), J.g(n_, "base")) if J.t(J.gi(J.g(L_GameData.S, "trophies"), J.g(n_, "base"))) else 0.0), L_GameNemesis.NEM_TRO))
+			J.si(J.g(L_GameData.S, "trophies"), J.g(n, "base"), J.add((J.gi(J.g(L_GameData.S, "trophies"), J.g(n, "base")) if J.t(J.gi(J.g(L_GameData.S, "trophies"), J.g(n, "base"))) else 0.0), L_GameNemesis.NEM_TRO))
 			pass
-		for v in J.iter(J.g(n_, "v")):
+		for v in J.iter(J.g(n, "v")):
 			var _f3 = func(x_2 = null):
 				return ((not J.t(J.g(x_2, "av"))) if J.t(J.eq(J.g(x_2, "nick"), J.g(v, "n"))) else J.eq(J.g(x_2, "nick"), J.g(v, "n")))
 			var h = J.mc_find((J.g(L_GameData.S, "memorial") if J.t(J.g(L_GameData.S, "memorial")) else []), _f3)
@@ -503,13 +503,13 @@ static func spkArchAfter(L_ = null, res = null, party = null):
 				J.sk(h, "avw", "your crypt")
 				pass
 			pass
-		J.sk(u, "avg", (J.g(n_, "tr") if J.t(J.g(n_, "tr")) else "+"))
-		spkSlain(n_, false)
+		J.sk(u, "avg", (J.g(n, "tr") if J.t(J.g(n, "tr")) else "+"))
+		spkSlain(n, false)
 		J.sk(L_, "nemD", 1.0)
-		L_GamePlayer.moment((J.s(J.g(n_, "name")) + " is avenged"), "gold")
+		L_GamePlayer.moment((J.s(J.g(n, "name")) + " is avenged"), "gold")
 		pass
 	else:
-		J.sk(n_, "wk", (J.bor(J.g(n_, "wk"), 0.0) + 1.0))
+		J.sk(n, "wk", (J.bor(J.g(n, "wk"), 0.0) + 1.0))
 		pass
 
 static func spkVbAfter(L_ = null, won = null):
@@ -889,18 +889,18 @@ static func spkPitAfter(o = null, res = null, uids = null):
 		var _f4 = func(x_1 = null):
 			var _t5 = (J.mc_has(trs, J.g(x_1, "tr")) if J.t(J.g(x_1, "tr")) else J.g(x_1, "tr"))
 			return ((not J.t(J.g(x_1, "ch"))) if J.t(_t5) else _t5)
-		var n_ = J.mc_find((J.g(L_GameData.S, "nem") if J.t(J.g(L_GameData.S, "nem")) else []), _f4)
-		if J.t(n_):
-			J.sk(n_, "ch", 1.0)
+		var n = J.mc_find((J.g(L_GameData.S, "nem") if J.t(J.g(L_GameData.S, "nem")) else []), _f4)
+		if J.t(n):
+			J.sk(n, "ch", 1.0)
 			L_GamePlayer.tally("nemChallenged")
-			note = (((((J.s(note) + " ") if J.t(note) else "") + "The champion fought with ") + J.s(J.g(n_, "name"))) + "'s stolen trait. You know its trick now: it loses its first action against you.")
+			note = (((((J.s(note) + " ") if J.t(note) else "") + "The champion fought with ") + J.s(J.g(n, "name"))) + "'s stolen trait. You know its trick now: it loses its first action against you.")
 			pass
 		pass
 	return note
 
-static func spkChUse(n_ = null):
-	if (J.t(n_) and J.t(J.g(n_, "ch"))):
-		J.del(n_, "ch")
+static func spkChUse(n = null):
+	if (J.t(n) and J.t(J.g(n, "ch"))):
+		J.del(n, "ch")
 		return 1.0
 		pass
 	return 0.0
@@ -908,7 +908,7 @@ static func spkChUse(n_ = null):
 static func spkPitNems():
 	return (J.g(J.g(L_GameData.S, "pit"), "nem") if (J.t(J.g(L_GameData.S, "pit")) and J.call_static("Array", "isArray", [J.g(J.g(L_GameData.S, "pit"), "nem")])) else [])
 
-static func spkTake(n_ = null, r = null):
+static func spkTake(n = null, r = null):
 	if (((((((not J.t(spkOn()) or not J.t(L_GamePit.pitOpen())) or not J.t(J.g(L_GameData.S, "pit"))) or not J.t(J.g(J.g(L_GameData.S, "pit"), "take"))) or not J.t(r)) or J.t(J.g(r, "siege"))) or not (J.bor(J.g(r, "souls"), 0.0) > 0.0)) or J.ge(J.length_(spkPitNems()), SPK_PIT_NEM_MAX)):
 		return false
 		pass
@@ -916,16 +916,16 @@ static func spkTake(n_ = null, r = null):
 	var _t2 = J.n(J.g(_o1, "souls"))
 	J.sk(_o1, "souls", _t2 + -1.0)
 	var _f3 = func(x = null):
-		return (not J.eq(x, n_))
+		return (not J.eq(x, n))
 	J.sk(L_GameData.S, "nem", J.mc_filter(J.g(L_GameData.S, "nem"), _f3))
-	var i = (18.0 + J.m_min_v([5.0, J.bor(J.g(n_, "g"), 0.0)]))
+	var i = (18.0 + J.m_min_v([5.0, J.bor(J.g(n, "g"), 0.0)]))
 	L_GamePantheon.deedAt("nem", "taken")
 	var _f4 = func(x_1 = null):
 		return J.g(x_1, "n")
-	J.sk(J.g(L_GameData.S, "pit"), "nem", J.mc_concat(spkPitNems(), [{"name": J.g(n_, "name"), "kind": J.g(n_, "base"), "trait": (J.g(n_, "tr") if J.t(J.gi(L_GameSkillsMarket.TRAITS, J.g(n_, "tr"))) else ""), "lvl": J.add(J.gi(J.gi(L_GamePit.PIT_CHAMPS, i), 2.0), L_GameNemesis.nemUp(n_)), "w": 0.0, "g": J.g(n_, "g"), "v": J.mc_slice(J.mc_map(J.g(n_, "v"), _f4), 0.0, L_GameNemesis.NEM_VMAX)}]))
+	J.sk(J.g(L_GameData.S, "pit"), "nem", J.mc_concat(spkPitNems(), [{"name": J.g(n, "name"), "kind": J.g(n, "base"), "trait": (J.g(n, "tr") if J.t(J.gi(L_GameSkillsMarket.TRAITS, J.g(n, "tr"))) else ""), "lvl": J.add(J.gi(J.gi(L_GamePit.PIT_CHAMPS, i), 2.0), L_GameNemesis.nemUp(n)), "w": 0.0, "g": J.g(n, "g"), "v": J.mc_slice(J.mc_map(J.g(n, "v"), _f4), 0.0, L_GameNemesis.NEM_VMAX)}]))
 	L_GamePlayer.tally("nemTaken")
-	J.fcall(L_GameRuns.log_, [(J.s(J.g(n_, "name")) + " falls to its knees. You bind it with a Soul and send it to the Bone Pit, where it will fight for the crowd until it dies."), "story"])
-	L_GamePlayer.moment((J.s(J.g(n_, "name")) + " goes to the Pit"), "gold")
+	J.fcall(L_GameRuns.log_, [(J.s(J.g(n, "name")) + " falls to its knees. You bind it with a Soul and send it to the Bone Pit, where it will fight for the crowd until it dies."), "story"])
+	L_GamePlayer.moment((J.s(J.g(n, "name")) + " goes to the Pit"), "gold")
 	return true
 
 static func spkPitNemOpp():
@@ -1044,8 +1044,8 @@ static func spkApprNem(a = null, m = null, di = null):
 	var M = J.g(J.gi(L_GameData.DUNGEONS, di), "mobs")
 	var row = J.gi(M, J.mod(L_GameRivalTrials.dayHash(J.g(L_GameData.S, "day"), J.bor(J.g(m, "uid"), 0.0), 1250.0), J.length_(M)))
 	var L_ = (J.gi(L_GameNemesis.NEM_NAMES, di) if J.t(J.gi(L_GameNemesis.NEM_NAMES, di)) else J.gi(L_GameNemesis.NEM_NAMES, 0.0))
-	var _f1 = func(n_ = null):
-		return J.g(n_, "name")
+	var _f1 = func(n = null):
+		return J.g(n, "name")
 	var used = J.mc_map((J.g(L_GameData.S, "nem") if J.t(J.g(L_GameData.S, "nem")) else []), _f1)
 	var name = J.gi(L_, J.mod(L_GameRivalTrials.dayHash(J.g(L_GameData.S, "day"), di, 1251.0), J.length_(L_)))
 	var j = 0.0
@@ -1067,7 +1067,7 @@ static func spkApprNem(a = null, m = null, di = null):
 	var _o3 = L_GameData.S
 	var _t4 = J.n(J.g(_o3, "uid"))
 	J.sk(_o3, "uid", _t4 + 1.0)
-	var n__1 = {"id": (_t4 + 1.0), "name": name, "g": di, "base": J.gi(row, 0.0), "role": J.gi(row, 1.0), "k": 1.0, "v": [{"n": J.g(m, "nick"), "d": J.g(L_GameData.S, "day")}], "tr": (t if J.t(J.gi(L_GameSkillsMarket.TRAITS, t)) else ""), "born": J.g(L_GameData.S, "day"), "wk": 0.0, "ap": J.g(a, "n")}
+	var n_1 = {"id": (_t4 + 1.0), "name": name, "g": di, "base": J.gi(row, 0.0), "role": J.gi(row, 1.0), "k": 1.0, "v": [{"n": J.g(m, "nick"), "d": J.g(L_GameData.S, "day")}], "tr": (t if J.t(J.gi(L_GameSkillsMarket.TRAITS, t)) else ""), "born": J.g(L_GameData.S, "day"), "wk": 0.0, "ap": J.g(a, "n")}
 	J.sk(L_GameData.S, "nem", (J.g(L_GameData.S, "nem") if J.t(J.g(L_GameData.S, "nem")) else []))
 	if J.ge(J.length_(J.g(L_GameData.S, "nem")), L_GameNemesis.NEM_MAX):
 		var _f5 = func(x_1 = null, y = null):
@@ -1077,16 +1077,16 @@ static func spkApprNem(a = null, m = null, di = null):
 			return (not J.eq(x_2, w))
 		J.sk(L_GameData.S, "nem", J.mc_filter(J.g(L_GameData.S, "nem"), _f6))
 		pass
-	J.mc_push(J.g(L_GameData.S, "nem"), n__1)
+	J.mc_push(J.g(L_GameData.S, "nem"), n_1)
 	spkUse("apnem")
 	L_GamePlayer.tally("nemBorn")
 	L_GamePlayer.tally("nemAppr")
-	spkNote((((((((J.s(J.g(m, "nick")) + " fell on ") + J.s(J.g(a, "n"))) + "'s task. The thing that killed it lives, and the Ledger names it: ") + J.s(J.g(n__1, "name"))) + ". It hunts ") + J.s(J.g(a, "n"))) + " now."), "bad")
-	return n__1
+	spkNote((((((((J.s(J.g(m, "nick")) + " fell on ") + J.s(J.g(a, "n"))) + "'s task. The thing that killed it lives, and the Ledger names it: ") + J.s(J.g(n_1, "name"))) + ". It hunts ") + J.s(J.g(a, "n"))) + " now."), "bad")
+	return n_1
 
 static func spkHuntK(a = null, di = null):
-	var _f1 = func(n_ = null):
-		return (J.eq(J.g(n_, "g"), di) if J.t(J.eq(J.g(n_, "ap"), J.g(a, "n"))) else J.eq(J.g(n_, "ap"), J.g(a, "n")))
+	var _f1 = func(n = null):
+		return (J.eq(J.g(n, "g"), di) if J.t(J.eq(J.g(n, "ap"), J.g(a, "n"))) else J.eq(J.g(n, "ap"), J.g(a, "n")))
 	return (SPK_HUNT if ((J.t(spkOn()) and J.t(a)) and J.mc_some((J.g(L_GameData.S, "nem") if J.t(J.g(L_GameData.S, "nem")) else []), _f1)) else 1.0)
 
 static func spkFix(g = null):
@@ -1106,30 +1106,30 @@ static func spkFix(g = null):
 			pass
 		pass
 
-static func spkNemFix(n_ = null, o = null):
-	if (((J.eq(J.typeof_(J.g(n_, "node")), "string") and J.t(J.gi(L_GameMap.VALLEY_NODES, J.g(n_, "node")))) and (not J.eq(J.g(n_, "node"), "T"))) and (not J.eq(J.g(n_, "node"), L_GameMap.gateNode(J.g(o, "g"))))):
-		J.sk(o, "node", J.g(n_, "node"))
+static func spkNemFix(n = null, o = null):
+	if (((J.eq(J.typeof_(J.g(n, "node")), "string") and J.t(J.gi(L_GameMap.VALLEY_NODES, J.g(n, "node")))) and (not J.eq(J.g(n, "node"), "T"))) and (not J.eq(J.g(n, "node"), L_GameMap.gateNode(J.g(o, "g"))))):
+		J.sk(o, "node", J.g(n, "node"))
 		pass
-	if (J.is_finite_(J.g(n_, "cr")) and J.gt(J.g(n_, "cr"), 0.0)):
-		J.sk(o, "cr", J.m_floor(J.g(n_, "cr")))
+	if (J.is_finite_(J.g(n, "cr")) and J.gt(J.g(n, "cr"), 0.0)):
+		J.sk(o, "cr", J.m_floor(J.g(n, "cr")))
 		pass
-	if (J.t(J.g(n_, "lr")) and J.t(J.g(o, "node"))):
+	if (J.t(J.g(n, "lr")) and J.t(J.g(o, "node"))):
 		J.sk(o, "lr", 1.0)
 		pass
-	if (J.t(J.g(n_, "sg")) and J.t(J.g(o, "node"))):
+	if (J.t(J.g(n, "sg")) and J.t(J.g(o, "node"))):
 		J.sk(o, "sg", 1.0)
 		pass
-	if (J.eq(J.typeof_(J.g(n_, "pv")), "string") and J.t(J.gi(L_GameVillages.VILLAGES, J.g(n_, "pv")))):
-		J.sk(o, "pv", J.g(n_, "pv"))
+	if (J.eq(J.typeof_(J.g(n, "pv")), "string") and J.t(J.gi(L_GameVillages.VILLAGES, J.g(n, "pv")))):
+		J.sk(o, "pv", J.g(n, "pv"))
 		pass
-	if J.t(J.g(n_, "ch")):
+	if J.t(J.g(n, "ch")):
 		J.sk(o, "ch", 1.0)
 		pass
-	if (J.eq(J.typeof_(J.g(n_, "ap")), "string") and J.t(L_GamePhasesTown.cleanNick(J.g(n_, "ap")))):
-		J.sk(o, "ap", L_GamePhasesTown.cleanNick(J.g(n_, "ap")))
+	if (J.eq(J.typeof_(J.g(n, "ap")), "string") and J.t(L_GamePhasesTown.cleanNick(J.g(n, "ap")))):
+		J.sk(o, "ap", L_GamePhasesTown.cleanNick(J.g(n, "ap")))
 		pass
-	if ((((J.t(J.g(n_, "pw")) and J.eq(J.typeof_(J.g(n_, "pw")), "object")) and J.is_finite_(J.g(J.g(n_, "pw"), "w"))) and J.is_finite_(J.g(J.g(n_, "pw"), "n"))) and J.gt(J.g(J.g(n_, "pw"), "n"), 0.0)):
-		J.sk(o, "pw", {"w": J.m_max_v([0.0, J.m_floor(J.g(J.g(n_, "pw"), "w"))]), "n": L_GameData.clamp_(J.m_floor(J.g(J.g(n_, "pw"), "n")), 1.0, SPK_VIL_WK)})
+	if ((((J.t(J.g(n, "pw")) and J.eq(J.typeof_(J.g(n, "pw")), "object")) and J.is_finite_(J.g(J.g(n, "pw"), "w"))) and J.is_finite_(J.g(J.g(n, "pw"), "n"))) and J.gt(J.g(J.g(n, "pw"), "n"), 0.0)):
+		J.sk(o, "pw", {"w": J.m_max_v([0.0, J.m_floor(J.g(J.g(n, "pw"), "w"))]), "n": L_GameData.clamp_(J.m_floor(J.g(J.g(n, "pw"), "n")), 1.0, SPK_VIL_WK)})
 		pass
 
 static func spkPitFix(p = null, o = null):

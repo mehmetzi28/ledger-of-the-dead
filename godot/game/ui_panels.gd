@@ -28,7 +28,7 @@ static func _top():
 	J.call_static("Object", "assign", [L_UiIcons.GLYPH, {"i_wa": "<path d=\"M16 1l3.5 15-3.5 3-3.5-3z\"/><rect x=\"9\" y=\"17\" width=\"14\" height=\"3\" rx=\"1\"/><rect x=\"14.5\" y=\"20\" width=\"3\" height=\"8\"/><circle cx=\"16\" cy=\"29.5\" r=\"2\"/>", "i_wb": "<rect x=\"15\" y=\"9\" width=\"2\" height=\"21\"/><circle cx=\"16\" cy=\"6\" r=\"5\"/><circle class=\"c\" cx=\"14\" cy=\"5.5\" r=\"1.3\"/><circle class=\"c\" cx=\"18\" cy=\"5.5\" r=\"1.3\"/>", "i_aa": "<path d=\"M10 3l6 3 6-3 7 5-3 6-3-1v16H9V13l-3 1-3-6z\"/><path class=\"cs\" d=\"M16 6v21\"/>", "i_ab": "<path d=\"M16 2c-4 0-7 3-8 7l-5 6 5 2-3 13h22l-3-13 5-2-5-6c-1-4-4-7-8-7z\"/><path class=\"cs\" d=\"M16 9v19\"/>", "i_ta": "<path class=\"s\" style=\"stroke-width:2\" d=\"M8 2c0 10 3 14 8 14s8-4 8-14\"/><circle cx=\"16\" cy=\"22\" r=\"6.5\"/><circle class=\"c\" cx=\"16\" cy=\"22\" r=\"2.5\"/>", "i_tb": "<circle class=\"s\" cx=\"16\" cy=\"20\" r=\"8\" style=\"stroke-width:3.2\"/><path d=\"M16 2l5 7h-10z\"/>", "i_tc": "<circle cx=\"16\" cy=\"16\" r=\"12\"/><circle class=\"c\" cx=\"16\" cy=\"16\" r=\"8\"/><path d=\"M16 9l2 5 5 .5-4 3.5 1.2 5-4.2-2.7-4.2 2.7 1.2-5-4-3.5 5-.5z\"/>", "i_u0": "<g transform=\"translate(-5 6) scale(2)\"><path d=\"M5 3l3 3 3-4 3 4 3-3-1.5 7h-9z\"/></g><rect x=\"6\" y=\"23\" width=\"20\" height=\"4\"/>", "i_u4": "<path d=\"M16 29C5 21 3 13 7 8c3-4 8-3 9 1 1-4 6-5 9-1 4 5 2 13-9 21z\"/><path class=\"cs\" d=\"M16 9c-1 5 1 9 0 14\"/>"}])
 	ITEM_HUE = {"weapon": "#6f665a", "armor": "#5f5a52", "relic": "#6e5e40"}
 	GLINT = "<path class=\"glint\" d=\"M51 5L52.2 9.8L57 11L52.2 12.2L51 17L49.8 12.2L45 11L49.8 9.8Z\"/>"
-	var _f1 = func(n_ = null, t = null):
+	var _f1 = func(n = null, t = null):
 		var _f2 = func(x = null, i = null):
 			return (((((((("<path d=\"M" + J.s(((J.n(i) * 5.0) + 2.0))) + " 1.5L") + J.s(((J.n(i) * 5.0) + 4.0))) + " 4L") + J.s(((J.n(i) * 5.0) + 2.0))) + " 6.5L") + J.s((J.n(i) * 5.0))) + " 4Z\"/>")
 		return (((("<svg class=\"tmark\" viewBox=\"0 0 " + J.s((8.0 if J.ge(t, 5.0) else ((J.n(t) * 5.0) + 4.0)))) + " 8\" aria-hidden=\"true\">") + ("<path d=\"M4 0L5 3L8 4L5 5L4 8L3 5L0 4L3 3Z\"/>" if J.ge(t, 5.0) else J.mc_join(J.call_static("Array", "from", [{"length": J.add(t, 1.0)}, _f2]), ""))) + "</svg>")
@@ -120,7 +120,7 @@ static func usetLine(d = null):
 		return ""
 		pass
 	var U = J.gi(L_GameGateRules.USET, J.g(d, "uset"))
-	var n_ = L_GameGateRules.usetCount(J.g(d, "uset"))
+	var n = L_GameGateRules.usetCount(J.g(d, "uset"))
 	var _f1 = func(id = null):
 		var _f2 = func(sl = null):
 			return (J.eq(J.g(J.gi(J.g(L_GameData.S, "equip"), sl), "id"), id) if J.t(J.gi(J.g(L_GameData.S, "equip"), sl)) else J.gi(J.g(L_GameData.S, "equip"), sl))
@@ -128,15 +128,15 @@ static func usetLine(d = null):
 	var worn = _f1
 	var _f3 = func(id_1 = null):
 		return (((("<span class=\"" + ("on" if J.t(J.fcall(worn, [id_1])) else "")) + "\">") + J.s(J.g(J.gi(L_GameData.ITEM, id_1), "name"))) + "</span>")
-	return detl(("us" + J.s(J.g(d, "uset"))), ((("Unique set: <b>" + J.s(J.g(U, "name"))) + "</b>") + (((" (" + J.s(n_)) + "/3 worn)") if J.t(n_) else "")), (((((((((J.mc_join(J.mc_map(J.g(U, "ids"), _f3), ", ") + "<br><span class=\"") + ("on" if J.ge(n_, 2.0) else "")) + "\">2: ") + J.s(L_GamePlayer.buffTxt(J.gi(J.g(U, "b"), 2.0)))) + "</span> &middot; <span class=\"") + ("on" if J.ge(n_, 3.0) else "")) + "\">3: ") + J.s(L_GamePlayer.buffTxt(J.gi(J.g(U, "b"), 3.0)))) + "</span>"), "setl uset", 1.0)
+	return detl(("us" + J.s(J.g(d, "uset"))), ((("Unique set: <b>" + J.s(J.g(U, "name"))) + "</b>") + (((" (" + J.s(n)) + "/3 worn)") if J.t(n) else "")), (((((((((J.mc_join(J.mc_map(J.g(U, "ids"), _f3), ", ") + "<br><span class=\"") + ("on" if J.ge(n, 2.0) else "")) + "\">2: ") + J.s(L_GamePlayer.buffTxt(J.gi(J.g(U, "b"), 2.0)))) + "</span> &middot; <span class=\"") + ("on" if J.ge(n, 3.0) else "")) + "\">3: ") + J.s(L_GamePlayer.buffTxt(J.gi(J.g(U, "b"), 3.0)))) + "</span>"), "setl uset", 1.0)
 
 static func setLine(d = null):
 	if (J.t(J.g(d, "tower")) or (J.gi(L_GameGateRules.SET_NAMES, J.g(d, "set")) == null)):
 		return usetLine(d)
 		pass
-	var n_ = L_GameGateRules.setCount(J.g(d, "set"))
+	var n = L_GameGateRules.setCount(J.g(d, "set"))
 	var B = J.gi(L_GameGateRules.SET_BONUS, J.g(d, "set"))
-	return J.add(detl(("gs" + J.s(J.g(d, "set"))), ((J.s(J.gi(L_GameGateRules.SET_NAMES, J.g(d, "set"))) + " set") + (((" (" + J.s(n_)) + "/3 worn)") if J.t(n_) else "")), (((((((("<span class=\"" + ("on" if J.ge(n_, 2.0) else "")) + "\">2: ") + J.s(L_GamePlayer.buffTxt(J.gi(B, 2.0)))) + "</span> &middot; <span class=\"") + ("on" if J.ge(n_, 3.0) else "")) + "\">3: ") + J.s(L_GamePlayer.buffTxt(J.gi(B, 3.0)))) + "</span>"), "setl", 1.0), usetLine(d))
+	return J.add(detl(("gs" + J.s(J.g(d, "set"))), ((J.s(J.gi(L_GameGateRules.SET_NAMES, J.g(d, "set"))) + " set") + (((" (" + J.s(n)) + "/3 worn)") if J.t(n) else "")), (((((((("<span class=\"" + ("on" if J.ge(n, 2.0) else "")) + "\">2: ") + J.s(L_GamePlayer.buffTxt(J.gi(B, 2.0)))) + "</span> &middot; <span class=\"") + ("on" if J.ge(n, 3.0) else "")) + "\">3: ") + J.s(L_GamePlayer.buffTxt(J.gi(B, 3.0)))) + "</span>"), "setl", 1.0), usetLine(d))
 
 static func itemCard(it = null, acts = null, cmp = null):
 	var d = J.gi(L_GameData.ITEM, J.g(it, "id"))
@@ -151,8 +151,8 @@ static func reforgeBtn(it = null):
 static func attuneBtn(it = null):
 	return ("" if (not J.t(J.g(it, "rb")) or J.ge(J.g(J.g(it, "rb"), "d"), L_GameRift.RB_DMAX)) else (((((((("<button class=\"btn small\" data-a=\"attune\" data-k=\"" + J.s(J.g(it, "u"))) + "\"") + (" disabled" if J.lt(L_GameRift.riftShards(), L_GameRift.attuneCost(it)) else "")) + " title=\"Raise its depth by ") + J.s(L_GameRift.RB_ATT_STEP)) + " with Rift Shards\">Attune &middot; ") + J.s(L_GameRift.attuneCost(it))) + " shards</button>"))
 
-static func dust(n_ = null):
-	return (("<span class=\"dust-n\">" + J.mc_toLocaleString(n_)) + " dust</span>")
+static func dust(n = null):
+	return (("<span class=\"dust-n\">" + J.mc_toLocaleString(n)) + " dust</span>")
 
 static func enchBtn(it = null):
 	if (((J.t(J.g(J.gi(L_GameData.ITEM, J.g(it, "id")), "uq")) or J.t(J.g(it, "hf"))) or (not J.eq(J.g(L_GameData.S, "mode"), "town"))) or not J.t(L_GamePhasesTown.workOpen())):
@@ -199,8 +199,8 @@ static func equipHTML():
 		var it = J.gi(J.g(L_GameData.S, "equip"), sl)
 		return (itemCard(it, ("" if J.t(locked) else ((("<button class=\"btn small\" data-a=\"unequip\" data-k=\"" + J.s(sl)) + "\">Unequip</button>") + J.s(reforgeBtn(it))))) if J.t(it) else (("<div class=\"gempty\">No " + J.mc_toLowerCase(J.gi(L_GameData.SLOTS, sl))) + " equipped.</div>"))
 	var rows = J.mc_join(J.mc_map(["weapon", "armor", "relic"], _f1), "")
-	var _f2 = func(n_ = null, i = null):
-		return {"n": n_, "i": i, "c": L_GameGateRules.setCount(i)}
+	var _f2 = func(n = null, i = null):
+		return {"n": n, "i": i, "c": L_GameGateRules.setCount(i)}
 	var _f3 = func(x = null):
 		return J.ge(J.g(x, "c"), 2.0)
 	var sets = J.mc_filter(J.mc_map(L_GameGateRules.SET_NAMES, _f2), _f3)
@@ -327,8 +327,8 @@ static func bountyHTML():
 
 static func notesHTML():
 	var tip = (not not J.t(L_GameSkillsMarket.currentTip()))
-	var _f1 = func(n_ = null):
-		return (not (J.t(tip) and J.eq(J.g(n_, "c"), "story")))
+	var _f1 = func(n = null):
+		return (not (J.t(tip) and J.eq(J.g(n, "c"), "story")))
 	var ns = J.mc_filter(J.g(L_GameData.S, "notices"), _f1)
 	var dl = (L_GameBoard.dawnList() if ((J.eq(J.g(L_GameData.S, "mode"), "town") and (not J.eq(L_GameBoard.dawnMode(), "off"))) and J.ge(J.g(L_GameData.S, "day"), L_GameBoard.DAWN_FROM)) else [])
 	if (J.length_(dl) > 1.0):
@@ -336,8 +336,8 @@ static func notesHTML():
 			return J.g(x, "m")
 		var ms = J.new_obj("Set", [J.mc_map(dl, _f2)])
 		var n0 = J.length_(ns)
-		var _f3 = func(n__1 = null):
-			return (not J.mc_has(ms, J.g(n__1, "m")))
+		var _f3 = func(n_1 = null):
+			return (not J.mc_has(ms, J.g(n_1, "m")))
 		ns = J.mc_filter(ns, _f3)
 		if (J.lt(J.length_(ns), n0) and not (J.t(L_GameBoard.dawnDue()) or J.t(J.g(L_UiIcons.ui, "dawn")))):
 			J.mc_unshift(ns, {"m": (((("Day " + J.s(J.g(L_GameData.S, "day"))) + ": ") + J.s(J.length_(dl))) + " reports. <button class=\"linkbtn\" data-a=\"dawn\">Open the dawn</button>"), "c": "info"})
@@ -347,8 +347,8 @@ static func notesHTML():
 		return ""
 		pass
 	var all = (J.g(L_UiIcons.ui, "notesAll") if J.t(J.g(L_UiIcons.ui, "notesAll")) else J.le(J.length_(ns), NOTE_N))
-	var _f4 = func(n__2 = null):
-		return (((("<div class=\"note " + J.s(J.g(n__2, "c"))) + "\"><span>") + J.s(J.g(n__2, "m"))) + "</span></div>")
+	var _f4 = func(n_2 = null):
+		return (((("<div class=\"note " + J.s(J.g(n_2, "c"))) + "\"><span>") + J.s(J.g(n_2, "m"))) + "</span></div>")
 	return (((("<div class=\"notes\">" + J.mc_join(J.mc_map((ns if J.t(all) else J.mc_slice(ns, 0.0, NOTE_N)), _f4), "")) + "<div class=\"note-acts\">") + ((((("<button class=\"linkbtn\" data-a=\"notesall\" aria-expanded=\"" + J.s(all)) + "\">") + ("Show fewer" if J.t(all) else (("Show all (" + J.s(J.length_(ns))) + ")"))) + "</button>") if J.gt(J.length_(ns), NOTE_N) else "")) + "<button class=\"linkbtn\" data-a=\"dismiss\">Dismiss</button></div></div>")
 
 static func armorTag(a = null):
@@ -422,8 +422,8 @@ static func lastPageBanner():
 		pass
 	return ("<div class=\"note story lp-banner\"><i>Ledger</i><span>An inscription waits to be written.</span><button class=\"btn small\" data-a=\"lpopen\">Open the Ledger</button></div>" if J.t(J.length_(L_GameAbbey.inscOffer())) else "")
 
-static func gold(n_ = null):
-	return ((("<span class=\"gold-n\">" + J.s(COIN)) + J.mc_toLocaleString(n_)) + "</span>")
+static func gold(n = null):
+	return ((("<span class=\"gold-n\">" + J.s(COIN)) + J.mc_toLocaleString(n)) + "</span>")
 
 static func ascPickHTML():
 	var off = L_GameAsc.ascOffer()
@@ -465,14 +465,14 @@ static func carryPickList():
 	return J.mc_slice(J.mc_filter((J.g(L_UiIcons.ui, "carry") if J.call_static("Array", "isArray", [J.g(L_UiIcons.ui, "carry")]) else []), _f1), 0.0, L_GameAsc.carryN())
 
 static func ngpHTML():
-	var n_ = J.add((J.g(L_GameData.S, "ngp") if J.t(J.g(L_GameData.S, "ngp")) else 0.0), 1.0)
+	var n = J.add((J.g(L_GameData.S, "ngp") if J.t(J.g(L_GameData.S, "ngp")) else 0.0), 1.0)
 	var h = (("<p class=\"group-h\">New Game+" + ((" &middot; you are in New Game+ " + J.s(J.g(L_GameData.S, "ngp"))) if J.t(J.g(L_GameData.S, "ngp")) else "")) + "</p>")
 	if not J.t(L_GamePlayer.canNGP()):
-		return (((((((J.s(h) + "<p class=\"q-note\">Clear the Throne of Ash to unlock New Game+ ") + J.s(n_)) + ". You start again at level 1 with your titles, your bestiary and one unique, against foes with ") + J.s(J.m_round(((J.n(L_GameData.NGP_FOE) * J.n(n_)) * 100.0)))) + "% more HP and attack that pay ") + J.s(J.m_round(((J.n(L_GameData.NGP_REWARD) * J.n(n_)) * 100.0)))) + "% more XP and gold.</p>")
+		return (((((((J.s(h) + "<p class=\"q-note\">Clear the Throne of Ash to unlock New Game+ ") + J.s(n)) + ". You start again at level 1 with your titles, your bestiary and one unique, against foes with ") + J.s(J.m_round(((J.n(L_GameData.NGP_FOE) * J.n(n)) * 100.0)))) + "% more HP and attack that pay ") + J.s(J.m_round(((J.n(L_GameData.NGP_REWARD) * J.n(n)) * 100.0)))) + "% more XP and gold.</p>")
 		pass
 	var own = L_GamePlayer.ownedUniques()
 	var sel = (J.g(L_UiIcons.ui, "ngpPick") if J.mc_includes(own, J.g(L_UiIcons.ui, "ngpPick")) else null)
-	h = (J.s(h) + (((((((("<div class=\"danger-zone\"><p class=\"q-note\" style=\"margin-top:0\">Begin New Game+ " + J.s(n_)) + ": level 1, day 1, a fresh army, bag and gold. You keep your titles and bestiary, and one unique. Foes get ") + J.s(J.m_round(((J.n(L_GameData.NGP_FOE) * J.n(n_)) * 100.0)))) + "% more HP and attack and pay ") + J.s(J.m_round(((J.n(L_GameData.NGP_REWARD) * J.n(n_)) * 100.0)))) + "% more XP and gold, and you pick a rule for ascension level ") + J.s(n_)) + " and one more thing to carry.</p>"))
+	h = (J.s(h) + (((((((("<div class=\"danger-zone\"><p class=\"q-note\" style=\"margin-top:0\">Begin New Game+ " + J.s(n)) + ": level 1, day 1, a fresh army, bag and gold. You keep your titles and bestiary, and one unique. Foes get ") + J.s(J.m_round(((J.n(L_GameData.NGP_FOE) * J.n(n)) * 100.0)))) + "% more HP and attack and pay ") + J.s(J.m_round(((J.n(L_GameData.NGP_REWARD) * J.n(n)) * 100.0)))) + "% more XP and gold, and you pick a rule for ascension level ") + J.s(n)) + " and one more thing to carry.</p>"))
 	var _f1 = func(id = null):
 		return (((((((("<button class=\"btn small" + (" primary" if J.eq(sel, id) else "")) + "\" data-a=\"ngppick\" data-k=\"") + J.s(id)) + "\" aria-pressed=\"") + J.s(J.eq(sel, id))) + "\">") + J.s(J.g(J.gi(L_GameData.ITEM, id), "name"))) + "</button>")
 	h = (J.s(h) + ((("<p class=\"q-note\">Choose the unique to carry:</p><div class=\"chips\">" + J.mc_join(J.mc_map(own, _f1), "")) + "</div>") if J.t(J.length_(own)) else "<p class=\"q-note\">You hold no unique to carry.</p>"))
@@ -492,7 +492,7 @@ static func ngpHTML():
 		h = (J.s(h) + (("<p class=\"q-note\">Ledger inscriptions you carry: " + J.mc_join(J.mc_map(J.g(L_GameData.S, "inscriptions"), _f3), ", ")) + ".</p>"))
 		pass
 	h = J.add(h, J.add(ascPickHTML(), L_UiProgression.pactPickHTML()))
-	return (((J.s(h) + "<div class=\"btns\"><button class=\"btn small warn\" data-a=\"ngp\">") + ("Press again: this replaces your current game" if J.eq(J.g(L_UiIcons.ui, "confirm"), "ngp") else (("Begin New Game+ " + J.s(n_)) + ((" with " + J.s(J.g(J.gi(L_GameData.ITEM, sel), "name"))) if J.t(sel) else "")))) + "</button></div></div>")
+	return (((J.s(h) + "<div class=\"btns\"><button class=\"btn small warn\" data-a=\"ngp\">") + ("Press again: this replaces your current game" if J.eq(J.g(L_UiIcons.ui, "confirm"), "ngp") else (("Begin New Game+ " + J.s(n)) + ((" with " + J.s(J.g(J.gi(L_GameData.ITEM, sel), "name"))) if J.t(sel) else "")))) + "</button></div></div>")
 
 static func HELP_LATER():
 	var _f1 = func(D_ = null, i = null):
@@ -592,19 +592,19 @@ static func partsTxt(B = null):
 	return ((J.s(J.g(B, "hearts")) + " spare boss hearts") if J.t(J.g(B, "hearts")) else ((J.mc_join(J.fcall(_f1, [L_GamePantheon.granary(B)]), " + ") + " parts") + (((" from a gate of rank " + J.s(J.gi(L_GameData.RANKS, J.g(B, "g")))) + " or deeper") if J.t(J.g(B, "g")) else "")))
 
 static func ngPick():
-	var n_ = (J.g(L_UiIcons.ui, "ng") if (J.t(J.g(L_UiIcons.ui, "ng")) and J.t(J.gi(L_GameModes.NG_MODES, J.g(J.g(L_UiIcons.ui, "ng"), "mode")))) else {"mode": "normal"})
-	var _t1 = (J.g(n_, "c") if J.t(J.g(n_, "c")) else J.g((J.gi(L_GameModes.CUSTOM_PRESETS, J.g(n_, "mode")) if J.t(J.gi(L_GameModes.CUSTOM_PRESETS, J.g(n_, "mode"))) else {}), "c"))
-	return {"mode": J.g(n_, "mode"), "c": L_GameModes.custClamp((_t1 if J.t(_t1) else {}))}
+	var n = (J.g(L_UiIcons.ui, "ng") if (J.t(J.g(L_UiIcons.ui, "ng")) and J.t(J.gi(L_GameModes.NG_MODES, J.g(J.g(L_UiIcons.ui, "ng"), "mode")))) else {"mode": "normal"})
+	var _t1 = (J.g(n, "c") if J.t(J.g(n, "c")) else J.g((J.gi(L_GameModes.CUSTOM_PRESETS, J.g(n, "mode")) if J.t(J.gi(L_GameModes.CUSTOM_PRESETS, J.g(n, "mode"))) else {}), "c"))
+	return {"mode": J.g(n, "mode"), "c": L_GameModes.custClamp((_t1 if J.t(_t1) else {}))}
 
 static func ngModesHTML():
-	var n_ = ngPick()
+	var n = ngPick()
 	var _f1 = func(k = null):
-		return (((((((("<button class=\"btn small" + (" primary" if J.eq(J.g(n_, "mode"), k) else "")) + "\" data-a=\"ngmode\" data-k=\"") + J.s(k)) + "\" aria-pressed=\"") + J.s(J.eq(J.g(n_, "mode"), k))) + "\">") + J.s(J.g(J.gi(L_GameModes.NG_MODES, k), "name"))) + "</button>")
+		return (((((((("<button class=\"btn small" + (" primary" if J.eq(J.g(n, "mode"), k) else "")) + "\" data-a=\"ngmode\" data-k=\"") + J.s(k)) + "\" aria-pressed=\"") + J.s(J.eq(J.g(n, "mode"), k))) + "\">") + J.s(J.g(J.gi(L_GameModes.NG_MODES, k), "name"))) + "</button>")
 	var _f2 = func(k_1 = null):
 		var K = J.gi(L_GameModes.CUSTOM_KEYS, k_1)
-		var v = J.gi(J.g(n_, "c"), k_1)
+		var v = J.gi(J.g(n, "c"), k_1)
 		return (((((((((((("<div class=\"tt-row\"><div><h4>" + J.s(J.gi(K, 3.0))) + "</h4><div class=\"u-sub num\">") + ("Off" if (J.eq(k_1, "siege") and not J.t(v)) else (J.s(v) + "%"))) + "</div></div><div class=\"btns\" style=\"margin:0\"><button class=\"btn small\" data-a=\"ngstep\" data-k=\"") + J.s(k_1)) + "|-1\"") + (" disabled" if J.le(v, J.gi(K, 0.0)) else "")) + " aria-label=\"Less\">&minus;</button><button class=\"btn small\" data-a=\"ngstep\" data-k=\"") + J.s(k_1)) + "|1\"") + (" disabled" if J.ge(v, J.gi(K, 1.0)) else "")) + " aria-label=\"More\">+</button></div></div>")
-	return (((((("<p class=\"group-h\">Mode</p><div class=\"chips ng-modes\">" + J.mc_join(J.mc_map(J.call_static("Object", "keys", [L_GameModes.NG_MODES]), _f1), "")) + "</div><p class=\"u-sub\">") + J.s(J.g(J.gi(L_GameModes.NG_MODES, J.g(n_, "mode")), "desc"))) + "</p>") + (((("<div class=\"items ng-custom\">" + J.mc_join(J.mc_map(L_GameModes.CUSTOM_IDS, _f2), "")) + "</div>") + ("<p class=\"q-note bad\">Custom: this game will earn no titles.</p>" if J.t(L_GameModes.custEasy(J.g(n_, "c"))) else "")) if (J.eq(J.g(n_, "mode"), "custom") or J.t(J.gi(L_GameModes.CUSTOM_PRESETS, J.g(n_, "mode")))) else "")) + J.s((ngCodeHTML() if J.eq(J.g(n_, "mode"), "code") else "")))
+	return (((((("<p class=\"group-h\">Mode</p><div class=\"chips ng-modes\">" + J.mc_join(J.mc_map(J.call_static("Object", "keys", [L_GameModes.NG_MODES]), _f1), "")) + "</div><p class=\"u-sub\">") + J.s(J.g(J.gi(L_GameModes.NG_MODES, J.g(n, "mode")), "desc"))) + "</p>") + (((("<div class=\"items ng-custom\">" + J.mc_join(J.mc_map(L_GameModes.CUSTOM_IDS, _f2), "")) + "</div>") + ("<p class=\"q-note bad\">Custom: this game will earn no titles.</p>" if J.t(L_GameModes.custEasy(J.g(n, "c"))) else "")) if (J.eq(J.g(n, "mode"), "custom") or J.t(J.gi(L_GameModes.CUSTOM_PRESETS, J.g(n, "mode")))) else "")) + J.s((ngCodeHTML() if J.eq(J.g(n, "mode"), "code") else "")))
 
 static func ngCodeHTML():
 	var d = L_GamePlaylog.chDecode(J.g(L_UiIcons.ui, "ngcode"))
@@ -679,9 +679,9 @@ static func psLensBtns():
 	if (not J.t(L_GamePurse.PURSE_ON) or J.lt(L_GamePurse.psShards(), 1.0)):
 		return ""
 		pass
-	var n_ = J.m_min_v([L_GamePurse.psShards(), L_GamePurse.psLensLeft()])
-	var w = L_GamePurse.psLensWhy(J.m_max_v([1.0, n_]))
-	return (((((((((((("<button class=\"btn small\" data-a=\"pslens\" data-k=\"" + J.s(n_)) + "\"") + (((" disabled title=\"" + J.s(w)) + "\"") if J.t(w) else "")) + " title=\"") + J.s(L_GamePurse.PS_LENS_RP)) + " research points a shard, ") + J.s(L_GamePurse.PS_LENS_WK)) + " shards a week\">The lens: ") + J.s(n_)) + " Rift Shards &rarr; ") + J.s((J.n(n_) * J.n(L_GamePurse.PS_LENS_RP)))) + " points</button>")
+	var n = J.m_min_v([L_GamePurse.psShards(), L_GamePurse.psLensLeft()])
+	var w = L_GamePurse.psLensWhy(J.m_max_v([1.0, n]))
+	return (((((((((((("<button class=\"btn small\" data-a=\"pslens\" data-k=\"" + J.s(n)) + "\"") + (((" disabled title=\"" + J.s(w)) + "\"") if J.t(w) else "")) + " title=\"") + J.s(L_GamePurse.PS_LENS_RP)) + " research points a shard, ") + J.s(L_GamePurse.PS_LENS_WK)) + " shards a week\">The lens: ") + J.s(n)) + " Rift Shards &rarr; ") + J.s((J.n(n) * J.n(L_GamePurse.PS_LENS_RP)))) + " points</button>")
 
 static func psTrapBtn(i = null, k = null):
 	if (not J.t(L_GamePurse.PURSE_ON) or J.lt(L_GamePurse.psTok(), 1.0)):
@@ -725,13 +725,13 @@ static func psRubBtn(e = null, i = null):
 	var c = L_GamePurse.psRubCost(e)
 	return (((((("<button class=\"btn small\" data-a=\"psrub\" data-k=\"" + J.s(i)) + "\"") + (" disabled title=\"Not enough gold\"" if J.lt(J.g(L_GameData.S, "gold"), c) else "")) + " title=\"A spirit of its kind is spent\">Rub it &middot; ") + J.s(c)) + " gold + a spirit</button>")
 
-static func psCharmBtn(n_ = null):
-	var p = L_GamePurse.psCharmParts(n_)
+static func psCharmBtn(n = null):
+	var p = L_GamePurse.psCharmParts(n)
 	if not J.t(p):
 		return ""
 		pass
-	var w = L_GameArmy.craftWhy(n_, true)
-	return (((((((((("<button class=\"btn small\" data-a=\"craftc\" data-k=\"" + J.s(n_)) + "|p\"") + (((" disabled title=\"" + J.s(w)) + "\"") if J.t(w) else "")) + ">Make with ") + J.s(p)) + " part") + ("s" if J.gt(p, 1.0) else "")) + " &middot; ") + J.s(L_GamePurse.psCharmTro(n_))) + " trophies</button>")
+	var w = L_GameArmy.craftWhy(n, true)
+	return (((((((((("<button class=\"btn small\" data-a=\"craftc\" data-k=\"" + J.s(n)) + "|p\"") + (((" disabled title=\"" + J.s(w)) + "\"") if J.t(w) else "")) + ">Make with ") + J.s(p)) + " part") + ("s" if J.gt(p, 1.0) else "")) + " &middot; ") + J.s(L_GamePurse.psCharmTro(n))) + " trophies</button>")
 
 static func psClothHTML():
 	if ((not J.t(L_GamePurse.PURSE_ON) or not J.t(L_GameWorkshop.CONS_ON)) or J.lt(L_GamePurse.psPartN(), 1.0)):
@@ -935,9 +935,9 @@ static func goalsAll():
 	if J.mc_some(L_GameData.GEAR_SLOTS, _f10):
 		J.fcall(add, ["A unique you wear can be awakened.", "Gear", "gear"])
 		pass
-	var n_ = J.gi((J.g(L_GameData.S, "nem") if J.t(J.g(L_GameData.S, "nem")) else []), 0.0)
-	if (J.t(n_) and J.t(J.gi(L_GameData.DUNGEONS, J.g(n_, "g")))):
-		J.fcall(add, [(((J.s(J.g(n_, "name")) + " waits for you in the ") + J.s(J.g(J.gi(L_GameData.DUNGEONS, J.g(n_, "g")), "name"))) + "."), "Gates", "gates|open"])
+	var n = J.gi((J.g(L_GameData.S, "nem") if J.t(J.g(L_GameData.S, "nem")) else []), 0.0)
+	if (J.t(n) and J.t(J.gi(L_GameData.DUNGEONS, J.g(n, "g")))):
+		J.fcall(add, [(((J.s(J.g(n, "name")) + " waits for you in the ") + J.s(J.g(J.gi(L_GameData.DUNGEONS, J.g(n, "g")), "name"))) + "."), "Gates", "gates|open"])
 		pass
 	if J.gt(L_GameCollection.inscSlots(), J.length_(L_GameCollection.inscList())):
 		J.fcall(add, ["An inscription slot is free.", "Collection", "titles"])
@@ -960,13 +960,13 @@ static func goalsAll():
 
 static func goalsHTML():
 	var g = goals()
-	var n_ = nextObjective()
-	if (not J.t(J.length_(g)) and not J.t(n_)):
+	var n = nextObjective()
+	if (not J.t(J.length_(g)) and not J.t(n)):
 		return ""
 		pass
 	var _f1 = func(x = null):
 		return (((((("<li><span>" + J.s(J.g(x, "t"))) + "</span><button class=\"btn small\" data-a=\"goal\" data-k=\"") + J.s(J.g(x, "k"))) + "\">") + J.s(J.g(x, "b"))) + "</button></li>")
-	return (((((((((("<section class=\"win goals" + J.s(L_Scenes.foldCls("goal"))) + "\" aria-labelledby=\"h-goal\"><h2 class=\"win-h\" id=\"h-goal\">What next<span class=\"fold-sum\">") + J.s((J.length_(g) + (1.0 if J.t(n_) else 0.0)))) + "</span>") + J.s(L_Scenes.foldBtn("goal"))) + "</h2>") + ((((((("<button class=\"next-obj\" data-a=\"goal\" data-k=\"" + J.s(J.g(n_, "k"))) + "\"><b>Next objective</b><span>") + J.s(J.g(n_, "t"))) + "</span><span class=\"next-go\">") + J.s(J.g(n_, "b"))) + "</span></button>") if J.t(n_) else "")) + "<ul class=\"goal-list\">") + J.mc_join(J.mc_map(g, _f1), "")) + "</ul></section>")
+	return (((((((((("<section class=\"win goals" + J.s(L_Scenes.foldCls("goal"))) + "\" aria-labelledby=\"h-goal\"><h2 class=\"win-h\" id=\"h-goal\">What next<span class=\"fold-sum\">") + J.s((J.length_(g) + (1.0 if J.t(n) else 0.0)))) + "</span>") + J.s(L_Scenes.foldBtn("goal"))) + "</h2>") + ((((((("<button class=\"next-obj\" data-a=\"goal\" data-k=\"" + J.s(J.g(n, "k"))) + "\"><b>Next objective</b><span>") + J.s(J.g(n, "t"))) + "</span><span class=\"next-go\">") + J.s(J.g(n, "b"))) + "</span></button>") if J.t(n) else "")) + "<ul class=\"goal-list\">") + J.mc_join(J.mc_map(g, _f1), "")) + "</ul></section>")
 
 static func goGoal(k = null):
 	var a = J.mc_split(J.s((k if J.t(k) else "")), "|")

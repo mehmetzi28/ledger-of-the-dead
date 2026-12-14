@@ -226,7 +226,7 @@ static func buildRoom(room = null, kind = null):
 						pass
 					pass
 				else:
-					var n_ = J.add((2.0 if J.eq(room, 0.0) else (3.0 if J.eq(room, 1.0) else (3.0 + J.m_round(J.m_random())))), extra)
+					var n = J.add((2.0 if J.eq(room, 0.0) else (3.0 if J.eq(room, 1.0) else (3.0 + J.m_round(J.m_random())))), extra)
 					var i_1 = 0.0
 					var _first2 = true
 					while true:
@@ -234,7 +234,7 @@ static func buildRoom(room = null, kind = null):
 							i_1 = J.n(i_1) + 1.0
 							pass
 						_first2 = false
-						if not (J.lt(i_1, n_)):
+						if not (J.lt(i_1, n)):
 							break
 						spawnOne(list, di, lvl)
 						pass
@@ -671,9 +671,9 @@ static func studyFoe(name = null, x = null):
 	var n0 = (J.gi(J.g(L_GameData.S, "kills"), name) if J.t(J.gi(J.g(L_GameData.S, "kills"), name)) else 0.0)
 	var _t3 = J.add(J.add(J.add(J.add(n0, (2.0 if J.t(notes) else 1.0)), J.bor(x, 0.0)), (1.0 if J.lt((J.m_random() * 100.0), L_GameFaithStory.xb("studyp")) else 0.0)), (1.0 if (J.gt(L_GameTown2.libStudy(), 0.0) and J.lt((J.m_random() * 100.0), L_GameTown2.libStudy())) else 0.0))
 	J.si(J.g(L_GameData.S, "kills"), name, _t3)
-	var n_ = _t3
+	var n = _t3
 	var _f4 = func(at = null):
-		return (J.ge(n_, at) if J.t(J.lt(n0, at)) else J.lt(n0, at))
+		return (J.ge(n, at) if J.t(J.lt(n0, at)) else J.lt(n0, at))
 	var hit_ = _f4
 	if J.t(J.fcall(hit_, [L_GameData.KNOW_AT])):
 		L_GamePlayer.notify((("Bestiary: you have studied " + J.s(name)) + ". Its drop table is now known."), "ok")
@@ -767,9 +767,9 @@ static func checkDeaths():
 		J.fcall(log_, [((J.s(J.g(e, "name")) + " is beaten.") if J.t(J.g(e, "rival")) else (J.s(J.g(e, "name")) + " falls."))])
 		J.fcall(L_Scenes.sfx, ["kill"])
 		L_Fx.fxe("death", e)
-		var page_ = ("secret" if J.t(J.g(e, "secret")) else (("warden" if J.t(J.g(e, "tw")) else "boss") if J.t(J.g(e, "boss")) else ("elite" if J.t(J.g(e, "elite")) else null)))
-		if ((J.t(page_) and not J.t(J.g(r, "trial"))) and not J.t(J.g(e, "rival"))):
-			L_GameFaithStory.findPage(page_, r)
+		var page = ("secret" if J.t(J.g(e, "secret")) else (("warden" if J.t(J.g(e, "tw")) else "boss") if J.t(J.g(e, "boss")) else ("elite" if J.t(J.g(e, "elite")) else null)))
+		if ((J.t(page) and not J.t(J.g(r, "trial"))) and not J.t(J.g(e, "rival"))):
+			L_GameFaithStory.findPage(page, r)
 			pass
 		if J.t(J.g(e, "secret")):
 			slaySecret(e, r)
@@ -1639,12 +1639,12 @@ static func defeat():
 		pass
 
 static func blowNote(b = null):
-	var n_ = J.call_static("Object", "assign", [{}, b])
+	var n = J.call_static("Object", "assign", [{}, b])
 	var c = blowCounters(b)
 	if J.t(J.length_(c)):
-		J.sk(n_, "c", c)
+		J.sk(n, "c", c)
 		pass
-	return n_
+	return n
 
 static func blowCounters(b = null):
 	var r = J.g(L_GameData.S, "run")
@@ -2047,8 +2047,8 @@ static func freeNick():
 	var _f2 = func(m = null):
 		return J.g(m, "nick")
 	var used = J.mc_map(J.mcall(J.g(L_GameData.S, "army"), "concat", J.concat_all([[L_GamePhasesTown.benched(), L_GameAppr.apprMinions()], J.to_array(J.mc_map((J.g(L_GameData.S, "raids") if J.t(J.g(L_GameData.S, "raids")) else []), _f1))])), _f2)
-	var _f3 = func(n_ = null):
-		return (not J.mc_includes(used, n_))
+	var _f3 = func(n = null):
+		return (not J.mc_includes(used, n))
 	var f = J.mc_filter(L_GameData.NICKS, _f3)
 	return (L_GameData.pick(f) if J.t(J.length_(f)) else (J.s(L_GameData.pick(L_GameData.NICKS)) + " II"))
 
@@ -2238,7 +2238,7 @@ static func raiseBest():
 		pass
 	var r = J.g(L_GameData.S, "run")
 	var P_ = J.g(L_GameData.S, "player")
-	var n_ = 0.0
+	var n = 0.0
 	var _f1 = func(c = null):
 		return (not J.t(J.g(c, "tried")))
 	var _f2 = func(a = null, b = null):
@@ -2251,9 +2251,9 @@ static func raiseBest():
 			continue
 			pass
 		tryRaise(J.g(c_1, "id"), (J.gt(J.g(L_GameData.S, "salts"), 0.0) if J.t((J.g(c_1, "boss") if J.t(J.g(c_1, "boss")) else J.g(c_1, "elite"))) else (J.g(c_1, "boss") if J.t(J.g(c_1, "boss")) else J.g(c_1, "elite"))))
-		n_ = J.n(n_) + 1.0
+		n = J.n(n) + 1.0
 		pass
-	return n_
+	return n
 
 static func weakest():
 	var _f1 = func(a = null, b = null):

@@ -80,12 +80,12 @@ static func threatMap():
 		if not J.t(J.length_(ks)):
 			continue
 			pass
-		var n_ = (J.g(J.gi(L_GameGateRules.BOSS_ABIL, (J.g(e, "move") if J.t(J.g(e, "move")) else J.g(e, "abil"))), "name") if J.t(J.gi(L_GameGateRules.BOSS_ABIL, (J.g(e, "move") if J.t(J.g(e, "move")) else J.g(e, "abil")))) else J.g(e, "name"))
+		var n = (J.g(J.gi(L_GameGateRules.BOSS_ABIL, (J.g(e, "move") if J.t(J.g(e, "move")) else J.g(e, "abil"))), "name") if J.t(J.gi(L_GameGateRules.BOSS_ABIL, (J.g(e, "move") if J.t(J.g(e, "move")) else J.g(e, "abil")))) else J.g(e, "name"))
 		for k in J.iter(ks):
 			if not J.mc_has(m, k):
 				J.mc_set(m, k, [])
 				pass
-			J.mc_push(J.mc_get(m, k), n_)
+			J.mc_push(J.mc_get(m, k), n)
 			pass
 		pass
 	return m

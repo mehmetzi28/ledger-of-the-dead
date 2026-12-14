@@ -276,41 +276,41 @@ static func _top():
 	J.mc_forEach(L_GameData.SECRET, _f10)
 	MAT = {"Tunnel Rat": ["fur", "#6f6253"], "Grave Beetle": ["chitin", "#3d4a3c"], "Marrow Mite": ["chitin", "#8a7556"], "The Rat King": ["fur", "#7a5f45"], "Tannery Brute": ["flesh", "#8a5a48"], "Shiv Cutpurse": ["cloth", "#4f4a40"], "Tallow Chandler": ["cloth", "#6b5a44"], "Warren Bandit": ["cloth", "#4e463c"], "Skeleton Guard": ["metal", "#5d6a66"], "Crypt Ghoul": ["flesh", "#7d8a6e"], "Drowned Priest": ["flesh", "#5f7a74"], "The Crypt Warden": ["metal", "#556160"], "Drowned Sentinel": ["metal", "#4f6a68"], "Coffin Crawler": ["wood", "#5a4636"], "Tide Acolyte": ["flesh", "#4f7268"], "Crypt Legionnaire": ["metal", "#4f5f58"], "Ash Husk": ["stone", "#6a5f58"], "Barrow Wight": ["spirit", "#8f8a7c"], "Pyre Witch": ["cloth", "#6e2f22"], "The Ember Knight": ["metal", "#6a5248"], "Barrow Thrall": ["flesh", "#6d665c"], "Ember Stalker": ["flesh", "#7a4a30"], "Cinder Weaver": ["chitin", "#5a3a28"], "Barrow Champion": ["metal", "#6a5a40"], "Stone Gargoyle": ["stone", "#6b6a66"], "Nave Stalker": ["flesh", "#6b2f2a"], "Hollow Chorister": ["cloth", "#5a5048"], "The Bishop of Teeth": ["cloth", "#6a5a48"], "Glass Sentinel": ["glass", "#5f8c86"], "Tooth Collector": ["metal", "#5a4a3a"], "Vestment Wraith": ["cloth", "#5a3a2e"], "Cathedral Templar": ["metal", "#6e6650"], "Thorn Troll": ["flesh", "#5d6b44"], "Rust Knight": ["metal", "#7a4a2c"], "Sap Weaver": ["chitin", "#4f5a3a"], "The Orchard Mother": ["wood", "#4d5a36"], "Iron Scarecrow": ["wood", "#6b5a40"], "Fruit Reaver": ["wood", "#5a4632"], "Grove Shepherd": ["wood", "#55603e"], "Orchard Marshal": ["flesh", "#6e3a2e"], "Throne Guard": ["metal", "#6a665c"], "Ash Revenant": ["stone", "#5f5650"], "Whisper Choir": ["spirit", "#6d7a6a"], "The Pale Sovereign": ["cloth", "#6b6458"], "Ember Herald": ["cloth", "#7a3a24"], "Crownless Duelist": ["cloth", "#4a3e36"], "Pallbearer": ["wood", "#5a4838"], "Ash Praetorian": ["metal", "#6a6058"], "Imp": ["flesh", "#7a3a30"], "Hellhound": ["flesh", "#5a2e26"], "Chain Devil": ["flesh", "#6e3428"], "Pit Warden": ["metal", "#5a3a2c"], "Soul Tender": ["glass", "#6a3a30"], "Brimstone Chanter": ["cloth", "#6e4a2a"], "Hell Legionary": ["metal", "#4e4a48"], "Infernal Duelist": ["flesh", "#4f5e3e"], "The Gate Hound": ["fur", "#4e4440"], "Cinder Matron": ["flesh", "#7a4a36"], "The Iron Inquisitor": ["metal", "#7a6a48"], "Lord of Flies": ["chitin", "#6a4a2a"], "The Bone Cantor": ["cloth", "#4a2a2a"], "Duke of Chains": ["metal", "#5e5a54"], "The Pale Executioner": ["metal", "#55585a"], "Archdevil Vael": ["flesh", "#6b3a2a"], "The Hollow Seraph": ["spirit", "#b0a68a"], "Abaddon, King of Hell": ["flesh", "#7a2e22"], "Necromancer": ["cloth", "#3e3a44"], "_": ["bone", "#cfc4a8"]}
 	var _f11 = func(_p0 = null, i_3 = null):
-		var n_ = J.gi(_p0, 0.0)
+		var n = J.gi(_p0, 0.0)
 		var src = J.gi(_p0, 1.0)
 		var mat = J.gi(_p0, 2.0)
 		var col = J.gi(_p0, 3.0)
 		var eye = (((((((("<g class=\"hx-eye\"><ellipse cx=\"" + J.s((46.0 - (J.n(i_3) * 2.0)))) + "\" cy=\"") + J.s(J.add(12.0, i_3))) + "\" rx=\"7\" ry=\"4\" fill=\"#0c0a10\" stroke=\"#c9a6ff\" stroke-width=\"1.4\"/><circle cx=\"") + J.s((46.0 - (J.n(i_3) * 2.0)))) + "\" cy=\"") + J.s(J.add(12.0, i_3))) + "\" r=\"2\" fill=\"#c9a6ff\"/></g>")
 		if J.t(J.gi(IC, src)):
-			J.si(IC, n_, J.add(J.gi(IC, src), eye))
+			J.si(IC, n, J.add(J.gi(IC, src), eye))
 			pass
 		if J.t(J.gi(GLYPH, src)):
-			J.si(GLYPH, n_, (((J.s(J.gi(GLYPH, src)) + "<circle class=\"cs\" cx=\"") + J.s((25.0 - J.n(i_3)))) + "\" cy=\"6\" r=\"2.5\"/>"))
+			J.si(GLYPH, n, (((J.s(J.gi(GLYPH, src)) + "<circle class=\"cs\" cx=\"") + J.s((25.0 - J.n(i_3)))) + "\" cy=\"6\" r=\"2.5\"/>"))
 			pass
-		J.si(MAT, n_, [mat, col])
+		J.si(MAT, n, [mat, col])
 	J.mc_forEach([["Bog Witch", "Pyre Witch", "cloth", "#4f6a3a"], ["Crypt Augur", "Tide Acolyte", "cloth", "#4a5a6a"], ["Ash Seer", "Cinder Weaver", "cloth", "#7a4a30"], ["Choir Cantor", "Hollow Chorister", "cloth", "#6a5a7a"], ["Iron Oracle", "Iron Scarecrow", "metal", "#6a6a70"], ["Court Astrologer", "Whisper Choir", "cloth", "#3a3060"]], _f11)
 	J.call_static("Object", "assign", [MAT, {"Plague-Year Mourner": ["cloth", "#4a4438"], "Drowned Novice": ["cloth", "#5a6a6e"], "Brother of the Binding": ["cloth", "#5a4a3a"], "Ink Wraith": ["spirit", "#2a2430"], "Chained Lector": ["cloth", "#4a3a34"], "Censer-Bearer": ["cloth", "#6a5a44"], "Weeping Unnamed": ["bone", "#a8a090"], "The Hunger": ["flesh", "#3a2a2e"]}])
 	J.call_static("Object", "assign", [MAT, {"The Folded Knight": ["metal", "#5a5e6a"], "Mother of Gates": ["stone", "#6a6058"], "The Echo": ["spirit", "#3a3448"], "Brass Saint": ["metal", "#8a6a2e"], "The Tear Itself": ["spirit", "#2a1e38"], "The Counting Dead": ["bone", "#a89e8a"]}])
 	var _f12 = func(_p0 = null):
-		var n__1 = J.gi(_p0, 0.0)
+		var n_1 = J.gi(_p0, 0.0)
 		var from = J.gi(_p0, 1.0)
 		var m = J.gi(_p0, 2.0)
-		J.si(IC, n__1, J.gi(IC, from))
-		J.si(MAT, n__1, m)
+		J.si(IC, n_1, J.gi(IC, from))
+		J.si(MAT, n_1, m)
 	J.mc_forEach([["Militia Spearman", "Warren Bandit", ["cloth", "#5c5040"]], ["Crossbowman", "Shiv Cutpurse", ["cloth", "#46483c"]], ["Chaplain", "Tallow Chandler", ["cloth", "#5a5448"]], ["Witch-hunter", "Crownless Duelist", ["cloth", "#3a302a"]], [L_GamePhasesTown.SIEGE_BOSS, "Cathedral Templar", ["metal", "#6e6046"]]], _f12)
 	var _f13 = func(_p0 = null):
-		var n__2 = J.gi(_p0, 0.0)
+		var n_2 = J.gi(_p0, 0.0)
 		var from_1 = J.gi(_p0, 1.0)
 		var m_1 = J.gi(_p0, 2.0)
-		J.si(IC, n__2, J.gi(IC, from_1))
-		J.si(MAT, n__2, m_1)
+		J.si(IC, n_2, J.gi(IC, from_1))
+		J.si(MAT, n_2, m_1)
 	J.mc_forEach([["Templar Shieldwall", "Cathedral Templar", ["metal", "#7a7058"]], ["Flagellant", "Ash Revenant", ["flesh", "#7a4a3a"]], ["Relic Bearer", "Hollow Chorister", ["cloth", "#6a5a3a"]], ["Exorcist", "Drowned Priest", ["cloth", "#4a4038"]], ["Pyre Priest", "Pyre Witch", ["cloth", "#7a3a22"]], ["Hound Master", "Barrow Champion", ["cloth", "#544634"]], ["War Hound", "Hellhound", ["fur", "#5a4a38"]], ["The Witchfinder General", "Crownless Duelist", ["cloth", "#2e2620"]], ["The Saint of Pyres", "Brass Saint", ["metal", "#a86a2e"]], ["The Grand Inquisitor", "Cathedral Templar", ["metal", "#8a7a4a"]]], _f13)
 	var _f14 = func(_p0 = null):
-		var n__3 = J.gi(_p0, 0.0)
+		var n_3 = J.gi(_p0, 0.0)
 		var from_2 = J.gi(_p0, 1.0)
 		var m_2 = J.gi(_p0, 2.0)
-		J.si(IC, n__3, J.gi(IC, from_2))
-		J.si(MAT, n__3, m_2)
+		J.si(IC, n_3, J.gi(IC, from_2))
+		J.si(MAT, n_3, m_2)
 	J.mc_forEach([["Knight of Saint Aldric", "Rust Knight", ["metal", "#c9c0a8"]], ["Dire Wolf", "Hellhound", ["fur", "#4a4440"]], ["Carrion Crows", "Imp", ["fur", "#26222a"]], ["Grave Bear", "Thorn Troll", ["fur", "#5a4632"]]], _f14)
 	STAFF_SKULL = SKULL(53.0, 10.0, 0.42, "bn", SOULC)
 	STAFF_HEAD = {"lantern": J.add(J.add(J.add(J.add(J.fcall(P, ["M49 4H57V15H49Z", "dk"]), E(53.0, 10.0, 2.0, "#ffc864")), J.fcall(L_, ["M49 4H57V15H49ZM53 4V15", 0.6])), J.fcall(P, ["M50 2H56V4H50Z", "gd"])), J.fcall(P, ["M51 15H55V17H51Z", "gd"])), "quill": J.add(J.add(J.fcall(P, ["M53 16C49 10 49 4 56 0C57 6 56 11 53 16Z", "bn"]), J.fcall(L_, ["M53 16C54 10 55 5 56 0", 0.6])), J.fcall(L_, ["M51 9L54 7M51 12L54 10M52 5L55 3", 0.45])), "crown": J.add(J.add(J.fcall(P, ["M47 13L48 5L51 9L53 3L55 9L58 5L59 13Z", "gd"]), E(53.0, 10.0, 1.2, "#e85a5a")), J.fcall(L_, ["M47 13H59", 0.7]))}
@@ -407,7 +407,7 @@ static func GRIP(y = null, c = null):
 static func SWD(r = null, s = null):
 	return GR((("rotate(" + J.s(r)) + " 32 32)"), s)
 
-static func BEADS(cx = null, cy = null, rx = null, ry = null, n_ = null, r = null, skip = null):
+static func BEADS(cx = null, cy = null, rx = null, ry = null, n = null, r = null, skip = null):
 	var d = ""
 	var i = 0.0
 	var _first1 = true
@@ -416,20 +416,20 @@ static func BEADS(cx = null, cy = null, rx = null, ry = null, n_ = null, r = nul
 			i = J.n(i) + 1.0
 			pass
 		_first1 = false
-		if not (J.lt(i, n_)):
+		if not (J.lt(i, n)):
 			break
 		if (J.t(skip) and J.eq(i, 0.0)):
 			continue
 			pass
-		var a = (J.div(PI, 2.0) + J.div(((J.n(i) * 2.0) * PI), J.n(n_)))
+		var a = (J.div(PI, 2.0) + J.div(((J.n(i) * 2.0) * PI), J.n(n)))
 		d = J.add(d, CIR(J.n(J.mc_toFixed(J.add(cx, (J.n(rx) * J.m_cos(a))), 1.0)), J.n(J.mc_toFixed(J.add(cy, (J.n(ry) * J.m_sin(a))), 1.0)), r))
 		pass
 	return d
 
-static func ROWS(x = null, y0 = null, n_ = null, dy = null, seg = null, w = null, h = null):
+static func ROWS(x = null, y0 = null, n = null, dy = null, seg = null, w = null, h = null):
 	var _f1 = func(_u = null, i = null):
 		return ((((((((((("M" + J.s(x)) + " ") + J.s(J.add(y0, (J.n(i) * J.n(dy))))) + "q") + J.s(J.div(J.n(w), 2.0))) + " ") + J.s(h)) + " ") + J.s(w)) + " 0") + J.mc_repeat((("t" + J.s(w)) + " 0"), (J.n(seg) - 1.0)))
-	return J.mc_join(J.call_static("Array", "from", [{"length": n_}, _f1]), "")
+	return J.mc_join(J.call_static("Array", "from", [{"length": n}, _f1]), "")
 
 static func EMB(d = null):
 	return (("<path d=\"" + J.s(d)) + "\" fill=\"none\" stroke=\"#ff7a3c\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\".85\"/>")
@@ -501,8 +501,8 @@ static func sgl(k = null, lab = null):
 	lab = (_t1 if J.t(_t1) else k)
 	return (((((((("<span class=\"sg sg-" + J.s(k)) + "\" role=\"img\" data-k=\"") + J.s(k)) + "\" aria-label=\"") + J.s(lab)) + "\"><svg viewBox=\"0 0 10 10\" aria-hidden=\"true\">") + J.s(((("<use href=\"#sgp-" + J.s(k)) + "\"/>") if (J.t(SG_SPRITE) and J.t(J.gi(SG_PATH, k))) else (J.gi(SG_PATH, k) if J.t(J.gi(SG_PATH, k)) else "")))) + "</svg></span>")
 
-static func manaCost(n_ = null):
-	return ((("<span class=\"mcost\">" + J.s(sgl("mana", "Mana cost"))) + J.s(n_)) + "</span>")
+static func manaCost(n = null):
+	return ((("<span class=\"mcost\">" + J.s(sgl("mana", "Mana cost"))) + J.s(n)) + "</span>")
 
 static func statG(k = null, v = null):
 	return ((((("<span class=\"sv\">" + J.s(sgl(k))) + ("+" if J.gt(v, 0.0) else "&minus;")) + J.s(J.m_abs(v))) + J.s(J.gi(J.gi(L_GameData.STATL, k), 1.0))) + "</span>")

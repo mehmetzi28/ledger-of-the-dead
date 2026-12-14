@@ -94,34 +94,34 @@ static func gateMob(k = null):
 		pass
 	return null
 
-static func arcOpen(n_ = null, r = null):
+static func arcOpen(n = null, r = null):
 	var a = arc()
-	if J.ge(J.g(a, "ch"), n_):
+	if J.ge(J.g(a, "ch"), n):
 		return false
 		pass
-	J.sk(a, "ch", n_)
-	J.si(J.g(a, "op"), n_, J.g(L_GameData.S, "day"))
-	L_GamePlayer.tally(("arcCh" + J.s(n_)))
-	if J.eq(n_, 2.0):
+	J.sk(a, "ch", n)
+	J.si(J.g(a, "op"), n, J.g(L_GameData.S, "day"))
+	L_GamePlayer.tally(("arcCh" + J.s(n)))
+	if J.eq(n, 2.0):
 		J.sk(a, "sw", L_GamePlayer.T_("siegeWins"))
 		pass
-	if J.eq(n_, 3.0):
+	if J.eq(n, 3.0):
 		J.sk(a, "rs", 1.0)
 		pass
-	if J.eq(n_, 4.0):
+	if J.eq(n, 4.0):
 		J.sk(a, "gu", J.add(J.g(L_GameData.S, "day"), ARC_GATE_DAYS))
 		pass
-	if J.eq(n_, 5.0):
+	if J.eq(n, 5.0):
 		J.sk(a, "rd", J.add(J.g(L_GameData.S, "day"), 1.0))
 		pass
-	var m = ((((("The rival's war, chapter " + J.s(n_)) + ": ") + J.s(J.gi(ARC_CH, n_))) + ". ") + ("Before a challenge you may now stake a Reserve minion against one of their stolen bodies (the Gates page)." if J.eq(n_, 2.0) else ("Their next siege is coming, and the rival walks with it." if J.eq(n_, 3.0) else ((("The Rival's Ledger, a gate built from the dead they stole, is open on the Gates page for " + J.s(ARC_GATE_DAYS)) + " days.") if J.eq(n_, 4.0) else ((("Their gate has fallen. From tomorrow " + J.s(J.g(L_GameRivalTrials.rv(), "name"))) + " waits for the last duel (the Gates page).") if J.eq(n_, 5.0) else "")))))
+	var m = ((((("The rival's war, chapter " + J.s(n)) + ": ") + J.s(J.gi(ARC_CH, n))) + ". ") + ("Before a challenge you may now stake a Reserve minion against one of their stolen bodies (the Gates page)." if J.eq(n, 2.0) else ("Their next siege is coming, and the rival walks with it." if J.eq(n, 3.0) else ((("The Rival's Ledger, a gate built from the dead they stole, is open on the Gates page for " + J.s(ARC_GATE_DAYS)) + " days.") if J.eq(n, 4.0) else ((("Their gate has fallen. From tomorrow " + J.s(J.g(L_GameRivalTrials.rv(), "name"))) + " waits for the last duel (the Gates page).") if J.eq(n, 5.0) else "")))))
 	if (J.t(r) and J.t(J.g(r, "events"))):
 		J.mc_push(J.g(r, "events"), {"m": m, "c": "bad"})
 		pass
 	else:
 		L_GamePlayer.notify(m, "bad")
 		pass
-	var v = arcVoice(n_)
+	var v = arcVoice(n)
 	if J.t(v):
 		if (J.t(r) and J.t(J.g(r, "events"))):
 			J.mc_push(J.g(r, "events"), {"m": v, "c": "bad"})
@@ -130,7 +130,7 @@ static func arcOpen(n_ = null, r = null):
 			L_GamePlayer.notify(v, "bad")
 			pass
 		pass
-	L_GameFaithStory.unlockStory(("rarc" + J.s(n_)), (r if (J.t(r) and J.t(J.g(r, "events"))) else null))
+	L_GameFaithStory.unlockStory(("rarc" + J.s(n)), (r if (J.t(r) and J.t(J.g(r, "events"))) else null))
 	return true
 
 static func arcTick(r = null):
@@ -402,7 +402,7 @@ static func arcFix(o = null, g = null):
 	var d = L_GameRivalTrials.arcDef()
 	var _f1 = func(v = null, def = null):
 		return (J.m_floor(v) if (J.eq(J.typeof_(v), "number") and J.is_finite_(v)) else def)
-	var n_ = _f1
+	var n = _f1
 	if ((not J.t(o) or (not J.eq(J.typeof_(o), "object"))) or J.call_static("Array", "isArray", [o])):
 		if J.ge(J.g(g, "enc"), ARC_FIGHTS):
 			J.sk(d, "ch", 2.0)
@@ -411,9 +411,9 @@ static func arcFix(o = null, g = null):
 			pass
 		return d
 		pass
-	J.sk(d, "ch", L_GameData.clamp_(J.fcall(n_, [J.g(o, "ch"), 1.0]), 1.0, 5.0))
+	J.sk(d, "ch", L_GameData.clamp_(J.fcall(n, [J.g(o, "ch"), 1.0]), 1.0, 5.0))
 	for k in J.iter(["ww", "wl", "rw", "f", "sw", "gu", "gr", "rd", "ed"]):
-		J.si(d, k, J.m_max_v([0.0, J.fcall(n_, [J.gi(o, k), 0.0])]))
+		J.si(d, k, J.m_max_v([0.0, J.fcall(n, [J.gi(o, k), 0.0])]))
 		pass
 	J.sk(d, "pick", (1.0 if (J.eq(J.g(d, "ch"), 5.0) and J.t(J.g(o, "pick"))) else 0.0))
 	J.sk(d, "end", (J.g(o, "end") if (J.eq(J.g(d, "ch"), 5.0) and (J.eq(J.g(o, "end"), "ended") or J.eq(J.g(o, "end"), "spared"))) else null))
@@ -430,7 +430,7 @@ static func arcFix(o = null, g = null):
 	if not J.t(J.g(d, "end")):
 		J.sk(d, "ed", 0.0)
 		pass
-	J.sk(d, "rs", L_GameData.clamp_(J.fcall(n_, [J.g(o, "rs"), 0.0]), 0.0, 3.0))
+	J.sk(d, "rs", L_GameData.clamp_(J.fcall(n, [J.g(o, "rs"), 0.0]), 0.0, 3.0))
 	if J.lt(J.g(d, "ch"), 3.0):
 		J.sk(d, "rs", 0.0)
 		pass
@@ -448,13 +448,13 @@ static func arcFix(o = null, g = null):
 			_first2 = false
 			if not (J.le(c, J.g(d, "ch"))):
 				break
-			if J.gt(J.fcall(n_, [J.gi(J.g(o, "op"), c), 0.0]), 0.0):
-				J.si(J.g(d, "op"), c, J.fcall(n_, [J.gi(J.g(o, "op"), c), 0.0]))
+			if J.gt(J.fcall(n, [J.gi(J.g(o, "op"), c), 0.0]), 0.0):
+				J.si(J.g(d, "op"), c, J.fcall(n, [J.gi(J.g(o, "op"), c), 0.0]))
 				pass
 			pass
 		pass
 	if ((((J.t(J.g(o, "wg")) and J.eq(J.typeof_(J.g(o, "wg")), "object")) and J.eq(J.typeof_(J.g(J.g(o, "wg"), "uid")), "number")) and J.eq(J.typeof_(J.g(J.g(o, "wg"), "sk")), "string")) and J.ge(J.g(d, "ch"), 2.0)):
-		J.sk(d, "wg", {"uid": J.g(J.g(o, "wg"), "uid"), "sk": J.mc_slice(J.g(J.g(o, "wg"), "sk"), 0.0, 80.0), "day": J.m_max_v([0.0, J.fcall(n_, [J.g(J.g(o, "wg"), "day"), 0.0])])})
+		J.sk(d, "wg", {"uid": J.g(J.g(o, "wg"), "uid"), "sk": J.mc_slice(J.g(J.g(o, "wg"), "sk"), 0.0, 80.0), "day": J.m_max_v([0.0, J.fcall(n, [J.g(J.g(o, "wg"), "day"), 0.0])])})
 		pass
 	return d
 
@@ -552,8 +552,8 @@ static func rgRoom(list = null, di = null, room = null, lvl_in = null):
 		J.mc_push(used, stashKey(b_2))
 		return b_2
 	var take = _f6
-	var _f7 = func(n_ = null):
-		while J.lt(J.length_(list), n_):
+	var _f7 = func(n = null):
+		while J.lt(J.length_(list), n):
 			L_GameRuns.spawnOne(list, di, lvl[0])
 			pass
 	var fill = _f7
@@ -844,21 +844,21 @@ static func allyFix(o = null):
 		pass
 	var _f1 = func(v = null, d = null):
 		return (J.m_floor(v) if (J.eq(J.typeof_(v), "number") and J.is_finite_(v)) else d)
-	var n_ = _f1
+	var n = _f1
 	var _f2 = func(b = null):
 		return (gateMob(J.g(b, "base")) if J.t((J.eq(J.typeof_(b), "object") if J.t(b) else b)) else (J.eq(J.typeof_(b), "object") if J.t(b) else b))
 	var _f3 = func(b_1 = null):
 		var k = gateMob(J.g(b_1, "base"))
-		return {"base": J.gi(k, 0.0), "name": (J.mc_slice(J.g(b_1, "name"), 0.0, 60.0) if (J.eq(J.typeof_(J.g(b_1, "name")), "string") and J.t(J.g(b_1, "name"))) else J.gi(k, 0.0)), "role": J.gi(k, 1.0), "rankI": (J.fcall(n_, [J.g(b_1, "rankI"), 0.0]) if J.t(J.gi(L_GameData.RK, J.fcall(n_, [J.g(b_1, "rankI"), (-1.0)]))) else 0.0), "hf": J.gi(k, 2.0), "af": J.gi(k, 3.0), "elite": (not not J.t(J.g(b_1, "elite"))), "di": (J.fcall(n_, [J.g(b_1, "di"), 0.0]) if J.t(J.gi(L_GameData.RK, J.fcall(n_, [J.g(b_1, "di"), (-1.0)]))) else 0.0), "day": J.m_max_v([0.0, J.fcall(n_, [J.g(b_1, "day"), 0.0])])}
+		return {"base": J.gi(k, 0.0), "name": (J.mc_slice(J.g(b_1, "name"), 0.0, 60.0) if (J.eq(J.typeof_(J.g(b_1, "name")), "string") and J.t(J.g(b_1, "name"))) else J.gi(k, 0.0)), "role": J.gi(k, 1.0), "rankI": (J.fcall(n, [J.g(b_1, "rankI"), 0.0]) if J.t(J.gi(L_GameData.RK, J.fcall(n, [J.g(b_1, "rankI"), (-1.0)]))) else 0.0), "hf": J.gi(k, 2.0), "af": J.gi(k, 3.0), "elite": (not not J.t(J.g(b_1, "elite"))), "di": (J.fcall(n, [J.g(b_1, "di"), 0.0]) if J.t(J.gi(L_GameData.RK, J.fcall(n, [J.g(b_1, "di"), (-1.0)]))) else 0.0), "day": J.m_max_v([0.0, J.fcall(n, [J.g(b_1, "day"), 0.0])])}
 	var st = J.mc_slice(J.mc_map(J.mc_filter((J.g(o, "stash") if J.call_static("Array", "isArray", [J.g(o, "stash")]) else []), _f2), _f3), (-J.n(L_GameRivalTrials.RIVAL_STASH)))
-	return {"name": J.g(o, "name"), "ngp": J.m_max_v([0.0, J.fcall(n_, [J.g(o, "ngp"), 0.0])]), "week": J.m_max_v([0.0, J.fcall(n_, [J.g(o, "week"), 0.0])]), "aid": J.fcall(n_, [J.g(o, "aid"), (-1.0)]), "stash": st}
+	return {"name": J.g(o, "name"), "ngp": J.m_max_v([0.0, J.fcall(n, [J.g(o, "ngp"), 0.0])]), "week": J.m_max_v([0.0, J.fcall(n, [J.g(o, "week"), 0.0])]), "aid": J.fcall(n, [J.g(o, "aid"), (-1.0)]), "stash": st}
 
 static func rivalBook():
 	return J.ge(L_GameGateRules.usetCount((J.length_(L_GameGateRules.USET) - 1.0)), 3.0)
 
-static func quillK(r = null, n_ = null):
+static func quillK(r = null, n = null):
 	var _t1 = null
-	if ((J.t(n_) and J.t(L_GameData.hasFlag("quill"))) and (not J.eq(J.g(r, "qr"), J.g(r, "room")))):
+	if ((J.t(n) and J.t(L_GameData.hasFlag("quill"))) and (not J.eq(J.g(r, "qr"), J.g(r, "room")))):
 		J.sk(r, "qr", J.g(r, "room"))
 		_t1 = 2.0
 	else:

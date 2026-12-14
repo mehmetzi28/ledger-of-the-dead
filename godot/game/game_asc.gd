@@ -109,7 +109,7 @@ static func ascOffer():
 		return ((not ((J.eq(k, "earlyrival") and J.t(L_GameData.S)) and J.t(J.g(L_GameData.S, "ally")))) if J.t(_t2) else _t2)
 	var L_ = J.mc_filter(ASC_IDS, _f1)
 	var out = []
-	var n_ = J.add(ascLvl(), 1.0)
+	var n = J.add(ascLvl(), 1.0)
 	var i = 0.0
 	var _first3 = true
 	while true:
@@ -119,7 +119,7 @@ static func ascOffer():
 		_first3 = false
 		if not ((J.lt(i, (J.n(J.add(ASC_OFFER, ascPicks())) - 1.0)) and J.t(J.length_(L_)))):
 			break
-		J.mc_push(out, J.gi(J.mc_splice(L_, J.mod(L_GameRivalTrials.dayHash(n_, J.length_(ascRules()), i, 401.0), J.length_(L_)), 1.0), 0.0))
+		J.mc_push(out, J.gi(J.mc_splice(L_, J.mod(L_GameRivalTrials.dayHash(n, J.length_(ascRules()), i, 401.0), J.length_(L_)), 1.0), 0.0))
 		pass
 	return out
 
@@ -263,29 +263,29 @@ static func rwPick():
 	if ((not J.t(J.g(L_GameData.S, "asc")) or not J.gt(J.g(L_GameData.S, "ngp"), 0.0)) or J.eq(J.g(L_GameData.S, "cycle"), "quiet")):
 		return null
 		pass
-	var n_ = J.g(L_GameData.S, "ngp")
+	var n = J.g(L_GameData.S, "ngp")
 	var prev = J.g(J.g(L_GameData.S, "asc"), "rwP")
 	var _f1 = func(i = null):
 		return ((not J.eq(i, J.g(L_GameData.S, "ledgerBoss"))) if J.t((not J.eq(i, prev))) else (not J.eq(i, prev)))
 	var L_ = J.mc_filter(J.concat_all([J.to_array(J.mc_keys(J.new_array(L_GameData.GATE_N)))]), _f1)
-	var g = J.gi(L_, J.mod(L_GameRivalTrials.dayHash(n_, (9.0 if (prev == null) else prev), 0.0, 403.0), J.length_(L_)))
+	var g = J.gi(L_, J.mod(L_GameRivalTrials.dayHash(n, (9.0 if (prev == null) else prev), 0.0, 403.0), J.length_(L_)))
 	var _f2 = func(x = null):
 		return J.gi(x, 0.0)
 	var _f3 = func(k = null):
 		return J.gi(L_GameKits.KIT_OF, k)
 	var kinds = J.mc_filter(J.mc_map(J.g(J.gi(L_GameData.DUNGEONS, g), "mobs"), _f2), _f3)
-	var a = J.gi(J.mc_splice(kinds, J.mod(L_GameRivalTrials.dayHash(n_, g, 1.0, 403.0), J.length_(kinds)), 1.0), 0.0)
-	var b = J.gi(kinds, J.mod(L_GameRivalTrials.dayHash(n_, g, 2.0, 403.0), J.length_(kinds)))
+	var a = J.gi(J.mc_splice(kinds, J.mod(L_GameRivalTrials.dayHash(n, g, 1.0, 403.0), J.length_(kinds)), 1.0), 0.0)
+	var b = J.gi(kinds, J.mod(L_GameRivalTrials.dayHash(n, g, 2.0, 403.0), J.length_(kinds)))
 	var _f4 = func(k_1 = null, i_1 = null):
 		var _f5 = func(x_1 = null):
 			return ((not J.eq(x_1, "call")) if J.t((not J.eq(x_1, J.gi(L_GameKits.KIT_OF, k_1)))) else (not J.eq(x_1, J.gi(L_GameKits.KIT_OF, k_1))))
 		var K = J.mc_filter(L_GameKits.KIT_IDS, _f5)
-		return J.gi(K, J.mod(L_GameRivalTrials.dayHash(n_, g, J.add(3.0, i_1), 403.0), J.length_(K)))
+		return J.gi(K, J.mod(L_GameRivalTrials.dayHash(n, g, J.add(3.0, i_1), 403.0), J.length_(K)))
 	var kit = _f4
 	var _f6 = func(x_2 = null, i_2 = null):
 		return (not J.eq(i_2, g))
 	var mv = J.mc_filter(L_GameGateRules.GATE_ABIL, _f6)
-	J.sk(J.g(L_GameData.S, "asc"), "rw", {"g": g, "foes": [a, b], "kits": [J.fcall(kit, [a, 0.0]), J.fcall(kit, [b, 1.0])], "mv": J.gi(mv, J.mod(L_GameRivalTrials.dayHash(n_, g, 5.0, 403.0), J.length_(mv))), "seen": 0.0, "clr": 0.0})
+	J.sk(J.g(L_GameData.S, "asc"), "rw", {"g": g, "foes": [a, b], "kits": [J.fcall(kit, [a, 0.0]), J.fcall(kit, [b, 1.0])], "mv": J.gi(mv, J.mod(L_GameRivalTrials.dayHash(n, g, 5.0, 403.0), J.length_(mv))), "seen": 0.0, "clr": 0.0})
 	L_GamePlayer.notify((("The Ledger has written over " + J.s(J.g(J.gi(L_GameData.DUNGEONS, g), "name"))) + ". Its boss waits in Ledger form with a borrowed move, and two of its kinds have changed."), "story")
 
 static func rwGate():
@@ -515,10 +515,10 @@ static func ascFix(g = null):
 	var o = J.g(g, "asc")
 	var _f1 = func(v = null, d = null):
 		return (J.m_floor(v) if (J.eq(J.typeof_(v), "number") and J.is_finite_(v)) else d)
-	var n_ = _f1
+	var n = _f1
 	var _f2 = func(k = null, i = null, a = null):
 		return (J.eq(J.mc_indexOf(a, k), i) if J.t(J.gi(ASC_RULES, k)) else J.gi(ASC_RULES, k))
-	J.sk(g, "asc", {"rules": (J.mc_filter(J.g(o, "rules"), _f2) if J.call_static("Array", "isArray", [J.g(o, "rules")]) else []), "kp": J.m_max_v([0.0, J.fcall(n_, [J.g(o, "kp"), 0.0])])})
+	J.sk(g, "asc", {"rules": (J.mc_filter(J.g(o, "rules"), _f2) if J.call_static("Array", "isArray", [J.g(o, "rules")]) else []), "kp": J.m_max_v([0.0, J.fcall(n, [J.g(o, "kp"), 0.0])])})
 	if ((J.call_static("Number", "isInteger", [J.g(o, "rwP")]) and J.ge(J.g(o, "rwP"), 0.0)) and J.lt(J.g(o, "rwP"), L_GameData.GATE_N)):
 		J.sk(J.g(g, "asc"), "rwP", J.g(o, "rwP"))
 		pass

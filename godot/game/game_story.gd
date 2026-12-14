@@ -94,11 +94,11 @@ static func _top():
 	ST_CODES = {"rs": _f1, "ru": _f2, "rg": _f3, "rv": _f4, "rp": _f5, "rr": _f6, "ev": _f7, "mk": _f9, "fu": _f10, "gr": _f11, "bd": _f12, "ch": _f13, "nm": _f14, "pw": _f15, "pr": _f16, "pt": _f17, "cr": _f18, "ex": _f19, "nb": _f20, "na": _f21, "sg": _f22, "cp": _f23, "rt": _f24, "fl": _f25, "old": _f26}
 	ST_FROM = null
 
-static func stMile(n_ = null):
-	return ((J.eq(n_, 1.0) if J.t(J.eq(n_, 1.0)) else J.eq(n_, 5.0)) if J.t((J.eq(n_, 1.0) if J.t(J.eq(n_, 1.0)) else J.eq(n_, 5.0))) else (J.eq(J.mod(n_, 10.0), 0.0) if J.t(J.gt(n_, 0.0)) else J.gt(n_, 0.0)))
+static func stMile(n = null):
+	return ((J.eq(n, 1.0) if J.t(J.eq(n, 1.0)) else J.eq(n, 5.0)) if J.t((J.eq(n, 1.0) if J.t(J.eq(n, 1.0)) else J.eq(n, 5.0))) else (J.eq(J.mod(n, 10.0), 0.0) if J.t(J.gt(n, 0.0)) else J.gt(n, 0.0)))
 
-static func stOrd(n_ = null):
-	return ("1st" if J.eq(n_, 1.0) else (J.s(n_) + "th"))
+static func stOrd(n = null):
+	return ("1st" if J.eq(n, 1.0) else (J.s(n) + "th"))
 
 static func stPlace(p = null):
 	if J.eq(p, "cr"):
@@ -240,31 +240,31 @@ static func stMem(m = null, e = null, at = null):
 			return J.mc_slice(x)
 		J.sk(e, "st5", J.mc_map(J.mc_slice(J.g(m, "sty"), (-J.n(ST_HEAD))), _f2))
 		pass
-	var n_ = L_GameLines.lineN(L_GameLines.lineKind(m))
-	if J.t(n_):
-		J.sk(e, "ln", n_)
+	var n = L_GameLines.lineN(L_GameLines.lineKind(m))
+	if J.t(n):
+		J.sk(e, "ln", n)
 		pass
 	if ((J.t(r) and not (J.t(at) and J.t(J.g(at, "ret")))) and (not J.eq(J.g(L_GameData.S, "mode"), "town"))):
 		J.sk(r, "stF", J.mc_slice(J.mc_concat((J.g(r, "stF") if J.t(J.g(r, "stF")) else []), [J.g(m, "nick")]), (-10.0)))
 		pass
 
-static func stKl(m = null, src = null, n_ = null):
-	if (((not J.t(STORY_ON) or not J.t(m)) or not J.gt(n_, 0.0)) or not J.mc_includes(ST_KL, src)):
+static func stKl(m = null, src = null, n = null):
+	if (((not J.t(STORY_ON) or not J.t(m)) or not J.gt(n, 0.0)) or not J.mc_includes(ST_KL, src)):
 		return null
 		pass
 	var _t1 = (J.g(m, "kl") if (J.t(J.g(m, "kl")) and J.eq(J.typeof_(J.g(m, "kl")), "object")) else {})
 	J.sk(m, "kl", _t1)
 	var k = _t1
-	J.si(k, src, J.add(J.bor(J.gi(k, src), 0.0), n_))
-	L_GamePlayer.tally(("stK_" + J.s(src)), n_)
+	J.si(k, src, J.add(J.bor(J.gi(k, src), 0.0), n))
+	L_GamePlayer.tally(("stK_" + J.s(src)), n)
 
-static func stKill(m = null, src = null, n_ = null):
-	if ((((not J.t(STORY_ON) or not J.t(m)) or J.t(J.g(m, "thrall"))) or (J.g(m, "uid") == null)) or not J.gt(n_, 0.0)):
+static func stKill(m = null, src = null, n = null):
+	if ((((not J.t(STORY_ON) or not J.t(m)) or J.t(J.g(m, "thrall"))) or (J.g(m, "uid") == null)) or not J.gt(n, 0.0)):
 		return null
 		pass
-	J.sk(m, "kills", J.add((J.g(m, "kills") if J.t(J.g(m, "kills")) else 0.0), n_))
-	stKl(m, src, n_)
-	L_GamePlayer.tally("mKills", n_)
+	J.sk(m, "kills", J.add((J.g(m, "kills") if J.t(J.g(m, "kills")) else 0.0), n))
+	stKl(m, src, n)
+	L_GamePlayer.tally("mKills", n)
 	L_GameArmy.nameCheck(m)
 
 static func stKlSum(m = null):
@@ -318,9 +318,9 @@ static func stPitAfter(o = null, res = null, uids = null):
 		if (not J.t(m) or not J.mc_includes(uids, J.g(m, "uid"))):
 			continue
 			pass
-		var n_ = J.bor(J.gi(ks, J.g(u_1, "n")), 0.0)
-		if J.t(n_):
-			stKill(m, "pit", J.m_round((J.n(n_) * J.n(ST_PIT_KILL))))
+		var n = J.bor(J.gi(ks, J.g(u_1, "n")), 0.0)
+		if J.t(n):
+			stKill(m, "pit", J.m_round((J.n(n) * J.n(ST_PIT_KILL))))
 			pass
 		if not J.t(J.g(res, "won")):
 			continue
@@ -385,8 +385,8 @@ static func stExpHome(x = null):
 		stAdd(m, "ex", di)
 		pass
 
-static func stNemBorn(n_ = null, vs = null):
-	if (not J.t(STORY_ON) or not J.t(n_)):
+static func stNemBorn(n = null, vs = null):
+	if (not J.t(STORY_ON) or not J.t(n)):
 		return null
 		pass
 	for v in J.iter((vs if J.t(vs) else [])):
@@ -394,28 +394,28 @@ static func stNemBorn(n_ = null, vs = null):
 			return (J.eq(J.g(x, "nick"), J.g(v, "n")) if J.t(x) else x)
 		var m = J.mc_find(stMins(), _f1)
 		if J.t(m):
-			stAdd(m, "nb", J.g(n_, "name"))
+			stAdd(m, "nb", J.g(n, "name"))
 			continue
 			pass
 		var _f2 = func(x_1 = null):
 			return (J.eq(J.g(x_1, "day"), J.g(L_GameData.S, "day")) if J.t(J.eq(J.g(x_1, "nick"), J.g(v, "n"))) else J.eq(J.g(x_1, "nick"), J.g(v, "n")))
 		var e = J.mc_find((J.g(L_GameData.S, "memorial") if J.t(J.g(L_GameData.S, "memorial")) else []), _f2)
 		if (J.t(e) and J.call_static("Array", "isArray", [J.g(e, "st5")])):
-			J.sk(e, "st5", J.mc_slice(J.mc_concat(J.g(e, "st5"), [[J.g(L_GameData.S, "day"), "nb", J.g(n_, "name")]]), (-J.n(ST_HEAD))))
+			J.sk(e, "st5", J.mc_slice(J.mc_concat(J.g(e, "st5"), [[J.g(L_GameData.S, "day"), "nb", J.g(n, "name")]]), (-J.n(ST_HEAD))))
 			pass
 		pass
 
-static func stAvenged(n_ = null, by = null):
-	if (not J.t(STORY_ON) or not J.t(n_)):
+static func stAvenged(n = null, by = null):
+	if (not J.t(STORY_ON) or not J.t(n)):
 		return null
 		pass
 	if ((J.t(by) and (J.g(by, "uid") != null)) and (not J.eq(J.g(by, "id"), "p"))):
-		stAdd(by, "na", J.g(n_, "name"))
+		stAdd(by, "na", J.g(n, "name"))
 		pass
 	if (not J.t(L_GameLines.LINES_ON) or not J.t(J.g(L_GameData.S, "lines"))):
 		return null
 		pass
-	for v in J.iter((J.g(n_, "v") if J.t(J.g(n_, "v")) else [])):
+	for v in J.iter((J.g(n, "v") if J.t(J.g(n, "v")) else [])):
 		var _f1 = func(x = null):
 			return J.eq(J.g(x, "nick"), J.g(v, "n"))
 		var h = J.mc_find((J.g(L_GameData.S, "memorial") if J.t(J.g(L_GameData.S, "memorial")) else []), _f1)
@@ -479,8 +479,8 @@ static func stFamK(posts = null, m = null):
 		pass
 	var _f1 = func(x = null):
 		return J.eq(L_GameLines.lineKind(x), k)
-	var n_ = J.length_(J.mc_filter(posts, _f1))
-	return (1.0 + (J.n(ST_LINE_CRYPT) * J.m_max_v([0.0, (J.n(n_) - 1.0)])))
+	var n = J.length_(J.mc_filter(posts, _f1))
+	return (1.0 + (J.n(ST_LINE_CRYPT) * J.m_max_v([0.0, (J.n(n) - 1.0)])))
 
 static func stApprGive(a = null, m = null):
 	if ((((not J.t(stLineOn()) or not J.t(a)) or not J.t(m)) or J.t(J.g(a, "lnG"))) or J.lt(L_GameLines.lineN(L_GameLines.lineKind(m)), ST_LINE_APPR)):
@@ -529,9 +529,9 @@ static func stFixM(m = null):
 			pass
 		pass
 	if J.has_key(m, "styN"):
-		var n_ = J.m_floor((J.n(J.g(m, "styN")) if J.t(J.n(J.g(m, "styN"))) else 0.0))
-		if J.gt(n_, 0.0):
-			J.sk(m, "styN", n_)
+		var n = J.m_floor((J.n(J.g(m, "styN")) if J.t(J.n(J.g(m, "styN"))) else 0.0))
+		if J.gt(n, 0.0):
+			J.sk(m, "styN", n)
 			pass
 		else:
 			J.del(m, "styN")
@@ -589,9 +589,9 @@ static func stFixMem(x = null, o = null):
 			pass
 		pass
 	if (J.g(x, "ln") != null):
-		var n_ = J.m_floor((J.n(J.g(x, "ln")) if J.t(J.n(J.g(x, "ln"))) else 0.0))
-		if J.gt(n_, 0.0):
-			J.sk(o, "ln", J.m_min_v([L_GameLines.LINE_CAP, n_]))
+		var n = J.m_floor((J.n(J.g(x, "ln")) if J.t(J.n(J.g(x, "ln"))) else 0.0))
+		if J.gt(n, 0.0):
+			J.sk(o, "ln", J.m_min_v([L_GameLines.LINE_CAP, n]))
 			pass
 		pass
 
@@ -601,7 +601,7 @@ static func stStoryHTML(m = null):
 		pass
 	var L_ = (J.g(m, "sty") if J.call_static("Array", "isArray", [J.g(m, "sty")]) else [])
 	var k = L_GameLines.lineKind(m)
-	var n_ = L_GameLines.lineN(k)
+	var n = L_GameLines.lineN(k)
 	var _f1 = func(e = null):
 		return (((("<li><span class=\"dim\">" + (("Day " + J.s(J.gi(e, 0.0))) if J.t(J.gi(e, 0.0)) else "")) + "</span> ") + J.s(stLine(e))) + "</li>")
 	var rows = J.mc_join(J.mc_map((L_ if J.t(J.length_(L_)) else [[0.0, "old"]]), _f1), "")
@@ -615,7 +615,7 @@ static func stStoryHTML(m = null):
 	var C = (J.g(m, "styC") if J.t(J.g(m, "styC")) else {})
 	var _f4 = func(x = null):
 		return (J.s(L_GamePhasesTown.cleanText(J.g(x, "n"))) + (" (twice)" if J.t(J.g(x, "dbl")) else ""))
-	return ((((((((((("<div class=\"m-det st-story\"><ol class=\"st-list\">" + ((("<li class=\"dim\">and " + J.s(J.g(m, "styN"))) + " more, folded away</li>") if J.t(J.g(m, "styN")) else "")) + J.s(rows)) + "</ol>") + "<div><b>Kills</b><span>") + J.s(J.bor(J.g(m, "kills"), 0.0))) + (((": " + J.mc_join(parts, ", ")) + ((", before the Ledger counted " + J.s(rest)) if J.gt(rest, 0.0) else "")) if J.t(J.length_(parts)) else "")) + "</span></div>") + ((((("<div><b>Line</b><span>" + J.s(L_GameLines.lineTxt(k))) + "; ancestors ") + J.mc_join(J.mc_map(L_GameLines.lineOf(k), _f4), ", ")) + "</span></div>") if J.t(n_) else "")) + ((((("<div><b>The crypt</b><span>Held its post through " + J.s(J.g(C, "cr"))) + " raid") + ("s" if J.gt(J.g(C, "cr"), 1.0) else "")) + "</span></div>") if J.t(J.g(C, "cr")) else "")) + ((((("<div><b>The walls</b><span>Held " + J.s(J.g(C, "sg"))) + " siege") + ("s" if J.gt(J.g(C, "sg"), 1.0) else "")) + "</span></div>") if J.t(J.g(C, "sg")) else "")) + "</div>")
+	return ((((((((((("<div class=\"m-det st-story\"><ol class=\"st-list\">" + ((("<li class=\"dim\">and " + J.s(J.g(m, "styN"))) + " more, folded away</li>") if J.t(J.g(m, "styN")) else "")) + J.s(rows)) + "</ol>") + "<div><b>Kills</b><span>") + J.s(J.bor(J.g(m, "kills"), 0.0))) + (((": " + J.mc_join(parts, ", ")) + ((", before the Ledger counted " + J.s(rest)) if J.gt(rest, 0.0) else "")) if J.t(J.length_(parts)) else "")) + "</span></div>") + ((((("<div><b>Line</b><span>" + J.s(L_GameLines.lineTxt(k))) + "; ancestors ") + J.mc_join(J.mc_map(L_GameLines.lineOf(k), _f4), ", ")) + "</span></div>") if J.t(n) else "")) + ((((("<div><b>The crypt</b><span>Held its post through " + J.s(J.g(C, "cr"))) + " raid") + ("s" if J.gt(J.g(C, "cr"), 1.0) else "")) + "</span></div>") if J.t(J.g(C, "cr")) else "")) + ((((("<div><b>The walls</b><span>Held " + J.s(J.g(C, "sg"))) + " siege") + ("s" if J.gt(J.g(C, "sg"), 1.0) else "")) + "</span></div>") if J.t(J.g(C, "sg")) else "")) + "</div>")
 
 static func stShapeHTML(m = null):
 	var L_ = (J.g(m, "sty") if J.call_static("Array", "isArray", [J.g(m, "sty")]) else [])
@@ -635,9 +635,9 @@ static func stShapeHTML(m = null):
 	var comp = J.mc_filter(tr, _f5)
 	var _f6 = func(t_2 = null):
 		return (not J.t(J.gi(L_GameSkillsMarket.COMPOUND, t_2)))
-	var plain_ = J.mc_filter(tr, _f6)
+	var plain = J.mc_filter(tr, _f6)
 	var k = L_GameLines.lineKind(m)
-	var n_ = L_GameLines.lineN(k)
+	var n = L_GameLines.lineN(k)
 	var gr = J.fcall(from, ["gr"])
 	var _f7 = func(e_1 = null):
 		return J.mc_includes(ST_ORIGIN, J.gi(e_1, 1.0))
@@ -651,7 +651,7 @@ static func stShapeHTML(m = null):
 	var _f10 = func(t_4 = null, i_1 = null):
 		var w = J.fcall(tSrc, [t_4, i_1])
 		return (((J.s(J.g(J.gi(L_GameSkillsMarket.TRAITS, t_4), "name")) + " (") + J.s((w if J.mc_test(J.re("^(taken|raised|rose|built|grown|bought|reclaimed) ", ""), w) else ("from " + J.s(w))))) + ")")
-	var _t11 = J.mc_join(J.mc_map(plain_, _f10), ", ")
+	var _t11 = J.mc_join(J.mc_map(plain, _f10), ", ")
 	h = J.add(h, J.fcall(row, ["Traits", (_t11 if J.t(_t11) else "none"), J.mc_join(J.mc_filter([((("Pit reroll (" + J.s(L_GamePit.PIT_REROLL)) + " tokens)") if (J.t(L_GamePit.PIT_ON) and J.t(L_GamePit.pitOpen())) else ""), "fusion can add"], J.builtin("Boolean")), ", ")]))
 	if J.t(J.length_(comp)):
 		var _f12 = func(t_5 = null):
@@ -677,7 +677,7 @@ static func stShapeHTML(m = null):
 	if J.t(J.g(m, "graft")):
 		h = J.add(h, J.fcall(row, ["Graft", J.g(m, "graft"), "the grave garden"]))
 		pass
-	h = J.add(h, J.fcall(row, ["Line", ((J.s(L_GameLines.lineTxt(k)) + (((" (it rose from a line of " + J.s(J.g(m, "lin"))) + ")") if J.t(J.g(m, "lin")) else "")) if J.t(n_) else "none yet"), ("grows as its kind falls as Elders" if J.t(n_) else "")]))
+	h = J.add(h, J.fcall(row, ["Line", ((J.s(L_GameLines.lineTxt(k)) + (((" (it rose from a line of " + J.s(J.g(m, "lin"))) + ")") if J.t(J.g(m, "lin")) else "")) if J.t(n) else "none yet"), ("grows as its kind falls as Elders" if J.t(n) else "")]))
 	return (J.s(h) + "</div>")
 
 static func stHeadHTML(e = null):

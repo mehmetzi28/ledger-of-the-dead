@@ -79,11 +79,11 @@ static func _top():
 			return (not not J.t(J.gi(J.g(J.g(L_GameData.S, "ti"), "clr"), i)))
 		return J.mc_push(TITLES, {"id": ("g" + J.s(i)), "grp": "Gates", "name": J.gi(GATE_TITLES, i), "req": (((("Clear the " + J.s(J.g(D_, "name"))) + " (") + J.s(J.gi(L_GameData.RANKS, i))) + "-rank gate)."), "ok": _f2})
 	J.mc_forEach(J.mc_slice(L_GameData.DUNGEONS, 0.0, L_GameData.GATE_N), _f1)
-	var _f3 = func(n_ = null, i_1 = null):
+	var _f3 = func(n = null, i_1 = null):
 		var f = (J.n(J.add(i_1, 1.0)) * 10.0)
 		var _f4 = func():
 			return J.ge(J.g(J.g(L_GameData.S, "tower"), "best"), f)
-		J.mc_push(TITLES, {"id": ("t" + J.s(f)), "grp": "Hell Tower", "name": n_, "req": (((("Defeat " + J.s(J.gi(L_GameData.TW_BOSS, i_1))) + " on floor ") + J.s(f)) + "."), "ok": _f4})
+		J.mc_push(TITLES, {"id": ("t" + J.s(f)), "grp": "Hell Tower", "name": n, "req": (((("Defeat " + J.s(J.gi(L_GameData.TW_BOSS, i_1))) + " on floor ") + J.s(f)) + "."), "ok": _f4})
 	J.mc_forEach(TW_TITLES, _f3)
 	var _f5 = func():
 		return J.ge(J.g(J.g(L_GameData.S, "ti"), "raised"), 1.0)
@@ -116,10 +116,10 @@ static func _top():
 			return J.ge(J.gi(J.g(L_GameData.S, "kills"), k), L_GameData.KNOW_AT)
 		return J.mc_some(J.call_static("Object", "keys", [J.g(L_GameData.S, "kills")]), _f19)
 	var _f20 = func():
-		var _f21 = func(n__1 = null):
-			return (not J.mc_includes(L_GameData.TW_BOSS, n__1))
-		var _f22 = func(n__2 = null):
-			return J.ge((J.gi(J.g(L_GameData.S, "kills"), n__2) if J.t(J.gi(J.g(L_GameData.S, "kills"), n__2)) else 0.0), L_GameData.KNOW_AT)
+		var _f21 = func(n_1 = null):
+			return (not J.mc_includes(L_GameData.TW_BOSS, n_1))
+		var _f22 = func(n_2 = null):
+			return J.ge((J.gi(J.g(L_GameData.S, "kills"), n_2) if J.t(J.gi(J.g(L_GameData.S, "kills"), n_2)) else 0.0), L_GameData.KNOW_AT)
 		return J.mc_every(J.mc_filter(allNames(), _f21), _f22)
 	var _f23 = func():
 		return J.ge(J.g(J.g(L_GameData.S, "ti"), "deaths"), 1.0)
@@ -1007,11 +1007,11 @@ static func normalizeSave(src = null):
 			J.si(g[0], k_3, [])
 			pass
 		pass
-	var _f3 = func(n_ = null):
-		var _t4 = J.fcall(obj, [n_])
-		return (J.eq(J.typeof_(J.g(n_, "m")), "string") if J.t(_t4) else _t4)
-	var _f5 = func(n__1 = null):
-		return {"m": J.mc_replace(J.g(n__1, "m"), J.re("[<>]", "g"), ""), "c": (J.g(n__1, "c") if J.mc_test(J.re("^\\w+$", ""), J.g(n__1, "c")) else "info")}
+	var _f3 = func(n = null):
+		var _t4 = J.fcall(obj, [n])
+		return (J.eq(J.typeof_(J.g(n, "m")), "string") if J.t(_t4) else _t4)
+	var _f5 = func(n_1 = null):
+		return {"m": J.mc_replace(J.g(n_1, "m"), J.re("[<>]", "g"), ""), "c": (J.g(n_1, "c") if J.mc_test(J.re("^\\w+$", ""), J.g(n_1, "c")) else "info")}
 	J.sk(g[0], "notices", J.mc_map(J.mc_slice(J.mc_filter(J.g(g[0], "notices"), _f3), 0.0, 6.0), _f5))
 	for k_4 in J.iter(["kills", "tower", "equip", "quest"]):
 		if not J.t(J.fcall(obj, [J.gi(g[0], k_4)])):
@@ -1195,9 +1195,9 @@ static func normalizeSave(src = null):
 	var tr = {}
 	if J.t(J.fcall(obj, [J.g(g[0], "trophies")])):
 		for k_10 in J.keys(J.g(g[0], "trophies")):
-			var n__2 = J.m_floor(num(J.gi(J.g(g[0], "trophies"), k_10), 0.0))
-			if (J.t(J.gi(L_GameSkillsMarket.TROPHY, k_10)) and J.gt(n__2, 0.0)):
-				J.si(tr, k_10, n__2)
+			var n_2 = J.m_floor(num(J.gi(J.g(g[0], "trophies"), k_10), 0.0))
+			if (J.t(J.gi(L_GameSkillsMarket.TROPHY, k_10)) and J.gt(n_2, 0.0)):
+				J.si(tr, k_10, n_2)
 				pass
 			pass
 		pass
@@ -1207,9 +1207,9 @@ static func normalizeSave(src = null):
 	var bf = (J.m_floor(num(J.g(J.g(g[0], "build"), "forge"), 0.0)) if J.t(J.fcall(obj, [J.g(g[0], "build")])) else 0.0)
 	var bm = J.m_min_v([L_GameBrew.BELT_CAP, J.add(J.add(L_GameSkillsMarket.BELT_MAX, (1.0 if J.ge(bf, 2.0) else 0.0)), (1.0 if J.ge(bf, 3.0) else 0.0))])
 	var _f42 = func(k_11 = null):
-		var n__3 = L_GameData.clamp_(J.m_floor(num(J.gi(b, k_11), 0.0)), 0.0, bm)
-		if ((J.t(n__3) or J.t(J.gi(L_GameSkillsMarket.POTIONS, k_11))) or (J.gi(b, k_11) != null)):
-			J.si(J.g(g[0], "belt"), k_11, n__3)
+		var n_3 = L_GameData.clamp_(J.m_floor(num(J.gi(b, k_11), 0.0)), 0.0, bm)
+		if ((J.t(n_3) or J.t(J.gi(L_GameSkillsMarket.POTIONS, k_11))) or (J.gi(b, k_11) != null)):
+			J.si(J.g(g[0], "belt"), k_11, n_3)
 			pass
 	J.mc_forEach(L_GameBrew.DRINK_IDS, _f42)
 	L_GameBrew.brewFix(g[0])
@@ -1603,12 +1603,12 @@ static func slotDelete(i = null):
 	J.call_static("localStorage", "removeItem", [slotKey(i)])
 
 static func adoptSave(g = null):
-	var n_ = normalizeSave(g)
-	if not J.t(n_):
+	var n = normalizeSave(g)
+	if not J.t(n):
 		return false
 		pass
 	var prev = L_GameData.S
-	applyLoaded(n_)
+	applyLoaded(n)
 	save()
 	return true
 
@@ -1665,15 +1665,15 @@ static func roll3():
 		return ((J.length_(J.g(it, "ro")) >= 3.0) if J.t((J.g(it, "ro") if J.t(_t3) else _t3)) else (J.g(it, "ro") if J.t(_t3) else _t3))
 	return J.mc_some(J.mc_concat(J.g(L_GameData.S, "inv"), J.call_static("Object", "values", [J.g(L_GameData.S, "equip")])), _f1)
 
-static func recFast(n_ = null):
+static func recFast(n = null):
 	var _t1 = (J.g(J.g(L_GameData.S, "rec"), "fast") if J.t(J.g(L_GameData.S, "rec")) else J.g(L_GameData.S, "rec"))
 	var _f2 = func(o = null):
-		return (J.le(J.g(o, "t"), n_) if J.t(o) else o)
+		return (J.le(J.g(o, "t"), n) if J.t(o) else o)
 	return J.mc_some(J.call_static("Object", "values", [(_t1 if J.t(_t1) else {})]), _f2)
 
 static func masteredN(ids = null):
-	var _f1 = func(n_ = null):
-		var t = L_GameData.masteryOf(n_)
+	var _f1 = func(n = null):
+		var t = L_GameData.masteryOf(n)
 		return (J.mc_includes(ids, J.g(t, "id")) if J.t((not not J.t(t))) else (not not J.t(t)))
 	return J.length_(J.mc_filter(allNames(), _f1))
 
@@ -1694,16 +1694,16 @@ static func titleB(k = null):
 	return ((J.gi(J.g(t, "b"), k) if J.t(t) else t) if J.t((J.gi(J.g(t, "b"), k) if J.t(t) else t)) else 0.0)
 
 static func titlesGot():
-	var _f1 = func(n_ = null, t = null):
-		return J.add(n_, (1.0 if J.t(J.gi(J.g(J.g(L_GameData.S, "ti"), "got"), J.g(t, "id"))) else 0.0))
+	var _f1 = func(n = null, t = null):
+		return J.add(n, (1.0 if J.t(J.gi(J.g(J.g(L_GameData.S, "ti"), "got"), J.g(t, "id"))) else 0.0))
 	return (J.mc_reduce(TITLES, _f1, 0.0) if ((J.t(L_GameData.S) and J.t(J.g(L_GameData.S, "ti"))) and J.t(J.g(J.g(L_GameData.S, "ti"), "got"))) else 0.0)
 
-static func titleColB(n_ = null):
-	return J.m_min_v([TCOL_MAX, J.m_floor(J.div(J.n((titlesGot() if (n_ == null) else n_)), J.n(TCOL_STEP)))])
+static func titleColB(n = null):
+	return J.m_min_v([TCOL_MAX, J.m_floor(J.div(J.n((titlesGot() if (n == null) else n)), J.n(TCOL_STEP)))])
 
-static func titleColTxt(n_ = null):
-	var b = titleColB(n_)
-	return ((((((("Collection: " + J.s(n_)) + "/") + J.s(J.length_(TITLES))) + " titles &middot; +") + J.s(b)) + "% gold from kills &middot; ") + (("next at " + J.s((J.n(J.add(b, 1.0)) * J.n(TCOL_STEP)))) if J.lt(b, TCOL_MAX) else "full bonus"))
+static func titleColTxt(n = null):
+	var b = titleColB(n)
+	return ((((((("Collection: " + J.s(n)) + "/") + J.s(J.length_(TITLES))) + " titles &middot; +") + J.s(b)) + "% gold from kills &middot; ") + (("next at " + J.s((J.n(J.add(b, 1.0)) * J.n(TCOL_STEP)))) if J.lt(b, TCOL_MAX) else "full bonus"))
 
 static func wearTitle(id = null):
 	var T_ = J.g(L_GameData.S, "ti")
@@ -1719,9 +1719,9 @@ static func wearTitle(id = null):
 	syncArmy()
 	return true
 
-static func tally(k = null, n_ = null):
+static func tally(k = null, n = null):
 	J.sk(L_GameData.S, "ti", (J.g(L_GameData.S, "ti") if J.t(J.g(L_GameData.S, "ti")) else {}))
-	J.si(J.g(L_GameData.S, "ti"), k, J.add((J.gi(J.g(L_GameData.S, "ti"), k) if J.t(J.gi(J.g(L_GameData.S, "ti"), k)) else 0.0), (1.0 if (n_ == null) else n_)))
+	J.si(J.g(L_GameData.S, "ti"), k, J.add((J.gi(J.g(L_GameData.S, "ti"), k) if J.t(J.gi(J.g(L_GameData.S, "ti"), k)) else 0.0), (1.0 if (n == null) else n)))
 
 static func titleHidden(t = null):
 	return ((not (((J.t(L_GameData.S) and J.t(J.g(L_GameData.S, "ti"))) and J.t(J.g(J.g(L_GameData.S, "ti"), "got"))) and J.t(J.gi(J.g(J.g(L_GameData.S, "ti"), "got"), J.g(t, "id"))))) if J.t(J.ge(J.g(t, "r"), HIDDEN_FROM)) else J.ge(J.g(t, "r"), HIDDEN_FROM))
@@ -1751,8 +1751,8 @@ static func allNames():
 	var _f3 = func(m_1 = null):
 		return J.mc_push(a, J.gi(m_1, 0.0))
 	J.mc_forEach(L_GameData.TW_MOBS, _f3)
-	var _f4 = func(n_ = null):
-		return J.mc_push(a, n_)
+	var _f4 = func(n = null):
+		return J.mc_push(a, n)
 	J.mc_forEach(L_GameData.TW_BOSS, _f4)
 	return a
 
@@ -1832,10 +1832,10 @@ static func titleName():
 	var t = (J.gi(TITLE, J.g(J.g(L_GameData.S, "ti"), "sel")) if J.t(_t1) else _t1)
 	return (J.g(t, "name") if J.t(t) else "")
 
-static func addXp(n_ = null):
+static func addXp(n = null):
 	var P_ = J.g(L_GameData.S, "player")
 	var _o1 = P_
-	var _t2 = J.add(J.g(_o1, "xp"), n_)
+	var _t2 = J.add(J.g(_o1, "xp"), n)
 	J.sk(_o1, "xp", _t2)
 	var ups = [null]
 	ups[0] = 0.0
@@ -1867,9 +1867,9 @@ static func addXp(n_ = null):
 		pass
 	return ups[0]
 
-static func minionXp(m = null, n_ = null):
+static func minionXp(m = null, n = null):
 	var _o1 = m
-	var _t2 = J.add(J.g(_o1, "xp"), n_)
+	var _t2 = J.add(J.g(_o1, "xp"), n)
 	J.sk(_o1, "xp", _t2)
 	var up = 0.0
 	while (J.lt(J.g(m, "lvl"), J.add(J.g(J.g(L_GameData.S, "player"), "lvl"), 2.0)) and J.ge(J.g(m, "xp"), L_GameData.mneed(J.g(m, "lvl")))):

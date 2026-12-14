@@ -93,14 +93,14 @@ static func _top():
 	B_OSS = 3.0
 	B_ALT_MANA = 0.05
 	B_ALT_COST = 0.12
-	var _f1 = func(n_ = null):
-		return (((((("+" + J.s(n_)) + " army slot") + ("s" if J.gt(n_, 1.0) else "")) + ", +") + J.s((J.n(L_GamePlayer.RESERVE_CRYPT) * J.n(n_)))) + " Reserve places")
-	var _f2 = func(n__1 = null):
-		return (("reforging and enchanting " + J.s(b100((J.n(B_FORGE) * J.n(n__1))))) + "% cheaper")
-	var _f3 = func(n__2 = null):
-		return (("+" + J.s((J.n(B_OSS) * J.n(n__2)))) + "% raise chance")
-	var _f4 = func(n__3 = null):
-		return (((("+" + J.s(b100((J.n(B_ALT_MANA) * J.n(n__3))))) + "% max mana, Bone Altar ") + J.s(b100((J.n(B_ALT_COST) * J.n(n__3))))) + "% cheaper")
+	var _f1 = func(n = null):
+		return (((((("+" + J.s(n)) + " army slot") + ("s" if J.gt(n, 1.0) else "")) + ", +") + J.s((J.n(L_GamePlayer.RESERVE_CRYPT) * J.n(n)))) + " Reserve places")
+	var _f2 = func(n_1 = null):
+		return (("reforging and enchanting " + J.s(b100((J.n(B_FORGE) * J.n(n_1))))) + "% cheaper")
+	var _f3 = func(n_2 = null):
+		return (("+" + J.s((J.n(B_OSS) * J.n(n_2)))) + "% raise chance")
+	var _f4 = func(n_3 = null):
+		return (((("+" + J.s(b100((J.n(B_ALT_MANA) * J.n(n_3))))) + "% max mana, Bone Altar ") + J.s(b100((J.n(B_ALT_COST) * J.n(n_3))))) + "% cheaper")
 	BUILD = {"crypt": {"name": "Crypt", "desc": (((("+1 army slot per level. Also lifts the cap of " + J.s(L_GamePlayer.ARMY_CAP)) + " slots by one per level, and adds ") + J.s(L_GamePlayer.RESERVE_CRYPT)) + " places to the Reserve."), "now": _f1}, "forge": {"name": "Forge", "desc": (((("Reforging costs " + J.s(b100(B_FORGE))) + "% less gold, and enchanting ") + J.s(b100(B_FORGE))) + "% less bone dust, per level."), "now": _f2, "step": 1.0}, "ossuary": {"name": "Ossuary", "desc": (("+" + J.s(B_OSS)) + "% raise chance per level."), "now": _f3, "step": 1.0}, "altar": {"name": "Altar", "desc": (((("+" + J.s(b100(B_ALT_MANA))) + "% max mana per level, and the Bone Altar costs ") + J.s(b100(B_ALT_COST))) + "% less per level."), "now": _f4}}
 	BUILD_MAX = 5.0
 	BUILD_COST = [[1500.0, 0.0], [5000.0, 30.0], [14000.0, 90.0], [30000.0, 180.0], [60000.0, 300.0]]
@@ -117,16 +117,16 @@ static func _top():
 	LOADOUT_N = 3.0
 	BOUNTY_N = 3.0
 	BOUNTY_GATE = 0.3
-	var _f5 = func(n__4 = null):
-		return (("Defeat " + J.s(n__4)) + " foes")
-	var _f6 = func(n__5 = null):
-		return (("Defeat " + J.s(n__5)) + " elites")
-	var _f7 = func(n__6 = null):
-		return (("Raise " + J.s(n__6)) + " of the dead")
-	var _f8 = func(n__7 = null):
-		return (("Win " + J.s(n__7)) + " rooms or floors")
-	var _f9 = func(n__8 = null):
-		return (("Defeat " + J.s(n__8)) + " bosses or wardens")
+	var _f5 = func(n_4 = null):
+		return (("Defeat " + J.s(n_4)) + " foes")
+	var _f6 = func(n_5 = null):
+		return (("Defeat " + J.s(n_5)) + " elites")
+	var _f7 = func(n_6 = null):
+		return (("Raise " + J.s(n_6)) + " of the dead")
+	var _f8 = func(n_7 = null):
+		return (("Win " + J.s(n_7)) + " rooms or floors")
+	var _f9 = func(n_8 = null):
+		return (("Defeat " + J.s(n_8)) + " bosses or wardens")
 	var _f10 = func():
 		return "Clear today's cursed gate"
 	var _f11 = func():
@@ -135,18 +135,18 @@ static func _top():
 		return "Clear a gate without losing HP"
 	var _f13 = func():
 		return (not not ((J.t(J.g(L_GameData.S, "ti")) and J.t(J.g(J.g(L_GameData.S, "ti"), "clr"))) and J.t(J.length_(J.call_static("Object", "keys", [J.g(J.g(L_GameData.S, "ti"), "clr")])))))
-	var _f14 = func(n__9 = null):
-		return (("Go through " + J.s(n__9)) + " bloodied arches")
-	var _f15 = func(n__10 = null):
-		return (("Give your army " + J.s(n__10)) + " orders")
+	var _f14 = func(n_9 = null):
+		return (("Go through " + J.s(n_9)) + " bloodied arches")
+	var _f15 = func(n_10 = null):
+		return (("Give your army " + J.s(n_10)) + " orders")
 	var _f16 = func():
 		return (J.length_(J.g(L_GameData.S, "army")) > 0.0)
-	var _f17 = func(n__11 = null):
-		return (("Climb " + J.s(n__11)) + " floors of the Hell Tower")
+	var _f17 = func(n_11 = null):
+		return (("Climb " + J.s(n_11)) + " floors of the Hell Tower")
 	var _f18 = func():
 		return towerOpen()
-	var _f19 = func(n__12 = null):
-		return (("Poison foes " + J.s(n__12)) + " times")
+	var _f19 = func(n_12 = null):
+		return (("Poison foes " + J.s(n_12)) + " times")
 	var _f20 = func():
 		var _f21 = func(m = null):
 			return L_GameSkillsMarket.hasTrait(m, "venom")
@@ -206,15 +206,15 @@ static func _top():
 	var _f22 = func(f = null):
 		return J.gi(f, 0.0)
 	SIEGE_NAMES = J.mc_concat(J.mc_map(J.call_static("Object", "values", [SIEGE_FOES]), _f22), [SIEGE_BOSS])
-	var _f23 = func(n__13 = null):
-		return (("minions have +" + J.s(b100((J.n(SIEGE_CRYPT) * J.n(n__13))))) + "% max HP")
-	var _f24 = func(n__14 = null):
-		var g = (J.n(SIEGE_OSS_GAP) * J.m_max_v([0.0, (J.n(J.add(SIEGE_OSS_REF, 1.0)) - J.n(n__14))]))
+	var _f23 = func(n_13 = null):
+		return (("minions have +" + J.s(b100((J.n(SIEGE_CRYPT) * J.n(n_13))))) + "% max HP")
+	var _f24 = func(n_14 = null):
+		var g = (J.n(SIEGE_OSS_GAP) * J.m_max_v([0.0, (J.n(J.add(SIEGE_OSS_REF, 1.0)) - J.n(n_14))]))
 		return ("a fallen attacker rises for you at waves 2 and 3, at its " + (("level -" + J.s(g)) if J.t(g) else "own level"))
-	var _f25 = func(n__15 = null):
-		return (("waves 2 and 3 start with +" + J.s(b100((J.n(SIEGE_ALT) * J.n(n__15))))) + "% mana")
-	var _f26 = func(n__16 = null):
-		return (("attackers have " + J.s(b100((J.n(SIEGE_FORGE) * J.n(n__16))))) + "% less armor")
+	var _f25 = func(n_15 = null):
+		return (("waves 2 and 3 start with +" + J.s(b100((J.n(SIEGE_ALT) * J.n(n_15))))) + "% mana")
+	var _f26 = func(n_16 = null):
+		return (("attackers have " + J.s(b100((J.n(SIEGE_FORGE) * J.n(n_16))))) + "% less armor")
 	SIEGE_PERK = {"crypt": {"t": _f23, "d": (("Minions have +" + J.s(b100(SIEGE_CRYPT))) + "% max HP per level.")}, "ossuary": {"t": _f24, "d": (((("At the start of waves 2 and 3 one fallen attacker rises to fight for you for the rest of the siege, " + J.s((J.n(SIEGE_OSS_GAP) * J.n(SIEGE_OSS_REF)))) + " levels below its own at level 1 and ") + J.s(SIEGE_OSS_GAP)) + " fewer per level.")}, "altar": {"t": _f25, "d": (("Waves 2 and 3 start with +" + J.s(b100(SIEGE_ALT))) + "% of your max mana per level.")}, "forge": {"t": _f26, "d": (("Attackers have " + J.s(b100(SIEGE_FORGE))) + "% less armor per level.")}}
 	var _f27 = func():
 		var _t28 = (townOpen() if J.t((not not J.t(L_GameData.S))) else (not not J.t(L_GameData.S)))
@@ -273,7 +273,7 @@ static func hasAff(e = null, a = null):
 static func affixN():
 	return (2.0 if (J.t(J.g(L_GameData.S, "run")) and (J.ge(J.g(J.g(L_GameData.S, "run"), "tw"), 50.0) if J.t(J.g(J.g(L_GameData.S, "run"), "tw")) else J.ge(J.g(J.g(L_GameData.S, "run"), "di"), 3.0))) else 1.0)
 
-static func giveAffixes(e = null, n_ = null):
+static func giveAffixes(e = null, n = null):
 	J.sk(e, "aff", [])
 	var i = 0.0
 	var _first1 = true
@@ -282,7 +282,7 @@ static func giveAffixes(e = null, n_ = null):
 			i = J.n(i) + 1.0
 			pass
 		_first1 = false
-		if not (J.lt(i, n_)):
+		if not (J.lt(i, n)):
 			break
 		var _f2 = func(a = null):
 			var _t3 = (not J.mc_includes(J.g(e, "aff"), a))
@@ -515,17 +515,17 @@ static func placeMinion(m = null, res = null):
 static func placeWaiting():
 	var w = (J.g(L_GameData.S, "waiting") if J.t(J.g(L_GameData.S, "waiting")) else [])
 	J.sk(L_GameData.S, "waiting", [])
-	var n_ = 0.0
+	var n = 0.0
 	for m in J.iter(w):
 		if (J.t(armyRoom()) or J.t(reserveRoom())):
 			placeMinion(m)
-			n_ = J.n(n_) + 1.0
+			n = J.n(n) + 1.0
 			pass
 		else:
 			J.mc_push(J.g(L_GameData.S, "waiting"), m)
 			pass
 		pass
-	return n_
+	return n
 
 static func fromGate(uid = null, to = null):
 	if (not J.eq(J.g(L_GameData.S, "mode"), "town")):
@@ -746,11 +746,11 @@ static func saveLoadout(i = null):
 
 static func renameLoadout(i = null, name = null):
 	var L_ = J.gi((J.g(L_GameData.S, "loadouts") if J.t(J.g(L_GameData.S, "loadouts")) else []), i)
-	var n_ = cleanNick(name)
-	if ((not J.t(L_) or not J.t(n_)) or (not J.eq(J.g(L_GameData.S, "mode"), "town"))):
+	var n = cleanNick(name)
+	if ((not J.t(L_) or not J.t(n)) or (not J.eq(J.g(L_GameData.S, "mode"), "town"))):
 		return false
 		pass
-	J.sk(L_, "n", n_)
+	J.sk(L_, "n", n)
 	return true
 
 static func useLoadout(i = null):
@@ -934,8 +934,8 @@ static func bountyVal(id = null):
 
 static func bountyReward(kind = null):
 	var lv = J.g(J.g(L_GameData.S, "player"), "lvl")
-	var _f1 = func(n_ = null):
-		return J.m_round(((J.n(n_) * (1.0 + (J.n(BOUNTY_GATE) * J.n(topGate())))) * J.n(L_GameData.ngpReward())))
+	var _f1 = func(n = null):
+		return J.m_round(((J.n(n) * (1.0 + (J.n(BOUNTY_GATE) * J.n(topGate())))) * J.n(L_GameData.ngpReward())))
 	var g = _f1
 	if J.eq(kind, "salt"):
 		return {"g": J.fcall(g, [(20.0 + (J.n(lv) * 10.0))]), "salt": 1.0}
@@ -1122,11 +1122,11 @@ static func useUlt(t = null):
 		pass
 	else:
 		if J.eq(id, "rise"):
-			var n_ = 0.0
+			var n = 0.0
 			for m in J.iter(J.g(L_GameData.S, "army")):
 				if J.le(J.g(m, "hp"), 0.0):
 					J.sk(m, "hp", J.g(m, "maxHp"))
-					n_ = J.n(n_) + 1.0
+					n = J.n(n) + 1.0
 					pass
 				else:
 					L_GameRuns.healAlly(m, J.g(m, "maxHp"))
@@ -1135,7 +1135,7 @@ static func useUlt(t = null):
 			L_GameRuns.healAlly(P_, J.m_round(((J.n(L_GamePlayer.pMax()) * 0.4) * J.n(UK))))
 			J.sk(r, "frenzy", J.m_max_v([(J.g(r, "frenzy") if J.t(J.g(r, "frenzy")) else 0.0), 3.0]))
 			J.sk(r, "frenzyMul", J.m_max_v([(J.g(r, "frenzyMul") if J.t(J.g(r, "frenzyMul")) else 1.0), (1.0 + (0.5 * J.n(UK)))]))
-			J.fcall(L_GameRuns.log_, [(("Unholy Resurrection: " + ((J.s(n_) + " of your fallen rise again, ") if J.t(n_) else "")) + "your army is whole and burns with fury."), "ok"])
+			J.fcall(L_GameRuns.log_, [(("Unholy Resurrection: " + ((J.s(n) + " of your fallen rise again, ") if J.t(n) else "")) + "your army is whole and burns with fury."), "ok"])
 			pass
 		else:
 			if J.eq(id, "requiem"):
@@ -1278,11 +1278,11 @@ static func cleanText(t = null):
 
 static func renameMinion(uid = null, name = null):
 	var m = findMinion(uid)
-	var n_ = cleanNick(name)
-	if ((not J.t(m) or not J.t(n_)) or J.eq(J.g(L_GameData.S, "mode"), "battle")):
+	var n = cleanNick(name)
+	if ((not J.t(m) or not J.t(n)) or J.eq(J.g(L_GameData.S, "mode"), "battle")):
 		return false
 		pass
-	J.sk(m, "nick", n_)
+	J.sk(m, "nick", n)
 	return true
 
 static func mPower(m = null):
@@ -1321,38 +1321,38 @@ static func salvage(u = null):
 		return 0.0
 		pass
 	J.mc_splice(J.g(L_GameData.S, "inv"), i, 1.0)
-	var n_ = dustValue(it)
-	J.sk(L_GameData.S, "dust", J.add((J.g(L_GameData.S, "dust") if J.t(J.g(L_GameData.S, "dust")) else 0.0), n_))
+	var n = dustValue(it)
+	J.sk(L_GameData.S, "dust", J.add((J.g(L_GameData.S, "dust") if J.t(J.g(L_GameData.S, "dust")) else 0.0), n))
 	L_GamePlayer.tally("salvaged")
-	return n_
+	return n
 
 static func salvageTier(t = null):
 	if (((not J.eq(J.g(L_GameData.S, "mode"), "town")) or not J.mc_includes(L_GameGateRules.BULK_TIERS, t)) or not J.t(workOpen())):
 		return null
 		pass
 	var list = L_GameGateRules.tierLot(t)
-	var n_ = 0.0
+	var n = 0.0
 	for it in J.iter(list):
-		n_ = J.add(n_, salvage(J.g(it, "u")))
+		n = J.add(n, salvage(J.g(it, "u")))
 		pass
 	if J.t(J.length_(list)):
 		J.fcall(L_Scenes.sfx, ["fail"])
 		pass
-	return {"n": J.length_(list), "d": n_}
+	return {"n": J.length_(list), "d": n}
 
 static func salvageJunk():
 	if (not J.eq(J.g(L_GameData.S, "mode"), "town")):
 		return null
 		pass
 	var list = J.mc_filter(J.g(L_GameData.S, "inv"), L_GameGateRules.isJunk)
-	var n_ = 0.0
+	var n = 0.0
 	for it in J.iter(list):
-		n_ = J.add(n_, salvage(J.g(it, "u")))
+		n = J.add(n, salvage(J.g(it, "u")))
 		pass
 	if J.t(J.length_(list)):
 		J.fcall(L_Scenes.sfx, ["fail"])
 		pass
-	return {"n": J.length_(list), "d": n_}
+	return {"n": J.length_(list), "d": n}
 
 static func lineMax(it = null):
 	return J.gi((J.gi(L_GameData.ROLL_LINES, J.g(J.gi(L_GameData.ITEM, J.g(it, "id")), "tier")) if J.t(J.gi(L_GameData.ROLL_LINES, J.g(J.gi(L_GameData.ITEM, J.g(it, "id")), "tier"))) else [0.0]), 0.0)
@@ -1424,23 +1424,23 @@ static func awakenCost(it = null):
 	if ((not J.t(d) or not J.t(J.g(d, "uq"))) or J.ge(J.bor(J.g(it, "aw"), 0.0), AWAKEN_MAX)):
 		return null
 		pass
-	var n_ = J.bor(J.g(it, "aw"), 0.0)
+	var n = J.bor(J.g(it, "aw"), 0.0)
 	var k = awakenScale(d)
-	return {"g": L_GameCollection.collAwaken((J.m_round(J.div(((J.n(AWAKEN_GOLD) * J.n(k)) * J.m_pow(AWAKEN_GROW, n_)), 100.0)) * 100.0)), "d": J.m_round(((J.n(AWAKEN_DUST) * J.n(k)) * J.n(J.add(n_, 1.0)))), "h": J.add(n_, 1.0), "key": uniqHeart(J.g(it, "id"))}
+	return {"g": L_GameCollection.collAwaken((J.m_round(J.div(((J.n(AWAKEN_GOLD) * J.n(k)) * J.m_pow(AWAKEN_GROW, n)), 100.0)) * 100.0)), "d": J.m_round(((J.n(AWAKEN_DUST) * J.n(k)) * J.n(J.add(n, 1.0)))), "h": J.add(n, 1.0), "key": uniqHeart(J.g(it, "id"))}
 
 static func awakenTotal(set = null):
 	var g = 0.0
 	var it = {"id": ("u" + J.s(set))}
-	var n_ = 0.0
+	var n = 0.0
 	var _first1 = true
 	while true:
 		if not _first1:
-			n_ = J.n(n_) + 1.0
+			n = J.n(n) + 1.0
 			pass
 		_first1 = false
-		if not (J.lt(n_, AWAKEN_MAX)):
+		if not (J.lt(n, AWAKEN_MAX)):
 			break
-		J.sk(it, "aw", n_)
+		J.sk(it, "aw", n)
 		g = J.add(g, J.g(awakenCost(it), "g"))
 		pass
 	return g
@@ -1481,7 +1481,7 @@ static func awaken(u = null):
 	return true
 
 static func heartsKept(k = null):
-	var n_ = 0.0
+	var n = 0.0
 	for it in J.iter(J.mc_concat(J.g(L_GameData.S, "inv"), J.call_static("Object", "values", [J.g(L_GameData.S, "equip")]))):
 		if (((J.t(it) and J.t(J.gi(L_GameData.ITEM, J.g(it, "id")))) and J.t(J.g(J.gi(L_GameData.ITEM, J.g(it, "id")), "uq"))) and J.eq(uniqHeart(J.g(it, "id")), k)):
 			var r = J.bor(J.g(it, "aw"), 0.0)
@@ -1493,11 +1493,11 @@ static func heartsKept(k = null):
 				_first1 = false
 				if not (J.lt(r, AWAKEN_MAX)):
 					break
-				n_ = J.add(n_, J.add(r, 1.0))
+				n = J.add(n, J.add(r, 1.0))
 				pass
 			pass
 		pass
-	return n_
+	return n
 
 static func enchant(u = null, line = null):
 	var it = L_GameRuns.findItem(u)
@@ -1717,9 +1717,9 @@ static func spawnSiege():
 	J.fcall(L_GameRuns.log_, [((((("Siege, wave " + J.s(J.add(J.g(r, "room"), 1.0))) + " of ") + J.s(J.g(r, "rooms"))) + ". ") + J.s((((J.s(J.g(L_GameRivalTrials.rv(), "name")) + " comes through the smoke with your stolen dead.") if J.t(J.g(r, "rivalSiege")) else L_GameSiege2.siegeBossLine(r)) if J.eq(J.g(r, "room"), (J.n(J.g(r, "rooms")) - 1.0)) else ("More of the living climb the walls." if J.t(J.g(r, "room")) else "Torches at the walls. The living have come for you."))))])
 	if (J.t(J.g(r, "room")) and J.t(L_GameSiege2.sbl("altar"))):
 		var P_ = J.g(L_GameData.S, "player")
-		var n_ = J.m_round(((J.n(L_GamePlayer.pMana()) * J.n(SIEGE_ALT)) * J.n(L_GameSiege2.sbl("altar"))))
-		J.sk(P_, "mana", J.m_min_v([L_GamePlayer.pMana(), J.add(J.g(P_, "mana"), n_)]))
-		J.fcall(L_GameRuns.log_, [(("The Altar answers: +" + J.s(n_)) + " mana."), "ok"])
+		var n = J.m_round(((J.n(L_GamePlayer.pMana()) * J.n(SIEGE_ALT)) * J.n(L_GameSiege2.sbl("altar"))))
+		J.sk(P_, "mana", J.m_min_v([L_GamePlayer.pMana(), J.add(J.g(P_, "mana"), n)]))
+		J.fcall(L_GameRuns.log_, [(("The Altar answers: +" + J.s(n)) + " mana."), "ok"])
 		pass
 	if (J.t(J.g(r, "room")) and J.t(L_GameSiege2.sbl("ossuary"))):
 		var oi = 0.0
@@ -1913,13 +1913,13 @@ static func siegeLost(fled = null):
 static func siegeOverflow():
 	var _f1 = func(m = null):
 		return ((not J.t(J.g(m, "wall"))) if J.t((not J.t(J.g(m, "thrall")))) else (not J.t(J.g(m, "thrall"))))
-	var n_ = (J.length_(J.mc_filter(J.g(L_GameData.S, "army"), _f1)) - J.n(L_GamePlayer.slots()))
-	if J.le(n_, 0.0):
+	var n = (J.length_(J.mc_filter(J.g(L_GameData.S, "army"), _f1)) - J.n(L_GamePlayer.slots()))
+	if J.le(n, 0.0):
 		return null
 		pass
 	var _f2 = func(m_1 = null):
 		return ((not J.t(J.g(m_1, "wall"))) if J.t((not J.t(J.g(m_1, "thrall")))) else (not J.t(J.g(m_1, "thrall"))))
-	var out = J.mc_slice(J.mc_filter(J.g(L_GameData.S, "army"), _f2), (-J.n(n_)))
+	var out = J.mc_slice(J.mc_filter(J.g(L_GameData.S, "army"), _f2), (-J.n(n)))
 	var _f3 = func(m_2 = null):
 		return (not J.mc_includes(out, m_2))
 	J.sk(L_GameData.S, "army", J.mc_filter(J.g(L_GameData.S, "army"), _f3))

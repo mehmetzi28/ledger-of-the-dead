@@ -228,8 +228,8 @@ static func spendStrip():
 		pass
 	var _f1 = func(_p0 = null):
 		var k = J.gi(_p0, 0.0)
-		var n_ = J.gi(_p0, 1.0)
-		return (((((("<button class=\"btn small\" data-a=\"alloc\" data-k=\"" + J.s(k)) + "\" aria-label=\"Add a point to ") + J.s(n_)) + "\">+ ") + J.s(n_)) + "</button>")
+		var n = J.gi(_p0, 1.0)
+		return (((((("<button class=\"btn small\" data-a=\"alloc\" data-k=\"" + J.s(k)) + "\" aria-label=\"Add a point to ") + J.s(n)) + "\">+ ") + J.s(n)) + "</button>")
 	return ((("<div class=\"spend-strip\">" + (((((("<span>" + J.s(J.g(P_, "pts"))) + " point") + ("s" if J.gt(J.g(P_, "pts"), 1.0) else "")) + " to spend:</span>") + J.mc_join(J.mc_map([["strength", "Strength"], ["constitution", "Constitution"], ["intelligence", "Intelligence"], ["will", "Will"]], _f1), "")) if J.gt(J.g(P_, "pts"), 0.0) else "")) + ((((("<button class=\"btn small primary\" data-a=\"tab\" data-k=\"skills\">" + J.s(J.g(P_, "sp"))) + " skill point") + ("s" if J.gt(J.g(P_, "sp"), 1.0) else "")) + ": open Skills</button>") if J.gt(J.g(P_, "sp"), 0.0) else "")) + "</div>")
 
 static func townHTML():
@@ -246,8 +246,8 @@ static func townHTML():
 	var cur = homeOf(J.g(L_UiIcons.ui, "tab"))
 	var h = J.add(J.add(L_UiPanels.notesHTML(), (L_UiTown.dawnHTML() if ((J.t(L_GameBoard.dawnDue()) or J.t(J.g(L_UiIcons.ui, "dawn"))) and J.eq(J.g(L_GameData.S, "mode"), "town")) else "")), spendStrip())
 	var _f2 = func(H_1 = null, i = null):
-		var n_ = (J.mcall(H_1, "n", []) if J.t(J.g(H_1, "n")) else 0.0)
-		return ((((((((((("<button class=\"tab\" role=\"tab\" data-a=\"tab\" data-k=\"" + J.s(J.g(H_1, "id"))) + "\" aria-keyshortcuts=\"") + J.s(J.add(i, 1.0))) + "\" aria-selected=\"") + J.s(J.eq(cur, H_1))) + "\">") + J.s(J.g(H_1, "name"))) + ((" &middot; " + J.s(n_)) if J.t(n_) else "")) + "<kbd aria-hidden=\"true\">") + J.s(J.add(i, 1.0))) + "</kbd></button>")
+		var n = (J.mcall(H_1, "n", []) if J.t(J.g(H_1, "n")) else 0.0)
+		return ((((((((((("<button class=\"tab\" role=\"tab\" data-a=\"tab\" data-k=\"" + J.s(J.g(H_1, "id"))) + "\" aria-keyshortcuts=\"") + J.s(J.add(i, 1.0))) + "\" aria-selected=\"") + J.s(J.eq(cur, H_1))) + "\">") + J.s(J.g(H_1, "name"))) + ((" &middot; " + J.s(n)) if J.t(n) else "")) + "<kbd aria-hidden=\"true\">") + J.s(J.add(i, 1.0))) + "</kbd></button>")
 	h = (J.s(h) + (("<div class=\"tabs\" role=\"tablist\">" + J.mc_join(J.mc_map(HOMES, _f2), "")) + "<button class=\"tab keyhint\" data-a=\"keys\" aria-keyshortcuts=\"?\" aria-label=\"Keyboard shortcuts\" title=\"Keyboard shortcuts\">?</button></div>"))
 	var lg = J.eq(cur, J.gi(HOMES, 4.0))
 	var cv = L_GameCollection.cosOf("cover")
@@ -317,8 +317,8 @@ static func stPills(u = null):
 		pass
 	return ((("<div class=\"pills\">" + J.mc_join(p, "")) + "</div>") if J.t(J.length_(p)) else "")
 
-static func aboutN(n_ = null):
-	return (n_ if J.lt(n_, 50.0) else (J.m_round(J.div(J.n(n_), (5.0 if J.lt(n_, 200.0) else 10.0))) * (5.0 if J.lt(n_, 200.0) else 10.0)))
+static func aboutN(n = null):
+	return (n if J.lt(n, 50.0) else (J.m_round(J.div(J.n(n), (5.0 if J.lt(n, 200.0) else 10.0))) * (5.0 if J.lt(n, 200.0) else 10.0)))
 
 static func endDot(t = null):
 	return (t if J.mc_test(J.re("[.!?]$", ""), t) else (J.s(t) + "."))
@@ -405,7 +405,7 @@ static func ultHTML():
 	if J.lt(J.g(P_, "lvl"), L_GamePhasesTown.ULT_LV):
 		return ""
 		pass
-	var n_ = (J.g(J.g(L_GameData.S, "run"), "souls") if J.t(J.g(J.g(L_GameData.S, "run"), "souls")) else 0.0)
+	var n = (J.g(J.g(L_GameData.S, "run"), "souls") if J.t(J.g(J.g(L_GameData.S, "run"), "souls")) else 0.0)
 	var U = J.gi(L_GamePhasesTown.ULTS, J.g(P_, "ult"))
 	var pips = ""
 	var i = 0.0
@@ -417,9 +417,9 @@ static func ultHTML():
 		_first1 = false
 		if not (J.lt(i, L_GameAsc.ultCost())):
 			break
-		pips = (J.s(pips) + (("<i class=\"soul" + (" on" if J.lt(i, n_) else "")) + "\"></i>"))
+		pips = (J.s(pips) + (("<i class=\"soul" + (" on" if J.lt(i, n) else "")) + "\"></i>"))
 		pass
-	return ((((((((((("<div class=\"btns ult-row\"><span class=\"souls\" aria-label=\"" + J.s(n_)) + " of ") + J.s(L_GameAsc.ultCost())) + " Souls\">Souls ") + J.s(pips)) + "</span>") + ((((((((("<button class=\"btn ult" + (" primary" if J.t(L_GamePhasesTown.canUlt()) else "")) + "\" data-a=\"act\" data-k=\"ult\" title=\"") + J.s(J.g(U, "desc"))) + "\"") + ("" if J.t(L_GamePhasesTown.canUlt()) else " disabled")) + ">") + J.s(J.g(U, "name"))) + "<kbd>R</kbd></button>") if J.t(U) else "<span class=\"u-sub\">Choose an ultimate on the Skills page.</span>")) + J.s(sgnBtnHTML())) + J.s(L_UiHero.apoBtnHTML())) + J.s(maBtnsHTML())) + "</div>")
+	return ((((((((((("<div class=\"btns ult-row\"><span class=\"souls\" aria-label=\"" + J.s(n)) + " of ") + J.s(L_GameAsc.ultCost())) + " Souls\">Souls ") + J.s(pips)) + "</span>") + ((((((((("<button class=\"btn ult" + (" primary" if J.t(L_GamePhasesTown.canUlt()) else "")) + "\" data-a=\"act\" data-k=\"ult\" title=\"") + J.s(J.g(U, "desc"))) + "\"") + ("" if J.t(L_GamePhasesTown.canUlt()) else " disabled")) + ">") + J.s(J.g(U, "name"))) + "<kbd>R</kbd></button>") if J.t(U) else "<span class=\"u-sub\">Choose an ultimate on the Skills page.</span>")) + J.s(sgnBtnHTML())) + J.s(L_UiHero.apoBtnHTML())) + J.s(maBtnsHTML())) + "</div>")
 
 static func chargeAns():
 	var _t1 = (J.eq(J.g(L_GameData.S, "mode"), "battle") if J.t(J.g(L_GameData.S, "run")) else J.g(L_GameData.S, "run"))
@@ -431,21 +431,21 @@ static func cmdHTML():
 		var _f2 = func(m = null):
 			return (J.gt(J.g(m, "hp"), 0.0) if J.t(J.eq(J.g(m, "role"), k)) else J.eq(J.g(m, "role"), k))
 		return J.mc_some(J.g(L_GameData.S, "army"), _f2)
-	var roles = J.mc_filter(J.call_static("Object", "keys", [L_Inside.CMDS]), _f1)
+	var roles = J.mc_filter(J.call_static("Object", "keys", [L_GameFaithStory.CMDS]), _f1)
 	if not J.t(J.length_(roles)):
 		return ""
 		pass
 	var ans = chargeAns()
 	var oh = L_GameGateRules.orderHints()
-	var _f3 = func(n_ = null):
-		return ("pulls " + J.s(n_))
-	var _f4 = func(n__1 = null):
-		return (("+" + J.s(n__1)) + " ward")
+	var _f3 = func(n = null):
+		return ("pulls " + J.s(n))
+	var _f4 = func(n_1 = null):
+		return (("+" + J.s(n_1)) + " ward")
 	var OH = {"vanguard": _f3, "mender": _f4}
 	var _f5 = func(k_1 = null):
 		var used = (J.gi(J.g(J.g(L_GameData.S, "run"), "cmd"), k_1) if J.t(J.g(J.g(L_GameData.S, "run"), "cmd")) else J.g(J.g(L_GameData.S, "run"), "cmd"))
 		var an = (J.mc_includes(ans, k_1) if J.t((not J.t(used))) else (not J.t(used)))
-		return ((((((((((((((((("<button class=\"btn small" + (" answer" if J.t(an) else "")) + "\" data-a=\"cmd\" data-k=\"") + J.s(k_1)) + "\" title=\"") + J.s(J.g(J.gi(L_Inside.CMDS, k_1), "desc"))) + "\"") + (" disabled" if J.t(used) else "")) + ">") + J.s((ANS_M if J.t(an) else ""))) + J.s(J.g(J.gi(L_Inside.CMDS, k_1), "name"))) + (" &middot; given" if J.t(used) else "")) + ((("<span class=\"ord-h\">" + J.s(J.mcall(OH, J.key(k_1), [J.gi(oh, k_1)]))) + "</span>") if (J.gi(oh, k_1) != null) else "")) + J.s((ANS_S if J.t(an) else ""))) + "<kbd>") + J.s(J.gi(ORDER_KEY, k_1))) + "</kbd></button>") + J.s((guardBtn() if J.eq(k_1, "vanguard") else "")))
+		return ((((((((((((((((("<button class=\"btn small" + (" answer" if J.t(an) else "")) + "\" data-a=\"cmd\" data-k=\"") + J.s(k_1)) + "\" title=\"") + J.s(J.g(J.gi(L_GameFaithStory.CMDS, k_1), "desc"))) + "\"") + (" disabled" if J.t(used) else "")) + ">") + J.s((ANS_M if J.t(an) else ""))) + J.s(J.g(J.gi(L_GameFaithStory.CMDS, k_1), "name"))) + (" &middot; given" if J.t(used) else "")) + ((("<span class=\"ord-h\">" + J.s(J.mcall(OH, J.key(k_1), [J.gi(oh, k_1)]))) + "</span>") if (J.gi(oh, k_1) != null) else "")) + J.s((ANS_S if J.t(an) else ""))) + "<kbd>") + J.s(J.gi(ORDER_KEY, k_1))) + "</kbd></button>") + J.s((guardBtn() if J.eq(k_1, "vanguard") else "")))
 	return ((("<div class=\"btns cmds\"><span class=\"cmd-l\" title=\"Free, once a room\">Orders:</span>" + J.mc_join(J.mc_map(roles, _f5), "")) + J.s(L_GameExp.rallyHTML())) + "</div>")
 
 static func guardBtn():
@@ -613,9 +613,9 @@ static func battleHTML():
 	return ((((((((((((((((((((((((((((((((((((((((((((("<section class=\"win" + (" staged" if J.t(st) else "")) + "\" aria-labelledby=\"h-battle\">") + J.s(mini_)) + "<h2 class=\"win-h\" id=\"h-battle\">") + ((((("Hell Tower &middot; Floor " + J.s(J.g(r, "tw"))) + (" &middot; Warden" if J.eq(J.mod(J.g(r, "tw"), 10.0), 0.0) else "")) + " &middot; Turn ") + J.s(J.g(r, "turn"))) if J.t(J.g(r, "tw")) else (((((("Siege &middot; Wave " + J.s(J.add(J.g(r, "room"), 1.0))) + "/") + J.s(J.g(r, "rooms"))) + " &middot; Turn ") + J.s(J.g(r, "turn"))) if J.t(J.g(r, "siege")) else (((((("Trial &middot; Room " + J.s(J.add(J.g(r, "room"), 1.0))) + "/") + J.s(J.g(r, "rooms"))) + " &middot; Turn ") + J.s(J.add((J.g(r, "tt") if J.t(J.g(r, "tt")) else 0.0), 1.0))) if J.t(J.g(r, "trial")) else ((((((("Weekly dive &middot; Depth " + J.s(J.g(r, "rift"))) + (" &middot; Guardian" if J.t(boss) else "")) + " &middot; ") + J.s(J.g(D_, "name"))) + " &middot; Turn ") + J.s(J.g(r, "turn"))) if J.t(J.g(r, "wk")) else ((((((((((("The Rift &middot; Depth " + J.s(J.g(r, "rift"))) + " &middot; ") if J.t(J.g(r, "rift")) else "") + J.s(J.g(D_, "name"))) + " &middot; Room ") + J.s(J.add(J.g(r, "room"), 1.0))) + "/") + J.s(J.g(r, "rooms"))) + (" &middot; Boss" if J.t(boss) else "")) + " &middot; Turn ") + J.s(J.g(r, "turn")))))))) + "</h2>") + ((((("<div class=\"facts run-mods\">" + J.mc_join(J.mc_map(J.mc_filter([J.g(r, "mod"), J.g(r, "mod2")], _f2), _f3), "")) + (((((("<span class=\"bad\" title=\"Difficulty: " + J.s(J.g(J.gi(L_GameGateRules.HEAT, J.g(r, "heat")), "name"))) + (", and the curse feeds on it" if J.t(J.g(r, "mod")) else "")) + ".\">") + J.s(J.g(J.gi(L_GameGateRules.HEAT, J.g(r, "heat")), "name"))) + "</span>") if J.t(J.g(r, "heat")) else "")) + ("<span class=\"ok\" title=\"Blood-blessed: you and your army hit 15% harder in this gate.\">Blood-blessed +15%</span>" if J.t(J.g(r, "bless")) else "")) + "</div>") if (((J.t(J.g(r, "mod")) or J.t(J.g(r, "mod2"))) or J.t(J.g(r, "heat"))) or J.t(J.g(r, "bless"))) else "")) + "<div class=\"bat\"><div class=\"bat-main\">") + ((((("<div class=\"stage" + J.s(L_GameCuts.cutWxCls())) + "\" aria-hidden=\"true\" style=\"height:") + J.s((J.g(L_Fx.FXS, "h") if J.t(J.g(L_Fx.FXS, "h")) else 300.0))) + "px\"></div>") if J.t(st) else "")) + J.s((stripHTML(foeH, J.g(r, "enemies"), "foe") if J.t(st) else ((("<p class=\"group-h\">" + J.s(foeH)) + "</p>") + J.s(rowsHTML(J.g(r, "enemies"), "row", _f4)))))) + J.s(L_UiPanels.armyBannerHTML())) + J.s((stripHTML(sideH, J.mc_concat([J.g(L_GameData.S, "player")], J.g(L_GameData.S, "army")), "ally") if J.t(st) else ((("<p class=\"group-h\">" + J.s(sideH)) + "</p>") + J.s(rowsHTML(J.mc_concat([J.g(L_GameData.S, "player")], J.g(L_GameData.S, "army")), "row minis side", _f5)))))) + "</div><div class=\"bat-cmd\">") + "<div class=\"actbar\">") + J.s(partyStrip())) + "<div class=\"cgrp\"><p class=\"rub\">Actions</p><div class=\"btns acts-main\"><button class=\"btn primary\" data-a=\"act\" data-k=\"strike\">Strike +3 mana<kbd>1</kbd></button>") + "<button class=\"btn\" data-a=\"act\" data-k=\"siphon\"") + (" disabled" if J.lt(J.g(P_, "mana"), L_GameFaithStory.siphonCost()) else "")) + ">Soul Siphon ") + J.s(L_UiIcons.manaCost(L_GameFaithStory.siphonCost()))) + "<kbd>2</kbd></button>") + "<button class=\"btn") + (" answer" if (J.mc_includes(ans, "ward") and J.ge(J.g(P_, "mana"), 6.0)) else "")) + "\" data-a=\"act\" data-k=\"ward\"") + (" disabled" if J.lt(J.g(P_, "mana"), 6.0) else "")) + ">") + J.s((ANS_M if (J.mc_includes(ans, "ward") and J.ge(J.g(P_, "mana"), 6.0)) else ""))) + "Bone Ward ") + J.s(L_UiIcons.manaCost(6.0))) + J.s((ANS_S if (J.mc_includes(ans, "ward") and J.ge(J.g(P_, "mana"), 6.0)) else ""))) + "<kbd>3</kbd></button>") + "<button class=\"btn warn\" data-a=\"flee\"") + (" title=\"Fleeing a siege counts as a defeat\"" if J.t(J.g(r, "siege")) else "")) + ">") + ("Abandon the walls" if J.t(J.g(r, "siege")) else "Flee")) + "</button></div>") + J.s(ultHTML())) + J.s(lanternHTML())) + "</div>") + J.s(grpHTML("Skills", ((("<div class=\"btns\">" + J.mc_join(J.mc_map(L_GameSkillsMarket.activeSkills(), _f6), "")) + "</div>") if J.t(J.length_(L_GameSkillsMarket.activeSkills())) else "")))) + J.s(grpHTML("Orders", cmdHTML()))) + J.s(grpHTML("Potions", ((("<div class=\"btns\">" + J.mc_join(J.mc_map(J.mc_filter(L_GameBrew.DRINK_IDS, _f10), _f14), "")) + "</div>") if J.mc_some(L_GameBrew.DRINK_IDS, _f9) else "")))) + "</div>") + J.s(logHTML((st if J.t(st) else L_UiView.phoneW())))) + "</div></div></section>")
 
 static func slotsHTML():
-	var n_ = L_GamePlayer.slots()
+	var n = L_GamePlayer.slots()
 	var u = L_GameSkillsMarket.armyUsed()
-	var s = (((("<span class=\"slots\" aria-label=\"" + J.s(u)) + " of ") + J.s(n_)) + " slots used\">")
+	var s = (((("<span class=\"slots\" aria-label=\"" + J.s(u)) + " of ") + J.s(n)) + " slots used\">")
 	var i = 0.0
 	var _first1 = true
 	while true:
@@ -623,7 +623,7 @@ static func slotsHTML():
 			i = J.n(i) + 1.0
 			pass
 		_first1 = false
-		if not (J.lt(i, n_)):
+		if not (J.lt(i, n)):
 			break
 		s = (J.s(s) + (("<i class=\"slot" + (" on" if J.lt(i, u) else "")) + "\"></i>"))
 		pass
@@ -640,8 +640,8 @@ static func minionDetail(m = null):
 	else:
 		var _t3 = J.mc_trim(J.gi(L_GameSkillsMarket.STAGES, stage))
 		_t2 = ((_t3 if J.t(_t3) else "Base form") + ((((((("; next at Lv " + J.s(next)) + " (") + J.mc_trim(J.gi(L_GameSkillsMarket.STAGES, J.add(stage, 1.0)))) + ": ") + J.s(L_GameSkillsMarket.fxText(J.gi(L_GameSkillsMarket.STAGE_FX, J.add(stage, 1.0))))) + ")") if (next != null) else ""))
-	var _f4 = func(n_ = null, i = null):
-		return ((J.mc_trim(n_) + " ") + J.s(L_GameSkillsMarket.fxText(J.gi(L_GameSkillsMarket.STAGE_FX, J.add(i, 1.0)))))
+	var _f4 = func(n = null, i = null):
+		return ((J.mc_trim(n) + " ") + J.s(L_GameSkillsMarket.fxText(J.gi(L_GameSkillsMarket.STAGE_FX, J.add(i, 1.0)))))
 	var rows = J.concat_all([[["Kind", ((("Hell Tower " if J.t(J.g(m, "tw")) else "") + J.s(L_GameSkillsMarket.mName(m))) + (", a raised boss" if J.t(J.g(m, "boss")) else (", a raised elite" if J.t(J.g(m, "elite")) else "")))], ["Role", ((J.s(J.g(J.gi(L_GameData.ROLES, J.g(m, "role")), "label")) + ": ") + J.s(J.g(J.gi(L_GameData.ROLES, J.g(m, "role")), "text")))], ["Evolution", _t2], ["Base stats", ((((("HP " + J.s(J.g(base, "hp"))) + ", ATK ") + J.s(J.g(base, "atk"))) + " at Lv ") + J.s(J.g(m, "lvl")))]], J.to_array(([["Evolution buffs", J.mc_join(J.mc_map(J.mc_slice(L_GameSkillsMarket.STAGES, 1.0, J.add(stage, 1.0)), _f4), "; ")]] if J.t(stage) else [])), [["Raised at", ("Lv " + J.s(J.g(m, "lvl0")))], ["Fusions", ((J.s((J.g(m, "fused") if J.t(J.g(m, "fused")) else 0.0)) + " of ") + J.s(L_GamePhasesTown.FUSE_MAX))], ["Power", (((("ATK " + J.s(J.g(m, "atk"))) + ", HP ") + J.s(J.g(m, "maxHp"))) + (((((" (gear +" + J.s(J.g(g, "atk"))) + " ATK, +") + J.s(J.g(g, "hp"))) + " HP)") if (J.t(J.g(m, "armed")) and (J.t(J.g(g, "atk")) or J.t(J.g(g, "hp")))) else ""))]]])
 	var _f5 = func(r = null):
 		return (((("<div><b>" + J.s(J.gi(r, 0.0))) + "</b><span>") + J.s(J.gi(r, 1.0))) + "</span></div>")
@@ -887,17 +887,17 @@ static func spoilsHTML():
 		return J.mc_find(J.g(L_GameData.S, "inv"), _f2)
 	var sp = J.mc_filter(J.mc_map((J.g(r, "spoils") if J.t(J.g(r, "spoils")) else []), _f1), J.builtin("Boolean"))
 	var h = ""
-	var n_ = ""
+	var n = ""
 	var _f3 = func(it = null):
 		return J.g(J.gi(L_GameData.ITEM, J.g(it, "id")), "uq")
 	if J.mc_some(sp, _f3):
-		n_ = (J.s(n_) + "<div class=\"note ok\"><i>Unique</i><span>Very few ever hold one.</span></div>")
+		n = (J.s(n) + "<div class=\"note ok\"><i>Unique</i><span>Very few ever hold one.</span></div>")
 		pass
 	if J.t(J.length_((J.g(r, "lostLoot") if J.t(J.g(r, "lostLoot")) else []))):
-		n_ = (J.s(n_) + (("<div class=\"note bad\"><i>Bag full</i><span>Left behind: " + J.mc_join(J.g(r, "lostLoot"), ", ")) + ".</span></div>"))
+		n = (J.s(n) + (("<div class=\"note bad\"><i>Bag full</i><span>Left behind: " + J.mc_join(J.g(r, "lostLoot"), ", ")) + ".</span></div>"))
 		pass
-	if J.t(n_):
-		h = (J.s(h) + (("<div class=\"notes\">" + J.s(n_)) + "</div>"))
+	if J.t(n):
+		h = (J.s(h) + (("<div class=\"notes\">" + J.s(n)) + "</div>"))
 		pass
 	var tro = J.call_static("Object", "keys", [(J.g(r, "lastTroph") if J.t(J.g(r, "lastTroph")) else {})])
 	if ((J.t(J.g(r, "lastGold")) or J.t(J.length_(tro))) or J.t(J.length_(sp))):
@@ -949,10 +949,10 @@ static func keysHTML():
 	var _f2 = func(k_1 = null):
 		return J.gi(ORDER_KEY, k_1)
 	var _f3 = func(k_2 = null):
-		return J.fcall(row, [J.gi(ORDER_KEY, k_2), J.g(J.gi(L_Inside.CMDS, k_2), "name")])
+		return J.fcall(row, [J.gi(ORDER_KEY, k_2), J.g(J.gi(L_GameFaithStory.CMDS, k_2), "name")])
 	var _f4 = func(k_3 = null):
 		return J.fcall(row, [J.g(L_GameBrew.drinkDef(k_3), "key"), J.g(L_GameBrew.drinkDef(k_3), "name")])
-	return ((((((((((((((((((((("<div class=\"keys-ov\" role=\"dialog\" aria-modal=\"true\" aria-label=\"Keyboard shortcuts\"><div class=\"win keys-win\"><div class=\"kh\"><h2>Keyboard shortcuts</h2><button class=\"btn small\" data-a=\"keys\">Close<kbd>Esc</kbd></button></div>" + "<h3>In town</h3>") + J.s(J.fcall(row, ["1-5", "Switch homes: the Valley, the Army, the Necropolis, the Hero, the Ledger"]))) + J.s(J.fcall(row, ["Shift+1-9", "Switch pages inside a home"]))) + J.s(J.fcall(row, ["Esc", "Back to the gate list, cancel a rename or a confirm"]))) + "<h3>Between rooms</h3>") + J.s(J.fcall(row, ["1-4", "Pick a door"]))) + J.s(J.fcall(row, ["Space", "Raise the best"]))) + "<h3>In battle</h3>") + J.s(J.fcall(row, ["1", "Strike"]))) + J.s(J.fcall(row, ["2", "Soul Siphon"]))) + J.s(J.fcall(row, ["3", "Bone Ward"]))) + J.s(J.fcall(row, ["4-9", "Your skills"]))) + J.s(J.fcall(row, ["R", "Ultimate"]))) + J.s(J.fcall(row, ["[ ]", "Change target"]))) + J.mc_join(J.mc_map(J.mc_filter(J.call_static("Object", "keys", [L_Inside.CMDS]), _f2), _f3), "")) + J.s(J.fcall(row, ["G", "Guard (uses your turn)"]))) + J.mc_join(J.mc_map(L_GameBrew.DRINK_IDS, _f4), "")) + "<h3>After a fall</h3>") + J.s(J.fcall(row, ["R", "Retry the room"]))) + J.s(J.fcall(row, ["?", "Show or hide this list"]))) + "</div></div>")
+	return ((((((((((((((((((((("<div class=\"keys-ov\" role=\"dialog\" aria-modal=\"true\" aria-label=\"Keyboard shortcuts\"><div class=\"win keys-win\"><div class=\"kh\"><h2>Keyboard shortcuts</h2><button class=\"btn small\" data-a=\"keys\">Close<kbd>Esc</kbd></button></div>" + "<h3>In town</h3>") + J.s(J.fcall(row, ["1-5", "Switch homes: the Valley, the Army, the Necropolis, the Hero, the Ledger"]))) + J.s(J.fcall(row, ["Shift+1-9", "Switch pages inside a home"]))) + J.s(J.fcall(row, ["Esc", "Back to the gate list, cancel a rename or a confirm"]))) + "<h3>Between rooms</h3>") + J.s(J.fcall(row, ["1-4", "Pick a door"]))) + J.s(J.fcall(row, ["Space", "Raise the best"]))) + "<h3>In battle</h3>") + J.s(J.fcall(row, ["1", "Strike"]))) + J.s(J.fcall(row, ["2", "Soul Siphon"]))) + J.s(J.fcall(row, ["3", "Bone Ward"]))) + J.s(J.fcall(row, ["4-9", "Your skills"]))) + J.s(J.fcall(row, ["R", "Ultimate"]))) + J.s(J.fcall(row, ["[ ]", "Change target"]))) + J.mc_join(J.mc_map(J.mc_filter(J.call_static("Object", "keys", [L_GameFaithStory.CMDS]), _f2), _f3), "")) + J.s(J.fcall(row, ["G", "Guard (uses your turn)"]))) + J.mc_join(J.mc_map(L_GameBrew.DRINK_IDS, _f4), "")) + "<h3>After a fall</h3>") + J.s(J.fcall(row, ["R", "Retry the room"]))) + J.s(J.fcall(row, ["?", "Show or hide this list"]))) + "</div></div>")
 
 static func siegeHTML():
 	var di = L_GamePhasesTown.siegeGate()
@@ -1079,9 +1079,9 @@ static func lanternHTML():
 	if (not J.t(L_GameSpirit.SPIRIT_ON) or not J.t(J.g(L_GameData.S, "run"))):
 		return ""
 		pass
-	var n_ = J.length_((J.g(J.g(L_GameData.S, "run"), "lantern") if J.t(J.g(J.g(L_GameData.S, "run"), "lantern")) else []))
+	var n = J.length_((J.g(J.g(L_GameData.S, "run"), "lantern") if J.t(J.g(J.g(L_GameData.S, "run"), "lantern")) else []))
 	var L_ = L_GameSpirit.spellsL()
-	if (((not J.t(n_) and not J.t(J.length_(L_))) and J.lt(J.g(J.g(L_GameData.S, "player"), "lvl"), 5.0)) and not J.t(L_UiPanels.psDoorBtn())):
+	if (((not J.t(n) and not J.t(J.length_(L_))) and J.lt(J.g(J.g(L_GameData.S, "player"), "lvl"), 5.0)) and not J.t(L_UiPanels.psDoorBtn())):
 		return ""
 		pass
 	var why = L_GameSpirit.spellWhy()
@@ -1089,5 +1089,5 @@ static func lanternHTML():
 		var K = L_GameSpirit.spellKit(k)
 		var p = L_GameSpirit.spiritParse(k)
 		return (((((((("<button class=\"btn small spell\" data-a=\"spell\" data-k=\"" + J.s(i)) + "\" title=\"") + J.s(J.g(J.gi(L_GameSpirit.SPELL, K), "d"))) + " Free: no mana, no turn; one a room.\"") + (" disabled" if J.t(why) else "")) + ">") + J.s(J.g(p, "n"))) + "</button>")
-	return ((((((("<div class=\"btns sp-row\"><span class=\"lantern\" title=\"Spirits of failed raises ride here until you are home. A run that falls loses them.\">Lantern " + J.s(n_)) + "/") + J.s(L_GameSpirit.lanternCap())) + "</span>") + J.mc_join(J.mc_map(L_, _f1), "")) + J.s(L_UiPanels.psDoorBtn())) + "</div>")
+	return ((((((("<div class=\"btns sp-row\"><span class=\"lantern\" title=\"Spirits of failed raises ride here until you are home. A run that falls loses them.\">Lantern " + J.s(n)) + "/") + J.s(L_GameSpirit.lanternCap())) + "</span>") + J.mc_join(J.mc_map(L_, _f1), "")) + J.s(L_UiPanels.psDoorBtn())) + "</div>")
 

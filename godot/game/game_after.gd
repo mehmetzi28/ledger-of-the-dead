@@ -121,9 +121,9 @@ static func rivalNext(o = null):
 		_first1 = false
 		if not (J.le(j, J.length_(L_GameRivalTrials.RIVAL_NAMES))):
 			break
-		var n_ = J.gi(L_GameRivalTrials.RIVAL_NAMES, J.mod(J.add(J.add(i, j), J.length_(L_GameRivalTrials.RIVAL_NAMES)), J.length_(L_GameRivalTrials.RIVAL_NAMES)))
-		if ((not J.eq(n_, J.g(o, "name"))) and (not J.eq(n_, ally))):
-			return n_
+		var n = J.gi(L_GameRivalTrials.RIVAL_NAMES, J.mod(J.add(J.add(i, j), J.length_(L_GameRivalTrials.RIVAL_NAMES)), J.length_(L_GameRivalTrials.RIVAL_NAMES)))
+		if ((not J.eq(n, J.g(o, "name"))) and (not J.eq(n, ally))):
+			return n
 			pass
 		pass
 	return ""
@@ -141,12 +141,12 @@ static func rcDawn():
 	if ((J.t(J.fcall(L_GameRivalTrials.rivalOpen, [])) and J.t(J.g(L_GameRivalTrials.rv(), "name"))) and J.t(J.g(L_GameRivalTrials.rv(), "met"))):
 		var _f1 = func(x = null):
 			return (J.eq(J.mod(L_GameRivalTrials.dayHash(J.g(L_GameData.S, "day"), J.g(x, "id"), 705.0), RC_CH), 0.0) if J.t(((not J.t(J.g(x, "rc"))) if J.t(J.g(x, "arch")) else J.g(x, "arch"))) else ((not J.t(J.g(x, "rc"))) if J.t(J.g(x, "arch")) else J.g(x, "arch")))
-		var n_ = J.mc_find(J.g(L_GameData.S, "nem"), _f1)
-		if J.t(n_):
-			J.sk(n_, "rc", 1.0)
+		var n = J.mc_find(J.g(L_GameData.S, "nem"), _f1)
+		if J.t(n):
+			J.sk(n, "rc", 1.0)
 			L_GamePlayer.tally("nemRecruited")
 			L_GameBoard.dawnSys("valley")
-			L_GamePlayer.notify((((J.s(J.g(n_, "name")) + " has gone over to ") + J.s(J.g(L_GameRivalTrials.rv(), "name"))) + ". It will stand among their dead at the next challenge."), "bad")
+			L_GamePlayer.notify((((J.s(J.g(n, "name")) + " has gone over to ") + J.s(J.g(L_GameRivalTrials.rv(), "name"))) + ". It will stand among their dead at the next challenge."), "bad")
 			pass
 		return null
 		pass
@@ -173,8 +173,8 @@ static func rcFollowers(list = null, di = null, riv = null):
 		pass
 	var _f1 = func(x = null):
 		return J.g(x, "rc")
-	for n_ in J.iter(J.mc_filter(J.g(L_GameData.S, "nem"), _f1)):
-		var e = L_GameNemesis.nemFoe(n_, di, J.m_max_v([1.0, (J.n(J.g(riv, "lvl")) - 2.0)]))
+	for n in J.iter(J.mc_filter(J.g(L_GameData.S, "nem"), _f1)):
+		var e = L_GameNemesis.nemFoe(n, di, J.m_max_v([1.0, (J.n(J.g(riv, "lvl")) - 2.0)]))
 		J.sk(e, "follower", true)
 		J.sk(e, "rc", 1.0)
 		J.mc_push(list, e)
@@ -257,13 +257,13 @@ static func afterHome(x = null):
 		pass
 	if J.eq(J.g(t, "k"), "cache"):
 		var g = L_GameRivalTrials.rv()
-		var n_ = J.m_min_v([CACHE_BODIES, J.length_((J.g(g, "stash") if J.t(J.g(g, "stash")) else []))])
-		if not J.t(n_):
+		var n = J.m_min_v([CACHE_BODIES, J.length_((J.g(g, "stash") if J.t(J.g(g, "stash")) else []))])
+		if not J.t(n):
 			return ""
 			pass
 		var _f1 = func(b = null):
 			return J.g(J.g(L_GameRivalArc.bodyMinion(b), "m"), "nick")
-		var back = J.mc_map(J.mc_splice(J.g(g, "stash"), (-J.n(n_)), n_), _f1)
+		var back = J.mc_map(J.mc_splice(J.g(g, "stash"), (-J.n(n)), n), _f1)
 		L_GamePlayer.tally("cacheBodies", J.length_(back))
 		return ((((" From the thieves' cache: " + J.mc_join(back, " and ")) + " come") + ("s" if J.eq(J.length_(back), 1.0) else "")) + " home Reclaimed.")
 		pass

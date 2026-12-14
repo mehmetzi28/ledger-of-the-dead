@@ -48,46 +48,46 @@ static func _top():
 	SIEGE_YARD = 0.05
 	var _f1 = func():
 		return L_GamePhasesTown.townOpen()
-	var _f2 = func(n_ = null):
-		return (("the Reserve gains " + J.s(L_GamePhasesTown.b100((J.n(YARD_XP) * J.n(n_))))) + "% of a level each dawn")
+	var _f2 = func(n = null):
+		return (("the Reserve gains " + J.s(L_GamePhasesTown.b100((J.n(YARD_XP) * J.n(n))))) + "% of a level each dawn")
 	var _f3 = func():
 		return J.ge(clearsN(), 3.0)
-	var _f4 = func(n__1 = null):
-		return ((J.s((J.n(LIB_STUDY) * J.n(n__1))) + "% of kills count twice for study") + (", stat respec" if J.ge(n__1, 2.0) else ""))
+	var _f4 = func(n_1 = null):
+		return ((J.s((J.n(LIB_STUDY) * J.n(n_1))) + "% of kills count twice for study") + (", stat respec" if J.ge(n_1, 2.0) else ""))
 	var _f5 = func():
 		return J.ge(clearsN(), 4.0)
-	var _f6 = func(n__2 = null):
-		return (((("keeps a body " + J.s(embDays(n__2))) + " days, +") + J.s((J.n(EMB_RAISE) * J.n(n__2)))) + "% to raise it")
+	var _f6 = func(n_2 = null):
+		return (((("keeps a body " + J.s(embDays(n_2))) + " days, +") + J.s((J.n(EMB_RAISE) * J.n(n_2)))) + "% to raise it")
 	var _f7 = func():
 		return J.gt(L_GamePlayer.T_("siegeWarned"), 0.0)
-	var _f8 = func(n__3 = null):
-		return (((("sieges warned " + J.s((1.0 + J.m_floor(J.div(J.n(n__3), 2.0))))) + " dawn") + ("s" if J.t(J.m_floor(J.div(J.n(n__3), 2.0))) else "")) + " ahead")
+	var _f8 = func(n_3 = null):
+		return (((("sieges warned " + J.s((1.0 + J.m_floor(J.div(J.n(n_3), 2.0))))) + " dawn") + ("s" if J.t(J.m_floor(J.div(J.n(n_3), 2.0))) else "")) + " ahead")
 	var _f9 = func():
 		return J.ge(L_GamePhasesTown.blRaw("forge"), 2.0)
-	var _f10 = func(n__4 = null):
-		return ((((("potions " + J.s(L_GamePhasesTown.b100((J.n(APO_POT) * J.n(n__4))))) + "% and brewing ") + J.s(L_GamePhasesTown.b100((J.n(APO_BREW) * J.n(n__4))))) + "% cheaper") + (", one more on the belt" if J.ge(n__4, 3.0) else ""))
+	var _f10 = func(n_4 = null):
+		return ((((("potions " + J.s(L_GamePhasesTown.b100((J.n(APO_POT) * J.n(n_4))))) + "% and brewing ") + J.s(L_GamePhasesTown.b100((J.n(APO_BREW) * J.n(n_4))))) + "% cheaper") + (", one more on the belt" if J.ge(n_4, 3.0) else ""))
 	var _f11 = func():
 		return J.gt(L_GamePlayer.T_("raidsSent"), 0.0)
-	var _f12 = func(n__5 = null):
-		return (((("+" + J.s(warSquad(n__5))) + " squad, raids +") + J.s(L_GamePhasesTown.b100((J.n(WAR_ODDS) * J.n(n__5))))) + "%")
+	var _f12 = func(n_5 = null):
+		return (((("+" + J.s(warSquad(n_5))) + " squad, raids +") + J.s(L_GamePhasesTown.b100((J.n(WAR_ODDS) * J.n(n_5))))) + "%")
 	var _f13 = func():
 		return (not not J.t(L_GamePantheon.faithOf()))
-	var _f14 = func(n__6 = null):
-		return (((("devotion " + J.s(L_GamePhasesTown.b100((J.n(TEMPLE_DEV) * J.n(n__6))))) + "% faster") + (((", gifts +" + J.s(L_GamePhasesTown.b100(TEMPLE_BUFF))) + "%") if J.ge(n__6, 3.0) else "")) + (", a weekly omen" if J.ge(n__6, 5.0) else ""))
+	var _f14 = func(n_6 = null):
+		return (((("devotion " + J.s(L_GamePhasesTown.b100((J.n(TEMPLE_DEV) * J.n(n_6))))) + "% faster") + (((", gifts +" + J.s(L_GamePhasesTown.b100(TEMPLE_BUFF))) + "%") if J.ge(n_6, 3.0) else "")) + (", a weekly omen" if J.ge(n_6, 5.0) else ""))
 	J.call_static("Object", "assign", [L_GamePhasesTown.BUILD, {"yard": {"name": "Charnel Yard", "open": _f1, "desc": (((("Each dawn your Reserve minions train: " + J.s(L_GamePhasesTown.b100(YARD_XP))) + "% of a level per Yard level, never past your army's highest level -") + J.s(YARD_GAP)) + "."), "now": _f2}, "library": {"name": "Library", "open": _f3, "desc": (("Every kill has a " + J.s(LIB_STUDY)) + "% chance per level to count twice toward studying and mastering its kind. From level 2 you can buy a stat respec."), "now": _f4}, "embalm": {"name": "Embalmery", "open": _f5, "desc": (((("Keep one untried body from each gate run and raise it in town later, +" + J.s(EMB_RAISE)) + "% raise chance per level. Bodies keep for ") + J.s(EMB_DAYS)) + " days and a day more per level."), "now": _f6}, "bell": {"name": "Bell Tower", "open": _f7, "desc": "The siege warning comes one dawn earlier for every two levels.", "now": _f8}, "apoth": {"name": "Apothecary", "open": _f9, "desc": (((("Potions cost " + J.s(L_GamePhasesTown.b100(APO_POT))) + "% less and brewing ") + J.s(L_GamePhasesTown.b100(APO_BREW))) + "% less gold per level. At level 3 the belt holds one more of each."), "now": _f10}, "war": {"name": "War table", "open": _f11, "desc": (("A Commander leads one more follower at levels 1, 3 and 5, and raids are " + J.s(L_GamePhasesTown.b100(WAR_ODDS))) + "% likelier to win per level."), "now": _f12}, "temple": {"name": "Temple", "open": _f13, "desc": (((("Devotion grows " + J.s(L_GamePhasesTown.b100(TEMPLE_DEV))) + "% faster per level. At level 3 your oath's gifts are ") + J.s(L_GamePhasesTown.b100(TEMPLE_BUFF))) + "% stronger and your god's chapel opens; at level 5 you can call a new omen once a week, today's or, through your god, tomorrow's."), "now": _f14}}])
 	SPEC = {"crypt": {"3": [["Ossuary Halls", "The Reserve holds 4 more."], ["War Crypt", "Your minions have +5% max HP."]], "5": [["Catacombs", "The Charnel Yard trains twice as fast."], ["Throne Crypt", "+1 army slot, and the slot cap rises by one."]]}, "forge": {"3": [["Smithy", "Trophy forging makes a masterwork 10% more often, and the Tower forge an extra line."], ["Bonewright", "Tempering costs 25% less gold."]], "5": [["Great Forge", "Heart-forging costs 25% less gold and bone dust."], ["Tempering Pit", "Each temper moves a line twice as far toward its best."]]}, "ossuary": {"3": [["Charnel Rites", "Elites raise 10% more easily."], ["Soul Well", "Each gate run starts with a Soul."]], "5": [["Grave Lord's Seat", "Bosses raise 10% more easily."], ["Deep Ossuary", "+5% chance on every raise."]]}, "altar": {"3": [["Blood Altar", "Your skills cost 5% less mana."], ["Bone Altar", "The Bone Altar costs 25% less."]], "5": [["Black Altar", "+10% max mana."], ["Grave Altar", "A Soul each time a boss falls."]]}, "yard": {"3": [["Drill Yard", "The Yard trains 50% faster."], ["Bone Pits", "The Yard trains up to your army's highest level."]], "5": [["Yard of Heroes", "The Yard also trains the three weakest minions of your army."], ["Grave Market", "Sell a Reserve minion for gold."]]}, "library": {"3": [["Reading Room", "+1 stat point."], ["Archive", "Study counts twice 50% more often."]], "5": [["Forbidden Stacks", "+1 skill point."], ["Grand Archive", "Kinds you have Ledgered take 5% more damage from your side."]]}, "embalm": {"3": [["Preservers", "Bodies keep three days longer."], ["Body Thieves", "Keep one more body from each run."]], "5": [["Grand Embalmery", "Kept bodies raise 15% more easily."], ["Grave Garden", "A kept body rises three levels higher, never past your level + 2."]]}, "bell": {"3": [["Watchtower", "Attackers strike 5% softer."], ["Belfry", "Sieges pay 20% more."]], "5": [["Toll of the Dead", "A siege won pays twice the bone dust and calms the town twice as much."], ["Iron Bells", "The Inquisitor Captain has 15% less HP."]]}, "apoth": {"3": [["Distillery", "Each brew makes two."], ["Censer House", "Incense gives twice the raise chance."]], "5": [["Alchemist", "Your first brew each day costs no gold."], ["Plague Kitchen", "A Healing Draught also mends your minions for 15%."]]}, "war": {"3": [["Map Table", "Won raids bring back 25% more gold."], ["Quartermaster", "War banners cost no gold to brew."]], "5": [["Generals' Hall", "Raids are another 5% likelier to win."], ["Spy Network", "The rival comes to steal half as often."]]}}
-	var _f15 = func(n__7 = null):
-		return (("Reserve minions on the wall have +" + J.s(L_GamePhasesTown.b100((J.n(SIEGE_YARD) * J.n(n__7))))) + "% max HP")
-	var _f16 = func(n__8 = null):
-		return (("the Inquisitor Captain has " + J.s(L_GamePhasesTown.b100((J.n(SIEGE_LIB) * J.n(n__8))))) + "% less HP")
+	var _f15 = func(n_7 = null):
+		return (("Reserve minions on the wall have +" + J.s(L_GamePhasesTown.b100((J.n(SIEGE_YARD) * J.n(n_7))))) + "% max HP")
+	var _f16 = func(n_8 = null):
+		return (("the Inquisitor Captain has " + J.s(L_GamePhasesTown.b100((J.n(SIEGE_LIB) * J.n(n_8))))) + "% less HP")
 	var _f17 = func():
 		return "one fallen attacker is kept as a body when the siege is won"
-	var _f18 = func(n__9 = null):
-		return (("attackers have " + J.s(L_GamePhasesTown.b100((J.n(SIEGE_BELL) * J.n(n__9))))) + "% less HP")
-	var _f19 = func(n__10 = null):
-		return (("waves 2 and 3 mend you for " + J.s(L_GamePhasesTown.b100((J.n(SIEGE_APO) * J.n(n__10))))) + "% of max HP")
-	var _f20 = func(n__11 = null):
-		return (("sieges pay " + J.s(L_GamePhasesTown.b100((J.n(SIEGE_WAR) * J.n(n__11))))) + "% more gold")
+	var _f18 = func(n_9 = null):
+		return (("attackers have " + J.s(L_GamePhasesTown.b100((J.n(SIEGE_BELL) * J.n(n_9))))) + "% less HP")
+	var _f19 = func(n_10 = null):
+		return (("waves 2 and 3 mend you for " + J.s(L_GamePhasesTown.b100((J.n(SIEGE_APO) * J.n(n_10))))) + "% of max HP")
+	var _f20 = func(n_11 = null):
+		return (("sieges pay " + J.s(L_GamePhasesTown.b100((J.n(SIEGE_WAR) * J.n(n_11))))) + "% more gold")
 	J.call_static("Object", "assign", [L_GamePhasesTown.SIEGE_PERK, {"yard": {"t": _f15, "d": (("Reserve minions on the wall have +" + J.s(L_GamePhasesTown.b100(SIEGE_YARD))) + "% max HP per level.")}, "library": {"t": _f16, "d": (("The Inquisitor Captain has " + J.s(L_GamePhasesTown.b100(SIEGE_LIB))) + "% less HP per level.")}, "embalm": {"t": _f17, "d": "When a siege is won, one fallen attacker is kept in the Embalmery, if there is room."}, "bell": {"t": _f18, "d": (("Attackers have " + J.s(L_GamePhasesTown.b100(SIEGE_BELL))) + "% less HP per level.")}, "apoth": {"t": _f19, "d": (("Waves 2 and 3 mend you for " + J.s(L_GamePhasesTown.b100(SIEGE_APO))) + "% of your max HP per level.")}, "war": {"t": _f20, "d": (("Sieges pay " + J.s(L_GamePhasesTown.b100(SIEGE_WAR))) + "% more gold per level.")}}])
 	EMB_RAISING = false
 
@@ -104,11 +104,11 @@ static func bOpen(k = null):
 		_t2 = (_t3 if J.t(_t3) else J.mcall(J.gi(L_GamePhasesTown.BUILD, k), "open", []))
 	return _t2
 
-static func embDays(n_ = null):
-	return (1000000.0 if J.t(L_GamePantheon.iceHouse()) else J.add(J.add(J.add(J.add(J.add(EMB_DAYS, L_GameResearch.rsEmb()), n_), (3.0 if J.t(hasSpec("embalm", 3.0, "a")) else 0.0)), L_GameVillages.vilEmbDays()), L_GameWx.wxEmb()))
+static func embDays(n = null):
+	return (1000000.0 if J.t(L_GamePantheon.iceHouse()) else J.add(J.add(J.add(J.add(J.add(EMB_DAYS, L_GameResearch.rsEmb()), n), (3.0 if J.t(hasSpec("embalm", 3.0, "a")) else 0.0)), L_GameVillages.vilEmbDays()), L_GameWx.wxEmb()))
 
-static func warSquad(n_ = null):
-	return (((1.0 if J.ge(n_, 1.0) else 0.0) + (1.0 if J.ge(n_, 3.0) else 0.0)) + (1.0 if J.ge(n_, 5.0) else 0.0))
+static func warSquad(n = null):
+	return (((1.0 if J.ge(n, 1.0) else 0.0) + (1.0 if J.ge(n, 3.0) else 0.0)) + (1.0 if J.ge(n, 5.0) else 0.0))
 
 static func buildReady(k = null):
 	var _t1 = J.lt(L_GamePhasesTown.blRaw(k), B4_LOCK)
@@ -167,22 +167,22 @@ static func hfTownK():
 	return (0.75 if J.t(hasSpec("forge", 5.0, "a")) else 1.0)
 
 static func townRaise(c = null):
-	var n_ = 0.0
+	var n = 0.0
 	if (J.t(J.g(c, "elite")) and J.t(hasSpec("ossuary", 3.0, "a"))):
-		n_ = J.add(n_, 10.0)
+		n = J.add(n, 10.0)
 		pass
 	if (J.t(J.g(c, "boss")) and J.t(hasSpec("ossuary", 5.0, "a"))):
-		n_ = J.add(n_, 10.0)
+		n = J.add(n, 10.0)
 		pass
 	if J.t(hasSpec("ossuary", 5.0, "b")):
-		n_ = J.add(n_, 5.0)
+		n = J.add(n, 5.0)
 		pass
-	n_ = J.add(n_, L_GameDread.cleanRaise())
+	n = J.add(n, L_GameDread.cleanRaise())
 	if J.t(EMB_RAISING):
-		n_ = J.add(n_, ((J.n(EMB_RAISE) * J.n(L_GamePhasesTown.bl("embalm"))) + (15.0 if J.t(hasSpec("embalm", 5.0, "a")) else 0.0)))
+		n = J.add(n, ((J.n(EMB_RAISE) * J.n(L_GamePhasesTown.bl("embalm"))) + (15.0 if J.t(hasSpec("embalm", 5.0, "a")) else 0.0)))
 		pass
-	n_ = J.add(n_, L_GameGarden.GARDEN_RAISING)
-	return n_
+	n = J.add(n, L_GameGarden.GARDEN_RAISING)
+	return n
 
 static func skillK():
 	return (0.95 if J.t(hasSpec("altar", 3.0, "a")) else 1.0)
@@ -306,8 +306,8 @@ static func townSiegeWon(r = null):
 		pass
 
 static func yardDawn():
-	var n_ = L_GamePhasesTown.bl("yard")
-	if not J.t(n_):
+	var n = L_GamePhasesTown.bl("yard")
+	if not J.t(n):
 		return 0.0
 		pass
 	var _f1 = func(m = null):
@@ -316,7 +316,7 @@ static func yardDawn():
 	if not J.t(top):
 		return 0.0
 		pass
-	var k = (((J.n(YARD_XP) * J.n(n_)) * (1.5 if J.t(hasSpec("yard", 3.0, "a")) else 1.0)) * (2.0 if J.t(hasSpec("crypt", 5.0, "a")) else 1.0))
+	var k = (((J.n(YARD_XP) * J.n(n)) * (1.5 if J.t(hasSpec("yard", 3.0, "a")) else 1.0)) * (2.0 if J.t(hasSpec("crypt", 5.0, "a")) else 1.0))
 	var cap = (J.n(top) - J.n((0.0 if J.t(hasSpec("yard", 3.0, "b")) else YARD_GAP)))
 	var pupils = J.mc_slice((J.g(L_GameData.S, "reserve") if J.t(J.g(L_GameData.S, "reserve")) else []))
 	if J.t(hasSpec("yard", 5.0, "a")):
@@ -457,9 +457,9 @@ static func embDawn():
 	if (not J.t(J.g(L_GameData.S, "embalm")) or not J.t(J.length_(J.g(L_GameData.S, "embalm")))):
 		return null
 		pass
-	var n_ = J.m_max_v([1.0, L_GamePhasesTown.bl("embalm")])
+	var n = J.m_max_v([1.0, L_GamePhasesTown.bl("embalm")])
 	var _f1 = func(x = null):
-		return J.lt((J.n(J.g(L_GameData.S, "day")) - J.n(J.g(x, "day"))), embDays(n_))
+		return J.lt((J.n(J.g(L_GameData.S, "day")) - J.n(J.g(x, "day"))), embDays(n))
 	var keep = J.mc_filter(J.g(L_GameData.S, "embalm"), _f1)
 	var lost = (J.length_(J.g(L_GameData.S, "embalm")) - J.length_(keep))
 	J.sk(L_GameData.S, "embalm", keep)

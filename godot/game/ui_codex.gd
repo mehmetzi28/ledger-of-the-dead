@@ -38,8 +38,8 @@ static func cxP(t = null):
 static func cxList(a = null):
 	return (("<div class=\"items\">" + J.mc_join(a, "")) + "</div>")
 
-static func metName(n_ = null):
-	return (not not (J.t(J.g(L_GameData.S, "kills")) and J.gt(J.gi(J.g(L_GameData.S, "kills"), n_), 0.0)))
+static func metName(n = null):
+	return (not not (J.t(J.g(L_GameData.S, "kills")) and J.gt(J.gi(J.g(L_GameData.S, "kills"), n), 0.0)))
 
 static func cxAskHTML():
 	var _f1 = func(_p0 = null, i = null):
@@ -157,8 +157,8 @@ static func codexSection(k = null):
 		return (J.s(cxP((((("What each body rises with at its gate's base foe level, before Will, Grave Pact, gear, traits and evolution. Every level adds " + J.s(J.fcall(pct_, [L_GameData.LV_HP]))) + " HP and ") + J.s(J.fcall(pct_, [L_GameData.LV_ATK]))) + " attack. A raised elite has x1.5 HP and x1.3 attack; a raised boss x3.2 HP and x1.4 attack."))) + J.mc_join(J.mc_map(L_GameData.DUNGEONS, _f16), ""))
 		pass
 	if J.eq(k, "traits"):
-		var _f19 = func(n_ = null, i_3 = null):
-			return cxRow(J.mc_trim(n_), (J.s(L_GameSkillsMarket.fxText(J.gi(L_GameSkillsMarket.STAGE_FX, J.add(i_3, 1.0)))) + " and one more trait."), (("+" + J.s(J.gi(L_GameSkillsMarket.EVOLVE_AT, J.add(i_3, 1.0)))) + " levels"))
+		var _f19 = func(n = null, i_3 = null):
+			return cxRow(J.mc_trim(n), (J.s(L_GameSkillsMarket.fxText(J.gi(L_GameSkillsMarket.STAGE_FX, J.add(i_3, 1.0)))) + " and one more trait."), (("+" + J.s(J.gi(L_GameSkillsMarket.EVOLVE_AT, J.add(i_3, 1.0)))) + " levels"))
 		var _f20 = func(t_4 = null):
 			var _f21 = func(a = null):
 				return J.eq(J.g(J.gi(L_GamePhasesTown.AFFIX, a), "trait"), t_4)
@@ -180,19 +180,19 @@ static func codexSection(k = null):
 		pass
 	if J.eq(k, "bosses"):
 		var _f26 = func(D__1 = null):
-			var n__1 = J.gi(J.g(D__1, "boss"), 0.0)
-			var met_1 = metName(n__1)
-			return cxRow((n__1 if J.t(met_1) else "An unmet boss"), (L_GameBossKits.bossKitTxt(n__1) if J.t(met_1) else "Meet it to learn its moves."), J.g(D__1, "name"))
-		var _f27 = func(n__2 = null, i_4 = null):
-			return cxRow(n__2, (J.s(L_GameBossKits.bossKitTxt(n__2)) + ((((". " + J.s(J.gi(J.gi(L_GameSiege2.SBOSS_PASSIVE, n__2), 0.0))) + ": ") + J.s(J.gi(J.gi(L_GameSiege2.SBOSS_PASSIVE, n__2), 1.0))) if J.t(J.gi(L_GameSiege2.SBOSS_PASSIVE, n__2)) else "")), (("Sieges, tier " + J.s(J.add(i_4, 2.0))) if J.t(i_4) else "Sieges"))
+			var n_1 = J.gi(J.g(D__1, "boss"), 0.0)
+			var met_1 = metName(n_1)
+			return cxRow((n_1 if J.t(met_1) else "An unmet boss"), (L_GameBossKits.bossKitTxt(n_1) if J.t(met_1) else "Meet it to learn its moves."), J.g(D__1, "name"))
+		var _f27 = func(n_2 = null, i_4 = null):
+			return cxRow(n_2, (J.s(L_GameBossKits.bossKitTxt(n_2)) + ((((". " + J.s(J.gi(J.gi(L_GameSiege2.SBOSS_PASSIVE, n_2), 0.0))) + ": ") + J.s(J.gi(J.gi(L_GameSiege2.SBOSS_PASSIVE, n_2), 1.0))) if J.t(J.gi(L_GameSiege2.SBOSS_PASSIVE, n_2)) else "")), (("Sieges, tier " + J.s(J.add(i_4, 2.0))) if J.t(i_4) else "Sieges"))
 		var _f28 = func(id = null):
 			var A_ = J.gi(L_GameGateRules.BOSS_ABIL, id)
-			var _f29 = func(n__3 = null):
-				return J.mc_includes(J.g(J.gi(L_GameBossKits.BOSS_KIT, n__3), "moves"), id)
+			var _f29 = func(n_3 = null):
+				return J.mc_includes(J.g(J.gi(L_GameBossKits.BOSS_KIT, n_3), "moves"), id)
 			var own = J.mc_filter(J.call_static("Object", "keys", [L_GameBossKits.BOSS_KIT]), _f29)
 			var gi = J.mc_indexOf(L_GameGateRules.GATE_ABIL, id)
-			var _f30 = func(n__4 = null):
-				return (n__4 if (J.eq(n__4, L_GamePhasesTown.SIEGE_BOSS) or J.t(metName(n__4))) else "An unmet boss")
+			var _f30 = func(n_4 = null):
+				return (n_4 if (J.eq(n_4, L_GamePhasesTown.SIEGE_BOSS) or J.t(metName(n_4))) else "An unmet boss")
 			var who = ("Wardens and secret masters, second phase" if J.eq(id, "sunder") else ("The Pale Sovereign, second phase" if J.eq(id, "mirror") else ("A Tower warden" if J.mc_includes(L_GameBossKits.WARDEN_SIG, id) else ("Abaddon, King of Hell" if J.eq(id, "otherhalf") else (J.mc_join(J.mc_map(own, _f30), ", ") if J.t(J.length_(own)) else ("The rival" if J.mc_includes(J.call_static("Object", "values", [L_GameBossKits.RIVAL_MOVE]), id) else (J.g(J.gi(L_GameData.DUNGEONS, gi), "name") if J.ge(gi, 0.0) else "")))))))
 			return cxRow(J.g(A_, "name"), (((J.s(J.g(A_, "desc")) + " Every ") + J.s(J.g(A_, "every"))) + " turns."), (("Telegraphed &middot; " if J.t(J.g(A_, "warn")) else "") + J.s(who)))
 		var _f31 = func(t_5 = null):
@@ -217,8 +217,8 @@ static func codexSection(k = null):
 		pass
 	if J.eq(k, "kits"):
 		var _f38 = func(K_1 = null):
-			var _f39 = func(n__5 = null):
-				return (metName(n__5) if J.t(J.eq(J.gi(L_GameKits.KIT_OF, n__5), K_1)) else J.eq(J.gi(L_GameKits.KIT_OF, n__5), K_1))
+			var _f39 = func(n_5 = null):
+				return (metName(n_5) if J.t(J.eq(J.gi(L_GameKits.KIT_OF, n_5), K_1)) else J.eq(J.gi(L_GameKits.KIT_OF, n_5), K_1))
 			return J.mc_filter(J.call_static("Object", "keys", [L_GameKits.KIT_OF]), _f39)
 		var who_1 = _f38
 		var _f40 = func(K_2 = null):
@@ -235,8 +235,8 @@ static func codexSection(k = null):
 		return (((((((((((((((((((((((((J.s(cxP("Every kind of foe has a kit: one rule of its own. Bosses, the rival and secret masters have none. A foe card shows \"Kit ?\" until you have studied its kind; then it names the kit and its rule. Known kinds also show what the kit does this turn, and Ledgered kinds the answer.")) + "<p class=\"group-h\">The sixteen kits</p>") + J.s(cxList(J.mc_map(L_GameKits.KIT_IDS, _f40)))) + "<p class=\"group-h\">The Undone</p>") + J.s(cxP((((("A foe killed by damage of a type it was weak to leaves an Undone body (+" + J.s(J.g(J.g(L_GameGateRules.CORPSE_CONDS, "undone"), "raise"))) + "% to raise). The minion keeps an echo of its kind's kit at 60% strength; a charm carries it at ") + J.s(J.m_round((J.n(L_GameArmy.CHARM_K) * 100.0)))) + "% of that (see Charms).")))) + J.s(cxList(J.mc_map(J.call_static("Object", "keys", [L_GameKits.ECHO]), _f41)))) + J.s(spiritCxHTML())) + "<p class=\"group-h\">Charms</p>") + J.s(cxP((((((("In town, " + J.s(L_GameArmy.CHARM_TROPHIES)) + " trophies of one kind you know (Known in the bestiary) and ") + J.s(L_GameArmy.CHARM_GOLD)) + " gold a gate tier make a charm: it carries that kind's echo on any minion at ") + J.s(J.m_round((J.n(L_GameArmy.CHARM_K) * 100.0)))) + "% of an Undone body's, one charm each. Charms move freely in town and come back to the pouch when a minion leaves or shatters; fusion keeps the stronger one. A charm of a Ledgered kind is half again as strong.")))) + J.s(consCxHTML())) + J.s(linesCxHTML())) + J.s(gardenCxHTML())) + J.s(apprCxHTML())) + "<p class=\"group-h\">Gear-bearer powers</p>") + J.s(cxP((((("A unique worn by a gear-bearer gives it its own version of the unique's power, at about " + J.s(J.m_round((J.n(L_GameArmy.MF_K) * 100.0)))) + "%. Powers that mean nothing on a minion give +") + J.s(J.m_round((J.n(L_GameArmy.MF_STAT) * 100.0)))) + "% HP and attack instead.")))) + J.s(cxList(J.mc_map(J.call_static("Object", "keys", [L_GameArmy.MINION_FLAG]), _f42)))) + "<p class=\"group-h\">Elder actives</p>") + J.s(cxP("From Elder each minion has an active for its role, used from the battle bar as an order: it costs your action, once a room (twice from Eternal; Ancient makes it half again as strong)."))) + J.s(cxList(J.mc_map(J.call_static("Object", "keys", [L_GameArmy.ACTIVES]), _f43)))) + "<p class=\"group-h\">Specializations</p>") + J.s(cxP("At Elder each minion also picks one of two specializations for its role, for good."))) + J.s(cxList(J.mc_map(J.call_static("Object", "keys", [L_GameArmy.SPECS]), _f44)))) + "<p class=\"group-h\">Kills and names</p>") + J.s(cxP((((((("Every minion counts its kills, and the Memorial keeps the count. At " + J.s(L_GameArmy.NAME_AT)) + " kills its name is written into the Ledger: +") + J.s(J.m_round((J.n(L_GameArmy.NAME_K) * 100.0)))) + "% HP and attack for every minion of its role, for good, even after it falls (") + J.s(L_GameArmy.NAME_MAX)) + " names at most).")))) + "<p class=\"group-h\">Sweep</p>") + J.s(cxP((((((("A gate you have cleared on Normal at least " + J.s(L_GameKits.SWEEP_CLEARS)) + " times can be swept from its card on a Normal, uncursed day once you stand ") + J.s(L_GameKits.SWEEP_LV)) + " levels above its advice. A sweep costs one watch and wins every room at once: kill XP at ") + J.s(J.m_round((J.n(L_GameKits.SWEEP_XP) * 100.0)))) + "%, gold, trophies, gear, bestiary kills and quest progress as usual; nothing is raised, and there are no events, doors or records. A secret master or the rival stops the sweep at the boss room, and you fight it."))))
 		pass
 	if J.eq(k, "nemeses"):
-		var _f45 = func(n__6 = null):
-			return cxRow(J.g(n__6, "name"), (((((J.s(L_GameNemesis.nemTitle(n__6)) + ". ") + J.s((("On the road at " + J.s(L_GameMap.nodeName(L_GameSpokes.nemNode(n__6)))) if J.t(L_GameSpokes.nemOut(n__6)) else J.g(J.gi(L_GameData.DUNGEONS, J.g(n__6, "g")), "name")))) + ", Lv +") + J.s(L_GameNemesis.nemUp(n__6))) + "."), ("Arch-nemesis" if J.t(J.g(n__6, "arch")) else ""))
+		var _f45 = func(n_6 = null):
+			return cxRow(J.g(n_6, "name"), (((((J.s(L_GameNemesis.nemTitle(n_6)) + ". ") + J.s((("On the road at " + J.s(L_GameMap.nodeName(L_GameSpokes.nemNode(n_6)))) if J.t(L_GameSpokes.nemOut(n_6)) else J.g(J.gi(L_GameData.DUNGEONS, J.g(n_6, "g")), "name")))) + ", Lv +") + J.s(L_GameNemesis.nemUp(n_6))) + "."), ("Arch-nemesis" if J.t(J.g(n_6, "arch")) else ""))
 		return (J.s(J.add(J.add(cxP((((("A foe that downs one of your Greater or older minions and is still standing when the room ends (you fell or fled) may live on as a nemesis: " + J.s(J.m_round((J.n(L_GameNemesis.NEM_CH) * 100.0)))) + "%, and ") + J.s(J.m_round((J.n(L_GameNemesis.NEM_STAGE) * 100.0)))) + "% more for each stage of its victim past Greater. The Ledger gives it a name and the name of its first victim.")), cxList([cxRow("What it carries", (("One level above its room for every minion it has downed and every week it lives. The best trait of its victims (the victim keeps it). A second kit from its gate once it has downed " + J.s(L_GameNemesis.NEM_KIT2)) + ".")), cxRow("Where it waits", (("In its own gate, behind a sigil-marked door that shows up once a run. The door is always read, whatever you know of the gate. At most " + J.s(L_GameNemesis.NEM_MAX)) + " nemeses live at once; a new one pushes out the weakest.")), cxRow("Arch-nemesis", (((("Once it has downed " + J.s(L_GameNemesis.NEM_ARCH)) + " of yours. At half HP it eats the trait it stole and heals ") + J.s(J.m_round((J.n(L_GameNemesis.NEM_ARCH_HEAL) * 100.0)))) + "%, once.")), cxRow("Avenged", (((("Killing it pays " + J.s(L_GameNemesis.NEM_TRO)) + " more trophies and one roll on its gate boss's table. Its body rises Avenged: +") + J.s(L_GameNemesis.NEM_RAISE)) + "% to raise, and it brings the stolen trait home. Its victims' headstones in the Memorial say when, and where."))])), L_UiMap.spkTouches("nemeses"))) + (("<p class=\"group-h\">Alive now</p>" + J.s(cxList(J.mc_map(J.g(L_GameData.S, "nem"), _f45)))) if J.t(J.length_((J.g(L_GameData.S, "nem") if J.t(J.g(L_GameData.S, "nem")) else []))) else ""))
 		pass
 	if J.eq(k, "types"):
@@ -285,8 +285,8 @@ static func codexSection(k = null):
 		pass
 	if J.eq(k, "orders"):
 		var _f61 = func(r_4 = null):
-			return cxRow(J.g(J.gi(L_Inside.CMDS, r_4), "name"), J.g(J.gi(L_Inside.CMDS, r_4), "desc"), (J.s(J.g(J.gi(L_GameData.ROLES, r_4), "label")) + "s"))
-		return J.add(J.add(cxP("Once per room, each kind of minion in your army can be given one order. Orders are free and do not use your turn."), cxP("Every foe card shows what that foe will do on its turn: whom it attacks, whom it mends, or the move a boss is about to use. It does exactly that, unless its target falls first, Taunt pulls it onto a vanguard, or you freeze it, which costs it the action.")), cxList(J.mc_concat(J.mc_map(J.call_static("Object", "keys", [L_Inside.CMDS]), _f61), [cxRow(J.g(L_GameFaithStory.GUARD, "name"), (J.s(J.g(L_GameFaithStory.GUARD, "desc")) + " Unlike Taunt, it covers boss moves, but only the one blow, and the vanguard must stand in the front row."), "Vanguards")])))
+			return cxRow(J.g(J.gi(L_GameFaithStory.CMDS, r_4), "name"), J.g(J.gi(L_GameFaithStory.CMDS, r_4), "desc"), (J.s(J.g(J.gi(L_GameData.ROLES, r_4), "label")) + "s"))
+		return J.add(J.add(cxP("Once per room, each kind of minion in your army can be given one order. Orders are free and do not use your turn."), cxP("Every foe card shows what that foe will do on its turn: whom it attacks, whom it mends, or the move a boss is about to use. It does exactly that, unless its target falls first, Taunt pulls it onto a vanguard, or you freeze it, which costs it the action.")), cxList(J.mc_concat(J.mc_map(J.call_static("Object", "keys", [L_GameFaithStory.CMDS]), _f61), [cxRow(J.g(L_GameFaithStory.GUARD, "name"), (J.s(J.g(L_GameFaithStory.GUARD, "desc")) + " Unlike Taunt, it covers boss moves, but only the one blow, and the vanguard must stand in the front row."), "Vanguards")])))
 		pass
 	if J.eq(k, "gates"):
 		var _f62 = func(h_1 = null):
@@ -305,12 +305,12 @@ static func codexSection(k = null):
 		return J.add(J.add(J.add(J.add(J.add(J.add(J.add(cxP("Six gates of four rooms each, the last holding the boss. Clearing a gate pays bonus XP and, the first time, a page of the story."), cxP((((((("A cleared gate can be entered on a harder difficulty, picked on its card: " + J.mc_join(J.mc_map(J.mc_slice(L_GameGateRules.HEAT, 1.0), _f62), ", ")) + ". Each opens after clearing the one below. On a cursed day the curse feeds on it: a further x") + J.s(L_GameGateRules.DAMNED_FOE)) + " to foes, x") + J.s(L_GameGateRules.DAMNED)) + " to rewards. A Nightmare clear marks the gate's card and earns that gate's Nightmare title."))), cxP("Each harder difficulty also adds a rule and keeps the rules below it. Elites the rules add drop as elites, but carry the gate's unique only at an ordinary foe's odds.")), cxList(J.mc_map(J.mc_slice(L_GameGateRules.HEAT, 1.0), _f63))), cxP("Each gate card shows a star for every difficulty you have cleared it on and your fastest clear. Details opens its boss, how many of its foes you have studied, its gear tiers and its clear bonus.")), cxP((("Each difficulty chip shows the hero level from which most necromancers clear the gate on it (Hard/Brutal/Nightmare: " + J.mc_join(J.mc_map(L_GameData.DUNGEONS, _f64), ", ")) + ")."))), cxP((((((("On Normal, a gate far below you pays less: kill XP, gold and the clear bonus stay full until you stand about " + J.s(J.g(L_GameData.DIFF, "farmFrom"))) + " levels past its recommended level, then fall to ") + J.s(J.fcall(pct_, [J.g(L_GameData.DIFF, "farmMin")]))) + " at about ") + J.s(J.g(L_GameData.DIFF, "farmTo"))) + " levels past; the gate card says when it applies. A first clear, a cursed gate and every harder difficulty pay in full, and gear drops never shrink."))), cxList(J.mc_map(L_GameData.DUNGEONS, _f66)))
 		pass
 	if J.eq(k, "tower"):
-		var _f68 = func(n__7 = null, i_10 = null):
+		var _f68 = func(n_7 = null, i_10 = null):
 			var f_1 = (J.n(J.add(i_10, 1.0)) * 10.0)
 			var seen = J.ge(J.g(J.g(L_GameData.S, "tower"), "best"), (J.n(f_1) - 10.0))
 			var _f69 = func(m_1 = null):
 				return J.g(J.gi(L_GameGateRules.BOSS_ABIL, m_1), "name")
-			return cxRow((n__7 if J.t(seen) else "???"), (((("Floor " + J.s(f_1)) + " &middot; recommended level ") + J.s(L_GameData.recLv(f_1))) + ((" &middot; " + J.mc_join(J.mc_map(L_GameBossKits.wardenKit(f_1), _f69), ", ")) if J.t(seen) else "")), ("Defeated" if J.ge(J.g(J.g(L_GameData.S, "tower"), "best"), f_1) else ""))
+			return cxRow((n_7 if J.t(seen) else "???"), (((("Floor " + J.s(f_1)) + " &middot; recommended level ") + J.s(L_GameData.recLv(f_1))) + ((" &middot; " + J.mc_join(J.mc_map(L_GameBossKits.wardenKit(f_1), _f69), ", ")) if J.t(seen) else "")), ("Defeated" if J.ge(J.g(J.g(L_GameData.S, "tower"), "best"), f_1) else ""))
 		return J.add(cxP((((((((((((("Opens once " + J.s(J.g(L_GamePhasesTown.OPEN_AT, "tower"))) + " gates are cleared, from level ") + J.s(J.g(L_GameData.TW, "unlock"))) + ". One fight per floor and a warden every tenth floor, each carrying a unique: guaranteed the first time, ") + J.s(J.fcall(pct_, [J.g(L_GameData.TW, "repeat")]))) + " after (as gold while you carry one). Floors you clear become checkpoints every ten floors. Past floor 100 the Abyss never ends, and each tenth floor pays gold and a legendary. Tower foes wear ") + J.s(J.fcall(pct_, [J.g(L_GameData.TW, "armor")]))) + " armor. A minion raised in the Tower stands like a ") + J.s(J.g(J.gi(L_GameData.DUNGEONS, 5.0), "name"))) + " minion of its level, ") + J.s(J.m_round((J.n(L_GameData.TW_MINION) * 100.0)))) + "% stronger for each floor it fell on.")), cxList(J.mc_map(L_GameData.TW_BOSS, _f68)))
 		pass
 	if J.eq(k, "gear"):
@@ -328,8 +328,8 @@ static func codexSection(k = null):
 		return (((J.s(J.add(cxP((((((("Each gate boss and Tower warden has its unique. A gate boss leaves one drop for sure and a second " + J.s(J.fcall(pct_, [J.gi(L_GameData.dropChances(true, false), 1.0)]))) + " of the time, and each drop has the chance below to be its unique. Ordinary foes of the gate carry it at ") + J.s((J.n(L_GameData.UQ_MOB) * 100.0))) + "% of the boss's odds, elites at twice that. A Tower warden gives its unique the first time and ") + J.s(J.fcall(pct_, [J.g(L_GameData.TW, "repeat")]))) + " of the time after. A unique you already carry never drops again: you get ordinary gear instead.")), cxList(J.mc_map(L_GameData.DUNGEONS, _f71)))) + "<p class=\"group-h\">Powers</p>") + J.s(cxP("Uniques carry one of these powers. Only worn gear counts."))) + J.s(cxList(J.mc_map(J.call_static("Object", "keys", [L_GameData.FLAGS]), _f72))))
 		pass
 	if J.eq(k, "sets"):
-		var _f73 = func(n__8 = null, i_14 = null):
-			return cxRow(n__8, ((("<b>2 pieces:</b> " + J.s(L_GamePlayer.buffTxt(J.gi(J.gi(L_GameGateRules.SET_BONUS, i_14), 2.0)))) + "<br><b>3 pieces:</b> ") + J.s(L_GamePlayer.buffTxt(J.gi(J.gi(L_GameGateRules.SET_BONUS, i_14), 3.0)))), J.g(J.gi(L_GameData.DUNGEONS, i_14), "name"))
+		var _f73 = func(n_8 = null, i_14 = null):
+			return cxRow(n_8, ((("<b>2 pieces:</b> " + J.s(L_GamePlayer.buffTxt(J.gi(J.gi(L_GameGateRules.SET_BONUS, i_14), 2.0)))) + "<br><b>3 pieces:</b> ") + J.s(L_GamePlayer.buffTxt(J.gi(J.gi(L_GameGateRules.SET_BONUS, i_14), 3.0)))), J.g(J.gi(L_GameData.DUNGEONS, i_14), "name"))
 		var _f74 = func(U = null, i_15 = null):
 			var _f75 = func(id_3 = null):
 				return J.g(J.gi(L_GameData.ITEM, id_3), "name")
@@ -415,8 +415,8 @@ static func codexSection(k = null):
 		return (((((J.s(J.add(cxP((((((("Once the Necropolis is open and your buildings have " + J.s(L_GamePhasesTown.SIEGE_BUILT)) + " levels between them, the living march on the necropolis every ") + J.s(J.gi(L_GamePhasesTown.SIEGE_GAP, 0.0))) + " to ") + J.s(J.gi(L_GamePhasesTown.SIEGE_GAP, 1.0))) + " days. The dawn before, a notice and a banner on the Necropolis warn you. The siege comes when that day ends (your last watch, or Rest until dawn), after tonight's raids have marched, so a Commander sent raiding is not on the walls. It costs no watch and cannot be skipped. Closing the game does not stop it: it starts again from the first wave.")), cxList([cxRow("The fight", (((((((J.s(L_GamePhasesTown.SIEGE_WAVES) + " waves on the normal battle screen, with every skill, order, potion and ultimate. Between waves you heal as between rooms (") + J.s(J.fcall(pct_, [J.g(L_GameData.DIFF, "heal")]))) + " HP, ") + J.s(J.fcall(pct_, [J.g(L_GameData.DIFF, "mana")]))) + " mana, your army ") + J.s(J.fcall(pct_, [J.g(L_GameData.DIFF, "mheal")]))) + "); no doors, no events, no raising until the last wave falls. Downed minions never shatter. Curses, omens and difficulty do not apply.")), cxRow("The living", (((((((((("Militia spearmen (vanguard), crossbowmen (striker), chaplains (mender) and a witch-hunter (an elite reaper). The last wave is led by the " + J.s(L_GamePhasesTown.SIEGE_BOSS)) + ", who speaks a telegraphed ") + J.s(J.g(J.gi(L_GameGateRules.BOSS_ABIL, L_GamePhasesTown.SIEGE_MOVE), "name"))) + ". They stand at your level -") + J.s(L_GamePhasesTown.SIEGE_LV)) + " (the captain +") + J.s(L_GamePhasesTown.SIEGE_BOSS_LV)) + "), as hard as the deepest gate open to you. They drop that gate's gear at ") + J.s(J.fcall(pct_, [L_GamePhasesTown.SIEGE_DROP]))) + " of the usual odds.")), cxRow("Victory", (("Gold worth about " + J.s(L_GamePhasesTown.SIEGE_GOLD)) + " clears of the deepest open gate, bone dust, one piece of that gate's gear with a bonus line, and the raise screen for the last wave's bodies.")), cxRow("Guard and wall", (("On the night, before the first wave, choose one building to guard: a defeat cannot burn it (another burns instead, or you pay the fine if none is left). You can also send up to " + J.s(L_GamePhasesTown.SIEGE_WALL)) + " Reserve minions to the wall: they fight this siege in your front row without taking army places, and go back to the Reserve when it ends. Raiders and minions waiting at the gate cannot go.")), cxRow("Defeat", (((((("Fleeing counts as one. No XP is lost and nothing is deleted. One built building is damaged: its effects, siege perk included, are lost until you repair it on the Necropolis for " + J.s(J.fcall(pct_, [L_GamePhasesTown.SIEGE_REPAIR]))) + " of its current level's gold. Only one can be damaged at a time; a defeat while one is costs ") + J.s(J.fcall(pct_, [L_GamePhasesTown.SIEGE_FINE]))) + " of the gold you carry instead (at most about ") + J.s(L_GamePhasesTown.SIEGE_FINE_MAX)) + " clear's worth)."))]))) + "<p class=\"group-h\">Buildings on the walls</p>") + J.s(cxList(J.mc_map(J.mc_filter(J.call_static("Object", "keys", [L_GamePhasesTown.BUILD]), _f101), _f102)))) + J.s(siegeTiersCx())) + J.s(L_GameFights.fgCxHTML())) + J.s((cxP((((("Sieges fought: " + J.s(L_GamePlayer.T_("sieges"))) + ", held: ") + J.s(L_GamePlayer.T_("siegeWins"))) + ".")) if J.t(L_GamePlayer.T_("sieges")) else "")))
 		pass
 	if J.eq(k, "army"):
-		var _f103 = func(n__9 = null, i_20 = null):
-			return cxRow(J.mc_trim(n__9), (J.s(L_GameSkillsMarket.fxText(J.gi(L_GameSkillsMarket.STAGE_FX, J.add(i_20, 1.0)))) + " and one more trait."), (("+" + J.s(J.gi(L_GameSkillsMarket.EVOLVE_AT, J.add(i_20, 1.0)))) + " levels"))
+		var _f103 = func(n_9 = null, i_20 = null):
+			return cxRow(J.mc_trim(n_9), (J.s(L_GameSkillsMarket.fxText(J.gi(L_GameSkillsMarket.STAGE_FX, J.add(i_20, 1.0)))) + " and one more trait."), (("+" + J.s(J.gi(L_GameSkillsMarket.EVOLVE_AT, J.add(i_20, 1.0)))) + " levels"))
 		var _f104 = func(k_14 = null):
 			return cxRow(J.g(J.gi(L_GameSkillsMarket.MARK, k_14), "name"), (((J.s(J.mcall(J.gi(L_GameSkillsMarket.MARK, k_14), "desc", [J.g(J.gi(L_GameSkillsMarket.MARK, k_14), "v")])) + ". Empowered: ") + J.s(J.mcall(J.gi(L_GameSkillsMarket.MARK, k_14), "desc", [(2.0 * J.n(J.g(J.gi(L_GameSkillsMarket.MARK, k_14), "v")))]))) + "."), J.g(J.gi(L_GameData.ROLES, J.g(J.gi(L_GameSkillsMarket.MARK, k_14), "role")), "label"))
 		return ((((((J.s(J.add(J.add(cxP("The Army page is the command view over your army and the Reserve. Only its buttons change anything; filters and sorting change only what it shows."), cxList([cxRow("Command", "Power (attack x2 plus a quarter of health, added up over the army), damage per turn (the attack of every minion that strikes; menders heal instead), health, and the Reserve's power. Below them, one bar per role shows its share of the army; press one to show only that role."), cxRow("Slots", (("1, plus one per 2.5 Will, one per 4 levels, gear and the Crypt. At most " + J.s(L_GamePlayer.ARMY_CAP)) + ", plus the Crypt's levels. A raider away overnight keeps its place.")), cxRow("Filters and order", "Filter by role or show gear-bearers only, and sort the view by power, level, rank or stage. The view moves no one; the Order links re-order the army itself, and Cards or Compact sets how much each minion shows."), cxRow("Gear-bearers", "Armed foes (marked Armed) can wear a weapon, armor and relic from your bag once raised. On a minion, attack, strength, crit, Siphon and intelligence add to its attack; HP, constitution, ward, mana and will add to its HP."), cxRow("Quick equip", (("In town: the best " + J.s(L_UiScreens.QG_N)) + " pieces in your bag for you, or for any gear-bearer in the army or the Reserve, with what each would change. Give puts it on at once, and what it replaces goes back to your bag.")), cxRow("Raid squads", "Tonight's raid orders and their odds as they stand. The War table sets them.")])), L_GameStory.stCodexHTML())) + "<p class=\"group-h\">Evolution</p>") + J.s(cxP("A minion evolves at set levels above the level it was raised at. Each stage adds its own buff and one more trait, and an elite or boss may become a Commander. The Evolution list shows who is closest to the next stage."))) + J.s(cxList(J.mc_map(J.mc_slice(L_GameSkillsMarket.STAGES, 1.0), _f103)))) + "<p class=\"group-h\">Marks</p>") + J.s(cxP("At Elder a minion chooses one of two marks for its role. At Eternal it either empowers that mark, doubling its numbers, or takes the other at base strength. A choice never interrupts a fight: it waits for you out of battle, in the Marks section of the Army page. Fusion keeps the survivor's marks; the other's are lost."))) + J.s(cxList(J.mc_map(L_GameSkillsMarket.MARK_IDS, _f104))))
@@ -533,8 +533,8 @@ static func codexSection(k = null):
 		var _f120 = func(m_5 = null):
 			var M_1 = J.gi(L_GameCollection.MILESTONES, m_5)
 			var st_1 = L_GameCollection.msSteps(m_5)
-			var _f121 = func(n__10 = null, i_22 = null):
-				return (((("<span>" + J.s(n__10)) + "</span>: <span>") + J.s(J.gi(J.g(M_1, "rew"), i_22))) + "</span>")
+			var _f121 = func(n_10 = null, i_22 = null):
+				return (((("<span>" + J.s(n_10)) + "</span>: <span>") + J.s(J.gi(J.g(M_1, "rew"), i_22))) + "</span>")
 			return cxRow(J.g(M_1, "name"), ((("<span>" + J.s(J.g(M_1, "unit"))) + "</span><br>") + J.mc_join(J.mc_map(st_1, _f121), "<br>")))
 		var _f122 = func(k_16 = null):
 			var _f123 = func(id_7 = null):
@@ -548,24 +548,24 @@ static func codexSection(k = null):
 				return J.eq(J.g(t_14, "grp"), g)
 			return J.length_(J.mc_filter(L_GamePlayer.TITLES, _f125))
 		var by = _f124
-		var _f126 = func(n__11 = null, i_23 = null):
+		var _f126 = func(n_11 = null, i_23 = null):
 			var _f127 = func(t_15 = null):
 				return J.eq(J.g(t_15, "r"), i_23)
-			return ((J.s(J.length_(J.mc_filter(L_GamePlayer.TITLES, _f127))) + " ") + J.mc_toLowerCase(n__11))
+			return ((J.s(J.length_(J.mc_filter(L_GamePlayer.TITLES, _f127))) + " ") + J.mc_toLowerCase(n_11))
 		var rc = J.mc_join(J.mc_map(L_GameData.TIERS, _f126), ", ")
 		var _f128 = func(g_1 = null):
 			return ((J.s(J.fcall(by, [g_1])) + " for ") + J.s((g_1 if J.eq(g_1, "Hell Tower") else J.mc_toLowerCase(g_1))))
-		var _f129 = func(n__12 = null, i_24 = null):
-			return (((J.s(n__12) + " x") + J.s(J.gi(L_GamePlayer.RARITY_MUL, i_24))) if J.gt(J.gi(L_GamePlayer.RARITY_MUL, i_24), 1.0) else "")
+		var _f129 = func(n_12 = null, i_24 = null):
+			return (((J.s(n_12) + " x") + J.s(J.gi(L_GamePlayer.RARITY_MUL, i_24))) if J.gt(J.gi(L_GamePlayer.RARITY_MUL, i_24), 1.0) else "")
 		var _f130 = func():
-			var n__13 = {}
+			var n_13 = {}
 			var _f131 = func(t_16 = null):
 				var _f132 = func(k_17 = null):
-					J.si(n__13, k_17, J.add((J.gi(n__13, k_17) if J.t(J.gi(n__13, k_17)) else 0.0), 1.0))
+					J.si(n_13, k_17, J.add((J.gi(n_13, k_17) if J.t(J.gi(n_13, k_17)) else 0.0), 1.0))
 				return J.mc_forEach(J.call_static("Object", "keys", [(J.g(t_16, "b") if J.t(J.g(t_16, "b")) else {})]), _f132)
 			J.mc_forEach(L_GamePlayer.TITLES, _f131)
 			var _f133 = func(a_4 = null, b_9 = null):
-				return (J.n(J.gi(n__13, b_9)) - J.n(J.gi(n__13, a_4)))
+				return (J.n(J.gi(n_13, b_9)) - J.n(J.gi(n_13, a_4)))
 			var _f134 = func(k_18 = null):
 				var L_ = (J.gi(L_GamePlayer.TBUFF_L, k_18) if J.t(J.gi(L_GamePlayer.TBUFF_L, k_18)) else J.gi(L_GameData.STATL, k_18))
 				var pc__1 = (not not J.t(J.gi(L_GamePlayer.TBUFF_L, k_18)))
@@ -574,8 +574,8 @@ static func codexSection(k = null):
 				var twin = (J.mc_some(J.call_static("Object", "values", [L_GamePlayer.TBUFF_L]), _f135) if J.t((not J.t(pc__1))) else (not J.t(pc__1)))
 				var _f136 = func(x_6 = null):
 					return J.eq(J.gi(x_6, 0.0), J.gi(L_, 0.0))
-				return cxRow((J.s(J.gi(L_, 0.0)) + (" (percent)" if (J.t(pc__1) and J.mc_some(J.call_static("Object", "values", [L_GameData.STATL]), _f136)) else (" (flat)" if J.t(twin) else ""))), ((("Lowers " if J.lt(J.gi(L_, 2.0), 0.0) else "Raises ") + "it by a percent of the total.") if J.t(pc__1) else ("Added like the same stat on gear" + (" (in percentage points)." if J.t(J.gi(L_, 1.0)) else "."))), ((J.s(J.gi(n__13, k_18)) + " title") + ("s" if J.gt(J.gi(n__13, k_18), 1.0) else "")))
-			return J.mc_map(J.mc_sort(J.call_static("Object", "keys", [n__13]), _f133), _f134)
+				return cxRow((J.s(J.gi(L_, 0.0)) + (" (percent)" if (J.t(pc__1) and J.mc_some(J.call_static("Object", "values", [L_GameData.STATL]), _f136)) else (" (flat)" if J.t(twin) else ""))), ((("Lowers " if J.lt(J.gi(L_, 2.0), 0.0) else "Raises ") + "it by a percent of the total.") if J.t(pc__1) else ("Added like the same stat on gear" + (" (in percentage points)." if J.t(J.gi(L_, 1.0)) else "."))), ((J.s(J.gi(n_13, k_18)) + " title") + ("s" if J.gt(J.gi(n_13, k_18), 1.0) else "")))
+			return J.mc_map(J.mc_sort(J.call_static("Object", "keys", [n_13]), _f133), _f134)
 		return ((((((((((J.s(cxP((((("Titles are earned once and kept forever, even through New Game+. Each gives a small bonus, but only the one you wear counts. There are " + J.s(J.length_(L_GamePlayer.TITLES))) + ": ") + J.mc_join(J.mc_map(["Gates", "Hell Tower", "Curses and events", "Deeds"], _f128), ", ")) + "."))) + "<p class=\"group-h\">Rarity</p>") + J.s(cxP((((((("Titles come in the same rarities as gear: " + J.s(rc)) + ". A rarer title gives a bigger bonus (") + J.mc_join(J.mc_filter(J.mc_map(L_GameData.TIERS, _f129), J.builtin("Boolean")), ", ")) + "). ") + J.mc_replace(J.mc_join(J.mc_slice(L_GameData.TIERS, L_GamePlayer.HIDDEN_FROM), ", "), J.re(", ([^,]*)$", ""), " and $1")) + " titles stay hidden as \"???\" until you earn them.")))) + "<p class=\"group-h\">Collection</p>") + J.s(cxP((((("Every " + J.s(L_GamePlayer.TCOL_STEP)) + " titles you have earned add 1% gold from kills, up to +") + J.s(L_GamePlayer.TCOL_MAX)) + "%, whatever you wear. It is not combat power, and it stays through New Game+.")))) + J.s(cxP((J.s(L_GamePlayer.titleColTxt(L_GamePlayer.titlesGot())) + ".")))) + J.s(cxP("The Collection page filters by earned, locked, close to earning and rarity, and titles that count something show how far along you are."))) + J.s(cxP("Many titles count lifetime deeds that survive New Game+: gate clears and fast clears, Tower floors and climbs, Rift dives, fusions and minion levels, runs under each omen, bestiary mastery, the uniques and gold you hold, and the titles you have earned."))) + "<p class=\"group-h\">Kinds of title bonus</p>") + J.s(cxList(J.fcall(_f130, [])))) + "<div class=\"btns\"><button class=\"btn small\" data-a=\"tab\" data-k=\"titles\">Open the Collection page</button></div>")
 		pass
 	return ""
@@ -597,7 +597,7 @@ static func cxPlain(x = null):
 
 static func cxSearchHTML():
 	var q = cxQuery()
-	var n_ = 0.0
+	var n = 0.0
 	var h = ""
 	for _it1 in J.iter(CODEX):
 		var k = J.gi(_it1, 0.0)
@@ -616,12 +616,12 @@ static func cxSearchHTML():
 		if not J.t(J.length_(bits)):
 			continue
 			pass
-		n_ = J.add(n_, J.length_(bits))
+		n = J.add(n, J.length_(bits))
 		var _f4 = func(b_1 = null):
 			return (b_1 if J.mc_startsWith(b_1, "<p") else (("<div class=\"items\">" + J.s(b_1)) + "</div>"))
 		h = (J.s(h) + ((((("<p class=\"group-h\">" + J.s(name)) + " <button class=\"linkbtn\" data-a=\"cx\" data-k=\"") + J.s(k)) + "\">open page</button></p>") + J.mc_join(J.mc_map(bits, _f4), "")))
 		pass
-	return (((("<p class=\"q-note\">" + ((((((J.s(n_) + " match") + ("es" if J.gt(n_, 1.0) else "")) + " for \"") + J.mc_replace(q, J.re("[&<>]", "g"), "")) + "\". <button class=\"linkbtn\" data-a=\"cxclear\">Clear</button>") if J.t(n_) else (("Nothing in the Codex mentions \"" + J.mc_replace(q, J.re("[&<>]", "g"), "")) + "\". <button class=\"linkbtn\" data-a=\"cxclear\">Clear</button>"))) + "</p><div class=\"cx-hits\">") + J.s(h)) + "</div>")
+	return (((("<p class=\"q-note\">" + ((((((J.s(n) + " match") + ("es" if J.gt(n, 1.0) else "")) + " for \"") + J.mc_replace(q, J.re("[&<>]", "g"), "")) + "\". <button class=\"linkbtn\" data-a=\"cxclear\">Clear</button>") if J.t(n) else (("Nothing in the Codex mentions \"" + J.mc_replace(q, J.re("[&<>]", "g"), "")) + "\". <button class=\"linkbtn\" data-a=\"cxclear\">Clear</button>"))) + "</p><div class=\"cx-hits\">") + J.s(h)) + "</div>")
 
 static func cxHash(k = null):
 	var s = J.mc_replace(codexSection(k), J.re("\\d+", "g"), "")
@@ -677,14 +677,14 @@ static func cxMark(root = null):
 		pass
 	var w = J.call_static("document", "createTreeWalker", [box, 4.0])
 	var list = []
-	var n_ = null
+	var n = null
 	while true:
 		var _t4 = J.mcall(w, "nextNode", [])
-		n_ = _t4
+		n = _t4
 		if not (J.t(_t4)):
 			break
-		if J.mc_includes(cxLow(J.g(n_, "nodeValue")), q):
-			J.mc_push(list, n_)
+		if J.mc_includes(cxLow(J.g(n, "nodeValue")), q):
+			J.mc_push(list, n)
 			pass
 		pass
 	for t in J.iter(list):
@@ -804,8 +804,8 @@ static func linesCxHTML():
 	var _f2 = func(a = null, b = null):
 		return (J.n(L_GameLines.lineN(b)) - J.n(L_GameLines.lineN(a)))
 	var own = J.mc_sort(J.mc_filter(J.call_static("Object", "keys", [(J.g(L_GameData.S, "lines") if J.t(J.g(L_GameData.S, "lines")) else {})]), _f1), _f2)
-	var _f3 = func(n_ = null):
-		return (((J.s(n_) + ": +") + J.s(J.m_round((J.n(J.gi(L_GameLines.LINE_K, n_)) * 100.0)))) + "%")
+	var _f3 = func(n = null):
+		return (((J.s(n) + ": +") + J.s(J.m_round((J.n(J.gi(L_GameLines.LINE_K, n)) * 100.0)))) + "%")
 	var _f4 = func(k_1 = null):
 		var _f5 = func(x = null):
 			return ((J.s(J.g(x, "n")) + (((" (" + J.s(J.g(J.gi(L_GameSkillsMarket.TRAITS, J.g(x, "t")), "name"))) + ")") if (J.t(J.g(x, "t")) and J.t(J.gi(L_GameSkillsMarket.TRAITS, J.g(x, "t")))) else "")) + (", retired" if J.t(J.g(x, "dbl")) else ""))

@@ -136,7 +136,7 @@ static func townPlanHTML(sel = null):
 			pass
 		h = (J.s(h) + ((((("<text class=\"tp-n\" y=\"" + J.s((((J.n(s) * 0.4) + 3.0) if J.t(B) else 8.4))) + "\">") + J.s(name)) + (((" <tspan>" + J.s(lv)) + "</tspan>") if J.t(B) else "")) + "</text></g>"))
 		pass
-	var _f2 = func(n_ = null, _p1 = null, c = null, t = null, dx = null):
+	var _f2 = func(n = null, _p1 = null, c = null, t = null, dx = null):
 		var x_1 = J.gi(_p1, 0.0)
 		var y_1 = J.gi(_p1, 1.0)
 		var r = ""
@@ -147,11 +147,11 @@ static func townPlanHTML(sel = null):
 				i = J.n(i) + 1.0
 				pass
 			_first3 = false
-			if not (J.lt(i, J.m_min_v([12.0, n_]))):
+			if not (J.lt(i, J.m_min_v([12.0, n]))):
 				break
 			r = (J.s(r) + (((((("<circle class=\"tp-dot " + J.s(c)) + "\" cx=\"") + J.s(J.add(J.add(x_1, dx), ((J.mod(i, 2.0) * 2.0) * J.m_sign(dx))))) + "\" cy=\"") + J.s(((J.n(y_1) - 5.0) + (J.m_floor(J.div(J.n(i), 2.0)) * 2.0)))) + "\" r=\".7\"/>"))
 			pass
-		return ((((("<g aria-hidden=\"true\"><title>" + J.s(t)) + "</title>") + J.s(r)) + "</g>") if J.t(n_) else "")
+		return ((((("<g aria-hidden=\"true\"><title>" + J.s(t)) + "</title>") + J.s(r)) + "</g>") if J.t(n) else "")
 	var dots = _f2
 	if (J.mc_includes(keys, "library") and J.eq(J.typeof_(L_GameAppr.apprL), "function")):
 		h = J.add(h, J.fcall(dots, [J.length_(L_GameAppr.apprL()), J.g(TOWN_PLAN, "library"), "ap", ((J.s(J.length_(L_GameAppr.apprL())) + " apprentice") + ("s" if (J.length_(L_GameAppr.apprL()) > 1.0) else "")), 9.0]))
@@ -320,10 +320,10 @@ static func apprHTML():
 		var tk = J.mc_concat(J.concat_all([[["rest", "Rest", ""]], J.to_array(J.mc_map(L_GameAppr.apprFarmGates(), _f4)), [["tend", "Tend the garden", L_GameAppr.apprTaskWhy("tend")], ["hold", "Hold the walls", L_GameAppr.apprTaskWhy("hold")], ["climb", "Climb the Tower", L_GameAppr.apprTaskWhy("climb")]]]), _t8)
 		var _f12 = func(_p0 = null):
 			var k = J.gi(_p0, 0.0)
-			var n_ = J.gi(_p0, 1.0)
+			var n = J.gi(_p0, 1.0)
 			var w = J.gi(_p0, 2.0)
 			var on = ((not J.t(t)) if J.eq(k, "rest") else (J.eq((J.s(J.g(t, "k")) + (("|" + J.s(J.g(t, "di"))) if ((J.g(t, "di") != null) and (J.eq(J.g(t, "k"), "farm") or J.eq(J.g(t, "k"), "exp"))) else "")), k) if J.t(t) else t))
-			return ((((((((((("<button class=\"btn small" + (" primary" if J.t(on) else "")) + "\" data-a=\"apset\" data-k=\"") + J.s(i)) + "|") + J.s(k)) + "\"") + (((" disabled title=\"" + J.s(w)) + "\"") if J.t(w) else "")) + ">") + J.s(n_)) + (((" &middot; " + J.s(J.m_round((J.n(L_GameAppr.apprOdds(a, {"k": "farm", "di": J.n(J.gi(J.mc_split(k, "|"), 1.0))})) * 100.0)))) + "%") if J.mc_startsWith(k, "farm") else "")) + "</button>")
+			return ((((((((((("<button class=\"btn small" + (" primary" if J.t(on) else "")) + "\" data-a=\"apset\" data-k=\"") + J.s(i)) + "|") + J.s(k)) + "\"") + (((" disabled title=\"" + J.s(w)) + "\"") if J.t(w) else "")) + ">") + J.s(n)) + (((" &middot; " + J.s(J.m_round((J.n(L_GameAppr.apprOdds(a, {"k": "farm", "di": J.n(J.gi(J.mc_split(k, "|"), 1.0))})) * 100.0)))) + "%") if J.mc_startsWith(k, "farm") else "")) + "</button>")
 		r = (J.s(r) + ((("<div class=\"btns\">" + J.mc_join(J.mc_map(tk, _f12), "")) + ((((((("<button class=\"btn small" + (" primary" if (J.t(t) and J.eq(J.g(t, "k"), "study")) else "")) + "\" data-a=\"apsel\" data-k=\"s") + J.s(i)) + "\"") + ("" if J.t(J.length_(L_GameAppr.apprStudyKinds())) else " disabled")) + ">Study&hellip;</button>") if J.t(L_GamePhasesTown.bl("library")) else "")) + "</div>"))
 		if J.eq(sel, ("s" + J.s(i))):
 			var _f13 = func(x = null, y = null):
@@ -438,8 +438,8 @@ static func spiritsHTML():
 		pass
 	var bc = L_GameSpirit.bossCallable()
 	if J.t(J.length_(bc)):
-		var _f12 = func(n_ = null):
-			return (((((("<button class=\"btn small\" data-a=\"bcall\" data-k=\"" + J.s(n_)) + "\"") + (" disabled" if J.t(L_GameSpirit.bossCallWhy(n_)) else "")) + ">") + J.s(n_)) + "</button>")
+		var _f12 = func(n = null):
+			return (((((("<button class=\"btn small\" data-a=\"bcall\" data-k=\"" + J.s(n)) + "\"") + (" disabled" if J.t(L_GameSpirit.bossCallWhy(n)) else "")) + ">") + J.s(n)) + "</button>")
 		h = (J.s(h) + (((("<p class=\"group-h\">Call a boss back &middot; " + J.s(L_GameSpirit.BOSS_CALL)) + " essence</p><div class=\"chips\">") + J.mc_join(J.mc_map(bc, _f12), "")) + "</div>"))
 		pass
 	var _f13 = func(sl_3 = null):
@@ -489,7 +489,7 @@ static func pitHTML():
 	if (i != null):
 		var C_1 = ([J.g(J.gi(L_GameSpokes.spkPitNems(), J.g(O, "j")), "name"), null, J.g(J.gi(L_GameSpokes.spkPitNems(), J.g(O, "j")), "lvl")] if J.eq(J.g(O, "k"), "nem") else J.gi(L_GamePit.PIT_CHAMPS, i))
 		var F = (L_GameSpokes.spkPitNemFoes(O) if J.eq(J.g(O, "k"), "nem") else L_GamePit.pitChamp(i))
-		var n_ = L_GamePit.pitOppSize(O)
+		var n = L_GamePit.pitOppSize(O)
 		var _f3 = func(u = null):
 			var _f4 = func(m = null):
 				return J.eq(J.g(m, "uid"), u)
@@ -499,13 +499,13 @@ static func pitHTML():
 		var why = L_GamePit.pitWhy(sel)
 		var _f5 = func(f = null):
 			return ((((((((("<div class=\"tt-row\"><div><h4>" + J.s(J.g(f, "kind"))) + (((" <span class=\"u-tag\">" + J.s(J.gi(L_GamePit.PIT_TR, J.g(f, "tr")))) + "</span>") if J.t(J.g(f, "tr")) else "")) + "</h4><div class=\"u-sub\">") + J.s(J.g(J.gi(L_GameData.ROLES, J.g(f, "role")), "label"))) + " &middot; ATK ") + J.s(J.g(f, "atk"))) + " &middot; HP ") + J.s(J.g(f, "maxHp"))) + "</div></div></div>")
-		h = (J.s(h) + (((((((((("<p class=\"group-h\">Next: " + J.s(J.gi(C_1, 0.0))) + " &middot; ") + J.s(n_)) + "v") + J.s(n_)) + " &middot; level ") + J.s(J.gi(C_1, 2.0))) + "</p><div class=\"items\">") + J.mc_join(J.mc_map(F, _f5), "")) + "</div>"))
+		h = (J.s(h) + (((((((((("<p class=\"group-h\">Next: " + J.s(J.gi(C_1, 0.0))) + " &middot; ") + J.s(n)) + "v") + J.s(n)) + " &middot; level ") + J.s(J.gi(C_1, 2.0))) + "</p><div class=\"items\">") + J.mc_join(J.mc_map(F, _f5), "")) + "</div>"))
 		var _f6 = func(a = null, b = null):
 			return (J.n(L_GamePhasesTown.mPower(b)) - J.n(L_GamePhasesTown.mPower(a)))
 		var _f7 = func(m_1 = null):
 			var on = J.mc_includes(sel, J.g(m_1, "uid"))
 			return (((((((((((("<button class=\"btn small" + (" primary" if J.t(on) else "")) + "\" data-a=\"pitpick\" data-k=\"") + J.s(J.g(m_1, "uid"))) + "\" aria-pressed=\"") + J.s(on)) + "\">") + J.s(J.g(m_1, "nick"))) + " &middot; Lv ") + J.s(J.g(m_1, "lvl"))) + " ") + J.s(J.g(J.gi(L_GameData.ROLES, J.g(m_1, "role")), "label"))) + "</button>")
-		h = (J.s(h) + (((((("<p class=\"group-h\">Your fighters &middot; " + J.s(J.length_(sel))) + "/") + J.s(n_)) + "</p><div class=\"chips\">") + J.mc_join(J.mc_map(J.mc_slice(J.mc_sort(L_GamePit.pitPool(), _f6), 0.0, 24.0), _f7), "")) + "</div>"))
+		h = (J.s(h) + (((((("<p class=\"group-h\">Your fighters &middot; " + J.s(J.length_(sel))) + "/") + J.s(n)) + "</p><div class=\"chips\">") + J.mc_join(J.mc_map(J.mc_slice(J.mc_sort(L_GamePit.pitPool(), _f6), 0.0, 24.0), _f7), "")) + "</div>"))
 		var _f8 = func(k = null):
 			return (((((((((("<button class=\"btn small" + (" primary" if J.eq(k, tac) else "")) + "\" data-a=\"pittac\" data-k=\"") + J.s(k)) + "\" aria-pressed=\"") + J.s(J.eq(k, tac))) + "\" title=\"") + J.s(J.g(J.gi(L_GamePit.PIT_TAC, k), "d"))) + "\">") + J.s(J.g(J.gi(L_GamePit.PIT_TAC, k), "name"))) + "</button>")
 		var _f9 = func():
@@ -618,8 +618,8 @@ static func researchHTML():
 	if (not J.t(L_GameResearch.RESEARCH_ON) or not ((J.t(J.g(L_GameData.S, "rp")) or J.t(J.g(L_GameData.S, "research"))) or J.ge(L_GamePhasesTown.bl("library"), 1.0))):
 		return ""
 		pass
-	var n_ = J.length_(J.mc_filter(L_GameResearch.RS_IDS, L_GameResearch.rsHas))
-	var h = ((((((("<section class=\"win rs-w\" aria-labelledby=\"h-rs\"><h2 class=\"win-h\" id=\"h-rs\">Research<span class=\"fold-sum\">" + J.s(J.bor(J.g(L_GameData.S, "rp"), 0.0))) + " points &middot; ") + J.s(n_)) + "/") + J.s(J.length_(L_GameResearch.RS_IDS))) + " nodes</span></h2>") + J.s(L_UiPanels.brief("rs", "Research points come from study at the Library, bestiary pages reaching Ledgered, torn pages, apprentices' study, a boss kind's second phase seen and secret masters slain. Each node ties two systems; a node needs two of the tier below in its branch. Research is knowledge: it stays through New Game+.")))
+	var n = J.length_(J.mc_filter(L_GameResearch.RS_IDS, L_GameResearch.rsHas))
+	var h = ((((((("<section class=\"win rs-w\" aria-labelledby=\"h-rs\"><h2 class=\"win-h\" id=\"h-rs\">Research<span class=\"fold-sum\">" + J.s(J.bor(J.g(L_GameData.S, "rp"), 0.0))) + " points &middot; ") + J.s(n)) + "/") + J.s(J.length_(L_GameResearch.RS_IDS))) + " nodes</span></h2>") + J.s(L_UiPanels.brief("rs", "Research points come from study at the Library, bestiary pages reaching Ledgered, torn pages, apprentices' study, a boss kind's second phase seen and secret masters slain. Each node ties two systems; a node needs two of the tier below in its branch. Research is knowledge: it stays through New Game+.")))
 	if (J.eq(J.g(L_GameData.S, "mode"), "town") and J.ge(L_GamePhasesTown.bl("library"), 1.0)):
 		var w = L_GameResearch.rsStudyWhy()
 		h = (J.s(h) + ((((((("<div class=\"btns\"><button class=\"btn small\" data-a=\"rsstudy\"" + (((" disabled title=\"" + J.s(w)) + "\"") if J.t(w) else "")) + ">Study at the Library (a watch, +") + J.s(L_GameResearch.rsStudyRP())) + " points)</button>") + J.s(L_UiPanels.psLensBtns())) + "</div>") + J.s(L_GameMarks.mkRuneBtn())))
@@ -708,20 +708,20 @@ static func marketHTML():
 				return ((((((((((((("<div class=\"tt-row\"><div><h4>" + J.s(J.g(J.gi(L_GameData.DUNGEONS, i_3), "name"))) + " forge <span class=\"u-tag\">") + J.s(J.m_min_v([pts, 99.0]))) + "/") + J.s(L_GameSkillsMarket.FORGE_N)) + " trophies</span></h4><div class=\"u-sub\">") + J.s(J.gi(L_GameData.TIERS, J.gi(L_GameData.SET_TIER, i_3)))) + " gear &middot; costs ") + J.s(L_UiPanels.gold(L_GameSkillsMarket.forgeGold(i_3)))) + "</div></div>") + "<div class=\"btns\" style=\"margin:0\">") + J.mc_join(J.mc_map(L_GameData.GEAR_SLOTS, _f14), "")) + "</div></div>")
 			h = (J.s(h) + (("<div class=\"items\">" + J.mc_join(J.mc_map(fg, _f12), "")) + "</div>"))
 			pass
-		var n_ = L_GameForge.towerTrophies()
-		var _t15 = (J.ge(J.g(L_GameData.S, "gold"), L_GameForge.TW_FORGE_GOLD) if J.t(J.ge(n_, L_GameForge.TW_FORGE_N)) else J.ge(n_, L_GameForge.TW_FORGE_N))
+		var n = L_GameForge.towerTrophies()
+		var _t15 = (J.ge(J.g(L_GameData.S, "gold"), L_GameForge.TW_FORGE_GOLD) if J.t(J.ge(n, L_GameForge.TW_FORGE_N)) else J.ge(n, L_GameForge.TW_FORGE_N))
 		var ok_1 = ((not J.t(bagFull)) if J.t(_t15) else _t15)
-		if J.t(n_):
+		if J.t(n):
 			var _f16 = func(sl_1 = null):
 				return (((((((("<button class=\"btn small" + (" primary" if J.t(ok_1) else "")) + "\" data-a=\"twforge\" data-k=\"") + J.s(sl_1)) + "\"") + ("" if J.t(ok_1) else " disabled")) + ">") + J.s(J.gi(L_GameData.SLOTS, sl_1))) + "</button>")
-			h = (J.s(h) + (((((((((("<div class=\"items\"><div class=\"tt-row\"><div><h4>Hell Tower forge <span class=\"u-tag\">" + J.s(J.m_min_v([n_, 99.0]))) + "/") + J.s(L_GameForge.TW_FORGE_N)) + " Tower trophies</span></h4><div class=\"u-sub\">Throne of Ash gear, ") + J.s(J.m_round((J.n(L_GameForge.TW_EXTRA) * 100.0)))) + "% with an extra line &middot; costs ") + J.s(L_UiPanels.gold(L_GameForge.TW_FORGE_GOLD))) + "</div></div><div class=\"btns\" style=\"margin:0\">") + J.mc_join(J.mc_map(L_GameData.GEAR_SLOTS, _f16), "")) + "</div></div></div>"))
+			h = (J.s(h) + (((((((((("<div class=\"items\"><div class=\"tt-row\"><div><h4>Hell Tower forge <span class=\"u-tag\">" + J.s(J.m_min_v([n, 99.0]))) + "/") + J.s(L_GameForge.TW_FORGE_N)) + " Tower trophies</span></h4><div class=\"u-sub\">Throne of Ash gear, ") + J.s(J.m_round((J.n(L_GameForge.TW_EXTRA) * 100.0)))) + "% with an extra line &middot; costs ") + J.s(L_UiPanels.gold(L_GameForge.TW_FORGE_GOLD))) + "</div></div><div class=\"btns\" style=\"margin:0\">") + J.mc_join(J.mc_map(L_GameData.GEAR_SLOTS, _f16), "")) + "</div></div></div>"))
 			pass
 		h = (J.s(h) + "<p class=\"q-note\">Hearts, abyssal and Delver pieces are forged at <button class=\"linkbtn\" data-a=\"tab\" data-k=\"hforge\">the Heartforge</button>.</p>")
 		var _f17 = func(a_2 = null, b_1 = null):
 			return J.add(a_2, b_1)
-		var n__1 = J.mc_reduce(J.call_static("Object", "values", [J.g(L_GameData.S, "trophies")]), _f17, 0.0)
+		var n_1 = J.mc_reduce(J.call_static("Object", "values", [J.g(L_GameData.S, "trophies")]), _f17, 0.0)
 		var _f18 = func(k_2 = null):
-			return (((((((("<button class=\"btn small\" data-a=\"brew\" data-k=\"" + J.s(k_2)) + "\"") + (" disabled" if (J.lt(n__1, L_GameSkillsMarket.BREW_N) or J.ge(J.gi(J.g(L_GameData.S, "belt"), k_2), L_GameBrew.beltMax())) else "")) + ">Brew ") + J.s(J.g(J.gi(L_GameSkillsMarket.POTIONS, k_2), "name"))) + " &middot; ") + J.s(L_GameSkillsMarket.BREW_N)) + " trophies</button>")
+			return (((((((("<button class=\"btn small\" data-a=\"brew\" data-k=\"" + J.s(k_2)) + "\"") + (" disabled" if (J.lt(n_1, L_GameSkillsMarket.BREW_N) or J.ge(J.gi(J.g(L_GameData.S, "belt"), k_2), L_GameBrew.beltMax())) else "")) + ">Brew ") + J.s(J.g(J.gi(L_GameSkillsMarket.POTIONS, k_2), "name"))) + " &middot; ") + J.s(L_GameSkillsMarket.BREW_N)) + " trophies</button>")
 		h = (J.s(h) + (("<div class=\"btns\">" + J.mc_join(J.mc_map(J.call_static("Object", "keys", [L_GameSkillsMarket.POTIONS]), _f18), "")) + "</div>"))
 		pass
 	if J.eq(sec, "spirits"):
@@ -743,8 +743,8 @@ static func marketHTML():
 		if J.t(J.length_(tk)):
 			var _f20 = func(k_3 = null):
 				var t = J.gi(L_GameSkillsMarket.TROPHY, k_3)
-				var n__2 = J.gi(J.g(L_GameData.S, "trophies"), k_3)
-				return ((((((((((((("<div class=\"tt-row trow\">" + J.s(L_UiIcons.ico(J.g(t, "ico"), J.g(t, "rankI"), {"boss": J.mc_startsWith(k_3, "b:")}))) + "<div><h4>") + J.s(J.g(t, "name"))) + " <span class=\"u-tag\">&times;") + J.s(n__2)) + "</span></h4><div class=\"u-sub\">") + J.s(L_UiPanels.gold(J.g(t, "value")))) + " each</div></div>") + "<div class=\"btns\" style=\"margin:0\"><button class=\"btn small\" data-a=\"selltro\" data-k=\"") + J.s(k_3)) + "\">Sell 1</button>") + ((((("<button class=\"btn small primary\" data-a=\"selltroall\" data-k=\"" + J.s(k_3)) + "\">Sell all &middot; ") + J.s(L_UiPanels.gold((J.n(n__2) * J.n(J.g(t, "value")))))) + "</button>") if J.gt(n__2, 1.0) else "")) + "</div></div>")
+				var n_2 = J.gi(J.g(L_GameData.S, "trophies"), k_3)
+				return ((((((((((((("<div class=\"tt-row trow\">" + J.s(L_UiIcons.ico(J.g(t, "ico"), J.g(t, "rankI"), {"boss": J.mc_startsWith(k_3, "b:")}))) + "<div><h4>") + J.s(J.g(t, "name"))) + " <span class=\"u-tag\">&times;") + J.s(n_2)) + "</span></h4><div class=\"u-sub\">") + J.s(L_UiPanels.gold(J.g(t, "value")))) + " each</div></div>") + "<div class=\"btns\" style=\"margin:0\"><button class=\"btn small\" data-a=\"selltro\" data-k=\"") + J.s(k_3)) + "\">Sell 1</button>") + ((((("<button class=\"btn small primary\" data-a=\"selltroall\" data-k=\"" + J.s(k_3)) + "\">Sell all &middot; ") + J.s(L_UiPanels.gold((J.n(n_2) * J.n(J.g(t, "value")))))) + "</button>") if J.gt(n_2, 1.0) else "")) + "</div></div>")
 			h = (J.s(h) + ((((("<div class=\"items\">" + J.mc_join(J.mc_map(tk, _f20), "")) + "</div>") + "<div class=\"btns\"><button class=\"btn primary\" data-a=\"sellalltro\">Sell every trophy &middot; ") + J.s(L_UiPanels.gold(tTotal))) + "</button></div>"))
 			pass
 		else:
@@ -867,15 +867,15 @@ static func apprBoardLine():
 	if ((not J.t(L_GameAppr.APPR_ON) or not J.t(L_GameAppr.apprOpen())) or not J.t(J.length_(L_GameAppr.apprL()))):
 		return ""
 		pass
-	var n_ = {}
+	var n = {}
 	var _f1 = func(a = null):
 		var k = (J.g(J.g(a, "task"), "k") if J.t(J.g(a, "task")) else "rest")
-		J.si(n_, k, J.add((J.gi(n_, k) if J.t(J.gi(n_, k)) else 0.0), 1.0))
+		J.si(n, k, J.add((J.gi(n, k) if J.t(J.gi(n, k)) else 0.0), 1.0))
 	J.mc_forEach(L_GameAppr.apprL(), _f1)
 	var W = {"farm": "farming", "study": "studying", "tend": "tending the garden", "hold": "on the walls", "climb": "climbing", "bounty": "on a bounty", "crypt": "holding the crypt", "pit": "training in the Pit", "exp": "on an expedition", "rest": "resting"}
 	var _f2 = func(k_1 = null):
-		return ((J.s(J.gi(n_, k_1)) + " ") + J.s((J.gi(W, k_1) if J.t(J.gi(W, k_1)) else "busy")))
-	return (("<p class=\"q-note bd-appr\">Apprentices: " + J.mc_join(J.mc_map(J.call_static("Object", "keys", [n_]), _f2), ", ")) + " (set at the Library). <button class=\"linkbtn\" data-a=\"tab\" data-k=\"library\">Library</button></p>")
+		return ((J.s(J.gi(n, k_1)) + " ") + J.s((J.gi(W, k_1) if J.t(J.gi(W, k_1)) else "busy")))
+	return (("<p class=\"q-note bd-appr\">Apprentices: " + J.mc_join(J.mc_map(J.call_static("Object", "keys", [n]), _f2), ", ")) + " (set at the Library). <button class=\"linkbtn\" data-a=\"tab\" data-k=\"library\">Library</button></p>")
 
 static func weekStripHTML():
 	if (not J.t(L_GameData.S) or J.lt(J.g(L_GameData.S, "day"), L_GameBoard.DAWN_FROM)):
@@ -1039,9 +1039,9 @@ static func siegePlanHTML():
 		return (((((((("<button class=\"btn small" + (" primary" if J.eq(rd, k_1) else "")) + "\" data-a=\"sroad\" data-k=\"") + J.s(k_1)) + "\" aria-pressed=\"") + J.s(J.eq(rd, k_1))) + "\">") + J.s(J.g(J.gi(L_GameSiege2.ROADS, k_1), "name"))) + "</button>")
 	var chip = _f2
 	var _f3 = func(w = null):
-		var _f4 = func(n_ = null):
-			var k_2 = J.gi(L_GameKits.KIT_OF, n_)
-			return ((((J.s(n_) + " (") + J.s(J.g(J.gi(L_GameKits.KITS, k_2), "name"))) + ")") if J.t(k_2) else n_)
+		var _f4 = func(n = null):
+			var k_2 = J.gi(L_GameKits.KIT_OF, n)
+			return ((((J.s(n) + " (") + J.s(J.g(J.gi(L_GameKits.KITS, k_2), "name"))) + ")") if J.t(k_2) else n)
 		return (("<li>" + J.mc_join(J.mc_map(J.concat_all([J.to_array(J.new_obj("Set", [J.mc_map(w, nm)]))]), _f4), ", ")) + "</li>")
 	return (((((("<div class=\"siege-plan\"><p class=\"group-h\">" + ("The Purge" if J.t(L_GameSiege2.purgeDue()) else ((("Tier " + J.s(t)) + ": ") + J.s(J.g(J.gi(L_GameSiege2.STIERS, (J.n(t) - 1.0)), "name"))))) + "</p><ol class=\"siege-waves\">") + J.mc_join(J.mc_map(W, _f3), "")) + "</ol>") + ((("<p class=\"u-sub bad\">" + J.s(J.g(J.g(L_GameSiege2.ROADS, "all"), "desc"))) + "</p>") if J.eq(rd, "all") else (((("<p class=\"u-sub\">" + J.s(J.g(J.gi(L_GameSiege2.ROADS, rd), "desc"))) + "</p><div class=\"chips siege-roads\">") + J.mc_join(J.mc_map(L_GameSiege2.ROAD_IDS, chip), "")) + "</div>"))) + "</div>")
 

@@ -123,7 +123,7 @@ static func pitPool():
 		return (J.gt(J.g(m, "maxHp"), 0.0) if J.t(_t2) else _t2)
 	return J.mc_filter(J.mc_concat(J.g(L_GameData.S, "army"), (J.g(L_GameData.S, "reserve") if J.t(J.g(L_GameData.S, "reserve")) else [])), _f1)
 
-static func pitKindInfo(n_ = null):
+static func pitKindInfo(n = null):
 	var g = 0.0
 	var _first1 = true
 	while true:
@@ -134,7 +134,7 @@ static func pitKindInfo(n_ = null):
 		if not (J.lt(g, J.length_(L_GameData.DUNGEONS))):
 			break
 		var _f2 = func(x = null):
-			return J.eq(J.gi(x, 0.0), n_)
+			return J.eq(J.gi(x, 0.0), n)
 		var m = J.mc_find(J.g(J.gi(L_GameData.DUNGEONS, g), "mobs"), _f2)
 		if J.t(m):
 			return {"role": J.gi(m, 1.0), "hf": (J.gi(m, 2.0) if J.t(J.gi(m, 2.0)) else 1.0), "af": (J.gi(m, 3.0) if J.t(J.gi(m, 3.0)) else 1.0), "rankI": J.m_min_v([g, (J.length_(L_GameData.RK) - 1.0)])}
@@ -149,12 +149,12 @@ static func pitChamp(i = null):
 		pass
 	var k = J.gi(PIT_K, pitRankOf(i))
 	var _f1 = func(_p0 = null, j = null):
-		var n_ = J.gi(_p0, 0.0)
+		var n = J.gi(_p0, 0.0)
 		var tr = J.gi(_p0, 1.0)
-		var I = pitKindInfo(n_)
+		var I = pitKindInfo(n)
 		var s = L_GamePlayer.mobStats(J.g(I, "rankI"), J.gi(C, 2.0), J.g(I, "hf"), J.g(I, "af"), false, false)
 		var hp = J.m_round(((J.n(J.g(s, "hp")) * J.n(k)) * (1.25 if J.eq(tr, "thick") else 1.0)))
-		return {"n": (n_ if (J.length_(J.gi(C, 1.0)) > 1.0) else J.gi(C, 0.0)), "kind": n_, "role": J.g(I, "role"), "hp": hp, "maxHp": hp, "atk": J.m_round((J.n(J.g(s, "atk")) * J.n(k))), "tr": tr, "side": "f", "j": j}
+		return {"n": (n if (J.length_(J.gi(C, 1.0)) > 1.0) else J.gi(C, 0.0)), "kind": n, "role": J.g(I, "role"), "hp": hp, "maxHp": hp, "atk": J.m_round((J.n(J.g(s, "atk")) * J.n(k))), "tr": tr, "side": "f", "j": j}
 	return J.mc_map(J.gi(C, 1.0), _f1)
 
 static func pitSize(i = null):
@@ -349,11 +349,11 @@ static func pitWhy(uids = null):
 	if not J.t(o):
 		return "You hold the Pit: every champion has fallen."
 		pass
-	var n_ = pitOppSize(o)
-	if ((not J.call_static("Array", "isArray", [uids]) or (not J.eq(J.length_(uids), n_))) or (not J.eq(J.g(J.new_obj("Set", [uids]), "size"), n_))):
-		return (((("Pick " + J.s(n_)) + " fighter") + ("s" if J.gt(n_, 1.0) else "")) + ".")
+	var n = pitOppSize(o)
+	if ((not J.call_static("Array", "isArray", [uids]) or (not J.eq(J.length_(uids), n))) or (not J.eq(J.g(J.new_obj("Set", [uids]), "size"), n))):
+		return (((("Pick " + J.s(n)) + " fighter") + ("s" if J.gt(n, 1.0) else "")) + ".")
 		pass
-	if (not J.eq(J.length_(pitMine(uids)), n_)):
+	if (not J.eq(J.length_(pitMine(uids)), n)):
 		return "Pick fighters from your army or the Reserve."
 		pass
 	return ""

@@ -129,9 +129,9 @@ static func _top():
 		if J.t(vowAsk("sell")):
 			return null
 			pass
-		var n_ = J.gi(J.g(L_GameData.S, "trophies"), k_19)
+		var n = J.gi(J.g(L_GameData.S, "trophies"), k_19)
 		var g_1 = L_GameSkillsMarket.sellTrophy(k_19, true)
-		J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((((("Sold " + J.s(n_)) + " ") + J.s(J.g(J.gi(L_GameSkillsMarket.TROPHY, k_19), "name"))) + " for ") + J.s(g_1)) + " gold."), "c": "ok"} if J.t(g_1) else null))
+		J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((((("Sold " + J.s(n)) + " ") + J.s(J.g(J.gi(L_GameSkillsMarket.TROPHY, k_19), "name"))) + " for ") + J.s(g_1)) + " gold."), "c": "ok"} if J.t(g_1) else null))
 	var _f27 = func():
 		if J.t(vowAsk("sell")):
 			return null
@@ -212,8 +212,8 @@ static func _top():
 			return null
 			pass
 		J.sk(L_UiIcons.ui, "confirm", null)
-		var n__1 = L_GameTown2.respec()
-		J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (J.s(n__1) + " stat points come back to you. Spend them on the Hero home."), "c": "ok"} if J.t(n__1) else null))
+		var n_1 = L_GameTown2.respec()
+		J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (J.s(n_1) + " stat points come back to you. Spend them on the Hero home."), "c": "ok"} if J.t(n_1) else null))
 	var _f49 = func(k_29 = null):
 		L_GameTown2.embKeepId(k_29)
 	var _f50 = func(k_30 = null):
@@ -272,10 +272,10 @@ static func _top():
 		J.sk(L_UiIcons.ui, "gsel", (null if J.eq(J.g(L_UiIcons.ui, "gsel"), J.n(k_40)) else J.n(k_40)))
 	var _f69 = func(k_41 = null):
 		var i_4 = J.mc_indexOf(k_41, "|")
-		var n__2 = J.mc_slice(k_41, J.add(i_4, 1.0))
-		if J.t(L_GameGarden.graft(J.n(J.mc_slice(k_41, 0.0, i_4)), n__2)):
+		var n_2 = J.mc_slice(k_41, J.add(i_4, 1.0))
+		if J.t(L_GameGarden.graft(J.n(J.mc_slice(k_41, 0.0, i_4)), n_2)):
 			J.sk(L_UiIcons.ui, "gsel", null)
-			J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": (("The body takes a graft of " + J.s(n__2)) + "."), "c": "ok"})
+			J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": (("The body takes a graft of " + J.s(n_2)) + "."), "c": "ok"})
 			pass
 	var _f70 = func(k_42 = null):
 		var r_2 = L_GameGarden.gardenRaise(J.n(k_42))
@@ -362,8 +362,8 @@ static func _top():
 		var _f99 = func(x_6 = null):
 			return J.eq(J.g(x_6, "uid"), J.n(k_60))
 		var m_2 = J.mc_find((J.g(L_GameData.S, "reserve") if J.t(J.g(L_GameData.S, "reserve")) else []), _f99)
-		var n__3 = (L_GamePurse.psDrill(J.n(k_60)) if (J.t(m_2) and not J.t(L_GamePurse.psDrillWhy(J.n(k_60)))) else (-1.0))
-		J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((J.s(J.g(m_2, "nick")) + " drills in the Charnel Yard") + ((((": +" + J.s(n__3)) + " level") + ("s" if J.gt(n__3, 1.0) else "")) if J.t(n__3) else "")) + "."), "c": "ok"} if J.ge(n__3, 0.0) else null))
+		var n_3 = (L_GamePurse.psDrill(J.n(k_60)) if (J.t(m_2) and not J.t(L_GamePurse.psDrillWhy(J.n(k_60)))) else (-1.0))
+		J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((J.s(J.g(m_2, "nick")) + " drills in the Charnel Yard") + ((((": +" + J.s(n_3)) + " level") + ("s" if J.gt(n_3, 1.0) else "")) if J.t(n_3) else "")) + "."), "c": "ok"} if J.ge(n_3, 0.0) else null))
 	var _f100 = func():
 		J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": "The Embalmery packs a sack of grain-salt.", "c": "ok"} if J.t(L_GamePurse.psSaltMake()) else null))
 	var _f101 = func(k_61 = null):
@@ -518,9 +518,9 @@ static func _top():
 			return null
 			pass
 		J.sk(L_UiIcons.ui, "confirm", null)
-		var n__4 = J.g(m_5, "nick")
+		var n_4 = J.g(m_5, "nick")
 		if J.t(L_GameLines.retire(J.n(k_92))):
-			J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": (((J.s(n__4) + " is retired into the line of ") + J.s(L_GameLines.lineKind(m_5))) + "."), "c": "ok"})
+			J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": (((J.s(n_4) + " is retired into the line of ") + J.s(L_GameLines.lineKind(m_5))) + "."), "c": "ok"})
 			pass
 	var _f149 = func(k_93 = null):
 		var _o150 = L_UiArmy.wsSt()
@@ -552,9 +552,9 @@ static func _top():
 			pass
 	var _f155 = func(k_96 = null):
 		var x_8 = J.gi((J.g(L_GameData.S, "embalm") if J.t(J.g(L_GameData.S, "embalm")) else []), J.n(k_96))
-		var n__5 = (J.g(J.g(x_8, "c"), "base") if J.t((J.g(x_8, "c") if J.t(x_8) else x_8)) else (J.g(x_8, "c") if J.t(x_8) else x_8))
+		var n_5 = (J.g(J.g(x_8, "c"), "base") if J.t((J.g(x_8, "c") if J.t(x_8) else x_8)) else (J.g(x_8, "c") if J.t(x_8) else x_8))
 		if J.t(L_GameWorkshop.cutPart(J.n(k_96))):
-			J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": (("The kept body is cut into parts: " + J.s(n__5)) + "."), "c": "ok"})
+			J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": (("The kept body is cut into parts: " + J.s(n_5)) + "."), "c": "ok"})
 			pass
 	var _f156 = func():
 		var W_1 = L_UiArmy.wsSt()
@@ -737,11 +737,11 @@ static func _top():
 			return J.eq(J.g(x_11, "u"), J.n(k_132))
 		var it_3 = J.mc_find(J.g(L_GameData.S, "inv"), _f208)
 		var nm = (J.g(J.gi(L_GameData.ITEM, J.g(it_3, "id")), "name") if J.t(it_3) else it_3)
-		var n__6 = L_GamePhasesTown.salvage(J.n(k_132))
-		if J.t(n__6):
+		var n_6 = L_GamePhasesTown.salvage(J.n(k_132))
+		if J.t(n_6):
 			J.fcall(L_Scenes.sfx, ["fail"])
 			pass
-		J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((("Salvaged " + J.s(nm)) + " into ") + J.s(n__6)) + " bone dust."), "c": "ok"} if J.t(n__6) else null))
+		J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((("Salvaged " + J.s(nm)) + " into ") + J.s(n_6)) + " bone dust."), "c": "ok"} if J.t(n_6) else null))
 	var _f209 = func():
 		if (not J.eq(J.g(L_UiIcons.ui, "confirm"), "sjunk")):
 			J.sk(L_UiIcons.ui, "confirm", "sjunk")
@@ -1094,14 +1094,14 @@ static func _top():
 		var _t296 = J.mc_find(T_, _f294)
 		var t_7 = (_t296 if J.t(_t296) else J.gi(J.mc_slice(J.mc_filter(T_, _f295), (-1.0)), 0.0))
 		var NN = L_GameExp.expNights(J.g(t_7, "k"))
-		var n__7 = (J.g(L_UiIcons.ui, "rn") if J.mc_includes(NN, J.g(L_UiIcons.ui, "rn")) else J.gi(NN, 0.0))
+		var n_7 = (J.g(L_UiIcons.ui, "rn") if J.mc_includes(NN, J.g(L_UiIcons.ui, "rn")) else J.gi(NN, 0.0))
 		var _f297 = func(u_7 = null):
 			var _f298 = func(m_19 = null):
 				var _t299 = ((not J.eq(m_19, c_12)) if J.t(J.eq(J.g(m_19, "uid"), u_7)) else J.eq(J.g(m_19, "uid"), u_7))
 				return ((not J.t(L_GameSkillsMarket.inOrder(m_19))) if J.t(_t299) else _t299)
 			return J.mc_some(pool, _f298)
 		var sel = J.mc_slice(J.mc_filter((J.g(L_UiIcons.ui, "rsq") if J.t(J.g(L_UiIcons.ui, "rsq")) else []), _f297), 0.0, (J.n(L_GameSkillsMarket.squadMax(c_12)) - 1.0))
-		if J.t(L_GameSkillsMarket.sendRaid(J.g(c_12, "uid"), J.g(t_7, "di"), sel, t_7, n__7)):
+		if J.t(L_GameSkillsMarket.sendRaid(J.g(c_12, "uid"), J.g(t_7, "di"), sel, t_7, n_7)):
 			J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": (((((J.s(J.g(c_12, "nick")) + " will march on ") + J.s(L_GameExp.tName(t_7))) + " tonight with ") + J.s(J.length_(sel))) + " at its back. They fight beside you until nightfall."), "c": "ok"})
 			J.sk(L_UiIcons.ui, "rsq", [])
 			J.sk(L_UiIcons.ui, "rc", null)
@@ -1186,8 +1186,8 @@ static func _top():
 	var _f315 = func():
 		J.sk(L_UiIcons.ui, "notesAll", (not J.t(J.g(L_UiIcons.ui, "notesAll"))))
 	var _f316 = func():
-		var _f317 = func(n__8 = null):
-			return J.eq(J.g(n__8, "c"), "story")
+		var _f317 = func(n_8 = null):
+			return J.eq(J.g(n_8, "c"), "story")
 		J.sk(L_GameData.S, "notices", (J.mc_filter(J.g(L_GameData.S, "notices"), _f317) if J.t(L_GameSkillsMarket.currentTip()) else []))
 	var _f318 = func(k_200 = null):
 		return L_GameRuns.startRun(J.n(k_200))
@@ -1404,20 +1404,20 @@ static func _top():
 		var _d367 = J.mc_split(J.s(k_228), "|")
 		var id_4 = J.gi(_d367, 0.0)
 		var d = J.gi(_d367, 1.0)
-		var n__9 = L_UiPanels.ngPick()
+		var n_9 = L_UiPanels.ngPick()
 		if J.t(J.gi(L_GameModes.CUSTOM_KEYS, id_4)):
-			var v_4 = J.add(J.gi(J.g(n__9, "c"), id_4), (J.n(d) * J.n(J.gi(J.gi(L_GameModes.CUSTOM_KEYS, id_4), 2.0))))
+			var v_4 = J.add(J.gi(J.g(n_9, "c"), id_4), (J.n(d) * J.n(J.gi(J.gi(L_GameModes.CUSTOM_KEYS, id_4), 2.0))))
 			if ((J.eq(id_4, "siege") and J.gt(v_4, 0.0)) and J.lt(v_4, 50.0)):
 				v_4 = (0.0 if (J.n(d) < 0.0) else 50.0)
 				pass
-			J.sk(n__9, "c", L_GameModes.custClamp(J.call_static("Object", "assign", [{}, J.g(n__9, "c"), {J.key(id_4): v_4}])))
-			J.sk(n__9, "mode", "custom")
-			J.sk(L_UiIcons.ui, "ng", n__9)
+			J.sk(n_9, "c", L_GameModes.custClamp(J.call_static("Object", "assign", [{}, J.g(n_9, "c"), {J.key(id_4): v_4}])))
+			J.sk(n_9, "mode", "custom")
+			J.sk(L_UiIcons.ui, "ng", n_9)
 			J.sk(L_UiIcons.ui, "confirm", "new")
 			pass
 	var _f368 = func(k_229 = null):
-		var n__10 = L_UiPanels.ngPick()
-		J.sk(L_UiIcons.ui, "ngcode", L_GamePlaylog.chRandom(J.eq(k_229, "iron"), (J.g(n__10, "c") if (J.eq(J.g(n__10, "mode"), "custom") or J.t(J.gi(L_GameModes.CUSTOM_PRESETS, J.g(n__10, "mode")))) else null)))
+		var n_10 = L_UiPanels.ngPick()
+		J.sk(L_UiIcons.ui, "ngcode", L_GamePlaylog.chRandom(J.eq(k_229, "iron"), (J.g(n_10, "c") if (J.eq(J.g(n_10, "mode"), "custom") or J.t(J.gi(L_GameModes.CUSTOM_PRESETS, J.g(n_10, "mode")))) else null)))
 		J.sk(L_UiIcons.ui, "ng", {"mode": "code"})
 		J.sk(L_UiIcons.ui, "confirm", "new")
 	var _f369 = func():
@@ -1440,8 +1440,8 @@ static func _top():
 		J.sk(L_UiIcons.ui, "msg", {"m": "The play log is cleared.", "c": ""})
 	var _f373 = func():
 		if J.eq(J.g(L_UiIcons.ui, "confirm"), "new"):
-			var n__11 = L_UiPanels.ngPick()
-			if J.eq(J.g(n__11, "mode"), "code"):
+			var n_11 = L_UiPanels.ngPick()
+			if J.eq(J.g(n_11, "mode"), "code"):
 				if not J.t(L_GamePlaylog.chDecode(J.g(L_UiIcons.ui, "ngcode"))):
 					J.sk(L_UiIcons.ui, "msg", {"m": "That challenge code is not valid. Check each letter.", "c": "bad"})
 					return null
@@ -1452,7 +1452,7 @@ static func _top():
 				pass
 			else:
 				J.sk(L_UiIcons.ui, "confirm", null)
-				L_GameModes.newGameMode(J.g(n__11, "mode"), J.g(n__11, "c"))
+				L_GameModes.newGameMode(J.g(n_11, "mode"), J.g(n_11, "c"))
 				pass
 			J.sk(L_UiIcons.ui, "ng", null)
 			J.sk(L_GamePlayer.OPEN_HELP, "on", false)
@@ -1807,35 +1807,42 @@ static func _top():
 			pass
 	J.call_static("document", "addEventListener", ["keydown", _f393])
 	var _f397 = func():
+		var cv = [null]
+		var cx = [null]
+		var W_3 = [null]
+		var H = [null]
+		var P_ = [null]
+		var still = [null]
+		var n_12 = [null]
 		var size = [null]
 		var mk = [null]
 		var draw = [null]
 		var step = [null]
 		var _fn398 = func():
 			var d_3 = J.m_min_v([2.0, (J.g(J.builtin("window"), "devicePixelRatio") if J.t(J.g(J.builtin("window"), "devicePixelRatio")) else 1.0)])
-			J.set_global("W", J.g(J.builtin("window"), "innerWidth"))
-			J.set_global("H", J.g(J.builtin("window"), "innerHeight"))
-			J.sk(J.get_global("cv"), "width", (J.n(J.get_global("W")) * J.n(d_3)))
-			J.sk(J.get_global("cv"), "height", (J.n(J.get_global("H")) * J.n(d_3)))
-			J.mcall(J.get_global("cx"), "setTransform", [d_3, 0.0, 0.0, d_3, 0.0, 0.0])
+			W_3[0] = J.g(J.builtin("window"), "innerWidth")
+			H[0] = J.g(J.builtin("window"), "innerHeight")
+			J.sk(cv[0], "width", (J.n(W_3[0]) * J.n(d_3)))
+			J.sk(cv[0], "height", (J.n(H[0]) * J.n(d_3)))
+			J.mcall(cx[0], "setTransform", [d_3, 0.0, 0.0, d_3, 0.0, 0.0])
 		size[0] = _fn398
 		var _fn399 = func(init = null):
-			return {"x": (J.m_random() * J.n(J.get_global("W"))), "y": ((J.m_random() * J.n(J.get_global("H"))) if J.t(init) else J.add(J.get_global("H"), 12.0)), "r": L_GameData.rnd(0.7, 2.2), "vy": L_GameData.rnd(0.12, 0.5), "dx": L_GameData.rnd((-0.12), 0.12), "ph": (J.m_random() * 6.28), "soul": (J.m_random() < 0.65)}
+			return {"x": (J.m_random() * J.n(W_3[0])), "y": ((J.m_random() * J.n(H[0])) if J.t(init) else J.add(H[0], 12.0)), "r": L_GameData.rnd(0.7, 2.2), "vy": L_GameData.rnd(0.12, 0.5), "dx": L_GameData.rnd((-0.12), 0.12), "ph": (J.m_random() * 6.28), "soul": (J.m_random() < 0.65)}
 		mk[0] = _fn399
 		var _fn400 = func(t_14 = null):
-			J.mcall(J.get_global("cx"), "clearRect", [0.0, 0.0, J.get_global("W"), J.get_global("H")])
+			J.mcall(cx[0], "clearRect", [0.0, 0.0, W_3[0], H[0]])
 			var hell = J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "contains", ["hell"])
-			for p_2 in J.iter(L_UiIcons.P):
+			for p_2 in J.iter(P_[0]):
 				var a_24 = (0.25 + (0.35 * J.m_sin(J.add(J.div(J.n(t_14), 900.0), J.g(p_2, "ph")))))
 				var c_15 = (("255,122,60" if J.t(J.g(p_2, "soul")) else "255,190,90") if J.t(hell) else ("143,212,106" if J.t(J.g(p_2, "soul")) else "224,138,60"))
-				J.sk(J.get_global("cx"), "fillStyle", (((("rgba(" + J.s(c_15)) + ",") + J.s((J.n(a_24) * 0.18))) + ")"))
-				J.mcall(J.get_global("cx"), "beginPath", [])
-				J.mcall(J.get_global("cx"), "arc", [J.g(p_2, "x"), J.g(p_2, "y"), (J.n(J.g(p_2, "r")) * 4.0), 0.0, 6.283])
-				J.mc_fill(J.get_global("cx"))
-				J.sk(J.get_global("cx"), "fillStyle", (((("rgba(" + J.s(c_15)) + ",") + J.s(a_24)) + ")"))
-				J.mcall(J.get_global("cx"), "beginPath", [])
-				J.mcall(J.get_global("cx"), "arc", [J.g(p_2, "x"), J.g(p_2, "y"), J.g(p_2, "r"), 0.0, 6.283])
-				J.mc_fill(J.get_global("cx"))
+				J.sk(cx[0], "fillStyle", (((("rgba(" + J.s(c_15)) + ",") + J.s((J.n(a_24) * 0.18))) + ")"))
+				J.mcall(cx[0], "beginPath", [])
+				J.mcall(cx[0], "arc", [J.g(p_2, "x"), J.g(p_2, "y"), (J.n(J.g(p_2, "r")) * 4.0), 0.0, 6.283])
+				J.mc_fill(cx[0])
+				J.sk(cx[0], "fillStyle", (((("rgba(" + J.s(c_15)) + ",") + J.s(a_24)) + ")"))
+				J.mcall(cx[0], "beginPath", [])
+				J.mcall(cx[0], "arc", [J.g(p_2, "x"), J.g(p_2, "y"), J.g(p_2, "r"), 0.0, 6.283])
+				J.mc_fill(cx[0])
 				pass
 		draw[0] = _fn400
 		var _fn401 = func(t_15 = null):
@@ -1852,9 +1859,9 @@ static func _top():
 					i_21 = J.n(i_21) + 1.0
 					pass
 				_first402 = false
-				if not (J.lt(i_21, J.length_(L_UiIcons.P))):
+				if not (J.lt(i_21, J.length_(P_[0]))):
 					break
-				var p_3 = J.gi(L_UiIcons.P, i_21)
+				var p_3 = J.gi(P_[0], i_21)
 				var _o403 = p_3
 				var _t404 = (J.n(J.g(_o403, "y")) - (J.n(J.g(p_3, "vy")) * J.n(hot)))
 				J.sk(_o403, "y", _t404)
@@ -1862,25 +1869,23 @@ static func _top():
 				var _t406 = J.add(J.g(_o405, "x"), J.add(J.g(p_3, "dx"), (J.m_sin(J.add(J.div(J.n(t_15), 2000.0), J.g(p_3, "ph"))) * 0.15)))
 				J.sk(_o405, "x", _t406)
 				if J.lt(J.g(p_3, "y"), (-12.0)):
-					J.si(L_UiIcons.P, i_21, J.fcall(mk[0], [false]))
+					J.si(P_[0], i_21, J.fcall(mk[0], [false]))
 					pass
 				pass
 			J.fcall(draw[0], [t_15])
 			J.fcall(J.get_global("requestAnimationFrame"), [step[0]])
 		step[0] = _fn401
-		var cv = J.call_static("document", "getElementById", ["embers"])
-		if (not J.t(cv) or not J.t(J.g(cv, "getContext"))):
+		cv[0] = J.call_static("document", "getElementById", ["embers"])
+		if (not J.t(cv[0]) or not J.t(J.g(cv[0], "getContext"))):
 			return null
 			pass
-		var cx = J.mcall(cv, "getContext", ["2d"])
-		var W_3 = [null]
+		cx[0] = J.mcall(cv[0], "getContext", ["2d"])
 		W_3[0] = 0.0
-		var H = [null]
 		H[0] = 0.0
-		var P_ = []
-		var still = (J.g(J.fcall(J.get_global("matchMedia"), ["(prefers-reduced-motion: reduce)"]), "matches") if J.t(J.g(J.builtin("window"), "matchMedia")) else J.g(J.builtin("window"), "matchMedia"))
+		P_[0] = []
+		still[0] = (J.g(J.fcall(J.get_global("matchMedia"), ["(prefers-reduced-motion: reduce)"]), "matches") if J.t(J.g(J.builtin("window"), "matchMedia")) else J.g(J.builtin("window"), "matchMedia"))
 		J.fcall(size[0], [])
-		var n__12 = (22.0 if J.lt(W_3[0], 600.0) else 44.0)
+		n_12[0] = (22.0 if J.lt(W_3[0], 600.0) else 44.0)
 		var i_22 = 0.0
 		var _first407 = true
 		while true:
@@ -1888,14 +1893,14 @@ static func _top():
 				i_22 = J.n(i_22) + 1.0
 				pass
 			_first407 = false
-			if not (J.lt(i_22, n__12)):
+			if not (J.lt(i_22, n_12[0])):
 				break
-			J.mc_push(P_, J.fcall(mk[0], [true]))
+			J.mc_push(P_[0], J.fcall(mk[0], [true]))
 			pass
 		var _f408 = func():
 			J.fcall(size[0], [])
 		J.call_static("window", "addEventListener", ["resize", _f408])
-		if J.t(still):
+		if J.t(still[0]):
 			J.fcall(draw[0], [0.0])
 			pass
 		else:
@@ -1956,12 +1961,12 @@ static func render():
 		J.sk(J.g(J.builtin("document"), "documentElement"), "lang", J.g(L_Scenes.VIEW, "lang"))
 		pass
 	if J.t(key):
-		var n_ = J.mcall(L_UiIcons.app, "querySelector", [key])
-		if J.t(n_):
-			J.mcall(n_, "focus", [{"preventScroll": true}])
-			if (J.eq(J.g(n_, "tagName"), "INPUT") and J.eq(J.g(n_, "type"), "search")):
-				var l = J.length_(J.g(n_, "value"))
-				J.mcall(n_, "setSelectionRange", [l, l])
+		var n = J.mcall(L_UiIcons.app, "querySelector", [key])
+		if J.t(n):
+			J.mcall(n, "focus", [{"preventScroll": true}])
+			if (J.eq(J.g(n, "tagName"), "INPUT") and J.eq(J.g(n, "type"), "search")):
+				var l = J.length_(J.g(n, "value"))
+				J.mcall(n, "setSelectionRange", [l, l])
 				pass
 			pass
 		pass
@@ -1991,7 +1996,7 @@ static func render():
 	L_Fx.fxSync()
 	L_GamePlayer.save()
 
-static func paintApp(hdr = null, mainH = null, rail_ = null, tail = null):
+static func paintApp(hdr = null, mainH = null, rail = null, tail = null):
 	var P_ = PAINTED
 	var top = J.g(L_UiIcons.app, "firstElementChild")
 	var m = (J.mcall(L_UiIcons.app, "querySelector", [".main"]) if J.t(top) else top)
@@ -2010,25 +2015,25 @@ static func paintApp(hdr = null, mainH = null, rail_ = null, tail = null):
 			pass
 		var old = (J.g(P_, "rail") if J.t(J.g(P_, "rail")) else [])
 		var kids = J.g(r, "children")
-		if ((J.eq(J.length_(old), J.length_(rail_)) and J.t(kids)) and J.eq(J.length_(kids), J.length_(rail_))):
+		if ((J.eq(J.length_(old), J.length_(rail)) and J.t(kids)) and J.eq(J.length_(kids), J.length_(rail))):
 			var _f2 = func(x = null, i = null):
 				if (not J.eq(x, J.gi(old, i))):
 					J.sk(J.gi(kids, i), "outerHTML", x)
 					J.fcall(tr, [J.gi(J.g(r, "children"), i)])
 					pass
-			J.mc_forEach(rail_, _f2)
+			J.mc_forEach(rail, _f2)
 			pass
 		else:
-			if (not J.eq(J.mc_join(old, ""), J.mc_join(rail_, ""))):
-				J.sk(r, "innerHTML", J.mc_join(rail_, ""))
+			if (not J.eq(J.mc_join(old, ""), J.mc_join(rail, ""))):
+				J.sk(r, "innerHTML", J.mc_join(rail, ""))
 				J.fcall(tr, [r])
 				pass
 		pass
 	else:
-		J.sk(L_UiIcons.app, "innerHTML", ((((((J.s(hdr) + "<div class=\"layout\"><div class=\"main\">") + J.s(mainH)) + "</div><aside class=\"rail\">") + J.mc_join(rail_, "")) + "</aside></div>") + J.s(tail)))
+		J.sk(L_UiIcons.app, "innerHTML", ((((((J.s(hdr) + "<div class=\"layout\"><div class=\"main\">") + J.s(mainH)) + "</div><aside class=\"rail\">") + J.mc_join(rail, "")) + "</aside></div>") + J.s(tail)))
 		J.fcall(tr, [L_UiIcons.app])
 		pass
-	J.call_static("Object", "assign", [P_, {"top": J.g(L_UiIcons.app, "firstElementChild"), "hdr": hdr, "main": mainH, "rail": rail_, "tail": tail, "lang": J.g(L_Scenes.VIEW, "lang")}])
+	J.call_static("Object", "assign", [P_, {"top": J.g(L_UiIcons.app, "firstElementChild"), "hdr": hdr, "main": mainH, "rail": rail, "tail": tail, "lang": J.g(L_Scenes.VIEW, "lang")}])
 
 static func settled():
 	sgTipHide()

@@ -112,8 +112,8 @@ static func pathOf(id = null):
 	return (_t2 if J.t(_t2) else null)
 
 static func pathPts(p = null):
-	var _f1 = func(n_ = null, id = null):
-		return J.add(n_, L_GameData.sk(id))
+	var _f1 = func(n = null, id = null):
+		return J.add(n, L_GameData.sk(id))
 	return J.mc_reduce(J.g(J.gi(PATHS, p), "skills"), _f1, 0.0)
 
 static func capTied():
@@ -240,8 +240,8 @@ static func pactOn(k = null):
 	return J.mc_includes(pactList(), k)
 
 static func pactRw(l = null):
-	var _f1 = func(n_ = null, k = null):
-		return J.add(n_, J.g(J.gi(PACTS, k), "rw"))
+	var _f1 = func(n = null, k = null):
+		return J.add(n, J.g(J.gi(PACTS, k), "rw"))
 	return J.mc_reduce((l if J.t(l) else pactList()), _f1, 0.0)
 
 static func pactReward():
@@ -261,6 +261,6 @@ static func cleanPacts(a = null):
 		return J.gi(PACTS, k)
 	return (J.mc_slice(J.concat_all([J.to_array(J.new_obj("Set", [J.mc_filter(a, _f1)]))]), 0.0, PACT_MAX) if J.call_static("Array", "isArray", [a]) else [])
 
-static func pactDone(n_ = null):
-	return (not not (((((J.t(L_GameData.S) and J.gt(J.g(L_GameData.S, "ngp"), 0.0)) and J.t(J.g(L_GameData.S, "ti"))) and J.t(J.g(J.g(L_GameData.S, "ti"), "clr"))) and J.t(J.gi(J.g(J.g(L_GameData.S, "ti"), "clr"), 5.0))) and J.ge(J.length_(pactList()), n_)))
+static func pactDone(n = null):
+	return (not not (((((J.t(L_GameData.S) and J.gt(J.g(L_GameData.S, "ngp"), 0.0)) and J.t(J.g(L_GameData.S, "ti"))) and J.t(J.g(J.g(L_GameData.S, "ti"), "clr"))) and J.t(J.gi(J.g(J.g(L_GameData.S, "ti"), "clr"), 5.0))) and J.ge(J.length_(pactList()), n)))
 

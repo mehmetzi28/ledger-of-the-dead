@@ -1023,7 +1023,7 @@ static func _top():
 				_first148 = false
 				if not (J.lt(row_1, 4.0)):
 					break
-				var n_ = (7.0 + (J.n(row_1) * 2.0))
+				var n = (7.0 + (J.n(row_1) * 2.0))
 				var y_44 = (420.0 + (J.n(row_1) * 80.0))
 				var sc = (0.6 + (J.n(row_1) * 0.2))
 				var i_53 = 0.0
@@ -1033,9 +1033,9 @@ static func _top():
 						i_53 = J.n(i_53) + 1.0
 						pass
 					_first149 = false
-					if not (J.lt(i_53, n_)):
+					if not (J.lt(i_53, n)):
 						break
-					var x_62 = (800.0 + ((J.n(i_53) - J.div((J.n(n_) - 1.0), 2.0)) * (110.0 * J.n(sc))))
+					var x_62 = (800.0 + ((J.n(i_53) - J.div((J.n(n) - 1.0), 2.0)) * (110.0 * J.n(sc))))
 					o_28 = (J.s(o_28) + (((((((((((((((((((((((((((((((("<path d=\"M" + J.mc_toFixed((J.n(x_62) - (24.0 * J.n(sc))), 0.0)) + " ") + J.mc_toFixed(J.add(y_44, (90.0 * J.n(sc))), 0.0)) + "L") + J.mc_toFixed((J.n(x_62) - (18.0 * J.n(sc))), 0.0)) + " ") + J.mc_toFixed(J.add(y_44, (10.0 * J.n(sc))), 0.0)) + "Q") + J.mc_toFixed(x_62, 0.0)) + " ") + J.mc_toFixed((J.n(y_44) - (34.0 * J.n(sc))), 0.0)) + " ") + J.mc_toFixed(J.add(x_62, (18.0 * J.n(sc))), 0.0)) + " ") + J.mc_toFixed(J.add(y_44, (10.0 * J.n(sc))), 0.0)) + "L") + J.mc_toFixed(J.add(x_62, (24.0 * J.n(sc))), 0.0)) + " ") + J.mc_toFixed(J.add(y_44, (90.0 * J.n(sc))), 0.0)) + "Z\" fill=\"#0a0908\" opacity=\"") + J.s((0.6 + (J.n(row_1) * 0.1)))) + "\"/><ellipse cx=\"") + J.mc_toFixed(x_62, 0.0)) + "\" cy=\"") + J.mc_toFixed(J.add(y_44, (12.0 * J.n(sc))), 0.0)) + "\" rx=\"") + J.mc_toFixed((6.0 * J.n(sc)), 1.0)) + "\" ry=\"") + J.mc_toFixed((8.0 * J.n(sc)), 1.0)) + "\" fill=\"") + J.s(c2_19)) + "\" opacity=\".35\" class=\"sc-flk\"/>"))
 					pass
 				pass
@@ -1204,8 +1204,8 @@ static func tone(c = null, f0 = null, f1 = null, dur = null, type = null, vol = 
 
 static func noise(c = null, dur = null, vol = null, freq = null, delay = null):
 	var t = J.add(J.g(c, "currentTime"), (delay if J.t(delay) else 0.0))
-	var n_ = J.m_floor((J.n(J.g(c, "sampleRate")) * J.n(dur)))
-	var b = J.mcall(c, "createBuffer", [1.0, n_, J.g(c, "sampleRate")])
+	var n = J.m_floor((J.n(J.g(c, "sampleRate")) * J.n(dur)))
+	var b = J.mcall(c, "createBuffer", [1.0, n, J.g(c, "sampleRate")])
 	var d = J.mcall(b, "getChannelData", [0.0])
 	var i = 0.0
 	var _first1 = true
@@ -1214,9 +1214,9 @@ static func noise(c = null, dur = null, vol = null, freq = null, delay = null):
 			i = J.n(i) + 1.0
 			pass
 		_first1 = false
-		if not (J.lt(i, n_)):
+		if not (J.lt(i, n)):
 			break
-		J.si(d, i, (((J.m_random() * 2.0) - 1.0) * (1.0 - J.div(J.n(i), J.n(n_)))))
+		J.si(d, i, (((J.m_random() * 2.0) - 1.0) * (1.0 - J.div(J.n(i), J.n(n)))))
 		pass
 	var s = J.mcall(c, "createBufferSource", [])
 	var f = J.mcall(c, "createBiquadFilter", [])
@@ -1431,22 +1431,22 @@ static func themeOf(sc = null):
 	var P_ = null
 	if J.mc_startsWith(sc, "boss:"):
 		var _d1 = J.mc_split(J.mc_slice(sc, 5.0), "|")
-		var n_ = J.gi(_d1, 0.0)
+		var n = J.gi(_d1, 0.0)
 		var ph = J.gi(_d1, 1.0)
 		var _f2 = func(D_ = null):
-			return J.eq(J.gi(J.g(D_, "boss"), 0.0), n_)
+			return J.eq(J.gi(J.g(D_, "boss"), 0.0), n)
 		var gi = J.mc_findIndex(L_GameData.DUNGEONS, _f2)
 		var _t3 = (J.gi(THEMES, ("g" + J.s(gi))) if J.t(J.gi(THEMES, ("g" + J.s(gi)))) else J.gi(THEMES, ("tower" if ((J.t(L_GameData.S) and J.t(J.g(L_GameData.S, "run"))) and J.t(J.g(J.g(L_GameData.S, "run"), "tw"))) else ("g" + J.s(J.bor((J.g(J.g(L_GameData.S, "run"), "di") if J.t((J.g(L_GameData.S, "run") if J.t(L_GameData.S) else L_GameData.S)) else (J.g(L_GameData.S, "run") if J.t(L_GameData.S) else L_GameData.S)), 0.0))))))
 		var G_ = (_t3 if J.t(_t3) else J.g(THEMES, "g0"))
-		var t = J.gi(BOSS_THEME, n_)
-		P_ = J.call_static("Object", "assign", [{}, G_, {"boss": n_, "dens": J.add(J.g(G_, "dens"), 0.12), "vol": 0.06, "cut": J.add(J.g(G_, "cut"), 140.0), "drum": J.m_min_v([1.0, J.add(J.g(G_, "drum"), 0.2)]), "bpm": J.m_round((J.n(J.g(G_, "bpm")) * 1.15)), "rest": 0.0}])
+		var t = J.gi(BOSS_THEME, n)
+		P_ = J.call_static("Object", "assign", [{}, G_, {"boss": n, "dens": J.add(J.g(G_, "dens"), 0.12), "vol": 0.06, "cut": J.add(J.g(G_, "cut"), 140.0), "drum": J.m_min_v([1.0, J.add(J.g(G_, "drum"), 0.2)]), "bpm": J.m_round((J.n(J.g(G_, "bpm")) * 1.15)), "rest": 0.0}])
 		if J.t(t):
 			J.call_static("Object", "assign", [P_, {"root": J.gi(t, 0.0), "mode": J.gi(t, 1.0), "bpm": J.gi(t, 2.0), "drum": J.gi(t, 4.0), "noise": ("hiss" if J.gt(J.gi(t, 5.0), 0.04) else J.g(P_, "noise")), "lead": (J.g(G_, "lead") if J.ge(gi, 0.0) else (J.gi(BOSS_LEAD, J.gi(t, 3.0)) if J.t(J.gi(BOSS_LEAD, J.gi(t, 3.0))) else "lead"))}])
 			pass
 		if J.lt(gi, 0.0):
 			var _f4 = func(i = null):
-				return J.mod(J.ushr(strHash(n_), (J.n(i) * 3.0)), 7.0)
-			J.sk(P_, "motif", J.mc_slice(J.mc_map([0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0], _f4), 0.0, (4.0 + J.mod(strHash(n_), 3.0))))
+				return J.mod(J.ushr(strHash(n), (J.n(i) * 3.0)), 7.0)
+			J.sk(P_, "motif", J.mc_slice(J.mc_map([0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0], _f4), 0.0, (4.0 + J.mod(strHash(n), 3.0))))
 			pass
 		if J.eq(ph, "2"):
 			J.call_static("Object", "assign", [P_, {"bpm": J.m_round((J.n(J.g(P_, "bpm")) * 1.25)), "root": (J.n(J.g(P_, "root")) * J.m_pow(2.0, J.div(2.0, 12.0))), "drum": J.m_min_v([1.0, J.add(J.g(P_, "drum"), 0.25)]), "dens": J.m_min_v([0.8, J.add(J.g(P_, "dens"), 0.1)]), "phase": 2.0}])
@@ -1467,24 +1467,24 @@ static func musicVol():
 	return J.g(MUSIC, "vol")
 
 static func stopMusic():
-	var n_ = J.g(MUSIC, "nodes")
+	var n = J.g(MUSIC, "nodes")
 	var c = J.g(SFX, "ctx")
 	J.sk(MUSIC, "nodes", null)
 	J.sk(MUSIC, "scene", null)
-	if not J.t(n_):
+	if not J.t(n):
 		return null
 		pass
-	J.fcall(J.get_global("clearInterval"), [J.g(n_, "timer")])
+	J.fcall(J.get_global("clearInterval"), [J.g(n, "timer")])
 	if not J.t(c):
 		return null
 		pass
-	J.mcall(J.g(J.g(n_, "g"), "gain"), "cancelScheduledValues", [J.g(c, "currentTime")])
-	J.mcall(J.g(J.g(n_, "g"), "gain"), "setValueAtTime", [J.g(J.g(J.g(n_, "g"), "gain"), "value"), J.g(c, "currentTime")])
-	J.mcall(J.g(J.g(n_, "g"), "gain"), "linearRampToValueAtTime", [0.0001, J.add(J.g(c, "currentTime"), 1.5)])
+	J.mcall(J.g(J.g(n, "g"), "gain"), "cancelScheduledValues", [J.g(c, "currentTime")])
+	J.mcall(J.g(J.g(n, "g"), "gain"), "setValueAtTime", [J.g(J.g(J.g(n, "g"), "gain"), "value"), J.g(c, "currentTime")])
+	J.mcall(J.g(J.g(n, "g"), "gain"), "linearRampToValueAtTime", [0.0001, J.add(J.g(c, "currentTime"), 1.5)])
 	var _f1 = func():
 		var _f2 = func(o = null):
 			J.mcall(o, "stop", [])
-		return J.mc_forEach(J.g(n_, "src"), _f2)
+		return J.mc_forEach(J.g(n, "src"), _f2)
 	J.fcall(J.get_global("setTimeout"), [_f1, 1700.0])
 
 static func musicGraph(c = null, P_ = null):
@@ -1507,8 +1507,8 @@ static func musicGraph(c = null, P_ = null):
 	J.mcall(lfo, "start", [t])
 	J.mc_push(src, lfo)
 	J.mcall(lp, "connect", [g])
-	var _f1 = func(n_ = null):
-		return (J.n(J.g(P_, "root")) * J.m_pow(2.0, J.div(J.n(n_), 12.0)))
+	var _f1 = func(n = null):
+		return (J.n(J.g(P_, "root")) * J.m_pow(2.0, J.div(J.n(n), 12.0)))
 	var st = _f1
 	var _f2 = func(d = null):
 		var L_ = J.length_(M)
@@ -1520,8 +1520,8 @@ static func musicGraph(c = null, P_ = null):
 		var padG = J.mcall(c, "createGain", [])
 		J.sk(J.g(padG, "gain"), "value", 0.5)
 		J.mcall(padG, "connect", [lp])
-		var _f3 = func(n__1 = null, i = null):
-			var nn = (J.gi(M, 2.0) if J.eq(n__1, 3.0) else n__1)
+		var _f3 = func(n_1 = null, i = null):
+			var nn = (J.gi(M, 2.0) if J.eq(n_1, 3.0) else n_1)
 			for det in J.iter([(-6.0), 5.0]):
 				var o_1 = J.mcall(c, "createOscillator", [])
 				J.sk(o_1, "type", J.gi(J.g(PD, "w"), J.mod(i, J.length_(J.g(PD, "w")))))
@@ -1541,8 +1541,8 @@ static func musicGraph(c = null, P_ = null):
 	J.mcall(sub, "start", [t])
 	J.mc_push(src, sub)
 	if J.t(J.g(P_, "noise")):
-		var n__2 = J.m_floor((J.n(J.g(c, "sampleRate")) * 2.0))
-		var b = J.mcall(c, "createBuffer", [1.0, n__2, J.g(c, "sampleRate")])
+		var n_2 = J.m_floor((J.n(J.g(c, "sampleRate")) * 2.0))
+		var b = J.mcall(c, "createBuffer", [1.0, n_2, J.g(c, "sampleRate")])
 		var d_1 = J.mcall(b, "getChannelData", [0.0])
 		var r = scRand(strHash(J.g(P_, "noise")))
 		var i_1 = 0.0
@@ -1552,7 +1552,7 @@ static func musicGraph(c = null, P_ = null):
 				i_1 = J.n(i_1) + 1.0
 				pass
 			_first4 = false
-			if not (J.lt(i_1, n__2)):
+			if not (J.lt(i_1, n_2)):
 				break
 			J.si(d_1, i_1, ((J.n(J.fcall(r, [])) * 2.0) - 1.0))
 			pass
@@ -1594,25 +1594,25 @@ static func musicGraph(c = null, P_ = null):
 	J.mcall(dlp, "connect", [g])
 	return {"g": g, "src": src, "mel": mel, "P": P_, "st": st, "deg": deg, "rng": scRand(strHash(((J.g(MUSIC, "scene") if J.t(J.g(MUSIC, "scene")) else J.g(P_, "name")) if J.t((J.g(MUSIC, "scene") if J.t(J.g(MUSIC, "scene")) else J.g(P_, "name"))) else "m"))), "next": J.add(t, 1.2), "step": 0.0, "at": 0.0, "wander": 0.0, "crk": 0.0}
 
-static func musicNote(c = null, n_ = null, at = null, d = null):
-	var P_ = J.g(n_, "P")
+static func musicNote(c = null, n = null, at = null, d = null):
+	var P_ = J.g(n, "P")
 	var V = J.gi(VOICES, J.g(P_, "lead"))
 	if not J.t(V):
 		return null
 		pass
-	var f = J.mcall(n_, "st", [J.add(d, (12.0 * J.n(J.add(2.0, J.g(V, "oct")))))])
+	var f = J.mcall(n, "st", [J.add(d, (12.0 * J.n(J.add(2.0, J.g(V, "oct")))))])
 	var e = J.mcall(c, "createGain", [])
 	var out = (J.mcall(c, "createBiquadFilter", []) if J.t(J.g(V, "cut")) else null)
 	var peak = (0.06 if (J.eq(J.g(V, "wave"), "sawtooth") or J.eq(J.g(V, "wave"), "square")) else 0.13)
 	if J.t(out):
 		J.sk(out, "type", "lowpass")
 		J.sk(J.g(out, "frequency"), "value", J.g(V, "cut"))
-		J.mcall(out, "connect", [J.g(n_, "mel")])
+		J.mcall(out, "connect", [J.g(n, "mel")])
 		pass
 	J.mcall(J.g(e, "gain"), "setValueAtTime", [0.0001, at])
 	J.mcall(J.g(e, "gain"), "exponentialRampToValueAtTime", [peak, J.add(at, J.g(V, "att"))])
 	J.mcall(J.g(e, "gain"), "exponentialRampToValueAtTime", [0.0001, J.add(J.add(at, J.g(V, "att")), J.g(V, "dec"))])
-	J.mcall(e, "connect", [(out if J.t(out) else J.g(n_, "mel"))])
+	J.mcall(e, "connect", [(out if J.t(out) else J.g(n, "mel"))])
 	var _f1 = func(fr = null, det = null, amp = null):
 		var o = J.mcall(c, "createOscillator", [])
 		J.sk(o, "type", J.g(V, "wave"))
@@ -1650,8 +1650,8 @@ static func musicNote(c = null, n_ = null, at = null, d = null):
 		J.mcall(l, "stop", [J.add(J.add(J.add(at, J.g(V, "att")), J.g(V, "dec")), 0.05)])
 		pass
 
-static func musicPulse(c = null, n_ = null, at = null, acc = null):
-	var P_ = J.g(n_, "P")
+static func musicPulse(c = null, n = null, at = null, acc = null):
+	var P_ = J.g(n, "P")
 	var o = J.mcall(c, "createOscillator", [])
 	var e = J.mcall(c, "createGain", [])
 	J.sk(o, "type", "sine")
@@ -1660,25 +1660,25 @@ static func musicPulse(c = null, n_ = null, at = null, acc = null):
 	J.mcall(J.g(e, "gain"), "setValueAtTime", [0.0001, at])
 	J.mcall(J.g(e, "gain"), "exponentialRampToValueAtTime", [((0.6 if J.t(acc) else 0.42) * J.n(J.g(P_, "drum"))), J.add(at, 0.01)])
 	J.mcall(J.g(e, "gain"), "exponentialRampToValueAtTime", [0.0001, J.add(at, 0.3)])
-	J.mcall(J.mcall(o, "connect", [e]), "connect", [J.g(n_, "g")])
+	J.mcall(J.mcall(o, "connect", [e]), "connect", [J.g(n, "g")])
 	J.mcall(o, "start", [at])
 	J.mcall(o, "stop", [J.add(at, 0.32)])
 
-static func musicTick(c = null, n_ = null, now = null, ahead = null):
-	var P_ = J.g(n_, "P")
+static func musicTick(c = null, n = null, now = null, ahead = null):
+	var P_ = J.g(n, "P")
 	var beat = J.div(60.0, J.n(J.g(P_, "bpm")))
-	var r = J.g(n_, "rng")
+	var r = J.g(n, "rng")
 	var mo = (J.g(P_, "motif") if J.t(J.g(P_, "motif")) else [0.0])
 	var L_ = J.length_(mo)
 	var phrase = J.m_max_v([16.0, (J.n(L_) * 4.0)])
-	if J.lt(J.g(n_, "next"), now):
-		J.sk(n_, "next", J.add(now, 0.05))
+	if J.lt(J.g(n, "next"), now):
+		J.sk(n, "next", J.add(now, 0.05))
 		pass
-	while J.lt(J.g(n_, "next"), J.add(now, ahead)):
-		var s = J.mod(J.g(n_, "step"), phrase)
+	while J.lt(J.g(n, "next"), J.add(now, ahead)):
+		var s = J.mod(J.g(n, "step"), phrase)
 		var half = J.eq(J.mod(s, 2.0), 0.0)
 		if (J.eq(s, 0.0) and J.t(J.g(P_, "atonal"))):
-			J.sk(n_, "shift", (J.m_floor((J.n(J.fcall(r, [])) * 12.0)) - 6.0))
+			J.sk(n, "shift", (J.m_floor((J.n(J.fcall(r, [])) * 12.0)) - 6.0))
 			pass
 		if (J.t(half) and J.t(J.g(P_, "lead"))):
 			var i = J.div(J.n(s), 2.0)
@@ -1692,20 +1692,20 @@ static func musicTick(c = null, n_ = null, now = null, ahead = null):
 					pass
 				else:
 					if (J.lt(J.fcall(r, []), J.g(P_, "dens")) and not (J.t(J.g(P_, "rest")) and J.lt(J.fcall(r, []), J.g(P_, "rest")))):
-						J.sk(n_, "wander", J.m_max_v([(-3.0), J.m_min_v([9.0, J.add(J.g(n_, "wander"), J.gi([(-2.0), (-1.0), 1.0, 1.0, 2.0], J.m_floor((J.n(J.fcall(r, [])) * 5.0))))])]))
-						d = J.g(n_, "wander")
+						J.sk(n, "wander", J.m_max_v([(-3.0), J.m_min_v([9.0, J.add(J.g(n, "wander"), J.gi([(-2.0), (-1.0), 1.0, 1.0, 2.0], J.m_floor((J.n(J.fcall(r, [])) * 5.0))))])]))
+						d = J.g(n, "wander")
 						pass
 			if (d != null):
-				musicNote(c, n_, J.g(n_, "next"), (J.add(d, (J.g(n_, "shift") if J.t(J.g(n_, "shift")) else 0.0)) if J.t(J.g(P_, "atonal")) else J.mcall(n_, "deg", [d])))
+				musicNote(c, n, J.g(n, "next"), (J.add(d, (J.g(n, "shift") if J.t(J.g(n, "shift")) else 0.0)) if J.t(J.g(P_, "atonal")) else J.mcall(n, "deg", [d])))
 				pass
 			pass
 		if ((J.t(J.g(P_, "drum")) and J.t((half if J.t(J.g(P_, "march")) else J.eq(J.mod(s, 4.0), 0.0)))) and J.lt(J.fcall(r, []), (0.5 + J.div(J.n(J.g(P_, "drum")), 2.0)))):
-			musicPulse(c, n_, J.g(n_, "next"), J.eq(J.mod(s, 8.0), 0.0))
+			musicPulse(c, n, J.g(n, "next"), J.eq(J.mod(s, 8.0), 0.0))
 			pass
-		var _o1 = n_
+		var _o1 = n
 		var _t2 = J.add(J.g(_o1, "next"), J.div(J.n(beat), 2.0))
 		J.sk(_o1, "next", _t2)
-		var _o3 = n_
+		var _o3 = n
 		var _t4 = J.n(J.g(_o3, "step"))
 		J.sk(_o3, "step", _t4 + 1.0)
 		pass
@@ -1729,14 +1729,14 @@ static func music():
 		pass
 	stopMusic()
 	J.sk(MUSIC, "scene", sc)
-	var n_ = musicGraph(c[0], themeOf(sc))
+	var n = musicGraph(c[0], themeOf(sc))
 	var _f1 = func():
-		if (not J.eq(J.g(MUSIC, "nodes"), n_)):
+		if (not J.eq(J.g(MUSIC, "nodes"), n)):
 			return null
 			pass
-		musicTick(c[0], n_, J.g(c[0], "currentTime"), (1.5 if J.t(J.g(J.builtin("document"), "hidden")) else 0.35))
-	J.sk(n_, "timer", J.fcall(J.get_global("setInterval"), [_f1, 120.0]))
-	J.sk(MUSIC, "nodes", n_)
+		musicTick(c[0], n, J.g(c[0], "currentTime"), (1.5 if J.t(J.g(J.builtin("document"), "hidden")) else 0.35))
+	J.sk(n, "timer", J.fcall(J.get_global("setInterval"), [_f1, 120.0]))
+	J.sk(MUSIC, "nodes", n)
 
 static func musicSetVol(v = null):
 	J.sk(MUSIC, "vol", J.m_max_v([0.0, J.m_min_v([1.0, J.div(J.m_round((J.n(v) * 10.0)), 10.0)])]))
@@ -1746,10 +1746,10 @@ static func musicSetVol(v = null):
 		J.sk(MUSIC, "armed", true)
 		J.call_static("localStorage", "setItem", ["lotd-music", "on"])
 		pass
-	var n_ = J.g(MUSIC, "nodes")
+	var n = J.g(MUSIC, "nodes")
 	var c = J.g(SFX, "ctx")
-	if (J.t(n_) and J.t(c)):
-		J.mcall(J.g(J.g(n_, "g"), "gain"), "setTargetAtTime", [J.m_max_v([0.0001, (J.n(J.g(J.g(n_, "P"), "vol")) * J.n(J.g(MUSIC, "vol")))]), J.g(c, "currentTime"), 0.1])
+	if (J.t(n) and J.t(c)):
+		J.mcall(J.g(J.g(n, "g"), "gain"), "setTargetAtTime", [J.m_max_v([0.0001, (J.n(J.g(J.g(n, "P"), "vol")) * J.n(J.g(MUSIC, "vol")))]), J.g(c, "currentTime"), 0.1])
 		pass
 
 static func bossBg():
@@ -1783,11 +1783,11 @@ static func scFog(y = null, o = null, c = null, rx = null, d = null):
 
 static func scLift(h = null, k = null):
 	var _f1 = func(m = null, x = null):
-		var n_ = J.parse_int(x, 16.0)
+		var n = J.parse_int(x, 16.0)
 		var _f2 = func(c = null):
 			return J.mc_padStart(J.mc_toString(J.m_min_v([255.0, J.m_round(((J.n(c) * J.n((k if J.t(k) else 1.45))) + 4.0))]), 16.0), 2.0, "0")
 		var f = _f2
-		return ((("#" + J.s(J.fcall(f, [J.shr(n_, 16.0)]))) + J.s(J.fcall(f, [J.band(J.shr(n_, 8.0), 255.0)]))) + J.s(J.fcall(f, [J.band(n_, 255.0)])))
+		return ((("#" + J.s(J.fcall(f, [J.shr(n, 16.0)]))) + J.s(J.fcall(f, [J.band(J.shr(n, 8.0), 255.0)]))) + J.s(J.fcall(f, [J.band(n, 255.0)])))
 	return J.mc_replace(h, J.re("#([0-9a-f]{6})(?![0-9a-f])", "gi"), _f1)
 
 static func scSky(id = null, top = null, mid = null, bot = null):
@@ -1830,9 +1830,9 @@ static func scTree(r = null, x = null, y = null, h = null, fill = null, fruit = 
 		pass
 	return o
 
-static func scPillars(n_ = null, base = null, col = null, top = null, lit = null):
+static func scPillars(n = null, base = null, col = null, top = null, lit = null):
 	var o = ""
-	var i = (J.n(n_) - 1.0)
+	var i = (J.n(n) - 1.0)
 	var _first1 = true
 	while true:
 		if not _first1:
@@ -1841,11 +1841,11 @@ static func scPillars(n_ = null, base = null, col = null, top = null, lit = null
 		_first1 = false
 		if not (J.ge(i, 0.0)):
 			break
-		var k = (1.0 - J.div(J.n(i), J.n(J.add(n_, 1.5))))
+		var k = (1.0 - J.div(J.n(i), J.n(J.add(n, 1.5))))
 		var w = (26.0 + (70.0 * J.n(k)))
 		var off = (120.0 + (560.0 * J.n(k)))
 		var h = ((J.n(base) - J.n(top)) * (0.45 + (0.55 * J.n(k))))
-		var c = (col if J.eq(i, 0.0) else (lit if (J.t(lit) and J.gt(i, (J.n(n_) - 3.0))) else col))
+		var c = (col if J.eq(i, 0.0) else (lit if (J.t(lit) and J.gt(i, (J.n(n) - 3.0))) else col))
 		for sx in J.iter([(-1.0), 1.0]):
 			var x = (800.0 + (J.n(sx) * J.n(off)))
 			o = (J.s(o) + (((((((((((((((((((((((("<rect x=\"" + J.s((J.n(x) - J.div(J.n(w), 2.0)))) + "\" y=\"") + J.s((J.n(base) - J.n(h)))) + "\" width=\"") + J.s(w)) + "\" height=\"") + J.s(h)) + "\" fill=\"") + J.s(c)) + "\" opacity=\"") + J.s((0.55 + (0.45 * J.n(k))))) + "\"/><rect x=\"") + J.s(((J.n(x) - J.div(J.n(w), 2.0)) - (J.n(w) * 0.12)))) + "\" y=\"") + J.s((J.n(base) - J.n(h)))) + "\" width=\"") + J.s((J.n(w) * 1.24))) + "\" height=\"") + J.s((J.n(w) * 0.22))) + "\" fill=\"") + J.s(c)) + "\" opacity=\"") + J.s((0.55 + (0.45 * J.n(k))))) + "\"/>"))
@@ -1853,7 +1853,7 @@ static func scPillars(n_ = null, base = null, col = null, top = null, lit = null
 		pass
 	return o
 
-static func scStars(r = null, n_ = null, ymax = null):
+static func scStars(r = null, n = null, ymax = null):
 	var o = "<g fill=\"#e8e0c8\">"
 	var i = 0.0
 	var _first1 = true
@@ -1862,13 +1862,13 @@ static func scStars(r = null, n_ = null, ymax = null):
 			i = J.n(i) + 1.0
 			pass
 		_first1 = false
-		if not (J.lt(i, n_)):
+		if not (J.lt(i, n)):
 			break
 		o = (J.s(o) + (((((((("<circle cx=\"" + J.mc_toFixed((J.n(J.fcall(r, [])) * 1600.0), 0.0)) + "\" cy=\"") + J.mc_toFixed((J.n(J.fcall(r, [])) * J.n(ymax)), 0.0)) + "\" r=\"") + J.mc_toFixed((0.5 + (J.n(J.fcall(r, [])) * 1.1)), 2.0)) + "\" opacity=\"") + J.mc_toFixed((0.15 + (J.n(J.fcall(r, [])) * 0.5)), 2.0)) + "\"/>"))
 		pass
 	return (J.s(o) + "</g>")
 
-static func scMotes(r = null, n_ = null, c = null, y0 = null, y1 = null, cls = null):
+static func scMotes(r = null, n = null, c = null, y0 = null, y1 = null, cls = null):
 	var g = ["", "", ""]
 	var i = 0.0
 	var _first1 = true
@@ -1877,7 +1877,7 @@ static func scMotes(r = null, n_ = null, c = null, y0 = null, y1 = null, cls = n
 			i = J.n(i) + 1.0
 			pass
 		_first1 = false
-		if not (J.lt(i, n_)):
+		if not (J.lt(i, n)):
 			break
 		var _o2 = g
 		var _k3 = J.mod(i, 3.0)
@@ -1897,16 +1897,16 @@ static func scSmoke(x = null, y = null, h = null):
 static func scWin(x = null, y = null, w = null, h = null, o = null):
 	return (((((((((((((((((((((((J.s(scGlow(J.add(x, J.div(J.n(w), 2.0)), J.add(y, J.div(J.n(h), 2.0)), (J.n(w) * 2.4), "#e8a050", (0.16 * J.n((o if J.t(o) else 1.0))))) + "<rect class=\"sc-flk\" x=\"") + J.s(x)) + "\" y=\"") + J.s(y)) + "\" width=\"") + J.s(w)) + "\" height=\"") + J.s(h)) + "\" fill=\"#e8a858\" opacity=\"") + J.mc_toFixed((0.6 * J.n((o if J.t(o) else 1.0))), 2.0)) + "\"/><path d=\"M") + J.s(J.add(x, J.div(J.n(w), 2.0)))) + " ") + J.s(y)) + "V") + J.s(J.add(y, h))) + "M") + J.s(x)) + " ") + J.s(J.add(y, J.div(J.n(h), 2.0)))) + "H") + J.s(J.add(x, w))) + "\" stroke=\"#1a120a\" stroke-width=\"1\"/>")
 
-static func scTiles(y0 = null, y1 = null, col = null, n_ = null):
+static func scTiles(y0 = null, y1 = null, col = null, n = null):
 	var o = (("<g stroke=\"" + J.s(col)) + "\" stroke-width=\"1.4\" fill=\"none\">")
-	var i = (-J.n(n_))
+	var i = (-J.n(n))
 	var _first1 = true
 	while true:
 		if not _first1:
 			i = J.n(i) + 1.0
 			pass
 		_first1 = false
-		if not (J.le(i, n_)):
+		if not (J.le(i, n)):
 			break
 		o = (J.s(o) + (((((((("<path d=\"M" + J.s((800.0 + (J.n(i) * 14.0)))) + " ") + J.s(y0)) + "L") + J.s((800.0 + (J.n(i) * 230.0)))) + " ") + J.s(y1)) + "\"/>"))
 		pass
@@ -1971,12 +1971,12 @@ static func scRuin(x = null, base = null, w = null, h = null, col = null, flip =
 	var r = scRand(J.m_round(J.add((J.n(x) * 7.0), base)))
 	var _f1 = func(v = null):
 		return J.mc_toFixed(v, 0.0)
-	var n_ = _f1
+	var n = _f1
 	var _f2 = func(rad = null, t = null):
-		return ((J.s(J.fcall(n_, [(J.n(x) - ((J.n(s) * J.n(rad)) * J.m_cos(t)))])) + " ") + J.s(J.fcall(n_, [(J.n(cy) - (J.n(rad) * J.m_sin(t)))])))
+		return ((J.s(J.fcall(n, [(J.n(x) - ((J.n(s) * J.n(rad)) * J.m_cos(t)))])) + " ") + J.s(J.fcall(n, [(J.n(cy) - (J.n(rad) * J.m_sin(t)))])))
 	var P_ = _f2
 	var _f3 = func(v_1 = null):
-		return J.fcall(n_, [J.add(x, (J.n(s) * J.n(v_1)))])
+		return J.fcall(n, [J.add(x, (J.n(s) * J.n(v_1)))])
 	var X = _f3
 	var sw = (0.0 if J.t(flip) else 1.0)
 	var rm = J.div(J.n(J.add(ri, ro)), 2.0)
@@ -1985,7 +1985,7 @@ static func scRuin(x = null, base = null, w = null, h = null, col = null, flip =
 	var yT = (J.n(base) - ((J.n(base) - J.n(cy)) * (0.64 + (J.n(J.fcall(r, [])) * 0.14))))
 	var a = (J.n(R) - J.div(J.n(p), 2.0))
 	var b = (J.n(p) * 0.1)
-	var d = (((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((("M" + J.s(J.fcall(X, [(((-J.n(R)) - J.div(J.n(p), 2.0)) - (J.n(b) * 2.0))]))) + " ") + J.s(J.fcall(n_, [base]))) + "v") + J.s(J.fcall(n_, [((-J.n(p)) * 0.3)]))) + "h") + J.s(J.fcall(n_, [(J.n(s) * J.n(J.add(J.add(w, p), (J.n(b) * 4.0))))]))) + "v") + J.s(J.fcall(n_, [(J.n(p) * 0.3)]))) + "Z") + "M") + J.s(J.fcall(X, [((-J.n(R)) - J.div(J.n(p), 2.0))]))) + " ") + J.s(J.fcall(n_, [base]))) + "V") + J.s(J.fcall(n_, [cy]))) + "H") + J.s(J.fcall(X, [((-J.n(R)) + J.div(J.n(p), 2.0))]))) + "V") + J.s(J.fcall(n_, [base]))) + "Z") + "M") + J.s(J.fcall(X, [(((-J.n(R)) - J.div(J.n(p), 2.0)) - J.n(b))]))) + " ") + J.s(J.fcall(n_, [cy]))) + "h") + J.s(J.fcall(n_, [(J.n(s) * J.n(J.add(p, (2.0 * J.n(b)))))]))) + "v") + J.s(J.fcall(n_, [(J.n(p) * 0.2)]))) + "h") + J.s(J.fcall(n_, [((-J.n(s)) * J.n(J.add(p, (2.0 * J.n(b)))))]))) + "Z") + "M") + J.s(J.fcall(X, [a]))) + " ") + J.s(J.fcall(n_, [base]))) + "V") + J.s(J.fcall(n_, [(J.n(yT) - (J.n(p) * 0.2))]))) + "H") + J.s(J.fcall(X, [J.add(a, (J.n(p) * 0.38))]))) + "V") + J.s(J.fcall(n_, [J.add(yT, (J.n(p) * 0.12))]))) + "L") + J.s(J.fcall(X, [J.add(a, (J.n(p) * 0.7))]))) + " ") + J.s(J.fcall(n_, [J.add(yT, (J.n(p) * 0.3))]))) + "V") + J.s(J.fcall(n_, [J.add(yT, (J.n(p) * 0.5))]))) + "H") + J.s(J.fcall(X, [J.add(a, p)]))) + "V") + J.s(J.fcall(n_, [base]))) + "Z") + "M") + J.s(J.fcall(P_, [ro, 0.0]))) + "A") + J.s(J.fcall(n_, [ro]))) + " ") + J.s(J.fcall(n_, [ro]))) + " 0 0 ") + J.s(sw)) + " ") + J.s(J.fcall(P_, [ro, tb]))) + "L") + J.s(J.fcall(P_, [rm, tb]))) + "L") + J.s(J.fcall(P_, [rm, J.add(ta, 0.08)]))) + "L") + J.s(J.fcall(P_, [J.add(ri, (J.n(p) * 0.1)), J.add(ta, 0.06)]))) + "L") + J.s(J.fcall(P_, [ri, ta]))) + "A") + J.s(J.fcall(n_, [ri]))) + " ") + J.s(J.fcall(n_, [ri]))) + " 0 0 ") + J.s((1.0 - J.n(sw)))) + " ") + J.s(J.fcall(P_, [ri, 0.0]))) + "Z")
+	var d = (((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((("M" + J.s(J.fcall(X, [(((-J.n(R)) - J.div(J.n(p), 2.0)) - (J.n(b) * 2.0))]))) + " ") + J.s(J.fcall(n, [base]))) + "v") + J.s(J.fcall(n, [((-J.n(p)) * 0.3)]))) + "h") + J.s(J.fcall(n, [(J.n(s) * J.n(J.add(J.add(w, p), (J.n(b) * 4.0))))]))) + "v") + J.s(J.fcall(n, [(J.n(p) * 0.3)]))) + "Z") + "M") + J.s(J.fcall(X, [((-J.n(R)) - J.div(J.n(p), 2.0))]))) + " ") + J.s(J.fcall(n, [base]))) + "V") + J.s(J.fcall(n, [cy]))) + "H") + J.s(J.fcall(X, [((-J.n(R)) + J.div(J.n(p), 2.0))]))) + "V") + J.s(J.fcall(n, [base]))) + "Z") + "M") + J.s(J.fcall(X, [(((-J.n(R)) - J.div(J.n(p), 2.0)) - J.n(b))]))) + " ") + J.s(J.fcall(n, [cy]))) + "h") + J.s(J.fcall(n, [(J.n(s) * J.n(J.add(p, (2.0 * J.n(b)))))]))) + "v") + J.s(J.fcall(n, [(J.n(p) * 0.2)]))) + "h") + J.s(J.fcall(n, [((-J.n(s)) * J.n(J.add(p, (2.0 * J.n(b)))))]))) + "Z") + "M") + J.s(J.fcall(X, [a]))) + " ") + J.s(J.fcall(n, [base]))) + "V") + J.s(J.fcall(n, [(J.n(yT) - (J.n(p) * 0.2))]))) + "H") + J.s(J.fcall(X, [J.add(a, (J.n(p) * 0.38))]))) + "V") + J.s(J.fcall(n, [J.add(yT, (J.n(p) * 0.12))]))) + "L") + J.s(J.fcall(X, [J.add(a, (J.n(p) * 0.7))]))) + " ") + J.s(J.fcall(n, [J.add(yT, (J.n(p) * 0.3))]))) + "V") + J.s(J.fcall(n, [J.add(yT, (J.n(p) * 0.5))]))) + "H") + J.s(J.fcall(X, [J.add(a, p)]))) + "V") + J.s(J.fcall(n, [base]))) + "Z") + "M") + J.s(J.fcall(P_, [ro, 0.0]))) + "A") + J.s(J.fcall(n, [ro]))) + " ") + J.s(J.fcall(n, [ro]))) + " 0 0 ") + J.s(sw)) + " ") + J.s(J.fcall(P_, [ro, tb]))) + "L") + J.s(J.fcall(P_, [rm, tb]))) + "L") + J.s(J.fcall(P_, [rm, J.add(ta, 0.08)]))) + "L") + J.s(J.fcall(P_, [J.add(ri, (J.n(p) * 0.1)), J.add(ta, 0.06)]))) + "L") + J.s(J.fcall(P_, [ri, ta]))) + "A") + J.s(J.fcall(n, [ri]))) + " ") + J.s(J.fcall(n, [ri]))) + " 0 0 ") + J.s((1.0 - J.n(sw)))) + " ") + J.s(J.fcall(P_, [ri, 0.0]))) + "Z")
 	var i = 0.0
 	var bx = (J.n(a) - (J.n(p) * 0.15))
 	var _first4 = true
@@ -2002,7 +2002,7 @@ static func scRuin(x = null, base = null, w = null, h = null, col = null, flip =
 		var si = J.div((J.m_sin(q) * J.n(k)), 2.0)
 		var cx = J.add(x, (J.n(s) * (J.n(bx) - J.div(J.n(k), 2.0))))
 		var by = (((J.n(base) - (J.n(p) * 0.3)) - J.div(J.n(k), 2.0)) - ((J.n(p) * 0.5) if J.eq(i, 2.0) else 0.0))
-		d = (J.s(d) + (((((((((((((((("M" + J.s(J.fcall(n_, [J.add((J.n(cx) - J.n(c)), si)]))) + " ") + J.s(J.fcall(n_, [((J.n(by) - J.n(si)) - J.n(c))]))) + "L") + J.s(J.fcall(n_, [J.add(J.add(cx, c), si)]))) + " ") + J.s(J.fcall(n_, [(J.n(J.add(by, si)) - J.n(c))]))) + "L") + J.s(J.fcall(n_, [(J.n(J.add(cx, c)) - J.n(si))]))) + " ") + J.s(J.fcall(n_, [J.add(J.add(by, si), c)]))) + "L") + J.s(J.fcall(n_, [((J.n(cx) - J.n(c)) - J.n(si))]))) + " ") + J.s(J.fcall(n_, [J.add((J.n(by) - J.n(si)), c)]))) + "Z"))
+		d = (J.s(d) + (((((((((((((((("M" + J.s(J.fcall(n, [J.add((J.n(cx) - J.n(c)), si)]))) + " ") + J.s(J.fcall(n, [((J.n(by) - J.n(si)) - J.n(c))]))) + "L") + J.s(J.fcall(n, [J.add(J.add(cx, c), si)]))) + " ") + J.s(J.fcall(n, [(J.n(J.add(by, si)) - J.n(c))]))) + "L") + J.s(J.fcall(n, [(J.n(J.add(cx, c)) - J.n(si))]))) + " ") + J.s(J.fcall(n, [J.add(J.add(by, si), c)]))) + "L") + J.s(J.fcall(n, [((J.n(cx) - J.n(c)) - J.n(si))]))) + " ") + J.s(J.fcall(n, [J.add((J.n(by) - J.n(si)), c)]))) + "Z"))
 		bx = (J.n(bx) - (((-J.n(k)) * 0.4) if J.t(i) else (J.n(k) * 0.95)))
 		pass
 	var j = ""
@@ -2015,7 +2015,7 @@ static func scRuin(x = null, base = null, w = null, h = null, col = null, flip =
 		_first5 = false
 		if not (J.gt(y, J.add(cy, (J.n(p) * 0.4)))):
 			break
-		j = (J.s(j) + (((((("M" + J.s(J.fcall(X, [((-J.n(R)) - J.div(J.n(p), 2.0))]))) + " ") + J.s(J.fcall(n_, [y]))) + "h") + J.s(J.fcall(n_, [(J.n(s) * J.n(p))]))) + (((((("M" + J.s(J.fcall(X, [a]))) + " ") + J.s(J.fcall(n_, [y]))) + "h") + J.s(J.fcall(n_, [(J.n(s) * J.n(p))]))) if J.gt(y, J.add(yT, (J.n(p) * 0.6))) else "")))
+		j = (J.s(j) + (((((("M" + J.s(J.fcall(X, [((-J.n(R)) - J.div(J.n(p), 2.0))]))) + " ") + J.s(J.fcall(n, [y]))) + "h") + J.s(J.fcall(n, [(J.n(s) * J.n(p))]))) + (((((("M" + J.s(J.fcall(X, [a]))) + " ") + J.s(J.fcall(n, [y]))) + "h") + J.s(J.fcall(n, [(J.n(s) * J.n(p))]))) if J.gt(y, J.add(yT, (J.n(p) * 0.6))) else "")))
 		pass
 	var t_1 = 0.32
 	var _first6 = true
@@ -2063,8 +2063,8 @@ static func scBanner(r = null, x = null, y = null, w = null, h = null, col = nul
 		_first1 = false
 		if not (J.le(i, 4.0)):
 			break
-		var tx_ = (J.n(J.add(x, J.div(J.n(w), 2.0))) - J.div((J.n(w) * J.n(i)), 4.0))
-		d = (J.s(d) + ((((((("L" + J.mc_toFixed(J.add(tx_, J.div(J.n(w), 8.0)), 0.0)) + " ") + J.mc_toFixed(J.add(y, (J.n(h) * ((0.92 + (J.n(J.fcall(r, [])) * 0.08)) if J.t(J.mod(i, 2.0)) else (0.7 + (J.n(J.fcall(r, [])) * 0.12))))), 0.0)) + "L") + J.mc_toFixed(tx_, 0.0)) + " ") + J.mc_toFixed(J.add(y, (J.n(h) * (0.76 + (J.n(J.fcall(r, [])) * 0.16)))), 0.0)))
+		var tx = (J.n(J.add(x, J.div(J.n(w), 2.0))) - J.div((J.n(w) * J.n(i)), 4.0))
+		d = (J.s(d) + ((((((("L" + J.mc_toFixed(J.add(tx, J.div(J.n(w), 8.0)), 0.0)) + " ") + J.mc_toFixed(J.add(y, (J.n(h) * ((0.92 + (J.n(J.fcall(r, [])) * 0.08)) if J.t(J.mod(i, 2.0)) else (0.7 + (J.n(J.fcall(r, [])) * 0.12))))), 0.0)) + "L") + J.mc_toFixed(tx, 0.0)) + " ") + J.mc_toFixed(J.add(y, (J.n(h) * (0.76 + (J.n(J.fcall(r, [])) * 0.16)))), 0.0)))
 		pass
 	return ((((((((((("<path d=\"M" + J.s(((J.n(x) - J.div(J.n(w), 2.0)) - 6.0))) + " ") + J.s(y)) + "H") + J.s(J.add(J.add(x, J.div(J.n(w), 2.0)), 6.0))) + "\" stroke=\"#0a0806\" stroke-width=\"4\"/><path d=\"") + J.s(d)) + "Z\" fill=\"") + J.s(col)) + "\"/>") + ((((((((((((((((((((((((((((((((("<path d=\"M" + J.s(((J.n(x) - J.div(J.n(w), 2.0)) + 4.0))) + " ") + J.s(J.add(y, 6.0))) + "V") + J.mc_toFixed(J.add(y, (J.n(h) * 0.6)), 0.0)) + "M") + J.s((J.n(J.add(x, J.div(J.n(w), 2.0))) - 4.0))) + " ") + J.s(J.add(y, 6.0))) + "V") + J.mc_toFixed(J.add(y, (J.n(h) * 0.6)), 0.0)) + "\" stroke=\"") + J.s(trim)) + "\" stroke-opacity=\".22\" stroke-width=\"2\"/><path d=\"M") + J.s(x)) + " ") + J.mc_toFixed(J.add(y, (J.n(h) * 0.2)), 0.0)) + "l") + J.mc_toFixed((J.n(w) * 0.16), 1.0)) + " ") + J.mc_toFixed((J.n(h) * 0.14), 1.0)) + "l") + J.mc_toFixed(((-J.n(w)) * 0.16), 1.0)) + " ") + J.mc_toFixed((J.n(h) * 0.14), 1.0)) + "l") + J.mc_toFixed(((-J.n(w)) * 0.16), 1.0)) + " ") + J.mc_toFixed(((-J.n(h)) * 0.14), 1.0)) + "Z\" fill=\"") + J.s(trim)) + "\" opacity=\".2\"/>") if J.t(trim) else ""))
 
@@ -2122,7 +2122,7 @@ static func arChain(x1 = null, y1 = null, x2 = null, y2 = null, c = null):
 static func arSil(d = null, o = null):
 	return (((("<path d=\"" + J.s(d)) + "\" fill=\"#050403\"") + (((" opacity=\"" + J.s(o)) + "\"") if (o != null) else "")) + "/>")
 
-static func arEyes(r = null, n_ = null, c = null, y0 = null, y1 = null):
+static func arEyes(r = null, n = null, c = null, y0 = null, y1 = null):
 	var o = (("<g fill=\"" + J.s(c)) + "\" class=\"sc-flk\">")
 	var i = 0.0
 	var _first1 = true
@@ -2131,7 +2131,7 @@ static func arEyes(r = null, n_ = null, c = null, y0 = null, y1 = null):
 			i = J.n(i) + 1.0
 			pass
 		_first1 = false
-		if not (J.lt(i, n_)):
+		if not (J.lt(i, n)):
 			break
 		var x = (J.n(J.fcall(r, [])) * 1600.0)
 		var y = J.add(y0, (J.n(J.fcall(r, [])) * (J.n(y1) - J.n(y0))))
