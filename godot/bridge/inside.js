@@ -72,6 +72,33 @@ function page(){
   if(S.mode!=='town') return blocks(mainHTML());
   return blocks(townHTML());
 }
+// ---------- the game's own creature art, as a standalone SVG Godot can load (no CSS, no filters, no shared defs)
+// The page paints its icons with CSS classes, an SVG filter and texture patterns. Here each class becomes plain fill and
+// stroke attributes, the texture and shading overlays are left out, and currentColor becomes the creature's colour.
+const ICO_CLS={b:'fill:C',m:'fill:M',dk:'fill:#0a0807',bn:'fill:#e9dfc6',gd:'fill:#d3a64d',glint:'fill:#ffe9a8;opacity:.7',lf:'fill:#4b6031',fl:'fill:#8f7c66',
+  st:'fill:none;stroke:#0a0807;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round',stb:'fill:none;stroke:C;stroke-linecap:round',
+  c:'fill:#1a1410',cs:'fill:none;stroke:#1a1410;stroke-width:1.6;stroke-linecap:round',s:'fill:none;stroke:C;stroke-width:1.8;stroke-linecap:round',gold:'fill:#c9a24a',ember:'fill:#e0703a'};
+const ICO_MEMO=new Map();
+function mixHex(a,b,t){ const p=h=>{ h=h.replace('#',''); if(h.length===3) h=h.split('').map(x=>x+x).join(''); return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)); };
+  try{ const x=p(a), y=p(b); return '#'+x.map((v,i)=>Math.round(v*t+y[i]*(1-t)).toString(16).padStart(2,'0')).join(''); }catch(e){ return a; } }
+function iconSVG(kind,rank,o){
+  const key=kind+'|'+rank+'|'+(o&&o.stage||0)+'|'+(o&&o.boss?1:0);
+  if(ICO_MEMO.has(key)) return ICO_MEMO.get(key);
+  const h=ico(kind,rank|0,o||{}), m=h.match(/<svg[^>]*?style="color:([^;"]+)[^"]*"[^>]*>([\s\S]*)<\/svg>/);
+  if(!m) return '';
+  const C=/^#[0-9a-f]{3,6}$/i.test(m[1])?m[1]:'#8a7f70', M=mixHex(C,'#0a0807',.62);
+  let body=m[2].replace(/\sfilter="[^"]*"/g,'')
+    .replace(/<(path|circle|ellipse|rect|polygon|polyline|line)\b[^>]*\b(fill|stroke)="url\([^"]*\)"[^>]*\/>/g,'')   // shading overlays
+    .replace(/<(path|circle|ellipse|rect|polygon|polyline|line)\b[^>]*class="[^"]*\btx\b[^"]*"[^>]*\/>/g,'')   // texture overlays
+    .replace(/<([a-zA-Z]+)\b([^>]*?)(\/?)>/g,(x,tag,at,sl)=>{   // each tag: its classes become a style, its own style wins after them
+      let cls='', own=''; at=at.replace(/\sclass="([^"]*)"/g,(y,c)=>{ cls=c.split(/\s+/).map(k=>ICO_CLS[k]).filter(Boolean).join(';'); return ''; })
+        .replace(/\sstyle="([^"]*)"/g,(y,v)=>{ own+=(own?';':'')+v; return ''; });
+      const st=[cls,own].filter(Boolean).join(';'); return '<'+tag+at+(st?' style="'+st+'"':'')+sl+'>'; })
+    .replace(/\bC\b(?=[;"])/g,C).replace(/\bM\b(?=[;"])/g,M).replace(/currentColor/g,C).replace(/url\(#[^)]*\)/g,'none');
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="'+C+'">'+body+'</svg>';
+  ICO_MEMO.set(key,svg); return svg;
+}
+
 // ---------- the places the client draws in 3D: the valley map and the town plan, read from the same tables as the SVG
 function world(){
   if(S.mode!=='town') return {scene:'fight'};
@@ -100,7 +127,7 @@ function unit(u,side){
   const P=u.id==='p';
   const o={key:fxKey(u),side,name:P?tx('You'):(u.nick||u.name),kind:P?'Necromancer':(u.kind||u.base||u.name),role:P?'hero':u.role,
     rank:u.rankI|0,lvl:P?S.player.lvl:u.lvl|0,hp:Math.max(0,n(u.hp)),max:P?pMax():n(u.maxHp),row:rowOf(u),
-    boss:!!u.boss,elite:!!u.elite,st:stList(u),shield:P?n(S.player.shield):n(u.ward||0)};
+    boss:!!u.boss,elite:!!u.elite,stage:u.stage|0,st:stList(u),shield:P?n(S.player.shield):n(u.ward||0)};
   if(P){ o.mana=n(S.player.mana); o.maxMana=pMana(); }
   return o;
 }
@@ -144,6 +171,7 @@ const CMDS={
   load_code:c=>{ ui.title=false; if(!importCode(c.code)) throw new Error('That save code could not be read.'); return {}; },
   export:()=>({save:JSON.stringify(S),code:exportCode()}),
   type:c=>{ const t={id:String(c.id),value:String(c.value==null?'':c.value),tagName:'INPUT',dataset:{}}; for(const f of (window.__listeners.input||[])) f({target:t}); return {}; },   // a text field, as the page's input listener reads it
+  icons:c=>({svg:(c.list||[]).map(x=>iconSVG(String(x.kind),x.rank|0,{boss:!!x.boss,elite:!!x.elite,stage:x.stage|0,role:x.role}))}),
   tr:c=>({out:(c.s||[]).map(x=>tx(String(x)))}),   // the client's own words, through the same tables
   lang:c=>{ VIEW.lang=c.v==='tr'?'tr':'en'; saveView(); return {}; },
   press:c=>{ const f=ACTIONS[c.a]; if(!f) throw new Error('No such action: '+c.a); f(c.k==null?undefined:String(c.k)); settled(); return {}; },

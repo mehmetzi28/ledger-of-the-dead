@@ -35,6 +35,34 @@ var _rng := RandomNumberGenerator.new()
 var _torches: Array[OmniLight3D] = []
 var _t := 0.0
 var world: Node3D
+var _tex := {}   # icon key -> Texture2D: the game's own creature art
+
+
+static func icon_key(u: Dictionary) -> String:
+	return "%s|%d|%d|%d" % [u.get("kind", ""), int(u.get("rank", 0)), 1 if u.get("boss", false) else 0, int(u.get("stage", 0))]
+
+
+## Fetches the art of any kind not seen yet, in one call, and keeps it for the session.
+func _fetch_icons(units: Array) -> void:
+	var want := []
+	var keys := []
+	for u in units:
+		var k := icon_key(u)
+		if not _tex.has(k) and not keys.has(k):
+			keys.append(k)
+			want.append({"kind": u.get("kind", ""), "rank": u.get("rank", 0), "boss": u.get("boss", false), "stage": u.get("stage", 0)})
+	if want.is_empty():
+		return
+	var res: Dictionary = Bridge.call_cmd({"cmd": "icons", "list": want})
+	var svgs: Array = res.get("data", {}).get("svg", []) if res.get("ok", false) else []
+	for i in keys.size():
+		var tex: Texture2D = null
+		if i < svgs.size() and str(svgs[i]) != "":
+			var img := Image.new()
+			if img.load_svg_from_string(str(svgs[i]), 4.0) == OK:
+				img.generate_mipmaps()
+				tex = ImageTexture.create_from_image(img)
+		_tex[keys[i]] = tex
 var _view := ""
 
 
@@ -276,6 +304,7 @@ func sync(state: Dictionary, animate_new := true) -> void:
 	var foes: Array = state.get("foes", []) if state.get("mode", "town") != "town" else []
 	var pos := layout(units)
 	pos.merge(layout(foes))
+	_fetch_icons(units + foes)
 	var seen := {}
 	for u in units + foes:
 		var k := str(u.key)
@@ -286,7 +315,7 @@ func sync(state: Dictionary, animate_new := true) -> void:
 			add_child(f)
 			f.position = pos[k]
 			f.home = pos[k]
-			f.build(u, cam.global_transform.basis)
+			f.build(u, cam.global_transform.basis, _tex.get(icon_key(u)))
 			f.clicked.connect(func(key): unit_clicked.emit(key))
 			figures[k] = f
 			if animate_new:

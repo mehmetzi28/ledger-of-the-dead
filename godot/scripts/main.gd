@@ -8,7 +8,7 @@ extends Node
 ##   --save=PATH      start straight from a save file or code
 ##   --gate=N         with --smoke or --shot: the gate to enter (default 1)
 ##   --lang=tr        play in Turkish;  --tab=PAGE  open a town page first (army, market, skills...)
-##   --at=WHEN        with --shot: battle (default), raise (after the room is won) or town
+##   --at=WHEN        with --shot: enter (the room as it opens), battle (default), raise (after the room is won) or town
 
 const Arena = preload("res://scripts/arena.gd")
 const Figure = preload("res://scripts/figure.gd")
@@ -660,6 +660,10 @@ func _auto() -> void:
 		fail.call("the field shows %d fighters, the rules have %d" % [arena.figures.size(), 1 + state.army.size() + state.foes.size()])
 		return
 	print("fight: %s, %d foes" % [state.run.gate, state.foes.size()])
+	if opts.has("shot") and opts.get("at") == "enter":
+		await get_tree().create_timer(1.0).timeout
+		await _shot()
+		return
 	if opts.has("shot") and opts.get("at", "battle") == "battle":
 		speed = 1.0
 		await _press("act", "strike")
