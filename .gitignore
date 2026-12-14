@@ -2,3 +2,4 @@ hunt/
 
 # Godot editor cache
 godot/.godot/
+godot/bridge/bin/

@@ -9,6 +9,7 @@ extends Node
 ##   --gate=N         with --smoke or --shot: the gate to enter (default 1)
 ##   --do=a:k;a:k     instead of a gate: press these buttons in order (tower:1, rift:1, rest;siegego)
 ##   --listen=SECS    stay that long after loading (and any --do) and quit: --record=FILE.wav saves what played
+##   --rules=packed   with --smoke: fail unless the packed rules program (bridge/pack.js) ran, not node
 ##   --lang=tr        play in Turkish;  --tab=PAGE  open a town page first (army, market, skills...)
 ##   --at=WHEN        with --shot: enter (the room as it opens), battle (default), raise (after the room is won) or town
 
@@ -687,6 +688,10 @@ func _auto() -> void:
 		get_tree().quit(1)
 	if not Bridge.start():
 		fail.call(Bridge.last_error)
+		return
+	print("rules: " + Bridge.engine)
+	if opts.has("rules") and (str(opts.rules) == "packed") != (Bridge.engine != "node"):
+		fail.call("the rules ran in %s, not the %s ones" % [Bridge.engine, opts.rules])
 		return
 	var p := str(opts.get("save", Bridge.repo_root().path_join("tests/fixtures/saves/day26.json")))
 	await _load_file(p)
