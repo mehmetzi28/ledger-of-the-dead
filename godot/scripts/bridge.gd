@@ -1,10 +1,14 @@
 extends Node
 ## The rules of Ledger of the Dead, as the web game has them.
 ##
-## For now the rules run in a Node.js process next to Godot (bridge/host.js), which loads the built index.html and
-## answers one JSON command per line. Every press goes through the web page's own ACTIONS table, so the Godot client
-## and the browser play by exactly the same code. A later step swaps the process for a JavaScript engine embedded in
-## Godot; the commands stay the same, so nothing above this file has to change.
+## The rules run in a process next to Godot that loads the built index.html and answers one JSON command per line.
+## Every press goes through the web page's own ACTIONS table, so the Godot client and the browser play by exactly the
+## same code. That process is, in order of preference:
+##   1. LOTD_RULES, if set: a packed rules program;
+##   2. lotd-rules (lotd-rules.exe) next to the game's executable, or in res://bridge/bin while developing: the rules
+##      packed into one program with Node's single executable applications (bridge/pack.js), so players need no Node;
+##   3. node (or LOTD_NODE) running bridge/host.js on ../index.html.
+## The commands are the same either way, so nothing above this file has to change.
 
 signal failed(message: String)
 
@@ -27,16 +31,41 @@ func node_path() -> String:
 	return "node.exe" if OS.get_name() == "Windows" else "node"
 
 
+var engine := ""   # which rules process runs: the packed program's path, or "node"
+
+
+## The packed rules program, if there is one.
+func packed_rules() -> String:
+	var env := OS.get_environment("LOTD_RULES")
+	if env != "":
+		return env
+	var exe := "lotd-rules.exe" if OS.get_name() == "Windows" else "lotd-rules"
+	for dir in [OS.get_executable_path().get_base_dir(), ProjectSettings.globalize_path("res://bridge/bin")]:
+		var p: String = str(dir).path_join(exe)
+		if FileAccess.file_exists(p):
+			return p
+	return ""
+
+
 func start() -> bool:
 	if ready_ok:
 		return true
-	var host := ProjectSettings.globalize_path("res://bridge/host.js")
-	var html := repo_root().path_join("index.html")
-	if not FileAccess.file_exists(html):
-		return _fail("The built game (index.html) was not found next to the godot folder: " + html)
-	var info := OS.execute_with_pipe(node_path(), PackedStringArray([host, html]), true)
-	if info.is_empty():
-		return _fail("Node.js could not be started. Install Node 20 or newer, or set LOTD_NODE to its path.")
+	var info := {}
+	var packed := packed_rules()
+	if packed != "":
+		engine = packed
+		info = OS.execute_with_pipe(packed, PackedStringArray(), true)
+		if info.is_empty():
+			return _fail("The rules program could not be started: " + packed)
+	else:
+		var host := ProjectSettings.globalize_path("res://bridge/host.js")
+		var html := repo_root().path_join("index.html")
+		if not FileAccess.file_exists(html):
+			return _fail("The built game (index.html) was not found next to the godot folder: " + html)
+		engine = "node"
+		info = OS.execute_with_pipe(node_path(), PackedStringArray([host, html]), true)
+		if info.is_empty():
+			return _fail("Node.js could not be started. Install Node 20 or newer, set LOTD_NODE to its path, or pack the rules (node godot/bridge/pack.js).")
 	_pipe = info["stdio"]
 	_err = info["stderr"]
 	_pid = info["pid"]

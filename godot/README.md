@@ -9,6 +9,20 @@ and Godot only draws what that code says. A fight in Godot and a fight in the br
 2. Build the web game once if `index.html` is stale: `node tools/build.js`.
 3. Open this `godot/` folder in the Godot editor and press Play, or run `godot --path godot` from the repository root.
 
+## Play without Node
+
+`node godot/bridge/pack.js` packs the rules into one program, `godot/bridge/bin/lotd-rules` (`.exe` on Windows), with
+Node's single executable applications. The built game, `inside.js`, the fake browser and the host all go inside a copy of
+the node binary, so the machine that plays needs no Node. The client looks for that program first: through `LOTD_RULES`,
+then next to its own executable (where it goes beside an exported game), then in `bridge/bin`. Only if none of those
+exists does it fall back to `node host.js`. The commands are the same either way. The program is about 120 MB (it is
+Node), it is built for the machine that packs it, and it is not committed (`bridge/bin` is ignored). Pack again after
+every `node tools/build.js`, because the rules inside are the ones from when it was packed.
+
+To ship a build: export the project from the Godot editor for a platform, pack the rules on that platform, and put
+`lotd-rules` beside the exported executable. CI packs it on Linux and plays the smoke test with Node out of reach
+(`--rules=packed` fails if the client fell back to Node).
+
 The menu offers the bot's saves (day 26 and day 101), a new game, or a save from the browser: paste a save code, or open a
 save file downloaded from the web game's Settings. The client keeps its own save in Godot's user folder whenever you come
 home, and **Copy the save code** in the town takes it back to the browser.
@@ -22,7 +36,9 @@ to play the turns faster.
 |---|---|
 | `bridge/host.js` | Loads the built `index.html` into Node with the same small fake browser the tests use (`tests/load-game.js`) and answers one JSON command per line on stdin. |
 | `bridge/inside.js` | Runs inside the game's scope. A press calls the page's own `ACTIONS[a](k)` and `settled()`, exactly as a click does. It returns the state to draw, the buttons the page would show on this screen (read from the page's HTML), and the turn's log lines and combat cues (the `fxe` calls the PixiJS stage also listens to). |
-| `scripts/bridge.gd` | Starts `host.js` and talks to it (autoload `Bridge`). |
+| `bridge/pack.js` | Packs host, rules and game into one program that needs no Node (see "Play without Node"). |
+| `scripts/bridge.gd` | Starts the packed rules program, or `host.js` under Node, and talks to it (autoload `Bridge`). |
+| `scripts/sound.gd` | The game's effects and music, synthesized from the same numbers as `src/scenes.js` (autoload `Sound`). |
 | `scripts/arena.gd` | The isometric field: orthographic camera at the true isometric angle, a stone floor, pillars, graves and torches lit per gate, your side on the left and the foes on the right in their front and back rows. Plays each turn's cues in order: lunges, casts, hits, falls. |
 | `scripts/figure.gd` | One fighter: the game's own painting of the creature (its `ico()` art, sent by the bridge as a plain SVG without the page's CSS, filter and textures) standing on a disc like a paper figure on a board, at boss or elite size. Without the art it falls back to simple shapes by role. Overhead: HP bar, name, conditions, and a foe's intent. |
 | `scripts/world.gd` | The valley map and the town plan in 3D, from the same tables the web page's SVG reads (`VALLEY_NODES`, `VALLEY_ROADS`, `TOWN_PLAN`, what you have seen, building levels, burnt or unpaid buildings, badges). Every place is a landmark you can click: it presses the same button as the web map or plan. |
@@ -84,8 +100,8 @@ The fonts are the web game's own (SIL Open Font License, `fonts/OFL.txt`).
 
 ## Notes for the next steps
 
-- **Shipping without Node installed.** The host can be packed with Node's single executable applications into one file that
-  ships next to the Godot export, or replaced by a JavaScript engine inside Godot. Either way the commands stay the same.
+- **A smaller rules program.** The packed program carries all of Node. An embedded JavaScript engine (QuickJS as a
+  GDExtension) would make it a few MB and remove the second process, and the commands would stay the same.
 - **Art.** Every figure is built in `figure.gd` from its role, kind and rank, so swapping in models is one function.
 - **Screens.** A screen the client does not draw natively can still be read from the page's buttons; native screens
   replace them one by one.
