@@ -44,19 +44,19 @@ jobs:
         run: ~/godot/godot --headless --path godot --import
       - name: Smoke test (a real save, one fight, back home)
         run: |
-          ~/godot/godot --headless --path godot -- --smoke 2>&1 | tee smoke.log
+          timeout 300 ~/godot/godot --headless --path godot -- --smoke 2>&1 | tee smoke.log
           grep -q "SMOKE OK" smoke.log
           ! grep -q "SCRIPT ERROR" smoke.log
       - name: Smoke test the Tower, the Rift and a siege
         run: |
           for d in "tower:1" "rift:1" "rest;siegego"; do
-            ~/godot/godot --headless --path godot -- --smoke "--do=$d" --save=$PWD/tests/fixtures/saves/day101.json 2>&1 | tee smoke.log
+            timeout 300 ~/godot/godot --headless --path godot -- --smoke "--do=$d" --save=$PWD/tests/fixtures/saves/day101.json 2>&1 | tee smoke.log
             grep -q "SMOKE OK" smoke.log
             ! grep -q "SCRIPT ERROR" smoke.log
           done
       - name: Pack the rules into one program and play with no Node
         run: |
           node godot/bridge/pack.js
-          LOTD_NODE=/nonexistent/node ~/godot/godot --headless --path godot -- --smoke --rules=packed 2>&1 | tee smoke.log
+          LOTD_NODE=/nonexistent/node timeout 300 ~/godot/godot --headless --path godot -- --smoke --rules=packed 2>&1 | tee smoke.log
           grep -q "SMOKE OK" smoke.log
           ! grep -q "SCRIPT ERROR" smoke.log

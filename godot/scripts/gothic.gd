@@ -18,9 +18,9 @@ static var _theme: Theme
 
 static func font(name: String) -> FontFile:
 	if not _fonts.has(name):
-		var f := FontFile.new()
-		var err := f.load_dynamic_font("res://fonts/%s.ttf" % name)
-		_fonts[name] = f if err == OK else null
+		# the imported font resource: it is what an exported build carries (the raw .ttf is not in the pack)
+		var path := "res://fonts/%s.ttf" % name
+		_fonts[name] = load(path) as FontFile if ResourceLoader.exists(path) else null
 	return _fonts[name]
 
 
