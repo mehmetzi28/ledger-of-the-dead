@@ -1,0 +1,648 @@
+extends Node3D
+## A fighter's body, built from code: no model files, nothing borrowed. Each creature gets a body plan from the game's own
+## description of it (its material in the web game's MAT table: bone, flesh, cloth, metal, spirit, stone, wood, glass,
+## chitin or fur, and a few names: hounds, rats, beetles, devils), coloured with its own colour, carrying its role's
+## weapon. The plan has joints (hips, torso, head, arms, legs; or body, head, legs and tail for beasts) so it can breathe,
+## swing, cast and fall apart.
+##
+## Faces +Z. Built about 1.35 units tall (the hero 1.5); bosses and elites are scaled by the figure.
+
+const BONE := Color("d9cfb8")
+const GOLD := Color("c9a24a")
+const IRON := Color("4a4640")
+const WOOD := Color("3b2f22")
+
+var mats: Array[StandardMaterial3D] = []
+var plan := "robed"
+var height := 1.35
+var j := {}            # joint name -> Node3D
+var _base := {}        # joint name -> its resting rotation
+var _t := 0.0
+var _phase := 0.0
+var _busy := false
+var _float := 0.0      # spirits hover this high
+var _scattered := false
+
+static var _grit: NoiseTexture2D
+
+
+## The body plan for a creature: a few names first, then its material.
+static func plan_of(kind: String, mat: String, role: String) -> String:
+	if role == "hero":
+		return "hero"
+	var k := kind.to_lower()
+	if k.contains("hound") or k.contains("rat"):
+		return "beast"
+	if k.contains("beetle") or k.contains("mite") or k.contains("crawler") or k.contains("flies") or k.contains("weaver"):
+		return "insect"
+	match mat:
+		"bone": return "skeleton"
+		"flesh": return "ghoul"
+		"cloth": return "robed"
+		"metal": return "knight"
+		"spirit": return "wraith"
+		"stone": return "golem"
+		"wood": return "scarecrow"
+		"glass": return "crystal"
+		"chitin": return "insect"
+		"fur": return "beast"
+	return "skeleton"
+
+
+static func is_devil(kind: String) -> bool:
+	var k := kind.to_lower()
+	for w in ["devil", "imp", "hell", "abaddon", "infernal", "pit ", "brimstone", "chain"]:
+		if k.contains(w):
+			return true
+	return false
+
+
+# ---------------------------------------------------------------- materials and parts
+func _grit_tex() -> NoiseTexture2D:
+	if _grit == null:
+		_grit = NoiseTexture2D.new()
+		_grit.width = 128
+		_grit.height = 128
+		_grit.seamless = true
+		var n := FastNoiseLite.new()
+		n.noise_type = FastNoiseLite.TYPE_CELLULAR
+		n.frequency = 0.06
+		n.fractal_octaves = 3
+		_grit.noise = n
+		var g := Gradient.new()
+		g.set_color(0, Color(0.62, 0.6, 0.57))
+		g.set_color(1, Color(1.0, 0.98, 0.95))
+		_grit.color_ramp = g
+	return _grit
+
+
+func mat(c: Color, emit := 0.0, metal := 0.0, rough := 0.85, alpha := 1.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(c.r, c.g, c.b, alpha)
+	m.roughness = rough
+	m.metallic = metal
+	if emit <= 0.0:
+		# worn, uneven surfaces: a cellular grit laid on from every side
+		m.albedo_texture = _grit_tex()
+		m.uv1_triplanar = true
+		m.uv1_scale = Vector3(2.5, 2.5, 2.5)
+	else:
+		m.emission_enabled = true
+		m.emission = c
+		m.emission_energy_multiplier = emit
+	if alpha < 1.0:
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mats.append(m)
+	return m
+
+
+func joint(name: String, parent: Node3D, pos: Vector3, rot := Vector3.ZERO) -> Node3D:
+	var n := Node3D.new()
+	n.name = name
+	n.position = pos
+	n.rotation = rot
+	parent.add_child(n)
+	j[name] = n
+	_base[name] = rot
+	return n
+
+
+func box(parent: Node3D, size: Vector3, m: Material, pos: Vector3, rot := Vector3.ZERO) -> MeshInstance3D:
+	var b := BoxMesh.new()
+	b.size = size
+	return _mi(parent, b, m, pos, rot)
+
+
+func cyl(parent: Node3D, r_top: float, r_bot: float, h: float, m: Material, pos: Vector3, rot := Vector3.ZERO, seg := 8) -> MeshInstance3D:
+	var c := CylinderMesh.new()
+	c.top_radius = r_top
+	c.bottom_radius = r_bot
+	c.height = h
+	c.radial_segments = seg
+	c.rings = 1
+	return _mi(parent, c, m, pos, rot)
+
+
+func ball(parent: Node3D, r: float, m: Material, pos: Vector3, scale_ := Vector3.ONE, seg := 10) -> MeshInstance3D:
+	var s := SphereMesh.new()
+	s.radius = r
+	s.height = r * 2.0
+	s.radial_segments = seg
+	s.rings = maxi(4, seg / 2)
+	var mi := _mi(parent, s, m, pos)
+	mi.scale = scale_
+	return mi
+
+
+## A limb hanging from a joint: a cylinder whose top sits at the joint.
+func limb(parent: Node3D, r_top: float, r_bot: float, length: float, m: Material) -> MeshInstance3D:
+	return cyl(parent, r_top, r_bot, length, m, Vector3(0, -length / 2.0, 0), Vector3.ZERO, 6)
+
+
+func _mi(parent: Node3D, mesh: Mesh, m: Material, pos: Vector3, rot := Vector3.ZERO) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = m
+	mi.position = pos
+	mi.rotation = rot
+	parent.add_child(mi)
+	return mi
+
+
+# ---------------------------------------------------------------- building
+## u: the bridge's unit; col: its colour (already bleached for your dead); foe: which side.
+func build(u: Dictionary, col: Color, foe: bool) -> void:
+	var kind := str(u.get("kind", ""))
+	var role := str(u.get("role", "striker"))
+	var m: Array = u.get("mat", ["bone", "#cfc4a8"])
+	plan = plan_of(kind, str(m[0]), role)
+	_phase = float(abs(str(u.get("key", "")).hash()) % 628) / 100.0
+	var eye := mat(Color("ff4a2a") if foe else Color("9dff8a"), 3.5)
+	match plan:
+		"hero": _hero(col, eye)
+		"skeleton": _skeleton(col, eye)
+		"ghoul": _ghoul(col, eye)
+		"robed": _robed(col, eye)
+		"knight": _knight(col, eye)
+		"wraith": _wraith(col, eye)
+		"golem": _golem(col, eye)
+		"scarecrow": _scarecrow(col, eye)
+		"crystal": _crystal(col, eye)
+		"insect": _insect(col, eye)
+		"beast": _beast(col, eye)
+	if is_devil(kind) and plan != "beast":
+		_horns(col.darkened(0.5))
+		if bool(u.get("boss", false)) or kind.to_lower().contains("devil"):
+			_wings(col.darkened(0.35))
+	if plan != "beast" and plan != "insect":
+		_arm_gear(role, col)
+	if bool(u.get("boss", false)):
+		_crown()
+	elif bool(u.get("elite", false)):
+		_torc()
+
+
+## Hips, torso, head, two arms and two legs at human proportions; parts hang from the joints.
+func _frame(hip_y: float, lean := 0.0) -> void:
+	var hips := joint("hips", self, Vector3(0, hip_y, 0))
+	var torso := joint("torso", hips, Vector3(0, 0.02, 0), Vector3(lean, 0, 0))
+	joint("head", torso, Vector3(0, 0.48, 0.02))
+	joint("arm_l", torso, Vector3(-0.22, 0.4, 0), Vector3(0, 0, -0.12))
+	joint("arm_r", torso, Vector3(0.22, 0.4, 0), Vector3(0, 0, 0.12))
+	joint("leg_l", hips, Vector3(-0.1, 0, 0))
+	joint("leg_r", hips, Vector3(0.1, 0, 0))
+
+
+func _skeleton(col: Color, eye: Material) -> void:
+	var bone := mat(col.lerp(BONE, 0.55), 0.0, 0.0, 0.7)
+	_frame(0.62)
+	for s in [-1, 1]:
+		var leg: Node3D = j["leg_l" if s < 0 else "leg_r"]
+		limb(leg, 0.035, 0.03, 0.3, bone)
+		ball(leg, 0.045, bone, Vector3(0, -0.31, 0))
+		cyl(leg, 0.03, 0.025, 0.28, bone, Vector3(0, -0.46, 0), Vector3.ZERO, 6)
+		box(leg, Vector3(0.08, 0.04, 0.16), bone, Vector3(0, -0.6, 0.04))
+		var arm: Node3D = j["arm_l" if s < 0 else "arm_r"]
+		limb(arm, 0.03, 0.025, 0.26, bone)
+		cyl(arm, 0.025, 0.02, 0.24, bone, Vector3(0, -0.39, 0.03), Vector3(0.15, 0, 0), 6)
+		ball(arm, 0.04, bone, Vector3(0, -0.53, 0.05))
+	var t: Node3D = j.torso
+	box(t, Vector3(0.24, 0.07, 0.12), bone, Vector3(0, 0.02, 0))   # pelvis
+	for i in 5:
+		box(t, Vector3(0.05, 0.05, 0.05), bone, Vector3(0, 0.08 + i * 0.065, -0.04))   # spine
+	for i in 4:
+		var rib := TorusMesh.new()
+		rib.inner_radius = 0.1 - i * 0.008
+		rib.outer_radius = 0.125 - i * 0.008
+		rib.rings = 10
+		rib.ring_segments = 4
+		var r := _mi(t, rib, bone, Vector3(0, 0.38 - i * 0.07, 0.02))
+		r.scale = Vector3(1.0, 0.6, 0.85)
+	box(t, Vector3(0.34, 0.04, 0.06), bone, Vector3(0, 0.42, -0.02))   # collarbones
+	var h: Node3D = j.head
+	ball(h, 0.12, bone, Vector3(0, 0.08, 0), Vector3(0.9, 1.05, 1.0))
+	box(h, Vector3(0.14, 0.05, 0.1), bone, Vector3(0, -0.02, 0.05))   # jaw
+	ball(h, 0.03, eye, Vector3(-0.045, 0.09, 0.1))
+	ball(h, 0.03, eye, Vector3(0.045, 0.09, 0.1))
+	height = 1.3
+
+
+func _ghoul(col: Color, eye: Material) -> void:
+	var skin := mat(col, 0.0, 0.0, 0.6)
+	var dark := mat(col.darkened(0.45))
+	_frame(0.5, 0.45)   # hunched
+	for s in [-1, 1]:
+		var leg: Node3D = j["leg_l" if s < 0 else "leg_r"]
+		leg.rotation.x = -0.25
+		_base[leg.name] = leg.rotation
+		limb(leg, 0.08, 0.06, 0.28, skin)
+		cyl(leg, 0.06, 0.05, 0.24, dark, Vector3(0, -0.36, -0.06), Vector3(0.5, 0, 0), 6)
+		var arm: Node3D = j["arm_l" if s < 0 else "arm_r"]
+		limb(arm, 0.07, 0.05, 0.34, skin)
+		cyl(arm, 0.05, 0.04, 0.32, skin, Vector3(0, -0.5, 0.06), Vector3(0.25, 0, 0), 6)
+		for c in 3:
+			cyl(arm, 0.0, 0.015, 0.1, dark, Vector3((c - 1) * 0.025, -0.7, 0.1), Vector3(0.4, 0, 0), 4)   # claws
+	var t: Node3D = j.torso
+	ball(t, 0.2, skin, Vector3(0, 0.25, 0), Vector3(1.15, 1.25, 0.9))
+	ball(t, 0.14, dark, Vector3(0, 0.36, -0.12), Vector3(1.2, 0.8, 0.8))   # the hump
+	var h: Node3D = j.head
+	h.position = Vector3(0, 0.42, 0.12)
+	ball(h, 0.11, skin, Vector3(0, 0.02, 0.02), Vector3(1.0, 0.95, 1.15))
+	box(h, Vector3(0.12, 0.04, 0.08), dark, Vector3(0, -0.06, 0.08))
+	ball(h, 0.022, eye, Vector3(-0.04, 0.04, 0.12))
+	ball(h, 0.022, eye, Vector3(0.04, 0.04, 0.12))
+	height = 1.2
+
+
+func _robe(col: Color, eye: Material, hood_col: Color) -> void:
+	var cloth := mat(col)
+	var hood := mat(hood_col)
+	var void_ := mat(Color("0b0a0a"), 0.0, 0.0, 1.0)
+	_frame(0.62)
+	# the robe hangs from the hips to the ground, ragged at the hem
+	cyl(j.hips, 0.17, 0.32, 0.64, cloth, Vector3(0, -0.3, 0), Vector3.ZERO, 9)
+	for i in 9:
+		var a := TAU * i / 9.0
+		box(j.hips, Vector3(0.1, 0.12, 0.03), cloth, Vector3(sin(a) * 0.3, -0.6, cos(a) * 0.3), Vector3(0.25, a, 0))
+	var t: Node3D = j.torso
+	cyl(t, 0.15, 0.18, 0.46, cloth, Vector3(0, 0.22, 0), Vector3.ZERO, 9)
+	box(t, Vector3(0.36, 0.05, 0.08), hood, Vector3(0, 0.02, 0.1))   # a rope belt
+	for s in [-1, 1]:
+		var arm: Node3D = j["arm_l" if s < 0 else "arm_r"]
+		limb(arm, 0.05, 0.09, 0.42, cloth)   # a sleeve, widening
+		ball(arm, 0.04, mat(BONE.darkened(0.2)), Vector3(0, -0.46, 0.02))
+	var h: Node3D = j.head
+	ball(h, 0.15, hood, Vector3(0, 0.06, -0.02), Vector3(1.0, 1.15, 1.05))
+	cyl(h, 0.0, 0.09, 0.18, hood, Vector3(0, 0.22, -0.08), Vector3(-0.5, 0, 0), 6)   # the hood's peak
+	ball(h, 0.1, void_, Vector3(0, 0.04, 0.07), Vector3(0.9, 1.0, 0.6))
+	ball(h, 0.022, eye, Vector3(-0.035, 0.06, 0.13))
+	ball(h, 0.022, eye, Vector3(0.035, 0.06, 0.13))
+
+
+func _robed(col: Color, eye: Material) -> void:
+	_robe(col, eye, col.darkened(0.3))
+	height = 1.35
+
+
+func _hero(col: Color, eye: Material) -> void:
+	var robe_col := col if col != Color() else Color("2a2630")
+	_robe(robe_col.darkened(0.15), mat(Color("7dff9a"), 4.0), robe_col.darkened(0.45))
+	# a spiked mantle and a skull at the belt
+	var t: Node3D = j.torso
+	var mantle := mat(Color("1b1a1d"))
+	cyl(t, 0.2, 0.3, 0.12, mantle, Vector3(0, 0.42, 0), Vector3.ZERO, 8)
+	for s in [-1, 1]:
+		cyl(t, 0.0, 0.04, 0.2, mat(BONE), Vector3(s * 0.22, 0.52, -0.02), Vector3(0, 0, -s * 0.5), 5)
+	ball(t, 0.06, mat(BONE), Vector3(0.14, 0.0, 0.14))
+	# the staff, its green flame lighting the hand that holds it
+	var arm: Node3D = j.arm_r
+	arm.rotation = Vector3(-0.35, 0, 0.12)
+	_base["arm_r"] = arm.rotation
+	cyl(arm, 0.025, 0.03, 1.55, mat(WOOD), Vector3(0, -0.2, 0.08), Vector3(0.35, 0, 0), 6)
+	ball(arm, 0.07, mat(BONE), Vector3(0, 0.52, 0.34))
+	ball(arm, 0.06, mat(Color("7dff9a"), 4.5), Vector3(0, 0.62, 0.36))
+	var glow := OmniLight3D.new()
+	glow.light_color = Color("7dff9a")
+	glow.light_energy = 0.9
+	glow.omni_range = 2.2
+	glow.position = Vector3(0, 0.66, 0.36)
+	arm.add_child(glow)
+	height = 1.5
+
+
+func _knight(col: Color, eye: Material) -> void:
+	var plate := mat(col.lerp(Color("8a8880"), 0.25), 0.0, 0.65, 0.45)
+	var under := mat(col.darkened(0.5))
+	var cloth := mat(Color("4a1c16") if col.r > col.b else col.darkened(0.3))
+	_frame(0.64)
+	for s in [-1, 1]:
+		var leg: Node3D = j["leg_l" if s < 0 else "leg_r"]
+		limb(leg, 0.07, 0.06, 0.32, plate)
+		ball(leg, 0.06, plate, Vector3(0, -0.33, 0.01))
+		cyl(leg, 0.06, 0.065, 0.26, plate, Vector3(0, -0.48, 0), Vector3.ZERO, 6)
+		box(leg, Vector3(0.11, 0.06, 0.2), under, Vector3(0, -0.61, 0.04))
+		var arm: Node3D = j["arm_l" if s < 0 else "arm_r"]
+		ball(arm, 0.1, plate, Vector3(0, 0.0, 0), Vector3(1.2, 0.8, 1.1))   # pauldron
+		limb(arm, 0.055, 0.05, 0.28, plate)
+		cyl(arm, 0.05, 0.055, 0.24, plate, Vector3(0, -0.4, 0.03), Vector3(0.2, 0, 0), 6)
+		box(arm, Vector3(0.08, 0.08, 0.08), under, Vector3(0, -0.54, 0.06))
+	var t: Node3D = j.torso
+	box(t, Vector3(0.36, 0.42, 0.22), plate, Vector3(0, 0.24, 0))
+	box(t, Vector3(0.3, 0.12, 0.24), plate, Vector3(0, 0.03, 0))
+	box(t, Vector3(0.2, 0.36, 0.03), cloth, Vector3(0, 0.2, 0.12))   # tabard
+	box(t, Vector3(0.38, 0.5, 0.03), cloth, Vector3(0, -0.02, -0.13), Vector3(0.12, 0, 0))   # cape
+	var h: Node3D = j.head
+	cyl(h, 0.11, 0.12, 0.24, plate, Vector3(0, 0.09, 0), Vector3.ZERO, 8)
+	box(h, Vector3(0.2, 0.02, 0.02), eye, Vector3(0, 0.1, 0.115))   # the visor's slit
+	box(h, Vector3(0.02, 0.1, 0.02), under, Vector3(0, 0.03, 0.118))
+	height = 1.4
+
+
+func _wraith(col: Color, eye: Material) -> void:
+	var shroud := mat(col.lightened(0.1), 0.0, 0.0, 1.0, 0.62)
+	shroud.emission_enabled = true
+	shroud.emission = col
+	shroud.emission_energy_multiplier = 0.4
+	var void_ := mat(Color("050505"), 0.0, 0.0, 1.0)
+	_frame(0.72)
+	_float = 0.22
+	cyl(j.hips, 0.17, 0.0, 0.7, shroud, Vector3(0, -0.32, -0.08), Vector3(-0.35, 0, 0), 8)   # trails away to nothing
+	var t: Node3D = j.torso
+	cyl(t, 0.16, 0.18, 0.46, shroud, Vector3(0, 0.22, 0), Vector3.ZERO, 8)
+	for s in [-1, 1]:
+		var arm: Node3D = j["arm_l" if s < 0 else "arm_r"]
+		arm.rotation = Vector3(-0.6, 0, s * 0.35)
+		_base[arm.name] = arm.rotation
+		limb(arm, 0.05, 0.1, 0.48, shroud)
+		for c in 3:
+			cyl(arm, 0.0, 0.012, 0.14, mat(BONE), Vector3((c - 1) * 0.03, -0.54, 0.02), Vector3.ZERO, 4)
+	var h: Node3D = j.head
+	ball(h, 0.15, shroud, Vector3(0, 0.06, -0.02), Vector3(1.0, 1.2, 1.05))
+	ball(h, 0.1, void_, Vector3(0, 0.04, 0.07), Vector3(0.9, 1.0, 0.6))
+	ball(h, 0.025, eye, Vector3(-0.035, 0.06, 0.13))
+	ball(h, 0.025, eye, Vector3(0.035, 0.06, 0.13))
+	height = 1.45
+
+
+func _golem(col: Color, eye: Material) -> void:
+	var stone := mat(col, 0.0, 0.0, 1.0)
+	var dark := mat(col.darkened(0.35), 0.0, 0.0, 1.0)
+	_frame(0.55, 0.25)
+	for s in [-1, 1]:
+		var leg: Node3D = j["leg_l" if s < 0 else "leg_r"]
+		box(leg, Vector3(0.15, 0.3, 0.16), stone, Vector3(0, -0.15, 0))
+		box(leg, Vector3(0.14, 0.24, 0.15), dark, Vector3(0, -0.42, 0.02))
+		var arm: Node3D = j["arm_l" if s < 0 else "arm_r"]
+		box(arm, Vector3(0.2, 0.18, 0.2), stone, Vector3(s * 0.04, 0.02, 0))
+		box(arm, Vector3(0.13, 0.32, 0.13), stone, Vector3(0, -0.22, 0))
+		box(arm, Vector3(0.15, 0.24, 0.15), dark, Vector3(0, -0.48, 0.04), Vector3(0.2, 0, 0))
+	var t: Node3D = j.torso
+	box(t, Vector3(0.46, 0.4, 0.3), stone, Vector3(0, 0.24, 0), Vector3(0, 0, 0.05))
+	box(t, Vector3(0.3, 0.16, 0.24), dark, Vector3(0, 0.0, 0))
+	for i in 3:
+		box(t, Vector3(0.2 - i * 0.04, 0.012, 0.02), mat(Color("ff7a30"), 1.4), Vector3(0.05 - i * 0.03, 0.18 + i * 0.07, 0.152), Vector3(0, 0, 0.4 - i * 0.5))   # cracks
+	var h: Node3D = j.head
+	h.position = Vector3(0, 0.42, 0.1)
+	box(h, Vector3(0.18, 0.16, 0.18), stone, Vector3(0, 0.06, 0))
+	ball(h, 0.025, eye, Vector3(-0.045, 0.08, 0.09))
+	ball(h, 0.025, eye, Vector3(0.045, 0.08, 0.09))
+	height = 1.3
+
+
+func _scarecrow(col: Color, eye: Material) -> void:
+	var wood := mat(col.darkened(0.15), 0.0, 0.0, 1.0)
+	var sack := mat(Color("7a6a4a"))
+	var straw := mat(Color("a08a4a"))
+	_frame(0.66)
+	cyl(j.hips, 0.04, 0.05, 0.66, wood, Vector3(0, -0.33, 0), Vector3.ZERO, 6)   # one post for legs
+	var t: Node3D = j.torso
+	cyl(t, 0.13, 0.16, 0.44, mat(col), Vector3(0, 0.22, 0), Vector3.ZERO, 7)
+	for s in [-1, 1]:
+		var arm: Node3D = j["arm_l" if s < 0 else "arm_r"]
+		arm.rotation = Vector3(0, 0, s * -1.25)   # the crossbar
+		_base[arm.name] = arm.rotation
+		limb(arm, 0.035, 0.03, 0.5, wood)
+		for c in 3:
+			cyl(arm, 0.0, 0.014, 0.16, wood, Vector3(0.02 * c, -0.48 - 0.03 * c, 0.02), Vector3(0.4 * (c - 1), 0, 0.5), 4)   # twigs
+			cyl(arm, 0.0, 0.02, 0.14, straw, Vector3(0.0, -0.08 - 0.12 * c, 0.04), Vector3(0.8, 0, 0.3 * s), 4)
+	var h: Node3D = j.head
+	ball(h, 0.13, sack, Vector3(0, 0.08, 0), Vector3(1.0, 1.1, 0.95))
+	box(h, Vector3(0.1, 0.012, 0.02), mat(Color("1a120a")), Vector3(0, 0.02, 0.125))   # stitched mouth
+	ball(h, 0.022, eye, Vector3(-0.045, 0.1, 0.11))
+	ball(h, 0.022, eye, Vector3(0.045, 0.1, 0.11))
+	cyl(h, 0.06, 0.2, 0.08, wood, Vector3(0, 0.2, 0), Vector3.ZERO, 8)   # a brim
+	cyl(h, 0.0, 0.07, 0.18, wood, Vector3(0, 0.32, -0.02), Vector3(-0.2, 0, 0), 6)
+	height = 1.4
+
+
+func _crystal(col: Color, eye: Material) -> void:
+	var glass := mat(col.lightened(0.2), 0.6, 0.2, 0.15, 0.7)
+	var core := mat(col.lightened(0.4), 2.5)
+	_frame(0.62)
+	for s in [-1, 1]:
+		var leg: Node3D = j["leg_l" if s < 0 else "leg_r"]
+		cyl(leg, 0.07, 0.03, 0.62, glass, Vector3(0, -0.31, 0), Vector3.ZERO, 4)
+		var arm: Node3D = j["arm_l" if s < 0 else "arm_r"]
+		cyl(arm, 0.06, 0.02, 0.5, glass, Vector3(0, -0.25, 0), Vector3.ZERO, 4)
+		cyl(arm, 0.0, 0.06, 0.3, glass, Vector3(s * 0.05, 0.12, 0), Vector3(0, 0, -s * 0.4), 4)   # shards on the shoulder
+	var t: Node3D = j.torso
+	cyl(t, 0.2, 0.08, 0.48, glass, Vector3(0, 0.24, 0), Vector3.ZERO, 5)
+	ball(t, 0.07, core, Vector3(0, 0.26, 0))
+	var h: Node3D = j.head
+	cyl(h, 0.0, 0.1, 0.24, glass, Vector3(0, 0.14, 0), Vector3.ZERO, 4)
+	ball(h, 0.025, eye, Vector3(0, 0.08, 0.06))
+	height = 1.4
+
+
+func _horns(c: Color) -> void:
+	var m := mat(c, 0.0, 0.0, 0.5)
+	if not j.has("head"):
+		return
+	for s in [-1, 1]:
+		var h := cyl(j.head, 0.0, 0.035, 0.2, m, Vector3(s * 0.08, 0.2, -0.02), Vector3(-0.4, 0, -s * 0.5), 5)
+		h.scale = Vector3.ONE
+
+
+func _wings(c: Color) -> void:
+	if not j.has("torso"):
+		return
+	var m := mat(c, 0.0, 0.0, 0.9, 0.92)
+	for s in [-1, 1]:
+		var w := joint("wing_" + ("l" if s < 0 else "r"), j.torso, Vector3(s * 0.1, 0.36, -0.12), Vector3(0.2, s * 0.6, s * 0.5))
+		cyl(w, 0.012, 0.02, 0.6, mat(c.darkened(0.3)), Vector3(s * 0.3, 0.1, 0), Vector3(0, 0, s * -1.2), 4)
+		for i in 3:
+			box(w, Vector3(0.22, 0.32 - i * 0.06, 0.01), m, Vector3(s * (0.15 + i * 0.16), -0.06 - i * 0.03, 0), Vector3(0, 0, s * 0.15 * i))
+
+
+func _insect(col: Color, eye: Material) -> void:
+	var shell := mat(col, 0.0, 0.3, 0.35)
+	var dark := mat(col.darkened(0.5), 0.0, 0.2, 0.5)
+	var body := joint("body", self, Vector3(0, 0.3, 0))
+	ball(body, 0.24, shell, Vector3(0, 0.02, -0.22), Vector3(1.0, 0.7, 1.35))   # abdomen
+	ball(body, 0.15, shell, Vector3(0, 0.04, 0.08), Vector3(1.1, 0.75, 0.9))    # thorax
+	box(body, Vector3(0.012, 0.16, 0.5), dark, Vector3(0, 0.18, -0.2))           # the shell's seam
+	var head := joint("head", body, Vector3(0, 0.04, 0.24))
+	ball(head, 0.1, dark, Vector3.ZERO, Vector3(1.0, 0.8, 1.0))
+	for s in [-1, 1]:
+		cyl(head, 0.0, 0.025, 0.16, dark, Vector3(s * 0.05, -0.02, 0.12), Vector3(1.4, 0, s * 0.4), 4)   # mandibles
+		ball(head, 0.025, eye, Vector3(s * 0.05, 0.04, 0.08))
+	var legs := []
+	for i in 3:
+		for s in [-1, 1]:
+			var l := joint("leg%d%s" % [i, "l" if s < 0 else "r"], body, Vector3(s * 0.12, 0.0, 0.12 - i * 0.14), Vector3(0, 0, s * 1.0))
+			cyl(l, 0.02, 0.015, 0.24, dark, Vector3(s * 0.0, -0.12, 0), Vector3.ZERO, 4)
+			cyl(l, 0.015, 0.008, 0.26, dark, Vector3(s * -0.1, -0.3, 0), Vector3(0, 0, s * -0.9), 4)
+			legs.append(l)
+	height = 0.75
+
+
+func _beast(col: Color, eye: Material) -> void:
+	var fur := mat(col, 0.0, 0.0, 1.0)
+	var dark := mat(col.darkened(0.45), 0.0, 0.0, 1.0)
+	var body := joint("body", self, Vector3(0, 0.46, 0))
+	ball(body, 0.22, fur, Vector3(0, 0, -0.05), Vector3(0.95, 0.95, 1.7))
+	ball(body, 0.18, fur, Vector3(0, 0.05, 0.2), Vector3(1.0, 1.05, 1.0))   # shoulders
+	for i in 4:
+		cyl(body, 0.0, 0.03, 0.12, dark, Vector3(0, 0.2, 0.18 - i * 0.12), Vector3(-0.3, 0, 0), 4)   # a ridge of bristles
+	var head := joint("head", body, Vector3(0, 0.12, 0.38))
+	ball(head, 0.12, fur, Vector3.ZERO, Vector3(1.0, 0.9, 1.1))
+	cyl(head, 0.05, 0.08, 0.2, dark, Vector3(0, -0.03, 0.14), Vector3(PI / 2, 0, 0), 6)   # the snout
+	for s in [-1, 1]:
+		cyl(head, 0.0, 0.04, 0.12, dark, Vector3(s * 0.07, 0.12, -0.02), Vector3(-0.3, 0, s * 0.3), 4)   # ears
+		ball(head, 0.022, eye, Vector3(s * 0.055, 0.04, 0.09))
+		cyl(head, 0.0, 0.012, 0.05, mat(BONE), Vector3(s * 0.03, -0.08, 0.22), Vector3(PI, 0, 0), 4)   # fangs
+	for i in 2:
+		for s in [-1, 1]:
+			var l := joint("leg%d%s" % [i, "l" if s < 0 else "r"], body, Vector3(s * 0.12, -0.08, 0.2 - i * 0.38))
+			limb(l, 0.05, 0.035, 0.38, fur if i == 0 else dark)
+			box(l, Vector3(0.07, 0.03, 0.1), dark, Vector3(0, -0.38, 0.03))
+	var tail := joint("tail", body, Vector3(0, 0.04, -0.4), Vector3(-0.9, 0, 0))
+	limb(tail, 0.03, 0.008, 0.5, dark)
+	height = 0.85
+
+
+# ---------------------------------------------------------------- gear
+func _arm_gear(role: String, col: Color) -> void:
+	if not j.has("arm_r"):
+		return
+	var iron := mat(IRON, 0.0, 0.7, 0.4)
+	var wood := mat(WOOD)
+	var r: Node3D = j.arm_r
+	var l: Node3D = j.arm_l
+	var hand_r := Vector3(0, -0.52, 0.05)
+	var hand_l := Vector3(0, -0.52, 0.05)
+	match role:
+		"vanguard":
+			# a heater shield on the left arm, a mace in the right
+			var sh := joint("shield", l, hand_l + Vector3(-0.02, 0.12, 0.1))
+			box(sh, Vector3(0.36, 0.44, 0.04), mat(col.darkened(0.35), 0.0, 0.3, 0.6), Vector3.ZERO)
+			cyl(sh, 0.0, 0.18, 0.16, mat(col.darkened(0.35), 0.0, 0.3, 0.6), Vector3(0, -0.28, 0), Vector3(PI, 0, 0), 4).scale = Vector3(1, 1, 0.2)
+			ball(sh, 0.05, mat(GOLD, 0.0, 0.8, 0.3), Vector3(0, 0.02, 0.03))
+			cyl(r, 0.018, 0.018, 0.42, wood, hand_r + Vector3(0, 0.1, 0.12), Vector3(1.2, 0, 0), 6)
+			ball(r, 0.07, iron, hand_r + Vector3(0, 0.18, 0.32), Vector3.ONE, 6)
+		"striker":
+			var blade := joint("blade", r, hand_r, Vector3(1.0, 0, 0))
+			box(blade, Vector3(0.05, 0.62, 0.012), mat(Color("9a968c"), 0.0, 0.85, 0.25), Vector3(0, 0.36, 0))
+			box(blade, Vector3(0.18, 0.03, 0.04), iron, Vector3(0, 0.04, 0))
+			cyl(blade, 0.02, 0.02, 0.12, wood, Vector3(0, -0.04, 0), Vector3.ZERO, 6)
+		"mender":
+			cyl(r, 0.02, 0.025, 1.2, wood, hand_r + Vector3(0, 0.25, 0.04), Vector3.ZERO, 6)
+			var lamp := joint("lamp", r, hand_r + Vector3(0, 0.88, 0.04))
+			box(lamp, Vector3(0.1, 0.12, 0.1), iron, Vector3.ZERO)
+			ball(lamp, 0.04, mat(Color("e8d27a"), 4.0), Vector3.ZERO)
+		"reaper":
+			var pole := joint("scythe", r, hand_r, Vector3(0.3, 0, 0))
+			cyl(pole, 0.018, 0.022, 1.4, wood, Vector3(0, 0.3, 0), Vector3.ZERO, 6)
+			box(pole, Vector3(0.03, 0.06, 0.5), mat(Color("8a867c"), 0.0, 0.85, 0.3), Vector3(0, 0.98, 0.22), Vector3(0.25, 0, 0))
+		"hexer":
+			var orb := joint("orb", l, hand_l + Vector3(0, 0.05, 0.12))
+			ball(orb, 0.07, mat(Color("c8ff6a"), 3.0), Vector3.ZERO)
+			var halo := TorusMesh.new()
+			halo.inner_radius = 0.09
+			halo.outer_radius = 0.105
+			_mi(orb, halo, mat(Color("c8ff6a"), 2.0), Vector3.ZERO, Vector3(PI / 2, 0, 0))
+
+
+func _crown() -> void:
+	var g := mat(GOLD, 0.6, 0.9, 0.3)
+	var at: Node3D = j.get("head", self)
+	var y := 0.24 if j.has("hips") else 0.12
+	cyl(at, 0.12, 0.11, 0.05, g, Vector3(0, y, 0), Vector3.ZERO, 10)
+	for i in 6:
+		var a := TAU * i / 6.0
+		cyl(at, 0.0, 0.025, 0.09, g, Vector3(sin(a) * 0.11, y + 0.07, cos(a) * 0.11), Vector3.ZERO, 4)
+
+
+func _torc() -> void:
+	var at: Node3D = j.get("torso", j.get("body", self))
+	var band := TorusMesh.new()
+	band.inner_radius = 0.12
+	band.outer_radius = 0.15
+	band.rings = 12
+	band.ring_segments = 5
+	_mi(at, band, mat(GOLD, 0.4, 0.9, 0.3), Vector3(0, 0.44 if j.has("hips") else 0.1, 0.02))
+
+
+# ---------------------------------------------------------------- motion
+func _process(dt: float) -> void:
+	if _scattered:
+		return
+	_t += dt
+	var s := sin(_t * 1.7 + _phase)
+	position.y = _float + (0.06 * sin(_t * 1.3 + _phase) if _float > 0 else 0.0)
+	if _busy:
+		return
+	if j.has("torso"):
+		j.torso.rotation.x = _base.torso.x + 0.025 * s
+		j.head.rotation.y = 0.12 * sin(_t * 0.5 + _phase)
+		j.arm_l.rotation.x = _base.arm_l.x + 0.06 * s
+		j.arm_r.rotation.x = _base.arm_r.x - 0.06 * s
+	if j.has("body"):
+		j.body.position.y = (0.3 if plan == "insect" else 0.46) + 0.01 * s
+		j.head.rotation.y = 0.18 * sin(_t * 0.7 + _phase)
+	if j.has("tail"):
+		j.tail.rotation.z = 0.35 * sin(_t * 2.3 + _phase)
+	if j.has("wing_l"):
+		j.wing_l.rotation.y = _base.wing_l.y - 0.15 * s
+		j.wing_r.rotation.y = _base.wing_r.y + 0.15 * s
+
+
+## A blow: the weapon arm draws back and comes down (a beast lunges with its head).
+func swing(t := 0.28) -> void:
+	var tw := create_tween()
+	_busy = true
+	if j.has("arm_r"):
+		var a: Node3D = j.arm_r
+		tw.tween_property(a, "rotation:x", -2.3, t * 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(a, "rotation:x", 0.5, t * 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(a, "rotation:x", float(_base.arm_r.x), t * 0.45)
+	elif j.has("head"):
+		var h: Node3D = j.head
+		var z0 := h.position.z
+		tw.tween_property(h, "position:z", z0 + 0.15, t * 0.4)
+		tw.tween_property(h, "position:z", z0, t * 0.5)
+	tw.tween_callback(func(): _busy = false)
+
+
+## A spell: both arms rise and fall.
+func raise_arms() -> void:
+	if not j.has("arm_l"):
+		return
+	_busy = true
+	var tw := create_tween().set_parallel(true)
+	for n in ["arm_l", "arm_r"]:
+		tw.tween_property(j[n], "rotation:x", -2.6, 0.16).set_trans(Tween.TRANS_SINE)
+	tw.chain().tween_interval(0.08)
+	var back := tw.chain().set_parallel(true)
+	for n in ["arm_l", "arm_r"]:
+		back.tween_property(j[n], "rotation:x", float(_base[n].x), 0.24).set_trans(Tween.TRANS_SINE)
+	back.chain().tween_callback(func(): _busy = false)
+
+
+## The dead fall apart: a skeleton or a golem breaks into its pieces on the ground. Returns false for bodies that fall
+## whole (the figure tips them over instead).
+func collapse() -> bool:
+	if plan != "skeleton" and plan != "golem" and plan != "crystal" and plan != "scarecrow":
+		return false
+	_scattered = true
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(_phase * 1000)
+	var parts: Array[MeshInstance3D] = []
+	for n in find_children("*", "MeshInstance3D", true, false):
+		parts.append(n)
+	for p in parts:
+		var g := p.global_transform
+		p.get_parent().remove_child(p)
+		add_child(p)
+		p.global_transform = g
+		var to := Vector3(p.position.x * 1.4 + rng.randf_range(-0.3, 0.3), 0.04 + rng.randf_range(0.0, 0.06), p.position.z * 1.4 + rng.randf_range(-0.3, 0.3))
+		var tw := create_tween().set_parallel(true)
+		var d := rng.randf_range(0.3, 0.55)
+		tw.tween_property(p, "position", to, d).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		tw.tween_property(p, "rotation", Vector3(rng.randf_range(-1.5, 1.5), rng.randf_range(0, TAU), rng.randf_range(-1.5, 1.5)), d)
+	return true
+
+
+func scattered() -> bool:
+	return _scattered

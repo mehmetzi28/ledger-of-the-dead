@@ -40,6 +40,7 @@ to play the turns faster.
 | `scripts/bridge.gd` | Starts the packed rules program, or `host.js` under Node, and talks to it (autoload `Bridge`). |
 | `scripts/sound.gd` | The game's effects and music, synthesized from the same numbers as `src/scenes.js` (autoload `Sound`). |
 | `scripts/arena.gd` | The isometric field: orthographic camera at the true isometric angle, a stone floor, pillars, graves and torches lit per gate, your side on the left and the foes on the right in their front and back rows. Plays each turn's cues in order: lunges, casts, hits, falls. |
+| `scripts/model.gd` | A fighter's body, built in code with no model files: a body plan from the creature's material in the web game's `MAT` table (skeleton, ghoul, robed, knight, wraith, golem, scarecrow, crystal, insect, beast; hounds, rats, beetles and devils by name), its own colour, its role's weapon, a crown for bosses and a torc for elites. Joints let it breathe, swing, cast, fall, and (skeletons, golems, crystals, scarecrows) break into pieces. |
 | `scripts/figure.gd` | One fighter: the game's own painting of the creature (its `ico()` art, sent by the bridge as a plain SVG without the page's CSS, filter and textures) standing on a disc like a paper figure on a board, at boss or elite size. Without the art it falls back to simple shapes by role. Overhead: HP bar, name, conditions, and a foe's intent. |
 | `scripts/world.gd` | The valley map and the town plan in 3D, from the same tables the web page's SVG reads (`VALLEY_NODES`, `VALLEY_ROADS`, `TOWN_PLAN`, what you have seen, building levels, burnt or unpaid buildings, badges). Every place is a landmark you can click: it presses the same button as the web map or plan. |
 | `scripts/main.gd` | The menu, the action bar, the log, and a page reader that draws every other screen (all town pages, raising, events, doors, the fall, sieges) from blocks the bridge reads out of the web page: headings, text, rows of buttons, dropdowns, text fields and bars. |
@@ -75,8 +76,7 @@ Drawn natively in 3D so far: fights (each gate lit its own way, plus three place
 black spires, fire seams and rising embers; the Rift's broken floor over the void with drifting stones and crystals;
 a siege on your own walls at night, with the barred gate, braziers and barricades), the army in the yard, the valley map (fog, roads, steps, where you stand, the
 road's encounters) and the town plan (buildings by level, burnt and unpaid ones, badges). Everything else is the page
-reader: plain, but complete. Not yet: item icons on the pages (the page reader leaves SVG out);
-3D models and animation (the painted figures stand in for them).
+reader: plain, but complete. Not yet: item icons on the pages (the page reader leaves SVG out).
 
 ## Sound and music
 
@@ -91,6 +91,13 @@ kept in `user://settings.json`; both are on by default here (the browser waits f
 
 `--listen=SECS --record=FILE.wav` (with `--save`, `--do`) stays that long and saves what played, to check by ear.
 
+## Figures
+
+By default every fighter is a 3D body built in `scripts/model.gd`, from the creature's own description in the web game
+(its material and colour in `MAT`, its role, its rank). The **Models / Paintings** button in the top bar (or
+`--figures=paintings`) swaps in the game's own paintings on cards instead. Your dead are bleached toward bone and their
+eyes burn green; the foes' eyes burn red. `--shot=PATH --zoom=SIZE,X,Z` takes a close look for checking them.
+
 ## The look
 
 `scripts/gothic.gd` gives the client its face: worn stone frames with rivets around dark, ink-stained parchment, a
@@ -102,6 +109,7 @@ The fonts are the web game's own (SIL Open Font License, `fonts/OFL.txt`).
 
 - **A smaller rules program.** The packed program carries all of Node. An embedded JavaScript engine (QuickJS as a
   GDExtension) would make it a few MB and remove the second process, and the commands would stay the same.
-- **Art.** Every figure is built in `figure.gd` from its role, kind and rank, so swapping in models is one function.
+- **Art.** The bodies are built from primitives in `model.gd`, one function per plan. Hand-made models could replace one
+  plan at a time; the joints (hips, torso, head, arms, legs) are what the animations need.
 - **Screens.** A screen the client does not draw natively can still be read from the page's buttons; native screens
   replace them one by one.

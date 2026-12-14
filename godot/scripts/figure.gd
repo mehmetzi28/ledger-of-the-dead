@@ -1,7 +1,7 @@
 extends Node3D
-## One fighter on the isometric field, built from simple shapes until real models exist.
-## Its look comes from its role (vanguard shield, striker blade, mender staff, reaper scythe, hexer orb), its side,
-## its kind (a muted colour of its own) and its rank (bosses are large, elites carry a gold band).
+## One fighter on the isometric field: a body built in code (model.gd: its plan from the creature's material, its
+## weapon from its role, its colour from its kind) or, with the Paintings style, the game's own painting of it standing
+## like a paper figure. Its side shows in its disc and its eyes; bosses are large and crowned, elites wear a gold torc.
 
 signal clicked(key: String)
 
@@ -9,6 +9,7 @@ const BONE := Color("d9cfb8")
 const FOE_RIM := Color("6e2419")
 const ALLY_RIM := Color("3f5230")
 const GOLD := Color("c9a24a")
+const Model = preload("res://scripts/model.gd")
 
 var key := ""
 var side := "ally"
@@ -65,6 +66,17 @@ func _part(mesh: Mesh, mat: Material, pos: Vector3, rot := Vector3.ZERO, parent:
 
 
 var _sprite: Sprite3D
+var _rig: Model
+var _col := Color()
+var _foe := false
+
+
+func _make_rig() -> void:
+	_rig = Model.new()
+	_rig.build(data, _col, _foe)
+	_body.add_child(_rig)
+	_mats.append_array(_rig.mats)
+	_height = _rig.height * _body.scale.y
 
 
 func build(u: Dictionary, cam_basis: Basis, art: Texture2D = null) -> void:
@@ -81,13 +93,13 @@ func build(u: Dictionary, cam_basis: Basis, art: Texture2D = null) -> void:
 
 	_body = Node3D.new()
 	add_child(_body)
-	_body.rotation_degrees.y = -90.0 if foe else 90.0   # faces the other side of the field (+X for allies)
+	_body.rotation_degrees.y = -58.0 if foe else 58.0   # faces the other side of the field, turned a little to the viewer
 
-	var base_col := kind_color(kind, foe)
+	# the creature's own colour from the web game's MAT table (a made-up muted one if it has none)
+	var m: Array = u.get("mat", [])
+	var base_col := Color(str(m[1])) if m.size() > 1 else kind_color(kind, foe)
 	if not foe and not hero:
-		base_col = base_col.lerp(BONE, 0.45)   # your dead are bleached
-	var skin := _mat(base_col)
-	var dark := _mat(base_col.darkened(0.45))
+		base_col = base_col.lerp(BONE, 0.35)   # your dead are bleached
 	var rim := _mat(FOE_RIM if foe else ALLY_RIM, 0.15)
 
 	# the ground disc tells the sides apart at a glance
@@ -97,97 +109,11 @@ func build(u: Dictionary, cam_basis: Basis, art: Texture2D = null) -> void:
 	disc.height = 0.05
 	_part(disc, rim, Vector3(0, 0.03, 0), Vector3.ZERO, self)   # on the ground, not on the body: it stays when the body falls
 
-	if hero:
-		var robe := CylinderMesh.new()
-		robe.top_radius = 0.12
-		robe.bottom_radius = 0.36
-		robe.height = 1.05
-		_part(robe, _mat(Color("1d2420")), Vector3(0, 0.55, 0))
-		var hood := SphereMesh.new()
-		hood.radius = 0.19
-		hood.height = 0.4
-		_part(hood, _mat(Color("161b18")), Vector3(0, 1.18, 0))
-		var face := SphereMesh.new()
-		face.radius = 0.1
-		face.height = 0.2
-		_part(face, _mat(Color("9fd6a0"), 2.0), Vector3(0, 1.16, 0.1))
-		var staff := CylinderMesh.new()
-		staff.top_radius = 0.025
-		staff.bottom_radius = 0.03
-		staff.height = 1.6
-		_part(staff, _mat(Color("3b2f22")), Vector3(0.3, 0.8, 0.1))
-		var gem := SphereMesh.new()
-		gem.radius = 0.09
-		gem.height = 0.18
-		_part(gem, _mat(Color("7dff9a"), 4.0), Vector3(0.3, 1.65, 0.1))
-		var glow := OmniLight3D.new()
-		glow.light_color = Color("7dff9a")
-		glow.light_energy = 0.9
-		glow.omni_range = 2.2
-		glow.position = Vector3(0.3, 1.65, 0.1)
-		_body.add_child(glow)
-		_height = 1.5
-	else:
-		var wide := 0.27 if role == "vanguard" else 0.2
-		var torso := CapsuleMesh.new()
-		torso.radius = wide
-		torso.height = 0.95
-		_part(torso, skin, Vector3(0, 0.55, 0))
-		var head := SphereMesh.new()
-		head.radius = 0.15
-		head.height = 0.3
-		_part(head, dark if foe else skin, Vector3(0, 1.12, 0))
-		var eye := SphereMesh.new()
-		eye.radius = 0.035
-		eye.height = 0.07
-		var eye_mat := _mat(Color("ff5a3a") if foe else Color("b8ffb0"), 3.0)
-		_part(eye, eye_mat, Vector3(-0.06, 1.15, 0.13))
-		_part(eye, eye_mat, Vector3(0.06, 1.15, 0.13))
-		match role:
-			"vanguard":
-				var sh := BoxMesh.new()
-				sh.size = Vector3(0.5, 0.65, 0.07)
-				_part(sh, _mat(Color("4a4038"), 0.0, 0.4), Vector3(0, 0.6, 0.3))
-			"striker":
-				var bl := BoxMesh.new()
-				bl.size = Vector3(0.05, 0.75, 0.03)
-				_part(bl, _mat(Color("8d8a80"), 0.0, 0.8), Vector3(0.28, 0.75, 0.2), Vector3(35, 0, 0))
-			"mender":
-				var st := CylinderMesh.new()
-				st.top_radius = 0.02
-				st.bottom_radius = 0.025
-				st.height = 1.3
-				_part(st, _mat(Color("3b2f22")), Vector3(0.26, 0.65, 0.05))
-				var orb := SphereMesh.new()
-				orb.radius = 0.07
-				orb.height = 0.14
-				_part(orb, _mat(Color("e8d27a"), 3.0), Vector3(0.26, 1.33, 0.05))
-			"reaper":
-				var pole := CylinderMesh.new()
-				pole.top_radius = 0.02
-				pole.bottom_radius = 0.02
-				pole.height = 1.5
-				_part(pole, _mat(Color("3b2f22")), Vector3(0.28, 0.75, 0.0), Vector3(0, 0, -12))
-				var bladem := BoxMesh.new()
-				bladem.size = Vector3(0.05, 0.12, 0.6)
-				_part(bladem, _mat(Color("9a968c"), 0.0, 0.8), Vector3(0.43, 1.45, 0.25))
-			"hexer":
-				var hx := SphereMesh.new()
-				hx.radius = 0.1
-				hx.height = 0.2
-				_part(hx, _mat(Color("c8ff6a"), 3.0), Vector3(0, 1.5, 0.15))
-		_height = 1.35
-	if elite:
-		var band := TorusMesh.new()
-		band.inner_radius = 0.2
-		band.outer_radius = 0.25
-		_part(band, _mat(GOLD, 0.5, 0.9), Vector3(0, 0.98, 0))
+	_col = base_col
+	_foe = foe
+	if art == null:
+		_make_rig()
 	if boss:
-		var crown := CylinderMesh.new()
-		crown.top_radius = 0.2
-		crown.bottom_radius = 0.14
-		crown.height = 0.14
-		_part(crown, _mat(GOLD, 0.8, 0.9), Vector3(0, 1.3, 0))
 		_body.scale = Vector3.ONE * 1.7
 		_height *= 1.7
 	elif elite:
@@ -364,6 +290,8 @@ func lunge_to(target: Vector3, t := 0.28) -> void:
 	var dir := (target - home)
 	dir.y = 0
 	var to := home + dir.normalized() * minf(dir.length() * 0.45, 1.6)
+	if _rig:
+		_rig.swing(t)
 	var tw := create_tween()
 	tw.tween_property(self, "position", to, t * 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(self, "position", home, t * 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
@@ -376,6 +304,8 @@ func cast() -> void:
 		tc.tween_property(_sprite, "position:y", y0 + 0.25, 0.14).set_trans(Tween.TRANS_SINE)
 		tc.tween_property(_sprite, "position:y", y0, 0.2).set_trans(Tween.TRANS_SINE)
 		return
+	if _rig:
+		_rig.raise_arms()
 	var tw := create_tween()
 	tw.tween_property(_body, "position:y", 0.25, 0.14).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(_body, "position:y", 0.0, 0.2).set_trans(Tween.TRANS_SINE)
@@ -416,6 +346,9 @@ func fall() -> void:
 		tf.tween_property(_sprite, "modulate", Color(0.35, 0.33, 0.3), 0.4)
 		_bar_root.visible = false
 		return
+	if _rig and _rig.collapse():
+		_bar_root.visible = false   # a skeleton or a golem lies in pieces where it stood
+		return
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(_body, "rotation_degrees:z", 82.0 * facing, 0.45).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	tw.tween_property(_body, "position:y", 0.05, 0.45)
@@ -430,6 +363,15 @@ func rise() -> void:
 		tr.tween_property(_sprite, "position:y", _height / 2.0 + 0.04, 0.45)
 		tr.tween_property(_sprite, "modulate", Color(0.92, 0.88, 0.82), 0.45)
 		_bar_root.visible = true
+		return
+	if _rig and _rig.scattered():
+		# the pieces are gone; the creature stands up whole from the ground
+		for m in _rig.mats:
+			_mats.erase(m)
+		_rig.queue_free()
+		_make_rig()
+		_bar_root.visible = true
+		emerge()
 		return
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(_body, "rotation_degrees:z", 0.0, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

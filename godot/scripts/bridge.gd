@@ -40,10 +40,19 @@ func packed_rules() -> String:
 	if env != "":
 		return env
 	var exe := "lotd-rules.exe" if OS.get_name() == "Windows" else "lotd-rules"
-	for dir in [OS.get_executable_path().get_base_dir(), ProjectSettings.globalize_path("res://bridge/bin")]:
-		var p: String = str(dir).path_join(exe)
-		if FileAccess.file_exists(p):
-			return p
+	var beside := OS.get_executable_path().get_base_dir().path_join(exe)
+	if FileAccess.file_exists(beside):
+		return beside
+	# while developing: only if it was packed after the last change to the game or the bridge, so a stale pack never
+	# plays old rules (node runs the current ones instead)
+	var dev := ProjectSettings.globalize_path("res://bridge/bin").path_join(exe)
+	if FileAccess.file_exists(dev):
+		var t := FileAccess.get_modified_time(dev)
+		for src in [repo_root().path_join("index.html"), ProjectSettings.globalize_path("res://bridge/inside.js"), ProjectSettings.globalize_path("res://bridge/host.js")]:
+			if FileAccess.file_exists(src) and FileAccess.get_modified_time(src) > t:
+				push_warning("The packed rules are older than %s; using node. Pack again: node godot/bridge/pack.js" % src.get_file())
+				return ""
+		return dev
 	return ""
 
 
