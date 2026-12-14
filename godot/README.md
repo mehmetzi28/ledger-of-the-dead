@@ -49,7 +49,8 @@ files. Only then does it fall back to `node host.js`. Pack again after every `no
 | `scripts/model.gd` | A fighter's body, built in code with no model files: a body plan from the creature's material in the web game's `MAT` table (skeleton, ghoul, robed, knight, wraith, golem, scarecrow, crystal, insect, beast; hounds, rats, beetles and devils by name), its own colour, its role's weapon, a crown for bosses and a torc for elites. Joints let it breathe, swing, cast, fall, and (skeletons, golems, crystals, scarecrows) break into pieces. |
 | `scripts/figure.gd` | One fighter: the game's own painting of the creature (its `ico()` art, sent by the bridge as a plain SVG without the page's CSS, filter and textures) standing on a disc like a paper figure on a board, at boss or elite size. Without the art it falls back to simple shapes by role. Overhead: HP bar, name, conditions, and a foe's intent. |
 | `scripts/world.gd` | The valley map and the town plan in 3D, from the same tables the web page's SVG reads (`VALLEY_NODES`, `VALLEY_ROADS`, `TOWN_PLAN`, what you have seen, building levels, burnt or unpaid buildings, badges). Every place is a landmark you can click: it presses the same button as the web map or plan. |
-| `scripts/main.gd` | The menu, the action bar, the log, and a page reader that draws every other screen (all town pages, raising, events, doors, the fall, sieges) from blocks the bridge reads out of the web page: headings, text, rows of buttons, dropdowns, text fields and bars. |
+| `scripts/main.gd` | The menu, the action bar, the log, and the sheet and rail where every other screen is drawn (all town pages, raising, events, doors, the fall, sieges). |
+| `scripts/page.gd` | Lays those screens out from the tree the bridge reads out of the web page (`view()` in `inside.js`): rows, columns, grids and framed windows around styled text, the page's painted icons, stat glyphs and coins inline, buttons, dropdowns, text fields, bars and folds. |
 
 Commands the host understands: `hello`, `state`, `new_game`, `load_json {save}`, `load_code {code}`, `export`,
 `press {a, k}`, `type {id, value}`, `lang {v}`, `tr {s}`, `icons {list}`. `press` takes any `data-a`/`data-k` pair from the web page and
@@ -127,6 +128,17 @@ eyes burn green; the foes' eyes burn red. `--shot=PATH --zoom=SIZE,X,Z` takes a 
 crimson rule under Cinzel headings in old gold, EB Garamond text, crimson bars in iron troughs, and a vignette over the
 field. The mood follows dark gothic dungeon games; every texture is drawn from noise at start-up, nothing is borrowed.
 The fonts are the web game's own (SIL Open Font License, `fonts/OFL.txt`).
+
+### Pages laid out like the browser's
+
+The bridge reads the web game's own stylesheet once (`CSSX` in `inside.js`): plain selectors (classes, tags, attributes,
+`:not()`, descendant and child), `!important`, `var()`, `color-mix()` and the media queries for a 1280 px window. Rules
+with a state (`:hover`), pseudo elements or sibling combinators are left out. Each element's computed look gives the
+client what it needs: grid (and its columns, or `auto-fill` minimum width), flex row, wrap or column, a frame's background,
+border (with a left edge in its own colour) and padding, text colour, size, weight and face, and `display:none`. Flex and
+grid items become blocks, as in CSS. `<details>` becomes a fold the player opens. So a stat tile, an item card in its
+rarity's colour, a skill card or a gate card here has the shape and colours it has in the browser, and a change to
+`src/style.css` shows up in the client with nothing to port.
 
 ## Notes for the next steps
 
