@@ -57,6 +57,8 @@ func build(n: Dictionary, width: float) -> Control:
 			return _doors(d, width)
 		"recs":
 			return _recs(d, width)
+		"mem":
+			return _mem(d, width)
 	return null
 
 
@@ -1945,3 +1947,82 @@ func _rec_glyph(ci: CanvasItem, g: String, c: Vector2, r: float, col: Color) -> 
 			ci.draw_circle(c + Vector2(cos(a), sin(a)) * r * 0.55, r * 0.35, col)
 	else:
 		ci.draw_circle(c, r * 0.5, col)
+
+
+
+# ------------------------------------------------------------------ the Memorial (R59 B)
+func _headstone(d: Dictionary) -> Control:   # a stone with a rounded top, the face set in it, its carving as a meter
+	var W := 70.0
+	var H := 92.0
+	var st := Control.new()
+	st.custom_minimum_size = Vector2(W, H)
+	st.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	st.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var hs := int(d.get("hs", 0))
+	var top := maxi(1, int(d.get("top", 1)))
+	var rc := _rank_col(int(d.get("ri", 0)))
+	var stone := Color("5a544c") if hs > 0 else Color("3a352f")
+	st.draw.connect(func():
+		var pts := PackedVector2Array()
+		for i in 13:
+			var a := PI + i * PI / 12
+			pts.append(Vector2(W * 0.5, 30) + Vector2(cos(a), sin(a)) * Vector2(W * 0.5 - 2, 28))
+		pts.append(Vector2(W - 2, H - 8))
+		pts.append(Vector2(2, H - 8))
+		st.draw_colored_polygon(pts, stone)
+		var rim := pts.duplicate()
+		rim.append(pts[0])
+		st.draw_polyline(rim, stone.lightened(0.25), 1.5)
+		st.draw_rect(Rect2(-2, H - 8, W + 4, 6), Color("2a2620"))   # the ground
+		if bool(d.get("maus", false)):   # a mausoleum's cross on the crown
+			st.draw_line(Vector2(W * 0.5, 4), Vector2(W * 0.5, 14), Gothic.GOLD, 2.0)
+			st.draw_line(Vector2(W * 0.5 - 4, 8), Vector2(W * 0.5 + 4, 8), Gothic.GOLD, 2.0)
+		if hs > 0:   # its carving: tiers raised, of the most a stone takes
+			st.draw_rect(Rect2(8, H - 18, W - 16, 4), Color("1c1915"))
+			st.draw_rect(Rect2(8, H - 18, (W - 16) * clampf(float(hs) / top, 0.0, 1.0), 4), Gothic.GOLD.darkened(0.1))
+		var f: Font = Gothic.heading_font()
+		var t := str(d.get("rank", ""))
+		st.draw_string(f, Vector2(6, H - 22), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, rc))
+	if d.get("ic") is Dictionary and not d.ic.is_empty():
+		var fr: Control = main._pic_frame(d.ic, 38)
+		fr.position = Vector2(W * 0.5 - 21, 18)
+		fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		st.add_child(fr)
+	if hs > 0:
+		st.tooltip_text = main.T("Headstone, tier %d" % hs)
+		st.mouse_filter = Control.MOUSE_FILTER_PASS
+	return st
+
+
+func _mem(d: Dictionary, width: float) -> Control:   # a lost name: its headstone, the name, its lines and buttons
+	var box := _card_box(_rank_col(int(d.get("ri", 0))).darkened(0.4), 3)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	box.add_child(h)
+	h.add_child(_headstone(d))
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 2)
+	h.add_child(v)
+	var head := HFlowContainer.new()
+	head.add_theme_constant_override("h_separation", 8)
+	head.add_child(_label(str(d.get("nick", "")), Gothic.BONE, 20, Gothic.heading_font(), false))
+	var nm := _label(str(d.get("name", "")), Gothic.DIM, 14, Gothic.body_font(), false)
+	nm.size_flags_vertical = Control.SIZE_SHRINK_END
+	head.add_child(nm)
+	v.add_child(head)
+	var lines: Array = d.get("lines", [])
+	if not lines.is_empty():
+		var l := VBoxContainer.new()
+		v.add_child(l)
+		page.render(l, lines, width - 110.0)
+	var acts: Array = d.get("acts", [])
+	if not acts.is_empty():
+		var a := HFlowContainer.new()
+		a.alignment = FlowContainer.ALIGNMENT_END
+		a.add_theme_constant_override("h_separation", 6)
+		a.add_theme_constant_override("v_separation", 6)
+		for b in acts:
+			a.add_child(_btn({"a": b.a, "k": b.get("k"), "label": b.get("label", ""), "on": b.get("on", true), "tip": b.get("tip", ""), "primary": false}))
+		v.add_child(a)
+	return box

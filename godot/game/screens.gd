@@ -124,7 +124,7 @@ static func data() -> Variant:   # {key: data} of the screens the page placed, o
 		elif k == "bstrip": o[k] = _lists.get(k)
 		elif k == "places" or k == "doors": o[k] = _lists.get(k)
 		elif k.begins_with("vcard:"): o[k] = vcard(k.substr(6))
-		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:"): o[k] = _lists.get(k)
+		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:"): o[k] = _lists.get(k)
 	return o
 
 static func _place(k: String) -> String:
@@ -842,4 +842,22 @@ static func rec_row(t, v) -> Variant:   # null: the web row
 	var key := "rec:" + grp
 	_rec_keys[grp] = key
 	_lists[key] = {"k": "recs", "grp": grp, "recs": [o]}
+	return _place(key)
+
+# ------------------------------------------------------------------ the Memorial (R59 B)
+# memorialHTML's rows: each name under a drawn headstone, its carved tiers as notches, the face set in the stone;
+# the row's own lines and buttons below the name.
+static func mem_wrap(e, i, html) -> Variant:
+	if not native: return html
+	var tree := _tree(J.s(html))
+	var lines := []
+	var idk := _inner(tree, "mem-t")
+	for j in idk.size():
+		if j >= 1: lines.append(idk[j])
+	var key := "mem:" + str(active.size())
+	_lists[key] = {"k": "mem", "ic": _ic(html), "nick": J.s(J.g(e, "nick")),
+		"name": tx(L_GameSkillsMarket.theName(L_GameSkillsMarket.mName({"name": J.g(e, "name"), "stage": J.g(e, "st")}))),
+		"rank": J.s(J.gi(L_GameData.RANKS, J.g(e, "rk"))), "ri": int(J.n(J.g(e, "rk"))), "hs": int(J.n(J.g(e, "hs"))),
+		"top": int(J.n(L_GamePhasesTown.HEAD_TOP)), "maus": J.t(J.g(e, "maus")), "boss": J.t(J.g(e, "boss")),
+		"lines": lines, "acts": _btns(tree)}
 	return _place(key)
