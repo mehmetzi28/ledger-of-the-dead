@@ -221,6 +221,11 @@ static func encCardHTML():
 		return (((((((("<button class=\"btn small" + (" primary" if J.eq((o.get("k") if o is Dictionary else J.g(o, "k")), "fight") else "")) + "\" data-a=\"venc\" data-k=\"") + J.s((o.get("k") if o is Dictionary else J.g(o, "k")))) + "\"") + (((" disabled title=\"" + J.mc_replace((o.get("why") if o is Dictionary else J.g(o, "why")), _RE0, "")) + "\"") if J.t((o.get("why") if o is Dictionary else J.g(o, "why"))) else "")) + ">") + J.s((o.get("t") if o is Dictionary else J.g(o, "t")))) + "</button>")
 	return (((("<div class=\"v-card v-enc-card\"><h3>On the road</h3><p>" + J.s(L_GameRoads.encText(E_))) + "</p><div class=\"btns\">") + J.mc_join(J.mc_map(L_GameRoads.encOpts(), _f1), "")) + "</div></div>")
 
+static func _places(known, sel, chip):   # the known places: the screen's place, or a row of chips
+	var _n = L_Screens.places_place(known, sel)
+	if _n != null: return _n
+	return ("<div class=\"chips v-list\">" + J.mc_join(J.mc_map(known, chip), "")) + "</div>"
+
 static func nodeCardHTML(id = null):
 	if (id is String and id == "enc"):
 		return encCardHTML()
@@ -228,6 +233,8 @@ static func nodeCardHTML(id = null):
 	if not J.t(L_GameMap.mapSeen(id)):
 		return scoutCardHTML(id)
 		pass
+	var _n = L_Screens.vcard_place(id)
+	if _n != null: return _n
 	var n = J.gi(L_GameMap.VALLEY_NODES, id)
 	var here = J.eq(id, L_GameMap.mapPos())
 	var can = L_GameMap.mapCan(id, 1.0)
@@ -275,7 +282,7 @@ static func valleyHTML():
 	var known = J.mc_filter(L_GameMap.MAP_IDS, J.fv(L_GameMap.mapSeen))
 	var _f1 = func(id = null):
 		return ((((((((("<button class=\"btn small" + (" primary" if J.eq(id, sel) else "")) + "\" data-a=\"vnode\" data-k=\"") + J.s(id)) + "\" aria-pressed=\"") + J.s(J.eq(id, sel))) + "\">") + J.s(L_GameMap.nodeName(id))) + ((" &middot; " + J.s(L_GameMap.tripSteps(id))) if J.t(L_GameMap.tripSteps(id)) else "")) + "</button>")
-	return (((((((((((((((((("<section class=\"win\" aria-labelledby=\"h-valley\"><h2 class=\"win-h\" id=\"h-valley\">The valley</h2>" + J.s(mapPlanHTML())) + ("" if (L_GameMap.MAP_ON is Array or L_GameMap.MAP_ON is Dictionary or (L_GameMap.MAP_ON and L_GameMap.MAP_ON == L_GameMap.MAP_ON)) else "<p class=\"q-note\">The map is off: every road is free.</p>")) + "<div class=\"vmap-wrap") + J.s(L_GameCuts.cutWxCls())) + "\">") + J.s(mapSVG())) + "</div>") + J.s((encCardHTML() if ((E_ is Array or E_ is Dictionary or (E_ and E_ == E_)) and (not (sel is String and sel == "enc"))) else ""))) + J.s(nodeCardHTML(sel))) + J.s(dugHTML())) + "<p class=\"group-h\">Known places &middot; ") + J.s((float(known.size()) if known is Array else J.length_(known)))) + "/") + J.s((float(L_GameMap.MAP_IDS.size()) if L_GameMap.MAP_IDS is Array else J.length_(L_GameMap.MAP_IDS)))) + "</p><div class=\"chips v-list\">") + J.mc_join(J.mc_map(known, _f1), "")) + "</div>") + "<div class=\"btns\"><button class=\"btn small\" data-a=\"rest\">Rest until dawn</button></div></section>")
+	return (((((((((((((((((("<section class=\"win\" aria-labelledby=\"h-valley\"><h2 class=\"win-h\" id=\"h-valley\">The valley</h2>" + J.s(mapPlanHTML())) + ("" if (L_GameMap.MAP_ON is Array or L_GameMap.MAP_ON is Dictionary or (L_GameMap.MAP_ON and L_GameMap.MAP_ON == L_GameMap.MAP_ON)) else "<p class=\"q-note\">The map is off: every road is free.</p>")) + "<div class=\"vmap-wrap") + J.s(L_GameCuts.cutWxCls())) + "\">") + J.s(mapSVG())) + "</div>") + J.s((encCardHTML() if ((E_ is Array or E_ is Dictionary or (E_ and E_ == E_)) and (not (sel is String and sel == "enc"))) else ""))) + J.s(nodeCardHTML(sel))) + J.s(dugHTML())) + "<p class=\"group-h\">Known places &middot; ") + J.s((float(known.size()) if known is Array else J.length_(known)))) + "/") + J.s((float(L_GameMap.MAP_IDS.size()) if L_GameMap.MAP_IDS is Array else J.length_(L_GameMap.MAP_IDS)))) + "</p>") + J.s(_places(known, sel, _f1)))) + "<div class=\"btns\"><button class=\"btn small\" data-a=\"rest\">Rest until dawn</button></div></section>")
 
 static func cxValleyHTML():
 	var _f1 = func(id = null):

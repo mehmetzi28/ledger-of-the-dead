@@ -41,6 +41,10 @@ func build(n: Dictionary, width: float) -> Control:
 			return _bld(d, width)
 		"bstrip":
 			return _bstrip(d, width)
+		"places":
+			return _places(d, width)
+		"vcard":
+			return _vcard(d, width)
 	return null
 
 
@@ -1029,3 +1033,133 @@ func _bstrip(d: Dictionary, width: float) -> Control:   # the town's buildings a
 			c.add_child(sl)
 		g.add_child(card)
 	return v
+
+
+# ------------------------------------------------------------------ the valley (R56 part D)
+const KIND_COL := {"town": Color("8fd08a"), "tower": Color("e0703a"), "village": Color("d9b77a"), "grave": Color("a99f8e"),
+	"field": Color("c8584a"), "shrine": Color("7fb2e0"), "cross": Color("b8a888"), "hermit": Color("9fc47a"), "mine": Color("9a8a7a"),
+	"gallows": Color("8a6a5a"), "stones": Color("a0a8b8"), "ford": Color("6fa0b8"), "den": Color("b89a6a")}
+func _glyph(lk: Dictionary, px: float) -> Control:   # a place's kind as a small drawn sign (a gate: its rank letter)
+	var kind := str(lk.get("kind", ""))
+	var shut: bool = lk.get("shut", false)
+	var col: Color = _rank_col(int(lk.get("ri", 0))) if kind == "gate" else KIND_COL.get(kind, Gothic.DIM)
+	if shut:
+		col = col.darkened(0.55)
+	var g := Control.new()
+	g.custom_minimum_size = Vector2(px, px)
+	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	g.draw.connect(func():
+		var s := px
+		var c := Vector2(s, s) * 0.5
+		g.draw_circle(c, s * 0.48, Color("0c0a08"))
+		g.draw_arc(c, s * 0.48, 0, TAU, 28, col.darkened(0.3), 1.5)
+		var u := s / 20.0
+		if kind == "gate":
+			var f := g.get_theme_default_font()
+			var fs := int(s * 0.55)
+			var t := str(lk.get("rank", ""))
+			var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			g.draw_string(f, Vector2(c.x - w * 0.5, c.y + fs * 0.36), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+		elif kind == "town":
+			g.draw_rect(Rect2(c.x - 5 * u, c.y - 1 * u, 10 * u, 6 * u), col)
+			g.draw_colored_polygon(PackedVector2Array([c + Vector2(-6, -1) * u, c + Vector2(0, -7) * u, c + Vector2(6, -1) * u]), col)
+		elif kind == "tower":
+			g.draw_colored_polygon(PackedVector2Array([c + Vector2(-3, 6) * u, c + Vector2(-2, -3) * u, c + Vector2(0, -8) * u, c + Vector2(2, -3) * u, c + Vector2(3, 6) * u]), col)
+		elif kind == "village":
+			g.draw_rect(Rect2(c.x - 4 * u, c.y, 8 * u, 5 * u), col)
+			g.draw_colored_polygon(PackedVector2Array([c + Vector2(-5, 0) * u, c + Vector2(0, -5) * u, c + Vector2(5, 0) * u]), col)
+		elif kind == "grave":
+			g.draw_rect(Rect2(c.x - 1 * u, c.y - 6 * u, 2 * u, 12 * u), col)
+			g.draw_rect(Rect2(c.x - 4 * u, c.y - 3 * u, 8 * u, 2 * u), col)
+		elif kind == "field":
+			g.draw_line(c + Vector2(-5, -5) * u, c + Vector2(5, 5) * u, col, 2 * u)
+			g.draw_line(c + Vector2(5, -5) * u, c + Vector2(-5, 5) * u, col, 2 * u)
+		elif kind == "shrine":
+			g.draw_circle(c + Vector2(0, 2) * u, 3.2 * u, col)
+			g.draw_colored_polygon(PackedVector2Array([c + Vector2(-3, 1) * u, c + Vector2(0, -7) * u, c + Vector2(3, 1) * u]), col)
+		else:
+			g.draw_circle(c, 3.5 * u, col))
+	return g
+
+
+func _steps(n: int, here: bool) -> Control:   # the road's length as footsteps (none where you stand)
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(maxi(n, 1) * 9, 10)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	c.draw.connect(func():
+		if here:
+			c.draw_circle(Vector2(5, 5), 3.5, Color("8fd08a"))
+			return
+		for i in n:
+			c.draw_circle(Vector2(4 + i * 9, 5), 2.6, Gothic.GOLD.darkened(0.1)))
+	return c
+
+
+func _places(d: Dictionary, width: float) -> Control:   # the known places, grouped, each a tile
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	var tw := 200.0
+	var cols := maxi(1, int((width + 6) / (tw + 6)))
+	var cw := (width - 6 * (cols - 1)) / cols
+	for grp in d.get("groups", []):
+		v.add_child(_sub(str(grp.h)))
+		var g := GridContainer.new()
+		g.columns = cols
+		g.add_theme_constant_override("h_separation", 6)
+		g.add_theme_constant_override("v_separation", 6)
+		v.add_child(g)
+		for t in grp.tiles:
+			var sel: bool = t.get("sel", false)
+			var card := _card_box(Gothic.GOLD if sel else Gothic.STONE.lightened(0.25), 3 if sel else 1)
+			card.custom_minimum_size.x = cw
+			card.mouse_filter = Control.MOUSE_FILTER_STOP
+			card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			card.tooltip_text = str(t.get("tip", ""))
+			var id := str(t.id)
+			card.gui_input.connect(func(e):
+				if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+					main._press("vnode", id))
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 8)
+			row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			card.add_child(row)
+			row.add_child(_glyph(t, 26))
+			var nl := _label(str(t.name), Gothic.GOLD if sel else (Gothic.DIM if t.get("shut", false) else Gothic.BONE), 15, null, false)
+			nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			nl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			nl.clip_text = true
+			nl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			row.add_child(nl)
+			row.add_child(_steps(int(t.get("steps", 0)), t.get("here", false)))
+			g.add_child(card)
+	return v
+
+
+func _vcard(d: Dictionary, width: float) -> Control:   # a place's card: its sign, name and kind; its lines and buttons below
+	var kind := str(d.get("kind", ""))
+	var col: Color = _rank_col(int(d.get("ri", 0))) if kind == "gate" else KIND_COL.get(kind, Gothic.DIM)
+	var card := _card_box(col, 3)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	card.add_child(v)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 12)
+	v.add_child(head)
+	head.add_child(_glyph(d, 54))
+	var col2 := VBoxContainer.new()
+	col2.add_theme_constant_override("separation", 0)
+	col2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col2.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(col2)
+	col2.add_child(_label(str(d.get("name", "")), Gothic.BONE, 22, Gothic.heading_font(), false))
+	if str(d.get("sub", "")) != "":
+		col2.add_child(_label(str(d.sub), Gothic.DIM, 14))
+	var bb := VBoxContainer.new()
+	bb.add_theme_constant_override("separation", 4)
+	v.add_child(bb)
+	page.render(bb, d.get("body", []), width - 24.0)
+	return card
