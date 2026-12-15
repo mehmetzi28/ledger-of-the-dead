@@ -86,6 +86,10 @@ it, and `compare.js` checks it against Node:
 The fixed tables (`DUNGEONS`, kits, `TR_DICT`...) are taken out of the code into `godot/data/<file>.json` by the same
 translator run, and read back with `J.data()`. They are generated too until the cut-over (R53).
 
+A few hot functions are written by hand instead of translated: `godot/game/page_reader.gd` (the page reader) and
+`godot/game/native.gd`, listed in `NATIVE` in js2gd.js (each keeps its translation as `name__js`). Check the page
+reader against the translated one with `godot --headless --path godot -s res://port/viewcheck.gd`.
+
 Play on it with `--rules=gd` (or `LOTD_RULES=gd`): no rules process at all, the GDScript rules run inside the engine
 behind the same `Bridge` calls. It is not the default yet: a press takes a few hundred ms there (pages are still HTML
 read by the CSS reader, until R51). See docs/design/07-godot.md.

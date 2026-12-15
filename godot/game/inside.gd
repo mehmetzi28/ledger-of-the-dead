@@ -426,6 +426,9 @@ static func musicInfo():
 	return {"scene": scene_, "seed": L_Scenes.strHash(scene_), "P": P_, "mode": (J.gi(L_Scenes.MODES, (P_.get("mode") if P_ is Dictionary else J.g(P_, "mode"))) if J.t(J.gi(L_Scenes.MODES, (P_.get("mode") if P_ is Dictionary else J.g(P_, "mode")))) else (L_Scenes.MODES.get("aeo") if L_Scenes.MODES is Dictionary else J.g(L_Scenes.MODES, "aeo"))), "voice": (J.gi(L_Scenes.VOICES, (P_.get("lead") if P_ is Dictionary else J.g(P_, "lead"))) if J.t(J.gi(L_Scenes.VOICES, (P_.get("lead") if P_ is Dictionary else J.g(P_, "lead")))) else null), "pad": (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else null)}
 
 static func plain(h = null):
+	return L_PageReader.plain(h)
+
+static func plain__js(h = null):
 	var _f1 = func(_u = null, n_ = null):
 		return J.call_static("String", "fromCharCode", [J.n(n_)])
 	var _f2 = func(e = null):
@@ -1279,6 +1282,9 @@ static func view(html = null):
 	return out
 
 static func view0(html = null):
+	return L_PageReader.view0(html)
+
+static func view0__js(html = null):
 	html = markIcons(J.s((html if (html is Array or html is Dictionary or (html and html == html)) else "")))
 	var root = {"t": "box", "L": "v", "kids": []}
 	var top = {"el": APP_EL, "st": appSty(), "box": root, "runs": [], "skip": 0.0}
@@ -1949,6 +1955,9 @@ static func cleanIco(h = null):
 	return (((("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\" fill=\"" + J.s(C)) + "\">") + J.s(body)) + "</svg>")
 
 static func markIcons(html = null):
+	return L_PageReader.mark_icons(html)
+
+static func markIcons__js(html = null):
 	var out = ""
 	var i = 0.0
 	var _first1 = true

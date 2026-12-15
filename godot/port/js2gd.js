@@ -50,6 +50,13 @@ for(const F of FILES){
     }
   }
 }
+// functions written by hand in GDScript (R51): the translation calls these instead (and keeps its own as name__js)
+const NATIVE={
+  'inside.js':{view0:'L_PageReader.view0',markIcons:'L_PageReader.mark_icons',plain:'L_PageReader.plain'},
+  'ui-codex.js':{cxHash:'L_Native.cxHash'},
+  'game-player.js':{titlesGot:'L_Native.titlesGot'},
+};
+
 // ------------------------------------------------------------------ data out (R50): the fixed tables to godot/data/*.json
 // Every object or array literal in a file's top-level code (not inside a function) that holds only fixed values
 // (strings, finite numbers, booleans, null, and more of the same) and is at least DATA_MIN characters as JSON is taken
@@ -274,6 +281,10 @@ function translateFile(F){
       W.line(0,'static func '+nm+'('+ps.map(p=>p+' = null').join(', ')+'):'); W.line(1,'J.prof_in('+str(F.f+':'+fn.name)+')');
       W.line(1,'var r = '+nm+'__p('+ps.join(', ')+')'); W.line(1,'J.prof_out()'); W.line(1,'return r'); W.line(0,'');
       emitFunction(ctxBase,nm+'__p',fn.node,0,false);
+    } else if(NATIVE[F.f]&&NATIVE[F.f][fn.name]){   // written by hand (see NATIVE): the translation stays beside it as name__js
+      const ps=fn.node.params.map(p=>gdName(p.name));
+      W.line(0,'static func '+nm+'('+ps.map(p=>p+' = null').join(', ')+'):'); W.line(1,'return '+NATIVE[F.f][fn.name]+'('+ps.join(', ')+')'); W.line(0,'');
+      emitFunction(ctxBase,nm+'__js',fn.node,0,false);
     } else emitFunction(ctxBase,nm,fn.node,0,false); }
   if(F.res) for(const [mk,nm] of F.res) W.line(0,'static var '+nm+' = '+mk);
   return W.lines.map(inlineLine).join('\n')+'\n';

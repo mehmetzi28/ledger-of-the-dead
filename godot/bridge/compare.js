@@ -20,7 +20,8 @@ C.push({cmd:'press',a:'town'},{cmd:'press',a:'rest'},{cmd:'press',a:'dawnx'},{cm
 for(let i=0;i<10;i++) C.push({cmd:'press',a:'act',k:'strike'});
 C.push({cmd:'lang',v:'tr'},{cmd:'press',a:'tab',k:'army'},{cmd:'press',a:'tab',k:'gear'},{cmd:'svgs',ids:['i0','i1','i2']},{cmd:'export'},{cmd:'quit'});
 const input=C.map((c,i)=>JSON.stringify(Object.assign({id:i+1},c))).join('\n')+'\n';
-const run=(cmd,args)=>{ const r=cp.spawnSync(cmd,args,{input,encoding:'utf8',maxBuffer:1<<28}); if(r.error) throw r.error; return r.stdout.split('\n').filter(l=>l.startsWith('{')); };   // a Godot program prints its banner first
+if(process.env.LOTD_CMDS) require('fs').writeFileSync(process.env.LOTD_CMDS,input);   // the script, for split.gd and the like
+const run=(cmd,args)=>{ const r=cp.spawnSync(cmd,args,{input,encoding:'utf8',maxBuffer:1<<28}); if(r.error) throw r.error; if(process.env.LOTD_TIME) process.stderr.write((r.stderr||'').split('\n').filter(l=>l.startsWith('TIME')).join('\n')+'\n'); return r.stdout.split('\n').filter(l=>l.startsWith('{')); };   // a Godot program prints its banner first
 // GDScript (godot/game) has one null for JavaScript's null and undefined: a key whose value is undefined is written as
 // null there and left out by JavaScript. So keys whose value is null are left out of both before comparing.
 const dropNull=v=>{ if(Array.isArray(v)) return v.map(dropNull); if(v&&typeof v==='object'){ const o={}; for(const k in v) if(v[k]!==null) o[k]=dropNull(v[k]); return o; } return v; };

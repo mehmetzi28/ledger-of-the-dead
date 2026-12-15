@@ -1771,6 +1771,9 @@ static func titleB(k = null):
 	return ((J.gi((t.get("b") if t is Dictionary else J.g(t, "b")), k) if (t is Array or t is Dictionary or (t and t == t)) else t) if J.t((J.gi((t.get("b") if t is Dictionary else J.g(t, "b")), k) if (t is Array or t is Dictionary or (t and t == t)) else t)) else 0.0)
 
 static func titlesGot():
+	return L_Native.titlesGot()
+
+static func titlesGot__js():
 	var _f1 = func(n = null, t = null):
 		return J.add(n, (1.0 if J.t(J.gi(J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "got"), (t.get("id") if t is Dictionary else J.g(t, "id")))) else 0.0))
 	return (J.mc_reduce(TITLES, _f1, 0.0) if (((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")))) and J.t(J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "got"))) else 0.0)
