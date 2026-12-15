@@ -973,6 +973,7 @@ static func picks(kind: String, list, html) -> Variant:
 				t["g"] = J.s(J.g(x, "k"))
 		elif kind == "task" and t.a == "apsel":
 			t["g"] = "study"
+		if kind == "pitrr": t["g"] = "tend"   # a trait reroll: the traits' sign
 		if kind == "crtype" or kind == "cradd" or kind == "crtrap":   # the crypt's room kinds and traps, by the button's key
 			var last := J.s(t.k).get_slice(":", J.s(t.k).get_slice_count(":") - 1)
 			t["g"] = ("trap:" if kind == "crtrap" else "room:") + last
