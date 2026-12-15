@@ -653,9 +653,25 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 # ======================================================================= drawing the HUD
-func _log_line(m: String, c: String) -> void:
+var _log_turn := -1
+
+func _log_line(m: String, c: String) -> void:   # R76: each line led by its sign, numbers picked out, a rule between turns
 	var col: Color = {"bad": BAD, "ok": OK, "story": GOLD, "down": BAD}.get(c, BONE)
-	_log.append_text("[color=#%s]%s[/color]\n" % [col.to_html(false), m.replace("[", "[lb]")])
+	var turn := int(state.get("run", {}).get("turn", -1)) if str(state.get("mode", "")) == "battle" else -1
+	if turn > 0 and turn != _log_turn:
+		_log_turn = turn
+		_log.append_text("\n[center][color=#%s][font_size=13]~  %s  ~[/font_size][/color][/center]\n" % [GOLD.darkened(0.15).to_html(false), T("Turn %d" % turn).to_upper()])
+	var sign: String = {"bad": "atk", "ok": "heal", "story": "abil", "down": "atk"}.get(c, "")
+	if sign != "":
+		_log.add_image(Figure.intent_icon(sign), 17, 17)
+	else:
+		_log.add_image(Figure.status_icon("-"), 17, 17, Color(1, 1, 1, 0.45))
+	_log.append_text(" ")
+	var txt := m.replace("[", "[lb]")
+	txt = _num_rx.sub(txt, "[color=#%s]$1[/color]" % col.lightened(0.45).to_html(false), true)
+	_log.append_text("[color=#%s]%s[/color]\n" % [col.to_html(false), txt])
+
+var _num_rx := RegEx.create_from_string("(?<![\\w#])(\\+?\\d[\\d,.]*%?)")
 
 
 func _set_battle_ui(on: bool) -> void:

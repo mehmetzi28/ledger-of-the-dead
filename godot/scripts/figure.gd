@@ -205,10 +205,10 @@ func _build_overhead(cam_basis: Basis) -> void:
 		_intent_lbl.position = Vector3(0, 0.3, 0)
 		_bar_root.add_child(_intent_lbl)
 		_intent_ico = Sprite3D.new()   # R71: what it means to do, as a sign beside the words
-		_intent_ico.pixel_size = 0.0075
+		_intent_ico.pixel_size = 0.0085
 		_intent_ico.no_depth_test = true
 		_intent_ico.render_priority = 5
-		_intent_ico.position = Vector3(0, 0.7, 0)
+		_intent_ico.position = Vector3(0, 0.3, 0)
 		_intent_ico.visible = false
 		_bar_root.add_child(_intent_ico)
 	_threat = Label3D.new()   # R71: how many foes mean to strike this one
@@ -495,9 +495,12 @@ func clear_intent() -> void:   # the fight is over: no foe means anything any mo
 
 func show_details(on: bool) -> void:
 	# names and conditions for the foes and you; numbers only while the pointer is on a fighter
-	_name_lbl.visible = on
-	_status_lbl.visible = _hover
-	_hp_lbl.visible = _hover
+	# R76: the field carries signs only; words and numbers are on the card that hovering opens (main._inspect)
+	_name_lbl.visible = false
+	_status_lbl.visible = false
+	_hp_lbl.visible = false
+	if _intent_lbl:
+		_intent_lbl.visible = false
 	if data.has("st"):
 		_set_status_icons(data.get("st", []))
 
