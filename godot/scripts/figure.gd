@@ -4,6 +4,7 @@ extends Node3D
 ## like a paper figure. Its side shows in its disc and its eyes; bosses are large and crowned, elites wear a gold torc.
 
 signal clicked(key: String)
+signal hovered(key: String, on: bool)
 
 const BONE := Color("d9cfb8")
 const FOE_RIM := Color("6e2419")
@@ -151,10 +152,12 @@ func build(u: Dictionary, cam_basis: Basis, art: Texture2D = null) -> void:
 	area.input_event.connect(_on_input)
 	area.mouse_entered.connect(func():
 		_hover = true
-		show_details(true))
+		show_details(true)
+		hovered.emit(key, true))
 	area.mouse_exited.connect(func():
 		_hover = false
-		show_details(side == "foe" or key == "p"))
+		show_details(side == "foe" or key == "p")
+		hovered.emit(key, false))
 	add_child(area)
 
 	_build_overhead(cam_basis)
@@ -201,11 +204,118 @@ func _build_overhead(cam_basis: Basis) -> void:
 		_intent_lbl.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 		_intent_lbl.position = Vector3(0, 0.3, 0)
 		_bar_root.add_child(_intent_lbl)
+		_intent_ico = Sprite3D.new()   # R71: what it means to do, as a sign beside the words
+		_intent_ico.pixel_size = 0.0075
+		_intent_ico.no_depth_test = true
+		_intent_ico.render_priority = 5
+		_intent_ico.position = Vector3(0, 0.7, 0)
+		_intent_ico.visible = false
+		_bar_root.add_child(_intent_ico)
+	_threat = Label3D.new()   # R71: how many foes mean to strike this one
+	_threat.font_size = 26
+	_threat.pixel_size = 0.0062
+	_threat.modulate = Color("ff8f6b")
+	_threat.outline_size = 8
+	_threat.outline_modulate = Color(0, 0, 0, 0.9)
+	_threat.no_depth_test = true
+	_threat.render_priority = 4
+	_threat.position = Vector3(0.74, -0.02, 0)
+	_threat.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_threat.visible = false
+	_bar_root.add_child(_threat)
+	_threat_ico = Sprite3D.new()
+	_threat_ico.texture = intent_icon("atk")
+	_threat_ico.pixel_size = 0.0058
+	_threat_ico.no_depth_test = true
+	_threat_ico.render_priority = 5
+	_threat_ico.position = Vector3(0.6, 0.0, 0)
+	_threat_ico.visible = false
+	_bar_root.add_child(_threat_ico)
 	show_details(side == "foe" or key == "p")
 
 
 var _bar_ghost: MeshInstance3D
 var _bar_tw: Tween
+var _intent_ico: Sprite3D
+var _threat: Label3D
+var _threat_ico: Sprite3D
+
+
+## R71: how many foes aim at this one (0 hides the mark)
+func set_threat(n: int) -> void:
+	if _threat == null:
+		return
+	_threat.visible = n > 0 and not down
+	_threat_ico.visible = _threat.visible
+	_threat.text = "×%d" % n if n > 1 else ""
+
+
+static var _icons := {}
+const INTENT_COL := {"atk": Color("e05a3a"), "abil": Color("b684ec"), "heal": Color("8fd06a"), "shield": Color("c8c0b0"),
+	"fog": Color("8a8a96"), "frozen": Color("8cc4e8"), "charge": Color("f0a030")}
+
+
+## A foe's intent as a small drawn sign (64 px), made once per kind.
+static func intent_icon(k: String) -> Texture2D:
+	if _icons.has(k):
+		return _icons[k]
+	var n := 64
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var col: Color = INTENT_COL.get(k, Color("dccfb4"))
+	var ink := Color(0.04, 0.03, 0.03, 1)
+	var shapes := []   # [kind, data, colour]
+	if k == "atk":   # a sword, point up
+		shapes = [["seg", [Vector2(32, 6), Vector2(32, 44)], 7.0, col], ["seg", [Vector2(20, 44), Vector2(44, 44)], 5.0, col], ["seg", [Vector2(32, 46), Vector2(32, 58)], 5.0, col.darkened(0.3)]]
+	elif k == "heal":
+		shapes = [["seg", [Vector2(32, 10), Vector2(32, 54)], 13.0, col], ["seg", [Vector2(10, 32), Vector2(54, 32)], 13.0, col]]
+	elif k == "shield":
+		shapes = [["poly", [Vector2(10, 8), Vector2(54, 8), Vector2(54, 30), Vector2(32, 58), Vector2(10, 30)], 0.0, col]]
+	elif k == "frozen":
+		shapes = [["seg", [Vector2(32, 6), Vector2(32, 58)], 5.0, col], ["seg", [Vector2(9, 19), Vector2(55, 45)], 5.0, col], ["seg", [Vector2(9, 45), Vector2(55, 19)], 5.0, col]]
+	elif k == "fog":
+		shapes = [["disc", [Vector2(22, 36)], 13.0, col], ["disc", [Vector2(36, 28)], 15.0, col], ["disc", [Vector2(46, 38)], 11.0, col], ["seg", [Vector2(12, 46), Vector2(54, 46)], 8.0, col]]
+	elif k == "charge":   # a flame
+		shapes = [["poly", [Vector2(32, 4), Vector2(48, 30), Vector2(46, 50), Vector2(32, 60), Vector2(18, 50), Vector2(16, 30), Vector2(26, 34)], 0.0, col], ["disc", [Vector2(32, 46)], 7.0, Color("fff0c0")]]
+	else:   # a star burst: an ability
+		var st := []
+		for i in 10:
+			var a := -PI / 2 + i * PI / 5
+			var r := 28.0 if i % 2 == 0 else 12.0
+			st.append(Vector2(32, 33) + Vector2(cos(a), sin(a)) * r)
+		shapes = [["poly", st, 0.0, col]]
+	for y in n:
+		for x in n:
+			var p := Vector2(x + 0.5, y + 0.5)
+			var out := Color(0, 0, 0, 0)
+			for sh in shapes:
+				var d := _sdf(sh, p)
+				if d < 2.5 and out.a == 0:
+					out = ink   # a dark rim round every shape
+				if d < 0.0:
+					out = sh[3]
+			img.set_pixelv(Vector2i(x, y), out)
+	var tex := ImageTexture.create_from_image(img)
+	_icons[k] = tex
+	return tex
+
+
+static func _sdf(sh: Array, p: Vector2) -> float:   # < 0 inside the shape
+	var pts: Array = sh[1]
+	if sh[0] == "disc":
+		return p.distance_to(pts[0]) - float(sh[2])
+	if sh[0] == "seg":
+		var a: Vector2 = pts[0]
+		var b: Vector2 = pts[1]
+		var t := clampf((p - a).dot(b - a) / (b - a).length_squared(), 0.0, 1.0)
+		return p.distance_to(a + (b - a) * t) - float(sh[2]) / 2.0
+	var poly := PackedVector2Array(pts)
+	var dmin := 1e9
+	for i in poly.size():
+		var a2: Vector2 = poly[i]
+		var b2: Vector2 = poly[(i + 1) % poly.size()]
+		var t2 := clampf((p - a2).dot(b2 - a2) / (b2 - a2).length_squared(), 0.0, 1.0)
+		dmin = minf(dmin, p.distance_to(a2 + (b2 - a2) * t2))
+	return -dmin if Geometry2D.is_point_in_polygon(p, poly) else dmin
 
 
 func _bar(c: Color, prio: int) -> MeshInstance3D:
@@ -277,11 +387,17 @@ func refresh(u: Dictionary) -> void:
 	if _intent_lbl:
 		var it = u.get("intent")
 		var txt := ""
+		var ik := ""
 		if u.get("charging", false):
 			txt = "Gathering a great blow"
+			ik = "charge"
 		elif typeof(it) == TYPE_DICTIONARY:
 			txt = str(it.get("txt", ""))
+			ik = str(it.get("k", ""))
 		_intent_lbl.text = txt
+		_intent_ico.visible = ik != "" and hp > 0
+		if ik != "":
+			_intent_ico.texture = intent_icon(ik)
 	if hp <= 0 and not down:
 		fall()
 	elif hp > 0 and down:

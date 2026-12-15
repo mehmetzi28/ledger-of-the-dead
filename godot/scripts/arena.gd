@@ -132,6 +132,16 @@ func _ready() -> void:
 	_ring.material_override = rm
 	_ring.visible = false
 	add_child(_ring)
+	_aim_line = MeshInstance3D.new()
+	var am := StandardMaterial3D.new()
+	am.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	am.albedo_color = Color(0.9, 0.3, 0.2, 0.75)
+	am.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	am.cull_mode = BaseMaterial3D.CULL_DISABLED
+	am.no_depth_test = true
+	_aim_line.material_override = am
+	_aim_line.visible = false
+	add_child(_aim_line)
 	world = World.new()
 	add_child(world)
 	set_theme(-1)
@@ -593,6 +603,7 @@ func sync(state: Dictionary, animate_new := true) -> void:
 			f.home = pos[k]
 			f.build(u, cam.global_transform.basis, _tex.get(icon_key(u)) if figure_style == "paintings" else null)
 			f.clicked.connect(func(key): unit_clicked.emit(key))
+			f.hovered.connect(_on_hover)
 			figures[k] = f
 			if animate_new:
 				f.emerge()
@@ -610,6 +621,53 @@ func sync(state: Dictionary, animate_new := true) -> void:
 			tw.tween_callback(f.queue_free)
 	var tk = state.get("target")
 	set_target(str(tk) if tk != null and state.get("mode") == "battle" else "")
+	# R71: who each foe means to strike: a mark on the one aimed at, a line on hovering the foe
+	_aims = {}
+	var count := {}
+	if state.get("mode") == "battle":
+		for e in foes:
+			var it = e.get("intent")
+			if it is Dictionary and it.get("tk") != null and float(e.get("hp", 0)) > 0:
+				_aims[str(e.key)] = str(it.tk)
+				count[str(it.tk)] = int(count.get(str(it.tk), 0)) + 1
+	for k in figures:
+		figures[k].set_threat(int(count.get(k, 0)))
+	_aim_line.visible = false
+
+
+var _aims := {}   # foe key -> the key it aims at
+var _aim_line: MeshInstance3D
+
+
+func _on_hover(k: String, on: bool) -> void:   # R71: hovering a foe draws its blow to the one it aims at
+	if _aim_line == null:
+		return
+	if not on or not _aims.has(k) or not figures.has(_aims[k]) or not figures.has(k):
+		_aim_line.visible = false
+		return
+	var a: Vector3 = figures[k].home + Vector3(0, 0.12, 0)
+	var b: Vector3 = figures[_aims[k]].home + Vector3(0, 0.12, 0)
+	var im := ImmediateMesh.new()
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	var side := (b - a).cross(Vector3.UP).normalized() * 0.1
+	var steps := 16
+	for i in steps:   # a low arc from the foe to its mark, thin at the foe, an arrowhead at the end
+		var t0 := float(i) / steps
+		var t1 := float(i + 1) / steps
+		var p0 := a.lerp(b, t0) + Vector3(0, sin(t0 * PI) * 0.8, 0)
+		var p1 := a.lerp(b, t1) + Vector3(0, sin(t1 * PI) * 0.8, 0)
+		var w0 := side * (0.3 + t0 * 0.7)
+		var w1 := side * (0.3 + t1 * 0.7)
+		if i == steps - 1:
+			im.surface_add_vertex(p0 - w0 * 2.4)
+			im.surface_add_vertex(p0 + w0 * 2.4)
+			im.surface_add_vertex(p1)
+		else:
+			for v in [p0 - w0, p0 + w0, p1 + w1, p0 - w0, p1 + w1, p1 - w1]:
+				im.surface_add_vertex(v)
+	im.surface_end()
+	_aim_line.mesh = im
+	_aim_line.visible = true
 
 
 func set_target(k: String) -> void:

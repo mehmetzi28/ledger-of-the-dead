@@ -2183,6 +2183,8 @@ static func foeUnit(e = null):
 	var it = L_GameGateRules.intentInfo(e)
 	if o is Dictionary: o["intent"] = ({"k": (it.get("k") if it is Dictionary else J.g(it, "k")), "txt": tx((it.get("txt") if it is Dictionary else J.g(it, "txt"))), "tip": tx(((it.get("tip") if it is Dictionary else J.g(it, "tip")) if J.t((it.get("tip") if it is Dictionary else J.g(it, "tip"))) else ""))} if (it is Array or it is Dictionary or (it and it == it)) else null)
 	else: J.sk(o, "intent", ({"k": (it.get("k") if it is Dictionary else J.g(it, "k")), "txt": tx((it.get("txt") if it is Dictionary else J.g(it, "txt"))), "tip": tx(((it.get("tip") if it is Dictionary else J.g(it, "tip")) if J.t((it.get("tip") if it is Dictionary else J.g(it, "tip"))) else ""))} if (it is Array or it is Dictionary or (it and it == it)) else null))
+	if it is Dictionary and o is Dictionary and o.get("intent") is Dictionary and it.get("tg") != null:   # R71: whom it means to strike
+		o["intent"]["tk"] = J.s(L_GameRuns.fxKey(it.get("tg")))
 	if o is Dictionary: o["aim"] = (J.s(J.g((e.get("it") if e is Dictionary else J.g(e, "it")), "t")) if (J.t((e.get("it") if e is Dictionary else J.g(e, "it"))) and (J.g((e.get("it") if e is Dictionary else J.g(e, "it")), "t") != null)) else null)
 	else: J.sk(o, "aim", (J.s(J.g((e.get("it") if e is Dictionary else J.g(e, "it")), "t")) if (J.t((e.get("it") if e is Dictionary else J.g(e, "it"))) and (J.g((e.get("it") if e is Dictionary else J.g(e, "it")), "t") != null)) else null))
 	if o is Dictionary: o["charging"] = (not not J.t((e.get("charging") if e is Dictionary else J.g(e, "charging"))))
