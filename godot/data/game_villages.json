@@ -1,0 +1,143 @@
+{
+ "VIL_PEOPLE": {
+  "mill": {
+   "cd": "farmhand",
+   "p": [
+    [
+     "Farmhand",
+     "vanguard"
+    ],
+    [
+     "Miller",
+     "striker"
+    ]
+   ],
+   "best": "vanguard"
+  },
+  "grey": {
+   "cd": "hardened",
+   "p": [
+    [
+     "Miner",
+     "vanguard"
+    ],
+    [
+     "Foreman",
+     "reaper"
+    ]
+   ],
+   "best": "reaper"
+  },
+  "aldric": {
+   "cd": "pious",
+   "p": [
+    [
+     "Pilgrim",
+     "mender"
+    ],
+    [
+     "Monk",
+     "mender"
+    ],
+    [
+     "Pilgrim",
+     "striker"
+    ]
+   ],
+   "best": "knight"
+  }
+ },
+ "CORPSE_CONDS+": {
+  "farmhand": {
+   "name": "Farmhand",
+   "raise": 15,
+   "trait": "stalwart",
+   "when": "Taken in a raid on Miller's Ford.",
+   "story": "Raised from the fields: it works without complaint."
+  },
+  "hardened": {
+   "name": "Hardened",
+   "raise": 15,
+   "trait": "thick",
+   "when": "Taken in a raid on Greyhollow.",
+   "story": "Raised from the seams: hard as the rock it cut."
+  },
+  "pious": {
+   "name": "Pious",
+   "raise": 15,
+   "trait": "warded",
+   "when": "Taken in a raid on Saint Aldric's.",
+   "story": "Raised from its prayers: no rot will touch it."
+  }
+ },
+ "VILLAGES": {
+  "mill": {
+   "name": "Miller's Ford",
+   "node": "vm",
+   "gy": "gy0",
+   "pop": 220,
+   "who": "River farmers, practical and slow to trust.",
+   "people": "farmhands and millers",
+   "favors": [
+    "den",
+    "cart",
+    "ford"
+   ],
+   "goods": [
+    "salt",
+    "draught"
+   ]
+  },
+  "grey": {
+   "name": "Greyhollow",
+   "node": "vg",
+   "gy": "gy3",
+   "pop": 160,
+   "who": "A mining town, hard and proud. They know the Old Iron Mine.",
+   "people": "miners and foremen",
+   "favors": [
+    "mine",
+    "cart",
+    "worker"
+   ],
+   "goods": [
+    "ore",
+    "charm"
+   ]
+  },
+  "aldric": {
+   "name": "Saint Aldric's",
+   "node": "va",
+   "gy": "gy1",
+   "pop": 260,
+   "who": "A pilgrim town on the old road, devout and afraid of you.",
+   "people": "pilgrims, monks and a knight",
+   "favors": [
+    "bury",
+    "shrine",
+    "cart"
+   ],
+   "goods": [
+    "relic",
+    "incense"
+   ]
+  }
+ },
+ "FAVOR_TEXT": {
+  "den": "Clear the Wolf Den: its beasts take their sheep.",
+  "cart": "Escort their cart down the road (a fight).",
+  "ford": "Drive the drowned from the Ford: search its shallows.",
+  "mine": "Clear the Old Iron Mine: the iron things dig toward their tunnels.",
+  "worker": "Send them a worker: one of the bodies you dug today.",
+  "bury": "Bury the dead at a battlefield instead of raising them.",
+  "shrine": "Keep a shrine: pray, swear or sing at a shrine or the gallows (never desecrate)."
+ },
+ "GOOD_TEXT": {
+  "salt": "Grain-salt: keeps one dug body through a dawn",
+  "draught": "A Healing Draught",
+  "ore": "A lump of ore",
+  "charm": "An iron charm (once a week)",
+  "relic": "A relic: devotion to your god",
+  "incense": "Incense for the town: dread falls"
+ }
+}

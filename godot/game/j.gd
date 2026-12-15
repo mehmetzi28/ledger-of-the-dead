@@ -1791,6 +1791,30 @@ static func _js(v, ind: String, cur: String, out: PackedStringArray) -> void:
 		else: out.append("{}")
 	else: out.append("null")
 
+# the fixed tables (godot/data/<file>.json, written by js2gd.js from the literals it took out of the code). Each value
+# is handed out once, as parsed; a literal that runs again (in a loop) gets a fresh parse, as JavaScript would make it
+# anew. The files are let go once every file's top level has run.
+static var _data := {}
+static var _data_plain := {}   # the files with no decimals in them, which Godot's own JSON reads exactly (rules_order.gd)
+static func data_plain(files: Array) -> void:
+	for f in files: _data_plain[f] = true
+static func _data_file(file: String) -> Dictionary:
+	var text := FileAccess.get_file_as_string("res://data/" + file + ".json")
+	if text == "": warn("data file missing: " + file)
+	var d = JSON.parse_string(text) if _data_plain.has(file) else json_parse(text)
+	return d if d is Dictionary else {}
+static func data(file: String, key: String) -> Variant:
+	var d = _data.get(file)
+	if d == null:
+		d = _data_file(file)
+		_data[file] = d
+	if not d.has(key): d = _data_file(file)
+	var v = d.get(key)
+	d.erase(key)
+	return v
+static func data_done() -> void:
+	_data.clear()
+
 static var _num_rx: RegEx = null
 static func json_parse(x = null, _reviver = null) -> Variant:
 	var text := s(x)

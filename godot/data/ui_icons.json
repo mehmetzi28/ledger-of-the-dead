@@ -1,0 +1,705 @@
+{
+ "ROLE_BADGE": {
+  "vanguard": "M8 1L14 3.5V8C14 11.5 11.5 14 8 15C4.5 14 2 11.5 2 8V3.5Z",
+  "striker": "M13 1H15V3L7 11L5 9ZM3.5 8.5L7.5 12.5L6.3 13.7L5 12.4L2.4 15L1 13.6L3.6 11L2.3 9.7Z",
+  "mender": "M6 1.5H10V6H14.5V10H10V14.5H6V10H1.5V6H6Z",
+  "reaper": "M2.5 15.5L4 15.5L8.6 4.2C10.8 3.6 13.4 4.3 15 6.4C14.2 2.6 10.4.4 6.4 1.6L7.6 3.5Z",
+  "hexer": "M8 1C4.5 1 2 3.5 2 7C2 10 4 12 6 12.5V15H10V12.5C12 12 14 10 14 7C14 3.5 11.5 1 8 1ZM6 6A1.2 1.2 0 1 1 6 8.4A1.2 1.2 0 1 1 6 6ZM10 6A1.2 1.2 0 1 1 10 8.4A1.2 1.2 0 1 1 10 6Z"
+ },
+ "IMAT": {
+  "i_0-wb": [
+   "bone",
+   "#b9ad94"
+  ],
+  "i_0-aa": [
+   "chitin",
+   "#3d4a3c"
+  ],
+  "i_0-ab": [
+   "fur",
+   "#6f6253"
+  ],
+  "i_0-ta": [
+   "fur",
+   "#5a4a3a"
+  ],
+  "i_0-tb": [
+   "cloth",
+   "#6b5a44"
+  ],
+  "i_0-tc": [
+   "chitin",
+   "#8a7556"
+  ],
+  "i_1-ab": [
+   "cloth",
+   "#8a8270"
+  ],
+  "i_1-ta": [
+   "bone",
+   "#8fa89a"
+  ],
+  "i_1-tb": [
+   "stone",
+   "#7a3024"
+  ],
+  "i_1-tc": [
+   "metal",
+   "#5a5650"
+  ],
+  "i_2-wb": [
+   "wood",
+   "#5a4632"
+  ],
+  "i_2-aa": [
+   "metal",
+   "#4f4a44"
+  ],
+  "i_2-ab": [
+   "cloth",
+   "#4a3a30"
+  ],
+  "i_2-tb": [
+   "stone",
+   "#3a3330"
+  ],
+  "i_3-wa": [
+   "stone",
+   "#6a665e"
+  ],
+  "i_3-aa": [
+   "stone",
+   "#6a665e"
+  ],
+  "i_3-ab": [
+   "cloth",
+   "#5a2a24"
+  ],
+  "i_3-ta": [
+   "glass",
+   "#2a2622"
+  ],
+  "i_4-wa": [
+   "wood",
+   "#5a4a36"
+  ],
+  "i_4-wb": [
+   "wood",
+   "#5a4632"
+  ],
+  "i_4-aa": [
+   "wood",
+   "#4e4234"
+  ],
+  "i_4-ab": [
+   "cloth",
+   "#6a4630"
+  ],
+  "i_4-ta": [
+   "wood",
+   "#6a5032"
+  ],
+  "i_4-tb": [
+   "glass",
+   "#8a3a22"
+  ],
+  "i_4-tc": [
+   "metal",
+   "#5a5650"
+  ],
+  "i_5-ab": [
+   "cloth",
+   "#3a3632"
+  ],
+  "i_6-wa": [
+   "bone",
+   "#d8cdb0"
+  ],
+  "i_6-wb": [
+   "metal",
+   "#8a7040"
+  ],
+  "i_6-aa": [
+   "cloth",
+   "#3a3440"
+  ],
+  "i_6-ab": [
+   "cloth",
+   "#5a5048"
+  ],
+  "i_6-ta": [
+   "metal",
+   "#5a5650"
+  ],
+  "i_6-tb": [
+   "glass",
+   "#6a6050"
+  ],
+  "i_6-tc": [
+   "stone",
+   "#8a2a24"
+  ],
+  "i_ledgerchain": [
+   "bone",
+   "#a8987a"
+  ],
+  "i_rquill": [
+   "bone",
+   "#c8b89a"
+  ],
+  "i_rcoat": [
+   "cloth",
+   "#3a2a2a"
+  ],
+  "i_rledger": [
+   "cloth",
+   "#5a2a24"
+  ],
+  "i_cinderplate": [
+   "metal",
+   "#3a3532"
+  ],
+  "i_paleshroud": [
+   "cloth",
+   "#a8a090"
+  ],
+  "i_houndfang": [
+   "fur",
+   "#6a5a48"
+  ],
+  "i_embermantle": [
+   "cloth",
+   "#5a3226"
+  ],
+  "i_flychitin": [
+   "chitin",
+   "#3a4232"
+  ],
+  "i_collar": [
+   "metal",
+   "#4a4642"
+  ],
+  "i_hellplate": [
+   "metal",
+   "#4a2a24"
+  ],
+  "i_lastmantle": [
+   "cloth",
+   "#4a2a26"
+  ]
+ },
+ "MAT": {
+  "Tunnel Rat": [
+   "fur",
+   "#6f6253"
+  ],
+  "Grave Beetle": [
+   "chitin",
+   "#3d4a3c"
+  ],
+  "Marrow Mite": [
+   "chitin",
+   "#8a7556"
+  ],
+  "The Rat King": [
+   "fur",
+   "#7a5f45"
+  ],
+  "Tannery Brute": [
+   "flesh",
+   "#8a5a48"
+  ],
+  "Shiv Cutpurse": [
+   "cloth",
+   "#4f4a40"
+  ],
+  "Tallow Chandler": [
+   "cloth",
+   "#6b5a44"
+  ],
+  "Warren Bandit": [
+   "cloth",
+   "#4e463c"
+  ],
+  "Skeleton Guard": [
+   "metal",
+   "#5d6a66"
+  ],
+  "Crypt Ghoul": [
+   "flesh",
+   "#7d8a6e"
+  ],
+  "Drowned Priest": [
+   "flesh",
+   "#5f7a74"
+  ],
+  "The Crypt Warden": [
+   "metal",
+   "#556160"
+  ],
+  "Drowned Sentinel": [
+   "metal",
+   "#4f6a68"
+  ],
+  "Coffin Crawler": [
+   "wood",
+   "#5a4636"
+  ],
+  "Tide Acolyte": [
+   "flesh",
+   "#4f7268"
+  ],
+  "Crypt Legionnaire": [
+   "metal",
+   "#4f5f58"
+  ],
+  "Ash Husk": [
+   "stone",
+   "#6a5f58"
+  ],
+  "Barrow Wight": [
+   "spirit",
+   "#8f8a7c"
+  ],
+  "Pyre Witch": [
+   "cloth",
+   "#6e2f22"
+  ],
+  "The Ember Knight": [
+   "metal",
+   "#6a5248"
+  ],
+  "Barrow Thrall": [
+   "flesh",
+   "#6d665c"
+  ],
+  "Ember Stalker": [
+   "flesh",
+   "#7a4a30"
+  ],
+  "Cinder Weaver": [
+   "chitin",
+   "#5a3a28"
+  ],
+  "Barrow Champion": [
+   "metal",
+   "#6a5a40"
+  ],
+  "Stone Gargoyle": [
+   "stone",
+   "#6b6a66"
+  ],
+  "Nave Stalker": [
+   "flesh",
+   "#6b2f2a"
+  ],
+  "Hollow Chorister": [
+   "cloth",
+   "#5a5048"
+  ],
+  "The Bishop of Teeth": [
+   "cloth",
+   "#6a5a48"
+  ],
+  "Glass Sentinel": [
+   "glass",
+   "#5f8c86"
+  ],
+  "Tooth Collector": [
+   "metal",
+   "#5a4a3a"
+  ],
+  "Vestment Wraith": [
+   "cloth",
+   "#5a3a2e"
+  ],
+  "Cathedral Templar": [
+   "metal",
+   "#6e6650"
+  ],
+  "Thorn Troll": [
+   "flesh",
+   "#5d6b44"
+  ],
+  "Rust Knight": [
+   "metal",
+   "#7a4a2c"
+  ],
+  "Sap Weaver": [
+   "chitin",
+   "#4f5a3a"
+  ],
+  "The Orchard Mother": [
+   "wood",
+   "#4d5a36"
+  ],
+  "Iron Scarecrow": [
+   "wood",
+   "#6b5a40"
+  ],
+  "Fruit Reaver": [
+   "wood",
+   "#5a4632"
+  ],
+  "Grove Shepherd": [
+   "wood",
+   "#55603e"
+  ],
+  "Orchard Marshal": [
+   "flesh",
+   "#6e3a2e"
+  ],
+  "Throne Guard": [
+   "metal",
+   "#6a665c"
+  ],
+  "Ash Revenant": [
+   "stone",
+   "#5f5650"
+  ],
+  "Whisper Choir": [
+   "spirit",
+   "#6d7a6a"
+  ],
+  "The Pale Sovereign": [
+   "cloth",
+   "#6b6458"
+  ],
+  "Ember Herald": [
+   "cloth",
+   "#7a3a24"
+  ],
+  "Crownless Duelist": [
+   "cloth",
+   "#4a3e36"
+  ],
+  "Pallbearer": [
+   "wood",
+   "#5a4838"
+  ],
+  "Ash Praetorian": [
+   "metal",
+   "#6a6058"
+  ],
+  "Imp": [
+   "flesh",
+   "#7a3a30"
+  ],
+  "Hellhound": [
+   "flesh",
+   "#5a2e26"
+  ],
+  "Chain Devil": [
+   "flesh",
+   "#6e3428"
+  ],
+  "Pit Warden": [
+   "metal",
+   "#5a3a2c"
+  ],
+  "Soul Tender": [
+   "glass",
+   "#6a3a30"
+  ],
+  "Brimstone Chanter": [
+   "cloth",
+   "#6e4a2a"
+  ],
+  "Hell Legionary": [
+   "metal",
+   "#4e4a48"
+  ],
+  "Infernal Duelist": [
+   "flesh",
+   "#4f5e3e"
+  ],
+  "The Gate Hound": [
+   "fur",
+   "#4e4440"
+  ],
+  "Cinder Matron": [
+   "flesh",
+   "#7a4a36"
+  ],
+  "The Iron Inquisitor": [
+   "metal",
+   "#7a6a48"
+  ],
+  "Lord of Flies": [
+   "chitin",
+   "#6a4a2a"
+  ],
+  "The Bone Cantor": [
+   "cloth",
+   "#4a2a2a"
+  ],
+  "Duke of Chains": [
+   "metal",
+   "#5e5a54"
+  ],
+  "The Pale Executioner": [
+   "metal",
+   "#55585a"
+  ],
+  "Archdevil Vael": [
+   "flesh",
+   "#6b3a2a"
+  ],
+  "The Hollow Seraph": [
+   "spirit",
+   "#b0a68a"
+  ],
+  "Abaddon, King of Hell": [
+   "flesh",
+   "#7a2e22"
+  ],
+  "Necromancer": [
+   "cloth",
+   "#3e3a44"
+  ],
+  "_": [
+   "bone",
+   "#cfc4a8"
+  ]
+ },
+ "_": [
+  [
+   "Bog Witch",
+   "Pyre Witch",
+   "cloth",
+   "#4f6a3a"
+  ],
+  [
+   "Crypt Augur",
+   "Tide Acolyte",
+   "cloth",
+   "#4a5a6a"
+  ],
+  [
+   "Ash Seer",
+   "Cinder Weaver",
+   "cloth",
+   "#7a4a30"
+  ],
+  [
+   "Choir Cantor",
+   "Hollow Chorister",
+   "cloth",
+   "#6a5a7a"
+  ],
+  [
+   "Iron Oracle",
+   "Iron Scarecrow",
+   "metal",
+   "#6a6a70"
+  ],
+  [
+   "Court Astrologer",
+   "Whisper Choir",
+   "cloth",
+   "#3a3060"
+  ]
+ ],
+ "MAT+": {
+  "Plague-Year Mourner": [
+   "cloth",
+   "#4a4438"
+  ],
+  "Drowned Novice": [
+   "cloth",
+   "#5a6a6e"
+  ],
+  "Brother of the Binding": [
+   "cloth",
+   "#5a4a3a"
+  ],
+  "Ink Wraith": [
+   "spirit",
+   "#2a2430"
+  ],
+  "Chained Lector": [
+   "cloth",
+   "#4a3a34"
+  ],
+  "Censer-Bearer": [
+   "cloth",
+   "#6a5a44"
+  ],
+  "Weeping Unnamed": [
+   "bone",
+   "#a8a090"
+  ],
+  "The Hunger": [
+   "flesh",
+   "#3a2a2e"
+  ]
+ },
+ "MAT+#2": {
+  "The Folded Knight": [
+   "metal",
+   "#5a5e6a"
+  ],
+  "Mother of Gates": [
+   "stone",
+   "#6a6058"
+  ],
+  "The Echo": [
+   "spirit",
+   "#3a3448"
+  ],
+  "Brass Saint": [
+   "metal",
+   "#8a6a2e"
+  ],
+  "The Tear Itself": [
+   "spirit",
+   "#2a1e38"
+  ],
+  "The Counting Dead": [
+   "bone",
+   "#a89e8a"
+  ]
+ },
+ "_#2": [
+  [
+   "Templar Shieldwall",
+   "Cathedral Templar",
+   [
+    "metal",
+    "#7a7058"
+   ]
+  ],
+  [
+   "Flagellant",
+   "Ash Revenant",
+   [
+    "flesh",
+    "#7a4a3a"
+   ]
+  ],
+  [
+   "Relic Bearer",
+   "Hollow Chorister",
+   [
+    "cloth",
+    "#6a5a3a"
+   ]
+  ],
+  [
+   "Exorcist",
+   "Drowned Priest",
+   [
+    "cloth",
+    "#4a4038"
+   ]
+  ],
+  [
+   "Pyre Priest",
+   "Pyre Witch",
+   [
+    "cloth",
+    "#7a3a22"
+   ]
+  ],
+  [
+   "Hound Master",
+   "Barrow Champion",
+   [
+    "cloth",
+    "#544634"
+   ]
+  ],
+  [
+   "War Hound",
+   "Hellhound",
+   [
+    "fur",
+    "#5a4a38"
+   ]
+  ],
+  [
+   "The Witchfinder General",
+   "Crownless Duelist",
+   [
+    "cloth",
+    "#2e2620"
+   ]
+  ],
+  [
+   "The Saint of Pyres",
+   "Brass Saint",
+   [
+    "metal",
+    "#a86a2e"
+   ]
+  ],
+  [
+   "The Grand Inquisitor",
+   "Cathedral Templar",
+   [
+    "metal",
+    "#8a7a4a"
+   ]
+  ]
+ ],
+ "SG_PATH": {
+  "hp": "<path d=\"M5 9C1.5 6.5.5 4.6.9 3.1 1.4 1.3 3.6.9 5 2.6 6.4.9 8.6 1.3 9.1 3.1 9.5 4.6 8.5 6.5 5 9Z\"/>",
+  "atk": "<path d=\"M9.2.8L8.8 3.2 4.3 7.5 2.6 5.8 6.8 1.3Z\"/><path d=\"M1.2 5.4l3.4 3.4-.8.8-3.4-3.4Z\"/><path d=\"M1.6 7.6l.8.8-1.1 1.1-.8-.8Z\"/><path class=\"k\" d=\"M8.3 1.7L3.6 6.4\"/>",
+  "crit": "<path d=\"M5 .4l1 3.1 3.2-1.1-2 2.6 2.6 2-3.2.1L5 9.6 4.4 7.1l-3.2-.1 2.6-2-2-2.6 3.2 1.1Z\"/><circle class=\"d\" cx=\"5\" cy=\"5\" r=\"1\"/>",
+  "siph": "<path class=\"o\" d=\"M8.4 2.6A4 4 0 1 0 8.6 7.3\"/><path d=\"M9.4 8.2L8.9 5.6 6.6 7.2Z\"/><path d=\"M5 3.2C4.2 4.4 3.6 5 3.6 5.8a1.4 1.4 0 0 0 2.8 0C6.4 5 5.8 4.4 5 3.2Z\"/>",
+  "mana": "<path d=\"M5 .8C3.4 3.3 2.2 4.7 2.2 6.2a2.8 2.8 0 0 0 5.6 0C7.8 4.7 6.6 3.3 5 .8Z\"/><path class=\"k\" d=\"M3.8 5.6c-.2.8.2 1.6 1 1.9\"/>",
+  "ward": "<path d=\"M5 .6L8.8 2v3.2C8.8 7.3 7.1 8.8 5 9.5 2.9 8.8 1.2 7.3 1.2 5.2V2Z\"/><path class=\"k\" d=\"M5 1.8v6.6M2.6 4.4h4.8\"/>",
+  "strength": "<path d=\"M2 3.4C2 2.6 2.6 2 3.4 2h3.4c.9 0 1.5.6 1.5 1.4v3.4c0 1.4-1 2.4-2.4 2.4H4C2.9 9.2 2 8.3 2 7.2Z\"/><path class=\"k\" d=\"M3.8 2.2v2.6M5.4 2.2v2.6M7 2.2v2.6M2.2 5.6h3.4\"/>",
+  "constitution": "<path class=\"o\" d=\"M5 1v8.2M5 2.8C3.4 2.8 2.1 3.4 1.7 4.5M5 2.8c1.6 0 2.9.6 3.3 1.7M5 4.9C3.5 4.9 2.3 5.5 1.9 6.6M5 4.9c1.5 0 2.7.6 3.1 1.7M5 7C4 7 3.1 7.4 2.7 8.1M5 7c1 0 1.9.4 2.3 1.1\"/>",
+  "intelligence": "<path d=\"M5 2.4C3.6 1.5 2 1.4.6 1.8v6.4C2 7.8 3.6 7.9 5 8.8c1.4-.9 3-1 4.4-.6V1.8C8 1.4 6.4 1.5 5 2.4Z\"/><path class=\"k\" d=\"M5 2.6v6M1.8 3.4c.9-.1 1.8 0 2.4.4M1.8 5c.9-.1 1.8 0 2.4.4M5.8 3.8c.6-.4 1.5-.5 2.4-.4M5.8 5.4c.6-.4 1.5-.5 2.4-.4\"/>",
+  "will": "<path d=\"M5 .4C6.3 1.9 6.8 3 6.1 4.1 5.7 4.9 4.3 4.9 3.9 4.1 3.3 3 3.8 1.9 5 .4Z\"/><rect x=\"3.6\" y=\"5.2\" width=\"2.8\" height=\"4.2\" rx=\".4\"/>",
+  "raise": "<path d=\"M.6 8.4h8.8v1.2H.6Z\"/><path d=\"M5 .8L8 4H6v3.8H4V4H2Z\"/>",
+  "mpow": "<path d=\"M5 .8C2.7.8 1.3 2.4 1.3 4.4c0 1.2.6 2.1 1.4 2.6v2.2h4.6V7c.8-.5 1.4-1.4 1.4-2.6C8.7 2.4 7.3.8 5 .8Z\"/><circle class=\"d\" cx=\"3.6\" cy=\"4.6\" r=\"1\"/><circle class=\"d\" cx=\"6.4\" cy=\"4.6\" r=\"1\"/><path class=\"k\" d=\"M4 7.6v1.4M5 7.6v1.4M6 7.6v1.4\"/>",
+  "matk": "<path class=\"o\" d=\"M1.8 8.8L3.8 1.4M4.4 8.8L6.1 1.4M7 8.8L8.6 2.4\"/>",
+  "mhp": "<path class=\"o\" d=\"M5 8.6C2 6.4 1.1 4.8 1.4 3.4 1.9 1.8 3.8 1.5 5 3 6.2 1.5 8.1 1.8 8.6 3.4 8.9 4.8 8 6.4 5 8.6Z\"/><path class=\"k\" d=\"M3.4 5.6h3.2\"/>",
+  "regen": "<path d=\"M4.4 1.2C3 3.4 2 4.6 2 5.9a2.4 2.4 0 0 0 4.8 0C6.8 4.6 5.8 3.4 4.4 1.2Z\"/><path d=\"M7.6 5.6h.9v1.2h1.2v.9H8.5v1.2h-.9V7.7H6.4v-.9h1.2Z\"/>",
+  "slot": "<path d=\"M2 9.2V4C2 2.3 3.3 1 5 1s3 1.3 3 3v5.2Z\"/><path class=\"k\" d=\"M5 2.8v3.6M3.7 4h2.6\"/>",
+  "pierce": "<path class=\"o\" d=\"M1.2 8.8L8.2 1.8M5.6 1.6h2.8v2.8M3 4.4l2.6 2.6\"/>",
+  "dr": "<path d=\"M5 .6L8.8 2v3.2C8.8 7.3 7.1 8.8 5 9.5 2.9 8.8 1.2 7.3 1.2 5.2V2Z\"/><path class=\"k\" d=\"M5.6 1.4L4.2 4.2l1.9 1.3-1.5 3.4\"/>",
+  "heal": "<path d=\"M3.8 1h2.4v2.8H9v2.4H6.2V9H3.8V6.2H1V3.8h2.8Z\"/>",
+  "skill": "<path class=\"o\" d=\"M5 .8L7.5 9 1 3.9h8L2.5 9Z\"/>",
+  "fres": "<path d=\"M5 .6C6 2.6 8.2 3.8 8.2 6.3A3.2 3.2 0 0 1 1.8 6.3C1.8 4.9 2.6 4 3.3 3.3 3.4 4.4 3.9 5 4.5 5.2 4.2 3.6 4.4 2 5 .6Z\"/><path class=\"d\" d=\"M5 9C4 9 3.4 8.3 3.6 7.4 3.8 6.6 4.6 6.2 5 5.4 5.6 6.4 6.4 6.9 6.4 7.7 6.4 8.4 5.8 9 5 9Z\"/>",
+  "fdmg": "<path d=\"M5 .6C6 2.6 8.2 3.8 8.2 6.3A3.2 3.2 0 0 1 1.8 6.3C1.8 4.9 2.6 4 3.3 3.3 3.4 4.4 3.9 5 4.5 5.2 4.2 3.6 4.4 2 5 .6Z\"/><path class=\"d\" d=\"M5 9C4 9 3.4 8.3 3.6 7.4 3.8 6.6 4.6 6.2 5 5.4 5.6 6.4 6.4 6.9 6.4 7.7 6.4 8.4 5.8 9 5 9Z\"/>",
+  "frres": "<path class=\"o\" d=\"M5 .6v8.8M1.2 2.8l7.6 4.4M1.2 7.2l7.6-4.4M3.8 1.4L5 2.6l1.2-1.2M3.8 8.6L5 7.4l1.2 1.2\"/>",
+  "frdmg": "<path class=\"o\" d=\"M5 .6v8.8M1.2 2.8l7.6 4.4M1.2 7.2l7.6-4.4M3.8 1.4L5 2.6l1.2-1.2M3.8 8.6L5 7.4l1.2 1.2\"/>",
+  "rres": "<path d=\"M5 .8C3.6 3 2.4 4.6 2.4 6.3a2.6 2.6 0 0 0 5.2 0C7.6 4.6 6.4 3 5 .8Z\"/><circle class=\"d\" cx=\"4.1\" cy=\"6.2\" r=\".7\"/><circle class=\"d\" cx=\"5.9\" cy=\"6.9\" r=\".5\"/>",
+  "rdmg": "<path d=\"M5 .8C3.6 3 2.4 4.6 2.4 6.3a2.6 2.6 0 0 0 5.2 0C7.6 4.6 6.4 3 5 .8Z\"/><circle class=\"d\" cx=\"4.1\" cy=\"6.2\" r=\".7\"/><circle class=\"d\" cx=\"5.9\" cy=\"6.9\" r=\".5\"/>",
+  "sres": "<path d=\"M6.6 .9A4.3 4.3 0 1 0 9.1 7 3.6 3.6 0 0 1 6.6.9Z\"/>",
+  "sdmg": "<path d=\"M6.6 .9A4.3 4.3 0 1 0 9.1 7 3.6 3.6 0 0 1 6.6.9Z\"/>"
+ },
+ "SG_HINT": {
+  "hp": "Damage it can take before it falls",
+  "atk": "Damage of a basic hit",
+  "crit": "Chance for Strike to land a critical hit",
+  "siph": "Soul Siphon drains life from a foe and heals you",
+  "mana": "Pays for skills and for raising the dead",
+  "ward": "Bone Ward: a shield that soaks up damage",
+  "strength": "Strike damage, crit chance, armor piercing, minion attack, and Strike from your army's power (Command)",
+  "constitution": "Max HP, damage taken, healing received, minion HP, and max HP from your army's power (Command)",
+  "intelligence": "Mana, Siphon, Ward, skill damage, minion attack, and Siphon from your army's power (Command)",
+  "will": "Mana, army slots, raise odds, minion bond",
+  "raise": "Chance that a fallen foe answers your call",
+  "mpow": "More HP and attack for all your minions",
+  "matk": "More attack for all your minions",
+  "mhp": "More max HP for all your minions",
+  "regen": "Mana you regain every turn",
+  "slot": "How many minions your army can hold",
+  "pierce": "Share of foe armor your Strike ignores",
+  "dr": "Less damage from every hit you take",
+  "heal": "More healing from every source",
+  "skill": "More damage from your skills",
+  "fres": "Less fire damage taken by you",
+  "frres": "Less frost damage taken by you",
+  "rres": "Less rot damage taken by you",
+  "sres": "Less shadow damage taken by you",
+  "fdmg": "More fire damage from you and your army",
+  "frdmg": "More frost damage from you and your army",
+  "rdmg": "More rot damage from you and your army",
+  "sdmg": "More shadow damage from you and your army"
+ }
+}

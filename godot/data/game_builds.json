@@ -1,0 +1,84 @@
+{
+ "RUNES": {
+  "spear_a": {
+   "sk": "spear",
+   "name": "Marrow",
+   "desc": "A kill with Bone Spear refunds half its mana."
+  },
+  "spear_b": {
+   "sk": "spear",
+   "name": "Sundering Spear",
+   "desc": "Bone Spear Sunders its target for 2 turns."
+  },
+  "mend_a": {
+   "sk": "mend",
+   "name": "Stitchwork",
+   "desc": "Dark Mending also clears every condition on your side."
+  },
+  "mend_b": {
+   "sk": "mend",
+   "name": "Overgrowth",
+   "desc": "Healing past a minion's max HP becomes a ward, up to 20% of it."
+  },
+  "blast_a": {
+   "sk": "blast",
+   "name": "Chain",
+   "desc": "A second body bursts too, at half strength."
+  },
+  "blast_b": {
+   "sk": "blast",
+   "name": "Bone Shrapnel",
+   "desc": "Corpse Explosion makes every foe it hits bleed."
+  },
+  "curse_a": {
+   "sk": "curse",
+   "name": "Spread",
+   "desc": "Curse of Frailty also curses the foe beside it, at half strength."
+  },
+  "curse_b": {
+   "sk": "curse",
+   "name": "Deep Curse",
+   "desc": "The cursed foe's resistances drop by 25 points for the room."
+  },
+  "chill_a": {
+   "sk": "chill",
+   "name": "Avalanche",
+   "desc": "Grave Chill also hits every other foe for 60% of its damage."
+  },
+  "chill_b": {
+   "sk": "chill",
+   "name": "Permafrost",
+   "desc": "Grave Chill freezes a foe that is not a boss one turn longer."
+  },
+  "frenzy_a": {
+   "sk": "frenzy",
+   "name": "Blood Frenzy",
+   "desc": "While the frenzy lasts, your minions heal for 10% of the damage they deal."
+  },
+  "frenzy_b": {
+   "sk": "frenzy",
+   "name": "Last Frenzy",
+   "desc": "Unholy Frenzy lasts a turn longer and costs 10% of your current HP."
+  },
+  "reap_a": {
+   "sk": "reap",
+   "name": "Second Harvest",
+   "desc": "A kill with Reap resets its cooldown, once a room."
+  },
+  "reap_b": {
+   "sk": "reap",
+   "name": "Soul Harvest",
+   "desc": "A kill with Reap harvests a Soul."
+  },
+  "lance_a": {
+   "sk": "lance",
+   "name": "Glacier",
+   "desc": "Hoarfrost Lance pierces on into one more foe for 60%."
+  },
+  "lance_b": {
+   "sk": "lance",
+   "name": "Cold Snap",
+   "desc": "A kill on a frozen foe with the lance resets its cooldown."
+  }
+ }
+}

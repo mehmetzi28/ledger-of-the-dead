@@ -1,0 +1,391 @@
+{
+ "TROPHY_PART": {
+  "vanguard": [
+   "Hide",
+   "Shell",
+   "Bone Plate",
+   "Scale"
+  ],
+  "striker": [
+   "Fang",
+   "Claw",
+   "Talon",
+   "Tooth"
+  ],
+  "mender": [
+   "Relic",
+   "Prayer Bead",
+   "Vial",
+   "Bone Charm"
+  ],
+  "reaper": [
+   "Fang",
+   "Claw"
+  ],
+  "hexer": [
+   "Eye",
+   "Tongue",
+   "Finger Bone"
+  ]
+ },
+ "TRAITS": {
+  "thick": {
+   "name": "Thick-boned",
+   "desc": "+25% max HP."
+  },
+  "vicious": {
+   "name": "Vicious",
+   "desc": "+20% attack."
+  },
+  "frenzied": {
+   "name": "Frenzied",
+   "desc": "20% chance to strike twice."
+  },
+  "leech": {
+   "name": "Leeching",
+   "desc": "Heals itself for 25% of the damage it deals."
+  },
+  "stalwart": {
+   "name": "Stalwart",
+   "desc": "Takes 20% less damage."
+  },
+  "gravebound": {
+   "name": "Grave-bound",
+   "desc": "Never shatters when downed."
+  },
+  "venom": {
+   "name": "Venomous",
+   "desc": "Its hits poison the target for 3 turns."
+  },
+  "wrathful": {
+   "name": "Wrathful",
+   "desc": "+40% attack while below half HP."
+  },
+  "warded": {
+   "name": "Warded",
+   "desc": "Immune to bleeding, burns, poison and blight."
+  }
+ },
+ "COMPOUNDS": [
+  [
+   "plaguebearer",
+   "necrotic",
+   "venom"
+  ],
+  [
+   "shatterwrought",
+   "rimeborn",
+   "cinderborn"
+  ],
+  [
+   "patchwork",
+   "stitched",
+   "thick"
+  ],
+  [
+   "pristine",
+   "unmarred",
+   "vicious"
+  ],
+  [
+   "blur",
+   "swift",
+   "frenzied"
+  ],
+  [
+   "bloodfiend",
+   "leech",
+   "wrathful"
+  ],
+  [
+   "ironbound",
+   "stalwart",
+   "warded"
+  ],
+  [
+   "bonebreaker",
+   "crushing",
+   "vicious"
+  ],
+  [
+   "witchrot",
+   "hexing",
+   "necrotic"
+  ],
+  [
+   "deathlesshusk",
+   "gravebound",
+   "stitched"
+  ],
+  [
+   "glaciermaul",
+   "rimeborn",
+   "crushing"
+  ],
+  [
+   "pyreheart",
+   "cinderborn",
+   "wrathful"
+  ]
+ ],
+ "TRAITS+": {
+  "plaguebearer": {
+   "name": "Plaguebearer",
+   "desc": "Venomous and Necrotic in one. When it kills a foe, that foe's poison and blight jump to another foe.",
+   "story": "It does not let a sickness die with its host. It carries it on."
+  },
+  "shatterwrought": {
+   "name": "Shatterwrought",
+   "desc": "Rimeborn and Cinderborn in one. Its hits alternate Chill and Burn. Immune to both.",
+   "story": "Frost in one hand, embers in the other. Neither can touch it any more."
+  },
+  "patchwork": {
+   "name": "Patchwork",
+   "desc": "Stitched and Thick-boned in one. Stitched can raise it twice per room.",
+   "story": "More thread than flesh now, and the thread holds better."
+  },
+  "pristine": {
+   "name": "Pristine",
+   "desc": "Unmarred and Vicious in one. Immune to Sundered.",
+   "story": "Not a scratch on it, and no blow has yet found where to begin one."
+  },
+  "blur": {
+   "name": "Blur",
+   "desc": "Swift and Frenzied in one. Its extra strikes can crit and carry its on-hit effects.",
+   "story": "You see it start the blow. You never see it finish."
+  },
+  "bloodfiend": {
+   "name": "Bloodfiend",
+   "desc": "Leeching and Wrathful in one. Below half HP it heals for 50% of the damage it deals.",
+   "story": "The more it bleeds, the more it drinks."
+  },
+  "ironbound": {
+   "name": "Ironbound",
+   "desc": "Stalwart and Warded in one. Immune to Hexed and Chilled.",
+   "story": "Bound in old iron bands. Curses and cold slide off them."
+  },
+  "bonebreaker": {
+   "name": "Bonebreaker",
+   "desc": "Crushing and Vicious in one. +25% damage to Sundered foes.",
+   "story": "Once it hears a bone crack, it goes looking for the rest."
+  },
+  "witchrot": {
+   "name": "Witchrot",
+   "desc": "Hexing and Necrotic in one. A Hexed foe it hits is Blighted too, and a Blighted foe it hits is Hexed too.",
+   "story": "Curse and rot feed each other in whatever it touches."
+  },
+  "deathlesshusk": {
+   "name": "Deathless Husk",
+   "desc": "Grave-bound and Stitched in one. Stitched raises it at 50% HP, and it never shatters.",
+   "story": "An empty shell that refuses to stay down. There is nothing left in it to break."
+  },
+  "glaciermaul": {
+   "name": "Glaciermaul",
+   "desc": "Rimeborn and Crushing in one. Its hits on Chilled foes always Sunder.",
+   "story": "Frozen bone breaks clean. It knows."
+  },
+  "pyreheart": {
+   "name": "Pyreheart",
+   "desc": "Cinderborn and Wrathful in one. Below half HP every hit Burns.",
+   "story": "Wound it and the fire inside shows through the cracks."
+  }
+ },
+ "TIP_META": {
+  "stats": [
+   "core",
+   "basics"
+  ],
+  "battle": [
+   "core",
+   "basics"
+  ],
+  "raise": [
+   "core",
+   "raising"
+  ],
+  "trait": [
+   "core",
+   "traits"
+  ],
+  "skill": [
+   "core",
+   "skills"
+  ],
+  "armor": [
+   "ctx",
+   "types"
+  ],
+  "boss": [
+   "core",
+   "bosses"
+  ],
+  "trophy": [
+   "core",
+   "supplies"
+  ],
+  "market": [
+   "core",
+   "supplies"
+  ],
+  "defeat": [
+   "core",
+   "basics"
+  ],
+  "event": [
+   "ctx",
+   "rooms"
+  ],
+  "dots": [
+   "ctx",
+   "status"
+  ],
+  "rolls": [
+   "ctx",
+   "gear"
+  ],
+  "curse": [
+   "sys",
+   "curses"
+  ],
+  "doors": [
+   "core",
+   "rooms"
+  ],
+  "cmd": [
+   "core",
+   "orders"
+  ],
+  "skmod": [
+   "ctx",
+   "skills"
+  ],
+  "affix": [
+   "ctx",
+   "affixes"
+  ],
+  "phase": [
+   "ctx",
+   "bosses"
+  ],
+  "bounty": [
+   "ctx",
+   "bounties"
+  ],
+  "salvage": [
+   "sys",
+   "gear"
+  ],
+  "townopen": [
+   "sys",
+   "town"
+  ],
+  "reserve": [
+   "sys",
+   "reserve"
+  ],
+  "faith": [
+   "sys",
+   "faith"
+  ],
+  "ult": [
+   "sys",
+   "skills"
+  ],
+  "siege": [
+   "ctx",
+   "sieges"
+  ],
+  "raid": [
+   "sys",
+   "raids"
+  ],
+  "rift": [
+   "sys",
+   "rift"
+  ],
+  "heat": [
+   "sys",
+   "gates"
+  ],
+  "bless": [
+   "ctx",
+   "faith"
+  ],
+  "records": [
+   "sys",
+   "records"
+  ],
+  "nightmare": [
+   "ctx",
+   "gates"
+  ],
+  "omen": [
+   "sys",
+   "omens"
+  ],
+  "kits": [
+   "ctx",
+   "kits"
+  ],
+  "types": [
+   "ctx",
+   "types"
+  ],
+  "sweep": [
+   "sys",
+   "gates"
+  ],
+  "tower": [
+   "sys",
+   "tower"
+  ],
+  "heart": [
+   "sys",
+   "forge"
+  ],
+  "brews": [
+   "sys",
+   "supplies"
+  ],
+  "orders": [
+   "sys",
+   "town"
+  ],
+  "dread": [
+   "sys",
+   "town"
+  ],
+  "nemesis": [
+   "ctx",
+   "nemeses"
+  ],
+  "mark": [
+   "ctx",
+   "army"
+  ],
+  "awaken": [
+   "ctx",
+   "uniques"
+  ],
+  "bmarket": [
+   "sys",
+   "trade"
+  ],
+  "trial": [
+   "sys",
+   "trials"
+  ],
+  "insc": [
+   "sys",
+   "collection"
+  ],
+  "cosmetic": [
+   "ctx",
+   "collection"
+  ],
+  "rival": [
+   "sys",
+   "rival"
+  ]
+ }
+}

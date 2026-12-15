@@ -1,0 +1,483 @@
+{
+ "SCARS": {
+  "broken": {
+   "name": "Broken",
+   "from": "a crushing critical blow",
+   "bane": [
+    [
+     "drp",
+     -4
+    ]
+   ],
+   "boon": [
+    [
+     "crit",
+     15
+    ]
+   ]
+  },
+  "battered": {
+   "name": "Battered",
+   "from": "a plain blow or a bleeding wound",
+   "bane": [
+    [
+     "dmgp",
+     -3
+    ]
+   ],
+   "boon": [
+    [
+     "hpp",
+     5
+    ]
+   ]
+  },
+  "rotted": {
+   "name": "Rotted",
+   "from": "rot",
+   "bane": [
+    [
+     "dotT",
+     1
+    ]
+   ],
+   "boon": [
+    [
+     "d_rot",
+     10
+    ]
+   ]
+  },
+  "frostbitten": {
+   "name": "Frostbitten",
+   "from": "frost",
+   "bane": [
+    [
+     "manap",
+     -5
+    ]
+   ],
+   "boon": [
+    [
+     "r_frost",
+     15
+    ]
+   ]
+  },
+  "burned": {
+   "name": "Burned",
+   "from": "fire",
+   "bane": [
+    [
+     "healp",
+     -5
+    ]
+   ],
+   "boon": [
+    [
+     "r_fire",
+     15
+    ]
+   ]
+  },
+  "hollowed": {
+   "name": "Hollowed",
+   "from": "shadow",
+   "bane": [
+    [
+     "siph",
+     -10
+    ]
+   ],
+   "boon": [
+    [
+     "d_shad",
+     10
+    ]
+   ]
+  },
+  "gnawed": {
+   "name": "Gnawed",
+   "from": "The Rat King",
+   "boss": "The Rat King",
+   "g": 0,
+   "bane": [
+    [
+     "hpp",
+     -5
+    ]
+   ],
+   "boon": [
+    [
+     "dmgp",
+     10,
+     "g0"
+    ],
+    [
+     "r_rot",
+     10
+    ]
+   ]
+  },
+  "drowned": {
+   "name": "Drowned",
+   "from": "The Crypt Warden",
+   "boss": "The Crypt Warden",
+   "g": 1,
+   "bane": [
+    [
+     "manap",
+     -5
+    ]
+   ],
+   "boon": [
+    [
+     "dmgp",
+     10,
+     "g1"
+    ],
+    [
+     "r_frost",
+     10
+    ]
+   ]
+  },
+  "seared": {
+   "name": "Seared",
+   "from": "The Ember Knight",
+   "boss": "The Ember Knight",
+   "g": 2,
+   "bane": [
+    [
+     "healp",
+     -5
+    ]
+   ],
+   "boon": [
+    [
+     "dmgp",
+     10,
+     "g2"
+    ],
+    [
+     "r_fire",
+     10
+    ]
+   ]
+  },
+  "silenced": {
+   "name": "Silenced",
+   "from": "The Bishop of Teeth",
+   "boss": "The Bishop of Teeth",
+   "g": 3,
+   "bane": [
+    [
+     "sk1",
+     2
+    ]
+   ],
+   "boon": [
+    [
+     "skd",
+     10
+    ]
+   ]
+  },
+  "thorned": {
+   "name": "Thorned",
+   "from": "The Orchard Mother",
+   "boss": "The Orchard Mother",
+   "g": 4,
+   "bane": [
+    [
+     "hpp",
+     -3
+    ]
+   ],
+   "boon": [
+    [
+     "thorn",
+     5
+    ]
+   ]
+  },
+  "decreed": {
+   "name": "Decreed",
+   "from": "The Pale Sovereign",
+   "boss": "The Pale Sovereign",
+   "g": 5,
+   "bane": [
+    [
+     "drp",
+     -10,
+     "g5"
+    ]
+   ],
+   "boon": [
+    [
+     "slot",
+     1
+    ]
+   ]
+  },
+  "unwritten": {
+   "name": "Unwritten",
+   "from": "The Hunger",
+   "boss": "The Hunger",
+   "g": 6,
+   "bane": [
+    [
+     "xpp",
+     -5
+    ]
+   ],
+   "boon": [
+    [
+     "d_shad",
+     10
+    ],
+    [
+     "dmgp",
+     10,
+     "g6"
+    ]
+   ]
+  },
+  "plagued": {
+   "name": "Plagued",
+   "from": "The Plague Matriarch",
+   "boss": "The Plague Matriarch",
+   "g": 0,
+   "bane": [
+    [
+     "dotT",
+     1
+    ]
+   ],
+   "boon": [
+    [
+     "r_rot",
+     20
+    ]
+   ]
+  },
+  "tidemarked": {
+   "name": "Tide-marked",
+   "from": "The Drowned Abbot",
+   "boss": "The Drowned Abbot",
+   "g": 1,
+   "bane": [
+    [
+     "hpp",
+     -4
+    ]
+   ],
+   "boon": [
+    [
+     "manap",
+     10
+    ]
+   ]
+  },
+  "wyrmburned": {
+   "name": "Wyrm-burned",
+   "from": "The Cinder Wyrm",
+   "boss": "The Cinder Wyrm",
+   "g": 2,
+   "bane": [
+    [
+     "r_frost",
+     -10
+    ]
+   ],
+   "boon": [
+    [
+     "d_fire",
+     15
+    ]
+   ]
+  },
+  "deafened": {
+   "name": "Deafened",
+   "from": "The Choir Eternal",
+   "boss": "The Choir Eternal",
+   "g": 3,
+   "bane": [
+    [
+     "skd",
+     -5
+    ]
+   ],
+   "boon": [
+    [
+     "siph",
+     15
+    ]
+   ]
+  },
+  "rooted": {
+   "name": "Rooted",
+   "from": "The Rootking",
+   "boss": "The Rootking",
+   "g": 4,
+   "bane": [
+    [
+     "dmgp",
+     -3
+    ]
+   ],
+   "boon": [
+    [
+     "healp",
+     10
+    ]
+   ]
+  },
+  "nameless": {
+   "name": "Nameless",
+   "from": "The Nameless Sovereign",
+   "boss": "The Nameless Sovereign",
+   "g": 5,
+   "bane": [
+    [
+     "goldp",
+     -5
+    ]
+   ],
+   "boon": [
+    [
+     "xpp",
+     8
+    ]
+   ]
+  },
+  "hellmarked": {
+   "name": "Hellmarked",
+   "from": "the Hell Tower",
+   "g": "t",
+   "bane": [
+    [
+     "drp",
+     -5,
+     "tw"
+    ]
+   ],
+   "boon": [
+    [
+     "goldp",
+     15,
+     "tw"
+    ],
+    [
+     "dmgp",
+     5,
+     "tw"
+    ]
+   ]
+  },
+  "branded": {
+   "name": "Branded",
+   "from": "the Inquisition, on the walls",
+   "bane": [
+    [
+     "drp",
+     -5,
+     "siege"
+    ]
+   ],
+   "boon": [
+    [
+     "pay",
+     15
+    ]
+   ]
+  },
+  "riftworn": {
+   "name": "Riftworn",
+   "from": "the Rift",
+   "bane": [
+    [
+     "drp",
+     -5,
+     "rift"
+    ]
+   ],
+   "boon": [
+    [
+     "goldp",
+     15,
+     "rift"
+    ]
+   ]
+  },
+  "bested": {
+   "name": "Bested",
+   "from": "the rival",
+   "bane": [
+    [
+     "goldp",
+     -5
+    ]
+   ],
+   "boon": [
+    [
+     "dmgp",
+     4
+    ]
+   ]
+  },
+  "hunted": {
+   "name": "Hunted",
+   "from": "a nemesis",
+   "bane": [
+    [
+     "hpp",
+     -3
+    ]
+   ],
+   "boon": [
+    [
+     "crit",
+     10
+    ]
+   ]
+  }
+ },
+ "SCAR_KEYN": {
+  "hpp": "max HP",
+  "manap": "max mana",
+  "dmgp": "damage",
+  "drp": "damage reduction",
+  "healp": "healing received",
+  "xpp": "XP",
+  "goldp": "gold",
+  "crit": "crit damage",
+  "skd": "skill damage",
+  "sk1": "mana on your first skill each room",
+  "siph": "Siphon healing",
+  "thorn": "of each blow reflected",
+  "slot": "army slot",
+  "dotT": "turn on rot wounds you suffer",
+  "pay": "siege pay",
+  "r_frost": "frost resistance",
+  "r_fire": "fire resistance",
+  "r_rot": "rot resistance",
+  "r_shad": "shadow resistance",
+  "d_rot": "rot damage",
+  "d_shad": "shadow damage",
+  "d_fire": "fire damage",
+  "d_frost": "frost damage"
+ },
+ "SCAR_PLACE": {
+  "g0": "in the Rat Warren",
+  "g1": "in the Sunken Crypt",
+  "g2": "in the Ashen Barrow",
+  "g3": "in the Hollow Cathedral",
+  "g4": "in the Iron Orchard",
+  "g5": "in the Throne of Ash",
+  "g6": "in Vane Abbey",
+  "tw": "in the Hell Tower",
+  "siege": "in a siege",
+  "rift": "in the Rift"
+ }
+}

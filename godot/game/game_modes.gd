@@ -11,7 +11,7 @@ static var IRON_TITLES = null
 static func _top():
 	CUSTOM_KEYS = {"foeHp": [50.0, 200.0, 10.0, "Foe HP"], "foeAtk": [50.0, 200.0, 10.0, "Foe attack"], "raise": [50.0, 150.0, 10.0, "Raise chance"], "gold": [50.0, 200.0, 10.0, "Gold"], "siege": [0.0, 150.0, 10.0, "Siege frequency"]}
 	CUSTOM_IDS = J.call_static("Object", "keys", [CUSTOM_KEYS])
-	CUSTOM_PRESETS = {"story": {"name": "Story", "desc": "Foes have 60% of their HP and attack; raising is 30% likelier. Custom: no titles.", "c": {"foeHp": 60.0, "foeAtk": 60.0, "raise": 130.0, "gold": 100.0, "siege": 100.0}}, "hardened": {"name": "Hardened", "desc": "Foes have 150% HP and attack; gold is 75%. Titles are earned as usual.", "c": {"foeHp": 150.0, "foeAtk": 150.0, "raise": 100.0, "gold": 75.0, "siege": 100.0}}}
+	CUSTOM_PRESETS = J.data("game_modes", "CUSTOM_PRESETS")
 	NG_MODES = {"normal": {"name": "Normal", "desc": "The game as it is meant: every rule as written."}, "iron": {"name": "Ironman", "desc": "One life for the run: no Instant Retry and no save slots. A lost room costs the whole run's spoils and one minion that fell in it shatters. Cannot be turned off."}, "story": (CUSTOM_PRESETS.get("story") if CUSTOM_PRESETS is Dictionary else J.g(CUSTOM_PRESETS, "story")), "hardened": (CUSTOM_PRESETS.get("hardened") if CUSTOM_PRESETS is Dictionary else J.g(CUSTOM_PRESETS, "hardened")), "custom": {"name": "Custom", "desc": "Set foe HP and attack, raise chance, gold and siege frequency yourself. Easing any of them marks the save Custom: no titles."}, "code": {"name": "Challenge code", "desc": "The same valley as everyone who plays this code: the same dawns, curses, market stock and rooms, day by day. The code carries its own rules."}}
 	IRON_TITLES = ["i_keeper", "i_book", "i_climb"]
 

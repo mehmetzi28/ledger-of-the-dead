@@ -128,27 +128,27 @@ static var need = L_GameData.need__f
 static func _top():
 	"use strict"
 	SAVE_KEY = "ledger-of-the-dead-v1"
-	TERMS = {"reserve": {"en": "the Reserve", "tr": "Yedek", "wrong": ["bench", "benched", "on the bench"]}, "wartable": {"en": "the War table", "tr": "Savaş masası", "wrong": ["War Room"]}, "heartforge": {"en": "the Heartforge", "tr": "Kalp Ocağı", "wrong": ["Forge tab"]}, "yard": {"en": "the Charnel Yard", "tr": "Ceset Avlusu", "wrong": []}, "contract": {"en": "a contract", "tr": "sözleşme", "wrong": []}, "purse": {"en": "the Purse", "tr": "Kese", "wrong": []}, "shaping": {"en": "Shaping", "tr": "Biçimleme", "wrong": []}, "essence": {"en": "Soul Essence", "tr": "Ruh Özü", "wrong": []}, "necropolis": {"en": "the Necropolis", "tr": "Nekropol", "wrong": ["Town tab"]}, "homes": {"en": "the five homes", "tr": "beş yuva", "wrong": ["Gates tab", "Army tab", "Skills tab", "Gear tab", "Ledger tab", "Collection tab", "Titles tab", "History tab", "Memorial tab", "Hero tab"]}}
+	TERMS = J.data("game_data", "TERMS")
 	PACE_ON = true
 	PACE_BREW_TRO = 4.0
 	PACE_WS_HELD = 2.0
 	RANKS = ["E", "D", "C", "B", "A", "S", "SS"]
 	GATE_N = 6.0
 	ABBEY = 6.0
-	RK = [{"hp": 1.0, "atk": 1.0, "xp": 1.0, "pen": 0.0, "clear": 40.0, "unlock": 1.0, "lv": 1.0}, {"hp": 1.7, "atk": 1.6, "xp": 1.4, "pen": 4.0, "clear": 90.0, "unlock": 4.0, "lv": 4.0}, {"hp": 2.6, "atk": 2.4, "xp": 1.9, "pen": 8.0, "clear": 190.0, "unlock": 8.0, "lv": 8.0}, {"hp": 3.8, "atk": 3.3, "xp": 2.6, "pen": 12.0, "clear": 380.0, "unlock": 12.0, "lv": 12.0}, {"hp": 5.2, "atk": 4.4, "xp": 3.5, "pen": 16.0, "clear": 720.0, "unlock": 17.0, "lv": 17.0}, {"hp": 7.5, "atk": 6.0, "xp": 5.0, "pen": 20.0, "clear": 1400.0, "unlock": 23.0, "lv": 23.0}, {"hp": 10.0, "atk": 7.8, "xp": 6.6, "pen": 24.0, "clear": 2600.0, "unlock": 29.0, "lv": 29.0}]
-	ROLES = {"vanguard": {"label": "Vanguard", "text": "Draws enemy blows."}, "striker": {"label": "Striker", "text": "25% chance to crit for 1.8x."}, "mender": {"label": "Mender", "text": "Mends the most hurt ally instead of striking."}, "reaper": {"label": "Reaper", "text": "Cleaves a second foe for half damage."}, "hexer": {"label": "Hexer", "text": "Fights from the back row; every hit leaves a condition (a hex, or its trait's wound)."}}
+	RK = J.data("game_data", "RK")
+	ROLES = J.data("game_data", "ROLES")
 	ELITE = ["Gravetouched", "Ashen", "Hollowed", "Bone-sworn", "Pale"]
-	NICKS = ["Vesk", "Moth", "Cairn", "Ossa", "Pike", "Wren", "Tallow", "Brine", "Hollis", "Dusk", "Marrow", "Sable", "Rook", "Thimble", "Ash", "Gaunt", "Lorn", "Nettle", "Bram", "Cinder", "Fenn", "Grist", "Harrow", "Ivo", "Juniper", "Kest", "Lull", "Mire", "Nox", "Orrin", "Pall", "Quill", "Rue", "Sorrel", "Thane", "Umber", "Vale", "Wick", "Yarrow", "Zed"]
+	NICKS = J.data("game_data", "NICKS")
 	QUEST = {"kills": 8.0, "rooms": 4.0, "clears": 1.0}
 	QUEST_PTS = 1.0
 	QUEST_XP = 0.15
 	WATCHES = 3.0
-	DUNGEONS = [{"name": "Rat Warren", "blurb": "Flooded tunnels under the old tannery. Something gnaws in the dark.", "mobs": [["Tunnel Rat", "striker", 0.85, 1.1], ["Grave Beetle", "vanguard", 1.4, 0.8], ["Marrow Mite", "mender", 0.8, 0.7]], "boss": ["The Rat King", "reaper"]}, {"name": "Sunken Crypt", "blurb": "A drowned family vault. The dead here still keep their posts.", "mobs": [["Skeleton Guard", "vanguard", 1.3, 0.9], ["Crypt Ghoul", "striker", 0.95, 1.25], ["Drowned Priest", "mender", 0.8, 0.8]], "boss": ["The Crypt Warden", "reaper"]}, {"name": "Ashen Barrow", "blurb": "A burial mound that never stopped smoldering.", "mobs": [["Ash Husk", "vanguard", 1.35, 0.85], ["Barrow Wight", "striker", 0.9, 1.3], ["Pyre Witch", "mender", 0.8, 0.8]], "boss": ["The Ember Knight", "reaper"]}, {"name": "Hollow Cathedral", "blurb": "The congregation left. The choir did not.", "mobs": [["Stone Gargoyle", "vanguard", 1.4, 0.9], ["Nave Stalker", "striker", 0.9, 1.3], ["Hollow Chorister", "mender", 0.8, 0.8]], "boss": ["The Bishop of Teeth", "reaper"]}, {"name": "Iron Orchard", "blurb": "Rusted trees bear fruit that screams when it falls.", "mobs": [["Thorn Troll", "vanguard", 1.45, 0.9], ["Rust Knight", "striker", 0.95, 1.3], ["Sap Weaver", "mender", 0.8, 0.8]], "boss": ["The Orchard Mother", "reaper"]}, {"name": "Throne of Ash", "blurb": "A king died here and refused to stay dead. His court agreed.", "mobs": [["Throne Guard", "vanguard", 1.4, 0.9], ["Ash Revenant", "striker", 0.95, 1.3], ["Whisper Choir", "mender", 0.8, 0.8]], "boss": ["The Pale Sovereign", "reaper"]}, {"name": "Vane Abbey", "blurb": "Under the drowned chapel where the book was found. Oswin Vane wrote here until the plague outran his pen.", "mobs": [["Plague-Year Mourner", "vanguard", 1.4, 0.9], ["Drowned Novice", "striker", 0.95, 1.3], ["Brother of the Binding", "mender", 0.8, 0.8], ["Ink Wraith", "reaper", 1.0, 1.15], ["Chained Lector", "vanguard", 1.35, 0.95], ["Censer-Bearer", "striker", 0.9, 1.25], ["Weeping Unnamed", "reaper", 1.0, 1.1]], "boss": ["The Hunger", "reaper"]}]
-	EXTRA = [[["Tannery Brute", "vanguard", 1.4, 0.8], ["Shiv Cutpurse", "striker", 0.85, 1.1], ["Tallow Chandler", "mender", 0.8, 0.7]], [["Drowned Sentinel", "vanguard", 1.3, 0.9], ["Coffin Crawler", "striker", 0.95, 1.25], ["Tide Acolyte", "mender", 0.8, 0.8]], [["Barrow Thrall", "vanguard", 1.35, 0.85], ["Ember Stalker", "striker", 0.9, 1.3], ["Cinder Weaver", "mender", 0.8, 0.8]], [["Glass Sentinel", "vanguard", 1.4, 0.9], ["Tooth Collector", "striker", 0.9, 1.3], ["Vestment Wraith", "mender", 0.8, 0.8]], [["Iron Scarecrow", "vanguard", 1.45, 0.9], ["Fruit Reaver", "striker", 0.95, 1.3], ["Grove Shepherd", "mender", 0.8, 0.8]], [["Ember Herald", "vanguard", 1.4, 0.9], ["Crownless Duelist", "striker", 0.95, 1.3], ["Pallbearer", "mender", 0.8, 0.8]]]
+	DUNGEONS = J.data("game_data", "DUNGEONS")
+	EXTRA = J.data("game_data", "EXTRA")
 	var _f1 = func(l = null, i = null):
 		return J.mcall(J.g(J.gi(DUNGEONS, i), "mobs"), "push", J.concat_all([J.to_array(l)]))
 	J.mc_forEach(EXTRA, _f1)
-	ARMED_G = [["Warren Bandit", "striker", 0.85, 1.1], ["Crypt Legionnaire", "vanguard", 1.3, 0.9], ["Barrow Champion", "striker", 0.9, 1.3], ["Cathedral Templar", "vanguard", 1.4, 0.9], ["Orchard Marshal", "vanguard", 1.45, 0.9], ["Ash Praetorian", "vanguard", 1.4, 0.9]]
+	ARMED_G = J.data("game_data", "ARMED_G")
 	var _f2 = func(m = null, i_1 = null):
 		return J.mc_push(J.g(J.gi(DUNGEONS, i_1), "mobs"), m)
 	J.mc_forEach(ARMED_G, _f2)
@@ -160,7 +160,7 @@ static func _top():
 	var _f4 = func(m_2 = null):
 		return (m_2[0] if m_2 is Array and m_2.size() > 0 else J.gi(m_2, 0.0))
 	ARMED = J.new_obj("Set", [J.mc_map(J.mc_concat(ARMED_G, ARMED_T), _f4)])
-	SECRET = [{"name": "The Plague Matriarch", "hint": "Something older than the Rat King gnaws beneath the Warren.", "lines": ["My children ate your Rat King's court, little scribe. Now they are hungry again.", "The swarm... will remember... your name..."]}, {"name": "The Drowned Abbot", "hint": "Below the Crypt's lowest step, the water is still praying.", "lines": ["The Warden kept the door. I kept what lay beneath it. Kneel in the water.", "The tide... takes me home at last."]}, {"name": "The Cinder Wyrm", "hint": "The Barrow's embers breathe, slow and even, as if something sleeps in them.", "lines": ["The Knight was right. Something slept beneath the fire. It is awake.", "Embers... only embers now..."]}, {"name": "The Choir Eternal", "hint": "When the Cathedral falls quiet, a choir keeps singing somewhere under it.", "lines": ["We sang before the Bishop was born. We will sing when your book is dust.", "The last note... is yours..."]}, {"name": "The Rootking", "hint": "The Orchard's roots run deeper than any tree that stands on them.", "lines": ["The Mother planted the orchard. I am what grew beneath it.", "Cut me down... and I grow back... somewhere..."]}, {"name": "The Nameless Sovereign", "hint": "An empty page in the Ledger, older than the Throne, waits for a name.", "lines": ["Before the Pale Sovereign, before the Ledger, there was me. I had a name once. You will write it.", "So... that was my name..."]}]
+	SECRET = J.data("game_data", "SECRET")
 	SECRET_CHANCE = 0.01
 	SECRET_HEAT = 0.01
 	SECRET_PITY = 0.0005
@@ -177,7 +177,7 @@ static func _top():
 	SET_TIER = [0.0, 1.0, 2.0, 3.0, 4.0, 4.0, 4.0]
 	KINDS = ["wa", "wb", "aa", "ab", "ta", "tb", "tc"]
 	KSLOT = {"wa": "weapon", "wb": "weapon", "aa": "armor", "ab": "armor", "ta": "relic", "tb": "relic", "tc": "relic"}
-	NAMES = [["Gnawed Shiv", "Femur Staff", "Beetle-Shell Vest", "Rat-Hide Wrap", "Rat-Tooth Charm", "Tallow Pendant", "Mite-Husk Token"], ["Guard's Rusted Blade", "Reliquary Rod", "Crypt Mail Vest", "Burial Shroud", "Brine Amulet", "Grave-Wax Seal", "Coffin-Nail Ring"], ["Wight-Bone Blade", "Pyre-Witch Staff", "Ashplate Cuirass", "Cinder-Weave Robe", "Ember Locket", "Cinder Rosary", "Barrow Torque"], ["Gargoyle-Fang Sword", "Chorister's Bell Staff", "Gargoyle Plate", "Vestments of the Choir", "Stained-Glass Relic", "Nave Reliquary", "Bishop's Tooth Pendant"], ["Thornblade", "Heartwood Scepter", "Ironbark Hauberk", "Raiment of Rust", "Mother's Seed Pendant", "Sapblood Rosary", "Iron Fruit Talisman"], ["Sovereign's Cinderblade", "Choir-Song Scepter", "Throne-Guard Plate", "Revenant Pall", "Ashen Crown Shard", "Whisper Locket", "Court Signet"], ["Scribe's Quill", "Censer Staff", "Scribe's Cowl", "Inkstained Robe", "Chain of the Wrist", "Reading Glass", "Wax Seal"]]
+	NAMES = J.data("game_data", "NAMES")
 	ITEM = {}
 	var _f5 = func(names = null, set = null):
 		var _f6 = func(k = null, i_3 = null):
@@ -185,16 +185,16 @@ static func _top():
 			J.si(ITEM, id, {"id": id, "name": J.gi(names, i_3), "set": set, "tier": J.gi(SET_TIER, set), "slot": J.gi(KSLOT, k), "kind": k, "stats": kindStats(k, J.gi(TM, set))})
 		return J.mc_forEach(KINDS, _f6)
 	J.mc_forEach(NAMES, _f5)
-	UNIQ = [{"name": "Crown of Gnawed Bones", "slot": "relic", "glyph": "i_u0", "stats": {"slot": 2.0, "mpow": 20.0, "will": 4.0, "mana": 40.0}, "flag": "bonebank"}, {"name": "Warden's Key-Blade", "slot": "weapon", "glyph": "i_keyblade", "stats": {"atk": 26.0, "crit": 12.0, "strength": 5.0}, "flag": "echo"}, {"name": "Ember Knight's Cinderplate", "slot": "armor", "glyph": "i_cinderplate", "stats": {"hp": 130.0, "constitution": 6.0, "ward": 14.0, "strength": 3.0}, "flag": "undying"}, {"name": "Bishop's Tithe-Staff", "slot": "weapon", "glyph": "i_tithestaff", "stats": {"atk": 14.0, "siph": 42.0, "intelligence": 7.0, "mana": 50.0}, "flag": "lifedrain"}, {"name": "Mother's Seedheart", "slot": "relic", "glyph": "i_u4", "stats": {"mana": 90.0, "regen": 2.0, "raise": 14.0, "will": 5.0}, "flag": "soulharvest"}, {"name": "Funeral Shroud of the Pale Sovereign", "slot": "armor", "glyph": "i_paleshroud", "stats": {"hp": 100.0, "mpow": 28.0, "will": 8.0, "intelligence": 6.0, "raise": 10.0}, "flag": "cheapraise"}, {"name": "Oswin's Ledger-Chain", "slot": "relic", "glyph": "i_ledgerchain", "stats": {"mpow": 24.0, "will": 8.0, "mana": 80.0, "raise": 8.0}, "flag": "ledgerchain"}]
+	UNIQ = J.data("game_data", "UNIQ")
 	var _f7 = func(u = null, i_4 = null):
 		J.si(ITEM, ("u" + J.s(i_4)), J.call_static("Object", "assign", [{"id": ("u" + J.s(i_4)), "set": i_4, "tier": 5.0, "uq": true, "kind": "u"}, u]))
 	J.mc_forEach(UNIQ, _f7)
-	FLAGS = {"bonebank": "Bone Bank: your downed minions never shatter.", "echo": "Echo: Strike has a 25% chance to hit a second time.", "undying": "Undying: once per dungeon, a killing blow leaves you at 30% HP.", "lifedrain": "Lifedrain: Soul Siphon heals you for 80% of the damage it deals.", "soulharvest": "Soul Harvest: every kill restores 6 mana.", "cheapraise": "Cheap Dead: raising the dead costs half the mana.", "execute": "Headsman: Strike deals 50% more damage to foes below 35% HP.", "thorns": "Thorns: foes that hit you take 20% of the damage back.", "censer": "Censer: every kill restores 10 mana and heals you for 5% of your max HP.", "swarmguard": "Swarmguard: your minions take 25% less damage.", "chorus": "Chorus: Soul Siphon also drains every other foe for 50%.", "bindsouls": "Bind Souls: raised minions return at full health and two levels higher.", "cleave": "Wide Arc: Strike also hits another foe for 60% of the damage.", "infernal": "Infernal: every fight begins with a ward worth 25% of your max HP.", "halo": "Halo: at the end of each turn you and your minions heal 4% of max HP.", "ruin": "Ruin: all damage dealt by you and your minions is increased by 25%.", "hellfire": "Hellfire: Strike also scorches every other foe for 40% of the damage.", "deathless": "Deathless: twice per run, a killing blow leaves you at 50% HP.", "ledgerchain": "Ledger-Chain: your minions gain 1% to all stats for each headstone in the Memorial, up to 20%. When a minion of yours is downed, you strike its last blow back as a free Bone Spear (once a room)."}
-	STATL = {"atk": ["Strike", ""], "crit": ["Crit chance", "%"], "siph": ["Siphon", ""], "hp": ["Max HP", ""], "mana": ["Max mana", ""], "ward": ["Ward", ""], "strength": ["Strength", ""], "constitution": ["Constitution", ""], "intelligence": ["Intelligence", ""], "will": ["Will", ""], "raise": ["Raise chance", "%"], "mpow": ["Minion power", "%"], "fres": ["Fire resistance", "%"], "frres": ["Frost resistance", "%"], "rres": ["Rot resistance", "%"], "sres": ["Shadow resistance", "%"], "fdmg": ["Fire damage", "%"], "frdmg": ["Frost damage", "%"], "rdmg": ["Rot damage", "%"], "sdmg": ["Shadow damage", "%"], "regen": ["Mana per turn", ""], "slot": ["Army slots", ""]}
+	FLAGS = J.data("game_data", "FLAGS")
+	STATL = J.data("game_data", "STATL")
 	TIER_W = [[78.0, 19.0, 3.0, 0.0, 0.0], [8.0, 68.0, 22.0, 2.0, 0.0], [0.0, 10.0, 68.0, 20.0, 2.0], [0.0, 0.0, 10.0, 68.0, 22.0], [0.0, 0.0, 0.0, 12.0, 88.0], [0.0, 0.0, 0.0, 0.0, 100.0], [0.0, 0.0, 0.0, 0.0, 100.0]]
 	UQ = [1.0, 0.85, 0.75, 0.6, 0.5, 0.35, 0.3]
-	SIG = {"Tunnel Rat": "0-ta", "Grave Beetle": "0-aa", "Marrow Mite": "0-tc", "Skeleton Guard": "1-wa", "Crypt Ghoul": "1-ab", "Drowned Priest": "1-wb", "Ash Husk": "2-aa", "Barrow Wight": "2-wa", "Pyre Witch": "2-wb", "Stone Gargoyle": "3-aa", "Nave Stalker": "3-wa", "Hollow Chorister": "3-wb", "Thorn Troll": "4-aa", "Rust Knight": "4-wa", "Sap Weaver": "4-tb", "Throne Guard": "5-aa", "Ash Revenant": "5-wa", "Whisper Choir": "5-tb"}
-	J.call_static("Object", "assign", [SIG, {"Warren Bandit": "0-wa", "Crypt Legionnaire": "1-aa", "Barrow Champion": "2-wa", "Cathedral Templar": "3-aa", "Orchard Marshal": "4-aa", "Ash Praetorian": "5-aa", "Tannery Brute": "0-ab", "Shiv Cutpurse": "0-wa", "Tallow Chandler": "0-tb", "Drowned Sentinel": "1-aa", "Coffin Crawler": "1-tc", "Tide Acolyte": "1-ta", "Barrow Thrall": "2-tc", "Ember Stalker": "2-ta", "Cinder Weaver": "2-ab", "Glass Sentinel": "3-ta", "Tooth Collector": "3-tc", "Vestment Wraith": "3-ab", "Iron Scarecrow": "4-ab", "Fruit Reaver": "4-tc", "Grove Shepherd": "4-wb", "Ember Herald": "5-tc", "Crownless Duelist": "5-ta", "Pallbearer": "5-ab", "Plague-Year Mourner": "6-aa", "Drowned Novice": "6-wa", "Brother of the Binding": "6-tb", "Ink Wraith": "6-ab", "Chained Lector": "6-ta", "Censer-Bearer": "6-wb", "Weeping Unnamed": "6-tc"}])
+	SIG = J.data("game_data", "SIG")
+	J.call_static("Object", "assign", [SIG, J.data("game_data", "SIG+")])
 	J.call_static("Object", "assign", [SIG, {"Bog Witch": "0-tc", "Crypt Augur": "1-tb", "Ash Seer": "2-tb", "Choir Cantor": "3-tb", "Iron Oracle": "4-ta", "Court Astrologer": "5-tc"}])
 	ROLE_BIAS = {"vanguard": {"armor": 1.8}, "striker": {"weapon": 1.8}, "mender": {"relic": 1.8}, "reaper": {"weapon": 1.3, "armor": 1.3}, "hexer": {"relic": 1.4, "weapon": 1.2}}
 	tcache = {}
@@ -205,15 +205,15 @@ static func _top():
 	KNOW_AT = 25.0
 	MASTERY = [{"id": "studied", "name": "Studied", "at": KNOW_AT, "bossAt": null, "raise": 0.0, "dmg": 0.0, "lv": 0.0}, {"id": "known", "name": "Known", "at": 75.0, "bossAt": 6.0, "raise": 2.0, "dmg": 0.0, "lv": 0.0}, {"id": "mastered", "name": "Mastered", "at": 180.0, "bossAt": 15.0, "raise": 4.0, "dmg": 3.0, "lv": 0.0}, {"id": "ledgered", "name": "Ledgered", "at": 450.0, "bossAt": 35.0, "raise": 5.0, "dmg": 4.0, "lv": 1.0}]
 	BOSS_KINDS = null
-	ROLL_KEYS = {"atk": 1.2, "crit": 0.5, "siph": 1.2, "hp": 5.0, "mana": 4.0, "ward": 1.2, "strength": 0.5, "constitution": 0.5, "intelligence": 0.5, "will": 0.5, "raise": 0.8, "mpow": 1.2, "fres": 2.1, "frres": 2.1, "rres": 2.1, "sres": 2.1, "fdmg": 2.1, "frdmg": 2.1, "rdmg": 2.1, "sdmg": 2.1}
+	ROLL_KEYS = J.data("game_data", "ROLL_KEYS")
 	ROLL_SLOT = {"fres": ["armor"], "frres": ["armor"], "rres": ["armor"], "sres": ["armor"], "fdmg": ["weapon", "relic"], "frdmg": ["weapon", "relic"], "rdmg": ["weapon", "relic"], "sdmg": ["weapon", "relic"]}
 	ROLL_LINES = [[1.0, 0.35], [1.0, 0.6], [2.0, 0.55], [2.0, 0.7], [3.0, 0.65]]
 	REFORGE_COST = 0.4
 	TW = {"unlock": 10.0, "hp0": 4.7, "hpG": 0.07, "atk0": 3.9, "atkG": 0.048, "repeat": 0.06, "armor": 0.85, "foeAtk": 1.4}
-	TW_MOBS = [["Imp", "striker", 0.95, 1.3], ["Hellhound", "striker", 0.95, 1.3], ["Chain Devil", "vanguard", 1.4, 0.9], ["Pit Warden", "vanguard", 1.4, 0.9], ["Soul Tender", "mender", 0.8, 0.8], ["Brimstone Chanter", "mender", 0.8, 0.8]]
+	TW_MOBS = J.data("game_data", "TW_MOBS")
 	J.mc_push(TW_MOBS, ["Hell Legionary", "vanguard", 1.4, 0.9], ["Infernal Duelist", "striker", 0.95, 1.3])
 	TW_BOSS = ["The Gate Hound", "Cinder Matron", "The Iron Inquisitor", "Lord of Flies", "The Bone Cantor", "Duke of Chains", "The Pale Executioner", "Archdevil Vael", "The Hollow Seraph", "Abaddon, King of Hell"]
-	TW_UNIQ = [{"f": 10.0, "name": "Hound-Fang Dagger", "slot": "weapon", "glyph": "i_houndfang", "stats": {"atk": 34.0, "crit": 15.0, "strength": 6.0}, "flag": "execute"}, {"f": 20.0, "name": "Matron's Ember Mantle", "slot": "armor", "glyph": "i_embermantle", "stats": {"hp": 190.0, "constitution": 8.0, "ward": 22.0, "mpow": 5.0}, "flag": "thorns"}, {"f": 30.0, "name": "Inquisitor's Censer", "slot": "relic", "glyph": "i_censer", "stats": {"mana": 130.0, "intelligence": 9.0, "regen": 2.0, "will": 5.0}, "flag": "censer"}, {"f": 40.0, "name": "Chitin of the Fly-Lord", "slot": "armor", "glyph": "i_flychitin", "stats": {"hp": 260.0, "constitution": 10.0, "mpow": 18.0, "will": 7.0}, "flag": "swarmguard"}, {"f": 50.0, "name": "Cantor's Rib-Staff", "slot": "weapon", "glyph": "i_ribstaff", "stats": {"atk": 40.0, "siph": 70.0, "intelligence": 12.0, "mana": 90.0}, "flag": "chorus"}, {"f": 60.0, "name": "Chain-Duke's Collar", "slot": "relic", "glyph": "i_collar", "stats": {"mana": 170.0, "will": 12.0, "raise": 18.0, "slot": 1.0, "mpow": 20.0}, "flag": "bindsouls"}, {"f": 70.0, "name": "Executioner's Axe", "slot": "weapon", "glyph": "i_axe", "stats": {"atk": 78.0, "crit": 22.0, "strength": 12.0}, "flag": "cleave"}, {"f": 80.0, "name": "Vael's Hellplate", "slot": "armor", "glyph": "i_hellplate", "stats": {"hp": 400.0, "constitution": 14.0, "ward": 40.0, "strength": 8.0}, "flag": "infernal"}, {"f": 90.0, "name": "Seraph's Broken Halo", "slot": "relic", "glyph": "i_halo", "stats": {"mana": 220.0, "intelligence": 14.0, "will": 12.0, "regen": 3.0, "raise": 20.0}, "flag": "halo"}, {"f": 100.0, "name": "Crown of Ruin", "slot": "relic", "glyph": "i_ruincrown", "stats": {"mana": 300.0, "intelligence": 20.0, "will": 20.0, "mpow": 40.0, "regen": 5.0, "slot": 2.0, "raise": 25.0}, "flag": "ruin"}, {"f": 100.0, "name": "Hellmaw, the Last Blade", "slot": "weapon", "glyph": "i_greatsword", "stats": {"atk": 120.0, "crit": 30.0, "strength": 20.0, "siph": 60.0}, "flag": "hellfire"}, {"f": 100.0, "name": "Mantle of the Last Sovereign", "slot": "armor", "glyph": "i_lastmantle", "stats": {"hp": 650.0, "constitution": 24.0, "ward": 70.0, "strength": 10.0, "mpow": 20.0}, "flag": "deathless"}]
+	TW_UNIQ = J.data("game_data", "TW_UNIQ")
 	TW_IDS = {}
 	var _f8 = func(u_1 = null, i_5 = null):
 		var id_1 = ("w" + J.s(J.add(i_5, 1.0)))
@@ -273,9 +273,9 @@ static func _top():
 	REC_TIER_F = [1.0, 1.8, 2.5, 3.6]
 	NGP_FOE = 0.15
 	NGP_REWARD = 0.25
-	DTYPE = {"phys": {"name": "Physical", "res": null, "dmg": null}, "shad": {"name": "Shadow", "res": "sres", "dmg": "sdmg"}, "frost": {"name": "Frost", "res": "frres", "dmg": "frdmg"}, "fire": {"name": "Fire", "res": "fres", "dmg": "fdmg"}, "rot": {"name": "Rot", "res": "rres", "dmg": "rdmg"}}
+	DTYPE = J.data("game_data", "DTYPE")
 	DT_IDS = J.call_static("Object", "keys", [DTYPE])
-	GATE_RES = [{"fire": (-0.25), "rot": 0.25}, {"frost": (-0.25), "fire": 0.25}, {"frost": (-0.25), "fire": 0.5}, {"phys": (-0.25), "shad": 0.25}, {"rot": (-0.25), "phys": 0.25}, {"frost": (-0.25), "fire": 0.25, "shad": 0.25}, {"fire": (-0.25), "shad": 0.25}]
+	GATE_RES = J.data("game_data", "GATE_RES")
 	GATE_HITS = ["rot", "frost", "fire", "shad", "phys", "shad", "shad"]
 	TOWER_RES = {"frost": (-0.25), "fire": 0.5}
 	TOWER_HITS = "fire"

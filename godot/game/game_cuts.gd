@@ -22,10 +22,10 @@ static func _top():
 	CUT_REGALIA = 0.05
 	CUT_HON_LV = 0.25
 	CUT_HON_LOY = 2.0
-	KIT_ANSWER = {"shield": "reaper", "ambush": "vanguard", "thief": "vanguard", "call": "reaper", "pack": "striker", "bomb": "reaper", "sapper": "striker", "skirm": "striker", "stance": "reaper", "hexer": "vanguard", "marker": "vanguard", "purify": "striker", "burrow": "mender", "thorns": "striker", "frenzy": "reaper", "banner": "striker"}
-	CUT_SCAR_ART = {"slash": "<path d=\"M22 30l14 9\" stroke=\"#7a1c14\" stroke-width=\"2.2\" stroke-linecap=\"round\" opacity=\".85\"/>", "burn": "<ellipse cx=\"40\" cy=\"44\" rx=\"5\" ry=\"3.2\" fill=\"#3a2418\" opacity=\".7\"/>", "brand": "<circle cx=\"27\" cy=\"45\" r=\"3.4\" fill=\"none\" stroke=\"#a8401c\" stroke-width=\"1.6\" opacity=\".85\"/><path d=\"M27 42v6M24 45h6\" stroke=\"#a8401c\" stroke-width=\"1.2\"/>"}
-	CUT_SCAR_KIND = {"burned": "burn", "seared": "burn", "wyrmburned": "burn", "frostbitten": "burn", "plagued": "burn", "rotted": "burn", "decreed": "brand", "unwritten": "brand", "hellmarked": "brand", "nameless": "brand", "tidemarked": "brand", "silenced": "brand", "deafened": "brand"}
-	CUT_SECOND = {"intro": "This time, when you wrote your name, the graves did not turn over. They waited, as if they had heard it before.", "g0": "The second page is still there from the last time. The ink has not faded at all.", "g1": "You have relieved him before. He salutes you as you pass, and you are not sure he knows it.", "raise1": "It looks at you a moment longer than the first one did, the last time. It may remember.", "fall1": "The ground has let you go before. It lets you go faster now, as if it has stopped expecting you.", "lv5": "The stain under your nails is the same shape it was the last time.", "evolve1": "It speaks the same name it spoke before, and this time the Ledger already has it written."}
+	KIT_ANSWER = J.data("game_cuts", "KIT_ANSWER")
+	CUT_SCAR_ART = J.data("game_cuts", "CUT_SCAR_ART")
+	CUT_SCAR_KIND = J.data("game_cuts", "CUT_SCAR_KIND")
+	CUT_SECOND = J.data("game_cuts", "CUT_SECOND")
 
 static func cutOn():
 	return ((not not J.t((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")))) if J.t(((not not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))) if (CUTS_ON is Array or CUTS_ON is Dictionary or (CUTS_ON and CUTS_ON == CUTS_ON)) else CUTS_ON)) else ((not not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))) if (CUTS_ON is Array or CUTS_ON is Dictionary or (CUTS_ON and CUTS_ON == CUTS_ON)) else CUTS_ON))

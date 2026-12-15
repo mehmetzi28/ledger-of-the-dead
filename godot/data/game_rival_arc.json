@@ -1,0 +1,103 @@
+{
+ "ARC_VOICE": {
+  "2": {
+   "Morwen Ashgrave": "You keep winning. Let us make it cost something.",
+   "Corvin Hale": "A wager, scribe. Your dead against mine. Fair is fair.",
+   "Isolde Vey": "I tire of stealing. Give me one, and I may give one back.",
+   "Silas Marrow": "Stake a body. I always pay my debts. Eventually.",
+   "Edric Thorne": "Put one of yours on the table. I will put one of yours back.",
+   "Agna Wexley": "Every ledger balances. Shall we see whose does?"
+  },
+  "3": {
+   "Morwen Ashgrave": "The living hate you more than they fear me. I paid them in your coin.",
+   "Corvin Hale": "I brought torches. And friends. Your friends, once.",
+   "Isolde Vey": "The town wants you gone. So do I. We agreed on a night.",
+   "Silas Marrow": "I told the living where you sleep. They were grateful.",
+   "Edric Thorne": "Your walls are old. My dead are not.",
+   "Agna Wexley": "They march for their god. I march for my book. Same night."
+  }
+ },
+ "STORY+": {
+  "act": 5,
+  "id": "rarc2",
+  "t": "An offer in red ink",
+  "m": "A letter on the gate this morning, sealed with your own wax. The rival writes a careful hand: they will stand their dead against yours, one for one, and the better keeper keeps both. The Ledger did not like the letter. It kept it anyway."
+ },
+ "STORY+#2": {
+  "act": 5,
+  "id": "rarc3",
+  "t": "They came with torches and a friend",
+  "m": "The living have found an ally. The pedlar at the back gate swears the town's captain dined with a stranger in red, who paid in coins from your own crypt. Tonight the torches on the hill road will have someone else's dead marching behind them."
+ },
+ "STORY+#3": {
+  "act": 5,
+  "id": "rarc3w",
+  "t": "The walls and the margins",
+  "m": "They came with torches and with stolen dead, and both broke on your walls. In the morning you found two of your old names lying among the living, and they rose for you as if they had never been away. The Ledger wrote them in again, in the first ink."
+ },
+ "ITEM.r2": {
+  "id": "r2",
+  "name": "Margin-Stitched Coat",
+  "slot": "armor",
+  "glyph": "i_rcoat",
+  "stats": {
+   "hp": 360,
+   "constitution": 12,
+   "mpow": 20,
+   "ward": 30
+  },
+  "flag": "secondhand",
+  "set": 5,
+  "tier": 5,
+  "uq": true,
+  "kind": "u",
+  "rival": true
+ },
+ "FLAGS+": {
+  "quill": "Pickpocket: the first trophy a room drops for you drops twice.",
+  "secondhand": "Second Hand: once per run, a minion that would shatter is stolen back and binds instead.",
+  "twobooks": "Two Books: +1% raise chance for every body you have won back from the rival, up to 15%."
+ },
+ "STORY+#4": {
+  "act": 5,
+  "id": "rarc4",
+  "t": "A gate of my own dead",
+  "m": "There is a new door in the valley, and it is not in any map the Ledger keeps. Behind it the rival has built a gate out of what they stole: your old names, standing in rows, waiting to be read aloud by someone else."
+ },
+ "STORY+#5": {
+  "act": 5,
+  "id": "rarc5d",
+  "t": "Torn pages",
+  "m": "The floor is paper. Every page is a body they took, and every one of them is turned toward you. The rival has stopped smiling. Whatever happens here, one of the two books will not be opened again."
+ },
+ "STORY+#6": {
+  "act": 5,
+  "id": "rend",
+  "t": "The pen taken",
+  "m": "You took the pen from their hand and wrote the last line in their ledger yourself. It was short. The book shut on it like a door, and the dead it held turned and came home. The Ledger was quiet for a long time afterwards."
+ },
+ "STORY+#7": {
+  "act": 5,
+  "id": "rspare",
+  "t": "Written in red",
+  "m": "You let them keep their book and their breath. They closed the ledger and set it at your feet, and did not pick it up again. The Ledger wrote the mercy in red, which it has never done for anything before."
+ },
+ "ARC_VOICE+": {
+  "4": {
+   "Morwen Ashgrave": "Walk my gate. Count your old names. I counted them every night.",
+   "Corvin Hale": "I built it from your leftovers. It is the finest thing I own.",
+   "Isolde Vey": "Every stone is someone you lost. Mind your step.",
+   "Silas Marrow": "A gate of my own. Interest, on what you owed me.",
+   "Edric Thorne": "Come in. Your dead have missed you. Mine have not.",
+   "Agna Wexley": "Seven days. Then I close the book on them."
+  },
+  "5": {
+   "Morwen Ashgrave": "One book closes tonight. I have made my peace with which.",
+   "Corvin Hale": "No more wagers. Everything on the table.",
+   "Isolde Vey": "I am tired, scribe. Let us finish it.",
+   "Silas Marrow": "All debts come due. Even mine. Even yours.",
+   "Edric Thorne": "Bring everything. I have.",
+   "Agna Wexley": "The last page. I wrote it years ago. Come and read it."
+  }
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "CUSTOM_PRESETS": {
+  "story": {
+   "name": "Story",
+   "desc": "Foes have 60% of their HP and attack; raising is 30% likelier. Custom: no titles.",
+   "c": {
+    "foeHp": 60,
+    "foeAtk": 60,
+    "raise": 130,
+    "gold": 100,
+    "siege": 100
+   }
+  },
+  "hardened": {
+   "name": "Hardened",
+   "desc": "Foes have 150% HP and attack; gold is 75%. Titles are earned as usual.",
+   "c": {
+    "foeHp": 150,
+    "foeAtk": 150,
+    "raise": 100,
+    "gold": 75,
+    "siege": 100
+   }
+  }
+ }
+}

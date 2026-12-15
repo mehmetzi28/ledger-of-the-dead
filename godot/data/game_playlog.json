@@ -1,0 +1,32 @@
+{
+ "CH_SEEDED": [
+  "Dawn: raids, omens and everything else rolled as the day turns",
+  "The day's cursed gate",
+  "The market's stock",
+  "The foes in each gate and Rift room, by day, gate, room and door",
+  "The doors and events between rooms",
+  "Hell Tower floors",
+  "Your first day"
+ ],
+ "PLOG_TOWN": {
+  "buypot": "buy",
+  "buyitem": "buy",
+  "buysalt": "buy",
+  "buysaltmax": "buy",
+  "buybag": "buy",
+  "bmt": "buy",
+  "empower": "build",
+  "build": "build",
+  "spec": "build",
+  "forge": "craft",
+  "hforge": "craft",
+  "brew": "craft",
+  "craftc": "craft",
+  "fuse": "craft",
+  "enchadd": "craft",
+  "temper": "craft",
+  "reforge": "craft",
+  "awaken": "craft",
+  "comm": "craft"
+ }
+}

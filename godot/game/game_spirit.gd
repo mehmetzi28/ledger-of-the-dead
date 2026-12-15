@@ -122,8 +122,8 @@ static func _top():
 	BOSS_CALL = 20.0
 	SPELL_STANCE = 0.5
 	SPELL_THORN = 0.3
-	SPELL = {"shield": {"d": "Wards your most hurt minion for 25% of its max HP."}, "ambush": {"d": "Strikes the target for your Strike, wherever it stands."}, "thief": {"d": "Gives you back 20% of your max mana."}, "call": {"d": "Raises your first fallen minion again at 30% HP."}, "pack": {"d": "Your army deals 15% more for 2 turns."}, "bomb": {"d": "Bursts on the target for your Siphon as fire, and 30% of that on every other foe."}, "sapper": {"d": "Tears off the target's shield and sunders it for 2 turns."}, "skirm": {"d": "Hastens your standing minions for a turn."}, "stance": {"d": "You and your army take 50% less damage this turn."}, "hexer": {"d": "Hexes every foe for 2 turns."}, "marker": {"d": "Curses the target: it takes 20% more damage for 3 turns."}, "purify": {"d": "Cleanses every wound on your side."}, "burrow": {"d": "Freezes the target for a turn (not a boss)."}, "thorns": {"d": "This turn, blows on you reflect 30% back."}, "frenzy": {"d": "Your army deals 20% more for 2 turns."}, "banner": {"d": "Your army deals 10% more for 3 turns."}, "unwritten": {"d": "Strikes the target for your Siphon as shadow."}, "recite": {"d": "Hexes and sunders the target for 2 turns."}, "B": {"d": "The boss's echo strikes the target for twice your Siphon as shadow."}}
-	WISP_OF = {"pack": "mpow", "frenzy": "mpow", "banner": "mpow", "ambush": "mpow", "bomb": "mpow", "skirm": "mpow", "marker": "mpow", "burrow": "mpow", "sapper": "mpow", "shield": "drp", "stance": "drp", "thorns": "drp", "purify": "drp", "hexer": "drp", "thief": "manap", "call": "raise", "unwritten": "mpow", "recite": "drp"}
+	SPELL = J.data("game_spirit", "SPELL")
+	WISP_OF = J.data("game_spirit", "WISP_OF")
 	WISP_TXT = {"mpow": "+1% minion power", "drp": "1% less damage taken", "manap": "+1% max mana", "raise": "+1% raise chance"}
 	var _f32 = func():
 		return J.ge(L_GamePlayer.T_("wisps"), WISP_MAX)

@@ -1,0 +1,225 @@
+{
+ "HF_LINES": {
+  "The Rat King": [
+   "raise",
+   "hp",
+   "atk",
+   "will",
+   "siph",
+   "frdmg"
+  ],
+  "The Crypt Warden": [
+   "ward",
+   "hp",
+   "constitution",
+   "frres",
+   "mana",
+   "raise"
+  ],
+  "The Ember Knight": [
+   "fdmg",
+   "fres",
+   "atk",
+   "crit",
+   "strength",
+   "hp"
+  ],
+  "The Bishop of Teeth": [
+   "mpow",
+   "sdmg",
+   "mana",
+   "intelligence",
+   "sres",
+   "siph"
+  ],
+  "The Orchard Mother": [
+   "rdmg",
+   "rres",
+   "hp",
+   "raise",
+   "will",
+   "mpow"
+  ],
+  "The Pale Sovereign": [
+   "atk",
+   "crit",
+   "mpow",
+   "sdmg",
+   "will",
+   "constitution"
+  ],
+  "The Hunger": [
+   "mpow",
+   "sdmg",
+   "raise",
+   "will",
+   "sres",
+   "mana"
+  ],
+  "The Gate Hound": [
+   "atk",
+   "crit",
+   "strength",
+   "fdmg",
+   "hp",
+   "siph"
+  ],
+  "Cinder Matron": [
+   "fdmg",
+   "fres",
+   "mpow",
+   "mana",
+   "intelligence",
+   "ward"
+  ],
+  "The Iron Inquisitor": [
+   "ward",
+   "constitution",
+   "hp",
+   "rres",
+   "atk",
+   "will"
+  ],
+  "Lord of Flies": [
+   "rdmg",
+   "rres",
+   "raise",
+   "siph",
+   "will",
+   "mana"
+  ],
+  "The Bone Cantor": [
+   "mpow",
+   "raise",
+   "will",
+   "sdmg",
+   "mana",
+   "hp"
+  ],
+  "Duke of Chains": [
+   "constitution",
+   "hp",
+   "ward",
+   "frres",
+   "strength",
+   "atk"
+  ],
+  "The Pale Executioner": [
+   "crit",
+   "atk",
+   "strength",
+   "sdmg",
+   "siph",
+   "hp"
+  ],
+  "Archdevil Vael": [
+   "mpow",
+   "intelligence",
+   "fdmg",
+   "mana",
+   "crit",
+   "sres"
+  ],
+  "The Hollow Seraph": [
+   "ward",
+   "mana",
+   "mpow",
+   "sres",
+   "will",
+   "hp"
+  ],
+  "Abaddon, King of Hell": [
+   "atk",
+   "mpow",
+   "crit",
+   "hp",
+   "fdmg",
+   "sdmg"
+  ],
+  "The Plague Matriarch": [
+   "rdmg",
+   "raise",
+   "will",
+   "hp",
+   "rres",
+   "siph"
+  ],
+  "The Drowned Abbot": [
+   "mana",
+   "frdmg",
+   "ward",
+   "frres",
+   "mpow",
+   "intelligence"
+  ],
+  "The Cinder Wyrm": [
+   "fdmg",
+   "fres",
+   "hp",
+   "constitution",
+   "atk",
+   "crit"
+  ],
+  "The Choir Eternal": [
+   "mpow",
+   "sdmg",
+   "mana",
+   "intelligence",
+   "sres",
+   "siph"
+  ],
+  "The Rootking": [
+   "hp",
+   "rres",
+   "constitution",
+   "raise",
+   "will",
+   "ward"
+  ],
+  "The Nameless Sovereign": [
+   "mpow",
+   "crit",
+   "atk",
+   "sdmg",
+   "will",
+   "siph"
+  ]
+ },
+ "HF_POW": {
+  "brood": {
+   "boss": "The Plague Matriarch",
+   "name": "Brood",
+   "desc": "Poison your side lays on a foe deals 25% more."
+  },
+  "tide": {
+   "boss": "The Drowned Abbot",
+   "name": "Tide",
+   "desc": "Each turn of a fight you gain 2% of your max mana more, up to 10%."
+  },
+  "scales": {
+   "boss": "The Cinder Wyrm",
+   "name": "Scales",
+   "desc": "A foe that strikes you takes 10% of the blow back as fire."
+  },
+  "verse": {
+   "boss": "The Choir Eternal",
+   "name": "Verse",
+   "desc": "Every third skill you cast costs no mana."
+  },
+  "regrow": {
+   "boss": "The Rootking",
+   "name": "Regrowth",
+   "desc": "Your minions mend 2% of their max HP each turn."
+  },
+  "mirror": {
+   "boss": "The Nameless Sovereign",
+   "name": "Mirror",
+   "desc": "Your first skill in each room costs no mana."
+  },
+  "hungry": {
+   "boss": "The Hunger",
+   "name": "Hungry Page",
+   "desc": "Each foe that falls mends you for 3% of your max HP."
+  }
+ }
+}

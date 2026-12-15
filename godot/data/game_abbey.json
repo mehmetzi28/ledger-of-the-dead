@@ -1,0 +1,151 @@
+{
+ "DOORS.script": {
+  "name": "The Scriptorium",
+  "desc": "No fight. The Ledger lets you cross out one name: a minion leaves for good, the Hunger calls one echo fewer, and every minion of yours carries its trait in the boss fight.",
+  "s": "Cross out a name, or pass"
+ },
+ "KITS+": {
+  "unwritten": {
+   "name": "Unwritten",
+   "rule": "Your minions' blows pass through it unless a skill or your Siphon has struck it this turn.",
+   "ans": "Any skill or Siphon first, then the army."
+  },
+  "recite": {
+   "name": "Recitation",
+   "rule": "On its first turn it reads your strongest minion's best trait aloud: the minion loses it and the Lector hits 25% harder. Killing the Lector gives the trait back.",
+   "ans": "Kill it first; a minion with no traits gives it nothing to read."
+  }
+ },
+ "BOSS_ABIL+": {
+  "erase": {
+   "name": "Erase",
+   "every": 3,
+   "warn": false,
+   "desc": "Wipes your Bone Ward and your strongest blessing: Unholy Frenzy, else your minions' Bone Shields."
+  },
+  "hollow": {
+   "name": "Hollow Hymn",
+   "every": 3,
+   "warn": false,
+   "desc": "Shadow over your whole side: 55% of its attack to each unit."
+  },
+  "hunger": {
+   "name": "Hunger",
+   "every": 3,
+   "warn": false,
+   "desc": "Bites your strongest minion (you, if none) for 130% of its attack and mends 5% of its max HP."
+  },
+  "remember": {
+   "name": "Call the Fallen",
+   "every": 3,
+   "warn": false,
+   "desc": "Calls up to three of your own fallen from the Memorial as echoes, at 60% strength. While an echo stands it takes 50% less damage."
+  },
+  "readaloud": {
+   "name": "Read Aloud",
+   "every": 4,
+   "warn": false,
+   "desc": "Reads your strongest minion's best trait aloud: it forgets it for the rest of the fight."
+  },
+  "writename": {
+   "name": "Write Your Name",
+   "every": 4,
+   "warn": true,
+   "desc": "The pen comes down on you: you drop to 1 HP. A Bone Ward takes the pen instead; freezing it breaks the stroke."
+  },
+  "devour": {
+   "name": "Devour the Margin",
+   "every": 4,
+   "warn": true,
+   "desc": "Eats your strongest minion outright, once a fight. A Guard order saves it."
+  }
+ },
+ "HUNGER_PH": [
+  null,
+  {
+   "name": "The Blank Page",
+   "kit": [
+    "erase",
+    "hollow",
+    "hunger"
+   ],
+   "desc": "Immune to shadow. Each turn it was not hit by fire it regains 3% of its max HP."
+  },
+  {
+   "name": "The Remembered",
+   "kit": [
+    "remember",
+    "readaloud",
+    "hollow"
+   ],
+   "desc": "Calls your fallen from the Memorial. While an echo stands it takes 50% less damage."
+  },
+  {
+   "name": "The Last Entry",
+   "kit": [
+    "writename",
+    "devour",
+    "hollow"
+   ],
+   "desc": "The book is running out: after six of your actions in this phase, the fight ends in your favour if you stand."
+  }
+ ],
+ "LORE_PAGES+": {
+  "t": "The rest of the margin",
+  "m": "Oswin kept writing after the drowning. The water did not stop him; it only slowed the ink. On the abbey walls, under the silt, the margin of the first page goes on for a hundred feet: names, and between the names, apologies.",
+  "abbey": 1
+ },
+ "LORE_PAGES+#2": {
+  "t": "What the river pushed",
+  "m": "The river did not change its course. Oswin pushed it. He meant to drown the book, and he chained it to his own wrist so it could not float free. It was the bravest thing he ever did, and it did not work: the book breathed water as easily as air.",
+  "abbey": 1
+ },
+ "LORE_PAGES+#3": {
+  "t": "The last entry",
+  "m": "The last line in Oswin's hand is not a name. It reads: There is something under the book. It is not the dead. It is the wanting. I gave it a shape so it could be written, and now it wears whatever it reads. Whoever comes after me: do not let it read you.",
+  "abbey": 1
+ },
+ "STORY+": {
+  "act": 6,
+  "id": "abbey3",
+  "t": "Oswin's cell",
+  "m": "His cell is exactly as the pages said: a desk, a candle that has not burned down in two hundred years, and an empty chain bolted to the wall at the height of a seated man's wrist. The ink on the desk is still wet. Something has been writing here, very slowly, for a very long time."
+ },
+ "STORY+#2": {
+  "act": 6,
+  "id": "abbey4",
+  "t": "The Scriptorium",
+  "m": "Rows of desks under the water, and at every desk a scribe who never stopped. They do not look up. The Ledger opens on its own to the page of your dead, and a pen is laid beside it. The scribes wait to see whether you will strike a name out. It has not been done here in two hundred years."
+ },
+ "STORY+#3": {
+  "act": 6,
+  "id": "abbey5",
+  "t": "What the book wore",
+  "m": "It has no face of its own, so it wore theirs. Your dead, the ones the Ledger kept for you: it read them out one by one and they stood up in gold ink, wearing the shape you remembered and looking at you as if they did not know your name. That is what the Hunger is. It is the remembering, with nothing behind it."
+ },
+ "STORY+#4": {
+  "act": 6,
+  "id": "g6",
+  "t": "The last entry",
+  "m": "The Hunger came apart the way a sentence does when you stop reading it. Where it stood there is only the Ledger, open to its last page, and the last page is blank. Oswin wanted no one forgotten. The thing under the book wanted to be everyone. Now the pen is in your hand, and for the first time since the drowned chapel, the book is waiting for you instead of the other way round."
+ },
+ "ENDINGS.kept": {
+  "name": "Keep writing",
+  "line": "The Ledger is not finished with you. You are not finished with it.",
+  "title": "The Hand That Writes",
+  "cycle": "The Keeper's Cycle",
+  "ngp": "The usual New Game+, and one gate boss returns in Ledger form: in its second phase from the start, its heart paid twice. Vane Abbey opens with the Throne and the way the book remembers. You pick two ascension rules instead of one."
+ },
+ "STORY+#5": {
+  "act": 6,
+  "id": "end_closed",
+  "t": "The quiet valley",
+  "m": "You wrote your own name on the last page, in your own hand, and the Ledger closed on it like a door on a warm room. All over the valley the dead lay down. Not dead again: finished. The ones in your army looked at you once, the way a crew looks at a captain on the last morning, and then they were bones, and the bones were only bones. The town woke to a silence it had forgotten. Someone opened a window. Someone laughed. The river ran the right way, and no one could remember it ever running the other."
+ },
+ "STORY+#6": {
+  "act": 6,
+  "id": "end_kept",
+  "t": "The open book",
+  "m": "You did not write your name. You turned the page instead, and the page was not blank any more: it had a line on it, in your hand, that you do not remember writing. The Ledger is not finished with you. Your dead felt it; they stood a little straighter. The valley will not rest, and neither will you, and somewhere under the river the thing that wanted to be everyone has learned that it will never be you. Write. The book is listening."
+ }
+}

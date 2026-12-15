@@ -1,0 +1,472 @@
+{
+ "CODEX": [
+  [
+   "ask",
+   "Questions"
+  ],
+  [
+   "basics",
+   "Basics"
+  ],
+  [
+   "road",
+   "The road ahead"
+  ],
+  [
+   "raising",
+   "Raising"
+  ],
+  [
+   "faith",
+   "Faith"
+  ],
+  [
+   "omens",
+   "Omens"
+  ],
+  [
+   "roles",
+   "Roles"
+  ],
+  [
+   "traits",
+   "Traits"
+  ],
+  [
+   "minions",
+   "Minion stats"
+  ],
+  [
+   "army",
+   "Army"
+  ],
+  [
+   "reserve",
+   "Reserve"
+  ],
+  [
+   "pit",
+   "The Bone Pit"
+  ],
+  [
+   "scars",
+   "Scars"
+  ],
+  [
+   "crypt",
+   "The crypt beneath"
+  ],
+  [
+   "research",
+   "Research"
+  ],
+  [
+   "fusion",
+   "Fusion"
+  ],
+  [
+   "affixes",
+   "Elite affixes"
+  ],
+  [
+   "bosses",
+   "Bosses"
+  ],
+  [
+   "status",
+   "Status effects"
+  ],
+  [
+   "types",
+   "Damage types"
+  ],
+  [
+   "kits",
+   "Foe kits"
+  ],
+  [
+   "nemeses",
+   "Nemeses"
+  ],
+  [
+   "skills",
+   "Skills"
+  ],
+  [
+   "orders",
+   "Orders"
+  ],
+  [
+   "board",
+   "The Board"
+  ],
+  [
+   "purse",
+   "The Purse"
+  ],
+  [
+   "valleypeople",
+   "The valley's people"
+  ],
+  [
+   "dawn",
+   "The dawn"
+  ],
+  [
+   "gates",
+   "Gates"
+  ],
+  [
+   "valley",
+   "The valley"
+  ],
+  [
+   "villages",
+   "The villages"
+  ],
+  [
+   "phyl",
+   "The phylactery"
+  ],
+  [
+   "tower",
+   "Hell Tower"
+  ],
+  [
+   "gear",
+   "Gear"
+  ],
+  [
+   "forge",
+   "Heartforge"
+  ],
+  [
+   "uniques",
+   "Unique powers"
+  ],
+  [
+   "sets",
+   "Sets"
+  ],
+  [
+   "supplies",
+   "Supplies"
+  ],
+  [
+   "trade",
+   "Commissions and black market"
+  ],
+  [
+   "rooms",
+   "Doors and events"
+  ],
+  [
+   "curses",
+   "Curses"
+  ],
+  [
+   "raids",
+   "Raids"
+  ],
+  [
+   "rift",
+   "The Rift"
+  ],
+  [
+   "town",
+   "Town"
+  ],
+  [
+   "sieges",
+   "Sieges"
+  ],
+  [
+   "bounties",
+   "Bounties"
+  ],
+  [
+   "rival",
+   "The Rival"
+  ],
+  [
+   "trials",
+   "Trials"
+  ],
+  [
+   "titles",
+   "Titles"
+  ],
+  [
+   "collection",
+   "Collection"
+  ],
+  [
+   "records",
+   "Records"
+  ],
+  [
+   "modes",
+   "Modes"
+  ],
+  [
+   "codes",
+   "Challenge codes"
+  ],
+  [
+   "playlog",
+   "Play log"
+  ],
+  [
+   "endings",
+   "Endings"
+  ]
+ ],
+ "CDX_ROLE": {
+  "hexer": "Only raised from the hexer foes (one in each gate). It stands in the back row with low HP and attack, and each of its hits leaves a condition: a Hex by default, or its trait's wound (Rimeborn chills, Venomous poisons, Necrotic blights, Cinderborn burns). At most one hexer for every four army places brings its conditions; more fight plainly. As a foe it hexes your side.",
+  "vanguard": "When a foe picks a target, each vanguard counts 5 and everyone else (you included) counts 2, so vanguards draw most blows. They take Taunt orders and stand in front of a Sundering Blow.",
+  "striker": "This goes for your strikers and the enemy's. An enemy striker's crit also makes its target bleed. Focus makes your strikers crit every hit for a turn.",
+  "mender": "As a minion: heals the ally with the lowest share of HP, if anyone is below 85%. As a foe: heals the most hurt foe below 70%, blunted by its armor. A room never holds more than one enemy mender.",
+  "reaper": "Only your reapers cleave; enemy reapers strike one target. Every gate boss and Tower warden is a reaper, so a raised boss cleaves for you. Execute doubles your reapers' hits on foes below 40% HP."
+ },
+ "CDX_REC": {
+  "hit": "The biggest single hit you or a minion has landed.",
+  "kills": "The most foes slain in one run.",
+  "gold": "The most gold found in one run.",
+  "floor": "The deepest Hell Tower floor you have cleared.",
+  "rift": "The deepest Rift depth you have cleared.",
+  "tw10": "The fewest turns for ten Tower floors in a row in one climb.",
+  "streak": "The most runs won in a row. A fall or a flight breaks it.",
+  "taken": "The most damage taken in one run that you walked out of alive.",
+  "mlv": "The highest level of any minion in your army or the Reserve.",
+  "ftr": "The most traits a minion has carried out of the Flesh Pit.",
+  "held": "The most gold you have held at once."
+ },
+ "CX_PATHS": [
+  [
+   "How do I get stronger?",
+   [
+    [
+     "basics",
+     "levels, stats and mastery"
+    ],
+    [
+     "skills",
+     "skills and runes"
+    ],
+    [
+     "capstones",
+     "capstones"
+    ],
+    [
+     "gear",
+     "gear and its affixes"
+    ],
+    [
+     "sets",
+     "sets"
+    ],
+    [
+     "forge",
+     "the Heartforge"
+    ],
+    [
+     "research",
+     "research"
+    ]
+   ]
+  ],
+  [
+   "Where do bodies come from?",
+   [
+    [
+     "raising",
+     "raising and corpse conditions"
+    ],
+    [
+     "town",
+     "the Embalmery and the grave garden"
+    ],
+    [
+     "villages",
+     "the villages"
+    ],
+    [
+     "valley",
+     "the valley's sites"
+    ],
+    [
+     "pit",
+     "the Pit's bodies"
+    ]
+   ]
+  ],
+  [
+   "What do I spend this on?",
+   [
+    [
+     "purse",
+     "the Purse: every currency"
+    ],
+    [
+     "trade",
+     "commissions and the black market"
+    ],
+    [
+     "forge",
+     "the Heartforge"
+    ],
+    [
+     "town",
+     "buildings and their upkeep"
+    ]
+   ]
+  ],
+  [
+   "Why did I lose?",
+   [
+    [
+     "bosses",
+     "boss kits"
+    ],
+    [
+     "kits",
+     "foe kits"
+    ],
+    [
+     "status",
+     "status effects"
+    ],
+    [
+     "types",
+     "damage types"
+    ],
+    [
+     "phyl",
+     "the phylactery and shattering"
+    ]
+   ]
+  ],
+  [
+   "What happens tonight?",
+   [
+    [
+     "dawn",
+     "the dawn"
+    ],
+    [
+     "raids",
+     "raids and expeditions"
+    ],
+    [
+     "sieges",
+     "sieges"
+    ],
+    [
+     "crypt",
+     "raids on the crypt"
+    ]
+   ]
+  ],
+  [
+   "What should I do next?",
+   [
+    [
+     "road",
+     "the road ahead"
+    ],
+    [
+     "board",
+     "the Board"
+    ],
+    [
+     "bounties",
+     "bounties"
+    ]
+   ]
+  ],
+  [
+   "How does my army grow?",
+   [
+    [
+     "roles",
+     "roles"
+    ],
+    [
+     "minions",
+     "minion stats"
+    ],
+    [
+     "army",
+     "evolution and marks"
+    ],
+    [
+     "traits",
+     "traits"
+    ],
+    [
+     "fusion",
+     "fusion and compounds"
+    ],
+    [
+     "bonds",
+     "bonds"
+    ],
+    [
+     "reserve",
+     "the Reserve"
+    ]
+   ]
+  ],
+  [
+   "What are the endings?",
+   [
+    [
+     "trials",
+     "the Trials"
+    ],
+    [
+     "endings",
+     "the endings"
+    ],
+    [
+     "modes",
+     "New Game+ and ascension"
+    ]
+   ]
+  ]
+ ],
+ "H_CX": {
+  "h-status": "basics",
+  "h-sk": "skills",
+  "h-army": "army",
+  "h-asum": "orders",
+  "h-res": "reserve",
+  "h-gear": "gear",
+  "h-bag": "gear",
+  "h-qg": "gear",
+  "h-lo": "gear",
+  "h-gates": "gates",
+  "h-valley": "valley",
+  "h-tw": "tower",
+  "h-rift": "rift",
+  "h-bld": "town",
+  "h-spec": "town",
+  "h-siege": "sieges",
+  "h-bty": "bounties",
+  "h-raid": "raids",
+  "h-araid": "raids",
+  "h-trial": "trials",
+  "h-mem": "raising",
+  "h-ms": "collection",
+  "h-tt": "titles",
+  "h-cos": "collection",
+  "h-rec": "records",
+  "h-hist": "records",
+  "h-mk": "supplies",
+  "h-charm": "supplies",
+  "h-evo": "traits",
+  "h-mark": "army",
+  "h-bonds": "bonds",
+  "h-bes": "kits"
+ }
+}

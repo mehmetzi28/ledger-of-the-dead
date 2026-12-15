@@ -1,0 +1,85 @@
+{
+ "APPR_TEMPS": {
+  "careful": {
+   "name": "Careful",
+   "good": "Never loses more than one minion a task.",
+   "bad": "Brings back 20% less."
+  },
+  "ambitious": {
+   "name": "Ambitious",
+   "good": "Brings back 25% more.",
+   "bad": "One task in ten they keep the trophies and the body for themselves."
+  },
+  "devout": {
+   "name": "Devout",
+   "good": "Each task is a deed for your god.",
+   "bad": "Refuses every task while the town is in Terror."
+  },
+  "cruel": {
+   "name": "Cruel",
+   "good": "Raises a body 30% more often.",
+   "bad": "Each task adds 2 dread."
+  },
+  "bookish": {
+   "name": "Bookish",
+   "good": "Studies twice as fast.",
+   "bad": "15% weaker in a fight."
+  }
+ },
+ "APPR_TASKS": {
+  "farm": "Farm a gate",
+  "study": "Study",
+  "tend": "Tend the garden",
+  "hold": "Hold the walls",
+  "climb": "Climb the Tower",
+  "bounty": "Work a bounty",
+  "crypt": "Hold the crypt",
+  "pit": "Train in the Pit",
+  "exp": "Lead an expedition"
+ },
+ "APPR_PATH": {
+  "bone": {
+   "name": "Bone",
+   "d": "+10% to their fights."
+  },
+  "blood": {
+   "name": "Blood",
+   "d": "A falling minion is saved half the time."
+  },
+  "frost": {
+   "name": "Frost",
+   "d": "Studies 50% more and climbs 10% better."
+  },
+  "rot": {
+   "name": "Rot",
+   "d": "Raises a body 25% more often."
+  }
+ },
+ "APPR_HEIR": {
+  "careful": {
+   "k": "hpp",
+   "v": 5,
+   "d": "+5% max HP"
+  },
+  "ambitious": {
+   "k": "goldp",
+   "v": 5,
+   "d": "+5% gold"
+  },
+  "devout": {
+   "k": "manap",
+   "v": 5,
+   "d": "+5% max mana"
+  },
+  "cruel": {
+   "k": "dmgp",
+   "v": 4,
+   "d": "+4% damage"
+  },
+  "bookish": {
+   "k": "xpp",
+   "v": 4,
+   "d": "+4% XP"
+  }
+ }
+}

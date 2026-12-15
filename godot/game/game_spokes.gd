@@ -52,7 +52,7 @@ static func _top():
 	SPK_PIT_LOY = 2.0
 	SPK_FROM = {"0": "aldric", "1": "grey", "4": "mill"}
 	SPK_SRC = {"robbers": "cr", "hunters": "cr", "thieves": "cr", "templars": "sh0", "delvers": "mn"}
-	SPK_VB = {"mill": {"name": "Farmhands of Miller's Ford", "who": [["Farmhand", "Tannery Brute", "vanguard"], ["Farmhand", "Shiv Cutpurse", "striker"], ["Miller", "Shiv Cutpurse", "striker"]]}, "grey": {"name": "Miners of Greyhollow", "who": [["Miner", "Tannery Brute", "vanguard"], ["Miner", "Tannery Brute", "vanguard"], ["Foreman", "Rust Knight", "striker"]]}, "aldric": {"name": "Pilgrims of Saint Aldric's", "who": [["Pilgrim", "Hollow Chorister", "mender"], ["Knight", "Rust Knight", "vanguard"], ["Pilgrim", "Tannery Brute", "vanguard"]]}}
+	SPK_VB = J.data("game_spokes", "SPK_VB")
 	if L_GameCrypt.CR_BAND is Dictionary: L_GameCrypt.CR_BAND["village"] = {"name": "Villagers", "pow": 0.85, "who": J.g((SPK_VB.get("mill") if SPK_VB is Dictionary else J.g(SPK_VB, "mill")), "who")}
 	else: J.sk(L_GameCrypt.CR_BAND, "village", {"name": "Villagers", "pow": 0.85, "who": J.g((SPK_VB.get("mill") if SPK_VB is Dictionary else J.g(SPK_VB, "mill")), "who")})
 	SPK_VIL_PIT = 30.0

@@ -83,6 +83,9 @@ it, and `compare.js` checks it against Node:
 
     node godot/port/fuzzdiff.js 1 3 40     # random seeded play: 3 seeds of 40 presses, every answer compared
 
+The fixed tables (`DUNGEONS`, kits, `TR_DICT`...) are taken out of the code into `godot/data/<file>.json` by the same
+translator run, and read back with `J.data()`. They are generated too until the cut-over (R53).
+
 Play on it with `--rules=gd` (or `LOTD_RULES=gd`): no rules process at all, the GDScript rules run inside the engine
 behind the same `Bridge` calls. It is not the default yet: a press takes a few hundred ms there (pages are still HTML
 read by the CSS reader, until R51). See docs/design/07-godot.md.

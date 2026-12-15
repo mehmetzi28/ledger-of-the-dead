@@ -1,0 +1,133 @@
+{
+ "MODS+": {
+  "hunger": {
+   "name": "Hunger",
+   "desc": "Your Souls drain by one at the start of each room."
+  },
+  "mirror": {
+   "name": "Mirror",
+   "desc": "Every foe takes your army's most common trait: a wound trait (Venomous, Necrotic, Cinderborn, Rimeborn) on its hits, any other as +15% HP and attack."
+  },
+  "silent": {
+   "name": "Silent",
+   "desc": "No free orders: Taunt, Focus, Bone Shield and Execute stay quiet."
+  },
+  "long": {
+   "name": "Long",
+   "desc": "The gate has one more room before its master."
+  },
+  "thin": {
+   "name": "Thin",
+   "desc": "Only two bodies stay after each room: a boss's and the elites' first."
+  }
+ },
+ "OMENS+": {
+  "redmist": {
+   "name": "Red Mist",
+   "desc": "Every unit, yours and theirs, crits 10% more often."
+  },
+  "gravewind": {
+   "name": "Grave Wind",
+   "desc": "+5% chance to raise the dead, and you hold one Soul fewer."
+  },
+  "stillair": {
+   "name": "Still Air",
+   "desc": "Wounds hold still: no damage over time ticks, on either side."
+  }
+ },
+ "VEV.hanged": {
+  "vl": 1,
+  "name": "The Hanged Choir",
+  "text": "Seven singers hang from the rafters, and still they sing. One of them is still moving.",
+  "opts": [
+   [
+    "cut",
+    "Cut them down (lose 15% HP: a hexer's body)"
+   ],
+   [
+    "leave",
+    "Leave them singing (Choir devotion +15)"
+   ],
+   [
+    "pass",
+    "Walk past"
+   ]
+  ]
+ },
+ "VEV.patrol": {
+  "vl": 1,
+  "name": "The lost patrol",
+  "text": "A patrol of the living took a wrong turn in the dark. Their torches are nearly out.",
+  "opts": [
+   [
+    "spare",
+    "Spare them (dread -3)"
+   ],
+   [
+    "raise",
+    "Raise them (two free bodies, dread +3)"
+   ],
+   [
+    "pass",
+    "Walk past"
+   ]
+  ]
+ },
+ "VEV.bell": {
+  "vl": 1,
+  "name": "A drowned bell",
+  "text": "A bell lies in black water. Ring it and the sky answers; muffle it and the sky stays still.",
+  "opts": [
+   [
+    "ring",
+    "Ring it (tomorrow brings an omen)"
+   ],
+   [
+    "silence",
+    "Silence it (no omen tomorrow)"
+   ],
+   [
+    "pass",
+    "Walk past"
+   ]
+  ]
+ },
+ "VEV.statue": {
+  "vl": 1,
+  "name": "The weeping statue",
+  "text": "A stone saint weeps black water into a bowl. Words are cut into its base, half worn away.",
+  "opts": [
+   [
+    "read",
+    "Read the inscription (perhaps a torn page)"
+   ],
+   [
+    "tears",
+    "Take the tears (a mana draught)"
+   ],
+   [
+    "pass",
+    "Walk past"
+   ]
+  ]
+ },
+ "VEV.wagon": {
+  "vl": 1,
+  "name": "The broken wagon",
+  "text": "A wagon of the living lies on its side. The driver is alive, pinned under a wheel; the cargo is trophies.",
+  "opts": [
+   [
+    "cargo",
+    "Take the cargo (3 trophies of this gate)"
+   ],
+   [
+    "help",
+    "Help the driver (dread -2, gold)"
+   ],
+   [
+    "pass",
+    "Walk past"
+   ]
+  ]
+ }
+}

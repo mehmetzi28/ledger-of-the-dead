@@ -1,0 +1,498 @@
+{
+ "BOSS_ABIL": {
+  "swarm": {
+   "name": "Call the Swarm",
+   "every": 3,
+   "warn": false,
+   "desc": "Calls two more of its kind into the fight."
+  },
+  "bonewall": {
+   "name": "Bone Wall",
+   "every": 4,
+   "warn": false,
+   "desc": "Shields every foe for 20% of its max HP (a shield holds at most 40%)."
+  },
+  "cinder": {
+   "name": "Cinder Wave",
+   "every": 3,
+   "warn": true,
+   "desc": "Hits you and every minion for 70% of its attack and burns each of you for 2 turns."
+  },
+  "hymn": {
+   "name": "Hymn of Silence",
+   "every": 4,
+   "warn": true,
+   "desc": "Silences your skills for 2 turns and mends every foe for 10% of its max HP."
+  },
+  "seedfall": {
+   "name": "Seedfall",
+   "every": 4,
+   "warn": false,
+   "desc": "Mends every foe for 15% of its max HP and sprouts a new one."
+  },
+  "decree": {
+   "name": "Royal Decree",
+   "every": 4,
+   "warn": true,
+   "desc": "One blow worth 45% of your max HP. Ward soaks it."
+  },
+  "sunder": {
+   "name": "Sundering Blow",
+   "every": 3,
+   "warn": true,
+   "desc": "One blow worth 35% of your max HP. Taunt turns it onto a vanguard; a Focus crit or Grave Chill breaks it."
+  }
+ },
+ "CONDS": {
+  "sundered": {
+   "name": "Sundered",
+   "desc": "Armor cracked: takes 25% more damage."
+  },
+  "hexed": {
+   "name": "Hexed",
+   "desc": "Deals 20% less damage."
+  },
+  "hasted": {
+   "name": "Hasted",
+   "desc": "Strikes again for 50% damage at the end of each turn."
+  },
+  "chilled": {
+   "name": "Chilled",
+   "desc": "Slowed by frost: takes 20% more damage."
+  }
+ },
+ "COMBOS": {
+  "frostbreak": {
+   "name": "Frostbreak",
+   "desc": "Your Strike, Bone Spear or Reap on a foe that is Frozen and Chilled deals 50% more, and the blow breaks the freeze."
+  },
+  "rot": {
+   "name": "Spreading Rot",
+   "desc": "Corpse Explosion with a Blighted body or a Blighted foe in the room spreads that Blight to every foe it hits."
+  },
+  "fizzle": {
+   "name": "Fizzle",
+   "desc": "A Hexed foe cannot crit: its crit lands as a plain hit and opens no wound."
+  },
+  "breach": {
+   "name": "Breach",
+   "desc": "Under Execute, your reapers ignore the armor of Sundered foes."
+  },
+  "swift": {
+   "name": "Swift Blow",
+   "desc": "A Hasted minion's follow-up strike carries its venom, blight, sunder and hex like a normal hit."
+  }
+ },
+ "EVENTS.oldgods": {
+  "name": "A shrine of Morrow",
+  "faith": "hon",
+  "text": "A clean stone in a dirty place, still warm with the Last Light. Morrow knows its own.",
+  "opts": [
+   [
+    "pray",
+    "Pray (heal 30% HP, refill mana, +20 devotion)"
+   ],
+   [
+    "pass",
+    "Walk past"
+   ]
+  ]
+ },
+ "EVENTS.defiled": {
+  "name": "A defiled altar",
+  "faith": "dis",
+  "text": "Someone gutted the old altar and left the offerings. The Profane take what is owed.",
+  "opts": [
+   [
+    "take",
+    "Take the offerings (lose 10% HP, gain gold, a Soul and 20 devotion)"
+   ],
+   [
+    "pass",
+    "Walk past"
+   ]
+  ]
+ },
+ "EVENTS.vshrine": {
+  "name": "A shrine of Vesh",
+  "faith": "vesh",
+  "text": "A block of old ice with a body asleep inside it, unspoiled. The Cold Mother knows her own.",
+  "opts": [
+   [
+    "pray",
+    "Pray (heal 30% HP, refill mana, +20 devotion)"
+   ],
+   [
+    "pass",
+    "Walk past"
+   ]
+  ]
+ },
+ "EVENTS.ushrine": {
+  "name": "A shrine of Ulm",
+  "faith": "ulm",
+  "text": "A ring of bones planted like seed, and something green growing from them. Ulm knows his own.",
+  "opts": [
+   [
+    "pray",
+    "Pray (heal 30% HP, refill mana, +20 devotion)"
+   ],
+   [
+    "pass",
+    "Walk past"
+   ]
+  ]
+ },
+ "EVENTS.cshrine": {
+  "name": "A shrine of the Choir",
+  "faith": "choir",
+  "text": "A hollow stone that hums with many voices, very softly. The Choir knows its own.",
+  "opts": [
+   [
+    "pray",
+    "Pray (heal 30% HP, refill mana, +20 devotion)"
+   ],
+   [
+    "pass",
+    "Walk past"
+   ]
+  ]
+ },
+ "CORPSE_CONDS": {
+  "preserved": {
+   "name": "Preserved",
+   "raise": 15,
+   "trait": "rimeborn",
+   "when": "Frozen when it died.",
+   "story": "Pulled from the ice: its hits Chill."
+  },
+  "clean": {
+   "name": "Clean",
+   "raise": 8,
+   "trait": "unmarred",
+   "when": "Killed by your Reap, or by a reaper under Execute.",
+   "story": "Cut down clean: nothing of it was spoiled."
+  },
+  "rot": {
+   "name": "Rotten",
+   "raise": -10,
+   "trait": "necrotic",
+   "when": "Died Blighted.",
+   "story": "Risen from the rot: its hits Blight."
+  },
+  "tainted": {
+   "name": "Tainted",
+   "raise": -5,
+   "trait": "venom",
+   "when": "Killed by poison.",
+   "story": "Venom still in its veins: its hits Poison."
+  },
+  "charred": {
+   "name": "Charred",
+   "raise": -10,
+   "trait": "cinderborn",
+   "when": "Killed by a burn.",
+   "story": "Raised from the ashes: its hits Burn."
+  },
+  "undone": {
+   "name": "Undone",
+   "raise": 10,
+   "trait": "undone",
+   "when": "Killed by damage of a type it was weak to.",
+   "story": "Undone by its weakness: it keeps an echo of its kind's kit."
+  },
+  "mangled": {
+   "name": "Mangled",
+   "raise": -8,
+   "trait": "stitched",
+   "when": "The killing blow went past its HP by more than its max HP.",
+   "story": "Sewn back together: it gets up once more."
+  }
+ },
+ "MODS": {
+  "volatile": {
+   "name": "Volatile dead",
+   "desc": "Foes burst when they die and hurt you for 30% of their attack, at most 6% of your max HP (never below 1 HP; ward soaks it)."
+  },
+  "drought": {
+   "name": "Drought",
+   "desc": "No mana comes back at the end of a turn. Strike still gives 3."
+  },
+  "fury": {
+   "name": "Fury",
+   "desc": "Foes deal 25% more damage."
+  },
+  "bulwark": {
+   "name": "Bulwark",
+   "desc": "Foes have 30% more HP."
+  },
+  "horde": {
+   "name": "Horde",
+   "desc": "Every room holds one more foe."
+  }
+ },
+ "OMENS": {
+  "bloodmoon": {
+   "name": "Blood Moon",
+   "desc": "Elites are twice as common."
+  },
+  "paletide": {
+   "name": "Pale Tide",
+   "desc": "+10% chance to raise the dead."
+  },
+  "ashfall": {
+   "name": "Ashfall",
+   "desc": "Bosses and wardens use their moves a turn sooner, and pay 25% more XP."
+  },
+  "eclipse": {
+   "name": "Black Eclipse",
+   "desc": "Soul Siphon, the Siphon skills and blight deal 20% more. Foes crit 10% less often and miss 1 blow in 10."
+  },
+  "boneharvest": {
+   "name": "Bone Harvest",
+   "desc": "Foes drop trophies 25% more often and elites one more. Any kill may leave bone dust: 1 kill in 4, and 3 from a boss."
+  },
+  "ironrain": {
+   "name": "Iron Rain",
+   "desc": "Gear drops 10% more often and rolls bonus lines as if one tier higher. Foes wear heavier armor: 25% tougher to hurt, and they resist 15% of physical damage on top."
+  },
+  "soulstorm": {
+   "name": "Soul Storm",
+   "desc": "Every room starts with one Soul harvested, and you regain 20% more mana each turn. Your shadow damage is 10% stronger. Foes deal 25% more damage."
+  },
+  "longnight": {
+   "name": "Long Night",
+   "desc": "Vesh holds back the dawn: one more watch today. Foes have 10% more HP.",
+   "god": "vesh"
+  },
+  "rotbloom": {
+   "name": "Rot Bloom",
+   "desc": "Ulm's season: every foe starts each room Blighted, so a body rots unless it is frozen first.",
+   "god": "ulm"
+  },
+  "choirnight": {
+   "name": "Choir Night",
+   "desc": "Each room begins in silence: your skills wait a turn and foes' signature moves come a turn later. Minions deal 15% more damage.",
+   "god": "choir"
+  }
+ },
+ "REC_NAME": {
+  "rift": "Deepest Rift",
+  "hit": "biggest hit",
+  "kills": "most kills in one run",
+  "gold": "most gold from one run",
+  "floor": "deepest Tower floor",
+  "tw10": "fastest 10-floor climb",
+  "streak": "longest win streak",
+  "taken": "most damage survived in one run",
+  "mlv": "highest minion level",
+  "ftr": "most traits on a fused minion",
+  "held": "most gold held"
+ },
+ "DOORS": {
+  "fight": {
+   "name": "A dark passage",
+   "desc": "Another room of the gate."
+  },
+  "elite": {
+   "name": "A bloodied arch",
+   "desc": "Stronger foes (+25% HP and attack). Twice the gear drops and 50% more gold.",
+   "s": "Foes +25% · gear x2 · gold +50%"
+  },
+  "rest": {
+   "name": "A quiet ossuary",
+   "desc": "No fight. Rest to recover 40% of your HP and mana, and your army 40%.",
+   "s": "Rest · +40% HP, mana, army"
+  },
+  "treasure": {
+   "name": "A sealed vault",
+   "desc": "No fight. Gold and a piece of gear.",
+   "s": "Gold + gear"
+  },
+  "nem": {
+   "name": "A sigil-marked door",
+   "desc": "Your nemesis waits behind it, always seen: an elite that has downed your dead. Kill it to avenge them.",
+   "s": "Your nemesis waits"
+  },
+  "boss": {
+   "name": "The boss chamber",
+   "desc": "The master of this gate."
+  }
+ },
+ "SET_BONUS": [
+  {
+   "2": {
+    "hp": 15
+   },
+   "3": {
+    "goldp": 10
+   }
+  },
+  {
+   "2": {
+    "mana": 20
+   },
+   "3": {
+    "manap": 8
+   }
+  },
+  {
+   "2": {
+    "strength": 3
+   },
+   "3": {
+    "dmgp": 5
+   }
+  },
+  {
+   "2": {
+    "will": 3
+   },
+   "3": {
+    "mpow": 10
+   }
+  },
+  {
+   "2": {
+    "constitution": 4
+   },
+   "3": {
+    "drp": 5
+   }
+  },
+  {
+   "2": {
+    "mpow": 8
+   },
+   "3": {
+    "dmgp": 6,
+    "drp": 3
+   }
+  },
+  {
+   "2": {
+    "sdmg": 10,
+    "studyp": 10
+   },
+   "3": {
+    "margin": 1
+   }
+  }
+ ],
+ "USET": [
+  {
+   "name": "Tithes of the Ledger",
+   "from": "Rat Warren, Sunken Crypt and Ashen Barrow bosses",
+   "ids": [
+    "u0",
+    "u1",
+    "u2"
+   ],
+   "b": {
+    "2": {
+     "mpow": 10,
+     "raise": 5
+    },
+    "3": {
+     "dmgp": 8,
+     "xpp": 10
+    }
+   }
+  },
+  {
+   "name": "Last Rites",
+   "from": "Hollow Cathedral, Iron Orchard and Throne of Ash bosses",
+   "ids": [
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "b": {
+    "2": {
+     "manap": 10,
+     "raise": 8
+    },
+    "3": {
+     "mpow": 15,
+     "drp": 6
+    }
+   }
+  },
+  {
+   "name": "Wardens' Tribute",
+   "from": "Tower floors 10, 20 and 30",
+   "ids": [
+    "w1",
+    "w2",
+    "w3"
+   ],
+   "b": {
+    "2": {
+     "crit": 8,
+     "hpp": 6
+    },
+    "3": {
+     "dmgp": 10,
+     "regen": 2
+    }
+   }
+  },
+  {
+   "name": "The Fly-Duke's Court",
+   "from": "Tower floors 40, 50 and 60",
+   "ids": [
+    "w4",
+    "w5",
+    "w6"
+   ],
+   "b": {
+    "2": {
+     "mpow": 15
+    },
+    "3": {
+     "slot": 1,
+     "manap": 12
+    }
+   }
+  },
+  {
+   "name": "Hell's Executioners",
+   "from": "Tower floors 70, 80 and 90",
+   "ids": [
+    "w7",
+    "w8",
+    "w9"
+   ],
+   "b": {
+    "2": {
+     "strength": 10,
+     "drp": 5
+    },
+    "3": {
+     "dmgp": 12,
+     "hpp": 10
+    }
+   }
+  },
+  {
+   "name": "Regalia of Ruin",
+   "from": "Tower floor 100",
+   "ids": [
+    "w10",
+    "w11",
+    "w12"
+   ],
+   "b": {
+    "2": {
+     "hpp": 10,
+     "manap": 10
+    },
+    "3": {
+     "dmgp": 15,
+     "drp": 10,
+     "xpp": 15
+    }
+   }
+  }
+ ]
+}

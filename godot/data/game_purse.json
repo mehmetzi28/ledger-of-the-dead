@@ -1,0 +1,58 @@
+{
+ "ABYSS_LINE": {
+  "deep": {
+   "name": "Deep-forged",
+   "d": "+1% damage for every 10 floors past 100 you have reached, up to 15%.",
+   "cap": 15
+  },
+  "press": {
+   "name": "Pressure-tempered",
+   "d": "Tower foes deal 1% less for every 10 floors past 100 you have reached, up to 10%.",
+   "cap": 10
+  }
+ },
+ "PURSE[2].src": [
+  [
+   "Rift guardians and the weekly dive",
+   "rift",
+   "gainShards"
+  ],
+  [
+   "delvers repelled from the crypt",
+   "crypt",
+   "psRepelled"
+  ],
+  [
+   "an S-gate nemesis slain",
+   "nemesis",
+   "psNemesis"
+  ],
+  [
+   "the black market",
+   "purse",
+   "psCv"
+  ]
+ ],
+ "PURSE[4].src": [
+  [
+   "unspent Souls at a run's end",
+   "spirits",
+   "spiritBank"
+  ],
+  [
+   "spirit spells kept through a run",
+   "spirits",
+   "psSpellsKept"
+  ],
+  [
+   "the Choir, for a fallen run",
+   "spirits",
+   "psFellSouls"
+  ],
+  [
+   "the black market",
+   "purse",
+   "psCv"
+  ]
+ ]
+}

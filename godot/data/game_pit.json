@@ -1,0 +1,470 @@
+{
+ "PIT_TAC": {
+  "none": {
+   "name": "No orders",
+   "d": "Your dead fight as they will."
+  },
+  "focus": {
+   "name": "Focus",
+   "d": "Every fighter but the menders strikes the weakest foe, 10% harder."
+  },
+  "guard": {
+   "name": "Hold the line",
+   "d": "Your vanguards take 25% less damage."
+  },
+  "mend": {
+   "name": "Keep them standing",
+   "d": "Your menders heal 50% more."
+  },
+  "fury": {
+   "name": "No quarter",
+   "d": "Your fighters deal 15% more and take 15% more."
+  }
+ },
+ "PIT_CHAMPS": [
+  [
+   "Old Gnasher",
+   [
+    [
+     "Tunnel Rat",
+     "venom"
+    ]
+   ],
+   3
+  ],
+  [
+   "The Twins of the Ford",
+   [
+    [
+     "Grave Beetle",
+     "stalwart"
+    ]
+   ],
+   5
+  ],
+  [
+   "A Greyhollow miner",
+   [
+    [
+     "Tannery Brute",
+     "thick"
+    ]
+   ],
+   7
+  ],
+  [
+   "Mother Mite",
+   [
+    [
+     "Marrow Mite",
+     "mending"
+    ]
+   ],
+   9
+  ],
+  [
+   "Cutpurse Jory",
+   [
+    [
+     "Shiv Cutpurse",
+     "berserk"
+    ]
+   ],
+   11
+  ],
+  [
+   "The Chandler's Boy",
+   [
+    [
+     "Tallow Chandler",
+     "venom"
+    ]
+   ],
+   13
+  ],
+  [
+   "Sister Ashes",
+   [
+    [
+     "Skeleton Guard",
+     "stalwart"
+    ],
+    [
+     "Drowned Priest",
+     "mending"
+    ]
+   ],
+   15
+  ],
+  [
+   "The Hound of Saint Aldric's",
+   [
+    [
+     "Crypt Ghoul",
+     "berserk"
+    ]
+   ],
+   17
+  ],
+  [
+   "Tide and Tallow",
+   [
+    [
+     "Tide Acolyte",
+     ""
+    ],
+    [
+     "Ash Husk",
+     "venom"
+    ]
+   ],
+   19
+  ],
+  [
+   "The Legion of Two",
+   [
+    [
+     "Crypt Legionnaire",
+     "stalwart"
+    ],
+    [
+     "Crypt Legionnaire",
+     "thick"
+    ]
+   ],
+   21
+  ],
+  [
+   "Brother Wight",
+   [
+    [
+     "Barrow Wight",
+     "venom"
+    ],
+    [
+     "Barrow Thrall",
+     ""
+    ]
+   ],
+   23
+  ],
+  [
+   "The Ember Pair",
+   [
+    [
+     "Ember Stalker",
+     "berserk"
+    ],
+    [
+     "Cinder Weaver",
+     ""
+    ]
+   ],
+   25
+  ],
+  [
+   "The Choir Trio",
+   [
+    [
+     "Hollow Chorister",
+     "mending"
+    ],
+    [
+     "Nave Stalker",
+     "venom"
+    ],
+    [
+     "Stone Gargoyle",
+     "stalwart"
+    ]
+   ],
+   27
+  ],
+  [
+   "Iron Matron",
+   [
+    [
+     "Cathedral Templar",
+     "thick"
+    ],
+    [
+     "Glass Sentinel",
+     ""
+    ]
+   ],
+   29
+  ],
+  [
+   "The Tooth Fairies",
+   [
+    [
+     "Tooth Collector",
+     "venom"
+    ],
+    [
+     "Vestment Wraith",
+     "berserk"
+    ]
+   ],
+   31
+  ],
+  [
+   "The Orchard Watch",
+   [
+    [
+     "Thorn Troll",
+     "thick"
+    ],
+    [
+     "Rust Knight",
+     "stalwart"
+    ]
+   ],
+   33
+  ],
+  [
+   "Scarecrow Hollis",
+   [
+    [
+     "Iron Scarecrow",
+     "berserk"
+    ],
+    [
+     "Fruit Reaver",
+     "venom"
+    ]
+   ],
+   35
+  ],
+  [
+   "The Grove Pact",
+   [
+    [
+     "Grove Shepherd",
+     "mending"
+    ],
+    [
+     "Orchard Marshal",
+     "stalwart"
+    ],
+    [
+     "Sap Weaver",
+     ""
+    ]
+   ],
+   37
+  ],
+  [
+   "The Rival's Pet",
+   [
+    [
+     "Ember Stalker",
+     "berserk"
+    ],
+    [
+     "Ash Husk",
+     "venom"
+    ],
+    [
+     "Tooth Collector",
+     ""
+    ]
+   ],
+   40
+  ],
+  [
+   "The Wyrmling",
+   [
+    [
+     "Stone Gargoyle",
+     "thick"
+    ],
+    [
+     "Grove Shepherd",
+     "mending"
+    ]
+   ],
+   43
+  ],
+  [
+   "The Crownless",
+   [
+    [
+     "Crownless Duelist",
+     "berserk"
+    ],
+    [
+     "Ash Praetorian",
+     "stalwart"
+    ],
+    [
+     "Whisper Choir",
+     ""
+    ]
+   ],
+   46
+  ],
+  [
+   "Pallbearers Three",
+   [
+    [
+     "Pallbearer",
+     "thick"
+    ],
+    [
+     "Pallbearer",
+     "stalwart"
+    ],
+    [
+     "Pallbearer",
+     "mending"
+    ]
+   ],
+   49
+  ],
+  [
+   "The Herald's Court",
+   [
+    [
+     "Ember Herald",
+     "venom"
+    ],
+    [
+     "Throne Guard",
+     "stalwart"
+    ],
+    [
+     "Ash Revenant",
+     "berserk"
+    ]
+   ],
+   52
+  ],
+  [
+   "Brimstone and Chain",
+   [
+    [
+     "Hollow Chorister",
+     "mending"
+    ],
+    [
+     "Cathedral Templar",
+     "thick"
+    ],
+    [
+     "Crownless Duelist",
+     "berserk"
+    ]
+   ],
+   55
+  ],
+  [
+   "The Eternal of the Pit",
+   [
+    [
+     "Ash Revenant",
+     "thick"
+    ],
+    [
+     "Throne Guard",
+     "stalwart"
+    ],
+    [
+     "Grove Shepherd",
+     "mending"
+    ]
+   ],
+   58
+  ],
+  [
+   "The Grave-Queen",
+   [
+    [
+     "Stone Gargoyle",
+     "stalwart"
+    ],
+    [
+     "Hollow Chorister",
+     "mending"
+    ],
+    [
+     "Ember Stalker",
+     "venom"
+    ]
+   ],
+   61
+  ],
+  [
+   "The Saint of Sand",
+   [
+    [
+     "Cathedral Templar",
+     "stalwart"
+    ],
+    [
+     "Glass Sentinel",
+     "thick"
+    ],
+    [
+     "Hollow Chorister",
+     "mending"
+    ]
+   ],
+   64
+  ],
+  [
+   "The Last Legion",
+   [
+    [
+     "Cathedral Templar",
+     "stalwart"
+    ],
+    [
+     "Ash Praetorian",
+     "thick"
+    ],
+    [
+     "Crownless Duelist",
+     "berserk"
+    ]
+   ],
+   67
+  ],
+  [
+   "The Bone Queen",
+   [
+    [
+     "Pallbearer",
+     "thick"
+    ],
+    [
+     "Whisper Choir",
+     "venom"
+    ],
+    [
+     "Crownless Duelist",
+     "berserk"
+    ]
+   ],
+   70
+  ],
+  [
+   "The Bone King",
+   [
+    [
+     "Throne Guard",
+     "thick"
+    ],
+    [
+     "Ash Revenant",
+     "berserk"
+    ],
+    [
+     "Grove Shepherd",
+     "mending"
+    ]
+   ],
+   74
+  ]
+ ]
+}

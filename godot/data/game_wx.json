@@ -1,0 +1,365 @@
+{
+ "SEASONS": [
+  {
+   "id": "thaw",
+   "name": "Thaw",
+   "d": "Bodies keep a day longer and the grave garden grows a day ahead."
+  },
+  {
+   "id": "sun",
+   "name": "High Sun",
+   "d": "Your dead deal 5% less in the day's first room; a watch walks 4 steps."
+  },
+  {
+   "id": "harvest",
+   "name": "Harvest",
+   "d": "Trophies drop 15% more often, kept bodies spoil a day sooner, and Ulm's deeds count half again."
+  },
+  {
+   "id": "dark",
+   "name": "Long Dark",
+   "d": "Frost is 10% stronger and long walks take a step more."
+  }
+ ],
+ "WEATHER": {
+  "clear": {
+   "name": "Clear",
+   "d": "No rule today."
+  },
+  "rain": {
+   "name": "Rain",
+   "d": "Fire 15% weaker, rot 10% stronger; the Ford is closed."
+  },
+  "fog": {
+   "name": "Fog",
+   "d": "Foes' intents are hidden on their first turn, doors show less, and an Ambusher's first strike gains half again."
+  },
+  "heat": {
+   "name": "Heat",
+   "d": "Burns last a turn longer; mana comes back 10% slower."
+  },
+  "storm": {
+   "name": "Storm",
+   "d": "Every third turn lightning strikes a random minion or foe for 10% of its max HP."
+  },
+  "snow": {
+   "name": "Snow",
+   "d": "Frost 15% stronger, freezes last a turn longer, and long walks take a step more."
+  },
+  "bloodrain": {
+   "name": "Blood rain",
+   "d": "Crits 10% more likely on both sides; +5 to raise."
+  }
+ },
+ "WX_TABLE": {
+  "thaw": {
+   "clear": 5,
+   "rain": 3,
+   "fog": 2,
+   "bloodrain": 0.4
+  },
+  "sun": {
+   "clear": 5,
+   "heat": 3,
+   "storm": 2,
+   "bloodrain": 0.4
+  },
+  "harvest": {
+   "clear": 5,
+   "rain": 2,
+   "fog": 2,
+   "storm": 1,
+   "bloodrain": 0.4
+  },
+  "dark": {
+   "clear": 4,
+   "fog": 2,
+   "snow": 4,
+   "bloodrain": 0.4
+  }
+ },
+ "FESTS": {
+  "thaw": {
+   "name": "Planting Day",
+   "d": "Favors done today count double with the villages."
+  },
+  "sun": {
+   "name": "Midsummer Pyres",
+   "d": "A siege this week comes a tier lower and pays half."
+  },
+  "harvest": {
+   "name": "The Reaping",
+   "d": "A village at +30 or better sends you a farmhand's body at dawn."
+  },
+  "dark": {
+   "name": "Night of Names",
+   "d": "Honoring a name at the Memorial today keeps your army Remembered for a week."
+  }
+ },
+ "WX_SYS": [
+  {
+   "s": "thaw",
+   "sys": "nem",
+   "k": {
+    "walk2": 1
+   },
+   "t": "Nemeses wake hungry: in the season's first week each walks two roads, not one."
+  },
+  {
+   "s": "thaw",
+   "sys": "crypt",
+   "k": {
+    "gap": -1,
+    "trap": 0.8
+   },
+   "t": "Soft ground: tomb robbers come a day sooner, and crypt traps cost 20% less."
+  },
+  {
+   "s": "thaw",
+   "sys": "research",
+   "k": {
+    "study": 1
+   },
+   "t": "Spring cleaning at the Library: study pays +1 research point."
+  },
+  {
+   "s": "sun",
+   "sys": "pit",
+   "k": {
+    "tour": 1.5
+   },
+   "t": "Crowds at the Pit: a tournament pays 50% more tokens and gold."
+  },
+  {
+   "s": "sun",
+   "sys": "exp",
+   "k": {
+    "app": 0.05,
+    "haul": -0.03
+   },
+   "t": "Long days: an expedition's approach is 5% likelier, its haul 3% less (it spoils in the sun)."
+  },
+  {
+   "s": "sun",
+   "sys": "spirit",
+   "k": {
+    "ch": -0.1
+   },
+   "t": "The veil is thick: a failed raise leaves a spirit 10 points less often."
+  },
+  {
+   "s": "harvest",
+   "sys": "workshop",
+   "k": {
+    "tro": -1
+   },
+   "t": "Parts are plenty: sewing a construct part takes one trophy fewer."
+  },
+  {
+   "s": "harvest",
+   "sys": "brew",
+   "k": {
+    "dose": 1
+   },
+   "t": "A rich harvest: the first brew of each week yields one more dose."
+  },
+  {
+   "s": "harvest",
+   "sys": "rift",
+   "k": {
+    "rb": 0.01
+   },
+   "t": "The folds are ripe: Riftborn pieces drop 6% a room, not 5%."
+  },
+  {
+   "s": "dark",
+   "sys": "spirit",
+   "k": {
+    "ch": 0.1,
+    "lantern": 1
+   },
+   "t": "The veil is thin: spirits come 10 points more often, and the lantern holds one more."
+  },
+  {
+   "s": "dark",
+   "sys": "research",
+   "k": {
+    "study": 1
+   },
+   "t": "Long nights by candle: study pays +1 research point."
+  },
+  {
+   "s": "dark",
+   "sys": "phyl",
+   "k": {
+    "gain": 1.15,
+    "clean": 1
+   },
+   "t": "The dark is close: corruption gains are 15% larger, and a day without raising takes 1 more off."
+  },
+  {
+   "s": "dark",
+   "sys": "pit",
+   "k": {
+    "nowx": 1
+   },
+   "t": "The Pit moves under the town: no weather in its bouts."
+  },
+  {
+   "w": "fog",
+   "sys": "crypt",
+   "k": {
+    "trapK": 1.25,
+    "blind": 1
+   },
+   "t": "Fog on the crypt: traps deal 25% more, but your posts lose their first turn outside the vaults."
+  },
+  {
+   "w": "fog",
+   "sys": "nem",
+   "k": {
+    "hide": 1
+   },
+   "t": "Fog on the roads: a walking nemesis shows only as a \"?\" on the map."
+  },
+  {
+   "w": "fog",
+   "sys": "exp",
+   "k": {
+    "app": 0.05,
+    "haul": -0.05
+   },
+   "t": "Fog: expeditions sneak in (approach +5%) and carry less out (haul -5%)."
+  },
+  {
+   "w": "storm",
+   "sys": "pit",
+   "k": {
+    "storm": 1
+   },
+   "t": "Storm over the Pit: every third turn lightning strikes a fighter for 10% (never a killing blow)."
+  },
+  {
+   "w": "storm",
+   "sys": "workshop",
+   "k": {
+    "heal": 1
+   },
+   "t": "Iron draws the charge: lightning heals a construct 10% instead of hurting it."
+  },
+  {
+   "w": "snow",
+   "sys": "crypt",
+   "k": {
+    "seen": 1
+   },
+   "t": "Tracks in the snow: tonight's crypt raid shows on the week strip."
+  },
+  {
+   "w": "snow",
+   "sys": "exp",
+   "k": {
+    "night": 1
+   },
+   "t": "Snow: an expedition sent today stays out a night longer, at the same pay a night."
+  },
+  {
+   "w": "snow",
+   "sys": "nem",
+   "k": {
+    "stay": 1
+   },
+   "t": "Snow: nemeses wait out the cold and do not walk."
+  },
+  {
+   "w": "rain",
+   "sys": "crypt",
+   "k": {
+    "flood": 1
+   },
+   "t": "Rain floods the vaults: intruders lose their first turn there."
+  },
+  {
+   "w": "rain",
+   "sys": "scars",
+   "k": {
+    "k": 1.15
+   },
+   "t": "Old wounds ache: every scar's bane and boon is 15% stronger today."
+  },
+  {
+   "w": "heat",
+   "sys": "garden",
+   "k": {
+    "age": 1
+   },
+   "t": "Heat: every plot in the grave garden ages a day (it ripens, and rots, a day sooner)."
+  },
+  {
+   "w": "heat",
+   "sys": "pit",
+   "k": {
+    "turns": 20
+   },
+   "t": "Heat in the Pit: bouts last at most 20 turns, and are then decided on HP."
+  },
+  {
+   "w": "bloodrain",
+   "sys": "phyl",
+   "k": {
+    "gain": 2,
+    "cleanK": 2
+   },
+   "t": "Blood rain: every corruption gain is doubled, and so is the day without raising."
+  },
+  {
+   "w": "bloodrain",
+   "sys": "nem",
+   "k": {
+    "lvl": 1,
+    "rise": 15
+   },
+   "t": "Blood rain: a nemesis met today is a level higher, and its body rises at +15."
+  },
+  {
+   "w": "bloodrain",
+   "sys": "lines",
+   "k": {
+    "step": 1
+   },
+   "t": "Blood rain: a minion raised today inherits one more step of its line."
+  },
+  {
+   "f": "thaw",
+   "sys": "scars",
+   "k": {
+    "heal": 0.5
+   },
+   "t": "Planting Day: the Temple heals scars at half price."
+  },
+  {
+   "f": "thaw",
+   "sys": "appr",
+   "k": {
+    "tend": 5
+   },
+   "t": "Planting Day: an apprentice who tends the garden today gains 5 loyalty."
+  }
+ ],
+ "WX_SYS_NAME": {
+  "nem": "Nemeses",
+  "crypt": "The crypt",
+  "research": "Research",
+  "pit": "The Pit",
+  "exp": "Expeditions",
+  "spirit": "Spirits",
+  "workshop": "The Workshop",
+  "brew": "Brewing",
+  "rift": "The Rift",
+  "phyl": "Corruption",
+  "scars": "Scars",
+  "garden": "The grave garden",
+  "lines": "Bloodlines",
+  "appr": "Apprentices"
+ }
+}
