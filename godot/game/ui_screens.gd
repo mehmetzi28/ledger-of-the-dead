@@ -261,7 +261,7 @@ static func townHTML():
 	var _f2 = func(H_1 = null, i = null):
 		var n = (J.mcall(H_1, "n", []) if J.t((H_1.get("n") if H_1 is Dictionary else J.g(H_1, "n"))) else 0.0)
 		return ((((((((((("<button class=\"tab\" role=\"tab\" data-a=\"tab\" data-k=\"" + J.s((H_1.get("id") if H_1 is Dictionary else J.g(H_1, "id")))) + "\" aria-keyshortcuts=\"") + J.s(J.add(i, 1.0))) + "\" aria-selected=\"") + J.s(J.eq(cur, H_1))) + "\">") + J.s((H_1.get("name") if H_1 is Dictionary else J.g(H_1, "name")))) + ((" &middot; " + J.s(n)) if (n is Array or n is Dictionary or (n and n == n)) else "")) + "<kbd aria-hidden=\"true\">") + J.s(J.add(i, 1.0))) + "</kbd></button>")
-	h = (J.s(h) + (("<div class=\"tabs\" role=\"tablist\">" + J.mc_join(J.mc_map(HOMES, _f2), "")) + "<button class=\"tab keyhint\" data-a=\"keys\" aria-keyshortcuts=\"?\" aria-label=\"Keyboard shortcuts\" title=\"Keyboard shortcuts\">?</button></div>"))
+	h = (J.s(h) + J.s(L_Screens.homes("homes", (("<div class=\"tabs\" role=\"tablist\">" + J.mc_join(J.mc_map(HOMES, _f2), "")) + "<button class=\"tab keyhint\" data-a=\"keys\" aria-keyshortcuts=\"?\" aria-label=\"Keyboard shortcuts\" title=\"Keyboard shortcuts\">?</button></div>"))))
 	var lg = J.eq(cur, (HOMES[4] if HOMES is Array and HOMES.size() > 4 else J.gi(HOMES, 4.0)))
 	var cv = L_GameCollection.cosOf("cover")
 	for k in J.iter(J.call_static("Object", "keys", [(L_GameCollection.COS.get("cover") if L_GameCollection.COS is Dictionary else J.g(L_GameCollection.COS, "cover"))])):
@@ -276,7 +276,7 @@ static func townHTML():
 		if ((float(L_.size()) if L_ is Array else J.length_(L_)) > 1.0):
 			var _f3 = func(x_1 = null, i_1 = null):
 				return (((((((((("<button class=\"btn small" + (" primary" if J.eq((x_1[0] if x_1 is Array and x_1.size() > 0 else J.gi(x_1, 0.0)), (L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab"))) else "")) + "\" role=\"tab\" data-a=\"tab\" data-k=\"") + J.s((x_1[0] if x_1 is Array and x_1.size() > 0 else J.gi(x_1, 0.0)))) + "\" aria-selected=\"") + J.s(J.eq((x_1[0] if x_1 is Array and x_1.size() > 0 else J.gi(x_1, 0.0)), (L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab"))))) + "\"") + (((" aria-keyshortcuts=\"Shift+" + J.s(J.add(i_1, 1.0))) + "\"") if J.lt(i_1, 9.0) else "")) + ">") + J.s((J.mcall(x_1, J.key(1.0), []) if J.eq(J.typeof_((x_1[1] if x_1 is Array and x_1.size() > 1 else J.gi(x_1, 1.0))), "function") else (x_1[1] if x_1 is Array and x_1.size() > 1 else J.gi(x_1, 1.0))))) + "</button>")
-			h = (J.s(h) + (((("<div class=\"chips sub-nav home-subs\" role=\"tablist\" aria-label=\"" + J.s((cur.get("name") if cur is Dictionary else J.g(cur, "name")))) + "\">") + J.mc_join(J.mc_map(L_, _f3), "")) + "</div>"))
+			h = (J.s(h) + J.s(L_Screens.homes("hsubs", ((("<div class=\"chips sub-nav home-subs\" role=\"tablist\" aria-label=\"" + J.s((cur.get("name") if cur is Dictionary else J.g(cur, "name")))) + "\">") + J.mc_join(J.mc_map(L_, _f3), "")) + "</div>")))
 			pass
 		pass
 	return J.add(h, J.mcall(HOME_PANEL, J.key((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab"))), []))

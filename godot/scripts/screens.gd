@@ -81,6 +81,8 @@ func build(n: Dictionary, width: float) -> Control:
 			return _cons(d, width)
 		"hforge":
 			return _hforge(d, width)
+		"homes":
+			return _homes(d, width)
 		"trial":
 			return _trial(d, width)
 		"tower":
@@ -3367,3 +3369,177 @@ func _tower(d: Dictionary, width: float) -> Control:   # ten stretches of ten fl
 	page.render(t2, d.get("t2", []), width)
 	v.add_child(t2)
 	return v
+
+
+# ------------------------------------------------------------------ Home tabs (R67)
+const Hud = preload("res://scripts/hud.gd")
+# a sub-tab's sign: [helper, key] (rec = _rec_glyph, cb = _cb_glyph, coin = _coin_glyph, vessel = _vessel, own = _home_glyph)
+const SUB_SIGN := {"gates": ["own", "gate"], "vmap": ["own", "map"], "tower": ["rec", "tower"], "rift": ["rec", "rift"],
+	"trial": ["rec", "asc"], "war": ["cb", "spear"], "army": ["rec", "minion"], "charms": ["cb", "ward"],
+	"fuse": ["rec", "traits"], "workshop": ["cb", "guard"], "garden": ["rec", "souls"], "town": ["own", "h-necro"],
+	"market": ["coin", "gold"], "bm": ["coin", "tok"], "pit": ["rec", "hit"], "crypt": ["rec", "slain"],
+	"library": ["own", "h-ledger"], "pantheon": ["rec", "ending"], "skills": ["rec", "streak"], "gear": ["cb", "guard"],
+	"hforge": ["rec", "hoard"], "brew": ["vessel", "oil"], "scars": ["rec", "survive"], "purse": ["coin", "gold"],
+	"lore": ["own", "h-ledger"], "mem": ["rec", "skull"], "titles": ["rec", "level"], "rec": ["rec", "asc"],
+	"hist": ["rec", "ending"], "bes": ["rec", "slain"], "codex": ["own", "h-ledger"], "help": ["own", "help"]}
+
+
+func _homes(d: Dictionary, width: float) -> Control:   # the home tabs as emblems over their names; the sub-tabs as signed chips
+	var top := str(d.get("kind", "")) == "homes"
+	var row: Container
+	if top:
+		row = HBoxContainer.new()
+		row.add_theme_constant_override("separation", 2)
+	else:
+		row = HFlowContainer.new()
+		row.add_theme_constant_override("h_separation", 5)
+		row.add_theme_constant_override("v_separation", 5)
+	for t in d.get("tabs", []):
+		var sel := bool(t.get("sel", false))
+		var keyb := str(t.get("a", "")) == "keys"
+		var b := Button.new()
+		b.focus_mode = Control.FOCUS_NONE
+		b.disabled = not bool(t.get("on", true))
+		b.tooltip_text = str(t.get("tip", "")) if str(t.get("tip", "")) != "" else str(t.get("label", ""))
+		var col: Color = Gothic.GOLD if sel else Gothic.BONE.darkened(0.12)
+		for st in ["normal", "hover", "pressed", "disabled", "focus"]:
+			var sb := StyleBoxFlat.new()
+			if top:
+				sb.bg_color = Color(0.17, 0.12, 0.07, 0.9) if sel else (Color(0.12, 0.09, 0.07, 0.85) if st == "hover" else Color(0, 0, 0, 0))
+				sb.border_color = Gothic.GOLD if sel else (Color("6a5a40") if st == "hover" else Color(0, 0, 0, 0))
+				sb.border_width_bottom = 3
+				sb.set_corner_radius_all(3)
+			else:
+				sb.bg_color = Color(0.16, 0.12, 0.08, 0.95) if sel else (Color(0.13, 0.1, 0.08, 0.95) if st == "hover" else Color(0.07, 0.055, 0.045, 0.95))
+				sb.border_color = Gothic.GOLD if sel else (Color("6a5a40") if st == "hover" else Color("3a342c"))
+				sb.set_border_width_all(1 if not sel else 2)
+				sb.set_corner_radius_all(4)
+			sb.content_margin_left = 6
+			sb.content_margin_right = 6
+			b.add_theme_stylebox_override(st, sb)
+		var a := str(t.get("a", ""))
+		var k = t.get("k")
+		b.pressed.connect(func(): main._press(a, k))
+		var g := Control.new()
+		g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var lab := _label(str(t.get("label", "")) if not keyb else "?", col, 13 if top else 14, Gothic.heading_font() if top else Gothic.body_font(), false)
+		lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var box: BoxContainer
+		if top:
+			b.custom_minimum_size = Vector2(36 if keyb else 0, 60)
+			if not keyb:
+				b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			box = VBoxContainer.new()
+			box.alignment = BoxContainer.ALIGNMENT_CENTER
+			g.custom_minimum_size = Vector2(34, 28)
+			g.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			lab.clip_text = true
+			var hk := str(k)
+			if not keyb:
+				g.draw.connect(func(): _home_glyph(g, hk, Vector2(17, 14), 12.0, col))
+		else:
+			b.custom_minimum_size = Vector2(0, 34)
+			box = HBoxContainer.new()
+			box.alignment = BoxContainer.ALIGNMENT_CENTER
+			box.add_theme_constant_override("separation", 5)
+			g.custom_minimum_size = Vector2(20, 20)
+			g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			var sg: Array = SUB_SIGN.get(str(k), [])
+			if sg.size():
+				g.draw.connect(func(): _sub_glyph(g, sg, Vector2(10, 10), 8.0, col))
+			else:
+				g.visible = false
+		box.set_anchors_preset(Control.PRESET_FULL_RECT)
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_theme_constant_override("separation", 2 if top else 5)
+		box.add_child(g)
+		box.add_child(lab)
+		b.add_child(box)
+		if not top:   # the chip is as wide as its sign and words
+			b.custom_minimum_size.x = 20 + 5 + lab.get_combined_minimum_size().x + 16
+		row.add_child(b)
+	if top:
+		var p := PanelContainer.new()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.05, 0.04, 0.035, 0.9)
+		sb.border_color = Color("3a342c")
+		sb.border_width_bottom = 1
+		sb.content_margin_top = 3
+		sb.content_margin_bottom = 0
+		p.add_theme_stylebox_override("panel", sb)
+		p.add_child(row)
+		return p
+	return row
+
+
+func _sub_glyph(ci: CanvasItem, sg: Array, c: Vector2, r: float, col: Color) -> void:
+	match_sign(ci, str(sg[0]), str(sg[1]), c, r, col)
+
+
+func match_sign(ci: CanvasItem, kind: String, k: String, c: Vector2, r: float, col: Color) -> void:
+	if kind == "rec":
+		_rec_glyph(ci, k, c, r, col)
+	elif kind == "cb":
+		_cb_glyph(ci, k, c, r, col)
+	elif kind == "coin":
+		_coin_glyph(ci, k, c, r * 0.9, COIN_COL.get(k, col))
+	elif kind == "vessel":
+		_vessel(ci, k, c, r, col)
+	else:
+		_home_glyph(ci, k, c, r, col)
+
+
+func _home_glyph(ci: CanvasItem, k: String, c: Vector2, r: float, col: Color) -> void:   # the five homes' emblems
+	var dk := col.darkened(0.45)
+	if k == "h-valley" or k == "gate":   # two peaks and a gate between them
+		ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-1.3, 0.9) * r, c + Vector2(-0.6, -0.7) * r, c + Vector2(0.1, 0.9) * r]), dk)
+		ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.2, 0.9) * r, c + Vector2(0.6, -0.95) * r, c + Vector2(1.35, 0.9) * r]), col.darkened(0.25))
+		var arch := PackedVector2Array()
+		for i in 13:
+			var an := PI + PI * i / 12.0
+			arch.append(c + Vector2(cos(an) * 0.38, 0.35 + sin(an) * 0.42) * r)
+		arch.append(c + Vector2(0.38, 0.95) * r)
+		arch.append(c + Vector2(-0.38, 0.95) * r)
+		ci.draw_colored_polygon(arch, Color("0b0908"))
+		arch.append(arch[0])
+		ci.draw_polyline(arch, col, 1.5, true)
+	elif k == "h-army":   # a skull over crossed bones
+		for s in [-1, 1]:
+			ci.draw_line(c + Vector2(-0.95 * s, 0.95) * r, c + Vector2(0.95 * s, -0.15) * r, col.darkened(0.2), r * 0.2)
+			ci.draw_circle(c + Vector2(-0.95 * s, 0.95) * r, r * 0.14, col.darkened(0.2))
+		ci.draw_circle(c + Vector2(0, -0.2) * r, r * 0.62, col)
+		ci.draw_rect(Rect2(c + Vector2(-0.34, 0.2) * r, Vector2(0.68, 0.38) * r), col)
+		for s in [-1, 1]:
+			ci.draw_circle(c + Vector2(0.24 * s, -0.2) * r, r * 0.17, Color("0b0908"))
+		ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0, 0.0) * r, c + Vector2(-0.08, 0.16) * r, c + Vector2(0.08, 0.16) * r]), Color("0b0908"))
+	elif k == "h-necro":   # three spires behind a wall
+		for x in [[-0.85, 0.55], [0.0, 1.0], [0.85, 0.6]]:
+			var bx := c + Vector2(x[0], 0.95) * r
+			var hgt: float = x[1] * r * 1.5
+			ci.draw_rect(Rect2(bx + Vector2(-0.24 * r, -hgt), Vector2(0.48 * r, hgt)), col.darkened(0.2))
+			ci.draw_colored_polygon(PackedVector2Array([bx + Vector2(-0.32 * r, -hgt), bx + Vector2(0, -hgt - 0.55 * r), bx + Vector2(0.32 * r, -hgt)]), col)
+		ci.draw_rect(Rect2(c + Vector2(-1.25, 0.45) * r, Vector2(2.5, 0.5) * r), dk)
+		ci.draw_rect(Rect2(c + Vector2(-0.12, -0.2) * r, Vector2(0.24, 0.3) * r), Color("f0b040"))
+	elif k == "h-hero":   # the hooded skull
+		Hud._skull(ci, c, r)
+	elif k == "h-ledger" or k == "help":   # an open book (with a mark: help)
+		var lp := PackedVector2Array([c + Vector2(0, -0.6) * r, c + Vector2(-1.2, -0.85) * r, c + Vector2(-1.2, 0.75) * r, c + Vector2(0, 0.95) * r])
+		var rp := PackedVector2Array([c + Vector2(0, -0.6) * r, c + Vector2(1.2, -0.85) * r, c + Vector2(1.2, 0.75) * r, c + Vector2(0, 0.95) * r])
+		ci.draw_colored_polygon(lp, col.darkened(0.1))
+		ci.draw_colored_polygon(rp, col.darkened(0.25))
+		for i in 3:
+			var yy := -0.4 + i * 0.35
+			ci.draw_line(c + Vector2(-1.0, yy) * r, c + Vector2(-0.2, yy + 0.1) * r, dk, 1.0)
+			if k != "help":
+				ci.draw_line(c + Vector2(0.2, yy + 0.1) * r, c + Vector2(1.0, yy) * r, dk, 1.0)
+		ci.draw_line(c + Vector2(0, -0.6) * r, c + Vector2(0, 0.95) * r, Color("0b0908"), 1.5)
+		if k == "help":
+			ci.draw_circle(c + Vector2(0.6, 0.0) * r, r * 0.32, Color("5a1612"))
+	elif k == "map":   # a folded map with a road
+		var pts := PackedVector2Array([c + Vector2(-1.1, -0.7) * r, c + Vector2(-0.35, -0.9) * r, c + Vector2(0.35, -0.7) * r,
+			c + Vector2(1.1, -0.9) * r, c + Vector2(1.1, 0.8) * r, c + Vector2(0.35, 1.0) * r, c + Vector2(-0.35, 0.8) * r, c + Vector2(-1.1, 1.0) * r])
+		ci.draw_colored_polygon(pts, col.darkened(0.2))
+		ci.draw_line(c + Vector2(-0.35, -0.9) * r, c + Vector2(-0.35, 0.8) * r, dk, 1.0)
+		ci.draw_line(c + Vector2(0.35, -0.7) * r, c + Vector2(0.35, 1.0) * r, dk, 1.0)
+		ci.draw_polyline(PackedVector2Array([c + Vector2(-0.8, 0.6) * r, c + Vector2(-0.1, 0.1) * r, c + Vector2(0.3, 0.3) * r, c + Vector2(0.8, -0.5) * r]), Color("8e1f1a"), 1.5, true)

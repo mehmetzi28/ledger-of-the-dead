@@ -23,6 +23,7 @@ const Arena = preload("res://scripts/arena.gd")
 const Figure = preload("res://scripts/figure.gd")
 const Gothic = preload("res://scripts/gothic.gd")
 const PageView = preload("res://scripts/page.gd")
+const Hud = preload("res://scripts/hud.gd")
 const SAVE_PATH := "user://lotd-save.json"
 const SETTINGS_PATH := "user://settings.json"
 const UI_ONLY := ["asort", "view", "mdet", "mtab", "renameo", "rename", "renamex", "logall", "keys", "lostv", "settings", "spell"]
@@ -40,11 +41,10 @@ var opts := {}
 
 var _ui: Control
 var _top_left: Label
+var _chips: Control   # R67: day, watches and gold as signs
+var _plate: Control   # R67: the hero's plate
 var _top_mid: Label
 var _hero_box: VBoxContainer
-var _hero_lbl: Label
-var _hp: ProgressBar
-var _mp: ProgressBar
 var _acts_panel: PanelContainer
 var _acts: HFlowContainer
 var _hot: Array = []   # the bar's buttons in number-key order (1 to 9)
@@ -128,9 +128,12 @@ func _build_ui() -> void:
 	_ui.add_child(top)
 	var th := HBoxContainer.new()
 	top.add_child(th)
-	_top_left = Label.new()
-	_top_left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_top_left = Label.new()   # the title screen's empty corner
+	_top_left.visible = false
 	th.add_child(_top_left)
+	_chips = Hud.top_chips()
+	_chips.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	th.add_child(_chips)
 	_top_mid = Label.new()
 	_top_mid.add_theme_color_override("font_color", GOLD)
 	if Gothic.heading_font():
@@ -177,12 +180,8 @@ func _build_ui() -> void:
 	_ui.add_child(hp_panel)
 	_hero_box = VBoxContainer.new()
 	hp_panel.add_child(_hero_box)
-	_hero_lbl = Label.new()
-	_hero_box.add_child(_hero_lbl)
-	_hp = _bar(Gothic.CRIMSON)
-	_hero_box.add_child(_hp)
-	_mp = _bar(Color("34506e"))   # mana is blue, the one exception the game allows
-	_hero_box.add_child(_mp)
+	_plate = Hud.hero_plate()
+	_hero_box.add_child(_plate)
 
 	# actions, bottom
 	_acts_panel = PanelContainer.new()
@@ -444,6 +443,7 @@ func _show_menu() -> void:
 	_rail_panel.visible = false
 	_sheet.offset_left = -600
 	_top_left.text = ""
+	_chips.visible = false
 	_top_mid.text = "Ledger of the Dead"
 	_clear_sheet()
 	_sheet.visible = true
@@ -670,15 +670,10 @@ func _set_acts_enabled(on: bool) -> void:
 func _draw_hud() -> void:
 	var mode := str(state.get("mode", "town"))
 	var h: Dictionary = state.get("hero", {})
-	_top_left.text = " · ".join([T("Day %d" % state.day), T("%d of %d watches left" % [state.watches, 3]), T("%d gold" % state.gold), T("Lv %d" % state.lvl)])
+	_chips.visible = true
+	_chips.get_meta("set").call(state, T)
 	if h.size():
-		_hero_lbl.text = T("Lv %d" % state.lvl) + (("  ·  " + T("Bone Ward") + " " + str(int(h.shield))) if h.shield > 0 else "")
-		_hp.max_value = h.max
-		_hp.value = h.hp
-		_hp.tooltip_text = "HP %d / %d" % [h.hp, h.max]
-		_mp.max_value = maxf(1, h.get("maxMana", 1))
-		_mp.value = h.get("mana", 0)
-		_hero_lbl.text += "\n%s %d / %d    %s %d / %d" % [T("HP"), h.hp, h.max, T("Mana"), h.get("mana", 0), h.get("maxMana", 0)]
+		_plate.get_meta("set").call(h, state, T)
 	if state.has("run") and mode != "town":
 		var r: Dictionary = state.run
 		_top_mid.text = "%s · %s%s" % [r.gate, T("Room %d of %d" % [r.room + 1, r.rooms]), (" · " + T("Turn %d" % r.turn)) if mode == "battle" else ""]
