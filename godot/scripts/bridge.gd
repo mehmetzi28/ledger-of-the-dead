@@ -36,18 +36,33 @@ func start() -> bool:
 	engine = "gdscript"
 	ready_ok = true
 	# R55: native screens where the client has them (screens.gd), unless --pages asks for every page as HTML
-	_gd.mcall(_gd_bridge, "handle", [_gd.json_parse(JSON.stringify({"cmd": "native", "v": not ("--pages" in OS.get_cmdline_user_args())}))])
+	var nat := {"cmd": "native", "v": not ("--pages" in OS.get_cmdline_user_args())}
+	if log_file:
+		log_file.store_line(JSON.stringify(nat))
+	_gd.mcall(_gd_bridge, "handle", [_gd.json_parse(JSON.stringify(nat))])
 	return true
 
 
 ## Sends one command and waits for its answer: {ok, data, events, state} or {ok: false, error}.
+var log_file: FileAccess = null   # --log=PATH: every command as a line, for dev/split.gd and dev/profile.py
+var timing := {}   # the last answer's cost in ms: rules (with pages), text, parse; and its size
+
+
 func call_cmd(cmd: Dictionary) -> Dictionary:
 	if not ready_ok and not start():
 		return {"ok": false, "error": last_error}
 	cmd["id"] = _next_id
 	_next_id += 1
+	if log_file:
+		log_file.store_line(JSON.stringify(cmd))
+	var t0 := Time.get_ticks_usec()
 	var out = _gd.mcall(_gd_bridge, "handle", [_gd.json_parse(JSON.stringify(cmd))])
-	var parsed = JSON.parse_string(_gd.json_stringify(out)) if typeof(out) == TYPE_DICTIONARY else null
+	var t1 := Time.get_ticks_usec()
+	var txt = _gd.json_stringify(out) if typeof(out) == TYPE_DICTIONARY else ""
+	var t2 := Time.get_ticks_usec()
+	var parsed = JSON.parse_string(txt) if txt != "" else null
+	var t3 := Time.get_ticks_usec()
+	timing = {"rules": (t1 - t0) / 1000.0, "text": (t2 - t1) / 1000.0, "parse": (t3 - t2) / 1000.0, "bytes": str(txt).length()}
 	var res: Dictionary = parsed if typeof(parsed) == TYPE_DICTIONARY else {"ok": false, "error": "The rules gave no answer."}
 	if not res.get("ok", false):
 		last_error = str(res.get("error", "unknown error"))

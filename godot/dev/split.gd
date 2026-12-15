@@ -16,7 +16,9 @@ func _init() -> void:
 		if prof_this:
 			J.prof_dump(30)
 			J.prof.clear()
+		L_Native.memo_begin()
 		var st = L_Inside.state()
+		L_Native.memo_end()
 		var t2 := Time.get_ticks_usec()
 		var pg = L_Inside.page() if L_GameData.S != null and J.g(L_GameData.S, "mode") != "battle" else null
 		var t3 := Time.get_ticks_usec()

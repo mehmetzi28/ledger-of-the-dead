@@ -991,3 +991,54 @@ static func _style_of(el, P, sig: String, memo) -> Variant:
 	J.mc_set(memo, sig, s)
 	if J.gt(J.g(memo, "size"), 6000.0): J.mc_clear(memo)
 	return s
+
+
+# ------------------------------------------------------------------ R65: a page read block by block
+# A page is a row of top-level elements, and a press changes one or two of them; each block's tree is kept (by its
+# own text and the language), so only the changed blocks are read again. view0 of the page is the blocks' trees one
+# after another: dev/viewcheck.gd checks that on every page. Loose text between top-level elements, or tags that do
+# not pair, read the page whole as before.
+static var _tag_rx: RegEx = null
+static var _blk_memo := {}
+
+static func top_blocks(h: String) -> PackedStringArray:
+	if _tag_rx == null: _tag_rx = _re("<!--[\\s\\S]*?-->|<(\\/?)([a-zA-Z0-9]+)([^>]*)>")
+	var out := PackedStringArray()
+	var whole := PackedStringArray([h])
+	var depth := 0
+	var start := 0
+	var last := 0
+	for m in _tag_rx.search_all(h):
+		var s := m.get_start()
+		if depth == 0 and s > last and h.substr(last, s - last).strip_edges() != "": return whole
+		last = m.get_end()
+		if m.get_start(2) < 0: continue   # a comment
+		var tag := m.get_string(2).to_lower()
+		if m.get_string(1) != "":
+			depth -= 1
+			if depth == 0: out.append(h.substr(start, last - start))
+			elif depth < 0: return whole
+		elif _t(_gv(L_Inside.VOID, tag)) or m.get_string(3).strip_edges().ends_with("/"):
+			if depth == 0: out.append(h.substr(s, last - s))
+		else:
+			if depth == 0: start = s
+			depth += 1
+	if depth != 0 or h.substr(last).strip_edges() != "": return whole
+	return out
+
+
+static func view_blocks(html = null) -> Variant:
+	var src: String = J.s(html if J.t(html) else "")
+	var parts := top_blocks(src)
+	if parts.size() <= 1: return view0(src)
+	var lang := J.s(_gv(L_Scenes.VIEW, "lang")) + "|"
+	if _blk_memo.size() > 600: _blk_memo.clear()
+	var out := []
+	for p in parts:
+		var key := lang + p
+		var hit = _blk_memo.get(key)
+		if hit == null:
+			hit = view0(p)
+			_blk_memo[key] = hit
+		out.append_array(hit)
+	return out

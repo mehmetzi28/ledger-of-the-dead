@@ -464,7 +464,11 @@ static func _top():
 		if J.exc == null:
 			var _f53 = func(e_8 = null):
 				return ({"t": "log", "m": tx((e_8.get("m") if e_8 is Dictionary else J.g(e_8, "m"))), "c": (e_8.get("c") if e_8 is Dictionary else J.g(e_8, "c"))} if J.eq((e_8.get("t") if e_8 is Dictionary else J.g(e_8, "t")), "log") else e_8)
-			return {"ok": true, "data": data, "events": J.mc_map(TL, _f53), "state": state()}
+			var ev_ = J.mc_map(TL, _f53)
+			L_Native.memo_begin()
+			var st_ = state()
+			L_Native.memo_end()
+			return {"ok": true, "data": data, "events": ev_, "state": st_}
 			pass
 		if J.exc != null:
 			var e_9 = J.exc_take()
@@ -1324,7 +1328,7 @@ static func view(html = null):
 	if (hit_ is Array or hit_ is Dictionary or (hit_ and hit_ == hit_)):
 		return hit_
 		pass
-	var out = view0(html)
+	var out = L_PageReader.view_blocks(html)   # R65: block by block, unchanged blocks kept
 	J.mc_set(VIEW_MEMO, key, out)
 	if J.gt((VIEW_MEMO.get("size") if VIEW_MEMO is Dictionary else J.g(VIEW_MEMO, "size")), 8.0):
 		for k in J.iter(J.mc_keys(VIEW_MEMO)):

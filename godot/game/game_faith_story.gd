@@ -224,7 +224,18 @@ static func _top():
 	MAUS_K = 0.02
 	MAUS_COST = [5000.0, 10000.0, 20000.0, 30000.0, 40000.0]
 
+static var _xb_memo := {}   # R65: while a press's state and pages are built nothing changes, so each sum is kept
+
 static func xb(k = null):
+	if L_Native.render_memo:
+		var hit = _xb_memo.get(k)
+		if hit != null: return hit
+		hit = xb__all(k)
+		_xb_memo[k] = hit
+		return hit
+	return xb__all(k)
+
+static func xb__all(k = null):
 	return J.add(J.add(J.add(J.add(J.add(J.add(J.add(J.add(J.add(J.add(L_GamePlayer.titleB(k), (L_GamePlayer.titleColB() if (k is String and k == "goldp") else 0.0)), L_GameGateRules.setB(k)), L_GameGateRules.usetB(k)), L_GamePantheon.faithB(k)), skB(k)), L_GameAppr.heirB(k)), L_GameSpirit.wispB(k)), L_GameScars.scarB(k)), L_GameResearch.rsB(k)), L_GamePurse.purseB(k))
 
 static func skB(k = null):

@@ -2,7 +2,7 @@ extends SceneTree
 # The hand-written page reader (godot/game/page_reader.gd) against the translated one (inside.js's view0, kept as
 # view0__js): every town tab and the rail, from the day 26 and day 101 saves, in English and Turkish; trees compared
 # as JSON, and both timed. Then the fight screens of dev/scripts/compare-cmds.jsonl: blocks against blocks__js, and
-# Godot's JSON writer against J's own on the save (R54). Last, every element's style (styleOf__js against style_of).   godot --headless --path godot -s res://dev/viewcheck.gd
+# Godot's JSON writer against J's own on the save (R54), and a page read block by block against read whole (R65). Last, every element's style (styleOf__js against style_of).   godot --headless --path godot -s res://dev/viewcheck.gd
 const TABS := ["army", "market", "skills", "gear", "lore", "codex", "vmap", "town", "settings", "ledger", "gates", "hero", "war", "forge", "pit", "library", "temple", "yard", "altar", "bell"]
 func _init() -> void:
 	L_Order.run_all()
@@ -31,6 +31,9 @@ func _init() -> void:
 					tn += t2 - t1
 					if OS.get_environment("LOTD_VC_EACH") != "": print("%s %s %-8s %s js %6.1f native %6.1f ms (%d chars)" % [save_name, lang, tab, which, (t1 - t0) / 1000.0, (t2 - t1) / 1000.0, J.s(h).length()])
 					n += 1
+					if b != J.json_stringify(L_PageReader.view_blocks(h)):   # R65: read block by block, the same tree
+						bad += 1
+						print("DIFF view_blocks ", save_name, " ", lang, " ", tab, " ", which)
 					if J.json_stringify(L_Inside.blocks__js(h)) != J.json_stringify(L_PageReader.blocks(h)):
 						bad += 1
 						print("DIFF blocks ", save_name, " ", lang, " ", tab, " ", which)
