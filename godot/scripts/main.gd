@@ -867,7 +867,7 @@ func _auto() -> void:
 		if blocks.size() < 3:
 			fail.call("the %s page is empty" % tab)
 			return
-		var text := JSON.stringify(blocks)
+		var text := JSON.stringify(blocks) + JSON.stringify(state.get("screens", {}))   # native screens' words too
 		if bad.search(text):
 			fail.call("the %s page shows %s" % [tab, bad.search(text).get_string()])
 			return
@@ -879,6 +879,9 @@ func _auto() -> void:
 			var shown := 0
 			for b in blocks:
 				if b.has("icon") and _pic(b.icon) != null or (b.has("r") and b.r.any(func(r): return r.has("ic") and _pic(r.ic) != null)):
+					shown += 1
+			for k in _page.screens._icon_ids(state.get("screens", {})):   # and the native screens' cards
+				if _pic({"k": k}) != null:
 					shown += 1
 			if shown == 0:
 				fail.call("the %s page shows no icons" % tab)

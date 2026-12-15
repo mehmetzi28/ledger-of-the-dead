@@ -232,3 +232,8 @@ Part B (the army) puts several screens on one page: `state.screens` holds each p
 Where a screen needs buttons the web page builds (a compact row's Front, Info, Name, Reserve and Release; a charm's
 Make), it lays that HTML out with the page reader and keeps only the buttons; an open minion card keeps the web card's
 working parts (charm picker, links, details, bars, buttons) under a header the screen draws.
+
+Part C makes two builders native wherever they are used: `itemCard` (every item card in the game) and the skill rows
+of `skillsHTML`. Each call registers its own screen (`it0`, `it1`... and `sk:<id>`), and the card's lines come from
+the web card laid out by the page reader, without the head the screen draws. The `--smoke` page checks read the
+native screens' data as well (their words for "undefined"/"NaN", their icons).
