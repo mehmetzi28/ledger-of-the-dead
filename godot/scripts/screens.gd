@@ -69,6 +69,8 @@ func build(n: Dictionary, width: float) -> Control:
 			return _picks(d, width)
 		"brews":
 			return _brews(d, width)
+		"pitc":
+			return _pitc(d, width)
 	return null
 
 
@@ -2322,7 +2324,7 @@ func _picks(d: Dictionary, width: float) -> Control:   # choice buttons as pictu
 	var f := HFlowContainer.new()
 	f.add_theme_constant_override("h_separation", 6)
 	f.add_theme_constant_override("v_separation", 6)
-	var faces := str(d.get("kind", "")) in ["rcmd", "rsq", "hunt"]
+	var faces := str(d.get("kind", "")) in ["rcmd", "rsq", "hunt", "pitf"]
 	for t in d.get("tiles", []):
 		var on := bool(t.get("on", true))
 		var sel := bool(t.get("sel", false))
@@ -2360,6 +2362,14 @@ func _picks(d: Dictionary, width: float) -> Control:   # choice buttons as pictu
 			rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			rl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			v.add_child(rl)
+		elif str(t.get("g", "")).begins_with("tac:"):   # a Pit order's sign
+			var tg := Control.new()
+			tg.custom_minimum_size = Vector2(28, 26)
+			tg.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			tg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var tk: String = {"focus": "spear", "guard": "guard", "mend": "mend", "fury": "frenzy"}.get(str(t.g).substr(4), "sgn")
+			tg.draw.connect(func(): _cb_glyph(tg, tk, Vector2(14, 13), 10.0, (Gothic.GOLD if sel else Gothic.BONE.darkened(0.1)) if on else Gothic.DIM.darkened(0.3)))
+			v.add_child(tg)
 		elif t.has("g"):   # a task's sign
 			var gl := Control.new()
 			gl.custom_minimum_size = Vector2(28, 26)
@@ -2452,3 +2462,119 @@ func _vessel(ci: CanvasItem, kind: String, c: Vector2, r: float, col: Color) -> 
 		ci.draw_rect(Rect2(c + Vector2(-0.2, -1.05) * r, Vector2(0.4, 0.55) * r), Gothic.DIM)
 		ci.draw_circle(c + Vector2(0, 0.25) * r, r * 0.7, Color("201a15"))
 		ci.draw_circle(c + Vector2(0, 0.33) * r, r * 0.56, col)
+
+
+# ------------------------------------------------------------------ The Bone Pit (R61 A)
+const PIT_COL := [Color("a8703c"), Color("8a8f96"), Color("c9ccd2"), Color("d8b24a"), Color("e8e0c8")]
+
+func _pitc(d: Dictionary, width: float) -> Control:   # Pit champions: the token shop's bodies, or the exhibition face to face
+	var cards: Array = d.get("cards", [])
+	if str(d.get("kind", "")) == "vs" and cards.size() == 2:
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 8)
+		var cw := (width - 80 - 16) / 2.0
+		h.add_child(_pit_card(cards[0], cw))
+		var mid := Control.new()
+		mid.custom_minimum_size = Vector2(80, 120)
+		mid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		var p := float(d.get("odds", 0.5))
+		mid.draw.connect(func():
+			var c := Vector2(40, mid.size.y * 0.42)
+			mid.draw_string(Gothic.heading_font(), c + Vector2(-40, 8), "VS", HORIZONTAL_ALIGNMENT_CENTER, 80, 26, Gothic.BLOOD.lightened(0.2))
+			var y := c.y + 26
+			var a := Color("c9a227")
+			var b := Color("7a2a24")
+			mid.draw_rect(Rect2(6, y, 68 * p, 8), a)
+			mid.draw_rect(Rect2(6 + 68 * p, y, 68 * (1.0 - p), 8), b)
+			mid.draw_rect(Rect2(6, y, 68, 8), Gothic.DIM, false, 1.0)
+			mid.draw_string(Gothic.body_font(), Vector2(2, y + 24), str(roundi(p * 100)) + "%", HORIZONTAL_ALIGNMENT_LEFT, 38, 13, a.lightened(0.2))
+			mid.draw_string(Gothic.body_font(), Vector2(40, y + 24), str(roundi((1.0 - p) * 100)) + "%", HORIZONTAL_ALIGNMENT_RIGHT, 38, 13, b.lightened(0.4)))
+		h.add_child(mid)
+		h.add_child(_pit_card(cards[1], cw))
+		return h
+	var cols := 2 if width >= 640 and cards.size() > 1 else 1
+	var g := GridContainer.new()
+	g.columns = cols
+	g.add_theme_constant_override("h_separation", 8)
+	g.add_theme_constant_override("v_separation", 8)
+	var w := (width - 8 * (cols - 1)) / cols
+	for c in cards:
+		g.add_child(_pit_card(c, w))
+	return g
+
+
+func _pit_card(c: Dictionary, w: float) -> Control:   # one champion: rank shield, name, level, the team's faces, its buttons
+	var ri := clampi(int(c.get("ri", 0)), 0, PIT_COL.size() - 1)
+	var col: Color = PIT_COL[ri]
+	var box := _card_box(col.darkened(0.45), 3)
+	box.custom_minimum_size.x = w
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	box.add_child(v)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 8)
+	var sh := Control.new()   # the ladder rung's shield, the champion's level on it
+	sh.custom_minimum_size = Vector2(34, 40)
+	sh.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	sh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var lv := str(int(c.get("lvl", 0)))
+	sh.draw.connect(func():
+		var o := Vector2(17, 20)
+		var pts := PackedVector2Array()
+		for q in [Vector2(0, -19), Vector2(15, -14), Vector2(13, 6), Vector2(0, 19), Vector2(-13, 6), Vector2(-15, -14)]:
+			pts.append(o + q)
+		sh.draw_colored_polygon(pts, col.darkened(0.55))
+		pts.append(pts[0])
+		sh.draw_polyline(pts, col, 2.0)
+		if ri == PIT_COL.size() - 1:   # the Bone King's crown
+			sh.draw_colored_polygon(PackedVector2Array([o + Vector2(-9, -12), o + Vector2(-5, -6), o + Vector2(0, -13), o + Vector2(5, -6), o + Vector2(9, -12), o + Vector2(8, -4), o + Vector2(-8, -4)]), col)
+		sh.draw_string(Gothic.heading_font(), o + Vector2(-17, 7), lv, HORIZONTAL_ALIGNMENT_CENTER, 34, 14, Gothic.BONE))
+	top.add_child(sh)
+	var nv := VBoxContainer.new()
+	nv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nv.add_theme_constant_override("separation", 0)
+	nv.add_child(_label(str(c.get("name", "")), Gothic.BONE, 16, Gothic.heading_font(), true))
+	nv.add_child(_label(str(c.get("rank", "")), col, 13, Gothic.body_font(), false))
+	top.add_child(nv)
+	v.add_child(top)
+	var team := HFlowContainer.new()
+	team.custom_minimum_size.x = w - 40
+	team.add_theme_constant_override("h_separation", 8)
+	for f in c.get("team", []):
+		var fv := VBoxContainer.new()
+		fv.add_theme_constant_override("separation", 1)
+		fv.custom_minimum_size.x = 96 if f.has("stat") else 72
+		var fr: Control = main._pic_frame(f.get("ic", {}), 44)
+		fr.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		fv.add_child(fr)
+		var kl := _label(str(f.get("kind", "")), Gothic.BONE.darkened(0.15), 11, Gothic.body_font(), true)
+		kl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		kl.custom_minimum_size.x = 72
+		fv.add_child(kl)
+		if str(f.get("stat", "")) != "":
+			var sl := _label(str(f.stat), Gothic.DIM, 11, Gothic.body_font(), true)
+			sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			sl.custom_minimum_size.x = 96
+			fv.add_child(sl)
+		if str(f.get("tr", "")) != "":
+			var tl := _label(str(f.tr), Gothic.BLOOD.lightened(0.35), 11, Gothic.body_font(), true)
+			tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			tl.custom_minimum_size.x = 72
+			fv.add_child(tl)
+		team.add_child(fv)
+	v.add_child(team)
+	var acts: Array = c.get("acts", [])
+	if not acts.is_empty():
+		var a := HFlowContainer.new()
+		a.custom_minimum_size.x = w - 40
+		a.alignment = FlowContainer.ALIGNMENT_END
+		a.add_theme_constant_override("h_separation", 6)
+		for b in acts:
+			var bt := _btn({"a": b.a, "k": b.get("k"), "label": b.get("label", ""), "on": b.get("on", true), "tip": b.get("tip", ""), "primary": b.a != "pscut"})
+			if str(b.a) == "pitex":   # a bet's long label wraps inside its card
+				bt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				bt.custom_minimum_size.x = w - 40
+			a.add_child(bt)
+		v.add_child(a)
+	return box
