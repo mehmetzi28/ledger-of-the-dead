@@ -16,6 +16,7 @@ extends Node
 ##   --hunt=N         press N random buttons that the client really drew (pages, native screens, the fight bar, the
 ##                    rail), checking each screen for broken words and anything drawn wider than its panel;
 ##                    --seed=S picks the presses, --shot=PATH saves a picture of the first wide page. Exit code 1 on broken words; widths are reported as HUNT WIDE lines
+##   --log=PATH       write every command sent to the rules, one JSON line each (feed it to dev/split.gd or dev/profile.py)
 ##   --pages          every page laid out from its HTML (no native screens: the market and the others drawn as pages)
 
 const Arena = preload("res://scripts/arena.gd")
@@ -343,9 +344,8 @@ func _pic_frame(ic: Dictionary, px: int) -> Control:
 	return frame
 
 
-func _clear_sheet() -> void:
-	for c in _sheet_box.get_children():
-		c.queue_free()
+func _clear_sheet(keep := false) -> void:
+	_clear(_sheet_box, keep)
 
 
 func _say(msg: String, c := BONE) -> void:
@@ -686,7 +686,7 @@ func _fit_actions() -> void:
 	arena.set_ui_bottom(h - 138.0)
 
 func _draw_town() -> void:
-	_clear_sheet()
+	_clear_sheet(true)
 	var bar := HFlowContainer.new()
 	bar.add_child(_button(T("Copy the save code"), func():
 		var r := Bridge.call_cmd({"cmd": "export"})
@@ -696,12 +696,12 @@ func _draw_town() -> void:
 	bar.add_child(_button("Türkçe" if state.get("lang", "en") != "tr" else "English", func(): _set_lang("en" if state.get("lang", "en") == "tr" else "tr")))
 	_sheet_box.add_child(bar)
 	_render_blocks(_sheet_box, state.get("page", []))
-	_clear(_rail_box)
+	_clear(_rail_box, true)
 	_render_blocks(_rail_box, state.get("rail", []))
 
 
 func _draw_screen() -> void:
-	_clear_sheet()
+	_clear_sheet(true)
 	_render_blocks(_sheet_box, state.get("page", []))
 
 
@@ -731,16 +731,70 @@ func _set_lang(v: String) -> void:
 	await _apply(Bridge.call_cmd({"cmd": "lang", "v": v}))
 
 
-func _clear(box: Node) -> void:
+## R65: a page's top-level blocks stay in place between presses; a block whose tree (and native screens, width and
+## language) did not change is left as it is, so only the blocks a press changed are built again.
+## keep = true: leave the blocks for _render_blocks to compare (any other child goes).
+func _clear(box: Node, keep := false) -> void:
 	for c in box.get_children():
-		c.queue_free()
+		if not (keep and c.has_meta("blk")):
+			box.remove_child(c)
+			c.queue_free()
+
+
+func _screen_keys(n, out: Array) -> void:   # the native screens a block shows, anywhere inside it
+	if n is Dictionary:
+		if n.get("t") == "screen":
+			out.append(str(n.get("k", "")))
+		for v in n.values():
+			if v is Array or v is Dictionary:
+				_screen_keys(v, out)
+	elif n is Array:
+		for v in n:
+			if v is Array or v is Dictionary:
+				_screen_keys(v, out)
 
 
 ## Draws a page the web game wrote, laid out from the bridge's tree (see page.gd). Any screen without its own Godot
 ## scene is still fully playable this way.
 func _render_blocks(box: VBoxContainer, nodes: Array) -> void:
 	var w := 260.0 if box == _rail_box else (-_sheet.offset_left - 12.0 - 56.0)
-	_page.render(box, nodes, w)
+	var have := {}   # block key -> the control showing it now
+	var lead := []   # children that are not blocks (the bar above the page) stay first
+	for c in box.get_children():
+		if c.has_meta("blk"):
+			var k0: int = c.get_meta("blk")
+			if have.has(k0):
+				box.remove_child(c)
+				c.queue_free()
+			else:
+				have[k0] = c
+		else:
+			lead.append(c)
+	var scr: Dictionary = state.get("screens", {}) if state.get("screens") is Dictionary else {}
+	var lang := str(state.get("lang", "en"))
+	var want := []
+	for n in nodes:
+		var keys := []
+		_screen_keys(n, keys)
+		var key := [n, w, lang, keys.map(func(k): return scr.get(k))].hash()
+		if have.has(key):
+			want.append(have[key])
+			have.erase(key)
+			continue
+		var before := box.get_child_count()
+		_page.render(box, [n], w)
+		if box.get_child_count() == before + 1:
+			var made := box.get_child(before)
+			made.set_meta("blk", key)
+			want.append(made)
+	for c in have.values():   # blocks the page no longer has
+		box.remove_child(c)
+		c.queue_free()
+	var i := 0
+	for c in lead + want:
+		if c.get_parent() == box and c.get_index() != i:
+			box.move_child(c, i)
+		i += 1
 
 
 # ======================================================================= the smoke test and screenshots
@@ -748,6 +802,8 @@ func _auto() -> void:
 	var fail := func(msg: String):
 		printerr("SMOKE FAIL: " + msg)
 		get_tree().quit(1)
+	if opts.has("log"):
+		Bridge.log_file = FileAccess.open(str(opts.log), FileAccess.WRITE)
 	if not Bridge.start():
 		fail.call(Bridge.last_error)
 		return
@@ -1036,7 +1092,12 @@ func _hunt(n: int, seed_: int) -> void:
 		if state.has("run") and state.get("mode") == "battle":
 			where += " r%d t%d foes %s" % [int(state.run.room), int(state.run.turn), ",".join(state.get("foes", []).map(func(f): return str(int(f.hp))))]
 		print("HUNT %d %s [%s]" % [i, where, label])
+		var tp := Time.get_ticks_usec()
+		Bridge.timing = {}
 		b.pressed.emit()
+		var t_all := (Time.get_ticks_usec() - tp) / 1000.0   # the press and drawing the answer, before any animation
+		if not Bridge.timing.is_empty():
+			print("HUNT MS %s rules %.0f text %.0f parse %.0f draw %.0f bytes %d" % [where.get_slice(" ", 0), Bridge.timing.rules, Bridge.timing.text, Bridge.timing.parse, t_all - Bridge.timing.rules - Bridge.timing.text - Bridge.timing.parse, Bridge.timing.bytes])
 		var wait := 0
 		while (busy or wait < 2) and wait < 2000:
 			await get_tree().process_frame

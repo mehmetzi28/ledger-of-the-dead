@@ -33,6 +33,19 @@ static func _base36(n: int) -> String:
 	return r
 
 # game-player.js titlesGot(): how many titles are earned
+static var render_memo := false   # R65: true while state() builds the answer (pages never change the game)
+
+static func memo_begin() -> void:
+	render_memo = true
+	L_GameFaithStory._xb_memo.clear()
+
+static func memo_end() -> void:
+	render_memo = false
+	L_GameFaithStory._xb_memo.clear()
+
+static var _tg_hash := 0
+static var _tg_n := 0.0
+
 static func titlesGot() -> Variant:
 	var S = L_GameData.S
 	if not J.t(S): return 0.0
@@ -42,8 +55,12 @@ static func titlesGot() -> Variant:
 	if not J.t(got): return 0.0
 	var n := 0
 	if got is Dictionary:
+		var hk: int = got.hash()   # R65: asked ~130 times a press; the count only changes with the titles held
+		if hk == _tg_hash: return _tg_n
 		for t in L_GamePlayer.TITLES:
 			if J.t(got.get(J.s(t["id"]) if t is Dictionary else J.g(t, "id"))): n += 1
+		_tg_hash = hk
+		_tg_n = float(n)
 	else:
 		for t in L_GamePlayer.TITLES:
 			if J.t(J.g(got, J.g(t, "id"))): n += 1

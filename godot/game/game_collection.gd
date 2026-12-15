@@ -360,7 +360,26 @@ static func collFix(g = null):
 static func cosLabel(kind = null, id = null):
 	return ((("the " + J.mc_replace(J.g(J.gi(J.gi(COS, kind), id), "name"), _RE2, "")) + " ") + J.s(J.gi(COS_ONE, kind)))
 
+static var _fam_ids := {}   # R65: a family -> its titles' ids, built once (famDone was asked ~600 times a press)
+static var _fam_n := -1
+
 static func famDone(f = null):
+	var S = L_GameData.S
+	if not ((S is Array or S is Dictionary or (S and S == S)) and J.t(J.g(S, "ti")) and J.t(J.g(J.g(S, "ti"), "got"))):
+		return false
+	if L_GamePlayer.TITLES.size() != _fam_n:
+		_fam_ids = {}
+		for t in L_GamePlayer.TITLES:
+			var k := J.s(famOf(t))
+			if not _fam_ids.has(k): _fam_ids[k] = []
+			_fam_ids[k].append(J.g(t, "id"))
+		_fam_n = L_GamePlayer.TITLES.size()
+	var got = J.g(J.g(S, "ti"), "got")
+	for id in _fam_ids.get(J.s(f), []):
+		if not J.t(J.gi(got, id)): return false
+	return true
+
+static func famDone__js(f = null):
 	var _f1 = func(t = null):
 		return J.eq(famOf(t), f)
 	var _f2 = func(t_1 = null):
