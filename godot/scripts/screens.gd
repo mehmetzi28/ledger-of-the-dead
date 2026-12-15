@@ -65,6 +65,8 @@ func build(n: Dictionary, width: float) -> Control:
 			return _purse(d, width)
 		"scar":
 			return _scar(d, width)
+		"picks":
+			return _picks(d, width)
 	return null
 
 
@@ -2310,3 +2312,56 @@ func _scar(d: Dictionary, width: float) -> Control:   # a scar: its marks, its n
 			a.add_child(_btn({"a": b.a, "k": b.get("k"), "label": b.get("label", ""), "on": b.get("on", true), "tip": b.get("tip", ""), "primary": false}))
 		v.add_child(a)
 	return box
+
+
+
+# ------------------------------------------------------------------ the War table's choices (R60 B)
+func _picks(d: Dictionary, width: float) -> Control:   # choice buttons as picture tiles; the chosen one is lit in gold
+	var f := HFlowContainer.new()
+	f.add_theme_constant_override("h_separation", 6)
+	f.add_theme_constant_override("v_separation", 6)
+	var faces := str(d.get("kind", "")) in ["rcmd", "rsq", "hunt"]
+	for t in d.get("tiles", []):
+		var on := bool(t.get("on", true))
+		var sel := bool(t.get("sel", false))
+		var b := Button.new()
+		b.focus_mode = Control.FOCUS_NONE
+		b.disabled = not on
+		b.tooltip_text = str(t.get("tip", "")) if str(t.get("tip", "")) != "" else str(t.get("label", ""))
+		b.custom_minimum_size = Vector2(96 if faces else 118, 92 if faces else 64)
+		var edge := Gothic.GOLD if sel else Color("3a342c")
+		for st in ["normal", "hover", "pressed", "disabled", "focus"]:
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(0.16, 0.12, 0.08, 0.95) if sel else (Color(0.13, 0.1, 0.08, 0.95) if st == "hover" else Color(0.07, 0.055, 0.045, 0.95))
+			sb.border_color = edge.lightened(0.3) if st == "hover" else edge
+			sb.set_border_width_all(2)
+			sb.set_corner_radius_all(4)
+			b.add_theme_stylebox_override(st, sb)
+		b.pressed.connect(func(): main._press(str(t.a), t.get("k")))
+		var v := VBoxContainer.new()
+		v.set_anchors_preset(Control.PRESET_FULL_RECT)
+		v.offset_left = 4
+		v.offset_right = -4
+		v.offset_top = 5
+		v.add_theme_constant_override("separation", 2)
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(v)
+		if t.get("ic") is Dictionary and not t.ic.is_empty():
+			var fr: Control = main._pic_frame(t.ic, 40)
+			fr.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			if not on:
+				fr.modulate = Color(0.5, 0.5, 0.5)
+			v.add_child(fr)
+		elif t.has("rank"):
+			var rl := _label(str(t.rank), _rank_col(int(t.get("ri", 0))), 20, Gothic.heading_font(), false)
+			rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			rl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			v.add_child(rl)
+		var lab := _label(str(t.get("label", "")), (Gothic.GOLD if sel else Gothic.BONE) if on else Gothic.DIM, 12, Gothic.body_font(), true)
+		lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lab.max_lines_visible = 2
+		v.add_child(lab)
+		f.add_child(b)
+	return f

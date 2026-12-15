@@ -124,7 +124,7 @@ static func data() -> Variant:   # {key: data} of the screens the page placed, o
 		elif k == "bstrip": o[k] = _lists.get(k)
 		elif k == "places" or k == "doors": o[k] = _lists.get(k)
 		elif k.begins_with("vcard:"): o[k] = vcard(k.substr(6))
-		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k == "runs" or k == "purse": o[k] = _lists.get(k)
+		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k == "runs" or k == "purse": o[k] = _lists.get(k)
 	return o
 
 static func _place(k: String) -> String:
@@ -930,4 +930,31 @@ static func scar_wrap(s, i, html) -> Variant:
 		"av": J.t(J.g(s, "av")), "rit": J.t(J.g(s, "rit")), "deep": J.t(J.g(s, "deep")), "boss": J.t(J.g(D_, "boss")),
 		"l": {"av": tx("Avenged"), "rit": tx("Mark of Survival"), "deep": tx("deepened"), "bane": tx("Bane"), "boon": tx("Boon")},
 		"acts": _btns(_tree(J.s(html)))}
+	return _place(key)
+
+# ------------------------------------------------------------------ the War table's choices (R60 B)
+# raidHTML's rows of choice buttons (commander, targets, hunts, squad) as picture tiles: a minion's face, a gate's rank
+# letter, a hunted kind's face; the button's own label, state and tip from the page.
+static func picks(kind: String, list, html) -> Variant:
+	if not native: return html
+	var bs := _btns(_tree(J.s(html)))
+	var L_: Array = J.to_array(list)
+	var tiles := []
+	for j in bs.size():
+		var b: Dictionary = bs[j]
+		var t := {"a": J.s(b.get("a")), "k": b.get("k"), "label": J.s(b.get("label")), "on": b.get("on", true), "tip": J.s(b.get("tip", "")), "sel": b.get("sel", false)}
+		var x = L_[j] if j < L_.size() else null
+		if x != null:
+			if kind == "rcmd" or kind == "rsq":
+				t["ic"] = _ic(L_UiIcons.ico(J.g(x, "kind") if J.t(J.g(x, "kind")) else J.g(x, "name"), J.g(x, "rankI"), x))
+			elif kind == "hunt":
+				t["ic"] = _ic(L_UiIcons.ico(J.g(x, "kind")))
+			elif J.eq(J.g(x, "k"), "gate"):
+				t["rank"] = J.s(J.gi(L_GameData.RANKS, J.g(x, "di"))); t["ri"] = int(J.n(J.g(x, "di")))
+			else:
+				t["g"] = J.s(J.g(x, "k"))
+		tiles.append(t)
+	if tiles.is_empty(): return html
+	var key := "pick:" + str(active.size())
+	_lists[key] = {"k": "picks", "kind": kind, "tiles": tiles}
 	return _place(key)
