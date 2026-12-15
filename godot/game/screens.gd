@@ -948,11 +948,19 @@ static func picks(kind: String, list, html) -> Variant:
 			if kind == "rcmd" or kind == "rsq":
 				t["ic"] = _ic(L_UiIcons.ico(J.g(x, "kind") if J.t(J.g(x, "kind")) else J.g(x, "name"), J.g(x, "rankI"), x))
 			elif kind == "hunt":
-				t["ic"] = _ic(L_UiIcons.ico(J.g(x, "kind")))
+				t["ic"] = _ic(L_UiIcons.ico(x if x is String else J.g(x, "kind")))
+			elif kind == "task":
+				var tk := J.s(J.gi(x, 0.0)).split("|")
+				if tk.size() > 1:
+					t["rank"] = J.s(J.gi(L_GameData.RANKS, float(tk[1]))); t["ri"] = int(tk[1])
+				else:
+					t["g"] = tk[0]
 			elif J.eq(J.g(x, "k"), "gate"):
 				t["rank"] = J.s(J.gi(L_GameData.RANKS, J.g(x, "di"))); t["ri"] = int(J.n(J.g(x, "di")))
 			else:
 				t["g"] = J.s(J.g(x, "k"))
+		elif kind == "task" and t.a == "apsel":
+			t["g"] = "study"
 		tiles.append(t)
 	if tiles.is_empty(): return html
 	var key := "pick:" + str(active.size())
