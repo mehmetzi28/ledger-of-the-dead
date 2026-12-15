@@ -79,6 +79,8 @@ func build(n: Dictionary, width: float) -> Control:
 			return _gdn(d, width)
 		"cons":
 			return _cons(d, width)
+		"hforge":
+			return _hforge(d, width)
 	return null
 
 
@@ -2332,7 +2334,7 @@ func _picks(d: Dictionary, width: float) -> Control:   # choice buttons as pictu
 	var f := HFlowContainer.new()
 	f.add_theme_constant_override("h_separation", 6)
 	f.add_theme_constant_override("v_separation", 6)
-	var faces := str(d.get("kind", "")) in ["rcmd", "rsq", "hunt", "pitf", "crpost", "crfree"]
+	var faces := str(d.get("kind", "")) in ["rcmd", "rsq", "hunt", "pitf", "crpost", "crfree", "hfb"]
 	for t in d.get("tiles", []):
 		var on := bool(t.get("on", true))
 		var sel := bool(t.get("sel", false))
@@ -2379,6 +2381,14 @@ func _picks(d: Dictionary, width: float) -> Control:   # choice buttons as pictu
 			var ck := str(t.g)
 			cg.draw.connect(func(): _crypt_glyph(cg, ck, Vector2(15, 14), 11.0, (Gothic.GOLD if sel else Gothic.BONE.darkened(0.1)) if on else Gothic.DIM.darkened(0.3)))
 			v.add_child(cg)
+		elif str(t.get("g", "")).begins_with("gear:") or str(t.get("g", "")).begins_with("st:"):   # a gear slot or a bonus line
+			var hg := Control.new()
+			hg.custom_minimum_size = Vector2(30, 28)
+			hg.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			hg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var hk := str(t.g)
+			hg.draw.connect(func(): _hf_glyph(hg, hk, Vector2(15, 14), 11.0, sel, on))
+			v.add_child(hg)
 		elif str(t.get("g", "")).begins_with("slot:"):   # an empty workbench slot's sign
 			var wg := Control.new()
 			wg.custom_minimum_size = Vector2(30, 28)
@@ -3104,3 +3114,96 @@ func _ws_glyph(ci: CanvasItem, s: String, c: Vector2, r: float, col: Color) -> v
 		ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.9, 0.6) * r, c + Vector2(-0.9, -0.5) * r, c + Vector2(-0.45, 0.0) * r, c + Vector2(0, -0.8) * r, c + Vector2(0.45, 0.0) * r, c + Vector2(0.9, -0.5) * r, c + Vector2(0.9, 0.6) * r]), col)
 	else:
 		ci.draw_circle(c, r * 0.4, col)
+
+
+# ------------------------------------------------------------------ The Heartforge (R63 A)
+const HF_EL := {"f": Color("e0703a"), "fr": Color("8cc4e8"), "r": Color("8fb04a"), "s": Color("a07ad0")}
+
+func _hf_glyph(ci: CanvasItem, g: String, c: Vector2, r: float, sel: bool, on: bool) -> void:   # gear slots and bonus lines
+	var col: Color = (Gothic.GOLD if sel else Gothic.BONE.darkened(0.1)) if on else Gothic.DIM.darkened(0.3)
+	var k := g.get_slice(":", 1)
+	if g.begins_with("gear:"):
+		_cb_glyph(ci, {"weapon": "strike", "armor": "guard", "relic": "ult"}.get(k, "sgn"), c, r, col)
+		return
+	for e in ["fr", "f", "r", "s"]:   # elemental damage and resistance lines take the element's colour
+		if k == e + "dmg" or k == e + "res":
+			var ec: Color = HF_EL[e] if on else col
+			_cb_glyph(ci, "blast" if k.ends_with("dmg") else "ward", c, r, ec.lerp(Gothic.GOLD, 0.3) if sel else ec)
+			return
+	var cb := {"atk": "strike", "strength": "strike", "crit": "lance", "siph": "siphon", "ward": "ward", "constitution": "guard", "intelligence": "curse", "mana": "chill"}
+	if cb.has(k):
+		_cb_glyph(ci, cb[k], c, r, col)
+		return
+	_rec_glyph(ci, {"hp": "survive", "will": "souls", "raise": "minion", "mpow": "minion"}.get(k, "dot"), c, r, col)
+
+
+func _hforge(d: Dictionary, width: float) -> Control:   # heart -> slot -> lines: what the forge will make, and the forge
+	var box := _card_box(Color("7a2a24"), 4)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 14)
+	box.add_child(h)
+	var hv := VBoxContainer.new()   # the heart's boss with a heart on its frame
+	hv.add_theme_constant_override("separation", 2)
+	var fr: Control = main._pic_frame(d.get("ic", {}), 64)
+	fr.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var ht := Control.new()
+	ht.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ht.position = Vector2(46, 46)
+	ht.draw.connect(func(): _ws_glyph(ht, "co", Vector2(8, 8), 8.0, Color("c0302a")))
+	fr.add_child(ht)
+	hv.add_child(fr)
+	var bl := _label(str(d.get("boss", "")), Gothic.BONE.darkened(0.1), 11, Gothic.body_font(), true)
+	bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bl.custom_minimum_size.x = 84
+	hv.add_child(bl)
+	h.add_child(hv)
+	var ar := Control.new()   # the arrow into the forge
+	ar.custom_minimum_size = Vector2(26, 64)
+	ar.draw.connect(func():
+		ar.draw_line(Vector2(2, 32), Vector2(22, 32), Gothic.GOLD.darkened(0.3), 2.0)
+		ar.draw_colored_polygon(PackedVector2Array([Vector2(16, 26), Vector2(24, 32), Vector2(16, 38)]), Gothic.GOLD.darkened(0.3)))
+	h.add_child(ar)
+	var sv := VBoxContainer.new()   # the slot
+	var sg := Control.new()
+	sg.custom_minimum_size = Vector2(64, 64)
+	var slot := str(d.get("slot", ""))
+	sg.draw.connect(func():
+		sg.draw_rect(Rect2(2, 2, 60, 60), Color(0.05, 0.04, 0.035))
+		sg.draw_rect(Rect2(2, 2, 60, 60), Gothic.GOLD.darkened(0.4), false, 1.5)
+		_hf_glyph(sg, "gear:" + slot, Vector2(32, 32), 20.0, true, true))
+	sv.add_child(sg)
+	var sl := _label(str(d.get("slotN", "")), Gothic.GOLD.darkened(0.15), 12, Gothic.body_font(), false)
+	sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sv.add_child(sl)
+	h.add_child(sv)
+	var lv := VBoxContainer.new()   # the lines: the picked ones, then empty sockets for the rest
+	lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lv.add_theme_constant_override("separation", 2)
+	var lines: Array = d.get("lines", [])
+	var want := int(d.get("want", lines.size()))
+	for i in maxi(want, lines.size()):
+		var r := HBoxContainer.new()
+		r.add_theme_constant_override("separation", 6)
+		var gl := Control.new()
+		gl.custom_minimum_size = Vector2(22, 20)
+		var has := i < lines.size()
+		var lk := str(lines[i].k) if has else ""
+		gl.draw.connect(func():
+			if has:
+				_hf_glyph(gl, "st:" + lk, Vector2(11, 10), 8.0, true, true)
+			else:
+				gl.draw_arc(Vector2(11, 10), 7, 0, TAU, 16, Gothic.DIM.darkened(0.3), 1.0))
+		r.add_child(gl)
+		r.add_child(_label(str(lines[i].t) if has else "—", Gothic.GOLD.lerp(Gothic.BONE, 0.4) if has else Gothic.DIM.darkened(0.2), 13, Gothic.body_font(), false))
+		lv.add_child(r)
+	if str(d.get("pw", "")) != "":
+		lv.add_child(_label("✦ " + str(d.pw), Color("a07ad0").lightened(0.2), 13, Gothic.body_font(), false))
+	h.add_child(lv)
+	var av := VBoxContainer.new()
+	av.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	for b in d.get("acts", []):
+		av.add_child(_btn({"a": b.a, "k": b.get("k"), "label": b.get("label", ""), "on": b.get("on", true), "tip": b.get("tip", ""), "primary": true}))
+	if bool(d.get("full", false)):
+		av.add_child(_label(str(d.get("l_full", "")), Gothic.BLOOD.lightened(0.2), 12, Gothic.body_font(), false))
+	h.add_child(av)
+	return box
