@@ -170,3 +170,31 @@ the source:
   it fast by rewriting the hottest systems into plain GDScript first. The rule for changes is now simple: change the
   GDScript, run the tests, measure with the bot.
 
+## Speed, part A (R54)
+
+A function profiler (`godot/dev/profile.py`: it copies `godot/`, wraps every static function of `game/*.gd` with a
+timer and runs `dev/split.gd` on `dev/scripts/compare-cmds.jsonl`, 63 commands from loading the day 101 save through
+town tabs, two fights, a Rift, Turkish and an export) found where a press goes. Part A rewrote the hottest parts into
+plain GDScript, each checked against what it replaced:
+
+- **Save.** `save()` wrote the whole state as JSON twice a press (once to see if anything changed, once with the new
+  time). It now writes it once and puts the time into the text. `J.json_stringify` without an indent goes through
+  Godot's own JSON writer (`J.json_text`: a tree in JavaScript's key order with numbers marked by their JavaScript
+  text); a text with a control character in it falls back to the old writer. `snapshot()` copies the state without
+  text (`J.json_clone`).
+- **A fight's blocks.** `inside.gd`'s `blocks` (the buttons and text of a non-town screen) is written by hand in
+  `page_reader.gd`, jumping over hidden and SVG parts in one step; `plain` (HTML to text) no longer runs the
+  translated regex chain.
+- **Rules.** Set bonuses (`setB`, `usetB`, `setCount`, `usetCount`) count from one look at what is worn instead of a
+  filter per set per slot (they ran some 30,000 times on the script); `dayHash` does its 32-bit arithmetic in Godot
+  ints.
+- **Pages.** `splitTop` (CSS values) is one pass over the text; the Turkish lookup (`trText1`) tries a `TR_RX` pattern
+  only on a text that has the pattern's fixed start and end.
+
+Checks: `viewcheck.gd` also compares the fight blocks on the script's 47 fight screens and the JSON writer on the
+save; the 2316 page and log texts of the saves and the script translate the same with and without the prefilter;
+785 of 785 tests pass; a 30-day full bot with saves on days 10, 20 and 30 gives the same output as before. On the
+script, the rules went from 6.6 s to 2.7 s and state plus pages from 9.8 s to 7.3 s (a fight press about 210 ms to
+95 ms); the bot run takes about a third less time. Next for speed: first-visit styles (`styleOf`), the page reader's
+own walk, minion cards and the codex.
+

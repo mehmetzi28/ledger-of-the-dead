@@ -65,7 +65,8 @@ the bot in `tests/balance_test.gd` with its save fixtures in `tests/fixtures/sav
 plays about 35 times slower than Node did: a 2-bot, 30-day market run takes about 2.5 minutes.
 
 Speed tools in `dev/`: `boot.gd` (loading the rules), `pagebench.gd` (drawing pages), `split.gd` (rules apart from
-pages, for JSON commands on stdin).
+pages, for JSON commands on stdin; `dev/scripts/compare-cmds.jsonl` is a 63-command script for it) and `profile.py`
+(a per-function profile of the game scripts on that script: `python3 godot/dev/profile.py`).
 
 ## What works and what does not yet
 
@@ -136,8 +137,9 @@ the styles in `page_css.gd` shows up on every page.
 
 ## Notes for the next steps
 
-- **Speed (R54).** A press takes about 100 to 600 ms in the translated rules and pages. R54 rewrites the hottest systems
-  into plain typed GDScript first, each step checked by the tests and the bot.
+- **Speed (R54).** Part A (save, fight blocks, set bonuses, Turkish lookup) brought a fight press from about 210 to
+  95 ms; a first visit to a town tab still takes 100 to 400 ms. `python3 dev/profile.py` shows where the time goes;
+  each rewrite is checked by viewcheck, the tests and the bot.
 - **Art.** The bodies are built from primitives in `model.gd`, one function per plan. Hand-made models could replace one
   plan at a time; the joints (hips, torso, head, arms, legs) are what the animations need.
 - **Screens.** A screen the client does not draw natively is laid out from its page; native screens replace them one by one.

@@ -33,10 +33,16 @@ static func plain(h) -> String:   # inside.js's plain(); pure, so kept
 	var k: String = J.s(h) if _t(h) else ""
 	var v = _plain.get(k)
 	if v == null:
-		v = J.s(L_Inside.plain__js(k))
+		v = _plain_of(k)
 		if _plain.size() > 20000: _plain.clear()
 		_plain[k] = v
 	return v
+
+static func _plain_of(k: String) -> String:   # plain__js written out: no kbd, tags to spaces, entities, one space
+	if k.contains("<"):
+		if k.contains("<kbd>"): k = _re("<kbd>[\\s\\S]*?<\\/kbd>").sub(k, "", true)
+		k = _re("<[^>]*>").sub(k, " ", true)
+	return J.mc_trim(_ws1(decode(k)))
 
 static func tx(s) -> String:   # inside.js's tx()
 	var p := plain(s)
@@ -566,3 +572,171 @@ static func _tidy(b: Dictionary) -> void:
 			var c = k["kids"][0]
 			if _t(k.get("grow")) and c.get("t") == "box": c["grow"] = 1.0
 			kids[i] = c
+
+# ------------------------------------------------------------------ a fight's blocks (inside.js's blocks, R54)
+# The plain reading of a non-town screen: paragraphs, headings, buttons, selects, inputs and bars, in the order the
+# HTML gives them. inside.gd's blocks routes here; the translation stays as blocks__js and dev/viewcheck.gd compares.
+static var _attr_rx := {}
+static func attr(at: String, n: String) -> Variant:   # inside.js's attr(): the first ` n="..."`, made plain; null if none
+	var r: RegEx = _attr_rx.get(n)
+	if r == null:
+		r = _re("\\s" + n + "=\"([^\"]*)\"")
+		_attr_rx[n] = r
+	if not at.contains(n + "=\""): return null   # most tags have few attributes: skip the regex when it cannot match
+	var m := r.search(at)
+	return plain(m.get_string(1)) if m != null else null
+
+static func _or(v, d):   # v || d
+	return v if _t(v) else d
+
+static func _bflush(B: Dictionary) -> void:
+	var t: String = J.mc_trim(_ws1(B.para))
+	B.para = ""
+	if t == "": return
+	var h = null
+	for x in B.stack:
+		if _t(x.get("head")):
+			h = x
+			break
+	var b := {"t": "h", "text": t, "lv": h["head"]} if h != null else {"t": "p", "text": t}
+	if _t(B.pic) and h == null:
+		b["icon"] = B.pic
+		B.pic = null
+	B.out.append(b)
+
+static var _skip_rx := {}
+static func _skip_end(src: String, tag: String, from: int) -> int:   # the end of the close that matches an open <tag>
+	var r: RegEx = _skip_rx.get(tag)
+	if r == null:
+		r = _re("<!--[\\s\\S]*?-->|<(\\/?)" + tag + "(?![a-zA-Z0-9])([^>]*)>")
+		_skip_rx[tag] = r
+	var depth := 1
+	while true:
+		var m := r.search(src, from)
+		if m == null: return -1
+		from = m.get_end()
+		if m.get_start(2) < 0: continue   # a comment
+		if m.get_string(1) != "":
+			depth -= 1
+			if depth == 0: return from
+		elif not (J.t(J.gi(L_Inside.VOID, tag)) or _re("\\/\\s*$").search(m.get_string(2)) != null):
+			depth += 1
+	return -1
+
+static var _blk_rx: RegEx = null
+static func blocks(html = null) -> Array:
+	var src: String = mark_icons(J.s(html if J.t(html) else ""))
+	var B := {"out": [], "stack": [], "para": "", "pic": null}
+	var stack: Array = B.stack
+	var skip := 0
+	var ctl = null
+	var VOID = L_Inside.VOID
+	var SKIP = L_Inside.SKIP
+	var BLOCK = L_Inside.BLOCK
+	var ACTIONS = L_UiInput.ACTIONS
+	if _blk_rx == null: _blk_rx = _re("<!--[\\s\\S]*?-->|<(\\/?)([a-zA-Z0-9]+)([^>]*)>|([^<]+)")
+	var end_ws := _re("\\s$")
+	var pos := 0
+	while true:
+		var m := _blk_rx.search(src, pos)
+		if m == null: break
+		pos = m.get_end()
+		if m.get_start(4) >= 0:   # text
+			if skip: continue
+			var s: String = tx(m.get_string(4))
+			if s == "": continue
+			if ctl != null:
+				ctl["text"] = J.s(ctl["text"]) + " " + s
+			else:
+				var p: String = B.para
+				B.para = p + (" " if p != "" and end_ws.search(p) == null else "") + s
+			continue
+		if m.get_start(2) < 0 or m.get_string(2) == "": continue
+		var close := m.get_string(1) != ""
+		var tag := m.get_string(2).to_lower()
+		var at := m.get_string(3) if m.get_start(3) >= 0 else ""
+		if not close:
+			if tag == "lotdicon":
+				if not skip:
+					var ic := {"k": attr(at, "k"), "tier": attr(at, "tier"), "rank": attr(at, "rank")}
+					if ctl != null and ctl["t"] == "btn":
+						ctl["icon"] = _or(ctl.get("icon"), ic)
+					else:
+						if J.mc_trim(B.para) != "": _bflush(B)
+						B.pic = ic
+				continue
+			if (tag == "input" or tag == "textarea") and not skip and ctl == null:
+				var id = attr(at, "id")
+				var ty = _or(attr(at, "type"), "text")
+				if _t(id) and _re("file|hidden|checkbox|radio").search(ty) == null and _re("\\sreadonly").search(at) == null:
+					_bflush(B)
+					B.out.append({"t": "input", "id": id, "value": _or(attr(at, "value"), ""), "ph": tx(_or(_or(attr(at, "placeholder"), attr(at, "aria-label")), "")), "max": J.n(_or(attr(at, "maxlength"), 0.0))})
+			if VOID.has(tag) or (at.contains("/") and _re("\\/\\s*$").search(at) != null):
+				if tag == "br" and ctl == null: B.para = B.para + " "
+				continue
+			var hidden: bool = at.contains("aria-hidden=\"true\"") or (at.contains("class=\"") and _re("class=\"[^\"]*\\b(sr-only|vh)\\b").search(at) != null)
+			var sk = J.gi(SKIP, tag)
+			var fr := {"tag": tag, "skip": sk if J.t(sk) else hidden}
+			if J.t(fr["skip"]):
+				skip += 1
+				if skip == 1:   # nothing inside a hidden or skipped element is read: jump to its end, as its close would
+					var e := _skip_end(src, tag, pos)
+					if e >= 0:
+						pos = e
+						skip = 0
+						if J.t(J.gi(BLOCK, tag)): _bflush(B)
+						continue
+			if not skip:
+				var cls: String = _or(attr(at, "class"), "")
+				var head := 0.0
+				if tag.length() == 2 and tag[0] == "h" and "12345".contains(tag[1]): head = J.n(tag[1])
+				elif cls != "" and _re("\\b(win-h|group-h|rub|sect-h|card-h)\\b").search(cls) != null: head = 3.0
+				if J.t(J.gi(BLOCK, tag)) or head: _bflush(B)
+				if head: fr["head"] = head
+				var a = attr(at, "data-a")
+				if ctl == null and _t(a) and J.t(J.gi(ACTIONS, a)) and (tag == "button" or at.contains("role=\"button\"")):
+					_bflush(B)
+					var tab := at.contains("role=\"tab\"")
+					var sel: bool = _re("aria-(pressed|selected)=\"true\"").search(at) != null or (_re("\\bprimary\\b").search(cls) != null and tab)
+					ctl = {"t": "btn", "a": a, "k": attr(at, "data-k"), "text": "", "on": _re("\\sdisabled(\\s|=|$)").search(at) == null, "tip": tx(_or(attr(at, "title"), "")), "sel": sel, "tab": tab}
+					fr["ctl"] = true
+				elif ctl == null and tag == "select" and _t(a) and J.t(J.gi(ACTIONS, a)):
+					_bflush(B)
+					ctl = {"t": "sel", "a": a, "opts": [], "text": "", "label": tx(_or(attr(at, "aria-label"), ""))}
+					fr["ctl"] = true
+				elif ctl != null and ctl["t"] == "sel" and tag == "option":
+					ctl["opts"].append({"v": attr(at, "value"), "text": "", "on": _re("\\sselected").search(at) != null})
+				if tag == "i" and _re("\\bfill\\b").search(cls) != null and ctl == null:
+					var wm := _re("width:\\s*([\\d.]+)%").search(at)
+					if wm != null:
+						_bflush(B)
+						var km := _re("\\bfill\\s+(\\w+)").search(cls)
+						B.out.append({"t": "bar", "v": J.n(wm.get_string(1)), "k": km.get_string(1) if km != null else ""})
+			stack.append(fr)
+		else:
+			var i := stack.size() - 1
+			while i >= 0 and stack[i]["tag"] != tag: i -= 1
+			if i < 0: continue
+			while stack.size() > i:
+				var f1: Dictionary = stack.pop_back()
+				if J.t(f1["skip"]): skip -= 1
+				if f1.get("ctl") and ctl != null:
+					if ctl["t"] == "btn":
+						var lab = _or(_or(J.mc_trim(_ws1(ctl["text"])), ctl["tip"]), "" if (_t(ctl.get("icon")) or _t(B.pic)) else ctl["a"])
+						ctl["label"] = lab
+						ctl.erase("text")
+						if not _t(ctl.get("icon")) and _t(B.pic):
+							ctl["icon"] = B.pic
+							B.pic = null
+						if _t(ctl.get("label")) or _t(ctl.get("icon")): B.out.append(ctl)
+					else:
+						ctl.erase("text")
+						B.out.append(ctl)
+					ctl = null
+				elif not skip and (J.t(J.gi(BLOCK, f1["tag"])) or _t(f1.get("head"))):
+					_bflush(B)
+			if ctl != null and ctl["t"] == "sel" and tag == "option" and ctl["opts"].size() > 0:
+				ctl["opts"].back()["text"] = J.mc_trim(_ws1(ctl["text"]))
+				ctl["text"] = ""
+	_bflush(B)
+	return B.out

@@ -878,7 +878,7 @@ static func snapshot():
 	if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"):
 		return L_GameData.S
 		pass
-	var c = J.call_static("JSON", "parse", [J.call_static("JSON", "stringify", [L_GameData.S])])
+	var c = J.json_clone(L_GameData.S)   # JSON.parse(JSON.stringify(S)), without the text (R54)
 	if (J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))) and not J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "siege"))):
 		L_GameGateRules.recordRun(c, (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), L_GameGateRules.runResult((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))))
 		pass
@@ -907,69 +907,42 @@ static func snapshot():
 	J.mc_forEach((c.get("army") if c is Dictionary else J.g(c, "army")), _f3)
 	return c
 
+# save(): the save, written to the (in-memory) localStorage and measured. Rewritten as plain GDScript in R54 (the hottest
+# part of a press): one snapshot and one JSON text per save. The text is made with savedAt 0, so an unchanged game is
+# seen without writing; a changed one gets the time put into that same text instead of a second snapshot.
 static func save__f():
-	if J.t((TAB.get("blocked") if TAB is Dictionary else J.g(TAB, "blocked"))):
+	if J.t(TAB.get("blocked")):
 		return null
-		pass
-	var _xs1 = J.exc_save()
-	var t = (L_GameData.S.get("savedAt") if L_GameData.S is Dictionary else J.g(L_GameData.S, "savedAt"))
-	pass
-	if J.exc == null:
-		if L_GameData.S is Dictionary: L_GameData.S["savedAt"] = 0.0
-		else: J.sk(L_GameData.S, "savedAt", 0.0)
-		pass
-		if J.exc == null:
-			var j = J.call_static("JSON", "stringify", [snapshot()])
-			pass
-			if J.exc == null:
-				if (J.eq(j, (TAB.get("last") if TAB is Dictionary else J.g(TAB, "last"))) and J.eq(J.call_static("localStorage", "getItem", [L_GameData.SAVE_KEY]), (TAB.get("out") if TAB is Dictionary else J.g(TAB, "out")))):
-					if L_GameData.S is Dictionary: L_GameData.S["savedAt"] = t
-					else: J.sk(L_GameData.S, "savedAt", t)
-					return null
-					pass
-				pass
-				if J.exc == null:
-					if L_GameData.S is Dictionary: L_GameData.S["savedAt"] = J.call_static("Date", "now", [])
-					else: J.sk(L_GameData.S, "savedAt", J.call_static("Date", "now", []))
-					pass
-					if J.exc == null:
-						var out = J.call_static("JSON", "stringify", [snapshot()])
-						pass
-						if J.exc == null:
-							if TAB is Dictionary: TAB["size"] = (float(out.size()) if out is Array else J.length_(out))
-							else: J.sk(TAB, "size", (float(out.size()) if out is Array else J.length_(out)))
-							pass
-							if J.exc == null:
-								var _xs2 = J.exc_save()
-								J.call_static("localStorage", "setItem", [L_GameData.SAVE_KEY, out])
-								pass
-								if J.exc == null:
-									if TAB is Dictionary: TAB["full"] = false
-									else: J.sk(TAB, "full", false)
-									pass
-								if J.exc != null:
-									var e = J.exc_take()
-									if TAB is Dictionary: TAB["full"] = true
-									else: J.sk(TAB, "full", true)
-									return null
-									pass
-								J.exc_restore(_xs2)
-								pass
-								if J.exc == null:
-									if TAB is Dictionary: TAB["last"] = j
-									else: J.sk(TAB, "last", j)
-									pass
-									if J.exc == null:
-										if TAB is Dictionary: TAB["out"] = out
-										else: J.sk(TAB, "out", out)
-										pass
-										if J.exc == null:
-											dayBackup(out)
-											pass
+	var S_: Dictionary = L_GameData.S
+	var t = S_.get("savedAt")
+	S_["savedAt"] = 0.0
+	var j: String = J.json_stringify(snapshot())
+	if j == TAB.get("last") and J.eq(J.call_static("localStorage", "getItem", [L_GameData.SAVE_KEY]), TAB.get("out")):
+		S_["savedAt"] = t
+		return null
+	var now = J.call_static("Date", "now", [])
+	S_["savedAt"] = now
+	var out: String
+	var at := j.find("\"savedAt\":0")
+	var tail := at + 11
+	if at >= 0 and j.find("\"savedAt\":", at + 1) < 0 and tail < j.length() and (j[tail] == "," or j[tail] == "}"):
+		out = j.substr(0, at) + "\"savedAt\":" + J.num_s(J.n(now)) + j.substr(tail)
+	else:
+		out = J.json_stringify(snapshot())
+	TAB["size"] = float(out.length())
+	var xs = J.exc_save()
+	J.call_static("localStorage", "setItem", [L_GameData.SAVE_KEY, out])
 	if J.exc != null:
-		var e_1 = J.exc_take()
-		pass
-	J.exc_restore(_xs1)
+		J.exc_take()
+		J.exc_restore(xs)
+		TAB["full"] = true
+		L_GamePlaylog.plogTick()
+		return null
+	J.exc_restore(xs)
+	TAB["full"] = false
+	TAB["last"] = j
+	TAB["out"] = out
+	dayBackup(out)
 	L_GamePlaylog.plogTick()
 
 static func bakKey(i = null):

@@ -2245,61 +2245,64 @@ static func doorBoss(di = null):
 	var A_ = J.gi(BOSS_ABIL, mv)
 	return {"name": (A_.get("name") if A_ is Dictionary else J.g(A_, "name")), "tip": (J.g(chargeInfo({"charging": true, "hp": 1.0, "move": mv}), "hint") if J.t((A_.get("warn") if A_ is Dictionary else J.g(A_, "warn"))) else J.gi(DOOR_TIP, mv))}
 
-static func setCount(si = null):
-	var _f1 = func(sl = null):
-		var it = J.gi((L_GameData.S.get("equip") if L_GameData.S is Dictionary else J.g(L_GameData.S, "equip")), sl)
-		var d = (J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id"))) if (it is Array or it is Dictionary or (it and it == it)) else it)
-		var _t2 = ((not J.t((d.get("rival") if d is Dictionary else J.g(d, "rival")))) if J.t(((not J.t((d.get("tower") if d is Dictionary else J.g(d, "tower")))) if (d is Array or d is Dictionary or (d and d == d)) else d)) else ((not J.t((d.get("tower") if d is Dictionary else J.g(d, "tower")))) if (d is Array or d is Dictionary or (d and d == d)) else d))
-		return (J.eq((d.get("set") if d is Dictionary else J.g(d, "set")), si) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
-	return (J.length_(J.mc_filter(L_GameData.GEAR_SLOTS, _f1)) if ((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.t((L_GameData.S.get("equip") if L_GameData.S is Dictionary else J.g(L_GameData.S, "equip")))) else 0.0)
+# Set counting, written out (R54): the gear sets and the unique sets are counted from one look at what is worn,
+# instead of a filter per set per slot (these ran some 30,000 times a press). The same counts as inside.js's.
+static func _worn() -> Variant:   # the ids of the worn items, or null when there is no equipment
+	var S_ = L_GameData.S
+	if not J.t(S_): return null
+	var eq = J.g(S_, "equip")
+	if not J.t(eq): return null
+	var ids := []
+	for sl in L_GameData.GEAR_SLOTS:
+		var it = J.gi(eq, sl)
+		ids.append(J.g(it, "id") if J.t(it) else null)
+	return ids
 
-static func setB(k = null):
-	var n = 0.0
-	var i = 0.0
-	var _first1 = true
-	while true:
-		if not _first1:
-			i = J.n(i) + 1.0
-			pass
-		_first1 = false
-		if not (J.lt(i, (float(SET_BONUS.size()) if SET_BONUS is Array else J.length_(SET_BONUS)))):
-			break
-		var c = setCount(i)
-		if J.ge(c, 2.0):
-			n = J.add(n, (J.gi(J.gi(J.gi(SET_BONUS, i), 2.0), k) if J.t(J.gi(J.gi(J.gi(SET_BONUS, i), 2.0), k)) else 0.0))
-			pass
-		if J.ge(c, 3.0):
-			n = J.add(n, (J.gi(J.gi(J.gi(SET_BONUS, i), 3.0), k) if J.t(J.gi(J.gi(J.gi(SET_BONUS, i), 3.0), k)) else 0.0))
-			pass
-		pass
-	return n
+static func _set_n(worn: Array, si) -> float:
+	var c := 0.0
+	for id in worn:
+		if id == null: continue
+		var d = J.gi(L_GameData.ITEM, id)
+		if J.t(d) and not J.t(J.g(d, "tower")) and not J.t(J.g(d, "rival")) and J.eq(J.g(d, "set"), si): c += 1.0
+	return c
+
+static func _uset_n(worn: Array, i) -> float:
+	var c := 0.0
+	for id in J.g(J.gi(USET, i), "ids"):
+		if worn.has(id): c += 1.0
+	return c
+
+static func setCount(si = null):
+	var worn = _worn()
+	return 0.0 if worn == null else _set_n(worn, si)
 
 static func usetCount(i = null):
-	var _f1 = func(id = null):
-		var _f2 = func(sl = null):
-			return (J.eq(J.g(J.gi((L_GameData.S.get("equip") if L_GameData.S is Dictionary else J.g(L_GameData.S, "equip")), sl), "id"), id) if J.t(J.gi((L_GameData.S.get("equip") if L_GameData.S is Dictionary else J.g(L_GameData.S, "equip")), sl)) else J.gi((L_GameData.S.get("equip") if L_GameData.S is Dictionary else J.g(L_GameData.S, "equip")), sl))
-		return J.mc_some(L_GameData.GEAR_SLOTS, _f2)
-	return (J.length_(J.mc_filter(J.g(J.gi(USET, i), "ids"), _f1)) if ((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.t((L_GameData.S.get("equip") if L_GameData.S is Dictionary else J.g(L_GameData.S, "equip")))) else 0.0)
+	var worn = _worn()
+	return 0.0 if worn == null else _uset_n(worn, i)
+
+static func _bonus(n, tab, c: float, k) -> Variant:   # n + the 2-piece bonus, + the 3-piece one, in that order
+	if c >= 2.0:
+		var v = J.gi(J.gi(tab, 2.0), k)
+		n = J.add(n, v if J.t(v) else 0.0)
+	if c >= 3.0:
+		var v = J.gi(J.gi(tab, 3.0), k)
+		n = J.add(n, v if J.t(v) else 0.0)
+	return n
+
+static func setB(k = null):
+	var worn = _worn()
+	var n = 0.0
+	for i in SET_BONUS.size():
+		var c := 0.0 if worn == null else _set_n(worn, float(i))
+		if c >= 2.0: n = _bonus(n, SET_BONUS[i], c, k)
+	return n
 
 static func usetB(k = null):
+	var worn = _worn()
 	var n = 0.0
-	var i = 0.0
-	var _first1 = true
-	while true:
-		if not _first1:
-			i = J.n(i) + 1.0
-			pass
-		_first1 = false
-		if not (J.lt(i, (float(USET.size()) if USET is Array else J.length_(USET)))):
-			break
-		var c = usetCount(i)
-		if J.ge(c, 2.0):
-			n = J.add(n, (J.gi(J.gi(J.g(J.gi(USET, i), "b"), 2.0), k) if J.t(J.gi(J.gi(J.g(J.gi(USET, i), "b"), 2.0), k)) else 0.0))
-			pass
-		if J.ge(c, 3.0):
-			n = J.add(n, (J.gi(J.gi(J.g(J.gi(USET, i), "b"), 3.0), k) if J.t(J.gi(J.gi(J.g(J.gi(USET, i), "b"), 3.0), k)) else 0.0))
-			pass
-		pass
+	for i in USET.size():
+		var c := 0.0 if worn == null else _uset_n(worn, float(i))
+		if c >= 2.0: n = _bonus(n, J.g(USET[i], "b"), c, k)
 	return n
 
 static var _RE0 = J.re("^the ", "")
