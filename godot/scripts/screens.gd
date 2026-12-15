@@ -2346,7 +2346,7 @@ func _picks(d: Dictionary, width: float) -> Control:   # choice buttons as pictu
 		b.focus_mode = Control.FOCUS_NONE
 		b.disabled = not on
 		b.tooltip_text = str(t.get("tip", "")) if str(t.get("tip", "")) != "" else str(t.get("label", ""))
-		var tall := str(d.get("kind", "")) in ["crtrap", "crtype", "wsslot"]
+		var tall := str(d.get("kind", "")) in ["crtrap", "crtype", "wsslot", "pitrr"]
 		b.custom_minimum_size = Vector2(96 if faces else 118, (108 if t.has("sub") else 92) if faces else (84 if tall else 64))
 		var edge := Gothic.GOLD if sel else Color("3a342c")
 		for st in ["normal", "hover", "pressed", "disabled", "focus"]:
