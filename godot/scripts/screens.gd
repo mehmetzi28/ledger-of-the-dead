@@ -95,6 +95,10 @@ func build(n: Dictionary, width: float) -> Control:
 			return _dawn(d, width)
 		"prep":
 			return _prep(d, width)
+		"command":
+			return _command(d, width)
+		"loadouts":
+			return _loadouts(d, width)
 		"trial":
 			return _trial(d, width)
 		"tower":
@@ -3434,7 +3438,7 @@ func _homes(d: Dictionary, width: float) -> Control:   # the home tabs as emblem
 		b.pressed.connect(func(): main._press(a, k))
 		var g := Control.new()
 		g.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var lab := _label(str(t.get("label", "")) if not keyb else "?", col, 13 if top else 14, Gothic.heading_font() if top else Gothic.body_font(), false)
+		var lab := _label(str(t.get("label", "")) if not keyb else "?", col, (13 if width >= 760 else 11) if top else 14, Gothic.heading_font() if top else Gothic.body_font(), false)
 		lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var box: BoxContainer
 		if top:
@@ -3932,3 +3936,169 @@ func _prep(d: Dictionary, width: float) -> Control:   # a kind's name, then its 
 		f.add_child(b)
 	row.add_child(f)
 	return row
+
+
+# ------------------------------------------------------------------ The army's Command window (R70)
+const CMD_SIGN := {"power": ["cb", "strike"], "dmg": ["cb", "blast"], "hp": ["own", "heart"], "res": ["rec", "minion"]}
+const CMD_COL := {"power": Color("c9a24a"), "dmg": Color("d0604a"), "hp": Color("c8382e"), "res": Color("948a78")}
+const ROLE_SIGN := {"vanguard": "cmd_vanguard", "striker": "cmd_striker", "mender": "cmd_mender", "reaper": "cmd_reaper", "hexer": "curse"}
+
+
+func _sign_disc(g: Control, sg: Array, c: Vector2, r: float, col: Color) -> void:   # a sign on a dark disc with a rim
+	g.draw_circle(c, r, Color("0b0908"))
+	g.draw_arc(c, r, 0, TAU, 32, col.darkened(0.3), 1.5, true)
+	if sg[1] == "heart":
+		var p := c + Vector2(0, r * 0.08)
+		g.draw_circle(p + Vector2(-r * 0.24, -r * 0.16), r * 0.3, col)
+		g.draw_circle(p + Vector2(r * 0.24, -r * 0.16), r * 0.3, col)
+		g.draw_colored_polygon(PackedVector2Array([p + Vector2(-r * 0.53, -r * 0.08), p + Vector2(r * 0.53, -r * 0.08), p + Vector2(0, r * 0.55)]), col)
+	else:
+		_sub_glyph(g, sg, c, r * 0.62, col)
+
+
+func _command(d: Dictionary, width: float) -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	var sts: Array = d.get("stats", [])
+	var gs := _grid(4 if width >= 640 else 2)
+	for st in sts:
+		var k := str(st.get("g", ""))
+		var col: Color = CMD_COL.get(k, Gothic.BONE)
+		var card := _card_box(col, 3)
+		card.tooltip_text = str(st.get("tip", ""))
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		var g := Control.new()
+		g.custom_minimum_size = Vector2(34, 34)
+		g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var sg: Array = CMD_SIGN.get(k, ["own", "gate"])
+		g.draw.connect(func(): _sign_disc(g, sg, Vector2(17, 17), 16.0, col))
+		row.add_child(g)
+		var col2 := VBoxContainer.new()
+		col2.add_theme_constant_override("separation", 0)
+		col2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col2.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var val := _label(num(st.get("v", 0)), col.lightened(0.2), 20, Gothic.heading_font(), false)
+		val.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col2.add_child(val)
+		var lab := _label(str(st.get("l", "")), Gothic.DIM, 12, Gothic.body_font(), true)
+		lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col2.add_child(lab)
+		if st.has("max") and float(st.max) > 0:
+			col2.add_child(_bar(clampf(float(st.v) / float(st.max), 0, 1), col, 4))
+		row.add_child(col2)
+		card.add_child(row)
+		gs.add_child(card)
+	v.add_child(gs)
+	var rs := HFlowContainer.new()
+	rs.add_theme_constant_override("h_separation", 6)
+	rs.add_theme_constant_override("v_separation", 6)
+	for r in d.get("roles", []):
+		var id := str(r.get("id", ""))
+		var on := bool(r.get("on", false))
+		var col: Color = ROLE_COL.get(id, Gothic.BONE)
+		var b := Button.new()
+		b.focus_mode = Control.FOCUS_NONE
+		b.tooltip_text = str(r.get("tip", ""))
+		b.custom_minimum_size = Vector2(132, 52)
+		for stn in ["normal", "hover", "pressed", "focus"]:
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(0.16, 0.12, 0.08, 0.95) if on else (Color(0.13, 0.1, 0.08, 0.95) if stn == "hover" else Color(0.07, 0.055, 0.045, 0.95))
+			sb.border_color = Gothic.GOLD if on else (col.darkened(0.2) if stn == "hover" else col.darkened(0.55))
+			sb.set_border_width_all(2 if on else 1)
+			sb.border_width_bottom = 3
+			sb.set_corner_radius_all(4)
+			b.add_theme_stylebox_override(stn, sb)
+		var k := id
+		b.pressed.connect(func(): main._press("afr", k))
+		var cnt := int(r.get("n", 0))
+		var frac := float(cnt) / maxf(1.0, float(r.get("all", 1)))
+		var lab := str(r.get("label", ""))
+		var dc := Control.new()
+		dc.set_anchors_preset(Control.PRESET_FULL_RECT)
+		dc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var gk: String = ROLE_SIGN.get(id, "sgn")
+		dc.draw.connect(func():
+			var c := Vector2(22, 24)
+			dc.draw_circle(c, 15, Color("0b0908"))
+			dc.draw_arc(c, 15, 0, TAU, 32, col, 1.5, true)
+			_cb_glyph(dc, gk, c, 9.0, col if cnt > 0 else Gothic.DIM.darkened(0.3))
+			var hf := Gothic.heading_font()
+			var bf := Gothic.body_font()
+			dc.draw_string(bf, Vector2(44, 22), lab, HORIZONTAL_ALIGNMENT_LEFT, dc.size.x - 76, 14, Gothic.GOLD if on else Gothic.BONE)
+			var ns := str(cnt)
+			var nw := hf.get_string_size(ns, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+			dc.draw_string(hf, Vector2(dc.size.x - 10 - nw, 26), ns, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, col.lightened(0.15))
+			var br := Rect2(44, 33, dc.size.x - 54, 5)
+			dc.draw_rect(br, Color("0b0908"))
+			dc.draw_rect(Rect2(br.position, Vector2(br.size.x * frac, br.size.y)), col.darkened(0.1)))
+		b.add_child(dc)
+		rs.add_child(b)
+	v.add_child(rs)
+	return v
+
+
+# ------------------------------------------------------------------ Loadouts (R70)
+func _loadouts(d: Dictionary, width: float) -> Control:   # a card a loadout: a banner, its gear slots as pips, the army as skulls
+	var los: Array = d.get("los", [])
+	var gs := _grid(mini(3, los.size()) if width >= 640 else 1)
+	for lo in los:
+		var empty := bool(lo.get("empty", true))
+		var card := _card_box(Gothic.GOLD if not empty else Color("4a3d2c"), 3)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 6)
+		var head := HBoxContainer.new()
+		head.add_theme_constant_override("separation", 8)
+		var g := Control.new()
+		g.custom_minimum_size = Vector2(26, 32)
+		var bc := Gothic.GOLD if not empty else Gothic.DIM.darkened(0.2)
+		g.draw.connect(func():   # a hanging banner
+			g.draw_line(Vector2(3, 2), Vector2(23, 2), bc.darkened(0.3), 2.0)
+			g.draw_colored_polygon(PackedVector2Array([Vector2(5, 3), Vector2(21, 3), Vector2(21, 29), Vector2(13, 23), Vector2(5, 29)]), Gothic.CRIMSON if not empty else Color("2a2420"))
+			g.draw_circle(Vector2(13, 12), 3.5, bc))
+		head.add_child(g)
+		var nm := _label(str(lo.get("name", "")), Gothic.BONE if not empty else Gothic.DIM, 16, Gothic.heading_font(), false)
+		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		nm.clip_text = true
+		head.add_child(nm)
+		v.add_child(head)
+		if empty:
+			v.add_child(_label(str(lo.get("el", "Empty")), Gothic.DIM, 13, Gothic.body_font(), false))
+		else:
+			var worn := int(lo.get("worn", 0))
+			var slots := int(lo.get("slots", 0))
+			var army := int(lo.get("army", 0))
+			var pips := Control.new()
+			pips.custom_minimum_size = Vector2(0, 18)
+			pips.tooltip_text = "%d %s · %d %s" % [worn, str(lo.get("wl", "worn")), army, str(lo.get("al", "in the army"))]
+			pips.draw.connect(func():
+				var x := 4.0
+				for i in slots:   # gear: little shields, filled when worn
+					var c := Vector2(x + 5, 9)
+					var pts := PackedVector2Array([c + Vector2(-5, -6), c + Vector2(5, -6), c + Vector2(5, 0), c + Vector2(0, 6), c + Vector2(-5, 0)])
+					if i < worn:
+						pips.draw_colored_polygon(pts, Gothic.GOLD.darkened(0.1))
+					else:
+						pts.append(pts[0])
+						pips.draw_polyline(pts, Gothic.DIM.darkened(0.3), 1.0)
+					x += 13
+				x += 8
+				var bf := Gothic.body_font()
+				pips.draw_circle(Vector2(x + 6, 8), 5, Gothic.BONE.darkened(0.15))
+				pips.draw_circle(Vector2(x + 4, 8), 1.3, Color("0b0908"))
+				pips.draw_circle(Vector2(x + 8, 8), 1.3, Color("0b0908"))
+				pips.draw_string(bf, Vector2(x + 15, 13), "×" + str(army), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Gothic.BONE))
+			v.add_child(pips)
+		var acts := HFlowContainer.new()
+		acts.add_theme_constant_override("h_separation", 4)
+		for b in lo.get("acts", []):
+			var bt := _btn(b)
+			bt.add_theme_font_size_override("font_size", 14)
+			acts.add_child(bt)
+		v.add_child(acts)
+		card.add_child(v)
+		gs.add_child(card)
+	return gs

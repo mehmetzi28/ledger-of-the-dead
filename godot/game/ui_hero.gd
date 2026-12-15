@@ -68,6 +68,19 @@ static func loadoutHTML():
 		var _f2 = func(sl = null):
 			return (J.gi((s.get("gear") if s is Dictionary else J.g(s, "gear")), sl) if J.t((s.get("gear") if s is Dictionary else J.g(s, "gear"))) else (s.get("gear") if s is Dictionary else J.g(s, "gear")))
 		return ((((((((((((((((((("<div class=\"lo-slot" + ("" if (s is Array or s is Dictionary or (s and s == s)) else " empty")) + "\">") + ((((((((("<div class=\"rn-row\"><input id=\"lrn\" class=\"rn-in\" maxlength=\"" + J.s(L_GamePhasesTown.NICK_MAX)) + "\" value=\"") + J.s(L_GamePhasesTown.cleanNick((L_GamePhasesTown.loadoutName(i) if ((L_UiIcons.ui.get("lrn") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "lrn")) == null) else (L_UiIcons.ui.get("lrn") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "lrn")))))) + "\" aria-label=\"New name for ") + J.s(L_GamePhasesTown.loadoutName(i))) + "\"><button class=\"btn small primary\" data-a=\"loren\" data-k=\"") + J.s(i)) + "\">Save</button><button class=\"btn small\" data-a=\"lorenx\">Cancel</button></div>") if J.eq((L_UiIcons.ui.get("lren") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "lren")), i) else (("<b class=\"lo-n\">" + J.s(L_GamePhasesTown.loadoutName(i))) + "</b>"))) + "<span class=\"u-sub\">") + ((((J.s(J.length_(J.mc_filter(L_GameData.GEAR_SLOTS, _f2))) + " worn &middot; ") + J.s(J.length_((s.get("army") if s is Dictionary else J.g(s, "army"))))) + " in the army") if (s is Array or s is Dictionary or (s and s == s)) else "Empty")) + "</span>") + "<div class=\"lo-btns\"><button class=\"btn small primary\" data-a=\"louse\" data-k=\"") + J.s(i)) + "\"") + ("" if (s is Array or s is Dictionary or (s and s == s)) else " disabled")) + ">Use</button><button class=\"btn small") + (" warn" if (conf is Array or conf is Dictionary or (conf and conf == conf)) else "")) + "\" data-a=\"losave\" data-k=\"") + J.s(i)) + "\">") + ("Confirm" if (conf is Array or conf is Dictionary or (conf and conf == conf)) else "Save here")) + "</button>") + ("" if J.eq((L_UiIcons.ui.get("lren") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "lren")), i) else (("<button class=\"linkbtn\" data-a=\"loreno\" data-k=\"" + J.s(i)) + "\">Rename</button>"))) + "</div></div>")
+	if L_Screens.native and not J.t(L_UiIcons.ui.get("lren") != null if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "lren") != null):   # R70: loadouts as cards
+		var los := []
+		for i_1 in int(J.n(L_GamePhasesTown.LOADOUT_N)):
+			var L_1 = (J.gi(LS, i_1) if J.t(J.gi(LS, i_1)) else {})
+			var s_1 = J.g(L_1, "s")
+			var worn := 0
+			if J.t(s_1) and J.t(J.g(s_1, "gear")):
+				for sl in J.to_array(L_GameData.GEAR_SLOTS):
+					if J.t(J.gi(J.g(s_1, "gear"), sl)): worn += 1
+			los.append({"name": J.s(L_GamePhasesTown.loadoutName(i_1)), "empty": not J.t(s_1), "worn": worn, "slots": J.length_(L_GameData.GEAR_SLOTS),
+				"army": int(J.n(J.length_(J.g(s_1, "army")))) if J.t(s_1) else 0, "acts": L_Screens._btns(L_Screens._tree(J.s(_f1.call(null, float(i_1))))),
+				"wl": L_Screens.tx("worn"), "al": L_Screens.tx("in the army"), "el": L_Screens.tx("Empty")})
+		return "<section class=\"win lo-w\" aria-labelledby=\"h-lo\"><h2 class=\"win-h\" id=\"h-lo\">Loadouts</h2>" + L_Screens.loadouts_place(los) + "</section>"
 	return (("<section class=\"win lo-w\" aria-labelledby=\"h-lo\"><h2 class=\"win-h\" id=\"h-lo\">Loadouts</h2><div class=\"lo-strip\">" + J.mc_join(J.call_static("Array", "from", [{"length": L_GamePhasesTown.LOADOUT_N}, _f1]), "")) + "</div></section>")
 
 static func sortedBag():
