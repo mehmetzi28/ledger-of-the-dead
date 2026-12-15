@@ -269,6 +269,12 @@ static func phylHTML():
 	var b = L_GamePhyl.corrBand()
 	var town = J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")
 	var h = ((((((("<div class=\"ph-row\" title=\"Corruption: what the Ledger has made of you. Dark power raises it; restraint lowers it.\">" + J.s(inkStain(c))) + "<span><b>Corruption ") + J.s(c)) + "</b> &middot; ") + J.s((b.get("name") if b is Dictionary else J.g(b, "name")))) + ((((" &middot; <span class=\"ph-v\">" + J.s(J.g(J.gi(L_GamePhyl.VESSELS, J.g((P_.get("phyl") if P_ is Dictionary else J.g(P_, "phyl")), "v")), "name"))) + (" (cracked until dawn)" if J.t(J.g((P_.get("phyl") if P_ is Dictionary else J.g(P_, "phyl")), "cr")) else "")) + "</span>") if J.t(L_GamePhyl.phylOn()) else "")) + "</span></div>")
+	if L_Screens.native:   # R68: corruption as a meter over its bands
+		var bands := []
+		for x in J.to_array(L_GamePhyl.CORR_BANDS): bands.append({"min": J.n(J.g(x, "min")), "name": L_Screens.tx(J.g(x, "name"))})
+		h = L_Screens.corr_place({"c": J.n(c), "band": L_Screens.tx(J.g(b, "name")), "bands": bands, "head": L_Screens.tx("Corruption"),
+			"vessel": (L_Screens.tx(J.g(J.gi(L_GamePhyl.VESSELS, J.g(J.g(P_, "phyl"), "v")), "name")) + (L_Screens.tx(" (cracked until dawn)") if J.t(J.g(J.g(P_, "phyl"), "cr")) else "")) if J.t(L_GamePhyl.phylOn()) else "",
+			"tip": L_Screens.tx("Corruption: what the Ledger has made of you. Dark power raises it; restraint lowers it.")})
 	var fx = []
 	if J.ge(c, L_GamePhyl.CORR_SEEN):
 		J.mc_push(fx, "sieges bring one more foe each wave; the villages cool a step a day")

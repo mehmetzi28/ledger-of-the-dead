@@ -83,6 +83,12 @@ func build(n: Dictionary, width: float) -> Control:
 			return _hforge(d, width)
 		"homes":
 			return _homes(d, width)
+		"goals":
+			return _goals(d, width)
+		"status":
+			return _status(d, width)
+		"corr":
+			return _corr(d, width)
 		"trial":
 			return _trial(d, width)
 		"tower":
@@ -3543,3 +3549,193 @@ func _home_glyph(ci: CanvasItem, k: String, c: Vector2, r: float, col: Color) ->
 		ci.draw_line(c + Vector2(-0.35, -0.9) * r, c + Vector2(-0.35, 0.8) * r, dk, 1.0)
 		ci.draw_line(c + Vector2(0.35, -0.7) * r, c + Vector2(0.35, 1.0) * r, dk, 1.0)
 		ci.draw_polyline(PackedVector2Array([c + Vector2(-0.8, 0.6) * r, c + Vector2(-0.1, 0.1) * r, c + Vector2(0.3, 0.3) * r, c + Vector2(0.8, -0.5) * r]), Color("8e1f1a"), 1.5, true)
+
+
+# ------------------------------------------------------------------ What next (R68)
+func _goal_card(t: String, sub: String, k: String, width: float, next := false) -> Button:   # a whole card is the button
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	b.tooltip_text = sub
+	var edge := Gothic.GOLD if next else Color("4a3d2c")
+	for st in ["normal", "hover", "pressed", "focus"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = (Color(0.2, 0.09, 0.06, 0.95) if next else Color(0.08, 0.065, 0.05, 0.95)).lightened(0.06 if st == "hover" else 0.0)
+		sb.border_color = edge.lightened(0.25) if st == "hover" else edge
+		sb.set_border_width_all(1)
+		sb.border_width_left = 4
+		sb.set_corner_radius_all(3)
+		b.add_theme_stylebox_override(st, sb)
+	var a := "goal"
+	b.pressed.connect(func(): main._press(a, k))
+	var dest := k.get_slice("|", 0)
+	var sg: Array = SUB_SIGN.get(dest, ["own", "gate"])
+	var g := Control.new()
+	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	g.position = Vector2(10, 10)
+	g.size = Vector2(26, 26)
+	var gc := Gothic.GOLD if next else Gothic.BONE.darkened(0.15)
+	if next:
+		g.draw.connect(func():   # a target: rings round a point
+			g.draw_arc(Vector2(13, 13), 11, 0, TAU, 32, gc, 2.0, true)
+			g.draw_arc(Vector2(13, 13), 6, 0, TAU, 24, gc, 1.5, true)
+			g.draw_circle(Vector2(13, 13), 2.5, Gothic.BLOOD.lightened(0.2)))
+	else:
+		g.draw.connect(func(): _sub_glyph(g, sg, Vector2(13, 13), 10.0, gc))
+	b.add_child(g)
+	var tw := width - 56.0
+	var y := 6.0
+	var px := 14
+	var f := Gothic.body_font()
+	if next:
+		var h := _label(sub, Gothic.GOLD, 12, Gothic.heading_font(), false)
+		h.position = Vector2(44, 5)
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(h)
+		y = 22.0
+	var lab := _label(t, Gothic.BONE if next else Gothic.BONE.darkened(0.05), px, f, true)
+	lab.position = Vector2(44, y)
+	lab.size = Vector2(tw, 0)
+	lab.custom_minimum_size = Vector2(tw, 0)
+	lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(lab)
+	var th := f.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, tw, px).y if f else 20.0
+	b.custom_minimum_size = Vector2(0, maxf(46.0, y + th + 8.0))
+	return b
+
+
+func _goals(d: Dictionary, width: float) -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 5)
+	var w := maxf(180.0, width)
+	if d.get("next") is Dictionary:
+		var n: Dictionary = d.next
+		v.add_child(_goal_card(str(n.t), str(n.get("h", "Next objective")), str(n.k), w, true))
+	for x in d.get("goals", []):
+		v.add_child(_goal_card(str(x.t), str(x.b), str(x.k), w))
+	return v
+
+
+# ------------------------------------------------------------------ Status (R68)
+const STAT_SIGN := {"strength": ["cb", "strike"], "constitution": ["own", "heart"], "intelligence": ["cb", "curse"], "will": ["cb", "frenzy"]}
+const STAT_COL := {"strength": Color("d0604a"), "constitution": Color("c8382e"), "intelligence": Color("5fa8f0"), "will": Color("b684ec")}
+
+
+func _status(d: Dictionary, width: float) -> Control:   # a rank seal, who you are; the four stats as signed rows with their +
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 10)
+	var ri := int(d.get("ri", 0))
+	var seal := Control.new()
+	seal.custom_minimum_size = Vector2(54, 60)
+	seal.tooltip_text = str(d.get("rank", ""))
+	var rk := str(d.get("rank", ""))
+	var rc := _rank_col(ri)
+	seal.draw.connect(func():   # a shield with the rank letter
+		var c := Vector2(27, 28)
+		var pts := PackedVector2Array([c + Vector2(-23, -24), c + Vector2(23, -24), c + Vector2(23, 4), c + Vector2(0, 30), c + Vector2(-23, 4)])
+		seal.draw_colored_polygon(pts, Color("120e0b"))
+		pts.append(pts[0])
+		seal.draw_polyline(pts, rc, 2.5, true)
+		var f := Gothic.heading_font()
+		var tw := f.get_string_size(rk, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
+		seal.draw_string(f, c + Vector2(-tw / 2.0, 9), rk, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, rc))
+	head.add_child(seal)
+	var who := VBoxContainer.new()
+	who.add_theme_constant_override("separation", 0)
+	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	who.add_child(_label(str(d.get("who", "")), Gothic.BONE, 18, Gothic.heading_font(), false))
+	if str(d.get("faith", "")) != "":
+		var fl := _label(str(d.faith), GOD_COL.get(str(d.get("faith_id", "")), Gothic.DIM), 13, Gothic.body_font(), true)
+		who.add_child(fl)
+	if str(d.get("title", "")) != "":
+		who.add_child(_label(str(d.title), Gothic.GOLD, 13, Gothic.body_font(), true))
+	if d.get("insc", []).size():
+		who.add_child(_label(" · ".join(d.insc), Gothic.DIM, 12, Gothic.body_font(), true))
+	head.add_child(who)
+	v.add_child(head)
+	for r in d.get("stats", []):
+		v.add_child(_stat_row(r))
+	return v
+
+
+func _stat_row(r: Dictionary) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	row.tooltip_text = str(r.get("desc", "")) + ("\n" + str(r.next) if str(r.get("next", "")) != "" else "")
+	row.mouse_filter = Control.MOUSE_FILTER_PASS
+	var id := str(r.get("id", ""))
+	var col: Color = STAT_COL.get(id, Gothic.BONE)
+	var g := Control.new()
+	g.custom_minimum_size = Vector2(26, 26)
+	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sg: Array = STAT_SIGN.get(id, ["own", "gate"])
+	g.draw.connect(func():
+		g.draw_circle(Vector2(13, 13), 12, Color("120e0b"))
+		g.draw_arc(Vector2(13, 13), 12, 0, TAU, 24, col.darkened(0.3), 1.5, true)
+		if sg[1] == "heart":
+			var c := Vector2(13, 14)
+			g.draw_circle(c + Vector2(-3, -2), 4, col)
+			g.draw_circle(c + Vector2(3, -2), 4, col)
+			g.draw_colored_polygon(PackedVector2Array([c + Vector2(-7, -1), c + Vector2(7, -1), c + Vector2(0, 7)]), col)
+		else:
+			_sub_glyph(g, sg, Vector2(13, 13), 7.5, col))
+	row.add_child(g)
+	var nm := _label(str(r.get("name", "")), Gothic.BONE, 15, Gothic.body_font(), false)
+	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(nm)
+	var val := _label(num(r.get("val", 0)), col.lightened(0.25), 17, Gothic.heading_font(), false)
+	val.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(val)
+	if J_n(r.get("gb", 0)) > 0:
+		var gb := _label("+" + num(r.gb), Gothic.DIM, 12, Gothic.body_font(), false)
+		gb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(gb)
+	if bool(r.get("can", false)):
+		var b := Button.new()
+		b.text = "+"
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(28, 26)
+		b.tooltip_text = str(r.get("next", ""))
+		var k := id
+		b.pressed.connect(func(): main._press("alloc", k))
+		row.add_child(b)
+	return row
+
+
+func J_n(x) -> float:
+	return float(x) if (x is float or x is int) else 0.0
+
+
+func _corr(d: Dictionary, width: float) -> Control:   # corruption: an ink drop, the number and band, a meter marked at each band
+	var c := Control.new()
+	var w := maxf(180.0, width)
+	var vess := str(d.get("vessel", ""))
+	c.custom_minimum_size = Vector2(0, 62 if vess != "" else 46)
+	c.tooltip_text = str(d.get("tip", ""))
+	c.mouse_filter = Control.MOUSE_FILTER_PASS
+	var val := float(d.get("c", 0))
+	var bands: Array = d.get("bands", [])
+	var ink := Color("7a3ab0")
+	c.draw.connect(func():
+		var dp := Vector2(13, 16)   # the drop
+		c.draw_circle(dp + Vector2(0, 3), 8, ink)
+		c.draw_colored_polygon(PackedVector2Array([dp + Vector2(-7, 0), dp + Vector2(0, -12), dp + Vector2(7, 0)]), ink)
+		c.draw_circle(dp + Vector2(-2.5, 2), 2, ink.lightened(0.4))
+		var hf := Gothic.heading_font()
+		var bf := Gothic.body_font()
+		var t := str(d.get("head", "Corruption")) + " " + str(int(val))
+		c.draw_string(hf, Vector2(32, 15), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Gothic.BONE)
+		var tw := hf.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+		c.draw_string(bf, Vector2(32 + tw + 8, 15), str(d.get("band", "")), HORIZONTAL_ALIGNMENT_LEFT, w - tw - 40, 13, ink.lightened(0.45))
+		var r := Rect2(32, 23, w - 40, 9)
+		c.draw_rect(r.grow(1), Color("0b0908"))
+		c.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(val / 100.0, 0, 1), r.size.y)), ink)
+		for bd in bands:
+			var bx: float = r.position.x + r.size.x * clampf(float(bd.min) / 100.0, 0, 1)
+			if bd.min > 0:
+				c.draw_line(Vector2(bx, r.position.y - 3), Vector2(bx, r.end.y + 3), Gothic.GOLD.darkened(0.2) if val >= bd.min else Gothic.DIM.darkened(0.3), 1.5)
+		if vess != "":
+			c.draw_string(bf, Vector2(32, 52), vess, HORIZONTAL_ALIGNMENT_LEFT, w - 40, 13, Gothic.GOLD))
+	return c

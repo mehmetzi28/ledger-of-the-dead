@@ -2220,10 +2220,10 @@ static func state():
 		L_Screens.reset()
 		if o is Dictionary: o["page"] = page()
 		else: J.sk(o, "page", page())
-		var scr = L_Screens.data()   # R55: a native screen the page placed
-		if scr != null: o["screens"] = scr
 		if o is Dictionary: o["rail"] = rail()
 		else: J.sk(o, "rail", rail())
+		var scr = L_Screens.data()   # R55: a native screen the page (or, R68, the rail) placed
+		if scr != null: o["screens"] = scr
 		pass
 	if o is Dictionary: o["world"] = world()
 	else: J.sk(o, "world", world())
