@@ -376,6 +376,12 @@ static func prepHTML():
 			pass
 		var _f8 = func(id_2 = null):
 			return (((((((((((("<button class=\"btn small" + (" primary" if J.eq(J.gi(p, kind), id_2) else "")) + "\" data-a=\"prep\" data-k=\"") + J.s(kind)) + "|") + J.s(id_2)) + "\" aria-pressed=\"") + J.s(J.eq(J.gi(p, kind), id_2))) + "\">") + J.s(J.g(J.gi(L_GameBrew.BREWS, id_2), "name"))) + " &times;") + J.s(L_GameBrew.stashN(id_2))) + "</button>")
+		if L_Screens.native:   # R69: the kind's brews as vessels to arm
+			var ts := []
+			for id_3 in J.to_array(ids):
+				ts.append({"k": J.s(kind) + "|" + J.s(id_3), "name": L_Screens.tx(J.g(J.gi(L_GameBrew.BREWS, id_3), "name")), "n": int(J.n(L_GameBrew.stashN(id_3))),
+					"sel": J.eq(J.gi(p, kind), id_3), "tip": L_Screens.tx(J.g(J.gi(L_GameBrew.BREWS, id_3), "desc")) if J.t(J.g(J.gi(L_GameBrew.BREWS, id_3), "desc")) else ""})
+			return L_Screens.prep_place(J.s(kind), L_Screens.tx(J.gi(L_GameBrew.BREW_KIND_NAME, kind)), ts)
 		return (((("<div class=\"chips\"><span class=\"u-sub\">" + J.s(J.gi(L_GameBrew.BREW_KIND_NAME, kind))) + ":</span>") + J.mc_join(J.mc_map(ids, _f8), "")) + "</div>")
 	var rows = J.mc_join(J.mc_map(L_GameBrew.PREP_KINDS, _f2), "")
 	var burn = ((((("<div class=\"chips\"><button class=\"btn small\" data-a=\"burn\" data-k=\"ch_quiet\"" + ("" if (J.t(J.fcall(L_GamePhasesTown.siegeOpen, [])) and J.t(J.g(L_GamePhasesTown.sg(), "next"))) else " disabled")) + ">Burn a Quiet Grave &times;") + J.s(L_GameBrew.stashN("ch_quiet"))) + "</button></div>") if J.t(L_GameBrew.stashN("ch_quiet")) else "")

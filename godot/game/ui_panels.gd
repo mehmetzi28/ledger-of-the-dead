@@ -369,6 +369,10 @@ static func notesHTML():
 		return ""
 		pass
 	var all = ((L_UiIcons.ui.get("notesAll") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "notesAll")) if J.t((L_UiIcons.ui.get("notesAll") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "notesAll"))) else J.le((float(ns.size()) if ns is Array else J.length_(ns)), NOTE_N))
+	if L_Screens.native:   # R69: the notices as signed cards; their words (and links) laid out from the page
+		var shown = (ns if (all is Array or all is Dictionary or (all and all == all)) else J.mc_slice(ns, 0.0, NOTE_N))
+		var acts := ((((("<button class=\"linkbtn\" data-a=\"notesall\" aria-expanded=\"" + J.s(all)) + "\">") + ("Show fewer" if (all is Array or all is Dictionary or (all and all == all)) else (("Show all (" + J.s((float(ns.size()) if ns is Array else J.length_(ns)))) + ")"))) + "</button>") if J.gt((float(ns.size()) if ns is Array else J.length_(ns)), NOTE_N) else "") + "<button class=\"linkbtn\" data-a=\"dismiss\">Dismiss</button>"
+		return L_Screens.notes_place(shown, acts)
 	var _f4 = func(n_2 = null):
 		return (((("<div class=\"note " + J.s((n_2.get("c") if n_2 is Dictionary else J.g(n_2, "c")))) + "\"><span>") + J.s((n_2.get("m") if n_2 is Dictionary else J.g(n_2, "m")))) + "</span></div>")
 	return (((("<div class=\"notes\">" + J.mc_join(J.mc_map((ns if (all is Array or all is Dictionary or (all and all == all)) else J.mc_slice(ns, 0.0, NOTE_N)), _f4), "")) + "<div class=\"note-acts\">") + ((((("<button class=\"linkbtn\" data-a=\"notesall\" aria-expanded=\"" + J.s(all)) + "\">") + ("Show fewer" if (all is Array or all is Dictionary or (all and all == all)) else (("Show all (" + J.s((float(ns.size()) if ns is Array else J.length_(ns)))) + ")"))) + "</button>") if J.gt((float(ns.size()) if ns is Array else J.length_(ns)), NOTE_N) else "")) + "<button class=\"linkbtn\" data-a=\"dismiss\">Dismiss</button></div></div>")
