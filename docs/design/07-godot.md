@@ -211,3 +211,17 @@ bonuses counted in one pass over what is worn, `scarSide`, and `masteryRungs` ke
 saves and a 2-bot 30-day market run give the same output as before R54; the full bot game took 118 s before R54 and
 55 s after part C.
 
+
+## Native screens (phase 8, R55-)
+
+The Godot pages so far were the web game's HTML read and laid out by `page.gd`. A native screen skips the HTML: the
+page builder puts a `<lotdscreen k="...">` placeholder where the screen goes, the page reader turns it into a
+`{"t":"screen"}` node, the state a press sends carries `screen` (the screen's data from `L_Screens.data()`), and
+`godot/scripts/screens.gd` draws it with Godot controls: item cards with a framed 64 px icon, the name in its tier
+colour, tags, the stat line (still read from the rules' HTML by the page reader), and a footer button with a drawn
+coin and the price; round count badges on supplies; section tabs; two columns when the panel is at least 640 px wide.
+Buttons send the same action and key as the HTML ones, so the rules do not change.
+
+`native` (a bridge command) turns native screens on; the game sends it at start unless run with `--pages`. The dev
+runners (tests, bots, viewcheck) leave it off, so the 160 page trees, the tests and the bots compare the HTML as
+before. R55 part A is the Bone Market's buy and sell views; CI smoke-tests selling every trophy and buying on them.

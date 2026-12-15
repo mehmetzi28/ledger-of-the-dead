@@ -83,6 +83,7 @@ and one fits what the game needs most at the time. A phase is done when its roun
 | **5. New systems** | R19-R30 | the valley becomes a place with villages, seasons and a crypt to defend; the hero can be corrupted and scarred; minions can be designed, bred, trained in a pit and succeeded by apprentices; a research tree ties it all |
 | **6. Connect and polish** | R32-R46 | no new systems (Mehmet, 2026-12-03): one dawn and one board, currencies that travel, the newest systems wired to each other, one story per minion, the rival's leftover hooks, the seasons, gods, the hero's marks, the deep places and the dead woven through every system, the cut features finished, the late kit brought earlier and New Game+ measured, top fights with rules, an interface organized into five homes, then a second balance pass with a human playtest |
 | **7. The Godot game** | R47-R54 | Godot is the game (2026-12-14, see [07-godot.md](07-godot.md)): the rules, data, pages, Turkish, tests and bots rewritten in GDScript, each stage checked against the JavaScript rules, then the JavaScript removed |
+| **8. Native screens** | R55- | the busiest pages drawn by Godot itself from the rules' data (cards, icons, coins, counts) instead of from the web game's HTML, one home at a time |
 
 ## Dependencies
 
@@ -634,6 +635,19 @@ fast, moved inside the engine, and cleaned by hand. No new features and no balan
 
 Afterwards (optional, as before): the army hall scene, fights that read at a glance, a Godot-first interface pass, a
 macOS build (all local).
+
+## P8: native screens
+
+Started 2026-12-15 (the recommended option after phase 7; Mehmet earlier asked for a "more visual, less text"
+interface). A screen's rules side (`godot/game/screens.gd`) hands the client a plain dictionary (titles, buttons with
+their action and key, item cards, prices, counts), and `godot/scripts/screens.gd` draws it with Godot controls. The
+page builder keeps its HTML for everything not yet native, the dev runners and `--pages` (which turns native screens
+off). No rule changes: the buttons press the same actions. See 07-godot.md "Native screens".
+
+| Round | What | Done when |
+|---|---|---|
+| R55 | **The Bone Market** (part A): buying (supplies with count badges, the merchant's wares as item cards, grave salts) and selling (trophy cards, every trophy at once, gear cards with sell and confirm, the bulk-sell bar) drawn natively; other market sections (forge, altar, spirit ledger) stay HTML for now | the market's buy and sell views drawn natively in English and Turkish, a CI smoke that sells and buys on them, 785 tests and 160 page trees unchanged |
+| R56+ | The army, the hero's gear and skills, then the rest of the town's homes, the same way | every home drawn natively |
 
 ## Ride-alongs
 

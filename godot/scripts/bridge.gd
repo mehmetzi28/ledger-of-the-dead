@@ -35,6 +35,8 @@ func start() -> bool:
 		return _fail("The rules did not set up their bridge.")
 	engine = "gdscript"
 	ready_ok = true
+	# R55: native screens where the client has them (screens.gd), unless --pages asks for every page as HTML
+	_gd.mcall(_gd_bridge, "handle", [_gd.json_parse(JSON.stringify({"cmd": "native", "v": not ("--pages" in OS.get_cmdline_user_args())}))])
 	return true
 
 

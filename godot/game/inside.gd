@@ -381,7 +381,10 @@ static func _top():
 		J.fcall(f_1, [(null if ((c_13.get("k") if c_13 is Dictionary else J.g(c_13, "k")) == null) else J.s((c_13.get("k") if c_13 is Dictionary else J.g(c_13, "k"))))])
 		L_UiInput.settled()
 		return {}
-	CMDS = {"seed": _f23, "hello": _f26, "state": _f27, "new_game": _f28, "load_json": _f29, "load_code": _f30, "export": _f31, "type": _f32, "icons": _f33, "svgs": _f35, "tr": _f38, "lang": _f40, "press": _f41}
+	var _native = func(c = null):   # R55: the client draws native screens (see screens.gd)
+		L_Screens.native = J.t(J.g(c, "v"))
+		return {}
+	CMDS = {"seed": _f23, "hello": _f26, "state": _f27, "new_game": _f28, "load_json": _f29, "load_code": _f30, "export": _f31, "type": _f32, "icons": _f33, "svgs": _f35, "tr": _f38, "lang": _f40, "press": _f41, "native": _native}
 	var _f42 = func():
 		J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "toggle", ["hell", (J.eq((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "tower") if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town") else (not not (J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))) and J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "tw")))))])
 		J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "toggle", ["fight", (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))])
@@ -2210,8 +2213,11 @@ static func state():
 	if o is Dictionary: o["music"] = musicInfo()
 	else: J.sk(o, "music", musicInfo())
 	if (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle")):
+		L_Screens.active = ""
 		if o is Dictionary: o["page"] = page()
 		else: J.sk(o, "page", page())
+		var scr = L_Screens.data()   # R55: a native screen the page placed
+		if scr != null: o["screen"] = scr
 		if o is Dictionary: o["rail"] = rail()
 		else: J.sk(o, "rail", rail())
 		pass

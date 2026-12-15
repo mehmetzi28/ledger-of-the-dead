@@ -13,6 +13,7 @@ extends Node
 ##   --figures=paintings  the game's paintings instead of the built bodies (the Models/Paintings button)
 ##   --lang=tr        play in Turkish;  --tab=PAGE  open a town page first (army, market, skills...)
 ##   --at=WHEN        with --shot: enter (the room as it opens), battle (default), raise (after the room is won) or town
+##   --pages          every page laid out from its HTML (no native screens: the market and the others drawn as pages)
 
 const Arena = preload("res://scripts/arena.gd")
 const Figure = preload("res://scripts/figure.gd")

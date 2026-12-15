@@ -30,10 +30,10 @@ jobs:
           timeout 300 ~/godot/godot --headless --path godot -- --smoke 2>&1 | tee smoke.log
           grep -q "SMOKE OK" smoke.log
           ! grep -q "SCRIPT ERROR" smoke.log
-      - name: Smoke test the Tower, the Rift and a siege
+      - name: Smoke test the Tower, the Rift, a siege and the native market
         run: |
-          for d in "tower:1" "rift:1" "rest;siegego"; do
-            timeout 300 ~/godot/godot --headless --path godot -- --smoke "--do=$d" --save=res://tests/fixtures/saves/day101.json 2>&1 | tee smoke.log
+          for d in "tower:1" "rift:1" "rest;siegego" "dawnx;mk:sell;sellalltro;mk:buy;tower:1"; do
+            timeout 300 ~/godot/godot --headless --path godot -- --smoke "--do=$d" --tab=market --save=res://tests/fixtures/saves/day101.json 2>&1 | tee smoke.log
             grep -q "SMOKE OK" smoke.log
             ! grep -q "SCRIPT ERROR" smoke.log
           done
