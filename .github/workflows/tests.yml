@@ -32,7 +32,7 @@ jobs:
           ! grep -q "SCRIPT ERROR" smoke.log
       - name: Smoke test the Tower, the Rift, a siege, and the native screens
         run: |
-          for d in "tower:1" "rift:1" "rest;siegego" "dawnx;mk:sell;sellalltro;mk:buy;tower:1" "dawnx;tab:army;view:army|compact;mdet:3903;view:army|grid;tower:1" "dawnx;tab:gear;sort:slot;tab:skills;tower:1"; do
+          for d in "tower:1" "rift:1" "rest;siegego" "dawnx;mk:sell;sellalltro;mk:buy;tower:1" "dawnx;tab:army;view:army|compact;mdet:3903;view:army|grid;tower:1" "dawnx;tab:gear;sort:slot;tab:skills;tower:1" "dawnx;tab:gates;gdet:1;tower:1"; do
             timeout 300 ~/godot/godot --headless --path godot -- --smoke "--do=$d" --tab=market --save=res://tests/fixtures/saves/day101.json 2>&1 | tee smoke.log
             grep -q "SMOKE OK" smoke.log
             ! grep -q "SCRIPT ERROR" smoke.log

@@ -31,6 +31,8 @@ func build(n: Dictionary, width: float) -> Control:
 			return _item(d, width)
 		"skill":
 			return _skill(d, width)
+		"gate":
+			return _gate(d, width)
 	return null
 
 
@@ -709,3 +711,68 @@ func _nowrap(n: Node) -> void:   # a tag or button beside a heading keeps its wo
 		(n as Control).size_flags_horizontal = Control.SIZE_SHRINK_END
 	for c in n.get_children():
 		_nowrap(c)
+
+
+# ------------------------------------------------------------------ a gate: its banner (the boss's portrait on the gate's colours), rank and name
+func _gate(d: Dictionary, width: float) -> Control:
+	var rc := _rank_col(int(d.get("i", 0)))
+	var locked: bool = d.get("locked", false)
+	var card := _card_box(Color("8e1f1a") if d.get("cursed", false) else (Gothic.STONE if locked else rc), 3)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	card.add_child(v)
+	# the banner: the gate's two colours, the boss (or an unknown seal), the rank
+	var g1 := Color.from_string(str(d.get("g1", "#1a1714")), Color("1a1714"))
+	var g2 := Color.from_string(str(d.get("g2", "#5a4a3a")), Color("5a4a3a"))
+	var ban := Control.new()
+	ban.custom_minimum_size = Vector2(0, 92)
+	ban.draw.connect(func():
+		var w := ban.size.x
+		var h := ban.size.y
+		var steps := 24
+		for s in steps:
+			var t := float(s) / steps
+			ban.draw_rect(Rect2(w * t, 0, w / steps + 1, h), g1.lerp(g2, t * 0.8).darkened(0.35 if not locked else 0.7))
+		ban.draw_rect(Rect2(0, h - 2, w, 2), rc.darkened(0.3)))
+	v.add_child(ban)
+	var row := HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	row.add_theme_constant_override("separation", 12)
+	ban.add_child(row)
+	var pad := Control.new()
+	pad.custom_minimum_size.x = 4
+	row.add_child(pad)
+	var badge := _label(str(d.get("rank", "")), rc if not locked else Gothic.DIM, 40, Gothic.heading_font(), false)
+	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	badge.custom_minimum_size.x = 34
+	row.add_child(badge)
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	col.add_theme_constant_override("separation", 0)
+	row.add_child(col)
+	col.add_child(_label(str(d.get("name", "")), Gothic.BONE if not locked else Gothic.DIM, 24, Gothic.heading_font(), false))
+	if locked:
+		col.add_child(_label("%s · %s %d" % [main.T("Sealed"), main.T("Lv"), int(d.get("unlock", 0))], Gothic.DIM, 14, null, false))
+	elif str(d.get("boss", "")) != "":
+		col.add_child(_label(str(d.boss), Gothic.BONE.darkened(0.2), 14, null, false))
+	var ic: Dictionary = d.get("ic", {})
+	if not ic.is_empty():
+		var fr: Control = main._pic_frame(ic, 76)
+		fr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(fr)
+	else:
+		var unk := _label("?", Gothic.DIM, 40, Gothic.heading_font(), false)
+		unk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		unk.custom_minimum_size.x = 60
+		unk.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		row.add_child(unk)
+	var pad2 := Control.new()
+	pad2.custom_minimum_size.x = 6
+	row.add_child(pad2)
+	var bb := VBoxContainer.new()
+	bb.add_theme_constant_override("separation", 4)
+	v.add_child(bb)
+	page.render(bb, d.get("body", []), width - 24.0)
+	return card

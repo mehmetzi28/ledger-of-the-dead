@@ -234,6 +234,9 @@ static func nemStripHTML():
 	return (("<div class=\"nem-strip\" role=\"list\" aria-label=\"Nemeses\"><span class=\"rub\">Nemeses</span>" + J.mc_join(J.mc_map(L_, _f1), "")) + "</div>")
 
 static func gateHTML(i = null):
+	var nat = L_Screens.gate_place(i)   # R55: the native card's place
+	if nat != null:
+		return nat
 	if (J.eq(i, L_GameData.ABBEY) and not J.t(L_GameAbbey.abbeyOpen())):
 		return (abbeyDoorHTML() if J.t(L_GameAbbey.throneDown()) else "")
 		pass
