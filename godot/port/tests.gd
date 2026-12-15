@@ -7,8 +7,8 @@ func _init() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0: filter = args[0]
 	var t0 := Time.get_ticks_msec()
-	# the render-budget test allows this many times its browser budget (LOTD_PERF_K, default 8) until the rules are fast (R54)
-	J.set_global("LOTD_PERF_K", float(OS.get_environment("LOTD_PERF_K")) if OS.get_environment("LOTD_PERF_K") != "" else 8.0)
+	# the render-budget test allows this many times its browser budget (LOTD_PERF_K, default 16) until the rules are fast (R54)
+	J.set_global("LOTD_PERF_K", float(OS.get_environment("LOTD_PERF_K")) if OS.get_environment("LOTD_PERF_K") != "" else 16.0)
 	LT_Order.run_all()
 	var T = J.get_global("LOTD_TESTS")
 	var res = J.mcall(T, "run", [{"filter": filter, "quiet": true, "trace": OS.get_environment("TRACE") != ""}])

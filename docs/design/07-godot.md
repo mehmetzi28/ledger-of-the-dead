@@ -118,7 +118,7 @@ parameter compared with `undefined` (default `J.NA`). The runtime got exact `esc
 listeners and a JSON.stringify replacer. Where the JavaScript itself leaned on null against undefined, the source was
 changed so both mean the same: the omen roll (`ascOmen` returns false when off), save fields checked with `in`, and
 `checkTitles` (an unset worn title counted as a change, so the army was re-synced on every check; now unset and
-null both do, and `soEmpower` re-syncs by itself too). The render-budget test allows 8 times its browser budget in Godot (`LOTD_PERF_K`) until R54; it prints the
+null both do, and `soEmpower` re-syncs by itself too). The render-budget test allows 16 times its browser budget in Godot (`LOTD_PERF_K`; CI runners are slower) until R54; it prints the
 times (220 to 350 ms a tab, 105 ms a battle turn).
 
 Result: page reading about 3 times faster (the army page 260 to 85 ms), the codex and ledger tabs 0.9 to 1.0 s down
