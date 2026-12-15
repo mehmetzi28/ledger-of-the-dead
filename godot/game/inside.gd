@@ -502,6 +502,9 @@ static func tx(s = null):
 	return (L_UiView.trText(s) if (J.eq((L_Scenes.VIEW.get("lang") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "lang")), "tr") and J.mc_test(_RE9, s)) else s)
 
 static func blocks(html = null):
+	return L_PageReader.blocks(html)
+
+static func blocks__js(html = null):
 	html = markIcons(J.s((html if (html is Array or html is Dictionary or (html and html == html)) else "")))
 	var out = []
 	var stack = []
@@ -851,27 +854,20 @@ static func bgColr(v = null):
 		_t6 = colr(last)
 	return _t6
 
-static func splitTop(s = null, ch = null):
+static func splitTop(s = null, ch = null):   # written out (R54): split at ch outside () and [], one pass over the text
+	var t: String = J.s(s)
 	var out = []
-	var d = 0.0
-	var cur = ""
-	for c in J.iter(s):
-		if ((c is String and c == "(") or (c is String and c == "[")):
-			d = J.n(d) + 1.0
-			pass
-		else:
-			if ((c is String and c == ")") or (c is String and c == "]")):
-				d = J.n(d) + -1.0
-				pass
-		if (J.eq(c, ch) and not (d is Array or d is Dictionary or (d and d == d))):
-			J.mc_push(out, cur)
-			cur = ""
-			pass
-		else:
-			cur = J.add(cur, c)
-			pass
-		pass
-	J.mc_push(out, cur)
+	var d := 0
+	var start := 0
+	var cc: int = ch.unicode_at(0) if ch is String and ch.length() == 1 else -1
+	for i in t.length():
+		var c := t.unicode_at(i)
+		if c == 40 or c == 91: d += 1
+		elif c == 41 or c == 93: d -= 1
+		if c == cc and d == 0:
+			out.append(t.substr(start, i - start))
+			start = i + 1
+	out.append(t.substr(start))
 	return out
 
 static func colr(v_in = null):

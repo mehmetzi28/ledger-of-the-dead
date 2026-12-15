@@ -200,6 +200,45 @@ static func trSuffix(v = null):
 		return (((J.s(J.add(p, d)) + "'") + J.s(e)) if (e is Array or e is Dictionary or (e and e == e)) else m)
 	return (v if ((not J.eq(J.typeof_(v), "string")) or (J.mc_indexOf(v, "'") < 0.0)) else J.mc_replace(v, J.re("(%?)(?<![A-Za-z\\d.,])(\\d+(?:[.,]\\d+)?)'([a-zçğıöşü]+)", "g"), _f1))
 
+# R54: the fixed text each TR_RX pattern starts and ends with ("^Clear the (.+)$" starts "Clear the "), so trText1
+# tries a pattern only on a text that has both; a pattern with a top-level "|" or flags gets none.
+static var _tr_fx: Array = []
+static var _tr_fx_of = null
+const _RX_META := "\\.^$|?*+()[]{}"
+static func _tr_fix() -> Array:
+	if is_same(_tr_fx_of, L_Tr.TR_RX) and _tr_fx.size() == L_Tr.TR_RX.size(): return _tr_fx
+	_tr_fx = []
+	for e in L_Tr.TR_RX:
+		var src: String = e[0].source if e is Array and e[0] is J.JRe else ""
+		var pre := ""
+		var suf := ""
+		if src != "" and e[0].flags == "" and not _top_bar(src):
+			if src.begins_with("^"):
+				var i := 1
+				while i < src.length() and not _RX_META.contains(src[i]): i += 1
+				pre = src.substr(1, i - 1)
+				if i < src.length() and "?*+{".contains(src[i]): pre = pre.substr(0, pre.length() - 1)   # its last letter is optional
+			if src.ends_with("$") and not src.ends_with("\\$"):
+				var j := src.length() - 2
+				while j >= 0 and not _RX_META.contains(src[j]): j -= 1
+				suf = src.substr(j + 1, src.length() - 2 - j)
+				if j >= 0 and src[j] == "\\" and suf != "": suf = suf.substr(1)   # an escaped letter: leave it to the regex
+		_tr_fx.append([pre, suf])
+	_tr_fx_of = L_Tr.TR_RX
+	return _tr_fx
+
+static func _top_bar(src: String) -> bool:   # a "|" outside every group
+	var d := 0
+	var i := 0
+	while i < src.length():
+		var c := src[i]
+		if c == "\\": i += 2; continue
+		if c == "(": d += 1
+		elif c == ")": d -= 1
+		elif c == "|" and d == 0: return true
+		i += 1
+	return false
+
 static func trText1(s = null):
 	var m = J.mc_match(s, _RE10)
 	var pre = (m[1] if m is Array and m.size() > 1 else J.gi(m, 1.0))
@@ -218,7 +257,13 @@ static func trText1(s = null):
 			pass
 		pass
 	if (v == null):
+		var fx := _tr_fix()
+		var ci: String = J.s(core)
+		var ix := -1
 		for _it2 in J.iter(L_Tr.TR_RX):
+			ix += 1
+			var fi: Array = fx[ix]
+			if not ci.begins_with(fi[0]) or not ci.ends_with(fi[1]): continue   # its fixed start or end is not there
 			var re = (_it2[0] if _it2 is Array and _it2.size() > 0 else J.gi(_it2, 0.0))
 			var rep = (_it2[1] if _it2 is Array and _it2.size() > 1 else J.gi(_it2, 1.0))
 			var g = J.mc_match(core, re)

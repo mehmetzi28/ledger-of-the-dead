@@ -117,13 +117,13 @@ static func distinctClears():
 
 static func dayHash(_a0 = null, _a1 = null, _a2 = null, _a3 = null, _a4 = null, _a5 = null, _a6 = null, _a7 = null, _a8 = null, _a9 = null, _a10 = null, _a11 = null, _a12 = null, _a13 = null, _a14 = null, _a15 = null):
 	var _arguments = J.rest_args([_a0, _a1, _a2, _a3, _a4, _a5, _a6, _a7, _a8, _a9, _a10, _a11, _a12, _a13, _a14, _a15])
-	var a = 2654435769.0
-	for x in J.iter(_arguments):
-		a = J.ushr(J.m_imul(J.bxor(a, J.bor(x, 0.0)), 2654435761.0), 0.0)
-		a = J.bxor(a, J.ushr(a, 15.0))
-		pass
-	a = J.ushr(J.m_imul(a, 2246822519.0), 0.0)
-	return J.ushr(J.bxor(a, J.ushr(a, 13.0)), 0.0)
+	# the same 32-bit arithmetic in Godot's 64-bit ints (R54): only the low 32 bits are kept at each step
+	var a := 2654435769
+	for x in _arguments:
+		a = (((a ^ int(J.bor(x, 0.0))) & 0xFFFFFFFF) * 2654435761) & 0xFFFFFFFF
+		a = a ^ (a >> 15)
+	a = (a * 2246822519) & 0xFFFFFFFF
+	return float((a ^ (a >> 13)) & 0xFFFFFFFF)
 
 static func rivalGap(salt = null):
 	return J.add((RIVAL_GAP[0] if RIVAL_GAP is Array and RIVAL_GAP.size() > 0 else J.gi(RIVAL_GAP, 0.0)), J.mod(dayHash((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), salt, L_GamePlayer.T_("rivalWins"), ((L_GameData.S.get("ngp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ngp")) if J.t((L_GameData.S.get("ngp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ngp"))) else 0.0), 11.0), ((J.n((RIVAL_GAP[1] if RIVAL_GAP is Array and RIVAL_GAP.size() > 1 else J.gi(RIVAL_GAP, 1.0))) - J.n((RIVAL_GAP[0] if RIVAL_GAP is Array and RIVAL_GAP.size() > 0 else J.gi(RIVAL_GAP, 0.0)))) + 1.0)))

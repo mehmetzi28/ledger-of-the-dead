@@ -1,7 +1,8 @@
 extends SceneTree
 # The hand-written page reader (godot/game/page_reader.gd) against the translated one (inside.js's view0, kept as
 # view0__js): every town tab and the rail, from the day 26 and day 101 saves, in English and Turkish; trees compared
-# as JSON, and both timed.   godot --headless --path godot -s res://dev/viewcheck.gd
+# as JSON, and both timed. Then the fight screens of dev/scripts/compare-cmds.jsonl: blocks against blocks__js, and
+# Godot's JSON writer against J's own on the save (R54).   godot --headless --path godot -s res://dev/viewcheck.gd
 const TABS := ["army", "market", "skills", "gear", "lore", "codex", "vmap", "town", "settings", "ledger", "gates", "hero", "war", "forge", "pit", "library", "temple", "yard", "altar", "bell"]
 func _init() -> void:
 	L_Order.run_all()
@@ -30,11 +31,43 @@ func _init() -> void:
 					tn += t2 - t1
 					if OS.get_environment("LOTD_VC_EACH") != "": print("%s %s %-8s %s js %6.1f native %6.1f ms (%d chars)" % [save_name, lang, tab, which, (t1 - t0) / 1000.0, (t2 - t1) / 1000.0, J.s(h).length()])
 					n += 1
+					if J.json_stringify(L_Inside.blocks__js(h)) != J.json_stringify(L_PageReader.blocks(h)):
+						bad += 1
+						print("DIFF blocks ", save_name, " ", lang, " ", tab, " ", which)
 					if a != b:
 						bad += 1
 						if bad <= 3:
 							var i := 0
 							while i < min(a.length(), b.length()) and a[i] == b[i]: i += 1
 							print("DIFF ", save_name, " ", lang, " ", tab, " ", which, " at ", i, "\n  js:     ", a.substr(max(0, i - 150), 300), "\n  native: ", b.substr(max(0, i - 150), 300))
+	# a fight's blocks (inside.js's blocks) on every screen of the command script that is not the town, and the save text
+	var nb := 0
+	var tbj := 0
+	var tbn := 0
+	for line in FileAccess.get_file_as_string("res://dev/scripts/compare-cmds.jsonl").split("\n", false):
+		var cmd = J.json_parse(line)
+		J.fcall(J.g(L_Inside.CMDS, cmd["cmd"]), [cmd])
+		if L_GameData.S == null or J.g(L_GameData.S, "mode") == "town": continue
+		for v in [L_GameData.S, L_GamePlayer.snapshot()]:   # Godot's JSON writer (J.json_text) against J's own
+			var out := PackedStringArray()
+			J._js(v, "", "", out)
+			if "".join(out) != J.json_stringify(v):
+				bad += 1
+				print("DIFF json ", cmd.get("cmd"), " ", cmd.get("a", ""))
+		var h = L_Inside.mainHTML()
+		var t0 := Time.get_ticks_usec()
+		var a = J.json_stringify(L_Inside.blocks__js(h))
+		var t1 := Time.get_ticks_usec()
+		var b = J.json_stringify(L_PageReader.blocks(h))
+		tbj += t1 - t0
+		tbn += Time.get_ticks_usec() - t1
+		nb += 1
+		if a != b:
+			bad += 1
+			if bad <= 3:
+				var i := 0
+				while i < min(a.length(), b.length()) and a[i] == b[i]: i += 1
+				print("DIFF blocks ", cmd.get("cmd"), " ", cmd.get("a", ""), " at ", i, "\n  js:     ", a.substr(max(0, i - 150), 300), "\n  native: ", b.substr(max(0, i - 150), 300))
+	print("BLOCKS ", nb, " fight screens; translated ", tbj / 1000, " ms, native ", tbn / 1000, " ms")
 	print("VIEWCHECK ", n, " trees, ", bad, " different; translated ", tj / 1000, " ms, native ", tn / 1000, " ms")
 	quit()

@@ -1859,9 +1859,65 @@ static func json_stringify(v = null, _replacer = null, indent = null) -> Variant
 	elif typeof(indent) == TYPE_STRING: ind = indent
 	if _replacer != null and typeof(_replacer) != TYPE_ARRAY: v = _rep("", v, _replacer)   # a replacer function: run it over every key first, as JavaScript does
 	if v == null or typeof(v) == TYPE_CALLABLE: return null
+	if ind == "":
+		var fast = json_text(v)
+		if fast != null: return fast
 	var out := PackedStringArray()
 	_js(v, ind, "", out)
 	return "".join(out)
+
+# JSON.stringify(v) through Godot's own writer (R54): json_ready makes a tree it writes the way JavaScript would
+# (JavaScript's key order, whole numbers as ints, other numbers as a marked string of their JavaScript text, which
+# json_text then unquotes). Godot leaves control characters raw where JavaScript escapes them as \u00XX: a text
+# that has one left over is written the slow way (null here).
+const _NUM := "\u0001\u0002"
+static var _jnum_rx: RegEx = null
+static var _jctl_rx: RegEx = null
+static func json_text(v) -> Variant:
+	var t := JSON.stringify(json_ready(v), "", false, true)
+	if not t.contains(_NUM) and not t.contains("\u0001"):
+		if _jctl_rx == null: _jctl_rx = RegEx.create_from_string("[\\x00-\\x07\\x0b\\x0e-\\x1f]")
+		return null if _jctl_rx.search(t) != null else t
+	if _jnum_rx == null:
+		_jnum_rx = RegEx.create_from_string("\"\u0001\u0002([^\"]*)\"")
+		_jctl_rx = RegEx.create_from_string("[\\x00-\\x07\\x0b\\x0e-\\x1f]")
+	t = _jnum_rx.sub(t, "$1", true)
+	return null if _jctl_rx.search(t) != null else t
+
+static func _jnum(x: float) -> Variant:
+	if is_nan(x) or is_inf(x): return null
+	if x == floor(x) and absf(x) < 1e18: return int(x)
+	return _NUM + num_s(x)
+
+static func json_ready(v) -> Variant:
+	var ty := typeof(v)
+	if ty == TYPE_DICTIONARY:
+		var o := {}
+		for k in keys(v):
+			var x = v[k]
+			var tx := typeof(x)
+			if tx == TYPE_CALLABLE: continue
+			if tx == TYPE_STRING or tx == TYPE_BOOL or tx == TYPE_NIL or tx == TYPE_INT: o[k] = x
+			elif tx == TYPE_FLOAT: o[k] = _jnum(x)
+			else: o[k] = json_ready(x)
+		return o
+	if ty == TYPE_ARRAY:
+		var a := []
+		a.resize(v.size())
+		for i in v.size():
+			var x = v[i]
+			var tx := typeof(x)
+			if tx == TYPE_STRING or tx == TYPE_BOOL or tx == TYPE_NIL or tx == TYPE_INT: a[i] = x
+			elif tx == TYPE_FLOAT: a[i] = _jnum(x)
+			elif tx == TYPE_CALLABLE: a[i] = null
+			else: a[i] = json_ready(x)
+		return a
+	if ty == TYPE_FLOAT: return _jnum(v)
+	if ty == TYPE_OBJECT:
+		if v is JGetter: return json_ready(v.f.call())
+		if v is JDate: return mc_toISOString(v)
+		return {}
+	return v
 
 static var _esc_rx: RegEx = null
 static func _quote(x: String) -> String:
@@ -1882,6 +1938,39 @@ static func _quote(x: String) -> String:
 			if c < 0x20: r += "\\u" + ("%04x" % c)
 			else: r += ch
 	return r + "\""
+
+# JSON.parse(JSON.stringify(v)) without the text: the same values (functions left out of objects and null in arrays,
+# getters read, NaN and infinities null, dates as their ISO text, whole numbers as floats, other objects empty).
+static func json_clone(v) -> Variant:
+	var ty := typeof(v)
+	if ty == TYPE_DICTIONARY:
+		var o := {}
+		for k in keys(v):   # JavaScript's order (index-like keys first), as the text would have it
+			var x = v[k]
+			var tx := typeof(x)
+			if tx == TYPE_CALLABLE: continue
+			if tx == TYPE_STRING or tx == TYPE_BOOL or tx == TYPE_NIL: o[k] = x
+			elif tx == TYPE_FLOAT: o[k] = null if is_nan(x) or is_inf(x) else x
+			else: o[k] = json_clone(x)
+		return o
+	if ty == TYPE_ARRAY:
+		var a := []
+		a.resize(v.size())
+		for i in v.size():
+			var x = v[i]
+			var tx := typeof(x)
+			if tx == TYPE_STRING or tx == TYPE_BOOL or tx == TYPE_NIL: a[i] = x
+			elif tx == TYPE_FLOAT: a[i] = null if is_nan(x) or is_inf(x) else x
+			elif tx == TYPE_CALLABLE: a[i] = null
+			else: a[i] = json_clone(x)
+		return a
+	if ty == TYPE_FLOAT: return null if is_nan(v) or is_inf(v) else v
+	if ty == TYPE_INT: return float(v)
+	if ty == TYPE_OBJECT:
+		if v is JGetter: return json_clone(v.f.call())
+		if v is JDate: return mc_toISOString(v)
+		return {}
+	return v
 
 static func _rep(k: String, v, f) -> Variant:   # JSON.stringify's replacer: called on the holder's key and value, then on the result's own keys
 	if typeof(v) == TYPE_OBJECT and v is JGetter: v = v.f.call()
