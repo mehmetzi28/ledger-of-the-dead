@@ -124,7 +124,7 @@ static func data() -> Variant:   # {key: data} of the screens the page placed, o
 		elif k == "bstrip": o[k] = _lists.get(k)
 		elif k == "places" or k == "doors": o[k] = _lists.get(k)
 		elif k.begins_with("vcard:"): o[k] = vcard(k.substr(6))
-		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k.begins_with("pit:") or k.begins_with("god:") or k == "crplan" or k.begins_with("gdn:") or k.begins_with("cons:") or k.begins_with("ws:") or k == "hforge" or k == "trial" or k == "tower" or k == "runs" or k == "purse" or k == "homes" or k == "hsubs" or k == "goals" or k == "status" or k == "corr" or k == "notes" or k == "dawn" or k.begins_with("prep:"): o[k] = _lists.get(k)
+		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k.begins_with("pit:") or k.begins_with("god:") or k == "crplan" or k.begins_with("gdn:") or k.begins_with("cons:") or k.begins_with("ws:") or k == "hforge" or k == "trial" or k == "tower" or k == "runs" or k == "purse" or k == "homes" or k == "hsubs" or k == "goals" or k == "status" or k == "corr" or k == "notes" or k == "dawn" or k.begins_with("prep:") or k == "command" or k == "loadouts": o[k] = _lists.get(k)
 	return o
 
 static func _place(k: String) -> String:
@@ -978,6 +978,14 @@ static func prep_place(kind: String, name: String, ts: Array) -> String:   # R69
 	var key := "prep:" + kind
 	_lists[key] = {"k": "prep", "kind": kind, "name": name, "tiles": ts}
 	return _place(key)
+
+static func command_place(sts: Array, rls: Array) -> String:   # R70: the Army page's Command window (ui_army)
+	_lists["command"] = {"k": "command", "stats": sts, "roles": rls}
+	return _place("command")
+
+static func loadouts_place(los: Array) -> String:   # R70: the Gear page's loadouts (ui_hero)
+	_lists["loadouts"] = {"k": "loadouts", "los": los}
+	return _place("loadouts")
 
 # R67: the home tabs (The Valley, The Army, ...) and the open home's sub-tabs as drawn emblems; the buttons as the page
 # made them (label, selected, key), the "?" keys button kept at the end.

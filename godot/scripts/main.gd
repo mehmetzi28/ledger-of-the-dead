@@ -1111,6 +1111,10 @@ func _hunt_pool() -> Array:
 	return out
 
 
+func _hunt_label(b: Button) -> String:
+	return (str(b.text) if b.text != "" else "~" + str(b.tooltip_text)).left(40).replace("\n", " ")
+
+
 func _hunt_wide() -> Array:   # when the page is wider than the screen: the deepest controls that ask for more than it has
 	var out := []
 	if not _sheet.visible:
@@ -1160,6 +1164,9 @@ func _hunt(n: int, seed_: int) -> void:
 	var bad := RegEx.create_from_string("undefined|\\bNaN\\b|\\[object|\\{t1\\}|%s|%d")
 	var wide_seen := {}
 	var pages := {}
+	var used := {}
+	var stay := 0
+	var last_where := ""
 	var errs := 0
 	for i in n:
 		await get_tree().process_frame
@@ -1175,9 +1182,20 @@ func _hunt(n: int, seed_: int) -> void:
 		var rail := pool.filter(func(x): return _rail_box.is_ancestor_of(x))
 		if not rail.is_empty() and rng.randf() < 0.2:
 			pool = rail   # a fifth of the time, go to another page as a player would
-		var b: Button = pool[rng.randi() % pool.size()]
-		var label := (str(b.text) if b.text != "" else "~" + str(b.tooltip_text)).left(40).replace("\n", " ")
 		var where := "%s/%s" % [state.get("mode", "?"), state.get("tab", "")]
+		stay = stay + 1 if where == last_where else 0
+		last_where = where
+		if stay >= 15 and state.get("mode") in ["raise", "siege", "defeat"]:   # R70: long enough on an after-fight screen: home
+			stay = 0
+			print("HUNT %d %s [~home]" % [i, where])
+			await _press("town")
+			continue
+		var fresh := pool.filter(func(x): return int(used.get(where + "|" + _hunt_label(x), 0)) < 4)   # R70: a button pressed 4 times on a screen rests
+		if not fresh.is_empty():
+			pool = fresh
+		var b: Button = pool[rng.randi() % pool.size()]
+		var label := _hunt_label(b)
+		used[where + "|" + label] = int(used.get(where + "|" + label, 0)) + 1
 		if state.has("run") and state.get("mode") == "battle":
 			where += " r%d t%d foes %s" % [int(state.run.room), int(state.run.turn), ",".join(state.get("foes", []).map(func(f): return str(int(f.hp))))]
 		print("HUNT %d %s [%s]" % [i, where, label])
