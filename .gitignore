@@ -1,8 +1,4 @@
-hunt/
-
 # Godot editor cache
 godot/.godot/
-godot/bridge/bin/
+# local builds (never uploaded)
 build/
-godot/bridge/.quickjs/
-godot/rules/

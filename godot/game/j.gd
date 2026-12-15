@@ -1,5 +1,5 @@
-# The runtime of the GDScript rules port: JavaScript's semantics for the code godot/port/js2gd.js writes (one class
-# per source file, godot/game/*.gd). Values are JavaScript's, held as Godot's: undefined and null are both null, every
+# The runtime of the GDScript rules: JavaScript's semantics for the code translated from the old JavaScript game (one
+# class per former source file, godot/game/*.gd; R54 rewrites it into plain GDScript system by system). Values are JavaScript's, held as Godot's: undefined and null are both null, every
 # number is a float, strings are String, arrays Array, objects Dictionary (keys always String, kept in JavaScript's
 # order), functions Callable. Set, Map, RegExp and Date are small classes below. The browser the rules lean on
 # (document, window, localStorage) is the same small fake browser the Node tests use (tests/load-game.js).
@@ -48,7 +48,7 @@ static var lcg := 1                # Math.random's state (the bridge's seed comm
 static var store := {}             # localStorage
 static var timers := []            # setTimeout callbacks, kept but never run (as the rules host between presses)
 static var _B := {}                # builtins by name
-static var GLOB := {}              # window: the page's own globals (names js2gd could not place)
+static var GLOB := {}              # window: the page's own globals (names the translation could not place)
 static var warned := {}
 
 static func _lcg_next(_a = null) -> float:
@@ -1341,7 +1341,7 @@ static func _fold(x: String) -> String:
 		else: r += ch
 	return r.to_lower()
 
-static func mc_localeCompare(o, b = null) -> float:   # as godot/bridge/qhost.js: close to ICU's default order
+static func mc_localeCompare(o, b = null) -> float:   # close to ICU's default order, as the old QuickJS host did
 	var a := s(o)
 	var y := s(b)
 	var fa := _fold(a)
@@ -1374,7 +1374,7 @@ static func to_fixed(x: float, d: int) -> String:
 	if r.begins_with("-") and r.trim_prefix("-").replace("0", "").replace(".", "") == "": r = r.trim_prefix("-")
 	return r
 
-static func mc_toLocaleString(o, _loc = null, _opts = null) -> Variant:   # as godot/bridge/qhost.js: en-US, up to 3 decimals
+static func mc_toLocaleString(o, _loc = null, _opts = null) -> Variant:   # en-US, up to 3 decimals, as the old QuickJS host did
 	if typeof(o) == TYPE_OBJECT and o is JDate: return _date_locale(o.t)
 	if typeof(o) != TYPE_FLOAT and typeof(o) != TYPE_INT: return _dcall(o, "toLocaleString", [])
 	var v := float(o)
@@ -1941,7 +1941,7 @@ static func _js(v, ind: String, cur: String, out: PackedStringArray) -> void:
 		else: out.append("{}")
 	else: out.append("null")
 
-# the fixed tables (godot/data/<file>.json, written by js2gd.js from the literals it took out of the code). Each value
+# the fixed tables (godot/data/<file>.json: literals taken out of the code at translation; edited by hand since R53). Each value
 # is handed out once, as parsed; a literal that runs again (in a loop) gets a fresh parse, as JavaScript would make it
 # anew. The files are let go once every file's top level has run.
 static var _data := {}

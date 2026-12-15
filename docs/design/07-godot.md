@@ -43,7 +43,7 @@ bots. So every stage is checked against the JavaScript rules:
    system on, and its Node tests have GDScript twins that pass.
 5. **The cut-over** happens once every system is ported: the build stops carrying QuickJS, `godot/bridge` and the rules
    program are removed, and `src/` stays in git history only. Until then, no new feature work: rule changes land in
-   both, or wait.
+   both, or wait. (Done: R53, below.)
 
 ## What R47 found: translate first, then make it fast and clean
 
@@ -151,3 +151,22 @@ fast before R49 moves it inside the engine; until then the client keeps the Java
 - A browser or mobile release of the Godot client.
 - Changing rules or balance during the port: a ported system must play exactly as the JavaScript did. Balance work
   resumes after the cut-over, with the bots ported.
+
+## The cut-over (R53)
+
+On 2026-12-15, with all 785 tests passing in Godot and the balance bot matching Node to the save, the GDScript became
+the source:
+
+- `godot/game` (rules and pages), `godot/tests` (tests and bot) and `godot/data` (tables) are edited by hand. Their
+  first lines say which JavaScript file each came from. The translator (`js2gd.js`), the Node and QuickJS rules
+  process (`godot/bridge`), the compare and fuzz diff tools, `src/`, the Node tests, `lib/`, `tools/` and `index.html`
+  are gone (in git history before the cut-over PR).
+- `scripts/bridge.gd` loads the rules in the engine; the commands are unchanged. A build is a plain Godot export (one
+  file per platform, about 80 MB on Linux, 110 MB on Windows) with `tests/` and `dev/` left out.
+- The dev scripts moved from `godot/port` to `godot/dev`: `tests.gd`, `bots.gd`, `viewcheck.gd`, `boot.gd`,
+  `pagebench.gd`, `split.gd`. Save fixtures are in `godot/tests/fixtures`.
+- CI runs only Godot: four smoke tests, viewcheck, a 12-day full bot run and all the tests.
+- The cost: every press runs the translated code (100 to 600 ms, where the packed QuickJS rules took about 70). R54 makes
+  it fast by rewriting the hottest systems into plain GDScript first. The rule for changes is now simple: change the
+  GDScript, run the tests, measure with the bot.
+

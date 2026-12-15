@@ -1,6 +1,5 @@
-# Hand-written (R51): hot functions of the game's JavaScript written natively in GDScript, for speed. js2gd.js routes
-# each here (NATIVE in the translator) and keeps the translation beside it as name__js. Each must give exactly what the
-# JavaScript gives: compare.js and fuzzdiff.js check that. When the JavaScript function changes, change it here too.
+# Hand-written (R51): hot functions written natively for speed (the codex page hash, the title count). Each translated
+# original stays beside its caller as name__js; change both together until R54 retires the translations.
 class_name L_Native
 extends RefCounted
 
