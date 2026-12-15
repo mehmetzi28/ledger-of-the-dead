@@ -146,8 +146,28 @@ func _box(n: Dictionary, width: float, parent_layout := "v") -> Control:
 			vb.add_theme_constant_override("separation", gap if gap > 0 else 6)
 			c = vb
 	var child_w := inner_w
+	var col_w: Array = []
 	if L == "g":
-		child_w = inner_w / maxf(1, (c as GridContainer).columns)
+		var gc := c as GridContainer
+		var tr0: Array = n.get("tr", [])
+		if not tr0.is_empty() and kids.size() < gc.columns:
+			gc.columns = maxi(1, kids.size())   # one short row: no empty columns taking room
+		child_w = inner_w / maxf(1, gc.columns)
+		if not tr0.is_empty():
+			# flexible columns get what the fixed and auto ones leave (an auto column is a button or a tag: about 150 px)
+			var fixed := 0.0
+			var flex := 0
+			for ci in gc.columns:
+				var t = tr0[ci] if ci < tr0.size() else "f"
+				if typeof(t) != TYPE_STRING: fixed += float(t) * K
+				elif str(t) == "a": fixed += minf(150.0, inner_w * 0.3)
+				else: flex += 1
+			fixed += gap * (gc.columns - 1)
+			for ci in gc.columns:
+				var t = tr0[ci] if ci < tr0.size() else "f"
+				if typeof(t) != TYPE_STRING: col_w.append(float(t) * K)
+				elif str(t) == "a": col_w.append(minf(150.0, inner_w * 0.3))
+				else: col_w.append(maxf(80.0, (inner_w - fixed) / maxi(1, flex)))
 	if L == "h" and n.get("jc", "") == "e":
 		c.add_child(_spacer())
 	var tr_all: Array = n.get("tr", [])
@@ -160,7 +180,10 @@ func _box(n: Dictionary, width: float, parent_layout := "v") -> Control:
 			lay = "w"   # inside a wrapping row a piece is as wide as its words: nothing in it wraps
 		if L == "g" and not tr_all.is_empty() and str(tr_all[idx % tr_all.size()]) == "a":
 			lay = "w"   # an auto column: as wide as its content, so its words stay on one line
-		var ch := _node(k, child_w, lay)
+		var cw := child_w
+		if not col_w.is_empty():
+			cw = col_w[c.get_child_count() % col_w.size()]
+		var ch := _node(k, cw, lay)
 		idx += 1
 		if ch == null:
 			continue
@@ -183,6 +206,8 @@ func _box(n: Dictionary, width: float, parent_layout := "v") -> Control:
 				ch.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if L in ["h", "g"] and str(k.get("t", "")) in ["btn", "bar", "p"]:
 			ch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		elif L == "h" and str(k.get("t", "")) == "box" and k.has("w") and (k.has("bg") or k.has("bd")):
+			ch.size_flags_vertical = Control.SIZE_SHRINK_BEGIN   # a framed badge beside a column keeps its own height
 		if L == "g" and k.get("span", false):
 			ch.set_meta("span", true)
 			c.set_meta("spans", true)
