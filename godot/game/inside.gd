@@ -2176,6 +2176,8 @@ static func unit(u = null, side = null):
 		_t2 = (M[1] if M is Array and M.size() > 1 else J.gi(M, 1.0))
 	if o is Dictionary: o["mat"] = [(M[0] if M is Array and M.size() > 0 else J.gi(M, 0.0)), _t2]
 	else: J.sk(o, "mat", [(M[0] if M is Array and M.size() > 0 else J.gi(M, 0.0)), _t2])
+	if L_Screens.native and J.eq(J.g(L_GameData.S, "mode"), "battle") and o is Dictionary:   # R75: the inspect card's conditions
+		o["pills"] = L_Screens.pills(L_UiScreens.stPills(u))
 	return o
 
 static func foeUnit(e = null):
