@@ -621,6 +621,49 @@ func set_target(k: String) -> void:
 
 
 # ---------- what happened: played in order, a beat at a time
+## R66: the turn's numbers show on each fighter as it is struck (numbers() shows the rest after); the view shakes on a
+## kill and on a boss's blow.
+var _fx := {}
+var _shown := {}
+
+func set_fx(fx: Dictionary) -> void:
+	_fx = fx
+	_shown = {}
+
+
+func _impact(k: String, f: Figure, strong := false) -> void:
+	if f == null:
+		return
+	var e = _fx.get(k)
+	if e is Dictionary and not _shown.has(k):
+		_shown[k] = true
+		var d := int(e.get("d", 0))
+		if d > 0:
+			var big := float(d) >= 0.25 * maxf(1.0, float(f.data.get("max", 1)))
+			_float_text(f.head_point(), str(d) + (" weak" if e.get("w") == "weak" else ""), Color("ff6a4a"), big)
+			if big:
+				shake(0.05)
+		var h := int(e.get("h", 0))
+		if h > 0:
+			_float_text(f.head_point() + Vector3(0, 0.3, 0), "+" + str(h), Color("9fe07a"))
+	if strong:
+		shake(0.1)
+
+
+var _shake_tw: Tween
+
+func shake(amount: float, t := 0.28) -> void:
+	if _shake_tw: _shake_tw.kill()
+	_shake_tw = create_tween()
+	var steps := 6
+	for i in steps:
+		var f := amount * (1.0 - float(i) / steps)
+		_shake_tw.tween_property(cam, "h_offset", randf_range(-f, f), t / steps)
+		_shake_tw.parallel().tween_property(cam, "v_offset", randf_range(-f, f), t / steps)
+	_shake_tw.tween_property(cam, "h_offset", 0.0, 0.05)
+	_shake_tw.parallel().tween_property(cam, "v_offset", 0.0, 0.05)
+
+
 func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 	var beat := 0.3 / speed
 	for ev in events:
@@ -649,6 +692,7 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 						_bolt(hero.head_point(), tgt.head_point(), Color("7dff9a") if kind != "ult" else Color("e8d27a"), beat)
 					await get_tree().create_timer(beat * 0.5).timeout
 					tgt.flash()
+					_impact(k, tgt, kind == "ult")
 					await get_tree().create_timer(beat * 0.5).timeout
 			"mhit", "hurt", "kit":
 				var src: Figure = figures.get(by)
@@ -657,18 +701,23 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 					await get_tree().create_timer(beat * 0.45).timeout
 				if tgt:
 					tgt.flash()
+					_impact(k, tgt, kind == "kit" and by != "" and by != "p" and figures.has(by) and figures[by].data.get("boss", false))
 				await get_tree().create_timer(beat * 0.55).timeout
 			"ward", "mend":
 				if tgt:
 					tgt.flash(Color("e8e0c8"))
+					_impact(k, tgt)
 					await get_tree().create_timer(beat * 0.6).timeout
 			"death":
 				if tgt and not tgt.down:
+					_impact(k, tgt)
 					tgt.fall()
+					shake(0.12 if tgt.data.get("boss", false) else 0.06)
 					await get_tree().create_timer(beat * 0.6).timeout
 			"boss", "phase", "charge":
 				if tgt:
 					tgt.flash(Color("ff3a1a"))
+					shake(0.08)
 					await get_tree().create_timer(beat).timeout
 			_:
 				pass
@@ -677,7 +726,7 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 func numbers(fx: Dictionary) -> void:
 	for k in fx.keys():
 		var f: Figure = figures.get(str(k))
-		if f == null:
+		if f == null or _shown.has(str(k)):
 			continue
 		var d := int(fx[k].get("d", 0))
 		var h := int(fx[k].get("h", 0))
@@ -687,10 +736,13 @@ func numbers(fx: Dictionary) -> void:
 			_float_text(f.head_point() + Vector3(0, 0.3, 0), "+" + str(h), Color("9fe07a"))
 
 
-func _float_text(at: Vector3, txt: String, c: Color) -> void:
+func _float_text(at: Vector3, txt: String, c: Color, big := false) -> void:
 	var l := Label3D.new()
 	l.text = txt
-	l.font_size = 44
+	l.font_size = 64 if big else 44
+	var f: Font = preload("res://scripts/gothic.gd").heading_font()
+	if f:
+		l.font = f
 	l.pixel_size = 0.006
 	l.modulate = c
 	l.outline_size = 10
@@ -701,7 +753,10 @@ func _float_text(at: Vector3, txt: String, c: Color) -> void:
 	l.outline_render_priority = 7
 	add_child(l)
 	l.global_position = at
+	l.scale = Vector3.ONE * 0.4
 	var tw := l.create_tween().set_parallel(true)
+	tw.tween_property(l, "scale", Vector3.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)   # pops, then rises
+	tw.tween_property(l, "position:x", l.position.x + randf_range(-0.25, 0.25), 1.1)
 	tw.tween_property(l, "position:y", l.position.y + 0.9, 1.1).set_ease(Tween.EASE_OUT)
 	tw.tween_property(l, "modulate:a", 0.0, 1.1).set_delay(0.4)
 	tw.chain().tween_callback(l.queue_free)
