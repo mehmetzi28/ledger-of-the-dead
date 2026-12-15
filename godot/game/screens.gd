@@ -124,7 +124,7 @@ static func data() -> Variant:   # {key: data} of the screens the page placed, o
 		elif k == "bstrip": o[k] = _lists.get(k)
 		elif k == "places" or k == "doors": o[k] = _lists.get(k)
 		elif k.begins_with("vcard:"): o[k] = vcard(k.substr(6))
-		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k.begins_with("pit:") or k.begins_with("god:") or k == "crplan" or k.begins_with("gdn:") or k.begins_with("cons:") or k.begins_with("ws:") or k == "hforge" or k == "trial" or k == "tower" or k == "runs" or k == "purse": o[k] = _lists.get(k)
+		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k.begins_with("pit:") or k.begins_with("god:") or k == "crplan" or k.begins_with("gdn:") or k.begins_with("cons:") or k.begins_with("ws:") or k == "hforge" or k == "trial" or k == "tower" or k == "runs" or k == "purse" or k == "homes" or k == "hsubs": o[k] = _lists.get(k)
 	return o
 
 static func _place(k: String) -> String:
@@ -933,6 +933,18 @@ static func scar_wrap(s, i, html) -> Variant:
 	return _place(key)
 
 # ------------------------------------------------------------------ the War table's choices (R60 B)
+# R67: the home tabs (The Valley, The Army, ...) and the open home's sub-tabs as drawn emblems; the buttons as the page
+# made them (label, selected, key), the "?" keys button kept at the end.
+static func homes(kind: String, html) -> Variant:
+	if not native: return html
+	var tabs := []
+	for b in _btns(_tree(J.s(html))):
+		var lab := J.s(b.get("label", "")).strip_edges()
+		tabs.append({"a": J.s(b.get("a")), "k": b.get("k"), "label": lab, "sel": b.get("sel", false), "on": b.get("on", true), "tip": J.s(b.get("tip", ""))})
+	if tabs.is_empty(): return html
+	_lists[kind] = {"k": "homes", "kind": kind, "tabs": tabs}
+	return _place(kind)
+
 # raidHTML's rows of choice buttons (commander, targets, hunts, squad) as picture tiles: a minion's face, a gate's rank
 # letter, a hunted kind's face; the button's own label, state and tip from the page.
 static func picks(kind: String, list, html) -> Variant:
