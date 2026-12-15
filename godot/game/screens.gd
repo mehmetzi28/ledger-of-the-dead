@@ -683,7 +683,7 @@ static func corpse_wrap(c, html, ch, cost) -> Variant:
 	var key := "corpse:" + str(active.size())
 	_lists[key] = {"k": "corpse", "ic": head.get("ic", {}), "name": tx(J.g(c, "name")), "rank": J.s(J.gi(L_GameData.RANKS, J.g(c, "rankI"))),
 		"ri": int(J.n(J.g(c, "rankI"))), "role": tx(J.g(J.gi(L_GameData.ROLES, J.g(c, "role")), "label")), "elite": J.t(J.g(c, "elite")),
-		"boss": J.t(J.g(c, "boss")), "armed": J.t(J.g(c, "armed")), "tried": J.t(J.g(c, "tried")), "result": J.s(J.g(c, "result")),
+		"boss": J.t(J.g(c, "boss")), "armed": J.t(J.g(c, "armed")), "tried": J.t(J.g(c, "tried")), "result": J.s(J.g(c, "result")) if J.g(c, "result") != null else "",
 		"ch": J.n(ch), "lines": lines, "acts": acts,
 		"l_elite": tx("Elite"), "l_boss": tx("Boss"), "l_armed": tx("Armed"), "l_chance": tx("raise chance")}
 	return _place(key)
