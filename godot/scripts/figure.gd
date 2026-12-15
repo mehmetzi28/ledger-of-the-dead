@@ -178,8 +178,10 @@ func _build_overhead(cam_basis: Basis) -> void:
 	bmi.mesh = back
 	bmi.material_override = mb
 	_bar_root.add_child(bmi)
-	_bar_fill = _bar(Color("a3342a") if side == "foe" else Color("6f8f3c"), 2)
-	_bar_ward = _bar(Color("cfc6b0"), 3)
+	_bar_ghost = _bar(Color("e8d9b0"), 2)   # R66: what was just lost, draining after the hit
+	_bar_ghost.scale.x = 0.0
+	_bar_fill = _bar(Color("a3342a") if side == "foe" else Color("6f8f3c"), 3)
+	_bar_ward = _bar(Color("cfc6b0"), 4)
 	_bar_ward.position.y = -0.065
 
 	_name_lbl = _label(30, Color("e6dccb"))
@@ -200,6 +202,10 @@ func _build_overhead(cam_basis: Basis) -> void:
 		_intent_lbl.position = Vector3(0, 0.3, 0)
 		_bar_root.add_child(_intent_lbl)
 	show_details(side == "foe" or key == "p")
+
+
+var _bar_ghost: MeshInstance3D
+var _bar_tw: Tween
 
 
 func _bar(c: Color, prio: int) -> MeshInstance3D:
@@ -240,7 +246,23 @@ func refresh(u: Dictionary) -> void:
 	data = u
 	var hp := float(u.get("hp", 0))
 	var mx := maxf(1.0, float(u.get("max", 1)))
-	_bar_fill.scale.x = clampf(hp / mx, 0.0, 1.0)
+	var to := clampf(hp / mx, 0.0, 1.0)
+	var was := _bar_fill.scale.x
+	if _bar_tw: _bar_tw.kill()
+	if to < was - 0.001 and _bar_root.visible:
+		# a hit: the bar drops at once, a pale piece shows what was lost and drains after it
+		_bar_ghost.scale.x = maxf(_bar_ghost.scale.x, was)
+		_bar_fill.scale.x = to
+		_bar_tw = create_tween()
+		_bar_tw.tween_interval(0.35)
+		_bar_tw.tween_property(_bar_ghost, "scale:x", to, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	elif to > was + 0.001 and _bar_root.visible:
+		_bar_ghost.scale.x = 0.0
+		_bar_tw = create_tween()   # mended: the bar fills up
+		_bar_tw.tween_property(_bar_fill, "scale:x", to, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	else:
+		_bar_fill.scale.x = to
+		_bar_ghost.scale.x = 0.0
 	_bar_fill.visible = hp > 0
 	var ward := float(u.get("shield", 0))
 	_bar_ward.scale.x = clampf(ward / mx, 0.0, 1.0)

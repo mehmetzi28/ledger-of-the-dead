@@ -64,6 +64,9 @@ var _rail_panel: PanelContainer
 var _rail_box: VBoxContainer
 var _sel_box: StyleBox
 var _page
+var _veil: ColorRect
+var _banner: Label
+var _banner_tw: Tween
 
 
 func _ready() -> void:
@@ -96,6 +99,11 @@ func _build_ui() -> void:
 	shade.layer = 0
 	add_child(shade)
 	shade.add_child(Gothic.vignette())
+	_veil = ColorRect.new()   # R66: the arena goes dark between rooms (under the panels, over the 3D)
+	_veil.color = Color(0, 0, 0, 0)
+	_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.add_child(_veil)
 	var layer := CanvasLayer.new()
 	layer.layer = 1
 	add_child(layer)
@@ -518,6 +526,8 @@ func _apply(res: Dictionary) -> void:
 		gate = Arena.place_theme(str(state.run.get("place", "gate")), int(state.run.di))
 	var new_room := mode == "battle" and (prev_mode != "battle" or int(state.run.room) != prev_room)
 	if new_room:
+		if prev_mode == "battle" or prev_mode == "raise":
+			await _fade_veil(1.0, 0.22)
 		arena.set_theme(gate)
 		# the new room's foes rise after the old ones are gone; the log tells what happened on the way in
 		for ev in events:
@@ -526,16 +536,73 @@ func _apply(res: Dictionary) -> void:
 			elif ev.t == "sfx":
 				Sound.play(str(ev.k))
 		arena.sync(state)
+		_fade_veil(0.0, 0.35)
+		var r: Dictionary = state.get("run", {})
+		if bool(r.get("boss", false)):
+			_show_banner(T("Boss"), BAD)
+		elif int(r.get("rooms", 0)) > 0:
+			_show_banner(T("Room %d/%d" % [int(r.get("room", 0)) + 1, int(r.get("rooms", 0))]), GOLD, true)
 	else:
+		arena.set_fx(state.get("fx", {}))
 		await arena.play(events, speed, func(ev): _log_line(ev.m, ev.c))
 		arena.numbers(state.get("fx", {}))
 		arena.sync(state)
 		if mode == "town":
 			arena.set_theme(-1)
+		if prev_mode == "battle" and mode == "raise":
+			_show_banner(T("Victory"), GOLD)
+		elif prev_mode != "defeat" and mode == "defeat":
+			_show_banner(T("Defeat"), BAD)
 	busy = false
 	if mode == "town" and prev_mode != "town":
 		_autosave()
 	_draw_hud()
+
+
+## R66: the arena fades through black between rooms.
+func _fade_veil(a: float, t: float) -> void:
+	if opts.has("smoke") or opts.has("hunt"):
+		_veil.color.a = 0.0
+		return
+	var tw := create_tween()
+	tw.tween_property(_veil, "color:a", a, t)
+	await tw.finished
+
+
+## R66: a big word across the arena (Victory, Defeat, the room or the boss), swelling in and fading away.
+func _show_banner(txt: String, c: Color, small := false) -> void:
+	if _banner == null:
+		_banner = Label.new()
+		_banner.add_theme_font_override("font", Gothic.heading_font())
+		_banner.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+		_banner.add_theme_constant_override("outline_size", 14)
+		_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		_ui.add_child(_banner)
+	if _banner_tw and _banner_tw.is_valid():
+		_banner_tw.kill()
+	_banner.visible = false
+	await get_tree().process_frame   # after the page is drawn, so the banner knows where the panel is
+	_banner.text = txt
+	_banner.add_theme_font_size_override("font_size", 46 if small else 86)
+	_banner.add_theme_color_override("font_color", c)
+	_banner.size = Vector2(900, 140)
+	var room_w := _ui.size.x   # centred over the arena, left of the page panel when it is open
+	if _sheet and _sheet.visible and _sheet.global_position.x > 400:
+		room_w = _sheet.global_position.x
+	_banner.position = Vector2((room_w - 900) / 2.0, _ui.size.y * 0.16)
+	_banner.pivot_offset = _banner.size / 2.0
+	_banner.scale = Vector2(1.25, 1.25)
+	_banner.modulate.a = 0.0
+	_banner.visible = true
+	_banner_tw = create_tween()
+	_banner_tw.set_parallel(true)
+	_banner_tw.tween_property(_banner, "modulate:a", 1.0, 0.18)
+	_banner_tw.tween_property(_banner, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_banner_tw.chain().tween_interval(1.1 if small else 1.7)
+	_banner_tw.chain().tween_property(_banner, "modulate:a", 0.0, 0.5)
 
 
 func _autosave() -> void:
@@ -799,6 +866,9 @@ func _render_blocks(box: VBoxContainer, nodes: Array) -> void:
 			var made := box.get_child(before)
 			made.set_meta("blk", key)
 			want.append(made)
+			if made is CanvasItem and not opts.has("hunt"):   # R66: a block that is new on the page fades in
+				made.modulate.a = 0.0
+				create_tween().tween_property(made, "modulate:a", 1.0, 0.14)
 	for c in have.values():   # blocks the page no longer has: kept a while, for going back to that page
 		box.remove_child(c)
 		if c.has_meta("torn"):
@@ -951,7 +1021,7 @@ func _auto() -> void:
 	if opts.has("shot") and opts.get("at", "battle") == "battle":
 		speed = 1.0
 		await _press("act", "strike")
-		await get_tree().create_timer(1.2).timeout
+		await get_tree().create_timer(float(opts.get("wait", 1.2))).timeout   # --wait=SEC: how long after the press
 		await _shot()
 		return
 	var turns := 0
