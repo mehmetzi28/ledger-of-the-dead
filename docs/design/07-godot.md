@@ -225,3 +225,10 @@ Buttons send the same action and key as the HTML ones, so the rules do not chang
 `native` (a bridge command) turns native screens on; the game sends it at start unless run with `--pages`. The dev
 runners (tests, bots, viewcheck) leave it off, so the 160 page trees, the tests and the bots compare the HTML as
 before. R55 part A is the Bone Market's buy and sell views; CI smoke-tests selling every trophy and buying on them.
+
+Part B (the army) puts several screens on one page: `state.screens` holds each placed screen's data by key
+(`market`, `army`, `reserve`, `charms`). `armyList` and `charmsHTML` hand their own filtered, sorted lists to
+`L_Screens` (`army_place`, `charms_place`) and get a placeholder back, so the order, filters and views stay the page's.
+Where a screen needs buttons the web page builds (a compact row's Front, Info, Name, Reserve and Release; a charm's
+Make), it lays that HTML out with the page reader and keeps only the buttons; an open minion card keeps the web card's
+working parts (charm picker, links, details, bars, buttons) under a header the screen draws.

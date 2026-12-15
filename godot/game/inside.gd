@@ -2213,11 +2213,11 @@ static func state():
 	if o is Dictionary: o["music"] = musicInfo()
 	else: J.sk(o, "music", musicInfo())
 	if (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle")):
-		L_Screens.active = ""
+		L_Screens.reset()
 		if o is Dictionary: o["page"] = page()
 		else: J.sk(o, "page", page())
 		var scr = L_Screens.data()   # R55: a native screen the page placed
-		if scr != null: o["screen"] = scr
+		if scr != null: o["screens"] = scr
 		if o is Dictionary: o["rail"] = rail()
 		else: J.sk(o, "rail", rail())
 		pass
