@@ -601,18 +601,18 @@ static func cryptHTML():
 		pass
 	var _f2 = func(x_1 = null, i = null):
 		return (((((((((((((((((((("<button class=\"btn small crypt-room" + (" primary" if J.eq(i, sel) else "")) + "\" role=\"listitem\" data-a=\"crsel\" data-k=\"") + J.s(i)) + "\" data-drop=\"") + J.s(i)) + "\" title=\"") + J.s(J.g(J.gi(L_GameCrypt.CR_ROOM, (x_1.get("t") if x_1 is Dictionary else J.g(x_1, "t"))), "d"))) + "\">") + J.s(J.add(i, 1.0))) + ". ") + J.s(J.g(J.gi(L_GameCrypt.CR_ROOM, (x_1.get("t") if x_1 is Dictionary else J.g(x_1, "t"))), "name"))) + " &middot; ") + J.s(J.length_(L_GameCrypt.crPosts(i)))) + "/") + J.s(L_GameCrypt.CR_POST)) + " &middot; ") + J.s(J.length_((x_1.get("tr") if x_1 is Dictionary else J.g(x_1, "tr"))))) + "/") + J.s(L_GameCrypt.CR_TRAPS)) + "</button>")
-	h = (J.s(h) + (("<div class=\"crypt-map\" role=\"list\">" + J.mc_join(J.mc_map((C.get("rooms") if C is Dictionary else J.g(C, "rooms")), _f2), "<span aria-hidden=\"true\">&rarr;</span>")) + "</div>"))
+	h = (J.s(h) + J.s(L_Screens.crypt_plan((C.get("rooms") if C is Dictionary else J.g(C, "rooms")), sel, (("<div class=\"crypt-map\" role=\"list\">" + J.mc_join(J.mc_map((C.get("rooms") if C is Dictionary else J.g(C, "rooms")), _f2), "<span aria-hidden=\"true\">&rarr;</span>")) + "</div>"))))
 	h = (J.s(h) + (((((("<p class=\"group-h\">" + J.s(J.add(sel, 1.0))) + ". ") + J.s(J.g(J.gi(L_GameCrypt.CR_ROOM, (R.get("t") if R is Dictionary else J.g(R, "t"))), "name"))) + "</p><p class=\"u-sub\">") + J.s(J.g(J.gi(L_GameCrypt.CR_ROOM, (R.get("t") if R is Dictionary else J.g(R, "t"))), "d"))) + "</p>"))
 	if (not J.eq((R.get("t") if R is Dictionary else J.g(R, "t")), "treasure")):
 		var _f3 = func(t = null):
 			return (not J.eq(t, (R.get("t") if R is Dictionary else J.g(R, "t"))))
 		var _f4 = func(t_1 = null):
 			return (((((((((((("<button class=\"btn small\" data-a=\"crtype\" data-k=\"" + J.s(sel)) + ":") + J.s(t_1)) + "\" title=\"") + J.s(J.g(J.gi(L_GameCrypt.CR_ROOM, t_1), "d"))) + "\"") + (" disabled" if J.lt(J.g(L_GameData.S, "gold"), L_GameCrypt.CR_RETYPE) else "")) + ">Make it a ") + J.s(J.g(J.gi(L_GameCrypt.CR_ROOM, t_1), "name"))) + " &middot; ") + J.s(L_GameCrypt.CR_RETYPE)) + " gold</button>")
-		h = (J.s(h) + (("<div class=\"btns\">" + J.mc_join(J.mc_map(J.mc_filter(L_GameCrypt.CR_TYPES, _f3), _f4), "")) + "</div>"))
+		h = (J.s(h) + (("<div class=\"btns\">" + J.s(L_Screens.picks("crtype", [], J.mc_join(J.mc_map(J.mc_filter(L_GameCrypt.CR_TYPES, _f3), _f4), "")))) + "</div>"))
 		pass
 	var _f5 = func(m = null):
 		return ((((((((((("<div class=\"tt-row\"><div><h4>" + J.s((m.get("nick") if m is Dictionary else J.g(m, "nick")))) + "</h4><small>") + J.s((m.get("kind") if m is Dictionary else J.g(m, "kind")))) + " &middot; ") + J.s((m.get("role") if m is Dictionary else J.g(m, "role")))) + " &middot; level ") + J.s((m.get("lvl") if m is Dictionary else J.g(m, "lvl")))) + (" &middot; out for the day" if J.ge((m.get("crOut") if m is Dictionary else J.g(m, "crOut")), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))) else "")) + "</small></div><div class=\"btns\"><button class=\"btn small\" data-a=\"crpost\" data-k=\"") + J.s((m.get("uid") if m is Dictionary else J.g(m, "uid")))) + ":-1\">Take off</button></div></div>")
-	h = (J.s(h) + (("<p class=\"group-h\">Posts</p><div class=\"items\">" + J.mc_join(J.mc_map(L_GameCrypt.crPosts(sel), _f5), "")) + "</div>"))
+	h = (J.s(h) + (("<p class=\"group-h\">Posts</p><div class=\"items\">" + J.s(L_Screens.picks("crpost", L_GameCrypt.crPosts(sel), J.mc_join(J.mc_map(L_GameCrypt.crPosts(sel), _f5), "")))) + "</div>"))
 	if J.lt(J.length_(L_GameCrypt.crPosts(sel)), L_GameCrypt.CR_POST):
 		var _f6 = func(m_1 = null):
 			var _t7 = L_GameCrypt.crPostable(m_1)
@@ -622,7 +622,7 @@ static func cryptHTML():
 		var free = J.mc_slice(J.mc_sort(J.mc_filter(((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve")) if J.t((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve"))) else []), _f6), _f8), 0.0, 8.0)
 		var _f9 = func(m_2 = null):
 			return (((((((((("<button class=\"btn small\" data-a=\"crpost\" data-k=\"" + J.s((m_2.get("uid") if m_2 is Dictionary else J.g(m_2, "uid")))) + ":") + J.s(sel)) + "\" draggable=\"true\" data-drag=\"crpost:") + J.s((m_2.get("uid") if m_2 is Dictionary else J.g(m_2, "uid")))) + "\">Post ") + J.s((m_2.get("nick") if m_2 is Dictionary else J.g(m_2, "nick")))) + " (") + J.s((m_2.get("role") if m_2 is Dictionary else J.g(m_2, "role")))) + ")</button>")
-		h = (J.s(h) + ((("<div class=\"btns\">" + J.mc_join(J.mc_map(free, _f9), "")) + "</div>") if J.t((float(free.size()) if free is Array else J.length_(free))) else "<p class=\"u-sub\">No free minions in the Reserve.</p>"))
+		h = (J.s(h) + ((("<div class=\"btns\">" + J.s(L_Screens.picks("crfree", free, J.mc_join(J.mc_map(free, _f9), "")))) + "</div>") if J.t((float(free.size()) if free is Array else J.length_(free))) else "<p class=\"u-sub\">No free minions in the Reserve.</p>"))
 		pass
 	var _f10 = func(k = null):
 		return (((((((("<button class=\"btn small warn\" data-a=\"cruntrap\" data-k=\"" + J.s(sel)) + ":") + J.s(k)) + "\" title=\"") + J.s(J.g(J.gi(L_GameCrypt.CR_TRAP, k), "desc"))) + "\">") + J.s(J.g(J.gi(L_GameCrypt.CR_TRAP, k), "name"))) + " (take down)</button>")
@@ -631,12 +631,12 @@ static func cryptHTML():
 	var _f12 = func(k_2 = null):
 		var w = L_GameCrypt.crTrapWhy(sel, k_2)
 		return (((((((((((((((((("<button class=\"btn small\" data-a=\"crtrap\" data-k=\"" + J.s(sel)) + ":") + J.s(k_2)) + "\" draggable=\"true\" data-drag=\"crtrap:") + J.s(k_2)) + "\" title=\"") + J.s(J.g(J.gi(L_GameCrypt.CR_TRAP, k_2), "desc"))) + ((" " + J.s(w)) if (w is Array or w is Dictionary or (w and w == w)) else "")) + "\"") + (" disabled" if (w is Array or w is Dictionary or (w and w == w)) else "")) + ">") + J.s(J.g(J.gi(L_GameCrypt.CR_TRAP, k_2), "name"))) + " &middot; ") + J.s(J.g(J.gi(L_GameCrypt.CR_TRAP, k_2), "g"))) + " gold") + (((", " + J.s(J.g(J.gi(L_GameCrypt.CR_TRAP, k_2), "d"))) + " dust") if J.t(J.g(J.gi(L_GameCrypt.CR_TRAP, k_2), "d")) else "")) + "</button>") + J.s(L_UiPanels.psTrapBtn(sel, k_2)))
-	h = (J.s(h) + ((("<p class=\"group-h\">Traps</p><div class=\"btns\">" + J.mc_join(J.mc_map((R.get("tr") if R is Dictionary else J.g(R, "tr")), _f10), "")) + J.mc_join(J.mc_map(J.mc_filter(J.call_static("Object", "keys", [L_GameCrypt.CR_TRAP]), _f11), _f12), "")) + "</div>"))
+	h = (J.s(h) + ((("<p class=\"group-h\">Traps</p><div class=\"btns\">" + J.s(L_Screens.picks("crtrap", [], J.add(J.mc_join(J.mc_map((R.get("tr") if R is Dictionary else J.g(R, "tr")), _f10), ""), J.mc_join(J.mc_map(J.mc_filter(J.call_static("Object", "keys", [L_GameCrypt.CR_TRAP]), _f11), _f12), "")))))) + "</div>"))
 	if J.lt(J.length_((C.get("rooms") if C is Dictionary else J.g(C, "rooms"))), L_GameCrypt.cryptCap()):
 		var _f13 = func(t_2 = null):
 			var w_1 = L_GameCrypt.crAddWhy(t_2)
 			return ((((((((("<button class=\"btn small\" data-a=\"cradd\" data-k=\"" + J.s(t_2)) + "\" title=\"") + J.s(J.g(J.gi(L_GameCrypt.CR_ROOM, t_2), "d"))) + ((" " + J.s(w_1)) if (w_1 is Array or w_1 is Dictionary or (w_1 and w_1 == w_1)) else "")) + "\"") + (" disabled" if (w_1 is Array or w_1 is Dictionary or (w_1 and w_1 == w_1)) else "")) + ">") + J.s(J.g(J.gi(L_GameCrypt.CR_ROOM, t_2), "name"))) + "</button>")
-		h = (J.s(h) + (((("<p class=\"group-h\">Dig a room (" + J.s(L_GameCrypt.crRoomG())) + " gold)</p><div class=\"btns\">") + J.mc_join(J.mc_map(L_GameCrypt.CR_TYPES, _f13), "")) + "</div>"))
+		h = (J.s(h) + (((("<p class=\"group-h\">Dig a room (" + J.s(L_GameCrypt.crRoomG())) + " gold)</p><div class=\"btns\">") + J.s(L_Screens.picks("cradd", [], J.mc_join(J.mc_map(L_GameCrypt.CR_TYPES, _f13), "")))) + "</div>"))
 		pass
 	var _f14 = func(v = null):
 		return (((((("<button class=\"btn small" + (" primary" if J.eq((C.get("share") if C is Dictionary else J.g(C, "share")), v) else "")) + "\" data-a=\"crshare\" data-k=\"") + J.s(v)) + "\">") + J.s(J.m_round((J.n(v) * 100.0)))) + "% of your gold</button>")

@@ -124,7 +124,7 @@ static func data() -> Variant:   # {key: data} of the screens the page placed, o
 		elif k == "bstrip": o[k] = _lists.get(k)
 		elif k == "places" or k == "doors": o[k] = _lists.get(k)
 		elif k.begins_with("vcard:"): o[k] = vcard(k.substr(6))
-		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k.begins_with("pit:") or k.begins_with("god:") or k == "runs" or k == "purse": o[k] = _lists.get(k)
+		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k.begins_with("pit:") or k.begins_with("god:") or k == "crplan" or k == "runs" or k == "purse": o[k] = _lists.get(k)
 	return o
 
 static func _place(k: String) -> String:
@@ -945,7 +945,11 @@ static func picks(kind: String, list, html) -> Variant:
 		var t := {"a": J.s(b.get("a")), "k": b.get("k"), "label": J.s(b.get("label")), "on": b.get("on", true), "tip": J.s(b.get("tip", "")), "sel": b.get("sel", false)}
 		var x = L_[j] if j < L_.size() else null
 		if x != null:
-			if kind == "rcmd" or kind == "rsq" or kind == "pitf":
+			if kind == "crpost":   # a posted minion: its face, its name, the button's own word under it
+				t["ic"] = _ic(L_UiIcons.ico(J.g(x, "kind"), J.g(x, "rankI"), x))
+				t["sub"] = t.label
+				t["label"] = J.s(J.g(x, "nick")) + " · " + tx("Lv") + " " + str(int(J.n(J.g(x, "lvl"))))
+			elif kind == "rcmd" or kind == "rsq" or kind == "pitf" or kind == "crfree":
 				t["ic"] = _ic(L_UiIcons.ico(J.g(x, "kind") if J.t(J.g(x, "kind")) else J.g(x, "name"), J.g(x, "rankI"), x))
 			elif kind == "hunt":
 				t["ic"] = _ic(L_UiIcons.ico(x if x is String else J.g(x, "kind")))
@@ -963,6 +967,10 @@ static func picks(kind: String, list, html) -> Variant:
 				t["g"] = J.s(J.g(x, "k"))
 		elif kind == "task" and t.a == "apsel":
 			t["g"] = "study"
+		if kind == "crtype" or kind == "cradd" or kind == "crtrap":   # the crypt's room kinds and traps, by the button's key
+			var last := J.s(t.k).get_slice(":", J.s(t.k).get_slice_count(":") - 1)
+			t["g"] = ("trap:" if kind == "crtrap" else "room:") + last
+			if t.a == "cruntrap": t["sel"] = true
 		tiles.append(t)
 	if tiles.is_empty(): return html
 	var key := "pick:" + str(active.size())
@@ -1053,3 +1061,18 @@ static func god_place(id, k, pc, parts, html) -> Variant:
 		"rank": int(J.n(k)), "ranks": int(J.n(L_GamePantheon.DEV_RANKS)), "pc": J.n(pc), "l_rank": tx("rank"), "l_boons": tx("Boons"),
 		"top": _tree(J.s(P[0])), "rest": _tree(J.s(P[1])), "boons": boons, "acts": _btns(_tree(J.s(P[2])))}
 	return _place(key)
+
+# ------------------------------------------------------------------ The crypt (R62 A)
+# the rooms as a drawn plan, entrance to treasure: each a chamber with its kind's sign, posts and traps as pips, the chosen one lit
+static func crypt_plan(rooms, sel, html) -> Variant:
+	if not native: return html
+	var bs := _btns(_tree(J.s(html)))
+	var R: Array = J.to_array(rooms)
+	var out := []
+	for i in R.size():
+		var x = R[i]
+		var t := J.s(J.g(x, "t"))
+		out.append({"t": t, "name": tx(J.g(J.gi(L_GameCrypt.CR_ROOM, t), "name")), "posts": int(J.length_(L_GameCrypt.crPosts(float(i)))),
+			"traps": int(J.length_(J.g(x, "tr"))), "sel": i == int(J.n(sel)), "b": (bs[i] if i < bs.size() else {})})
+	_lists["crplan"] = {"k": "crplan", "rooms": out, "pmax": int(J.n(L_GameCrypt.CR_POST)), "tmax": int(J.n(L_GameCrypt.CR_TRAPS))}
+	return _place("crplan")
