@@ -1,0 +1,307 @@
+{
+ "STIERS": [
+  {
+   "name": "Militia",
+   "rule": "The militia, crossbowmen, chaplains and a witch-hunter; the Inquisitor Captain leads."
+  },
+  {
+   "name": "Templars",
+   "rule": "Templar Shieldwalls and Flagellants join; the first wave brings a Templar elite."
+  },
+  {
+   "name": "Inquisition",
+   "rule": "Relic Bearers and Exorcists join; four waves; the Witchfinder General leads."
+  },
+  {
+   "name": "Crusade",
+   "rule": "Pyre Priests and a Hound Master with his hounds join; the attackers burn the perk of one building you did not guard for the night; the Saint of Pyres leads."
+  },
+  {
+   "name": "Purge",
+   "rule": "All of them; five waves; the Grand Inquisitor leads, in two phases."
+  }
+ ],
+ "SIEGE2_FOES": {
+  "templar": [
+   "Templar Shieldwall",
+   "vanguard",
+   1.5,
+   0.8
+  ],
+  "flag": [
+   "Flagellant",
+   "reaper",
+   1,
+   1.25
+  ],
+  "relic": [
+   "Relic Bearer",
+   "striker",
+   0.9,
+   0.7
+  ],
+  "exor": [
+   "Exorcist",
+   "striker",
+   0.9,
+   1.15
+  ],
+  "pyre": [
+   "Pyre Priest",
+   "striker",
+   0.85,
+   1.2
+  ],
+  "hound": [
+   "Hound Master",
+   "reaper",
+   1.1,
+   1.1
+  ],
+  "dog": [
+   "War Hound",
+   "striker",
+   0.6,
+   0.9
+  ]
+ },
+ "STIER_WAVES": [
+  null,
+  [
+   [
+    "templar*",
+    "vanguard",
+    "striker"
+   ],
+   [
+    "templar",
+    "striker",
+    "mender",
+    "flag"
+   ],
+   [
+    "boss",
+    "templar",
+    "striker",
+    "mender"
+   ]
+  ],
+  [
+   [
+    "templar*",
+    "vanguard",
+    "striker"
+   ],
+   [
+    "templar",
+    "exor",
+    "mender",
+    "flag"
+   ],
+   [
+    "templar",
+    "relic",
+    "striker",
+    "reaper"
+   ],
+   [
+    "boss",
+    "templar",
+    "exor",
+    "mender"
+   ]
+  ],
+  [
+   [
+    "templar*",
+    "flag",
+    "striker"
+   ],
+   [
+    "templar",
+    "exor",
+    "mender",
+    "pyre"
+   ],
+   [
+    "hound",
+    "dog",
+    "dog",
+    "relic"
+   ],
+   [
+    "boss",
+    "templar",
+    "pyre",
+    "mender"
+   ]
+  ],
+  [
+   [
+    "templar*",
+    "flag",
+    "striker"
+   ],
+   [
+    "templar",
+    "exor",
+    "mender",
+    "pyre"
+   ],
+   [
+    "hound",
+    "dog",
+    "dog",
+    "relic"
+   ],
+   [
+    "templar",
+    "flag",
+    "exor",
+    "reaper"
+   ],
+   [
+    "boss",
+    "templar",
+    "pyre",
+    "relic"
+   ]
+  ]
+ ],
+ "ROADS": {
+  "north": {
+   "name": "North road",
+   "pay": 1.25,
+   "desc": "One more foe in every wave, and the Bell Tower's defenses work twice as hard. Pays 25% more."
+  },
+  "river": {
+   "name": "River gate",
+   "pay": 1.15,
+   "desc": "One foe fewer in every wave, but every one an elite, and the boss acts a turn later. Pays 15% more."
+  },
+  "grave": {
+   "name": "Graveyard",
+   "pay": 1,
+   "desc": "Waves as usual. The Ossuary raises two fallen attackers at each wave instead of one."
+  }
+ },
+ "BOSS_ABIL+": {
+  "witchmark": {
+   "name": "Mark of the Witch",
+   "every": 3,
+   "warn": false,
+   "desc": "Marks your strongest minion for 3 turns: it takes 50% more damage from every blow."
+  },
+  "pyre": {
+   "name": "Pyre Sentence",
+   "every": 3,
+   "warn": true,
+   "desc": "Burns the marked minion (your strongest, if none is marked) for 180% of its attack as fire, and it burns for 2 turns."
+  },
+  "pillar": {
+   "name": "Pillar of Fire",
+   "every": 3,
+   "warn": true,
+   "desc": "A column of fire: 130% of its attack on one unit of your front row and one of your back row (you, where a row is empty)."
+  },
+  "sermon": {
+   "name": "Sermon",
+   "every": 4,
+   "warn": false,
+   "desc": "Every attacker deals 20% more damage for 2 turns."
+  }
+ },
+ "BOSS_KIT+": {
+  "The Witchfinder General": {
+   "moves": [
+    "witchmark",
+    "pyre",
+    "decree"
+   ]
+  },
+  "The Saint of Pyres": {
+   "moves": [
+    "pillar",
+    "sermon",
+    "decree"
+   ]
+  },
+  "The Grand Inquisitor": {
+   "moves": [
+    "decree",
+    "witchmark",
+    "pyre",
+    "pillar"
+   ],
+   "twist": "absolve"
+  }
+ },
+ "BOSS_LINES+": {
+  "The Witchfinder General": [
+   "I have burned a hundred of your kind. Their names were shorter than yours.",
+   "The pyre... was meant for you..."
+  ],
+  "The Saint of Pyres": [
+   "Kneel in the fire, and be made clean.",
+   "Even ash... remembers the flame."
+  ],
+  "The Grand Inquisitor": [
+   "The Inquisition has read your Ledger. It ends tonight.",
+   "Then the Church... was wrong about you. Write that down."
+  ]
+ },
+ "WORKS": {
+  "caltrops": {
+   "name": "Caltrop field",
+   "g": 800,
+   "d": 0,
+   "desc": "Every attacker in the first wave bleeds for 4% of its max HP a turn for 3 turns."
+  },
+  "oil": {
+   "name": "Oil cauldron",
+   "g": 1500,
+   "d": 10,
+   "desc": "The first wave's front row is scalded for 15% of its max HP as fire."
+  },
+  "palisade": {
+   "name": "Bone palisade",
+   "g": 2000,
+   "d": 20,
+   "desc": "At the start of every wave your front-row minions gain a Bone Shield worth 15% of their max HP."
+  },
+  "catapult": {
+   "name": "Corpse catapult",
+   "g": 3000,
+   "d": 30,
+   "desc": "From the second wave, a fallen attacker is flung back over the wall: every attacker takes 8% of its max HP."
+  },
+  "wards": {
+   "name": "Ward stones",
+   "g": 5000,
+   "d": 50,
+   "desc": "Once a wave, a Royal Decree, Hymn of Silence, Verse of Binding or Decree of Nothing breaks on the stones."
+  }
+ },
+ "SIEGE_ARC": [
+  {
+   "t": 2,
+   "name": "Templars on the road",
+   "m": "Steel on the hill road at dawn: Templars, riding under the Church's white banner. The militia step aside for them. Someone in the town has written to the Inquisition, and the Inquisition has written back."
+  },
+  {
+   "t": 3,
+   "name": "An Inquisitor's letter",
+   "m": "A letter nailed to your gate, sealed in red wax: \"To the keeper of the book. You are named. Your dead are named. The Witchfinder General comes to read your names aloud, and burn them one by one.\""
+  },
+  {
+   "t": 4,
+   "name": "The pyres in the valley",
+   "m": "The valley smells of smoke. They are burning the old graveyards before you can reach them, and singing as they do it. A Saint walks at the head of the crusade, and the fire does not touch her."
+  },
+  {
+   "t": 5,
+   "name": "The last crusade",
+   "m": "Every bell in the valley rings at once. The Grand Inquisitor has come himself, with every Templar the Church could spare. This is not a siege. It is a Purge, and it means to end at your door."
+  }
+ ]
+}

@@ -77,7 +77,7 @@ static var SET_BONUS = null
 static var USET = null
 
 static func _top():
-	BOSS_ABIL = {"swarm": {"name": "Call the Swarm", "every": 3.0, "warn": false, "desc": "Calls two more of its kind into the fight."}, "bonewall": {"name": "Bone Wall", "every": 4.0, "warn": false, "desc": "Shields every foe for 20% of its max HP (a shield holds at most 40%)."}, "cinder": {"name": "Cinder Wave", "every": 3.0, "warn": true, "desc": "Hits you and every minion for 70% of its attack and burns each of you for 2 turns."}, "hymn": {"name": "Hymn of Silence", "every": 4.0, "warn": true, "desc": "Silences your skills for 2 turns and mends every foe for 10% of its max HP."}, "seedfall": {"name": "Seedfall", "every": 4.0, "warn": false, "desc": "Mends every foe for 15% of its max HP and sprouts a new one."}, "decree": {"name": "Royal Decree", "every": 4.0, "warn": true, "desc": "One blow worth 45% of your max HP. Ward soaks it."}, "sunder": {"name": "Sundering Blow", "every": 3.0, "warn": true, "desc": "One blow worth 35% of your max HP. Taunt turns it onto a vanguard; a Focus crit or Grave Chill breaks it."}}
+	BOSS_ABIL = J.data("game_gate_rules", "BOSS_ABIL")
 	GATE_ABIL = ["swarm", "bonewall", "cinder", "hymn", "seedfall", "decree"]
 	SUMMON_CAP = 4.0
 	BULK_TIERS = [2.0, 3.0, 4.0]
@@ -87,7 +87,7 @@ static func _top():
 	J.sk((DOTS.get("burn") if DOTS is Dictionary else J.g(DOTS, "burn")), "tip", "Fire burns at the end of each turn.")
 	J.sk((DOTS.get("blight") if DOTS is Dictionary else J.g(DOTS, "blight")), "tip", "Rot eats HP at the end of each turn and halves the healing received.")
 	BLIGHT_HEAL = 0.5
-	CONDS = {"sundered": {"name": "Sundered", "desc": "Armor cracked: takes 25% more damage."}, "hexed": {"name": "Hexed", "desc": "Deals 20% less damage."}, "hasted": {"name": "Hasted", "desc": "Strikes again for 50% damage at the end of each turn."}, "chilled": {"name": "Chilled", "desc": "Slowed by frost: takes 20% more damage."}}
+	CONDS = J.data("game_gate_rules", "CONDS")
 	SUNDER_MUL = 1.25
 	HEX_MUL = 0.8
 	HASTE_MUL = 0.5
@@ -96,28 +96,28 @@ static func _top():
 	VAN_SUNDER = 0.1
 	MELEE = {"vanguard": 1.0, "reaper": 1.0}
 	BACK_MELEE = 0.5
-	COMBOS = {"frostbreak": {"name": "Frostbreak", "desc": "Your Strike, Bone Spear or Reap on a foe that is Frozen and Chilled deals 50% more, and the blow breaks the freeze."}, "rot": {"name": "Spreading Rot", "desc": "Corpse Explosion with a Blighted body or a Blighted foe in the room spreads that Blight to every foe it hits."}, "fizzle": {"name": "Fizzle", "desc": "A Hexed foe cannot crit: its crit lands as a plain hit and opens no wound."}, "breach": {"name": "Breach", "desc": "Under Execute, your reapers ignore the armor of Sundered foes."}, "swift": {"name": "Swift Blow", "desc": "A Hasted minion's follow-up strike carries its venom, blight, sunder and hex like a normal hit."}}
+	COMBOS = J.data("game_gate_rules", "COMBOS")
 	FROSTBREAK = 1.5
 	EVENT_CHANCE = 0.3
 	var _f1 = func(k = null):
 		return ((not J.eq(L_GamePantheon.faithOf(), "dis")) if J.t((k is String and k == "desecrate")) else (k is String and k == "desecrate"))
-	EVENTS = {"shrine": {"name": "A blood shrine", "text": "Old blood crusts a stone basin. Feed it, and it sharpens every blow for the rest of this gate.", "opts": [["bleed", "Feed it 20% of your max HP"], ["pass", "Walk past"]]}, "pedlar": {"name": "A wandering pedlar", "text": "A hooded dead man rattles a tray of bottles and asks half the market price.", "opts": [["buy", "Buy"], ["pass", "Wave him off"]]}, "coffer": {"name": "A sealed coffer", "text": "An iron box, chained shut. It might hold gold and gear, or a trap.", "opts": [["open", "Force it open"], ["pass", "Leave it"]]}, "oldgods": {"name": "A shrine of Morrow", "faith": "hon", "text": "A clean stone in a dirty place, still warm with the Last Light. Morrow knows its own.", "opts": [["pray", "Pray (heal 30% HP, refill mana, +20 devotion)"], ["pass", "Walk past"]]}, "defiled": {"name": "A defiled altar", "faith": "dis", "text": "Someone gutted the old altar and left the offerings. The Profane take what is owed.", "opts": [["take", "Take the offerings (lose 10% HP, gain gold, a Soul and 20 devotion)"], ["pass", "Walk past"]]}, "vshrine": {"name": "A shrine of Vesh", "faith": "vesh", "text": "A block of old ice with a body asleep inside it, unspoiled. The Cold Mother knows her own.", "opts": [["pray", "Pray (heal 30% HP, refill mana, +20 devotion)"], ["pass", "Walk past"]]}, "ushrine": {"name": "A shrine of Ulm", "faith": "ulm", "text": "A ring of bones planted like seed, and something green growing from them. Ulm knows his own.", "opts": [["pray", "Pray (heal 30% HP, refill mana, +20 devotion)"], ["pass", "Walk past"]]}, "cshrine": {"name": "A shrine of the Choir", "faith": "choir", "text": "A hollow stone that hums with many voices, very softly. The Choir knows its own.", "opts": [["pray", "Pray (heal 30% HP, refill mana, +20 devotion)"], ["pass", "Walk past"]]}, "godshrine": {"name": "Another god's shrine", "faith": "*", "text": "A shrine to a god you did not swear to. Its keeper is long dead, but the god is listening.", "opts": [["convert", "Convert to this god (keep half your devotion)"], ["desecrate", "Desecrate it (the Profane only: gold and 10 devotion)"], ["pass", "Walk past"]], "off": _f1}, "straggler": {"name": "A wounded straggler", "text": "One of the gate's dead drags itself away from the fight, broken.", "opts": [["raise", "Take it as it is (free raise, +25%)"], ["finish", "Finish it (bonus XP)"]]}}
+	EVENTS = {"shrine": {"name": "A blood shrine", "text": "Old blood crusts a stone basin. Feed it, and it sharpens every blow for the rest of this gate.", "opts": [["bleed", "Feed it 20% of your max HP"], ["pass", "Walk past"]]}, "pedlar": {"name": "A wandering pedlar", "text": "A hooded dead man rattles a tray of bottles and asks half the market price.", "opts": [["buy", "Buy"], ["pass", "Wave him off"]]}, "coffer": {"name": "A sealed coffer", "text": "An iron box, chained shut. It might hold gold and gear, or a trap.", "opts": [["open", "Force it open"], ["pass", "Leave it"]]}, "oldgods": J.data("game_gate_rules", "EVENTS.oldgods"), "defiled": J.data("game_gate_rules", "EVENTS.defiled"), "vshrine": J.data("game_gate_rules", "EVENTS.vshrine"), "ushrine": J.data("game_gate_rules", "EVENTS.ushrine"), "cshrine": J.data("game_gate_rules", "EVENTS.cshrine"), "godshrine": {"name": "Another god's shrine", "faith": "*", "text": "A shrine to a god you did not swear to. Its keeper is long dead, but the god is listening.", "opts": [["convert", "Convert to this god (keep half your devotion)"], ["desecrate", "Desecrate it (the Profane only: gold and 10 devotion)"], ["pass", "Walk past"]], "off": _f1}, "straggler": {"name": "A wounded straggler", "text": "One of the gate's dead drags itself away from the fight, broken.", "opts": [["raise", "Take it as it is (free raise, +25%)"], ["finish", "Finish it (bonus XP)"]]}}
 	STRAGGLER_BONUS = 25.0
 	FAITH_EVENT = 0.25
 	SHRINE_OTHER = 0.3
-	CORPSE_CONDS = {"preserved": {"name": "Preserved", "raise": 15.0, "trait": "rimeborn", "when": "Frozen when it died.", "story": "Pulled from the ice: its hits Chill."}, "clean": {"name": "Clean", "raise": 8.0, "trait": "unmarred", "when": "Killed by your Reap, or by a reaper under Execute.", "story": "Cut down clean: nothing of it was spoiled."}, "rot": {"name": "Rotten", "raise": (-10.0), "trait": "necrotic", "when": "Died Blighted.", "story": "Risen from the rot: its hits Blight."}, "tainted": {"name": "Tainted", "raise": (-5.0), "trait": "venom", "when": "Killed by poison.", "story": "Venom still in its veins: its hits Poison."}, "charred": {"name": "Charred", "raise": (-10.0), "trait": "cinderborn", "when": "Killed by a burn.", "story": "Raised from the ashes: its hits Burn."}, "undone": {"name": "Undone", "raise": 10.0, "trait": "undone", "when": "Killed by damage of a type it was weak to.", "story": "Undone by its weakness: it keeps an echo of its kind's kit."}, "mangled": {"name": "Mangled", "raise": (-8.0), "trait": "stitched", "when": "The killing blow went past its HP by more than its max HP.", "story": "Sewn back together: it gets up once more."}}
+	CORPSE_CONDS = J.data("game_gate_rules", "CORPSE_CONDS")
 	RIME_CH = J.div(1.0, 3.0)
 	CINDER_CH = J.div(1.0, 3.0)
 	CINDER_K = 0.15
 	UNMARRED_K = 0.15
 	STITCH_HP = 0.25
 	STITCH_MAX = 0.9
-	MODS = {"volatile": {"name": "Volatile dead", "desc": "Foes burst when they die and hurt you for 30% of their attack, at most 6% of your max HP (never below 1 HP; ward soaks it)."}, "drought": {"name": "Drought", "desc": "No mana comes back at the end of a turn. Strike still gives 3."}, "fury": {"name": "Fury", "desc": "Foes deal 25% more damage."}, "bulwark": {"name": "Bulwark", "desc": "Foes have 30% more HP."}, "horde": {"name": "Horde", "desc": "Every room holds one more foe."}}
+	MODS = J.data("game_gate_rules", "MODS")
 	MOD_XP = 1.25
 	MOD_GOLD = 2.0
 	MOD_DROP = 1.5
 	MOD_REWARD = "Foes +15% HP and attack. Double gold and trophies, +25% XP, +50% gear."
-	OMENS = {"bloodmoon": {"name": "Blood Moon", "desc": "Elites are twice as common."}, "paletide": {"name": "Pale Tide", "desc": "+10% chance to raise the dead."}, "ashfall": {"name": "Ashfall", "desc": "Bosses and wardens use their moves a turn sooner, and pay 25% more XP."}, "eclipse": {"name": "Black Eclipse", "desc": "Soul Siphon, the Siphon skills and blight deal 20% more. Foes crit 10% less often and miss 1 blow in 10."}, "boneharvest": {"name": "Bone Harvest", "desc": "Foes drop trophies 25% more often and elites one more. Any kill may leave bone dust: 1 kill in 4, and 3 from a boss."}, "ironrain": {"name": "Iron Rain", "desc": "Gear drops 10% more often and rolls bonus lines as if one tier higher. Foes wear heavier armor: 25% tougher to hurt, and they resist 15% of physical damage on top."}, "soulstorm": {"name": "Soul Storm", "desc": "Every room starts with one Soul harvested, and you regain 20% more mana each turn. Your shadow damage is 10% stronger. Foes deal 25% more damage."}, "longnight": {"name": "Long Night", "desc": "Vesh holds back the dawn: one more watch today. Foes have 10% more HP.", "god": "vesh"}, "rotbloom": {"name": "Rot Bloom", "desc": "Ulm's season: every foe starts each room Blighted, so a body rots unless it is frozen first.", "god": "ulm"}, "choirnight": {"name": "Choir Night", "desc": "Each room begins in silence: your skills wait a turn and foes' signature moves come a turn later. Minions deal 15% more damage.", "god": "choir"}}
+	OMENS = J.data("game_gate_rules", "OMENS")
 	var _f2 = func(k_1 = null):
 		return (not J.t(J.g(J.gi(OMENS, k_1), "god")))
 	OMEN_NAT = J.mc_filter(J.call_static("Object", "keys", [OMENS]), _f2)
@@ -145,7 +145,7 @@ static func _top():
 	CURSE_FOE = 1.15
 	HIST_N = 20.0
 	LIFE_KEYS = ["runs", "clears", "deaths", "fled", "rooms", "kills", "xp", "gold", "items", "raised", "souls", "wn", "wt", "ct", "cn", "stk"]
-	REC_NAME = {"rift": "Deepest Rift", "hit": "biggest hit", "kills": "most kills in one run", "gold": "most gold from one run", "floor": "deepest Tower floor", "tw10": "fastest 10-floor climb", "streak": "longest win streak", "taken": "most damage survived in one run", "mlv": "highest minion level", "ftr": "most traits on a fused minion", "held": "most gold held"}
+	REC_NAME = J.data("game_gate_rules", "REC_NAME")
 	REC_NUM = ["hit", "kills", "gold", "floor", "rift", "tw10", "streak", "taken", "mlv", "ftr", "held"]
 	RIFT_BAND = 5.0
 	TW_SPLIT = 10.0
@@ -153,11 +153,11 @@ static func _top():
 	ELITE_DROP = 2.0
 	ELITE_GOLD = 1.5
 	REST_HEAL = 0.4
-	DOORS = {"fight": {"name": "A dark passage", "desc": "Another room of the gate."}, "elite": {"name": "A bloodied arch", "desc": "Stronger foes (+25% HP and attack). Twice the gear drops and 50% more gold.", "s": "Foes +25% · gear x2 · gold +50%"}, "rest": {"name": "A quiet ossuary", "desc": "No fight. Rest to recover 40% of your HP and mana, and your army 40%.", "s": "Rest · +40% HP, mana, army"}, "treasure": {"name": "A sealed vault", "desc": "No fight. Gold and a piece of gear.", "s": "Gold + gear"}, "nem": {"name": "A sigil-marked door", "desc": "Your nemesis waits behind it, always seen: an elite that has downed your dead. Kill it to avenge them.", "s": "Your nemesis waits"}, "boss": {"name": "The boss chamber", "desc": "The master of this gate."}}
+	DOORS = J.data("game_gate_rules", "DOORS")
 	DOOR_TIP = {"swarm": (("At most " + J.s(SUMMON_CAP)) + " answer it in one fight"), "bonewall": "A shield holds at most 40% of a foe's HP", "seedfall": (("At most " + J.s(SUMMON_CAP)) + " sprout in one fight")}
 	SET_NAMES = ["Scavenger's Kit", "Drowned Vigil", "Ember Rite", "Choir of Bones", "Ironbark", "Pale Court", "The Scribe's Regalia"]
-	SET_BONUS = [{"2": {"hp": 15.0}, "3": {"goldp": 10.0}}, {"2": {"mana": 20.0}, "3": {"manap": 8.0}}, {"2": {"strength": 3.0}, "3": {"dmgp": 5.0}}, {"2": {"will": 3.0}, "3": {"mpow": 10.0}}, {"2": {"constitution": 4.0}, "3": {"drp": 5.0}}, {"2": {"mpow": 8.0}, "3": {"dmgp": 6.0, "drp": 3.0}}, {"2": {"sdmg": 10.0, "studyp": 10.0}, "3": {"margin": 1.0}}]
-	USET = [{"name": "Tithes of the Ledger", "from": "Rat Warren, Sunken Crypt and Ashen Barrow bosses", "ids": ["u0", "u1", "u2"], "b": {"2": {"mpow": 10.0, "raise": 5.0}, "3": {"dmgp": 8.0, "xpp": 10.0}}}, {"name": "Last Rites", "from": "Hollow Cathedral, Iron Orchard and Throne of Ash bosses", "ids": ["u3", "u4", "u5"], "b": {"2": {"manap": 10.0, "raise": 8.0}, "3": {"mpow": 15.0, "drp": 6.0}}}, {"name": "Wardens' Tribute", "from": "Tower floors 10, 20 and 30", "ids": ["w1", "w2", "w3"], "b": {"2": {"crit": 8.0, "hpp": 6.0}, "3": {"dmgp": 10.0, "regen": 2.0}}}, {"name": "The Fly-Duke's Court", "from": "Tower floors 40, 50 and 60", "ids": ["w4", "w5", "w6"], "b": {"2": {"mpow": 15.0}, "3": {"slot": 1.0, "manap": 12.0}}}, {"name": "Hell's Executioners", "from": "Tower floors 70, 80 and 90", "ids": ["w7", "w8", "w9"], "b": {"2": {"strength": 10.0, "drp": 5.0}, "3": {"dmgp": 12.0, "hpp": 10.0}}}, {"name": "Regalia of Ruin", "from": "Tower floor 100", "ids": ["w10", "w11", "w12"], "b": {"2": {"hpp": 10.0, "manap": 10.0}, "3": {"dmgp": 15.0, "drp": 10.0, "xpp": 15.0}}}]
+	SET_BONUS = J.data("game_gate_rules", "SET_BONUS")
+	USET = J.data("game_gate_rules", "USET")
 	var _f3 = func(u = null, i = null):
 		var _f4 = func(id = null):
 			J.sk(J.gi(L_GameData.ITEM, id), "uset", i)

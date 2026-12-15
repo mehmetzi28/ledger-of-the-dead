@@ -94,17 +94,17 @@ static func _top():
 	VIL_ALLY_ORE = 2.0
 	VIL_EMB = 3.0
 	VIL_GY_BIG = 2.0
-	VIL_PEOPLE = {"mill": {"cd": "farmhand", "p": [["Farmhand", "vanguard"], ["Miller", "striker"]], "best": "vanguard"}, "grey": {"cd": "hardened", "p": [["Miner", "vanguard"], ["Foreman", "reaper"]], "best": "reaper"}, "aldric": {"cd": "pious", "p": [["Pilgrim", "mender"], ["Monk", "mender"], ["Pilgrim", "striker"]], "best": "knight"}}
+	VIL_PEOPLE = J.data("game_villages", "VIL_PEOPLE")
 	KNIGHT = ["Knight of Saint Aldric", "vanguard", 1.4, 1.1]
 	KNIGHT_NICK = "Ser Aldwin"
-	J.call_static("Object", "assign", [L_GameGateRules.CORPSE_CONDS, {"farmhand": {"name": "Farmhand", "raise": 15.0, "trait": "stalwart", "when": "Taken in a raid on Miller's Ford.", "story": "Raised from the fields: it works without complaint."}, "hardened": {"name": "Hardened", "raise": 15.0, "trait": "thick", "when": "Taken in a raid on Greyhollow.", "story": "Raised from the seams: hard as the rock it cut."}, "pious": {"name": "Pious", "raise": 15.0, "trait": "warded", "when": "Taken in a raid on Saint Aldric's.", "story": "Raised from its prayers: no rot will touch it."}}])
+	J.call_static("Object", "assign", [L_GameGateRules.CORPSE_CONDS, J.data("game_villages", "CORPSE_CONDS+")])
 	VIL_ON = true
-	VILLAGES = {"mill": {"name": "Miller's Ford", "node": "vm", "gy": "gy0", "pop": 220.0, "who": "River farmers, practical and slow to trust.", "people": "farmhands and millers", "favors": ["den", "cart", "ford"], "goods": ["salt", "draught"]}, "grey": {"name": "Greyhollow", "node": "vg", "gy": "gy3", "pop": 160.0, "who": "A mining town, hard and proud. They know the Old Iron Mine.", "people": "miners and foremen", "favors": ["mine", "cart", "worker"], "goods": ["ore", "charm"]}, "aldric": {"name": "Saint Aldric's", "node": "va", "gy": "gy1", "pop": 260.0, "who": "A pilgrim town on the old road, devout and afraid of you.", "people": "pilgrims, monks and a knight", "favors": ["bury", "shrine", "cart"], "goods": ["relic", "incense"]}}
+	VILLAGES = J.data("game_villages", "VILLAGES")
 	VIL_IDS = J.call_static("Object", "keys", [VILLAGES])
 	VIL_BANDS = [{"id": "hate", "min": (-100.0), "name": "Hatred"}, {"id": "fear", "min": (-59.0), "name": "Fear"}, {"id": "wary", "min": (-20.0), "name": "Wary"}, {"id": "friend", "min": VIL_FRIEND, "name": "Friendly"}, {"id": "ally", "min": VIL_ALLY, "name": "Allegiance"}]
-	FAVOR_TEXT = {"den": "Clear the Wolf Den: its beasts take their sheep.", "cart": "Escort their cart down the road (a fight).", "ford": "Drive the drowned from the Ford: search its shallows.", "mine": "Clear the Old Iron Mine: the iron things dig toward their tunnels.", "worker": "Send them a worker: one of the bodies you dug today.", "bury": "Bury the dead at a battlefield instead of raising them.", "shrine": "Keep a shrine: pray, swear or sing at a shrine or the gallows (never desecrate)."}
+	FAVOR_TEXT = J.data("game_villages", "FAVOR_TEXT")
 	FAVOR_NAME = {"den": "The wolves", "cart": "The cart", "ford": "The drowned", "mine": "The mine", "worker": "A worker", "bury": "The dead", "shrine": "A shrine kept"}
-	GOOD_TEXT = {"salt": "Grain-salt: keeps one dug body through a dawn", "draught": "A Healing Draught", "ore": "A lump of ore", "charm": "An iron charm (once a week)", "relic": "A relic: devotion to your god", "incense": "Incense for the town: dread falls"}
+	GOOD_TEXT = J.data("game_villages", "GOOD_TEXT")
 	var _f1 = func():
 		return J.ge(vilSt("mill"), VIL_ALLY)
 	var _f2 = func():

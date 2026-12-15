@@ -49,8 +49,8 @@ static func _top():
 	APPR_BTY_PAY = 0.75
 	APPR_BTY_LOY = 2.0
 	DAWN = null
-	DAWN_SYS = {"raid": "Raids", "map": "The map", "road": "The roads", "vil": "The villages", "corr": "Corruption", "appr": "Apprentices", "garden": "The garden", "wx": "The weather", "pit": "The Bone Pit", "rs": "Research", "crypt": "The crypt", "bond": "Bonds", "yard": "The Charnel Yard", "emb": "The Embalmery", "upkeep": "Upkeep", "dread": "Dread", "faith": "Faith", "god": "The gods", "omen": "The omen", "nem": "Nemeses", "valley": "The valley", "siege": "The siege", "rival": "The rival", "inq": "The Inquisition", "day": "The day"}
-	DAWN_GO = {"raid": "army", "map": "gates", "road": "gates", "vil": "gates", "corr": "skills", "appr": "town", "garden": "town", "pit": "army", "rs": "skills", "crypt": "army", "bond": "army", "yard": "town", "emb": "town", "upkeep": "town", "dread": "town", "faith": "town", "god": "town", "nem": "gates", "siege": "town", "rival": "gates", "inq": "town"}
+	DAWN_SYS = J.data("game_board", "DAWN_SYS")
+	DAWN_GO = J.data("game_board", "DAWN_GO")
 	DAWN_FROM = 5.0
 	var _f9 = func():
 		var _t10 = (L_GamePhasesTown.townOpen() if J.t(J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")) else J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))

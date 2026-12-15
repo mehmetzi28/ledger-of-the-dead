@@ -25,14 +25,14 @@ static var PLOG_HIT = null
 static func _top():
 	CH_SYS = {"dawn": 1.0, "shop": 2.0, "room": 3.0, "doors": 4.0, "curse": 5.0, "floor": 6.0, "start": 7.0}
 	CH_KIND = {"fight": 0.0, "elite": 1.0, "nem": 2.0}
-	CH_SEEDED = ["Dawn: raids, omens and everything else rolled as the day turns", "The day's cursed gate", "The market's stock", "The foes in each gate and Rift room, by day, gate, room and door", "The doors and events between rooms", "Hell Tower floors", "Your first day"]
+	CH_SEEDED = J.data("game_playlog", "CH_SEEDED")
 	CH_HIST_KEY = "lotd-codes"
 	CH_HIST_N = 20.0
 	PLOG_KEY = "lotd-log"
 	PLOG_MAX = 2000000.0
 	PLOG_IDLE = 60000.0
 	PLOG_FLUSH = 30000.0
-	PLOG_TOWN = {"buypot": "buy", "buyitem": "buy", "buysalt": "buy", "buysaltmax": "buy", "buybag": "buy", "bmt": "buy", "empower": "build", "build": "build", "spec": "build", "forge": "craft", "hforge": "craft", "brew": "craft", "craftc": "craft", "fuse": "craft", "enchadd": "craft", "temper": "craft", "reforge": "craft", "awaken": "craft", "comm": "craft"}
+	PLOG_TOWN = J.data("game_playlog", "PLOG_TOWN")
 	PLOG_TABS = ["gates", "tower", "gear", "market", "army", "town", "skills", "titles", "lore", "codex", "bes", "hist", "rec", "mem", "help", "play", "settings"]
 	PLOG_BOT = {"tpr": [3.4, 4.1, 5.1, 3.0, 3.7, 3.0, 1.7], "clr": [92.0, 94.0, 95.0, 95.0, 92.0, 96.0, 99.0]}
 	PLOG = null

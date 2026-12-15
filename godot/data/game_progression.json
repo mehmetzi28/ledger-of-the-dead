@@ -1,0 +1,44 @@
+{
+ "PATHS": {
+  "bone": {
+   "name": "Bone",
+   "skills": [
+    "spear",
+    "bonearmor",
+    "calcify",
+    "mastery",
+    "thrift"
+   ]
+  },
+  "blood": {
+   "name": "Blood",
+   "skills": [
+    "mend",
+    "gravepact",
+    "sanguine",
+    "frenzy",
+    "reap"
+   ]
+  },
+  "frost": {
+   "name": "Frost",
+   "skills": [
+    "chill",
+    "soulwell",
+    "deathless",
+    "scholar",
+    "lance"
+   ]
+  },
+  "rot": {
+   "name": "Rot",
+   "skills": [
+    "blast",
+    "curse",
+    "edge",
+    "robber",
+    "pest"
+   ]
+  }
+ }
+}

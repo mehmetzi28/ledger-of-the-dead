@@ -50,6 +50,56 @@ for(const F of FILES){
     }
   }
 }
+// ------------------------------------------------------------------ data out (R50): the fixed tables to godot/data/*.json
+// Every object or array literal in a file's top-level code (not inside a function) that holds only fixed values
+// (strings, finite numbers, booleans, null, and more of the same) and is at least DATA_MIN characters as JSON is taken
+// out of the code: its value goes to godot/data/<file>.json under a name (the variable it is assigned to, with the
+// path inside it for a table that is only partly fixed), and the code reads it back with J.data(file, name).
+const DATA_MIN=200, DATA={};
+const hasDecimal=v=>typeof v==='number'?!Number.isInteger(v):v&&typeof v==='object'?Object.values(v).some(hasDecimal):false;   // Godot's own JSON reads the rest exactly
+function isStatic(n){
+  if(!n) return false;
+  switch(n.type){
+    case 'Literal': return !n.regex&&n.bigint===undefined&&(typeof n.value!=='number'||isFinite(n.value));
+    case 'TemplateLiteral': return n.expressions.length===0;
+    case 'UnaryExpression': return n.operator==='-'&&n.argument.type==='Literal'&&typeof n.argument.value==='number'&&n.argument.value!==0;
+    case 'ArrayExpression': return n.elements.every(x=>x&&x.type!=='SpreadElement'&&isStatic(x));
+    case 'ObjectExpression': return n.properties.every(p=>p.type==='Property'&&p.kind==='init'&&!p.computed&&!p.method&&!p.shorthand&&propKey(p)!=='__proto__'&&isStatic(p.value));
+  }
+  return false;
+}
+const propKey=p=>p.key.type==='Identifier'?p.key.name:String(p.key.value);
+const memberName=n=>n.type==='Identifier'?n.name:n.type==='MemberExpression'&&!n.computed?memberName(n.object)+(memberName(n.object)?'.'+n.property.name:''):'';
+for(const F of PARSED){
+  CUR=F; const stem=F.f.replace(/\.js$/,'').replace(/[-.]/g,'_'), table={};
+  (function w(x,label){
+    if(!x||typeof x.type!=='string'||/Function/.test(x.type)||x.type==='ClassBody') return;
+    if(x.type==='VariableDeclarator'&&x.id.type==='Identifier'){ w(x.init,x.id.name); return; }
+    if(x.type==='AssignmentExpression'){ w(x.left,label); w(x.right,memberName(x.left)||label); return; }
+    if(x.type==='CallExpression'&&x.callee.type==='MemberExpression'){   // Object.assign(KITS, {...}), STORY.push({...}): named for the table they go into
+      const into=memberName(x.callee.object)==='Object'&&x.arguments[0]?memberName(x.arguments[0]):memberName(x.callee.object);
+      if(into&&into!=='Object'){ w(x.callee,label); x.arguments.forEach(a=>w(a,into+'+')); return; }
+      if(x.callee.object.type==='ArrayExpression'){   // [[k,v],...].forEach(([k,v])=>TR_DICT.set(k,v)): named for the table the callback writes to
+        let into2=''; (function f(y){ if(into2||!y||typeof y.type!=='string') return;
+          if(y.type==='CallExpression'&&y.callee.type==='MemberExpression'&&y.callee.object.type==='Identifier'&&GLOBALS.has(y.callee.object.name)) { into2=y.callee.object.name; return; }
+          for(const k in y){ const v=y[k]; if(Array.isArray(v)) v.forEach(f); else if(v&&typeof v.type==='string') f(v); } })({type:'X',a:x.arguments});
+        if(into2){ w(x.callee.object,into2+'+'); x.arguments.forEach(a=>w(a,label)); return; }
+      }
+    }
+    if((x.type==='ObjectExpression'||x.type==='ArrayExpression')&&isStatic(x)){
+      const v=Function('"use strict";return ('+F.code.slice(x.start,x.end)+')')(), s=JSON.stringify(v);
+      if(s.length<DATA_MIN) return;
+      let k=label||'_', i=2; if(k in table){ while((k+'#'+i) in table) i++; k+='#'+i; }
+      table[k]=v; const {start,end}=x; for(const key of Object.keys(x)) delete x[key];
+      Object.assign(x,{type:'DataRef',file:stem,key:k,start,end});
+      return;
+    }
+    if(x.type==='ObjectExpression'){ for(const p of x.properties){ if(p.type!=='Property'){ w(p,label); continue; } if(p.computed) w(p.key,label); w(p.value,label?label+'.'+(p.computed?'[]':propKey(p)):label); } return; }
+    if(x.type==='ArrayExpression'){ x.elements.forEach((e,i)=>w(e,label?label+'['+i+']':label)); return; }
+    for(const k in x){ const v=x[k]; if(Array.isArray(v)) v.forEach(y=>y&&typeof y.type==='string'&&w(y,label)); else if(v&&typeof v.type==='string') w(v,label); }
+  })({type:'Program',body:F.top},null);
+  if(Object.keys(table).length) DATA[stem]=table;
+}
 // top-level functions that some file assigns a new function to (inside.js wraps log, sfx...): they live in a static var
 // holding a Callable, set to the function at load, and are called through J.fcall
 for(const F of PARSED){
@@ -567,6 +617,7 @@ function ex0(E,n){
       if(n.value===null) return 'null';
       throw new Error('literal');
     case 'Identifier': return ident(E,n);
+    case 'DataRef': return 'J.data('+str(n.file)+', '+str(n.key)+')';
     case 'TemplateLiteral': {
       setK(n,'str'); const parts=[];
       n.quasis.forEach((q,i)=>{ if(q.value.cooked) parts.push(str(q.value.cooked)); if(i<n.expressions.length) parts.push('J.s('+ex(E,n.expressions[i])+')'); });
@@ -873,8 +924,12 @@ for(const F of PARSED){
   fs.writeFileSync(path.join(OUT,F.f.replace(/\.js$/,'').replace(/[-.]/g,'_')+'.gd'),out);
   n++;
 }
+// the fixed tables (see "data out" above), one file per source file, and no stale ones left behind
+const DOUT=path.join(ROOT,'godot','data'); fs.mkdirSync(DOUT,{recursive:true});
+for(const f of fs.readdirSync(DOUT)) if(/\.json$/.test(f)&&!(f.replace(/\.json$/,'') in DATA)) fs.unlinkSync(path.join(DOUT,f));
+for(const stem in DATA) fs.writeFileSync(path.join(DOUT,stem+'.json'),JSON.stringify(DATA[stem],null,1).replace(/[\u2028\u2029]/g,c=>c==='\u2028'?'\\u2028':'\\u2029')+'\n');
 // the page's CSS, which inside.js lays pages out by (window.__css, as tests/load-game.js gives it)
 fs.writeFileSync(path.join(OUT,'page_css.gd'),'# Generated by godot/port/js2gd.js from src/style.css.\nclass_name L_PageCss\nextends RefCounted\n\nconst CSS = '+str(fs.readFileSync(path.join(SRC,'style.css'),'utf8'))+'\n');
 // the order the files' top-level code runs in, as in the built page
-fs.writeFileSync(path.join(OUT,'rules_order.gd'),'# Generated by godot/port/js2gd.js: the files in the order the built page runs them.\nclass_name L_Order\nextends RefCounted\n\nstatic func run_all():\n'+PARSED.map(F=>'\t'+F.cls+'._top()').join('\n')+'\n');
+fs.writeFileSync(path.join(OUT,'rules_order.gd'),'# Generated by godot/port/js2gd.js: the files in the order the built page runs them.\nclass_name L_Order\nextends RefCounted\n\nstatic func run_all():\n\tJ.data_plain('+JSON.stringify(Object.keys(DATA).filter(stem=>!hasDecimal(DATA[stem])))+')\n'+PARSED.map(F=>'\t'+F.cls+'._top()').join('\n')+'\n\tJ.data_done()\n');
 console.log('translated '+n+' files into '+path.relative(ROOT,OUT));

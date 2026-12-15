@@ -85,8 +85,8 @@ static var siegeOpen = null
 
 static func _top():
 	PHASE_AT = 0.5
-	PHASE_LINES = {"The Rat King": "My court! To me, all of you, to me!", "The Crypt Warden": "Two hundred years. I will not be the one who fails.", "The Ember Knight": "Then let it all burn, and you with it!", "The Bishop of Teeth": "The choir will have your voice, scribe, one way or another.", "The Orchard Mother": "You would cut down my children? Then be pruned.", "The Pale Sovereign": "Enough. Let me show you what the book truly gave me."}
-	AFFIX = {"shielded": {"name": "Shielded", "desc": "Starts the fight behind a bone shield worth 30% of its HP.", "trait": "stalwart"}, "splitting": {"name": "Splitting", "desc": "Splits into two lesser copies when it dies.", "trait": "gravebound"}, "vampiric": {"name": "Vampiric", "desc": "Heals for 40% of the damage it deals.", "trait": "leech"}, "enraged": {"name": "Enraged", "desc": "Hits 60% harder below half HP.", "trait": "wrathful"}, "warded": {"name": "Warded", "desc": "Immune to bleeding, burns, poison and blight.", "trait": "warded"}, "plague": {"name": "Plaguebearer", "desc": "Its hits blight the target for 2 turns: rot damage each turn, and half the healing received.", "trait": "necrotic"}, "sundering": {"name": "Sundering", "desc": "Its hits sunder the target 1 time in 3: 25% more damage taken for 2 turns.", "trait": "crushing"}, "hexing": {"name": "Hexing", "desc": "Its hits hex the target 1 time in 3: 20% less damage dealt for 2 turns.", "trait": "hexing"}, "swift": {"name": "Swift", "desc": "Hasted for the first 3 turns of a fight: strikes again for 50% at the end of each turn.", "trait": "swift"}, "frosty": {"name": "Frost-touched", "desc": "Its hits are frost and chill the target 1 time in 3: 20% more damage taken for 2 turns.", "trait": "rimeborn"}, "burning": {"name": "Burning", "desc": "Its hits are fire and burn the target for 2 turns.", "trait": "cinderborn"}}
+	PHASE_LINES = J.data("game_phases_town", "PHASE_LINES")
+	AFFIX = J.data("game_phases_town", "AFFIX")
 	AFFIX_IDS = J.call_static("Object", "keys", [AFFIX])
 	SPLIT_MAX = 6.0
 	B_FORGE = 0.15

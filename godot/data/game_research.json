@@ -1,0 +1,387 @@
+{
+ "RS_BR": {
+  "anatomy": {
+   "name": "Anatomy",
+   "d": "The army and raising."
+  },
+  "occult": {
+   "name": "Occult",
+   "d": "The hero, skills and Souls."
+  },
+  "logistics": {
+   "name": "Logistics",
+   "d": "The town, the economy, the roads."
+  },
+  "warfare": {
+   "name": "Warfare",
+   "d": "Combat, sieges and bosses."
+  }
+ },
+ "RS_NODE": {
+  "clean": {
+   "br": "anatomy",
+   "t": 1,
+   "rp": 10,
+   "name": "Clean Cuts",
+   "d": "+3% raise chance on every body.",
+   "ties": [
+    "Raising",
+    "Corpse conditions"
+   ]
+  },
+  "sinew": {
+   "br": "anatomy",
+   "t": 1,
+   "rp": 15,
+   "name": "Sinew Grafts",
+   "d": "Fusion keeps a fourth trait.",
+   "ties": [
+    "Fusion",
+    "Traits"
+   ]
+  },
+  "wind": {
+   "br": "anatomy",
+   "t": 2,
+   "rp": 20,
+   "name": "Second Wind",
+   "d": "Downed minions bind back at 50% HP (was 40%).",
+   "ties": [
+    "Shattering",
+    "Army"
+   ]
+  },
+  "drills": {
+   "br": "anatomy",
+   "t": 2,
+   "rp": 20,
+   "name": "Pit Drills",
+   "d": "The Charnel Yard trains once more any Reserve minion that fought in the Pit that day.",
+   "ties": [
+    "Bone Pit",
+    "Reserve"
+   ]
+  },
+  "yard": {
+   "br": "anatomy",
+   "t": 2,
+   "rp": 25,
+   "name": "Lineage Charts",
+   "d": "Every seventh dawn the Charnel Yard trains the Reserve once more.",
+   "ties": [
+    "Reserve",
+    "Town"
+   ]
+  },
+  "soft": {
+   "br": "anatomy",
+   "t": 3,
+   "rp": 30,
+   "name": "Soft Tissue",
+   "d": "Shatter chance 5 points lower.",
+   "ties": [
+    "Shattering",
+    "Will"
+   ]
+  },
+  "deathless": {
+   "br": "anatomy",
+   "t": 3,
+   "rp": 40,
+   "name": "Deathless Study",
+   "d": "Eternals never shatter.",
+   "ties": [
+    "Evolution",
+    "Shattering"
+   ]
+  },
+  "perfect": {
+   "br": "anatomy",
+   "t": 4,
+   "rp": 60,
+   "name": "The Perfect Dead",
+   "d": "The raise chance cap rises by 5.",
+   "ties": [
+    "Raising",
+    "Mastery"
+   ],
+   "cap": 1
+  },
+  "manalines": {
+   "br": "occult",
+   "t": 1,
+   "rp": 10,
+   "name": "Mana Lines",
+   "d": "+1 mana from every Strike.",
+   "ties": [
+    "Hero",
+    "Combat"
+   ]
+  },
+  "ledgerm": {
+   "br": "occult",
+   "t": 1,
+   "rp": 15,
+   "name": "Soul Ledger",
+   "d": "+5% max mana.",
+   "ties": [
+    "Souls",
+    "Hero"
+   ],
+   "b": {
+    "manap": 5
+   }
+  },
+  "corr": {
+   "br": "occult",
+   "t": 2,
+   "rp": 20,
+   "name": "Corruption Theory",
+   "d": "Corruption rises 20% slower.",
+   "ties": [
+    "Phylactery",
+    "Hero"
+   ]
+  },
+  "lens": {
+   "br": "occult",
+   "t": 2,
+   "rp": 20,
+   "name": "Shard Lenses",
+   "d": "Riftborn powers work at 45% outside the Rift (was 30%).",
+   "ties": [
+    "Rift",
+    "Gear"
+   ]
+  },
+  "wells": {
+   "br": "occult",
+   "t": 2,
+   "rp": 20,
+   "name": "Essence Wells",
+   "d": "+1 lantern place; calling a boss costs 15 Soul Essence (was 20).",
+   "ties": [
+    "Spirits",
+    "Souls"
+   ]
+  },
+  "weights": {
+   "br": "occult",
+   "t": 2,
+   "rp": 25,
+   "name": "Soul Weights",
+   "d": "Soul Siphon deals 10% more.",
+   "ties": [
+    "Souls",
+    "Skills"
+   ]
+  },
+  "grammar": {
+   "br": "occult",
+   "t": 3,
+   "rp": 30,
+   "name": "Grave Grammar",
+   "d": "Skill damage +5%.",
+   "ties": [
+    "Skills",
+    "Hero"
+   ]
+  },
+  "wardmind": {
+   "br": "occult",
+   "t": 3,
+   "rp": 40,
+   "name": "Warded Mind",
+   "d": "Bone Ward is 15% stronger.",
+   "ties": [
+    "Hero",
+    "Combat"
+   ]
+  },
+  "ink": {
+   "br": "occult",
+   "t": 4,
+   "rp": 60,
+   "name": "Ink of the Book",
+   "d": "Every skill's cooldown is a turn shorter (at least one).",
+   "ties": [
+    "Skills",
+    "Combat"
+   ],
+   "cap": 1
+  },
+  "ledger": {
+   "br": "logistics",
+   "t": 1,
+   "rp": 10,
+   "name": "Ledger Accounts",
+   "d": "Trophies sell for 10% more.",
+   "ties": [
+    "Market",
+    "Trophies"
+   ]
+  },
+  "cold": {
+   "br": "logistics",
+   "t": 1,
+   "rp": 15,
+   "name": "Cold Storage",
+   "d": "Embalmery bodies keep 2 more days.",
+   "ties": [
+    "Embalmery",
+    "Raising"
+   ]
+  },
+  "roads": {
+   "br": "logistics",
+   "t": 2,
+   "rp": 20,
+   "name": "Road Maps",
+   "d": "A watch buys one more step of travel.",
+   "ties": [
+    "Map",
+    "Gates"
+   ]
+  },
+  "salted": {
+   "br": "logistics",
+   "t": 2,
+   "rp": 20,
+   "name": "Salted Roads",
+   "d": "The last road into a village costs no step of travel at standing 30 or better.",
+   "ties": [
+    "Villages",
+    "Map"
+   ]
+  },
+  "tithe": {
+   "br": "logistics",
+   "t": 2,
+   "rp": 25,
+   "name": "Tithe Rolls",
+   "d": "Trade with a village gives twice the standing.",
+   "ties": [
+    "Villages",
+    "Market"
+   ]
+  },
+  "supply": {
+   "br": "logistics",
+   "t": 3,
+   "rp": 30,
+   "name": "Supply Lines",
+   "d": "Every step of an expedition is 5% likelier.",
+   "ties": [
+    "Expeditions",
+    "Economy"
+   ]
+  },
+  "grand": {
+   "br": "logistics",
+   "t": 3,
+   "rp": 40,
+   "name": "Grand Design",
+   "d": "Building upkeep 30% lower.",
+   "ties": [
+    "Town",
+    "Economy"
+   ]
+  },
+  "necro": {
+   "br": "logistics",
+   "t": 4,
+   "rp": 60,
+   "name": "The Necropolis",
+   "d": "Every building you have built works one level higher (at most 5).",
+   "ties": [
+    "Town",
+    "Every system"
+   ],
+   "cap": 1
+  },
+  "notes": {
+   "br": "warfare",
+   "t": 1,
+   "rp": 10,
+   "name": "Field Notes",
+   "d": "Kills count twice toward study 10 points more often.",
+   "ties": [
+    "Bestiary",
+    "Combat"
+   ]
+  },
+  "weak": {
+   "br": "warfare",
+   "t": 1,
+   "rp": 15,
+   "name": "Weak Points",
+   "d": "Hits on a weakness deal 10% more.",
+   "ties": [
+    "Damage types",
+    "Bestiary"
+   ]
+  },
+  "siegecraft": {
+   "br": "warfare",
+   "t": 2,
+   "rp": 20,
+   "name": "Siegecraft",
+   "d": "Siege works cost 25% less.",
+   "ties": [
+    "Sieges",
+    "Town"
+   ]
+  },
+  "doctrine": {
+   "br": "warfare",
+   "t": 2,
+   "rp": 25,
+   "name": "Counter-Doctrine",
+   "d": "The first charged boss move of each fight is 25% weaker.",
+   "ties": [
+    "Bosses",
+    "Combat"
+   ]
+  },
+  "college": {
+   "br": "warfare",
+   "t": 3,
+   "rp": 30,
+   "name": "War College",
+   "d": "Your side deals 3% more damage.",
+   "ties": [
+    "Army",
+    "Hero"
+   ],
+   "b": {
+    "dmgp": 3
+   }
+  },
+  "iron": {
+   "br": "warfare",
+   "t": 3,
+   "rp": 40,
+   "name": "Iron Discipline",
+   "d": "2% less damage taken.",
+   "ties": [
+    "Hero",
+    "Combat"
+   ],
+   "b": {
+    "drp": 2
+   }
+  },
+  "legion": {
+   "br": "warfare",
+   "t": 4,
+   "rp": 60,
+   "name": "Undying Legion",
+   "d": "The Soul Tether caps a blow at 45% of your HP (was 50%).",
+   "ties": [
+    "Soul Tether",
+    "Army"
+   ],
+   "cap": 1
+  }
+ }
+}

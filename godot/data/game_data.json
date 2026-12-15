@@ -1,0 +1,1231 @@
+{
+ "TERMS": {
+  "reserve": {
+   "en": "the Reserve",
+   "tr": "Yedek",
+   "wrong": [
+    "bench",
+    "benched",
+    "on the bench"
+   ]
+  },
+  "wartable": {
+   "en": "the War table",
+   "tr": "Savaş masası",
+   "wrong": [
+    "War Room"
+   ]
+  },
+  "heartforge": {
+   "en": "the Heartforge",
+   "tr": "Kalp Ocağı",
+   "wrong": [
+    "Forge tab"
+   ]
+  },
+  "yard": {
+   "en": "the Charnel Yard",
+   "tr": "Ceset Avlusu",
+   "wrong": []
+  },
+  "contract": {
+   "en": "a contract",
+   "tr": "sözleşme",
+   "wrong": []
+  },
+  "purse": {
+   "en": "the Purse",
+   "tr": "Kese",
+   "wrong": []
+  },
+  "shaping": {
+   "en": "Shaping",
+   "tr": "Biçimleme",
+   "wrong": []
+  },
+  "essence": {
+   "en": "Soul Essence",
+   "tr": "Ruh Özü",
+   "wrong": []
+  },
+  "necropolis": {
+   "en": "the Necropolis",
+   "tr": "Nekropol",
+   "wrong": [
+    "Town tab"
+   ]
+  },
+  "homes": {
+   "en": "the five homes",
+   "tr": "beş yuva",
+   "wrong": [
+    "Gates tab",
+    "Army tab",
+    "Skills tab",
+    "Gear tab",
+    "Ledger tab",
+    "Collection tab",
+    "Titles tab",
+    "History tab",
+    "Memorial tab",
+    "Hero tab"
+   ]
+  }
+ },
+ "RK": [
+  {
+   "hp": 1,
+   "atk": 1,
+   "xp": 1,
+   "pen": 0,
+   "clear": 40,
+   "unlock": 1,
+   "lv": 1
+  },
+  {
+   "hp": 1.7,
+   "atk": 1.6,
+   "xp": 1.4,
+   "pen": 4,
+   "clear": 90,
+   "unlock": 4,
+   "lv": 4
+  },
+  {
+   "hp": 2.6,
+   "atk": 2.4,
+   "xp": 1.9,
+   "pen": 8,
+   "clear": 190,
+   "unlock": 8,
+   "lv": 8
+  },
+  {
+   "hp": 3.8,
+   "atk": 3.3,
+   "xp": 2.6,
+   "pen": 12,
+   "clear": 380,
+   "unlock": 12,
+   "lv": 12
+  },
+  {
+   "hp": 5.2,
+   "atk": 4.4,
+   "xp": 3.5,
+   "pen": 16,
+   "clear": 720,
+   "unlock": 17,
+   "lv": 17
+  },
+  {
+   "hp": 7.5,
+   "atk": 6,
+   "xp": 5,
+   "pen": 20,
+   "clear": 1400,
+   "unlock": 23,
+   "lv": 23
+  },
+  {
+   "hp": 10,
+   "atk": 7.8,
+   "xp": 6.6,
+   "pen": 24,
+   "clear": 2600,
+   "unlock": 29,
+   "lv": 29
+  }
+ ],
+ "ROLES": {
+  "vanguard": {
+   "label": "Vanguard",
+   "text": "Draws enemy blows."
+  },
+  "striker": {
+   "label": "Striker",
+   "text": "25% chance to crit for 1.8x."
+  },
+  "mender": {
+   "label": "Mender",
+   "text": "Mends the most hurt ally instead of striking."
+  },
+  "reaper": {
+   "label": "Reaper",
+   "text": "Cleaves a second foe for half damage."
+  },
+  "hexer": {
+   "label": "Hexer",
+   "text": "Fights from the back row; every hit leaves a condition (a hex, or its trait's wound)."
+  }
+ },
+ "NICKS": [
+  "Vesk",
+  "Moth",
+  "Cairn",
+  "Ossa",
+  "Pike",
+  "Wren",
+  "Tallow",
+  "Brine",
+  "Hollis",
+  "Dusk",
+  "Marrow",
+  "Sable",
+  "Rook",
+  "Thimble",
+  "Ash",
+  "Gaunt",
+  "Lorn",
+  "Nettle",
+  "Bram",
+  "Cinder",
+  "Fenn",
+  "Grist",
+  "Harrow",
+  "Ivo",
+  "Juniper",
+  "Kest",
+  "Lull",
+  "Mire",
+  "Nox",
+  "Orrin",
+  "Pall",
+  "Quill",
+  "Rue",
+  "Sorrel",
+  "Thane",
+  "Umber",
+  "Vale",
+  "Wick",
+  "Yarrow",
+  "Zed"
+ ],
+ "DUNGEONS": [
+  {
+   "name": "Rat Warren",
+   "blurb": "Flooded tunnels under the old tannery. Something gnaws in the dark.",
+   "mobs": [
+    [
+     "Tunnel Rat",
+     "striker",
+     0.85,
+     1.1
+    ],
+    [
+     "Grave Beetle",
+     "vanguard",
+     1.4,
+     0.8
+    ],
+    [
+     "Marrow Mite",
+     "mender",
+     0.8,
+     0.7
+    ]
+   ],
+   "boss": [
+    "The Rat King",
+    "reaper"
+   ]
+  },
+  {
+   "name": "Sunken Crypt",
+   "blurb": "A drowned family vault. The dead here still keep their posts.",
+   "mobs": [
+    [
+     "Skeleton Guard",
+     "vanguard",
+     1.3,
+     0.9
+    ],
+    [
+     "Crypt Ghoul",
+     "striker",
+     0.95,
+     1.25
+    ],
+    [
+     "Drowned Priest",
+     "mender",
+     0.8,
+     0.8
+    ]
+   ],
+   "boss": [
+    "The Crypt Warden",
+    "reaper"
+   ]
+  },
+  {
+   "name": "Ashen Barrow",
+   "blurb": "A burial mound that never stopped smoldering.",
+   "mobs": [
+    [
+     "Ash Husk",
+     "vanguard",
+     1.35,
+     0.85
+    ],
+    [
+     "Barrow Wight",
+     "striker",
+     0.9,
+     1.3
+    ],
+    [
+     "Pyre Witch",
+     "mender",
+     0.8,
+     0.8
+    ]
+   ],
+   "boss": [
+    "The Ember Knight",
+    "reaper"
+   ]
+  },
+  {
+   "name": "Hollow Cathedral",
+   "blurb": "The congregation left. The choir did not.",
+   "mobs": [
+    [
+     "Stone Gargoyle",
+     "vanguard",
+     1.4,
+     0.9
+    ],
+    [
+     "Nave Stalker",
+     "striker",
+     0.9,
+     1.3
+    ],
+    [
+     "Hollow Chorister",
+     "mender",
+     0.8,
+     0.8
+    ]
+   ],
+   "boss": [
+    "The Bishop of Teeth",
+    "reaper"
+   ]
+  },
+  {
+   "name": "Iron Orchard",
+   "blurb": "Rusted trees bear fruit that screams when it falls.",
+   "mobs": [
+    [
+     "Thorn Troll",
+     "vanguard",
+     1.45,
+     0.9
+    ],
+    [
+     "Rust Knight",
+     "striker",
+     0.95,
+     1.3
+    ],
+    [
+     "Sap Weaver",
+     "mender",
+     0.8,
+     0.8
+    ]
+   ],
+   "boss": [
+    "The Orchard Mother",
+    "reaper"
+   ]
+  },
+  {
+   "name": "Throne of Ash",
+   "blurb": "A king died here and refused to stay dead. His court agreed.",
+   "mobs": [
+    [
+     "Throne Guard",
+     "vanguard",
+     1.4,
+     0.9
+    ],
+    [
+     "Ash Revenant",
+     "striker",
+     0.95,
+     1.3
+    ],
+    [
+     "Whisper Choir",
+     "mender",
+     0.8,
+     0.8
+    ]
+   ],
+   "boss": [
+    "The Pale Sovereign",
+    "reaper"
+   ]
+  },
+  {
+   "name": "Vane Abbey",
+   "blurb": "Under the drowned chapel where the book was found. Oswin Vane wrote here until the plague outran his pen.",
+   "mobs": [
+    [
+     "Plague-Year Mourner",
+     "vanguard",
+     1.4,
+     0.9
+    ],
+    [
+     "Drowned Novice",
+     "striker",
+     0.95,
+     1.3
+    ],
+    [
+     "Brother of the Binding",
+     "mender",
+     0.8,
+     0.8
+    ],
+    [
+     "Ink Wraith",
+     "reaper",
+     1,
+     1.15
+    ],
+    [
+     "Chained Lector",
+     "vanguard",
+     1.35,
+     0.95
+    ],
+    [
+     "Censer-Bearer",
+     "striker",
+     0.9,
+     1.25
+    ],
+    [
+     "Weeping Unnamed",
+     "reaper",
+     1,
+     1.1
+    ]
+   ],
+   "boss": [
+    "The Hunger",
+    "reaper"
+   ]
+  }
+ ],
+ "EXTRA": [
+  [
+   [
+    "Tannery Brute",
+    "vanguard",
+    1.4,
+    0.8
+   ],
+   [
+    "Shiv Cutpurse",
+    "striker",
+    0.85,
+    1.1
+   ],
+   [
+    "Tallow Chandler",
+    "mender",
+    0.8,
+    0.7
+   ]
+  ],
+  [
+   [
+    "Drowned Sentinel",
+    "vanguard",
+    1.3,
+    0.9
+   ],
+   [
+    "Coffin Crawler",
+    "striker",
+    0.95,
+    1.25
+   ],
+   [
+    "Tide Acolyte",
+    "mender",
+    0.8,
+    0.8
+   ]
+  ],
+  [
+   [
+    "Barrow Thrall",
+    "vanguard",
+    1.35,
+    0.85
+   ],
+   [
+    "Ember Stalker",
+    "striker",
+    0.9,
+    1.3
+   ],
+   [
+    "Cinder Weaver",
+    "mender",
+    0.8,
+    0.8
+   ]
+  ],
+  [
+   [
+    "Glass Sentinel",
+    "vanguard",
+    1.4,
+    0.9
+   ],
+   [
+    "Tooth Collector",
+    "striker",
+    0.9,
+    1.3
+   ],
+   [
+    "Vestment Wraith",
+    "mender",
+    0.8,
+    0.8
+   ]
+  ],
+  [
+   [
+    "Iron Scarecrow",
+    "vanguard",
+    1.45,
+    0.9
+   ],
+   [
+    "Fruit Reaver",
+    "striker",
+    0.95,
+    1.3
+   ],
+   [
+    "Grove Shepherd",
+    "mender",
+    0.8,
+    0.8
+   ]
+  ],
+  [
+   [
+    "Ember Herald",
+    "vanguard",
+    1.4,
+    0.9
+   ],
+   [
+    "Crownless Duelist",
+    "striker",
+    0.95,
+    1.3
+   ],
+   [
+    "Pallbearer",
+    "mender",
+    0.8,
+    0.8
+   ]
+  ]
+ ],
+ "ARMED_G": [
+  [
+   "Warren Bandit",
+   "striker",
+   0.85,
+   1.1
+  ],
+  [
+   "Crypt Legionnaire",
+   "vanguard",
+   1.3,
+   0.9
+  ],
+  [
+   "Barrow Champion",
+   "striker",
+   0.9,
+   1.3
+  ],
+  [
+   "Cathedral Templar",
+   "vanguard",
+   1.4,
+   0.9
+  ],
+  [
+   "Orchard Marshal",
+   "vanguard",
+   1.45,
+   0.9
+  ],
+  [
+   "Ash Praetorian",
+   "vanguard",
+   1.4,
+   0.9
+  ]
+ ],
+ "SECRET": [
+  {
+   "name": "The Plague Matriarch",
+   "hint": "Something older than the Rat King gnaws beneath the Warren.",
+   "lines": [
+    "My children ate your Rat King's court, little scribe. Now they are hungry again.",
+    "The swarm... will remember... your name..."
+   ]
+  },
+  {
+   "name": "The Drowned Abbot",
+   "hint": "Below the Crypt's lowest step, the water is still praying.",
+   "lines": [
+    "The Warden kept the door. I kept what lay beneath it. Kneel in the water.",
+    "The tide... takes me home at last."
+   ]
+  },
+  {
+   "name": "The Cinder Wyrm",
+   "hint": "The Barrow's embers breathe, slow and even, as if something sleeps in them.",
+   "lines": [
+    "The Knight was right. Something slept beneath the fire. It is awake.",
+    "Embers... only embers now..."
+   ]
+  },
+  {
+   "name": "The Choir Eternal",
+   "hint": "When the Cathedral falls quiet, a choir keeps singing somewhere under it.",
+   "lines": [
+    "We sang before the Bishop was born. We will sing when your book is dust.",
+    "The last note... is yours..."
+   ]
+  },
+  {
+   "name": "The Rootking",
+   "hint": "The Orchard's roots run deeper than any tree that stands on them.",
+   "lines": [
+    "The Mother planted the orchard. I am what grew beneath it.",
+    "Cut me down... and I grow back... somewhere..."
+   ]
+  },
+  {
+   "name": "The Nameless Sovereign",
+   "hint": "An empty page in the Ledger, older than the Throne, waits for a name.",
+   "lines": [
+    "Before the Pale Sovereign, before the Ledger, there was me. I had a name once. You will write it.",
+    "So... that was my name..."
+   ]
+  }
+ ],
+ "NAMES": [
+  [
+   "Gnawed Shiv",
+   "Femur Staff",
+   "Beetle-Shell Vest",
+   "Rat-Hide Wrap",
+   "Rat-Tooth Charm",
+   "Tallow Pendant",
+   "Mite-Husk Token"
+  ],
+  [
+   "Guard's Rusted Blade",
+   "Reliquary Rod",
+   "Crypt Mail Vest",
+   "Burial Shroud",
+   "Brine Amulet",
+   "Grave-Wax Seal",
+   "Coffin-Nail Ring"
+  ],
+  [
+   "Wight-Bone Blade",
+   "Pyre-Witch Staff",
+   "Ashplate Cuirass",
+   "Cinder-Weave Robe",
+   "Ember Locket",
+   "Cinder Rosary",
+   "Barrow Torque"
+  ],
+  [
+   "Gargoyle-Fang Sword",
+   "Chorister's Bell Staff",
+   "Gargoyle Plate",
+   "Vestments of the Choir",
+   "Stained-Glass Relic",
+   "Nave Reliquary",
+   "Bishop's Tooth Pendant"
+  ],
+  [
+   "Thornblade",
+   "Heartwood Scepter",
+   "Ironbark Hauberk",
+   "Raiment of Rust",
+   "Mother's Seed Pendant",
+   "Sapblood Rosary",
+   "Iron Fruit Talisman"
+  ],
+  [
+   "Sovereign's Cinderblade",
+   "Choir-Song Scepter",
+   "Throne-Guard Plate",
+   "Revenant Pall",
+   "Ashen Crown Shard",
+   "Whisper Locket",
+   "Court Signet"
+  ],
+  [
+   "Scribe's Quill",
+   "Censer Staff",
+   "Scribe's Cowl",
+   "Inkstained Robe",
+   "Chain of the Wrist",
+   "Reading Glass",
+   "Wax Seal"
+  ]
+ ],
+ "UNIQ": [
+  {
+   "name": "Crown of Gnawed Bones",
+   "slot": "relic",
+   "glyph": "i_u0",
+   "stats": {
+    "slot": 2,
+    "mpow": 20,
+    "will": 4,
+    "mana": 40
+   },
+   "flag": "bonebank"
+  },
+  {
+   "name": "Warden's Key-Blade",
+   "slot": "weapon",
+   "glyph": "i_keyblade",
+   "stats": {
+    "atk": 26,
+    "crit": 12,
+    "strength": 5
+   },
+   "flag": "echo"
+  },
+  {
+   "name": "Ember Knight's Cinderplate",
+   "slot": "armor",
+   "glyph": "i_cinderplate",
+   "stats": {
+    "hp": 130,
+    "constitution": 6,
+    "ward": 14,
+    "strength": 3
+   },
+   "flag": "undying"
+  },
+  {
+   "name": "Bishop's Tithe-Staff",
+   "slot": "weapon",
+   "glyph": "i_tithestaff",
+   "stats": {
+    "atk": 14,
+    "siph": 42,
+    "intelligence": 7,
+    "mana": 50
+   },
+   "flag": "lifedrain"
+  },
+  {
+   "name": "Mother's Seedheart",
+   "slot": "relic",
+   "glyph": "i_u4",
+   "stats": {
+    "mana": 90,
+    "regen": 2,
+    "raise": 14,
+    "will": 5
+   },
+   "flag": "soulharvest"
+  },
+  {
+   "name": "Funeral Shroud of the Pale Sovereign",
+   "slot": "armor",
+   "glyph": "i_paleshroud",
+   "stats": {
+    "hp": 100,
+    "mpow": 28,
+    "will": 8,
+    "intelligence": 6,
+    "raise": 10
+   },
+   "flag": "cheapraise"
+  },
+  {
+   "name": "Oswin's Ledger-Chain",
+   "slot": "relic",
+   "glyph": "i_ledgerchain",
+   "stats": {
+    "mpow": 24,
+    "will": 8,
+    "mana": 80,
+    "raise": 8
+   },
+   "flag": "ledgerchain"
+  }
+ ],
+ "FLAGS": {
+  "bonebank": "Bone Bank: your downed minions never shatter.",
+  "echo": "Echo: Strike has a 25% chance to hit a second time.",
+  "undying": "Undying: once per dungeon, a killing blow leaves you at 30% HP.",
+  "lifedrain": "Lifedrain: Soul Siphon heals you for 80% of the damage it deals.",
+  "soulharvest": "Soul Harvest: every kill restores 6 mana.",
+  "cheapraise": "Cheap Dead: raising the dead costs half the mana.",
+  "execute": "Headsman: Strike deals 50% more damage to foes below 35% HP.",
+  "thorns": "Thorns: foes that hit you take 20% of the damage back.",
+  "censer": "Censer: every kill restores 10 mana and heals you for 5% of your max HP.",
+  "swarmguard": "Swarmguard: your minions take 25% less damage.",
+  "chorus": "Chorus: Soul Siphon also drains every other foe for 50%.",
+  "bindsouls": "Bind Souls: raised minions return at full health and two levels higher.",
+  "cleave": "Wide Arc: Strike also hits another foe for 60% of the damage.",
+  "infernal": "Infernal: every fight begins with a ward worth 25% of your max HP.",
+  "halo": "Halo: at the end of each turn you and your minions heal 4% of max HP.",
+  "ruin": "Ruin: all damage dealt by you and your minions is increased by 25%.",
+  "hellfire": "Hellfire: Strike also scorches every other foe for 40% of the damage.",
+  "deathless": "Deathless: twice per run, a killing blow leaves you at 50% HP.",
+  "ledgerchain": "Ledger-Chain: your minions gain 1% to all stats for each headstone in the Memorial, up to 20%. When a minion of yours is downed, you strike its last blow back as a free Bone Spear (once a room)."
+ },
+ "STATL": {
+  "atk": [
+   "Strike",
+   ""
+  ],
+  "crit": [
+   "Crit chance",
+   "%"
+  ],
+  "siph": [
+   "Siphon",
+   ""
+  ],
+  "hp": [
+   "Max HP",
+   ""
+  ],
+  "mana": [
+   "Max mana",
+   ""
+  ],
+  "ward": [
+   "Ward",
+   ""
+  ],
+  "strength": [
+   "Strength",
+   ""
+  ],
+  "constitution": [
+   "Constitution",
+   ""
+  ],
+  "intelligence": [
+   "Intelligence",
+   ""
+  ],
+  "will": [
+   "Will",
+   ""
+  ],
+  "raise": [
+   "Raise chance",
+   "%"
+  ],
+  "mpow": [
+   "Minion power",
+   "%"
+  ],
+  "fres": [
+   "Fire resistance",
+   "%"
+  ],
+  "frres": [
+   "Frost resistance",
+   "%"
+  ],
+  "rres": [
+   "Rot resistance",
+   "%"
+  ],
+  "sres": [
+   "Shadow resistance",
+   "%"
+  ],
+  "fdmg": [
+   "Fire damage",
+   "%"
+  ],
+  "frdmg": [
+   "Frost damage",
+   "%"
+  ],
+  "rdmg": [
+   "Rot damage",
+   "%"
+  ],
+  "sdmg": [
+   "Shadow damage",
+   "%"
+  ],
+  "regen": [
+   "Mana per turn",
+   ""
+  ],
+  "slot": [
+   "Army slots",
+   ""
+  ]
+ },
+ "SIG": {
+  "Tunnel Rat": "0-ta",
+  "Grave Beetle": "0-aa",
+  "Marrow Mite": "0-tc",
+  "Skeleton Guard": "1-wa",
+  "Crypt Ghoul": "1-ab",
+  "Drowned Priest": "1-wb",
+  "Ash Husk": "2-aa",
+  "Barrow Wight": "2-wa",
+  "Pyre Witch": "2-wb",
+  "Stone Gargoyle": "3-aa",
+  "Nave Stalker": "3-wa",
+  "Hollow Chorister": "3-wb",
+  "Thorn Troll": "4-aa",
+  "Rust Knight": "4-wa",
+  "Sap Weaver": "4-tb",
+  "Throne Guard": "5-aa",
+  "Ash Revenant": "5-wa",
+  "Whisper Choir": "5-tb"
+ },
+ "SIG+": {
+  "Warren Bandit": "0-wa",
+  "Crypt Legionnaire": "1-aa",
+  "Barrow Champion": "2-wa",
+  "Cathedral Templar": "3-aa",
+  "Orchard Marshal": "4-aa",
+  "Ash Praetorian": "5-aa",
+  "Tannery Brute": "0-ab",
+  "Shiv Cutpurse": "0-wa",
+  "Tallow Chandler": "0-tb",
+  "Drowned Sentinel": "1-aa",
+  "Coffin Crawler": "1-tc",
+  "Tide Acolyte": "1-ta",
+  "Barrow Thrall": "2-tc",
+  "Ember Stalker": "2-ta",
+  "Cinder Weaver": "2-ab",
+  "Glass Sentinel": "3-ta",
+  "Tooth Collector": "3-tc",
+  "Vestment Wraith": "3-ab",
+  "Iron Scarecrow": "4-ab",
+  "Fruit Reaver": "4-tc",
+  "Grove Shepherd": "4-wb",
+  "Ember Herald": "5-tc",
+  "Crownless Duelist": "5-ta",
+  "Pallbearer": "5-ab",
+  "Plague-Year Mourner": "6-aa",
+  "Drowned Novice": "6-wa",
+  "Brother of the Binding": "6-tb",
+  "Ink Wraith": "6-ab",
+  "Chained Lector": "6-ta",
+  "Censer-Bearer": "6-wb",
+  "Weeping Unnamed": "6-tc"
+ },
+ "ROLL_KEYS": {
+  "atk": 1.2,
+  "crit": 0.5,
+  "siph": 1.2,
+  "hp": 5,
+  "mana": 4,
+  "ward": 1.2,
+  "strength": 0.5,
+  "constitution": 0.5,
+  "intelligence": 0.5,
+  "will": 0.5,
+  "raise": 0.8,
+  "mpow": 1.2,
+  "fres": 2.1,
+  "frres": 2.1,
+  "rres": 2.1,
+  "sres": 2.1,
+  "fdmg": 2.1,
+  "frdmg": 2.1,
+  "rdmg": 2.1,
+  "sdmg": 2.1
+ },
+ "TW_MOBS": [
+  [
+   "Imp",
+   "striker",
+   0.95,
+   1.3
+  ],
+  [
+   "Hellhound",
+   "striker",
+   0.95,
+   1.3
+  ],
+  [
+   "Chain Devil",
+   "vanguard",
+   1.4,
+   0.9
+  ],
+  [
+   "Pit Warden",
+   "vanguard",
+   1.4,
+   0.9
+  ],
+  [
+   "Soul Tender",
+   "mender",
+   0.8,
+   0.8
+  ],
+  [
+   "Brimstone Chanter",
+   "mender",
+   0.8,
+   0.8
+  ]
+ ],
+ "TW_UNIQ": [
+  {
+   "f": 10,
+   "name": "Hound-Fang Dagger",
+   "slot": "weapon",
+   "glyph": "i_houndfang",
+   "stats": {
+    "atk": 34,
+    "crit": 15,
+    "strength": 6
+   },
+   "flag": "execute"
+  },
+  {
+   "f": 20,
+   "name": "Matron's Ember Mantle",
+   "slot": "armor",
+   "glyph": "i_embermantle",
+   "stats": {
+    "hp": 190,
+    "constitution": 8,
+    "ward": 22,
+    "mpow": 5
+   },
+   "flag": "thorns"
+  },
+  {
+   "f": 30,
+   "name": "Inquisitor's Censer",
+   "slot": "relic",
+   "glyph": "i_censer",
+   "stats": {
+    "mana": 130,
+    "intelligence": 9,
+    "regen": 2,
+    "will": 5
+   },
+   "flag": "censer"
+  },
+  {
+   "f": 40,
+   "name": "Chitin of the Fly-Lord",
+   "slot": "armor",
+   "glyph": "i_flychitin",
+   "stats": {
+    "hp": 260,
+    "constitution": 10,
+    "mpow": 18,
+    "will": 7
+   },
+   "flag": "swarmguard"
+  },
+  {
+   "f": 50,
+   "name": "Cantor's Rib-Staff",
+   "slot": "weapon",
+   "glyph": "i_ribstaff",
+   "stats": {
+    "atk": 40,
+    "siph": 70,
+    "intelligence": 12,
+    "mana": 90
+   },
+   "flag": "chorus"
+  },
+  {
+   "f": 60,
+   "name": "Chain-Duke's Collar",
+   "slot": "relic",
+   "glyph": "i_collar",
+   "stats": {
+    "mana": 170,
+    "will": 12,
+    "raise": 18,
+    "slot": 1,
+    "mpow": 20
+   },
+   "flag": "bindsouls"
+  },
+  {
+   "f": 70,
+   "name": "Executioner's Axe",
+   "slot": "weapon",
+   "glyph": "i_axe",
+   "stats": {
+    "atk": 78,
+    "crit": 22,
+    "strength": 12
+   },
+   "flag": "cleave"
+  },
+  {
+   "f": 80,
+   "name": "Vael's Hellplate",
+   "slot": "armor",
+   "glyph": "i_hellplate",
+   "stats": {
+    "hp": 400,
+    "constitution": 14,
+    "ward": 40,
+    "strength": 8
+   },
+   "flag": "infernal"
+  },
+  {
+   "f": 90,
+   "name": "Seraph's Broken Halo",
+   "slot": "relic",
+   "glyph": "i_halo",
+   "stats": {
+    "mana": 220,
+    "intelligence": 14,
+    "will": 12,
+    "regen": 3,
+    "raise": 20
+   },
+   "flag": "halo"
+  },
+  {
+   "f": 100,
+   "name": "Crown of Ruin",
+   "slot": "relic",
+   "glyph": "i_ruincrown",
+   "stats": {
+    "mana": 300,
+    "intelligence": 20,
+    "will": 20,
+    "mpow": 40,
+    "regen": 5,
+    "slot": 2,
+    "raise": 25
+   },
+   "flag": "ruin"
+  },
+  {
+   "f": 100,
+   "name": "Hellmaw, the Last Blade",
+   "slot": "weapon",
+   "glyph": "i_greatsword",
+   "stats": {
+    "atk": 120,
+    "crit": 30,
+    "strength": 20,
+    "siph": 60
+   },
+   "flag": "hellfire"
+  },
+  {
+   "f": 100,
+   "name": "Mantle of the Last Sovereign",
+   "slot": "armor",
+   "glyph": "i_lastmantle",
+   "stats": {
+    "hp": 650,
+    "constitution": 24,
+    "ward": 70,
+    "strength": 10,
+    "mpow": 20
+   },
+   "flag": "deathless"
+  }
+ ],
+ "DTYPE": {
+  "phys": {
+   "name": "Physical",
+   "res": null,
+   "dmg": null
+  },
+  "shad": {
+   "name": "Shadow",
+   "res": "sres",
+   "dmg": "sdmg"
+  },
+  "frost": {
+   "name": "Frost",
+   "res": "frres",
+   "dmg": "frdmg"
+  },
+  "fire": {
+   "name": "Fire",
+   "res": "fres",
+   "dmg": "fdmg"
+  },
+  "rot": {
+   "name": "Rot",
+   "res": "rres",
+   "dmg": "rdmg"
+  }
+ },
+ "GATE_RES": [
+  {
+   "fire": -0.25,
+   "rot": 0.25
+  },
+  {
+   "frost": -0.25,
+   "fire": 0.25
+  },
+  {
+   "frost": -0.25,
+   "fire": 0.5
+  },
+  {
+   "phys": -0.25,
+   "shad": 0.25
+  },
+  {
+   "rot": -0.25,
+   "phys": 0.25
+  },
+  {
+   "frost": -0.25,
+   "fire": 0.25,
+   "shad": 0.25
+  },
+  {
+   "fire": -0.25,
+   "shad": 0.25
+  }
+ ]
+}

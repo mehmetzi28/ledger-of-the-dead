@@ -1,0 +1,299 @@
+{
+ "FAITH.ulm": {
+  "name": "Ulm of the Furrow",
+  "short": "Ulm",
+  "domain": "Harvest and rot",
+  "type": "rot",
+  "sig": "wheat",
+  "vow": "Never sell a trophy: use them.",
+  "about": "The god of what grows from the dead. Ulm wants every part used and nothing wasted.",
+  "deeds": "A trophy used in a brew, a heart-forge or a commission (1 each), a foe killed by rot (1), a body exploded (2)."
+ },
+ "FAITH.choir": {
+  "name": "The Hollow Choir",
+  "short": "the Choir",
+  "domain": "Voices of the dead",
+  "type": "shad",
+  "sig": "mouth",
+  "vow": "Never lose a named minion (an Elder, or one with a mark).",
+  "about": "Every voice the Ledger ever silenced, singing together. The Choir wants you to drink souls and remember the fallen.",
+  "deeds": "Soul Siphon cast (1), a headstone tier carved (10), a fallen minion honoured in the Memorial (5)."
+ },
+ "BOONS": {
+  "hon": [
+   {
+    "t": "+15% healing received",
+    "s": {
+     "healp": 15
+    }
+   },
+   {
+    "t": "+8% max HP",
+    "s": {
+     "hpp": 8
+    }
+   },
+   {
+    "t": "Fire kills scorch the foes beside them for 20% of the blow"
+   },
+   {
+    "t": "The first minion to fall each room stands again at 10% HP"
+   },
+   {
+    "t": "Grace: once a gate run a killing blow leaves you at 25% HP; once a run a fallen minion rises at 30%"
+   }
+  ],
+  "vesh": [
+   {
+    "t": "Grave Chill costs 3 less mana"
+   },
+   {
+    "t": "Frozen foes take 10% more damage"
+   },
+   {
+    "t": "Preserved bodies are 10% easier to raise"
+   },
+   {
+    "t": "Grave Chill freezes a foe that is not a boss one turn longer"
+   },
+   {
+    "t": "Hibernation: a frozen boss cannot enter its second phase"
+   }
+  ],
+  "ulm": [
+   {
+    "t": "+15% trophy drops"
+   },
+   {
+    "t": "Blight ticks 15% harder"
+   },
+   {
+    "t": "A kill leaves rot behind: another foe is Blighted"
+   },
+   {
+    "t": "Corpse Explosion is ready a turn sooner"
+   },
+   {
+    "t": "Harvest Home: a gate's last room pays its trophies twice"
+   }
+  ],
+  "choir": [
+   {
+    "t": "Soul Siphon +1% per living minion (up to 10%)"
+   },
+   {
+    "t": "Silences on you last a turn less"
+   },
+   {
+    "t": "A Memorial honour lasts two days"
+   },
+   {
+    "t": "+2% army damage per name with a headstone (up to 10%)"
+   },
+   {
+    "t": "Requiem Chorus: +1% army damage per name in the Memorial (up to 15%)"
+   }
+  ],
+  "dis": [
+   {
+    "t": "+8% damage",
+    "s": {
+     "dmgp": 8
+    }
+   },
+   {
+    "t": "+15% gold",
+    "s": {
+     "goldp": 15
+    }
+   },
+   {
+    "t": "+1 Soul held past the ultimate's five"
+   },
+   {
+    "t": "+12% damage, -10% max HP",
+    "s": {
+     "dmgp": 12,
+     "hpp": -10
+    }
+   },
+   {
+    "t": "Tithe of Souls: every run begins with 3 Souls"
+   }
+  ]
+ },
+ "CAPTAIN_SAYS": {
+  "hon": "Your Last Light is a candle in a grave, necromancer",
+  "vesh": "The Cold Mother cannot keep you from the fire",
+  "ulm": "Ulm's rot will feed the pyre well",
+  "choir": "Your Choir sings for the damned. Let them sing you down",
+  "dis": "No god at all? Then nothing will hear you burn"
+ },
+ "DEEDS_SPOKE.exp": {
+  "hon": [
+   "clean",
+   5,
+   "a squad home with no losses"
+  ],
+  "vesh": [
+   "cold",
+   5,
+   "a squad that held on a snow or Long Dark night"
+  ],
+  "ulm": [
+   "haul",
+   3,
+   "a haul of 10+ trophies"
+  ],
+  "choir": [
+   "named",
+   5,
+   "a squad led by a named minion"
+  ],
+  "dis": [
+   "risky",
+   5,
+   "a risky target held"
+  ]
+ },
+ "DEEDS_SPOKE.nem": {
+  "hon": [
+   "clean",
+   10,
+   "a nemesis avenged with no minion down"
+  ],
+  "vesh": [
+   "frozen",
+   5,
+   "a nemesis frozen as it fell"
+  ],
+  "ulm": [
+   "raised",
+   5,
+   "a nemesis's body raised"
+  ],
+  "choir": [
+   "named",
+   10,
+   "a nemesis avenged by a named minion"
+  ],
+  "dis": [
+   "taken",
+   5,
+   "a nemesis taken alive for the Pit"
+  ]
+ },
+ "DEEDS_SPOKE.pit": {
+  "hon": [
+   "clean",
+   3,
+   "a bout won with no fighter falling"
+  ],
+  "vesh": [
+   "cold",
+   2,
+   "a bout won in snow or the Long Dark"
+  ],
+  "ulm": [
+   "venom",
+   2,
+   "a bout won with a venomous fighter"
+  ],
+  "choir": [
+   "named",
+   3,
+   "a bout won by a named minion"
+  ],
+  "dis": [
+   "bet",
+   2,
+   "a bet won"
+  ]
+ },
+ "DEEDS_SPOKE.research": {
+  "hon": [
+   "anatomy",
+   10,
+   "an Anatomy node learned"
+  ],
+  "vesh": [
+   "occult",
+   10,
+   "an Occult node learned"
+  ],
+  "ulm": [
+   "logistics",
+   10,
+   "a Logistics node learned"
+  ],
+  "choir": [
+   "cap",
+   20,
+   "a capstone learned"
+  ],
+  "dis": [
+   "warfare",
+   10,
+   "a Warfare node learned"
+  ]
+ },
+ "DEEDS_SPOKE.workshop": {
+  "hon": [
+   "repair",
+   2,
+   "a construct repaired"
+  ],
+  "vesh": [
+   "frost",
+   5,
+   "a construct with a frost head built"
+  ],
+  "ulm": [
+   "sew",
+   1,
+   "a part sewn from trophies"
+  ],
+  "choir": [
+   "build",
+   3,
+   "a construct built"
+  ],
+  "dis": [
+   "broken",
+   2,
+   "a construct broken in a fight"
+  ]
+ },
+ "BOONS2": {
+  "hon": [
+   3,
+   "Expeditions: once a week a squad member who would be lost comes home instead.",
+   5,
+   "Nemeses: a nemesis born from a fall starts at half its level."
+  ],
+  "vesh": [
+   3,
+   "The crypt: the first intruder in a vault freezes for a turn.",
+   5,
+   "Bloodlines: a raise inherits its line's trait twice as often."
+  ],
+  "ulm": [
+   3,
+   "The Workshop: a part sewn from trophies takes one fewer.",
+   5,
+   "The garden: every plot ripens a day sooner."
+  ],
+  "choir": [
+   3,
+   "The Pit: named minions fight at +10%.",
+   5,
+   "Bloodlines: an ancestor with a name line counts double."
+  ],
+  "dis": [
+   3,
+   "Nemeses: a slain nemesis leaves 50% more trophies.",
+   5,
+   "The Pit: bets pay as if the house took nothing."
+  ]
+ }
+}

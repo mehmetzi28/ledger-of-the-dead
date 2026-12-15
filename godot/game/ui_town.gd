@@ -6,7 +6,7 @@ static var TOWN_PLAN = null
 static var TP_PAGE = null
 
 static func _top():
-	TOWN_PLAN = {"bell": [26.0, 15.0], "temple": [74.0, 15.0], "war": [26.0, 31.0], "altar": [74.0, 31.0], "yard": [18.0, 47.0], "market": [50.0, 47.0], "pit": [82.0, 47.0], "library": [26.0, 63.0], "forge": [74.0, 63.0], "apoth": [26.0, 79.0], "crypt": [66.0, 79.0], "stair": [84.0, 79.0], "embalm": [26.0, 95.0], "ossuary": [74.0, 95.0], "workshop": [50.0, 103.0]}
+	TOWN_PLAN = J.data("ui_town", "TOWN_PLAN")
 	TP_PAGE = {"market": "market", "pit": "pit", "stair": "crypt"}
 
 static func boonList(k = null, rank = null):

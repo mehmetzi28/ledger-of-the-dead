@@ -28,7 +28,7 @@ static func _top():
 	NEM_OLD = 28.0
 	NEM_DOOR_LV = 5.0
 	NEM_VMAX = 8.0
-	NEM_NAMES = [["Gutter-Tooth", "Old Gnaw", "Vat-Belly", "Sludgetail", "Whisker-Knife", "Mother Mange", "Rind"], ["Weeping Hob", "Silt-Eye", "Drowned Ned", "Grey Lantern", "Cold Hollis", "Brine-Hand", "Moss-Coat"], ["Cinder Jack", "Ashmouth", "The Smouldering Maid", "Soot-Fingers", "Burnt Abel", "Pyre-Wick", "Old Ember"], ["Hollow Gregor", "The Off-Key", "Brother Lament", "Psalm-Breaker", "Dirge", "Sister Toll", "Black Antiphon"], ["Rust-Bough", "Iron Tom", "Graft", "The Pruner", "Knotwood", "Bitter Pip", "Sap-Drinker"], ["The Pale Herald", "Ash-Crowned", "Lord Fester", "Cinder Countess", "The Unkind", "Throne-Rot", "Gallows Prince"], ["The Erasure", "Blot", "Margin-Walker", "Ink-Drowned", "The Unwritten Clerk", "Palimpsest", "Smudge"]]
+	NEM_NAMES = J.data("game_nemesis", "NEM_NAMES")
 	NEM_VERB = ["gnawed down", "drowned", "burned", "silenced", "cut down", "unmade", "erased"]
 
 static func nemOn(r = null):

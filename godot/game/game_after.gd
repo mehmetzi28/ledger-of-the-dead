@@ -25,7 +25,7 @@ static func _top():
 	CACHE_BODIES = 2.0
 	ALLY_PIT_XP = 0.25
 	ER_GOLD = 1.1
-	SUCC_LINES = {"Wren Coldbrook": {"warn": "I found the pages in the ashes. Some of them have your name.", "beaten": "Fine. I will read slower next time."}, "Oswin Pale": {"warn": "Someone has to keep the margins full. Tomorrow, then.", "beaten": "You fight like the one who burned my master's book."}, "Hesper Lyle": {"warn": "I am not them. I am worse at this. I am trying anyway.", "beaten": "Every loss is a lesson. I keep a ledger of those too."}, "Tobiah Grieve": {"warn": "The dead you took were promised to us. I have come to collect.", "beaten": "Not yet, then. Not yet."}, "Maud Ferrow": {"warn": "A book does not die with its keeper. Come and see.", "beaten": "You have a hard hand, scribe. I will remember it."}, "Ansel Vane": {"warn": "I bound what was left. It still remembers how to steal.", "beaten": "Your valley. For now. Only for now."}}
+	SUCC_LINES = J.data("game_after", "SUCC_LINES")
 	J.call_static("Object", "defineProperty", [(L_GameGateRules.EVENTS.get("thief") if L_GameGateRules.EVENTS is Dictionary else J.g(L_GameGateRules.EVENTS, "thief")), "text", {"get": thiefText, "enumerable": true, "configurable": true}])
 	J.call_static("Object", "defineProperty", [(L_GameGateRules.EVENTS.get("thief") if L_GameGateRules.EVENTS is Dictionary else J.g(L_GameGateRules.EVENTS, "thief")), "opts", {"get": thiefOpts, "enumerable": true, "configurable": true}])
 	if L_GameAsc.ASC_RULES is Dictionary: L_GameAsc.ASC_RULES["earlyrival"] = {"name": "Early Rival", "desc": "The rival comes after three distinct gate clears and starts at chapter 2.", "rew": "The rival drops 10% more gold."}
@@ -33,7 +33,7 @@ static func _top():
 	if not J.mc_includes(L_GameAsc.ASC_IDS, "earlyrival"):
 		J.mc_push(L_GameAsc.ASC_IDS, "earlyrival")
 		pass
-	J.mc_push(L_GameFaithStory.STORY, {"act": 5.0, "id": "succ1", "t": "Someone else picked up the pages", "m": "The book you burned had a spine. Someone has bound what was left: the margins are full again, in a smaller hand that presses too hard. The Ledger has seen this hand before, writing under the rival's. It did not think it would see it alone."}, {"act": 5.0, "id": "succ2", "t": "The last of the thieves", "m": "The stall in the market where the rival's agents met is empty. On the counter, weighed down with a stone, a note in the smaller hand: \"Your valley. Keep it.\" The Ledger kept the note. It keeps everything."}, {"act": 5.0, "id": "rally", "t": "An uneasy guest", "m": "They came to the gate at dawn with their dead behind them and their hands empty. They did not ask to come in. They asked what you needed. The Ledger wrote the answer down, in red, under the mercy."})
+	J.mc_push(L_GameFaithStory.STORY, J.data("game_after", "STORY+"), J.data("game_after", "STORY+#2"), J.data("game_after", "STORY+#3"))
 	var _f1 = func(id = null):
 		var _f2 = func(s = null):
 			return J.eq((s.get("id") if s is Dictionary else J.g(s, "id")), id)

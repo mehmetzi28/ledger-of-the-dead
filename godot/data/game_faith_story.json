@@ -1,0 +1,268 @@
+{
+ "CMDS": {
+  "vanguard": {
+   "name": "Taunt",
+   "desc": "For 2 turns, foes aim their attacks at your vanguards, and a vanguard takes any Sundering Blow (other boss moves still land where they land)."
+  },
+  "striker": {
+   "name": "Focus",
+   "desc": "This turn your strikers always crit, and a focused crit breaks a boss's charging move."
+  },
+  "mender": {
+   "name": "Bone Shield",
+   "desc": "Each mender wards you for 150% of its attack."
+  },
+  "reaper": {
+   "name": "Execute",
+   "desc": "This turn your reapers deal double damage to foes below 40% HP."
+  }
+ },
+ "STORY[0]": {
+  "act": 1,
+  "id": "intro",
+  "t": "The Ledger opens",
+  "m": "You found the book in a drowned chapel, its pages blank but warm. When you wrote your name inside, every grave in the valley turned over in its sleep. The Ledger wants names. It will give you the dead who answer to them."
+ },
+ "STORY[1]": {
+  "act": 1,
+  "id": "g0",
+  "t": "The Rat King",
+  "m": "The Rat King was a tanner once, buried under his own vats. He held his court of vermin for forty years, waiting for someone to tell him he could stop. The Ledger wrote his name in a careful hand, and somewhere beneath the city a second page filled itself in."
+ },
+ "STORY[2]": {
+  "act": 1,
+  "id": "g1",
+  "t": "The Crypt Warden",
+  "m": "The Warden kept his post long after the family he guarded had rotted. He did not fight you for treasure. He fought because no one had ever relieved him of his watch. In the Ledger his entry ends with a single word: dismissed."
+ },
+ "STORY[3]": {
+  "act": 2,
+  "id": "g2",
+  "t": "The Ember Knight",
+  "m": "The barrow burned because the Knight would not let it go out. He believed the fire kept something worse asleep beneath the mound. The Ledger does not say whether he was right. The ground is still warm."
+ },
+ "STORY[4]": {
+  "act": 2,
+  "id": "g3",
+  "t": "The Bishop of Teeth",
+  "m": "The Bishop preached that the dead should keep their voices. His choir sang for a century without breath. When he fell, the Ledger turned to a page already written, in your handwriting, that you do not remember writing."
+ },
+ "STORY[5]": {
+  "act": 2,
+  "id": "g4",
+  "t": "The Orchard Mother",
+  "m": "The Mother planted iron in the ground and grew a forest of it, to fence in her children. You learn too late that her children were the graves of the valley, and that the Ledger had been eating them one name at a time."
+ },
+ "STORY[6]": {
+  "act": 2,
+  "id": "g5",
+  "t": "The Pale Sovereign",
+  "m": "The Sovereign was the last to hold the Ledger before you. He wrote until there were no names left but his own, and then he wrote that one too. His court kneels to you now. The book has a new final page, and it is blank, and it is waiting."
+ },
+ "STORY[7]": {
+  "act": 3,
+  "id": "t25",
+  "t": "The burning stair",
+  "m": "Twenty-five floors into the Tower, the walls begin to whisper names from the Ledger. Some of them are yours. The dead you raised did not come from nowhere; the Tower has been sending them up for a very long time."
+ },
+ "STORY[8]": {
+  "act": 3,
+  "id": "t50",
+  "t": "Halfway to the throne",
+  "m": "At the fiftieth floor you find a lectern of black iron, and on it a ledger like yours, open to a page of crossed-out names. Every name but one has a line through it. The last is the name of the Tower itself."
+ },
+ "STORY[9]": {
+  "act": 3,
+  "id": "t75",
+  "t": "The hollow choir",
+  "m": "The seraphs here were never holy. They were the Ledger's first keepers, burned for the names they would not give up. They sing your name as you climb, not in warning, but in welcome."
+ },
+ "STORY[10]": {
+  "act": 3,
+  "id": "t100",
+  "t": "The King of Hell",
+  "m": "Abaddon kept the other half of the book. When he falls, his pages fly to yours and stitch themselves in. The Ledger is whole for the first time in a thousand years, and every soul in it, above and below, now answers to you."
+ },
+ "STORY[11]": {
+  "act": 4,
+  "id": "ngp",
+  "t": "The book begins again",
+  "m": "You closed the Ledger and opened it again, and the first page was blank. Your titles remain, written in a margin no one else can read. The dead remember you. They will be harder to convince this time."
+ },
+ "STORY[24]": {
+  "act": 3,
+  "id": "t10",
+  "t": "The first warden",
+  "m": "The Gate Hound was not guarding the Tower from you. It was guarding the valley from the Tower. When it fell, it looked almost relieved, and the stair above it lit itself, step by step, all the way up into the dark."
+ },
+ "STORY[25]": {
+  "act": 3,
+  "id": "t40",
+  "t": "Flies and chains",
+  "m": "By the fortieth floor the Tower stops pretending to be a building. The walls breathe. The dukes of this place keep courts of their own, and each of them once held a page torn from the Ledger, and none of them gave it up willingly."
+ },
+ "STORY[26]": {
+  "act": 3,
+  "id": "t60",
+  "t": "The executioner's block",
+  "m": "The Pale Executioner kept a tally of everyone he had ended. You found it carved into the block: a long column of marks, and at the very bottom, freshly cut, a mark for you. You chiselled it out before you climbed on."
+ },
+ "STORY[27]": {
+  "act": 3,
+  "id": "t90",
+  "t": "The broken halo",
+  "m": "The Seraph fell without a sound, and its halo cracked in two. One half held the light of something holy. The other held a name written in the Ledger's hand. You could not tell which half was heavier."
+ },
+ "LORE_PAGES": [
+  {
+   "t": "The scribe of Vane Abbey",
+   "m": "Before the valley had a name, an abbey stood in the drowned chapel's place, and in it a scribe named Oswin Vane kept the record of the dead: who died, and when, and how. He believed no soul should be forgotten. It was a kind thought. It was the first mistake."
+  },
+  {
+   "t": "The plague year",
+   "m": "In the plague year the dead came faster than Oswin could write. He worked by candle until his eyes failed, and still the names piled up unrecorded, and in the night he heard them weeping to be written. He prayed for a book that could keep up."
+  },
+  {
+   "t": "The binding",
+   "m": "Something answered his prayer. Not the Old Gods; they were already old, and did not care for scribes. Oswin bound the new book in skin he did not ask the source of, and the ink in it was warm, and the pages filled themselves."
+  },
+  {
+   "t": "A book that wants",
+   "m": "At first the Ledger only recorded. Then it began to want. A name written in it did not rest; it waited to be called. Oswin learned this the night his dead brother knocked on the abbey door, polite and grey, asking what he should do next."
+  },
+  {
+   "t": "The first army",
+   "m": "The abbot ordered the book burned. It would not burn. Oswin, frightened, called the names in it to protect him, and the dead of the plague year rose and stood around the abbey in a silent ring, and the abbot's order was never given again."
+  },
+  {
+   "t": "The drowning",
+   "m": "The abbey drowned when the river changed its course. Some say the river was pushed. Oswin went down with the chapel, the Ledger chained to his wrist, and for two hundred years the book lay in the dark water, writing the names of the fish."
+  },
+  {
+   "t": "The tanner",
+   "m": "A tanner fished the book from the river and read one line aloud. By morning his vats were full of the dead and he was their king. He held his court beneath the city for forty years. The Ledger called him its second keeper, and forgot him the moment he fell."
+  },
+  {
+   "t": "Keepers and wardens",
+   "m": "After the tanner the book passed from hand to hand, and every keeper left something behind: a warden at a door, a knight at a fire, a bishop and his choir. The gates of the valley are not dungeons. They are the graves of the Ledger's keepers."
+  },
+  {
+   "t": "The orchard",
+   "m": "One keeper tried to stop it. She planted iron trees around the valley's graves to fence them from the book, and tended them until she was part of the orchard herself. It did not work. Iron does not stop ink. But the trees still stand."
+  },
+  {
+   "t": "The Sovereign",
+   "m": "The greatest keeper called himself the Sovereign. He named every soul in the valley and ruled them all from a throne of ash. When there was no one left to name, he grew afraid the book would turn on him, and he did the only thing it could not undo."
+  },
+  {
+   "t": "His own name",
+   "m": "The Sovereign wrote his own name in the Ledger, and the book closed on him like a door. He became its prisoner and its servant, a page among pages. That is why the last page waits blank: the book is always looking for its next keeper's name."
+  },
+  {
+   "t": "The other half",
+   "m": "The Ledger was never whole. Long before Oswin's time, someone below had torn it in two and carried half away, down into a tower that grows a floor for every name it steals. The half you hold has been looking for the other half for a very long time."
+  },
+  {
+   "t": "The Tower's bargain",
+   "m": "The King of Hell kept his half of the book in the Tower's heart and fed it the souls that climbed to him. Every warden on every tenth floor is a keeper who climbed for the other half and failed. Their relics are what the Tower let them keep."
+  },
+  {
+   "t": "Why the dead obey",
+   "m": "The dead do not obey the Ledger because it is strong. They obey because it remembers them, and nothing else does. A name in the book is a name that cannot be lost. Most of them would rather serve than be forgotten. You find you understand."
+  },
+  {
+   "t": "The price of keeping",
+   "m": "Each keeper paid in the same coin: a little more of themselves for every name. The tanner forgot his trade. The Warden forgot his family. The Sovereign forgot everything but the book. You check your own memories at night, and count them, and they are fewer."
+  },
+  {
+   "t": "The masters below",
+   "m": "Under the keepers' graves lie older things, masters who held the book before it was a book, when it was only a hunger in the dark. Oswin did not create the Ledger. He gave a shape to something that was already there, waiting to be written down."
+  },
+  {
+   "t": "Oswin's regret",
+   "m": "In the margin of an early page, in a shaking hand, Oswin wrote: I wanted no one forgotten. I did not understand that some things are meant to be forgotten, and that remembering them forever is its own kind of grave."
+  },
+  {
+   "t": "The whole book",
+   "m": "When the two halves meet, the Ledger will hold every name above and below. Whoever keeps it then will not rule the dead. They will be the dead's memory, the only thing between every soul and nothing. It is not a crown. It is a weight."
+  },
+  {
+   "t": "How it ends",
+   "m": "There are only two endings, the scribe wrote. The keeper writes their own name and the book closes, as the Sovereign did, and the dead sleep at last. Or the keeper keeps writing, forever, and the dead never have to be alone."
+  },
+  {
+   "t": "The blank page",
+   "m": "The last torn page holds no words at all, only the faint shape of a pen pressed hard and lifted again. Someone stood where you stand and could not decide. The page is yours now. The Ledger does not hurry you. It has all the time in the world."
+  }
+ ],
+ "BOSS_LINES": {
+  "Inquisitor Captain": [
+   "By order of the Inquisition this house is to be burned, with every name in it.",
+   "Write me down, then. Others will come to read it."
+  ],
+  "The Rat King": [
+   "Another tenant for my court? Kneel, and the rats will not eat you first.",
+   "Tell them... the vats can go cold now."
+  ],
+  "The Crypt Warden": [
+   "No one passes. No one has passed in two hundred years.",
+   "Relieved... at last. Guard them well."
+  ],
+  "The Ember Knight": [
+   "Keep back from the fire! You do not know what sleeps beneath it.",
+   "The flame goes out... may you never hear what wakes."
+  ],
+  "The Bishop of Teeth": [
+   "Sing with us, little scribe. Your voice will keep forever.",
+   "The hymn... ends on a note I never learned."
+  ],
+  "The Orchard Mother": [
+   "My children grow so quietly. You will make a fine tree.",
+   "Water them... someone must water them..."
+  ],
+  "The Pale Sovereign": [
+   "So the book chose you. It chose me too, once. It lies.",
+   "Write your own name last, scribe. Leave room for it."
+  ],
+  "The Gate Hound": [
+   "(The Hound lowers three heads and breathes sulphur.)",
+   "(It whimpers, and the gate behind it falls open.)"
+  ],
+  "Cinder Matron": [
+   "Little moth. Come closer to the light.",
+   "Burn bright... it is over so quickly..."
+  ],
+  "The Iron Inquisitor": [
+   "Confess your names. All of them.",
+   "Absolved. We are all absolved."
+  ],
+  "Lord of Flies": [
+   "Everything that dies comes to me in the end. Why hurry?",
+   "Buzzing... so quiet now..."
+  ],
+  "The Bone Cantor": [
+   "One more voice for the choir. One more.",
+   "The silence... is louder than I feared."
+  ],
+  "Duke of Chains": [
+   "Every soul here wears my iron. You will too.",
+   "The links break... I had forgotten the weight."
+  ],
+  "The Pale Executioner": [
+   "Kneel. It is easier for both of us.",
+   "Finally... a clean stroke."
+  ],
+  "Archdevil Vael": [
+   "You climb well, for a thief. That book belongs to Hell.",
+   "Take it, then... and all that comes with it."
+  ],
+  "The Hollow Seraph": [
+   "We burned for that book. Will you?",
+   "Keep it... better than we did..."
+  ],
+  "Abaddon, King of Hell": [
+   "At last. Bring me the other half, little scribe.",
+   "The book... is whole... and it is yours. Pity you."
+  ]
+ }
+}

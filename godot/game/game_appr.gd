@@ -51,11 +51,11 @@ static var APPR_HEIR = null
 
 static func _top():
 	APPR_ON = true
-	APPR_TEMPS = {"careful": {"name": "Careful", "good": "Never loses more than one minion a task.", "bad": "Brings back 20% less."}, "ambitious": {"name": "Ambitious", "good": "Brings back 25% more.", "bad": "One task in ten they keep the trophies and the body for themselves."}, "devout": {"name": "Devout", "good": "Each task is a deed for your god.", "bad": "Refuses every task while the town is in Terror."}, "cruel": {"name": "Cruel", "good": "Raises a body 30% more often.", "bad": "Each task adds 2 dread."}, "bookish": {"name": "Bookish", "good": "Studies twice as fast.", "bad": "15% weaker in a fight."}}
+	APPR_TEMPS = J.data("game_appr", "APPR_TEMPS")
 	APPR_TEMP_IDS = J.call_static("Object", "keys", [APPR_TEMPS])
 	APPR_NAMES = ["Edda", "Tamsin", "Corvin", "Hollis", "Maudlin", "Isolde", "Bram", "Wren", "Oriel", "Silas", "Agathe", "Fenn", "Lisbet", "Osric", "Petra", "Jory", "Ysolde", "Halvard", "Nell", "Ambrose"]
 	APPR_FROM = ["a child of Saint Aldric's", "a Greyhollow outcast", "a drowned novice found at the abbey", "a gravedigger's orphan", "a runaway from Miller's Ford", "a hedge-witch's daughter"]
-	APPR_TASKS = {"farm": "Farm a gate", "study": "Study", "tend": "Tend the garden", "hold": "Hold the walls", "climb": "Climb the Tower", "bounty": "Work a bounty", "crypt": "Hold the crypt", "pit": "Train in the Pit", "exp": "Lead an expedition"}
+	APPR_TASKS = J.data("game_appr", "APPR_TASKS")
 	APPR_COST = [1500.0, 6000.0, 15000.0]
 	APPR_LOY0 = 50.0
 	APPR_ARMY = 2.0
@@ -120,8 +120,8 @@ static func _top():
 	APPR_TURN_ATK = 1.4
 	APPR_HEIR_N = 3.0
 	APPR_MENTOR_XP = 5.0
-	APPR_PATH = {"bone": {"name": "Bone", "d": "+10% to their fights."}, "blood": {"name": "Blood", "d": "A falling minion is saved half the time."}, "frost": {"name": "Frost", "d": "Studies 50% more and climbs 10% better."}, "rot": {"name": "Rot", "d": "Raises a body 25% more often."}}
-	APPR_HEIR = {"careful": {"k": "hpp", "v": 5.0, "d": "+5% max HP"}, "ambitious": {"k": "goldp", "v": 5.0, "d": "+5% gold"}, "devout": {"k": "manap", "v": 5.0, "d": "+5% max mana"}, "cruel": {"k": "dmgp", "v": 4.0, "d": "+4% damage"}, "bookish": {"k": "xpp", "v": 4.0, "d": "+4% XP"}}
+	APPR_PATH = J.data("game_appr", "APPR_PATH")
+	APPR_HEIR = J.data("game_appr", "APPR_HEIR")
 	var _f7 = func():
 		return J.ge(L_GamePlayer.T_("apprOrdained"), 1.0)
 	var _f8 = func():

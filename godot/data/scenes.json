@@ -1,0 +1,718 @@
+{
+ "VOICES": {
+  "pluck": {
+   "wave": "triangle",
+   "att": 0.004,
+   "dec": 0.32,
+   "oct": 1
+  },
+  "box": {
+   "wave": "sine",
+   "att": 0.002,
+   "dec": 0.9,
+   "oct": 2,
+   "ring": 4
+  },
+  "bell": {
+   "wave": "sine",
+   "att": 0.003,
+   "dec": 1.8,
+   "oct": 1,
+   "ring": 2.76
+  },
+  "brass": {
+   "wave": "sawtooth",
+   "att": 0.07,
+   "dec": 0.9,
+   "oct": 0,
+   "cut": 900
+  },
+  "choir": {
+   "wave": "sawtooth",
+   "att": 0.28,
+   "dec": 1.5,
+   "oct": 1,
+   "det": 9,
+   "cut": 1300
+  },
+  "metal": {
+   "wave": "square",
+   "att": 0.003,
+   "dec": 0.45,
+   "oct": 1,
+   "ring": 3.5,
+   "cut": 2400
+  },
+  "march": {
+   "wave": "triangle",
+   "att": 0.02,
+   "dec": 0.55,
+   "oct": 0
+  },
+  "voice": {
+   "wave": "sine",
+   "att": 0.35,
+   "dec": 2.4,
+   "oct": 1,
+   "vib": 5
+  },
+  "lead": {
+   "wave": "triangle",
+   "att": 0.012,
+   "dec": 0.7,
+   "oct": 1
+  }
+ },
+ "THEMES": {
+  "g0": {
+   "name": "Rat Warren",
+   "root": 55,
+   "mode": "aeo",
+   "bpm": 84,
+   "lead": "pluck",
+   "pad": "drone",
+   "noise": "scratch",
+   "drum": 0.25,
+   "dens": 0.45,
+   "vol": 0.055,
+   "cut": 520,
+   "motif": [
+    0,
+    2,
+    4,
+    3,
+    2,
+    0
+   ]
+  },
+  "g1": {
+   "name": "Sunken Crypt",
+   "root": 46.2,
+   "mode": "dor",
+   "bpm": 50,
+   "lead": "bell",
+   "pad": "drone",
+   "noise": "water",
+   "drum": 0,
+   "dens": 0.28,
+   "vol": 0.055,
+   "cut": 380,
+   "echo": 0.55,
+   "motif": [
+    4,
+    3,
+    1,
+    0,
+    1
+   ]
+  },
+  "g2": {
+   "name": "Ashen Barrow",
+   "root": 41.2,
+   "mode": "phr",
+   "bpm": 88,
+   "lead": "brass",
+   "pad": "brass",
+   "noise": "crackle",
+   "drum": 0.5,
+   "dens": 0.34,
+   "vol": 0.052,
+   "cut": 460,
+   "motif": [
+    0,
+    1,
+    0,
+    3,
+    1,
+    0
+   ]
+  },
+  "g3": {
+   "name": "Hollow Cathedral",
+   "root": 49,
+   "mode": "aeo",
+   "bpm": 46,
+   "lead": "choir",
+   "pad": "organ",
+   "noise": null,
+   "drum": 0,
+   "dens": 0.3,
+   "vol": 0.05,
+   "cut": 640,
+   "echo": 0.5,
+   "motif": [
+    0,
+    2,
+    4,
+    5,
+    4,
+    2,
+    0
+   ]
+  },
+  "g4": {
+   "name": "Iron Orchard",
+   "root": 51.9,
+   "mode": "whl",
+   "bpm": 66,
+   "lead": "metal",
+   "pad": "drone",
+   "noise": null,
+   "drum": 0.2,
+   "dens": 0.36,
+   "vol": 0.05,
+   "cut": 480,
+   "motif": [
+    0,
+    2,
+    4,
+    3,
+    1
+   ]
+  },
+  "g5": {
+   "name": "Throne of Ash",
+   "root": 43.7,
+   "mode": "hm",
+   "bpm": 56,
+   "lead": "march",
+   "pad": "strings",
+   "noise": null,
+   "drum": 0.55,
+   "dens": 0.32,
+   "vol": 0.052,
+   "cut": 520,
+   "march": 1,
+   "motif": [
+    0,
+    4,
+    5,
+    6,
+    4,
+    0
+   ]
+  },
+  "g6": {
+   "name": "Vane Abbey",
+   "root": 38.9,
+   "mode": "loc",
+   "bpm": 40,
+   "lead": "voice",
+   "pad": null,
+   "noise": null,
+   "drum": 0,
+   "dens": 0.16,
+   "vol": 0.06,
+   "cut": 400,
+   "rest": 0.55,
+   "motif": [
+    0,
+    1,
+    4,
+    1
+   ]
+  },
+  "tower": {
+   "name": "Hell Tower",
+   "root": 41.2,
+   "mode": "phr",
+   "bpm": 64,
+   "lead": "brass",
+   "pad": "brass",
+   "noise": "crackle",
+   "drum": 0.3,
+   "dens": 0.32,
+   "vol": 0.055,
+   "cut": 480,
+   "motif": [
+    0,
+    1,
+    3,
+    1,
+    0
+   ]
+  },
+  "rift": {
+   "name": "The Rift",
+   "root": 36.7,
+   "mode": "loc",
+   "bpm": 70,
+   "lead": "metal",
+   "pad": "drone",
+   "noise": "hiss",
+   "drum": 0.36,
+   "dens": 0.36,
+   "vol": 0.055,
+   "cut": 540,
+   "atonal": 1,
+   "motif": [
+    0,
+    3,
+    1,
+    6
+   ]
+  },
+  "town:calm": {
+   "name": "Town, calm",
+   "root": 58.3,
+   "mode": "ion",
+   "bpm": 60,
+   "lead": "box",
+   "pad": "drone",
+   "noise": null,
+   "drum": 0,
+   "dens": 0.36,
+   "vol": 0.045,
+   "cut": 420,
+   "motif": [
+    0,
+    2,
+    4,
+    2,
+    1,
+    0
+   ]
+  },
+  "town:uneasy": {
+   "name": "Town, uneasy",
+   "root": 55,
+   "mode": "dor",
+   "bpm": 52,
+   "lead": "lead",
+   "pad": "drone",
+   "noise": null,
+   "drum": 0,
+   "dens": 0.3,
+   "vol": 0.05,
+   "cut": 420,
+   "motif": [
+    0,
+    2,
+    3,
+    1,
+    0
+   ]
+  },
+  "town:afraid": {
+   "name": "Town, afraid",
+   "root": 51.9,
+   "mode": "aeo",
+   "bpm": 56,
+   "lead": "lead",
+   "pad": "drone",
+   "noise": null,
+   "drum": 0.12,
+   "dens": 0.26,
+   "vol": 0.05,
+   "cut": 380,
+   "motif": [
+    0,
+    3,
+    2,
+    0
+   ]
+  },
+  "town:terror": {
+   "name": "Town, terror",
+   "root": 49,
+   "mode": "phr",
+   "bpm": 60,
+   "lead": "voice",
+   "pad": "drone",
+   "noise": "hiss",
+   "drum": 0.3,
+   "dens": 0.08,
+   "vol": 0.055,
+   "cut": 300,
+   "motif": [
+    0,
+    1
+   ]
+  }
+ },
+ "BOSS_THEME": {
+  "The Rat King": [
+   55,
+   "phr",
+   72,
+   "square",
+   0.4,
+   0.02
+  ],
+  "The Crypt Warden": [
+   46.2,
+   "aeo",
+   56,
+   "triangle",
+   0.3,
+   0
+  ],
+  "The Ember Knight": [
+   49,
+   "hm",
+   80,
+   "sawtooth",
+   0.55,
+   0.04
+  ],
+  "The Bishop of Teeth": [
+   41.2,
+   "loc",
+   60,
+   "square",
+   0.35,
+   0
+  ],
+  "The Orchard Mother": [
+   51.9,
+   "dor",
+   66,
+   "triangle",
+   0.4,
+   0.02
+  ],
+  "The Pale Sovereign": [
+   43.7,
+   "hm",
+   62,
+   "sawtooth",
+   0.5,
+   0.03
+  ],
+  "The Gate Hound": [
+   46.2,
+   "phr",
+   92,
+   "sawtooth",
+   0.7,
+   0.05
+  ],
+  "Cinder Matron": [
+   49,
+   "hm",
+   76,
+   "triangle",
+   0.5,
+   0.05
+  ],
+  "The Iron Inquisitor": [
+   41.2,
+   "loc",
+   70,
+   "square",
+   0.6,
+   0.02
+  ],
+  "Lord of Flies": [
+   55,
+   "phr",
+   84,
+   "square",
+   0.45,
+   0.08
+  ],
+  "The Bone Cantor": [
+   43.7,
+   "dor",
+   58,
+   "triangle",
+   0.3,
+   0
+  ],
+  "Duke of Chains": [
+   38.9,
+   "aeo",
+   74,
+   "sawtooth",
+   0.65,
+   0.03
+  ],
+  "The Pale Executioner": [
+   41.2,
+   "loc",
+   68,
+   "sawtooth",
+   0.7,
+   0.02
+  ],
+  "Archdevil Vael": [
+   46.2,
+   "hm",
+   96,
+   "sawtooth",
+   0.75,
+   0.06
+  ],
+  "The Hollow Seraph": [
+   51.9,
+   "dor",
+   54,
+   "triangle",
+   0.25,
+   0.02
+  ],
+  "Abaddon, King of Hell": [
+   36.7,
+   "phr",
+   100,
+   "sawtooth",
+   0.85,
+   0.07
+  ],
+  "The Plague Matriarch": [
+   51.9,
+   "loc",
+   88,
+   "square",
+   0.6,
+   0.08
+  ],
+  "The Drowned Abbot": [
+   41.2,
+   "aeo",
+   52,
+   "triangle",
+   0.45,
+   0.05
+  ],
+  "The Cinder Wyrm": [
+   43.7,
+   "hm",
+   104,
+   "sawtooth",
+   0.8,
+   0.06
+  ],
+  "The Choir Eternal": [
+   49,
+   "dor",
+   48,
+   "triangle",
+   0.2,
+   0.01
+  ],
+  "The Rootking": [
+   38.9,
+   "phr",
+   82,
+   "square",
+   0.65,
+   0.04
+  ],
+  "The Nameless Sovereign": [
+   34.6,
+   "loc",
+   90,
+   "sawtooth",
+   0.9,
+   0.05
+  ],
+  "The Hunger": [
+   32.7,
+   "aeo",
+   50,
+   "sawtooth",
+   0.7,
+   0.09
+  ]
+ },
+ "BOSS_LOOK": {
+  "The Rat King": [
+   "#3a2a18",
+   "#6b5a2a",
+   "mist"
+  ],
+  "The Crypt Warden": [
+   "#1d2a22",
+   "#4f6b55",
+   "rings"
+  ],
+  "The Ember Knight": [
+   "#3a1206",
+   "#c8501e",
+   "rays"
+  ],
+  "The Bishop of Teeth": [
+   "#2a2420",
+   "#d8c8a0",
+   "rays"
+  ],
+  "The Orchard Mother": [
+   "#1a2410",
+   "#5a7a2a",
+   "drip"
+  ],
+  "The Pale Sovereign": [
+   "#1c1a16",
+   "#e8dec6",
+   "rings"
+  ],
+  "The Gate Hound": [
+   "#2a0a06",
+   "#a8241a",
+   "rays"
+  ],
+  "Cinder Matron": [
+   "#3a1406",
+   "#e8782a",
+   "mist"
+  ],
+  "The Iron Inquisitor": [
+   "#1a1a1a",
+   "#8a8a80",
+   "drip"
+  ],
+  "Lord of Flies": [
+   "#1e2410",
+   "#8a9a2a",
+   "mist"
+  ],
+  "The Bone Cantor": [
+   "#201c18",
+   "#c8b890",
+   "rings"
+  ],
+  "Duke of Chains": [
+   "#1a1410",
+   "#7a6a50",
+   "drip"
+  ],
+  "The Pale Executioner": [
+   "#200808",
+   "#b8b0a0",
+   "rays"
+  ],
+  "Archdevil Vael": [
+   "#2a0606",
+   "#e83a1e",
+   "rays"
+  ],
+  "The Hollow Seraph": [
+   "#24200e",
+   "#e8c860",
+   "rings"
+  ],
+  "Abaddon, King of Hell": [
+   "#140404",
+   "#ff3a1a",
+   "mist"
+  ],
+  "Inquisitor Captain": [
+   "#1e1206",
+   "#d8862a",
+   "rays"
+  ],
+  "The Witchfinder General": [
+   "#1a0e06",
+   "#c8702a",
+   "rays"
+  ],
+  "The Saint of Pyres": [
+   "#200a04",
+   "#ff7a2a",
+   "rays"
+  ],
+  "The Grand Inquisitor": [
+   "#1c1408",
+   "#e8b04a",
+   "rays"
+  ],
+  "The Plague Matriarch": [
+   "#14180a",
+   "#7aa02a",
+   "mist"
+  ],
+  "The Drowned Abbot": [
+   "#0e1a16",
+   "#3a8a6a",
+   "drip"
+  ],
+  "The Cinder Wyrm": [
+   "#200a04",
+   "#ff6a1a",
+   "rays"
+  ],
+  "The Choir Eternal": [
+   "#1a1814",
+   "#f0e6c8",
+   "rings"
+  ],
+  "The Rootking": [
+   "#141a0a",
+   "#6a8a2a",
+   "drip"
+  ],
+  "The Nameless Sovereign": [
+   "#0a0a0a",
+   "#e8564a",
+   "rings"
+  ],
+  "The Hunger": [
+   "#140e0c",
+   "#e8c060",
+   "drip"
+  ]
+ },
+ "VB_SHAPE": {
+  "crypt": {
+   "d": "M8 86V80H16V46H12L50 22L88 46H84V80H92V86ZM48 22V9H52V22ZM43 13H57V16.5H43Z",
+   "lit": "M42 80V64A8 8 0 0 1 58 64V80Z",
+   "dim": "M24 50V78M34 50V78M66 50V78M76 50V78"
+  },
+  "forge": {
+   "d": "M6 86V52L38 34L62 47V12H74V54L74 86ZM78 86V82H82V78H75V73H95V78H88V82H92V86Z",
+   "lit": "M22 86V64H46V86Z",
+   "dim": "M10 60H58M10 72H18M50 72H58"
+  },
+  "ossuary": {
+   "d": "M14 86V56H18A32 30 0 0 1 82 56H86V86ZM48 26V14H52V26Z",
+   "lit": "M28 86V70A6 6 0 0 1 40 70V86ZM60 86V70A6 6 0 0 1 72 70V86Z",
+   "dim": "M50 44m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M18 62H82M18 66H82"
+  },
+  "altar": {
+   "d": "M12 86V78H88V86ZM20 78V70H80V78ZM28 70V58H72V70ZM43 58V30L50 20L57 30V58ZM32 58V47H36V58ZM64 58V47H68V58Z",
+   "lit": "M48 34L50 30L52 34L50 48Z",
+   "dim": "M28 64H72M20 74H80"
+  },
+  "yard": {
+   "d": "M6 86V62H10V56H14V62H24V56H28V62H38V56H42V62H58V56H62V62H72V56H76V62H86V56H90V62H94V86Z",
+   "lit": "M44 86V70A6 6 0 0 1 56 70V86Z",
+   "dim": "M10 70H40M60 70H90M18 62V86M82 62V86"
+  },
+  "library": {
+   "d": "M10 86V44L50 24L90 44V86ZM20 44V40H80V44Z",
+   "lit": "M26 76V58H36V76ZM45 76V58H55V76ZM64 76V58H74V76Z",
+   "dim": "M14 48H86M14 80H86"
+  },
+  "workshop": {
+   "d": "M10 86V48L30 34L50 48L70 34L90 48V86ZM74 37V18H82V43Z",
+   "lit": "M38 86V64H62V86Z",
+   "dim": "M18 56H34M18 62H34M18 68H34M26 52V74M66 56H82M66 62H82M66 68H82M74 52V74"
+  },
+  "embalm": {
+   "d": "M16 86V50L30 36H70L84 50V86ZM46 36V22H54V36ZM40 28H60V32H40Z",
+   "lit": "M42 86V66A8 8 0 0 1 58 66V86Z",
+   "dim": "M20 54H80M26 60V82M74 60V82"
+  },
+  "bell": {
+   "d": "M34 86V34H30L50 6L70 34H66V86ZM26 86V80H74V86Z",
+   "lit": "M44 52A6 8 0 0 1 56 52V60H44Z",
+   "dim": "M38 40H62M38 68H62"
+  },
+  "apoth": {
+   "d": "M10 86V48L36 34L62 48V86ZM66 86V58H70V46H80V58H84V86Z",
+   "lit": "M20 80V60H30V80ZM42 80V60H52V80ZM70 80V66H80V80Z",
+   "dim": "M14 52H58M72 50H78"
+  },
+  "war": {
+   "d": "M8 86V40H18V34H26V40H36V34H44V40H56V34H64V40H74V34H82V40H92V86ZM48 34V10H52V34ZM52 12L66 16L52 20Z",
+   "lit": "M42 86V68A8 8 0 0 1 58 68V86Z",
+   "dim": "M12 50H88M24 56V80M76 56V80"
+  },
+  "temple": {
+   "d": "M8 86V80H92V86ZM14 80V48H86V80ZM10 48L50 20L90 48Z",
+   "lit": "M44 80V60A6 6 0 0 1 56 60V80Z",
+   "dim": "M24 52V78M34 52V78M66 52V78M76 52V78"
+  }
+ }
+}

@@ -45,8 +45,8 @@ static func _top():
 	CLEAN_RAISE = 5.0
 	CALL_DAY = 3.0
 	TRIBUTE_DAY = 5.0
-	DREAD_BANDS = [{"id": "calm", "name": "Calm", "min": 0.0, "price": 0.9, "gap": [9.0, 12.0], "wave": 0.9, "pay": 1.0, "fx": "Market prices 10% lower, pedlars twice as common, sieges every 9-12 days and 10% weaker; once a week mourners bring a body to the Embalmery."}, {"id": "uneasy", "name": "Uneasy", "min": 20.0, "price": 1.0, "gap": [7.0, 10.0], "wave": 1.0, "pay": 1.0, "fx": "Prices and sieges as usual (every 7-10 days)."}, {"id": "afraid", "name": "Afraid", "min": 50.0, "price": 1.1, "gap": [6.0, 9.0], "wave": 1.1, "pay": 1.15, "fx": "Market prices 10% higher; sieges every 6-9 days, 10% stronger, 15% better pay; once a week the living leave a tribute at the gate."}, {"id": "terror", "name": "Terror", "min": 80.0, "price": 1.25, "gap": [5.0, 7.0], "wave": 1.15, "pay": 1.3, "fx": "Market prices 25% higher, no black market; sieges every 5-7 days, 15% stronger, the Captain brings two elites, 30% better pay; the Plunder order."}]
-	BELL_DEF = [["Caltrops", "wave 1 starts bleeding"], ["Burning oil", "wave 2 is scalded for 10% of its HP as fire"], ["Great bells", "the Captain acts a turn late"], ["Arrow slits", "each wave loses 5% of its HP"], ["Sanctuary", "you start each wave with a shield of 10% of your max HP"]]
+	DREAD_BANDS = J.data("game_dread", "DREAD_BANDS")
+	BELL_DEF = J.data("game_dread", "BELL_DEF")
 	var _f1 = func(o = null):
 		return (("Clear the " + J.s(J.g(J.gi(L_GameData.DUNGEONS, (o.get("g") if o is Dictionary else J.g(o, "g"))), "name"))) + " or a deeper gate")
 	var _f2 = func():

@@ -31,7 +31,7 @@ static func _top():
 	CAP_LV1 = 30.0
 	CAP_LV2 = 50.0
 	CAP_MIN = 10.0
-	PATHS = {"bone": {"name": "Bone", "skills": ["spear", "bonearmor", "calcify", "mastery", "thrift"]}, "blood": {"name": "Blood", "skills": ["mend", "gravepact", "sanguine", "frenzy", "reap"]}, "frost": {"name": "Frost", "skills": ["chill", "soulwell", "deathless", "scholar", "lance"]}, "rot": {"name": "Rot", "skills": ["blast", "curse", "edge", "robber", "pest"]}}
+	PATHS = J.data("game_progression", "PATHS")
 	CAP_WARD = 0.08
 	CAP_THORNS = 0.2
 	CAP_FEED = 0.5

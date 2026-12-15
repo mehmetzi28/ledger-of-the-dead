@@ -52,7 +52,7 @@ static func _top():
 	ENT = {"&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": "\"", "&#39;": "'", "&middot;": "·", "&rarr;": "→", "&larr;": "←", "&times;": "×", "&minus;": "−", "&hellip;": "…", "&nbsp;": " ", "&mdash;": "—", "&ndash;": "–"}
 	VOID = {"br": 1.0, "img": 1.0, "input": 1.0, "hr": 1.0, "meta": 1.0, "link": 1.0, "wbr": 1.0, "source": 1.0}
 	SKIP = {"svg": 1.0, "style": 1.0, "script": 1.0, "kbd": 1.0, "template": 1.0, "noscript": 1.0, "canvas": 1.0}
-	BLOCK = {"div": 1.0, "p": 1.0, "section": 1.0, "li": 1.0, "ul": 1.0, "ol": 1.0, "header": 1.0, "footer": 1.0, "nav": 1.0, "table": 1.0, "tr": 1.0, "details": 1.0, "summary": 1.0, "article": 1.0, "aside": 1.0, "h1": 1.0, "h2": 1.0, "h3": 1.0, "h4": 1.0, "h5": 1.0, "dl": 1.0, "dt": 1.0, "dd": 1.0, "label": 1.0, "fieldset": 1.0, "figure": 1.0, "blockquote": 1.0}
+	BLOCK = J.data("inside", "BLOCK")
 	VW = 1280.0
 	var _f5 = func():
 		var src = [null]
@@ -302,7 +302,7 @@ static func _top():
 	APP_EL = {"tag": "div", "cls": [], "at": {"id": "app"}, "up": BODY_EL}
 	APP_STY = null
 	VIEW_MEMO = J.new_obj("Map", [])
-	ICO_CLS = {"b": "fill:C", "m": "fill:M", "dk": "fill:#0a0807", "bn": "fill:#e9dfc6", "gd": "fill:#d3a64d", "glint": "fill:#ffe9a8;opacity:.7", "lf": "fill:#4b6031", "fl": "fill:#8f7c66", "st": "fill:none;stroke:#0a0807;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round", "stb": "fill:none;stroke:C;stroke-linecap:round", "c": "fill:#1a1410", "cs": "fill:none;stroke:#1a1410;stroke-width:1.6;stroke-linecap:round", "s": "fill:none;stroke:C;stroke-width:1.8;stroke-linecap:round", "gold": "fill:#c9a24a", "ember": "fill:#e0703a"}
+	ICO_CLS = J.data("inside", "ICO_CLS")
 	ICO_MEMO = J.new_obj("Map", [])
 	PIC_ID = J.new_obj("Map", [])
 	PIC_SVG = []

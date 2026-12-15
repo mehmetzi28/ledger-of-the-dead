@@ -1,0 +1,24 @@
+{
+ "FORM_SPOKE": {
+  "lich": [
+   "The crypt: its traps hit 50% harder.",
+   "Research: study pays +1 research point."
+  ],
+  "blood": [
+   "The Pit: your fighters heal 5% of the damage they deal.",
+   ""
+  ],
+  "colossus": [
+   "The Workshop: constructs cost 25% less gold.",
+   ""
+  ],
+  "saint": [
+   "Apprentices: +1 loyalty a day.",
+   "Bloodlines: an ancestor added counts double."
+  ],
+  "herald": [
+   "The grave garden: every plot ages a day each dawn.",
+   ""
+  ]
+ }
+}

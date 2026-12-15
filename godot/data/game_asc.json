@@ -1,0 +1,79 @@
+{
+ "ASC_RULES": {
+  "twofaces": {
+   "name": "Two Faces",
+   "desc": "Every gate boss starts in its second phase.",
+   "rew": "Each gate boss leaves one heart more."
+  },
+  "elitedoors": {
+   "name": "Elite Doors",
+   "desc": "Every fork in a gate has an elite door.",
+   "rew": "Elite rooms drop gear 25% more often."
+  },
+  "hungry": {
+   "name": "Hungry Ledger",
+   "desc": "Raising costs 20% more mana.",
+   "rew": "+5 raise chance."
+  },
+  "noretreat": {
+   "name": "No Retreat",
+   "desc": "No Instant Retry after a lost room.",
+   "rew": "+15% XP and gold."
+  },
+  "coldtown": {
+   "name": "Cold Town",
+   "desc": "The town's dread starts the cycle at 60 and drifts toward 50.",
+   "rew": "Sieges pay 25% more gold."
+  },
+  "thintether": {
+   "name": "Thin Tether",
+   "desc": "The Soul Tether lets a blow take up to 60% of your max HP, not 50%.",
+   "rew": "Your minions have 10% more HP."
+  },
+  "blackomens": {
+   "name": "Black Omens",
+   "desc": "Omens come on 40% of days, and only Blood Moon, Ashfall and Iron Rain.",
+   "rew": "+10% XP and gold."
+  },
+  "wandering": {
+   "name": "Wandering Masters",
+   "desc": "Secret masters appear twice as often and have 25% more HP.",
+   "rew": "Each leaves one heart more."
+  },
+  "deepscars": {
+   "name": "Deep Scars",
+   "desc": "A downed minion binds back at 25% HP, not 40%.",
+   "rew": "Minions shatter 10 points less often."
+  },
+  "ironmarket": {
+   "name": "Iron Market",
+   "desc": "The market stocks two pieces of gear a day, not four.",
+   "rew": "Heart-forging costs 20% less gold."
+  },
+  "bookhungers": {
+   "name": "The Book Hungers",
+   "desc": "Each run the Ledger reads one of your minions: it deals 20% less damage.",
+   "rew": "That minion earns double XP in the run."
+  },
+  "crowded": {
+   "name": "Crowded Gates",
+   "desc": "One more foe in every gate room.",
+   "rew": "Gear drops 20% more often in the gates."
+  },
+  "bloodprice": {
+   "name": "Blood Price",
+   "desc": "Potions cost twice as much.",
+   "rew": "Potions heal and restore 25% more."
+  },
+  "kitsplus": {
+   "name": "Kits Plus",
+   "desc": "Ordinary gate foes carry a second kit, taken from another kind of their gate.",
+   "rew": "Every second kill of a two-kit foe counts twice in the bestiary."
+  },
+  "fewsouls": {
+   "name": "Heavy Souls",
+   "desc": "An ultimate needs one Soul more.",
+   "rew": "Ultimates are 25% stronger."
+  }
+ }
+}

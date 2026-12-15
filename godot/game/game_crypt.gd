@@ -50,12 +50,12 @@ static func _top():
 	CR_XP = 0.08
 	CR_DELVER_G = 50000.0
 	CR_WATCH_ATK = 1.5
-	CR_ROOM = {"hall": {"name": "Ossuary hall", "d": "Posted minions have +10% HP."}, "stair": {"name": "Narrow stair", "d": "Intruders fight one at a time."}, "vault": {"name": "Flooded vault", "d": "Intruders are slowed: your posts act first."}, "maze": {"name": "Bone maze", "d": "Each turn an intruder may get lost (25%): it skips the room but reaches the next with a wound."}, "shrine": {"name": "Spirit shrine", "d": "The spirits you have banked haunt it: intruders lose 5% of their HP per kind (at most 30%)."}, "works": {"name": "Workshop floor", "d": "A construct posted here fights 25% stronger."}, "treasure": {"name": "Treasure room", "d": "The end of the crypt. It holds your share of gold; what intruders steal comes from here."}}
+	CR_ROOM = J.data("game_crypt", "CR_ROOM")
 	CR_TYPES = ["hall", "stair", "vault", "maze", "shrine", "works"]
-	CR_TRAP = {"spikes": {"name": "Pit of spikes", "g": 300.0, "d": 0.0, "desc": "15% of max HP to the first intruder."}, "gas": {"name": "Grave-gas", "g": 600.0, "d": 0.0, "desc": "Poisons every intruder for 3 turns (4% of max HP a turn)."}, "snare": {"name": "Bone snare", "g": 500.0, "d": 0.0, "desc": "Roots the strongest intruder for 2 turns."}, "ceiling": {"name": "Collapsing ceiling", "g": 800.0, "d": 5.0, "desc": "25% of max HP to every intruder in the room, once: then it is gone."}, "mirror": {"name": "Mirror of Names", "g": 2000.0, "d": 20.0, "desc": "The strongest intruder fights for you for one turn."}}
-	CR_BAND = {"robbers": {"name": "Grave robbers", "pow": 0.8, "who": [["Grave Robber", "Shiv Cutpurse", "striker"], ["Grave Robber", "Shiv Cutpurse", "striker"], ["Digger", "Tannery Brute", "vanguard"]]}, "hunters": {"name": "Relic hunters", "pow": 0.95, "who": [["Scholar", "Court Astrologer", "hexer"], ["Sellsword", "Crownless Duelist", "striker"], ["Sellsword", "Rust Knight", "striker"], ["Lockbreaker", "Warren Bandit", "striker", 1.0]]}, "templars": {"name": "Templar delvers", "pow": 1.05, "who": [["Templar", "Cathedral Templar", "vanguard"], ["Templar", "Cathedral Templar", "vanguard"], ["Exorcist", "Hollow Chorister", "mender", 0.0, 1.0], ["Crusader", "Rust Knight", "striker"]]}, "thieves": {"name": "The rival's thieves", "pow": 0.95, "who": [["Body-thief", "Ash Revenant", "striker"], ["Body-thief", "Ash Revenant", "striker"], ["Cutthroat", "Crownless Duelist", "striker", 1.0]]}, "delvers": {"name": "Delver heroes", "pow": 1.35, "who": [["Paladin", "Throne Guard", "vanguard"], ["Ranger", "Fruit Reaver", "striker"], ["Priest", "Pallbearer", "mender"], ["Rogue", "Crownless Duelist", "striker", 1.0]]}}
+	CR_TRAP = J.data("game_crypt", "CR_TRAP")
+	CR_BAND = J.data("game_crypt", "CR_BAND")
 	CR_POW = 1.3
-	CR_DELVERS = ["Ser Aldous Vane", "Mira of the Long Road", "Brother Tamsin", "Quick Hal", "Dame Elsbet", "Corwin Ashgrove", "Sister Maud", "Jory Lightfingers", "Ser Edric the Bold", "Wren of Greyhollow", "Father Odo", "Nell Two-Knives"]
+	CR_DELVERS = J.data("game_crypt", "CR_DELVERS")
 	var _f1 = func():
 		var R = {"Paladin": "vanguard", "Ranger": "striker", "Priest": "mender", "Rogue": "striker"}
 		for k in J.keys(R):

@@ -44,10 +44,10 @@ static func _top():
 	MARTYR_HP = 0.3
 	ABSOLVE_HEAL = 0.2
 	ABSOLVE_DR = 0.5
-	STIERS = [{"name": "Militia", "rule": "The militia, crossbowmen, chaplains and a witch-hunter; the Inquisitor Captain leads."}, {"name": "Templars", "rule": "Templar Shieldwalls and Flagellants join; the first wave brings a Templar elite."}, {"name": "Inquisition", "rule": "Relic Bearers and Exorcists join; four waves; the Witchfinder General leads."}, {"name": "Crusade", "rule": "Pyre Priests and a Hound Master with his hounds join; the attackers burn the perk of one building you did not guard for the night; the Saint of Pyres leads."}, {"name": "Purge", "rule": "All of them; five waves; the Grand Inquisitor leads, in two phases."}]
-	SIEGE2_FOES = {"templar": ["Templar Shieldwall", "vanguard", 1.5, 0.8], "flag": ["Flagellant", "reaper", 1.0, 1.25], "relic": ["Relic Bearer", "striker", 0.9, 0.7], "exor": ["Exorcist", "striker", 0.9, 1.15], "pyre": ["Pyre Priest", "striker", 0.85, 1.2], "hound": ["Hound Master", "reaper", 1.1, 1.1], "dog": ["War Hound", "striker", 0.6, 0.9]}
+	STIERS = J.data("game_siege2", "STIERS")
+	SIEGE2_FOES = J.data("game_siege2", "SIEGE2_FOES")
 	J.call_static("Object", "assign", [L_GameKits.KIT_OF, {"Templar Shieldwall": "shield", "Flagellant": "frenzy", "Relic Bearer": "banner", "Exorcist": "sapper", "Pyre Priest": "bomb", "Hound Master": "pack", "War Hound": "pack"}])
-	STIER_WAVES = [null, [["templar*", "vanguard", "striker"], ["templar", "striker", "mender", "flag"], ["boss", "templar", "striker", "mender"]], [["templar*", "vanguard", "striker"], ["templar", "exor", "mender", "flag"], ["templar", "relic", "striker", "reaper"], ["boss", "templar", "exor", "mender"]], [["templar*", "flag", "striker"], ["templar", "exor", "mender", "pyre"], ["hound", "dog", "dog", "relic"], ["boss", "templar", "pyre", "mender"]], [["templar*", "flag", "striker"], ["templar", "exor", "mender", "pyre"], ["hound", "dog", "dog", "relic"], ["templar", "flag", "exor", "reaper"], ["boss", "templar", "pyre", "relic"]]]
+	STIER_WAVES = J.data("game_siege2", "STIER_WAVES")
 	SIEGE_BOSSES = [L_GamePhasesTown.SIEGE_BOSS, "The Witchfinder General", "The Saint of Pyres", "The Grand Inquisitor"]
 	STIER_BOSS = [0.0, 0.0, 1.0, 2.0, 3.0]
 	SBOSS_F = {"Inquisitor Captain": [1.0, 1.0], "The Witchfinder General": [1.1, 1.05], "The Saint of Pyres": [1.15, 1.1], "The Grand Inquisitor": [1.25, 1.15]}
@@ -58,13 +58,13 @@ static func _top():
 		return J.mc_push(L_GamePhasesTown.SIEGE_NAMES, n)
 	J.mc_forEach(J.mc_slice(SIEGE_BOSSES, 1.0), _f2)
 	ROAD_IDS = ["north", "river", "grave"]
-	ROADS = {"north": {"name": "North road", "pay": 1.25, "desc": "One more foe in every wave, and the Bell Tower's defenses work twice as hard. Pays 25% more."}, "river": {"name": "River gate", "pay": 1.15, "desc": "One foe fewer in every wave, but every one an elite, and the boss acts a turn later. Pays 15% more."}, "grave": {"name": "Graveyard", "pay": 1.0, "desc": "Waves as usual. The Ossuary raises two fallen attackers at each wave instead of one."}}
-	J.call_static("Object", "assign", [L_GameGateRules.BOSS_ABIL, {"witchmark": {"name": "Mark of the Witch", "every": 3.0, "warn": false, "desc": "Marks your strongest minion for 3 turns: it takes 50% more damage from every blow."}, "pyre": {"name": "Pyre Sentence", "every": 3.0, "warn": true, "desc": "Burns the marked minion (your strongest, if none is marked) for 180% of its attack as fire, and it burns for 2 turns."}, "pillar": {"name": "Pillar of Fire", "every": 3.0, "warn": true, "desc": "A column of fire: 130% of its attack on one unit of your front row and one of your back row (you, where a row is empty)."}, "sermon": {"name": "Sermon", "every": 4.0, "warn": false, "desc": "Every attacker deals 20% more damage for 2 turns."}}])
+	ROADS = J.data("game_siege2", "ROADS")
+	J.call_static("Object", "assign", [L_GameGateRules.BOSS_ABIL, J.data("game_siege2", "BOSS_ABIL+")])
 	if L_GameBossKits.TWISTS is Dictionary: L_GameBossKits.TWISTS["absolve"] = {"name": "Absolution", "desc": "Heals every attacker for 20% of its max HP, and takes 50% less damage while any Templar Shieldwall stands."}
 	else: J.sk(L_GameBossKits.TWISTS, "absolve", {"name": "Absolution", "desc": "Heals every attacker for 20% of its max HP, and takes 50% less damage while any Templar Shieldwall stands."})
-	J.call_static("Object", "assign", [L_GameBossKits.BOSS_KIT, {"The Witchfinder General": {"moves": ["witchmark", "pyre", "decree"]}, "The Saint of Pyres": {"moves": ["pillar", "sermon", "decree"]}, "The Grand Inquisitor": {"moves": ["decree", "witchmark", "pyre", "pillar"], "twist": "absolve"}}])
+	J.call_static("Object", "assign", [L_GameBossKits.BOSS_KIT, J.data("game_siege2", "BOSS_KIT+")])
 	SBOSS_PASSIVE = {"The Witchfinder General": ["Iron Faith", "Cannot be Hexed or Sundered."], "The Saint of Pyres": ["Martyr", "The first time it falls, it rises again at 30% HP."]}
-	J.call_static("Object", "assign", [L_GameFaithStory.BOSS_LINES, {"The Witchfinder General": ["I have burned a hundred of your kind. Their names were shorter than yours.", "The pyre... was meant for you..."], "The Saint of Pyres": ["Kneel in the fire, and be made clean.", "Even ash... remembers the flame."], "The Grand Inquisitor": ["The Inquisition has read your Ledger. It ends tonight.", "Then the Church... was wrong about you. Write that down."]}])
+	J.call_static("Object", "assign", [L_GameFaithStory.BOSS_LINES, J.data("game_siege2", "BOSS_LINES+")])
 	J.call_static("Object", "assign", [L_GamePhasesTown.PHASE_LINES, {"The Grand Inquisitor": "Templars, to me! I absolve you all of what comes next."}])
 	PEACE_DAYS = 20.0
 	PEACE_DREAD = 10.0
@@ -74,11 +74,11 @@ static func _top():
 	OIL_K = 0.15
 	CALTROP_K = 0.04
 	WARD_BLOCK = ["decree", "hymn", "verse", "nothing"]
-	WORKS = {"caltrops": {"name": "Caltrop field", "g": 800.0, "d": 0.0, "desc": "Every attacker in the first wave bleeds for 4% of its max HP a turn for 3 turns."}, "oil": {"name": "Oil cauldron", "g": 1500.0, "d": 10.0, "desc": "The first wave's front row is scalded for 15% of its max HP as fire."}, "palisade": {"name": "Bone palisade", "g": 2000.0, "d": 20.0, "desc": "At the start of every wave your front-row minions gain a Bone Shield worth 15% of their max HP."}, "catapult": {"name": "Corpse catapult", "g": 3000.0, "d": 30.0, "desc": "From the second wave, a fallen attacker is flung back over the wall: every attacker takes 8% of its max HP."}, "wards": {"name": "Ward stones", "g": 5000.0, "d": 50.0, "desc": "Once a wave, a Royal Decree, Hymn of Silence, Verse of Binding or Decree of Nothing breaks on the stones."}}
+	WORKS = J.data("game_siege2", "WORKS")
 	WORK_IDS = J.call_static("Object", "keys", [WORKS])
 	if ROADS is Dictionary: ROADS["all"] = {"name": "Every wall", "pay": 1.0, "desc": "The Purge comes at every wall at once: one more foe in every wave, and no wall to choose."}
 	else: J.sk(ROADS, "all", {"name": "Every wall", "pay": 1.0, "desc": "The Purge comes at every wall at once: one more foe in every wave, and no wall to choose."})
-	SIEGE_ARC = [{"t": 2.0, "name": "Templars on the road", "m": "Steel on the hill road at dawn: Templars, riding under the Church's white banner. The militia step aside for them. Someone in the town has written to the Inquisition, and the Inquisition has written back."}, {"t": 3.0, "name": "An Inquisitor's letter", "m": "A letter nailed to your gate, sealed in red wax: \"To the keeper of the book. You are named. Your dead are named. The Witchfinder General comes to read your names aloud, and burn them one by one.\""}, {"t": 4.0, "name": "The pyres in the valley", "m": "The valley smells of smoke. They are burning the old graveyards before you can reach them, and singing as they do it. A Saint walks at the head of the crusade, and the fire does not touch her."}, {"t": 5.0, "name": "The last crusade", "m": "Every bell in the valley rings at once. The Grand Inquisitor has come himself, with every Templar the Church could spare. This is not a siege. It is a Purge, and it means to end at your door."}]
+	SIEGE_ARC = J.data("game_siege2", "SIEGE_ARC")
 	J.si(L_GameForge.HF_LINES, "The Inquisition", ["fres", "will", "constitution", "hp", "ward", "atk"])
 	J.si(L_GameSkillsMarket.TROPHY, "b:The Inquisition", {"name": "Heart of the Grand Inquisitor", "value": (J.n((L_GameSkillsMarket.TROPHY_VAL[5] if L_GameSkillsMarket.TROPHY_VAL is Array and L_GameSkillsMarket.TROPHY_VAL.size() > 5 else J.gi(L_GameSkillsMarket.TROPHY_VAL, 5.0))) * 40.0), "ico": "The Grand Inquisitor", "rankI": 5.0, "gate": 5.0})
 

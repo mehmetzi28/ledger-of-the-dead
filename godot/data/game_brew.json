@@ -1,0 +1,165 @@
+{
+ "BREWS": {
+  "oil_phys": {
+   "kind": "oil",
+   "ty": "phys",
+   "name": "Oil of the Edge",
+   "parts": {
+    "striker": 3,
+    "reaper": 1
+   },
+   "g": 2,
+   "desc": "Your army's blows deal physical damage this run, 10% more against foes weak to it."
+  },
+  "oil_fire": {
+   "kind": "oil",
+   "ty": "fire",
+   "name": "Oil of Embers",
+   "parts": {
+    "striker": 3,
+    "reaper": 1
+   },
+   "g": 2,
+   "desc": "Your army's blows deal fire damage this run, 10% more against foes weak to it."
+  },
+  "oil_frost": {
+   "kind": "oil",
+   "ty": "frost",
+   "name": "Oil of Rime",
+   "parts": {
+    "striker": 3,
+    "reaper": 1
+   },
+   "g": 2,
+   "desc": "Your army's blows deal frost damage this run, 10% more against foes weak to it."
+  },
+  "oil_rot": {
+   "kind": "oil",
+   "ty": "rot",
+   "name": "Oil of Blight",
+   "parts": {
+    "striker": 3,
+    "reaper": 1
+   },
+   "g": 2,
+   "desc": "Your army's blows deal rot damage this run, 10% more against foes weak to it."
+  },
+  "oil_shad": {
+   "kind": "oil",
+   "ty": "shad",
+   "name": "Oil of Dusk",
+   "parts": {
+    "striker": 3,
+    "reaper": 1
+   },
+   "g": 2,
+   "desc": "Your army's blows deal shadow damage this run, 10% more against foes weak to it."
+  },
+  "inc_low": {
+   "kind": "inc",
+   "name": "Low Incense",
+   "parts": {
+    "mender": 3
+   },
+   "g": 1,
+   "desc": "+5% raise chance this run."
+  },
+  "inc_grave": {
+   "kind": "inc",
+   "name": "Grave Incense",
+   "parts": {
+    "mender": 3
+   },
+   "g": 3,
+   "desc": "+10% raise chance this run."
+  },
+  "inc_abbot": {
+   "kind": "inc",
+   "name": "Abbot's Incense",
+   "parts": {
+    "mender": 3
+   },
+   "g": 4,
+   "desc": "You start the boss room with a Soul."
+  },
+  "ch_draft": {
+   "kind": "charm",
+   "name": "Second Draft",
+   "hearts": 2,
+   "desc": "If you fall this run, you rise once at 30% HP."
+  },
+  "ch_door": {
+   "kind": "charm",
+   "name": "Open Door",
+   "hearts": 2,
+   "desc": "Every choice of doors this run offers an elite room."
+  },
+  "ch_order": {
+   "kind": "charm",
+   "name": "Extra Order",
+   "hearts": 2,
+   "desc": "Once this run, give an order a second time in the same room."
+  },
+  "ch_lantern": {
+   "kind": "charm",
+   "name": "Lantern",
+   "hearts": 2,
+   "desc": "You read the doors of this run one step better."
+  },
+  "ch_quiet": {
+   "kind": "charm",
+   "name": "Quiet Grave",
+   "hearts": 2,
+   "use": true,
+   "desc": "Burn it in town: the next siege comes three days later."
+  },
+  "bn_courage": {
+   "kind": "banner",
+   "name": "Banner of Courage",
+   "parts": {
+    "vanguard": 4
+   },
+   "g": 3,
+   "desc": "Tonight's raids are 10% likelier to win."
+  },
+  "bn_host": {
+   "kind": "banner",
+   "name": "Banner of the Host",
+   "parts": {
+    "vanguard": 4
+   },
+   "g": 3,
+   "desc": "A Commander leads one more follower tonight."
+  },
+  "bn_spoils": {
+   "kind": "banner",
+   "name": "Banner of Spoils",
+   "parts": {
+    "vanguard": 4
+   },
+   "g": 3,
+   "desc": "Tonight's won raids bring back half again as much gold."
+  },
+  "dr_iron": {
+   "kind": "draught",
+   "belt": "iron",
+   "name": "Iron Draught",
+   "parts": {
+    "vanguard": 4
+   },
+   "g": 0,
+   "desc": "Your whole side takes 25% less damage for 2 turns. Drinking it uses your turn."
+  },
+  "dr_blood": {
+   "kind": "draught",
+   "belt": "blood",
+   "name": "Bloodwine",
+   "parts": {
+    "reaper": 2,
+    "mender": 2
+   },
+   "g": 0,
+   "desc": "Heals you and every minion for 15% of max HP. Drinking it uses your turn."
+  }
+ }
+}

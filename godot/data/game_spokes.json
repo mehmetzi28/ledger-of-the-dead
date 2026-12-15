@@ -1,0 +1,64 @@
+{
+ "SPK_VB": {
+  "mill": {
+   "name": "Farmhands of Miller's Ford",
+   "who": [
+    [
+     "Farmhand",
+     "Tannery Brute",
+     "vanguard"
+    ],
+    [
+     "Farmhand",
+     "Shiv Cutpurse",
+     "striker"
+    ],
+    [
+     "Miller",
+     "Shiv Cutpurse",
+     "striker"
+    ]
+   ]
+  },
+  "grey": {
+   "name": "Miners of Greyhollow",
+   "who": [
+    [
+     "Miner",
+     "Tannery Brute",
+     "vanguard"
+    ],
+    [
+     "Miner",
+     "Tannery Brute",
+     "vanguard"
+    ],
+    [
+     "Foreman",
+     "Rust Knight",
+     "striker"
+    ]
+   ]
+  },
+  "aldric": {
+   "name": "Pilgrims of Saint Aldric's",
+   "who": [
+    [
+     "Pilgrim",
+     "Hollow Chorister",
+     "mender"
+    ],
+    [
+     "Knight",
+     "Rust Knight",
+     "vanguard"
+    ],
+    [
+     "Pilgrim",
+     "Tannery Brute",
+     "vanguard"
+    ]
+   ]
+  }
+ }
+}

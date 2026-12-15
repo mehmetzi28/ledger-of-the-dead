@@ -86,6 +86,15 @@ has null and undefined (a key whose value is undefined is written as null in a G
 JavaScript one, so the checks compare with null-valued keys left out). The rules program stays the default until the
 pages are native (R51).
 
+**Data out (R50).** The translator takes every fixed table out of the code: an object or array literal in a file's
+top-level code that holds only strings, numbers, booleans and null (and is at least 200 characters as JSON) goes to
+`godot/data/<file>.json` under the name it is assigned to (`DUNGEONS`, `KITS`, `MAT`, `VALLEY_NODES`, `TOWN_PLAN`,
+`TR_DICT`...; a table that is only partly fixed gives its fixed parts, named by their path, such as `SPEC.ward`). The
+code reads each back with `J.data(file, name)`. 353 tables in 54 files, about 1 MB, now live as data (Turkish alone is
+0.9 MB). Tables built by code or holding functions (`ITEM` is filled by a loop, kits carry their effects) stay in code
+until the clean-up (R54). Until the cut-over (R53) the JSON is still generated from `src/` and CI fails if it is stale;
+from R53 on, `godot/data` is the source and is edited by hand.
+
 **Before R48, speed was the open problem.** The generated code plays exactly right but about 30 times slower than Node: 0.2 to 0.6 s
 of rules and 0.2 to 0.9 s of page layout per press (the pages are still HTML laid out by the CSS reader). R48 makes it
 fast before R49 moves it inside the engine; until then the client keeps the JavaScript rules program.

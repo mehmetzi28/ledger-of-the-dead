@@ -85,7 +85,7 @@ static func _top():
 	HUNGER_DMG = 0.05
 	HUNGER_HP = 0.05
 	NAMED_BOSS = 1.15
-	VESSELS = {"clasp": {"name": "The Ledger's clasp", "desc": "Your soul sleeps in the iron clasp that shuts the book."}, "ring": {"name": "A bone ring", "desc": "Your soul is carved into a ring of your own finger bone."}, "lantern": {"name": "A skull lantern", "desc": "Your soul burns in a lantern made from a skull, and lights the way down."}}
+	VESSELS = J.data("game_phyl", "VESSELS")
 	VESSEL_IDS = J.call_static("Object", "keys", [VESSELS])
 	CORR_BANDS = [{"min": 0.0, "name": "Clean"}, {"min": PHYL_AT, "name": "Stained"}, {"min": CORR_SEEN, "name": "Marked"}, {"min": CORR_HUNGER, "name": "Hungering"}, {"min": CORR_NAMED, "name": "Named"}]
 	var _f1 = func():

@@ -44,8 +44,8 @@ static func _top():
 	var _f1 = func():
 		return true
 	rivalArcOn = _f1
-	ARC_VOICE = {"2": {"Morwen Ashgrave": "You keep winning. Let us make it cost something.", "Corvin Hale": "A wager, scribe. Your dead against mine. Fair is fair.", "Isolde Vey": "I tire of stealing. Give me one, and I may give one back.", "Silas Marrow": "Stake a body. I always pay my debts. Eventually.", "Edric Thorne": "Put one of yours on the table. I will put one of yours back.", "Agna Wexley": "Every ledger balances. Shall we see whose does?"}, "3": {"Morwen Ashgrave": "The living hate you more than they fear me. I paid them in your coin.", "Corvin Hale": "I brought torches. And friends. Your friends, once.", "Isolde Vey": "The town wants you gone. So do I. We agreed on a night.", "Silas Marrow": "I told the living where you sleep. They were grateful.", "Edric Thorne": "Your walls are old. My dead are not.", "Agna Wexley": "They march for their god. I march for my book. Same night."}}
-	J.mc_push(L_GameFaithStory.STORY, {"act": 5.0, "id": "rarc2", "t": "An offer in red ink", "m": "A letter on the gate this morning, sealed with your own wax. The rival writes a careful hand: they will stand their dead against yours, one for one, and the better keeper keeps both. The Ledger did not like the letter. It kept it anyway."}, {"act": 5.0, "id": "rarc3", "t": "They came with torches and a friend", "m": "The living have found an ally. The pedlar at the back gate swears the town's captain dined with a stranger in red, who paid in coins from your own crypt. Tonight the torches on the hill road will have someone else's dead marching behind them."}, {"act": 5.0, "id": "rarc3w", "t": "The walls and the margins", "m": "They came with torches and with stolen dead, and both broke on your walls. In the morning you found two of your old names lying among the living, and they rose for you as if they had never been away. The Ledger wrote them in again, in the first ink."})
+	ARC_VOICE = J.data("game_rival_arc", "ARC_VOICE")
+	J.mc_push(L_GameFaithStory.STORY, J.data("game_rival_arc", "STORY+"), J.data("game_rival_arc", "STORY+#2"), J.data("game_rival_arc", "STORY+#3"))
 	var _f2 = func(id = null):
 		var _f3 = func(s = null):
 			return J.eq((s.get("id") if s is Dictionary else J.g(s, "id")), id)
@@ -54,22 +54,22 @@ static func _top():
 	RIVAL_UQ = ["r1", "r2", "r3"]
 	if L_GameData.ITEM is Dictionary: L_GameData.ITEM["r1"] = {"id": "r1", "name": "The Thief's Quill", "slot": "weapon", "glyph": "i_rquill", "stats": {"atk": 70.0, "crit": 20.0, "intelligence": 12.0}, "flag": "quill", "set": 5.0, "tier": 5.0, "uq": true, "kind": "u", "rival": true}
 	else: J.sk(L_GameData.ITEM, "r1", {"id": "r1", "name": "The Thief's Quill", "slot": "weapon", "glyph": "i_rquill", "stats": {"atk": 70.0, "crit": 20.0, "intelligence": 12.0}, "flag": "quill", "set": 5.0, "tier": 5.0, "uq": true, "kind": "u", "rival": true})
-	if L_GameData.ITEM is Dictionary: L_GameData.ITEM["r2"] = {"id": "r2", "name": "Margin-Stitched Coat", "slot": "armor", "glyph": "i_rcoat", "stats": {"hp": 360.0, "constitution": 12.0, "mpow": 20.0, "ward": 30.0}, "flag": "secondhand", "set": 5.0, "tier": 5.0, "uq": true, "kind": "u", "rival": true}
-	else: J.sk(L_GameData.ITEM, "r2", {"id": "r2", "name": "Margin-Stitched Coat", "slot": "armor", "glyph": "i_rcoat", "stats": {"hp": 360.0, "constitution": 12.0, "mpow": 20.0, "ward": 30.0}, "flag": "secondhand", "set": 5.0, "tier": 5.0, "uq": true, "kind": "u", "rival": true})
+	if L_GameData.ITEM is Dictionary: L_GameData.ITEM["r2"] = J.data("game_rival_arc", "ITEM.r2")
+	else: J.sk(L_GameData.ITEM, "r2", J.data("game_rival_arc", "ITEM.r2"))
 	if L_GameData.ITEM is Dictionary: L_GameData.ITEM["r3"] = {"id": "r3", "name": "The Other Ledger", "slot": "relic", "glyph": "i_rledger", "stats": {"mpow": 32.0, "will": 14.0, "mana": 180.0, "raise": 16.0}, "flag": "twobooks", "set": 5.0, "tier": 5.0, "uq": true, "kind": "u", "rival": true}
 	else: J.sk(L_GameData.ITEM, "r3", {"id": "r3", "name": "The Other Ledger", "slot": "relic", "glyph": "i_rledger", "stats": {"mpow": 32.0, "will": 14.0, "mana": 180.0, "raise": 16.0}, "flag": "twobooks", "set": 5.0, "tier": 5.0, "uq": true, "kind": "u", "rival": true})
-	J.call_static("Object", "assign", [L_GameData.FLAGS, {"quill": "Pickpocket: the first trophy a room drops for you drops twice.", "secondhand": "Second Hand: once per run, a minion that would shatter is stolen back and binds instead.", "twobooks": "Two Books: +1% raise chance for every body you have won back from the rival, up to 15%."}])
+	J.call_static("Object", "assign", [L_GameData.FLAGS, J.data("game_rival_arc", "FLAGS+")])
 	J.mc_push(L_GameGateRules.USET, {"name": "The Rival's Book", "from": "The rival, ended", "ids": J.mc_slice(RIVAL_UQ), "b": {"2": {"mpow": 10.0, "raise": 5.0}, "3": {"dmgp": 8.0, "hpp": 6.0}}})
 	var _f4 = func(id_1 = null):
 		J.sk(J.gi(L_GameData.ITEM, id_1), "uset", ((float(L_GameGateRules.USET.size()) if L_GameGateRules.USET is Array else J.length_(L_GameGateRules.USET)) - 1.0))
 	J.mc_forEach(RIVAL_UQ, _f4)
-	J.mc_push(L_GameFaithStory.STORY, {"act": 5.0, "id": "rarc4", "t": "A gate of my own dead", "m": "There is a new door in the valley, and it is not in any map the Ledger keeps. Behind it the rival has built a gate out of what they stole: your old names, standing in rows, waiting to be read aloud by someone else."}, {"act": 5.0, "id": "rarc5d", "t": "Torn pages", "m": "The floor is paper. Every page is a body they took, and every one of them is turned toward you. The rival has stopped smiling. Whatever happens here, one of the two books will not be opened again."}, {"act": 5.0, "id": "rend", "t": "The pen taken", "m": "You took the pen from their hand and wrote the last line in their ledger yourself. It was short. The book shut on it like a door, and the dead it held turned and came home. The Ledger was quiet for a long time afterwards."}, {"act": 5.0, "id": "rspare", "t": "Written in red", "m": "You let them keep their book and their breath. They closed the ledger and set it at your feet, and did not pick it up again. The Ledger wrote the mercy in red, which it has never done for anything before."})
+	J.mc_push(L_GameFaithStory.STORY, J.data("game_rival_arc", "STORY+#4"), J.data("game_rival_arc", "STORY+#5"), J.data("game_rival_arc", "STORY+#6"), J.data("game_rival_arc", "STORY+#7"))
 	var _f5 = func(id_2 = null):
 		var _f6 = func(s_1 = null):
 			return J.eq((s_1.get("id") if s_1 is Dictionary else J.g(s_1, "id")), id_2)
 		J.si(L_GameFaithStory.STORY_BY, id_2, J.mc_find(L_GameFaithStory.STORY, _f6))
 	J.mc_forEach(["rarc4", "rarc5d", "rend", "rspare"], _f5)
-	J.call_static("Object", "assign", [ARC_VOICE, {"4": {"Morwen Ashgrave": "Walk my gate. Count your old names. I counted them every night.", "Corvin Hale": "I built it from your leftovers. It is the finest thing I own.", "Isolde Vey": "Every stone is someone you lost. Mind your step.", "Silas Marrow": "A gate of my own. Interest, on what you owed me.", "Edric Thorne": "Come in. Your dead have missed you. Mine have not.", "Agna Wexley": "Seven days. Then I close the book on them."}, "5": {"Morwen Ashgrave": "One book closes tonight. I have made my peace with which.", "Corvin Hale": "No more wagers. Everything on the table.", "Isolde Vey": "I am tired, scribe. Let us finish it.", "Silas Marrow": "All debts come due. Even mine. Even yours.", "Edric Thorne": "Bring everything. I have.", "Agna Wexley": "The last page. I wrote it years ago. Come and read it."}}])
+	J.call_static("Object", "assign", [ARC_VOICE, J.data("game_rival_arc", "ARC_VOICE+")])
 
 static func arc():
 	var g = L_GameRivalTrials.rv()

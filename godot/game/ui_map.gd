@@ -6,8 +6,8 @@ static var MAP_GLYPH = null
 static var KIND_NAME = null
 
 static func _top():
-	MAP_GLYPH = {"town": "M-2.6 1.8V-.6L0-2.6L2.6-.6V1.8Z", "gate": "M-2.2 2.4V-.8A2.2 2.2 0 0 1 2.2-.8V2.4Z", "tower": "M-1.3 2.6V-1.6L0-3.2L1.3-1.6V2.6Z", "grave": "M-.5-2.8H.5V-1.4H1.8V-.4H.5V2.6H-.5V-.4H-1.8V-1.4H-.5Z", "field": "M-2.4 2.2L-.6-2.4L.2-.2L1.2-1.8L2.4 2.2Z", "shrine": "M-2 2.4H2V1.4H1.2V-1H-1.2V1.4H-2ZM0-1.4C-1-2.2 0-3.2 0-3.2S1-2.2 0-1.4Z", "cross": "M-.4 2.6V-2.6H.4V2.6ZM-2.2-2.2H1.6L2.4-1.6L1.6-1H-2.2ZM2.2.2H-1.6L-2.4.8L-1.6 1.4H2.2Z", "hermit": "M-2.4 2.4V0L0-2.4L2.4 0V2.4H.6V.8H-.6V2.4Z", "mine": "M-2.6 2.4A2.6 2.6 0 0 1 2.6 2.4H1.2A1.2 1.2 0 0 0-1.2 2.4ZM-1.8-2.6L1.8-1.4L1.6-.9L-2-2.1Z", "gallows": "M-1.8 2.6V-2.6H1.8V-1.8H-1V2.6ZM1.2-1.8H1.6V-.2H1.2Z", "stones": "M-2.6 2.4V-.6L-1.8-1.4L-1 -.6V2.4ZM-.6 2.4V-2L0-2.8L.6-2V2.4ZM1 2.4V-1L1.8-1.8L2.6-1V2.4Z", "ford": "M-2.6-.8Q-1.3-1.8 0-.8T2.6-.8V0Q1.3-1 0 0T-2.6 0ZM-2.6 1.2Q-1.3.2 0 1.2T2.6 1.2V2Q1.3 1 0 2T-2.6 2Z", "den": "M-2.4 2.4L-1.6-1.6L-.8.6L0-2.6L.8.6L1.6-1.6L2.4 2.4Z", "village": "M-2.6 2.4V0L-1.4-1.2L-.2 0V2.4ZM.2 2.4V-.8L1.4-2.2L2.6-.8V2.4ZM1.1-2.9H1.7V-2H1.1Z"}
-	KIND_NAME = {"town": "Your town", "gate": "A gate", "tower": "The Tower", "grave": "An old graveyard", "field": "A battlefield", "shrine": "A ruined shrine", "cross": "A crossroads", "hermit": "A hermit's hut", "mine": "An old mine", "gallows": "A gallows", "stones": "Standing stones", "ford": "A ford", "den": "A wolf den", "village": "A village of the living"}
+	MAP_GLYPH = J.data("ui_map", "MAP_GLYPH")
+	KIND_NAME = J.data("ui_map", "KIND_NAME")
 
 static func stepTxt(n = null):
 	return ((J.s(n) + " step") + ("" if (n is float and n == 1.0) else "s"))

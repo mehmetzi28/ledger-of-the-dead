@@ -29,7 +29,7 @@ static func _top():
 	MK_LICH_TRAP = 1.5
 	MK_BLOOD_LEECH = 0.05
 	MK_COLOSSUS_G = 0.75
-	FORM_SPOKE = {"lich": ["The crypt: its traps hit 50% harder.", "Research: study pays +1 research point."], "blood": ["The Pit: your fighters heal 5% of the damage they deal.", ""], "colossus": ["The Workshop: constructs cost 25% less gold.", ""], "saint": ["Apprentices: +1 loyalty a day.", "Bloodlines: an ancestor added counts double."], "herald": ["The grave garden: every plot ages a day each dawn.", ""]}
+	FORM_SPOKE = J.data("game_marks", "FORM_SPOKE")
 
 static func mkOn():
 	return ((not not J.t((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")))) if J.t(((not not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))) if (MARKS_ON is Array or MARKS_ON is Dictionary or (MARKS_ON and MARKS_ON == MARKS_ON)) else MARKS_ON)) else ((not not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))) if (MARKS_ON is Array or MARKS_ON is Dictionary or (MARKS_ON and MARKS_ON == MARKS_ON)) else MARKS_ON))

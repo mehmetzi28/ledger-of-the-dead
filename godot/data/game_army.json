@@ -1,0 +1,100 @@
+{
+ "MINION_FLAG": {
+  "bonebank": "It never shatters.",
+  "echo": "10% of its hits strike twice.",
+  "undying": "Once a run, a killing blow leaves it at 12% HP.",
+  "lifedrain": "Heals for 32% of the damage it deals.",
+  "soulharvest": "Each of its kills restores 2 mana to you.",
+  "cheapraise": "+8% HP and attack.",
+  "execute": "Deals 20% more to foes under 35% HP.",
+  "thorns": "Foes that hit it take 8% back.",
+  "censer": "Each of its kills restores 4 mana to you and heals it 5%.",
+  "swarmguard": "Takes 10% less damage.",
+  "chorus": "Its hits drain another foe for 20%.",
+  "bindsouls": "+8% HP and attack.",
+  "cleave": "Its hits also strike another foe for 24%.",
+  "infernal": "Starts each fight with a ward of 10% of its max HP.",
+  "halo": "Heals 1.6% of its max HP at the end of each turn.",
+  "ruin": "Deals 10% more damage.",
+  "hellfire": "Its hits scorch every other foe for 16%.",
+  "deathless": "Twice a run, a killing blow leaves it at 20% HP.",
+  "ledgerchain": "+8% HP and attack.",
+  "quill": "+8% HP and attack.",
+  "secondhand": "+8% HP and attack.",
+  "twobooks": "+8% HP and attack."
+ },
+ "SPECS": {
+  "bastion": {
+   "role": "vanguard",
+   "name": "Bastion",
+   "desc": "+20% HP, and your Taunt lasts a turn longer while it stands."
+  },
+  "avenger": {
+   "role": "vanguard",
+   "name": "Avenger",
+   "desc": "Hits back 30% of every blow it takes."
+  },
+  "duelist": {
+   "role": "striker",
+   "name": "Duelist",
+   "desc": "+20% crit chance against a foe it has already hit this fight."
+  },
+  "cleaver": {
+   "role": "striker",
+   "name": "Cleaver",
+   "desc": "Its hits splash 25% onto another foe."
+  },
+  "saint": {
+   "role": "mender",
+   "name": "Saint",
+   "desc": "Heals 25% more."
+  },
+  "plague": {
+   "role": "mender",
+   "name": "Plague-doctor",
+   "desc": "Its heals also clear wounds and conditions, but heal 15% less."
+  },
+  "soultaker": {
+   "role": "reaper",
+   "name": "Soul-taker",
+   "desc": "Its first kill each room harvests a Soul."
+  },
+  "executioner": {
+   "role": "reaper",
+   "name": "Executioner",
+   "desc": "Execute works under 50% HP instead of 40%, and Collect takes foes under 25%."
+  },
+  "seer": {
+   "role": "hexer",
+   "name": "Seer",
+   "desc": "Its hits mark the foe: your minions deal 10% more to it next turn."
+  },
+  "malign": {
+   "role": "hexer",
+   "name": "Malign",
+   "desc": "Its hits also Hex, on top of its own condition."
+  }
+ },
+ "ACTIVES": {
+  "vanguard": {
+   "name": "Hold the Line",
+   "desc": "This turn every foe strikes it, and it takes 30% less damage."
+  },
+  "striker": {
+   "name": "Execute Order",
+   "desc": "It strikes your target at once for 160% of its attack; a kill gives your action back."
+  },
+  "mender": {
+   "name": "Last Rites",
+   "desc": "Heals every minion 15% of its max HP."
+  },
+  "reaper": {
+   "name": "Collect",
+   "desc": "Takes a foe that is not a boss under 15% HP at once; the body is Clean."
+  },
+  "hexer": {
+   "name": "Doom",
+   "desc": "Your target takes 25% more from the next three hits."
+  }
+ }
+}

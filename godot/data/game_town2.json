@@ -1,0 +1,224 @@
+{
+ "SPEC": {
+  "crypt": {
+   "3": [
+    [
+     "Ossuary Halls",
+     "The Reserve holds 4 more."
+    ],
+    [
+     "War Crypt",
+     "Your minions have +5% max HP."
+    ]
+   ],
+   "5": [
+    [
+     "Catacombs",
+     "The Charnel Yard trains twice as fast."
+    ],
+    [
+     "Throne Crypt",
+     "+1 army slot, and the slot cap rises by one."
+    ]
+   ]
+  },
+  "forge": {
+   "3": [
+    [
+     "Smithy",
+     "Trophy forging makes a masterwork 10% more often, and the Tower forge an extra line."
+    ],
+    [
+     "Bonewright",
+     "Tempering costs 25% less gold."
+    ]
+   ],
+   "5": [
+    [
+     "Great Forge",
+     "Heart-forging costs 25% less gold and bone dust."
+    ],
+    [
+     "Tempering Pit",
+     "Each temper moves a line twice as far toward its best."
+    ]
+   ]
+  },
+  "ossuary": {
+   "3": [
+    [
+     "Charnel Rites",
+     "Elites raise 10% more easily."
+    ],
+    [
+     "Soul Well",
+     "Each gate run starts with a Soul."
+    ]
+   ],
+   "5": [
+    [
+     "Grave Lord's Seat",
+     "Bosses raise 10% more easily."
+    ],
+    [
+     "Deep Ossuary",
+     "+5% chance on every raise."
+    ]
+   ]
+  },
+  "altar": {
+   "3": [
+    [
+     "Blood Altar",
+     "Your skills cost 5% less mana."
+    ],
+    [
+     "Bone Altar",
+     "The Bone Altar costs 25% less."
+    ]
+   ],
+   "5": [
+    [
+     "Black Altar",
+     "+10% max mana."
+    ],
+    [
+     "Grave Altar",
+     "A Soul each time a boss falls."
+    ]
+   ]
+  },
+  "yard": {
+   "3": [
+    [
+     "Drill Yard",
+     "The Yard trains 50% faster."
+    ],
+    [
+     "Bone Pits",
+     "The Yard trains up to your army's highest level."
+    ]
+   ],
+   "5": [
+    [
+     "Yard of Heroes",
+     "The Yard also trains the three weakest minions of your army."
+    ],
+    [
+     "Grave Market",
+     "Sell a Reserve minion for gold."
+    ]
+   ]
+  },
+  "library": {
+   "3": [
+    [
+     "Reading Room",
+     "+1 stat point."
+    ],
+    [
+     "Archive",
+     "Study counts twice 50% more often."
+    ]
+   ],
+   "5": [
+    [
+     "Forbidden Stacks",
+     "+1 skill point."
+    ],
+    [
+     "Grand Archive",
+     "Kinds you have Ledgered take 5% more damage from your side."
+    ]
+   ]
+  },
+  "embalm": {
+   "3": [
+    [
+     "Preservers",
+     "Bodies keep three days longer."
+    ],
+    [
+     "Body Thieves",
+     "Keep one more body from each run."
+    ]
+   ],
+   "5": [
+    [
+     "Grand Embalmery",
+     "Kept bodies raise 15% more easily."
+    ],
+    [
+     "Grave Garden",
+     "A kept body rises three levels higher, never past your level + 2."
+    ]
+   ]
+  },
+  "bell": {
+   "3": [
+    [
+     "Watchtower",
+     "Attackers strike 5% softer."
+    ],
+    [
+     "Belfry",
+     "Sieges pay 20% more."
+    ]
+   ],
+   "5": [
+    [
+     "Toll of the Dead",
+     "A siege won pays twice the bone dust and calms the town twice as much."
+    ],
+    [
+     "Iron Bells",
+     "The Inquisitor Captain has 15% less HP."
+    ]
+   ]
+  },
+  "apoth": {
+   "3": [
+    [
+     "Distillery",
+     "Each brew makes two."
+    ],
+    [
+     "Censer House",
+     "Incense gives twice the raise chance."
+    ]
+   ],
+   "5": [
+    [
+     "Alchemist",
+     "Your first brew each day costs no gold."
+    ],
+    [
+     "Plague Kitchen",
+     "A Healing Draught also mends your minions for 15%."
+    ]
+   ]
+  },
+  "war": {
+   "3": [
+    [
+     "Map Table",
+     "Won raids bring back 25% more gold."
+    ],
+    [
+     "Quartermaster",
+     "War banners cost no gold to brew."
+    ]
+   ],
+   "5": [
+    [
+     "Generals' Hall",
+     "Raids are another 5% likelier to win."
+    ],
+    [
+     "Spy Network",
+     "The rival comes to steal half as often."
+    ]
+   ]
+  }
+ }
+}
