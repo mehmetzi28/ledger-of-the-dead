@@ -73,6 +73,8 @@ func build(n: Dictionary, width: float) -> Control:
 			return _pitc(d, width)
 		"god":
 			return _god(d, width)
+		"crplan":
+			return _crplan(d, width)
 	return null
 
 
@@ -2326,7 +2328,7 @@ func _picks(d: Dictionary, width: float) -> Control:   # choice buttons as pictu
 	var f := HFlowContainer.new()
 	f.add_theme_constant_override("h_separation", 6)
 	f.add_theme_constant_override("v_separation", 6)
-	var faces := str(d.get("kind", "")) in ["rcmd", "rsq", "hunt", "pitf"]
+	var faces := str(d.get("kind", "")) in ["rcmd", "rsq", "hunt", "pitf", "crpost", "crfree"]
 	for t in d.get("tiles", []):
 		var on := bool(t.get("on", true))
 		var sel := bool(t.get("sel", false))
@@ -2334,7 +2336,8 @@ func _picks(d: Dictionary, width: float) -> Control:   # choice buttons as pictu
 		b.focus_mode = Control.FOCUS_NONE
 		b.disabled = not on
 		b.tooltip_text = str(t.get("tip", "")) if str(t.get("tip", "")) != "" else str(t.get("label", ""))
-		b.custom_minimum_size = Vector2(96 if faces else 118, 92 if faces else 64)
+		var tall := str(d.get("kind", "")) in ["crtrap", "crtype"]
+		b.custom_minimum_size = Vector2(96 if faces else 118, (108 if t.has("sub") else 92) if faces else (84 if tall else 64))
 		var edge := Gothic.GOLD if sel else Color("3a342c")
 		for st in ["normal", "hover", "pressed", "disabled", "focus"]:
 			var sb := StyleBoxFlat.new()
@@ -2364,6 +2367,14 @@ func _picks(d: Dictionary, width: float) -> Control:   # choice buttons as pictu
 			rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			rl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			v.add_child(rl)
+		elif str(t.get("g", "")).begins_with("room:") or str(t.get("g", "")).begins_with("trap:"):   # a crypt room's or trap's sign
+			var cg := Control.new()
+			cg.custom_minimum_size = Vector2(30, 28)
+			cg.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			cg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var ck := str(t.g)
+			cg.draw.connect(func(): _crypt_glyph(cg, ck, Vector2(15, 14), 11.0, (Gothic.GOLD if sel else Gothic.BONE.darkened(0.1)) if on else Gothic.DIM.darkened(0.3)))
+			v.add_child(cg)
 		elif str(t.get("g", "")).begins_with("tac:"):   # a Pit order's sign
 			var tg := Control.new()
 			tg.custom_minimum_size = Vector2(28, 26)
@@ -2383,8 +2394,13 @@ func _picks(d: Dictionary, width: float) -> Control:   # choice buttons as pictu
 		var lab := _label(str(t.get("label", "")), (Gothic.GOLD if sel else Gothic.BONE) if on else Gothic.DIM, 12, Gothic.body_font(), true)
 		lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		lab.max_lines_visible = 2
+		lab.max_lines_visible = 3 if tall else 2
 		v.add_child(lab)
+		if str(t.get("sub", "")) != "":
+			var sl := _label(str(t.sub), Gothic.BLOOD.lightened(0.3) if on else Gothic.DIM, 11, Gothic.body_font(), false)
+			sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			v.add_child(sl)
 		f.add_child(b)
 	return f
 
@@ -2724,5 +2740,127 @@ func _god_sigil(ci: CanvasItem, g: String, c: Vector2, r: float, col: Color) -> 
 		for i in 5:   # teeth
 			var x := -0.5 + i * 0.25
 			ci.draw_rect(Rect2(c + Vector2(x - 0.07, -0.2) * r, Vector2(0.14, 0.2) * r), col)
+	else:
+		ci.draw_circle(c, r * 0.5, col)
+
+
+# ------------------------------------------------------------------ The crypt (R62 A)
+func _crplan(d: Dictionary, width: float) -> Control:   # the crypt from the stair down to the treasure: chambers joined by a passage
+	var rooms: Array = d.get("rooms", [])
+	var pmax := int(d.get("pmax", 3))
+	var tmax := int(d.get("tmax", 2))
+	var f := HFlowContainer.new()
+	f.add_theme_constant_override("h_separation", 0)
+	f.add_theme_constant_override("v_separation", 8)
+	for i in rooms.size():
+		var r: Dictionary = rooms[i]
+		if i > 0:   # the passage between two rooms
+			var pa := Control.new()
+			pa.custom_minimum_size = Vector2(26, 116)
+			pa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			pa.draw.connect(func():
+				var y := 50.0
+				pa.draw_rect(Rect2(0, y - 6, 26, 12), Color(0.09, 0.07, 0.06))
+				pa.draw_line(Vector2(0, y - 6), Vector2(26, y - 6), Gothic.DIM.darkened(0.4), 1.0)
+				pa.draw_line(Vector2(0, y + 6), Vector2(26, y + 6), Gothic.DIM.darkened(0.4), 1.0)
+				pa.draw_colored_polygon(PackedVector2Array([Vector2(9, y - 4), Vector2(17, y), Vector2(9, y + 4)]), Gothic.DIM))
+			f.add_child(pa)
+		var sel := bool(r.get("sel", false))
+		var t := str(r.get("t", ""))
+		var gold := t == "treasure"
+		var b := Button.new()
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(128, 116)
+		var bd: Dictionary = r.get("b", {})
+		b.tooltip_text = str(bd.get("tip", ""))
+		for st in ["normal", "hover", "pressed", "disabled", "focus"]:
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(0.13, 0.1, 0.07) if sel else (Color(0.1, 0.08, 0.07) if st == "hover" else Color(0.06, 0.05, 0.04))
+			sb.border_color = Gothic.GOLD if sel else (Color("6a5a3a") if gold else Color("3a342c"))
+			sb.set_border_width_all(2)
+			sb.set_corner_radius_all(2)
+			b.add_theme_stylebox_override(st, sb)
+		if not bd.is_empty():
+			b.pressed.connect(func(): main._press(str(bd.a), bd.get("k")))
+		var np := int(r.get("posts", 0))
+		var nt := int(r.get("traps", 0))
+		var nm := str(i + 1) + ". " + str(r.get("name", ""))
+		b.draw.connect(func():
+			var c := Vector2(64, 34)
+			var gc: Color = Gothic.GOLD if sel else (Color("c9a227") if gold else Gothic.BONE.darkened(0.15))
+			b.draw_rect(Rect2(c - Vector2(26, 20), Vector2(52, 40)), Color(0.03, 0.025, 0.02))   # the chamber's floor
+			b.draw_rect(Rect2(c - Vector2(26, 20), Vector2(52, 40)), gc.darkened(0.5), false, 1.0)
+			_crypt_glyph(b, "room:" + t, c, 13.0, gc)
+			b.draw_string(Gothic.body_font(), Vector2(4, 74), nm, HORIZONTAL_ALIGNMENT_CENTER, 120, 12, gc)
+			for k in pmax:   # posts: small skulls, lit when someone stands there
+				var p := Vector2(64 - (pmax - 1) * 9 + k * 18, 90)
+				b.draw_circle(p, 5, Gothic.BONE if k < np else Color(0.15, 0.13, 0.11))
+				if k < np:
+					b.draw_circle(p + Vector2(-2, -0.5), 1.3, Color(0.05, 0.04, 0.03))
+					b.draw_circle(p + Vector2(2, -0.5), 1.3, Color(0.05, 0.04, 0.03))
+			for k in tmax:   # traps: spikes, red when set
+				var q := Vector2(64 - (tmax - 1) * 9 + k * 18, 106)
+				b.draw_colored_polygon(PackedVector2Array([q + Vector2(-6, 4), q + Vector2(-3, -5), q + Vector2(0, 4), q + Vector2(3, -5), q + Vector2(6, 4)]), Gothic.BLOOD.lightened(0.1) if k < nt else Color(0.15, 0.13, 0.11)))
+		f.add_child(b)
+	return f
+
+
+func _crypt_glyph(ci: CanvasItem, g: String, c: Vector2, r: float, col: Color) -> void:   # crypt rooms and traps
+	var k := g.get_slice(":", 1)
+	if g.begins_with("trap:"):
+		if k == "spikes":
+			for i in 3:
+				var x := (-0.6 + i * 0.6) * r
+				ci.draw_colored_polygon(PackedVector2Array([c + Vector2(x - 0.25 * r, 0.8 * r), c + Vector2(x, -0.8 * r), c + Vector2(x + 0.25 * r, 0.8 * r)]), col)
+			ci.draw_line(c + Vector2(-1, 0.85) * r, c + Vector2(1, 0.85) * r, col, 2.0)
+		elif k == "gas":   # three rising puffs
+			for i in 3:
+				ci.draw_arc(c + Vector2(-0.5 + i * 0.5, 0.3 - i * 0.3) * r, r * 0.35, 0, TAU, 16, col, 2.0)
+		elif k == "snare":   # a noose
+			ci.draw_line(c + Vector2(0, -1) * r, c + Vector2(0, -0.1) * r, col, 2.0)
+			ci.draw_arc(c + Vector2(0, 0.35) * r, r * 0.45, 0, TAU, 20, col, 2.5)
+		elif k == "ceiling":   # falling stones under a beam
+			ci.draw_rect(Rect2(c + Vector2(-1, -1) * r, Vector2(2, 0.35) * r), col)
+			for p in [Vector2(-0.5, 0.0), Vector2(0.3, 0.3), Vector2(-0.1, 0.75)]:
+				ci.draw_rect(Rect2(c + (p - Vector2(0.18, 0.18)) * r, Vector2(0.36, 0.36) * r), col)
+		else:   # mirror: an oval glass on a stand
+			ci.draw_arc(c + Vector2(0, -0.2) * r, r * 0.6, 0, TAU, 24, col, 2.5)
+			ci.draw_line(c + Vector2(-0.25, -0.5) * r, c + Vector2(0.15, 0.0) * r, col.darkened(0.3), 2.0)
+			ci.draw_line(c + Vector2(0, 0.4) * r, c + Vector2(0, 1) * r, col, 2.0)
+		return
+	if k == "stair":   # steps going down
+		for i in 4:
+			ci.draw_rect(Rect2(c + Vector2(-1 + i * 0.5, -1 + i * 0.5) * r, Vector2(2 - i * 0.5, 0.35) * r), col)
+	elif k == "hall":   # an ossuary: stacked skulls
+		for p in [Vector2(-0.5, 0.4), Vector2(0.5, 0.4), Vector2(0, -0.35)]:
+			ci.draw_circle(c + p * r, r * 0.38, col)
+			ci.draw_circle(c + (p + Vector2(-0.13, -0.02)) * r, r * 0.08, Color(0.05, 0.04, 0.03))
+			ci.draw_circle(c + (p + Vector2(0.13, -0.02)) * r, r * 0.08, Color(0.05, 0.04, 0.03))
+	elif k == "vault":   # an arch over water
+		ci.draw_arc(c + Vector2(0, 0.2) * r, r * 0.8, PI, TAU, 16, col, 2.5)
+		for i in 2:
+			var y := (0.45 + i * 0.35) * r
+			var pts := PackedVector2Array()
+			for j in 9:
+				pts.append(c + Vector2((-1 + j * 0.25) * r, y + sin(j * 1.6) * 0.1 * r))
+			ci.draw_polyline(pts, col.lerp(Color("6aa0c8"), 0.5), 2.0)
+	elif k == "maze":   # a squared spiral
+		var pts := PackedVector2Array([c + Vector2(-0.9, -0.9) * r, c + Vector2(0.9, -0.9) * r, c + Vector2(0.9, 0.9) * r, c + Vector2(-0.6, 0.9) * r, c + Vector2(-0.6, -0.5) * r, c + Vector2(0.5, -0.5) * r, c + Vector2(0.5, 0.5) * r, c + Vector2(-0.2, 0.5) * r, c + Vector2(-0.2, -0.1) * r])
+		ci.draw_polyline(pts, col, 2.0)
+	elif k == "shrine":   # a candle flame between two pillars
+		ci.draw_rect(Rect2(c + Vector2(-0.95, -0.6) * r, Vector2(0.3, 1.5) * r), col.darkened(0.2))
+		ci.draw_rect(Rect2(c + Vector2(0.65, -0.6) * r, Vector2(0.3, 1.5) * r), col.darkened(0.2))
+		ci.draw_rect(Rect2(c + Vector2(-0.15, 0.0) * r, Vector2(0.3, 0.9) * r), col)
+		ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -0.8) * r, c + Vector2(0.2, -0.25) * r, c + Vector2(0, -0.05) * r, c + Vector2(-0.2, -0.25) * r]), Color("e0a040"))
+	elif k == "works":   # a hammer over an anvil
+		ci.draw_rect(Rect2(c + Vector2(-0.8, 0.3) * r, Vector2(1.6, 0.35) * r), col)
+		ci.draw_rect(Rect2(c + Vector2(-0.3, 0.65) * r, Vector2(0.6, 0.35) * r), col)
+		ci.draw_line(c + Vector2(-0.6, -0.9) * r, c + Vector2(0.4, 0.1) * r, col, 2.5)
+		ci.draw_rect(Rect2(c + Vector2(-0.95, -1.0) * r, Vector2(0.6, 0.35) * r), col)
+	elif k == "treasure":   # a chest
+		ci.draw_rect(Rect2(c + Vector2(-0.9, -0.2) * r, Vector2(1.8, 1.0) * r), col.darkened(0.25))
+		ci.draw_arc(c + Vector2(0, -0.2) * r, r * 0.9, PI, TAU, 16, col, 2.5)
+		ci.draw_line(c + Vector2(-0.9, -0.2) * r, c + Vector2(0.9, -0.2) * r, col, 2.0)
+		ci.draw_rect(Rect2(c + Vector2(-0.15, -0.3) * r, Vector2(0.3, 0.35) * r), Color(0.05, 0.04, 0.03))
 	else:
 		ci.draw_circle(c, r * 0.5, col)
