@@ -1011,6 +1011,8 @@ func _auto() -> void:
 		return
 	if opts.has("shot") and opts.get("at") == "enter":
 		await get_tree().create_timer(1.0).timeout
+		if opts.has("aim") and state.get("foes", []).size():   # --aim: as if the pointer were on the first foe
+			arena._on_hover(str(state.foes[0].key), true)
 		await _shot()
 		return
 	if opts.has("shot") and opts.get("at", "battle") == "battle":
