@@ -2360,6 +2360,14 @@ func _picks(d: Dictionary, width: float) -> Control:   # choice buttons as pictu
 			rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			rl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			v.add_child(rl)
+		elif t.has("g"):   # a task's sign
+			var gl := Control.new()
+			gl.custom_minimum_size = Vector2(28, 26)
+			gl.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			gl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var gk: String = {"climb": "tower", "hold": "siege", "tend": "traits", "crypt": "slain", "pit": "hit", "rest": "souls", "study": "rewrite"}.get(str(t.g), "dot")
+			gl.draw.connect(func(): _rec_glyph(gl, gk, Vector2(14, 13), 10.0, (Gothic.GOLD if sel else Gothic.BONE.darkened(0.1)) if on else Gothic.DIM.darkened(0.3)))
+			v.add_child(gl)
 		var lab := _label(str(t.get("label", "")), (Gothic.GOLD if sel else Gothic.BONE) if on else Gothic.DIM, 12, Gothic.body_font(), true)
 		lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
