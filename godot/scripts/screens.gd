@@ -27,6 +27,10 @@ func build(n: Dictionary, width: float) -> Control:
 			return _army(d, width)
 		"charms":
 			return _charms(d, width)
+		"item":
+			return _item(d, width)
+		"skill":
+			return _skill(d, width)
 	return null
 
 
@@ -590,3 +594,118 @@ func _charms(d: Dictionary, width: float) -> Control:
 		page.render(foot, c.get("acts", []), cw - 20.0)
 		g.add_child(card)
 	return g
+
+
+# ------------------------------------------------------------------ an item card anywhere (the bag, worn gear, forges)
+func _item(c: Dictionary, width: float) -> Control:
+	var tc: Color = main.TIER_COL[clampi(int(c.get("tier", 0)), 0, main.TIER_COL.size() - 1)]
+	var card := _card_box(tc)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	card.add_child(v)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	v.add_child(row)
+	var ic: Dictionary = c.get("ic", {})
+	if not ic.is_empty():
+		var fr: Control = main._pic_frame(ic, 64)
+		fr.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		row.add_child(fr)
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 3)
+	row.add_child(col)
+	var nm := _label(str(c.get("name", "")), tc.lerp(Gothic.BONE, 0.15), 18, Gothic.heading_font())
+	col.add_child(nm)
+	col.add_child(_label(" · ".join(PackedStringArray(c.get("tags", []))), Gothic.DIM, 13))
+	var body: Array = c.get("body", [])
+	if not body.is_empty():
+		var bb := VBoxContainer.new()
+		bb.add_theme_constant_override("separation", 2)
+		col.add_child(bb)
+		page.render(bb, body, maxf(160.0, width - 64.0 - 44.0))
+	var acts: Array = c.get("acts", [])
+	if not acts.is_empty():
+		var fl := HFlowContainer.new()
+		fl.alignment = FlowContainer.ALIGNMENT_END
+		fl.add_theme_constant_override("h_separation", 6)
+		fl.add_theme_constant_override("v_separation", 6)
+		v.add_child(fl)
+		page.render(fl, acts, width - 24.0)
+	return card
+
+
+# ------------------------------------------------------------------ a skill: a sigil with its rank ring, its name, lines and buttons
+func _sigil(name: String, rk: int, mx: int, active: bool, px := 56) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(px, px)
+	var col := Gothic.GOLD if active else Color("8fa3b8")
+	var f: Font = Gothic.heading_font()
+	var letter := name.substr(0, 1).to_upper()
+	c.draw.connect(func():
+		var ctr := Vector2(px, px) / 2.0
+		var r := px / 2.0 - 4.0
+		c.draw_circle(ctr, r, Color("15110e"))
+		c.draw_arc(ctr, r - 6.0, 0, TAU, 40, col.darkened(0.55), 1.0, true)
+		# one arc per rank around the rim, lit when learned
+		var gap := 0.18
+		for i in mx:
+			var a0 := -PI / 2.0 + TAU * i / mx + gap / 2.0
+			var a1 := -PI / 2.0 + TAU * (i + 1) / mx - gap / 2.0
+			c.draw_arc(ctr, r, a0, a1, 16, col if i < rk else Color("3a322a"), 3.0, true)
+		var fs := int(px * 0.42)
+		var sz := f.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
+		c.draw_string(f, ctr + Vector2(-sz.x / 2.0, fs * 0.36), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col if rk > 0 else col.darkened(0.4)))
+	return c
+
+
+func _skill(d: Dictionary, width: float) -> Control:
+	var active := str(d.get("type", "")) == "active"
+	var rk := int(d.get("rk", 0))
+	var mx := int(d.get("max", 3))
+	var edge := Gothic.GOLD if rk >= mx else (Gothic.STONE.lightened(0.5) if rk > 0 else Gothic.STONE)
+	var card := _card_box(edge, 2 if rk > 0 else 1)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if d.get("off", false):
+		card.modulate.a = 0.6
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	card.add_child(row)
+	var sg := _sigil(str(d.get("name", "?")), rk, mx, active)
+	sg.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(sg)
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 3)
+	row.add_child(col)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 10)
+	head.add_child(_label(str(d.get("name", "")), Gothic.BONE if rk > 0 else Gothic.DIM, 18, Gothic.heading_font(), false))
+	head.add_child(_label("%d/%d" % [rk, mx], Gothic.GOLD if rk >= mx else Gothic.DIM, 15, Gothic.heading_font(), false))
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(sp)
+	var acts := HBoxContainer.new()
+	page.render(acts, d.get("acts", []), 200.0)
+	_nowrap(acts)
+	head.add_child(acts)
+	col.add_child(head)
+	var bb := VBoxContainer.new()
+	bb.add_theme_constant_override("separation", 2)
+	col.add_child(bb)
+	page.render(bb, d.get("body", []), maxf(200.0, width - 56.0 - 44.0))
+	return card
+
+
+func _nowrap(n: Node) -> void:   # a tag or button beside a heading keeps its words on one line
+	if n is Label:
+		(n as Label).autowrap_mode = TextServer.AUTOWRAP_OFF
+	elif n is RichTextLabel:
+		(n as RichTextLabel).autowrap_mode = TextServer.AUTOWRAP_OFF
+		(n as RichTextLabel).fit_content = true
+		(n as RichTextLabel).size_flags_horizontal = Control.SIZE_SHRINK_END
+	if n is Control:
+		(n as Control).size_flags_horizontal = Control.SIZE_SHRINK_END
+	for c in n.get_children():
+		_nowrap(c)

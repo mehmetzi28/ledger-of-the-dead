@@ -9,6 +9,8 @@ extends RefCounted
 static var native := false   # the client draws native screens
 static var active := []      # the screens the last page placed, by key
 static var _lists := {}      # what each list screen was asked to show (the page's own filtered, sorted list)
+static var _items := []      # the item cards the page placed: {it, acts, cmp}
+static var _in_item := false
 
 # ------------------------------------------------------------------ helpers
 static func S() -> Dictionary:
@@ -43,6 +45,15 @@ static func bag_full() -> bool:
 	return J.ge(J.length_(J.g(S(), "inv")), L_GameData.bagMax())
 
 # an item as a card: its icon in its tier's frame, its name and tags, and the lines under them (stats, set, powers)
+static func _item_head(it) -> Dictionary:   # an item's icon, name, tier and tags
+	var d = J.gi(L_GameData.ITEM, J.g(it, "id"))
+	var tags := [tx(J.gi(L_GameData.TIERS, J.g(d, "tier"))), tx(J.gi(L_GameData.SLOTS, J.g(d, "slot")))]
+	if not J.t(J.g(d, "uq")) and not J.t(J.g(d, "tower")) and J.t(J.gi(L_GameData.RANKS, J.g(d, "set"))):
+		tags.append(tx("gate " + J.s(J.gi(L_GameData.RANKS, J.g(d, "set"))) + " set"))
+	if J.t(J.g(d, "tower")): tags.append(tx("Hell Tower " + J.s(J.g(d, "floor"))))
+	if J.t(J.g(it, "aw")): tags.append(tx("Awakened " + J.s(J.gi(L_GamePhasesTown.AWAKEN_RN, J.g(it, "aw")))))
+	return {"ic": _ic(L_UiPanels.iico(d)), "name": tx(J.g(d, "name")), "tier": int(J.n(J.g(d, "tier"))), "tags": tags, "uq": J.t(J.g(d, "uq")), "lk": J.t(J.g(it, "lk"))}
+
 static func item(it: Dictionary) -> Dictionary:
 	var d = J.gi(L_GameData.ITEM, it.get("id"))
 	var tier := int(J.n(J.g(d, "tier")))
@@ -92,6 +103,7 @@ static func market_html() -> String:   # HOME_PANEL's market: the screen's place
 static func reset() -> void:   # before a page is built
 	active = []
 	_lists = {}
+	_items = []
 
 static func data() -> Variant:   # {key: data} of the screens the page placed, or null
 	if not native or active.is_empty(): return null
@@ -100,6 +112,8 @@ static func data() -> Variant:   # {key: data} of the screens the page placed, o
 		if k == "market": o[k] = market()
 		elif k == "army" or k == "reserve": o[k] = army_list(k)
 		elif k == "charms": o[k] = charm_list()
+		elif k.begins_with("it"): o[k] = item_card(int(k.substr(2)))
+		elif k.begins_with("sk:"): o[k] = _lists.get(k)
 	return o
 
 static func _place(k: String) -> String:
@@ -111,6 +125,21 @@ static func army_place(L_, can, where, mode) -> Variant:
 	if not native or not (J.s(mode) == "grid" or J.s(mode) == "compact"): return null
 	var k := "reserve" if J.s(where) == "res" else "army"
 	_lists[k] = {"L": L_, "can": can, "where": where, "mode": J.s(mode)}
+	return _place(k)
+
+# any item card (itemCard): the bag, worn gear, a gear-bearer's choices, the forges
+static func item_place(it, acts, cmp) -> Variant:
+	if not native or _in_item or not (it is Dictionary): return null
+	_items.append({"it": it, "acts": J.s(acts) if acts != null else "", "cmp": cmp})
+	return _place("it" + str(_items.size() - 1))
+
+# a skill (skillsHTML): its sigil, name and rank drawn by the screen; its lines and buttons from the web row
+static func skill_place(sk, rk, lines, btn, locked) -> Variant:
+	if not native: return null
+	var k := "sk:" + J.s(J.g(sk, "id"))
+	_lists[k] = {"k": "skill", "id": J.s(J.g(sk, "id")), "name": tx(J.g(sk, "name")), "type": J.s(J.g(sk, "type")),
+		"rk": int(J.n(rk)) if J.t(rk) else 0, "max": int(J.n(L_GameSkillsMarket.SK_MAX)), "off": not J.t(rk) and J.t(locked),
+		"body": _tree(J.s(lines)), "acts": _tree(J.s(btn))}
 	return _place(k)
 
 # the charm recipes: charmsHTML's list
@@ -231,6 +260,22 @@ static func _market_sell(o: Dictionary) -> void:
 		gear.append(card)
 	o["gear"] = gear
 	if gear.is_empty(): o["gear_empty"] = tx("Nothing in your bag. Equipped gear is not for sale; unequip it first.")
+
+# an item card: the head drawn by the screen, the card's own lines and its buttons laid out from the web card
+static func item_card(i: int) -> Dictionary:
+	var e: Dictionary = _items[i]
+	_in_item = true
+	var html := J.s(L_UiPanels.itemCard(e.it, "", e.cmp))
+	_in_item = false
+	var body := []
+	for n in _inner(_tree(html), "i-body"):
+		if n is Dictionary and J.s(n.get("cls", "")).split(" ").has("i-top"): continue
+		body.append(n)
+	var o := _item_head(e.it)
+	o["k"] = "item"
+	o["body"] = body
+	o["acts"] = _tree(e.acts) if e.acts != "" else []
+	return o
 
 # ------------------------------------------------------------------ the army and the Reserve
 static func _open(m) -> bool:   # its card is open (details, renaming or swapping)
