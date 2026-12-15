@@ -1219,6 +1219,10 @@ func _shot() -> void:
 		await get_tree().process_frame
 		var sc: ScrollContainer = _sheet_box.get_parent()
 		sc.scroll_vertical = int(opts.scroll)
+	if opts.has("rail_scroll"):   # --rail_scroll=PX: the left rail scrolled down that far
+		await get_tree().process_frame
+		var rs: ScrollContainer = _rail_box.get_parent()
+		rs.scroll_vertical = int(opts.rail_scroll)
 	if opts.has("zoom"):
 		# --zoom=SIZE[,X,Z]: a close look (the camera's height in world units, centred on X, Z), with the panels hidden
 		var z := str(opts.zoom).split(",")

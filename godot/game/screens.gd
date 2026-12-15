@@ -124,7 +124,7 @@ static func data() -> Variant:   # {key: data} of the screens the page placed, o
 		elif k == "bstrip": o[k] = _lists.get(k)
 		elif k == "places" or k == "doors": o[k] = _lists.get(k)
 		elif k.begins_with("vcard:"): o[k] = vcard(k.substr(6))
-		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k.begins_with("pit:") or k.begins_with("god:") or k == "crplan" or k.begins_with("gdn:") or k.begins_with("cons:") or k.begins_with("ws:") or k == "hforge" or k == "trial" or k == "tower" or k == "runs" or k == "purse" or k == "homes" or k == "hsubs": o[k] = _lists.get(k)
+		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k.begins_with("pit:") or k.begins_with("god:") or k == "crplan" or k.begins_with("gdn:") or k.begins_with("cons:") or k.begins_with("ws:") or k == "hforge" or k == "trial" or k == "tower" or k == "runs" or k == "purse" or k == "homes" or k == "hsubs" or k == "goals" or k == "status" or k == "corr": o[k] = _lists.get(k)
 	return o
 
 static func _place(k: String) -> String:
@@ -933,6 +933,28 @@ static func scar_wrap(s, i, html) -> Variant:
 	return _place(key)
 
 # ------------------------------------------------------------------ the War table's choices (R60 B)
+# R68: What next on the rail: the next objective as a banner, each goal a card (its words, where it goes, the button's
+# word as the tip); pressing a card is the page's goal button.
+static func goals_place(g, n) -> String:
+	var L_ := []
+	for x in J.to_array(g):
+		L_.append({"t": tx(J.g(x, "t")), "b": tx(J.g(x, "b")), "k": J.s(J.g(x, "k"))})
+	var o := {"k": "goals", "goals": L_}
+	if n != null and J.t(n):
+		o["next"] = {"t": tx(J.g(n, "t")), "b": tx(J.g(n, "b")), "k": J.s(J.g(n, "k")), "h": tx("Next objective")}
+	_lists["goals"] = o
+	return _place("goals")
+
+static func status_place(o: Dictionary) -> String:   # R68: the Status window's head and stats (ui_panels.statusHTML)
+	o["k"] = "status"
+	_lists["status"] = o
+	return _place("status")
+
+static func corr_place(o: Dictionary) -> String:   # R68: the phylactery strip's corruption row (ui_hero.phylHTML)
+	o["k"] = "corr"
+	_lists["corr"] = o
+	return _place("corr")
+
 # R67: the home tabs (The Valley, The Army, ...) and the open home's sub-tabs as drawn emblems; the buttons as the page
 # made them (label, selected, key), the "?" keys button kept at the end.
 static func homes(kind: String, html) -> Variant:
