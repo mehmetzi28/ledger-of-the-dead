@@ -124,7 +124,7 @@ static func data() -> Variant:   # {key: data} of the screens the page placed, o
 		elif k == "bstrip": o[k] = _lists.get(k)
 		elif k == "places" or k == "doors": o[k] = _lists.get(k)
 		elif k.begins_with("vcard:"): o[k] = vcard(k.substr(6))
-		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k.begins_with("pit:") or k.begins_with("god:") or k == "crplan" or k.begins_with("gdn:") or k.begins_with("cons:") or k.begins_with("ws:") or k == "hforge" or k == "runs" or k == "purse": o[k] = _lists.get(k)
+		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k.begins_with("pit:") or k.begins_with("god:") or k == "crplan" or k.begins_with("gdn:") or k.begins_with("cons:") or k.begins_with("ws:") or k == "hforge" or k == "trial" or k == "tower" or k == "runs" or k == "purse": o[k] = _lists.get(k)
 	return o
 
 static func _place(k: String) -> String:
@@ -1157,3 +1157,33 @@ static func hf_forge(boss, slot, sel, I, full, html) -> Variant:
 		"lines": lines, "want": want, "pw": (tx(J.g(J.gi(L_GameForge.HF_POW, pw), "name")) if J.t(pw) else ""), "acts": _btns(_tree(J.s(html))),
 		"full": bool(full), "l_full": tx("Your bag is full."), "l_pick": tx("Pick")}
 	return _place("hforge")
+
+# ------------------------------------------------------------------ The Trial (R63 B)
+# this week's Trial: the gate's boss, its name and line, the days left as seven pips, then each room's rule as a drawn door
+static func trial_place(p, left, sub, html) -> Variant:
+	if not native: return html
+	var D = J.gi(L_GameData.DUNGEONS, J.g(p, "di"))
+	var mods := []
+	for k in J.to_array(J.g(p, "mods")):
+		var M = J.gi(L_GameGateRules.MODS, k)
+		mods.append({"k": J.s(k), "name": tx(J.g(M, "name")), "desc": tx(J.g(M, "desc"))})
+	_lists["trial"] = {"k": "trial", "ic": _ic(L_UiIcons.ico(J.gi(J.g(D, "boss"), 0.0), 5.0, {"boss": true})), "name": tx(J.g(D, "name")),
+		"di": int(J.n(J.g(p, "di"))), "sub": _tree("<span class=\"u-sub\">" + J.s(sub) + "</span>"), "left": int(J.n(left)), "mods": mods}
+	return _place("trial")
+
+# ------------------------------------------------------------------ The Hell Tower (R63 B)
+# the climb so far: ten stretches of ten floors, filled to the best floor, each crowned by its warden (a face once seen)
+static func tower_place(T_, bosses, html) -> Variant:
+	if not native: return html
+	var best := int(J.n(J.g(T_, "best")))
+	var ws := []
+	for b in J.to_array(bosses):
+		var f := int(J.n(J.g(b, "f")))
+		var seen := best >= f - 10
+		ws.append({"f": f, "seen": seen, "beat": best >= f, "name": (tx(J.g(b, "name")) if seen else "???"),
+			"ic": (_ic(L_UiIcons.ico(J.g(b, "name"), 5.0, {"boss": true})) if seen else {})})
+	var got := int(J.length_(J.call_static("Object", "keys", [J.g(T_, "got")])))
+	_lists["tower"] = {"k": "tower", "best": best, "ws": ws,
+		"t1": _tree("<b>Highest floor " + str(best) + " / 100</b>"),
+		"t2": _tree("<span class=\"u-sub\">Uniques claimed " + str(got) + " / " + str(int(J.length_(L_GameData.TW_UNIQ))) + "</span>")}
+	return _place("tower")
