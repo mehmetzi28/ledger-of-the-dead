@@ -49,6 +49,8 @@ func build(n: Dictionary, width: float) -> Control:
 			return _bes(d, width)
 		"besg":
 			return _besg(d, width)
+		"title":
+			return _title(d, width)
 	return null
 
 
@@ -1317,4 +1319,97 @@ func _besg(d: Dictionary, width: float) -> Control:   # a gate's heading in the 
 						bar.draw_string(font, Vector2(x + 2, 26), "%s %d%%" % [str(m.name), int(m.w)], HORIZONTAL_ALIGNMENT_LEFT, mw - 4, 12, tc)
 					x += mw)
 			v.add_child(bar)
+	return card
+
+
+func _medal(r: int, got: bool, on: bool, hid: bool, px := 46) -> Control:   # a title's medallion: its rarity's ring, full once earned
+	var tc: Color = main.TIER_COL[clampi(r, 0, main.TIER_COL.size() - 1)]
+	var m := Control.new()
+	m.custom_minimum_size = Vector2(px, px)
+	m.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	m.draw.connect(func():
+		var c := Vector2(px, px) * 0.5
+		var rr := px * 0.46
+		m.draw_circle(c, rr, Color("0c0a08"))
+		if got:
+			m.draw_circle(c, rr * 0.78, tc.darkened(0.55))
+			# a five-pointed star, the title's seal
+			var pts := PackedVector2Array()
+			for i in 10:
+				var a := -PI / 2 + i * PI / 5
+				var d := rr * (0.55 if i % 2 == 0 else 0.24)
+				pts.append(c + Vector2(cos(a), sin(a)) * d)
+			m.draw_colored_polygon(pts, tc if not on else Gothic.GOLD.lightened(0.2))
+		elif hid:
+			var f := m.get_theme_default_font()
+			var fs := int(px * 0.45)
+			var w := f.get_string_size("?", HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			m.draw_string(f, Vector2(c.x - w * 0.5, c.y + fs * 0.35), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Gothic.DIM)
+		m.draw_arc(c, rr, 0, TAU, 40, tc if got else tc.darkened(0.6), 3.0 if on else 2.0)
+		if on:
+			m.draw_arc(c, rr + 3, 0, TAU, 40, Gothic.GOLD, 1.5))
+	return m
+
+
+func _title(d: Dictionary, width: float) -> Control:   # a title: medallion, name, rarity and tags; its lines; its buttons or progress
+	var got: bool = d.get("got", false)
+	var on: bool = d.get("on", false)
+	var r := int(d.get("r", 0))
+	var tc: Color = main.TIER_COL[clampi(r, 0, main.TIER_COL.size() - 1)]
+	var card := _card_box(Gothic.GOLD if on else (tc.darkened(0.2) if got else Gothic.STONE), 3 if (on or d.get("ins", false)) else 1)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	card.add_child(row)
+	row.add_child(_medal(r, got, on, d.get("hid", false)))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 2)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(v)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 8)
+	v.add_child(head)
+	head.add_child(_label(str(d.get("name", "")), Gothic.BONE if got else Gothic.DIM, 17, Gothic.heading_font(), false))
+	var tags := [[str(d.get("rar", "")), tc if got else tc.darkened(0.3)]]
+	if on:
+		tags.append([str(d.get("l_worn", "")), Gothic.GOLD])
+	if d.get("ins", false):
+		tags.append([str(d.get("l_ins", "")), Color("8fd08a")])
+	if d.get("hid", false):
+		tags.append([str(d.get("l_hidden", "")), Gothic.DIM])
+	for tg in tags:
+		var l := _label(str(tg[0]), tg[1], 13, null, false)
+		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		head.add_child(l)
+	var aw := 0.0
+	var acts: Array = d.get("acts", [])
+	if not acts.is_empty():
+		aw = minf(190.0, width * 0.3)
+	elif float(d.get("pv", -1)) >= 0.0:
+		aw = 130.0
+	var bb := VBoxContainer.new()
+	bb.add_theme_constant_override("separation", 2)
+	v.add_child(bb)
+	page.render(bb, d.get("body", []), width - 24.0 - 58.0 - aw)
+	if not acts.is_empty():
+		var a := HFlowContainer.new()
+		a.alignment = FlowContainer.ALIGNMENT_END
+		a.custom_minimum_size.x = aw
+		a.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(a)
+		page.render(a, acts, aw)
+	elif float(d.get("pv", -1)) >= 0.0:
+		var a2 := VBoxContainer.new()
+		a2.custom_minimum_size.x = aw
+		a2.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(a2)
+		var pl := _label("%s / %s" % [num(d.pv), num(d.pn)], Gothic.DIM, 13, null, false)
+		pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		a2.add_child(pl)
+		a2.add_child(_bar(float(d.pv) / maxf(1.0, float(d.pn)), tc.darkened(0.2), 6))
+	elif not got and not d.get("hid", false):
+		var lk := _label(str(d.get("l_locked", "")), Gothic.DIM, 13, null, false)
+		lk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(lk)
 	return card
