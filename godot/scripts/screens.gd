@@ -51,6 +51,10 @@ func build(n: Dictionary, width: float) -> Control:
 			return _besg(d, width)
 		"title":
 			return _title(d, width)
+		"corpse":
+			return _corpse(d, width)
+		"doors":
+			return _doors(d, width)
 	return null
 
 
@@ -60,7 +64,7 @@ func _icon_ids(d, out: Array = []) -> Array:
 		if d.has("ic") and d.ic is Dictionary and d.ic.has("k") and str(d.ic.k) != "":
 			out.append(str(d.ic.k))
 		for k in d:
-			if k == "body" or k == "bulk" or k == "card" or k == "acts" or k == "rest" or k == "info" or k == "act" or k == "extra":
+			if k == "body" or k == "bulk" or k == "card" or k == "acts" or k == "rest" or k == "info" or k == "act" or k == "extra" or k == "lines":
 				out.append_array(page.icon_ids(d[k]))
 			elif d[k] is Dictionary or d[k] is Array:
 				_icon_ids(d[k], out)
@@ -1413,3 +1417,181 @@ func _title(d: Dictionary, width: float) -> Control:   # a title: medallion, nam
 		lk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(lk)
 	return card
+
+
+# ------------------------------------------------------------------ after a fight (R58 part A)
+func _chance_ring(ic: Dictionary, px: int, ch: float, rc: Color, dim: bool) -> Control:   # a face inside a ring that fills with the raise chance
+	var box := Control.new()
+	var full := px + 16
+	box.custom_minimum_size = Vector2(full, full)
+	box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if not ic.is_empty():
+		var fr: Control = main._pic_frame(ic, px)
+		fr.position = Vector2(8, 8)
+		fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if dim:
+			fr.modulate = Color(0.55, 0.5, 0.5)
+		box.add_child(fr)
+	box.draw.connect(func():
+		var c := Vector2(full, full) * 0.5
+		var r := full * 0.5 - 2
+		box.draw_arc(c, r, 0, TAU, 48, Color("201a15"), 3.0)
+		if ch > 0.0 and not dim:
+			var col := Color("8fd08a") if ch >= 75.0 else (Gothic.GOLD if ch >= 40.0 else Gothic.BLOOD.lightened(0.2))
+			box.draw_arc(c, r, -PI / 2, -PI / 2 + TAU * clampf(ch / 100.0, 0.0, 1.0), 48, col, 3.0))
+	return box
+
+
+func _corpse(d: Dictionary, width: float) -> Control:   # a fallen body: its face in the raise-chance ring, name, lines, the raise buttons
+	var rc := _rank_col(int(d.get("ri", 0)))
+	var tried: bool = d.get("tried", false)
+	var ok := str(d.get("result", "")) == "raised"
+	var edge := (Color("8fd08a") if ok else Gothic.STONE) if tried else (Gothic.GOLD if d.get("elite", false) or d.get("boss", false) else rc)
+	var card := _card_box(edge, 3)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	card.add_child(v)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	v.add_child(row)
+	var ring := _chance_ring(d.get("ic", {}), 64, float(d.get("ch", 0)), rc, tried)
+	if not tried:
+		ring.tooltip_text = "%d%% %s" % [int(d.get("ch", 0)), str(d.get("l_chance", ""))]
+		ring.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.add_child(ring)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 2)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(col)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 8)
+	col.add_child(top)
+	top.add_child(_label(str(d.get("rank", "")), rc, 18, Gothic.heading_font(), false))
+	var tags := [str(d.get("role", ""))]
+	if d.get("armed", false): tags.append(str(d.get("l_armed", "")))
+	if d.get("boss", false): tags.append(str(d.get("l_boss", "")))
+	if d.get("elite", false): tags.append(str(d.get("l_elite", "")))
+	var tl := _label(" · ".join(tags), Gothic.DIM, 13, null, false)
+	tl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(tl)
+	if not tried:
+		var cl := _label("%d%%" % int(d.get("ch", 0)), Gothic.BONE, 18, Gothic.heading_font(), false)
+		cl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		top.add_child(cl)
+	var nm := _label(str(d.get("name", "")), Gothic.GOLD if d.get("elite", false) else (Gothic.DIM if tried and not ok else Gothic.BONE), 20, Gothic.heading_font())
+	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_child(nm)
+	var lb := VBoxContainer.new()
+	lb.add_theme_constant_override("separation", 1)
+	col.add_child(lb)
+	page.render(lb, d.get("lines", []), width - 24.0 - 92.0)
+	var acts: Array = d.get("acts", [])
+	if not acts.is_empty():
+		var a := HFlowContainer.new()
+		a.add_theme_constant_override("h_separation", 6)
+		a.add_theme_constant_override("v_separation", 6)
+		v.add_child(a)
+		page.render(a, acts, width - 24.0)
+	return card
+
+
+const DOOR_COL := {"boss": Color("b8281e"), "treasure": Color("c9a24a"), "elite": Color("c06a2a"), "rest": Color("6f9a86"), "nem": Color("8e3fb8")}
+func _doors(d: Dictionary, width: float) -> Control:   # the next room's doors: a card each, its foes' faces behind it
+	var doors: Array = d.get("doors", [])
+	var cols := clampi(doors.size(), 1, 3 if width >= 700 else (2 if width >= 440 else 1))
+	var g := GridContainer.new()
+	g.columns = cols
+	g.add_theme_constant_override("h_separation", 8)
+	g.add_theme_constant_override("v_separation", 8)
+	var cw := (width - 8 * (cols - 1)) / cols
+	for o in doors:
+		var col: Color = DOOR_COL.get(str(o.k), Gothic.STONE.lightened(0.4))
+		var card := _card_box(col, 3)
+		card.custom_minimum_size.x = cw
+		card.size_flags_vertical = Control.SIZE_FILL
+		card.mouse_filter = Control.MOUSE_FILTER_STOP
+		card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		card.tooltip_text = str(o.get("desc", ""))
+		var k := str(o.k)
+		card.gui_input.connect(func(e):
+			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+				main._press("door", k))
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 5)
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(v)
+		var head := HBoxContainer.new()
+		head.add_theme_constant_override("separation", 8)
+		head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(head)
+		# the door itself, drawn: an arch in the door's colour with its key
+		var arch := Control.new()
+		arch.custom_minimum_size = Vector2(28, 34)
+		arch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var keyn := str(int(o.get("key", 0)))
+		arch.draw.connect(func():
+			var w := 28.0
+			var h := 34.0
+			var pts := PackedVector2Array([Vector2(2, h), Vector2(2, 12)])
+			for i in 9:
+				var a := PI + i * PI / 8
+				pts.append(Vector2(w * 0.5 + cos(a) * (w * 0.5 - 2), 12 + sin(a) * 10))
+			pts.append(Vector2(w - 2, 12))
+			pts.append(Vector2(w - 2, h))
+			arch.draw_colored_polygon(pts, col.darkened(0.6))
+			pts.append(pts[0])
+			arch.draw_polyline(pts, col, 1.5)
+			var f := arch.get_theme_default_font()
+			var tw := f.get_string_size(keyn, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+			arch.draw_string(f, Vector2(w * 0.5 - tw * 0.5, 27), keyn, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Gothic.BONE))
+		head.add_child(arch)
+		var nl := _label(str(o.get("name", "")), Gothic.BONE, 17, Gothic.heading_font())
+		nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		nl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		head.add_child(nl)
+		var sl := _label(str(o.get("s", "")), col.lightened(0.25), 13)
+		sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(sl)
+		var boss: Dictionary = o.get("boss", {})
+		if not boss.is_empty():
+			var bl := _label(str(boss.name), Gothic.GOLD, 15, Gothic.heading_font())
+			bl.tooltip_text = str(boss.get("tip", ""))
+			bl.mouse_filter = Control.MOUSE_FILTER_PASS
+			v.add_child(bl)
+			var bt := _label(str(boss.get("tip", "")), Gothic.DIM, 12)
+			bt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			v.add_child(bt)
+		var foes: Array = o.get("foes", [])
+		if not foes.is_empty():
+			var bh := _label(str(d.get("l_behind", "")), Gothic.DIM, 12, null, false)
+			bh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			v.add_child(bh)
+			var fl := HFlowContainer.new()
+			fl.add_theme_constant_override("h_separation", 4)
+			fl.add_theme_constant_override("v_separation", 4)
+			fl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			v.add_child(fl)
+			for e in foes:
+				var tip := str(e.name)
+				var af: Array = e.get("aff", [])
+				if not af.is_empty(): tip += " · " + ", ".join(af)
+				if str(e.get("row", "")) != "": tip += " · " + str(e.row) + " · %s %d" % [str(d.get("l_lv", "Lv")), int(e.lvl)]
+				var ic: Dictionary = e.get("ic", {})
+				var fc: Control
+				if not ic.is_empty():
+					fc = main._pic_frame(ic, 38)
+				else:
+					fc = _label(str(e.name).substr(0, 1), Gothic.BONE, 16, null, false)
+					fc.custom_minimum_size = Vector2(42, 42)
+				if e.get("elite", false):
+					fc.modulate = Color(1.15, 1.0, 0.75)
+				fc.tooltip_text = tip
+				fc.mouse_filter = Control.MOUSE_FILTER_PASS
+				fl.add_child(fc)
+		g.add_child(card)
+	return g

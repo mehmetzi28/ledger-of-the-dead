@@ -122,9 +122,9 @@ static func data() -> Variant:   # {key: data} of the screens the page placed, o
 		elif k == "dread": o[k] = dread_card()
 		elif k.begins_with("bld:"): o[k] = bld_card(k.substr(4))
 		elif k == "bstrip": o[k] = _lists.get(k)
-		elif k == "places": o[k] = _lists.get(k)
+		elif k == "places" or k == "doors": o[k] = _lists.get(k)
 		elif k.begins_with("vcard:"): o[k] = vcard(k.substr(6))
-		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:"): o[k] = _lists.get(k)
+		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:"): o[k] = _lists.get(k)
 	return o
 
 static func _place(k: String) -> String:
@@ -658,3 +658,63 @@ static func title_wrap(t, html, got, on, ins, hid) -> Variant:
 		"pv": J.n(J.g(p, "v")) if J.t(p) else -1.0, "pn": J.n(J.g(p, "n")) if J.t(p) else 0.0,
 		"l_worn": tx("Worn"), "l_ins": tx("Inscribed"), "l_hidden": tx("Hidden"), "l_locked": tx("Locked")}
 	return _place(key)
+
+# ------------------------------------------------------------------ after a fight (R58 part A)
+static func corpse_wrap(c, html, ch, cost) -> Variant:
+	if not native: return html
+	var tree := _tree(J.s(html))
+	var head := {}
+	var lines := []
+	var acts := []
+	for top in tree:
+		if not (top is Dictionary): continue
+		for x in top.get("kids", []):
+			if not (x is Dictionary): continue
+			if J.s(x.get("cls", "")) == "u-head":
+				for y in x.get("kids", []):
+					if y is Dictionary and y.has("icon"): head["ic"] = {"k": J.s(y.icon.get("k", "")), "rank": J.s(y.icon.get("rank", "")), "tier": J.s(y.icon.get("tier", ""))}
+				var idk := _inner([x], "u-id")
+				for j in idk.size():
+					if j >= 2: lines.append(idk[j])
+			else:
+				var bs := _btns([x])
+				if bs.is_empty(): acts.append(x)
+				else: acts.append_array(bs)
+	var key := "corpse:" + str(active.size())
+	_lists[key] = {"k": "corpse", "ic": head.get("ic", {}), "name": tx(J.g(c, "name")), "rank": J.s(J.gi(L_GameData.RANKS, J.g(c, "rankI"))),
+		"ri": int(J.n(J.g(c, "rankI"))), "role": tx(J.g(J.gi(L_GameData.ROLES, J.g(c, "role")), "label")), "elite": J.t(J.g(c, "elite")),
+		"boss": J.t(J.g(c, "boss")), "armed": J.t(J.g(c, "armed")), "tried": J.t(J.g(c, "tried")), "result": J.s(J.g(c, "result")),
+		"ch": J.n(ch), "lines": lines, "acts": acts,
+		"l_elite": tx("Elite"), "l_boss": tx("Boss"), "l_armed": tx("Armed"), "l_chance": tx("raise chance")}
+	return _place(key)
+
+# the next room's doors (doorsHTML): each a card with its name, key, effect and what waits behind it
+static func doors_place() -> Variant:
+	if not native: return null
+	var r = J.g(S(), "run")
+	var di = J.g(r, "di")
+	var doors := []
+	var i := 0
+	for k in J.iter(J.g(r, "doors")):
+		i += 1
+		var D_ = J.gi(L_GameGateRules.DOORS, k)
+		var o := {"k": J.s(k), "key": i, "name": tx(J.g(D_, "name")), "s": tx(J.g(D_, "s") if J.t(J.g(D_, "s")) else J.g(D_, "desc")),
+			"desc": tx(J.g(D_, "desc")), "foes": [], "boss": {}}
+		if J.s(k) == "boss":
+			var b = L_GameGateRules.doorBoss(di)
+			if J.t(b): o["boss"] = {"name": tx(J.g(b, "name")), "tip": tx(J.g(b, "tip"))}
+		else:
+			var sight = 2.0 if J.s(k) == "nem" else L_GameGateRules.doorSight(di)
+			var L_ = J.gi(J.g(r, "pre"), k) if J.t(J.g(r, "pre")) else null
+			if J.t(sight) and J.t(L_):
+				for e in J.iter(L_):
+					var af := []
+					for a in J.iter(J.bor(J.g(e, "aff"), [])): af.append(tx(J.g(J.gi(L_GamePhasesTown.AFFIX, a), "name")))
+					if J.t(L_GameKits.kitOf(e)) and J.ge(L_GameGateRules.knowLv(e), 1.0): af.append(tx(J.g(J.gi(L_GameKits.KITS, L_GameKits.kitOf(e)), "name")))
+					o.foes.append({"name": tx(J.g(e, "name")), "elite": J.t(J.g(e, "elite")), "aff": af,
+						"ic": _ic(L_UiIcons.ico(J.bor(J.g(e, "base"), J.g(e, "name")), J.bor(J.g(e, "rankI"), di), e)),
+						"row": tx("Front row" if J.eq(L_GameGateRules.rowOf(e), "f") else "Back row") if J.gt(sight, 1.0) else "",
+						"lvl": int(J.n(J.g(e, "lvl"))) if J.gt(sight, 1.0) else 0})
+		doors.append(o)
+	_lists["doors"] = {"k": "doors", "doors": doors, "l_behind": tx("Behind it"), "l_lv": tx("Lv")}
+	return _place("doors")
