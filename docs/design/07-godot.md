@@ -204,3 +204,10 @@ attribute, read into what `page.gd` draws) by hand as `page_reader.gd`'s `style_
 identical. A first visit to a town tab now takes about 160 to 250 ms (it was 220 to 470), and state plus pages on the
 script went from 7.3 s to 5.7 s.
 
+Part C took the rules a bot game spends most in (profiled with `profile.py res://dev/bots.gd /dev/null -- '{opts}'`)
+into plain GDScript: the calendar (`seasonIx`, `seasonDay`), a day's weather (`wxOf`, kept per day, NG+ cycle and
+reroll count) and a system's weather rule (`wxRule`, kept per system, day and weather and handed out as a copy), set
+bonuses counted in one pass over what is worn, `scarSide`, and `masteryRungs` kept per name. A 30-day full bot with
+saves and a 2-bot 30-day market run give the same output as before R54; the full bot game took 118 s before R54 and
+55 s after part C.
+

@@ -87,22 +87,26 @@ static func scarHere(p = null):
 	var _t3 = ((not J.t((r.get("trial") if r is Dictionary else J.g(r, "trial")))) if J.t(((not J.t((r.get("sv") if r is Dictionary else J.g(r, "sv")))) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)) else ((not J.t((r.get("sv") if r is Dictionary else J.g(r, "sv")))) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2))
 	return (J.eq(J.bor((r.get("di") if r is Dictionary else J.g(r, "di")), 0.0), J.n(J.mc_slice(p, 1.0))) if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else _t3)
 
-static func scarSide(s = null, side = null):
-	var D_ = J.gi(SCARS, (s.get("k") if s is Dictionary else J.g(s, "k")))
-	if (not (D_ is Array or D_ is Dictionary or (D_ and D_ == D_)) or ((side is String and side == "bane") and (J.t((s.get("rit") if s is Dictionary else J.g(s, "rit"))) or J.t((s.get("av") if s is Dictionary else J.g(s, "av")))))):
-		return []
-		pass
-	var m = (J.n((SCAR_DEEP if J.t((s.get("deep") if s is Dictionary else J.g(s, "deep"))) else 1.0)) * J.n(L_GameWx.wxK("scars", "k", 1.0)))
-	var _f1 = func(_p0 = null):
-		var k = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
-		var v = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
-		var p = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
-		var x = (J.n(v) * J.n(m))
-		if ((((side is String and side == "bane") and (k is String and k == "drp")) and J.eq(J.typeof_(J.fv(L_GamePhyl.formIs)), "function")) and J.t(L_GamePhyl.formIs("colossus"))):
-			x = J.m_abs(x)
-			pass
-		return [k, (J.m_round(x) if (((k is String and k == "slot") or (k is String and k == "dotT")) or (k is String and k == "sk1")) else x), p]
-	return J.mc_map(J.gi(D_, side), _f1)
+static func scarSide(s = null, side = null):   # R54: plain GDScript; [key, value scaled by depth and weather, place]
+	var D_ = J.gi(SCARS, J.g(s, "k"))
+	if not J.t(D_) or (_same_s(side, "bane") and (J.t(J.g(s, "rit")) or J.t(J.g(s, "av")))): return []
+	var m: float = J.n(SCAR_DEEP if J.t(J.g(s, "deep")) else 1.0) * J.n(L_GameWx.wxK("scars", "k", 1.0))
+	var out := []
+	var rows = J.gi(D_, side)
+	var colossus = null   # asked once, and only if a bane's drp needs it
+	for e in J.iter(rows):
+		var k = e[0] if e is Array and e.size() > 0 else J.gi(e, 0.0)
+		var v = e[1] if e is Array and e.size() > 1 else J.gi(e, 1.0)
+		var p = e[2] if e is Array and e.size() > 2 else J.gi(e, 2.0)
+		var x = J.n(v) * m
+		if _same_s(side, "bane") and _same_s(k, "drp"):
+			if colossus == null: colossus = J.t(L_GamePhyl.formIs("colossus"))
+			if colossus: x = absf(x)
+		out.append([k, J.m_round(x) if (_same_s(k, "slot") or _same_s(k, "dotT") or _same_s(k, "sk1")) else x, p])
+	return out
+
+static func _same_s(a, b: String) -> bool:
+	return a is String and a == b
 
 static func scarV(k = null):
 	if ((not (SCAR_ON is Array or SCAR_ON is Dictionary or (SCAR_ON and SCAR_ON == SCAR_ON)) or not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))) or not J.t((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")))):

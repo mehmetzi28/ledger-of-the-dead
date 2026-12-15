@@ -167,8 +167,17 @@ static func _top():
 		return L_GameAppr.apprOpen()
 	WX_SYS_OPEN = {"nem": _f16, "crypt": _f17, "research": _f18, "pit": _f20, "exp": _f21, "spirit": _f22, "workshop": _f24, "brew": _f25, "rift": _f26, "phyl": _f27, "scars": _f29, "garden": _f30, "lines": _f31, "appr": _f33}
 
+# R54: the calendar and the weather in plain GDScript. A day's weather is the same for the same day, NG+ cycle and
+# reroll count, so it is kept (wxOf); a system's weather rule is the same for the same system, day and weather (wxRule,
+# handed out as a copy).
+static func _yday(d) -> float:   # the day of the year, from 0
+	var day = d
+	if d == null: day = (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")) if J.t(L_GameData.S) else 1.0
+	var y: float = YEAR_LEN
+	return fmod(fmod(J.n(day) - 1.0, y) + y, y)
+
 static func seasonIx(d = null):
-	return J.m_floor(J.div(J.mod(J.add(J.mod((J.n((((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")) if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else 1.0) if (d == null) else d)) - 1.0), YEAR_LEN), YEAR_LEN), YEAR_LEN), J.n(SEASON_LEN)))
+	return floor(_yday(d) / J.n(SEASON_LEN))
 
 static func seasonOf(d = null):
 	return J.gi(SEASONS, seasonIx(d))
@@ -177,28 +186,36 @@ static func seasonNow():
 	return (J.g(seasonOf((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))), "id") if ((WX_ON is Array or WX_ON is Dictionary or (WX_ON and WX_ON == WX_ON)) and (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))) else null)
 
 static func seasonDay(d = null):
-	return (J.mod(J.mod(J.add(J.mod((J.n(((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")) if (d == null) else d)) - 1.0), YEAR_LEN), YEAR_LEN), YEAR_LEN), SEASON_LEN) + 1.0)
+	var day = (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")) if d == null else d
+	var y: float = YEAR_LEN
+	return fmod(fmod(fmod(J.n(day) - 1.0, y) + y, y), J.n(SEASON_LEN)) + 1.0
 
+static var _wx_of := {}
 static func wxOf(d = null):
-	if (not (WX_ON is Array or WX_ON is Dictionary or (WX_ON and WX_ON == WX_ON)) or not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))):
-		return "clear"
-		pass
-	if ((J.t((L_GameData.S.get("wxCall") if L_GameData.S is Dictionary else J.g(L_GameData.S, "wxCall"))) and J.eq(J.g((L_GameData.S.get("wxCall") if L_GameData.S is Dictionary else J.g(L_GameData.S, "wxCall")), "d"), d)) and J.t(J.gi(WEATHER, J.g((L_GameData.S.get("wxCall") if L_GameData.S is Dictionary else J.g(L_GameData.S, "wxCall")), "k")))):
-		return J.g((L_GameData.S.get("wxCall") if L_GameData.S is Dictionary else J.g(L_GameData.S, "wxCall")), "k")
-		pass
+	var S_ = L_GameData.S
+	if not J.t(WX_ON) or not J.t(S_): return "clear"
+	var call = J.g(S_, "wxCall")
+	if J.t(call) and J.eq(J.g(call, "d"), d) and J.t(J.gi(WEATHER, J.g(call, "k"))): return J.g(call, "k")
+	var ngp = J.bor(J.g(S_, "ngp"), 0.0)
+	var wxs = J.bor(J.g(S_, "wxs"), 0.0)
+	var key := ("%s|%s|%s" % [J.num_s(J.n(d)), J.num_s(ngp), J.num_s(wxs)]) if (d is float or d is int) else ""   # no day: its season comes from S, so not kept
+	var hit = _wx_of.get(key) if key != "" else null
+	if hit != null: return hit
 	var T_ = J.gi(WX_TABLE, J.g(seasonOf(d), "id"))
-	var ks = J.call_static("Object", "keys", [T_])
-	var _f1 = func(a = null, k = null):
-		return J.add(a, J.gi(T_, k))
-	var tot = J.mc_reduce(ks, _f1, 0.0)
-	var x = (J.div(J.mod(L_GameRivalTrials.dayHash(d, J.bor((L_GameData.S.get("ngp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ngp")), 0.0), J.bor((L_GameData.S.get("wxs") if L_GameData.S is Dictionary else J.g(L_GameData.S, "wxs")), 0.0), 24229.0), 100000.0), 100000.0) * J.n(tot))
-	for k_1 in J.iter(ks):
-		x = (J.n(x) - J.n(J.gi(T_, k_1)))
-		if J.lt(x, 0.0):
-			return k_1
-			pass
-		pass
-	return "clear"
+	var ks: Array = J.keys(T_)
+	var tot = 0.0
+	for k in ks: tot = J.add(tot, J.gi(T_, k))
+	var x: float = fmod(J.n(L_GameRivalTrials.dayHash(d, ngp, wxs, 24229.0)), 100000.0) / 100000.0 * J.n(tot)
+	var out = "clear"
+	for k in ks:
+		x = x - J.n(J.gi(T_, k))
+		if x < 0.0:
+			out = k
+			break
+	if key != "":
+		if _wx_of.size() > 2000: _wx_of.clear()
+		_wx_of[key] = out
+	return out
 
 static func wxNow():
 	return (wxOf((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))) if ((WX_ON is Array or WX_ON is Dictionary or (WX_ON and WX_ON == WX_ON)) and (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))) else "clear")
@@ -537,19 +554,24 @@ static func wxSeasonStory():
 static func wxRowOn(r = null, s = null, w = null):
 	return (J.eq((r.get("s") if r is Dictionary else J.g(r, "s")), s) if J.t((r.get("s") if r is Dictionary else J.g(r, "s"))) else (J.eq((r.get("w") if r is Dictionary else J.g(r, "w")), w) if J.t((r.get("w") if r is Dictionary else J.g(r, "w"))) else festToday((r.get("f") if r is Dictionary else J.g(r, "f")))))
 
+static var _wx_rule := {}
 static func wxRule(sys = null):
-	if (not (WX_ON is Array or WX_ON is Dictionary or (WX_ON and WX_ON == WX_ON)) or not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))):
-		return null
-		pass
-	var s = seasonNow()
+	var S_ = L_GameData.S
+	if not J.t(WX_ON) or not J.t(S_): return null
 	var w = wxNow()
+	var key := "%s|%s|%s" % [J.s(sys), J.s(J.g(S_, "day")), J.s(w)]
+	if _wx_rule.has(key):
+		var c = _wx_rule[key]
+		return c.duplicate() if c is Dictionary else c
+	var s = seasonNow()
 	var o = null
 	for r in J.iter(WX_SYS):
-		if (J.eq((r.get("sys") if r is Dictionary else J.g(r, "sys")), sys) and J.t(wxRowOn(r, s, w))):
-			o = J.call_static("Object", "assign", [(o if (o is Array or o is Dictionary or (o and o == o)) else {}), (r.get("k") if r is Dictionary else J.g(r, "k"))])
-			pass
-		pass
-	return o
+		if J.eq(J.g(r, "sys"), sys) and J.t(wxRowOn(r, s, w)):
+			if not J.t(o): o = {}
+			J.obj_assign(o, J.g(r, "k"))
+	if _wx_rule.size() > 2000: _wx_rule.clear()
+	_wx_rule[key] = o
+	return o.duplicate() if o is Dictionary else o
 
 static func wxK(sys = null, k = null, d = null):
 	var R = wxRule(sys)

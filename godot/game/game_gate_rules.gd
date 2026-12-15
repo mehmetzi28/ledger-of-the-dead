@@ -2289,19 +2289,37 @@ static func _bonus(n, tab, c: float, k) -> Variant:   # n + the 2-piece bonus, +
 		n = J.add(n, v if J.t(v) else 0.0)
 	return n
 
+static func _set_counts(worn: Array) -> Dictionary:   # set number -> worn pieces of it, in one look
+	var c := {}
+	for id in worn:
+		if id == null: continue
+		var d = J.gi(L_GameData.ITEM, id)
+		if J.t(d) and not J.t(J.g(d, "tower")) and not J.t(J.g(d, "rival")):
+			var st = J.g(d, "set")
+			if st is float or st is int: c[float(st)] = c.get(float(st), 0.0) + 1.0
+	return c
+
 static func setB(k = null):
 	var worn = _worn()
 	var n = 0.0
+	if worn == null: return n
+	var cs := _set_counts(worn)
 	for i in SET_BONUS.size():
-		var c := 0.0 if worn == null else _set_n(worn, float(i))
+		var c: float = cs.get(float(i), 0.0)
 		if c >= 2.0: n = _bonus(n, SET_BONUS[i], c, k)
 	return n
 
 static func usetB(k = null):
 	var worn = _worn()
 	var n = 0.0
+	if worn == null: return n
+	var have := {}
+	for id in worn:
+		if id != null: have[id] = true
 	for i in USET.size():
-		var c := 0.0 if worn == null else _uset_n(worn, float(i))
+		var c := 0.0
+		for id in J.g(USET[i], "ids"):
+			if have.has(id): c += 1.0
 		if c >= 2.0: n = _bonus(n, J.g(USET[i], "b"), c, k)
 	return n
 

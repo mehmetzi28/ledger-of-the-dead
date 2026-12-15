@@ -518,7 +518,21 @@ static func bossKind(name = null):
 		pass
 	return J.mc_has(BOSS_KINDS, name)
 
-static func masteryRungs(name = null):
+static var _rungs := {}
+static var _rungs_of = null
+static func masteryRungs(name = null):   # R54: kept per name (MASTERY and the boss kinds do not change); read, never changed
+	if not is_same(_rungs_of, BOSS_KINDS):
+		_rungs.clear()
+		_rungs_of = BOSS_KINDS
+	var key := J.s(name)
+	var hit = _rungs.get(key)
+	if hit == null:
+		hit = masteryRungs__js(name)
+		if _rungs_of == null: _rungs_of = BOSS_KINDS
+		_rungs[key] = hit
+	return hit
+
+static func masteryRungs__js(name = null):
 	var _f1 = func(t = null):
 		return {"t": t, "at": ((t.get("bossAt") if t is Dictionary else J.g(t, "bossAt")) if J.t(bossKind(name)) else (t.get("at") if t is Dictionary else J.g(t, "at")))}
 	var _f2 = func(x = null):
