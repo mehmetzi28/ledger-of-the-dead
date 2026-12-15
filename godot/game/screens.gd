@@ -124,7 +124,7 @@ static func data() -> Variant:   # {key: data} of the screens the page placed, o
 		elif k == "bstrip": o[k] = _lists.get(k)
 		elif k == "places" or k == "doors": o[k] = _lists.get(k)
 		elif k.begins_with("vcard:"): o[k] = vcard(k.substr(6))
-		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k == "runs" or k == "purse": o[k] = _lists.get(k)
+		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k.begins_with("pit:") or k == "runs" or k == "purse": o[k] = _lists.get(k)
 	return o
 
 static func _place(k: String) -> String:
@@ -945,10 +945,12 @@ static func picks(kind: String, list, html) -> Variant:
 		var t := {"a": J.s(b.get("a")), "k": b.get("k"), "label": J.s(b.get("label")), "on": b.get("on", true), "tip": J.s(b.get("tip", "")), "sel": b.get("sel", false)}
 		var x = L_[j] if j < L_.size() else null
 		if x != null:
-			if kind == "rcmd" or kind == "rsq":
+			if kind == "rcmd" or kind == "rsq" or kind == "pitf":
 				t["ic"] = _ic(L_UiIcons.ico(J.g(x, "kind") if J.t(J.g(x, "kind")) else J.g(x, "name"), J.g(x, "rankI"), x))
 			elif kind == "hunt":
 				t["ic"] = _ic(L_UiIcons.ico(x if x is String else J.g(x, "kind")))
+			elif kind == "ptac":
+				t["g"] = "tac:" + J.s(x)
 			elif kind == "task":
 				var tk := J.s(J.gi(x, 0.0)).split("|")
 				if tk.size() > 1:
@@ -986,3 +988,51 @@ static func brew_wrap(id, B, n, cap, html) -> Variant:
 	_brew_keys[kind] = key
 	_lists[key] = {"k": "brews", "kind": kind, "recs": [o]}
 	return _place(key)
+
+# ------------------------------------------------------------------ The Bone Pit (R61 A)
+# Pit champions as cards: rank ribbon, name, level, their team as portraits with traits, and the buttons that go with them.
+# kind "shop": token shop bodies (buttons grouped by data-k = champion); kind "vs": the day's exhibition (two cards, the odds,
+# one bet button each, zipped in order).
+static func pit_champs(kind: String, ids, html, odds = null) -> Variant:
+	if not native: return html
+	var bs := _btns(_tree(J.s(html)))
+	var cards := []
+	var L_: Array = J.to_array(ids)
+	for j in L_.size():
+		var i = L_[j]
+		var C = J.gi(L_GamePit.PIT_CHAMPS, i)
+		if C == null: continue
+		var team := []
+		for p in J.to_array(J.gi(C, 1.0)):
+			var kn = J.gi(p, 0.0)
+			var tr = J.gi(p, 1.0)
+			var I = L_GamePit.pitKindInfo(kn)
+			team.append({"ic": _ic(L_UiIcons.ico(kn, J.g(I, "rankI"))), "kind": tx(kn), "role": J.s(J.g(I, "role")),
+				"tr": (tx(J.gi(L_GamePit.PIT_TR, tr)) if J.t(tr) else "")})
+		var ri = L_GamePit.pitRankOf(i)
+		var acts := []
+		for bi in bs.size():
+			var b: Dictionary = bs[bi]
+			if (kind == "vs" and bi == j) or (kind != "vs" and J.s(b.get("k")) == J.s(i)):
+				acts.append(b)
+		cards.append({"i": int(J.n(i)), "name": tx(J.gi(C, 0.0)), "lvl": int(J.n(J.gi(C, 2.0))), "ri": int(J.n(ri)),
+			"rank": tx(J.gi(L_GamePit.PIT_RANKS, ri)) + " · " + tx("Lv") + " " + str(int(J.n(J.gi(C, 2.0)))), "team": team, "acts": acts})
+	if cards.is_empty(): return html
+	var key := "pit:" + kind
+	_lists[key] = {"k": "pitc", "kind": kind, "cards": cards, "odds": (J.n(odds) if odds != null else -1.0)}
+	return _place(key)
+
+# the next bout's opponent (a champion or a nemesis held in the Pit): one card, its fighters with role, attack and health
+static func pit_next(C, F, i, nem, html) -> Variant:
+	if not native: return html
+	var team := []
+	for f in J.to_array(F):
+		var I = L_GamePit.pitKindInfo(J.g(f, "kind"))
+		team.append({"ic": _ic(L_UiIcons.ico(J.g(f, "kind"), J.g(I, "rankI"))), "kind": tx(J.g(f, "kind")),
+			"tr": (tx(J.gi(L_GamePit.PIT_TR, J.g(f, "tr"))) if J.t(J.g(f, "tr")) else ""),
+			"stat": tx(J.g(J.gi(L_GameData.ROLES, J.g(f, "role")), "label")) + " · ATK " + str(int(J.n(J.g(f, "atk")))) + " · HP " + str(int(J.n(J.g(f, "maxHp"))))})
+	var ri := 4 if J.t(nem) else int(J.n(L_GamePit.pitRankOf(i)))
+	var lv := str(int(J.n(J.gi(C, 2.0))))
+	_lists["pit:next"] = {"k": "pitc", "kind": "next", "odds": -1.0, "cards": [{"i": (-1 if J.t(nem) else int(J.n(i))), "name": tx(J.gi(C, 0.0)), "lvl": int(J.n(J.gi(C, 2.0))), "ri": ri,
+		"rank": (tx("Nemesis") if J.t(nem) else tx(J.gi(L_GamePit.PIT_RANKS, ri))) + " · " + tx("Lv") + " " + lv, "team": team, "acts": []}]}
+	return _place("pit:next")
