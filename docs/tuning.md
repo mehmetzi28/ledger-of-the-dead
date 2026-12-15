@@ -1,5 +1,11 @@
 # Tuning and balance notes
 
+**Since the cut-over (R53) the constants live in `godot/game/*.gd` (same names; `src/game-x.js` is `game_x.gd`) and the
+bot runs in Godot:** `godot --headless --path godot -s res://dev/bots.gd -- '{"bots":40,"days":100,"seed":7700,"modes":["market"]}'`
+takes the same options `tests/run-balance.js` took and prints the raw result as JSON (`BOTS ...`). It plays about 35
+times slower than Node did, so prefer fewer bots or days, or run it in the background. The numbers below were all
+measured in Node; the Godot bot gives the same results (checked to the save, day by day, in R52).
+
 The difficulty constants in `src/` and the bot measurements behind them, moved here from `claude.md` as they were written. Read `docs/design/04-balance.md` first: it holds the target bands, the current measurements and the open balance items. This page is the long history and the per-constant detail.
 
 ## Constants by system

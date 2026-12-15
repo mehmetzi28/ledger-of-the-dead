@@ -1,32 +1,27 @@
-Ledger of the Dead: a necromancer RPG played in Godot, with its rules and pages written in HTML/CSS/JS (`src/`).
+Ledger of the Dead: a necromancer RPG made in Godot 4.8. Since the cut-over (R53, 2026-12-15) everything is GDScript in `godot/`; the old HTML/JS game is in git history only.
 
 ## Where things are
-- `src/`: the game source. Which file holds what, and the full tool and style notes: [docs/source-map.md](docs/source-map.md).
-- `index.html`: the shipped game, built from `src/` and committed. Never edit it by hand.
-- `godot/`: **the game** (Godot 4.8, since 2026-12-14). It runs the built game's own rules through `godot/bridge/` and lays out the pages from `src/ui-*.js` and `style.css`; see [godot/README.md](godot/README.md) and [docs/design/07-godot.md](docs/design/07-godot.md). Its rules are being ported to GDScript (phase 7, R47-R54): during the port `src/game-*.js` stays the reference, and no rules change in one without the other. Builds: `node godot/bridge/export.js` (local only, never uploaded).
+- `godot/game/`: the rules and pages, one class per former JS file (`game_player.gd` = `L_GamePlayer`, `ui_town.gd` = `L_UiTown`...), still in the translation's style over the runtime `j.gd` (class `J`: JavaScript values and methods). Which file holds what: [docs/source-map.md](docs/source-map.md) (written for the old `src/` names; dashes became underscores).
+- `godot/data/`: the fixed tables as JSON, read with `J.data()`. `godot/scripts/`: the client (field, pages, sound, bridge). `godot/tests/`: the tests, the balance bot and save fixtures. `godot/dev/`: the test, bot and speed runners.
+- How it all fits: [godot/README.md](godot/README.md) and [docs/design/07-godot.md](docs/design/07-godot.md).
 - `docs/design/`: vision, systems, how they connect, balance targets and the roadmap. Start each round there, and update the sections you touched (02 systems, 03 gaps, 04 measurements, 05 roadmap status) in the same PR.
 - Difficulty constants, the balance bot and past measurements: [docs/tuning.md](docs/tuning.md). Current targets and numbers: `docs/design/04-balance.md`.
 
-## Build and run
-- Edit `src/`, then `node tools/build.js`. `node tools/build.js --check` fails if `index.html` is out of date.
-- Game logic goes in `game-*.js`; UI and icons in `scenes.js` and the files after it. The build joins files in template order, so a top-level statement never spans two files, and a function defined twice fails the build.
-- Play locally with `node tools/serve.js` (http://localhost:5173). It rebuilds when a src file changes. Use port 5174 for a play-test with separate saves and 5175 for throwaway checks (a second tab on a port in use stops that game saving). Browsers block localStorage on `data:` pages, so test saves through the server.
-
-## Tests (run after every change)
-- `node tests/run-tests.js` checks the build, lints `src/`, then runs every test group (`tests/groups/`, one file per system; small checks of one feature share a test through `steps`) and a 30-day bot playthrough in Node. Add a word (e.g. `market`) to run only matching tests. CI runs this plus the fuzzer on every push.
-- Keep the suite lean: add a test for new behaviour, a save change or a fixed bug, in its system's file; not for wording or translations.
-- Lint rule: never put a `//` comment in the middle of a one-line statement. Use `/* */` or put it at the end of the line.
-- `node tests/fuzz.js`: random clicks with rule checks. Run after big changes, and don't rebuild while it runs.
-- `node tools/hunt.js`: the bug hunt in a real browser. Run it at the end of every round and fix or list its findings in the PR.
-- `node tools/mobile-check.js`: 360 px layout and tab-switch timing. Run after layout changes.
-- `node tests/run-balance.js '{"seed":9100}'`: the balance bots. Each system has a `*_ON` switch so the bots can measure without it. Details in [docs/tuning.md](docs/tuning.md).
+## Run and test
+- `godot --headless --path godot --import` once, and after adding a `class_name` (a GDScript parse error makes Godot hang: wrap runs in `timeout`).
+- Play: `godot --path godot`. Smoke test: `godot --headless --path godot -- --smoke` (options in godot/README.md).
+- Tests (run after every change): `godot --headless --path godot -s res://dev/tests.gd [-- filter]` runs all 785 tests (about 8 minutes; a filter word runs only matching ones). Keep the suite lean: add a test for new behaviour, a save change or a fixed bug, in its system's file.
+- Balance bot: `godot --headless --path godot -s res://dev/bots.gd -- '{"bots":2,"days":30,"modes":["market"]}'` (options in docs/tuning.md). It is slow (about 35x Node): run big ones in the background and write the output to a file.
+- Page reader check: `godot --headless --path godot -s res://dev/viewcheck.gd`. CI runs the smoke tests, viewcheck, a bot run and the tests.
+- Builds (local only, never uploaded): `godot --headless --path godot --export-release Linux ../build/linux/ledger-of-the-dead.x86_64` (and `Windows`).
 
 ## Rules
-- Saves use localStorage key `ledger-of-the-dead-v1`. Keep loading backward compatible: every load goes through `normalizeSave` and `applyLoaded`. Save-fix functions run while `S` is null, so they must not read the live save.
-- New damage sources must pass a damage type to `hurtFoe`/`hurtAlly`. A new boss move needs a `BOSS_CUE` entry (`fx-cues.js`).
+- The code in `godot/game` keeps JavaScript's semantics through `J` until R54 rewrites each system into plain typed GDScript. In that style, `undefined` and `null` are both `null`: never write logic that tells them apart.
+- Saves: the client keeps `user://lotd-save.json`; codes and old browser save files must keep loading. Every load goes through `normalizeSave` and `applyLoaded`. Save-fix functions run while `S` is null, so they must not read the live save.
+- New damage sources must pass a damage type to `hurtFoe`/`hurtAlly`. A new boss move needs a `BOSS_CUE` entry (`fx_cues.gd`).
 - A new page goes in `HOMES` and `HOME_PANEL`; a new building needs a `TOWN_PLAN` spot. Words in the glossary `TERMS` must not appear in player text.
-- Turkish: every new UI string needs a `TR_DICT` entry in `src/tr.js` (numbers as `#`); text containing names uses a `TR_RX` pattern.
-- Look: dark, worn and textured, not cartoonish; no italic fonts. Blue and purple are only for Rare and Epic items, except mana, which is blue.
-- Libraries only as vendored files in `lib/` (PixiJS 8 for the battle stage). No CDNs except Google Fonts. The game and tests must work without the library.
+- Turkish: every new UI string needs a `TR_DICT` entry (`godot/data/tr.json`, numbers as `#`); text containing names uses a `TR_RX` pattern.
+- Any new random roll must be skipped when its feature is off, or it reshuffles the fixed-seed bots.
+- Look: dark, worn and textured, not cartoonish; no italic fonts. Blue and purple are only for Rare and Epic items, except mana, which is blue. Original art only.
 - Line endings are LF everywhere.
 - Never publish or deploy the game.

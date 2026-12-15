@@ -1,9 +1,7 @@
-# Hand-written (R51): the page reader, view0() of godot/bridge/inside.js, written natively in GDScript. It reads a
-# page's HTML into the layout tree page.gd draws, exactly as the JavaScript does (the checks compare the trees), but
-# with Godot's own regex scanning and plain dictionaries instead of the translated code's JavaScript semantics.
-# js2gd.js routes inside.js's view0() here (NATIVE in the translator). The rest of inside.js (styleOf and the CSS,
-# tx, plain, the icon pictures) stays translated and is called from here, so the two can never drift apart there.
-# When inside.js's view0 or markIcons changes, change this file the same way; compare.js and fuzzdiff.js catch a slip.
+# Hand-written (R51): the page reader. It reads a page's HTML into the layout tree page.gd draws, with Godot's own regex
+# scanning and plain dictionaries instead of the translated code's JavaScript semantics. inside.gd's view0, markIcons
+# and plain route here; their translations stay beside them as view0__js and so on, and dev/viewcheck.gd compares
+# 160 page trees between the two. The rest of inside.gd (styleOf and the CSS, tx, the icon pictures) is called from here.
 class_name L_PageReader
 extends RefCounted
 

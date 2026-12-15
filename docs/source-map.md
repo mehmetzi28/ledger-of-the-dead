@@ -1,5 +1,11 @@
 # Source map
 
+**Since the cut-over (R53, 2026-12-15) the game is GDScript in `godot/`.** Each `src/` file below is now one class in
+`godot/game/`: `src/game-player.js` is `godot/game/game_player.gd` (class `L_GamePlayer`), `src/ui-town.js` is
+`ui_town.gd` (`L_UiTown`), `src/style.css` is `page_css.gd`, and so on (dashes become underscores). Functions and
+constants keep their names. The fixed tables moved to `godot/data/<file>.json`. Tests: `tests/groups/x.js` is
+`godot/tests/x.gd`. The notes below still describe what each file holds; the build and lint rules for `src/` are history.
+
 Where each part of the game lives in `src/`. `node tools/build.js` replaces each `@@include` line of `src/index.template.html` with that file, in the order listed here. Game logic comes first; UI starts at `scenes.js` (the `//==UI==` marker). The `*_ON` constants named below are switches the balance bots use to turn a system off.
 
 ## Rules for the files

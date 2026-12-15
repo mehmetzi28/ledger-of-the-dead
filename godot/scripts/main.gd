@@ -1,6 +1,6 @@
 extends Node
 ## The Godot client: a menu to pick a save, the town's gate list, and fights drawn on the isometric field.
-## Every rule comes from the web game through Bridge; this file only shows the state and sends presses.
+## Every rule comes from the GDScript rules (res://game) through Bridge; this file only shows the state and sends presses.
 ##
 ## Command-line options (after --):
 ##   --smoke          load the day 26 bot save, fight through one room, check the state, quit (exit code 1 on failure)
@@ -9,8 +9,6 @@ extends Node
 ##   --gate=N         with --smoke or --shot: the gate to enter (default 1)
 ##   --do=a:k;a:k     instead of a gate: press these buttons in order (tower:1, rift:1, rest;siegego)
 ##   --listen=SECS    stay that long after loading (and any --do) and quit: --record=FILE.wav saves what played
-##   --rules=packed   with --smoke: fail unless the packed rules program (bridge/pack.js) ran, not node
-##   --rules=gd       play on the rules translated to GDScript, inside the engine (res://game); with --smoke, check it
 ##   --zoom=SIZE,X,Z  with --shot: a close look (camera height in world units, centred on X, Z), panels hidden
 ##   --figures=paintings  the game's paintings instead of the built bodies (the Models/Paintings button)
 ##   --lang=tr        play in Turkish;  --tab=PAGE  open a town page first (army, market, skills...)
@@ -437,16 +435,16 @@ func _show_menu() -> void:
 	_clear_sheet()
 	_sheet.visible = true
 	_sheet_box.add_child(_heading("Ledger of the Dead", GOLD, 34))
-	_sheet_box.add_child(_para("The rules are the web game's own; this window draws them on an isometric field, with its own sound and figures. Saves are the same as the browser's: a save code or a save file from Settings works here, and the code this window makes works there.\n\nIn a fight: click a foe or press Tab to target, 1 to 9 for the first nine actions, the mouse wheel to come closer. F11: full screen."))
+	_sheet_box.add_child(_para("Your necromancer's ledger, drawn on an isometric field. Saves are kept for you; a save code (Settings, Copy the save code) or a save file from the old browser version still loads here.\n\nIn a fight: click a foe or press Tab to target, 1 to 9 for the first nine actions, the mouse wheel to come closer. F11: full screen."))
 	if FileAccess.file_exists(SAVE_PATH):
 		_sheet_box.add_child(_button("Continue", func(): _load_text(FileAccess.get_file_as_string(SAVE_PATH))))
 	_sheet_box.add_child(_button("Start a new game", func(): _apply(Bridge.call_cmd({"cmd": "new_game"}))))
-	var fx := Bridge.repo_root().path_join("tests/fixtures/saves")
+	var fx := "res://tests/fixtures/saves"   # the bot's saves, while developing (a build leaves tests/ out)
 	for d in ["day26", "day101"]:
 		var p := fx.path_join(d + ".json")
 		if FileAccess.file_exists(p):
 			_sheet_box.add_child(_button("Load the bot's save, " + d.replace("day", "day "), func(): _load_file(p)))
-	_sheet_box.add_child(_heading("Bring a save from the browser", GOLD, 18))
+	_sheet_box.add_child(_heading("Bring a save", GOLD, 18))
 	var code := LineEdit.new()
 	code.placeholder_text = "Paste a save code here"
 	_sheet_box.add_child(code)
@@ -729,11 +727,7 @@ func _auto() -> void:
 		fail.call(Bridge.last_error)
 		return
 	print("rules: " + Bridge.engine)
-	var want_engine := {"packed": Bridge.engine != "node" and Bridge.engine != "gdscript", "node": Bridge.engine == "node", "gd": Bridge.engine == "gdscript"}
-	if opts.has("rules") and not want_engine.get(str(opts.rules), false):
-		fail.call("the rules ran in %s, not the %s ones" % [Bridge.engine, opts.rules])
-		return
-	var p := str(opts.get("save", Bridge.repo_root().path_join("tests/fixtures/saves/day26.json")))
+	var p := str(opts.get("save", "res://tests/fixtures/saves/day26.json"))
 	await _load_file(p)
 	if state.get("mode") != "town":
 		fail.call("the save did not load into the town")

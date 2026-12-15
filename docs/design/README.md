@@ -24,9 +24,9 @@ round), the game is never published or deployed, and a round's PR is merged once
    urgent came up (a bug, a balance break), put it in the roadmap first, then pick.
 2. **Plan** from the round's spec in [rounds/](rounds/) and against [02-systems.md](02-systems.md) and [03-connections.md](03-connections.md): list every system the
    round touches and every gap (G-number) it closes. A round should connect at least two systems, not add an island.
-3. **Build** the rules and pages in `src/`, and any place or fight effect in `godot/` (see [07-godot.md](07-godot.md), `claude.md` for the build, save and Turkish rules, and `docs/source-map.md` for which file holds what), with tests in `tests/groups/`. Test group numbers in the specs are working names: use the next free number when
+3. **Build** the rules and pages in `godot/game/`, and any place or fight effect in `godot/scripts/` (see [07-godot.md](07-godot.md), `claude.md` for the save and Turkish rules, and `docs/source-map.md` for which file holds what), with tests in `godot/tests/`. Test group numbers in the specs are working names: use the next free number when
    building, and keep `99-playthrough` last.
-4. **Measure** with the balance bot (`node tests/run-balance.js`, both seeds 7700 and 9100, market and full) and compare
+4. **Measure** with the balance bot (`godot --headless --path godot -s res://dev/bots.gd -- '{...}'`, both seeds 7700 and 9100, market and full) and compare
    with the targets in [04-balance.md](04-balance.md). Retune until the targets hold.
 5. **Update these docs in the same PR**: the system's section in 02, any new links or closed gaps in 03, the new
    measurements in 04, and the round's status in 05 (move it to "Shipped" with the PR number).
