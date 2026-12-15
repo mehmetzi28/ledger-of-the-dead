@@ -237,3 +237,7 @@ Part C makes two builders native wherever they are used: `itemCard` (every item 
 of `skillsHTML`. Each call registers its own screen (`it0`, `it1`... and `sk:<id>`), and the card's lines come from
 the web card laid out by the page reader, without the head the screen draws. The `--smoke` page checks read the
 native screens' data as well (their words for "undefined"/"NaN", their icons).
+
+R56 part A does the same for `gateHTML` (keys `gate<i>`): the banner, rank, name and boss are drawn by the screen,
+and everything else on the card (stars, curse line, blurb, meta, difficulty and enter buttons) comes from the web card.
+The abbey's closed door stays the web page's.

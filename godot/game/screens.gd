@@ -11,6 +11,7 @@ static var active := []      # the screens the last page placed, by key
 static var _lists := {}      # what each list screen was asked to show (the page's own filtered, sorted list)
 static var _items := []      # the item cards the page placed: {it, acts, cmp}
 static var _in_item := false
+static var _in_gate := false
 
 # ------------------------------------------------------------------ helpers
 static func S() -> Dictionary:
@@ -114,6 +115,7 @@ static func data() -> Variant:   # {key: data} of the screens the page placed, o
 		elif k == "charms": o[k] = charm_list()
 		elif k.begins_with("it"): o[k] = item_card(int(k.substr(2)))
 		elif k.begins_with("sk:"): o[k] = _lists.get(k)
+		elif k.begins_with("gate"): o[k] = gate_card(int(k.substr(4)))
 	return o
 
 static func _place(k: String) -> String:
@@ -132,6 +134,40 @@ static func item_place(it, acts, cmp) -> Variant:
 	if not native or _in_item or not (it is Dictionary): return null
 	_items.append({"it": it, "acts": J.s(acts) if acts != null else "", "cmp": cmp})
 	return _place("it" + str(_items.size() - 1))
+
+# a gate's card on the Gates page (gateHTML); the abbey's closed door stays the web page's
+static func gate_place(i) -> Variant:
+	if not native or _in_gate: return null
+	if J.eq(i, L_GameData.ABBEY) and not J.t(L_GameAbbey.abbeyOpen()): return null
+	return _place("gate" + str(int(J.n(i))))
+
+static func gate_card(i: int) -> Dictionary:
+	_in_gate = true
+	var html := J.s(L_UiValley.gateHTML(float(i)))
+	_in_gate = false
+	var D_ = J.gi(L_GameData.DUNGEONS, float(i))
+	var R = J.gi(L_GameData.RK, float(i))
+	var locked := J.t(L_GameAbbey.gateLocked(float(i)))
+	var met := J.t(L_UiPanels.bossMet(float(i)))
+	var GL = J.gi(L_Scenes.BOSS_LOOK, J.gi(J.g(D_, "boss"), 0.0))
+	if not J.t(GL): GL = ["#1a1714", "#5a4a3a"]
+	var o := {"k": "gate", "i": i, "rank": J.s(J.gi(L_GameData.RANKS, float(i))), "name": tx(J.g(D_, "name")),
+		"locked": locked, "unlock": int(J.n(J.g(R, "unlock"))), "met": met, "cursed": J.t(L_GameGateRules.gateMod(float(i))),
+		"g1": J.s(GL[0]), "g2": J.s(GL[1]), "boss": tx(J.gi(J.g(D_, "boss"), 0.0)) if met else "",
+		"ic": _ic(L_UiIcons.ico(J.gi(J.g(D_, "boss"), 0.0), float(i), {"boss": true})) if met else {}}
+	var body := []
+	for top in _inner(_tree(html), "gate"):
+		if not (top is Dictionary): continue
+		var cls := J.s(top.get("cls", ""))
+		if cls.begins_with("g-head") or cls.begins_with("badge"): continue
+		if cls == "g-body":
+			for x in top.get("kids", []):
+				if x is Dictionary and J.s(x.get("t", "")) == "h": continue   # the name
+				body.append(x)
+		else:
+			body.append(top)
+	o["body"] = body
+	return o
 
 # a skill (skillsHTML): its sigil, name and rank drawn by the screen; its lines and buttons from the web row
 static func skill_place(sk, rk, lines, btn, locked) -> Variant:
