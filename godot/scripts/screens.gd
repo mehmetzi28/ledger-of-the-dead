@@ -75,6 +75,10 @@ func build(n: Dictionary, width: float) -> Control:
 			return _god(d, width)
 		"crplan":
 			return _crplan(d, width)
+		"gdn":
+			return _gdn(d, width)
+		"cons":
+			return _cons(d, width)
 	return null
 
 
@@ -2336,7 +2340,7 @@ func _picks(d: Dictionary, width: float) -> Control:   # choice buttons as pictu
 		b.focus_mode = Control.FOCUS_NONE
 		b.disabled = not on
 		b.tooltip_text = str(t.get("tip", "")) if str(t.get("tip", "")) != "" else str(t.get("label", ""))
-		var tall := str(d.get("kind", "")) in ["crtrap", "crtype"]
+		var tall := str(d.get("kind", "")) in ["crtrap", "crtype", "wsslot"]
 		b.custom_minimum_size = Vector2(96 if faces else 118, (108 if t.has("sub") else 92) if faces else (84 if tall else 64))
 		var edge := Gothic.GOLD if sel else Color("3a342c")
 		for st in ["normal", "hover", "pressed", "disabled", "focus"]:
@@ -2375,6 +2379,14 @@ func _picks(d: Dictionary, width: float) -> Control:   # choice buttons as pictu
 			var ck := str(t.g)
 			cg.draw.connect(func(): _crypt_glyph(cg, ck, Vector2(15, 14), 11.0, (Gothic.GOLD if sel else Gothic.BONE.darkened(0.1)) if on else Gothic.DIM.darkened(0.3)))
 			v.add_child(cg)
+		elif str(t.get("g", "")).begins_with("slot:"):   # an empty workbench slot's sign
+			var wg := Control.new()
+			wg.custom_minimum_size = Vector2(30, 28)
+			wg.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			wg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var wk := str(t.g).substr(5)
+			wg.draw.connect(func(): _ws_glyph(wg, wk, Vector2(15, 14), 11.0, (Gothic.GOLD if sel else Gothic.BONE.darkened(0.1)) if on else Gothic.DIM.darkened(0.3)))
+			v.add_child(wg)
 		elif str(t.get("g", "")).begins_with("tac:"):   # a Pit order's sign
 			var tg := Control.new()
 			tg.custom_minimum_size = Vector2(28, 26)
@@ -2864,3 +2876,231 @@ func _crypt_glyph(ci: CanvasItem, g: String, c: Vector2, r: float, col: Color) -
 		ci.draw_rect(Rect2(c + Vector2(-0.15, -0.3) * r, Vector2(0.3, 0.35) * r), Color(0.05, 0.04, 0.03))
 	else:
 		ci.draw_circle(c, r * 0.5, col)
+
+
+# ------------------------------------------------------------------ The grave garden (R62 B)
+func _gdn(d: Dictionary, width: float) -> Control:   # a planted body: face over its mound, the growing days, fertilisers, the raise
+	var rot := bool(d.get("rot", false))
+	var box := _card_box(Color("4a6a2a") if not rot else Color("4a2a20"), 3)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	box.add_child(h)
+	var left := Control.new()   # the body's face above its grave mound, sprouts by its stage
+	left.custom_minimum_size = Vector2(84, 96)
+	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fr: Control = main._pic_frame(d.get("ic", {}), 48)
+	fr.position = Vector2(18, 0)
+	fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if rot:
+		fr.modulate = Color(0.7, 0.85, 0.55)
+	left.add_child(fr)
+	var day := float(d.get("d", 0))
+	var st := int(d.get("st", 0))
+	left.draw.connect(func():
+		var base := Vector2(42, 82)
+		var soil := Color("3a2a1c") if not rot else Color("2a3020")
+		var pts := PackedVector2Array()
+		for k in 17:
+			var a := PI + PI * k / 16.0
+			pts.append(base + Vector2(cos(a) * 38, sin(a) * 18))
+		left.draw_colored_polygon(pts, soil)
+		left.draw_polyline(pts, soil.lightened(0.25), 1.5)
+		var n := 0 if day < 3 else (2 if st == 0 else 4)   # sprouts: none, a few at a level, more at a stage
+		for k in n:
+			var x := base.x - 24 + k * 16
+			var tip := Vector2(x, base.y - 22 - (k % 2) * 7)
+			var gc := Color("7aa040") if not rot else Color("6a6a3a")
+			left.draw_line(Vector2(x, base.y - 8), tip, gc, 2.0)
+			left.draw_circle(tip, 2.5, gc.lightened(0.2))
+		if rot:   # rot: flies over the mound
+			for q in [Vector2(20, 56), Vector2(64, 60), Vector2(48, 52)]:
+				left.draw_circle(q, 1.6, Color(0.1, 0.1, 0.08)))
+	h.add_child(left)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 4)
+	h.add_child(v)
+	var tw := maxf(200.0, width - 84.0 - 12.0 - 140.0)
+	var hb := VBoxContainer.new()
+	page.render(hb, d.get("head", []), tw)
+	v.add_child(hb)
+	var sb := VBoxContainer.new()
+	page.render(sb, d.get("sub", []), tw)
+	v.add_child(sb)
+	var rot_at := maxf(1.0, float(d.get("rotAt", 8)))
+	var tl := Control.new()   # the days: level from day 3, a stage from day 5, rot at the end
+	tl.custom_minimum_size = Vector2(0, 22)
+	tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tl.draw.connect(func():
+		var w := tl.size.x - 12
+		var y := 8.0
+		tl.draw_rect(Rect2(6, y - 3, w, 6), Color(0.07, 0.06, 0.05))
+		tl.draw_rect(Rect2(6, y - 3, w * clampf(day / rot_at, 0, 1), 6), Color("6a8a30") if not rot else Color("7a3a22"))
+		for m in [[3.0, "lv"], [5.0, "st"], [rot_at, "rot"]]:
+			var x: float = 6 + w * clampf(float(m[0]) / rot_at, 0, 1)
+			var col: Color = Gothic.BLOOD if m[1] == "rot" else Gothic.GOLD.darkened(0.2)
+			tl.draw_line(Vector2(x, y - 6), Vector2(x, y + 6), col, 2.0)
+			tl.draw_string(Gothic.body_font(), Vector2(x - 10, y + 16), str(int(m[0])), HORIZONTAL_ALIGNMENT_CENTER, 20, 10, col))
+	v.add_child(tl)
+	var ferts := HFlowContainer.new()
+	ferts.custom_minimum_size.x = tw
+	ferts.add_theme_constant_override("h_separation", 4)
+	ferts.add_theme_constant_override("v_separation", 4)
+	var raise: Dictionary = {}
+	for b in d.get("acts", []):
+		if str(b.a) == "gdnraise":
+			raise = b
+			continue
+		ferts.add_child(_gdn_tile(b))
+	v.add_child(ferts)
+	if not raise.is_empty():
+		var rb := _btn({"a": raise.a, "k": raise.get("k"), "label": raise.get("label", ""), "on": raise.get("on", true), "tip": raise.get("tip", ""), "primary": true})
+		rb.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		h.add_child(rb)
+	return box
+
+
+func _gdn_tile(b: Dictionary) -> Button:   # a fertiliser or a graft: a small sign over a short name
+	var on := bool(b.get("on", true))
+	var t := Button.new()
+	t.focus_mode = Control.FOCUS_NONE
+	t.disabled = not on
+	t.tooltip_text = str(b.get("tip", ""))
+	t.custom_minimum_size = Vector2(66, 50)
+	var lab := str(b.get("label", ""))
+	var done := lab.ends_with("✓")
+	for st in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.12, 0.1, 0.07) if st == "hover" else Color(0.06, 0.05, 0.04)
+		sb.border_color = Color("6a8a30") if done else Color("3a342c")
+		sb.set_border_width_all(1)
+		sb.set_corner_radius_all(3)
+		t.add_theme_stylebox_override(st, sb)
+	t.pressed.connect(func(): main._press(str(b.a), b.get("k")))
+	var k := J_last(str(b.get("k", "")))
+	var a := str(b.a)
+	var col: Color = (Color("9ac050") if done else Gothic.BONE.darkened(0.1)) if on else Gothic.DIM.darkened(0.3)
+	t.draw.connect(func():
+		var c := Vector2(33, 15)
+		if a == "gsel" or a == "graft":   # a graft: a stitched cut
+			t.draw_line(c + Vector2(-9, 6), c + Vector2(9, -6), col, 2.0)
+			for q in [-5.0, 0.0, 5.0]:
+				t.draw_line(c + Vector2(q - 3, q * -0.66 - 3), c + Vector2(q + 3, q * -0.66 + 3), col, 1.5)
+		elif k == "meal":   # a bone
+			t.draw_line(c + Vector2(-8, 0), c + Vector2(8, 0), col, 3.0)
+			for e in [-8.0, 8.0]:
+				t.draw_circle(c + Vector2(e, -2.5), 2.5, col)
+				t.draw_circle(c + Vector2(e, 2.5), 2.5, col)
+		elif k == "salt" or k == "gsalt":   # a crystal heap
+			t.draw_colored_polygon(PackedVector2Array([c + Vector2(-9, 7), c + Vector2(-3, -7), c + Vector2(2, 1), c + Vector2(6, -4), c + Vector2(10, 7)]), col)
+		elif k == "blood":   # a drop
+			t.draw_circle(c + Vector2(0, 3), 5.5, Gothic.BLOOD if on else col)
+			t.draw_colored_polygon(PackedVector2Array([c + Vector2(-5, 2), c + Vector2(0, -9), c + Vector2(5, 2)]), Gothic.BLOOD if on else col)
+		elif k == "moon":   # a crescent
+			t.draw_circle(c, 8, col)
+			t.draw_circle(c + Vector2(4, -2), 7, Color(0.06, 0.05, 0.04))
+		elif k == "ess":   # a wisp
+			t.draw_circle(c + Vector2(0, 2), 5, Color("8cc4e8") if on else col)
+			t.draw_colored_polygon(PackedVector2Array([c + Vector2(-4, 0), c + Vector2(0, -10), c + Vector2(4, 0)]), Color("8cc4e8") if on else col)
+		else:
+			t.draw_circle(c, 4, col))
+	var l := _label(lab.trim_suffix("✓").strip_edges(), col, 11, Gothic.body_font(), false)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.set_anchors_preset(Control.PRESET_FULL_RECT)
+	l.offset_top = 28
+	l.clip_text = true
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.add_child(l)
+	return t
+
+
+func J_last(k: String) -> String:   # the last "|" piece of a button's key
+	return k.get_slice("|", k.get_slice_count("|") - 1)
+
+
+# ------------------------------------------------------------------ The Bone Workshop (R62 B)
+func _cons(d: Dictionary, width: float) -> Control:   # a construct: its face, its name, its parts as faces, repair or replace
+	var broken := bool(d.get("broken", false))
+	var box := _card_box(Color("5a4a30") if not broken else Color("5a2a22"), 3)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	box.add_child(h)
+	var fr: Control = main._pic_frame(d.get("ic", {}), 56)
+	fr.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	if broken:
+		fr.modulate = Color(0.6, 0.45, 0.42)
+	h.add_child(fr)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 4)
+	h.add_child(v)
+	var hb := VBoxContainer.new()
+	page.render(hb, d.get("head", []), maxf(200.0, width - 300.0))
+	v.add_child(hb)
+	var row := HFlowContainer.new()
+	row.custom_minimum_size.x = maxf(200.0, width - 300.0)
+	row.add_theme_constant_override("h_separation", 6)
+	row.add_theme_constant_override("v_separation", 4)
+	for p in d.get("parts", []):
+		var pv := VBoxContainer.new()
+		pv.add_theme_constant_override("separation", 0)
+		pv.custom_minimum_size.x = 70
+		if p.has("ic"):
+			var pf: Control = main._pic_frame(p.ic, 34)
+			pf.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			pv.add_child(pf)
+		else:
+			var cg := Control.new()
+			cg.custom_minimum_size = Vector2(34, 34)
+			cg.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			cg.draw.connect(func(): _ws_glyph(cg, "co", Vector2(17, 17), 12.0, Color("c04a3a")))
+			pv.add_child(cg)
+		var sl := _label(str(p.get("slot", "")), Gothic.GOLD.darkened(0.25), 10, Gothic.body_font(), false)
+		sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		pv.add_child(sl)
+		var nl := _label(str(p.get("name", "")), Gothic.BONE.darkened(0.15), 10, Gothic.body_font(), true)
+		nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		nl.custom_minimum_size.x = 70
+		pv.add_child(nl)
+		row.add_child(pv)
+	v.add_child(row)
+	var acts := VBoxContainer.new()
+	acts.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	for b in d.get("acts", []):
+		acts.add_child(_btn({"a": b.a, "k": b.get("k"), "label": b.get("label", ""), "on": b.get("on", true), "tip": b.get("tip", ""), "primary": broken}))
+	h.add_child(acts)
+	return box
+
+
+func _ws_glyph(ci: CanvasItem, s: String, c: Vector2, r: float, col: Color) -> void:   # a construct's slots
+	if s == "fr":   # a ribcage
+		ci.draw_line(c + Vector2(0, -1) * r, c + Vector2(0, 1) * r, col, 2.5)
+		for i in 4:
+			var y := (-0.7 + i * 0.45) * r
+			ci.draw_arc(c + Vector2(0, y + 0.3 * r), r * (0.75 - i * 0.08), PI * 1.1, PI * 1.9, 10, col, 2.0)
+	elif s == "ar":   # a bent arm with a fist
+		ci.draw_polyline(PackedVector2Array([c + Vector2(-0.9, -0.6) * r, c + Vector2(-0.1, 0.4) * r, c + Vector2(0.7, -0.4) * r]), col, 3.0)
+		ci.draw_circle(c + Vector2(0.75, -0.5) * r, r * 0.25, col)
+	elif s == "hd" or s == "h2":   # a skull
+		ci.draw_circle(c + Vector2(0, -0.1) * r, r * 0.7, col)
+		ci.draw_rect(Rect2(c + Vector2(-0.35, 0.4) * r, Vector2(0.7, 0.45) * r), col)
+		ci.draw_circle(c + Vector2(-0.28, -0.1) * r, r * 0.17, Color(0.05, 0.04, 0.03))
+		ci.draw_circle(c + Vector2(0.28, -0.1) * r, r * 0.17, Color(0.05, 0.04, 0.03))
+		if s == "h2":
+			ci.draw_string(Gothic.heading_font(), c + Vector2(0.55, 1.0) * r, "2", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, col)
+	elif s == "co" or s == "c2":   # a stitched heart
+		ci.draw_circle(c + Vector2(-0.35, -0.25) * r, r * 0.42, col)
+		ci.draw_circle(c + Vector2(0.35, -0.25) * r, r * 0.42, col)
+		ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.76, -0.12) * r, c + Vector2(0.76, -0.12) * r, c + Vector2(0, 0.9) * r]), col)
+		ci.draw_line(c + Vector2(-0.2, -0.4) * r, c + Vector2(0.2, 0.3) * r, Color(0.05, 0.04, 0.03), 1.5)
+	elif s == "pl":   # a riveted plate
+		ci.draw_rect(Rect2(c - Vector2(0.8, 0.8) * r, Vector2(1.6, 1.6) * r), col.darkened(0.2))
+		for q in [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(-0.5, 0.5), Vector2(0.5, 0.5)]:
+			ci.draw_circle(c + q * r, r * 0.12, Color(0.05, 0.04, 0.03))
+	elif s == "wg":   # a bone wing
+		for i in 4:
+			ci.draw_line(c + Vector2(-0.8, 0.6) * r, c + Vector2(-0.4 + i * 0.4, -0.9 + i * 0.25) * r, col, 2.0)
+	elif s == "cr":   # a crown
+		ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.9, 0.6) * r, c + Vector2(-0.9, -0.5) * r, c + Vector2(-0.45, 0.0) * r, c + Vector2(0, -0.8) * r, c + Vector2(0.45, 0.0) * r, c + Vector2(0.9, -0.5) * r, c + Vector2(0.9, 0.6) * r]), col)
+	else:
+		ci.draw_circle(c, r * 0.4, col)
