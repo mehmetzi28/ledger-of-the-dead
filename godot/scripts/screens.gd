@@ -440,12 +440,18 @@ func _army(d: Dictionary, width: float) -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
 	var items: Array = d.get("items", [])
+	if str(d.get("mode", "")) == "list":   # R65 B: every minion's full card, an open one edged gold
+		var pool := _pool_take(str(d.get("k", "")))
+		for m in items:
+			v.add_child(_pooled(pool, [m, width, "list"], func(): return _open_card(m, width, m.get("open", false))))
+		return v
 	if str(d.get("mode", "")) == "compact":
+		var pool := _pool_take(str(d.get("k", "")))
 		for m in items:
 			if m.get("open", false):
-				v.add_child(_open_card(m, width))
+				v.add_child(_pooled(pool, [m, width, "open"], func(): return _open_card(m, width)))
 			else:
-				v.add_child(_mrow(m, width))
+				v.add_child(_pooled(pool, [m, width, "row"], func(): return _mrow(m, width)))
 		return v
 	# portraits: a wall of framed faces, any open card under its row, across the whole width
 	var pw := 132.0
@@ -470,8 +476,31 @@ func _army(d: Dictionary, width: float) -> Control:
 	return v
 
 
-func _open_card(m: Dictionary, width: float) -> Control:
-	var card := _card_box(Gothic.GOLD, 2)
+# R65 B: a minion's card or row whose data did not change is moved over from the last drawing instead of built again
+var _cards := {}       # list ("army", "reserve") -> {key: control}, from the last time it was drawn
+var _cur_list := ""
+
+func _pool_take(list: String) -> Dictionary:
+	var pool: Dictionary = _cards.get(list, {})
+	_cards[list] = {}
+	_cur_list = list
+	return pool
+
+func _pooled(pool: Dictionary, what: Array, make: Callable) -> Control:
+	var key := what.hash()
+	var c = pool.get(key)
+	if c != null and is_instance_valid(c) and not c.is_queued_for_deletion():
+		pool.erase(key)
+		if c.get_parent() != null:
+			c.get_parent().remove_child(c)
+	else:
+		c = make.call()
+	_cards[_cur_list][key] = c
+	return c
+
+
+func _open_card(m: Dictionary, width: float, gold := true) -> Control:
+	var card := _card_box(Gothic.GOLD, 2) if gold else _card_box(Gothic.STONE.lightened(0.3), 1)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	card.add_child(row)
