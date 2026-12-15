@@ -647,7 +647,8 @@ off). No rule changes: the buttons press the same actions. See 07-godot.md "Nati
 | Round | What | Done when |
 |---|---|---|
 | R55 | **The Bone Market** (part A): buying (supplies with count badges, the merchant's wares as item cards, grave salts) and selling (trophy cards, every trophy at once, gear cards with sell and confirm, the bulk-sell bar) drawn natively; other market sections (forge, altar, spirit ledger) stay HTML for now | the market's buy and sell views drawn natively in English and Turkish, a CI smoke that sells and buys on them, 785 tests and 160 page trees unchanged |
-| R56+ | The army, the hero's gear and skills, then the rest of the town's homes, the same way | every home drawn natively |
+| R55 B | **The army** (part B): the army and the Reserve as a wall of portraits (framed face, rank, level, role, stage seals, health, trait seals, gear) or compact rows (face, rank, name, role, health, traits and the row's own buttons); an open minion's card with a native header (large portrait, name and title) over its working parts; the charm recipes as cards with trophy meters (the web list's grid squeezed their text into one letter a line in Godot) | portraits, rows, an open card and charms drawn natively in English and Turkish; a CI smoke that opens a card and switches views; 785 tests and 160 page trees unchanged |
+| R56+ | The hero's gear and skills, then the rest of the town's homes, the same way | every home drawn natively |
 
 ## Ride-alongs
 

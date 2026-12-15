@@ -7,7 +7,8 @@ class_name L_Screens
 extends RefCounted
 
 static var native := false   # the client draws native screens
-static var active := ""      # the screen the last page placed ("" for none)
+static var active := []      # the screens the last page placed, by key
+static var _lists := {}      # what each list screen was asked to show (the page's own filtered, sorted list)
 
 # ------------------------------------------------------------------ helpers
 static func S() -> Dictionary:
@@ -65,6 +66,13 @@ static func item(it: Dictionary) -> Dictionary:
 	body += J.s(L_UiPanels.setLine(d)) + "</div></div>"
 	return {"ic": _ic(L_UiPanels.iico(d)), "name": tx(J.g(d, "name")), "tier": tier, "tags": tags, "body": _inner(_tree(body), "i-body"), "uq": J.t(J.g(d, "uq"))}
 
+static func _btns(tree: Array, out: Array = []) -> Array:   # every button in a piece of page, in order
+	for n in tree:
+		if n is Dictionary:
+			if J.s(n.get("t", "")) == "btn": out.append(n)
+			else: _btns(n.get("kids", []), out)
+	return out
+
 static func _inner(tree: Array, cls: String) -> Array:   # the children of the first box of that class (the card's own frame left out)
 	for n in tree:
 		if n is Dictionary:
@@ -77,15 +85,39 @@ static func _inner(tree: Array, cls: String) -> Array:   # the children of the f
 static func market_html() -> String:   # HOME_PANEL's market: the screen's place, or the web page
 	var sec := _mk_sec()
 	if native and (sec == "buy" or sec == "sell"):
-		active = "market"
+		active.append("market")
 		return "<section class=\"win\"><lotdscreen k=\"market\"></lotdscreen></section>"
 	return J.s(L_UiTown.marketHTML())
 
-static func data() -> Variant:   # the data of the screen the page placed, or null
-	if not native or active == "": return null
-	var k := active
-	if k == "market": return market()
-	return null
+static func reset() -> void:   # before a page is built
+	active = []
+	_lists = {}
+
+static func data() -> Variant:   # {key: data} of the screens the page placed, or null
+	if not native or active.is_empty(): return null
+	var o := {}
+	for k in active:
+		if k == "market": o[k] = market()
+		elif k == "army" or k == "reserve": o[k] = army_list(k)
+		elif k == "charms": o[k] = charm_list()
+	return o
+
+static func _place(k: String) -> String:
+	if not active.has(k): active.append(k)
+	return "<lotdscreen k=\"" + k + "\"></lotdscreen>"
+
+# the army (or the Reserve) as a list: armyList's place on the page, in portraits or compact rows
+static func army_place(L_, can, where, mode) -> Variant:
+	if not native or not (J.s(mode) == "grid" or J.s(mode) == "compact"): return null
+	var k := "reserve" if J.s(where) == "res" else "army"
+	_lists[k] = {"L": L_, "can": can, "where": where, "mode": J.s(mode)}
+	return _place(k)
+
+# the charm recipes: charmsHTML's list
+static func charms_place(kinds) -> Variant:
+	if not native: return null
+	_lists["charms"] = {"L": kinds}
+	return _place("charms")
 
 static func _mk_sec() -> String:
 	var want = J.g(L_UiIcons.ui, "mk")
@@ -199,3 +231,91 @@ static func _market_sell(o: Dictionary) -> void:
 		gear.append(card)
 	o["gear"] = gear
 	if gear.is_empty(): o["gear_empty"] = tx("Nothing in your bag. Equipped gear is not for sale; unequip it first.")
+
+# ------------------------------------------------------------------ the army and the Reserve
+static func _open(m) -> bool:   # its card is open (details, renaming or swapping)
+	var u = J.g(m, "uid")
+	return J.eq(J.g(L_UiIcons.ui, "mdet"), u) or J.eq(J.g(L_UiIcons.ui, "rename"), u) or J.eq(J.g(L_UiIcons.ui, "swap"), u)
+
+static func army_list(k: String) -> Dictionary:
+	var a: Dictionary = _lists.get(k, {})
+	var o := {"k": k, "mode": a.get("mode", "grid"), "items": []}
+	for m in J.to_array(a.get("L", [])):
+		o.items.append(_minion(m, a))
+	return o
+
+static func _minion(m, a: Dictionary) -> Dictionary:
+	var hp := maxf(0.0, J.n(J.g(m, "hp")))
+	var mx := maxf(1.0, J.n(J.g(m, "maxHp")))
+	var traits := []
+	for t in J.to_array(J.g(m, "traits") if J.t(J.g(m, "traits")) else []):
+		traits.append({"n": tx(J.g(J.gi(L_GameSkillsMarket.TRAITS, t), "name")), "tip": tx(L_UiPanels.traitTip(m, t)), "c": "cmdr" if J.eq(t, "commander") else ""})
+	var seen := {}
+	for mk in J.to_array(J.g(m, "marks") if J.t(J.g(m, "marks")) else []):
+		if seen.has(J.s(mk)): continue
+		seen[J.s(mk)] = true
+		traits.append({"n": tx(J.g(J.gi(L_GameSkillsMarket.MARK, mk), "name")), "tip": tx(L_GameSkillsMarket.markDesc(m, mk)), "c": "mk"})
+	var gear := []
+	if J.t(J.g(m, "armed")):
+		for sl in L_GameData.GEAR_SLOTS:
+			var it = J.gi(J.g(m, "eq"), sl) if J.t(J.g(m, "eq")) else null
+			var d = J.gi(L_GameData.ITEM, J.g(it, "id")) if J.t(it) else null
+			gear.append(int(J.n(J.g(d, "tier"))) if J.t(d) else 0)
+	var role = J.g(m, "role")
+	var o := {
+		"uid": J.s(J.g(m, "uid")), "nick": J.s(J.g(m, "nick")),
+		"title": tx(L_GameSkillsMarket.theName(L_GameSkillsMarket.mName(m))),
+		"ic": _ic(L_UiIcons.ico(J.g(m, "kind") if J.t(J.g(m, "kind")) else J.g(m, "name"), J.g(m, "rankI"), m)),
+		"rank": J.s(J.gi(L_GameData.RANKS, J.g(m, "rankI"))), "rankI": int(J.n(J.g(m, "rankI"))),
+		"role": J.s(role), "role_l": tx(J.g(J.gi(L_GameData.ROLES, role), "label")),
+		"lvl": int(J.n(J.g(m, "lvl"))), "atk": J.n(J.g(m, "atk")),
+		"st": int(J.n(J.g(m, "stage"))) if J.t(J.g(m, "stage")) else 0, "stmax": int(J.n(L_GameSkillsMarket.STAGE_MAX)),
+		"hp": hp, "maxHp": mx, "elite": J.t(J.g(m, "elite")), "traits": traits, "gear": gear,
+		"open": _open(m),
+	}
+	if o.open:
+		var ct := _tree(J.s(L_UiScreens.minionCard(m, a.get("can"), a.get("where"))))
+		o["card"] = _card_parts(ct)
+	elif a.get("mode", "") == "compact":
+		o["acts"] = _btns(_tree(J.s(L_UiScreens.minionRow(m, a.get("can"), a.get("where")))))
+	return o
+
+# the open card's working parts (its rank line, traits, charm, links, details, bars and buttons), stacked; the screen
+# draws the portrait and the name itself
+static func _card_parts(ct: Array) -> Array:
+	var out := []
+	for top in _inner(ct, "minion"):
+		if not (top is Dictionary): continue
+		if J.s(top.get("t", "")) != "box" or J.s(top.get("cls", "")) != "":
+			out.append(top)
+			continue
+		for k in top.get("kids", []):
+			if k is Dictionary and J.s(k.get("cls", "")) == "u-head":
+				for h in k.get("kids", []):
+					if h is Dictionary and J.s(h.get("cls", "")) == "u-id":
+						var named := false
+						for x in h.get("kids", []):
+							if not named and x is Dictionary and J.s(x.get("t", "")) == "p":
+								named = true   # the name line
+								continue
+							out.append(x)
+			else:
+				out.append(k)
+	return out if not out.is_empty() else ct
+
+# ------------------------------------------------------------------ charm recipes
+static func charm_list() -> Dictionary:
+	var o := {"k": "charms", "items": [], "need": int(J.n(L_GameArmy.CHARM_TROPHIES))}
+	var tro = J.g(S(), "trophies") if J.t(J.g(S(), "trophies")) else {}
+	for n in J.to_array(_lists.get("charms", {}).get("L", [])):
+		var k = J.gi(L_GameKits.KIT_OF, n)
+		var w = L_GameArmy.craftWhy(n)
+		var have = J.gi(tro, L_GameArmy.charmKey(n))
+		# the buttons, exactly as the web row has them (make, and the ones the purse adds)
+		var acts := "<span class=\"mr-acts\"><button class=\"btn small\" data-a=\"craftc\" data-k=\"" + J.s(n) + "\"" + ((" disabled title=\"" + J.s(w) + "\"") if J.t(w) else "") + ">Make &middot; " + J.s(L_GameArmy.charmCost(n)) + " gold</button>" + J.s(L_UiPanels.psCharmBtn(n)) + "</span>"
+		o.items.append({
+			"ic": _ic(L_UiIcons.ico(n)), "name": tx(J.s(J.g(J.gi(L_GameKits.KITS, k), "name")) + " charm"), "kind": tx(n),
+			"have": int(J.n(have)) if J.t(have) else 0, "desc": tx(L_GameKits.echoTxt(k)), "ready": not J.t(w),
+			"acts": _btns(_tree("<div class=\"mrow\">" + acts + "</div>")),
+		})
+	return o
