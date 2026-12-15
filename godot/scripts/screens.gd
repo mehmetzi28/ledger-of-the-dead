@@ -67,6 +67,8 @@ func build(n: Dictionary, width: float) -> Control:
 			return _scar(d, width)
 		"picks":
 			return _picks(d, width)
+		"brews":
+			return _brews(d, width)
 	return null
 
 
@@ -2365,3 +2367,80 @@ func _picks(d: Dictionary, width: float) -> Control:   # choice buttons as pictu
 		v.add_child(lab)
 		f.add_child(b)
 	return f
+
+
+
+# ------------------------------------------------------------------ Brewing (R60 C)
+const BREW_COL := {"oil": Color("c9a24a"), "inc": Color("b48ad0"), "charm": Color("dccfb4"), "banner": Color("b2342a"), "draught": Color("8fd08a")}
+
+func _brews(d: Dictionary, width: float) -> Control:   # a kind's recipes: a vessel, the stock as pips, the effect, the need, the button
+	var cols := 2 if width >= 640 else 1
+	var g := GridContainer.new()
+	g.columns = cols
+	g.add_theme_constant_override("h_separation", 8)
+	g.add_theme_constant_override("v_separation", 8)
+	var w := (width - 8 * (cols - 1)) / cols
+	var kind := str(d.get("kind", ""))
+	var col: Color = BREW_COL.get(kind, Gothic.BONE)
+	for r in d.get("recs", []):
+		var have := int(r.get("n", 0))
+		var box := _card_box(col.darkened(0.5) if have > 0 else Color("2a2520"), 3)
+		box.custom_minimum_size.x = w
+		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 10)
+		box.add_child(h)
+		var ic := Control.new()
+		ic.custom_minimum_size = Vector2(40, 48)
+		ic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ic.draw.connect(func(): _vessel(ic, kind, Vector2(20, 24), 16.0, col))
+		h.add_child(ic)
+		var v := VBoxContainer.new()
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		v.add_theme_constant_override("separation", 2)
+		h.add_child(v)
+		var top := HBoxContainer.new()
+		top.add_theme_constant_override("separation", 8)
+		var nm := _label(str(r.get("name", "")), Gothic.BONE, 16, Gothic.heading_font(), false)
+		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		top.add_child(nm)
+		top.add_child(_pips(have, int(r.get("cap", 0)), col, 12.0))
+		v.add_child(top)
+		v.add_child(_label(str(r.get("desc", "")), Gothic.BONE.darkened(0.2), 13, Gothic.body_font(), true))
+		v.add_child(_label(str(r.get("needs", "")), Gothic.DIM, 12, Gothic.body_font(), true))
+		var acts: Array = r.get("acts", [])
+		if not acts.is_empty():
+			var a := HFlowContainer.new()
+			a.alignment = FlowContainer.ALIGNMENT_END
+			for b in acts:
+				a.add_child(_btn({"a": b.a, "k": b.get("k"), "label": b.get("label", ""), "on": b.get("on", true), "tip": b.get("tip", ""), "primary": true}))
+			v.add_child(a)
+		g.add_child(box)
+	return g
+
+
+func _vessel(ci: CanvasItem, kind: String, c: Vector2, r: float, col: Color) -> void:   # what a kind of brew comes in
+	if kind == "oil":   # a phial with a drop
+		ci.draw_rect(Rect2(c + Vector2(-0.18, -1.1) * r, Vector2(0.36, 0.5) * r), Gothic.DIM)
+		ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.35, -0.6) * r, c + Vector2(0.35, -0.6) * r, c + Vector2(0.6, 0.9) * r, c + Vector2(-0.6, 0.9) * r]), col.darkened(0.2))
+		ci.draw_circle(c + Vector2(0, 0.35) * r, r * 0.15, col.lightened(0.3))
+	elif kind == "inc":   # a censer and its smoke
+		ci.draw_arc(c + Vector2(0, 0.3) * r, r * 0.6, 0, PI, 16, col, 3.0)
+		ci.draw_line(c + Vector2(-0.6, 0.3) * r, c + Vector2(0.6, 0.3) * r, col, 2.0)
+		for i in 3:
+			ci.draw_arc(c + Vector2(-0.3 + i * 0.3, -0.3) * r, r * 0.2, PI * 0.5, PI * 1.5, 8, Gothic.DIM, 1.5)
+	elif kind == "charm":   # a bone on a cord
+		ci.draw_line(c + Vector2(0, -1) * r, c + Vector2(0, -0.4) * r, Gothic.DIM, 1.5)
+		ci.draw_line(c + Vector2(0, -0.4) * r, c + Vector2(0, 0.7) * r, col, 4.0)
+		ci.draw_circle(c + Vector2(-0.15, -0.4) * r, r * 0.17, col)
+		ci.draw_circle(c + Vector2(0.15, -0.4) * r, r * 0.17, col)
+		ci.draw_circle(c + Vector2(-0.15, 0.75) * r, r * 0.17, col)
+		ci.draw_circle(c + Vector2(0.15, 0.75) * r, r * 0.17, col)
+	elif kind == "banner":   # a war banner
+		ci.draw_line(c + Vector2(-0.6, -1.1) * r, c + Vector2(-0.6, 1.1) * r, Gothic.DIM, 2.0)
+		ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.6, -1) * r, c + Vector2(0.7, -1) * r, c + Vector2(0.7, 0.3) * r, c + Vector2(0.05, 0) * r, c + Vector2(-0.6, 0.3) * r]), col)
+	else:   # a round bottle
+		ci.draw_rect(Rect2(c + Vector2(-0.2, -1.05) * r, Vector2(0.4, 0.55) * r), Gothic.DIM)
+		ci.draw_circle(c + Vector2(0, 0.25) * r, r * 0.7, Color("201a15"))
+		ci.draw_circle(c + Vector2(0, 0.33) * r, r * 0.56, col)
