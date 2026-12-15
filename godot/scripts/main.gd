@@ -43,6 +43,7 @@ var _hp: ProgressBar
 var _mp: ProgressBar
 var _acts_panel: PanelContainer
 var _acts: HFlowContainer
+var _hot: Array = []   # the bar's buttons in number-key order (1 to 9)
 var _log_panel: PanelContainer
 var _log: RichTextLabel
 var _sheet: PanelContainer
@@ -566,7 +567,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	if state.get("mode") != "battle":
 		return
 	var n: int = e.keycode - KEY_1
-	var btns := _acts.get_children()
+	var btns := _hot
 	if n >= 0 and n < 9 and n < btns.size():
 		var b: Button = btns[n]
 		if not b.disabled:
@@ -591,7 +592,7 @@ func _set_battle_ui(on: bool) -> void:
 
 
 func _set_acts_enabled(on: bool) -> void:
-	for b in _acts.get_children():
+	for b in _all_acts():
 		if b is Button:
 			b.disabled = (not on) or bool(b.get_meta("rule_off", false))
 
@@ -630,9 +631,27 @@ func _draw_hud() -> void:
 			_draw_screen()
 
 
+func _all_acts() -> Array:   # every button of the bar, the tiles inside their groups too
+	var out := []
+	var todo: Array = _acts.get_children()
+	while not todo.is_empty():
+		var n: Node = todo.pop_front()
+		if n is Button:
+			out.append(n)
+		elif n is Container:
+			todo.append_array(n.get_children())
+	return out
+
+
 func _draw_actions() -> void:
 	for c in _acts.get_children():
+		_acts.remove_child(c)
 		c.queue_free()
+	_hot = []
+	if state.get("cmdbar") is Dictionary:   # R58 B: the bar as tiles in groups
+		_hot = _page.screens.cmdbar(_acts, state.cmdbar)
+		_fit_actions.call_deferred()
+		return
 	var i := 0
 	for b in state.get("buttons", []):
 		if b.a in UI_ONLY:
@@ -646,6 +665,8 @@ func _draw_actions() -> void:
 		if b.a == "flee":
 			btn.add_theme_color_override("font_color", BAD)
 		_acts.add_child(btn)
+		if i <= 9:
+			_hot.append(btn)
 	_fit_actions.call_deferred()
 
 
@@ -811,6 +832,15 @@ func _auto() -> void:
 	if n_paint != arena.figures.size() or n_paint != 1 + state.army.size() + state.foes.size():
 		fail.call("switching to the paintings and back lost fighters")
 		return
+	if state.get("cmdbar") is Dictionary:   # R58 B: the bar is drawn as tiles, every button has one, keys 1 to 9 work
+		var shown := _all_acts().size()
+		var want := 0
+		for b in state.get("buttons", []):
+			if not (b.a in UI_ONLY):
+				want += 1
+		if shown != want or _hot.size() != mini(9, want) or str(_hot[0].tooltip_text).is_empty():
+			fail.call("the command bar shows %d tiles (%d keyed), the rules have %d buttons" % [shown, _hot.size(), want])
+			return
 	print("fight: %s, %d foes, music %s" % [state.run.gate, state.foes.size(), Sound.current_scene()])
 	if Sound.current_scene() != str(state.music.scene) or Sound.current_scene().begins_with("town"):
 		fail.call("the fight plays the %s music, the page plays %s" % [Sound.current_scene(), state.music.scene])

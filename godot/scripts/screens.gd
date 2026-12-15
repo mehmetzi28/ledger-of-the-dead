@@ -1595,3 +1595,227 @@ func _doors(d: Dictionary, width: float) -> Control:   # the next room's doors: 
 				fl.add_child(fc)
 		g.add_child(card)
 	return g
+
+
+# ------------------------------------------------------------------ the fight's command bar (R58 B)
+const CB_TILE := Vector2(70, 72)
+const CB_COL := {"strike": Color("dccfb4"), "siphon": Color("b2342a"), "ward": Color("c9b98f"), "guard": Color("a8a090"),
+	"ult": Color("c9a24a"), "flee": Color("d0604a"), "sgn": Color("b48ad0"), "spear": Color("e6dcc4"), "mend": Color("9fc47a"),
+	"blast": Color("d07a3a"), "curse": Color("8a5ab0"), "chill": Color("a8d0e6"), "frenzy": Color("d0443a"), "reap": Color("9a9a8a"),
+	"lance": Color("bfe0f0"), "cmd_vanguard": Color("a8a090"), "cmd_striker": Color("d0604a"), "cmd_mender": Color("9fc47a"),
+	"cmd_reaper": Color("9a9a8a"), "pot_hp": Color("c8382e"), "pot_mp": Color("4a78b0"), "pot_iron": Color("9aa0a8"), "pot_blood": Color("7a1a20")}
+
+## Draws the bar's groups into box (the action bar's flow) and gives back the tiles' buttons in number-key order.
+func cmdbar(box: Container, d: Dictionary) -> Array:
+	var ids := []
+	for g in d.get("groups", []):
+		for t in g.tiles:
+			if t.has("ic") and t.ic is Dictionary and str(t.ic.get("k", "")) != "":
+				ids.append(str(t.ic.k))
+	main._fetch_ids(ids)
+	var keyed := {}
+	var all := []
+	for g in d.get("groups", []):
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 2)
+		var cap := _label(str(g.t).to_upper(), Gothic.DIM, 11, Gothic.heading_font(), false)
+		col.add_child(cap)
+		var row := HFlowContainer.new()
+		row.add_theme_constant_override("h_separation", 4)
+		row.add_theme_constant_override("v_separation", 4)
+		col.add_child(row)
+		col.custom_minimum_size.x = g.tiles.size() * (CB_TILE.x + 4)
+		for t in g.tiles:
+			var b := _cb_tile(t)
+			row.add_child(b)
+			all.append(b)
+			if int(t.get("n", 0)) > 0:
+				keyed[int(t.n)] = b
+		box.add_child(col)
+		if g != d.groups[-1]:
+			var sep := VSeparator.new()
+			sep.add_theme_constant_override("separation", 10)
+			box.add_child(sep)
+	var out := []
+	for i in range(1, 10):
+		if keyed.has(i):
+			out.append(keyed[i])
+	return out
+
+
+func _cb_tile(t: Dictionary) -> Button:
+	var on := bool(t.get("on", true))
+	var b := Button.new()
+	b.custom_minimum_size = CB_TILE
+	b.focus_mode = Control.FOCUS_NONE
+	b.set_meta("rule_off", not on)
+	b.disabled = not on
+	var tip := str(t.name)
+	if t.has("nick"):
+		tip = str(t.nick) + ": " + tip
+	if str(t.get("sub", "")) != "":
+		tip += " (" + str(t.sub) + ")"
+	if str(t.get("tip", "")) != "":
+		tip += "\n" + str(t.tip)
+	b.tooltip_text = tip
+	var edge := Gothic.GOLD if t.get("ans", false) else Color("3a342c")
+	for st in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.07, 0.055, 0.045, 0.95) if st != "hover" else Color(0.13, 0.1, 0.08, 0.95)
+		if st == "pressed":
+			sb.bg_color = Color(0.2, 0.15, 0.1, 0.95)
+		sb.border_color = edge if st != "hover" else edge.lightened(0.35)
+		sb.set_border_width_all(2 if not t.get("ans", false) else 3)
+		sb.set_corner_radius_all(4)
+		b.add_theme_stylebox_override(st, sb)
+	var g := str(t.get("g", "dot"))
+	var col: Color = CB_COL.get(g, Gothic.BONE)
+	# an elder's face fills the top of its tile
+	if t.has("ic") and t.ic is Dictionary and not t.ic.is_empty():
+		var fr: Control = main._pic_frame(t.ic, 30)
+		fr.position = Vector2(CB_TILE.x * 0.5 - 17, 4)
+		fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(fr)
+	var name_l := _label((str(t.nick) + "\n" + str(t.name)) if t.has("nick") else str(t.name), Gothic.BONE if on else Gothic.DIM, 11, Gothic.body_font(), true)
+	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	name_l.position = Vector2(2, 44)
+	name_l.size = Vector2(CB_TILE.x - 4, 27)
+	name_l.clip_text = true
+	name_l.max_lines_visible = 2
+	name_l.add_theme_constant_override("line_spacing", -4)
+	name_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(name_l)
+	var ink := Control.new()
+	ink.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ink.set_anchors_preset(Control.PRESET_FULL_RECT)
+	b.add_child(ink)
+	var f: Font = Gothic.strong_font()
+	ink.draw.connect(func():
+		var c := Vector2(CB_TILE.x * 0.5, 24)
+		if not t.has("ic"):
+			_cb_glyph(ink, g, c, 15.0, col if on else col.darkened(0.55))
+		if int(t.get("n", 0)) > 0:   # its number key
+			ink.draw_string(f, Vector2(5, 15), str(int(t.n)), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Gothic.DIM)
+		if int(t.get("cost", 0)) > 0:   # its mana: a blue gem with the price
+			var gp := Vector2(CB_TILE.x - 13, 12)
+			ink.draw_colored_polygon(PackedVector2Array([gp + Vector2(0, -9), gp + Vector2(9, 0), gp + Vector2(0, 9), gp + Vector2(-9, 0)]), Color("2c4a6e"))
+			ink.draw_polyline(PackedVector2Array([gp + Vector2(0, -9), gp + Vector2(9, 0), gp + Vector2(0, 9), gp + Vector2(-9, 0), gp + Vector2(0, -9)]), Color("6a94c4"), 1.0)
+			ink.draw_string(f, gp + Vector2(-14, 4), str(int(t.cost)), HORIZONTAL_ALIGNMENT_CENTER, 28, 11, Color("e6eef8"))
+		elif int(t.get("gain", 0)) > 0:
+			ink.draw_string(f, Vector2(CB_TILE.x - 30, 15), "+" + str(int(t.gain)), HORIZONTAL_ALIGNMENT_RIGHT, 26, 12, Color("7aa6d8"))
+		if t.has("count"):   # a flask's count
+			ink.draw_string(f, Vector2(CB_TILE.x - 30, 41), "×" + str(int(t.count)), HORIZONTAL_ALIGNMENT_RIGHT, 26, 12, Gothic.BONE)
+		if t.has("left") and int(t.left) >= 0 and t.has("ic"):   # an elder's health under its face
+			ink.draw_rect(Rect2(CB_TILE.x * 0.5 - 17, 40, 34, 3), Color("201a15"))
+			ink.draw_rect(Rect2(CB_TILE.x * 0.5 - 17, 40, 34 * float(t.get("hp", 1.0)), 3), Color("8fd08a") if float(t.get("hp", 1.0)) > 0.3 else Gothic.BLOOD)
+		if t.has("of") and int(t.of) > 0:   # the ultimate's souls, as pips over the top
+			var k := int(t.of)
+			var w := minf(8.0, (CB_TILE.x - 16) / k)
+			for i in k:
+				var p := Vector2(CB_TILE.x * 0.5 - w * k * 0.5 + w * (i + 0.5), 42)
+				ink.draw_circle(p, w * 0.32, Gothic.GOLD if i < int(t.get("souls", 0)) else Color("3a342c"))
+		if int(t.get("cd", 0)) > 0:   # a cooldown darkens the glyph and counts down over it
+			ink.draw_rect(Rect2(3, 3, CB_TILE.x - 6, 40), Color(0, 0, 0, 0.55))
+			ink.draw_string(Gothic.heading_font(), Vector2(0, 32), str(int(t.cd)), HORIZONTAL_ALIGNMENT_CENTER, CB_TILE.x, 24, Gothic.BONE)
+		if t.get("ans", false):   # it answers the charging foe
+			ink.draw_string(f, Vector2(5, 38), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Gothic.GOLD))
+	return b
+
+
+## A tile's sign, drawn: c its centre, r its size.
+func _cb_glyph(ci: CanvasItem, g: String, c: Vector2, r: float, col: Color) -> void:
+	var w := 2.5
+	var P := func(pts: Array) -> PackedVector2Array:
+		var o := PackedVector2Array()
+		for p in pts:
+			o.append(c + p * r)
+		return o
+	if g == "strike":   # a blade
+		ci.draw_line(c + Vector2(-0.8, 0.8) * r, c + Vector2(0.8, -0.8) * r, col, w + 1)
+		ci.draw_line(c + Vector2(-0.75, 0.25) * r, c + Vector2(-0.25, 0.75) * r, col, w)
+		ci.draw_line(c + Vector2(-0.8, 0.8) * r, c + Vector2(-1.0, 1.0) * r, col.darkened(0.3), w + 2)
+	elif g == "siphon":   # a soul drawn in: a spiral
+		var pts := PackedVector2Array()
+		for i in 40:
+			var a := i * 0.42
+			pts.append(c + Vector2(cos(a), sin(a)) * r * (0.08 + i / 40.0 * 0.92))
+		ci.draw_polyline(pts, col, w)
+	elif g == "ward" or g == "guard" or g == "cmd_vanguard" or g == "cmd_mender":   # a shield
+		var sh: PackedVector2Array = P.call([Vector2(0, -1), Vector2(0.85, -0.7), Vector2(0.75, 0.25), Vector2(0, 1), Vector2(-0.75, 0.25), Vector2(-0.85, -0.7), Vector2(0, -1)])
+		ci.draw_colored_polygon(sh, col.darkened(0.6))
+		ci.draw_polyline(sh, col, w)
+		if g == "guard":
+			ci.draw_line(c + Vector2(0, -0.6) * r, c + Vector2(0, 0.6) * r, col, w)
+		elif g == "cmd_mender":
+			ci.draw_line(c + Vector2(0, -0.45) * r, c + Vector2(0, 0.45) * r, col, w)
+			ci.draw_line(c + Vector2(-0.4, 0) * r, c + Vector2(0.4, 0) * r, col, w)
+		elif g == "cmd_vanguard":
+			ci.draw_line(c + Vector2(-0.5, -0.3) * r, c + Vector2(0.5, -0.3) * r, col, w)
+	elif g == "ult":   # a burst of souls
+		for i in 12:
+			var a := i * TAU / 12
+			ci.draw_line(c + Vector2(cos(a), sin(a)) * r * 0.35, c + Vector2(cos(a), sin(a)) * r * (1.0 if i % 2 == 0 else 0.7), col, 2.0)
+		ci.draw_circle(c, r * 0.3, col)
+	elif g == "flee":   # a doorway and the way out
+		ci.draw_polyline(P.call([Vector2(0.2, 1), Vector2(0.2, -0.6), Vector2(0.55, -1), Vector2(0.9, -0.6), Vector2(0.9, 1)]), col.darkened(0.3), w)
+		ci.draw_line(c + Vector2(0.4, 0.1) * r, c + Vector2(-0.9, 0.1) * r, col, w)
+		ci.draw_polyline(P.call([Vector2(-0.5, -0.3), Vector2(-0.9, 0.1), Vector2(-0.5, 0.5)]), col, w)
+	elif g == "sgn":   # a sigil: a ring and its rune
+		ci.draw_arc(c, r, 0, TAU, 40, col, w)
+		ci.draw_polyline(P.call([Vector2(0, -0.7), Vector2(0.6, 0.45), Vector2(-0.6, 0.45), Vector2(0, -0.7)]), col, w)
+		ci.draw_circle(c, r * 0.15, col)
+	elif g == "spear" or g == "lance":   # a thrown lance of bone, of ice
+		ci.draw_line(c + Vector2(-0.9, 0.9) * r, c + Vector2(0.55, -0.55) * r, col, w + (0.0 if g == "spear" else 1.0))
+		ci.draw_colored_polygon(P.call([Vector2(1, -1), Vector2(0.3, -0.6), Vector2(0.6, -0.3)]), col)
+		if g == "lance":
+			ci.draw_line(c + Vector2(-0.2, -0.6) * r, c + Vector2(0.2, 0.0) * r, col.darkened(0.2), 1.5)
+			ci.draw_line(c + Vector2(-0.6, -0.2) * r, c + Vector2(0.0, 0.2) * r, col.darkened(0.2), 1.5)
+	elif g == "mend":   # a mending cross
+		ci.draw_rect(Rect2(c + Vector2(-0.22, -0.85) * r, Vector2(0.44, 1.7) * r), col)
+		ci.draw_rect(Rect2(c + Vector2(-0.85, -0.22) * r, Vector2(1.7, 0.44) * r), col)
+	elif g == "blast":   # a body bursting
+		var pts := PackedVector2Array()
+		for i in 16:
+			var a := i * TAU / 16
+			pts.append(c + Vector2(cos(a), sin(a)) * r * (1.0 if i % 2 == 0 else 0.45))
+		ci.draw_colored_polygon(pts, col.darkened(0.2))
+		ci.draw_circle(c, r * 0.25, Gothic.BONE)
+	elif g == "curse":   # an evil eye
+		ci.draw_polyline(P.call([Vector2(-1, 0), Vector2(-0.5, -0.5), Vector2(0, -0.6), Vector2(0.5, -0.5), Vector2(1, 0), Vector2(0.5, 0.5), Vector2(0, 0.6), Vector2(-0.5, 0.5), Vector2(-1, 0)]), col, w)
+		ci.draw_circle(c, r * 0.3, col)
+		ci.draw_circle(c, r * 0.12, Color.BLACK)
+	elif g == "chill":   # a snowflake
+		for i in 3:
+			var a := i * PI / 3
+			var d := Vector2(cos(a), sin(a)) * r
+			ci.draw_line(c - d, c + d, col, w)
+			for s in [-1.0, 1.0]:
+				var e: Vector2 = c + d * 0.6 * s
+				ci.draw_line(e, e + d.rotated(0.8) * 0.3 * s, col, 1.5)
+				ci.draw_line(e, e + d.rotated(-0.8) * 0.3 * s, col, 1.5)
+	elif g == "frenzy":   # a flame
+		ci.draw_colored_polygon(P.call([Vector2(0, -1), Vector2(0.45, -0.2), Vector2(0.6, 0.4), Vector2(0.3, 0.95), Vector2(-0.3, 0.95), Vector2(-0.6, 0.4), Vector2(-0.35, -0.1), Vector2(-0.1, 0.1)]), col)
+		ci.draw_colored_polygon(P.call([Vector2(0, -0.2), Vector2(0.25, 0.4), Vector2(0.15, 0.85), Vector2(-0.15, 0.85), Vector2(-0.25, 0.45)]), Gothic.GOLD)
+	elif g == "reap" or g == "cmd_reaper":   # a scythe
+		ci.draw_line(c + Vector2(-0.3, 1) * r, c + Vector2(0.25, -0.9) * r, col.darkened(0.3), w)
+		var pts := PackedVector2Array()
+		for i in 14:
+			var a := PI * 1.05 + i * 0.09
+			pts.append(c + Vector2(0.25 - 0.85, -0.9) * r + Vector2(cos(a + PI), sin(a + PI)) * r * 0.85)
+		ci.draw_polyline(pts, col, w + 0.5)
+	elif g == "cmd_striker":   # a mark on the foe
+		ci.draw_arc(c, r * 0.75, 0, TAU, 32, col, w)
+		ci.draw_circle(c, r * 0.18, col)
+		for d in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+			ci.draw_line(c + d * r * 0.45, c + d * r, col, w)
+	elif g.begins_with("rally"):   # a war horn's banner
+		ci.draw_line(c + Vector2(-0.6, 1) * r, c + Vector2(-0.6, -1) * r, Gothic.DIM, w)
+		ci.draw_colored_polygon(P.call([Vector2(-0.6, -1), Vector2(0.9, -0.65), Vector2(-0.6, -0.2)]), Gothic.BLOOD if g.ends_with("dmg") else Gothic.GOLD)
+	elif g.begins_with("pot_"):   # a flask, filled
+		ci.draw_rect(Rect2(c + Vector2(-0.2, -1) * r, Vector2(0.4, 0.55) * r), Gothic.DIM)
+		ci.draw_circle(c + Vector2(0, 0.3) * r, r * 0.62, Color("201a15"))
+		ci.draw_circle(c + Vector2(0, 0.38) * r, r * 0.5, col)
+		ci.draw_arc(c + Vector2(0, 0.3) * r, r * 0.62, 0, TAU, 32, Gothic.BONE.darkened(0.3), 1.5)
+	else:
+		ci.draw_circle(c, r * 0.5, col)
