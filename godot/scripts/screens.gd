@@ -45,6 +45,10 @@ func build(n: Dictionary, width: float) -> Control:
 			return _places(d, width)
 		"vcard":
 			return _vcard(d, width)
+		"bes":
+			return _bes(d, width)
+		"besg":
+			return _besg(d, width)
 	return null
 
 
@@ -1162,4 +1166,155 @@ func _vcard(d: Dictionary, width: float) -> Control:   # a place's card: its sig
 	bb.add_theme_constant_override("separation", 4)
 	v.add_child(bb)
 	page.render(bb, d.get("body", []), width - 24.0)
+	return card
+
+
+# ------------------------------------------------------------------ the Ledger (R57 part A)
+func _bes(d: Dictionary, width: float) -> Control:   # a Bestiary row: face, name, role, kills on the mastery track
+	var boss: bool = d.get("boss", false)
+	var open: bool = d.get("open", false)
+	var card := _card_box(Gothic.GOLD if open else (Gothic.CRIMSON.lightened(0.2) if boss else Gothic.STONE.lightened(0.3)), 3 if (open or boss) else 1)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.mouse_filter = Control.MOUSE_FILTER_STOP
+	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	card.tooltip_text = str(d.get("gives", ""))
+	var id := str(d.id)
+	card.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			main._press("bes", id))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(row)
+	var ic: Dictionary = d.get("ic", {})
+	if not ic.is_empty():
+		var fr: Control = main._pic_frame(ic, 52)
+		fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		fr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(fr)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 3)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(v)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 8)
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(head)
+	var nl := _label(str(d.get("name", "")), Gothic.GOLD if boss else Gothic.BONE, 17, Gothic.heading_font(), false)
+	nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head.add_child(nl)
+	var rl := _label(str(d.get("role", "")), Gothic.DIM, 13, null, false)
+	rl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head.add_child(rl)
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head.add_child(sp)
+	var kl := _label("%s %s" % [num(d.get("kills", 0)), str(d.get("l_kills", "kills"))], Gothic.BONE, 14, Gothic.heading_font(), false)
+	kl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	kl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head.add_child(kl)
+	# the mastery track: each rung a notch, the kills filled up to the last rung's mark
+	var rungs: Array = d.get("rungs", [])
+	var kills := float(d.get("kills", 0))
+	var top := 1.0
+	for r in rungs:
+		top = maxf(top, float(r.at))
+	var tr := Control.new()
+	tr.custom_minimum_size.y = 26
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tr.draw.connect(func():
+		var w := tr.size.x
+		var bh := 8.0
+		var font := tr.get_theme_default_font()
+		tr.draw_rect(Rect2(0, 2, w, bh), Color("0c0a08"))
+		var f := clampf(kills / top, 0.0, 1.0)
+		if f > 0.0:
+			tr.draw_rect(Rect2(1, 3, (w - 2) * f, bh - 2), Gothic.GOLD.darkened(0.25) if f < 1.0 else Gothic.GOLD)
+		tr.draw_rect(Rect2(0, 2, w, bh), Color("3a3028"), false, 1.0)
+		var last_x := -100.0
+		for r in rungs:
+			var x := w * float(r.at) / top
+			var got := kills >= float(r.at)
+			var c := Vector2(clampf(x, 5, w - 5), 2 + bh * 0.5)
+			var pts := PackedVector2Array([c + Vector2(0, -6), c + Vector2(5, 0), c + Vector2(0, 6), c + Vector2(-5, 0)])
+			tr.draw_colored_polygon(pts, Gothic.GOLD if got else Color("2a241e"))
+			pts.append(pts[0])
+			tr.draw_polyline(pts, Color("8c6f3d"), 1.0)
+			if x - last_x > 60.0:
+				var t := str(r.name)
+				var tw := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+				tr.draw_string(font, Vector2(clampf(x - tw * 0.5, 0, w - tw), 25), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Gothic.BONE if got else Gothic.DIM.darkened(0.15))
+				last_x = x)
+	v.add_child(tr)
+	var line := "%s · %s" % [str(d.get("rung", "")), str(d.get("rolls", ""))]
+	if str(d.get("next", "")) != "":
+		line += " · %s/%s %s %s" % [num(kills), num(d.get("next_at", 0)), str(d.get("l_to", "to")), str(d.next)]
+	var ll := _label(line, Gothic.DIM, 13)
+	ll.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(ll)
+	return card
+
+
+func _besg(d: Dictionary, width: float) -> Control:   # a gate's heading in the Bestiary: rank, name, met and studied, tier mix
+	var rc := _rank_col(int(d.get("i", 0)))
+	var open: bool = d.get("open", false)
+	var card := _card_box(rc, 4)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	card.add_child(v)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	v.add_child(row)
+	var rk := _label(str(d.get("rank", "")), rc, 30, Gothic.heading_font(), false)
+	rk.custom_minimum_size.x = 36
+	rk.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(rk)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 2)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(col)
+	col.add_child(_label(str(d.get("name", "")), Gothic.BONE, 20, Gothic.heading_font(), false))
+	var tot := maxi(1, int(d.get("total", 1)))
+	var counts := HBoxContainer.new()
+	counts.add_theme_constant_override("separation", 14)
+	col.add_child(counts)
+	for pair in [[str(d.get("l_met", "Met")), int(d.get("met", 0)), Gothic.BONE.darkened(0.2)], [str(d.get("l_studied", "Studied")), int(d.get("studied", 0)), Gothic.GOLD]]:
+		var cb := HBoxContainer.new()
+		cb.add_theme_constant_override("separation", 6)
+		var l := _label("%s %d/%d" % [pair[0], pair[1], tot], Gothic.DIM, 13, null, false)
+		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		cb.add_child(l)
+		var b := _bar(float(pair[1]) / tot, pair[2], 6)
+		b.custom_minimum_size.x = 70
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		cb.add_child(b)
+		counts.add_child(cb)
+	var btn := _btn({"a": "besg", "k": str(int(d.get("i", 0))), "label": str(d.get("l_fold" if open else "l_open", "")), "primary": not open})
+	row.add_child(btn)
+	if open:
+		var mix: Array = d.get("mix", [])
+		if mix.is_empty():
+			v.add_child(_label(str(d.get("unknown", "")), Gothic.DIM, 13))
+		else:
+			var bar := Control.new()
+			bar.custom_minimum_size.y = 30
+			bar.tooltip_text = " · ".join(mix.map(func(m): return "%s %d%%" % [str(m.name), int(m.w)]))
+			bar.draw.connect(func():
+				var w := bar.size.x
+				var font := bar.get_theme_default_font()
+				var x := 0.0
+				for m in mix:
+					var mw: float = w * float(m.w) / 100.0
+					var tc: Color = main.TIER_COL[clampi(int(m.t), 0, main.TIER_COL.size() - 1)]
+					bar.draw_rect(Rect2(x, 0, mw - 1, 10), tc.darkened(0.25))
+					if mw > 70:
+						bar.draw_string(font, Vector2(x + 2, 26), "%s %d%%" % [str(m.name), int(m.w)], HORIZONTAL_ALIGNMENT_LEFT, mw - 4, 12, tc)
+					x += mw)
+			v.add_child(bar)
 	return card

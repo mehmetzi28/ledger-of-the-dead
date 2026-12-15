@@ -124,6 +124,7 @@ static func data() -> Variant:   # {key: data} of the screens the page placed, o
 		elif k == "bstrip": o[k] = _lists.get(k)
 		elif k == "places": o[k] = _lists.get(k)
 		elif k.begins_with("vcard:"): o[k] = vcard(k.substr(6))
+		elif k.begins_with("bes:") or k.begins_with("besg:"): o[k] = _lists.get(k)
 	return o
 
 static func _place(k: String) -> String:
@@ -586,3 +587,50 @@ static func vcard(id: String) -> Dictionary:
 	o["name"] = tx(L_GameMap.nodeName(id))
 	o["body"] = body
 	return o
+
+# ------------------------------------------------------------------ the Ledger (R57 part A)
+# a known creature's row in the Bestiary: its face, name and role, its kills on a drawn mastery track
+static func bes_place(e, di, open, tower := false) -> Variant:
+	if not native: return null
+	var name := J.s(J.g(e, "name"))
+	var boss := J.t(J.g(e, "boss"))
+	var role = J.g(e, "role")
+	if tower and boss: role = "reaper"
+	var kills := J.n(J.bor(J.gi(J.g(S(), "kills"), name), 0.0)) if J.t(J.g(S(), "kills")) else 0.0
+	var rungs := []
+	for x in J.iter(L_GameData.masteryRungs(name)):
+		rungs.append({"at": J.n(J.g(x, "at")), "name": tx(J.g(J.g(x, "t"), "name"))})
+	var t = L_GameData.masteryOf(name)
+	var nx = L_GameData.masteryNext(name)
+	var key := "bes:" + str(active.size())
+	_lists[key] = {"k": "bes", "name": tx(name), "id": name, "boss": boss, "secret": J.t(J.g(e, "secret")), "open": J.t(open),
+		"ic": _ic(L_UiIcons.ico(name, di, {"boss": boss, "role": role} if not J.t(J.g(e, "secret")) else {"boss": true, "secret": true, "role": role})),
+		"role": tx(J.g(J.gi(L_GameData.ROLES, role), "label")), "kills": kills, "rungs": rungs,
+		"rung": tx(J.g(t, "name")) if J.t(t) else tx("None yet"), "gives": tx(L_GameData.masteryGives(t)),
+		"next": tx(J.g(J.g(nx, "t"), "name")) if J.t(nx) else "", "next_at": J.n(J.g(nx, "at")) if J.t(nx) else 0.0,
+		"know": J.n(L_GameData.KNOW_AT), "rolls": tx("2 rolls (100% and 60%)" if boss else "28% per kill"),
+		"l_kills": tx("kills"), "l_to": tx("to")}
+	return _place(key)
+
+# a gate's heading in the Bestiary: its rank, name, how many of its creatures are met and studied; folded or open
+static func besg_place(di, D_, list, kn, open: bool) -> Variant:
+	if not native: return null
+	var met := 0
+	var stud := 0
+	var tot := 0
+	for e in J.iter(list):
+		tot += 1
+		var k = J.fcall(kn, [J.g(e, "name")])
+		if J.gt(k, 0.0): met += 1
+		if J.ge(k, L_GameData.KNOW_AT): stud += 1
+	var mix := []
+	if stud > 0:
+		var tw = J.gi(L_GameData.TIER_W, di)
+		for t in range(J.length_(tw)):
+			var w = J.gi(tw, float(t))
+			if J.t(w): mix.append({"t": t, "name": tx(J.gi(L_GameData.TIERS, float(t))), "w": J.n(w)})
+	var key := "besg:" + str(active.size())
+	_lists[key] = {"k": "besg", "i": int(J.n(di)), "rank": J.s(J.gi(L_GameData.RANKS, di)), "name": tx(J.g(D_, "name")), "open": open,
+		"met": met, "studied": stud, "total": tot, "mix": mix, "unknown": tx("Tier mix unknown. Study an enemy here to learn it."),
+		"l_met": tx("Met"), "l_studied": tx("Studied"), "l_fold": tx("Fold"), "l_open": tx("Open")}
+	return _place(key)
