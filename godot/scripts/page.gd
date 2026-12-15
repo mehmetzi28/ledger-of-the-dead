@@ -75,7 +75,7 @@ func _node(n: Dictionary, width: float, parent_layout: String) -> Control:
 		"h":
 			return _heading(n, width)
 		"p":
-			return _text(n, parent_layout)
+			return _text(n, parent_layout, width)
 		"btn":
 			return _button(n, parent_layout)
 		"bar":
@@ -122,9 +122,18 @@ func _box(n: Dictionary, width: float, parent_layout := "v") -> Control:
 	var c: Container
 	match L:
 		"h":
-			var hb := HBoxContainer.new()
-			hb.add_theme_constant_override("separation", gap if gap > 0 else 8)
-			c = hb
+			if kids.size() >= 2 and kids.all(func(k): return k is Dictionary and str(k.get("t", "")) in ["btn", "input"]):
+				# a row of buttons (and a name field) only: wrap them, so a narrow panel or longer Turkish words never widen the page (R64)
+				var bf := HFlowContainer.new()
+				bf.add_theme_constant_override("h_separation", gap if gap > 0 else 8)
+				bf.add_theme_constant_override("v_separation", 6)
+				if n.get("jc", "") == "e":
+					bf.alignment = FlowContainer.ALIGNMENT_END
+				c = bf
+			else:
+				var hb := HBoxContainer.new()
+				hb.add_theme_constant_override("separation", gap if gap > 0 else 8)
+				c = hb
 		"w":
 			var fl := HFlowContainer.new()
 			fl.add_theme_constant_override("h_separation", gap if gap > 0 else 6)
@@ -168,7 +177,7 @@ func _box(n: Dictionary, width: float, parent_layout := "v") -> Control:
 				if typeof(t) != TYPE_STRING: col_w.append(float(t) * K)
 				elif str(t) == "a": col_w.append(minf(150.0, inner_w * 0.3))
 				else: col_w.append(maxf(80.0, (inner_w - fixed) / maxi(1, flex)))
-	if L == "h" and n.get("jc", "") == "e":
+	if L == "h" and n.get("jc", "") == "e" and c is HBoxContainer:
 		c.add_child(_spacer())
 	var tr_all: Array = n.get("tr", [])
 	var idx := 0
@@ -320,6 +329,7 @@ func _fold(n: Dictionary, width: float, framed: bool) -> Control:
 	var t := Button.new()
 	t.flat = true
 	t.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # a long summary wraps instead of widening the page
 	t.text = ("▾  " if open else "▸  ") + (title if title != "" else "…")
 	t.add_theme_font_size_override("font_size", 15)
 	t.add_theme_color_override("font_color", Gothic.GOLD.darkened(0.1))
@@ -384,7 +394,7 @@ func _cased(r: Dictionary) -> String:
 
 
 ## A line of the page: one Label when it is all one style, else a RichTextLabel with each piece in its own look.
-func _text(n: Dictionary, parent_layout: String) -> Control:
+func _text(n: Dictionary, parent_layout: String, width := 0.0) -> Control:
 	var runs: Array = n.get("r", [])
 	if runs.is_empty():
 		runs = [{"s": str(n.get("text", ""))}]
@@ -409,6 +419,10 @@ func _text(n: Dictionary, parent_layout: String) -> Control:
 		l.add_theme_color_override("font_color", _col(r0))
 		if wrap:
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		elif width > 60.0 and _font(r0) != null and _font(r0).get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, _px(r0)).x > width:
+			# words kept on one line that would not fit their room: wrap them in that room instead (R64)
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.custom_minimum_size.x = width
 		if str(n.get("ta", "")) == "c":
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		elif str(n.get("ta", "")) == "r":

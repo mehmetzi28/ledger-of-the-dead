@@ -13,6 +13,9 @@ extends Node
 ##   --figures=paintings  the game's paintings instead of the built bodies (the Models/Paintings button)
 ##   --lang=tr        play in Turkish;  --tab=PAGE  open a town page first (army, market, skills...)
 ##   --at=WHEN        with --shot: enter (the room as it opens), battle (default), raise (after the room is won) or town
+##   --hunt=N         press N random buttons that the client really drew (pages, native screens, the fight bar, the
+##                    rail), checking each screen for broken words and anything drawn wider than its panel;
+##                    --seed=S picks the presses, --shot=PATH saves a picture of the first wide page. Exit code 1 on broken words; widths are reported as HUNT WIDE lines
 ##   --pages          every page laid out from its HTML (no native screens: the market and the others drawn as pages)
 
 const Arena = preload("res://scripts/arena.gd")
@@ -73,7 +76,7 @@ func _ready() -> void:
 	_build_ui()
 	_load_sound()
 	Bridge.failed.connect(func(m): _say(m, BAD))
-	if opts.has("smoke") or opts.has("shot") or opts.has("listen"):
+	if opts.has("smoke") or opts.has("shot") or opts.has("listen") or opts.has("hunt"):
 		_auto.call_deferred()
 	elif opts.has("save"):
 		_load_file(str(opts.save))
@@ -360,7 +363,7 @@ func _load_sound() -> void:
 	var st := _settings()
 	Sound.set_options(bool(st.get("sound", true)), bool(st.get("music", true)), float(st.get("music_vol", 0.7)))
 	_vol.set_value_no_signal(Sound.music_vol)
-	if bool(st.get("fullscreen", false)) and not opts.has("smoke") and not opts.has("shot"):
+	if bool(st.get("fullscreen", false)) and not opts.has("smoke") and not opts.has("shot") and not opts.has("hunt"):
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	arena.figure_style = str(opts.get("figures", st.get("figures", "models")))
 	_sound_labels()
@@ -764,6 +767,12 @@ func _auto() -> void:
 		if not Sound.has_sfx(kind):
 			fail.call("the %s sound was not made" % kind)
 			return
+	if opts.has("hunt"):
+		for step in str(opts.get("do", "")).split(";", false):   # --do first, to start the hunt somewhere
+			var ak := step.split(":", true, 1)
+			await _press(ak[0], ak[1] if ak.size() > 1 and ak[1] != "" else null)
+		await _hunt(int(opts.hunt), int(opts.get("seed", 1)))
+		return
 	if opts.has("listen"):
 		# --listen=SECONDS: stay that long (after any --do presses) and quit; with --write-movie it records the music
 		for step in str(opts.get("do", "")).split(";", false):
@@ -841,6 +850,16 @@ func _auto() -> void:
 		if shown != want or _hot.size() != mini(9, want) or str(_hot[0].tooltip_text).is_empty():
 			fail.call("the command bar shows %d tiles (%d keyed), the rules have %d buttons" % [shown, _hot.size(), want])
 			return
+		if not opts.has("shot"):   # R64: a tile press plays the turn (the tiles once pressed nothing)
+			var t0 := int(state.run.turn)
+			_hot[0].pressed.emit()
+			var w := 0
+			while (busy or w < 2) and w < 2000:
+				await get_tree().process_frame
+				w += 1
+			if state.get("mode") == "battle" and int(state.run.turn) == t0:
+				fail.call("pressing the %s tile played no turn" % str(_hot[0].tooltip_text).get_slice("\n", 0))
+				return
 	print("fight: %s, %d foes, music %s" % [state.run.gate, state.foes.size(), Sound.current_scene()])
 	if Sound.current_scene() != str(state.music.scene) or Sound.current_scene().begins_with("town"):
 		fail.call("the fight plays the %s music, the page plays %s" % [Sound.current_scene(), state.music.scene])
@@ -929,6 +948,119 @@ func _auto() -> void:
 	print("pages OK")
 	print("SMOKE OK")
 	get_tree().quit(0)
+
+
+## --hunt=N: random presses on what the client drew, the way a player would click (R64).
+const HUNT_SKIP := ["Copy the save code", "Menu", "Open a save file…", "Load the code"]
+
+func _hunt_pool() -> Array:
+	var out := []
+	var todo: Array = [_sheet_box, _acts, _rail_box]
+	while not todo.is_empty():
+		var n: Node = todo.pop_front()
+		if n is CanvasItem and not n.is_visible_in_tree():
+			continue
+		if n is Button and not n.disabled and not n.get_meta("rule_off", false) and not (n.text in HUNT_SKIP) and not n.text.begins_with("Türkçe") and n.text != "English":
+			out.append(n)
+		todo.append_array(n.get_children())
+	return out
+
+
+func _hunt_wide() -> Array:   # when the page is wider than the screen: the deepest controls that ask for more than it has
+	var out := []
+	if not _sheet.visible:
+		return out
+	var vw := get_viewport().get_visible_rect().size.x
+	if _sheet.get_global_rect().end.x <= vw + 1.0:
+		return out
+	var room := -_sheet.offset_left - 40.0   # the panel's own width, less its frame and the scroll bar
+	var todo: Array = [_sheet]
+	while not todo.is_empty():
+		var c: Control = todo.pop_front()
+		var deeper := c.get_children().filter(func(x): return x is Control and x.visible and x.get_combined_minimum_size().x > room)
+		if not deeper.is_empty():
+			todo.append_array(deeper)
+			continue
+		if c == _sheet:
+			out.append("the page +%dpx (nothing asks for it)" % int(_sheet.get_global_rect().end.x - vw))
+			break
+		var what := c.get_class()
+		if c is Label or c is Button or c is RichTextLabel:
+			what += " \"%s\"" % str(c.text).left(50).replace("\n", " ")
+		var first := c.find_children("*", "Label", true, false)
+		if not (c is Label or c is Button) and not first.is_empty():
+			what += " (\"%s\")" % str(first[0].text).left(40)
+		var kids := []
+		for k in c.get_children():
+			if k is Control and k.visible:
+				kids.append("%s %d" % [k.get_class(), int(k.get_combined_minimum_size().x)])
+		var path := []   # down the widest child to what sets the width
+		var d: Control = c
+		while d != null and path.size() < 12:
+			var txt := (" \"%s\"" % str(d.text).left(30)) if (d is Label or d is Button) else ""
+			path.append("%s %d%s" % [d.get_class(), int(d.get_combined_minimum_size().x), txt])
+			var wide: Control = null
+			for k in d.get_children():
+				if k is Control and k.visible and (wide == null or k.get_combined_minimum_size().x > wide.get_combined_minimum_size().x):
+					wide = k
+			d = wide
+		out.append("%s wants %dpx of %d [%s] path: %s" % [what, int(c.get_combined_minimum_size().x), int(room), ", ".join(kids.slice(0, 8)), " > ".join(path)])
+	return out
+
+
+func _hunt(n: int, seed_: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_
+	speed = 16.0
+	var bad := RegEx.create_from_string("undefined|\\bNaN\\b|\\[object|\\{t1\\}|%s|%d")
+	var wide_seen := {}
+	var pages := {}
+	var errs := 0
+	for i in n:
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var pool := _hunt_pool()
+		if pool.is_empty():
+			if state.get("mode") == "town":
+				printerr("HUNT FAIL: step %d: nothing to press in the town" % i)
+				get_tree().quit(1)
+				return
+			await _press("town")
+			continue
+		var rail := pool.filter(func(x): return _rail_box.is_ancestor_of(x))
+		if not rail.is_empty() and rng.randf() < 0.2:
+			pool = rail   # a fifth of the time, go to another page as a player would
+		var b: Button = pool[rng.randi() % pool.size()]
+		var label := (str(b.text) if b.text != "" else "~" + str(b.tooltip_text)).left(40).replace("\n", " ")
+		var where := "%s/%s" % [state.get("mode", "?"), state.get("tab", "")]
+		if state.has("run") and state.get("mode") == "battle":
+			where += " r%d t%d foes %s" % [int(state.run.room), int(state.run.turn), ",".join(state.get("foes", []).map(func(f): return str(int(f.hp))))]
+		print("HUNT %d %s [%s]" % [i, where, label])
+		b.pressed.emit()
+		var wait := 0
+		while (busy or wait < 2) and wait < 2000:
+			await get_tree().process_frame
+			wait += 1
+		var tab := "%s/%s" % [state.get("mode", "?"), state.get("tab", "")]
+		pages[tab] = true
+		var text := JSON.stringify(state.get("page", [])) + JSON.stringify(state.get("screens", {})) + JSON.stringify(state.get("cmdbar", {}))
+		var m := bad.search(text)
+		if m:
+			var at := maxi(0, m.get_start() - 80)
+			printerr("HUNT BAD: step %d after [%s] on %s: %s in ...%s..." % [i, label, tab, m.get_string(), text.substr(at, 160)])
+			errs += 1
+		await get_tree().process_frame
+		for w in _hunt_wide():
+			var key: String = tab + " " + RegEx.create_from_string("\\d+").sub(w.get_slice(" path:", 0), "#", true)   # once per kind of row
+			if not wide_seen.has(key):
+				wide_seen[key] = true
+				print("HUNT WIDE %s: %s (step %d after [%s])" % [tab, w, i, label])
+				if opts.has("shot") and not FileAccess.file_exists(str(opts.shot)):   # --shot=PATH: a picture of the first one
+					await RenderingServer.frame_post_draw
+					get_viewport().get_texture().get_image().save_png(str(opts.shot))
+	print("HUNT done: %d presses, %d screens seen, %d broken, %d wide" % [n, pages.size(), errs, wide_seen.size()])
+	print("HUNT pages: " + ", ".join(pages.keys()))
+	get_tree().quit(1 if errs > 0 else 0)
 
 
 func _shot() -> void:

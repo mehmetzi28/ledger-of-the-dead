@@ -585,8 +585,9 @@ func _mrow(m: Dictionary, width: float) -> Control:   # compact: one line a mini
 	nm.tooltip_text = "%s, %s" % [m.nick, m.title]
 	nm.mouse_filter = Control.MOUSE_FILTER_PASS
 	col.add_child(nm)
-	var meta := HBoxContainer.new()
-	meta.add_theme_constant_override("separation", 6)
+	var meta := HFlowContainer.new()   # role, health and traits wrap rather than widen the row (R64)
+	meta.add_theme_constant_override("h_separation", 6)
+	meta.add_theme_constant_override("v_separation", 2)
 	meta.add_child(_label(str(m.role_l), ROLE_COL.get(str(m.role), Gothic.DIM), 13, null, false))
 	var hb := _bar(float(m.hp) / maxf(1.0, float(m.maxHp)), _hp_col(m))
 	hb.custom_minimum_size.x = 70
@@ -597,10 +598,20 @@ func _mrow(m: Dictionary, width: float) -> Control:   # compact: one line a mini
 		meta.add_child(_chip(t))
 	col.add_child(meta)
 	row.add_child(col)
-	var acts := HBoxContainer.new()
-	acts.add_theme_constant_override("separation", 4)
+	var acts := HFlowContainer.new()
+	acts.add_theme_constant_override("h_separation", 4)
+	acts.add_theme_constant_override("v_separation", 4)
+	acts.alignment = FlowContainer.ALIGNMENT_END
 	acts.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(acts)
+	if width < 640.0:   # a narrow panel: the buttons go on a line of their own under the minion (R64)
+		card.remove_child(row)
+		var two := VBoxContainer.new()
+		two.add_theme_constant_override("separation", 4)
+		card.add_child(two)
+		two.add_child(row)
+		two.add_child(acts)
+	else:
+		row.add_child(acts)
 	page.render(acts, m.get("acts", []), 360.0)
 	return card
 
@@ -1688,6 +1699,7 @@ func _cb_tile(t: Dictionary) -> Button:
 	if str(t.get("tip", "")) != "":
 		tip += "\n" + str(t.tip)
 	b.tooltip_text = tip
+	b.pressed.connect(func(): main._press(str(t.a), t.get("k")))   # R64: the hunt found the tiles never pressed anything
 	var edge := Gothic.GOLD if t.get("ans", false) else Color("3a342c")
 	for st in ["normal", "hover", "pressed", "disabled", "focus"]:
 		var sb := StyleBoxFlat.new()
