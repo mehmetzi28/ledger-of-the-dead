@@ -71,6 +71,8 @@ func build(n: Dictionary, width: float) -> Control:
 			return _brews(d, width)
 		"pitc":
 			return _pitc(d, width)
+		"god":
+			return _god(d, width)
 	return null
 
 
@@ -2578,3 +2580,149 @@ func _pit_card(c: Dictionary, w: float) -> Control:   # one champion: rank shiel
 			a.add_child(bt)
 		v.add_child(a)
 	return box
+
+
+# ------------------------------------------------------------------ The Temple (R61 B)
+const GOD_COL := {"fire": Color("e0a040"), "frost": Color("8cc4e8"), "phys": Color("b89a78"), "rot": Color("8fb04a"), "shad": Color("a07ad0")}
+
+func _god(d: Dictionary, width: float) -> Control:   # a god: sigil, name, rank pips and devotion, boons as a ladder, vow and deeds, the oath
+	var col: Color = GOD_COL.get(str(d.get("type", "")), Gothic.BONE)
+	var sworn := float(d.get("pc", -1.0)) >= 0.0
+	var box := _card_box(col.darkened(0.35) if sworn else Color("3a342c"), 4)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	box.add_child(h)
+	var sg := Control.new()   # the god's sigil on a round altar stone
+	sg.custom_minimum_size = Vector2(72, 72)
+	sg.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	sg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sig := str(d.get("sig", ""))
+	sg.draw.connect(func():
+		var c := Vector2(36, 36)
+		sg.draw_circle(c, 34, Color(0.05, 0.04, 0.035))
+		sg.draw_arc(c, 34, 0, TAU, 48, col.darkened(0.2) if sworn else Gothic.DIM.darkened(0.3), 2.0)
+		sg.draw_arc(c, 30, 0, TAU, 48, col.darkened(0.6), 1.0)
+		_god_sigil(sg, sig, c, 20.0, col if sworn else col.darkened(0.35)))
+	h.add_child(sg)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 4)
+	h.add_child(v)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 10)
+	var nm := _label(str(d.get("name", "")), col.lerp(Gothic.BONE, 0.4) if sworn else Gothic.BONE, 19, Gothic.heading_font(), false)
+	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(nm)
+	if sworn:
+		top.add_child(_pips(int(d.get("rank", 0)), int(d.get("ranks", 5)), col, 14.0))
+	v.add_child(top)
+	if sworn:   # devotion toward the next rank
+		var bar := Control.new()
+		bar.custom_minimum_size = Vector2(0, 8)
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var pc := clampf(float(d.get("pc", 0.0)) / 100.0, 0.0, 1.0)
+		bar.draw.connect(func():
+			bar.draw_rect(Rect2(0, 1, bar.size.x, 6), Color(0.08, 0.06, 0.05))
+			bar.draw_rect(Rect2(0, 1, bar.size.x * pc, 6), col.darkened(0.15))
+			bar.draw_rect(Rect2(0, 1, bar.size.x, 6), col.darkened(0.55), false, 1.0))
+		v.add_child(bar)
+	var tw := maxf(200.0, width - 72.0 - 12.0 - 40.0)
+	var tb := VBoxContainer.new()
+	tb.add_theme_constant_override("separation", 2)
+	v.add_child(tb)
+	page.render(tb, d.get("top", []), tw)
+	var boons: Array = d.get("boons", [])
+	if not boons.is_empty():   # the boons, a rung each, lit up to the rank
+		var lad := VBoxContainer.new()
+		lad.add_theme_constant_override("separation", 1)
+		for i in boons.size():
+			var bn: Dictionary = boons[i]
+			var on := bool(bn.get("on", false))
+			var r := HBoxContainer.new()
+			r.add_theme_constant_override("separation", 8)
+			var mk := Control.new()
+			mk.custom_minimum_size = Vector2(22, 20)
+			mk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var n := i + 1
+			mk.draw.connect(func():
+				var c := Vector2(11, 10)
+				var pts := PackedVector2Array([c + Vector2(0, -8), c + Vector2(8, 0), c + Vector2(0, 8), c + Vector2(-8, 0)])
+				mk.draw_colored_polygon(pts, col.darkened(0.2) if on else Color(0.1, 0.08, 0.07))
+				pts.append(pts[0])
+				mk.draw_polyline(pts, col if on else Gothic.DIM.darkened(0.3), 1.5)
+				mk.draw_string(Gothic.heading_font(), c + Vector2(-11, 4), str(n), HORIZONTAL_ALIGNMENT_CENTER, 22, 11, Color(0.08, 0.06, 0.05) if on else Gothic.DIM))
+			r.add_child(mk)
+			var bl := _label(str(bn.get("t", "")), col.lerp(Gothic.BONE, 0.55) if on else Gothic.DIM.darkened(0.1), 13, Gothic.body_font(), true)
+			bl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			r.add_child(bl)
+			lad.add_child(r)
+		v.add_child(lad)
+	var rb := VBoxContainer.new()
+	rb.add_theme_constant_override("separation", 2)
+	v.add_child(rb)
+	page.render(rb, d.get("rest", []), tw)
+	var acts: Array = d.get("acts", [])
+	if not acts.is_empty():
+		var a := HBoxContainer.new()
+		a.alignment = BoxContainer.ALIGNMENT_END
+		for b in acts:
+			a.add_child(_btn({"a": b.a, "k": b.get("k"), "label": b.get("label", ""), "on": b.get("on", true), "tip": b.get("tip", ""), "primary": str(b.a) == "swear"}))
+		v.add_child(a)
+	return box
+
+
+func _god_sigil(ci: CanvasItem, g: String, c: Vector2, r: float, col: Color) -> void:   # each god's sign
+	if g == "sun":   # Morrow: the last light, a sun with rays
+		ci.draw_circle(c, r * 0.42, col)
+		for i in 12:
+			var a := TAU * i / 12.0
+			ci.draw_line(c + Vector2(cos(a), sin(a)) * r * 0.58, c + Vector2(cos(a), sin(a)) * r * (0.95 if i % 2 == 0 else 0.78), col, 2.5)
+	elif g == "snow":   # a six-armed frost star
+		for i in 6:
+			var a := TAU * i / 6.0 - PI / 2
+			var e := c + Vector2(cos(a), sin(a)) * r
+			ci.draw_line(c, e, col, 2.5)
+			var m := c + Vector2(cos(a), sin(a)) * r * 0.6
+			for s in [-1.0, 1.0]:
+				var b: float = a + s * 0.7
+				ci.draw_line(m, m + Vector2(cos(b), sin(b)) * r * 0.28, col, 2.0)
+		ci.draw_circle(c, r * 0.14, col)
+	elif g == "horns":   # a horned skull
+		ci.draw_circle(c + Vector2(0, r * 0.15), r * 0.42, col)
+		ci.draw_rect(Rect2(c + Vector2(-0.25, 0.45) * r, Vector2(0.5, 0.3) * r), col)
+		ci.draw_circle(c + Vector2(-0.17, 0.12) * r, r * 0.11, Color(0.05, 0.04, 0.035))
+		ci.draw_circle(c + Vector2(0.17, 0.12) * r, r * 0.11, Color(0.05, 0.04, 0.035))
+		for s in [-1.0, 1.0]:
+			var pts := PackedVector2Array()
+			for i in 9:
+				var t := i / 8.0
+				pts.append(c + Vector2(s * (0.3 + t * 0.6), -0.1 - sin(t * PI * 0.9) * 0.75) * r)
+			ci.draw_polyline(pts, col, 3.0)
+	elif g == "wheat":   # a sheaf: a stalk with grains
+		ci.draw_line(c + Vector2(0, 1) * r, c + Vector2(0, -0.9) * r, col, 2.5)
+		for i in 4:
+			var y := -0.75 + i * 0.35
+			for s in [-1.0, 1.0]:
+				var e: Vector2 = c + Vector2(s * 0.32, y) * r
+				ci.draw_line(c + Vector2(0, y + 0.22) * r, e, col, 2.0)
+				ci.draw_circle(e, r * 0.12, col)
+		ci.draw_circle(c + Vector2(0, -0.95) * r, r * 0.12, col)
+	elif g == "mouth":   # the Choir: an open singing mouth
+		var up := PackedVector2Array()
+		var lo := PackedVector2Array()
+		for i in 17:
+			var t := -1.0 + i / 8.0
+			up.append(c + Vector2(t * 0.9, -0.15 - (1.0 - t * t) * 0.35) * r)
+			lo.append(c + Vector2(t * 0.9, 0.1 + (1.0 - t * t) * 0.55) * r)
+		var poly := up.duplicate()
+		var rl := lo.duplicate()
+		rl.reverse()
+		poly.append_array(rl)
+		ci.draw_colored_polygon(poly, col.darkened(0.55))
+		ci.draw_polyline(up, col, 3.0)
+		ci.draw_polyline(lo, col, 3.0)
+		for i in 5:   # teeth
+			var x := -0.5 + i * 0.25
+			ci.draw_rect(Rect2(c + Vector2(x - 0.07, -0.2) * r, Vector2(0.14, 0.2) * r), col)
+	else:
+		ci.draw_circle(c, r * 0.5, col)

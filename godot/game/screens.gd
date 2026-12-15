@@ -124,7 +124,7 @@ static func data() -> Variant:   # {key: data} of the screens the page placed, o
 		elif k == "bstrip": o[k] = _lists.get(k)
 		elif k == "places" or k == "doors": o[k] = _lists.get(k)
 		elif k.begins_with("vcard:"): o[k] = vcard(k.substr(6))
-		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k.begins_with("pit:") or k == "runs" or k == "purse": o[k] = _lists.get(k)
+		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k.begins_with("pit:") or k.begins_with("god:") or k == "runs" or k == "purse": o[k] = _lists.get(k)
 	return o
 
 static func _place(k: String) -> String:
@@ -1036,3 +1036,20 @@ static func pit_next(C, F, i, nem, html) -> Variant:
 	_lists["pit:next"] = {"k": "pitc", "kind": "next", "odds": -1.0, "cards": [{"i": (-1 if J.t(nem) else int(J.n(i))), "name": tx(J.gi(C, 0.0)), "lvl": int(J.n(J.gi(C, 2.0))), "ri": ri,
 		"rank": (tx("Nemesis") if J.t(nem) else tx(J.gi(L_GamePit.PIT_RANKS, ri))) + " · " + tx("Lv") + " " + lv, "team": team, "acts": []}]}
 	return _place("pit:next")
+
+# ------------------------------------------------------------------ The Temple (R61 B)
+# a god's card: a drawn sigil in the god's colour, name, rank pips and devotion (pc < 0: not sworn), the boons as a
+# ladder (lit up to the rank), the rest (domain, vow, deeds, reach, tomorrow's omen) as page trees, the oath button.
+static func god_place(id, k, pc, parts, html) -> Variant:
+	if not native: return html
+	var F = J.gi(L_GamePantheon.FAITH, id)
+	var boons := []
+	var B: Array = J.to_array(J.gi(L_GamePantheon.BOONS, id))
+	for i in B.size():
+		boons.append({"t": tx(J.g(B[i], "t")), "on": float(i) < J.n(k)})
+	var P: Array = J.to_array(parts)
+	var key := "god:" + J.s(id)
+	_lists[key] = {"k": "god", "id": J.s(id), "sig": J.s(J.g(F, "sig")), "type": J.s(J.g(F, "type")), "name": tx(J.g(F, "name")),
+		"rank": int(J.n(k)), "ranks": int(J.n(L_GamePantheon.DEV_RANKS)), "pc": J.n(pc), "l_rank": tx("rank"), "l_boons": tx("Boons"),
+		"top": _tree(J.s(P[0])), "rest": _tree(J.s(P[1])), "boons": boons, "acts": _btns(_tree(J.s(P[2])))}
+	return _place(key)
