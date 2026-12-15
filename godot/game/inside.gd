@@ -2233,6 +2233,8 @@ static func state():
 		return (not J.eq((b.get("a") if b is Dictionary else J.g(b, "a")), "target"))
 	if o is Dictionary: o["buttons"] = J.mc_filter(buttons(h), _f2)
 	else: J.sk(o, "buttons", J.mc_filter(buttons(h), _f2))
+	if L_Screens.native and J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle"):
+		o["cmdbar"] = L_Screens.cmdbar(o.get("buttons"))   # R58 B: the fight's command bar drawn as tiles
 	J.sk_acc(o, "text", J.mc_slice(plain(h), 0.0, 1600.0))
 	if (r is Array or r is Dictionary or (r and r == r)):
 		var place = ("tower" if J.t((r.get("tw") if r is Dictionary else J.g(r, "tw"))) else ("rift" if J.t((r.get("rift") if r is Dictionary else J.g(r, "rift"))) else ("siege" if J.t((r.get("siege") if r is Dictionary else J.g(r, "siege"))) else ("trial" if J.t((r.get("trial") if r is Dictionary else J.g(r, "trial"))) else ("site" if J.t((r.get("sv") if r is Dictionary else J.g(r, "sv"))) else "gate")))))

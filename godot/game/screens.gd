@@ -718,3 +718,79 @@ static func doors_place() -> Variant:
 		doors.append(o)
 	_lists["doors"] = {"k": "doors", "doors": doors, "l_behind": tx("Behind it"), "l_lv": tx("Lv")}
 	return _place("doors")
+
+# ------------------------------------------------------------------ the fight's command bar (R58 B)
+# state()'s battle buttons, sorted into groups and given what a tile draws: a glyph, its mana cost or gain, its
+# cooldown, the elder's face, the flask's count, whether it answers the charging foe, and its number key (the key
+# follows the button's place in the web bar, as before).
+const _CB_ACT := ["strike", "siphon", "ward", "guard", "ult"]
+static func cmdbar(btns) -> Dictionary:
+	var r = J.g(S(), "run")
+	var ans: Array = J.to_array(L_UiScreens.chargeAns())
+	var groups := {"act": [], "sk": [], "ma": [], "cmd": [], "pot": []}
+	var n := 0
+	var tail := L_PageReader._re("\\s*[+]?\\d+$")
+	for b in J.iter(btns):
+		var a := J.s(J.g(b, "a"))
+		var k := J.s(J.g(b, "k")) if J.g(b, "k") != null else ""
+		if a in ["asort", "view", "mdet", "mtab", "renameo", "rename", "renamex", "logall", "keys", "lostv", "settings", "spell"]: continue
+		n += 1
+		var on := J.t(J.g(b, "on"))
+		var lab := J.s(J.g(b, "label"))
+		var t := {"a": a, "k": J.g(b, "k"), "on": on, "tip": J.s(J.g(b, "tip")), "n": n if n <= 9 else 0, "name": tail.sub(lab, ""), "g": "dot", "cost": 0, "gain": 0, "cd": 0, "ans": false}
+		var g := "act"
+		var id := k
+		if a == "act" and k == "strike":
+			t.name = tx("Strike"); t.g = "strike"; t.gain = 3
+		elif a == "act" and k == "siphon":
+			t.name = tx("Soul Siphon"); t.g = "siphon"; t.cost = int(J.n(L_GameFaithStory.siphonCost()))
+		elif a == "act" and k == "ward":
+			t.name = tx("Bone Ward"); t.g = "ward"; t.cost = 6
+		elif a == "act" and k == "guard":
+			t.name = tx(J.g(L_GameFaithStory.GUARD, "name")); t.g = "guard"
+		elif a == "act" and k == "ult":
+			var U = J.gi(L_GamePhasesTown.ULTS, J.g(J.g(S(), "player"), "ult"))
+			t.name = tx(J.g(U, "name")); t.g = "ult"
+			t["souls"] = int(J.n(J.g(r, "souls"))); t["of"] = int(J.n(L_GameAsc.ultCost()))
+		elif a == "flee":
+			t.g = "flee"; t["warn"] = true
+		elif a == "sgn":
+			t.g = "sgn"
+			var m := L_PageReader._re("(\\d+)$").search(lab)
+			if m != null: t.cost = int(m.get_string(1))
+		elif a == "act" and k.begins_with("sk:"):
+			g = "sk"; id = k.substr(3)
+			var s = J.gi(L_GameSkillsMarket.SKILL, id)
+			t.name = tx(J.g(s, "name")); t.g = id
+			t.cost = int(J.n(L_GameFaithStory.skCost(s))); t.cd = int(J.n(L_GameSkillsMarket.skCd(id)))
+		elif a == "act" and k.begins_with("ma:"):
+			g = "ma"
+			var uid := k.substr(3)
+			for m in J.iter(J.g(S(), "army")):
+				if J.s(J.g(m, "uid")) == uid:
+					t.name = tx(J.g(J.gi(L_GameArmy.ACTIVES, J.g(m, "role")), "name"))
+					t["nick"] = J.s(J.g(m, "nick"))
+					t["ic"] = _ic(L_UiIcons.ico(J.g(m, "kind") if J.t(J.g(m, "kind")) else J.g(m, "name"), J.g(m, "rankI"), m))
+					t["hp"] = clampf(J.n(J.g(m, "hp")) / maxf(1.0, J.n(J.g(m, "maxHp"))), 0.0, 1.0)
+					var used = J.gi(J.g(r, "maU") if J.t(J.g(r, "maU")) else {}, J.g(m, "uid"))
+					t["left"] = int(J.n(L_GameArmy.maUses(m)) - J.n(used if J.t(used) else 0.0))
+					t.g = "ma_" + J.s(J.g(m, "role"))
+					break
+		elif a == "cmd":
+			g = "cmd"
+			t.name = tx(J.g(J.gi(L_GameFaithStory.CMDS, k), "name")); t.g = "cmd_" + k
+			var hint := lab.substr(t.name.length()).strip_edges() if lab.begins_with(t.name) else ""
+			if hint != "": t["sub"] = hint
+		elif a == "rally":
+			g = "cmd"; t.g = "rally_" + k
+		elif a == "act" and k.begins_with("pot:"):
+			g = "pot"; id = k.substr(4)
+			t.name = tx(J.g(L_GameBrew.drinkDef(id), "name")); t.g = "pot_" + id
+			t["count"] = int(J.n(J.gi(J.g(S(), "belt"), id)))
+		t.ans = on and (ans.has(id) or ans.has(k))
+		groups[g].append(t)
+	var out := []
+	var names := {"act": "Actions", "sk": "Skills", "ma": "Elder actives", "cmd": "Orders", "pot": "Potions"}
+	for g in ["act", "sk", "ma", "cmd", "pot"]:
+		if not groups[g].is_empty(): out.append({"t": tx(names[g]), "g": g, "tiles": groups[g]})
+	return {"k": "cmdbar", "groups": out}
