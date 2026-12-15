@@ -2,7 +2,7 @@ extends SceneTree
 # The hand-written page reader (godot/game/page_reader.gd) against the translated one (inside.js's view0, kept as
 # view0__js): every town tab and the rail, from the day 26 and day 101 saves, in English and Turkish; trees compared
 # as JSON, and both timed. Then the fight screens of dev/scripts/compare-cmds.jsonl: blocks against blocks__js, and
-# Godot's JSON writer against J's own on the save (R54).   godot --headless --path godot -s res://dev/viewcheck.gd
+# Godot's JSON writer against J's own on the save (R54). Last, every element's style (styleOf__js against style_of).   godot --headless --path godot -s res://dev/viewcheck.gd
 const TABS := ["army", "market", "skills", "gear", "lore", "codex", "vmap", "town", "settings", "ledger", "gates", "hero", "war", "forge", "pit", "library", "temple", "yard", "altar", "bell"]
 func _init() -> void:
 	L_Order.run_all()
@@ -69,5 +69,26 @@ func _init() -> void:
 				while i < min(a.length(), b.length()) and a[i] == b[i]: i += 1
 				print("DIFF blocks ", cmd.get("cmd"), " ", cmd.get("a", ""), " at ", i, "\n  js:     ", a.substr(max(0, i - 150), 300), "\n  native: ", b.substr(max(0, i - 150), 300))
 	print("BLOCKS ", nb, " fight screens; translated ", tbj / 1000, " ms, native ", tbn / 1000, " ms")
+	# every element's style: the pages again from an empty memo, styleOf__js against the hand-written style_of
+	J.mc_clear(L_Inside.STY_MEMO)
+	for i in L_PageReader._smemo.size(): L_PageReader._smemo[i] = {}
+	L_PageReader.sty_cmp = true
+	for save_name in ["day26", "day101"]:
+		var save = J.json_parse(FileAccess.get_file_as_string("res://tests/fixtures/saves/" + save_name + ".json"))
+		for lang in ["en", "tr"]:
+			J.mcall(br, "handle", [{"cmd": "seed", "n": 42.0}])
+			J.mcall(br, "handle", [{"cmd": "load_json", "save": save}])
+			J.mcall(br, "handle", [{"cmd": "lang", "v": lang}])
+			J.mcall(br, "handle", [{"cmd": "press", "a": "dawnx"}])
+			for tab in TABS:
+				J.mcall(br, "handle", [{"cmd": "press", "a": "tab", "k": tab}])
+				for i in L_PageReader._smemo.size(): L_PageReader._smemo[i] = {}
+				J.mc_clear(L_Inside.STY_MEMO)
+				L_PageReader.view0(L_UiScreens.townHTML())
+				L_PageReader.view0(J.s(L_UiPanels.goalsHTML()) + J.s(L_UiPanels.statusHTML()))
+	L_PageReader.sty_cmp = false
+	bad += L_PageReader.sty_bad.size()
+	for e in L_PageReader.sty_bad.slice(0, 3): print("DIFF style ", e[0], "\n  js:     ", e[1].substr(0, 400), "\n  native: ", e[2].substr(0, 400))
+	print("STYLES ", L_PageReader.sty_n, " elements, ", L_PageReader.sty_bad.size(), " different")
 	print("VIEWCHECK ", n, " trees, ", bad, " different; translated ", tj / 1000, " ms, native ", tn / 1000, " ms")
 	quit()
