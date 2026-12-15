@@ -68,10 +68,51 @@ func render(box: Container, nodes: Array, width: float) -> void:
 
 
 # ------------------------------------------------------------------ nodes
+## R65 C: inside a block that changed, a piece (a box down to the third level) whose tree, native screens, width and
+## layout did not change is moved over from the last drawing instead of built again. main calls pool_begin/pool_end
+## around each drawing.
+var _pool := {}
+var _pool_next := {}
+var _depth := 0
+
+func pool_begin() -> void:
+	_pool_next = {}
+
+func pool_end() -> void:
+	_pool = _pool_next
+	_pool_next = {}
+
+
 func _node(n: Dictionary, width: float, parent_layout: String) -> Control:
 	match str(n.get("t", "")):
 		"box":
-			return _box(n, width, parent_layout)
+			if _depth >= 3 or not n.has("kids") or (n.kids as Array).is_empty():
+				_depth += 1
+				var b0 := _box(n, width, parent_layout)
+				_depth -= 1
+				return b0
+			var keys := []
+			main._screen_keys(n, keys)
+			var scr: Dictionary = main.state.get("screens", {}) if main.state.get("screens") is Dictionary else {}
+			var key := [n, width, parent_layout, keys.map(func(k): return scr.get(k))].hash()
+			var old = _pool.get(key)
+			if old != null and is_instance_valid(old) and not old.is_queued_for_deletion() and not _pool_next.has(key):
+				_pool.erase(key)
+				var up: Node = old.get_parent()
+				while up != null and not up.has_meta("blk"):
+					up = up.get_parent()
+				if up != null:
+					up.set_meta("torn", true)   # its block lost a piece: main must not keep it for later
+				if old.get_parent() != null:
+					old.get_parent().remove_child(old)
+				_pool_next[key] = old
+				return old
+			_depth += 1
+			var b := _box(n, width, parent_layout)
+			_depth -= 1
+			if b != null and not _pool_next.has(key):
+				_pool_next[key] = b
+			return b
 		"h":
 			return _heading(n, width)
 		"p":

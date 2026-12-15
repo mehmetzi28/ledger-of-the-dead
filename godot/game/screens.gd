@@ -133,9 +133,9 @@ static func _place(k: String) -> String:
 
 # the army (or the Reserve) as a list: armyList's place on the page, in portraits or compact rows
 static func army_place(L_, can, where, mode) -> Variant:
-	if not native or not (J.s(mode) == "grid" or J.s(mode) == "compact"): return null
+	if not native or not (J.s(mode) == "grid" or J.s(mode) == "compact" or J.s(mode) == ""): return null
 	var k := "reserve" if J.s(where) == "res" else "army"
-	_lists[k] = {"L": L_, "can": can, "where": where, "mode": J.s(mode)}
+	_lists[k] = {"L": L_, "can": can, "where": where, "mode": J.s(mode) if J.s(mode) != "" else "list"}   # R65 B: the full cards too
 	return _place(k)
 
 # any item card (itemCard): the bag, worn gear, a gear-bearer's choices, the forges
@@ -363,7 +363,7 @@ static func _minion(m, a: Dictionary) -> Dictionary:
 		"hp": hp, "maxHp": mx, "elite": J.t(J.g(m, "elite")), "traits": traits, "gear": gear,
 		"open": _open(m),
 	}
-	if o.open:
+	if o.open or a.get("mode", "") == "list":   # list: every minion as its card, each card's tree kept by its own text
 		var ct := _tree(J.s(L_UiScreens.minionCard(m, a.get("can"), a.get("where"))))
 		o["card"] = _card_parts(ct)
 	elif a.get("mode", "") == "compact":

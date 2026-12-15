@@ -625,6 +625,7 @@ func _draw_hud() -> void:
 	_sound_labels()
 	_menu_btn.text = T("Menu")
 	_rail_panel.visible = mode == "town" and not place
+	_page.pool_begin()
 	match mode:
 		"battle":
 			_draw_actions()
@@ -632,6 +633,7 @@ func _draw_hud() -> void:
 			_draw_town()
 		_:
 			_draw_screen()
+	_page.pool_end()
 
 
 func _all_acts() -> Array:   # every button of the bar, the tiles inside their groups too
@@ -741,6 +743,10 @@ func _clear(box: Node, keep := false) -> void:
 			c.queue_free()
 
 
+const SHELF_MAX := 80
+var _shelf := {}   # block key -> a block taken off the page (newest last), not in the tree
+
+
 func _screen_keys(n, out: Array) -> void:   # the native screens a block shows, anywhere inside it
 	if n is Dictionary:
 		if n.get("t") == "screen":
@@ -781,15 +787,33 @@ func _render_blocks(box: VBoxContainer, nodes: Array) -> void:
 			want.append(have[key])
 			have.erase(key)
 			continue
+		var kept = _shelf.get(key)
+		if kept != null and is_instance_valid(kept) and not kept.has_meta("torn"):   # a block from a page seen earlier
+			_shelf.erase(key)
+			box.add_child(kept)
+			want.append(kept)
+			continue
 		var before := box.get_child_count()
 		_page.render(box, [n], w)
 		if box.get_child_count() == before + 1:
 			var made := box.get_child(before)
 			made.set_meta("blk", key)
 			want.append(made)
-	for c in have.values():   # blocks the page no longer has
+	for c in have.values():   # blocks the page no longer has: kept a while, for going back to that page
 		box.remove_child(c)
-		c.queue_free()
+		if c.has_meta("torn"):
+			c.queue_free()
+			continue
+		var k1: int = c.get_meta("blk")
+		if _shelf.has(k1) and is_instance_valid(_shelf[k1]):
+			_shelf[k1].queue_free()
+		_shelf.erase(k1)
+		_shelf[k1] = c
+		while _shelf.size() > SHELF_MAX:
+			var k2 = _shelf.keys()[0]
+			if is_instance_valid(_shelf[k2]):
+				_shelf[k2].queue_free()
+			_shelf.erase(k2)
 	var i := 0
 	for c in lead + want:
 		if c.get_parent() == box and c.get_index() != i:
