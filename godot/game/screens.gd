@@ -124,7 +124,7 @@ static func data() -> Variant:   # {key: data} of the screens the page placed, o
 		elif k == "bstrip": o[k] = _lists.get(k)
 		elif k == "places" or k == "doors": o[k] = _lists.get(k)
 		elif k.begins_with("vcard:"): o[k] = vcard(k.substr(6))
-		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k.begins_with("pit:") or k.begins_with("god:") or k == "crplan" or k.begins_with("gdn:") or k.begins_with("cons:") or k.begins_with("ws:") or k == "hforge" or k == "trial" or k == "tower" or k == "runs" or k == "purse" or k == "homes" or k == "hsubs" or k == "goals" or k == "status" or k == "corr" or k == "notes" or k == "dawn" or k.begins_with("prep:") or k == "command" or k == "loadouts": o[k] = _lists.get(k)
+		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k.begins_with("pit:") or k.begins_with("god:") or k == "crplan" or k.begins_with("gdn:") or k.begins_with("cons:") or k.begins_with("ws:") or k == "hforge" or k == "trial" or k == "tower" or k == "runs" or k == "purse" or k == "homes" or k == "hsubs" or k == "goals" or k == "status" or k == "corr" or k == "notes" or k == "dawn" or k.begins_with("prep:") or k == "command" or k == "loadouts" or k == "win" or k == "fell": o[k] = _lists.get(k)
 	return o
 
 static func _place(k: String) -> String:
@@ -1254,3 +1254,41 @@ static func tower_place(T_, bosses, html) -> Variant:
 		"t1": _tree("<b>Highest floor " + str(best) + " / 100</b>"),
 		"t2": _tree("<span class=\"u-sub\">Uniques claimed " + str(got) + " / " + str(int(J.length_(L_GameData.TW_UNIQ))) + "</span>")}
 	return _place("tower")
+
+# ------------------------------------------------------------------ A room won (R73)
+# the run's road (each room a pip, the boss's face at its end), then what the fight gave: XP, a level, mana, gold, trophies
+static func win_wrap(r, html) -> Variant:
+	if not native: return html
+	var P_ = L_GameData.S.get("player") if L_GameData.S is Dictionary else null
+	var D = J.gi(L_GameData.DUNGEONS, J.g(r, "di"))
+	var rooms := int(J.n(J.g(r, "rooms")))
+	var road := rooms > 1 and not J.t(J.g(r, "tw")) and not J.t(J.g(r, "siege")) and not J.t(J.g(r, "wk"))
+	var tro := []
+	var lt = J.g(r, "lastTroph")
+	if lt is Dictionary:
+		for k in lt.keys():
+			var T_ = J.gi(L_GameSkillsMarket.TROPHY, k)
+			tro.append({"name": tx(J.g(T_, "name")), "n": int(J.n(lt[k])),
+				"ic": _ic(L_UiIcons.ico(J.g(T_, "ico"), J.g(T_, "rankI"), {"boss": J.mc_startsWith(k, "b:")}))})
+	_lists["win"] = {"k": "win", "road": road, "rooms": rooms, "room": int(J.n(J.g(r, "room"))), "done": J.t(J.g(r, "cleared")),
+		"boss": (_ic(L_UiIcons.ico(J.gi(J.g(D, "boss"), 0.0), 5.0, {"boss": true})) if road else {}),
+		"xp": int(J.n(J.g(r, "lastXp"))), "ups": int(J.n(J.g(r, "ups"))),
+		"mana": int(J.n(J.g(P_, "mana"))), "mmax": int(J.n(L_GamePlayer.pMana())),
+		"gold": int(J.n(J.g(r, "lastGold"))), "tro": tro,
+		"l": {"xp": tx("XP"), "up": tx("Level up"), "mana": tx("Mana"), "gold": tx("gold"), "room": tx("Room"),
+			"lost": tx("unraised bodies are lost"), "lost_tip": tx("Whatever you do not raise is gone when you move on")}}
+	return _place("win")
+
+static func win_on() -> bool:   # the room's card already shows its gold and trophies
+	return native and _lists.has("win")
+
+# a run lost: the same road, broken at the room where you fell, over the words on what felled you
+static func fell_wrap(r, html) -> Variant:
+	if not native: return html
+	var D = J.gi(L_GameData.DUNGEONS, J.g(r, "di"))
+	var rooms := int(J.n(J.g(r, "rooms")))
+	var road := rooms > 1 and not J.t(J.g(r, "tw")) and not J.t(J.g(r, "wk"))
+	_lists["fell"] = {"k": "fell", "road": road, "rooms": rooms, "room": int(J.n(J.g(r, "room"))), "done": false, "fell": true,
+		"boss": (_ic(L_UiIcons.ico(J.gi(J.g(D, "boss"), 0.0), 5.0, {"boss": true})) if road else {}),
+		"body": _tree(J.s(html)), "l": {"room": tx("Room")}}
+	return _place("fell")

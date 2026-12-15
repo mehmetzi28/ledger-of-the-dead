@@ -103,7 +103,13 @@ static func _draw_plate(c: Control, v: Dictionary) -> void:
 	# the name, the ward on the right
 	var x0 := 94.0
 	var bw := w - x0 - 6.0
-	c.draw_string(hf, Vector2(x0, 17), str(v.name), HORIZONTAL_ALIGNMENT_LEFT, (bw - 60) if v.ward > 0 else bw, 14, GOLD)
+	var room := bw
+	if v.ward > 0:
+		room = w - 10 - bf.get_string_size(num(v.ward, v.lang), HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x - 24 - x0
+	var fs := 14
+	while fs > 10 and hf.get_string_size(str(v.name), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
+		fs -= 1   # a long name (or a wide ward) shrinks the name rather than cut it
+	c.draw_string(hf, Vector2(x0, 17), str(v.name), HORIZONTAL_ALIGNMENT_LEFT, room, fs, GOLD)
 	if v.ward > 0:
 		var ws := num(v.ward, v.lang)
 		var ww := bf.get_string_size(ws, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x

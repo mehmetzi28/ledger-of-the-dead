@@ -487,6 +487,12 @@ func refresh(u: Dictionary) -> void:
 		rise()
 
 
+func clear_intent() -> void:   # the fight is over: no foe means anything any more
+	if _intent_lbl:
+		_intent_lbl.text = ""
+		_intent_ico.visible = false
+
+
 func show_details(on: bool) -> void:
 	# names and conditions for the foes and you; numbers only while the pointer is on a fighter
 	_name_lbl.visible = on

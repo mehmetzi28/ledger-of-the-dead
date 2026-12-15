@@ -632,6 +632,8 @@ func sync(state: Dictionary, animate_new := true) -> void:
 				count[str(it.tk)] = int(count.get(str(it.tk), 0)) + 1
 	for k in figures:
 		figures[k].set_threat(int(count.get(k, 0)))
+		if state.get("mode") != "battle":
+			figures[k].clear_intent()
 	_aim_line.visible = false
 
 

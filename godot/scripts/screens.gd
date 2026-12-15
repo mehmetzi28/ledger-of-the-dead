@@ -103,6 +103,10 @@ func build(n: Dictionary, width: float) -> Control:
 			return _trial(d, width)
 		"tower":
 			return _tower(d, width)
+		"win":
+			return _win(d, width)
+		"fell":
+			return _fell(d, width)
 	return null
 
 
@@ -4102,3 +4106,143 @@ func _loadouts(d: Dictionary, width: float) -> Control:   # a card a loadout: a 
 		card.add_child(v)
 		gs.add_child(card)
 	return gs
+
+
+# ------------------------------------------------------------------ A room won (R73)
+func _win(d: Dictionary, width: float) -> Control:   # the run's road, then what the fight gave, as tiles
+	var L: Dictionary = d.get("l", {})
+	var box := _card_box(Gothic.GOLD, 4)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	box.add_child(v)
+	if bool(d.get("road", false)):
+		v.add_child(_road(d))
+	var g := HFlowContainer.new()
+	g.add_theme_constant_override("h_separation", 8)
+	g.add_theme_constant_override("v_separation", 8)
+	g.add_child(_win_tile("xp", "+%s" % num(int(d.get("xp", 0))), str(L.get("xp", "XP")), Gothic.GOLD))
+	if int(d.get("ups", 0)) > 0:
+		g.add_child(_win_tile("up", str(L.get("up", "Level up")), "", Gothic.GOLD.lightened(0.2)))
+	var mt := _win_tile("mana", "%s/%s" % [num(int(d.get("mana", 0))), num(int(d.get("mmax", 0)))], str(L.get("mana", "Mana")), Color("6a9ae0"))
+	var mv: VBoxContainer = mt.get_child(0).get_child(1)
+	mv.add_child(_bar(float(d.get("mana", 0)) / maxf(1.0, float(d.get("mmax", 1))), Color("4a7ac8"), 5))
+	g.add_child(mt)
+	if int(d.get("gold", 0)) > 0:
+		g.add_child(_win_tile("gold", "+%s" % num(int(d.get("gold", 0))), str(L.get("gold", "gold")), COIN_COL.get("gold", Gothic.GOLD)))
+	for t in d.get("tro", []):
+		var tt := _card_box(Color("4a3e30"), 1)
+		var th := HBoxContainer.new()
+		th.add_theme_constant_override("separation", 6)
+		tt.add_child(th)
+		th.add_child(main._pic_frame(t.get("ic", {}), 30))
+		var tl := _label(str(t.get("name", "")) + ("" if int(t.get("n", 1)) <= 1 else " ×%d" % int(t.n)), Gothic.BONE, 13, Gothic.body_font(), false)
+		tl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		th.add_child(tl)
+		tt.tooltip_text = str(t.get("name", ""))
+		g.add_child(tt)
+	v.add_child(g)
+	var lost := _label(str(L.get("lost", "")), Gothic.BLOOD.lightened(0.25), 12, Gothic.body_font(), true)
+	lost.tooltip_text = str(L.get("lost_tip", ""))
+	lost.mouse_filter = Control.MOUSE_FILTER_PASS
+	v.add_child(lost)
+	return box
+
+
+func _win_tile(g: String, big: String, small: String, col: Color) -> PanelContainer:   # a sign on a disc, a number, its word
+	var t := _card_box(col, 1)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	t.add_child(h)
+	var s := Control.new()
+	s.custom_minimum_size = Vector2(30, 30)
+	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	s.draw.connect(func():
+		var c := s.size / 2.0
+		s.draw_circle(c, 14, Color(0.06, 0.05, 0.04))
+		s.draw_arc(c, 14, 0, TAU, 32, col.darkened(0.35), 1.5, true)
+		if g == "gold":
+			_coin_glyph(s, "gold", c, 9.0, col)
+		elif g == "mana":   # a drop
+			var pts := PackedVector2Array()
+			for j in 17:
+				var a := PI * j / 16.0
+				pts.append(c + Vector2(cos(a) * 6.5, 2.5 + sin(a) * 6.5))
+			pts.append(c + Vector2(0, -10))
+			s.draw_colored_polygon(pts, col)
+		elif g == "up":
+			_rec_glyph(s, "level", c, 9.0, col)
+		else:   # xp: a four-pointed star
+			var st := PackedVector2Array()
+			for j in 8:
+				var a := -PI / 2.0 + PI * j / 4.0
+				var rr := 10.0 if j % 2 == 0 else 3.5
+				st.append(c + Vector2(cos(a), sin(a)) * rr)
+			s.draw_colored_polygon(st, col))
+	h.add_child(s)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	v.custom_minimum_size.x = 64
+	v.add_child(_label(big, Gothic.BONE, 16, Gothic.heading_font(), false))
+	if small != "":
+		v.add_child(_label(small, Gothic.DIM, 11, Gothic.body_font(), false))
+	h.add_child(v)
+	return t
+
+
+func _road(d: Dictionary) -> Control:   # the run's rooms as pips on a path, the boss's face at its end
+	var L: Dictionary = d.get("l", {})
+	var fell := bool(d.get("fell", false))
+	var rooms := int(d.get("rooms", 1))
+	var room := int(d.get("room", 0))
+	var done := bool(d.get("done", false))
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	var road := Control.new()   # a path of rooms: walked ones lit, this one ringed, the boss's room last
+	road.custom_minimum_size = Vector2(0, 34)
+	road.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	road.tooltip_text = "%s %d / %d" % [str(L.get("room", "Room")), room + 1, rooms]
+	road.draw.connect(func():
+		var y := road.size.y / 2.0
+		var step := (road.size.x - 24.0) / maxf(1.0, float(rooms - 1))
+		for i in rooms - 1:
+			var lit := i < room or done
+			road.draw_line(Vector2(12 + i * step, y), Vector2(12 + (i + 1) * step, y), Gothic.GOLD.darkened(0.3) if lit else Color(0.2, 0.17, 0.14), 3.0)
+		for i in rooms:
+			var c := Vector2(12 + i * step, y)
+			var cleared := (i < room if fell else i <= room) or done
+			var last := i == rooms - 1
+			var r := 9.0 if last else 7.0
+			road.draw_circle(c, r + 2, Color(0.05, 0.04, 0.035))
+			road.draw_circle(c, r, (Gothic.BLOOD.lightened(0.1) if last else Gothic.GOLD.darkened(0.1)) if cleared else Color(0.16, 0.14, 0.12))
+			if i == room and fell:   # where you went down: a red cross
+				road.draw_circle(c, r, Color(0.25, 0.05, 0.04))
+				road.draw_line(c + Vector2(-5, -5), c + Vector2(5, 5), Gothic.BLOOD.lightened(0.35), 2.5)
+				road.draw_line(c + Vector2(5, -5), c + Vector2(-5, 5), Gothic.BLOOD.lightened(0.35), 2.5)
+			elif i == room and not done:
+				road.draw_arc(c, r + 5, 0, TAU, 28, Gothic.GOLD, 2.0, true)
+			if last:
+				if not (fell and i == room):
+					_rec_glyph(road, "skull", c, 5.0, Color(0.08, 0.06, 0.05) if cleared else Gothic.DIM))
+	h.add_child(road)
+	var bic: Dictionary = d.get("boss", {})
+	if not bic.is_empty():
+		var bf: Control = main._pic_frame(bic, 34)
+		bf.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(bf)
+	return h
+
+
+func _fell(d: Dictionary, width: float) -> Control:   # the road broken where you fell, then what felled you
+	var box := _card_box(Gothic.BLOOD, 4)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	box.add_child(v)
+	if bool(d.get("road", false)):
+		v.add_child(_road(d))
+	var body: Array = d.get("body", [])
+	if not body.is_empty():
+		var b := VBoxContainer.new()
+		page.render(b, body, maxf(200.0, width - 30.0))
+		v.add_child(b)
+	return box
