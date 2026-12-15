@@ -81,6 +81,10 @@ func build(n: Dictionary, width: float) -> Control:
 			return _cons(d, width)
 		"hforge":
 			return _hforge(d, width)
+		"trial":
+			return _trial(d, width)
+		"tower":
+			return _tower(d, width)
 	return null
 
 
@@ -3207,3 +3211,118 @@ func _hforge(d: Dictionary, width: float) -> Control:   # heart -> slot -> lines
 		av.add_child(_label(str(d.get("l_full", "")), Gothic.BLOOD.lightened(0.2), 12, Gothic.body_font(), false))
 	h.add_child(av)
 	return box
+
+
+# ------------------------------------------------------------------ The Trial and the Tower (R63 B)
+func _trial(d: Dictionary, width: float) -> Control:   # the gate's boss and line, the week's days left, the rooms' rules as doors
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	var box := _card_box(Color("6a4a2a"), 4)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	box.add_child(h)
+	h.add_child(main._pic_frame(d.get("ic", {}), 56))
+	var nv := VBoxContainer.new()
+	nv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nv.add_child(_label(str(d.get("name", "")), Gothic.BONE, 18, Gothic.heading_font(), false))
+	var sb := VBoxContainer.new()
+	page.render(sb, d.get("sub", []), maxf(200.0, width - 200.0))
+	nv.add_child(sb)
+	h.add_child(nv)
+	var left := int(d.get("left", 0))
+	var days := Control.new()   # the week: seven pips, the days still open lit
+	days.custom_minimum_size = Vector2(7 * 14 + 4, 20)
+	days.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	days.draw.connect(func():
+		for i in 7:
+			var on := i >= 7 - left
+			days.draw_circle(Vector2(8 + i * 14, 10), 5, Gothic.GOLD.darkened(0.15) if on else Color(0.15, 0.13, 0.11)))
+	h.add_child(days)
+	v.add_child(box)
+	var g := HFlowContainer.new()
+	g.add_theme_constant_override("h_separation", 8)
+	g.add_theme_constant_override("v_separation", 8)
+	var mods: Array = d.get("mods", [])
+	var cw := (width - 8 * (mods.size() - 1)) / maxf(1.0, float(mods.size())) if mods.size() <= 4 else 180.0
+	for i in mods.size():
+		var m: Dictionary = mods[i]
+		var mb := _card_box(Color("3a342c"), 2)
+		mb.custom_minimum_size.x = maxf(150.0, cw)
+		var mv := VBoxContainer.new()
+		mv.add_theme_constant_override("separation", 2)
+		mb.add_child(mv)
+		var dr := Control.new()   # an arched door with the rule's sign on it
+		dr.custom_minimum_size = Vector2(0, 54)
+		var mk := str(m.get("k", ""))
+		var n := i + 1
+		dr.draw.connect(func():
+			var cx := dr.size.x / 2.0
+			var pts := PackedVector2Array([Vector2(cx - 18, 52), Vector2(cx - 18, 20)])
+			for j in 9:
+				var a := PI + PI * j / 8.0
+				pts.append(Vector2(cx + cos(a) * 18, 20 + sin(a) * 18))
+			pts.append(Vector2(cx + 18, 52))
+			dr.draw_colored_polygon(pts, Color(0.09, 0.07, 0.06))
+			dr.draw_polyline(pts, Gothic.DIM.darkened(0.1), 1.5)
+			_cb_glyph(dr, {"volatile": "blast", "drought": "siphon", "fury": "frenzy", "bulwark": "guard", "horde": "reap", "hunger": "siphon", "mirror": "ward"}.get(mk, "curse"), Vector2(cx, 30), 9.0, Gothic.BLOOD.lightened(0.2))
+			dr.draw_string(Gothic.heading_font(), Vector2(cx - 30, 50), str(n), HORIZONTAL_ALIGNMENT_LEFT, 20, 11, Gothic.DIM))
+		mv.add_child(dr)
+		var nl := _label(str(m.get("name", "")), Gothic.BONE, 15, Gothic.heading_font(), true)
+		nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		mv.add_child(nl)
+		var dl := _label(str(m.get("desc", "")), Gothic.DIM.lightened(0.1), 12, Gothic.body_font(), true)
+		dl.custom_minimum_size.x = maxf(150.0, cw) - 24
+		mv.add_child(dl)
+		g.add_child(mb)
+	v.add_child(g)
+	return v
+
+
+func _tower(d: Dictionary, width: float) -> Control:   # ten stretches of ten floors, each crowned by its warden
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	var t1 := VBoxContainer.new()
+	page.render(t1, d.get("t1", []), width)
+	v.add_child(t1)
+	var ws: Array = d.get("ws", [])
+	var best := int(d.get("best", 0))
+	var n := maxi(1, ws.size())
+	var sw := floorf((width - 4) / n)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 0)
+	for i in ws.size():
+		var w: Dictionary = ws[i]
+		var col := VBoxContainer.new()
+		col.custom_minimum_size.x = sw
+		col.add_theme_constant_override("separation", 2)
+		var face := CenterContainer.new()
+		face.custom_minimum_size = Vector2(sw, 46)
+		if bool(w.get("seen", false)):
+			var fr: Control = main._pic_frame(w.get("ic", {}), minf(42.0, sw - 6))
+			if not bool(w.get("beat", false)):
+				fr.modulate = Color(0.75, 0.65, 0.65)
+			face.add_child(fr)
+		else:
+			face.add_child(_label("?", Gothic.DIM.darkened(0.2), 22, Gothic.heading_font(), false))
+		face.tooltip_text = str(w.get("name", ""))
+		col.add_child(face)
+		var f := int(w.get("f", 0))
+		var blk := Control.new()   # the stretch: floors f-9..f, filled to the best floor
+		blk.custom_minimum_size = Vector2(sw, 26)
+		var lit := clampf(float(best - (f - 10)) / 10.0, 0.0, 1.0)
+		var beat := bool(w.get("beat", false))
+		blk.draw.connect(func():
+			var r := Rect2(1, 2, sw - 2, 16)
+			blk.draw_rect(r, Color(0.08, 0.06, 0.05))
+			blk.draw_rect(Rect2(1, 2, (sw - 2) * lit, 16), Gothic.BLOOD.darkened(0.15) if not beat else Color("8a2a20"))
+			for k in 3:   # battlements
+				blk.draw_rect(Rect2(3 + k * (sw - 8) / 2.0 - 2, 0, 6, 3), Gothic.DIM.darkened(0.3))
+			blk.draw_rect(r, (Gothic.GOLD.darkened(0.2) if beat else Gothic.DIM.darkened(0.35)), false, 1.0)
+			blk.draw_string(Gothic.body_font(), Vector2(0, 26), str(f), HORIZONTAL_ALIGNMENT_CENTER, sw, 10, Gothic.GOLD.darkened(0.1) if beat else Gothic.DIM))
+		col.add_child(blk)
+		row.add_child(col)
+	v.add_child(row)
+	var t2 := VBoxContainer.new()
+	page.render(t2, d.get("t2", []), width)
+	v.add_child(t2)
+	return v
