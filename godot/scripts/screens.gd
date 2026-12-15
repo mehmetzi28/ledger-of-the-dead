@@ -59,6 +59,8 @@ func build(n: Dictionary, width: float) -> Control:
 			return _recs(d, width)
 		"mem":
 			return _mem(d, width)
+		"runs":
+			return _runs(d, width)
 	return null
 
 
@@ -68,7 +70,7 @@ func _icon_ids(d, out: Array = []) -> Array:
 		if d.has("ic") and d.ic is Dictionary and d.ic.has("k") and str(d.ic.k) != "":
 			out.append(str(d.ic.k))
 		for k in d:
-			if k == "body" or k == "bulk" or k == "card" or k == "acts" or k == "rest" or k == "info" or k == "act" or k == "extra" or k == "lines":
+			if k == "body" or k == "bulk" or k == "card" or k == "acts" or k == "rest" or k == "info" or k == "act" or k == "extra" or k == "lines" or k == "det":
 				out.append_array(page.icon_ids(d[k]))
 			elif d[k] is Dictionary or d[k] is Array:
 				_icon_ids(d[k], out)
@@ -2026,3 +2028,120 @@ func _mem(d: Dictionary, width: float) -> Control:   # a lost name: its headston
 			a.add_child(_btn({"a": b.a, "k": b.get("k"), "label": b.get("label", ""), "on": b.get("on", true), "tip": b.get("tip", ""), "primary": false}))
 		v.add_child(a)
 	return box
+
+
+
+# ------------------------------------------------------------------ History's runs (R59 C)
+const RES_COL := {"cleared": Color("9fc47a"), "fell": Color("d0604a"), "fled": Color("948a78"), "left": Color("c9a24a")}
+
+func _runs(d: Dictionary, width: float) -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	for r in d.get("runs", []):
+		v.add_child(_run(r, d.get("l", {}), width))
+	return v
+
+
+func _run(r: Dictionary, L: Dictionary, width: float) -> Control:
+	var rc: Color = RES_COL.get(str(r.get("res", "")), Gothic.DIM)
+	var box := _card_box(rc.darkened(0.45), 3)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 4)
+	box.add_child(outer)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	outer.add_child(h)
+	var sg := str(r.get("sign", "gate"))
+	var gc: Color = _rank_col(int(r.get("ri", 0))) if sg == "gate" else Gothic.BONE.darkened(0.15)
+	var sign := Control.new()
+	sign.custom_minimum_size = Vector2(46, 46)
+	sign.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	sign.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sign.draw.connect(func():
+		var c := Vector2(23, 23)
+		sign.draw_circle(c, 21, Color("0c0a08"))
+		sign.draw_arc(c, 21, 0, TAU, 40, rc, 2.5)
+		if sg == "gate":
+			var f: Font = Gothic.heading_font()
+			var t := str(r.get("rank", "?"))
+			var tw := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+			sign.draw_string(f, Vector2(c.x - tw * 0.5, c.y + 7), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, gc)
+		else:
+			_rec_glyph(sign, sg, c, 12.0, gc))
+	h.add_child(sign)
+	var mid := VBoxContainer.new()
+	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mid.add_theme_constant_override("separation", 0)
+	h.add_child(mid)
+	var top := HFlowContainer.new()
+	top.add_theme_constant_override("h_separation", 8)
+	top.add_child(_label(str(r.get("where", "")), Gothic.BONE, 17, Gothic.heading_font(), false))
+	for t in r.get("tags", []):
+		var tl := _label(str(t), Gothic.DIM, 13, Gothic.body_font(), false)
+		tl.size_flags_vertical = Control.SIZE_SHRINK_END
+		top.add_child(tl)
+	mid.add_child(top)
+	var sub := HFlowContainer.new()
+	sub.add_theme_constant_override("h_separation", 8)
+	sub.add_child(_label(str(r.get("resl", "")), rc, 15, Gothic.strong_font(), false))
+	if str(r.get("boss", "")) != "":
+		sub.add_child(_label(("☠ " if r.get("bs", false) else "") + str(r.boss), Gothic.DIM, 13, Gothic.body_font(), false))
+	if str(r.get("sec", "")) != "":
+		sub.add_child(_label("☠ " + str(r.sec), Gothic.BLOOD.lightened(0.2), 13, Gothic.body_font(), false))
+	mid.add_child(sub)
+	var day := _label(str(L.get("day", "Day")) + " " + str(int(r.get("day", 0))), Gothic.DIM, 13, Gothic.body_font(), false)
+	day.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	h.add_child(day)
+	# its numbers, each a small drawn sign and a figure
+	var stats := HFlowContainer.new()
+	stats.add_theme_constant_override("h_separation", 14)
+	stats.add_theme_constant_override("v_separation", 4)
+	for p in r.get("n", []):
+		var k := str(p[0])
+		var n := float(p[1])
+		var cell := HBoxContainer.new()
+		cell.add_theme_constant_override("separation", 4)
+		cell.tooltip_text = str(L.get(k, k))
+		cell.mouse_filter = Control.MOUSE_FILTER_PASS
+		var ic := Control.new()
+		ic.custom_minimum_size = Vector2(18, 18)
+		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ic.draw.connect(func(): _run_stat(ic, k, Vector2(9, 9), 7.5))
+		cell.add_child(ic)
+		cell.add_child(_label(num(n) if (k != "turns" or n > 0) else "–", Gothic.BONE if n > 0 else Gothic.DIM, 14, Gothic.body_font(), false))
+		stats.add_child(cell)
+	stats.custom_minimum_size.x = 0
+	var pad := MarginContainer.new()
+	pad.add_theme_constant_override("margin_left", 56)
+	pad.add_child(stats)
+	outer.add_child(pad)
+	if r.get("det") is Array and not r.det.is_empty():
+		var dv := VBoxContainer.new()
+		var dp := MarginContainer.new()
+		dp.add_theme_constant_override("margin_left", 56)
+		dp.add_child(dv)
+		outer.add_child(dp)
+		page.render(dv, r.det, width - 90.0)
+	return box
+
+
+func _run_stat(ci: CanvasItem, k: String, c: Vector2, r: float) -> void:   # a run's number's sign
+	if k == "turns":   # an hourglass
+		ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.7, -1) * r, c + Vector2(0.7, -1) * r, c, ]), Gothic.DIM)
+		ci.draw_colored_polygon(PackedVector2Array([c, c + Vector2(0.7, 1) * r, c + Vector2(-0.7, 1) * r]), Gothic.GOLD.darkened(0.2))
+	elif k == "rooms":   # a door
+		ci.draw_rect(Rect2(c + Vector2(-0.6, -0.9) * r, Vector2(1.2, 1.9) * r), Color("6a5440"))
+		ci.draw_circle(c + Vector2(0.3, 0.1) * r, r * 0.12, Gothic.GOLD)
+	elif k == "kills":
+		_rec_glyph(ci, "skull", c, r, Gothic.BONE.darkened(0.1))
+	elif k == "xp":
+		_rec_glyph(ci, "level", c, r, Color("7aa6d8"))
+	elif k == "gold":
+		_rec_glyph(ci, "gold", c, r, Gothic.GOLD)
+	elif k == "gear":
+		_cb_glyph(ci, "strike", c, r * 0.95, Gothic.BONE.darkened(0.1))
+	elif k == "raised":   # a hand of bone rising
+		ci.draw_line(c + Vector2(0, 1) * r, c + Vector2(0, -0.2) * r, Color("8fd08a"), 2.0)
+		for i in 3:
+			ci.draw_line(c + Vector2(-0.5 + i * 0.5, -0.2) * r, c + Vector2(-0.6 + i * 0.6, -1) * r, Color("8fd08a"), 1.5)
