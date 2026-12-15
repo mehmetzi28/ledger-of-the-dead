@@ -381,7 +381,10 @@ static func recordsHTML():
 	var _f2 = func(o = null):
 		return ((((("<b>" + J.s(J.fcall(n, [(o.get("v") if o is Dictionary else J.g(o, "v"))]))) + "</b> <span class=\"dim\">&middot; day ") + J.s((o.get("day") if o is Dictionary else J.g(o, "day")))) + "</span>") if (o is Array or o is Dictionary or (o and o == o)) else "<span class=\"dim\">not yet</span>")
 	var on = _f2
+	L_Screens.rec_reset()
 	var _f3 = func(t = null, v_1 = null):
+		var nat = L_Screens.rec_row(t, v_1)   # R59: a plaque on the native Records screen
+		if nat != null: return nat
 		return (((("<div class=\"tt-row\"><div><h4>" + J.s(t)) + "</h4></div><div class=\"rec-v\">") + J.s(v_1)) + "</div></div>")
 	var row = _f3
 	var _f4 = func(k = null):
