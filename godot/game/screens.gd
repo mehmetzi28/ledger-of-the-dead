@@ -124,7 +124,7 @@ static func data() -> Variant:   # {key: data} of the screens the page placed, o
 		elif k == "bstrip": o[k] = _lists.get(k)
 		elif k == "places": o[k] = _lists.get(k)
 		elif k.begins_with("vcard:"): o[k] = vcard(k.substr(6))
-		elif k.begins_with("bes:") or k.begins_with("besg:"): o[k] = _lists.get(k)
+		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:"): o[k] = _lists.get(k)
 	return o
 
 static func _place(k: String) -> String:
@@ -633,4 +633,28 @@ static func besg_place(di, D_, list, kn, open: bool) -> Variant:
 	_lists[key] = {"k": "besg", "i": int(J.n(di)), "rank": J.s(J.gi(L_GameData.RANKS, di)), "name": tx(J.g(D_, "name")), "open": open,
 		"met": met, "studied": stud, "total": tot, "mix": mix, "unknown": tx("Tier mix unknown. Study an enemy here to learn it."),
 		"l_met": tx("Met"), "l_studied": tx("Studied"), "l_fold": tx("Fold"), "l_open": tx("Open")}
+	return _place(key)
+
+# a title in the Collection (titleListHTML): a medallion in its rarity's colour, its name and tags, its lines and buttons
+static func title_wrap(t, html, got, on, ins, hid) -> Variant:
+	if not native: return html
+	var tree := _tree(J.s(html))
+	var body := []
+	var acts := []
+	for top in tree:
+		if not (top is Dictionary): continue
+		for x in top.get("kids", []):
+			if not (x is Dictionary): continue
+			if J.s(x.get("t", "")) == "box" and body.is_empty() and acts.is_empty():
+				for y in x.get("kids", []):
+					if y is Dictionary and J.s(y.get("t", "")) == "h": continue
+					body.append(y)
+			else:
+				acts.append(x)
+	var p = L_GamePlayer.titleProg(t) if not J.t(got) and not J.t(hid) else null
+	var key := "tt:" + str(active.size())
+	_lists[key] = {"k": "title", "name": "???" if J.t(hid) else tx(J.g(t, "name")), "r": int(J.n(J.g(t, "r"))), "rar": tx(J.gi(L_GameData.TIERS, J.g(t, "r"))),
+		"got": J.t(got), "on": J.t(on), "ins": J.t(ins), "hid": J.t(hid), "body": body, "acts": acts if J.t(got) else [],
+		"pv": J.n(J.g(p, "v")) if J.t(p) else -1.0, "pn": J.n(J.g(p, "n")) if J.t(p) else 0.0,
+		"l_worn": tx("Worn"), "l_ins": tx("Inscribed"), "l_hidden": tx("Hidden"), "l_locked": tx("Locked")}
 	return _place(key)
