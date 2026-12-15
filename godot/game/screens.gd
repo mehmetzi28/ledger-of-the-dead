@@ -124,7 +124,7 @@ static func data() -> Variant:   # {key: data} of the screens the page placed, o
 		elif k == "bstrip": o[k] = _lists.get(k)
 		elif k == "places" or k == "doors": o[k] = _lists.get(k)
 		elif k.begins_with("vcard:"): o[k] = vcard(k.substr(6))
-		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k == "runs" or k == "purse": o[k] = _lists.get(k)
+		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k == "runs" or k == "purse": o[k] = _lists.get(k)
 	return o
 
 static func _place(k: String) -> String:
@@ -957,4 +957,24 @@ static func picks(kind: String, list, html) -> Variant:
 	if tiles.is_empty(): return html
 	var key := "pick:" + str(active.size())
 	_lists[key] = {"k": "picks", "kind": kind, "tiles": tiles}
+	return _place(key)
+
+# ------------------------------------------------------------------ Brewing (R60 C)
+# brewHTML's recipes, one screen per kind (oils, incense, charms, banners, draughts): a drawn vessel, the stock as pips,
+# what it does, what it needs, the brew button.
+static var _brew_keys := {}
+static func brew_reset() -> void:
+	_brew_keys = {}
+
+static func brew_wrap(id, B, n, cap, html) -> Variant:
+	if not native: return html
+	var kind := J.s(J.g(B, "kind"))
+	var o := {"id": J.s(id), "name": tx(J.g(B, "name")), "n": int(J.n(n)), "cap": int(J.n(cap)), "desc": tx(J.g(B, "desc")),
+		"needs": tx("Needs " + J.s(L_UiPanels.partsTxt(B)) + "."), "acts": _btns(_tree(J.s(html)))}
+	if _brew_keys.has(kind):
+		_lists[_brew_keys[kind]].recs.append(o)
+		return ""
+	var key := "brew:" + kind
+	_brew_keys[kind] = key
+	_lists[key] = {"k": "brews", "kind": kind, "recs": [o]}
 	return _place(key)

@@ -240,6 +240,7 @@ static func runeRowHTML(s = null):
 	return (("<div class=\"rune-row chips\"><span class=\"u-sub\">Rune:</span>" + J.mc_join(J.mc_map(own, _f4), "")) + "</div>")
 
 static func brewHTML():
+	L_Screens.brew_reset()
 	var h = ("<p class=\"group-h\">Brewing</p>" + J.s(L_UiPanels.brief("brew2", "Recipes take trophy parts of a role (the part words: Fang, Hide, Relic...) from a gate or deeper, plus a little gold. Tower trophies count as the deepest gate. Oils, incense and charms wait in your stash for the Gates page, banners for tonight's raids; draughts go on your belt.", "q-note")))
 	var _f1 = func(r = null):
 		return ((J.s(L_GameBrew.partCount(r, 0.0)) + " ") + J.s(r))
@@ -254,7 +255,7 @@ static func brewHTML():
 			var B = J.gi(L_GameBrew.BREWS, id_1)
 			var n_1 = ((J.gi((L_GameData.S.get("belt") if L_GameData.S is Dictionary else J.g(L_GameData.S, "belt")), (B.get("belt") if B is Dictionary else J.g(B, "belt"))) if J.t(J.gi((L_GameData.S.get("belt") if L_GameData.S is Dictionary else J.g(L_GameData.S, "belt")), (B.get("belt") if B is Dictionary else J.g(B, "belt")))) else 0.0) if J.t((B.get("belt") if B is Dictionary else J.g(B, "belt"))) else L_GameBrew.stashN(id_1))
 			var cap = (L_GameBrew.beltMax() if J.t((B.get("belt") if B is Dictionary else J.g(B, "belt"))) else L_GameBrew.BREW_STASH)
-			return (((((((((((((((("<div class=\"tt-row\"><div><h4>" + J.s((B.get("name") if B is Dictionary else J.g(B, "name")))) + " <span class=\"u-tag\">") + J.s(n_1)) + "/") + J.s(cap)) + "</span></h4><div class=\"u-sub\">") + J.s((B.get("desc") if B is Dictionary else J.g(B, "desc")))) + " Needs ") + J.s(L_UiPanels.partsTxt(B))) + ".</div></div><button class=\"btn small primary\" data-a=\"brewx\" data-k=\"") + J.s(id_1)) + "\"") + ("" if J.t(L_GameBrew.brewCan(id_1)) else " disabled")) + ">Brew &middot; ") + J.s(L_UiPanels.gold(L_GameBrew.brewGold(id_1)))) + "</button></div>")
+			return L_Screens.brew_wrap(id_1, B, n_1, cap, (((((((((((((((("<div class=\"tt-row\"><div><h4>" + J.s((B.get("name") if B is Dictionary else J.g(B, "name")))) + " <span class=\"u-tag\">") + J.s(n_1)) + "/") + J.s(cap)) + "</span></h4><div class=\"u-sub\">") + J.s((B.get("desc") if B is Dictionary else J.g(B, "desc")))) + " Needs ") + J.s(L_UiPanels.partsTxt(B))) + ".</div></div><button class=\"btn small primary\" data-a=\"brewx\" data-k=\"") + J.s(id_1)) + "\"") + ("" if J.t(L_GameBrew.brewCan(id_1)) else " disabled")) + ">Brew &middot; ") + J.s(L_UiPanels.gold(L_GameBrew.brewGold(id_1)))) + "</button></div>"))   # R60 C: a recipe card on the native Brewing page
 		h = (J.s(h) + (((("<p class=\"group-h\">" + J.s(J.gi(L_GameBrew.BREW_KIND_NAME, kind))) + "</p><div class=\"items\">") + J.mc_join(J.mc_map(J.mc_filter(L_GameBrew.BREW_IDS, _f3), _f4), "")) + "</div>"))
 		pass
 	return h
