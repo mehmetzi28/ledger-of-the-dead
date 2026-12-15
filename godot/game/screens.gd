@@ -12,6 +12,7 @@ static var _lists := {}      # what each list screen was asked to show (the page
 static var _items := []      # the item cards the page placed: {it, acts, cmp}
 static var _in_item := false
 static var _in_gate := false
+static var _in_town := false   # building the web HTML a Necropolis screen is cut from
 
 # ------------------------------------------------------------------ helpers
 static func S() -> Dictionary:
@@ -116,6 +117,10 @@ static func data() -> Variant:   # {key: data} of the screens the page placed, o
 		elif k.begins_with("it"): o[k] = item_card(int(k.substr(2)))
 		elif k.begins_with("sk:"): o[k] = _lists.get(k)
 		elif k.begins_with("gate"): o[k] = gate_card(int(k.substr(4)))
+		elif k == "siege": o[k] = siege_plan()
+		elif k == "dread": o[k] = dread_card()
+		elif k.begins_with("bld:"): o[k] = bld_card(k.substr(4))
+		elif k == "bstrip": o[k] = _lists.get(k)
 	return o
 
 static func _place(k: String) -> String:
@@ -400,3 +405,121 @@ static func charm_list() -> Dictionary:
 			"acts": _btns(_tree("<div class=\"mrow\">" + acts + "</div>")),
 		})
 	return o
+
+# ------------------------------------------------------------------ the Necropolis (R56 part C)
+# the coming siege (siegePlanHTML): each wave as a row of the foes' faces, the roads as buttons
+static func siege_place() -> Variant:
+	if not native: return null
+	return _place("siege")
+
+static func siege_plan() -> Dictionary:
+	var t = L_GameSiege2.siegeTier()
+	var W = L_GamePhasesTown.SIEGE_WAVE if J.le(t, 1.0) else J.gi(L_GameSiege2.STIER_WAVES, J.n(t) - 1.0)
+	var purge := J.t(L_GameSiege2.purgeDue())
+	var waves := []
+	for w in J.iter(W):
+		var seen := {}
+		var row := []
+		for k0 in J.iter(w):
+			var k := J.s(k0).replace("*", "")
+			var boss := k == "boss"
+			var nm := ""
+			if boss: nm = J.s(L_GameSiege2.siegeBossName(t))
+			else:
+				var F = J.gi(L_GameSiege2.SIEGE2_FOES, k)
+				nm = J.s(J.gi(F, 0.0)) if J.t(F) else J.s(J.gi(J.gi(L_GamePhasesTown.SIEGE_FOES, k), 0.0))
+			if seen.has(nm):
+				seen[nm]["n"] += 1
+				continue
+			var kit = J.gi(L_GameKits.KIT_OF, nm)
+			var f := {"name": tx(nm), "kit": tx(J.g(J.gi(L_GameKits.KITS, kit), "name")) if J.t(kit) else "", "boss": boss, "n": 1,
+				"ic": _ic(L_UiIcons.ico(nm, 0.0, {"boss": true} if boss else {}))}
+			seen[nm] = f
+			row.append(f)
+		waves.append(row)
+	var rd := J.s(L_GameSiege2.siegeRoad())
+	var roads := []
+	if rd != "all":
+		for r in J.iter(L_GameSiege2.ROAD_IDS):
+			roads.append(_btn("sroad", r, J.s(J.g(J.gi(L_GameSiege2.ROADS, r), "name")), true, J.s(r) == rd))
+	return {"k": "siege", "tier": int(J.n(t)), "title": tx("The Purge") if purge else tx("Tier " + J.s(t) + ": " + J.s(J.g(J.gi(L_GameSiege2.STIERS, J.n(t) - 1.0), "name"))),
+		"purge": purge, "waves": waves, "road": tx(J.g(J.gi(L_GameSiege2.ROADS, rd), "desc")), "all": rd == "all", "roads": roads}
+
+# the town's dread (dreadHTML): a drawn meter over its four bands, the band's effect, upkeep and the tithe
+static func dread_place() -> Variant:
+	if not native or _in_town: return null
+	return _place("dread")
+
+static func dread_card() -> Dictionary:
+	_in_town = true
+	var html := J.s(L_GameDread.dreadHTML())
+	_in_town = false
+	var b = L_GameDread.dreadBand()
+	var bands := []
+	for x in J.iter(L_GameDread.DREAD_BANDS):
+		bands.append({"id": J.s(J.g(x, "id")), "name": tx(J.g(x, "name")), "min": J.n(J.g(x, "min"))})
+	var rest := []
+	for n in _inner(_tree(html), "dread-card"):
+		if not (n is Dictionary): continue
+		var cls := J.s(n.get("cls", ""))
+		if cls.begins_with("meter") or J.s(n.get("t", "")) == "i": continue
+		if rest.is_empty() and not (cls.contains("u-sub") or J.s(n.get("t", "")) == "btn" or cls.contains("q-note") or J.s(n.get("t", "")) == "fold"): continue   # the band's name and effect, drawn by the screen
+		rest.append(n)
+	var up = L_GameDread.upkeepAll()
+	var upk := ""
+	if J.t(up):
+		upk = "Upkeep: " + J.s(up) + " gold a day at dawn."
+		var unpaid = J.g(S(), "unpaid")
+		if J.t(unpaid) and J.t(J.length_(J.call_static("Object", "keys", [unpaid]))):
+			var names := []
+			for k in J.iter(J.call_static("Object", "keys", [unpaid])): names.append(J.s(J.g(J.gi(L_GamePhasesTown.BUILD, k), "name")))
+			upk += " Unpaid: " + ", ".join(names) + "."
+	return {"k": "dread", "d": J.m_round(L_GameDread.dreadOf()), "upkeep": tx(upk) if upk != "" else "", "id": J.s(J.g(b, "id")), "name": tx(J.g(b, "name")), "fx": tx(J.g(b, "fx")),
+		"bands": bands, "rest": rest}
+
+# a building's card in the town's list (bldRow): its name and level as pips, its lines, its button
+static func bld_place(k) -> Variant:
+	if not native or _in_town: return null
+	return _place("bld:" + J.s(k))
+
+static func bld_card(k: String) -> Dictionary:
+	_in_town = true
+	var html := J.s(L_UiTown.bldRow(k, J.fcall(L_GamePhasesTown.siegeOpen, [])))
+	_in_town = false
+	var B = J.gi(L_GamePhasesTown.BUILD, k)
+	var dmg := J.eq(J.g(L_GamePhasesTown.sg(), "dmg"), k)
+	var tree := _tree(html)
+	var info := []
+	var act := []
+	var extra := []
+	for top in tree:
+		if not (top is Dictionary): continue
+		if J.s(top.get("cls", "")).begins_with("tt-row"):
+			var first := true
+			for x in top.get("kids", []):
+				if first and x is Dictionary and J.s(x.get("t", "")) == "box":
+					first = false
+					for y in x.get("kids", []):
+						if y is Dictionary and J.s(y.get("t", "")) == "h": continue
+						info.append(y)
+				else:
+					act.append(x)
+		else:
+			extra.append(top)
+	return {"k": "bld", "id": k, "name": tx(J.g(B, "name")), "lv": int(J.n(L_GamePhasesTown.blRaw(k))), "max": int(J.n(L_GamePhasesTown.BUILD_MAX)),
+		"dmg": dmg, "info": info, "act": act, "extra": extra}
+
+# the strip of buildings (buildHTML's village, when the town's plan is not shown): a tile per building with its level
+static func bstrip_place(keys, sel, list) -> Variant:
+	if not native: return null
+	var tiles := []
+	for k in J.iter(keys):
+		var lv = L_GamePhasesTown.blRaw(k)
+		var dmg := J.eq(J.g(L_GamePhasesTown.sg(), "dmg"), k)
+		var c = L_GamePhasesTown.buildCost(k)
+		var can := J.t(c) and not dmg and J.ge(J.g(S(), "gold"), J.gi(c, 0.0)) and J.ge(J.bor(J.g(S(), "dust"), 0.0), J.gi(c, 1.0))
+		tiles.append({"k": J.s(k), "name": tx(J.g(J.gi(L_GamePhasesTown.BUILD, k), "name")), "lv": int(J.n(lv)), "dmg": dmg, "can": can,
+			"sel": not J.t(list) and J.eq(k, sel)})
+	_lists["bstrip"] = {"k": "bstrip", "tiles": tiles, "max": int(J.n(L_GamePhasesTown.BUILD_MAX)), "list": J.t(list),
+		"all": tx("Show every building as a list")}
+	return _place("bstrip")
