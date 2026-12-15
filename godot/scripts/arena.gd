@@ -6,6 +6,7 @@ const Figure = preload("res://scripts/figure.gd")
 const World = preload("res://scripts/world.gd")
 
 signal unit_clicked(key: String)
+signal inspect(key: String, on: bool)   # R75: the pointer is on a fighter, or left it
 
 const THEMES := {
 	# gate index: [floor colour, fog/sky colour, light colour, torch colour]
@@ -642,6 +643,7 @@ var _aim_line: MeshInstance3D
 
 
 func _on_hover(k: String, on: bool) -> void:   # R71: hovering a foe draws its blow to the one it aims at
+	inspect.emit(k, on)
 	if _aim_line == null:
 		return
 	if not on or not _aims.has(k) or not figures.has(_aims[k]) or not figures.has(k):

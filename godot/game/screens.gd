@@ -1336,3 +1336,17 @@ static func hunt_place(html) -> Variant:
 
 static func hunt_on() -> bool:   # the gates page's head card shows the omens
 	return native and _lists.has("hunt")
+
+# ------------------------------------------------------------------ A fighter looked at (R75)
+# the web chips of a fighter's conditions (stPills) as {k, l, t}: the sign's key, its word with turns, what it does
+static var _pill_rx: RegEx = null
+static func pills(html) -> Array:
+	var out := []
+	if J.s(html) == "": return out
+	if _pill_rx == null:
+		_pill_rx = RegEx.create_from_string("<span class=\"pill p-([a-z]+)\" title=\"([^\"]*)\">(.*?)</span>")
+	var tag := RegEx.create_from_string("<[^>]*>")
+	for m in _pill_rx.search_all(J.s(html)):
+		var l := tag.sub(m.get_string(3), "", true).replace("&middot;", "·").strip_edges()
+		out.append({"k": m.get_string(1), "l": tx(l), "t": tx(m.get_string(2).replace("&middot;", "·"))})
+	return out

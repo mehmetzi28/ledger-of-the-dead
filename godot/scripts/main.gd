@@ -76,6 +76,7 @@ func _ready() -> void:
 	arena = Arena.new()
 	add_child(arena)
 	arena.unit_clicked.connect(_on_unit)
+	arena.inspect.connect(_inspect)
 	arena.world.picked.connect(func(a, k): _press(a, k))
 	_build_ui()
 	_load_sound()
@@ -536,6 +537,7 @@ func _apply(res: Dictionary) -> void:
 			elif ev.t == "sfx":
 				Sound.play(str(ev.k))
 		arena.sync(state)
+		_insp_refresh()
 		_fade_veil(0.0, 0.35)
 		var r: Dictionary = state.get("run", {})
 		if bool(r.get("boss", false)):
@@ -547,6 +549,7 @@ func _apply(res: Dictionary) -> void:
 		await arena.play(events, speed, func(ev): _log_line(ev.m, ev.c))
 		arena.numbers(state.get("fx", {}))
 		arena.sync(state)
+		_insp_refresh()
 		if mode == "town":
 			arena.set_theme(-1)
 		if prev_mode == "battle" and mode == "raise":
@@ -1013,6 +1016,11 @@ func _auto() -> void:
 		await get_tree().create_timer(1.0).timeout
 		if opts.has("aim") and state.get("foes", []).size():   # --aim: as if the pointer were on the first foe
 			arena._on_hover(str(state.foes[0].key), true)
+		if opts.has("inspect"):   # --inspect[=N]: the card of the Nth fighter (foes first, then yours), as if hovered
+			var all: Array = state.get("foes", []) + [state.get("hero", {})] + state.get("army", [])
+			var ik := str(all[clampi(int(opts.get("inspect", 0)), 0, all.size() - 1)].get("key", ""))
+			arena._on_hover(ik, true)
+			await get_tree().process_frame
 		await _shot()
 		return
 	if opts.has("shot") and opts.get("at", "battle") == "battle":
@@ -1256,3 +1264,163 @@ func _shot() -> void:
 	img.save_png(str(opts.shot))
 	print("screenshot: " + str(opts.shot))
 	get_tree().quit(0)
+
+
+# ------------------------------------------------------------------ R75: a fighter looked at
+## Hovering a fighter opens a card beside it: its name, kind, role and level, health (and ward, and mana for you), each
+## condition as its sign with its word and what it does, and for a foe what it means to do next.
+var _insp: PanelContainer
+var _insp_key := ""
+
+func _unit_of(k: String) -> Dictionary:
+	if state.get("hero") is Dictionary and str(state.hero.get("key", "")) == k:
+		return state.hero
+	for u in state.get("army", []) + state.get("foes", []):
+		if str(u.get("key", "")) == k:
+			return u
+	return {}
+
+
+func _inspect(k: String, on: bool) -> void:
+	if not on:
+		if _insp_key == k and _insp:
+			_insp.queue_free()
+			_insp = null
+			_insp_key = ""
+		return
+	if _insp:
+		_insp.queue_free()
+		_insp = null
+	var u := _unit_of(k)
+	var f = arena.figures.get(k)
+	if u.is_empty() or f == null:
+		return
+	_insp_key = k
+	_insp = _insp_card(u)
+	_insp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ui.add_child(_insp)
+	_insp.reset_size()
+	var at: Vector2 = arena.cam.unproject_position(f.global_position + Vector3(0, 1.0, 0))
+	var vs := get_viewport().get_visible_rect().size
+	var foe := str(u.get("side", "")) == "foe"
+	var x := at.x + 60.0 if not foe else at.x - 60.0 - _insp.size.x
+	_insp.position = Vector2(clampf(x, 8.0, vs.x - _insp.size.x - 8.0), clampf(at.y - _insp.size.y * 0.5, 56.0, vs.y - _insp.size.y - 8.0))
+	_insp.modulate.a = 0.0
+	create_tween().tween_property(_insp, "modulate:a", 1.0, 0.12)
+
+
+func _insp_card(u: Dictionary) -> PanelContainer:
+	var foe := str(u.get("side", "")) == "foe"
+	var edge := Gothic.BLOOD if foe else Gothic.GOLD
+	var p := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.07, 0.055, 0.045, 0.96)
+	sb.border_color = edge.darkened(0.3)
+	sb.set_border_width_all(1)
+	sb.border_width_top = 3
+	sb.set_corner_radius_all(4)
+	sb.set_content_margin_all(10)
+	sb.shadow_color = Color(0, 0, 0, 0.6)
+	sb.shadow_size = 8
+	p.add_theme_stylebox_override("panel", sb)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 5)
+	v.custom_minimum_size.x = 260
+	p.add_child(v)
+	var mk := func(t: String, c: Color, px: int, font: Font, wrap := false) -> Label:
+		var l := Label.new()
+		l.text = t
+		l.add_theme_color_override("font_color", c)
+		l.add_theme_font_size_override("font_size", px)
+		l.add_theme_font_override("font", font)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if wrap:
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.custom_minimum_size.x = 220
+		return l
+	var hd := HBoxContainer.new()
+	hd.add_theme_constant_override("separation", 8)
+	var nm: Label = mk.call(str(u.get("name", "")), edge.lightened(0.2), 17, Gothic.heading_font())
+	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hd.add_child(nm)
+	var tag := "Boss" if u.get("boss", false) else ("Elite" if u.get("elite", false) else "")
+	if tag != "":
+		hd.add_child(mk.call(T(tag), Color("f2902e"), 13, Gothic.heading_font()))
+	v.add_child(hd)
+	var bits := []
+	if str(u.get("kind", "")) != "" and str(u.get("kind", "")) != str(u.get("name", "")):
+		bits.append(T(str(u.kind)))
+	var role := str(u.get("role", ""))
+	if role != "" and role != "hero":
+		bits.append(T(role.capitalize()))
+	if int(u.get("lvl", 0)) > 0:
+		bits.append("%s %d" % [T("Lv"), int(u.lvl)])
+	if str(u.get("row", "")) != "":
+		bits.append(T("Front row") if str(u.row) == "front" else T("Back row"))
+	if not bits.is_empty():
+		v.add_child(mk.call(" · ".join(bits), Gothic.DIM, 12, Gothic.body_font(), true))
+	var hp := float(u.get("hp", 0))
+	var mx := maxf(1.0, float(u.get("max", 1)))
+	v.add_child(_insp_bar(hp / mx, Color("b2342a") if hp / mx >= 0.3 else Color("e0703a"), "%s %s / %s" % [T("HP"), Hud.num(hp, _lg()), Hud.num(mx, _lg())]))
+	if float(u.get("shield", 0)) > 0:
+		v.add_child(mk.call("%s %s" % [T("Bone Ward"), Hud.num(float(u.shield), _lg())], Color("c8d0d8"), 13, Gothic.body_font()))
+	if u.has("maxMana"):
+		v.add_child(_insp_bar(float(u.get("mana", 0)) / maxf(1.0, float(u.maxMana)), Color("4a7ac8"), "%s %s / %s" % [T("Mana"), Hud.num(float(u.get("mana", 0)), _lg()), Hud.num(float(u.maxMana), _lg())]))
+	var it = u.get("intent")
+	if foe and it is Dictionary and str(it.get("k", "")) != "" and hp > 0 and str(state.get("mode", "")) == "battle":
+		v.add_child(_insp_row(Figure.intent_icon(str(it.k)), str(it.get("txt", "")), str(it.get("tip", "")), Color("ff8f6b"), mk))
+	for pl in u.get("pills", []):
+		v.add_child(_insp_row(Figure.status_icon(str(pl.get("k", ""))), str(pl.get("l", "")), str(pl.get("t", "")), Gothic.BONE, mk))
+	return p
+
+
+func _insp_bar(f: float, c: Color, txt: String) -> Control:   # a meter with its numbers on it
+	var bar := Control.new()
+	bar.custom_minimum_size = Vector2(0, 18)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ff := clampf(f, 0.0, 1.0)
+	bar.draw.connect(func():
+		var r := Rect2(Vector2.ZERO, bar.size)
+		bar.draw_rect(r, Color("0c0a08"))
+		bar.draw_rect(Rect2(Vector2(1, 1), Vector2((bar.size.x - 2) * ff, bar.size.y - 2)), c)
+		bar.draw_rect(r, Color("2a241e"), false, 1.0)
+		var fnt := Gothic.body_font()
+		var w := fnt.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+		bar.draw_string_outline(fnt, Vector2((bar.size.x - w) / 2.0, 13), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 3, Color.BLACK)
+		bar.draw_string(fnt, Vector2((bar.size.x - w) / 2.0, 13), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Gothic.BONE))
+	return bar
+
+
+func _insp_row(tex: Texture2D, head: String, tip: String, c: Color, mk: Callable) -> Control:   # a sign, its word, what it does
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	var tr := TextureRect.new()
+	tr.texture = tex
+	tr.custom_minimum_size = Vector2(24, 24)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	h.add_child(tr)
+	var tv := VBoxContainer.new()
+	tv.add_theme_constant_override("separation", 0)
+	tv.add_child(mk.call(head, c, 14, Gothic.heading_font(), true))
+	if tip != "" and tip != head:
+		tv.add_child(mk.call(tip, Gothic.DIM.lightened(0.15), 12, Gothic.body_font(), true))
+	h.add_child(tv)
+	return h
+
+
+func _lg() -> String:
+	return str(state.get("lang", "en"))
+
+
+func _insp_refresh() -> void:   # R75: the card follows the fight: fresh numbers, or gone with its fighter
+	if _insp_key == "":
+		return
+	var ik := _insp_key
+	_insp_key = ""
+	if _insp:
+		_insp.queue_free()
+		_insp = null
+	if not _unit_of(ik).is_empty() and arena.figures.has(ik) and arena.figures[ik]._hover:
+		_inspect(ik, true)
