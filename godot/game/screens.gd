@@ -124,7 +124,7 @@ static func data() -> Variant:   # {key: data} of the screens the page placed, o
 		elif k == "bstrip": o[k] = _lists.get(k)
 		elif k == "places" or k == "doors": o[k] = _lists.get(k)
 		elif k.begins_with("vcard:"): o[k] = vcard(k.substr(6))
-		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k.begins_with("pit:") or k.begins_with("god:") or k == "crplan" or k.begins_with("gdn:") or k.begins_with("cons:") or k.begins_with("ws:") or k == "hforge" or k == "trial" or k == "tower" or k == "runs" or k == "purse" or k == "homes" or k == "hsubs" or k == "goals" or k == "status" or k == "corr" or k == "notes" or k == "dawn" or k.begins_with("prep:") or k == "command" or k == "loadouts" or k == "win" or k == "fell": o[k] = _lists.get(k)
+		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k.begins_with("pit:") or k.begins_with("god:") or k == "crplan" or k.begins_with("gdn:") or k.begins_with("cons:") or k.begins_with("ws:") or k == "hforge" or k == "trial" or k == "tower" or k == "runs" or k == "purse" or k == "homes" or k == "hsubs" or k == "goals" or k == "status" or k == "corr" or k == "notes" or k == "dawn" or k.begins_with("prep:") or k == "command" or k == "loadouts" or k == "win" or k == "fell" or k == "hunt": o[k] = _lists.get(k)
 	return o
 
 static func _place(k: String) -> String:
@@ -1292,3 +1292,47 @@ static func fell_wrap(r, html) -> Variant:
 		"boss": (_ic(L_UiIcons.ico(J.gi(J.g(D, "boss"), 0.0), 5.0, {"boss": true})) if road else {}),
 		"body": _tree(J.s(html)), "l": {"room": tx("Room")}}
 	return _place("fell")
+
+# ------------------------------------------------------------------ Before the hunt (R74)
+# the gates page's head: the army as a row of faces, each ringed by its health, its count and health drawn; then today's
+# omen and tomorrow's as signs. The words the web line had (raids, waiting raiders) stay as the page's own pieces.
+static func hunt_place(html) -> Variant:
+	if not native or J.s(html) == "": return html
+	var A_ = J.g(L_GameData.S, "army")
+	var faces := []
+	var hp := 0.0
+	var mx := 0.0
+	var down := 0
+	var hurt := 0
+	for m in J.to_array(A_):
+		var h := maxf(0.0, J.n(J.g(m, "hp")))
+		var x := maxf(1.0, J.n(J.g(m, "maxHp")))
+		hp += h
+		mx += x
+		if h <= 0.0: down += 1
+		elif h < x: hurt += 1
+		faces.append({"ic": _ic(L_UiIcons.ico(J.g(m, "kind") if J.t(J.g(m, "kind")) else J.g(m, "name"), J.g(m, "rankI"), m)),
+			"f": h / x, "tip": J.s(J.g(m, "nick")) + " · " + tx("HP") + " " + str(int(h)) + "/" + str(int(x))})
+	var extra := ""   # the raid and waiting pieces of the web line, as they were
+	var rx := RegEx.create_from_string("<span class=\"ga-(?:raid|wait)\">[^<]*</span>")
+	for mt in rx.search_all(J.s(html)):
+		extra += "<p class=\"q-note\">" + mt.get_string() + "</p>"
+	var om := {}
+	var id = L_GameGateRules.omen()
+	if J.t(id):
+		var O = J.gi(L_GameGateRules.OMENS, id)
+		om = {"id": J.s(id), "name": tx(J.g(O, "name")), "desc": tx(J.g(O, "desc"))}
+	var tm := {}
+	var fc = L_GamePantheon.forecast()
+	if J.t(fc):
+		var fid = J.g(fc, "id")
+		tm = {"id": J.s(fid) if J.t(fid) else "", "name": tx(J.g(J.gi(L_GameGateRules.OMENS, fid), "name")) if J.t(fid) else tx("no omen"),
+			"by": tx(J.g(J.gi(L_GamePantheon.FAITH, L_GamePantheon.faithOf()), "short"))}
+	_lists["hunt"] = {"k": "hunt", "used": int(J.n(L_GameSkillsMarket.armyUsed())), "slots": int(J.n(L_GamePlayer.slots())),
+		"hp": int(hp), "mx": int(mx), "down": down, "hurt": hurt, "faces": faces, "extra": _tree(extra) if extra != "" else [], "omen": om, "tmr": tm,
+		"l": {"army": tx("Army"), "health": tx("Health"), "down": tx("down"), "hurt": tx("wounded"), "whole": tx("All whole"),
+			"page": tx("Army page"), "today": tx("Omen today"), "tmr": tx("Tomorrow"), "by": tx("foreseen by")}}
+	return _place("hunt")
+
+static func hunt_on() -> bool:   # the gates page's head card shows the omens
+	return native and _lists.has("hunt")
