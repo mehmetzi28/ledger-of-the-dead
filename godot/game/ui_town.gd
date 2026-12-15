@@ -1003,6 +1003,16 @@ static func dawnHTML():
 			return (("<p>" + J.s((x_3.get("m") if x_3 is Dictionary else J.g(x_3, "m")))) + "</p>")
 		return (((((((((((("<div class=\"b-row dawn-l " + J.s(J.g((l_1[0] if l_1 is Array and l_1.size() > 0 else J.gi(l_1, 0.0)), "c"))) + "\"><span><b>") + J.s(J.gi(L_GameBoard.DAWN_SYS, s_1))) + "</b>") + (((" <span class=\"u-tag\">" + J.s((float(l_1.size()) if l_1 is Array else J.length_(l_1)))) + "</span>") if ((float(l_1.size()) if l_1 is Array else J.length_(l_1)) > 1.0) else "")) + " <span>") + J.s(J.g((l_1[0] if l_1 is Array and l_1.size() > 0 else J.gi(l_1, 0.0)), "m"))) + "</span>") + ((((("<details class=\"more\"><summary>" + J.s(((float(l_1.size()) if l_1 is Array else J.length_(l_1)) - 1.0))) + " more</summary>") + J.mc_join(J.mc_map(J.mc_slice(l_1, 1.0), _f7), "")) + "</details>") if ((float(l_1.size()) if l_1 is Array else J.length_(l_1)) > 1.0) else "")) + "</span>") + ((("<button class=\"btn small\" data-a=\"tab\" data-k=\"" + J.s(go_1)) + "\">Open</button>") if ((go_1 is Array or go_1 is Dictionary or (go_1 and go_1 == go_1)) and J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")) else "")) + "</div>")
 	var _t8 = J.mc_join(J.mc_map(order, _f6), "")
+	if L_Screens.native and J.t(J.length_(order)):   # R69: what happened as signed cards
+		var grp := []
+		for s_2 in J.to_array(order):
+			var l_2 = J.gi(by, s_2)
+			var ms := []
+			for x_4 in J.to_array(l_2): ms.append(J.s(J.g(x_4, "m")))
+			var go_2 = J.gi(L_GameBoard.DAWN_GO, s_2)
+			grp.append({"s": J.s(s_2), "name": J.s(J.gi(L_GameBoard.DAWN_SYS, s_2)), "c": J.s(J.g(J.gi(l_2, 0.0), "c")), "ms": ms,
+				"go": J.s(go_2) if (J.t(go_2) and J.eq(J.g(L_GameData.S, "mode"), "town")) else ""})
+		_t8 = L_Screens.dawn_place(grp)
 	h = (J.s(h) + ("<p class=\"group-h\">What happened</p>" + (_t8 if (_t8 is Array or _t8 is Dictionary or (_t8 and _t8 == _t8)) else "<p class=\"q-note\">A quiet dawn.</p>")))
 	h = (J.s(h) + ("<p class=\"group-h\">What's due</p>" + J.s(dawnDueLines())))
 	var opts = L_GameBoard.planOpts()

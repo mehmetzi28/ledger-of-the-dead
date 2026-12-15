@@ -89,6 +89,12 @@ func build(n: Dictionary, width: float) -> Control:
 			return _status(d, width)
 		"corr":
 			return _corr(d, width)
+		"notes":
+			return _notes(d, width)
+		"dawn":
+			return _dawn(d, width)
+		"prep":
+			return _prep(d, width)
 		"trial":
 			return _trial(d, width)
 		"tower":
@@ -3739,3 +3745,190 @@ func _corr(d: Dictionary, width: float) -> Control:   # corruption: an ink drop,
 		if vess != "":
 			c.draw_string(bf, Vector2(32, 52), vess, HORIZONTAL_ALIGNMENT_LEFT, w - 40, 13, Gothic.GOLD))
 	return c
+
+
+# ------------------------------------------------------------------ Notices (R69)
+const NOTE_COL := {"ok": Color("8fc46a"), "bad": Color("d0604a"), "story": Color("b684ec"), "info": Color("c9a24a"), "": Color("948a78")}
+
+
+func _note_sign(ci: CanvasItem, c: String, p: Vector2, col: Color) -> void:   # good news a laurel, bad a cracked skull, story a quill, news a bell
+	ci.draw_circle(p, 12, Color("0b0908"))
+	ci.draw_arc(p, 12, 0, TAU, 24, col.darkened(0.2), 1.5, true)
+	if c == "ok":
+		for s in [-1, 1]:
+			for i in 3:
+				var a: float = PI * 0.5 + s * (0.5 + i * 0.45)
+				var q := p + Vector2(cos(a), sin(a)) * 6.5
+				ci.draw_circle(q, 2.2, col)
+		ci.draw_circle(p + Vector2(0, -1), 2.5, Gothic.GOLD)
+	elif c == "bad":
+		ci.draw_circle(p + Vector2(0, -1.5), 6, col)
+		ci.draw_rect(Rect2(p + Vector2(-3.5, 2.5), Vector2(7, 4)), col)
+		for s in [-1, 1]:
+			ci.draw_circle(p + Vector2(2.4 * s, -1.5), 1.8, Color("0b0908"))
+		ci.draw_line(p + Vector2(1, -7.5), p + Vector2(-1, -3), Color("0b0908"), 1.2)
+	elif c == "story":
+		ci.draw_colored_polygon(PackedVector2Array([p + Vector2(6, -7), p + Vector2(2, 3), p + Vector2(-5, 7), p + Vector2(-1, -2)]), col)
+		ci.draw_line(p + Vector2(-5, 7), p + Vector2(4, -5), Color("0b0908"), 1.0)
+	else:
+		ci.draw_colored_polygon(PackedVector2Array([p + Vector2(-6, 4), p + Vector2(-4, -3), p + Vector2(0, -7), p + Vector2(4, -3), p + Vector2(6, 4)]), col)
+		ci.draw_circle(p + Vector2(0, 6), 1.8, col)
+
+
+func _notes(d: Dictionary, width: float) -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	for n in d.get("notes", []):
+		var c := str(n.get("c", ""))
+		var col: Color = NOTE_COL.get(c, NOTE_COL[""])
+		var card := _card_box(col.lightened(0.2), 3)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		var g := Control.new()
+		g.custom_minimum_size = Vector2(26, 26)
+		g.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		g.draw.connect(func(): _note_sign(g, c, Vector2(13, 13), col))
+		row.add_child(g)
+		var bb := VBoxContainer.new()
+		bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		page.render(bb, n.get("body", []), maxf(160.0, width - 70.0))
+		row.add_child(bb)
+		card.add_child(row)
+		v.add_child(card)
+	var acts: Array = d.get("acts", [])
+	if acts.size():
+		var ar := HBoxContainer.new()
+		ar.alignment = BoxContainer.ALIGNMENT_END
+		ar.add_theme_constant_override("separation", 6)
+		for b in acts:
+			ar.add_child(_btn(b))
+		v.add_child(ar)
+	return v
+
+
+# ------------------------------------------------------------------ The dawn page (R69)
+const DAWN_SIGN := {"raid": ["rec", "hit"], "map": ["own", "map"], "road": ["own", "map"], "vil": ["own", "h-necro"],
+	"corr": ["rec", "souls"], "appr": ["own", "h-ledger"], "garden": ["rec", "souls"], "wx": ["own", "wx"], "pit": ["rec", "hit"],
+	"rs": ["rec", "rewrite"], "crypt": ["rec", "slain"], "bond": ["rec", "minion"], "yard": ["rec", "level"], "emb": ["vessel", "oil"],
+	"upkeep": ["coin", "gold"], "dread": ["rec", "siege"], "faith": ["rec", "ending"], "god": ["rec", "ending"], "omen": ["cb", "curse"],
+	"nem": ["rec", "skull"], "valley": ["own", "h-valley"], "siege": ["rec", "siege"], "rival": ["cb", "spear"], "inq": ["cb", "guard"]}
+const DAWN_COL := {"ok": Color("9fc47a"), "bad": Color("d0604a"), "story": Color("b684ec"), "": Color("dccfb4")}
+
+
+func _dawn(d: Dictionary, width: float) -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	for g in d.get("groups", []):
+		var c := str(g.get("c", ""))
+		var col: Color = DAWN_COL.get(c, DAWN_COL[""])
+		var card := _card_box(col, 3)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		var sg: Array = DAWN_SIGN.get(str(g.s), ["own", "gate"])
+		var gl := Control.new()
+		gl.custom_minimum_size = Vector2(34, 34)
+		gl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		gl.draw.connect(func():
+			gl.draw_circle(Vector2(17, 17), 16, Color("0b0908"))
+			gl.draw_arc(Vector2(17, 17), 16, 0, TAU, 32, col.darkened(0.3), 1.5, true)
+			if sg[1] == "wx":   # a cloud
+				for q in [[-5, 2, 5.5], [1, -2, 6.5], [7, 2, 5.0]]:
+					gl.draw_circle(Vector2(17 + q[0], 17 + q[1]), q[2], Gothic.BONE.darkened(0.15))
+				gl.draw_rect(Rect2(10, 18, 14, 4), Gothic.BONE.darkened(0.15))
+			else:
+				_sub_glyph(gl, sg, Vector2(17, 17), 10.0, col))
+		row.add_child(gl)
+		var body := VBoxContainer.new()
+		body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		body.add_theme_constant_override("separation", 2)
+		var head := HBoxContainer.new()
+		var nm := _label(str(g.get("name", "")), col, 15, Gothic.heading_font(), false)
+		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		head.add_child(nm)
+		var bodies: Array = g.get("bodies", [])
+		var rest := VBoxContainer.new()
+		rest.visible = false
+		if str(g.get("more", "")) != "":
+			var mb := Button.new()
+			mb.text = "▸ " + str(g.more)
+			mb.flat = true
+			mb.focus_mode = Control.FOCUS_NONE
+			mb.add_theme_color_override("font_color", Gothic.DIM)
+			mb.add_theme_font_size_override("font_size", 13)
+			mb.pressed.connect(func():
+				rest.visible = not rest.visible
+				mb.text = ("▾ " if rest.visible else "▸ ") + str(g.more))
+			head.add_child(mb)
+		if str(g.get("go", "")) != "":
+			head.add_child(_btn({"a": "tab", "k": str(g.go), "label": str(g.get("open", "Open"))}))
+		body.add_child(head)
+		var tw := maxf(160.0, width - 34.0 - 10.0 - 26.0)
+		if bodies.size():
+			var first := VBoxContainer.new()
+			page.render(first, bodies[0], tw)
+			body.add_child(first)
+		for i in range(1, bodies.size()):
+			page.render(rest, bodies[i], tw)
+		body.add_child(rest)
+		row.add_child(body)
+		card.add_child(row)
+		v.add_child(card)
+	return v
+
+
+# ------------------------------------------------------------------ Run prep (R69)
+func _prep(d: Dictionary, width: float) -> Control:   # a kind's name, then its brews as vessels; the armed one lit
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	var nm := _label(str(d.get("name", "")), Gothic.DIM, 13, Gothic.body_font(), false)
+	nm.custom_minimum_size = Vector2(96, 0)
+	nm.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(nm)
+	var f := HFlowContainer.new()
+	f.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	f.add_theme_constant_override("h_separation", 6)
+	f.add_theme_constant_override("v_separation", 6)
+	var kind := str(d.get("kind", ""))
+	var col: Color = BREW_COL.get(kind, Gothic.BONE)
+	for t in d.get("tiles", []):
+		var sel := bool(t.get("sel", false))
+		var n := int(t.get("n", 0))
+		var b := Button.new()
+		b.focus_mode = Control.FOCUS_NONE
+		b.tooltip_text = str(t.get("tip", ""))
+		b.custom_minimum_size = Vector2(150, 44)
+		for st in ["normal", "hover", "pressed", "disabled", "focus"]:
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(0.16, 0.12, 0.08, 0.95) if sel else (Color(0.13, 0.1, 0.08, 0.95) if st == "hover" else Color(0.07, 0.055, 0.045, 0.95))
+			sb.border_color = Gothic.GOLD if sel else (Color("6a5a40") if st == "hover" else Color("3a342c"))
+			sb.set_border_width_all(2 if sel else 1)
+			sb.set_corner_radius_all(4)
+			b.add_theme_stylebox_override(st, sb)
+		var k = t.get("k")
+		b.pressed.connect(func(): main._press("prep", k))
+		var h := HBoxContainer.new()
+		h.set_anchors_preset(Control.PRESET_FULL_RECT)
+		h.offset_left = 6
+		h.offset_right = -6
+		h.add_theme_constant_override("separation", 6)
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var g := Control.new()
+		g.custom_minimum_size = Vector2(26, 34)
+		g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var vc := col if n > 0 else Gothic.DIM.darkened(0.3)
+		g.draw.connect(func(): _vessel(g, kind, Vector2(13, 18), 11.0, vc))
+		h.add_child(g)
+		var lab := _label(str(t.get("name", "")), (Gothic.GOLD if sel else Gothic.BONE) if n > 0 else Gothic.DIM, 13, Gothic.body_font(), true)
+		lab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lab.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_child(lab)
+		var cnt := _label("×" + str(n), col.lightened(0.2) if n > 0 else Gothic.DIM, 14, Gothic.heading_font(), false)
+		cnt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		cnt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_child(cnt)
+		b.add_child(h)
+		f.add_child(b)
+	row.add_child(f)
+	return row

@@ -124,7 +124,7 @@ static func data() -> Variant:   # {key: data} of the screens the page placed, o
 		elif k == "bstrip": o[k] = _lists.get(k)
 		elif k == "places" or k == "doors": o[k] = _lists.get(k)
 		elif k.begins_with("vcard:"): o[k] = vcard(k.substr(6))
-		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k.begins_with("pit:") or k.begins_with("god:") or k == "crplan" or k.begins_with("gdn:") or k.begins_with("cons:") or k.begins_with("ws:") or k == "hforge" or k == "trial" or k == "tower" or k == "runs" or k == "purse" or k == "homes" or k == "hsubs" or k == "goals" or k == "status" or k == "corr": o[k] = _lists.get(k)
+		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k.begins_with("pit:") or k.begins_with("god:") or k == "crplan" or k.begins_with("gdn:") or k.begins_with("cons:") or k.begins_with("ws:") or k == "hforge" or k == "trial" or k == "tower" or k == "runs" or k == "purse" or k == "homes" or k == "hsubs" or k == "goals" or k == "status" or k == "corr" or k == "notes" or k == "dawn" or k.begins_with("prep:"): o[k] = _lists.get(k)
 	return o
 
 static func _place(k: String) -> String:
@@ -954,6 +954,30 @@ static func corr_place(o: Dictionary) -> String:   # R68: the phylactery strip's
 	o["k"] = "corr"
 	_lists["corr"] = o
 	return _place("corr")
+
+# R69: the notices over the page (ui_panels.notesHTML): each a card with its kind's sign, its words as the page lays them out
+static func notes_place(ns, acts: String) -> String:
+	var L_ := []
+	for n in J.to_array(ns):
+		L_.append({"c": J.s(J.g(n, "c")), "body": _tree("<p>" + J.s(J.g(n, "m")) + "</p>")})
+	_lists["notes"] = {"k": "notes", "notes": L_, "acts": _btns(_tree("<div>" + acts + "</div>"))}
+	return _place("notes")
+
+# R69: the dawn page's "What happened": a card a system, its sign, name, first report, the rest folded, Open
+static func dawn_place(grp: Array) -> String:
+	var L_ := []
+	for g in grp:
+		var bodies := []
+		for m in g.ms: bodies.append(_tree("<p>" + J.s(m) + "</p>"))
+		L_.append({"s": g.s, "name": tx(g.name), "c": g.c, "bodies": bodies, "go": g.go, "open": tx("Open"),
+			"more": tx(str(bodies.size() - 1) + " more") if bodies.size() > 1 else ""})
+	_lists["dawn"] = {"k": "dawn", "groups": L_}
+	return _place("dawn")
+
+static func prep_place(kind: String, name: String, ts: Array) -> String:   # R69: a run prep row (ui_valley)
+	var key := "prep:" + kind
+	_lists[key] = {"k": "prep", "kind": kind, "name": name, "tiles": ts}
+	return _place(key)
 
 # R67: the home tabs (The Valley, The Army, ...) and the open home's sub-tabs as drawn emblems; the buttons as the page
 # made them (label, selected, key), the "?" keys button kept at the end.
