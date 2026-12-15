@@ -107,6 +107,8 @@ func build(n: Dictionary, width: float) -> Control:
 			return _win(d, width)
 		"fell":
 			return _fell(d, width)
+		"hunt":
+			return _hunt(d, width)
 	return null
 
 
@@ -4246,3 +4248,176 @@ func _fell(d: Dictionary, width: float) -> Control:   # the road broken where yo
 		page.render(b, body, maxf(200.0, width - 30.0))
 		v.add_child(b)
 	return box
+
+
+# ------------------------------------------------------------------ Before the hunt (R74)
+func _hunt(d: Dictionary, width: float) -> Control:   # the army as faces ringed by health, then the omens as signs
+	var L: Dictionary = d.get("l", {})
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	var box := _card_box(Color("6a5a40"), 4)
+	var bv := VBoxContainer.new()
+	bv.add_theme_constant_override("separation", 6)
+	box.add_child(bv)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 10)
+	var used := int(d.get("used", 0))
+	var slots := int(d.get("slots", 0))
+	top.add_child(_label("%s %d/%d" % [str(L.get("army", "Army")), used, slots], Gothic.GOLD, 16, Gothic.heading_font(), false))
+	var mx := maxf(1.0, float(d.get("mx", 1)))
+	var p := float(d.get("hp", 0)) / mx
+	var hb := _bar(p, Color("b2342a") if p >= 0.35 else Color("e0703a"), 8)
+	hb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hb.tooltip_text = "%s %s / %s" % [str(L.get("health", "Health")), num(int(d.get("hp", 0))), num(int(d.get("mx", 0)))]
+	top.add_child(hb)
+	top.add_child(_label("%d%%" % roundi(p * 100.0), Gothic.BONE, 15, Gothic.body_font(), false))
+	var down := int(d.get("down", 0))
+	var hurt := int(d.get("hurt", 0))
+	var note := str(L.get("whole", "")) if down == 0 and hurt == 0 else " · ".join(([("%d %s" % [down, str(L.get("down", ""))])] if down else []) + ([("%d %s" % [hurt, str(L.get("hurt", ""))])] if hurt else []))
+	top.add_child(_label(note, Color("8fd08a") if down == 0 and hurt == 0 else Gothic.BLOOD.lightened(0.3), 13, Gothic.body_font(), false))
+	var go := _btn({"a": "tab", "k": "army", "label": str(L.get("page", "Army page")), "on": true})
+	go.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(go)
+	bv.add_child(top)
+	var faces: Array = d.get("faces", [])
+	if not faces.is_empty():
+		var fr := HFlowContainer.new()
+		fr.add_theme_constant_override("h_separation", 4)
+		fr.add_theme_constant_override("v_separation", 4)
+		var px := 34 if faces.size() <= int((width - 40) / 38.0) else 28
+		for f in faces:
+			var c := Control.new()   # a face with its health as a ring around it
+			c.custom_minimum_size = Vector2(px + 6, px + 6)
+			c.tooltip_text = str(f.get("tip", ""))
+			c.mouse_filter = Control.MOUSE_FILTER_PASS
+			var pic: Control = main._pic_frame(f.get("ic", {}), px)
+			pic.position = Vector2(3, 3)
+			pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			c.add_child(pic)
+			var ff := float(f.get("f", 1.0))
+			c.draw.connect(func():
+				var r := Rect2(Vector2.ZERO, c.size)
+				c.draw_rect(r, Color(0.05, 0.04, 0.035), false, 2.0)
+				var col := Color("4a4038") if ff <= 0.0 else (Color("6fbf5a") if ff >= 0.999 else (Color("b2342a") if ff >= 0.3 else Color("e0703a")))
+				c.draw_rect(Rect2(0, c.size.y - 3, c.size.x * maxf(ff, 0.0), 3), col))
+			fr.add_child(c)
+		bv.add_child(fr)
+	var extra: Array = d.get("extra", [])
+	if not extra.is_empty():
+		var eb := VBoxContainer.new()
+		page.render(eb, extra, maxf(200.0, width - 30.0))
+		bv.add_child(eb)
+	v.add_child(box)
+	var om: Dictionary = d.get("omen", {})
+	var tm: Dictionary = d.get("tmr", {})
+	if not om.is_empty() or not tm.is_empty():
+		var oh := HBoxContainer.new()
+		oh.add_theme_constant_override("separation", 8)
+		if not om.is_empty():
+			var oc := _omen_card(str(om.get("id", "")), str(L.get("today", "")), str(om.get("name", "")), str(om.get("desc", "")), true)
+			oc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			oc.size_flags_stretch_ratio = 2.0
+			oh.add_child(oc)
+		if not tm.is_empty():
+			var tc := _omen_card(str(tm.get("id", "")), str(L.get("tmr", "")), str(tm.get("name", "")), "%s %s" % [str(L.get("by", "")), str(tm.get("by", ""))], false)
+			tc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			oh.add_child(tc)
+		v.add_child(oh)
+	return v
+
+
+const OMEN_COL := {"bloodmoon": Color("c8382e"), "paletide": Color("b8c8d8"), "ashfall": Color("e07a3a"), "eclipse": Color("8a6ad0"),
+	"boneharvest": Color("d8cfbd"), "ironrain": Color("9aa4ae"), "soulstorm": Color("6ad0c8"), "longnight": Color("6a7ad0"),
+	"rotbloom": Color("8fbf4a"), "choirnight": Color("e0c070")}
+
+func _omen_card(id: String, head: String, name: String, desc: String, now: bool) -> PanelContainer:   # an omen's sign and words
+	var col: Color = OMEN_COL.get(id, Gothic.DIM)
+	var box := _card_box(col if now else col.darkened(0.4), 3)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	box.add_child(h)
+	var g := Control.new()
+	var sz := 46.0 if now else 34.0
+	g.custom_minimum_size = Vector2(sz, sz)
+	g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	g.draw.connect(func(): _omen_glyph(g, id, g.size / 2.0, sz / 2.0 - 2.0, col if now else col.darkened(0.25)))
+	h.add_child(g)
+	var tv := VBoxContainer.new()
+	tv.add_theme_constant_override("separation", 0)
+	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tv.add_child(_label(head, Gothic.DIM, 11, Gothic.body_font(), false))
+	tv.add_child(_label(name, col.lightened(0.15) if now else Gothic.BONE.darkened(0.15), 17 if now else 14, Gothic.heading_font(), false))
+	if desc != "":
+		var dl := _label(desc, Gothic.BONE.darkened(0.1) if now else Gothic.DIM, 12, Gothic.body_font(), true)
+		tv.add_child(dl)
+	h.add_child(tv)
+	return box
+
+
+func _omen_glyph(ci: CanvasItem, id: String, c: Vector2, r: float, col: Color) -> void:   # each omen's sign on a night disc
+	ci.draw_circle(c, r, Color(0.04, 0.035, 0.05))
+	ci.draw_arc(c, r, 0, TAU, 40, col.darkened(0.45), 1.5, true)
+	var m := r * 0.45   # the moon's size
+	if id == "bloodmoon":
+		ci.draw_circle(c, m, col)
+		ci.draw_circle(c + Vector2(-m * 0.3, -m * 0.2), m * 0.22, col.darkened(0.3))
+		for i in 3:
+			ci.draw_line(c + Vector2(-m * 0.6 + i * m * 0.6, m), c + Vector2(-m * 0.6 + i * m * 0.6, m + r * 0.3 - i % 2 * 3), col, 1.5)
+	elif id == "paletide":
+		ci.draw_circle(c + Vector2(0, -r * 0.2), m * 0.8, col)
+		for i in 2:
+			var y := c.y + r * 0.25 + i * r * 0.22
+			var pts := PackedVector2Array()
+			for j in 13:
+				var x := c.x - r * 0.7 + j * r * 1.4 / 12.0
+				pts.append(Vector2(x, y + sin(j * 1.1) * 2.0))
+			ci.draw_polyline(pts, col.darkened(0.15 * i), 1.5, true)
+	elif id == "ashfall":
+		ci.draw_circle(c + Vector2(0, -r * 0.3), m * 0.6, col)
+		for i in 7:
+			var a := float(i) * 1.7
+			ci.draw_circle(c + Vector2(cos(a) * r * 0.55, r * 0.05 + fmod(i * 0.37, 1.0) * r * 0.55), 1.6, Color(0.55, 0.5, 0.48))
+	elif id == "eclipse":
+		for i in 12:
+			var a := TAU * i / 12.0
+			ci.draw_line(c + Vector2(cos(a), sin(a)) * m * 1.1, c + Vector2(cos(a), sin(a)) * m * 1.6, col, 1.5)
+		ci.draw_circle(c, m * 1.05, col)
+		ci.draw_circle(c, m * 0.92, Color(0.02, 0.02, 0.03))
+	elif id == "boneharvest":
+		var a := c + Vector2(-m, m)
+		var b := c + Vector2(m, -m)
+		ci.draw_line(a, b, col, 3.0)
+		for e in [a, b]:
+			var n := (b - a).normalized().orthogonal() * 3.0
+			ci.draw_circle(e + n, 3.0, col)
+			ci.draw_circle(e - n, 3.0, col)
+	elif id == "ironrain":
+		for i in 5:
+			var x := c.x - r * 0.55 + i * r * 0.27
+			var y := c.y - r * 0.5 + (i % 2) * r * 0.25
+			ci.draw_line(Vector2(x, y), Vector2(x - 3, y + r * 0.6), col, 1.8)
+			ci.draw_colored_polygon(PackedVector2Array([Vector2(x - 3, y + r * 0.6 + 4), Vector2(x - 6, y + r * 0.6 - 1), Vector2(x, y + r * 0.6 - 1)]), col)
+	elif id == "soulstorm":
+		var pts := PackedVector2Array()
+		for j in 40:
+			var a := j * 0.42
+			pts.append(c + Vector2(cos(a), sin(a)) * (2.0 + j * r * 0.017))
+		ci.draw_polyline(pts, col, 1.8, true)
+	elif id == "longnight":
+		ci.draw_circle(c + Vector2(-r * 0.1, 0), m, col)
+		ci.draw_circle(c + Vector2(r * 0.12, -r * 0.1), m * 0.95, Color(0.04, 0.035, 0.05))
+		for s in [Vector2(0.45, -0.35), Vector2(0.3, 0.4), Vector2(-0.5, -0.45)]:
+			ci.draw_circle(c + s * r, 1.5, col.lightened(0.3))
+	elif id == "rotbloom":
+		for i in 5:
+			var a := -PI / 2.0 + TAU * i / 5.0
+			ci.draw_circle(c + Vector2(cos(a), sin(a)) * m * 0.75, m * 0.5, col.darkened(0.15))
+		ci.draw_circle(c, m * 0.4, Color("c8a040"))
+	elif id == "choirnight":   # a bell
+		var pts := PackedVector2Array([c + Vector2(-m, m * 0.7), c + Vector2(-m * 0.7, -m * 0.3), c + Vector2(-m * 0.4, -m * 0.8),
+			c + Vector2(m * 0.4, -m * 0.8), c + Vector2(m * 0.7, -m * 0.3), c + Vector2(m, m * 0.7)])
+		ci.draw_colored_polygon(pts, col)
+		ci.draw_circle(c + Vector2(0, m * 0.95), m * 0.22, col)
+	else:   # no omen: a still, pale crescent
+		ci.draw_arc(c, m, PI * 0.6, PI * 1.6, 16, Gothic.DIM, 2.0, true)
