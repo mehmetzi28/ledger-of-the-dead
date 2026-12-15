@@ -5,10 +5,12 @@ extends RefCounted
 ## read by the bridge, so a page here keeps the stat tiles, cards and colours it has in the browser.
 
 const Gothic = preload("res://scripts/gothic.gd")
+const Screens = preload("res://scripts/screens.gd")
 const K := 1.15   # CSS pixels to this window's text pixels (the browser's 15 px body reads as 17 here)
 const SKIP_ACTIONS := ["keys", "settings", "fold"]
 
 var main: Node            # main.gd: presses, fields and the icon cache
+var screens               # screens.gd: the native screens a page can hold
 var _folds := {}          # a fold's summary text -> open, kept while the page is redrawn
 var _tab_box: StyleBoxFlat
 var _tab_sel: StyleBoxFlat
@@ -17,6 +19,7 @@ var _link_box: StyleBoxEmpty
 
 func _init(m: Node) -> void:
 	main = m
+	screens = Screens.new(m, self)
 	_tab_box = StyleBoxFlat.new()
 	_tab_box.bg_color = Color(0, 0, 0, 0)
 	_tab_box.content_margin_left = 12
@@ -79,6 +82,8 @@ func _node(n: Dictionary, width: float, parent_layout: String) -> Control:
 			return _bar(n, parent_layout)
 		"hr":
 			return HSeparator.new()
+		"screen":
+			return screens.build(n, width)
 		"sel":
 			var ob := OptionButton.new()
 			var opts: Array = n.get("opts", [])

@@ -380,6 +380,9 @@ static func view0(html = null) -> Variant:
 			if tag == "hr":
 				if ctl == null: _push(stack, {"t": "hr"})
 				continue
+			if tag == "lotdscreen":   # R55: a native screen's place (screens.gd)
+				if ctl == null: _push(stack, {"t": "screen", "k": A.get("k", "")})
+				continue
 			if (tag == "input" or tag == "textarea") and ctl == null:
 				var iid = A.get("id")
 				var ty: String = A["type"] if _t(A.get("type")) else "text"

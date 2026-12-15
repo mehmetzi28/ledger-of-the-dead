@@ -1,0 +1,201 @@
+# Native screens (R55): the data a page needs to be drawn as a Godot screen of its own, instead of being laid out from
+# its HTML. Written in plain GDScript over the rules. The client turns native screens on with the "native" command;
+# then the page holds a <lotdscreen k="..."> where the screen goes, the page reader turns that into a {"t": "screen"}
+# node, and state() sends this file's data for it under "screen". With native screens off (tests, viewcheck), every
+# page is the HTML it always was.
+class_name L_Screens
+extends RefCounted
+
+static var native := false   # the client draws native screens
+static var active := ""      # the screen the last page placed ("" for none)
+
+# ------------------------------------------------------------------ helpers
+static func S() -> Dictionary:
+	return L_GameData.S
+
+static func tx(s) -> String:   # the player's language
+	return L_PageReader.tx(J.s(s))
+
+static func _ic(html) -> Dictionary:   # a painted icon's {k, tier, rank}, as the page reader gives it
+	var h := L_PageReader.mark_icons(J.s(html))
+	var m := L_PageReader._re("<lotdicon k=\"([^\"]*)\" tier=\"([^\"]*)\" rank=\"([^\"]*)\"").search(h)
+	if m == null: return {}
+	return {"k": m.get_string(1), "tier": m.get_string(2), "rank": m.get_string(3)}
+
+static var _body_memo := {}
+static func _tree(html: String) -> Array:   # a piece of HTML as the page reader lays it out
+	var key := J.s(J.g(L_Scenes.VIEW, "lang")) + "|" + html
+	var hit = _body_memo.get(key)
+	if hit != null: return hit
+	var t = L_PageReader.view0(html)
+	if _body_memo.size() > 400: _body_memo.clear()
+	_body_memo[key] = t
+	return t
+
+static func _btn(a: String, k, label: String, on: bool, primary := true, tip := "") -> Dictionary:
+	return {"a": a, "k": null if k == null else J.s(k), "label": tx(label), "on": on, "primary": primary, "tip": tx(tip) if tip != "" else ""}
+
+static func gold_n() -> float:
+	return J.n(J.g(S(), "gold"))
+
+static func bag_full() -> bool:
+	return J.ge(J.length_(J.g(S(), "inv")), L_GameData.bagMax())
+
+# an item as a card: its icon in its tier's frame, its name and tags, and the lines under them (stats, set, powers)
+static func item(it: Dictionary) -> Dictionary:
+	var d = J.gi(L_GameData.ITEM, it.get("id"))
+	var tier := int(J.n(J.g(d, "tier")))
+	var tags := [tx(J.gi(L_GameData.TIERS, J.g(d, "tier"))), tx(J.gi(L_GameData.SLOTS, J.g(d, "slot")))]
+	if not J.t(J.g(d, "uq")) and not J.t(J.g(d, "tower")) and J.t(J.gi(L_GameData.RANKS, J.g(d, "set"))):
+		tags.append(tx("gate " + J.s(J.gi(L_GameData.RANKS, J.g(d, "set"))) + " set"))
+	if J.t(J.g(d, "tower")): tags.append(tx("Hell Tower " + J.s(J.g(d, "floor"))))
+	if J.t(it.get("aw")): tags.append(tx("Awakened " + J.s(J.gi(L_GamePhasesTown.AWAKEN_RN, it.get("aw")))))
+	# the card's own lines, the same HTML the web card shows under its name
+	var body := "<div class=\"item t" + str(tier) + "\"><div class=\"i-body\"><div class=\"i-stats\">" + J.s(L_UiPanels.statsHTML(d, it)) + "</div>"
+	if J.t(it.get("rb")) and J.t(J.gi(L_GameRift.RB_POW, J.g(it.get("rb"), "p"))):
+		body += "<div class=\"i-rb\">Riftborn &middot; depth " + J.s(J.g(it.get("rb"), "d")) + " &middot; <b>" + J.s(J.g(J.gi(L_GameRift.RB_POW, J.g(it.get("rb"), "p")), "name")) + "</b>: " + J.s(L_GameRift.rbDesc(it)) + "</div>"
+	if J.t(it.get("hf")):
+		body += "<div class=\"i-hf\">Heartforged from " + J.s(it.get("hf"))
+		if J.t(it.get("pw")): body += " &middot; <b>" + J.s(J.g(J.gi(L_GameForge.HF_POW, it.get("pw")), "name")) + "</b>: " + J.s(J.g(J.gi(L_GameForge.HF_POW, it.get("pw")), "desc"))
+		body += "</div>"
+	body += J.s(L_UiHero.soLineHTML(it))
+	if J.t(J.g(d, "flag")):
+		var fl = J.gi(L_GameData.FLAGS, J.g(d, "flag"))
+		body += J.s(L_UiPanels.detl("fx" + J.s(J.g(d, "flag")), J.gi(J.mc_split(fl, ":"), 0.0), fl, "i-fx"))
+	body += J.s(L_UiPanels.setLine(d)) + "</div></div>"
+	return {"ic": _ic(L_UiPanels.iico(d)), "name": tx(J.g(d, "name")), "tier": tier, "tags": tags, "body": _inner(_tree(body), "i-body"), "uq": J.t(J.g(d, "uq"))}
+
+static func _inner(tree: Array, cls: String) -> Array:   # the children of the first box of that class (the card's own frame left out)
+	for n in tree:
+		if n is Dictionary:
+			if J.s(n.get("cls", "")).split(" ").has(cls): return n.get("kids", [])
+			var k = _inner(n.get("kids", []), cls)
+			if k != null and not (k as Array).is_empty(): return k
+	return []
+
+# ------------------------------------------------------------------ which screen a page holds
+static func market_html() -> String:   # HOME_PANEL's market: the screen's place, or the web page
+	var sec := _mk_sec()
+	if native and (sec == "buy" or sec == "sell"):
+		active = "market"
+		return "<section class=\"win\"><lotdscreen k=\"market\"></lotdscreen></section>"
+	return J.s(L_UiTown.marketHTML())
+
+static func data() -> Variant:   # the data of the screen the page placed, or null
+	if not native or active == "": return null
+	var k := active
+	if k == "market": return market()
+	return null
+
+static func _mk_sec() -> String:
+	var want = J.g(L_UiIcons.ui, "mk")
+	for x in L_UiPanels.MK_SECS:
+		if J.eq(x[0], want): return J.s(want)
+	return "buy"
+
+# ------------------------------------------------------------------ the Bone Market (buy and sell)
+static func market() -> Dictionary:
+	var sec := _mk_sec()
+	var o := {"k": "market", "title": tx("Bone Market"), "gold": gold_n(), "sec": sec, "secs": []}
+	for x in L_UiPanels.MK_SECS:
+		if J.eq(x[0], "brew") and not J.t(L_GameBrew.brewOpen()) and sec != "brew": continue
+		o.secs.append({"k": J.s(x[0]), "label": tx(x[1]), "on": J.eq(x[0], sec)})
+	var msg = J.g(L_UiIcons.ui, "msg")
+	if J.t(msg) and J.t(J.g(msg, "mk")): o["note"] = {"m": tx(J.g(msg, "m")), "c": J.s(J.g(msg, "c"))}
+	o["lede"] = tx("The dead pay well for what the living leave behind. Sell trophies and spare gear here, and buy supplies before you go down. The merchant's wares change every dawn.")
+	if sec == "buy": _market_buy(o)
+	else: _market_sell(o)
+	return o
+
+static func _market_buy(o: Dictionary) -> void:
+	var S_ := S()
+	var bm := J.n(L_GameBrew.beltMax())
+	var pots := []
+	for k in J.keys(L_GameSkillsMarket.POTIONS):
+		var p = J.gi(L_GameSkillsMarket.POTIONS, k)
+		var c := J.n(J.mcall(p, "price", []))
+		var have := J.n(J.gi(J.g(S_, "belt"), k))
+		var full := have >= bm
+		pots.append({"k": k, "name": tx(J.g(p, "name")), "have": have, "max": bm,
+			"desc": tx(J.s(J.g(p, "desc")) + " Key " + J.s(J.g(p, "key")) + " in battle."),
+			"btn": _btn("buypot", k, "Belt full" if full else "Buy", not full and gold_n() >= c), "price": 0.0 if full else c})
+	o["potions"] = pots
+	o["potions_h"] = tx("Supplies · carry up to " + J.num_s(bm) + " of each")
+	var full_bag := bag_full()
+	var wares := []
+	var stock = L_GameSkillsMarket.shopStock()
+	for i in J.length_(stock):
+		var s = stock[i]
+		var d = J.gi(L_GameData.ITEM, J.g(s, "id"))
+		var c := J.n(L_GameSkillsMarket.shopPrice(d))
+		var card := item({"id": J.g(s, "id"), "ro": J.g(s, "ro"), "u": -1.0 - i})
+		if J.t(J.g(s, "sold")): card["state"] = tx("Sold")
+		else:
+			card["btn"] = _btn("buyitem", float(i), "Buy", gold_n() >= c and not full_bag)
+			card["price"] = c
+		wares.append(card)
+	o["wares"] = wares
+	o["wares_h"] = tx("Merchant's wares · day " + J.s(J.g(S_, "day")))
+	if full_bag: o["bag_note"] = tx("Your bag is full. Sell or discard something first.")
+	var sc := J.n(L_GameRuns.saltPrice())
+	var sfull := J.ge(J.g(S_, "salts"), L_GameRuns.SALT_MAX)
+	var salts := {"name": tx("Grave Salts"), "have": J.n(J.g(S_, "salts")), "max": J.n(L_GameRuns.SALT_MAX),
+		"desc": tx("Sprinkle on a body before raising it: +" + J.s(L_GameRuns.saltAdd()) + "% raise chance for that attempt. Worth it on bosses and elites."),
+		"btn": _btn("buysalt", null, "Pouch full" if sfull else "Buy", not sfull and gold_n() >= sc), "price": 0.0 if sfull else sc}
+	if not sfull:
+		var mx := J.n(L_GameSkillsMarket.saltMaxN())
+		salts["btn2"] = _btn("buysaltmax", null, "Buy max", mx > 0.0, false, ("Buy " + J.num_s(mx) + " for " + J.num_s(mx * sc) + " gold") if mx > 0.0 else "")
+	o["salts"] = salts
+
+static func _market_sell(o: Dictionary) -> void:
+	var S_ := S()
+	var TR = L_GameSkillsMarket.TROPHY
+	var tro = J.g(S_, "trophies")
+	var tk: Array = J.keys(tro)
+	tk.sort_custom(func(a, b):
+		var va := J.n(J.g(J.gi(TR, a), "value"))
+		var vb := J.n(J.g(J.gi(TR, b), "value"))
+		if va != vb: return va > vb
+		return J.n(J.mc_localeCompare(J.g(J.gi(TR, a), "name"), J.g(J.gi(TR, b), "name"))) < 0.0)
+	var total := 0.0
+	var rows := []
+	for k in tk:
+		var t = J.gi(TR, k)
+		var n := J.n(J.gi(tro, k))
+		var v := J.n(J.g(t, "value"))
+		total += n * v
+		var r := {"ic": _ic(L_UiIcons.ico(J.g(t, "ico"), J.g(t, "rankI"), {"boss": J.s(k).begins_with("b:")})), "name": tx(J.g(t, "name")), "n": n, "value": v,
+			"btn": _btn("selltro", k, "Sell 1", true, false)}
+		if n > 1.0:
+			r["btn2"] = _btn("selltroall", k, "Sell all", true)
+			r["price2"] = n * v
+		rows.append(r)
+	o["trophies"] = rows
+	o["trophies_h"] = tx("Trophy pouch · worth")
+	o["trophies_total"] = total
+	if rows.size() > 0: o["sell_all"] = _btn("sellalltro", null, "Sell every trophy", true)
+	else: o["trophies_empty"] = tx("Empty. Enemies drop trophies when they fall; win the room to keep them.")
+	var inv: Array = (J.g(S_, "inv") as Array).duplicate()
+	inv.sort_custom(func(a, b):
+		var da = J.gi(L_GameData.ITEM, J.g(a, "id"))
+		var db = J.gi(L_GameData.ITEM, J.g(b, "id"))
+		var ta := J.n(J.g(da, "tier"))
+		var tb := J.n(J.g(db, "tier"))
+		if ta != tb: return ta < tb
+		return J.n(J.mc_localeCompare(J.g(da, "name"), J.g(db, "name"))) < 0.0)
+	o["gear_h"] = tx("Sell gear from your bag · " + J.s(J.length_(J.g(S_, "inv"))) + "/" + J.s(L_GameData.bagMax()))
+	var bulk := J.s(L_UiHero.junkHTML()) + J.s(L_UiHero.tierBulkHTML("sell"))
+	if bulk != "": o["bulk"] = _tree("<div class=\"btns\">" + bulk + "</div>")
+	var gear := []
+	for it in inv:
+		var d = J.gi(L_GameData.ITEM, J.g(it, "id"))
+		var card := item(it)
+		if J.t(J.g(d, "uq")): card["state"] = tx("Cannot be sold")
+		elif J.t(J.g(it, "lk")): card["state"] = tx("Locked")
+		else:
+			var conf := J.eq(J.g(L_UiIcons.ui, "confirm"), "si" + J.s(J.g(it, "u")))
+			card["btn"] = _btn("sellitem", J.g(it, "u"), "Confirm" if conf else "Sell", true, conf)
+			if not conf: card["price"] = J.n(L_GameSkillsMarket.sellValue(it))
+		gear.append(card)
+	o["gear"] = gear
+	if gear.is_empty(): o["gear_empty"] = tx("Nothing in your bag. Equipped gear is not for sale; unequip it first.")

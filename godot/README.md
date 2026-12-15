@@ -56,8 +56,10 @@ godot --headless --path godot -s res://dev/viewcheck.gd             # the page r
 another theme than the page's, the field shows a different number of fighters than the rules
 have, a fighter stands that the rules say is down, or the fight does not end. Options:
 `--gate=N`, `--do=a:k;a:k` (press the page's own buttons instead of entering a gate: `tower:1`, `rift:1`,
-`rest;siegego`; CI runs all three on the day 101 save), `--save=PATH`, and `--shot=PATH --at=battle|raise|town` for a
-screenshot (needs a display, not `--headless`). CI runs the smoke tests, the game tests, viewcheck and a short bot run.
+`rest;siegego`; CI runs all three on the day 101 save, plus `dawnx;mk:sell;sellalltro;mk:buy;tower:1` with
+`--tab=market` for the native market), `--save=PATH`, and `--shot=PATH --at=battle|raise|town` for a
+screenshot (needs a display, not `--headless`). `--pages` turns native screens off (the Bone Market drawn from its
+HTML as before; see docs/design/07-godot.md "Native screens"). CI runs the smoke tests, the game tests, viewcheck and a short bot run.
 
 The tests live in `tests/` (`game_tests.gd` is the harness: `test`, `ok`, `eq`, `fresh`, `arena`...; one file per system),
 the bot in `tests/balance_test.gd` with its save fixtures in `tests/fixtures/saves`. The bot's options are as before
