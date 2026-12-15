@@ -62,7 +62,8 @@ func call_cmd(cmd: Dictionary) -> Dictionary:
 	var t2 := Time.get_ticks_usec()
 	var parsed = JSON.parse_string(txt) if txt != "" else null
 	var t3 := Time.get_ticks_usec()
-	timing = {"rules": (t1 - t0) / 1000.0, "text": (t2 - t1) / 1000.0, "parse": (t3 - t2) / 1000.0, "bytes": str(txt).length()}
+	if not (str(cmd.get("cmd", "")) in ["svgs", "icons", "tr", "export"]):   # a look-up's time is not a press's
+		timing = {"rules": (t1 - t0) / 1000.0, "text": (t2 - t1) / 1000.0, "parse": (t3 - t2) / 1000.0, "bytes": str(txt).length()}
 	var res: Dictionary = parsed if typeof(parsed) == TYPE_DICTIONARY else {"ok": false, "error": "The rules gave no answer."}
 	if not res.get("ok", false):
 		last_error = str(res.get("error", "unknown error"))

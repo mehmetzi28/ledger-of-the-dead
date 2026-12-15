@@ -634,6 +634,9 @@ static func cxSearchHTML():
 		pass
 	return (((("<p class=\"q-note\">" + ((((((J.s(n) + " match") + ("es" if J.gt(n, 1.0) else "")) + " for \"") + J.mc_replace(q, J.re("[&<>]", "g"), "")) + "\". <button class=\"linkbtn\" data-a=\"cxclear\">Clear</button>") if (n is Array or n is Dictionary or (n and n == n)) else (("Nothing in the Codex mentions \"" + J.mc_replace(q, J.re("[&<>]", "g"), "")) + "\". <button class=\"linkbtn\" data-a=\"cxclear\">Clear</button>"))) + "</p><div class=\"cx-hits\">") + J.s(h)) + "</div>")
 
+static var _cx_key := ""
+static var _cx_now = null
+
 static func cxHash(k = null):
 	return L_Native.cxHash(k)
 
@@ -670,10 +673,17 @@ static func cxFresh(open = null):
 			pass
 		pass
 	var now = {}
-	for _it3 in J.iter(CODEX):
-		var k = (_it3[0] if _it3 is Array and _it3.size() > 0 else J.gi(_it3, 0.0))
-		J.si(now, k, cxHash(k))
-		pass
+	# R77: every section's hash only when the game or the language changed since the last look
+	var ck := str(J.s(L_GamePlayer.TAB.get("last")).hash()) + "|" + J.s(J.g(L_Scenes.VIEW, "lang"))
+	if ck == _cx_key and _cx_now is Dictionary:
+		now = _cx_now.duplicate()
+	else:
+		for _it3 in J.iter(CODEX):
+			var k = (_it3[0] if _it3 is Array and _it3.size() > 0 else J.gi(_it3, 0.0))
+			J.si(now, k, cxHash(k))
+			pass
+		_cx_key = ck
+		_cx_now = now.duplicate()
 	var first = (not J.t((CXS.get("v") if CXS is Dictionary else J.g(CXS, "v"))))
 	if (first is Array or first is Dictionary or (first and first == first)):
 		if CXS is Dictionary: CXS["v"] = J.call_static("Object", "assign", [{}, now])
