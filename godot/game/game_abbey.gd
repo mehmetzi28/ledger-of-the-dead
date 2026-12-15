@@ -294,7 +294,7 @@ static func abbeyTarget(m = null, t = null):
 	if (not (t is Array or t is Dictionary or (t and t == t)) or not J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")))):
 		return t
 		pass
-	var L_ = J.mc_filter(L_GameRuns.liveFoes(), L_GameKits.reachable)
+	var L_ = J.mc_filter(L_GameRuns.liveFoes(), J.fv(L_GameKits.reachable))
 	var _f1 = func(x = null):
 		var _t2 = L_GameKits.hasKit(x, "unwritten")
 		var _t3 = ((not J.t(inked(x))) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
@@ -665,7 +665,7 @@ static func fireKitMove3(e = null, mv = null):
 			tot[0] = 0.0
 			var _f3 = func(a = null):
 				tot[0] = J.add(tot[0], L_GameBossKits.bossHit(e, a, 0.55, "shad", mv))
-			J.mc_forEach(J.mc_filter(L_GameRuns.allies(), L_GameBossKits.hittable), _f3)
+			J.mc_forEach(J.mc_filter(L_GameRuns.allies(), J.fv(L_GameBossKits.hittable)), _f3)
 			J.fcall(L_GameRuns.log_, [(((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " sings a Hollow Hymn over your side for ") + J.s(tot[0])) + "."), "bad"])
 			pass
 		else:
@@ -771,8 +771,9 @@ static func abbeyPage(n = null):
 	return (not not (J.t(J.gi(L_GameFaithStory.LORE_PAGES, n)) and J.t(J.g(J.gi(L_GameFaithStory.LORE_PAGES, n), "abbey"))))
 
 static func cyc(k = null):
-	var _t1 = (J.gi((L_GameData.S.get("cyc0") if L_GameData.S is Dictionary else J.g(L_GameData.S, "cyc0")), k) if J.t((L_GameData.S.get("cyc0") if L_GameData.S is Dictionary else J.g(L_GameData.S, "cyc0"))) else (L_GameData.S.get("cyc0") if L_GameData.S is Dictionary else J.g(L_GameData.S, "cyc0")))
-	return J.m_max_v([0.0, (J.n(L_GamePlayer.T_(k)) - J.n((_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else 0.0)))])
+	var _t2 = L_GamePlayer.T_(k)
+	var _t3 = (J.gi((L_GameData.S.get("cyc0") if L_GameData.S is Dictionary else J.g(L_GameData.S, "cyc0")), k) if J.t((L_GameData.S.get("cyc0") if L_GameData.S is Dictionary else J.g(L_GameData.S, "cyc0"))) else (L_GameData.S.get("cyc0") if L_GameData.S is Dictionary else J.g(L_GameData.S, "cyc0")))
+	return J.m_max_v([0.0, (J.n(_t2) - J.n((_t3 if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else 0.0)))])
 
 static func hasInsc(id = null):
 	return (not not (((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.call_static("Array", "isArray", [(L_GameData.S.get("inscriptions") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inscriptions"))])) and J.mc_includes((L_GameData.S.get("inscriptions") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inscriptions")), id)))

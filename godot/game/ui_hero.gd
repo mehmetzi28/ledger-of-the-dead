@@ -90,7 +90,7 @@ static func sortedBag():
 	return J.mc_sort(J.mc_slice((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv"))), (_f3 if (by is String and by == "new") else (_f4 if (by is String and by == "slot") else _f6)))
 
 static func junkHTML():
-	var j = J.mc_filter((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv")), L_GameGateRules.isJunk)
+	var j = J.mc_filter((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv")), J.fv(L_GameGateRules.isJunk))
 	if (not J.t((float(j.size()) if j is Array else J.length_(j))) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))):
 		return ""
 		pass
@@ -117,7 +117,7 @@ static func tierBulkHTML(kind = null):
 	return J.mc_join(J.mc_map(L_GameGateRules.BULK_TIERS, _f1), "")
 
 static func salvJunkHTML():
-	var j = J.mc_filter((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv")), L_GameGateRules.isJunk)
+	var j = J.mc_filter((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv")), J.fv(L_GameGateRules.isJunk))
 	if ((not J.t((float(j.size()) if j is Array else J.length_(j))) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))) or not J.t(L_GamePhasesTown.workOpen())):
 		return ""
 		pass
@@ -190,7 +190,7 @@ static func skillsHTML():
 static func buildLineHTML():
 	var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 	var k = J.call_static("Object", "keys", [L_GameProgression.PATHS])
-	var best = J.m_max_v(J.concat_all([J.to_array(J.mc_map(k, L_GameProgression.pathPts))]))
+	var best = J.m_max_v(J.concat_all([J.to_array(J.mc_map(k, J.fv(L_GameProgression.pathPts)))]))
 	if J.le(best, 0.0):
 		return ""
 		pass
@@ -377,7 +377,7 @@ static func purseHTML():
 	var _f1 = func(C = null):
 		var _t2 = (J.eq((C.get("k") if C is Dictionary else J.g(C, "k")), "gold") if J.t(J.eq((C.get("k") if C is Dictionary else J.g(C, "k")), "gold")) else J.eq((C.get("k") if C is Dictionary else J.g(C, "k")), "dust"))
 		return (_t2 if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else L_GamePurse.PURSE_ON)
-	h = (J.s(h) + (("<div class=\"items\">" + J.mc_join(J.mc_map(J.mc_filter(L_GamePurse.PURSE, _f1), purseRowHTML), "")) + "</div>"))
+	h = (J.s(h) + (("<div class=\"items\">" + J.mc_join(J.mc_map(J.mc_filter(L_GamePurse.PURSE, _f1), J.fv(purseRowHTML)), "")) + "</div>"))
 	if ((L_GamePurse.PURSE_ON is Array or L_GamePurse.PURSE_ON is Dictionary or (L_GamePurse.PURSE_ON and L_GamePurse.PURSE_ON == L_GamePurse.PURSE_ON)) and J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")):
 		h = J.add(h, L_UiPanels.psClothHTML())
 		pass

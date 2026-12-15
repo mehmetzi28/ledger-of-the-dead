@@ -246,12 +246,18 @@ static func gardenRaise(i = null):
 	var _t2 = J.mc_find(["blood", "moon", "meal", "salt"], _f1)
 	GARDEN_RISE = {"st": (G_.get("st") if G_ is Dictionary else J.g(G_, "st")), "blood": (not not (J.t((p.get("f") if p is Dictionary else J.g(p, "f"))) and J.t(J.g((p.get("f") if p is Dictionary else J.g(p, "f")), "blood")))), "g": ((p.get("g") if p is Dictionary else J.g(p, "g")) if J.t((p.get("g") if p is Dictionary else J.g(p, "g"))) else null), "f": (_t2 if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else null)}
 	GARDEN_RAISING = (G_.get("ch") if G_ is Dictionary else J.g(G_, "ch"))
+	var _xs3 = J.exc_save()
 	J.sk((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "mana", J.m_max_v([mana, L_GameRuns.raiseCost(c)]))
-	L_GameRuns.tryRaise((c.get("id") if c is Dictionary else J.g(c, "id")), false, true)
-	if J.t((c.get("tried") if c is Dictionary else J.g(c, "tried"))):
-		var _t3 = J.g((J.gi(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "events"), 0.0) if J.t(J.gi(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "events"), 0.0)) else {}), "m")
-		res = {"ok": J.eq((c.get("result") if c is Dictionary else J.g(c, "result")), "raised"), "m": (_t3 if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else null), "minion": (c.get("minion") if c is Dictionary else J.g(c, "minion"))}
+	pass
+	if J.exc == null:
+		L_GameRuns.tryRaise((c.get("id") if c is Dictionary else J.g(c, "id")), false, true)
 		pass
+		if J.exc == null:
+			if J.t((c.get("tried") if c is Dictionary else J.g(c, "tried"))):
+				var _t4 = J.g((J.gi(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "events"), 0.0) if J.t(J.gi(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "events"), 0.0)) else {}), "m")
+				res = {"ok": J.eq((c.get("result") if c is Dictionary else J.g(c, "result")), "raised"), "m": (_t4 if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)) else null), "minion": (c.get("minion") if c is Dictionary else J.g(c, "minion"))}
+				pass
+			pass
 	GARDEN_RISE = null
 	GARDEN_RAISING = 0.0
 	if L_GameData.S is Dictionary: L_GameData.S["run"] = run0
@@ -259,6 +265,7 @@ static func gardenRaise(i = null):
 	if L_GameData.S is Dictionary: L_GameData.S["mode"] = mode0
 	else: J.sk(L_GameData.S, "mode", mode0)
 	J.sk((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "mana", mana)
+	J.exc_restore(_xs3)
 	if J.t((c.get("tried") if c is Dictionary else J.g(c, "tried"))):
 		J.mc_splice(L_, i, 1.0)
 		if ((res is Array or res is Dictionary or (res and res == res)) and J.t((res.get("ok") if res is Dictionary else J.g(res, "ok")))):

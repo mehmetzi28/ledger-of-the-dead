@@ -490,7 +490,7 @@ static func ascArmyHp():
 	return (ASC_ARMY_HP if J.t(ascOn("thintether")) else 1.0)
 
 static func ascOmen():
-	return ((L_GameData.pick(ASC_HARSH) if J.lt(J.m_random(), ASC_OMEN) else null) if J.t(ascOn("blackomens")) else null)
+	return ((L_GameData.pick(ASC_HARSH) if J.lt(J.m_random(), ASC_OMEN) else null) if J.t(ascOn("blackomens")) else false)
 
 static func ascSecret():
 	return (ASC_SECRET if J.t(ascOn("wandering")) else 1.0)

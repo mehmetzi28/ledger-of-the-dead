@@ -82,7 +82,7 @@ static func _top():
 		var _t7 = (not not J.t(bmMaster()))
 		return (J.lt(J.length_((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv"))), L_GameData.bagMax()) if (_t7 is Array or _t7 is Dictionary or (_t7 and _t7 == _t7)) else _t7)
 	var _f8 = func():
-		var _t9 = (J.ge(((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust")) if J.t((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust"))) else 0.0), BM_SOUL_DUST) if J.t(J.ge((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), BM_SOUL_GOLD)) else J.ge((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), BM_SOUL_GOLD))
+		var _t9 = (J.ge(((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust")) if J.t((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust"))) else 0.0), BM_SOUL_DUST) if J.t(J.ge(J.g(L_GameData.S, "gold"), BM_SOUL_GOLD)) else J.ge(J.g(L_GameData.S, "gold"), BM_SOUL_GOLD))
 		return ((not (J.t((L_GameData.S.get("prep") if L_GameData.S is Dictionary else J.g(L_GameData.S, "prep"))) and J.t(J.g((L_GameData.S.get("prep") if L_GameData.S is Dictionary else J.g(L_GameData.S, "prep")), "soul")))) if (_t9 is Array or _t9 is Dictionary or (_t9 and _t9 == _t9)) else _t9)
 	BM_TRADES = {"heart": {"name": "A heart of a gate you cleared", "take": "3 spare hearts of lower gates", "can": _f1}, "dust": {"name": (J.s(BM_DUST) + " bone dust"), "take": (J.s(BM_DUST_TRO) + " trophies of gate C or deeper"), "can": _f2}, "warden": {"name": "A warden's heart", "take": (J.s(BM_TW) + " Tower trophies"), "can": _f4}, "piece": {"name": "A set piece of your best gate", "take": "1 secret-master heart", "can": _f6}, "soul": {"name": "A Soul for your next run", "take": (((J.s(BM_SOUL_GOLD) + " gold and ") + J.s(BM_SOUL_DUST)) + " dust"), "can": _f8}}
 
@@ -148,7 +148,7 @@ static func brewOpen():
 
 static func brewCan(id = null):
 	var B = J.gi(BREWS, id)
-	if (((not (B is Array or B is Dictionary or (B and B == B)) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))) or not J.t(brewOpen())) or J.lt((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), brewGold(id))):
+	if (((not (B is Array or B is Dictionary or (B and B == B)) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))) or not J.t(brewOpen())) or J.lt(J.g(L_GameData.S, "gold"), brewGold(id))):
 		return false
 		pass
 	if J.t((B.get("belt") if B is Dictionary else J.g(B, "belt"))):
@@ -178,9 +178,8 @@ static func brewIt(id = null):
 	var B = J.gi(BREWS, id)
 	var free = L_GameTown2.freeBrew()
 	var _o1 = L_GameData.S
-	var _t2 = (J.n((_o1.get("gold") if _o1 is Dictionary else J.g(_o1, "gold"))) - J.n(brewGold(id)))
-	if _o1 is Dictionary: _o1["gold"] = _t2
-	else: J.sk(_o1, "gold", _t2)
+	var _t2 = (J.n(J.g(_o1, "gold")) - J.n(brewGold(id)))
+	J.sk_acc(_o1, "gold", _t2)
 	if (free is Array or free is Dictionary or (free and free == free)):
 		if (J.t(L_GameTown2.hasSpec("apoth", 5.0, "a")) and (not J.eq((L_GameData.S.get("freeBrew") if L_GameData.S is Dictionary else J.g(L_GameData.S, "freeBrew")), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))))):
 			if L_GameData.S is Dictionary: L_GameData.S["freeBrew"] = (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))
@@ -622,9 +621,8 @@ static func commFill(i = null):
 			L_GamePlayer.syncArmy()
 			pass
 	var _o6 = L_GameData.S
-	var _t7 = J.add((_o6.get("gold") if _o6 is Dictionary else J.g(_o6, "gold")), (p.get("g") if p is Dictionary else J.g(p, "g")))
-	if _o6 is Dictionary: _o6["gold"] = _t7
-	else: J.sk(_o6, "gold", _t7)
+	var _t7 = J.add(J.g(_o6, "gold"), (p.get("g") if p is Dictionary else J.g(p, "g")))
+	J.sk_acc(_o6, "gold", _t7)
 	if L_GameData.S is Dictionary: L_GameData.S["dust"] = J.add(((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust")) if J.t((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust"))) else 0.0), (p.get("d") if p is Dictionary else J.g(p, "d")))
 	else: J.sk(L_GameData.S, "dust", J.add(((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust")) if J.t((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust"))) else 0.0), (p.get("d") if p is Dictionary else J.g(p, "d"))))
 	if c is Dictionary: c["done"] = 1.0
@@ -791,9 +789,8 @@ static func bmTrade(k = null, slot = null):
 					pass
 				else:
 					var _o16 = L_GameData.S
-					var _t17 = (J.n((_o16.get("gold") if _o16 is Dictionary else J.g(_o16, "gold"))) - J.n(BM_SOUL_GOLD))
-					if _o16 is Dictionary: _o16["gold"] = _t17
-					else: J.sk(_o16, "gold", _t17)
+					var _t17 = (J.n(J.g(_o16, "gold")) - J.n(BM_SOUL_GOLD))
+					J.sk_acc(_o16, "gold", _t17)
 					var _o18 = L_GameData.S
 					var _t19 = (J.n((_o18.get("dust") if _o18 is Dictionary else J.g(_o18, "dust"))) - J.n(BM_SOUL_DUST))
 					if _o18 is Dictionary: _o18["dust"] = _t19

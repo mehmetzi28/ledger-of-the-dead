@@ -104,7 +104,7 @@ static func dpGateLine(i = null):
 	return ((("<div role=\"note\" class=\"q-note ok\">A fold door stands open here until day " + J.s((f.get("until") if f is Dictionary else J.g(f, "until")))) + ". Clear the gate to pass through it.</div>") if (f is Array or f is Dictionary or (f and f == f)) else "")
 
 static func dpRiftVil(r = null):
-	if ((((not J.t(dpOn()) or not (r is Array or r is Dictionary or (r and r == r))) or not J.gt((r.get("rift") if r is Dictionary else J.g(r, "rift")), DP_RIFT_VIL)) or (not J.eq(J.typeof_(L_GameVillages.stand), "function"))) or not (L_GameVillages.VIL_ON is Array or L_GameVillages.VIL_ON is Dictionary or (L_GameVillages.VIL_ON and L_GameVillages.VIL_ON == L_GameVillages.VIL_ON))):
+	if ((((not J.t(dpOn()) or not (r is Array or r is Dictionary or (r and r == r))) or not J.gt((r.get("rift") if r is Dictionary else J.g(r, "rift")), DP_RIFT_VIL)) or (not J.eq(J.typeof_(J.fv(L_GameVillages.stand)), "function"))) or not (L_GameVillages.VIL_ON is Array or L_GameVillages.VIL_ON is Dictionary or (L_GameVillages.VIL_ON and L_GameVillages.VIL_ON == L_GameVillages.VIL_ON))):
 		return null
 		pass
 	var s = dpSt()
@@ -118,7 +118,7 @@ static func dpRiftVil(r = null):
 	L_GamePlayer.tally("dpRiftVil")
 
 static func dpSigils():
-	if (not J.t(dpOn()) or (not J.eq(J.typeof_(L_GameRift.sigOpenN), "function"))):
+	if (not J.t(dpOn()) or (not J.eq(J.typeof_(J.fv(L_GameRift.sigOpenN)), "function"))):
 		return 0.0
 		pass
 	var s = dpSt()
@@ -135,7 +135,7 @@ static func dpSigils():
 	if s is Dictionary: s["sg"] = n
 	else: J.sk(s, "sg", n)
 	L_GamePlayer.tally("dpSigRP", k)
-	return (L_GameResearch.rsGain((J.n(DP_SIG_RP) * J.n(k)), "new sigils") if J.eq(J.typeof_(L_GameResearch.rsGain), "function") else 0.0)
+	return (L_GameResearch.rsGain((J.n(DP_SIG_RP) * J.n(k)), "new sigils") if J.eq(J.typeof_(J.fv(L_GameResearch.rsGain)), "function") else 0.0)
 
 static func dpTowerMile(f0 = null, f = null):
 	if not J.t(dpOn()):
@@ -153,7 +153,7 @@ static func dpTowerMile(f0 = null, f = null):
 		pass
 
 static func dpUpKey():
-	if (((not J.t(dpOn()) or not J.t((L_GameData.S.get("dp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dp")))) or not J.ge(J.g((L_GameData.S.get("dp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dp")), "up"), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))) or (not J.eq(J.typeof_(L_GameDread.upkeepOf), "function"))):
+	if (((not J.t(dpOn()) or not J.t((L_GameData.S.get("dp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dp")))) or not J.ge(J.g((L_GameData.S.get("dp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dp")), "up"), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))) or (not J.eq(J.typeof_(J.fv(L_GameDread.upkeepOf)), "function"))):
 		return null
 		pass
 	var b = null
@@ -168,7 +168,7 @@ static func dpUpKey():
 	return b
 
 static func dpClimb():
-	if (not J.t(dpOn()) or (not J.eq(J.typeof_(L_GameAppr.apprClimbF), "function"))):
+	if (not J.t(dpOn()) or (not J.eq(J.typeof_(J.fv(L_GameAppr.apprClimbF)), "function"))):
 		return null
 		pass
 	var s = dpSt()
@@ -186,7 +186,7 @@ static func dpTwG():
 	return (5.0 if ((J.t(dpOn()) and J.t((L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower")))) and J.ge(J.g((L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower")), "best"), DP_TW_G5)) else 4.0)
 
 static func dpParDi():
-	if ((not J.t(dpOn()) or (not J.eq(J.typeof_(L_GameRivalTrials.trialBestWeek), "function"))) or not J.t((L_GameData.S.get("trials") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trials")))):
+	if ((not J.t(dpOn()) or (not J.eq(J.typeof_(J.fv(L_GameRivalTrials.trialBestWeek)), "function"))) or not J.t((L_GameData.S.get("trials") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trials")))):
 		return (-1.0)
 		pass
 	var e = L_GameRivalTrials.trialBestWeek()
@@ -246,7 +246,7 @@ static func dpUnwritten(m = null):
 		var j = J.mc_lastIndexOf(J.mc_map((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial")), _f1), true)
 		J.mc_splice((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial")), (L_GamePhasesTown.MEM_MAX if J.lt(j, 0.0) else j), 1.0)
 		pass
-	if J.eq(J.typeof_(L_GameLines.lineAdd), "function"):
+	if J.eq(J.typeof_(J.fv(L_GameLines.lineAdd)), "function"):
 		L_GameLines.lineAdd(m, true)
 		pass
 	L_GamePlayer.tally("dpUnwritten")
@@ -265,7 +265,7 @@ static func dpHunger(r = null):
 	if s is Dictionary: s["hs"] = 1.0
 	else: J.sk(s, "hs", 1.0)
 	L_GamePlayer.tally("dpHunger")
-	if (J.eq(J.typeof_(L_GameVillages.standAll), "function") and (L_GameVillages.VIL_ON is Array or L_GameVillages.VIL_ON is Dictionary or (L_GameVillages.VIL_ON and L_GameVillages.VIL_ON == L_GameVillages.VIL_ON))):
+	if (J.eq(J.typeof_(J.fv(L_GameVillages.standAll)), "function") and (L_GameVillages.VIL_ON is Array or L_GameVillages.VIL_ON is Dictionary or (L_GameVillages.VIL_ON and L_GameVillages.VIL_ON == L_GameVillages.VIL_ON))):
 		L_GameVillages.standAll(DP_HUNGER_STAND, "the Hunger beaten")
 		pass
 	if J.t((r.get("events") if r is Dictionary else J.g(r, "events"))):
@@ -281,7 +281,7 @@ static func dpSiegeDone():
 		pass
 
 static func dpRegRP():
-	return (DP_REG_RP if ((J.t(dpOn()) and J.eq(J.typeof_(L_GameGateRules.setCount), "function")) and J.ge(L_GameGateRules.setCount(L_GameData.ABBEY), 3.0)) else 0.0)
+	return (DP_REG_RP if ((J.t(dpOn()) and J.eq(J.typeof_(J.fv(L_GameGateRules.setCount)), "function")) and J.ge(L_GameGateRules.setCount(L_GameData.ABBEY), 3.0)) else 0.0)
 
 static func dpFix(g = null):
 	if not J.has_key(g, "dp"):

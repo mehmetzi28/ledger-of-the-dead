@@ -2086,15 +2086,15 @@ function normalizeSave(src){
   if(!obj(g.build)) g.build={}; for(const k of Object.keys(g.build)){ const v=g.build[k]; if(!BUILD[k]||typeof v!=='number'||!(v>=1)) delete g.build[k]; else g.build[k]=Math.min(BUILD_MAX,Math.floor(v)); }
   g.dust=Math.max(0,Math.floor(num(g.dust,0)));
   faithFix(g); omenNextFix(g);   /* the pantheon; an old two-oath faith converts (game-pantheon.js) */
-  if(g.rec!==undefined){ if(!obj(g.rec)) delete g.rec; else { const R0=g.rec, okv=o=>obj(o)&&typeof o.v==='number'&&o.v>0&&typeof o.day==='number';
+  if('rec' in g){ if(!obj(g.rec)) delete g.rec; else { const R0=g.rec, okv=o=>obj(o)&&typeof o.v==='number'&&o.v>0&&typeof o.day==='number';
     for(const k of REC_NUM) if(k in R0&&!okv(R0[k])) delete R0[k];
     if('riftF' in R0){ if(!obj(R0.riftF)) delete R0.riftF; else for(const m of Object.keys(R0.riftF)){ const o=R0.riftF[m]; if(!(+m>=1)||!obj(o)||!(o.t>0)||typeof o.day!=='number'||!(o.d>=+m)) delete R0.riftF[m]; } }
     if('fast' in R0){ if(!obj(R0.fast)) delete R0.fast; else for(const di of Object.keys(R0.fast)){ const o=R0.fast[di]; if(!RK[di]||!obj(o)||!(o.t>0)||typeof o.day!=='number') delete R0.fast[di]; } }
     if('sec' in R0){ if(!obj(R0.sec)) delete R0.sec; else for(const i of Object.keys(R0.sec)) if(!SECRET[i]||typeof R0.sec[i]!=='number') delete R0.sec[i]; }
     for(const k of Object.keys(R0)) if(!REC_NUM.includes(k)&&!['fast','sec','riftF'].includes(k)) delete R0[k]; } }
-  if(g.pages!==undefined) g.pages=Math.max(0,Math.min(LORE_PAGES.length,Math.floor(num(g.pages,0))));
-  if(g.omen!==undefined&&!(obj(g.omen)&&typeof g.omen.day==='number'&&(g.omen.id===null||OMENS[g.omen.id]))) delete g.omen;
-  if(g.sbPity!==undefined){ if(!obj(g.sbPity)) delete g.sbPity; else for(const di of Object.keys(g.sbPity)){ const v=g.sbPity[di]; if(!RK[di]||typeof v!=='number'||!(v>=0)) delete g.sbPity[di]; else g.sbPity[di]=Math.min(1000,Math.floor(v)); } }
+  if('pages' in g) g.pages=Math.max(0,Math.min(LORE_PAGES.length,Math.floor(num(g.pages,0))));
+  if('omen' in g&&!(obj(g.omen)&&typeof g.omen.day==='number'&&(g.omen.id===null||OMENS[g.omen.id]))) delete g.omen;
+  if('sbPity' in g){ if(!obj(g.sbPity)) delete g.sbPity; else for(const di of Object.keys(g.sbPity)){ const v=g.sbPity[di]; if(!RK[di]||typeof v!=='number'||!(v>=0)) delete g.sbPity[di]; else g.sbPity[di]=Math.min(1000,Math.floor(v)); } }
   for(const k of ['heat','heatMax']){ if(!obj(g[k])) g[k]={}; for(const di of Object.keys(g[k])){ const v=g[k][di]; if(!RK[di]||typeof v!=='number'||!(v>=0)) delete g[k][di]; else g[k][di]=Math.min(HEAT.length-1,Math.floor(v)); } }
   { const q=obj(g.siege)?g.siege:{}; g.siege={next:Math.max(0,Math.floor(num(q.next,0))),pending:!!q.pending,dmg:BUILD[q.dmg]&&g.build[q.dmg]>=1?q.dmg:null,warned:Math.max(0,Math.floor(num(q.warned,0)))};
     if(g.siege.pending){ if(BUILD[q.guard]&&g.build[q.guard]>=1) g.siege.guard=q.guard; if(Array.isArray(q.wall)) g.siege.wall=q.wall.filter(u=>Number.isInteger(u)).slice(0,SIEGE_WALL); }
@@ -2426,7 +2426,7 @@ function checkTitles(){
   else if(won.length>1) notify(won.length+' titles earned: '+won.map(t=>t.name).join(', ')+'. See the Collection page for what each one gives.','ok');   // one line, not a pile
   if(won.length&&typeof moment==='function') moment(won.length>1?won.length+' titles earned':'Title earned: '+won[0].name,'gold','title');
   // a title put on or taken off here changes stats like wearing it by hand: HP, mana and the army follow
-  if(next!==sel0){ const P=S.player; T.sel=sel0; vitals(()=>{ T.sel=next; }); P.hp=Math.min(P.hp,pMax()); P.mana=Math.min(P.mana,pMana()); syncArmy(); }   // a title's army bonus follows too
+  if(next!==sel0||sel0==null){ const P=S.player; T.sel=sel0; vitals(()=>{ T.sel=next; }); P.hp=Math.min(P.hp,pMax()); P.mana=Math.min(P.mana,pMana()); syncArmy(); }   // a title's army bonus follows too; with no title worn (unset or null) every check re-syncs, as an unset one always did
 }
 const titleName=()=>{ const t=S.ti&&S.ti.sel&&TITLE[S.ti.sel]; return t?t.name:''; };
 
@@ -3865,7 +3865,7 @@ function roomStart(list){   // a fresh room or floor: Soul Storm, the Swift affi
   progRoom();
 }
 function foeRise(list){ progFoes(list); for(const e of list){ godOmenRise(e); if(omen()==='soulstorm') e.atk=Math.max(1,Math.round(e.atk*STORM_ATK)); if(hasAff(e,'swift')) addSt(e,'hasted',3); } }   // also for foes called in mid-fight
-function dayOmen(){ if(!S.omen||S.omen.day!==S.day){ const f=S.omenNext; const ao=f&&f.day===S.day?undefined:ascOmen(); S.omen=f&&f.day===S.day?{day:S.day,id:f.id}:ao!==undefined?{day:S.day,id:anyClear()?ao:null}:{day:S.day,id:anyClear()&&Math.random()<OMEN_CHANCE?pick(OMEN_NAT):null};   /* Black Omens (game-asc.js) */ if(f&&f.day<=S.day) delete S.omenNext; } return S.omen; }   // a forecast (S.omenNext) is kept
+function dayOmen(){ if(!S.omen||S.omen.day!==S.day){ const f=S.omenNext; const ao=f&&f.day===S.day?false:ascOmen(); S.omen=f&&f.day===S.day?{day:S.day,id:f.id}:ao!==false?{day:S.day,id:anyClear()?ao:null}:{day:S.day,id:anyClear()&&Math.random()<OMEN_CHANCE?pick(OMEN_NAT):null};   /* Black Omens (game-asc.js) */ if(f&&f.day<=S.day) delete S.omenNext; } return S.omen; }   // a forecast (S.omenNext) is kept
 const omen=()=>(S&&S.player&&!(S.run&&(S.run.siege||S.run.trial)))?dayOmen().id:null;   // omens do not reach a siege or a Trial
 const eliteBase=()=>S.run&&(S.run.wk||S.run.trial)?.1:.1*(omen()==='bloodmoon'?2:1),   /* a Trial and the weekly dive keep the same rooms all week, whatever the day's omen */ eliteChance=()=>eliteBase()*(runHeat()>=1?HARD_ELITE:1);   // Hard and up: twice the elites
 const gateMod=di=>{ const m=dayMod(); return m.gi===di?m.id:null; };
@@ -4983,7 +4983,7 @@ function convert(id){   // another god's shrine: change god, keep half the point
 }
 // ----- save
 function faithFix(g){   // normalizeSave: an old two-oath faith becomes Morrow or the Profane at the rank its days earned (10 days: 2, 25: 4)
-  if(g.faith===undefined) return; const o=g.faith; if(!o||typeof o!=='object'||!FAITH[o.id]||typeof o.day!=='number'){ delete g.faith; return; }
+  if(!('faith' in g)) return; const o=g.faith; if(!o||typeof o!=='object'||!FAITH[o.id]||typeof o.day!=='number'){ delete g.faith; return; }
   const n=(v,d)=>typeof v==='number'&&isFinite(v)?v:d, day=Math.floor(n(g.day,1));
   let dev=n(o.dev,null); if(dev==null){ const d=day-o.day; dev=d>=25?4*DEV_STEP:d>=10?2*DEV_STEP:0; }
   g.faith={id:o.id,day:Math.floor(o.day),dev:clamp(dev,0,DEV_STEP*DEV_RANKS*4),dd:Math.max(0,n(o.dd,0)),dday:Math.floor(n(o.dday,day)),vb:Math.max(0,Math.floor(n(o.vb,0))),cv:Math.max(0,Math.floor(n(o.cv,0)))};
@@ -5021,7 +5021,7 @@ function callGodOmen(o){   // tomorrow becomes one of your god's two omens: a ra
   f.id=o; f.by=id; S.faith.cd=S.day; tally('godCalls'); tally('call_'+o); sfx('skill'); return o;
 }
 function wardOmen(){ if(!canWard()) return false; const f=S.omenNext, o=f.id; spendDev(CALL_COST); f.id=null; f.ward=o; S.faith.cd=S.day; tally('wards'); sfx('skill'); return o; }
-const omenNextFix=g=>{ if(g.omenNext===undefined) return; const o=g.omenNext; if(!o||typeof o!=='object'||typeof o.day!=='number'||!isFinite(o.day)||!(o.id===null||OMENS[o.id])) delete g.omenNext; };
+const omenNextFix=g=>{ if(!('omenNext' in g)) return; const o=g.omenNext; if(!o||typeof o!=='object'||typeof o.day!=='number'||!isFinite(o.day)||!(o.id===null||OMENS[o.id])) delete g.omenNext; };
 // the new omens (OMENS in game-gate-rules.js; they come only when a god calls them)
 function godOmenRise(e){ const o=omen(); if(o==='longnight'){ e.maxHp=Math.max(1,Math.round(e.maxHp*LONG_HP)); e.hp=Math.min(e.maxHp,Math.round(e.hp*LONG_HP)); }
   if(o==='rotbloom'&&e.hp>0) addDot(e,'blight',Math.max(1,Math.round(e.maxHp*BLOOM_ROT)),3); }
@@ -7528,7 +7528,7 @@ const ascDreadRest=()=>ascOn('coldtown')?ASC_DREAD_REST:null;
 const ascSiege=()=>ascOn('coldtown')?ASC_SIEGE:1;
 const ascTether=()=>(ascOn('thintether')?ASC_TETHER:TETHER)-rsTether();   /* Undying Legion (game-research.js) */
 const ascArmyHp=()=>ascOn('thintether')?ASC_ARMY_HP:1;
-const ascOmen=()=>ascOn('blackomens')?(Math.random()<ASC_OMEN?pick(ASC_HARSH):null):undefined;   // dayOmen: undefined leaves the dawn as it was
+const ascOmen=()=>ascOn('blackomens')?(Math.random()<ASC_OMEN?pick(ASC_HARSH):null):false;   // dayOmen: false leaves the dawn as it was (not undefined: the Godot port has one null for both)
 const ascSecret=()=>ascOn('wandering')?ASC_SECRET:1;
 const ascSecretHp=()=>ascOn('wandering')?ASC_SECRET_HP:1;
 const ascBind=()=>(ascOn('deepscars')?ASC_BIND:BIND_HP)+rsBind();   /* Second Wind (game-research.js) */
@@ -10215,7 +10215,7 @@ function soBind(k,u){
 const soEmpCost=it=>!it||!it.so||(it.so.emp|0)>=SO_EMP_MAX?null:3+2*(it.so.emp|0);
 function soEmpower(u){
   const it=findItem(+u), c=soEmpCost(it); if(!SPIRIT_ON||S.mode!=='town'||c==null||(S.essence||0)<c) return false;
-  S.essence-=c; it.so.emp=(it.so.emp|0)+1; tally('soEmp'); return true;
+  S.essence-=c; it.so.emp=(it.so.emp|0)+1; tally('soEmp'); syncArmy(); return true;   // an empowered spirit can lift the army (extraMul): it follows at once
 }
 // ----- the save
 function spiritFix(g){   // normalizeSave: only what the save has
@@ -20533,8 +20533,8 @@ const STAFF_HEAD={
   quill:P('M53 16C49 10 49 4 56 0C57 6 56 11 53 16Z','bn')+L('M53 16C54 10 55 5 56 0',.6)+L('M51 9L54 7M51 12L54 10M52 5L55 3',.45),
   crown:P('M47 13L48 5L51 9L53 3L55 9L58 5L59 13Z','gd')+E(53,10,1.2,'#e85a5a')+L('M47 13H59',.7)
 };
-function heroArt(o){ const st=o.staff!==undefined?o.staff:(typeof cosOf==='function'?cosOf('staff'):null); const b=IC.Necromancer; return (st&&STAFF_HEAD[st]?b.replace(STAFF_SKULL,STAFF_HEAD[st]):b)+(typeof cutScarArt==='function'&&!o.plain?cutScarArt():''); }   /* scars on the figure (R37, game-cuts.js) */
-const heroRobe=o=>{ const rb=o.robe!==undefined?o.robe:(typeof cosOf==='function'?cosOf('robe'):null); return rb&&COS.robe[rb]?COS.robe[rb].c:null; };
+function heroArt(o){ const st='staff' in o?o.staff:(typeof cosOf==='function'?cosOf('staff'):null); const b=IC.Necromancer; return (st&&STAFF_HEAD[st]?b.replace(STAFF_SKULL,STAFF_HEAD[st]):b)+(typeof cutScarArt==='function'&&!o.plain?cutScarArt():''); }   /* scars on the figure (R37, game-cuts.js) */
+const heroRobe=o=>{ const rb='robe' in o?o.robe:(typeof cosOf==='function'?cosOf('robe'):null); return rb&&COS.robe[rb]?COS.robe[rb].c:null; };
 function ico(key,rankI,o){ o=o||{}; const M=matOf(key), hero=key==='Necromancer', col=(hero&&heroRobe(o))||M[1], E=!hero&&o.stage?evoLook(o):null;   /* R17: evolution looks (fx-cues.js) */
   return '<span class="ico r'+rankI+(o.boss?' boss':'')+(o.secret?' secret':'')+(o.elite?' elite':'')+(E?E.cls:'')+'" aria-hidden="true"><svg viewBox="0 0 64 64" class="mt-'+M[0]+'" style="color:'+col+(E?';'+E.style:'')+'">'+(E?E.pre:'')+'<g filter="url(#paint)">'+(hero?heroArt(o):(IC[key]||IC._))+'</g>'+(E?E.post:'')+'</svg>'+(key!=='Necromancer'?roleBadge(o.role):'')+'</span>'; }
 const app=document.getElementById('app');

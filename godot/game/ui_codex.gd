@@ -50,11 +50,22 @@ static func cxAskHTML():
 			var t = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			var _f3 = func(c = null):
 				return J.eq((c[0] if c is Array and c.size() > 0 else J.gi(c, 0.0)), k)
-			var _t4 = J.mc_find(CODEX, _f3)
-			var _f5 = func(c_1 = null):
+			var _t5 = (((("<li><button class=\"linkbtn\" data-a=\"cxpath\" data-k=\"" + J.s(i)) + "|") + J.s(k)) + "\">")
+			var _f6 = func(c_1 = null):
 				return J.eq((c_1[0] if c_1 is Array and c_1.size() > 0 else J.gi(c_1, 0.0)), k)
-			var _t6 = J.mc_find(CODEX, _f5)
-			return (((((((("<li><button class=\"linkbtn\" data-a=\"cxpath\" data-k=\"" + J.s(i)) + "|") + J.s(k)) + "\">") + J.s(J.gi((_t4 if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)) else [k, k]), 1.0))) + "</button>") + ("" if J.eq(J.mc_toLowerCase(t), J.mc_toLowerCase(J.gi((_t6 if (_t6 is Array or _t6 is Dictionary or (_t6 and _t6 == _t6)) else [k, k]), 1.0))) else ((" <span class=\"u-sub\">" + J.s(t)) + "</span>"))) + "</li>")
+			var _t7 = J.mc_find(CODEX, _f6)
+			var _f8 = func(c_2 = null):
+				return J.eq((c_2[0] if c_2 is Array and c_2.size() > 0 else J.gi(c_2, 0.0)), k)
+			var _f11 = func(c_3 = null):
+				return J.eq((c_3[0] if c_3 is Array and c_3.size() > 0 else J.gi(c_3, 0.0)), k)
+			var _t13 = ((_t5 + J.s(J.gi((_t7 if (_t7 is Array or _t7 is Dictionary or (_t7 and _t7 == _t7)) else [k, k]), 1.0))) + "</button>")
+			var _f14 = func(c_4 = null):
+				return J.eq((c_4[0] if c_4 is Array and c_4.size() > 0 else J.gi(c_4, 0.0)), k)
+			var _t16 = J.mc_toLowerCase(t)
+			var _f17 = func(c_5 = null):
+				return J.eq((c_5[0] if c_5 is Array and c_5.size() > 0 else J.gi(c_5, 0.0)), k)
+			var _t18 = J.mc_find(CODEX, _f17)
+			return ((_t13 + ("" if J.eq(_t16, J.mc_toLowerCase(J.gi((_t18 if (_t18 is Array or _t18 is Dictionary or (_t18 and _t18 == _t18)) else [k, k]), 1.0))) else ((" <span class=\"u-sub\">" + J.s(t)) + "</span>"))) + "</li>")
 		return (((("<div class=\"cx-q1\"><p class=\"group-h\">" + J.s(q)) + "</p><ol class=\"cx-path\">") + J.mc_join(J.mc_map(L_, _f2), "")) + "</ol></div>")
 	return (((J.s(cxP("If you came with a question, start here: each one walks a few pages in order. Every page of the Codex is listed under the questions.")) + "<div class=\"cx-ask\">") + J.mc_join(J.mc_map(CX_PATHS, _f1), "")) + "</div>")
 
@@ -290,7 +301,7 @@ static func codexSection(k = null):
 		pass
 	if (k is String and k == "gates"):
 		var _f62 = func(h_1 = null):
-			return (((((((((J.s((h_1.get("name") if h_1 is Dictionary else J.g(h_1, "name"))) + " (foes x") + J.s((h_1.get("foe") if h_1 is Dictionary else J.g(h_1, "foe")))) + "; XP x") + J.s((h_1.get("xp") if h_1 is Dictionary else J.g(h_1, "xp")))) + ", gold x") + J.s((h_1.get("gold") if h_1 is Dictionary else J.g(h_1, "gold")))) + ", gear x") + J.s((h_1.get("drop") if h_1 is Dictionary else J.g(h_1, "drop")))) + ")")
+			return (((((((((J.s((h_1.get("name") if h_1 is Dictionary else J.g(h_1, "name"))) + " (foes x") + J.s((h_1.get("foe") if h_1 is Dictionary else J.g(h_1, "foe")))) + "; XP x") + J.s((h_1.get("xp") if h_1 is Dictionary else J.g(h_1, "xp")))) + ", gold x") + J.s(J.g(h_1, "gold"))) + ", gear x") + J.s((h_1.get("drop") if h_1 is Dictionary else J.g(h_1, "drop")))) + ")")
 		var _f63 = func(h_2 = null):
 			return cxRow((h_2.get("name") if h_2 is Dictionary else J.g(h_2, "name")), (h_2.get("rule") if h_2 is Dictionary else J.g(h_2, "rule")))
 		var _f64 = func(D__3 = null, i_8 = null):
@@ -644,17 +655,23 @@ static func cxHash__js(k = null):
 
 static func cxFresh(open = null):
 	if not J.t((CXS.get("v") if CXS is Dictionary else J.g(CXS, "v"))):
-		var _t1 = J.call_static("localStorage", "getItem", [CX_SEEN_KEY])
-		if CXS is Dictionary: CXS["v"] = J.call_static("JSON", "parse", [(_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else "null")])
-		else: J.sk(CXS, "v", J.call_static("JSON", "parse", [(_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else "null")]))
+		var _xs1 = J.exc_save()
+		var _t2 = J.call_static("localStorage", "getItem", [CX_SEEN_KEY])
+		if CXS is Dictionary: CXS["v"] = J.call_static("JSON", "parse", [(_t2 if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else "null")])
+		else: J.sk(CXS, "v", J.call_static("JSON", "parse", [(_t2 if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else "null")]))
+		pass
+		if J.exc != null:
+			var e = J.exc_take()
+			pass
+		J.exc_restore(_xs1)
 		if (not J.t((CXS.get("v") if CXS is Dictionary else J.g(CXS, "v"))) or (not J.eq(J.typeof_((CXS.get("v") if CXS is Dictionary else J.g(CXS, "v"))), "object"))):
 			if CXS is Dictionary: CXS["v"] = null
 			else: J.sk(CXS, "v", null)
 			pass
 		pass
 	var now = {}
-	for _it2 in J.iter(CODEX):
-		var k = (_it2[0] if _it2 is Array and _it2.size() > 0 else J.gi(_it2, 0.0))
+	for _it3 in J.iter(CODEX):
+		var k = (_it3[0] if _it3 is Array and _it3.size() > 0 else J.gi(_it3, 0.0))
 		J.si(now, k, cxHash(k))
 		pass
 	var first = (not J.t((CXS.get("v") if CXS is Dictionary else J.g(CXS, "v"))))
@@ -662,14 +679,20 @@ static func cxFresh(open = null):
 		if CXS is Dictionary: CXS["v"] = J.call_static("Object", "assign", [{}, now])
 		else: J.sk(CXS, "v", J.call_static("Object", "assign", [{}, now]))
 		pass
-	var _f3 = func(c = null):
+	var _f4 = func(c = null):
 		return (c[0] if c is Array and c.size() > 0 else J.gi(c, 0.0))
-	var _f4 = func(k_1 = null):
+	var _f5 = func(k_1 = null):
 		return ((not J.eq(J.gi((CXS.get("v") if CXS is Dictionary else J.g(CXS, "v")), k_1), J.gi(now, k_1))) if J.t((not J.eq(k_1, open))) else (not J.eq(k_1, open)))
-	var fresh = J.mc_filter(J.mc_map(CODEX, _f3), _f4)
+	var fresh = J.mc_filter(J.mc_map(CODEX, _f4), _f5)
 	if ((first is Array or first is Dictionary or (first and first == first)) or (not J.eq(J.gi((CXS.get("v") if CXS is Dictionary else J.g(CXS, "v")), open), J.gi(now, open)))):
 		J.si((CXS.get("v") if CXS is Dictionary else J.g(CXS, "v")), open, J.gi(now, open))
+		var _xs6 = J.exc_save()
 		J.call_static("localStorage", "setItem", [CX_SEEN_KEY, J.call_static("JSON", "stringify", [(CXS.get("v") if CXS is Dictionary else J.g(CXS, "v"))])])
+		pass
+		if J.exc != null:
+			var e_1 = J.exc_take()
+			pass
+		J.exc_restore(_xs6)
 		pass
 	return fresh
 

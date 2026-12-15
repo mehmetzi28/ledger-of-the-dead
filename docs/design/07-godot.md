@@ -105,6 +105,22 @@ trees (both saves, every tab, English and Turkish) between the two readers, and 
 the whole. The JSON runtime got faster too (a save reads in 20 ms instead of 39: only the numbers that are not whole
 are read again; strings with nothing to escape are written as they are).
 
+**Tests and bots in Godot (R52).** js2gd.js also translates the test harness (`tests/game-tests.js`,
+`tests/replay-log.js`), every test group in `tests/groups` and the balance bot (`tests/balance-test.js`) into
+`godot/tests` (classes `LT_*`; each group's names stay its own). `godot --headless --path godot -s res://port/tests.gd
+[-- filter]` runs all 785 tests on the GDScript rules; they all pass. `node godot/port/botdiff.js '{...}'` plays the
+balance bot with the same options and seed in Node and in Godot (`port/bots.gd`) and requires identical results; with
+`"saveAt":[days]` it also compares the bot's save on each of those days and names the first place they part. To get
+there the translator learned exceptions (`throw`, `try`/`catch`/`finally`, a `return` through `finally`), the
+JavaScript order of a binary expression whose right side has statements, `String(fn)`, setters
+(`Object.defineProperty` with `set`), `...rest` calls of up to 16 arguments, and "was this argument passed" for a
+parameter compared with `undefined` (default `J.NA`). The runtime got exact `escape`/`unescape`/URI coding, kept event
+listeners and a JSON.stringify replacer. Where the JavaScript itself leaned on null against undefined, the source was
+changed so both mean the same: the omen roll (`ascOmen` returns false when off), save fields checked with `in`, and
+`checkTitles` (an unset worn title counted as a change, so the army was re-synced on every check; now unset and
+null both do, and `soEmpower` re-syncs by itself too). The render-budget test allows 8 times its browser budget in Godot (`LOTD_PERF_K`) until R54; it prints the
+times (220 to 350 ms a tab, 105 ms a battle turn).
+
 Result: page reading about 3 times faster (the army page 260 to 85 ms), the codex and ledger tabs 0.9 to 1.0 s down
 to about 0.2 s. A press on the GDScript rules still takes 150 to 350 ms in town and about 220 ms in a fight (rules
 about 85 ms, state about 135 ms), against about 70 ms on the packed QuickJS rules: the 64-answer check script takes

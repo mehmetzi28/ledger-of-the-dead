@@ -126,7 +126,7 @@ static func rsLearn(id = null):
 	if J.t((N.get("cap") if N is Dictionary else J.g(N, "cap"))):
 		L_GamePantheon.deedAt("research", "cap")
 		pass
-	if J.mc_every(RS_IDS, rsHas):
+	if J.mc_every(RS_IDS, J.fv(rsHas)):
 		L_GamePlayer.tally("rsAll")
 		pass
 	L_GamePlayer.syncArmy()

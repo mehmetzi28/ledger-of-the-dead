@@ -158,13 +158,13 @@ static func dreadWave(list = null, r = null):
 		pass
 
 static func titheCost():
-	return J.m_max_v([100.0, J.m_round((J.n((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold"))) * J.n(TITHE_K)))])
+	return J.m_max_v([100.0, J.m_round((J.n(J.g(L_GameData.S, "gold")) * J.n(TITHE_K)))])
 
 static func titheReady():
 	var _t1 = dreadOn()
 	var _t2 = (J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town") if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)
 	var _t3 = ((not J.eq((L_GameData.S.get("titheDay") if L_GameData.S is Dictionary else J.g(L_GameData.S, "titheDay")), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
-	return (J.ge((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), titheCost()) if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else _t3)
+	return (J.ge(J.g(L_GameData.S, "gold"), titheCost()) if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else _t3)
 
 static func payTithe():
 	if not J.t(titheReady()):
@@ -172,9 +172,8 @@ static func payTithe():
 		pass
 	var c = titheCost()
 	var _o1 = L_GameData.S
-	var _t2 = (J.n((_o1.get("gold") if _o1 is Dictionary else J.g(_o1, "gold"))) - J.n(c))
-	if _o1 is Dictionary: _o1["gold"] = _t2
-	else: J.sk(_o1, "gold", _t2)
+	var _t2 = (J.n(J.g(_o1, "gold")) - J.n(c))
+	J.sk_acc(_o1, "gold", _t2)
 	if L_GameData.S is Dictionary: L_GameData.S["titheDay"] = (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))
 	else: J.sk(L_GameData.S, "titheDay", (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))
 	dread((-J.n(DREAD_TITHE)))
@@ -204,9 +203,8 @@ static func dreadDawn():
 	if ((b is String and b == "afraid") and J.eq(J.mod((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), 7.0), TRIBUTE_DAY)):
 		var g_1 = J.m_round((J.n(L_GamePhasesTown.siegeGoldPay()) * J.n(TRIBUTE_K)))
 		var _o1 = L_GameData.S
-		var _t2 = J.add((_o1.get("gold") if _o1 is Dictionary else J.g(_o1, "gold")), g_1)
-		if _o1 is Dictionary: _o1["gold"] = _t2
-		else: J.sk(_o1, "gold", _t2)
+		var _t2 = J.add(J.g(_o1, "gold"), g_1)
+		J.sk_acc(_o1, "gold", _t2)
 		L_GamePlayer.tally("tributes")
 		L_GamePlayer.notify((("The frightened living leave a tribute at the gate: +" + J.s(g_1)) + " gold."), "ok")
 		pass
@@ -268,11 +266,10 @@ static func upkeepDawn():
 		if not (c is Array or c is Dictionary or (c and c == c)):
 			continue
 			pass
-		if J.ge((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), c):
+		if J.ge(J.g(L_GameData.S, "gold"), c):
 			var _o1 = L_GameData.S
-			var _t2 = (J.n((_o1.get("gold") if _o1 is Dictionary else J.g(_o1, "gold"))) - J.n(c))
-			if _o1 is Dictionary: _o1["gold"] = _t2
-			else: J.sk(_o1, "gold", _t2)
+			var _t2 = (J.n(J.g(_o1, "gold")) - J.n(c))
+			J.sk_acc(_o1, "gold", _t2)
 			paid = J.add(paid, c)
 			pass
 		else:
@@ -445,18 +442,16 @@ static func orderDone():
 								var _t4 = J.m_round((J.n(((O.get("bg") if O is Dictionary else J.g(O, "bg")) if J.t((O.get("bg") if O is Dictionary else J.g(O, "bg"))) else 0.0)) * 0.5))
 								var g = (_t4 if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)) else (100.0 * J.n(J.add(L_GamePhasesTown.topGate(), 1.0))))
 								var _o5 = L_GameData.S
-								var _t6 = J.add((_o5.get("gold") if _o5 is Dictionary else J.g(_o5, "gold")), g)
-								if _o5 is Dictionary: _o5["gold"] = _t6
-								else: J.sk(_o5, "gold", _t6)
+								var _t6 = J.add(J.g(_o5, "gold"), g)
+								J.sk_acc(_o5, "gold", _t6)
 								m = (("+" + J.s(g)) + " gold")
 								pass
 							else:
 								if J.eq((o.get("k") if o is Dictionary else J.g(o, "k")), "plunder"):
 									var g_1 = plunderGold()
 									var _o7 = L_GameData.S
-									var _t8 = J.add((_o7.get("gold") if _o7 is Dictionary else J.g(_o7, "gold")), g_1)
-									if _o7 is Dictionary: _o7["gold"] = _t8
-									else: J.sk(_o7, "gold", _t8)
+									var _t8 = J.add(J.g(_o7, "gold"), g_1)
+									J.sk_acc(_o7, "gold", _t8)
 									dread(DREAD_PLUNDER)
 									m = (("+" + J.s(g_1)) + " gold, and the town hates you more")
 									pass

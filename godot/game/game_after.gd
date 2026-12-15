@@ -26,8 +26,8 @@ static func _top():
 	ALLY_PIT_XP = 0.25
 	ER_GOLD = 1.1
 	SUCC_LINES = J.data("game_after", "SUCC_LINES")
-	J.call_static("Object", "defineProperty", [(L_GameGateRules.EVENTS.get("thief") if L_GameGateRules.EVENTS is Dictionary else J.g(L_GameGateRules.EVENTS, "thief")), "text", {"get": thiefText, "enumerable": true, "configurable": true}])
-	J.call_static("Object", "defineProperty", [(L_GameGateRules.EVENTS.get("thief") if L_GameGateRules.EVENTS is Dictionary else J.g(L_GameGateRules.EVENTS, "thief")), "opts", {"get": thiefOpts, "enumerable": true, "configurable": true}])
+	J.call_static("Object", "defineProperty", [(L_GameGateRules.EVENTS.get("thief") if L_GameGateRules.EVENTS is Dictionary else J.g(L_GameGateRules.EVENTS, "thief")), "text", {"get": J.fv(thiefText), "enumerable": true, "configurable": true}])
+	J.call_static("Object", "defineProperty", [(L_GameGateRules.EVENTS.get("thief") if L_GameGateRules.EVENTS is Dictionary else J.g(L_GameGateRules.EVENTS, "thief")), "opts", {"get": J.fv(thiefOpts), "enumerable": true, "configurable": true}])
 	if L_GameAsc.ASC_RULES is Dictionary: L_GameAsc.ASC_RULES["earlyrival"] = {"name": "Early Rival", "desc": "The rival comes after three distinct gate clears and starts at chapter 2.", "rew": "The rival drops 10% more gold."}
 	else: J.sk(L_GameAsc.ASC_RULES, "earlyrival", {"name": "Early Rival", "desc": "The rival comes after three distinct gate clears and starts at chapter 2.", "rew": "The rival drops 10% more gold."})
 	if not J.mc_includes(L_GameAsc.ASC_IDS, "earlyrival"):
@@ -98,9 +98,8 @@ static func succLeave(r = null):
 		pass
 	else:
 		var _o3 = L_GameData.S
-		var _t4 = J.add((_o3.get("gold") if _o3 is Dictionary else J.g(_o3, "gold")), SUCC_GOLD)
-		if _o3 is Dictionary: _o3["gold"] = _t4
-		else: J.sk(_o3, "gold", _t4)
+		var _t4 = J.add(J.g(_o3, "gold"), SUCC_GOLD)
+		J.sk_acc(_o3, "gold", _t4)
 		got = (J.s(SUCC_GOLD) + " gold")
 		pass
 	var m = ((((J.s((s.get("name") if s is Dictionary else J.g(s, "name"))) + " leaves the valley for good. A note on the ruined stall: \"Your valley. Keep it.\" You take ") + J.s(got)) + (((((", and " + J.s((float(back.size()) if back is Array else J.length_(back)))) + " stolen bod") + ("ies come" if ((float(back.size()) if back is Array else J.length_(back)) > 1.0) else "y comes")) + " home Reclaimed") if J.t((float(back.size()) if back is Array else J.length_(back))) else "")) + ".")
@@ -236,11 +235,11 @@ static func apprInqWave(list = null, r = null, lvl = null):
 		pass
 	var t = ((L_GamePhasesTown.SIEGE_FOES.get("reaper") if L_GamePhasesTown.SIEGE_FOES is Dictionary else J.g(L_GamePhasesTown.SIEGE_FOES, "reaper")) if J.t((L_GamePhasesTown.SIEGE_FOES.get("reaper") if L_GamePhasesTown.SIEGE_FOES is Dictionary else J.g(L_GamePhasesTown.SIEGE_FOES, "reaper"))) else J.gi(J.call_static("Object", "values", [L_GamePhasesTown.SIEGE_FOES]), 0.0))
 	var s = L_GamePlayer.mobStats((r.get("di") if r is Dictionary else J.g(r, "di")), J.m_max_v([lvl, (F.get("lvl") if F is Dictionary else J.g(F, "lvl"))]), (t[1] if t is Array and t.size() > 1 else J.gi(t, 1.0)), (t[2] if t is Array and t.size() > 2 else J.gi(t, 2.0)), false, true)
-	var _o1 = L_GameData.S
-	var _t2 = J.n((_o1.get("uid") if _o1 is Dictionary else J.g(_o1, "uid")))
-	if _o1 is Dictionary: _o1["uid"] = _t2 + 1.0
-	else: J.sk(_o1, "uid", _t2 + 1.0)
-	J.mc_unshift(list, {"id": ("e" + J.s((_t2 + 1.0))), "name": (J.s((F.get("n") if F is Dictionary else J.g(F, "n"))) + " the Turncoat"), "base": (t[0] if t is Array and t.size() > 0 else J.gi(t, 0.0)), "role": "reaper", "rankI": (r.get("di") if r is Dictionary else J.g(r, "di")), "lvl": J.m_max_v([lvl, (F.get("lvl") if F is Dictionary else J.g(F, "lvl"))]), "hf": (t[1] if t is Array and t.size() > 1 else J.gi(t, 1.0)), "af": (t[2] if t is Array and t.size() > 2 else J.gi(t, 2.0)), "boss": false, "elite": true, "maxHp": J.m_round(((J.n((s.get("hp") if s is Dictionary else J.g(s, "hp"))) * J.n(L_GamePhasesTown.SIEGE_HP)) * J.n(L_GameAppr.APPR_TURN_HP))), "hp": 0.0, "atk": J.m_max_v([1.0, J.m_round(((J.n((s.get("atk") if s is Dictionary else J.g(s, "atk"))) * J.n(L_GamePhasesTown.SIEGE_ATK)) * J.n(L_GameAppr.APPR_TURN_ATK)))]), "dead": false, "living": true, "turncoat": 1.0})
+	var _o3 = L_GameData.S
+	var _t4 = J.n((_o3.get("uid") if _o3 is Dictionary else J.g(_o3, "uid")))
+	if _o3 is Dictionary: _o3["uid"] = _t4 + 1.0
+	else: J.sk(_o3, "uid", _t4 + 1.0)
+	J.mc_unshift(list, {"id": ("e" + J.s((_t4 + 1.0))), "name": (J.s((F.get("n") if F is Dictionary else J.g(F, "n"))) + " the Turncoat"), "base": (t[0] if t is Array and t.size() > 0 else J.gi(t, 0.0)), "role": "reaper", "rankI": (r.get("di") if r is Dictionary else J.g(r, "di")), "lvl": J.m_max_v([lvl, (F.get("lvl") if F is Dictionary else J.g(F, "lvl"))]), "hf": (t[1] if t is Array and t.size() > 1 else J.gi(t, 1.0)), "af": (t[2] if t is Array and t.size() > 2 else J.gi(t, 2.0)), "boss": false, "elite": true, "maxHp": J.m_round(((J.n((s.get("hp") if s is Dictionary else J.g(s, "hp"))) * J.n(L_GamePhasesTown.SIEGE_HP)) * J.n(L_GameAppr.APPR_TURN_HP))), "hp": 0.0, "atk": J.m_max_v([1.0, J.m_round(((J.n((s.get("atk") if s is Dictionary else J.g(s, "atk"))) * J.n(L_GamePhasesTown.SIEGE_ATK)) * J.n(L_GameAppr.APPR_TURN_ATK)))]), "dead": false, "living": true, "turncoat": 1.0})
 	J.del(L_GameData.S, "apprFoe")
 	L_GamePlayer.tally("turncoatMet")
 	J.fcall(L_GameRuns.log_, [(J.s((F.get("n") if F is Dictionary else J.g(F, "n"))) + " marches at the head of the living, in the Inquisition's grey. \"You taught me well enough.\""), "bad"])
@@ -354,7 +353,7 @@ static func allyPitK():
 	return (J.add(1.0, ALLY_PIT_XP) if ((SUCC_ON is Array or SUCC_ON is Dictionary or (SUCC_ON and SUCC_ON == SUCC_ON)) and J.t(L_GameRivalArc.allyOn())) else 1.0)
 
 static func erOn():
-	return (L_GameAsc.ascOn("earlyrival") if J.t(J.eq(J.typeof_(L_GameAsc.ascOn), "function")) else J.eq(J.typeof_(L_GameAsc.ascOn), "function"))
+	return (L_GameAsc.ascOn("earlyrival") if J.t(J.eq(J.typeof_(J.fv(L_GameAsc.ascOn)), "function")) else J.eq(J.typeof_(J.fv(L_GameAsc.ascOn)), "function"))
 
 static func rivalAt():
 	return (3.0 if J.t(erOn()) else L_GameRivalTrials.RIVAL_AT)

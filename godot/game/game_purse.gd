@@ -111,7 +111,7 @@ static func _top():
 	var _f18 = func():
 		return (not (L_GameCrypt.CRYPT_ON is Array or L_GameCrypt.CRYPT_ON is Dictionary or (L_GameCrypt.CRYPT_ON and L_GameCrypt.CRYPT_ON == L_GameCrypt.CRYPT_ON)))
 	var _f19 = func():
-		return J.ge((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), PS_SEAL_G)
+		return J.ge(J.g(L_GameData.S, "gold"), PS_SEAL_G)
 	PURSE_CV = {"shard": {"give": ["shards", 5.0], "take": ["troC", 10.0], "name": "5 Rift Shards", "tk": "10 trophies of gate C or deeper", "on": _f1, "can": _f2}, "tok": {"give": ["tok", 5.0], "take": ["shards", 3.0], "name": "5 Pit tokens", "tk": "3 Rift Shards", "on": _f4, "can": _f5}, "ess": {"give": ["ess", 10.0], "take": ["heart", 1.0], "name": "10 Soul Essence", "tk": "1 spare boss heart", "on": _f6, "can": _f7}, "part": {"give": ["parts", 1.0], "take": ["tok", 4.0], "name": "A construct part", "tk": "4 Pit tokens", "on": _f8, "can": _f10}, "ore": {"give": ["ore", 2.0], "take": ["ess", 3.0], "name": "2 lumps of ore", "tk": "3 Soul Essence", "on": _f12, "can": _f13}, "salt": {"give": ["salt", 5.0], "take": ["dust", 50.0], "name": "5 sacks of grain-salt", "tk": "50 bone dust", "on": _f15, "can": _f16}, "seal": {"give": ["seal", 1.0], "take": ["gold", PS_SEAL_G], "name": "A delver's seal", "tk": (J.s(PS_SEAL_G) + " gold"), "on": _f18, "can": _f19}}
 	PS_CV_IDS = J.call_static("Object", "keys", [PURSE_CV])
 	var _f20 = func():
@@ -124,7 +124,7 @@ static func _top():
 	J.fcall(_f20, [])
 	ABYSS_LINE = J.data("game_purse", "ABYSS_LINE")
 	var _f21 = func():
-		return J.bor((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), 0.0)
+		return J.bor(J.g(L_GameData.S, "gold"), 0.0)
 	var _f22 = func():
 		return J.bor((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust")), 0.0)
 	var _f23 = func():
@@ -145,7 +145,7 @@ static func _top():
 		return L_GameMap.MAP_ON
 	var _f31 = func():
 		return (L_GameVillages.VIL_ON if J.t((not J.eq(J.typeof_(L_GameVillages.VIL_ON), "undefined"))) else (not J.eq(J.typeof_(L_GameVillages.VIL_ON), "undefined")))
-	PURSE = [{"k": "gold", "name": "Gold", "held": _f21, "src": [["kills, vaults and trophies", "market", "sellTrophy"], ["bounties and the Board", "board", "claimBounty"], ["sieges and raids", "siege", "siegeWon"]], "sink": [["buildings and upkeep", "town", "build"], ["temper and heart-forging", "forge", "temper"], ["headstones and awakening", "memorial", "carveHead"]]}, {"k": "dust", "name": "Bone dust", "held": _f22, "src": [["salvage", "market", "salvage"], ["the black market", "market", "bmTrade"], ["Harvest orders", "board", "orders"]], "sink": [["re-rolls", "forge", "enchant"], ["Bone Meal", "garden", "fertilize"], ["grain-salt at the Embalmery", "purse", "psSaltMake"]]}, {"k": "shards", "name": "Rift Shards", "held": psShards, "on": _f23, "src": J.data("game_purse", "PURSE[2].src"), "sink": [["sigils and attunement", "rift", "unlockSigil"], ["Shard temper at the Forge", "forge", "psTemperSpend"], ["the Library's lens", "research", "psLens"], ["Shard Lenses", "research", "rsLearn2"]]}, {"k": "tok", "name": "Pit tokens", "held": psTok, "on": _f24, "src": [["ladder wins and the tournament", "pit", "pitFight"], ["a crypt raid repelled", "crypt", "psRepelled"], ["a village champion beaten", "pit", "psVillageChamp"], ["the black market", "purse", "psCv"]], "sink": [["trait rerolls and champions' bodies", "pit", "pitReroll"], ["a Drill at the Charnel Yard", "purse", "psDrill"], ["a crypt trap at half the gold", "crypt", "psTrap"], ["Pit Drills", "research", "rsLearn2"]]}, {"k": "ess", "name": "Soul Essence", "held": psEss, "on": _f25, "src": J.data("game_purse", "PURSE[4].src"), "sink": [["sockets, wisps and boss calls", "spirits", "bossCall"], ["a Soul at the boss's door", "purse", "psDoor"], ["essence in the garden", "garden", "psFert"], ["Essence Wells", "research", "rsLearn2"]]}, {"k": "spirits", "name": "Spirits", "held": psSpiritN, "on": _f26, "src": [["failed raises", "spirits", "spiritFrom"], ["boss calls", "spirits", "bossCall"], ["the crypt's shrine reads them", "crypt", "crSim"]], "sink": [["spells, sockets and wisps", "spirits", "spellSlot"], ["laid to rest at the Memorial", "memorial", "psRest"], ["headstone rubbing", "memorial", "psRub"]]}, {"k": "rp", "name": "Research points", "held": _f27, "on": _f28, "src": [["study, pages and apprentices", "research", "rsStudy"], ["the tournament and delvers", "purse", "psTour"], ["a nemesis avenged", "nemesis", "psNemesis"], ["the Library's lens", "research", "psLens"]], "sink": [["the research tree", "research", "rsLearn"]]}, {"k": "parts", "name": "Construct parts", "held": psPartN, "on": _f29, "src": [["an Embalmery body, or trophies", "workshop", "sewPart"], ["a Pit champion's body cut up", "pit", "psCut"], ["the black market", "purse", "psCv"]], "sink": [["constructs", "workshop", "buildCons"], ["charm stock", "army", "craftCharm"], ["banner cloth", "purse", "psCloth"]]}, {"k": "ore", "name": "Ore", "held": psOre, "on": _f30, "src": [["the Old Iron Mine and Greyhollow", "map", "mapGo"], ["crypt lockbreakers repelled", "crypt", "psRepelled"], ["expeditions to the Iron Orchard", "exp", "psOrchard"], ["the black market", "purse", "psCv"]], "sink": [["the heartforging discount", "forge", "heartforge"], ["Ore temper at the Forge", "forge", "psTemperSpend"], ["plates for a construct", "workshop", "repairCons"]]}, {"k": "salt", "name": "Grain-salt", "held": psSalt, "on": _f31, "src": [["Miller's Ford", "villages", "vilAct"], ["the Embalmery at level 3", "purse", "psSaltMake"], ["the black market", "purse", "psCv"]], "sink": [["keeps a dug body through a dawn", "map", "vilSalt"], ["salt in the garden", "garden", "psFert"], ["Salted Roads", "research", "rsLearn2"]]}, {"k": "abyss", "name": "Abyssal trophies", "held": psAbyss, "src": [["abyssal wardens, Tower floor 101+", "tower", "psAbyssDrop"]], "sink": [["an abyssal piece at the Forge", "forge", "psAbyssForge"], ["the market", "market", "sellTrophy"]]}, {"k": "seal", "name": "Delver seals", "held": psSeals, "src": [["delver heroes repelled", "crypt", "crRepelled"], ["the black market (crypt shut)", "purse", "psCv"]], "sink": [["a Delver piece at the Forge", "forge", "psDvForge"], ["brewing", "market", "brew"]]}]
+	PURSE = [{"k": "gold", "name": "Gold", "held": _f21, "src": [["kills, vaults and trophies", "market", "sellTrophy"], ["bounties and the Board", "board", "claimBounty"], ["sieges and raids", "siege", "siegeWon"]], "sink": [["buildings and upkeep", "town", "build"], ["temper and heart-forging", "forge", "temper"], ["headstones and awakening", "memorial", "carveHead"]]}, {"k": "dust", "name": "Bone dust", "held": _f22, "src": [["salvage", "market", "salvage"], ["the black market", "market", "bmTrade"], ["Harvest orders", "board", "orders"]], "sink": [["re-rolls", "forge", "enchant"], ["Bone Meal", "garden", "fertilize"], ["grain-salt at the Embalmery", "purse", "psSaltMake"]]}, {"k": "shards", "name": "Rift Shards", "held": J.fv(psShards), "on": _f23, "src": J.data("game_purse", "PURSE[2].src"), "sink": [["sigils and attunement", "rift", "unlockSigil"], ["Shard temper at the Forge", "forge", "psTemperSpend"], ["the Library's lens", "research", "psLens"], ["Shard Lenses", "research", "rsLearn2"]]}, {"k": "tok", "name": "Pit tokens", "held": J.fv(psTok), "on": _f24, "src": [["ladder wins and the tournament", "pit", "pitFight"], ["a crypt raid repelled", "crypt", "psRepelled"], ["a village champion beaten", "pit", "psVillageChamp"], ["the black market", "purse", "psCv"]], "sink": [["trait rerolls and champions' bodies", "pit", "pitReroll"], ["a Drill at the Charnel Yard", "purse", "psDrill"], ["a crypt trap at half the gold", "crypt", "psTrap"], ["Pit Drills", "research", "rsLearn2"]]}, {"k": "ess", "name": "Soul Essence", "held": J.fv(psEss), "on": _f25, "src": J.data("game_purse", "PURSE[4].src"), "sink": [["sockets, wisps and boss calls", "spirits", "bossCall"], ["a Soul at the boss's door", "purse", "psDoor"], ["essence in the garden", "garden", "psFert"], ["Essence Wells", "research", "rsLearn2"]]}, {"k": "spirits", "name": "Spirits", "held": J.fv(psSpiritN), "on": _f26, "src": [["failed raises", "spirits", "spiritFrom"], ["boss calls", "spirits", "bossCall"], ["the crypt's shrine reads them", "crypt", "crSim"]], "sink": [["spells, sockets and wisps", "spirits", "spellSlot"], ["laid to rest at the Memorial", "memorial", "psRest"], ["headstone rubbing", "memorial", "psRub"]]}, {"k": "rp", "name": "Research points", "held": _f27, "on": _f28, "src": [["study, pages and apprentices", "research", "rsStudy"], ["the tournament and delvers", "purse", "psTour"], ["a nemesis avenged", "nemesis", "psNemesis"], ["the Library's lens", "research", "psLens"]], "sink": [["the research tree", "research", "rsLearn"]]}, {"k": "parts", "name": "Construct parts", "held": J.fv(psPartN), "on": _f29, "src": [["an Embalmery body, or trophies", "workshop", "sewPart"], ["a Pit champion's body cut up", "pit", "psCut"], ["the black market", "purse", "psCv"]], "sink": [["constructs", "workshop", "buildCons"], ["charm stock", "army", "craftCharm"], ["banner cloth", "purse", "psCloth"]]}, {"k": "ore", "name": "Ore", "held": J.fv(psOre), "on": _f30, "src": [["the Old Iron Mine and Greyhollow", "map", "mapGo"], ["crypt lockbreakers repelled", "crypt", "psRepelled"], ["expeditions to the Iron Orchard", "exp", "psOrchard"], ["the black market", "purse", "psCv"]], "sink": [["the heartforging discount", "forge", "heartforge"], ["Ore temper at the Forge", "forge", "psTemperSpend"], ["plates for a construct", "workshop", "repairCons"]]}, {"k": "salt", "name": "Grain-salt", "held": J.fv(psSalt), "on": _f31, "src": [["Miller's Ford", "villages", "vilAct"], ["the Embalmery at level 3", "purse", "psSaltMake"], ["the black market", "purse", "psCv"]], "sink": [["keeps a dug body through a dawn", "map", "vilSalt"], ["salt in the garden", "garden", "psFert"], ["Salted Roads", "research", "rsLearn2"]]}, {"k": "abyss", "name": "Abyssal trophies", "held": J.fv(psAbyss), "src": [["abyssal wardens, Tower floor 101+", "tower", "psAbyssDrop"]], "sink": [["an abyssal piece at the Forge", "forge", "psAbyssForge"], ["the market", "market", "sellTrophy"]]}, {"k": "seal", "name": "Delver seals", "held": J.fv(psSeals), "src": [["delver heroes repelled", "crypt", "crRepelled"], ["the black market (crypt shut)", "purse", "psCv"]], "sink": [["a Delver piece at the Forge", "forge", "psDvForge"], ["brewing", "market", "brew"]]}]
 	var _f32 = func():
 		var _t33 = (PURSE_ON if J.t(J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")) else J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))
 		return (J.ge((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), 12.0) if (_t33 is Array or _t33 is Dictionary or (_t33 and _t33 == _t33)) else _t33)
@@ -608,14 +608,12 @@ static func psTrapWhy(i = null, k = null):
 	if not (T_ is Array or T_ is Dictionary or (T_ and T_ == T_)):
 		return "No such trap."
 		pass
-	var s = (L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold"))
+	var s = J.g(L_GameData.S, "gold")
 	var _o1 = L_GameData.S
-	var _t2 = J.add((_o1.get("gold") if _o1 is Dictionary else J.g(_o1, "gold")), J.m_ceil(J.div(J.n((T_.get("g") if T_ is Dictionary else J.g(T_, "g"))), 2.0)))
-	if _o1 is Dictionary: _o1["gold"] = _t2
-	else: J.sk(_o1, "gold", _t2)
+	var _t2 = J.add(J.g(_o1, "gold"), J.m_ceil(J.div(J.n((T_.get("g") if T_ is Dictionary else J.g(T_, "g"))), 2.0)))
+	J.sk_acc(_o1, "gold", _t2)
 	var w = L_GameCrypt.crTrapWhy(i, k)
-	if L_GameData.S is Dictionary: L_GameData.S["gold"] = s
-	else: J.sk(L_GameData.S, "gold", s)
+	J.sk_acc(L_GameData.S, "gold", s)
 	if (w is Array or w is Dictionary or (w and w == w)):
 		return w
 		pass
@@ -635,18 +633,16 @@ static func psTrap(i = null, k = null):
 	if _o1 is Dictionary: _o1["tok"] = _t2
 	else: J.sk(_o1, "tok", _t2)
 	var _o3 = L_GameData.S
-	var _t4 = J.add((_o3.get("gold") if _o3 is Dictionary else J.g(_o3, "gold")), J.m_ceil(J.div(J.n((T_.get("g") if T_ is Dictionary else J.g(T_, "g"))), 2.0)))
-	if _o3 is Dictionary: _o3["gold"] = _t4
-	else: J.sk(_o3, "gold", _t4)
+	var _t4 = J.add(J.g(_o3, "gold"), J.m_ceil(J.div(J.n((T_.get("g") if T_ is Dictionary else J.g(T_, "g"))), 2.0)))
+	J.sk_acc(_o3, "gold", _t4)
 	if not J.t(L_GameCrypt.crTrap(i, k)):
 		var _o5 = (L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit"))
 		var _t6 = J.add((_o5.get("tok") if _o5 is Dictionary else J.g(_o5, "tok")), n)
 		if _o5 is Dictionary: _o5["tok"] = _t6
 		else: J.sk(_o5, "tok", _t6)
 		var _o7 = L_GameData.S
-		var _t8 = (J.n((_o7.get("gold") if _o7 is Dictionary else J.g(_o7, "gold"))) - J.m_ceil(J.div(J.n((T_.get("g") if T_ is Dictionary else J.g(T_, "g"))), 2.0)))
-		if _o7 is Dictionary: _o7["gold"] = _t8
-		else: J.sk(_o7, "gold", _t8)
+		var _t8 = (J.n(J.g(_o7, "gold")) - J.m_ceil(J.div(J.n((T_.get("g") if T_ is Dictionary else J.g(T_, "g"))), 2.0)))
+		J.sk_acc(_o7, "gold", _t8)
 		return false
 		pass
 	L_GamePlayer.tally("psTrap")
@@ -799,7 +795,7 @@ static func psRubCost(e = null):
 static func psRub(i = null):
 	var e = J.gi(((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial")) if J.t((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial"))) else []), i)
 	var k = psRubKey(e)
-	if (((not (k is Array or k is Dictionary or (k and k == k)) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))) or J.ge(J.bor((e.get("hs") if e is Dictionary else J.g(e, "hs")), 0.0), L_GamePhasesTown.HEAD_TOP)) or J.lt((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), psRubCost(e))):
+	if (((not (k is Array or k is Dictionary or (k and k == k)) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))) or J.ge(J.bor((e.get("hs") if e is Dictionary else J.g(e, "hs")), 0.0), L_GamePhasesTown.HEAD_TOP)) or J.lt(J.g(L_GameData.S, "gold"), psRubCost(e))):
 		return false
 		pass
 	var c = psRubCost(e)
@@ -811,9 +807,8 @@ static func psRub(i = null):
 		J.del((L_GameData.S.get("spirits") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spirits")), k)
 		pass
 	var _o4 = L_GameData.S
-	var _t5 = (J.n((_o4.get("gold") if _o4 is Dictionary else J.g(_o4, "gold"))) - J.n(c))
-	if _o4 is Dictionary: _o4["gold"] = _t5
-	else: J.sk(_o4, "gold", _t5)
+	var _t5 = (J.n(J.g(_o4, "gold")) - J.n(c))
+	J.sk_acc(_o4, "gold", _t5)
 	if e is Dictionary: e["hs"] = (J.bor((e.get("hs") if e is Dictionary else J.g(e, "hs")), 0.0) + 1.0)
 	else: J.sk(e, "hs", (J.bor((e.get("hs") if e is Dictionary else J.g(e, "hs")), 0.0) + 1.0))
 	L_GamePlayer.tally("headG", c)
@@ -1031,9 +1026,8 @@ static func psCv(k = null):
 					else:
 						if (k is String and k == "seal"):
 							var _o7 = L_GameData.S
-							var _t8 = (J.n((_o7.get("gold") if _o7 is Dictionary else J.g(_o7, "gold"))) - J.n(PS_SEAL_G))
-							if _o7 is Dictionary: _o7["gold"] = _t8
-							else: J.sk(_o7, "gold", _t8)
+							var _t8 = (J.n(J.g(_o7, "gold")) - J.n(PS_SEAL_G))
+							J.sk_acc(_o7, "gold", _t8)
 							pass
 	if (k is String and k == "shard"):
 		L_GameRift.gainShards(5.0, "the black market")
@@ -1117,7 +1111,7 @@ static func psAbyssWhy(slot = null, k = null):
 	if J.lt(psAbyss(), PS_AB_N):
 		return (("Needs " + J.s(PS_AB_N)) + " abyssal trophies.")
 		pass
-	if J.lt((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), PS_AB_G):
+	if J.lt(J.g(L_GameData.S, "gold"), PS_AB_G):
 		return (("Needs " + J.s(PS_AB_G)) + " gold.")
 		pass
 	if J.ge(J.length_((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv"))), L_GameData.bagMax()):
@@ -1137,9 +1131,8 @@ static func psAbyssForge(slot = null, k = null):
 		return null
 		pass
 	var _o3 = L_GameData.S
-	var _t4 = (J.n((_o3.get("gold") if _o3 is Dictionary else J.g(_o3, "gold"))) - J.n(PS_AB_G))
-	if _o3 is Dictionary: _o3["gold"] = _t4
-	else: J.sk(_o3, "gold", _t4)
+	var _t4 = (J.n(J.g(_o3, "gold")) - J.n(PS_AB_G))
+	J.sk_acc(_o3, "gold", _t4)
 	var _f5 = func(x = null):
 		return J.mc_startsWith(x, "a:")
 	var _f6 = func():
@@ -1179,7 +1172,7 @@ static func psDvWhy(slot = null):
 	if J.lt(psSeals(), PS_DV_N):
 		return (("Needs " + J.s(PS_DV_N)) + " delver seals.")
 		pass
-	if J.lt((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), psDvG()):
+	if J.lt(J.g(L_GameData.S, "gold"), psDvG()):
 		return (("Needs " + J.s(psDvG())) + " gold.")
 		pass
 	if J.ge(J.length_((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv"))), L_GameData.bagMax()):
@@ -1200,9 +1193,8 @@ static func psDvForge(slot = null):
 		return null
 		pass
 	var _o3 = L_GameData.S
-	var _t4 = (J.n((_o3.get("gold") if _o3 is Dictionary else J.g(_o3, "gold"))) - J.n(psDvG()))
-	if _o3 is Dictionary: _o3["gold"] = _t4
-	else: J.sk(_o3, "gold", _t4)
+	var _t4 = (J.n(J.g(_o3, "gold")) - J.n(psDvG()))
+	J.sk_acc(_o3, "gold", _t4)
 	var _f5 = func(x = null):
 		return J.mc_startsWith(x, "d:")
 	var _f6 = func():
@@ -1251,7 +1243,7 @@ static func psHfFree(it = null):
 static func psHfPieces():
 	var _f1 = func(sl = null):
 		return (J.gi((L_GameData.S.get("equip") if L_GameData.S is Dictionary else J.g(L_GameData.S, "equip")), sl) if J.t((L_GameData.S.get("equip") if L_GameData.S is Dictionary else J.g(L_GameData.S, "equip"))) else (L_GameData.S.get("equip") if L_GameData.S is Dictionary else J.g(L_GameData.S, "equip")))
-	return J.mc_filter(J.mc_concat((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv")), J.mc_filter(J.mc_map(L_GameData.GEAR_SLOTS, _f1), J.builtin("Boolean"))), psHfFree)
+	return J.mc_filter(J.mc_concat((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv")), J.mc_filter(J.mc_map(L_GameData.GEAR_SLOTS, _f1), J.builtin("Boolean"))), J.fv(psHfFree))
 
 static func psHfKeys(it = null):
 	var _f1 = func(k = null):

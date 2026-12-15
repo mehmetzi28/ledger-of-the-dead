@@ -118,7 +118,7 @@ static func pathPts(p = null):
 
 static func capTied():
 	var k = J.call_static("Object", "keys", [PATHS])
-	var best = J.m_max_v(J.concat_all([J.to_array(J.mc_map(k, pathPts))]))
+	var best = J.m_max_v(J.concat_all([J.to_array(J.mc_map(k, J.fv(pathPts)))]))
 	var _f1 = func(p = null):
 		return J.eq(pathPts(p), best)
 	return ([] if J.lt(best, CAP_MIN) else J.mc_filter(k, _f1))

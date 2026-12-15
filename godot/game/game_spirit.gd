@@ -520,6 +520,7 @@ static func soEmpower(u = null):
 	else: J.sk(_o1, "essence", _t2)
 	J.sk((it.get("so") if it is Dictionary else J.g(it, "so")), "emp", (J.bor(J.g((it.get("so") if it is Dictionary else J.g(it, "so")), "emp"), 0.0) + 1.0))
 	L_GamePlayer.tally("soEmp")
+	L_GamePlayer.syncArmy()
 	return true
 
 static func spiritFix(g = null):
@@ -752,7 +753,7 @@ static func castSpell(i = null):
 												pass
 											else:
 												if (K is String and K == "purify"):
-													J.mc_forEach(L_GameRuns.allies(), L_GameGateRules.clearDots)
+													J.mc_forEach(L_GameRuns.allies(), J.fv(L_GameGateRules.clearDots))
 													m = "your side is cleansed"
 													pass
 												else:

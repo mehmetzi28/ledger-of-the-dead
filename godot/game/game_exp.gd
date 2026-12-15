@@ -172,7 +172,7 @@ static func expBase(units = null, t = null):
 		atk = J.add(atk, (m.get("atk") if m is Dictionary else J.g(m, "atk")))
 		hp = J.add(hp, (m.get("maxHp") if m is Dictionary else J.g(m, "maxHp")))
 		pass
-	var c = J.mc_find(units, L_GameSkillsMarket.isCommander)
+	var c = J.mc_find(units, J.fv(L_GameSkillsMarket.isCommander))
 	var lead = (((1.0 + (0.1 * J.n(((c.get("stage") if c is Dictionary else J.g(c, "stage")) if J.t((c.get("stage") if c is Dictionary else J.g(c, "stage"))) else 0.0)))) + (0.15 if J.t((c.get("boss") if c is Dictionary else J.g(c, "boss"))) else 0.0)) if (c is Array or c is Dictionary or (c and c == c)) else 1.0)
 	var x = J.div((J.m_sqrt(J.div((J.n(atk) * J.n(hp)), (J.n((T_.get("hp") if T_ is Dictionary else J.g(T_, "hp"))) * J.n((T_.get("atk") if T_ is Dictionary else J.g(T_, "atk")))))) * J.n(lead)), J.n(L_GameSkillsMarket.RAID_K))
 	return L_GameData.clamp_(J.add(J.div(J.n(x), J.n(J.add(1.0, x))), L_GameTown2.warOdds()), L_GameSkillsMarket.RAID_MIN, L_GameSkillsMarket.RAID_MAX)
@@ -491,9 +491,8 @@ static func expHome(x = null):
 	var full = 0.0
 	if J.t((sp.get("g") if sp is Dictionary else J.g(sp, "g"))):
 		var _o1 = L_GameData.S
-		var _t2 = J.add((_o1.get("gold") if _o1 is Dictionary else J.g(_o1, "gold")), (sp.get("g") if sp is Dictionary else J.g(sp, "g")))
-		if _o1 is Dictionary: _o1["gold"] = _t2
-		else: J.sk(_o1, "gold", _t2)
+		var _t2 = J.add(J.g(_o1, "gold"), (sp.get("g") if sp is Dictionary else J.g(sp, "g")))
+		J.sk_acc(_o1, "gold", _t2)
 		pass
 	if J.t((sp.get("dust") if sp is Dictionary else J.g(sp, "dust"))):
 		if L_GameData.S is Dictionary: L_GameData.S["dust"] = J.add(((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust")) if J.t((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust"))) else 0.0), (sp.get("dust") if sp is Dictionary else J.g(sp, "dust")))
@@ -644,7 +643,7 @@ static func expFix(x = null):
 				return [s_1, (1.0 if J.t(J.gi((r_1.get("roll") if r_1 is Dictionary else J.g(r_1, "roll")), s_1)) else 0.0)]
 			var _f6 = func(s_2 = null):
 				return J.eq(J.typeof_(s_2), "string")
-			return {"n": J.m_floor((J.n((r_1.get("n") if r_1 is Dictionary else J.g(r_1, "n"))) if J.t(J.n((r_1.get("n") if r_1 is Dictionary else J.g(r_1, "n")))) else 1.0)), "roll": J.call_static("Object", "fromEntries", [J.mc_map(J.mc_filter(EXP_STEPS, _f4), _f5)]), "ok": (not not J.t((r_1.get("ok") if r_1 is Dictionary else J.g(r_1, "ok")))), "lost": (J.mc_map(J.mc_filter((r_1.get("lost") if r_1 is Dictionary else J.g(r_1, "lost")), _f6), L_GamePhasesTown.cleanNick) if J.call_static("Array", "isArray", [(r_1.get("lost") if r_1 is Dictionary else J.g(r_1, "lost"))]) else []), "saved": (L_GamePhasesTown.cleanNick((r_1.get("saved") if r_1 is Dictionary else J.g(r_1, "saved"))) if J.eq(J.typeof_((r_1.get("saved") if r_1 is Dictionary else J.g(r_1, "saved"))), "string") else null), "half": (not not J.t((r_1.get("half") if r_1 is Dictionary else J.g(r_1, "half"))))}
+			return {"n": J.m_floor((J.n((r_1.get("n") if r_1 is Dictionary else J.g(r_1, "n"))) if J.t(J.n((r_1.get("n") if r_1 is Dictionary else J.g(r_1, "n")))) else 1.0)), "roll": J.call_static("Object", "fromEntries", [J.mc_map(J.mc_filter(EXP_STEPS, _f4), _f5)]), "ok": (not not J.t((r_1.get("ok") if r_1 is Dictionary else J.g(r_1, "ok")))), "lost": (J.mc_map(J.mc_filter((r_1.get("lost") if r_1 is Dictionary else J.g(r_1, "lost")), _f6), J.fv(L_GamePhasesTown.cleanNick)) if J.call_static("Array", "isArray", [(r_1.get("lost") if r_1 is Dictionary else J.g(r_1, "lost"))]) else []), "saved": (L_GamePhasesTown.cleanNick((r_1.get("saved") if r_1 is Dictionary else J.g(r_1, "saved"))) if J.eq(J.typeof_((r_1.get("saved") if r_1 is Dictionary else J.g(r_1, "saved"))), "string") else null), "half": (not not J.t((r_1.get("half") if r_1 is Dictionary else J.g(r_1, "half"))))}
 		if out is Dictionary: out["log"] = J.mc_map(J.mc_slice(J.mc_filter((x.get("log") if x is Dictionary else J.g(x, "log")), _f2), (-3.0)), _f3)
 		else: J.sk(out, "log", J.mc_map(J.mc_slice(J.mc_filter((x.get("log") if x is Dictionary else J.g(x, "log")), _f2), (-3.0)), _f3))
 		pass

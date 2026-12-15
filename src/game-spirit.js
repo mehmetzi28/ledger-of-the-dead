@@ -133,7 +133,7 @@ function soBind(k,u){
 const soEmpCost=it=>!it||!it.so||(it.so.emp|0)>=SO_EMP_MAX?null:3+2*(it.so.emp|0);
 function soEmpower(u){
   const it=findItem(+u), c=soEmpCost(it); if(!SPIRIT_ON||S.mode!=='town'||c==null||(S.essence||0)<c) return false;
-  S.essence-=c; it.so.emp=(it.so.emp|0)+1; tally('soEmp'); return true;
+  S.essence-=c; it.so.emp=(it.so.emp|0)+1; tally('soEmp'); syncArmy(); return true;   // an empowered spirit can lift the army (extraMul): it follows at once
 }
 // ----- the save
 function spiritFix(g){   // normalizeSave: only what the save has

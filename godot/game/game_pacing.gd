@@ -30,7 +30,7 @@ static func _top():
 		return J.fcall(L_GamePhasesTown.siegeOpen, [])
 	var _f12 = func():
 		var _t13 = (J.length_(L_GameSkillsMarket.raidGates()) > 0.0)
-		return (J.mc_some(L_GameSkillsMarket.raidPool(), L_GameSkillsMarket.isCommander) if (_t13 is Array or _t13 is Dictionary or (_t13 and _t13 == _t13)) else _t13)
+		return (J.mc_some(L_GameSkillsMarket.raidPool(), J.fv(L_GameSkillsMarket.isCommander)) if (_t13 is Array or _t13 is Dictionary or (_t13 and _t13 == _t13)) else _t13)
 	var _f14 = func():
 		return L_GamePit.pitOpen()
 	var _f15 = func():
@@ -75,7 +75,14 @@ static func unlocked(id = null):
 	if ((not (u is Array or u is Dictionary or (u and u == u)) or not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))) or not J.t((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")))):
 		return false
 		pass
+	var _xs1 = J.exc_save()
 	return (not not J.t(J.mcall(u, "cond", [])))
+	pass
+	if J.exc != null:
+		var e = J.exc_take()
+		return false
+		pass
+	J.exc_restore(_xs1)
 
 static func unlkTick(say = null):
 	if (not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) or not J.t((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")))):

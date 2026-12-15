@@ -98,7 +98,7 @@ static func scarSide(s = null, side = null):
 		var v = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		var p = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
 		var x = (J.n(v) * J.n(m))
-		if ((((side is String and side == "bane") and (k is String and k == "drp")) and J.eq(J.typeof_(L_GamePhyl.formIs), "function")) and J.t(L_GamePhyl.formIs("colossus"))):
+		if ((((side is String and side == "bane") and (k is String and k == "drp")) and J.eq(J.typeof_(J.fv(L_GamePhyl.formIs)), "function")) and J.t(L_GamePhyl.formIs("colossus"))):
 			x = J.m_abs(x)
 			pass
 		return [k, (J.m_round(x) if (((k is String and k == "slot") or (k is String and k == "dotT")) or (k is String and k == "sk1")) else x), p]
@@ -327,7 +327,7 @@ static func scarHealWhy(i = null):
 	if (not J.ge(L_GamePhasesTown.bl("temple"), 1.0) and not J.ge(L_GamePantheon.faithRank("hon"), 3.0)):
 		return "The Temple (or Morrow at rank 3) heals scars."
 		pass
-	if J.lt((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), scarHealG()):
+	if J.lt(J.g(L_GameData.S, "gold"), scarHealG()):
 		return (("Needs " + J.s(scarHealG())) + " gold.")
 		pass
 	return ""
@@ -337,9 +337,8 @@ static func scarHeal(i = null):
 		return false
 		pass
 	var _o1 = L_GameData.S
-	var _t2 = (J.n((_o1.get("gold") if _o1 is Dictionary else J.g(_o1, "gold"))) - J.n(scarHealG()))
-	if _o1 is Dictionary: _o1["gold"] = _t2
-	else: J.sk(_o1, "gold", _t2)
+	var _t2 = (J.n(J.g(_o1, "gold")) - J.n(scarHealG()))
+	J.sk_acc(_o1, "gold", _t2)
 	J.mc_splice(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "scars"), J.bor(i, 0.0), 1.0)
 	if not J.t(J.length_(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "scars"))):
 		J.del((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "scars")

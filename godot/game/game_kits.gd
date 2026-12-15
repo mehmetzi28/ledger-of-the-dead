@@ -321,7 +321,7 @@ static func kitAct(e = null, it = null):
 		if e is Dictionary: e["burrow"] = 1.0
 		else: J.sk(e, "burrow", 1.0)
 		if J.eq((r.get("target") if r is Dictionary else J.g(r, "target")), (e.get("id") if e is Dictionary else J.g(e, "id"))):
-			var t_1 = J.mc_find(L_GameRuns.liveFoes(), reachable)
+			var t_1 = J.mc_find(L_GameRuns.liveFoes(), J.fv(reachable))
 			if (t_1 is Array or t_1 is Dictionary or (t_1 and t_1 == t_1)):
 				if r is Dictionary: r["target"] = (t_1.get("id") if t_1 is Dictionary else J.g(t_1, "id"))
 				else: J.sk(r, "target", (t_1.get("id") if t_1 is Dictionary else J.g(t_1, "id")))
@@ -461,7 +461,7 @@ static func kitChip(e = null):
 		pass
 	var st = (kitState(e) if J.ge(lv, 2.0) else "")
 	var tip = (J.s(J.g(J.gi(KITS, K), "rule")) + ((" Answer: " + J.s(J.g(J.gi(KITS, K), "ans"))) if J.ge(lv, 4.0) else ""))
-	return (((((((" &middot; <span class=\"kit\" title=\"" + J.s(tip)) + "\">") + J.s((L_FxCues.kitGlyph(K) if J.eq(J.typeof_(L_FxCues.kitGlyph), "function") else ""))) + J.s(J.g(J.gi(KITS, K), "name"))) + "</span>") + (((" <span class=\"kit-st\">" + J.s(st)) + "</span>") if (st is Array or st is Dictionary or (st and st == st)) else "")) + J.s(kit2Chip(e)))
+	return (((((((" &middot; <span class=\"kit\" title=\"" + J.s(tip)) + "\">") + J.s((L_FxCues.kitGlyph(K) if J.eq(J.typeof_(J.fv(L_FxCues.kitGlyph)), "function") else ""))) + J.s(J.g(J.gi(KITS, K), "name"))) + "</span>") + (((" <span class=\"kit-st\">" + J.s(st)) + "</span>") if (st is Array or st is Dictionary or (st and st == st)) else "")) + J.s(kit2Chip(e)))
 
 static func kit2Chip(e = null):
 	return (((((" &middot; <span class=\"kit kit2\" title=\"Kits Plus: " + J.s(J.g(J.gi(KITS, (e.get("kit2") if e is Dictionary else J.g(e, "kit2"))), "rule"))) + "\">+ ") + J.s(J.g(J.gi(KITS, (e.get("kit2") if e is Dictionary else J.g(e, "kit2"))), "name"))) + "</span>") if (J.t((e.get("kit2") if e is Dictionary else J.g(e, "kit2"))) and J.t(J.gi(KITS, (e.get("kit2") if e is Dictionary else J.g(e, "kit2"))))) else "")
@@ -714,8 +714,11 @@ static func sweep(di = null):
 		return false
 		pass
 	L_GameBrew.PREP_SKIP = true
+	var _xs1 = J.exc_save()
 	L_GameRuns.startRun(di)
+	pass
 	L_GameBrew.PREP_SKIP = false
+	J.exc_restore(_xs1)
 	var r = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
 	if r is Dictionary: r["sweep"] = 1.0
 	else: J.sk(r, "sweep", 1.0)
@@ -725,33 +728,33 @@ static func sweep(di = null):
 	else: J.sk(r, "swSp", [])
 	L_GamePlayer.tally("sweeps")
 	var guard_ = 0.0
-	var _first1 = true
+	var _first2 = true
 	while true:
-		if not _first1:
+		if not _first2:
 			guard_ = J.n(guard_) + 1.0
 			pass
-		_first1 = false
+		_first2 = false
 		if not (J.lt(guard_, 20.0)):
 			break
-		var _f2 = func(e = null):
+		var _f3 = func(e = null):
 			return ((e.get("secret") if e is Dictionary else J.g(e, "secret")) if J.t((e.get("secret") if e is Dictionary else J.g(e, "secret"))) else (e.get("rival") if e is Dictionary else J.g(e, "rival")))
-		if J.mc_some((r.get("enemies") if r is Dictionary else J.g(r, "enemies")), _f2):
+		if J.mc_some((r.get("enemies") if r is Dictionary else J.g(r, "enemies")), _f3):
 			if r is Dictionary: r["sweepStop"] = 1.0
 			else: J.sk(r, "sweepStop", 1.0)
 			J.del(r, "sweep")
-			var _f3 = func(e_1 = null):
+			var _f4 = func(e_1 = null):
 				return ((e_1.get("secret") if e_1 is Dictionary else J.g(e_1, "secret")) if J.t((e_1.get("secret") if e_1 is Dictionary else J.g(e_1, "secret"))) else (e_1.get("rival") if e_1 is Dictionary else J.g(e_1, "rival")))
-			L_GamePlayer.notify((("The sweep stops at the boss room: " + J.s(J.g(J.mc_find((r.get("enemies") if r is Dictionary else J.g(r, "enemies")), _f3), "name"))) + " waits there. Fight it."), "bad")
+			L_GamePlayer.notify((("The sweep stops at the boss room: " + J.s(J.g(J.mc_find((r.get("enemies") if r is Dictionary else J.g(r, "enemies")), _f4), "name"))) + " waits there. Fight it."), "bad")
 			return true
 			pass
 		if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle"):
 			var n = 0.0
-			var _first4 = true
+			var _first5 = true
 			while true:
-				if not _first4:
+				if not _first5:
 					n = J.n(n) + 1.0
 					pass
-				_first4 = false
+				_first5 = false
 				if not ((J.lt(n, 10.0) and J.t(J.length_(L_GameRuns.liveFoes())))):
 					break
 				for e_2 in J.iter(L_GameRuns.liveFoes()):

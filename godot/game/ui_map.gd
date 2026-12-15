@@ -272,7 +272,7 @@ static func valleyHTML():
 	var pos = L_GameMap.mapPos()
 	var E_ = (J.g((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")), "enc") if J.t((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map"))) else (L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")))
 	var sel = ("enc" if (J.eq((L_UiIcons.ui.get("vsel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "vsel")), "enc") and (E_ is Array or E_ is Dictionary or (E_ and E_ == E_))) else ((L_UiIcons.ui.get("vsel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "vsel")) if ((J.t((L_UiIcons.ui.get("vsel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "vsel"))) and J.t(J.gi(L_GameMap.VALLEY_NODES, (L_UiIcons.ui.get("vsel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "vsel"))))) and (J.t(L_GameMap.mapSeen((L_UiIcons.ui.get("vsel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "vsel")))) or J.mc_includes(L_GameRoads.scoutable(), (L_UiIcons.ui.get("vsel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "vsel"))))) else pos))
-	var known = J.mc_filter(L_GameMap.MAP_IDS, L_GameMap.mapSeen)
+	var known = J.mc_filter(L_GameMap.MAP_IDS, J.fv(L_GameMap.mapSeen))
 	var _f1 = func(id = null):
 		return ((((((((("<button class=\"btn small" + (" primary" if J.eq(id, sel) else "")) + "\" data-a=\"vnode\" data-k=\"") + J.s(id)) + "\" aria-pressed=\"") + J.s(J.eq(id, sel))) + "\">") + J.s(L_GameMap.nodeName(id))) + ((" &middot; " + J.s(L_GameMap.tripSteps(id))) if J.t(L_GameMap.tripSteps(id)) else "")) + "</button>")
 	return (((((((((((((((((("<section class=\"win\" aria-labelledby=\"h-valley\"><h2 class=\"win-h\" id=\"h-valley\">The valley</h2>" + J.s(mapPlanHTML())) + ("" if (L_GameMap.MAP_ON is Array or L_GameMap.MAP_ON is Dictionary or (L_GameMap.MAP_ON and L_GameMap.MAP_ON == L_GameMap.MAP_ON)) else "<p class=\"q-note\">The map is off: every road is free.</p>")) + "<div class=\"vmap-wrap") + J.s(L_GameCuts.cutWxCls())) + "\">") + J.s(mapSVG())) + "</div>") + J.s((encCardHTML() if ((E_ is Array or E_ is Dictionary or (E_ and E_ == E_)) and (not (sel is String and sel == "enc"))) else ""))) + J.s(nodeCardHTML(sel))) + J.s(dugHTML())) + "<p class=\"group-h\">Known places &middot; ") + J.s((float(known.size()) if known is Array else J.length_(known)))) + "/") + J.s((float(L_GameMap.MAP_IDS.size()) if L_GameMap.MAP_IDS is Array else J.length_(L_GameMap.MAP_IDS)))) + "</p><div class=\"chips v-list\">") + J.mc_join(J.mc_map(known, _f1), "")) + "</div>") + "<div class=\"btns\"><button class=\"btn small\" data-a=\"rest\">Rest until dawn</button></div></section>")
@@ -342,7 +342,7 @@ static func spkPitHTML():
 	var P_ = L_GamePit.pitSt()
 	var L_ = L_GameSpokes.spkPitNems()
 	var fr = L_GameSpokes.spkPitFriend()
-	var ho = J.mc_filter(J.mc_map(J.call_static("Object", "keys", [L_GamePit.PIT_VIL]), J.builtin("Number")), L_GameSpokes.spkPitFoe)
+	var ho = J.mc_filter(J.mc_map(J.call_static("Object", "keys", [L_GamePit.PIT_VIL]), J.builtin("Number")), J.fv(L_GameSpokes.spkPitFoe))
 	var _f1 = func(i = null):
 		return J.gi(J.gi(L_GamePit.PIT_CHAMPS, i), 0.0)
 	var _f2 = func(i_1 = null):

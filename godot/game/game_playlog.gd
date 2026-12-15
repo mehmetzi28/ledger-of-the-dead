@@ -46,19 +46,24 @@ static func _top():
 static func chOn():
 	return (not not (((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.t((L_GameData.S.get("code") if L_GameData.S is Dictionary else J.g(L_GameData.S, "code")))) and J.is_finite_(J.g((L_GameData.S.get("code") if L_GameData.S is Dictionary else J.g(L_GameData.S, "code")), "s"))))
 
-static func chRng(_a0 = null, _a1 = null, _a2 = null, _a3 = null, _a4 = null, _a5 = null, _a6 = null, _a7 = null):
-	var _arguments = J.rest_args([_a0, _a1, _a2, _a3, _a4, _a5, _a6, _a7])
-	return L_GameRivalTrials.trialRng(J.mcall(L_GameRivalTrials.dayHash, "apply", [null, J.mc_concat([J.g((L_GameData.S.get("code") if L_GameData.S is Dictionary else J.g(L_GameData.S, "code")), "s")], J.mc_slice(_arguments))]), 0.0)
+static func chRng(_a0 = null, _a1 = null, _a2 = null, _a3 = null, _a4 = null, _a5 = null, _a6 = null, _a7 = null, _a8 = null, _a9 = null, _a10 = null, _a11 = null, _a12 = null, _a13 = null, _a14 = null, _a15 = null):
+	var _arguments = J.rest_args([_a0, _a1, _a2, _a3, _a4, _a5, _a6, _a7, _a8, _a9, _a10, _a11, _a12, _a13, _a14, _a15])
+	return L_GameRivalTrials.trialRng(J.mcall(J.fv(L_GameRivalTrials.dayHash), "apply", [null, J.mc_concat([J.g((L_GameData.S.get("code") if L_GameData.S is Dictionary else J.g(L_GameData.S, "code")), "s")], J.mc_slice(_arguments))]), 0.0)
 
-static func chSeeded(fn = null, _a0 = null, _a1 = null, _a2 = null, _a3 = null, _a4 = null, _a5 = null, _a6 = null, _a7 = null):
-	var _arguments = J.rest_args([fn, _a0, _a1, _a2, _a3, _a4, _a5, _a6, _a7])
+static func chSeeded(fn = null, _a0 = null, _a1 = null, _a2 = null, _a3 = null, _a4 = null, _a5 = null, _a6 = null, _a7 = null, _a8 = null, _a9 = null, _a10 = null, _a11 = null, _a12 = null, _a13 = null, _a14 = null, _a15 = null):
+	var _arguments = J.rest_args([fn, _a0, _a1, _a2, _a3, _a4, _a5, _a6, _a7, _a8, _a9, _a10, _a11, _a12, _a13, _a14, _a15])
 	if not J.t(chOn()):
 		return J.fcall(fn, [])
 		pass
 	var R0 = J.g(J.builtin("Math"), "random")
-	J.sk(J.builtin("Math"), "random", J.mcall(chRng, "apply", [null, J.mc_slice(_arguments, 1.0)]))
-	return J.fcall(fn, [])
+	J.sk(J.builtin("Math"), "random", J.mcall(J.fv(chRng), "apply", [null, J.mc_slice(_arguments, 1.0)]))
+	var _xs1 = J.exc_save()
+	var _rv2 = J.fcall(fn, [])
 	J.sk(J.builtin("Math"), "random", R0)
+	return _rv2
+	pass
+	J.sk(J.builtin("Math"), "random", R0)
+	J.exc_restore(_xs1)
 
 static func chRules(iron = null, c = null):
 	c = L_GameModes.custClamp((c if (c is Array or c is Dictionary or (c and c == c)) else {}))
@@ -121,12 +126,17 @@ static func newChallenge(code = null):
 		pass
 	var R0 = J.g(J.builtin("Math"), "random")
 	J.sk(J.builtin("Math"), "random", L_GameRivalTrials.trialRng(L_GameRivalTrials.dayHash((d.get("s") if d is Dictionary else J.g(d, "s")), (CH_SYS.get("start") if CH_SYS is Dictionary else J.g(CH_SYS, "start"))), 0.0))
+	var _xs1 = J.exc_save()
 	L_GameModes.newGameMode(("iron" if J.t((d.get("iron") if d is Dictionary else J.g(d, "iron"))) else "custom"), (d.get("c") if d is Dictionary else J.g(d, "c")))
-	if (J.t((d.get("iron") if d is Dictionary else J.g(d, "iron"))) and not J.t(L_GameModes.custNorm((d.get("c") if d is Dictionary else J.g(d, "c"))))):
-		if L_GameData.S is Dictionary: L_GameData.S["custom"] = (d.get("c") if d is Dictionary else J.g(d, "c"))
-		else: J.sk(L_GameData.S, "custom", (d.get("c") if d is Dictionary else J.g(d, "c")))
+	pass
+	if J.exc == null:
+		if (J.t((d.get("iron") if d is Dictionary else J.g(d, "iron"))) and not J.t(L_GameModes.custNorm((d.get("c") if d is Dictionary else J.g(d, "c"))))):
+			if L_GameData.S is Dictionary: L_GameData.S["custom"] = (d.get("c") if d is Dictionary else J.g(d, "c"))
+			else: J.sk(L_GameData.S, "custom", (d.get("c") if d is Dictionary else J.g(d, "c")))
+			pass
 		pass
 	J.sk(J.builtin("Math"), "random", R0)
+	J.exc_restore(_xs1)
 	if L_GameData.S is Dictionary: L_GameData.S["code"] = {"c": chEncode((d.get("s") if d is Dictionary else J.g(d, "s")), (d.get("iron") if d is Dictionary else J.g(d, "iron")), (d.get("c") if d is Dictionary else J.g(d, "c"))), "s": (d.get("s") if d is Dictionary else J.g(d, "s"))}
 	else: J.sk(L_GameData.S, "code", {"c": chEncode((d.get("s") if d is Dictionary else J.g(d, "s")), (d.get("iron") if d is Dictionary else J.g(d, "iron")), (d.get("c") if d is Dictionary else J.g(d, "c"))), "s": (d.get("s") if d is Dictionary else J.g(d, "s"))})
 	L_GamePlayer.notify((("Challenge " + J.s(J.g((L_GameData.S.get("code") if L_GameData.S is Dictionary else J.g(L_GameData.S, "code")), "c"))) + ": the same valley for everyone who plays this code."), "ok")
@@ -156,11 +166,20 @@ static func codeFix(g = null):
 		pass
 
 static func chHist():
-	var _t1 = J.call_static("localStorage", "getItem", [CH_HIST_KEY])
-	var h = J.call_static("JSON", "parse", [(_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else "[]")])
-	var _f2 = func(x = null):
-		return (J.eq(J.typeof_((x.get("c") if x is Dictionary else J.g(x, "c"))), "string") if (x is Array or x is Dictionary or (x and x == x)) else x)
-	return (J.mc_slice(J.mc_filter(h, _f2), 0.0, CH_HIST_N) if J.call_static("Array", "isArray", [h]) else [])
+	var _xs1 = J.exc_save()
+	var _t2 = J.call_static("localStorage", "getItem", [CH_HIST_KEY])
+	var h = J.call_static("JSON", "parse", [(_t2 if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else "[]")])
+	pass
+	if J.exc == null:
+		var _f3 = func(x = null):
+			return (J.eq(J.typeof_((x.get("c") if x is Dictionary else J.g(x, "c"))), "string") if (x is Array or x is Dictionary or (x and x == x)) else x)
+		return (J.mc_slice(J.mc_filter(h, _f3), 0.0, CH_HIST_N) if J.call_static("Array", "isArray", [h]) else [])
+		pass
+	if J.exc != null:
+		var e = J.exc_take()
+		return []
+		pass
+	J.exc_restore(_xs1)
 
 static func chHistNote():
 	if not J.t(chOn()):
@@ -178,7 +197,13 @@ static func chHistNote():
 		pass
 	var _t4 = (J.g((L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower")), "best") if J.t((L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower"))) else (L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower")))
 	J.mc_unshift(h, {"c": J.g((L_GameData.S.get("code") if L_GameData.S is Dictionary else J.g(L_GameData.S, "code")), "c"), "t0": J.g((L_GameData.S.get("code") if L_GameData.S is Dictionary else J.g(L_GameData.S, "code")), "t0"), "day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "lvl": J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl"), "gates": clr, "tower": (_t4 if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)) else 0.0), "iron": (J.bor((L_GameData.S.get("ironDeaths") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ironDeaths")), 0.0) if J.t((L_GameData.S.get("iron") if L_GameData.S is Dictionary else J.g(L_GameData.S, "iron"))) else null), "t": J.call_static("Date", "now", [])})
+	var _xs5 = J.exc_save()
 	J.call_static("localStorage", "setItem", [CH_HIST_KEY, J.call_static("JSON", "stringify", [J.mc_slice(h, 0.0, CH_HIST_N)])])
+	pass
+	if J.exc != null:
+		var e = J.exc_take()
+		pass
+	J.exc_restore(_xs5)
 
 static func plogBlank():
 	return {"v": 1.0, "on": false, "runs": [], "days": [], "seen": {"tabs": {}, "cx": {}}}
@@ -188,8 +213,14 @@ static func plogLoad():
 		return PLOG
 		pass
 	var p = null
-	var _t1 = J.call_static("localStorage", "getItem", [PLOG_KEY])
-	p = J.call_static("JSON", "parse", [(_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else "null")])
+	var _xs1 = J.exc_save()
+	var _t2 = J.call_static("localStorage", "getItem", [PLOG_KEY])
+	p = J.call_static("JSON", "parse", [(_t2 if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else "null")])
+	pass
+	if J.exc != null:
+		var e = J.exc_take()
+		pass
+	J.exc_restore(_xs1)
 	PLOG = (p if ((((((p is Array or p is Dictionary or (p and p == p)) and J.eq((p.get("v") if p is Dictionary else J.g(p, "v")), 1.0)) and J.call_static("Array", "isArray", [(p.get("runs") if p is Dictionary else J.g(p, "runs"))])) and J.call_static("Array", "isArray", [(p.get("days") if p is Dictionary else J.g(p, "days"))])) and J.t((p.get("seen") if p is Dictionary else J.g(p, "seen")))) and J.eq(J.typeof_((p.get("seen") if p is Dictionary else J.g(p, "seen"))), "object")) else plogBlank())
 	J.sk((PLOG.get("seen") if PLOG is Dictionary else J.g(PLOG, "seen")), "tabs", (J.g((PLOG.get("seen") if PLOG is Dictionary else J.g(PLOG, "seen")), "tabs") if J.t(J.g((PLOG.get("seen") if PLOG is Dictionary else J.g(PLOG, "seen")), "tabs")) else {}))
 	J.sk((PLOG.get("seen") if PLOG is Dictionary else J.g(PLOG, "seen")), "cx", (J.g((PLOG.get("seen") if PLOG is Dictionary else J.g(PLOG, "seen")), "cx") if J.t(J.g((PLOG.get("seen") if PLOG is Dictionary else J.g(PLOG, "seen")), "cx")) else {}))
@@ -236,7 +267,13 @@ static func plogFlush(force = null):
 	var j = plogPrune(PLOG, PLOG_MAX)
 	PLOG_DIRTY = false
 	PLOG_AT = J.call_static("Date", "now", [])
+	var _xs1 = J.exc_save()
 	J.call_static("localStorage", "setItem", [PLOG_KEY, j])
+	pass
+	if J.exc != null:
+		var e = J.exc_take()
+		pass
+	J.exc_restore(_xs1)
 
 static func plogTick():
 	if ((PLOG_DIRTY is Array or PLOG_DIRTY is Dictionary or (PLOG_DIRTY and PLOG_DIRTY == PLOG_DIRTY)) and J.gt((J.call_static("Date", "now", []) - J.n(PLOG_AT)), PLOG_FLUSH)):
@@ -375,7 +412,7 @@ static func plogHit(a = null):
 	var _f1 = func(x = null):
 		return ((not J.t((x.get("dead") if x is Dictionary else J.g(x, "dead")))) if J.t(J.eq((x.get("name") if x is Dictionary else J.g(x, "name")), n)) else J.eq((x.get("name") if x is Dictionary else J.g(x, "name")), n))
 	var e = (J.mc_find((J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "enemies") if J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "enemies")) else []), _f1) if (n is Array or n is Dictionary or (n and n == n)) else n)
-	PLOG_HIT = {"hp": (a.get("hp") if a is Dictionary else J.g(a, "hp")), "sh": (not not ((L_GameRuns.BLOW is Array or L_GameRuns.BLOW is Dictionary or (L_GameRuns.BLOW and L_GameRuns.BLOW == L_GameRuns.BLOW)) and (J.t((L_GameRuns.BLOW.get("w") if L_GameRuns.BLOW is Dictionary else J.g(L_GameRuns.BLOW, "w"))) or (((e is Array or e is Dictionary or (e and e == e)) and J.eq(J.typeof_(L_GameGateRules.intentInfo), "function")) and J.t(L_GameGateRules.intentInfo(e))))))}
+	PLOG_HIT = {"hp": (a.get("hp") if a is Dictionary else J.g(a, "hp")), "sh": (not not ((L_GameRuns.BLOW is Array or L_GameRuns.BLOW is Dictionary or (L_GameRuns.BLOW and L_GameRuns.BLOW == L_GameRuns.BLOW)) and (J.t((L_GameRuns.BLOW.get("w") if L_GameRuns.BLOW is Dictionary else J.g(L_GameRuns.BLOW, "w"))) or (((e is Array or e is Dictionary or (e and e == e)) and J.eq(J.typeof_(J.fv(L_GameGateRules.intentInfo)), "function")) and J.t(L_GameGateRules.intentInfo(e))))))}
 
 static func plogDeath(r = null):
 	var e = plogRun()
@@ -474,44 +511,56 @@ static func plogWrap(A_ = null):
 	var _f1 = func(a = null, fn = null):
 		var f = J.gi(A_, a)
 		if J.eq(J.typeof_(f), "function"):
-			var _f2 = func(k = null, _a0 = null, _a1 = null, _a2 = null, _a3 = null, _a4 = null, _a5 = null, _a6 = null, _a7 = null):
-				var _arguments = J.rest_args([k, _a0, _a1, _a2, _a3, _a4, _a5, _a6, _a7])
+			var _f2 = func(k = null, _a0 = null, _a1 = null, _a2 = null, _a3 = null, _a4 = null, _a5 = null, _a6 = null, _a7 = null, _a8 = null, _a9 = null, _a10 = null, _a11 = null, _a12 = null, _a13 = null, _a14 = null, _a15 = null):
+				var _arguments = J.rest_args([k, _a0, _a1, _a2, _a3, _a4, _a5, _a6, _a7, _a8, _a9, _a10, _a11, _a12, _a13, _a14, _a15])
 				var t0 = ((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")) if (((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")) and J.t(plogOn())) else null)
 				var out = J.mcall(f, "apply", [null, _arguments])
+				var _xs3 = J.exc_save()
 				J.fcall(fn, [k, t0])
+				pass
+				if J.exc != null:
+					var e = J.exc_take()
+					pass
+				J.exc_restore(_xs3)
 				return out
 			J.si(A_, a, _f2)
 			pass
 	var wrap_ = _f1
-	var _f3 = func(k_1 = null, t0_1 = null):
+	var _f4 = func(k_1 = null, t0_1 = null):
 		if ((not J.eq((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), t0_1)) or not (PLOG_TAB is Array or PLOG_TAB is Dictionary or (PLOG_TAB and PLOG_TAB == PLOG_TAB))):
 			plogTabTime((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")))
 			pass
-	J.fcall(wrap_, ["tab", _f3])
-	var _f4 = func(k_2 = null):
+	J.fcall(wrap_, ["tab", _f4])
+	var _f5 = func(k_2 = null):
 		return plogCx(k_2)
-	J.fcall(wrap_, ["cx", _f4])
-	var _f5 = func(k_3 = null):
+	J.fcall(wrap_, ["cx", _f5])
+	var _f6 = func(k_3 = null):
 		return plogChoice("ord", k_3)
-	J.fcall(wrap_, ["cmd", _f5])
+	J.fcall(wrap_, ["cmd", _f6])
 	for a_1 in J.iter(J.call_static("Object", "keys", [PLOG_TOWN])):
-		var _f6 = func(k_4 = null):
+		var _f7 = func(k_4 = null):
 			return plogTown(a_1, k_4)
-		J.fcall(wrap_, [a_1, _f6])
+		J.fcall(wrap_, [a_1, _f7])
 		pass
 	var ev = (A_.get("event") if A_ is Dictionary else J.g(A_, "event"))
 	if J.eq(J.typeof_(ev), "function"):
-		var _f7 = func(k_5 = null, _a0 = null, _a1 = null, _a2 = null, _a3 = null, _a4 = null, _a5 = null, _a6 = null, _a7 = null):
-			var _arguments = J.rest_args([k_5, _a0, _a1, _a2, _a3, _a4, _a5, _a6, _a7])
-			var _t8 = (J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "event") if J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))) else (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")))
-			var id = (J.g(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "event"), "id") if (_t8 is Array or _t8 is Dictionary or (_t8 and _t8 == _t8)) else _t8)
+		var _f8 = func(k_5 = null, _a0 = null, _a1 = null, _a2 = null, _a3 = null, _a4 = null, _a5 = null, _a6 = null, _a7 = null, _a8 = null, _a9 = null, _a10 = null, _a11 = null, _a12 = null, _a13 = null, _a14 = null, _a15 = null):
+			var _arguments = J.rest_args([k_5, _a0, _a1, _a2, _a3, _a4, _a5, _a6, _a7, _a8, _a9, _a10, _a11, _a12, _a13, _a14, _a15])
+			var _t9 = (J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "event") if J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))) else (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")))
+			var id = (J.g(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "event"), "id") if (_t9 is Array or _t9 is Dictionary or (_t9 and _t9 == _t9)) else _t9)
 			var out_1 = J.mcall(ev, "apply", [null, _arguments])
 			if (id is Array or id is Dictionary or (id and id == id)):
+				var _xs10 = J.exc_save()
 				plogChoice("ev", ((J.s(id) + ":") + J.s(k_5)))
 				pass
+				if J.exc != null:
+					var e_1 = J.exc_take()
+					pass
+				J.exc_restore(_xs10)
+				pass
 			return out_1
-		if A_ is Dictionary: A_["event"] = _f7
-		else: J.sk(A_, "event", _f7)
+		if A_ is Dictionary: A_["event"] = _f8
+		else: J.sk(A_, "event", _f8)
 		pass
 
 static func plogNever():
@@ -539,19 +588,40 @@ static func plogExport():
 	return J.call_static("JSON", "stringify", [{"v": 1.0, "kind": "lotd-play-log", "made": J.mcall(J.new_obj("Date", []), "toISOString", []), "game": {"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "lvl": J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl"), "ngp": J.bor((L_GameData.S.get("ngp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ngp")), 0.0), "code": (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else null), "iron": (not not J.t((L_GameData.S.get("iron") if L_GameData.S is Dictionary else J.g(L_GameData.S, "iron")))), "custom": ((L_GameData.S.get("custom") if L_GameData.S is Dictionary else J.g(L_GameData.S, "custom")) if J.t((L_GameData.S.get("custom") if L_GameData.S is Dictionary else J.g(L_GameData.S, "custom"))) else null)}, "runs": J.mc_filter((p.get("runs") if p is Dictionary else J.g(p, "runs")), _f2), "days": (p.get("days") if p is Dictionary else J.g(p, "days")), "seen": (p.get("seen") if p is Dictionary else J.g(p, "seen")), "never": plogNever(), "pruned": J.bor((p.get("pruned") if p is Dictionary else J.g(p, "pruned")), 0.0)}])
 
 static func plogDownload():
+	var _xs1 = J.exc_save()
 	var url = J.call_static("URL", "createObjectURL", [J.new_obj("Blob", [[plogExport()], {"type": "application/json"}])])
 	var a = J.call_static("document", "createElement", ["a"])
-	if a is Dictionary: a["href"] = url
-	else: J.sk(a, "href", url)
-	if a is Dictionary: a["download"] = (("ledger-play-log-day" + J.s((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))) + ".json")
-	else: J.sk(a, "download", (("ledger-play-log-day" + J.s((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))) + ".json"))
-	J.mcall(J.g(J.builtin("document"), "body"), "appendChild", [a])
-	J.mcall(a, "click", [])
-	J.mcall(a, "remove", [])
-	var _f1 = func():
-		return J.call_static("URL", "revokeObjectURL", [url])
-	J.fcall(J.get_global("setTimeout"), [_f1, 2000.0])
-	return true
+	pass
+	if J.exc == null:
+		if a is Dictionary: a["href"] = url
+		else: J.sk(a, "href", url)
+		pass
+		if J.exc == null:
+			if a is Dictionary: a["download"] = (("ledger-play-log-day" + J.s((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))) + ".json")
+			else: J.sk(a, "download", (("ledger-play-log-day" + J.s((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))) + ".json"))
+			pass
+			if J.exc == null:
+				J.mcall(J.g(J.builtin("document"), "body"), "appendChild", [a])
+				pass
+				if J.exc == null:
+					J.mcall(a, "click", [])
+					pass
+					if J.exc == null:
+						J.mcall(a, "remove", [])
+						pass
+						if J.exc == null:
+							var _f2 = func():
+								return J.call_static("URL", "revokeObjectURL", [url])
+							J.fcall(J.get_global("setTimeout"), [_f2, 2000.0])
+							pass
+							if J.exc == null:
+								return true
+								pass
+	if J.exc != null:
+		var e = J.exc_take()
+		return false
+		pass
+	J.exc_restore(_xs1)
 
 static func plogStats():
 	var p = plogLoad()

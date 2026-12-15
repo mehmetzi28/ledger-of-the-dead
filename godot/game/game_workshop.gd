@@ -235,7 +235,7 @@ static func sewable():
 
 static func coreOpts():
 	var o = []
-	for _it1 in J.iter((L_GameBrew.spareHearts() if J.eq(J.typeof_(L_GameBrew.spareHearts), "function") else [])):
+	for _it1 in J.iter((L_GameBrew.spareHearts() if J.eq(J.typeof_(J.fv(L_GameBrew.spareHearts)), "function") else [])):
 		var k = (_it1[0] if _it1 is Array and _it1.size() > 0 else J.gi(_it1, 0.0))
 		var n = (_it1[1] if _it1 is Array and _it1.size() > 1 else J.gi(_it1, 1.0))
 		if (J.gt(n, 0.0) and J.t(J.gi(L_GameSkillsMarket.TROPHY, k))):
@@ -503,7 +503,7 @@ static func consWhy(c = null):
 		return "That core is not at hand."
 		pass
 	var p = consCost(c)
-	if J.lt((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), (p.get("g") if p is Dictionary else J.g(p, "g"))):
+	if J.lt(J.g(L_GameData.S, "gold"), (p.get("g") if p is Dictionary else J.g(p, "g"))):
 		return (("Needs " + J.s((p.get("g") if p is Dictionary else J.g(p, "g")))) + " gold.")
 		pass
 	if J.lt(((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust")) if J.t((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust"))) else 0.0), J.add((p.get("d") if p is Dictionary else J.g(p, "d")), (CONS_SOUL_DUST if J.eq((c.get("co") if c is Dictionary else J.g(c, "co")), "soul") else 0.0))):
@@ -537,9 +537,8 @@ static func buildCons(c = null):
 		pass
 	payCore((c.get("co") if c is Dictionary else J.g(c, "co")))
 	var _o1 = L_GameData.S
-	var _t2 = (J.n((_o1.get("gold") if _o1 is Dictionary else J.g(_o1, "gold"))) - J.n((p.get("g") if p is Dictionary else J.g(p, "g"))))
-	if _o1 is Dictionary: _o1["gold"] = _t2
-	else: J.sk(_o1, "gold", _t2)
+	var _t2 = (J.n(J.g(_o1, "gold")) - J.n((p.get("g") if p is Dictionary else J.g(p, "g"))))
+	J.sk_acc(_o1, "gold", _t2)
 	var _o3 = L_GameData.S
 	var _t4 = (J.n((_o3.get("dust") if _o3 is Dictionary else J.g(_o3, "dust"))) - J.n((p.get("d") if p is Dictionary else J.g(p, "d"))))
 	if _o3 is Dictionary: _o3["dust"] = _t4
@@ -663,7 +662,7 @@ static func repairCons(uid = null, ore = null):
 		if c is Dictionary: c["g"] = 0.0
 		else: J.sk(c, "g", 0.0)
 		pass
-	if (J.lt((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), (c.get("g") if c is Dictionary else J.g(c, "g"))) or J.lt(((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust")) if J.t((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust"))) else 0.0), (c.get("d") if c is Dictionary else J.g(c, "d")))):
+	if (J.lt(J.g(L_GameData.S, "gold"), (c.get("g") if c is Dictionary else J.g(c, "g"))) or J.lt(((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust")) if J.t((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust"))) else 0.0), (c.get("d") if c is Dictionary else J.g(c, "d")))):
 		return false
 		pass
 	var toArmy_ = J.lt(L_GameSkillsMarket.armyUsed(), L_GamePlayer.slots())
@@ -682,9 +681,8 @@ static func repairCons(uid = null, ore = null):
 		L_GamePlayer.tally("psOreOut", L_GamePurse.PS_PLATE)
 		pass
 	var _o4 = L_GameData.S
-	var _t5 = (J.n((_o4.get("gold") if _o4 is Dictionary else J.g(_o4, "gold"))) - J.n((c.get("g") if c is Dictionary else J.g(c, "g"))))
-	if _o4 is Dictionary: _o4["gold"] = _t5
-	else: J.sk(_o4, "gold", _t5)
+	var _t5 = (J.n(J.g(_o4, "gold")) - J.n((c.get("g") if c is Dictionary else J.g(c, "g"))))
+	J.sk_acc(_o4, "gold", _t5)
 	if L_GameData.S is Dictionary: L_GameData.S["dust"] = (J.n(((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust")) if J.t((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust"))) else 0.0)) - J.n((c.get("d") if c is Dictionary else J.g(c, "d"))))
 	else: J.sk(L_GameData.S, "dust", (J.n(((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust")) if J.t((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust"))) else 0.0)) - J.n((c.get("d") if c is Dictionary else J.g(c, "d")))))
 	var _f6 = func(x_1 = null):
@@ -720,7 +718,7 @@ static func replacePart(uid = null, slot = null, k = null):
 		pass
 	var T_ = consTier((m.get("cons") if m is Dictionary else J.g(m, "cons")))
 	var g = (J.n(CONS_REPLACE) * J.n(J.add(((T_.get("t") if T_ is Dictionary else J.g(T_, "t")) if (T_ is Array or T_ is Dictionary or (T_ and T_ == T_)) else 0.0), 1.0)))
-	if J.lt((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), g):
+	if J.lt(J.g(L_GameData.S, "gold"), g):
 		return false
 		pass
 	if ((slot is String and slot == "co") or (slot is String and slot == "c2")):
@@ -737,9 +735,8 @@ static func replacePart(uid = null, slot = null, k = null):
 		pass
 	var fresh = ((not J.t(J.gi((m.get("cons") if m is Dictionary else J.g(m, "cons")), slot))) if J.t(J.gi(CONS_EVO, slot)) else J.gi(CONS_EVO, slot))
 	var _o3 = L_GameData.S
-	var _t4 = (J.n((_o3.get("gold") if _o3 is Dictionary else J.g(_o3, "gold"))) - J.n(g))
-	if _o3 is Dictionary: _o3["gold"] = _t4
-	else: J.sk(_o3, "gold", _t4)
+	var _t4 = (J.n(J.g(_o3, "gold")) - J.n(g))
+	J.sk_acc(_o3, "gold", _t4)
 	J.si((m.get("cons") if m is Dictionary else J.g(m, "cons")), slot, k)
 	L_GameStory.stAdd(m, "cp", slot)
 	consApply(m)

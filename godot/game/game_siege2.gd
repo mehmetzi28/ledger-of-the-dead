@@ -196,11 +196,11 @@ static func siegeFoe2(tok = null, lvl = null, di = null, t = null):
 		var n = siegeBossName(t)
 		var f = (J.gi(SBOSS_F, n) if J.t(J.gi(SBOSS_F, n)) else [1.0, 1.0])
 		var s = L_GamePlayer.mobStats(di, J.add(lvl, L_GamePhasesTown.SIEGE_BOSS_LV), (f[0] if f is Array and f.size() > 0 else J.gi(f, 0.0)), (f[1] if f is Array and f.size() > 1 else J.gi(f, 1.0)), true, false)
-		var _o1 = L_GameData.S
-		var _t2 = J.n((_o1.get("uid") if _o1 is Dictionary else J.g(_o1, "uid")))
-		if _o1 is Dictionary: _o1["uid"] = _t2 + 1.0
-		else: J.sk(_o1, "uid", _t2 + 1.0)
-		var e = {"id": ("e" + J.s((_t2 + 1.0))), "name": n, "base": n, "role": "reaper", "rankI": di, "lvl": J.add(lvl, L_GamePhasesTown.SIEGE_BOSS_LV), "hf": (f[0] if f is Array and f.size() > 0 else J.gi(f, 0.0)), "af": (f[1] if f is Array and f.size() > 1 else J.gi(f, 1.0)), "boss": true, "elite": false, "maxHp": J.m_round((J.n((s.get("hp") if s is Dictionary else J.g(s, "hp"))) * J.n(L_GamePhasesTown.SIEGE_HP))), "hp": 0.0, "atk": J.m_max_v([1.0, J.m_round((J.n((s.get("atk") if s is Dictionary else J.g(s, "atk"))) * J.n(L_GamePhasesTown.SIEGE_ATK)))]), "dead": false, "living": true}
+		var _o3 = L_GameData.S
+		var _t4 = J.n((_o3.get("uid") if _o3 is Dictionary else J.g(_o3, "uid")))
+		if _o3 is Dictionary: _o3["uid"] = _t4 + 1.0
+		else: J.sk(_o3, "uid", _t4 + 1.0)
+		var e = {"id": ("e" + J.s((_t4 + 1.0))), "name": n, "base": n, "role": "reaper", "rankI": di, "lvl": J.add(lvl, L_GamePhasesTown.SIEGE_BOSS_LV), "hf": (f[0] if f is Array and f.size() > 0 else J.gi(f, 0.0)), "af": (f[1] if f is Array and f.size() > 1 else J.gi(f, 1.0)), "boss": true, "elite": false, "maxHp": J.m_round((J.n((s.get("hp") if s is Dictionary else J.g(s, "hp"))) * J.n(L_GamePhasesTown.SIEGE_HP))), "hp": 0.0, "atk": J.m_max_v([1.0, J.m_round((J.n((s.get("atk") if s is Dictionary else J.g(s, "atk"))) * J.n(L_GamePhasesTown.SIEGE_ATK)))]), "dead": false, "living": true}
 		if e is Dictionary: e["hp"] = (e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))
 		else: J.sk(e, "hp", (e.get("maxHp") if e is Dictionary else J.g(e, "maxHp")))
 		L_GameGateRules.giveAbility(e, (L_GamePhasesTown.SIEGE_MOVE if J.eq(n, L_GamePhasesTown.SIEGE_BOSS) else J.gi(J.g(J.gi(L_GameBossKits.BOSS_KIT, n), "moves"), 0.0)))
@@ -222,11 +222,11 @@ static func siegeFoe2(tok = null, lvl = null, di = null, t = null):
 		return L_GamePhasesTown.siegeFoe(k, lvl, di, false, (el if (el is Array or el is Dictionary or (el and el == el)) else (k is String and k == "reaper")))
 		pass
 	var s_1 = L_GamePlayer.mobStats(di, lvl, (F[2] if F is Array and F.size() > 2 else J.gi(F, 2.0)), (F[3] if F is Array and F.size() > 3 else J.gi(F, 3.0)), false, el)
-	var _o3 = L_GameData.S
-	var _t4 = J.n((_o3.get("uid") if _o3 is Dictionary else J.g(_o3, "uid")))
-	if _o3 is Dictionary: _o3["uid"] = _t4 + 1.0
-	else: J.sk(_o3, "uid", _t4 + 1.0)
-	var e_1 = {"id": ("e" + J.s((_t4 + 1.0))), "name": (F[0] if F is Array and F.size() > 0 else J.gi(F, 0.0)), "base": (F[0] if F is Array and F.size() > 0 else J.gi(F, 0.0)), "role": (F[1] if F is Array and F.size() > 1 else J.gi(F, 1.0)), "rankI": di, "lvl": lvl, "hf": (F[2] if F is Array and F.size() > 2 else J.gi(F, 2.0)), "af": (F[3] if F is Array and F.size() > 3 else J.gi(F, 3.0)), "boss": false, "elite": el, "maxHp": J.m_round((J.n((s_1.get("hp") if s_1 is Dictionary else J.g(s_1, "hp"))) * J.n(L_GamePhasesTown.SIEGE_HP))), "hp": 0.0, "atk": J.m_max_v([1.0, J.m_round((J.n((s_1.get("atk") if s_1 is Dictionary else J.g(s_1, "atk"))) * J.n(L_GamePhasesTown.SIEGE_ATK)))]), "dead": false, "living": true}
+	var _o7 = L_GameData.S
+	var _t8 = J.n((_o7.get("uid") if _o7 is Dictionary else J.g(_o7, "uid")))
+	if _o7 is Dictionary: _o7["uid"] = _t8 + 1.0
+	else: J.sk(_o7, "uid", _t8 + 1.0)
+	var e_1 = {"id": ("e" + J.s((_t8 + 1.0))), "name": (F[0] if F is Array and F.size() > 0 else J.gi(F, 0.0)), "base": (F[0] if F is Array and F.size() > 0 else J.gi(F, 0.0)), "role": (F[1] if F is Array and F.size() > 1 else J.gi(F, 1.0)), "rankI": di, "lvl": lvl, "hf": (F[2] if F is Array and F.size() > 2 else J.gi(F, 2.0)), "af": (F[3] if F is Array and F.size() > 3 else J.gi(F, 3.0)), "boss": false, "elite": el, "maxHp": J.m_round((J.n((s_1.get("hp") if s_1 is Dictionary else J.g(s_1, "hp"))) * J.n(L_GamePhasesTown.SIEGE_HP))), "hp": 0.0, "atk": J.m_max_v([1.0, J.m_round((J.n((s_1.get("atk") if s_1 is Dictionary else J.g(s_1, "atk"))) * J.n(L_GamePhasesTown.SIEGE_ATK)))]), "dead": false, "living": true}
 	if e_1 is Dictionary: e_1["hp"] = (e_1.get("maxHp") if e_1 is Dictionary else J.g(e_1, "maxHp"))
 	else: J.sk(e_1, "hp", (e_1.get("maxHp") if e_1 is Dictionary else J.g(e_1, "maxHp")))
 	return e_1
@@ -245,7 +245,7 @@ static func siegeWaveList(r = null, lvl = null, di = null):
 	var _f1 = func(k = null):
 		return siegeFoe2(((J.s(k) + "*") if ((((road is String and road == "river") and (not (k is String and k == "boss"))) and not J.mc_endsWith(k, "*")) and (not (k is String and k == "reaper"))) else k), lvl, di, t)
 	var list = J.mc_map(toks, _f1)
-	J.mc_forEach(list, L_GameFights.purgeBoss)
+	J.mc_forEach(list, J.fv(L_GameFights.purgeBoss))
 	var K = J.gi(STIER_K, (J.n(t) - 1.0))
 	if (not (K is float and K == 1.0)):
 		for e in J.iter(list):
@@ -461,7 +461,7 @@ static func workCan(k = null):
 	var _t1 = (J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town") if J.t((not not J.t(J.gi(WORKS, k)))) else (not not J.t(J.gi(WORKS, k))))
 	var _t2 = (J.fcall(L_GamePhasesTown.siegeOpen, []) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)
 	var _t3 = ((not J.t(worksOwn(k))) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
-	var _t4 = (J.ge((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), workG(k)) if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else _t3)
+	var _t4 = (J.ge(J.g(L_GameData.S, "gold"), workG(k)) if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else _t3)
 	return (J.ge(((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust")) if J.t((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust"))) else 0.0), J.g(J.gi(WORKS, k), "d")) if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)) else _t4)
 
 static func buildWork(k = null):
@@ -470,9 +470,8 @@ static func buildWork(k = null):
 		pass
 	var W = J.gi(WORKS, k)
 	var _o1 = L_GameData.S
-	var _t2 = (J.n((_o1.get("gold") if _o1 is Dictionary else J.g(_o1, "gold"))) - J.n(workG(k)))
-	if _o1 is Dictionary: _o1["gold"] = _t2
-	else: J.sk(_o1, "gold", _t2)
+	var _t2 = (J.n(J.g(_o1, "gold")) - J.n(workG(k)))
+	J.sk_acc(_o1, "gold", _t2)
 	if L_GameData.S is Dictionary: L_GameData.S["dust"] = (J.n(((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust")) if J.t((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust"))) else 0.0)) - J.n((W.get("d") if W is Dictionary else J.g(W, "d"))))
 	else: J.sk(L_GameData.S, "dust", (J.n(((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust")) if J.t((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust"))) else 0.0)) - J.n((W.get("d") if W is Dictionary else J.g(W, "d")))))
 	if (J.t((L_GameData.S.get("board") if L_GameData.S is Dictionary else J.g(L_GameData.S, "board"))) and J.t(J.g((L_GameData.S.get("board") if L_GameData.S is Dictionary else J.g(L_GameData.S, "board")), "wk"))):

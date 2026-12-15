@@ -100,7 +100,7 @@ static func craftWhy(name = null, pp = null):
 	if J.lt(n, need_):
 		return (((("Needs " + J.s(need_)) + " trophies (") + J.s(n)) + ").")
 		pass
-	if J.lt((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), charmCost(name)):
+	if J.lt(J.g(L_GameData.S, "gold"), charmCost(name)):
 		return (("Needs " + J.s(charmCost(name))) + " gold.")
 		pass
 	return ""
@@ -135,9 +135,8 @@ static func craftCharm(name = null, pp = null):
 			pass
 		pass
 	var _o5 = L_GameData.S
-	var _t6 = (J.n((_o5.get("gold") if _o5 is Dictionary else J.g(_o5, "gold"))) - J.n(charmCost(name)))
-	if _o5 is Dictionary: _o5["gold"] = _t6
-	else: J.sk(_o5, "gold", _t6)
+	var _t6 = (J.n(J.g(_o5, "gold")) - J.n(charmCost(name)))
+	J.sk_acc(_o5, "gold", _t6)
 	if L_GameData.S is Dictionary: L_GameData.S["charms"] = ((L_GameData.S.get("charms") if L_GameData.S is Dictionary else J.g(L_GameData.S, "charms")) if J.call_static("Array", "isArray", [(L_GameData.S.get("charms") if L_GameData.S is Dictionary else J.g(L_GameData.S, "charms"))]) else [])
 	else: J.sk(L_GameData.S, "charms", ((L_GameData.S.get("charms") if L_GameData.S is Dictionary else J.g(L_GameData.S, "charms")) if J.call_static("Array", "isArray", [(L_GameData.S.get("charms") if L_GameData.S is Dictionary else J.g(L_GameData.S, "charms"))]) else []))
 	var c = {"k": J.gi(L_GameKits.KIT_OF, name), "src": name}

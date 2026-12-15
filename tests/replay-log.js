@@ -3,7 +3,7 @@
 // the human's clear rate against the bot's, the deaths the bot would have avoided, actions a room, doors chosen and the
 // systems the human never opened. A bot cannot stand in the human's exact army, so matching is by gate, difficulty and level;
 // a challenge-code log also names its code, so the same valley can be played by hand again.
-var LOTD_REPLAY=(function(){
+const LOTD_REPLAY=(function(){
   const NEAR=2, SAFE=75;
   function valid(log){ return !!log&&log.kind==='lotd-play-log'&&Array.isArray(log.runs); }
   function matchBot(bot,e){   // the bot's runs that stand where this human run stood

@@ -143,7 +143,7 @@ static func _top():
 	var _f20 = func():
 		return L_GamePit.pitOpen()
 	var _f21 = func():
-		return (J.mc_some(L_GameSkillsMarket.raidPool(), L_GameSkillsMarket.isCommander) if J.t(J.eq(J.typeof_(L_GameSkillsMarket.raidPool), "function")) else J.eq(J.typeof_(L_GameSkillsMarket.raidPool), "function"))
+		return (J.mc_some(L_GameSkillsMarket.raidPool(), J.fv(L_GameSkillsMarket.isCommander)) if J.t(J.eq(J.typeof_(J.fv(L_GameSkillsMarket.raidPool)), "function")) else J.eq(J.typeof_(J.fv(L_GameSkillsMarket.raidPool)), "function"))
 	var _f22 = func():
 		var _t23 = (L_GameSpirit.SPIRIT_ON if J.t((not J.eq(J.typeof_(L_GameSpirit.SPIRIT_ON), "undefined"))) else (not J.eq(J.typeof_(L_GameSpirit.SPIRIT_ON), "undefined")))
 		return (J.gt(L_GamePlayer.T_("spirits"), 0.0) if (_t23 is Array or _t23 is Dictionary or (_t23 and _t23 == _t23)) else _t23)
@@ -477,7 +477,7 @@ static func wxVariants(list = null, di = null, room = null):
 		pass
 
 static func wxReap():
-	if ((not J.t(festToday("harvest")) or not J.t((L_GameData.S.get("vil") if L_GameData.S is Dictionary else J.g(L_GameData.S, "vil")))) or (not J.eq(J.typeof_(L_GameVillages.vilSt), "function"))):
+	if ((not J.t(festToday("harvest")) or not J.t((L_GameData.S.get("vil") if L_GameData.S is Dictionary else J.g(L_GameData.S, "vil")))) or (not J.eq(J.typeof_(J.fv(L_GameVillages.vilSt)), "function"))):
 		return false
 		pass
 	var _f1 = func(x = null):
@@ -563,12 +563,19 @@ static func wxToday():
 	var w = wxNow()
 	var _f1 = func(r = null):
 		var _f2 = func():
+			var _xs3 = J.exc_save()
 			return (not not J.t(J.mcall(WX_SYS_OPEN, J.key((r.get("sys") if r is Dictionary else J.g(r, "sys"))), [])))
-		var _t3 = wxRowOn(r, s, w)
-		return (((not J.t(J.gi(WX_SYS_OPEN, (r.get("sys") if r is Dictionary else J.g(r, "sys"))))) if J.t((not J.t(J.gi(WX_SYS_OPEN, (r.get("sys") if r is Dictionary else J.g(r, "sys")))))) else J.fcall(_f2, [])) if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else _t3)
-	var _f4 = func(r_1 = null):
+			pass
+			if J.exc != null:
+				var e = J.exc_take()
+				return false
+				pass
+			J.exc_restore(_xs3)
+		var _t4 = wxRowOn(r, s, w)
+		return (((not J.t(J.gi(WX_SYS_OPEN, (r.get("sys") if r is Dictionary else J.g(r, "sys"))))) if J.t((not J.t(J.gi(WX_SYS_OPEN, (r.get("sys") if r is Dictionary else J.g(r, "sys")))))) else J.fcall(_f2, [])) if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)) else _t4)
+	var _f5 = func(r_1 = null):
 		return (r_1.get("t") if r_1 is Dictionary else J.g(r_1, "t"))
-	return J.mc_map(J.mc_filter(WX_SYS, _f1), _f4)
+	return J.mc_map(J.mc_filter(WX_SYS, _f1), _f5)
 
 static func wxSysCxHTML():
 	var _f1 = func(r = null):

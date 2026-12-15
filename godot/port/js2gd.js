@@ -19,7 +19,13 @@ const ROOT=path.join(__dirname,'..','..'), SRC=path.join(ROOT,'src'), OUT=path.j
 
 const ORDER=fs.readFileSync(path.join(SRC,'index.template.html'),'utf8').match(/@@include (\S+\.js)/g).map(x=>x.split(' ')[1]);
 const FILES=ORDER.map(f=>({f,src:path.join(SRC,f)})).concat([{f:'inside.js',src:path.join(ROOT,'godot','bridge','inside.js')}]);
-const clsName=f=>'L_'+f.replace(/\.js$/,'').split(/[-_.]/).map(w=>w[0].toUpperCase()+w.slice(1)).join('');
+// the Node tests (R52): tests/game-tests.js, tests/replay-log.js and tests/groups in their order, translated into
+// godot/tests/ (classes LT_*), each file's names its own; godot/tests/test_order.gd runs src and then them
+const TDIR=path.join(ROOT,'tests'), TOUT=path.join(ROOT,'godot','tests');
+const TFILES=['game-tests.js','replay-log.js','balance-test.js'].map(f=>({f,src:path.join(TDIR,f),test:true,pub:f==='replay-log.js'}))   // replay-log.js's LOTD_REPLAY is a page global, as in the browser
+  .concat(JSON.parse(fs.readFileSync(path.join(TDIR,'game-tests.js'),'utf8').match(/const FILES=(\[[^\]]*\])/)[1]).map(f=>({f:'groups/'+f,src:path.join(TDIR,'groups',f),test:true})));
+FILES.push(...TFILES);
+const clsName=f=>(f.startsWith('groups/')||/^(game-tests|replay-log|balance-test)\.js$/.test(f)?'LT_':'L_')+f.replace(/^groups\//,'').replace(/\.js$/,'').split(/[-_.]/).map(w=>w[0].toUpperCase()+w.slice(1)).join('');
 
 // names GDScript keeps for itself (keywords, global functions, built-in types and classes): ours get a trailing _
 const RESERVED=new Set(('if elif else for while match when break continue pass return class class_name extends is in as self super signal func static const enum var breakpoint preload await yield assert void PI TAU INF NAN and or not true false null '+
@@ -40,7 +46,7 @@ for(const F of FILES){
   const ast=acorn.parse(code,{ecmaVersion:'latest',sourceType:'script'});
   F.cls=clsName(F.f); F.ast=ast; F.code=code; PARSED.push(F);
   const top=ast.body.length===1&&ast.body[0].type==='ExpressionStatement'&&ast.body[0].expression.type==='CallExpression'&&/Function/.test(ast.body[0].expression.callee.type)?ast.body[0].expression.callee.body.body:ast.body;
-  const REG=top!==ast.body?(F.own=new Map()):SHARED; CUR=F;
+  const REG=top!==ast.body||F.test&&!F.pub?(F.own=new Map()):SHARED; CUR=F;
   F.top=top;   // inside.js is one big (()=>{ ... })(): its body is the file's top level
   for(const n of top){
     if(n.type==='FunctionDeclaration') REG.set(n.id.name,{file:F.f,cls:F.cls,kind:'func',node:n});
@@ -78,6 +84,7 @@ function isStatic(n){
 const propKey=p=>p.key.type==='Identifier'?p.key.name:String(p.key.value);
 const memberName=n=>n.type==='Identifier'?n.name:n.type==='MemberExpression'&&!n.computed?memberName(n.object)+(memberName(n.object)?'.'+n.property.name:''):'';
 for(const F of PARSED){
+  if(F.test) continue;
   CUR=F; const stem=F.f.replace(/\.js$/,'').replace(/[-.]/g,'_'), table={};
   (function w(x,label){
     if(!x||typeof x.type!=='string'||/Function/.test(x.type)||x.type==='ClassBody') return;
@@ -117,6 +124,7 @@ for(const F of PARSED){
 }
 // property names some object reads through a getter (get x(){}, Object.defineProperty): J.g keeps those
 const GETTERS=new Set();
+const SK=k=>GETTERS.has(k)?'J.sk_acc(':'J.sk(';   // o.k = v: through a setter where some object defines one for that name
 for(const F of PARSED){
   (function w(x){ if(!x||typeof x.type!=='string') return;
     if(x.type==='Property'&&x.kind==='get'&&!x.computed) GETTERS.add(x.key.type==='Identifier'?x.key.name:String(x.key.value));
@@ -276,7 +284,7 @@ function translateFile(F){
   }
   for(const fn of funcs){ const g=GLOBALS.get(fn.name); const nm=gdName(fn.name)+(g&&g.reassigned&&g.node===fn.node?'__f':'');
     if(PROF){   // JS2GD_PROF=1: every function timed (J.prof_in/out), for finding where the time goes
-      const np=fn.node.params.filter(p=>p.type!=='RestElement').length+(fn.node.params.some(p=>p.type==='RestElement')||usesArguments(fn.node)?8:0);
+      const np=fn.node.params.filter(p=>p.type!=='RestElement').length+(fn.node.params.some(p=>p.type==='RestElement')||usesArguments(fn.node)?REST_N:0);
       const ps=[...Array(np)].map((_,i)=>'p'+i);
       W.line(0,'static func '+nm+'('+ps.map(p=>p+' = null').join(', ')+'):'); W.line(1,'J.prof_in('+str(F.f+':'+fn.name)+')');
       W.line(1,'var r = '+nm+'__p('+ps.join(', ')+')'); W.line(1,'J.prof_out()'); W.line(1,'return r'); W.line(0,'');
@@ -290,6 +298,27 @@ function translateFile(F){
   return W.lines.map(inlineLine).join('\n')+'\n';
 }
 
+// the parameters a function's own body (not its inner functions) compares with undefined, and never assigns: name -> the
+// comparisons (p===undefined, p!==undefined, typeof p==='undefined', typeof p!=='undefined')
+function undefParams(fn){
+  const names=new Set(fn.params.filter(p=>p.type==='Identifier').map(p=>p.name)), out=new Map(), bad=new Set();
+  const isU=x=>x.type==='Identifier'&&x.name==='undefined';
+  (function w(x,top){ if(!x||typeof x.type!=='string') return;
+    if(!top&&/Function/.test(x.type)) return;
+    if(x.type==='AssignmentExpression'&&x.left.type==='Identifier') bad.add(x.left.name);
+    if(x.type==='UpdateExpression'&&x.argument.type==='Identifier') bad.add(x.argument.name);
+    if(x.type==='BinaryExpression'&&/^[!=]==$/.test(x.operator)){
+      let p=null;
+      if(x.left.type==='Identifier'&&isU(x.right)) p=x.left.name; else if(x.right.type==='Identifier'&&isU(x.left)) p=x.right.name;
+      else if(x.left.type==='UnaryExpression'&&x.left.operator==='typeof'&&x.left.argument.type==='Identifier'&&x.right.type==='Literal'&&x.right.value==='undefined') p=x.left.argument.name;
+      if(p&&names.has(p)){ if(!out.has(p)) out.set(p,[]); out.get(p).push(x); x._neg=x.operator[0]==='!'; }
+    }
+    for(const k in x){ if(k==='_und') continue; const v=x[k]; if(Array.isArray(v)) v.forEach(y=>y&&typeof y.type==='string'&&w(y,false)); else if(v&&typeof v.type==='string') w(v,false); }
+  })(fn.body,true);
+  for(const b of bad) out.delete(b);
+  return out;
+}
+
 // a function: static func at the top level, or a lambda assigned to a variable inside one
 function emitFunction(base,name,fn,ind,isTop,asLambda,outerFC){
   const W=base.W;
@@ -299,26 +328,34 @@ function emitFunction(base,name,fn,ind,isTop,asLambda,outerFC){
   const scope={parent:outerFC?outerFC.curScope:null,map:new Map(),fnBoundary:true};
   const params=[], pre=[];
   const pnames=[];
+  // parameters the body compares with undefined (p===undefined, typeof p==='undefined'): JavaScript tells an argument
+  // that was not passed from one passed as null, so these default to J.NA and the comparison asks whether it was passed
+  const und=undefParams(fn), undPre=[];
   fn.params.forEach((p,i)=>{
+    if(p.type==='Identifier'&&und.has(p.name)){ const g=declLocal(FC,scope,p.name,findVar(FC,p.name,p)); pnames.push(g);
+      if(g.box){ params.push(g.name+'_in'); return; }
+      params.push(g.name+'\u0001NA'); const flag=g.name+'__u'; FC.used.add(flag); undPre.push([g.name,flag]); for(const c of und.get(p.name)) c._und=flag; return; }
     if(p.type==='Identifier'){ const g=declLocal(FC,scope,p.name,findVar(FC,p.name,p)); pnames.push(g); params.push(g.box?g.name+'_in':g.name); }
     else if(p.type==='AssignmentPattern'&&p.left.type==='Identifier'){ const g=declLocal(FC,scope,p.left.name,findVar(FC,p.left.name,p.left)); params.push(g.box?g.name+'_in':g.name); pnames.push(g); pre.push({kind:'default',g,expr:p.right}); }
-    else if(p.type==='RestElement'){ const nm='_rest'; for(let k=0;k<8;k++) params.push(nm+k); pre.push({kind:'rest',pat:p.argument,base:nm}); }
+    else if(p.type==='RestElement'){ const nm='_rest'; for(let k=0;k<REST_N;k++) params.push(nm+k); pre.push({kind:'rest',pat:p.argument,base:nm}); }
     else { const t='_p'+i; params.push(t); pre.push({kind:'pat',pat:p,src:t}); }
   });
   const useArgs=usesArguments(fn);
   const named=params.slice();
-  if(useArgs) for(let k=0;k<8;k++) params.push('_a'+k);
-  const sig=params.map(p=>p+' = null').join(', ');
+  if(useArgs) for(let k=0;k<REST_N;k++) params.push('_a'+k);
+  const sig=params.map(p=>p.endsWith('\u0001NA')?p.slice(0,-3)+' = J.NA':p+' = null').join(', ');
+  for(let i=0;i<params.length;i++) if(params[i].endsWith('\u0001NA')) params[i]=params[i].slice(0,-3);
   const lam=asLambda&&PROF?asLambda.replace(/ = $/,'__p = '):asLambda;
   if(asLambda) W.line(ind,lam+'func('+sig+'):');
   else W.line(ind,'static func '+name+'('+sig+'):');
   const E={W,ind:ind+1,FC,scope,file:base.file,base};
   const saveScope=FC.curScope; FC.curScope=scope;
+  for(const [nm,flag] of undPre){ W.line(E.ind,'var '+flag+' = J.is_na('+nm+')'); W.line(E.ind,'if '+flag+': '+nm+' = null'); }
   if(useArgs){ FC.used.add('_arguments'); W.line(E.ind,'var _arguments = J.rest_args(['+params.join(', ')+'])'); }
   for(const g of pnames) if(g.box) W.line(E.ind,'var '+g.name+' = ['+g.name+'_in]');
   for(const p of pre){
     if(p.kind==='default'){ W.line(E.ind,'if '+ref(E,p.g)+' == null:'); const E2=sub(E); W.line(E2.ind,setRef(E2,p.g,ex(E2,p.expr))); }
-    else if(p.kind==='rest'){ const arr='['+[0,1,2,3,4,5,6,7].map(k=>p.base+k).join(', ')+']'; bindPattern(E,p.pat,'J.rest_args('+arr+')','let'); }
+    else if(p.kind==='rest'){ const arr='['+[...Array(REST_N).keys()].map(k=>p.base+k).join(', ')+']'; bindPattern(E,p.pat,'J.rest_args('+arr+')','let'); }
     else bindPattern(E,p.pat,p.src,'let');
   }
   // hoisted declarations: var (function-scoped) first, then function declarations as lambdas
@@ -364,6 +401,7 @@ function ref(E,g){ return g.box?g.name+'[0]':g.name; }
 function setRef(E,g,v){ return (g.box?g.name+'[0]':g.name)+' = '+v; }
 function pushScope(E){ const sc={parent:E.FC.curScope,map:new Map()}; E.FC.curScope=sc; return sc; }
 function popScope(E,sc){ E.FC.curScope=sc.parent; }
+const REST_N=16;   // ...rest and arguments: this many extra parameters (a call with more loses the rest; js2gd stops on one it can see)
 function tmp(E,base='_t'){ const n=base+(++E.FC.tmp); E.FC.used.add(n); return n; }
 
 function hoistVars(E,body){
@@ -428,7 +466,12 @@ function stmt(E,n){
         } else bindPattern(E,d.id,d.init?ex(E,d.init):'null','let');
       }
       return;
-    case 'ReturnStatement': W.line(E.ind,'return'+(n.argument?' '+ex(E,n.argument):' null')); return;
+    case 'ReturnStatement':
+      if(E.fin&&E.fin.length){   // a return inside try { } finally { }: the value first, then the finally blocks, as in JavaScript
+        const t=tmp(E,'_rv'); W.line(E.ind,'var '+t+' = '+(n.argument?ex(E,n.argument):'null'));
+        for(let i=E.fin.length-1;i>=0;i--){ const E2=Object.assign({},E,{fin:E.fin.slice(0,i)}); const sc=pushScope(E2); E.fin[i].body.forEach(s=>stmt(E2,s)); popScope(E2,sc); }
+        W.line(E.ind,'return '+t); return; }
+      W.line(E.ind,'return'+(n.argument?' '+ex(E,n.argument):' null')); return;
     case 'IfStatement': ifStmt(E,n); return;
     case 'BlockStatement': { const sc=pushScope(E); hoistFuncs(E,n.body); n.body.forEach(s=>stmt(E,s)); popScope(E,sc); return; }
     case 'ForStatement': forStmt(E,n); return;
@@ -446,10 +489,23 @@ function stmt(E,n){
     }
     case 'BreakStatement': W.line(E.ind,'break'); return;
     case 'ContinueStatement': W.line(E.ind,'continue'); return;
-    case 'ThrowStatement': W.line(E.ind,'push_error(J.s('+ex(E,n.argument)+'))'); W.line(E.ind,'return null'); return;
-    case 'TryStatement': {   // GDScript has no exceptions: the try block runs as it is, then the finally block
-      const sc=pushScope(E); n.block.body.forEach(s=>stmt(E,s)); popScope(E,sc);
+    case 'ThrowStatement': W.line(E.ind,'J.throw_('+ex(E,n.argument)+')'); W.line(E.ind,'return null'); return;
+    case 'TryStatement': {
+      // GDScript has no exceptions. A throw records the value (J.exc) and returns from its function; the try block
+      // stops at the first statement after which one is pending, the catch block takes it, and one pending from
+      // before the try (thrown and not caught in a function that went on) is kept for an outer try.
+      const xs=tmp(E,'_xs'); W.line(E.ind,'var '+xs+' = J.exc_save()');
+      const sc=pushScope(E); let E2=n.finalizer?Object.assign({},E,{fin:(E.fin||[]).concat([n.finalizer])}):E;
+      n.block.body.forEach((s,i)=>{ if(i){ W.line(E2.ind,'if J.exc == null:'); E2=sub(E2); } stmt(E2,s); W.line(E2.ind,'pass'); });
+      popScope(E,sc);
+      if(n.handler){
+        W.line(E.ind,'if J.exc != null:'); const E3=n.finalizer?Object.assign(sub(E),{fin:(E.fin||[]).concat([n.finalizer])}):sub(E); const s3=pushScope(E3);
+        if(n.handler.param) stmt(E3,{type:'VariableDeclaration',kind:'let',declarations:[{type:'VariableDeclarator',id:n.handler.param,init:{type:'RawGD',code:'J.exc_take()',start:n.handler.start,end:n.handler.start},start:n.handler.start,end:n.handler.start}],start:n.handler.start,end:n.handler.start});
+        else W.line(E3.ind,'J.exc_take()');
+        n.handler.body.body.forEach(s=>stmt(E3,s)); W.line(E3.ind,'pass'); popScope(E3,s3);
+      }
       if(n.finalizer){ const s2=pushScope(E); n.finalizer.body.forEach(s=>stmt(E,s)); popScope(E,s2); }
+      W.line(E.ind,'J.exc_restore('+xs+')');
       return;
     }
     case 'SwitchStatement': switchStmt(E,n); return;
@@ -560,7 +616,7 @@ function assignTo(E,target,val){
   }
   if(target.type==='MemberExpression'){
     const o=ex(E,target.object);
-    if(!target.computed){ const k=target.property.name; W.line(E.ind,k==='length'?'J.set_len('+o+', '+val+')':'J.sk('+o+', '+str(k)+', '+val+')'); }
+    if(!target.computed){ const k=target.property.name; W.line(E.ind,k==='length'?'J.set_len('+o+', '+val+')':SK(k)+o+', '+str(k)+', '+val+')'); }
     else W.line(E.ind,'J.si('+o+', '+ex(E,target.property)+', '+val+')');
     return;
   }
@@ -628,6 +684,7 @@ function ex0(E,n){
       if(n.value===null) return 'null';
       throw new Error('literal');
     case 'Identifier': return ident(E,n);
+    case 'RawGD': return n.code;
     case 'DataRef': return 'J.data('+str(n.file)+', '+str(n.key)+')';
     case 'TemplateLiteral': {
       setK(n,'str'); const parts=[];
@@ -686,7 +743,7 @@ function ident(E,n){
   const l=lookupLocal(E,name);
   if(l) return ref(E,l);
   const g=GLOBALS.get(name);
-  if(g) return (g.cls===E.file.cls?'':g.cls+'.')+gdName(name);
+  if(g) return g.kind==='func'?'J.fv('+(g.cls===E.file.cls?'':g.cls+'.')+gdName(name)+')':(g.cls===E.file.cls?'':g.cls+'.')+gdName(name);
   if(name==='arguments') return '_arguments';
   if(BUILTIN_STATIC[name]) return 'J.builtin('+str(name)+')';
   return 'J.get_global('+str(name)+')';
@@ -730,6 +787,11 @@ function args(E,list){
 }
 function call(E,n){
   const c=n.callee;
+  // String(someFunction): the function's JavaScript source, as JavaScript gives it (tests read it)
+  if(c.type==='Identifier'&&c.name==='String'&&!lookupLocal(E,'String')&&n.arguments.length===1&&n.arguments[0].type==='Identifier'&&!lookupLocal(E,n.arguments[0].name)){
+    const g=GLOBALS.get(n.arguments[0].name), F=g&&g.node&&PARSED.find(x=>x.f===g.file);
+    if(F){ setK(n,'str'); const nd=g.node; return str(F.code.slice(nd.start,nd.end)); }
+  }
   // Math.*, Object.*, JSON.*, Array.*, Number.*, String(), parseInt...
   if(c.type==='MemberExpression'&&!c.computed&&c.object.type==='Identifier'&&!lookupLocal(E,c.object.name)&&!GLOBALS.has(c.object.name)){
     const ob=c.object.name, m=c.property.name;
@@ -748,7 +810,7 @@ function call(E,n){
     }
   }
   if(c.type==='Identifier'&&!lookupLocal(E,c.name)&&!GLOBALS.has(c.name)){
-    const fnMap={String:['J.s','str'],Number:['J.n','num'],Boolean:['J.t','bool'],parseInt:['J.parse_int','num'],parseFloat:['J.parse_float','num'],isNaN:['J.is_nan_','bool'],isFinite:['J.is_finite_','bool'],Array:['J.new_array',''],Object:['J.to_object',''],encodeURIComponent:['J.uri_enc','str'],decodeURIComponent:['J.uri_dec','str'],btoa:['J.btoa','str'],atob:['J.atob','str'],escape:['J.uri_enc','str'],unescape:['J.uri_dec','str']};
+    const fnMap={String:['J.s','str'],Number:['J.n','num'],Boolean:['J.t','bool'],parseInt:['J.parse_int','num'],parseFloat:['J.parse_float','num'],isNaN:['J.is_nan_','bool'],isFinite:['J.is_finite_','bool'],Array:['J.new_array',''],Object:['J.to_object',''],encodeURIComponent:['J.uri_enc','str'],decodeURIComponent:['J.uri_dec','str'],btoa:['J.btoa','str'],atob:['J.atob','str'],escape:['J.js_escape','str'],unescape:['J.js_unescape','str']};
     if(fnMap[c.name]){ const a=args(E,n.arguments); if(fnMap[c.name][1]) setK(n,fnMap[c.name][1]); return fnMap[c.name][0]+'('+(a.spread?'J.spread_arg('+a.arr+')':a.list.join(', '))+')'; }
   }
   // a top-level function of the game: a direct static call
@@ -757,7 +819,10 @@ function call(E,n){
     const target=(g.cls===E.file.cls?'':g.cls+'.')+gdName(c.name);
     if(a.spread) return 'J.apply('+target+', '+a.arr+')';
     const arity=g.node.params.some(p=>p.type==='RestElement')||usesArguments(g.node)?99:g.node.params.length;
-    let list=a.list; if(list.length>arity){ list.slice(arity).forEach(x=>{ if(/\(/.test(x)) E.W.line(E.ind,x); }); list=list.slice(0,arity); }
+    if(arity===99&&a.list.length>g.node.params.length-1+REST_N) throw new Error(E.file.name+': a call to '+c.name+' with '+a.list.length+' arguments, more than REST_N');
+    let list=a.list;
+    { const U=undefParams(g.node); if(U.size) n.arguments.forEach((x,i)=>{ const pp=g.node.params[i]; if(x.type==='Identifier'&&x.name==='undefined'&&pp&&pp.type==='Identifier'&&U.has(pp.name)) list[i]='J.NA'; }); }   // f(x,undefined) to a parameter that asks whether it was passed: not passed
+    if(list.length>arity){ list.slice(arity).forEach(x=>{ if(/\(/.test(x)) E.W.line(E.ind,x); }); list=list.slice(0,arity); }
     return target+'('+list.join(', ')+')';
   }
   // [].slice.call(x, ...), Array.prototype.m.call(x, ...): the method on x
@@ -818,7 +883,7 @@ function update(E,n,want){
   const o=tmp(E,'_o'); E.W.line(E.ind,'var '+o+' = '+ex(E,t.object));
   const key=t.computed?(()=>{ const k=tmp(E,'_k'); E.W.line(E.ind,'var '+k+' = '+ex(E,t.property)); return k; })():str(t.property.name);
   const getE=t.computed?'J.gi('+o+', '+key+')':'J.g('+o+', '+key+')';
-  const setE=v=>t.computed?'J.si('+o+', '+key+', '+v+')':'J.sk('+o+', '+key+', '+v+')';
+  const setE=v=>t.computed?'J.si('+o+', '+key+', '+v+')':SK(t.property.name)+o+', '+key+', '+v+')';
   const tv=tmp(E); E.W.line(E.ind,'var '+tv+' = J.n('+getE+')');
   E.W.line(E.ind,setE(tv+' + '+d));
   if(!want) return null;
@@ -854,7 +919,11 @@ function binop(op,a,b,ka,kb){
   throw new Error('binary '+op);
 }
 function binary(E,n){
-  const a=ex(E,n.left), b=ex(E,n.right);
+  if(n._und){ setK(n,'bool'); return n._neg?'(not '+n._und+')':n._und; }   // p===undefined on a parameter: was it passed?
+  let a=ex(E,n.left), b;
+  const r=trial(E,E2=>ex(E2,n.right));
+  if(!r.lines.length) b=r.e;
+  else { if(n.left.type!=='Literal'){ const t=tmp(E); E.W.line(E.ind,'var '+t+' = '+a); a=t; } b=ex(E,n.right); }   // the right side has statements: keep the left side's value from before them, as JavaScript does
   const [e,k]=binop(n.operator,a,b,kindOf(n.left),kindOf(n.right));
   if(k) setK(n,k);
   return e;
@@ -894,7 +963,7 @@ function assign(E,n,want){
       const o=tmp(E,'_o'); E.W.line(E.ind,'var '+o+' = '+ex(E,t.object));
       const key=t.computed?(()=>{ const k=tmp(E,'_k'); E.W.line(E.ind,'var '+k+' = '+ex(E,t.property)); return k; })():null;
       const v=ex(E,n.right); const tv=tmp(E); E.W.line(E.ind,'var '+tv+' = '+v);
-      E.W.line(E.ind,t.computed?'J.si('+o+', '+key+', '+tv+')':(t.property.name==='length'?'J.set_len('+o+', '+tv+')':'J.sk('+o+', '+str(t.property.name)+', '+tv+')'));
+      E.W.line(E.ind,t.computed?'J.si('+o+', '+key+', '+tv+')':(t.property.name==='length'?'J.set_len('+o+', '+tv+')':SK(t.property.name)+o+', '+str(t.property.name)+', '+tv+')'));
       return want?tv:null;
     }
     const v=ex(E,n.right); const tv=tmp(E); E.W.line(E.ind,'var '+tv+' = '+v); bindPattern(E,t,tv,'assign'); return want?tv:null;
@@ -920,19 +989,19 @@ function assign(E,n,want){
   const b=ex(E,n.right);
   const [e]=binop(bop,getE,b,'',kindOf(n.right));
   const tv=tmp(E); E.W.line(E.ind,'var '+tv+' = '+e);
-  E.W.line(E.ind,t.computed?'J.si('+o+', '+key+', '+tv+')':'J.sk('+o+', '+key+', '+tv+')');
+  E.W.line(E.ind,t.computed?'J.si('+o+', '+key+', '+tv+')':SK(t.property.name)+o+', '+key+', '+tv+')');
   return want?tv:null;
 }
 
 // ------------------------------------------------------------------ run
 const only=process.argv.slice(2);
 PROF=!!process.env.JS2GD_PROF;
-fs.mkdirSync(OUT,{recursive:true});
+fs.mkdirSync(OUT,{recursive:true}); fs.mkdirSync(TOUT,{recursive:true});
 let n=0;
 for(const F of PARSED){
   if(only.length&&!only.includes(F.f)) continue;
   const out=translateFile(F);
-  fs.writeFileSync(path.join(OUT,F.f.replace(/\.js$/,'').replace(/[-.]/g,'_')+'.gd'),out);
+  fs.writeFileSync(path.join(F.test?TOUT:OUT,F.f.replace(/^groups\//,'').replace(/\.js$/,'').replace(/[-.]/g,'_')+'.gd'),out);
   n++;
 }
 // the fixed tables (see "data out" above), one file per source file, and no stale ones left behind
@@ -942,5 +1011,8 @@ for(const stem in DATA) fs.writeFileSync(path.join(DOUT,stem+'.json'),JSON.strin
 // the page's CSS, which inside.js lays pages out by (window.__css, as tests/load-game.js gives it)
 fs.writeFileSync(path.join(OUT,'page_css.gd'),'# Generated by godot/port/js2gd.js from src/style.css.\nclass_name L_PageCss\nextends RefCounted\n\nconst CSS = '+str(fs.readFileSync(path.join(SRC,'style.css'),'utf8'))+'\n');
 // the order the files' top-level code runs in, as in the built page
-fs.writeFileSync(path.join(OUT,'rules_order.gd'),'# Generated by godot/port/js2gd.js: the files in the order the built page runs them.\nclass_name L_Order\nextends RefCounted\n\nstatic func run_all():\n\tJ.data_plain('+JSON.stringify(Object.keys(DATA).filter(stem=>!hasDecimal(DATA[stem])))+')\n'+PARSED.map(F=>'\t'+F.cls+'._top()').join('\n')+'\n\tJ.data_done()\n');
-console.log('translated '+n+' files into '+path.relative(ROOT,OUT));
+fs.writeFileSync(path.join(OUT,'rules_order.gd'),'# Generated by godot/port/js2gd.js: the files in the order the built page runs them.\nclass_name L_Order\nextends RefCounted\n\nstatic func run_all():\n\tJ.data_plain('+JSON.stringify(Object.keys(DATA).filter(stem=>!hasDecimal(DATA[stem])))+')\n'+PARSED.filter(F=>!F.test).map(F=>'\t'+F.cls+'._top()').join('\n')+'\n\tJ.data_done()\n');
+// the tests' order: the game's files without the bridge (as tests/load-game.js loads index.html), then the tests
+fs.writeFileSync(path.join(TOUT,'test_order.gd'),'# Generated by godot/port/js2gd.js: the game as tests/load-game.js loads it, then the tests.\nclass_name LT_Order\nextends RefCounted\n\nstatic func run_all():\n\tJ.data_plain('+JSON.stringify(Object.keys(DATA).filter(stem=>!hasDecimal(DATA[stem])))+')\n'+PARSED.filter(F=>F.f!=='inside.js'&&F.f!=='balance-test.js').map(F=>'\t'+F.cls+'._top()'+(F.test?'':'')).join('\n')+'\n\tJ.data_done()\n');
+fs.writeFileSync(path.join(TOUT,'bot_order.gd'),'# Generated by godot/port/js2gd.js: the game as tests/run-balance.js loads it (tests/load-game.js), then the balance bot.\nclass_name LT_BotOrder\nextends RefCounted\n\nstatic func run_all():\n\tJ.data_plain('+JSON.stringify(Object.keys(DATA).filter(stem=>!hasDecimal(DATA[stem])))+')\n'+PARSED.filter(F=>F.f!=='inside.js'&&(!F.test||F.f==='balance-test.js')).map(F=>'\t'+F.cls+'._top()').join('\n')+'\n\tJ.data_done()\n');
+console.log('translated '+n+' files into '+path.relative(ROOT,OUT)+' and godot/tests');

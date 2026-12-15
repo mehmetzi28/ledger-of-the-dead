@@ -56,8 +56,9 @@ static func nemUp(n = null):
 	return ((J.bor((n.get("k") if n is Dictionary else J.g(n, "k")), 0.0) - (J.m_floor(J.div(J.bor((n.get("k") if n is Dictionary else J.g(n, "k")), 0.0), 2.0)) if J.t((n.get("hm") if n is Dictionary else J.g(n, "hm"))) else 0.0)) + J.bor((n.get("wk") if n is Dictionary else J.g(n, "wk")), 0.0))
 
 static func nemTitle(n = null):
-	var _t1 = (J.g(J.gi((n.get("v") if n is Dictionary else J.g(n, "v")), 0.0), "n") if J.t((J.gi((n.get("v") if n is Dictionary else J.g(n, "v")), 0.0) if J.t((n.get("v") if n is Dictionary else J.g(n, "v"))) else (n.get("v") if n is Dictionary else J.g(n, "v")))) else (J.gi((n.get("v") if n is Dictionary else J.g(n, "v")), 0.0) if J.t((n.get("v") if n is Dictionary else J.g(n, "v"))) else (n.get("v") if n is Dictionary else J.g(n, "v"))))
-	return ((((J.s((n.get("name") if n is Dictionary else J.g(n, "name"))) + ", who ") + J.s((J.gi(NEM_VERB, (n.get("g") if n is Dictionary else J.g(n, "g"))) if J.t(J.gi(NEM_VERB, (n.get("g") if n is Dictionary else J.g(n, "g")))) else (NEM_VERB[0] if NEM_VERB is Array and NEM_VERB.size() > 0 else J.gi(NEM_VERB, 0.0))))) + " ") + J.s((_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else "one of yours")))
+	var _t2 = (((J.s((n.get("name") if n is Dictionary else J.g(n, "name"))) + ", who ") + J.s((J.gi(NEM_VERB, (n.get("g") if n is Dictionary else J.g(n, "g"))) if J.t(J.gi(NEM_VERB, (n.get("g") if n is Dictionary else J.g(n, "g")))) else (NEM_VERB[0] if NEM_VERB is Array and NEM_VERB.size() > 0 else J.gi(NEM_VERB, 0.0))))) + " ")
+	var _t3 = (J.g(J.gi((n.get("v") if n is Dictionary else J.g(n, "v")), 0.0), "n") if J.t((J.gi((n.get("v") if n is Dictionary else J.g(n, "v")), 0.0) if J.t((n.get("v") if n is Dictionary else J.g(n, "v"))) else (n.get("v") if n is Dictionary else J.g(n, "v")))) else (J.gi((n.get("v") if n is Dictionary else J.g(n, "v")), 0.0) if J.t((n.get("v") if n is Dictionary else J.g(n, "v"))) else (n.get("v") if n is Dictionary else J.g(n, "v"))))
+	return (_t2 + J.s((_t3 if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else "one of yours")))
 
 static func nemFoeOk(e = null):
 	var _t1 = ((not J.t((e.get("rival") if e is Dictionary else J.g(e, "rival")))) if J.t(((not J.t((e.get("boss") if e is Dictionary else J.g(e, "boss")))) if J.t((not not (e is Array or e is Dictionary or (e and e == e)))) else (not not (e is Array or e is Dictionary or (e and e == e))))) else ((not J.t((e.get("boss") if e is Dictionary else J.g(e, "boss")))) if J.t((not not (e is Array or e is Dictionary or (e and e == e)))) else (not not (e is Array or e is Dictionary or (e and e == e)))))
@@ -212,11 +213,11 @@ static func nemFoe(n = null, di = null, lvl = null):
 	var row = (_t2 if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else J.gi(J.g(J.gi(L_GameData.DUNGEONS, di), "mobs"), 0.0))
 	var lv = J.add(J.add(lvl, nemUp(n)), L_GameWx.wxK("nem", "lvl", 0.0))
 	var s = L_GamePlayer.mobStats(di, lv, (row[2] if row is Array and row.size() > 2 else J.gi(row, 2.0)), (row[3] if row is Array and row.size() > 3 else J.gi(row, 3.0)), false, true)
-	var _o3 = L_GameData.S
-	var _t4 = J.n((_o3.get("uid") if _o3 is Dictionary else J.g(_o3, "uid")))
-	if _o3 is Dictionary: _o3["uid"] = _t4 + 1.0
-	else: J.sk(_o3, "uid", _t4 + 1.0)
-	var e = {"id": ("e" + J.s((_t4 + 1.0))), "name": (n.get("name") if n is Dictionary else J.g(n, "name")), "base": (row[0] if row is Array and row.size() > 0 else J.gi(row, 0.0)), "role": (row[1] if row is Array and row.size() > 1 else J.gi(row, 1.0)), "rankI": di, "lvl": lv, "hf": (row[2] if row is Array and row.size() > 2 else J.gi(row, 2.0)), "af": (row[3] if row is Array and row.size() > 3 else J.gi(row, 3.0)), "boss": false, "elite": true, "maxHp": (s.get("hp") if s is Dictionary else J.g(s, "hp")), "hp": (s.get("hp") if s is Dictionary else J.g(s, "hp")), "atk": (s.get("atk") if s is Dictionary else J.g(s, "atk")), "dead": false, "nem": (n.get("id") if n is Dictionary else J.g(n, "id"))}
+	var _o5 = L_GameData.S
+	var _t6 = J.n((_o5.get("uid") if _o5 is Dictionary else J.g(_o5, "uid")))
+	if _o5 is Dictionary: _o5["uid"] = _t6 + 1.0
+	else: J.sk(_o5, "uid", _t6 + 1.0)
+	var e = {"id": ("e" + J.s((_t6 + 1.0))), "name": (n.get("name") if n is Dictionary else J.g(n, "name")), "base": (row[0] if row is Array and row.size() > 0 else J.gi(row, 0.0)), "role": (row[1] if row is Array and row.size() > 1 else J.gi(row, 1.0)), "rankI": di, "lvl": lv, "hf": (row[2] if row is Array and row.size() > 2 else J.gi(row, 2.0)), "af": (row[3] if row is Array and row.size() > 3 else J.gi(row, 3.0)), "boss": false, "elite": true, "maxHp": (s.get("hp") if s is Dictionary else J.g(s, "hp")), "hp": (s.get("hp") if s is Dictionary else J.g(s, "hp")), "atk": (s.get("atk") if s is Dictionary else J.g(s, "atk")), "dead": false, "nem": (n.get("id") if n is Dictionary else J.g(n, "id"))}
 	if (J.t((n.get("tr") if n is Dictionary else J.g(n, "tr"))) and J.t(J.gi(L_GameSkillsMarket.TRAITS, (n.get("tr") if n is Dictionary else J.g(n, "tr"))))):
 		if e is Dictionary: e["traits"] = [(n.get("tr") if n is Dictionary else J.g(n, "tr"))]
 		else: J.sk(e, "traits", [(n.get("tr") if n is Dictionary else J.g(n, "tr"))])
@@ -320,7 +321,7 @@ static func nemSlain(e = null, r = null):
 			else: J.sk(h, "av", (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))
 			pass
 		pass
-	L_GameSpokes.spkSlain(n, null, r)
+	L_GameSpokes.spkSlain(n, J.NA, r)
 	L_GameStory.stAvenged(n, L_GameRuns.HITTER)
 	var _f4 = func(v_1 = null):
 		return (v_1.get("n") if v_1 is Dictionary else J.g(v_1, "n"))

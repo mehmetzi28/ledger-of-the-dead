@@ -28,41 +28,57 @@ static var sfx = L_Scenes.sfx__f
 
 static func _top():
 	SFX = {"on": true, "ctx": null, "last": {}}
+	var _xs1 = J.exc_save()
 	if SFX is Dictionary: SFX["on"] = (not J.eq(J.call_static("localStorage", "getItem", ["lotd-sound"]), "off"))
 	else: J.sk(SFX, "on", (not J.eq(J.call_static("localStorage", "getItem", ["lotd-sound"]), "off")))
+	pass
+	if J.exc != null:
+		var e = J.exc_take()
+		pass
+	J.exc_restore(_xs1)
 	MUSIC = {"on": false, "armed": false, "scene": null, "nodes": null, "vol": 0.7}
+	var _xs2 = J.exc_save()
 	if MUSIC is Dictionary: MUSIC["on"] = J.eq(J.call_static("localStorage", "getItem", ["lotd-music"]), "on")
 	else: J.sk(MUSIC, "on", J.eq(J.call_static("localStorage", "getItem", ["lotd-music"]), "on"))
-	var v = J.parse_float(J.call_static("localStorage", "getItem", ["lotd-music-vol"]))
-	if J.is_finite_(v):
-		if MUSIC is Dictionary: MUSIC["vol"] = J.m_max_v([0.0, J.m_min_v([1.0, v])])
-		else: J.sk(MUSIC, "vol", J.m_max_v([0.0, J.m_min_v([1.0, v])]))
+	pass
+	if J.exc == null:
+		var v = J.parse_float(J.call_static("localStorage", "getItem", ["lotd-music-vol"]))
 		pass
+		if J.exc == null:
+			if J.is_finite_(v):
+				if MUSIC is Dictionary: MUSIC["vol"] = J.m_max_v([0.0, J.m_min_v([1.0, v])])
+				else: J.sk(MUSIC, "vol", J.m_max_v([0.0, J.m_min_v([1.0, v])]))
+				pass
+			pass
+	if J.exc != null:
+		var e_1 = J.exc_take()
+		pass
+	J.exc_restore(_xs2)
 	MODES = {"ion": [0.0, 2.0, 4.0, 5.0, 7.0, 9.0, 11.0], "dor": [0.0, 2.0, 3.0, 5.0, 7.0, 9.0, 10.0], "phr": [0.0, 1.0, 3.0, 5.0, 7.0, 8.0, 10.0], "aeo": [0.0, 2.0, 3.0, 5.0, 7.0, 8.0, 10.0], "loc": [0.0, 1.0, 3.0, 5.0, 6.0, 8.0, 10.0], "hm": [0.0, 2.0, 3.0, 5.0, 7.0, 8.0, 11.0], "whl": [0.0, 2.0, 4.0, 6.0, 8.0, 10.0]}
 	VOICES = J.data("scenes", "VOICES")
 	PADS = {"drone": {"w": ["triangle"], "n": [0.0, 7.0]}, "brass": {"w": ["sawtooth"], "n": [0.0, 7.0, 12.0]}, "organ": {"w": ["square", "triangle"], "n": [0.0, 7.0, 12.0, 19.0]}, "strings": {"w": ["sawtooth"], "n": [0.0, 3.0, 7.0]}}
 	THEMES = J.data("scenes", "THEMES")
 	BOSS_THEME = J.data("scenes", "BOSS_THEME")
 	BOSS_LEAD = {"square": "metal", "sawtooth": "brass", "triangle": "pluck"}
-	sceneOf = themeOf
+	sceneOf = J.fv(themeOf)
 	BOSS_LOOK = J.data("scenes", "BOSS_LOOK")
 	SC_W = 1600.0
 	SC_H = 900.0
-	var _f1 = func():
+	var _f3 = func():
 		var r = scRand(17.0)
-		var _f2 = func(_p0 = null, i = null):
+		var _f4 = func(_p0 = null, i = null):
 			var x = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 			var y = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			var w = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
 			return (((((((((("<ellipse class=\"sc-fog" + (" d2" if J.t(J.mod(i, 2.0)) else "")) + "\" cx=\"") + J.s(x)) + "\" cy=\"") + J.s(y)) + "\" rx=\"") + J.s(w)) + "\" ry=\"") + J.s((J.n(w) * 0.2))) + "\" fill=\"#4a1208\" opacity=\".55\" filter=\"url(#scB)\"/>")
-		var o = (((((("<defs>" + J.s(scSky("skW", "#0a0302", "#2a0805", "#5a140a"))) + "<linearGradient id=\"lava\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffb050\"/><stop offset=\"1\" stop-color=\"#c8321a\"/></linearGradient></defs><rect width=\"1600\" height=\"900\" fill=\"url(#skW)\"/>") + J.mc_join(J.mc_map([[300.0, 150.0, 380.0], [1250.0, 120.0, 420.0], [800.0, 230.0, 560.0]], _f2), "")) + J.s(scGlow(800.0, 820.0, 520.0, "#ff5a1a", 0.32))) + J.s(scPar(J.add(J.add(scRidge(scRand(117.0), 470.0, 150.0, 80.0, "#2a0a05", 0.85), scRuin(330.0, 560.0, 120.0, 170.0, "#220805")), scRuin(1290.0, 560.0, 110.0, 150.0, "#220805", 1.0))))) + "<path d=\"M0 560L90 500L160 530L240 470L320 520L380 480L470 530L540 460L620 510L700 490L780 530L860 470L950 520L1030 480L1120 530L1200 470L1280 515L1360 485L1440 525L1520 475L1600 520V900H0Z\" fill=\"#2e0c06\"/>")
+		var o = (((((("<defs>" + J.s(scSky("skW", "#0a0302", "#2a0805", "#5a140a"))) + "<linearGradient id=\"lava\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffb050\"/><stop offset=\"1\" stop-color=\"#c8321a\"/></linearGradient></defs><rect width=\"1600\" height=\"900\" fill=\"url(#skW)\"/>") + J.mc_join(J.mc_map([[300.0, 150.0, 380.0], [1250.0, 120.0, 420.0], [800.0, 230.0, 560.0]], _f4), "")) + J.s(scGlow(800.0, 820.0, 520.0, "#ff5a1a", 0.32))) + J.s(scPar(J.add(J.add(scRidge(scRand(117.0), 470.0, 150.0, 80.0, "#2a0a05", 0.85), scRuin(330.0, 560.0, 120.0, 170.0, "#220805")), scRuin(1290.0, 560.0, 110.0, 150.0, "#220805", 1.0))))) + "<path d=\"M0 560L90 500L160 530L240 470L320 520L380 480L470 530L540 460L620 510L700 490L780 530L860 470L950 520L1030 480L1120 530L1200 470L1280 515L1360 485L1440 525L1520 475L1600 520V900H0Z\" fill=\"#2e0c06\"/>")
 		var i_1 = 0.0
-		var _first3 = true
+		var _first5 = true
 		while true:
-			if not _first3:
+			if not _first5:
 				i_1 = J.n(i_1) + 1.0
 				pass
-			_first3 = false
+			_first5 = false
 			if not (J.lt(i_1, 22.0)):
 				break
 			var x_1 = (J.n(J.fcall(r, [])) * 1600.0)
@@ -80,18 +96,18 @@ static func _top():
 				o = J.add(o, scSmoke(x_1, (J.n(base) - J.n(h)), 140.0))
 				pass
 			pass
-		var _f4 = func(_p0 = null):
+		var _f6 = func(_p0 = null):
 			var x_2 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 			var y_1 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			return (((((J.s(scGlow(J.add(x_2, 3.0), J.add(y_1, 5.0), 14.0, "#ff7a2a", 0.3)) + "<rect class=\"sc-flk\" x=\"") + J.s(x_2)) + "\" y=\"") + J.s(y_1)) + "\" width=\"6\" height=\"11\" fill=\"#ffb050\"/>")
-		o = (J.s(o) + ((((((((((("<path d=\"M700 760L715 640L735 640L740 500L755 500L760 380L775 380L785 250L800 140L815 250L825 380L840 380L845 500L860 500L865 640L885 640L900 760Z\" fill=\"#0d0302\"/>" + "<path d=\"M786 262C770 244 764 224 770 202C777 226 786 240 796 252ZM814 262C830 244 836 224 830 202C823 226 814 240 804 252Z\" fill=\"#0d0302\"/>") + "<path d=\"M800 140L815 250L825 380L840 380L845 500L860 500L865 640\" stroke=\"#ff6a2a\" stroke-opacity=\".25\" stroke-width=\"2\" fill=\"none\"/>") + J.mc_join(J.mc_map([[797.0, 300.0], [762.0, 430.0], [832.0, 430.0], [797.0, 520.0], [745.0, 600.0], [850.0, 600.0], [797.0, 680.0]], _f4), "")) + J.s(scPar(scMist("mW", 590.0, 150.0, "#ff5a1a", 0.09), 1.0))) + "<path d=\"M0 700L80 660L150 690L230 640L310 690L380 660L460 700L520 760H0ZM1080 760L1140 700L1210 670L1280 700L1350 650L1420 690L1490 655L1560 690L1600 670V760Z\" fill=\"#120403\"/>") + J.s(scBrazier(250.0, 700.0, 1.1, "#0d0302"))) + J.s(scBrazier(1350.0, 692.0, 1.1, "#0d0302"))) + J.s(scSway((J.s(J.add(J.add(J.add(scChain(130.0, 0.0, 250.0, "#140504", 4.0), scChain(215.0, 0.0, 170.0, "#140504", 3.0)), scChain(1385.0, 0.0, 210.0, "#140504", 3.0)), scChain(1470.0, 0.0, 290.0, "#140504", 4.0))) + "<path d=\"M1452 300H1488V346Q1470 356 1452 346ZM1458 300V348M1470 300V352M1482 300V348\" stroke=\"#140504\" stroke-width=\"3\" fill=\"none\"/>")))) + "<path d=\"M760 760C700 800 620 810 560 840S420 880 380 900H520C560 880 640 860 700 840S790 800 840 760Z\" fill=\"url(#lava)\" opacity=\".85\" class=\"sc-flk\"/><path d=\"M760 760C700 800 620 810 560 840S420 880 380 900\" stroke=\"#ffe0a0\" stroke-opacity=\".5\" stroke-width=\"2\" fill=\"none\"/>") + J.s(scGlow(600.0, 840.0, 140.0, "#ff7a2a", 0.35))) + "<path d=\"M0 760H1600V900H0Z\" fill=\"#0a0202\" opacity=\".5\"/>"))
+		o = (J.s(o) + ((((((((((("<path d=\"M700 760L715 640L735 640L740 500L755 500L760 380L775 380L785 250L800 140L815 250L825 380L840 380L845 500L860 500L865 640L885 640L900 760Z\" fill=\"#0d0302\"/>" + "<path d=\"M786 262C770 244 764 224 770 202C777 226 786 240 796 252ZM814 262C830 244 836 224 830 202C823 226 814 240 804 252Z\" fill=\"#0d0302\"/>") + "<path d=\"M800 140L815 250L825 380L840 380L845 500L860 500L865 640\" stroke=\"#ff6a2a\" stroke-opacity=\".25\" stroke-width=\"2\" fill=\"none\"/>") + J.mc_join(J.mc_map([[797.0, 300.0], [762.0, 430.0], [832.0, 430.0], [797.0, 520.0], [745.0, 600.0], [850.0, 600.0], [797.0, 680.0]], _f6), "")) + J.s(scPar(scMist("mW", 590.0, 150.0, "#ff5a1a", 0.09), 1.0))) + "<path d=\"M0 700L80 660L150 690L230 640L310 690L380 660L460 700L520 760H0ZM1080 760L1140 700L1210 670L1280 700L1350 650L1420 690L1490 655L1560 690L1600 670V760Z\" fill=\"#120403\"/>") + J.s(scBrazier(250.0, 700.0, 1.1, "#0d0302"))) + J.s(scBrazier(1350.0, 692.0, 1.1, "#0d0302"))) + J.s(scSway((J.s(J.add(J.add(J.add(scChain(130.0, 0.0, 250.0, "#140504", 4.0), scChain(215.0, 0.0, 170.0, "#140504", 3.0)), scChain(1385.0, 0.0, 210.0, "#140504", 3.0)), scChain(1470.0, 0.0, 290.0, "#140504", 4.0))) + "<path d=\"M1452 300H1488V346Q1470 356 1452 346ZM1458 300V348M1470 300V352M1482 300V348\" stroke=\"#140504\" stroke-width=\"3\" fill=\"none\"/>")))) + "<path d=\"M760 760C700 800 620 810 560 840S420 880 380 900H520C560 880 640 860 700 840S790 800 840 760Z\" fill=\"url(#lava)\" opacity=\".85\" class=\"sc-flk\"/><path d=\"M760 760C700 800 620 810 560 840S420 880 380 900\" stroke=\"#ffe0a0\" stroke-opacity=\".5\" stroke-width=\"2\" fill=\"none\"/>") + J.s(scGlow(600.0, 840.0, 140.0, "#ff7a2a", 0.35))) + "<path d=\"M0 760H1600V900H0Z\" fill=\"#0a0202\" opacity=\".5\"/>"))
 		var i_2 = 0.0
-		var _first5 = true
+		var _first7 = true
 		while true:
-			if not _first5:
+			if not _first7:
 				i_2 = J.n(i_2) + 1.0
 				pass
-			_first5 = false
+			_first7 = false
 			if not (J.lt(i_2, 9.0)):
 				break
 			var x_3 = (J.n(J.fcall(r, [])) * 1600.0)
@@ -100,34 +116,34 @@ static func _top():
 			o = (J.s(o) + (((((((((((((((((((((((((((((((((("<path class=\"sc-mote" + (" d2" if J.t(J.mod(i_2, 2.0)) else "")) + "\" d=\"M") + J.mc_toFixed(x_3, 0.0)) + " ") + J.mc_toFixed(y_2, 0.0)) + "q") + J.mc_toFixed((10.0 * J.n(s)), 1.0)) + " ") + J.mc_toFixed(((-8.0) * J.n(s)), 1.0)) + " ") + J.mc_toFixed((20.0 * J.n(s)), 1.0)) + " 0q") + J.mc_toFixed((10.0 * J.n(s)), 1.0)) + " ") + J.mc_toFixed(((-8.0) * J.n(s)), 1.0)) + " ") + J.mc_toFixed((20.0 * J.n(s)), 1.0)) + " 0q") + J.mc_toFixed(((-10.0) * J.n(s)), 1.0)) + " ") + J.mc_toFixed((3.0 * J.n(s)), 1.0)) + " ") + J.mc_toFixed(((-20.0) * J.n(s)), 1.0)) + " ") + J.mc_toFixed((4.0 * J.n(s)), 1.0)) + "q") + J.mc_toFixed(((-10.0) * J.n(s)), 1.0)) + " ") + J.mc_toFixed(((-1.0) * J.n(s)), 1.0)) + " ") + J.mc_toFixed(((-20.0) * J.n(s)), 1.0)) + " -") + J.mc_toFixed((4.0 * J.n(s)), 1.0)) + "z\" fill=\"#0a0202\"/>"))
 			pass
 		return J.add(o, scMotes(r, 60.0, "#ff9a48", 200.0, 880.0, "sc-ember"))
-	var _f6 = func():
+	var _f8 = func():
 		var r_1 = scRand(7.0)
 		var o_1 = (((((((((("<defs>" + J.s(scSky("skT", "#14130f", "#342a1c", "#4a3720"))) + "</defs><rect width=\"1600\" height=\"900\" fill=\"url(#skT)\"/>") + J.s(scStars(r_1, 70.0, 420.0))) + J.s(scGlow(1150.0, 175.0, 170.0, "#e0d6b8", 0.2))) + "<circle cx=\"1150\" cy=\"175\" r=\"54\" fill=\"#d8cfb2\" opacity=\".72\"/><circle cx=\"1134\" cy=\"162\" r=\"11\" fill=\"#b0a68a\" opacity=\".45\"/><circle cx=\"1168\" cy=\"192\" r=\"8\" fill=\"#b0a68a\" opacity=\".4\"/><circle cx=\"1158\" cy=\"150\" r=\"5\" fill=\"#b0a68a\" opacity=\".35\"/>") + "<ellipse class=\"sc-fog\" cx=\"1120\" cy=\"190\" rx=\"220\" ry=\"16\" fill=\"#14120e\" opacity=\".55\" filter=\"url(#scB2)\"/><ellipse class=\"sc-fog d2\" cx=\"1240\" cy=\"150\" rx=\"180\" ry=\"12\" fill=\"#14120e\" opacity=\".4\" filter=\"url(#scB2)\"/>") + J.s(scGlow(800.0, 650.0, 560.0, "#7a5a32", 0.26))) + J.s(scPar((J.s(J.add(scRidge(scRand(107.0), 565.0, 120.0, 90.0, "#211b14", 0.9), scRuin(250.0, 548.0, 90.0, 130.0, "#1c1712"))) + "<path d=\"M1390 560V470L1400 462L1406 476L1414 458L1426 470V560Z\" fill=\"#1c1712\"/>")))) + "<path d=\"M0 590Q240 520 470 560T900 545T1300 560T1600 530V900H0Z\" fill=\"#2a2319\"/>") + "<path d=\"M0 625Q200 585 420 610T820 600T1220 615T1600 595V900H0Z\" fill=\"#1d1913\"/>")
 		var i_3 = 0.0
-		var _first7 = true
+		var _first9 = true
 		while true:
-			if not _first7:
+			if not _first9:
 				i_3 = J.n(i_3) + 1.0
 				pass
-			_first7 = false
+			_first9 = false
 			if not (J.lt(i_3, 28.0)):
 				break
 			var x_4 = (J.n(J.fcall(r_1, [])) * 1600.0)
 			var y_3 = (600.0 + (J.n(J.fcall(r_1, [])) * 20.0))
 			o_1 = (J.s(o_1) + (((((((((((("<path d=\"M" + J.s(x_4)) + " ") + J.s(J.add(y_3, 10.0))) + "Q") + J.s(J.add(x_4, 8.0))) + " ") + J.s(((J.n(y_3) - 24.0) - (J.n(J.fcall(r_1, [])) * 20.0)))) + " ") + J.s(J.add(x_4, 16.0))) + " ") + J.s(J.add(y_3, 10.0))) + "Z\" fill=\"#191510\"/>"))
 			pass
-		var _f8 = func(_u = null, i_4 = null):
+		var _f10 = func(_u = null, i_4 = null):
 			return (((("<path d=\"M" + J.s(((J.n(i_4) * 27.0) + 8.0))) + " 668V") + J.s((652.0 + (J.mod(i_4, 3.0) * 2.0)))) + "\"/>")
-		var _f9 = func(q = null):
+		var _f11 = func(q = null):
 			return scSway(J.add(scBanner(q, 318.0, 560.0, 34.0, 86.0, "#3a1c12", "#c8a060"), scBanner(q, 1318.0, 560.0, 34.0, 86.0, "#3a1c12", "#c8a060")))
-		o_1 = (J.s(o_1) + ((((((((((((((((((((("<g>" + J.s(scHouse(470.0, 655.0, 64.0, 44.0, "#14110d", 0.9, r_1))) + J.s(scHouse(548.0, 660.0, 52.0, 36.0, "#130f0c", 0.0, r_1))) + J.s(scHouse(720.0, 662.0, 58.0, 40.0, "#14110d", 0.7, r_1))) + J.s(scHouse(880.0, 660.0, 70.0, 46.0, "#130f0c", 1.0, r_1))) + J.s(scHouse(965.0, 664.0, 50.0, 34.0, "#14110d", 0.0, r_1))) + J.s(scHouse(1040.0, 660.0, 62.0, 42.0, "#130f0c", 0.8, r_1))) + "</g>") + "<g fill=\"#0f0d0a\"><path d=\"M612 664V520L650 490L688 520V664Z\"/><path d=\"M634 500V400L650 360L666 400V500Z\"/><path d=\"M647 360V330H653V360ZM641 340H659V345H641Z\"/></g>") + J.s(scWin(644.0, 540.0, 12.0, 22.0, 1.0))) + J.s(scWin(645.0, 420.0, 10.0, 14.0, 0.7))) + "<path d=\"M0 668H1600\" stroke=\"#0e0c09\" stroke-width=\"5\"/><g stroke=\"#0e0c09\" stroke-width=\"3\">") + J.mc_join(J.call_static("Array", "from", [{"length": 60.0}, _f8]), "")) + "</g>") + J.s(scFog(660.0, 0.2, "#b8ac90"))) + J.s(scPar(scMist("mT", 600.0, 120.0, "#8a7a5c", 0.14), 1.0))) + "<g fill=\"#0c0a08\"><path d=\"M298 668V556H303V668ZM1298 668V556H1303V668Z\"/></g>") + J.s(J.fcall(_f9, [scRand(207.0)]))) + J.s(scBrazier(420.0, 712.0, 0.9))) + J.s(scBrazier(1180.0, 712.0, 0.9))) + "<path d=\"M720 900L780 668H820L880 900Z\" fill=\"#3a3024\" opacity=\".35\"/>") + "<path d=\"M0 760Q400 715 760 740T1600 720V900H0Z\" fill=\"#100e0b\"/>"))
+		o_1 = (J.s(o_1) + ((((((((((((((((((((("<g>" + J.s(scHouse(470.0, 655.0, 64.0, 44.0, "#14110d", 0.9, r_1))) + J.s(scHouse(548.0, 660.0, 52.0, 36.0, "#130f0c", 0.0, r_1))) + J.s(scHouse(720.0, 662.0, 58.0, 40.0, "#14110d", 0.7, r_1))) + J.s(scHouse(880.0, 660.0, 70.0, 46.0, "#130f0c", 1.0, r_1))) + J.s(scHouse(965.0, 664.0, 50.0, 34.0, "#14110d", 0.0, r_1))) + J.s(scHouse(1040.0, 660.0, 62.0, 42.0, "#130f0c", 0.8, r_1))) + "</g>") + "<g fill=\"#0f0d0a\"><path d=\"M612 664V520L650 490L688 520V664Z\"/><path d=\"M634 500V400L650 360L666 400V500Z\"/><path d=\"M647 360V330H653V360ZM641 340H659V345H641Z\"/></g>") + J.s(scWin(644.0, 540.0, 12.0, 22.0, 1.0))) + J.s(scWin(645.0, 420.0, 10.0, 14.0, 0.7))) + "<path d=\"M0 668H1600\" stroke=\"#0e0c09\" stroke-width=\"5\"/><g stroke=\"#0e0c09\" stroke-width=\"3\">") + J.mc_join(J.call_static("Array", "from", [{"length": 60.0}, _f10]), "")) + "</g>") + J.s(scFog(660.0, 0.2, "#b8ac90"))) + J.s(scPar(scMist("mT", 600.0, 120.0, "#8a7a5c", 0.14), 1.0))) + "<g fill=\"#0c0a08\"><path d=\"M298 668V556H303V668ZM1298 668V556H1303V668Z\"/></g>") + J.s(J.fcall(_f11, [scRand(207.0)]))) + J.s(scBrazier(420.0, 712.0, 0.9))) + J.s(scBrazier(1180.0, 712.0, 0.9))) + "<path d=\"M720 900L780 668H820L880 900Z\" fill=\"#3a3024\" opacity=\".35\"/>") + "<path d=\"M0 760Q400 715 760 740T1600 720V900H0Z\" fill=\"#100e0b\"/>"))
 		var i_5 = 0.0
-		var _first10 = true
+		var _first12 = true
 		while true:
-			if not _first10:
+			if not _first12:
 				i_5 = J.n(i_5) + 1.0
 				pass
-			_first10 = false
+			_first12 = false
 			if not (J.lt(i_5, 26.0)):
 				break
 			var x_5 = ((30.0 + (J.n(i_5) * 62.0)) + (J.n(J.fcall(r_1, [])) * 30.0))
@@ -141,17 +157,17 @@ static func _top():
 			pass
 		o_1 = (J.s(o_1) + ((((((("<g fill=\"#080706\"><path d=\"M1330 900V690H1339V900Z\"/><path d=\"M1326 690H1424V699H1326Z\"/><path d=\"M1335 722L1364 694\" stroke=\"#080706\" stroke-width=\"6\"/></g><path d=\"M1408 699V742\" stroke=\"#080706\" stroke-width=\"2\"/><path d=\"M1401 742H1415L1412 760H1404Z\" fill=\"#080706\"/>" + J.s(scCrow(1360.0, 688.0, 1.2))) + J.s(scCrow(1395.0, 688.0, 1.0))) + J.s(scTree(r_1, 140.0, 900.0, 360.0, "#090806"))) + J.s(scCrow(205.0, 690.0, 1.3))) + J.s(scCrow(90.0, 640.0, 1.0))) + J.s(scFog(870.0, 0.14, "#a89c80", 1300.0, 1.0))) + J.s(scMotes(r_1, 24.0, "#d8c8a0", 300.0, 880.0))))
 		return o_1
-	var _f11 = func():
+	var _f13 = func():
 		var r_2 = scRand(2.0)
 		var o_2 = "<defs><radialGradient id=\"rw\" cx=\"50%\" cy=\"54%\" r=\"62%\"><stop offset=\"0\" stop-color=\"#6a5230\"/><stop offset=\".3\" stop-color=\"#2a2014\"/><stop offset=\"1\" stop-color=\"#080706\"/></radialGradient></defs><rect width=\"1600\" height=\"900\" fill=\"url(#rw)\"/>"
 		var cols = ["#0d0a07", "#140f0a", "#1b150d", "#231b10", "#2c2214", "#362a18", "#41321c"]
 		var i_6 = 0.0
-		var _first12 = true
+		var _first14 = true
 		while true:
-			if not _first12:
+			if not _first14:
 				i_6 = J.n(i_6) + 1.0
 				pass
-			_first12 = false
+			_first14 = false
 			if not (J.lt(i_6, 7.0)):
 				break
 			var w_2 = (1720.0 - (J.n(i_6) * 235.0))
@@ -160,61 +176,61 @@ static func _top():
 			var path = J.gi(J.mc_match(scArch(800.0, (700.0 + (J.n(i_6) * 4.0)), w_2, h_2, "none"), _RE0), 1.0)
 			o_2 = (J.s(o_2) + ((((((((((((((((("<path d=\"" + J.s(path)) + "\" fill=\"none\" stroke=\"") + J.s(J.gi(cols, i_6))) + "\" stroke-width=\"") + J.s(sw)) + "\"/><path d=\"") + J.s(path)) + "\" fill=\"none\" stroke=\"#050403\" stroke-opacity=\".55\" stroke-width=\"") + J.s(sw)) + "\" stroke-dasharray=\"1.6 ") + J.s((14.0 + (J.n(i_6) * 2.0)))) + "\"/>") + "<path d=\"") + J.s(path)) + "\" fill=\"none\" stroke=\"#000\" stroke-opacity=\".5\" stroke-width=\"1.5\" transform=\"translate(0 ") + J.s((J.div(J.n(sw), 2.0) - 2.0))) + ")\"/>"))
 			pass
-		var _f13 = func(y_5 = null):
+		var _f15 = func(y_5 = null):
 			return (("<path d=\"M770 " + J.s(y_5)) + "H830\"/>")
-		var _f14 = func(y_6 = null, i_7 = null):
+		var _f16 = func(y_6 = null, i_7 = null):
 			return (((((((("<path class=\"sc-fog" + (" d2" if J.t(J.mod(i_7, 2.0)) else "")) + "\" d=\"M") + J.s((420.0 - (J.n(i_7) * 130.0)))) + " ") + J.s(y_6)) + "H") + J.s((1180.0 + (J.n(i_7) * 130.0)))) + "\"/>")
-		var _f15 = func(_p0 = null):
+		var _f17 = func(_p0 = null):
 			var x_6 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 			var a = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			var b = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
 			return (((((("<path d=\"M" + J.s(x_6)) + " ") + J.s(a)) + "V") + J.s(b)) + "\"/>")
-		var _f16 = func(_p0 = null):
+		var _f18 = func(_p0 = null):
 			var x_7 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 			var l = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			return (((((((((((((("<path d=\"M" + J.s(x_7)) + " 0C") + J.s(J.add(x_7, 8.0))) + " ") + J.s((J.n(l) * 0.4))) + " ") + J.s((J.n(x_7) - 6.0))) + " ") + J.s((J.n(l) * 0.7))) + " ") + J.s(J.add(x_7, 3.0))) + " ") + J.s(l)) + "\"/>")
-		var _f17 = func(_p0 = null):
+		var _f19 = func(_p0 = null):
 			var x_8 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 			var y_7 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			return (((("<circle class=\"sc-flk\" cx=\"" + J.s(x_8)) + "\" cy=\"") + J.s(y_7)) + "\" r=\"2.3\"/>")
-		o_2 = (J.s(o_2) + ((((((((((((((((((((((((((J.s(scGlow(800.0, 530.0, 190.0, "#e0b060", 0.24)) + "<path d=\"M770 700V560H830V700\" stroke=\"#0a0806\" stroke-width=\"5\" fill=\"none\"/>") + "<g stroke=\"#0a0806\" stroke-width=\"3\">") + J.mc_join(J.mc_map([580.0, 610.0, 640.0, 670.0], _f13), "")) + "</g>") + "<path d=\"M0 700H1600V900H0Z\" fill=\"#0c0f0b\"/><ellipse cx=\"800\" cy=\"760\" rx=\"70\" ry=\"150\" fill=\"#e0b060\" opacity=\".14\" filter=\"url(#scB)\"/>") + "<g stroke=\"#b8a070\" stroke-opacity=\".2\" stroke-width=\"2\">") + J.mc_join(J.mc_map([722.0, 745.0, 775.0, 815.0, 865.0], _f14), "")) + "</g>") + "<path d=\"M0 500H250Q275 500 275 525V700M1600 520H1350Q1325 520 1325 545V700\" stroke=\"#1d160d\" stroke-width=\"24\" fill=\"none\"/><path d=\"M0 492H250M1600 512H1350\" stroke=\"#4a3a22\" stroke-opacity=\".4\" stroke-width=\"3\"/>") + "<g stroke=\"#5a7a50\" stroke-opacity=\".35\" stroke-width=\"2\">") + J.mc_join(J.mc_map([[275.0, 540.0, 620.0], [1325.0, 560.0, 650.0], [420.0, 300.0, 380.0], [1180.0, 320.0, 420.0]], _f15), "")) + "</g>") + "<g stroke=\"#120d08\" stroke-width=\"2.5\" fill=\"none\">") + J.mc_join(J.mc_map([[560.0, 120.0], [640.0, 90.0], [960.0, 100.0], [1040.0, 130.0], [700.0, 70.0], [900.0, 60.0]], _f16), "")) + "</g>") + "<g fill=\"#ff5a3c\">") + J.mc_join(J.mc_map([[250.0, 650.0], [262.0, 650.0], [1290.0, 665.0], [1301.0, 665.0], [560.0, 690.0], [571.0, 690.0], [1050.0, 688.0], [1060.0, 688.0]], _f17), "")) + "</g>") + J.s(scTorch(150.0, 420.0, 1.1, "#100c08"))) + J.s(scTorch(1450.0, 440.0, 1.1, "#100c08"))) + J.s(scSway(J.add(J.add(J.add(scChain(380.0, 0.0, 230.0, "#120d08", 3.0), scChain(430.0, 0.0, 150.0, "#120d08", 2.4)), scChain(1220.0, 0.0, 210.0, "#120d08", 3.0)), scChain(1170.0, 0.0, 130.0, "#120d08", 2.4))))) + J.s(scRuin(120.0, 710.0, 150.0, 200.0, "#0e0b07"))) + J.s(scRuin(1480.0, 712.0, 140.0, 180.0, "#0e0b07", 1.0))) + J.s(scPar(scMist("mR", 630.0, 130.0, "#8a8a60", 0.12), 1.0))) + J.s(scFog(705.0, 0.14, "#7a7a58", 900.0))) + J.s(scMotes(r_2, 18.0, "#c8b080", 380.0, 690.0))))
+		o_2 = (J.s(o_2) + ((((((((((((((((((((((((((J.s(scGlow(800.0, 530.0, 190.0, "#e0b060", 0.24)) + "<path d=\"M770 700V560H830V700\" stroke=\"#0a0806\" stroke-width=\"5\" fill=\"none\"/>") + "<g stroke=\"#0a0806\" stroke-width=\"3\">") + J.mc_join(J.mc_map([580.0, 610.0, 640.0, 670.0], _f15), "")) + "</g>") + "<path d=\"M0 700H1600V900H0Z\" fill=\"#0c0f0b\"/><ellipse cx=\"800\" cy=\"760\" rx=\"70\" ry=\"150\" fill=\"#e0b060\" opacity=\".14\" filter=\"url(#scB)\"/>") + "<g stroke=\"#b8a070\" stroke-opacity=\".2\" stroke-width=\"2\">") + J.mc_join(J.mc_map([722.0, 745.0, 775.0, 815.0, 865.0], _f16), "")) + "</g>") + "<path d=\"M0 500H250Q275 500 275 525V700M1600 520H1350Q1325 520 1325 545V700\" stroke=\"#1d160d\" stroke-width=\"24\" fill=\"none\"/><path d=\"M0 492H250M1600 512H1350\" stroke=\"#4a3a22\" stroke-opacity=\".4\" stroke-width=\"3\"/>") + "<g stroke=\"#5a7a50\" stroke-opacity=\".35\" stroke-width=\"2\">") + J.mc_join(J.mc_map([[275.0, 540.0, 620.0], [1325.0, 560.0, 650.0], [420.0, 300.0, 380.0], [1180.0, 320.0, 420.0]], _f17), "")) + "</g>") + "<g stroke=\"#120d08\" stroke-width=\"2.5\" fill=\"none\">") + J.mc_join(J.mc_map([[560.0, 120.0], [640.0, 90.0], [960.0, 100.0], [1040.0, 130.0], [700.0, 70.0], [900.0, 60.0]], _f18), "")) + "</g>") + "<g fill=\"#ff5a3c\">") + J.mc_join(J.mc_map([[250.0, 650.0], [262.0, 650.0], [1290.0, 665.0], [1301.0, 665.0], [560.0, 690.0], [571.0, 690.0], [1050.0, 688.0], [1060.0, 688.0]], _f19), "")) + "</g>") + J.s(scTorch(150.0, 420.0, 1.1, "#100c08"))) + J.s(scTorch(1450.0, 440.0, 1.1, "#100c08"))) + J.s(scSway(J.add(J.add(J.add(scChain(380.0, 0.0, 230.0, "#120d08", 3.0), scChain(430.0, 0.0, 150.0, "#120d08", 2.4)), scChain(1220.0, 0.0, 210.0, "#120d08", 3.0)), scChain(1170.0, 0.0, 130.0, "#120d08", 2.4))))) + J.s(scRuin(120.0, 710.0, 150.0, 200.0, "#0e0b07"))) + J.s(scRuin(1480.0, 712.0, 140.0, 180.0, "#0e0b07", 1.0))) + J.s(scPar(scMist("mR", 630.0, 130.0, "#8a8a60", 0.12), 1.0))) + J.s(scFog(705.0, 0.14, "#7a7a58", 900.0))) + J.s(scMotes(r_2, 18.0, "#c8b080", 380.0, 690.0))))
 		return o_2
-	var _f18 = func():
+	var _f20 = func():
 		var r_3 = scRand(4.0)
 		var o_3 = ((("<defs>" + J.s(scSky("skC", "#070b0a", "#16241f", "#1e302a"))) + "</defs><rect width=\"1600\" height=\"900\" fill=\"url(#skC)\"/>") + J.s(scGlow(800.0, 470.0, 280.0, "#6aa08a", 0.2)))
 		var i_8 = 4.0
-		var _first19 = true
+		var _first21 = true
 		while true:
-			if not _first19:
+			if not _first21:
 				i_8 = J.n(i_8) + -1.0
 				pass
-			_first19 = false
+			_first21 = false
 			if not (J.ge(i_8, 0.0)):
 				break
 			var k_1 = (1.0 - J.div(J.n(i_8), 6.0))
 			o_3 = J.add(o_3, J.add(scArch(800.0, 690.0, (180.0 + (620.0 * J.n(k_1))), ((520.0 * J.n(k_1)) + 120.0), ("#0e1714" if (i_8 is Array or i_8 is Dictionary or (i_8 and i_8 == i_8)) else "#0a110f")), scArch(800.0, 690.0, (140.0 + (560.0 * J.n(k_1))), ((500.0 * J.n(k_1)) + 90.0), J.gi(["#1a2a25", "#16251f", "#13201b", "#101b17", "#0d1513"], i_8))))
 			pass
-		var _f20 = func(i_9 = null):
+		var _f22 = func(i_9 = null):
 			var k_2 = (0.3 + (J.n(i_9) * 0.2))
 			return (((((((((("<path d=\"M" + J.s((800.0 - (300.0 * J.n(k_2))))) + " 690V") + J.s((400.0 - (120.0 * J.n(k_2))))) + "Q800 ") + J.s((150.0 - (140.0 * J.n(k_2))))) + " ") + J.s((800.0 + (300.0 * J.n(k_2))))) + " ") + J.s((400.0 - (120.0 * J.n(k_2))))) + "V690\"/>")
-		o_3 = (J.s(o_3) + ((("<g stroke=\"#2a4038\" stroke-opacity=\".5\" stroke-width=\"3\" fill=\"none\">" + J.mc_join(J.mc_map([0.0, 1.0, 2.0, 3.0], _f20), "")) + "</g>") + J.s(scPillars(5.0, 700.0, "#0b1210", 220.0))))
+		o_3 = (J.s(o_3) + ((("<g stroke=\"#2a4038\" stroke-opacity=\".5\" stroke-width=\"3\" fill=\"none\">" + J.mc_join(J.mc_map([0.0, 1.0, 2.0, 3.0], _f22), "")) + "</g>") + J.s(scPillars(5.0, 700.0, "#0b1210", 220.0))))
 		for sx in J.iter([(-1.0), 1.0]):
 			var row = 0.0
-			var _first21 = true
+			var _first23 = true
 			while true:
-				if not _first21:
+				if not _first23:
 					row = J.n(row) + 1.0
 					pass
-				_first21 = false
+				_first23 = false
 				if not (J.lt(row, 4.0)):
 					break
 				var c = 0.0
-				var _first22 = true
+				var _first24 = true
 				while true:
-					if not _first22:
+					if not _first24:
 						c = J.n(c) + 1.0
 						pass
-					_first22 = false
+					_first24 = false
 					if not (J.lt(c, 4.0)):
 						break
 					var x_9 = (800.0 + (J.n(sx) * (290.0 + (J.n(c) * 38.0))))
@@ -223,41 +239,41 @@ static func _top():
 					pass
 				pass
 			pass
-		var _f23 = func(_p0 = null):
+		var _f25 = func(_p0 = null):
 			var x_10 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 			var y_9 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			var w_3 = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
 			return (((((((((((((((((((((("<path d=\"M" + J.s((J.n(x_10) - J.div(J.n(w_3), 2.0)))) + " ") + J.s(y_9)) + "V") + J.s((J.n(y_9) - (J.n(w_3) * 0.28)))) + "H") + J.s(J.add(x_10, J.div(J.n(w_3), 2.0)))) + "V") + J.s(y_9)) + "Z\"/><path d=\"M") + J.s(((J.n(x_10) - J.div(J.n(w_3), 2.0)) - 6.0))) + " ") + J.s((J.n(y_9) - (J.n(w_3) * 0.28)))) + "H") + J.s(J.add(J.add(x_10, J.div(J.n(w_3), 2.0)), 6.0))) + "L") + J.s(J.add(x_10, J.div(J.n(w_3), 2.0)))) + " ") + J.s((J.n(y_9) - (J.n(w_3) * 0.36)))) + "H") + J.s((J.n(x_10) - J.div(J.n(w_3), 2.0)))) + "Z\"/>")
-		var _f24 = func(_p0 = null):
+		var _f26 = func(_p0 = null):
 			var x_11 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 			var a_1 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			var b_1 = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
 			return (((((("<path d=\"M" + J.s(x_11)) + " ") + J.s(a_1)) + "V") + J.s(b_1)) + "\" stroke-dasharray=\"6 3\"/>")
-		var _f25 = func(q_1 = null):
+		var _f27 = func(q_1 = null):
 			return scSway(J.add(J.add(J.add(scBanner(q_1, 190.0, 30.0, 46.0, 200.0, "#1a2420", "#8aa890"), scBanner(q_1, 1410.0, 30.0, 46.0, 200.0, "#1a2420", "#8aa890")), scBanner(q_1, 400.0, 30.0, 34.0, 140.0, "#16201c", "#8aa890")), scBanner(q_1, 1200.0, 30.0, 34.0, 140.0, "#16201c", "#8aa890")))
-		var _f26 = func(x_12 = null, i_10 = null):
+		var _f28 = func(x_12 = null, i_10 = null):
 			return (((((((((J.s(scFlame(x_12, (560.0 + (40.0 if J.gt(i_10, 1.0) else 0.0)), (0.9 if J.gt(i_10, 1.0) else 1.2))) + "<path class=\"sc-flk\" d=\"M") + J.s((J.n(x_12) - 3.0))) + " ") + J.s((700.0 + (0.0 if J.gt(i_10, 1.0) else 0.0)))) + "V") + J.s((780.0 + (20.0 if J.gt(i_10, 1.0) else 60.0)))) + "\" stroke=\"#ffb347\" stroke-opacity=\".25\" stroke-width=\"") + J.s((4.0 if J.gt(i_10, 1.0) else 6.0))) + "\"/>")
-		var _f27 = func(y_10 = null, i_11 = null):
+		var _f29 = func(y_10 = null, i_11 = null):
 			return (((((((("<path class=\"sc-fog" + (" d2" if J.t(J.mod(i_11, 2.0)) else "")) + "\" d=\"M") + J.s((480.0 - (J.n(i_11) * 110.0)))) + " ") + J.s(y_10)) + "H") + J.s((1120.0 + (J.n(i_11) * 110.0)))) + "\"/>")
-		o_3 = (J.s(o_3) + ((((((((((((((((("<g fill=\"#0a100e\">" + J.mc_join(J.mc_map([[330.0, 690.0, 200.0], [1270.0, 690.0, 200.0], [560.0, 690.0, 120.0], [1040.0, 690.0, 120.0]], _f23), "")) + "</g>") + "<g stroke=\"#0c1412\" stroke-width=\"2.4\">") + J.mc_join(J.mc_map([[620.0, 0.0, 260.0], [980.0, 0.0, 240.0], [700.0, 0.0, 170.0], [900.0, 0.0, 190.0]], _f24), "")) + "</g>") + J.s(J.fcall(_f25, [scRand(104.0)]))) + J.s(scPar(scMist("mC", 600.0, 170.0, "#7fa898", 0.12), 1.0))) + "<path d=\"M0 690H1600V900H0Z\" fill=\"#10201c\"/>") + J.mc_join(J.mc_map([470.0, 1130.0, 640.0, 960.0], _f26), "")) + "<g stroke=\"#7fc1bd\" stroke-opacity=\".16\" stroke-width=\"2\">") + J.mc_join(J.mc_map([712.0, 742.0, 782.0, 832.0, 882.0], _f27), "")) + "</g>") + J.s(scRuin(140.0, 900.0, 220.0, 300.0, "#09100e"))) + J.s(scRuin(1460.0, 900.0, 200.0, 270.0, "#09100e", 1.0))) + J.s(scFog(700.0, 0.16, "#80b0a0", 1000.0))) + J.s(scFog(560.0, 0.09, "#80b0a0", 800.0, 1.0))) + J.s(scMotes(r_3, 16.0, "#b0d0c0", 250.0, 680.0))))
+		o_3 = (J.s(o_3) + ((((((((((((((((("<g fill=\"#0a100e\">" + J.mc_join(J.mc_map([[330.0, 690.0, 200.0], [1270.0, 690.0, 200.0], [560.0, 690.0, 120.0], [1040.0, 690.0, 120.0]], _f25), "")) + "</g>") + "<g stroke=\"#0c1412\" stroke-width=\"2.4\">") + J.mc_join(J.mc_map([[620.0, 0.0, 260.0], [980.0, 0.0, 240.0], [700.0, 0.0, 170.0], [900.0, 0.0, 190.0]], _f26), "")) + "</g>") + J.s(J.fcall(_f27, [scRand(104.0)]))) + J.s(scPar(scMist("mC", 600.0, 170.0, "#7fa898", 0.12), 1.0))) + "<path d=\"M0 690H1600V900H0Z\" fill=\"#10201c\"/>") + J.mc_join(J.mc_map([470.0, 1130.0, 640.0, 960.0], _f28), "")) + "<g stroke=\"#7fc1bd\" stroke-opacity=\".16\" stroke-width=\"2\">") + J.mc_join(J.mc_map([712.0, 742.0, 782.0, 832.0, 882.0], _f29), "")) + "</g>") + J.s(scRuin(140.0, 900.0, 220.0, 300.0, "#09100e"))) + J.s(scRuin(1460.0, 900.0, 200.0, 270.0, "#09100e", 1.0))) + J.s(scFog(700.0, 0.16, "#80b0a0", 1000.0))) + J.s(scFog(560.0, 0.09, "#80b0a0", 800.0, 1.0))) + J.s(scMotes(r_3, 16.0, "#b0d0c0", 250.0, 680.0))))
 		return o_3
-	var _f28 = func():
+	var _f30 = func():
 		var r_4 = scRand(3.0)
-		var _f29 = func(_p0 = null):
+		var _f31 = func(_p0 = null):
 			var x_13 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 			var y_11 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			var w_4 = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
 			var c_1 = (_p0[3] if _p0 is Array and _p0.size() > 3 else J.gi(_p0, 3.0))
 			var op = (_p0[4] if _p0 is Array and _p0.size() > 4 else J.gi(_p0, 4.0))
 			return (((((((((((((("<ellipse class=\"sc-fog" + (" d2" if J.gt(x_13, 800.0) else "")) + "\" cx=\"") + J.s(x_13)) + "\" cy=\"") + J.s(y_11)) + "\" rx=\"") + J.s(w_4)) + "\" ry=\"") + J.s((J.n(w_4) * 0.22))) + "\" fill=\"") + J.s(c_1)) + "\" opacity=\"") + J.s(op)) + "\" filter=\"url(#scB)\"/>")
-		var o_4 = (((((((("<defs>" + J.s(scSky("skB", "#0c0705", "#2c140a", "#5a240e"))) + "</defs><rect width=\"1600\" height=\"900\" fill=\"url(#skB)\"/>") + J.mc_join(J.mc_map([[400.0, 180.0, 420.0, "#3a1a0e", 0.5], [1200.0, 140.0, 380.0, "#3a1a0e", 0.45], [800.0, 260.0, 520.0, "#5a2610", 0.35], [300.0, 330.0, 300.0, "#1a0c08", 0.6], [1300.0, 300.0, 320.0, "#1a0c08", 0.6]], _f29), "")) + J.s(scGlow(800.0, 700.0, 480.0, "#d8622a", 0.3))) + J.s(scPar(J.add(J.add(scRidge(scRand(103.0), 590.0, 130.0, 80.0, "#2a120a", 0.85), scRuin(210.0, 610.0, 110.0, 160.0, "#1e0d07")), scRuin(1400.0, 606.0, 90.0, 120.0, "#1e0d07", 1.0))))) + J.s(scPar(scRidge(scRand(203.0), 630.0, 50.0, 60.0, "#25110a"), 1.0))) + "<path d=\"M0 640Q300 600 520 625T1000 610T1600 630V900H0Z\" fill=\"#221009\"/>") + "<path d=\"M370 700Q560 410 800 395Q1040 410 1230 700Z\" fill=\"#160a06\"/><path d=\"M420 700Q590 450 800 440\" stroke=\"#5a2a14\" stroke-opacity=\".5\" stroke-width=\"5\" fill=\"none\"/>")
+		var o_4 = (((((((("<defs>" + J.s(scSky("skB", "#0c0705", "#2c140a", "#5a240e"))) + "</defs><rect width=\"1600\" height=\"900\" fill=\"url(#skB)\"/>") + J.mc_join(J.mc_map([[400.0, 180.0, 420.0, "#3a1a0e", 0.5], [1200.0, 140.0, 380.0, "#3a1a0e", 0.45], [800.0, 260.0, 520.0, "#5a2610", 0.35], [300.0, 330.0, 300.0, "#1a0c08", 0.6], [1300.0, 300.0, 320.0, "#1a0c08", 0.6]], _f31), "")) + J.s(scGlow(800.0, 700.0, 480.0, "#d8622a", 0.3))) + J.s(scPar(J.add(J.add(scRidge(scRand(103.0), 590.0, 130.0, 80.0, "#2a120a", 0.85), scRuin(210.0, 610.0, 110.0, 160.0, "#1e0d07")), scRuin(1400.0, 606.0, 90.0, 120.0, "#1e0d07", 1.0))))) + J.s(scPar(scRidge(scRand(203.0), 630.0, 50.0, 60.0, "#25110a"), 1.0))) + "<path d=\"M0 640Q300 600 520 625T1000 610T1600 630V900H0Z\" fill=\"#221009\"/>") + "<path d=\"M370 700Q560 410 800 395Q1040 410 1230 700Z\" fill=\"#160a06\"/><path d=\"M420 700Q590 450 800 440\" stroke=\"#5a2a14\" stroke-opacity=\".5\" stroke-width=\"5\" fill=\"none\"/>")
 		var i_12 = 0.0
-		var _first30 = true
+		var _first32 = true
 		while true:
-			if not _first30:
+			if not _first32:
 				i_12 = J.n(i_12) + 1.0
 				pass
-			_first30 = false
+			_first32 = false
 			if not (J.lt(i_12, 50.0)):
 				break
 			var t = J.fcall(r_4, [])
@@ -265,59 +281,59 @@ static func _top():
 			var y_12 = ((700.0 - (J.m_sin((J.n(t) * PI)) * (290.0 * (0.92 + (J.n(J.fcall(r_4, [])) * 0.08))))) + (J.n(J.fcall(r_4, [])) * 10.0))
 			o_4 = (J.s(o_4) + (((((("<path d=\"M" + J.mc_toFixed(x_14, 0.0)) + " ") + J.mc_toFixed(y_12, 0.0)) + "l") + J.mc_toFixed(((J.n(J.fcall(r_4, [])) * 6.0) - 3.0), 1.0)) + " -12\" stroke=\"#2a140a\" stroke-width=\"2\"/>"))
 			pass
-		var _f31 = func(_p0 = null):
+		var _f33 = func(_p0 = null):
 			var x_15 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 			var y_13 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			var w_5 = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
 			var h_3 = (_p0[3] if _p0 is Array and _p0.size() > 3 else J.gi(_p0, 3.0))
 			return (((((((((((((((("<path d=\"M" + J.s((J.n(x_15) - J.div(J.n(w_5), 2.0)))) + " ") + J.s(y_13)) + "L") + J.s((J.n(x_15) - (J.n(w_5) * 0.4)))) + " ") + J.s((J.n(y_13) - J.n(h_3)))) + "L") + J.s(J.add(x_15, (J.n(w_5) * 0.35)))) + " ") + J.s((J.n(y_13) - (J.n(h_3) * 1.04)))) + "L") + J.s(J.add(x_15, J.div(J.n(w_5), 2.0)))) + " ") + J.s(y_13)) + "Z\"/>")
-		var _f32 = func(_p0 = null):
+		var _f34 = func(_p0 = null):
 			var x_16 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 			var y_14 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			return (((((((("<path d=\"M" + J.s((J.n(x_16) - 5.0))) + " ") + J.s(y_14)) + "l5-8 5 8M") + J.s(x_16)) + " ") + J.s(J.add(y_14, 12.0))) + "v-6\"/>")
-		var _f33 = func(q_2 = null):
+		var _f35 = func(q_2 = null):
 			return scSway(J.add(scBanner(q_2, 142.0, 524.0, 40.0, 120.0, "#3a1a10", "#c8783a"), scBanner(q_2, 1502.0, 524.0, 40.0, 120.0, "#3a1a10", "#c8783a")))
-		o_4 = (J.s(o_4) + (((((((((((((("<path d=\"M755 700V612Q800 578 845 612V700Z\" fill=\"#050202\"/>" + J.s(scGlow(800.0, 655.0, 46.0, "#ff7a2c", 0.5))) + "<g stroke=\"#ff7a2c\" stroke-width=\"2\" fill=\"none\" class=\"sc-flk\" opacity=\".7\"><path d=\"M755 640L700 620L660 640M845 630L900 610L935 625M800 578L790 520L805 480M770 600L735 560\"/></g>") + "<g fill=\"#100806\">") + J.mc_join(J.mc_map([[330.0, 700.0, 40.0, 120.0], [440.0, 690.0, 34.0, 150.0], [1160.0, 690.0, 34.0, 150.0], [1270.0, 700.0, 40.0, 120.0], [560.0, 640.0, 26.0, 70.0], [1040.0, 640.0, 26.0, 70.0]], _f31), "")) + "</g>") + "<g stroke=\"#ff8a3c\" stroke-opacity=\".45\" stroke-width=\"1.5\" class=\"sc-flk\">") + J.mc_join(J.mc_map([[440.0, 600.0], [1160.0, 600.0], [330.0, 640.0], [1270.0, 640.0]], _f32), "")) + "</g>") + J.s(scPar(scMist("mB", 640.0, 150.0, "#6a3020", 0.15), 1.0))) + "<g fill=\"#0d0605\"><path d=\"M118 790V520H123V790ZM1478 790V520H1483V790Z\"/></g>") + J.s(J.fcall(_f33, [scRand(303.0)]))) + "<path d=\"M0 780Q500 740 800 760T1600 750V900H0Z\" fill=\"#0d0605\"/>") + J.s(scBrazier(250.0, 800.0, 1.0, "#080403"))) + J.s(scBrazier(1350.0, 796.0, 1.0, "#080403"))))
+		o_4 = (J.s(o_4) + (((((((((((((("<path d=\"M755 700V612Q800 578 845 612V700Z\" fill=\"#050202\"/>" + J.s(scGlow(800.0, 655.0, 46.0, "#ff7a2c", 0.5))) + "<g stroke=\"#ff7a2c\" stroke-width=\"2\" fill=\"none\" class=\"sc-flk\" opacity=\".7\"><path d=\"M755 640L700 620L660 640M845 630L900 610L935 625M800 578L790 520L805 480M770 600L735 560\"/></g>") + "<g fill=\"#100806\">") + J.mc_join(J.mc_map([[330.0, 700.0, 40.0, 120.0], [440.0, 690.0, 34.0, 150.0], [1160.0, 690.0, 34.0, 150.0], [1270.0, 700.0, 40.0, 120.0], [560.0, 640.0, 26.0, 70.0], [1040.0, 640.0, 26.0, 70.0]], _f33), "")) + "</g>") + "<g stroke=\"#ff8a3c\" stroke-opacity=\".45\" stroke-width=\"1.5\" class=\"sc-flk\">") + J.mc_join(J.mc_map([[440.0, 600.0], [1160.0, 600.0], [330.0, 640.0], [1270.0, 640.0]], _f34), "")) + "</g>") + J.s(scPar(scMist("mB", 640.0, 150.0, "#6a3020", 0.15), 1.0))) + "<g fill=\"#0d0605\"><path d=\"M118 790V520H123V790ZM1478 790V520H1483V790Z\"/></g>") + J.s(J.fcall(_f35, [scRand(303.0)]))) + "<path d=\"M0 780Q500 740 800 760T1600 750V900H0Z\" fill=\"#0d0605\"/>") + J.s(scBrazier(250.0, 800.0, 1.0, "#080403"))) + J.s(scBrazier(1350.0, 796.0, 1.0, "#080403"))))
 		var i_13 = 0.0
-		var _first34 = true
+		var _first36 = true
 		while true:
-			if not _first34:
+			if not _first36:
 				i_13 = J.n(i_13) + 1.0
 				pass
-			_first34 = false
+			_first36 = false
 			if not (J.lt(i_13, 70.0)):
 				break
 			var x_17 = (J.n(J.fcall(r_4, [])) * 1600.0)
 			var y_15 = (770.0 + (J.n(J.fcall(r_4, [])) * 130.0))
 			o_4 = (J.s(o_4) + (((((((((("<path d=\"M" + J.mc_toFixed(x_17, 0.0)) + " ") + J.mc_toFixed(y_15, 0.0)) + "q") + J.mc_toFixed(((J.n(J.fcall(r_4, [])) * 6.0) - 3.0), 1.0)) + " -10 ") + J.mc_toFixed(((J.n(J.fcall(r_4, [])) * 10.0) - 5.0), 1.0)) + " -") + J.mc_toFixed((12.0 + (J.n(J.fcall(r_4, [])) * 14.0)), 0.0)) + "\" stroke=\"#1e100a\" stroke-width=\"1.6\" fill=\"none\"/>"))
 			pass
-		var _f35 = func(_p0 = null):
+		var _f37 = func(_p0 = null):
 			var x_18 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 			var y_16 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			return (((((((((((("<ellipse cx=\"" + J.s(x_18)) + "\" cy=\"") + J.s(y_16)) + "\" rx=\"11\" ry=\"9\"/><path d=\"M") + J.s(J.add(x_18, 10.0))) + " ") + J.s(J.add(y_16, 2.0))) + "l40 -6M") + J.s(J.add(x_18, 12.0))) + " ") + J.s(J.add(y_16, 6.0))) + "l34 4\" stroke=\"#2a1a12\" stroke-width=\"3\"/>")
-		var _f36 = func(_p0 = null):
+		var _f38 = func(_p0 = null):
 			var a_2 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 			var b_2 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			var c_2 = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
 			var d = (_p0[3] if _p0 is Array and _p0.size() > 3 else J.gi(_p0, 3.0))
 			return (((((((("<path d=\"M" + J.s(a_2)) + " ") + J.s(b_2)) + "L") + J.s(c_2)) + " ") + J.s(d)) + "\"/>")
-		var _f37 = func():
+		var _f39 = func():
 			return (((("<path d=\"M" + J.mc_toFixed((J.n(J.fcall(r_4, [])) * 1600.0), 0.0)) + " ") + J.mc_toFixed((J.n(J.fcall(r_4, [])) * 900.0), 0.0)) + "l-8 18\"/>")
-		o_4 = (J.s(o_4) + (((((((((("<g fill=\"#2a1a12\">" + J.mc_join(J.mc_map([[220.0, 840.0], [1380.0, 830.0], [620.0, 860.0], [1020.0, 870.0]], _f35), "")) + "</g>") + "<g stroke=\"#120a06\" stroke-width=\"4\">") + J.mc_join(J.mc_map([[300.0, 900.0, 330.0, 760.0], [1300.0, 900.0, 1270.0, 770.0], [1450.0, 900.0, 1480.0, 800.0]], _f36), "")) + "</g>") + J.s(scMotes(r_4, 46.0, "#ff9a48", 260.0, 880.0, "sc-ember"))) + "<g stroke=\"#b8a898\" stroke-opacity=\".09\" stroke-width=\"1.5\">") + J.mc_join(J.call_static("Array", "from", [{"length": 60.0}, _f37]), "")) + "</g>") + J.s(scFog(720.0, 0.14, "#8a5a40", 1100.0))))
+		o_4 = (J.s(o_4) + (((((((((("<g fill=\"#2a1a12\">" + J.mc_join(J.mc_map([[220.0, 840.0], [1380.0, 830.0], [620.0, 860.0], [1020.0, 870.0]], _f37), "")) + "</g>") + "<g stroke=\"#120a06\" stroke-width=\"4\">") + J.mc_join(J.mc_map([[300.0, 900.0, 330.0, 760.0], [1300.0, 900.0, 1270.0, 770.0], [1450.0, 900.0, 1480.0, 800.0]], _f38), "")) + "</g>") + J.s(scMotes(r_4, 46.0, "#ff9a48", 260.0, 880.0, "sc-ember"))) + "<g stroke=\"#b8a898\" stroke-opacity=\".09\" stroke-width=\"1.5\">") + J.mc_join(J.call_static("Array", "from", [{"length": 60.0}, _f39]), "")) + "</g>") + J.s(scFog(720.0, 0.14, "#8a5a40", 1100.0))))
 		return o_4
-	var _f38 = func():
+	var _f40 = func():
 		var r_5 = scRand(8.0)
 		var o_5 = [null]
 		o_5[0] = (("<defs>" + J.s(scSky("skH", "#090807", "#181412", "#211b17"))) + "<linearGradient id=\"shaft\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f0d098\" stop-opacity=\".26\"/><stop offset=\"1\" stop-color=\"#f0d098\" stop-opacity=\"0\"/></linearGradient></defs><rect width=\"1600\" height=\"900\" fill=\"url(#skH)\"/>")
 		var glass = ["#8a3020", "#9a7a30", "#3f6230", "#7a4220", "#9a8a52"]
 		o_5[0] = (J.s(o_5[0]) + "<circle cx=\"800\" cy=\"210\" r=\"112\" fill=\"#0c0a09\"/>")
 		var i_14 = 0.0
-		var _first39 = true
+		var _first41 = true
 		while true:
-			if not _first39:
+			if not _first41:
 				i_14 = J.n(i_14) + 1.0
 				pass
-			_first39 = false
+			_first41 = false
 			if not (J.lt(i_14, 12.0)):
 				break
 			var a_3 = J.div((J.n(i_14) * PI), 6.0)
@@ -325,12 +341,12 @@ static func _top():
 			o_5[0] = (J.s(o_5[0]) + (((((((((("<path d=\"M800 210L" + J.mc_toFixed((800.0 + (100.0 * J.m_cos(a_3))), 1.0)) + " ") + J.mc_toFixed((210.0 + (100.0 * J.m_sin(a_3))), 1.0)) + "A100 100 0 0 1 ") + J.mc_toFixed((800.0 + (100.0 * J.m_cos(a2))), 1.0)) + " ") + J.mc_toFixed((210.0 + (100.0 * J.m_sin(a2))), 1.0)) + "Z\" fill=\"") + J.s(J.gi(glass, J.mod(i_14, 5.0)))) + "\" opacity=\".3\" stroke=\"#0c0a09\" stroke-width=\"7\"/>"))
 			pass
 		var i_15 = 0.0
-		var _first40 = true
+		var _first42 = true
 		while true:
-			if not _first40:
+			if not _first42:
 				i_15 = J.n(i_15) + 1.0
 				pass
-			_first40 = false
+			_first42 = false
 			if not (J.lt(i_15, 12.0)):
 				break
 			var a_4 = J.div((J.n(J.add(i_15, 0.5)) * PI), 6.0)
@@ -338,27 +354,27 @@ static func _top():
 			pass
 		o_5[0] = J.add(o_5[0], J.add(scGlow(800.0, 210.0, 90.0, "#c8a060", 0.12), scPar(scArcade(700.0, 280.0, 120.0, "#0a0908", 0.55, 10.0))))
 		o_5[0] = (J.s(o_5[0]) + "<circle cx=\"800\" cy=\"210\" r=\"30\" fill=\"#9a7a30\" opacity=\".35\" stroke=\"#0c0a09\" stroke-width=\"6\"/><circle cx=\"800\" cy=\"210\" r=\"100\" fill=\"none\" stroke=\"#0c0a09\" stroke-width=\"8\"/>")
-		var _f41 = func(_p0 = null, i_16 = null):
+		var _f43 = func(_p0 = null, i_16 = null):
 			var x_19 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 			var w_6 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			var h_4 = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
 			o_5[0] = (J.s(o_5[0]) + (J.s(scGothic(x_19, 700.0, J.add(w_6, 24.0), J.add(h_4, 24.0), "#0c0a09")) + J.mc_replace(scGothic(x_19, 690.0, w_6, h_4, J.gi(glass, J.mod(J.add(i_16, 1.0), 5.0))), "fill=", "opacity=\".46\" fill=")))
 			o_5[0] = (J.s(o_5[0]) + ((((((((((((((((((((((((((((((("<path d=\"M" + J.s(x_19)) + " ") + J.s((690.0 - J.n(h_4)))) + "V690M") + J.s((J.n(x_19) - J.div(J.n(w_6), 2.0)))) + " ") + J.s((690.0 - (J.n(h_4) * 0.45)))) + "H") + J.s(J.add(x_19, J.div(J.n(w_6), 2.0)))) + "M") + J.s((J.n(x_19) - J.div(J.n(w_6), 2.0)))) + " ") + J.s((690.0 - (J.n(h_4) * 0.2)))) + "H") + J.s(J.add(x_19, J.div(J.n(w_6), 2.0)))) + "\" stroke=\"#0c0a09\" stroke-width=\"") + J.s((J.n(w_6) * 0.06))) + "\"/>") + "<path d=\"M") + J.s((J.n(x_19) - (J.n(w_6) * 0.3)))) + " ") + J.s((690.0 - (J.n(h_4) * 0.7)))) + "l") + J.s((J.n(w_6) * 0.25))) + " ") + J.s((J.n(h_4) * 0.08))) + "l") + J.s(((-J.n(w_6)) * 0.12))) + " ") + J.s((J.n(h_4) * 0.1))) + "Z\" fill=\"#0c0a09\"/>"))
-		J.mc_forEach([[480.0, 120.0, 560.0], [1120.0, 120.0, 560.0], [260.0, 90.0, 420.0], [1340.0, 90.0, 420.0]], _f41)
-		var _f42 = func(q_3 = null):
-			var _f43 = func(x_20 = null):
+		J.mc_forEach([[480.0, 120.0, 560.0], [1120.0, 120.0, 560.0], [260.0, 90.0, 420.0], [1340.0, 90.0, 420.0]], _f43)
+		var _f44 = func(q_3 = null):
+			var _f45 = func(x_20 = null):
 				return ((((((((((J.s(scChain(x_20, 0.0, 320.0, "#0a0908", 2.6)) + "<path d=\"M") + J.s((J.n(x_20) - 12.0))) + " 330H") + J.s(J.add(x_20, 12.0))) + "L") + J.s(J.add(x_20, 8.0))) + " 350H") + J.s((J.n(x_20) - 8.0))) + "Z\" fill=\"#0a0908\"/>") + J.s(scGlow(x_20, 346.0, 26.0, "#e8a050", 0.14)))
-			return scSway((J.s(J.add(scBanner(q_3, 370.0, 50.0, 40.0, 230.0, "#2a1410", "#9a7a30"), scBanner(q_3, 1230.0, 50.0, 40.0, 230.0, "#2a1410", "#9a7a30"))) + J.mc_join(J.mc_map([150.0, 1450.0], _f43), "")))
-		var _f44 = func(x_21 = null):
+			return scSway((J.s(J.add(scBanner(q_3, 370.0, 50.0, 40.0, 230.0, "#2a1410", "#9a7a30"), scBanner(q_3, 1230.0, 50.0, 40.0, 230.0, "#2a1410", "#9a7a30"))) + J.mc_join(J.mc_map([150.0, 1450.0], _f45), "")))
+		var _f46 = func(x_21 = null):
 			return scFlame(x_21, 120.0, 0.6)
-		o_5[0] = (J.s(o_5[0]) + ((((((((((((("<path d=\"M720 300L880 300L1160 900H440Z\" fill=\"url(#shaft)\" class=\"sc-flk\"/><path d=\"M440 560L520 560L700 900H300Z\" fill=\"url(#shaft)\" opacity=\".7\"/><path d=\"M1080 560L1160 560L1300 900H900Z\" fill=\"url(#shaft)\" opacity=\".7\"/>" + J.s(scMotes(r_5, 30.0, "#f0d8a8", 320.0, 860.0))) + J.s(scPillars(4.0, 760.0, "#0b0a09", 100.0))) + J.s(scTorch(222.0, 470.0, 0.9))) + J.s(scTorch(1378.0, 470.0, 0.9))) + J.s(J.fcall(_f42, [scRand(108.0)]))) + J.s(scPar(scMist("mH", 650.0, 170.0, "#c8b890", 0.09), 1.0))) + "<path d=\"M800 0V120\" stroke=\"#0a0908\" stroke-width=\"2\"/><path d=\"M740 120H860L840 136H760Z\" fill=\"#0a0908\"/>") + J.mc_join(J.mc_map([750.0, 780.0, 820.0, 850.0], _f44), "")) + "<path d=\"M740 660H860V700H740Z\" fill=\"#0d0b0a\"/>") + J.s(scFlame(760.0, 660.0, 0.55))) + J.s(scFlame(840.0, 660.0, 0.55))) + "<path d=\"M0 760H1600V900H0Z\" fill=\"#0c0a09\"/>") + J.s(scTiles(700.0, 900.0, "#18140f", 7.0))))
+		o_5[0] = (J.s(o_5[0]) + ((((((((((((("<path d=\"M720 300L880 300L1160 900H440Z\" fill=\"url(#shaft)\" class=\"sc-flk\"/><path d=\"M440 560L520 560L700 900H300Z\" fill=\"url(#shaft)\" opacity=\".7\"/><path d=\"M1080 560L1160 560L1300 900H900Z\" fill=\"url(#shaft)\" opacity=\".7\"/>" + J.s(scMotes(r_5, 30.0, "#f0d8a8", 320.0, 860.0))) + J.s(scPillars(4.0, 760.0, "#0b0a09", 100.0))) + J.s(scTorch(222.0, 470.0, 0.9))) + J.s(scTorch(1378.0, 470.0, 0.9))) + J.s(J.fcall(_f44, [scRand(108.0)]))) + J.s(scPar(scMist("mH", 650.0, 170.0, "#c8b890", 0.09), 1.0))) + "<path d=\"M800 0V120\" stroke=\"#0a0908\" stroke-width=\"2\"/><path d=\"M740 120H860L840 136H760Z\" fill=\"#0a0908\"/>") + J.mc_join(J.mc_map([750.0, 780.0, 820.0, 850.0], _f46), "")) + "<path d=\"M740 660H860V700H740Z\" fill=\"#0d0b0a\"/>") + J.s(scFlame(760.0, 660.0, 0.55))) + J.s(scFlame(840.0, 660.0, 0.55))) + "<path d=\"M0 760H1600V900H0Z\" fill=\"#0c0a09\"/>") + J.s(scTiles(700.0, 900.0, "#18140f", 7.0))))
 		var i_17 = 0.0
-		var _first45 = true
+		var _first47 = true
 		while true:
-			if not _first45:
+			if not _first47:
 				i_17 = J.n(i_17) + 1.0
 				pass
-			_first45 = false
+			_first47 = false
 			if not (J.lt(i_17, 5.0)):
 				break
 			var y_17 = (790.0 + (J.n(i_17) * 24.0))
@@ -366,104 +382,104 @@ static func _top():
 			o_5[0] = (J.s(o_5[0]) + (((((((((((("<rect x=\"" + J.s(((560.0 - J.div(J.n(w_7), 2.0)) - 40.0))) + "\" y=\"") + J.s(y_17)) + "\" width=\"") + J.s(w_7)) + "\" height=\"12\" fill=\"#070606\"/><rect x=\"") + J.s(((1040.0 - J.div(J.n(w_7), 2.0)) + 40.0))) + "\" y=\"") + J.s(y_17)) + "\" width=\"") + J.s(w_7)) + "\" height=\"12\" fill=\"#070606\"/>"))
 			pass
 		return J.add(o_5[0], scFog(760.0, 0.12, "#c8b890", 1100.0))
-	var _f46 = func():
+	var _f48 = func():
 		var r_6 = scRand(11.0)
 		var o_6 = [null]
 		o_6[0] = ((((((("<defs>" + J.s(scSky("skO", "#0b0c07", "#232812", "#353a18"))) + "</defs><rect width=\"1600\" height=\"900\" fill=\"url(#skO)\"/>") + J.s(scStars(r_6, 40.0, 300.0))) + J.s(scGlow(920.0, 470.0, 240.0, "#c8c070", 0.2))) + "<circle cx=\"920\" cy=\"470\" r=\"92\" fill=\"#b8b070\" opacity=\".32\"/>") + J.s(scPar(J.add(J.add(scRidge(scRand(111.0), 600.0, 95.0, 100.0, "#1c200e", 0.85), scRuin(1380.0, 600.0, 100.0, 140.0, "#181b0c", 1.0)), scRuin(190.0, 604.0, 80.0, 110.0, "#181b0c"))))) + "<path d=\"M0 620Q400 590 800 610T1600 600V900H0Z\" fill=\"#171a0b\"/>")
-		var _f47 = func(_p0 = null):
+		var _f49 = func(_p0 = null):
 			var k_3 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 			var y_18 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			var c_3 = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
 			var i_18 = 0.0
-			var _first48 = true
+			var _first50 = true
 			while true:
-				if not _first48:
+				if not _first50:
 					i_18 = J.n(i_18) + 1.0
 					pass
-				_first48 = false
+				_first50 = false
 				if not (J.lt(i_18, 7.0)):
 					break
 				var x_22 = (((80.0 + (J.n(i_18) * 240.0)) + J.mod((J.n(k_3) * 170.0), 240.0)) + (J.n(J.fcall(r_6, [])) * 40.0))
 				o_6[0] = J.add(o_6[0], scTree(r_6, x_22, y_18, (160.0 + (260.0 * J.n(k_3))), c_3, true))
 				pass
 			o_6[0] = J.add(o_6[0], scFog((J.n(y_18) - 20.0), (0.08 + (J.n(k_3) * 0.05)), "#a8a878", 1200.0, (1.0 if J.gt(k_3, 0.5) else 0.0)))
-		J.mc_forEach([[0.35, 640.0, "#1d2110"], [0.55, 690.0, "#14170a"], [0.8, 760.0, "#0d0e07"]], _f47)
-		var _f49 = func(_p0 = null):
+		J.mc_forEach([[0.35, 640.0, "#1d2110"], [0.55, 690.0, "#14170a"], [0.8, 760.0, "#0d0e07"]], _f49)
+		var _f51 = func(_p0 = null):
 			var x_23 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 			var a_5 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			var b_3 = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
 			return (((((("<path d=\"M" + J.s(x_23)) + " ") + J.s(a_5)) + "V") + J.s(b_3)) + "\"/>")
-		var _f50 = func(_p0 = null):
+		var _f52 = func(_p0 = null):
 			var x_24 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 			var y_19 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			return (((((((((((((((((((((((((((((((((("<path d=\"M" + J.s((J.n(x_24) - 16.0))) + " ") + J.s(y_19)) + "H") + J.s(J.add(x_24, 16.0))) + "V") + J.s(J.add(y_19, 46.0))) + "Q") + J.s(x_24)) + " ") + J.s(J.add(y_19, 56.0))) + " ") + J.s((J.n(x_24) - 16.0))) + " ") + J.s(J.add(y_19, 46.0))) + "Z\" fill=\"none\" stroke=\"#0a0a06\" stroke-width=\"3\"/><path d=\"M") + J.s((J.n(x_24) - 8.0))) + " ") + J.s(y_19)) + "V") + J.s(J.add(y_19, 50.0))) + "M") + J.s(x_24)) + " ") + J.s(y_19)) + "V") + J.s(J.add(y_19, 53.0))) + "M") + J.s(J.add(x_24, 8.0))) + " ") + J.s(y_19)) + "V") + J.s(J.add(y_19, 50.0))) + "\" stroke=\"#0a0a06\" stroke-width=\"2\"/>")
-		o_6[0] = (J.s(o_6[0]) + (J.s(J.add(J.add(J.add(J.add(scPar(scMist("mO", 560.0, 170.0, "#a8a878", 0.09), 1.0), scSway(((("<g stroke=\"#0a0a06\" stroke-width=\"2\">" + J.mc_join(J.mc_map([[300.0, 390.0, 450.0], [1290.0, 400.0, 470.0]], _f49), "")) + "</g>") + J.mc_join(J.mc_map([[300.0, 450.0], [1290.0, 470.0]], _f50), "")))), scCrow(640.0, 420.0, 1.1, "#0a0a06")), scCrow(700.0, 400.0, 0.9, "#0a0a06")), scCrow(1100.0, 380.0, 1.0, "#0a0a06"))) + "<path d=\"M0 820H1600V900H0Z\" fill=\"#080905\"/><g fill=\"#0b0b0b\">"))
+		o_6[0] = (J.s(o_6[0]) + (J.s(J.add(J.add(J.add(J.add(scPar(scMist("mO", 560.0, 170.0, "#a8a878", 0.09), 1.0), scSway(((("<g stroke=\"#0a0a06\" stroke-width=\"2\">" + J.mc_join(J.mc_map([[300.0, 390.0, 450.0], [1290.0, 400.0, 470.0]], _f51), "")) + "</g>") + J.mc_join(J.mc_map([[300.0, 450.0], [1290.0, 470.0]], _f52), "")))), scCrow(640.0, 420.0, 1.1, "#0a0a06")), scCrow(700.0, 400.0, 0.9, "#0a0a06")), scCrow(1100.0, 380.0, 1.0, "#0a0a06"))) + "<path d=\"M0 820H1600V900H0Z\" fill=\"#080905\"/><g fill=\"#0b0b0b\">"))
 		var x_25 = 10.0
-		var _first51 = true
+		var _first53 = true
 		while true:
-			if not _first51:
+			if not _first53:
 				x_25 = J.add(x_25, 34.0)
 				pass
-			_first51 = false
+			_first53 = false
 			if not (J.lt(x_25, 1600.0)):
 				break
 			o_6[0] = (J.s(o_6[0]) + (((((("<path d=\"M" + J.s(x_25)) + " 900V770L") + J.s(J.add(x_25, 4.0))) + " 756L") + J.s(J.add(x_25, 8.0))) + " 770V900Z\"/>"))
 			pass
 		o_6[0] = (J.s(o_6[0]) + "</g><path d=\"M0 790H1600M0 850H1600\" stroke=\"#0b0b0b\" stroke-width=\"6\"/>")
-		var _f52 = func():
+		var _f54 = func():
 			var x_26 = (J.n(J.fcall(r_6, [])) * 1600.0)
 			var y_20 = (860.0 + (J.n(J.fcall(r_6, [])) * 36.0))
 			return (((((((("<circle cx=\"" + J.mc_toFixed(x_26, 0.0)) + "\" cy=\"") + J.mc_toFixed(y_20, 0.0)) + "\" r=\"3\" fill=\"#6a1a10\"/><circle cx=\"") + J.mc_toFixed((J.n(x_26) - 1.0), 0.0)) + "\" cy=\"") + J.mc_toFixed((J.n(y_20) - 1.0), 0.0)) + "\" r=\"1\" fill=\"#e8a080\" opacity=\".5\"/>")
-		o_6[0] = (J.s(o_6[0]) + (("<g>" + J.mc_join(J.call_static("Array", "from", [{"length": 14.0}, _f52]), "")) + "</g>"))
+		o_6[0] = (J.s(o_6[0]) + (("<g>" + J.mc_join(J.call_static("Array", "from", [{"length": 14.0}, _f54]), "")) + "</g>"))
 		return J.add(J.add(o_6[0], scFog(830.0, 0.12, "#8a8a60", 1200.0, 1.0)), scMotes(r_6, 18.0, "#d0d0a0", 300.0, 800.0))
-	var _f53 = func():
+	var _f55 = func():
 		var r_7 = scRand(5.0)
-		var _f54 = func(x_27 = null, i_19 = null):
+		var _f56 = func(x_27 = null, i_19 = null):
 			return (((((((((((((((((((((((((((((("<path d=\"M" + J.s((J.n(x_27) - 30.0))) + " 200H") + J.s(J.add(x_27, 30.0))) + "V") + J.s((470.0 + (J.n(i_19) * 20.0)))) + "L") + J.s(J.add(x_27, 10.0))) + " ") + J.s((450.0 + (J.n(i_19) * 20.0)))) + "L") + J.s(x_27)) + " ") + J.s((480.0 + (J.n(i_19) * 20.0)))) + "L") + J.s((J.n(x_27) - 14.0))) + " ") + J.s((455.0 + (J.n(i_19) * 20.0)))) + "L") + J.s((J.n(x_27) - 30.0))) + " ") + J.s((475.0 + (J.n(i_19) * 20.0)))) + "Z\" fill=\"#3a1812\" opacity=\".8\"/><path d=\"M") + J.s((J.n(x_27) - 12.0))) + " 240L") + J.s(x_27)) + " 220L") + J.s(J.add(x_27, 12.0))) + " 240L") + J.s(x_27)) + " 290Z\" fill=\"#8a6a2a\" opacity=\".35\"/>")
-		var _f55 = func(_p0 = null):
+		var _f57 = func(_p0 = null):
 			var x_28 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 			var y_21 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			return (((((((((((((((((((((((((((("<path d=\"M" + J.s((J.n(x_28) - 18.0))) + " ") + J.s(y_21)) + "L") + J.s((J.n(x_28) - 10.0))) + " ") + J.s((J.n(y_21) - 60.0))) + "H") + J.s(J.add(x_28, 10.0))) + "L") + J.s(J.add(x_28, 18.0))) + " ") + J.s(y_21)) + "Z\" fill=\"#0a0908\"/><path d=\"M") + J.s((J.n(x_28) - 22.0))) + " ") + J.s((J.n(y_21) - 60.0))) + "H") + J.s(J.add(x_28, 22.0))) + "L") + J.s(J.add(x_28, 16.0))) + " ") + J.s((J.n(y_21) - 74.0))) + "H") + J.s((J.n(x_28) - 16.0))) + "Z\" fill=\"#0a0908\"/>") + J.s(scFlame(x_28, (J.n(y_21) - 74.0), 1.6))) + J.s(scGlow(x_28, (J.n(y_21) - 90.0), 70.0, "#ff9a40", 0.18)))
-		var _f56 = func(_u_1 = null, i_20 = null):
+		var _f58 = func(_u_1 = null, i_20 = null):
 			var side = (1.0 if J.t(J.mod(i_20, 2.0)) else (-1.0))
 			var x_29 = (800.0 + (J.n(side) * (140.0 + (J.n(J.fcall(r_7, [])) * 170.0))))
 			var y_22 = (715.0 + (J.n(J.fcall(r_7, [])) * 30.0))
 			return (((((("<circle cx=\"" + J.mc_toFixed(x_29, 0.0)) + "\" cy=\"") + J.mc_toFixed(y_22, 0.0)) + "\" r=\"") + J.mc_toFixed((5.0 + (J.n(J.fcall(r_7, [])) * 3.0)), 1.0)) + "\"/>")
-		var _f57 = func(_u_2 = null, i_21 = null):
+		var _f59 = func(_u_2 = null, i_21 = null):
 			var side_1 = (1.0 if J.t(J.mod(i_21, 2.0)) else (-1.0))
 			var x_30 = (800.0 + (J.n(side_1) * (140.0 + (J.n(J.fcall(r_7, [])) * 170.0))))
 			var y_23 = (717.0 + (J.n(J.fcall(r_7, [])) * 30.0))
 			return (((((((("<circle cx=\"" + J.mc_toFixed((J.n(x_30) - 2.0), 0.0)) + "\" cy=\"") + J.mc_toFixed(y_23, 0.0)) + "\" r=\"1.4\"/><circle cx=\"") + J.mc_toFixed(J.add(x_30, 2.0), 0.0)) + "\" cy=\"") + J.mc_toFixed(y_23, 0.0)) + "\" r=\"1.4\"/>")
-		var o_7 = (((((((((((((((((((((("<defs>" + J.s(scSky("skA", "#0a0908", "#1e1a16", "#2c2520"))) + "<linearGradient id=\"shaftA\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#e8dec6\" stop-opacity=\".2\"/><stop offset=\"1\" stop-color=\"#e8dec6\" stop-opacity=\"0\"/></linearGradient></defs><rect width=\"1600\" height=\"900\" fill=\"url(#skA)\"/>") + J.s(scGlow(800.0, 430.0, 280.0, "#d8c8a0", 0.14))) + J.s(scPar(scArcade(720.0, 300.0, 140.0, "#0c0b0a", 0.5, 12.0)))) + J.s(scPillars(5.0, 720.0, "#0c0b0a", 120.0))) + J.s(scSway(((((J.mc_join(J.mc_map([340.0, 1260.0, 520.0, 1080.0], _f54), "") + J.s(scChain(190.0, 0.0, 330.0, "#0a0908", 3.0))) + J.s(scChain(250.0, 0.0, 240.0, "#0a0908", 2.4))) + J.s(scChain(1410.0, 0.0, 320.0, "#0a0908", 3.0))) + J.s(scChain(1350.0, 0.0, 230.0, "#0a0908", 2.4)))))) + J.s(scPar(scMist("mA", 630.0, 150.0, "#b8b0a0", 0.09), 1.0))) + "<path d=\"M720 0L880 0L960 720H640Z\" fill=\"url(#shaftA)\" class=\"sc-flk\"/>") + "<path d=\"M520 720H1080L1040 690H560ZM580 690H1020L985 662H615ZM635 662H965L935 636H665Z\" fill=\"#14120f\"/><path d=\"M560 690H1040M615 662H985M665 636H935\" stroke=\"#4a4238\" stroke-opacity=\".4\" stroke-width=\"2\"/>") + "<path d=\"M754 636V430L763 392L772 418L786 358L800 300L814 358L828 418L837 392L846 430V636Z\" fill=\"#080706\"/><path d=\"M722 572H878V594H722ZM724 594V528H744V594ZM856 594V528H876V594ZM730 594H870V636H730Z\" fill=\"#080706\"/><path d=\"M800 300L814 358L828 418L837 392L846 430V560\" stroke=\"#e8dec6\" stroke-opacity=\".12\" stroke-width=\"3\" fill=\"none\"/>") + J.mc_join(J.mc_map([[520.0, 700.0], [1080.0, 700.0]], _f55), "")) + "<path d=\"M0 720H1600V900H0Z\" fill=\"#0e0d0b\"/>") + J.s(scTiles(720.0, 900.0, "#1e1b17", 6.0))) + "<g fill=\"#bfb49c\" opacity=\".55\">") + J.mc_join(J.call_static("Array", "from", [{"length": 26.0}, _f56]), "")) + "</g>") + "<g fill=\"#1a1714\">") + J.mc_join(J.call_static("Array", "from", [{"length": 26.0}, _f57]), "")) + "</g>") + J.s(scRuin(120.0, 900.0, 200.0, 260.0, "#0b0a09"))) + J.s(scRuin(1480.0, 900.0, 190.0, 240.0, "#0b0a09", 1.0))) + J.s(scMotes(r_7, 80.0, "#cfc4b0", 0.0, 900.0, "sc-ash")))
+		var o_7 = (((((((((((((((((((((("<defs>" + J.s(scSky("skA", "#0a0908", "#1e1a16", "#2c2520"))) + "<linearGradient id=\"shaftA\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#e8dec6\" stop-opacity=\".2\"/><stop offset=\"1\" stop-color=\"#e8dec6\" stop-opacity=\"0\"/></linearGradient></defs><rect width=\"1600\" height=\"900\" fill=\"url(#skA)\"/>") + J.s(scGlow(800.0, 430.0, 280.0, "#d8c8a0", 0.14))) + J.s(scPar(scArcade(720.0, 300.0, 140.0, "#0c0b0a", 0.5, 12.0)))) + J.s(scPillars(5.0, 720.0, "#0c0b0a", 120.0))) + J.s(scSway(((((J.mc_join(J.mc_map([340.0, 1260.0, 520.0, 1080.0], _f56), "") + J.s(scChain(190.0, 0.0, 330.0, "#0a0908", 3.0))) + J.s(scChain(250.0, 0.0, 240.0, "#0a0908", 2.4))) + J.s(scChain(1410.0, 0.0, 320.0, "#0a0908", 3.0))) + J.s(scChain(1350.0, 0.0, 230.0, "#0a0908", 2.4)))))) + J.s(scPar(scMist("mA", 630.0, 150.0, "#b8b0a0", 0.09), 1.0))) + "<path d=\"M720 0L880 0L960 720H640Z\" fill=\"url(#shaftA)\" class=\"sc-flk\"/>") + "<path d=\"M520 720H1080L1040 690H560ZM580 690H1020L985 662H615ZM635 662H965L935 636H665Z\" fill=\"#14120f\"/><path d=\"M560 690H1040M615 662H985M665 636H935\" stroke=\"#4a4238\" stroke-opacity=\".4\" stroke-width=\"2\"/>") + "<path d=\"M754 636V430L763 392L772 418L786 358L800 300L814 358L828 418L837 392L846 430V636Z\" fill=\"#080706\"/><path d=\"M722 572H878V594H722ZM724 594V528H744V594ZM856 594V528H876V594ZM730 594H870V636H730Z\" fill=\"#080706\"/><path d=\"M800 300L814 358L828 418L837 392L846 430V560\" stroke=\"#e8dec6\" stroke-opacity=\".12\" stroke-width=\"3\" fill=\"none\"/>") + J.mc_join(J.mc_map([[520.0, 700.0], [1080.0, 700.0]], _f57), "")) + "<path d=\"M0 720H1600V900H0Z\" fill=\"#0e0d0b\"/>") + J.s(scTiles(720.0, 900.0, "#1e1b17", 6.0))) + "<g fill=\"#bfb49c\" opacity=\".55\">") + J.mc_join(J.call_static("Array", "from", [{"length": 26.0}, _f58]), "")) + "</g>") + "<g fill=\"#1a1714\">") + J.mc_join(J.call_static("Array", "from", [{"length": 26.0}, _f59]), "")) + "</g>") + J.s(scRuin(120.0, 900.0, 200.0, 260.0, "#0b0a09"))) + J.s(scRuin(1480.0, 900.0, 190.0, 240.0, "#0b0a09", 1.0))) + J.s(scMotes(r_7, 80.0, "#cfc4b0", 0.0, 900.0, "sc-ash")))
 		return J.add(o_7, scFog(720.0, 0.13, "#b8b0a0", 1100.0))
-	var _f58 = func():
+	var _f60 = func():
 		var r_8 = scRand(6.0)
-		var _f59 = func(_p0 = null):
+		var _f61 = func(_p0 = null):
 			var x_31 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 			var y_24 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			return ((((((((((((((((((((((((((((((((((((((((((((((((((((("<path d=\"M" + J.s((J.n(x_31) - 70.0))) + " ") + J.s(y_24)) + "H") + J.s(J.add(x_31, 70.0))) + "L") + J.s(J.add(x_31, 60.0))) + " ") + J.s(J.add(y_24, 16.0))) + "H") + J.s((J.n(x_31) - 60.0))) + "ZM") + J.s((J.n(x_31) - 54.0))) + " ") + J.s(J.add(y_24, 16.0))) + "V") + J.s(J.add(y_24, 70.0))) + "H") + J.s((J.n(x_31) - 46.0))) + "V") + J.s(J.add(y_24, 16.0))) + "ZM") + J.s(J.add(x_31, 46.0))) + " ") + J.s(J.add(y_24, 16.0))) + "V") + J.s(J.add(y_24, 70.0))) + "H") + J.s(J.add(x_31, 54.0))) + "V") + J.s(J.add(y_24, 16.0))) + "Z\"/><path d=\"M") + J.s((J.n(x_31) - 30.0))) + " ") + J.s((J.n(y_24) - 30.0))) + "C") + J.s((J.n(x_31) - 30.0))) + " ") + J.s((J.n(y_24) - 60.0))) + " ") + J.s(J.add(x_31, 30.0))) + " ") + J.s((J.n(y_24) - 60.0))) + " ") + J.s(J.add(x_31, 30.0))) + " ") + J.s((J.n(y_24) - 30.0))) + "V") + J.s(y_24)) + "H") + J.s((J.n(x_31) - 30.0))) + "Z\"/>") + J.s(scFlame(J.add(x_31, 50.0), (J.n(y_24) - 6.0), 1.0)))
-		var _f60 = func(_u_3 = null, i_22 = null):
+		var _f62 = func(_u_3 = null, i_22 = null):
 			return (((((("<path class=\"sc-fog" + (" d2" if J.t(J.mod(i_22, 2.0)) else "")) + "\" d=\"M") + J.mc_toFixed((J.n(J.fcall(r_8, [])) * 1400.0), 0.0)) + " ") + J.s((720.0 + (J.n(i_22) * 14.0)))) + "q60 -8 120 0t120 0\"/>")
-		var o_8 = (((((((((((((((("<defs>" + J.s(scSky("skV", "#06080a", "#10161a", "#1a1e1c"))) + "</defs><rect width=\"1600\" height=\"900\" fill=\"url(#skV)\"/>") + J.s(scGlow(800.0, 380.0, 300.0, "#e8c060", 0.1))) + J.s(scPar(scArcade(720.0, 300.0, 140.0, "#070a0b", 0.5, 12.0)))) + J.s(scPillars(5.0, 720.0, "#080b0c", 120.0))) + J.s(scSway(J.add(J.add(J.add(scChain(300.0, 0.0, 380.0, "#0a0d0e", 3.0), scChain(1300.0, 0.0, 360.0, "#0a0d0e", 3.0)), scChain(560.0, 0.0, 220.0, "#0a0d0e", 2.4)), scChain(1040.0, 0.0, 240.0, "#0a0d0e", 2.4))))) + "<g fill=\"#0a0c0c\">") + J.mc_join(J.mc_map([[360.0, 640.0], [560.0, 660.0], [1040.0, 660.0], [1240.0, 640.0]], _f59), "")) + "</g>") + "<path d=\"M700 720L740 560H860L900 720Z\" fill=\"#08090a\"/><path d=\"M720 560H880L860 540H740Z\" fill=\"#e8c060\" opacity=\".22\"/><path d=\"M748 548H852\" stroke=\"#e8c060\" stroke-opacity=\".5\" stroke-width=\"2\"/>") + "<path d=\"M0 700H1600V900H0Z\" fill=\"#081012\"/>") + "<g stroke=\"#8ab8c0\" stroke-opacity=\".12\" stroke-width=\"3\" fill=\"none\">") + J.mc_join(J.call_static("Array", "from", [{"length": 12.0}, _f60]), "")) + "</g>") + J.s(scPar(scMist("mV", 640.0, 170.0, "#8ab8c0", 0.08), 1.0))) + J.s(scMotes(r_8, 50.0, "#e8c060", 0.0, 900.0, "sc-mote")))
+		var o_8 = (((((((((((((((("<defs>" + J.s(scSky("skV", "#06080a", "#10161a", "#1a1e1c"))) + "</defs><rect width=\"1600\" height=\"900\" fill=\"url(#skV)\"/>") + J.s(scGlow(800.0, 380.0, 300.0, "#e8c060", 0.1))) + J.s(scPar(scArcade(720.0, 300.0, 140.0, "#070a0b", 0.5, 12.0)))) + J.s(scPillars(5.0, 720.0, "#080b0c", 120.0))) + J.s(scSway(J.add(J.add(J.add(scChain(300.0, 0.0, 380.0, "#0a0d0e", 3.0), scChain(1300.0, 0.0, 360.0, "#0a0d0e", 3.0)), scChain(560.0, 0.0, 220.0, "#0a0d0e", 2.4)), scChain(1040.0, 0.0, 240.0, "#0a0d0e", 2.4))))) + "<g fill=\"#0a0c0c\">") + J.mc_join(J.mc_map([[360.0, 640.0], [560.0, 660.0], [1040.0, 660.0], [1240.0, 640.0]], _f61), "")) + "</g>") + "<path d=\"M700 720L740 560H860L900 720Z\" fill=\"#08090a\"/><path d=\"M720 560H880L860 540H740Z\" fill=\"#e8c060\" opacity=\".22\"/><path d=\"M748 548H852\" stroke=\"#e8c060\" stroke-opacity=\".5\" stroke-width=\"2\"/>") + "<path d=\"M0 700H1600V900H0Z\" fill=\"#081012\"/>") + "<g stroke=\"#8ab8c0\" stroke-opacity=\".12\" stroke-width=\"3\" fill=\"none\">") + J.mc_join(J.call_static("Array", "from", [{"length": 12.0}, _f62]), "")) + "</g>") + J.s(scPar(scMist("mV", 640.0, 170.0, "#8ab8c0", 0.08), 1.0))) + J.s(scMotes(r_8, 50.0, "#e8c060", 0.0, 900.0, "sc-mote")))
 		return J.add(o_8, scFog(720.0, 0.14, "#8ab8c0", 1100.0))
-	var _f61 = func():
+	var _f63 = func():
 		var r_9 = scRand(13.0)
-		var _f62 = func(_p0 = null):
+		var _f64 = func(_p0 = null):
 			var x_32 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 			var y_25 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			var w_8 = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
 			var c_4 = (_p0[3] if _p0 is Array and _p0.size() > 3 else J.gi(_p0, 3.0))
 			return (((((((((("<ellipse class=\"sc-fog\" cx=\"" + J.s(x_32)) + "\" cy=\"") + J.s(y_25)) + "\" rx=\"") + J.s(w_8)) + "\" ry=\"") + J.s((J.n(w_8) * 0.45))) + "\" fill=\"") + J.s(c_4)) + "\" opacity=\".45\" filter=\"url(#scB)\"/>")
-		var o_9 = (("<defs><radialGradient id=\"rf\" cx=\"50%\" cy=\"45%\" r=\"70%\"><stop offset=\"0\" stop-color=\"#3a120c\"/><stop offset=\".5\" stop-color=\"#120706\"/><stop offset=\"1\" stop-color=\"#040202\"/></radialGradient></defs><rect width=\"1600\" height=\"900\" fill=\"url(#rf)\"/>" + J.s(scStars(r_9, 110.0, 900.0))) + J.mc_join(J.mc_map([[420.0, 300.0, 260.0, "#4a140e"], [1180.0, 560.0, 300.0, "#3a100a"], [800.0, 140.0, 220.0, "#5a1a10"], [300.0, 700.0, 240.0, "#2a0c08"]], _f62), ""))
+		var o_9 = (("<defs><radialGradient id=\"rf\" cx=\"50%\" cy=\"45%\" r=\"70%\"><stop offset=\"0\" stop-color=\"#3a120c\"/><stop offset=\".5\" stop-color=\"#120706\"/><stop offset=\"1\" stop-color=\"#040202\"/></radialGradient></defs><rect width=\"1600\" height=\"900\" fill=\"url(#rf)\"/>" + J.s(scStars(r_9, 110.0, 900.0))) + J.mc_join(J.mc_map([[420.0, 300.0, 260.0, "#4a140e"], [1180.0, 560.0, 300.0, "#3a100a"], [800.0, 140.0, 220.0, "#5a1a10"], [300.0, 700.0, 240.0, "#2a0c08"]], _f64), ""))
 		var d_1 = "M800 40"
 		var pts = [[800.0, 40.0]]
 		var y_26 = 100.0
-		var _first63 = true
+		var _first65 = true
 		while true:
-			if not _first63:
+			if not _first65:
 				y_26 = J.add(y_26, 60.0)
 				pass
-			_first63 = false
+			_first65 = false
 			if not (J.le(y_26, 860.0)):
 				break
 			var x_33 = (800.0 + ((J.n(J.fcall(r_9, [])) - 0.5) * (150.0 if J.lt(y_26, 450.0) else 210.0)))
@@ -472,22 +488,22 @@ static func _top():
 			pass
 		var br = [null]
 		br[0] = ""
-		var _f64 = func(_p0 = null, i_23 = null):
+		var _f66 = func(_p0 = null, i_23 = null):
 			var x_34 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 			var y_27 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			if J.eq(J.mod(i_23, 3.0), 1.0):
 				var dir = ((-1.0) if J.lt(J.fcall(r_9, []), 0.5) else 1.0)
 				br[0] = (J.s(br[0]) + ((((((((((("M" + J.mc_toFixed(x_34, 0.0)) + " ") + J.s(y_27)) + "l") + J.mc_toFixed((J.n(dir) * (40.0 + (J.n(J.fcall(r_9, [])) * 60.0))), 0.0)) + " ") + J.mc_toFixed((10.0 + (J.n(J.fcall(r_9, [])) * 30.0)), 0.0)) + "l") + J.mc_toFixed((J.n(dir) * (20.0 + (J.n(J.fcall(r_9, [])) * 30.0))), 0.0)) + " ") + J.mc_toFixed(((J.n(J.fcall(r_9, [])) * 30.0) - 10.0), 0.0)))
 				pass
-		J.mc_forEach(pts, _f64)
+		J.mc_forEach(pts, _f66)
 		o_9 = (J.s(o_9) + ((((((((((J.s(scGlow(800.0, 450.0, 300.0, "#e8564a", 0.22)) + "<path d=\"") + J.s(d_1)) + "\" stroke=\"#e8564a\" stroke-width=\"34\" fill=\"none\" opacity=\".22\" filter=\"url(#scB2)\"/><path d=\"") + J.s(d_1)) + J.s(br[0])) + "\" stroke=\"#ff8a6a\" stroke-width=\"6\" fill=\"none\" opacity=\".55\" filter=\"url(#scB2)\"/><path d=\"") + J.s(d_1)) + "\" stroke=\"#ffe0c8\" stroke-width=\"3\" fill=\"none\" class=\"sc-flk\"/><path d=\"") + J.s(br[0])) + "\" stroke=\"#ffd0b0\" stroke-width=\"1.4\" fill=\"none\" class=\"sc-flk\"/>"))
 		var i_24 = 0.0
-		var _first65 = true
+		var _first67 = true
 		while true:
-			if not _first65:
+			if not _first67:
 				i_24 = J.n(i_24) + 1.0
 				pass
-			_first65 = false
+			_first67 = false
 			if not (J.lt(i_24, 16.0)):
 				break
 			var x_35 = (J.n(J.fcall(r_9, [])) * 1600.0)
@@ -497,54 +513,54 @@ static func _top():
 			o_9 = (J.s(o_9) + (((((((((((((((((((((((((("<g class=\"sc-fog" + (" d2" if J.t(J.mod(i_24, 2.0)) else "")) + "\"><path d=\"M") + J.mc_toFixed(x_35, 0.0)) + " ") + J.mc_toFixed(y_28, 0.0)) + "l") + J.mc_toFixed(s_1, 0.0)) + " ") + J.mc_toFixed(((-J.n(s_1)) * 0.3), 0.0)) + "l") + J.mc_toFixed((J.n(s_1) * 0.45), 0.0)) + " ") + J.mc_toFixed((J.n(s_1) * 0.6), 0.0)) + "l") + J.mc_toFixed(((-J.n(s_1)) * 0.95), 0.0)) + " ") + J.mc_toFixed((J.n(s_1) * 0.42), 0.0)) + "Z\" fill=\"#0b0605\"/><path d=\"M") + J.mc_toFixed((J.add(x_35, s_1) if J.gt(lit, 0.0) else x_35), 0.0)) + " ") + J.mc_toFixed(((J.n(y_28) - (J.n(s_1) * 0.3)) if J.gt(lit, 0.0) else y_28), 0.0)) + "l") + J.mc_toFixed(((J.n(s_1) * 0.45) if J.gt(lit, 0.0) else ((-J.n(s_1)) * 0.5)), 0.0)) + " ") + J.mc_toFixed((J.n(s_1) * 0.6), 0.0)) + "\" stroke=\"#e8564a\" stroke-opacity=\".55\" stroke-width=\"2\" fill=\"none\"/></g>"))
 			pass
 		return J.add(J.add(J.add(J.add(o_9, scPar((J.s(J.add(scRuin(258.0, 340.0, 120.0, 150.0, "#0b0605"), scRuin(1350.0, 270.0, 90.0, 120.0, "#0b0605", 1.0))) + "<path d=\"M176 340H344L310 362H210Z\" fill=\"#0b0605\"/><path d=\"M1286 270H1414L1390 288H1310Z\" fill=\"#0b0605\"/>"))), scPar(scMist("mF", 700.0, 200.0, "#a04030", 0.1), 1.0)), scMotes(r_9, 40.0, "#ffb090", 0.0, 900.0, "sc-ember")), scFog(800.0, 0.12, "#a04030", 1100.0))
-	BACKDROPS = {"tower": _f1, "town": _f6, "g0": _f11, "g1": _f18, "g2": _f28, "g3": _f38, "g4": _f46, "g5": _f53, "g6": _f58, "rift": _f61}
+	BACKDROPS = {"tower": _f3, "town": _f8, "g0": _f13, "g1": _f20, "g2": _f30, "g3": _f40, "g4": _f48, "g5": _f55, "g6": _f60, "rift": _f63}
 	for k_4 in J.keys(BACKDROPS):
 		var f = J.gi(BACKDROPS, k_4)
-		var _f66 = func():
+		var _f68 = func():
 			return scCalm(J.fcall(f, []))
-		J.si(BACKDROPS, k_4, _f66)
+		J.si(BACKDROPS, k_4, _f68)
 		pass
-	var _f67 = func(r_10 = null):
-		var _f68 = func(c1 = null, c2 = null):
+	var _f69 = func(r_10 = null):
+		var _f70 = func(c1 = null, c2 = null):
 			var o_10 = ""
 			var i_25 = 0.0
-			var _first69 = true
+			var _first71 = true
 			while true:
-				if not _first69:
+				if not _first71:
 					i_25 = J.n(i_25) + 1.0
 					pass
-				_first69 = false
+				_first71 = false
 				if not (J.lt(i_25, 40.0)):
 					break
 				var a_6 = (PI * (1.05 + (J.div(J.n(i_25), 40.0) * 0.9)))
 				var rr = (330.0 + (J.n(J.fcall(r_10, [])) * 30.0))
 				o_10 = (J.s(o_10) + (((((((((("<path d=\"M" + J.s((800.0 + (J.m_cos(a_6) * 140.0)))) + " ") + J.s((620.0 + (J.m_sin(a_6) * 140.0)))) + "L") + J.mc_toFixed((800.0 + (J.m_cos(a_6) * J.n(rr))), 0.0)) + " ") + J.mc_toFixed((620.0 + (J.m_sin(a_6) * J.n(rr))), 0.0)) + "\" stroke=\"#d8ccb0\" stroke-opacity=\".22\" stroke-width=\"") + J.mc_toFixed((6.0 + (J.n(J.fcall(r_10, [])) * 6.0)), 0.0)) + "\" stroke-linecap=\"round\"/>"))
 				pass
-			var _f70 = func():
+			var _f72 = func():
 				var x_36 = (J.n(J.fcall(r_10, [])) * 1600.0)
 				var y_29 = (780.0 + (J.n(J.fcall(r_10, [])) * 90.0))
 				return (((((((("<ellipse cx=\"" + J.mc_toFixed(x_36, 0.0)) + "\" cy=\"") + J.mc_toFixed(y_29, 0.0)) + "\" rx=\"18\" ry=\"8\"/><path d=\"M") + J.mc_toFixed(J.add(x_36, 16.0), 0.0)) + " ") + J.mc_toFixed(y_29, 0.0)) + "q20 -4 30 8\" stroke=\"#0a0806\" stroke-width=\"2\" fill=\"none\"/>")
-			o_10 = (J.s(o_10) + (((((J.s(J.add(arSil("M640 760V560Q640 470 700 440L800 380L900 440Q960 470 960 560V760Z"), arSil("M560 760V640H640V760ZM960 760V640H1040V760Z"))) + "<path d=\"M720 400L740 340L770 380L800 320L830 380L860 340L880 400Z\" fill=\"#c8a24a\" opacity=\".55\"/>") + J.s(arEyes(r_10, 40.0, "#ff4a2c", 300.0, 760.0))) + "<g fill=\"#0a0806\">") + J.mc_join(J.call_static("Array", "from", [{"length": 18.0}, _f70]), "")) + "</g>"))
+			o_10 = (J.s(o_10) + (((((J.s(J.add(arSil("M640 760V560Q640 470 700 440L800 380L900 440Q960 470 960 560V760Z"), arSil("M560 760V640H640V760ZM960 760V640H1040V760Z"))) + "<path d=\"M720 400L740 340L770 380L800 320L830 380L860 340L880 400Z\" fill=\"#c8a24a\" opacity=\".55\"/>") + J.s(arEyes(r_10, 40.0, "#ff4a2c", 300.0, 760.0))) + "<g fill=\"#0a0806\">") + J.mc_join(J.call_static("Array", "from", [{"length": 18.0}, _f72]), "")) + "</g>"))
 			return o_10
-		return arFrame("The Rat King", r_10, _f68)
-	var _f71 = func(r_11 = null):
-		var _f72 = func(c1_1 = null, c2_1 = null):
-			var _f73 = func(_p0 = null):
+		return arFrame("The Rat King", r_10, _f70)
+	var _f73 = func(r_11 = null):
+		var _f74 = func(c1_1 = null, c2_1 = null):
+			var _f75 = func(_p0 = null):
 				var x_37 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 				var y_30 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 				return (((((((((((((((((("<circle cx=\"" + J.s(x_37)) + "\" cy=\"") + J.s(y_30)) + "\" r=\"22\"/><path d=\"M") + J.s(J.add(x_37, 22.0))) + " ") + J.s(y_30)) + "H") + J.s(J.add(x_37, 70.0))) + "M") + J.s(J.add(x_37, 56.0))) + " ") + J.s(y_30)) + "v14M") + J.s(J.add(x_37, 66.0))) + " ") + J.s(y_30)) + "v10\"/>")
-			return ((((((((((((((J.s(arSil("M520 760V300Q520 160 800 140Q1080 160 1080 300V760H980V320Q980 240 800 230Q620 240 620 320V760Z")) + "<path d=\"M620 760V320Q620 240 800 230Q980 240 980 320V760Z\" fill=\"") + J.s(c2_1)) + "\" opacity=\".12\"/>") + "<circle cx=\"800\" cy=\"430\" r=\"70\" fill=\"#050403\"/><path d=\"M770 470H830L850 640H750Z\" fill=\"#050403\"/><circle cx=\"800\" cy=\"430\" r=\"40\" fill=\"") + J.s(c2_1)) + "\" opacity=\".3\" class=\"sc-flk\"/>") + J.s(arChain(520.0, 180.0, 780.0, 380.0))) + J.s(arChain(1080.0, 180.0, 820.0, 380.0))) + J.s(arChain(560.0, 760.0, 760.0, 520.0))) + J.s(arChain(1040.0, 760.0, 840.0, 520.0))) + "<g stroke=\"#c8a24a\" stroke-width=\"6\" fill=\"none\" opacity=\".45\">") + J.mc_join(J.mc_map([[360.0, 300.0], [1240.0, 320.0], [420.0, 520.0], [1180.0, 540.0]], _f73), "")) + "</g>") + "<path d=\"M0 720H1600V760H0Z\" fill=\"#3a6a5a\" opacity=\".18\"/>")
-		return arFrame("The Crypt Warden", r_11, _f72, [22.0, "#a8d8c8"])
-	var _f74 = func(r_12 = null):
-		var _f75 = func(c1_2 = null, c2_2 = null):
+			return ((((((((((((((J.s(arSil("M520 760V300Q520 160 800 140Q1080 160 1080 300V760H980V320Q980 240 800 230Q620 240 620 320V760Z")) + "<path d=\"M620 760V320Q620 240 800 230Q980 240 980 320V760Z\" fill=\"") + J.s(c2_1)) + "\" opacity=\".12\"/>") + "<circle cx=\"800\" cy=\"430\" r=\"70\" fill=\"#050403\"/><path d=\"M770 470H830L850 640H750Z\" fill=\"#050403\"/><circle cx=\"800\" cy=\"430\" r=\"40\" fill=\"") + J.s(c2_1)) + "\" opacity=\".3\" class=\"sc-flk\"/>") + J.s(arChain(520.0, 180.0, 780.0, 380.0))) + J.s(arChain(1080.0, 180.0, 820.0, 380.0))) + J.s(arChain(560.0, 760.0, 760.0, 520.0))) + J.s(arChain(1040.0, 760.0, 840.0, 520.0))) + "<g stroke=\"#c8a24a\" stroke-width=\"6\" fill=\"none\" opacity=\".45\">") + J.mc_join(J.mc_map([[360.0, 300.0], [1240.0, 320.0], [420.0, 520.0], [1180.0, 540.0]], _f75), "")) + "</g>") + "<path d=\"M0 720H1600V760H0Z\" fill=\"#3a6a5a\" opacity=\".18\"/>")
+		return arFrame("The Crypt Warden", r_11, _f74, [22.0, "#a8d8c8"])
+	var _f76 = func(r_12 = null):
+		var _f77 = func(c1_2 = null, c2_2 = null):
 			var o_11 = (J.s(J.add(arSil("M300 760V420L340 380L380 420V360L420 330L460 360V760ZM1140 760V360L1180 330L1220 360V420L1260 380L1300 420V760Z"), arSil("M620 760V480Q620 380 800 360Q980 380 980 480V760Z"))) + "<path d=\"M680 760V500Q680 430 800 420Q920 430 920 500V760Z\" fill=\"#ff7a2c\" opacity=\".35\" class=\"sc-flk\"/>")
 			var i_26 = 0.0
-			var _first76 = true
+			var _first78 = true
 			while true:
-				if not _first76:
+				if not _first78:
 					i_26 = J.n(i_26) + 1.0
 					pass
-				_first76 = false
+				_first78 = false
 				if not (J.lt(i_26, 14.0)):
 					break
 				var x_38 = ((380.0 + (J.n(i_26) * 64.0)) + (J.n(J.fcall(r_12, [])) * 20.0))
@@ -552,21 +568,21 @@ static func _top():
 				var a_7 = ((J.n(J.fcall(r_12, [])) * 30.0) - 15.0)
 				o_11 = (J.s(o_11) + (((((((((((((((((((((("<g transform=\"rotate(" + J.mc_toFixed(a_7, 0.0)) + " ") + J.mc_toFixed(x_38, 0.0)) + " 800)\"><path d=\"M") + J.s((J.n(x_38) - 3.0))) + " 800V") + J.s((800.0 - J.n(h_5)))) + "L") + J.s(x_38)) + " ") + J.s((790.0 - J.n(h_5)))) + "L") + J.s(J.add(x_38, 3.0))) + " ") + J.s((800.0 - J.n(h_5)))) + "V800Z\" fill=\"#1a120e\"/><path d=\"M") + J.s((J.n(x_38) - 10.0))) + " ") + J.s((805.0 - (J.n(h_5) * 0.2)))) + "H") + J.s(J.add(x_38, 10.0))) + "\" stroke=\"#1a120e\" stroke-width=\"4\"/></g>"))
 				pass
-			var _f77 = func(x_39 = null):
+			var _f79 = func(x_39 = null):
 				return scFlame(x_39, 340.0, 3.0)
-			o_11 = (J.s(o_11) + (J.mc_join(J.mc_map([420.0, 1180.0, 700.0, 900.0], _f77), "") + J.s(scGlow(800.0, 560.0, 200.0, "#ff6a1a", 0.25))))
+			o_11 = (J.s(o_11) + (J.mc_join(J.mc_map([420.0, 1180.0, 700.0, 900.0], _f79), "") + J.s(scGlow(800.0, 560.0, 200.0, "#ff6a1a", 0.25))))
 			return o_11
-		return arFrame("The Ember Knight", r_12, _f75, [50.0, "#ffb050", "sc-ember"])
-	var _f78 = func(r_13 = null):
-		var _f79 = func(c1_3 = null, c2_3 = null):
+		return arFrame("The Ember Knight", r_12, _f77, [50.0, "#ffb050", "sc-ember"])
+	var _f80 = func(r_13 = null):
+		var _f81 = func(c1_3 = null, c2_3 = null):
 			var o_12 = arSil("M380 760V280Q380 90 800 70Q1220 90 1220 280V760H1120V300Q1120 170 800 160Q480 170 480 300V760Z")
 			var i_27 = 0.0
-			var _first80 = true
+			var _first82 = true
 			while true:
-				if not _first80:
+				if not _first82:
 					i_27 = J.n(i_27) + 1.0
 					pass
-				_first80 = false
+				_first82 = false
 				if not (J.lt(i_27, 22.0)):
 					break
 				var t_1 = J.div(J.n(i_27), 21.0)
@@ -577,12 +593,12 @@ static func _top():
 				pass
 			for sx_1 in J.iter([(-1.0), 1.0]):
 				var i_28 = 0.0
-				var _first81 = true
+				var _first83 = true
 				while true:
-					if not _first81:
+					if not _first83:
 						i_28 = J.n(i_28) + 1.0
 						pass
-					_first81 = false
+					_first83 = false
 					if not (J.lt(i_28, 9.0)):
 						break
 					var x_41 = (800.0 + (J.n(sx_1) * 330.0))
@@ -590,22 +606,22 @@ static func _top():
 					o_12 = (J.s(o_12) + (((((((((((("<path d=\"M" + J.s((J.n(x_41) - (J.n(sx_1) * 4.0)))) + " ") + J.s((J.n(y_32) - 14.0))) + "L") + J.s(J.add(x_41, (J.n(sx_1) * 30.0)))) + " ") + J.s(y_32)) + "L") + J.s((J.n(x_41) - (J.n(sx_1) * 4.0)))) + " ") + J.s(J.add(y_32, 14.0))) + "Z\" fill=\"#e8dcc0\" opacity=\".45\"/>"))
 					pass
 				pass
-			var _f82 = func(x_42 = null):
+			var _f84 = func(x_42 = null):
 				return ((((((((((("<path d=\"M" + J.s(x_42)) + " 0V260\" stroke=\"#0a0806\" stroke-width=\"2\"/><path d=\"M") + J.s((J.n(x_42) - 20.0))) + " 260H") + J.s(J.add(x_42, 20.0))) + "L") + J.s(J.add(x_42, 14.0))) + " 300H") + J.s((J.n(x_42) - 14.0))) + "Z\" fill=\"#c8a24a\" opacity=\".6\"/>") + J.s(scSmoke(x_42, 300.0, 160.0)))
-			o_12 = (J.s(o_12) + (J.mc_join(J.mc_map([620.0, 980.0], _f82), "") + "<path d=\"M720 760V560L800 470L880 560V760Z\" fill=\"#c8a24a\" opacity=\".22\"/><path d=\"M800 500V640M760 560H840\" stroke=\"#e8dcc0\" stroke-opacity=\".5\" stroke-width=\"8\"/>"))
+			o_12 = (J.s(o_12) + (J.mc_join(J.mc_map([620.0, 980.0], _f84), "") + "<path d=\"M720 760V560L800 470L880 560V760Z\" fill=\"#c8a24a\" opacity=\".22\"/><path d=\"M800 500V640M760 560H840\" stroke=\"#e8dcc0\" stroke-opacity=\".5\" stroke-width=\"8\"/>"))
 			return o_12
-		return arFrame("The Bishop of Teeth", r_13, _f79, [24.0, "#f0e0b0"])
-	var _f83 = func(r_14 = null):
-		var _f84 = func(c1_4 = null, c2_4 = null):
+		return arFrame("The Bishop of Teeth", r_13, _f81, [24.0, "#f0e0b0"])
+	var _f85 = func(r_14 = null):
+		var _f86 = func(c1_4 = null, c2_4 = null):
 			var o_13 = "<path d=\"M690 780C700 620 720 520 740 440C700 400 640 360 560 330C650 340 710 370 760 410C760 330 740 250 700 180C760 240 790 320 800 400C820 320 860 240 920 180C880 260 850 330 840 410C890 370 950 340 1040 330C960 360 900 400 860 440C880 520 900 620 910 780Z\" fill=\"#0a0806\"/>"
 			o_13 = (J.s(o_13) + "<ellipse cx=\"800\" cy=\"210\" rx=\"430\" ry=\"190\" fill=\"#1e2a10\"/><ellipse cx=\"800\" cy=\"210\" rx=\"430\" ry=\"190\" fill=\"url(#arS)\"/>")
 			var i_29 = 0.0
-			var _first85 = true
+			var _first87 = true
 			while true:
-				if not _first85:
+				if not _first87:
 					i_29 = J.n(i_29) + 1.0
 					pass
-				_first85 = false
+				_first87 = false
 				if not (J.lt(i_29, 40.0)):
 					break
 				var a_9 = ((J.n(J.fcall(r_14, [])) * PI) * 2.0)
@@ -614,12 +630,12 @@ static func _top():
 				pass
 			o_13 = (J.s(o_13) + "<ellipse cx=\"775\" cy=\"520\" rx=\"12\" ry=\"16\" fill=\"#ffb347\" opacity=\".7\" class=\"sc-flk\"/><ellipse cx=\"825\" cy=\"520\" rx=\"12\" ry=\"16\" fill=\"#ffb347\" opacity=\".7\" class=\"sc-flk\"/><path d=\"M780 580Q800 600 820 580\" stroke=\"#000\" stroke-width=\"10\" fill=\"none\"/>")
 			var i_30 = 0.0
-			var _first86 = true
+			var _first88 = true
 			while true:
-				if not _first86:
+				if not _first88:
 					i_30 = J.n(i_30) + 1.0
 					pass
-				_first86 = false
+				_first88 = false
 				if not (J.lt(i_30, 10.0)):
 					break
 				var sx_2 = (1.0 if J.t(J.mod(i_30, 2.0)) else (-1.0))
@@ -627,17 +643,17 @@ static func _top():
 				o_13 = (J.s(o_13) + (((((((((((("<path d=\"M800 780C" + J.s((800.0 + (J.n(sx_2) * 80.0)))) + " 800 ") + J.mc_toFixed((J.n(x2) - (J.n(sx_2) * 120.0)), 0.0)) + " ") + J.mc_toFixed((820.0 + (J.n(J.fcall(r_14, [])) * 40.0)), 0.0)) + " ") + J.mc_toFixed(x2, 0.0)) + " ") + J.mc_toFixed((840.0 + (J.n(J.fcall(r_14, [])) * 50.0)), 0.0)) + "\" stroke=\"#0a0806\" stroke-width=\"") + J.mc_toFixed((10.0 + (J.n(J.fcall(r_14, [])) * 12.0)), 0.0)) + "\" fill=\"none\" stroke-linecap=\"round\"/>"))
 				pass
 			return o_13
-		return arFrame("The Orchard Mother", r_14, _f84, [30.0, "#c8d890"])
-	var _f87 = func(r_15 = null):
-		var _f88 = func(c1_5 = null, c2_5 = null):
+		return arFrame("The Orchard Mother", r_14, _f86, [30.0, "#c8d890"])
+	var _f89 = func(r_15 = null):
+		var _f90 = func(c1_5 = null, c2_5 = null):
 			var o_14 = J.add(arRing(800.0, 330.0, 170.0, c2_5, 6.0, 0.35, "sc-flk"), arRing(800.0, 330.0, 210.0, c2_5, 2.0, 0.2))
 			var i_31 = 0.0
-			var _first89 = true
+			var _first91 = true
 			while true:
-				if not _first89:
+				if not _first91:
 					i_31 = J.n(i_31) + 1.0
 					pass
-				_first89 = false
+				_first91 = false
 				if not (J.lt(i_31, 16.0)):
 					break
 				var a_10 = J.div((J.n(i_31) * PI), 8.0)
@@ -645,12 +661,12 @@ static func _top():
 				pass
 			o_14 = (J.s(o_14) + (J.s(J.add(arSil("M700 760V380L720 320L750 360L800 280L850 360L880 320L900 380V760Z"), arSil("M640 760V600H960V760Z"))) + "<path d=\"M720 300L740 250L770 285L800 230L830 285L860 250L880 300Z\" fill=\"#e8c860\" opacity=\".6\"/>"))
 			var i_32 = 0.0
-			var _first90 = true
+			var _first92 = true
 			while true:
-				if not _first90:
+				if not _first92:
 					i_32 = J.n(i_32) + 1.0
 					pass
-				_first90 = false
+				_first92 = false
 				if not (J.lt(i_32, 10.0)):
 					break
 				var sx_3 = (1.0 if J.t(J.mod(i_32, 2.0)) else (-1.0))
@@ -658,17 +674,17 @@ static func _top():
 				o_14 = (J.s(o_14) + (((((((((((("<path d=\"M" + J.s((J.n(x_43) - 22.0))) + " 760V640Q") + J.s((J.n(x_43) - 22.0))) + " 600 ") + J.s(x_43)) + " 595Q") + J.s(J.add(x_43, 22.0))) + " 600 ") + J.s(J.add(x_43, 22.0))) + " 640V760Z\" fill=\"#0a0908\" opacity=\".85\"/><circle cx=\"") + J.s(x_43)) + "\" cy=\"585\" r=\"14\" fill=\"#0a0908\" opacity=\".85\"/>"))
 				pass
 			return o_14
-		return arFrame("The Pale Sovereign", r_15, _f88, [26.0, "#f0e8d0"])
-	var _f91 = func(r_16 = null):
-		var _f92 = func(c1_6 = null, c2_6 = null):
+		return arFrame("The Pale Sovereign", r_15, _f90, [26.0, "#f0e8d0"])
+	var _f93 = func(r_16 = null):
+		var _f94 = func(c1_6 = null, c2_6 = null):
 			var o_15 = "<g fill=\"#060404\">"
 			var x_44 = 420.0
-			var _first93 = true
+			var _first95 = true
 			while true:
-				if not _first93:
+				if not _first95:
 					x_44 = J.add(x_44, 60.0)
 					pass
-				_first93 = false
+				_first95 = false
 				if not (J.le(x_44, 1180.0)):
 					break
 				o_15 = (J.s(o_15) + (((((((("<rect x=\"" + J.s((J.n(x_44) - 7.0))) + "\" y=\"120\" width=\"14\" height=\"640\"/><path d=\"M") + J.s((J.n(x_44) - 12.0))) + " 130L") + J.s(x_44)) + " 96L") + J.s(J.add(x_44, 12.0))) + " 130Z\"/>"))
@@ -676,30 +692,30 @@ static func _top():
 			o_15 = (J.s(o_15) + "<rect x=\"400\" y=\"200\" width=\"800\" height=\"16\"/><rect x=\"400\" y=\"600\" width=\"800\" height=\"16\"/></g>")
 			o_15 = (J.s(o_15) + (("<ellipse cx=\"740\" cy=\"400\" rx=\"40\" ry=\"16\" fill=\"#ff3a1a\" class=\"sc-flk\"/><ellipse cx=\"860\" cy=\"400\" rx=\"40\" ry=\"16\" fill=\"#ff3a1a\" class=\"sc-flk\"/><ellipse cx=\"740\" cy=\"400\" rx=\"10\" ry=\"14\" fill=\"#1a0402\"/><ellipse cx=\"860\" cy=\"400\" rx=\"10\" ry=\"14\" fill=\"#1a0402\"/>" + J.s(scGlow(800.0, 400.0, 160.0, "#ff3a1a", 0.18))) + "<path d=\"M690 520L720 600L750 530L780 610L800 540L820 610L850 530L880 600L910 520\" stroke=\"#e8dcc0\" stroke-opacity=\".35\" stroke-width=\"6\" fill=\"none\"/>"))
 			var i_33 = 0.0
-			var _first94 = true
+			var _first96 = true
 			while true:
-				if not _first94:
+				if not _first96:
 					i_33 = J.n(i_33) + 1.0
 					pass
-				_first94 = false
+				_first96 = false
 				if not (J.lt(i_33, 4.0)):
 					break
 				var x_45 = (200.0 + (J.n(i_33) * 30.0))
 				o_15 = (J.s(o_15) + (((((((("<path d=\"M" + J.s(x_45)) + " 300L") + J.s(J.add(x_45, 50.0))) + " 520\" stroke=\"#c83a2a\" stroke-opacity=\".4\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M") + J.s((1300.0 + (J.n(i_33) * 30.0)))) + " 320L") + J.s((1350.0 + (J.n(i_33) * 30.0)))) + " 540\" stroke=\"#c83a2a\" stroke-opacity=\".4\" stroke-width=\"6\" stroke-linecap=\"round\"/>"))
 				pass
 			return o_15
-		return arFrame("The Gate Hound", r_16, _f92, [40.0, "#ff7a40", "sc-ember"])
-	var _f95 = func(r_17 = null):
-		var _f96 = func(c1_7 = null, c2_7 = null):
+		return arFrame("The Gate Hound", r_16, _f94, [40.0, "#ff7a40", "sc-ember"])
+	var _f97 = func(r_17 = null):
+		var _f98 = func(c1_7 = null, c2_7 = null):
 			var o_16 = ""
 			for sx_4 in J.iter([(-1.0), 1.0]):
 				var i_34 = 0.0
-				var _first97 = true
+				var _first99 = true
 				while true:
-					if not _first97:
+					if not _first99:
 						i_34 = J.n(i_34) + 1.0
 						pass
-					_first97 = false
+					_first99 = false
 					if not (J.lt(i_34, 7.0)):
 						break
 					var a_11 = (((-0.15) - (J.n(i_34) * 0.11)) * PI)
@@ -707,64 +723,64 @@ static func _top():
 					o_16 = (J.s(o_16) + (((((((((((("<path d=\"M800 420Q" + J.s((800.0 + ((J.n(sx_4) * J.n(len_)) * 0.5)))) + " ") + J.mc_toFixed((420.0 + ((J.m_sin(a_11) * J.n(len_)) * 0.9)), 0.0)) + " ") + J.mc_toFixed((800.0 + ((J.n(sx_4) * J.n(len_)) * J.m_cos((J.n(a_11) * 0.6)))), 0.0)) + " ") + J.mc_toFixed((420.0 + ((J.m_sin(a_11) * J.n(len_)) * 0.6)), 0.0)) + "\" stroke=\"#ff8a3c\" stroke-opacity=\"") + J.mc_toFixed((0.35 - (J.n(i_34) * 0.035)), 2.0)) + "\" stroke-width=\"") + J.s((14.0 - J.n(i_34)))) + "\" fill=\"none\" stroke-linecap=\"round\" class=\"sc-flk\"/>"))
 					pass
 				pass
-			var _f98 = func(_p0 = null):
+			var _f100 = func(_p0 = null):
 				var x_46 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 				var y_33 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 				return (((("<ellipse cx=\"" + J.s(x_46)) + "\" cy=\"") + J.s(y_33)) + "\" rx=\"40\" ry=\"8\" fill=\"#3a1406\"/>")
-			o_16 = (J.s(o_16) + (("<ellipse cx=\"800\" cy=\"790\" rx=\"520\" ry=\"60\" fill=\"#ff6a1a\" opacity=\".5\" class=\"sc-flk\"/><ellipse cx=\"800\" cy=\"790\" rx=\"380\" ry=\"38\" fill=\"#ffc060\" opacity=\".45\"/>" + J.mc_join(J.mc_map([[700.0, 790.0], [900.0, 800.0], [620.0, 810.0], [980.0, 810.0]], _f98), "")) + J.s(arSil("M760 790V480Q760 440 800 430Q840 440 840 480V790Z", 0.9))))
+			o_16 = (J.s(o_16) + (("<ellipse cx=\"800\" cy=\"790\" rx=\"520\" ry=\"60\" fill=\"#ff6a1a\" opacity=\".5\" class=\"sc-flk\"/><ellipse cx=\"800\" cy=\"790\" rx=\"380\" ry=\"38\" fill=\"#ffc060\" opacity=\".45\"/>" + J.mc_join(J.mc_map([[700.0, 790.0], [900.0, 800.0], [620.0, 810.0], [980.0, 810.0]], _f100), "")) + J.s(arSil("M760 790V480Q760 440 800 430Q840 440 840 480V790Z", 0.9))))
 			var i_35 = 0.0
-			var _first99 = true
+			var _first101 = true
 			while true:
-				if not _first99:
+				if not _first101:
 					i_35 = J.n(i_35) + 1.0
 					pass
-				_first99 = false
+				_first101 = false
 				if not (J.lt(i_35, 3.0)):
 					break
 				o_16 = J.add(o_16, arRing(800.0, 420.0, (90.0 + (J.n(i_35) * 60.0)), "#ffb050", 2.0, (0.3 - (J.n(i_35) * 0.08)), "sc-flk"))
 				pass
 			return o_16
-		return arFrame("Cinder Matron", r_17, _f96, [60.0, "#ffb050", "sc-ember"])
-	var _f100 = func(r_18 = null):
-		var _f101 = func(c1_8 = null, c2_8 = null):
+		return arFrame("Cinder Matron", r_17, _f98, [60.0, "#ffb050", "sc-ember"])
+	var _f102 = func(r_18 = null):
+		var _f103 = func(c1_8 = null, c2_8 = null):
 			var o_17 = J.add(arRing(800.0, 380.0, 200.0, "#5a5a54", 22.0, 0.9), arRing(800.0, 380.0, 200.0, "#9a9a90", 2.0, 0.4))
 			var i_36 = 0.0
-			var _first102 = true
+			var _first104 = true
 			while true:
-				if not _first102:
+				if not _first104:
 					i_36 = J.n(i_36) + 1.0
 					pass
-				_first102 = false
+				_first104 = false
 				if not (J.lt(i_36, 12.0)):
 					break
 				var a_12 = J.div((J.n(i_36) * PI), 6.0)
 				o_17 = (J.s(o_17) + (((((((((((("<path d=\"M800 380L" + J.mc_toFixed((800.0 + (J.m_cos(a_12) * 200.0)), 0.0)) + " ") + J.mc_toFixed((380.0 + (J.m_sin(a_12) * 200.0)), 0.0)) + "\" stroke=\"#3a3a36\" stroke-width=\"10\"/><path d=\"M") + J.mc_toFixed((800.0 + (J.m_cos(a_12) * 200.0)), 0.0)) + " ") + J.mc_toFixed((380.0 + (J.m_sin(a_12) * 200.0)), 0.0)) + "l") + J.mc_toFixed((J.m_cos(a_12) * 26.0), 0.0)) + " ") + J.mc_toFixed((J.m_sin(a_12) * 26.0), 0.0)) + "\" stroke=\"#6a6a62\" stroke-width=\"6\"/>"))
 				pass
-			var _f103 = func(_p0 = null):
+			var _f105 = func(_p0 = null):
 				var x_47 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 				var y_34 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
-				var _f104 = func(_u_4 = null, i_37 = null):
+				var _f106 = func(_u_4 = null, i_37 = null):
 					return (((("<circle cx=\"" + J.s(((J.n(x_47) - 24.0) + (J.n(i_37) * 12.0)))) + "\" cy=\"") + J.s((J.n(y_34) - 150.0))) + "\" r=\"2.5\" fill=\"#8a8a80\"/>")
-				return ((((((((((((((((((((((("<path d=\"M" + J.s((J.n(x_47) - 50.0))) + " ") + J.s(y_34)) + "V") + J.s((J.n(y_34) - 260.0))) + "Q") + J.s(x_47)) + " ") + J.s((J.n(y_34) - 330.0))) + " ") + J.s(J.add(x_47, 50.0))) + " ") + J.s((J.n(y_34) - 260.0))) + "V") + J.s(y_34)) + "Z\" fill=\"#1a1a18\"/><path d=\"M") + J.s((J.n(x_47) - 30.0))) + " ") + J.s((J.n(y_34) - 240.0))) + "H") + J.s(J.add(x_47, 30.0))) + "\" stroke=\"#6a6a62\" stroke-width=\"3\"/>") + J.mc_join(J.call_static("Array", "from", [{"length": 5.0}, _f104]), ""))
-			o_17 = (J.s(o_17) + (((("<circle cx=\"800\" cy=\"380\" r=\"34\" fill=\"#2a2a26\"/>" + J.mc_join(J.mc_map([[420.0, 760.0], [1180.0, 760.0]], _f103), "")) + J.s(scGear(560.0, 250.0, 60.0, "#2a2a26"))) + J.s(scGear(1050.0, 230.0, 46.0, "#2a2a26"))) + J.s(scGear(1180.0, 420.0, 38.0, "#2a2a26"))))
+				return ((((((((((((((((((((((("<path d=\"M" + J.s((J.n(x_47) - 50.0))) + " ") + J.s(y_34)) + "V") + J.s((J.n(y_34) - 260.0))) + "Q") + J.s(x_47)) + " ") + J.s((J.n(y_34) - 330.0))) + " ") + J.s(J.add(x_47, 50.0))) + " ") + J.s((J.n(y_34) - 260.0))) + "V") + J.s(y_34)) + "Z\" fill=\"#1a1a18\"/><path d=\"M") + J.s((J.n(x_47) - 30.0))) + " ") + J.s((J.n(y_34) - 240.0))) + "H") + J.s(J.add(x_47, 30.0))) + "\" stroke=\"#6a6a62\" stroke-width=\"3\"/>") + J.mc_join(J.call_static("Array", "from", [{"length": 5.0}, _f106]), ""))
+			o_17 = (J.s(o_17) + (((("<circle cx=\"800\" cy=\"380\" r=\"34\" fill=\"#2a2a26\"/>" + J.mc_join(J.mc_map([[420.0, 760.0], [1180.0, 760.0]], _f105), "")) + J.s(scGear(560.0, 250.0, 60.0, "#2a2a26"))) + J.s(scGear(1050.0, 230.0, 46.0, "#2a2a26"))) + J.s(scGear(1180.0, 420.0, 38.0, "#2a2a26"))))
 			return o_17
-		return arFrame("The Iron Inquisitor", r_18, _f101, [22.0, "#c8c8c0"])
-	var _f105 = func(r_19 = null):
-		var _f106 = func(c1_9 = null, c2_9 = null):
+		return arFrame("The Iron Inquisitor", r_18, _f103, [22.0, "#c8c8c0"])
+	var _f107 = func(r_19 = null):
+		var _f108 = func(c1_9 = null, c2_9 = null):
 			var o_18 = ""
 			for x_48 in J.iter([380.0, 560.0, 1040.0, 1220.0]):
-				var _f107 = func(_u_5 = null, i_38 = null):
+				var _f109 = func(_u_5 = null, i_38 = null):
 					return (((((("<ellipse cx=\"" + J.s(x_48)) + "\" cy=\"") + J.s((320.0 + (J.n(i_38) * 70.0)))) + "\" rx=\"") + J.s((18.0 + (J.n(i_38) * 5.0)))) + "\" ry=\"9\" fill=\"#050403\"/>")
-				o_18 = (J.s(o_18) + ((((((((((((((("<path d=\"M" + J.s((J.n(x_48) - 50.0))) + " 760C") + J.s((J.n(x_48) - 70.0))) + " 600 ") + J.s((J.n(x_48) - 30.0))) + " 400 ") + J.s(x_48)) + " 260C") + J.s(J.add(x_48, 30.0))) + " 400 ") + J.s(J.add(x_48, 70.0))) + " 600 ") + J.s(J.add(x_48, 50.0))) + " 760Z\" fill=\"#1e2410\"/>") + J.mc_join(J.call_static("Array", "from", [{"length": 6.0}, _f107]), "")))
+				o_18 = (J.s(o_18) + ((((((((((((((("<path d=\"M" + J.s((J.n(x_48) - 50.0))) + " 760C") + J.s((J.n(x_48) - 70.0))) + " 600 ") + J.s((J.n(x_48) - 30.0))) + " 400 ") + J.s(x_48)) + " 260C") + J.s(J.add(x_48, 30.0))) + " 400 ") + J.s(J.add(x_48, 70.0))) + " 600 ") + J.s(J.add(x_48, 50.0))) + " 760Z\" fill=\"#1e2410\"/>") + J.mc_join(J.call_static("Array", "from", [{"length": 6.0}, _f109]), "")))
 				pass
 			o_18 = (J.s(o_18) + "<g fill=\"#0a0c04\">")
 			var i_39 = 0.0
-			var _first108 = true
+			var _first110 = true
 			while true:
-				if not _first108:
+				if not _first110:
 					i_39 = J.n(i_39) + 1.0
 					pass
-				_first108 = false
+				_first110 = false
 				if not (J.lt(i_39, 380.0)):
 					break
 				var a_13 = ((J.n(J.fcall(r_19, [])) * PI) * 2.0)
@@ -774,17 +790,17 @@ static func _top():
 			o_18 = (J.s(o_18) + "</g>")
 			o_18 = (J.s(o_18) + "<path d=\"M0 790Q400 770 800 790T1600 790V900H0Z\" fill=\"#3a4a10\" opacity=\".3\"/>")
 			return o_18
-		return arFrame("Lord of Flies", r_19, _f106, [20.0, "#c8d870"])
-	var _f109 = func(r_20 = null):
-		var _f110 = func(c1_10 = null, c2_10 = null):
+		return arFrame("Lord of Flies", r_19, _f108, [20.0, "#c8d870"])
+	var _f111 = func(r_20 = null):
+		var _f112 = func(c1_10 = null, c2_10 = null):
 			var o_19 = ""
 			var i_40 = 0.0
-			var _first111 = true
+			var _first113 = true
 			while true:
-				if not _first111:
+				if not _first113:
 					i_40 = J.n(i_40) + 1.0
 					pass
-				_first111 = false
+				_first113 = false
 				if not (J.lt(i_40, 15.0)):
 					break
 				var x_49 = (520.0 + (J.n(i_40) * 40.0))
@@ -793,24 +809,24 @@ static func _top():
 				pass
 			o_19 = (J.s(o_19) + "<rect x=\"480\" y=\"700\" width=\"640\" height=\"60\" fill=\"#0a0806\"/>")
 			var k_5 = 0.0
-			var _first112 = true
+			var _first114 = true
 			while true:
-				if not _first112:
+				if not _first114:
 					k_5 = J.n(k_5) + 1.0
 					pass
-				_first112 = false
+				_first114 = false
 				if not (J.lt(k_5, 5.0)):
 					break
 				var y_35 = (140.0 + (J.n(k_5) * 16.0))
 				o_19 = (J.s(o_19) + (((((((((((("<path class=\"sc-fog" + (" d2" if J.t(J.mod(k_5, 2.0)) else "")) + "\" d=\"M0 ") + J.s(y_35)) + "Q400 ") + J.s((J.n(y_35) - 40.0))) + " 800 ") + J.s(y_35)) + "T1600 ") + J.s(y_35)) + "\" stroke=\"") + J.s(c2_10)) + "\" stroke-opacity=\".25\" stroke-width=\"2\" fill=\"none\"/>"))
 				pass
 			var i_41 = 0.0
-			var _first113 = true
+			var _first115 = true
 			while true:
-				if not _first113:
+				if not _first115:
 					i_41 = J.n(i_41) + 1.0
 					pass
-				_first113 = false
+				_first115 = false
 				if not (J.lt(i_41, 10.0)):
 					break
 				var x_50 = (J.n(J.fcall(r_20, [])) * 1600.0)
@@ -818,17 +834,17 @@ static func _top():
 				o_19 = (J.s(o_19) + (((((((((((("<ellipse cx=\"" + J.mc_toFixed(x_50, 0.0)) + "\" cy=\"") + J.mc_toFixed(y_36, 0.0)) + "\" rx=\"8\" ry=\"6\" fill=\"") + J.s(c2_10)) + "\" opacity=\".45\" class=\"sc-mote\"/><path d=\"M") + J.mc_toFixed(J.add(x_50, 7.0), 0.0)) + " ") + J.mc_toFixed(y_36, 0.0)) + "v-30\" stroke=\"") + J.s(c2_10)) + "\" stroke-opacity=\".45\" stroke-width=\"2\" class=\"sc-mote\"/>"))
 				pass
 			return o_19
-		return arFrame("The Bone Cantor", r_20, _f110, [24.0, "#f0e0c0"])
-	var _f114 = func(r_21 = null):
-		var _f115 = func(c1_11 = null, c2_11 = null):
+		return arFrame("The Bone Cantor", r_20, _f112, [24.0, "#f0e0c0"])
+	var _f116 = func(r_21 = null):
+		var _f117 = func(c1_11 = null, c2_11 = null):
 			var o_20 = ""
 			var i_42 = 0.0
-			var _first116 = true
+			var _first118 = true
 			while true:
-				if not _first116:
+				if not _first118:
 					i_42 = J.n(i_42) + 1.0
 					pass
-				_first116 = false
+				_first118 = false
 				if not (J.lt(i_42, 16.0)):
 					break
 				var a_14 = (J.div((J.n(i_42) * PI), 8.0) + 0.2)
@@ -837,52 +853,52 @@ static func _top():
 				o_20 = J.add(o_20, arChain(800.0, 400.0, J.mc_toFixed(x_51, 0.0), J.mc_toFixed(y_37, 0.0), "#5a4a3a"))
 				pass
 			o_20 = (J.s(o_20) + ("<circle cx=\"800\" cy=\"400\" r=\"60\" fill=\"#0a0806\"/>" + J.s(arRing(800.0, 400.0, 60.0, c2_11, 4.0, 0.5))))
-			for _it117 in J.iter([[460.0, 280.0], [1140.0, 300.0], [620.0, 520.0], [980.0, 540.0]]):
-				var x_52 = (_it117[0] if _it117 is Array and _it117.size() > 0 else J.gi(_it117, 0.0))
-				var y_38 = (_it117[1] if _it117 is Array and _it117.size() > 1 else J.gi(_it117, 1.0))
-				var _f118 = func(_u_6 = null, i_43 = null):
+			for _it119 in J.iter([[460.0, 280.0], [1140.0, 300.0], [620.0, 520.0], [980.0, 540.0]]):
+				var x_52 = (_it119[0] if _it119 is Array and _it119.size() > 0 else J.gi(_it119, 0.0))
+				var y_38 = (_it119[1] if _it119 is Array and _it119.size() > 1 else J.gi(_it119, 1.0))
+				var _f120 = func(_u_6 = null, i_43 = null):
 					return (((((("<path d=\"M" + J.s(((J.n(x_52) - 18.0) + (J.n(i_43) * 12.0)))) + " ") + J.s(y_38)) + "V") + J.s(J.add(y_38, 98.0))) + "\" stroke=\"#0a0806\" stroke-width=\"3\"/>")
-				o_20 = (J.s(o_20) + ((((((((((((((((((((("<path d=\"M" + J.s(x_52)) + " 0V") + J.s(y_38)) + "\" stroke=\"#0a0806\" stroke-width=\"3\"/><path d=\"M") + J.s((J.n(x_52) - 30.0))) + " ") + J.s(y_38)) + "H") + J.s(J.add(x_52, 30.0))) + "V") + J.s(J.add(y_38, 90.0))) + "Q") + J.s(x_52)) + " ") + J.s(J.add(y_38, 110.0))) + " ") + J.s((J.n(x_52) - 30.0))) + " ") + J.s(J.add(y_38, 90.0))) + "Z\" fill=\"none\" stroke=\"#0a0806\" stroke-width=\"5\"/>") + J.mc_join(J.call_static("Array", "from", [{"length": 4.0}, _f118]), "")))
+				o_20 = (J.s(o_20) + ((((((((((((((((((((("<path d=\"M" + J.s(x_52)) + " 0V") + J.s(y_38)) + "\" stroke=\"#0a0806\" stroke-width=\"3\"/><path d=\"M") + J.s((J.n(x_52) - 30.0))) + " ") + J.s(y_38)) + "H") + J.s(J.add(x_52, 30.0))) + "V") + J.s(J.add(y_38, 90.0))) + "Q") + J.s(x_52)) + " ") + J.s(J.add(y_38, 110.0))) + " ") + J.s((J.n(x_52) - 30.0))) + " ") + J.s(J.add(y_38, 90.0))) + "Z\" fill=\"none\" stroke=\"#0a0806\" stroke-width=\"5\"/>") + J.mc_join(J.call_static("Array", "from", [{"length": 4.0}, _f120]), "")))
 				pass
 			return o_20
-		return arFrame("Duke of Chains", r_21, _f115, [22.0, "#c8b090"])
-	var _f119 = func(r_22 = null):
-		var _f120 = func(c1_12 = null, c2_12 = null):
+		return arFrame("Duke of Chains", r_21, _f117, [22.0, "#c8b090"])
+	var _f121 = func(r_22 = null):
+		var _f122 = func(c1_12 = null, c2_12 = null):
 			var o_21 = (((((J.s(arSil("M700 760V160H730V760ZM870 760V160H900V760ZM680 140H920V170H680Z")) + "<path d=\"M730 240L870 200V300L730 330Z\" fill=\"#c8c0b0\" opacity=\".65\"/><path d=\"M730 330L870 300\" stroke=\"#e8564a\" stroke-opacity=\".6\" stroke-width=\"3\"/>") + "<path d=\"M740 620H860V660H740Z\" fill=\"#0a0606\"/><path d=\"M780 620Q800 600 820 620\" stroke=\"#0a0606\" stroke-width=\"14\" fill=\"none\"/>") + "<path d=\"M640 760H960L930 680H670Z\" fill=\"#1a0e0c\"/><ellipse cx=\"800\" cy=\"770\" rx=\"160\" ry=\"16\" fill=\"#6a0e08\" opacity=\".7\"/>") + "<g transform=\"rotate(-25 330 600)\"><path d=\"M326 820V380H338V820Z\" fill=\"#1a1210\"/><path d=\"M338 380C420 380 450 440 440 520C400 480 370 470 338 480Z\" fill=\"#b8b0a0\" opacity=\".6\"/></g>") + "<g transform=\"rotate(25 1270 600)\"><path d=\"M1262 820V380H1274V820Z\" fill=\"#1a1210\"/><path d=\"M1262 380C1180 380 1150 440 1160 520C1200 480 1230 470 1262 480Z\" fill=\"#b8b0a0\" opacity=\".6\"/></g>")
 			return o_21
-		return arFrame("The Pale Executioner", r_22, _f120, [20.0, "#e0d0c0"])
-	var _f121 = func(r_23 = null):
-		var _f122 = func(c1_13 = null, c2_13 = null):
+		return arFrame("The Pale Executioner", r_22, _f122, [20.0, "#e0d0c0"])
+	var _f123 = func(r_23 = null):
+		var _f124 = func(c1_13 = null, c2_13 = null):
 			var o_22 = arSil("M560 760C520 560 420 360 260 180C420 260 560 400 640 560C700 500 760 480 800 480C840 480 900 500 960 560C1040 400 1180 260 1340 180C1180 360 1080 560 1040 760Z")
 			o_22 = J.add(o_22, J.add(arRing(800.0, 600.0, 180.0, "#ff5a2a", 5.0, 0.55, "sc-flk"), arRing(800.0, 600.0, 140.0, "#ff5a2a", 2.0, 0.4)))
 			var i_44 = 0.0
-			var _first123 = true
+			var _first125 = true
 			while true:
-				if not _first123:
+				if not _first125:
 					i_44 = J.n(i_44) + 1.0
 					pass
-				_first123 = false
+				_first125 = false
 				if not (J.lt(i_44, 5.0)):
 					break
 				var a_15 = (J.div((-PI), 2.0) + J.div(((J.n(i_44) * PI) * 2.0), 5.0))
 				var b_4 = (J.div((-PI), 2.0) + J.div(((J.n(J.add(i_44, 2.0)) * PI) * 2.0), 5.0))
 				o_22 = (J.s(o_22) + (((((((("<path d=\"M" + J.mc_toFixed((800.0 + (J.m_cos(a_15) * 170.0)), 0.0)) + " ") + J.mc_toFixed((600.0 + (J.m_sin(a_15) * 170.0)), 0.0)) + "L") + J.mc_toFixed((800.0 + (J.m_cos(b_4) * 170.0)), 0.0)) + " ") + J.mc_toFixed((600.0 + (J.m_sin(b_4) * 170.0)), 0.0)) + "\" stroke=\"#ff5a2a\" stroke-opacity=\".45\" stroke-width=\"3\"/>"))
 				pass
-			var _f124 = func(x_53 = null):
+			var _f126 = func(x_53 = null):
 				return scFlame(x_53, 760.0, 5.0)
-			o_22 = (J.s(o_22) + ("<ellipse cx=\"770\" cy=\"560\" rx=\"14\" ry=\"6\" fill=\"#ffd060\" class=\"sc-flk\"/><ellipse cx=\"830\" cy=\"560\" rx=\"14\" ry=\"6\" fill=\"#ffd060\" class=\"sc-flk\"/>" + J.mc_join(J.mc_map([300.0, 1300.0], _f124), "")))
+			o_22 = (J.s(o_22) + ("<ellipse cx=\"770\" cy=\"560\" rx=\"14\" ry=\"6\" fill=\"#ffd060\" class=\"sc-flk\"/><ellipse cx=\"830\" cy=\"560\" rx=\"14\" ry=\"6\" fill=\"#ffd060\" class=\"sc-flk\"/>" + J.mc_join(J.mc_map([300.0, 1300.0], _f126), "")))
 			return o_22
-		return arFrame("Archdevil Vael", r_23, _f122, [60.0, "#ff8040", "sc-ember"])
-	var _f125 = func(r_24 = null):
-		var _f126 = func(c1_14 = null, c2_14 = null):
+		return arFrame("Archdevil Vael", r_23, _f124, [60.0, "#ff8040", "sc-ember"])
+	var _f127 = func(r_24 = null):
+		var _f128 = func(c1_14 = null, c2_14 = null):
 			var o_23 = ""
 			var i_45 = 0.0
-			var _first127 = true
+			var _first129 = true
 			while true:
-				if not _first127:
+				if not _first129:
 					i_45 = J.n(i_45) + 1.0
 					pass
-				_first127 = false
+				_first129 = false
 				if not (J.lt(i_45, 7.0)):
 					break
 				var x_54 = (500.0 + (J.n(i_45) * 100.0))
@@ -891,12 +907,12 @@ static func _top():
 			o_23 = (J.s(o_23) + "<path d=\"M640 260A160 50 0 1 1 960 260\" stroke=\"#f0d870\" stroke-width=\"12\" fill=\"none\" opacity=\".7\" class=\"sc-flk\"/><path d=\"M960 260A160 50 0 0 1 820 308\" stroke=\"#f0d870\" stroke-width=\"12\" fill=\"none\" opacity=\".3\"/>")
 			for sx_5 in J.iter([(-1.0), 1.0]):
 				var i_46 = 0.0
-				var _first128 = true
+				var _first130 = true
 				while true:
-					if not _first128:
+					if not _first130:
 						i_46 = J.n(i_46) + 1.0
 						pass
-					_first128 = false
+					_first130 = false
 					if not (J.lt(i_46, 8.0)):
 						break
 					var a_16 = ((0.1 + (J.n(i_46) * 0.09)) * PI)
@@ -904,12 +920,12 @@ static func _top():
 					pass
 				pass
 			var i_47 = 0.0
-			var _first129 = true
+			var _first131 = true
 			while true:
-				if not _first129:
+				if not _first131:
 					i_47 = J.n(i_47) + 1.0
 					pass
-				_first129 = false
+				_first131 = false
 				if not (J.lt(i_47, 22.0)):
 					break
 				var x_55 = (J.n(J.fcall(r_24, [])) * 1600.0)
@@ -918,93 +934,93 @@ static func _top():
 				o_23 = (J.s(o_23) + (((((((((("<path class=\"sc-ash\" transform=\"rotate(" + J.mc_toFixed(a_17, 0.0)) + " ") + J.mc_toFixed(x_55, 0.0)) + " ") + J.mc_toFixed(y_39, 0.0)) + ")\" d=\"M") + J.mc_toFixed(x_55, 0.0)) + " ") + J.mc_toFixed(y_39, 0.0)) + "q6 -14 0 -30q-6 16 0 30\" fill=\"#e8e0c8\" opacity=\".5\"/>"))
 				pass
 			return o_23
-		return arFrame("The Hollow Seraph", r_24, _f126, [30.0, "#fff0c0"])
-	var _f130 = func(r_25 = null):
-		var _f131 = func(c1_15 = null, c2_15 = null):
+		return arFrame("The Hollow Seraph", r_24, _f128, [30.0, "#fff0c0"])
+	var _f132 = func(r_25 = null):
+		var _f133 = func(c1_15 = null, c2_15 = null):
 			var o_24 = ""
 			var i_48 = 0.0
-			var _first132 = true
+			var _first134 = true
 			while true:
-				if not _first132:
+				if not _first134:
 					i_48 = J.n(i_48) + 1.0
 					pass
-				_first132 = false
+				_first134 = false
 				if not (J.lt(i_48, 4.0)):
 					break
 				o_24 = J.add(o_24, arRing(800.0, 820.0, (300.0 + (J.n(i_48) * 140.0)), "#ff3a1a", (8.0 - J.n(i_48)), (0.35 - (J.n(i_48) * 0.06)), "sc-flk"))
 				pass
-			var _f133 = func(_p0 = null):
+			var _f135 = func(_p0 = null):
 				var x_56 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 				var y_40 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 				return scFlame(x_56, y_40, 4.0)
-			o_24 = (J.s(o_24) + (((J.s(arSil("M420 760C400 520 480 320 620 240C560 140 600 40 660 20C640 100 660 170 720 220C760 210 840 210 880 220C940 170 960 100 940 20C1000 40 1040 140 980 240C1120 320 1200 520 1180 760Z", 0.95)) + "<ellipse cx=\"740\" cy=\"330\" rx=\"22\" ry=\"9\" fill=\"#ff5a1a\" class=\"sc-flk\"/><ellipse cx=\"860\" cy=\"330\" rx=\"22\" ry=\"9\" fill=\"#ff5a1a\" class=\"sc-flk\"/>") + J.s(arSil("M640 760V640H960V760Z"))) + J.mc_join(J.mc_map([[560.0, 640.0], [1040.0, 640.0]], _f133), "")))
+			o_24 = (J.s(o_24) + (((J.s(arSil("M420 760C400 520 480 320 620 240C560 140 600 40 660 20C640 100 660 170 720 220C760 210 840 210 880 220C940 170 960 100 940 20C1000 40 1040 140 980 240C1120 320 1200 520 1180 760Z", 0.95)) + "<ellipse cx=\"740\" cy=\"330\" rx=\"22\" ry=\"9\" fill=\"#ff5a1a\" class=\"sc-flk\"/><ellipse cx=\"860\" cy=\"330\" rx=\"22\" ry=\"9\" fill=\"#ff5a1a\" class=\"sc-flk\"/>") + J.s(arSil("M640 760V640H960V760Z"))) + J.mc_join(J.mc_map([[560.0, 640.0], [1040.0, 640.0]], _f135), "")))
 			return o_24
-		return arFrame("Abaddon, King of Hell", r_25, _f131, [80.0, "#ff6a2a", "sc-ember"])
-	var _f134 = func(r_26 = null):
-		var _f135 = func(c1_16 = null, c2_16 = null):
+		return arFrame("Abaddon, King of Hell", r_25, _f133, [80.0, "#ff6a2a", "sc-ember"])
+	var _f136 = func(r_26 = null):
+		var _f137 = func(c1_16 = null, c2_16 = null):
 			var o_25 = ""
 			var i_49 = 0.0
-			var _first136 = true
+			var _first138 = true
 			while true:
-				if not _first136:
+				if not _first138:
 					i_49 = J.n(i_49) + 1.0
 					pass
-				_first136 = false
+				_first138 = false
 				if not (J.lt(i_49, 8.0)):
 					break
 				var x_57 = ((200.0 + (J.n(i_49) * 170.0)) + (J.n(J.fcall(r_26, [])) * 40.0))
 				var y_41 = (300.0 + (J.n(J.fcall(r_26, [])) * 300.0))
 				o_25 = (J.s(o_25) + (((((((((("<ellipse class=\"sc-fog" + (" d2" if J.t(J.mod(i_49, 2.0)) else "")) + "\" cx=\"") + J.mc_toFixed(x_57, 0.0)) + "\" cy=\"") + J.mc_toFixed(y_41, 0.0)) + "\" rx=\"") + J.mc_toFixed((120.0 + (J.n(J.fcall(r_26, [])) * 80.0)), 0.0)) + "\" ry=\"") + J.mc_toFixed((50.0 + (J.n(J.fcall(r_26, [])) * 30.0)), 0.0)) + "\" fill=\"#7aa02a\" opacity=\".18\" filter=\"url(#scB)\"/>"))
 				pass
-			var _f137 = func():
+			var _f139 = func():
 				var x_58 = (J.n(J.fcall(r_26, [])) * 1600.0)
 				var y_42 = (790.0 + (J.n(J.fcall(r_26, [])) * 80.0))
 				return (((("<ellipse cx=\"" + J.mc_toFixed(x_58, 0.0)) + "\" cy=\"") + J.mc_toFixed(y_42, 0.0)) + "\" rx=\"16\" ry=\"7\"/>")
-			o_25 = (J.s(o_25) + (((((J.s(arSil("M600 760Q600 520 800 480Q1000 520 1000 760Z")) + "<path d=\"M760 500L780 440L800 470L820 440L840 500Z\" fill=\"#c8a24a\" opacity=\".5\"/>") + J.s(arEyes(r_26, 60.0, "#c8f050", 280.0, 760.0))) + "<g fill=\"#0a0c06\">") + J.mc_join(J.call_static("Array", "from", [{"length": 30.0}, _f137]), "")) + "</g>"))
+			o_25 = (J.s(o_25) + (((((J.s(arSil("M600 760Q600 520 800 480Q1000 520 1000 760Z")) + "<path d=\"M760 500L780 440L800 470L820 440L840 500Z\" fill=\"#c8a24a\" opacity=\".5\"/>") + J.s(arEyes(r_26, 60.0, "#c8f050", 280.0, 760.0))) + "<g fill=\"#0a0c06\">") + J.mc_join(J.call_static("Array", "from", [{"length": 30.0}, _f139]), "")) + "</g>"))
 			return o_25
-		return arFrame("The Plague Matriarch", r_26, _f135, [40.0, "#c8f070"])
-	var _f138 = func(r_27 = null):
-		var _f139 = func(c1_17 = null, c2_17 = null):
+		return arFrame("The Plague Matriarch", r_26, _f137, [40.0, "#c8f070"])
+	var _f140 = func(r_27 = null):
+		var _f141 = func(c1_17 = null, c2_17 = null):
 			var o_26 = ""
 			var i_50 = 0.0
-			var _first140 = true
+			var _first142 = true
 			while true:
-				if not _first140:
+				if not _first142:
 					i_50 = J.n(i_50) + 1.0
 					pass
-				_first140 = false
+				_first142 = false
 				if not (J.lt(i_50, 6.0)):
 					break
 				var x_59 = (420.0 + (J.n(i_50) * 152.0))
 				o_26 = (J.s(o_26) + (((((((((((((((((((((((("<path d=\"M" + J.s((J.n(x_59) - 40.0))) + " 760V") + J.s((260.0 + (J.m_abs((J.n(i_50) - 2.5)) * 40.0)))) + "Q") + J.s(x_59)) + " ") + J.s((200.0 + (J.m_abs((J.n(i_50) - 2.5)) * 40.0)))) + " ") + J.s(J.add(x_59, 40.0))) + " ") + J.s((260.0 + (J.m_abs((J.n(i_50) - 2.5)) * 40.0)))) + "V760Z\" fill=\"#0a1612\"/><path d=\"M") + J.s((J.n(x_59) - 24.0))) + " 760V") + J.s((290.0 + (J.m_abs((J.n(i_50) - 2.5)) * 40.0)))) + "Q") + J.s(x_59)) + " ") + J.s((250.0 + (J.m_abs((J.n(i_50) - 2.5)) * 40.0)))) + " ") + J.s(J.add(x_59, 24.0))) + " ") + J.s((290.0 + (J.m_abs((J.n(i_50) - 2.5)) * 40.0)))) + "V760Z\" fill=\"#3a8a6a\" opacity=\".2\"/>"))
 				pass
 			var i_51 = 0.0
-			var _first141 = true
+			var _first143 = true
 			while true:
-				if not _first141:
+				if not _first143:
 					i_51 = J.n(i_51) + 1.0
 					pass
-				_first141 = false
+				_first143 = false
 				if not (J.lt(i_51, 8.0)):
 					break
 				var x_60 = (420.0 + (J.n(i_51) * 110.0))
 				o_26 = (J.s(o_26) + (((("<path d=\"M" + J.s(x_60)) + " 0L") + J.s(J.add(x_60, 60.0))) + " 900\" stroke=\"#9ae0c0\" stroke-opacity=\".06\" stroke-width=\"40\"/>"))
 				pass
-			var _f142 = func():
+			var _f144 = func():
 				return (((((("<circle class=\"sc-ember\" cx=\"" + J.mc_toFixed((J.n(J.fcall(r_27, [])) * 1600.0), 0.0)) + "\" cy=\"") + J.mc_toFixed((300.0 + (J.n(J.fcall(r_27, [])) * 580.0)), 0.0)) + "\" r=\"") + J.mc_toFixed((2.0 + (J.n(J.fcall(r_27, [])) * 6.0)), 1.0)) + "\"/>")
-			o_26 = (J.s(o_26) + ((("<g fill=\"none\" stroke=\"#c8f0e0\" stroke-opacity=\".5\">" + J.mc_join(J.call_static("Array", "from", [{"length": 40.0}, _f142]), "")) + "</g>") + "<path d=\"M0 120Q400 90 800 120T1600 120\" stroke=\"#9ae0c0\" stroke-opacity=\".25\" stroke-width=\"3\" fill=\"none\" class=\"sc-fog\"/>"))
+			o_26 = (J.s(o_26) + ((("<g fill=\"none\" stroke=\"#c8f0e0\" stroke-opacity=\".5\">" + J.mc_join(J.call_static("Array", "from", [{"length": 40.0}, _f144]), "")) + "</g>") + "<path d=\"M0 120Q400 90 800 120T1600 120\" stroke=\"#9ae0c0\" stroke-opacity=\".25\" stroke-width=\"3\" fill=\"none\" class=\"sc-fog\"/>"))
 			return o_26
-		return arFrame("The Drowned Abbot", r_27, _f139, [10.0, "#c8f0e0"])
-	var _f143 = func(r_28 = null):
-		var _f144 = func(c1_18 = null, c2_18 = null):
+		return arFrame("The Drowned Abbot", r_27, _f141, [10.0, "#c8f0e0"])
+	var _f145 = func(r_28 = null):
+		var _f146 = func(c1_18 = null, c2_18 = null):
 			var o_27 = (("<path d=\"M200 700C300 420 560 760 700 520C820 300 1100 600 1200 360C1260 220 1380 200 1420 280\" stroke=\"#140604\" stroke-width=\"90\" fill=\"none\" stroke-linecap=\"round\"/>" + "<path d=\"M200 700C300 420 560 760 700 520C820 300 1100 600 1200 360C1260 220 1380 200 1420 280\" stroke=\"#ff6a1a\" stroke-opacity=\".4\" stroke-width=\"6\" fill=\"none\" stroke-dasharray=\"20 26\" class=\"sc-flk\"/>") + "<path d=\"M1380 250L1470 230L1450 290L1400 310Z\" fill=\"#140604\"/><ellipse cx=\"1440\" cy=\"262\" rx=\"8\" ry=\"4\" fill=\"#ffd060\" class=\"sc-flk\"/>")
 			var i_52 = 0.0
-			var _first145 = true
+			var _first147 = true
 			while true:
-				if not _first145:
+				if not _first147:
 					i_52 = J.n(i_52) + 1.0
 					pass
-				_first145 = false
+				_first147 = false
 				if not (J.lt(i_52, 12.0)):
 					break
 				var t_2 = J.div(J.n(i_52), 12.0)
@@ -1013,29 +1029,29 @@ static func _top():
 				o_27 = (J.s(o_27) + (((("<path d=\"M" + J.mc_toFixed(x_61, 0.0)) + " ") + J.mc_toFixed((J.n(y_43) - 40.0), 0.0)) + "l14 -40l14 40\" fill=\"#140604\"/>"))
 				pass
 			return J.add(o_27, scGlow(800.0, 700.0, 300.0, "#ff6a1a", 0.2))
-		return arFrame("The Cinder Wyrm", r_28, _f144, [60.0, "#ffa040", "sc-ember"])
-	var _f146 = func(r_29 = null):
-		var _f147 = func(c1_19 = null, c2_19 = null):
+		return arFrame("The Cinder Wyrm", r_28, _f146, [60.0, "#ffa040", "sc-ember"])
+	var _f148 = func(r_29 = null):
+		var _f149 = func(c1_19 = null, c2_19 = null):
 			var o_28 = ""
 			var row_1 = 0.0
-			var _first148 = true
+			var _first150 = true
 			while true:
-				if not _first148:
+				if not _first150:
 					row_1 = J.n(row_1) + 1.0
 					pass
-				_first148 = false
+				_first150 = false
 				if not (J.lt(row_1, 4.0)):
 					break
 				var n = (7.0 + (J.n(row_1) * 2.0))
 				var y_44 = (420.0 + (J.n(row_1) * 80.0))
 				var sc = (0.6 + (J.n(row_1) * 0.2))
 				var i_53 = 0.0
-				var _first149 = true
+				var _first151 = true
 				while true:
-					if not _first149:
+					if not _first151:
 						i_53 = J.n(i_53) + 1.0
 						pass
-					_first149 = false
+					_first151 = false
 					if not (J.lt(i_53, n)):
 						break
 					var x_62 = (800.0 + ((J.n(i_53) - J.div((J.n(n) - 1.0), 2.0)) * (110.0 * J.n(sc))))
@@ -1044,17 +1060,17 @@ static func _top():
 				pass
 			o_28 = (J.s(o_28) + (J.s(arRing(800.0, 200.0, 90.0, c2_19, 4.0, 0.4, "sc-flk")) + "<path d=\"M760 0L840 0L900 420H700Z\" fill=\"url(#arS)\"/>"))
 			return o_28
-		return arFrame("The Choir Eternal", r_29, _f147, [26.0, "#fff4d8"])
-	var _f150 = func(r_30 = null):
-		var _f151 = func(c1_20 = null, c2_20 = null):
+		return arFrame("The Choir Eternal", r_29, _f149, [26.0, "#fff4d8"])
+	var _f152 = func(r_30 = null):
+		var _f153 = func(c1_20 = null, c2_20 = null):
 			var o_29 = ""
 			var i_54 = 0.0
-			var _first152 = true
+			var _first154 = true
 			while true:
-				if not _first152:
+				if not _first154:
 					i_54 = J.n(i_54) + 1.0
 					pass
-				_first152 = false
+				_first154 = false
 				if not (J.lt(i_54, 26.0)):
 					break
 				var x0 = (J.n(J.fcall(r_30, [])) * 1600.0)
@@ -1066,17 +1082,17 @@ static func _top():
 				pass
 			o_29 = (J.s(o_29) + "<path d=\"M720 380L740 300L770 350L800 270L830 350L860 300L880 380Z\" fill=\"#6a8a2a\" opacity=\".5\"/><circle cx=\"800\" cy=\"420\" r=\"70\" fill=\"#0c0e06\"/><ellipse cx=\"780\" cy=\"410\" rx=\"9\" ry=\"12\" fill=\"#c8e060\" class=\"sc-flk\"/><ellipse cx=\"820\" cy=\"410\" rx=\"9\" ry=\"12\" fill=\"#c8e060\" class=\"sc-flk\"/>")
 			return o_29
-		return arFrame("The Rootking", r_30, _f151, [30.0, "#c8e090"])
-	var _f153 = func(r_31 = null):
-		var _f154 = func(c1_21 = null, c2_21 = null):
+		return arFrame("The Rootking", r_30, _f153, [30.0, "#c8e090"])
+	var _f155 = func(r_31 = null):
+		var _f156 = func(c1_21 = null, c2_21 = null):
 			var o_30 = ""
 			var i_55 = 0.0
-			var _first155 = true
+			var _first157 = true
 			while true:
-				if not _first155:
+				if not _first157:
 					i_55 = J.n(i_55) + 1.0
 					pass
-				_first155 = false
+				_first157 = false
 				if not (J.lt(i_55, 9.0)):
 					break
 				var d_4 = "M800 420"
@@ -1084,12 +1100,12 @@ static func _top():
 				var y_45 = 420.0
 				var a_18 = (J.div(((J.n(i_55) * PI) * 2.0), 9.0) + (J.n(J.fcall(r_31, [])) * 0.3))
 				var k_6 = 0.0
-				var _first156 = true
+				var _first158 = true
 				while true:
-					if not _first156:
+					if not _first158:
 						k_6 = J.n(k_6) + 1.0
 						pass
-					_first156 = false
+					_first158 = false
 					if not (J.lt(k_6, 8.0)):
 						break
 					x_63 = J.add(x_63, (J.m_cos(J.add(a_18, ((J.n(J.fcall(r_31, [])) - 0.5) * 0.8))) * 70.0))
@@ -1100,31 +1116,31 @@ static func _top():
 				pass
 			o_30 = (J.s(o_30) + ("<ellipse cx=\"800\" cy=\"420\" rx=\"120\" ry=\"160\" fill=\"#050303\"/><ellipse cx=\"800\" cy=\"420\" rx=\"120\" ry=\"160\" fill=\"none\" stroke=\"#e8564a\" stroke-opacity=\".4\" stroke-width=\"3\"/>" + "<path d=\"M700 290L720 220L750 270L800 200L850 270L880 220L900 290Z\" fill=\"#0a0606\" stroke=\"#e8564a\" stroke-opacity=\".6\" stroke-width=\"2\"/>"))
 			return o_30
-		return arFrame("The Nameless Sovereign", r_31, _f154, [36.0, "#e8564a", "sc-ember"])
-	ARENAS = {"The Rat King": _f67, "The Crypt Warden": _f71, "The Ember Knight": _f74, "The Bishop of Teeth": _f78, "The Orchard Mother": _f83, "The Pale Sovereign": _f87, "The Gate Hound": _f91, "Cinder Matron": _f95, "The Iron Inquisitor": _f100, "Lord of Flies": _f105, "The Bone Cantor": _f109, "Duke of Chains": _f114, "The Pale Executioner": _f119, "Archdevil Vael": _f121, "The Hollow Seraph": _f125, "Abaddon, King of Hell": _f130, "The Plague Matriarch": _f134, "The Drowned Abbot": _f138, "The Cinder Wyrm": _f143, "The Choir Eternal": _f146, "The Rootking": _f150, "The Nameless Sovereign": _f153}
-	var _f157 = func(r_32 = null):
-		var _f158 = func(c1_22 = null, c2_22 = null):
+		return arFrame("The Nameless Sovereign", r_31, _f156, [36.0, "#e8564a", "sc-ember"])
+	ARENAS = {"The Rat King": _f69, "The Crypt Warden": _f73, "The Ember Knight": _f76, "The Bishop of Teeth": _f80, "The Orchard Mother": _f85, "The Pale Sovereign": _f89, "The Gate Hound": _f93, "Cinder Matron": _f97, "The Iron Inquisitor": _f102, "Lord of Flies": _f107, "The Bone Cantor": _f111, "Duke of Chains": _f116, "The Pale Executioner": _f121, "Archdevil Vael": _f123, "The Hollow Seraph": _f127, "Abaddon, King of Hell": _f132, "The Plague Matriarch": _f136, "The Drowned Abbot": _f140, "The Cinder Wyrm": _f145, "The Choir Eternal": _f148, "The Rootking": _f152, "The Nameless Sovereign": _f155}
+	var _f159 = func(r_32 = null):
+		var _f160 = func(c1_22 = null, c2_22 = null):
 			var o_31 = "<path d=\"M500 760Q520 300 800 260Q1080 300 1100 760Z\" fill=\"#050403\"/>"
 			o_31 = (J.s(o_31) + (("<path d=\"M800 300L560 360V720L800 680ZM800 300L1040 360V720L800 680Z\" fill=\"#0c0908\"/><path d=\"M800 300V680\" stroke=\"" + J.s(c2_22)) + "\" stroke-opacity=\".5\" stroke-width=\"3\"/>"))
 			var i_56 = 0.0
-			var _first159 = true
+			var _first161 = true
 			while true:
-				if not _first159:
+				if not _first161:
 					i_56 = J.n(i_56) + 1.0
 					pass
-				_first159 = false
+				_first161 = false
 				if not (J.lt(i_56, 10.0)):
 					break
 				var y_46 = (400.0 + (J.n(i_56) * 28.0))
 				o_31 = (J.s(o_31) + (((((((((("<path d=\"M590 " + J.s(J.add(y_46, 6.0))) + "L780 ") + J.s(y_46)) + "M820 ") + J.s(y_46)) + "L1010 ") + J.s(J.add(y_46, 6.0))) + "\" stroke=\"") + J.s(c2_22)) + "\" stroke-opacity=\".18\" stroke-width=\"2\"/>"))
 				pass
 			var i_57 = 0.0
-			var _first160 = true
+			var _first162 = true
 			while true:
-				if not _first160:
+				if not _first162:
 					i_57 = J.n(i_57) + 1.0
 					pass
-				_first160 = false
+				_first162 = false
 				if not (J.lt(i_57, 24.0)):
 					break
 				var x_64 = (200.0 + (J.n(J.fcall(r_32, [])) * 1200.0))
@@ -1132,13 +1148,13 @@ static func _top():
 				var a_19 = J.mc_toFixed(((J.n(J.fcall(r_32, [])) * 80.0) - 40.0), 0.0)
 				o_31 = (J.s(o_31) + (((((((((((("<g transform=\"rotate(" + J.s(a_19)) + " ") + J.mc_toFixed(x_64, 0.0)) + " ") + J.mc_toFixed(y_47, 0.0)) + ")\" class=\"sc-fog") + (" d2" if J.t(J.mod(i_57, 2.0)) else "")) + "\"><path d=\"M") + J.mc_toFixed((J.n(x_64) - 14.0), 0.0)) + " ") + J.mc_toFixed((J.n(y_47) - 18.0), 0.0)) + "h26l4 4v32h-30z\" fill=\"#d8ccb0\" opacity=\".16\"/></g>"))
 				pass
-			var _f161 = func(_u_7 = null, i_58 = null):
+			var _f163 = func(_u_7 = null, i_58 = null):
 				var x_65 = (640.0 + (J.n(i_58) * 29.0))
 				return (("<path d=\"M" + J.s(x_65)) + " 640l8 -40l8 40z\"/>")
-			o_31 = (J.s(o_31) + ((("<g fill=\"#e3d6b8\" opacity=\".5\">" + J.mc_join(J.call_static("Array", "from", [{"length": 12.0}, _f161]), "")) + "</g>") + J.s(arEyes(r_32, 18.0, c2_22, 200.0, 700.0))))
+			o_31 = (J.s(o_31) + ((("<g fill=\"#e3d6b8\" opacity=\".5\">" + J.mc_join(J.call_static("Array", "from", [{"length": 12.0}, _f163]), "")) + "</g>") + J.s(arEyes(r_32, 18.0, c2_22, 200.0, 700.0))))
 			return o_31
-		return arFrame("The Hunger", r_32, _f158, [40.0, "#e8c060"])
-	J.si(ARENAS, "The Hunger", _f157)
+		return arFrame("The Hunger", r_32, _f160, [40.0, "#e8c060"])
+	J.si(ARENAS, "The Hunger", _f159)
 	SC_TINT = {"town": "#e8c890", "g0": "#e0b060", "g1": "#80c0a8", "g2": "#ff7a3c", "g3": "#f0d098", "g4": "#c8c870", "g5": "#e8dec6", "g6": "#e8c060", "rift": "#e8564a", "tower": "#ff5a2a"}
 	SC_DEFS = "<defs><filter id=\"scB\" x=\"-30%\" y=\"-200%\" width=\"160%\" height=\"500%\"><feGaussianBlur stdDeviation=\"34\"/></filter><filter id=\"scB2\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\"><feGaussianBlur stdDeviation=\"6\"/></filter></defs>"
 	scThumbsOn = false
@@ -1146,47 +1162,55 @@ static func _top():
 	LANGS = {"en": "English", "tr": "Türkçe"}
 	VIEW = {"size": 0.0, "calm": false, "hc": false, "nobg": false, "lang": "en", "fx": "auto", "army": "grid", "fold": {}, "notitle": false, "dawn": "open", "bag": "all", "tmap": "plan"}
 	FX_MODES = {"auto": "Auto", "full": "Full", "light": "Light"}
-	var _t162 = J.call_static("localStorage", "getItem", ["lotd-view"])
-	var v_1 = J.call_static("JSON", "parse", [(_t162 if (_t162 is Array or _t162 is Dictionary or (_t162 and _t162 == _t162)) else "null")])
-	if ((v_1 is Array or v_1 is Dictionary or (v_1 and v_1 == v_1)) and J.eq(J.typeof_(v_1), "object")):
-		if VIEW is Dictionary: VIEW["size"] = L_GameData.clamp_((J.n((v_1.get("size") if v_1 is Dictionary else J.g(v_1, "size"))) if J.t(J.n((v_1.get("size") if v_1 is Dictionary else J.g(v_1, "size")))) else 0.0), (-1.0), 3.0)
-		else: J.sk(VIEW, "size", L_GameData.clamp_((J.n((v_1.get("size") if v_1 is Dictionary else J.g(v_1, "size"))) if J.t(J.n((v_1.get("size") if v_1 is Dictionary else J.g(v_1, "size")))) else 0.0), (-1.0), 3.0))
-		if VIEW is Dictionary: VIEW["calm"] = (not not J.t((v_1.get("calm") if v_1 is Dictionary else J.g(v_1, "calm"))))
-		else: J.sk(VIEW, "calm", (not not J.t((v_1.get("calm") if v_1 is Dictionary else J.g(v_1, "calm")))))
-		if VIEW is Dictionary: VIEW["hc"] = (not not J.t((v_1.get("hc") if v_1 is Dictionary else J.g(v_1, "hc"))))
-		else: J.sk(VIEW, "hc", (not not J.t((v_1.get("hc") if v_1 is Dictionary else J.g(v_1, "hc")))))
-		if VIEW is Dictionary: VIEW["nobg"] = (not not J.t((v_1.get("nobg") if v_1 is Dictionary else J.g(v_1, "nobg"))))
-		else: J.sk(VIEW, "nobg", (not not J.t((v_1.get("nobg") if v_1 is Dictionary else J.g(v_1, "nobg")))))
-		if VIEW is Dictionary: VIEW["notitle"] = (not not J.t((v_1.get("notitle") if v_1 is Dictionary else J.g(v_1, "notitle"))))
-		else: J.sk(VIEW, "notitle", (not not J.t((v_1.get("notitle") if v_1 is Dictionary else J.g(v_1, "notitle")))))
-		if VIEW is Dictionary: VIEW["bag"] = ((v_1.get("bag") if v_1 is Dictionary else J.g(v_1, "bag")) if J.mc_includes(["all", "weapon", "armor", "relic"], (v_1.get("bag") if v_1 is Dictionary else J.g(v_1, "bag"))) else "all")
-		else: J.sk(VIEW, "bag", ((v_1.get("bag") if v_1 is Dictionary else J.g(v_1, "bag")) if J.mc_includes(["all", "weapon", "armor", "relic"], (v_1.get("bag") if v_1 is Dictionary else J.g(v_1, "bag"))) else "all"))
-		if VIEW is Dictionary: VIEW["tmap"] = ("list" if J.eq((v_1.get("tmap") if v_1 is Dictionary else J.g(v_1, "tmap")), "list") else "plan")
-		else: J.sk(VIEW, "tmap", ("list" if J.eq((v_1.get("tmap") if v_1 is Dictionary else J.g(v_1, "tmap")), "list") else "plan"))
-		if VIEW is Dictionary: VIEW["lang"] = ((v_1.get("lang") if v_1 is Dictionary else J.g(v_1, "lang")) if J.t(J.gi(LANGS, (v_1.get("lang") if v_1 is Dictionary else J.g(v_1, "lang")))) else "en")
-		else: J.sk(VIEW, "lang", ((v_1.get("lang") if v_1 is Dictionary else J.g(v_1, "lang")) if J.t(J.gi(LANGS, (v_1.get("lang") if v_1 is Dictionary else J.g(v_1, "lang")))) else "en"))
-		if VIEW is Dictionary: VIEW["fx"] = ((v_1.get("fx") if v_1 is Dictionary else J.g(v_1, "fx")) if J.t(J.gi(FX_MODES, (v_1.get("fx") if v_1 is Dictionary else J.g(v_1, "fx")))) else "auto")
-		else: J.sk(VIEW, "fx", ((v_1.get("fx") if v_1 is Dictionary else J.g(v_1, "fx")) if J.t(J.gi(FX_MODES, (v_1.get("fx") if v_1 is Dictionary else J.g(v_1, "fx")))) else "auto"))
-		if VIEW is Dictionary: VIEW["army"] = ("compact" if J.eq((v_1.get("army") if v_1 is Dictionary else J.g(v_1, "army")), "compact") else "grid")
-		else: J.sk(VIEW, "army", ("compact" if J.eq((v_1.get("army") if v_1 is Dictionary else J.g(v_1, "army")), "compact") else "grid"))
-		if VIEW is Dictionary: VIEW["dawn"] = ((v_1.get("dawn") if v_1 is Dictionary else J.g(v_1, "dawn")) if (J.eq((v_1.get("dawn") if v_1 is Dictionary else J.g(v_1, "dawn")), "btn") or J.eq((v_1.get("dawn") if v_1 is Dictionary else J.g(v_1, "dawn")), "off")) else "open")
-		else: J.sk(VIEW, "dawn", ((v_1.get("dawn") if v_1 is Dictionary else J.g(v_1, "dawn")) if (J.eq((v_1.get("dawn") if v_1 is Dictionary else J.g(v_1, "dawn")), "btn") or J.eq((v_1.get("dawn") if v_1 is Dictionary else J.g(v_1, "dawn")), "off")) else "open"))
-		if (J.t((v_1.get("fold") if v_1 is Dictionary else J.g(v_1, "fold"))) and J.eq(J.typeof_((v_1.get("fold") if v_1 is Dictionary else J.g(v_1, "fold"))), "object")):
-			for k_7 in J.iter(["equip", "quest", "bounty", "goal"]):
-				if J.t(J.gi((v_1.get("fold") if v_1 is Dictionary else J.g(v_1, "fold")), k_7)):
-					J.si((VIEW.get("fold") if VIEW is Dictionary else J.g(VIEW, "fold")), k_7, true)
+	var _xs164 = J.exc_save()
+	var _t165 = J.call_static("localStorage", "getItem", ["lotd-view"])
+	var v_1 = J.call_static("JSON", "parse", [(_t165 if (_t165 is Array or _t165 is Dictionary or (_t165 and _t165 == _t165)) else "null")])
+	pass
+	if J.exc == null:
+		if ((v_1 is Array or v_1 is Dictionary or (v_1 and v_1 == v_1)) and J.eq(J.typeof_(v_1), "object")):
+			if VIEW is Dictionary: VIEW["size"] = L_GameData.clamp_((J.n((v_1.get("size") if v_1 is Dictionary else J.g(v_1, "size"))) if J.t(J.n((v_1.get("size") if v_1 is Dictionary else J.g(v_1, "size")))) else 0.0), (-1.0), 3.0)
+			else: J.sk(VIEW, "size", L_GameData.clamp_((J.n((v_1.get("size") if v_1 is Dictionary else J.g(v_1, "size"))) if J.t(J.n((v_1.get("size") if v_1 is Dictionary else J.g(v_1, "size")))) else 0.0), (-1.0), 3.0))
+			if VIEW is Dictionary: VIEW["calm"] = (not not J.t((v_1.get("calm") if v_1 is Dictionary else J.g(v_1, "calm"))))
+			else: J.sk(VIEW, "calm", (not not J.t((v_1.get("calm") if v_1 is Dictionary else J.g(v_1, "calm")))))
+			if VIEW is Dictionary: VIEW["hc"] = (not not J.t((v_1.get("hc") if v_1 is Dictionary else J.g(v_1, "hc"))))
+			else: J.sk(VIEW, "hc", (not not J.t((v_1.get("hc") if v_1 is Dictionary else J.g(v_1, "hc")))))
+			if VIEW is Dictionary: VIEW["nobg"] = (not not J.t((v_1.get("nobg") if v_1 is Dictionary else J.g(v_1, "nobg"))))
+			else: J.sk(VIEW, "nobg", (not not J.t((v_1.get("nobg") if v_1 is Dictionary else J.g(v_1, "nobg")))))
+			if VIEW is Dictionary: VIEW["notitle"] = (not not J.t((v_1.get("notitle") if v_1 is Dictionary else J.g(v_1, "notitle"))))
+			else: J.sk(VIEW, "notitle", (not not J.t((v_1.get("notitle") if v_1 is Dictionary else J.g(v_1, "notitle")))))
+			if VIEW is Dictionary: VIEW["bag"] = ((v_1.get("bag") if v_1 is Dictionary else J.g(v_1, "bag")) if J.mc_includes(["all", "weapon", "armor", "relic"], (v_1.get("bag") if v_1 is Dictionary else J.g(v_1, "bag"))) else "all")
+			else: J.sk(VIEW, "bag", ((v_1.get("bag") if v_1 is Dictionary else J.g(v_1, "bag")) if J.mc_includes(["all", "weapon", "armor", "relic"], (v_1.get("bag") if v_1 is Dictionary else J.g(v_1, "bag"))) else "all"))
+			if VIEW is Dictionary: VIEW["tmap"] = ("list" if J.eq((v_1.get("tmap") if v_1 is Dictionary else J.g(v_1, "tmap")), "list") else "plan")
+			else: J.sk(VIEW, "tmap", ("list" if J.eq((v_1.get("tmap") if v_1 is Dictionary else J.g(v_1, "tmap")), "list") else "plan"))
+			if VIEW is Dictionary: VIEW["lang"] = ((v_1.get("lang") if v_1 is Dictionary else J.g(v_1, "lang")) if J.t(J.gi(LANGS, (v_1.get("lang") if v_1 is Dictionary else J.g(v_1, "lang")))) else "en")
+			else: J.sk(VIEW, "lang", ((v_1.get("lang") if v_1 is Dictionary else J.g(v_1, "lang")) if J.t(J.gi(LANGS, (v_1.get("lang") if v_1 is Dictionary else J.g(v_1, "lang")))) else "en"))
+			if VIEW is Dictionary: VIEW["fx"] = ((v_1.get("fx") if v_1 is Dictionary else J.g(v_1, "fx")) if J.t(J.gi(FX_MODES, (v_1.get("fx") if v_1 is Dictionary else J.g(v_1, "fx")))) else "auto")
+			else: J.sk(VIEW, "fx", ((v_1.get("fx") if v_1 is Dictionary else J.g(v_1, "fx")) if J.t(J.gi(FX_MODES, (v_1.get("fx") if v_1 is Dictionary else J.g(v_1, "fx")))) else "auto"))
+			if VIEW is Dictionary: VIEW["army"] = ("compact" if J.eq((v_1.get("army") if v_1 is Dictionary else J.g(v_1, "army")), "compact") else "grid")
+			else: J.sk(VIEW, "army", ("compact" if J.eq((v_1.get("army") if v_1 is Dictionary else J.g(v_1, "army")), "compact") else "grid"))
+			if VIEW is Dictionary: VIEW["dawn"] = ((v_1.get("dawn") if v_1 is Dictionary else J.g(v_1, "dawn")) if (J.eq((v_1.get("dawn") if v_1 is Dictionary else J.g(v_1, "dawn")), "btn") or J.eq((v_1.get("dawn") if v_1 is Dictionary else J.g(v_1, "dawn")), "off")) else "open")
+			else: J.sk(VIEW, "dawn", ((v_1.get("dawn") if v_1 is Dictionary else J.g(v_1, "dawn")) if (J.eq((v_1.get("dawn") if v_1 is Dictionary else J.g(v_1, "dawn")), "btn") or J.eq((v_1.get("dawn") if v_1 is Dictionary else J.g(v_1, "dawn")), "off")) else "open"))
+			if (J.t((v_1.get("fold") if v_1 is Dictionary else J.g(v_1, "fold"))) and J.eq(J.typeof_((v_1.get("fold") if v_1 is Dictionary else J.g(v_1, "fold"))), "object")):
+				for k_7 in J.iter(["equip", "quest", "bounty", "goal"]):
+					if J.t(J.gi((v_1.get("fold") if v_1 is Dictionary else J.g(v_1, "fold")), k_7)):
+						J.si((VIEW.get("fold") if VIEW is Dictionary else J.g(VIEW, "fold")), k_7, true)
+						pass
 					pass
 				pass
 			pass
-		pass
-	else:
-		if VIEW is Dictionary: VIEW["calm"] = (not not (J.t(J.g(J.builtin("window"), "matchMedia")) and J.t(J.g(J.fcall(J.get_global("matchMedia"), ["(prefers-reduced-motion: reduce)"]), "matches"))))
-		else: J.sk(VIEW, "calm", (not not (J.t(J.g(J.builtin("window"), "matchMedia")) and J.t(J.g(J.fcall(J.get_global("matchMedia"), ["(prefers-reduced-motion: reduce)"]), "matches")))))
-		if J.le(J.g(J.builtin("window"), "innerWidth"), 540.0):
-			if VIEW is Dictionary: VIEW["fold"] = {"equip": true, "bounty": true}
-			else: J.sk(VIEW, "fold", {"equip": true, "bounty": true})
+		else:
+			if VIEW is Dictionary: VIEW["calm"] = (not not (J.t(J.g(J.builtin("window"), "matchMedia")) and J.t(J.g(J.fcall(J.get_global("matchMedia"), ["(prefers-reduced-motion: reduce)"]), "matches"))))
+			else: J.sk(VIEW, "calm", (not not (J.t(J.g(J.builtin("window"), "matchMedia")) and J.t(J.g(J.fcall(J.get_global("matchMedia"), ["(prefers-reduced-motion: reduce)"]), "matches")))))
+			if J.le(J.g(J.builtin("window"), "innerWidth"), 540.0):
+				if VIEW is Dictionary: VIEW["fold"] = {"equip": true, "bounty": true}
+				else: J.sk(VIEW, "fold", {"equip": true, "bounty": true})
+				pass
 			pass
 		pass
+	if J.exc != null:
+		var e_2 = J.exc_take()
+		pass
+	J.exc_restore(_xs164)
 	FOLD_NAME = {"equip": "Equipment", "quest": "Daily quest", "bounty": "Bounty board", "goal": "What next"}
 
 static func sfxCtx():
@@ -1258,139 +1282,152 @@ static func sfx__f(kind = null):
 		pass
 	J.si((SFX.get("last") if SFX is Dictionary else J.g(SFX, "last")), kind, now)
 	var c = [null]
+	var _xs1 = J.exc_save()
 	c[0] = sfxCtx()
+	pass
+	if J.exc != null:
+		var e = J.exc_take()
+		return null
+		pass
+	J.exc_restore(_xs1)
 	if not J.t(c[0]):
 		return null
 		pass
-	var _sw1 = kind
-	var _m2 = false
+	var _xs2 = J.exc_save()
+	var _sw3 = kind
+	var _m4 = false
 	while true:
-		if not _m2 and (_sw1 is String and _sw1 == "strike"):
-			_m2 = true
-		if _m2:
+		if not _m4 and (_sw3 is String and _sw3 == "strike"):
+			_m4 = true
+		if _m4:
 			noise(c[0], 0.09, 0.25, 1800.0)
 			tone(c[0], 140.0, 70.0, 0.1, "triangle", 0.18)
 			break
 			pass
-		if not _m2 and (_sw1 is String and _sw1 == "skill"):
-			_m2 = true
-		if _m2:
+		if not _m4 and (_sw3 is String and _sw3 == "skill"):
+			_m4 = true
+		if _m4:
 			noise(c[0], 0.25, 0.12, 3000.0)
 			tone(c[0], 300.0, 900.0, 0.22, "sine", 0.08)
 			break
 			pass
-		if not _m2 and (_sw1 is String and _sw1 == "hurt"):
-			_m2 = true
-		if _m2:
+		if not _m4 and (_sw3 is String and _sw3 == "hurt"):
+			_m4 = true
+		if _m4:
 			tone(c[0], 130.0, 55.0, 0.18, "square", 0.07)
 			noise(c[0], 0.12, 0.15, 600.0)
 			break
 			pass
-		if not _m2 and (_sw1 is String and _sw1 == "heal"):
-			_m2 = true
-		if _m2:
+		if not _m4 and (_sw3 is String and _sw3 == "heal"):
+			_m4 = true
+		if _m4:
 			tone(c[0], 440.0, 0.0, 0.12, "sine", 0.1)
 			tone(c[0], 660.0, 0.0, 0.16, "sine", 0.1, 0.08)
 			break
 			pass
-		if not _m2 and (_sw1 is String and _sw1 == "kill"):
-			_m2 = true
-		if _m2:
+		if not _m4 and (_sw3 is String and _sw3 == "kill"):
+			_m4 = true
+		if _m4:
 			tone(c[0], 330.0, 110.0, 0.25, "sawtooth", 0.06)
 			break
 			pass
-		if not _m2 and (_sw1 is String and _sw1 == "raise"):
-			_m2 = true
-		if _m2:
+		if not _m4 and (_sw3 is String and _sw3 == "raise"):
+			_m4 = true
+		if _m4:
 			tone(c[0], 180.0, 420.0, 0.5, "sine", 0.12)
 			tone(c[0], 183.0, 425.0, 0.5, "sine", 0.06)
 			break
 			pass
-		if not _m2 and (_sw1 is String and _sw1 == "fail"):
-			_m2 = true
-		if _m2:
+		if not _m4 and (_sw3 is String and _sw3 == "fail"):
+			_m4 = true
+		if _m4:
 			tone(c[0], 220.0, 90.0, 0.3, "triangle", 0.08)
 			break
 			pass
-		if not _m2 and (_sw1 is String and _sw1 == "coin"):
-			_m2 = true
-		if _m2:
+		if not _m4 and (_sw3 is String and _sw3 == "coin"):
+			_m4 = true
+		if _m4:
 			tone(c[0], 1250.0, 0.0, 0.08, "triangle", 0.08)
 			tone(c[0], 1650.0, 0.0, 0.12, "triangle", 0.08, 0.06)
 			break
 			pass
-		if not _m2 and (_sw1 is String and _sw1 == "level"):
-			_m2 = true
-		if _m2:
-			var _f3 = func(f = null, i = null):
+		if not _m4 and (_sw3 is String and _sw3 == "level"):
+			_m4 = true
+		if _m4:
+			var _f5 = func(f = null, i = null):
 				return tone(c[0], f, 0.0, 0.18, "triangle", 0.1, (J.n(i) * 0.09))
-			J.mc_forEach([523.0, 659.0, 784.0, 1047.0], _f3)
+			J.mc_forEach([523.0, 659.0, 784.0, 1047.0], _f5)
 			break
 			pass
-		if not _m2 and (_sw1 is String and _sw1 == "warn"):
-			_m2 = true
-		if _m2:
+		if not _m4 and (_sw3 is String and _sw3 == "warn"):
+			_m4 = true
+		if _m4:
 			tone(c[0], 310.0, 0.0, 0.12, "square", 0.06)
 			tone(c[0], 310.0, 0.0, 0.12, "square", 0.06, 0.18)
 			break
 			pass
-		if not _m2 and (_sw1 is String and _sw1 == "boss"):
-			_m2 = true
-		if _m2:
+		if not _m4 and (_sw3 is String and _sw3 == "boss"):
+			_m4 = true
+		if _m4:
 			tone(c[0], 70.0, 40.0, 0.5, "sawtooth", 0.12)
 			noise(c[0], 0.45, 0.2, 400.0)
 			break
 			pass
-		if not _m2 and (_sw1 is String and _sw1 == "death"):
-			_m2 = true
-		if _m2:
+		if not _m4 and (_sw3 is String and _sw3 == "death"):
+			_m4 = true
+		if _m4:
 			tone(c[0], 200.0, 40.0, 0.9, "sawtooth", 0.1)
 			break
 			pass
-		if not _m2 and (_sw1 is String and _sw1 == "guard"):
-			_m2 = true
-		if _m2:
+		if not _m4 and (_sw3 is String and _sw3 == "guard"):
+			_m4 = true
+		if _m4:
 			noise(c[0], 0.12, 0.22, 700.0)
 			tone(c[0], 95.0, 60.0, 0.18, "triangle", 0.16)
 			tone(c[0], 880.0, 0.0, 0.3, "triangle", 0.035, 0.02)
 			break
 			pass
-		if not _m2 and (_sw1 is String and _sw1 == "guardblow"):
-			_m2 = true
-		if _m2:
+		if not _m4 and (_sw3 is String and _sw3 == "guardblow"):
+			_m4 = true
+		if _m4:
 			noise(c[0], 0.18, 0.3, 900.0)
 			tone(c[0], 160.0, 45.0, 0.3, "square", 0.08)
 			tone(c[0], 620.0, 560.0, 0.4, "triangle", 0.05, 0.03)
 			break
 			pass
-		if not _m2 and (_sw1 is String and _sw1 == "carve"):
-			_m2 = true
-		if _m2:
-			var _f4 = func(d = null):
+		if not _m4 and (_sw3 is String and _sw3 == "carve"):
+			_m4 = true
+		if _m4:
+			var _f6 = func(d = null):
 				return noise(c[0], 0.05, 0.22, 4200.0, d)
-			J.mc_forEach([0.0, 0.11, 0.22], _f4)
+			J.mc_forEach([0.0, 0.11, 0.22], _f6)
 			tone(c[0], 210.0, 0.0, 0.4, "triangle", 0.07, 0.3)
 			break
 			pass
-		if not _m2 and (_sw1 is String and _sw1 == "phase"):
-			_m2 = true
-		if _m2:
+		if not _m4 and (_sw3 is String and _sw3 == "phase"):
+			_m4 = true
+		if _m4:
 			tone(c[0], 55.0, 110.0, 0.7, "sawtooth", 0.1)
 			tone(c[0], 82.0, 41.0, 0.8, "sawtooth", 0.07, 0.1)
 			noise(c[0], 0.6, 0.18, 300.0)
 			break
 			pass
-		if not _m2 and (_sw1 is String and _sw1 == "crumble"):
-			_m2 = true
-		if _m2:
+		if not _m4 and (_sw3 is String and _sw3 == "crumble"):
+			_m4 = true
+		if _m4:
 			noise(c[0], 0.3, 0.14, 1400.0)
-			var _f5 = func(d_1 = null, i_1 = null):
+			var _f7 = func(d_1 = null, i_1 = null):
 				return tone(c[0], (900.0 - (J.n(i_1) * 150.0)), 0.0, 0.05, "triangle", 0.05, d_1)
-			J.mc_forEach([0.0, 0.07, 0.15, 0.24], _f5)
+			J.mc_forEach([0.0, 0.07, 0.15, 0.24], _f7)
 			tone(c[0], 120.0, 50.0, 0.3, "triangle", 0.06)
 			break
 			pass
 		break
+	pass
+	if J.exc != null:
+		var e_1 = J.exc_take()
+		pass
+	J.exc_restore(_xs2)
 
 static func strHash(s = null):
 	var h = 2166136261.0
@@ -1426,7 +1463,7 @@ static func musicScene():
 		return (("boss:" + J.s((b.get("base") if b is Dictionary else J.g(b, "base")))) + ("|2" if J.t((b.get("phase2") if b is Dictionary else J.g(b, "phase2"))) else ""))
 		pass
 	var _f1 = func():
-		return ("town:" + J.s((J.g(L_GameDread.dreadBand(), "id") if (J.eq(J.typeof_(L_GameDread.dreadOn), "function") and J.t(L_GameDread.dreadOn())) else "uneasy")))
+		return ("town:" + J.s((J.g(L_GameDread.dreadBand(), "id") if (J.eq(J.typeof_(J.fv(L_GameDread.dreadOn)), "function") and J.t(L_GameDread.dreadOn())) else "uneasy")))
 	var town = _f1
 	if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"):
 		return (("tower:" + J.s(J.m_min_v([12.0, J.m_floor(J.div(J.bor((J.g((L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower")), "best") if J.t((L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower"))) else (L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower"))), 0.0), 10.0))]))) if J.eq((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "tower") else J.fcall(town, []))
@@ -1501,14 +1538,30 @@ static func stopMusic():
 	if not (c is Array or c is Dictionary or (c and c == c)):
 		return null
 		pass
+	var _xs1 = J.exc_save()
 	J.mcall(J.g((n.get("g") if n is Dictionary else J.g(n, "g")), "gain"), "cancelScheduledValues", [(c.get("currentTime") if c is Dictionary else J.g(c, "currentTime"))])
-	J.mcall(J.g((n.get("g") if n is Dictionary else J.g(n, "g")), "gain"), "setValueAtTime", [J.g(J.g((n.get("g") if n is Dictionary else J.g(n, "g")), "gain"), "value"), (c.get("currentTime") if c is Dictionary else J.g(c, "currentTime"))])
-	J.mcall(J.g((n.get("g") if n is Dictionary else J.g(n, "g")), "gain"), "linearRampToValueAtTime", [0.0001, J.add((c.get("currentTime") if c is Dictionary else J.g(c, "currentTime")), 1.5)])
-	var _f1 = func():
-		var _f2 = func(o = null):
+	pass
+	if J.exc == null:
+		J.mcall(J.g((n.get("g") if n is Dictionary else J.g(n, "g")), "gain"), "setValueAtTime", [J.g(J.g((n.get("g") if n is Dictionary else J.g(n, "g")), "gain"), "value"), (c.get("currentTime") if c is Dictionary else J.g(c, "currentTime"))])
+		pass
+		if J.exc == null:
+			J.mcall(J.g((n.get("g") if n is Dictionary else J.g(n, "g")), "gain"), "linearRampToValueAtTime", [0.0001, J.add((c.get("currentTime") if c is Dictionary else J.g(c, "currentTime")), 1.5)])
+			pass
+	if J.exc != null:
+		var e = J.exc_take()
+		pass
+	J.exc_restore(_xs1)
+	var _f2 = func():
+		var _f3 = func(o = null):
+			var _xs4 = J.exc_save()
 			J.mcall(o, "stop", [])
-		return J.mc_forEach((n.get("src") if n is Dictionary else J.g(n, "src")), _f2)
-	J.fcall(J.get_global("setTimeout"), [_f1, 1700.0])
+			pass
+			if J.exc != null:
+				var e_1 = J.exc_take()
+				pass
+			J.exc_restore(_xs4)
+		return J.mc_forEach((n.get("src") if n is Dictionary else J.g(n, "src")), _f3)
+	J.fcall(J.get_global("setTimeout"), [_f2, 1700.0])
 
 static func musicGraph(c = null, P_ = null):
 	var M = (J.gi(MODES, (P_.get("mode") if P_ is Dictionary else J.g(P_, "mode"))) if J.t(J.gi(MODES, (P_.get("mode") if P_ is Dictionary else J.g(P_, "mode")))) else (MODES.get("aeo") if MODES is Dictionary else J.g(MODES, "aeo")))
@@ -1760,7 +1813,14 @@ static func music():
 		return null
 		pass
 	var c = [null]
+	var _xs1 = J.exc_save()
 	c[0] = sfxCtx()
+	pass
+	if J.exc != null:
+		var e = J.exc_take()
+		return null
+		pass
+	J.exc_restore(_xs1)
 	if not J.t(c[0]):
 		return null
 		pass
@@ -1768,31 +1828,55 @@ static func music():
 	if MUSIC is Dictionary: MUSIC["scene"] = sc
 	else: J.sk(MUSIC, "scene", sc)
 	var n = musicGraph(c[0], themeOf(sc))
-	var _f1 = func():
+	var _f2 = func():
 		if (not J.eq((MUSIC.get("nodes") if MUSIC is Dictionary else J.g(MUSIC, "nodes")), n)):
 			return null
 			pass
+		var _xs3 = J.exc_save()
 		musicTick(c[0], n, J.g(c[0], "currentTime"), (1.5 if J.t(J.g(J.builtin("document"), "hidden")) else 0.35))
-	if n is Dictionary: n["timer"] = J.fcall(J.get_global("setInterval"), [_f1, 120.0])
-	else: J.sk(n, "timer", J.fcall(J.get_global("setInterval"), [_f1, 120.0]))
+		pass
+		if J.exc != null:
+			var e_1 = J.exc_take()
+			pass
+		J.exc_restore(_xs3)
+	if n is Dictionary: n["timer"] = J.fcall(J.get_global("setInterval"), [_f2, 120.0])
+	else: J.sk(n, "timer", J.fcall(J.get_global("setInterval"), [_f2, 120.0]))
 	if MUSIC is Dictionary: MUSIC["nodes"] = n
 	else: J.sk(MUSIC, "nodes", n)
 
 static func musicSetVol(v = null):
 	if MUSIC is Dictionary: MUSIC["vol"] = J.m_max_v([0.0, J.m_min_v([1.0, J.div(J.m_round((J.n(v) * 10.0)), 10.0)])])
 	else: J.sk(MUSIC, "vol", J.m_max_v([0.0, J.m_min_v([1.0, J.div(J.m_round((J.n(v) * 10.0)), 10.0)])]))
+	var _xs1 = J.exc_save()
 	J.call_static("localStorage", "setItem", ["lotd-music-vol", J.s((MUSIC.get("vol") if MUSIC is Dictionary else J.g(MUSIC, "vol")))])
+	pass
+	if J.exc != null:
+		var e = J.exc_take()
+		pass
+	J.exc_restore(_xs1)
 	if (J.gt((MUSIC.get("vol") if MUSIC is Dictionary else J.g(MUSIC, "vol")), 0.0) and not J.t((MUSIC.get("on") if MUSIC is Dictionary else J.g(MUSIC, "on")))):
 		if MUSIC is Dictionary: MUSIC["on"] = true
 		else: J.sk(MUSIC, "on", true)
 		if MUSIC is Dictionary: MUSIC["armed"] = true
 		else: J.sk(MUSIC, "armed", true)
+		var _xs2 = J.exc_save()
 		J.call_static("localStorage", "setItem", ["lotd-music", "on"])
+		pass
+		if J.exc != null:
+			var e_1 = J.exc_take()
+			pass
+		J.exc_restore(_xs2)
 		pass
 	var n = (MUSIC.get("nodes") if MUSIC is Dictionary else J.g(MUSIC, "nodes"))
 	var c = (SFX.get("ctx") if SFX is Dictionary else J.g(SFX, "ctx"))
 	if ((n is Array or n is Dictionary or (n and n == n)) and (c is Array or c is Dictionary or (c and c == c))):
+		var _xs3 = J.exc_save()
 		J.mcall(J.g((n.get("g") if n is Dictionary else J.g(n, "g")), "gain"), "setTargetAtTime", [J.m_max_v([0.0001, (J.n(J.g((n.get("P") if n is Dictionary else J.g(n, "P")), "vol")) * J.n((MUSIC.get("vol") if MUSIC is Dictionary else J.g(MUSIC, "vol"))))]), (c.get("currentTime") if c is Dictionary else J.g(c, "currentTime")), 0.1])
+		pass
+		if J.exc != null:
+			var e_2 = J.exc_take()
+			pass
+		J.exc_restore(_xs3)
 		pass
 
 static func bossBg():
@@ -2280,7 +2364,7 @@ static func scene():
 		return scLift(J.mcall(BACKDROPS, J.key(k), []))
 	var build_ = (_f1 if (boss is Array or boss is Dictionary or (boss and boss == boss)) else _f2)
 	J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "toggle", ["arena", boss])
-	var _t3 = (J.eq(J.typeof_(L_GameCollection.cosOf), "function") if J.t((k if J.t((not (boss is Array or boss is Dictionary or (boss and boss == boss)))) else (not (boss is Array or boss is Dictionary or (boss and boss == boss))))) else (k if J.t((not (boss is Array or boss is Dictionary or (boss and boss == boss)))) else (not (boss is Array or boss is Dictionary or (boss and boss == boss)))))
+	var _t3 = (J.eq(J.typeof_(J.fv(L_GameCollection.cosOf)), "function") if J.t((k if J.t((not (boss is Array or boss is Dictionary or (boss and boss == boss)))) else (not (boss is Array or boss is Dictionary or (boss and boss == boss))))) else (k if J.t((not (boss is Array or boss is Dictionary or (boss and boss == boss)))) else (not (boss is Array or boss is Dictionary or (boss and boss == boss)))))
 	var _t4 = (J.eq(L_GameCollection.cosOf("stage"), k) if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else _t3)
 	var night = ((not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")) if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)) else _t4)
 	var ck = (((J.s(k) + ("|calm" if J.t((VIEW.get("calm") if VIEW is Dictionary else J.g(VIEW, "calm"))) else "")) + ("|night" if (night is Array or night is Dictionary or (night and night == night)) else "")) if (k is Array or k is Dictionary or (k and k == k)) else k)
@@ -2349,29 +2433,47 @@ static func scThumbs():
 		return null
 		pass
 	scThumbsOn = true
-	var _f1 = func(b = null, h = null):
+	var _xs1 = J.exc_save()
+	var _f2 = func(b = null, h = null):
 		return (("url(\"data:image/svg+xml," + J.uri_enc((((("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1600 " + J.s(h)) + "\" preserveAspectRatio=\"xMidYMid slice\"><defs><filter id=\"scB\" x=\"-30%\" y=\"-200%\" width=\"160%\" height=\"500%\"><feGaussianBlur stdDeviation=\"34\"/></filter><filter id=\"scB2\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\"><feGaussianBlur stdDeviation=\"6\"/></filter></defs>") + J.s(scLift(J.mc_replace(b, J.re(" class=\"sc-[^\"]*\"", "g"), "")))) + "</svg>"))) + "\")")
-	var img = _f1
-	var css = ((".gs-vil{background-image:" + J.s(J.fcall(img, [scVillage(), 400.0]))) + "}")
-	var i = 0.0
-	var _first2 = true
-	while true:
-		if not _first2:
-			i = J.n(i) + 1.0
-			pass
-		_first2 = false
-		if not (J.lt(i, (float(L_GameData.DUNGEONS.size()) if L_GameData.DUNGEONS is Array else J.length_(L_GameData.DUNGEONS)))):
-			break
-		if J.t(J.gi(BACKDROPS, ("g" + J.s(i)))):
-			css = (J.s(css) + ((((".gs-g" + J.s(i)) + "{background-image:") + J.s(J.fcall(img, [J.mcall(BACKDROPS, J.key(("g" + J.s(i))), []), 900.0]))) + "}"))
-			pass
+	var img = _f2
+	pass
+	if J.exc == null:
+		var css = ((".gs-vil{background-image:" + J.s(J.fcall(img, [scVillage(), 400.0]))) + "}")
 		pass
-	var st = J.call_static("document", "createElement", ["style"])
-	if st is Dictionary: st["id"] = "sc-thumbs"
-	else: J.sk(st, "id", "sc-thumbs")
-	if st is Dictionary: st["textContent"] = css
-	else: J.sk(st, "textContent", css)
-	J.mcall(J.g(J.builtin("document"), "head"), "appendChild", [st])
+		if J.exc == null:
+			var i = 0.0
+			var _first3 = true
+			while true:
+				if not _first3:
+					i = J.n(i) + 1.0
+					pass
+				_first3 = false
+				if not (J.lt(i, (float(L_GameData.DUNGEONS.size()) if L_GameData.DUNGEONS is Array else J.length_(L_GameData.DUNGEONS)))):
+					break
+				if J.t(J.gi(BACKDROPS, ("g" + J.s(i)))):
+					css = (J.s(css) + ((((".gs-g" + J.s(i)) + "{background-image:") + J.s(J.fcall(img, [J.mcall(BACKDROPS, J.key(("g" + J.s(i))), []), 900.0]))) + "}"))
+					pass
+				pass
+			pass
+			if J.exc == null:
+				var st = J.call_static("document", "createElement", ["style"])
+				pass
+				if J.exc == null:
+					if st is Dictionary: st["id"] = "sc-thumbs"
+					else: J.sk(st, "id", "sc-thumbs")
+					pass
+					if J.exc == null:
+						if st is Dictionary: st["textContent"] = css
+						else: J.sk(st, "textContent", css)
+						pass
+						if J.exc == null:
+							J.mcall(J.g(J.builtin("document"), "head"), "appendChild", [st])
+							pass
+	if J.exc != null:
+		var e = J.exc_take()
+		pass
+	J.exc_restore(_xs1)
 
 static func vbIcon(k = null, lv = null):
 	var V = J.gi(VB_SHAPE, k)

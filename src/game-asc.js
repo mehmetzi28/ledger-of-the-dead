@@ -140,7 +140,7 @@ const ascDreadRest=()=>ascOn('coldtown')?ASC_DREAD_REST:null;
 const ascSiege=()=>ascOn('coldtown')?ASC_SIEGE:1;
 const ascTether=()=>(ascOn('thintether')?ASC_TETHER:TETHER)-rsTether();   /* Undying Legion (game-research.js) */
 const ascArmyHp=()=>ascOn('thintether')?ASC_ARMY_HP:1;
-const ascOmen=()=>ascOn('blackomens')?(Math.random()<ASC_OMEN?pick(ASC_HARSH):null):undefined;   // dayOmen: undefined leaves the dawn as it was
+const ascOmen=()=>ascOn('blackomens')?(Math.random()<ASC_OMEN?pick(ASC_HARSH):null):false;   // dayOmen: false leaves the dawn as it was (not undefined: the Godot port has one null for both)
 const ascSecret=()=>ascOn('wandering')?ASC_SECRET:1;
 const ascSecretHp=()=>ascOn('wandering')?ASC_SECRET_HP:1;
 const ascBind=()=>(ascOn('deepscars')?ASC_BIND:BIND_HP)+rsBind();   /* Second Wind (game-research.js) */

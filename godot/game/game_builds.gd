@@ -181,7 +181,7 @@ static func sgnPath():
 		return null
 		pass
 	var k = J.call_static("Object", "keys", [L_GameProgression.PATHS])
-	var best = J.m_max_v(J.concat_all([J.to_array(J.mc_map(k, L_GameProgression.pathPts))]))
+	var best = J.m_max_v(J.concat_all([J.to_array(J.mc_map(k, J.fv(L_GameProgression.pathPts)))]))
 	if J.lt(best, L_GameProgression.CAP_MIN):
 		return null
 		pass

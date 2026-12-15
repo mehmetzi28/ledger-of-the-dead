@@ -193,13 +193,12 @@ static func renounce():
 		return false
 		pass
 	var c = renounceCost()
-	if J.lt((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), c):
+	if J.lt(J.g(L_GameData.S, "gold"), c):
 		return false
 		pass
 	var _o1 = L_GameData.S
-	var _t2 = (J.n((_o1.get("gold") if _o1 is Dictionary else J.g(_o1, "gold"))) - J.n(c))
-	if _o1 is Dictionary: _o1["gold"] = _t2
-	else: J.sk(_o1, "gold", _t2)
+	var _t2 = (J.n(J.g(_o1, "gold")) - J.n(c))
+	J.sk_acc(_o1, "gold", _t2)
 	L_GamePlayer.tally("renounced")
 	var _f3 = func():
 		J.del(L_GameData.S, "faith")
@@ -345,16 +344,21 @@ static func morrowScorch(e = null, r = null):
 		pass
 	if r is Dictionary: r["scorching"] = 1.0
 	else: J.sk(r, "scorching", 1.0)
+	var _xs1 = J.exc_save()
 	var i = J.mc_indexOf((r.get("enemies") if r is Dictionary else J.g(r, "enemies")), e)
 	var d = J.m_max_v([1.0, J.m_round((J.n((e.get("kb") if e is Dictionary else J.g(e, "kb"))) * J.n(MORROW_SCORCH)))])
-	for o in J.iter([J.gi((r.get("enemies") if r is Dictionary else J.g(r, "enemies")), (J.n(i) - 1.0)), J.gi((r.get("enemies") if r is Dictionary else J.g(r, "enemies")), J.add(i, 1.0))]):
-		if ((o is Array or o is Dictionary or (o and o == o)) and J.gt((o.get("hp") if o is Dictionary else J.g(o, "hp")), 0.0)):
-			L_GameRuns.hurtFoe(o, d, "fire")
-			J.fcall(L_GameRuns.log_, [(((("Morrow's light scorches " + J.s((o.get("name") if o is Dictionary else J.g(o, "name")))) + " for ") + J.s(d)) + "."), "ok"])
+	pass
+	if J.exc == null:
+		for o in J.iter([J.gi((r.get("enemies") if r is Dictionary else J.g(r, "enemies")), (J.n(i) - 1.0)), J.gi((r.get("enemies") if r is Dictionary else J.g(r, "enemies")), J.add(i, 1.0))]):
+			if ((o is Array or o is Dictionary or (o and o == o)) and J.gt((o.get("hp") if o is Dictionary else J.g(o, "hp")), 0.0)):
+				L_GameRuns.hurtFoe(o, d, "fire")
+				J.fcall(L_GameRuns.log_, [(((("Morrow's light scorches " + J.s((o.get("name") if o is Dictionary else J.g(o, "name")))) + " for ") + J.s(d)) + "."), "ok"])
+				pass
 			pass
 		pass
 	if r is Dictionary: r["scorching"] = 0.0
 	else: J.sk(r, "scorching", 0.0)
+	J.exc_restore(_xs1)
 
 static func faithSave(a = null):
 	if ((((not (a is Array or a is Dictionary or (a and a == a)) or J.eq((a.get("id") if a is Dictionary else J.g(a, "id")), "p")) or J.t((a.get("thrall") if a is Dictionary else J.g(a, "thrall")))) or (not J.eq(faithOf(), "hon"))) or not J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")))):
@@ -491,7 +495,7 @@ static func convert_(id = null):
 	return true
 
 static func faithFix(g = null):
-	if ((g.get("faith") if g is Dictionary else J.g(g, "faith")) == null):
+	if not J.has_key(g, "faith"):
 		return null
 		pass
 	var o = (g.get("faith") if g is Dictionary else J.g(g, "faith"))
@@ -639,7 +643,7 @@ static func wardOmen():
 	return o
 
 static func omenNextFix(g = null):
-	if ((g.get("omenNext") if g is Dictionary else J.g(g, "omenNext")) == null):
+	if not J.has_key(g, "omenNext"):
 		return null
 		pass
 	var o = (g.get("omenNext") if g is Dictionary else J.g(g, "omenNext"))

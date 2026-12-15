@@ -416,18 +416,25 @@ static func siteRaise(i = null):
 	if L_GameData.S is Dictionary: L_GameData.S["mode"] = "raise"
 	else: J.sk(L_GameData.S, "mode", "raise")
 	L_GameStory.ST_FROM = (x.get("s") if x is Dictionary else J.g(x, "s"))
+	var _xs1 = J.exc_save()
 	J.sk((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "mana", J.m_max_v([mana, L_GameRuns.raiseCost(c)]))
-	L_GameRuns.tryRaise((c.get("id") if c is Dictionary else J.g(c, "id")), false, true)
-	if J.t((c.get("tried") if c is Dictionary else J.g(c, "tried"))):
-		var _t1 = J.g((J.gi(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "events"), 0.0) if J.t(J.gi(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "events"), 0.0)) else {}), "m")
-		res = {"ok": J.eq((c.get("result") if c is Dictionary else J.g(c, "result")), "raised"), "m": (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else null), "minion": (c.get("minion") if c is Dictionary else J.g(c, "minion"))}
+	pass
+	if J.exc == null:
+		L_GameRuns.tryRaise((c.get("id") if c is Dictionary else J.g(c, "id")), false, true)
 		pass
+		if J.exc == null:
+			if J.t((c.get("tried") if c is Dictionary else J.g(c, "tried"))):
+				var _t2 = J.g((J.gi(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "events"), 0.0) if J.t(J.gi(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "events"), 0.0)) else {}), "m")
+				res = {"ok": J.eq((c.get("result") if c is Dictionary else J.g(c, "result")), "raised"), "m": (_t2 if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else null), "minion": (c.get("minion") if c is Dictionary else J.g(c, "minion"))}
+				pass
+			pass
 	L_GameStory.ST_FROM = null
 	if L_GameData.S is Dictionary: L_GameData.S["run"] = run0
 	else: J.sk(L_GameData.S, "run", run0)
 	if L_GameData.S is Dictionary: L_GameData.S["mode"] = mode0
 	else: J.sk(L_GameData.S, "mode", mode0)
 	J.sk((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "mana", mana)
+	J.exc_restore(_xs1)
 	if J.t((c.get("tried") if c is Dictionary else J.g(c, "tried"))):
 		J.mc_splice((M.get("bodies") if M is Dictionary else J.g(M, "bodies")), i, 1.0)
 		if ((res is Array or res is Dictionary or (res and res == res)) and J.t((res.get("ok") if res is Dictionary else J.g(res, "ok")))):

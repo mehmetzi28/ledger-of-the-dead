@@ -82,6 +82,8 @@ it, and `compare.js` checks it against Node:
     node godot/bridge/compare.js godot --headless --path godot -s res://port/host.gd
 
     node godot/port/fuzzdiff.js 1 3 40     # random seeded play: 3 seeds of 40 presses, every answer compared
+    godot --headless --path godot -s res://port/tests.gd [-- filter]   # the 785 game tests, on the GDScript rules
+    node godot/port/botdiff.js '{"bots":1,"days":12,"modes":["full"]}'   # the balance bot, Node against Godot ("saveAt":[days] compares daily saves)
 
 The fixed tables (`DUNGEONS`, kits, `TR_DICT`...) are taken out of the code into `godot/data/<file>.json` by the same
 translator run, and read back with `J.data()`. They are generated too until the cut-over (R53).

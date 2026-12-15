@@ -41,6 +41,7 @@ static var TITLE_RARITY = null
 static var RARITY_MUL = null
 static var HIDDEN_FROM = null
 static var TITLE = null
+static var save = L_GamePlayer.save__f
 
 static func _top():
 	CON_HP = 5.0
@@ -144,7 +145,7 @@ static func _top():
 	var _f33 = func():
 		return J.ge(J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "soldTro"), 500.0)
 	var _f34 = func():
-		return J.ge((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), 5000.0)
+		return J.ge(J.g(L_GameData.S, "gold"), 5000.0)
 	var _f35 = func():
 		return J.ge(((L_GameData.S.get("bagLv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "bagLv")) if J.t((L_GameData.S.get("bagLv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "bagLv"))) else 0.0), (float(L_GameData.BAG_COST.size()) if L_GameData.BAG_COST is Array else J.length_(L_GameData.BAG_COST)))
 	var _f36 = func():
@@ -422,7 +423,7 @@ static func _top():
 		return J.ge(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl"), 75.0)
 	var _f173 = func(a_1 = null):
 		return J.mc_push(TITLES, {"id": (a_1[0] if a_1 is Array and a_1.size() > 0 else J.gi(a_1, 0.0)), "grp": (a_1[1] if a_1 is Array and a_1.size() > 1 else J.gi(a_1, 1.0)), "name": (a_1[2] if a_1 is Array and a_1.size() > 2 else J.gi(a_1, 2.0)), "req": (a_1[3] if a_1 is Array and a_1.size() > 3 else J.gi(a_1, 3.0)), "ok": (a_1[4] if a_1 is Array and a_1.size() > 4 else J.gi(a_1, 4.0)), "b": (a_1[5] if a_1 is Array and a_1.size() > 5 else J.gi(a_1, 5.0))})
-	J.mc_forEach([["m0", "Gates", "Warren-Born", "Clear the Rat Warren 10 times.", _f44, {"constitution": 1.0}], ["m1", "Gates", "Crypt-Keeper", "Clear the Sunken Crypt 10 times.", _f45, {"intelligence": 2.0}], ["m2", "Gates", "Ember-Tongued", "Clear the Ashen Barrow 12 times.", _f46, {"strength": 2.0}], ["m3", "Gates", "Cantor of Bones", "Clear the Hollow Cathedral 12 times.", _f47, {"will": 2.0}], ["m4", "Gates", "Orchard-Walker", "Clear the Iron Orchard 15 times.", _f48, {"hpp": 4.0}], ["m5", "Gates", "Throne-Breaker", "Clear the Throne of Ash 25 times.", _f49, {"dmgp": 4.0}], ["hd1", "Gates", "Hard-Won", "Clear any gate on Hard.", _f50, {"xpp": 2.0}], ["hd2", "Gates", "Unbowed", "Clear any gate on Brutal.", _f51, {"drp": 2.0}], ["nm0", "Gates", "Nightmare of the Warren", "Clear the Rat Warren on Nightmare.", _f52, {"goldp": 3.0}], ["nm1", "Gates", "Nightmare of the Crypt", "Clear the Sunken Crypt on Nightmare.", _f53, {"manap": 3.0}], ["nm2", "Gates", "Nightmare of the Barrow", "Clear the Ashen Barrow on Nightmare.", _f54, {"hpp": 2.0}], ["nm3", "Gates", "Nightmare of the Cathedral", "Clear the Hollow Cathedral on Nightmare.", _f55, {"mpow": 3.0}], ["nm4", "Gates", "Nightmare of the Orchard", "Clear the Iron Orchard on Nightmare.", _f56, {"dmgp": 2.0}], ["nm5", "Gates", "Nightmare Sovereign", "Clear the Throne of Ash on Nightmare.", _f57, {"dmgp": 2.0, "hpp": 2.0}], ["dm3", "Gates", "The Damned", "Clear a cursed gate on Nightmare.", _f58, {"xpp": 3.0, "goldp": 3.0}], ["sb0", "Gates", "Plague-Ender", "Slay the Plague Matriarch, the Rat Warren's secret master.", _f59, {"xpp": 3.0}], ["sb1", "Gates", "Tide-Breaker", "Slay the Drowned Abbot, the Sunken Crypt's secret master.", _f60, {"manap": 3.0}], ["sb2", "Gates", "Wyrmsbane", "Slay the Cinder Wyrm, the Ashen Barrow's secret master.", _f61, {"dmgp": 2.0}], ["sb3", "Gates", "Last Note", "Slay the Choir Eternal, the Hollow Cathedral's secret master.", _f62, {"mpow": 3.0}], ["sb4", "Gates", "Root-Burner", "Slay the Rootking, the Iron Orchard's secret master.", _f63, {"hpp": 2.0}], ["sb5", "Gates", "The Named", "Slay the Nameless Sovereign, the Throne of Ash's secret master.", _f64, {"dmgp": 3.0, "drp": 2.0}], ["tw75", "Hell Tower", "Ash-Climber", "Reach floor 75 of the Hell Tower.", _f65, {"hpp": 4.0}], ["tw200", "Hell Tower", "Lord of the Abyss", "Reach floor 200 of the Hell Tower.", _f66, {"dmgp": 8.0}], ["twruns", "Hell Tower", "Tower Regular", "Climb the Hell Tower 50 times.", _f67, {"ward": 5.0}], ["c_volatile", "Curses and events", "Ember-Proof", "Clear a gate cursed with Volatile dead.", _f68, {"drp": 2.0}], ["c_drought", "Curses and events", "Dry-Souled", "Clear a gate cursed with Drought.", _f69, {"regen": 1.0}], ["c_fury", "Curses and events", "Fury-Tamer", "Clear a gate cursed with Fury.", _f70, {"drp": 2.0}], ["c_five", "Curses and events", "Five Curses Broken", "Clear a gate under each of Hunger, Mirror, Silent, Long and Thin.", _f71, {"xpp": 4.0}], ["c_paid", "Curses and events", "Paid in Full", "Settle the Rat King's debts.", _f73, {"goldp": 5.0}], ["c_bulwark", "Curses and events", "Wallbreaker", "Clear a gate cursed with Bulwark.", _f74, {"dmgp": 3.0}], ["c_horde", "Curses and events", "Horde-Reaper", "Clear a gate cursed with Horde.", _f75, {"mpow": 4.0}], ["c_25", "Curses and events", "Curse-Eater", "Clear 25 cursed gates.", _f76, {"goldp": 8.0}], ["e_shrine", "Curses and events", "Blood-Sworn", "Feed 10 blood shrines.", _f77, {"dmgp": 3.0}], ["e_pedlar", "Curses and events", "Haggler", "Buy from 10 wandering pedlars.", _f78, {"goldp": 4.0}], ["e_coffer", "Curses and events", "Lockbreaker", "Force open 15 sealed coffers.", _f79, {"goldp": 5.0}], ["e_trap", "Curses and events", "Needle-Scarred", "Spring 5 coffer traps.", _f80, {"hp": 20.0}], ["e_strag", "Curses and events", "Shepherd of Stragglers", "Raise 10 wounded stragglers.", _f81, {"raise": 3.0}], ["s_poison", "Deeds", "Plaguebringer", "Poison foes 200 times with Venomous minions.", _f82, {"mpow": 3.0}], ["s_cure", "Deeds", "Bloodless", "Cure bleeding, burns or poison 25 times.", _f83, {"hpp": 3.0}], ["s_venom", "Deeds", "Venom-Keeper", "Command a Venomous minion.", _f84, {"mpow": 2.0}], ["p_25", "Deeds", "Tippler", "Drink 25 potions.", _f86, {"hp": 15.0}], ["p_100", "Deeds", "Alchemist's Friend", "Drink 100 potions.", _f87, {"manap": 5.0}], ["k_spear", "Deeds", "Spearwright", "Hurl 100 Bone Spears.", _f88, {"atk": 3.0}], ["k_blast", "Deeds", "Corpse-Burster", "Set off 50 Corpse Explosions.", _f89, {"siph": 4.0}], ["k_chill", "Deeds", "Frostbinder", "Freeze 50 foes with Grave Chill.", _f90, {"siph": 3.0}], ["k_reap", "Deeds", "Reaper of Souls", "Reap 100 times.", _f91, {"dmgp": 3.0}], ["k_master3", "Deeds", "Adept of Bones", "Master three skills.", _f92, {"intelligence": 2.0}], ["k_all", "Deeds", "Fully Versed", "Learn every skill.", _f94, {"manap": 4.0}], ["f_crit", "Deeds", "Keen Eye", "Land 100 critical hits (you or your army).", _f96, {"crit": 2.0}], ["f_crit1000", "Deeds", "Butcher's Eye", "Land 1,000 critical hits.", _f97, {"crit": 4.0}], ["f_flawless", "Deeds", "Untouched", "Clear a gate without losing any HP.", _f98, {"ward": 4.0}], ["f_last", "Deeds", "Last Breath", "Win a room with 10% of your HP or less.", _f99, {"drp": 3.0}], ["f_boss25", "Deeds", "Giant-Slayer", "Defeat 25 bosses or wardens.", _f100, {"dmgp": 3.0}], ["f_elite100", "Deeds", "Elite Hunter", "Defeat 100 elites.", _f101, {"crit": 2.0, "goldp": 2.0}], ["g_gold", "Deeds", "Merchant Prince", "Find 50,000 gold in your runs.", _f102, {"goldp": 6.0}], ["g_items", "Deeds", "Collector", "Find 200 pieces of gear.", _f103, {"goldp": 3.0}], ["g_reforge", "Deeds", "Reforger", "Reforge gear 25 times.", _f104, {"mana": 15.0}], ["g_sold", "Deeds", "Junk Dealer", "Sell 100 pieces of gear.", _f105, {"goldp": 4.0}], ["g_roll3", "Deeds", "Fortune's Favourite", "Own a Legendary with three bonus lines.", roll3, {"xpp": 3.0}], ["a_boss", "Deeds", "Kingmaker", "Raise a boss.", _f106, {"mpow": 3.0}], ["a_raise500", "Deeds", "Boneyard Lord", "Raise 500 minions.", _f107, {"mpow": 6.0}], ["a_traits", "Deeds", "Menagerie", "Command minions with every common trait at once.", _f108, {"mpow": 4.0}], ["a_elders", "Deeds", "Elder Council", "Command three Elder minions at once.", _f111, {"mpow": 5.0}], ["a_raid1", "Deeds", "Absent Warlord", "Win a raid led by a Commander.", _f113, {"goldp": 4.0}], ["a_raid25", "Deeds", "General of the Dead", "Win 25 raids.", _f114, {"mpow": 5.0, "goldp": 4.0}], ["x_long", "Deeds", "Long Road", "Bring a squad home whole from an expedition of two nights.", _f115, {"goldp": 4.0}], ["x_hunt", "Deeds", "Hunt Master", "Come home from 10 hunts with spoils.", _f116, {"dmgp": 4.0}], ["x_clean", "Deeds", "Not a Scratch", "Come home from 20 expeditions with spoils and no one lost.", _f117, {"mpow": 5.0}], ["x_rally", "Deeds", "Rallying Cry", "Rally your dead 100 times.", _f118, {"mpow": 4.0, "dmgp": 3.0}], ["r_stakes", "Deeds", "High Stakes", "Win 5 wagers against the rival.", _f119, {"goldp": 4.0, "mpow": 3.0}], ["r_reclaim", "Deeds", "Reclaimer", "Win back 10 bodies the rival stole.", _f120, {"mpow": 5.0}], ["r_end", "Deeds", "Last Word", "End the rival after the Reckoning.", _f121, {"dmgp": 4.0, "mpow": 3.0}], ["r_spare", "Deeds", "Mercy in Red Ink", "Spare the rival after the Reckoning.", _f122, {"hpp": 4.0, "mpow": 3.0}], ["r_clean", "Deeds", "Not in Their Book", "Finish the rival's story with fewer than 5 bodies ever stolen.", _f123, {"raise": 4.0}], ["f_hon", "Deeds", "Bearer of the Last Light", "Reach rank 5 with Morrow.", _f124, {"hpp": 3.0, "mpow": 2.0}], ["f_vesh", "Deeds", "Child of the Cold Mother", "Reach rank 5 with Vesh.", _f125, {"siph": 4.0}], ["f_ulm", "Deeds", "Keeper of the Furrow", "Reach rank 5 with Ulm.", _f126, {"goldp": 4.0, "raise": 2.0}], ["f_choir", "Deeds", "Voice of the Choir", "Reach rank 5 with the Hollow Choir.", _f127, {"mpow": 5.0}], ["f_dis", "Deeds", "Wholly Profane", "Reach rank 5 on the Profane path.", _f128, {"dmgp": 4.0}], ["f_godless", "Deeds", "Godless", "Finish a cycle on the Profane path (begin New Game+ while Profane).", _f129, {"dmgp": 3.0, "goldp": 3.0}], ["f_turncoat", "Deeds", "Turncoat", "Convert to another god at their shrine 3 times.", _f130, {"xpp": 3.0}], ["f_weather", "Deeds", "Weather-Maker", "Have your god call 20 omens.", _f131, {"goldp": 3.0, "xpp": 2.0}], ["r_5", "Deeds", "Rift-Walker", "Clear depth 5 of the Rift.", _f132, {"dmgp": 4.0}], ["r_15", "Deeds", "Riftborn", "Clear depth 15 of the Rift.", _f133, {"dmgp": 5.0, "hpp": 4.0}], ["r_30", "Deeds", "Lord of the Torn Sky", "Clear depth 30 of the Rift.", _f134, {"dmgp": 6.0, "mpow": 6.0}], ["as_3", "Deeds", "Ascendant III", "Reach ascension level 3 (New Game+ 3).", _f135, {"xpp": 3.0, "goldp": 3.0}], ["as_6", "Deeds", "Ascendant VI", "Reach ascension level 6.", _f136, {"xpp": 4.0, "goldp": 4.0}], ["as_10", "Deeds", "Ascendant X", "Reach ascension level 10.", _f137, {"xpp": 5.0, "goldp": 5.0}], ["as_all", "Deeds", "Every Rule", "Choose every ascension rule once.", _f138, {"dmgp": 4.0, "hpp": 4.0}], ["as_rw", "Deeds", "Rewritten", "Clear six gates the Ledger wrote over (one a cycle).", _f140, {"dmgp": 3.0, "goldp": 3.0}], ["b_haul", "Deeds", "Long Haul", (("Win a fight that lasts " + J.s(L_GameData.LONG_HAUL)) + " turns or more."), _f141, {"hpp": 3.0}], ["b_five", "Deeds", "Five by Five", "Rank every skill of one path to 3.", _f142, {"dmgp": 3.0, "xpp": 2.0}], ["b_runes", "Deeds", "Runesmith", "Find all 16 skill runes.", _f143, {"dmgp": 3.0, "manap": 3.0}], ["b_sgn", "Deeds", "Signature", "Cast your signature 100 times.", _f145, {"dmgp": 3.0}], ["ar_charmed", "Deeds", "Charmed", "Make a charm of each of the sixteen kits.", _f146, {"mpow": 6.0}], ["ar_hundred", "Deeds", "Hundred Kills", "Have a minion take 100 lives.", _f148, {"mpow": 4.0}], ["ar_tennames", "Deeds", "Ten Names", "Write ten names into the Ledger.", _f149, {"mpow": 8.0}], ["ar_witch", "Deeds", "Witch-Keeper", "Raise a hexer to Eternal.", _f151, {"mpow": 5.0}], ["ar_roles", "Deeds", "Every Role", "Field all five roles at Elder or above at once.", _f153, {"mpow": 6.0}], ["ar_order", "Deeds", "By My Order", "Use 500 Elder actives.", _f156, {"mpow": 5.0}], ["nm_1", "Deeds", "Avenger I", "Kill a nemesis.", _f157, {"mpow": 2.0}], ["nm_5", "Deeds", "Avenger II", "Kill 5 nemeses.", _f158, {"mpow": 4.0}], ["nm_15", "Deeds", "Avenger III", "Kill 15 nemeses.", _f159, {"mpow": 6.0}], ["nm_old", "Deeds", "Old Grudge", "Kill a nemesis that has lived four weeks.", _f160, {"mpow": 4.0}], ["r_six", "Deeds", "Six Guardians", "Fell all six guardians of the Rift.", _f161, {"dmgp": 3.0, "hpp": 3.0}], ["r_sigil3", "Deeds", "Fully Sigiled", "Clear depth 20 of the Rift or deeper with three sigils.", _f163, {"mpow": 4.0}], ["r_weekly", "Deeds", "Weekly Diver", "Set 10 weekly dive bests.", _f164, {"xpp": 3.0}], ["r_attuned", "Deeds", "Attuned", "Attune a Riftborn piece to depth 50.", _f165, {"hpp": 4.0}], ["r_half", "Deeds", "Other Half", "Read all four fragments of the other half in the Rift.", _f166, {"mpow": 3.0, "xpp": 2.0}], ["a_ancient", "Deeds", "Bones of Ages", "Evolve a minion into an Ancient.", _f167, {"mpow": 4.0}], ["a_eternal", "Deeds", "The Undying Court", "Evolve a minion into an Eternal.", _f168, {"mpow": 6.0, "hpp": 3.0}], ["e_day100", "Deeds", "Centurion of Days", "Reach day 100.", _f169, {"xpp": 4.0}], ["e_runs100", "Deeds", "Veteran", "Go on 100 runs.", _f170, {"hp": 25.0}], ["e_rooms1000", "Deeds", "Thousand Rooms", "Win 1,000 rooms.", _f171, {"hpp": 4.0}], ["e_lv75", "Deeds", "Deathless Sage", "Reach level 75.", _f172, {"hpp": 5.0, "manap": 5.0}]], _f173)
+	J.mc_forEach([["m0", "Gates", "Warren-Born", "Clear the Rat Warren 10 times.", _f44, {"constitution": 1.0}], ["m1", "Gates", "Crypt-Keeper", "Clear the Sunken Crypt 10 times.", _f45, {"intelligence": 2.0}], ["m2", "Gates", "Ember-Tongued", "Clear the Ashen Barrow 12 times.", _f46, {"strength": 2.0}], ["m3", "Gates", "Cantor of Bones", "Clear the Hollow Cathedral 12 times.", _f47, {"will": 2.0}], ["m4", "Gates", "Orchard-Walker", "Clear the Iron Orchard 15 times.", _f48, {"hpp": 4.0}], ["m5", "Gates", "Throne-Breaker", "Clear the Throne of Ash 25 times.", _f49, {"dmgp": 4.0}], ["hd1", "Gates", "Hard-Won", "Clear any gate on Hard.", _f50, {"xpp": 2.0}], ["hd2", "Gates", "Unbowed", "Clear any gate on Brutal.", _f51, {"drp": 2.0}], ["nm0", "Gates", "Nightmare of the Warren", "Clear the Rat Warren on Nightmare.", _f52, {"goldp": 3.0}], ["nm1", "Gates", "Nightmare of the Crypt", "Clear the Sunken Crypt on Nightmare.", _f53, {"manap": 3.0}], ["nm2", "Gates", "Nightmare of the Barrow", "Clear the Ashen Barrow on Nightmare.", _f54, {"hpp": 2.0}], ["nm3", "Gates", "Nightmare of the Cathedral", "Clear the Hollow Cathedral on Nightmare.", _f55, {"mpow": 3.0}], ["nm4", "Gates", "Nightmare of the Orchard", "Clear the Iron Orchard on Nightmare.", _f56, {"dmgp": 2.0}], ["nm5", "Gates", "Nightmare Sovereign", "Clear the Throne of Ash on Nightmare.", _f57, {"dmgp": 2.0, "hpp": 2.0}], ["dm3", "Gates", "The Damned", "Clear a cursed gate on Nightmare.", _f58, {"xpp": 3.0, "goldp": 3.0}], ["sb0", "Gates", "Plague-Ender", "Slay the Plague Matriarch, the Rat Warren's secret master.", _f59, {"xpp": 3.0}], ["sb1", "Gates", "Tide-Breaker", "Slay the Drowned Abbot, the Sunken Crypt's secret master.", _f60, {"manap": 3.0}], ["sb2", "Gates", "Wyrmsbane", "Slay the Cinder Wyrm, the Ashen Barrow's secret master.", _f61, {"dmgp": 2.0}], ["sb3", "Gates", "Last Note", "Slay the Choir Eternal, the Hollow Cathedral's secret master.", _f62, {"mpow": 3.0}], ["sb4", "Gates", "Root-Burner", "Slay the Rootking, the Iron Orchard's secret master.", _f63, {"hpp": 2.0}], ["sb5", "Gates", "The Named", "Slay the Nameless Sovereign, the Throne of Ash's secret master.", _f64, {"dmgp": 3.0, "drp": 2.0}], ["tw75", "Hell Tower", "Ash-Climber", "Reach floor 75 of the Hell Tower.", _f65, {"hpp": 4.0}], ["tw200", "Hell Tower", "Lord of the Abyss", "Reach floor 200 of the Hell Tower.", _f66, {"dmgp": 8.0}], ["twruns", "Hell Tower", "Tower Regular", "Climb the Hell Tower 50 times.", _f67, {"ward": 5.0}], ["c_volatile", "Curses and events", "Ember-Proof", "Clear a gate cursed with Volatile dead.", _f68, {"drp": 2.0}], ["c_drought", "Curses and events", "Dry-Souled", "Clear a gate cursed with Drought.", _f69, {"regen": 1.0}], ["c_fury", "Curses and events", "Fury-Tamer", "Clear a gate cursed with Fury.", _f70, {"drp": 2.0}], ["c_five", "Curses and events", "Five Curses Broken", "Clear a gate under each of Hunger, Mirror, Silent, Long and Thin.", _f71, {"xpp": 4.0}], ["c_paid", "Curses and events", "Paid in Full", "Settle the Rat King's debts.", _f73, {"goldp": 5.0}], ["c_bulwark", "Curses and events", "Wallbreaker", "Clear a gate cursed with Bulwark.", _f74, {"dmgp": 3.0}], ["c_horde", "Curses and events", "Horde-Reaper", "Clear a gate cursed with Horde.", _f75, {"mpow": 4.0}], ["c_25", "Curses and events", "Curse-Eater", "Clear 25 cursed gates.", _f76, {"goldp": 8.0}], ["e_shrine", "Curses and events", "Blood-Sworn", "Feed 10 blood shrines.", _f77, {"dmgp": 3.0}], ["e_pedlar", "Curses and events", "Haggler", "Buy from 10 wandering pedlars.", _f78, {"goldp": 4.0}], ["e_coffer", "Curses and events", "Lockbreaker", "Force open 15 sealed coffers.", _f79, {"goldp": 5.0}], ["e_trap", "Curses and events", "Needle-Scarred", "Spring 5 coffer traps.", _f80, {"hp": 20.0}], ["e_strag", "Curses and events", "Shepherd of Stragglers", "Raise 10 wounded stragglers.", _f81, {"raise": 3.0}], ["s_poison", "Deeds", "Plaguebringer", "Poison foes 200 times with Venomous minions.", _f82, {"mpow": 3.0}], ["s_cure", "Deeds", "Bloodless", "Cure bleeding, burns or poison 25 times.", _f83, {"hpp": 3.0}], ["s_venom", "Deeds", "Venom-Keeper", "Command a Venomous minion.", _f84, {"mpow": 2.0}], ["p_25", "Deeds", "Tippler", "Drink 25 potions.", _f86, {"hp": 15.0}], ["p_100", "Deeds", "Alchemist's Friend", "Drink 100 potions.", _f87, {"manap": 5.0}], ["k_spear", "Deeds", "Spearwright", "Hurl 100 Bone Spears.", _f88, {"atk": 3.0}], ["k_blast", "Deeds", "Corpse-Burster", "Set off 50 Corpse Explosions.", _f89, {"siph": 4.0}], ["k_chill", "Deeds", "Frostbinder", "Freeze 50 foes with Grave Chill.", _f90, {"siph": 3.0}], ["k_reap", "Deeds", "Reaper of Souls", "Reap 100 times.", _f91, {"dmgp": 3.0}], ["k_master3", "Deeds", "Adept of Bones", "Master three skills.", _f92, {"intelligence": 2.0}], ["k_all", "Deeds", "Fully Versed", "Learn every skill.", _f94, {"manap": 4.0}], ["f_crit", "Deeds", "Keen Eye", "Land 100 critical hits (you or your army).", _f96, {"crit": 2.0}], ["f_crit1000", "Deeds", "Butcher's Eye", "Land 1,000 critical hits.", _f97, {"crit": 4.0}], ["f_flawless", "Deeds", "Untouched", "Clear a gate without losing any HP.", _f98, {"ward": 4.0}], ["f_last", "Deeds", "Last Breath", "Win a room with 10% of your HP or less.", _f99, {"drp": 3.0}], ["f_boss25", "Deeds", "Giant-Slayer", "Defeat 25 bosses or wardens.", _f100, {"dmgp": 3.0}], ["f_elite100", "Deeds", "Elite Hunter", "Defeat 100 elites.", _f101, {"crit": 2.0, "goldp": 2.0}], ["g_gold", "Deeds", "Merchant Prince", "Find 50,000 gold in your runs.", _f102, {"goldp": 6.0}], ["g_items", "Deeds", "Collector", "Find 200 pieces of gear.", _f103, {"goldp": 3.0}], ["g_reforge", "Deeds", "Reforger", "Reforge gear 25 times.", _f104, {"mana": 15.0}], ["g_sold", "Deeds", "Junk Dealer", "Sell 100 pieces of gear.", _f105, {"goldp": 4.0}], ["g_roll3", "Deeds", "Fortune's Favourite", "Own a Legendary with three bonus lines.", J.fv(roll3), {"xpp": 3.0}], ["a_boss", "Deeds", "Kingmaker", "Raise a boss.", _f106, {"mpow": 3.0}], ["a_raise500", "Deeds", "Boneyard Lord", "Raise 500 minions.", _f107, {"mpow": 6.0}], ["a_traits", "Deeds", "Menagerie", "Command minions with every common trait at once.", _f108, {"mpow": 4.0}], ["a_elders", "Deeds", "Elder Council", "Command three Elder minions at once.", _f111, {"mpow": 5.0}], ["a_raid1", "Deeds", "Absent Warlord", "Win a raid led by a Commander.", _f113, {"goldp": 4.0}], ["a_raid25", "Deeds", "General of the Dead", "Win 25 raids.", _f114, {"mpow": 5.0, "goldp": 4.0}], ["x_long", "Deeds", "Long Road", "Bring a squad home whole from an expedition of two nights.", _f115, {"goldp": 4.0}], ["x_hunt", "Deeds", "Hunt Master", "Come home from 10 hunts with spoils.", _f116, {"dmgp": 4.0}], ["x_clean", "Deeds", "Not a Scratch", "Come home from 20 expeditions with spoils and no one lost.", _f117, {"mpow": 5.0}], ["x_rally", "Deeds", "Rallying Cry", "Rally your dead 100 times.", _f118, {"mpow": 4.0, "dmgp": 3.0}], ["r_stakes", "Deeds", "High Stakes", "Win 5 wagers against the rival.", _f119, {"goldp": 4.0, "mpow": 3.0}], ["r_reclaim", "Deeds", "Reclaimer", "Win back 10 bodies the rival stole.", _f120, {"mpow": 5.0}], ["r_end", "Deeds", "Last Word", "End the rival after the Reckoning.", _f121, {"dmgp": 4.0, "mpow": 3.0}], ["r_spare", "Deeds", "Mercy in Red Ink", "Spare the rival after the Reckoning.", _f122, {"hpp": 4.0, "mpow": 3.0}], ["r_clean", "Deeds", "Not in Their Book", "Finish the rival's story with fewer than 5 bodies ever stolen.", _f123, {"raise": 4.0}], ["f_hon", "Deeds", "Bearer of the Last Light", "Reach rank 5 with Morrow.", _f124, {"hpp": 3.0, "mpow": 2.0}], ["f_vesh", "Deeds", "Child of the Cold Mother", "Reach rank 5 with Vesh.", _f125, {"siph": 4.0}], ["f_ulm", "Deeds", "Keeper of the Furrow", "Reach rank 5 with Ulm.", _f126, {"goldp": 4.0, "raise": 2.0}], ["f_choir", "Deeds", "Voice of the Choir", "Reach rank 5 with the Hollow Choir.", _f127, {"mpow": 5.0}], ["f_dis", "Deeds", "Wholly Profane", "Reach rank 5 on the Profane path.", _f128, {"dmgp": 4.0}], ["f_godless", "Deeds", "Godless", "Finish a cycle on the Profane path (begin New Game+ while Profane).", _f129, {"dmgp": 3.0, "goldp": 3.0}], ["f_turncoat", "Deeds", "Turncoat", "Convert to another god at their shrine 3 times.", _f130, {"xpp": 3.0}], ["f_weather", "Deeds", "Weather-Maker", "Have your god call 20 omens.", _f131, {"goldp": 3.0, "xpp": 2.0}], ["r_5", "Deeds", "Rift-Walker", "Clear depth 5 of the Rift.", _f132, {"dmgp": 4.0}], ["r_15", "Deeds", "Riftborn", "Clear depth 15 of the Rift.", _f133, {"dmgp": 5.0, "hpp": 4.0}], ["r_30", "Deeds", "Lord of the Torn Sky", "Clear depth 30 of the Rift.", _f134, {"dmgp": 6.0, "mpow": 6.0}], ["as_3", "Deeds", "Ascendant III", "Reach ascension level 3 (New Game+ 3).", _f135, {"xpp": 3.0, "goldp": 3.0}], ["as_6", "Deeds", "Ascendant VI", "Reach ascension level 6.", _f136, {"xpp": 4.0, "goldp": 4.0}], ["as_10", "Deeds", "Ascendant X", "Reach ascension level 10.", _f137, {"xpp": 5.0, "goldp": 5.0}], ["as_all", "Deeds", "Every Rule", "Choose every ascension rule once.", _f138, {"dmgp": 4.0, "hpp": 4.0}], ["as_rw", "Deeds", "Rewritten", "Clear six gates the Ledger wrote over (one a cycle).", _f140, {"dmgp": 3.0, "goldp": 3.0}], ["b_haul", "Deeds", "Long Haul", (("Win a fight that lasts " + J.s(L_GameData.LONG_HAUL)) + " turns or more."), _f141, {"hpp": 3.0}], ["b_five", "Deeds", "Five by Five", "Rank every skill of one path to 3.", _f142, {"dmgp": 3.0, "xpp": 2.0}], ["b_runes", "Deeds", "Runesmith", "Find all 16 skill runes.", _f143, {"dmgp": 3.0, "manap": 3.0}], ["b_sgn", "Deeds", "Signature", "Cast your signature 100 times.", _f145, {"dmgp": 3.0}], ["ar_charmed", "Deeds", "Charmed", "Make a charm of each of the sixteen kits.", _f146, {"mpow": 6.0}], ["ar_hundred", "Deeds", "Hundred Kills", "Have a minion take 100 lives.", _f148, {"mpow": 4.0}], ["ar_tennames", "Deeds", "Ten Names", "Write ten names into the Ledger.", _f149, {"mpow": 8.0}], ["ar_witch", "Deeds", "Witch-Keeper", "Raise a hexer to Eternal.", _f151, {"mpow": 5.0}], ["ar_roles", "Deeds", "Every Role", "Field all five roles at Elder or above at once.", _f153, {"mpow": 6.0}], ["ar_order", "Deeds", "By My Order", "Use 500 Elder actives.", _f156, {"mpow": 5.0}], ["nm_1", "Deeds", "Avenger I", "Kill a nemesis.", _f157, {"mpow": 2.0}], ["nm_5", "Deeds", "Avenger II", "Kill 5 nemeses.", _f158, {"mpow": 4.0}], ["nm_15", "Deeds", "Avenger III", "Kill 15 nemeses.", _f159, {"mpow": 6.0}], ["nm_old", "Deeds", "Old Grudge", "Kill a nemesis that has lived four weeks.", _f160, {"mpow": 4.0}], ["r_six", "Deeds", "Six Guardians", "Fell all six guardians of the Rift.", _f161, {"dmgp": 3.0, "hpp": 3.0}], ["r_sigil3", "Deeds", "Fully Sigiled", "Clear depth 20 of the Rift or deeper with three sigils.", _f163, {"mpow": 4.0}], ["r_weekly", "Deeds", "Weekly Diver", "Set 10 weekly dive bests.", _f164, {"xpp": 3.0}], ["r_attuned", "Deeds", "Attuned", "Attune a Riftborn piece to depth 50.", _f165, {"hpp": 4.0}], ["r_half", "Deeds", "Other Half", "Read all four fragments of the other half in the Rift.", _f166, {"mpow": 3.0, "xpp": 2.0}], ["a_ancient", "Deeds", "Bones of Ages", "Evolve a minion into an Ancient.", _f167, {"mpow": 4.0}], ["a_eternal", "Deeds", "The Undying Court", "Evolve a minion into an Eternal.", _f168, {"mpow": 6.0, "hpp": 3.0}], ["e_day100", "Deeds", "Centurion of Days", "Reach day 100.", _f169, {"xpp": 4.0}], ["e_runs100", "Deeds", "Veteran", "Go on 100 runs.", _f170, {"hp": 25.0}], ["e_rooms1000", "Deeds", "Thousand Rooms", "Win 1,000 rooms.", _f171, {"hpp": 4.0}], ["e_lv75", "Deeds", "Deathless Sage", "Reach level 75.", _f172, {"hpp": 5.0, "manap": 5.0}]], _f173)
 	var _f174 = func():
 		return J.ge(L_("clears"), 100.0)
 	var _f175 = func():
@@ -595,27 +596,33 @@ static func _top():
 		if (not (m_6 is Array or m_6 is Dictionary or (m_6 and m_6 == m_6)) or (J.n((m_6[2] if m_6 is Array and m_6.size() > 2 else J.gi(m_6, 2.0))) <= 1.0)):
 			return null
 			pass
+		var _xs247 = J.exc_save()
 		if t_4 is Dictionary: t_4["prog"] = {"get": J.new_obj("Function", [(("return (" + J.s((m_6[1] if m_6 is Array and m_6.size() > 1 else J.gi(m_6, 1.0)))) + ")||0")]), "n": J.n((m_6[2] if m_6 is Array and m_6.size() > 2 else J.gi(m_6, 2.0)))}
 		else: J.sk(t_4, "prog", {"get": J.new_obj("Function", [(("return (" + J.s((m_6[1] if m_6 is Array and m_6.size() > 1 else J.gi(m_6, 1.0)))) + ")||0")]), "n": J.n((m_6[2] if m_6 is Array and m_6.size() > 2 else J.gi(m_6, 2.0)))})
+		pass
+		if J.exc != null:
+			var e = J.exc_take()
+			pass
+		J.exc_restore(_xs247)
 	J.mc_forEach(TITLES, _f245)
-	var _f247 = func(t_5 = null):
+	var _f248 = func(t_5 = null):
 		return [(t_5.get("id") if t_5 is Dictionary else J.g(t_5, "id")), t_5]
-	TITLE = J.call_static("Object", "fromEntries", [J.mc_map(TITLES, _f247)])
+	TITLE = J.call_static("Object", "fromEntries", [J.mc_map(TITLES, _f248)])
 
 static func pMax():
-	return J.m_round((((((J.n(J.add(J.add(((24.0 + (J.n(L_GameData.A("constitution")) * J.n(CON_HP))) + (J.n(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl")) * 4.0)), L_GameData.G("hp")), cmdHp())) * (1.0 + (0.06 * J.n(L_GameData.sk("bonearmor"))))) * (1.0 + J.div(J.n(L_GameFaithStory.xb("hpp")), 100.0))) * J.n(L_GameRift.tearK())) * J.n(L_GamePhyl.hungerHpK())) * J.n(L_GamePhyl.formHpK())))
+	return J.m_round((((((J.n(J.add(J.add(((24.0 + (J.n(L_GameData.A("constitution")) * J.n(CON_HP))) + (J.n(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl")) * 4.0)), J.fcall(L_GameData.G, ["hp"])), cmdHp())) * (1.0 + (0.06 * J.n(L_GameData.sk("bonearmor"))))) * (1.0 + J.div(J.n(L_GameFaithStory.xb("hpp")), 100.0))) * J.n(L_GameRift.tearK())) * J.n(L_GamePhyl.hungerHpK())) * J.n(L_GamePhyl.formHpK())))
 
 static func pMana():
-	return J.m_round((((J.n(J.add(((20.0 + (J.n(L_GameData.A("intelligence")) * 6.0)) + (J.n(L_GameData.A("will")) * 3.0)), L_GameData.G("mana"))) * (1.0 + J.div(J.n(L_GameFaithStory.xb("manap")), 100.0))) * (1.0 + (J.n(L_GamePhasesTown.B_ALT_MANA) * J.n(L_GamePhasesTown.bl("altar"))))) * J.n(L_GameTown2.manaK())))
+	return J.m_round((((J.n(J.add(((20.0 + (J.n(L_GameData.A("intelligence")) * 6.0)) + (J.n(L_GameData.A("will")) * 3.0)), J.fcall(L_GameData.G, ["mana"]))) * (1.0 + J.div(J.n(L_GameFaithStory.xb("manap")), 100.0))) * (1.0 + (J.n(L_GamePhasesTown.B_ALT_MANA) * J.n(L_GamePhasesTown.bl("altar"))))) * J.n(L_GameTown2.manaK())))
 
 static func pAtk():
-	return J.m_round(J.add(J.add(J.add((3.0 + (J.n(L_GameData.A("strength")) * 2.2)), J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl")), L_GameData.G("atk")), cmdAtk()))
+	return J.m_round(J.add(J.add(J.add((3.0 + (J.n(L_GameData.A("strength")) * 2.2)), J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl")), J.fcall(L_GameData.G, ["atk"])), cmdAtk()))
 
 static func pSiph():
-	return J.m_round(J.add(J.add(J.add((6.0 + (J.n(L_GameData.A("intelligence")) * 2.8)), J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl")), L_GameData.G("siph")), cmdSiph()))
+	return J.m_round(J.add(J.add(J.add((6.0 + (J.n(L_GameData.A("intelligence")) * 2.8)), J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl")), J.fcall(L_GameData.G, ["siph"])), cmdSiph()))
 
 static func pWard():
-	return J.m_round((((J.n(J.add(((10.0 + (J.n(L_GameData.A("intelligence")) * 3.0)) + (J.n(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl")) * 1.5)), L_GameData.G("ward"))) * J.n((L_GameFaithStory.MARROW if J.t(L_GameFaithStory.hasMod("bonearmor", "b")) else 1.0))) * J.n(L_GamePhyl.formWardK())) * J.n(L_GameResearch.rsWard())))
+	return J.m_round((((J.n(J.add(((10.0 + (J.n(L_GameData.A("intelligence")) * 3.0)) + (J.n(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl")) * 1.5)), J.fcall(L_GameData.G, ["ward"]))) * J.n((L_GameFaithStory.MARROW if J.t(L_GameFaithStory.hasMod("bonearmor", "b")) else 1.0))) * J.n(L_GamePhyl.formWardK())) * J.n(L_GameResearch.rsWard())))
 
 static func strCrit():
 	return J.m_min_v([STR_CRIT_CAP, (J.m_max_v([0.0, L_GameData.A("strength")]) * J.n(STR_CRIT))])
@@ -681,10 +688,10 @@ static func pDr():
 	return J.m_min_v([DR_CAP, J.add(L_GameFaithStory.xb("drp"), conDr())])
 
 static func critChance():
-	return J.add(J.add((0.1 + J.div(J.n(J.add(J.add(L_GameData.G("crit"), strCrit()), (L_GameFaithStory.RENDING if J.t(L_GameFaithStory.hasMod("edge", "a")) else 0.0))), 100.0)), L_GameRift.sigCrit()), L_GameValley.mistCrit())
+	return J.add(J.add((0.1 + J.div(J.n(J.add(J.add(J.fcall(L_GameData.G, ["crit"]), strCrit()), (L_GameFaithStory.RENDING if J.t(L_GameFaithStory.hasMod("edge", "a")) else 0.0))), 100.0)), L_GameRift.sigCrit()), L_GameValley.mistCrit())
 
 static func slots():
-	return J.m_min_v([J.add(J.add(ARMY_CAP, L_GamePhasesTown.bl("crypt")), L_GameTown2.cryptSlot()), J.add(J.add(J.add(J.add(((1.0 + J.m_floor(J.div((J.n(L_GameData.A("will")) * 2.0), 5.0))) + J.m_floor(J.div(J.n(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl")), 4.0))), L_GameData.G("slot")), L_GamePhasesTown.bl("crypt")), L_GameTown2.cryptSlot()), L_GameScars.scarSlot())])
+	return J.m_min_v([J.add(J.add(ARMY_CAP, L_GamePhasesTown.bl("crypt")), L_GameTown2.cryptSlot()), J.add(J.add(J.add(J.add(((1.0 + J.m_floor(J.div((J.n(L_GameData.A("will")) * 2.0), 5.0))) + J.m_floor(J.div(J.n(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl")), 4.0))), J.fcall(L_GameData.G, ["slot"])), L_GamePhasesTown.bl("crypt")), L_GameTown2.cryptSlot()), L_GameScars.scarSlot())])
 
 static func pRankI():
 	var l = J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl")
@@ -737,7 +744,7 @@ static func gearBonus(m = null):
 static func syncMinion(m = null):
 	var s = L_GameData.minionBase(m)
 	var gg = gearBonus(m)
-	var b = ((1.0 + (0.02 * J.n(L_GameData.A("will")))) * (1.0 + J.div(J.n(J.add(J.add(L_GameData.G("mpow"), (gg.get("mpow") if gg is Dictionary else J.g(gg, "mpow"))), (6.0 * J.n(L_GameData.sk("gravepact"))))), 100.0)))
+	var b = ((1.0 + (0.02 * J.n(L_GameData.A("will")))) * (1.0 + J.div(J.n(J.add(J.add(J.fcall(L_GameData.G, ["mpow"]), (gg.get("mpow") if gg is Dictionary else J.g(gg, "mpow"))), (6.0 * J.n(L_GameData.sk("gravepact"))))), 100.0)))
 	var nh = J.m_round((((((((J.n(J.add(((J.n((s.get("hp") if s is Dictionary else J.g(s, "hp"))) * J.n(b)) * J.n(L_GameSkillsMarket.stageMul(m, "hp"))), (gg.get("hp") if gg is Dictionary else J.g(gg, "hp")))) * (1.25 if J.t(L_GameSkillsMarket.hasTrait(m, "thick")) else 1.0)) * J.n((J.add(1.0, L_GameGateRules.UNMARRED_K) if J.t(L_GameSkillsMarket.hasTrait(m, "unmarred")) else 1.0))) * J.n((L_GameGateRules.STITCH_MAX if J.t(L_GameSkillsMarket.hasTrait(m, "stitched")) else 1.0))) * J.n(L_GamePhasesTown.siegeHpMul(m))) * J.n((J.add(1.0, L_GamePhasesTown.MEM_HP) if J.t(L_GamePhasesTown.remembered()) else 1.0))) * (1.0 + J.div(J.n(conMinion()), 100.0))) * J.n(L_GameFaithStory.extraMul(m, "hp"))))
 	var na = J.m_round(((((J.n(J.add(((J.n((s.get("atk") if s is Dictionary else J.g(s, "atk"))) * J.n(b)) * J.n(L_GameSkillsMarket.stageMul(m, "atk"))), (gg.get("atk") if gg is Dictionary else J.g(gg, "atk")))) * (1.2 if J.t(L_GameSkillsMarket.hasTrait(m, "vicious")) else 1.0)) * J.n((J.add(1.0, L_GameGateRules.UNMARRED_K) if J.t(L_GameSkillsMarket.hasTrait(m, "unmarred")) else 1.0))) * (1.0 + J.div(J.n(statMinion()), 100.0))) * J.n(L_GameFaithStory.extraMul(m, "atk"))))
 	if (((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp")) != null) and J.gt(nh, (m.get("maxHp") if m is Dictionary else J.g(m, "maxHp")))):
@@ -754,10 +761,10 @@ static func syncMinion(m = null):
 	else: J.sk(m, "hp", J.m_min_v([(m.get("hp") if m is Dictionary else J.g(m, "hp")), (m.get("maxHp") if m is Dictionary else J.g(m, "maxHp"))]))
 
 static func syncArmy():
-	J.mc_forEach((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), syncMinion)
-	J.mc_forEach(((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve")) if J.t((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve"))) else []), syncMinion)
-	J.mc_forEach(((L_GameData.S.get("waiting") if L_GameData.S is Dictionary else J.g(L_GameData.S, "waiting")) if J.t((L_GameData.S.get("waiting") if L_GameData.S is Dictionary else J.g(L_GameData.S, "waiting"))) else []), syncMinion)
-	J.mc_forEach(((L_GameData.S.get("broken") if L_GameData.S is Dictionary else J.g(L_GameData.S, "broken")) if J.t((L_GameData.S.get("broken") if L_GameData.S is Dictionary else J.g(L_GameData.S, "broken"))) else []), syncMinion)
+	J.mc_forEach((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), J.fv(syncMinion))
+	J.mc_forEach(((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve")) if J.t((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve"))) else []), J.fv(syncMinion))
+	J.mc_forEach(((L_GameData.S.get("waiting") if L_GameData.S is Dictionary else J.g(L_GameData.S, "waiting")) if J.t((L_GameData.S.get("waiting") if L_GameData.S is Dictionary else J.g(L_GameData.S, "waiting"))) else []), J.fv(syncMinion))
+	J.mc_forEach(((L_GameData.S.get("broken") if L_GameData.S is Dictionary else J.g(L_GameData.S, "broken")) if J.t((L_GameData.S.get("broken") if L_GameData.S is Dictionary else J.g(L_GameData.S, "broken"))) else []), J.fv(syncMinion))
 
 static func moment(t = null, c = null, k = null):
 	J.mc_push(MOMENTS, ({"t": t, "c": (c if (c is Array or c is Dictionary or (c and c == c)) else "ok"), "k": k} if (k is Array or k is Dictionary or (k and k == k)) else {"t": t, "c": (c if (c is Array or c is Dictionary or (c and c == c)) else "ok")}))
@@ -900,44 +907,94 @@ static func snapshot():
 	J.mc_forEach((c.get("army") if c is Dictionary else J.g(c, "army")), _f3)
 	return c
 
-static func save():
+static func save__f():
 	if J.t((TAB.get("blocked") if TAB is Dictionary else J.g(TAB, "blocked"))):
 		return null
 		pass
+	var _xs1 = J.exc_save()
 	var t = (L_GameData.S.get("savedAt") if L_GameData.S is Dictionary else J.g(L_GameData.S, "savedAt"))
-	if L_GameData.S is Dictionary: L_GameData.S["savedAt"] = 0.0
-	else: J.sk(L_GameData.S, "savedAt", 0.0)
-	var j = J.call_static("JSON", "stringify", [snapshot()])
-	if (J.eq(j, (TAB.get("last") if TAB is Dictionary else J.g(TAB, "last"))) and J.eq(J.call_static("localStorage", "getItem", [L_GameData.SAVE_KEY]), (TAB.get("out") if TAB is Dictionary else J.g(TAB, "out")))):
-		if L_GameData.S is Dictionary: L_GameData.S["savedAt"] = t
-		else: J.sk(L_GameData.S, "savedAt", t)
-		return null
+	pass
+	if J.exc == null:
+		if L_GameData.S is Dictionary: L_GameData.S["savedAt"] = 0.0
+		else: J.sk(L_GameData.S, "savedAt", 0.0)
 		pass
-	if L_GameData.S is Dictionary: L_GameData.S["savedAt"] = J.call_static("Date", "now", [])
-	else: J.sk(L_GameData.S, "savedAt", J.call_static("Date", "now", []))
-	var out = J.call_static("JSON", "stringify", [snapshot()])
-	if TAB is Dictionary: TAB["size"] = (float(out.size()) if out is Array else J.length_(out))
-	else: J.sk(TAB, "size", (float(out.size()) if out is Array else J.length_(out)))
-	J.call_static("localStorage", "setItem", [L_GameData.SAVE_KEY, out])
-	if TAB is Dictionary: TAB["full"] = false
-	else: J.sk(TAB, "full", false)
-	if TAB is Dictionary: TAB["last"] = j
-	else: J.sk(TAB, "last", j)
-	if TAB is Dictionary: TAB["out"] = out
-	else: J.sk(TAB, "out", out)
-	dayBackup(out)
+		if J.exc == null:
+			var j = J.call_static("JSON", "stringify", [snapshot()])
+			pass
+			if J.exc == null:
+				if (J.eq(j, (TAB.get("last") if TAB is Dictionary else J.g(TAB, "last"))) and J.eq(J.call_static("localStorage", "getItem", [L_GameData.SAVE_KEY]), (TAB.get("out") if TAB is Dictionary else J.g(TAB, "out")))):
+					if L_GameData.S is Dictionary: L_GameData.S["savedAt"] = t
+					else: J.sk(L_GameData.S, "savedAt", t)
+					return null
+					pass
+				pass
+				if J.exc == null:
+					if L_GameData.S is Dictionary: L_GameData.S["savedAt"] = J.call_static("Date", "now", [])
+					else: J.sk(L_GameData.S, "savedAt", J.call_static("Date", "now", []))
+					pass
+					if J.exc == null:
+						var out = J.call_static("JSON", "stringify", [snapshot()])
+						pass
+						if J.exc == null:
+							if TAB is Dictionary: TAB["size"] = (float(out.size()) if out is Array else J.length_(out))
+							else: J.sk(TAB, "size", (float(out.size()) if out is Array else J.length_(out)))
+							pass
+							if J.exc == null:
+								var _xs2 = J.exc_save()
+								J.call_static("localStorage", "setItem", [L_GameData.SAVE_KEY, out])
+								pass
+								if J.exc == null:
+									if TAB is Dictionary: TAB["full"] = false
+									else: J.sk(TAB, "full", false)
+									pass
+								if J.exc != null:
+									var e = J.exc_take()
+									if TAB is Dictionary: TAB["full"] = true
+									else: J.sk(TAB, "full", true)
+									return null
+									pass
+								J.exc_restore(_xs2)
+								pass
+								if J.exc == null:
+									if TAB is Dictionary: TAB["last"] = j
+									else: J.sk(TAB, "last", j)
+									pass
+									if J.exc == null:
+										if TAB is Dictionary: TAB["out"] = out
+										else: J.sk(TAB, "out", out)
+										pass
+										if J.exc == null:
+											dayBackup(out)
+											pass
+	if J.exc != null:
+		var e_1 = J.exc_take()
+		pass
+	J.exc_restore(_xs1)
 	L_GamePlaylog.plogTick()
 
 static func bakKey(i = null):
 	return ((J.s(L_GameData.SAVE_KEY) + "-bak") + J.s(i))
 
 static func bakRead(i = null):
+	var _xs1 = J.exc_save()
 	var r = J.call_static("localStorage", "getItem", [bakKey(i)])
-	if not (r is Array or r is Dictionary or (r and r == r)):
+	pass
+	if J.exc == null:
+		if not (r is Array or r is Dictionary or (r and r == r)):
+			return null
+			pass
+		pass
+		if J.exc == null:
+			var g = J.call_static("JSON", "parse", [r])
+			pass
+			if J.exc == null:
+				return (g if ((g is Array or g is Dictionary or (g and g == g)) and J.t(validSave((g.get("data") if g is Dictionary else J.g(g, "data"))))) else null)
+				pass
+	if J.exc != null:
+		var e = J.exc_take()
 		return null
 		pass
-	var g = J.call_static("JSON", "parse", [r])
-	return (g if ((g is Array or g is Dictionary or (g and g == g)) and J.t(validSave((g.get("data") if g is Dictionary else J.g(g, "data"))))) else null)
+	J.exc_restore(_xs1)
 
 static func dayBackup(out = null):
 	if (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")):
@@ -951,13 +1008,14 @@ static func dayBackup(out = null):
 	if J.eq((TAB.get("bakDay") if TAB is Dictionary else J.g(TAB, "bakDay")), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))):
 		return null
 		pass
+	var _xs1 = J.exc_save()
 	var i = BAK_N
-	var _first1 = true
+	var _first2 = true
 	while true:
-		if not _first1:
+		if not _first2:
 			i = J.n(i) + -1.0
 			pass
-		_first1 = false
+		_first2 = false
 		if not (J.gt(i, 1.0)):
 			break
 		var r = J.call_static("localStorage", "getItem", [bakKey((J.n(i) - 1.0))])
@@ -965,9 +1023,18 @@ static func dayBackup(out = null):
 			J.call_static("localStorage", "setItem", [bakKey(i), r])
 			pass
 		pass
-	J.call_static("localStorage", "setItem", [bakKey(1.0), J.call_static("JSON", "stringify", [{"t": J.call_static("Date", "now", []), "day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "data": J.call_static("JSON", "parse", [out])}])])
-	if TAB is Dictionary: TAB["bakDay"] = (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))
-	else: J.sk(TAB, "bakDay", (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))
+	pass
+	if J.exc == null:
+		J.call_static("localStorage", "setItem", [bakKey(1.0), J.call_static("JSON", "stringify", [{"t": J.call_static("Date", "now", []), "day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "data": J.call_static("JSON", "parse", [out])}])])
+		pass
+		if J.exc == null:
+			if TAB is Dictionary: TAB["bakDay"] = (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))
+			else: J.sk(TAB, "bakDay", (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))
+			pass
+	if J.exc != null:
+		var e = J.exc_take()
+		pass
+	J.exc_restore(_xs1)
 
 static func bakLoad(i = null):
 	var g = bakRead(i)
@@ -987,7 +1054,14 @@ static func normalizeSave(src = null):
 		return null
 		pass
 	var g = [null]
+	var _xs1 = J.exc_save()
 	g[0] = J.call_static("JSON", "parse", [J.call_static("JSON", "stringify", [src])])
+	pass
+	if J.exc != null:
+		var e = J.exc_take()
+		return null
+		pass
+	J.exc_restore(_xs1)
 	if J.eq(J.g(g[0], "v"), 1.0):
 		var st = (J.g(J.g(g[0], "player"), "stats") if J.t(J.g(J.g(g[0], "player"), "stats")) else {})
 		var ren = {"might": "strength", "vigor": "constitution", "intellect": "intelligence"}
@@ -1004,14 +1078,14 @@ static func normalizeSave(src = null):
 		return null
 		pass
 	var d = freshState()
-	var _f1 = func(v = null):
+	var _f2 = func(v = null):
 		return ((not J.call_static("Array", "isArray", [v])) if J.t((J.eq(J.typeof_(v), "object") if (v is Array or v is Dictionary or (v and v == v)) else v)) else (J.eq(J.typeof_(v), "object") if (v is Array or v is Dictionary or (v and v == v)) else v))
-	var obj = _f1
+	var obj = _f2
 	var hadSp = J.eq(J.typeof_(J.g(J.g(g[0], "player"), "sp")), "number")
 	var hadCmd = J.fcall(obj, [J.g(J.g(g[0], "player"), "cmd")])
-	var _t2 = J.call_static("Object", "assign", [{}, (d.get("player") if d is Dictionary else J.g(d, "player")), J.g(g[0], "player")])
-	J.sk(g[0], "player", _t2)
-	var P_ = _t2
+	var _t3 = J.call_static("Object", "assign", [{}, (d.get("player") if d is Dictionary else J.g(d, "player")), J.g(g[0], "player")])
+	J.sk(g[0], "player", _t3)
+	var P_ = _t3
 	if P_ is Dictionary: P_["stats"] = J.call_static("Object", "assign", [{}, J.g((d.get("player") if d is Dictionary else J.g(d, "player")), "stats"), ((P_.get("stats") if P_ is Dictionary else J.g(P_, "stats")) if J.t(J.fcall(obj, [(P_.get("stats") if P_ is Dictionary else J.g(P_, "stats"))])) else {})])
 	else: J.sk(P_, "stats", J.call_static("Object", "assign", [{}, J.g((d.get("player") if d is Dictionary else J.g(d, "player")), "stats"), ((P_.get("stats") if P_ is Dictionary else J.g(P_, "stats")) if J.t(J.fcall(obj, [(P_.get("stats") if P_ is Dictionary else J.g(P_, "stats"))])) else {})]))
 	for k in J.keys(J.g((d.get("player") if d is Dictionary else J.g(d, "player")), "stats")):
@@ -1057,12 +1131,12 @@ static func normalizeSave(src = null):
 			J.si(g[0], k_3, [])
 			pass
 		pass
-	var _f3 = func(n = null):
-		var _t4 = J.fcall(obj, [n])
-		return (J.eq(J.typeof_((n.get("m") if n is Dictionary else J.g(n, "m"))), "string") if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)) else _t4)
-	var _f5 = func(n_1 = null):
+	var _f4 = func(n = null):
+		var _t5 = J.fcall(obj, [n])
+		return (J.eq(J.typeof_((n.get("m") if n is Dictionary else J.g(n, "m"))), "string") if (_t5 is Array or _t5 is Dictionary or (_t5 and _t5 == _t5)) else _t5)
+	var _f6 = func(n_1 = null):
 		return {"m": J.mc_replace((n_1.get("m") if n_1 is Dictionary else J.g(n_1, "m")), J.re("[<>]", "g"), ""), "c": ((n_1.get("c") if n_1 is Dictionary else J.g(n_1, "c")) if J.mc_test(_RE2, (n_1.get("c") if n_1 is Dictionary else J.g(n_1, "c"))) else "info")}
-	J.sk(g[0], "notices", J.mc_map(J.mc_slice(J.mc_filter(J.g(g[0], "notices"), _f3), 0.0, 6.0), _f5))
+	J.sk(g[0], "notices", J.mc_map(J.mc_slice(J.mc_filter(J.g(g[0], "notices"), _f4), 0.0, 6.0), _f6))
 	for k_4 in J.iter(["kills", "tower", "equip", "quest"]):
 		if not J.t(J.fcall(obj, [J.gi(g[0], k_4)])):
 			J.si(g[0], k_4, J.gi(d, k_4))
@@ -1082,9 +1156,9 @@ static func normalizeSave(src = null):
 		J.del(J.g(g[0], "quest"), "raises")
 		pass
 	J.sk(g[0], "tower", {"best": num(J.g(J.g(g[0], "tower"), "best"), 0.0), "got": (J.g(J.g(g[0], "tower"), "got") if J.t(J.fcall(obj, [J.g(J.g(g[0], "tower"), "got")])) else {})})
-	var _f6 = func(it = null):
+	var _f7 = func(it = null):
 		return (not not (((it is Array or it is Dictionary or (it and it == it)) and J.t(J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id"))))) and J.eq(J.typeof_((it.get("u") if it is Dictionary else J.g(it, "u"))), "number")))
-	var okItem = _f6
+	var okItem = _f7
 	J.sk(g[0], "inv", J.mc_filter(J.g(g[0], "inv"), okItem))
 	for k_6 in J.keys(J.g(g[0], "equip")):
 		if not J.mc_includes(L_GameData.GEAR_SLOTS, k_6):
@@ -1096,36 +1170,36 @@ static func normalizeSave(src = null):
 			J.si(J.g(g[0], "equip"), sl, null)
 			pass
 		pass
-	J.mc_forEach(J.mc_concat(J.g(g[0], "inv"), J.call_static("Object", "values", [J.g(g[0], "equip")])), L_GameForge.hfFix)
-	var _f7 = func(x = null):
-		var _t8 = J.fcall(obj, [x])
-		var _t9 = (J.gi(L_GameData.RK, (x.get("di") if x is Dictionary else J.g(x, "di"))) if (_t8 is Array or _t8 is Dictionary or (_t8 and _t8 == _t8)) else _t8)
-		return (J.call_static("Array", "isArray", [(x.get("units") if x is Dictionary else J.g(x, "units"))]) if (_t9 is Array or _t9 is Dictionary or (_t9 and _t9 == _t9)) else _t9)
-	var RA = (J.mc_filter(J.g(g[0], "raids"), _f7) if J.call_static("Array", "isArray", [J.g(g[0], "raids")]) else [])
-	var _f10 = func(x_1 = null, i = null):
-		var _f11 = func(m = null):
+	J.mc_forEach(J.mc_concat(J.g(g[0], "inv"), J.call_static("Object", "values", [J.g(g[0], "equip")])), J.fv(L_GameForge.hfFix))
+	var _f8 = func(x = null):
+		var _t9 = J.fcall(obj, [x])
+		var _t10 = (J.gi(L_GameData.RK, (x.get("di") if x is Dictionary else J.g(x, "di"))) if (_t9 is Array or _t9 is Dictionary or (_t9 and _t9 == _t9)) else _t9)
+		return (J.call_static("Array", "isArray", [(x.get("units") if x is Dictionary else J.g(x, "units"))]) if (_t10 is Array or _t10 is Dictionary or (_t10 and _t10 == _t10)) else _t10)
+	var RA = (J.mc_filter(J.g(g[0], "raids"), _f8) if J.call_static("Array", "isArray", [J.g(g[0], "raids")]) else [])
+	var _f11 = func(x_1 = null, i = null):
+		var _f12 = func(m = null):
 			if J.t(J.fcall(obj, [m])):
 				if m is Dictionary: m["_raid"] = i
 				else: J.sk(m, "_raid", i)
 				J.mc_push(J.g(g[0], "army"), m)
 				pass
-		return J.mc_forEach((x_1.get("units") if x_1 is Dictionary else J.g(x_1, "units")), _f11)
-	J.mc_forEach(RA, _f10)
+		return J.mc_forEach((x_1.get("units") if x_1 is Dictionary else J.g(x_1, "units")), _f12)
+	J.mc_forEach(RA, _f11)
 	for k_7 in J.iter(["reserve", "waiting"]):
-		var _f12 = func(m_1 = null):
+		var _f13 = func(m_1 = null):
 			if J.t(J.fcall(obj, [m_1])):
 				if m_1 is Dictionary: m_1["_raid"] = k_7
 				else: J.sk(m_1, "_raid", k_7)
 				J.mc_push(J.g(g[0], "army"), m_1)
 				pass
-		J.mc_forEach((J.gi(g[0], k_7) if J.call_static("Array", "isArray", [J.gi(g[0], k_7)]) else []), _f12)
+		J.mc_forEach((J.gi(g[0], k_7) if J.call_static("Array", "isArray", [J.gi(g[0], k_7)]) else []), _f13)
 		pass
 	L_GameAppr.apprIn(g[0])
-	var _f13 = func(m_2 = null):
-		var _t14 = ((not J.t((m_2.get("thrall") if m_2 is Dictionary else J.g(m_2, "thrall")))) if J.t((J.eq(J.typeof_(m_2), "object") if (m_2 is Array or m_2 is Dictionary or (m_2 and m_2 == m_2)) else m_2)) else (J.eq(J.typeof_(m_2), "object") if (m_2 is Array or m_2 is Dictionary or (m_2 and m_2 == m_2)) else m_2))
-		var _t15 = (J.eq(J.typeof_((m_2.get("lvl") if m_2 is Dictionary else J.g(m_2, "lvl"))), "number") if J.t((J.gi(L_GameData.ROLES, (m_2.get("role") if m_2 is Dictionary else J.g(m_2, "role"))) if (_t14 is Array or _t14 is Dictionary or (_t14 and _t14 == _t14)) else _t14)) else (J.gi(L_GameData.ROLES, (m_2.get("role") if m_2 is Dictionary else J.g(m_2, "role"))) if (_t14 is Array or _t14 is Dictionary or (_t14 and _t14 == _t14)) else _t14))
-		return (((m_2.get("tw") if m_2 is Dictionary else J.g(m_2, "tw")) if J.t((m_2.get("tw") if m_2 is Dictionary else J.g(m_2, "tw"))) else J.gi(L_GameData.RK, (m_2.get("rankI") if m_2 is Dictionary else J.g(m_2, "rankI")))) if (_t15 is Array or _t15 is Dictionary or (_t15 and _t15 == _t15)) else _t15)
-	J.sk(g[0], "army", J.mc_filter(J.g(g[0], "army"), _f13))
+	var _f14 = func(m_2 = null):
+		var _t15 = ((not J.t((m_2.get("thrall") if m_2 is Dictionary else J.g(m_2, "thrall")))) if J.t((J.eq(J.typeof_(m_2), "object") if (m_2 is Array or m_2 is Dictionary or (m_2 and m_2 == m_2)) else m_2)) else (J.eq(J.typeof_(m_2), "object") if (m_2 is Array or m_2 is Dictionary or (m_2 and m_2 == m_2)) else m_2))
+		var _t16 = (J.eq(J.typeof_((m_2.get("lvl") if m_2 is Dictionary else J.g(m_2, "lvl"))), "number") if J.t((J.gi(L_GameData.ROLES, (m_2.get("role") if m_2 is Dictionary else J.g(m_2, "role"))) if (_t15 is Array or _t15 is Dictionary or (_t15 and _t15 == _t15)) else _t15)) else (J.gi(L_GameData.ROLES, (m_2.get("role") if m_2 is Dictionary else J.g(m_2, "role"))) if (_t15 is Array or _t15 is Dictionary or (_t15 and _t15 == _t15)) else _t15))
+		return (((m_2.get("tw") if m_2 is Dictionary else J.g(m_2, "tw")) if J.t((m_2.get("tw") if m_2 is Dictionary else J.g(m_2, "tw"))) else J.gi(L_GameData.RK, (m_2.get("rankI") if m_2 is Dictionary else J.g(m_2, "rankI")))) if (_t16 is Array or _t16 is Dictionary or (_t16 and _t16 == _t16)) else _t16)
+	J.sk(g[0], "army", J.mc_filter(J.g(g[0], "army"), _f14))
 	for m_3 in J.iter(J.g(g[0], "army")):
 		if m_3 is Dictionary: m_3["hf"] = num((m_3.get("hf") if m_3 is Dictionary else J.g(m_3, "hf")), 1.0)
 		else: J.sk(m_3, "hf", num((m_3.get("hf") if m_3 is Dictionary else J.g(m_3, "hf")), 1.0))
@@ -1135,9 +1209,9 @@ static func normalizeSave(src = null):
 		else: J.sk(m_3, "xp", num((m_3.get("xp") if m_3 is Dictionary else J.g(m_3, "xp")), 0.0))
 		if m_3 is Dictionary: m_3["hp"] = num((m_3.get("hp") if m_3 is Dictionary else J.g(m_3, "hp")), 1.0)
 		else: J.sk(m_3, "hp", num((m_3.get("hp") if m_3 is Dictionary else J.g(m_3, "hp")), 1.0))
-		var _t16 = L_GamePhasesTown.cleanNick((m_3.get("nick") if m_3 is Dictionary else J.g(m_3, "nick")))
-		if m_3 is Dictionary: m_3["nick"] = (_t16 if (_t16 is Array or _t16 is Dictionary or (_t16 and _t16 == _t16)) else "Nameless")
-		else: J.sk(m_3, "nick", (_t16 if (_t16 is Array or _t16 is Dictionary or (_t16 and _t16 == _t16)) else "Nameless"))
+		var _t17 = L_GamePhasesTown.cleanNick((m_3.get("nick") if m_3 is Dictionary else J.g(m_3, "nick")))
+		if m_3 is Dictionary: m_3["nick"] = (_t17 if (_t17 is Array or _t17 is Dictionary or (_t17 and _t17 == _t17)) else "Nameless")
+		else: J.sk(m_3, "nick", (_t17 if (_t17 is Array or _t17 is Dictionary or (_t17 and _t17 == _t17)) else "Nameless"))
 		if m_3 is Dictionary: m_3["name"] = L_GamePhasesTown.cleanText((m_3.get("name") if m_3 is Dictionary else J.g(m_3, "name")))
 		else: J.sk(m_3, "name", L_GamePhasesTown.cleanText((m_3.get("name") if m_3 is Dictionary else J.g(m_3, "name"))))
 		if m_3 is Dictionary: m_3["kind"] = L_GamePhasesTown.cleanText((m_3.get("kind") if m_3 is Dictionary else J.g(m_3, "kind")))
@@ -1155,10 +1229,10 @@ static func normalizeSave(src = null):
 			if m_3 is Dictionary: m_3["rankI"] = L_GameData.twRank(J.m_floor(num((m_3.get("tw") if m_3 is Dictionary else J.g(m_3, "tw")), 1.0)))
 			else: J.sk(m_3, "rankI", L_GameData.twRank(J.m_floor(num((m_3.get("tw") if m_3 is Dictionary else J.g(m_3, "tw")), 1.0))))
 			pass
-		var _f17 = func(t = null):
+		var _f18 = func(t = null):
 			return (((not (t is String and t == "commander")) if J.t((not (t is String and t == "commander"))) else L_GameSkillsMarket.canLead(m_3)) if J.t(J.gi(L_GameSkillsMarket.TRAITS, t)) else J.gi(L_GameSkillsMarket.TRAITS, t))
-		if m_3 is Dictionary: m_3["traits"] = (J.mc_filter((m_3.get("traits") if m_3 is Dictionary else J.g(m_3, "traits")), _f17) if J.call_static("Array", "isArray", [(m_3.get("traits") if m_3 is Dictionary else J.g(m_3, "traits"))]) else [])
-		else: J.sk(m_3, "traits", (J.mc_filter((m_3.get("traits") if m_3 is Dictionary else J.g(m_3, "traits")), _f17) if J.call_static("Array", "isArray", [(m_3.get("traits") if m_3 is Dictionary else J.g(m_3, "traits"))]) else []))
+		if m_3 is Dictionary: m_3["traits"] = (J.mc_filter((m_3.get("traits") if m_3 is Dictionary else J.g(m_3, "traits")), _f18) if J.call_static("Array", "isArray", [(m_3.get("traits") if m_3 is Dictionary else J.g(m_3, "traits"))]) else [])
+		else: J.sk(m_3, "traits", (J.mc_filter((m_3.get("traits") if m_3 is Dictionary else J.g(m_3, "traits")), _f18) if J.call_static("Array", "isArray", [(m_3.get("traits") if m_3 is Dictionary else J.g(m_3, "traits"))]) else []))
 		if m_3 is Dictionary: m_3["stage"] = L_GameData.clamp_(J.m_floor(num((m_3.get("stage") if m_3 is Dictionary else J.g(m_3, "stage")), 0.0)), 0.0, L_GameSkillsMarket.STAGE_MAX)
 		else: J.sk(m_3, "stage", L_GameData.clamp_(J.m_floor(num((m_3.get("stage") if m_3 is Dictionary else J.g(m_3, "stage")), 0.0)), 0.0, L_GameSkillsMarket.STAGE_MAX))
 		if m_3 is Dictionary: m_3["lvl0"] = num((m_3.get("lvl0") if m_3 is Dictionary else J.g(m_3, "lvl0")), (m_3.get("lvl") if m_3 is Dictionary else J.g(m_3, "lvl")))
@@ -1170,7 +1244,7 @@ static func normalizeSave(src = null):
 		if J.t((m_3.get("armed") if m_3 is Dictionary else J.g(m_3, "armed"))):
 			if m_3 is Dictionary: m_3["eq"] = ((m_3.get("eq") if m_3 is Dictionary else J.g(m_3, "eq")) if J.t(J.fcall(obj, [(m_3.get("eq") if m_3 is Dictionary else J.g(m_3, "eq"))])) else {})
 			else: J.sk(m_3, "eq", ((m_3.get("eq") if m_3 is Dictionary else J.g(m_3, "eq")) if J.t(J.fcall(obj, [(m_3.get("eq") if m_3 is Dictionary else J.g(m_3, "eq"))])) else {}))
-			J.mc_forEach(J.call_static("Object", "values", [(m_3.get("eq") if m_3 is Dictionary else J.g(m_3, "eq"))]), L_GameForge.hfFix)
+			J.mc_forEach(J.call_static("Object", "values", [(m_3.get("eq") if m_3 is Dictionary else J.g(m_3, "eq"))]), J.fv(L_GameForge.hfFix))
 			for k_8 in J.keys((m_3.get("eq") if m_3 is Dictionary else J.g(m_3, "eq"))):
 				if not J.mc_includes(L_GameData.GEAR_SLOTS, k_8):
 					J.del((m_3.get("eq") if m_3 is Dictionary else J.g(m_3, "eq")), k_8)
@@ -1190,66 +1264,66 @@ static func normalizeSave(src = null):
 		pass
 	var top = [null]
 	top[0] = num(J.g(g[0], "uid"), 0.0)
-	var _f18 = func(m_4 = null):
+	var _f19 = func(m_4 = null):
 		return (J.call_static("Object", "values", [(m_4.get("eq") if m_4 is Dictionary else J.g(m_4, "eq"))]) if J.t((m_4.get("eq") if m_4 is Dictionary else J.g(m_4, "eq"))) else [])
-	var _f19 = func(it_1 = null):
+	var _f20 = func(it_1 = null):
 		if (it_1 is Array or it_1 is Dictionary or (it_1 and it_1 == it_1)):
 			top[0] = J.m_max_v([top[0], (it_1.get("u") if it_1 is Dictionary else J.g(it_1, "u"))])
 			pass
-	J.mc_forEach(J.mcall(J.g(g[0], "inv"), "concat", J.concat_all([[J.call_static("Object", "values", [J.g(g[0], "equip")])], J.to_array(J.mc_map(J.g(g[0], "army"), _f18))])), _f19)
-	var _f20 = func(m_5 = null):
+	J.mc_forEach(J.mcall(J.g(g[0], "inv"), "concat", J.concat_all([[J.call_static("Object", "values", [J.g(g[0], "equip")])], J.to_array(J.mc_map(J.g(g[0], "army"), _f19))])), _f20)
+	var _f21 = func(m_5 = null):
 		top[0] = J.m_max_v([top[0], num((m_5.get("uid") if m_5 is Dictionary else J.g(m_5, "uid")), 0.0)])
-	J.mc_forEach(J.g(g[0], "army"), _f20)
-	var _f21 = func(m_6 = null):
-		if (not J.eq(J.typeof_((m_6.get("uid") if m_6 is Dictionary else J.g(m_6, "uid"))), "number")):
-			var _t22 = J.n(top[0])
-			top[0] = _t22 + 1.0
-			if m_6 is Dictionary: m_6["uid"] = (_t22 + 1.0)
-			else: J.sk(m_6, "uid", (_t22 + 1.0))
-			pass
 	J.mc_forEach(J.g(g[0], "army"), _f21)
-	var _f23 = func(x_2 = null, i_1 = null):
-		var _f24 = func(m_7 = null):
+	var _f22 = func(m_6 = null):
+		if (not J.eq(J.typeof_((m_6.get("uid") if m_6 is Dictionary else J.g(m_6, "uid"))), "number")):
+			var _t23 = J.n(top[0])
+			top[0] = _t23 + 1.0
+			if m_6 is Dictionary: m_6["uid"] = (_t23 + 1.0)
+			else: J.sk(m_6, "uid", (_t23 + 1.0))
+			pass
+	J.mc_forEach(J.g(g[0], "army"), _f22)
+	var _f24 = func(x_2 = null, i_1 = null):
+		var _f25 = func(m_7 = null):
 			return J.eq((m_7.get("_raid") if m_7 is Dictionary else J.g(m_7, "_raid")), i_1)
-		var _f25 = func(u = null):
+		var _f26 = func(u = null):
 			return J.eq(J.typeof_(u), "number")
-		return J.call_static("Object", "assign", [{"di": (x_2.get("di") if x_2 is Dictionary else J.g(x_2, "di")), "day": J.m_floor(num((x_2.get("day") if x_2 is Dictionary else J.g(x_2, "day")), J.g(g[0], "day"))), "units": J.mc_filter(J.g(g[0], "army"), _f24)}, ({"res": J.mc_filter((x_2.get("res") if x_2 is Dictionary else J.g(x_2, "res")), _f25)} if J.call_static("Array", "isArray", [(x_2.get("res") if x_2 is Dictionary else J.g(x_2, "res"))]) else {}), ({"odds": L_GameData.clamp_((x_2.get("odds") if x_2 is Dictionary else J.g(x_2, "odds")), L_GameSkillsMarket.RAID_MIN, L_GameSkillsMarket.RAID_MAX)} if (J.eq(J.typeof_((x_2.get("odds") if x_2 is Dictionary else J.g(x_2, "odds"))), "number") and J.is_finite_((x_2.get("odds") if x_2 is Dictionary else J.g(x_2, "odds")))) else {}), ({"bn": (x_2.get("bn") if x_2 is Dictionary else J.g(x_2, "bn"))} if J.t(J.gi(L_GameBrew.BREWS, (x_2.get("bn") if x_2 is Dictionary else J.g(x_2, "bn")))) else {}), L_GameExp.expFix(x_2)])
-	var _f26 = func(x_3 = null):
+		return J.call_static("Object", "assign", [{"di": (x_2.get("di") if x_2 is Dictionary else J.g(x_2, "di")), "day": J.m_floor(num((x_2.get("day") if x_2 is Dictionary else J.g(x_2, "day")), J.g(g[0], "day"))), "units": J.mc_filter(J.g(g[0], "army"), _f25)}, ({"res": J.mc_filter((x_2.get("res") if x_2 is Dictionary else J.g(x_2, "res")), _f26)} if J.call_static("Array", "isArray", [(x_2.get("res") if x_2 is Dictionary else J.g(x_2, "res"))]) else {}), ({"odds": L_GameData.clamp_((x_2.get("odds") if x_2 is Dictionary else J.g(x_2, "odds")), L_GameSkillsMarket.RAID_MIN, L_GameSkillsMarket.RAID_MAX)} if (J.eq(J.typeof_((x_2.get("odds") if x_2 is Dictionary else J.g(x_2, "odds"))), "number") and J.is_finite_((x_2.get("odds") if x_2 is Dictionary else J.g(x_2, "odds")))) else {}), ({"bn": (x_2.get("bn") if x_2 is Dictionary else J.g(x_2, "bn"))} if J.t(J.gi(L_GameBrew.BREWS, (x_2.get("bn") if x_2 is Dictionary else J.g(x_2, "bn")))) else {}), L_GameExp.expFix(x_2)])
+	var _f27 = func(x_3 = null):
 		return J.length_((x_3.get("units") if x_3 is Dictionary else J.g(x_3, "units")))
-	J.sk(g[0], "raids", J.mc_filter(J.mc_map(RA, _f23), _f26))
+	J.sk(g[0], "raids", J.mc_filter(J.mc_map(RA, _f24), _f27))
 	for k_9 in J.iter(["reserve", "waiting"]):
-		var _f27 = func(m_8 = null):
+		var _f28 = func(m_8 = null):
 			return J.eq((m_8.get("_raid") if m_8 is Dictionary else J.g(m_8, "_raid")), k_9)
-		J.si(g[0], k_9, J.mc_filter(J.g(g[0], "army"), _f27))
+		J.si(g[0], k_9, J.mc_filter(J.g(g[0], "army"), _f28))
 		pass
 	L_GameAppr.apprOut(g[0])
-	var _f28 = func(m_9 = null):
+	var _f29 = func(m_9 = null):
 		return ((m_9.get("_raid") if m_9 is Dictionary else J.g(m_9, "_raid")) == null)
-	J.sk(g[0], "army", J.mc_filter(J.g(g[0], "army"), _f28))
-	var _f29 = func(x_4 = null):
-		var _f30 = func(m_10 = null):
+	J.sk(g[0], "army", J.mc_filter(J.g(g[0], "army"), _f29))
+	var _f30 = func(x_4 = null):
+		var _f31 = func(m_10 = null):
 			J.del(m_10, "_raid")
-		return J.mc_forEach((x_4.get("units") if x_4 is Dictionary else J.g(x_4, "units")), _f30)
-	J.mc_forEach(J.g(g[0], "raids"), _f29)
-	var _f31 = func(m_11 = null):
+		return J.mc_forEach((x_4.get("units") if x_4 is Dictionary else J.g(x_4, "units")), _f31)
+	J.mc_forEach(J.g(g[0], "raids"), _f30)
+	var _f32 = func(m_11 = null):
 		J.del(m_11, "_raid")
-	J.mc_forEach(J.mc_concat(J.g(g[0], "reserve"), J.g(g[0], "waiting")), _f31)
-	var _f32 = func(o_1 = null):
-		var _t33 = J.fcall(obj, [o_1])
-		var _t34 = (J.gi(L_GameData.RK, (o_1.get("di") if o_1 is Dictionary else J.g(o_1, "di"))) if (_t33 is Array or _t33 is Dictionary or (_t33 and _t33 == _t33)) else _t33)
-		var _t35 = (fin((o_1.get("cu") if o_1 is Dictionary else J.g(o_1, "cu"))) if (_t34 is Array or _t34 is Dictionary or (_t34 and _t34 == _t34)) else _t34)
-		return (J.call_static("Array", "isArray", [(o_1.get("uids") if o_1 is Dictionary else J.g(o_1, "uids"))]) if (_t35 is Array or _t35 is Dictionary or (_t35 and _t35 == _t35)) else _t35)
-	var _f36 = func(o_2 = null):
-		return L_GameNemesis.keepOrder(o_2, J.call_static("Object", "assign", [{"di": (o_2.get("di") if o_2 is Dictionary else J.g(o_2, "di")), "day": J.m_floor(num((o_2.get("day") if o_2 is Dictionary else J.g(o_2, "day")), J.g(g[0], "day"))), "cu": (o_2.get("cu") if o_2 is Dictionary else J.g(o_2, "cu")), "uids": J.mc_slice(J.mc_filter((o_2.get("uids") if o_2 is Dictionary else J.g(o_2, "uids")), fin), 0.0, 12.0)}, ({"bn": (o_2.get("bn") if o_2 is Dictionary else J.g(o_2, "bn"))} if (J.t(J.gi(L_GameBrew.BREWS, (o_2.get("bn") if o_2 is Dictionary else J.g(o_2, "bn")))) and J.eq(J.g(J.gi(L_GameBrew.BREWS, (o_2.get("bn") if o_2 is Dictionary else J.g(o_2, "bn"))), "kind"), "banner")) else {}), L_GameExp.expOrderFix(o_2)]))
-	J.sk(g[0], "raidOrders", (J.mc_map(J.mc_filter(J.g(g[0], "raidOrders"), _f32), _f36) if J.call_static("Array", "isArray", [J.g(g[0], "raidOrders")]) else []))
-	var _f37 = func(x_5 = null):
-		var _t38 = J.fcall(obj, [x_5])
-		var _t39 = (J.gi(L_GameData.RK, (x_5.get("di") if x_5 is Dictionary else J.g(x_5, "di"))) if (_t38 is Array or _t38 is Dictionary or (_t38 and _t38 == _t38)) else _t38)
-		return (J.eq(J.typeof_((x_5.get("nick") if x_5 is Dictionary else J.g(x_5, "nick"))), "string") if (_t39 is Array or _t39 is Dictionary or (_t39 and _t39 == _t39)) else _t39)
-	var _f40 = func(x_6 = null):
-		var _t41 = L_GamePhasesTown.cleanNick((x_6.get("nick") if x_6 is Dictionary else J.g(x_6, "nick")))
-		return J.obj_spread([{"day": J.m_floor(num((x_6.get("day") if x_6 is Dictionary else J.g(x_6, "day")), 1.0)), "di": (x_6.get("di") if x_6 is Dictionary else J.g(x_6, "di")), "won": (not not J.t((x_6.get("won") if x_6 is Dictionary else J.g(x_6, "won")))), "nick": (_t41 if (_t41 is Array or _t41 is Dictionary or (_t41 and _t41 == _t41)) else "Nameless"), "lost": J.m_max_v([0.0, J.m_floor(num((x_6.get("lost") if x_6 is Dictionary else J.g(x_6, "lost")), 0.0))])}, ({"k": (x_6.get("k") if x_6 is Dictionary else J.g(x_6, "k")), "nights": (2.0 if J.eq((x_6.get("nights") if x_6 is Dictionary else J.g(x_6, "nights")), 2.0) else 1.0)} if J.mc_includes(L_GameExp.EXP_TARGETS, (x_6.get("k") if x_6 is Dictionary else J.g(x_6, "k"))) else {})])
-	J.sk(g[0], "raidLog", (J.mc_map(J.mc_slice(J.mc_filter(J.g(g[0], "raidLog"), _f37), 0.0, L_GameSkillsMarket.RAID_LOG), _f40) if J.call_static("Array", "isArray", [J.g(g[0], "raidLog")]) else []))
+	J.mc_forEach(J.mc_concat(J.g(g[0], "reserve"), J.g(g[0], "waiting")), _f32)
+	var _f33 = func(o_1 = null):
+		var _t34 = J.fcall(obj, [o_1])
+		var _t35 = (J.gi(L_GameData.RK, (o_1.get("di") if o_1 is Dictionary else J.g(o_1, "di"))) if (_t34 is Array or _t34 is Dictionary or (_t34 and _t34 == _t34)) else _t34)
+		var _t36 = (fin((o_1.get("cu") if o_1 is Dictionary else J.g(o_1, "cu"))) if (_t35 is Array or _t35 is Dictionary or (_t35 and _t35 == _t35)) else _t35)
+		return (J.call_static("Array", "isArray", [(o_1.get("uids") if o_1 is Dictionary else J.g(o_1, "uids"))]) if (_t36 is Array or _t36 is Dictionary or (_t36 and _t36 == _t36)) else _t36)
+	var _f37 = func(o_2 = null):
+		return L_GameNemesis.keepOrder(o_2, J.call_static("Object", "assign", [{"di": (o_2.get("di") if o_2 is Dictionary else J.g(o_2, "di")), "day": J.m_floor(num((o_2.get("day") if o_2 is Dictionary else J.g(o_2, "day")), J.g(g[0], "day"))), "cu": (o_2.get("cu") if o_2 is Dictionary else J.g(o_2, "cu")), "uids": J.mc_slice(J.mc_filter((o_2.get("uids") if o_2 is Dictionary else J.g(o_2, "uids")), J.fv(fin)), 0.0, 12.0)}, ({"bn": (o_2.get("bn") if o_2 is Dictionary else J.g(o_2, "bn"))} if (J.t(J.gi(L_GameBrew.BREWS, (o_2.get("bn") if o_2 is Dictionary else J.g(o_2, "bn")))) and J.eq(J.g(J.gi(L_GameBrew.BREWS, (o_2.get("bn") if o_2 is Dictionary else J.g(o_2, "bn"))), "kind"), "banner")) else {}), L_GameExp.expOrderFix(o_2)]))
+	J.sk(g[0], "raidOrders", (J.mc_map(J.mc_filter(J.g(g[0], "raidOrders"), _f33), _f37) if J.call_static("Array", "isArray", [J.g(g[0], "raidOrders")]) else []))
+	var _f38 = func(x_5 = null):
+		var _t39 = J.fcall(obj, [x_5])
+		var _t40 = (J.gi(L_GameData.RK, (x_5.get("di") if x_5 is Dictionary else J.g(x_5, "di"))) if (_t39 is Array or _t39 is Dictionary or (_t39 and _t39 == _t39)) else _t39)
+		return (J.eq(J.typeof_((x_5.get("nick") if x_5 is Dictionary else J.g(x_5, "nick"))), "string") if (_t40 is Array or _t40 is Dictionary or (_t40 and _t40 == _t40)) else _t40)
+	var _f41 = func(x_6 = null):
+		var _t42 = L_GamePhasesTown.cleanNick((x_6.get("nick") if x_6 is Dictionary else J.g(x_6, "nick")))
+		return J.obj_spread([{"day": J.m_floor(num((x_6.get("day") if x_6 is Dictionary else J.g(x_6, "day")), 1.0)), "di": (x_6.get("di") if x_6 is Dictionary else J.g(x_6, "di")), "won": (not not J.t((x_6.get("won") if x_6 is Dictionary else J.g(x_6, "won")))), "nick": (_t42 if (_t42 is Array or _t42 is Dictionary or (_t42 and _t42 == _t42)) else "Nameless"), "lost": J.m_max_v([0.0, J.m_floor(num((x_6.get("lost") if x_6 is Dictionary else J.g(x_6, "lost")), 0.0))])}, ({"k": (x_6.get("k") if x_6 is Dictionary else J.g(x_6, "k")), "nights": (2.0 if J.eq((x_6.get("nights") if x_6 is Dictionary else J.g(x_6, "nights")), 2.0) else 1.0)} if J.mc_includes(L_GameExp.EXP_TARGETS, (x_6.get("k") if x_6 is Dictionary else J.g(x_6, "k"))) else {})])
+	J.sk(g[0], "raidLog", (J.mc_map(J.mc_slice(J.mc_filter(J.g(g[0], "raidLog"), _f38), 0.0, L_GameSkillsMarket.RAID_LOG), _f41) if J.call_static("Array", "isArray", [J.g(g[0], "raidLog")]) else []))
 	J.sk(g[0], "abbey", L_GameAbbey.abbeyFix(J.g(g[0], "abbey")))
 	L_GameTown2.townFix(g[0])
 	L_GameDread.dreadFix(g[0])
@@ -1259,7 +1333,7 @@ static func normalizeSave(src = null):
 	J.sk(g[0], "uid", top[0])
 	J.sk(g[0], "mode", "town")
 	J.sk(g[0], "run", null)
-	J.sk(g[0], "gold", J.m_max_v([0.0, J.m_floor(num(J.g(g[0], "gold"), 0.0))]))
+	J.sk_acc(g[0], "gold", J.m_max_v([0.0, J.m_floor(num(J.g(g[0], "gold"), 0.0))]))
 	var tr = {}
 	if J.t(J.fcall(obj, [J.g(g[0], "trophies")])):
 		for k_10 in J.keys(J.g(g[0], "trophies")):
@@ -1274,12 +1348,12 @@ static func normalizeSave(src = null):
 	J.sk(g[0], "belt", {})
 	var bf = (J.m_floor(num(J.g(J.g(g[0], "build"), "forge"), 0.0)) if J.t(J.fcall(obj, [J.g(g[0], "build")])) else 0.0)
 	var bm = J.m_min_v([L_GameBrew.BELT_CAP, J.add(J.add(L_GameSkillsMarket.BELT_MAX, (1.0 if J.ge(bf, 2.0) else 0.0)), (1.0 if J.ge(bf, 3.0) else 0.0))])
-	var _f42 = func(k_11 = null):
+	var _f43 = func(k_11 = null):
 		var n_3 = L_GameData.clamp_(J.m_floor(num(J.gi(b, k_11), 0.0)), 0.0, bm)
 		if (((n_3 is Array or n_3 is Dictionary or (n_3 and n_3 == n_3)) or J.t(J.gi(L_GameSkillsMarket.POTIONS, k_11))) or (J.gi(b, k_11) != null)):
 			J.si(J.g(g[0], "belt"), k_11, n_3)
 			pass
-	J.mc_forEach(L_GameBrew.DRINK_IDS, _f42)
+	J.mc_forEach(L_GameBrew.DRINK_IDS, _f43)
 	L_GameBrew.brewFix(g[0])
 	if (J.has_key(g[0], "ti") and not J.t(J.fcall(obj, [J.g(g[0], "ti")]))):
 		J.sk(g[0], "ti", {})
@@ -1307,10 +1381,10 @@ static func normalizeSave(src = null):
 			J.del(T_, "sel")
 			pass
 		if J.has_key(T_, "compounds"):
-			var _f43 = func(c = null, i_2 = null, a = null):
+			var _f44 = func(c = null, i_2 = null, a = null):
 				return (J.eq(J.mc_indexOf(a, c), i_2) if J.t(J.gi(L_GameSkillsMarket.COMPOUND, c)) else J.gi(L_GameSkillsMarket.COMPOUND, c))
-			if T_ is Dictionary: T_["compounds"] = (J.mc_filter((T_.get("compounds") if T_ is Dictionary else J.g(T_, "compounds")), _f43) if J.call_static("Array", "isArray", [(T_.get("compounds") if T_ is Dictionary else J.g(T_, "compounds"))]) else [])
-			else: J.sk(T_, "compounds", (J.mc_filter((T_.get("compounds") if T_ is Dictionary else J.g(T_, "compounds")), _f43) if J.call_static("Array", "isArray", [(T_.get("compounds") if T_ is Dictionary else J.g(T_, "compounds"))]) else []))
+			if T_ is Dictionary: T_["compounds"] = (J.mc_filter((T_.get("compounds") if T_ is Dictionary else J.g(T_, "compounds")), _f44) if J.call_static("Array", "isArray", [(T_.get("compounds") if T_ is Dictionary else J.g(T_, "compounds"))]) else [])
+			else: J.sk(T_, "compounds", (J.mc_filter((T_.get("compounds") if T_ is Dictionary else J.g(T_, "compounds")), _f44) if J.call_static("Array", "isArray", [(T_.get("compounds") if T_ is Dictionary else J.g(T_, "compounds"))]) else []))
 			pass
 		pass
 	J.sk(g[0], "tips", (J.g(g[0], "tips") if J.t(J.fcall(obj, [J.g(g[0], "tips")])) else {}))
@@ -1334,24 +1408,24 @@ static func normalizeSave(src = null):
 	J.sk(g[0], "firstRaise", ((1.0 if J.t(J.g(g[0], "firstRaise")) else 0.0) if J.has_key(g[0], "firstRaise") else (0.0 if (((((((((J.t(J.length_(J.g(g[0], "army"))) or J.t(J.length_(J.g(g[0], "raids")))) or J.t(J.length_(J.g(g[0], "reserve")))) or (J.t(J.fcall(obj, [J.g(g[0], "ti")])) and J.t(J.g(J.g(g[0], "ti"), "raised")))) or J.t(J.g(g[0], "runs"))) or (J.call_static("Array", "isArray", [J.g(g[0], "hist")]) and J.t(J.length_(J.g(g[0], "hist"))))) or (J.t(J.fcall(obj, [J.g(g[0], "life")])) and J.t(J.g(J.g(g[0], "life"), "runs")))) or J.gt(J.g(g[0], "day"), 1.0)) or J.gt((P_.get("lvl") if P_ is Dictionary else J.g(P_, "lvl")), 1.0)) or J.t(J.g(g[0], "ngp"))) else 1.0)))
 	J.sk(g[0], "bagLv", L_GameData.clamp_(J.m_floor(num(J.g(g[0], "bagLv"), 0.0)), 0.0, (float(L_GameData.BAG_COST.size()) if L_GameData.BAG_COST is Array else J.length_(L_GameData.BAG_COST))))
 	J.sk(g[0], "salts", L_GameData.clamp_(J.m_floor(num(J.g(g[0], "salts"), 0.0)), 0.0, L_GameRuns.SALT_MAX))
-	var _f44 = func(s = null):
+	var _f45 = func(s = null):
 		return (J.gi(L_GameData.ITEM, (s.get("id") if s is Dictionary else J.g(s, "id"))) if (s is Array or s is Dictionary or (s and s == s)) else s)
-	J.sk(g[0], "shop", (J.g(g[0], "shop") if (((J.t(J.fcall(obj, [J.g(g[0], "shop")])) and J.eq(J.typeof_(J.g(J.g(g[0], "shop"), "day")), "number")) and J.call_static("Array", "isArray", [J.g(J.g(g[0], "shop"), "stock")])) and J.mc_every(J.g(J.g(g[0], "shop"), "stock"), _f44)) else null))
-	var _f45 = func(it_2 = null):
+	J.sk(g[0], "shop", (J.g(g[0], "shop") if (((J.t(J.fcall(obj, [J.g(g[0], "shop")])) and J.eq(J.typeof_(J.g(J.g(g[0], "shop"), "day")), "number")) and J.call_static("Array", "isArray", [J.g(J.g(g[0], "shop"), "stock")])) and J.mc_every(J.g(J.g(g[0], "shop"), "stock"), _f45)) else null))
+	var _f46 = func(it_2 = null):
 		if not J.t(J.fcall(obj, [it_2])):
 			return null
 			pass
 		if J.call_static("Array", "isArray", [(it_2.get("ro") if it_2 is Dictionary else J.g(it_2, "ro"))]):
-			var _f46 = func(r = null):
-				var _t47 = J.call_static("Array", "isArray", [r])
-				var _t48 = (J.gi(L_GameData.ROLL_KEYS, (r[0] if r is Array and r.size() > 0 else J.gi(r, 0.0))) if (_t47 is Array or _t47 is Dictionary or (_t47 and _t47 == _t47)) else _t47)
-				var _t49 = (J.eq(J.typeof_((r[1] if r is Array and r.size() > 1 else J.gi(r, 1.0))), "number") if (_t48 is Array or _t48 is Dictionary or (_t48 and _t48 == _t48)) else _t48)
-				var _t50 = (J.is_finite_((r[1] if r is Array and r.size() > 1 else J.gi(r, 1.0))) if (_t49 is Array or _t49 is Dictionary or (_t49 and _t49 == _t49)) else _t49)
-				return (J.gt((r[1] if r is Array and r.size() > 1 else J.gi(r, 1.0)), 0.0) if (_t50 is Array or _t50 is Dictionary or (_t50 and _t50 == _t50)) else _t50)
-			var _f51 = func(r_1 = null):
+			var _f47 = func(r = null):
+				var _t48 = J.call_static("Array", "isArray", [r])
+				var _t49 = (J.gi(L_GameData.ROLL_KEYS, (r[0] if r is Array and r.size() > 0 else J.gi(r, 0.0))) if (_t48 is Array or _t48 is Dictionary or (_t48 and _t48 == _t48)) else _t48)
+				var _t50 = (J.eq(J.typeof_((r[1] if r is Array and r.size() > 1 else J.gi(r, 1.0))), "number") if (_t49 is Array or _t49 is Dictionary or (_t49 and _t49 == _t49)) else _t49)
+				var _t51 = (J.is_finite_((r[1] if r is Array and r.size() > 1 else J.gi(r, 1.0))) if (_t50 is Array or _t50 is Dictionary or (_t50 and _t50 == _t50)) else _t50)
+				return (J.gt((r[1] if r is Array and r.size() > 1 else J.gi(r, 1.0)), 0.0) if (_t51 is Array or _t51 is Dictionary or (_t51 and _t51 == _t51)) else _t51)
+			var _f52 = func(r_1 = null):
 				return [(r_1[0] if r_1 is Array and r_1.size() > 0 else J.gi(r_1, 0.0)), J.m_round((r_1[1] if r_1 is Array and r_1.size() > 1 else J.gi(r_1, 1.0)))]
-			if it_2 is Dictionary: it_2["ro"] = J.mc_map(J.mc_slice(J.mc_filter((it_2.get("ro") if it_2 is Dictionary else J.g(it_2, "ro")), _f46), 0.0, (4.0 if (J.t(J.gi(L_GameData.ITEM, (it_2.get("id") if it_2 is Dictionary else J.g(it_2, "id")))) and J.eq(J.g(J.gi(L_GameData.ITEM, (it_2.get("id") if it_2 is Dictionary else J.g(it_2, "id"))), "set"), 5.0)) else 3.0)), _f51)
-			else: J.sk(it_2, "ro", J.mc_map(J.mc_slice(J.mc_filter((it_2.get("ro") if it_2 is Dictionary else J.g(it_2, "ro")), _f46), 0.0, (4.0 if (J.t(J.gi(L_GameData.ITEM, (it_2.get("id") if it_2 is Dictionary else J.g(it_2, "id")))) and J.eq(J.g(J.gi(L_GameData.ITEM, (it_2.get("id") if it_2 is Dictionary else J.g(it_2, "id"))), "set"), 5.0)) else 3.0)), _f51))
+			if it_2 is Dictionary: it_2["ro"] = J.mc_map(J.mc_slice(J.mc_filter((it_2.get("ro") if it_2 is Dictionary else J.g(it_2, "ro")), _f47), 0.0, (4.0 if (J.t(J.gi(L_GameData.ITEM, (it_2.get("id") if it_2 is Dictionary else J.g(it_2, "id")))) and J.eq(J.g(J.gi(L_GameData.ITEM, (it_2.get("id") if it_2 is Dictionary else J.g(it_2, "id"))), "set"), 5.0)) else 3.0)), _f52)
+			else: J.sk(it_2, "ro", J.mc_map(J.mc_slice(J.mc_filter((it_2.get("ro") if it_2 is Dictionary else J.g(it_2, "ro")), _f47), 0.0, (4.0 if (J.t(J.gi(L_GameData.ITEM, (it_2.get("id") if it_2 is Dictionary else J.g(it_2, "id")))) and J.eq(J.g(J.gi(L_GameData.ITEM, (it_2.get("id") if it_2 is Dictionary else J.g(it_2, "id"))), "set"), 5.0)) else 3.0)), _f52))
 			pass
 		if ((not J.call_static("Array", "isArray", [(it_2.get("ro") if it_2 is Dictionary else J.g(it_2, "ro"))]) or not J.t(J.length_((it_2.get("ro") if it_2 is Dictionary else J.g(it_2, "ro"))))) or J.t(J.g(J.gi(L_GameData.ITEM, (it_2.get("id") if it_2 is Dictionary else J.g(it_2, "id"))), "uq"))):
 			J.del(it_2, "ro")
@@ -1379,19 +1453,19 @@ static func normalizeSave(src = null):
 				J.del(it_2, "aw")
 				pass
 			pass
-	var fixRo = _f45
-	var _f52 = func(x_7 = null):
+	var fixRo = _f46
+	var _f53 = func(x_7 = null):
 		return (x_7.get("units") if x_7 is Dictionary else J.g(x_7, "units"))
-	var _f53 = func(m_12 = null):
+	var _f54 = func(m_12 = null):
 		return (J.call_static("Object", "values", [(m_12.get("eq") if m_12 is Dictionary else J.g(m_12, "eq"))]) if J.t((m_12.get("eq") if m_12 is Dictionary else J.g(m_12, "eq"))) else [])
-	J.mc_forEach(J.mcall(J.g(g[0], "inv"), "concat", J.concat_all([[J.call_static("Object", "values", [J.g(g[0], "equip")])], J.to_array(J.mc_map(J.mcall(J.g(g[0], "army"), "concat", J.concat_all([[J.g(g[0], "reserve"), J.g(g[0], "waiting")], J.to_array(J.mc_map(J.g(g[0], "raids"), _f52))])), _f53)), [(J.g(J.g(g[0], "shop"), "stock") if J.t(J.g(g[0], "shop")) else [])]])), fixRo)
+	J.mc_forEach(J.mcall(J.g(g[0], "inv"), "concat", J.concat_all([[J.call_static("Object", "values", [J.g(g[0], "equip")])], J.to_array(J.mc_map(J.mcall(J.g(g[0], "army"), "concat", J.concat_all([[J.g(g[0], "reserve"), J.g(g[0], "waiting")], J.to_array(J.mc_map(J.g(g[0], "raids"), _f53))])), _f54)), [(J.g(J.g(g[0], "shop"), "stock") if J.t(J.g(g[0], "shop")) else [])]])), fixRo)
 	J.del(P_, "dots")
 	J.del(P_, "st")
 	J.del(P_, "debuff")
-	var _f54 = func(m_13 = null):
+	var _f55 = func(m_13 = null):
 		J.del(m_13, "dots")
 		J.del(m_13, "st")
-	J.mc_forEach(J.g(g[0], "army"), _f54)
+	J.mc_forEach(J.g(g[0], "army"), _f55)
 	J.sk(g[0], "mod", ({"day": J.g(J.g(g[0], "mod"), "day"), "gi": J.g(J.g(g[0], "mod"), "gi"), "id": (null if J.lt(J.g(J.g(g[0], "mod"), "gi"), 0.0) else J.g(J.g(g[0], "mod"), "id"))} if (((J.t(J.fcall(obj, [J.g(g[0], "mod")])) and J.eq(J.typeof_(J.g(J.g(g[0], "mod"), "day")), "number")) and J.eq(J.typeof_(J.g(J.g(g[0], "mod"), "gi")), "number")) and (J.lt(J.g(J.g(g[0], "mod"), "gi"), 0.0) or (J.t(J.gi(L_GameGateRules.MODS, J.g(J.g(g[0], "mod"), "id"))) and J.t(J.gi(L_GameData.RK, J.g(J.g(g[0], "mod"), "gi")))))) else null))
 	var so = (J.g(g[0], "story") if J.t(J.fcall(obj, [J.g(g[0], "story")])) else {})
 	J.sk(g[0], "story", {})
@@ -1400,28 +1474,28 @@ static func normalizeSave(src = null):
 			J.si(J.g(g[0], "story"), k_15, J.gi(so, k_15))
 			pass
 		pass
-	var _f55 = func(h = null):
-		var _t56 = J.fcall(obj, [h])
-		var _t57 = (fin((h.get("d") if h is Dictionary else J.g(h, "d"))) if (_t56 is Array or _t56 is Dictionary or (_t56 and _t56 == _t56)) else _t56)
-		var _t58 = (J.mc_includes(["cleared", "fell", "fled", "left"], (h.get("res") if h is Dictionary else J.g(h, "res"))) if (_t57 is Array or _t57 is Dictionary or (_t57 and _t57 == _t57)) else _t57)
-		return ((J.lt((h.get("g") if h is Dictionary else J.g(h, "g")), 0.0) if J.t(J.lt((h.get("g") if h is Dictionary else J.g(h, "g")), 0.0)) else J.gi(L_GameData.RK, (h.get("g") if h is Dictionary else J.g(h, "g")))) if (_t58 is Array or _t58 is Dictionary or (_t58 and _t58 == _t58)) else _t58)
-	J.sk(g[0], "hist", (J.mc_slice(J.mc_filter(J.g(g[0], "hist"), _f55), (-J.n(L_GameGateRules.HIST_N))) if J.call_static("Array", "isArray", [J.g(g[0], "hist")]) else []))
-	var _f59 = func(h_1 = null):
+	var _f56 = func(h = null):
+		var _t57 = J.fcall(obj, [h])
+		var _t58 = (fin((h.get("d") if h is Dictionary else J.g(h, "d"))) if (_t57 is Array or _t57 is Dictionary or (_t57 and _t57 == _t57)) else _t57)
+		var _t59 = (J.mc_includes(["cleared", "fell", "fled", "left"], (h.get("res") if h is Dictionary else J.g(h, "res"))) if (_t58 is Array or _t58 is Dictionary or (_t58 and _t58 == _t58)) else _t58)
+		return ((J.lt((h.get("g") if h is Dictionary else J.g(h, "g")), 0.0) if J.t(J.lt((h.get("g") if h is Dictionary else J.g(h, "g")), 0.0)) else J.gi(L_GameData.RK, (h.get("g") if h is Dictionary else J.g(h, "g")))) if (_t59 is Array or _t59 is Dictionary or (_t59 and _t59 == _t59)) else _t59)
+	J.sk(g[0], "hist", (J.mc_slice(J.mc_filter(J.g(g[0], "hist"), _f56), (-J.n(L_GameGateRules.HIST_N))) if J.call_static("Array", "isArray", [J.g(g[0], "hist")]) else []))
+	var _f60 = func(h_1 = null):
 		for k_16 in J.iter(["d", "rooms", "kills", "xp", "gold", "items", "raised", "f0", "f1", "rift", "trial"]):
 			if J.has_key(h_1, k_16):
 				J.si(h_1, k_16, J.m_max_v([0.0, J.m_floor(num(J.gi(h_1, k_16), 0.0))]))
 				pass
 			pass
-	J.mc_forEach(J.g(g[0], "hist"), _f59)
-	var _f60 = func(h_2 = null):
+	J.mc_forEach(J.g(g[0], "hist"), _f60)
+	var _f61 = func(h_2 = null):
 		if (J.has_key(h_2, "sec") and J.lt(L_GameData.secretOf((h_2.get("sec") if h_2 is Dictionary else J.g(h_2, "sec"))), 0.0)):
 			J.del(h_2, "sec")
 			pass
 		if (J.has_key(h_2, "heat") and not J.t(J.gi(L_GameGateRules.HEAT, (h_2.get("heat") if h_2 is Dictionary else J.g(h_2, "heat"))))):
 			J.del(h_2, "heat")
 			pass
-	J.mc_forEach(J.g(g[0], "hist"), _f60)
-	var _f61 = func(h_3 = null):
+	J.mc_forEach(J.g(g[0], "hist"), _f61)
+	var _f62 = func(h_3 = null):
 		for k_17 in J.iter(["bo", "mvp"]):
 			if (J.has_key(h_3, k_17) and not (J.call_static("Array", "isArray", [J.gi(h_3, k_17)]) and J.eq(J.typeof_(J.gi(J.gi(h_3, k_17), 0.0)), "string"))):
 				J.del(h_3, k_17)
@@ -1440,7 +1514,7 @@ static func normalizeSave(src = null):
 		if (J.has_key(h_3, "fb") and not (J.t(J.fcall(obj, [(h_3.get("fb") if h_3 is Dictionary else J.g(h_3, "fb"))])) and J.eq(J.typeof_(J.g((h_3.get("fb") if h_3 is Dictionary else J.g(h_3, "fb")), "k")), "string"))):
 			J.del(h_3, "fb")
 			pass
-	J.mc_forEach(J.g(g[0], "hist"), _f61)
+	J.mc_forEach(J.g(g[0], "hist"), _f62)
 	var L_ = (J.g(g[0], "life") if J.t(J.fcall(obj, [J.g(g[0], "life")])) else {})
 	J.sk(g[0], "life", {})
 	for k_20 in J.iter(L_GameGateRules.LIFE_KEYS):
@@ -1461,18 +1535,18 @@ static func normalizeSave(src = null):
 	J.sk(g[0], "dust", J.m_max_v([0.0, J.m_floor(num(J.g(g[0], "dust"), 0.0))]))
 	L_GamePantheon.faithFix(g[0])
 	L_GamePantheon.omenNextFix(g[0])
-	if (J.g(g[0], "rec") != null):
+	if J.has_key(g[0], "rec"):
 		if not J.t(J.fcall(obj, [J.g(g[0], "rec")])):
 			J.del(g[0], "rec")
 			pass
 		else:
 			var R0 = J.g(g[0], "rec")
-			var _f62 = func(o_3 = null):
-				var _t63 = J.fcall(obj, [o_3])
-				var _t64 = (J.eq(J.typeof_((o_3.get("v") if o_3 is Dictionary else J.g(o_3, "v"))), "number") if (_t63 is Array or _t63 is Dictionary or (_t63 and _t63 == _t63)) else _t63)
-				var _t65 = (J.gt((o_3.get("v") if o_3 is Dictionary else J.g(o_3, "v")), 0.0) if (_t64 is Array or _t64 is Dictionary or (_t64 and _t64 == _t64)) else _t64)
-				return (J.eq(J.typeof_((o_3.get("day") if o_3 is Dictionary else J.g(o_3, "day"))), "number") if (_t65 is Array or _t65 is Dictionary or (_t65 and _t65 == _t65)) else _t65)
-			var okv = _f62
+			var _f63 = func(o_3 = null):
+				var _t64 = J.fcall(obj, [o_3])
+				var _t65 = (J.eq(J.typeof_((o_3.get("v") if o_3 is Dictionary else J.g(o_3, "v"))), "number") if (_t64 is Array or _t64 is Dictionary or (_t64 and _t64 == _t64)) else _t64)
+				var _t66 = (J.gt((o_3.get("v") if o_3 is Dictionary else J.g(o_3, "v")), 0.0) if (_t65 is Array or _t65 is Dictionary or (_t65 and _t65 == _t65)) else _t65)
+				return (J.eq(J.typeof_((o_3.get("day") if o_3 is Dictionary else J.g(o_3, "day"))), "number") if (_t66 is Array or _t66 is Dictionary or (_t66 and _t66 == _t66)) else _t66)
+			var okv = _f63
 			for k_22 in J.iter(L_GameGateRules.REC_NUM):
 				if (J.has_key(R0, k_22) and not J.t(J.fcall(okv, [J.gi(R0, k_22)]))):
 					J.del(R0, k_22)
@@ -1523,13 +1597,13 @@ static func normalizeSave(src = null):
 				pass
 			pass
 		pass
-	if (J.g(g[0], "pages") != null):
+	if J.has_key(g[0], "pages"):
 		J.sk(g[0], "pages", J.m_max_v([0.0, J.m_min_v([(float(L_GameFaithStory.LORE_PAGES.size()) if L_GameFaithStory.LORE_PAGES is Array else J.length_(L_GameFaithStory.LORE_PAGES)), J.m_floor(num(J.g(g[0], "pages"), 0.0))])]))
 		pass
-	if ((J.g(g[0], "omen") != null) and not ((J.t(J.fcall(obj, [J.g(g[0], "omen")])) and J.eq(J.typeof_(J.g(J.g(g[0], "omen"), "day")), "number")) and ((J.g(J.g(g[0], "omen"), "id") == null) or J.t(J.gi(L_GameGateRules.OMENS, J.g(J.g(g[0], "omen"), "id")))))):
+	if (J.has_key(g[0], "omen") and not ((J.t(J.fcall(obj, [J.g(g[0], "omen")])) and J.eq(J.typeof_(J.g(J.g(g[0], "omen"), "day")), "number")) and ((J.g(J.g(g[0], "omen"), "id") == null) or J.t(J.gi(L_GameGateRules.OMENS, J.g(J.g(g[0], "omen"), "id")))))):
 		J.del(g[0], "omen")
 		pass
-	if (J.g(g[0], "sbPity") != null):
+	if J.has_key(g[0], "sbPity"):
 		if not J.t(J.fcall(obj, [J.g(g[0], "sbPity")])):
 			J.del(g[0], "sbPity")
 			pass
@@ -1566,9 +1640,9 @@ static func normalizeSave(src = null):
 			J.sk(J.g(g[0], "siege"), "guard", (q_1.get("guard") if q_1 is Dictionary else J.g(q_1, "guard")))
 			pass
 		if J.call_static("Array", "isArray", [(q_1.get("wall") if q_1 is Dictionary else J.g(q_1, "wall"))]):
-			var _f66 = func(u_1 = null):
+			var _f67 = func(u_1 = null):
 				return J.call_static("Number", "isInteger", [u_1])
-			J.sk(J.g(g[0], "siege"), "wall", J.mc_slice(J.mc_filter((q_1.get("wall") if q_1 is Dictionary else J.g(q_1, "wall")), _f66), 0.0, L_GamePhasesTown.SIEGE_WALL))
+			J.sk(J.g(g[0], "siege"), "wall", J.mc_slice(J.mc_filter((q_1.get("wall") if q_1 is Dictionary else J.g(q_1, "wall")), _f67), 0.0, L_GamePhasesTown.SIEGE_WALL))
 			pass
 		pass
 	L_GameSiege2.stierFix(J.g(g[0], "siege"), q_1)
@@ -1580,14 +1654,14 @@ static func normalizeSave(src = null):
 	else:
 		J.sk(J.g(g[0], "player"), "cmd", {"a": J.m_round((c_1.get("a") if c_1 is Dictionary else J.g(c_1, "a"))), "h": J.m_round((c_1.get("h") if c_1 is Dictionary else J.g(c_1, "h")))})
 		pass
-	var _f67 = func(b_1 = null):
-		var _t68 = J.fcall(obj, [b_1])
-		var _t69 = (J.gi(L_GamePhasesTown.BOUNTIES, (b_1.get("id") if b_1 is Dictionary else J.g(b_1, "id"))) if (_t68 is Array or _t68 is Dictionary or (_t68 and _t68 == _t68)) else _t68)
-		var _t70 = (J.eq(J.typeof_((b_1.get("n") if b_1 is Dictionary else J.g(b_1, "n"))), "number") if (_t69 is Array or _t69 is Dictionary or (_t69 and _t69 == _t69)) else _t69)
-		var _t71 = (J.eq(J.typeof_((b_1.get("base") if b_1 is Dictionary else J.g(b_1, "base"))), "number") if (_t70 is Array or _t70 is Dictionary or (_t70 and _t70 == _t70)) else _t70)
-		var _t72 = (J.fcall(obj, [(b_1.get("rw") if b_1 is Dictionary else J.g(b_1, "rw"))]) if (_t71 is Array or _t71 is Dictionary or (_t71 and _t71 == _t71)) else _t71)
-		return (J.eq(J.typeof_((b_1.get("claimed") if b_1 is Dictionary else J.g(b_1, "claimed"))), "boolean") if (_t72 is Array or _t72 is Dictionary or (_t72 and _t72 == _t72)) else _t72)
-	var okB = _f67
+	var _f68 = func(b_1 = null):
+		var _t69 = J.fcall(obj, [b_1])
+		var _t70 = (J.gi(L_GamePhasesTown.BOUNTIES, (b_1.get("id") if b_1 is Dictionary else J.g(b_1, "id"))) if (_t69 is Array or _t69 is Dictionary or (_t69 and _t69 == _t69)) else _t69)
+		var _t71 = (J.eq(J.typeof_((b_1.get("n") if b_1 is Dictionary else J.g(b_1, "n"))), "number") if (_t70 is Array or _t70 is Dictionary or (_t70 and _t70 == _t70)) else _t70)
+		var _t72 = (J.eq(J.typeof_((b_1.get("base") if b_1 is Dictionary else J.g(b_1, "base"))), "number") if (_t71 is Array or _t71 is Dictionary or (_t71 and _t71 == _t71)) else _t71)
+		var _t73 = (J.fcall(obj, [(b_1.get("rw") if b_1 is Dictionary else J.g(b_1, "rw"))]) if (_t72 is Array or _t72 is Dictionary or (_t72 and _t72 == _t72)) else _t72)
+		return (J.eq(J.typeof_((b_1.get("claimed") if b_1 is Dictionary else J.g(b_1, "claimed"))), "boolean") if (_t73 is Array or _t73 is Dictionary or (_t73 and _t73 == _t73)) else _t73)
+	var okB = _f68
 	J.sk(g[0], "bounty", (J.g(g[0], "bounty") if (((J.t(J.fcall(obj, [J.g(g[0], "bounty")])) and J.eq(J.typeof_(J.g(J.g(g[0], "bounty"), "day")), "number")) and J.call_static("Array", "isArray", [J.g(J.g(g[0], "bounty"), "list")])) and J.mc_every(J.g(J.g(g[0], "bounty"), "list"), okB)) else null))
 	L_GamePhasesTown.memorialFix(g[0])
 	L_GameMarks.mkFix(g[0])
@@ -1649,7 +1723,7 @@ static func applyLoaded(g = null):
 		var _t4 = (not J.is_finite_((m_2.get("maxHp") if m_2 is Dictionary else J.g(m_2, "maxHp"))))
 		return (_t4 if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)) else (not J.is_finite_((m_2.get("atk") if m_2 is Dictionary else J.g(m_2, "atk")))))
 	if (not J.is_finite_(pMax()) or J.mc_some(J.mc_concat((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), L_GamePhasesTown.benched()), _f3)):
-		push_error(J.s(J.new_obj("Error", ["bad numbers"])))
+		J.throw_(J.new_obj("Error", ["bad numbers"]))
 		return null
 		pass
 	if J.le((L_GameData.S.get("watches") if L_GameData.S is Dictionary else J.g(L_GameData.S, "watches")), 0.0):
@@ -1660,24 +1734,54 @@ static func applyLoaded(g = null):
 		pass
 
 static func slotRead(i = null):
+	var _xs1 = J.exc_save()
 	var r = J.call_static("localStorage", "getItem", [slotKey(i)])
-	if not (r is Array or r is Dictionary or (r and r == r)):
+	pass
+	if J.exc == null:
+		if not (r is Array or r is Dictionary or (r and r == r)):
+			return null
+			pass
+		pass
+		if J.exc == null:
+			var g = J.call_static("JSON", "parse", [r])
+			pass
+			if J.exc == null:
+				return (g if J.t(validSave((g.get("data") if g is Dictionary else J.g(g, "data")))) else null)
+				pass
+	if J.exc != null:
+		var e = J.exc_take()
 		return null
 		pass
-	var g = J.call_static("JSON", "parse", [r])
-	return (g if J.t(validSave((g.get("data") if g is Dictionary else J.g(g, "data")))) else null)
+	J.exc_restore(_xs1)
 
 static func slotWrite(i = null):
 	if ((not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")) or J.t(L_GameModes.ironOn())):
 		return false
 		pass
+	var _xs1 = J.exc_save()
 	if L_GameData.S is Dictionary: L_GameData.S["savedAt"] = J.call_static("Date", "now", [])
 	else: J.sk(L_GameData.S, "savedAt", J.call_static("Date", "now", []))
-	J.call_static("localStorage", "setItem", [slotKey(i), J.call_static("JSON", "stringify", [{"t": J.call_static("Date", "now", []), "data": L_GameData.S}])])
-	return true
+	pass
+	if J.exc == null:
+		J.call_static("localStorage", "setItem", [slotKey(i), J.call_static("JSON", "stringify", [{"t": J.call_static("Date", "now", []), "data": L_GameData.S}])])
+		pass
+		if J.exc == null:
+			return true
+			pass
+	if J.exc != null:
+		var e = J.exc_take()
+		return false
+		pass
+	J.exc_restore(_xs1)
 
 static func slotDelete(i = null):
+	var _xs1 = J.exc_save()
 	J.call_static("localStorage", "removeItem", [slotKey(i)])
+	pass
+	if J.exc != null:
+		var e = J.exc_take()
+		pass
+	J.exc_restore(_xs1)
 
 static func adoptSave(g = null):
 	var n = normalizeSave(g)
@@ -1685,8 +1789,16 @@ static func adoptSave(g = null):
 		return false
 		pass
 	var prev = L_GameData.S
+	var _xs1 = J.exc_save()
 	applyLoaded(n)
-	save()
+	pass
+	if J.exc != null:
+		var e = J.exc_take()
+		L_GameData.S = prev
+		return false
+		pass
+	J.exc_restore(_xs1)
+	J.fcall(save, [])
 	return true
 
 static func slotLoad(i = null):
@@ -1694,36 +1806,93 @@ static func slotLoad(i = null):
 	return (adoptSave((g.get("data") if g is Dictionary else J.g(g, "data"))) if (g is Array or g is Dictionary or (g and g == g)) else false)
 
 static func exportCode():
-	return (J.s(CODE_TAG) + J.btoa(J.uri_dec(J.uri_enc(J.call_static("JSON", "stringify", [L_GameData.S])))))
+	var _xs1 = J.exc_save()
+	return (J.s(CODE_TAG) + J.btoa(J.js_unescape(J.uri_enc(J.call_static("JSON", "stringify", [L_GameData.S])))))
+	pass
+	if J.exc != null:
+		var e = J.exc_take()
+		return ""
+		pass
+	J.exc_restore(_xs1)
 
 static func importCode(txt = null):
+	var _xs1 = J.exc_save()
 	txt = J.mc_replace((txt if (txt is Array or txt is Dictionary or (txt and txt == txt)) else ""), J.re("\\s+", "g"), "")
-	if (not J.eq(J.mc_indexOf(txt, CODE_TAG), 0.0)):
+	pass
+	if J.exc == null:
+		if (not J.eq(J.mc_indexOf(txt, CODE_TAG), 0.0)):
+			return false
+			pass
+		pass
+		if J.exc == null:
+			var g = J.call_static("JSON", "parse", [J.uri_dec(J.js_escape(J.atob(J.mc_slice(txt, (float(CODE_TAG.size()) if CODE_TAG is Array else J.length_(CODE_TAG))))))])
+			pass
+			if J.exc == null:
+				return adoptSave(g)
+				pass
+	if J.exc != null:
+		var e = J.exc_take()
 		return false
 		pass
-	var g = J.call_static("JSON", "parse", [J.uri_dec(J.uri_enc(J.atob(J.mc_slice(txt, (float(CODE_TAG.size()) if CODE_TAG is Array else J.length_(CODE_TAG))))))])
-	return adoptSave(g)
+	J.exc_restore(_xs1)
 
 static func storageOk():
+	var _xs1 = J.exc_save()
 	J.call_static("localStorage", "setItem", ["lotd-test", "1"])
-	J.call_static("localStorage", "removeItem", ["lotd-test"])
-	return true
+	pass
+	if J.exc == null:
+		J.call_static("localStorage", "removeItem", ["lotd-test"])
+		pass
+		if J.exc == null:
+			return true
+			pass
+	if J.exc != null:
+		var e = J.exc_take()
+		return false
+		pass
+	J.exc_restore(_xs1)
 
 static func loadGame():
 	var raw = null
+	var _xs1 = J.exc_save()
 	raw = J.call_static("localStorage", "getItem", [L_GameData.SAVE_KEY])
+	pass
+	if J.exc != null:
+		var e = J.exc_take()
+		pass
+	J.exc_restore(_xs1)
 	if (raw is Array or raw is Dictionary or (raw and raw == raw)):
+		var _xs2 = J.exc_save()
 		var g = normalizeSave(J.call_static("JSON", "parse", [raw]))
-		if (g is Array or g is Dictionary or (g and g == g)):
-			applyLoaded(g)
-			return null
+		pass
+		if J.exc == null:
+			if (g is Array or g is Dictionary or (g and g == g)):
+				applyLoaded(g)
+				return null
+				pass
 			pass
+		if J.exc != null:
+			var e_1 = J.exc_take()
+			pass
+		J.exc_restore(_xs2)
+		var _xs3 = J.exc_save()
 		J.call_static("localStorage", "setItem", [(J.s(L_GameData.SAVE_KEY) + "-broken"), raw])
+		pass
+		if J.exc != null:
+			var e_2 = J.exc_take()
+			pass
+		J.exc_restore(_xs3)
 		pass
 	newGame()
 	if (raw is Array or raw is Dictionary or (raw and raw == raw)):
 		var bak = false
+		var _xs4 = J.exc_save()
 		bak = (not not J.t(J.call_static("localStorage", "getItem", [bakKey(1.0)])))
+		pass
+		if J.exc != null:
+			var e_3 = J.exc_take()
+			pass
+		J.exc_restore(_xs4)
 		notify(((("Your saved game could not be read, so a new one was started. The old data was kept in this browser under \"" + J.s(L_GameData.SAVE_KEY)) + "-broken\".") + (" An earlier autosave can be restored in Settings, under Earlier autosaves." if (bak is Array or bak is Dictionary or (bak and bak == bak)) else "")), "bad")
 		pass
 
@@ -1815,8 +1984,15 @@ static func titleProg(t = null):
 		return null
 		pass
 	var v = 0.0
-	var _t1 = J.m_floor(J.n(J.mc_get((t.get("prog") if t is Dictionary else J.g(t, "prog")))))
-	v = J.m_max_v([0.0, (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else 0.0)])
+	var _xs1 = J.exc_save()
+	var _t2 = J.m_floor(J.n(J.mc_get((t.get("prog") if t is Dictionary else J.g(t, "prog")))))
+	v = J.m_max_v([0.0, (_t2 if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else 0.0)])
+	pass
+	if J.exc != null:
+		var e = J.exc_take()
+		return null
+		pass
+	J.exc_restore(_xs1)
 	return {"v": J.m_min_v([v, J.g((t.get("prog") if t is Dictionary else J.g(t, "prog")), "n")]), "n": J.g((t.get("prog") if t is Dictionary else J.g(t, "prog")), "n")}
 
 static func totalKills():
@@ -1886,7 +2062,13 @@ static func checkTitles():
 			continue
 			pass
 		var ok = false
+		var _xs6 = J.exc_save()
 		ok = J.mcall(t, "ok", [])
+		pass
+		if J.exc != null:
+			var e = J.exc_take()
+			pass
+		J.exc_restore(_xs6)
 		if (ok is Array or ok is Dictionary or (ok and ok == ok)):
 			J.si((T_.get("got") if T_ is Dictionary else J.g(T_, "got")), (t.get("id") if t is Dictionary else J.g(t, "id")), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))
 			if not J.t(next[0]):
@@ -1901,21 +2083,21 @@ static func checkTitles():
 		pass
 	else:
 		if ((float(won.size()) if won is Array else J.length_(won)) > 1.0):
-			var _f6 = func(t_2 = null):
+			var _f7 = func(t_2 = null):
 				return (t_2.get("name") if t_2 is Dictionary else J.g(t_2, "name"))
-			notify((((J.s((float(won.size()) if won is Array else J.length_(won))) + " titles earned: ") + J.mc_join(J.mc_map(won, _f6), ", ")) + ". See the Collection page for what each one gives."), "ok")
+			notify((((J.s((float(won.size()) if won is Array else J.length_(won))) + " titles earned: ") + J.mc_join(J.mc_map(won, _f7), ", ")) + ". See the Collection page for what each one gives."), "ok")
 			pass
-	if (J.t((float(won.size()) if won is Array else J.length_(won))) and J.eq(J.typeof_(moment), "function")):
+	if (J.t((float(won.size()) if won is Array else J.length_(won))) and J.eq(J.typeof_(J.fv(moment)), "function")):
 		moment(((J.s((float(won.size()) if won is Array else J.length_(won))) + " titles earned") if ((float(won.size()) if won is Array else J.length_(won)) > 1.0) else ("Title earned: " + J.s(J.g((won[0] if won is Array and won.size() > 0 else J.gi(won, 0.0)), "name")))), "gold", "title")
 		pass
-	if (not J.eq(next[0], sel0)):
+	if ((not J.eq(next[0], sel0)) or (sel0 == null)):
 		var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 		if T_ is Dictionary: T_["sel"] = sel0
 		else: J.sk(T_, "sel", sel0)
-		var _f7 = func():
+		var _f8 = func():
 			if T_ is Dictionary: T_["sel"] = next[0]
 			else: J.sk(T_, "sel", next[0])
-		L_GameRuns.vitals(_f7)
+		L_GameRuns.vitals(_f8)
 		if P_ is Dictionary: P_["hp"] = J.m_min_v([(P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")), pMax()])
 		else: J.sk(P_, "hp", J.m_min_v([(P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")), pMax()]))
 		if P_ is Dictionary: P_["mana"] = J.m_min_v([(P_.get("mana") if P_ is Dictionary else J.g(P_, "mana")), pMana()])
@@ -2059,7 +2241,7 @@ static func endDay():
 	closeDay()
 
 static func closeDay():
-	L_GamePlaylog.chSeeded(closeDay0, (L_GamePlaylog.CH_SYS.get("dawn") if L_GamePlaylog.CH_SYS is Dictionary else J.g(L_GamePlaylog.CH_SYS, "dawn")), J.add((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), 1.0))
+	L_GamePlaylog.chSeeded(J.fv(closeDay0), (L_GamePlaylog.CH_SYS.get("dawn") if L_GamePlaylog.CH_SYS is Dictionary else J.g(L_GamePlaylog.CH_SYS, "dawn")), J.add((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), 1.0))
 	L_GamePlaylog.chHistNote()
 	L_GamePlaylog.plogFlush()
 
