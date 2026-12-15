@@ -61,6 +61,10 @@ func build(n: Dictionary, width: float) -> Control:
 			return _mem(d, width)
 		"runs":
 			return _runs(d, width)
+		"purse":
+			return _purse(d, width)
+		"scar":
+			return _scar(d, width)
 	return null
 
 
@@ -2145,3 +2149,164 @@ func _run_stat(ci: CanvasItem, k: String, c: Vector2, r: float) -> void:   # a r
 		ci.draw_line(c + Vector2(0, 1) * r, c + Vector2(0, -0.2) * r, Color("8fd08a"), 2.0)
 		for i in 3:
 			ci.draw_line(c + Vector2(-0.5 + i * 0.5, -0.2) * r, c + Vector2(-0.6 + i * 0.6, -1) * r, Color("8fd08a"), 1.5)
+
+
+
+# ------------------------------------------------------------------ the Purse and Scars (R60 A)
+const COIN_COL := {"gold": Color("e0b04a"), "dust": Color("d8cfbd"), "shards": Color("b48ad0"), "tok": Color("c8382e"),
+	"ess": Color("8fd0e0"), "spirits": Color("a8d0e6"), "rp": Color("c9a24a"), "parts": Color("bfb49c"), "ore": Color("8a8f96"),
+	"salt": Color("e6e0d0"), "abyss": Color("7a1a20"), "seal": Color("9fc47a")}
+
+func _purse(d: Dictionary, width: float) -> Control:   # every currency a tile: its coin, the amount, where it comes from and goes
+	var cols := 2 if width >= 640 else 1
+	var g := GridContainer.new()
+	g.columns = cols
+	g.add_theme_constant_override("h_separation", 8)
+	g.add_theme_constant_override("v_separation", 8)
+	var w := (width - 8 * (cols - 1)) / cols
+	var L: Dictionary = d.get("l", {})
+	for c in d.get("coins", []):
+		var dim := not bool(c.get("held", false)) or bool(c.get("off", false))
+		var col: Color = COIN_COL.get(str(c.c), Gothic.BONE)
+		var box := _card_box(col.darkened(0.5) if not dim else Color("2a2520"), 3)
+		box.custom_minimum_size.x = w
+		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 10)
+		box.add_child(h)
+		var ic := Control.new()
+		ic.custom_minimum_size = Vector2(44, 44)
+		ic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var k := str(c.c)
+		ic.draw.connect(func(): _coin_glyph(ic, k, Vector2(22, 22), 17.0, col if not dim else col.darkened(0.6)))
+		h.add_child(ic)
+		var v := VBoxContainer.new()
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		v.add_theme_constant_override("separation", 1)
+		h.add_child(v)
+		var top := HFlowContainer.new()
+		top.add_theme_constant_override("h_separation", 8)
+		top.add_child(_label(str(c.v), Gothic.BONE if not dim else Gothic.DIM, 22, Gothic.heading_font(), false))
+		var nm := _label(str(c.name), Gothic.DIM, 14, Gothic.body_font(), false)
+		nm.size_flags_vertical = Control.SIZE_SHRINK_END
+		top.add_child(nm)
+		v.add_child(top)
+		if c.get("held", false) or c.get("off", false):
+			v.add_child(_flow_line("▲", Color("9fc47a"), c.get("src", [])))
+			v.add_child(_flow_line("▼", Gothic.BLOOD.lightened(0.25), c.get("sink", [])))
+		else:
+			var src: Array = c.get("src", [])
+			v.add_child(_label(str(L.get("none", "Not met yet")) + ": " + (str(src[0]) if not src.is_empty() else ""), Gothic.DIM, 13, Gothic.body_font(), true))
+		g.add_child(box)
+	return g
+
+
+func _flow_line(mark: String, col: Color, items: Array) -> Control:   # a sign, then the ways in (or out), each a small chip
+	var f := HFlowContainer.new()
+	f.add_theme_constant_override("h_separation", 5)
+	f.add_theme_constant_override("v_separation", 3)
+	f.add_child(_label(mark, col, 12, Gothic.body_font(), false))
+	for it in items:
+		var chip := PanelContainer.new()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(col.r, col.g, col.b, 0.10)
+		sb.set_corner_radius_all(3)
+		sb.content_margin_left = 5
+		sb.content_margin_right = 5
+		chip.add_theme_stylebox_override("panel", sb)
+		chip.add_child(_label(str(it), Gothic.BONE.darkened(0.15), 12, Gothic.body_font(), false))
+		f.add_child(chip)
+	return f
+
+
+func _coin_glyph(ci: CanvasItem, k: String, c: Vector2, r: float, col: Color) -> void:   # a currency's look
+	if k == "gold" or k == "tok" or k == "seal":   # a coin; a token is struck with a skull, a seal with a ring
+		ci.draw_circle(c, r, col.darkened(0.25))
+		ci.draw_arc(c, r, 0, TAU, 32, col.lightened(0.2), 2.0)
+		ci.draw_arc(c, r * 0.62, 0, TAU, 24, col.darkened(0.45), 1.5)
+		if k == "tok":
+			ci.draw_circle(c + Vector2(0, -0.1) * r, r * 0.32, Gothic.BONE)
+			ci.draw_circle(c + Vector2(-0.12, -0.12) * r, r * 0.08, Color.BLACK)
+			ci.draw_circle(c + Vector2(0.12, -0.12) * r, r * 0.08, Color.BLACK)
+	elif k == "dust" or k == "salt":   # a small heap
+		ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-1, 0.7) * r, c + Vector2(-0.4, -0.2) * r, c + Vector2(0, -0.45) * r, c + Vector2(0.45, -0.15) * r, c + Vector2(1, 0.7) * r]), col)
+		for i in 4:
+			ci.draw_circle(c + Vector2(-0.5 + i * 0.33, 0.3 - (i % 2) * 0.3) * r, r * 0.08, col.darkened(0.35))
+	elif k == "shards" or k == "abyss":   # a crystal
+		ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -1) * r, c + Vector2(0.5, -0.2) * r, c + Vector2(0.3, 0.9) * r, c + Vector2(-0.3, 0.9) * r, c + Vector2(-0.5, -0.2) * r]), col)
+		ci.draw_line(c + Vector2(0, -1) * r, c + Vector2(0, 0.9) * r, col.lightened(0.3), 1.5)
+	elif k == "ess" or k == "spirits":   # an orb, a wisp
+		ci.draw_circle(c, r * 0.7, col.darkened(0.3))
+		ci.draw_circle(c + Vector2(-0.2, -0.2) * r, r * 0.3, col.lightened(0.3))
+		if k == "spirits":
+			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0.3, 0.5) * r, c + Vector2(0.9, 1) * r, c + Vector2(0.6, 0.3) * r]), col.darkened(0.3))
+	elif k == "rp":   # an open book
+		ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-1, -0.6) * r, c + Vector2(0, -0.4) * r, c + Vector2(0, 0.8) * r, c + Vector2(-1, 0.6) * r]), col.darkened(0.2))
+		ci.draw_colored_polygon(PackedVector2Array([c + Vector2(1, -0.6) * r, c + Vector2(0, -0.4) * r, c + Vector2(0, 0.8) * r, c + Vector2(1, 0.6) * r]), col)
+	elif k == "parts":   # crossed bones
+		ci.draw_line(c + Vector2(-0.8, -0.8) * r, c + Vector2(0.8, 0.8) * r, col, 3.0)
+		ci.draw_line(c + Vector2(0.8, -0.8) * r, c + Vector2(-0.8, 0.8) * r, col, 3.0)
+		for p in [Vector2(-0.8, -0.8), Vector2(0.8, 0.8), Vector2(0.8, -0.8), Vector2(-0.8, 0.8)]:
+			ci.draw_circle(c + p * r, r * 0.16, col)
+	elif k == "ore":   # a lump of rock
+		ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.9, 0.3) * r, c + Vector2(-0.5, -0.6) * r, c + Vector2(0.3, -0.8) * r, c + Vector2(0.9, -0.1) * r, c + Vector2(0.6, 0.7) * r, c + Vector2(-0.4, 0.8) * r]), col)
+		ci.draw_circle(c + Vector2(0.1, -0.1) * r, r * 0.15, Gothic.GOLD)
+	else:
+		ci.draw_circle(c, r * 0.6, col)
+
+
+func _scar(d: Dictionary, width: float) -> Control:   # a scar: its marks, its name and where from, the bane and the boon
+	var L: Dictionary = d.get("l", {})
+	var rit := bool(d.get("rit", false))
+	var box := _card_box(Gothic.GOLD.darkened(0.3) if rit else Gothic.BLOOD.darkened(0.3), 3)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	box.add_child(h)
+	var mk := Control.new()
+	mk.custom_minimum_size = Vector2(46, 46)
+	mk.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	mk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var deep := bool(d.get("deep", false))
+	mk.draw.connect(func():
+		var c := Vector2(23, 23)
+		mk.draw_circle(c, 21, Color("120d0b"))
+		mk.draw_arc(c, 21, 0, TAU, 40, Gothic.GOLD if rit else Gothic.BLOOD.darkened(0.2), 2.0)
+		var n := 4 if deep else 3
+		for i in n:   # claw marks
+			var x := -9.0 + i * 18.0 / (n - 1)
+			mk.draw_line(c + Vector2(x - 5, -11), c + Vector2(x + 5, 11), Gothic.BLOOD.lightened(0.15), 3.0 if deep else 2.5))
+	h.add_child(mk)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 2)
+	h.add_child(v)
+	var top := HFlowContainer.new()
+	top.add_theme_constant_override("h_separation", 8)
+	top.add_child(_label(str(d.get("name", "")), Gothic.BONE, 18, Gothic.heading_font(), false))
+	for t in [["av", Color("9fc47a")], ["rit", Gothic.GOLD], ["deep", Gothic.DIM]]:
+		if d.get(t[0], false) and not (t[0] == "deep" and rit):
+			var tl := _label(str(L.get(t[0], t[0])), t[1], 13, Gothic.body_font(), false)
+			tl.size_flags_vertical = Control.SIZE_SHRINK_END
+			top.add_child(tl)
+	v.add_child(top)
+	v.add_child(_label(str(d.get("from", "")), Gothic.DIM, 13, Gothic.body_font(), true))
+	for t in [["bane", "▼", Gothic.BLOOD.lightened(0.3)], ["boon", "▲", Color("9fc47a")]]:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		var mark := _label(t[1], t[2], 13, Gothic.body_font(), false)
+		mark.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		row.add_child(mark)
+		var tx := _label(str(d.get(t[0], "")), t[2], 14, Gothic.body_font(), true)
+		tx.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(tx)
+		v.add_child(row)
+	var acts: Array = d.get("acts", [])
+	if not acts.is_empty():
+		var a := HFlowContainer.new()
+		a.alignment = FlowContainer.ALIGNMENT_END
+		a.add_theme_constant_override("h_separation", 6)
+		for b in acts:
+			a.add_child(_btn({"a": b.a, "k": b.get("k"), "label": b.get("label", ""), "on": b.get("on", true), "tip": b.get("tip", ""), "primary": false}))
+		v.add_child(a)
+	return box

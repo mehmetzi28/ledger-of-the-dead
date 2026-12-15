@@ -124,7 +124,7 @@ static func data() -> Variant:   # {key: data} of the screens the page placed, o
 		elif k == "bstrip": o[k] = _lists.get(k)
 		elif k == "places" or k == "doors": o[k] = _lists.get(k)
 		elif k.begins_with("vcard:"): o[k] = vcard(k.substr(6))
-		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k == "runs": o[k] = _lists.get(k)
+		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k == "runs" or k == "purse": o[k] = _lists.get(k)
 	return o
 
 static func _place(k: String) -> String:
@@ -896,4 +896,38 @@ static func runs_place(H, wh, RES) -> Variant:
 	var key := "runs"
 	_lists[key] = {"k": "runs", "runs": runs, "l": {"turns": tx("Turns"), "rooms": tx("Rooms"), "kills": tx("Kills"), "xp": tx("XP"),
 		"gold": tx("Gold"), "gear": tx("Gear"), "raised": tx("Raised"), "day": tx("Day")}}
+	return _place(key)
+
+# ------------------------------------------------------------------ the Purse (R60 A)
+# purseRowHTML's currencies, gathered into one screen of tiles: a drawn coin of its kind, the amount big, where it comes
+# from and where it goes as two short lists.
+static var _purse_key := ""
+static func purse_reset() -> void:
+	_purse_key = ""
+
+static func purse_row(C, n, v, off) -> Variant:
+	if not native: return null
+	var srcs := []
+	for x in J.iter(J.g(C, "src")): srcs.append(tx(J.gi(x, 0.0)))
+	var sinks := []
+	for x in J.iter(J.g(C, "sink")): sinks.append(tx(J.gi(x, 0.0)))
+	var o := {"c": J.s(J.g(C, "k")), "name": tx(J.g(C, "name")), "v": tx("off") if J.t(off) else tx(J.s(v)),
+		"held": J.t(n), "off": J.t(off), "src": srcs, "sink": sinks}
+	if _purse_key != "":
+		_lists[_purse_key].coins.append(o)
+		return ""
+	_purse_key = "purse"
+	_lists[_purse_key] = {"k": "purse", "coins": [o], "l": {"from": tx("from:"), "spent": tx("spent:"), "none": tx("Not met yet")}}
+	return _place(_purse_key)
+
+# ------------------------------------------------------------------ Scars (R60 A)
+static func scar_wrap(s, i, html) -> Variant:
+	if not native: return html
+	var D_ = J.gi(L_GameScars.SCARS, J.g(s, "k"))
+	var key := "scar:" + str(active.size())
+	_lists[key] = {"k": "scar", "name": tx(L_GameMarks.scarName(s)), "from": tx("From " + J.s(J.g(D_, "from")) + ", day " + J.s(J.g(s, "day")) + "."),
+		"bane": tx(L_GameScars.scarLine(s, "bane")), "boon": tx(L_GameScars.scarLine(s, "boon")),
+		"av": J.t(J.g(s, "av")), "rit": J.t(J.g(s, "rit")), "deep": J.t(J.g(s, "deep")), "boss": J.t(J.g(D_, "boss")),
+		"l": {"av": tx("Avenged"), "rit": tx("Mark of Survival"), "deep": tx("deepened"), "bane": tx("Bane"), "boon": tx("Boon")},
+		"acts": _btns(_tree(J.s(html)))}
 	return _place(key)
