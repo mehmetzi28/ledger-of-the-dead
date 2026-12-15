@@ -145,10 +145,18 @@ static func lostAnswers(x = null):
 	var out = []
 	var b = ((x.get("fb") if x is Dictionary else J.g(x, "fb")) if J.t((x.get("fb") if x is Dictionary else J.g(x, "fb"))) else {})
 	if J.t((b.get("mv") if b is Dictionary else J.g(b, "mv"))):
+		var _xs1 = J.exc_save()
 		var c = L_GameGateRules.chargeInfo({"charging": true, "hp": 1.0, "move": (b.get("mv") if b is Dictionary else J.g(b, "mv")), "abil": (b.get("mv") if b is Dictionary else J.g(b, "mv"))})
-		if ((c is Array or c is Dictionary or (c and c == c)) and J.t((c.get("hint") if c is Dictionary else J.g(c, "hint")))):
-			J.mc_push(out, (J.s((c.get("hint") if c is Dictionary else J.g(c, "hint"))) + "."))
+		pass
+		if J.exc == null:
+			if ((c is Array or c is Dictionary or (c and c == c)) and J.t((c.get("hint") if c is Dictionary else J.g(c, "hint")))):
+				J.mc_push(out, (J.s((c.get("hint") if c is Dictionary else J.g(c, "hint"))) + "."))
+				pass
 			pass
+		if J.exc != null:
+			var e = J.exc_take()
+			pass
+		J.exc_restore(_xs1)
 		pass
 	if (J.t((x.get("kit") if x is Dictionary else J.g(x, "kit"))) and J.t(J.gi(L_GameKits.KITS, (x.get("kit") if x is Dictionary else J.g(x, "kit"))))):
 		J.mc_push(out, ((J.s(J.g(J.gi(L_GameKits.KITS, (x.get("kit") if x is Dictionary else J.g(x, "kit"))), "name")) + ": ") + J.s(J.g(J.gi(L_GameKits.KITS, (x.get("kit") if x is Dictionary else J.g(x, "kit"))), "ans"))))

@@ -57,7 +57,8 @@ jobs:
       - name: The GDScript rules (phase 7) are fresh from the JS and play exactly as it does
         run: |
           node godot/port/js2gd.js
-          git diff --exit-code --stat -- godot/game || { echo "godot/game is stale: run node godot/port/js2gd.js and commit"; exit 1; }
+          git diff --exit-code --stat -- godot/game godot/tests || { echo "godot/game or godot/tests is stale: run node godot/port/js2gd.js and commit"; exit 1; }
+          test -z "$(git status --porcelain -- godot/game godot/tests)" || { git status --short -- godot/game godot/tests; echo "new generated files: run node godot/port/js2gd.js and commit"; exit 1; }
           test -z "$(git status --porcelain -- godot/data)" || { git status --short -- godot/data; echo "godot/data is stale: run node godot/port/js2gd.js and commit"; exit 1; }
           timeout 600 node godot/bridge/compare.js ~/godot/godot --headless --path godot -s res://port/host.gd
           timeout 600 ~/godot/godot --headless --path godot -s res://port/viewcheck.gd 2>&1 | tee viewcheck.log
@@ -89,6 +90,38 @@ jobs:
           name: windows-rules
           path: godot/bridge/bin/lotd-rules.exe
           retention-days: 1
+
+  # R52: the game's own tests and its balance bot, translated to GDScript, run in Godot. The tests must all pass; the bot
+  # must end with exactly the results it gets in Node on the same seed.
+  godot-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Cache Godot
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-4.8-stable-linux
+      - name: Download Godot 4.8
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot && cd ~/godot
+          curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip -q godot.zip && rm godot.zip && mv Godot_v4.8-stable_linux.x86_64 godot
+      - name: Import the project
+        run: ~/godot/godot --headless --path godot --import
+      - name: The game tests in GDScript (tests/groups, translated)
+        run: |
+          set -o pipefail
+          timeout 1500 ~/godot/godot --headless --path godot -s res://port/tests.gd 2>&1 | grep -v "^ *\[\|^ *at: \|^ERROR: \|^WARNING: \|^J: " | tee gdtests.log
+          grep -q " 0 failed" gdtests.log
+      - name: The balance bot, Godot against Node
+        run: LOTD_GODOT=~/godot/godot timeout 900 node godot/port/botdiff.js '{"bots":1,"days":12,"modes":["full"]}'
 
   # The Windows rules program, made on Linux above, plays exactly as Node does on a real Windows machine. CI only: the
   # file is kept for a day for the next job and is not a release.

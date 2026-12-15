@@ -532,7 +532,7 @@ static func wagerHTML():
 		var b = wagerTheirs()
 		return ((((((((((("<div class=\"rival-line wager\"><b>Wager:</b> your " + J.s((m.get("nick") if m is Dictionary else J.g(m, "nick")))) + " (") + J.s(J.gi(L_GameData.RANKS, (m.get("rankI") if m is Dictionary else J.g(m, "rankI"))))) + ") against their ") + J.s((b.get("name") if b is Dictionary else J.g(b, "name")))) + " (") + J.s(J.gi(L_GameData.RANKS, (b.get("rankI") if b is Dictionary else J.g(b, "rankI"))))) + (", elite" if J.t((b.get("elite") if b is Dictionary else J.g(b, "elite"))) else "")) + "). Win and it joins you Reclaimed; lose and ") + J.s((m.get("nick") if m is Dictionary else J.g(m, "nick")))) + " joins their book. <button class=\"btn small\" data-a=\"wager\" data-k=\"none\">Withdraw</button></div>")
 		pass
-	var ok = J.mc_filter(((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve")) if J.t((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve"))) else []), canStake)
+	var ok = J.mc_filter(((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve")) if J.t((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve"))) else []), J.fv(canStake))
 	var _f1 = func(m_1 = null):
 		var b_1 = theirStake(m_1)
 		return (((((((((("<button class=\"btn small\" data-a=\"wager\" data-k=\"" + J.s((m_1.get("uid") if m_1 is Dictionary else J.g(m_1, "uid")))) + "\">") + J.s((m_1.get("nick") if m_1 is Dictionary else J.g(m_1, "nick")))) + " (") + J.s(J.gi(L_GameData.RANKS, (m_1.get("rankI") if m_1 is Dictionary else J.g(m_1, "rankI"))))) + ") for ") + J.s((b_1.get("name") if b_1 is Dictionary else J.g(b_1, "name")))) + " (") + J.s(J.gi(L_GameData.RANKS, (b_1.get("rankI") if b_1 is Dictionary else J.g(b_1, "rankI"))))) + ")</button>")
@@ -578,11 +578,11 @@ static func startRivalGate():
 
 static func stashFoe(b = null, lvl = null, sg_ = null, elite = null):
 	var s = L_GamePlayer.mobStats(sg_, lvl, (b.get("hf") if b is Dictionary else J.g(b, "hf")), (b.get("af") if b is Dictionary else J.g(b, "af")), false, (elite if (elite is Array or elite is Dictionary or (elite and elite == elite)) else (b.get("elite") if b is Dictionary else J.g(b, "elite"))))
-	var _o1 = L_GameData.S
-	var _t2 = J.n((_o1.get("uid") if _o1 is Dictionary else J.g(_o1, "uid")))
-	if _o1 is Dictionary: _o1["uid"] = _t2 + 1.0
-	else: J.sk(_o1, "uid", _t2 + 1.0)
-	var e = {"id": ("e" + J.s((_t2 + 1.0))), "name": (b.get("name") if b is Dictionary else J.g(b, "name")), "base": (b.get("base") if b is Dictionary else J.g(b, "base")), "role": (b.get("role") if b is Dictionary else J.g(b, "role")), "rankI": (b.get("rankI") if b is Dictionary else J.g(b, "rankI")), "lvl": lvl, "hf": (b.get("hf") if b is Dictionary else J.g(b, "hf")), "af": (b.get("af") if b is Dictionary else J.g(b, "af")), "boss": false, "elite": (not not ((elite is Array or elite is Dictionary or (elite and elite == elite)) or J.t((b.get("elite") if b is Dictionary else J.g(b, "elite"))))), "follower": true, "stash": 1.0, "sk": stashKey(b), "maxHp": (s.get("hp") if s is Dictionary else J.g(s, "hp")), "hp": (s.get("hp") if s is Dictionary else J.g(s, "hp")), "atk": (s.get("atk") if s is Dictionary else J.g(s, "atk")), "dead": false}
+	var _o3 = L_GameData.S
+	var _t4 = J.n((_o3.get("uid") if _o3 is Dictionary else J.g(_o3, "uid")))
+	if _o3 is Dictionary: _o3["uid"] = _t4 + 1.0
+	else: J.sk(_o3, "uid", _t4 + 1.0)
+	var e = {"id": ("e" + J.s((_t4 + 1.0))), "name": (b.get("name") if b is Dictionary else J.g(b, "name")), "base": (b.get("base") if b is Dictionary else J.g(b, "base")), "role": (b.get("role") if b is Dictionary else J.g(b, "role")), "rankI": (b.get("rankI") if b is Dictionary else J.g(b, "rankI")), "lvl": lvl, "hf": (b.get("hf") if b is Dictionary else J.g(b, "hf")), "af": (b.get("af") if b is Dictionary else J.g(b, "af")), "boss": false, "elite": (not not ((elite is Array or elite is Dictionary or (elite and elite == elite)) or J.t((b.get("elite") if b is Dictionary else J.g(b, "elite"))))), "follower": true, "stash": 1.0, "sk": stashKey(b), "maxHp": (s.get("hp") if s is Dictionary else J.g(s, "hp")), "hp": (s.get("hp") if s is Dictionary else J.g(s, "hp")), "atk": (s.get("atk") if s is Dictionary else J.g(s, "atk")), "dead": false}
 	if J.t((b.get("aff") if b is Dictionary else J.g(b, "aff"))):
 		if e is Dictionary: e["aff"] = J.mc_slice((b.get("aff") if b is Dictionary else J.g(b, "aff")))
 		else: J.sk(e, "aff", J.mc_slice((b.get("aff") if b is Dictionary else J.g(b, "aff"))))
@@ -666,24 +666,24 @@ static func rgRoom(list = null, di = null, room = null, lvl_in = null):
 					return ((J.n((b_8.get("atk") if b_8 is Dictionary else J.g(b_8, "atk"))) * J.n((b_8.get("maxHp") if b_8 is Dictionary else J.g(b_8, "maxHp")))) - (J.n((a_1.get("atk") if a_1 is Dictionary else J.g(a_1, "atk"))) * J.n((a_1.get("maxHp") if a_1 is Dictionary else J.g(a_1, "maxHp")))))
 				var m = J.gi(J.mc_sort(J.mc_filter((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), _f13), _f14), 0.0)
 				var s = L_GamePlayer.mobStats(sg_, J.add(lvl[0], 2.0), ((m.get("hf") if m is Dictionary else J.g(m, "hf")) if (m is Array or m is Dictionary or (m and m == m)) else 1.0), ((m.get("af") if m is Dictionary else J.g(m, "af")) if (m is Array or m is Dictionary or (m and m == m)) else 1.0), true, false)
-				var _o15 = L_GameData.S
-				var _t16 = J.n((_o15.get("uid") if _o15 is Dictionary else J.g(_o15, "uid")))
-				if _o15 is Dictionary: _o15["uid"] = _t16 + 1.0
-				else: J.sk(_o15, "uid", _t16 + 1.0)
-				var e = {"id": ("e" + J.s((_t16 + 1.0))), "name": (("Reflection of " + J.s((m.get("nick") if m is Dictionary else J.g(m, "nick")))) if (m is Array or m is Dictionary or (m and m == m)) else (J.s((g.get("name") if g is Dictionary else J.g(g, "name"))) + "'s Lieutenant")), "base": (((m.get("kind") if m is Dictionary else J.g(m, "kind")) if J.t((m.get("kind") if m is Dictionary else J.g(m, "kind"))) else (m.get("name") if m is Dictionary else J.g(m, "name"))) if (m is Array or m is Dictionary or (m and m == m)) else L_GameRivalTrials.RIVAL_KIND), "role": ((m.get("role") if m is Dictionary else J.g(m, "role")) if (m is Array or m is Dictionary or (m and m == m)) else "reaper"), "rankI": sg_, "lvl": J.add(lvl[0], 2.0), "hf": ((m.get("hf") if m is Dictionary else J.g(m, "hf")) if (m is Array or m is Dictionary or (m and m == m)) else 1.0), "af": ((m.get("af") if m is Dictionary else J.g(m, "af")) if (m is Array or m is Dictionary or (m and m == m)) else 1.0), "boss": true, "elite": false, "rgLt": 1.0, "maxHp": (s.get("hp") if s is Dictionary else J.g(s, "hp")), "hp": (s.get("hp") if s is Dictionary else J.g(s, "hp")), "atk": (s.get("atk") if s is Dictionary else J.g(s, "atk")), "dead": false}
+				var _o17 = L_GameData.S
+				var _t18 = J.n((_o17.get("uid") if _o17 is Dictionary else J.g(_o17, "uid")))
+				if _o17 is Dictionary: _o17["uid"] = _t18 + 1.0
+				else: J.sk(_o17, "uid", _t18 + 1.0)
+				var e = {"id": ("e" + J.s((_t18 + 1.0))), "name": (("Reflection of " + J.s((m.get("nick") if m is Dictionary else J.g(m, "nick")))) if (m is Array or m is Dictionary or (m and m == m)) else (J.s((g.get("name") if g is Dictionary else J.g(g, "name"))) + "'s Lieutenant")), "base": (((m.get("kind") if m is Dictionary else J.g(m, "kind")) if J.t((m.get("kind") if m is Dictionary else J.g(m, "kind"))) else (m.get("name") if m is Dictionary else J.g(m, "name"))) if (m is Array or m is Dictionary or (m and m == m)) else L_GameRivalTrials.RIVAL_KIND), "role": ((m.get("role") if m is Dictionary else J.g(m, "role")) if (m is Array or m is Dictionary or (m and m == m)) else "reaper"), "rankI": sg_, "lvl": J.add(lvl[0], 2.0), "hf": ((m.get("hf") if m is Dictionary else J.g(m, "hf")) if (m is Array or m is Dictionary or (m and m == m)) else 1.0), "af": ((m.get("af") if m is Dictionary else J.g(m, "af")) if (m is Array or m is Dictionary or (m and m == m)) else 1.0), "boss": true, "elite": false, "rgLt": 1.0, "maxHp": (s.get("hp") if s is Dictionary else J.g(s, "hp")), "hp": (s.get("hp") if s is Dictionary else J.g(s, "hp")), "atk": (s.get("atk") if s is Dictionary else J.g(s, "atk")), "dead": false}
 				L_GameGateRules.giveAbility(e, "sunder")
 				J.mc_push(list, e)
-				var _f17 = func(b_9 = null):
+				var _f19 = func(b_9 = null):
 					return J.mc_push(list, stashFoe(J.fcall(take, [b_9]), lvl[0], sg_))
-				J.mc_forEach(J.mc_slice(J.fcall(free, []), (-2.0)), _f17)
+				J.mc_forEach(J.mc_slice(J.fcall(free, []), (-2.0)), _f19)
 				J.fcall(fill, [3.0])
 				pass
 	for e_1 in J.iter(list):
-		var _t18 = J.m_round((J.n((e_1.get("maxHp") if e_1 is Dictionary else J.g(e_1, "maxHp"))) * J.n(ARC_GATE_K)))
-		if e_1 is Dictionary: e_1["hp"] = _t18
-		else: J.sk(e_1, "hp", _t18)
-		if e_1 is Dictionary: e_1["maxHp"] = _t18
-		else: J.sk(e_1, "maxHp", _t18)
+		var _t20 = J.m_round((J.n((e_1.get("maxHp") if e_1 is Dictionary else J.g(e_1, "maxHp"))) * J.n(ARC_GATE_K)))
+		if e_1 is Dictionary: e_1["hp"] = _t20
+		else: J.sk(e_1, "hp", _t20)
+		if e_1 is Dictionary: e_1["maxHp"] = _t20
+		else: J.sk(e_1, "maxHp", _t20)
 		if e_1 is Dictionary: e_1["atk"] = J.m_max_v([1.0, J.m_round((J.n((e_1.get("atk") if e_1 is Dictionary else J.g(e_1, "atk"))) * J.n(ARC_GATE_K)))])
 		else: J.sk(e_1, "atk", J.m_max_v([1.0, J.m_round((J.n((e_1.get("atk") if e_1 is Dictionary else J.g(e_1, "atk"))) * J.n(ARC_GATE_K)))]))
 		pass
@@ -1000,7 +1000,7 @@ static func arcGateHTML():
 		pass
 	var b = allyOffer()
 	if (b is Array or b is Dictionary or (b and b == b)):
-		var ok = J.mc_filter(((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve")) if J.t((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve"))) else []), allyCan)
+		var ok = J.mc_filter(((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve")) if J.t((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve"))) else []), J.fv(allyCan))
 		var _f1 = func(m = null):
 			return (((("<button class=\"btn small\" data-a=\"atrade\" data-k=\"" + J.s((m.get("uid") if m is Dictionary else J.g(m, "uid")))) + "\">") + J.s((m.get("nick") if m is Dictionary else J.g(m, "nick")))) + "</button>")
 		h = (J.s(h) + (((((((("<div class=\"rival-line arc\"><b>" + J.s(J.g((L_GameData.S.get("ally") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ally")), "name"))) + " offers a trade:</b> their ") + J.s((b.get("name") if b is Dictionary else J.g(b, "name")))) + " (") + J.s(J.gi(L_GameData.RANKS, (b.get("rankI") if b is Dictionary else J.g(b, "rankI"))))) + ") for one of your Reserve of the same rank.") + ((("<div class=\"chips\">" + J.mc_join(J.mc_map(ok, _f1), "")) + "</div>") if J.t((float(ok.size()) if ok is Array else J.length_(ok))) else " <span class=\"dim\">No Reserve minion of that rank.</span>")) + "</div>"))

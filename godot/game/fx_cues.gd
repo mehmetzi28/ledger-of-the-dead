@@ -65,7 +65,7 @@ static func threatKeys(e = null):
 		if (k != null):
 			return [J.s(k)]
 			pass
-		var m = (L_GameBossKits.strongestMinion() if J.eq(J.typeof_(L_GameBossKits.strongestMinion), "function") else null)
+		var m = (L_GameBossKits.strongestMinion() if J.eq(J.typeof_(J.fv(L_GameBossKits.strongestMinion)), "function") else null)
 		return [(J.fcall(K, [m]) if (m is Array or m is Dictionary or (m and m == m)) else "p")]
 		pass
 	return []
@@ -103,6 +103,13 @@ static func evoLook(o = null):
 	return {"cls": (" st" + J.s(st)), "style": ("filter:" + J.mc_join(f, " ")), "pre": ((("<g transform=\"translate(32 36) scale(" + J.s((L_.get("big") if L_ is Dictionary else J.g(L_, "big")))) + ") translate(-32 -36)\">") if J.t((L_.get("big") if L_ is Dictionary else J.g(L_, "big"))) else ""), "post": ((("</g>" if J.t((L_.get("big") if L_ is Dictionary else J.g(L_, "big"))) else "") + ((("<g class=\"motes\" fill=\"" + J.s((J.gi(ROLE_GLOW, (o.get("role") if o is Dictionary else J.g(o, "role"))) if J.t(J.gi(ROLE_GLOW, (o.get("role") if o is Dictionary else J.g(o, "role")))) else "#c9b98f"))) + "\"><circle cx=\"8\" cy=\"40\" r=\"1.4\"/><circle cx=\"57\" cy=\"30\" r=\"1.2\"/><circle cx=\"12\" cy=\"18\" r=\"1\"/><circle cx=\"54\" cy=\"52\" r=\"1.3\"/></g>") if J.t((L_.get("motes") if L_ is Dictionary else J.g(L_, "motes"))) else "")) + ("<ellipse class=\"halo\" cx=\"32\" cy=\"3\" rx=\"13\" ry=\"3.2\" fill=\"none\" stroke=\"#d3a64d\" stroke-width=\"2.2\"/>" if J.t((L_.get("halo") if L_ is Dictionary else J.g(L_, "halo"))) else ""))}
 
 static func fxQuiet():
-	var _t1 = ((not not J.t((L_Scenes.VIEW.get("calm") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "calm")))) if J.t((not not J.t((L_Scenes.VIEW.get("calm") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "calm"))))) else L_Fx.fxReduced())
-	return (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else L_Scenes.fxLight())
+	var _xs1 = J.exc_save()
+	var _t2 = ((not not J.t((L_Scenes.VIEW.get("calm") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "calm")))) if J.t((not not J.t((L_Scenes.VIEW.get("calm") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "calm"))))) else L_Fx.fxReduced())
+	return (_t2 if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else L_Scenes.fxLight())
+	pass
+	if J.exc != null:
+		var e = J.exc_take()
+		return true
+		pass
+	J.exc_restore(_xs1)
 

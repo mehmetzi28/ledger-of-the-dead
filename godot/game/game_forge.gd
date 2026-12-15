@@ -43,9 +43,8 @@ static func hfInfo(boss = null):
 	var I = hfInfo0(boss)
 	if ((I is Array or I is Dictionary or (I and I == I)) and (not J.eq(L_GameTown2.hfTownK(), 1.0))):
 		var _o1 = I
-		var _t2 = (J.n((_o1.get("gold") if _o1 is Dictionary else J.g(_o1, "gold"))) * J.n(L_GameTown2.hfTownK()))
-		if _o1 is Dictionary: _o1["gold"] = _t2
-		else: J.sk(_o1, "gold", _t2)
+		var _t2 = (J.n(J.g(_o1, "gold")) * J.n(L_GameTown2.hfTownK()))
+		J.sk_acc(_o1, "gold", _t2)
 		if I is Dictionary: I["dust"] = J.m_round((J.n((I.get("dust") if I is Dictionary else J.g(I, "dust"))) * J.n(L_GameTown2.hfTownK())))
 		else: J.sk(I, "dust", J.m_round((J.n((I.get("dust") if I is Dictionary else J.g(I, "dust"))) * J.n(L_GameTown2.hfTownK()))))
 		pass
@@ -90,7 +89,7 @@ static func hfLineVal(I = null, k = null, q = null):
 
 static func hfCost(boss = null):
 	var I = hfInfo(boss)
-	return ({"g": J.m_round((J.n((I.get("gold") if I is Dictionary else J.g(I, "gold"))) * J.n(L_GameAsc.ascHf()))), "d": (I.get("dust") if I is Dictionary else J.g(I, "dust"))} if (I is Array or I is Dictionary or (I and I == I)) else null)
+	return ({"g": J.m_round((J.n(J.g(I, "gold")) * J.n(L_GameAsc.ascHf()))), "d": (I.get("dust") if I is Dictionary else J.g(I, "dust"))} if (I is Array or I is Dictionary or (I and I == I)) else null)
 
 static func hfHearts():
 	var _f1 = func(k = null):
@@ -119,7 +118,7 @@ static func hfCan(boss = null, slot = null, lines = null):
 	if (((not J.call_static("Array", "isArray", [lines]) or (not J.eq((float(lines.size()) if lines is Array else J.length_(lines)), want))) or (not J.eq(J.g(J.new_obj("Set", [lines]), "size"), want))) or J.mc_some(lines, _f4)):
 		return false
 		pass
-	var _t5 = J.ge((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), J.m_round((J.n((I.get("gold") if I is Dictionary else J.g(I, "gold"))) * J.n(L_GameRoads.oreK()))))
+	var _t5 = J.ge(J.g(L_GameData.S, "gold"), J.m_round((J.n(J.g(I, "gold")) * J.n(L_GameRoads.oreK()))))
 	var _t6 = (J.ge(((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust")) if J.t((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust"))) else 0.0), (I.get("dust") if I is Dictionary else J.g(I, "dust"))) if (_t5 is Array or _t5 is Dictionary or (_t5 and _t5 == _t5)) else _t5)
 	return (J.lt(J.length_((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv"))), L_GameData.bagMax()) if (_t6 is Array or _t6 is Dictionary or (_t6 and _t6 == _t6)) else _t6)
 
@@ -135,7 +134,7 @@ static func heartforge(boss = null, slot = null, lines = null, force = null):
 	if not J.t((float(pool.size()) if pool is Array else J.length_(pool))):
 		return null
 		pass
-	var og = J.m_round((J.n((I.get("gold") if I is Dictionary else J.g(I, "gold"))) * J.n(L_GameRoads.oreK())))
+	var og = J.m_round((J.n(J.g(I, "gold")) * J.n(L_GameRoads.oreK())))
 	if ((J.t(L_GameRoads.oreUse()) and (L_GameMap.MAP_ON is Array or L_GameMap.MAP_ON is Dictionary or (L_GameMap.MAP_ON and L_GameMap.MAP_ON == L_GameMap.MAP_ON))) and J.t((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")))):
 		L_GamePlayer.tally("oreUsed", L_GameRoads.oreUse())
 		var _o3 = (L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map"))
@@ -147,9 +146,8 @@ static func heartforge(boss = null, slot = null, lines = null, force = null):
 			pass
 		pass
 	var _o5 = L_GameData.S
-	var _t6 = (J.n((_o5.get("gold") if _o5 is Dictionary else J.g(_o5, "gold"))) - J.n(og))
-	if _o5 is Dictionary: _o5["gold"] = _t6
-	else: J.sk(_o5, "gold", _t6)
+	var _t6 = (J.n(J.g(_o5, "gold")) - J.n(og))
+	J.sk_acc(_o5, "gold", _t6)
 	var _o7 = L_GameData.S
 	var _t8 = (J.n((_o7.get("dust") if _o7 is Dictionary else J.g(_o7, "dust"))) - J.n((I.get("dust") if I is Dictionary else J.g(I, "dust"))))
 	if _o7 is Dictionary: _o7["dust"] = _t8
@@ -222,7 +220,7 @@ static func towerTrophies():
 	return J.mc_reduce(J.mc_filter(J.call_static("Object", "keys", [((L_GameData.S.get("trophies") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trophies")) if J.t((L_GameData.S.get("trophies") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trophies"))) else {})]), _f1), _f2, 0.0)
 
 static func forgeTower(slot = null):
-	if (((((not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")) or J.lt(towerTrophies(), TW_FORGE_N)) or J.lt((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), TW_FORGE_GOLD)) or J.ge(J.length_((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv"))), L_GameData.bagMax())) or not J.t(J.gi(L_GameData.SLOTS, slot))):
+	if (((((not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")) or J.lt(towerTrophies(), TW_FORGE_N)) or J.lt(J.g(L_GameData.S, "gold"), TW_FORGE_GOLD)) or J.ge(J.length_((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv"))), L_GameData.bagMax())) or not J.t(J.gi(L_GameData.SLOTS, slot))):
 		return null
 		pass
 	var _f1 = func(d = null):
@@ -233,9 +231,8 @@ static func forgeTower(slot = null):
 		return null
 		pass
 	var _o3 = L_GameData.S
-	var _t4 = (J.n((_o3.get("gold") if _o3 is Dictionary else J.g(_o3, "gold"))) - J.n(TW_FORGE_GOLD))
-	if _o3 is Dictionary: _o3["gold"] = _t4
-	else: J.sk(_o3, "gold", _t4)
+	var _t4 = (J.n(J.g(_o3, "gold")) - J.n(TW_FORGE_GOLD))
+	J.sk_acc(_o3, "gold", _t4)
 	var _f5 = func(k = null):
 		return J.mc_startsWith(k, "t:")
 	var _f6 = func():

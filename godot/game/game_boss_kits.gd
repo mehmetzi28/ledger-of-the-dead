@@ -203,7 +203,7 @@ static func hittable(a = null):
 static func strongestMinion():
 	var _f1 = func(a = null, b = null):
 		return (J.n((b.get("atk") if b is Dictionary else J.g(b, "atk"))) - J.n((a.get("atk") if a is Dictionary else J.g(a, "atk"))))
-	var _t2 = J.gi(J.mc_sort(J.mc_filter((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), hittable), _f1), 0.0)
+	var _t2 = J.gi(J.mc_sort(J.mc_filter((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), J.fv(hittable)), _f1), 0.0)
 	return (_t2 if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else null)
 
 static func backTarget():
@@ -405,7 +405,7 @@ static func fireKitMove(e = null, mv = null):
 																else:
 																	var _f22 = func(a_5 = null, b_2 = null):
 																		return (J.n((a_5.get("hp") if a_5 is Dictionary else J.g(a_5, "hp"))) - J.n((b_2.get("hp") if b_2 is Dictionary else J.g(b_2, "hp"))))
-																	var _t23 = J.gi(J.mc_sort(J.mc_filter((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), hittable), _f22), 0.0)
+																	var _t23 = J.gi(J.mc_sort(J.mc_filter((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), J.fv(hittable)), _f22), 0.0)
 																	var w = (_t23 if (_t23 is Array or _t23 is Dictionary or (_t23 and _t23 == _t23)) else P_)
 																	var d_4 = bossHit(e, w, 1.2, "shad", mv)
 																	J.fcall(L_GameRuns.log_, [(((((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " reaps at ") + J.s(("you" if J.eq((w.get("id") if w is Dictionary else J.g(w, "id")), "p") else L_GameRuns.nameOf(w)))) + " for ") + J.s(d_4)) + "."), "bad"])
@@ -413,7 +413,7 @@ static func fireKitMove(e = null, mv = null):
 																pass
 															else:
 																if (mv is String and mv == "purge"):
-																	var L_ = J.mc_filter((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), hittable)
+																	var L_ = J.mc_filter((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), J.fv(hittable))
 																	var _f24 = func(x_1 = null):
 																		return J.gt((x_1.get("stage") if x_1 is Dictionary else J.g(x_1, "stage")), 0.0)
 																	var _f25 = func(a_6 = null, b_3 = null):
@@ -764,7 +764,7 @@ static func fireKitMove2(e = null, mv = null):
 				if (J.le((a_1.get("hp") if a_1 is Dictionary else J.g(a_1, "hp")), 0.0) and (not J.eq((a_1.get("id") if a_1 is Dictionary else J.g(a_1, "id")), "p"))):
 					J.fcall(L_GameRuns.log_, [(J.s((a_1.get("nick") if a_1 is Dictionary else J.g(a_1, "nick"))) + " is down."), "bad"])
 					pass
-			J.mc_forEach(J.mc_filter(L_GameRuns.allies(), hittable), _f3)
+			J.mc_forEach(J.mc_filter(L_GameRuns.allies(), J.fv(hittable)), _f3)
 			J.fcall(L_GameRuns.log_, [(((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " breathes plague over your side for ") + J.s(tot[0])) + "."), "bad"])
 			pass
 		else:
@@ -870,7 +870,7 @@ static func fireKitMove2(e = null, mv = null):
 												if (mv is String and mv == "spread"):
 													var _f18 = func(a_7 = null, b = null):
 														return (J.n((b.get("atk") if b is Dictionary else J.g(b, "atk"))) - J.n((a_7.get("atk") if a_7 is Dictionary else J.g(a_7, "atk"))))
-													var L_ = J.mc_slice(J.mc_sort(J.mc_filter((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), hittable), _f18), 0.0, 2.0)
+													var L_ = J.mc_slice(J.mc_sort(J.mc_filter((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), J.fv(hittable)), _f18), 0.0, 2.0)
 													var _f19 = func(m = null):
 														if m is Dictionary: m["root"] = J.add((r.get("turn") if r is Dictionary else J.g(r, "turn")), 3.0)
 														else: J.sk(m, "root", J.add((r.get("turn") if r is Dictionary else J.g(r, "turn")), 3.0))
@@ -918,7 +918,7 @@ static func fireKitMove2(e = null, mv = null):
 																		_first21 = false
 																		if not (J.lt(i_2, 3.0)):
 																			break
-																		var L__1 = J.mc_filter(L_GameRuns.allies(), hittable)
+																		var L__1 = J.mc_filter(L_GameRuns.allies(), J.fv(hittable))
 																		if not J.t((float(L__1.size()) if L__1 is Array else J.length_(L__1))):
 																			break
 																			pass
@@ -1010,7 +1010,7 @@ static func fireKitMove2(e = null, mv = null):
 static func blockTarget(e = null):
 	var _f1 = func(a = null, b = null):
 		return (J.div(J.n((a.get("hp") if a is Dictionary else J.g(a, "hp"))), J.n((a.get("maxHp") if a is Dictionary else J.g(a, "maxHp")))) - J.div(J.n((b.get("hp") if b is Dictionary else J.g(b, "hp"))), J.n((b.get("maxHp") if b is Dictionary else J.g(b, "maxHp")))))
-	var m = J.gi(J.mc_sort(J.mc_filter((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), hittable), _f1), 0.0)
+	var m = J.gi(J.mc_sort(J.mc_filter((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), J.fv(hittable)), _f1), 0.0)
 	if e is Dictionary: e["blockT"] = (L_GameRuns.fxKey(m) if (m is Array or m is Dictionary or (m and m == m)) else null)
 	else: J.sk(e, "blockT", (L_GameRuns.fxKey(m) if (m is Array or m is Dictionary or (m and m == m)) else null))
 	return m
@@ -1117,7 +1117,7 @@ static func bossRoomTurn2(b = null):
 					if (J.le((a.get("hp") if a is Dictionary else J.g(a, "hp")), 0.0) and (not J.eq((a.get("id") if a is Dictionary else J.g(a, "id")), "p"))):
 						J.fcall(L_GameRuns.log_, [(J.s((a.get("nick") if a is Dictionary else J.g(a, "nick"))) + " is down."), "bad"])
 						pass
-				J.mc_forEach(J.mc_filter(L_GameRuns.allies(), hittable), _f3)
+				J.mc_forEach(J.mc_filter(L_GameRuns.allies(), J.fv(hittable)), _f3)
 				J.fcall(L_GameRuns.log_, [(("The tide floods the room: " + J.s(tot[0])) + " damage across your side."), "bad"])
 				pass
 			pass
@@ -1156,7 +1156,7 @@ static func bossFoeDies(e = null):
 	if J.t((e.get("mite") if e is Dictionary else J.g(e, "mite"))):
 		var _f1 = func(a = null):
 			return L_GameGateRules.addDot(a, "poison", (J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * 0.3), 2.0)
-		J.mc_forEach(J.mc_filter(L_GameRuns.allies(), hittable), _f1)
+		J.mc_forEach(J.mc_filter(L_GameRuns.allies(), J.fv(hittable)), _f1)
 		J.fcall(L_GameRuns.log_, [(J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " bursts into poison over your side."), "bad"])
 		var _f2 = func(m = null):
 			if J.t(halfOn(m, "swarm")):

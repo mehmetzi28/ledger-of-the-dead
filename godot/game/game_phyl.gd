@@ -404,14 +404,13 @@ static func phylShatterReady():
 	return (J.ge(L_GamePhasesTown.bl("temple"), 1.0) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
 
 static func phylShatter():
-	if (not J.t(phylShatterReady()) or J.lt((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), PHYL_SHATTER)):
+	if (not J.t(phylShatterReady()) or J.lt(J.g(L_GameData.S, "gold"), PHYL_SHATTER)):
 		return false
 		pass
 	var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 	var _o1 = L_GameData.S
-	var _t2 = (J.n((_o1.get("gold") if _o1 is Dictionary else J.g(_o1, "gold"))) - J.n(PHYL_SHATTER))
-	if _o1 is Dictionary: _o1["gold"] = _t2
-	else: J.sk(_o1, "gold", _t2)
+	var _t2 = (J.n(J.g(_o1, "gold")) - J.n(PHYL_SHATTER))
+	J.sk_acc(_o1, "gold", _t2)
 	J.del(P_, "phyl")
 	J.del(P_, "form")
 	J.del(P_, "named")
@@ -440,11 +439,11 @@ static func phylWave(list = null, r = null):
 		var _t3 = J.mc_find(list, _f1)
 		var t = (_t3 if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else J.mc_find(list, _f2))
 		if (t is Array or t is Dictionary or (t and t == t)):
-			var _o4 = L_GameData.S
-			var _t5 = J.n((_o4.get("uid") if _o4 is Dictionary else J.g(_o4, "uid")))
-			if _o4 is Dictionary: _o4["uid"] = _t5 + 1.0
-			else: J.sk(_o4, "uid", _t5 + 1.0)
-			J.mc_push(list, J.call_static("Object", "assign", [{}, t, {"id": ("e" + J.s((_t5 + 1.0))), "elite": false, "st": null, "dots": null}]))
+			var _o6 = L_GameData.S
+			var _t7 = J.n((_o6.get("uid") if _o6 is Dictionary else J.g(_o6, "uid")))
+			if _o6 is Dictionary: _o6["uid"] = _t7 + 1.0
+			else: J.sk(_o6, "uid", _t7 + 1.0)
+			J.mc_push(list, J.call_static("Object", "assign", [{}, t, {"id": ("e" + J.s((_t7 + 1.0))), "elite": false, "st": null, "dots": null}]))
 			L_GamePlayer.tally("corrFoes")
 			if J.eq((r.get("room") if r is Dictionary else J.g(r, "room")), 0.0):
 				J.fcall(L_GameRuns.log_, ["The living have heard what you are becoming. More of them came.", "bad"])
@@ -452,17 +451,17 @@ static func phylWave(list = null, r = null):
 			pass
 		pass
 	if J.t((P_.get("named") if P_ is Dictionary else J.g(P_, "named"))):
-		var _f6 = func(e_2 = null):
+		var _f8 = func(e_2 = null):
 			return (e_2.get("boss") if e_2 is Dictionary else J.g(e_2, "boss"))
-		var _f7 = func(e_3 = null):
-			var _t8 = J.m_round((J.n((e_3.get("maxHp") if e_3 is Dictionary else J.g(e_3, "maxHp"))) * J.n(NAMED_BOSS)))
-			if e_3 is Dictionary: e_3["hp"] = _t8
-			else: J.sk(e_3, "hp", _t8)
-			if e_3 is Dictionary: e_3["maxHp"] = _t8
-			else: J.sk(e_3, "maxHp", _t8)
+		var _f9 = func(e_3 = null):
+			var _t10 = J.m_round((J.n((e_3.get("maxHp") if e_3 is Dictionary else J.g(e_3, "maxHp"))) * J.n(NAMED_BOSS)))
+			if e_3 is Dictionary: e_3["hp"] = _t10
+			else: J.sk(e_3, "hp", _t10)
+			if e_3 is Dictionary: e_3["maxHp"] = _t10
+			else: J.sk(e_3, "maxHp", _t10)
 			if e_3 is Dictionary: e_3["atk"] = J.m_round((J.n((e_3.get("atk") if e_3 is Dictionary else J.g(e_3, "atk"))) * J.n(NAMED_BOSS)))
 			else: J.sk(e_3, "atk", J.m_round((J.n((e_3.get("atk") if e_3 is Dictionary else J.g(e_3, "atk"))) * J.n(NAMED_BOSS))))
-		J.mc_forEach(J.mc_filter(list, _f6), _f7)
+		J.mc_forEach(J.mc_filter(list, _f8), _f9)
 		pass
 
 static func hungerOpen():

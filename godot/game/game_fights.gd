@@ -116,7 +116,7 @@ static func rankSplit(r = null, list = null):
 	if (((not (RANKS_ON is Array or RANKS_ON is Dictionary or (RANKS_ON and RANKS_ON == RANKS_ON)) or not J.t((r.get("siege") if r is Dictionary else J.g(r, "siege")))) or J.lt(J.bor((r.get("tier") if r is Dictionary else J.g(r, "tier")), 0.0), RANK_TIER)) or ((float(list.size()) if list is Array else J.length_(list)) < 2.0)):
 		return list
 		pass
-	var a = J.mc_filter(list, RANK_FRONT)
+	var a = J.mc_filter(list, J.fv(RANK_FRONT))
 	var _f1 = func(e = null):
 		return (not J.t(RANK_FRONT(e)))
 	var b = J.mc_filter(list, _f1)

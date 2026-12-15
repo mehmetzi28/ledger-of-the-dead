@@ -159,9 +159,8 @@ static func inqCheck(r = null, won = null):
 					var _t1 = (J.g((r.get("siegePay") if r is Dictionary else J.g(r, "siegePay")), "g") if J.t((r.get("siegePay") if r is Dictionary else J.g(r, "siegePay"))) else (r.get("siegePay") if r is Dictionary else J.g(r, "siegePay")))
 					var g = J.m_round((J.n((_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else L_GamePhasesTown.siegeGoldPay())) * J.n(INQ_ROAD)))
 					var _o2 = L_GameData.S
-					var _t3 = J.add((_o2.get("gold") if _o2 is Dictionary else J.g(_o2, "gold")), g)
-					if _o2 is Dictionary: _o2["gold"] = _t3
-					else: J.sk(_o2, "gold", _t3)
+					var _t3 = J.add(J.g(_o2, "gold"), g)
+					J.sk_acc(_o2, "gold", _t3)
 					m = (("+" + J.s(g)) + " gold")
 					pass
 				else:
@@ -213,9 +212,8 @@ static func bdBonusPay(src = null, x = null):
 	var _t2 = J.m_round((J.n((x if (x is Array or x is Dictionary or (x and x == x)) else 0.0)) * 0.5))
 	var g = (_t2 if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else (100.0 * J.n(J.add(L_GamePhasesTown.topGate(), 1.0))))
 	var _o3 = L_GameData.S
-	var _t4 = J.add((_o3.get("gold") if _o3 is Dictionary else J.g(_o3, "gold")), g)
-	if _o3 is Dictionary: _o3["gold"] = _t4
-	else: J.sk(_o3, "gold", _t4)
+	var _t4 = J.add(J.g(_o3, "gold"), g)
+	J.sk_acc(_o3, "gold", _t4)
 	L_GamePlayer.notify((("Today's order pays the bounty again: +" + J.s(g)) + " gold."), "ok")
 	return g
 
@@ -361,9 +359,8 @@ static func apprBountyPaid(b = null, out = null):
 	if J.t(J.g((b.get("rw") if b is Dictionary else J.g(b, "rw")), "g")):
 		var cut = (J.n(J.g((b.get("rw") if b is Dictionary else J.g(b, "rw")), "g")) - J.m_round((J.n(J.g((b.get("rw") if b is Dictionary else J.g(b, "rw")), "g")) * J.n(k))))
 		var _o1 = L_GameData.S
-		var _t2 = (J.n((_o1.get("gold") if _o1 is Dictionary else J.g(_o1, "gold"))) - J.n(cut))
-		if _o1 is Dictionary: _o1["gold"] = _t2
-		else: J.sk(_o1, "gold", _t2)
+		var _t2 = (J.n(J.g(_o1, "gold")) - J.n(cut))
+		J.sk_acc(_o1, "gold", _t2)
 		pass
 	if J.t(J.g((b.get("rw") if b is Dictionary else J.g(b, "rw")), "dust")):
 		var cut_1 = (J.n(J.g((b.get("rw") if b is Dictionary else J.g(b, "rw")), "dust")) - J.m_round((J.n(J.g((b.get("rw") if b is Dictionary else J.g(b, "rw")), "dust")) * J.n(k))))
@@ -446,7 +443,7 @@ static func planOpts():
 	if J.t(L_GamePhasesTown.bl("library")):
 		J.mc_push(out, {"k": "study", "t": "Study at the Library"})
 		pass
-	if (J.eq(J.typeof_(L_GamePit.pitOpen), "function") and J.t(L_GamePit.pitOpen())):
+	if (J.eq(J.typeof_(J.fv(L_GamePit.pitOpen)), "function") and J.t(L_GamePit.pitOpen())):
 		J.mc_push(out, {"k": "pit", "t": "A bout in the Bone Pit"})
 		pass
 	if (L_GameMap.MAP_ON is Array or L_GameMap.MAP_ON is Dictionary or (L_GameMap.MAP_ON and L_GameMap.MAP_ON == L_GameMap.MAP_ON)):
@@ -501,7 +498,7 @@ static func planNext():
 
 static func weekCells():
 	var out = []
-	var _t1 = (J.eq(J.typeof_(L_GamePit.pitOpen), "function") if J.t((L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit"))) else (L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit")))
+	var _t1 = (J.eq(J.typeof_(J.fv(L_GamePit.pitOpen)), "function") if J.t((L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit"))) else (L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit")))
 	var _t2 = (L_GamePit.pitOpen() if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)
 	var tw = (J.ge(J.bor(J.g((L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit")), "rank"), 0.0), L_GamePit.PIT_TOUR_RANK) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
 	var g = (L_GamePhasesTown.sg() if J.t(J.fcall(L_GamePhasesTown.siegeOpen, [])) else null)

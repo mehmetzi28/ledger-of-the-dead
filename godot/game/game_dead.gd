@@ -89,10 +89,10 @@ static func dmRest(i = null):
 	if e is Dictionary: e["hs"] = J.m_min_v([L_GamePhasesTown.HEAD_TOP, (J.bor((e.get("hs") if e is Dictionary else J.g(e, "hs")), 0.0) + 1.0)])
 	else: J.sk(e, "hs", J.m_min_v([L_GamePhasesTown.HEAD_TOP, (J.bor((e.get("hs") if e is Dictionary else J.g(e, "hs")), 0.0) + 1.0)]))
 	L_GamePlayer.tally("dmRest")
-	if J.eq(J.typeof_(L_GameLines.lineAdd), "function"):
+	if J.eq(J.typeof_(J.fv(L_GameLines.lineAdd)), "function"):
 		L_GameLines.lineAdd({"nick": (e.get("nick") if e is Dictionary else J.g(e, "nick")), "kind": (e.get("kind") if e is Dictionary else J.g(e, "kind")), "name": (e.get("name") if e is Dictionary else J.g(e, "name")), "stage": (e.get("st") if e is Dictionary else J.g(e, "st")), "traits": J.mc_slice((e.get("tr") if e is Dictionary else J.g(e, "tr"))), "kills": J.bor((e.get("kl") if e is Dictionary else J.g(e, "kl")), 0.0)}, true)
 		pass
-	if ((J.eq(J.typeof_(L_GamePhyl.corrAdd), "function") and J.eq(J.typeof_(L_GamePhyl.corr), "function")) and J.gt(L_GamePhyl.corr(), 0.0)):
+	if ((J.eq(J.typeof_(J.fv(L_GamePhyl.corrAdd)), "function") and J.eq(J.typeof_(J.fv(L_GamePhyl.corr)), "function")) and J.gt(L_GamePhyl.corr(), 0.0)):
 		L_GamePhyl.corrAdd((-J.n(DM_REST_CORR)), "an ancestor laid to rest")
 		pass
 	L_GamePlayer.syncArmy()
@@ -115,7 +115,7 @@ static func dmFall(r = null, rec = null):
 	var s = dmSt()
 	if (by is Array or by is Dictionary or (by and by == by)):
 		var kn = ((by.get("base") if by is Dictionary else J.g(by, "base")) if J.t((by.get("base") if by is Dictionary else J.g(by, "base"))) else (by.get("name") if by is Dictionary else J.g(by, "name")))
-		if (((kn is Array or kn is Dictionary or (kn and kn == kn)) and not J.t((by.get("boss") if by is Dictionary else J.g(by, "boss")))) and J.eq(J.typeof_(L_GameRuns.studyFoe), "function")):
+		if (((kn is Array or kn is Dictionary or (kn and kn == kn)) and not J.t((by.get("boss") if by is Dictionary else J.g(by, "boss")))) and J.eq(J.typeof_(J.fv(L_GameRuns.studyFoe)), "function")):
 			L_GameRuns.studyFoe(kn, (J.n(DM_STUDY) - 1.0))
 			L_GamePlayer.tally("dmStudy")
 			pass
@@ -125,14 +125,14 @@ static func dmFall(r = null, rec = null):
 			if not J.mc_includes((s.get("bm") if s is Dictionary else J.g(s, "bm")), (fb.get("mv") if fb is Dictionary else J.g(fb, "mv"))):
 				if s is Dictionary: s["bm"] = J.mc_slice(J.mc_concat((s.get("bm") if s is Dictionary else J.g(s, "bm")), [(fb.get("mv") if fb is Dictionary else J.g(fb, "mv"))]), (-J.n(DM_BM_MAX)))
 				else: J.sk(s, "bm", J.mc_slice(J.mc_concat((s.get("bm") if s is Dictionary else J.g(s, "bm")), [(fb.get("mv") if fb is Dictionary else J.g(fb, "mv"))]), (-J.n(DM_BM_MAX))))
-				if (J.eq(J.typeof_(L_GameResearch.rsGain), "function") and J.t(L_GameResearch.rsGain(DM_RP, "a fall"))):
+				if (J.eq(J.typeof_(J.fv(L_GameResearch.rsGain)), "function") and J.t(L_GameResearch.rsGain(DM_RP, "a fall"))):
 					L_GamePlayer.notify((("You know how it ends now: +" + J.s(DM_RP)) + " research points."), "ok")
 					pass
 				L_GamePlayer.tally("dmBossRP")
 				pass
 			pass
 		pass
-	if ((J.t((r.get("lostN") if r is Dictionary else J.g(r, "lostN"))) and (not J.eq((s.get("cd") if s is Dictionary else J.g(s, "cd")), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))))) and J.eq(J.typeof_(L_GamePantheon.deed), "function")):
+	if ((J.t((r.get("lostN") if r is Dictionary else J.g(r, "lostN"))) and (not J.eq((s.get("cd") if s is Dictionary else J.g(s, "cd")), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))))) and J.eq(J.typeof_(J.fv(L_GamePantheon.deed)), "function")):
 		if s is Dictionary: s["cd"] = (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))
 		else: J.sk(s, "cd", (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))
 		L_GamePantheon.deed("choir", DM_CHOIR)
@@ -229,7 +229,7 @@ static func dmKinds():
 		pass
 	if (J.t((L_GameData.S.get("lines") if L_GameData.S is Dictionary else J.g(L_GameData.S, "lines"))) and J.eq(J.typeof_((L_GameData.S.get("lines") if L_GameData.S is Dictionary else J.g(L_GameData.S, "lines"))), "object")):
 		for k_1 in J.keys((L_GameData.S.get("lines") if L_GameData.S is Dictionary else J.g(L_GameData.S, "lines"))):
-			if (J.eq(J.typeof_(L_GameLines.lineN), "function") and J.t(L_GameLines.lineN(k_1))):
+			if (J.eq(J.typeof_(J.fv(L_GameLines.lineN)), "function") and J.t(L_GameLines.lineN(k_1))):
 				var _o9 = J.fcall(row, [k_1])
 				var _t10 = L_GameLines.lineN(k_1)
 				if _o9 is Dictionary: _o9["line"] = _t10

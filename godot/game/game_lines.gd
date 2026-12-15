@@ -142,7 +142,7 @@ static func lineRise(m = null):
 	return {"n": n, "t": t}
 
 static func lineMark(m = null):
-	if (((((not (LINES_ON is Array or LINES_ON is Dictionary or (LINES_ON and LINES_ON == LINES_ON)) or not (m is Array or m is Dictionary or (m and m == m))) or J.lt(J.bor((m.get("lin") if m is Dictionary else J.g(m, "lin")), 0.0), LINE_MARK_AT)) or (not J.eq((m.get("stage") if m is Dictionary else J.g(m, "stage")), (L_GameSkillsMarket.MARK_AT[0] if L_GameSkillsMarket.MARK_AT is Array and L_GameSkillsMarket.MARK_AT.size() > 0 else J.gi(L_GameSkillsMarket.MARK_AT, 0.0))))) or (not J.eq(J.typeof_(L_GameSkillsMarket.markPend), "function"))) or not J.t(L_GameSkillsMarket.markPend(m))):
+	if (((((not (LINES_ON is Array or LINES_ON is Dictionary or (LINES_ON and LINES_ON == LINES_ON)) or not (m is Array or m is Dictionary or (m and m == m))) or J.lt(J.bor((m.get("lin") if m is Dictionary else J.g(m, "lin")), 0.0), LINE_MARK_AT)) or (not J.eq((m.get("stage") if m is Dictionary else J.g(m, "stage")), (L_GameSkillsMarket.MARK_AT[0] if L_GameSkillsMarket.MARK_AT is Array and L_GameSkillsMarket.MARK_AT.size() > 0 else J.gi(L_GameSkillsMarket.MARK_AT, 0.0))))) or (not J.eq(J.typeof_(J.fv(L_GameSkillsMarket.markPend)), "function"))) or not J.t(L_GameSkillsMarket.markPend(m))):
 		return null
 		pass
 	var _f1 = func(x = null):

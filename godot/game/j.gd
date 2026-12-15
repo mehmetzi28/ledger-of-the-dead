@@ -9,9 +9,12 @@ extends RefCounted
 
 const NA = "\u0001na"   # an argument that was not passed (where JavaScript tells it from undefined)
 
-class JGetter:
+class JGetter:   # a property read through a function (get x(){}, Object.defineProperty), and maybe written through one
 	var f: Callable
-	func _init(fn: Callable) -> void: f = fn
+	var s = null   # the setter, if any
+	func _init(fn: Callable, setter = null) -> void:
+		f = fn
+		s = setter
 
 class JSet:
 	var d := {}
@@ -60,6 +63,24 @@ static func seed_dice(n: int) -> void:
 
 static func clock(_a = null) -> float:
 	return now_ms if now_ms >= 0.0 else floor(Time.get_unix_time_from_system() * 1000.0)
+
+# exceptions, emulated (GDScript has none): throw records the value and returns; a try block stops once one is pending
+static var exc = null
+static func throw_(v = null) -> void:
+	if exc == null: exc = v if v != null else "undefined"
+static func exc_save() -> Variant:
+	var x = exc
+	exc = null
+	return x
+static func exc_take() -> Variant:
+	var x = exc
+	exc = null
+	return x
+static func exc_restore(x = null) -> void:
+	if exc == null and x != null: exc = x
+
+static func fv(f) -> Variant:   # a function used as a value (not called): typed loosely, so truthiness checks compile
+	return f
 
 static func warn(what: String) -> void:
 	if warned.has(what): return
@@ -125,12 +146,22 @@ static func _console(a = null, b = null, c = null, d = null) -> Variant:
 	printerr(" ".join(parts))
 	return null
 
+# addEventListener, kept as tests/load-game.js keeps it: document's by type, window's as "w:" + type (the tests fire them)
+static var _listeners := {}
+static func _doc_listen(t = null, f = null, _o = null) -> Variant:
+	var k := s(t)
+	if not _listeners.has(k): _listeners[k] = []
+	_listeners[k].append(f)
+	return null
+static func _win_listen(t = null, f = null, _o = null) -> Variant:
+	return _doc_listen("w:" + s(t), f)
+
 static func _boot() -> void:
 	if not _B.is_empty(): return
-	var listeners := {}
+	var listeners := _listeners
 	app = {"innerHTML": "", "querySelector": J._null_fn, "querySelectorAll": J._empty_list}
 	GLOB = {"innerWidth": 1200.0, "innerHeight": 800.0, "devicePixelRatio": 1.0, "requestAnimationFrame": J._zero,
-		"matchMedia": J._match_media, "setTimeout": J._set_timeout, "clearTimeout": J._noop, "addEventListener": J._noop,
+		"matchMedia": J._match_media, "setTimeout": J._set_timeout, "clearTimeout": J._noop, "addEventListener": J._win_listen,
 		"__listeners": listeners, "__css": L_PageCss.CSS}
 	_B = {
 		"Math": {"__name": "Math", "random": J._lcg_next, "round": J.m_round, "floor": J.m_floor, "ceil": J.m_ceil, "abs": J.m_abs,
@@ -150,7 +181,7 @@ static func _boot() -> void:
 		"localStorage": {"getItem": J._ls_get, "setItem": J._ls_set, "removeItem": J._ls_remove, "clear": J._ls_clear, "key": J._ls_key,
 			"length": JGetter.new(J._ls_len)},
 		"document": {"body": {"classList": {"toggle": J._cl_toggle, "contains": J._cl_contains, "add": J._cl_add, "remove": J._cl_remove},
-			"insertAdjacentHTML": J._noop}, "activeElement": null, "getElementById": J._by_id, "addEventListener": J._noop,
+			"insertAdjacentHTML": J._noop}, "activeElement": null, "getElementById": J._by_id, "addEventListener": J._doc_listen,
 			"execCommand": J._noop, "createElement": J._create_element, "head": {"appendChild": J._noop}},
 		"navigator": {},
 		"URL": {"createObjectURL": J._noop, "revokeObjectURL": J._noop},
@@ -427,7 +458,7 @@ static func m_log10(x = null) -> float: return m_log(x) / log(10.0)
 static func m_cbrt(x = null) -> float:
 	var v := n(x)
 	return -pow(-v, 1.0 / 3.0) if v < 0 else pow(v, 1.0 / 3.0)
-static func m_hypot(a = null, b = null) -> float: return sqrt(n(a) * n(a) + n(b) * n(b))
+static func m_hypot(a = null, b = null, c = null) -> float: return sqrt(n(a) * n(a) + n(b) * n(b) + (n(c) * n(c) if c != null else 0.0))
 static func m_imul(a = null, b = null) -> float:
 	var x := u32(a)
 	var y := u32(b)
@@ -487,6 +518,14 @@ static func gi(o, k) -> Variant:   # o[k]
 		return g(o, key(k))
 	elif _mv7 == TYPE_OBJECT: return _obj_get(o, key(k))
 	return null
+
+static func sk_acc(o, k: String, v) -> Variant:   # o.k = v for a name some object reads through a getter: its setter, if it has one
+	if typeof(o) == TYPE_DICTIONARY:
+		var cur = o.get(k)
+		if typeof(cur) == TYPE_OBJECT and cur is JGetter:
+			if cur.s != null: cur.s.call(v)
+			return v
+	return sk(o, k, v)
 
 static func sk(o, k: String, v) -> Variant:   # o.k = v
 	var _mv8 := typeof(o)
@@ -628,7 +667,7 @@ static func obj_from_entries(list = null) -> Dictionary:
 
 static func obj_define(o = null, k = null, desc = null) -> Variant:
 	if typeof(desc) == TYPE_DICTIONARY and typeof(o) == TYPE_DICTIONARY:
-		if desc.get("get") != null: o[key(k)] = JGetter.new(desc["get"])
+		if desc.get("get") != null: o[key(k)] = JGetter.new(_fn(desc["get"]), _fn(desc["set"]) if desc.get("set") != null else null)
 		else: o[key(k)] = desc.get("value")
 	return o
 
@@ -1051,14 +1090,25 @@ static func mc_indexOf(o, x = null, from = null) -> float:
 	elif _mv26 == TYPE_STRING: return float(o.find(s(x), _rel(from, o.length(), 0)))
 	return n(_dcall(o, "indexOf", [x]))
 
-static func mc_lastIndexOf(o, x = null) -> float:
+static func mc_lastIndexOf(o, x = null, from = NA) -> float:
 	var _mv27 := typeof(o)
 	if _mv27 == TYPE_ARRAY:
-		for i in range(o.size() - 1, -1, -1):
+		var st: int = o.size() - 1
+		if not (typeof(from) == TYPE_STRING and from == NA):
+			var f := n(from)
+			if not is_nan(f): st = mini(st, int(f) if f >= 0 else o.size() + int(f))
+		for i in range(st, -1, -1):
 			if eq(o[i], x): return float(i)
 		return -1.0
-	elif _mv27 == TYPE_STRING: return float(o.rfind(s(x)))
-	return n(_dcall(o, "lastIndexOf", [x]))
+	elif _mv27 == TYPE_STRING:
+		var sx := s(x)
+		if typeof(from) == TYPE_STRING and from == NA: return float(o.rfind(sx))
+		var f2 := n(from)
+		var at: int = o.length() if is_nan(f2) else clampi(int(f2), 0, o.length())
+		for i in range(mini(at, o.length() - sx.length()), -1, -1):
+			if o.substr(i, sx.length()) == sx: return float(i)
+		return -1.0
+	return n(_dcall(o, "lastIndexOf", [x] if typeof(from) == TYPE_STRING and from == NA else [x, from]))
 
 static func mc_at(o, i = null) -> Variant:
 	var size: int = o.size() if typeof(o) == TYPE_ARRAY else (o.length() if typeof(o) == TYPE_STRING else 0)
@@ -1686,6 +1736,7 @@ static func parse_float(x = null) -> float:
 	return t_.to_float()
 
 static func is_nan_(x = null) -> bool: return is_nan(n(x))
+static func is_na(x = null) -> bool: return typeof(x) == TYPE_STRING and x == NA
 static func is_finite_(x = null) -> bool:
 	var v := n(x)
 	return not is_nan(v) and not is_inf(v)
@@ -1694,8 +1745,87 @@ static func is_integer(x = null) -> bool:
 static func num_is_finite(x = null) -> bool: return (typeof(x) == TYPE_FLOAT or typeof(x) == TYPE_INT) and is_finite_(x)
 static func num_is_nan(x = null) -> bool: return typeof(x) == TYPE_FLOAT and is_nan(x)
 
-static func uri_enc(x = null) -> String: return s(x).uri_encode()
-static func uri_dec(x = null) -> String: return s(x).uri_decode()
+const _HEX := "0123456789ABCDEF"
+static func _ishex(t: String) -> bool:
+	if t == "": return false
+	for ch in t:
+		if not "0123456789abcdefABCDEF".contains(ch): return false
+	return true
+static func _pct(b: int) -> String: return "%" + _HEX[b >> 4] + _HEX[b & 15]
+static func uri_enc(x = null) -> String:   # encodeURIComponent: UTF-8, all but A-Z a-z 0-9 - _ . ! ~ * ' ( )
+	var keep := "-_.!~*'()"
+	var r := PackedStringArray()
+	for ch in s(x):
+		var c := ch.unicode_at(0)
+		if (c >= 48 and c <= 57) or (c >= 65 and c <= 90) or (c >= 97 and c <= 122) or (c < 128 and keep.contains(ch)): r.append(ch)
+		else:
+			for b in ch.to_utf8_buffer(): r.append(_pct(b))
+	return "".join(r)
+static func uri_dec(x = null) -> String:   # decodeURIComponent: %XX runs read as UTF-8; '+' stays '+'
+	var t := s(x)
+	var r := PackedStringArray()
+	var i := 0
+	while i < t.length():
+		if t[i] == "%" and i + 2 < t.length() + 0 and _ishex(t.substr(i + 1, 2)):
+			var bytes := PackedByteArray()
+			while i + 2 < t.length() + 0 and t[i] == "%" and _ishex(t.substr(i + 1, 2)):
+				bytes.append(t.substr(i + 1, 2).hex_to_int())
+				i += 3
+			r.append(bytes.get_string_from_utf8())
+			continue
+		r.append(t[i])
+		i += 1
+	return "".join(r)
+static func _units(t: String) -> Array:   # the UTF-16 code units JavaScript sees
+	var u := []
+	for ch in t:
+		var c := ch.unicode_at(0)
+		if c > 0xFFFF:
+			c -= 0x10000
+			u.append(0xD800 + (c >> 10))
+			u.append(0xDC00 + (c & 0x3FF))
+		else: u.append(c)
+	return u
+static func _from_units(u: Array) -> String:
+	var r := PackedStringArray()
+	var i := 0
+	while i < u.size():
+		var c: int = u[i]
+		if c >= 0xD800 and c < 0xDC00 and i + 1 < u.size() and u[i + 1] >= 0xDC00 and u[i + 1] < 0xE000:
+			r.append(String.chr(0x10000 + ((c - 0xD800) << 10) + (u[i + 1] - 0xDC00)))
+			i += 2
+			continue
+		r.append(String.chr(c))
+		i += 1
+	return "".join(r)
+static func js_escape(x = null) -> String:   # escape(): all but A-Z a-z 0-9 @ * _ + - . /; %XX below 256, %uXXXX above
+	var keep := "@*_+-./"
+	var r := PackedStringArray()
+	for c in _units(s(x)):
+		if (c >= 48 and c <= 57) or (c >= 65 and c <= 90) or (c >= 97 and c <= 122) or (c < 128 and keep.contains(String.chr(c))): r.append(String.chr(c))
+		elif c < 256: r.append(_pct(c))
+		else: r.append("%u" + _HEX[(c >> 12) & 15] + _HEX[(c >> 8) & 15] + _HEX[(c >> 4) & 15] + _HEX[c & 15])
+	return "".join(r)
+static func js_unescape(x = null) -> String:   # unescape(): %XX and %uXXXX back to the code units they name
+	var t := s(x)
+	var u := []
+	var src := _units(t)
+	var i := 0
+	while i < src.size():
+		var c: int = src[i]
+		if c == 37:
+			var rest := _from_units(src.slice(i + 1, i + 6))
+			if rest.length() >= 5 and rest[0] == "u" and _ishex(rest.substr(1, 4)):
+				u.append(rest.substr(1, 4).hex_to_int())
+				i += 6
+				continue
+			if rest.length() >= 2 and _ishex(rest.substr(0, 2)):
+				u.append(rest.substr(0, 2).hex_to_int())
+				i += 3
+				continue
+		u.append(c)
+		i += 1
+	return _from_units(u)
 static func btoa(x = null) -> String:
 	var b := PackedByteArray()
 	for ch in s(x): b.append(ch.unicode_at(0) & 0xFF)
@@ -1727,6 +1857,7 @@ static func json_stringify(v = null, _replacer = null, indent = null) -> Variant
 	var ind := ""
 	if typeof(indent) == TYPE_FLOAT or typeof(indent) == TYPE_INT: ind = " ".repeat(clampi(int(indent), 0, 10))
 	elif typeof(indent) == TYPE_STRING: ind = indent
+	if _replacer != null and typeof(_replacer) != TYPE_ARRAY: v = _rep("", v, _replacer)   # a replacer function: run it over every key first, as JavaScript does
 	if v == null or typeof(v) == TYPE_CALLABLE: return null
 	var out := PackedStringArray()
 	_js(v, ind, "", out)
@@ -1751,6 +1882,22 @@ static func _quote(x: String) -> String:
 			if c < 0x20: r += "\\u" + ("%04x" % c)
 			else: r += ch
 	return r + "\""
+
+static func _rep(k: String, v, f) -> Variant:   # JSON.stringify's replacer: called on the holder's key and value, then on the result's own keys
+	if typeof(v) == TYPE_OBJECT and v is JGetter: v = v.f.call()
+	v = fcall(f, [k, v])
+	if typeof(v) == TYPE_ARRAY:
+		var a := []
+		for i in v.size(): a.append(_rep(str(i), v[i], f))
+		return a
+	if typeof(v) == TYPE_DICTIONARY:
+		var o := {}
+		for x in keys(v):
+			if typeof(v[x]) == TYPE_CALLABLE: continue
+			var y = _rep(x, v[x], f)
+			if y != null or v[x] == null: o[x] = y
+		return o
+	return v
 
 static func _js(v, ind: String, cur: String, out: PackedStringArray) -> void:
 	var _mv33 := typeof(v)

@@ -365,7 +365,7 @@ static func pitWhy(uids = null):
 	return ""
 
 static func pitBetMax():
-	return J.m_floor((J.n(((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")) if J.t((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold"))) else 0.0)) * J.n(PIT_BET_CAP)))
+	return J.m_floor((J.n((J.g(L_GameData.S, "gold") if J.t(J.g(L_GameData.S, "gold")) else 0.0)) * J.n(PIT_BET_CAP)))
 
 static func pitOdds(mine = null, foes = null, tac = null, salt = null):
 	var w = 0.0
@@ -465,7 +465,7 @@ static func pitFight(uids = null, tac = null, bet = null):
 				L_GamePlayer.tally(("pitRank" + J.s(rk)))
 				pass
 			var v = J.gi(PIT_VIL, i)
-			if (((((((v is Array or v is Dictionary or (v and v == v)) and (not J.eq(J.typeof_(L_GameVillages.VIL_ON), "undefined"))) and (L_GameVillages.VIL_ON is Array or L_GameVillages.VIL_ON is Dictionary or (L_GameVillages.VIL_ON and L_GameVillages.VIL_ON == L_GameVillages.VIL_ON))) and J.eq(J.typeof_(L_GameVillages.stand), "function")) and J.t((L_GameData.S.get("vil") if L_GameData.S is Dictionary else J.g(L_GameData.S, "vil")))) and J.t(J.gi((L_GameData.S.get("vil") if L_GameData.S is Dictionary else J.g(L_GameData.S, "vil")), v))) and not J.mc_includes(((P_.get("vb") if P_ is Dictionary else J.g(P_, "vb")) if J.t((P_.get("vb") if P_ is Dictionary else J.g(P_, "vb"))) else []), i)):
+			if (((((((v is Array or v is Dictionary or (v and v == v)) and (not J.eq(J.typeof_(L_GameVillages.VIL_ON), "undefined"))) and (L_GameVillages.VIL_ON is Array or L_GameVillages.VIL_ON is Dictionary or (L_GameVillages.VIL_ON and L_GameVillages.VIL_ON == L_GameVillages.VIL_ON))) and J.eq(J.typeof_(J.fv(L_GameVillages.stand)), "function")) and J.t((L_GameData.S.get("vil") if L_GameData.S is Dictionary else J.g(L_GameData.S, "vil")))) and J.t(J.gi((L_GameData.S.get("vil") if L_GameData.S is Dictionary else J.g(L_GameData.S, "vil")), v))) and not J.mc_includes(((P_.get("vb") if P_ is Dictionary else J.g(P_, "vb")) if J.t((P_.get("vb") if P_ is Dictionary else J.g(P_, "vb"))) else []), i)):
 				L_GameVillages.stand(v, PIT_VIL_ST, "their champion beaten fairly in the Pit")
 				if P_ is Dictionary: P_["vb"] = J.mc_concat(((P_.get("vb") if P_ is Dictionary else J.g(P_, "vb")) if J.t((P_.get("vb") if P_ is Dictionary else J.g(P_, "vb"))) else []), [i])
 				else: J.sk(P_, "vb", J.mc_concat(((P_.get("vb") if P_ is Dictionary else J.g(P_, "vb")) if J.t((P_.get("vb") if P_ is Dictionary else J.g(P_, "vb"))) else []), [i]))
@@ -550,15 +550,13 @@ static func pitFight(uids = null, tac = null, bet = null):
 			bw = (-J.n(bet))
 			pass
 		var _o11 = L_GameData.S
-		var _t12 = J.add((_o11.get("gold") if _o11 is Dictionary else J.g(_o11, "gold")), bw)
-		if _o11 is Dictionary: _o11["gold"] = _t12
-		else: J.sk(_o11, "gold", _t12)
+		var _t12 = J.add(J.g(_o11, "gold"), bw)
+		J.sk_acc(_o11, "gold", _t12)
 		L_GamePlayer.tally("bets")
 		pass
 	var _o13 = L_GameData.S
-	var _t14 = J.add((_o13.get("gold") if _o13 is Dictionary else J.g(_o13, "gold")), g)
-	if _o13 is Dictionary: _o13["gold"] = _t14
-	else: J.sk(_o13, "gold", _t14)
+	var _t14 = J.add(J.g(_o13, "gold"), g)
+	J.sk_acc(_o13, "gold", _t14)
 	if P_ is Dictionary: P_["tok"] = J.add(J.bor((P_.get("tok") if P_ is Dictionary else J.g(P_, "tok")), 0.0), tk)
 	else: J.sk(P_, "tok", J.add(J.bor((P_.get("tok") if P_ is Dictionary else J.g(P_, "tok")), 0.0), tk))
 	var _f15 = func(u_6 = null):
@@ -855,9 +853,8 @@ static func tourAfter(won = null):
 		var g = J.m_round((((J.n(PIT_TOUR_GOLD) * (1.0 + J.div(J.n((P_.get("rank") if P_ is Dictionary else J.g(P_, "rank"))), 10.0))) * J.n(tk)) * J.n(L_GameMarks.mkTourGold())))
 		L_GameMarks.mkRuneGift(null, "the tournament's prize", 112.0)
 		var _o5 = L_GameData.S
-		var _t6 = J.add((_o5.get("gold") if _o5 is Dictionary else J.g(_o5, "gold")), g)
-		if _o5 is Dictionary: _o5["gold"] = _t6
-		else: J.sk(_o5, "gold", _t6)
+		var _t6 = J.add(J.g(_o5, "gold"), g)
+		J.sk_acc(_o5, "gold", _t6)
 		L_GamePlayer.tally("tourWins")
 		return (((((((("You win the tournament: +" + J.s(tt)) + " tokens, +") + J.s(g)) + " gold") + (" (High Sun crowds)" if J.gt(tk, 1.0) else "")) + ".") + J.s(L_GamePurse.psTour())) + J.s(L_GameSpokes.spkTourDread()))
 		pass
@@ -896,9 +893,8 @@ static func pitExBet(side = null, bet = null):
 	var q = ((1.0 - J.n(p)) if (side is Array or side is Dictionary or (side and side == side)) else p)
 	var d = ((J.n(pitPay(bet, q)) - J.n(bet)) if (win is Array or win is Dictionary or (win and win == win)) else (-J.n(bet)))
 	var _o3 = L_GameData.S
-	var _t4 = J.add((_o3.get("gold") if _o3 is Dictionary else J.g(_o3, "gold")), d)
-	if _o3 is Dictionary: _o3["gold"] = _t4
-	else: J.sk(_o3, "gold", _t4)
+	var _t4 = J.add(J.g(_o3, "gold"), d)
+	J.sk_acc(_o3, "gold", _t4)
 	if P_ is Dictionary: P_["exD"] = (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))
 	else: J.sk(P_, "exD", (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))
 	L_GamePlayer.tally("bets")

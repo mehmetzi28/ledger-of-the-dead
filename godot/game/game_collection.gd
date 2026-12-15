@@ -311,7 +311,7 @@ static func hintsOn():
 	return J.ge(L_GamePlayer.titlesGot(), (HINT_AT_PAGES if J.t(msOn("pages", 2.0)) else HINT_AT))
 
 static func titleHint(t = null):
-	var s = (L_UiView.trText(J.g(t, "req")) if (((L_Scenes.VIEW is Array or L_Scenes.VIEW is Dictionary or (L_Scenes.VIEW and L_Scenes.VIEW == L_Scenes.VIEW)) and J.eq((L_Scenes.VIEW.get("lang") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "lang")), "tr")) and J.eq(J.typeof_(L_UiView.trText), "function")) else J.g(t, "req"))
+	var s = (L_UiView.trText(J.g(t, "req")) if (((L_Scenes.VIEW is Array or L_Scenes.VIEW is Dictionary or (L_Scenes.VIEW and L_Scenes.VIEW == L_Scenes.VIEW)) and J.eq((L_Scenes.VIEW.get("lang") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "lang")), "tr")) and J.eq(J.typeof_(J.fv(L_UiView.trText)), "function")) else J.g(t, "req"))
 	var i = [null]
 	i[0] = 0.0
 	var _f1 = func(w = null):

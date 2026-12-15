@@ -27,7 +27,7 @@ static func custEasy(c = null):
 	var _t3 = (not not (c is Array or c is Dictionary or (c and c == c)))
 	if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)):
 		var _t4 = ((J.lt((c.get("foeHp") if c is Dictionary else J.g(c, "foeHp")), 100.0) or J.lt((c.get("foeAtk") if c is Dictionary else J.g(c, "foeAtk")), 100.0)) if J.t((J.lt((c.get("foeHp") if c is Dictionary else J.g(c, "foeHp")), 100.0) or J.lt((c.get("foeAtk") if c is Dictionary else J.g(c, "foeAtk")), 100.0))) else J.gt((c.get("raise") if c is Dictionary else J.g(c, "raise")), 100.0))
-		_t3 = ((_t4 if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)) else J.gt((c.get("gold") if c is Dictionary else J.g(c, "gold")), 100.0)) if J.t((_t4 if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)) else J.gt((c.get("gold") if c is Dictionary else J.g(c, "gold")), 100.0))) else J.lt((c.get("siege") if c is Dictionary else J.g(c, "siege")), 100.0))
+		_t3 = ((_t4 if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)) else J.gt(J.g(c, "gold"), 100.0)) if J.t((_t4 if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)) else J.gt(J.g(c, "gold"), 100.0))) else J.lt((c.get("siege") if c is Dictionary else J.g(c, "siege")), 100.0))
 	return _t3
 
 static func custClamp(c = null):
@@ -79,12 +79,11 @@ static func ironFall(r = null):
 	if L_GameData.S is Dictionary: L_GameData.S["ironDeaths"] = (J.bor((L_GameData.S.get("ironDeaths") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ironDeaths")), 0.0) + 1.0)
 	else: J.sk(L_GameData.S, "ironDeaths", (J.bor((L_GameData.S.get("ironDeaths") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ironDeaths")), 0.0) + 1.0))
 	var lost = []
-	var g = J.m_min_v([(L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), ((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot")) if J.t((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot"))) else 0.0)])
+	var g = J.m_min_v([J.g(L_GameData.S, "gold"), ((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot")) if J.t((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot"))) else 0.0)])
 	if J.gt(g, 0.0):
 		var _o1 = L_GameData.S
-		var _t2 = (J.n((_o1.get("gold") if _o1 is Dictionary else J.g(_o1, "gold"))) - J.n(g))
-		if _o1 is Dictionary: _o1["gold"] = _t2
-		else: J.sk(_o1, "gold", _t2)
+		var _t2 = (J.n(J.g(_o1, "gold")) - J.n(g))
+		J.sk_acc(_o1, "gold", _t2)
 		J.mc_push(lost, (J.s(g) + " gold"))
 		pass
 	var tn = 0.0

@@ -117,7 +117,7 @@ function convert(id){   // another god's shrine: change god, keep half the point
 }
 // ----- save
 function faithFix(g){   // normalizeSave: an old two-oath faith becomes Morrow or the Profane at the rank its days earned (10 days: 2, 25: 4)
-  if(g.faith===undefined) return; const o=g.faith; if(!o||typeof o!=='object'||!FAITH[o.id]||typeof o.day!=='number'){ delete g.faith; return; }
+  if(!('faith' in g)) return; const o=g.faith; if(!o||typeof o!=='object'||!FAITH[o.id]||typeof o.day!=='number'){ delete g.faith; return; }
   const n=(v,d)=>typeof v==='number'&&isFinite(v)?v:d, day=Math.floor(n(g.day,1));
   let dev=n(o.dev,null); if(dev==null){ const d=day-o.day; dev=d>=25?4*DEV_STEP:d>=10?2*DEV_STEP:0; }
   g.faith={id:o.id,day:Math.floor(o.day),dev:clamp(dev,0,DEV_STEP*DEV_RANKS*4),dd:Math.max(0,n(o.dd,0)),dday:Math.floor(n(o.dday,day)),vb:Math.max(0,Math.floor(n(o.vb,0))),cv:Math.max(0,Math.floor(n(o.cv,0)))};
@@ -155,7 +155,7 @@ function callGodOmen(o){   // tomorrow becomes one of your god's two omens: a ra
   f.id=o; f.by=id; S.faith.cd=S.day; tally('godCalls'); tally('call_'+o); sfx('skill'); return o;
 }
 function wardOmen(){ if(!canWard()) return false; const f=S.omenNext, o=f.id; spendDev(CALL_COST); f.id=null; f.ward=o; S.faith.cd=S.day; tally('wards'); sfx('skill'); return o; }
-const omenNextFix=g=>{ if(g.omenNext===undefined) return; const o=g.omenNext; if(!o||typeof o!=='object'||typeof o.day!=='number'||!isFinite(o.day)||!(o.id===null||OMENS[o.id])) delete g.omenNext; };
+const omenNextFix=g=>{ if(!('omenNext' in g)) return; const o=g.omenNext; if(!o||typeof o!=='object'||typeof o.day!=='number'||!isFinite(o.day)||!(o.id===null||OMENS[o.id])) delete g.omenNext; };
 // the new omens (OMENS in game-gate-rules.js; they come only when a god calls them)
 function godOmenRise(e){ const o=omen(); if(o==='longnight'){ e.maxHp=Math.max(1,Math.round(e.maxHp*LONG_HP)); e.hp=Math.min(e.maxHp,Math.round(e.hp*LONG_HP)); }
   if(o==='rotbloom'&&e.hp>0) addDot(e,'blight',Math.max(1,Math.round(e.maxHp*BLOOM_ROT)),3); }

@@ -361,7 +361,13 @@ static func trDom(root = null):
 	J.mc_forEach(J.mcall(root, "querySelectorAll", ["[title],[aria-label],[placeholder]"]), _f3)
 
 static func saveView():
+	var _xs1 = J.exc_save()
 	J.call_static("localStorage", "setItem", ["lotd-view", J.call_static("JSON", "stringify", [L_Scenes.VIEW])])
+	pass
+	if J.exc != null:
+		var e = J.exc_take()
+		pass
+	J.exc_restore(_xs1)
 
 static func applyView():
 	var c = J.g(J.g(J.builtin("document"), "body"), "classList")
@@ -375,30 +381,62 @@ static func applyView():
 	J.mcall(c, "toggle", ["lite", L_Scenes.fxLight()])
 
 static func downloadSave():
+	var _xs1 = J.exc_save()
 	var code = L_GamePlayer.exportCode()
-	if not (code is Array or code is Dictionary or (code and code == code)):
+	pass
+	if J.exc == null:
+		if not (code is Array or code is Dictionary or (code and code == code)):
+			return false
+			pass
+		pass
+		if J.exc == null:
+			var url = J.call_static("URL", "createObjectURL", [J.new_obj("Blob", [[code], {"type": "text/plain"}])])
+			var a = J.call_static("document", "createElement", ["a"])
+			pass
+			if J.exc == null:
+				if a is Dictionary: a["href"] = url
+				else: J.sk(a, "href", url)
+				pass
+				if J.exc == null:
+					if a is Dictionary: a["download"] = (((("ledger-of-the-dead-day" + J.s((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))) + "-lv") + J.s(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl"))) + ".txt")
+					else: J.sk(a, "download", (((("ledger-of-the-dead-day" + J.s((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))) + "-lv") + J.s(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl"))) + ".txt"))
+					pass
+					if J.exc == null:
+						J.mcall(J.g(J.builtin("document"), "body"), "appendChild", [a])
+						pass
+						if J.exc == null:
+							J.mcall(a, "click", [])
+							pass
+							if J.exc == null:
+								J.mcall(a, "remove", [])
+								pass
+								if J.exc == null:
+									var _f2 = func():
+										return J.call_static("URL", "revokeObjectURL", [url])
+									J.fcall(J.get_global("setTimeout"), [_f2, 2000.0])
+									pass
+									if J.exc == null:
+										return true
+										pass
+	if J.exc != null:
+		var e = J.exc_take()
 		return false
 		pass
-	var url = J.call_static("URL", "createObjectURL", [J.new_obj("Blob", [[code], {"type": "text/plain"}])])
-	var a = J.call_static("document", "createElement", ["a"])
-	if a is Dictionary: a["href"] = url
-	else: J.sk(a, "href", url)
-	if a is Dictionary: a["download"] = (((("ledger-of-the-dead-day" + J.s((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))) + "-lv") + J.s(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl"))) + ".txt")
-	else: J.sk(a, "download", (((("ledger-of-the-dead-day" + J.s((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))) + "-lv") + J.s(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl"))) + ".txt"))
-	J.mcall(J.g(J.builtin("document"), "body"), "appendChild", [a])
-	J.mcall(a, "click", [])
-	J.mcall(a, "remove", [])
-	var _f1 = func():
-		return J.call_static("URL", "revokeObjectURL", [url])
-	J.fcall(J.get_global("setTimeout"), [_f1, 2000.0])
-	return true
+	J.exc_restore(_xs1)
 
 static func importText(txt = null):
 	txt = J.mc_trim(J.s((txt if (txt is Array or txt is Dictionary or (txt and txt == txt)) else "")))
 	if J.eq(J.mc_indexOf(txt, L_GamePlayer.CODE_TAG), 0.0):
 		return L_GamePlayer.importCode(txt)
 		pass
+	var _xs1 = J.exc_save()
 	return L_GamePlayer.adoptSave(J.call_static("JSON", "parse", [txt]))
+	pass
+	if J.exc != null:
+		var e = J.exc_take()
+		return false
+		pass
+	J.exc_restore(_xs1)
 
 static var _RE0 = J.re("^[a-z]", "")
 static var _RE1 = J.re("[A-Za-z]", "")

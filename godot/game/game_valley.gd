@@ -49,11 +49,11 @@ static func _top():
 	var _f9 = func():
 		return [["fight", "Fight them off (lose 20% HP, bonus XP)"], ["pay", (("Pay them (" + J.s(L_GameFaithStory.chainGold(1.0))) + " gold)")], ["pass", "Not now"]]
 	var _f10 = func(k_3 = null):
-		return (J.lt((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), L_GameFaithStory.chainGold(1.0)) if J.t((k_3 is String and k_3 == "pay")) else (k_3 is String and k_3 == "pay"))
+		return (J.lt(J.g(L_GameData.S, "gold"), L_GameFaithStory.chainGold(1.0)) if J.t((k_3 is String and k_3 == "pay")) else (k_3 is String and k_3 == "pay"))
 	var _f11 = func():
 		return [["settle", (("Settle the debt in his name (" + J.s(L_GameFaithStory.chainGold(1.5))) + " gold)")], ["pass", "Not now"]]
 	var _f12 = func(k_4 = null):
-		return (J.lt((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), L_GameFaithStory.chainGold(1.5)) if J.t((k_4 is String and k_4 == "settle")) else (k_4 is String and k_4 == "settle"))
+		return (J.lt(J.g(L_GameData.S, "gold"), L_GameFaithStory.chainGold(1.5)) if J.t((k_4 is String and k_4 == "settle")) else (k_4 is String and k_4 == "settle"))
 	var _f13 = func():
 		return [["take", "Take the roster"], ["pass", "Leave it"]]
 	var _f14 = func():
@@ -399,18 +399,16 @@ static func valleyChain(id = null, ch = null, go = null, end = null):
 	if ((id is String and id == "tanner_2") and (ch is String and ch == "pay")):
 		var g = L_GameFaithStory.chainGold(1.0)
 		var _o1 = L_GameData.S
-		var _t2 = (J.n((_o1.get("gold") if _o1 is Dictionary else J.g(_o1, "gold"))) - J.n(g))
-		if _o1 is Dictionary: _o1["gold"] = _t2
-		else: J.sk(_o1, "gold", _t2)
+		var _t2 = (J.n(J.g(_o1, "gold")) - J.n(g))
+		J.sk_acc(_o1, "gold", _t2)
 		J.fcall(go, ["tan2"])
 		return {"m": (("You pay the creditors " + J.s(g)) + " gold. They cross the debt out and fade."), "c": ""}
 		pass
 	if ((id is String and id == "tanner_3") and (ch is String and ch == "settle")):
 		var g_1 = L_GameFaithStory.chainGold(1.5)
 		var _o3 = L_GameData.S
-		var _t4 = (J.n((_o3.get("gold") if _o3 is Dictionary else J.g(_o3, "gold"))) - J.n(g_1))
-		if _o3 is Dictionary: _o3["gold"] = _t4
-		else: J.sk(_o3, "gold", _t4)
+		var _t4 = (J.n(J.g(_o3, "gold")) - J.n(g_1))
+		J.sk_acc(_o3, "gold", _t4)
 		J.fcall(end, [])
 		L_GamePlayer.tally("paidFull")
 		return {"m": (("You pay " + J.s(g_1)) + " gold into the warren's mud. The Rat King's name is clean, and the Ledger marks you Paid in Full."), "c": "ok"}

@@ -52,6 +52,7 @@ static var CHAIN_NEXT = null
 static var MAUS_MAX = null
 static var MAUS_K = null
 static var MAUS_COST = null
+static var bondsRoom = L_GameFaithStory.bondsRoom__f
 
 static func _top():
 	OSSIFIED = 0.08
@@ -194,27 +195,27 @@ static func _top():
 	var _f48 = func():
 		return [["fight", "Cut through them (lose 20% HP, bonus XP)"], ["pay", (("Pay blood money (" + J.s(chainGold(1.0))) + " gold)")], ["pass", "Not now"]]
 	var _f49 = func(k = null):
-		return (J.lt((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), chainGold(1.0)) if J.t((k is String and k == "pay")) else (k is String and k == "pay"))
+		return (J.lt(J.g(L_GameData.S, "gold"), chainGold(1.0)) if J.t((k is String and k == "pay")) else (k is String and k == "pay"))
 	var _f50 = func():
 		return [["loot", "Loot it (gold and gear)"], ["offer", (("Leave an offering (" + J.s(chainGold(0.5))) + " gold)")], ["pass", "Leave it be"]]
 	var _f51 = func(k_1 = null):
-		return (J.lt((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), chainGold(0.5)) if J.t((k_1 is String and k_1 == "offer")) else (k_1 is String and k_1 == "offer"))
+		return (J.lt(J.g(L_GameData.S, "gold"), chainGold(0.5)) if J.t((k_1 is String and k_1 == "offer")) else (k_1 is String and k_1 == "offer"))
 	var _f52 = func():
 		return [["endure", "Endure it (lose 25% HP)"], ["return", (("Give the silver back (" + J.s(chainGold(1.5))) + " gold)")], ["pass", "Not now"]]
 	var _f53 = func(k_2 = null):
-		return (J.lt((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), chainGold(1.5)) if J.t((k_2 is String and k_2 == "return")) else (k_2 is String and k_2 == "return"))
+		return (J.lt(J.g(L_GameData.S, "gold"), chainGold(1.5)) if J.t((k_2 is String and k_2 == "return")) else (k_2 is String and k_2 == "return"))
 	var _f54 = func():
 		return [["take", "Take the gift (a Soul, full mana and gear)"], ["pass", "Not now"]]
 	var _f55 = func():
 		return [["pay", (("Pay him well (" + J.s(chainGold(0.8))) + " gold)")], ["bread", "Share your bread (free)"], ["pass", "Send him off"]]
 	var _f56 = func(k_3 = null):
-		return (J.lt((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), chainGold(0.8)) if J.t((k_3 is String and k_3 == "pay")) else (k_3 is String and k_3 == "pay"))
+		return (J.lt(J.g(L_GameData.S, "gold"), chainGold(0.8)) if J.t((k_3 is String and k_3 == "pay")) else (k_3 is String and k_3 == "pay"))
 	var _f57 = func():
 		return [["take", "Take the cache (gold and gear)"], ["pass", "Not now"]]
 	var _f58 = func():
 		return [["fight", "Fight your way out (lose 25% HP, bonus XP)"], ["pay", (("Buy him off (" + J.s(chainGold(1.2))) + " gold)")], ["pass", "Not now"]]
 	var _f59 = func(k_4 = null):
-		return (J.lt((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), chainGold(1.2)) if J.t((k_4 is String and k_4 == "pay")) else (k_4 is String and k_4 == "pay"))
+		return (J.lt(J.g(L_GameData.S, "gold"), chainGold(1.2)) if J.t((k_4 is String and k_4 == "pay")) else (k_4 is String and k_4 == "pay"))
 	CHAIN_EV = {"priest": {"chain": "priest", "start": 1.0, "name": "A wounded priest", "text": "A priest of the living lies in the rubble, bleeding from a bite. He sees what you are and does not beg.", "opts": J.getter(_f46)}, "priest_back": {"chain": "priest", "name": "The priest returns", "text": "The priest you spared waits by the next door, his arm in a sling. \"I pay my debts, even to your kind.\"", "opts": J.getter(_f47)}, "priest_kin": {"chain": "priest", "name": "The grey brothers", "text": "Three priests in grey bar the way. They know whose blood is on your hands.", "opts": J.getter(_f48), "off": _f49}, "reliquary": {"chain": "reliquary", "start": 1.0, "name": "A sealed reliquary", "text": "A saint's bones lie in a silver box under old prayers. The silver alone is worth a fortune.", "opts": J.getter(_f50), "off": _f51}, "relic_curse": {"chain": "reliquary", "name": "The saint's curse", "text": "The air sours. Every shadow wears a saint's face, and the silver you took burns cold in your purse.", "opts": J.getter(_f52), "off": _f53}, "relic_gift": {"chain": "reliquary", "name": "The saint's gift", "text": "A pale light waits in the corridor and takes the shape of an old man. He presses something into your hand.", "opts": J.getter(_f54)}, "deserter": {"chain": "deserter", "start": 1.0, "name": "A deserter", "text": "A soldier of the living hides among the dead, his badge torn off. He swears he can guide you, for a price.", "opts": J.getter(_f55), "off": _f56}, "deserter_true": {"chain": "deserter", "name": "The deserter keeps his word", "text": "The deserter waves you into a side tunnel, to a cache the living hid from their own.", "opts": J.getter(_f57)}, "deserter_false": {"chain": "deserter", "name": "The deserter's price", "text": "The deserter steps out of the dark with living soldiers at his back. \"Nothing personal, necromancer.\"", "opts": J.getter(_f58), "off": _f59}}
 	J.call_static("Object", "assign", [L_GameGateRules.EVENTS, CHAIN_EV])
 	CHAIN_IDS = ["priest", "reliquary", "deserter"]
@@ -440,12 +441,19 @@ static func loreCheck():
 		if (not J.t((st.get("when") if st is Dictionary else J.g(st, "when"))) or J.t(J.gi((L_GameData.S.get("story") if L_GameData.S is Dictionary else J.g(L_GameData.S, "story")), (st.get("id") if st is Dictionary else J.g(st, "id"))))):
 			return false
 			pass
+		var _xs2 = J.exc_save()
 		return (not not J.t(J.mcall(st, "when", [])))
+		pass
+		if J.exc != null:
+			var e = J.exc_take()
+			return false
+			pass
+		J.exc_restore(_xs2)
 	var due = J.mc_filter(STORY, _f1)
 	if ((float(due.size()) if due is Array else J.length_(due)) > 2.0):
-		var _f2 = func(st_1 = null):
+		var _f3 = func(st_1 = null):
 			J.si((L_GameData.S.get("story") if L_GameData.S is Dictionary else J.g(L_GameData.S, "story")), (st_1.get("id") if st_1 is Dictionary else J.g(st_1, "id")), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))
-		J.mc_forEach(due, _f2)
+		J.mc_forEach(due, _f3)
 		L_GamePlayer.notify((("The Ledger remembers " + J.s((float(due.size()) if due is Array else J.length_(due)))) + " passages of your story. Read them on the Story page (the Ledger)."), "story")
 		return null
 		pass
@@ -553,7 +561,7 @@ static func bondsClean():
 			pass
 		pass
 
-static func bondsRoom():
+static func bondsRoom__f():
 	var _t1 = ((L_GameData.S.get("bondT") if L_GameData.S is Dictionary else J.g(L_GameData.S, "bondT")) if (J.t((L_GameData.S.get("bondT") if L_GameData.S is Dictionary else J.g(L_GameData.S, "bondT"))) and J.eq(J.typeof_((L_GameData.S.get("bondT") if L_GameData.S is Dictionary else J.g(L_GameData.S, "bondT"))), "object")) else {})
 	if L_GameData.S is Dictionary: L_GameData.S["bondT"] = _t1
 	else: J.sk(L_GameData.S, "bondT", _t1)
@@ -793,9 +801,8 @@ static func chainGear():
 
 static func chainCoin(g = null):
 	var _o1 = L_GameData.S
-	var _t2 = J.add((_o1.get("gold") if _o1 is Dictionary else J.g(_o1, "gold")), g)
-	if _o1 is Dictionary: _o1["gold"] = _t2
-	else: J.sk(_o1, "gold", _t2)
+	var _t2 = J.add(J.g(_o1, "gold"), g)
+	J.sk_acc(_o1, "gold", _t2)
 	J.sk((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "goldTot", J.add((J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "goldTot") if J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "goldTot")) else 0.0), g))
 	J.fcall(L_Scenes.sfx, ["coin"])
 
@@ -897,9 +904,8 @@ static func chainResolve(ev = null, ch = null):
 	if ((id is String and id == "priest_kin") and (ch is String and ch == "pay")):
 		var g_1 = chainGold(1.0)
 		var _o5 = L_GameData.S
-		var _t6 = (J.n((_o5.get("gold") if _o5 is Dictionary else J.g(_o5, "gold"))) - J.n(g_1))
-		if _o5 is Dictionary: _o5["gold"] = _t6
-		else: J.sk(_o5, "gold", _t6)
+		var _t6 = (J.n(J.g(_o5, "gold")) - J.n(g_1))
+		J.sk_acc(_o5, "gold", _t6)
 		J.fcall(end, [])
 		return {"m": (("You pay " + J.s(g_1)) + " gold in blood money. The brothers let you pass."), "c": ""}
 		pass
@@ -913,9 +919,8 @@ static func chainResolve(ev = null, ch = null):
 	if ((id is String and id == "reliquary") and (ch is String and ch == "offer")):
 		var g_3 = chainGold(0.5)
 		var _o7 = L_GameData.S
-		var _t8 = (J.n((_o7.get("gold") if _o7 is Dictionary else J.g(_o7, "gold"))) - J.n(g_3))
-		if _o7 is Dictionary: _o7["gold"] = _t8
-		else: J.sk(_o7, "gold", _t8)
+		var _t8 = (J.n(J.g(_o7, "gold")) - J.n(g_3))
+		J.sk_acc(_o7, "gold", _t8)
 		J.fcall(go, ["offered"])
 		return {"m": (("You leave " + J.s(g_3)) + " gold at the saint's feet and close the lid."), "c": ""}
 		pass
@@ -927,9 +932,8 @@ static func chainResolve(ev = null, ch = null):
 	if ((id is String and id == "relic_curse") and (ch is String and ch == "return")):
 		var g_4 = chainGold(1.5)
 		var _o9 = L_GameData.S
-		var _t10 = (J.n((_o9.get("gold") if _o9 is Dictionary else J.g(_o9, "gold"))) - J.n(g_4))
-		if _o9 is Dictionary: _o9["gold"] = _t10
-		else: J.sk(_o9, "gold", _t10)
+		var _t10 = (J.n(J.g(_o9, "gold")) - J.n(g_4))
+		J.sk_acc(_o9, "gold", _t10)
 		J.fcall(end, [])
 		return {"m": (("You leave " + J.s(g_4)) + " gold in the dust. The faces fade from the shadows."), "c": ""}
 		pass
@@ -944,9 +948,8 @@ static func chainResolve(ev = null, ch = null):
 	if ((id is String and id == "deserter") and (ch is String and ch == "pay")):
 		var g_5 = chainGold(0.8)
 		var _o11 = L_GameData.S
-		var _t12 = (J.n((_o11.get("gold") if _o11 is Dictionary else J.g(_o11, "gold"))) - J.n(g_5))
-		if _o11 is Dictionary: _o11["gold"] = _t12
-		else: J.sk(_o11, "gold", _t12)
+		var _t12 = (J.n(J.g(_o11, "gold")) - J.n(g_5))
+		J.sk_acc(_o11, "gold", _t12)
 		J.fcall(go, ["paid"])
 		return {"m": (("You pay the deserter " + J.s(g_5)) + " gold. He swears he will find you again."), "c": ""}
 		pass
@@ -970,9 +973,8 @@ static func chainResolve(ev = null, ch = null):
 	if ((id is String and id == "deserter_false") and (ch is String and ch == "pay")):
 		var g_7 = chainGold(1.2)
 		var _o13 = L_GameData.S
-		var _t14 = (J.n((_o13.get("gold") if _o13 is Dictionary else J.g(_o13, "gold"))) - J.n(g_7))
-		if _o13 is Dictionary: _o13["gold"] = _t14
-		else: J.sk(_o13, "gold", _t14)
+		var _t14 = (J.n(J.g(_o13, "gold")) - J.n(g_7))
+		J.sk_acc(_o13, "gold", _t14)
 		J.fcall(end, [])
 		return {"m": (("You buy the deserter off for " + J.s(g_7)) + " gold. You will not see him again."), "c": ""}
 		pass
@@ -1013,7 +1015,7 @@ static func mausCost():
 static func canMaus(e = null):
 	var _t1 = (J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town") if J.t(((not J.t((e.get("maus") if e is Dictionary else J.g(e, "maus")))) if J.t((not not (e is Array or e is Dictionary or (e and e == e)))) else (not not (e is Array or e is Dictionary or (e and e == e))))) else ((not J.t((e.get("maus") if e is Dictionary else J.g(e, "maus")))) if J.t((not not (e is Array or e is Dictionary or (e and e == e)))) else (not not (e is Array or e is Dictionary or (e and e == e)))))
 	var _t2 = (J.lt(mausN(), MAUS_MAX) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)
-	return (J.ge((L_GameData.S.get("gold") if L_GameData.S is Dictionary else J.g(L_GameData.S, "gold")), mausCost()) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
+	return (J.ge(J.g(L_GameData.S, "gold"), mausCost()) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
 
 static func raiseMaus(i = null):
 	var e = J.gi(((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial")) if J.t((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial"))) else []), i)
@@ -1021,9 +1023,8 @@ static func raiseMaus(i = null):
 		return false
 		pass
 	var _o1 = L_GameData.S
-	var _t2 = (J.n((_o1.get("gold") if _o1 is Dictionary else J.g(_o1, "gold"))) - J.n(mausCost()))
-	if _o1 is Dictionary: _o1["gold"] = _t2
-	else: J.sk(_o1, "gold", _t2)
+	var _t2 = (J.n(J.g(_o1, "gold")) - J.n(mausCost()))
+	J.sk_acc(_o1, "gold", _t2)
 	if e is Dictionary: e["maus"] = 1.0
 	else: J.sk(e, "maus", 1.0)
 	L_GamePlayer.tally("maus")

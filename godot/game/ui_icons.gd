@@ -356,13 +356,24 @@ static func _top():
 	SG_WORD = {"pierce": "Armor pierce", "dr": "Damage taken", "heal": "Healing received", "skill": "Skill damage", "matk": "Minion attack", "mhp": "Minion HP"}
 	SG_HINT = J.data("ui_icons", "SG_HINT")
 	var _f15 = func():
+		var _xs16 = J.exc_save()
 		if ((J.eq(J.typeof_global("document"), "undefined") or not J.t(J.g(J.builtin("document"), "body"))) or not J.t(J.g(J.g(J.builtin("document"), "body"), "insertAdjacentHTML"))):
 			return false
 			pass
-		var _f16 = func(k_1 = null):
-			return (((("<symbol id=\"sgp-" + J.s(k_1)) + "\" viewBox=\"0 0 10 10\">") + J.s(J.gi(SG_PATH, k_1))) + "</symbol>")
-		J.mcall(J.g(J.builtin("document"), "body"), "insertAdjacentHTML", ["afterbegin", (("<svg class=\"sgsym\" width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\">" + J.mc_join(J.mc_map(J.call_static("Object", "keys", [SG_PATH]), _f16), "")) + "</svg>")])
-		return true
+		pass
+		if J.exc == null:
+			var _f17 = func(k_1 = null):
+				return (((("<symbol id=\"sgp-" + J.s(k_1)) + "\" viewBox=\"0 0 10 10\">") + J.s(J.gi(SG_PATH, k_1))) + "</symbol>")
+			J.mcall(J.g(J.builtin("document"), "body"), "insertAdjacentHTML", ["afterbegin", (("<svg class=\"sgsym\" width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\">" + J.mc_join(J.mc_map(J.call_static("Object", "keys", [SG_PATH]), _f17), "")) + "</svg>")])
+			pass
+			if J.exc == null:
+				return true
+				pass
+		if J.exc != null:
+			var e = J.exc_take()
+			return false
+			pass
+		J.exc_restore(_xs16)
 	SG_SPRITE = J.fcall(_f15, [])
 
 static func E(x = null, y = null, r = null, c = null):
@@ -496,12 +507,12 @@ static func matOf(key = null):
 	return (_t3 if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else (MAT.get("_") if MAT is Dictionary else J.g(MAT, "_")))
 
 static func heroArt(o = null):
-	var st = ((o.get("staff") if o is Dictionary else J.g(o, "staff")) if ((o.get("staff") if o is Dictionary else J.g(o, "staff")) != null) else (L_GameCollection.cosOf("staff") if J.eq(J.typeof_(L_GameCollection.cosOf), "function") else null))
+	var st = ((o.get("staff") if o is Dictionary else J.g(o, "staff")) if J.has_key(o, "staff") else (L_GameCollection.cosOf("staff") if J.eq(J.typeof_(J.fv(L_GameCollection.cosOf)), "function") else null))
 	var b = (IC.get("Necromancer") if IC is Dictionary else J.g(IC, "Necromancer"))
-	return J.add((J.mc_replace(b, STAFF_SKULL, J.gi(STAFF_HEAD, st)) if ((st is Array or st is Dictionary or (st and st == st)) and J.t(J.gi(STAFF_HEAD, st))) else b), (L_GameCuts.cutScarArt() if (J.eq(J.typeof_(L_GameCuts.cutScarArt), "function") and not J.t((o.get("plain") if o is Dictionary else J.g(o, "plain")))) else ""))
+	return J.add((J.mc_replace(b, STAFF_SKULL, J.gi(STAFF_HEAD, st)) if ((st is Array or st is Dictionary or (st and st == st)) and J.t(J.gi(STAFF_HEAD, st))) else b), (L_GameCuts.cutScarArt() if (J.eq(J.typeof_(J.fv(L_GameCuts.cutScarArt)), "function") and not J.t((o.get("plain") if o is Dictionary else J.g(o, "plain")))) else ""))
 
 static func heroRobe(o = null):
-	var rb = ((o.get("robe") if o is Dictionary else J.g(o, "robe")) if ((o.get("robe") if o is Dictionary else J.g(o, "robe")) != null) else (L_GameCollection.cosOf("robe") if J.eq(J.typeof_(L_GameCollection.cosOf), "function") else null))
+	var rb = ((o.get("robe") if o is Dictionary else J.g(o, "robe")) if J.has_key(o, "robe") else (L_GameCollection.cosOf("robe") if J.eq(J.typeof_(J.fv(L_GameCollection.cosOf)), "function") else null))
 	return (J.g(J.gi((L_GameCollection.COS.get("robe") if L_GameCollection.COS is Dictionary else J.g(L_GameCollection.COS, "robe")), rb), "c") if ((rb is Array or rb is Dictionary or (rb and rb == rb)) and J.t(J.gi((L_GameCollection.COS.get("robe") if L_GameCollection.COS is Dictionary else J.g(L_GameCollection.COS, "robe")), rb))) else null)
 
 static func ico(key = null, rankI = null, o = null):
