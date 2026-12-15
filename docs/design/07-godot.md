@@ -198,3 +198,9 @@ script, the rules went from 6.6 s to 2.7 s and state plus pages from 9.8 s to 7.
 95 ms); the bot run takes about a third less time. Next for speed: first-visit styles (`styleOf`), the page reader's
 own walk, minion cards and the codex.
 
+Part B wrote `styleOf` (an element's style: the CSS rules that match it, in specificity order, then its style
+attribute, read into what `page.gd` draws) by hand as `page_reader.gd`'s `style_of`; the translation stays as
+`styleOf__js`. `viewcheck.gd` rebuilds every page from an empty memo with both and compares each style: 25,767
+identical. A first visit to a town tab now takes about 160 to 250 ms (it was 220 to 470), and state plus pages on the
+script went from 7.3 s to 5.7 s.
+

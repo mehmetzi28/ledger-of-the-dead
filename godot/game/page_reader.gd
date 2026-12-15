@@ -740,3 +740,251 @@ static func blocks(html = null) -> Array:
 				ctl["text"] = ""
 	_bflush(B)
 	return B.out
+
+# ------------------------------------------------------------------ an element's style (inside.js's styleOf, R54)
+# The CSS rules that match the element, in specificity order, then its own style attribute, read into the few things
+# page.gd draws. Kept in styleOf's memo under the same signature. The translation stays as styleOf__js;
+# dev/viewcheck.gd compares the two on every element of its pages.
+static var _var_rx: RegEx = null
+static func _res(v, vars: Dictionary, cvars) -> Variant:   # var(--x, fallback), up to 8 levels deep
+	if _var_rx == null: _var_rx = _re("var\\(\\s*(--[\\w-]+)\\s*(?:,([^()]*(?:\\([^()]*\\))?[^()]*))?\\)")
+	var n := 0
+	while n < 8 and _t(v) and J.s(v).contains("var("):
+		var t: String = v
+		var out := ""
+		var i := 0
+		for m in _var_rx.search_all(t):
+			var k := m.get_string(1)
+			var r = vars.get(k)
+			if r == null: r = J.gi(cvars, k)
+			if r == null: r = J.mc_trim(m.get_string(2) if m.get_start(2) >= 0 else "")
+			out += t.substr(i, m.get_start() - i) + J.s(r)
+			i = m.get_end()
+		v = out + t.substr(i)
+		n += 1
+	return v
+
+static func _px(v, fz) -> float:
+	var m = J.mc_match(v if _t(v) else "", L_Inside._RE53)
+	if not _t(m): return 0.0
+	return J.n(m[1]) * J.n(fz) if J.eq(m[2], "em") else J.n(m[1])
+
+static func _cc0(v, s: Dictionary) -> Variant:
+	if not _t(v): return v
+	return J.mc_replace(v, J.re("currentcolor", "gi"), s.get("color") if _t(s.get("color")) else "#e8dec6ff")
+
+static func _by_spec(a, b) -> float:
+	var x := J.n(a.get("spec")) - J.n(b.get("spec"))
+	return x if _t(x) else J.n(a.get("order")) - J.n(b.get("order"))
+
+static func style_of(el, P) -> Variant:
+	var at = el.get("at")
+	var ks := PackedStringArray()
+	for k in J.keys(at):
+		if k != "class" and k != "data-k" and k != "title" and k != "data-h" and k != "aria-label": ks.append(k + "=" + J.s(at[k]))
+	var sig: String = J.s(_gv(P, "key")) + ">" + J.s(el.get("tag")) + "." + ".".join(PackedStringArray(el.get("cls"))) + "[" + ",".join(ks) + "]"
+	var memo = L_Inside.STY_MEMO
+	if sty_cmp:   # dev/viewcheck.gd: the translation first (it stores its answer), then this one, compared
+		var a = J.json_stringify(L_Inside.styleOf__js(el, P))
+		var b = _style_of(el, P, sig, memo)
+		if a != J.json_stringify(b): sty_bad.append([sig, a, J.json_stringify(b)])
+		sty_n += 1
+		return b
+	var hit = memo.d.get(sig)
+	if hit != null: return hit[1]
+	return _style_of(el, P, sig, memo)
+
+static var sty_cmp := false
+static var sty_bad := []
+static var sty_n := 0
+static func _style_of(el, P, sig: String, memo) -> Variant:
+	var at = el.get("at")
+	var CSSX = L_Inside.CSSX
+	# the rules that match, by class, tag and *
+	var hits := []
+	var seen := {}
+	var ak = L_Inside.ancKeys(el)
+	var idx = _gv(CSSX, "idx")
+	var looks: Array = []
+	for c in el.get("cls"): looks.append("." + J.s(c))
+	looks.append(el.get("tag"))
+	looks.append("*")
+	for k in looks:
+		var L = J.mc_get(idx, k)
+		if not _t(L): continue
+		for r in J.iter(L):
+			var ok := true
+			for x in J.iter(r.get("need")):
+				if not _t(ak.get(x)):
+					ok = false
+					break
+			if ok and _t(L_Inside.smatch(r.get("parts"), 0.0, el)) and not seen.has(r):
+				seen[r] = true
+				hits.append(r)
+	var H = J.mc_sort(hits, _by_spec)
+	var d := {}
+	for r in H:
+		for e in J.iter(r.get("decl")):
+			var p = e[0]
+			var imp = e[2] if e.size() > 2 else null
+			if _t(imp) or not _t(d.get("!" + J.s(p))):
+				d[p] = e[1]
+				if _t(imp): d["!" + J.s(p)] = 1.0
+	var sa = _gv(at, "style")
+	if _t(sa):
+		for x in L_Inside.splitDecl(sa):
+			var i: int = J.s(x).find(":")
+			if i > 0:
+				var p: String = J.mc_trim(J.s(x).substr(0, i)).to_lower()
+				if not _t(d.get("!" + p)): d[p] = J.mc_trim(J.s(x).substr(i + 1))
+	var pv = _gv(P, "vars")
+	var vars: Dictionary = pv.duplicate() if pv is Dictionary else {}
+	for p in J.keys(d):
+		if p.begins_with("--"): vars[p] = d[p]
+	var cvars = _gv(CSSX, "vars")
+	var g := func(p: String) -> Variant:
+		var v = d.get(p)
+		return _res(v, vars, cvars) if v != null else null
+	var s := {"key": sig, "vars": vars}
+	for k in L_Inside.INHERIT: s[k] = _gv(P, k)
+	var font = g.call("font")
+	var fz = g.call("font-size")
+	var fw = g.call("font-weight")
+	var ff = g.call("font-family")
+	var fs = g.call("font-style")
+	if _t(font):
+		var m = J.mc_match(font, L_Inside._RE37)
+		if _t(m):
+			if not _t(fz): fz = J.add(m[1], m[2])
+			if not _t(ff): ff = m[3]
+		var w = J.mc_match(font, L_Inside._RE38)
+		if _t(w) and not _t(fw): fw = w[1]
+		if J.mc_test(L_Inside._RE39, font) and not _t(fs): fs = "italic"
+	if _t(fz):
+		var m1 = J.mc_match(fz, L_Inside._RE40)
+		var pfz := J.n(_gv(P, "fz"))
+		if _t(m1):
+			var u = m1[2]
+			if J.eq(u, "px"): s["fz"] = J.n(m1[1])
+			elif J.eq(u, "rem"): s["fz"] = 15.0 * J.n(m1[1])
+			elif J.eq(u, "em"): s["fz"] = pfz * J.n(m1[1])
+			else: s["fz"] = J.div(pfz * J.n(m1[1]), 100.0)
+		elif J.mc_test(L_Inside._RE41, fz): s["fz"] = pfz * 0.85
+		elif J.mc_test(L_Inside._RE42, fz): s["fz"] = pfz * 1.2
+	if _t(fw):
+		if _same(fw, "bold"): s["fw"] = 700.0
+		elif _same(fw, "normal"): s["fw"] = 400.0
+		else: s["fw"] = J.n(fw) if _t(J.n(fw)) else s.get("fw")
+	if _t(fs): s["fi"] = _same(fs, "italic")
+	if _t(ff): s["fd"] = "d" if J.mc_test(L_Inside._RE43, ff) else ("h" if J.mc_test(L_Inside._RE44, ff) else "")
+	var tag = el.get("tag")
+	if J.mc_test(L_Inside._RE45, tag) and not _t(fw): s["fw"] = J.m_max_v([s.get("fw"), 600.0])
+	if J.eq(tag, "b") or J.eq(tag, "strong"): s["fw"] = J.m_max_v([s.get("fw"), 700.0])
+	if J.eq(tag, "em") or (J.eq(tag, "i") and not _t(fs)): s["fi"] = true
+	var tt = g.call("text-transform")
+	var fv = g.call("font-variant")
+	if _t(tt): s["caps"] = "u" if _same(tt, "uppercase") else ("" if _same(tt, "none") else s.get("caps"))
+	if _t(fv) and J.mc_test(L_Inside._RE46, fv): s["caps"] = "s"
+	var c1 = g.call("color")
+	if _t(c1):
+		var x2 = _gv(P, "color") if J.mc_test(L_Inside._RE47, J.mc_trim(c1)) else L_Inside.colr(J.mc_replace(c1, J.re("currentcolor", "gi"), _gv(P, "color")))
+		if _t(x2): s["color"] = x2
+	var op = g.call("opacity")
+	if op != null and not is_nan(J.n(op)) and J.n(op) < 1.0: s["op"] = J.n(op)
+	var ta = g.call("text-align")
+	if _t(ta): s["ta"] = "c" if _same(ta, "center") else ("r" if (_same(ta, "right") or _same(ta, "end")) else "")
+	var dsp = g.call("display")
+	s["d"] = dsp if _t(dsp) else ""
+	if J.eq(g.call("visibility"), "hidden"): s["d"] = "none"
+	var bgc = g.call("background-color")
+	var bg = _cc0(bgc if _t(bgc) else g.call("background"), s)
+	if _t(bg) and not J.mc_test(L_Inside._RE48, bg): s["bg"] = L_Inside.bgColr(bg)
+	var bw := [0.0, 0.0, 0.0, 0.0]
+	var bc = null
+	var bd = _cc0(g.call("border"), s)
+	if _t(bd) and not J.mc_test(L_Inside._RE49, bd):
+		var mm = J.mc_match(bd, L_Inside._RE50)
+		var w1s = J.gi(mm if _t(mm) else [], 1.0)
+		var w1 := J.n(w1s if _t(w1s) else 1.0)
+		var cc = L_Inside.colr(bd)
+		if not _t(cc): cc = s.get("color") if J.mc_test(L_Inside._RE51, bd) else null
+		if _t(cc):
+			bc = cc
+			var rw = J.m_round(w1)
+			bw.fill(rw if _t(rw) else 1.0)
+	var BS := ["top", "right", "bottom", "left"]
+	for i in 4:
+		var v3 = _cc0(g.call("border-" + BS[i]), s)
+		if v3 == null: continue
+		if J.mc_test(L_Inside._RE49, v3):
+			bw[i] = 0.0
+			continue
+		var mm = J.mc_match(v3, L_Inside._RE50)
+		var w2s = J.gi(mm if _t(mm) else [], 1.0)
+		var w2 := J.n(w2s if _t(w2s) else 1.0)
+		var cc1 = L_Inside.colr(v3)
+		if _t(cc1):
+			var rw = J.m_round(w2)
+			bw[i] = rw if _t(rw) else 1.0
+			if not _t(bc) or i == 3:
+				if not _t(bc): bc = cc1
+			if not _t(s.get("bdc")): s["bdc"] = {}
+			J.si(s["bdc"], float(i), cc1)
+	var bcc = _cc0(g.call("border-color"), s)
+	if _t(bcc) and _t(L_Inside.colr(bcc)): bc = L_Inside.colr(bcc)
+	if _t(bc) and bw.any(func(x): return _t(x)):
+		s["bd"] = bc
+		s["bw"] = bw
+	var rad = g.call("border-radius")
+	if _t(rad):
+		var m2 = J.mc_match(rad, L_Inside._RE50)
+		if _t(m2): s["rad"] = J.n(m2[1])
+		elif J.mc_test(L_Inside._RE52, rad): s["rad"] = 99.0
+	var pad = g.call("padding")
+	if _t(pad):
+		var L1 := []
+		for x in J.mc_split(pad, L_Inside._RE2):
+			var m3 = J.mc_match(x, L_Inside._RE53)
+			L1.append((J.n(m3[1]) * J.n(s.get("fz")) if J.eq(m3[2], "em") else J.n(m3[1])) if _t(m3) else 0.0)
+		var a0 = L1[0] if L1.size() > 0 else null
+		var a1 = L1[1] if L1.size() > 1 else null
+		var a2 = L1[2] if L1.size() > 2 else null
+		var a3 = L1[3] if L1.size() > 3 else null
+		var p0 = a0 if _t(a0) else 0.0
+		var p1 = a1 if a1 != null else p0
+		var p2 = a2 if a2 != null else p0
+		var p3 = a3 if a3 != null else (a1 if a1 != null else p0)
+		s["pad"] = [J.m_round(p0), J.m_round(p1), J.m_round(p2), J.m_round(p3)]
+	var sfz = s.get("fz")
+	var wv := _px(g.call("width"), sfz)
+	s["w"] = wv if _t(wv) else _px(g.call("min-width"), sfz)
+	s["h"] = _px(g.call("height"), sfz)
+	s["mw"] = _px(g.call("max-width"), sfz)
+	var gp = g.call("gap")
+	var gap = gp if _t(gp) else g.call("column-gap")
+	if _t(gap):
+		var parts = J.mc_split(gap, L_Inside._RE2)
+		var gl := _px(parts.back() if parts.size() > 0 else null, sfz)
+		s["gap"] = gl if _t(gl) else _px(J.gi(J.mc_split(gap, L_Inside._RE2), 0.0), sfz)
+	if J.mc_test(L_Inside._RE54, s["d"]):
+		var fd = g.call("flex-direction")
+		s["dir"] = "v" if J.mc_test(L_Inside._RE55, fd if _t(fd) else "") else "h"
+		var fwr = g.call("flex-wrap")
+		s["wrap"] = J.mc_test(L_Inside._RE56, fwr if _t(fwr) else "")
+		var jc = g.call("justify-content")
+		s["jc"] = jc if _t(jc) else ""
+	if J.mc_test(L_Inside._RE57, s["d"]):
+		var cols = g.call("grid-template-columns")
+		s["cols"] = cols if _t(cols) else ""
+	var fl0 = g.call("flex")
+	var fl = fl0 if _t(fl0) else g.call("flex-grow")
+	if _t(fl) and J.mc_test(L_Inside._RE58, fl): s["grow"] = 1.0
+	var ml = g.call("margin-left")
+	if J.mc_test(L_Inside._RE59, ml if _t(ml) else ""): s["ml"] = 1.0
+	var gc = g.call("grid-column")
+	if _t(gc) and J.mc_test(L_Inside._RE60, gc): s["span"] = 1.0
+	var td = g.call("text-decoration")
+	if J.mc_test(L_Inside._RE61, td if _t(td) else ""): s["ul"] = 1.0
+	J.mc_set(memo, sig, s)
+	if J.gt(J.g(memo, "size"), 6000.0): J.mc_clear(memo)
+	return s

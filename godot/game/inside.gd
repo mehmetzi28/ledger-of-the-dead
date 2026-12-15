@@ -909,6 +909,9 @@ static func colr(v_in = null):
 	return null
 
 static func styleOf(el = null, P_ = null):
+	return L_PageReader.style_of(el, P_)
+
+static func styleOf__js(el = null, P_ = null):
 	var _f1 = func(k = null):
 		var _t2 = ((not (k is String and k == "data-k")) if J.t((not (k is String and k == "class"))) else (not (k is String and k == "class")))
 		var _t3 = ((not (k is String and k == "data-h")) if J.t(((not (k is String and k == "title")) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)) else ((not (k is String and k == "title")) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2))
