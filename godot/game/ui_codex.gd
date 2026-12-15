@@ -624,6 +624,9 @@ static func cxSearchHTML():
 	return (((("<p class=\"q-note\">" + ((((((J.s(n) + " match") + ("es" if J.gt(n, 1.0) else "")) + " for \"") + J.mc_replace(q, J.re("[&<>]", "g"), "")) + "\". <button class=\"linkbtn\" data-a=\"cxclear\">Clear</button>") if (n is Array or n is Dictionary or (n and n == n)) else (("Nothing in the Codex mentions \"" + J.mc_replace(q, J.re("[&<>]", "g"), "")) + "\". <button class=\"linkbtn\" data-a=\"cxclear\">Clear</button>"))) + "</p><div class=\"cx-hits\">") + J.s(h)) + "</div>")
 
 static func cxHash(k = null):
+	return L_Native.cxHash(k)
+
+static func cxHash__js(k = null):
 	var s = J.mc_replace(codexSection(k), J.re("\\d+", "g"), "")
 	var h = 5381.0
 	var i = 0.0

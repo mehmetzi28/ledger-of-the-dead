@@ -95,6 +95,24 @@ code reads each back with `J.data(file, name)`. 353 tables in 54 files, about 1 
 until the clean-up (R54). Until the cut-over (R53) the JSON is still generated from `src/` and CI fails if it is stale;
 from R53 on, `godot/data` is the source and is edited by hand.
 
+**Pages read natively (R51).** Reading a page's HTML into the layout tree was the biggest single cost of a press
+(60 to 250 ms for a town page through the translated reader). `godot/game/page_reader.gd` is that reader (inside.js's
+`view0` and `markIcons`, and a memo over `plain`) written by hand in GDScript; `godot/game/native.gd` holds other hot
+functions found by profiling (the codex's page hash, which alone cost 1.5 s on the codex tab, and the title count).
+The translator routes each listed function (`NATIVE` in js2gd.js) to its hand-written version and keeps the translation
+beside it as `name__js`. They must give exactly what the JavaScript gives: `godot/port/viewcheck.gd` compares 160 page
+trees (both saves, every tab, English and Turkish) between the two readers, and compare.js and the fuzz diff check
+the whole. The JSON runtime got faster too (a save reads in 20 ms instead of 39: only the numbers that are not whole
+are read again; strings with nothing to escape are written as they are).
+
+Result: page reading about 3 times faster (the army page 260 to 85 ms), the codex and ledger tabs 0.9 to 1.0 s down
+to about 0.2 s. A press on the GDScript rules still takes 150 to 350 ms in town and about 220 ms in a fight (rules
+about 85 ms, state about 135 ms), against about 70 ms on the packed QuickJS rules: the 64-answer check script takes
+about 28 s on GDScript and under 5 s on QuickJS. The cost is now spread over the whole translated game (every
+property read and call goes through the `J` runtime), so no single native function closes the gap. The packed rules
+stay the default; the speed comes with R54, which rewrites the systems into plain GDScript, starting with the ones a
+press always runs (state, save, the fight's blocks, styles on a cold page).
+
 **Before R48, speed was the open problem.** The generated code plays exactly right but about 30 times slower than Node: 0.2 to 0.6 s
 of rules and 0.2 to 0.9 s of page layout per press (the pages are still HTML laid out by the CSS reader). R48 makes it
 fast before R49 moves it inside the engine; until then the client keeps the JavaScript rules program.

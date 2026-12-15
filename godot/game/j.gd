@@ -1732,7 +1732,10 @@ static func json_stringify(v = null, _replacer = null, indent = null) -> Variant
 	_js(v, ind, "", out)
 	return "".join(out)
 
+static var _esc_rx: RegEx = null
 static func _quote(x: String) -> String:
+	if _esc_rx == null: _esc_rx = RegEx.create_from_string("[\"\\\\\\x00-\\x1f]")
+	if _esc_rx.search(x) == null: return "\"" + x + "\""   # nothing to escape: most strings
 	var r := "\""
 	for ch in x:
 		var c := ch.unicode_at(0)
@@ -1776,7 +1779,7 @@ static func _js(v, ind: String, cur: String, out: PackedStringArray) -> void:
 		var first := true
 		out.append("{")
 		for k in keys(v):
-			var x = gi(v, k)
+			var x = v[k]
 			if typeof(x) == TYPE_CALLABLE: continue
 			if typeof(x) == TYPE_OBJECT and x is JGetter: x = x.f.call()
 			if not first: out.append(",")
@@ -1822,31 +1825,34 @@ static func json_parse(x = null, _reviver = null) -> Variant:
 	if j.parse(text) != OK:
 		warn("JSON.parse failed")
 		return null
-	# the decimals, read again exactly (see dec()), in the order they appear: the order the parsed values are walked in
-	if _num_rx == null: _num_rx = RegEx.create_from_string("\"(?:[^\"\\\\]|\\\\.)*\"|-?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?")
+	# Godot reads some decimals an ulp off: the numbers that are not whole are read again exactly (see dec()), in the
+	# order they appear, which is the order the parsed values are walked in. Whole numbers are exact already.
+	if _num_rx == null: _num_rx = RegEx.create_from_string("\"(?:[^\"\\\\]|\\\\.)*\"|-?\\d+(?:\\.\\d+(?:[eE][+-]?\\d+)?|[eE][+-]?\\d+)")
 	var toks := []
-	if text.contains("."):
-		for m in _num_rx.search_all(text):
-			var t_ := m.get_string()
-			if not t_.begins_with("\""): toks.append(t_)
+	for m in _num_rx.search_all(text):
+		var t_ := m.get_string()
+		if t_.begins_with("\""): continue
+		var f := t_.to_float()
+		if f != floor(f): toks.append(t_)
+	if toks.is_empty(): return j.data
 	var at := [0]
 	return _from_json(j.data, toks, at)
 
-static func _from_json(v, toks: Array, at: Array) -> Variant:   # whole numbers are floats already; decimals made exact
+static func _from_json(v, toks: Array, at: Array) -> Variant:   # the numbers that are not whole, made exact
 	var ty := typeof(v)
 	if ty == TYPE_ARRAY:
 		for i in v.size():
 			var x = v[i]
 			var tx := typeof(x)
-			if tx == TYPE_ARRAY or tx == TYPE_DICTIONARY: v[i] = _from_json(x, toks, at)
-			elif tx == TYPE_FLOAT or tx == TYPE_INT: v[i] = _num_tok(x, toks, at)
+			if tx == TYPE_ARRAY or tx == TYPE_DICTIONARY: _from_json(x, toks, at)
+			elif tx == TYPE_FLOAT and x != floor(x): v[i] = _num_tok(x, toks, at)
 	elif ty == TYPE_DICTIONARY:
 		for k in v:
 			var x = v[k]
 			var tx := typeof(x)
-			if tx == TYPE_ARRAY or tx == TYPE_DICTIONARY: v[k] = _from_json(x, toks, at)
-			elif tx == TYPE_FLOAT or tx == TYPE_INT: v[k] = _num_tok(x, toks, at)
-	elif ty == TYPE_FLOAT or ty == TYPE_INT: return _num_tok(v, toks, at)
+			if tx == TYPE_ARRAY or tx == TYPE_DICTIONARY: _from_json(x, toks, at)
+			elif tx == TYPE_FLOAT and x != floor(x): v[k] = _num_tok(x, toks, at)
+	elif ty == TYPE_FLOAT and v != floor(v): return _num_tok(v, toks, at)
 	return v
 
 static func _num_tok(x, toks: Array, at: Array) -> float:
