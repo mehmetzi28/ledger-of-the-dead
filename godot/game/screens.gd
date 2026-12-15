@@ -12,7 +12,8 @@ static var _lists := {}      # what each list screen was asked to show (the page
 static var _items := []      # the item cards the page placed: {it, acts, cmp}
 static var _in_item := false
 static var _in_gate := false
-static var _in_town := false   # building the web HTML a Necropolis screen is cut from
+static var _in_town := false
+static var _in_vcard := false   # building the web HTML a Necropolis screen is cut from
 
 # ------------------------------------------------------------------ helpers
 static func S() -> Dictionary:
@@ -121,6 +122,8 @@ static func data() -> Variant:   # {key: data} of the screens the page placed, o
 		elif k == "dread": o[k] = dread_card()
 		elif k.begins_with("bld:"): o[k] = bld_card(k.substr(4))
 		elif k == "bstrip": o[k] = _lists.get(k)
+		elif k == "places": o[k] = _lists.get(k)
+		elif k.begins_with("vcard:"): o[k] = vcard(k.substr(6))
 	return o
 
 static func _place(k: String) -> String:
@@ -523,3 +526,63 @@ static func bstrip_place(keys, sel, list) -> Variant:
 	_lists["bstrip"] = {"k": "bstrip", "tiles": tiles, "max": int(J.n(L_GamePhasesTown.BUILD_MAX)), "list": J.t(list),
 		"all": tx("Show every building as a list")}
 	return _place("bstrip")
+
+# ------------------------------------------------------------------ the valley (R56 part D)
+const PLACE_GROUPS := [["town", "gate", "tower"], ["village"], ["grave", "field"], ["shrine"]]
+static func _node_look(id) -> Dictionary:   # a place's kind, its gate's rank, whether it is shut
+	var n = J.gi(L_GameMap.VALLEY_NODES, id)
+	var k := J.s(J.g(n, "k"))
+	var o := {"kind": k, "rank": "", "ri": 0, "shut": false}
+	if k == "gate":
+		var g = J.g(n, "g")
+		o["rank"] = J.s(J.gi(L_GameData.RANKS, g))
+		o["ri"] = int(J.n(g))
+		o["shut"] = J.t(L_GameAbbey.gateLocked(g))
+	return o
+
+static func places_place(known, sel) -> Variant:   # the known places, grouped by kind, each a tile with its road's steps
+	if not native: return null
+	var groups := []
+	var used := {}
+	var heads := ["Town, gates and the Tower", "Villages", "Graveyards and battlefields", "Shrines", "Other sites"]
+	for gi in PLACE_GROUPS.size() + 1:
+		var tiles := []
+		for id in J.iter(known):
+			if used.has(J.s(id)): continue
+			var lk := _node_look(id)
+			if gi < PLACE_GROUPS.size() and not PLACE_GROUPS[gi].has(lk.kind): continue
+			used[J.s(id)] = true
+			lk["id"] = J.s(id)
+			lk["name"] = tx(L_GameMap.nodeName(id))
+			lk["steps"] = int(J.n(L_GameMap.tripSteps(id)))
+			lk["here"] = J.eq(id, L_GameMap.mapPos())
+			lk["sel"] = J.eq(id, sel)
+			lk["tip"] = tx(J.gi(L_UiMap.KIND_NAME, lk.kind))
+			tiles.append(lk)
+		if not tiles.is_empty(): groups.append({"h": tx(heads[gi]), "tiles": tiles})
+	_lists["places"] = {"k": "places", "groups": groups, "steps": tx("steps")}
+	return _place("places")
+
+static func vcard_place(id) -> Variant:   # a known place's card: its glyph, name and kind drawn, the rest from the page
+	if not native or _in_vcard: return null
+	return _place("vcard:" + J.s(id))
+
+static func vcard(id: String) -> Dictionary:
+	_in_vcard = true
+	var html := J.s(L_UiMap.nodeCardHTML(id))
+	_in_vcard = false
+	var o := _node_look(id)
+	var body := []
+	var first_sub := true
+	for x in _inner(_tree(html), "v-card"):
+		if x is Dictionary and J.s(x.get("t", "")) == "h": continue
+		if first_sub and x is Dictionary and J.s(x.get("t", "")) == "p":
+			first_sub = false
+			o["sub"] = J.s(x.get("text", ""))
+			continue
+		body.append(x)
+	o["k"] = "vcard"
+	o["id"] = id
+	o["name"] = tx(L_GameMap.nodeName(id))
+	o["body"] = body
+	return o
