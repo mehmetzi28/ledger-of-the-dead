@@ -124,7 +124,7 @@ static func data() -> Variant:   # {key: data} of the screens the page placed, o
 		elif k == "bstrip": o[k] = _lists.get(k)
 		elif k == "places" or k == "doors": o[k] = _lists.get(k)
 		elif k.begins_with("vcard:"): o[k] = vcard(k.substr(6))
-		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k.begins_with("pit:") or k.begins_with("god:") or k == "crplan" or k.begins_with("gdn:") or k.begins_with("cons:") or k.begins_with("ws:") or k == "runs" or k == "purse": o[k] = _lists.get(k)
+		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k.begins_with("pit:") or k.begins_with("god:") or k == "crplan" or k.begins_with("gdn:") or k.begins_with("cons:") or k.begins_with("ws:") or k == "hforge" or k == "runs" or k == "purse": o[k] = _lists.get(k)
 	return o
 
 static func _place(k: String) -> String:
@@ -953,6 +953,12 @@ static func picks(kind: String, list, html) -> Variant:
 				t["ic"] = _ic(L_UiIcons.ico(J.g(x, "kind") if J.t(J.g(x, "kind")) else J.g(x, "name"), J.g(x, "rankI"), x))
 			elif kind == "hunt":
 				t["ic"] = _ic(L_UiIcons.ico(x if x is String else J.g(x, "kind")))
+			elif kind == "hfb":   # a heart: its boss's face
+				t["ic"] = _ic(L_UiIcons.ico(J.mc_slice(x, 2.0)))
+			elif kind == "hfs":
+				t["g"] = "gear:" + J.s(x)
+			elif kind == "hfl":
+				t["g"] = "st:" + J.s(x)
 			elif kind == "ptac":
 				t["g"] = "tac:" + J.s(x)
 			elif kind == "task":
@@ -1137,3 +1143,17 @@ static func ws_slots(shown, W, rep, html) -> Variant:
 	if tiles.is_empty(): return html
 	_lists["ws:slots"] = {"k": "picks", "kind": "wsslot", "tiles": tiles}
 	return _place("ws:slots")
+
+# ------------------------------------------------------------------ The Heartforge (R63 A)
+# what the forge will make: the heart's boss, the slot, the lines picked (and the minor power), the forge button
+static func hf_forge(boss, slot, sel, I, full, html) -> Variant:
+	if not native: return html
+	var lines := []
+	for k in J.to_array(sel):
+		lines.append({"k": J.s(k), "t": tx(L_UiPanels.statTxt(k, L_GameForge.hfLineVal(I, k)))})
+	var pw = J.g(I, "pw")
+	var want := int(J.n(J.g(I, "n")) - (1.0 if J.t(pw) else 0.0))
+	_lists["hforge"] = {"k": "hforge", "ic": _ic(L_UiIcons.ico(boss)), "boss": tx(boss), "slot": J.s(slot), "slotN": tx(J.gi(L_GameData.SLOTS, slot)),
+		"lines": lines, "want": want, "pw": (tx(J.g(J.gi(L_GameForge.HF_POW, pw), "name")) if J.t(pw) else ""), "acts": _btns(_tree(J.s(html))),
+		"full": bool(full), "l_full": tx("Your bag is full."), "l_pick": tx("Pick")}
+	return _place("hforge")
