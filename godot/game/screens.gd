@@ -124,7 +124,7 @@ static func data() -> Variant:   # {key: data} of the screens the page placed, o
 		elif k == "bstrip": o[k] = _lists.get(k)
 		elif k == "places" or k == "doors": o[k] = _lists.get(k)
 		elif k.begins_with("vcard:"): o[k] = vcard(k.substr(6))
-		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:"): o[k] = _lists.get(k)
+		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:"): o[k] = _lists.get(k)
 	return o
 
 static func _place(k: String) -> String:
@@ -794,3 +794,52 @@ static func cmdbar(btns) -> Dictionary:
 	for g in ["act", "sk", "ma", "cmd", "pot"]:
 		if not groups[g].is_empty(): out.append({"t": tx(names[g]), "g": g, "tiles": groups[g]})
 	return {"k": "cmdbar", "groups": out}
+
+# ------------------------------------------------------------------ the Records page (R59)
+# recordsHTML's rows, gathered per group into one screen of plaques: a drawn sign, the record's name, its value big,
+# when it was set small. The first row of a group places the screen; the others join it and leave no HTML.
+static var _rec_keys := {}
+const _REC_GLYPH := {"Deepest Tower floor": "tower", "Ascension": "asc", "Rewritten gates cleared": "rewrite", "Endings": "ending",
+	"Biggest single hit": "hit", "Most foes slain in one run": "slain", "Most gold from one run": "gold", "Souls spent on ultimates": "souls",
+	"Sieges fought / held": "siege", "Highest level": "level", "Longest win streak": "streak",
+	"Most damage taken and survived in one run": "survive", "Highest minion level": "minion", "Most traits on a fused minion": "traits",
+	"Most gold held at once": "hoard"}
+static func rec_reset() -> void:
+	_rec_keys = {}
+
+static func rec_row(t, v) -> Variant:   # null: the web row
+	if not native: return null
+	var title := J.s(t)
+	var grp := "main"
+	var o := {"g": J.s(_REC_GLYPH.get(title, "dot"))}
+	var gi := -1
+	var i := 0
+	for D_ in J.iter(L_GameData.DUNGEONS):
+		if J.s(J.g(D_, "name")) == title: gi = i
+		i += 1
+	if title.begins_with("Hell Tower, ") or title.begins_with("The Rift"):
+		grp = "climb"; o.g = "tower" if title.begins_with("Hell") else "rift"
+	elif gi >= 0:
+		grp = "fast"; o.g = "gate"; o["rank"] = J.s(J.gi(L_GameData.RANKS, float(gi))); o["ri"] = gi
+	elif title.contains("sec-k"):
+		grp = "sec"; o.g = "skull"
+	o["t"] = tx(title.replace("&#9760;", ""))
+	var lines := []
+	for part in J.s(v).split("<br>"):
+		var m := L_PageReader._re("<b>(.*?)</b>").search(part)
+		var big := tx(m.get_string(1)) if m != null else ""
+		var rest := part.substr(m.get_end()) if m != null else part
+		var tail := tx(rest).strip_edges()
+		if tail.begins_with("·"): tail = tail.substr(1).strip_edges()
+		if big == "" and tail != "" and m == null and not part.contains("class=\"dim\""):
+			big = tail; tail = ""
+		lines.append({"big": big, "tail": tail})
+	o["lines"] = lines
+	o["none"] = lines.size() == 1 and lines[0].big == ""
+	if _rec_keys.has(grp):
+		_lists[_rec_keys[grp]].recs.append(o)
+		return ""
+	var key := "rec:" + grp
+	_rec_keys[grp] = key
+	_lists[key] = {"k": "recs", "grp": grp, "recs": [o]}
+	return _place(key)

@@ -55,6 +55,8 @@ func build(n: Dictionary, width: float) -> Control:
 			return _corpse(d, width)
 		"doors":
 			return _doors(d, width)
+		"recs":
+			return _recs(d, width)
 	return null
 
 
@@ -1817,5 +1819,129 @@ func _cb_glyph(ci: CanvasItem, g: String, c: Vector2, r: float, col: Color) -> v
 		ci.draw_circle(c + Vector2(0, 0.3) * r, r * 0.62, Color("201a15"))
 		ci.draw_circle(c + Vector2(0, 0.38) * r, r * 0.5, col)
 		ci.draw_arc(c + Vector2(0, 0.3) * r, r * 0.62, 0, TAU, 32, Gothic.BONE.darkened(0.3), 1.5)
+	else:
+		ci.draw_circle(c, r * 0.5, col)
+
+
+
+# ------------------------------------------------------------------ the Records page (R59)
+func _recs(d: Dictionary, width: float) -> Control:   # records as plaques: a drawn sign, the name, the value big, the day small
+	var cols := 3 if width >= 900 else (2 if width >= 560 else 1)
+	var g := GridContainer.new()
+	g.columns = cols
+	g.add_theme_constant_override("h_separation", 8)
+	g.add_theme_constant_override("v_separation", 8)
+	var w := (width - 8 * (cols - 1)) / cols
+	for r in d.get("recs", []):
+		g.add_child(_rec(r, w))
+	return g
+
+
+func _rec(r: Dictionary, w: float) -> Control:
+	var none := bool(r.get("none", false))
+	var gl := str(r.get("g", "dot"))
+	var col: Color = Gothic.DIM if none else (_rank_col(int(r.get("ri", 0))) if gl == "gate" else Gothic.GOLD)
+	var box := _card_box(col.darkened(0.3) if not none else Color("2a2520"), 3)
+	box.custom_minimum_size.x = w
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	box.add_child(h)
+	var sign := Control.new()
+	sign.custom_minimum_size = Vector2(44, 44)
+	sign.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	sign.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sign.draw.connect(func():
+		var c := Vector2(22, 22)
+		sign.draw_circle(c, 21, Color("0c0a08"))
+		sign.draw_arc(c, 21, 0, TAU, 40, col.darkened(0.2), 2.0)
+		if gl == "gate":
+			var f: Font = Gothic.heading_font()
+			var t := str(r.get("rank", "?"))
+			var tw := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+			sign.draw_string(f, Vector2(c.x - tw * 0.5, c.y + 8), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, col)
+		else:
+			_rec_glyph(sign, gl, c, 13.0, col if not none else Gothic.DIM.darkened(0.3)))
+	h.add_child(sign)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(v)
+	v.add_child(_label(str(r.get("t", "")), Gothic.DIM, 13, Gothic.body_font(), true))
+	for ln in r.get("lines", []):
+		if none:
+			v.add_child(_label(str(ln.get("tail", "")), Gothic.DIM.darkened(0.25), 14, Gothic.body_font(), false))
+			continue
+		var row := HFlowContainer.new()
+		row.add_theme_constant_override("h_separation", 8)
+		if str(ln.get("big", "")) != "":
+			row.add_child(_label(str(ln.big), Gothic.BONE, 22 if r.get("lines", []).size() == 1 else 17, Gothic.heading_font(), false))
+		if str(ln.get("tail", "")) != "":
+			var tl := _label(str(ln.tail), Gothic.DIM, 13, Gothic.body_font(), false)
+			tl.size_flags_vertical = Control.SIZE_SHRINK_END
+			row.add_child(tl)
+		v.add_child(row)
+	return box
+
+
+func _rec_glyph(ci: CanvasItem, g: String, c: Vector2, r: float, col: Color) -> void:   # a record's sign
+	if g == "tower":   # a tower with its battlements
+		ci.draw_rect(Rect2(c + Vector2(-0.45, -0.6) * r, Vector2(0.9, 1.6) * r), col)
+		for i in 3:
+			ci.draw_rect(Rect2(c + Vector2(-0.45 + i * 0.35, -0.95) * r, Vector2(0.2, 0.35) * r), col)
+		ci.draw_rect(Rect2(c + Vector2(-0.12, 0.45) * r, Vector2(0.24, 0.55) * r), Color("0c0a08"))
+	elif g == "rift":   # a crack into the dark
+		ci.draw_polyline(PackedVector2Array([c + Vector2(-0.2, -1) * r, c + Vector2(0.25, -0.35) * r, c + Vector2(-0.2, 0.1) * r, c + Vector2(0.3, 0.55) * r, c + Vector2(0, 1) * r]), col, 3.0)
+	elif g == "asc":   # a rising chevron stack
+		for i in 3:
+			var y := 0.6 - i * 0.55
+			ci.draw_polyline(PackedVector2Array([c + Vector2(-0.8, y + 0.35) * r, c + Vector2(0, y - 0.15) * r, c + Vector2(0.8, y + 0.35) * r]), col, 2.5)
+	elif g == "rewrite" or g == "ending":   # a page; an ending's seal on it
+		ci.draw_rect(Rect2(c + Vector2(-0.65, -0.9) * r, Vector2(1.3, 1.8) * r), col, false, 2.0)
+		for i in 3:
+			ci.draw_line(c + Vector2(-0.4, -0.45 + i * 0.4) * r, c + Vector2(0.4, -0.45 + i * 0.4) * r, col.darkened(0.2), 1.5)
+		if g == "ending":
+			ci.draw_circle(c + Vector2(0.35, 0.6) * r, r * 0.3, Gothic.BLOOD)
+	elif g == "hit":   # a strike's flash
+		var pts := PackedVector2Array()
+		for i in 16:
+			var a := i * TAU / 16
+			pts.append(c + Vector2(cos(a), sin(a)) * r * (1.0 if i % 2 == 0 else 0.45))
+		ci.draw_colored_polygon(pts, col)
+	elif g == "slain" or g == "skull":   # a skull
+		ci.draw_circle(c + Vector2(0, -0.15) * r, r * 0.7, col)
+		ci.draw_rect(Rect2(c + Vector2(-0.4, 0.3) * r, Vector2(0.8, 0.5) * r), col)
+		ci.draw_circle(c + Vector2(-0.28, -0.15) * r, r * 0.2, Color("0c0a08"))
+		ci.draw_circle(c + Vector2(0.28, -0.15) * r, r * 0.2, Color("0c0a08"))
+	elif g == "gold" or g == "hoard":   # coins, a stack of them for a hoard
+		var n := 3 if g == "hoard" else 1
+		for i in n:
+			var p := c + Vector2(0, 0.45 - i * 0.45) * r if n > 1 else c
+			ci.draw_circle(p, r * (0.55 if n > 1 else 0.8), col.darkened(0.15))
+			ci.draw_arc(p, r * (0.55 if n > 1 else 0.8), 0, TAU, 24, col.lightened(0.2), 1.5)
+	elif g == "souls":   # a soul's flame
+		ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -1) * r, c + Vector2(0.55, 0.1) * r, c + Vector2(0.35, 0.8) * r, c + Vector2(-0.35, 0.8) * r, c + Vector2(-0.55, 0.1) * r]), Color("a8d0e6"))
+	elif g == "siege":   # a wall and its gate
+		ci.draw_rect(Rect2(c + Vector2(-1, -0.3) * r, Vector2(2, 1.1) * r), col)
+		for i in 4:
+			ci.draw_rect(Rect2(c + Vector2(-1 + i * 0.55, -0.65) * r, Vector2(0.3, 0.35) * r), col)
+		ci.draw_rect(Rect2(c + Vector2(-0.25, 0.2) * r, Vector2(0.5, 0.6) * r), Color("0c0a08"))
+	elif g == "level" or g == "minion":   # a rank star; a minion's has a crown of horns
+		var pts := PackedVector2Array()
+		for i in 10:
+			var a := -PI / 2 + i * PI / 5
+			pts.append(c + Vector2(cos(a), sin(a)) * r * (1.0 if i % 2 == 0 else 0.42))
+		ci.draw_colored_polygon(pts, col if g == "level" else Gothic.BONE)
+	elif g == "streak":   # a chain of links
+		for i in 3:
+			ci.draw_arc(c + Vector2(-0.65 + i * 0.65, 0) * r, r * 0.38, 0, TAU, 16, col, 2.5)
+	elif g == "survive":   # a cracked shield
+		var sh := PackedVector2Array([c + Vector2(0, -1) * r, c + Vector2(0.85, -0.7) * r, c + Vector2(0.75, 0.25) * r, c + Vector2(0, 1) * r, c + Vector2(-0.75, 0.25) * r, c + Vector2(-0.85, -0.7) * r, c + Vector2(0, -1) * r])
+		ci.draw_polyline(sh, col, 2.5)
+		ci.draw_polyline(PackedVector2Array([c + Vector2(0.1, -0.9) * r, c + Vector2(-0.15, -0.2) * r, c + Vector2(0.2, 0.2) * r, c + Vector2(-0.05, 0.8) * r]), Gothic.BLOOD, 2.0)
+	elif g == "traits":   # three seals
+		for i in 3:
+			var a := -PI / 2 + i * TAU / 3
+			ci.draw_circle(c + Vector2(cos(a), sin(a)) * r * 0.55, r * 0.35, col)
 	else:
 		ci.draw_circle(c, r * 0.5, col)
