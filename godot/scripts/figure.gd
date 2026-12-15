@@ -237,6 +237,24 @@ func _build_overhead(cam_basis: Basis) -> void:
 var _bar_ghost: MeshInstance3D
 var _bar_tw: Tween
 var _intent_ico: Sprite3D
+var _st_icons: Array[Sprite3D] = []
+
+
+func _set_status_icons(st: Array) -> void:   # R72: a sign a condition under the bar; the words show on hover
+	var n := mini(st.size(), 6)
+	while _st_icons.size() < n:
+		var sp := Sprite3D.new()
+		sp.pixel_size = 0.0048
+		sp.no_depth_test = true
+		sp.render_priority = 5
+		_bar_root.add_child(sp)
+		_st_icons.append(sp)
+	for i in _st_icons.size():
+		var sp: Sprite3D = _st_icons[i]
+		sp.visible = i < n and not down and not _hover
+		if i < n:
+			sp.texture = status_icon(str(st[i]).to_lower())
+			sp.position = Vector3(-0.38 + i * 0.17, -0.17, 0)
 var _threat: Label3D
 var _threat_ico: Sprite3D
 
@@ -253,6 +271,68 @@ func set_threat(n: int) -> void:
 static var _icons := {}
 const INTENT_COL := {"atk": Color("e05a3a"), "abil": Color("b684ec"), "heal": Color("8fd06a"), "shield": Color("c8c0b0"),
 	"fog": Color("8a8a96"), "frozen": Color("8cc4e8"), "charge": Color("f0a030")}
+
+
+## R72: a condition as a small drawn sign (same drawing as the intents)
+const ST_COL := {"bleed": Color("d0383a"), "poison": Color("7cc04a"), "burn": Color("f0902e"), "blight": Color("a8b84a"),
+	"frozen": Color("8cc4e8"), "chilled": Color("b8dcf0"), "cursed": Color("a070d0"), "sundered": Color("a8a090"),
+	"hexed": Color("b684ec"), "hasted": Color("f0d040"), "shield": Color("cfc6b0")}
+
+
+static func status_icon(k: String) -> Texture2D:
+	var key := "st:" + k
+	if _icons.has(key):
+		return _icons[key]
+	var col: Color = ST_COL.get(k, Color("dccfb4"))
+	var shapes := []
+	if k == "bleed":
+		shapes = [["poly", [Vector2(32, 6), Vector2(46, 34), Vector2(18, 34)], 0.0, col], ["disc", [Vector2(32, 40)], 15.0, col]]
+	elif k == "poison":
+		shapes = [["disc", [Vector2(22, 42)], 13.0, col], ["disc", [Vector2(42, 34)], 10.0, col], ["disc", [Vector2(32, 15)], 8.0, col]]
+	elif k == "burn":
+		shapes = [["poly", [Vector2(32, 4), Vector2(48, 30), Vector2(46, 50), Vector2(32, 60), Vector2(18, 50), Vector2(16, 30), Vector2(26, 34)], 0.0, col]]
+	elif k == "blight":
+		shapes = [["seg", [Vector2(32, 58), Vector2(32, 28)], 6.0, col], ["seg", [Vector2(32, 30), Vector2(12, 10)], 6.0, col], ["seg", [Vector2(32, 30), Vector2(52, 10)], 6.0, col], ["seg", [Vector2(32, 44), Vector2(18, 54)], 5.0, col], ["seg", [Vector2(32, 44), Vector2(46, 54)], 5.0, col]]
+	elif k == "frozen" or k == "chilled" or k == "stun":
+		var w := 7.0 if k != "chilled" else 4.5
+		shapes = [["seg", [Vector2(32, 6), Vector2(32, 58)], w, col], ["seg", [Vector2(9, 19), Vector2(55, 45)], w, col], ["seg", [Vector2(9, 45), Vector2(55, 19)], w, col]]
+	elif k == "cursed":
+		shapes = [["ring", [Vector2(32, 32)], 22.0, col], ["disc", [Vector2(32, 32)], 9.0, col]]
+	elif k == "sundered":
+		shapes = [["poly", [Vector2(10, 8), Vector2(54, 8), Vector2(54, 30), Vector2(32, 58), Vector2(10, 30)], 0.0, col], ["seg", [Vector2(36, 6), Vector2(26, 26)], 5.0, Color(0.04, 0.03, 0.03)], ["seg", [Vector2(26, 26), Vector2(36, 40)], 5.0, Color(0.04, 0.03, 0.03)]]
+	elif k == "hasted":
+		shapes = [["seg", [Vector2(14, 14), Vector2(30, 32)], 8.0, col], ["seg", [Vector2(30, 32), Vector2(14, 50)], 8.0, col], ["seg", [Vector2(32, 14), Vector2(48, 32)], 8.0, col], ["seg", [Vector2(48, 32), Vector2(32, 50)], 8.0, col]]
+	elif k == "shield":
+		shapes = [["poly", [Vector2(10, 8), Vector2(54, 8), Vector2(54, 30), Vector2(32, 58), Vector2(10, 30)], 0.0, col]]
+	elif k == "hexed":
+		var st2 := []
+		for i in 10:
+			var a := -PI / 2 + i * PI / 5
+			st2.append(Vector2(32, 33) + Vector2(cos(a), sin(a)) * (28.0 if i % 2 == 0 else 12.0))
+		shapes = [["poly", st2, 0.0, col]]
+	else:   # any other condition: a ring with a dot
+		shapes = [["ring", [Vector2(32, 32)], 20.0, col], ["disc", [Vector2(32, 32)], 6.0, col]]
+	var tex := _paint(shapes)
+	_icons[key] = tex
+	return tex
+
+
+static func _paint(shapes: Array) -> Texture2D:
+	var n := 64
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var ink := Color(0.04, 0.03, 0.03, 1)
+	for y in n:
+		for x in n:
+			var p := Vector2(x + 0.5, y + 0.5)
+			var out := Color(0, 0, 0, 0)
+			for sh in shapes:
+				var d := _sdf(sh, p)
+				if d < 2.5 and out.a == 0:
+					out = ink
+				if d < 0.0:
+					out = sh[3]
+			img.set_pixelv(Vector2i(x, y), out)
+	return ImageTexture.create_from_image(img)
 
 
 ## A foe's intent as a small drawn sign (64 px), made once per kind.
@@ -303,6 +383,8 @@ static func _sdf(sh: Array, p: Vector2) -> float:   # < 0 inside the shape
 	var pts: Array = sh[1]
 	if sh[0] == "disc":
 		return p.distance_to(pts[0]) - float(sh[2])
+	if sh[0] == "ring":
+		return absf(p.distance_to(pts[0]) - float(sh[2])) - 4.0
 	if sh[0] == "seg":
 		var a: Vector2 = pts[0]
 		var b: Vector2 = pts[1]
@@ -384,6 +466,7 @@ func refresh(u: Dictionary) -> void:
 	_hp_lbl.text = "%d / %d" % [int(hp), int(mx)]
 	var st: Array = u.get("st", [])
 	_status_lbl.text = ", ".join(st.map(func(s): return str(s).capitalize())) if st.size() else ""
+	_set_status_icons(st)
 	if _intent_lbl:
 		var it = u.get("intent")
 		var txt := ""
@@ -407,8 +490,10 @@ func refresh(u: Dictionary) -> void:
 func show_details(on: bool) -> void:
 	# names and conditions for the foes and you; numbers only while the pointer is on a fighter
 	_name_lbl.visible = on
-	_status_lbl.visible = on
+	_status_lbl.visible = _hover
 	_hp_lbl.visible = _hover
+	if data.has("st"):
+		_set_status_icons(data.get("st", []))
 
 
 func set_highlight(on: bool) -> void:
