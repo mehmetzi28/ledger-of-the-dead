@@ -124,7 +124,7 @@ static func data() -> Variant:   # {key: data} of the screens the page placed, o
 		elif k == "bstrip": o[k] = _lists.get(k)
 		elif k == "places" or k == "doors": o[k] = _lists.get(k)
 		elif k.begins_with("vcard:"): o[k] = vcard(k.substr(6))
-		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:"): o[k] = _lists.get(k)
+		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k == "runs": o[k] = _lists.get(k)
 	return o
 
 static func _place(k: String) -> String:
@@ -860,4 +860,40 @@ static func mem_wrap(e, i, html) -> Variant:
 		"rank": J.s(J.gi(L_GameData.RANKS, J.g(e, "rk"))), "ri": int(J.n(J.g(e, "rk"))), "hs": int(J.n(J.g(e, "hs"))),
 		"top": int(J.n(L_GamePhasesTown.HEAD_TOP)), "maus": J.t(J.g(e, "maus")), "boss": J.t(J.g(e, "boss")),
 		"lines": lines, "acts": _btns(tree)}
+	return _place(key)
+
+# ------------------------------------------------------------------ History's runs (R59 C)
+# histHTML's table of the last runs, as cards: where the run went (a sign: the gate's rank letter, the tower, the
+# rift, the walls), how it ended, its boss, its tags, and its numbers as small drawn stats; the details fold below.
+static func runs_place(H, wh, RES) -> Variant:
+	if not native: return null
+	var runs := []
+	var i := 0
+	var whs: Array = J.to_array(wh)
+	for x in J.iter(H):
+		var res := J.s(J.g(x, "res"))
+		var o := {"day": int(J.n(J.g(x, "d"))), "where": tx(whs[i] if i < whs.size() else ""), "res": res,
+			"resl": tx("Held" if (J.t(J.g(x, "siege")) and res == "cleared") else (J.gi(RES, res) if J.t(J.gi(RES, res)) else res)),
+			"tags": [], "sec": tx(J.g(x, "sec")) if J.t(J.g(x, "sec")) else "", "boss": "", "bs": false,
+			"n": [["turns", J.n(J.g(x, "tt"))], ["rooms", J.n(J.g(x, "rooms"))], ["kills", J.n(J.g(x, "kills"))], ["xp", J.n(J.g(x, "xp"))],
+				["gold", J.n(J.g(x, "gold"))], ["gear", J.n(J.g(x, "items"))], ["raised", J.n(J.g(x, "raised"))]]}
+		var g = J.g(x, "g")
+		if J.t(J.g(x, "siege")): o["sign"] = "siege"
+		elif J.t(J.g(x, "rift")): o["sign"] = "rift"
+		elif J.lt(g, 0.0): o["sign"] = "tower"
+		else:
+			o["sign"] = "gate"; o["rank"] = J.s(J.gi(L_GameData.RANKS, g)); o["ri"] = int(J.n(g))
+		for pair in [[L_GameGateRules.MODS, "mod"], [L_GameGateRules.HEAT, "heat"], [L_GameGateRules.OMENS, "om"]]:
+			var v = J.g(x, pair[1])
+			if J.t(v) and J.t(J.gi(pair[0], v)): o.tags.append(tx(J.g(J.gi(pair[0], v), "name")))
+		var bo = J.g(x, "bo")
+		if J.t(bo) and not J.t(J.g(x, "sec")):
+			o.boss = tx(L_GamePhasesTown.cleanText(J.gi(bo, 0.0))); o.bs = J.t(J.gi(bo, 1.0))
+		var det := J.s(L_UiLedger.histDetail(x))
+		if det != "": o["det"] = _tree(det)
+		runs.append(o)
+		i += 1
+	var key := "runs"
+	_lists[key] = {"k": "runs", "runs": runs, "l": {"turns": tx("Turns"), "rooms": tx("Rooms"), "kills": tx("Kills"), "xp": tx("XP"),
+		"gold": tx("Gold"), "gear": tx("Gear"), "raised": tx("Raised"), "day": tx("Day")}}
 	return _place(key)
