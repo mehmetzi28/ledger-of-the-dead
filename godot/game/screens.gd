@@ -124,7 +124,7 @@ static func data() -> Variant:   # {key: data} of the screens the page placed, o
 		elif k == "bstrip": o[k] = _lists.get(k)
 		elif k == "places" or k == "doors": o[k] = _lists.get(k)
 		elif k.begins_with("vcard:"): o[k] = vcard(k.substr(6))
-		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k.begins_with("pit:") or k.begins_with("god:") or k == "crplan" or k == "runs" or k == "purse": o[k] = _lists.get(k)
+		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k.begins_with("pit:") or k.begins_with("god:") or k == "crplan" or k.begins_with("gdn:") or k.begins_with("cons:") or k.begins_with("ws:") or k == "runs" or k == "purse": o[k] = _lists.get(k)
 	return o
 
 static func _place(k: String) -> String:
@@ -1076,3 +1076,64 @@ static func crypt_plan(rooms, sel, html) -> Variant:
 			"traps": int(J.length_(J.g(x, "tr"))), "sel": i == int(J.n(sel)), "b": (bs[i] if i < bs.size() else {})})
 	_lists["crplan"] = {"k": "crplan", "rooms": out, "pmax": int(J.n(L_GameCrypt.CR_POST)), "tmax": int(J.n(L_GameCrypt.CR_TRAPS))}
 	return _place("crplan")
+
+# ------------------------------------------------------------------ The grave garden (R62 B)
+# a planted body: its face, a mound that sprouts as the days pass, the days to the level, the stage and the rot,
+# the fertilisers as small signed tiles, the raise button
+static func gdn_wrap(p, i, G_, head, sub, html) -> Variant:
+	if not native: return html
+	var c = J.g(p, "c")
+	var f = J.g(p, "f") if J.t(J.g(p, "f")) else {}
+	var key := "gdn:" + str(int(J.n(i)))
+	_lists[key] = {"k": "gdn", "ic": _ic(L_UiIcons.ico(J.g(c, "base") if J.t(J.g(c, "base")) else J.g(c, "name"), J.g(c, "rankI"), c)), "head": _tree("<span>" + J.s(head) + "</span>"),
+		"sub": _tree("<span class=\"u-sub\">" + J.s(sub) + "</span>"), "d": J.n(J.g(G_, "d")), "rot": J.t(J.g(G_, "rot")),
+		"rotAt": J.n(L_GameGarden.gRotAt(p)), "st": int(J.n(J.g(G_, "st"))), "acts": _btns(_tree(J.s(html)))}
+	return _place(key)
+
+# ------------------------------------------------------------------ The Bone Workshop (R62 B)
+const _WS_CORE := ["co", "c2"]
+static func _ws_part(s: String, v) -> Dictionary:   # a slot and what fills it: a kind's face, or a core's sign
+	var o := {"s": s, "slot": tx(J.gi(L_GameWorkshop.CONS_SLOT_NAME, s))}
+	if v == null or not J.t(v): return o
+	if _WS_CORE.has(s):
+		o["core"] = true
+		o["name"] = tx(L_GameWorkshop.coreName(v))
+	else:
+		o["ic"] = _ic(L_UiIcons.ico(v))
+		o["name"] = tx(v)
+	return o
+
+# a construct: its face, its name, every part as a small face (cores as a drawn heart), repair or replace
+static func cons_wrap(m, html) -> Variant:
+	if not native: return html
+	var C = J.g(m, "cons")
+	var parts := []
+	for s in ["fr", "ar", "hd", "h2", "co", "c2", "pl", "wg", "cr"]:
+		var v = J.gi(C, s)
+		if J.t(v): parts.append(_ws_part(s, v))
+	var key := "cons:" + J.s(J.g(m, "uid"))
+	_lists[key] = {"k": "cons", "ic": _ic(L_UiIcons.ico(J.g(m, "kind"), J.g(m, "rankI"), m)), "broken": J.g(m, "broken") != null,
+		"head": _tree("<span>" + J.s(J.g(m, "nick")) + " &middot; " + J.s(J.g(m, "name")) + " &middot; Lv " + J.s(J.g(m, "lvl")) + "</span>"),
+		"parts": parts, "acts": _btns(_tree(J.s(html)))}
+	return _place(key)
+
+# the workbench's slots as tiles: a filled slot shows its part's face, an empty one its drawn sign
+static func ws_slots(shown, W, rep, html) -> Variant:
+	if not native: return html
+	var bs := _btns(_tree(J.s(html)))
+	var L_: Array = J.to_array(shown)
+	var tiles := []
+	for j in bs.size():
+		var b: Dictionary = bs[j]
+		var t := {"a": J.s(b.get("a")), "k": b.get("k"), "label": J.s(b.get("label")), "on": b.get("on", true), "tip": J.s(b.get("tip", "")), "sel": false}
+		if j < L_.size():
+			var sl := J.s(L_[j])
+			var v = (J.gi(J.g(rep, "cons"), sl) if J.t(rep) else J.gi(W, sl))
+			var pt := _ws_part(sl, v)
+			if pt.has("ic"): t["ic"] = pt.ic
+			else: t["g"] = "slot:" + sl
+			t["sel"] = J.eq(J.g(W, "s"), sl)
+		tiles.append(t)
+	if tiles.is_empty(): return html
+	_lists["ws:slots"] = {"k": "picks", "kind": "wsslot", "tiles": tiles}
+	return _place("ws:slots")
