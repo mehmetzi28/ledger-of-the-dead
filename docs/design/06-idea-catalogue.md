@@ -4,6 +4,10 @@ Every idea worth keeping, sorted by system. Each has an ID, a kind (**A**dd some
 exists, **C**onnect two systems), and where it lives: a round (R-number, specced in [rounds/](rounds/)) or **free** (not
 in a round yet: pick it up as a ride-along or grow a round from it). When an idea ships, strike it and name the PR.
 
+**Status (2026-12-16):** every idea marked with a round (R1-R46) has shipped. Ideas marked **free** are still open;
+new systems are frozen until Mehmet says otherwise, so pick only **I** and **C** ideas as ride-alongs. The look,
+sound and screen ideas of phases 8-10 are in [05-roadmap.md](05-roadmap.md) and [08-art.md](08-art.md), not here.
+
 Kinds at a glance: a system with few **C** ideas is an island; a system with only **I** ideas is done growing.
 
 ## Combat

@@ -1,0 +1,50 @@
+# Saves and tooling
+
+## Saves
+
+- The game keeps one save as JSON in Godot's user folder (`user://lotd-save.json`, `main._autosave`), written after
+  each press that changes the state. Settings (language, volumes, interface size, full screen, fighters' look, names)
+  live beside it in `user://settings.json`.
+- The rules still keep their own save slots and three daily backups (`game_player.gd`: `save`, `bakKey`), held in
+  memory by the runtime; **Copy the save code** in Options gives a code anyone can paste back in.
+- Every load goes through `normalizeSave` (repairs, migrations, markup stripped from pasted codes), so the old browser
+  version's codes and files still load. The title screen's *Bring a save* takes a code, a file, or (while developing)
+  the bot's day 26 and day 101 saves.
+
+## Running and testing (from the repository root)
+
+```
+godot --path godot                                        # play
+godot --headless --path godot --import                    # once, and after adding a png, glTF or class_name
+godot --headless --path godot -- --smoke                  # load day 26, fight a room, check the field, go home
+godot --headless --path godot -s res://dev/tests.gd [-- filter]    # the 785 game tests (about 8 minutes)
+godot --headless --path godot -s res://dev/bots.gd -- '{"bots":2,"days":30,"modes":["market"]}'   # balance bot
+godot --headless --path godot -s res://dev/viewcheck.gd            # the page reader against its original
+godot --headless --path godot -- --hunt=150 --seed=1 --save=res://tests/fixtures/saves/day101.json   # click hunt
+```
+
+- **Smoke** (`--smoke`, options `--gate`, `--do=a:k;a:k`, `--tab`, `--save`, `--lang`): fails on a save that will not
+  load, a missing sound, a fight that shows a different number of fighters than the rules, a fallen fighter still
+  standing, or a fight that never ends. CI runs a list of them (`.github/workflows/tests.yml`).
+- **Click hunt** (`--hunt=N --seed=S`): random presses on whatever the client drew; fails on broken words (`HUNT BAD`)
+  and reports any page wider than its panel (`HUNT WIDE`). CI runs two hunts of 150 presses.
+- **Screenshots** (need a display; in the container use `xvfb-run -a -s "-screen 0 1600x900x24"` and
+  `--rendering-driver opengl3`): `-- --shot=PATH --save=... --at=menu|enter|battle|raise|town|end` with `--gate=N`,
+  `--tab=KEY`, `--do=...`, `--scroll=PX`, `--options`, `--inspect=N`, `--actcard=N`, `--wx=KIND[,SEASON]`, `--hour=N`,
+  `--fxdemo=S`, `--then=...` (presses after the shot point), `--walk=NODE,T` on the valley map.
+- **Gallery** (`-s res://dev/gallery.gd -- --out=PNG [--kits=0]`): every creature body in a row, for art review.
+- **Speed tools** in `godot/dev/`: `boot.gd`, `pagebench.gd`, `split.gd`, and `profile.py` (a per-function profile).
+- **Balance bot**: modes `market` and `full`, seeds 7700 and 9100; options in [docs/tuning.md](../../tuning.md) and the
+  method in [04-balance.md](../04-balance.md).
+
+## Building
+
+`godot/export_presets.cfg` has local Linux and Windows presets; a build is one file with the rules, tables, fonts and
+art inside. Builds are for local play only: the game is never published (see the project rules in the
+[README](../README.md)).
+
+```
+mkdir -p build/linux build/windows
+godot --headless --path godot --export-release Linux ../build/linux/ledger-of-the-dead.x86_64
+godot --headless --path godot --export-release Windows ../build/windows/ledger-of-the-dead.exe
+```

@@ -1,0 +1,43 @@
+# Loot and gear
+
+**Items** (`ITEM`). Three slots (weapon, armor, relic). Each gate has a set of 7 pieces (two weapons, two armors, three
+relics) at its tier: Common, Uncommon, Rare, Epic, Legendary, Legendary (the Throne). 42 ordinary pieces, 6 gate uniques
+(one per boss, rare drop) and 12 Tower uniques (one per warden, three at floor 100). Uniques carry a power flag.
+
+**Drops** (`tableFor`, `rollDrops`). Ordinary foes drop 28%, elites 65%, bosses 100% + 60%. A gate leans on its own tier
+and sometimes the next; bosses and elites lean higher; each enemy has a signature piece (x4) and a role bias. A unique you
+already own becomes ordinary gear instead. Secret masters leave two legendaries.
+
+**Bonus lines** (`rollItem`). Every non-unique piece may roll 1-3 extra stat lines by tier. **Reforge** (gold) re-rolls
+all lines; **enchant** (bone dust) adds or re-rolls one; **temper** (gold, growing x1.5 per temper) moves a line 25% toward
+its best roll. **Salvage** breaks gear into bone dust. **Locks** protect pieces from bulk actions.
+
+**Sets** (`SET_BONUS`, `USET`). 2 or 3 pieces of one gate's set give a bonus; the 18 uniques form six unique sets of three
+with bigger bonuses.
+
+**Awakening** (`AWAKEN_*`). A unique can be ranked up 5 times (+8% of its own stats each) for gold (doubling), bone
+dust and its boss's hearts (1 to 5). Five ranks of a Throne unique cost ~250k gold. New Game+ carries one unique with
+its ranks.
+
+**Heart-forging** (`godot/game/game_forge.gd`, the market's Forge section). A boss, Tower warden, secret master or Hunger heart,
+gold and bone dust forge a **heartforged** piece of that boss's set (wardens and masters: the Throne set; the Hunger: the
+Scribe's Regalia) in the slot you pick, with bonus lines you choose from the boss's six (`HF_LINES`, slot rules respected)
+at the top of their range. Gate bosses 2,000 x (gate+1) gold and 10 x (gate+1) dust, two lines; wardens 6,000 + 200 x
+floor/10 and 40 dust, two lines, 1.2% stronger per floor; masters 20,000 and 80 dust, two lines and a minor power
+(`HF_POW`: Brood, Tide, Scales, Verse, Regrowth, Mirror); the Hunger 40,000 and 150 dust, two lines and the Hungry Page.
+Reforging re-rolls values (80-100%) but never the lines; a second heart of the same boss swaps one line. The forge warns
+(two presses) before it spends a heart a held unique still needs for Awakening. **Tower forge**: 6 Tower trophies and
+3,000 gold forge a Throne-set piece, 20% of the time with an extra line.
+
+**Brewing** (`godot/game/game_brew.gd`, the market's Brewing section). Recipes take trophy parts of a role (every trophy kind
+carries its creature's role: striker, reaper, mender, vanguard) from a gate of a given rank or deeper (Tower trophies count as
+the deepest), plus 60 gold per gate step; bone charms take two spare boss hearts. Weapon oils (5, one per damage type, C+):
+the army deals that type for a run, +10% against foes weak to it. Incense (Low D+ +5% raise, Grave B+ +10%, Abbot's A+ a
+Soul at the boss room). Bone charms: Second Draft (rise once at 30%), Open Door (an elite door at every choice), Extra Order
+(one order twice in a room), Lantern (door sight +1), Quiet Grave (burned in town: the next siege three days later). War
+banners (B+): Courage +10% raid odds, Host +1 follower, Spoils +50% raid gold. Draughts on the belt: Iron Draught (your side
+takes 25% less for 2 turns, key E), Bloodwine (your side mends 15%, key T). Brews wait in a stash (5 each); on the Gates
+tab you arm one oil, incense and charm (each gate run takes one of each) and a banner (each raid ordered takes one).
+**Belt**: 3 of each drinkable, +1 at Forge 2 and Forge 3 (cap 5).
+
+**Bag**: 30 slots, +5 per upgrade (four upgrades, 250 to 3500 gold).

@@ -38,8 +38,11 @@ These decide arguments. An idea that serves two pillars beats one that serves no
 6. **The valley is a calendar.** Three watches a day; dawns bring curses, omens, bounties, raids coming home, sieges, the
    rival's schedule, weekly Trials and faith devotion. The day is the spine that connects systems; new systems should
    hang off it.
-7. **Grim, worn, hand-made.** Dark palette, painted textured icons, no cartoon look, no italics, synthesized sound and
-   music, no image files, no CDNs. Blue and purple belong to Rare and Epic (mana is the one exception).
+7. **Candlelit and grim.** Warm light on worn, desaturated shapes with black all around; colour only where it means
+   something (your green soul-fire, a foe's red eyes, gold for rank). Bodies and props come from CC0 packs (KayKit,
+   Quaternius) darkened to one palette, menus are drawn in code, sound and music are synthesized; nothing copies another
+   game's look. No italics. Blue and purple belong to Rare and Epic (mana is the one exception). See
+   [08-art.md](08-art.md).
 8. **Measured, not guessed.** Every number is checked by the balance bot against stated targets, and the measurement is
    written next to the constant.
 
@@ -58,15 +61,14 @@ These decide arguments. An idea that serves two pillars beats one that serves no
 ## Audience and platform
 
 - One player, offline, on a Linux or Windows computer: one Godot build per platform, one file with nothing beside it
-  (see [07-godot.md](07-godot.md)). The rules are being rewritten in GDScript; until then they are built from `src/`
-  and run inside it.
+  (see [07-godot.md](07-godot.md)). Rules, pages and client are all GDScript.
 - Keyboard and mouse. English and Turkish.
 - Sessions can be short (a run is a few minutes, the save happens after every action) or long.
 - No accounts, no server, no monetization. **The game is not published or deployed** unless Mehmet asks.
 
 ## What the game is not
 
-- Not real-time. Turns are the core; animations never gate input.
+- Not real-time. Turns are the core; animations never gate input (a fight's speed is a setting: x1, x2, x4).
 - Not a hero brawler. The hero alone should not carry the late game (the "hero power scales with army strength" round
   exists to keep it that way).
 - Not a grind for its own sake. Farming far below your level pays less (`farmK`); outgrown content should either be

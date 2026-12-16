@@ -1,42 +1,58 @@
 # Ledger of the Dead: design documents
 
 This folder is the game's design document (GDD). It says what the game is trying to be, how every system works today,
-how the systems feed each other, what the balance numbers are, and what to build next. Work on the game should start
-here instead of from a blank page.
+how the systems feed each other, what the balance numbers are, how the engine and the art work, and what to build next.
+Work on the game starts here.
+
+Each page holds what is true **now** and what is **open**. Finished audits, old measurements and the diary of past
+rounds live in [history/](history/), so the pages stay short enough to read before every round.
+
+## The pages
 
 | File | What it holds | Read it when |
 |---|---|---|
 | [01-vision.md](01-vision.md) | The pitch, the design pillars, the player fantasy, the loop at each time scale, the rules we don't break | Before deciding whether an idea belongs in the game |
-| [02-systems.md](02-systems.md) | Every system as it works on `main` today: rules, key numbers, unlocks, where the code lives | Before touching a system |
-| [03-connections.md](03-connections.md) | The map of what feeds what, resource flows, and the numbered list of weak or missing links (G1-G27), missing systems (G28-G39), and the 2026-12-03 connection audit with its gaps (G40-G50) | When looking for what to connect next |
-| [04-balance.md](04-balance.md) | Targets, the latest bot measurements, known balance problems, tuning levers and how to measure | Before and after any tuning |
-| [05-roadmap.md](05-roadmap.md) | The prioritized rounds, phases, dependency map, which systems each round touches, ride-alongs and a parking lot | When picking the next round |
-| [06-idea-catalogue.md](06-idea-catalogue.md) | Every add, improve and connect idea per system, with an ID and its round (or "free") | When looking for a ride-along or a new round |
-| [07-godot.md](07-godot.md) | The engine: Godot is the game from 2026-12-14 and the rules are being rewritten in GDScript; where each part lives now and after the port; how the port is checked against the JavaScript | Before any round: it says what "done" means in Godot |
-| [08-art.md](08-art.md) | Art direction: the palette, the CC0 KayKit packs and who wears what, the recolour recipe, the art rounds A1-A4 | Before touching anything you can see |
-| [rounds/](rounds/) | A full design spec per round, one file each (R1-R46): rules, numbers, content tables, save fields, UI, tests, bot policy, PR split, risks. R19-R30 were new systems; R32-R46 (phase 6) connect and polish what exists | When starting a round: build from its spec |
+| [02-systems.md](02-systems.md) and [systems/](systems/) | Every system as it works on `main` today, one file per area: rules, key numbers, unlocks, where the code lives; also the client (16) and the tools (17) | Before touching a system |
+| [03-connections.md](03-connections.md) | What feeds what, resource flows, the links to keep, the open gaps (G10, G50) and a one-line table of the 53 closed ones | When looking for what to connect next |
+| [04-balance.md](04-balance.md) | Targets, the latest bot measurements, lessons, open balance problems (B-numbers), levers and how to run the Godot bot | Before and after any tuning |
+| [05-roadmap.md](05-roadmap.md) | Where the game is, the next rounds in priority order, the phases and their PRs, ride-alongs, the frozen parking lot, what we never do | When picking the next round |
+| [06-idea-catalogue.md](06-idea-catalogue.md) | Every add, improve and connect idea per system, with its round or "free" | When looking for a ride-along |
+| [07-godot.md](07-godot.md) | The engine: the rules side and the client, where each thing is drawn, speed, rules for engine work | Before any round: it says what "done" means in Godot |
+| [08-art.md](08-art.md) | Art direction: palette, the CC0 packs (KayKit and Quaternius) and who wears what, the recolour recipe, art rounds A1-A5, A3b and Q1, open art work | Before touching anything you can see |
+| [rounds/](rounds/) | The design spec of each round R1-R46 as built: rules, numbers, content, save fields, UI, tests, bot policy | When a round touches a system one of them built |
+| [history/](history/) | The full roadmap R0-R99, the port diary, the connection audits, every balance measurement to R41, and the single systems page as it was on 2026-12-14 | When you need to know why something is the way it is |
+
+Outside this folder: [docs/source-map.md](../source-map.md) (which file holds what), [docs/tuning.md](../tuning.md)
+(difficulty constants and their history), [claude.md](../../claude.md) (the short rules for working in the code), and
+[godot/README.md](../../godot/README.md) (running, testing and building).
+
+## Mehmet's rules for this project
+
+- **Never publish or deploy the game**: no hosting, no release, no uploaded build. Builds stay on your own machine.
+- **Every round is substantial**: a feature or a rework, not a tweak. Small fixes ride along inside a big round.
+- **Merge on green**: open the PR, wait for CI, merge it yourself, and start the next round at once from a fresh `main`.
+- **No new systems for now** (2026-12-03): connect and polish what exists. The parking lot in 05 waits for his go.
+- **Balance only with the bots**, and the big passes after the rounds that change the numbers.
+- **Art**: our own code or CC0 packs, darkened to the palette; never another game's look.
 
 ## How a round works
 
-Mehmet's rules for this project: every round is a substantial feature or rework (small fixes ride along inside a big
-round), the game is never published or deployed, and a round's PR is merged once CI is green.
-
-1. **Pick** the highest open round in [05-roadmap.md](05-roadmap.md) whose dependencies are met. If something more
-   urgent came up (a bug, a balance break), put it in the roadmap first, then pick.
-2. **Plan** from the round's spec in [rounds/](rounds/) and against [02-systems.md](02-systems.md) and [03-connections.md](03-connections.md): list every system the
-   round touches and every gap (G-number) it closes. A round should connect at least two systems, not add an island.
-3. **Build** the rules and pages in `godot/game/`, and any place or fight effect in `godot/scripts/` (see [07-godot.md](07-godot.md), `claude.md` for the save and Turkish rules, and `docs/source-map.md` for which file holds what), with tests in `godot/tests/`. Test group numbers in the specs are working names: use the next free number when
-   building, and keep `99-playthrough` last.
-4. **Measure** with the balance bot (`godot --headless --path godot -s res://dev/bots.gd -- '{...}'`, both seeds 7700 and 9100, market and full) and compare
-   with the targets in [04-balance.md](04-balance.md). Retune until the targets hold.
-5. **Update these docs in the same PR**: the system's section in 02, any new links or closed gaps in 03, the new
-   measurements in 04, and the round's status in 05 (move it to "Shipped" with the PR number).
-6. **Correct the spec** where the build had to differ, so the spec stays the record of what shipped.
-7. **Check it in Godot**: the smoke test and screenshots of every page and place the round touched, in English and Turkish.
-8. **Open the PR**, wait for CI, merge, start the next round from a fresh `main`.
+1. **Pick** the top round in [05-roadmap.md](05-roadmap.md) whose needs are met. If something more urgent came up
+   (a bug, a balance break, something Mehmet asked for), add it to the roadmap first, then pick.
+2. **Plan** against [systems/](systems/) and [03-connections.md](03-connections.md): list every system the round touches
+   and every gap or balance problem it closes. A rules round should connect at least two systems, not add an island.
+3. **Build** the rules and pages in `godot/game/`, what you see in `godot/scripts/` ([07-godot.md](07-godot.md)), with
+   tests in `godot/tests/`. Follow `claude.md` for saves, Turkish and random rolls.
+4. **Measure** rules changes with the bot (both seeds, market and full) and compare with [04-balance.md](04-balance.md).
+5. **Check it in Godot**: the tests, the smoke tests, a click hunt, and screenshots of every page and place the round
+   touched, in English and Turkish ([systems/17-saves-and-tooling.md](systems/17-saves-and-tooling.md)).
+6. **Update the docs in the same PR**: the system's file in [systems/](systems/), any closed or new gap in 03, new
+   measurements in 04, the round in 05 (move it to the phases table with its PR), and 07 or 08 if the engine or the art
+   changed. Move anything that is now only history into [history/](history/) instead of letting a page grow.
+7. **Open the PR**, wait for CI, merge, and start the next round.
 
 ## Status
 
-Written 2026-11-26 against `main` at `b254d15` (PRs #1 to #3 merged: Soul Tether, one soul per boss, Awakening, the
-B/A/S retune, Constitution feeding the army, the tier advice refit, harder Weekly Trials that pay boss hearts, the
-Eclipse title fix). A round making the hero's power scale with army strength was in progress in another thread.
+Rewritten 2026-12-16 after the art overhaul (Q1, PR #182). All 46 design rounds, the port to Godot (R47-R54), native
+screens (R55-R64), the look-and-feel rounds (R65-R99) and the art rounds (A1-A5, A3b, Q1) are merged. What is next is
+in [05-roadmap.md](05-roadmap.md).
