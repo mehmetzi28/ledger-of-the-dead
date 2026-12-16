@@ -39,9 +39,9 @@ jobs:
           done
       - name: Click hunt (random presses on what the client drew; no broken words, no script errors)
         run: |
-          for h in "1 en day26" "2 tr day101"; do
+          for h in "1 en day26" "2 tr day101" "4 en day101 --late"; do
             set -- $h
-            timeout 600 ~/godot/godot --headless --path godot -- --hunt=150 --seed=$1 --lang=$2 --save=res://tests/fixtures/saves/$3.json 2>&1 | tee hunt.log
+            timeout 600 ~/godot/godot --headless --path godot -- --hunt=150 --seed=$1 --lang=$2 --save=res://tests/fixtures/saves/$3.json $4 2>&1 | tee hunt.log
             grep -q "HUNT done" hunt.log
             ! grep -q "HUNT BAD\|HUNT FAIL\|SCRIPT ERROR" hunt.log
           done
