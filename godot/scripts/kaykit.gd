@@ -22,6 +22,9 @@ static var _gear := {}
 static func body_of(plan: String, role: String, foe: bool, kind: String) -> String:
 	if plan == "hero":
 		return "Rogue_Hooded"
+	var q := quat_of(kind) if foe else ""
+	if q != "":
+		return q
 	if plan in ["golem", "crystal", "insect", "beast"]:
 		return ""
 	if not foe or plan == "skeleton":   # the dead you raise come back as bones, whatever they were
@@ -38,6 +41,19 @@ static func body_of(plan: String, role: String, foe: bool, kind: String) -> Stri
 		"ghoul": return "Barbarian"
 		"scarecrow": return "Ranger"
 		"wraith": return "Rogue_Hooded"
+	return ""
+
+
+## Q1: the foes a Quaternius monster fits better than any KayKit body: the winged devil-dragon for imps and the lords
+## of Hell, the bat for the gargoyle, the slime for The Hunger. "q:" bodies are built by Model._build_q.
+static func quat_of(kind: String) -> String:
+	var k := kind.to_lower()
+	if k == "imp" or k.contains("archdevil") or k == "abaddon" or k.contains("king of hell"):
+		return "q:Dragon"
+	if k.contains("gargoyle"):
+		return "q:Bat"
+	if k.contains("hunger"):
+		return "q:Slime"
 	return ""
 
 

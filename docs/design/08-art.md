@@ -38,6 +38,15 @@ Blue and purple stay reserved for Rare and Epic items and for mana. Fonts stay C
 | KayKit Medieval Hexagon 1.0 | the town's buildings (red set, recoloured to near-brown), scaffolding for unbuilt ones | `props` |
 | KayKit Forest Nature 1.0 | the valley's pines, bare trees and stones; the town's dead trees | `props` |
 | KayKit Halloween Bits 1.0 | the yard: gravestones, the iron fence, dead trees, the tomb, benches, a shrine | `props` |
+| Quaternius Fantasy Props MegaKit (Standard) | room dressing: bookcases, shelves, banners, chandeliers, chains, stores, weapon stands, clutter; the yard's camp kit | `godot/art/quaternius/props` |
+| Quaternius Stylized Nature MegaKit (Standard) | grass, ferns, toadstools, pebbles, dead, twisted and pine trees in the yard, earth rooms and valley | `godot/art/quaternius/nature` |
+| Quaternius Animated Monster Pack | the winged devil (imps, Archdevil, Abaddon, King of Hell), the bat (Stone Gargoyle), the slime (The Hunger) | `godot/art/quaternius/monsters` |
+
+Mehmet, 2026-12-16 (after A1-A5): "Can you mix it with quaternius models and will you add more details to do
+background." Quaternius packs are mixed in where KayKit has nothing. Their glTFs are copied by a script that drops the
+normal and roughness maps and darkens the colour maps with the same recipe (nature: saturation 0.3, brightness 0.5).
+The Ultimate Monsters pack (demons, orcs, yeti) is only on Google Drive, which refused downloads that day (quota);
+try again later for the devils and orcs.
 
 How to fetch a pack again: itch.io's free download (see the project notes); Kenney's site does not answer the cloud
 container.
@@ -65,6 +74,7 @@ by 35%, so two kinds wearing the same body still differ. The packs' hats are hid
 | A1 | KayKit fighters in fights, the yard, corpses, army cards, valley and town walkers; attack, cast, hit, death and walk animations | done (#176) |
 | A2 | Rooms and props: pack flagstones (earth for the warren, barrow and orchard) on every room floor, stone walls with wall torches behind the built rooms, pack candles and standing torches, coffins in the crypt, benches in the cathedral; the yard's gravestones, fence, dead trees and tomb from Halloween Bits | done (#177) |
 | A3 | Town buildings from Medieval Hexagon (bell tower, church, barracks, smithy, tavern, mill, mine, market...), scaffolding for unbuilt ones, sooty when burnt; the valley's pines, bare trees and rocks and the town's trees and graves from the Forest and Halloween packs | done (#178) |
-| A3b | The creatures the free packs have no body for, rebuilt in the packs' chunky shape (`Model._golem_k/_crystal_k/_insect_k/_beast_k`, flat colours, no grit): golems from the Forest rocks with a burning crack and moss on old ones, crystals as a gem-headed shard body with its own light, insects with split wing cases and big eyes (crawlers longer-legged, mites rounder), beasts with big heads and stubby legs (rats: round ears, bare tail). `godot/dev/gallery.gd` draws them all in a row | this PR |
+| A3b | The creatures the free packs have no body for, rebuilt in the packs' chunky shape (`Model._golem_k/_crystal_k/_insect_k/_beast_k`, flat colours, no grit): golems from the Forest rocks with a burning crack and moss on old ones, crystals as a gem-headed shard body with its own light, insects with split wing cases and big eyes (crawlers longer-legged, mites rounder), beasts with big heads and stubby legs (rats: round ears, bare tail). `godot/dev/gallery.gd` draws them all in a row | #181 |
 | A4 | One grade over the 3D view (saturation 0.82, contrast 1.08, brightness 0.97 on the arena's environment); the valley's places from the packs (stone arches over the gates' glow, houses, a well, the mine, a ring of stones, graves, the shrine; the Hell Tower and gallows keep their shapes) | #179 |
 | A5 | Menus and panels: every frame is one drawn plate (`Gothic.plate`: cut corners, a field lit from above, a bevelled rim; panels add a gold hairline and corner brackets; cards and page boxes keep their edge colour as a strip on the left, `Gothic.card`); buttons are bronze-rimmed plates (gold on hover, crimson when pressed); the top band gets a gold seam; the title has the hooded necromancer casting over the fire with four of the dead round it, and no Speed/Menu buttons; the cathedral's glass dimmed | #180 |
+| Q1 | Quaternius mixed in: monsters for devils, the gargoyle and The Hunger (`Model._build_q`, `KayKit.quat_of`); every room dressed along its walls by place (`arena._q_dress`: a library for the cathedral and abbey, chains and stores for the crypt, arms and banners for the throne, weeds and stones in the earth rooms, the camp kit in the yard); the valley's woods mixed with Quaternius trees and its open ground and river banks covered in grass, ferns and toadstools (`world._q_h`) | this PR |
