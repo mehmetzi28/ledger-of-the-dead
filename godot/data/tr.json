@@ -1,5 +1,12 @@
 {
  "TR_DICT": {
+  "+# mana": "+# mana",
+  "Ready in # turns": "# tur sonra hazır",
+  "Ready next turn": "Sonraki tur hazır",
+  "# left": "# kaldı",
+  "Souls # of #": "Ruh #/#",
+  "Answers the charge": "Hücuma karşılık verir",
+  "Not now": "Şimdi olmaz",
   "Ambience": "Ortam sesi",
   "Options": "Ayarlar",
   "Master volume": "Genel ses",

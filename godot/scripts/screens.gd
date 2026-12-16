@@ -1752,7 +1752,9 @@ func _cb_tile(t: Dictionary) -> Button:
 		tip += " (" + str(t.sub) + ")"
 	if str(t.get("tip", "")) != "":
 		tip += "\n" + str(t.tip)
-	b.tooltip_text = tip
+	b.set_meta("tip", tip)   # R90: the words go on a card over the bar (main._act_card), not a plain tooltip
+	b.mouse_entered.connect(func(): main._act_card(t, b, true))
+	b.mouse_exited.connect(func(): main._act_card(t, b, false))
 	b.pressed.connect(func(): main._press(str(t.a), t.get("k")))   # R64: the hunt found the tiles never pressed anything
 	var edge := Gothic.GOLD if t.get("ans", false) else Color("3a342c")
 	for st in ["normal", "hover", "pressed", "disabled", "focus"]:

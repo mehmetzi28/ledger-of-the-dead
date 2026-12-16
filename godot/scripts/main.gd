@@ -20,6 +20,7 @@ extends Node
 ##   --fxdemo[=SECS]  with --shot --at=enter: play each kind of blow, ward, heal and death on the fighters there and
 ##                    shoot SECS (default 0.3) after they start (R83)
 ##   --options        with --shot: the Options panel open (R87)
+##   --actcard=N      with --shot --at=enter: the card of the fight bar's Nth tile open, as if hovered (R90)
 ##   --wx=KIND[,SEASON]  show that weather (rain, storm, bloodrain, snow, fog, heat, clear) and season (thaw, sun,
 ##                    harvest, dark) whatever the day's is (R88)
 ##   --late           draw big pages in steps as a player sees them (R86), even in a hunt, smoke or shot
@@ -1040,6 +1041,10 @@ func _all_acts() -> Array:   # every button of the bar, the tiles inside their g
 
 
 func _draw_actions() -> void:
+	if _act:   # R90: the bar is drawn again: an open card goes with its tile
+		_act.queue_free()
+		_act = null
+		_act_b = null
 	for c in _acts.get_children():
 		_acts.remove_child(c)
 		c.queue_free()
@@ -1421,7 +1426,7 @@ func _auto() -> void:
 		for b in state.get("buttons", []):
 			if not (b.a in UI_ONLY):
 				want += 1
-		if shown != want or _hot.size() != mini(9, want) or str(_hot[0].tooltip_text).is_empty():
+		if shown != want or _hot.size() != mini(9, want) or str(_hot[0].get_meta("tip", "")).is_empty():
 			fail.call("the command bar shows %d tiles (%d keyed), the rules have %d buttons" % [shown, _hot.size(), want])
 			return
 		if not opts.has("shot"):   # R64: a tile press plays the turn (the tiles once pressed nothing)
@@ -1447,6 +1452,12 @@ func _auto() -> void:
 			var ik := str(all[clampi(int(opts.get("inspect", 0)), 0, all.size() - 1)].get("key", ""))
 			arena._on_hover(ik, true)
 			await get_tree().process_frame
+		if opts.has("actcard"):   # --actcard=N: the card of the bar's Nth tile (R90), as if hovered
+			var tiles := _all_acts()
+			if not tiles.is_empty():
+				var tb: Button = tiles[clampi(int(opts.get("actcard", 0)), 0, tiles.size() - 1)]
+				tb.mouse_entered.emit()
+				await get_tree().process_frame
 		if opts.has("fxdemo"):
 			await get_tree().create_timer(0.8).timeout
 			arena.fx_demo()
@@ -1744,6 +1755,148 @@ func _inspect(k: String, on: bool) -> void:
 	_insp.position = Vector2(clampf(x, 8.0, vs.x - _insp.size.x - 8.0), clampf(at.y - _insp.size.y * 0.5, 56.0, vs.y - _insp.size.y - 8.0))
 	_insp.modulate.a = 0.0
 	create_tween().tween_property(_insp, "modulate:a", 1.0, 0.12)
+
+
+## R90: hovering a tile of the fight's bar opens its card just above it: the sign, the name (and the elder's), what it
+## costs or gives, its cooldown, its key, and the game's own words for what it does.
+var _act: PanelContainer
+var _act_b: Control
+
+func _act_card(t: Dictionary, b: Control, on: bool) -> void:
+	if not on:
+		if _act_b == b and _act:
+			_act.queue_free()
+			_act = null
+			_act_b = null
+		return
+	if _act:
+		_act.queue_free()
+	_act_b = b
+	var ready_on := bool(t.get("on", true))
+	var p := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.07, 0.055, 0.045, 0.97)
+	sb.border_color = (Gothic.GOLD if ready_on else Color("5f574b")).darkened(0.2)
+	sb.set_border_width_all(1)
+	sb.border_width_top = 3
+	sb.set_corner_radius_all(4)
+	sb.set_content_margin_all(10)
+	sb.shadow_color = Color(0, 0, 0, 0.6)
+	sb.shadow_size = 8
+	p.add_theme_stylebox_override("panel", sb)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	v.custom_minimum_size.x = 300
+	p.add_child(v)
+	var hd := HBoxContainer.new()
+	hd.add_theme_constant_override("separation", 10)
+	v.add_child(hd)
+	var sign := Control.new()   # the tile's own sign, bigger
+	sign.custom_minimum_size = Vector2(44, 44)
+	var g := str(t.get("g", "dot"))
+	if t.has("ic") and t.ic is Dictionary and not t.ic.is_empty():
+		var fr: Control = _pic_frame(t.ic, 40)
+		sign.add_child(fr)
+	else:
+		var col: Color = _page.screens.CB_COL.get(g, Gothic.BONE)
+		sign.draw.connect(func(): _page.screens._cb_glyph(sign, g, Vector2(22, 22), 18.0, col if ready_on else col.darkened(0.5)))
+	hd.add_child(sign)
+	var names := VBoxContainer.new()
+	names.add_theme_constant_override("separation", 0)
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hd.add_child(names)
+	var nm := Label.new()
+	nm.text = str(t.get("name", ""))
+	nm.add_theme_font_override("font", Gothic.heading_font())
+	nm.add_theme_font_size_override("font_size", 19)
+	nm.add_theme_color_override("font_color", Gothic.GOLD if ready_on else Gothic.DIM)
+	names.add_child(nm)
+	var under := []
+	if t.has("nick"):
+		under.append(str(t.nick))
+	if str(t.get("sub", "")) != "":
+		under.append(str(t.sub))
+	if not under.is_empty():
+		var u := Label.new()
+		u.text = " · ".join(under)
+		u.add_theme_font_size_override("font_size", 13)
+		u.add_theme_color_override("font_color", Gothic.DIM)
+		names.add_child(u)
+	if int(t.get("n", 0)) > 0:   # its key, as a key cap
+		var kc := Label.new()
+		kc.text = str(int(t.n))
+		kc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		kc.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		kc.custom_minimum_size = Vector2(26, 26)
+		kc.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		var ks := StyleBoxFlat.new()
+		ks.bg_color = Color("1d1813")
+		ks.border_color = Color("5f574b")
+		ks.set_border_width_all(1)
+		ks.border_width_bottom = 3
+		ks.set_corner_radius_all(3)
+		kc.add_theme_stylebox_override("normal", ks)
+		kc.add_theme_color_override("font_color", Gothic.BONE)
+		kc.add_theme_font_size_override("font_size", 14)
+		hd.add_child(kc)
+	# what it takes and when it is ready, as small marked chips
+	var chips := HFlowContainer.new()
+	chips.add_theme_constant_override("h_separation", 6)
+	chips.add_theme_constant_override("v_separation", 4)
+	var chip := func(txt: String, c: Color) -> void:
+		var l := Label.new()
+		l.text = txt
+		l.add_theme_font_size_override("font_size", 13)
+		l.add_theme_color_override("font_color", c)
+		var cs := StyleBoxFlat.new()
+		cs.bg_color = Color(c.r, c.g, c.b, 0.12)
+		cs.border_color = Color(c.r, c.g, c.b, 0.5)
+		cs.set_border_width_all(1)
+		cs.set_corner_radius_all(9)
+		cs.content_margin_left = 8
+		cs.content_margin_right = 8
+		cs.content_margin_top = 1
+		cs.content_margin_bottom = 1
+		l.add_theme_stylebox_override("normal", cs)
+		chips.add_child(l)
+	if int(t.get("cost", 0)) > 0:
+		chip.call(T("%d mana" % int(t.cost)), Color("7aa6d8"))
+	elif int(t.get("gain", 0)) > 0:
+		chip.call(T("+%d mana" % int(t.gain)), Color("7aa6d8"))
+	if int(t.get("cd", 0)) > 0:
+		chip.call(T("Ready in %d turns" % int(t.cd)) if int(t.cd) != 1 else T("Ready next turn"), Gothic.BLOOD.lightened(0.2))
+	if t.has("count"):
+		chip.call(T("%d left" % int(t.count)), Gothic.BONE)
+	if t.has("of") and int(t.of) > 0:
+		chip.call(T("Souls %d of %d" % [int(t.get("souls", 0)), int(t.of)]), Gothic.GOLD)
+	if t.get("ans", false):
+		chip.call(T("Answers the charge"), Gothic.GOLD)
+	if not ready_on and int(t.get("cd", 0)) <= 0:
+		chip.call(T("Not now"), Gothic.DIM)
+	if chips.get_child_count() > 0:
+		v.add_child(chips)
+	var words := str(t.get("tip", "")).strip_edges()
+	if words != "":
+		var rt := RichTextLabel.new()
+		rt.bbcode_enabled = true
+		rt.fit_content = true
+		rt.scroll_active = false
+		rt.custom_minimum_size.x = 300
+		rt.add_theme_font_size_override("normal_font_size", 15)
+		rt.add_theme_color_override("default_color", BONE)
+		rt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var txt := words.replace("[", "[lb]")
+		rt.text = _num_rx.sub(txt, "[color=#%s]$1[/color]" % Gothic.GOLD.lightened(0.2).to_html(false), true)
+		v.add_child(rt)
+	_act = p
+	_ui.add_child(p)
+	p.reset_size()
+	var r := b.get_global_rect()
+	var vs := get_viewport().get_visible_rect().size
+	p.position = Vector2(clampf(r.position.x + r.size.x * 0.5 - p.size.x * 0.5, 8.0, vs.x - p.size.x - 8.0), maxf(56.0, r.position.y - p.size.y - 10.0))
+	p.modulate.a = 0.0
+	create_tween().tween_property(p, "modulate:a", 1.0, 0.1)
 
 
 func _insp_card(u: Dictionary) -> PanelContainer:
