@@ -83,7 +83,11 @@ func _ready() -> void:
 	_build_ui()
 	_load_sound()
 	Bridge.failed.connect(func(m): _say(m, BAD))
-	if opts.has("smoke") or opts.has("shot") or opts.has("listen") or opts.has("hunt"):
+	if opts.has("shot") and opts.get("at") == "menu":   # R84: a picture of the title screen
+		_show_menu()
+		await get_tree().create_timer(1.0).timeout
+		await _shot()
+	elif opts.has("smoke") or opts.has("shot") or opts.has("listen") or opts.has("hunt"):
 		_auto.call_deferred()
 	elif opts.has("save"):
 		_load_file(str(opts.save))
@@ -442,37 +446,126 @@ func _show_menu() -> void:
 	state = {}
 	arena.set_theme(-1)
 	arena.sync({"mode": "town"}, false)
+	arena.menu_view()
 	_set_battle_ui(false)
 	_rail_panel.visible = false
-	_sheet.offset_left = -600
+	_sheet.visible = false
 	_top_left.text = ""
 	_chips.visible = false
-	_top_mid.text = "Ledger of the Dead"
+	_top_mid.text = ""
 	_clear_sheet()
-	_sheet.visible = true
-	_sheet_box.add_child(_heading("Ledger of the Dead", GOLD, 34))
-	_sheet_box.add_child(_para("Your necromancer's ledger, drawn on an isometric field. Saves are kept for you; a save code (Settings, Copy the save code) or a save file from the old browser version still loads here.\n\nIn a fight: click a foe or press Tab to target, 1 to 9 for the first nine actions, the mouse wheel to come closer. F11: full screen."))
+	_title_screen()
+
+
+## R84: the title: the yard at night behind a great carved name, a column of tall buttons, the last save's day and
+## level under Continue, the ways to bring a save folded away until asked for.
+var _title: Control
+
+func _title_screen() -> void:
+	if _title and is_instance_valid(_title):
+		_title.queue_free()
+	_title = Control.new()
+	_title.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ui.add_child(_title)
+	var col := VBoxContainer.new()
+	col.position = Vector2(90, 86)
+	col.custom_minimum_size = Vector2(520, 0)
+	col.add_theme_constant_override("separation", 10)
+	_title.add_child(col)
+	var carved := func(txt: String, px: int, c: Color) -> Label:
+		var l := Label.new()
+		l.text = txt
+		if Gothic.heading_font():
+			l.add_theme_font_override("font", Gothic.heading_font())
+		l.add_theme_font_size_override("font_size", px)
+		l.add_theme_color_override("font_color", c)
+		l.add_theme_constant_override("outline_size", maxi(6, px / 7))
+		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+		l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
+		l.add_theme_constant_override("shadow_offset_y", 4)
+		col.add_child(l)
+		return l
+	carved.call("THE", 22, GOLD.darkened(0.15))
+	var name1: Label = carved.call("LEDGER", 104, GOLD)
+	name1.add_theme_constant_override("line_spacing", -30)
+	carved.call("OF THE DEAD", 52, BONE)
+	var rule := Control.new()   # a carved rule with a diamond at its heart
+	rule.custom_minimum_size = Vector2(420, 22)
+	rule.draw.connect(func():
+		var y := 11.0
+		rule.draw_line(Vector2(0, y), Vector2(180, y), GOLD.darkened(0.3), 2.0)
+		rule.draw_line(Vector2(240, y), Vector2(420, y), GOLD.darkened(0.3), 2.0)
+		rule.draw_colored_polygon(PackedVector2Array([Vector2(210, y - 8), Vector2(220, y), Vector2(210, y + 8), Vector2(200, y)]), GOLD)
+		rule.draw_circle(Vector2(184, y), 2.5, GOLD.darkened(0.3))
+		rule.draw_circle(Vector2(236, y), 2.5, GOLD.darkened(0.3)))
+	col.add_child(rule)
+	col.add_child(_para("A necromancer's reckoning: raise the dead, break the seven gates, keep the town alive.", DIM))
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 18
+	col.add_child(gap)
+	var big := func(txt: String, cb: Callable, sub := "") -> void:
+		var b := _button(txt, cb)
+		b.custom_minimum_size = Vector2(380, 58 if sub == "" else 70)
+		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		b.add_theme_font_size_override("font_size", 26)
+		if Gothic.heading_font():
+			b.add_theme_font_override("font", Gothic.heading_font())
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		if sub != "":
+			b.text = txt + "\n"
+			var sl := Label.new()
+			sl.text = sub
+			sl.add_theme_font_size_override("font_size", 15)
+			sl.add_theme_color_override("font_color", DIM)
+			sl.position = Vector2(18, 40)
+			sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			b.add_child(sl)
+		col.add_child(b)
 	if FileAccess.file_exists(SAVE_PATH):
-		_sheet_box.add_child(_button("Continue", func(): _load_text(FileAccess.get_file_as_string(SAVE_PATH))))
-	_sheet_box.add_child(_button("Start a new game", func(): _apply(Bridge.call_cmd({"cmd": "new_game"}))))
+		var txt := FileAccess.get_file_as_string(SAVE_PATH)
+		var sub := ""
+		var d = JSON.parse_string(txt) if txt.begins_with("{") else null
+		if d is Dictionary and d.has("day"):
+			sub = "Day %d" % int(d.day)
+			if d.get("player") is Dictionary and d.player.has("lvl"):
+				sub += "  ·  level %d" % int(d.player.lvl)
+			if d.get("army") is Array:
+				sub += "  ·  %d dead at your side" % d.army.size()
+		big.call("Continue", func(): _load_text(FileAccess.get_file_as_string(SAVE_PATH)), sub)
+	big.call("Start a new game", func(): _apply(Bridge.call_cmd({"cmd": "new_game"})))
+	var more := VBoxContainer.new()
+	more.visible = false
+	more.custom_minimum_size = Vector2(380, 0)
+	more.add_theme_constant_override("separation", 6)
+	big.call("Bring a save", func(): more.visible = not more.visible)
+	col.add_child(more)
 	var fx := "res://tests/fixtures/saves"   # the bot's saves, while developing (a build leaves tests/ out)
-	for d in ["day26", "day101"]:
-		var p := fx.path_join(d + ".json")
+	for dname in ["day26", "day101"]:
+		var p := fx.path_join(dname + ".json")
 		if FileAccess.file_exists(p):
-			_sheet_box.add_child(_button("Load the bot's save, " + d.replace("day", "day "), func(): _load_file(p)))
-	_sheet_box.add_child(_heading("Bring a save", GOLD, 18))
+			more.add_child(_button("Load the bot's save, " + dname.replace("day", "day "), func(): _load_file(p)))
 	var code := LineEdit.new()
 	code.placeholder_text = "Paste a save code here"
-	_sheet_box.add_child(code)
-	_sheet_box.add_child(_button("Load the code", func(): _load_text(code.text)))
+	more.add_child(code)
+	more.add_child(_button("Load the code", func(): _load_text(code.text)))
 	var fd := FileDialog.new()
 	fd.file_mode = FileDialog.FILE_MODE_OPEN_FILE
 	fd.access = FileDialog.ACCESS_FILESYSTEM
 	fd.filters = PackedStringArray(["*.txt, *.json ; Save files"])
 	fd.use_native_dialog = true
 	fd.file_selected.connect(func(p): _load_file(p))
-	_sheet_box.add_child(fd)
-	_sheet_box.add_child(_button("Open a save file…", func(): fd.popup_centered_ratio(0.6)))
+	more.add_child(fd)
+	more.add_child(_button("Open a save file…", func(): fd.popup_centered_ratio(0.6)))
+	var help := _para("In a fight: click a foe or press Tab to target, 1 to 9 for the first nine actions, the mouse wheel to come closer. F11: full screen.", DIM.darkened(0.2))
+	help.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	help.offset_left = 90
+	help.offset_right = -90
+	help.offset_top = -48
+	help.offset_bottom = -18
+	_title.add_child(help)
+	_title.modulate.a = 0.0
+	_title.create_tween().tween_property(_title, "modulate:a", 1.0, 0.9).set_trans(Tween.TRANS_SINE)
 
 
 func _load_file(path: String) -> void:
@@ -513,6 +606,10 @@ func _apply(res: Dictionary) -> void:
 		_say(str(res.get("error", "Something went wrong.")), BAD)
 		if typeof(res.get("state")) != TYPE_DICTIONARY:
 			return
+	if _title and is_instance_valid(_title) and typeof(res.get("state")) == TYPE_DICTIONARY:
+		_title.queue_free()   # R84: a game is open: the title goes
+		_title = null
+		_sheet.visible = true
 	var prev_mode := str(state.get("mode", ""))
 	var prev_room := int(state.get("run", {}).get("room", -1)) if state.has("run") else -1
 	state = res.get("state", {})
