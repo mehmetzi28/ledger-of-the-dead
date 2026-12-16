@@ -1541,6 +1541,12 @@ func _auto() -> void:
 		speed = 1.0
 		await _press("act", "strike")
 		await get_tree().create_timer(float(opts.get("wait", 1.2))).timeout   # --wait=SEC: how long after the press
+		for step in str(opts.get("then", "")).split(";", false):   # R96: --then=a:k;...: presses on the raise screen
+			var ak := step.split(":", true, 1)
+			await _press(ak[0], ak[1] if ak.size() > 1 and ak[1] != "" else null)
+			await get_tree().create_timer(float(opts.get("thenwait", 0.5))).timeout
+		if opts.has("dumpcorpse"):
+			print("CORPSE ", JSON.stringify(state.get("screens", {}).get("corpse:0", {}).get("acts", [])).left(600))
 		await _shot()
 		return
 	var turns := 0

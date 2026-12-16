@@ -221,7 +221,7 @@ static func cutRelease(id = null):
 	return true
 
 static func cutRelBtn(c = null):
-	return ((("<button class=\"btn small\" data-a=\"release\" data-k=\"" + J.s((c.get("id") if c is Dictionary else J.g(c, "id")))) + "\" title=\"Spend the body: its spirit goes into your lantern\">Release its spirit</button>") if J.t(cutRelCan(c)) else "")
+	return ((("<button class=\"btn small\" data-a=\"cutrel\" data-k=\"" + J.s((c.get("id") if c is Dictionary else J.g(c, "id")))) + "\" title=\"Spend the body: its spirit goes into your lantern\">Release its spirit</button>") if J.t(cutRelCan(c)) else "")
 
 static func cutHonourAppr():
 	if (not J.t(cutOn()) or (not J.eq(J.typeof_(J.fv(L_GameAppr.apprL)), "function"))):
