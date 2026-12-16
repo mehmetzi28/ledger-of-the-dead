@@ -175,6 +175,7 @@ func build(u: Dictionary, col: Color, foe: bool) -> void:
 		var body := KayKit.body_of(plan, role, foe, kind)
 		if body != "" and _build_kit(body, role, col, foe, u):
 			return
+	var chunky := kits_on   # A6: the creatures no pack has a body for, built in the packs' chunky shape
 	match plan:
 		"hero": _hero(col, eye)
 		"skeleton": _skeleton(col, eye)
@@ -182,17 +183,17 @@ func build(u: Dictionary, col: Color, foe: bool) -> void:
 		"robed": _robed(col, eye)
 		"knight": _knight(col, eye)
 		"wraith": _wraith(col, eye)
-		"golem": _golem(col, eye)
+		"golem": _golem_k(col, eye, bool(u.get("elite", false)) or bool(u.get("boss", false))) if chunky else _golem(col, eye)
 		"scarecrow": _scarecrow(col, eye)
-		"crystal": _crystal(col, eye)
-		"insect": _insect(col, eye)
-		"beast": _beast(col, eye)
+		"crystal": _crystal_k(col, eye) if chunky else _crystal(col, eye)
+		"insect": _insect_k(col, eye, kind) if chunky else _insect(col, eye)
+		"beast": _beast_k(col, eye, kind) if chunky else _beast(col, eye)
 	if is_devil(kind) and plan != "beast":
 		_horns(col.darkened(0.5))
 		if bool(u.get("boss", false)) or kind.to_lower().contains("devil"):
 			_wings(col.darkened(0.35))
-	if plan != "beast" and plan != "insect":
-		_arm_gear(role, col)
+	if plan != "beast" and plan != "insect" and not (chunky and plan in ["golem", "crystal"]):
+		_arm_gear(role, col)   # A6: a chunky golem fights with its fists, a crystal with its shards
 	if bool(u.get("boss", false)):
 		_crown()
 	elif bool(u.get("elite", false)):
@@ -561,6 +562,203 @@ func _beast(col: Color, eye: Material) -> void:
 			box(l, Vector3(0.07, 0.03, 0.1), dark, Vector3(0, -0.38, 0.03))
 	var tail := joint("tail", body, Vector3(0, 0.04, -0.4), Vector3(-0.9, 0, 0))
 	limb(tail, 0.03, 0.008, 0.5, dark)
+	height = 0.85
+
+
+# ---------------------------------------------------------------- A6: chunky creatures
+## A smooth flat colour, the way the packs' atlases read (no grit).
+func flat(c: Color, rough := 0.8, emit := 0.0, alpha := 1.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(c.r, c.g, c.b, alpha)
+	m.roughness = rough
+	if emit > 0.0:
+		m.emission_enabled = true
+		m.emission = c
+		m.emission_energy_multiplier = emit
+	if alpha < 1.0:
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mats.append(m)
+	return m
+
+
+## One of the Forest pack's rocks, scaled to `size`, its atlas washed in `tint`.
+func rock(parent: Node3D, name: String, size: Vector3, pos: Vector3, rot := Vector3.ZERO, tint := Color.WHITE) -> MeshInstance3D:
+	var m := KayKit.prop_mesh(name)
+	if m == null:
+		return box(parent, size, flat(tint), pos, rot)
+	var ab := m.get_aabb()
+	var mi := MeshInstance3D.new()
+	mi.mesh = m
+	var src := m.surface_get_material(0) as StandardMaterial3D
+	var sm := StandardMaterial3D.new()
+	if src:
+		sm.albedo_texture = src.albedo_texture
+	sm.albedo_color = tint
+	sm.roughness = 0.95
+	mats.append(sm)
+	mi.material_override = sm
+	mi.scale = Vector3(size.x / maxf(ab.size.x, 0.01), size.y / maxf(ab.size.y, 0.01), size.z / maxf(ab.size.z, 0.01))
+	# centre the rock on pos whatever its own pivot
+	var c := ab.get_center() * mi.scale
+	mi.position = pos - Basis.from_euler(rot) * c
+	mi.rotation = rot
+	parent.add_child(mi)
+	return mi
+
+
+## A golem: boulders for a chest and fists, stubby rock legs, a small head sunk between the shoulders, a rune burning in
+## its chest; moss on the shoulders of the old ones.
+func _golem_k(col: Color, eye: Material, old: bool) -> void:
+	var w := Color.WHITE.lerp(col, 0.4)
+	var tint := Color(w.r * 1.9, w.g * 1.85, w.b * 1.8)   # the pack's rock atlas is dark (A3): lift it
+	var dark := Color(tint.r * 0.7, tint.g * 0.7, tint.b * 0.7)
+	var rune := flat(Color("ff7a30"), 0.5, 2.2)
+	_frame(0.36)
+	j.arm_l.position = Vector3(-0.42, 0.42, 0)
+	j.arm_r.position = Vector3(0.42, 0.42, 0)
+	j.leg_l.position = Vector3(-0.16, 0, 0)
+	j.leg_r.position = Vector3(0.16, 0, 0)
+	for s in [-1, 1]:
+		var leg: Node3D = j["leg_l" if s < 0 else "leg_r"]
+		rock(leg, "Rock_1_A_Color1", Vector3(0.26, 0.3, 0.28), Vector3(0, -0.2, 0.02), Vector3(0, s * 0.6, 0), dark)
+		var arm: Node3D = j["arm_l" if s < 0 else "arm_r"]
+		rock(arm, "Rock_3_C_Color1", Vector3(0.3, 0.28, 0.3), Vector3(s * 0.04, 0.02, 0), Vector3(0, s * 1.1, 0), tint)   # the shoulder
+		rock(arm, "Rock_1_C_Color1", Vector3(0.17, 0.24, 0.17), Vector3(0, -0.2, 0.02), Vector3.ZERO, dark)
+		rock(arm, "Rock_3_A_Color1", Vector3(0.3, 0.27, 0.3), Vector3(0, -0.4, 0.05), Vector3(0, s * 0.4, 0), tint)   # the fist
+		if old:
+			rock(arm, "Bush_2_A_Color1", Vector3(0.2, 0.1, 0.2), Vector3(s * 0.03, 0.15, -0.02), Vector3.ZERO, Color("6f7a52"))
+	var t: Node3D = j.torso
+	rock(t, "Rock_3_A_Color1", Vector3(0.7, 0.56, 0.5), Vector3(0, 0.26, -0.02), Vector3(0, 0.4, 0), tint)
+	rock(t, "Rock_1_C_Color1", Vector3(0.42, 0.22, 0.36), Vector3(0, 0.0, 0), Vector3.ZERO, dark)   # the hips
+	var g := joint("rune", t, Vector3(0, 0.27, 0.25))
+	for i in 4:   # a crack down the chest with the fire showing through
+		box(g, Vector3(0.025, 0.1, 0.02), rune, Vector3(0.025 * (1 if i % 2 == 0 else -1), 0.12 - i * 0.08, 0), Vector3(0, 0, 0.45 * (1 if i % 2 == 0 else -1)))
+	var h: Node3D = j.head
+	h.position = Vector3(0, 0.5, 0.1)
+	rock(h, "Rock_1_A_Color1", Vector3(0.24, 0.2, 0.22), Vector3(0, 0.06, 0), Vector3(0, 0.3, 0), tint)
+	box(h, Vector3(0.18, 0.035, 0.04), flat(Color("1a1612")), Vector3(0, 0.08, 0.1))   # a brow over the eyes
+	ball(h, 0.03, eye, Vector3(-0.05, 0.05, 0.11))
+	ball(h, 0.03, eye, Vector3(0.05, 0.05, 0.11))
+	height = 1.3
+
+
+## A crystal: a gem for a head with its light inside, a faceted chest, shard shoulders and blade arms, short legs of
+## stone the crystal grew from.
+func _crystal_k(col: Color, eye: Material) -> void:
+	var c := col.lightened(0.15)
+	var glass := flat(c, 0.15, 0.35, 0.85)
+	glass.metallic = 0.3
+	var deep := flat(c.darkened(0.35), 0.2, 0.2, 0.9)
+	var core := flat(c.lightened(0.45), 0.3, 2.6)
+	var base := Color("6a625a").lerp(col, 0.15)
+	_frame(0.34)
+	j.arm_l.position = Vector3(-0.3, 0.36, 0)
+	j.arm_r.position = Vector3(0.3, 0.36, 0)
+	for s in [-1, 1]:
+		var leg: Node3D = j["leg_l" if s < 0 else "leg_r"]
+		rock(leg, "Rock_1_C_Color1", Vector3(0.17, 0.32, 0.18), Vector3(0, -0.18, 0), Vector3(0, s * 0.5, 0), base)
+		var arm: Node3D = j["arm_l" if s < 0 else "arm_r"]
+		cyl(arm, 0.0, 0.09, 0.34, glass, Vector3(s * 0.04, 0.12, 0), Vector3(0, 0, -s * 0.5), 5)   # the shoulder shard
+		cyl(arm, 0.07, 0.05, 0.22, deep, Vector3(0, -0.1, 0), Vector3.ZERO, 5)
+		cyl(arm, 0.06, 0.0, 0.36, glass, Vector3(0, -0.38, 0.04), Vector3(0.15, 0, 0), 4)   # a blade for a hand
+	var t: Node3D = j.torso
+	var chest := cyl(t, 0.26, 0.14, 0.42, glass, Vector3(0, 0.22, 0), Vector3.ZERO, 6)
+	chest.scale = Vector3(1, 1, 0.8)
+	cyl(t, 0.14, 0.0, 0.16, deep, Vector3(0, -0.06, 0), Vector3.ZERO, 6)
+	ball(t, 0.08, core, Vector3(0, 0.25, 0.05), Vector3.ONE, 8)
+	for i in 3:   # shards breaking out of the back
+		cyl(t, 0.0, 0.05, 0.28 - i * 0.05, deep, Vector3((i - 1) * 0.12, 0.42, -0.12), Vector3(-0.5, 0, (i - 1) * -0.4), 4)
+	var h: Node3D = j.head
+	h.position = Vector3(0, 0.48, 0.02)
+	cyl(h, 0.0, 0.2, 0.26, glass, Vector3(0, 0.27, 0), Vector3.ZERO, 6)   # a big gem: pointed crown
+	cyl(h, 0.2, 0.0, 0.18, glass, Vector3(0, 0.05, 0), Vector3.ZERO, 6)   # and keel
+	ball(h, 0.06, core, Vector3(0, 0.14, 0), Vector3.ONE, 8)
+	ball(h, 0.035, eye, Vector3(-0.07, 0.15, 0.15))
+	ball(h, 0.035, eye, Vector3(0.07, 0.15, 0.15))
+	var lamp := OmniLight3D.new()
+	lamp.light_color = c.lightened(0.3)
+	lamp.light_energy = 0.6
+	lamp.omni_range = 1.4
+	lamp.position = Vector3(0, 0.3, 0.2)
+	t.add_child(lamp)
+	height = 1.35
+
+
+## An insect: a domed shell split down the back, a big head with round eyes and mandibles, six short jointed legs;
+## mites are rounder, crawlers and weavers longer in the leg.
+func _insect_k(col: Color, eye: Material, kind: String) -> void:
+	var k := kind.to_lower()
+	var long := k.contains("crawler") or k.contains("weaver")
+	var round := k.contains("mite") or k.contains("flies")
+	var shell := flat(col, 0.4)
+	shell.metallic = 0.25
+	var belly := flat(col.darkened(0.45), 0.6)
+	var legc := flat(col.darkened(0.6), 0.6)
+	var body := joint("body", self, Vector3(0, 0.34, 0))
+	var dome := Vector3(1.1, 0.8, 1.0) if round else Vector3(1.0, 0.72, 1.3)
+	for s in [-1, 1]:   # two wing cases meeting at a seam
+		var half := ball(body, 0.26, shell, Vector3(s * 0.065, 0.06, -0.14), dome * Vector3(0.55, 1, 1), 14)
+		half.rotation = Vector3(0, 0, s * 0.08)
+	ball(body, 0.22, belly, Vector3(0, -0.02, -0.12), Vector3(1.0, 0.55, 1.25), 12)
+	ball(body, 0.13, belly, Vector3(0, 0.02, 0.12), Vector3(1.1, 0.8, 0.9), 12)   # the thorax
+	var head := joint("head", body, Vector3(0, 0.04, 0.25))
+	ball(head, 0.15, shell, Vector3.ZERO, Vector3(1.05, 0.9, 0.95), 14)
+	for s in [-1, 1]:
+		ball(head, 0.05, eye, Vector3(s * 0.08, 0.04, 0.1), Vector3.ONE, 8)
+		var mand := cyl(head, 0.0, 0.035, 0.16, legc, Vector3(s * 0.06, -0.06, 0.16), Vector3(1.5, 0, s * 0.5), 5)
+		mand.scale = Vector3(1, 1, 0.7)
+		cyl(head, 0.006, 0.012, 0.22, legc, Vector3(s * 0.06, 0.14, 0.06), Vector3(0.6, 0, s * 0.5), 4)   # feelers
+	var reach := 1.35 if long else 1.0
+	for i in 3:
+		for s in [-1, 1]:
+			var l := joint("leg%d%s" % [i, "l" if s < 0 else "r"], body, Vector3(s * 0.16, -0.02, 0.12 - i * 0.14), Vector3(0, (i - 1) * -s * 0.4, s * 0.9))
+			cyl(l, 0.035, 0.03, 0.16 * reach, legc, Vector3(0, -0.08 * reach, 0), Vector3.ZERO, 6)
+			ball(l, 0.035, legc, Vector3(0, -0.16 * reach, 0), Vector3.ONE, 6)
+			cyl(l, 0.03, 0.012, 0.24 * reach, legc, Vector3(s * -0.09 * reach, -0.27 * reach, 0), Vector3(0, 0, s * -0.85), 6)
+	height = 0.8
+
+
+## A beast: a big head with a blunt muzzle and ears, a thick chest, stubby legs and paws, a tail; rats have round ears,
+## a pointed snout and a long bare tail.
+func _beast_k(col: Color, eye: Material, kind: String) -> void:
+	var rat := kind.to_lower().contains("rat")
+	var fur := flat(col, 0.95)
+	var dark := flat(col.darkened(0.4), 0.95)
+	var skin := flat(Color("b08a80").lerp(col, 0.3), 0.7)
+	var body := joint("body", self, Vector3(0, 0.36, 0))
+	ball(body, 0.24, fur, Vector3(0, 0.02, -0.1), Vector3(0.95, 0.85, 1.4), 14)
+	ball(body, 0.22, fur, Vector3(0, 0.07, 0.14), Vector3(1.05, 1.0, 1.0), 14)   # the chest
+	if not rat:
+		for i in 4:
+			cyl(body, 0.0, 0.035, 0.12, dark, Vector3(0, 0.27 - i * 0.02, 0.14 - i * 0.12), Vector3(-0.4, 0, 0), 5)   # hackles
+	var head := joint("head", body, Vector3(0, 0.2, 0.34))
+	ball(head, 0.17, fur, Vector3.ZERO, Vector3(1.05, 0.95, 1.0), 14)
+	if rat:
+		cyl(head, 0.02, 0.1, 0.2, fur, Vector3(0, -0.04, 0.17), Vector3(PI / 2, 0, 0), 8)
+		ball(head, 0.03, skin, Vector3(0, -0.04, 0.27), Vector3.ONE, 6)
+	else:
+		var muzzle := box(head, Vector3(0.16, 0.11, 0.16), dark, Vector3(0, -0.05, 0.15))
+		muzzle.rotation.x = 0.1
+		ball(head, 0.035, flat(Color("1a1412")), Vector3(0, -0.01, 0.23), Vector3.ONE, 6)
+	for s in [-1, 1]:
+		if rat:
+			var ear := ball(head, 0.08, skin, Vector3(s * 0.12, 0.13, -0.03), Vector3(1, 1, 0.3), 10)
+			ear.rotation.y = s * 0.4
+		else:
+			var ear := cyl(head, 0.0, 0.07, 0.16, dark, Vector3(s * 0.1, 0.16, -0.02), Vector3(-0.25, 0, s * 0.35), 4)
+			ear.scale = Vector3(1, 1, 0.5)
+		ball(head, 0.035, eye, Vector3(s * 0.07, 0.04, 0.13), Vector3.ONE, 8)
+		cyl(head, 0.0, 0.016, 0.06, flat(BONE, 0.5), Vector3(s * 0.04, -0.11, 0.2 if not rat else 0.24), Vector3(PI, 0, 0), 4)   # fangs
+	for i in 2:
+		for s in [-1, 1]:
+			var l := joint("leg%d%s" % [i, "l" if s < 0 else "r"], body, Vector3(s * 0.14, -0.1, 0.17 - i * 0.36))
+			limb(l, 0.07, 0.05, 0.24, fur)
+			ball(l, 0.065, dark, Vector3(0, -0.24, 0.03), Vector3(1, 0.6, 1.3), 8)   # the paw
+	var tail := joint("tail", body, Vector3(0, 0.06, -0.42), Vector3(-1.0 if rat else -0.6, 0, 0))
+	if rat:
+		limb(tail, 0.03, 0.006, 0.6, skin)
+	else:
+		limb(tail, 0.06, 0.02, 0.36, fur)
 	height = 0.85
 
 
