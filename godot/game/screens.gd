@@ -22,11 +22,17 @@ static func S() -> Dictionary:
 static func tx(s) -> String:   # the player's language
 	return L_PageReader.tx(J.s(s))
 
-static func _ic(html) -> Dictionary:   # a painted icon's {k, tier, rank}, as the page reader gives it
-	var h := L_PageReader.mark_icons(J.s(html))
+static var _ic_memo := {}
+static func _ic(html) -> Dictionary:   # a painted icon's {k, tier, rank}, as the page reader gives it (R78: remembered)
+	var src := J.s(html)
+	var hit = _ic_memo.get(src)
+	if hit != null: return hit.duplicate()
+	var h := L_PageReader.mark_icons(src)
 	var m := L_PageReader._re("<lotdicon k=\"([^\"]*)\" tier=\"([^\"]*)\" rank=\"([^\"]*)\"").search(h)
-	if m == null: return {}
-	return {"k": m.get_string(1), "tier": m.get_string(2), "rank": m.get_string(3)}
+	var o := {} if m == null else {"k": m.get_string(1), "tier": m.get_string(2), "rank": m.get_string(3)}
+	if _ic_memo.size() > 2000: _ic_memo.clear()
+	_ic_memo[src] = o
+	return o.duplicate()
 
 static var _body_memo := {}
 static func _tree(html: String) -> Array:   # a piece of HTML as the page reader lays it out
@@ -164,6 +170,10 @@ static func gate_card(i: int) -> Dictionary:
 		"locked": locked, "unlock": int(J.n(J.g(R, "unlock"))), "met": met, "cursed": J.t(L_GameGateRules.gateMod(float(i))),
 		"g1": J.s(GL[0]), "g2": J.s(GL[1]), "boss": tx(J.gi(J.g(D_, "boss"), 0.0)) if met else "",
 		"ic": _ic(L_UiIcons.ico(J.gi(J.g(D_, "boss"), 0.0), float(i), {"boss": true})) if met else {}}
+	var bk := J.s(J.g(L_Scenes.VIEW, "lang")) + "|" + html
+	if _gate_body.has(bk):   # R78: the same gate text, the same body
+		o["body"] = _gate_body[bk]
+		return o
 	var body := []
 	for top in _inner(_tree(html), "gate"):
 		if not (top is Dictionary): continue
@@ -176,7 +186,11 @@ static func gate_card(i: int) -> Dictionary:
 		else:
 			body.append(top)
 	o["body"] = body
+	if _gate_body.size() > 60: _gate_body.clear()
+	_gate_body[bk] = body
 	return o
+
+static var _gate_body := {}
 
 # a skill (skillsHTML): its sigil, name and rank drawn by the screen; its lines and buttons from the web row
 static func skill_place(sk, rk, lines, btn, locked) -> Variant:

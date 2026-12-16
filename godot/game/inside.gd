@@ -347,7 +347,9 @@ static func _top():
 			return null
 			pass
 		return {}
-	var _f31 = func():
+	var _f31 = func(c_x = null):   # R78: {"nocode": true} (the client's autosave) leaves out the long save code
+		if c_x is Dictionary and J.t(c_x.get("nocode")):
+			return {"save": J.call_static("JSON", "stringify", [L_GameData.S])}
 		return {"save": J.call_static("JSON", "stringify", [L_GameData.S]), "code": L_GamePlayer.exportCode()}
 	var _f32 = func(c_8 = null):
 		var t_1 = {"id": J.s((c_8.get("id") if c_8 is Dictionary else J.g(c_8, "id"))), "value": J.s(("" if ((c_8.get("value") if c_8 is Dictionary else J.g(c_8, "value")) == null) else (c_8.get("value") if c_8 is Dictionary else J.g(c_8, "value")))), "tagName": "INPUT", "dataset": {}}
@@ -2271,6 +2273,9 @@ static func state():
 			return {"m": tx((x.get("m") if x is Dictionary else J.g(x, "m"))), "c": ((x.get("c") if x is Dictionary else J.g(x, "c")) if J.t((x.get("c") if x is Dictionary else J.g(x, "c"))) else "")}
 		if o is Dictionary: o["run"] = {"di": J.bor((r.get("di") if r is Dictionary else J.g(r, "di")), 0.0), "place": place, "gate": tx(_t10), "room": J.bor((r.get("room") if r is Dictionary else J.g(r, "room")), 0.0), "rooms": J.bor((r.get("rooms") if r is Dictionary else J.g(r, "rooms")), 0.0), "turn": J.bor((r.get("turn") if r is Dictionary else J.g(r, "turn")), 0.0), "kind": ((r.get("roomKind") if r is Dictionary else J.g(r, "roomKind")) if J.t((r.get("roomKind") if r is Dictionary else J.g(r, "roomKind"))) else "fight"), "tower": J.bor((r.get("tw") if r is Dictionary else J.g(r, "tw")), 0.0), "boss": (not not (J.t((r.get("enemies") if r is Dictionary else J.g(r, "enemies"))) and J.mc_some((r.get("enemies") if r is Dictionary else J.g(r, "enemies")), _f18))), "log": J.mc_map(((r.get("log") if r is Dictionary else J.g(r, "log")) if J.t((r.get("log") if r is Dictionary else J.g(r, "log"))) else []), _f19)}
 		else: J.sk(o, "run", {"di": J.bor((r.get("di") if r is Dictionary else J.g(r, "di")), 0.0), "place": place, "gate": tx(_t10), "room": J.bor((r.get("room") if r is Dictionary else J.g(r, "room")), 0.0), "rooms": J.bor((r.get("rooms") if r is Dictionary else J.g(r, "rooms")), 0.0), "turn": J.bor((r.get("turn") if r is Dictionary else J.g(r, "turn")), 0.0), "kind": ((r.get("roomKind") if r is Dictionary else J.g(r, "roomKind")) if J.t((r.get("roomKind") if r is Dictionary else J.g(r, "roomKind"))) else "fight"), "tower": J.bor((r.get("tw") if r is Dictionary else J.g(r, "tw")), 0.0), "boss": (not not (J.t((r.get("enemies") if r is Dictionary else J.g(r, "enemies"))) and J.mc_some((r.get("enemies") if r is Dictionary else J.g(r, "enemies")), _f18))), "log": J.mc_map(((r.get("log") if r is Dictionary else J.g(r, "log")) if J.t((r.get("log") if r is Dictionary else J.g(r, "log"))) else []), _f19)})
+		if o is Dictionary and o.get("run") is Dictionary:   # R78: what the last room gave, for the spoils flying home
+			o["run"]["lastGold"] = J.n(J.g(r, "lastGold")) if J.t(J.g(r, "lastGold")) else 0.0
+			o["run"]["lastXp"] = J.n(J.g(r, "lastXp")) if J.t(J.g(r, "lastXp")) else 0.0
 		if o is Dictionary: o["foes"] = J.mc_map(((r.get("enemies") if r is Dictionary else J.g(r, "enemies")) if J.t((r.get("enemies") if r is Dictionary else J.g(r, "enemies"))) else []), J.fv(foeUnit))
 		else: J.sk(o, "foes", J.mc_map(((r.get("enemies") if r is Dictionary else J.g(r, "enemies")) if J.t((r.get("enemies") if r is Dictionary else J.g(r, "enemies"))) else []), J.fv(foeUnit)))
 		if o is Dictionary: o["target"] = (J.s((r.get("target") if r is Dictionary else J.g(r, "target"))) if ((r.get("target") if r is Dictionary else J.g(r, "target")) != null) else null)

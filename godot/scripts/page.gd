@@ -123,8 +123,25 @@ func _node(n: Dictionary, width: float, parent_layout: String) -> Control:
 			return _bar(n, parent_layout)
 		"hr":
 			return HSeparator.new()
-		"screen":
-			return screens.build(n, width)
+		"screen":   # R78: a native screen whose data did not change is moved over, like a box
+			var sd: Dictionary = main.state.get("screens", {}) if main.state.get("screens") is Dictionary else {}
+			var skey := ["scr", n, width, sd.get(str(n.get("k", "")))].hash()
+			var sold = _pool.get(skey)
+			if sold != null and is_instance_valid(sold) and not sold.is_queued_for_deletion() and not _pool_next.has(skey):
+				_pool.erase(skey)
+				var sup: Node = sold.get_parent()
+				while sup != null and not sup.has_meta("blk"):
+					sup = sup.get_parent()
+				if sup != null:
+					sup.set_meta("torn", true)
+				if sold.get_parent() != null:
+					sold.get_parent().remove_child(sold)
+				_pool_next[skey] = sold
+				return sold
+			var sb = screens.build(n, width)
+			if sb != null and not _pool_next.has(skey):
+				_pool_next[skey] = sb
+			return sb
 		"sel":
 			var ob := OptionButton.new()
 			var opts: Array = n.get("opts", [])

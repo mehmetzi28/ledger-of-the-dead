@@ -554,6 +554,7 @@ func _apply(res: Dictionary) -> void:
 			arena.set_theme(-1)
 		if prev_mode == "battle" and mode == "raise":
 			_show_banner(T("Victory"), GOLD)
+			_loot_fly()
 		elif prev_mode != "defeat" and mode == "defeat":
 			_show_banner(T("Defeat"), BAD)
 	busy = false
@@ -609,7 +610,7 @@ func _show_banner(txt: String, c: Color, small := false) -> void:
 
 
 func _autosave() -> void:
-	var res := Bridge.call_cmd({"cmd": "export"})
+	var res := Bridge.call_cmd({"cmd": "export", "nocode": true})
 	if res.get("ok", false):
 		var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 		if f:
@@ -1440,3 +1441,75 @@ func _insp_refresh() -> void:   # R75: the card follows the fight: fresh numbers
 		_insp = null
 	if not _unit_of(ik).is_empty() and arena.figures.has(ik) and arena.figures[ik]._hover:
 		_inspect(ik, true)
+
+
+# ------------------------------------------------------------------ R78: the spoils fly home
+## After a won room the gold leaves the fallen as coins that fly to the purse in the top bar, where the number counts up
+## as they land; the XP rises off the hero's plate.
+func _loot_fly() -> void:
+	if opts.has("hunt") or opts.has("smoke"):
+		return
+	var r: Dictionary = state.get("run", {})
+	var g := int(r.get("lastGold", 0))
+	var xp := int(r.get("lastXp", 0))
+	var v: Dictionary = _chips.get_meta("v")
+	var from := float(state.get("gold", 0)) - g
+	var starts: Array = []
+	for k in arena.figures:
+		var f = arena.figures[k]
+		if str(f.side) == "foe":
+			starts.append(arena.cam.unproject_position(f.global_position + Vector3(0, 0.6, 0)))
+	if xp > 0:
+		var xl := Label.new()
+		xl.text = "+%s XP" % Hud.num(xp, _lg())
+		xl.add_theme_font_override("font", Gothic.heading_font())
+		xl.add_theme_font_size_override("font_size", 22)
+		xl.add_theme_color_override("font_color", GOLD)
+		xl.add_theme_constant_override("outline_size", 6)
+		xl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+		xl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_ui.add_child(xl)
+		var pr := _plate.get_global_rect()
+		xl.position = Vector2(pr.position.x + 120, pr.position.y - 10)
+		var xt := create_tween()
+		xt.tween_property(xl, "position:y", xl.position.y - 60, 1.4).set_ease(Tween.EASE_OUT)
+		xt.parallel().tween_property(xl, "modulate:a", 0.0, 1.0).set_delay(0.6)
+		xt.tween_callback(xl.queue_free)
+	if g <= 0 or starts.is_empty():
+		return
+	v.hold = true
+	v.disp = from
+	_chips.queue_redraw()
+	var to := _chips.get_global_rect().position + Vector2(float(v.gx), _chips.size.y / 2.0)
+	var n := clampi(g / 4 + 3, 4, 14)
+	var last: Tween = null
+	for i in n:
+		var c := Control.new()
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		c.size = Vector2(22, 22)
+		c.pivot_offset = Vector2(11, 11)
+		c.draw.connect(func():
+			c.draw_circle(Vector2(11, 11), 10, Color("9c7424"))
+			c.draw_circle(Vector2(11, 11), 8, Color("e0b04a"))
+			c.draw_arc(Vector2(11, 11), 3.5, 0, TAU, 12, Color("9c7424"), 1.5, true)
+			c.draw_circle(Vector2(8, 7), 2, Color("fff0c0")))
+		_ui.add_child(c)
+		var a: Vector2 = starts[i % starts.size()] + Vector2(randf_range(-24, 24), randf_range(-12, 12))
+		c.position = a - Vector2(11, 11)
+		c.scale = Vector2.ZERO
+		var mid := a.lerp(to, 0.5) + Vector2(randf_range(-60, 60), -120.0 - randf() * 80.0)
+		var t := create_tween()
+		t.tween_interval(0.35 + i * 0.06)
+		t.tween_property(c, "scale", Vector2.ONE, 0.12)
+		t.tween_method(func(u: float):   # an arc through mid to the purse
+			var p := a.lerp(mid, u).lerp(mid.lerp(to, u), u)
+			c.position = p - Vector2(11, 11)
+			c.rotation = u * 6.0, 0.0, 1.0, 0.7).set_ease(Tween.EASE_IN)
+		var ring := i % 3 == 0
+		t.tween_callback(func():
+			if ring:
+				Sound.play("coin")
+			c.queue_free())
+		last = t
+	if last:
+		last.finished.connect(func(): _chips.get_meta("count").call(from, 0.45))

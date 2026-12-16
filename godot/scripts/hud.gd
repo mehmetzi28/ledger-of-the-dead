@@ -181,17 +181,26 @@ static func top_chips() -> Control:
 	var c := Control.new()
 	c.custom_minimum_size = Vector2(420, 34)
 	c.mouse_filter = Control.MOUSE_FILTER_PASS
-	var v := {"day": 0, "w": 0, "gold": 0.0, "lang": "en", "dtxt": ""}
+	var v := {"day": 0, "w": 0, "gold": 0.0, "lang": "en", "dtxt": "", "disp": 0.0, "hold": false, "gx": 0.0}   # R78: disp, the gold shown (it counts up after a win)
 	c.set_meta("v", v)
 	c.draw.connect(func(): _draw_chips(c, v))
 	c.set_meta("set", func(s: Dictionary, T: Callable):
 		v.day = int(s.get("day", 0))
 		v.w = int(s.get("watches", 0))
 		v.gold = float(s.get("gold", 0))
+		if not v.hold:
+			v.disp = v.gold
 		v.lang = str(s.get("lang", "en"))
 		v.dtxt = T.call("Day %d" % v.day)
 		c.tooltip_text = " · ".join([v.dtxt, T.call("%d of %d watches left" % [v.w, 3]), T.call("%d gold" % int(v.gold))])
 		c.queue_redraw())
+	c.set_meta("count", func(from: float, dur: float):   # R78: the gold counts up from what it was to what it is
+		v.hold = false
+		var tw := c.create_tween()
+		tw.tween_method(func(x: float):
+			v.disp = x
+			c.queue_redraw(), from, v.gold, dur))
+	c.set_meta("v", v)
 	return c
 
 
@@ -221,8 +230,9 @@ static func _draw_chips(c: Control, v: Dictionary) -> void:
 	x += 3 * 18 + 16
 	# the gold
 	var gc := Vector2(x + 9, y)
+	v.gx = gc.x
 	c.draw_circle(gc, 9, Color("9c7424"))
 	c.draw_circle(gc, 7, Color("e0b04a"))
 	c.draw_arc(gc, 3.5, 0, TAU, 16, Color("9c7424"), 1.5, true)
 	x += 24
-	c.draw_string(bf, Vector2(x, y + 6), num(v.gold, v.lang), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("e8c46a"))
+	c.draw_string(bf, Vector2(x, y + 6), num(roundf(v.disp), v.lang), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("e8c46a"))
