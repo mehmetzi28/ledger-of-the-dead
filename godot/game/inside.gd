@@ -26,6 +26,7 @@ static var PIC_ID = null
 static var PIC_SVG = null
 static var RAW_ID = null
 static var RAW_SVG = null
+const QUIET := {"svgs": true, "icons": true, "tr": true, "export": true}   # R77: commands that only look things up
 static var CMDS = null
 
 static func _top():
@@ -461,6 +462,8 @@ static func _top():
 		var _t52 = J.fcall(f_2, [cmd_])
 		var data = (_t52 if (_t52 is Array or _t52 is Dictionary or (_t52 and _t52 == _t52)) else {})
 		pass
+		if J.exc == null and QUIET.has(J.s(J.g(cmd_, "cmd"))):   # R77: a look-up changes nothing: no state to send back
+			return {"ok": true, "data": data, "events": []}
 		if J.exc == null:
 			var _f53 = func(e_8 = null):
 				return ({"t": "log", "m": tx((e_8.get("m") if e_8 is Dictionary else J.g(e_8, "m"))), "c": (e_8.get("c") if e_8 is Dictionary else J.g(e_8, "c"))} if J.eq((e_8.get("t") if e_8 is Dictionary else J.g(e_8, "t")), "log") else e_8)
