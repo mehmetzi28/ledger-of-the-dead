@@ -32,6 +32,7 @@ const Figure = preload("res://scripts/figure.gd")
 const Gothic = preload("res://scripts/gothic.gd")
 const PageView = preload("res://scripts/page.gd")
 const Hud = preload("res://scripts/hud.gd")
+const Vfx = preload("res://scripts/vfx.gd")
 const SAVE_PATH := "user://lotd-save.json"
 const SETTINGS_PATH := "user://settings.json"
 const UI_ONLY := ["asort", "view", "mdet", "mtab", "renameo", "rename", "renamex", "logall", "keys", "lostv", "settings", "spell"]
@@ -787,6 +788,7 @@ func _load_text(txt: String) -> void:
 func _press(a: String, k = null) -> void:
 	if busy:
 		return
+	Sound.play("click")   # a turned page under every press (recorded; quiet)
 	await _apply(Bridge.press(a, k))
 
 
@@ -869,6 +871,7 @@ func _apply(res: Dictionary) -> void:
 			_loot_fly()
 		elif prev_mode != "defeat" and mode == "defeat":
 			_show_banner(T("Defeat"), BAD)
+			Sound.sting("defeat")
 	busy = false
 	if mode == "town" and prev_mode != "town":
 		_autosave()
@@ -1554,6 +1557,18 @@ func _auto() -> void:
 		if not Sound.has_sfx(kind):
 			fail.call("the %s sound was not made" % kind)
 			return
+	for kind in ["strike", "hurt", "kill", "raise", "heal", "coin", "boss", "guard", "skill", "click"]:   # recorded (audio/sfx)
+		if not Sound.has_samples(kind):
+			fail.call("no recorded %s sound" % kind)
+			return
+	for sc in ["town:calm", "town:terror", "g0", "g6", "tower:3", "rift", "boss:The Rat King", "boss:The Hunger|2"]:
+		if Sound.track_for(sc) == "":
+			fail.call("no recorded music for %s" % sc)
+			return
+	for sheet in ["hit", "big_hit", "ring", "vortex", "wisp", "blast", "fire_ring", "charge", "smoke"]:
+		if not Vfx.has(sheet):
+			fail.call("no %s effect sheet" % sheet)
+			return
 	if opts.has("hunt"):
 		for step in str(opts.get("do", "")).split(";", false):   # --do first, to start the hunt somewhere
 			var ak := step.split(":", true, 1)
@@ -1707,7 +1722,7 @@ func _auto() -> void:
 	while state.get("mode") == "battle" and turns < 80:
 		await _press("act", "strike")
 		turns += 1
-	print("after %d turns: %s, %d sound cues, %d notes made" % [turns, state.get("mode"), _sfx_heard, Sound.rendered_notes])
+	print("after %d turns: %s, %d sound cues, %d notes made, %d tracks, %d effects drawn" % [turns, state.get("mode"), _sfx_heard, Sound.rendered_notes, Sound.tracks_played, Vfx.made])
 	if _sfx_heard == 0:
 		fail.call("a whole fight made no sound")
 		return
