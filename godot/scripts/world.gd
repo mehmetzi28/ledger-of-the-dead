@@ -493,6 +493,8 @@ func walking() -> bool:
 
 
 func _landmark(p: Node3D, n: Dictionary) -> void:
+	if Model.kits_on and _kit_landmark(p, n):
+		return
 	var stone := Color("6e6458")
 	var dark := Color("3a332b")
 	match str(n.k):
@@ -1266,3 +1268,63 @@ func _kit_building(p: Node3D, k: String, lv: int, lit: bool) -> float:
 	if k == "bell":
 		_swing.append(_cyl(p, 0.05, 0.1, 0.14, Vector3(0, h * 0.78, 0), Color("8a6a3a"), 10))
 	return h + 0.15
+
+
+
+## A4: the valley's places from the packs: a stone arch over each gate's glow, houses for hamlets, a mine, a ring of
+## stones, graves, a shrine. The Hell Tower and the gallows keep their own shapes. False when nothing fits.
+func _kit_landmark(p: Node3D, n: Dictionary) -> bool:
+	var k := str(n.k)
+	match k:
+		"town":
+			if _kit_h(p, "crypt", Vector3(0, 0, -0.1), PI / 4.0, 1.0) == null:
+				return false
+			_kit_h(p, "building_tower_A_red", Vector3(0.55, 0, 0.2), PI / 4.0, 1.25)
+			_light(p, Color("ffb060"), Vector3(0, 1.0, 0.5), 1.2, 3.0)
+		"gate":
+			var c: Color = GATE_LIGHT[clampi(int(n.g), 0, 6)]
+			if _kit_h(p, "arch_gate", Vector3.ZERO, PI / 4.0, 1.05) == null:
+				return false
+			var glow := QuadMesh.new()
+			glow.size = Vector2(0.42, 0.72)
+			_mesh(p, glow, Vector3(0, 0.38, 0), _mat("gglow", c, 2.0, true), Vector3(0, 45, 0))
+			_light(p, c, Vector3(0, 0.6, 0.3), 1.0, 2.5)
+		"grave":
+			for j in 3:
+				_kit_h(p, ["gravestone", "gravemarker_A", "grave_A"][j], Vector3(-0.28 + j * 0.28, 0, 0.1 * (j % 2)), PI / 4.0 + (j - 1) * 0.1, 0.32)
+		"cross":
+			if _kit_h(p, "gravemarker_B", Vector3.ZERO, PI / 4.0, 0.7) == null:
+				return false
+		"hermit":
+			if _kit_h(p, "building_home_A_red", Vector3.ZERO, PI / 4.0, 0.7) == null:
+				return false
+		"village":
+			if _kit_h(p, "building_home_A_red", Vector3(-0.4, 0, 0), PI / 4.0, 0.65) == null:
+				return false
+			_kit_h(p, "building_home_B_red", Vector3(0.35, 0, -0.15), PI / 4.0, 0.7)
+			_kit_h(p, "building_well_red", Vector3(0.05, 0, 0.4), 0.0, 0.4)
+			_light(p, Color("ffc070"), Vector3(0, 0.6, 0.4), 0.8, 2.0)
+		"stones":
+			for j in 9:
+				var a := j * TAU / 9.0
+				if _kit_h(p, "Rock_3_A_Color1" if j % 2 else "Rock_3_C_Color1", Vector3(cos(a) * 0.45, 0, sin(a) * 0.45), a, 0.38) == null:
+					return false
+		"mine":
+			if _kit_h(p, "building_mine_red", Vector3.ZERO, PI / 4.0, 0.8) == null:
+				return false
+		"ford":
+			for j in 4:
+				if _kit_h(p, "Rock_1_A_Color1", Vector3(-0.35 + j * 0.23, 0, 0.06 * (j % 2)), j * 1.3, 0.12) == null:
+					return false
+		"den":
+			if _kit_h(p, "Rock_2_A_Color1", Vector3.ZERO, 0.4, 0.55) == null:
+				return false
+			_kit_h(p, "Bush_2_A_Color1", Vector3(0.35, 0, 0.2), 0.0, 0.3)
+			_box(p, Vector3(0.22, 0.2, 0.05), Vector3(0, 0.1, 0.32), Color("0a0908"))
+		"shrine":
+			if _kit_h(p, "shrine_candles", Vector3.ZERO, PI / 4.0, 0.9) == null:
+				return false
+			_light(p, SHRINE_LIGHT, Vector3(0, 1.0, 0), 0.9, 2.2)
+		_:
+			return false
+	return true

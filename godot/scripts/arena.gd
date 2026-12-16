@@ -105,6 +105,12 @@ func _ready() -> void:
 	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	_env.ambient_light_energy = 0.55
 	_env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	# A4: one grade over the whole view: a little less colour, a little more contrast, so the packs' toy colours sit
+	# in the candlelight instead of shouting over it
+	_env.adjustment_enabled = true
+	_env.adjustment_saturation = 0.82
+	_env.adjustment_contrast = 1.08
+	_env.adjustment_brightness = 0.97
 	_env.glow_enabled = true
 	_env.glow_intensity = 0.6
 	_env.glow_bloom = 0.08
