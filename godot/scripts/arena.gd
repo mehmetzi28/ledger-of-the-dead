@@ -1904,3 +1904,9 @@ func fx_demo() -> void:
 	_soul(foes[foes.size() - 1])
 	_ring_pulse(foes[0].global_position, Color("ff3a1a"), 2.2, 0.55)
 	_sparks(foes[0].head_point(), Color("ff7a4a"), 18, 1.8)
+
+
+## R84: the title screen's look at the yard: closer, the fire to the right of the title; the next sync sets its own view.
+func menu_view() -> void:
+	_view = "menu"
+	set_view(8.5, Vector2(330, 60))
