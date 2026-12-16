@@ -461,7 +461,7 @@ func refresh(u: Dictionary) -> void:
 	_bar_ward.visible = ward > 0
 	var nm := str(u.get("name", ""))
 	if u.get("side", "") == "ally" and u.get("role", "") != "hero":
-		nm += "  Lv " + str(u.get("lvl", 0))
+		nm += "  Lv %d" % int(u.get("lvl", 0))
 	_name_lbl.text = nm
 	_hp_lbl.text = "%d / %d" % [int(hp), int(mx)]
 	var st: Array = u.get("st", [])
@@ -493,10 +493,13 @@ func clear_intent() -> void:   # the fight is over: no foe means anything any mo
 		_intent_ico.visible = false
 
 
+## R87: Options can put the names back over the fighters (R76 took them off: signs only, words on the hover card).
+static var names_on := false
+
 func show_details(on: bool) -> void:
 	# names and conditions for the foes and you; numbers only while the pointer is on a fighter
 	# R76: the field carries signs only; words and numbers are on the card that hovering opens (main._inspect)
-	_name_lbl.visible = false
+	_name_lbl.visible = names_on and not _yard
 	_status_lbl.visible = false
 	_hp_lbl.visible = false
 	if _intent_lbl:

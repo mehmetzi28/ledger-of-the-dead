@@ -16,6 +16,8 @@ const RATE := 32000
 var sfx_on := true
 var music_on := true
 var music_vol := 0.7
+var master_vol := 1.0   # R87: the whole game's loudness, and the effects' own (Options)
+var sfx_vol := 1.0
 
 var _sfx := {}                       # kind -> AudioStreamWAV
 var _sfx_last := {}                  # kind -> msec, the browser's 70 ms guard
@@ -87,7 +89,16 @@ func set_options(sound: bool, music_: bool, vol: float) -> void:
 		_scene = ""
 
 
+func set_levels(master: float, sfx: float) -> void:
+	master_vol = clampf(master, 0.0, 1.0)
+	sfx_vol = clampf(sfx, 0.0, 1.0)
+	_apply_volumes()
+
+
 func _apply_volumes() -> void:
+	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(0.0001, master_vol)))
+	AudioServer.set_bus_mute(0, master_vol <= 0.0)
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("SFX"), linear_to_db(maxf(0.0001, sfx_vol)))
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), linear_to_db(maxf(0.0001, music_vol)))
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Music"), not music_on or music_vol <= 0.0)
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("SFX"), not sfx_on)
