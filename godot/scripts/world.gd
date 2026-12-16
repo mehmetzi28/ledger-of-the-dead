@@ -160,24 +160,43 @@ func vpos(x: float, y: float) -> Vector3:
 func _valley(w: Dictionary) -> void:
 	_rng.seed = 1719
 	# the ground: low hills to the north, the river from the east bank down to the south-west
+	# R82: half-size tiles coloured by smooth noise (moss, bare earth, the grey of the hills), darker and wetter by
+	# the river, so the land reads as country and not a board
+	var noise := FastNoiseLite.new()
+	noise.seed = 1719
+	noise.frequency = 0.09
+	var river := [Vector2(100, 44), Vector2(88, 46), Vector2(80, 52), Vector2(70, 56), Vector2(60, 63), Vector2(50, 70), Vector2(35, 79), Vector2(20, 88)]
+	var rpts: Array[Vector3] = []
+	for rp in river:
+		rpts.append(vpos(rp.x, rp.y))
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
 	var tile := BoxMesh.new()
-	tile.size = Vector3(0.98, 0.4, 0.98)
+	tile.size = Vector3(0.5, 0.4, 0.5)
 	mm.mesh = tile
-	var cols := 22
-	var rows := 19
+	var cols := 44
+	var rows := 38
 	mm.instance_count = cols * rows
 	var i := 0
+	var moss := Color("2e3324")
+	var earth := Color("3a3024")
+	var rock := Color("47443e")
+	var wet := Color("1f2620")
 	for x in cols:
 		for z in rows:
-			var p := Vector3(x - cols / 2.0 + 0.5, 0, z - rows / 2.0 + 0.5)
-			var hill := maxf(0.0, -p.z - 4.0) * 0.12 + 0.05 * sin(p.x * 1.3) * cos(p.z * 0.9)
+			var p := Vector3((x - cols / 2.0 + 0.5) * 0.5, 0, (z - rows / 2.0 + 0.5) * 0.5)
+			var hill := _hill(p.x, p.z)
 			p.y = -0.2 + hill
 			mm.set_instance_transform(i, Transform3D(Basis(), p))
-			var k := _rng.randf_range(0.8, 1.1)
-			mm.set_instance_color(i, Color("3a3024").lerp(Color("2a2a1e"), _rng.randf()) * k)
+			var nz := noise.get_noise_2d(p.x, p.z) * 0.5 + 0.5
+			var c := earth.lerp(moss, clampf(nz * 1.4 - 0.2, 0.0, 1.0))
+			c = c.lerp(rock, clampf(hill * 1.6, 0.0, 0.85))
+			var rd := _near_line(p, rpts)
+			if rd < 1.4:
+				c = c.lerp(wet, 1.0 - rd / 1.4)
+			c *= _rng.randf_range(0.985, 1.015)
+			mm.set_instance_color(i, c)
 			i += 1
 	var ground := MultiMeshInstance3D.new()
 	ground.multimesh = mm
@@ -186,13 +205,25 @@ func _valley(w: Dictionary) -> void:
 	gm.roughness = 1.0
 	ground.material_override = gm
 	_root.add_child(ground)
-	var river := [Vector2(100, 44), Vector2(88, 46), Vector2(80, 52), Vector2(70, 56), Vector2(60, 63), Vector2(50, 70), Vector2(35, 79), Vector2(20, 88)]
+	var wm := _mat("water", Color("2a3a36"), 0.15)
+	wm.metallic = 0.5
+	wm.roughness = 0.15
 	for j in river.size() - 1:
-		var a: Vector3 = vpos(river[j].x, river[j].y)
-		var b: Vector3 = vpos(river[j + 1].x, river[j + 1].y)
+		var a: Vector3 = rpts[j]
+		var b: Vector3 = rpts[j + 1]
 		var seg := _box(_root, Vector3(a.distance_to(b) + 0.3, 0.05, 0.55), (a + b) / 2.0 + Vector3(0, 0.03, 0), Color("24302d"))
-		seg.material_override = _mat("water", Color("2a3a36"), 0.15)
+		seg.material_override = wm
 		seg.rotation.y = -atan2(b.z - a.z, b.x - a.x)
+		# reeds along the banks
+		var side := (b - a).cross(Vector3.UP).normalized()
+		for k in int(a.distance_to(b) * 2.0):
+			if _rng.randf() < 0.5:
+				continue
+			var at := a.lerp(b, _rng.randf()) + side * (0.34 if _rng.randf() < 0.5 else -0.34)
+			for q in 3:
+				var rr := _box(_root, Vector3(0.015, 0.22, 0.015), at + Vector3(_rng.randf_range(-0.06, 0.06), 0.11, _rng.randf_range(-0.06, 0.06)), Color("4a4a2a"))
+				rr.rotation = Vector3(_rng.randf_range(-0.25, 0.25), 0, _rng.randf_range(-0.25, 0.25))
+	_valley_dress(w, rpts)
 
 	var nodes := {}
 	for n in w.get("nodes", []):
@@ -703,3 +734,147 @@ func _tree(at: Vector3) -> void:
 		t.add_child(b)
 		var ln := _rng.randf_range(0.3, 0.5)
 		_cyl(b, 0.01, 0.025, ln, Vector3(0, ln / 2.0, 0), Color("2a241e"), 5)
+
+
+# ---------------------------------------------------------------- R82: the valley's country
+## The height of the land at a point (the top of the ground there): hills rising to the north, a slow swell elsewhere.
+static func _hill(x: float, z: float) -> float:
+	return maxf(0.0, -z - 4.0) * 0.12 + 0.05 * sin(x * 1.3) * cos(z * 0.9)
+
+
+static func _seg_dist(p: Vector3, a: Vector3, b: Vector3) -> float:
+	var ab := Vector2(b.x - a.x, b.z - a.z)
+	var ap := Vector2(p.x - a.x, p.z - a.z)
+	var t := clampf(ap.dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+	return (ap - ab * t).length()
+
+
+static func _near_line(p: Vector3, pts: Array[Vector3]) -> float:
+	var d := 999.0
+	for j in pts.size() - 1:
+		d = minf(d, _seg_dist(p, pts[j], pts[j + 1]))
+	return d
+
+
+## Woods of dark pines and dead trees, boulders on the hills, mist lying low: everywhere a place, a road or the river
+## is not.
+func _valley_dress(w: Dictionary, rpts: Array[Vector3]) -> void:
+	var spots: Array[Vector3] = []
+	var byid := {}
+	for n in w.get("nodes", []):
+		spots.append(vpos(n.x, n.y))
+		byid[str(n.id)] = vpos(n.x, n.y)
+	var segs: Array = []
+	for r in w.get("roads", []):
+		if byid.has(str(r[0])) and byid.has(str(r[1])):
+			segs.append([byid[str(r[0])], byid[str(r[1])]])
+	var clear := func(at: Vector3) -> bool:
+		for q in spots:
+			if Vector2(q.x - at.x, q.z - at.z).length() < 1.0:
+				return false
+		for sg in segs:
+			if _seg_dist(at, sg[0], sg[1]) < 0.35:
+				return false
+		return _near_line(at, rpts) > 0.55
+	var noise := FastNoiseLite.new()
+	noise.seed = 77
+	noise.frequency = 0.16
+	var pine := _mat("pine", Color("1f2a22"))
+	var pine2 := _mat("pine2", Color("27321f"))
+	var trunk := Color("2a221a")
+	var stone := _mat("bould", Color("55524a"))
+	var placed := 0
+	for j in 900:
+		if placed > 260:
+			break
+		var at := Vector3(_rng.randf_range(-10.8, 10.8), 0, _rng.randf_range(-9.3, 9.3))
+		var woods := noise.get_noise_2d(at.x, at.z)
+		if woods < 0.12 or not clear.call(at):
+			continue
+		at.y = _hill(at.x, at.z)
+		placed += 1
+		if woods > 0.22 or _rng.randf() < 0.6:
+			# a pine: three stacked cones on a short trunk
+			var t := Node3D.new()
+			t.position = at
+			var sc := _rng.randf_range(0.7, 1.2)
+			t.scale = Vector3(sc, sc, sc)
+			_root.add_child(t)
+			_cyl(t, 0.03, 0.04, 0.2, Vector3(0, 0.1, 0), trunk, 5)
+			var m: Material = pine if _rng.randf() < 0.5 else pine2
+			for k in 3:
+				var cn := CylinderMesh.new()
+				cn.top_radius = 0.0
+				cn.bottom_radius = 0.26 - k * 0.06
+				cn.height = 0.34
+				cn.radial_segments = 7
+				_mesh(t, cn, Vector3(0, 0.3 + k * 0.17, 0), m)
+		else:
+			var t2 := Node3D.new()
+			t2.position = at
+			t2.rotation.y = _rng.randf_range(0, TAU)
+			_root.add_child(t2)
+			var h := _rng.randf_range(0.5, 0.8)
+			_cyl(t2, 0.015, 0.04, h, Vector3(0, h / 2.0, 0), trunk, 5)
+			for k in 3:
+				var b := Node3D.new()
+				b.position = Vector3(0, h * _rng.randf_range(0.5, 0.9), 0)
+				b.rotation = Vector3(0, TAU * k / 3.0, _rng.randf_range(0.6, 1.0))
+				t2.add_child(b)
+				_cyl(b, 0.006, 0.015, 0.25, Vector3(0, 0.12, 0), trunk, 4)
+	for j in 40:
+		var at := Vector3(_rng.randf_range(-10.5, 10.5), 0, _rng.randf_range(-9.3, -3.5))
+		if not clear.call(at):
+			continue
+		at.y = _hill(at.x, at.z)
+		var r := _rng.randf_range(0.08, 0.2)
+		var sm := SphereMesh.new()
+		sm.radius = r
+		sm.height = r * 1.3
+		sm.radial_segments = 6
+		sm.rings = 3
+		_mesh(_root, sm, at + Vector3(0, r * 0.4, 0), stone, Vector3(0, _rng.randf_range(0, 360), 0))
+	# mist: soft pale puffs drifting slowly over the low ground
+	var mist := CPUParticles3D.new()
+	mist.amount = 60
+	mist.lifetime = 14.0
+	mist.preprocess = 14.0
+	mist.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	mist.emission_box_extents = Vector3(10.5, 0.1, 9.0)
+	mist.position = Vector3(0, 0.25, 1.0)
+	mist.direction = Vector3(1, 0, 0.2)
+	mist.spread = 30.0
+	mist.gravity = Vector3.ZERO
+	mist.initial_velocity_min = 0.08
+	mist.initial_velocity_max = 0.18
+	mist.scale_amount_min = 0.8
+	mist.scale_amount_max = 1.8
+	var q := QuadMesh.new()
+	q.size = Vector2(1.4, 0.5)
+	var qm := StandardMaterial3D.new()
+	qm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	qm.albedo_color = Color(0.62, 0.66, 0.64, 0.16)
+	var soft := GradientTexture2D.new()   # a soft round puff, clear at its edge
+	soft.fill = GradientTexture2D.FILL_RADIAL
+	soft.fill_from = Vector2(0.5, 0.5)
+	soft.fill_to = Vector2(1.0, 0.5)
+	soft.width = 64
+	soft.height = 64
+	var sg := Gradient.new()
+	sg.set_color(0, Color(1, 1, 1, 1))
+	sg.set_color(sg.get_point_count() - 1, Color(1, 1, 1, 0))
+	soft.gradient = sg
+	qm.albedo_texture = soft
+	qm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	qm.vertex_color_use_as_albedo = true
+	qm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	qm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	q.material = qm
+	mist.mesh = q
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 0))
+	fade.add_point(0.3, Color(1, 1, 1, 1))
+	fade.add_point(0.7, Color(1, 1, 1, 1))
+	fade.set_color(fade.get_point_count() - 1, Color(1, 1, 1, 0))
+	mist.color_ramp = fade
+	_root.add_child(mist)
