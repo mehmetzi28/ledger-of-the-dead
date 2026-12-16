@@ -1129,6 +1129,10 @@ func _valley_dress(w: Dictionary, rpts: Array[Vector3]) -> void:
 			continue
 		at.y = _hill(at.x, at.z)
 		placed += 1
+		if Model.kits_on and _rng.randf() < 0.3:   # Q1: some of the wood is Quaternius pines, dead and twisted trees
+			var qn: String = ["Pine_1", "Pine_2", "Pine_3", "DeadTree_1", "DeadTree_2", "TwistedTree_1", "TwistedTree_3"][_rng.randi() % 7]
+			if _q_h(_root, qn, at, _rng.randf_range(0, TAU), _rng.randf_range(0.8, 1.25)) != null:
+				continue
 		if Model.kits_on:   # A3: the Forest pack's pines and bare trees, darkened
 			var pine_t := woods > 0.22 or _rng.randf() < 0.6
 			var nm: String = (["Tree_4_A_Color1", "Tree_4_B_Color1", "Tree_4_C_Color1", "Tree_4_A_Color1"] if pine_t else ["Tree_Bare_1_A_Color1", "Tree_Bare_2_B_Color1"])[_rng.randi() % (4 if pine_t else 2)]
@@ -1177,6 +1181,23 @@ func _valley_dress(w: Dictionary, rpts: Array[Vector3]) -> void:
 		sm.radial_segments = 6
 		sm.rings = 3
 		_mesh(_root, sm, at + Vector3(0, r * 0.4, 0), stone, Vector3(0, _rng.randf_range(0, 360), 0))
+	if Model.kits_on:   # Q1: grass, ferns and toadstools on open ground; more by the river and in the woods' edge
+		var tufts := ["Grass_Wispy_Short", "Grass_Common_Short", "Grass_Wispy_Tall", "Fern_1", "Mushroom_Common", "Clover_1", "Plant_1", "Bush_Common"]
+		var put := 0
+		for j in 1400:
+			if put > 340:
+				break
+			var at := Vector3(_rng.randf_range(-10.8, 10.8), 0, _rng.randf_range(-9.3, 9.3))
+			var wet := _near_line(at, rpts)
+			if not clear.call(at) and wet > 0.55:
+				continue
+			if wet < 0.3:
+				continue   # not in the river itself (its banks are fine)
+			at.y = _hill(at.x, at.z)
+			var k: String = tufts[_rng.randi() % tufts.size()]
+			var hh := 0.28 if k == "Bush_Common" else (0.16 if k.begins_with("Grass") else 0.1)
+			if _q_h(_root, k, at, _rng.randf_range(0, TAU), hh * _rng.randf_range(0.7, 1.3)) != null:
+				put += 1
 	# mist: soft pale puffs drifting slowly over the low ground
 	var mist := CPUParticles3D.new()
 	mist.amount = 60
@@ -1242,6 +1263,36 @@ func _kit_h(parent: Node3D, name: String, at: Vector3, yaw: float, h: float) -> 
 		_kit_tall[name] = maxf(0.05, ab.size.y)
 	var s: float = h / float(_kit_tall[name])
 	n.scale = Vector3(s, s, s)
+	n.position = at
+	n.rotation.y = yaw
+	parent.add_child(n)
+	return n
+
+
+## Q1: a Quaternius piece (props or nature) scaled to a height.
+static var _q_scenes := {}
+static var _q_tall := {}
+
+func _q_h(parent: Node3D, name: String, at: Vector3, yaw: float, h: float) -> Node3D:
+	if not _q_scenes.has(name):
+		var path := "res://art/quaternius/nature/" + name + ".gltf"
+		if not ResourceLoader.exists(path):
+			path = "res://art/quaternius/props/" + name + ".gltf"
+		_q_scenes[name] = load(path) if ResourceLoader.exists(path) else null
+	var ps: PackedScene = _q_scenes[name]
+	if ps == null:
+		return null
+	var n: Node3D = ps.instantiate()
+	if not _q_tall.has(name):
+		var ab := AABB()
+		var first := true
+		for mi in n.find_children("*", "MeshInstance3D", true, false):
+			var a: AABB = mi.transform * mi.mesh.get_aabb()
+			ab = a if first else ab.merge(a)
+			first = false
+		_q_tall[name] = maxf(0.05, ab.size.y)
+	var sc: float = h / float(_q_tall[name])
+	n.scale = Vector3(sc, sc, sc)
 	n.position = at
 	n.rotation.y = yaw
 	parent.add_child(n)

@@ -34,6 +34,7 @@ var _ap: AnimationPlayer      # a KayKit body's animations (null for bodies buil
 var _kit: Node3D
 var _idle := "Idle_A"
 var _role := ""
+var _qa := {}   # Q1: a Quaternius body's animations by use: idle, attack, hit, death, walk, cast
 
 
 ## The body plan for a creature: a few names first, then its material.
@@ -173,7 +174,9 @@ func build(u: Dictionary, col: Color, foe: bool) -> void:
 	_role = role
 	if kits_on:
 		var body := KayKit.body_of(plan, role, foe, kind)
-		if body != "" and _build_kit(body, role, col, foe, u):
+		if body.begins_with("q:") and _build_q(body.substr(2), col, foe, u):
+			return
+		if body != "" and not body.begins_with("q:") and _build_kit(body, role, col, foe, u):
 			return
 	var chunky := kits_on   # A6: the creatures no pack has a body for, built in the packs' chunky shape
 	match plan:
@@ -886,7 +889,7 @@ func swing(t := 0.28) -> void:
 ## A spell: both arms rise and fall.
 func raise_arms() -> void:
 	if _ap:
-		_play("Ranged_Magic_Raise", 0.5)
+		_play(_qa.get("cast", "Ranged_Magic_Raise"), 0.5)
 		return
 	if not j.has("arm_l"):
 		return
@@ -907,6 +910,10 @@ func collapse() -> bool:
 	if _ap:   # the body plays its death and stays down; rise() builds it anew
 		_scattered = true
 		var d := "Skeletons_Death" if _kit.has_meta("bones") else ("Death_A" if randf() < 0.5 else "Death_B")
+		if _qa.has("death"):
+			d = _qa.death
+			_float = 0.0
+			position.y = 0.0
 		_ap.play(d if _ap.has_animation(d) else "Death_A")
 		return true
 	if plan != "skeleton" and plan != "golem" and plan != "crystal" and plan != "scarecrow":
@@ -934,7 +941,7 @@ func collapse() -> bool:
 func stride(on: bool) -> void:
 	_stride = on
 	if _ap:
-		var w := "Skeletons_Walking" if _kit.has_meta("bones") else "Walking_A"
+		var w: String = _qa.get("walk", "Skeletons_Walking" if _kit.has_meta("bones") else "Walking_A")
 		_ap.play(w if on else _idle, 0.15)
 		return
 	if not on:
@@ -1020,6 +1027,74 @@ func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary
 	return true
 
 
+## Q1: a Quaternius monster (its own rig and animations), its colours pulled into the palette like the KayKit atlases
+## and washed in the creature's colour. Flyers hover.
+const Q_LOOK := {
+	"Dragon": {"h": 1.25, "s": 0.3, "fly": 0.35, "idle": "Dragon_Flying", "attack": "Dragon_Attack", "attack2": "Dragon_Attack2", "hit": "Dragon_Hit", "death": "Dragon_Death"},
+	"Bat": {"h": 1.0, "s": 0.3, "fly": 0.5, "idle": "Bat_Flying", "attack": "Bat_Attack", "attack2": "Bat_Attack2", "hit": "Bat_Hit", "death": "Bat_Death"},
+	"Slime": {"h": 0.75, "s": 0.4, "fly": 0.0, "idle": "Slime_Idle", "attack": "Slime_Attack", "walk": "Slime_Walk", "death": "Slime_Death"},
+}
+
+func _build_q(name: String, col: Color, foe: bool, u: Dictionary) -> bool:
+	var path := "res://art/quaternius/monsters/%s.fbx" % name
+	if not Q_LOOK.has(name) or not ResourceLoader.exists(path):
+		return false
+	var ps: PackedScene = load(path)
+	var n: Node3D = ps.instantiate()
+	var look: Dictionary = Q_LOOK[name]
+	_kit = n
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			var src := mi.mesh.surface_get_material(i) as StandardMaterial3D
+			var m := StandardMaterial3D.new()
+			var c := src.albedo_color if src else Color(0.6, 0.6, 0.6)
+			var grey := c.get_luminance()
+			c = Color(grey, grey, grey).lerp(c, 0.45) * 0.72   # the packs' recipe: less colour, darker
+			c = c.lerp(col, 0.35) if str(mi.name) != "Eyes" else Color("ff4a2a") if foe else c
+			m.albedo_color = Color(c.r * 1.04, c.g, c.b * 0.86)
+			m.roughness = 0.9
+			if str(mi.name) == "Eyes":
+				m.emission_enabled = true
+				m.emission = Color("ff4a2a") if foe else Color("9dff8a")
+				m.emission_energy_multiplier = 2.0
+			mats.append(m)
+			mi.set_surface_override_material(i, m)
+	add_child(n)
+	# fit to the field: measure the posed body once it can be measured
+	height = float(look.h)
+	n.scale = Vector3.ONE * float(look.get("s", 1.0))
+	n.rotation.y = float(look.get("turn", 0.0))
+	_ap = n.find_child("AnimationPlayer", true, false)
+	if _ap == null:
+		return false
+	for k in look:
+		if k in ["idle", "attack", "attack2", "hit", "death", "walk"]:
+			for a in _ap.get_animation_list():
+				if str(a).ends_with(str(look[k])):
+					_qa[k] = str(a)
+	_idle = _qa.get("idle", "")
+	if _idle != "":
+		_ap.get_animation(_idle).loop_mode = Animation.LOOP_LINEAR
+		_ap.play(_idle)
+		_ap.seek(fmod(_phase, 1.0), true)
+	_float = float(look.fly)
+	var head := Node3D.new()
+	head.position = Vector3(0, height * 0.5, 0)
+	head.scale = Vector3.ONE * 0.4
+	add_child(head)
+	j["head"] = head
+	var torso := Node3D.new()
+	torso.position = Vector3(0, height * 0.2, 0)
+	torso.scale = Vector3.ONE * 0.4
+	add_child(torso)
+	j["torso"] = torso
+	if bool(u.get("boss", false)):
+		_kit_crown()
+	elif bool(u.get("elite", false)):
+		_kit_torc()
+	return true
+
+
 ## Plays an animation once (squeezed or stretched to about `dur` seconds), then idles again.
 func _play(a: String, dur: float) -> void:
 	if not _ap.has_animation(a):
@@ -1030,6 +1105,8 @@ func _play(a: String, dur: float) -> void:
 
 
 func _attack_anim() -> String:
+	if _qa.has("attack"):
+		return _qa.attack if randf() < 0.6 or not _qa.has("attack2") else _qa.attack2
 	match _role:
 		"vanguard": return "Melee_1H_Attack_Chop"
 		"reaper": return "Melee_Dualwield_Attack_Slice"
@@ -1049,7 +1126,7 @@ func cast_loop() -> void:
 ## A blow landed on it: it flinches.
 func hit() -> void:
 	if _ap and not _scattered and _ap.current_animation == _idle:
-		_play("Hit_A" if randf() < 0.5 else "Hit_B", 0.4)
+		_play(_qa.get("hit", "Hit_A" if randf() < 0.5 else "Hit_B"), 0.4)
 
 
 ## Lies still (a body on the floor): no breathing.

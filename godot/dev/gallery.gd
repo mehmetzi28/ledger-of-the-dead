@@ -9,6 +9,7 @@ const ROW := [
 	["Stone Golem", "stone", "vanguard", false], ["Iron Golem", "stone", "vanguard", true], ["Gloom Crystal", "glass", "hexer", false],
 	["Shard Crystal", "glass", "striker", true], ["Grave Beetle", "chitin", "striker", false], ["Bone Mite", "chitin", "striker", true],
 	["Ash Hound", "fur", "striker", false], ["Plague Rat", "fur", "striker", true], ["Skeleton", "bone", "vanguard", false],
+	["Imp", "flesh", "striker", false], ["King of Hell", "flesh", "vanguard", true], ["Stone Gargoyle", "stone", "striker", false], ["The Hunger", "flesh", "striker", false],
 ]
 
 func _init() -> void:
@@ -19,7 +20,7 @@ func _init() -> void:
 		elif a == "--kits=0":
 			Model.kits_on = false
 	var vp := SubViewport.new()
-	vp.size = Vector2i(1800, 520)
+	vp.size = Vector2i(2600, 520)
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	root.add_child(vp)
 	var w := Node3D.new()
@@ -37,15 +38,15 @@ func _init() -> void:
 	w.add_child(sun)
 	var cam := Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	cam.size = 3.2
+	cam.size = 4.6
 	cam.transform = Transform3D(Basis(), Vector3(0, 1.6, 4)).looking_at(Vector3(0, 0.55, 0))
 	w.add_child(cam)
 	for i in ROW.size():
 		var r: Array = ROW[i]
-		var u := {"kind": r[0], "mat": [r[1], "#8a7a6a"], "role": r[2], "key": "g%d" % i, "elite": r[3]}
+		var u := {"kind": r[0], "mat": [r[1], "#8a7a6a"], "role": r[2], "key": "g%d" % i, "elite": r[3], "boss": r[0] == "King of Hell"}
 		var rig = Model.new()
 		rig.build(u, FigureS.kind_color(r[0], true), true)
-		rig.position = Vector3(-4.6 + i * 1.15, 0, 0)
+		rig.position = Vector3(-7.0 + i * 1.08, 0, 0)
 		rig.rotation.y = 0.5
 		w.add_child(rig)
 	for f in 20:

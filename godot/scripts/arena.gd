@@ -308,6 +308,8 @@ func set_theme(gate: int) -> void:
 		_: _add_gate_room(gate, th)
 	if Model.kits_on and gate in [1, 3, 5, 6, 10, 7, 8, 9]:
 		_kit_walls(gate, th)
+	if Model.kits_on:
+		_q_dress(gate, th)   # Q1: the Quaternius props and plants round the field's edges
 
 
 func _glow(c: Color, energy := 3.0) -> StandardMaterial3D:
@@ -2711,3 +2713,111 @@ func _tomb_built(tomb: Node3D, stone: Material, dark: Material, iron: Material) 
 	gl.light_energy = 0.6
 	gl.position = Vector3(0, 0.4, 1.3)
 	tomb.add_child(gl)
+
+
+# ---------- Q1: Quaternius set dressing (Fantasy Props and Stylized Nature MegaKits, CC0, darkened on import)
+const Q_ROOT := "res://art/quaternius/"
+static var _qscenes := {}
+
+func _qp(name: String, pos: Vector3, yaw := 0.0, s := 0.55, parent: Node3D = null) -> Node3D:
+	if not _qscenes.has(name):
+		var path := Q_ROOT + "props/" + name + ".gltf"
+		if not ResourceLoader.exists(path):
+			path = Q_ROOT + "nature/" + name + ".gltf"
+		_qscenes[name] = load(path) if ResourceLoader.exists(path) else null
+	var ps: PackedScene = _qscenes[name]
+	if ps == null:
+		return null
+	var n: Node3D = ps.instantiate()
+	n.position = pos
+	n.rotation.y = yaw
+	n.scale = Vector3.ONE * s
+	(parent if parent else _props_root).add_child(n)
+	return n
+
+
+## Things along the back wall (z), the left wall (x) and low clutter at the open edges, by place.
+func _q_dress(gate: int, th: Array) -> void:
+	var r := RandomNumberGenerator.new()
+	r.seed = 7700 + gate
+	var back := -4.62
+	var left := -6.62
+	var lib := ["Bookcase_2", "Shelf_Arch", "Shelf_Small_Bottles", "Cabinet"]
+	var store := ["Barrel", "Crate_Wooden", "Crate_Metal", "Barrel_Holder", "Chest_Wood"]
+	var low := ["Book_Stack_1", "Book_Stack_2", "BookGroup_Small_2", "Scroll_1", "Potion_1", "Potion_2", "Coin_Pile", "Vase_Rubble_Medium", "Bucket_Wooden_1", "Pot_1"]
+	var green := ["Grass_Wispy_Short", "Grass_Common_Short", "Fern_1", "Mushroom_Common", "Clover_1", "Plant_1"]
+	var stones := ["Pebble_Round_1", "Pebble_Round_3", "Pebble_Square_2", "Pebble_Square_4"]
+	match gate:
+		-1:   # the yard: the necromancer's camp kit by the fire, weeds round the graves, old trees behind the fence
+			_qp("Cauldron", _g(-0.2, -1.55), 0.6, 0.5)
+			_qp("BookStand", _g(-1.0, 1.35), -0.8, 0.5)
+			_qp("Chest_Wood", _g(-2.3, -0.6), 0.9, 0.45)
+			_qp("Crate_Wooden", _g(-2.5, 0.5), 0.3, 0.4)
+			_qp("Book_Stack_1", _g(-0.95, 1.65), 0.4, 0.6)
+			_qp("Scroll_1", _g(-0.7, 1.1), 1.2, 0.7)
+			_qp("Rope_1", _g(-2.2, 1.1), 0.0, 0.6)
+			_qp("CandleStick_Stand", _g(-2.7, -1.5), 0.0, 0.5)   # a reading light by the stores
+			_light(_g(-2.7, -1.5) + Vector3(0, 0.75, 0), th[3], 3.0)
+			for i in 26:
+				var a := r.randf() * TAU
+				var d := r.randf_range(3.6, 7.5)
+				_qp(green[r.randi() % green.size()], Vector3(cos(a) * d, 0, sin(a) * d), r.randf() * TAU, r.randf_range(0.18, 0.32))
+			for i in 10:
+				_qp(stones[r.randi() % stones.size()], Vector3(r.randf_range(-7, 7), 0, r.randf_range(-6, 6)), r.randf() * TAU, r.randf_range(0.4, 0.8))
+			_qp("DeadTree_3", _g(8.6, -4.2), 0.4, 0.3)
+			_qp("TwistedTree_2", _g(8.2, 4.8), 2.0, 0.17)
+			_qp("DeadTree_1", _g(4.5, -6.8), 1.1, 0.28)
+		0, 2, 4:   # earth: the warren's tunnels, the barrow's mound, the orchard's rows
+			for i in 26:
+				var p := _edge("back", r.randf(), r.randf_range(-0.4, 0.25)) if i % 2 == 0 else _edge("left", r.randf(), r.randf_range(-0.4, 0.25))
+				_qp(green[r.randi() % green.size()] if gate != 2 else stones[r.randi() % stones.size()], p, r.randf() * TAU, r.randf_range(0.3, 0.45) if gate != 2 else 0.9)
+			for i in 8:
+				var p2 := _edge("front" if i % 2 == 0 else "right", r.randf(), r.randf_range(-0.6, -0.1))
+				_qp(stones[r.randi() % stones.size()], p2, r.randf() * TAU, r.randf_range(0.5, 0.9))
+			if gate == 0:
+				_qp("Barrel", _edge("back", 0.08, -0.45), 0.3, 0.5)
+				_qp("Crate_Wooden", _edge("left", 0.15, -0.4), 0.2, 0.5)
+				_qp("Cage_Small", _edge("left", 0.55, -0.45), 0.8, 0.5)
+				_qp("Bucket_Wooden_1", _edge("back", 0.3, -0.2), 0.0, 0.6)
+			elif gate == 2:
+				_qp("Rock_Medium_1", _edge("back", 0.05, -0.9), 0.4, 0.35)
+				_qp("Rock_Medium_3", _edge("left", 0.7, -0.9), 1.4, 0.3)
+				_qp("Chest_Wood", _edge("back", 0.62, -0.45), 0.1, 0.5)
+				_qp("Coin_Pile", _edge("back", 0.66, 0.15), 0.4, 0.9)
+			else:
+				_qp("TwistedTree_1", _edge("back", 0.12, -1.3), 0.3, 0.14)
+				_qp("TwistedTree_3", _edge("left", 0.75, -1.4), 1.9, 0.13)
+				_qp("Mushroom_Laetiporus", _edge("left", 0.3, -0.3), 0.0, 0.35)
+		1, 3, 5, 6, 7, 8, 9:   # stone rooms: shelves and stores against the walls, the room's own pieces, clutter
+			var spots_b := [0.04, 0.24, 0.42, 0.58, 0.76, 0.96]
+			var spots_l := [0.12, 0.38, 0.62, 0.9]
+			var pick_b: Array
+			var pick_l: Array
+			match gate:
+				1: pick_b = ["Barrel_Holder", "Chain_Coil", "Crate_Metal", "Cage_Small", "Barrel", "Chain_Coil"]; pick_l = ["Barrel", "Crate_Wooden", "Chest_Wood", "Barrel"]
+				3: pick_b = ["CandleStick_Stand", "Bookcase_2", "Banner_1", "Banner_2", "Bookcase_2", "CandleStick_Stand"]; pick_l = ["BookStand", "Shelf_Arch", "Chair_1", "CandleStick_Stand"]
+				5: pick_b = ["WeaponStand", "Banner_2", "Chest_Wood", "Coin_Pile", "Banner_1", "WeaponStand"]; pick_l = ["Dummy", "Crate_Metal", "Chest_Wood", "Barrel"]
+				6: pick_b = ["Bookcase_2", "Shelf_Small_Bottles", "Bookcase_2", "Cabinet", "Shelf_Arch", "Bookcase_2"]; pick_l = ["Table_Large", "BookStand", "Cauldron", "Bookcase_2"]
+				_: pick_b = [lib[0], store[0], lib[1], store[1], lib[2], store[2]]; pick_l = [store[3], lib[3], store[4], "Cauldron"]
+			for i in spots_b.size():
+				var it: String = pick_b[i]
+				var wallish := it in lib or it.begins_with("Banner") or it == "WeaponStand" or it == "Bookcase_2"
+				var p := _edge("back", spots_b[i], -0.3 if wallish else -0.05)
+				if it.begins_with("Banner"):
+					p.y = 2.4
+				_qp(it, p, 0.0 if wallish else r.randf_range(-0.6, 0.6), 0.55)
+			for i in spots_l.size():
+				var it2: String = pick_l[i]
+				var wall2 := it2 in lib or it2 == "Bookcase_2"
+				_qp(it2, _edge("left", spots_l[i], -0.3 if wall2 else -0.05), PI / 2.0 if wall2 or it2 == "Table_Large" else r.randf() * TAU, 0.5 if it2 == "Table_Large" else 0.55)
+			if gate == 3 or gate == 6:
+				_qp("Chandelier", Vector3(-1.5, 4.6, -1.0), 0.0, 0.6)
+				_light(Vector3(-1.5, 3.4, -1.0), th[3], 4.0)
+			for i in 10:
+				var e: String = ["front", "right", "back", "left"][i % 4]
+				_qp(low[r.randi() % low.size()], _edge(e, r.randf(), 0.05 if e in ["back", "left"] else -0.15), r.randf() * TAU, 0.6)
+		12:   # a siege: your own walls; stores and weapons by them
+			for i in 6:
+				_qp(store[i % store.size()], _edge("back", 0.1 + i * 0.16, -0.1), r.randf() * TAU, 0.5)
+			_qp("WeaponStand", _edge("left", 0.3, -0.3), PI / 2.0, 0.55)
+			_qp("WeaponStand", _edge("left", 0.7, -0.3), PI / 2.0, 0.55)
