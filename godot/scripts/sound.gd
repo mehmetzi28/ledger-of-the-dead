@@ -299,7 +299,31 @@ func _start_theme(info: Dictionary) -> Dictionary:
 	var root := float(P.root)
 	var th := {"P": P, "M": M, "V": info.get("voice"), "fade": 0.0, "fading": false, "players": [], "a": int(info.seed) & 0xffffffff,
 		"next": _t + 1.2, "step": 0, "wander": 0, "shift": 0, "cut": float(P.cut), "water": P.get("noise") == "water"}
+	# R85: the loops (pad, sub, noise) take ~150 ms to make, so they are made off the main thread, once per piece of
+	# music, and join the theme when ready (it is fading in anyway)
+	var key := "%s|%s" % [str(info.get("scene", "")), str(info.seed)]
+	if _loop_cache.has(key):
+		_attach_loops(th, key)
+	elif not _loop_making.has(key):
+		_loop_making[key] = [th]
+		WorkerThreadPool.add_task(func():
+			var made := _make_loops(info)
+			_loops_made.call_deferred(key, made))
+	else:
+		_loop_making[key].append(th)
+	_prerender(th)
+	_echo.feedback_delay_ms = 60.0 / float(P.bpm) * 0.75 * 1000.0
+	_echo.feedback_level_db = linear_to_db(float(P.get("echo", 0.36)))
+	return th
+
+
+## The theme's held loops (R85: static, so a worker thread can make them): [[stream, scale, bus, part]...], noise level.
+static func _make_loops(info: Dictionary) -> Array:
 	var loops := []   # [buffer, scale, bus, name]
+	var nz := 0.0
+	var P: Dictionary = info.P
+	var M: Array = info.mode
+	var root := float(P.root)
 	var PD = info.get("pad")
 	var L := 4.0   # loops whose every partial has a whole number of cycles, so they repeat without a seam
 	if PD:
@@ -334,20 +358,38 @@ func _start_theme(info: Dictionary) -> Dictionary:
 		nb = _biquad(nb, NZ[0], NZ[1], 1.0, 2)
 		for s in nb.size():
 			nb[s] *= NZ[2] * 8.0
-		th.nz = NZ[2]
+		nz = NZ[2]
 		loops.append([nb, _normalize(nb), "Music", "noise"])
+	var out := []
 	for lp in loops:
+		out.append([_wav(lp[0], true), lp[1], lp[2], lp[3]])
+	return [out, nz]
+
+
+var _loop_cache := {}    # R85: "scene|seed" -> [[stream, scale, bus, part]...], noise level
+var _loop_making := {}   # "scene|seed" -> the themes waiting for those loops
+
+
+func _loops_made(key: String, made: Array) -> void:
+	_loop_cache[key] = made
+	for th in _loop_making.get(key, []):
+		if _themes.has(th):
+			_attach_loops(th, key)
+	_loop_making.erase(key)
+
+
+func _attach_loops(th: Dictionary, key: String) -> void:
+	var made: Array = _loop_cache[key]
+	if float(made[1]) > 0.0:
+		th.nz = made[1]
+	for lp in made[0]:
 		var p := _player(lp[2])
-		p.stream = _wav(lp[0], true)
+		p.stream = lp[0]
 		p.volume_db = -80.0
 		p.set_meta("scale", lp[1])
 		p.set_meta("part", lp[3])
 		p.play()
 		th.players.append(p)
-	_prerender(th)
-	_echo.feedback_delay_ms = 60.0 / float(P.bpm) * 0.75 * 1000.0
-	_echo.feedback_level_db = linear_to_db(float(P.get("echo", 0.36)))
-	return th
 
 
 ## scRand: the page's seeded random numbers (an LCG), so the phrases come out the same.

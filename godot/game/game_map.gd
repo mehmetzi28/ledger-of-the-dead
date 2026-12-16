@@ -98,7 +98,16 @@ static func mapSt():
 static func mapPos():
 	return (J.g((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")), "pos") if (((MAP_ON is Array or MAP_ON is Dictionary or (MAP_ON and MAP_ON == MAP_ON)) and J.t((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")))) and J.t(J.gi(VALLEY_NODES, J.g((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")), "pos")))) else "T")
 
-static func mapPath(a = null, b = null):
+static var _path_memo := {}
+
+static func mapPath(a = null, b = null):   # R85: the valley's roads are fixed, so each path is worked out once
+	var mk := str(a) + "|" + str(b)
+	if not _path_memo.has(mk):
+		_path_memo[mk] = _mapPath(a, b)
+	var r: Dictionary = _path_memo[mk]
+	return {"d": r.d, "path": r.path.duplicate()}
+
+static func _mapPath(a = null, b = null):
 	if (not J.t(J.gi(VALLEY_NODES, a)) or not J.t(J.gi(VALLEY_NODES, b))):
 		return {"d": INF, "path": []}
 		pass
