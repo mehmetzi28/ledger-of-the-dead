@@ -30,6 +30,14 @@ var _rigs: Array = []
 var _pos_id := ""
 var _walk_tw: Tween
 var _dots: Array[Node3D] = []
+# R95: the necropolis at work: your dead walk its roads from building to building
+var _town_at := {}       # building key -> where it stands
+var _folk: Node3D
+var _folk_key := 0
+var _walkers: Array = []  # {n: Node3D, rig, pts: Array[Vector3], wait: float, at: String}
+var _folk_rng := RandomNumberGenerator.new()
+const TOWN_X := [26.0, 50.0, 74.0]   # the plan's north-south roads (x), the east-west road is y 47
+const WORK := ["forge", "workshop", "yard", "crypt", "embalm", "ossuary", "altar"]
 
 
 func _ready() -> void:
@@ -49,6 +57,8 @@ func _ready() -> void:
 	_party = Node3D.new()
 	_party.visible = false
 	add_child(_party)
+	_folk = Node3D.new()
+	add_child(_folk)
 
 
 func _process(dt: float) -> void:
@@ -60,6 +70,9 @@ func _process(dt: float) -> void:
 	for i in _live_bob.size():
 		if is_instance_valid(_live_bob[i]):
 			_live_bob[i].position.y = _live_bob[i].get_meta("y0", 0.0) + 0.08 * sin(_t * 2.0 + i)
+	_folk.visible = scene == "town"
+	if _folk.visible:
+		_walk_folk(dt)
 	for i in _dots.size():   # a glint runs along the road you would take
 		if is_instance_valid(_dots[i]):
 			var k := 0.5 + 0.5 * sin(_t * 4.0 - i * 0.55)
@@ -179,12 +192,18 @@ func show_world(w: Dictionary, party := {}) -> void:
 			_valley(w)
 		_valley_live(w, party)
 		return
-	_land_sig = ""
 	_pos_id = ""
-	_clear_land()
-	_clear_live()
 	_party.visible = false
-	_town(w)
+	var tl := w.duplicate()
+	tl.erase("sel")
+	var ts := "town" + JSON.stringify(tl)
+	if ts != _land_sig:
+		_land_sig = ts
+		_clear_land()
+		_town_at.clear()
+		_town(w)
+	_clear_live()
+	_town_live(w, party)
 
 
 func _clear_land() -> void:
@@ -617,7 +636,6 @@ func _town(w: Dictionary) -> void:
 			var g := _box(_root, Vector3(0.2, 0.26, 0.06), at + Vector3(0, 0.13, 0), Color("4e4a44"))
 			g.rotation.y = PI / 4.0 + _rng.randf_range(-0.2, 0.2)
 		taken.append(at)
-	var sel := str(w.get("sel", ""))
 	for pl in w.get("places", []):
 		var p := Node3D.new()
 		p.position = tpos(pl.x, pl.y)
@@ -676,9 +694,117 @@ func _town(w: Dictionary) -> void:
 			b.set_meta("y0", b.position.y)
 			_bob.append(b)
 		_clickable(p, "tsel", k, 0.7, top + 0.4)
-		if k == sel:
-			_ring.position = p.position + Vector3(0, 0.05, 0)
-			_ring.visible = true
+		if pl.b and lv > 0:
+			_town_at[k] = p.position
+		elif not pl.b:
+			_town_at[k] = p.position
+		_town_at["@" + k] = p.position   # every place, for the ring
+
+
+## R95: the ring on the picked building, and your dead about the town.
+func _town_live(w: Dictionary, party: Dictionary) -> void:
+	var sel := "@" + str(w.get("sel", ""))
+	if _town_at.has(sel):
+		_ring.position = _town_at[sel] + Vector3(0, 0.05, 0)
+		_ring.visible = true
+	var army: Array = party.get("army", []) if party.get("army") is Array else []
+	var some := army.slice(0, 10)
+	var key := some.map(func(u): return [u.get("key"), u.get("kind"), u.get("mat"), u.get("role"), u.get("elite"), u.get("boss")]).hash() + _land_sig.hash()
+	if key == _folk_key:
+		return
+	_folk_key = key
+	for c in _folk.get_children():
+		c.queue_free()
+	_walkers.clear()
+	var spots: Array = _town_at.keys().filter(func(k): return not str(k).begins_with("@"))
+	if spots.is_empty():
+		return
+	_folk_rng.seed = 95
+	for i in some.size():
+		var u: Dictionary = some[i]
+		var m: Array = u.get("mat", [])
+		var col := Color(str(m[1])) if m.size() > 1 else FigureS.kind_color(str(u.get("kind", "")), false)
+		var rig = Model.new()
+		rig.build(u, col.lerp(FigureS.BONE, 0.35), false)
+		var n := Node3D.new()
+		n.scale = Vector3.ONE * 0.5
+		n.add_child(rig)
+		_folk.add_child(n)
+		var at: String = spots[_folk_rng.randi() % spots.size()]
+		n.position = _door(at, i)
+		n.rotation.y = _folk_rng.randf_range(0, TAU)
+		_walkers.append({"n": n, "rig": rig, "pts": [], "wait": _folk_rng.randf_range(0.5, 4.0), "at": at, "i": i})
+
+
+## Where a walker stands at a building: a little in front of it, spread so two do not stand in one spot.
+func _door(k: String, i: int) -> Vector3:
+	var p: Vector3 = _town_at.get(k, Vector3.ZERO)
+	return p + Vector3(0.45 * cos(i * 2.1), 0, 0.55 + 0.12 * sin(i * 1.7))
+
+
+## The way from a to b by the plan's roads: to the nearest north-south road, along it to the cross road (y 47),
+## across to the road nearest b, and up or down it to b.
+func town_way(a: Vector3, b: Vector3) -> Array[Vector3]:
+	var mid := tpos(50, 47).z
+	var ax := _near_road_x(a.x)
+	var bx := _near_road_x(b.x)
+	var pts: Array[Vector3] = [Vector3(ax, 0, a.z)]
+	if absf(ax - bx) > 0.01:
+		pts.append(Vector3(ax, 0, mid))
+		pts.append(Vector3(bx, 0, mid))
+	pts.append(Vector3(bx, 0, b.z))
+	pts.append(b)
+	return pts
+
+
+func _near_road_x(x: float) -> float:
+	var best := 0.0
+	var d := INF
+	for rx in TOWN_X:
+		var t := tpos(rx, 0).x
+		if absf(t - x) < d:
+			d = absf(t - x)
+			best = t
+	return best
+
+
+func _walk_folk(dt: float) -> void:
+	var spots: Array = _town_at.keys().filter(func(k): return not str(k).begins_with("@"))
+	for w in _walkers:
+		var n: Node3D = w.n
+		if not is_instance_valid(n):
+			continue
+		if w.pts.is_empty():
+			w.wait -= dt
+			if w.wait > 0:
+				if w.at in WORK:   # at the forge, the workshop, the yard they set to work: a blow every beat
+					w.beat = float(w.get("beat", 0.0)) - dt
+					if w.beat <= 0.0:
+						w.rig.swing(0.5)
+						w.beat = 1.3
+				continue
+			var to: String = spots[_folk_rng.randi() % spots.size()]
+			if to == w.at:
+				w.wait = _folk_rng.randf_range(1.0, 3.0)
+				continue
+			w.at = to
+			w.pts = town_way(n.position, _door(to, w.i))
+			w.rig.stride(true)
+			continue
+		var goal: Vector3 = w.pts[0]
+		var d := goal - n.position
+		var step := 0.75 * dt
+		if d.length() <= step:
+			n.position = goal
+			w.pts.pop_front()
+			if w.pts.is_empty():
+				w.rig.stride(false)
+				var p: Vector3 = _town_at.get(w.at, n.position)
+				n.rotation.y = atan2(p.x - n.position.x, p.z - n.position.z)   # face the building
+				w.wait = _folk_rng.randf_range(3.0, 8.0)
+			continue
+		n.position += d.normalized() * step
+		n.rotation.y = lerp_angle(n.rotation.y, atan2(d.x, d.z), minf(1.0, dt * 10.0))
 
 
 # ---------------------------------------------------------------- R81: each building its own shape
