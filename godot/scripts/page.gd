@@ -319,6 +319,11 @@ func _box(n: Dictionary, width: float, parent_layout := "v") -> Control:
 				ch.custom_minimum_size.x = maxf(ch.custom_minimum_size.x, float(tr2[col]) * K)
 			elif tr2.is_empty() or col >= tr2.size() or str(tr2[col]) == "f":
 				ch.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				if ch is Label and (ch as Label).autowrap_mode != TextServer.AUTOWRAP_OFF and ch.custom_minimum_size.x < 1.0:
+					# R91: words that wrap in a flexible column are given its width at once; laid out first at no width
+					# they asked for a line per word, and the grid kept that height (an opened card 13,000 px tall)
+					ch.custom_minimum_size.x = maxf(60.0, cw - 8.0)
+					_loosen(ch)
 		elif L == "h" and (k.get("grow", false) or str(k.get("t", "")) in ["p", "h"] or (str(k.get("t", "")) == "box" and not k.get("inl", false) and not k.has("w"))):
 			ch.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		elif L == "v" and str(k.get("t", "")) == "btn" and not k.get("grow", false) and str(k.get("label", "")).length() <= 48:
@@ -509,6 +514,15 @@ func _cased(r: Dictionary) -> String:
 
 
 ## A line of the page: one Label when it is all one style, else a RichTextLabel with each piece in its own look.
+## R91: a width given only for the first layout is taken back a frame later, so the words fit whatever room they got
+## (their height is right by then) and never hold a grid wider than its page.
+func _loosen(c: Control) -> void:
+	c.ready.connect(func():
+		c.get_tree().process_frame.connect(func():
+			if is_instance_valid(c):
+				c.custom_minimum_size.x = 0.0, CONNECT_ONE_SHOT), CONNECT_ONE_SHOT)
+
+
 func _text(n: Dictionary, parent_layout: String, width := 0.0) -> Control:
 	var runs: Array = n.get("r", [])
 	if runs.is_empty():
@@ -551,6 +565,9 @@ func _text(n: Dictionary, parent_layout: String, width := 0.0) -> Control:
 	rt.selection_enabled = false
 	rt.mouse_filter = Control.MOUSE_FILTER_PASS
 	rt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
+	if wrap and width > 120.0 and parent_layout == "v":
+		rt.custom_minimum_size.x = width - 8.0   # R91: laid out at its room's width from the start (see the grid's labels)
+		_loosen(rt)
 	rt.add_theme_constant_override("outline_size", 2)
 	rt.add_theme_color_override("font_outline_color", Gothic.INK)
 	rt.size_flags_vertical = Control.SIZE_SHRINK_CENTER

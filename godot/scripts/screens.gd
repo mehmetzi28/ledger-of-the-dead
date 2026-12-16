@@ -524,6 +524,84 @@ func _pooled(pool: Dictionary, what: Array, make: Callable) -> Control:
 	return c
 
 
+## R91: a body on a little plinth in its own small world, lit from the front and edged from behind, turning slowly:
+## the same model the field shows (model.gd), at rest.
+const Model = preload("res://scripts/model.gd")
+const FigureS = preload("res://scripts/figure.gd")
+
+func turntable(u: Dictionary, px: Vector2) -> Control:
+	var frame := PanelContainer.new()
+	var fs := StyleBoxFlat.new()
+	fs.bg_color = Color("0e0b09")
+	fs.border_color = Gothic.GOLD.darkened(0.45)
+	fs.set_border_width_all(1)
+	fs.set_corner_radius_all(4)
+	frame.add_theme_stylebox_override("panel", fs)
+	var svc := SubViewportContainer.new()
+	svc.stretch = true
+	svc.custom_minimum_size = px
+	svc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(svc)
+	var sv := SubViewport.new()
+	sv.own_world_3d = true
+	sv.transparent_bg = true
+	sv.msaa_3d = Viewport.MSAA_4X
+	sv.size = Vector2i(px)
+	svc.add_child(sv)
+	var env := Environment.new()
+	env.background_mode = Environment.BG_CLEAR_COLOR
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("4a4250")
+	env.ambient_light_energy = 0.6
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.glow_enabled = true
+	env.glow_intensity = 0.5
+	var we := WorldEnvironment.new()
+	we.environment = env
+	sv.add_child(we)
+	var key := DirectionalLight3D.new()
+	key.rotation_degrees = Vector3(-30, 25, 0)
+	key.light_color = Color("f0d8b0")
+	key.light_energy = 1.1
+	sv.add_child(key)
+	var rim := OmniLight3D.new()
+	rim.position = Vector3(-0.6, 1.4, -1.3)
+	rim.light_color = Color("7dff9a")
+	rim.light_energy = 1.6
+	rim.omni_range = 3.0
+	sv.add_child(rim)
+	var spin := Node3D.new()
+	sv.add_child(spin)
+	var plinth := CylinderMesh.new()
+	plinth.top_radius = 0.42
+	plinth.bottom_radius = 0.48
+	plinth.height = 0.08
+	var pm := StandardMaterial3D.new()
+	pm.albedo_color = Color("2a241e")
+	pm.roughness = 0.9
+	var pmi := MeshInstance3D.new()
+	pmi.mesh = plinth
+	pmi.material_override = pm
+	pmi.position.y = -0.04
+	spin.add_child(pmi)
+	var m: Array = u.get("mat", [])
+	var col := Color(str(m[1])) if m.size() > 1 else FigureS.kind_color(str(u.get("kind", "")), false)
+	col = col.lerp(FigureS.BONE, 0.35)
+	var rig = Model.new()
+	rig.build(u, col, false)
+	spin.add_child(rig)
+	var h: float = maxf(1.0, float(rig.height))
+	var cam := Camera3D.new()
+	cam.fov = 30.0
+	cam.position = Vector3(0, h * 0.62, h * 2.35)
+	cam.rotation_degrees.x = -7.0
+	sv.add_child(cam)
+	spin.rotation.y = -0.5
+	var tw := spin.create_tween().set_loops()
+	tw.tween_property(spin, "rotation:y", TAU - 0.5, 14.0).from(-0.5)
+	return frame
+
+
 func _open_card(m: Dictionary, width: float, gold := true) -> Control:
 	var card := _card_box(Gothic.GOLD, 2) if gold else _card_box(Gothic.STONE.lightened(0.3), 1)
 	var row := HBoxContainer.new()
@@ -533,7 +611,13 @@ func _open_card(m: Dictionary, width: float, gold := true) -> Control:
 	var face := VBoxContainer.new()
 	face.add_theme_constant_override("separation", 4)
 	row.add_child(face)
-	if not ic.is_empty():
+	var body: Dictionary = {}
+	for u in main.state.get("army", []):   # R91: the minion's own body, turning slowly, when it is in the army
+		if str(u.get("key", "")) == "m" + str(m.get("uid", "")):
+			body = u
+	if not body.is_empty() and main.arena.figure_style == "models":
+		face.add_child(turntable(body, Vector2(132, 168)))
+	elif not ic.is_empty():
 		face.add_child(main._pic_frame(ic, 96))
 	face.add_child(_bar(float(m.hp) / maxf(1.0, float(m.maxHp)), _hp_col(m)))
 	var bb := VBoxContainer.new()
