@@ -64,6 +64,7 @@ by 35%, so two kinds wearing the same body still differ. The packs' hats are hid
 |---|---|---|
 | A1 | KayKit fighters in fights, the yard, corpses, army cards, valley and town walkers; attack, cast, hit, death and walk animations | done (#176) |
 | A2 | Rooms and props: pack flagstones (earth for the warren, barrow and orchard) on every room floor, stone walls with wall torches behind the built rooms, pack candles and standing torches, coffins in the crypt, benches in the cathedral; the yard's gravestones, fence, dead trees and tomb from Halloween Bits | done (#177) |
-| A3 | Town buildings from Medieval Hexagon (bell tower, church, barracks, smithy, tavern, mill, mine, market...), scaffolding for unbuilt ones, sooty when burnt; the valley's pines, bare trees and rocks and the town's trees and graves from the Forest and Halloween packs | this PR |
+| A3 | Town buildings from Medieval Hexagon (bell tower, church, barracks, smithy, tavern, mill, mine, market...), scaffolding for unbuilt ones, sooty when burnt; the valley's pines, bare trees and rocks and the town's trees and graves from the Forest and Halloween packs | done (#178) |
 | A3b | The creatures the free packs have no body for (golems, crystals, insects, beasts): find CC0 bodies or restyle the code-built ones | |
-| A4 | Light and colour pass (one grade for the 3D view), UI frames and panels restyled to the palette, title screen | |
+| A4 | One grade over the 3D view (saturation 0.82, contrast 1.08, brightness 0.97 on the arena's environment); the valley's places from the packs (stone arches over the gates' glow, houses, a well, the mine, a ring of stones, graves, the shrine; the Hell Tower and gallows keep their shapes) | this PR |
+| A5 | Menus and panels: frames, buttons and icons in the same palette; the title screen | |
