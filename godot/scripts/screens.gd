@@ -588,7 +588,7 @@ func turntable(u: Dictionary, px: Vector2, pose := "stand") -> Control:
 	var col := Color(str(m[1])) if m.size() > 1 else FigureS.kind_color(str(u.get("kind", "")), false)
 	col = col.lerp(FigureS.BONE, 0.35)
 	var rig = Model.new()
-	rig.build(u, col, false)
+	rig.build(u, col, pose != "stand")   # a body on the raise screen is a foe's: it keeps its living shape
 	spin.add_child(rig)
 	var h: float = maxf(1.0, float(rig.height))
 	var cam := Camera3D.new()
@@ -599,6 +599,7 @@ func turntable(u: Dictionary, px: Vector2, pose := "stand") -> Control:
 	spin.rotation.y = -0.5
 	if pose != "stand":   # R93: a fallen body lies on its back on the dark earth, seen from above and the side
 		rig.set_process(false)
+		rig.still()
 		rig.rotation = Vector3(-PI / 2.0, 0, 0.18)
 		rig.position = Vector3(0, 0.14, h * 0.5)
 		spin.rotation.y = PI / 2.0 - 0.12   # head to the left, laid across the frame

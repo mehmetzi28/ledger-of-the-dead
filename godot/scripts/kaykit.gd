@@ -1,0 +1,105 @@
+extends RefCounted
+## Bodies from Kay Lousberg's KayKit packs (CC0, godot/art/kaykit, licences beside them), recoloured to the game's dark
+## palette (godot/art/kaykit/tex: the packs' colour atlases with less colour, less light and a warmer cast).
+##
+## Your raised dead are skeletons (warrior, minion, rogue, mage by role). The living foes are the packs' people: metal is a
+## knight, cloth a mage or a hooded cultist, flesh a barbarian, wood a ranger, spirit a pale hooded shade. Creatures the
+## packs have no body for (stone, glass, chitin, fur, hounds, rats, beetles) keep the bodies built in code.
+##
+## All the characters share one rig (Rig_Medium), so one animation library (idle, attacks, casting, hits, deaths,
+## walking, the skeletons' awakening) drives every one of them.
+
+const ROOT := "res://art/kaykit/"
+const RIGS := ["Rig_Medium_General", "Rig_Medium_CombatMelee", "Rig_Medium_CombatRanged", "Rig_Medium_Special", "Rig_Medium_MovementBasic"]
+
+static var _scenes := {}
+static var _tex := {}
+static var _lib: AnimationLibrary
+static var _gear := {}
+
+
+## Which character a creature gets, or "" to keep the body built in code.
+static func body_of(plan: String, role: String, foe: bool, kind: String) -> String:
+	if plan == "hero":
+		return "Rogue_Hooded"
+	if plan in ["golem", "crystal", "insect", "beast"]:
+		return ""
+	if not foe or plan == "skeleton":   # the dead you raise come back as bones, whatever they were
+		if plan == "wraith":
+			return "Rogue_Hooded"
+		match role:
+			"vanguard": return "Skeleton_Warrior"
+			"reaper": return "Skeleton_Rogue"
+			"hexer", "mender": return "Skeleton_Mage"
+		return "Skeleton_Minion"
+	match plan:
+		"knight": return "Knight"
+		"robed": return "Mage" if role in ["hexer", "mender"] else "Rogue_Hooded"
+		"ghoul": return "Barbarian"
+		"scarecrow": return "Ranger"
+		"wraith": return "Rogue_Hooded"
+	return ""
+
+
+## The weapons a role carries: [right hand, left hand] (gear file names, "" for none).
+static func arms_of(body: String, role: String) -> Array:
+	var bones := body.begins_with("Skeleton")
+	match role:
+		"hero": return ["Skeleton_Staff", ""]
+		"vanguard": return ["Skeleton_Axe" if bones else "sword_1handed", "Skeleton_Shield_Large_A" if bones else "shield_badge"]
+		"striker": return ["Skeleton_Blade" if bones else "axe_1handed", ""]
+		"reaper": return ["Skeleton_Axe" if bones else "axe_2handed", "Skeleton_Blade" if bones else "dagger"]
+		"hexer": return ["Skeleton_Staff" if bones else "staff", ""]
+		"mender": return ["wand", "spellbook_open"]
+	return ["Skeleton_Blade" if bones else "sword_1handed", ""]
+
+
+static func _scene(path: String) -> PackedScene:
+	if not _scenes.has(path):
+		_scenes[path] = load(path) if ResourceLoader.exists(path) else null
+	return _scenes[path]
+
+
+static func texture(body: String) -> Texture2D:
+	var t := "skeleton" if body.begins_with("Skeleton") else body.split("_")[0].to_lower()
+	if body == "Rogue_Hooded":
+		t = "shade"   # the hooded figures (the necromancer, cultists, shades) wear grey, not the pack's green
+	if not _tex.has(t):
+		_tex[t] = load(ROOT + "tex/" + t + "_texture.png")
+	return _tex[t]
+
+
+## Every animation of the shared rig in one library, made once.
+static func library() -> AnimationLibrary:
+	if _lib == null:
+		_lib = AnimationLibrary.new()
+		for r in RIGS:
+			var ps := _scene(ROOT + "anims/" + r + ".glb")
+			if ps == null:
+				continue
+			var n := ps.instantiate()
+			var ap: AnimationPlayer = n.find_child("AnimationPlayer", true, false)
+			if ap:
+				for lib_name in ap.get_animation_library_list():
+					var l := ap.get_animation_library(lib_name)
+					for a in l.get_animation_list():
+						if not _lib.has_animation(a):
+							_lib.add_animation(a, l.get_animation(a))
+			n.free()
+		for a in ["Idle_A", "Idle_B", "Skeletons_Idle", "Walking_A", "Skeletons_Walking", "Ranged_Magic_Spellcasting"]:
+			if _lib.has_animation(a):
+				_lib.get_animation(a).loop_mode = Animation.LOOP_LINEAR
+	return _lib
+
+
+## A character scene, or null when its file is missing.
+static func character(body: String) -> Node3D:
+	var ps := _scene(ROOT + "chars/" + body + ".glb")
+	return ps.instantiate() if ps else null
+
+
+static func gear(name: String) -> Node3D:
+	if name == "":
+		return null
+	var ps := _scene(ROOT + "gear/" + name + ".gltf")
+	return ps.instantiate() if ps else null

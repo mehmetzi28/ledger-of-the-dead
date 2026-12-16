@@ -1473,6 +1473,7 @@ func _fallen_make(d: Dictionary, at: Vector3, res: String) -> Dictionary:
 	var rig = Model.new()
 	rig.build(u, col, true)
 	rig.set_process(false)
+	rig.still()
 	var n := Node3D.new()
 	n.position = at
 	n.scale = Vector3.ONE * (1.7 if u.get("boss", false) else 1.25)

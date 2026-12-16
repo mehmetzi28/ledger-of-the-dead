@@ -13,6 +13,7 @@ here instead of from a blank page.
 | [05-roadmap.md](05-roadmap.md) | The prioritized rounds, phases, dependency map, which systems each round touches, ride-alongs and a parking lot | When picking the next round |
 | [06-idea-catalogue.md](06-idea-catalogue.md) | Every add, improve and connect idea per system, with an ID and its round (or "free") | When looking for a ride-along or a new round |
 | [07-godot.md](07-godot.md) | The engine: Godot is the game from 2026-12-14 and the rules are being rewritten in GDScript; where each part lives now and after the port; how the port is checked against the JavaScript | Before any round: it says what "done" means in Godot |
+| [08-art.md](08-art.md) | Art direction: the palette, the CC0 KayKit packs and who wears what, the recolour recipe, the art rounds A1-A4 | Before touching anything you can see |
 | [rounds/](rounds/) | A full design spec per round, one file each (R1-R46): rules, numbers, content tables, save fields, UI, tests, bot policy, PR split, risks. R19-R30 were new systems; R32-R46 (phase 6) connect and polish what exists | When starting a round: build from its spec |
 
 ## How a round works
