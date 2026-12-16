@@ -539,9 +539,19 @@ static func masteryRungs__js(name = null):
 		return ((x.get("at") if x is Dictionary else J.g(x, "at")) != null)
 	return J.mc_filter(J.mc_map(MASTERY, _f1), _f2)
 
+static var _mast_memo := {}
+
 static func masteryOf(name = null):
 	var _t1 = (J.gi((S.get("kills") if S is Dictionary else J.g(S, "kills")), name) if J.t(((S.get("kills") if S is Dictionary else J.g(S, "kills")) if (S is Array or S is Dictionary or (S and S == S)) else S)) else ((S.get("kills") if S is Dictionary else J.g(S, "kills")) if (S is Array or S is Dictionary or (S and S == S)) else S))
 	var k = (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else 0.0)
+	var mk := str(name) + "|" + str(k)   # R85: the rung reached depends only on the name and the kill count
+	if _mast_memo.has(mk):
+		return _mast_memo[mk]
+	var got = _masteryAt(name, k)
+	_mast_memo[mk] = got
+	return got
+
+static func _masteryAt(name, k):
 	var got = null
 	for x in J.iter(masteryRungs(name)):
 		if J.ge(k, (x.get("at") if x is Dictionary else J.g(x, "at"))):

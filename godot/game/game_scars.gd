@@ -108,7 +108,17 @@ static func scarSide(s = null, side = null):   # R54: plain GDScript; [key, valu
 static func _same_s(a, b: String) -> bool:
 	return a is String and a == b
 
-static func scarV(k = null):
+static func scarV(k = null):   # R85: remembered while the answer is built
+	if L_Native.render_memo:
+		var mk := "scarV|" + str(k)
+		if L_Native.rm.has(mk):
+			return L_Native.rm[mk]
+		var mv = _scarV(k)
+		L_Native.rm[mk] = mv
+		return mv
+	return _scarV(k)
+
+static func _scarV(k = null):
 	if ((not (SCAR_ON is Array or SCAR_ON is Dictionary or (SCAR_ON and SCAR_ON == SCAR_ON)) or not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))) or not J.t((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")))):
 		return 0.0
 		pass

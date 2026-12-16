@@ -109,7 +109,16 @@ static func rv():
 	var s = J.g((L_GameData.S.get("rival") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rival")), "succ")
 	return (s if ((((s is Array or s is Dictionary or (s and s == s)) and (L_GameAfter.SUCC_ON is Array or L_GameAfter.SUCC_ON is Dictionary or (L_GameAfter.SUCC_ON and L_GameAfter.SUCC_ON == L_GameAfter.SUCC_ON))) and J.t((s.get("met") if s is Dictionary else J.g(s, "met")))) and not J.t((s.get("gone") if s is Dictionary else J.g(s, "gone")))) else (L_GameData.S.get("rival") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rival")))
 
-static func distinctClears():
+static func distinctClears():   # R85: remembered while the answer is built
+	if L_Native.render_memo:
+		if L_Native.rm.has("distinctClears"):
+			return L_Native.rm["distinctClears"]
+		var mv = _distinctClears()
+		L_Native.rm["distinctClears"] = mv
+		return mv
+	return _distinctClears()
+
+static func _distinctClears():
 	var _t1 = (J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "clr") if J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) else (L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")))
 	var _f2 = func(k = null):
 		return J.gi(J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "clr"), k)

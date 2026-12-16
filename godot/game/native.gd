@@ -35,13 +35,17 @@ static func _base36(n: int) -> String:
 # game-player.js titlesGot(): how many titles are earned
 static var render_memo := false   # R65: true while state() builds the answer (pages never change the game)
 
+static var rm := {}   # R85: answers remembered while state() builds the answer (scarV, distinctClears)
+
 static func memo_begin() -> void:
 	render_memo = true
 	L_GameFaithStory._xb_memo.clear()
+	rm.clear()
 
 static func memo_end() -> void:
 	render_memo = false
 	L_GameFaithStory._xb_memo.clear()
+	rm.clear()
 
 static var _tg_hash := 0
 static var _tg_n := 0.0
