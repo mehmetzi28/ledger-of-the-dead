@@ -1108,6 +1108,18 @@ func _draw_town() -> void:
 		_sheet_box.add_child(_hero_stand())
 		_sheet_box.move_child(_stand, 0)
 	_render_blocks(_sheet_box, state.get("page", []))
+	if str(state.get("tab", "")) == "army" and state.get("formation") is Array and not state.formation.is_empty():
+		var b := _formation_board()
+		if b.get_parent() == null:
+			_sheet_box.add_child(b)
+		var pg: Array = state.get("page", [])
+		var at := 0
+		for i in pg.size():   # under the home tabs, above the army's own page
+			var ks := []
+			_screen_keys(pg[i], ks)
+			if "homes" in ks or "hsubs" in ks:
+				at = i + 1
+		_sheet_box.move_child(b, mini(at, _sheet_box.get_child_count() - 1))
 	if _stand and _stand.get_parent() == _sheet_box:   # under the Hero's own tabs, not above the notices
 		var pg: Array = state.get("page", [])
 		for i in pg.size():
@@ -1118,6 +1130,116 @@ func _draw_town() -> void:
 				break
 	_clear(_rail_box, true)
 	_render_blocks(_rail_box, state.get("rail", []))
+
+
+## R99: the formation board on the Army tab: the front row and the back row as two lanes of faces; a click or a
+## drag across moves one to the other row (the same press as its card's Move button). Kept while nothing changes.
+var _board: Control
+var _board_key := 0
+
+
+func _formation_board() -> Control:
+	var f: Array = state.formation
+	var key := [f, state.get("lang", "en"), _sheet_box.size.x > 640].hash()
+	if _board and is_instance_valid(_board) and key == _board_key:
+		return _board
+	if _board and is_instance_valid(_board):
+		if _board.get_parent():
+			_board.get_parent().remove_child(_board)
+		_board.queue_free()
+	_board_key = key
+	var box := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.06, 0.05, 0.045, 0.9)
+	sb.border_color = GOLD.darkened(0.5)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(4)
+	sb.set_content_margin_all(12)
+	box.add_theme_stylebox_override("panel", sb)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	box.add_child(col)
+	col.add_child(_heading(T("Formation"), GOLD, 22))
+	var hint := Label.new()
+	hint.text = T("Click one, or drag it, to move it to the other row.")
+	hint.add_theme_color_override("font_color", DIM)
+	hint.add_theme_font_size_override("font_size", 14)
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.custom_minimum_size.x = 200
+	col.add_child(hint)
+	for row in ["f", "b"]:
+		var lane := PanelContainer.new()
+		var ls := StyleBoxFlat.new()
+		ls.bg_color = Color("1e1712") if row == "f" else Color("15130f")
+		ls.border_color = Color("6a3a2a") if row == "f" else Color("3a3a44")
+		ls.set_border_width_all(1)
+		ls.set_corner_radius_all(3)
+		ls.set_content_margin_all(8)
+		lane.add_theme_stylebox_override("panel", ls)
+		var lv := VBoxContainer.new()
+		lane.add_child(lv)
+		var units := f.filter(func(u): return str(u.get("row", "f")) == row)
+		var title := Label.new()
+		title.text = "%s · %d" % [T("Front row") if row == "f" else T("Back row"), units.size()]
+		title.add_theme_color_override("font_color", Color("e0a080") if row == "f" else Color("a0a8c8"))
+		title.add_theme_font_override("font", Gothic.heading_font())
+		title.add_theme_font_size_override("font_size", 16)
+		lv.add_child(title)
+		var flow := HFlowContainer.new()
+		flow.add_theme_constant_override("h_separation", 8)
+		flow.add_theme_constant_override("v_separation", 8)
+		flow.custom_minimum_size.y = 92
+		lv.add_child(flow)
+		for u in units:
+			flow.add_child(_board_tile(u))
+		var to_row: String = row
+		lane.set_drag_forwarding(Callable(), func(_p, d): return d is Dictionary and d.has("uid") and str(d.get("row", "")) != to_row,
+			func(_p, d): _press("mrow", str(int(d.uid))))
+		lane.mouse_filter = Control.MOUSE_FILTER_PASS
+		col.add_child(lane)
+	_board = box
+	return box
+
+
+func _board_tile(u: Dictionary) -> Control:
+	var t := VBoxContainer.new()
+	t.custom_minimum_size = Vector2(76, 0)
+	t.add_theme_constant_override("separation", 2)
+	var face := _pic_frame(u.get("ic", {}), 56)
+	face.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	t.add_child(face)
+	var nm := Label.new()
+	nm.text = str(u.get("name", ""))
+	nm.add_theme_font_size_override("font_size", 13)
+	nm.add_theme_color_override("font_color", GOLD if u.get("boss", false) or u.get("elite", false) else Color("e6dccb"))
+	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	nm.clip_text = true
+	nm.custom_minimum_size.x = 76
+	t.add_child(nm)
+	var lv := Label.new()
+	lv.text = "%s %d" % [T("Lv"), int(u.get("lvl", 0))]
+	lv.add_theme_font_size_override("font_size", 12)
+	lv.add_theme_color_override("font_color", DIM)
+	lv.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.add_child(lv)
+	var uid := str(int(u.get("uid", 0)))
+	if u.get("wall", false):   # bound to the wall: it stays where it is
+		t.modulate = Color(1, 1, 1, 0.5)
+		t.tooltip_text = T("Bound to the wall")
+		return t
+	t.mouse_filter = Control.MOUSE_FILTER_STOP
+	t.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	t.set_meta("board_uid", uid)
+	t.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and not e.pressed and not t.get_viewport().gui_is_dragging():
+			_press("mrow", uid))
+	t.set_drag_forwarding(func(_p):
+		var prev := _pic_frame(u.get("ic", {}), 56)
+		prev.modulate.a = 0.8
+		t.set_drag_preview(prev)
+		return {"uid": int(u.get("uid", 0)), "row": str(u.get("row", "f"))},
+		Callable(), Callable())
+	return t
 
 
 ## R92: the Hero tab opens on the necromancer, turning, with the three pieces worn named in their tiers' colours.
@@ -1203,8 +1325,8 @@ func _set_lang(v: String) -> void:
 ## keep = true: leave the blocks for _render_blocks to compare (any other child goes).
 func _clear(box: Node, keep := false) -> void:
 	for c in box.get_children():
-		if c == _stand:
-			box.remove_child(c)   # R92: kept for the next drawing of the Hero tab
+		if c == _stand or c == _board:
+			box.remove_child(c)   # R92/R99: kept for the next drawing of the Hero or Army tab
 			continue
 		if not (keep and c.has_meta("blk")):
 			box.remove_child(c)
@@ -1640,6 +1762,27 @@ func _auto() -> void:
 		if want != "" and (not arena.world.visible or arena.world.scene != want):
 			fail.call("the %s page did not draw the %s in 3D" % [tab, want])
 			return
+	# R99: the formation board moves a minion to the other row, the same as its card's button
+	await _press("tab", "army")
+	var fm: Array = state.get("formation", [])
+	if fm.is_empty() or _board == null or _board.get_parent() != _sheet_box:
+		fail.call("the Army tab shows no formation board")
+		return
+	var mover: Dictionary = {}
+	for u in fm:
+		if not u.get("wall", false):
+			mover = u
+			break
+	if not mover.is_empty():
+		await _press("mrow", str(int(mover.uid)))
+		var now_row := ""
+		for u in state.get("formation", []):
+			if int(u.uid) == int(mover.uid):
+				now_row = str(u.row)
+		if now_row == str(mover.row):
+			fail.call("the formation board could not move %s" % mover.name)
+			return
+		await _press("mrow", str(int(mover.uid)))   # and back
 	var en_txt := JSON.stringify(state.page)
 	await _set_lang("tr")
 	if JSON.stringify(state.page) == en_txt or not T("Day 1").begins_with("Gün"):

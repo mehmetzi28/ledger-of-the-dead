@@ -1,5 +1,8 @@
 {
  "TR_DICT": {
+  "Formation": "Diziliş",
+  "Click one, or drag it, to move it to the other row.": "Diğer sıraya geçirmek için birine tıkla ya da sürükle.",
+  "Bound to the wall": "Surlara bağlı",
   "+# mana": "+# mana",
   "Ready in # turns": "# tur sonra hazır",
   "Ready next turn": "Sonraki tur hazır",
