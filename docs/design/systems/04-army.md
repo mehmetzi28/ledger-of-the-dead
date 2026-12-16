@@ -1,0 +1,105 @@
+# The army
+
+**Raising** (`raiseChance`, `tryRaise`). Every kill leaves a body. Raising costs mana (`8 + 3 x rank`, +4 for a boss) and
+rolls: base 18% + 1.1% per Will + gear + 4% per Master of Bones rank + 3% per Ossuary level + omen + 3% per level you
+stand above the body - the gate's rank penalty (0 to 20), -10% for an elite, -15% for a boss and -10% more per boss you
+already own, + bestiary mastery + the corpse condition; clamped 1-80% (Grave Salts add 20%, up to 95%). **One soul per
+boss**: while a body of a boss serves you anywhere, another of that boss will not rise. Bodies can also go straight to the
+Reserve when the army is full. "Raise best" tries every body in value order.
+
+**Roles** (`ROLES`): Vanguard (draws blows, sometimes sunders), Striker (25% crit for 1.8x), Mender (heals instead of
+striking), Reaper (cleaves a second foe for half). Minion stats follow `mobStats` at their level, times Will, minion
+power, gear, traits, stage, Constitution, bonds, headstones and mausoleums (`syncMinion`). Minions level with half of a
+room's XP, never past your level + 2.
+
+**Traits** (`TRAITS`). Every minion rises with one (bosses two): 9 common traits (Thick-boned, Vicious, Frenzied,
+Leeching, Stalwart, Grave-bound, Venomous, Wrathful, Warded), or the elite's affix trait (Necrotic, Crushing, Hexing,
+Swift...), or a **death trait** from how its body died (`CORPSE_CONDS`: Preserved = frozen -> Rimeborn, Clean = reaped ->
+Unmarred, Rotten -> Necrotic, Tainted -> Venomous, Charred -> Cinderborn, Mangled -> Stitched; each also moves the raise
+chance). **Commander** comes only to raised elites (20%) and bosses (40%), at the raise or at an evolution.
+
+**The Undone** (`CORPSE_CONDS.undone`, `ECHO`, R1 PR B). A foe killed by damage of a type its place is weak to leaves an
+Undone body (+10 raise; after the DoT conditions in `deathCond`), which rises with the `undone` trait and an echo of its
+kind's kit, read from `m.kind` (`echoOf`): Shieldbearer (every second turn wards the most hurt minion for 9% of its HP),
+Pack hunter (+6% per other minion of its gate, max +18%), Bulwark stance (30% less damage every other turn), Thorned
+(reflects 9% of melee hits), Frenzy (+9% per fallen foe this fight), Banner-bearer (your other minions +6%), Marker (its
+first hit each room marks the target: +15% from your minions next turn), Gravecaller (once a room the first minion to fall
+gets up at 25%). R12 gave the other eight kits real echoes (Ambusher: first blow +30%; Mana thief: 1 mana a hit;
+Bomber: bursts for 30% of max HP on falling; Sapper: tears half a shield; Skirmisher: 30% less damage under 30% HP;
+Hexer: every third hit hexes; Purifier: sheds a condition a turn; Burrower: 50% less damage on turn 1), replacing
+`ECHO_PLAIN`; a charm carries the same echoes (`echoV`). Minion cards show "Echo: <kit>".
+
+**Evolution** (`checkEvolve`). At 5, 10, 18 and 28 levels above its raise level a minion becomes Greater, Elder, Ancient,
+then Eternal: more HP and attack and one more trait each time. **Evolution marks** (`MARK`): at Elder a minion picks one of
+its role's two marks (Bulwark / Spiked, Marksman / Volley, Warden / Purifier, Butcher / Harvester); at Eternal it
+empowers that mark or takes the other.
+
+**Fusion** (the Flesh Pit, `fuse`). Two minions of one role become one: the stronger survives, gains a level, keeps the
+higher stage and takes the other's traits up to three. A minion takes at most two fusions. 12 **compound traits**
+(`COMPOUNDS`) form only when a fusion brings both halves of a recipe together (Plaguebearer, Shatterwrought, Patchwork,
+Pristine, Blur, Bloodfiend, Ironbound, Bonebreaker, Witchrot, Deathless Husk, Glaciermaul, Pyreheart).
+
+**Gear-bearers** (`ARMED`). One armed kind per gate (two in the Tower) keeps weapon, armor and relic slots once raised;
+gear converts to minion attack and HP (`gearBonus`). R12: a unique on a gear-bearer gives the minion its own version of
+the unique's power at about 40% (`MINION_FLAG`, `game_army.gd`); powers with no minion meaning give +8% HP and attack.
+
+**Charms** (R12, `game_army.gd`). Six trophies of one Known kind and 60 gold a gate tier make a charm that carries that
+kind's kit as an echo (the Undone's table, now with an echo for all sixteen kits). One per minion, moved freely in town,
+back to the pouch (`S.charms`) when its minion leaves; fusion keeps the stronger; a Ledgered kind's charm is x1.5.
+
+**The Hexer** (R12 PR B, `ROLES.hexer`). The fifth role, raised from six hexer foes (one per gate): back row, low HP and
+attack; each hit leaves a condition for 2 turns by its trait (chill, poison, blight, burn, else a Hex). One hexer per 4
+army places brings conditions (`hexCap`). Marks *Augur* (+1 turn) and *Malefic* (+damage to a conditioned foe).
+
+**Specializations and Elder actives** (R12 PR B). At Elder a minion picks one of two specializations for its role, for good
+(`SPECS`, `m.spec`: Bastion/Avenger, Duelist/Cleaver, Saint/Plague-doctor, Soul-taker/Executioner, Seer/Malign), and gains
+an active on the battle bar (`ACTIVES`: Hold the Line, Execute Order, Last Rites, Collect, Doom) that costs your action,
+once a room (twice from Eternal, x1.5 from Ancient). A charm carries its echo at 75% (`CHARM_K`).
+
+**Nemeses** (R13, `game_nemesis.gd`). A foe that downs a Greater or older minion and still stands when you fall or flee may
+live on (35%, +10% a victim stage past Greater): a name, +1 level a victim and a week, its best victim's trait, a second kit
+at 2 victims, a second wind at 3 (arch-nemesis). At most 3; each waits behind a sigil door in its gate, always read. Killed,
+it pays trophies and a boss-table roll, and its body rises Avenged (+15%, with the stolen trait).
+
+**Kills and names** (R12). Each minion counts its kills (`m.kills`, kept on its headstone); at 100 its name is written
+into the Ledger (`S.nameLines`, at most 10): +1% HP and attack for every minion of its role, for good.
+
+**Bonds** (`BOND_ROOMS`). Two minions alive together through 25 won rooms bond (+5% attack). When one is lost the other is
+Vengeful (+15% until dawn) if it saw it, else Grieving (-10% through a day).
+
+**Shattering and the Memorial**. A minion downed in a fight shatters afterwards at 50% - 1% per Will (min 20%; never in
+sieges, never with Grave-bound or Bone Bank; `shatterOdds`), else binds back at 40% (`BIND_HP`). A downed minion's card in
+battle shows its odds, and the screen after the fight opens with who shattered and who bound back (2026-11-26: the old
+25% - 1.5%/Will, min 5% read as "my dead came back"; the bots replace the extra losses with ~15% more raises and clear
+as often). The lost are written into the **Memorial** (200
+names). Once a day you may honour a fallen evolved minion (+5% max HP to the army until dawn). **Headstones**: an
+uncapped gold sink, each tier adds about 0.5% army max HP, softly capped at 6%. **Mausoleums**: 5 at most (5k to 40k),
+each +2% army HP and attack for good.
+
+**The Reserve** (`RESERVE_BASE`). A bench of 6 places (+2 per Crypt level) beside the army. Benched minions do not fight,
+heal, earn XP or bond. **Loadouts**: three named setups of worn gear, army, Reserve and ultimate.
+
+**Expeditions** (`godot/game/game_exp.gd`, R6; `sendRaid(cu,di,uids,t,nights)`, `resolveRaid`, `expChoose`). A Commander leads a
+squad (1 + 2 + stage + boss bonus + War Room) against a **target**: a cleared gate (1-2 nights), today's cursed gate (1-2
+nights, steps 5% harder, gold x1.25, two pieces of gear), ten Hell Tower floors once your best is floor 20 (2 nights,
+Tower trophies, a warden's heart 20%), a hunt for a kind you have mastered (1 night, three of its trophies or a boss's
+heart 25%) or a scavenge (1 night, no Fight, bone dust and trophies, half the XP). Ordered in town, the squad fights with
+you until nightfall, then marches. Each night has three steps at the cube root of the old raid odds: **Approach**
+(-10% with no vanguard; a failure loses the night and nothing else), **Fight** (-15% with no striker or reaper, +3% each
+up to +9%, +-3% per minion the gate is weak to or resists, +3% for a bonded pair; a failure: each follower may fall (30%),
+the Commander shielding the first once) and **Haul** (a failure halves what is carried; with no mender each night's take
+is halved). Spoils are carried until the squad comes home. With nights left, the squad waits at dawn in the field (the War
+table, and a hub line): **press on** (+50% spoils a night pressed, steps -5%), the **risky path** (no Approach, spoils
+x2, a lost Fight costs the weakest follower) or **come home**. One night in ten that holds brings a road event (a lost
+patrol, an old camp, another keeper's squad). The bot wins ~83% of expedition nights.
+**Rally**: a Commander in your army gives one free order a room: Strike harder (+20% minion damage this turn, +25% with two
+Commanders) or Steady (one condition off every minion). An Elder Commander (stage 2+) lengthens Taunt a turn and makes
+Bone Shield 25% stronger.
+
+**The dead remember** (R46, `game_dead.gd`, `S.dm`): a minion of Elder or older that falls leaves a spirit of its kind
+in the Spirit Ledger (its headstone is marked `sp`). At the Memorial that spirit can lay it to rest: a free headstone tier,
+an ancestor counting double in its line, corruption -2 (`lr`, once). A fall teaches: the kind that dealt the blow gains
+15 kills' worth of study, the first fall to each boss move pays 2 research points (`S.dm.bm`), and a fall shared with a
+minion is a Choir deed once a day. At 10, 25 and 50 falls the oldest bare name gets a headstone. Fall journals keep their
+last 40 lines. The Memorial ends with the Ledger of the Dead: one row per kind with its line, names, headstone tiers,
+banked spirits, your falls to it and its study.

@@ -1,10 +1,10 @@
 Ledger of the Dead: a necromancer RPG made in Godot 4.8. Since the cut-over (R53, 2026-12-15) everything is GDScript in `godot/`; the old HTML/JS game is in git history only.
 
 ## Where things are
-- `godot/game/`: the rules and pages, one class per former JS file (`game_player.gd` = `L_GamePlayer`, `ui_town.gd` = `L_UiTown`...), still in the translation's style over the runtime `j.gd` (class `J`: JavaScript values and methods). Which file holds what: [docs/source-map.md](docs/source-map.md) (written for the old `src/` names; dashes became underscores).
+- `godot/game/`: the rules and pages, one class per former JS file (`game_player.gd` = `L_GamePlayer`, `ui_town.gd` = `L_UiTown`...), still in the translation's style over the runtime `j.gd` (class `J`: JavaScript values and methods). Which file holds what: [docs/source-map.md](docs/source-map.md).
 - `godot/data/`: the fixed tables as JSON, read with `J.data()`. `godot/scripts/`: the client (field, pages, sound, bridge). `godot/tests/`: the tests, the balance bot and save fixtures. `godot/dev/`: the test, bot and speed runners.
 - How it all fits: [godot/README.md](godot/README.md) and [docs/design/07-godot.md](docs/design/07-godot.md).
-- `docs/design/`: vision, systems, how they connect, balance targets and the roadmap. Start each round there, and update the sections you touched (02 systems, 03 gaps, 04 measurements, 05 roadmap status) in the same PR.
+- `docs/design/`: vision, systems, how they connect, balance targets and the roadmap. Start each round there, and update what you touched in the same PR (the system file in systems/, 03 gaps, 04 measurements, 05 roadmap, 07 engine, 08 art; see docs/design/README.md).
 - Difficulty constants, the balance bot and past measurements: [docs/tuning.md](docs/tuning.md). Current targets and numbers: `docs/design/04-balance.md`.
 
 ## Run and test

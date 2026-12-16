@@ -63,7 +63,10 @@ by 35%, so two kinds wearing the same body still differ. The packs' hats are hid
   mender mage, others minion). A raised spirit is a pale hooded shade.
 - Living foes by material: metal a knight, cloth a mage (casters) or a hooded cultist, flesh a barbarian, wood a ranger,
   spirit a shade; bone foes are skeletons.
-- No pack body yet (kept in code): stone (golems), glass (crystals), chitin and insects, fur, hounds, rats, beetles.
+- Stone (golems), glass (crystals), chitin and insects, fur, hounds, rats and beetles have no pack body: they are built
+  in the packs' chunky shape (A3b: Forest rocks for golems, gem heads for crystals, flat colours).
+- Quaternius monsters (Q1): imps, the Archdevil, Abaddon and the King of Hell are the winged devil; the Stone Gargoyle
+  the bat; The Hunger the slime (`KayKit.quat_of`, foes only).
 - Bosses wear a dark gold crown, elites a torc. Corpses on the raise screen keep their living shape.
 - Options: `Model.kits_on = false` brings back the bodies built in code.
 
@@ -77,5 +80,23 @@ by 35%, so two kinds wearing the same body still differ. The packs' hats are hid
 | A3b | The creatures the free packs have no body for, rebuilt in the packs' chunky shape (`Model._golem_k/_crystal_k/_insect_k/_beast_k`, flat colours, no grit): golems from the Forest rocks with a burning crack and moss on old ones, crystals as a gem-headed shard body with its own light, insects with split wing cases and big eyes (crawlers longer-legged, mites rounder), beasts with big heads and stubby legs (rats: round ears, bare tail). `godot/dev/gallery.gd` draws them all in a row | #181 |
 | A4 | One grade over the 3D view (saturation 0.82, contrast 1.08, brightness 0.97 on the arena's environment); the valley's places from the packs (stone arches over the gates' glow, houses, a well, the mine, a ring of stones, graves, the shrine; the Hell Tower and gallows keep their shapes) | #179 |
 | A5 | Menus and panels: every frame is one drawn plate (`Gothic.plate`: cut corners, a field lit from above, a bevelled rim; panels add a gold hairline and corner brackets; cards and page boxes keep their edge colour as a strip on the left, `Gothic.card`); buttons are bronze-rimmed plates (gold on hover, crimson when pressed); the top band gets a gold seam; the title has the hooded necromancer casting over the fire with four of the dead round it, and no Speed/Menu buttons; the cathedral's glass dimmed | #180 |
-| Q1 | Quaternius mixed in: monsters for devils, the gargoyle and The Hunger (`Model._build_q`, `KayKit.quat_of`); every room dressed along its walls by place (`arena._q_dress`: a library for the cathedral and abbey, chains and stores for the crypt, arms and banners for the throne, weeds and stones in the earth rooms, the camp kit in the yard); the valley's woods mixed with Quaternius trees and its open ground and river banks covered in grass, ferns and toadstools (`world._q_h`) | this PR |
-| A6 | Sound and effects from CC0 packs (sources in `godot/audio/CREDITS.md`): a recorded track for every place (home by dread band, each gate, the Tower, the Rift, the siege, three boss tracks and two for second phases, a defeat sting), picked by `Sound.track_for(scene)` and crossfaded like the made themes; recorded effects (`audio/sfx/KIND_N.ogg`: swords, shield blocks, bone cracks, rattling bones with moans for raising, spells, coins, roars, a page turn on every press), a different one each time, pitch ±6%; the yard's fire, wind, cellar drips and storm as recorded loops; flipbook effects (`scripts/vfx.gd`, Brackeys VFX Bundle) on hits, heavy blows, wards, mends, hexes, deaths (smoke), bosses (fire ring, blast) and the raised climbing out in green wisps. Anything without a recording still uses the made sound | this PR |
+| Q1 | Quaternius mixed in: monsters for devils, the gargoyle and The Hunger (`Model._build_q`, `KayKit.quat_of`); every room dressed along its walls by place (`arena._q_dress`: a library for the cathedral and abbey, chains and stores for the crypt, arms and banners for the throne, weeds and stones in the earth rooms, the camp kit in the yard); the valley's woods mixed with Quaternius trees and its open ground and river banks covered in grass, ferns and toadstools (`world._q_h`) | done (#182) |
+| A6 | Sound and effects from CC0 packs (sources in `godot/audio/CREDITS.md`): a recorded track for every place (home by dread band, each gate, the Tower, the Rift, the siege, three boss tracks and two for second phases, a defeat sting), picked by `Sound.track_for(scene)` and crossfaded like the made themes; recorded effects (`audio/sfx/KIND_N.ogg`: swords, shield blocks, bone cracks, rattling bones with moans for raising, spells, coins, roars, a page turn on every press), a different one each time, pitch ±6%; the yard's fire, wind, cellar drips and storm as recorded loops; flipbook effects (`scripts/vfx.gd`, Brackeys VFX Bundle) on hits, heavy blows, wards, mends, hexes, deaths (smoke), bosses (fire ring, blast) and the raised climbing out in green wisps. Anything without a recording still uses the made sound | done (#184) |
+
+## Open art work
+
+- **Ultimate Monsters** (Quaternius, Google Drive only): demons, orcs, a yeti, ghosts. Fetch when Drive allows it and
+  give them to the devils, orcs and beasts that still wear built bodies.
+- **Mehmet's verdict.** He has not yet said whether the packs fixed "looks ugly". Ask him to play and name what still
+  looks wrong before planning another art round; the chibi KayKit proportions are the likeliest complaint.
+- **Pages that are still text**: the Codex, help and settings (reference text, fine as pages) and the Heartforge's
+  reforge swap.
+
+## How to check art
+
+- `xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-driver opengl3 -s res://dev/gallery.gd -- --out=/tmp/g.png [--kits=0]`
+  renders every creature body in a row (with `--kits=0`, the bodies built in code).
+- Screenshots of places: `--shot=PATH --at=enter --gate=N`, `--at=town --tab=town|vmap`, `--at=menu` (see
+  [systems/17-saves-and-tooling.md](systems/17-saves-and-tooling.md)). Post before and after images with every art round.
+- New pack files: copy only the models used, run `godot/dev/qimport.py` (Quaternius) or recolour the atlas once (KayKit),
+  then `godot --headless --path godot --import`, or `load()` returns null.
