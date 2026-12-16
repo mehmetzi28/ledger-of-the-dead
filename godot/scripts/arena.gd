@@ -1616,6 +1616,34 @@ func _impact(k: String, f: Figure, strong := false) -> void:
 
 var _shake_tw: Tween
 
+## R97: a boss's entrance: the camera closes on it, it rears up with a dark ring and the room shakes, then the
+## camera draws back to the whole field. Returns when the camera is back.
+func boss_intro(key: String, hold := 1.5) -> void:
+	if not figures.has(key):
+		return
+	var f: Figure = figures[key]
+	var size0 := cam.size
+	var pos0 := cam.position
+	var at: Vector3 = f.global_position.lerp(f.head_point(), 0.7)   # a little high: the fight bar covers the bottom
+	var look := pos0 - cam.basis.z * 40.0   # the point the camera's centre sits on, in the plane through the field
+	var d := at - look
+	var to := pos0 + cam.basis.x * d.dot(cam.basis.x) + cam.basis.y * d.dot(cam.basis.y)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(cam, "size", size0 * 0.48, 0.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(cam, "position", to, 0.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await tw.finished
+	f.cast()
+	_ring_pulse(f.home + Vector3(0, 0.06, 0), Color("b0302a"), 2.2, 0.6)
+	_sparks(f.home + Vector3(0, 0.3, 0), Color("ff5a3a"), 24, 2.6)
+	Sound.play("boss")
+	shake(0.35, 0.5)
+	await get_tree().create_timer(hold).timeout
+	var back := create_tween().set_parallel(true)
+	back.tween_property(cam, "size", size0, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	back.tween_property(cam, "position", pos0, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await back.finished
+
+
 func shake(amount: float, t := 0.28) -> void:
 	if _shake_tw: _shake_tw.kill()
 	_shake_tw = create_tween()

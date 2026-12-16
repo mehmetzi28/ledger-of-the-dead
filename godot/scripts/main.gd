@@ -814,6 +814,7 @@ func _apply(res: Dictionary) -> void:
 	Sound.set_music(state.get("music", {}))
 	busy = true
 	_set_acts_enabled(false)
+	var intro := {}
 	var gate := -1
 	if state.has("run") and mode != "town":
 		gate = Arena.place_theme(str(state.run.get("place", "gate")), int(state.run.di))
@@ -833,7 +834,15 @@ func _apply(res: Dictionary) -> void:
 		_fade_veil(0.0, 0.35)
 		var r: Dictionary = state.get("run", {})
 		if bool(r.get("boss", false)):
-			_show_banner(T("Boss"), BAD)
+			var boss := {}
+			for e in state.get("foes", []):
+				if e.get("boss", false):
+					boss = e
+					break
+			if boss.is_empty() or opts.has("smoke") or opts.has("hunt"):
+				_show_banner(T("Boss"), BAD)
+			else:   # R97: the boss's entrance, once the fight's own screen is up (see the end of this function)
+				intro = boss
 		elif int(r.get("rooms", 0)) > 0:
 			_show_banner(T("Room %d/%d" % [int(r.get("room", 0)) + 1, int(r.get("rooms", 0))]), GOLD, true)
 	else:
@@ -858,6 +867,11 @@ func _apply(res: Dictionary) -> void:
 	if mode == "town" and prev_mode != "town":
 		_autosave()
 	_draw_hud()
+	if not intro.is_empty():   # R97: the camera closes on the boss, its name across the room; no presses until done
+		busy = true
+		_show_banner(str(intro.get("name", T("Boss"))), BAD, false, T("Boss"))
+		await arena.boss_intro(str(intro.get("key", "")))
+		busy = false
 
 
 ## R66: the arena fades through black between rooms.
@@ -871,7 +885,7 @@ func _fade_veil(a: float, t: float) -> void:
 
 
 ## R66: a big word across the arena (Victory, Defeat, the room or the boss), swelling in and fading away.
-func _show_banner(txt: String, c: Color, small := false) -> void:
+func _show_banner(txt: String, c: Color, small := false, over := "") -> void:
 	if _banner == null:
 		_banner = Label.new()
 		_banner.add_theme_font_override("font", Gothic.heading_font())
@@ -887,9 +901,13 @@ func _show_banner(txt: String, c: Color, small := false) -> void:
 	_banner.visible = false
 	await get_tree().process_frame   # after the page is drawn, so the banner knows where the panel is
 	_banner.text = txt
-	_banner.add_theme_font_size_override("font_size", 46 if small else 86)
+	var fs := 46 if small else 86
+	if over != "":   # R97: a name under a small word (the boss): the name sized to fit
+		_banner.text = over.to_upper() + "\n" + txt
+		fs = clampi(int(1500.0 / maxf(8.0, txt.length())), 40, 72)
+	_banner.add_theme_font_size_override("font_size", fs)
 	_banner.add_theme_color_override("font_color", c)
-	_banner.size = Vector2(900, 140)
+	_banner.size = Vector2(900, 220 if over != "" else 140)
 	var room_w := _ui.size.x   # centred over the arena, left of the page panel when it is open
 	if _sheet and _sheet.visible and _sheet.global_position.x > 400:
 		room_w = _sheet.global_position.x
@@ -902,7 +920,7 @@ func _show_banner(txt: String, c: Color, small := false) -> void:
 	_banner_tw.set_parallel(true)
 	_banner_tw.tween_property(_banner, "modulate:a", 1.0, 0.18)
 	_banner_tw.tween_property(_banner, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_banner_tw.chain().tween_interval(1.1 if small else 1.7)
+	_banner_tw.chain().tween_interval(1.1 if small else (2.6 if over != "" else 1.7))
 	_banner_tw.chain().tween_property(_banner, "modulate:a", 0.0, 0.5)
 
 
@@ -1542,8 +1560,11 @@ func _auto() -> void:
 		await _press("act", "strike")
 		await get_tree().create_timer(float(opts.get("wait", 1.2))).timeout   # --wait=SEC: how long after the press
 		for step in str(opts.get("then", "")).split(";", false):   # R96: --then=a:k;...: presses on the raise screen
-			var ak := step.split(":", true, 1)
-			await _press(ak[0], ak[1] if ak.size() > 1 and ak[1] != "" else null)
+			var ak := step.trim_prefix("!").split(":", true, 1)
+			if step.begins_with("!"):   # R97: "!a:k" does not wait for the press to play out (to catch it mid-way)
+				_press(ak[0], ak[1] if ak.size() > 1 and ak[1] != "" else null)
+			else:
+				await _press(ak[0], ak[1] if ak.size() > 1 and ak[1] != "" else null)
 			await get_tree().create_timer(float(opts.get("thenwait", 0.5))).timeout
 		if opts.has("dumpcorpse"):
 			print("CORPSE ", JSON.stringify(state.get("screens", {}).get("corpse:0", {}).get("acts", [])).left(600))
