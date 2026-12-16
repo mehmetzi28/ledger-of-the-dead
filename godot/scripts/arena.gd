@@ -3,6 +3,7 @@ extends Node3D
 ## the foes on the right, each in a front and a back row as the rules place them. It only draws what the rules say.
 
 const Figure = preload("res://scripts/figure.gd")
+const Model = preload("res://scripts/model.gd")
 const World = preload("res://scripts/world.gd")
 
 signal unit_clicked(key: String)
@@ -1372,6 +1373,171 @@ func sync(state: Dictionary, animate_new := true) -> void:
 		if state.get("mode") != "battle":
 			figures[k].clear_intent()
 	_aim_line.visible = false
+	_sync_fallen(state)
+
+
+# R96: after a fight the fallen lie where the foes stood; raising one stands it up in a column of green light
+var _fallen := {}   # corpse key -> {n: Node3D, rig, res: String}
+var _fallen_root: Node3D
+
+
+func _sync_fallen(state: Dictionary) -> void:
+	if _fallen_root == null:
+		_fallen_root = Node3D.new()
+		add_child(_fallen_root)
+	var sc: Dictionary = state.get("screens", {}) if state.get("screens") is Dictionary else {}
+	var keys: Array = sc.keys().filter(func(k): return str(k).begins_with("corpse:") and sc[k] is Dictionary and sc[k].has("fallen"))
+	keys.sort_custom(func(a, b): return int(str(a).get_slice(":", 1)) < int(str(b).get_slice(":", 1)))
+	if figure_style != "models" or state.get("mode") == "town" or keys.is_empty():
+		var now: bool = figure_style != "models" or state.get("mode") == "town" or state.get("mode") == "battle"
+		for k in _fallen.keys():
+			_fallen_gone(k, now)
+		return
+	# the foes who fell give way to the bodies: each body lies where one of them fell
+	var downs: Array = []
+	for e in state.get("foes", []):
+		var fk := str(e.get("key", ""))
+		if figures.has(fk) and figures[fk].down:
+			downs.append(figures[fk])
+	for f in downs:
+		f.visible = false
+	var ids: Array = []
+	for i in keys.size():
+		var d: Dictionary = sc[keys[i]]
+		var k := str(d.fallen.get("id", keys[i]))   # the body's own id: the cards' numbers shift when one goes
+		ids.append(k)
+		var res := str(d.get("result", "")) if d.get("tried", false) else ""
+		if not _fallen.has(k):
+			var at: Vector3 = downs[i].home if i < downs.size() else slot_pos("foe", "f" if i % 2 == 0 else "b", i / 2, (keys.size() + 1) / 2)
+			_fallen[k] = _fallen_make(d, at, res)
+		elif _fallen[k].res != res:
+			_fallen_turn(k, res)
+	for k in _fallen.keys():
+		if not ids.has(k):
+			_fallen_gone(k, false)
+
+
+func _fallen_make(d: Dictionary, at: Vector3, res: String) -> Dictionary:
+	var u: Dictionary = d.fallen
+	var m: Array = u.get("mat", [])
+	var col := Color(str(m[1])) if m.size() > 1 else Figure.kind_color(str(u.get("kind", "")), true)
+	var rig = Model.new()
+	rig.build(u, col, true)
+	rig.set_process(false)
+	var n := Node3D.new()
+	n.position = at
+	n.scale = Vector3.ONE * (1.7 if u.get("boss", false) else 1.25)
+	_fallen_root.add_child(n)
+	var lie := Node3D.new()   # the rig lies on its back, head towards the back of the room
+	lie.rotation = Vector3(-PI / 2.0, 0, 0.18)
+	lie.position = Vector3(0, 0.12, rig.height * 0.5)
+	lie.add_child(rig)
+	n.add_child(lie)
+	n.rotation.y = randf_range(-0.6, 0.6) + PI / 2.0
+	var e := {"n": n, "rig": rig, "lie": lie, "res": ""}
+	if res != "":   # seen already settled (a save reloaded on the raise screen): no show, just the end of it
+		e.res = res
+		if res == "raised":
+			_stand(e, false)
+		else:
+			n.visible = false
+	return e
+
+
+func _fallen_turn(k: String, res: String) -> void:
+	var e: Dictionary = _fallen[k]
+	e.res = res
+	var n: Node3D = e.n
+	var at := n.global_position
+	match res:
+		"raised":
+			_stand(e, true)
+		"released":   # its spirit goes up; the body sinks
+			_ghost_up(at, Color("c8c0ff"))
+			_sink(n)
+		"exploded":
+			_ring_pulse(at + Vector3(0, 0.1, 0), Color("e0603a"), 1.2, 0.35)
+			_sparks(at + Vector3(0, 0.3, 0), Color("c8604a"), 22, 2.2)
+			shake(0.18)
+			_sink(n, 0.2)
+		_:   # failed, kept, taken: it crumbles to dust or is carried off
+			_sparks(at + Vector3(0, 0.15, 0), Color("8a8070"), 14, 0.9)
+			_sink(n)
+
+
+## The raise: a column of green light, the body swings up to its feet and turns to its new master.
+func _stand(e: Dictionary, show: bool) -> void:
+	var n: Node3D = e.n
+	var lie: Node3D = e.lie
+	var rig = e.rig
+	if not show:
+		lie.rotation = Vector3.ZERO
+		lie.position = Vector3.ZERO
+		n.rotation.y = -PI / 2.0
+		rig.set_process(true)
+		return
+	var at := n.global_position
+	var col := MeshInstance3D.new()
+	var cy := CylinderMesh.new()
+	cy.top_radius = 0.5
+	cy.bottom_radius = 0.6
+	cy.height = 4.0
+	col.mesh = cy
+	var cm := _fxmat(Color("7dff9a"), 2.5, 0.0)
+	col.material_override = cm
+	add_child(col)
+	col.global_position = at + Vector3(0, 2.0, 0)
+	var tc := col.create_tween()
+	tc.tween_property(cm, "albedo_color:a", 0.45, 0.25)
+	tc.tween_interval(0.5)
+	tc.tween_property(cm, "albedo_color:a", 0.0, 0.6)
+	tc.tween_callback(col.queue_free)
+	_ring_pulse(at + Vector3(0, 0.08, 0), Color("7dff9a"), 1.4, 0.5)
+	_sparks(at + Vector3(0, 0.2, 0), Color("9dff8a"), 18, 2.4)
+	var tw := lie.create_tween().set_parallel(true)
+	tw.tween_property(lie, "rotation", Vector3.ZERO, 0.6).set_delay(0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(lie, "position", Vector3.ZERO, 0.6).set_delay(0.2)
+	tw.tween_property(n, "rotation:y", -PI / 2.0, 0.5).set_delay(0.7)   # it turns to face you
+	tw.chain().tween_callback(func(): rig.set_process(true))
+
+
+func _ghost_up(at: Vector3, c: Color) -> void:
+	var s := SphereMesh.new()
+	s.radius = 0.1
+	s.height = 0.24
+	var mi := MeshInstance3D.new()
+	mi.mesh = s
+	var m := _fxmat(c, 3.0, 0.9)
+	mi.material_override = m
+	add_child(mi)
+	mi.global_position = at + Vector3(0, 0.3, 0)
+	var tw := mi.create_tween().set_parallel(true)
+	tw.tween_property(mi, "global_position:y", at.y + 2.4, 1.6).set_ease(Tween.EASE_OUT)
+	tw.tween_property(m, "albedo_color:a", 0.0, 1.6).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(mi.queue_free)
+
+
+func _sink(n: Node3D, delay := 0.4) -> void:
+	var tw := n.create_tween()
+	tw.tween_interval(delay)
+	tw.tween_property(n, "position:y", -0.8, 0.9).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func(): n.visible = false)
+
+
+func _fallen_gone(k: String, now: bool) -> void:
+	var e: Dictionary = _fallen[k]
+	_fallen.erase(k)
+	var n: Node3D = e.n
+	if now or not is_instance_valid(n):
+		if is_instance_valid(n):
+			n.queue_free()
+		return
+	if str(e.res) == "":   # it left the list untried: released (its spirit rises) or carried off
+		_ghost_up(n.global_position, Color("c8c0ff"))
+	var tw := n.create_tween()
+	tw.tween_interval(0.3)
+	tw.tween_property(n, "position:y", -1.2, 0.8).set_ease(Tween.EASE_IN)
+	tw.tween_callback(n.queue_free)
 
 
 var _aims := {}   # foe key -> the key it aims at

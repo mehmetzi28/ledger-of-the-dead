@@ -699,7 +699,7 @@ static func corpse_wrap(c, html, ch, cost) -> Variant:
 		"ri": int(J.n(J.g(c, "rankI"))), "role": tx(J.g(J.gi(L_GameData.ROLES, J.g(c, "role")), "label")), "elite": J.t(J.g(c, "elite")),
 		"boss": J.t(J.g(c, "boss")), "armed": J.t(J.g(c, "armed")), "tried": J.t(J.g(c, "tried")), "result": J.s(J.g(c, "result")) if J.g(c, "result") != null else "",
 		"ch": J.n(ch), "lines": lines, "acts": acts,
-		"fallen": {"key": key, "kind": J.s(J.g(c, "base")), "mat": L_UiIcons.matOf(J.g(c, "base")), "role": J.s(J.g(c, "role")), "elite": J.t(J.g(c, "elite")), "boss": J.t(J.g(c, "boss"))},   # R93: for its 3D body
+		"fallen": {"key": key, "id": J.s(J.g(c, "id")), "kind": J.s(J.g(c, "base")), "mat": L_UiIcons.matOf(J.g(c, "base")), "role": J.s(J.g(c, "role")), "elite": J.t(J.g(c, "elite")), "boss": J.t(J.g(c, "boss"))},   # R93: for its 3D body
 		"l_elite": tx("Elite"), "l_boss": tx("Boss"), "l_armed": tx("Armed"), "l_chance": tx("raise chance")}
 	return _place(key)
 
