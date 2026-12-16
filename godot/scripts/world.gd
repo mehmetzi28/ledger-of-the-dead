@@ -20,6 +20,7 @@ var _swing: Array[Node3D] = []   # R81: bells that rock in their towers
 # R94: the valley's land is built once; what moves on it (you and your dead, the road you would take, the
 # encounter, the ring) lives apart and is redrawn alone
 const Model = preload("res://scripts/model.gd")
+const KayKit = preload("res://scripts/kaykit.gd")
 const FigureS = preload("res://scripts/figure.gd")
 var _land_sig := ""
 var _live: Node3D
@@ -632,6 +633,8 @@ func _town(w: Dictionary) -> void:
 			continue
 		if j % 6 == 0:
 			_tree(at)
+		elif Model.kits_on and _kit_h(_root, ["gravestone", "gravemarker_A", "gravemarker_B"][j % 3], at, PI / 4.0 + _rng.randf_range(-0.2, 0.2), 0.3) != null:
+			pass
 		else:
 			var g := _box(_root, Vector3(0.2, 0.26, 0.06), at + Vector3(0, 0.13, 0), Color("4e4a44"))
 			g.rotation.y = PI / 4.0 + _rng.randf_range(-0.2, 0.2)
@@ -649,7 +652,8 @@ func _town(w: Dictionary) -> void:
 				tint = tint.darkened(0.6)
 			if lv <= 0:
 				# not built: a foundation in the dirt
-				_box(p, Vector3(1.0, 0.06, 0.8), Vector3(0, 0.03, 0), Color("3a3127"))
+				if not (Model.kits_on and _kit_h(p, "building_scaffolding", Vector3.ZERO, 0.0, 0.7) != null):
+					_box(p, Vector3(1.0, 0.06, 0.8), Vector3(0, 0.03, 0), Color("3a3127"))
 				top = 0.3
 			else:
 				top = _building(p, k, lv, tint, not pl.dmg)
@@ -663,6 +667,8 @@ func _town(w: Dictionary) -> void:
 					var s := _mesh(p, smoke, Vector3(0.1 * j, top + 0.2 + 0.3 * j, 0), sm)
 					s.set_meta("y0", s.position.y)
 					_bob.append(s)
+		elif k == "market" and Model.kits_on and _kit_building(p, k, 1, true) > 0.0:
+			top = 1.0
 		elif k == "market":
 			_cyl(p, 0.75, 0.75, 0.04, Vector3(0, 0.02, 0), Color("5a4e3e"), 24)
 			for j in 4:
@@ -867,7 +873,18 @@ func _smoke(parent: Node3D, pos: Vector3, c: Color, amount := 10) -> void:
 
 
 ## A building of the town as its kind looks, taller and fuller with its level; returns the height of its top.
+## A3: which pack building stands for each of the town's buildings (Medieval Hexagon, the red set, recoloured dark).
+const KIT_BUILD := {"bell": "building_tower_A_red", "temple": "building_church_red", "war": "building_barracks_red",
+	"library": "building_tower_B_red", "forge": "building_blacksmith_red", "apoth": "building_home_A_red",
+	"embalm": "building_tavern_red", "workshop": "building_lumbermill_red", "ossuary": "building_mine_red",
+	"crypt": "crypt", "market": "building_market_red"}
+
+
 func _building(p: Node3D, k: String, lv: int, tint: Color, lit: bool) -> float:
+	if Model.kits_on and KIT_BUILD.has(k):
+		var top := _kit_building(p, k, lv, lit)
+		if top > 0.0:
+			return top
 	var h := 0.4 + 0.28 * lv
 	var dark := tint.darkened(0.35)
 	var roof := tint.darkened(0.5)
@@ -1036,6 +1053,8 @@ func _building(p: Node3D, k: String, lv: int, tint: Color, lit: bool) -> float:
 
 
 func _tree(at: Vector3) -> void:
+	if Model.kits_on and _kit_h(_root, ["Tree_Bare_1_A_Color1", "Tree_Bare_2_A_Color1", "Tree_Bare_1_B_Color1"][_rng.randi() % 3], at, _rng.randf_range(0, TAU), _rng.randf_range(0.9, 1.5)) != null:
+		return
 	var t := Node3D.new()
 	t.position = at
 	t.rotation.y = _rng.randf_range(0, TAU)
@@ -1108,6 +1127,11 @@ func _valley_dress(w: Dictionary, rpts: Array[Vector3]) -> void:
 			continue
 		at.y = _hill(at.x, at.z)
 		placed += 1
+		if Model.kits_on:   # A3: the Forest pack's pines and bare trees, darkened
+			var pine_t := woods > 0.22 or _rng.randf() < 0.6
+			var nm: String = (["Tree_4_A_Color1", "Tree_4_B_Color1", "Tree_4_C_Color1", "Tree_4_A_Color1"] if pine_t else ["Tree_Bare_1_A_Color1", "Tree_Bare_2_B_Color1"])[_rng.randi() % (4 if pine_t else 2)]
+			if _kit_h(_root, nm, at, _rng.randf_range(0, TAU), _rng.randf_range(0.7, 1.15) if pine_t else _rng.randf_range(0.55, 0.85)) != null:
+				continue
 		if woods > 0.22 or _rng.randf() < 0.6:
 			# a pine: three stacked cones on a short trunk
 			var t := Node3D.new()
@@ -1143,6 +1167,8 @@ func _valley_dress(w: Dictionary, rpts: Array[Vector3]) -> void:
 			continue
 		at.y = _hill(at.x, at.z)
 		var r := _rng.randf_range(0.08, 0.2)
+		if Model.kits_on and _kit_h(_root, ["Rock_1_A_Color1", "Rock_1_C_Color1", "Rock_2_A_Color1", "Rock_3_A_Color1", "Rock_3_C_Color1"][j % 5], at, _rng.randf_range(0, TAU), r * 1.6) != null:
+			continue
 		var sm := SphereMesh.new()
 		sm.radius = r
 		sm.height = r * 1.3
@@ -1193,3 +1219,50 @@ func _valley_dress(w: Dictionary, rpts: Array[Vector3]) -> void:
 	fade.set_color(fade.get_point_count() - 1, Color(1, 1, 1, 0))
 	mist.color_ramp = fade
 	_root.add_child(mist)
+
+
+# ---------------------------------------------------------------- A3: the packs' buildings, trees and stones
+static var _kit_tall := {}   # prop name -> its height as built
+
+
+## A pack prop scaled to stand `h` tall (null when the pack is missing).
+func _kit_h(parent: Node3D, name: String, at: Vector3, yaw: float, h: float) -> Node3D:
+	var n := KayKit.prop(name)
+	if n == null:
+		return null
+	if not _kit_tall.has(name):
+		var ab := AABB()
+		var first := true
+		for mi in n.find_children("*", "MeshInstance3D", true, false):
+			var a: AABB = mi.transform * mi.mesh.get_aabb()
+			ab = a if first else ab.merge(a)
+			first = false
+		_kit_tall[name] = maxf(0.05, ab.size.y)
+	var s: float = h / float(_kit_tall[name])
+	n.scale = Vector3(s, s, s)
+	n.position = at
+	n.rotation.y = yaw
+	parent.add_child(n)
+	return n
+
+
+## A town building from the pack, a little bigger at each level; dark windows when it is burnt or unpaid. Returns the
+## height of its top (0 when the pack is missing).
+func _kit_building(p: Node3D, k: String, lv: int, lit: bool) -> float:
+	var name: String = KIT_BUILD[k]
+	var base: float = {"bell": 2.0, "temple": 1.55, "war": 1.3, "library": 1.6, "crypt": 1.2, "market": 0.8}.get(k, 1.0)
+	var h: float = base * (0.8 + 0.08 * clampi(lv, 1, 5))
+	var n := _kit_h(p, name, Vector3.ZERO, PI / 4.0, h)
+	if n == null:
+		return 0.0
+	if not lit:   # burnt or unpaid: soot over everything
+		for mi in n.find_children("*", "MeshInstance3D", true, false):
+			var m := StandardMaterial3D.new()
+			m.albedo_texture = load(KayKit.ROOT + "props/hexagons_medieval.png")
+			m.albedo_color = Color(0.4, 0.37, 0.35)
+			mi.material_override = m
+	else:
+		_light(p, Color("ffb060"), Vector3(0, h * 0.45, 0.45), 0.5, 1.6)
+	if k == "bell":
+		_swing.append(_cyl(p, 0.05, 0.1, 0.14, Vector3(0, h * 0.78, 0), Color("8a6a3a"), 10))
+	return h + 0.15
