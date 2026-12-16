@@ -845,14 +845,15 @@ func _room_cathedral(th: Array) -> void:
 	_box(Vector3(11.6, 0.3, 0.3), _edge("back", 0.5, -0.1) + Vector3(0, 4.3, 0), dark)
 	# the window between the two middle columns: lead frame, coloured panes, a pointed head
 	var wc := _edge("back", 0.5, -0.25)
-	var cols := [Color("8a2020"), Color("20408a"), Color("b08a20"), Color("2a6a3a")]
+	var cols := [Color("5e1a16"), Color("1d2c52"), Color("6b5220"), Color("1f4029")]   # A5: old glass, dimmed
+	_box(Vector3(1.66, 2.26, 0.02), wc + Vector3(0, 2.02, -0.02), _rock_mat(Color("0d0b0a")))   # the lead behind the panes
 	for r in 4:
 		for c in 4:
-			var pane := _box(Vector3(0.38, 0.52, 0.03), wc + Vector3(-0.6 + c * 0.4, 1.2 + r * 0.55, 0), _glow(cols[(r + c * 3) % 4].darkened(0.1), 1.4))
+			var pane := _box(Vector3(0.38, 0.52, 0.03), wc + Vector3(-0.6 + c * 0.4, 1.2 + r * 0.55, 0), _glow(cols[(r + c * 3) % 4], 0.9))
 			pane.name = "pane"
 	var head := PrismMesh.new()
 	head.size = Vector3(1.6, 0.9, 0.03)
-	_mesh(head, _glow(Color("8a2020"), 1.2), wc + Vector3(0, 3.6, 0))
+	_mesh(head, _glow(Color("5e1a16"), 0.9), wc + Vector3(0, 3.6, 0))
 	for x in [-0.82, 0.82]:
 		_box(Vector3(0.06, 2.3, 0.06), wc + Vector3(x, 2.1, 0.02), dark)
 	var wl := OmniLight3D.new()
@@ -1379,6 +1380,9 @@ func _daylight(w: int) -> void:
 
 
 func sync(state: Dictionary, animate_new := true) -> void:
+	if _band and is_instance_valid(_band):
+		_band.queue_free()
+		_band = null
 	var w: Dictionary = state.get("world", {})
 	var sc := str(w.get("scene", "yard" if state.get("mode", "town") == "town" else "fight"))
 	world.show_world(w, {"hero": state.get("hero", {}), "army": state.get("army", [])} if str(w.get("scene", "")) in ["valley", "town"] else {})
@@ -2201,6 +2205,34 @@ func fx_demo() -> void:
 func menu_view() -> void:
 	_view = "menu"
 	set_view(8.5, Vector2(330, 60))
+	_menu_band()
+
+
+## A5: on the title the yard is not empty: the hooded necromancer keeps a spell going over the fire while a few of
+## the dead stand round it. Gone at the next sync (a game opens).
+var _band: Node3D
+
+func _menu_band() -> void:
+	if _band and is_instance_valid(_band):
+		return
+	_band = Node3D.new()
+	_props_root.add_child(_band)
+	var who := [
+		[{"role": "hero", "kind": "Necromancer", "key": "menu-hero", "gear": {"weapon": {"t": 2}}}, Color(0.62, 0.56, 0.7), _g(1.45, 0.0)],
+		[{"role": "vanguard", "kind": "Skeleton", "mat": ["bone", "#cfc4a8"], "key": "menu-a"}, Color("cfc4a8"), _g(0.75, -1.45)],
+		[{"role": "reaper", "kind": "Skeleton", "mat": ["bone", "#cfc4a8"], "key": "menu-b"}, Color("cfc4a8"), _g(0.75, 1.45)],
+		[{"role": "hexer", "kind": "Skeleton", "mat": ["bone", "#cfc4a8"], "key": "menu-c"}, Color("cfc4a8"), _g(-0.85, 1.4)],
+		[{"role": "striker", "kind": "Skeleton", "mat": ["bone", "#cfc4a8"], "key": "menu-d"}, Color("cfc4a8"), _g(-0.85, -1.4)],
+	]
+	for w in who:
+		var rig = Model.new()
+		rig.build(w[0], w[1], false)
+		var pos: Vector3 = w[2]
+		rig.position = pos
+		rig.rotation.y = atan2(-pos.x, -pos.z)   # facing the fire
+		_band.add_child(rig)
+		if str(w[0].role) == "hero":
+			rig.call_deferred("cast_loop")
 
 
 # ---------- R88: the day's weather, seen

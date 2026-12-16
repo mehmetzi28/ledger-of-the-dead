@@ -1,7 +1,7 @@
 extends RefCounted
-## The client's look: worn stone frames around dark, ink-stained parchment, muted crimson and old gold, Cinzel for
-## headings and EB Garamond for text (the web game's own fonts, OFL, in godot/fonts). Every texture is drawn here from
-## noise at start-up: no images are shipped or borrowed.
+## The client's look: iron-rimmed plates with cut corners and gold hairlines over near-black fields, muted crimson and
+## old gold, Cinzel for headings and EB Garamond for text (OFL, in godot/fonts). Every UI texture is drawn here at
+## start-up (A5, docs/design/08-art.md): no images are shipped for the UI.
 
 const INK := Color("0b0908")
 const STONE := Color("3a342e")
@@ -36,59 +36,90 @@ static func strong_font() -> Font:
 	return font("EBGaramond-SemiBold")
 
 
-# ---------------------------------------------------------------- textures from noise
-static func _noise(seed_: int, freq: float, kind := FastNoiseLite.TYPE_SIMPLEX_SMOOTH) -> FastNoiseLite:
-	var n := FastNoiseLite.new()
-	n.seed = seed_
-	n.frequency = freq
-	n.noise_type = kind
-	n.fractal_octaves = 4
-	return n
-
-
-## A frame: a stone rim of `rim` pixels (bevelled, cracked, two rivets a corner) around an ink-stained parchment field.
-static func frame(w: int, h: int, rim: int, seed_: int, edge := Color(0, 0, 0, 0), field := PARCH) -> ImageTexture:
+# ---------------------------------------------------------------- drawn textures
+## A5: a plate: cut corners, a field lit from above, a bevelled rim, an optional gold hairline set in from the rim and
+## gold corner brackets. Drawn once per look and nine-sliced: panels, buttons and cards all come from here.
+static func plate(w: int, h: int, o: Dictionary) -> ImageTexture:
+	var cut: int = o.get("cut", 4)
+	var rim: int = o.get("rim", 2)
+	var rc: Color = o.get("rim_c", Color("4a3d2c"))
+	var top: Color = o.get("top", Color("221a14"))
+	var bot: Color = o.get("bot", Color("110d0a"))
+	var hair: int = o.get("hair", 0)
+	var hc: Color = o.get("hair_c", Color(GOLD, 0.45))
+	var left: int = o.get("left", 0)
+	var lc: Color = o.get("left_c", rc)
+	var orn: bool = o.get("orn", false)
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
-	var grain := _noise(seed_, 0.09)
-	var blot := _noise(seed_ + 7, 0.025)
-	var crack := _noise(seed_ + 3, 0.05, FastNoiseLite.TYPE_CELLULAR)
-	crack.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
+	img.fill(Color(0, 0, 0, 0))
 	for y in h:
 		for x in w:
-			var d := mini(mini(x, y), mini(w - 1 - x, h - 1 - y))
+			var dx := mini(x, w - 1 - x)
+			var dy := mini(y, h - 1 - y)
+			if dx + dy < cut:
+				continue   # the cut corner
+			var d := mini(mini(dx, dy), dx + dy - cut)
 			var c: Color
-			if d < rim:
-				var g := grain.get_noise_2d(x, y) * 0.5 + 0.5
-				c = STONE.darkened(0.25).lerp(STONE.lightened(0.18), g)
-				if crack.get_noise_2d(x, y) > 0.82:
-					c = c.darkened(0.45)
-				# light from the top left, shadow to the bottom right
-				if x < rim and x <= y and x <= w - 1 - x:
-					c = c.lightened(0.08)
-				if y >= h - rim and h - 1 - y <= x:
-					c = c.darkened(0.25)
-				if d == 0 or d == rim - 1:
-					c = INK
-				elif edge.a > 0 and d == rim - 2:
-					c = edge
+			if d == 0:
+				c = INK
+			elif d <= rim:
+				c = rc
+				if y < h / 2 and dy <= dx:
+					c = rc.lightened(0.22)   # light from above
+				elif y >= h / 2 and dy <= dx:
+					c = rc.darkened(0.35)
+				elif x >= w / 2:
+					c = rc.darkened(0.15)
+				if d == rim:
+					c = c.darkened(0.3)
 			else:
-				var g := grain.get_noise_2d(x * 1.7, y * 1.7) * 0.5 + 0.5
-				var b := blot.get_noise_2d(x, y) * 0.5 + 0.5
-				c = field.darkened(0.2).lerp(field.lightened(0.12), g * 0.6 + b * 0.4)
-				var inner := float(d - rim)
-				var fade := float(mini(10, rim))
-				if inner < fade:
-					c = c.darkened(0.35 * (1.0 - inner / fade))   # the field sinks into the frame
+				var t := float(y) / float(h - 1)
+				c = top.lerp(bot, t)
+				var inner := d - rim
+				if inner < 6:
+					c = c.darkened(0.3 * (1.0 - inner / 6.0))   # the field sinks under the rim
+				if hair > 0 and d == hair:
+					c = c.lerp(Color(hc.r, hc.g, hc.b), hc.a)
+			if left > 0 and x <= left + 1 and x >= 1 and d > 0:
+				c = lc.lerp(lc.darkened(0.4), float(y) / float(h))
 			img.set_pixel(x, y, c)
-	# rivets in the corners
-	if rim >= 8:
-		for p in [Vector2i(rim / 2, rim / 2), Vector2i(w - 1 - rim / 2, rim / 2), Vector2i(rim / 2, h - 1 - rim / 2), Vector2i(w - 1 - rim / 2, h - 1 - rim / 2)]:
-			for dy in range(-2, 3):
-				for dx in range(-2, 3):
-					if dx * dx + dy * dy <= 4:
-						var rc := Color("6b5a3a") if dx + dy < 0 else Color("2a2217")
-						img.set_pixel(p.x + dx, p.y + dy, rc)
+	if orn:
+		# gold brackets in each corner, with a small diamond where they meet
+		var g := GOLD.darkened(0.1)
+		var at: int = hair + 3 if hair > 0 else rim + 3
+		var ln := 14
+		for k in 4:
+			var fx := k % 2 == 1
+			var fy := k >= 2
+			for i in ln:
+				for th in 2:
+					for pt in [Vector2i(at + i, at + th), Vector2i(at + th, at + i)]:
+						var px: int = w - 1 - pt.x if fx else pt.x
+						var py: int = h - 1 - pt.y if fy else pt.y
+						var a := 1.0 - float(i) / float(ln) * 0.7
+						img.set_pixel(px, py, img.get_pixel(px, py).lerp(g, a))
+			for ddy in range(-2, 3):
+				for ddx in range(-2, 3):
+					if absi(ddx) + absi(ddy) <= 2:
+						var cx: int = at + 4 + ddx
+						var cy: int = at + 4 + ddy
+						img.set_pixel(w - 1 - cx if fx else cx, h - 1 - cy if fy else cy, Color("e8c873") if absi(ddx) + absi(ddy) < 2 else g.darkened(0.3))
 	return ImageTexture.create_from_image(img)
+
+
+static var _cards := {}
+
+
+## A card: a small plate with its edge colour and a coloured strip on the left (tier, kind, state).
+static func card(edge: Color, left := 4, bg := Color("181310"), strip := Color(0, 0, 0, 0)) -> StyleBoxTexture:
+	var key := "%s/%d/%s/%s" % [edge.to_html(), left, bg.to_html(), strip.to_html()]
+	if not _cards.has(key):
+		var top := bg.lightened(0.07) if bg.a > 0.05 else Color(0, 0, 0, 0)
+		var bot := bg.darkened(0.3) if bg.a > 0.05 else Color(0, 0, 0, 0)
+		var tex := plate(48, 48, {"cut": 3, "rim": 1, "rim_c": edge.darkened(0.4).lerp(STONE, 0.3), "top": top, "bot": bot,
+			"left": maxi(0, left - 1), "left_c": (strip if strip.a > 0 else edge).darkened(0.1)})
+		_cards[key] = _boxtex(tex, maxi(8, left + 4), Vector4(10 + maxi(0, left - 1), 8, 10, 8))
+	return _cards[key]
 
 
 static func _boxtex(tex: Texture2D, m: int, pad := Vector4(10, 8, 10, 8)) -> StyleBoxTexture:
@@ -124,14 +155,18 @@ static func theme() -> Theme:
 		t.default_font = body_font()
 	t.default_font_size = 19
 
-	t.set_stylebox("panel", "PanelContainer", _boxtex(frame(160, 160, 12, 11), 24, Vector4(20, 18, 20, 18)))
-	t.set_stylebox("panel", "Panel", _boxtex(frame(160, 160, 12, 11), 24))
+	# A5: panels are iron-rimmed plates with a gold hairline and corner brackets; buttons are bronze-rimmed plates
+	var pan := plate(128, 128, {"cut": 6, "rim": 3, "rim_c": Color("3b3128"), "top": Color("1d1612"), "bot": Color("0e0b09"),
+		"hair": 7, "hair_c": Color(GOLD, 0.35), "orn": true, "seed": 11})
+	t.set_stylebox("panel", "PanelContainer", _boxtex(pan, 30, Vector4(20, 18, 20, 18)))
+	t.set_stylebox("panel", "Panel", _boxtex(pan, 30))
 
-	var btn_field := Color("241c16")
-	t.set_stylebox("normal", "Button", _boxtex(frame(96, 40, 5, 21, Color(0, 0, 0, 0), btn_field), 11, Vector4(14, 6, 14, 7)))
-	t.set_stylebox("hover", "Button", _boxtex(frame(96, 40, 5, 22, GOLD.darkened(0.25), btn_field.lightened(0.08)), 11, Vector4(14, 6, 14, 7)))
-	t.set_stylebox("pressed", "Button", _boxtex(frame(96, 40, 5, 23, BLOOD, Color("2a1210")), 11, Vector4(14, 7, 14, 6)))
-	t.set_stylebox("disabled", "Button", _boxtex(frame(96, 40, 5, 24, Color(0, 0, 0, 0), Color("15110e")), 11, Vector4(14, 6, 14, 7)))
+	var bp := Vector4(14, 6, 14, 7)
+	t.set_stylebox("normal", "Button", _boxtex(plate(64, 40, {"cut": 4, "rim": 2, "rim_c": Color("5b4932"), "top": Color("2c221a"), "bot": Color("15100d"), "seed": 21}), 10, bp))
+	t.set_stylebox("hover", "Button", _boxtex(plate(64, 40, {"cut": 4, "rim": 2, "rim_c": GOLD.darkened(0.15), "top": Color("3a2c20"), "bot": Color("1b1410"),
+		"hair": 4, "hair_c": Color(GOLD, 0.25), "seed": 22}), 10, bp))
+	t.set_stylebox("pressed", "Button", _boxtex(plate(64, 40, {"cut": 4, "rim": 2, "rim_c": BLOOD, "top": Color("1a0d0b"), "bot": Color("3a1512"), "seed": 23}), 10, Vector4(14, 7, 14, 6)))
+	t.set_stylebox("disabled", "Button", _boxtex(plate(64, 40, {"cut": 4, "rim": 1, "rim_c": Color("2c251f"), "top": Color("16120f"), "bot": Color("100d0b"), "seed": 24}), 10, bp))
 	t.set_stylebox("focus", "Button", _flat(Color(0, 0, 0, 0), GOLD, 1))
 	t.set_color("font_color", "Button", BONE)
 	t.set_color("font_hover_color", "Button", Color("f3e7cc"))
@@ -152,7 +187,7 @@ static func theme() -> Theme:
 	t.set_constant("outline_size", "Label", 2)
 	t.set_color("default_color", "RichTextLabel", BONE)
 	t.set_font_size("normal_font_size", "RichTextLabel", 17)
-	t.set_stylebox("normal", "LineEdit", _boxtex(frame(96, 40, 4, 31, Color(0, 0, 0, 0), Color("0f0c0a")), 9, Vector4(12, 6, 12, 6)))
+	t.set_stylebox("normal", "LineEdit", _boxtex(plate(64, 40, {"cut": 2, "rim": 1, "rim_c": Color("4a3d2c"), "top": Color("080605"), "bot": Color("110d0b"), "seed": 31}), 8, Vector4(12, 6, 12, 6)))
 	t.set_color("font_color", "LineEdit", BONE)
 	t.set_color("font_placeholder_color", "LineEdit", DIM)
 
@@ -183,7 +218,7 @@ static func theme() -> Theme:
 	t.set_stylebox("grabber", "VScrollBar", _flat(Color("4a3d2c")))
 	t.set_stylebox("grabber_highlight", "VScrollBar", _flat(Color("6b5a3a")))
 	t.set_stylebox("grabber_pressed", "VScrollBar", _flat(GOLD.darkened(0.3)))
-	t.set_stylebox("tooltip", "TooltipPanel", _boxtex(frame(96, 64, 5, 41), 11, Vector4(12, 8, 12, 8)))
+	t.set_stylebox("tooltip", "TooltipPanel", _boxtex(plate(64, 48, {"cut": 3, "rim": 2, "rim_c": GOLD.darkened(0.35), "top": Color("1f1813"), "bot": Color("0e0b09"), "seed": 41}), 10, Vector4(12, 8, 12, 8)))
 	t.set_color("font_color", "TooltipLabel", BONE)
 	_theme = t
 	return t

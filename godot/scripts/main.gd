@@ -128,8 +128,10 @@ func _build_ui() -> void:
 	top.custom_minimum_size.y = 44
 	var iron := StyleBoxFlat.new()   # a dark iron band across the top
 	iron.bg_color = Color("120e0b")
-	iron.border_color = Color("4a3d2c")
+	iron.border_color = Gothic.GOLD.darkened(0.55)   # A5: an old-gold seam under the band
 	iron.border_width_bottom = 2
+	iron.shadow_color = Color(0, 0, 0, 0.55)
+	iron.shadow_size = 6
 	iron.content_margin_left = 14
 	iron.content_margin_right = 8
 	iron.content_margin_top = 4
@@ -637,6 +639,8 @@ func _show_menu() -> void:
 	_chips.visible = false
 	_top_mid.text = ""
 	_clear_sheet()
+	_speed_btn.visible = false   # A5: the title has its own Options; speed and menu mean nothing before a game
+	_menu_btn.visible = false
 	_title_screen()
 
 
@@ -795,6 +799,8 @@ func _apply(res: Dictionary) -> void:
 		_title.queue_free()   # R84: a game is open: the title goes
 		_title = null
 		_sheet.visible = true
+		_speed_btn.visible = true
+		_menu_btn.visible = true
 	var prev_mode := str(state.get("mode", ""))
 	var prev_room := int(state.get("run", {}).get("room", -1)) if state.has("run") else -1
 	var prev_turn := int(state.get("run", {}).get("turn", -1)) if state.has("run") else -1

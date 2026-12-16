@@ -841,6 +841,13 @@ func _attack_anim() -> String:
 	return "Melee_1H_Attack_Slice_Diagonal"
 
 
+## A5: keeps a long spell going (the title's necromancer over the fire).
+func cast_loop() -> void:
+	if _ap and _ap.has_animation("Ranged_Magic_Spellcasting"):
+		_idle = "Ranged_Magic_Spellcasting"   # looped by KayKit.library()
+		_ap.play(_idle)
+
+
 ## A blow landed on it: it flinches.
 func hit() -> void:
 	if _ap and not _scattered and _ap.current_animation == _idle:
