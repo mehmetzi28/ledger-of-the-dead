@@ -1456,6 +1456,11 @@ func _auto() -> void:
 			await _press(ak[0], ak[1] if ak.size() > 1 and ak[1] != "" else null)
 		if opts.has("tab"):
 			await _press("tab", str(opts.tab))
+		if opts.has("hour"):   # R98: --hour=N: the maps' light as with N watches left
+			arena._day = -1
+			arena._daylight(int(opts.hour))
+			if arena._day_tw and arena._day_tw.is_valid():
+				arena._day_tw.custom_step(5.0)
 		if opts.has("walk") and arena.world.scene == "valley":   # R94: --walk=ID[,S]: the band sets off for a place; shot S s later
 			var wk := str(opts.walk).split(",")
 			var w: Dictionary = state.get("world", {}).duplicate(true)

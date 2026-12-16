@@ -227,6 +227,7 @@ func set_theme(gate: int) -> void:
 	_env.fog_light_color = th[1].lightened(0.05)
 	_fog_base = _env.fog_light_color
 	_wx_key = ""   # R88: the new place gets the day's sky again
+	_day = -2   # R98: and the hour's light
 	_sun.light_color = th[2]
 	for c in _floor_root.get_children():
 		c.queue_free()
@@ -1289,14 +1290,62 @@ func layout(units: Array) -> Dictionary:
 
 
 ## Brings the field in line with a state: new fighters rise, missing ones go, everyone else moves to their spot.
+## R98: the day passes over the maps with the watches: a gold morning with three left, a pale noon with two,
+## a red dusk with one and the moon when none are left. Inside a room or at the camp (-1) the room's own light.
+const DAYLIGHT := {
+	3: [Color("ffd49a"), 0.95, Vector3(-26, 75, 0), Color("6a6250"), 0.95, Color("2a2620")],
+	2: [Color("f2ecdc"), 1.1, Vector3(-64, 20, 0), Color("6a6a68"), 1.0, Color("2c2b2a")],
+	1: [Color("ff8a4a"), 0.85, Vector3(-16, -70, 0), Color("5c4650"), 0.8, Color("2a1a1e")],
+	0: [Color("8090c0"), 0.5, Vector3(-52, 25, 0), Color("4a5068"), 0.85, Color("0c0e16")],
+}
+var _day := -2
+var _day_tw: Tween
+
+
+func _daylight(w: int) -> void:
+	if w >= 0:
+		w = clampi(w, 0, 3)
+	if w == _day:
+		return
+	var was := _day
+	_day = w
+	if _day_tw and _day_tw.is_valid():
+		_day_tw.kill()
+	if w < 0:   # back in a room or at the camp: its own light at once
+		var th: Array = THEMES.get(_theme, THEMES[-1])
+		var yard := _theme == -1
+		_sun.light_color = Color("7f8db0") if yard else th[2]
+		_sun.light_energy = 0.45 if yard else 0.75
+		_sun.rotation_degrees = Vector3(-52, 25, 0)
+		_env.ambient_light_color = _amb
+		_env.ambient_light_energy = 0.55
+		_env.background_color = th[1]
+		return
+	var d: Array = DAYLIGHT[w]
+	if was < 0:   # coming onto a map: no sweep, the hour simply is
+		_sun.light_color = d[0]
+		_sun.light_energy = d[1]
+		_sun.rotation_degrees = d[2]
+		_env.ambient_light_color = d[3]
+		_env.ambient_light_energy = d[4]
+		_env.background_color = d[5]
+		return
+	_day_tw = create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE)   # a watch spent: the light moves on
+	_day_tw.tween_property(_sun, "light_color", d[0], 1.6)
+	_day_tw.tween_property(_sun, "light_energy", d[1], 1.6)
+	_day_tw.tween_property(_sun, "rotation_degrees", d[2], 1.6)
+	_day_tw.tween_property(_env, "ambient_light_color", d[3], 1.6)
+	_day_tw.tween_property(_env, "ambient_light_energy", d[4], 1.6)
+	_day_tw.tween_property(_env, "background_color", d[5], 1.6)
+
+
 func sync(state: Dictionary, animate_new := true) -> void:
 	var w: Dictionary = state.get("world", {})
 	var sc := str(w.get("scene", "yard" if state.get("mode", "town") == "town" else "fight"))
 	world.show_world(w, {"hero": state.get("hero", {}), "army": state.get("army", [])} if str(w.get("scene", "")) in ["valley", "town"] else {})
 	var place := sc == "valley" or sc == "town"
 	# R81: the maps are seen from high up: more of the night sky's light than the yard or a room gets
-	_env.ambient_light_color = Color("5a5a6a") if place else _amb
-	_env.ambient_light_energy = 0.9 if place else 0.55
+	_daylight(int(state.get("watches", 0)) if place and state.get("mode") == "town" else -1)
 	_floor_root.visible = not place
 	_props_root.visible = not place
 	for f in figures.values():
