@@ -35,6 +35,8 @@ Blue and purple stay reserved for Rare and Epic items and for mana. Fonts stay C
 | KayKit Adventurers 2.0 | the living foes (knight, mage, hooded cultist, barbarian, ranger) and the necromancer | `chars`, `gear` |
 | KayKit Character Animations 1.1 | one shared rig: idle, attacks, casting, hits, deaths, walking, skeletons' awakening | `anims` |
 | KayKit Dungeon Pack 1.1 | floors, walls, pillars, torches, candles, coffins, rubble in the gate rooms | `godot/art/kaykit/props` |
+| KayKit Medieval Hexagon 1.0 | the town's buildings (red set, recoloured to near-brown), scaffolding for unbuilt ones | `props` |
+| KayKit Forest Nature 1.0 | the valley's pines, bare trees and stones; the town's dead trees | `props` |
 | KayKit Halloween Bits 1.0 | the yard: gravestones, the iron fence, dead trees, the tomb, benches, a shrine | `props` |
 
 How to fetch a pack again: itch.io's free download (see the project notes); Kenney's site does not answer the cloud
@@ -61,6 +63,7 @@ by 35%, so two kinds wearing the same body still differ. The packs' hats are hid
 | Round | What | State |
 |---|---|---|
 | A1 | KayKit fighters in fights, the yard, corpses, army cards, valley and town walkers; attack, cast, hit, death and walk animations | done (#176) |
-| A2 | Rooms and props: pack flagstones (earth for the warren, barrow and orchard) on every room floor, stone walls with wall torches behind the built rooms, pack candles and standing torches, coffins in the crypt, benches in the cathedral; the yard's gravestones, fence, dead trees and tomb from Halloween Bits | this PR |
-| A3 | Town and valley buildings from pack pieces; the remaining creatures (golems, beasts, insects) | |
+| A2 | Rooms and props: pack flagstones (earth for the warren, barrow and orchard) on every room floor, stone walls with wall torches behind the built rooms, pack candles and standing torches, coffins in the crypt, benches in the cathedral; the yard's gravestones, fence, dead trees and tomb from Halloween Bits | done (#177) |
+| A3 | Town buildings from Medieval Hexagon (bell tower, church, barracks, smithy, tavern, mill, mine, market...), scaffolding for unbuilt ones, sooty when burnt; the valley's pines, bare trees and rocks and the town's trees and graves from the Forest and Halloween packs | this PR |
+| A3b | The creatures the free packs have no body for (golems, crystals, insects, beasts): find CC0 bodies or restyle the code-built ones | |
 | A4 | Light and colour pass (one grade for the 3D view), UI frames and panels restyled to the palette, title screen | |
