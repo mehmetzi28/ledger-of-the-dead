@@ -46,6 +46,7 @@ var _bobbers: Array = []   # [node, base y, phase]: the Rift's floating stones
 var _flames: Array = []   # [node, speed, phase]: R79 the campfire's tongues
 var _fire: OmniLight3D   # R79: the campfire's light
 const YARD_VIEW := 12.0
+var _amb := Color()   # R81: the room's ambient colour, kept while a map is shown
 
 
 static func icon_key(u: Dictionary) -> String:
@@ -231,7 +232,8 @@ func set_theme(gate: int) -> void:
 	# R79: the yard is under the moon; the fire, not the sky, gives the warm light
 	_sun.light_color = Color("7f8db0") if yard else th[2]
 	_sun.light_energy = 0.45 if yard else 0.75
-	_env.ambient_light_color = Color("3a3f52").darkened(0.2) if yard else th[2].darkened(0.55)
+	_amb = Color("3a3f52").darkened(0.2) if yard else th[2].darkened(0.55)
+	_env.ambient_light_color = _amb
 	_rng.seed = 7919 * (gate + 3)
 	var stone := StandardMaterial3D.new()
 	stone.albedo_color = th[0]
@@ -1284,6 +1286,9 @@ func sync(state: Dictionary, animate_new := true) -> void:
 	var sc := str(w.get("scene", "yard" if state.get("mode", "town") == "town" else "fight"))
 	world.show_world(w)
 	var place := sc == "valley" or sc == "town"
+	# R81: the maps are seen from high up: more of the night sky's light than the yard or a room gets
+	_env.ambient_light_color = Color("5a5a6a") if place else _amb
+	_env.ambient_light_energy = 0.9 if place else 0.55
 	_floor_root.visible = not place
 	_props_root.visible = not place
 	for f in figures.values():
