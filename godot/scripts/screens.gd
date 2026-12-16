@@ -140,6 +140,7 @@ func num(x) -> String:   # 11,397 (11.397 in Turkish), as the web game's toLocal
 
 
 func _label(txt: String, c: Color, px := 15, font: Font = null, wrap := true) -> Label:
+	page.made += 1   # R86
 	var l := Label.new()
 	l.text = txt
 	l.add_theme_color_override("font_color", c)

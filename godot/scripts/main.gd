@@ -19,6 +19,7 @@ extends Node
 ##   --log=PATH       write every command sent to the rules, one JSON line each (feed it to dev/split.gd or dev/profile.py)
 ##   --fxdemo[=SECS]  with --shot --at=enter: play each kind of blow, ward, heal and death on the fighters there and
 ##                    shoot SECS (default 0.3) after they start (R83)
+##   --late           draw big pages in steps as a player sees them (R86), even in a hunt, smoke or shot
 ##   --pages          every page laid out from its HTML (no native screens: the market and the others drawn as pages)
 
 const Arena = preload("res://scripts/arena.gd")
@@ -807,6 +808,9 @@ func _draw_hud() -> void:
 	_menu_btn.text = T("Menu")
 	_rail_panel.visible = mode == "town" and not place
 	_page.pool_begin()
+	var late := opts.has("late") or not (opts.has("hunt") or opts.has("smoke") or opts.has("shot"))
+	_page.defer_after = Time.get_ticks_usec() + BLOCK_BUDGET_US if late else 0   # R86
+	_page.made = 0
 	match mode:
 		"battle":
 			_draw_actions()
@@ -815,6 +819,11 @@ func _draw_hud() -> void:
 		_:
 			_draw_screen()
 	_page.pool_end()
+	_page.defer_after = 0
+	if not _page.holds.is_empty():
+		var hs: Array = _page.holds
+		_page.holds = []
+		_fill_holds(hs)
 
 
 func _all_acts() -> Array:   # every button of the bar, the tiles inside their groups too
@@ -947,7 +956,15 @@ func _render_blocks(box: VBoxContainer, nodes: Array) -> void:
 	var w := 260.0 if box == _rail_box else (-_sheet.offset_left - 12.0 - 56.0)
 	var have := {}   # block key -> the control showing it now
 	var lead := []   # children that are not blocks (the bar above the page) stay first
+	var gen := int(_blk_gen.get(box, 0)) + 1   # R86: a newer drawing of this box stops an older one's late blocks
+	_blk_gen[box] = gen
+	var late := opts.has("late") or not (opts.has("hunt") or opts.has("smoke") or opts.has("shot"))   # tests draw every block at once (--late: as a player sees it)
+	var pend := []
 	for c in box.get_children():
+		if c.has_meta("ph"):
+			box.remove_child(c)
+			c.queue_free()
+			continue
 		if c.has_meta("blk"):
 			var k0: int = c.get_meta("blk")
 			if have.has(k0):
@@ -975,6 +992,15 @@ func _render_blocks(box: VBoxContainer, nodes: Array) -> void:
 			want.append(kept)
 			continue
 		var before := box.get_child_count()
+		if late and _page._over():
+			# R86: past the frame's budget: a stand-in now, the block itself in a coming frame
+			var ph := Control.new()
+			ph.set_meta("ph", true)
+			ph.custom_minimum_size.y = 80
+			box.add_child(ph)
+			want.append(ph)
+			pend.append([ph, n, key])
+			continue
 		_page.render(box, [n], w)
 		if box.get_child_count() == before + 1:
 			var made := box.get_child(before)
@@ -1003,6 +1029,73 @@ func _render_blocks(box: VBoxContainer, nodes: Array) -> void:
 		if c.get_parent() == box and c.get_index() != i:
 			box.move_child(c, i)
 		i += 1
+	if not pend.is_empty():
+		_blocks_later(box, pend, w, gen)
+
+
+## R86: native screens (item cards and the like) left as holders when the page ran past its budget, built over the
+## next frames. A holder no longer on show (its page was left) marks its block worn out, so it is never shown again.
+func _fill_holds(hs: Array) -> void:
+	await get_tree().process_frame
+	var t0 := Time.get_ticks_usec()
+	for h in hs:
+		var hold: Control = h[0]
+		if not is_instance_valid(hold) or hold.get_child_count() > 0:
+			continue
+		if not hold.is_inside_tree():
+			var up: Node = hold.get_parent()
+			while up != null and not up.has_meta("blk"):
+				up = up.get_parent()
+			if up != null:
+				up.set_meta("torn", true)
+			continue
+		if Time.get_ticks_usec() - t0 > BLOCK_BUDGET_US:
+			await get_tree().process_frame
+			t0 = Time.get_ticks_usec()
+			if not is_instance_valid(hold) or not hold.is_inside_tree():
+				continue
+		_page.pool_off = true
+		var c = _page.build_late(h)
+		_page.pool_off = false
+		if c is Control:
+			c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			hold.add_child(c)
+			hold.custom_minimum_size = Vector2.ZERO
+			c.modulate.a = 0.0
+			create_tween().tween_property(c, "modulate:a", 1.0, 0.12)
+
+
+## R86: the blocks a big page could not draw within one frame's budget, drawn over the next frames in page order,
+## each into its stand-in's place; a newer drawing of the box ends this one.
+const BLOCK_BUDGET_US := 35000
+var _blk_gen := {}
+
+func _blocks_later(box: VBoxContainer, pend: Array, w: float, gen: int) -> void:
+	await get_tree().process_frame
+	var t0 := Time.get_ticks_usec()
+	for p in pend:
+		if int(_blk_gen.get(box, 0)) != gen or not is_instance_valid(box):
+			return
+		var ph: Control = p[0]
+		if not is_instance_valid(ph) or ph.get_parent() != box:
+			continue
+		if Time.get_ticks_usec() - t0 > BLOCK_BUDGET_US:
+			await get_tree().process_frame
+			t0 = Time.get_ticks_usec()
+			if int(_blk_gen.get(box, 0)) != gen or not is_instance_valid(ph) or ph.get_parent() != box:
+				return
+		var before := box.get_child_count()
+		_page.pool_off = true
+		_page.render(box, [p[1]], w)
+		_page.pool_off = false
+		if box.get_child_count() == before + 1:
+			var made := box.get_child(before)
+			made.set_meta("blk", p[2])
+			box.move_child(made, ph.get_index())
+			made.modulate.a = 0.0
+			create_tween().tween_property(made, "modulate:a", 1.0, 0.14)
+		box.remove_child(ph)
+		ph.queue_free()
 
 
 # ======================================================================= the smoke test and screenshots

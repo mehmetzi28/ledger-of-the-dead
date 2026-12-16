@@ -60,6 +60,8 @@ static func flatten(nodes: Array, out: Array = []) -> Array:
 func render(box: Container, nodes: Array, width: float) -> void:
 	main._fetch_ids(icon_ids(nodes))
 	for n in nodes:
+		_annot(n)
+	for n in nodes:
 		var c := _node(n, width, "v")
 		if c:
 			var short_btn: bool = str(n.get("t", "")) == "btn" and not n.get("grow", false) and str(n.get("label", "")).length() <= 48
@@ -74,6 +76,58 @@ func render(box: Container, nodes: Array, width: float) -> void:
 var _pool := {}
 var _pool_next := {}
 var _depth := 0
+var pool_off := false   # R86: a block drawn in a later frame builds afresh (the pool holds pieces on show)
+## R86: past this tick (µs) a native screen is not built now: a holder takes its place and main fills it in a later
+## frame (0: build everything at once)
+var defer_after := 0
+var holds: Array = []   # [holder, node, width] waiting to be filled
+## R86: labels made since the budget began. Putting a label on show costs about three times building it (its text is
+## shaped as it enters the tree), so a page's cost is counted in labels as well as in time.
+var made := 0
+const MADE_MAX := 70
+
+
+func _over() -> bool:
+	return defer_after > 0 and (made > MADE_MAX or Time.get_ticks_usec() > defer_after)
+
+## R86: one walk per block notes on every box the native screens inside it ("_sk"), which the pool's keys need; it
+## used to walk each box's whole subtree again at each of the top three levels (a 78 KB page: ~110 ms).
+func _annot(n) -> Array:
+	var out := []
+	if n is Dictionary:
+		if n.get("t") == "screen":
+			out.append(str(n.get("k", "")))
+		for v in n.values():
+			if v is Array or v is Dictionary:
+				out.append_array(_annot(v))
+		if n.get("t") == "box":
+			n["_sk"] = out
+	elif n is Array:
+		for v in n:
+			if v is Array or v is Dictionary:
+				out.append_array(_annot(v))
+	return out
+
+
+## R86: a stand-in for a piece left for a later frame; main fills it with build_late().
+func _hold(what: Array) -> Control:
+	var hold := MarginContainer.new()
+	hold.custom_minimum_size = Vector2(0, 64)
+	hold.set_meta("hold", true)
+	holds.append([hold] + what)
+	return hold
+
+
+## Builds what a stand-in was left for: [node, width, "screen"] or [node, width, "box", parent layout, depth].
+func build_late(h: Array) -> Control:
+	if h[3] == "screen":
+		return screens.build(h[1], h[2])
+	var d0 := _depth
+	_depth = int(h[5]) + 1
+	var b := _box(h[1], h[2], h[4])
+	_depth = d0
+	return b
+
 
 func pool_begin() -> void:
 	_pool_next = {}
@@ -91,12 +145,11 @@ func _node(n: Dictionary, width: float, parent_layout: String) -> Control:
 				var b0 := _box(n, width, parent_layout)
 				_depth -= 1
 				return b0
-			var keys := []
-			main._screen_keys(n, keys)
+			var keys: Array = n.get("_sk", [])
 			var scr: Dictionary = main.state.get("screens", {}) if main.state.get("screens") is Dictionary else {}
 			var key := [n, width, parent_layout, keys.map(func(k): return scr.get(k))].hash()
 			var old = _pool.get(key)
-			if old != null and is_instance_valid(old) and not old.is_queued_for_deletion() and not _pool_next.has(key):
+			if not pool_off and old != null and is_instance_valid(old) and not old.is_queued_for_deletion() and not _pool_next.has(key):
 				_pool.erase(key)
 				var up: Node = old.get_parent()
 				while up != null and not up.has_meta("blk"):
@@ -107,6 +160,8 @@ func _node(n: Dictionary, width: float, parent_layout: String) -> Control:
 					old.get_parent().remove_child(old)
 				_pool_next[key] = old
 				return old
+			if _depth >= 1 and _over():
+				return _hold([n, width, "box", parent_layout, _depth])   # R86: built in a later frame
 			_depth += 1
 			var b := _box(n, width, parent_layout)
 			_depth -= 1
@@ -127,7 +182,7 @@ func _node(n: Dictionary, width: float, parent_layout: String) -> Control:
 			var sd: Dictionary = main.state.get("screens", {}) if main.state.get("screens") is Dictionary else {}
 			var skey := ["scr", n, width, sd.get(str(n.get("k", "")))].hash()
 			var sold = _pool.get(skey)
-			if sold != null and is_instance_valid(sold) and not sold.is_queued_for_deletion() and not _pool_next.has(skey):
+			if not pool_off and sold != null and is_instance_valid(sold) and not sold.is_queued_for_deletion() and not _pool_next.has(skey):
 				_pool.erase(skey)
 				var sup: Node = sold.get_parent()
 				while sup != null and not sup.has_meta("blk"):
@@ -138,6 +193,8 @@ func _node(n: Dictionary, width: float, parent_layout: String) -> Control:
 					sold.get_parent().remove_child(sold)
 				_pool_next[skey] = sold
 				return sold
+			if _over():
+				return _hold([n, width, "screen"])
 			var sb = screens.build(n, width)
 			if sb != null and not _pool_next.has(skey):
 				_pool_next[skey] = sb
@@ -465,6 +522,7 @@ func _text(n: Dictionary, parent_layout: String, width := 0.0) -> Control:
 			plain = false
 	if runs[0].has("ic") or runs[0].get("bg") != null or runs[0].get("l", false):
 		plain = false
+	made += 1
 	if plain:
 		var l := Label.new()
 		var s := ""
@@ -557,6 +615,7 @@ func _heading(n: Dictionary, width: float) -> Control:
 		if not n.get("orn", false) or txt.length() > 48:
 			return rt
 		return _ornament(rt)
+	made += 1
 	var l := Label.new()
 	l.text = _cased({"s": txt, "u": r0.get("u", ""), "f": "d" if str(r0.get("f", "")) == "d" or lv <= 2 else ""})
 	l.add_theme_font_override("font", Gothic.heading_font() if str(r0.get("f", "")) == "d" or lv <= 2 else Gothic.strong_font())
