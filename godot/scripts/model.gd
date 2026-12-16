@@ -22,6 +22,8 @@ var _phase := 0.0
 var _busy := false
 var _float := 0.0      # spirits hover this high
 var _scattered := false
+var _gear := {}        # R92: the hero's worn pieces: slot -> {t: tier, name}
+const TIER_COL := [Color("b4ab9d"), Color("7fd35a"), Color("5fa8f0"), Color("b684ec"), Color("f2902e"), Color("f6e8b4")]
 
 static var _grit: NoiseTexture2D
 
@@ -159,6 +161,7 @@ func build(u: Dictionary, col: Color, foe: bool) -> void:
 	plan = plan_of(kind, str(m[0]), role)
 	_phase = float(abs(str(u.get("key", "")).hash()) % 628) / 100.0
 	var eye := mat(Color("ff4a2a") if foe else Color("9dff8a"), 3.5)
+	_gear = u.get("gear", {}) if u.get("gear") is Dictionary else {}
 	match plan:
 		"hero": _hero(col, eye)
 		"skeleton": _skeleton(col, eye)
@@ -301,14 +304,60 @@ func _hero(col: Color, eye: Material) -> void:
 	_base["arm_r"] = arm.rotation
 	cyl(arm, 0.025, 0.03, 1.55, mat(WOOD), Vector3(0, -0.2, 0.08), Vector3(0.35, 0, 0), 6)
 	ball(arm, 0.07, mat(BONE), Vector3(0, 0.52, 0.34))
-	ball(arm, 0.06, mat(Color("7dff9a"), 4.5), Vector3(0, 0.62, 0.36))
+	# R92: the staff's flame takes the weapon's tier colour; a finer weapon crowns the staff
+	var wt := int(_gear.get("weapon", {}).get("t", 0)) if _gear.get("weapon") is Dictionary else -1
+	var flame: Color = Color("7dff9a") if wt <= 0 else TIER_COL[clampi(wt, 0, 5)]
+	ball(arm, 0.06, mat(flame, 4.5), Vector3(0, 0.62, 0.36))
+	if wt >= 2:   # bone prongs cupping the flame
+		for i in (3 if wt < 4 else 5):
+			var a := TAU * i / (3.0 if wt < 4 else 5.0)
+			cyl(arm, 0.0, 0.014, 0.16, mat(BONE.darkened(0.1)), Vector3(sin(a) * 0.07, 0.62, 0.36 + cos(a) * 0.07), Vector3(cos(a) * 0.45, 0, -sin(a) * 0.45), 4)
+	if wt >= 4:   # shards circling the flame
+		for i in 3:
+			var a := TAU * i / 3.0 + 0.4
+			box(arm, Vector3(0.03, 0.07, 0.03), mat(flame, 3.0), Vector3(sin(a) * 0.15, 0.66, 0.36 + cos(a) * 0.15), Vector3(0.3, a, 0.4))
 	var glow := OmniLight3D.new()
-	glow.light_color = Color("7dff9a")
+	glow.light_color = flame
 	glow.light_energy = 0.9
 	glow.omni_range = 2.2
 	glow.position = Vector3(0, 0.66, 0.36)
 	arm.add_child(glow)
+	_hero_gear(t)
 	height = 1.5
+
+
+## R92: the armor edges the mantle in its tier's colour (and raises more and longer spikes); the relic hangs at the belt
+## as a small book or orb in its colour, glowing at the higher tiers.
+func _hero_gear(t: Node3D) -> void:
+	var at := int(_gear.get("armor", {}).get("t", -1)) if _gear.get("armor") is Dictionary else -1
+	if at >= 1:
+		var trim := mat(TIER_COL[clampi(at, 0, 5)], 0.6 if at >= 3 else 0.0, 0.5, 0.5)
+		var tor := TorusMesh.new()
+		tor.inner_radius = 0.2
+		tor.outer_radius = 0.235
+		tor.rings = 16
+		tor.ring_segments = 4
+		_mi(t, tor, trim, Vector3(0, 0.48, 0)).scale = Vector3(1.0, 0.6, 1.0)
+		if at >= 3:
+			for s in [-1, 1]:
+				for k in (2 if at < 5 else 3):
+					cyl(t, 0.0, 0.03, 0.16 + 0.05 * k, mat(BONE.darkened(0.05 * k)), Vector3(s * (0.16 + 0.04 * k), 0.5 + 0.02 * k, -0.06 - 0.03 * k), Vector3(-0.3, 0, -s * (0.35 + 0.2 * k)), 5)
+		if at >= 5:   # a high collar
+			cyl(t, 0.2, 0.16, 0.14, trim, Vector3(0, 0.56, -0.04), Vector3(0.2, 0, 0), 8)
+	var rt := int(_gear.get("relic", {}).get("t", -1)) if _gear.get("relic") is Dictionary else -1
+	if rt >= 1:
+		var rc: Color = TIER_COL[clampi(rt, 0, 5)]
+		if rt % 2 == 1:   # a book on a chain at the hip
+			box(t, Vector3(0.1, 0.13, 0.04), mat(Color("3b2a1e")), Vector3(-0.2, 0.02, 0.06), Vector3(0, 0.3, 0.15))
+			box(t, Vector3(0.105, 0.02, 0.045), mat(rc, 1.5 if rt >= 3 else 0.3), Vector3(-0.2, 0.06, 0.06), Vector3(0, 0.3, 0.15))
+		else:   # an orb in a cage of bone
+			ball(t, 0.05, mat(rc, 2.5 if rt >= 3 else 0.6), Vector3(-0.2, 0.0, 0.08))
+			var cage := TorusMesh.new()
+			cage.inner_radius = 0.05
+			cage.outer_radius = 0.06
+			cage.rings = 10
+			cage.ring_segments = 4
+			_mi(t, cage, mat(BONE), Vector3(-0.2, 0.0, 0.08), Vector3(PI / 2, 0, 0))
 
 
 func _knight(col: Color, eye: Material) -> void:

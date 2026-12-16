@@ -1085,9 +1085,67 @@ func _fit_actions() -> void:
 
 func _draw_town() -> void:
 	_clear_sheet(true)
+	if str(state.get("tab", "")) in ["skills", "gear"] and state.get("hero") is Dictionary and arena.figure_style == "models":
+		_sheet_box.add_child(_hero_stand())
+		_sheet_box.move_child(_stand, 0)
 	_render_blocks(_sheet_box, state.get("page", []))
+	if _stand and _stand.get_parent() == _sheet_box:   # under the Hero's own tabs, not above the notices
+		var pg: Array = state.get("page", [])
+		for i in pg.size():
+			var ks := []
+			_screen_keys(pg[i], ks)
+			if "hsubs" in ks:
+				_sheet_box.move_child(_stand, mini(i + 1, _sheet_box.get_child_count() - 1))
+				break
 	_clear(_rail_box, true)
 	_render_blocks(_rail_box, state.get("rail", []))
+
+
+## R92: the Hero tab opens on the necromancer, turning, with the three pieces worn named in their tiers' colours.
+var _stand: Control
+var _stand_key := 0
+
+func _hero_stand() -> Control:
+	var h: Dictionary = state.hero
+	var gear: Dictionary = h.get("gear", {}) if h.get("gear") is Dictionary else {}
+	var key := [gear, int(h.get("lvl", state.get("lvl", 0))), str(h.get("name", "")), state.get("lang", "en")].hash()
+	if _stand and is_instance_valid(_stand) and key == _stand_key:
+		return _stand
+	if _stand and is_instance_valid(_stand):
+		_stand.queue_free()
+	_stand_key = key
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 18)
+	row.add_child(_page.screens.turntable(h, Vector2(190, 240)))
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 6)
+	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(col)
+	col.add_child(_heading(T("The Necromancer"), GOLD, 26))
+	var lv := Label.new()
+	lv.text = "%s %d" % [T("Lv"), int(state.get("lvl", 0))]
+	lv.add_theme_color_override("font_color", DIM)
+	col.add_child(lv)
+	for sl in ["weapon", "armor", "relic"]:
+		var g = gear.get(sl)
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 10)
+		var what := Label.new()
+		what.text = T(sl.capitalize())
+		what.custom_minimum_size.x = 90
+		what.add_theme_color_override("font_color", DIM)
+		line.add_child(what)
+		var nm := Label.new()
+		if g is Dictionary:
+			nm.text = str(g.get("name", ""))
+			nm.add_theme_color_override("font_color", TIER_COL[clampi(int(g.get("t", 0)), 0, TIER_COL.size() - 1)])
+		else:
+			nm.text = "—"
+			nm.add_theme_color_override("font_color", DIM.darkened(0.3))
+		line.add_child(nm)
+		col.add_child(line)
+	_stand = row
+	return row
 
 
 func _draw_screen() -> void:
@@ -1126,6 +1184,9 @@ func _set_lang(v: String) -> void:
 ## keep = true: leave the blocks for _render_blocks to compare (any other child goes).
 func _clear(box: Node, keep := false) -> void:
 	for c in box.get_children():
+		if c == _stand:
+			box.remove_child(c)   # R92: kept for the next drawing of the Hero tab
+			continue
 		if not (keep and c.has_meta("blk")):
 			box.remove_child(c)
 			c.queue_free()
