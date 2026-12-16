@@ -27,7 +27,7 @@ field and Models/Paintings are on the Options panel (top bar, the title screen, 
 | `game/inside.gd` | The bridge's far side. A press calls the page's own `ACTIONS[a](k)` and `settled()`, exactly as a click did in the browser. It returns the state to draw, the screen's layout tree (read from the page's HTML and the styles in `page_css.gd` by `page_reader.gd`), and the turn's log lines, combat cues and sounds. |
 | `data/*.json` | The fixed tables (dungeons, kits, the Turkish dictionary...), read with `J.data()`. Edit them by hand. |
 | `scripts/bridge.gd` | Loads the rules and passes the client's JSON commands to them (autoload `Bridge`). |
-| `scripts/sound.gd` | The game's effects and music, synthesized at start-up (autoload `Sound`). |
+| `scripts/sound.gd` | The game's effects, music and ambience (autoload `Sound`): recorded CC0 files from `audio/` where they exist (A6), synthesized otherwise. |
 | `scripts/arena.gd` | The isometric field: orthographic camera at the true isometric angle, a stone floor, pillars, graves and torches lit per gate, your side on the left and the foes on the right in their front and back rows. Plays each turn's cues in order: lunges, casts, hits, falls. |
 | `scripts/kaykit.gd` | Which pack body (KayKit or Quaternius, CC0, in `art/`, recoloured dark) a creature wears, its weapons, the shared animation library, and pack props for rooms. See docs/design/08-art.md. |
 | `scripts/model.gd` | A fighter's body: a KayKit or Quaternius model when one fits (animated), creatures the packs lack built from pack pieces (A3b), otherwise built in code with no model files: a body plan from the creature's material in the `MAT` table (skeleton, ghoul, robed, knight, wraith, golem, scarecrow, crystal, insect, beast; hounds, rats, beetles and devils by name), its own colour, its role's weapon, a crown for bosses and a torc for elites. Joints let it breathe, swing, cast, fall, and (skeletons, golems, crystals, scarecrows) break into pieces. |
@@ -104,7 +104,7 @@ godot --headless --path godot --export-release Windows ../build/windows/ledger-o
 
 ## Sound and music
 
-`scripts/sound.gd` (autoload `Sound`) plays the game's sound with no audio files. The bridge records every
+`scripts/sound.gd` (autoload `Sound`) plays recorded CC0 music, effects and loops from `audio/` where one exists (A6; sources in `audio/CREDITS.md`) and synthesizes the rest. The bridge records every
 `sfx(kind)` cue the rules give, in order with the log and the combat cues, and each kind is synthesized at start-up from
 the same tones and noise bursts the browser used (`game/scenes.gd`). For music the bridge reports the page's `musicScene()` and its
 theme (`themeOf`), with the mode, lead voice and pad resolved; the client builds the same graph (a pad through a

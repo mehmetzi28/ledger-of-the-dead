@@ -141,4 +141,5 @@ R40 gave each home its own page file:
 - `page.gd`: lays out a page from its layout tree (rows, grids, frames, folds, icons, buttons), in steps.
 - `hud.gd`: the hero plate and the top chips (day, candles, gold, weather).
 - `gothic.gd`: the theme: palette, plates, fonts.
-- `sound.gd` (autoload `Sound`): effects, music and ambience, all synthesized.
+- `sound.gd` (autoload `Sound`): effects, music and ambience: recorded CC0 files in `godot/audio` (A6, `track_for`), synthesized where none exists.
+- `vfx.gd`: flipbook effects from the sprite sheets in `godot/art/vfx` (A6).

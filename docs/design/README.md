@@ -54,5 +54,5 @@ Outside this folder: [docs/source-map.md](../source-map.md) (which file holds wh
 ## Status
 
 Rewritten 2026-12-16 after the art overhaul (Q1, PR #182). All 46 design rounds, the port to Godot (R47-R54), native
-screens (R55-R64), the look-and-feel rounds (R65-R99) and the art rounds (A1-A5, A3b, Q1) are merged. What is next is
+screens (R55-R64), the look-and-feel rounds (R65-R99) and the art and sound rounds (A1-A5, A3b, Q1, A6) are merged. What is next is
 in [05-roadmap.md](05-roadmap.md).

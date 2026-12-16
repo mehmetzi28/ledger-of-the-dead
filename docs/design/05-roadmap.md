@@ -10,7 +10,7 @@ rework; small fixes ride along inside one. A round names the gaps it closes (G-n
 
 Every system in [systems/](systems/) is built and connected (phases 1-6). The game is a Godot game written entirely in
 GDScript (phase 7), its busy screens are drawn by Godot from the rules' data (phase 8), the fights, places and HUD have
-had a look-and-feel pass (R66-R99), and the art moved to darkened CC0 packs (A1-A5, A3b, Q1). Two connection gaps are
+had a look-and-feel pass (R66-R99), and the art moved to darkened CC0 packs (A1-A5, A3b, Q1, A6). Two connection gaps are
 open (G10 partly, G50) and five balance problems (B9-B13) wait for a tuning round.
 
 ## Next
@@ -43,7 +43,7 @@ Pick from the top unless something hurts more right now. None of these adds a ne
 | **7. The Godot game** | R47-R54 | #104-#113 | the rules, data, pages, tests and bots in GDScript, checked identical, then JavaScript removed (R53) and the hottest paths made native |
 | **8. Native screens** | R55-R64 | #114-#139 | the busy pages drawn by Godot from rules data; a click hunt in CI |
 | **9. Look and feel** | R65-R99 | #140-#175 | faster presses; fights that land and read at a glance; HUD, rail, title screen, Options; every gate its own room, a living town and valley; weather, ambience, the boss's entrance, the formation board |
-| **10. Art overhaul** | A1-A5, A3b, Q1 | #176-#182 | darkened CC0 KayKit and Quaternius bodies, props, buildings and nature; drawn plates for every panel ([08-art.md](08-art.md)) |
+| **10. Art and sound overhaul** | A1-A5, A3b, Q1, A6 | #176-#182, #184 | darkened CC0 KayKit and Quaternius bodies, props, buildings and nature; drawn plates for every panel ([08-art.md](08-art.md)) |
 | GDD rewrite | | #183 | this folder reorganised: one file per system, open items separated from history |
 
 ## Ride-alongs

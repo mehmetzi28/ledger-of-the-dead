@@ -61,9 +61,13 @@ where they fell until raised (a green column) or released.
 
 ## Sound (`sound.gd`)
 
-Everything is synthesized at start-up: effects per event, music per place (each gate its own mode and motif, the town
-by its dread, the Tower rising, the Rift shifting), and ambience layers (rain, storm, wind, fire, crickets, drips) faded
-by the scene and weather. No audio files.
+Since A6 (#184) the game plays recorded CC0 sound where it has one (`godot/audio`, sources in `audio/CREDITS.md`): a
+track for every place (home by dread band, each gate, the Tower, the Rift, the siege, bosses and their second phases, a
+defeat sting) picked by `Sound.track_for(scene)` and crossfaded; effects (`audio/sfx/KIND_N.ogg`, a different take each
+time, pitch ±6%, a page turn on every press); and loops for fire, wind, drips and storm. Everything without a recording
+is synthesized as before: effects per event, music per place, and ambience layers (rain, storm, wind, fire, crickets,
+drips) faded by the scene and weather. Flipbook effects (`vfx.gd`, CC0 sprite sheets in `godot/art/vfx`) play on hits,
+heavy blows, wards, mends, hexes, deaths, bosses and raises.
 
 ## Language
 
