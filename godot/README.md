@@ -51,6 +51,7 @@ godot --headless --path godot -- --smoke        # loads the day 26 save, fights 
 godot --headless --path godot -s res://dev/tests.gd [-- filter]     # the 785 game tests (about 8 minutes)
 godot --headless --path godot -s res://dev/bots.gd -- '{"bots":2,"days":30,"modes":["market"]}'   # the balance bot
 godot --headless --path godot -s res://dev/viewcheck.gd             # the page reader against its translated original
+xvfb-run -a godot --path godot --rendering-driver opengl3 -s res://dev/gallery.gd -- --out=/tmp/g.png [--kits=0]   # every creature body in a row (art review)
 ```
 
 `--smoke` fails (exit code 1) if the save does not load, a sound was not made, a fight makes no sound or plays
