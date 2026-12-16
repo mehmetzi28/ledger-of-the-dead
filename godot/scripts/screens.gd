@@ -529,7 +529,7 @@ func _pooled(pool: Dictionary, what: Array, make: Callable) -> Control:
 const Model = preload("res://scripts/model.gd")
 const FigureS = preload("res://scripts/figure.gd")
 
-func turntable(u: Dictionary, px: Vector2) -> Control:
+func turntable(u: Dictionary, px: Vector2, pose := "stand") -> Control:
 	var frame := PanelContainer.new()
 	var fs := StyleBoxFlat.new()
 	fs.bg_color = Color("0e0b09")
@@ -597,6 +597,21 @@ func turntable(u: Dictionary, px: Vector2) -> Control:
 	cam.rotation_degrees.x = -7.0
 	sv.add_child(cam)
 	spin.rotation.y = -0.5
+	if pose != "stand":   # R93: a fallen body lies on its back on the dark earth, seen from above and the side
+		rig.set_process(false)
+		rig.rotation = Vector3(-PI / 2.0, 0, 0.18)
+		rig.position = Vector3(0, 0.14, h * 0.5)
+		spin.rotation.y = PI / 2.0 - 0.12   # head to the left, laid across the frame
+		pmi.mesh.top_radius = h * 0.75
+		pmi.mesh.bottom_radius = h * 0.8
+		pm.albedo_color = Color("1c1714")
+		rim.light_color = Color("c8d4ff") if pose == "lie" else Color("6a6460")
+		rim.light_energy = 0.9
+		cam.position = Vector3(0, h * 1.75, h * 1.35)
+		cam.rotation_degrees.x = -52.0
+		if pose == "spent":   # the raise failed: it is only bones and dust now
+			key.light_energy = 0.5
+		return frame
 	var tw := spin.create_tween().set_loops()
 	tw.tween_property(spin, "rotation:y", TAU - 0.5, 14.0).from(-0.5)
 	return frame
@@ -1645,6 +1660,9 @@ func _corpse(d: Dictionary, width: float) -> Control:   # a fallen body: its fac
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(col)
+	if d.get("fallen") is Dictionary and main.arena.figure_style == "models" and width >= 420.0:   # R93: the body itself
+		var pose := "lie" if not tried else ("stand" if ok else "spent")
+		row.add_child(turntable(d.fallen, Vector2(150, 118), pose))
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 8)
 	col.add_child(top)
