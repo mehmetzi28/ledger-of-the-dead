@@ -34,14 +34,15 @@ Blue and purple stay reserved for Rare and Epic items and for mana. Fonts stay C
 | KayKit Skeletons 1.1 | your raised dead (warrior, minion, rogue, mage) and their weapons | `godot/art/kaykit/chars`, `gear` |
 | KayKit Adventurers 2.0 | the living foes (knight, mage, hooded cultist, barbarian, ranger) and the necromancer | `chars`, `gear` |
 | KayKit Character Animations 1.1 | one shared rig: idle, attacks, casting, hits, deaths, walking, skeletons' awakening | `anims` |
-| KayKit Halloween Bits, Dungeon Remastered | props and rooms (round A2) | not yet |
+| KayKit Dungeon Pack 1.1 | floors, walls, pillars, torches, candles, coffins, rubble in the gate rooms | `godot/art/kaykit/props` |
+| KayKit Halloween Bits 1.0 | the yard: gravestones, the iron fence, dead trees, the tomb, benches, a shrine | `props` |
 
 How to fetch a pack again: itch.io's free download (see the project notes); Kenney's site does not answer the cloud
 container.
 
 **Recolour recipe** (once per pack atlas, results in `godot/art/kaykit/tex`): saturation x0.45, brightness x0.72,
 contrast x1.15, red x1.04, blue x0.86. The hooded figures use `shade_texture.png` (the rogue atlas at saturation x0.1,
-brightness x0.42) so they wear grey, not the pack's green. Each creature's own colour (its `MAT` colour) washes the atlas
+brightness x0.42) so they wear grey, not the pack's green. The props' atlases (`props/dungeon_texture.png`, `props/halloweenbits_texture.png`) use the same recipe; the room's stone colour washes the floor and walls. Each creature's own colour (its `MAT` colour) washes the atlas
 by 35%, so two kinds wearing the same body still differ. The packs' hats are hidden: they read as toys.
 
 ## Who wears what (`scripts/kaykit.gd`)
@@ -59,7 +60,7 @@ by 35%, so two kinds wearing the same body still differ. The packs' hats are hid
 
 | Round | What | State |
 |---|---|---|
-| A1 | KayKit fighters in fights, the yard, corpses, army cards, valley and town walkers; attack, cast, hit, death and walk animations | this PR |
-| A2 | Rooms and props: Halloween Bits graveyard (yard, valley), Dungeon Remastered walls, floors, doors, braziers for the gate rooms | next |
+| A1 | KayKit fighters in fights, the yard, corpses, army cards, valley and town walkers; attack, cast, hit, death and walk animations | done (#176) |
+| A2 | Rooms and props: pack flagstones (earth for the warren, barrow and orchard) on every room floor, stone walls with wall torches behind the built rooms, pack candles and standing torches, coffins in the crypt, benches in the cathedral; the yard's gravestones, fence, dead trees and tomb from Halloween Bits | this PR |
 | A3 | Town and valley buildings from pack pieces; the remaining creatures (golems, beasts, insects) | |
 | A4 | Light and colour pass (one grade for the 3D view), UI frames and panels restyled to the palette, title screen | |

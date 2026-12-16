@@ -4,6 +4,7 @@ extends Node3D
 
 const Figure = preload("res://scripts/figure.gd")
 const Model = preload("res://scripts/model.gd")
+const KayKit = preload("res://scripts/kaykit.gd")
 const World = preload("res://scripts/world.gd")
 
 signal unit_clicked(key: String)
@@ -284,10 +285,13 @@ func set_theme(gate: int) -> void:
 				cracks.append(p + Vector3(0, 0.128, 0))
 			i += 1
 	stone.vertex_color_use_as_albedo = true
-	var mmi := MultiMeshInstance3D.new()
-	mmi.multimesh = mm
-	mmi.material_override = stone
-	_floor_root.add_child(mmi)
+	if not yard and Model.kits_on and _kit_floor(mm, th):
+		pass   # A2: the packs' worn flagstones, laid on the same spots
+	else:
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.material_override = stone
+		_floor_root.add_child(mmi)
 	for c in cracks:
 		_floor_root.add_child(_crack(c, th[3]))
 	match gate:
@@ -296,6 +300,8 @@ func set_theme(gate: int) -> void:
 		12: _add_siege(th)
 		-1: _add_yard(th)
 		_: _add_gate_room(gate, th)
+	if Model.kits_on and gate in [1, 3, 5, 6, 10, 7, 8, 9]:
+		_kit_walls(gate, th)
 
 
 func _glow(c: Color, energy := 3.0) -> StandardMaterial3D:
@@ -617,6 +623,12 @@ func _pool(pos: Vector3, r: float, c: Color, alpha := 1.0) -> void:
 
 
 func _candles(pos: Vector3, n: int, flame: Color, wax := Color("d8cfb4")) -> void:
+	if Model.kits_on and KayKit.prop("candle_triple") != null:   # A2: the packs' candles, guttered and melted
+		for j in clampi(n / 2, 1, 3):
+			var at := pos + Vector3(_rng.randf_range(-0.25, 0.25), 0, _rng.randf_range(-0.25, 0.25))
+			_kit(["candle_triple", "candle_lit", "candle_melted"][j % 3], at, _rng.randf_range(0, TAU), 0.42)
+		_light(pos + Vector3(0, 0.6, 0), flame, 3.2)
+		return
 	var wm := _rock_mat(wax)
 	var fm := _glow(flame, 4.0)
 	for j in n:
@@ -629,6 +641,10 @@ func _candles(pos: Vector3, n: int, flame: Color, wax := Color("d8cfb4")) -> voi
 
 
 func _brazier(pos: Vector3, metal: Material, fire: Color) -> void:
+	if Model.kits_on and _kit("torch_lit", pos + Vector3(0, 0.55, 0), 0.0, 0.9) != null:   # A2: a standing torch
+		_kit("column", pos, 0.0, 0.45)
+		_light(pos + Vector3(0, 1.4, 0), fire, 6.0)
+		return
 	_mesh(_cyl(0.06, 0.09, 0.8), metal, pos + Vector3(0, 0.4, 0))
 	_mesh(_cyl(0.3, 0.13, 0.26), metal, pos + Vector3(0, 0.88, 0))
 	for j in 3:
@@ -742,6 +758,8 @@ func _room_crypt(th: Array) -> void:
 		c.position = at
 		c.rotation.y = _rng.randf_range(-0.05, 0.05)
 		_props_root.add_child(c)
+		if Model.kits_on and _kit("coffin_decorated" if j % 2 else "coffin", Vector3.ZERO, PI / 2.0, 0.4, c) != null:
+			continue   # A2: the pack's coffins laid along the wall
 		_box(Vector3(1.3, 0.55, 0.62), Vector3(0, 0.28, 0), stone, c)
 		var lid := _box(Vector3(1.38, 0.12, 0.7), Vector3(0, 0.62, 0), dark, c)
 		if j == 2:
@@ -843,6 +861,11 @@ func _room_cathedral(th: Array) -> void:
 		var p := Node3D.new()
 		p.position = at
 		_props_root.add_child(p)
+		if Model.kits_on and _kit("bench", Vector3.ZERO, PI / 2.0, 0.5, p) != null:
+			if j == 3:
+				p.rotation = Vector3(0, 0, 0.9)
+				p.position.y += 0.15
+			continue
 		_box(Vector3(0.45, 0.08, 1.2), Vector3(0, 0.42, 0), wood, p)
 		_box(Vector3(0.08, 0.5, 1.2), Vector3(-0.22, 0.65, 0), wood, p)
 		for z in [-0.55, 0.55]:
@@ -1100,28 +1123,19 @@ func _add_yard(th: Array) -> void:
 	tomb.position = _g(5.9, 0.0)
 	tomb.rotation.y = face
 	_props_root.add_child(tomb)
-	_box(Vector3(2.4, 0.12, 0.7), Vector3(0, 0.06, 1.05), stone, tomb)
-	_box(Vector3(2.6, 0.12, 0.5), Vector3(0, 0.06, 1.3), dark, tomb)
-	_box(Vector3(2.2, 1.9, 1.6), Vector3(0, 1.07, 0), stone, tomb)
-	_box(Vector3(2.5, 0.16, 1.9), Vector3(0, 2.08, 0.05), dark, tomb)
-	var roof := PrismMesh.new()
-	roof.size = Vector3(2.5, 0.7, 1.9)
-	_mesh(roof, dark, Vector3(0, 2.51, 0.05), Vector3.ZERO, tomb)
-	for x in [-0.85, 0.85]:
-		_mesh(_cyl(0.11, 0.13, 1.85), stone, Vector3(x, 1.05, 0.88), Vector3.ZERO, tomb)
-	_box(Vector3(0.8, 1.3, 0.06), Vector3(0, 0.77, 0.81), _rock_mat(Color("120f0d")), tomb)
-	_box(Vector3(0.7, 0.04, 0.02), Vector3(0, 0.95, 0.85), iron, tomb)
-	_box(Vector3(0.03, 1.2, 0.02), Vector3(0, 0.77, 0.85), iron, tomb)
-	var slit := _box(Vector3(0.5, 0.05, 0.02), Vector3(0, 0.16, 0.84), _glow(Color("8fd0b0"), 1.6), tomb)
-	slit.name = "doorlight"
-	_box(Vector3(0.06, 0.5, 0.06), Vector3(0, 3.0, 0.4), stone, tomb)
-	_box(Vector3(0.3, 0.06, 0.06), Vector3(0, 3.1, 0.4), stone, tomb)
-	var gl := OmniLight3D.new()
-	gl.light_color = Color("8fd0b0")
-	gl.omni_range = 2.2
-	gl.light_energy = 0.6
-	gl.position = Vector3(0, 0.4, 1.3)
-	tomb.add_child(gl)
+	var kit_tomb := Model.kits_on and _kit("crypt", Vector3(0, 0, -0.2), PI, 0.32, tomb) != null
+	if kit_tomb:
+		tomb.position = _g(6.3, 0.0)
+		var tl := OmniLight3D.new()
+		tl.light_color = Color("8fd0b0")
+		tl.omni_range = 2.4
+		tl.light_energy = 0.7
+		tl.position = Vector3(0, 0.5, 1.8)
+		tomb.add_child(tl)
+		_kit("shrine_candles", _g(4.9, 1.1), face, 0.4)
+		_kit("coffin_decorated", _g(4.6, -1.3), face + 0.4, 0.33)
+	for _once in (0 if kit_tomb else 1):
+		_tomb_built(tomb, stone, dark, iron)
 	# --- graves in two loose rows on each side of the path to the tomb
 	for side in [-1.0, 1.0]:
 		for row in 2:
@@ -1133,6 +1147,17 @@ func _add_yard(th: Array) -> void:
 	var fence := Node3D.new()
 	_props_root.add_child(fence)
 	var spans := [[Vector2(6.6, -4.2), Vector2(6.6, 4.2)], [Vector2(6.6, -4.2), Vector2(3.0, -4.2)], [Vector2(6.6, 4.2), Vector2(3.0, 4.2)]]
+	if Model.kits_on and KayKit.prop("fence") != null:
+		for sp2 in spans:   # A2: the pack's iron fence, a span every 1.6, a broken one here and there
+			var pa: Vector3 = _g(sp2[0].x, sp2[0].y)
+			var pb: Vector3 = _g(sp2[1].x, sp2[1].y)
+			var n := maxi(1, int(round(pa.distance_to(pb) / 1.6)))
+			var yaw := atan2(pb.x - pa.x, pb.z - pa.z) - PI / 2.0
+			for j in n:
+				_kit("fence_broken" if _rng.randf() < 0.2 else "fence", pa.lerp(pb, (j + 0.5) / n), yaw, 0.4, fence)
+			for c3 in [pa, pb]:
+				_kit("fence_pillar", c3, yaw, 0.4, fence)
+		spans = []
 	for sp2 in spans:
 		var a: Vector2 = sp2[0]
 		var b: Vector2 = sp2[1]
@@ -1202,6 +1227,12 @@ func _add_yard(th: Array) -> void:
 
 
 func _grave(at: Vector3, yaw: float, mat: Material) -> void:
+	if Model.kits_on:   # A2: the Halloween pack's stones and crosses, some broken, on a mound of dug earth
+		var k: String = ["gravestone", "gravemarker_A", "gravemarker_B", "grave_A", "grave_B", "grave_A_destroyed"][_rng.randi() % 6]
+		var g := _kit(k, at, yaw + PI, 0.4)
+		if g:
+			g.rotation.z = _rng.randf_range(-0.08, 0.08)
+			return
 	var g := Node3D.new()
 	g.position = at
 	g.rotation.y = yaw
@@ -1222,6 +1253,8 @@ func _grave(at: Vector3, yaw: float, mat: Material) -> void:
 
 
 func _dead_tree(at: Vector3, mat: Material, h: float) -> void:
+	if Model.kits_on and _kit("tree_dead_large" if h > 2.6 else "tree_dead_medium", at, _rng.randf_range(0, TAU), h / 4.2) != null:
+		return
 	var t := Node3D.new()
 	t.position = at
 	t.rotation.y = _rng.randf_range(0, TAU)
@@ -2529,3 +2562,114 @@ func lightning(strike: bool) -> void:
 				light.queue_free())
 		_ring_pulse(Vector3(at.x, 0.05, at.z), Color("c8d4ff"), 0.8, 0.35)
 	Sound.play("thunder")
+
+
+# ---------- A2: rooms dressed from the KayKit Dungeon and Halloween Bits packs (CC0, recoloured dark)
+## A pack prop at a spot on the field, turned by yaw, scaled (the packs build at about 1.7x the field's size).
+func _kit(name: String, pos: Vector3, yaw := 0.0, s := 0.55, parent: Node3D = null) -> Node3D:
+	var n := KayKit.prop(name)
+	if n == null:
+		return null
+	n.position = pos
+	n.rotation.y = yaw
+	n.scale = Vector3.ONE * s
+	(parent if parent else _props_root).add_child(n)
+	return n
+
+
+## The floor from the pack's flagstones (a few broken, a few with weeds in the cracks), each tile on its spot, its
+## brightness taken from the plain floor's colours. Returns false when the pack is missing.
+func _kit_floor(mm: MultiMesh, th: Array) -> bool:
+	var kinds := ["floor_tile_small", "floor_tile_small_broken_A", "floor_tile_small_broken_B", "floor_tile_small_decorated"]
+	if _theme in [0, 2, 4]:   # the warren, the barrow and the orchard are dug from earth, with a few old stones in it
+		kinds = ["floor_dirt_small_A", "floor_dirt_small_B", "floor_tile_small_broken_A", "floor_tile_small_broken_B"]
+	var meshes := []
+	for k in kinds:
+		var m := KayKit.prop_mesh(k)
+		if m == null:
+			return false
+		meshes.append(m)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = load(KayKit.ROOT + "props/dungeon_texture.png")
+	mat.albedo_color = Color(0.8, 0.77, 0.72).lerp(th[0].lightened(0.35), 0.5)
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = 0.95
+	var groups := [[], [], [], []]
+	for i in mm.instance_count:
+		var r := _rng.randf()
+		var cut := [0.5, 0.9, 0.95] if _theme in [0, 2, 4] else [0.8, 0.88, 0.95]
+		groups[0 if r < cut[0] else (1 if r < cut[1] else (2 if r < cut[2] else 3))].append(i)
+	for g in 4:
+		var m2 := MultiMesh.new()
+		m2.transform_format = MultiMesh.TRANSFORM_3D
+		m2.use_colors = true
+		m2.mesh = meshes[g]
+		m2.instance_count = groups[g].size()
+		for j in groups[g].size():
+			var i: int = groups[g][j]
+			var t := mm.get_instance_transform(i)
+			t.basis = t.basis.scaled(Vector3(0.5, 0.8, 0.5)).rotated(Vector3.UP, PI / 2.0 * (i % 4))
+			t.origin.y += 0.08
+			m2.set_instance_transform(j, t)
+			m2.set_instance_color(j, mm.get_instance_color(i))
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = m2
+		mmi.material_override = mat
+		_floor_root.add_child(mmi)
+	return true
+
+
+## Built rooms get the pack's stone walls behind the far edges: plain, arched, cracked and windowed bays with pillars
+## between them; the tower and the abbey higher. The room's own furniture stands in front.
+func _kit_walls(gate: int, th: Array) -> void:
+	var s := 0.62
+	var bays := ["wall", "wall_arched", "wall_cracked", "wall", "wall_window_closed", "wall_broken"]
+	var tint := Color(1, 1, 1).lerp(th[0].lightened(0.4), 0.35)
+	var wall_root := Node3D.new()
+	_props_root.add_child(wall_root)
+	for j in 5:   # along the back edge
+		var x := -6.0 + j * 2.48 + 1.24
+		_kit(bays[(j + gate) % bays.size()], Vector3(x, 0, -4.95), 0.0, s, wall_root)
+	for j in 4:   # along the left edge
+		var z := -4.95 + 1.24 + j * 2.48
+		if z > 4.4:
+			break
+		_kit(bays[(j + gate + 3) % bays.size()], Vector3(-6.95, 0, z), PI / 2.0, s, wall_root)
+	_kit("pillar", Vector3(-6.95, 0, -4.95), 0.0, s * 0.8, wall_root)
+	for j in 4:
+		_kit("pillar_decorated" if j % 2 == 0 else "pillar", Vector3(-6.0 + (j + 1) * 2.48, 0, -4.95), 0.0, s * 0.5, wall_root)
+	for n in wall_root.find_children("*", "MeshInstance3D", true, false):
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = load(KayKit.ROOT + "props/dungeon_texture.png")
+		m.albedo_color = tint
+		m.roughness = 0.95
+		n.material_override = m
+	for at in [Vector3(-3.7, 1.55, -4.6), Vector3(3.7, 1.55, -4.6)]:   # torches on the wall
+		_kit("torch_mounted", at, 0.0, 0.7)
+		_light(at + Vector3(0, 0.4, 0.4), th[3], 5.0)
+
+
+## The tomb built in code (before the art round, or without the packs).
+func _tomb_built(tomb: Node3D, stone: Material, dark: Material, iron: Material) -> void:
+	_box(Vector3(2.4, 0.12, 0.7), Vector3(0, 0.06, 1.05), stone, tomb)
+	_box(Vector3(2.6, 0.12, 0.5), Vector3(0, 0.06, 1.3), dark, tomb)
+	_box(Vector3(2.2, 1.9, 1.6), Vector3(0, 1.07, 0), stone, tomb)
+	_box(Vector3(2.5, 0.16, 1.9), Vector3(0, 2.08, 0.05), dark, tomb)
+	var roof := PrismMesh.new()
+	roof.size = Vector3(2.5, 0.7, 1.9)
+	_mesh(roof, dark, Vector3(0, 2.51, 0.05), Vector3.ZERO, tomb)
+	for x in [-0.85, 0.85]:
+		_mesh(_cyl(0.11, 0.13, 1.85), stone, Vector3(x, 1.05, 0.88), Vector3.ZERO, tomb)
+	_box(Vector3(0.8, 1.3, 0.06), Vector3(0, 0.77, 0.81), _rock_mat(Color("120f0d")), tomb)
+	_box(Vector3(0.7, 0.04, 0.02), Vector3(0, 0.95, 0.85), iron, tomb)
+	_box(Vector3(0.03, 1.2, 0.02), Vector3(0, 0.77, 0.85), iron, tomb)
+	var slit := _box(Vector3(0.5, 0.05, 0.02), Vector3(0, 0.16, 0.84), _glow(Color("8fd0b0"), 1.6), tomb)
+	slit.name = "doorlight"
+	_box(Vector3(0.06, 0.5, 0.06), Vector3(0, 3.0, 0.4), stone, tomb)
+	_box(Vector3(0.3, 0.06, 0.06), Vector3(0, 3.1, 0.4), stone, tomb)
+	var gl := OmniLight3D.new()
+	gl.light_color = Color("8fd0b0")
+	gl.omni_range = 2.2
+	gl.light_energy = 0.6
+	gl.position = Vector3(0, 0.4, 1.3)
+	tomb.add_child(gl)
