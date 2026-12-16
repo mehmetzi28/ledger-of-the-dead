@@ -17,6 +17,19 @@ var _mats := {}
 var _t := 0.0
 var _bob: Array[Node3D] = []
 var _swing: Array[Node3D] = []   # R81: bells that rock in their towers
+# R94: the valley's land is built once; what moves on it (you and your dead, the road you would take, the
+# encounter, the ring) lives apart and is redrawn alone
+const Model = preload("res://scripts/model.gd")
+const FigureS = preload("res://scripts/figure.gd")
+var _land_sig := ""
+var _live: Node3D
+var _live_bob: Array[Node3D] = []
+var _party: Node3D
+var _party_key := 0
+var _rigs: Array = []
+var _pos_id := ""
+var _walk_tw: Tween
+var _dots: Array[Node3D] = []
 
 
 func _ready() -> void:
@@ -31,6 +44,11 @@ func _ready() -> void:
 	_ring.material_override = _mat("ring", Color("c9a24a"), 2.5, true)
 	_ring.visible = false
 	add_child(_ring)
+	_live = Node3D.new()
+	add_child(_live)
+	_party = Node3D.new()
+	_party.visible = false
+	add_child(_party)
 
 
 func _process(dt: float) -> void:
@@ -39,6 +57,13 @@ func _process(dt: float) -> void:
 	for i in _bob.size():
 		if is_instance_valid(_bob[i]):
 			_bob[i].position.y = _bob[i].get_meta("y0", 0.0) + 0.08 * sin(_t * 2.0 + i)
+	for i in _live_bob.size():
+		if is_instance_valid(_live_bob[i]):
+			_live_bob[i].position.y = _live_bob[i].get_meta("y0", 0.0) + 0.08 * sin(_t * 2.0 + i)
+	for i in _dots.size():   # a glint runs along the road you would take
+		if is_instance_valid(_dots[i]):
+			var k := 0.5 + 0.5 * sin(_t * 4.0 - i * 0.55)
+			_dots[i].scale = Vector3.ONE * (0.7 + 0.6 * k)
 	for i in _swing.size():
 		if is_instance_valid(_swing[i]):
 			_swing[i].rotation.x = 0.25 * sin(_t * 1.6 + i)
@@ -130,26 +155,52 @@ func _clickable(node: Node3D, a: String, k: String, radius := 0.8, height := 1.5
 	node.add_child(area)
 
 
-## Draws the scene the state asks for; rebuilds only when what it shows has changed.
-func show_world(w: Dictionary) -> void:
+## Draws the scene the state asks for; rebuilds only when what it shows has changed. party: {hero, army} (R94).
+func show_world(w: Dictionary, party := {}) -> void:
 	scene = str(w.get("scene", ""))
 	visible = scene == "valley" or scene == "town"
 	if not visible:
 		_sig = ""
+		_land_sig = ""
+		_pos_id = ""
 		return
-	var sig := JSON.stringify(w)
+	var sig := JSON.stringify(w) + str(party.hash())
 	if sig == _sig:
 		return
 	_sig = sig
+	if scene == "valley":
+		var land := w.duplicate()
+		for k in ["pos", "sel", "enc"]:
+			land.erase(k)
+		var ls := "valley" + JSON.stringify(land)
+		if ls != _land_sig:
+			_land_sig = ls
+			_clear_land()
+			_valley(w)
+		_valley_live(w, party)
+		return
+	_land_sig = ""
+	_pos_id = ""
+	_clear_land()
+	_clear_live()
+	_party.visible = false
+	_town(w)
+
+
+func _clear_land() -> void:
 	for c in _root.get_children():
 		c.queue_free()
 	_bob.clear()
 	_swing.clear()
 	_ring.visible = false
-	if scene == "valley":
-		_valley(w)
-	else:
-		_town(w)
+
+
+func _clear_live() -> void:
+	for c in _live.get_children():
+		c.queue_free()
+	_live_bob.clear()
+	_dots.clear()
+	_ring.visible = false
 
 
 # ---------------------------------------------------------------- the valley
@@ -254,33 +305,171 @@ func _valley(w: Dictionary) -> void:
 		_landmark(place, n)
 		_label(place, str(n.name) + (("  · %d" % int(n.steps)) if int(n.steps) > 0 else ""), Vector3(0, 1.9 if n.k in ["tower", "town"] else 1.3, 0))
 		_clickable(place, "vnode", str(n.id))
-	# you
-	var here: Dictionary = nodes.get(str(w.get("pos", "T")), {})
-	if here.size():
-		var hp := vpos(here.x, here.y) + Vector3(0.55, 0, 0.45)
-		var you := Node3D.new()
-		you.position = hp
-		_root.add_child(you)
-		_cyl(you, 0.08, 0.2, 0.6, Vector3(0, 0.3, 0), Color("1d2420"))
-		var head := SphereMesh.new()
-		head.radius = 0.11
-		head.height = 0.22
-		_mesh(you, head, Vector3(0, 0.68, 0), _mat("hood", Color("161b18")))
-		var gem := SphereMesh.new()
-		gem.radius = 0.07
-		gem.height = 0.14
-		var g := _mesh(you, gem, Vector3(0, 1.0, 0), _mat("gem", Color("7dff9a"), 4.0))
-		g.set_meta("y0", 1.0)
-		_bob.append(g)
-		_light(you, Color("7dff9a"), Vector3(0, 1.1, 0), 1.0, 2.5)
+
+
+## R94: you and your dead on the map, the road to the place picked, the encounter waiting.
+func _valley_live(w: Dictionary, party: Dictionary) -> void:
+	_clear_live()
+	var nodes := {}
+	for n in w.get("nodes", []):
+		nodes[str(n.id)] = n
+	var pos := str(w.get("pos", "T"))
+	_build_party(party)
+	if nodes.has(pos):
+		var to := vpos(nodes[pos].x, nodes[pos].y) + Vector3(0.6, 0, 0.75)
+		var walked := false
+		if _pos_id != "" and _pos_id != pos and nodes.has(_pos_id) and _party.visible:
+			var way := route(w, _pos_id, pos)
+			if way.size() > 1:
+				var pts: Array[Vector3] = [_party.position]
+				for id in way.slice(1, way.size() - 1):
+					pts.append(vpos(nodes[id].x, nodes[id].y))
+				pts.append(to)
+				_walk(pts)
+				walked = true
+		if not walked and not (_walk_tw and _walk_tw.is_valid() and _walk_tw.is_running()):
+			_party.position = to
+			_party.rotation.y = 0.5
+		_party.visible = true
+		if _rigs.is_empty():   # no party handed over (tests): the old hooded marker
+			_marker(to)
+	_pos_id = pos
 	var enc = w.get("enc")
 	if enc != null and nodes.has(str(enc)):
 		var e := vpos(nodes[enc].x, nodes[enc].y) + Vector3(0, 0, 0.8)
-		_label(_root, "!", e + Vector3(0, 0.6, 0), Color("ff6a4a"), 48)
-	var sel: Dictionary = nodes.get(str(w.get("sel", "")), {})
+		_label(_live, "!", e + Vector3(0, 0.6, 0), Color("ff6a4a"), 48)
+	var sid := str(w.get("sel", ""))
+	var sel: Dictionary = nodes.get(sid, {})
 	if sel.size():
 		_ring.position = vpos(sel.x, sel.y) + Vector3(0, 0.06, 0)
 		_ring.visible = true
+		if sid != pos and nodes.has(pos):
+			_road_dots(route(w, pos, sid), nodes)
+
+
+func _marker(at: Vector3) -> void:
+	var you := Node3D.new()
+	you.position = at
+	_live.add_child(you)
+	_cyl(you, 0.08, 0.2, 0.6, Vector3(0, 0.3, 0), Color("1d2420"))
+	var head := SphereMesh.new()
+	head.radius = 0.11
+	head.height = 0.22
+	_mesh(you, head, Vector3(0, 0.68, 0), _mat("hood", Color("161b18")))
+
+
+## The necromancer and the first of the army, small, walking in a wedge behind; rebuilt only when they change.
+func _build_party(party: Dictionary) -> void:
+	var hero = party.get("hero")
+	var army: Array = party.get("army", []) if party.get("army") is Array else []
+	var key := [(hero as Dictionary).get("kind") if hero is Dictionary else null, (hero as Dictionary).get("gear") if hero is Dictionary else null, army.slice(0, 4).map(func(u): return [u.get("key"), u.get("kind"), u.get("mat"), u.get("role"), u.get("elite"), u.get("boss")])].hash()
+	if key == _party_key:
+		return
+	_party_key = key
+	for c in _party.get_children():
+		c.queue_free()
+	_rigs.clear()
+	if not hero is Dictionary or (hero as Dictionary).is_empty():
+		return
+	var slots := [[hero, Vector3.ZERO, 0.62]]
+	var behind := [Vector3(-0.36, 0, -0.42), Vector3(0.36, 0, -0.42), Vector3(-0.24, 0, -0.85), Vector3(0.24, 0, -0.85)]
+	for i in mini(4, army.size()):
+		slots.append([army[i], behind[i], 0.44])
+	for sl in slots:
+		var u: Dictionary = sl[0]
+		var m: Array = u.get("mat", [])
+		var col := Color(str(m[1])) if m.size() > 1 else FigureS.kind_color(str(u.get("kind", "")), false)
+		var rig = Model.new()
+		rig.build(u, col.lerp(FigureS.BONE, 0.35), false)
+		var at := Node3D.new()
+		at.position = sl[1]
+		at.scale = Vector3.ONE * float(sl[2])
+		at.add_child(rig)
+		_party.add_child(at)
+		_rigs.append(rig)
+	var lamp := OmniLight3D.new()   # the staff's green light over the band
+	lamp.light_color = Color("7dff9a")
+	lamp.light_energy = 1.0
+	lamp.omni_range = 2.5
+	lamp.position = Vector3(0, 1.0, 0)
+	_party.add_child(lamp)
+
+
+## The places from a to b along the known roads (fewest roads), or [] when no road leads there.
+func route(w: Dictionary, a: String, b: String) -> Array:
+	var adj := {}
+	for r in w.get("roads", []):
+		var x := str(r[0])
+		var y := str(r[1])
+		if not adj.has(x):
+			adj[x] = []
+		if not adj.has(y):
+			adj[y] = []
+		adj[x].append(y)
+		adj[y].append(x)
+	var prev := {a: ""}
+	var q := [a]
+	while q.size():
+		var c: String = q.pop_front()
+		if c == b:
+			break
+		for nb in adj.get(c, []):
+			if not prev.has(nb):
+				prev[nb] = c
+				q.append(nb)
+	if not prev.has(b):
+		return []
+	var out := [b]
+	while out[0] != a:
+		out.push_front(prev[out[0]])
+	return out
+
+
+func _road_dots(way: Array, nodes: Dictionary) -> void:
+	var m := _mat("dot", Color("e8c870"), 3.0, true)
+	var dot := SphereMesh.new()
+	dot.radius = 0.045
+	dot.height = 0.09
+	dot.radial_segments = 8
+	dot.rings = 4
+	for i in way.size() - 1:
+		var a := vpos(nodes[way[i]].x, nodes[way[i]].y)
+		var b := vpos(nodes[way[i + 1]].x, nodes[way[i + 1]].y)
+		var n := maxi(1, int(a.distance_to(b) / 0.3))
+		for k in n:
+			var t := (k + 0.5) / float(n)
+			if (i == 0 and t * a.distance_to(b) < 0.5) or (i == way.size() - 2 and (1.0 - t) * a.distance_to(b) < 0.6):
+				continue   # leave the places themselves clear
+			_dots.append(_mesh(_live, dot, a.lerp(b, t) + Vector3(0, 0.09, 0), m))
+
+
+## Walks the band along the points: each leg faces where it goes; a long road is walked faster, never over 2.4 s.
+func _walk(pts: Array[Vector3]) -> void:
+	if _walk_tw and _walk_tw.is_valid():
+		_walk_tw.kill()
+	var total := 0.0
+	for i in pts.size() - 1:
+		total += pts[i].distance_to(pts[i + 1])
+	if total < 0.01:
+		return
+	var speed := maxf(2.6, total / 2.4)
+	for r in _rigs:
+		r.stride(true)
+	_walk_tw = create_tween()
+	for i in pts.size() - 1:
+		var d: Vector3 = pts[i + 1] - pts[i]
+		var face := atan2(d.x, d.z)
+		_walk_tw.tween_callback(func(): _party.rotation.y = face)
+		_walk_tw.tween_property(_party, "position", pts[i + 1], d.length() / speed)
+	_walk_tw.tween_callback(func():
+		for r in _rigs:
+			if is_instance_valid(r):
+				r.stride(false)
+		_party.rotation.y = 0.5)
+
+
+func walking() -> bool:
+	return _walk_tw != null and _walk_tw.is_valid() and _walk_tw.is_running()
 
 
 func _landmark(p: Node3D, n: Dictionary) -> void:
