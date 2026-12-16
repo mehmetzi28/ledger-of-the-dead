@@ -179,9 +179,9 @@ static func _shield(ci: CanvasItem, c: Vector2, r: float, col: Color) -> void:
 ## The top bar's left side: the day under a moon, the watches as three candles (burnt out once spent), the gold on a coin.
 static func top_chips() -> Control:
 	var c := Control.new()
-	c.custom_minimum_size = Vector2(420, 34)
+	c.custom_minimum_size = Vector2(600, 34)
 	c.mouse_filter = Control.MOUSE_FILTER_PASS
-	var v := {"day": 0, "w": 0, "gold": 0.0, "lang": "en", "dtxt": "", "disp": 0.0, "hold": false, "gx": 0.0}   # R78: disp, the gold shown (it counts up after a win)
+	var v := {"day": 0, "w": 0, "gold": 0.0, "lang": "en", "dtxt": "", "disp": 0.0, "hold": false, "gx": 0.0, "wx": {}}   # R78: disp, the gold shown (it counts up after a win)
 	c.set_meta("v", v)
 	c.draw.connect(func(): _draw_chips(c, v))
 	c.set_meta("set", func(s: Dictionary, T: Callable):
@@ -192,7 +192,13 @@ static func top_chips() -> Control:
 			v.disp = v.gold
 		v.lang = str(s.get("lang", "en"))
 		v.dtxt = T.call("Day %d" % v.day)
-		c.tooltip_text = " · ".join([v.dtxt, T.call("%d of %d watches left" % [v.w, 3]), T.call("%d gold" % int(v.gold))])
+		v.wx = s.get("wx", {}) if s.get("wx") is Dictionary and bool(s.get("wx", {}).get("seen", false)) else {}
+		var tip := " · ".join([v.dtxt, T.call("%d of %d watches left" % [v.w, 3]), T.call("%d gold" % int(v.gold))])
+		if not v.wx.is_empty():   # R88: the day's weather and the season, with their rules
+			tip += "\n%s: %s" % [v.wx.get("name", ""), v.wx.get("d", "")]
+			if str(v.wx.get("sname", "")) != "":
+				tip += "\n%s: %s" % [v.wx.get("sname", ""), v.wx.get("sd", "")]
+		c.tooltip_text = tip
 		c.queue_redraw())
 	c.set_meta("count", func(from: float, dur: float):   # R78: the gold counts up from what it was to what it is
 		v.hold = false
@@ -236,3 +242,61 @@ static func _draw_chips(c: Control, v: Dictionary) -> void:
 	c.draw_arc(gc, 3.5, 0, TAU, 16, Color("9c7424"), 1.5, true)
 	x += 24
 	c.draw_string(bf, Vector2(x, y + 6), num(roundf(v.disp), v.lang), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("e8c46a"))
+	x += bf.get_string_size(num(roundf(v.disp), v.lang), HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 22
+	if v.wx.is_empty():
+		return
+	# R88: the day's weather, drawn, and its name with the season's
+	wx_sign(c, Vector2(x + 12, y), str(v.wx.get("k", "clear")), 11.0)
+	x += 30
+	var wt := str(v.wx.get("name", ""))
+	if str(v.wx.get("sname", "")) != "":
+		wt += "  ·  " + str(v.wx.get("sname", ""))
+	c.draw_string(bf, Vector2(x, y + 6), wt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("b8ad98"))
+
+
+## R88: a small drawn sign for a kind of weather, centred on m, about r across.
+static func wx_sign(ci: CanvasItem, m: Vector2, k: String, r: float) -> void:
+	var cloud := func(col: Color):
+		ci.draw_circle(m + Vector2(-r * 0.45, -r * 0.15), r * 0.42, col)
+		ci.draw_circle(m + Vector2(r * 0.1, -r * 0.38), r * 0.5, col)
+		ci.draw_circle(m + Vector2(r * 0.55, -r * 0.1), r * 0.38, col)
+		ci.draw_rect(Rect2(m + Vector2(-r * 0.85, -r * 0.15), Vector2(r * 1.75, r * 0.38)), col)
+	match k:
+		"rain", "bloodrain":
+			var dc := Color("d04a3a") if k == "bloodrain" else Color("7fa6d8")
+			cloud.call(Color("8a8478"))
+			for i in 3:
+				var a := m + Vector2(-r * 0.5 + i * r * 0.5, r * 0.4)
+				ci.draw_line(a, a + Vector2(-r * 0.22, r * 0.55), dc, 2.0, true)
+		"storm":
+			cloud.call(Color("6e6a66"))
+			ci.draw_polyline(PackedVector2Array([m + Vector2(r * 0.1, r * 0.15), m + Vector2(-r * 0.25, r * 0.6), m + Vector2(r * 0.15, r * 0.6), m + Vector2(-r * 0.2, r * 1.1)]), Color("f2d050"), 2.2, true)
+		"snow":
+			var sc := Color("dfe8f2")
+			for i in 3:
+				var d := Vector2.from_angle(PI / 3.0 * i) * r * 0.9
+				ci.draw_line(m - d, m + d, sc, 1.8, true)
+				for e in [-1.0, 1.0]:
+					var tip: Vector2 = m + d * e * 0.6
+					ci.draw_line(tip, tip + (d * e).rotated(0.7).normalized() * r * 0.28, sc, 1.4, true)
+					ci.draw_line(tip, tip + (d * e).rotated(-0.7).normalized() * r * 0.28, sc, 1.4, true)
+		"fog":
+			for i in 3:
+				var yy := m.y - r * 0.55 + i * r * 0.55
+				var pts := PackedVector2Array()
+				for j in 9:
+					var xx := m.x - r + j * r / 4.0
+					pts.append(Vector2(xx, yy + sin(j * 1.3 + i) * r * 0.12))
+				ci.draw_polyline(pts, Color("a8a49c").darkened(i * 0.12), 2.0, true)
+		"heat":
+			ci.draw_circle(m + Vector2(0, -r * 0.25), r * 0.45, Color("f09040"))
+			for i in 2:
+				var pts := PackedVector2Array()
+				for j in 9:
+					pts.append(Vector2(m.x - r + j * r / 4.0, m.y + r * 0.45 + i * r * 0.4 + sin(j * 1.6) * r * 0.12))
+				ci.draw_polyline(pts, Color("e0703a"), 1.8, true)
+		_:   # clear: a pale sun among its rays
+			for i in 8:
+				var d := Vector2.from_angle(TAU * i / 8.0)
+				ci.draw_line(m + d * r * 0.6, m + d * r * 0.95, Color("e8c870"), 1.6, true)
+			ci.draw_circle(m, r * 0.45, Color("f0d890"))

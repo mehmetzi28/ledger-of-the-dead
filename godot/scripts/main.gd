@@ -19,6 +19,9 @@ extends Node
 ##   --log=PATH       write every command sent to the rules, one JSON line each (feed it to dev/split.gd or dev/profile.py)
 ##   --fxdemo[=SECS]  with --shot --at=enter: play each kind of blow, ward, heal and death on the fighters there and
 ##                    shoot SECS (default 0.3) after they start (R83)
+##   --options        with --shot: the Options panel open (R87)
+##   --wx=KIND[,SEASON]  show that weather (rain, storm, bloodrain, snow, fog, heat, clear) and season (thaw, sun,
+##                    harvest, dark) whatever the day's is (R88)
 ##   --late           draw big pages in steps as a player sees them (R86), even in a hunt, smoke or shot
 ##   --pages          every page laid out from its HTML (no native screens: the market and the others drawn as pages)
 
@@ -788,7 +791,15 @@ func _apply(res: Dictionary) -> void:
 		_sheet.visible = true
 	var prev_mode := str(state.get("mode", ""))
 	var prev_room := int(state.get("run", {}).get("room", -1)) if state.has("run") else -1
+	var prev_turn := int(state.get("run", {}).get("turn", -1)) if state.has("run") else -1
 	state = res.get("state", {})
+	if opts.has("wx") and state.get("wx") is Dictionary:   # R88: --wx=KIND[,SEASON] shows that weather (for shots)
+		var wk := str(opts.wx).split(",")
+		state.wx["k"] = wk[0]
+		state.wx["name"] = wk[0].capitalize()
+		state.wx["seen"] = true
+		if wk.size() > 1:
+			state.wx["season"] = wk[1]
 	var mode := str(state.get("mode", "town"))
 	var events: Array = res.get("events", [])
 	for ev in events:
@@ -827,6 +838,11 @@ func _apply(res: Dictionary) -> void:
 		_insp_refresh()
 		if mode == "town":
 			arena.set_theme(-1)
+		var wxs: Dictionary = state.get("wx", {}) if state.get("wx") is Dictionary else {}
+		if mode == "battle" and str(wxs.get("k", "")) == "storm" and state.has("run"):   # R88: the storm's blow
+			var turn := int(state.run.get("turn", 0))
+			if turn != prev_turn and turn > 0 and turn % maxi(1, int(wxs.get("every", 3))) == 0:
+				arena.lightning(true)
 		if prev_mode == "battle" and mode == "raise":
 			_show_banner(T("Victory"), GOLD)
 			_loot_fly()
