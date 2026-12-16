@@ -57,10 +57,7 @@ var _sheet: PanelContainer
 var _sheet_box: VBoxContainer
 var _toast: Label
 var _speed_btn: Button
-var _sound_btn: Button
-var _music_btn: Button
-var _vol: HSlider
-var _fig_btn: Button
+var _opts_btn: Button   # R87: sound, display and game choices live on the Options panel
 var _sfx_heard := 0   # sound cues the page gave, for the smoke test
 var _menu_btn: Button
 var _rail_panel: PanelContainer
@@ -153,22 +150,9 @@ func _build_ui() -> void:
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.alignment = BoxContainer.ALIGNMENT_END
 	th.add_child(right)
-	_sound_btn = _button("Sound", func(): _toggle_sound("sound"))
-	right.add_child(_sound_btn)
-	_music_btn = _button("Music", func(): _toggle_sound("music"))
-	right.add_child(_music_btn)
-	_vol = HSlider.new()
-	_vol.min_value = 0.0
-	_vol.max_value = 1.0
-	_vol.step = 0.1
-	_vol.custom_minimum_size = Vector2(90, 0)
-	_vol.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_vol.tooltip_text = "Music volume"
-	_vol.value_changed.connect(func(v): _toggle_sound("vol", v))
-	right.add_child(_vol)
-	_fig_btn = _button("Models", func(): _toggle_figures())
-	_fig_btn.tooltip_text = "Bodies built for this window, or the game's own paintings"
-	right.add_child(_fig_btn)
+	_opts_btn = _button("Options", func(): _show_options())
+	_opts_btn.tooltip_text = "Sound, display, language and keys (Esc)"
+	right.add_child(_opts_btn)
 	_speed_btn = _button("Speed ×1", func(): _cycle_speed())
 	right.add_child(_speed_btn)
 	_menu_btn = _button("Menu", func(): _show_menu())
@@ -377,7 +361,10 @@ func _say(msg: String, c := BONE) -> void:
 func _load_sound() -> void:
 	var st := _settings()
 	Sound.set_options(bool(st.get("sound", true)), bool(st.get("music", true)), float(st.get("music_vol", 0.7)))
-	_vol.set_value_no_signal(Sound.music_vol)
+	Sound.set_levels(float(st.get("master_vol", 1.0)), float(st.get("sfx_vol", 1.0)))
+	Figure.names_on = bool(st.get("names", false))
+	if not opts.has("smoke") and not opts.has("shot") and not opts.has("hunt"):
+		get_window().content_scale_factor = float(st.get("ui_scale", 1.0))
 	if bool(st.get("fullscreen", false)) and not opts.has("smoke") and not opts.has("shot") and not opts.has("hunt"):
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	arena.figure_style = str(opts.get("figures", st.get("figures", "models")))
@@ -411,11 +398,7 @@ func _toggle_sound(what: String, v = null) -> void:
 
 
 func _sound_labels() -> void:
-	_sound_btn.text = T("Sound")
-	_music_btn.text = T("Music")
-	_fig_btn.text = T("Models") if arena.figure_style == "models" else T("Paintings")
-	_sound_btn.modulate = Color.WHITE if Sound.sfx_on else Color(1, 1, 1, 0.4)
-	_music_btn.modulate = Color.WHITE if Sound.music_on else Color(1, 1, 1, 0.4)
+	_opts_btn.text = T("Options")
 
 
 func _settings() -> Dictionary:
@@ -438,6 +421,196 @@ func _cycle_speed() -> void:
 	speed = {1.0: 2.0, 2.0: 4.0, 4.0: 1.0}[speed]
 	_speed_btn.text = T("Speed") + " ×%d" % int(speed)
 	_sound_labels()
+
+
+# ======================================================================= R87: Options
+## Sound, display and game choices on one panel over the game, opened by the Options button or Esc; each choice is
+## kept in user://settings.json at once. Clicking outside the panel or Esc closes it.
+var _opts_layer: Control
+
+func _show_options() -> void:
+	if _opts_layer and is_instance_valid(_opts_layer):
+		_close_options()
+		return
+	_opts_layer = Control.new()
+	_opts_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_ui.add_child(_opts_layer)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.66)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			_close_options())
+	_opts_layer.add_child(dim)
+	var mid := CenterContainer.new()
+	mid.set_anchors_preset(Control.PRESET_FULL_RECT)
+	mid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_opts_layer.add_child(mid)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(1180, 0)
+	mid.add_child(panel)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 6)
+	panel.add_child(col)
+	var head := HBoxContainer.new()
+	var title := _heading(T("Options"), GOLD, 34)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(title)
+	var close := _button(T("Close"), func(): _close_options())
+	close.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(close)
+	col.add_child(head)
+	var halves := HBoxContainer.new()
+	halves.add_theme_constant_override("separation", 40)
+	col.add_child(halves)
+	var sides := []
+	for i in 2:
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 6)
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		halves.add_child(v)
+		sides.append(v)
+	var at := [sides[0]]   # the half the next section goes in
+
+	var gs := [null]   # the section's grid (a lambda cannot set a local of this function, so it is kept in an array)
+	var section := func(txt: String) -> void:
+		var gap := Control.new()
+		gap.custom_minimum_size.y = 6
+		at[0].add_child(gap)
+		at[0].add_child(_heading(txt, GOLD.darkened(0.1), 20))
+		var g := GridContainer.new()
+		g.columns = 2
+		g.add_theme_constant_override("h_separation", 22)
+		g.add_theme_constant_override("v_separation", 8)
+		at[0].add_child(g)
+		gs[0] = g
+	var row := func(txt: String, c: Control) -> Label:
+		var l := Label.new()
+		l.text = txt
+		l.custom_minimum_size.x = 190
+		l.add_theme_color_override("font_color", BONE)
+		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		gs[0].add_child(l)
+		if not c is Button:
+			c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		gs[0].add_child(c)
+		return l
+
+	section.call(T("Sound"))
+	row.call(T("Master volume"), _opt_slider(Sound.master_vol, func(v):
+		Sound.set_levels(v, Sound.sfx_vol)
+		_save_setting("master_vol", v)))
+	row.call(T("Music"), _opt_slider(Sound.music_vol if Sound.music_on else 0.0, func(v): _toggle_sound("vol", v)))
+	row.call(T("Effects"), _opt_slider(Sound.sfx_vol if Sound.sfx_on else 0.0, func(v):
+		Sound.set_levels(Sound.master_vol, v)
+		if (v > 0.0) != Sound.sfx_on:
+			_toggle_sound("sound")
+		_save_setting("sfx_vol", v)))
+
+	section.call(T("Display"))
+	var fs := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	row.call(T("Full screen") + "  (F11)", _opt_seg([[T("Off"), false], [T("On"), true]], fs, func(v):
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if v else DisplayServer.WINDOW_MODE_WINDOWED)
+		_save_setting("fullscreen", v)))
+	row.call(T("Interface size"), _opt_seg([["90%", 0.9], ["100%", 1.0], ["115%", 1.15], ["130%", 1.3]], snappedf(get_window().content_scale_factor, 0.05), func(v):
+		get_window().content_scale_factor = v
+		_save_setting("ui_scale", v)))
+	row.call(T("Fighters"), _opt_seg([[T("Models"), "models"], [T("Paintings"), "paintings"]], arena.figure_style, func(v):
+		if v != arena.figure_style:
+			_toggle_figures()))
+	row.call(T("Names over fighters"), _opt_seg([[T("Off"), false], [T("On"), true]], Figure.names_on, func(v):
+		Figure.names_on = v
+		_save_setting("names", v)
+		for f in arena.figures.values():
+			if is_instance_valid(f):
+				f.show_details(f.side == "foe" or f.key == "p")))
+	row.call(T("Fight speed"), _opt_seg([["×1", 1.0], ["×2", 2.0], ["×4", 4.0]], speed, func(v):
+		speed = v
+		_speed_btn.text = T("Speed") + " ×%d" % int(speed)))
+
+	at[0] = sides[1]
+	section.call(T("Game"))
+	var in_game := not state.is_empty()
+	row.call(T("Language"), _opt_seg([["English", "en"], ["Türkçe", "tr"]], str(state.get("lang", _settings().get("lang", "en"))), func(v):
+		if in_game:
+			await _set_lang(v)
+			_close_options()
+			_show_options()
+		else:
+			_save_setting("lang", v)))
+	var code := _button(T("Copy the save code"), func():
+		var r := Bridge.call_cmd({"cmd": "export"})
+		if r.get("ok", false):
+			DisplayServer.clipboard_set(str(r.data.code))
+			_say(T("Save code copied. Paste it into the web game under Settings."), OK))
+	code.disabled = not in_game
+	code.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	row.call(T("Save"), code)
+
+	section.call(T("Keys"))
+	for kv in [["1 – 9", T("The fight's actions, in order")], ["Tab", T("Next target")], [T("Mouse wheel"), T("Bring the field closer")],
+			["F11", T("Full screen")], ["Esc", T("Options")]]:
+		var d := Label.new()
+		d.text = kv[1]
+		d.add_theme_color_override("font_color", DIM)
+		var k: Label = row.call(kv[0], d)
+		k.add_theme_color_override("font_color", GOLD)
+	var foot := Control.new()
+	foot.custom_minimum_size.y = 4
+	col.add_child(foot)
+	panel.modulate.a = 0.0
+	panel.scale = Vector2(0.97, 0.97)
+	panel.resized.connect(func(): panel.pivot_offset = panel.size / 2.0)
+	var tw := create_tween().set_parallel()
+	tw.tween_property(panel, "modulate:a", 1.0, 0.12)
+	tw.tween_property(panel, "scale", Vector2.ONE, 0.12)
+
+
+func _close_options() -> void:
+	if _opts_layer and is_instance_valid(_opts_layer):
+		_opts_layer.queue_free()
+	_opts_layer = null
+
+
+## A slider from 0 to 100% with its number beside it.
+func _opt_slider(v: float, cb: Callable) -> Control:
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 12)
+	var sl := HSlider.new()
+	sl.min_value = 0.0
+	sl.max_value = 1.0
+	sl.step = 0.05
+	sl.value = v
+	sl.custom_minimum_size = Vector2(230, 24)
+	sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var n := Label.new()
+	n.custom_minimum_size.x = 56
+	n.text = "%d%%" % roundi(v * 100.0)
+	n.add_theme_color_override("font_color", GOLD)
+	sl.value_changed.connect(func(x):
+		n.text = "%d%%" % roundi(x * 100.0)
+		cb.call(x))
+	hb.add_child(sl)
+	hb.add_child(n)
+	return hb
+
+
+## A row of buttons of which one is chosen: [[words, value]...].
+func _opt_seg(choices: Array, cur, cb: Callable) -> Control:
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 6)
+	var group := ButtonGroup.new()
+	for c in choices:
+		var b := Button.new()
+		b.text = str(c[0])
+		b.toggle_mode = true
+		b.button_group = group
+		b.custom_minimum_size.x = 80
+		b.button_pressed = typeof(c[1]) == typeof(cur) and c[1] == cur
+		var val = c[1]
+		b.pressed.connect(func(): cb.call(val))
+		hb.add_child(b)
+	return hb
 
 
 # ======================================================================= the menu
@@ -558,7 +731,9 @@ func _title_screen() -> void:
 	fd.file_selected.connect(func(p): _load_file(p))
 	more.add_child(fd)
 	more.add_child(_button("Open a save file…", func(): fd.popup_centered_ratio(0.6)))
-	var help := _para("In a fight: click a foe or press Tab to target, 1 to 9 for the first nine actions, the mouse wheel to come closer. F11: full screen.", DIM.darkened(0.2))
+	big.call("Options", func(): _show_options())   # R87
+	big.call("Quit", func(): get_tree().quit())
+	var help := _para("In a fight: click a foe or press Tab to target, 1 to 9 for the first nine actions, the mouse wheel to come closer. F11: full screen. Esc: options.", DIM.darkened(0.2))
 	help.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	help.offset_left = 90
 	help.offset_right = -90
@@ -736,7 +911,13 @@ func _unhandled_input(e: InputEvent) -> void:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if fs else DisplayServer.WINDOW_MODE_FULLSCREEN)
 		_save_setting("fullscreen", not fs)
 		return
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_ESCAPE:
+		_show_options()   # R87: Esc opens the Options panel and closes it again
+		get_viewport().set_input_as_handled()
+		return
 	if busy or not (e is InputEventKey) or not e.pressed or e.echo:
+		return
+	if _opts_layer and is_instance_valid(_opts_layer):
 		return
 	if state.get("mode") != "battle":
 		return
@@ -879,14 +1060,6 @@ func _fit_actions() -> void:
 
 func _draw_town() -> void:
 	_clear_sheet(true)
-	var bar := HFlowContainer.new()
-	bar.add_child(_button(T("Copy the save code"), func():
-		var r := Bridge.call_cmd({"cmd": "export"})
-		if r.get("ok", false):
-			DisplayServer.clipboard_set(str(r.data.code))
-			_say(T("Save code copied. Paste it into the web game under Settings."), OK)))
-	bar.add_child(_button("Türkçe" if state.get("lang", "en") != "tr" else "English", func(): _set_lang("en" if state.get("lang", "en") == "tr" else "tr")))
-	_sheet_box.add_child(bar)
 	_render_blocks(_sheet_box, state.get("page", []))
 	_clear(_rail_box, true)
 	_render_blocks(_rail_box, state.get("rail", []))
@@ -1118,6 +1291,22 @@ func _auto() -> void:
 	if opts.has("tab"):
 		await _press("tab", str(opts.tab))
 	print("loaded day %d, %d minions" % [state.day, state.army.size()])
+	if opts.has("smoke"):   # R87: the Options panel opens with every choice on it, and Esc closes it
+		_show_options()
+		await get_tree().process_frame
+		var segs := _opts_layer.find_children("*", "Button", true, false).size() if _opts_layer else 0
+		var slides := _opts_layer.find_children("*", "HSlider", true, false).size() if _opts_layer else 0
+		if segs < 17 or slides != 3:
+			fail.call("the Options panel shows %d buttons and %d sliders" % [segs, slides])
+			return
+		var esc := InputEventKey.new()
+		esc.keycode = KEY_ESCAPE
+		esc.pressed = true
+		_unhandled_input(esc)
+		if _opts_layer != null:
+			fail.call("Esc did not close the Options panel")
+			return
+		print("options: %d buttons, %d sliders" % [segs, slides])
 	Sound.set_options(true, true, 0.7)   # a test hears everything, whatever was chosen last
 	Sound.set_music(state.get("music", {}))
 	for kind in Sound.SFX:
@@ -1323,7 +1512,7 @@ func _auto() -> void:
 
 
 ## --hunt=N: random presses on what the client drew, the way a player would click (R64).
-const HUNT_SKIP := ["Copy the save code", "Menu", "Open a save file…", "Load the code"]
+const HUNT_SKIP := ["Copy the save code", "Menu", "Options", "Open a save file…", "Load the code"]
 
 func _hunt_pool() -> Array:
 	var out := []
@@ -1459,6 +1648,9 @@ func _hunt(n: int, seed_: int) -> void:
 
 
 func _shot() -> void:
+	if opts.has("options"):   # R87: --options: the Options panel open over the page
+		_show_options()
+		await get_tree().create_timer(0.3).timeout
 	if opts.has("scroll"):
 		# --scroll=PX: the page scrolled down that far
 		await get_tree().process_frame

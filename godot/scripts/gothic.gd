@@ -156,6 +156,19 @@ static func theme() -> Theme:
 	t.set_color("font_color", "LineEdit", BONE)
 	t.set_color("font_placeholder_color", "LineEdit", DIM)
 
+	# R87: sliders: an iron groove filled with old blood up to a gold diamond
+	var groove := _flat(Color("0d0a08"), Color("3b3128"), 1)
+	groove.content_margin_top = 4
+	groove.content_margin_bottom = 4
+	t.set_stylebox("slider", "HSlider", groove)
+	var filled := _flat(CRIMSON, BLOOD, 1)
+	filled.content_margin_top = 4
+	filled.content_margin_bottom = 4
+	t.set_stylebox("grabber_area", "HSlider", filled)
+	t.set_stylebox("grabber_area_highlight", "HSlider", filled)
+	t.set_icon("grabber", "HSlider", _diamond(GOLD))
+	t.set_icon("grabber_highlight", "HSlider", _diamond(Color("f3d98a")))
+
 	# bars: a crimson fill in an iron trough
 	var trough := _flat(Color("0d0a08"), Color("3b3128"), 1)
 	trough.set_content_margin_all(2)
@@ -174,6 +187,18 @@ static func theme() -> Theme:
 	t.set_color("font_color", "TooltipLabel", BONE)
 	_theme = t
 	return t
+
+
+static func _diamond(c: Color) -> ImageTexture:
+	var img := Image.create(20, 20, false, Image.FORMAT_RGBA8)
+	for y in 20:
+		for x in 20:
+			var d := absf(x - 9.5) + absf(y - 9.5)
+			if d <= 9.0:
+				var edge := clampf(9.0 - d, 0.0, 1.0)
+				var cc := c.darkened(0.45) if d > 6.5 else c
+				img.set_pixel(x, y, Color(cc.r, cc.g, cc.b, edge))
+	return ImageTexture.create_from_image(img)
 
 
 ## A heading: Cinzel in old gold with a thin crimson rule under it.
