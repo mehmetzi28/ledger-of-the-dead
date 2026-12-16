@@ -1475,38 +1475,64 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 			"strike", "spear", "siphon", "ult", "burst":
 				var hero: Figure = figures.get("p")
 				if hero and tgt:
-					if kind == "strike":
-						hero.lunge_to(tgt.home, beat)
-					else:
-						hero.cast()
-						_bolt(hero.head_point(), tgt.head_point(), Color("7dff9a") if kind != "ult" else Color("e8d27a"), beat)
+					match kind:
+						"strike":
+							hero.lunge_to(tgt.home, beat)
+						"spear":
+							hero.cast()
+							_missile(hero.head_point(), tgt.head_point() - Vector3(0, 0.25, 0), Color("d9cfb8"), beat * 0.5, "spear")
+						"siphon":
+							hero.cast()
+							_drain(tgt.head_point() - Vector3(0, 0.2, 0), hero.head_point(), beat)
+						_:
+							hero.cast()
+							_bolt(hero.head_point(), tgt.head_point(), Color("7dff9a") if kind != "ult" else Color("e8d27a"), beat)
 					await get_tree().create_timer(beat * 0.5).timeout
 					tgt.flash()
 					_impact(k, tgt, kind == "ult")
+					match kind:
+						"strike":
+							_slash(tgt, Color("a8ffb8"))
+						"ult":
+							_ring_pulse(tgt.global_position, Color("e8d27a"), 1.6, 0.5)
+							_sparks(tgt.head_point(), Color("ffe08a"), 24, 2.2)
+						"burst":
+							_ring_pulse(tgt.global_position, Color("7dff9a"), 1.1, 0.4)
+						"spear":
+							_sparks(tgt.head_point() - Vector3(0, 0.25, 0), Color("e8e0c8"), 10, 1.2)
 					await get_tree().create_timer(beat * 0.5).timeout
 			"mhit", "hurt", "kit":
 				var src: Figure = figures.get(by)
 				if src and tgt:
-					src.lunge_to(tgt.home, beat)
-					await get_tree().create_timer(beat * 0.45).timeout
+					await _blow(src, tgt, beat)
 				if tgt:
 					tgt.flash()
+					var e2 = _fx.get(k)
+					if e2 is Dictionary and float(e2.get("d", 0)) >= 0.25 * maxf(1.0, float(tgt.data.get("max", 1))):
+						_sparks(tgt.head_point() - Vector3(0, 0.2, 0), Color("ff7a4a"), 18, 1.8)   # a heavy blow
 					_impact(k, tgt, kind == "kit" and by != "" and by != "p" and figures.has(by) and figures[by].data.get("boss", false))
 				await get_tree().create_timer(beat * 0.55).timeout
 			"ward", "mend":
 				if tgt:
 					tgt.flash(Color("e8e0c8"))
+					if kind == "ward":
+						_shell(tgt, Color("b8d0ff"))
+					else:
+						_motes(tgt, Color("e8d27a"))
+						_ring_pulse(tgt.global_position, Color("9fe07a"), 0.5, 0.4)
 					_impact(k, tgt)
 					await get_tree().create_timer(beat * 0.6).timeout
 			"death":
 				if tgt and not tgt.down:
 					_impact(k, tgt)
 					tgt.fall()
+					_soul(tgt)
 					shake(0.12 if tgt.data.get("boss", false) else 0.06)
 					await get_tree().create_timer(beat * 0.6).timeout
 			"boss", "phase", "charge":
 				if tgt:
 					tgt.flash(Color("ff3a1a"))
+					_ring_pulse(tgt.global_position, Color("ff3a1a"), 2.2 if kind != "charge" else 1.0, 0.55)
 					shake(0.08)
 					await get_tree().create_timer(beat).timeout
 			_:
@@ -1571,3 +1597,310 @@ func _bolt(a: Vector3, b: Vector3, c: Color, t: float) -> void:
 	tw.tween_property(mi, "global_position", b, t * 0.5)
 	tw.tween_property(mi, "scale", Vector3.ONE * 2.5, t * 0.2)
 	tw.tween_callback(mi.queue_free)
+
+
+# ---------- R83: blows that show what they are
+func _fxmat(c: Color, energy := 3.0, alpha := 1.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(c, alpha)
+	m.emission_enabled = true
+	m.emission = c
+	m.emission_energy_multiplier = energy
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.no_depth_test = true
+	m.render_priority = 2
+	return m
+
+
+func _fade_free(n: Node3D, m: StandardMaterial3D, t: float, grow := 1.0) -> void:
+	var tw := n.create_tween().set_parallel(true)
+	tw.tween_property(m, "albedo_color:a", 0.0, t).set_ease(Tween.EASE_IN)
+	if grow != 1.0:
+		tw.tween_property(n, "scale", n.scale * grow, t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.chain().tween_callback(n.queue_free)
+
+
+## A bright arc swept across the target: a blade's cut, wider and darker for a scythe.
+func _slash(f: Figure, c: Color, wide := false, t := 0.25) -> void:
+	var im := ImmediateMesh.new()
+	var r := 0.75 if wide else 0.5
+	var a0 := -1.1 if wide else -0.8
+	var a1 := 1.1 if wide else 0.8
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	var steps := 14
+	for i in steps:
+		var u0 := float(i) / steps
+		var u1 := float(i + 1) / steps
+		var w0 := sin(u0 * PI) * (0.12 if wide else 0.08)
+		var w1 := sin(u1 * PI) * (0.12 if wide else 0.08)
+		var p0 := Vector3(cos(lerpf(a0, a1, u0)), sin(lerpf(a0, a1, u0)), 0)
+		var p1 := Vector3(cos(lerpf(a0, a1, u1)), sin(lerpf(a0, a1, u1)), 0)
+		for v in [p0 * (r - w0), p0 * (r + w0), p1 * (r + w1), p0 * (r - w0), p1 * (r + w1), p1 * (r - w1)]:
+			im.surface_add_vertex(v)
+	im.surface_end()
+	var mi := MeshInstance3D.new()
+	mi.mesh = im
+	var m := _fxmat(c, 3.0, 0.95)
+	mi.material_override = m
+	add_child(mi)
+	mi.global_position = f.global_position + Vector3(0, f._height * 0.55, 0)
+	mi.global_basis = cam.global_transform.basis.rotated(cam.global_transform.basis.z, randf_range(-0.6, 0.6) + (PI if f.side == "ally" else 0.0))
+	mi.scale = Vector3.ONE * 0.7
+	var tw := mi.create_tween().set_parallel(true)
+	tw.tween_property(mi, "scale", Vector3.ONE * 1.15, t * 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(m, "albedo_color:a", 0.0, t).set_delay(t * 0.3)
+	tw.chain().tween_callback(mi.queue_free)
+
+
+## A flat ring that spreads over the ground and fades: a shield's thud, a burst, a boss's roar.
+func _ring_pulse(at: Vector3, c: Color, r := 1.0, t := 0.4) -> void:
+	var tor := TorusMesh.new()
+	tor.inner_radius = 0.42
+	tor.outer_radius = 0.5
+	tor.rings = 32
+	var mi := MeshInstance3D.new()
+	mi.mesh = tor
+	var m := _fxmat(c, 2.5, 0.9)
+	m.no_depth_test = false
+	mi.material_override = m
+	add_child(mi)
+	mi.global_position = at + Vector3(0, 0.08, 0)
+	mi.scale = Vector3(0.3, 0.3, 0.3)
+	var tw := mi.create_tween().set_parallel(true)
+	tw.tween_property(mi, "scale", Vector3(r * 2.0, 1.0, r * 2.0), t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(m, "albedo_color:a", 0.0, t)
+	tw.chain().tween_callback(mi.queue_free)
+
+
+## Sparks thrown out of a hit, once.
+func _sparks(at: Vector3, c: Color, n := 14, up := 1.6) -> void:
+	var p := CPUParticles3D.new()
+	p.one_shot = true
+	p.explosiveness = 0.95
+	p.amount = n
+	p.lifetime = 0.5
+	p.direction = Vector3(0, 1, 0)
+	p.spread = 80.0
+	p.gravity = Vector3(0, -6, 0)
+	p.initial_velocity_min = up * 0.6
+	p.initial_velocity_max = up * 1.4
+	p.scale_amount_min = 0.6
+	p.scale_amount_max = 1.2
+	var q := QuadMesh.new()
+	q.size = Vector2(0.05, 0.05)
+	var m := _fxmat(c, 4.0)
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.vertex_color_use_as_albedo = true
+	q.material = m
+	p.mesh = q
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 1))
+	fade.set_color(fade.get_point_count() - 1, Color(1, 1, 1, 0))
+	p.color_ramp = fade
+	add_child(p)
+	p.global_position = at
+	p.emitting = true
+	get_tree().create_timer(1.0).timeout.connect(p.queue_free)
+
+
+## Motes that rise around a fighter: healing gold, a ward's pale light.
+func _motes(f: Figure, c: Color, n := 16) -> void:
+	var p := CPUParticles3D.new()
+	p.one_shot = true
+	p.explosiveness = 0.4
+	p.amount = n
+	p.lifetime = 0.9
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	p.emission_ring_axis = Vector3.UP
+	p.emission_ring_radius = 0.4
+	p.emission_ring_inner_radius = 0.25
+	p.emission_ring_height = 0.05
+	p.direction = Vector3(0, 1, 0)
+	p.spread = 6.0
+	p.gravity = Vector3.ZERO
+	p.initial_velocity_min = 0.9
+	p.initial_velocity_max = 1.5
+	var q := QuadMesh.new()
+	q.size = Vector2(0.06, 0.06)
+	var m := _fxmat(c, 3.5)
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.vertex_color_use_as_albedo = true
+	q.material = m
+	p.mesh = q
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 1))
+	fade.set_color(fade.get_point_count() - 1, Color(1, 1, 1, 0))
+	p.color_ramp = fade
+	add_child(p)
+	p.global_position = f.global_position + Vector3(0, 0.1, 0)
+	p.emitting = true
+	get_tree().create_timer(1.4).timeout.connect(p.queue_free)
+
+
+## A ward: a pale shell closes round the fighter and fades.
+func _shell(f: Figure, c: Color) -> void:
+	var s := SphereMesh.new()
+	s.radius = 0.6
+	s.height = 1.2
+	s.radial_segments = 16
+	s.rings = 8
+	var mi := MeshInstance3D.new()
+	mi.mesh = s
+	var m := _fxmat(c, 1.5, 0.35)
+	m.no_depth_test = false
+	mi.material_override = m
+	add_child(mi)
+	mi.global_position = f.global_position + Vector3(0, f._height * 0.5, 0)
+	mi.scale = Vector3(1.4, f._height / 1.2 + 0.3, 1.4)
+	var to := mi.scale
+	mi.scale = to * 0.6
+	var tw := mi.create_tween()
+	tw.tween_property(mi, "scale", to, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(m, "albedo_color:a", 0.0, 0.45)
+	tw.tween_callback(mi.queue_free)
+
+
+## Something thrown or cast that flies from a to b: a hex's orb curving through the air, the hero's spear straight.
+func _missile(a: Vector3, b: Vector3, c: Color, t: float, kind := "orb") -> void:
+	var mi := MeshInstance3D.new()
+	if kind == "spear":
+		var bx := BoxMesh.new()
+		bx.size = Vector3(0.05, 0.05, 0.9)
+		mi.mesh = bx
+	else:
+		var s := SphereMesh.new()
+		s.radius = 0.11
+		s.height = 0.22
+		mi.mesh = s
+	mi.material_override = _fxmat(c, 4.0)
+	add_child(mi)
+	mi.global_position = a
+	if kind == "spear":
+		mi.look_at_from_position(a, b, Vector3.UP)
+	var trail := CPUParticles3D.new()
+	trail.amount = 24
+	trail.lifetime = 0.35
+	trail.local_coords = false
+	trail.gravity = Vector3.ZERO
+	trail.initial_velocity_min = 0.0
+	trail.initial_velocity_max = 0.1
+	var q := QuadMesh.new()
+	q.size = Vector2(0.07, 0.07)
+	var qm := _fxmat(c, 3.0)
+	qm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	qm.vertex_color_use_as_albedo = true
+	q.material = qm
+	trail.mesh = q
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 0.9))
+	fade.set_color(fade.get_point_count() - 1, Color(1, 1, 1, 0))
+	trail.color_ramp = fade
+	mi.add_child(trail)
+	var lift := 0.0 if kind == "spear" else 0.9
+	var side := (b - a).cross(Vector3.UP).normalized() * (0.0 if kind == "spear" else randf_range(-0.6, 0.6))
+	var fly := func(u: float) -> void:
+		if is_instance_valid(mi):
+			mi.global_position = a.lerp(b, u) + Vector3(0, sin(u * PI) * lift, 0) + side * sin(u * PI)
+	var tw := mi.create_tween()
+	tw.tween_method(fly, 0.0, 1.0, t).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func(): trail.emitting = false; mi.visible = false)
+	tw.tween_interval(0.4)
+	tw.tween_callback(mi.queue_free)
+
+
+## A siphon: a stream of red motes drawn out of the target into the hero, turning green on the way.
+func _drain(from: Vector3, to: Vector3, t: float) -> void:
+	for i in 7:
+		var s := SphereMesh.new()
+		s.radius = 0.05
+		s.height = 0.1
+		var mi := MeshInstance3D.new()
+		mi.mesh = s
+		var m := _fxmat(Color("ff4a3a"), 3.5)
+		mi.material_override = m
+		add_child(mi)
+		mi.global_position = from
+		mi.visible = false
+		var side := (to - from).cross(Vector3.UP).normalized() * randf_range(-0.4, 0.4)
+		var go := func(u: float) -> void:
+			if is_instance_valid(mi):
+				mi.visible = true
+				mi.global_position = from.lerp(to, u) + Vector3(0, sin(u * PI) * 0.5, 0) + side * sin(u * PI)
+				m.albedo_color = Color("ff4a3a").lerp(Color("7dff9a"), u)
+				m.emission = m.albedo_color
+		var tw := mi.create_tween()
+		tw.tween_interval(i * t * 0.07)
+		tw.tween_method(go, 0.0, 1.0, t * 0.6).set_trans(Tween.TRANS_SINE)
+		tw.tween_callback(mi.queue_free)
+
+
+## A soul leaves the fallen: a pale wisp that rises and fades.
+func _soul(f: Figure) -> void:
+	var s := SphereMesh.new()
+	s.radius = 0.09
+	s.height = 0.2
+	var mi := MeshInstance3D.new()
+	mi.mesh = s
+	var c := Color("9fe8c8") if f.side == "foe" else Color("c8c0ff")
+	var m := _fxmat(c, 3.0, 0.9)
+	mi.material_override = m
+	add_child(mi)
+	mi.global_position = f.global_position + Vector3(0, 0.5, 0)
+	mi.scale = Vector3(1.0, 1.6, 1.0)
+	var tw := mi.create_tween().set_parallel(true)
+	tw.tween_property(mi, "global_position:y", mi.global_position.y + 1.8, 1.4).set_ease(Tween.EASE_OUT)
+	tw.tween_property(mi, "global_position:x", mi.global_position.x + randf_range(-0.3, 0.3), 1.4)
+	tw.tween_property(m, "albedo_color:a", 0.0, 1.4).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(mi.queue_free)
+	_sparks(f.global_position + Vector3(0, 0.2, 0), Color("8a8070"), 10, 0.9)   # dust as it drops
+
+
+## How one fighter strikes another, by its role: a blade's cut, a scythe's sweep, a shield's thud, a hex cast from
+## where it stands, a lamp's flare. Waits until the blow lands.
+func _blow(src: Figure, tgt: Figure, beat: float) -> void:
+	var role := str(src.data.get("role", ""))
+	var foe := src.side == "foe"
+	match role:
+		"hexer":
+			src.cast()
+			_missile(src.head_point(), tgt.head_point() - Vector3(0, 0.2, 0), Color("c8ff6a") if not foe else Color("c070ff"), beat * 0.5)
+			await get_tree().create_timer(beat * 0.5).timeout
+			_ring_pulse(tgt.global_position, Color("c8ff6a") if not foe else Color("c070ff"), 0.6, 0.35)
+		"mender":
+			src.cast()
+			_missile(src.head_point(), tgt.head_point() - Vector3(0, 0.2, 0), Color("e8d27a"), beat * 0.45)
+			await get_tree().create_timer(beat * 0.45).timeout
+		_:
+			src.lunge_to(tgt.home, beat)
+			await get_tree().create_timer(beat * 0.45).timeout
+			match role:
+				"reaper":
+					_slash(tgt, Color("d04a3a"), true)
+				"vanguard":
+					_ring_pulse(tgt.global_position, Color("c8b890"), 0.55, 0.3)
+					_sparks(tgt.head_point() - Vector3(0, 0.3, 0), Color("ffe0a0"), 8, 1.0)
+				_:
+					_slash(tgt, Color("ffe8c0") if not foe else Color("ff8a6a"))
+
+
+## A look at every blow at once on whoever stands on the field (the --fxdemo shot).
+func fx_demo() -> void:
+	var foes := figures.values().filter(func(f): return f.side == "foe")
+	var ours := figures.values().filter(func(f): return f.side != "foe" and f.key != "p")
+	if foes.is_empty() or ours.is_empty():
+		return
+	var beat := 0.6
+	var roles := ["striker", "reaper", "hexer", "vanguard", "mender"]
+	for i in mini(ours.size(), roles.size()):
+		ours[i].data["role"] = roles[i]
+		_blow(ours[i], foes[i % foes.size()], beat)
+	if figures.has("p"):
+		_missile(figures["p"].head_point(), foes[0].head_point(), Color("d9cfb8"), 0.5, "spear")
+		_drain(foes[foes.size() - 1].head_point(), figures["p"].head_point(), 0.8)
+		_shell(figures["p"], Color("b8d0ff"))
+	_motes(ours[ours.size() - 1], Color("e8d27a"))
+	_soul(foes[foes.size() - 1])
+	_ring_pulse(foes[0].global_position, Color("ff3a1a"), 2.2, 0.55)
+	_sparks(foes[0].head_point(), Color("ff7a4a"), 18, 1.8)
