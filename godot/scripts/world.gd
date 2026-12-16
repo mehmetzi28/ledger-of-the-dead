@@ -16,6 +16,7 @@ var _rng := RandomNumberGenerator.new()
 var _mats := {}
 var _t := 0.0
 var _bob: Array[Node3D] = []
+var _swing: Array[Node3D] = []   # R81: bells that rock in their towers
 
 
 func _ready() -> void:
@@ -38,6 +39,9 @@ func _process(dt: float) -> void:
 	for i in _bob.size():
 		if is_instance_valid(_bob[i]):
 			_bob[i].position.y = _bob[i].get_meta("y0", 0.0) + 0.08 * sin(_t * 2.0 + i)
+	for i in _swing.size():
+		if is_instance_valid(_swing[i]):
+			_swing[i].rotation.x = 0.25 * sin(_t * 1.6 + i)
 
 
 func _mat(key: String, c: Color, emit := 0.0, unshaded := false) -> StandardMaterial3D:
@@ -140,6 +144,7 @@ func show_world(w: Dictionary) -> void:
 	for c in _root.get_children():
 		c.queue_free()
 	_bob.clear()
+	_swing.clear()
 	_ring.visible = false
 	if scene == "valley":
 		_valley(w)
@@ -359,6 +364,39 @@ func _town(w: Dictionary) -> void:
 			_cyl(_root, 0.22, 0.26, 1.1, tpos(gx, gy) + Vector3(0, 0.55, 0), Color("4a4036"), 8)
 	_light(_root, Color("ffb060"), tpos(50, 4) + Vector3(0, 1.3, 0), 1.2, 4.0)
 	_light(_root, Color("ffb060"), tpos(50, 114) + Vector3(0, 1.3, 0), 1.2, 4.0)
+	# R81: between the buildings: lamp posts down the roads, old graves by the walls, dead trees
+	var taken: Array[Vector3] = []
+	for pl in w.get("places", []):
+		taken.append(tpos(pl.x, pl.y))
+	var free := func(at: Vector3, r: float) -> bool:
+		for q in taken:
+			if q.distance_to(at) < r:
+				return false
+		return true
+	var lamp_lit := 0
+	for road in [[Vector2(50, 12), Vector2(50, 106)], [Vector2(22, 47), Vector2(78, 47)]]:
+		var a := tpos(road[0].x, road[0].y)
+		var b := tpos(road[1].x, road[1].y)
+		var n := int(a.distance_to(b) / 2.2)
+		for j in n + 1:
+			var at := a.lerp(b, float(j) / n) + (Vector3(0.32, 0, 0.32) if j % 2 else Vector3(-0.32, 0, -0.32)).rotated(Vector3.UP, 0.0)
+			if not free.call(at, 0.75):
+				continue
+			_cyl(_root, 0.025, 0.035, 0.8, at + Vector3(0, 0.4, 0), Color("1e1e22"), 6)
+			_box(_root, Vector3(0.1, 0.12, 0.1), at + Vector3(0, 0.84, 0), Color("ffc070")).material_override = _mat("lamp", Color("ffc070"), 3.0, true)
+			if lamp_lit < 4 and j % 3 == 1:
+				_light(_root, Color("ffb060"), at + Vector3(0, 1.0, 0), 0.9, 3.0)
+				lamp_lit += 1
+	for j in 60:
+		var at := tpos(_rng.randf_range(9, 91), _rng.randf_range(8, 110))
+		if not free.call(at, 1.1) or absf(at.x) < 0.5 or absf(at.z - tpos(0, 47).z) < 0.5:
+			continue
+		if j % 6 == 0:
+			_tree(at)
+		else:
+			var g := _box(_root, Vector3(0.2, 0.26, 0.06), at + Vector3(0, 0.13, 0), Color("4e4a44"))
+			g.rotation.y = PI / 4.0 + _rng.randf_range(-0.2, 0.2)
+		taken.append(at)
 	var sel := str(w.get("sel", ""))
 	for pl in w.get("places", []):
 		var p := Node3D.new()
@@ -376,17 +414,7 @@ func _town(w: Dictionary) -> void:
 				_box(p, Vector3(1.0, 0.06, 0.8), Vector3(0, 0.03, 0), Color("3a3127"))
 				top = 0.3
 			else:
-				var h := 0.4 + 0.28 * lv
-				_box(p, Vector3(1.0, h, 0.8), Vector3(0, h / 2.0, 0), tint)
-				var roof := _cyl(p, 0.0, 0.72, 0.45, Vector3(0, h + 0.22, 0), tint.darkened(0.35), 4)
-				roof.rotation_degrees.y = 45
-				roof.scale = Vector3(1.0, 1.0, 0.8)
-				if k in ["bell", "temple"]:
-					_cyl(p, 0.0, 0.16, 0.9, Vector3(0.3, h + 0.5, 0), tint.darkened(0.2), 4)
-				var win := QuadMesh.new()
-				win.size = Vector2(0.16, 0.2)
-				_mesh(p, win, Vector3(0, h * 0.55, 0.41), _mat("win", Color("ffb060") if not pl.dmg else Color("2a1a10"), 1.6, true))
-				top = h + 0.7
+				top = _building(p, k, lv, tint, not pl.dmg)
 			if pl.dmg:
 				for j in 3:
 					var smoke := SphereMesh.new()
@@ -431,3 +459,247 @@ func _town(w: Dictionary) -> void:
 		if k == sel:
 			_ring.position = p.position + Vector3(0, 0.05, 0)
 			_ring.visible = true
+
+
+# ---------------------------------------------------------------- R81: each building its own shape
+func _prism(parent: Node3D, size: Vector3, pos: Vector3, c: Color, roty := 0.0) -> MeshInstance3D:
+	var pm := PrismMesh.new()
+	pm.size = size
+	return _mesh(parent, pm, pos, _mat("pr", c), Vector3(0, roty, 0))
+
+
+func _win(parent: Node3D, pos: Vector3, size: Vector2, lit: bool, c := Color("ffb060"), roty := 0.0) -> void:
+	var q := QuadMesh.new()
+	q.size = size
+	_mesh(parent, q, pos, _mat("win", c if lit else Color("1a120c"), 1.8 if lit else 0.0, true), Vector3(0, roty, 0))
+
+
+func _sphere(parent: Node3D, r: float, h: float, pos: Vector3, mat: Material) -> MeshInstance3D:
+	var s := SphereMesh.new()
+	s.radius = r
+	s.height = h
+	s.radial_segments = 12
+	s.rings = 6
+	return _mesh(parent, s, pos, mat)
+
+
+func _smoke(parent: Node3D, pos: Vector3, c: Color, amount := 10) -> void:
+	var p := CPUParticles3D.new()
+	p.amount = amount
+	p.lifetime = 3.5
+	p.preprocess = 3.5
+	p.position = pos
+	p.direction = Vector3(0.2, 1, 0)
+	p.spread = 12.0
+	p.gravity = Vector3(0.12, 0.05, 0)
+	p.initial_velocity_min = 0.25
+	p.initial_velocity_max = 0.4
+	p.scale_amount_min = 0.6
+	p.scale_amount_max = 1.4
+	var curve := Curve.new()
+	curve.add_point(Vector2(0, 0.4))
+	curve.add_point(Vector2(1, 1.6))
+	p.scale_amount_curve = curve
+	var s := SphereMesh.new()
+	s.radius = 0.09
+	s.height = 0.18
+	s.radial_segments = 6
+	s.rings = 3
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.vertex_color_use_as_albedo = true
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	s.material = m
+	p.mesh = s
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 0.0))
+	fade.add_point(0.15, Color(1, 1, 1, 0.55))
+	fade.set_color(fade.get_point_count() - 1, Color(1, 1, 1, 0))
+	p.color_ramp = fade
+	parent.add_child(p)
+
+
+## A building of the town as its kind looks, taller and fuller with its level; returns the height of its top.
+func _building(p: Node3D, k: String, lv: int, tint: Color, lit: bool) -> float:
+	var h := 0.4 + 0.28 * lv
+	var dark := tint.darkened(0.35)
+	var roof := tint.darkened(0.5)
+	var bone := Color("cfc6ae")
+	match k:
+		"bell":
+			# a square tower with an open belfry, the bell inside, a spire on top
+			var th := h * 1.6
+			_box(p, Vector3(0.6, th, 0.6), Vector3(0, th / 2.0, 0), tint)
+			for x in [-0.25, 0.25]:
+				for z in [-0.25, 0.25]:
+					_box(p, Vector3(0.1, 0.45, 0.1), Vector3(x, th + 0.22, z), tint)
+			_box(p, Vector3(0.7, 0.08, 0.7), Vector3(0, th + 0.48, 0), dark)
+			var bell := _cyl(p, 0.08, 0.17, 0.26, Vector3(0, th + 0.25, 0), Color("8a6a3a"), 10)
+			_swing.append(bell)
+			_cyl(p, 0.0, 0.42, 0.9, Vector3(0, th + 0.97, 0), roof, 4).rotation_degrees.y = 45
+			for j in lv:
+				_win(p, Vector3(0, 0.3 + j * th / (lv + 1), 0.305), Vector2(0.1, 0.16), lit and j % 2 == 0)
+			return th + 1.4
+		"temple":
+			# a nave with a steep roof, a gable with a rose window, buttresses down its sides
+			_box(p, Vector3(0.8, h, 1.2), Vector3(0, h / 2.0, 0), tint)
+			_prism(p, Vector3(0.9, 0.55, 1.25), Vector3(0, h + 0.27, 0), roof)
+			for z in [-0.4, 0.0, 0.4]:
+				for x in [-0.45, 0.45]:
+					_box(p, Vector3(0.1, h * 0.8, 0.12), Vector3(x, h * 0.4, z), dark)
+			var rose := _cyl(p, 0.13, 0.13, 0.02, Vector3(0, h * 0.75, 0.61), Color("ff7040"), 12)
+			rose.rotation_degrees.x = 90
+			rose.material_override = _mat("rose", Color("e06a3a") if lit else Color("2a1810"), 2.0 if lit else 0.0, true)
+			_win(p, Vector3(0, h * 0.3, 0.61), Vector2(0.18, 0.3), false)
+			_box(p, Vector3(0.05, 0.4, 0.05), Vector3(0, h + 0.75, 0.5), dark)
+			_box(p, Vector3(0.22, 0.05, 0.05), Vector3(0, h + 0.85, 0.5), dark)
+			return h + 1.0
+		"war":
+			# the war tent: a canvas pyramid, a banner pole, a table of maps under an awning
+			var tent := _cyl(p, 0.0, 0.65, 0.5 + 0.15 * lv, Vector3(0, (0.5 + 0.15 * lv) / 2.0, 0), Color("6a3a2a"), 6)
+			_box(p, Vector3(0.03, 1.3 + 0.15 * lv, 0.03), Vector3(0.0, (1.3 + 0.15 * lv) / 2.0, 0), Color("2a2018"))
+			var flag := _box(p, Vector3(0.32, 0.2, 0.01), Vector3(0.17, 1.2 + 0.15 * lv, 0), Color("8a2020"))
+			flag.set_meta("y0", flag.position.y)
+			_box(p, Vector3(0.5, 0.04, 0.3), Vector3(0.55, 0.3, 0.45), Color("4a3524"))
+			_box(p, Vector3(0.4, 0.01, 0.24), Vector3(0.55, 0.325, 0.45), Color("c8b890"))
+			_win(p, Vector3(0, 0.18, 0.56), Vector2(0.18, 0.3), lit, Color("ffb060"), 0.0)
+			return 1.5 + 0.15 * lv
+		"altar":
+			# stepped stones up to a black monolith, candles burning violet
+			for s in 3:
+				_box(p, Vector3(1.0 - s * 0.25, 0.12, 1.0 - s * 0.25), Vector3(0, 0.06 + s * 0.12, 0), tint if s % 2 == 0 else dark)
+			var mono := 0.5 + 0.2 * lv
+			_box(p, Vector3(0.22, mono, 0.12), Vector3(0, 0.36 + mono / 2.0, -0.1), Color("1a1418"))
+			if lit:
+				_box(p, Vector3(0.04, mono * 0.7, 0.01), Vector3(0, 0.36 + mono / 2.0, -0.035), Color("b070ff")).material_override = _mat("rune", Color("b070ff"), 2.5, true)
+			for j in 4:
+				var a := TAU * j / 4.0 + 0.78
+				_cyl(p, 0.025, 0.025, 0.12, Vector3(cos(a) * 0.38, 0.18, sin(a) * 0.38), Color("d8cfb4"), 6)
+				_sphere(p, 0.025, 0.05, Vector3(cos(a) * 0.38, 0.27, sin(a) * 0.38), _mat("vfl", Color("c090ff"), 3.0, true))
+			_light(p, Color("a070ff"), Vector3(0, 0.6, 0.3), 0.8, 2.0)
+			return 0.4 + mono
+		"yard":
+			# the charnel yard: a low paling around heaps of bones and a cart
+			for side in 4:
+				var a := side * PI / 2.0
+				var c := Vector3(cos(a), 0, sin(a)) * 0.5
+				var post := 8
+				for j in post:
+					var t := (j - (post - 1) / 2.0) / post
+					var at := c + Vector3(-sin(a), 0, cos(a)) * t
+					_box(p, Vector3(0.04, 0.3, 0.04), at + Vector3(0, 0.15, 0), Color("3a2c20"))
+			for j in 2 + lv:
+				_sphere(p, 0.14 + _rng.randf() * 0.06, 0.16, Vector3(_rng.randf_range(-0.3, 0.3), 0.04, _rng.randf_range(-0.3, 0.3)), _mat("bone", bone))
+			_box(p, Vector3(0.35, 0.12, 0.22), Vector3(0.2, 0.14, 0.28), Color("4a3524"))
+			for z in [0.16, 0.4]:
+				var wh := _cyl(p, 0.08, 0.08, 0.03, Vector3(0.2, 0.08, z), Color("2a2018"), 10)
+				wh.rotation_degrees.x = 90
+			return 0.7
+		"library":
+			# a hall of tall lit windows and a round reading tower with a cone roof
+			_box(p, Vector3(1.1, h, 0.7), Vector3(-0.1, h / 2.0, 0), tint)
+			_prism(p, Vector3(1.2, 0.35, 0.75), Vector3(-0.1, h + 0.17, 0), roof, deg_to_rad(90.0) * 0.0)
+			for j in 3:
+				_win(p, Vector3(-0.45 + j * 0.3, h * 0.5, 0.355), Vector2(0.12, h * 0.55), lit, Color("ffcf80"))
+			var tw := h + 0.4
+			_cyl(p, 0.22, 0.24, tw, Vector3(0.5, tw / 2.0, -0.1), tint.lightened(0.05), 12)
+			_cyl(p, 0.0, 0.3, 0.5, Vector3(0.5, tw + 0.25, -0.1), roof, 12)
+			_win(p, Vector3(0.5, tw * 0.75, 0.13), Vector2(0.08, 0.14), lit, Color("ffcf80"))
+			return tw + 0.6
+		"forge":
+			# a low smithy, a wide chimney with fire at its mouth and smoke, an anvil at the door
+			_box(p, Vector3(1.0, h * 0.8, 0.8), Vector3(0, h * 0.4, 0), tint)
+			_prism(p, Vector3(1.1, 0.3, 0.85), Vector3(0, h * 0.8 + 0.15, 0), roof)
+			var ch := h + 0.6
+			_box(p, Vector3(0.3, ch, 0.3), Vector3(0.32, ch / 2.0, -0.2), dark)
+			if lit:
+				_box(p, Vector3(0.22, 0.04, 0.22), Vector3(0.32, ch + 0.01, -0.2), Color("ff6a20")).material_override = _mat("ember", Color("ff6a20"), 4.0, true)
+				_smoke(p, Vector3(0.32, ch + 0.1, -0.2), Color(0.25, 0.22, 0.2, 1.0), 6 + lv * 2)
+				_win(p, Vector3(-0.15, h * 0.3, 0.405), Vector2(0.3, h * 0.45), true, Color("ff7a30"))
+				_light(p, Color("ff7a30"), Vector3(-0.15, 0.4, 0.7), 1.0, 2.2)
+			_box(p, Vector3(0.18, 0.1, 0.1), Vector3(0.3, 0.2, 0.6), Color("2a2a2e"))
+			_box(p, Vector3(0.08, 0.14, 0.08), Vector3(0.3, 0.08, 0.6), Color("2a2a2e"))
+			return ch + 0.5
+		"apoth":
+			# a crooked cottage with green-lit windows, a cauldron steaming at the door
+			_box(p, Vector3(0.8, h, 0.7), Vector3(0, h / 2.0, 0), tint, Vector3(0, 0, 2))
+			_prism(p, Vector3(0.95, 0.5, 0.8), Vector3(0, h + 0.25, 0), roof).rotation_degrees.z = -3
+			_win(p, Vector3(-0.2, h * 0.55, 0.355), Vector2(0.14, 0.16), lit, Color("80ff90"))
+			_win(p, Vector3(0.2, h * 0.55, 0.355), Vector2(0.14, 0.16), lit, Color("80ff90"))
+			_cyl(p, 0.16, 0.12, 0.16, Vector3(0.35, 0.08, 0.55), Color("1e1e22"), 10)
+			if lit:
+				_cyl(p, 0.14, 0.14, 0.01, Vector3(0.35, 0.165, 0.55), Color("70ff80"), 10).material_override = _mat("brew", Color("70ff80"), 3.0, true)
+				_smoke(p, Vector3(0.35, 0.2, 0.55), Color(0.5, 0.9, 0.55, 1.0), 6)
+				_light(p, Color("70ff80"), Vector3(0.35, 0.5, 0.6), 0.6, 1.6)
+			for j in 3:
+				_cyl(p, 0.03, 0.03, 0.08, Vector3(-0.3 + j * 0.12, h * 0.85, 0.37), [Color("40a050"), Color("a04040"), Color("4060a0")][j], 6)
+			return h + 0.8
+		"crypt":
+			# a mausoleum half in the ground: a pediment on columns, steps going down into the dark
+			_box(p, Vector3(1.0, h * 0.7, 0.8), Vector3(0, h * 0.35, -0.1), tint)
+			_prism(p, Vector3(1.1, 0.3, 0.9), Vector3(0, h * 0.7 + 0.15, -0.1), roof)
+			for x in [-0.35, 0.35]:
+				_cyl(p, 0.06, 0.07, h * 0.7, Vector3(x, h * 0.35, 0.33), tint.lightened(0.1), 8)
+			_box(p, Vector3(0.4, h * 0.55, 0.02), Vector3(0, h * 0.27, 0.31), Color("060504"))
+			for s in 3:
+				_box(p, Vector3(0.5, 0.04, 0.12), Vector3(0, 0.02 + s * 0.04, 0.6 - s * 0.1), dark)
+			if lit:
+				_win(p, Vector3(0, 0.05, 0.32), Vector2(0.36, 0.06), true, Color("8fd0b0"))
+			return h + 0.5
+		"embalm":
+			# a flat-roofed house with a stone porch and vats of brine outside
+			_box(p, Vector3(0.95, h, 0.75), Vector3(0, h / 2.0, 0), tint)
+			_box(p, Vector3(1.05, 0.08, 0.85), Vector3(0, h + 0.04, 0), roof)
+			for x in [-0.32, 0.32]:
+				_win(p, Vector3(x, h * 0.6, 0.38), Vector2(0.14, 0.18), lit, Color("ffd090"))
+			for j in mini(lv, 3):
+				_cyl(p, 0.11, 0.11, 0.22, Vector3(-0.35 + j * 0.27, 0.11, 0.58), Color("4a3a2a"), 10)
+				_cyl(p, 0.09, 0.09, 0.01, Vector3(-0.35 + j * 0.27, 0.225, 0.58), Color("5a6a4a"), 10)
+			return h + 0.5
+		"ossuary":
+			# a round house of bones: a drum wall with a dome, a skull over the door
+			_cyl(p, 0.48, 0.5, h, Vector3(0, h / 2.0, 0), tint, 16)
+			_sphere(p, 0.5, 0.6, Vector3(0, h, 0), _mat("dome", tint.lightened(0.1)))
+			_sphere(p, 0.07, 0.12, Vector3(0, h + 0.32, 0), _mat("bone", bone))
+			_sphere(p, 0.08, 0.13, Vector3(0, h * 0.8, 0.49), _mat("bone", bone))
+			_win(p, Vector3(0, h * 0.35, 0.505), Vector2(0.18, h * 0.45), lit, Color("ffb060"))
+			for j in 6:
+				var a := TAU * j / 6.0
+				_sphere(p, 0.04, 0.07, Vector3(cos(a) * 0.5, h * 0.92, sin(a) * 0.5), _mat("bone", bone))
+			return h + 0.7
+		"workshop":
+			# a long shed with a crane arm and stacks of bone and timber
+			_box(p, Vector3(1.1, h * 0.8, 0.7), Vector3(-0.05, h * 0.4, 0), tint)
+			_prism(p, Vector3(1.2, 0.32, 0.75), Vector3(-0.05, h * 0.8 + 0.16, 0), roof)
+			_win(p, Vector3(-0.3, h * 0.45, 0.355), Vector2(0.3, h * 0.4), lit, Color("ffb060"))
+			var cr := h + 0.5
+			_box(p, Vector3(0.06, cr, 0.06), Vector3(0.6, cr / 2.0, 0.3), Color("3a2c20"))
+			_box(p, Vector3(0.6, 0.05, 0.05), Vector3(0.38, cr, 0.3), Color("3a2c20"), Vector3(0, 0, -8))
+			_box(p, Vector3(0.01, 0.35, 0.01), Vector3(0.12, cr - 0.17, 0.3), Color("1a1a1a"))
+			for j in 3:
+				_box(p, Vector3(0.5, 0.05, 0.05), Vector3(0.1, 0.03 + j * 0.05, 0.6), Color("5a4430") if j % 2 else bone)
+			return cr + 0.4
+	# anything else: the old house with a pitched roof
+	_box(p, Vector3(1.0, h, 0.8), Vector3(0, h / 2.0, 0), tint)
+	var rf := _cyl(p, 0.0, 0.72, 0.45, Vector3(0, h + 0.22, 0), roof, 4)
+	rf.rotation_degrees.y = 45
+	rf.scale = Vector3(1.0, 1.0, 0.8)
+	_win(p, Vector3(0, h * 0.55, 0.41), Vector2(0.16, 0.2), lit)
+	return h + 0.7
+
+
+func _tree(at: Vector3) -> void:
+	var t := Node3D.new()
+	t.position = at
+	t.rotation.y = _rng.randf_range(0, TAU)
+	_root.add_child(t)
+	var h := _rng.randf_range(0.9, 1.5)
+	_cyl(t, 0.03, 0.07, h, Vector3(0, h / 2.0, 0), Color("2a241e"), 6)
+	for j in 4:
+		var b := Node3D.new()
+		b.position = Vector3(0, h * _rng.randf_range(0.5, 0.9), 0)
+		b.rotation = Vector3(0, TAU * j / 4.0, _rng.randf_range(0.6, 1.0))
+		t.add_child(b)
+		var ln := _rng.randf_range(0.3, 0.5)
+		_cyl(b, 0.01, 0.025, ln, Vector3(0, ln / 2.0, 0), Color("2a241e"), 5)
