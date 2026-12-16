@@ -17,6 +17,8 @@ extends Node
 ##                    rail), checking each screen for broken words and anything drawn wider than its panel;
 ##                    --seed=S picks the presses, --shot=PATH saves a picture of the first wide page. Exit code 1 on broken words; widths are reported as HUNT WIDE lines
 ##   --log=PATH       write every command sent to the rules, one JSON line each (feed it to dev/split.gd or dev/profile.py)
+##   --fxdemo[=SECS]  with --shot --at=enter: play each kind of blow, ward, heal and death on the fighters there and
+##                    shoot SECS (default 0.3) after they start (R83)
 ##   --pages          every page laid out from its HTML (no native screens: the market and the others drawn as pages)
 
 const Arena = preload("res://scripts/arena.gd")
@@ -1038,6 +1040,14 @@ func _auto() -> void:
 			var ik := str(all[clampi(int(opts.get("inspect", 0)), 0, all.size() - 1)].get("key", ""))
 			arena._on_hover(ik, true)
 			await get_tree().process_frame
+		if opts.has("fxdemo"):
+			await get_tree().create_timer(0.8).timeout
+			arena.fx_demo()
+			await get_tree().create_timer(float(opts.get("fxdemo", 0.3))).timeout
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png(str(opts.shot))
+			get_tree().quit(0)
+			return
 		await _shot()
 		return
 	if opts.has("shot") and opts.get("at", "battle") == "battle":
