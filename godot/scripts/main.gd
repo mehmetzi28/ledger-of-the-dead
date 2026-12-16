@@ -365,6 +365,7 @@ func _load_sound() -> void:
 	var st := _settings()
 	Sound.set_options(bool(st.get("sound", true)), bool(st.get("music", true)), float(st.get("music_vol", 0.7)))
 	Sound.set_levels(float(st.get("master_vol", 1.0)), float(st.get("sfx_vol", 1.0)))
+	Sound.set_amb_vol(float(st.get("amb_vol", 0.7)))
 	Figure.names_on = bool(st.get("names", false))
 	if not opts.has("smoke") and not opts.has("shot") and not opts.has("hunt"):
 		get_window().content_scale_factor = float(st.get("ui_scale", 1.0))
@@ -509,6 +510,9 @@ func _show_options() -> void:
 		if (v > 0.0) != Sound.sfx_on:
 			_toggle_sound("sound")
 		_save_setting("sfx_vol", v)))
+	row.call(T("Ambience"), _opt_slider(Sound.amb_vol, func(v):   # R89: rain, wind, the fire
+		Sound.set_amb_vol(v)
+		_save_setting("amb_vol", v)))
 
 	section.call(T("Display"))
 	var fs := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
@@ -1312,7 +1316,7 @@ func _auto() -> void:
 		await get_tree().process_frame
 		var segs := _opts_layer.find_children("*", "Button", true, false).size() if _opts_layer else 0
 		var slides := _opts_layer.find_children("*", "HSlider", true, false).size() if _opts_layer else 0
-		if segs < 17 or slides != 3:
+		if segs < 17 or slides != 4:
 			fail.call("the Options panel shows %d buttons and %d sliders" % [segs, slides])
 			return
 		var esc := InputEventKey.new()
@@ -1323,6 +1327,14 @@ func _auto() -> void:
 			fail.call("Esc did not close the Options panel")
 			return
 		print("options: %d buttons, %d sliders" % [segs, slides])
+		var waited := 0   # R89: the yard's air (the fire, the crickets or the weather) is made off the main thread and plays
+		while Sound.amb_made == 0 and waited < 600:
+			await get_tree().process_frame
+			waited += 1
+		if Sound.amb_made == 0:
+			fail.call("no ambient sound was made for the yard")
+			return
+		print("ambience: %d layers made" % Sound.amb_made)
 	Sound.set_options(true, true, 0.7)   # a test hears everything, whatever was chosen last
 	Sound.set_music(state.get("music", {}))
 	for kind in Sound.SFX:

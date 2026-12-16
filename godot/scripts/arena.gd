@@ -1937,10 +1937,11 @@ func set_weather(w: Dictionary) -> void:
 	var k := str(w.get("k", ""))
 	var big := _view == "valley" or _view == "town"
 	var outdoor := big or _view == "yard" or _theme == -1 or _theme == 12
-	var key := "%s|%s|%s" % [k, w.get("season", ""), "map" if big else ("out" if outdoor else "in")]
+	var key := "%s|%s|%s|%s" % [k, w.get("season", ""), "map" if big else ("out" if outdoor else "in"), _view]
 	if key == _wx_key:
 		return
 	_wx_key = key
+	_ambience(k, str(w.get("season", "")), outdoor, big)
 	if _sky and is_instance_valid(_sky):
 		_sky.queue_free()
 	_sky = Node3D.new()
@@ -1983,6 +1984,32 @@ func set_weather(w: Dictionary) -> void:
 					_flakes(ext, Color(0.9, 0.94, 1.0, 0.85), int(160 * many), 0.07, 0.5)
 					if not big:
 						_snow_cover(0.35)
+
+
+## R89: what the place sounds like: the campfire in the yard, the weather outside, water dripping below the ground.
+func _ambience(k: String, season: String, outdoor: bool, big: bool) -> void:
+	var amb := {}
+	if _view == "yard":
+		amb["fire"] = 0.5
+	match k:
+		"rain", "bloodrain":
+			amb["rain" if outdoor else "drips"] = 0.8 if outdoor else 0.6
+		"storm":
+			amb["storm"] = 0.9 if outdoor else 0.22   # below the ground the thunder is far and dull
+		"snow", "fog":
+			if outdoor:
+				amb["wind"] = 0.6
+		_:
+			if outdoor:
+				if season == "dark":
+					amb["wind"] = 0.4
+				else:
+					amb["crickets"] = 0.5 if k == "heat" else 0.32
+	if not outdoor:
+		amb["drips"] = 0.6
+	if big:
+		amb.erase("fire")
+	Sound.set_ambience(amb)
 
 
 func _sky_parts(ext: Vector3, amount: int, life: float, height: float) -> CPUParticles3D:
