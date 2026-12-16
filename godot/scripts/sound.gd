@@ -18,6 +18,7 @@ var music_on := true
 var music_vol := 0.7
 var master_vol := 1.0   # R87: the whole game's loudness, and the effects' own (Options)
 var sfx_vol := 1.0
+var amb_vol := 0.7      # R89: the air of the place (rain, wind, the fire), its own slider
 
 var _sfx := {}                       # kind -> AudioStreamWAV
 var _sfx_last := {}                  # kind -> msec, the browser's 70 ms guard
@@ -51,12 +52,13 @@ func _ready() -> void:
 
 func _buses() -> void:
 	# Music (the volume slider) <- MusicPad (the breathing low-pass) and MusicLead (the echo); SFX beside it
-	for nm in ["SFX", "Music", "MusicPad", "MusicLead"]:
+	for nm in ["SFX", "Music", "MusicPad", "MusicLead", "Ambience"]:
 		if AudioServer.get_bus_index(nm) == -1:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, nm)
 	AudioServer.set_bus_send(AudioServer.get_bus_index("SFX"), "Master")
 	AudioServer.set_bus_send(AudioServer.get_bus_index("Music"), "Master")
+	AudioServer.set_bus_send(AudioServer.get_bus_index("Ambience"), "Master")
 	AudioServer.set_bus_send(AudioServer.get_bus_index("MusicPad"), "Music")
 	AudioServer.set_bus_send(AudioServer.get_bus_index("MusicLead"), "Music")
 	_lp = AudioEffectLowPassFilter.new()
@@ -99,6 +101,8 @@ func _apply_volumes() -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(0.0001, master_vol)))
 	AudioServer.set_bus_mute(0, master_vol <= 0.0)
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("SFX"), linear_to_db(maxf(0.0001, sfx_vol)))
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Ambience"), linear_to_db(maxf(0.0001, amb_vol)))
+	AudioServer.set_bus_mute(AudioServer.get_bus_index("Ambience"), amb_vol <= 0.0)
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), linear_to_db(maxf(0.0001, music_vol)))
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Music"), not music_on or music_vol <= 0.0)
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("SFX"), not sfx_on)
@@ -579,3 +583,179 @@ func _render_pulse(acc: bool) -> PackedFloat32Array:
 		ph = fmod(ph + f / RATE, 1.0)
 		buf[i] = sin(TAU * ph) * _env(t, 0.01, 0.3, 0.6 if acc else 0.42)
 	return buf
+
+
+# ---------------------------------------------------------------- R89: the air of a place
+## Layers of sound that loop under the music while you are somewhere: rain, a storm's rumble, wind, the campfire,
+## crickets, water dripping in the rooms under the ground. Each is made once, off the main thread, and fades in and out
+## as the place or the weather changes (arena.gd says which layers and how loud).
+const AMB_LEN := 8.0
+const AMB_KINDS := ["rain", "storm", "wind", "fire", "crickets", "drips"]
+var _amb := {}          # layer -> its player
+var _amb_cache := {}    # layer -> AudioStreamWAV
+var _amb_making := {}
+var _amb_want := {}     # layer -> gain 0..1
+var amb_made := 0       # for the smoke test
+
+
+func set_ambience(layers: Dictionary) -> void:
+	_amb_want = layers
+	for n in layers:
+		if not _amb_cache.has(n) and not _amb_making.has(n):
+			_amb_making[n] = true
+			var nm: String = n
+			WorkerThreadPool.add_task(func():
+				var w := make_amb(nm)
+				_amb_ready.call_deferred(nm, w))
+	_amb_sync()
+
+
+func set_amb_vol(v: float) -> void:
+	amb_vol = clampf(v, 0.0, 1.0)
+	_apply_volumes()
+
+
+func _amb_ready(n: String, w: AudioStreamWAV) -> void:
+	_amb_cache[n] = w
+	_amb_making.erase(n)
+	amb_made += 1
+	_amb_sync()
+
+
+func _amb_sync() -> void:
+	for n in _amb_want:
+		if not _amb_cache.has(n):
+			continue
+		var p: AudioStreamPlayer = _amb.get(n)
+		if p == null:
+			p = _player("Ambience")
+			p.stream = _amb_cache[n]
+			p.volume_db = -60.0
+			p.play(randf() * (AMB_LEN - 0.5))
+			_amb[n] = p
+		var tw := p.create_tween()
+		tw.tween_property(p, "volume_db", linear_to_db(maxf(0.001, float(_amb_want[n]))), 1.6)
+	for n in _amb.keys():
+		if not _amb_want.has(n):
+			var p: AudioStreamPlayer = _amb[n]
+			_amb.erase(n)
+			var tw := p.create_tween()
+			tw.tween_property(p, "volume_db", -60.0, 1.4)
+			tw.tween_callback(p.queue_free)
+
+
+## One layer's loop, AMB_LEN seconds that join without a seam (static: made on a worker thread).
+static func make_amb(kind: String) -> AudioStreamWAV:
+	var r := RandomNumberGenerator.new()
+	r.seed = kind.hash()
+	var pad := int(0.5 * RATE)
+	var n := int(AMB_LEN * RATE) + pad
+	var buf := PackedFloat32Array()
+	buf.resize(n)
+	match kind:
+		"rain", "storm":
+			var hiss := _white(r, n)
+			hiss = _biquad(_biquad(_biquad(hiss, "highpass", 700.0, 0.7, 1), "lowpass", 4200.0, 0.7, 1), "lowpass", 6000.0, 0.7, 1)
+			var body := _biquad(_white(r, n), "lowpass", 900.0, 0.7, 1)
+			var heavy := 1.35 if kind == "storm" else 1.0
+			for i in n:
+				buf[i] = hiss[i] * 0.35 * heavy + body[i] * 0.25 * heavy
+			for d in int(260 * heavy):   # single drops on leaves, stone and the dug earth
+				_ping(buf, r.randi_range(0, n - 2000), r.randf_range(1800.0, 4800.0), 0.012, r.randf_range(0.05, 0.22))
+			if kind == "storm":   # thunder far off, rolling twice through the loop
+				var low := _biquad(_white(r, n), "lowpass", 110.0, 0.7, 2)
+				for i in n:
+					var t := float(i) / (n - pad)
+					var am := 0.25 + 0.75 * pow(maxf(0.0, sin(TAU * t)), 3.0) + 0.5 * pow(maxf(0.0, sin(TAU * 2.0 * t + 1.3)), 4.0)
+					buf[i] += low[i] * 3.2 * am
+		"wind":
+			var w := _biquad(_white(r, n), "bandpass", 420.0, 0.9, 1)
+			var whistle := _biquad(_white(r, n), "bandpass", 980.0, 6.0, 1)
+			for i in n:
+				var t := float(i) / (n - pad)
+				var am := 0.55 + 0.3 * sin(TAU * t) + 0.15 * sin(TAU * 3.0 * t + 1.0)
+				var wh := maxf(0.0, sin(TAU * 2.0 * t + 0.4))
+				buf[i] = w[i] * 1.6 * am + whistle[i] * 2.2 * wh * wh
+		"fire":
+			var roar := _biquad(_white(r, n), "lowpass", 260.0, 0.7, 2)
+			for i in n:
+				buf[i] = roar[i] * 1.4
+			var pops := PackedFloat32Array()
+			pops.resize(n)
+			var at := 0
+			while at < n - 3000:
+				at += int(r.randf_range(0.01, 0.18) * RATE * (3.0 if r.randf() < 0.15 else 1.0))
+				var len := r.randi_range(40, 260)
+				var amp := r.randf_range(0.15, 0.9) * (1.6 if r.randf() < 0.08 else 1.0)
+				for k in len:
+					if at + k < n:
+						pops[at + k] += r.randf_range(-1.0, 1.0) * amp * exp(-6.0 * k / len)
+			pops = _biquad(pops, "highpass", 1400.0, 0.7, 1)
+			for i in n:
+				buf[i] += pops[i] * 0.55
+		"crickets":
+			for c in 3:
+				var f := r.randf_range(4100.0, 4900.0)
+				var at := r.randf_range(0.0, 0.6)
+				var gap := r.randf_range(0.7, 1.3)
+				var amp := r.randf_range(0.12, 0.3)
+				while at < AMB_LEN - 0.3:
+					for pulse in 3:
+						var s0 := int((at + pulse * 0.045) * RATE)
+						var ln := int(0.026 * RATE)
+						for k in ln:
+							if s0 + k < n:
+								var env := sin(PI * k / ln)
+								buf[s0 + k] += sin(TAU * f * k / RATE) * env * amp
+					at += gap * r.randf_range(0.85, 1.15)
+		"drips":
+			var tone := _biquad(_white(r, n), "lowpass", 160.0, 0.7, 2)
+			for i in n:
+				buf[i] = tone[i] * 0.5
+			for d in 16:
+				var s0 := r.randi_range(0, n - int(0.8 * RATE))
+				var f := r.randf_range(1100.0, 2100.0)
+				var amp := r.randf_range(0.25, 0.6)
+				for e in [[0, 1.0], [int(0.19 * RATE), 0.35], [int(0.38 * RATE), 0.14]]:   # the drip and its echoes
+					_drip(buf, s0 + e[0], f, amp * e[1])
+	# join the end to the start: the half second past the loop fades into its first half second
+	var L := n - pad
+	var out := PackedFloat32Array()
+	out.resize(L)
+	for i in L:
+		out[i] = buf[i]
+	for i in pad:
+		var k := float(i) / pad
+		out[i] = buf[i] * k + buf[L + i] * (1.0 - k)
+	var m := 0.0001
+	for v in out:
+		m = maxf(m, absf(v))
+	var g := 0.6 / m
+	for i in L:
+		out[i] *= g
+	return _wav(out, true)
+
+
+static func _white(r: RandomNumberGenerator, n: int) -> PackedFloat32Array:
+	var b := PackedFloat32Array()
+	b.resize(n)
+	for i in n:
+		b[i] = r.randf_range(-1.0, 1.0)
+	return b
+
+
+static func _ping(buf: PackedFloat32Array, at: int, f: float, dur: float, amp: float) -> void:   # a short bright tick
+	var ln := int(dur * RATE)
+	for k in ln:
+		if at + k < buf.size():
+			buf[at + k] += sin(TAU * f * k / RATE) * amp * exp(-7.0 * k / ln)
+
+
+static func _drip(buf: PackedFloat32Array, at: int, f: float, amp: float) -> void:   # a drop into still water: a falling note
+	var ln := int(0.09 * RATE)
+	var ph := 0.0
+	for k in ln:
+		if at + k < buf.size():
+			var t := float(k) / ln
+			ph += f * (1.0 - 0.45 * t) / RATE
+			buf[at + k] += sin(TAU * ph) * amp * exp(-5.0 * t) * minf(1.0, k / 40.0)
