@@ -1291,7 +1291,7 @@ func layout(units: Array) -> Dictionary:
 func sync(state: Dictionary, animate_new := true) -> void:
 	var w: Dictionary = state.get("world", {})
 	var sc := str(w.get("scene", "yard" if state.get("mode", "town") == "town" else "fight"))
-	world.show_world(w)
+	world.show_world(w, {"hero": state.get("hero", {}), "army": state.get("army", [])} if str(w.get("scene", "")) == "valley" else {})
 	var place := sc == "valley" or sc == "town"
 	# R81: the maps are seen from high up: more of the night sky's light than the yard or a room gets
 	_env.ambient_light_color = Color("5a5a6a") if place else _amb

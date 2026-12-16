@@ -22,6 +22,7 @@ var _phase := 0.0
 var _busy := false
 var _float := 0.0      # spirits hover this high
 var _scattered := false
+var _stride := false   # R94: walking the valley roads
 var _gear := {}        # R92: the hero's worn pieces: slot -> {t: tier, name}
 const TIER_COL := [Color("b4ab9d"), Color("7fd35a"), Color("5fa8f0"), Color("b684ec"), Color("f2902e"), Color("f6e8b4")]
 
@@ -622,6 +623,18 @@ func _process(dt: float) -> void:
 	position.y = _float + (0.06 * sin(_t * 1.3 + _phase) if _float > 0 else 0.0)
 	if _busy:
 		return
+	if _stride and j.has("leg_l"):   # R94: a march: legs and arms swing against each other, the body dips each step
+		var w := sin(_t * 9.0 + _phase)
+		j.leg_l.rotation.x = _base.leg_l.x + 0.55 * w
+		j.leg_r.rotation.x = _base.leg_r.x - 0.55 * w
+		j.arm_l.rotation.x = _base.arm_l.x - 0.4 * w
+		j.arm_r.rotation.x = _base.arm_r.x + 0.4 * w
+		j.torso.rotation.x = _base.torso.x + 0.1
+		position.y = _float + 0.03 * absf(w)
+		return
+	if _stride and j.has("body"):
+		j.body.position.y = (0.3 if plan == "insect" else 0.46) + 0.03 * absf(sin(_t * 10.0 + _phase))
+		return
 	if j.has("torso"):
 		j.torso.rotation.x = _base.torso.x + 0.025 * s
 		j.head.rotation.y = 0.12 * sin(_t * 0.5 + _phase)
@@ -691,6 +704,16 @@ func collapse() -> bool:
 		tw.tween_property(p, "position", to, d).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 		tw.tween_property(p, "rotation", Vector3(rng.randf_range(-1.5, 1.5), rng.randf_range(0, TAU), rng.randf_range(-1.5, 1.5)), d)
 	return true
+
+
+## R94: start or stop walking; stopping puts the legs back where they rest.
+func stride(on: bool) -> void:
+	_stride = on
+	if not on:
+		for n in ["leg_l", "leg_r"]:
+			if j.has(n):
+				j[n].rotation = _base[n]
+		position.y = _float
 
 
 func scattered() -> bool:
