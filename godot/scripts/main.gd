@@ -1951,6 +1951,60 @@ func _hunt(n: int, seed_: int) -> void:
 	get_tree().quit(1 if errs > 0 else 0)
 
 
+func _perf(secs: float) -> void:
+	var n := 0
+	var tp := 0.0
+	var dc := 0.0
+	var ob := 0.0
+	var pr := 0.0
+	var off := str(opts.get("perfoff", ""))   # --perfoff=omni,shadow,cast,ortho,fire...: try the scene without them
+	var st: Array = [arena]
+	while not st.is_empty():
+		var nd: Node = st.pop_back()
+		if off.contains("omni") and nd is OmniLight3D: nd.visible = false
+		if off.contains("shadow") and nd is Light3D: nd.shadow_enabled = false
+		if off.contains("pssm2") and nd is DirectionalLight3D: nd.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		if off.contains("ortho") and nd is DirectionalLight3D: nd.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+		if off.contains("dist") and nd is DirectionalLight3D: nd.directional_shadow_max_distance = 40.0
+		if off.contains("fire") and nd is OmniLight3D: nd.shadow_enabled = false
+		if off.contains("cast") and nd is GeometryInstance3D: nd.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		st.append_array(nd.get_children())
+	for i in 3: await RenderingServer.frame_post_draw
+	var end := Time.get_ticks_msec() + int(secs * 1000.0)
+	while Time.get_ticks_msec() < end:
+		await RenderingServer.frame_post_draw
+		n += 1
+		tp += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+		dc += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+		ob += Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)
+		pr += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
+	var lights := {"omni": 0, "spot": 0, "dir": 0, "shadowed": 0, "particles": 0, "meshes": 0}
+	var stack: Array = [arena]
+	while not stack.is_empty():
+		var nd: Node = stack.pop_back()
+		if nd is Light3D and nd.is_visible_in_tree():
+			lights["omni" if nd is OmniLight3D else ("spot" if nd is SpotLight3D else "dir")] += 1
+			if nd.shadow_enabled: lights.shadowed += 1
+		elif nd is GPUParticles3D or nd is CPUParticles3D:
+			lights.particles += 1
+		elif nd is MeshInstance3D and nd.is_visible_in_tree():
+			lights.meshes += 1
+		stack.append_array(nd.get_children())
+	if opts.has("perfdump"):
+		var cnt := {}
+		var st2: Array = [arena]
+		while not st2.is_empty():
+			var nd: Node = st2.pop_back()
+			if nd is MeshInstance3D and nd.is_visible_in_tree():
+				var k := "%s|%s|cast%d" % [nd.mesh.get_class() if nd.mesh else "-", str(nd.mesh.resource_path.get_file()) if nd.mesh else "", nd.cast_shadow]
+				cnt[k] = cnt.get(k, 0) + 1
+			st2.append_array(nd.get_children())
+		var ks := cnt.keys()
+		ks.sort_custom(func(a, b): return cnt[a] > cnt[b])
+		for k in ks.slice(0, 25): print("MESH ", cnt[k], " ", k)
+	print("PERF frames %d process %.2f ms draws %d objects %d prims %d nodes %d %s" % [n, tp / maxi(n, 1), dc / maxi(n, 1), ob / maxi(n, 1), pr / maxi(n, 1), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), JSON.stringify(lights)])
+
+
 func _shot() -> void:
 	if opts.has("options"):   # R87: --options: the Options panel open over the page
 		_show_options()
@@ -1971,6 +2025,8 @@ func _shot() -> void:
 		if z.size() >= 3:
 			arena.cam.position += Vector3(float(z[1]), 0, float(z[2]))
 		_ui.visible = false
+	if opts.has("perf"):   # --perf=SEC: what the scene costs a frame (dev: draw calls, objects, lights, script time)
+		await _perf(float(opts.perf))
 	await get_tree().create_timer(0.8).timeout
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()

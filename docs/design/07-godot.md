@@ -64,6 +64,14 @@ pages that only rebuild changed blocks and reuse unchanged boxes (`pool_begin/po
 music and ambience built on worker threads. `python3 godot/dev/profile.py` gives a per-function profile on a fixed
 command script. The biggest costs left: the save, `view0`, the Codex hash and the title count.
 
+Frame cost (the 3D field) is measured with `--perf=SEC` on a shot (`xvfb-run ... -- --shot=/tmp/p.png --at=town --tab=vmap --perf=2`):
+it prints draw calls, objects, lights and meshes a frame; `--perfoff=shadow,omni,ortho,fire` tries the scene without
+them and `--perfdump` lists the meshes by how often they repeat. Draw calls are what costs on the Compatibility
+renderer. Still pieces that repeat (grass, trees, graves, candles, wall bays) are folded into one MultiMesh each once a
+place is built (`scripts/batch.gd`; things that move are marked with meta `live` and left alone); tiny pieces cast no
+shadow; the sun uses one orthogonal shadow map (the camera is orthogonal) and the camp fire a two-pass shadow. That took
+the valley from about 2,350 to 860 draw calls a frame, the camp from 1,750 to 1,090 and the rooms down about 20%.
+
 ## Rules for work
 
 - **A round is done when it plays right in the Godot client.** Check its pages and places with the smoke test, a

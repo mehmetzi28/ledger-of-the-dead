@@ -47,6 +47,11 @@ static func _tree(html: String) -> Array:   # a piece of HTML as the page reader
 static func _btn(a: String, k, label: String, on: bool, primary := true, tip := "") -> Dictionary:
 	return {"a": a, "k": null if k == null else J.s(k), "label": tx(label), "on": on, "primary": primary, "tip": tx(tip) if tip != "" else ""}
 
+static func _n0(v) -> float:   # a number, 0 when missing (old history entries lack some)
+	var f := J.n(v)
+	return 0.0 if is_nan(f) else f
+
+
 static func gold_n() -> float:
 	return J.n(J.g(S(), "gold"))
 
@@ -890,8 +895,8 @@ static func runs_place(H, wh, RES) -> Variant:
 		var o := {"day": int(J.n(J.g(x, "d"))), "where": tx(whs[i] if i < whs.size() else ""), "res": res,
 			"resl": tx("Held" if (J.t(J.g(x, "siege")) and res == "cleared") else (J.gi(RES, res) if J.t(J.gi(RES, res)) else res)),
 			"tags": [], "sec": tx(J.g(x, "sec")) if J.t(J.g(x, "sec")) else "", "boss": "", "bs": false,
-			"n": [["turns", J.n(J.g(x, "tt"))], ["rooms", J.n(J.g(x, "rooms"))], ["kills", J.n(J.g(x, "kills"))], ["xp", J.n(J.g(x, "xp"))],
-				["gold", J.n(J.g(x, "gold"))], ["gear", J.n(J.g(x, "items"))], ["raised", J.n(J.g(x, "raised"))]]}
+			"n": [["turns", _n0(J.g(x, "tt"))], ["rooms", _n0(J.g(x, "rooms"))], ["kills", _n0(J.g(x, "kills"))], ["xp", _n0(J.g(x, "xp"))],
+				["gold", _n0(J.g(x, "gold"))], ["gear", _n0(J.g(x, "items"))], ["raised", _n0(J.g(x, "raised"))]]}
 		var g = J.g(x, "g")
 		if J.t(J.g(x, "siege")): o["sign"] = "siege"
 		elif J.t(J.g(x, "rift")): o["sign"] = "rift"

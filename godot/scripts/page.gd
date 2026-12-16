@@ -537,10 +537,14 @@ func _cased(r: Dictionary) -> String:
 ## R91: a width given only for the first layout is taken back a frame later, so the words fit whatever room they got
 ## (their height is right by then) and never hold a grid wider than its page.
 func _loosen(c: Control) -> void:
+	# by id, not by capture: a label freed before the next frame (a page swapped at once) would
+	# otherwise reach the lambda as a freed capture, which Godot reports as an error
+	var id := c.get_instance_id()
 	c.ready.connect(func():
 		c.get_tree().process_frame.connect(func():
-			if is_instance_valid(c):
-				c.custom_minimum_size.x = 0.0, CONNECT_ONE_SHOT), CONNECT_ONE_SHOT)
+			var l = instance_from_id(id)
+			if l is Control:
+				l.custom_minimum_size.x = 0.0, CONNECT_ONE_SHOT), CONNECT_ONE_SHOT)
 
 
 func _text(n: Dictionary, parent_layout: String, width := 0.0) -> Control:
