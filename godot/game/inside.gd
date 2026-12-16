@@ -2213,6 +2213,21 @@ static func gates():
 		return {"i": i, "name": (d.get("name") if d is Dictionary else J.g(d, "name")), "blurb": (d.get("blurb") if d is Dictionary else J.g(d, "blurb")), "unlock": J.g(J.gi(L_GameData.RK, i), "unlock"), "locked": lock, "can": ((not not (road is Array or road is Dictionary or (road and road == road))) if J.t(((not (lock is Array or lock is Dictionary or (lock and lock == lock))) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)) else ((not (lock is Array or lock is Dictionary or (lock and lock == lock))) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)), "why": (("Sealed" if J.eq(i, L_GameData.ABBEY) else ("Needs level " + J.s(J.g(J.gi(L_GameData.RK, i), "unlock")))) if (lock is Array or lock is Dictionary or (lock and lock == lock)) else ("No watches left today" if J.le((L_GameData.S.get("watches") if L_GameData.S is Dictionary else J.g(L_GameData.S, "watches")), 0.0) else ("Out of reach today" if not (road is Array or road is Dictionary or (road and road == road)) else "")))}
 	return J.mc_map(L_GameData.DUNGEONS, _f1)
 
+## R92: the tier (0-5) of each piece the hero wears, by slot, with its name.
+static func hero_gear() -> Dictionary:
+	var out := {}
+	var S_ = L_GameData.S
+	var eq = S_.get("equip") if S_ is Dictionary else null
+	if not (eq is Dictionary):
+		return out
+	for sl in eq:
+		var it = eq[sl]
+		if it is Dictionary:
+			var I = L_GameData.ITEM.get(it.get("id")) if L_GameData.ITEM is Dictionary else null
+			if I is Dictionary:
+				out[str(sl)] = {"t": int(J.n(I.get("tier", 0.0))), "name": str(tx(I.get("name", "")))}
+	return out
+
 ## R88: the day's weather and season for the client's sky: the kind, its name and rule, the season, and whether the
 ## player has met the weather yet (the bell or a faith: wxSeen), and how often a storm strikes.
 static func wx_now() -> Dictionary:
@@ -2254,6 +2269,8 @@ static func state():
 	if o is Dictionary: o["world"] = world()
 	else: J.sk(o, "world", world())
 	o["wx"] = wx_now()   # R88: the day's weather and season, for the sky the client draws
+	if o.get("hero") is Dictionary:   # R92: what the hero wears, by tier, so the body can show it
+		o.hero["gear"] = hero_gear()
 	if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"):
 		if o is Dictionary: o["gates"] = gates()
 		else: J.sk(o, "gates", gates())
