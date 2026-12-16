@@ -505,6 +505,43 @@ func show_details(on: bool) -> void:
 		_set_status_icons(data.get("st", []))
 
 
+## R79: at home in the yard: turned to the fire, no bars over the heads, a slow sway while they wait.
+var _yard := false
+var _phase := randf() * TAU
+
+func set_yard(on: bool, look := Vector3.ZERO, now := false) -> void:
+	if _body == null:
+		return
+	if on == _yard and not on:
+		return
+	_yard = on
+	if not down:
+		_bar_root.visible = not on
+	var want := -58.0 if side == "foe" else 58.0
+	if on and look.length() > 0.01:
+		want = rad_to_deg(atan2(look.x, look.z))
+	var cur := _body.rotation_degrees.y
+	want = cur + wrapf(want - cur, -180.0, 180.0)   # the short way round
+	if now:
+		_body.rotation_degrees.y = want
+	else:
+		create_tween().tween_property(_body, "rotation_degrees:y", want, 0.45).set_trans(Tween.TRANS_SINE)
+	if not on:
+		_body.rotation.z = 0.0 if not down else _body.rotation.z
+		if _sprite and not down:
+			_sprite.scale.y = 1.0
+
+
+func idle(t: float) -> void:
+	if not _yard or down or _body == null:
+		return
+	if _sprite:
+		_sprite.scale.y = 1.0 + 0.018 * sin(t * 1.6 + _phase)
+	else:
+		_body.rotation.z = 0.035 * sin(t * 1.1 + _phase)
+		_body.rotation.x = 0.02 * sin(t * 0.8 + _phase * 1.3)
+
+
 func set_highlight(on: bool) -> void:
 	for m in _mats:
 		m.rim_enabled = on

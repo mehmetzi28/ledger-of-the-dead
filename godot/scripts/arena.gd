@@ -43,6 +43,9 @@ var _t := 0.0
 var world: Node3D
 var _tex := {}   # icon key -> Texture2D: the game's own creature art
 var _bobbers: Array = []   # [node, base y, phase]: the Rift's floating stones
+var _flames: Array = []   # [node, speed, phase]: R79 the campfire's tongues
+var _fire: OmniLight3D   # R79: the campfire's light
+const YARD_VIEW := 12.0
 
 
 static func icon_key(u: Dictionary) -> String:
@@ -161,8 +164,10 @@ func set_ui_bottom(px: float) -> void:
 	if absf(px - ui_bottom) < 1.0:
 		return
 	ui_bottom = px
-	if _view == "fight" or _view == "yard":
+	if _view == "fight":
 		set_view(11.0, Vector2(-190, 30 - ui_bottom / 2.0))
+	elif _view == "yard":
+		set_view(YARD_VIEW, Vector2(-275, 110 - ui_bottom / 2.0))
 
 
 func zoom_by(f: float) -> void:
@@ -184,6 +189,15 @@ func _process(dt: float) -> void:
 	_ring.rotation.y += dt * 1.2
 	for i in _torches.size():
 		_torches[i].light_energy = 1.4 + 0.25 * sin(_t * 7.0 + i * 1.7) + 0.12 * sin(_t * 13.0 + i)
+	if _view == "yard":
+		for f in figures.values():
+			f.idle(_t)
+	for fl in _flames:   # R79: the campfire's tongues lick up and fall back
+		if is_instance_valid(fl[0]):
+			var k: float = 1.0 + 0.16 * sin(_t * fl[1] + fl[2]) + 0.08 * sin(_t * fl[1] * 2.3 + fl[2])
+			fl[0].scale = Vector3(1.0 + (k - 1.0) * 0.4, k, 1.0 + (k - 1.0) * 0.4)
+	if _fire and is_instance_valid(_fire):
+		_fire.light_energy = 2.6 + 0.5 * sin(_t * 9.0) + 0.3 * sin(_t * 15.3 + 1.0) + 0.2 * sin(_t * 3.1)
 	for b in _bobbers:
 		if is_instance_valid(b[0]):
 			b[0].position.y = b[1] + 0.12 * sin(_t * 0.9 + b[2])
@@ -211,12 +225,19 @@ func set_theme(gate: int) -> void:
 		c.queue_free()
 	_torches.clear()
 	_bobbers.clear()
+	_flames.clear()
+	_fire = null
+	var yard := gate == -1
+	# R79: the yard is under the moon; the fire, not the sky, gives the warm light
+	_sun.light_color = Color("7f8db0") if yard else th[2]
+	_sun.light_energy = 0.45 if yard else 0.75
+	_env.ambient_light_color = Color("3a3f52").darkened(0.2) if yard else th[2].darkened(0.55)
 	_rng.seed = 7919 * (gate + 3)
 	var stone := StandardMaterial3D.new()
 	stone.albedo_color = th[0]
 	stone.roughness = 0.95
 	var tile := BoxMesh.new()
-	tile.size = Vector3(TILE * 0.96, 0.25, TILE * 0.96)
+	tile.size = Vector3(TILE * (0.995 if yard else 0.96), 0.25, TILE * (0.995 if yard else 0.96))
 	# one MultiMesh for the whole floor: each tile slightly sunk or raised, slightly lighter or darker
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -238,7 +259,16 @@ func set_theme(gate: int) -> void:
 					bs = Basis.from_euler(Vector3(_rng.randf_range(-0.12, 0.12), _rng.randf_range(-0.3, 0.3), _rng.randf_range(-0.12, 0.12)))
 			mm.set_instance_transform(i, Transform3D(bs, p))
 			var k := _rng.randf_range(0.75, 1.15)
-			mm.set_instance_color(i, Color(k, k, k))
+			if yard:
+				# trodden earth with moss in it, darker towards the edges where nobody walks
+				var d := clampf(Vector2(p.x, p.z).length() / 6.0, 0.0, 1.0)
+				var moss := _rng.randf()
+				var kk := k * (1.05 - d * 0.35)
+				mm.set_instance_color(i, Color(kk * (0.95 - moss * 0.15), kk * (0.92 + moss * 0.12), kk * (0.8 - moss * 0.1)))
+				p.y = -0.125 + _rng.randf_range(-0.015, 0.015)
+				mm.set_instance_transform(i, Transform3D(bs, p))
+			else:
+				mm.set_instance_color(i, Color(k, k, k))
 			if gate == 10 and _rng.randf() < 0.22:
 				cracks.append(p + Vector3(0, 0.128, 0))
 			i += 1
@@ -253,6 +283,7 @@ func set_theme(gate: int) -> void:
 		10: _add_tower(th)
 		11: _add_rift(th)
 		12: _add_siege(th)
+		-1: _add_yard(th)
 		_: _add_props(th)
 
 
@@ -538,6 +569,270 @@ func _add_props(th: Array) -> void:
 		_torches.append(l)
 
 
+# ---------- R79: the yard, home between fights
+## A point in the yard given as steps away from the fire: back (up the screen, away from the viewer) and right.
+static func _g(back: float, right: float) -> Vector3:
+	return Vector3(-0.7071 * back + 0.7071 * right, 0, -0.7071 * back - 0.7071 * right)
+
+
+func _mesh(m: Mesh, mat: Material, pos: Vector3, rot := Vector3.ZERO, parent: Node3D = null) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = m
+	mi.material_override = mat
+	mi.position = pos
+	mi.rotation = rot
+	(parent if parent else _props_root).add_child(mi)
+	return mi
+
+
+func _cyl(top: float, bottom: float, h: float) -> CylinderMesh:
+	var c := CylinderMesh.new()
+	c.top_radius = top
+	c.bottom_radius = bottom
+	c.height = h
+	c.radial_segments = 10
+	c.rings = 1
+	return c
+
+
+## The camp: a fire your dead stand around, graves behind them, the family tomb at the back behind an iron fence,
+## dead trees and two lanterns; low mist, sparks going up.
+func _add_yard(th: Array) -> void:
+	var stone := _rock_mat(Color("5a564e"))
+	var dark := _rock_mat(Color("3b3833"))
+	var moss := _rock_mat(Color("4a5040"))
+	var wood := _rock_mat(Color("3a2a1c"))
+	var bark := _rock_mat(Color("2a241e"))
+	var iron := _rock_mat(Color("24242a"))
+	iron.metallic = 0.6
+	iron.roughness = 0.6
+	var face := 45.0 * PI / 180.0   # turned to the viewer
+	# --- the fire: a ring of stones, crossed logs, flames, embers and its light
+	for j in 9:
+		var a := TAU * j / 9.0
+		var st := _box(Vector3(0.2, 0.13, 0.16), Vector3(cos(a) * 0.5, 0.06, sin(a) * 0.5), stone if j % 3 else dark)
+		st.rotation = Vector3(_rng.randf_range(-0.2, 0.2), -a, _rng.randf_range(-0.2, 0.2))
+	for j in 3:
+		var lg := _mesh(_cyl(0.06, 0.07, 0.8), wood, Vector3(0, 0.1, 0), Vector3(PI / 2.0 - 0.25, TAU * j / 3.0, 0))
+		lg.position += Vector3(cos(TAU * j / 3.0), 0, -sin(TAU * j / 3.0)) * 0.05
+	var coals := _glow(Color("ff5a1a"), 2.2)
+	_mesh(_cyl(0.3, 0.34, 0.04), coals, Vector3(0, 0.03, 0))
+	var cols := [Color("ff7a20"), Color("ffb040"), Color("ffe08a")]
+	for j in 5:
+		var h := 0.75 - j * 0.1
+		var r := 0.2 - j * 0.025
+		var fl := _mesh(_cyl(0.0, r, h), _glow(cols[mini(j, 2)], 3.5), Vector3(0, 0, 0))
+		var off := Vector3(_rng.randf_range(-0.1, 0.1), 0, _rng.randf_range(-0.1, 0.1)) if j > 0 else Vector3.ZERO
+		var pivot := Node3D.new()
+		pivot.position = off + Vector3(0, 0.05, 0)
+		_props_root.add_child(pivot)
+		fl.get_parent().remove_child(fl)
+		pivot.add_child(fl)
+		fl.position = Vector3(0, h / 2.0, 0)
+		_flames.append([pivot, _rng.randf_range(7.0, 11.0), _rng.randf_range(0, TAU)])
+	_fire = OmniLight3D.new()
+	_fire.light_color = Color("ff9a40")
+	_fire.omni_range = 7.5
+	_fire.omni_attenuation = 1.3
+	_fire.light_energy = 2.6
+	_fire.shadow_enabled = true
+	_fire.position = Vector3(0, 0.9, 0)
+	_props_root.add_child(_fire)
+	var sp := CPUParticles3D.new()   # sparks
+	sp.amount = 26
+	sp.lifetime = 1.8
+	sp.preprocess = 2.0
+	sp.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	sp.emission_sphere_radius = 0.18
+	sp.position = Vector3(0, 0.35, 0)
+	sp.direction = Vector3(0, 1, 0)
+	sp.spread = 18.0
+	sp.gravity = Vector3(0.15, 0.4, -0.1)
+	sp.initial_velocity_min = 0.5
+	sp.initial_velocity_max = 1.3
+	var q := QuadMesh.new()
+	q.size = Vector2(0.045, 0.045)
+	var qm := _glow(Color("ffb050"), 4.0)
+	qm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	qm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	q.material = qm
+	sp.mesh = q
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 1))
+	fade.set_color(fade.get_point_count() - 1, Color(1, 0.4, 0.1, 0))
+	sp.color_ramp = fade
+	_props_root.add_child(sp)
+	# --- the family tomb at the back: steps, walls, columns, a pediment, a door with a faint light behind it
+	var tomb := Node3D.new()
+	tomb.position = _g(5.9, 0.0)
+	tomb.rotation.y = face
+	_props_root.add_child(tomb)
+	_box(Vector3(2.4, 0.12, 0.7), Vector3(0, 0.06, 1.05), stone, tomb)
+	_box(Vector3(2.6, 0.12, 0.5), Vector3(0, 0.06, 1.3), dark, tomb)
+	_box(Vector3(2.2, 1.9, 1.6), Vector3(0, 1.07, 0), stone, tomb)
+	_box(Vector3(2.5, 0.16, 1.9), Vector3(0, 2.08, 0.05), dark, tomb)
+	var roof := PrismMesh.new()
+	roof.size = Vector3(2.5, 0.7, 1.9)
+	_mesh(roof, dark, Vector3(0, 2.51, 0.05), Vector3.ZERO, tomb)
+	for x in [-0.85, 0.85]:
+		_mesh(_cyl(0.11, 0.13, 1.85), stone, Vector3(x, 1.05, 0.88), Vector3.ZERO, tomb)
+	_box(Vector3(0.8, 1.3, 0.06), Vector3(0, 0.77, 0.81), _rock_mat(Color("120f0d")), tomb)
+	_box(Vector3(0.7, 0.04, 0.02), Vector3(0, 0.95, 0.85), iron, tomb)
+	_box(Vector3(0.03, 1.2, 0.02), Vector3(0, 0.77, 0.85), iron, tomb)
+	var slit := _box(Vector3(0.5, 0.05, 0.02), Vector3(0, 0.16, 0.84), _glow(Color("8fd0b0"), 1.6), tomb)
+	slit.name = "doorlight"
+	_box(Vector3(0.06, 0.5, 0.06), Vector3(0, 3.0, 0.4), stone, tomb)
+	_box(Vector3(0.3, 0.06, 0.06), Vector3(0, 3.1, 0.4), stone, tomb)
+	var gl := OmniLight3D.new()
+	gl.light_color = Color("8fd0b0")
+	gl.omni_range = 2.2
+	gl.light_energy = 0.6
+	gl.position = Vector3(0, 0.4, 1.3)
+	tomb.add_child(gl)
+	# --- graves in two loose rows on each side of the path to the tomb
+	for side in [-1.0, 1.0]:
+		for row in 2:
+			for j in 3:
+				var back := 4.0 + row * 1.05 + _rng.randf_range(-0.12, 0.12)
+				var right: float = side * (1.5 + j * 0.85 + row * 0.3) + _rng.randf_range(-0.1, 0.1)
+				_grave(_g(back, right), face + _rng.randf_range(-0.18, 0.18), [stone, dark, moss][_rng.randi() % 3])
+	# --- the iron fence behind it all and up the sides
+	var fence := Node3D.new()
+	_props_root.add_child(fence)
+	var spans := [[Vector2(6.6, -4.2), Vector2(6.6, 4.2)], [Vector2(6.6, -4.2), Vector2(3.0, -4.2)], [Vector2(6.6, 4.2), Vector2(3.0, 4.2)]]
+	for sp2 in spans:
+		var a: Vector2 = sp2[0]
+		var b: Vector2 = sp2[1]
+		var n := int(a.distance_to(b) / 0.32)
+		for j in n + 1:
+			var c := a.lerp(b, float(j) / n)
+			var at := _g(c.x, c.y)
+			_box(Vector3(0.04, 1.1, 0.04), at + Vector3(0, 0.55, 0), iron, fence)
+			var tip := _mesh(_cyl(0.0, 0.045, 0.14), iron, at + Vector3(0, 1.17, 0), Vector3.ZERO, fence)
+			tip.mesh.radial_segments = 4
+		var pa := _g(a.x, a.y)
+		var pb := _g(b.x, b.y)
+		for y in [0.25, 0.95]:
+			var rail := _box(Vector3(0.03, 0.04, pa.distance_to(pb)), (pa + pb) / 2.0 + Vector3(0, y, 0), iron, fence)
+			rail.look_at_from_position(rail.position, pb + Vector3(0, y, 0), Vector3.UP)
+		for c2 in [a, b]:
+			var at2 := _g(c2.x, c2.y)
+			_box(Vector3(0.22, 1.4, 0.22), at2 + Vector3(0, 0.7, 0), stone, fence)
+			_box(Vector3(0.28, 0.1, 0.28), at2 + Vector3(0, 1.45, 0), dark, fence)
+	# --- dead trees and two lanterns on posts by the tomb path
+	_dead_tree(_g(5.4, -2.5), bark, 2.8)
+	_dead_tree(_g(6.0, 2.6), bark, 3.3)
+	_dead_tree(_g(-3.4, 2.3), bark, 2.2)
+	# --- up front: a grave dug and waiting, its earth heaped, a spade in it; a heap of bones by the path
+	var dig := Node3D.new()
+	dig.position = _g(-2.4, -1.3)
+	dig.rotation.y = face + 0.2
+	_props_root.add_child(dig)
+	var earth := _rock_mat(Color("3a3026"))
+	_box(Vector3(0.6, 0.02, 1.1), Vector3(0, 0.005, 0), _rock_mat(Color("0a0807")), dig)
+	for e in [Vector3(-0.42, 0, 0), Vector3(0.42, 0, 0.1), Vector3(0, 0, -0.62)]:
+		var heap := SphereMesh.new()
+		heap.radius = 0.32
+		heap.height = 0.3
+		heap.radial_segments = 8
+		heap.rings = 4
+		_mesh(heap, earth, e, Vector3.ZERO, dig).scale = Vector3(1.0, 1.0, 1.5 if e.z == 0 else 1.0)
+	var spade := Node3D.new()
+	spade.position = Vector3(0.5, 0.0, -0.35)
+	spade.rotation = Vector3(0.3, 0, -0.25)
+	dig.add_child(spade)
+	_mesh(_cyl(0.02, 0.02, 0.9), wood, Vector3(0, 0.55, 0), Vector3.ZERO, spade)
+	_box(Vector3(0.18, 0.04, 0.04), Vector3(0, 1.0, 0), wood, spade)
+	_box(Vector3(0.17, 0.24, 0.02), Vector3(0, 0.08, 0), iron, spade)
+	var bone := _rock_mat(Color("cfc6ae"))
+	var pile := _g(-2.0, 1.9)
+	for j in 9:
+		var bn := _mesh(_cyl(0.025, 0.03, _rng.randf_range(0.25, 0.45)), bone, pile + Vector3(_rng.randf_range(-0.25, 0.25), 0.04 + j * 0.012, _rng.randf_range(-0.25, 0.25)), Vector3(PI / 2.0, _rng.randf_range(0, TAU), _rng.randf_range(-0.2, 0.2)))
+		bn.rotation.x = PI / 2.0 + _rng.randf_range(-0.2, 0.2)
+	var skull := SphereMesh.new()
+	skull.radius = 0.1
+	skull.height = 0.18
+	_mesh(skull, bone, pile + Vector3(0.05, 0.14, 0.02))
+	for side in [-1.0, 1.0]:
+		var at3 := _g(4.4, side * 0.75)
+		_mesh(_cyl(0.04, 0.05, 1.5), iron, at3 + Vector3(0, 0.75, 0))
+		_box(Vector3(0.2, 0.04, 0.04), at3 + Vector3(0, 1.48, 0), iron)
+		var lamp := _box(Vector3(0.14, 0.2, 0.14), at3 + Vector3(0, 1.32, 0), _glow(Color("ffc870"), 3.0))
+		lamp.rotation.y = face
+		_light(at3 + Vector3(0, 1.4, 0), Color("ffb860"), 3.5)
+	# flagstones of the path from the fire to the tomb's steps
+	for j in 4:
+		var sl := _box(Vector3(0.5, 0.03, 0.4), _g(3.6 + j * 0.5, _rng.randf_range(-0.06, 0.06)) + Vector3(0, 0.015, 0), stone)
+		sl.rotation.y = face + _rng.randf_range(-0.15, 0.15)
+	# low mist and slow motes over the graves
+	_drift(Color("7f9a8c"), 0.05, 22, 0.035)
+
+
+func _grave(at: Vector3, yaw: float, mat: Material) -> void:
+	var g := Node3D.new()
+	g.position = at
+	g.rotation.y = yaw
+	g.rotation.z = _rng.randf_range(-0.1, 0.1)
+	_props_root.add_child(g)
+	var kind := _rng.randi() % 3
+	var h := _rng.randf_range(0.45, 0.75)
+	if kind == 2:   # a cross
+		_box(Vector3(0.09, h + 0.2, 0.09), Vector3(0, (h + 0.2) / 2.0, 0), mat, g)
+		_box(Vector3(0.36, 0.09, 0.09), Vector3(0, h * 0.85, 0), mat, g)
+	else:   # a headstone, rounded at the top or square
+		_box(Vector3(0.44, h, 0.12), Vector3(0, h / 2.0, 0), mat, g)
+		if kind == 0:
+			_mesh(_cyl(0.22, 0.22, 0.12), mat, Vector3(0, h, 0), Vector3(PI / 2.0, 0, 0), g)
+	# the mound in front of it
+	var mound := _box(Vector3(0.5, 0.08, 0.8), Vector3(0, 0.04, 0.5), _rock_mat(Color("2e2a22")), g)
+	mound.rotation.x = 0.02
+
+
+func _dead_tree(at: Vector3, mat: Material, h: float) -> void:
+	var t := Node3D.new()
+	t.position = at
+	t.rotation.y = _rng.randf_range(0, TAU)
+	_props_root.add_child(t)
+	_mesh(_cyl(0.07, 0.16, h), mat, Vector3(0, h / 2.0, 0), Vector3(_rng.randf_range(-0.08, 0.08), 0, _rng.randf_range(-0.08, 0.08)), t)
+	for j in 5:
+		var y := h * _rng.randf_range(0.45, 0.95)
+		var ln := _rng.randf_range(0.5, 1.1) * (1.2 - y / h)
+		var b := Node3D.new()
+		b.position = Vector3(0, y, 0)
+		b.rotation = Vector3(0, TAU * j / 5.0 + _rng.randf_range(-0.4, 0.4), _rng.randf_range(0.6, 1.1))
+		t.add_child(b)
+		_mesh(_cyl(0.015, 0.045, ln), mat, Vector3(0, ln / 2.0, 0), Vector3.ZERO, b)
+		var tw := Node3D.new()
+		tw.position = Vector3(0, ln * 0.7, 0)
+		tw.rotation.z = _rng.randf_range(-0.9, -0.5)
+		b.add_child(tw)
+		_mesh(_cyl(0.008, 0.02, ln * 0.5), mat, Vector3(0, ln * 0.25, 0), Vector3.ZERO, tw)
+
+
+## Where your dead stand at home: around the fire on its far side, the hero in the middle of the near ring, a wider
+## ring behind; each faces the fire (and so the viewer).
+func yard_layout(units: Array) -> Dictionary:
+	var out := {}
+	var n := units.size()
+	var inner := mini(n, 6)
+	var outer := n - inner
+	for i in n:
+		var ring := 0 if i < inner else 1
+		var j := i if ring == 0 else i - inner
+		var m := inner if ring == 0 else outer
+		var r := 1.9 if ring == 0 else 3.05
+		var spread := deg_to_rad(150.0 if ring == 0 else 120.0)
+		var step := spread / maxf(1.0, float(m - 1)) if m > 1 else 0.0
+		step = minf(step, deg_to_rad(36.0 if ring == 0 else 28.0))
+		# the j-th of the ring takes the j-th place counted from the middle out, alternating sides
+		var ks := range(m)
+		var mid := (m - 1) / 2.0
+		ks.sort_custom(func(x, y): return absf(x - mid) < absf(y - mid) or (absf(x - mid) == absf(y - mid) and x > y))
+		var a: float = (ks[j] - mid) * step
+		out[str(units[i].key)] = _g(r * cos(a), r * sin(a))
+	return out
+
+
 # ---------- the fighters
 ## Where a unit stands: your side on the left (-X), the foes on the right (+X); the front rows face each other.
 func slot_pos(side: String, row: String, i: int, n: int) -> Vector3:
@@ -578,6 +873,8 @@ func sync(state: Dictionary, animate_new := true) -> void:
 				set_view(18.0, Vector2(-240, 10))
 			"town":
 				set_view(16.5, Vector2(-250, -10))
+			"yard":
+				set_view(YARD_VIEW, Vector2(-275, 110 - ui_bottom / 2.0))
 			_:
 				set_view(11.0, Vector2(-190, 30 - ui_bottom / 2.0))
 	if place:
@@ -588,7 +885,8 @@ func sync(state: Dictionary, animate_new := true) -> void:
 		units.append(state.hero)
 	units.append_array(state.get("army", []))
 	var foes: Array = state.get("foes", []) if state.get("mode", "town") != "town" else []
-	var pos := layout(units)
+	var home: bool = sc == "yard" and state.get("mode", "town") == "town"
+	var pos := yard_layout(units) if home else layout(units)
 	pos.merge(layout(foes))
 	if figure_style == "paintings":
 		_fetch_icons(units + foes)
@@ -606,10 +904,13 @@ func sync(state: Dictionary, animate_new := true) -> void:
 			f.clicked.connect(func(key): unit_clicked.emit(key))
 			f.hovered.connect(_on_hover)
 			figures[k] = f
+			if home:
+				f.set_yard(true, -pos[k], true)
 			if animate_new:
 				f.emerge()
 		else:
 			f.refresh(u)
+			f.set_yard(home, -pos[k])
 			if f.home != pos[k]:
 				f.home = pos[k]
 				create_tween().tween_property(f, "position", pos[k], 0.35)
