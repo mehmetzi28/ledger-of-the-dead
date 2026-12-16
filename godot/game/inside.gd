@@ -2213,6 +2213,23 @@ static func gates():
 		return {"i": i, "name": (d.get("name") if d is Dictionary else J.g(d, "name")), "blurb": (d.get("blurb") if d is Dictionary else J.g(d, "blurb")), "unlock": J.g(J.gi(L_GameData.RK, i), "unlock"), "locked": lock, "can": ((not not (road is Array or road is Dictionary or (road and road == road))) if J.t(((not (lock is Array or lock is Dictionary or (lock and lock == lock))) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)) else ((not (lock is Array or lock is Dictionary or (lock and lock == lock))) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)), "why": (("Sealed" if J.eq(i, L_GameData.ABBEY) else ("Needs level " + J.s(J.g(J.gi(L_GameData.RK, i), "unlock")))) if (lock is Array or lock is Dictionary or (lock and lock == lock)) else ("No watches left today" if J.le((L_GameData.S.get("watches") if L_GameData.S is Dictionary else J.g(L_GameData.S, "watches")), 0.0) else ("Out of reach today" if not (road is Array or road is Dictionary or (road and road == road)) else "")))}
 	return J.mc_map(L_GameData.DUNGEONS, _f1)
 
+## R88: the day's weather and season for the client's sky: the kind, its name and rule, the season, and whether the
+## player has met the weather yet (the bell or a faith: wxSeen), and how often a storm strikes.
+static func wx_now() -> Dictionary:
+	var k := str(L_GameWx.wxNow())
+	var W = J.gi(L_GameWx.WEATHER, k)
+	var sid = L_GameWx.seasonNow()
+	var out := {"k": k, "seen": J.t(L_GameWx.wxSeen()), "every": int(J.n(L_GameWx.WX_STORM_EVERY)), "season": str(sid) if sid != null else ""}
+	if W is Dictionary:
+		out["name"] = str(tx(W.get("name")))
+		out["d"] = str(tx(W.get("d")))
+	if sid != null:
+		var so = L_GameWx.seasonOf(L_GameData.S.get("day") if L_GameData.S is Dictionary else null)
+		if so is Dictionary:
+			out["sname"] = str(tx(so.get("name")))
+			out["sd"] = str(tx(so.get("d")))
+	return out
+
 static func state():
 	var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 	var r = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
@@ -2236,6 +2253,7 @@ static func state():
 		pass
 	if o is Dictionary: o["world"] = world()
 	else: J.sk(o, "world", world())
+	o["wx"] = wx_now()   # R88: the day's weather and season, for the sky the client draws
 	if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"):
 		if o is Dictionary: o["gates"] = gates()
 		else: J.sk(o, "gates", gates())

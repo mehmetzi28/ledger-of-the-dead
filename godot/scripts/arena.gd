@@ -199,6 +199,11 @@ func _process(dt: float) -> void:
 			fl[0].scale = Vector3(1.0 + (k - 1.0) * 0.4, k, 1.0 + (k - 1.0) * 0.4)
 	if _fire and is_instance_valid(_fire):
 		_fire.light_energy = 2.6 + 0.5 * sin(_t * 9.0) + 0.3 * sin(_t * 15.3 + 1.0) + 0.2 * sin(_t * 3.1)
+	if _sky_storm and _flash_t <= 0.0:   # R88: far off, now and then, the storm lights the sky
+		_next_flash -= dt
+		if _next_flash <= 0.0:
+			_next_flash = _rng.randf_range(5.0, 12.0)
+			lightning(false)
 	for b in _bobbers:
 		if is_instance_valid(b[0]):
 			b[0].position.y = b[1] + 0.12 * sin(_t * 0.9 + b[2])
@@ -219,6 +224,8 @@ func set_theme(gate: int) -> void:
 	_env.background_color = th[1]
 	_env.ambient_light_color = th[2].darkened(0.55)
 	_env.fog_light_color = th[1].lightened(0.05)
+	_fog_base = _env.fog_light_color
+	_wx_key = ""   # R88: the new place gets the day's sky again
 	_sun.light_color = th[2]
 	for c in _floor_root.get_children():
 		c.queue_free()
@@ -1304,6 +1311,7 @@ func sync(state: Dictionary, animate_new := true) -> void:
 				set_view(YARD_VIEW, Vector2(-275, 110 - ui_bottom / 2.0))
 			_:
 				set_view(11.0, Vector2(-190, 30 - ui_bottom / 2.0))
+	set_weather(state.get("wx", {}) if state.get("wx") is Dictionary else {})
 	if place:
 		set_target("")
 		return
@@ -1910,3 +1918,343 @@ func fx_demo() -> void:
 func menu_view() -> void:
 	_view = "menu"
 	set_view(8.5, Vector2(330, 60))
+
+
+# ---------- R88: the day's weather, seen
+## Over the yard, the town walls in a siege and the maps: rain, a storm with lightning, blood rain, snow, fog or heat
+## haze; on a clear day the season shows instead (thaw: fireflies, high sun: drifting seed fluff, harvest: falling
+## leaves, the long dark: a few flakes). Rooms under the ground keep their own air; a storm's strike still lights them.
+var _sky: Node3D
+var _wx_key := ""
+var _sky_storm := false
+var _next_flash := 3.0
+var _flash_t := 0.0
+var wx := {}
+var _fog_base := Color()
+
+func set_weather(w: Dictionary) -> void:
+	wx = w
+	var k := str(w.get("k", ""))
+	var big := _view == "valley" or _view == "town"
+	var outdoor := big or _view == "yard" or _theme == -1 or _theme == 12
+	var key := "%s|%s|%s" % [k, w.get("season", ""), "map" if big else ("out" if outdoor else "in")]
+	if key == _wx_key:
+		return
+	_wx_key = key
+	if _sky and is_instance_valid(_sky):
+		_sky.queue_free()
+	_sky = Node3D.new()
+	add_child(_sky)
+	_sky_storm = false
+	_env.fog_density = 0.012
+	_env.fog_light_color = _fog_base
+	if not outdoor or k == "":
+		return
+	var ext := Vector3(22.0, 0.1, 22.0) if big else Vector3(COLS / 2.0 + 1.5, 0.1, ROWS / 2.0 + 1.5)
+	var many := 2.6 if big else 1.0
+	match k:
+		"rain":
+			_rain(ext, Color(0.62, 0.7, 0.85, 0.55), int(520 * many), 10.0)
+			_splash(ext, Color(0.7, 0.78, 0.9, 0.5), int(90 * many))
+		"storm":
+			_rain(ext, Color(0.68, 0.74, 0.9, 0.6), int(820 * many), 13.0)
+			_splash(ext, Color(0.7, 0.78, 0.9, 0.5), int(140 * many))
+			_sky_storm = true
+			_next_flash = 2.5
+		"bloodrain":
+			_rain(ext, Color(0.72, 0.12, 0.12, 0.65), int(480 * many), 9.0)
+			_splash(ext, Color(0.75, 0.15, 0.12, 0.55), int(80 * many))
+		"snow":
+			_flakes(ext, Color(0.92, 0.95, 1.0, 0.95), int(1100 * many), 0.1, 0.8)
+			if not big:
+				_snow_cover(0.75)
+		"fog":
+			_env.fog_density = 0.022
+			_env.fog_light_color = Color("444852")
+			_mist(ext, int(40 * many))
+		"heat":
+			_motes_rise(ext, Color(1.0, 0.62, 0.3, 0.5), int(90 * many))
+		_:
+			match str(w.get("season", "")):
+				"thaw": _fireflies(ext, Color("b6ff7a"), int(70 * many))
+				"sun": _flakes(ext, Color(0.95, 0.92, 0.8, 0.55), int(70 * many), 0.05, 0.25)
+				"harvest": _leaves(ext, int(330 * many))
+				"dark":
+					_flakes(ext, Color(0.9, 0.94, 1.0, 0.85), int(160 * many), 0.07, 0.5)
+					if not big:
+						_snow_cover(0.35)
+
+
+func _sky_parts(ext: Vector3, amount: int, life: float, height: float) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.amount = maxi(1, amount)
+	p.lifetime = life
+	p.preprocess = life
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = ext
+	p.position = Vector3(0, height, 0)
+	p.local_coords = false
+	_sky.add_child(p)
+	return p
+
+
+func _sky_mat(c: Color, glow := 0.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = c
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.vertex_color_use_as_albedo = true
+	if glow > 0.0:
+		m.emission_enabled = true
+		m.emission = Color(c.r, c.g, c.b)
+		m.emission_energy_multiplier = glow
+	return m
+
+
+func _rain(ext: Vector3, c: Color, amount: int, speed: float) -> void:
+	var p := _sky_parts(ext, amount, 9.0 / speed, 8.0)
+	p.direction = Vector3(0.12, -1, 0.05)
+	p.spread = 2.0
+	p.gravity = Vector3.ZERO
+	p.initial_velocity_min = speed * 0.85
+	p.initial_velocity_max = speed
+	var q := QuadMesh.new()
+	q.size = Vector2(0.018, 0.5)
+	var m := _sky_mat(c)
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	q.material = m
+	p.mesh = q
+
+
+func _splash(ext: Vector3, c: Color, amount: int) -> void:   # little rings where the drops land
+	var p := _sky_parts(Vector3(ext.x, 0.0, ext.z), amount, 0.45, 0.03)
+	p.gravity = Vector3.ZERO
+	p.initial_velocity_max = 0.0
+	var q := TorusMesh.new()
+	q.inner_radius = 0.045
+	q.outer_radius = 0.06
+	q.rings = 10
+	q.ring_segments = 3
+	q.material = _sky_mat(c)
+	p.mesh = q
+	p.scale_amount_min = 0.6
+	p.scale_amount_max = 1.6
+	var grow := Curve.new()
+	grow.add_point(Vector2(0, 0.2))
+	grow.add_point(Vector2(1, 1.0))
+	p.scale_amount_curve = grow
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 1))
+	fade.set_color(1, Color(1, 1, 1, 0))
+	p.color_ramp = fade
+
+
+func _flakes(ext: Vector3, c: Color, amount: int, size: float, speed: float) -> void:
+	var p := _sky_parts(ext, amount, 7.0 / speed, 6.0)
+	p.direction = Vector3(0.2, -1, 0.1)
+	p.spread = 30.0
+	p.gravity = Vector3(0.05, 0, 0)
+	p.initial_velocity_min = speed * 0.6
+	p.initial_velocity_max = speed
+	var q := QuadMesh.new()
+	q.size = Vector2(size, size)
+	var m := _sky_mat(c, 0.6)
+	m.albedo_texture = _soft_dot(Color(1, 1, 1, 1))
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	q.material = m
+	p.mesh = q
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 0))
+	fade.add_point(0.08, Color(1, 1, 1, 1))
+	fade.set_color(fade.get_point_count() - 1, Color(1, 1, 1, 1))
+	p.color_ramp = fade
+
+
+func _soft_dot(inner: Color) -> GradientTexture2D:
+	var g := Gradient.new()
+	g.set_color(0, inner)
+	g.set_color(1, Color(inner.r, inner.g, inner.b, 0.0))
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(1.0, 0.5)
+	t.width = 64
+	t.height = 64
+	return t
+
+
+func _mist(ext: Vector3, amount: int) -> void:   # low banks of fog drifting across
+	var p := _sky_parts(Vector3(ext.x, 0.35, ext.z), amount, 16.0, 0.7)
+	p.direction = Vector3(1, 0, 0.3)
+	p.spread = 10.0
+	p.gravity = Vector3.ZERO
+	p.initial_velocity_min = 0.15
+	p.initial_velocity_max = 0.35
+	var q := QuadMesh.new()
+	q.size = Vector2(6.0, 2.8)
+	var m := _sky_mat(Color(0.85, 0.86, 0.9, 0.7))
+	m.albedo_texture = _soft_dot(Color(1, 1, 1, 1))
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.vertex_color_use_as_albedo = true
+	q.material = m
+	p.mesh = q
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 0))
+	fade.add_point(0.3, Color(1, 1, 1, 0.55))
+	fade.add_point(0.7, Color(1, 1, 1, 0.55))
+	fade.set_color(fade.get_point_count() - 1, Color(1, 1, 1, 0))
+	p.color_ramp = fade
+
+
+func _snow_cover(amount: float) -> void:   # snow lying in patches on the ground, thicker away from the fire
+	var tex := NoiseTexture2D.new()
+	tex.width = 256
+	tex.height = 192
+	var n := FastNoiseLite.new()
+	n.seed = 88
+	n.frequency = 0.02
+	tex.noise = n
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1, 1, 1, 0.0))
+	ramp.add_point(clampf(0.75 - amount * 0.5, 0.05, 0.9), Color(1, 1, 1, 0.0))
+	ramp.set_color(ramp.get_point_count() - 1, Color(1, 1, 1, 0.92))
+	tex.color_ramp = ramp
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.86, 0.9, 0.97)
+	m.albedo_texture = tex
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.roughness = 0.9
+	var pl := PlaneMesh.new()
+	pl.size = Vector2(COLS * TILE, ROWS * TILE)
+	var mi := MeshInstance3D.new()
+	mi.mesh = pl
+	mi.material_override = m
+	mi.position = Vector3(0, 0.012, 0)
+	_sky.add_child(mi)
+
+
+func _motes_rise(ext: Vector3, c: Color, amount: int) -> void:   # heat: warm dust lifting off the ground
+	var p := _sky_parts(Vector3(ext.x, 0.1, ext.z), amount, 5.0, 0.1)
+	p.direction = Vector3(0, 1, 0)
+	p.spread = 20.0
+	p.gravity = Vector3.ZERO
+	p.initial_velocity_min = 0.25
+	p.initial_velocity_max = 0.55
+	var q := QuadMesh.new()
+	q.size = Vector2(0.06, 0.06)
+	var m := _sky_mat(c, 2.0)
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	q.material = m
+	p.mesh = q
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 0))
+	fade.add_point(0.3, Color(1, 1, 1, 1))
+	fade.set_color(fade.get_point_count() - 1, Color(1, 1, 1, 0))
+	p.color_ramp = fade
+
+
+func _fireflies(ext: Vector3, c: Color, amount: int) -> void:
+	var p := _sky_parts(Vector3(ext.x, 0.6, ext.z), amount, 4.0, 0.9)
+	p.direction = Vector3(0, 1, 0)
+	p.spread = 180.0
+	p.gravity = Vector3.ZERO
+	p.initial_velocity_min = 0.05
+	p.initial_velocity_max = 0.25
+	p.damping_min = 0.0
+	p.damping_max = 0.05
+	var q := QuadMesh.new()
+	q.size = Vector2(0.1, 0.1)
+	var m := _sky_mat(c, 4.0)
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	q.material = m
+	p.mesh = q
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 0))
+	fade.add_point(0.25, Color(1, 1, 1, 1))
+	fade.add_point(0.5, Color(1, 1, 1, 0.2))
+	fade.add_point(0.75, Color(1, 1, 1, 1))
+	fade.set_color(fade.get_point_count() - 1, Color(1, 1, 1, 0))
+	p.color_ramp = fade
+
+
+func _leaves(ext: Vector3, amount: int) -> void:   # harvest: leaves turning as they fall
+	for c in [Color("b5582a"), Color("c8892e"), Color("7a3a1e")]:
+		var p := _sky_parts(Vector3(ext.x, 1.8, ext.z), amount / 3, 10.0, 3.6)
+		p.direction = Vector3(0.4, -1, 0.2)
+		p.spread = 25.0
+		p.gravity = Vector3(0.04, -0.02, 0)
+		p.initial_velocity_min = 0.35
+		p.initial_velocity_max = 0.6
+		p.angular_velocity_min = -160.0
+		p.angular_velocity_max = 160.0
+		var q := QuadMesh.new()
+		q.size = Vector2(0.24, 0.15)
+		var m := _sky_mat(c)
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		q.material = m
+		p.mesh = q
+		var fade := Gradient.new()
+		fade.set_color(0, Color(1, 1, 1, 0))
+		fade.add_point(0.1, Color(1, 1, 1, 1))
+		fade.add_point(0.85, Color(1, 1, 1, 1))
+		fade.set_color(fade.get_point_count() - 1, Color(1, 1, 1, 0))
+		p.color_ramp = fade
+
+
+## A flash of lightning: the whole scene goes white-blue for a breath, a bolt falls (outdoors) and thunder follows.
+## strike: the storm's own blow in a fight (always loud); otherwise a far flash over the yard or a map.
+func lightning(strike: bool) -> void:
+	_flash_t = 0.5
+	var base := _env.ambient_light_energy
+	var col := _env.ambient_light_color
+	_env.ambient_light_color = Color("c8d4ff")
+	var tw := create_tween()
+	tw.tween_property(_env, "ambient_light_energy", 2.6 if strike else 1.6, 0.05)
+	tw.tween_property(_env, "ambient_light_energy", base * 1.3, 0.08)
+	tw.tween_property(_env, "ambient_light_energy", 2.0 if strike else 1.1, 0.05)
+	tw.tween_property(_env, "ambient_light_energy", base, 0.35)
+	tw.tween_callback(func():
+		_env.ambient_light_color = col
+		_flash_t = 0.0)
+	var outdoor := _view in ["yard", "valley", "town"] or _theme == 12
+	if outdoor:
+		var big := _view == "valley" or _view == "town"
+		var at := Vector3(_rng.randf_range(-1, 1) * (14.0 if big else 6.0), 0, _rng.randf_range(-1, 1) * (12.0 if big else 4.0))
+		var pts: Array[Vector3] = [at + Vector3(_rng.randf_range(-1.5, 1.5), 14.0, _rng.randf_range(-1.5, 1.5))]
+		while pts[-1].y > 0.4:
+			var last: Vector3 = pts[-1]
+			var nxt := last.lerp(at, 0.22) + Vector3(_rng.randf_range(-0.6, 0.6), 0, _rng.randf_range(-0.6, 0.6))
+			nxt.y = last.y - _rng.randf_range(1.4, 2.4)
+			pts.append(Vector3(nxt.x, maxf(0.0, nxt.y), nxt.z))
+		var m := _fxmat(Color("dfe6ff"), 6.0)
+		for i in pts.size() - 1:
+			var cy := CylinderMesh.new()
+			cy.top_radius = 0.035
+			cy.bottom_radius = 0.05
+			cy.height = pts[i].distance_to(pts[i + 1])
+			cy.radial_segments = 5
+			var seg := MeshInstance3D.new()
+			seg.mesh = cy
+			seg.material_override = m
+			_sky.add_child(seg)
+			seg.global_transform = Transform3D(Basis(Quaternion(Vector3.UP, (pts[i] - pts[i + 1]).normalized())), (pts[i] + pts[i + 1]) / 2.0)
+		var light := OmniLight3D.new()
+		light.light_color = Color("c8d4ff")
+		light.light_energy = 6.0
+		light.omni_range = 9.0
+		light.position = at + Vector3(0, 1.5, 0)
+		_sky.add_child(light)
+		var tw2 := create_tween()
+		tw2.tween_property(m, "albedo_color:a", 0.0, 0.3).set_delay(0.12)
+		tw2.parallel().tween_property(light, "light_energy", 0.0, 0.3).set_delay(0.12)
+		tw2.tween_callback(func():
+			for n in (_sky.get_children() if is_instance_valid(_sky) else []):
+				if n is MeshInstance3D and n.material_override == m:
+					n.queue_free()
+			if is_instance_valid(light):
+				light.queue_free())
+		_ring_pulse(Vector3(at.x, 0.05, at.z), Color("c8d4ff"), 0.8, 0.35)
+	Sound.play("thunder")
