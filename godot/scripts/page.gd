@@ -384,17 +384,37 @@ func _split_spans(g: GridContainer) -> Container:
 
 func _frame(n: Dictionary, inner: Control) -> PanelContainer:
 	var p := PanelContainer.new()
+	var bw: Array = n.get("bw", [1, 1, 1, 1])
+	var pad: Array = n.get("pad", [])
+	if n.has("bd") and bw.size() == 4 and int(bw[0]) >= 1 and int(bw[1]) >= 1 and int(bw[2]) >= 1:
+		# A5: a boxed frame is a card plate (cut corners, lit from above); a coloured left edge becomes its strip
+		var bg := Color(str(n.bg)) if n.has("bg") else Color(0, 0, 0, 0)
+		var strip := Color(str(n.bdl)) if n.has("bdl") else Color(0, 0, 0, 0)
+		var lw := mini(4, int(bw[3]))
+		if n.has("bdl"):
+			lw = maxi(lw, 3)
+		var cs: StyleBoxTexture = Gothic.card(Color(str(n.bd)), lw, bg, strip).duplicate()
+		if pad.size() == 4:
+			cs.content_margin_top = clampf(float(pad[0]), 3, 18)
+			cs.content_margin_right = clampf(float(pad[1]), 4, 20)
+			cs.content_margin_bottom = clampf(float(pad[2]), 3, 18)
+			cs.content_margin_left = clampf(float(pad[3]), 4, 20) + maxi(0, lw - 1)
+		else:
+			cs.set_content_margin_all(8)
+			cs.content_margin_left += maxi(0, lw - 1)
+		p.add_theme_stylebox_override("panel", cs)
+		p.mouse_filter = Control.MOUSE_FILTER_PASS
+		p.add_child(inner)
+		return p
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(str(n.bg)) if n.has("bg") else Color(0, 0, 0, 0)
 	if n.has("bd"):
 		sb.border_color = Color(str(n.bd))
-		var bw: Array = n.get("bw", [1, 1, 1, 1])
 		sb.border_width_top = mini(3, int(bw[0]))
 		sb.border_width_right = mini(3, int(bw[1]))
 		sb.border_width_bottom = mini(3, int(bw[2]))
 		sb.border_width_left = mini(4, int(bw[3]))
 	sb.set_corner_radius_all(int(n.get("rad", 2)))
-	var pad: Array = n.get("pad", [])
 	if pad.size() == 4:
 		sb.content_margin_top = clampf(float(pad[0]), 3, 18)
 		sb.content_margin_right = clampf(float(pad[1]), 4, 20)

@@ -154,19 +154,7 @@ func _label(txt: String, c: Color, px := 15, font: Font = null, wrap := true) ->
 
 func _card_box(edge: Color, left := 4) -> PanelContainer:
 	var p := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("15110e")
-	sb.border_color = edge.darkened(0.45)
-	sb.set_border_width_all(1)
-	sb.border_width_left = left
-	sb.set_corner_radius_all(4)
-	sb.content_margin_left = 10
-	sb.content_margin_right = 10
-	sb.content_margin_top = 8
-	sb.content_margin_bottom = 8
-	sb.shadow_color = Color(0, 0, 0, 0.45)
-	sb.shadow_size = 3
-	p.add_theme_stylebox_override("panel", sb)
+	p.add_theme_stylebox_override("panel", Gothic.card(edge, left))   # A5: a plate with a strip in the edge colour
 	return p
 
 
