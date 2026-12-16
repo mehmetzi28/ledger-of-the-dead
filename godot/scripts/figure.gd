@@ -584,6 +584,8 @@ func cast() -> void:
 
 
 func flash(c := Color(1, 0.3, 0.2)) -> void:
+	if _rig and not down:
+		_rig.hit()
 	if _sprite:
 		_sprite.modulate = Color(1, 1, 1).lerp(c, 0.6) * 1.8
 		create_tween().tween_property(_sprite, "modulate", Color(0.92, 0.88, 0.82) if not down else Color(0.35, 0.33, 0.3), 0.3)

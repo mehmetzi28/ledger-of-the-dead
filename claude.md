@@ -22,6 +22,6 @@ Ledger of the Dead: a necromancer RPG made in Godot 4.8. Since the cut-over (R53
 - A new page goes in `HOMES` and `HOME_PANEL`; a new building needs a `TOWN_PLAN` spot. Words in the glossary `TERMS` must not appear in player text.
 - Turkish: every new UI string needs a `TR_DICT` entry (`godot/data/tr.json`, numbers as `#`); text containing names uses a `TR_RX` pattern.
 - Any new random roll must be skipped when its feature is off, or it reshuffles the fixed-seed bots.
-- Look: dark, worn and textured, not cartoonish; no italic fonts. Blue and purple are only for Rare and Epic items, except mana, which is blue. Original art only.
+- Look: dark, worn and textured, not cartoonish; no italic fonts. Blue and purple are only for Rare and Epic items, except mana, which is blue. Art is our own or from CC0 packs (KayKit, in `godot/art/`, recoloured to the palette); never copy another game's look. Art direction: [docs/design/08-art.md](docs/design/08-art.md).
 - Line endings are LF everywhere.
 - Never publish or deploy the game.

@@ -1,0 +1,65 @@
+# 08 Art direction
+
+Mehmet, 2026-12-16: "game looks ugly ... all of it", then "using assets might help?". He chose (decision card) to use
+**free CC0 asset packs by Kay Lousberg (KayKit), recoloured dark**, in place of the bodies and props built in code. Menus
+stay drawn in code and are restyled to the same palette. This replaces the older rule "original art only, nothing
+borrowed": CC0 packs are allowed. Copying another game's look is still not.
+
+## The look in one line
+
+A candlelit crypt at night: warm light on worn, desaturated shapes, black all around, and colour only where it means
+something (your green soul-fire, a foe's red eyes, gold for rank, blue for mana, rarity colours on items).
+
+## Palette
+
+| Use | Colour | Where it lives |
+|---|---|---|
+| Ink (the dark around everything) | `#0b0908` | `Gothic.INK` |
+| Stone (frames, floors) | `#3a342e` | `Gothic.STONE` |
+| Parchment (panels) | `#1c1612` | `Gothic.PARCH` |
+| Bone (text, skulls) | `#dccfb4` | `Gothic.BONE` |
+| Dim text | `#948a78` | `Gothic.DIM` |
+| Gold (rank, headings, crowns) | `#c9a24a` | `Gothic.GOLD` |
+| Crimson and blood (danger, foes) | `#8e1f1a`, `#b2342a` | `Gothic.CRIMSON`, `Gothic.BLOOD` |
+| Your dead's eyes and soul-fire | `#9dff8a`, `#7dff9a` | `model.gd` |
+| Foes' eyes | `#ff4a2a` | `model.gd` |
+
+Blue and purple stay reserved for Rare and Epic items and for mana. Fonts stay Cinzel (headings) and EB Garamond
+(text), no italics.
+
+## Asset packs (all CC0, free tiers, licences beside the files)
+
+| Pack | In the game | Folder |
+|---|---|---|
+| KayKit Skeletons 1.1 | your raised dead (warrior, minion, rogue, mage) and their weapons | `godot/art/kaykit/chars`, `gear` |
+| KayKit Adventurers 2.0 | the living foes (knight, mage, hooded cultist, barbarian, ranger) and the necromancer | `chars`, `gear` |
+| KayKit Character Animations 1.1 | one shared rig: idle, attacks, casting, hits, deaths, walking, skeletons' awakening | `anims` |
+| KayKit Halloween Bits, Dungeon Remastered | props and rooms (round A2) | not yet |
+
+How to fetch a pack again: itch.io's free download (see the project notes); Kenney's site does not answer the cloud
+container.
+
+**Recolour recipe** (once per pack atlas, results in `godot/art/kaykit/tex`): saturation x0.45, brightness x0.72,
+contrast x1.15, red x1.04, blue x0.86. The hooded figures use `shade_texture.png` (the rogue atlas at saturation x0.1,
+brightness x0.42) so they wear grey, not the pack's green. Each creature's own colour (its `MAT` colour) washes the atlas
+by 35%, so two kinds wearing the same body still differ. The packs' hats are hidden: they read as toys.
+
+## Who wears what (`scripts/kaykit.gd`)
+
+- The necromancer: the hooded figure in violet-grey with a skull staff burning in the weapon's tier colour.
+- Your raised dead: skeletons by role (vanguard warrior with axe and shield, reaper rogue with two blades, hexer and
+  mender mage, others minion). A raised spirit is a pale hooded shade.
+- Living foes by material: metal a knight, cloth a mage (casters) or a hooded cultist, flesh a barbarian, wood a ranger,
+  spirit a shade; bone foes are skeletons.
+- No pack body yet (kept in code): stone (golems), glass (crystals), chitin and insects, fur, hounds, rats, beetles.
+- Bosses wear a dark gold crown, elites a torc. Corpses on the raise screen keep their living shape.
+- Options: `Model.kits_on = false` brings back the bodies built in code.
+
+## Rounds
+
+| Round | What | State |
+|---|---|---|
+| A1 | KayKit fighters in fights, the yard, corpses, army cards, valley and town walkers; attack, cast, hit, death and walk animations | this PR |
+| A2 | Rooms and props: Halloween Bits graveyard (yard, valley), Dungeon Remastered walls, floors, doors, braziers for the gate rooms | next |
+| A3 | Town and valley buildings from pack pieces; the remaining creatures (golems, beasts, insects) | |
+| A4 | Light and colour pass (one grade for the 3D view), UI frames and panels restyled to the palette, title screen | |

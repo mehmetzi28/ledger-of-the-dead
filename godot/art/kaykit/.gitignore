@@ -1,0 +1,5 @@
+# textures Godot's importer pulls out of the .glb files (made again on import)
+chars/*_texture.png
+chars/*_texture.png.import
+anims/*.png
+anims/*.png.import
