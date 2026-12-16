@@ -235,6 +235,17 @@ static func _top():
 			J.fcall(eq, [J.g((old.get("life") if old is Dictionary else J.g(old, "life")), "wn"), 0.0])
 			J.fcall(eq, [J.g((old.get("life") if old is Dictionary else J.g(old, "life")), "souls"), 0.0])
 		J.fcall(test, ["History: a run keeps its turns, boss, best minion, level, damage, omen and curse; old runs render without them", _f14])
+		J.fcall(test, ["History: a run saved without some numbers shows them as 0 on the native card, never a broken number", func():
+			var was := L_Screens.native
+			L_Screens.native = true
+			L_Screens.reset()
+			L_Screens.runs_place([{"d": 3.0, "g": 0.0, "res": "left"}], ["The Rat Warren"], {"left": "Left"})
+			var d: Dictionary = L_Screens._lists.get("runs", {})
+			L_Screens.native = was
+			L_Screens.reset()
+			J.fcall(eq, [J.length_(d.get("runs", [])), 1.0])
+			for p in d.runs[0].n:
+				J.fcall(ok, [typeof(p[1]) == TYPE_FLOAT and not is_nan(p[1]), str(p[0])])])
 		var _f24 = func():
 			J.fcall(setLvl, [20.0])
 			var b = J.fcall(foe, [{"boss": true, "hp": 1000000.0}])

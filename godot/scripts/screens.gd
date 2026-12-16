@@ -582,6 +582,8 @@ func turntable(u: Dictionary, px: Vector2, pose := "stand") -> Control:
 	var cam := Camera3D.new()
 	cam.fov = 30.0
 	cam.position = Vector3(0, h * 0.62, h * 2.35)
+	if pose == "stand" and u.has("gear"):   # the hero holds a staff or lantern out to the side: step back so it stays in the frame as it turns
+		cam.position = Vector3(0, h * 0.6, h * 3.0)
 	cam.rotation_degrees.x = -7.0
 	sv.add_child(cam)
 	spin.rotation.y = -0.5
@@ -1649,7 +1651,9 @@ func _corpse(d: Dictionary, width: float) -> Control:   # a fallen body: its fac
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(col)
+	var body_w := 0.0   # the turntable's room beside the words
 	if d.get("fallen") is Dictionary and main.arena.figure_style == "models" and width >= 420.0:   # R93: the body itself
+		body_w = 150.0 + 2.0 + 12.0
 		var pose := "lie" if not tried else ("stand" if ok else "spent")
 		row.add_child(turntable(d.fallen, Vector2(150, 118), pose))
 	var top := HBoxContainer.new()
@@ -1674,7 +1678,7 @@ func _corpse(d: Dictionary, width: float) -> Control:   # a fallen body: its fac
 	var lb := VBoxContainer.new()
 	lb.add_theme_constant_override("separation", 1)
 	col.add_child(lb)
-	page.render(lb, d.get("lines", []), width - 24.0 - 92.0)
+	page.render(lb, d.get("lines", []), width - 24.0 - 92.0 - body_w)
 	var acts: Array = d.get("acts", [])
 	if not acts.is_empty():
 		var a := HFlowContainer.new()
@@ -2281,7 +2285,7 @@ func _run(r: Dictionary, L: Dictionary, width: float) -> Control:
 	stats.add_theme_constant_override("v_separation", 4)
 	for p in r.get("n", []):
 		var k := str(p[0])
-		var n := float(p[1])
+		var n := float(p[1]) if p[1] != null else 0.0
 		var cell := HBoxContainer.new()
 		cell.add_theme_constant_override("separation", 4)
 		cell.tooltip_text = str(L.get(k, k))

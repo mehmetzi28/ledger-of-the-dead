@@ -7,6 +7,7 @@ const Model = preload("res://scripts/model.gd")
 const KayKit = preload("res://scripts/kaykit.gd")
 const World = preload("res://scripts/world.gd")
 const Vfx = preload("res://scripts/vfx.gd")
+const Batch = preload("res://scripts/batch.gd")
 
 signal unit_clicked(key: String)
 signal inspect(key: String, on: bool)   # R75: the pointer is on a fighter, or left it
@@ -124,6 +125,10 @@ func _ready() -> void:
 	_sun.rotation_degrees = Vector3(-52, 25, 0)
 	_sun.light_energy = 0.75
 	_sun.shadow_enabled = true
+	# the camera looks straight down a fixed slant (orthogonal): one shadow map covers the whole field, where the
+	# default four splits drew every caster four times
+	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	_sun.directional_shadow_max_distance = 60.0
 	add_child(_sun)
 
 	_floor_root = Node3D.new()
@@ -311,6 +316,12 @@ func set_theme(gate: int) -> void:
 		_kit_walls(gate, th)
 	if Model.kits_on:
 		_q_dress(gate, th)   # Q1: the Quaternius props and plants round the field's edges
+	# the room's still pieces drawn in bulk (a hundred stones and candles as a few draws); what moves stays apart
+	for fl in _flames:
+		fl[0].set_meta("live", true)
+	for b in _bobbers:
+		b[0].set_meta("live", true)
+	Batch.bake(_props_root)
 
 
 func _glow(c: Color, energy := 3.0) -> StandardMaterial3D:
@@ -1102,6 +1113,7 @@ func _add_yard(th: Array) -> void:
 	_fire.omni_attenuation = 1.3
 	_fire.light_energy = 2.6
 	_fire.shadow_enabled = true
+	_fire.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID   # two passes, not a cube's six
 	_fire.position = Vector3(0, 0.9, 0)
 	_props_root.add_child(_fire)
 	var sp := CPUParticles3D.new()   # sparks
@@ -2713,12 +2725,12 @@ func _kit_walls(gate: int, th: Array) -> void:
 	_kit("pillar", Vector3(-6.95, 0, -4.95), 0.0, s * 0.8, wall_root)
 	for j in 4:
 		_kit("pillar_decorated" if j % 2 == 0 else "pillar", Vector3(-6.0 + (j + 1) * 2.48, 0, -4.95), 0.0, s * 0.5, wall_root)
+	var wm := StandardMaterial3D.new()   # one look for every wall piece, so their copies are drawn together
+	wm.albedo_texture = load(KayKit.ROOT + "props/dungeon_texture.png")
+	wm.albedo_color = tint
+	wm.roughness = 0.95
 	for n in wall_root.find_children("*", "MeshInstance3D", true, false):
-		var m := StandardMaterial3D.new()
-		m.albedo_texture = load(KayKit.ROOT + "props/dungeon_texture.png")
-		m.albedo_color = tint
-		m.roughness = 0.95
-		n.material_override = m
+		n.material_override = wm
 	for at in [Vector3(-3.7, 1.55, -4.6), Vector3(3.7, 1.55, -4.6)]:   # torches on the wall
 		_kit("torch_mounted", at, 0.0, 0.7)
 		_light(at + Vector3(0, 0.4, 0.4), th[3], 5.0)

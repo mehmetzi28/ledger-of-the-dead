@@ -22,6 +22,7 @@ var _swing: Array[Node3D] = []   # R81: bells that rock in their towers
 const Model = preload("res://scripts/model.gd")
 const KayKit = preload("res://scripts/kaykit.gd")
 const FigureS = preload("res://scripts/figure.gd")
+const Batch = preload("res://scripts/batch.gd")
 var _land_sig := ""
 var _live: Node3D
 var _live_bob: Array[Node3D] = []
@@ -100,19 +101,28 @@ func _mat(key: String, c: Color, emit := 0.0, unshaded := false) -> StandardMate
 	return m
 
 
+# shapes of one size share one mesh, so Batch can draw their copies together
+static var _shapes := {}
+
 func _box(parent: Node3D, size: Vector3, pos: Vector3, c: Color, rot := Vector3.ZERO) -> MeshInstance3D:
-	var b := BoxMesh.new()
-	b.size = size
-	return _mesh(parent, b, pos, _mat("b", c), rot)
+	var k := "b%s" % size
+	if not _shapes.has(k):
+		var b := BoxMesh.new()
+		b.size = size
+		_shapes[k] = b
+	return _mesh(parent, _shapes[k], pos, _mat("b", c), rot)
 
 
 func _cyl(parent: Node3D, r_top: float, r_bot: float, h: float, pos: Vector3, c: Color, sides := 12) -> MeshInstance3D:
-	var cy := CylinderMesh.new()
-	cy.top_radius = r_top
-	cy.bottom_radius = r_bot
-	cy.height = h
-	cy.radial_segments = sides
-	return _mesh(parent, cy, pos, _mat("c", c))
+	var k := "c%s|%s|%s|%d" % [r_top, r_bot, h, sides]
+	if not _shapes.has(k):
+		var cy := CylinderMesh.new()
+		cy.top_radius = r_top
+		cy.bottom_radius = r_bot
+		cy.height = h
+		cy.radial_segments = sides
+		_shapes[k] = cy
+	return _mesh(parent, _shapes[k], pos, _mat("c", c))
 
 
 func _mesh(parent: Node3D, mesh: Mesh, pos: Vector3, mat: Material, rot := Vector3.ZERO) -> MeshInstance3D:
@@ -191,6 +201,7 @@ func show_world(w: Dictionary, party := {}) -> void:
 			_land_sig = ls
 			_clear_land()
 			_valley(w)
+			_bake_land()
 		_valley_live(w, party)
 		return
 	_pos_id = ""
@@ -203,8 +214,17 @@ func show_world(w: Dictionary, party := {}) -> void:
 		_clear_land()
 		_town_at.clear()
 		_town(w)
+		_bake_land()
 	_clear_live()
 	_town_live(w, party)
+
+
+## The land never moves once built: its repeated pieces are drawn in bulk (Batch); what bobs or swings stays apart.
+func _bake_land() -> void:
+	for n in _bob + _swing:
+		if is_instance_valid(n):
+			n.set_meta("live", true)
+	Batch.bake(_root)
 
 
 func _clear_land() -> void:
@@ -1148,12 +1168,15 @@ func _valley_dress(w: Dictionary, rpts: Array[Vector3]) -> void:
 			_cyl(t, 0.03, 0.04, 0.2, Vector3(0, 0.1, 0), trunk, 5)
 			var m: Material = pine if _rng.randf() < 0.5 else pine2
 			for k in 3:
-				var cn := CylinderMesh.new()
-				cn.top_radius = 0.0
-				cn.bottom_radius = 0.26 - k * 0.06
-				cn.height = 0.34
-				cn.radial_segments = 7
-				_mesh(t, cn, Vector3(0, 0.3 + k * 0.17, 0), m)
+				var ck := "cone%d" % k
+				if not _shapes.has(ck):
+					var cn := CylinderMesh.new()
+					cn.top_radius = 0.0
+					cn.bottom_radius = 0.26 - k * 0.06
+					cn.height = 0.34
+					cn.radial_segments = 7
+					_shapes[ck] = cn
+				_mesh(t, _shapes[ck], Vector3(0, 0.3 + k * 0.17, 0), m)
 		else:
 			var t2 := Node3D.new()
 			t2.position = at

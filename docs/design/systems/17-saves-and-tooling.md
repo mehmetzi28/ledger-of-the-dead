@@ -31,7 +31,7 @@ godot --headless --path godot -- --hunt=150 --seed=1 --save=res://tests/fixtures
 - **Screenshots** (need a display; in the container use `xvfb-run -a -s "-screen 0 1600x900x24"` and
   `--rendering-driver opengl3`): `-- --shot=PATH --save=... --at=menu|enter|battle|raise|town|end` with `--gate=N`,
   `--tab=KEY`, `--do=...`, `--scroll=PX`, `--options`, `--inspect=N`, `--actcard=N`, `--wx=KIND[,SEASON]`, `--hour=N`,
-  `--fxdemo=S`, `--then=...` (presses after the shot point), `--walk=NODE,T` on the valley map.
+  `--fxdemo=S`, `--then=...` (presses after the shot point), `--walk=NODE,T` on the valley map, `--perf=SEC` (frame cost: draw calls, lights, meshes; with `--perfoff=...` and `--perfdump`).
 - **Gallery** (`-s res://dev/gallery.gd -- --out=PNG [--kits=0]`): every creature body in a row, for art review.
 - **Speed tools** in `godot/dev/`: `boot.gd`, `pagebench.gd`, `split.gd`, and `profile.py` (a per-function profile).
 - **Balance bot**: modes `market` and `full`, seeds 7700 and 9100; options in [docs/tuning.md](../../tuning.md) and the
