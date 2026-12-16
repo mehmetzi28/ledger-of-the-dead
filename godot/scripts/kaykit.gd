@@ -103,3 +103,20 @@ static func gear(name: String) -> Node3D:
 		return null
 	var ps := _scene(ROOT + "gear/" + name + ".gltf")
 	return ps.instantiate() if ps else null
+
+
+## A prop from the Dungeon or Halloween Bits pack (godot/art/kaykit/props), or null when its file is missing.
+static func prop(name: String) -> Node3D:
+	var ps := _scene(ROOT + "props/" + name + ".gltf")
+	return ps.instantiate() if ps else null
+
+
+## The first mesh of a prop, for floors laid as one MultiMesh.
+static func prop_mesh(name: String) -> Mesh:
+	var n := prop(name)
+	if n == null:
+		return null
+	var mis := n.find_children("*", "MeshInstance3D", true, false)
+	var m: Mesh = mis[0].mesh if mis.size() > 0 else null
+	n.free()
+	return m
