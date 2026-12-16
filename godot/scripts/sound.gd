@@ -10,6 +10,11 @@ extends Node
 ## graph (pad through a low-pass that breathes, a sub, a noise bed, the lead with its echo, a pulse) and runs the same
 ## phrase generator with the same seeded random numbers, so a place sounds as it does in the browser. Themes crossfade
 ## over 1.5 s.
+##
+## Recorded sound (CC0 packs, see audio/CREDITS.md): where a place has a recorded track (audio/music) it plays that,
+## looping, instead of the made music; where an effect has recordings (audio/sfx/KIND_N.ogg) one of them plays, a
+## different one each time and a little higher or lower, instead of the made tone; the air of a place (audio/amb)
+## the same. Whatever has no recording still sounds the old way.
 
 const RATE := 32000
 
@@ -35,6 +40,19 @@ var _scene := ""
 var _lp: AudioEffectLowPassFilter
 var _echo: AudioEffectDelay
 var rendered_notes := 0              # for the smoke test
+var _samples := {}                   # kind -> [AudioStream...], the recorded effects
+var _sample_last := {}               # kind -> index played last, so the same one never plays twice running
+var tracks_played := 0               # for the smoke test
+
+const SFX_DIR := "res://audio/sfx/"
+const MUSIC_DIR := "res://audio/music/"
+const AMB_DIR := "res://audio/amb/"
+## How loud each recorded effect plays against the others (dB).
+const SAMPLE_DB := {"click": -6.0, "coin": -3.0, "raise": -4.0, "phase": -3.0, "boss": -2.0, "heal": -1.0, "death": -3.0, "skill": -2.0, "fail": -4.0}
+const TRACK_DB := -3.0
+## The fights' recorded music for a boss: phase one, then the harder second phase.
+const BOSS_TRACKS := ["boss_a", "boss_b", "boss_c"]
+const BOSS2_TRACKS := ["boss2_a", "boss2_b"]
 
 
 func _ready() -> void:
@@ -48,6 +66,29 @@ func _ready() -> void:
 	for k in SFX:
 		_sfx[k] = _wav(_render_sfx(SFX[k]))
 	_pulse = [_wav(_render_pulse(false)), _wav(_render_pulse(true))]
+	_load_samples()
+
+
+## Every recorded effect: audio/sfx/KIND_1.ogg, KIND_2.ogg ... (the kinds are whatever the files are named).
+func _load_samples() -> void:
+	var names := {}
+	for f in ResourceLoader.list_directory(SFX_DIR):
+		var base := f.get_basename()
+		if f.get_extension() == "ogg" and base.contains("_"):
+			names[base] = true
+	var keys := names.keys()
+	keys.sort()
+	for base in keys:
+		var kind: String = base.substr(0, base.rfind("_"))
+		var st = load(SFX_DIR + base + ".ogg")
+		if st is AudioStream:
+			if not _samples.has(kind):
+				_samples[kind] = []
+			_samples[kind].append(st)
+
+
+func has_samples(kind: String) -> bool:
+	return _samples.has(kind)
 
 
 func _buses() -> void:
@@ -133,7 +174,7 @@ const SFX := {
 
 
 func play(kind: String) -> void:
-	if not sfx_on or not _sfx.has(kind):
+	if not sfx_on or not (_sfx.has(kind) or _samples.has(kind)):
 		return
 	var now := Time.get_ticks_msec()
 	if now - int(_sfx_last.get(kind, -1000)) < 70:
@@ -141,13 +182,24 @@ func play(kind: String) -> void:
 	_sfx_last[kind] = now
 	var p := _sfx_players[_rr % _sfx_players.size()]
 	_rr += 1
-	p.stream = _sfx[kind]
-	p.volume_db = 0.0
+	if _samples.has(kind):
+		var vs: Array = _samples[kind]
+		var i := randi() % vs.size()
+		if vs.size() > 1 and i == int(_sample_last.get(kind, -1)):
+			i = (i + 1) % vs.size()
+		_sample_last[kind] = i
+		p.stream = vs[i]
+		p.pitch_scale = randf_range(0.94, 1.06)
+		p.volume_db = float(SAMPLE_DB.get(kind, 0.0))
+	else:
+		p.stream = _sfx[kind]
+		p.pitch_scale = 1.0
+		p.volume_db = 0.0
 	p.play()
 
 
 func has_sfx(kind: String) -> bool:
-	return _sfx.has(kind)
+	return _sfx.has(kind) or _samples.has(kind)
 
 
 func _render_sfx(ops: Array) -> PackedFloat32Array:
@@ -297,7 +349,54 @@ func set_music(info: Dictionary) -> void:
 		return
 	_scene = scene
 	_fade_all()
-	_themes.append(_start_theme(info))
+	var track := track_for(scene)
+	if track != "":
+		_themes.append(_start_track(track))
+	else:
+		_themes.append(_start_theme(info))
+
+
+## The recorded track for a place, or "" when it has none: town:BAND, gN (the gates), tower:N, rift, boss:NAME[|2].
+static func track_for(scene: String) -> String:
+	var name := ""
+	if scene.begins_with("boss:"):
+		var two := scene.ends_with("|2")
+		var list: Array = BOSS2_TRACKS if two else BOSS_TRACKS
+		var boss := scene.substr(5).trim_suffix("|2")
+		name = list[absi(boss.hash()) % list.size()]
+	elif scene.begins_with("tower"):
+		name = "tower"
+	elif scene.begins_with("town:"):
+		name = "town_" + scene.substr(5)
+	else:
+		name = scene
+	var path := MUSIC_DIR + name + ".ogg"
+	return path if name != "" and ResourceLoader.exists(path) else ""
+
+
+## A recorded track as a theme: it fades in and out with the others (_process) and loops.
+func _start_track(path: String) -> Dictionary:
+	var st = load(path)
+	if st is AudioStreamOggVorbis:
+		st.loop = true
+	var p := _player("Music")
+	p.stream = st
+	p.volume_db = -80.0
+	p.play()
+	tracks_played += 1
+	return {"track": path, "fade": 0.0, "fading": false, "players": [p]}
+
+
+## A short recorded phrase over the music (the defeat), once; the music under it dips while it plays.
+func sting(name: String) -> void:
+	var path := MUSIC_DIR + name + ".ogg"
+	if not music_on or not ResourceLoader.exists(path):
+		return
+	var p := _player("Music")
+	p.stream = load(path)
+	p.volume_db = TRACK_DB
+	p.play()
+	p.finished.connect(p.queue_free)
 
 
 func current_scene() -> String:
@@ -424,6 +523,9 @@ func _process(dt: float) -> void:
 				p.queue_free()
 			continue
 		keep.append(th)
+		if th.has("track"):
+			th.players[0].volume_db = TRACK_DB + linear_to_db(maxf(0.00001, float(th.fade)))
+			continue
 		var g: float = float(th.P.vol) * float(th.fade)
 		for p in th.players:
 			var part := str(p.get_meta("part"))
@@ -604,6 +706,12 @@ func set_ambience(layers: Dictionary) -> void:
 		if not _amb_cache.has(n) and not _amb_making.has(n):
 			_amb_making[n] = true
 			var nm: String = n
+			if ResourceLoader.exists(AMB_DIR + nm + ".ogg"):   # a recorded loop
+				var st = load(AMB_DIR + nm + ".ogg")
+				if st is AudioStreamOggVorbis:
+					st.loop = true
+				_amb_ready.call_deferred(nm, st)
+				continue
 			WorkerThreadPool.add_task(func():
 				var w := make_amb(nm)
 				_amb_ready.call_deferred(nm, w))
@@ -615,7 +723,7 @@ func set_amb_vol(v: float) -> void:
 	_apply_volumes()
 
 
-func _amb_ready(n: String, w: AudioStreamWAV) -> void:
+func _amb_ready(n: String, w: AudioStream) -> void:
 	_amb_cache[n] = w
 	_amb_making.erase(n)
 	amb_made += 1
@@ -631,7 +739,7 @@ func _amb_sync() -> void:
 			p = _player("Ambience")
 			p.stream = _amb_cache[n]
 			p.volume_db = -60.0
-			p.play(randf() * (AMB_LEN - 0.5))
+			p.play(randf() * maxf(0.0, p.stream.get_length() - 0.5))
 			_amb[n] = p
 		var tw := p.create_tween()
 		tw.tween_property(p, "volume_db", linear_to_db(maxf(0.001, float(_amb_want[n]))), 1.6)

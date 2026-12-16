@@ -6,6 +6,7 @@ const Figure = preload("res://scripts/figure.gd")
 const Model = preload("res://scripts/model.gd")
 const KayKit = preload("res://scripts/kaykit.gd")
 const World = preload("res://scripts/world.gd")
+const Vfx = preload("res://scripts/vfx.gd")
 
 signal unit_clicked(key: String)
 signal inspect(key: String, on: bool)   # R75: the pointer is on a fighter, or left it
@@ -1438,6 +1439,8 @@ func sync(state: Dictionary, animate_new := true) -> void:
 				f.set_yard(true, -pos[k], true)
 			if animate_new:
 				f.emerge()
+				if not home and f.side == "ally":   # a raised one climbs out in the necromancer's green-violet fire
+					Vfx.play(self, "wisp", pos[k] + Vector3(0, 0.55, 0), 1.5, Color(0.45, 1.0, 0.65, 0.85), 0.9)
 		else:
 			f.refresh(u)
 			f.set_yard(home, -pos[k])
@@ -1730,6 +1733,8 @@ func boss_intro(key: String, hold := 1.5) -> void:
 	f.cast()
 	_ring_pulse(f.home + Vector3(0, 0.06, 0), Color("b0302a"), 2.2, 0.6)
 	_sparks(f.home + Vector3(0, 0.3, 0), Color("ff5a3a"), 24, 2.6)
+	Vfx.play(self, "fire_ring", f.home + Vector3(0, 0.5, 0), 3.2, Color("ff6a4a"), 0.7)
+	Vfx.play(self, "blast", f.head_point(), 2.2, Color(1, 0.75, 0.7), 0.8, 0.4)
 	Sound.play("boss")
 	shake(0.35, 0.5)
 	await get_tree().create_timer(hold).timeout
@@ -1787,16 +1792,24 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 					await get_tree().create_timer(beat * 0.5).timeout
 					tgt.flash()
 					_impact(k, tgt, kind == "ult")
+					var hit_at := tgt.head_point() - Vector3(0, 0.25, 0)
 					match kind:
 						"strike":
 							_slash(tgt, Color("a8ffb8"))
+							Vfx.play(self, "hit", hit_at, 1.3, Color("c8ffd0"), 0.3)
 						"ult":
 							_ring_pulse(tgt.global_position, Color("e8d27a"), 1.6, 0.5)
 							_sparks(tgt.head_point(), Color("ffe08a"), 24, 2.2)
+							Vfx.play(self, "big_hit", hit_at, 2.4, Color.WHITE, 0.5)
+							Vfx.play(self, "fire_ring", tgt.global_position + Vector3(0, 0.4, 0), 2.6, Color("ffe08a"), 0.55)
 						"burst":
 							_ring_pulse(tgt.global_position, Color("7dff9a"), 1.1, 0.4)
+							Vfx.play(self, "vortex", hit_at, 1.8, Color("7dff9a"), 0.5)
 						"spear":
 							_sparks(tgt.head_point() - Vector3(0, 0.25, 0), Color("e8e0c8"), 10, 1.2)
+							Vfx.play(self, "hit", hit_at, 1.2, Color("f0e6cc"), 0.3)
+						"siphon":
+							Vfx.play(self, "wisp", hit_at, 1.4, Color("b0ffd0"), 0.6, 0.5)
 					await get_tree().create_timer(beat * 0.5).timeout
 			"mhit", "hurt", "kit":
 				var src: Figure = figures.get(by)
@@ -1807,6 +1820,9 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 					var e2 = _fx.get(k)
 					if e2 is Dictionary and float(e2.get("d", 0)) >= 0.25 * maxf(1.0, float(tgt.data.get("max", 1))):
 						_sparks(tgt.head_point() - Vector3(0, 0.2, 0), Color("ff7a4a"), 18, 1.8)   # a heavy blow
+						Vfx.play(self, "big_hit", tgt.head_point() - Vector3(0, 0.25, 0), 2.0, Color(1, 0.85, 0.75), 0.45)
+						if tgt.side != "foe" or not str(tgt.data.get("role", "")).is_empty():
+							Vfx.play(self, "blood", tgt.head_point() - Vector3(0, 0.3, 0), 1.1, Color(0.75, 0.2, 0.18), 0.45)
 					_impact(k, tgt, kind == "kit" and by != "" and by != "p" and figures.has(by) and figures[by].data.get("boss", false))
 				await get_tree().create_timer(beat * 0.55).timeout
 			"ward", "mend":
@@ -1814,9 +1830,11 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 					tgt.flash(Color("e8e0c8"))
 					if kind == "ward":
 						_shell(tgt, Color("b8d0ff"))
+						Vfx.play(self, "ring", tgt.global_position + Vector3(0, tgt._height * 0.5, 0), 1.8, Color(0.72, 0.82, 1.0, 0.7), 0.55)
 					else:
 						_motes(tgt, Color("e8d27a"))
 						_ring_pulse(tgt.global_position, Color("9fe07a"), 0.5, 0.4)
+						Vfx.play(self, "charge", tgt.global_position + Vector3(0, tgt._height * 0.5, 0), 1.6, Color("f0e08a"), 0.6, 0.3)
 					_impact(k, tgt)
 					await get_tree().create_timer(beat * 0.6).timeout
 			"death":
@@ -1824,12 +1842,19 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 					_impact(k, tgt)
 					tgt.fall()
 					_soul(tgt)
+					Vfx.play(self, "smoke", tgt.global_position + Vector3(0, 0.45, 0), 1.6, Color(0.45, 0.42, 0.4, 0.8), 1.1, 0.6)
+					if tgt.data.get("boss", false):
+						Vfx.play(self, "blast", tgt.head_point(), 2.6, Color(1, 0.8, 0.7), 0.9, 0.5)
 					shake(0.12 if tgt.data.get("boss", false) else 0.06)
 					await get_tree().create_timer(beat * 0.6).timeout
 			"boss", "phase", "charge":
 				if tgt:
 					tgt.flash(Color("ff3a1a"))
 					_ring_pulse(tgt.global_position, Color("ff3a1a"), 2.2 if kind != "charge" else 1.0, 0.55)
+					if kind == "phase":
+						Vfx.play(self, "blast", tgt.head_point(), 2.4, Color(1, 0.6, 0.55), 0.8, 0.4)
+					else:
+						Vfx.play(self, "fire_ring", tgt.global_position + Vector3(0, 0.4, 0), 2.6 if kind != "charge" else 1.4, Color("ff5a3a"), 0.55)
 					shake(0.08)
 					await get_tree().create_timer(beat).timeout
 			_:
@@ -2165,21 +2190,26 @@ func _blow(src: Figure, tgt: Figure, beat: float) -> void:
 			_missile(src.head_point(), tgt.head_point() - Vector3(0, 0.2, 0), Color("c8ff6a") if not foe else Color("c070ff"), beat * 0.5)
 			await get_tree().create_timer(beat * 0.5).timeout
 			_ring_pulse(tgt.global_position, Color("c8ff6a") if not foe else Color("c070ff"), 0.6, 0.35)
+			Vfx.play(self, "vortex", tgt.head_point() - Vector3(0, 0.25, 0), 1.3, Color("c8ff6a") if not foe else Color("c070ff"), 0.45)
 		"mender":
 			src.cast()
 			_missile(src.head_point(), tgt.head_point() - Vector3(0, 0.2, 0), Color("e8d27a"), beat * 0.45)
 			await get_tree().create_timer(beat * 0.45).timeout
+			Vfx.play(self, "stars", tgt.head_point() - Vector3(0, 0.25, 0), 1.0, Color("f0e08a"), 0.5)
 		_:
 			src.lunge_to(tgt.home, beat)
 			await get_tree().create_timer(beat * 0.45).timeout
 			match role:
 				"reaper":
 					_slash(tgt, Color("d04a3a"), true)
+					Vfx.play(self, "hit", tgt.head_point() - Vector3(0, 0.25, 0), 1.5, Color("ff8a7a"), 0.3)
 				"vanguard":
 					_ring_pulse(tgt.global_position, Color("c8b890"), 0.55, 0.3)
 					_sparks(tgt.head_point() - Vector3(0, 0.3, 0), Color("ffe0a0"), 8, 1.0)
+					Vfx.play(self, "hit", tgt.head_point() - Vector3(0, 0.3, 0), 1.1, Color("ffe0a0"), 0.3)
 				_:
 					_slash(tgt, Color("ffe8c0") if not foe else Color("ff8a6a"))
+					Vfx.play(self, "hit", tgt.head_point() - Vector3(0, 0.25, 0), 1.2, Color("ffe8c0") if not foe else Color("ffa080"), 0.3)
 
 
 ## A look at every blow at once on whoever stands on the field (the --fxdemo shot).
@@ -2201,6 +2231,11 @@ func fx_demo() -> void:
 	_soul(foes[foes.size() - 1])
 	_ring_pulse(foes[0].global_position, Color("ff3a1a"), 2.2, 0.55)
 	_sparks(foes[0].head_point(), Color("ff7a4a"), 18, 1.8)
+	Vfx.play(self, "big_hit", foes[0].head_point() - Vector3(0, 0.25, 0), 2.0, Color(1, 0.85, 0.75), 0.9)
+	Vfx.play(self, "smoke", foes[foes.size() - 1].global_position + Vector3(0, 0.45, 0), 1.6, Color(0.45, 0.42, 0.4, 0.8), 1.6, 0.6)
+	Vfx.play(self, "wisp", ours[0].home + Vector3(0, 0.55, 0), 1.5, Color(0.45, 1.0, 0.65, 0.85), 1.4)
+	if figures.has("p"):
+		Vfx.play(self, "ring", figures["p"].global_position + Vector3(0, figures["p"]._height * 0.5, 0), 1.8, Color(0.72, 0.82, 1.0, 0.7), 1.0)
 
 
 ## R84: the title screen's look at the yard: closer, the fire to the right of the title; the next sync sets its own view.
