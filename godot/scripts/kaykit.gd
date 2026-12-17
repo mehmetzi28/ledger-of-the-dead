@@ -46,6 +46,10 @@ static func body_of(plan: String, role: String, foe: bool, kind: String) -> Stri
 
 ## Q1: the foes a Quaternius monster fits better than any KayKit body: the winged devil-dragon for imps and the lords
 ## of Hell, the bat for the gargoyle, the slime for The Hunger. "q:" bodies are built by Model._build_q.
+## A7 (Dec 17): the creatures that were still built in code got real bodies too: a wolf for the hounds, a rat for the
+## rats, a stinging spider-bug for the beetles, mites, crawlers and weavers, a stone knight for the golems and the
+## glass sentinel, a horned demon for the lesser devils, an orc for the troll, ghosts for the wraiths and a great
+## armoured fly for the Lord of Flies.
 static func quat_of(kind: String) -> String:
 	var k := kind.to_lower()
 	if k == "imp" or k.contains("archdevil") or k == "abaddon" or k.contains("king of hell"):
@@ -54,6 +58,24 @@ static func quat_of(kind: String) -> String:
 		return "q:Bat"
 	if k.contains("hunger"):
 		return "q:Slime"
+	if k.contains("hound"):
+		return "q:Wolf"
+	if "rat" in k.split(" "):
+		return "q:Rat"
+	if k.contains("flies"):
+		return "q:Fly"
+	if k.contains("beetle") or k.contains("mite") or k.contains("crawler") or k.contains("weaver"):
+		return "q:Bug"
+	if k in ["ash husk", "ash revenant", "mother of gates", "glass sentinel"]:
+		return "q:Golem"
+	if k in ["chain devil", "infernal duelist", "cinder matron"]:
+		return "q:Demon"
+	if k == "thorn troll":
+		return "q:Orc"
+	if k in ["barrow wight", "ink wraith", "whisper choir", "vestment wraith"]:
+		return "q:Ghost_Skull"
+	if k in ["the echo", "the hollow seraph", "the tear itself"]:
+		return "q:Ghost"
 	return ""
 
 

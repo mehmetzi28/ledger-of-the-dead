@@ -907,6 +907,8 @@ func raise_arms() -> void:
 ## The dead fall apart: a skeleton or a golem breaks into its pieces on the ground. Returns false for bodies that fall
 ## whole (the figure tips them over instead).
 func collapse() -> bool:
+	if _ap and not _qa.is_empty() and not _qa.has("death"):   # A7: a pack body with no death of its own is tipped over whole
+		return false
 	if _ap:   # the body plays its death and stays down; rise() builds it anew
 		_scattered = true
 		var d := "Skeletons_Death" if _kit.has_meta("bones") else ("Death_A" if randf() < 0.5 else "Death_B")
@@ -1033,30 +1035,81 @@ const Q_LOOK := {
 	"Dragon": {"h": 1.25, "s": 0.3, "fly": 0.35, "idle": "Dragon_Flying", "attack": "Dragon_Attack", "attack2": "Dragon_Attack2", "hit": "Dragon_Hit", "death": "Dragon_Death"},
 	"Bat": {"h": 1.0, "s": 0.3, "fly": 0.5, "idle": "Bat_Flying", "attack": "Bat_Attack", "attack2": "Bat_Attack2", "hit": "Bat_Hit", "death": "Bat_Death"},
 	"Slime": {"h": 0.75, "s": 0.4, "fly": 0.0, "idle": "Slime_Idle", "attack": "Slime_Attack", "walk": "Slime_Walk", "death": "Slime_Death"},
+	# A7: Ultimate Monsters (one palette atlas, darkened; its white eyes burn like embers through Atlas_Glow)
+	"Demon": {"path": "ultimate/Demon.fbx", "head": 0.7, "torso": 0.45, "h": 1.4, "s": 0.4, "fly": 0.0, "glow": true, "idle": "Idle", "attack": "Weapon", "attack2": "Punch", "hit": "HitReact", "death": "Death", "walk": "Walk"},
+	"Orc": {"path": "ultimate/Orc.fbx", "head": 0.7, "torso": 0.45, "h": 1.45, "s": 0.42, "fly": 0.0, "glow": true, "idle": "Idle", "attack": "Weapon", "attack2": "Punch", "hit": "HitReact", "death": "Death", "walk": "Walk"},
+	"Ghost": {"path": "ultimate/Ghost.fbx", "h": 1.35, "s": 0.4, "fly": 0.3, "glow": true, "ghost": true, "idle": "Flying_Idle", "attack": "Punch", "attack2": "Headbutt", "hit": "HitReact", "death": "Death", "walk": "Fast_Flying"},
+	"Ghost_Skull": {"path": "ultimate/Ghost_Skull.fbx", "h": 1.35, "s": 0.4, "fly": 0.3, "glow": true, "ghost": true, "idle": "Flying_Idle", "attack": "Punch", "attack2": "Headbutt", "hit": "HitReact", "death": "Death", "walk": "Fast_Flying"},
+	"Fly": {"path": "ultimate/Armabee.fbx", "h": 1.2, "s": 0.38, "fly": 0.45, "glow": true, "idle": "Flying_Idle", "attack": "Headbutt", "attack2": "Punch", "hit": "HitReact", "death": "Death", "walk": "Fast_Flying"},
+	# A7: Ultimate Animals' wolf, and three OpenGameArt creatures (licences in audio/CREDITS.md)
+	"Wolf": {"path": "animals/Wolf.fbx", "h": 1.0, "s": 0.36, "fly": 0.0, "idle": "Idle", "attack": "Attack", "hit": "Idle_HitReact_Left", "death": "Death", "walk": "Walk"},
+	"Rat": {"path": "res://art/oga/rat.dae", "h": 0.7, "s": 0.6, "fly": 0.0, "idle": "idle", "attack": "attack", "death": "death", "walk": "walk"},
+	"Bug": {"path": "res://art/oga/bug.glb", "h": 0.8, "s": 1.5, "fly": 0.0, "idle": "Idle", "attack": "Attack_000", "attack2": "Attack_001", "walk": "Run"},
+	"Golem": {"path": "res://art/oga/golem.gltf", "head": 0.85, "torso": 0.6, "h": 1.5, "s": 0.95, "fly": 0.0, "stone": true, "idle": "walk", "idle_rate": 0.0, "attack": "attack_light", "attack2": "heavy_hit", "hit": "hurt", "walk": "walk"},
 }
 
+static var _q_glow: Texture2D
+
+## The path of a Quaternius (or A7 OpenGameArt) body.
+static func q_path(name: String) -> String:
+	var p := str(Q_LOOK.get(name, {}).get("path", "monsters/%s.fbx" % name))
+	return p if p.begins_with("res://") else "res://art/quaternius/" + p
+
+
 func _build_q(name: String, col: Color, foe: bool, u: Dictionary) -> bool:
-	var path := "res://art/quaternius/monsters/%s.fbx" % name
+	var path := q_path(name)
 	if not Q_LOOK.has(name) or not ResourceLoader.exists(path):
 		return false
 	var ps: PackedScene = load(path)
 	var n: Node3D = ps.instantiate()
 	var look: Dictionary = Q_LOOK[name]
 	_kit = n
+	var ember := Color("ff4a2a") if foe else Color("9dff8a")
+	if look.get("glow", false) and _q_glow == null:
+		_q_glow = load("res://art/quaternius/ultimate/Atlas_Glow.png")
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
 		for i in mi.mesh.get_surface_count():
 			var src := mi.mesh.surface_get_material(i) as StandardMaterial3D
 			var m := StandardMaterial3D.new()
-			var c := src.albedo_color if src else Color(0.6, 0.6, 0.6)
-			var grey := c.get_luminance()
-			c = Color(grey, grey, grey).lerp(c, 0.45) * 0.72   # the packs' recipe: less colour, darker
-			c = c.lerp(col, 0.35) if str(mi.name) != "Eyes" else Color("ff4a2a") if foe else c
-			m.albedo_color = Color(c.r * 1.04, c.g, c.b * 0.86)
+			if src and src.albedo_texture:   # a textured body: its (already darkened) texture, washed in its colour
+				m = src.duplicate()
+				m.metallic = 0.0
+				var wash := Color(0.86, 0.82, 0.76).lerp(col.lightened(0.2), 0.3)
+				if not look.has("path") or str(look.path).begins_with("res://"):
+					wash = wash * 0.95   # the bug's texture was not darkened on disk (the rat's was)
+				m.albedo_color = Color(wash.r, wash.g, wash.b, 1.0)
+				if look.get("glow", false):
+					m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+					m.emission_enabled = true
+					m.emission_texture = _q_glow
+					m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY   # only where the glow map is lit
+					m.emission = ember
+					m.emission_energy_multiplier = 1.6
+				if look.get("ghost", false):   # a ghost is pale and half there
+					m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+					m.albedo_texture = null   # the pack's ghost is near black once darkened: a pale shade instead, eyes still burning
+					var pale := Color(0.36, 0.38, 0.36).lerp(col, 0.25)
+					m.albedo_color = Color(pale.r, pale.g, pale.b, 0.62)
+					m.rim_enabled = true
+					m.rim = 0.8
+					m.rim_tint = 0.2
+			else:
+				var c := src.albedo_color if src else Color(0.6, 0.6, 0.6)
+				var grey := c.get_luminance()
+				c = Color(grey, grey, grey).lerp(c, 0.45) * 0.72   # the packs' recipe: less colour, darker
+				var stone: bool = look.get("stone", false) and grey > 0.6   # the stone knight's bare body: dark stone, a hint of its colour
+				if stone:
+					c = Color(0.3, 0.28, 0.26).lerp(col.darkened(0.3), 0.25)
+				elif look.get("stone", false):
+					c = c * 0.7
+				var eye := str(mi.name) == "Eyes" or (src != null and src.resource_name.begins_with("Eyes"))   # the wolf's eyes are a material
+				c = c if stone else c.lerp(col, 0.35) if not eye else ember if foe else c
+				m.albedo_color = Color(c.r * 1.04, c.g, c.b * 0.86)
+				if eye:
+					m.emission_enabled = true
+					m.emission = ember
+					m.emission_energy_multiplier = 2.0
 			m.roughness = 0.9
-			if str(mi.name) == "Eyes":
-				m.emission_enabled = true
-				m.emission = Color("ff4a2a") if foe else Color("9dff8a")
-				m.emission_energy_multiplier = 2.0
 			mats.append(m)
 			mi.set_surface_override_material(i, m)
 	add_child(n)
@@ -1070,21 +1123,35 @@ func _build_q(name: String, col: Color, foe: bool, u: Dictionary) -> bool:
 	for k in look:
 		if k in ["idle", "attack", "attack2", "hit", "death", "walk"]:
 			for a in _ap.get_animation_list():
-				if str(a).ends_with(str(look[k])):
+				if str(a) == str(look[k]) or str(a).ends_with("|" + str(look[k])) or str(a).ends_with("/" + str(look[k])):
 					_qa[k] = str(a)
 	_idle = _qa.get("idle", "")
+	if _idle != "" and look.has("idle_rate"):   # A7: a body with no idle stands in the first pose of its walk
+		var still := Animation.new()
+		var walk := _ap.get_animation(_idle)
+		still.length = 1.0
+		for t in walk.get_track_count():
+			if walk.track_get_key_count(t) == 0:
+				continue
+			var nt := still.add_track(walk.track_get_type(t))
+			still.track_set_path(nt, walk.track_get_path(t))
+			still.track_insert_key(nt, 0.0, walk.track_get_key_value(t, 0))
+		var lib := AnimationLibrary.new()
+		lib.add_animation("still", still)
+		_ap.add_animation_library("a7", lib)
+		_idle = "a7/still"
 	if _idle != "":
 		_ap.get_animation(_idle).loop_mode = Animation.LOOP_LINEAR
 		_ap.play(_idle)
 		_ap.seek(fmod(_phase, 1.0), true)
 	_float = float(look.fly)
 	var head := Node3D.new()
-	head.position = Vector3(0, height * 0.5, 0)
+	head.position = Vector3(0, height * float(look.get("head", 0.5)), 0)
 	head.scale = Vector3.ONE * 0.4
 	add_child(head)
 	j["head"] = head
 	var torso := Node3D.new()
-	torso.position = Vector3(0, height * 0.2, 0)
+	torso.position = Vector3(0, height * float(look.get("torso", 0.2)), 0)
 	torso.scale = Vector3.ONE * 0.4
 	add_child(torso)
 	j["torso"] = torso

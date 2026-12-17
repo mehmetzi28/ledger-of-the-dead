@@ -1,0 +1,5 @@
+The models in this folder are CC0 1.0 Universal (public domain dedication), from OpenGameArt.org:
+- rat.dae, rat.png: "Rat" by br-n518, https://opengameart.org/content/rat-0 (texture darkened)
+- bug.glb: "Alien Bug Animated" by CDmir, https://opengameart.org/content/alien-bug-animated
+- golem.gltf: "Golem Knight" by Q2DENJINDREW, https://opengameart.org/content/golem-knight
+https://creativecommons.org/publicdomain/zero/1.0/

@@ -48,7 +48,7 @@ const SFX_DIR := "res://audio/sfx/"
 const MUSIC_DIR := "res://audio/music/"
 const AMB_DIR := "res://audio/amb/"
 ## How loud each recorded effect plays against the others (dB).
-const SAMPLE_DB := {"click": -6.0, "coin": -3.0, "raise": -4.0, "phase": -3.0, "boss": -2.0, "heal": -1.0, "death": -3.0, "skill": -2.0, "fail": -4.0}
+const SAMPLE_DB := {"click": -6.0, "coin": -3.0, "raise": -4.0, "phase": -3.0, "boss": -2.0, "heal": -1.0, "death": -3.0, "skill": -2.0, "fail": -4.0, "level": -5.0, "warn": -3.0, "thunder": 0.0}
 const TRACK_DB := -3.0
 ## The fights' recorded music for a boss: phase one, then the harder second phase.
 const BOSS_TRACKS := ["boss_a", "boss_b", "boss_c"]
@@ -387,7 +387,7 @@ func _start_track(path: String) -> Dictionary:
 	return {"track": path, "fade": 0.0, "fading": false, "players": [p]}
 
 
-## A short recorded phrase over the music (the defeat), once; the music under it dips while it plays.
+## A short recorded phrase over the music (a room won, the defeat), once; the music under it dips while it plays.
 func sting(name: String) -> void:
 	var path := MUSIC_DIR + name + ".ogg"
 	if not music_on or not ResourceLoader.exists(path):

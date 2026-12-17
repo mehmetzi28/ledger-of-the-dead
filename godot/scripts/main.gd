@@ -36,6 +36,7 @@ const Gothic = preload("res://scripts/gothic.gd")
 const PageView = preload("res://scripts/page.gd")
 const Hud = preload("res://scripts/hud.gd")
 const Vfx = preload("res://scripts/vfx.gd")
+const ModelS = preload("res://scripts/model.gd")
 const SAVE_PATH := "user://lotd-save.json"
 const SETTINGS_PATH := "user://settings.json"
 const UI_ONLY := ["asort", "view", "mdet", "mtab", "renameo", "rename", "renamex", "logall", "keys", "lostv", "settings", "spell"]
@@ -1084,6 +1085,7 @@ func _apply(res: Dictionary) -> void:
 				arena.lightning(true)
 		if prev_mode == "battle" and mode == "raise":
 			_show_banner(T("Victory"), GOLD)
+			Sound.sting("victory")   # A7: a few bars of a victory theme over the room's music
 			_loot_fly()
 		elif prev_mode != "defeat" and mode == "defeat":
 			_show_banner(T("Defeat"), BAD)
@@ -1807,13 +1809,25 @@ func _auto() -> void:
 		if not Sound.has_sfx(kind):
 			fail.call("the %s sound was not made" % kind)
 			return
-	for kind in ["strike", "hurt", "kill", "raise", "heal", "coin", "boss", "guard", "skill", "click"]:   # recorded (audio/sfx)
+	for kind in ["strike", "hurt", "kill", "raise", "heal", "coin", "boss", "guard", "skill", "click", "level", "warn", "thunder"]:   # recorded (audio/sfx)
 		if not Sound.has_samples(kind):
 			fail.call("no recorded %s sound" % kind)
 			return
 	for sc in ["town:calm", "town:terror", "g0", "g6", "tower:3", "rift", "boss:The Rat King", "boss:The Hunger|2"]:
 		if Sound.track_for(sc) == "":
 			fail.call("no recorded music for %s" % sc)
+			return
+	for st in ["victory", "defeat"]:   # A7: the stings
+		if not ResourceLoader.exists(Sound.MUSIC_DIR + st + ".ogg"):
+			fail.call("no %s sting" % st)
+			return
+	for layer in Sound.AMB_KINDS:   # A7: every layer of air is a recording now
+		if not ResourceLoader.exists(Sound.AMB_DIR + layer + ".ogg"):
+			fail.call("no recorded %s ambience" % layer)
+			return
+	for qb in ["Wolf", "Rat", "Bug", "Golem", "Demon", "Orc", "Ghost", "Ghost_Skull", "Fly"]:   # A7: the creatures' bodies
+		if not ResourceLoader.exists(ModelS.q_path(qb)):
+			fail.call("no body for %s" % qb)
 			return
 	for sheet in ["hit", "big_hit", "ring", "vortex", "wisp", "blast", "fire_ring", "charge", "smoke"]:
 		if not Vfx.has(sheet):
@@ -1889,6 +1903,14 @@ func _auto() -> void:
 	if plans.size() < 10:
 		fail.call("only %d body plans: %s" % [plans.size(), plans.keys()])
 		return
+	for kd in [["Hellhound", "fur"], ["Tunnel Rat", "fur"], ["Grave Beetle", "chitin"], ["Ash Husk", "stone"], ["Chain Devil", "flesh"], ["Thorn Troll", "flesh"], ["Barrow Wight", "spirit"], ["The Echo", "spirit"], ["Lord of Flies", "chitin"]]:
+		var mq = Model.new()   # A7: the creatures with a pack body get it, animated
+		mq.build({"key": "q", "kind": kd[0], "role": "striker", "mat": [kd[1], "#7a6a5a"], "boss": true}, Color("7a6a5a"), true)
+		var ok: bool = mq._ap != null and mq._qa.has("attack") and mq._qa.has("idle")
+		mq.free()
+		if not ok:
+			fail.call("%s has no animated pack body" % kd[0])
+			return
 	var fig := Figure.new()
 	arena.add_child(fig)
 	var bones := {"key": "tf", "side": "foe", "kind": "Bones", "role": "striker", "mat": ["bone", "#cfc4a8"], "hp": 0, "max": 10}
