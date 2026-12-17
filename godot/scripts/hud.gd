@@ -198,7 +198,7 @@ static func top_chips() -> Control:
 			tip += "\n%s: %s" % [v.wx.get("name", ""), v.wx.get("d", "")]
 			if str(v.wx.get("sname", "")) != "":
 				tip += "\n%s: %s" % [v.wx.get("sname", ""), v.wx.get("sd", "")]
-		c.tooltip_text = tip
+		c.tooltip_text = Gothic.wrap_tip(tip)
 		c.queue_redraw())
 	c.set_meta("count", func(from: float, dur: float):   # R78: the gold counts up from what it was to what it is
 		v.hold = false

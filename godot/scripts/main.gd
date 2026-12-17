@@ -322,7 +322,7 @@ func _button(txt: String, cb: Callable, on := true, tip := "") -> Button:
 	var b := Button.new()
 	b.text = txt
 	b.disabled = not on
-	b.tooltip_text = tip
+	b.tooltip_text = Gothic.wrap_tip(tip)
 	b.pressed.connect(cb)
 	return b
 
@@ -849,12 +849,15 @@ func _title_screen() -> void:
 	more.add_child(_button(T("Open a save file…"), func(): fd.popup_centered_ratio(0.6)))
 	big.call(T("Options"), func(): _show_options())   # R87
 	big.call(T("Quit"), func(): _leave())
-	var help := _para(T("In a fight: click a foe or press Tab to target, 1 to 9 for the first nine actions, the mouse wheel to come closer. F11: full screen. Esc: options."), DIM.darkened(0.2))
+	# R103: the keys as key caps, each with its word, in place of a sentence
+	var help := _keys_row([[T("Click") + " / Tab", T("Target")], ["1 – 9", T("Actions")], [T("Wheel"), T("Come closer")],
+		["F11", T("Full screen")], ["Esc", T("Options")]])
+	help.tooltip_text = Gothic.wrap_tip(T("In a fight: click a foe or press Tab to target, 1 to 9 for the first nine actions, the mouse wheel to come closer. F11: full screen. Esc: options."))
 	help.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	help.offset_left = 90
 	help.offset_right = -90
-	help.offset_top = -48
-	help.offset_bottom = -18
+	help.offset_top = -56
+	help.offset_bottom = -20
 	_title.add_child(help)
 	if Bridge.rules_loading():   # R100: how far the rules' compile has come, where the help line goes once it is done
 		help.visible = false
@@ -866,6 +869,44 @@ func _title_screen() -> void:
 		_title.add_child(wait)
 	_title.modulate.a = 0.0
 	_title.create_tween().tween_property(_title, "modulate:a", 1.0, 0.9).set_trans(Tween.TRANS_SINE)
+
+
+## R103: a row of keys, each a small engraved cap with what it does beside it.
+func _keys_row(pairs: Array) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 26)
+	row.mouse_filter = Control.MOUSE_FILTER_PASS
+	for p in pairs:
+		var one := HBoxContainer.new()
+		one.add_theme_constant_override("separation", 8)
+		one.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var cap := PanelContainer.new()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color("1d1712")
+		sb.border_color = Color("5b4932")
+		sb.set_border_width_all(1)
+		sb.border_width_bottom = 3
+		sb.set_corner_radius_all(4)
+		sb.content_margin_left = 9
+		sb.content_margin_right = 9
+		sb.content_margin_top = 2
+		sb.content_margin_bottom = 3
+		cap.add_theme_stylebox_override("panel", sb)
+		cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var k := Label.new()
+		k.text = str(p[0])
+		k.add_theme_font_size_override("font_size", 15)
+		k.add_theme_color_override("font_color", BONE)
+		cap.add_child(k)
+		one.add_child(cap)
+		var w := Label.new()
+		w.text = str(p[1])
+		w.add_theme_font_size_override("font_size", 16)
+		w.add_theme_color_override("font_color", DIM)
+		w.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		one.add_child(w)
+		row.add_child(one)
+	return row
 
 
 func _new_game() -> void:
@@ -1561,20 +1602,38 @@ func _hero_stand() -> Control:
 	col.add_theme_constant_override("separation", 6)
 	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(col)
-	col.add_child(_heading(T("The Necromancer"), GOLD, 26))
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var hd := _heading(T("The Necromancer"), GOLD, 24)
+	hd.autowrap_mode = TextServer.AUTOWRAP_OFF
+	col.add_child(hd)
 	var lv := Label.new()
 	lv.text = "%s %d" % [T("Lv"), int(state.get("lvl", 0))]
 	lv.add_theme_color_override("font_color", DIM)
 	col.add_child(lv)
+	# R103: each slot its item's picture in a tier frame, the name beside it and the slot's word small under it
+	var ids: Array = []
+	for sl in ["weapon", "armor", "relic"]:
+		if gear.get(sl) is Dictionary and gear[sl].get("ic") is Dictionary and gear[sl].ic.has("k"):
+			ids.append(str(gear[sl].ic.k))
+	_fetch_ids(ids)
 	for sl in ["weapon", "armor", "relic"]:
 		var g = gear.get(sl)
 		var line := HBoxContainer.new()
-		line.add_theme_constant_override("separation", 10)
-		var what := Label.new()
-		what.text = T(sl.capitalize())
-		what.custom_minimum_size.x = 90
-		what.add_theme_color_override("font_color", DIM)
-		line.add_child(what)
+		line.add_theme_constant_override("separation", 12)
+		if g is Dictionary and g.get("ic") is Dictionary and not g.ic.is_empty():
+			var fr := _pic_frame(g.ic, 42)
+			fr.tooltip_text = str(g.get("name", ""))
+			line.add_child(fr)
+		else:
+			var empty := Control.new()
+			empty.custom_minimum_size = Vector2(46, 46)
+			empty.draw.connect(func():
+				empty.draw_rect(Rect2(2, 2, 42, 42), Color(0.05, 0.04, 0.035, 0.85))
+				empty.draw_rect(Rect2(2, 2, 42, 42), Color("3a342c"), false, 1.5))
+			line.add_child(empty)
+		var words := VBoxContainer.new()
+		words.add_theme_constant_override("separation", 0)
+		words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var nm := Label.new()
 		if g is Dictionary:
 			nm.text = str(g.get("name", ""))
@@ -1582,7 +1641,14 @@ func _hero_stand() -> Control:
 		else:
 			nm.text = "—"
 			nm.add_theme_color_override("font_color", DIM.darkened(0.3))
-		line.add_child(nm)
+		nm.add_theme_font_size_override("font_size", 18)
+		words.add_child(nm)
+		var what := Label.new()
+		what.text = T(sl.capitalize())
+		what.add_theme_font_size_override("font_size", 13)
+		what.add_theme_color_override("font_color", DIM)
+		words.add_child(what)
+		line.add_child(words)
 		col.add_child(line)
 	_stand = row
 	return row

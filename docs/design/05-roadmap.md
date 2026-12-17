@@ -49,7 +49,8 @@ Pick from the top unless something hurts more right now. None of these adds a ne
 | GDD rewrite | | #183 | this folder reorganised: one file per system, open items separated from history |
 | Speed and start-up | R100 | #185-#187 | batched scenery, the rules compiled behind the title with a progress bar, graphics presets for weak PCs, release builds no longer crash on quit |
 | Fight feel and camera | R101 | #189, #190 | fights seen through a lens from the front (your side left, the foes right), sides in files instead of long lines, lit rings per side, blows with wind-up, knockback, hit pause, a trembling and kicking camera, readable numbers, camera moves on big moments; Screen shake and Hit pause options |
-| Gameplay depth and balance | R102 | this round's PR | the Inquisition hears of the Throne, the phylactery and the rival and patrols the roads; honest expedition odds; pages every 2 levels so the abbey opens in a first game; B-gate tier advice; the full bot climbs the Tower weekly; B9-B13 closed |
+| Gameplay depth and balance | R102 | #193 | the Inquisition hears of the Throne, the phylactery and the rival and patrols the roads; honest expedition odds; pages every 2 levels so the abbey opens in a first game; B-gate tier advice; the full bot climbs the Tower weekly; B9-B13 closed |
+| UI and readability | R103 | this round's PR | less to read, more to see: notices as one line each (all of it on hover), one-line "What next" cards, long page intros folded under How it works, a ? seal for the market's intro, supply effects in one line, the hero's gear as pictures, choice tiles that no longer spill their words (the name big, the mode and odds small), the title's keys as key caps, every tooltip wrapped and larger; two Turkish slips fixed ("rapor..", Dismiss read Gönder) |
 
 ## Ride-alongs
 
