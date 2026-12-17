@@ -406,9 +406,19 @@ func _say(msg: String, c := BONE) -> void:
 
 ## Sound and music: on by default here (a desktop window may play at once; the browser waits for a click), kept in
 ## user://settings.json with the language.
+## Text is shaped in the game's language, never the computer's: Godot shapes a Control's text in the OS locale when
+## its language is empty, and Cinzel's Turkish forms then draw every "i" as a dotted capital (NECROPOLİS) even in
+## English. "en" draws plain I; "tr" keeps the dotted İ that Turkish words need.
+func _sync_locale(lang: String) -> void:
+	var loc := "tr" if lang == "tr" else "en"
+	if TranslationServer.get_locale() != loc:
+		TranslationServer.set_locale(loc)
+
+
 func _load_sound() -> void:
 	var st := _settings()
 	_menu_lang = str(opts.get("lang", st.get("lang", "en")))
+	_sync_locale(_menu_lang)
 	Sound.set_options(bool(st.get("sound", true)), bool(st.get("music", true)), float(st.get("music_vol", 0.7)))
 	Sound.set_levels(float(st.get("master_vol", 1.0)), float(st.get("sfx_vol", 1.0)))
 	Sound.set_amb_vol(float(st.get("amb_vol", 0.7)))
@@ -604,6 +614,7 @@ func _show_options(again := false) -> void:
 		else:
 			_save_setting("lang", v)
 			_menu_lang = v
+			_sync_locale(v)
 			_close_options()
 			_title_screen()
 			_show_options()))
@@ -1059,6 +1070,7 @@ func _apply(res: Dictionary) -> void:
 	var prev_room := int(state.get("run", {}).get("room", -1)) if state.has("run") else -1
 	var prev_turn := int(state.get("run", {}).get("turn", -1)) if state.has("run") else -1
 	state = res.get("state", {})
+	_sync_locale(str(state.get("lang", _menu_lang)))
 	if opts.has("wx") and state.get("wx") is Dictionary:   # R88: --wx=KIND[,SEASON] shows that weather (for shots)
 		var wk := str(opts.wx).split(",")
 		state.wx["k"] = wk[0]
