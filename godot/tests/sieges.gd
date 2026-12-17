@@ -1063,8 +1063,20 @@ static func _top():
 			var nb = L_GamePlayer.normalizeSave(bad)
 			J.fcall(eq_2, [J.g((nb.get("siege") if nb is Dictionary else J.g(nb, "siege")), "tier"), 5.0])
 			J.fcall(eq_2, [J.g((nb.get("siege") if nb is Dictionary else J.g(nb, "siege")), "streak"), 0.0, "repaired"])
+			var keepO = L_GamePhasesTown.siegeOpen
+			L_GamePhasesTown.siegeOpen = func(): return true
+			g_5["tier"] = 2.0
+			g_5["streak"] = 0.0
+			J.fcall(ok_2, [L_GameSiege2.stierNotice("throne"), "the Inquisition hears the Throne of Ash fall"])
+			J.fcall(eq_2, [g_5.get("streak"), 1.0, "a great deed counts as a held siege"])
+			J.fcall(ok_2, [not L_GameSiege2.stierNotice("throne"), "once"])
+			L_GameSiege2.stierNotice("rival")
+			J.fcall(eq_2, [g_5.get("tier"), 3.0, "two steps raise the tier"])
+			var c_5 = L_GamePlayer.normalizeSave(J.call_static("JSON", "parse", [J.call_static("JSON", "stringify", [L_GameData.S])]))
+			J.fcall(eq_2, [J.mc_join(J.call_static("Object", "keys", [J.g(c_5.get("siege"), "nt")])), "throne,rival", "the save remembers what it heard"])
+			L_GamePhasesTown.siegeOpen = keepO
 			J.fcall(invariants_2, ["tiers"])
-		J.fcall(test_2, ["Siege tiers: two held in a row raise the tier, a loss lowers it, dread shifts the night; the save keeps it", _f130])
+		J.fcall(test_2, ["Siege tiers: two held in a row raise the tier, a loss lowers it, dread shifts the night, great deeds count as held sieges; the save keeps it", _f130])
 		var _f136 = func():
 			var seen = J.new_obj("Set", [])
 			var pay_1 = {}

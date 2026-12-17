@@ -1033,8 +1033,22 @@ static func _top():
 			var lo = L_GameExp.expOdds([c_10, s_2, m_9], t_8, {"odds": 0.0001})
 			J.fcall(ok_1, [(J.ge((lo.get("approach") if lo is Dictionary else J.g(lo, "approach")), L_GameExp.EXP_STEP_MIN) if J.t(J.ge((lo.get("haul") if lo is Dictionary else J.g(lo, "haul")), L_GameExp.EXP_STEP_MIN)) else J.ge((lo.get("haul") if lo is Dictionary else J.g(lo, "haul")), L_GameExp.EXP_STEP_MIN)), "clamped"])
 			var q = L_GameExp.expOdds([c_10, s_2, m_9], t_8, o_4)
-			J.fcall(near_1, [L_GameExp.expNightOdds([c_10, s_2, m_9], t_8, o_4), ((J.n((q.get("approach") if q is Dictionary else J.g(q, "approach"))) * J.n((q.get("fight") if q is Dictionary else J.g(q, "fight")))) * J.n((q.get("haul") if q is Dictionary else J.g(q, "haul")))), 1.0e-9])
+			J.fcall(near_1, [L_GameExp.expNightOdds([c_10, s_2, m_9], t_8, o_4), (J.n(q.get("approach")) * J.n(q.get("fight"))), 1.0e-9, "a night holds on the Approach and the Fight; the Haul only halves the spoils"])
 		J.fcall(test_1, ["Expeditions: each step is the cube root of the odds, then its cover; the risky path skips the Approach, a scavenge the Fight", _f114])
+		var _fwar = func():
+			J.fcall(war, [30.0])
+			var u = J.fcall(squad, [])
+			var t = {"k": "gate", "di": 1.0}
+			var keep = L_GamePhasesTown.siegeOpen
+			L_GamePhasesTown.siegeOpen = func(): return true
+			var g = L_GamePhasesTown.sg()
+			var a1 = J.n(L_GameExp.expOdds(u, t, {"odds": 0.5}).get("approach"))
+			g["tier"] = 3.0
+			J.fcall(near_1, [L_GameExp.expPatrol(), 2.0 * J.n(L_GameExp.EXP_PATROL), 1.0e-9, "two tiers above the first"])
+			J.fcall(near_1, [J.n(L_GameExp.expOdds(u, t, {"odds": 0.5}).get("approach")), a1 - 2.0 * J.n(L_GameExp.EXP_PATROL), 1.0e-9, "the patrols make the Approach harder"])
+			J.fcall(ok_1, [J.s(L_UiValley.raidHTML()).contains("Inquisition patrols the roads"), "the order panel says so"])
+			L_GamePhasesTown.siegeOpen = keep
+		J.fcall(test_1, ["Expeditions: the Inquisition patrols the roads: the Approach is harder per siege tier, and the order panel says so", _fwar])
 		var _f117 = func():
 			var _f118 = func():
 				J.fcall(war, [30.0])

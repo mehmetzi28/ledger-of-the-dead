@@ -19,7 +19,7 @@ New players meet the game gradually. Most gates are counted in distinct gate cle
 | Level 30 / 50 | First / second capstone of your main skill path |
 | Throne of Ash cleared | Weekly Trials, New Game+, cursed gates rise to near your level |
 | Throne cleared + level 40 | The Rift |
-| Throne cleared + a key (Tower floor 90 and 20 torn pages, or all six secret masters slain) | Vane Abbey (SS), the seventh gate (R3) |
+| Throne cleared + a key (Tower floor 80 and 20 torn pages, or all six secret masters slain) | Vane Abbey (SS), the seventh gate (R3) |
 
 **Pacing, R38 PR A** (`game_pacing.gd`): one table, `UNLOCK`, names every system with its open check, its phase (the
 first days, the web, the late kit), its step before (`pre`) and a hint. `S.unlk` keeps the first day each row opened

@@ -1513,6 +1513,8 @@ static func gateCleared(r = null):
 	J.sk((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "clr", (J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "clr") if J.t(J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "clr")) else {}))
 	J.si(J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "clr"), di, 1.0)
 	L_GamePlayer.tally(("clrN" + J.s(di)))
+	if J.eq(di, 5.0) and not J.t(r.get("tw") if r is Dictionary else null):
+		L_GameSiege2.stierNotice("throne")
 	if ((L_GameWx.WX_ON is Array or L_GameWx.WX_ON is Dictionary or (L_GameWx.WX_ON and L_GameWx.WX_ON == L_GameWx.WX_ON)) and J.t(L_GameWx.wxIs("snow"))):
 		L_GamePlayer.tally("snowWins")
 		pass

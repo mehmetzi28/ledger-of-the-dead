@@ -66,8 +66,8 @@ flowchart LR
 | Trophies | Kills | Gold, forged gear, potions, hearts | Every trophy and heart forges something (R4, R33) |
 | Town buildings | Gold, dust, clears, sieges, raids, oath | Slots, Reserve growth, raise %, mana, study, kept bodies, potions, brewing, raids, devotion, siege perks | Eleven buildings to level 5 with forty specializations (R5 PR A) |
 | Bounties | Tallies of any activity | Gold, salts, dust, gear | Good glue: reads many systems |
-| Expeditions (R6) | Commander minions, squad roles, damage types, bonds, curses, the Tower, the bestiary (mastery), banners | Gold, gear, trophies, hearts, bone dust, minion XP, the Embalmery, dread, Memorial, titles | Three steps a night and a dawn choice (G17 closed); Rally ties the Commander to every fight (G8 closed) |
-| Sieges | Town levels, calendar, dread band, Bell Tower defenses, Reserve wall, guard choice, wall choice | Gold, dust, gear, building damage, dread, siege tier | Closed by R14 (tiers, walls, works, the Purge) |
+| Expeditions (R6) | Commander minions, squad roles, damage types, bonds, curses, the Tower, the bestiary (mastery), banners, the siege tier (road patrols, R102) | Gold, gear, trophies, hearts, bone dust, minion XP, the Embalmery, dread, Memorial, titles | Three steps a night and a dawn choice (G17 closed); Rally ties the Commander to every fight (G8 closed) |
+| Sieges | Town levels, calendar, dread band, Bell Tower defenses, Reserve wall, guard choice, wall choice, the Throne's fall, a phylactery bound, the rival's end (R102) | Gold, dust, gear, building damage, dread, siege tier, expedition patrols | Closed by R14 (tiers, walls, works, the Purge) |
 | Rival | Calendar, your army's main role, your bodies, sieges, the Reserve | Legendary, gold, page loss or fine, Reclaimed bodies, wagers, story | A five-chapter arc with an ending (R7): their gate, the Reckoning, the rival's book or an ally in NG+ |
 | Trials | Throne clear, curses, tiers, seed | Gold, dust, hearts, records | Good: pays the Awakening economy |
 | Faith (the pantheon) | Kills, healing, raises, trophies, Siphon, headstones, the Memorial, shrines | Boons by rank, vows, conversion, titles, story, omen forecast/call/ward, Temple chapels, dread, sieges, commissions | |
@@ -77,7 +77,7 @@ flowchart LR
 | Rift | Level 40, Throne, sigils, the Memorial (events) | Legendaries, Riftborn gear, Rift Shards (attunement, secret hearts for the Heartforge), records, titles, story (the other half) | - |
 | Titles | Tallies, records, everything | Worn bonus, inscriptions, milestones, cosmetics | Inscriptions and cosmetics (R16) |
 | Memorial | Shattered and raid-fallen minions | Honour buff, headstones, mausoleums | Strong emotional link |
-| Story and pages | Clears, milestones, page drops | Lore, rival stakes | Seven acts, the abbey, the Hunger and a chosen ending (R3) |
+| Story and pages | Clears, milestones, page drops (Tower wardens most of all, R102) | Lore, rival stakes | Seven acts, the abbey, the Hunger and a chosen ending (R3) |
 | NG+ | Throne clear | A new cycle with carried knowledge and ascension rules that touch gates, doors, town, omens, market and army | Fifteen ascension rules picked per cycle (R10); bots play three cycles (R38) |
 | Valley map and roads (R19) | Watches, steps, fog, the season | Sites, encounters, nemesis walks, travel to every place | The game's places are a map you walk |
 | Villages (R20) | Sieges, dread, graveyards, pilgrims, shrines, deep dives | Standing, a stall, tribute, weekly favors, bodies, crypt intruders | |
@@ -111,6 +111,11 @@ These are the connections that make the game feel like one thing. Don't break th
 - **One memory of the dead** (R46): spirits, headstones, bloodlines and the fall journal read each other and show in one
   row on the Memorial.
 - **Side currencies travel** (R33): every currency has a way out of its home system through the purse.
+- **The Inquisition watches everything you become** (R102): the Throne of Ash broken, a phylactery bound and the rival
+  ended each count as a held siege, so the siege tiers and the Purge follow the story; the higher the tier, the harder
+  its patrols make every expedition's Approach.
+- **The climb opens the last door** (R102): a torn page every 2 levels, wardens' pages and the Tower floor together turn
+  the abbey's deep key late in a first game (day ~77-98 for the full bot).
 
 ## 3.4 Open gaps
 

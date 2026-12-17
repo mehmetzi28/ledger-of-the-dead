@@ -23893,6 +23893,22 @@
   [
    "#% chance to raise the dead, and you hold one Soul fewer",
    "%# diriltme şansı, ve bir Ruh eksik tutarsın"
+  ],
+  [
+   "The Inquisition patrols the roads: the Approach is #% harder",
+   "Engizisyon yollarda devriye geziyor: Yaklaşma %# daha zor"
+  ],
+  [
+   "The Inquisition hears that the Throne of Ash is broken. It counts as a siege you held: the sieges draw closer to the next tier",
+   "Engizisyon Kül Tahtı'nın kırıldığını duyuyor. Bunu tuttuğun bir kuşatma sayıyor: kuşatmalar bir sonraki kademeye yaklaşıyor"
+  ],
+  [
+   "The Inquisition hears that you bound your soul to a phylactery. It counts as a siege you held: the sieges draw closer to the next tier",
+   "Engizisyon ruhunu bir filakteriye bağladığını duyuyor. Bunu tuttuğun bir kuşatma sayıyor: kuşatmalar bir sonraki kademeye yaklaşıyor"
+  ],
+  [
+   "The Inquisition hears that the rival keeper is finished, and only you are left. It counts as a siege you held: the sieges draw closer to the next tier",
+   "Engizisyon rakip bekçinin işinin bittiğini ve yalnız senin kaldığını duyuyor. Bunu tuttuğun bir kuşatma sayıyor: kuşatmalar bir sonraki kademeye yaklaşıyor"
   ]
  ]
 }

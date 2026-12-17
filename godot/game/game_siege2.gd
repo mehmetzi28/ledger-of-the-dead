@@ -24,6 +24,7 @@ static var SBOSS_PASSIVE = null
 static var PEACE_DAYS = null
 static var PEACE_DREAD = null
 static var PURGE_RESET = null
+static var STIER_NOTICE = null
 static var CATAPULT_K = null
 static var PALISADE_K = null
 static var OIL_K = null
@@ -69,6 +70,7 @@ static func _top():
 	PEACE_DAYS = 20.0
 	PEACE_DREAD = 10.0
 	PURGE_RESET = 3.0
+	STIER_NOTICE = {"throne": "The Inquisition hears that the Throne of Ash is broken. It counts as a siege you held: the sieges draw closer to the next tier.", "phyl": "The Inquisition hears that you bound your soul to a phylactery. It counts as a siege you held: the sieges draw closer to the next tier.", "rival": "The Inquisition hears that the rival keeper is finished, and only you are left. It counts as a siege you held: the sieges draw closer to the next tier."}
 	CATAPULT_K = 0.08
 	PALISADE_K = 0.15
 	OIL_K = 0.15
@@ -141,23 +143,7 @@ static func stierMove(won = null):
 		purgeEnd(won)
 		return null
 	if (won is Array or won is Dictionary or (won and won == won)):
-		var s = (J.bor((g.get("streak") if g is Dictionary else J.g(g, "streak")), 0.0) + 1.0)
-		if (J.ge(s, STIER_UP) and J.lt(t, STIER_MAX)):
-			if g is Dictionary: g["tier"] = J.add(t, 1.0)
-			else: J.sk(g, "tier", J.add(t, 1.0))
-			if g is Dictionary: g["streak"] = 0.0
-			else: J.sk(g, "streak", 0.0)
-			L_GamePlayer.tally("stierUp")
-			if J.gt((g.get("tier") if g is Dictionary else J.g(g, "tier")), J.bor(L_GamePlayer.T_("stierTop"), 0.0)):
-				J.sk((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "stierTop", (g.get("tier") if g is Dictionary else J.g(g, "tier")))
-				pass
-			L_GamePlayer.notify(((((("The Inquisition takes your measure: the next sieges come at tier " + J.s((g.get("tier") if g is Dictionary else J.g(g, "tier")))) + ", ") + J.s(J.g(J.gi(STIERS, (J.n((g.get("tier") if g is Dictionary else J.g(g, "tier"))) - 1.0)), "name"))) + ". ") + J.s(J.g(J.gi(STIERS, (J.n((g.get("tier") if g is Dictionary else J.g(g, "tier"))) - 1.0)), "rule"))), "bad")
-			stierAfter(g, t)
-			pass
-		else:
-			if g is Dictionary: g["streak"] = s
-			else: J.sk(g, "streak", s)
-			pass
+		stierStep(g, t)
 		return null
 	if J.t((g.get("streak") if g is Dictionary else J.g(g, "streak"))):
 		if g is Dictionary: g["streak"] = 0.0
@@ -168,6 +154,42 @@ static func stierMove(won = null):
 		else: J.sk(g, "tier", (J.n(t) - 1.0))
 		L_GamePlayer.notify((((("The living think you broken: sieges fall back to tier " + J.s((g.get("tier") if g is Dictionary else J.g(g, "tier")))) + ", ") + J.s(J.g(J.gi(STIERS, (J.n((g.get("tier") if g is Dictionary else J.g(g, "tier"))) - 1.0)), "name"))) + "."), "ok")
 		pass
+
+# One step toward the next siege tier: a held siege, or a deed the Inquisition hears of (stierNotice).
+static func stierStep(g = null, t = null):
+	var s = (J.bor((g.get("streak") if g is Dictionary else J.g(g, "streak")), 0.0) + 1.0)
+	if (J.ge(s, STIER_UP) and J.lt(t, STIER_MAX)):
+		if g is Dictionary: g["tier"] = J.add(t, 1.0)
+		else: J.sk(g, "tier", J.add(t, 1.0))
+		if g is Dictionary: g["streak"] = 0.0
+		else: J.sk(g, "streak", 0.0)
+		L_GamePlayer.tally("stierUp")
+		if J.gt((g.get("tier") if g is Dictionary else J.g(g, "tier")), J.bor(L_GamePlayer.T_("stierTop"), 0.0)):
+			J.sk((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "stierTop", (g.get("tier") if g is Dictionary else J.g(g, "tier")))
+			pass
+		L_GamePlayer.notify(((((("The Inquisition takes your measure: the next sieges come at tier " + J.s((g.get("tier") if g is Dictionary else J.g(g, "tier")))) + ", ") + J.s(J.g(J.gi(STIERS, (J.n((g.get("tier") if g is Dictionary else J.g(g, "tier"))) - 1.0)), "name"))) + ". ") + J.s(J.g(J.gi(STIERS, (J.n((g.get("tier") if g is Dictionary else J.g(g, "tier"))) - 1.0)), "rule"))), "bad")
+		stierAfter(g, t)
+		pass
+	else:
+		if g is Dictionary: g["streak"] = s
+		else: J.sk(g, "streak", s)
+		pass
+
+# The Inquisition hears of a great deed of the dead (STIER_NOTICE: the Throne of Ash broken, a phylactery bound, the
+# rival ended) and it counts as a held siege toward the next tier, once each per cycle. Only while sieges come.
+static func stierNotice(id = null):
+	if not (STIERS_ON is Array or STIERS_ON is Dictionary or (STIERS_ON and STIERS_ON == STIERS_ON)) or not J.t(J.fcall(L_GamePhasesTown.siegeOpen, [])) or not STIER_NOTICE.has(id):
+		return false
+	var g = L_GamePhasesTown.sg()
+	var nt = g.get("nt") if g is Dictionary and g.get("nt") is Dictionary else {}
+	if J.t(nt.get(id)) or J.t(g.get("pd")):
+		return false
+	nt[id] = 1.0
+	g["nt"] = nt
+	L_GamePlayer.tally("stierNotice")
+	L_GamePlayer.notify(STIER_NOTICE[id], "bad")
+	stierStep(g, stierRaw())
+	return true
 
 static func siegeBurnPick(t = null):
 	if J.lt((t if (t is Array or t is Dictionary or (t and t == t)) else siegeTier()), 4.0):
@@ -613,6 +635,13 @@ static func stierFix2(g = null, q = null):
 		if g is Dictionary: g["arc"] = L_GameData.clamp_(J.m_floor(L_GamePlayer.num((q.get("arc") if q is Dictionary else J.g(q, "arc")), 0.0)), 0.0, (float(SIEGE_ARC.size()) if SIEGE_ARC is Array else J.length_(SIEGE_ARC)))
 		else: J.sk(g, "arc", L_GameData.clamp_(J.m_floor(L_GamePlayer.num((q.get("arc") if q is Dictionary else J.g(q, "arc")), 0.0)), 0.0, (float(SIEGE_ARC.size()) if SIEGE_ARC is Array else J.length_(SIEGE_ARC))))
 		pass
+	if q is Dictionary and q.get("nt") is Dictionary:
+		var nt = {}
+		for k in STIER_NOTICE:
+			if J.t(q["nt"].get(k)):
+				nt[k] = 1.0
+		if not nt.is_empty():
+			g["nt"] = nt
 	if J.t((q.get("pd") if q is Dictionary else J.g(q, "pd"))):
 		if g is Dictionary: g["pd"] = 1.0
 		else: J.sk(g, "pd", 1.0)

@@ -28,6 +28,8 @@ static var EXP_STEP_MAX = null
 static var EXP_SCAV_XP = null
 static var EXP_EVENT = null
 static var EXP_CAMP_DUST = null
+# B9: the Inquisition watches the roads. Each siege tier above the first makes the Approach this much harder.
+static var EXP_PATROL = null
 static var RALLY_DMG = null
 static var RALLY_TWO = null
 static var ELDER_STAGE = null
@@ -60,6 +62,7 @@ static func _top():
 	EXP_SCAV_XP = 0.5
 	EXP_EVENT = 0.1
 	EXP_CAMP_DUST = 10.0
+	EXP_PATROL = 0.05
 	RALLY_DMG = 0.2
 	RALLY_TWO = 0.05
 	ELDER_STAGE = 2.0
@@ -216,11 +219,19 @@ static func expOdds(units = null, t = null, o = null):
 	var fight = (J.n(J.add(J.add(J.add(J.add(b, (J.m_min_v([EXP_FIGHT_MAX, (J.n(EXP_FIGHTER) * J.n((cv.get("fight") if cv is Dictionary else J.g(cv, "fight"))))]) if J.t((cv.get("fight") if cv is Dictionary else J.g(cv, "fight"))) else (-J.n(EXP_NO_FIGHT)))), expTypeK(units, t)), (EXP_BOND if J.t(expBonded(units)) else 0.0)), L_GameCuts.cutAnsK(units, t))) - J.n((EXP_HUNT_KIT if J.eq((t.get("k") if t is Dictionary else J.g(t, "k")), "hunt") else 0.0)))
 	var _t2 = L_GameWx.wxRule("exp")
 	var W = (_t2 if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else {})
-	return {"approach": (1.0 if J.t((o.get("risky") if o is Dictionary else J.g(o, "risky"))) else J.fcall(st, [J.add((J.n(b) - J.n((0.0 if J.t((cv.get("van") if cv is Dictionary else J.g(cv, "van"))) else EXP_NO_VAN))), ((W.get("app") if W is Dictionary else J.g(W, "app")) if J.t((W.get("app") if W is Dictionary else J.g(W, "app"))) else 0.0))])), "fight": (1.0 if J.eq((t.get("k") if t is Dictionary else J.g(t, "k")), "scav") else J.fcall(st, [fight])), "haul": J.fcall(st, [J.add(b, ((W.get("haul") if W is Dictionary else J.g(W, "haul")) if J.t((W.get("haul") if W is Dictionary else J.g(W, "haul"))) else 0.0))])}
+	return {"approach": (1.0 if J.t((o.get("risky") if o is Dictionary else J.g(o, "risky"))) else J.fcall(st, [J.add((J.n(b) - J.n((0.0 if J.t((cv.get("van") if cv is Dictionary else J.g(cv, "van"))) else EXP_NO_VAN))), J.n((W.get("app") if W is Dictionary else J.g(W, "app")) if J.t((W.get("app") if W is Dictionary else J.g(W, "app"))) else 0.0) - J.n(expPatrol()))])), "fight": (1.0 if J.eq((t.get("k") if t is Dictionary else J.g(t, "k")), "scav") else J.fcall(st, [fight])), "haul": J.fcall(st, [J.add(b, ((W.get("haul") if W is Dictionary else J.g(W, "haul")) if J.t((W.get("haul") if W is Dictionary else J.g(W, "haul"))) else 0.0))])}
 
+# The chance a night holds: the Approach and the Fight. A failed Haul only halves the spoils, so it is not part of it
+# (before the depth round it was, which made every shown night look ~10 points riskier than it was).
 static func expNightOdds(units = null, t = null, o = null):
 	var p = expOdds(units, t, o)
-	return ((J.n((p.get("approach") if p is Dictionary else J.g(p, "approach"))) * J.n((p.get("fight") if p is Dictionary else J.g(p, "fight")))) * J.n((p.get("haul") if p is Dictionary else J.g(p, "haul"))))
+	return (J.n((p.get("approach") if p is Dictionary else J.g(p, "approach"))) * J.n((p.get("fight") if p is Dictionary else J.g(p, "fight"))))
+
+# How much harder the Approach is while the Inquisition patrols the roads (EXP_PATROL a siege tier above the first).
+static func expPatrol():
+	if not (L_GameSiege2.STIERS_ON is Array or L_GameSiege2.STIERS_ON is Dictionary or (L_GameSiege2.STIERS_ON and L_GameSiege2.STIERS_ON == L_GameSiege2.STIERS_ON)) or not J.t(J.fcall(L_GamePhasesTown.siegeOpen, [])):
+		return 0.0
+	return J.n(EXP_PATROL) * maxf(0.0, J.n(L_GameSiege2.stierRaw()) - 1.0)
 
 static func expSpoils(x = null, k = null):
 	var t = (x.get("t") if x is Dictionary else J.g(x, "t"))

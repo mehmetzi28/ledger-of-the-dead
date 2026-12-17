@@ -16,6 +16,9 @@ static var BOT_SPEC = null
 static var TW2C = null
 static var BOT_ASC = null
 
+static var TW_WEEK = 7.0
+static var TW_BAND = 10.0
+
 static func _top():
 	STAT_ORDER = ["intelligence", "constitution", "will", "intelligence", "constitution", "strength"]
 	SKILL_ORDER = ["spear", "bonearmor", "mend", "blast", "soulwell", "curse", "gravepact", "chill", "frenzy", "edge", "mastery", "reap", "lance", "robber", "scholar", "calcify", "sanguine", "thrift", "deathless", "pest"]
@@ -978,10 +981,10 @@ static func town(B = null):
 			if (not J.gt((x_5.get("night") if x_5 is Dictionary else J.g(x_5, "night")), 0.0) or J.ge((x_5.get("night") if x_5 is Dictionary else J.g(x_5, "night")), (x_5.get("nights") if x_5 is Dictionary else J.g(x_5, "nights")))):
 				continue
 				pass
-			L_GameExp.expChoose(i_8, ("press" if J.ge(L_GameExp.expNightOdds((x_5.get("units") if x_5 is Dictionary else J.g(x_5, "units")), (x_5.get("t") if x_5 is Dictionary else J.g(x_5, "t")), {"pressed": ((x_5.get("pressed") if x_5 is Dictionary else J.g(x_5, "pressed")) if J.t((x_5.get("pressed") if x_5 is Dictionary else J.g(x_5, "pressed"))) else 0.0)}), 0.7) else "home"))
+			L_GameExp.expChoose(i_8, ("press" if not (not J.t(J.g(B.get("off"), "sbell")) and J.t(L_GamePhasesTown.siegeTonight())) and J.ge(L_GameExp.expNightOdds((x_5.get("units") if x_5 is Dictionary else J.g(x_5, "units")), (x_5.get("t") if x_5 is Dictionary else J.g(x_5, "t")), {"pressed": ((x_5.get("pressed") if x_5 is Dictionary else J.g(x_5, "pressed")) if J.t((x_5.get("pressed") if x_5 is Dictionary else J.g(x_5, "pressed"))) else 0.0)}), 0.7) else "home"))
 			pass
 		pass
-	if (((((J.t((B.get("full") if B is Dictionary else J.g(B, "full"))) and not J.t(J.g((B.get("off") if B is Dictionary else J.g(B, "off")), "raid"))) and J.eq(J.typeof_(J.fv(L_GameSkillsMarket.sendRaid)), "function")) and not J.t(J.length_(((L_GameData.S.get("raidOrders") if L_GameData.S is Dictionary else J.g(L_GameData.S, "raidOrders")) if J.t((L_GameData.S.get("raidOrders") if L_GameData.S is Dictionary else J.g(L_GameData.S, "raidOrders"))) else [])))) and (J.length_((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army"))) >= 5.0)) and J.eq((L_GameData.S.get("watches") if L_GameData.S is Dictionary else J.g(L_GameData.S, "watches")), 1.0)):
+	if (((((J.t((B.get("full") if B is Dictionary else J.g(B, "full"))) and not J.t(J.g((B.get("off") if B is Dictionary else J.g(B, "off")), "raid"))) and J.eq(J.typeof_(J.fv(L_GameSkillsMarket.sendRaid)), "function")) and not J.t(J.length_(((L_GameData.S.get("raidOrders") if L_GameData.S is Dictionary else J.g(L_GameData.S, "raidOrders")) if J.t((L_GameData.S.get("raidOrders") if L_GameData.S is Dictionary else J.g(L_GameData.S, "raidOrders"))) else [])))) and (J.length_((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army"))) >= 5.0)) and J.eq((L_GameData.S.get("watches") if L_GameData.S is Dictionary else J.g(L_GameData.S, "watches")), 1.0) and not (not J.t(J.g(B.get("off"), "sbell")) and J.t(L_GamePhasesTown.siegeTonight()))):
 		var _f59 = func(m_10 = null):
 			var _t60 = L_GameSkillsMarket.isCommander(m_10)
 			return ((not J.t(L_GameSkillsMarket.inOrder(m_10))) if (_t60 is Array or _t60 is Dictionary or (_t60 and _t60 == _t60)) else _t60)
@@ -2711,6 +2714,39 @@ static func playWeek(B = null):
 	if B is Dictionary: B["rbOn"] = false
 	else: J.sk(B, "rbOn", false)
 
+# The full bot climbs the Tower once every TW_WEEK days from its highest start, as a player would: one band of TW_BAND
+# floors at most (the next start), coming down sooner when the hero is under 45% HP or fewer than two minions stand ("off":["twweek"] skips it). Before the depth round it only
+# climbed once, after its days, so the Tower's floors, wardens' pages and hearts, the Tower band and the abbey's deep
+# key never reached it in the 100 days.
+static func playTowerWeek(B = null):
+	var st = L_GameData.towerStarts()
+	L_GameRuns.startTower(st[st.size() - 1])
+	if not J.eq(L_GameData.S.get("mode"), "battle"):
+		return null
+	B["twN"] = J.n(B.get("twN", 0.0)) + 1.0
+	var guard_ = 0
+	while not J.eq(L_GameData.S.get("mode"), "town") and guard_ < 6000:
+		guard_ += 1
+		var md = L_GameData.S.get("mode")
+		if J.eq(md, "battle"):
+			L_GameRuns.act(decide(B))
+			continue
+		if J.eq(md, "raise"):
+			playEvent(B)
+			raisePhase(B)
+			var P_ = L_GameData.S.get("player")
+			var live = 0
+			for m in L_GameData.S.get("army"):
+				if J.gt(m.get("hp"), 0.0): live += 1
+			if J.ge(P_.get("hp"), J.n(L_GamePlayer.pMax()) * 0.45) and live >= 2 and J.lt(J.g(L_GameData.S.get("run"), "tw"), J.n(st[st.size() - 1]) + TW_BAND - 1.0):
+				L_GameRuns.descend()
+			else:
+				break
+			continue
+		break
+	if not J.eq(L_GameData.S.get("mode"), "town"):
+		L_GameRuns.returnTown()
+
 static func playArc(B = null):
 	if (not J.t((B.get("full") if B is Dictionary else J.g(B, "full"))) or (not J.eq(J.typeof_(J.fv(L_GameRivalArc.rgReady)), "function"))):
 		return null
@@ -2989,6 +3025,9 @@ static func simBot(seed_ = null, B = null, days = null):
 			playWeek(B)
 			town(B)
 			pass
+		if J.t(B.get("full")) and not J.t(J.g(B.get("off"), "twweek")) and J.eq(J.mod(J.n(L_GameData.S.get("day")), TW_WEEK), 0.0) and J.gt(L_GameData.S.get("watches"), 0.0) and J.t(L_GamePhasesTown.towerOpen()):
+			playTowerWeek(B)
+			town(B)
 		if (J.t((B.get("full") if B is Dictionary else J.g(B, "full"))) and J.gt((L_GameData.S.get("watches") if L_GameData.S is Dictionary else J.g(L_GameData.S, "watches")), 0.0)):
 			playArc(B)
 			if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "siege"):
