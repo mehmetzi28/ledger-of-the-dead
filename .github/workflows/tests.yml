@@ -5,10 +5,18 @@ on:
   pull_request:
 
 # Since the cut-over (R53) the game is Godot only: its rules, pages, tests and balance bot are GDScript.
+# The checks run as five jobs side by side, and inside each job one Godot per core (dev/par.sh, dev/tests_par.py).
 jobs:
-  godot:
+  check:
+    name: ${{ matrix.part }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [tests, screens-a, screens-b, hunt, pages-and-bot]
+    env:
+      GODOT: /home/runner/godot/godot
     steps:
       - uses: actions/checkout@v4
       - name: Cache Godot
@@ -24,58 +32,65 @@ jobs:
           curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
           unzip -q godot.zip && rm godot.zip && mv Godot_v4.8-stable_linux.x86_64 godot
       - name: Import the project
-        run: timeout 600 ~/godot/godot --headless --path godot --import
-      - name: Smoke test (a real save, one fight, back home)
-        run: |
-          timeout 300 ~/godot/godot --headless --path godot -- --smoke 2>&1 | tee smoke.log
-          grep -q "SMOKE OK" smoke.log
-          ! grep -q "SCRIPT ERROR" smoke.log
-      - name: Smoke test the Tower, the Rift, a siege, and the native screens
-        run: |
-          for d in "tower:1" "rift:1" "rest;siegego" "dawnx;mk:sell;sellalltro;mk:buy;tower:1" "dawnx;tab:army;view:army|compact;mdet:3903;view:army|grid;tower:1" "dawnx;tab:gear;sort:slot;tab:skills;tower:1" "dawnx;tab:gates;gdet:1;tower:1" "dawnx;tab:town;bsel:list;tmap;bsel:forge;tower:1" "dawnx;tab:vmap;vnode:vm;vnode:g2;tower:1" "dawnx;tab:bes;besg:1;bes:Throne Guard;tower:1" "dawnx;tab:titles;collsub:ms;collsub:tt;tower:1" "dawnx;tab:rec;tower:1" "dawnx;tab:mem;tower:1" "dawnx;tab:hist;tower:1" "dawnx;tab:purse;tab:scars;tower:1" "dawnx;tab:war;rcmd:3091;tab:rift;tower:1" "dawnx;tab:brew;tower:1" "dawnx;tab:library;tower:1" "dawnx;tab:pit;tower:1" "dawnx;tab:pantheon;tower:1" "dawnx;tab:crypt;crsel:1;tower:1" "dawnx;tab:garden;tab:workshop;tower:1" "dawnx;tab:hforge;hfl:crit;tower:1" "dawnx;tab:tower;tab:trial;tower:1"; do
-            timeout 300 ~/godot/godot --headless --path godot -- --smoke "--do=$d" --tab=market --save=res://tests/fixtures/saves/day101.json 2>&1 | tee smoke.log
-            grep -q "SMOKE OK" smoke.log
-            ! grep -q "SCRIPT ERROR" smoke.log
-          done
-      - name: Click hunt (random presses on what the client drew; no broken words, no script errors)
-        run: |
-          for h in "1 en day26" "2 tr day101" "4 en day101 --late"; do
-            set -- $h
-            timeout 600 ~/godot/godot --headless --path godot -- --hunt=150 --seed=$1 --lang=$2 --save=res://tests/fixtures/saves/$3.json $4 2>&1 | tee hunt.log
-            grep -q "HUNT done" hunt.log
-            ! grep -q "HUNT BAD\|HUNT FAIL\|SCRIPT ERROR" hunt.log
-          done
-      - name: The page reader against its translated original (160 page trees)
-        run: |
-          timeout 600 ~/godot/godot --headless --path godot -s res://dev/viewcheck.gd 2>&1 | tee viewcheck.log
-          grep -q "VIEWCHECK 160 trees, 0 different" viewcheck.log
-      - name: The balance bot plays (1 bot, 12 days, every system)
-        run: |
-          timeout 600 ~/godot/godot --headless --path godot -s res://dev/bots.gd -- '{"bots":1,"days":12,"modes":["full"]}' 2>&1 | tee bots.log
-          grep -q '^BOTS {"settings"' bots.log
-          ! grep -q "SCRIPT ERROR" bots.log
+        run: timeout 600 $GODOT --headless --path godot --import
 
-  tests:
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
-    steps:
-      - uses: actions/checkout@v4
-      - name: Cache Godot
-        id: godot-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/godot
-          key: godot-4.8-stable-linux
-      - name: Download Godot 4.8
-        if: steps.godot-cache.outputs.cache-hit != 'true'
+      - name: The game tests (godot/tests), one shard per core
+        if: matrix.part == 'tests'
+        run: python3 godot/dev/tests_par.py
+
+      - name: Smoke test the Tower, the Rift, a siege, and the native screens (first half)
+        if: matrix.part == 'screens-a'
         run: |
-          mkdir -p ~/godot && cd ~/godot
-          curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
-          unzip -q godot.zip && rm godot.zip && mv Godot_v4.8-stable_linux.x86_64 godot
-      - name: Import the project
-        run: timeout 600 ~/godot/godot --headless --path godot --import
-      - name: The game tests (godot/tests)
+          printf '%s\n' \
+            "-- --smoke --do=tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=rift:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=rest;siegego --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=dawnx;mk:sell;sellalltro;mk:buy;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=dawnx;tab:army;view:army|compact;mdet:3903;view:army|grid;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=dawnx;tab:gear;sort:slot;tab:skills;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=dawnx;tab:gates;gdet:1;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=dawnx;tab:town;bsel:list;tmap;bsel:forge;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=dawnx;tab:vmap;vnode:vm;vnode:g2;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=dawnx;tab:bes;besg:1;bes:Throne Guard;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=dawnx;tab:titles;collsub:ms;collsub:tt;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=dawnx;tab:rec;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+          | godot/dev/par.sh "SMOKE OK" 300
+      - name: Smoke test the native screens (second half)
+        if: matrix.part == 'screens-b'
         run: |
-          set -o pipefail
-          timeout 1500 ~/godot/godot --headless --path godot -s res://dev/tests.gd 2>&1 | grep -v "^ *\[\|^ *at: \|^ERROR: \|^WARNING: \|^J: " | tee gdtests.log
-          grep -q " 0 failed" gdtests.log
+          printf '%s\n' \
+            "-- --smoke --do=dawnx;tab:mem;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=dawnx;tab:hist;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=dawnx;tab:purse;tab:scars;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=dawnx;tab:war;rcmd:3091;tab:rift;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=dawnx;tab:brew;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=dawnx;tab:library;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=dawnx;tab:pit;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=dawnx;tab:pantheon;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=dawnx;tab:crypt;crsel:1;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=dawnx;tab:garden;tab:workshop;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=dawnx;tab:hforge;hfl:crit;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=dawnx;tab:tower;tab:trial;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+          | godot/dev/par.sh "SMOKE OK" 300
+
+      - name: Click hunt (random presses on what the client drew; no broken words, no script errors)
+        if: matrix.part == 'hunt'
+        run: |
+          printf '%s\n' \
+            "-- --hunt=150 --seed=1 --lang=en --save=res://tests/fixtures/saves/day26.json" \
+            "-- --hunt=150 --seed=2 --lang=tr --save=res://tests/fixtures/saves/day101.json" \
+            "-- --hunt=150 --seed=4 --lang=en --save=res://tests/fixtures/saves/day101.json --late" \
+          | godot/dev/par.sh "HUNT done" 600 "HUNT BAD\|HUNT FAIL"
+
+      - name: Smoke test (a real save, one fight, back home), the page reader (160 page trees) and the balance bot (1 bot, 12 days, every system)
+        if: matrix.part == 'pages-and-bot'
+        run: |
+          printf '%s\n' "-- --smoke" | godot/dev/par.sh "SMOKE OK" 300 &
+          smoke=$!
+          timeout 600 $GODOT --headless --path godot -s res://dev/viewcheck.gd > viewcheck.log 2>&1 &
+          view=$!
+          timeout 600 $GODOT --headless --path godot -s res://dev/bots.gd -- '{"bots":1,"days":12,"modes":["full"]}' > bots.log 2>&1 || true
+          wait $view || true
+          wait $smoke || exit 1
+          tail -5 viewcheck.log; grep -q "VIEWCHECK 160 trees, 0 different" viewcheck.log || { cat viewcheck.log; exit 1; }
+          grep -q '^BOTS {"settings"' bots.log && ! grep -q "SCRIPT ERROR" bots.log || { cat bots.log; exit 1; }

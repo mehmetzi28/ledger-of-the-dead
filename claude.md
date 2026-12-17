@@ -10,9 +10,9 @@ Ledger of the Dead: a necromancer RPG made in Godot 4.8. Since the cut-over (R53
 ## Run and test
 - `godot --headless --path godot --import` once, and after adding a `class_name` (a GDScript parse error makes Godot hang: wrap runs in `timeout`).
 - Play: `godot --path godot`. Smoke test: `godot --headless --path godot -- --smoke` (options in godot/README.md).
-- Tests (run after every change): `godot --headless --path godot -s res://dev/tests.gd [-- filter]` runs all 785 tests (about 8 minutes; a filter word runs only matching ones). Keep the suite lean: add a test for new behaviour, a save change or a fixed bug, in its system's file.
+- Tests (run after every change): `python3 godot/dev/tests_par.py [filter]` runs all 787 tests, one Godot per core (about 1.5 minutes on 4 cores; `GODOT=` names the binary, `J=n` the number at once; a filter word runs only matching ones). One core: `godot --headless --path godot -s res://dev/tests.gd [-- filter] [--shard=k/n]`. Keep the suite lean: add a test for new behaviour, a save change or a fixed bug, in its system's file.
 - Balance bot: `godot --headless --path godot -s res://dev/bots.gd -- '{"bots":2,"days":30,"modes":["market"]}'` (options in docs/tuning.md). It is slow (about 35x Node; a full 100-day bot takes ~5 minutes): run big ones in the background and write the output to a file, or use `python3 godot/dev/bots_par.py OUT OPTS SEED N` to run one bot per core and get a pooled summary.
-- Page reader check: `godot --headless --path godot -s res://dev/viewcheck.gd`. CI runs the smoke tests, viewcheck, a bot run and the tests.
+- Page reader check: `godot --headless --path godot -s res://dev/viewcheck.gd`. CI runs the smoke tests, click hunts, viewcheck, a bot run and the tests as five jobs side by side, each running one Godot per core (`godot/dev/par.sh` runs a list of smoke/hunt runs at once, each with its own user:// folder).
 - Builds (local only, never uploaded): `godot --headless --path godot --export-release Linux ../build/linux/ledger-of-the-dead.x86_64` (and `Windows`).
 
 ## Rules

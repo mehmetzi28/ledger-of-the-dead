@@ -623,10 +623,16 @@ static func run(opts = null):
 	else: J.sk(L_Scenes.SFX, "on", false)
 	var results = []
 	var t0 = J.call_static("Date", "now", [])
+	# opts.shard = [k, n] runs only every n-th matching test from the k-th (dev/tests_par.py runs n of these at once)
+	var shard = (opts.get("shard") if opts is Dictionary else null)
+	var nth := -1
 	for t in J.iter(TESTS):
 		if ((filter is Array or filter is Dictionary or (filter and filter == filter)) and not J.mc_includes(J.mc_toLowerCase((t.get("name") if t is Dictionary else J.g(t, "name"))), filter)):
 			continue
 			pass
+		nth += 1
+		if shard is Array and nth % int(shard[1]) != int(shard[0]):
+			continue
 		var ks = []
 		var i_1 = 0.0
 		var _first4 = true

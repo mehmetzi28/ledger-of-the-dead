@@ -50,7 +50,8 @@ tables, and the client's own few words go through them too (`tr`). Nothing is tr
 ```
 godot --headless --path godot --import          # once, and after adding a class_name (or Godot hangs on a parse error)
 godot --headless --path godot -- --smoke        # loads the day 26 save, fights a room, checks the field, goes home
-godot --headless --path godot -s res://dev/tests.gd [-- filter]     # the 785 game tests (about 8 minutes)
+python3 godot/dev/tests_par.py [filter]                              # the 787 game tests, one Godot per core (GODOT=path, J=n)
+godot --headless --path godot -s res://dev/tests.gd [-- filter]     # the same on one core (--shard=k/n: every n-th test)
 godot --headless --path godot -s res://dev/bots.gd -- '{"bots":2,"days":30,"modes":["market"]}'   # the balance bot
 godot --headless --path godot -s res://dev/viewcheck.gd             # the page reader against its translated original
 xvfb-run -a godot --path godot --rendering-driver opengl3 -s res://dev/gallery.gd -- --out=/tmp/g.png [--kits=0]   # every creature body in a row (art review)
