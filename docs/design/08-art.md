@@ -100,6 +100,9 @@ by 35%, so two kinds wearing the same body still differ. The packs' hats are hid
 - Quaternius' Bestiary kit (goblins, demons, a lycan) is not CC0 (its own licence), so it was left out.
 - **Mehmet's verdict.** He has not yet said whether the packs fixed "looks ugly". Ask him to play and name what still
   looks wrong before planning another art round; the chibi KayKit proportions are the likeliest complaint.
+- **Reading load (R103)**: a long explanation goes on hover (`screens._brief`, `_hint`, `Gothic.wrap_tip`) or into a
+  closed How it works fold (`L_Inside._fold_ledes`, native client only), never as a paragraph above what you can do.
+  Keep new screens to that: a sign and a short line, the rest one hover away.
 - **Pages that are still text**: the Codex, help and settings (reference text, fine as pages) and the Heartforge's
   reforge swap.
 

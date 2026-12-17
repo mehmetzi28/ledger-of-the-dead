@@ -152,6 +152,51 @@ func _label(txt: String, c: Color, px := 15, font: Font = null, wraps := true) -
 	return l
 
 
+## R103: a text kept to its first sentence on at most `lines` lines (cut with an ellipsis); the whole text shows on
+## hover. Long explanations stay one hover away instead of filling the page.
+func _brief(txt: String, c: Color, px := 14, lines := 1, font: Font = null) -> Label:
+	var short := Gothic.first_sentence(txt)
+	var l := _label(short, c, px, font, lines > 1)
+	l.max_lines_visible = lines if lines > 1 else -1
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.clip_text = lines <= 1
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.custom_minimum_size.x = 40
+	if short != txt or txt.length() > 60:
+		l.tooltip_text = Gothic.wrap_tip(txt)
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
+	return l
+
+
+## R103: a small "?" seal that holds an explanation on hover, beside a heading, in place of a paragraph under it.
+func _hint(txt: String) -> Control:
+	var h := Control.new()
+	h.custom_minimum_size = Vector2(24, 24)
+	h.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.tooltip_text = Gothic.wrap_tip(txt)
+	h.mouse_filter = Control.MOUSE_FILTER_PASS
+	var f := Gothic.heading_font()
+	h.draw.connect(func():
+		h.draw_circle(Vector2(12, 12), 11, Color("15100d"))
+		h.draw_arc(Vector2(12, 12), 11, 0, TAU, 28, Gothic.GOLD.darkened(0.25), 1.5, true)
+		if f:
+			h.draw_string(f, Vector2(5.5, 18), "?", HORIZONTAL_ALIGNMENT_CENTER, 13, 16, Gothic.GOLD))
+	return h
+
+
+## R103: a heading with its explanation as a "?" seal beside it.
+func _head_hint(head: Control, txt: String) -> Control:
+	if txt.strip_edges() == "":
+		return head
+	var r := HBoxContainer.new()
+	r.add_theme_constant_override("separation", 10)
+	if head is Label:
+		(head as Label).autowrap_mode = TextServer.AUTOWRAP_OFF
+	r.add_child(head)
+	r.add_child(_hint(txt))
+	return r
+
+
 func _card_box(edge: Color, left := 4) -> PanelContainer:
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", Gothic.card(edge, left))   # A5: a plate with a strip in the edge colour
@@ -299,7 +344,7 @@ func _supply(s: Dictionary) -> Control:
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_child(_label(str(s.get("name", "")), Gothic.BONE, 18, Gothic.heading_font()))
-	col.add_child(_label(str(s.get("desc", "")), Gothic.DIM, 14))
+	col.add_child(_brief(str(s.get("desc", "")), Gothic.DIM, 14))   # R103: what it does in one line, the rest on hover
 	row.add_child(col)
 	row.add_child(_btn(s.btn, float(s.get("price", 0.0))))
 	if s.has("btn2"):
@@ -311,9 +356,8 @@ func _supply(s: Dictionary) -> Control:
 func _market(d: Dictionary, width: float) -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
-	v.add_child(Gothic.heading(str(d.get("title", "")), 22))
+	v.add_child(_head_hint(Gothic.heading(str(d.get("title", "")), 22), str(d.get("lede", ""))))   # R103: the lede on hover
 	v.add_child(_gold_line(str(main.T("You have")), float(d.get("gold", 0))))
-	v.add_child(_label(str(d.get("lede", "")), Gothic.DIM, 14))
 	v.add_child(_tabs(d.get("secs", []), "mk"))
 	if d.has("note"):
 		v.add_child(_label(str(d.note.m), main.BAD if str(d.note.c) == "bad" else main.OK, 15))
@@ -444,7 +488,7 @@ func _chip(t: Dictionary, short := true) -> Control:   # a trait as a small lett
 	p.add_child(l)
 	if short:
 		p.custom_minimum_size = Vector2(18, 18)
-	p.tooltip_text = txt + ": " + str(t.get("tip", ""))
+	p.tooltip_text = Gothic.wrap_tip(txt + ": " + str(t.get("tip", "")))
 	p.mouse_filter = Control.MOUSE_FILTER_STOP
 	return p
 
@@ -656,7 +700,7 @@ func _portrait(m: Dictionary, w: float) -> Control:
 	card.custom_minimum_size.x = w
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
 	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	card.tooltip_text = "%s, %s · %s · %s %d · %s %d/%d" % [m.nick, m.title, m.role_l, main.T("Lv"), int(m.lvl), main.T("HP"), int(m.hp), int(m.maxHp)]
+	card.tooltip_text = Gothic.wrap_tip("%s, %s · %s · %s %d · %s %d/%d" % [m.nick, m.title, m.role_l, main.T("Lv"), int(m.lvl), main.T("HP"), int(m.hp), int(m.maxHp)])
 	var uid := str(m.uid)
 	card.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
@@ -681,7 +725,7 @@ func _portrait(m: Dictionary, w: float) -> Control:
 	side.add_child(_label(str(m.rank), rc, 22, Gothic.heading_font(), false))
 	side.add_child(_label(str(int(m.lvl)), Gothic.BONE, 15, Gothic.heading_font(), false))
 	var role := _label(str(m.role_l).substr(0, 3), ROLE_COL.get(str(m.role), Gothic.DIM), 12, null, false)
-	role.tooltip_text = str(m.role_l)
+	role.tooltip_text = Gothic.wrap_tip(str(m.role_l))
 	side.add_child(role)
 	# stage seals
 	var pips := HBoxContainer.new()
@@ -707,7 +751,7 @@ func _portrait(m: Dictionary, w: float) -> Control:
 		var r := ColorRect.new()
 		r.custom_minimum_size = Vector2(8, 8)
 		r.color = main.TIER_COL[clampi(int(gt), 0, 5)] if int(gt) > 0 else Color("2e2620")
-		r.tooltip_text = str(main.T("Gear-bearer"))
+		r.tooltip_text = Gothic.wrap_tip(str(main.T("Gear-bearer")))
 		row.add_child(r)
 	v.add_child(row)
 	return card
@@ -733,7 +777,7 @@ func _mrow(m: Dictionary, width: float) -> Control:   # compact: one line a mini
 	nm.clip_text = true
 	nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	nm.custom_minimum_size.x = 60
-	nm.tooltip_text = "%s, %s" % [m.nick, m.title]
+	nm.tooltip_text = Gothic.wrap_tip("%s, %s" % [m.nick, m.title])
 	nm.mouse_filter = Control.MOUSE_FILTER_PASS
 	col.add_child(nm)
 	var meta := HFlowContainer.new()   # role, health and traits wrap rather than widen the row (R64)
@@ -743,7 +787,7 @@ func _mrow(m: Dictionary, width: float) -> Control:   # compact: one line a mini
 	var hb := _bar(float(m.hp) / maxf(1.0, float(m.maxHp)), _hp_col(m))
 	hb.custom_minimum_size.x = 70
 	hb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	hb.tooltip_text = "%s %d/%d" % [main.T("HP"), int(m.hp), int(m.maxHp)]
+	hb.tooltip_text = Gothic.wrap_tip("%s %d/%d" % [main.T("HP"), int(m.hp), int(m.maxHp)])
 	meta.add_child(hb)
 	for t in m.get("traits", []):
 		meta.add_child(_chip(t))
@@ -1010,7 +1054,7 @@ func _siege(d: Dictionary, _width: float) -> Control:   # the coming siege: a ro
 		num_l.custom_minimum_size.x = 40
 		num_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		num_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		num_l.tooltip_text = "%s %d" % [main.T("Wave"), i + 1]
+		num_l.tooltip_text = Gothic.wrap_tip("%s %d" % [main.T("Wave"), i + 1])
 		num_l.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.add_child(num_l)
 		var flow := HFlowContainer.new()
@@ -1042,7 +1086,7 @@ func _foe(f: Dictionary) -> Control:   # a siege foe: its face, its name, its ki
 	var c := VBoxContainer.new()
 	c.add_theme_constant_override("separation", 1)
 	c.custom_minimum_size.x = 92
-	c.tooltip_text = str(f.get("name", "")) + ("" if str(f.get("kit", "")) == "" else " (" + str(f.kit) + ")")
+	c.tooltip_text = Gothic.wrap_tip(str(f.get("name", "")) + ("" if str(f.get("kit", "")) == "" else " (" + str(f.kit) + ")"))
 	c.mouse_filter = Control.MOUSE_FILTER_PASS
 	var ic: Dictionary = f.get("ic", {})
 	var px := 64 if boss else 54
@@ -1178,7 +1222,7 @@ func _pips(lv: int, mx: int, col: Color, step := 18.0) -> Control:   # a buildin
 	var r := step * 0.36
 	pips.custom_minimum_size = Vector2(mx * step, step + 2)
 	pips.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	pips.tooltip_text = "%s %d/%d" % [main.T("Level"), lv, mx]
+	pips.tooltip_text = Gothic.wrap_tip("%s %d/%d" % [main.T("Level"), lv, mx])
 	pips.mouse_filter = Control.MOUSE_FILTER_PASS
 	pips.draw.connect(func():
 		for i in mx:
@@ -1318,7 +1362,7 @@ func _places(d: Dictionary, width: float) -> Control:   # the known places, grou
 			card.custom_minimum_size.x = cw
 			card.mouse_filter = Control.MOUSE_FILTER_STOP
 			card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			card.tooltip_text = str(t.get("tip", ""))
+			card.tooltip_text = Gothic.wrap_tip(str(t.get("tip", "")))
 			var id := str(t.id)
 			card.gui_input.connect(func(e):
 				if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
@@ -1375,7 +1419,7 @@ func _bes(d: Dictionary, _width: float) -> Control:   # a Bestiary row: face, na
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
 	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	card.tooltip_text = str(d.get("gives", ""))
+	card.tooltip_text = Gothic.wrap_tip(str(d.get("gives", "")))
 	var id := str(d.id)
 	card.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
@@ -1502,7 +1546,7 @@ func _besg(d: Dictionary, _width: float) -> Control:   # a gate's heading in the
 		else:
 			var bar := Control.new()
 			bar.custom_minimum_size.y = 30
-			bar.tooltip_text = " · ".join(mix.map(func(m): return "%s %d%%" % [str(m.name), int(m.w)]))
+			bar.tooltip_text = Gothic.wrap_tip(" · ".join(mix.map(func(m): return "%s %d%%" % [str(m.name), int(m.w)])))
 			bar.draw.connect(func():
 				var w := bar.size.x
 				var font := bar.get_theme_default_font()
@@ -1650,7 +1694,7 @@ func _corpse(d: Dictionary, width: float) -> Control:   # a fallen body: its fac
 	v.add_child(row)
 	var ring := _chance_ring(d.get("ic", {}), 64, float(d.get("ch", 0)), rc, tried)
 	if not tried:
-		ring.tooltip_text = "%d%% %s" % [int(d.get("ch", 0)), str(d.get("l_chance", ""))]
+		ring.tooltip_text = Gothic.wrap_tip("%d%% %s" % [int(d.get("ch", 0)), str(d.get("l_chance", ""))])
 		ring.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(ring)
 	var col := VBoxContainer.new()
@@ -1712,7 +1756,7 @@ func _doors(d: Dictionary, width: float) -> Control:   # the next room's doors: 
 		card.size_flags_vertical = Control.SIZE_FILL
 		card.mouse_filter = Control.MOUSE_FILTER_STOP
 		card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		card.tooltip_text = str(o.get("desc", ""))
+		card.tooltip_text = Gothic.wrap_tip(str(o.get("desc", "")))
 		var k := str(o.k)
 		card.gui_input.connect(func(e):
 			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
@@ -1757,7 +1801,7 @@ func _doors(d: Dictionary, width: float) -> Control:   # the next room's doors: 
 		var boss: Dictionary = o.get("boss", {})
 		if not boss.is_empty():
 			var bl := _label(str(boss.name), Gothic.GOLD, 15, Gothic.heading_font())
-			bl.tooltip_text = str(boss.get("tip", ""))
+			bl.tooltip_text = Gothic.wrap_tip(str(boss.get("tip", "")))
 			bl.mouse_filter = Control.MOUSE_FILTER_PASS
 			v.add_child(bl)
 			var bt := _label(str(boss.get("tip", "")), Gothic.DIM, 12)
@@ -1787,7 +1831,7 @@ func _doors(d: Dictionary, width: float) -> Control:   # the next room's doors: 
 					fc.custom_minimum_size = Vector2(42, 42)
 				if e.get("elite", false):
 					fc.modulate = Color(1.15, 1.0, 0.75)
-				fc.tooltip_text = tip
+				fc.tooltip_text = Gothic.wrap_tip(tip)
 				fc.mouse_filter = Control.MOUSE_FILTER_PASS
 				fl.add_child(fc)
 		g.add_child(card)
@@ -2185,7 +2229,7 @@ func _headstone(d: Dictionary) -> Control:   # a stone with a rounded top, the f
 		fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		st.add_child(fr)
 	if hs > 0:
-		st.tooltip_text = main.T("Headstone, tier %d" % hs)
+		st.tooltip_text = Gothic.wrap_tip(main.T("Headstone, tier %d" % hs))
 		st.mouse_filter = Control.MOUSE_FILTER_PASS
 	return st
 
@@ -2295,7 +2339,7 @@ func _run(r: Dictionary, L: Dictionary, width: float) -> Control:
 		var n := float(p[1]) if p[1] != null else 0.0
 		var cell := HBoxContainer.new()
 		cell.add_theme_constant_override("separation", 4)
-		cell.tooltip_text = str(L.get(k, k))
+		cell.tooltip_text = Gothic.wrap_tip(str(L.get(k, k)))
 		cell.mouse_filter = Control.MOUSE_FILTER_PASS
 		var ic := Control.new()
 		ic.custom_minimum_size = Vector2(18, 18)
@@ -2515,9 +2559,9 @@ func _picks(d: Dictionary, _width: float) -> Control:   # choice buttons as pict
 		var b := Button.new()
 		b.focus_mode = Control.FOCUS_NONE
 		b.disabled = not on
-		b.tooltip_text = str(t.get("tip", "")) if str(t.get("tip", "")) != "" else str(t.get("label", ""))
+		b.tooltip_text = Gothic.wrap_tip(str(t.get("tip", "")) if str(t.get("tip", "")) != "" else str(t.get("label", "")))
 		var tall := str(d.get("kind", "")) in ["crtrap", "crtype", "wsslot", "pitrr"]
-		b.custom_minimum_size = Vector2(96 if faces else 118, (108 if t.has("sub") else 92) if faces else (84 if tall else 64))
+		b.custom_minimum_size = Vector2(96 if faces else 124, (108 if t.has("sub") else 92) if faces else (84 if tall else 64))
 		var edge := Gothic.GOLD if sel else Color("3a342c")
 		for st in ["normal", "hover", "pressed", "disabled", "focus"]:
 			var sb := StyleBoxFlat.new()
@@ -2587,11 +2631,40 @@ func _picks(d: Dictionary, _width: float) -> Control:   # choice buttons as pict
 			var gk: String = {"climb": "tower", "hold": "siege", "tend": "traits", "crypt": "slain", "pit": "hit", "rest": "souls", "study": "rewrite"}.get(str(t.g), "dot")
 			gl.draw.connect(func(): _rec_glyph(gl, gk, Vector2(14, 13), 10.0, (Gothic.GOLD if sel else Gothic.BONE.darkened(0.1)) if on else Gothic.DIM.darkened(0.3)))
 			v.add_child(gl)
-		var lab := _label(str(t.get("label", "")), (Gothic.GOLD if sel else Gothic.BONE) if on else Gothic.DIM, 12, Gothic.body_font(), true)
+		# R103: "Farm: Hollow Cathedral · 95%" ran out of its tile: the name on top, what follows a " · " small under it,
+		# and the tile as tall as its words
+		var parts := str(t.get("label", "")).split(" · ")
+		var main_t := parts[0]
+		var rest := " · ".join(parts.slice(1))
+		if t.has("rank") and main_t.contains(": "):   # "Farm: Rat Warren": the gate's name big, what to do there small
+			var verb := main_t.get_slice(": ", 0)
+			main_t = main_t.substr(verb.length() + 2)
+			rest = verb if rest == "" else verb + " · " + rest
+		if main_t.ends_with(")") and main_t.contains(" ("):   # "Rat Warren (Hard)": the mode goes small under the name
+			var cut := main_t.rfind(" (")
+			var mode := str(main.T(main_t.substr(cut + 2, main_t.length() - cut - 3)))   # its own word now, so translated alone
+			main_t = main_t.substr(0, cut)
+			rest = mode if rest == "" else mode + " · " + rest
+		var lab := _label(main_t, (Gothic.GOLD if sel else Gothic.BONE) if on else Gothic.DIM, 13, Gothic.body_font(), true)
 		lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		lab.max_lines_visible = 3 if tall else 2
+		lab.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		v.add_child(lab)
+		var bf := Gothic.body_font()
+		var top := 40.0 if (t.get("ic") is Dictionary and not t.ic.is_empty()) else (24.0 if t.has("rank") else (28.0 if t.has("g") else 0.0))
+		var lines := 1.0
+		if bf:
+			lines = minf(lab.max_lines_visible, ceilf(bf.get_string_size(main_t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x / (b.custom_minimum_size.x - 14.0)))
+		var need := 7.0 + top + 2.0 + lines * 17.0 + (15.0 if rest != "" else 0.0) + (15.0 if str(t.get("sub", "")) != "" else 0.0) + 6.0
+		b.custom_minimum_size.y = maxf(b.custom_minimum_size.y, need)
+		if rest != "":
+			var rl2 := _label(rest, (Gothic.GOLD.darkened(0.2) if sel else Gothic.DIM) if on else Gothic.DIM.darkened(0.3), 11, bf, false)
+			rl2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			rl2.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			rl2.clip_text = true
+			rl2.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			v.add_child(rl2)
 		if str(t.get("sub", "")) != "":
 			var sl := _label(str(t.sub), Gothic.BLOOD.lightened(0.3) if on else Gothic.DIM, 11, Gothic.body_font(), false)
 			sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -2968,7 +3041,7 @@ func _crplan(d: Dictionary, _width: float) -> Control:   # the crypt from the st
 		b.focus_mode = Control.FOCUS_NONE
 		b.custom_minimum_size = Vector2(128, 116)
 		var bd: Dictionary = r.get("b", {})
-		b.tooltip_text = str(bd.get("tip", ""))
+		b.tooltip_text = Gothic.wrap_tip(str(bd.get("tip", "")))
 		for st in ["normal", "hover", "pressed", "disabled", "focus"]:
 			var sb := StyleBoxFlat.new()
 			sb.bg_color = Color(0.13, 0.1, 0.07) if sel else (Color(0.1, 0.08, 0.07) if st == "hover" else Color(0.06, 0.05, 0.04))
@@ -3149,7 +3222,7 @@ func _gdn_tile(b: Dictionary) -> Button:   # a fertiliser or a graft: a small si
 	var t := Button.new()
 	t.focus_mode = Control.FOCUS_NONE
 	t.disabled = not on
-	t.tooltip_text = str(b.get("tip", ""))
+	t.tooltip_text = Gothic.wrap_tip(str(b.get("tip", "")))
 	t.custom_minimum_size = Vector2(66, 50)
 	var lab := str(b.get("label", ""))
 	var done := lab.ends_with("✓")
@@ -3474,7 +3547,7 @@ func _tower(d: Dictionary, width: float) -> Control:   # ten stretches of ten fl
 			face.add_child(fr)
 		else:
 			face.add_child(_label("?", Gothic.DIM.darkened(0.2), 22, Gothic.heading_font(), false))
-		face.tooltip_text = str(w.get("name", ""))
+		face.tooltip_text = Gothic.wrap_tip(str(w.get("name", "")))
 		col.add_child(face)
 		var f := int(w.get("f", 0))
 		var blk := Control.new()   # the stretch: floors f-9..f, filled to the best floor
@@ -3527,7 +3600,7 @@ func _homes(d: Dictionary, width: float) -> Control:   # the home tabs as emblem
 		var b := Button.new()
 		b.focus_mode = Control.FOCUS_NONE
 		b.disabled = not bool(t.get("on", true))
-		b.tooltip_text = str(t.get("tip", "")) if str(t.get("tip", "")) != "" else str(t.get("label", ""))
+		b.tooltip_text = Gothic.wrap_tip(str(t.get("tip", "")) if str(t.get("tip", "")) != "" else str(t.get("label", "")))
 		var col: Color = Gothic.GOLD if sel else Gothic.BONE.darkened(0.12)
 		for st in ["normal", "hover", "pressed", "disabled", "focus"]:
 			var sb := StyleBoxFlat.new()
@@ -3676,7 +3749,6 @@ func _home_glyph(ci: CanvasItem, k: String, c: Vector2, r: float, col: Color) ->
 func _goal_card(t: String, sub: String, k: String, width: float, next := false) -> Button:   # a whole card is the button
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
-	b.tooltip_text = sub
 	var edge := Gothic.GOLD if next else Color("4a3d2c")
 	for st in ["normal", "hover", "pressed", "focus"]:
 		var sb := StyleBoxFlat.new()
@@ -3713,14 +3785,21 @@ func _goal_card(t: String, sub: String, k: String, width: float, next := false) 
 		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(h)
 		y = 22.0
-	var lab := _label(t, Gothic.BONE if next else Gothic.BONE.darkened(0.05), px, f, true)
+	# R103: a goal is one line (the next objective two); the whole sentence on hover
+	var lines := 2 if next else 1
+	var lab := _label(t, Gothic.BONE if next else Gothic.BONE.darkened(0.05), px, f, next)
+	lab.max_lines_visible = lines if next else -1
+	lab.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	lab.clip_text = not next
 	lab.position = Vector2(44, y)
 	lab.size = Vector2(tw, 0)
 	lab.custom_minimum_size = Vector2(tw, 0)
 	lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(lab)
-	var th := f.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, tw, px).y if f else 20.0
-	b.custom_minimum_size = Vector2(0, maxf(46.0, y + th + 8.0))
+	b.tooltip_text = Gothic.wrap_tip(sub + "\n" + t)
+	var lh := f.get_height(px) if f else 20.0
+	var th := minf(f.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, tw, px).y if f else 20.0, lh * lines)
+	b.custom_minimum_size = Vector2(0, maxf(38.0, y + th + 8.0))
 	return b
 
 
@@ -3749,7 +3828,7 @@ func _status(d: Dictionary, _width: float) -> Control:   # a rank seal, who you 
 	var ri := int(d.get("ri", 0))
 	var seal := Control.new()
 	seal.custom_minimum_size = Vector2(54, 60)
-	seal.tooltip_text = str(d.get("rank", ""))
+	seal.tooltip_text = Gothic.wrap_tip(str(d.get("rank", "")))
 	var rk := str(d.get("rank", ""))
 	var rc := _rank_col(ri)
 	seal.draw.connect(func():   # a shield with the rank letter
@@ -3783,7 +3862,7 @@ func _status(d: Dictionary, _width: float) -> Control:   # a rank seal, who you 
 func _stat_row(r: Dictionary) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
-	row.tooltip_text = str(r.get("desc", "")) + ("\n" + str(r.next) if str(r.get("next", "")) != "" else "")
+	row.tooltip_text = Gothic.wrap_tip(str(r.get("desc", "")) + ("\n" + str(r.next) if str(r.get("next", "")) != "" else ""))
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
 	var id := str(r.get("id", ""))
 	var col: Color = STAT_COL.get(id, Gothic.BONE)
@@ -3818,7 +3897,7 @@ func _stat_row(r: Dictionary) -> Control:
 		b.text = "+"
 		b.focus_mode = Control.FOCUS_NONE
 		b.custom_minimum_size = Vector2(28, 26)
-		b.tooltip_text = str(r.get("next", ""))
+		b.tooltip_text = Gothic.wrap_tip(str(r.get("next", "")))
 		var k := id
 		b.pressed.connect(func(): main._press("alloc", k))
 		row.add_child(b)
@@ -3834,7 +3913,7 @@ func _corr(d: Dictionary, width: float) -> Control:   # corruption: an ink drop,
 	var w := maxf(180.0, width)
 	var vess := str(d.get("vessel", ""))
 	c.custom_minimum_size = Vector2(0, 62 if vess != "" else 46)
-	c.tooltip_text = str(d.get("tip", ""))
+	c.tooltip_text = Gothic.wrap_tip(str(d.get("tip", "")))
 	c.mouse_filter = Control.MOUSE_FILTER_PASS
 	var val := float(d.get("c", 0))
 	var bands: Array = d.get("bands", [])
@@ -3890,35 +3969,82 @@ func _note_sign(ci: CanvasItem, c: String, p: Vector2, col: Color) -> void:   # 
 		ci.draw_circle(p + Vector2(0, 6), 1.8, col)
 
 
-func _notes(d: Dictionary, width: float) -> Control:
+func _note_text(nodes: Array, out: PackedStringArray, btns: Array) -> void:   # a note's words, and its buttons apart
+	for n in nodes:
+		if not (n is Dictionary):
+			continue
+		if str(n.get("t", "")) == "btn":
+			btns.append(n)
+		elif n.has("text") and str(n.get("t", "")) != "box":
+			out.append(str(n.text))
+		else:
+			_note_text(n.get("kids", []), out, btns)
+
+
+## R103: each notice a single line: its sign, its first sentence, its own buttons; the whole text on hover. The
+## notices used to take a quarter of every page before the page itself began.
+func _notes(d: Dictionary, _width: float) -> Control:
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 4)
-	for n in d.get("notes", []):
+	v.add_theme_constant_override("separation", 3)
+	var acts: Array = d.get("acts", [])
+	var ns: Array = d.get("notes", [])
+	for i in ns.size():
+		var n: Dictionary = ns[i]
 		var c := str(n.get("c", ""))
 		var col: Color = NOTE_COL.get(c, NOTE_COL[""])
 		var card := _card_box(col.lightened(0.2), 3)
+		card.add_theme_stylebox_override("panel", _slim(Gothic.card(col.lightened(0.2), 3)))
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		var g := Control.new()
 		g.custom_minimum_size = Vector2(26, 26)
-		g.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		g.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		g.draw.connect(func(): _note_sign(g, c, Vector2(13, 13), col))
 		row.add_child(g)
-		var bb := VBoxContainer.new()
-		bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		page.render(bb, n.get("body", []), maxf(160.0, width - 70.0))
-		row.add_child(bb)
+		var words: PackedStringArray = []
+		var btns: Array = []
+		_note_text(n.get("body", []), words, btns)
+		var txt := " ".join(words).strip_edges()
+		var lab := _brief(txt, Gothic.BONE, 16)
+		lab.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(lab)
+		for b in btns:
+			row.add_child(_small(_btn(b)))
+		if i == ns.size() - 1:
+			for b in acts:
+				row.add_child(_small(_btn(b)))
 		card.add_child(row)
 		v.add_child(card)
-	var acts: Array = d.get("acts", [])
-	if acts.size():
+	if ns.is_empty() and acts.size():
 		var ar := HBoxContainer.new()
 		ar.alignment = BoxContainer.ALIGNMENT_END
-		ar.add_theme_constant_override("separation", 6)
 		for b in acts:
-			ar.add_child(_btn(b))
+			ar.add_child(_small(_btn(b)))
 		v.add_child(ar)
 	return v
+
+
+func _slim(sb: StyleBox) -> StyleBox:   # R103: the same plate with less room above and below
+	var s2: StyleBox = sb.duplicate()
+	s2.content_margin_top = 4
+	s2.content_margin_bottom = 4
+	return s2
+
+
+func _small(b: Button) -> Button:   # R103: a button for a one-line row
+	b.add_theme_font_size_override("font_size", 14)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	for st in ["normal", "hover", "pressed", "disabled"]:
+		var sb = b.get_theme_stylebox(st)
+		if sb:
+			var s2: StyleBox = sb.duplicate()
+			s2.content_margin_top = 2
+			s2.content_margin_bottom = 3
+			s2.content_margin_left = 10
+			s2.content_margin_right = 10
+			b.add_theme_stylebox_override(st, s2)
+	return b
 
 
 # ------------------------------------------------------------------ The dawn page (R69)
@@ -3979,9 +4105,15 @@ func _dawn(d: Dictionary, width: float) -> Control:
 		body.add_child(head)
 		var tw := maxf(160.0, width - 34.0 - 10.0 - 26.0)
 		if bodies.size():
-			var first := VBoxContainer.new()
-			page.render(first, bodies[0], tw)
-			body.add_child(first)
+			var words: PackedStringArray = []
+			var bs: Array = []
+			_note_text(bodies[0], words, bs)
+			if bs.is_empty() and words.size():   # R103: the first report in two lines at most, all of it on hover
+				body.add_child(_brief(" ".join(words).strip_edges(), Gothic.BONE.darkened(0.05), 15, 2))
+			else:
+				var first := VBoxContainer.new()
+				page.render(first, bodies[0], tw)
+				body.add_child(first)
 		for i in range(1, bodies.size()):
 			page.render(rest, bodies[i], tw)
 		body.add_child(rest)
@@ -4010,7 +4142,7 @@ func _prep(d: Dictionary, _width: float) -> Control:   # a kind's name, then its
 		var n := int(t.get("n", 0))
 		var b := Button.new()
 		b.focus_mode = Control.FOCUS_NONE
-		b.tooltip_text = str(t.get("tip", ""))
+		b.tooltip_text = Gothic.wrap_tip(str(t.get("tip", "")))
 		b.custom_minimum_size = Vector2(150, 44)
 		for st in ["normal", "hover", "pressed", "disabled", "focus"]:
 			var sb := StyleBoxFlat.new()
@@ -4076,7 +4208,7 @@ func _command(d: Dictionary, width: float) -> Control:
 		var k := str(st.get("g", ""))
 		var col: Color = CMD_COL.get(k, Gothic.BONE)
 		var card := _card_box(col, 3)
-		card.tooltip_text = str(st.get("tip", ""))
+		card.tooltip_text = Gothic.wrap_tip(str(st.get("tip", "")))
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
@@ -4112,7 +4244,7 @@ func _command(d: Dictionary, width: float) -> Control:
 		var col: Color = ROLE_COL.get(id, Gothic.BONE)
 		var b := Button.new()
 		b.focus_mode = Control.FOCUS_NONE
-		b.tooltip_text = str(r.get("tip", ""))
+		b.tooltip_text = Gothic.wrap_tip(str(r.get("tip", "")))
 		b.custom_minimum_size = Vector2(132, 52)
 		for stn in ["normal", "hover", "pressed", "focus"]:
 			var sb := StyleBoxFlat.new()
@@ -4184,7 +4316,7 @@ func _loadouts(d: Dictionary, width: float) -> Control:   # a card a loadout: a 
 			var army := int(lo.get("army", 0))
 			var pips := Control.new()
 			pips.custom_minimum_size = Vector2(0, 18)
-			pips.tooltip_text = "%d %s · %d %s" % [worn, str(lo.get("wl", "worn")), army, str(lo.get("al", "in the army"))]
+			pips.tooltip_text = Gothic.wrap_tip("%d %s · %d %s" % [worn, str(lo.get("wl", "worn")), army, str(lo.get("al", "in the army"))])
 			pips.draw.connect(func():
 				var x := 4.0
 				for i in slots:   # gear: little shields, filled when worn
@@ -4245,11 +4377,11 @@ func _win(d: Dictionary, _width: float) -> Control:   # the run's road, then wha
 		var tl := _label(str(t.get("name", "")) + ("" if int(t.get("n", 1)) <= 1 else " ×%d" % int(t.n)), Gothic.BONE, 13, Gothic.body_font(), false)
 		tl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		th.add_child(tl)
-		tt.tooltip_text = str(t.get("name", ""))
+		tt.tooltip_text = Gothic.wrap_tip(str(t.get("name", "")))
 		g.add_child(tt)
 	v.add_child(g)
 	var lost := _label(str(L.get("lost", "")), Gothic.BLOOD.lightened(0.25), 12, Gothic.body_font(), true)
-	lost.tooltip_text = str(L.get("lost_tip", ""))
+	lost.tooltip_text = Gothic.wrap_tip(str(L.get("lost_tip", "")))
 	lost.mouse_filter = Control.MOUSE_FILTER_PASS
 	v.add_child(lost)
 	return box
@@ -4308,7 +4440,7 @@ func _road(d: Dictionary) -> Control:   # the run's rooms as pips on a path, the
 	var road := Control.new()   # a path of rooms: walked ones lit, this one ringed, the boss's room last
 	road.custom_minimum_size = Vector2(0, 34)
 	road.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	road.tooltip_text = "%s %d / %d" % [str(L.get("room", "Room")), room + 1, rooms]
+	road.tooltip_text = Gothic.wrap_tip("%s %d / %d" % [str(L.get("room", "Room")), room + 1, rooms])
 	road.draw.connect(func():
 		var y := road.size.y / 2.0
 		var step := (road.size.x - 24.0) / maxf(1.0, float(rooms - 1))
@@ -4374,7 +4506,7 @@ func _hunt(d: Dictionary, width: float) -> Control:   # the army as faces ringed
 	var hb := _bar(p, Color("b2342a") if p >= 0.35 else Color("e0703a"), 8)
 	hb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	hb.tooltip_text = "%s %s / %s" % [str(L.get("health", "Health")), num(int(d.get("hp", 0))), num(int(d.get("mx", 0)))]
+	hb.tooltip_text = Gothic.wrap_tip("%s %s / %s" % [str(L.get("health", "Health")), num(int(d.get("hp", 0))), num(int(d.get("mx", 0)))])
 	top.add_child(hb)
 	top.add_child(_label("%d%%" % roundi(p * 100.0), Gothic.BONE, 15, Gothic.body_font(), false))
 	var down := int(d.get("down", 0))
@@ -4394,7 +4526,7 @@ func _hunt(d: Dictionary, width: float) -> Control:   # the army as faces ringed
 		for f in faces:
 			var c := Control.new()   # a face with its health as a ring around it
 			c.custom_minimum_size = Vector2(px + 6, px + 6)
-			c.tooltip_text = str(f.get("tip", ""))
+			c.tooltip_text = Gothic.wrap_tip(str(f.get("tip", "")))
 			c.mouse_filter = Control.MOUSE_FILTER_PASS
 			var pic: Control = main._pic_frame(f.get("ic", {}), px)
 			pic.position = Vector2(3, 3)

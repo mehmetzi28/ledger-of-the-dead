@@ -362,7 +362,7 @@ func _box(n: Dictionary, width: float, parent_layout := "v") -> Control:
 	if framed:
 		out = _frame(n, c)
 	if n.has("tip"):
-		out.tooltip_text = str(n.tip)
+		out.tooltip_text = Gothic.wrap_tip(str(n.tip))
 		out.mouse_filter = Control.MOUSE_FILTER_PASS
 	if n.has("o"):
 		out.modulate.a = clampf(float(n.o), 0.35, 1.0)

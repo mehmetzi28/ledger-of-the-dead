@@ -1292,11 +1292,24 @@ static func appSty():
 		_t2 = _t3
 	return _t2
 
+static var _lede_rx: RegEx = null
+## R103: a page's long explanation paragraph (<p class="lede"> of 100 letters or more, with no button in it) becomes a
+## closed "How it works" fold, so the page starts with what you can do rather than a paragraph about it.
+static func _fold_ledes(html: String) -> String:
+	if not html.contains("class=\"lede\""):
+		return html
+	if _lede_rx == null:
+		_lede_rx = RegEx.create_from_string("<p class=\"lede\">((?:(?!</p>|<button|<p)[\\s\\S]){100,}?)</p>")
+	return _lede_rx.sub(html, "<details class=\"more brief q-note\"><summary><span class=\"more-l\">How it works</span><span class=\"more-h\">Hide</span></summary><div class=\"more-b\">$1</div></details>", true)
+
+
 static func view(html = null):
 	var key = ((J.s((L_Scenes.VIEW.get("lang") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "lang"))) + "|") + J.s((html if (html is Array or html is Dictionary or (html and html == html)) else "")))
 	var hit_ = J.mc_get(VIEW_MEMO, key)
 	if (hit_ is Array or hit_ is Dictionary or (hit_ and hit_ == hit_)):
 		return hit_
+	if L_Screens.native and html is String:   # R103: a long lede folds away under "How it works" (native client only)
+		html = _fold_ledes(html)
 	var out = L_PageReader.view_blocks(html)   # R65: block by block, unchanged blocks kept
 	J.mc_set(VIEW_MEMO, key, out)
 	if J.gt((VIEW_MEMO.get("size") if VIEW_MEMO is Dictionary else J.g(VIEW_MEMO, "size")), 8.0):
@@ -2191,7 +2204,7 @@ static func hero_gear() -> Dictionary:
 		if it is Dictionary:
 			var I = L_GameData.ITEM.get(it.get("id")) if L_GameData.ITEM is Dictionary else null
 			if I is Dictionary:
-				out[str(sl)] = {"t": int(J.n(I.get("tier", 0.0))), "name": str(tx(I.get("name", "")))}
+				out[str(sl)] = {"t": int(J.n(I.get("tier", 0.0))), "name": str(tx(I.get("name", ""))), "ic": L_Screens._ic(L_UiPanels.iico(I))}   # R103: its picture too
 	return out
 
 ## R88: the day's weather and season for the client's sky: the kind, its name and rule, the season, and whether the

@@ -220,8 +220,39 @@ static func theme() -> Theme:
 	t.set_stylebox("grabber_pressed", "VScrollBar", _flat(GOLD.darkened(0.3)))
 	t.set_stylebox("tooltip", "TooltipPanel", _boxtex(plate(64, 48, {"cut": 3, "rim": 2, "rim_c": GOLD.darkened(0.35), "top": Color("1f1813"), "bot": Color("0e0b09"), "seed": 41}), 10, Vector4(12, 8, 12, 8)))
 	t.set_color("font_color", "TooltipLabel", BONE)
+	t.set_font_size("font_size", "TooltipLabel", 16)
+	t.set_color("font_outline_color", "TooltipLabel", INK)
+	t.set_constant("outline_size", "TooltipLabel", 2)
 	_theme = t
 	return t
+
+
+## R103: a hover text broken into lines of about n letters (a tooltip does not wrap by itself, so a long one ran
+## across the whole screen).
+static func wrap_tip(s: String, n := 56) -> String:
+	if s.length() <= n:
+		return s
+	var out: PackedStringArray = []
+	for para in s.split("\n"):
+		var line := ""
+		for w in para.split(" ", false):
+			if line != "" and line.length() + 1 + w.length() > n:
+				out.append(line)
+				line = w
+			else:
+				line = w if line == "" else line + " " + w
+		out.append(line)
+	return "\n".join(out)
+
+
+## R103: the first sentence of a text (up to ". ", "! " or "? "), for a one-line summary whose whole text goes on hover.
+static func first_sentence(s: String) -> String:
+	var best := -1
+	for mark in [". ", "! ", "? ", "。"]:
+		var i := s.find(mark)
+		if i > 0 and (best < 0 or i < best):
+			best = i
+	return s if best < 0 else s.substr(0, best + 1)
 
 
 static func _diamond(c: Color) -> ImageTexture:
