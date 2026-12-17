@@ -83,6 +83,15 @@ gate; `--times=bg` compiles the rules behind the title as the game does. Compili
 `rules_order.gd`, the whole of `res://game`) takes about 35 s from source on that PC, so the game starts it on a
 worker thread when the title shows (`Bridge.preload_rules`); test runners never call it. After that: a save loads in
 about 0.6 s, a page in 0.1-0.5 s (Army is the slowest, first time), a gate in 0.2 s.
+R100: the title shows the compile's progress (`Bridge.rules_progress`: the share of `res://game` scripts compiled, as
+the loader's own figure stays at 0 until the end) and a card waits for it when a game is opened early. An exported build
+stores the rules as compressed tokens and has them before the title draws, so the wait is a source-run matter.
+
+Graphics quality (R100, `scripts/gfx.gd`, see godot/README.md). Measured with `--gfx=LEVEL --perf=8` on the dev
+container's software renderer (llvmpipe, 1600x900, day 101), frames a second High / Medium / Low: valley 2 / 4 / 6
+(19 point lights -> 8 -> 4), camp 3 / 6 / 8 (draw calls 1,407 -> 811 -> 573, the fire's cube shadow is the Medium
+step), fight 3 / 4 / 5. A software renderer is what the weakest PC looks like; on a graphics card the shares are
+smaller but the order is the same.
 
 ## Rules for work
 

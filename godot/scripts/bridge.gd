@@ -35,6 +35,34 @@ func rules_loaded() -> bool:
 	return ready_ok or (_bg and ResourceLoader.load_threaded_get_status(ORDER) == ResourceLoader.THREAD_LOAD_LOADED)
 
 
+## True while the rules compile behind the title (preload_rules started it and it is not done).
+func rules_loading() -> bool:
+	return _bg and not rules_loaded()
+
+
+var _rule_files: Array = []   # the rules' scripts (res://game/*.gd), counted as they come in
+var _rule_done := 0
+
+## R100: how far the compile behind the title has come, 0 to 1: the share of the rules' scripts compiled so far
+## (the loader's own figure stays at 0 until the very end). Cheap enough to ask every frame.
+func rules_progress() -> float:
+	if rules_loaded():
+		return 1.0
+	if not _bg:
+		return 0.0
+	if _rule_files.is_empty():
+		for f in ResourceLoader.list_directory("res://game"):   # in a build too (the scripts there are remapped)
+			if f.ends_with(".gd"):
+				_rule_files.append("res://game/" + f)
+	while _rule_done < _rule_files.size() and ResourceLoader.has_cached(_rule_files[_rule_done]):
+		_rule_done += 1
+	var n := _rule_done
+	for i in range(_rule_done, _rule_files.size()):   # they finish out of order: count the rest too
+		if ResourceLoader.has_cached(_rule_files[i]):
+			n += 1
+	return minf(0.99, float(n) / maxf(1.0, _rule_files.size()))
+
+
 ## Loads the rules on first use (they are big: compiling them takes a moment).
 func start() -> bool:
 	if ready_ok:

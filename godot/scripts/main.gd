@@ -25,6 +25,9 @@ extends Node
 ##   --wx=KIND[,SEASON]  show that weather (rain, storm, bloodrain, snow, fog, heat, clear) and season (thaw, sun,
 ##                    harvest, dark) whatever the day's is (R88)
 ##   --late           draw big pages in steps as a player sees them (R86), even in a hunt, smoke or shot
+##   --at=menu --warmup[=card]  the title while the rules compile behind it (=card: New game pressed at once, its
+##                    loading card shown); --wait=SECS when to shoot (R100)
+##   --gfx=LEVEL      draw at low, medium or high (tests and shots draw at high otherwise); --perf prints the level (R100)
 ##   --pages          every page laid out from its HTML (no native screens: the market and the others drawn as pages)
 
 const Arena = preload("res://scripts/arena.gd")
@@ -87,11 +90,16 @@ func _ready() -> void:
 	_build_ui()
 	_load_sound()
 	Bridge.failed.connect(func(m): _say(m, BAD))
+	Gfx.stepped_down.connect(func(lv): _say(T("The game ran slowly, so the graphics were lowered.") + " " + T("Quality") + ": " + T(lv.capitalize()), GOLD))
 	if opts.has("times"):   # --times: how long launching, loading and each screen take (dev)
 		_times.call_deferred()
 	elif opts.has("shot") and opts.get("at") == "menu":   # R84: a picture of the title screen
+		if opts.has("warmup"):   # R100: --warmup: the rules compile behind it; =card: New game pressed at once
+			Bridge.preload_rules()
 		_show_menu()
-		await get_tree().create_timer(1.0).timeout
+		if str(opts.get("warmup")) == "card":
+			_new_game()
+		await get_tree().create_timer(float(opts.get("wait", 1.0))).timeout
 		await _shot()
 	elif opts.has("smoke") or opts.has("shot") or opts.has("listen") or opts.has("hunt"):
 		_auto.call_deferred()
@@ -104,7 +112,18 @@ func _ready() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		Bridge.stop()
+		_leave()
+
+
+## Quits. R100: a release build (the .exe) crashed in the engine's own clean-up at exit once the rules were compiled
+## (a double free while the rules' scripts are freed; the editor and debug builds are fine), so a release build leaves
+## without that clean-up. Nothing is lost: saves and settings are written to disk as they happen.
+func _leave(code := 0) -> void:
+	var rules := Bridge.ready_ok or Bridge._bg
+	Bridge.stop()
+	if rules and OS.has_feature("template") and not OS.is_debug_build():
+		OS.kill(OS.get_process_id())
+	get_tree().quit(code)
 
 
 # ======================================================================= UI scaffolding
@@ -371,6 +390,7 @@ func _say(msg: String, c := BONE) -> void:
 ## user://settings.json with the language.
 func _load_sound() -> void:
 	var st := _settings()
+	_menu_lang = str(opts.get("lang", st.get("lang", "en")))
 	Sound.set_options(bool(st.get("sound", true)), bool(st.get("music", true)), float(st.get("music_vol", 0.7)))
 	Sound.set_levels(float(st.get("master_vol", 1.0)), float(st.get("sfx_vol", 1.0)))
 	Sound.set_amb_vol(float(st.get("amb_vol", 0.7)))
@@ -439,11 +459,14 @@ func _cycle_speed() -> void:
 ## Sound, display and game choices on one panel over the game, opened by the Options button or Esc; each choice is
 ## kept in user://settings.json at once. Clicking outside the panel or Esc closes it.
 var _opts_layer: Control
+const GFX_ROWS := {"shadows": "Shadows", "lights": "Lights at once", "scale": "3D resolution", "effects": "Effects and scenery",
+		"glow": "Glow", "msaa": "Smooth edges"}
 
-func _show_options() -> void:
+func _show_options(again := false) -> void:
 	if _opts_layer and is_instance_valid(_opts_layer):
 		_close_options()
-		return
+		if not again:
+			return
 	_opts_layer = Control.new()
 	_opts_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_ui.add_child(_opts_layer)
@@ -552,7 +575,11 @@ func _show_options() -> void:
 			_close_options()
 			_show_options()
 		else:
-			_save_setting("lang", v)))
+			_save_setting("lang", v)
+			_menu_lang = v
+			_close_options()
+			_title_screen()
+			_show_options()))
 	var code := _button(T("Copy the save code"), func():
 		var r := Bridge.call_cmd({"cmd": "export"})
 		if r.get("ok", false):
@@ -562,17 +589,42 @@ func _show_options() -> void:
 	code.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	row.call(T("Save"), code)
 
-	section.call(T("Keys"))
-	for kv in [["1 – 9", T("The fight's actions, in order")], ["Tab", T("Next target")], [T("Mouse wheel"), T("Bring the field closer")],
-			["F11", T("Full screen")], ["Esc", T("Options")]]:
-		var d := Label.new()
-		d.text = kv[1]
-		d.add_theme_color_override("font_color", DIM)
-		var k: Label = row.call(kv[0], d)
-		k.add_theme_color_override("font_color", GOLD)
+	# R100: graphics quality (scripts/gfx.gd): a preset, then its details one by one, then the frame rate
+	section.call(T("Graphics"))
+	var redo := func(): _show_options(true)
+	var auto_word := T("Auto") + " · " + T(Gfx.auto_level.capitalize())
+	var ql: Label = row.call(T("Quality"), _opt_seg([[auto_word, "auto"], [T("Low"), "low"], [T("Medium"), "medium"], [T("High"), "high"]], Gfx.quality, func(v):
+		Gfx.set_quality(v)
+		redo.call()))
+	if Gfx.quality == "custom":
+		ql.text = T("Quality") + " · " + T("Custom")
+	var detail := func(k: String, choices: Array) -> void:
+		row.call(T(GFX_ROWS[k]), _opt_seg(choices, Gfx.cur[k], func(v):
+			Gfx.set_detail(k, v)
+			redo.call()))
+	detail.call("shadows", [[T("Off"), 0], [T("Sun only"), 1], [T("All"), 2]])
+	detail.call("lights", [["4", 4], ["8", 8], [T("All"), 64]])
+	detail.call("scale", [["67%", 0.67], ["85%", 0.85], ["100%", 1.0]])
+	detail.call("effects", [[T("Low"), 0.4], [T("Medium"), 0.75], [T("High"), 1.0]])
+	detail.call("glow", [[T("Off"), false], [T("On"), true]])
+	detail.call("msaa", [[T("Off"), 0], [T("On"), 2]])
+	row.call(T("Frame limit"), _opt_seg([["30", 30], ["60", 60], ["120", 120], [T("None"), 0]], Gfx.fps_cap, func(v): Gfx.set_frame(v, Gfx.vsync)))
+	row.call(T("Vertical sync"), _opt_seg([[T("Off"), false], [T("On"), true]], Gfx.vsync, func(v): Gfx.set_frame(Gfx.fps_cap, v)))
+
+	# the keys, in one line under both halves
+	var keys := Label.new()
+	keys.text = "  ·  ".join(["1 – 9: " + T("The fight's actions, in order"), "Tab: " + T("Next target"), T("Mouse wheel") + ": " + T("Bring the field closer"),
+			"F11: " + T("Full screen"), "Esc: " + T("Options")])
+	keys.add_theme_color_override("font_color", DIM)
+	keys.add_theme_font_size_override("font_size", 15)
+	keys.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	keys.custom_minimum_size.x = 1100
+	col.add_child(keys)
 	var foot := Control.new()
 	foot.custom_minimum_size.y = 4
 	col.add_child(foot)
+	if again:
+		return
 	panel.modulate.a = 0.0
 	panel.scale = Vector2(0.97, 0.97)
 	panel.resized.connect(func(): panel.pivot_offset = panel.size / 2.0)
@@ -691,7 +743,7 @@ func _title_screen() -> void:
 		rule.draw_circle(Vector2(184, y), 2.5, GOLD.darkened(0.3))
 		rule.draw_circle(Vector2(236, y), 2.5, GOLD.darkened(0.3)))
 	col.add_child(rule)
-	col.add_child(_para("A necromancer's reckoning: raise the dead, break the seven gates, keep the town alive.", DIM))
+	col.add_child(_para(T("A necromancer's reckoning: raise the dead, break the seven gates, keep the town alive."), DIM))
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 18
 	col.add_child(gap)
@@ -718,28 +770,28 @@ func _title_screen() -> void:
 		var sub := ""
 		var d = JSON.parse_string(txt) if txt.begins_with("{") else null
 		if d is Dictionary and d.has("day"):
-			sub = "Day %d" % int(d.day)
+			sub = T("Day %d" % int(d.day))
 			if d.get("player") is Dictionary and d.player.has("lvl"):
-				sub += "  ·  level %d" % int(d.player.lvl)
+				sub += "  ·  " + T("level %d" % int(d.player.lvl))
 			if d.get("army") is Array:
-				sub += "  ·  %d dead at your side" % d.army.size()
-		big.call("Continue", func(): _load_text(FileAccess.get_file_as_string(SAVE_PATH)), sub)
-	big.call("Start a new game", func(): _apply(Bridge.call_cmd({"cmd": "new_game"})))
+				sub += "  ·  " + T("%d dead at your side" % d.army.size())
+		big.call(T("Continue"), func(): _load_text(FileAccess.get_file_as_string(SAVE_PATH)), sub)
+	big.call(T("Start a new game"), func(): _new_game())
 	var more := VBoxContainer.new()
 	more.visible = false
 	more.custom_minimum_size = Vector2(380, 0)
 	more.add_theme_constant_override("separation", 6)
-	big.call("Bring a save", func(): more.visible = not more.visible)
+	big.call(T("Bring a save"), func(): more.visible = not more.visible)
 	col.add_child(more)
 	var fx := "res://tests/fixtures/saves"   # the bot's saves, while developing (a build leaves tests/ out)
 	for dname in ["day26", "day101"]:
 		var p := fx.path_join(dname + ".json")
 		if FileAccess.file_exists(p):
-			more.add_child(_button("Load the bot's save, " + dname.replace("day", "day "), func(): _load_file(p)))
+			more.add_child(_button(T("Load the bot's save, day %s" % dname.trim_prefix("day")), func(): _load_file(p)))
 	var code := LineEdit.new()
-	code.placeholder_text = "Paste a save code here"
+	code.placeholder_text = T("Paste a save code here")
 	more.add_child(code)
-	more.add_child(_button("Load the code", func(): _load_text(code.text)))
+	more.add_child(_button(T("Load the code"), func(): _load_text(code.text)))
 	var fd := FileDialog.new()
 	fd.file_mode = FileDialog.FILE_MODE_OPEN_FILE
 	fd.access = FileDialog.ACCESS_FILESYSTEM
@@ -747,18 +799,177 @@ func _title_screen() -> void:
 	fd.use_native_dialog = true
 	fd.file_selected.connect(func(p): _load_file(p))
 	more.add_child(fd)
-	more.add_child(_button("Open a save file…", func(): fd.popup_centered_ratio(0.6)))
-	big.call("Options", func(): _show_options())   # R87
-	big.call("Quit", func(): get_tree().quit())
-	var help := _para("In a fight: click a foe or press Tab to target, 1 to 9 for the first nine actions, the mouse wheel to come closer. F11: full screen. Esc: options.", DIM.darkened(0.2))
+	more.add_child(_button(T("Open a save file…"), func(): fd.popup_centered_ratio(0.6)))
+	big.call(T("Options"), func(): _show_options())   # R87
+	big.call(T("Quit"), func(): _leave())
+	var help := _para(T("In a fight: click a foe or press Tab to target, 1 to 9 for the first nine actions, the mouse wheel to come closer. F11: full screen. Esc: options."), DIM.darkened(0.2))
 	help.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	help.offset_left = 90
 	help.offset_right = -90
 	help.offset_top = -48
 	help.offset_bottom = -18
 	_title.add_child(help)
+	if Bridge.rules_loading():   # R100: how far the rules' compile has come, where the help line goes once it is done
+		help.visible = false
+		var wait := _title_loading(help)
+		wait.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+		wait.offset_left = 90
+		wait.offset_top = -64
+		wait.offset_bottom = -18
+		_title.add_child(wait)
 	_title.modulate.a = 0.0
 	_title.create_tween().tween_property(_title, "modulate:a", 1.0, 0.9).set_trans(Tween.TRANS_SINE)
+
+
+func _new_game() -> void:
+	if not await _rules_ready():
+		return
+	var st := _settings()
+	if st.has("lang"):
+		Bridge.call_cmd({"cmd": "lang", "v": str(st.lang)})
+	await _apply(Bridge.call_cmd({"cmd": "new_game"}))
+
+
+## R100, for the smoke test: Low puts out all but four point lights and every light's shadows but the sun's off,
+## thins the particles and the small scenery and lowers the 3D resolution; High brings each back as it was built;
+## one detail changed reads Custom. Returns what went wrong, or "".
+func _gfx_check() -> String:
+	var was := Gfx.quality
+	var walk := func(cb: Callable) -> void:
+		var st: Array = [arena]
+		while not st.is_empty():
+			var n: Node = st.pop_back()
+			cb.call(n)
+			st.append_array(n.get_children())
+	var all_lights := [0]
+	walk.call(func(n):
+		if n is OmniLight3D and n.is_visible_in_tree():
+			all_lights[0] += 1)
+	Gfx.set_quality("low")
+	await get_tree().process_frame
+	var bad := []
+	walk.call(func(n):
+		if n is OmniLight3D and n.shadow_enabled and n.is_visible_in_tree(): bad.append("a point light still casts shadows")
+		if n is CPUParticles3D and n.amount > maxi(1, roundi(int(n.get_meta("gfx0", 0)) * 0.4)): bad.append("particles not thinned")
+		if n is MultiMeshInstance3D and n.has_meta("small") and n.multimesh.visible_instance_count == -1: bad.append("small scenery not thinned"))
+	if Gfx.lights_on() > 4:
+		bad.append("%d point lights on at Low" % Gfx.lights_on())
+	if not is_equal_approx(get_tree().root.scaling_3d_scale, 0.67):
+		bad.append("the 3D resolution is %.2f at Low" % get_tree().root.scaling_3d_scale)
+	var low_n := Gfx.lights_on()
+	Gfx.set_quality("high")
+	await get_tree().process_frame
+	walk.call(func(n):
+		if n is Light3D and n.has_meta("gfx_off"): bad.append("a light stayed out at High")
+		if n is Light3D and n.has_meta("gfx0") and n.shadow_enabled != bool(n.get_meta("gfx0")): bad.append("a light's shadow did not come back")
+		if n is CPUParticles3D and n.has_meta("gfx0") and n.amount != int(n.get_meta("gfx0")): bad.append("particles did not come back"))
+	Gfx.set_detail("lights", 8)
+	if Gfx.quality != "custom":
+		bad.append("one detail changed reads %s, not Custom" % Gfx.quality)
+	Gfx.set_detail("lights", 64)
+	if Gfx.quality != "high":
+		bad.append("the details back at High read %s" % Gfx.quality)
+	Gfx.set_quality(was)
+	print("graphics: %d point lights at High, %d at Low" % [all_lights[0], low_n])
+	return "" if bad.is_empty() else "graphics: " + ", ".join(bad.slice(0, 3))
+
+
+# ======================================================================= R100: the rules' warm-up
+## The rules compile on a worker thread behind the title (Bridge.preload_rules, about half a minute from source on
+## a slow machine). The title shows how far it has come under its buttons; pressing Continue, New game or a load
+## before it is done opens a card with the same bar instead of freezing, and the game opens when it is ready.
+var _waiting := false
+
+## A line and a thin bar at the foot of the title while the rules compile; once they are in it fades and the help
+## line (then) comes up in its place.
+func _title_loading(then: Control) -> Control:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	box.custom_minimum_size = Vector2(380, 0)
+	var line := _para(T("The dead are stirring…"), DIM)
+	line.add_theme_font_size_override("font_size", 15)
+	box.add_child(line)
+	var bar := _bar(GOLD.darkened(0.35))
+	bar.custom_minimum_size = Vector2(380, 6)
+	bar.max_value = 1.0
+	bar.step = 0.0
+	box.add_child(bar)
+	var watch := func() -> void:
+		while is_instance_valid(box) and Bridge.rules_loading():
+			bar.value = lerpf(bar.value, Bridge.rules_progress(), 0.15)
+			line.text = T("The dead are stirring…") + "  %d%%" % roundi(Bridge.rules_progress() * 100.0)
+			await get_tree().process_frame
+		if is_instance_valid(box):
+			bar.value = 1.0
+			line.text = T("The Ledger is open.")
+			var tw := box.create_tween()
+			tw.tween_interval(1.2)
+			tw.tween_property(box, "modulate:a", 0.0, 0.6)
+			tw.tween_callback(func():
+				box.queue_free()
+				if is_instance_valid(then):
+					then.modulate.a = 0.0
+					then.visible = true
+					then.create_tween().tween_property(then, "modulate:a", 1.0, 0.6))
+	watch.call()
+	return box
+
+
+## Waits for the rules when they are still compiling behind the title, with a card that shows how far they are and
+## about how long is left; then starts them. False when a wait is already under way (a second press).
+func _rules_ready() -> bool:
+	if Bridge.ready_ok or not Bridge.rules_loading():
+		return true   # compiled already, or never behind the title (tests, --save): the first command starts them
+	if _waiting:
+		return false
+	_waiting = true
+	var layer := Control.new()
+	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_ui.add_child(layer)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.6)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(dim)
+	var mid := CenterContainer.new()
+	mid.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(mid)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(560, 0)
+	mid.add_child(panel)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 10)
+	panel.add_child(col)
+	col.add_child(_heading(T("Waking the dead"), GOLD, 30))
+	var line := _para(T("The Ledger's rules are being read. This happens once each time the game starts."), BONE)
+	col.add_child(line)
+	var bar := _bar(GOLD)
+	bar.custom_minimum_size = Vector2(520, 16)
+	bar.max_value = 1.0
+	bar.step = 0.0
+	col.add_child(bar)
+	var left := _para("", DIM)
+	col.add_child(left)
+	layer.modulate.a = 0.0
+	layer.create_tween().tween_property(layer, "modulate:a", 1.0, 0.2)
+	var t0 := Time.get_ticks_msec()
+	var p0 := Bridge.rules_progress()
+	while Bridge.rules_loading():
+		var p := Bridge.rules_progress()
+		bar.value = lerpf(bar.value, p, 0.2)
+		var secs := (Time.get_ticks_msec() - t0) / 1000.0
+		if p > p0 + 0.05 and secs > 1.0:   # the pace since the card opened gives the time left
+			left.text = "%d%%" % roundi(p * 100.0) + "  ·  " + T("about %d s left" % maxi(1, ceili(secs * (1.0 - p) / (p - p0))))
+		else:
+			left.text = "%d%%" % roundi(p * 100.0)
+		await get_tree().process_frame
+	bar.value = 1.0
+	left.text = T("Setting the table…")
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var ok := Bridge.start()
+	layer.queue_free()
+	_waiting = false
+	return ok
 
 
 func _load_file(path: String) -> void:
@@ -771,7 +982,9 @@ func _load_file(path: String) -> void:
 func _load_text(txt: String) -> void:
 	txt = txt.strip_edges()
 	if txt == "":
-		_say("Nothing to load.", BAD)
+		_say(T("Nothing to load."), BAD)
+		return
+	if not await _rules_ready():
 		return
 	var st := _settings()
 	if st.has("lang"):
@@ -1307,10 +1520,40 @@ func _draw_screen() -> void:
 
 
 var _tr_cache := {}
+var _menu_lang := "en"   # the language kept in the settings, for the title (no game is open there)
+var _early_tr := {}   # TR_DICT read straight from data/tr.json: the rules may still be compiling
+
+## R100: the title's words in the player's language without asking the rules: TR_DICT (and its + lists) from the
+## table file, numbers in the text matched as # and put back in order.
+func _tl(s: String) -> String:
+	if _menu_lang != "tr":
+		return s
+	if _early_tr.is_empty():
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/tr.json"))
+		if d is Dictionary:
+			for k in d:
+				if str(k).begins_with("TR_DICT") and d[k] is Dictionary:
+					_early_tr.merge(d[k])
+		_early_tr["_"] = "_"
+	if _early_tr.has(s):
+		return str(_early_tr[s])
+	var rx := RegEx.create_from_string("\\d+")
+	var nums := rx.search_all(s)
+	var key := rx.sub(s, "#", true)
+	if nums.is_empty() or not _early_tr.has(key):
+		return s
+	var parts := str(_early_tr[key]).split("#")
+	var out := parts[0]
+	for i in range(1, parts.size()):
+		out += (nums[i - 1].get_string() if i - 1 < nums.size() else "#") + parts[i]
+	return out
+
 
 
 ## The client's own words in the player's language, looked up in the web game's Turkish tables (numbers as #).
 func T(s: String) -> String:
+	if state.is_empty():   # R100: the title and its Options, perhaps before the rules are compiled
+		return _tl(s)
 	if state.get("lang", "en") != "tr":
 		return s
 	if not _tr_cache.has(s):
@@ -1514,7 +1757,7 @@ func _blocks_later(box: VBoxContainer, pend: Array, w: float, gen: int) -> void:
 func _auto() -> void:
 	var fail := func(msg: String):
 		printerr("SMOKE FAIL: " + msg)
-		get_tree().quit(1)
+		_leave(1)
 	if opts.has("log"):
 		Bridge.log_file = FileAccess.open(str(opts.log), FileAccess.WRITE)
 	if not Bridge.start():
@@ -1546,6 +1789,10 @@ func _auto() -> void:
 			fail.call("Esc did not close the Options panel")
 			return
 		print("options: %d buttons, %d sliders" % [segs, slides])
+		var gerr := await _gfx_check()   # R100: the graphics levels reach the scene and come back
+		if gerr != "":
+			fail.call(gerr)
+			return
 		var waited := 0   # R89: the yard's air (the fire, the crickets or the weather) is made off the main thread and plays
 		while Sound.amb_made == 0 and waited < 600:
 			await get_tree().process_frame
@@ -1593,7 +1840,7 @@ func _auto() -> void:
 			rec.set_recording_active(false)
 			rec.get_recording().save_to_wav(str(opts.record))
 		print("listened: %s, %d notes made" % [Sound.current_scene(), Sound.rendered_notes])
-		get_tree().quit(0)
+		_leave(0)
 		return
 	if opts.has("shot") and opts.get("at") == "town":
 		# --do first (dawnx closes the morning report), then --tab again so the page is the one asked for
@@ -1702,7 +1949,7 @@ func _auto() -> void:
 			await get_tree().create_timer(float(opts.get("fxdemo", 0.3))).timeout
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png(str(opts.shot))
-			get_tree().quit(0)
+			_leave(0)
 			return
 		await _shot()
 		return
@@ -1815,7 +2062,7 @@ func _auto() -> void:
 	await _set_lang("en")
 	print("pages OK")
 	print("SMOKE OK")
-	get_tree().quit(0)
+	_leave(0)
 
 
 ## --hunt=N: random presses on what the client drew, the way a player would click (R64).
@@ -1898,7 +2145,7 @@ func _hunt(n: int, seed_: int) -> void:
 		if pool.is_empty():
 			if state.get("mode") == "town":
 				printerr("HUNT FAIL: step %d: nothing to press in the town" % i)
-				get_tree().quit(1)
+				_leave(1)
 				return
 			await _press("town")
 			continue
@@ -1951,7 +2198,7 @@ func _hunt(n: int, seed_: int) -> void:
 					get_viewport().get_texture().get_image().save_png(str(opts.shot))
 	print("HUNT done: %d presses, %d screens seen, %d broken, %d wide" % [n, pages.size(), errs, wide_seen.size()])
 	print("HUNT pages: " + ", ".join(pages.keys()))
-	get_tree().quit(1 if errs > 0 else 0)
+	_leave(1 if errs > 0 else 0)
 
 
 func _perf(secs: float) -> void:
@@ -2018,6 +2265,7 @@ func _perf(secs: float) -> void:
 		ks.sort_custom(func(a, b): return cnt[a] > cnt[b])
 		for k in ks.slice(0, 25): print("MESH ", cnt[k], " ", k)
 	print("PERF fps %.0f frame %.2f ms worst %.1f ms render cpu %.2f ms gpu %.2f ms" % [n / secs, secs * 1000.0 / maxi(n, 1), worst, cpu / maxi(n, 1), gpu / maxi(n, 1)])
+	print("PERF gfx %s lights on %d scale %.2f" % [Gfx.level(), Gfx.lights_on(), get_tree().root.scaling_3d_scale])
 	print("PERF frames %d process %.2f ms draws %d objects %d prims %d nodes %d %s" % [n, tp / maxi(n, 1), dc / maxi(n, 1), ob / maxi(n, 1), pr / maxi(n, 1), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), JSON.stringify(lights)])
 
 
@@ -2052,7 +2300,7 @@ func _times() -> void:
 		t = Time.get_ticks_msec()
 	if not Bridge.start():
 		printerr(Bridge.last_error)
-		get_tree().quit(1)
+		_leave(1)
 		return
 	print("TIME %-14s %d ms" % ["rules start", Time.get_ticks_msec() - t])
 	t = Time.get_ticks_msec()
@@ -2069,7 +2317,7 @@ func _times() -> void:
 	t = Time.get_ticks_msec()
 	await _press("act", "strike")
 	await _time_step("strike", t)
-	get_tree().quit(0)
+	_leave(0)
 
 
 func _shot() -> void:
@@ -2099,7 +2347,7 @@ func _shot() -> void:
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(str(opts.shot))
 	print("screenshot: " + str(opts.shot))
-	get_tree().quit(0)
+	_leave(0)
 
 
 # ------------------------------------------------------------------ R75: a fighter looked at

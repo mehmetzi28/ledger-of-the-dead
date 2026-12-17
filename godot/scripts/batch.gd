@@ -27,14 +27,26 @@ static func bake(root: Node3D, min_n := 3) -> int:
 		mm.instance_count = xs.size()
 		var tall := 0.0
 		for i in xs.size():
-			mm.set_instance_transform(i, xs[i][0])
 			tall = maxf(tall, (xs[i][0] * g[0].get_aabb()).size.y)
+		var order := range(xs.size())
+		if tall < SMALL:   # R100: small scenery in an even spread, so Gfx can draw only the first share of it
+			var rng := RandomNumberGenerator.new()
+			rng.seed = xs.size()
+			for i in range(order.size() - 1, 0, -1):
+				var j := rng.randi_range(0, i)
+				var o = order[i]
+				order[i] = order[j]
+				order[j] = o
+		for i in xs.size():
+			mm.set_instance_transform(i, xs[order[i]][0])
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		mmi.material_override = g[1]
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if tall < SMALL else g[3]
 		mmi.transparency = g[5]
 		mmi.layers = g[6]
+		if tall < SMALL:
+			mmi.set_meta("small", true)
 		if g[2] != null:   # per-surface materials, which a MultiMeshInstance can't hold: bake them into a copy of the mesh
 			var m: Mesh = g[0].duplicate()
 			for s in (g[2] as Array).size():

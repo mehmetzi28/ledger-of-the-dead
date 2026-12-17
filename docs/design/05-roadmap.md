@@ -45,6 +45,7 @@ Pick from the top unless something hurts more right now. None of these adds a ne
 | **9. Look and feel** | R65-R99 | #140-#175 | faster presses; fights that land and read at a glance; HUD, rail, title screen, Options; every gate its own room, a living town and valley; weather, ambience, the boss's entrance, the formation board |
 | **10. Art and sound overhaul** | A1-A5, A3b, Q1, A6 | #176-#182, #184 | darkened CC0 KayKit and Quaternius bodies, props, buildings and nature; drawn plates for every panel ([08-art.md](08-art.md)) |
 | GDD rewrite | | #183 | this folder reorganised: one file per system, open items separated from history |
+| Speed and start-up | R100 | #185, #186, this round's PR | batched scenery, the rules compiled behind the title with a progress bar, graphics presets for weak PCs, release builds no longer crash on quit |
 
 ## Ride-alongs
 
