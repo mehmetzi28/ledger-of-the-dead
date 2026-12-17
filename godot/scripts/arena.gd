@@ -341,9 +341,16 @@ func _rock_mat(c: Color) -> StandardMaterial3D:
 	return m
 
 
+## Shapes are shared by size, so Batch.bake can fold copies into one draw (a new mesh per call never batches).
+## Shared: never change a shape you got from _box or _cyl.
+static var _shapes := {}
+
 func _box(size: Vector3, pos: Vector3, mat: Material, parent: Node3D = null) -> MeshInstance3D:
-	var b := BoxMesh.new()
-	b.size = size
+	var b: BoxMesh = _shapes.get(size)
+	if b == null:
+		b = BoxMesh.new()
+		b.size = size
+		_shapes[size] = b
 	var mi := MeshInstance3D.new()
 	mi.mesh = b
 	mi.material_override = mat
@@ -920,7 +927,7 @@ func _room_orchard(th: Array) -> void:
 	for j in 20:
 		var at := _edge("back", j / 19.0, -0.35)
 		_mesh(_cyl(0.025, 0.03, 1.3), iron, at + Vector3(0, 0.65, 0))
-		_mesh(_cyl(0.0, 0.06, 0.2), iron, at + Vector3(0, 1.4, 0)).mesh.radial_segments = 4
+		_mesh(_cyl(0.0, 0.06, 0.2, 4), iron, at + Vector3(0, 1.4, 0))
 	_box(Vector3(11.4, 0.05, 0.05), _edge("back", 0.5, -0.35) + Vector3(0, 1.0, 0), iron)
 	_box(Vector3(11.4, 0.05, 0.05), _edge("back", 0.5, -0.35) + Vector3(0, 0.3, 0), iron)
 	for at in [Vector3(-5.5, 0, 3.6), Vector3(5.6, 0, -3.6)]:
@@ -945,8 +952,7 @@ func _iron_tree(at: Vector3, rust: Material, iron: Material, h: float) -> void:
 		t.add_child(b)
 		_mesh(_cyl(0.015, 0.04, ln), rust, Vector3(0, ln / 2.0, 0), Vector3.ZERO, b)
 		for k in 2:
-			var sp := _mesh(_cyl(0.0, 0.02, 0.18), iron, Vector3(0, ln * (0.4 + k * 0.35), 0.06), Vector3(PI / 2.0, 0, 0), b)
-			sp.mesh.radial_segments = 4
+			_mesh(_cyl(0.0, 0.02, 0.18, 4), iron, Vector3(0, ln * (0.4 + k * 0.35), 0.06), Vector3(PI / 2.0, 0, 0), b)
 		if j % 2 == 0:
 			# a chain hanging from the bough, a hook at its end
 			var hang := _rng.randf_range(0.4, 0.9)
@@ -1062,13 +1068,17 @@ func _mesh(m: Mesh, mat: Material, pos: Vector3, rot := Vector3.ZERO, parent: No
 	return mi
 
 
-func _cyl(top: float, bottom: float, h: float) -> CylinderMesh:
-	var c := CylinderMesh.new()
-	c.top_radius = top
-	c.bottom_radius = bottom
-	c.height = h
-	c.radial_segments = 10
-	c.rings = 1
+func _cyl(top: float, bottom: float, h: float, segs := 10) -> CylinderMesh:
+	var key := Vector4(top, bottom, h, segs)
+	var c: CylinderMesh = _shapes.get(key)
+	if c == null:
+		c = CylinderMesh.new()
+		c.top_radius = top
+		c.bottom_radius = bottom
+		c.height = h
+		c.radial_segments = segs
+		c.rings = 1
+		_shapes[key] = c
 	return c
 
 
@@ -1188,8 +1198,7 @@ func _add_yard(th: Array) -> void:
 			var c := a.lerp(b, float(j) / n)
 			var at := _g(c.x, c.y)
 			_box(Vector3(0.04, 1.1, 0.04), at + Vector3(0, 0.55, 0), iron, fence)
-			var tip := _mesh(_cyl(0.0, 0.045, 0.14), iron, at + Vector3(0, 1.17, 0), Vector3.ZERO, fence)
-			tip.mesh.radial_segments = 4
+			_mesh(_cyl(0.0, 0.045, 0.14, 4), iron, at + Vector3(0, 1.17, 0), Vector3.ZERO, fence)
 		var pa := _g(a.x, a.y)
 		var pb := _g(b.x, b.y)
 		for y in [0.25, 0.95]:

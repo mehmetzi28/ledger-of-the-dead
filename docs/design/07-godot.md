@@ -71,6 +71,11 @@ renderer. Still pieces that repeat (grass, trees, graves, candles, wall bays) ar
 place is built (`scripts/batch.gd`; things that move are marked with meta `live` and left alone); tiny pieces cast no
 shadow; the sun uses one orthogonal shadow map (the camera is orthogonal) and the camp fire a two-pass shadow. That took
 the valley from about 2,350 to 860 draw calls a frame, the camp from 1,750 to 1,090 and the rooms down about 20%.
+`--perf` also turns vsync off and prints frames a second, the mean and worst frame and the render time on the CPU and
+GPU. `_box` and `_cyl` in `arena.gd` share one mesh per size, so their copies batch too (never change a shape you got
+from them). Measured 2026-12-17 on an RTX 4060 laptop (day 101 save, 1600x900): valley and town about 390 fps, a room
+about 345, a fight about 185 and every page over the camp about 165 (the GPU takes about 2 ms everywhere; the camp's
+cost is the fire's shadow, about 3 ms of draw calls on the CPU for the dead round it; a fight's extra is script time).
 
 ## Rules for work
 

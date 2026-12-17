@@ -1969,11 +1969,23 @@ func _perf(secs: float) -> void:
 		if off.contains("fire") and nd is OmniLight3D: nd.shadow_enabled = false
 		if off.contains("cast") and nd is GeometryInstance3D: nd.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		st.append_array(nd.get_children())
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)   # the frame's real cost, not the screen's refresh
+	var vp := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vp, true)
+	var cpu := 0.0
+	var gpu := 0.0
+	var worst := 0.0
 	for i in 3: await RenderingServer.frame_post_draw
+	var t0 := Time.get_ticks_usec()
 	var end := Time.get_ticks_msec() + int(secs * 1000.0)
 	while Time.get_ticks_msec() < end:
 		await RenderingServer.frame_post_draw
 		n += 1
+		var t1 := Time.get_ticks_usec()
+		worst = maxf(worst, (t1 - t0) / 1000.0)
+		t0 = t1
+		cpu += RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu()
+		gpu += RenderingServer.viewport_get_measured_render_time_gpu(vp)
 		tp += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
 		dc += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 		ob += Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)
@@ -2002,6 +2014,7 @@ func _perf(secs: float) -> void:
 		var ks := cnt.keys()
 		ks.sort_custom(func(a, b): return cnt[a] > cnt[b])
 		for k in ks.slice(0, 25): print("MESH ", cnt[k], " ", k)
+	print("PERF fps %.0f frame %.2f ms worst %.1f ms render cpu %.2f ms gpu %.2f ms" % [n / secs, secs * 1000.0 / maxi(n, 1), worst, cpu / maxi(n, 1), gpu / maxi(n, 1)])
 	print("PERF frames %d process %.2f ms draws %d objects %d prims %d nodes %d %s" % [n, tp / maxi(n, 1), dc / maxi(n, 1), ob / maxi(n, 1), pr / maxi(n, 1), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), JSON.stringify(lights)])
 
 
