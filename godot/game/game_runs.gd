@@ -2,6 +2,8 @@
 class_name L_GameRuns
 extends RefCounted
 
+static var TW_XP_FADE = 10.0
+static var TW_XP_MIN = 0.25
 static var BLOW = null
 static var ROOM0 = null
 static var KILL = null
@@ -763,8 +765,13 @@ static func healAlly(a = null, h = null):
 		pass
 	return h
 
+# B16: the Tower's floor bonus to XP fades on foes below the hero's level (full TW_XP_FADE levels under: TW_XP_MIN).
+static func twXpK(e = null):
+	var gap = J.n(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl")) - J.n((e.get("lvl") if e is Dictionary else J.g(e, "lvl")))
+	return clampf(1.0 - maxf(0.0, gap) / TW_XP_FADE, TW_XP_MIN, 1.0)
+
 static func killXp(e = null):
-	return J.m_round((((((((((((((((4.0 + (J.n((e.get("lvl") if e is Dictionary else J.g(e, "lvl"))) * 2.5)) * J.n(J.g(J.gi(L_GameData.RK, (e.get("rankI") if e is Dictionary else J.g(e, "rankI"))), "xp"))) * ((2.5 * J.n((L_GameGateRules.OMEN_BOSS_XP if J.eq(L_GameGateRules.omen(), "ashfall") else 1.0))) if J.t((e.get("boss") if e is Dictionary else J.g(e, "boss"))) else 1.0)) * (1.5 if J.t((e.get("elite") if e is Dictionary else J.g(e, "elite"))) else 1.0)) * ((1.0 + J.div(J.n((e.get("tw") if e is Dictionary else J.g(e, "tw"))), 12.0)) if J.t((e.get("tw") if e is Dictionary else J.g(e, "tw"))) else 1.0)) * J.n((L_GameData.SB_REWARD if J.t((e.get("secret") if e is Dictionary else J.g(e, "secret"))) else 1.0))) * J.n((L_GameRivalTrials.RIVAL_GOLD if J.t((e.get("rival") if e is Dictionary else J.g(e, "rival"))) else 1.0))) * J.n(L_GameData.ngpReward())) * J.n((L_GameGateRules.MOD_XP if J.t(L_GameGateRules.runMod()) else 1.0))) * J.n(L_GameGateRules.heatK("xp"))) * J.n((L_GameRift.riftRew() if (J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))) and J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "rift"))) else 1.0))) * (1.0 + J.div(J.n(L_GameFaithStory.xb("xpp")), 100.0))) * J.n((L_GamePhasesTown.SIEGE_XP if J.t((e.get("living") if e is Dictionary else J.g(e, "living"))) else 1.0))) * J.n((L_GameFaithStory.INSIGHT if ((J.t((e.get("boss") if e is Dictionary else J.g(e, "boss"))) or J.t((e.get("elite") if e is Dictionary else J.g(e, "elite")))) and J.t(L_GameFaithStory.hasMod("scholar", "a"))) else 1.0))) * J.n((L_GameKits.SWEEP_XP if (J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))) and J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "sweep"))) else 1.0))))
+	return J.m_round((((((((((((((((4.0 + (J.n((e.get("lvl") if e is Dictionary else J.g(e, "lvl"))) * 2.5)) * J.n(J.g(J.gi(L_GameData.RK, (e.get("rankI") if e is Dictionary else J.g(e, "rankI"))), "xp"))) * ((2.5 * J.n((L_GameGateRules.OMEN_BOSS_XP if J.eq(L_GameGateRules.omen(), "ashfall") else 1.0))) if J.t((e.get("boss") if e is Dictionary else J.g(e, "boss"))) else 1.0)) * (1.5 if J.t((e.get("elite") if e is Dictionary else J.g(e, "elite"))) else 1.0)) * ((1.0 + (J.div(J.n((e.get("tw") if e is Dictionary else J.g(e, "tw"))), 12.0) * twXpK(e))) if J.t((e.get("tw") if e is Dictionary else J.g(e, "tw"))) else 1.0)) * J.n((L_GameData.SB_REWARD if J.t((e.get("secret") if e is Dictionary else J.g(e, "secret"))) else 1.0))) * J.n((L_GameRivalTrials.RIVAL_GOLD if J.t((e.get("rival") if e is Dictionary else J.g(e, "rival"))) else 1.0))) * J.n(L_GameData.ngpReward())) * J.n((L_GameGateRules.MOD_XP if J.t(L_GameGateRules.runMod()) else 1.0))) * J.n(L_GameGateRules.heatK("xp"))) * J.n((L_GameRift.riftRew() if (J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))) and J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "rift"))) else 1.0))) * (1.0 + J.div(J.n(L_GameFaithStory.xb("xpp")), 100.0))) * J.n((L_GamePhasesTown.SIEGE_XP if J.t((e.get("living") if e is Dictionary else J.g(e, "living"))) else 1.0))) * J.n((L_GameFaithStory.INSIGHT if ((J.t((e.get("boss") if e is Dictionary else J.g(e, "boss"))) or J.t((e.get("elite") if e is Dictionary else J.g(e, "elite")))) and J.t(L_GameFaithStory.hasMod("scholar", "a"))) else 1.0))) * J.n((L_GameKits.SWEEP_XP if (J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))) and J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "sweep"))) else 1.0))))
 
 static func studyFoe(name = null, x = null):
 	var _t1 = L_GameFaithStory.hasMod("scholar", "b")
