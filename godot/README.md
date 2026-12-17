@@ -101,7 +101,9 @@ godot --headless --path godot --export-release Windows ../build/windows/ledger-o
 
 `tests/` and `dev/` stay out of a build. `build/` is ignored by git. Check: the Linux file alone in a folder passes
 `ledger-of-the-dead.x86_64 --headless -- --smoke --save=PATH` (pipe its output through `stdbuf -oL` to see it: a
-release build leaves with `OS.kill`, see below, so its exit code is 137 and unflushed output is lost).
+release build leaves with `OS.kill`, see below, so its exit code is 137 and unflushed output is lost). The Windows
+file was played by hand on Mehmet's PC (R103: title, Continue, options, a fight, New game, Quit and the window's X);
+`--smoke`, `--shot`, `--hunt` and `--listen` never write the player's own save, so the check is safe on a played PC.
 
 A release build used to crash on quitting once the rules were compiled (a double free in the engine's clean-up of the
 rules' scripts; the editor and debug builds were fine). `main._leave` now ends a release build without that clean-up;

@@ -10,6 +10,8 @@
 - Every load goes through `normalizeSave` (repairs, migrations, markup stripped from pasted codes), so the old browser
   version's codes and files still load. The title screen's *Bring a save* takes a code, a file, or (while developing)
   the bot's day 26 and day 101 saves.
+- With a save on disk, *Start a new game* needs two presses (the first reads "Press again: your saved run is
+  replaced"), and the test runs (`--smoke`, `--shot`, `--hunt`, `--listen`) never write `user://lotd-save.json` (R103).
 
 ## Running and testing (from the repository root)
 
