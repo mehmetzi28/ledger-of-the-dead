@@ -2642,7 +2642,7 @@ func _picks(d: Dictionary, _width: float) -> Control:   # choice buttons as pict
 			rest = verb if rest == "" else verb + " · " + rest
 		if main_t.ends_with(")") and main_t.contains(" ("):   # "Rat Warren (Hard)": the mode goes small under the name
 			var cut := main_t.rfind(" (")
-			var mode := main_t.substr(cut + 2, main_t.length() - cut - 3)
+			var mode := str(main.T(main_t.substr(cut + 2, main_t.length() - cut - 3)))   # its own word now, so translated alone
 			main_t = main_t.substr(0, cut)
 			rest = mode if rest == "" else mode + " · " + rest
 		var lab := _label(main_t, (Gothic.GOLD if sel else Gothic.BONE) if on else Gothic.DIM, 13, Gothic.body_font(), true)
