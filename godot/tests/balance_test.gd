@@ -18,6 +18,17 @@ static var BOT_ASC = null
 
 static var TW_WEEK = 7.0
 static var TW_BAND = 10.0
+# Dev only (LOTD_GSRC=1 in dev/bots.gd): gold earned and spent, keyed by the game function that moved it.
+static var GSRC = null
+
+static func gsrcNote(d = null):
+	var where = "?"
+	for f in get_stack():
+		if String(f.source).begins_with("res://game/") and not String(f.source).ends_with("/j.gd"):
+			where = String(f.source).get_file().get_basename() + "." + String(f.function)
+			break
+	var k = ("+" if d > 0 else "-") + where
+	GSRC[k] = GSRC.get(k, 0.0) + absf(d)
 
 static func _top():
 	STAT_ORDER = ["intelligence", "constitution", "will", "intelligence", "constitution", "strength"]
@@ -2967,6 +2978,7 @@ static func simBot(seed_ = null, B = null, days = null):
 		var _f3 = func():
 			return v[0]
 		var _f4 = func(x = null):
+			if GSRC != null: gsrcNote(J.n(x) - J.n(v[0]))
 			if J.gt(x, v[0]):
 				var _o5 = gl
 				var _t6 = J.add((_o5.get("earn") if _o5 is Dictionary else J.g(_o5, "earn")), (J.n(x) - J.n(v[0])))

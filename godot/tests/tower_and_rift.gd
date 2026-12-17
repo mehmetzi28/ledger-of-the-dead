@@ -68,6 +68,15 @@ static func _top():
 				J.sk((L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower")), "best", 250.0)
 				J.fcall(ok, [J.mc_includes(L_GameData.towerStarts(), 251.0)])
 				J.fcall(eq, [J.length_(L_GameData.towerStarts()), 26.0])
+				J.fcall(setLvl, [36.0])
+				var twf = {"tw": 60.0, "lvl": L_GameData.twLvl(60.0), "rankI": 4.0, "boss": false, "elite": false}
+				J.fcall(eq, [L_GameRuns.twXpK(twf), 1.0, "a floor at your level: the full Tower bonus"])
+				var xpFull = L_GameRuns.killXp(twf)
+				J.fcall(setLvl, [41.0])
+				J.fcall(near, [L_GameRuns.twXpK(twf), 1.0 - 5.0 / L_GameRuns.TW_XP_FADE, 0.001, "five levels over: the bonus fades"])
+				J.fcall(ok, [J.lt(L_GameRuns.killXp(twf), xpFull), "less XP"])
+				J.fcall(setLvl, [80.0])
+				J.fcall(eq, [L_GameRuns.twXpK(twf), L_GameRuns.TW_XP_MIN, "far below: the floor's minimum"])
 			var _f6 = func():
 				J.fcall(richState, [])
 				J.sk((L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower")), "best", 150.0)
@@ -114,7 +123,7 @@ static func _top():
 					return J.eq((e_1.get("role") if e_1 is Dictionary else J.g(e_1, "role")), "mender")
 				J.fcall(ok, [(J.length_(J.mc_filter((r.get("enemies") if r is Dictionary else J.g(r, "enemies")), _f10)) <= 1.0)])
 			return J.fcall(J.get_global("steps"), [["opens after three gate clears and level 10, from floor 1 or a checkpoint", _f4], ["checkpoints every ten floors, endlessly", _f5], ["the progress bar stays inside its frame past floor 100", _f6], ["wardens every tenth floor, with more guards higher up", _f7]])
-		J.fcall(test, ["Tower: opens after three gate clears and level 10, from floor 1 or a checkpoint; checkpoints every ten floors, endlessly (and 2 more)", _f3])
+		J.fcall(test, ["Tower: opens after three gate clears and level 10, from floor 1 or a checkpoint; checkpoints every ten floors, endlessly; the floor XP bonus fades below your level (and 2 more)", _f3])
 		var _f11 = func():
 			var _f12 = func():
 				var p = L_GameData.towerStats(1.0, L_GameData.twLvl(1.0), 1.0, 1.0)

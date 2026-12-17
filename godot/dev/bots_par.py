@@ -35,10 +35,12 @@ def summary(out):
             runs += n
             clr += n * c
     tw = [m["towerBest"] for m in rows]
-    sf = sum(m["sieges"]["fought"] for m in rows)
-    sw = sum(m["sieges"]["won"] for m in rows)
+    sf = sum((m.get("sieges") or {}).get("fought", 0) for m in rows)
+    sw = sum((m.get("sieges") or {}).get("won", 0) for m in rows)
     purge, t100, held = [0, 0], [], {}
     for m in rows:
+        if not m.get("stiers"):
+            continue   # the market bot plays no sieges
         a, b = re.match(r"(\d+) of (\d+)", m["stiers"]["purge"]).groups()
         purge[0] += int(a)
         purge[1] += int(b)
@@ -55,11 +57,12 @@ def summary(out):
     lv = [m["level"]["day100"] for m in rows if "day100" in m["level"]]
     pages = [int(re.search(r"(\d+) pages", m["lore"]["day100"]).group(1)) for m in rows if "day100" in m["lore"]]
     gold = [m["gold"]["day100"]["avg"] for m in rows if "day100" in m["gold"]]
-    abd = [m["abbey"]["day"] for m in rows if m["abbey"]["day"] != "-"]
+    abd = [m["abbey"]["day"] for m in rows if (m.get("abbey") or {}).get("day", "-") != "-"]
     print(f"== {out}: {len(rows)} bots")
     print(f"clears {pct(clr, runs)} of {runs} runs | " + " ".join(f"{k} {pct(v[1], v[0])}" for k, v in gate.items()))
     print(f"Tower {st.mean(tw):.1f} (min {min(tw)}, max {max(tw)}) | level at day 100 {st.mean(lv) if lv else 0:.1f}"
-          f" | pages {st.mean(pages) if pages else 0:.1f} | gold {st.mean(gold) / 1000 if gold else 0:.1f}k")
+          f" | pages {st.mean(pages) if pages else 0:.1f} | gold {st.mean(gold) / 1000 if gold else 0:.1f}k"
+          f" (median {st.median(gold) / 1000 if gold else 0:.1f}k)")
     print(f"sieges held {pct(sw, sf)} of {sf} ({sf / len(rows):.1f} a bot) | "
           + " ".join(f"t{t} {pct(v[0], v[1])} of {v[1]}" for t, v in sorted(held.items()))
           + f" | tier at day 100 {st.mean(t100) if t100 else 0:.2f} | Purge held {purge[0]} of {purge[1]}")
@@ -87,6 +90,9 @@ def run(out, opts, pairs):
         line = next((ln for ln in p.stdout.splitlines() if ln.startswith("BOTS ")), None)
         if line:
             open(path, "w").write(line[5:])
+            g = next((ln for ln in p.stdout.splitlines() if ln.startswith("GSRC ")), None)
+            if g:
+                open(os.path.join(out, f"{seed}.gsrc"), "w").write(g[5:])
         else:
             open(os.path.join(out, f"{seed}.err"), "w").write(p.stdout[-4000:] + p.stderr[-4000:])
 

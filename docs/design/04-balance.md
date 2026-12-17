@@ -27,6 +27,39 @@ bot (the Godot port plays the same dice, checked in R52 and at the cut-over).
 
 ## 4.2 Current measurements
 
+### R104, rival and economy (Godot, 2026-12-17, seeds 7700-7711 and 9100-9111, 24 bots x 100 days each)
+
+"Before" is main after R102/R103 (the R102 after-column, re-run on 12 bots: the same). R104 changed one rule: a Tower
+foe's floor bonus to XP (x 1 + floor/12) now fades on foes below the hero's level (`twXpK` in `game_runs.gd`: down to
+`TW_XP_MIN` 25% at `TW_XP_FADE` 10 levels over). The gold trace (`LOTD_GSRC=1`, below) showed why one rule closes three
+items: the weekly Tower climb lifted the hero ~8 levels, the rival grows with the hero's level past the top gate
+(`SB_GROW` in `makeRival`), and empowering a minion is capped at the hero's level + 2, so the higher ceiling soaked up
+the late gold (the bot spent ~85k more on fusing and ~35k more on empowering than before R102).
+
+| Band | Target | Before (R102) | After (R104) | Met? |
+|---|---|---|---|---|
+| Full clears | 1-3 over market | 88% | 88% (E 86, D 85, C 78, B 74, A 75, S 96) | yes (+1 over market) |
+| Hero level at day 100 (B16) | | 57.5 | 53.3 | the Tower still the fastest XP at your level |
+| Rival challenges won (B15) | 65-75% | 58% | 69% | yes |
+| Gold held at day 100 (B3) | 10-20k | 8.7k | 10.8k (median 9.7k) | at the floor of the band |
+| Tower full | ~85-90 | 85.9 | 83.6 (79-89) | ~1.5 low (B10 watch: fewer levels) |
+| Sieges held | 80-87% | 86% | 86% of 187: t1 89, t2 79, t3 82, t4 96, t5 100 | yes |
+| The Purge | 70-80% held | 7 of 8 | 7 of 7 | fought: yes |
+| Expedition nights held | 75-80% | 81% | 81% | one over |
+| Vane Abbey opened in 100 days | about half | 15 of 24 | 11 of 24 (days 84-98) | yes |
+| Crypt raids repelled | 80-85% | 81% | 81% | yes |
+
+**The market bot in Godot** (24 bots, same seeds; first Godot measurement, replacing R41's JavaScript numbers): clears
+87% (E 93, D 88, C 82, B 76, A 78, S 94, SS 100), Tower 77.7 (68-87), level 50.4 at day 100, gold 26.9k (median 23.6k;
+R41 JS: 38-45k, median 14-19k). The full bot is +1 over it. B and A sit a few points under the 80-85% band, inside
+the noise of ~190 runs a gate; E stays easy (B1). The "each system off" matrix was not re-run (20 bots per switch,
+~16 hours on 4 cores); its table below is still R41's.
+
+**Where the gold goes** (`LOTD_GSRC=1 python3 godot/dev/bots_par.py ...` writes `<seed>.gsrc`: gold in and out per game
+function). Full bot, per game, after R104: in, banked loot ~388k, trophies ~217k, expeditions ~128k, bounties ~62k,
+apprentices ~32k; out, empowering ~363k, building ~202k, fusing ~182k, carved heads ~25k, brewing ~23k. The day-100 purse is what is left
+after empowering, so it follows the hero's level more than income.
+
 ### R102, gameplay depth (Godot, 2026-12-17, full bot, seeds 7700-7711 and 9100-9111, 24 bots x 100 days)
 
 Measured in Godot with `godot/dev/bots_par.py`. "Before" is main at #192; "after" is this round's code. R102 changed no
@@ -153,14 +186,12 @@ Open problems first; the B-numbers are named by the roadmap.
 | # | Problem | Status / idea | Roadmap |
 |---|---|---|---|
 | B1 | `market` sits a few points over the ~85% target on gates | R41: C-A 78-85%; E and D stay at 90-91% (left easy for level-1 heroes); S 94-95% because the bot farms it 9-13 levels over. The aggregate reads 88-90% for that reason. Open only if the S farm should bite | R31, R41 |
-| B3 | Late gold surplus | Full bot ~14k at day 100 at R41 (target 10-20k, met since R33's sinks); 8.7k after R102 (its weekly climb and harder expeditions), just under the band. The market bot, which ignores the side sinks, averages 38-45k (median 14-19k) | R4, R33 |
+| B3 | Late gold surplus | Full bot ~14k at day 100 at R41 (target 10-20k, met since R33's sinks); 8.7k after R102, 10.8k after R104 (the purse is what empowering leaves, so it tracks the hero's level). The market bot, which ignores the side sinks, averages 27k in Godot (median 24k) | R4, R33, R104 |
 | B4 | The `full` bot's Rift depth (~13) is far below `market` (~31) because it spends days elsewhere | Measure the Rift with a dedicated probe, not the 100-day average | R9 |
 | B5 | Trial scores floor out for over-leveled players | Trials use Throne strength and a fair level per tier; foes carry kits. Revisit with boss kits | R1, R2 |
 | B6 | Balance has never been checked by a human | R41: still open, no log yet (see the play log table). The tool is ready: Records, Export play log, then the bot with `{"log":...}` (4.6) | R15, R41 |
-| B15 | Rival challenges won 58% (target 65-75%) | R102: 72% before. The rival grows with how far your level is past your top gate (`SB_GROW` in `makeRival`), and the weekly Tower climb lifts the full bot ~8 levels by day 100 without lifting its army as much. ~2.5 challenges a bot, so the line swings ~8 points; re-measure before tuning `RIVAL_*` | R102 |
-| B16 | The Tower is the richest XP in the game | R102: one ten-floor band a week takes the full bot from level 49 to 58 by day 100 (unlimited climbs: 62). Gates still clear 88% because the bot plays harder tiers when over the advice, but a player who climbs a lot out-levels the rival (B15) and the gate advice. A watch item, not a bug: the climb is meant to be strong | R102 |
 
-**Closed:** B9 (expeditions too safe), B10 (full Tower low), B11 (B-gate tier advice), B12 (the abbey never opens), B13 (the Purge never fought), all in R102 (4.2). B2 (Constitution builds trailed Strength and Intelligence); B7 (Daily quest is a free stat point a day (~100 points over a game)); B8 (Hero could carry rooms alone, then fell far behind the army late); B14 (180 lines still English in Turkish mode). Their history is in [history/balance-to-r41.md](history/balance-to-r41.md).
+**Closed:** B15 (rival won 58%) and B16 (the Tower's XP lifted the hero ~8 levels), both in R104 by fading the Tower's floor XP below the hero's level (4.2). B9 (expeditions too safe), B10 (full Tower low), B11 (B-gate tier advice), B12 (the abbey never opens), B13 (the Purge never fought), all in R102 (4.2). B2 (Constitution builds trailed Strength and Intelligence); B7 (Daily quest is a free stat point a day (~100 points over a game)); B8 (Hero could carry rooms alone, then fell far behind the army late); B14 (180 lines still English in Turkish mode). Their history is in [history/balance-to-r41.md](history/balance-to-r41.md).
 
 ## 4.5 Levers
 
@@ -179,6 +210,7 @@ Open problems first; the B-numbers are named by the roadmap.
 | `RAISE_*`, `SHATTER_*` | `game_runs.gd` | Army growth and loss |
 | `SIEGE_*` | `game_phases_town.gd` | Siege strength and pay |
 | `RIVAL_*` | `game_rival_trials.gd` | Rival strength, schedule, stash |
+| `TW_XP_FADE`, `TW_XP_MIN` | `game_runs.gd` | How fast the Tower's floor XP bonus fades on foes below the hero (R104); through the hero's level it moves the rival (`SB_GROW`), the empower ceiling (hero level + 2) and so the late purse |
 | `ARC_*`, `RECL_K`, `BOOK_K` | `game_rival_arc.gd` | The rival's war: chapters, their siege, their gate, the Reckoning |
 | `TRIAL_*` | `game_rival_trials.gd` | Trial strength, par, hearts |
 | `AWAKEN_*`, `TEMPER_*`, `HEAD_*`, `MAUS_*` | `game_phases_town.gd`, `game_faith_story.gd` | Late gold sinks |

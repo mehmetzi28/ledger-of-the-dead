@@ -23903,6 +23903,10 @@
    "Engizisyon yollarda devriye geziyor: Yaklaşma %# daha zor"
   ],
   [
+   "Each floor adds to the XP its foes give, but that bonus fades on foes below your level, down to #% at # levels over",
+   "Her kat, düşmanlarının verdiği XP'ye eklenir; ama bu ek, seviyenin altındaki düşmanlarda azalır ve %#'e kadar düşer (# seviye üstündeyken)"
+  ],
+  [
    "The Inquisition also counts three deeds as sieges you held, once each: breaking the Throne of Ash, binding your soul to a phylactery and finishing the rival. While the tier is above the first, its patrols make every expedition's Approach #% harder per tier",
    "Engizisyon üç işi de tuttuğun kuşatmalar sayar, her birini bir kez: Kül Tahtı'nı kırmak, ruhunu bir filakteriye bağlamak ve rakibin işini bitirmek. Kademe ilkinin üstündeyken devriyeleri her seferin Yaklaşmasını kademe başına %# daha zor yapar"
   ],

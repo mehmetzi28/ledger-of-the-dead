@@ -8,9 +8,11 @@ func _init() -> void:
 	var opts = J.json_parse(args[0]) if args.size() > 0 else {"bots": 2, "days": 20, "modes": ["market"]}
 	var t0 := Time.get_ticks_msec()
 	LT_BotOrder.run_all()
+	if OS.get_environment("LOTD_GSRC") == "1": LT_BalanceTest.GSRC = {}
 	var out = J.mcall(J.get_global("LOTD_BALANCE"), "run", [opts])
 	if out is Dictionary: out.erase("ms")
 	print("BOTS " + J.s(J.json_stringify(out)))
+	if LT_BalanceTest.GSRC != null: print("GSRC " + JSON.stringify(LT_BalanceTest.GSRC))
 	var saves = J.get_global("BOT_SAVES")
 	if saves != null: print("SAVES " + J.s(J.json_stringify(saves)))
 	printerr("bots in Godot: %d ms" % (Time.get_ticks_msec() - t0))

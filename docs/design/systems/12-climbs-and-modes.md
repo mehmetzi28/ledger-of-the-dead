@@ -1,7 +1,9 @@
 # Climbs and modes
 
 **The Hell Tower** (`TW`). 100 floors, one fight each, a warden every 10th floor with a unique, checkpoints every 10;
-endless "abyssal" floors past 100 pay gold and a legendary. Foes grow every floor (faster past 60). Bot curve: floor ~43
+endless "abyssal" floors past 100 pay gold and a legendary. Foes grow every floor (faster past 60). A Tower foe's XP is
+multiplied by 1 + floor/12, but that floor bonus fades on foes below the hero's level (`twXpK`: down to `TW_XP_MIN`
+25% at `TW_XP_FADE` 10 levels over, R104), so the Tower is the fastest XP only while you climb at your level. Bot curve: floor ~43
 on day 35, ~68 on day 60, ~78 on day 100 (market); ~88 (full).
 
 **The Rift** (`RIFT_*`). From level 40 after the Throne. Depth n: five rooms of a random gate's dead at the Throne's
