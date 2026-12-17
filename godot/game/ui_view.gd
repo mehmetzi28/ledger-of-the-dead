@@ -25,7 +25,6 @@ static func trCore(t = null):
 		pass
 	if (v == null):
 		return null
-		pass
 	v = trFill(key, v, nums)
 	return ((J.mc_toLocaleLowerCase((v[0] if v is Array and v.size() > 0 else J.gi(v, 0.0)), "tr") + J.s(J.mc_slice(v, 1.0))) if (low is Array or low is Dictionary or (low and low == low)) else v)
 
@@ -44,7 +43,6 @@ static func trFill(key = null, v = null, nums = null):
 			i[0] = _t4 + 1.0
 			return J.gi(nums, _t4)
 		return J.mc_replace(v, J.re("#", "g"), _f3)
-		pass
 	var q = {"p": [], "n": []}
 	var _f5 = func(k = null, i_1 = null):
 		return J.mc_push(J.gi(q, k), J.gi(nums, i_1))
@@ -59,7 +57,6 @@ static func trFill(key = null, v = null, nums = null):
 			i_2[0] = _t8 + 1.0
 			return J.gi(nums, _t8)
 		return J.mc_replace(v, J.re("#", "g"), _f7)
-		pass
 	var j = [null]
 	j[0] = 0.0
 	var _f9 = func():
@@ -74,11 +71,9 @@ static func phoneW():
 static func trText(s = null):
 	if (not (s is Array or s is Dictionary or (s and s == s)) or not J.mc_test(_RE1, s)):
 		return s
-		pass
 	var hit_ = J.mc_get(TR_MEMO, s)
 	if (hit_ != null):
 		return hit_
-		pass
 	var v = trSuffix(trText1(s))
 	if J.gt((TR_MEMO.get("size") if TR_MEMO is Dictionary else J.g(TR_MEMO, "size")), 20000.0):
 		J.mc_clear(TR_MEMO)
@@ -91,22 +86,16 @@ static func trNumWord(d = null):
 	var n = (J.n((f[1] if f is Array and f.size() > 1 else J.gi(f, 1.0))) if (f is Array or f is Dictionary or (f and f == f)) else J.parse_int(J.s(d), 10.0))
 	if not J.is_finite_(n):
 		return null
-		pass
 	if (n is float and n == 0.0):
 		return "sıfır"
-		pass
 	if J.t(J.mod(n, 10.0)):
 		return J.gi(TR_NUM_W, J.mod(n, 10.0))
-		pass
 	if J.t(J.mod(n, 100.0)):
 		return J.gi(TR_TEN_W, J.div(J.mod(n, 100.0), 10.0))
-		pass
 	if J.t(J.mod(n, 1000.0)):
 		return "yüz"
-		pass
 	if J.t(J.mod(n, 1000000.0)):
 		return "bin"
-		pass
 	return "milyon"
 
 static func trEnding(w = null, suf = null, pc_ = null):
@@ -117,7 +106,6 @@ static func trEnding(w = null, suf = null, pc_ = null):
 		pass
 	if not J.t(J.gi(fam, c)):
 		return null
-		pass
 	c = J.mc_replace(J.mc_replace(J.mc_replace(c, _RE4, ""), _RE5, ""), _RE6, "")
 	var vs = J.mc_match(w, J.re("[aeıioöuü]", "g"))
 	var lv = J.gi(vs, ((float(vs.size()) if vs is Array else J.length_(vs)) - 1.0))
@@ -134,62 +122,50 @@ static func trEnding(w = null, suf = null, pc_ = null):
 			_m2 = true
 		if _m2:
 			return poss
-			pass
 		if not _m2 and (_sw1 is String and _sw1 == "in"):
 			_m2 = true
 		if _m2:
 			return ((("n" + J.s(H)) + "n") if (vowelEnd is Array or vowelEnd is Dictionary or (vowelEnd and vowelEnd == vowelEnd)) else (J.s(H) + "n"))
-			pass
 		if not _m2 and (_sw1 is String and _sw1 == "ini"):
 			_m2 = true
 		if _m2:
 			return ((J.s(poss) + "n") + J.s(H))
-			pass
 		if not _m2 and (_sw1 is String and _sw1 == "ine"):
 			_m2 = true
 		if _m2:
 			return ((J.s(poss) + "n") + J.s(A_))
-			pass
 		if not _m2 and (_sw1 is String and _sw1 == "inde"):
 			_m2 = true
 		if _m2:
 			return ((J.s(poss) + "nd") + J.s(A_))
-			pass
 		if not _m2 and (_sw1 is String and _sw1 == "inden"):
 			_m2 = true
 		if _m2:
 			return (((J.s(poss) + "nd") + J.s(A_)) + "n")
-			pass
 		if not _m2 and (_sw1 is String and _sw1 == "iyle"):
 			_m2 = true
 		if _m2:
 			return ((J.s(poss) + "yl") + J.s(A_))
-			pass
 		if not _m2 and (_sw1 is String and _sw1 == "e"):
 			_m2 = true
 		if _m2:
 			return (("y" if (vowelEnd is Array or vowelEnd is Dictionary or (vowelEnd and vowelEnd == vowelEnd)) else "") + J.s(A_))
-			pass
 		if not _m2 and (_sw1 is String and _sw1 == "de"):
 			_m2 = true
 		if _m2:
 			return J.add(D_, A_)
-			pass
 		if not _m2 and (_sw1 is String and _sw1 == "den"):
 			_m2 = true
 		if _m2:
 			return (J.s(J.add(D_, A_)) + "n")
-			pass
 		if not _m2 and (_sw1 is String and _sw1 == "lik"):
 			_m2 = true
 		if _m2:
 			return (("l" + J.s(H)) + "k")
-			pass
 		if not _m2 and (_sw1 is String and _sw1 == "dir"):
 			_m2 = true
 		if _m2:
 			return (J.s(J.add(D_, H)) + "r")
-			pass
 		break
 	return null
 
@@ -246,10 +222,9 @@ static func trText1(s = null):
 	var post = (m[3] if m is Array and m.size() > 3 else J.gi(m, 3.0))
 	if not (core is Array or core is Dictionary or (core and core == core)):
 		return s
-		pass
 	var v = trCore(core)
 	if ((v == null) and J.mc_test(_RE11, core)):
-		var _f1 = func(x = null, a = null, b = null):
+		var _f1 = func(_x = null, a = null, b = null):
 			return ((("(" + J.s(trCore(a))) + ((", " + J.s(trCore("gear-bearer"))) if (b is Array or b is Dictionary or (b and b == b)) else "")) + ")")
 		var r2 = J.mc_replace(core, J.re("\\((vanguard|striker|mender|reaper)(, gear-bearer)?\\)", "g"), _f1)
 		if (not J.eq(r2, core)):
@@ -276,9 +251,9 @@ static func trText1(s = null):
 				continue
 				pass
 			if (g is Array or g is Dictionary or (g and g == g)):
-				var _f3 = func(x_1 = null, n = null):
+				var _f3 = func(_x_1 = null, n = null):
 					return trText((J.gi(g, J.n(n)) if J.t(J.gi(g, J.n(n))) else ""))
-				var _f4 = func(x_2 = null, n_1 = null):
+				var _f4 = func(_x_2 = null, n_1 = null):
 					return (J.gi(g, J.n(n_1)) if J.t(J.gi(g, J.n(n_1))) else "")
 				v = J.mc_replace(J.mc_replace(rep, J.re("\\{t(\\d)\\}", "g"), _f3), J.re("\\$(\\d)", "g"), _f4)
 				break
@@ -376,7 +351,6 @@ static func trText1(s = null):
 static func trDom(root = null):
 	if (((not J.eq((L_Scenes.VIEW.get("lang") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "lang")), "tr")) or not (root is Array or root is Dictionary or (root and root == root))) or (not J.eq(J.typeof_(J.g(J.builtin("document"), "createTreeWalker")), "function"))):
 		return null
-		pass
 	var w = J.call_static("document", "createTreeWalker", [root, 4.0])
 	var n = null
 	while true:
@@ -410,7 +384,7 @@ static func saveView():
 	J.call_static("localStorage", "setItem", ["lotd-view", J.call_static("JSON", "stringify", [L_Scenes.VIEW])])
 	pass
 	if J.exc != null:
-		var e = J.exc_take()
+		var _e = J.exc_take()
 		pass
 	J.exc_restore(_xs1)
 
@@ -432,7 +406,6 @@ static func downloadSave():
 	if J.exc == null:
 		if not (code is Array or code is Dictionary or (code and code == code)):
 			return false
-			pass
 		pass
 		if J.exc == null:
 			var url = J.call_static("URL", "createObjectURL", [J.new_obj("Blob", [[code], {"type": "text/plain"}])])
@@ -462,26 +435,17 @@ static func downloadSave():
 									pass
 									if J.exc == null:
 										return true
-										pass
 	if J.exc != null:
-		var e = J.exc_take()
+		var _e = J.exc_take()
 		return false
-		pass
 	J.exc_restore(_xs1)
 
 static func importText(txt = null):
 	txt = J.mc_trim(J.s((txt if (txt is Array or txt is Dictionary or (txt and txt == txt)) else "")))
 	if J.eq(J.mc_indexOf(txt, L_GamePlayer.CODE_TAG), 0.0):
 		return L_GamePlayer.importCode(txt)
-		pass
 	var _xs1 = J.exc_save()
 	return L_GamePlayer.adoptSave(J.call_static("JSON", "parse", [txt]))
-	pass
-	if J.exc != null:
-		var e = J.exc_take()
-		return false
-		pass
-	J.exc_restore(_xs1)
 
 static var _RE0 = J.re("^[a-z]", "")
 static var _RE1 = J.re("[A-Za-z]", "")

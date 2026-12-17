@@ -93,7 +93,6 @@ static func _top():
 			if ((_t3 + 1.0) > 60000.0):
 				J.throw_(J.new_obj("Error", [((("bot stuck on day " + J.s((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))) + " in ") + J.s((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode"))))]))
 				return null
-				pass
 			if (J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town") and (not J.eq((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), lastDay))):
 				lastDay = (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))
 				J.fcall(L_GamePlayer.save, [])
@@ -104,7 +103,6 @@ static func _top():
 				if (d is Array or d is Dictionary or (d and d == d)):
 					J.throw_(J.new_obj("Error", [((("save/load changed the game on day " + J.s(lastDay)) + " at ") + J.s(d))]))
 					return null
-					pass
 				pass
 			var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 			if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"):
@@ -174,7 +172,6 @@ static func _top():
 				if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"):
 					J.throw_(J.new_obj("Error", [("bot could not start a run on day " + J.s((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))))]))
 					return null
-					pass
 				pass
 			else:
 				if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle"):
@@ -205,7 +202,6 @@ static func _top():
 					if (((J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), mode) and J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")))) and J.eq(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "turn"), turn)) and J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle")):
 						J.throw_(J.new_obj("Error", [(J.s(a) + " did nothing")]))
 						return null
-						pass
 					pass
 				else:
 					if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "raise"):

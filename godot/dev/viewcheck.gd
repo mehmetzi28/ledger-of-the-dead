@@ -71,6 +71,7 @@ func _init() -> void:
 				var i := 0
 				while i < min(a.length(), b.length()) and a[i] == b[i]: i += 1
 				print("DIFF blocks ", cmd.get("cmd"), " ", cmd.get("a", ""), " at ", i, "\n  js:     ", a.substr(max(0, i - 150), 300), "\n  native: ", b.substr(max(0, i - 150), 300))
+	@warning_ignore("integer_division")
 	print("BLOCKS ", nb, " fight screens; translated ", tbj / 1000, " ms, native ", tbn / 1000, " ms")
 	# every element's style: the pages again from an empty memo, styleOf__js against the hand-written style_of
 	J.mc_clear(L_Inside.STY_MEMO)
@@ -93,5 +94,7 @@ func _init() -> void:
 	bad += L_PageReader.sty_bad.size()
 	for e in L_PageReader.sty_bad.slice(0, 3): print("DIFF style ", e[0], "\n  js:     ", e[1].substr(0, 400), "\n  native: ", e[2].substr(0, 400))
 	print("STYLES ", L_PageReader.sty_n, " elements, ", L_PageReader.sty_bad.size(), " different")
+	@warning_ignore("integer_division")
 	print("VIEWCHECK ", n, " trees, ", bad, " different; translated ", tj / 1000, " ms, native ", tn / 1000, " ms")
+	J.release()
 	quit()

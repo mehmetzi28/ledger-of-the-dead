@@ -679,7 +679,7 @@ static func title_wrap(t, html, got, on, ins, hid) -> Variant:
 	return _place(key)
 
 # ------------------------------------------------------------------ after a fight (R58 part A)
-static func corpse_wrap(c, html, ch, cost) -> Variant:
+static func corpse_wrap(c, html, ch, _cost) -> Variant:
 	if not native: return html
 	var tree := _tree(J.s(html))
 	var head := {}
@@ -867,7 +867,7 @@ static func rec_row(t, v) -> Variant:   # null: the web row
 # ------------------------------------------------------------------ the Memorial (R59 B)
 # memorialHTML's rows: each name under a drawn headstone, its carved tiers as notches, the face set in the stone;
 # the row's own lines and buttons below the name.
-static func mem_wrap(e, i, html) -> Variant:
+static func mem_wrap(e, _i, html) -> Variant:
 	if not native: return html
 	var tree := _tree(J.s(html))
 	var lines := []
@@ -941,7 +941,7 @@ static func purse_row(C, n, v, off) -> Variant:
 	return _place(_purse_key)
 
 # ------------------------------------------------------------------ Scars (R60 A)
-static func scar_wrap(s, i, html) -> Variant:
+static func scar_wrap(s, _i, html) -> Variant:
 	if not native: return html
 	var D_ = J.gi(L_GameScars.SCARS, J.g(s, "k"))
 	var key := "scar:" + str(active.size())
@@ -1106,10 +1106,10 @@ static func pit_champs(kind: String, ids, html, odds = null) -> Variant:
 		var team := []
 		for p in J.to_array(J.gi(C, 1.0)):
 			var kn = J.gi(p, 0.0)
-			var tr = J.gi(p, 1.0)
+			var tr_ = J.gi(p, 1.0)
 			var I = L_GamePit.pitKindInfo(kn)
 			team.append({"ic": _ic(L_UiIcons.ico(kn, J.g(I, "rankI"))), "kind": tx(kn), "role": J.s(J.g(I, "role")),
-				"tr": (tx(J.gi(L_GamePit.PIT_TR, tr)) if J.t(tr) else "")})
+				"tr": (tx(J.gi(L_GamePit.PIT_TR, tr_)) if J.t(tr_) else "")})
 		var ri = L_GamePit.pitRankOf(i)
 		var acts := []
 		for bi in bs.size():
@@ -1176,7 +1176,7 @@ static func crypt_plan(rooms, sel, html) -> Variant:
 static func gdn_wrap(p, i, G_, head, sub, html) -> Variant:
 	if not native: return html
 	var c = J.g(p, "c")
-	var f = J.g(p, "f") if J.t(J.g(p, "f")) else {}
+	var _f = J.g(p, "f") if J.t(J.g(p, "f")) else {}
 	var key := "gdn:" + str(int(J.n(i)))
 	_lists[key] = {"k": "gdn", "ic": _ic(L_UiIcons.ico(J.g(c, "base") if J.t(J.g(c, "base")) else J.g(c, "name"), J.g(c, "rankI"), c)), "head": _tree("<span>" + J.s(head) + "</span>"),
 		"sub": _tree("<span class=\"u-sub\">" + J.s(sub) + "</span>"), "d": J.n(J.g(G_, "d")), "rot": J.t(J.g(G_, "rot")),

@@ -68,7 +68,6 @@ static func lineCan(m = null):
 static func lineAdd(m = null, dbl = null):
 	if not J.t(lineCan(m)):
 		return false
-		pass
 	dbl = (dbl if (dbl is Array or dbl is Dictionary or (dbl and dbl == dbl)) else L_GameMarks.mkSaintLine())
 	var k = lineKind(m)
 	if L_GameData.S is Dictionary: L_GameData.S["lines"] = ((L_GameData.S.get("lines") if L_GameData.S is Dictionary else J.g(L_GameData.S, "lines")) if (J.t((L_GameData.S.get("lines") if L_GameData.S is Dictionary else J.g(L_GameData.S, "lines"))) and J.eq(J.typeof_((L_GameData.S.get("lines") if L_GameData.S is Dictionary else J.g(L_GameData.S, "lines"))), "object")) else {})
@@ -116,12 +115,10 @@ static func lineK(m = null):
 static func lineRise(m = null):
 	if ((not (LINES_ON is Array or LINES_ON is Dictionary or (LINES_ON and LINES_ON == LINES_ON)) or not (m is Array or m is Dictionary or (m and m == m))) or J.t((m.get("thrall") if m is Dictionary else J.g(m, "thrall")))):
 		return null
-		pass
 	var k = lineKind(m)
 	var n = J.m_min_v([LINE_CAP, J.add(lineN(k), (L_GameWx.wxK("lines", "step", 0.0) if J.t(lineN(k)) else 0.0))])
 	if not (n is Array or n is Dictionary or (n and n == n)):
 		return null
-		pass
 	if m is Dictionary: m["lin"] = n
 	else: J.sk(m, "lin", n)
 	var _f1 = func(x = null):
@@ -144,7 +141,6 @@ static func lineRise(m = null):
 static func lineMark(m = null):
 	if (((((not (LINES_ON is Array or LINES_ON is Dictionary or (LINES_ON and LINES_ON == LINES_ON)) or not (m is Array or m is Dictionary or (m and m == m))) or J.lt(J.bor((m.get("lin") if m is Dictionary else J.g(m, "lin")), 0.0), LINE_MARK_AT)) or (not J.eq((m.get("stage") if m is Dictionary else J.g(m, "stage")), (L_GameSkillsMarket.MARK_AT[0] if L_GameSkillsMarket.MARK_AT is Array and L_GameSkillsMarket.MARK_AT.size() > 0 else J.gi(L_GameSkillsMarket.MARK_AT, 0.0))))) or (not J.eq(J.typeof_(J.fv(L_GameSkillsMarket.markPend)), "function"))) or not J.t(L_GameSkillsMarket.markPend(m))):
 		return null
-		pass
 	var _f1 = func(x = null):
 		return (x.get("mk") if x is Dictionary else J.g(x, "mk"))
 	var want = J.mc_filter(J.mc_map(lineOf(lineKind(m)), _f1), J.builtin("Boolean"))
@@ -178,7 +174,6 @@ static func retire(uid = null):
 	var m = L_GamePhasesTown.findMinion(uid)
 	if not J.t(retireCan(m)):
 		return false
-		pass
 	lineAdd(m, true)
 	L_GameRuns.returnGear(m)
 	var _f1 = func(x = null):
@@ -205,7 +200,6 @@ static func retire(uid = null):
 static func lineFix(g = null):
 	if not J.has_key(g, "lines"):
 		return null
-		pass
 	var o = {}
 	if (J.t((g.get("lines") if g is Dictionary else J.g(g, "lines"))) and J.eq(J.typeof_((g.get("lines") if g is Dictionary else J.g(g, "lines"))), "object")):
 		for k in J.keys((g.get("lines") if g is Dictionary else J.g(g, "lines"))):

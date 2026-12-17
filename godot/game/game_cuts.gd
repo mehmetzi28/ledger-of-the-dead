@@ -34,7 +34,6 @@ static func cutKits(di = null):
 	var D_ = J.gi(L_GameData.DUNGEONS, di)
 	if not (D_ is Array or D_ is Dictionary or (D_ and D_ == D_)):
 		return []
-		pass
 	var n = {}
 	for m in J.iter((D_.get("mobs") if D_ is Dictionary else J.g(D_, "mobs"))):
 		var k = J.gi(L_GameKits.KIT_OF, (m[0] if m is Array and m.size() > 0 else J.gi(m, 0.0)))
@@ -61,11 +60,9 @@ static func cutAnsK(units = null, t = null):
 static func cutIntelHTML(t = null, units = null):
 	if (not J.t(cutOn()) or not J.t(cutKitT(t))):
 		return ""
-		pass
 	var ks = cutKits((t.get("di") if t is Dictionary else J.g(t, "di")))
 	if not J.t((float(ks.size()) if ks is Array else J.length_(ks))):
 		return ""
-		pass
 	var _f1 = func(k = null):
 		return (((((("<div><b>" + J.s(J.g(J.gi(L_GameKits.KITS, k), "name"))) + "</b> &middot; <span>") + J.s(J.g(J.gi(L_GameKits.KITS, k), "ans"))) + "</span> &middot; <span class=\"dim\">") + J.s(J.g(J.gi(L_GameData.ROLES, J.gi(KIT_ANSWER, k)), "label"))) + "</span></div>")
 	return ((("<div class=\"u-sub exp-intel\">" + J.mc_join(J.mc_map(ks, _f1), "")) + ((("<div class=\"ok\">Your squad carries an answer: Fight +" + J.s(J.m_round((J.n(CUT_ANS) * 100.0)))) + "%.</div>") if J.t(cutAnsK(units, t)) else "")) + "</div>")
@@ -79,7 +76,6 @@ static func cutHeatOk(di = null, h = null):
 static func cutHeatTargets(out = null, G_ = null):
 	if not J.t(cutOn()):
 		return null
-		pass
 	var _f1 = func(di = null):
 		var h = 1.0
 		var _first2 = true
@@ -99,7 +95,6 @@ static func cutHeatTargets(out = null, G_ = null):
 static func cutHeatOdds(p = null, t = null):
 	if ((not (t is Array or t is Dictionary or (t and t == t)) or not J.t((t.get("h") if t is Dictionary else J.g(t, "h")))) or not J.t(J.gi(L_GameGateRules.HEAT, (t.get("h") if t is Dictionary else J.g(t, "h"))))):
 		return p
-		pass
 	var x = J.div(J.div(J.n(p), J.m_max_v([0.000001, (1.0 - J.n(p))])), J.n(J.g(J.gi(L_GameGateRules.HEAT, (t.get("h") if t is Dictionary else J.g(t, "h"))), "foe")))
 	return L_GameData.clamp_(J.div(J.n(x), J.n(J.add(1.0, x))), L_GameSkillsMarket.RAID_MIN, L_GameSkillsMarket.RAID_MAX)
 
@@ -146,23 +141,18 @@ static func cutAbbeySpoils(sp = null, k = null, g0 = null, tro = null):
 static func cutWeekWhy():
 	if (((not J.t(cutOn()) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))) or (not J.eq(J.typeof_(J.fv(L_GameSkillsMarket.riftOpen)), "function"))) or not J.t(L_GameSkillsMarket.riftOpen())):
 		return "closed"
-		pass
 	var W = (J.g((L_GameData.S.get("rift") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rift")), "wk") if J.t((L_GameData.S.get("rift") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rift"))) else (L_GameData.S.get("rift") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rift")))
 	if ((not (W is Array or W is Dictionary or (W and W == W)) or (not J.eq((W.get("w") if W is Dictionary else J.g(W, "w")), L_GameRift.weekNo()))) or (not J.eq((W.get("day") if W is Dictionary else J.g(W, "day")), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))))):
 		return "Dive first today."
-		pass
 	if J.t((W.get("x") if W is Dictionary else J.g(W, "x"))):
 		return "Once a week."
-		pass
 	if J.lt(L_GameRift.riftShards(), CUT_WK_SHARDS):
 		return "Not enough shards."
-		pass
 	return ""
 
 static func cutWeekAgain():
 	if J.t(cutWeekWhy()):
 		return false
-		pass
 	var W = L_GameRift.wkSt()
 	var _o1 = (L_GameData.S.get("rift") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rift"))
 	var _t2 = (J.n((_o1.get("shards") if _o1 is Dictionary else J.g(_o1, "shards"))) - J.n(CUT_WK_SHARDS))
@@ -179,7 +169,6 @@ static func cutWeekBtn():
 	var w = cutWeekWhy()
 	if (((w is String and w == "closed") or (w is String and w == "Dive first today.")) or (w is String and w == "Once a week.")):
 		return ""
-		pass
 	return (((("<button class=\"btn small\" data-a=\"wagain\"" + (((" disabled title=\"" + J.s(w)) + "\"") if (w is Array or w is Dictionary or (w and w == w)) else "")) + ">Dive again today &middot; ") + J.s(CUT_WK_SHARDS)) + " shards (once a week)</button>")
 
 static func cutRelCan(c = null):
@@ -200,7 +189,6 @@ static func cutRelease(id = null):
 	var c = (J.mc_find(((r.get("corpses") if r is Dictionary else J.g(r, "corpses")) if J.t((r.get("corpses") if r is Dictionary else J.g(r, "corpses"))) else []), _f1) if (r is Array or r is Dictionary or (r and r == r)) else r)
 	if not J.t(cutRelCan(c)):
 		return false
-		pass
 	if c is Dictionary: c["tried"] = true
 	else: J.sk(c, "tried", true)
 	if c is Dictionary: c["result"] = "released"
@@ -226,7 +214,6 @@ static func cutRelBtn(c = null):
 static func cutHonourAppr():
 	if (not J.t(cutOn()) or (not J.eq(J.typeof_(J.fv(L_GameAppr.apprL)), "function"))):
 		return null
-		pass
 	for a in J.iter(L_GameAppr.apprL()):
 		L_GameAppr.apprXp(a, J.m_round((J.n(L_GameAppr.apprNeed((a.get("lvl") if a is Dictionary else J.g(a, "lvl")))) * J.n(CUT_HON_LV))))
 		L_GameAppr.apprLoy(a, CUT_HON_LOY)
@@ -238,7 +225,6 @@ static func cutCxHTML():
 static func cutScarArt():
 	if (((not (CUTS_ON is Array or CUTS_ON is Dictionary or (CUTS_ON and CUTS_ON == CUTS_ON)) or not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))) or not J.t((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")))) or not J.call_static("Array", "isArray", [J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "scars")])):
 		return ""
-		pass
 	var seen = J.new_obj("Set", [])
 	var h = ""
 	for s in J.iter(J.mc_slice(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "scars"), 0.0, 3.0)):
@@ -254,17 +240,15 @@ static func cutScarArt():
 static func cutWxCls():
 	if (((not (CUTS_ON is Array or CUTS_ON is Dictionary or (CUTS_ON and CUTS_ON == CUTS_ON)) or J.eq(J.typeof_(L_GameWx.WX_ON), "undefined")) or not (L_GameWx.WX_ON is Array or L_GameWx.WX_ON is Dictionary or (L_GameWx.WX_ON and L_GameWx.WX_ON == L_GameWx.WX_ON))) or not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))):
 		return ""
-		pass
 	var w = L_GameWx.wxNow()
 	if (w is String and w == "clear"):
 		return ""
-		pass
 	var calm = false
 	var _xs1 = J.exc_save()
 	calm = ((not not J.t((L_Scenes.VIEW.get("calm") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "calm")))) if J.t((not not J.t((L_Scenes.VIEW.get("calm") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "calm"))))) else (L_FxCues.fxQuiet() if J.t(J.eq(J.typeof_(J.fv(L_FxCues.fxQuiet)), "function")) else J.eq(J.typeof_(J.fv(L_FxCues.fxQuiet)), "function")))
 	pass
 	if J.exc != null:
-		var e = J.exc_take()
+		var _e = J.exc_take()
 		calm = true
 		pass
 	J.exc_restore(_xs1)
@@ -274,26 +258,20 @@ static func cutRivalVoice():
 	var R = ((L_GameData.S.get("rival") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rival")) if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else L_GameData.S)
 	if (not (R is Array or R is Dictionary or (R and R == R)) or not J.t((R.get("name") if R is Dictionary else J.g(R, "name")))):
 		return ""
-		pass
 	if (J.t((R.get("succ") if R is Dictionary else J.g(R, "succ"))) and J.t(J.g((R.get("succ") if R is Dictionary else J.g(R, "succ")), "gone"))):
 		return (("In the margin, in " + J.s((R.get("name") if R is Dictionary else J.g(R, "name")))) + "'s hand and then in another: \"We both kept a book. Only one of us kept the dead.\"")
-		pass
 	if (J.t((L_GameData.S.get("ally") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ally"))) or J.gt(L_GamePlayer.T_("rivalSpared"), 0.0)):
 		return (("In the margin, in " + J.s((R.get("name") if R is Dictionary else J.g(R, "name")))) + "'s hand: \"You let me live, so I read to the end. I would have done the same. I hope.\"")
-		pass
 	if J.gt(L_GamePlayer.T_("rivalEnded"), 0.0):
 		return (("In the margin, in " + J.s((R.get("name") if R is Dictionary else J.g(R, "name")))) + "'s hand, the last line they ever wrote: \"Write me down properly.\"")
-		pass
 	return ""
 
 static func storyM(st = null):
 	if not (st is Array or st is Dictionary or (st and st == st)):
 		return ""
-		pass
 	var m = (("<span>" + J.s((st.get("m") if st is Dictionary else J.g(st, "m")))) + "</span>")
 	if (not (CUTS_ON is Array or CUTS_ON is Dictionary or (CUTS_ON and CUTS_ON == CUTS_ON)) or not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))):
 		return m
-		pass
 	if ((J.eq((L_GameData.S.get("cycle") if L_GameData.S is Dictionary else J.g(L_GameData.S, "cycle")), "quiet") and J.eq((st.get("act") if st is Dictionary else J.g(st, "act")), 1.0)) and J.t(J.gi(CUT_SECOND, (st.get("id") if st is Dictionary else J.g(st, "id"))))):
 		m = (J.s(m) + ((" <span class=\"lore-2\">" + J.s(J.gi(CUT_SECOND, (st.get("id") if st is Dictionary else J.g(st, "id"))))) + "</span>"))
 		pass
@@ -312,19 +290,15 @@ static func cutDrop(drag = null, room = null):
 	room = J.n(room)
 	if ((not (CUTS_ON is Array or CUTS_ON is Dictionary or (CUTS_ON and CUTS_ON == CUTS_ON)) or not J.t((L_GameData.S.get("crypt") if L_GameData.S is Dictionary else J.g(L_GameData.S, "crypt")))) or not J.ge(room, 0.0)):
 		return false
-		pass
 	if (k is String and k == "crpost"):
 		return (not not J.t(L_GameCrypt.crPost(J.n(x), room)))
-		pass
 	if (k is String and k == "crtrap"):
 		return (not not J.t(L_GameCrypt.crTrap(room, x)))
-		pass
 	return false
 
 static func cutRwPage(r = null):
 	if (not (CUTS_ON is Array or CUTS_ON is Dictionary or (CUTS_ON and CUTS_ON == CUTS_ON)) or (not J.eq(J.typeof_(J.fv(L_GameFaithStory.findPage)), "function"))):
 		return false
-		pass
 	var ok = L_GameFaithStory.findPage("secret", r)
 	if (ok is Array or ok is Dictionary or (ok and ok == ok)):
 		L_GamePlayer.tally("cutRwPage")

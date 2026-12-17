@@ -245,7 +245,6 @@ static func corrAdd(n = null, why = null):
 		pass
 	if (((not (PHYL_ON is Array or PHYL_ON is Dictionary or (PHYL_ON and PHYL_ON == PHYL_ON)) or not (n is Array or n is Dictionary or (n and n == n))) or not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))) or not J.t((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")))):
 		return 0.0
-		pass
 	var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 	var c0 = corr()
 	var b0 = corrBand()
@@ -279,7 +278,6 @@ static func corrAdd(n = null, why = null):
 static func corrRaised(c = null):
 	if not (PHYL_ON is Array or PHYL_ON is Dictionary or (PHYL_ON and PHYL_ON == PHYL_ON)):
 		return null
-		pass
 	J.sk((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "rday", (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))
 	if ((c is Array or c is Dictionary or (c and c == c)) and J.t((c.get("boss") if c is Dictionary else J.g(c, "boss")))):
 		corrAdd(CORR_BOSS, "a boss raised")
@@ -292,7 +290,6 @@ static func corrRaised(c = null):
 static func corrDark():
 	if not (PHYL_ON is Array or PHYL_ON is Dictionary or (PHYL_ON and PHYL_ON == PHYL_ON)):
 		return 0.0
-		pass
 	var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 	if (not J.t((P_.get("cdk") if P_ is Dictionary else J.g(P_, "cdk"))) or (not J.eq(J.g((P_.get("cdk") if P_ is Dictionary else J.g(P_, "cdk")), "d"), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))))):
 		if P_ is Dictionary: P_["cdk"] = {"d": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "n": 0.0}
@@ -300,7 +297,6 @@ static func corrDark():
 		pass
 	if J.ge(J.g((P_.get("cdk") if P_ is Dictionary else J.g(P_, "cdk")), "n"), (J.n(CORR_DARK_DAY) - 1.0e-9)):
 		return 0.0
-		pass
 	var n = J.m_min_v([CORR_DARK, (J.n(CORR_DARK_DAY) - J.n(J.g((P_.get("cdk") if P_ is Dictionary else J.g(P_, "cdk")), "n")))])
 	J.sk((P_.get("cdk") if P_ is Dictionary else J.g(P_, "cdk")), "n", J.div(J.m_round((J.n(J.add(J.g((P_.get("cdk") if P_ is Dictionary else J.g(P_, "cdk")), "n"), n)) * 10.0)), 10.0))
 	return corrAdd(n)
@@ -331,7 +327,6 @@ static func corrMem():
 static func corrDawn():
 	if not (PHYL_ON is Array or PHYL_ON is Dictionary or (PHYL_ON and PHYL_ON == PHYL_ON)):
 		return null
-		pass
 	var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 	var was = (J.n((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))) - 1.0)
 	if J.t((P_.get("phyl") if P_ is Dictionary else J.g(P_, "phyl"))):
@@ -367,7 +362,6 @@ static func phylCan():
 static func phylBind(v = null):
 	if ((not J.t(phylCan()) or not J.t(J.gi(VESSELS, v))) or J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle")):
 		return false
-		pass
 	var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 	if P_ is Dictionary: P_["phyl"] = {"v": v, "cr": 0.0}
 	else: J.sk(P_, "phyl", {"v": v, "cr": 0.0})
@@ -384,11 +378,9 @@ static func phylBind(v = null):
 static func phylDoor():
 	if not J.t(phylOn()):
 		return false
-		pass
 	var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 	if J.t(J.g((P_.get("phyl") if P_ is Dictionary else J.g(P_, "phyl")), "cr")):
 		return false
-		pass
 	J.sk((P_.get("phyl") if P_ is Dictionary else J.g(P_, "phyl")), "cr", 1.0)
 	if P_ is Dictionary: P_["hp"] = 1.0
 	else: J.sk(P_, "hp", 1.0)
@@ -406,7 +398,6 @@ static func phylShatterReady():
 static func phylShatter():
 	if (not J.t(phylShatterReady()) or J.lt(J.g(L_GameData.S, "gold"), PHYL_SHATTER)):
 		return false
-		pass
 	var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 	var _o1 = L_GameData.S
 	var _t2 = (J.n(J.g(_o1, "gold")) - J.n(PHYL_SHATTER))
@@ -429,7 +420,6 @@ static func phylShatter():
 static func phylWave(list = null, r = null):
 	if (not (PHYL_ON is Array or PHYL_ON is Dictionary or (PHYL_ON and PHYL_ON == PHYL_ON)) or not (r is Array or r is Dictionary or (r and r == r))):
 		return null
-		pass
 	var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 	if J.t(corrSeen()):
 		var _f1 = func(e = null):
@@ -480,14 +470,12 @@ static func hungerVictim():
 static func hungerAnswer(feed = null):
 	if not J.t(hungerOpen()):
 		return null
-		pass
 	var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 	var m = null
 	if (feed is Array or feed is Dictionary or (feed and feed == feed)):
 		var v = hungerVictim()
 		if not (v is Array or v is Dictionary or (v and v == v)):
 			return null
-			pass
 		L_GameRuns.returnGear(v)
 		var _f1 = func(x = null):
 			return (not J.eq((x.get("uid") if x is Dictionary else J.g(x, "uid")), (v.get("uid") if v is Dictionary else J.g(v, "uid"))))
@@ -525,7 +513,6 @@ static func hungerLeave():
 static func phylEcho(e = null):
 	if ((not J.t(phylNamed()) or J.t((e.get("selfE") if e is Dictionary else J.g(e, "selfE")))) or (J.length_(L_GameRuns.liveFoes()) >= 6.0)):
 		return null
-		pass
 	if e is Dictionary: e["selfE"] = 1.0
 	else: J.sk(e, "selfE", 1.0)
 	var a = L_GameAbbey.makeEcho(e, {"nick": "the Gravewalker", "role": "striker", "st": 3.0, "tr": ["vicious"], "kind": "Necromancer", "day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))})
@@ -538,7 +525,6 @@ static func phylEcho(e = null):
 static func phylNgp(old = null):
 	if (not (old is Array or old is Dictionary or (old and old == old)) or not J.t((old.get("phyl") if old is Dictionary else J.g(old, "phyl")))):
 		return null
-		pass
 	J.sk((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "phyl", {"v": J.g((old.get("phyl") if old is Dictionary else J.g(old, "phyl")), "v"), "cr": 0.0})
 	J.sk((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "corr", PHYL_FLOOR)
 
@@ -617,7 +603,6 @@ static func formCan(k = null):
 static func takeForm(k = null):
 	if not J.t(formCan(k)):
 		return false
-		pass
 	var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 	if P_ is Dictionary: P_["form"] = {"k": k, "st": 1.0}
 	else: J.sk(P_, "form", {"k": k, "st": 1.0})
@@ -637,7 +622,6 @@ static func formStage():
 	var f = (P_.get("form") if P_ is Dictionary else J.g(P_, "form"))
 	if (not (f is Array or f is Dictionary or (f and f == f)) or not J.t(J.gi(FORMS, (f.get("k") if f is Dictionary else J.g(f, "k"))))):
 		return null
-		pass
 	var c = corr()
 	var st = (3.0 if J.ge(c, FM_FORM_S3) else (2.0 if J.ge(c, FM_FORM_S2) else 1.0))
 	if J.gt(st, J.bor((f.get("st") if f is Dictionary else J.g(f, "st")), 0.0)):
@@ -656,7 +640,6 @@ static func formStage():
 static func formDmgK(ty = null):
 	if (not J.t(formOf()) or (not J.eq(L_GameRuns.HITTER, (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))))):
 		return 1.0
-		pass
 	var k = 1.0
 	if (J.t(formIs("lich")) and ((ty is String and ty == "frost") or (ty is String and ty == "shad"))):
 		k = (J.n(k) * J.n(FM_LICH_ELEM))
@@ -705,13 +688,11 @@ static func formMark(n = null):
 static func formSiphon(t = null, d = null):
 	if not J.t(formIs("lich")):
 		return null
-		pass
 	var _f1 = func(x = null):
 		return (L_GameKits.reachable(x) if J.t((not J.eq(x, t))) else (not J.eq(x, t)))
 	var o = J.mc_find(L_GameRuns.liveFoes(), _f1)
 	if not (o is Array or o is Dictionary or (o and o == o)):
 		return null
-		pass
 	L_GameAbbey.SIPHONING = true
 	L_GameRuns.hurtFoe(o, d, "shad")
 	L_GameAbbey.SIPHONING = false
@@ -774,7 +755,6 @@ static func formDeath(e = null):
 static func formBlast():
 	if not J.t(formIs("herald")):
 		return null
-		pass
 	var d = J.m_max_v([1.0, J.m_round((J.n(L_GamePlayer.pSiph()) * J.n(FM_HERALD_PLAGUE)))])
 	for o in J.iter(L_GameRuns.liveFoes()):
 		L_GameGateRules.addDot(o, "poison", d, 3.0)
@@ -786,11 +766,9 @@ static func formWard(a = null):
 	var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 	if (((((not J.t(formIs("lich")) or J.lt(formSt(), 2.0)) or not (r is Array or r is Dictionary or (r and r == r))) or J.t((r.get("pwU") if r is Dictionary else J.g(r, "pwU")))) or J.eq((a.get("id") if a is Dictionary else J.g(a, "id")), "p")) or J.t((a.get("thrall") if a is Dictionary else J.g(a, "thrall")))):
 		return false
-		pass
 	var c = J.m_round((J.n(L_GamePlayer.pMana()) * J.n(FM_LICH_PW)))
 	if J.lt((P_.get("mana") if P_ is Dictionary else J.g(P_, "mana")), c):
 		return false
-		pass
 	var _o1 = P_
 	var _t2 = (J.n((_o1.get("mana") if _o1 is Dictionary else J.g(_o1, "mana"))) - J.n(c))
 	if _o1 is Dictionary: _o1["mana"] = _t2
@@ -808,7 +786,6 @@ static func formRoom(list = null):
 	var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 	if (not (r is Array or r is Dictionary or (r and r == r)) or not J.t(formOf())):
 		return null
-		pass
 	if r is Dictionary: r["sun"] = 0.0
 	else: J.sk(r, "sun", 0.0)
 	if (J.t(formIs("blood")) and (not J.eq((P_.get("sunD") if P_ is Dictionary else J.g(P_, "sunD")), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))))):
@@ -835,7 +812,6 @@ static func canApo():
 static func useApo():
 	if not J.t(canApo()):
 		return false
-		pass
 	var r = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
 	var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 	var k = formOf()
@@ -908,14 +884,11 @@ static func useApo():
 static func phylEnding(k = null):
 	if (not (PHYL_ON is Array or PHYL_ON is Dictionary or (PHYL_ON and PHYL_ON == PHYL_ON)) or (not (k is String and k == "closed"))):
 		return ""
-		pass
 	var c = corr()
 	if J.lt(c, PHYL_AT):
 		return "The Clean Hand: you close the book with less of it in you than most who ever held it, and the last line you write is steady."
-		pass
 	if J.gt(c, CORR_HUNGER):
 		return "The Ledger's Own: the name you write on the last page is the one it gave you, not the one you were born with. The book closes around you like a hand."
-		pass
 	return ""
 
 static func formTint():

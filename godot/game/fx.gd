@@ -20,12 +20,6 @@ static func _top():
 static func fxReduced():
 	var _xs1 = J.exc_save()
 	return (not not (J.t(J.g(J.builtin("window"), "matchMedia")) and J.t(J.g(J.fcall(J.get_global("matchMedia"), ["(prefers-reduced-motion: reduce)"]), "matches"))))
-	pass
-	if J.exc != null:
-		var e = J.exc_take()
-		return true
-		pass
-	J.exc_restore(_xs1)
 
 static func fxWeak():
 	var _t1 = (J.g(J.builtin("navigator"), "hardwareConcurrency") if J.t((not J.eq(J.typeof_global("navigator"), "undefined"))) else (not J.eq(J.typeof_global("navigator"), "undefined")))
@@ -36,12 +30,6 @@ static func fxAllowed():
 	var _t2 = ((not J.t(fxReduced())) if J.t((not J.t((L_Scenes.VIEW.get("calm") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "calm"))))) else (not J.t((L_Scenes.VIEW.get("calm") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "calm")))))
 	var _t3 = ((not J.eq((L_Scenes.VIEW.get("fx") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "fx")), "light")) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
 	return ((not (J.eq((L_Scenes.VIEW.get("fx") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "fx")), "auto") and J.t(fxWeak()))) if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else _t3)
-	pass
-	if J.exc != null:
-		var e = J.exc_take()
-		return false
-		pass
-	J.exc_restore(_xs1)
 
 static func fxRnd():
 	var x = (FXL.get("seed") if FXL is Dictionary else J.g(FXL, "seed"))
@@ -61,33 +49,24 @@ static func fxe(kind = null, u = null, o = null):
 		J.mcall(FXL, "spy", [kind, L_GameRuns.fxKey(u), (o if (o is Array or o is Dictionary or (o and o == o)) else null)])
 		pass
 		if J.exc != null:
-			var e = J.exc_take()
+			var _e = J.exc_take()
 			pass
 		J.exc_restore(_xs1)
 		pass
 	if ((not J.eq((FXL.get("st") if FXL is Dictionary else J.g(FXL, "st")), "ready")) or J.ge(J.length_((FXL.get("q") if FXL is Dictionary else J.g(FXL, "q"))), (FXL.get("QMAX") if FXL is Dictionary else J.g(FXL, "QMAX")))):
 		return null
-		pass
 	var k = L_GameRuns.fxKey(u)
 	if (k == null):
 		return null
-		pass
 	J.mc_push((FXL.get("q") if FXL is Dictionary else J.g(FXL, "q")), {"kind": kind, "k": k, "o": (o if (o is Array or o is Dictionary or (o and o == o)) else null), "r": fxRect(k)})
 
 static func fxEl(k = null):
 	var _xs1 = J.exc_save()
 	return (J.mcall(L_UiIcons.app, "querySelector", [(("[data-u=\"" + J.s(k)) + "\"]")]) if (((not J.eq(J.typeof_(L_UiIcons.app), "undefined")) and (L_UiIcons.app is Array or L_UiIcons.app is Dictionary or (L_UiIcons.app and L_UiIcons.app == L_UiIcons.app))) and J.t((L_UiIcons.app.get("querySelector") if L_UiIcons.app is Dictionary else J.g(L_UiIcons.app, "querySelector")))) else null)
-	pass
-	if J.exc != null:
-		var e = J.exc_take()
-		return null
-		pass
-	J.exc_restore(_xs1)
 
 static func fxBox(el = null):
 	if (not (el is Array or el is Dictionary or (el and el == el)) or not J.t((el.get("getBoundingClientRect") if el is Dictionary else J.g(el, "getBoundingClientRect")))):
 		return null
-		pass
 	var b = J.mcall(el, "getBoundingClientRect", [])
 	return ({"x": (b.get("left") if b is Dictionary else J.g(b, "left")), "y": (b.get("top") if b is Dictionary else J.g(b, "top")), "w": (b.get("width") if b is Dictionary else J.g(b, "width")), "h": (b.get("height") if b is Dictionary else J.g(b, "height"))} if (J.gt((b.get("width") if b is Dictionary else J.g(b, "width")), 0.0) and J.gt((b.get("height") if b is Dictionary else J.g(b, "height")), 0.0)) else null)
 
@@ -100,26 +79,20 @@ static func fxAll(sel = null):
 	var _f2 = func(el = null):
 		return fxRect(J.mcall(el, "getAttribute", ["data-u"]))
 	return J.mc_filter(J.mc_map(J.call_static("Array", "from", [J.mcall(L_UiIcons.app, "querySelectorAll", [sel])]), _f2), J.builtin("Boolean"))
-	pass
-	if J.exc != null:
-		var e = J.exc_take()
-		return []
-		pass
-	J.exc_restore(_xs1)
 
 static func fxSync():
 	var _xs1 = J.exc_save()
 	fxBeats()
 	pass
 	if J.exc != null:
-		var e = J.exc_take()
+		var _e = J.exc_take()
 		pass
 	J.exc_restore(_xs1)
 	var _xs2 = J.exc_save()
 	fxSpoils()
 	pass
 	if J.exc != null:
-		var e_1 = J.exc_take()
+		var _e_1 = J.exc_take()
 		pass
 	J.exc_restore(_xs2)
 	if not J.t(fxAllowed()):
@@ -133,7 +106,6 @@ static func fxSync():
 				pass
 		J.set_len((FXL.get("q") if FXL is Dictionary else J.g(FXL, "q")), 0.0)
 		return null
-		pass
 	if J.eq((FXL.get("st") if FXL is Dictionary else J.g(FXL, "st")), "off"):
 		fxLoad()
 		pass
@@ -143,7 +115,7 @@ static func fxSync():
 			fxStage()
 			pass
 			if J.exc != null:
-				var e_2 = J.exc_take()
+				var _e_2 = J.exc_take()
 				pass
 			J.exc_restore(_xs3)
 			var hit_ = fxFlush()
@@ -151,7 +123,7 @@ static func fxSync():
 			fxStageAfter(hit_)
 			pass
 			if J.exc != null:
-				var e_3 = J.exc_take()
+				var _e_3 = J.exc_take()
 				pass
 			J.exc_restore(_xs4)
 			pass
@@ -161,7 +133,6 @@ static func fxBeats():
 	var r = ((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)
 	if (((not (r is Array or r is Dictionary or (r and r == r)) or J.eq(J.typeof_(L_UiIcons.app), "undefined")) or not (L_UiIcons.app is Array or L_UiIcons.app is Dictionary or (L_UiIcons.app and L_UiIcons.app == L_UiIcons.app))) or not J.t((L_UiIcons.app.get("querySelectorAll") if L_UiIcons.app is Dictionary else J.g(L_UiIcons.app, "querySelectorAll")))):
 		return null
-		pass
 	var fresh = (not J.eq(r, (FXB.get("run") if FXB is Dictionary else J.g(FXB, "run"))))
 	var _f2 = func(el = null):
 		return J.mcall(el, "getAttribute", ["data-u"])
@@ -194,7 +165,6 @@ static func fxBeats():
 		pass
 	if not J.t(fxAllowed()):
 		return null
-		pass
 	var _f4 = func(k_1 = null):
 		var el_1 = fxEl(k_1)
 		if (el_1 is Array or el_1 is Dictionary or (el_1 and el_1 == el_1)):
@@ -203,11 +173,10 @@ static func fxBeats():
 	J.mc_forEach(fell, _f4)
 	if not (phase is Array or phase is Dictionary or (phase and phase == phase)):
 		return null
-		pass
 	var w = J.mcall(L_UiIcons.app, "querySelector", [".main > .win"])
 	if (w is Array or w is Dictionary or (w and w == w)):
 		J.mcall((w.get("classList") if w is Dictionary else J.g(w, "classList")), "remove", ["shake"])
-		(w.get("offsetWidth") if w is Dictionary else J.g(w, "offsetWidth"))
+		J.g(w, "offsetWidth")   # reading it restarts the shake (a reflow, in the page)
 		J.mc_add((w.get("classList") if w is Dictionary else J.g(w, "classList")), "shake")
 		pass
 	if (J.t(J.g(J.builtin("document"), "body")) and J.t(J.g(J.builtin("document"), "createElement"))):
@@ -230,12 +199,10 @@ static func fxSpoils():
 	var el = (J.mcall(L_UiIcons.app, "querySelector", [".loot-fly"]) if J.t(((L_UiIcons.app.get("querySelector") if L_UiIcons.app is Dictionary else J.g(L_UiIcons.app, "querySelector")) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)) else ((L_UiIcons.app.get("querySelector") if L_UiIcons.app is Dictionary else J.g(L_UiIcons.app, "querySelector")) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1))
 	if ((not (el is Array or el is Dictionary or (el and el == el)) or not J.t(fxAllowed())) or J.t(J.mcall((el.get("classList") if el is Dictionary else J.g(el, "classList")), "contains", ["go"]))):
 		return null
-		pass
 	var k = J.mcall(el, "getAttribute", ["data-k"])
 	if J.eq(k, (FXB.get("loot") if FXB is Dictionary else J.g(FXB, "loot"))):
 		J.mc_add((el.get("classList") if el is Dictionary else J.g(el, "classList")), "done")
 		return null
-		pass
 	if FXB is Dictionary: FXB["loot"] = k
 	else: J.sk(FXB, "loot", k)
 	var bag = fxBox(J.mcall(el, "querySelector", [".lf-bag"]))
@@ -271,24 +238,19 @@ static func fxSpoils():
 static func fxLoad():
 	if (J.eq(J.typeof_global("document"), "undefined") or (not J.eq(J.typeof_(J.g(J.builtin("document"), "createElement")), "function"))):
 		return null
-		pass
 	if J.t(J.g(J.builtin("window"), "PIXI")):
 		fxInit()
 		return null
-		pass
 	var host = (J.g(J.builtin("document"), "head") if J.t(J.g(J.builtin("document"), "head")) else J.g(J.builtin("document"), "body"))
 	if (not (host is Array or host is Dictionary or (host and host == host)) or (not J.eq(J.typeof_((host.get("appendChild") if host is Dictionary else J.g(host, "appendChild"))), "function"))):
 		return null
-		pass
 	if FXL is Dictionary: FXL["st"] = "loading"
 	else: J.sk(FXL, "st", "loading")
 	if J.t((FXL.get("tag") if FXL is Dictionary else J.g(FXL, "tag"))):
 		return null
-		pass
 	var _f1 = func():
 		if ((not J.eq((FXL.get("st") if FXL is Dictionary else J.g(FXL, "st")), "loading")) or J.t((FXL.get("tag") if FXL is Dictionary else J.g(FXL, "tag")))):
 			return null
-			pass
 		var _xs2 = J.exc_save()
 		var s = J.call_static("document", "createElement", ["script"])
 		pass
@@ -304,7 +266,6 @@ static func fxLoad():
 					var _f3 = func():
 						if (not J.eq((FXL.get("st") if FXL is Dictionary else J.g(FXL, "st")), "loading")):
 							return null
-							pass
 						if J.t(J.g(J.builtin("window"), "PIXI")):
 							fxInit()
 							pass
@@ -342,7 +303,7 @@ static func fxFail(why = null):
 	J.call_static("console", "info", [(("Battle effects are off: " + J.s((why if (why is Array or why is Dictionary or (why and why == why)) else "unavailable"))) + ". The game plays the same without them.")])
 	pass
 	if J.exc != null:
-		var e = J.exc_take()
+		var _e = J.exc_take()
 		pass
 	J.exc_restore(_xs1)
 
@@ -352,7 +313,6 @@ static func fxInit():
 	var _xs1 = J.exc_save()
 	if (J.eq(J.typeof_(J.g(J.builtin("PIXI"), "isWebGLSupported")), "function") and not J.t(J.call_static("PIXI", "isWebGLSupported", []))):
 		return fxFail("WebGL is not available")
-		pass
 	pass
 	if J.exc == null:
 		var a = J.new_call(J.g(J.builtin("PIXI"), "Application"), [])
@@ -368,7 +328,6 @@ static func fxInit():
 						else: J.sk(FXL, "st", "off")
 						pass
 					return null
-					pass
 				pass
 				if J.exc == null:
 					J.mcall((a.get("ticker") if a is Dictionary else J.g(a, "ticker")), "stop", [])
@@ -454,14 +413,13 @@ static func fxDrop():
 	fxStageDrop()
 	if not (a is Array or a is Dictionary or (a and a == a)):
 		return null
-		pass
 	var _xs1 = J.exc_save()
 	for k in J.keys((FXL.get("tex") if FXL is Dictionary else J.g(FXL, "tex"))):
 		J.mcall(J.gi((FXL.get("tex") if FXL is Dictionary else J.g(FXL, "tex")), k), "destroy", [true])
 		pass
 	pass
 	if J.exc != null:
-		var e = J.exc_take()
+		var _e = J.exc_take()
 		pass
 	J.exc_restore(_xs1)
 	if FXL is Dictionary: FXL["tex"] = null
@@ -473,7 +431,7 @@ static func fxDrop():
 		J.mcall(a, "destroy", [{"removeView": true}, {"children": true}])
 		pass
 	if J.exc != null:
-		var e_1 = J.exc_take()
+		var _e_1 = J.exc_take()
 		pass
 	J.exc_restore(_xs2)
 
@@ -492,7 +450,7 @@ static func fxClear():
 			J.mcall((a.get("ticker") if a is Dictionary else J.g(a, "ticker")), "stop", [])
 			pass
 		if J.exc != null:
-			var e = J.exc_take()
+			var _e = J.exc_take()
 			pass
 		J.exc_restore(_xs1)
 		pass
@@ -501,7 +459,7 @@ static func fxClear():
 		J.mcall(J.g((FXS.get("app") if FXS is Dictionary else J.g(FXS, "app")), "ticker"), "stop", [])
 		pass
 		if J.exc != null:
-			var e_1 = J.exc_take()
+			var _e_1 = J.exc_take()
 			pass
 		J.exc_restore(_xs2)
 		pass
@@ -544,7 +502,7 @@ static func fxColours():
 	cs[0] = J.fcall(J.get_global("getComputedStyle"), [J.g(J.builtin("document"), "documentElement")])
 	pass
 	if J.exc != null:
-		var e = J.exc_take()
+		var _e = J.exc_take()
 		pass
 	J.exc_restore(_xs2)
 	var _f3 = func(n = null, d_1 = null):
@@ -658,7 +616,7 @@ static func fxStep(tk = null):
 		J.mcall((FXL.get("app") if FXL is Dictionary else J.g(FXL, "app")), "render", [])
 		pass
 		if J.exc != null:
-			var e_1 = J.exc_take()
+			var _e_1 = J.exc_take()
 			pass
 		J.exc_restore(_xs12)
 		J.mcall(J.g((FXL.get("app") if FXL is Dictionary else J.g(FXL, "app")), "ticker"), "stop", [])
@@ -971,7 +929,6 @@ static func fxFlush():
 	else: J.sk(FXL, "q", [])
 	if not J.t((float(q.size()) if q is Array else J.length_(q))):
 		return hit_
-		pass
 	var col = (FXL.get("col") if FXL is Dictionary else J.g(FXL, "col"))
 	var _f1 = func():
 		return fxRect("p")
@@ -1143,7 +1100,7 @@ static func fxFlush():
 			fxStageMove(e_1, at)
 			pass
 			if J.exc != null:
-				var x = J.exc_take()
+				var _x = J.exc_take()
 				pass
 			J.exc_restore(_xs9)
 			pass
@@ -1158,7 +1115,6 @@ static func fxStatus(u = null):
 	var c = []
 	if (not (u is Array or u is Dictionary or (u and u == u)) or J.le((u.get("hp") if u is Dictionary else J.g(u, "hp")), 0.0)):
 		return c
-		pass
 	if J.t((u.get("dots") if u is Dictionary else J.g(u, "dots"))):
 		for k in J.keys((u.get("dots") if u is Dictionary else J.g(u, "dots"))):
 			J.mc_push(c, (J.gi(ST_COL, k) if J.t(J.gi(ST_COL, k)) else (ST_COL.get("shield") if ST_COL is Dictionary else J.g(ST_COL, "shield"))))
@@ -1187,14 +1143,12 @@ static func fxStageRect(k = null):
 	var cv = (J.g((FXS.get("app") if FXS is Dictionary else J.g(FXS, "app")), "canvas") if J.t((FXS.get("app") if FXS is Dictionary else J.g(FXS, "app"))) else (FXS.get("app") if FXS is Dictionary else J.g(FXS, "app")))
 	if ((not (F is Array or F is Dictionary or (F and F == F)) or not (cv is Array or cv is Dictionary or (cv and cv == cv))) or not J.t((cv.get("isConnected") if cv is Dictionary else J.g(cv, "isConnected")))):
 		return null
-		pass
 	var b = J.mcall(cv, "getBoundingClientRect", [])
 	return ({"x": (J.n(J.add((b.get("left") if b is Dictionary else J.g(b, "left")), (F.get("x") if F is Dictionary else J.g(F, "x")))) - J.div(J.n((F.get("s") if F is Dictionary else J.g(F, "s"))), 2.0)), "y": (J.n(J.add((b.get("top") if b is Dictionary else J.g(b, "top")), (F.get("y") if F is Dictionary else J.g(F, "y")))) - J.n((F.get("s") if F is Dictionary else J.g(F, "s")))), "w": (F.get("s") if F is Dictionary else J.g(F, "s")), "h": (F.get("s") if F is Dictionary else J.g(F, "s"))} if J.gt((b.get("width") if b is Dictionary else J.g(b, "width")), 0.0) else null)
 
 static func fxStageInit():
 	if J.t((FXS.get("app") if FXS is Dictionary else J.g(FXS, "app"))):
 		return null
-		pass
 	var _xs1 = J.exc_save()
 	var a = J.new_call(J.g(J.builtin("PIXI"), "Application"), [])
 	pass
@@ -1205,7 +1159,6 @@ static func fxStageInit():
 			if ((not J.eq((FXL.get("st") if FXL is Dictionary else J.g(FXL, "st")), "ready")) or J.t((FXS.get("app") if FXS is Dictionary else J.g(FXS, "app")))):
 				J.mcall(a, "destroy", [{"removeView": true}, {"children": true}])
 				return null
-				pass
 			pass
 			if J.exc == null:
 				J.mcall((a.get("ticker") if a is Dictionary else J.g(a, "ticker")), "stop", [])
@@ -1228,11 +1181,9 @@ static func fxStageInit():
 									pass
 									if J.exc == null:
 										return (v if J.t((float(v.size()) if v is Array else J.length_(v))) else ["serif"])
-										pass
 									if J.exc != null:
-										var e = J.exc_take()
+										var _e = J.exc_take()
 										return ["serif"]
-										pass
 									J.exc_restore(_xs3)
 								var fam = _f2
 								pass
@@ -1293,7 +1244,7 @@ static func fxStageInit():
 																									fxStage()
 																									pass
 																									if J.exc != null:
-																										var e_1 = J.exc_take()
+																										var _e_1 = J.exc_take()
 																										pass
 																									J.exc_restore(_xs6)
 																									pass
@@ -1313,7 +1264,7 @@ static func fxStageInit():
 		J.call_static("console", "info", [(("Battle stage is off: " + J.s(((e_2.get("message") if e_2 is Dictionary else J.g(e_2, "message")) if (e_2 is Array or e_2 is Dictionary or (e_2 and e_2 == e_2)) else e_2))) + ". The cards show the fight instead.")])
 		pass
 		if J.exc != null:
-			var x_1 = J.exc_take()
+			var _x_1 = J.exc_take()
 			pass
 		J.exc_restore(_xs7)
 		pass
@@ -1358,7 +1309,7 @@ static func fxStageDrop():
 			pass
 		pass
 	if J.exc != null:
-		var e = J.exc_take()
+		var _e = J.exc_take()
 		pass
 	J.exc_restore(_xs1)
 	if FXS is Dictionary: FXS["bgu"] = null
@@ -1383,7 +1334,7 @@ static func fxStageDrop():
 					J.mcall(a, "destroy", [{"removeView": true}, {"children": true}])
 					pass
 		if J.exc != null:
-			var e_1 = J.exc_take()
+			var _e_1 = J.exc_take()
 			pass
 		J.exc_restore(_xs2)
 		pass
@@ -1399,7 +1350,6 @@ static func fxStageDrop():
 static func fxIcoCss():
 	if ((FXS.get("css") if FXS is Dictionary else J.g(FXS, "css")) != null):
 		return (FXS.get("css") if FXS is Dictionary else J.g(FXS, "css"))
-		pass
 	var s = ""
 	for sh in J.iter(J.call_static("Array", "from", [(J.g(J.builtin("document"), "styleSheets") if J.t(J.g(J.builtin("document"), "styleSheets")) else [])])):
 		var rs = null
@@ -1407,7 +1357,7 @@ static func fxIcoCss():
 		rs = (sh.get("cssRules") if sh is Dictionary else J.g(sh, "cssRules"))
 		pass
 		if J.exc != null:
-			var e = J.exc_take()
+			var _e = J.exc_take()
 			continue
 			pass
 		J.exc_restore(_xs1)
@@ -1429,13 +1379,11 @@ static func fxIcoCss():
 static func fxIcoTex(html = null):
 	if J.mc_has((FXS.get("ico") if FXS is Dictionary else J.g(FXS, "ico")), html):
 		return J.mc_get((FXS.get("ico") if FXS is Dictionary else J.g(FXS, "ico")), html)
-		pass
 	J.mc_set((FXS.get("ico") if FXS is Dictionary else J.g(FXS, "ico")), html, null)
 	var m = J.mc_exec(_RE3, html)
 	var defs = J.call_static("document", "getElementById", ["paint"])
 	if (((not (m is Array or m is Dictionary or (m and m == m)) or not (defs is Array or defs is Dictionary or (defs and defs == defs))) or not J.t(J.g(J.builtin("window"), "URL"))) or not J.t(J.g(J.builtin("URL"), "createObjectURL"))):
 		return null
-		pass
 	var svg = (((((((("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"160\" height=\"160\" viewBox=\"-4 -4 72 72\"><style>" + J.s(fxIcoCss())) + "</style><defs>") + J.s(J.g((defs.get("parentNode") if defs is Dictionary else J.g(defs, "parentNode")), "innerHTML"))) + "</defs><g class=\"") + J.s((m[1] if m is Array and m.size() > 1 else J.gi(m, 1.0)))) + "\">") + J.mc_replace((m[2] if m is Array and m.size() > 2 else J.gi(m, 2.0)), "<svg ", "<svg x=\"0\" y=\"0\" width=\"64\" height=\"64\" ")) + "</g></svg>")
 	var img = J.new_obj("Image", [])
 	var url = J.call_static("URL", "createObjectURL", [J.new_obj("Blob", [[svg], {"type": "image/svg+xml"}])])
@@ -1443,7 +1391,6 @@ static func fxIcoTex(html = null):
 		J.call_static("URL", "revokeObjectURL", [url])
 		if not J.t((FXS.get("app") if FXS is Dictionary else J.g(FXS, "app"))):
 			return null
-			pass
 		var _xs2 = J.exc_save()
 		var c = J.call_static("document", "createElement", ["canvas"])
 		pass
@@ -1471,7 +1418,7 @@ static func fxIcoTex(html = null):
 								pass
 							pass
 		if J.exc != null:
-			var e = J.exc_take()
+			var _e = J.exc_take()
 			pass
 		J.exc_restore(_xs2)
 	if img is Dictionary: img["onload"] = _f1
@@ -1555,7 +1502,7 @@ static func fxFighter(k = null, foe = null):
 				pass
 			pass
 			if J.exc != null:
-				var e = J.exc_take()
+				var _e = J.exc_take()
 				pass
 			J.exc_restore(_xs3)
 		J.mcall(c, "on", ["pointertap", _f2])
@@ -1567,12 +1514,6 @@ static func fxFighter(k = null, foe = null):
 static func fxTr(t = null):
 	var _xs1 = J.exc_save()
 	return (L_UiView.trText(t) if J.eq((L_Scenes.VIEW.get("lang") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "lang")), "tr") else t)
-	pass
-	if J.exc != null:
-		var e = J.exc_take()
-		return t
-		pass
-	J.exc_restore(_xs1)
 
 static func fxFitText(T_ = null, s = null, w = null, two = null):
 	var st = (T_.get("style") if T_ is Dictionary else J.g(T_, "style"))
@@ -1582,12 +1523,10 @@ static func fxFitText(T_ = null, s = null, w = null, two = null):
 	J.sk_acc(T_, "text", s)
 	if J.le((T_.get("width") if T_ is Dictionary else J.g(T_, "width")), w):
 		return null
-		pass
 	if st is Dictionary: st["fontSize"] = (J.n(fs) - 1.0)
 	else: J.sk(st, "fontSize", (J.n(fs) - 1.0))
 	if J.le((T_.get("width") if T_ is Dictionary else J.g(T_, "width")), w):
 		return null
-		pass
 	if (two is Array or two is Dictionary or (two and two == two)):
 		if st is Dictionary: st["wordWrap"] = true
 		else: J.sk(st, "wordWrap", true)
@@ -1669,7 +1608,6 @@ static func fxUpd(F = null, p = null, cell = null, tg = null, r = null):
 	var key = J.mc_join([nm, (u.get("hp") if u is Dictionary else J.g(u, "hp")), max_, s, bw, dead, J.mc_join(st, ","), sel, lab, kind, J.mc_has(tg, (F.get("k") if F is Dictionary else J.g(F, "k"))), (L_Scenes.VIEW.get("lang") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "lang")), ((u.get("shield") if u is Dictionary else J.g(u, "shield")) if (isP is Array or isP is Dictionary or (isP and isP == isP)) else 0.0), kt], "|")
 	if J.eq(key, (F.get("key") if F is Dictionary else J.g(F, "key"))):
 		return null
-		pass
 	if F is Dictionary: F["key"] = key
 	else: J.sk(F, "key", key)
 	J.sk(J.g((F.get("name") if F is Dictionary else J.g(F, "name")), "style"), "fill", (J.g((FXS.get("col") if FXS is Dictionary else J.g(FXS, "col")), "gold") if (J.t((u.get("boss") if u is Dictionary else J.g(u, "boss"))) or J.t((u.get("elite") if u is Dictionary else J.g(u, "elite")))) else J.g((FXS.get("col") if FXS is Dictionary else J.g(FXS, "col")), "bone")))
@@ -1721,7 +1659,6 @@ static func fxStage():
 	var A_ = (FXS.get("app") if FXS is Dictionary else J.g(FXS, "app"))
 	if not (A_ is Array or A_ is Dictionary or (A_ and A_ == A_)):
 		return null
-		pass
 	var _t1 = (L_GameData.S if J.t((not J.eq(J.typeof_(L_GameData.S), "undefined"))) else (not J.eq(J.typeof_(L_GameData.S), "undefined")))
 	var rs = (J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "raise") if J.t(((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)) else ((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1))
 	var _t2 = (L_GameData.S if J.t((not J.eq(J.typeof_(L_GameData.S), "undefined"))) else (not J.eq(J.typeof_(L_GameData.S), "undefined")))
@@ -1757,7 +1694,6 @@ static func fxStage():
 		if FXS is Dictionary: FXS["hs"] = 0.0
 		else: J.sk(FXS, "hs", 0.0)
 		return null
-		pass
 	if (not J.eq(J.g((A_.get("canvas") if A_ is Dictionary else J.g(A_, "canvas")), "parentNode"), host)):
 		J.mcall(host, "appendChild", [(A_.get("canvas") if A_ is Dictionary else J.g(A_, "canvas"))])
 		pass
@@ -1975,7 +1911,6 @@ static func fxBodyUpd(F = null, p = null, cell = null, fall = null):
 	var key = J.mc_join([(c.get("name") if c is Dictionary else J.g(c, "name")), s, ch, can, (not not (res is Array or res is Dictionary or (res and res == res))), (L_Scenes.VIEW.get("lang") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "lang"))], "|")
 	if J.eq(key, (F.get("key") if F is Dictionary else J.g(F, "key"))):
 		return null
-		pass
 	if F is Dictionary: F["key"] = key
 	else: J.sk(F, "key", key)
 	J.sk(J.g((F.get("name") if F is Dictionary else J.g(F, "name")), "style"), "fill", (J.g((FXS.get("col") if FXS is Dictionary else J.g(FXS, "col")), "gold") if (J.t((c.get("boss") if c is Dictionary else J.g(c, "boss"))) or J.t((c.get("elite") if c is Dictionary else J.g(c, "elite")))) else J.g((FXS.get("col") if FXS is Dictionary else J.g(FXS, "col")), "bone")))
@@ -2062,7 +1997,6 @@ static func fxBodyStep(F = null, dt = null, T_ = null):
 	J.sk((F.get("c") if F is Dictionary else J.g(F, "c")), "visible", (not J.t((F.get("gone") if F is Dictionary else J.g(F, "gone")))))
 	if J.t((F.get("gone") if F is Dictionary else J.g(F, "gone"))):
 		return null
-		pass
 	var s = (F.get("s") if F is Dictionary else J.g(F, "s"))
 	var stand_ = (fxEase(J.m_min_v([1.0, J.div(J.n(rk), 0.35)])) if J.ge(rk, 0.0) else up)
 	var lie = (1.0 - J.n(stand_))
@@ -2096,7 +2030,6 @@ static func fxStageBg():
 	var sv = (J.mcall(sc, "querySelector", ["svg"]) if (k is Array or k is Dictionary or (k and k == k)) else k)
 	if J.eq(k, (FXS.get("bgk") if FXS is Dictionary else J.g(FXS, "bgk"))):
 		return null
-		pass
 	if FXS is Dictionary: FXS["bgk"] = k
 	else: J.sk(FXS, "bgk", k)
 	if J.t((FXS.get("bgu") if FXS is Dictionary else J.g(FXS, "bgu"))):
@@ -2104,7 +2037,7 @@ static func fxStageBg():
 		J.call_static("URL", "revokeObjectURL", [(FXS.get("bgu") if FXS is Dictionary else J.g(FXS, "bgu"))])
 		pass
 		if J.exc != null:
-			var e = J.exc_take()
+			var _e = J.exc_take()
 			pass
 		J.exc_restore(_xs1)
 		pass
@@ -2121,7 +2054,7 @@ static func fxStageBg():
 		pass
 	pass
 	if J.exc != null:
-		var e_1 = J.exc_take()
+		var _e_1 = J.exc_take()
 		pass
 	J.exc_restore(_xs2)
 
@@ -2132,7 +2065,6 @@ static func fxStageMove(e = null, at = null):
 	var T_ = J.mc_get((FXS.get("f") if FXS is Dictionary else J.g(FXS, "f")), J.s((e.get("k") if e is Dictionary else J.g(e, "k"))))
 	if not (T_ is Array or T_ is Dictionary or (T_ and T_ == T_)):
 		return null
-		pass
 	var by = ("p" if ((J.eq((e.get("kind") if e is Dictionary else J.g(e, "kind")), "strike") or J.eq((e.get("kind") if e is Dictionary else J.g(e, "kind")), "spear")) or J.eq((e.get("kind") if e is Dictionary else J.g(e, "kind")), "siphon")) else (J.g((e.get("o") if e is Dictionary else J.g(e, "o")), "by") if J.t((e.get("o") if e is Dictionary else J.g(e, "o"))) else (e.get("o") if e is Dictionary else J.g(e, "o"))))
 	var A_ = (J.mc_get((FXS.get("f") if FXS is Dictionary else J.g(FXS, "f")), J.s(by)) if J.t((by != null)) else (by != null))
 	if ((A_ is Array or A_ is Dictionary or (A_ and A_ == A_)) and (not J.eq(A_, T_))):
@@ -2163,7 +2095,6 @@ static func fxStageAfter(hit_ = null):
 	var r = ((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)
 	if ((not J.t((FXS.get("app") if FXS is Dictionary else J.g(FXS, "app"))) or not J.t(J.g((FXS.get("f") if FXS is Dictionary else J.g(FXS, "f")), "size"))) or not (r is Array or r is Dictionary or (r and r == r))):
 		return null
-		pass
 	if (not J.eq((r.get("fx") if r is Dictionary else J.g(r, "fx")), (FXS.get("seen") if FXS is Dictionary else J.g(FXS, "seen")))):
 		if FXS is Dictionary: FXS["seen"] = (r.get("fx") if r is Dictionary else J.g(r, "fx"))
 		else: J.sk(FXS, "seen", (r.get("fx") if r is Dictionary else J.g(r, "fx")))
@@ -2237,7 +2168,6 @@ static func fxPhaseStep(ms = null):
 	var P_ = (FXS.get("ph") if FXS is Dictionary else J.g(FXS, "ph"))
 	if not (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)):
 		return null
-		pass
 	var _o1 = P_
 	var _t2 = J.add((_o1.get("age") if _o1 is Dictionary else J.g(_o1, "age")), ms)
 	if _o1 is Dictionary: _o1["age"] = _t2
@@ -2246,7 +2176,6 @@ static func fxPhaseStep(ms = null):
 	if not J.t((P_.get("T") if P_ is Dictionary else J.g(P_, "T"))):
 		if J.lt((P_.get("age") if P_ is Dictionary else J.g(P_, "age")), 0.0):
 			return null
-			pass
 		if P_ is Dictionary: P_["T"] = J.new_call(J.g(J.builtin("PIXI"), "Text"), [{"text": fxTr((J.s((J.g((F.get("u") if F is Dictionary else J.g(F, "u")), "name") if ((F is Array or F is Dictionary or (F and F == F)) and J.t((F.get("u") if F is Dictionary else J.g(F, "u")))) else "The boss")) + " · Second phase")), "style": {"fontFamily": (FXS.get("fontH") if FXS is Dictionary else J.g(FXS, "fontH")), "fontSize": 24.0, "fontWeight": "700", "fill": J.g((FXS.get("col") if FXS is Dictionary else J.g(FXS, "col")), "gold"), "stroke": {"color": 657414.0, "width": 5.0}}}])
 		else: J.sk(P_, "T", J.new_call(J.g(J.builtin("PIXI"), "Text"), [{"text": fxTr((J.s((J.g((F.get("u") if F is Dictionary else J.g(F, "u")), "name") if ((F is Array or F is Dictionary or (F and F == F)) and J.t((F.get("u") if F is Dictionary else J.g(F, "u")))) else "The boss")) + " · Second phase")), "style": {"fontFamily": (FXS.get("fontH") if FXS is Dictionary else J.g(FXS, "fontH")), "fontSize": 24.0, "fontWeight": "700", "fill": J.g((FXS.get("col") if FXS is Dictionary else J.g(FXS, "col")), "gold"), "stroke": {"color": 657414.0, "width": 5.0}}}]))
 		J.mc_set(J.g((P_.get("T") if P_ is Dictionary else J.g(P_, "T")), "anchor"), 0.5)
@@ -2259,7 +2188,6 @@ static func fxPhaseStep(ms = null):
 		if FXS is Dictionary: FXS["ph"] = null
 		else: J.sk(FXS, "ph", null)
 		return null
-		pass
 	J.sk((P_.get("T") if P_ is Dictionary else J.g(P_, "T")), "x", J.div(J.n((FXS.get("W") if FXS is Dictionary else J.g(FXS, "W"))), 2.0))
 	J.sk((P_.get("T") if P_ is Dictionary else J.g(P_, "T")), "y", (J.n((FXS.get("h") if FXS is Dictionary else J.g(FXS, "h"))) * 0.42))
 	J.sk((P_.get("T") if P_ is Dictionary else J.g(P_, "T")), "alpha", (J.div(J.n(k), 0.15) if J.lt(k, 0.15) else (J.div((1.0 - J.n(k)), 0.25) if J.gt(k, 0.75) else 1.0)))

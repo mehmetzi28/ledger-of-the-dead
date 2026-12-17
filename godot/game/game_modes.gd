@@ -75,7 +75,6 @@ static func newGameMode(mode = null, custom = null):
 static func ironFall(r = null):
 	if (((not J.t(ironOn()) or not (r is Array or r is Dictionary or (r and r == r))) or J.t((r.get("wk") if r is Dictionary else J.g(r, "wk")))) or J.t((r.get("siege") if r is Dictionary else J.g(r, "siege")))):
 		return null
-		pass
 	if L_GameData.S is Dictionary: L_GameData.S["ironDeaths"] = (J.bor((L_GameData.S.get("ironDeaths") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ironDeaths")), 0.0) + 1.0)
 	else: J.sk(L_GameData.S, "ironDeaths", (J.bor((L_GameData.S.get("ironDeaths") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ironDeaths")), 0.0) + 1.0))
 	var lost = []

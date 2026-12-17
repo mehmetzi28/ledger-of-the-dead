@@ -38,7 +38,7 @@ var _qa := {}   # Q1: a Quaternius body's animations by use: idle, attack, hit, 
 
 
 ## The body plan for a creature: a few names first, then its material.
-static func plan_of(kind: String, mat: String, role: String) -> String:
+static func plan_of(kind: String, mat_name: String, role: String) -> String:
 	if role == "hero":
 		return "hero"
 	var k := kind.to_lower()
@@ -46,7 +46,7 @@ static func plan_of(kind: String, mat: String, role: String) -> String:
 		return "beast"
 	if k.contains("beetle") or k.contains("mite") or k.contains("crawler") or k.contains("flies") or k.contains("weaver"):
 		return "insect"
-	match mat:
+	match mat_name:
 		"bone": return "skeleton"
 		"flesh": return "ghoul"
 		"cloth": return "robed"
@@ -108,14 +108,14 @@ func mat(c: Color, emit := 0.0, metal := 0.0, rough := 0.85, alpha := 1.0) -> St
 	return m
 
 
-func joint(name: String, parent: Node3D, pos: Vector3, rot := Vector3.ZERO) -> Node3D:
+func joint(jname: String, parent: Node3D, pos: Vector3, rot := Vector3.ZERO) -> Node3D:
 	var n := Node3D.new()
-	n.name = name
+	n.name = jname
 	n.position = pos
 	n.rotation = rot
 	parent.add_child(n)
-	j[name] = n
-	_base[name] = rot
+	j[jname] = n
+	_base[jname] = rot
 	return n
 
 
@@ -140,6 +140,7 @@ func ball(parent: Node3D, r: float, m: Material, pos: Vector3, scale_ := Vector3
 	s.radius = r
 	s.height = r * 2.0
 	s.radial_segments = seg
+	@warning_ignore("integer_division")
 	s.rings = maxi(4, seg / 2)
 	var mi := _mi(parent, s, m, pos)
 	mi.scale = scale_
@@ -186,11 +187,19 @@ func build(u: Dictionary, col: Color, foe: bool) -> void:
 		"robed": _robed(col, eye)
 		"knight": _knight(col, eye)
 		"wraith": _wraith(col, eye)
-		"golem": _golem_k(col, eye, bool(u.get("elite", false)) or bool(u.get("boss", false))) if chunky else _golem(col, eye)
+		"golem":
+			if chunky: _golem_k(col, eye, bool(u.get("elite", false)) or bool(u.get("boss", false)))
+			else: _golem(col, eye)
 		"scarecrow": _scarecrow(col, eye)
-		"crystal": _crystal_k(col, eye) if chunky else _crystal(col, eye)
-		"insect": _insect_k(col, eye, kind) if chunky else _insect(col, eye)
-		"beast": _beast_k(col, eye, kind) if chunky else _beast(col, eye)
+		"crystal":
+			if chunky: _crystal_k(col, eye)
+			else: _crystal(col, eye)
+		"insect":
+			if chunky: _insect_k(col, eye, kind)
+			else: _insect(col, eye)
+		"beast":
+			if chunky: _beast_k(col, eye, kind)
+			else: _beast(col, eye)
 	if is_devil(kind) and plan != "beast":
 		_horns(col.darkened(0.5))
 		if bool(u.get("boss", false)) or kind.to_lower().contains("devil"):
@@ -305,7 +314,7 @@ func _robed(col: Color, eye: Material) -> void:
 	height = 1.35
 
 
-func _hero(col: Color, eye: Material) -> void:
+func _hero(col: Color, _eye: Material) -> void:
 	var robe_col := col if col != Color() else Color("2a2630")
 	_robe(robe_col.darkened(0.15), mat(Color("7dff9a"), 4.0), robe_col.darkened(0.45))
 	# a spiked mantle and a skull at the belt
@@ -585,8 +594,8 @@ func flat(c: Color, rough := 0.8, emit := 0.0, alpha := 1.0) -> StandardMaterial
 
 
 ## One of the Forest pack's rocks, scaled to `size`, its atlas washed in `tint`.
-func rock(parent: Node3D, name: String, size: Vector3, pos: Vector3, rot := Vector3.ZERO, tint := Color.WHITE) -> MeshInstance3D:
-	var m := KayKit.prop_mesh(name)
+func rock(parent: Node3D, rname: String, size: Vector3, pos: Vector3, rot := Vector3.ZERO, tint := Color.WHITE) -> MeshInstance3D:
+	var m := KayKit.prop_mesh(rname)
 	if m == null:
 		return box(parent, size, flat(tint), pos, rot)
 	var ab := m.get_aabb()
@@ -692,13 +701,13 @@ func _crystal_k(col: Color, eye: Material) -> void:
 func _insect_k(col: Color, eye: Material, kind: String) -> void:
 	var k := kind.to_lower()
 	var long := k.contains("crawler") or k.contains("weaver")
-	var round := k.contains("mite") or k.contains("flies")
+	var rounded := k.contains("mite") or k.contains("flies")
 	var shell := flat(col, 0.4)
 	shell.metallic = 0.25
 	var belly := flat(col.darkened(0.45), 0.6)
 	var legc := flat(col.darkened(0.6), 0.6)
 	var body := joint("body", self, Vector3(0, 0.34, 0))
-	var dome := Vector3(1.1, 0.8, 1.0) if round else Vector3(1.0, 0.72, 1.3)
+	var dome := Vector3(1.1, 0.8, 1.0) if rounded else Vector3(1.0, 0.72, 1.3)
 	for s in [-1, 1]:   # two wing cases meeting at a seam
 		var half := ball(body, 0.26, shell, Vector3(s * 0.065, 0.06, -0.14), dome * Vector3(0.55, 1, 1), 14)
 		half.rotation = Vector3(0, 0, s * 0.08)
@@ -1051,18 +1060,18 @@ const Q_LOOK := {
 static var _q_glow: Texture2D
 
 ## The path of a Quaternius (or A7 OpenGameArt) body.
-static func q_path(name: String) -> String:
-	var p := str(Q_LOOK.get(name, {}).get("path", "monsters/%s.fbx" % name))
+static func q_path(qname: String) -> String:
+	var p := str(Q_LOOK.get(qname, {}).get("path", "monsters/%s.fbx" % qname))
 	return p if p.begins_with("res://") else "res://art/quaternius/" + p
 
 
-func _build_q(name: String, col: Color, foe: bool, u: Dictionary) -> bool:
-	var path := q_path(name)
-	if not Q_LOOK.has(name) or not ResourceLoader.exists(path):
+func _build_q(qname: String, col: Color, foe: bool, u: Dictionary) -> bool:
+	var path := q_path(qname)
+	if not Q_LOOK.has(qname) or not ResourceLoader.exists(path):
 		return false
 	var ps: PackedScene = load(path)
 	var n: Node3D = ps.instantiate()
-	var look: Dictionary = Q_LOOK[name]
+	var look: Dictionary = Q_LOOK[qname]
 	_kit = n
 	var ember := Color("ff4a2a") if foe else Color("9dff8a")
 	if look.get("glow", false) and _q_glow == null:
@@ -1127,17 +1136,17 @@ func _build_q(name: String, col: Color, foe: bool, u: Dictionary) -> bool:
 					_qa[k] = str(a)
 	_idle = _qa.get("idle", "")
 	if _idle != "" and look.has("idle_rate"):   # A7: a body with no idle stands in the first pose of its walk
-		var still := Animation.new()
+		var rest := Animation.new()
 		var walk := _ap.get_animation(_idle)
-		still.length = 1.0
+		rest.length = 1.0
 		for t in walk.get_track_count():
 			if walk.track_get_key_count(t) == 0:
 				continue
-			var nt := still.add_track(walk.track_get_type(t))
-			still.track_set_path(nt, walk.track_get_path(t))
-			still.track_insert_key(nt, 0.0, walk.track_get_key_value(t, 0))
+			var nt := rest.add_track(walk.track_get_type(t))
+			rest.track_set_path(nt, walk.track_get_path(t))
+			rest.track_insert_key(nt, 0.0, walk.track_get_key_value(t, 0))
 		var lib := AnimationLibrary.new()
-		lib.add_animation("still", still)
+		lib.add_animation("still", rest)
 		_ap.add_animation_library("a7", lib)
 		_idle = "a7/still"
 	if _idle != "":
@@ -1166,8 +1175,8 @@ func _build_q(name: String, col: Color, foe: bool, u: Dictionary) -> bool:
 func _play(a: String, dur: float) -> void:
 	if not _ap.has_animation(a):
 		return
-	var len := _ap.get_animation(a).length
-	_ap.play(a, 0.08, clampf(len / maxf(dur, 0.1), 0.6, 3.0))
+	var anim_len := _ap.get_animation(a).length
+	_ap.play(a, 0.08, clampf(anim_len / maxf(dur, 0.1), 0.6, 3.0))
 	_ap.queue(_idle)
 
 

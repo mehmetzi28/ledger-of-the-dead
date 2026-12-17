@@ -37,7 +37,6 @@ static func capHTML():
 static func togglePact(k = null):
 	if not J.t(J.gi(L_GameProgression.PACTS, k)):
 		return null
-		pass
 	var a = L_GameProgression.cleanPacts((L_UiIcons.ui.get("ngpPacts") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "ngpPacts")))
 	var i = J.mc_indexOf(a, k)
 	if J.ge(i, 0.0):
@@ -63,7 +62,6 @@ static func pactChipsHTML():
 	var l = L_GameProgression.pactList()
 	if not J.t((float(l.size()) if l is Array else J.length_(l))):
 		return ""
-		pass
 	var _f1 = func(k = null):
 		return (((("<span class=\"chip\" title=\"" + J.s(J.mcall(J.gi(L_GameProgression.PACTS, k), "desc", []))) + "\">") + J.s(J.g(J.gi(L_GameProgression.PACTS, k), "name"))) + "</span>")
 	return (((("<div class=\"chips\">" + J.mc_join(J.mc_map(l, _f1), "")) + "<span class=\"chip\" title=\"Pacts sworn for this New Game+ cycle\">+") + J.s(L_GameProgression.pactRw())) + "% XP and gold</span></div>")

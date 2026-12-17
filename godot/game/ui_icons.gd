@@ -359,7 +359,6 @@ static func _top():
 		var _xs16 = J.exc_save()
 		if ((J.eq(J.typeof_global("document"), "undefined") or not J.t(J.g(J.builtin("document"), "body"))) or not J.t(J.g(J.g(J.builtin("document"), "body"), "insertAdjacentHTML"))):
 			return false
-			pass
 		pass
 		if J.exc == null:
 			var _f17 = func(k_1 = null):
@@ -368,11 +367,9 @@ static func _top():
 			pass
 			if J.exc == null:
 				return true
-				pass
 		if J.exc != null:
-			var e = J.exc_take()
+			var _e = J.exc_take()
 			return false
-			pass
 		J.exc_restore(_xs16)
 	SG_SPRITE = J.fcall(_f15, [])
 
@@ -405,7 +402,7 @@ static func SKULL(x = null, y = null, s = null, c = null, eye = null):
 static func HELM(x = null, y = null, s = null, c = null, slit = null):
 	return GR((((((("translate(" + J.s(x)) + " ") + J.s(y)) + ") scale(") + J.s((s if (s is Array or s is Dictionary or (s and s == s)) else 1.0))) + ")"), J.add(J.add(J.add(J.fcall(P, ["M-17 20V-4C-17-14-9-21 0-21S17-14 17-4V20H8V9H-8V20Z", (c if (c is Array or c is Dictionary or (c and c == c)) else "b")]), D("M-12-3H12V3H-12Z")), J.fcall(L_, ["M0-21V-3M0 3V9", 1.4])), (J.add(E((-6.0), 0.0, 1.5, slit), E(6.0, 0.0, 1.5, slit)) if (slit is Array or slit is Dictionary or (slit and slit == slit)) else "")))
 
-static func HORNP(x = null, y = null, s = null, c = null):
+static func HORNP(x = null, y = null, s = null, _c = null):
 	return GR((((((("translate(" + J.s(x)) + " ") + J.s(y)) + ") scale(") + J.s((s if (s is Array or s is Dictionary or (s and s == s)) else 1.0))) + ")"), J.add(J.fcall(P, ["M-8 0C-14-2-19-8-18-17C-14-11-9-8-5-6Z", "bn"]), J.fcall(P, ["M8 0C14-2 19-8 18-17C14-11 9-8 5-6Z", "bn"])))
 
 static func HOODP(x = null, y = null, s = null, c = null):

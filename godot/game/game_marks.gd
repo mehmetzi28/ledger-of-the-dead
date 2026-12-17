@@ -37,7 +37,6 @@ static func mkOn():
 static func mkScarNem(r = null, k = null):
 	if (not J.t(mkOn()) or (not (k is String and k == "hunted"))):
 		return null
-		pass
 	var fb = (((r.get("blow") if r is Dictionary else J.g(r, "blow")) if J.t((r.get("blow") if r is Dictionary else J.g(r, "blow"))) else (r.get("felled") if r is Dictionary else J.g(r, "felled"))) if J.t(((r.get("blow") if r is Dictionary else J.g(r, "blow")) if J.t((r.get("blow") if r is Dictionary else J.g(r, "blow"))) else (r.get("felled") if r is Dictionary else J.g(r, "felled")))) else {})
 	var _f1 = func(x = null):
 		return ((x.get("nem") if x is Dictionary else J.g(x, "nem")) if J.t(J.eq((x.get("name") if x is Dictionary else J.g(x, "name")), (fb.get("n") if fb is Dictionary else J.g(fb, "n")))) else J.eq((x.get("name") if x is Dictionary else J.g(x, "name")), (fb.get("n") if fb is Dictionary else J.g(fb, "n"))))
@@ -50,7 +49,6 @@ static func scarName(s = null):
 static func mkNemScarHeal(n = null, r = null):
 	if (not J.t(mkOn()) or not (n is Array or n is Dictionary or (n and n == n))):
 		return null
-		pass
 	for s in J.iter(L_GameScars.scarsL()):
 		if (J.eq((s.get("nem") if s is Dictionary else J.g(s, "nem")), (n.get("id") if n is Dictionary else J.g(n, "id"))) and not J.t((s.get("av") if s is Dictionary else J.g(s, "av")))):
 			if s is Dictionary: s["av"] = 1.0
@@ -67,10 +65,9 @@ static func mkNemScarHeal(n = null, r = null):
 			pass
 		pass
 
-static func mkPitScars(res = null, uids = null):
+static func mkPitScars(res = null, _uids = null):
 	if not J.t(mkOn()):
 		return null
-		pass
 	for u in J.iter((res.get("mine") if res is Dictionary else J.g(res, "mine"))):
 		if J.le((u.get("hp") if u is Dictionary else J.g(u, "hp")), 0.0):
 			var _f1 = func(x = null):
@@ -97,7 +94,6 @@ static func mkBand(n = null):
 static func mkApprWeek(a = null):
 	if ((not J.t(mkBand(L_GamePhyl.PHYL_AT)) or (not J.eq(J.mod((J.n((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))) - 1.0), 7.0), 0.0))) or not (a is Array or a is Dictionary or (a and a == a))):
 		return null
-		pass
 	if J.eq((a.get("t") if a is Dictionary else J.g(a, "t")), "devout"):
 		L_GameAppr.apprLoy(a, (-1.0))
 		pass
@@ -148,7 +144,6 @@ static func mkConsG():
 static func mkSaintDay():
 	if (not J.t(mkForm("saint")) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))):
 		return null
-		pass
 	for a in J.iter(L_GameAppr.apprL()):
 		L_GameAppr.apprLoy(a, 1.0)
 		pass
@@ -159,7 +154,6 @@ static func mkSaintLine():
 static func mkHeraldDawn():
 	if (not J.t(mkForm("herald")) or not J.t(J.length_(L_GameGarden.gardenL()))):
 		return null
-		pass
 	var _f1 = func(p = null):
 		if p is Dictionary: p["d"] = (J.bor((p.get("d") if p is Dictionary else J.g(p, "d")), 0.0) - 1.0)
 		else: J.sk(p, "d", (J.bor((p.get("d") if p is Dictionary else J.g(p, "d")), 0.0) - 1.0))
@@ -169,7 +163,6 @@ static func mkHeraldDawn():
 static func mkRuneGift(r = null, why = null, salt = null):
 	if (not J.t(mkOn()) or J.eq(J.typeof_(L_GameBuilds.RUNE_IDS), "undefined")):
 		return null
-		pass
 	var own = ((L_GameData.S.get("runes") if L_GameData.S is Dictionary else J.g(L_GameData.S, "runes")) if J.call_static("Array", "isArray", [(L_GameData.S.get("runes") if L_GameData.S is Dictionary else J.g(L_GameData.S, "runes"))]) else [])
 	var _f1 = func(id = null):
 		return (not J.mc_includes(own, id))
@@ -188,7 +181,6 @@ static func mkRuneRP():
 static func mkRuneTo(k = null):
 	if ((not (k is String and k == "rp")) and (not (k is String and k == "dust"))):
 		return false
-		pass
 	if (k is String and k == "rp"):
 		J.del(L_GameData.S, "runeTo")
 		pass
@@ -224,7 +216,6 @@ static func mkCxHTML():
 static func mkRuneBtn():
 	if (not (MARKS_ON is Array or MARKS_ON is Dictionary or (MARKS_ON and MARKS_ON == MARKS_ON)) or J.eq(J.typeof_(L_GameBuilds.RUNE_IDS), "undefined")):
 		return ""
-		pass
 	var rp = (not J.eq((L_GameData.S.get("runeTo") if L_GameData.S is Dictionary else J.g(L_GameData.S, "runeTo")), "dust"))
 	return (((((((("<p class=\"u-sub\">A rune you already hold becomes: <button class=\"btn small" + (" on" if (rp is Array or rp is Dictionary or (rp and rp == rp)) else "")) + "\" data-a=\"runeto\" data-k=\"rp\">") + J.s(MK_RUNE_RP)) + " research points</button> <button class=\"btn small") + ("" if (rp is Array or rp is Dictionary or (rp and rp == rp)) else " on")) + "\" data-a=\"runeto\" data-k=\"dust\">") + J.s(L_GameData.RUNE_DUST)) + " bone dust</button></p>")
 

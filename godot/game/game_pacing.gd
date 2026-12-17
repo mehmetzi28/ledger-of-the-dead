@@ -23,7 +23,7 @@ static func _top():
 	var _f8 = func():
 		return L_GamePhasesTown.towerOpen()
 	var _f9 = func():
-		var _f10 = func(D_ = null, i = null):
+		var _f10 = func(_D_ = null, i = null):
 			return J.gt(L_GameGateRules.heatMax(i), 0.0)
 		return J.mc_some(L_GameData.DUNGEONS, _f10)
 	var _f11 = func():
@@ -74,20 +74,12 @@ static func unlocked(id = null):
 	var u = J.gi(UNLOCK_BY, id)
 	if ((not (u is Array or u is Dictionary or (u and u == u)) or not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))) or not J.t((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")))):
 		return false
-		pass
 	var _xs1 = J.exc_save()
 	return (not not J.t(J.mcall(u, "cond", [])))
-	pass
-	if J.exc != null:
-		var e = J.exc_take()
-		return false
-		pass
-	J.exc_restore(_xs1)
 
 static func unlkTick(say = null):
 	if (not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) or not J.t((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")))):
 		return []
-		pass
 	var seed_ = ((not J.t((L_GameData.S.get("unlk") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unlk")))) if J.t((not J.t((L_GameData.S.get("unlk") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unlk"))))) else (not J.eq(J.typeof_((L_GameData.S.get("unlk") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unlk"))), "object")))
 	var _t2 = null
 	if (seed_ is Array or seed_ is Dictionary or (seed_ and seed_ == seed_)):
@@ -120,12 +112,10 @@ static func unlkDay(id = null):
 static func unlkFix(g = null):
 	if not J.has_key(g, "unlk"):
 		return null
-		pass
 	var o = (g.get("unlk") if g is Dictionary else J.g(g, "unlk"))
 	if ((not (o is Array or o is Dictionary or (o and o == o)) or (not J.eq(J.typeof_(o), "object"))) or J.call_static("Array", "isArray", [o])):
 		J.del(g, "unlk")
 		return null
-		pass
 	var x = {}
 	for k in J.keys(o):
 		if (((J.t(J.gi(UNLOCK_BY, k)) and J.eq(J.typeof_(J.gi(o, k)), "number")) and J.is_finite_(J.gi(o, k))) and J.ge(J.gi(o, k), 1.0)):

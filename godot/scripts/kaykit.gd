@@ -15,7 +15,6 @@ const RIGS := ["Rig_Medium_General", "Rig_Medium_CombatMelee", "Rig_Medium_Comba
 static var _scenes := {}
 static var _tex := {}
 static var _lib: AnimationLibrary
-static var _gear := {}
 
 
 ## Which character a creature gets, or "" to keep the body built in code.
@@ -147,6 +146,11 @@ static func gear(name: String) -> Node3D:
 static func prop(name: String) -> Node3D:
 	var ps := _scene(ROOT + "props/" + name + ".gltf")
 	return ps.instantiate() if ps else null
+
+
+## Whether a prop's file is there, without building one (a built one that is thrown away is never freed).
+static func has_prop(name: String) -> bool:
+	return _scene(ROOT + "props/" + name + ".gltf") != null
 
 
 ## The first mesh of a prop, for floors laid as one MultiMesh.

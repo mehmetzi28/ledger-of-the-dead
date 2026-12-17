@@ -15,14 +15,11 @@ static func stepTxt(n = null):
 static func tripNote(id = null):
 	if not (L_GameMap.MAP_ON is Array or L_GameMap.MAP_ON is Dictionary or (L_GameMap.MAP_ON and L_GameMap.MAP_ON == L_GameMap.MAP_ON)):
 		return ""
-		pass
 	var d = L_GameMap.tripSteps(id)
 	if not (d is Array or d is Dictionary or (d and d == d)):
 		return ""
-		pass
 	if J.eq(d, INF):
 		return "off the known roads"
-		pass
 	var _t1 = (J.g((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")), "st") if J.t((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map"))) else (L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")))
 	var w = J.m_floor(J.div(J.n(J.add((_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else 0.0), d)), J.n(L_GameMap.MAP_STEP)))
 	return (J.s(stepTxt(d)) + ((": spends " + ((J.s(w) + " watches") if J.gt(w, 1.0) else "a watch")) if (w is Array or w is Dictionary or (w and w == w)) else ""))
@@ -128,19 +125,15 @@ static func siteText(id = null):
 	if J.eq((n.get("k") if n is Dictionary else J.g(n, "k")), "grave"):
 		var r = L_GameMap.siteRest(id)
 		return ((((((((("Old bones of the " + J.s(J.g(J.gi(L_GameData.DUNGEONS, L_GameMap.nearGate(id)), "name"))) + "'s kinds: ") + J.s((L_GameMap.MAP_GY_N[0] if L_GameMap.MAP_GY_N is Array and L_GameMap.MAP_GY_N.size() > 0 else J.gi(L_GameMap.MAP_GY_N, 0.0)))) + " to ") + J.s((L_GameMap.MAP_GY_N[1] if L_GameMap.MAP_GY_N is Array and L_GameMap.MAP_GY_N.size() > 1 else J.gi(L_GameMap.MAP_GY_N, 1.0)))) + " bodies to raise before dawn, ") + J.s(L_GameMap.MAP_OLD)) + "% harder to raise. ") + ((((("Dug over: ready in " + J.s(r)) + " day") + ("s" if J.gt(r, 1.0) else "")) + ".") if (r is Array or r is Dictionary or (r and r == r)) else "Ready to dig."))
-		pass
 	if J.t(L_GameRoads.isSite(id)):
 		var r_1 = L_GameMap.siteRest(id)
 		var rest = (((((" It rests: ready in " + J.s(r_1)) + " day") + ("s" if J.gt(r_1, 1.0) else "")) + ".") if (r_1 is Array or r_1 is Dictionary or (r_1 and r_1 == r_1)) else "")
 		var T_ = {"shrine": (("A ruined shrine to " + J.s(J.g((J.gi(L_GamePantheon.FAITH, (n.get("g") if n is Dictionary else J.g(n, "g"))) if J.t(J.gi(L_GamePantheon.FAITH, (n.get("g") if n is Dictionary else J.g(n, "g")))) else {}), "name"))) + ". Pray here if it is your god; swear or convert if not."), "cross": "Roads meet here, and so do strangers. Each day brings someone new.", "hermit": "An old man who knew the valley before the Ledger. He trades what he knows for trophies.", "mine": "Iron foes still dig in the dark, two rooms down. Ore from here makes heart-forging cheaper.", "gallows": "The hanged swing in the wind. Some were hexers.", "stones": "Nine stones in a ring. Here you may call tomorrow's omen, once a week.", "ford": "A ferryman, and the drowned under the water.", "den": "Beasts the gates never made: wolves, crows and a bear. Their pelts make charms."}
 		return J.add(J.gi(T_, (n.get("k") if n is Dictionary else J.g(n, "k"))), rest)
-		pass
 	if ((J.eq((n.get("k") if n is Dictionary else J.g(n, "k")), "field") and J.t(L_GameMap.siteReady(id))) and J.t(J.g(J.gi(J.g((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")), "sites"), id), "b"))):
 		return (((((("The dead of a raid on your crypt lie here: " + J.s(J.length_(J.g(J.gi(J.g((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")), "sites"), id), "b")))) + " fresh bod") + ("ies" if (J.length_(J.g(J.gi(J.g((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")), "sites"), id), "b")) > 1.0) else "y")) + ", ") + J.s(L_GameMap.MAP_FRESH)) + "% easier to raise.")
-		pass
 	if J.eq((n.get("k") if n is Dictionary else J.g(n, "k")), "field"):
 		return ((((((("The fallen of the last siege lie here: " + J.s((L_GameMap.MAP_BF_N[0] if L_GameMap.MAP_BF_N is Array and L_GameMap.MAP_BF_N.size() > 0 else J.gi(L_GameMap.MAP_BF_N, 0.0)))) + " to ") + J.s((L_GameMap.MAP_BF_N[1] if L_GameMap.MAP_BF_N is Array and L_GameMap.MAP_BF_N.size() > 1 else J.gi(L_GameMap.MAP_BF_N, 1.0)))) + " fresh bodies, ") + J.s(L_GameMap.MAP_FRESH)) + "% easier to raise. ") + ("Fresh dead wait." if J.t(L_GameMap.siteReady(id)) else "Nothing here until the next siege."))
-		pass
 	return ""
 
 static func siteCardHTML(id = null):
@@ -158,11 +151,9 @@ static func siteCardHTML(id = null):
 		pass
 	if not (rdy is Array or rdy is Dictionary or (rdy and rdy == rdy)):
 		return h
-		pass
 	var O = L_GameRoads.siteOpts(id)
 	if not J.t((float(O.size()) if O is Array else J.length_(O))):
 		return h
-		pass
 	var _f2 = func(o = null):
 		var why = ((o.get("why") if o is Dictionary else J.g(o, "why")) if J.t((o.get("why") if o is Dictionary else J.g(o, "why"))) else ("Too far for the watches left today" if (far is Array or far is Dictionary or (far and far == far)) else ""))
 		return ((((((((((("<button class=\"btn small" + (" primary" if J.eq((o.get("k") if o is Dictionary else J.g(o, "k")), "fight") else "")) + "\" data-a=\"vpick\" data-k=\"") + J.s(id)) + "|") + J.s((o.get("k") if o is Dictionary else J.g(o, "k")))) + "\"") + (((" disabled title=\"" + J.mc_replace(why, _RE0, "")) + "\"") if (why is Array or why is Dictionary or (why and why == why)) else "")) + ">") + J.s((o.get("t") if o is Dictionary else J.g(o, "t")))) + ((" &middot; " + J.s(stepTxt(L_GameMap.tripSteps(id)))) if (note is Array or note is Dictionary or (note and note == note)) else "")) + "</button>")
@@ -179,7 +170,6 @@ static func villageCardHTML(id = null):
 	var pct_ = J.m_round(J.div(J.n(J.add(L_GameVillages.vilSt(v), 100.0)), 2.0))
 	if J.t(L_GameVillages.vilGone(v)):
 		return (((("<p class=\"q-note bad\">Abandoned. No one is left in " + J.s((V.get("name") if V is Dictionary else J.g(V, "name")))) + "; its graveyard at ") + J.s(J.g(J.gi(L_GameMap.VALLEY_NODES, (V.get("gy") if V is Dictionary else J.g(V, "gy"))), "name"))) + " lies open and deep.</p>")
-		pass
 	var f = L_GameVillages.vilFav(v)
 	var h = ((((((((((((((((((("<p>" + J.s((V.get("who") if V is Dictionary else J.g(V, "who")))) + "</p><div class=\"v-stand\"><span>Standing <b>") + ("+" if J.gt((x.get("st") if x is Dictionary else J.g(x, "st")), 0.0) else "")) + J.s((x.get("st") if x is Dictionary else J.g(x, "st")))) + "</b> &middot; ") + J.s((b.get("name") if b is Dictionary else J.g(b, "name")))) + "</span><span class=\"bar\"><i style=\"width:") + J.s(pct_)) + "%\"></i></span></div>") + J.s(spkVilHTML(v))) + "<p class=\"u-sub\">") + J.s((x.get("pop") if x is Dictionary else J.g(x, "pop")))) + " souls: ") + J.s((V.get("people") if V is Dictionary else J.g(V, "people")))) + ". Prices ") + ((J.s(J.m_round(((1.0 - J.n(L_GameVillages.vilPriceK(v))) * 100.0))) + "% lower") if J.lt(L_GameVillages.vilPriceK(v), 1.0) else ((J.s(J.m_round(((J.n(L_GameVillages.vilPriceK(v)) - 1.0) * 100.0))) + "% higher") if J.gt(L_GameVillages.vilPriceK(v), 1.0) else "as usual"))) + ".") + (((" Grain-salt held: " + J.s(J.g((L_GameData.S.get("vil") if L_GameData.S is Dictionary else J.g(L_GameData.S, "vil")), "salt"))) + ".") if (J.t((L_GameData.S.get("vil") if L_GameData.S is Dictionary else J.g(L_GameData.S, "vil"))) and J.t(J.g((L_GameData.S.get("vil") if L_GameData.S is Dictionary else J.g(L_GameData.S, "vil")), "salt"))) else "")) + "</p>")
 	if J.t(L_GameVillages.vilShut(v)):
@@ -205,7 +195,7 @@ static func villageCardHTML(id = null):
 static func allyLines(v = null):
 	return ([[L_GameVillages.VIL_ALLY, "its militia hold the first wave of a siege, once a week"], [L_GameVillages.VIL_KNIGHT_AT, (("its salt keeps the Embalmery's bodies " + J.s(L_GameVillages.VIL_EMB)) + " days longer")]] if (v is String and v == "mill") else ([[L_GameVillages.VIL_ALLY, (J.s(L_GameVillages.VIL_ALLY_ORE) + " lumps of ore each week")], [L_GameVillages.VIL_KNIGHT_AT, "its forge-master reforges heart-forged lines at their best"]] if (v is String and v == "grey") else [[L_GameVillages.VIL_ALLY, (("the blessing stays: menders heal " + J.s(J.m_round((J.n(L_GameVillages.VIL_BLESS) * 100.0)))) + "% more")], [L_GameVillages.VIL_KNIGHT_AT, "its knight rides with you"], [L_GameVillages.VIL_SHUT, "below this, a mob joins every siege"]]))
 
-static func raidCost(v = null):
+static func raidCost(_v = null):
 	return (((((("Standing -" + J.s(L_GameVillages.VIL_RAID_ST)) + " here and -") + J.s(L_GameVillages.VIL_RAID_ALL)) + " with the others, dread +") + J.s(L_GameVillages.VIL_RAID_DREAD)) + ", and the Inquisition comes sooner")
 
 static func scoutCardHTML(id = null):
@@ -216,7 +206,6 @@ static func encCardHTML():
 	var E_ = (J.g((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")), "enc") if J.t((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map"))) else (L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")))
 	if not (E_ is Array or E_ is Dictionary or (E_ and E_ == E_)):
 		return ""
-		pass
 	var _f1 = func(o = null):
 		return (((((((("<button class=\"btn small" + (" primary" if J.eq((o.get("k") if o is Dictionary else J.g(o, "k")), "fight") else "")) + "\" data-a=\"venc\" data-k=\"") + J.s((o.get("k") if o is Dictionary else J.g(o, "k")))) + "\"") + (((" disabled title=\"" + J.mc_replace((o.get("why") if o is Dictionary else J.g(o, "why")), _RE0, "")) + "\"") if J.t((o.get("why") if o is Dictionary else J.g(o, "why"))) else "")) + ">") + J.s((o.get("t") if o is Dictionary else J.g(o, "t")))) + "</button>")
 	return (((("<div class=\"v-card v-enc-card\"><h3>On the road</h3><p>" + J.s(L_GameRoads.encText(E_))) + "</p><div class=\"btns\">") + J.mc_join(J.mc_map(L_GameRoads.encOpts(), _f1), "")) + "</div></div>")
@@ -229,10 +218,8 @@ static func _places(known, sel, chip):   # the known places: the screen's place,
 static func nodeCardHTML(id = null):
 	if (id is String and id == "enc"):
 		return encCardHTML()
-		pass
 	if not J.t(L_GameMap.mapSeen(id)):
 		return scoutCardHTML(id)
-		pass
 	var _n = L_Screens.vcard_place(id)
 	if _n != null: return _n
 	var n = J.gi(L_GameMap.VALLEY_NODES, id)
@@ -268,7 +255,6 @@ static func dugHTML():
 	var B = (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else [])
 	if not J.t((float(B.size()) if B is Array else J.length_(B))):
 		return ""
-		pass
 	var _f2 = func(x = null, i = null):
 		var c = (x.get("c") if x is Dictionary else J.g(x, "c"))
 		var ch = L_GameRuns.raiseChance(J.call_static("Object", "assign", [{}, c]))
@@ -325,7 +311,6 @@ static func cxVillagesHTML():
 static func spkVilHTML(v = null):
 	if not J.t(L_GameSpokes.spkOn()):
 		return ""
-		pass
 	var a = L_GameSpokes.spkSpeaker(v)
 	var _f1 = func(n = null):
 		return J.mc_includes(L_GameSpokes.nemVilOf(n), v)
@@ -338,14 +323,12 @@ static func spkVilHTML(v = null):
 static func spkTouches(sys = null):
 	if not (L_GameSpokes.SPOKES_ON is Array or L_GameSpokes.SPOKES_ON is Dictionary or (L_GameSpokes.SPOKES_ON and L_GameSpokes.SPOKES_ON == L_GameSpokes.SPOKES_ON)):
 		return ""
-		pass
 	var T_ = {"pit": "The villages' champions fight for or against you; nemeses can be taken alive and fought here; a challenge marks a nemesis; Pit fighters guard the crypt better; a tournament moves the town's dread.", "nemeses": "Nemeses walk the roads, prey on villages, join sieges and lead crypt raids.", "crypt": "Arch-nemeses and frightened villages send bands; repelled raids fill a battlefield; templars report to the Inquisition; apprentices hold rooms.", "appr": "Apprentices hold the crypt, train in the Pit, lead expeditions and speak for their home village.", "villages": (("Nemeses prey on villages; a village at " + J.s(L_GameSpokes.SPK_VB_AT)) + " robs your crypt; an apprentice from it speaks for you.")}
 	return (("<p class=\"group-h\">Touches</p>" + J.s(L_UiCodex.cxP((J.s(J.gi(T_, sys)) + " <button class=\"btn tiny\" data-a=\"cxgo\" data-k=\"valleypeople\">The valley's people</button>")))) if J.t(J.gi(T_, sys)) else "")
 
 static func spkPitHTML():
 	if not J.t(L_GameSpokes.spkOn()):
 		return ""
-		pass
 	var P_ = L_GamePit.pitSt()
 	var L_ = L_GameSpokes.spkPitNems()
 	var fr = L_GameSpokes.spkPitFriend()

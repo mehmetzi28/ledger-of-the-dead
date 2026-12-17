@@ -785,7 +785,7 @@ static func _top():
 				return J.fcall(ok[0], [J.mc_includes(L_UiInput.CONFIRM_ACTS, a_3), a_3])
 			J.mc_forEach(["selltier", "salvtier", "junk", "sjunk", "fuse", "discard"], _f85)
 			var _f86 = func(_p0 = null):
-				var k_6 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+				var _k_6 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 				var f_4 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 				return J.mc_test(_RE55, J.s(f_4))
 			var _f87 = func(_p0 = null):
@@ -935,7 +935,7 @@ static func _top():
 		var eq_1 = (_d102.get("eq") if _d102 is Dictionary else J.g(_d102, "eq"))
 		var near_1 = (_d102.get("near") if _d102 is Dictionary else J.g(_d102, "near"))
 		var fresh = (_d102.get("fresh") if _d102 is Dictionary else J.g(_d102, "fresh"))
-		var setLvl_1 = (_d102.get("setLvl") if _d102 is Dictionary else J.g(_d102, "setLvl"))
+		var _setLvl_1 = (_d102.get("setLvl") if _d102 is Dictionary else J.g(_d102, "setLvl"))
 		var fix_1 = (_d102.get("fix") if _d102 is Dictionary else J.g(_d102, "fix"))
 		var seq_1 = (_d102.get("seq") if _d102 is Dictionary else J.g(_d102, "seq"))
 		var mkMinion_1 = (_d102.get("mkMinion") if _d102 is Dictionary else J.g(_d102, "mkMinion"))
@@ -1453,7 +1453,6 @@ static func _top():
 				else: J.sk(L_GameData.S, "rift", {"best": 30.0, "shards": 12.0})
 				if not J.t(L_GameSkillsMarket.riftOpen()):
 					return null
-					pass
 				J.fcall(eq_2, [L_GameCuts.cutWeekBtn(), ""])
 				J.fcall(ok_2, [L_GameRift.startWeek()])
 				if L_GameData.S is Dictionary: L_GameData.S["run"] = null
@@ -1506,7 +1505,6 @@ static func _top():
 			J.fcall(fresh_1, [30.0])
 			if (not J.eq(J.typeof_(J.fv(L_GameAppr.apprL)), "function")):
 				return null
-				pass
 			if L_GameData.S is Dictionary: L_GameData.S["appr"] = [{"n": "Ada", "lvl": 5.0, "xp": 0.0, "loy": 50.0, "t": "bookish", "p": ""}]
 			else: J.sk(L_GameData.S, "appr", [{"n": "Ada", "lvl": 5.0, "xp": 0.0, "loy": 50.0, "t": "bookish", "p": ""}])
 			if L_GameData.S is Dictionary: L_GameData.S["mode"] = "town"
@@ -1541,7 +1539,6 @@ static func _top():
 				J.fcall(fresh_1, [10.0])
 				if J.eq(J.typeof_(L_GameWx.WX_ON), "undefined"):
 					return null
-					pass
 				L_GameWx.WX_ON = true
 				var d_2 = 0.0
 				var _first186 = true
@@ -1629,7 +1626,6 @@ static func _top():
 				J.fcall(fresh_1, [30.0])
 				if (not J.eq(J.typeof_(J.fv(L_GameCrypt.crSt)), "function")):
 					return null
-					pass
 				J.fcall(ok_2, [(not J.t(L_GameCuts.cutDrop("crpost:1", "x"))), "no room"])
 				J.fcall(ok_2, [(not J.t(L_GameCuts.cutDrop("nope:1", 0.0)))])
 				if L_GameData.S is Dictionary: L_GameData.S["mode"] = "town"

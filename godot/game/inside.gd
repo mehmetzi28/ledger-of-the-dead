@@ -30,7 +30,6 @@ const QUIET := {"svgs": true, "icons": true, "tr": true, "export": true}   # R77
 static var CMDS = null
 
 static func _top():
-	"use strict"
 	TL = []
 	log0 = L_GameRuns.log_
 	var _f1 = func(m = null, c = null):
@@ -70,7 +69,6 @@ static func _top():
 			s = J.mc_trim(s)
 			if ((not (s is Array or s is Dictionary or (s and s == s)) or J.mc_test(_RE0, J.mc_replace(s, J.re(":not\\([^()]*\\)", "g"), ""))) or J.mc_test(_RE1, J.mc_replace(s, J.re("\\[[^\\]]*\\]", "g"), ""))):
 				return null
-				pass
 			var toks = J.mc_split(J.mc_replace(s, J.re("\\s*>\\s*", "g"), " > "), _RE2)
 			var parts = []
 			var comb = null
@@ -90,7 +88,6 @@ static func _top():
 				var c_1 = J.fcall(comp[0], [J.gi(toks, i)])
 				if not (c_1 is Array or c_1 is Dictionary or (c_1 and c_1 == c_1)):
 					return null
-					pass
 				if J.t((float(parts.size()) if parts is Array else J.length_(parts))):
 					J.sk(J.gi(parts, ((float(parts.size()) if parts is Array else J.length_(parts)) - 1.0)), "comb", (comb if (comb is Array or comb is Dictionary or (comb and comb == comb)) else " "))
 					pass
@@ -122,7 +119,6 @@ static func _top():
 				pass
 			if not J.t((float(decl.size()) if decl is Array else J.length_(decl))):
 				return null
-				pass
 			for s_1 in J.iter(J.fcall(splitTop_[0], [head, ","])):
 				if J.eq(J.mc_trim(s_1), ":root"):
 					for _it9 in J.iter(decl):
@@ -162,7 +158,6 @@ static func _top():
 				q = J.mc_trim(q)
 				if J.mc_test(_RE7, q):
 					return false
-					pass
 				var ok = [null]
 				ok[0] = true
 				var _f13 = func(_u = null, k_2 = null, n_ = null):
@@ -290,6 +285,8 @@ static func _top():
 				pass
 		walk[0] = _f21
 		J.fcall(_f21, [src[0]])
+		for box in [sel, addRule, mediaOk, splitTop_, comp, walk]:   # these functions hold their own boxes: let go, or they never free
+			box[0] = null
 		return {"vars": vars[0], "idx": idx[0]}
 	CSSX = J.fcall(_f5, [])
 	NAMED = {"white": "#ffffff", "black": "#000000", "red": "#ff0000", "transparent": null}
@@ -337,7 +334,6 @@ static func _top():
 		if not J.t(adopt(g)):
 			J.throw_(J.new_obj("Error", ["That save could not be read."]))
 			return null
-			pass
 		return {}
 	var _f30 = func(c_7 = null):
 		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["title"] = false
@@ -345,7 +341,6 @@ static func _top():
 		if not J.t(L_GamePlayer.importCode((c_7.get("code") if c_7 is Dictionary else J.g(c_7, "code")))):
 			J.throw_(J.new_obj("Error", ["That save code could not be read."]))
 			return null
-			pass
 		return {}
 	var _f31 = func(c_x = null):   # R78: {"nocode": true} (the client's autosave) leaves out the long save code
 		if c_x is Dictionary and J.t(c_x.get("nocode")):
@@ -380,7 +375,6 @@ static func _top():
 		if not (f_1 is Array or f_1 is Dictionary or (f_1 and f_1 == f_1)):
 			J.throw_(J.new_obj("Error", [("No such action: " + J.s((c_13.get("a") if c_13 is Dictionary else J.g(c_13, "a"))))]))
 			return null
-			pass
 		J.fcall(f_1, [(null if ((c_13.get("k") if c_13 is Dictionary else J.g(c_13, "k")) == null) else J.s((c_13.get("k") if c_13 is Dictionary else J.g(c_13, "k"))))])
 		L_UiInput.settled()
 		return {}
@@ -397,18 +391,17 @@ static func _top():
 			L_Scenes.scene()
 			pass
 			if J.exc != null:
-				var e_1 = J.exc_take()
+				var _e_1 = J.exc_take()
 				pass
 			J.exc_restore(_xs43)
 			var _xs44 = J.exc_save()
 			L_Scenes.music()
 			pass
 			if J.exc != null:
-				var e_2 = J.exc_take()
+				var _e_2 = J.exc_take()
 				pass
 			J.exc_restore(_xs44)
 			return null
-			pass
 		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["scr"] = ((J.s((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode"))) + "|") + J.s(((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")) if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town") else (((J.s((J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "tw") if J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "tw")) else "g")) + ":") + J.s(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "room"))) if J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))) else ""))))
 		else: J.sk(L_UiIcons.ui, "scr", ((J.s((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode"))) + "|") + J.s(((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")) if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town") else (((J.s((J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "tw") if J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "tw")) else "g")) + ":") + J.s(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "room"))) if J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))) else "")))))
 		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["goto"] = null
@@ -421,35 +414,35 @@ static func _top():
 		L_Scenes.bossBg()
 		pass
 		if J.exc != null:
-			var e_3 = J.exc_take()
+			var _e_3 = J.exc_take()
 			pass
 		J.exc_restore(_xs45)
 		var _xs46 = J.exc_save()
 		L_Scenes.scene()
 		pass
 		if J.exc != null:
-			var e_4 = J.exc_take()
+			var _e_4 = J.exc_take()
 			pass
 		J.exc_restore(_xs46)
 		var _xs47 = J.exc_save()
 		L_UiScreens.srAnnounce()
 		pass
 		if J.exc != null:
-			var e_5 = J.exc_take()
+			var _e_5 = J.exc_take()
 			pass
 		J.exc_restore(_xs47)
 		var _xs48 = J.exc_save()
 		L_Scenes.music()
 		pass
 		if J.exc != null:
-			var e_6 = J.exc_take()
+			var _e_6 = J.exc_take()
 			pass
 		J.exc_restore(_xs48)
 		var _xs49 = J.exc_save()
 		L_Fx.fxSync()
 		pass
 		if J.exc != null:
-			var e_7 = J.exc_take()
+			var _e_7 = J.exc_take()
 			pass
 		J.exc_restore(_xs49)
 		J.fcall(L_GamePlayer.save, [])
@@ -459,7 +452,6 @@ static func _top():
 		var f_2 = J.gi(CMDS, ((cmd_.get("cmd") if cmd_ is Dictionary else J.g(cmd_, "cmd")) if (cmd_ is Array or cmd_ is Dictionary or (cmd_ and cmd_ == cmd_)) else cmd_))
 		if not (f_2 is Array or f_2 is Dictionary or (f_2 and f_2 == f_2)):
 			return {"ok": false, "error": ("Unknown command " + J.s(((cmd_.get("cmd") if cmd_ is Dictionary else J.g(cmd_, "cmd")) if (cmd_ is Array or cmd_ is Dictionary or (cmd_ and cmd_ == cmd_)) else cmd_)))}
-			pass
 		var _xs51 = J.exc_save()
 		var _t52 = J.fcall(f_2, [cmd_])
 		var data = (_t52 if (_t52 is Array or _t52 is Dictionary or (_t52 and _t52 == _t52)) else {})
@@ -474,11 +466,9 @@ static func _top():
 			var st_ = state()
 			L_Native.memo_end()
 			return {"ok": true, "data": data, "events": ev_, "state": st_}
-			pass
 		if J.exc != null:
 			var e_9 = J.exc_take()
 			return {"ok": false, "error": J.s((((e_9.get("message") if e_9 is Dictionary else J.g(e_9, "message")) if (e_9 is Array or e_9 is Dictionary or (e_9 and e_9 == e_9)) else e_9) if J.t(((e_9.get("message") if e_9 is Dictionary else J.g(e_9, "message")) if (e_9 is Array or e_9 is Dictionary or (e_9 and e_9 == e_9)) else e_9)) else e_9)), "events": J.mc_slice(TL), "state": (state() if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else null)}
-			pass
 		J.exc_restore(_xs51)
 	J.sk(J.builtin("window"), "__bridge", {"handle": _f50})
 
@@ -531,7 +521,6 @@ static func blocks__js(html = null):
 		para[0] = ""
 		if not (t is Array or t is Dictionary or (t and t == t)):
 			return null
-			pass
 		var _f2 = func(x = null):
 			return (x.get("head") if x is Dictionary else J.g(x, "head"))
 		var h = J.mc_find(stack, _f2)
@@ -723,7 +712,6 @@ static func ckey(c = null):
 static func ancKeys(el = null):
 	if J.t((el.get("ak") if el is Dictionary else J.g(el, "ak"))):
 		return (el.get("ak") if el is Dictionary else J.g(el, "ak"))
-		pass
 	var a = {}
 	var P_ = (el.get("up") if el is Dictionary else J.g(el, "up"))
 	if (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)):
@@ -743,14 +731,11 @@ static func ancKeys(el = null):
 static func cmatch(c = null, el = null):
 	if (J.t((c.get("tag") if c is Dictionary else J.g(c, "tag"))) and (not J.eq((c.get("tag") if c is Dictionary else J.g(c, "tag")), (el.get("tag") if el is Dictionary else J.g(el, "tag"))))):
 		return false
-		pass
 	if (J.t((c.get("id") if c is Dictionary else J.g(c, "id"))) and (not J.eq(J.g((el.get("at") if el is Dictionary else J.g(el, "at")), "id"), (c.get("id") if c is Dictionary else J.g(c, "id"))))):
 		return false
-		pass
 	for k in J.iter((c.get("cls") if c is Dictionary else J.g(c, "cls"))):
 		if not J.mc_includes((el.get("cls") if el is Dictionary else J.g(el, "cls")), k):
 			return false
-			pass
 		pass
 	for _it1 in J.iter((c.get("at") if c is Dictionary else J.g(c, "at"))):
 		var n_ = (_it1[0] if _it1 is Array and _it1.size() > 0 else J.gi(_it1, 0.0))
@@ -759,40 +744,30 @@ static func cmatch(c = null, el = null):
 		var x = J.gi((el.get("at") if el is Dictionary else J.g(el, "at")), n_)
 		if (x == null):
 			return false
-			pass
 		if ((op is String and op == "=") and (not J.eq(x, v))):
 			return false
-			pass
 		if ((op is String and op == "^=") and not J.mc_startsWith(x, v)):
 			return false
-			pass
 		if ((op is String and op == "*=") and not J.mc_includes(x, v)):
 			return false
-			pass
 		if ((op is String and op == "~=") and not J.mc_includes(J.mc_split(x, _RE2), v)):
 			return false
-			pass
 		if ((op is String and op == "$=") and not J.mc_endsWith(x, v)):
 			return false
-			pass
 		pass
 	for n__1 in J.iter((c.get("not") if c is Dictionary else J.g(c, "not"))):
 		if J.t(cmatch(n__1, el)):
 			return false
-			pass
 		pass
 	return true
 
 static func smatch(parts = null, i = null, el = null):
 	if (not (el is Array or el is Dictionary or (el and el == el)) or not J.t(cmatch(J.gi(parts, i), el))):
 		return false
-		pass
 	if J.eq(i, ((float(parts.size()) if parts is Array else J.length_(parts)) - 1.0)):
 		return true
-		pass
 	if J.eq(J.g(J.gi(parts, i), "comb"), ">"):
 		return smatch(parts, J.add(i, 1.0), (el.get("up") if el is Dictionary else J.g(el, "up")))
-		pass
 	var a = (el.get("up") if el is Dictionary else J.g(el, "up"))
 	var _first1 = true
 	while true:
@@ -804,7 +779,6 @@ static func smatch(parts = null, i = null, el = null):
 			break
 		if J.t(smatch(parts, J.add(i, 1.0), a)):
 			return true
-			pass
 		pass
 	return false
 
@@ -847,8 +821,6 @@ static func bgColr(v = null):
 	var last = J.mc_trim(J.gi(L_, ((float(L_.size()) if L_ is Array else J.length_(L_)) - 1.0)))
 	var _f1 = func(x = null):
 		return (not J.mc_test(_RE32, x))
-		var _f4 = func(x_1 = null):
-			return (not J.mc_test(_RE32, x_1))
 	var _t6 = null
 	if (J.mc_test(_RE29, last) or J.mc_test(_RE30, last)):
 		var _f7 = func(x_2 = null):
@@ -886,7 +858,6 @@ static func colr(v_in = null):
 	var v = [v_in]
 	if not J.t(v[0]):
 		return null
-		pass
 	v[0] = J.mc_trim(v[0])
 	if J.mc_test(_RE27, v[0]):
 		v[0] = cmix(v[0])
@@ -901,7 +872,6 @@ static func colr(v_in = null):
 		var _f2 = func(x = null):
 			return J.mc_padStart(J.mc_toString(J.m_max_v([0.0, J.m_min_v([255.0, J.m_round(J.n(x))])]), 16.0), 2.0, "0")
 		return (("#" + J.mc_join(J.mc_map([(rm[1] if rm is Array and rm.size() > 1 else J.gi(rm, 1.0)), (rm[2] if rm is Array and rm.size() > 2 else J.gi(rm, 2.0)), (rm[3] if rm is Array and rm.size() > 3 else J.gi(rm, 3.0))], _f2), "")) + J.mc_padStart(J.mc_toString(J.m_round((J.n(a) * 255.0)), 16.0), 2.0, "0"))
-		pass
 	if (m is Array or m is Dictionary or (m and m == m)):
 		var h = (m[1] if m is Array and m.size() > 1 else J.gi(m, 1.0))
 		if (J.eq((float(h.size()) if h is Array else J.length_(h)), 3.0) or J.eq((float(h.size()) if h is Array else J.length_(h)), 4.0)):
@@ -913,11 +883,9 @@ static func colr(v_in = null):
 			h = (J.s(h) + "ff")
 			pass
 		return (("#" + J.mc_toLowerCase(h)) if J.eq((float(h.size()) if h is Array else J.length_(h)), 8.0) else null)
-		pass
 	var w = J.mc_match(v[0], _RE36)
 	if ((w is Array or w is Dictionary or (w and w == w)) and J.has_key(NAMED, J.mc_toLowerCase((w[0] if w is Array and w.size() > 0 else J.gi(w, 0.0))))):
 		return J.gi(NAMED, J.mc_toLowerCase((w[0] if w is Array and w.size() > 0 else J.gi(w, 0.0))))
-		pass
 	return null
 
 static func styleOf(el = null, P_ = null):
@@ -933,7 +901,6 @@ static func styleOf__js(el = null, P_ = null):
 	var sig = (((((((J.s((P_.get("key") if P_ is Dictionary else J.g(P_, "key"))) + ">") + J.s((el.get("tag") if el is Dictionary else J.g(el, "tag")))) + ".") + J.mc_join((el.get("cls") if el is Dictionary else J.g(el, "cls")), ".")) + "[") + J.mc_join(J.mc_map(J.mc_filter(J.call_static("Object", "keys", [(el.get("at") if el is Dictionary else J.g(el, "at"))]), _f1), _f4), ",")) + "]")
 	if J.mc_has(STY_MEMO, sig):
 		return J.mc_get(STY_MEMO, sig)
-		pass
 	var hits = []
 	var ak = ancKeys(el)
 	var _f5 = func(k_2 = null):
@@ -1146,7 +1113,6 @@ static func styleOf__js(el = null, P_ = null):
 			if J.mc_test(_RE49, v_3):
 				J.si(bw, i_1, 0.0)
 				return null
-				pass
 			var _t22 = J.mc_match(v_3, _RE50)
 			var _t23 = J.gi((_t22 if (_t22 is Array or _t22 is Dictionary or (_t22 and _t22 == _t22)) else []), 1.0)
 			var w_2 = J.n((_t23 if (_t23 is Array or _t23 is Dictionary or (_t23 and _t23 == _t23)) else 1.0))
@@ -1285,7 +1251,6 @@ static func sgIcon(k = null, col = null):
 	var key = J.add(k, col)
 	if J.mc_has(SG_MEMO, key):
 		return J.mc_get(SG_MEMO, key)
-		pass
 	var P_ = (J.gi(L_UiIcons.SG_PATH, k) if J.t((not J.eq(J.typeof_(L_UiIcons.SG_PATH), "undefined"))) else (not J.eq(J.typeof_(L_UiIcons.SG_PATH), "undefined")))
 	var id = ""
 	if (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)):
@@ -1332,7 +1297,6 @@ static func view(html = null):
 	var hit_ = J.mc_get(VIEW_MEMO, key)
 	if (hit_ is Array or hit_ is Dictionary or (hit_ and hit_ == hit_)):
 		return hit_
-		pass
 	var out = L_PageReader.view_blocks(html)   # R65: block by block, unchanged blocks kept
 	J.mc_set(VIEW_MEMO, key, out)
 	if J.gt((VIEW_MEMO.get("size") if VIEW_MEMO is Dictionary else J.g(VIEW_MEMO, "size")), 8.0):
@@ -1364,7 +1328,6 @@ static func view0__js(html = null):
 				break
 			if J.t(J.g(J.gi(stack, i), "box")):
 				return J.gi(stack, i)
-				pass
 			pass
 		return top
 	var cur = _f1
@@ -1433,7 +1396,6 @@ static func view0__js(html = null):
 			pass
 		if not J.t((float(L__1.size()) if L__1 is Array else J.length_(L__1))):
 			return null
-			pass
 		if not J.t(J.g((L__1[0] if L__1 is Array and L__1.size() > 0 else J.gi(L__1, 0.0)), "ic")):
 			J.sk((L__1[0] if L__1 is Array and L__1.size() > 0 else J.gi(L__1, 0.0)), "s", J.mc_replace(J.g((L__1[0] if L__1 is Array and L__1.size() > 0 else J.gi(L__1, 0.0)), "s"), _RE62, ""))
 			pass
@@ -1723,12 +1685,12 @@ static func view0__js(html = null):
 							var rp = J.mc_match(c_1, _RE77)
 							var _f40 = func(x = null):
 								return ("f" if J.mc_test(_RE78, x) else (J.parse_float(x) if J.mc_test(_RE79, x) else "a"))
-							var tr = (J.mc_fill(J.new_array(J.n((rp[1] if rp is Array and rp.size() > 1 else J.gi(rp, 1.0)))), "f") if (rp is Array or rp is Dictionary or (rp and rp == rp)) else J.mc_map(splitTop2(c_1), _f40))
-							if ((float(tr.size()) if tr is Array else J.length_(tr)) > 1.0):
+							var tr_ = (J.mc_fill(J.new_array(J.n((rp[1] if rp is Array and rp.size() > 1 else J.gi(rp, 1.0)))), "f") if (rp is Array or rp is Dictionary or (rp and rp == rp)) else J.mc_map(splitTop2(c_1), _f40))
+							if ((float(tr_.size()) if tr_ is Array else J.length_(tr_)) > 1.0):
 								if b_2 is Dictionary: b_2["L"] = "g"
 								else: J.sk(b_2, "L", "g")
-								if b_2 is Dictionary: b_2["tr"] = tr
-								else: J.sk(b_2, "tr", tr)
+								if b_2 is Dictionary: b_2["tr"] = tr_
+								else: J.sk(b_2, "tr", tr_)
 								pass
 							else:
 								if b_2 is Dictionary: b_2["L"] = "v"
@@ -1956,10 +1918,8 @@ static func tidy(b = null):
 static func page():
 	if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle"):
 		return []
-		pass
 	if (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")):
 		return view(mainHTML())
-		pass
 	return view(L_UiScreens.townHTML())
 
 static func mixHex(a = null, b = null, t = null):
@@ -1983,18 +1943,15 @@ static func mixHex(a = null, b = null, t = null):
 		var _f5 = func(v = null, i_1 = null):
 			return J.mc_padStart(J.mc_toString(J.m_round(((J.n(v) * J.n(t)) + (J.n(J.gi(y, i_1)) * (1.0 - J.n(t))))), 16.0), 2.0, "0")
 		return ("#" + J.mc_join(J.mc_map(x_1, _f5), ""))
-		pass
 	if J.exc != null:
-		var e = J.exc_take()
+		var _e = J.exc_take()
 		return a
-		pass
 	J.exc_restore(_xs4)
 
 static func iconSVG(kind = null, rank = null, o = null):
 	var key = ((((((J.s(kind) + "|") + J.s(rank)) + "|") + J.s((((o.get("stage") if o is Dictionary else J.g(o, "stage")) if (o is Array or o is Dictionary or (o and o == o)) else o) if J.t(((o.get("stage") if o is Dictionary else J.g(o, "stage")) if (o is Array or o is Dictionary or (o and o == o)) else o)) else 0.0))) + "|") + J.s((1.0 if ((o is Array or o is Dictionary or (o and o == o)) and J.t((o.get("boss") if o is Dictionary else J.g(o, "boss")))) else 0.0)))
 	if J.mc_has(ICO_MEMO, key):
 		return J.mc_get(ICO_MEMO, key)
-		pass
 	var svg = cleanIco(L_UiIcons.ico(kind, J.bor(rank, 0.0), (o if (o is Array or o is Dictionary or (o and o == o)) else {})))
 	J.mc_set(ICO_MEMO, key, svg)
 	return svg
@@ -2003,20 +1960,19 @@ static func cleanIco(h = null):
 	var m = J.mc_match(h, _RE84)
 	if not (m is Array or m is Dictionary or (m and m == m)):
 		return ""
-		pass
 	var C = ((m[1] if m is Array and m.size() > 1 else J.gi(m, 1.0)) if J.mc_test(_RE85, (m[1] if m is Array and m.size() > 1 else J.gi(m, 1.0))) else "#8a7f70")
 	var M = mixHex(C, "#0a0807", 0.62)
-	var _f1 = func(x = null, tag = null, at = null, sl = null):
+	var _f1 = func(_x = null, tag = null, at = null, sl = null):
 		var cls = [null]
 		cls[0] = ""
 		var own = [null]
 		own[0] = ""
-		var _f2 = func(y = null, c = null):
+		var _f2 = func(_y = null, c = null):
 			var _f3 = func(k = null):
 				return J.gi(ICO_CLS, k)
 			cls[0] = J.mc_join(J.mc_filter(J.mc_map(J.mc_split(c, _RE2), _f3), J.builtin("Boolean")), ";")
 			return ""
-		var _f4 = func(y_1 = null, v = null):
+		var _f4 = func(_y_1 = null, v = null):
 			own[0] = (J.s(own[0]) + ((";" if J.t(own[0]) else "") + J.s(v)))
 			return ""
 		at = J.mc_replace(J.mc_replace(at, J.re("\\sclass=\"([^\"]*)\"", "g"), _f2), J.re("\\sstyle=\"([^\"]*)\"", "g"), _f4)
@@ -2124,7 +2080,6 @@ static func markIcons__js(html = null):
 static func world():
 	if (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")):
 		return {"scene": "fight"}
-		pass
 	if (J.eq((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "vmap") and (L_GameMap.MAP_ON is Array or L_GameMap.MAP_ON is Dictionary or (L_GameMap.MAP_ON and L_GameMap.MAP_ON == L_GameMap.MAP_ON))):
 		var pos = L_GameMap.mapPos()
 		var sc = L_GameRoads.scoutable()
@@ -2145,13 +2100,11 @@ static func world():
 			var _t5 = L_GameMap.mapSeen(p_1)
 			return [p_1, q_1, n__1, (L_GameMap.mapSeen(q_1) if (_t5 is Array or _t5 is Dictionary or (_t5 and _t5 == _t5)) else _t5)]
 		return {"scene": "valley", "pos": pos, "sel": ((L_UiIcons.ui.get("vsel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "vsel")) if (J.t((L_UiIcons.ui.get("vsel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "vsel"))) and J.t(J.gi(N, (L_UiIcons.ui.get("vsel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "vsel"))))) else pos), "nodes": J.mc_map(L_GameMap.MAP_IDS, _f1), "roads": J.mc_map(J.mc_filter(L_GameMap.VALLEY_ROADS, _f2), _f4), "enc": (J.g(J.g((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")), "enc"), "s") if ((J.t((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map"))) and J.t(J.g((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")), "enc"))) and J.t(J.gi(N, J.g(J.g((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")), "enc"), "s")))) else null)}
-		pass
 	if (J.eq((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "town") and J.t(L_GamePhasesTown.townOpen())):
 		var _f6 = func(k = null):
 			var B = J.gi(L_GamePhasesTown.BUILD, k)
 			return {"k": k, "x": J.gi(J.gi(L_UiTown.TOWN_PLAN, k), 0.0), "y": J.gi(J.gi(L_UiTown.TOWN_PLAN, k), 1.0), "b": (not not (B is Array or B is Dictionary or (B and B == B))), "lv": (L_GamePhasesTown.blRaw(k) if (B is Array or B is Dictionary or (B and B == B)) else 1.0), "dmg": (not not ((B is Array or B is Dictionary or (B and B == B)) and J.eq(J.g(L_GamePhasesTown.sg(), "dmg"), k))), "unpaid": (not not (((B is Array or B is Dictionary or (B and B == B)) and J.t((L_GameData.S.get("unpaid") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unpaid")))) and J.t(J.gi((L_GameData.S.get("unpaid") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unpaid")), k)))), "badge": tx(L_UiTown.tpBadge(k)), "name": tx(((B.get("name") if B is Dictionary else J.g(B, "name")) if (B is Array or B is Dictionary or (B and B == B)) else ("Market" if (k is String and k == "market") else ("The Pit" if (k is String and k == "pit") else "Crypt stair")))), "label": tx(L_UiTown.tpLabel(k))}
 		return {"scene": "town", "sel": ((L_UiIcons.ui.get("bsel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "bsel")) if J.t((L_UiIcons.ui.get("bsel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "bsel"))) else null), "places": J.mc_map(J.mc_filter(J.call_static("Object", "keys", [L_UiTown.TOWN_PLAN]), J.fv(L_UiTown.tpOpen)), _f6), "reserve": J.length_(((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve")) if J.t((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve"))) else []))}
-		pass
 	return {"scene": "yard"}
 
 static func rail():
@@ -2290,7 +2243,6 @@ static func state():
 		if o is Dictionary: o["gates"] = gates()
 		else: J.sk(o, "gates", gates())
 		return o
-		pass
 	var h = mainHTML()
 	var _f2 = func(b = null):
 		return (not J.eq((b.get("a") if b is Dictionary else J.g(b, "a")), "target"))

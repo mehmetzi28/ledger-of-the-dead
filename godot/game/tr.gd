@@ -978,7 +978,6 @@ static func _top():
 		var tl = trHitTail((g[5] if g is Array and g.size() > 5 else J.gi(g, 5.0)))
 		if (tl == null):
 			return null
-			pass
 		var c_1 = ((" (kritik, kanama)" if J.mc_includes((g[4] if g is Array and g.size() > 4 else J.gi(g, 4.0)), "bleeding") else " (kritik)") if J.t((g[4] if g is Array and g.size() > 4 else J.gi(g, 4.0))) else "")
 		return ((((((J.s((g[1] if g is Array and g.size() > 1 else J.gi(g, 1.0))) + " sana ") + J.s((g[3] if g is Array and g.size() > 3 else J.gi(g, 3.0)))) + " vuruyor") + J.s(c_1)) + J.s(tl)) if J.eq((g[2] if g is Array and g.size() > 2 else J.gi(g, 2.0)), "you") else (((((((J.s((g[1] if g is Array and g.size() > 1 else J.gi(g, 1.0))) + " → ") + J.s((g[2] if g is Array and g.size() > 2 else J.gi(g, 2.0)))) + ": ") + J.s((g[3] if g is Array and g.size() > 3 else J.gi(g, 3.0)))) + " hasar") + J.s(c_1)) + J.s(tl)))
 	J.mc_unshift(TR_RX, [_RE991, _f142])
@@ -1016,7 +1015,6 @@ static func trHitTail(t = null):
 			pass
 		if not (hit_ is Array or hit_ is Dictionary or (hit_ and hit_ == hit_)):
 			return null
-			pass
 		pass
 	return out
 

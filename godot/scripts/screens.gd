@@ -139,7 +139,7 @@ func num(x) -> String:   # 11,397 (11.397 in Turkish), as the web game's toLocal
 	return ("-" if v < 0 else "") + s + out
 
 
-func _label(txt: String, c: Color, px := 15, font: Font = null, wrap := true) -> Label:
+func _label(txt: String, c: Color, px := 15, font: Font = null, wraps := true) -> Label:
 	page.made += 1   # R86
 	var l := Label.new()
 	l.text = txt
@@ -147,7 +147,7 @@ func _label(txt: String, c: Color, px := 15, font: Font = null, wrap := true) ->
 	l.add_theme_font_size_override("font_size", px)
 	if font:
 		l.add_theme_font_override("font", font)
-	if wrap:
+	if wraps:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return l
 
@@ -197,12 +197,12 @@ func _gold_line(lead: String, n: float, px := 26) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	row.add_child(_label(lead, Gothic.BONE, px, Gothic.heading_font(), false))
-	var tr := TextureRect.new()
-	tr.texture = _coin()
-	tr.custom_minimum_size = Vector2(px, px)
-	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	row.add_child(tr)
+	var tex := TextureRect.new()
+	tex.texture = _coin()
+	tex.custom_minimum_size = Vector2(px, px)
+	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(tex)
 	row.add_child(_label(num(n), Gothic.GOLD, px, Gothic.heading_font(), false))
 	return row
 
@@ -499,6 +499,13 @@ func _pool_take(list: String) -> Dictionary:
 	_cur_list = list
 	return pool
 
+## The cards kept from the last drawing, for freeing at exit.
+func kept() -> Array:
+	var out := []
+	for l in _cards.values():
+		out += (l as Dictionary).values()
+	return out
+
 func _pooled(pool: Dictionary, what: Array, make: Callable) -> Control:
 	var key := what.hash()
 	var c = pool.get(key)
@@ -691,18 +698,18 @@ func _portrait(m: Dictionary, w: float) -> Control:
 	nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	nm.custom_minimum_size.x = 40
 	v.add_child(nm)
-	var tr := HFlowContainer.new()
-	tr.add_theme_constant_override("h_separation", 3)
-	tr.add_theme_constant_override("v_separation", 3)
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 3)
+	row.add_theme_constant_override("v_separation", 3)
 	for t in m.get("traits", []):
-		tr.add_child(_chip(t))
+		row.add_child(_chip(t))
 	for gt in m.get("gear", []):
 		var r := ColorRect.new()
 		r.custom_minimum_size = Vector2(8, 8)
 		r.color = main.TIER_COL[clampi(int(gt), 0, 5)] if int(gt) > 0 else Color("2e2620")
 		r.tooltip_text = str(main.T("Gear-bearer"))
-		tr.add_child(r)
-	v.add_child(tr)
+		row.add_child(r)
+	v.add_child(row)
 	return card
 
 
@@ -987,7 +994,7 @@ func _gate(d: Dictionary, width: float) -> Control:
 
 # ------------------------------------------------------------------ the Necropolis (R56 part C)
 const ROMAN := ["I", "II", "III", "IV", "V", "VI", "VII"]
-func _siege(d: Dictionary, width: float) -> Control:   # the coming siege: a row of faces per wave, the roads
+func _siege(d: Dictionary, _width: float) -> Control:   # the coming siege: a row of faces per wave, the roads
 	var card := _card_box(Gothic.CRIMSON, 3)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var v := VBoxContainer.new()
@@ -1361,7 +1368,7 @@ func _vcard(d: Dictionary, width: float) -> Control:   # a place's card: its sig
 
 
 # ------------------------------------------------------------------ the Ledger (R57 part A)
-func _bes(d: Dictionary, width: float) -> Control:   # a Bestiary row: face, name, role, kills on the mastery track
+func _bes(d: Dictionary, _width: float) -> Control:   # a Bestiary row: face, name, role, kills on the mastery track
 	var boss: bool = d.get("boss", false)
 	var open: bool = d.get("open", false)
 	var card := _card_box(Gothic.GOLD if open else (Gothic.CRIMSON.lightened(0.2) if boss else Gothic.STONE.lightened(0.3)), 3 if (open or boss) else 1)
@@ -1413,33 +1420,33 @@ func _bes(d: Dictionary, width: float) -> Control:   # a Bestiary row: face, nam
 	var top := 1.0
 	for r in rungs:
 		top = maxf(top, float(r.at))
-	var tr := Control.new()
-	tr.custom_minimum_size.y = 26
-	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tr.draw.connect(func():
-		var w := tr.size.x
+	var tile := Control.new()
+	tile.custom_minimum_size.y = 26
+	tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tile.draw.connect(func():
+		var w := tile.size.x
 		var bh := 8.0
-		var font := tr.get_theme_default_font()
-		tr.draw_rect(Rect2(0, 2, w, bh), Color("0c0a08"))
+		var font := tile.get_theme_default_font()
+		tile.draw_rect(Rect2(0, 2, w, bh), Color("0c0a08"))
 		var f := clampf(kills / top, 0.0, 1.0)
 		if f > 0.0:
-			tr.draw_rect(Rect2(1, 3, (w - 2) * f, bh - 2), Gothic.GOLD.darkened(0.25) if f < 1.0 else Gothic.GOLD)
-		tr.draw_rect(Rect2(0, 2, w, bh), Color("3a3028"), false, 1.0)
+			tile.draw_rect(Rect2(1, 3, (w - 2) * f, bh - 2), Gothic.GOLD.darkened(0.25) if f < 1.0 else Gothic.GOLD)
+		tile.draw_rect(Rect2(0, 2, w, bh), Color("3a3028"), false, 1.0)
 		var last_x := -100.0
 		for r in rungs:
 			var x := w * float(r.at) / top
 			var got := kills >= float(r.at)
 			var c := Vector2(clampf(x, 5, w - 5), 2 + bh * 0.5)
 			var pts := PackedVector2Array([c + Vector2(0, -6), c + Vector2(5, 0), c + Vector2(0, 6), c + Vector2(-5, 0)])
-			tr.draw_colored_polygon(pts, Gothic.GOLD if got else Color("2a241e"))
+			tile.draw_colored_polygon(pts, Gothic.GOLD if got else Color("2a241e"))
 			pts.append(pts[0])
-			tr.draw_polyline(pts, Color("8c6f3d"), 1.0)
+			tile.draw_polyline(pts, Color("8c6f3d"), 1.0)
 			if x - last_x > 60.0:
 				var t := str(r.name)
 				var tw := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-				tr.draw_string(font, Vector2(clampf(x - tw * 0.5, 0, w - tw), 25), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Gothic.BONE if got else Gothic.DIM.darkened(0.15))
+				tile.draw_string(font, Vector2(clampf(x - tw * 0.5, 0, w - tw), 25), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Gothic.BONE if got else Gothic.DIM.darkened(0.15))
 				last_x = x)
-	v.add_child(tr)
+	v.add_child(tile)
 	var line := "%s · %s" % [str(d.get("rung", "")), str(d.get("rolls", ""))]
 	if str(d.get("next", "")) != "":
 		line += " · %s/%s %s %s" % [num(kills), num(d.get("next_at", 0)), str(d.get("l_to", "to")), str(d.next)]
@@ -1449,7 +1456,7 @@ func _bes(d: Dictionary, width: float) -> Control:   # a Bestiary row: face, nam
 	return card
 
 
-func _besg(d: Dictionary, width: float) -> Control:   # a gate's heading in the Bestiary: rank, name, met and studied, tier mix
+func _besg(d: Dictionary, _width: float) -> Control:   # a gate's heading in the Bestiary: rank, name, met and studied, tier mix
 	var rc := _rank_col(int(d.get("i", 0)))
 	var open: bool = d.get("open", false)
 	var card := _card_box(rc, 4)
@@ -1605,7 +1612,7 @@ func _title(d: Dictionary, width: float) -> Control:   # a title: medallion, nam
 
 
 # ------------------------------------------------------------------ after a fight (R58 part A)
-func _chance_ring(ic: Dictionary, px: int, ch: float, rc: Color, dim: bool) -> Control:   # a face inside a ring that fills with the raise chance
+func _chance_ring(ic: Dictionary, px: int, ch: float, _rc: Color, dim: bool) -> Control:   # a face inside a ring that fills with the raise chance
 	var box := Control.new()
 	var full := px + 16
 	box.custom_minimum_size = Vector2(full, full)
@@ -2038,22 +2045,22 @@ func _rec(r: Dictionary, w: float) -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
 	box.add_child(h)
-	var sign := Control.new()
-	sign.custom_minimum_size = Vector2(44, 44)
-	sign.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	sign.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sign.draw.connect(func():
+	var badge := Control.new()
+	badge.custom_minimum_size = Vector2(44, 44)
+	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.draw.connect(func():
 		var c := Vector2(22, 22)
-		sign.draw_circle(c, 21, Color("0c0a08"))
-		sign.draw_arc(c, 21, 0, TAU, 40, col.darkened(0.2), 2.0)
+		badge.draw_circle(c, 21, Color("0c0a08"))
+		badge.draw_arc(c, 21, 0, TAU, 40, col.darkened(0.2), 2.0)
 		if gl == "gate":
 			var f: Font = Gothic.heading_font()
 			var t := str(r.get("rank", "?"))
 			var tw := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-			sign.draw_string(f, Vector2(c.x - tw * 0.5, c.y + 8), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, col)
+			badge.draw_string(f, Vector2(c.x - tw * 0.5, c.y + 8), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, col)
 		else:
-			_rec_glyph(sign, gl, c, 13.0, col if not none else Gothic.DIM.darkened(0.3)))
-	h.add_child(sign)
+			_rec_glyph(badge, gl, c, 13.0, col if not none else Gothic.DIM.darkened(0.3)))
+	h.add_child(badge)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 0)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2240,22 +2247,22 @@ func _run(r: Dictionary, L: Dictionary, width: float) -> Control:
 	outer.add_child(h)
 	var sg := str(r.get("sign", "gate"))
 	var gc: Color = _rank_col(int(r.get("ri", 0))) if sg == "gate" else Gothic.BONE.darkened(0.15)
-	var sign := Control.new()
-	sign.custom_minimum_size = Vector2(46, 46)
-	sign.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	sign.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sign.draw.connect(func():
+	var badge := Control.new()
+	badge.custom_minimum_size = Vector2(46, 46)
+	badge.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.draw.connect(func():
 		var c := Vector2(23, 23)
-		sign.draw_circle(c, 21, Color("0c0a08"))
-		sign.draw_arc(c, 21, 0, TAU, 40, rc, 2.5)
+		badge.draw_circle(c, 21, Color("0c0a08"))
+		badge.draw_arc(c, 21, 0, TAU, 40, rc, 2.5)
 		if sg == "gate":
 			var f: Font = Gothic.heading_font()
 			var t := str(r.get("rank", "?"))
 			var tw := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
-			sign.draw_string(f, Vector2(c.x - tw * 0.5, c.y + 7), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, gc)
+			badge.draw_string(f, Vector2(c.x - tw * 0.5, c.y + 7), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, gc)
 		else:
-			_rec_glyph(sign, sg, c, 12.0, gc))
-	h.add_child(sign)
+			_rec_glyph(badge, sg, c, 12.0, gc))
+	h.add_child(badge)
 	var mid := VBoxContainer.new()
 	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mid.add_theme_constant_override("separation", 0)
@@ -2439,7 +2446,7 @@ func _coin_glyph(ci: CanvasItem, k: String, c: Vector2, r: float, col: Color) ->
 		ci.draw_circle(c, r * 0.6, col)
 
 
-func _scar(d: Dictionary, width: float) -> Control:   # a scar: its marks, its name and where from, the bane and the boon
+func _scar(d: Dictionary, _width: float) -> Control:   # a scar: its marks, its name and where from, the bane and the boon
 	var L: Dictionary = d.get("l", {})
 	var rit := bool(d.get("rit", false))
 	var box := _card_box(Gothic.GOLD.darkened(0.3) if rit else Gothic.BLOOD.darkened(0.3), 3)
@@ -2497,7 +2504,7 @@ func _scar(d: Dictionary, width: float) -> Control:   # a scar: its marks, its n
 
 
 # ------------------------------------------------------------------ the War table's choices (R60 B)
-func _picks(d: Dictionary, width: float) -> Control:   # choice buttons as picture tiles; the chosen one is lit in gold
+func _picks(d: Dictionary, _width: float) -> Control:   # choice buttons as picture tiles; the chosen one is lit in gold
 	var f := HFlowContainer.new()
 	f.add_theme_constant_override("h_separation", 6)
 	f.add_theme_constant_override("v_separation", 6)
@@ -2934,7 +2941,7 @@ func _god_sigil(ci: CanvasItem, g: String, c: Vector2, r: float, col: Color) -> 
 
 
 # ------------------------------------------------------------------ The crypt (R62 A)
-func _crplan(d: Dictionary, width: float) -> Control:   # the crypt from the stair down to the treasure: chambers joined by a passage
+func _crplan(d: Dictionary, _width: float) -> Control:   # the crypt from the stair down to the treasure: chambers joined by a passage
 	var rooms: Array = d.get("rooms", [])
 	var pmax := int(d.get("pmax", 3))
 	var tmax := int(d.get("tmax", 2))
@@ -3304,7 +3311,7 @@ func _hf_glyph(ci: CanvasItem, g: String, c: Vector2, r: float, sel: bool, on: b
 	_rec_glyph(ci, {"hp": "survive", "will": "souls", "raise": "minion", "mpow": "minion"}.get(k, "dot"), c, r, col)
 
 
-func _hforge(d: Dictionary, width: float) -> Control:   # heart -> slot -> lines: what the forge will make, and the forge
+func _hforge(d: Dictionary, _width: float) -> Control:   # heart -> slot -> lines: what the forge will make, and the forge
 	var box := _card_box(Color("7a2a24"), 4)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 14)
@@ -3734,7 +3741,7 @@ const STAT_SIGN := {"strength": ["cb", "strike"], "constitution": ["own", "heart
 const STAT_COL := {"strength": Color("d0604a"), "constitution": Color("c8382e"), "intelligence": Color("5fa8f0"), "will": Color("b684ec")}
 
 
-func _status(d: Dictionary, width: float) -> Control:   # a rank seal, who you are; the four stats as signed rows with their +
+func _status(d: Dictionary, _width: float) -> Control:   # a rank seal, who you are; the four stats as signed rows with their +
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
 	var head := HBoxContainer.new()
@@ -3985,7 +3992,7 @@ func _dawn(d: Dictionary, width: float) -> Control:
 
 
 # ------------------------------------------------------------------ Run prep (R69)
-func _prep(d: Dictionary, width: float) -> Control:   # a kind's name, then its brews as vessels; the armed one lit
+func _prep(d: Dictionary, _width: float) -> Control:   # a kind's name, then its brews as vessels; the armed one lit
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	var nm := _label(str(d.get("name", "")), Gothic.DIM, 13, Gothic.body_font(), false)
@@ -4209,7 +4216,7 @@ func _loadouts(d: Dictionary, width: float) -> Control:   # a card a loadout: a 
 
 
 # ------------------------------------------------------------------ A room won (R73)
-func _win(d: Dictionary, width: float) -> Control:   # the run's road, then what the fight gave, as tiles
+func _win(d: Dictionary, _width: float) -> Control:   # the run's road, then what the fight gave, as tiles
 	var L: Dictionary = d.get("l", {})
 	var box := _card_box(Gothic.GOLD, 4)
 	var v := VBoxContainer.new()

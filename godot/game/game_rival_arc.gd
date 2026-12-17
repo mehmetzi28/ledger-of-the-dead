@@ -94,7 +94,6 @@ static func gateMob(k = null):
 		var m = J.mc_find((D_.get("mobs") if D_ is Dictionary else J.g(D_, "mobs")), _f1)
 		if (m is Array or m is Dictionary or (m and m == m)):
 			return m
-			pass
 		pass
 	return null
 
@@ -102,7 +101,6 @@ static func arcOpen(n = null, r = null):
 	var a = arc()
 	if J.ge((a.get("ch") if a is Dictionary else J.g(a, "ch")), n):
 		return false
-		pass
 	if a is Dictionary: a["ch"] = n
 	else: J.sk(a, "ch", n)
 	J.si((a.get("op") if a is Dictionary else J.g(a, "op")), n, (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))
@@ -145,11 +143,9 @@ static func arcOpen(n = null, r = null):
 static func arcTick(r = null):
 	if (((not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) or not J.t(J.fcall(rivalArcOn, []))) or not J.t(J.fcall(L_GameRivalTrials.rivalOpen, []))) or J.t(L_GameAfter.succLive())):
 		return null
-		pass
 	var g = L_GameRivalTrials.rv()
 	if (not J.t((g.get("name") if g is Dictionary else J.g(g, "name"))) or not J.t((g.get("met") if g is Dictionary else J.g(g, "met")))):
 		return null
-		pass
 	var a = arc()
 	if (J.t((a.get("wg") if a is Dictionary else J.g(a, "wg"))) and (J.lt(J.g((a.get("wg") if a is Dictionary else J.g(a, "wg")), "day"), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))) or not J.t(wagerLive()))):
 		if a is Dictionary: a["wg"] = null
@@ -202,7 +198,6 @@ static func wagerOpen():
 static func theirStake(m = null):
 	if not (m is Array or m is Dictionary or (m and m == m)):
 		return null
-		pass
 	var _t1 = J.g(L_GameRivalTrials.rv(), "stash")
 	var _f2 = func(b = null):
 		return J.ge((b.get("rankI") if b is Dictionary else J.g(b, "rankI")), (m.get("rankI") if m is Dictionary else J.g(m, "rankI")))
@@ -224,20 +219,17 @@ static func canStake(m = null):
 static func wager(uid = null):
 	if not J.t(wagerOpen()):
 		return false
-		pass
 	var a = arc()
 	if (uid == null):
 		if a is Dictionary: a["wg"] = null
 		else: J.sk(a, "wg", null)
 		return true
-		pass
 	var _f1 = func(x = null):
 		return J.eq((x.get("uid") if x is Dictionary else J.g(x, "uid")), uid)
 	var m = J.mc_find(((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve")) if J.t((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve"))) else []), _f1)
 	var b = theirStake(m)
 	if (not J.t(canStake(m)) or not (b is Array or b is Dictionary or (b and b == b))):
 		return false
-		pass
 	if a is Dictionary: a["wg"] = {"uid": uid, "sk": stashKey(b), "day": J.g(L_GameRivalTrials.rv(), "next")}
 	else: J.sk(a, "wg", {"uid": uid, "sk": stashKey(b), "day": J.g(L_GameRivalTrials.rv(), "next")})
 	return true
@@ -278,7 +270,7 @@ static func wagerLive():
 	var _t1 = ((not not J.t(wagerMine())) if J.t((not not J.t((a.get("wg") if a is Dictionary else J.g(a, "wg"))))) else (not not J.t((a.get("wg") if a is Dictionary else J.g(a, "wg")))))
 	return ((not not J.t(wagerTheirs())) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)
 
-static func bodyMinion(b = null, why = null):
+static func bodyMinion(b = null, _why = null):
 	var lv = J.m_max_v([1.0, (J.n(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl")) - J.n(RECL_LV))])
 	var _o1 = L_GameData.S
 	var _t2 = J.n((_o1.get("uid") if _o1 is Dictionary else J.g(_o1, "uid")))
@@ -333,7 +325,6 @@ static func wagerSettle(won = null, r = null):
 		if a is Dictionary: a["wg"] = null
 		else: J.sk(a, "wg", null)
 		return null
-		pass
 	var m = wagerMine()
 	var b = wagerTheirs()
 	var g = L_GameRivalTrials.rv()
@@ -399,7 +390,7 @@ static func rivalSiegeWave(list = null, r = null):
 	else: J.sk(r, "rivalSiege", 1.0)
 	L_GamePlayer.tally("rivalSieges")
 
-static func rivalSiegeDown(e = null, r = null):
+static func rivalSiegeDown(_e = null, r = null):
 	if r is Dictionary: r["rsDown"] = 1.0
 	else: J.sk(r, "rsDown", 1.0)
 	J.fcall(L_GameRuns.log_, [(J.s(J.g(L_GameRivalTrials.rv(), "name")) + " falls back from the walls, and their dead fight on without them."), "ok"])
@@ -454,7 +445,6 @@ static func arcFix(o = null, g = null):
 			else: J.sk(d, "op", {"2": J.m_max_v([1.0, ((g.get("met") if g is Dictionary else J.g(g, "met")) if J.t((g.get("met") if g is Dictionary else J.g(g, "met"))) else 1.0)])})
 			pass
 		return d
-		pass
 	if d is Dictionary: d["ch"] = L_GameData.clamp_(J.fcall(n, [(o.get("ch") if o is Dictionary else J.g(o, "ch")), 1.0]), 1.0, 5.0)
 	else: J.sk(d, "ch", L_GameData.clamp_(J.fcall(n, [(o.get("ch") if o is Dictionary else J.g(o, "ch")), 1.0]), 1.0, 5.0))
 	for k in J.iter(["ww", "wl", "rw", "f", "sw", "gu", "gr", "rd", "ed"]):
@@ -524,14 +514,12 @@ static func arcTrackHTML():
 static func wagerHTML():
 	if not J.t(wagerOpen()):
 		return ""
-		pass
-	var a = arc()
+	var _a = arc()
 	var g = L_GameRivalTrials.rv()
 	if J.t(wagerLive()):
 		var m = wagerMine()
 		var b = wagerTheirs()
 		return ((((((((((("<div class=\"rival-line wager\"><b>Wager:</b> your " + J.s((m.get("nick") if m is Dictionary else J.g(m, "nick")))) + " (") + J.s(J.gi(L_GameData.RANKS, (m.get("rankI") if m is Dictionary else J.g(m, "rankI"))))) + ") against their ") + J.s((b.get("name") if b is Dictionary else J.g(b, "name")))) + " (") + J.s(J.gi(L_GameData.RANKS, (b.get("rankI") if b is Dictionary else J.g(b, "rankI"))))) + (", elite" if J.t((b.get("elite") if b is Dictionary else J.g(b, "elite"))) else "")) + "). Win and it joins you Reclaimed; lose and ") + J.s((m.get("nick") if m is Dictionary else J.g(m, "nick")))) + " joins their book. <button class=\"btn small\" data-a=\"wager\" data-k=\"none\">Withdraw</button></div>")
-		pass
 	var ok = J.mc_filter(((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve")) if J.t((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve"))) else []), J.fv(canStake))
 	var _f1 = func(m_1 = null):
 		var b_1 = theirStake(m_1)
@@ -553,7 +541,6 @@ static func rgReady():
 static func startRivalGate():
 	if (not J.t(rgReady()) or not J.t(L_GameMap.mapCan(L_GameMap.gateNode(L_GamePhasesTown.topGate())))):
 		return false
-		pass
 	var di = L_GamePhasesTown.topGate()
 	L_GameMap.mapGo(L_GameMap.gateNode(di))
 	var _o1 = L_GameData.S
@@ -717,7 +704,6 @@ static func reckReady():
 static func startReckoning():
 	if (not J.t(reckReady()) or not J.t(L_GameMap.mapCan(L_GameMap.gateNode(L_GamePhasesTown.topGate())))):
 		return false
-		pass
 	var di = L_GamePhasesTown.topGate()
 	L_GameMap.mapGo(L_GameMap.gateNode(di))
 	var _o1 = L_GameData.S
@@ -763,7 +749,6 @@ static func reckLastPage(e = null):
 	var burn = J.mc_filter((r.get("enemies") if r is Dictionary else J.g(r, "enemies")), _f1)
 	if not J.t((float(burn.size()) if burn is Array else J.length_(burn))):
 		return null
-		pass
 	var g = L_GameRivalTrials.rv()
 	var _f2 = func(x_1 = null):
 		if J.t((x_1.get("sk") if x_1 is Dictionary else J.g(x_1, "sk"))):
@@ -799,7 +784,7 @@ static func reckCleared(r = null):
 	J.mc_push((r.get("events") if r is Dictionary else J.g(r, "events")), {"m": (J.s(J.g(L_GameRivalTrials.rv(), "name")) + " kneels. Choose their fate on the Gates page: end them, or spare them."), "c": "ok"})
 	return J.m_round(J.g(J.gi(L_GameData.RK, (r.get("di") if r is Dictionary else J.g(r, "di"))), "clear"))
 
-static func reckLost(r = null):
+static func reckLost(_r = null):
 	var a = arc()
 	var g = L_GameRivalTrials.rv()
 	if a is Dictionary: a["rd"] = J.add((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), ARC_DUEL_WAIT)
@@ -827,7 +812,6 @@ static func arcEnd(k = null):
 	var g = L_GameRivalTrials.rv()
 	if (((not J.t((a.get("pick") if a is Dictionary else J.g(a, "pick"))) or J.t((a.get("end") if a is Dictionary else J.g(a, "end")))) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))) or ((not (k is String and k == "end")) and (not (k is String and k == "spare")))):
 		return false
-		pass
 	if a is Dictionary: a["pick"] = 0.0
 	else: J.sk(a, "pick", 0.0)
 	if a is Dictionary: a["ed"] = (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))
@@ -882,7 +866,6 @@ static func allyOn():
 static func allyOffer():
 	if ((not J.t(allyOn()) or J.eq(J.g((L_GameData.S.get("ally") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ally")), "week"), L_GameRivalTrials.trialWeek())) or not J.t(J.length_(J.g((L_GameData.S.get("ally") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ally")), "stash")))):
 		return null
-		pass
 	return J.gi(J.g((L_GameData.S.get("ally") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ally")), "stash"), J.mod(L_GameRivalTrials.dayHash(L_GameRivalTrials.trialWeek(), ((L_GameData.S.get("ngp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ngp")) if J.t((L_GameData.S.get("ngp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ngp"))) else 0.0), 61.0), J.length_(J.g((L_GameData.S.get("ally") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ally")), "stash"))))
 
 static func allyCan(m = null):
@@ -898,14 +881,12 @@ static func allyCan(m = null):
 static func allyTrade(uid = null):
 	if (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")):
 		return false
-		pass
 	var _f1 = func(x = null):
 		return J.eq((x.get("uid") if x is Dictionary else J.g(x, "uid")), uid)
 	var m = J.mc_find(((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve")) if J.t((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve"))) else []), _f1)
 	var b = allyOffer()
 	if not J.t(allyCan(m)):
 		return false
-		pass
 	var _f2 = func(x_1 = null):
 		return (not J.eq(x_1, b))
 	J.sk((L_GameData.S.get("ally") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ally")), "stash", J.mc_filter(J.g((L_GameData.S.get("ally") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ally")), "stash"), _f2))
@@ -929,7 +910,6 @@ static func allyTrade(uid = null):
 static func allyAid(r = null):
 	if (not J.t(allyOn()) or J.eq(J.g((L_GameData.S.get("ally") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ally")), "aid"), ((L_GameData.S.get("ngp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ngp")) if J.t((L_GameData.S.get("ngp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ngp"))) else 0.0))):
 		return false
-		pass
 	J.sk((L_GameData.S.get("ally") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ally")), "aid", ((L_GameData.S.get("ngp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ngp")) if J.t((L_GameData.S.get("ngp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ngp"))) else 0.0))
 	if r is Dictionary: r["room"] = 1.0
 	else: J.sk(r, "room", 1.0)
@@ -940,7 +920,6 @@ static func allyAid(r = null):
 static func allyFix(o = null):
 	if (((not (o is Array or o is Dictionary or (o and o == o)) or (not J.eq(J.typeof_(o), "object"))) or (not J.eq(J.typeof_((o.get("name") if o is Dictionary else J.g(o, "name"))), "string"))) or not J.mc_includes(L_GameRivalTrials.RIVAL_NAMES, (o.get("name") if o is Dictionary else J.g(o, "name")))):
 		return null
-		pass
 	var _f1 = func(v = null, d = null):
 		return (J.m_floor(v) if (J.eq(J.typeof_(v), "number") and J.is_finite_(v)) else d)
 	var n = _f1
@@ -968,7 +947,6 @@ static func quillK(r = null, n = null):
 static func secondHand(m = null, r = null):
 	if (not J.t(L_GameData.hasFlag("secondhand")) or J.t((r.get("shU") if r is Dictionary else J.g(r, "shU")))):
 		return false
-		pass
 	if r is Dictionary: r["shU"] = 1.0
 	else: J.sk(r, "shU", 1.0)
 	L_GamePlayer.tally("secondHand")
@@ -981,7 +959,6 @@ static func twoBooks():
 static func arcGateHTML():
 	if (((not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))) or not J.t((L_GameData.S.get("rival") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rival")))) or not J.t(J.fcall(rivalArcOn, []))):
 		return ""
-		pass
 	var a = arc()
 	var g = L_GameRivalTrials.rv()
 	var h = ""

@@ -88,13 +88,11 @@ static func bdWeekEnd(d = null):
 static func inqPost():
 	if (((not (INQ_ON is Array or INQ_ON is Dictionary or (INQ_ON and INQ_ON == INQ_ON)) or not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))) or not J.t(J.fcall(L_GamePhasesTown.siegeOpen, []))) or J.t(L_GameSiege2.purgeDue())):
 		return null
-		pass
 	var g = L_GamePhasesTown.sg()
 	var t = L_GameSiege2.siegeTier()
 	var B = bdSt()
 	if ((J.t((B.get("inq") if B is Dictionary else J.g(B, "inq"))) and J.t(J.length_((B.get("inq") if B is Dictionary else J.g(B, "inq"))))) and J.eq(J.g(J.gi((B.get("inq") if B is Dictionary else J.g(B, "inq")), 0.0), "due"), (g.get("next") if g is Dictionary else J.g(g, "next")))):
 		return null
-		pass
 	var pool = ["hold", "road", "none"]
 	var burn = (L_GameSiege2.siegeBurnPick(t) if J.ge(t, J.g((INQ.get("stone") if INQ is Dictionary else J.g(INQ, "stone")), "tier")) else null)
 	if (burn is Array or burn is Dictionary or (burn and burn == burn)):
@@ -139,7 +137,6 @@ static func inqCheck(r = null, won = null):
 	var L_ = ((B.get("inq") if B is Dictionary else J.g(B, "inq")) if (B is Array or B is Dictionary or (B and B == B)) else B)
 	if (not (L_ is Array or L_ is Dictionary or (L_ and L_ == L_)) or not J.t((float(L_.size()) if L_ is Array else J.length_(L_)))):
 		return []
-		pass
 	J.del(B, "inq")
 	var out = []
 	if ((won is Array or won is Dictionary or (won and won == won)) and (r is Array or r is Dictionary or (r and r == r))):
@@ -194,7 +191,6 @@ static func bdBonus(src = null):
 static func bdBonusPay(src = null, x = null):
 	if not J.t(bdBonus(src)):
 		return ""
-		pass
 	var O = (L_GameData.S.get("orders") if L_GameData.S is Dictionary else J.g(L_GameData.S, "orders"))
 	var _f1 = func(s = null):
 		return (not J.eq(s, src))
@@ -208,7 +204,6 @@ static func bdBonusPay(src = null, x = null):
 		L_GameDread.dread((-J.n(L_GameDread.DREAD_TITHE)))
 		L_GamePlayer.notify((("Today's order pays the commission again: the town calms (dread -" + J.s(L_GameDread.DREAD_TITHE)) + ")."), "ok")
 		return "dread"
-		pass
 	var _t2 = J.m_round((J.n((x if (x is Array or x is Dictionary or (x and x == x)) else 0.0)) * 0.5))
 	var g = (_t2 if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else (100.0 * J.n(J.add(L_GamePhasesTown.topGate(), 1.0))))
 	var _o3 = L_GameData.S
@@ -225,7 +220,6 @@ static func favPeek(v = null):
 	var w = L_GameVillages.vilWeek()
 	if (((x is Array or x is Dictionary or (x and x == x)) and J.t((x.get("fav") if x is Dictionary else J.g(x, "fav")))) and J.eq(J.g((x.get("fav") if x is Dictionary else J.g(x, "fav")), "w"), w)):
 		return (x.get("fav") if x is Dictionary else J.g(x, "fav"))
-		pass
 	var L_ = J.g(J.gi(L_GameVillages.VILLAGES, v), "favors")
 	return {"w": w, "k": J.gi(L_, J.mod(L_GameRivalTrials.dayHash(w, (float(L_.size()) if L_ is Array else J.length_(L_)), (J.mc_indexOf(L_GameVillages.VIL_IDS, v) + 11.0)), (float(L_.size()) if L_ is Array else J.length_(L_)))), "done": 0.0}
 
@@ -235,7 +229,6 @@ static func bdGate(c = null):
 static func boardList():
 	if not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)):
 		return []
-		pass
 	var L_ = []
 	var town = J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")
 	if J.t(L_GameDread.ordersOn()):
@@ -330,18 +323,15 @@ static func apprBounty(a = null, t = null):
 		if a is Dictionary: a["task"] = null
 		else: J.sk(a, "task", null)
 		return "finds the bounty done and waits for a new task."
-		pass
 	var di = J.gi(J.mc_slice(L_GameAppr.apprFarmGates(), (-1.0)), 0.0)
 	if (di == null):
 		if a is Dictionary: a["task"] = null
 		else: J.sk(a, "task", null)
 		return "has no gate to work the bounty in."
-		pass
 	if J.ge(J.m_random(), L_GameAppr.apprOdds(a, {"k": "farm", "di": di})):
 		var lost = L_GameAppr.apprLosses(a, di)
 		L_GameAppr.apprLoy(a, (-J.n(L_GameAppr.APPR_FAIL)))
 		return (("was beaten back working the bounty" + (((": " + J.mc_join(lost, ", ")) + " fell") if J.t((float(lost.size()) if lost is Array else J.length_(lost))) else "")) + ".")
-		pass
 	var n = J.m_max_v([1.0, J.m_round((J.n((b.get("n") if b is Dictionary else J.g(b, "n"))) * J.n(APPR_BTY_K)))])
 	if b is Dictionary: b["ap"] = J.add(J.bor((b.get("ap") if b is Dictionary else J.g(b, "ap")), 0.0), n)
 	else: J.sk(b, "ap", J.add(J.bor((b.get("ap") if b is Dictionary else J.g(b, "ap")), 0.0), n))
@@ -354,7 +344,6 @@ static func apprBounty(a = null, t = null):
 static func apprBountyPaid(b = null, out = null):
 	if not J.gt((b.get("ap") if b is Dictionary else J.g(b, "ap")), 0.0):
 		return null
-		pass
 	var k = APPR_BTY_PAY
 	if J.t(J.g((b.get("rw") if b is Dictionary else J.g(b, "rw")), "g")):
 		var cut = (J.n(J.g((b.get("rw") if b is Dictionary else J.g(b, "rw")), "g")) - J.m_round((J.n(J.g((b.get("rw") if b is Dictionary else J.g(b, "rw")), "g")) * J.n(k))))
@@ -389,7 +378,6 @@ static func dawnEnd():
 	DAWN = null
 	if not (D_ is Array or D_ is Dictionary or (D_ and D_ == D_)):
 		return null
-		pass
 	var B = bdSt()
 	if B is Dictionary: B["dl"] = {"d": (D_.get("day") if D_ is Dictionary else J.g(D_, "day")), "l": J.mc_slice((D_.get("list") if D_ is Dictionary else J.g(D_, "list")), 0.0, 40.0)}
 	else: J.sk(B, "dl", {"d": (D_.get("day") if D_ is Dictionary else J.g(D_, "day")), "l": J.mc_slice((D_.get("list") if D_ is Dictionary else J.g(D_, "list")), 0.0, 40.0)})
@@ -413,7 +401,6 @@ static func dawnDue():
 static func dawnSeen():
 	if not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)):
 		return null
-		pass
 	var _o1 = bdSt()
 	var _t2 = (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))
 	if _o1 is Dictionary: _o1["seen"] = _t2
@@ -457,12 +444,10 @@ static func planOpts():
 static func planSet(i = null, k = null):
 	if (not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) or not (J.ge(i, 0.0) and J.lt(i, 3.0))):
 		return false
-		pass
 	var _f1 = func(o = null):
 		return J.eq((o.get("k") if o is Dictionary else J.g(o, "k")), k)
 	if ((k is Array or k is Dictionary or (k and k == k)) and not J.mc_some(planOpts(), _f1)):
 		return false
-		pass
 	var P_ = (L_GameData.S.get("plan") if L_GameData.S is Dictionary else J.g(L_GameData.S, "plan"))
 	if (not (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)) or (not J.eq((P_.get("day") if P_ is Dictionary else J.g(P_, "day")), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))))):
 		var _t2 = {"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "w": ["", "", ""]}
@@ -480,7 +465,6 @@ static func planNext():
 	var P_ = ((L_GameData.S.get("plan") if L_GameData.S is Dictionary else J.g(L_GameData.S, "plan")) if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else L_GameData.S)
 	if (not (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)) or (not J.eq((P_.get("day") if P_ is Dictionary else J.g(P_, "day")), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))))):
 		return null
-		pass
 	var used = (J.n(L_GameData.WATCHES) - J.n((L_GameData.S.get("watches") if L_GameData.S is Dictionary else J.g(L_GameData.S, "watches"))))
 	var _t1 = J.mc_find(J.mc_slice((P_.get("w") if P_ is Dictionary else J.g(P_, "w")), used), J.builtin("Boolean"))
 	var k = (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else null)

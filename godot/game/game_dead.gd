@@ -39,11 +39,9 @@ static func dmKind(m = null):
 static func dmAncSpirit(m = null, e = null):
 	if (((((((not J.t(dmOn()) or J.eq(J.typeof_(L_GameSpirit.SPIRIT_ON), "undefined")) or not (L_GameSpirit.SPIRIT_ON is Array or L_GameSpirit.SPIRIT_ON is Dictionary or (L_GameSpirit.SPIRIT_ON and L_GameSpirit.SPIRIT_ON == L_GameSpirit.SPIRIT_ON))) or not (m is Array or m is Dictionary or (m and m == m))) or not (e is Array or e is Dictionary or (e and e == e))) or J.t((m.get("cons") if m is Dictionary else J.g(m, "cons")))) or J.t((m.get("thrall") if m is Dictionary else J.g(m, "thrall")))) or J.lt(J.bor((m.get("stage") if m is Dictionary else J.g(m, "stage")), 0.0), DM_ANC_ST)):
 		return false
-		pass
 	var n = dmKind(m)
 	if not J.t(L_GameSpirit.spiritOk(n)):
 		return false
-		pass
 	var k = L_GameSpirit.spiritKey(n, J.bor((m.get("rankI") if m is Dictionary else J.g(m, "rankI")), 0.0))
 	if L_GameData.S is Dictionary: L_GameData.S["spirits"] = ((L_GameData.S.get("spirits") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spirits")) if J.t((L_GameData.S.get("spirits") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spirits"))) else {})
 	else: J.sk(L_GameData.S, "spirits", ((L_GameData.S.get("spirits") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spirits")) if J.t((L_GameData.S.get("spirits") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spirits"))) else {}))
@@ -59,23 +57,18 @@ static func dmRestKey(e = null):
 static func dmRestWhy(e = null):
 	if ((not J.t(dmOn()) or not (e is Array or e is Dictionary or (e and e == e))) or not J.t((e.get("sp") if e is Dictionary else J.g(e, "sp")))):
 		return "No spirit of its own."
-		pass
 	if J.t((e.get("lr") if e is Dictionary else J.g(e, "lr"))):
 		return "Already laid to rest."
-		pass
 	if (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")):
 		return "In town only."
-		pass
 	if not J.t(L_GameSpirit.spiritHave(dmRestKey(e))):
 		return "Its spirit is no longer in the Spirit Ledger."
-		pass
 	return ""
 
 static func dmRest(i = null):
 	var e = J.gi(((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial")) if J.t((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial"))) else []), i)
 	if J.t(dmRestWhy(e)):
 		return false
-		pass
 	var k = dmRestKey(e)
 	var _o1 = (L_GameData.S.get("spirits") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spirits"))
 	var _k2 = k
@@ -107,7 +100,6 @@ static func dmRestBtn(e = null, i = null):
 static func dmFall(r = null, rec = null):
 	if (not J.t(dmOn()) or not (r is Array or r is Dictionary or (r and r == r))):
 		return null
-		pass
 	var fb = (((r.get("felled") if r is Dictionary else J.g(r, "felled")) if J.t((r.get("felled") if r is Dictionary else J.g(r, "felled"))) else (r.get("blow") if r is Dictionary else J.g(r, "blow"))) if J.t(((r.get("felled") if r is Dictionary else J.g(r, "felled")) if J.t((r.get("felled") if r is Dictionary else J.g(r, "felled"))) else (r.get("blow") if r is Dictionary else J.g(r, "blow")))) else {})
 	var _f1 = func(e = null):
 		return J.eq((e.get("name") if e is Dictionary else J.g(e, "name")), (fb.get("n") if fb is Dictionary else J.g(fb, "n")))
@@ -176,18 +168,15 @@ static func dmMile(k = null):
 			L_GamePlayer.notify((((("The Ledger counts its own: " + J.s(k)) + " falls. A headstone is carved over ") + J.s(J.g(J.gi(M, i), "nick"))) + "."), "story")
 			L_GamePlayer.syncArmy()
 			return null
-			pass
 		pass
 
 static func dmFix(g = null):
 	if not J.has_key(g, "dm"):
 		return null
-		pass
 	var o = (g.get("dm") if g is Dictionary else J.g(g, "dm"))
 	if ((not (o is Array or o is Dictionary or (o and o == o)) or (not J.eq(J.typeof_(o), "object"))) or J.call_static("Array", "isArray", [o])):
 		J.del(g, "dm")
 		return null
-		pass
 	var x = {}
 	if J.call_static("Array", "isArray", [(o.get("bm") if o is Dictionary else J.g(o, "bm"))]):
 		var _f1 = func(v = null):
@@ -267,11 +256,9 @@ static func dmKinds():
 static func dmLedgerHTML():
 	if not (DEAD_ON is Array or DEAD_ON is Dictionary or (DEAD_ON and DEAD_ON == DEAD_ON)):
 		return ""
-		pass
 	var L_ = dmKinds()
 	if not J.t((float(L_.size()) if L_ is Array else J.length_(L_))):
 		return ""
-		pass
 	var _f1 = func(r = null):
 		return (((("<div class=\"u-sub mem-kind\"><b>" + J.s((r.get("k") if r is Dictionary else J.g(r, "k")))) + "</b> &middot; ") + J.mc_join([(("<span>Line " + J.s((r.get("line") if r is Dictionary else J.g(r, "line")))) + "</span>"), (("<span>Names " + J.s((r.get("names") if r is Dictionary else J.g(r, "names")))) + "</span>"), (("<span>Headstone tiers " + J.s((r.get("hs") if r is Dictionary else J.g(r, "hs")))) + "</span>"), (("<span>Spirits " + J.s((r.get("sp") if r is Dictionary else J.g(r, "sp")))) + "</span>"), (("<span>Your falls to it " + J.s((r.get("falls") if r is Dictionary else J.g(r, "falls")))) + "</span>"), (((("<span>Studied " + J.s(J.m_min_v([(r.get("kills") if r is Dictionary else J.g(r, "kills")), L_GameData.KNOW_AT]))) + "/") + J.s(L_GameData.KNOW_AT)) + "</span>")], " &middot; ")) + "</div>")
 	return (("<p class=\"group-h\">The Ledger of the Dead, by kind</p><div class=\"mem-kinds\">" + J.mc_join(J.mc_map(J.mc_slice(L_, 0.0, ((float(L_.size()) if L_ is Array else J.length_(L_)) if J.t((L_UiIcons.ui.get("memAll") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "memAll"))) else 12.0)), _f1), "")) + "</div>")

@@ -46,7 +46,7 @@ class JDate:
 static var now_ms := -1.0          # Date.now(): fixed by the harness (seed command); -1 = the real clock
 static var lcg := 1                # Math.random's state (the bridge's seed command: the same dice in every engine)
 static var store := {}             # localStorage
-static var timers := []            # setTimeout callbacks, kept but never run (as the rules host between presses)
+static var timers := 0             # how many setTimeout calls there were: their callbacks never run (as the rules host between presses), so they are not kept
 static var _B := {}                # builtins by name
 static var GLOB := {}              # window: the page's own globals (names the translation could not place)
 static var warned := {}
@@ -55,8 +55,8 @@ static func _lcg_next(_a = null) -> float:
 	lcg = (lcg * 1664525 + 1013904223) & 0xFFFFFFFF
 	return float(lcg) / 4294967296.0
 
-static func seed_dice(n: int) -> void:
-	lcg = n & 0xFFFFFFFF
+static func seed_dice(n_: int) -> void:
+	lcg = n_ & 0xFFFFFFFF
 	if lcg == 0: lcg = 1
 	_boot()
 	_B["Math"]["random"] = J._lcg_next
@@ -97,9 +97,9 @@ static func _noop(_a = null, _b = null, _c = null, _d = null) -> Variant: return
 static func _zero(_a = null, _b = null, _c = null) -> float: return 0.0
 static func _null_fn(_a = null, _b = null) -> Variant: return null
 static func _empty_list(_a = null) -> Array: return []
-static func _set_timeout(f = null, _ms = null, _a = null) -> float:
-	timers.append(f)
-	return float(timers.size())
+static func _set_timeout(_f = null, _ms = null, _a = null) -> float:
+	timers += 1
+	return float(timers)
 
 static func _ls_get(k = null) -> Variant: return store.get(s(k))
 static func _ls_set(k = null, v = null) -> Variant:
@@ -113,8 +113,8 @@ static func _ls_clear() -> Variant:
 	return null
 static func _ls_key(i = null) -> Variant:
 	var ks := store.keys()
-	var n := int(J.n(i))
-	return ks[n] if n >= 0 and n < ks.size() else null
+	var n__ := int(J.n(i))
+	return ks[n__] if n__ >= 0 and n__ < ks.size() else null
 static func _ls_len() -> float: return float(store.size())
 
 static var classes := {}
@@ -148,13 +148,20 @@ static func _console(a = null, b = null, c = null, d = null) -> Variant:
 
 # addEventListener, kept as tests/load-game.js keeps it: document's by type, window's as "w:" + type (the tests fire them)
 static var _listeners := {}
-static func _doc_listen(t = null, f = null, _o = null) -> Variant:
-	var k := s(t)
+
+## At exit: the page's globals and listeners hold functions that hold their own scripts, so nothing would free them
+## (the engine then lists those scripts as leaked). The rules can't be used after this.
+static func release() -> void:
+	GLOB.clear()
+	_listeners.clear()
+
+static func _doc_listen(t__ = null, f = null, _o = null) -> Variant:
+	var k := s(t__)
 	if not _listeners.has(k): _listeners[k] = []
 	_listeners[k].append(f)
 	return null
-static func _win_listen(t = null, f = null, _o = null) -> Variant:
-	return _doc_listen("w:" + s(t), f)
+static func _win_listen(t___ = null, f = null, _o = null) -> Variant:
+	return _doc_listen("w:" + s(t___), f)
 
 static func _boot() -> void:
 	if not _B.is_empty(): return
@@ -818,8 +825,8 @@ static func _methods() -> Dictionary:
 static func mcall(o, m: String, args: Array) -> Variant:   # o.m(...args)
 	var _mv19 := typeof(o)
 	if _mv19 == TYPE_DICTIONARY:
-		var f = gi(o, m)
-		if f != null: return fcall(f, args)
+		var fd = gi(o, m)
+		if fd != null: return fcall(fd, args)
 		if m == "hasOwnProperty": return o.has(key(args[0] if args.size() > 0 else null))
 		if m == "toString": return "[object Object]"
 		warn("no method " + m + " on an object")
@@ -851,11 +858,11 @@ static func mcall(o, m: String, args: Array) -> Variant:   # o.m(...args)
 				else: r.append(x)
 			return r
 	var t_: Dictionary = _methods()
-	var f = t_.get(m)
-	if f == null:
+	var fm = t_.get(m)
+	if fm == null:
 		warn("no method " + m + " on " + typeof_(o))
 		return null
-	return f.callv([o] + args)
+	return fm.callv([o] + args)
 
 static func _dcall(o, m: String, args: Array) -> Variant:   # a method J has a helper for, on an object holding a function
 	return mcall(o, m, _args(args)) if typeof(o) != TYPE_ARRAY and typeof(o) != TYPE_STRING else null
@@ -1041,9 +1048,9 @@ static func mc_splice(o, start = NA, count = NA, a = NA, b = NA, c = NA, d = NA,
 
 static func mc_concat(o, a = NA, b = NA, c = NA, d = NA, e = NA, f = NA) -> Variant:
 	if typeof(o) == TYPE_STRING:
-		var r: String = o
-		for x in _args([a, b, c, d, e, f]): r += s(x)
-		return r
+		var rs: String = o
+		for x in _args([a, b, c, d, e, f]): rs += s(x)
+		return rs
 	if typeof(o) != TYPE_ARRAY: return _dcall(o, "concat", [a, b, c, d, e, f])
 	var r: Array = o.duplicate()
 	for x in _args([a, b, c, d, e, f]):
@@ -1292,12 +1299,14 @@ static func mc_padStart(o, w = null, p = " ") -> Variant:
 	var fill := " " if p == null else s(p)
 	var need := int(n(w)) - x.length()
 	if need <= 0 or fill == "": return x
+	@warning_ignore("integer_division")
 	return (fill.repeat(need / fill.length() + 1)).substr(0, need) + x
 static func mc_padEnd(o, w = null, p = " ") -> Variant:
 	var x := s(o)
 	var fill := " " if p == null else s(p)
 	var need := int(n(w)) - x.length()
 	if need <= 0 or fill == "": return x
+	@warning_ignore("integer_division")
 	return x + (fill.repeat(need / fill.length() + 1)).substr(0, need)
 static func mc_repeat(o, k = null) -> Variant:
 	if typeof(o) != TYPE_STRING: return _dcall(o, "repeat", [k])
@@ -1403,6 +1412,7 @@ static func mc_toString(o, radix = null) -> Variant:
 		if ip == 0: r = "0"
 		while ip > 0:
 			r = digits[ip % base] + r
+			@warning_ignore("integer_division")
 			ip = ip / base
 		if fp > 0:
 			r += "."
@@ -1746,9 +1756,9 @@ static func num_is_finite(x = null) -> bool: return (typeof(x) == TYPE_FLOAT or 
 static func num_is_nan(x = null) -> bool: return typeof(x) == TYPE_FLOAT and is_nan(x)
 
 const _HEX := "0123456789ABCDEF"
-static func _ishex(t: String) -> bool:
-	if t == "": return false
-	for ch in t:
+static func _ishex(t____: String) -> bool:
+	if t____ == "": return false
+	for ch in t____:
 		if not "0123456789abcdefABCDEF".contains(ch): return false
 	return true
 static func _pct(b: int) -> String: return "%" + _HEX[b >> 4] + _HEX[b & 15]
@@ -1762,23 +1772,23 @@ static func uri_enc(x = null) -> String:   # encodeURIComponent: UTF-8, all but 
 			for b in ch.to_utf8_buffer(): r.append(_pct(b))
 	return "".join(r)
 static func uri_dec(x = null) -> String:   # decodeURIComponent: %XX runs read as UTF-8; '+' stays '+'
-	var t := s(x)
+	var t_____ := s(x)
 	var r := PackedStringArray()
 	var i := 0
-	while i < t.length():
-		if t[i] == "%" and i + 2 < t.length() + 0 and _ishex(t.substr(i + 1, 2)):
+	while i < t_____.length():
+		if t_____[i] == "%" and i + 2 < t_____.length() + 0 and _ishex(t_____.substr(i + 1, 2)):
 			var bytes := PackedByteArray()
-			while i + 2 < t.length() + 0 and t[i] == "%" and _ishex(t.substr(i + 1, 2)):
-				bytes.append(t.substr(i + 1, 2).hex_to_int())
+			while i + 2 < t_____.length() + 0 and t_____[i] == "%" and _ishex(t_____.substr(i + 1, 2)):
+				bytes.append(t_____.substr(i + 1, 2).hex_to_int())
 				i += 3
 			r.append(bytes.get_string_from_utf8())
 			continue
-		r.append(t[i])
+		r.append(t_____[i])
 		i += 1
 	return "".join(r)
-static func _units(t: String) -> Array:   # the UTF-16 code units JavaScript sees
+static func _units(t______: String) -> Array:   # the UTF-16 code units JavaScript sees
 	var u := []
-	for ch in t:
+	for ch in t______:
 		var c := ch.unicode_at(0)
 		if c > 0xFFFF:
 			c -= 0x10000
@@ -1807,9 +1817,9 @@ static func js_escape(x = null) -> String:   # escape(): all but A-Z a-z 0-9 @ *
 		else: r.append("%u" + _HEX[(c >> 12) & 15] + _HEX[(c >> 8) & 15] + _HEX[(c >> 4) & 15] + _HEX[c & 15])
 	return "".join(r)
 static func js_unescape(x = null) -> String:   # unescape(): %XX and %uXXXX back to the code units they name
-	var t := s(x)
+	var t_______ := s(x)
 	var u := []
-	var src := _units(t)
+	var src := _units(t_______)
 	var i := 0
 	while i < src.size():
 		var c: int = src[i]
@@ -1874,15 +1884,15 @@ const _NUM := "\u0001\u0002"
 static var _jnum_rx: RegEx = null
 static var _jctl_rx: RegEx = null
 static func json_text(v) -> Variant:
-	var t := JSON.stringify(json_ready(v), "", false, true)
-	if not t.contains(_NUM) and not t.contains("\u0001"):
+	var t________ := JSON.stringify(json_ready(v), "", false, true)
+	if not t________.contains(_NUM) and not t________.contains("\u0001"):
 		if _jctl_rx == null: _jctl_rx = RegEx.create_from_string("[\\x00-\\x07\\x0b\\x0e-\\x1f]")
-		return null if _jctl_rx.search(t) != null else t
+		return null if _jctl_rx.search(t________) != null else t________
 	if _jnum_rx == null:
 		_jnum_rx = RegEx.create_from_string("\"\u0001\u0002([^\"]*)\"")
 		_jctl_rx = RegEx.create_from_string("[\\x00-\\x07\\x0b\\x0e-\\x1f]")
-	t = _jnum_rx.sub(t, "$1", true)
-	return null if _jctl_rx.search(t) != null else t
+	t________ = _jnum_rx.sub(t________, "$1", true)
+	return null if _jctl_rx.search(t________) != null else t________
 
 static func _jnum(x: float) -> Variant:
 	if is_nan(x) or is_inf(x): return null
@@ -2042,14 +2052,14 @@ static func _data_file(file: String) -> Dictionary:
 	if text == "": warn("data file missing: " + file)
 	var d = JSON.parse_string(text) if _data_plain.has(file) else json_parse(text)
 	return d if d is Dictionary else {}
-static func data(file: String, key: String) -> Variant:
+static func data(file: String, key_: String) -> Variant:
 	var d = _data.get(file)
 	if d == null:
 		d = _data_file(file)
 		_data[file] = d
-	if not d.has(key): d = _data_file(file)
-	var v = d.get(key)
-	d.erase(key)
+	if not d.has(key_): d = _data_file(file)
+	var v = d.get(key_)
+	d.erase(key_)
 	return v
 static func data_done() -> void:
 	_data.clear()

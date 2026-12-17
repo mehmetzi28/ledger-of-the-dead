@@ -310,9 +310,9 @@ const ST_COL := {"bleed": Color("d0383a"), "poison": Color("7cc04a"), "burn": Co
 
 
 static func status_icon(k: String) -> Texture2D:
-	var key := "st:" + k
-	if _icons.has(key):
-		return _icons[key]
+	var ikey := "st:" + k
+	if _icons.has(ikey):
+		return _icons[ikey]
 	var col: Color = ST_COL.get(k, Color("dccfb4"))
 	var shapes := []
 	if k == "bleed":
@@ -343,7 +343,7 @@ static func status_icon(k: String) -> Texture2D:
 	else:   # any other condition: a ring with a dot
 		shapes = [["ring", [Vector2(32, 32)], 20.0, col], ["disc", [Vector2(32, 32)], 6.0, col]]
 	var tex := _paint(shapes)
-	_icons[key] = tex
+	_icons[ikey] = tex
 	return tex
 
 
@@ -529,7 +529,7 @@ func clear_intent() -> void:   # the fight is over: no foe means anything any mo
 ## R87: Options can put the names back over the fighters (R76 took them off: signs only, words on the hover card).
 static var names_on := false
 
-func show_details(on: bool) -> void:
+func show_details(_on: bool) -> void:
 	# names and conditions for the foes and you; numbers only while the pointer is on a fighter
 	# R76: the field carries signs only; words and numbers are on the card that hovering opens (main._inspect)
 	_name_lbl.visible = names_on and not _yard
@@ -722,10 +722,10 @@ func fall() -> void:
 func rise() -> void:
 	down = false
 	if _sprite:
-		var tr := create_tween().set_parallel(true)
-		tr.tween_property(_sprite, "scale:y", 1.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tr.tween_property(_sprite, "position:y", _height / 2.0 + 0.04, 0.45)
-		tr.tween_property(_sprite, "modulate", Color(0.92, 0.88, 0.82), 0.45)
+		var up := create_tween().set_parallel(true)
+		up.tween_property(_sprite, "scale:y", 1.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		up.tween_property(_sprite, "position:y", _height / 2.0 + 0.04, 0.45)
+		up.tween_property(_sprite, "modulate", Color(0.92, 0.88, 0.82), 0.45)
 		_bar_root.visible = true
 		return
 	if _rig and _rig.scattered():

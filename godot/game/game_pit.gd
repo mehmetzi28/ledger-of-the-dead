@@ -139,7 +139,6 @@ static func pitKindInfo(n = null):
 		var m = J.mc_find(J.g(J.gi(L_GameData.DUNGEONS, g), "mobs"), _f2)
 		if (m is Array or m is Dictionary or (m and m == m)):
 			return {"role": (m[1] if m is Array and m.size() > 1 else J.gi(m, 1.0)), "hf": ((m[2] if m is Array and m.size() > 2 else J.gi(m, 2.0)) if J.t((m[2] if m is Array and m.size() > 2 else J.gi(m, 2.0))) else 1.0), "af": ((m[3] if m is Array and m.size() > 3 else J.gi(m, 3.0)) if J.t((m[3] if m is Array and m.size() > 3 else J.gi(m, 3.0))) else 1.0), "rankI": J.m_min_v([g, ((float(L_GameData.RK.size()) if L_GameData.RK is Array else J.length_(L_GameData.RK)) - 1.0)])}
-			pass
 		pass
 	return {"role": "vanguard", "hf": 1.0, "af": 1.0, "rankI": 0.0}
 
@@ -147,15 +146,14 @@ static func pitChamp(i = null):
 	var C = J.gi(PIT_CHAMPS, i)
 	if not (C is Array or C is Dictionary or (C and C == C)):
 		return null
-		pass
 	var k = J.gi(PIT_K, pitRankOf(i))
 	var _f1 = func(_p0 = null, j = null):
 		var n = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
-		var tr = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
+		var tr_ = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		var I = pitKindInfo(n)
 		var s = L_GamePlayer.mobStats((I.get("rankI") if I is Dictionary else J.g(I, "rankI")), (C[2] if C is Array and C.size() > 2 else J.gi(C, 2.0)), (I.get("hf") if I is Dictionary else J.g(I, "hf")), (I.get("af") if I is Dictionary else J.g(I, "af")), false, false)
-		var hp = J.m_round(((J.n((s.get("hp") if s is Dictionary else J.g(s, "hp"))) * J.n(k)) * (1.25 if (tr is String and tr == "thick") else 1.0)))
-		return {"n": (n if (J.length_((C[1] if C is Array and C.size() > 1 else J.gi(C, 1.0))) > 1.0) else (C[0] if C is Array and C.size() > 0 else J.gi(C, 0.0))), "kind": n, "role": (I.get("role") if I is Dictionary else J.g(I, "role")), "hp": hp, "maxHp": hp, "atk": J.m_round((J.n((s.get("atk") if s is Dictionary else J.g(s, "atk"))) * J.n(k))), "tr": tr, "side": "f", "j": j}
+		var hp = J.m_round(((J.n((s.get("hp") if s is Dictionary else J.g(s, "hp"))) * J.n(k)) * (1.25 if (tr_ is String and tr_ == "thick") else 1.0)))
+		return {"n": (n if (J.length_((C[1] if C is Array and C.size() > 1 else J.gi(C, 1.0))) > 1.0) else (C[0] if C is Array and C.size() > 0 else J.gi(C, 0.0))), "kind": n, "role": (I.get("role") if I is Dictionary else J.g(I, "role")), "hp": hp, "maxHp": hp, "atk": J.m_round((J.n((s.get("atk") if s is Dictionary else J.g(s, "atk"))) * J.n(k))), "tr": tr_, "side": "f", "j": j}
 	return J.mc_map((C[1] if C is Array and C.size() > 1 else J.gi(C, 1.0)), _f1)
 
 static func pitSize(i = null):
@@ -168,7 +166,7 @@ static func pitMine(uids = null):
 		return J.mc_find(pitPool(), _f2)
 	var _f3 = func(m_1 = null, j = null):
 		return {"n": (m_1.get("nick") if m_1 is Dictionary else J.g(m_1, "nick")), "uid": (m_1.get("uid") if m_1 is Dictionary else J.g(m_1, "uid")), "kind": (m_1.get("kind") if m_1 is Dictionary else J.g(m_1, "kind")), "role": (m_1.get("role") if m_1 is Dictionary else J.g(m_1, "role")), "hp": (m_1.get("maxHp") if m_1 is Dictionary else J.g(m_1, "maxHp")), "maxHp": (m_1.get("maxHp") if m_1 is Dictionary else J.g(m_1, "maxHp")), "atk": J.m_round((J.n((m_1.get("atk") if m_1 is Dictionary else J.g(m_1, "atk"))) * J.n(L_GamePantheon.godPitNamed(m_1)))), "tr": ("stalwart" if J.t(L_GameSkillsMarket.hasTrait(m_1, "stalwart")) else ("venom" if J.t(L_GameSkillsMarket.hasTrait(m_1, "venom")) else "")), "side": "p", "j": j}
-	var _f4 = func(u_1 = null, j_1 = null):
+	var _f4 = func(u_1 = null, _j_1 = null):
 		var _f5 = func(m_2 = null):
 			return J.eq((m_2.get("uid") if m_2 is Dictionary else J.g(m_2, "uid")), (u_1.get("uid") if u_1 is Dictionary else J.g(u_1, "uid")))
 		return L_GameStory.stPitTr(u_1, J.mc_find(pitPool(), _f5))
@@ -192,7 +190,7 @@ static func pitSim(mine = null, foes = null, tacs = null, seed_ = null, upto = n
 	var _f4 = func(u_1 = null):
 		return ((u_1.get("trK") if u_1 is Dictionary else J.g(u_1, "trK")) if J.t((u_1.get("trK") if u_1 is Dictionary else J.g(u_1, "trK"))) else 1.0)
 	var tk = _f4
-	var _f5 = func(a = null, t_1 = null):
+	var _f5 = func(a = null, _t_1 = null):
 		return ((((1.15 if (J.eq((a.get("side") if a is Dictionary else J.g(a, "side")), "p") and J.eq(tac[0], "fury")) else 1.0) * ((1.0 + (0.1 * J.n(J.fcall(tk, [a])))) if J.eq((a.get("tr") if a is Dictionary else J.g(a, "tr")), "venom") else 1.0)) * ((1.0 + (0.25 * J.n(J.fcall(tk, [a])))) if (J.eq((a.get("tr") if a is Dictionary else J.g(a, "tr")), "berserk") and J.lt((a.get("hp") if a is Dictionary else J.g(a, "hp")), J.div(J.n((a.get("maxHp") if a is Dictionary else J.g(a, "maxHp"))), 2.0))) else 1.0)) * (0.8 if J.gt(J.gi(hexd, J.add((a.get("side") if a is Dictionary else J.g(a, "side")), (a.get("j") if a is Dictionary else J.g(a, "j")))), 0.0) else 1.0))
 	var dmgK = _f5
 	var _f6 = func(t_2 = null):
@@ -324,14 +322,11 @@ static func pitOpp():
 	var t = tourOpp()
 	if (t is Array or t is Dictionary or (t and t == t)):
 		return t
-		pass
 	if (((J.t((P_.get("ch") if P_ is Dictionary else J.g(P_, "ch"))) and J.ge((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), J.g((P_.get("ch") if P_ is Dictionary else J.g(P_, "ch")), "d"))) and J.lt((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), J.add(J.g((P_.get("ch") if P_ is Dictionary else J.g(P_, "ch")), "d"), 7.0))) and J.t(J.gi(PIT_CHAMPS, J.g((P_.get("ch") if P_ is Dictionary else J.g(P_, "ch")), "i")))):
 		return {"k": "rematch", "i": J.g((P_.get("ch") if P_ is Dictionary else J.g(P_, "ch")), "i")}
-		pass
 	var sn = L_GameSpokes.spkPitNemOpp()
 	if (sn is Array or sn is Dictionary or (sn and sn == sn)):
 		return sn
-		pass
 	var i = pitNext()
 	return (null if (i == null) else {"k": "ladder", "i": i})
 
@@ -341,27 +336,20 @@ static func pitOppSize(o = null):
 static func pitWhy(uids = null):
 	if not (PIT_ON is Array or PIT_ON is Dictionary or (PIT_ON and PIT_ON == PIT_ON)):
 		return "off"
-		pass
 	if (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")):
 		return "Only in town."
-		pass
 	if not J.t(pitOpen()):
 		return "The Pit is closed."
-		pass
 	if J.t(pitFoughtToday()):
 		return "One bout a day. Come back tomorrow."
-		pass
 	var o = pitOpp()
 	if not (o is Array or o is Dictionary or (o and o == o)):
 		return "You hold the Pit: every champion has fallen."
-		pass
 	var n = pitOppSize(o)
 	if ((not J.call_static("Array", "isArray", [uids]) or (not J.eq((float(uids.size()) if uids is Array else J.length_(uids)), n))) or (not J.eq(J.g(J.new_obj("Set", [uids]), "size"), n))):
 		return (((("Pick " + J.s(n)) + " fighter") + ("s" if J.gt(n, 1.0) else "")) + ".")
-		pass
 	if (not J.eq(J.length_(pitMine(uids)), n)):
 		return "Pick fighters from your army or the Reserve."
-		pass
 	return ""
 
 static func pitBetMax():
@@ -394,7 +382,6 @@ static func pitPay(bet = null, p = null):
 static func pitFight(uids = null, tac = null, bet = null):
 	if J.t(pitWhy(uids)):
 		return null
-		pass
 	var P_ = pitSt()
 	var o = pitOpp()
 	var i = (o.get("i") if o is Dictionary else J.g(o, "i"))
@@ -574,11 +561,9 @@ static func pitReroll(uid = null, ti = null):
 	var m = J.mc_find(pitPool(), _f1)
 	if ((((((not (PIT_ON is Array or PIT_ON is Dictionary or (PIT_ON and PIT_ON == PIT_ON)) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))) or not (m is Array or m is Dictionary or (m and m == m))) or J.lt(J.bor((P_.get("tok") if P_ is Dictionary else J.g(P_, "tok")), 0.0), PIT_REROLL)) or not J.t((m.get("traits") if m is Dictionary else J.g(m, "traits")))) or not J.t(J.gi((m.get("traits") if m is Dictionary else J.g(m, "traits")), ti))) or J.eq(J.gi((m.get("traits") if m is Dictionary else J.g(m, "traits")), ti), "commander")):
 		return false
-		pass
 	var nt = L_GameSkillsMarket.rollTrait((m.get("traits") if m is Dictionary else J.g(m, "traits")))
 	if not (nt is Array or nt is Dictionary or (nt and nt == nt)):
 		return false
-		pass
 	J.si((m.get("traits") if m is Dictionary else J.g(m, "traits")), ti, nt)
 	var _o2 = P_
 	var _t3 = (J.n((_o2.get("tok") if _o2 is Dictionary else J.g(_o2, "tok"))) - J.n(PIT_REROLL))
@@ -611,7 +596,6 @@ static func pitBodyWhy(i = null):
 static func pitBody(i = null):
 	if J.t(pitBodyWhy(i)):
 		return null
-		pass
 	var P_ = pitSt()
 	var C = J.gi(PIT_CHAMPS, i)
 	var _f1 = func(a = null, b = null):
@@ -648,12 +632,10 @@ static func pitBody(i = null):
 static func pitFix(g = null):
 	if not J.has_key(g, "pit"):
 		return null
-		pass
 	var p = (g.get("pit") if g is Dictionary else J.g(g, "pit"))
 	if (not (p is Array or p is Dictionary or (p and p == p)) or (not J.eq(J.typeof_(p), "object"))):
 		J.del(g, "pit")
 		return null
-		pass
 	var _f1 = func(a = null):
 		var _f2 = func(x = null):
 			return J.bor(x, 0.0)
@@ -721,7 +703,6 @@ static func pitFix(g = null):
 static func pitDawn():
 	if ((not (PIT_ON is Array or PIT_ON is Dictionary or (PIT_ON and PIT_ON == PIT_ON)) or not J.t((L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit")))) or not J.t(pitOpen())):
 		return ""
-		pass
 	var P_ = (L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit"))
 	var m = ""
 	if (J.t((P_.get("ch") if P_ is Dictionary else J.g(P_, "ch"))) and J.ge((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), J.add(J.g((P_.get("ch") if P_ is Dictionary else J.g(P_, "ch")), "d"), 7.0))):
@@ -753,7 +734,6 @@ static func pitDecline():
 	var P_ = pitSt()
 	if ((not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")) or not J.t((P_.get("ch") if P_ is Dictionary else J.g(P_, "ch")))):
 		return false
-		pass
 	J.del(P_, "ch")
 	if P_ is Dictionary: P_["rank"] = J.m_max_v([0.0, (J.n((P_.get("rank") if P_ is Dictionary else J.g(P_, "rank"))) - 1.0)])
 	else: J.sk(P_, "rank", J.m_max_v([0.0, (J.n((P_.get("rank") if P_ is Dictionary else J.g(P_, "rank"))) - 1.0)]))
@@ -799,7 +779,6 @@ static func tourOpp():
 	var T_ = ((P_.get("tour") if P_ is Dictionary else J.g(P_, "tour")) if (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)) else P_)
 	if (((not (T_ is Array or T_ is Dictionary or (T_ and T_ == T_)) or J.t((T_.get("out") if T_ is Dictionary else J.g(T_, "out")))) or J.t((T_.get("won") if T_ is Dictionary else J.g(T_, "won")))) or (not J.eq((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), J.add((T_.get("d") if T_ is Dictionary else J.g(T_, "d")), (T_.get("r") if T_ is Dictionary else J.g(T_, "r")))))):
 		return null
-		pass
 	var i = J.gi((T_.get("b") if T_ is Dictionary else J.g(T_, "b")), J.bxor(J.mc_indexOf((T_.get("b") if T_ is Dictionary else J.g(T_, "b")), (-1.0)), 1.0))
 	return ({"k": "tour", "i": i, "r": (T_.get("r") if T_ is Dictionary else J.g(T_, "r"))} if J.t(J.gi(PIT_CHAMPS, i)) else null)
 
@@ -807,7 +786,6 @@ static func tourAfter(won = null):
 	var T_ = J.g(pitSt(), "tour")
 	if not (T_ is Array or T_ is Dictionary or (T_ and T_ == T_)):
 		return ""
-		pass
 	var b = (T_.get("b") if T_ is Dictionary else J.g(T_, "b"))
 	var next = []
 	var p = 0.0
@@ -841,7 +819,6 @@ static func tourAfter(won = null):
 		if T_ is Dictionary: T_["out"] = true
 		else: J.sk(T_, "out", true)
 		return "You are out of the tournament."
-		pass
 	if J.eq((float(next.size()) if next is Array else J.length_(next)), 1.0):
 		if T_ is Dictionary: T_["won"] = true
 		else: J.sk(T_, "won", true)
@@ -857,7 +834,6 @@ static func tourAfter(won = null):
 		J.sk_acc(_o5, "gold", _t6)
 		L_GamePlayer.tally("tourWins")
 		return (((((((("You win the tournament: +" + J.s(tt)) + " tokens, +") + J.s(g)) + " gold") + (" (High Sun crowds)" if J.gt(tk, 1.0) else "")) + ".") + J.s(L_GamePurse.psTour())) + J.s(L_GameSpokes.spkTourDread()))
-		pass
 	return (("Through to the " + ("final" if J.eq((float(next.size()) if next is Array else J.length_(next)), 2.0) else "semi-final")) + ".")
 
 static func pitExhibit():
@@ -877,11 +853,9 @@ static func pitExBet(side = null, bet = null):
 	var P_ = pitSt()
 	if (((not (PIT_ON is Array or PIT_ON is Dictionary or (PIT_ON and PIT_ON == PIT_ON)) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))) or not J.t(pitOpen())) or J.eq((P_.get("exD") if P_ is Dictionary else J.g(P_, "exD")), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))):
 		return null
-		pass
 	bet = J.m_floor((J.n(bet) if J.t(J.n(bet)) else 0.0))
 	if (J.lt(bet, 1.0) or J.gt(bet, pitBetMax())):
 		return null
-		pass
 	var _d1 = pitExhibit()
 	var a = (_d1[0] if _d1 is Array and _d1.size() > 0 else J.gi(_d1, 0.0))
 	var b = (_d1[1] if _d1 is Array and _d1.size() > 1 else J.gi(_d1, 1.0))

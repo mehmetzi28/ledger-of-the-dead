@@ -38,7 +38,7 @@ static func _top():
 		var _t3 = (J.g((L_GameData.S.get("coll") if L_GameData.S is Dictionary else J.g(L_GameData.S, "coll")), "u") if J.t((L_GameData.S.get("coll") if L_GameData.S is Dictionary else J.g(L_GameData.S, "coll"))) else (L_GameData.S.get("coll") if L_GameData.S is Dictionary else J.g(L_GameData.S, "coll")))
 		return J.length_((_t3 if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else []))
 	var _f4 = func():
-		var _f5 = func(n = null, i = null):
+		var _f5 = func(_n = null, i = null):
 			return setDone(i)
 		return J.length_(J.mc_filter(L_GameGateRules.SET_NAMES, _f5))
 	var _f6 = func():
@@ -99,7 +99,6 @@ static func titleInscribe(id = null):
 	var t = J.gi(L_GamePlayer.TITLE, id)
 	if ((((not (t is Array or t is Dictionary or (t and t == t)) or not J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")))) or not J.t(J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "got"))) or not J.t(J.gi(J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "got"), id))) or J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle")):
 		return false
-		pass
 	var _f1 = func(x = null):
 		return J.gi(L_GamePlayer.TITLE, x)
 	if L_GameData.S is Dictionary: L_GameData.S["insc"] = (J.mc_filter((L_GameData.S.get("insc") if L_GameData.S is Dictionary else J.g(L_GameData.S, "insc")), _f1) if J.call_static("Array", "isArray", [(L_GameData.S.get("insc") if L_GameData.S is Dictionary else J.g(L_GameData.S, "insc"))]) else [])
@@ -116,12 +115,10 @@ static func titleInscribe(id = null):
 			pass
 		L_GamePlayer.syncArmy()
 		return true
-		pass
 	var _f4 = func(x_2 = null):
 		return J.eq(famOf(J.gi(L_GamePlayer.TITLE, x_2)), famOf(t))
 	if (J.ge(J.length_((L_GameData.S.get("insc") if L_GameData.S is Dictionary else J.g(L_GameData.S, "insc"))), inscSlots()) or J.mc_some((L_GameData.S.get("insc") if L_GameData.S is Dictionary else J.g(L_GameData.S, "insc")), _f4)):
 		return false
-		pass
 	var _f5 = func():
 		J.mc_push((L_GameData.S.get("insc") if L_GameData.S is Dictionary else J.g(L_GameData.S, "insc")), id)
 	L_GameRuns.vitals(_f5)
@@ -134,13 +131,10 @@ static func inscWhy(id = null):
 	var L_ = ((L_GameData.S.get("insc") if L_GameData.S is Dictionary else J.g(L_GameData.S, "insc")) if J.call_static("Array", "isArray", [(L_GameData.S.get("insc") if L_GameData.S is Dictionary else J.g(L_GameData.S, "insc"))]) else [])
 	if (not (t is Array or t is Dictionary or (t and t == t)) or not ((J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) and J.t(J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "got"))) and J.t(J.gi(J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "got"), id)))):
 		return "not earned"
-		pass
 	if J.mc_includes(L_, id):
 		return ""
-		pass
 	if J.ge((float(L_.size()) if L_ is Array else J.length_(L_)), inscSlots()):
 		return ((("next slot at " + J.s(J.gi(INSC_AT, inscSlots()))) + " titles") if J.lt(inscSlots(), (float(INSC_AT.size()) if INSC_AT is Array else J.length_(INSC_AT))) else "every slot is used")
-		pass
 	var _f1 = func(x = null):
 		return (J.eq(famOf(J.gi(L_GamePlayer.TITLE, x)), famOf(t)) if J.t(J.gi(L_GamePlayer.TITLE, x)) else J.gi(L_GamePlayer.TITLE, x))
 	var o = J.mc_find(L_, _f1)
@@ -150,7 +144,6 @@ static func inscDmgK():
 	var r = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
 	if (not (r is Array or r is Dictionary or (r and r == r)) or not (INSC_ON is Array or INSC_ON is Dictionary or (INSC_ON and INSC_ON == INSC_ON))):
 		return 1.0
-		pass
 	var k = 1.0
 	var g = inscFam("gate")
 	if (((((g is Array or g is Dictionary or (g and g == g)) and not J.t((r.get("tw") if r is Dictionary else J.g(r, "tw")))) and not J.t((r.get("rift") if r is Dictionary else J.g(r, "rift")))) and not J.t((r.get("siege") if r is Dictionary else J.g(r, "siege")))) and ((r.get("di") if r is Dictionary else J.g(r, "di")) != null)):
@@ -193,7 +186,6 @@ static func inscDrop():
 static func inscFix(g = null):
 	if not J.has_key(g, "insc"):
 		return null
-		pass
 	var got = ((J.g((g.get("ti") if g is Dictionary else J.g(g, "ti")), "got") if J.t((g.get("ti") if g is Dictionary else J.g(g, "ti"))) else (g.get("ti") if g is Dictionary else J.g(g, "ti"))) if J.t((J.g((g.get("ti") if g is Dictionary else J.g(g, "ti")), "got") if J.t((g.get("ti") if g is Dictionary else J.g(g, "ti"))) else (g.get("ti") if g is Dictionary else J.g(g, "ti")))) else {})
 	var out = []
 	var fams = {}
@@ -323,7 +315,6 @@ static func titleHint(t = null):
 static func collFix(g = null):
 	if not J.has_key(g, "coll"):
 		return null
-		pass
 	var c = ((g.get("coll") if g is Dictionary else J.g(g, "coll")) if (J.t((g.get("coll") if g is Dictionary else J.g(g, "coll"))) and J.eq(J.typeof_((g.get("coll") if g is Dictionary else J.g(g, "coll"))), "object")) else {})
 	var o = {}
 	for k in J.keys(c):
@@ -391,7 +382,6 @@ static func cosOwned(kind = null, id = null):
 	var c = (J.gi(J.gi(COS, kind), id) if J.t(J.gi(COS, kind)) else J.gi(COS, kind))
 	if not (c is Array or c is Dictionary or (c and c == c)):
 		return false
-		pass
 	var _d1 = (c.get("src") if c is Dictionary else J.g(c, "src"))
 	var w = (_d1[0] if _d1 is Array and _d1.size() > 0 else J.gi(_d1, 0.0))
 	var a = (_d1[1] if _d1 is Array and _d1.size() > 1 else J.gi(_d1, 1.0))
@@ -412,10 +402,8 @@ static func cosOf(kind = null):
 static func cosWear(kind = null, id = null):
 	if not J.t(J.gi(COS, kind)):
 		return false
-		pass
 	if ((id != null) and not J.t(cosOwned(kind, id))):
 		return false
-		pass
 	if L_GameData.S is Dictionary: L_GameData.S["cos"] = ((L_GameData.S.get("cos") if L_GameData.S is Dictionary else J.g(L_GameData.S, "cos")) if (J.t((L_GameData.S.get("cos") if L_GameData.S is Dictionary else J.g(L_GameData.S, "cos"))) and J.eq(J.typeof_((L_GameData.S.get("cos") if L_GameData.S is Dictionary else J.g(L_GameData.S, "cos"))), "object")) else {})
 	else: J.sk(L_GameData.S, "cos", ((L_GameData.S.get("cos") if L_GameData.S is Dictionary else J.g(L_GameData.S, "cos")) if (J.t((L_GameData.S.get("cos") if L_GameData.S is Dictionary else J.g(L_GameData.S, "cos"))) and J.eq(J.typeof_((L_GameData.S.get("cos") if L_GameData.S is Dictionary else J.g(L_GameData.S, "cos"))), "object")) else {}))
 	if ((id == null) or J.eq(J.gi((L_GameData.S.get("cos") if L_GameData.S is Dictionary else J.g(L_GameData.S, "cos")), kind), id)):
@@ -444,7 +432,6 @@ static func cosTotal():
 static func cosFix(g = null):
 	if not J.has_key(g, "cos"):
 		return null
-		pass
 	var c = ((g.get("cos") if g is Dictionary else J.g(g, "cos")) if (J.t((g.get("cos") if g is Dictionary else J.g(g, "cos"))) and J.eq(J.typeof_((g.get("cos") if g is Dictionary else J.g(g, "cos"))), "object")) else {})
 	var o = {}
 	for k in J.keys(c):

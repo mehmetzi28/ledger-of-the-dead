@@ -64,11 +64,11 @@ static func plate(w: int, h: int, o: Dictionary) -> ImageTexture:
 				c = INK
 			elif d <= rim:
 				c = rc
-				if y < h / 2 and dy <= dx:
+				if y < h >> 1 and dy <= dx:
 					c = rc.lightened(0.22)   # light from above
-				elif y >= h / 2 and dy <= dx:
+				elif y >= h >> 1 and dy <= dx:
 					c = rc.darkened(0.35)
-				elif x >= w / 2:
+				elif x >= w >> 1:
 					c = rc.darkened(0.15)
 				if d == rim:
 					c = c.darkened(0.3)

@@ -124,31 +124,23 @@ static func crPostable(m = null):
 static func crAddWhy(t = null):
 	if not J.t(cryptOpen()):
 		return "Needs the Crypt."
-		pass
 	if (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")):
 		return "Only in town."
-		pass
 	if (not J.t(J.gi(CR_ROOM, t)) or (t is String and t == "treasure")):
 		return "No such room."
-		pass
 	if J.ge(J.length_(J.g(crGet(), "rooms")), cryptCap()):
 		return (("The crypt holds " + J.s(cryptCap())) + " rooms at this Crypt level.")
-		pass
 	if ((t is String and t == "shrine") and not ((not J.eq(J.typeof_(L_GameSpirit.SPIRIT_ON), "undefined")) and (L_GameSpirit.SPIRIT_ON is Array or L_GameSpirit.SPIRIT_ON is Dictionary or (L_GameSpirit.SPIRIT_ON and L_GameSpirit.SPIRIT_ON == L_GameSpirit.SPIRIT_ON)))):
 		return "Needs the spirits."
-		pass
 	if ((t is String and t == "works") and not ((not J.eq(J.typeof_(L_GameWorkshop.CONS_ON), "undefined")) and (L_GameWorkshop.CONS_ON is Array or L_GameWorkshop.CONS_ON is Dictionary or (L_GameWorkshop.CONS_ON and L_GameWorkshop.CONS_ON == L_GameWorkshop.CONS_ON)))):
 		return "Needs the constructs."
-		pass
 	if J.lt(J.g(L_GameData.S, "gold"), crRoomG()):
 		return (("Needs " + J.s(crRoomG())) + " gold.")
-		pass
 	return ""
 
 static func crAdd(t = null):
 	if J.t(crAddWhy(t)):
 		return false
-		pass
 	var C = crSt()
 	var ti = (J.length_((C.get("rooms") if C is Dictionary else J.g(C, "rooms"))) - 1.0)
 	var _o1 = L_GameData.S
@@ -172,13 +164,10 @@ static func crRetype(i = null, t = null):
 	var R = J.gi((C.get("rooms") if C is Dictionary else J.g(C, "rooms")), J.bor(i, 0.0))
 	if ((((((not J.t(cryptOpen()) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))) or not (R is Array or R is Dictionary or (R and R == R))) or J.eq((R.get("t") if R is Dictionary else J.g(R, "t")), "treasure")) or not J.mc_includes(CR_TYPES, t)) or J.eq((R.get("t") if R is Dictionary else J.g(R, "t")), t)) or J.lt(J.g(L_GameData.S, "gold"), CR_RETYPE)):
 		return false
-		pass
 	if ((t is String and t == "shrine") and not ((not J.eq(J.typeof_(L_GameSpirit.SPIRIT_ON), "undefined")) and (L_GameSpirit.SPIRIT_ON is Array or L_GameSpirit.SPIRIT_ON is Dictionary or (L_GameSpirit.SPIRIT_ON and L_GameSpirit.SPIRIT_ON == L_GameSpirit.SPIRIT_ON)))):
 		return false
-		pass
 	if ((t is String and t == "works") and not ((not J.eq(J.typeof_(L_GameWorkshop.CONS_ON), "undefined")) and (L_GameWorkshop.CONS_ON is Array or L_GameWorkshop.CONS_ON is Dictionary or (L_GameWorkshop.CONS_ON and L_GameWorkshop.CONS_ON == L_GameWorkshop.CONS_ON)))):
 		return false
-		pass
 	var _o1 = L_GameData.S
 	var _t2 = (J.n(J.g(_o1, "gold")) - J.n(CR_RETYPE))
 	J.sk_acc(_o1, "gold", _t2)
@@ -193,17 +182,14 @@ static func crPost(uid = null, i = null):
 	var m = J.mc_find(((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve")) if J.t((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve"))) else []), _f1)
 	if ((not J.t(cryptOpen()) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))) or not J.t(crPostable(m))):
 		return false
-		pass
 	if ((i == null) or J.lt(i, 0.0)):
 		J.del(m, "post")
 		return true
-		pass
 	i = J.bor(i, 0.0)
 	var _f2 = func(x_1 = null):
 		return (not J.eq(x_1, m))
 	if (not J.t(J.gi((C.get("rooms") if C is Dictionary else J.g(C, "rooms")), i)) or J.ge(J.length_(J.mc_filter(crPosts(i), _f2)), CR_POST)):
 		return false
-		pass
 	if m is Dictionary: m["post"] = i
 	else: J.sk(m, "post", i)
 	return true
@@ -214,31 +200,23 @@ static func crTrapWhy(i = null, k = null):
 	var T_ = J.gi(CR_TRAP, k)
 	if not J.t(cryptOpen()):
 		return "Needs the Crypt."
-		pass
 	if (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")):
 		return "Only in town."
-		pass
 	if (not (R is Array or R is Dictionary or (R and R == R)) or not (T_ is Array or T_ is Dictionary or (T_ and T_ == T_))):
 		return "No such trap."
-		pass
 	if J.ge(J.length_((R.get("tr") if R is Dictionary else J.g(R, "tr"))), CR_TRAPS):
 		return "Two traps a room."
-		pass
 	if J.mc_includes((R.get("tr") if R is Dictionary else J.g(R, "tr")), k):
 		return "Already set here."
-		pass
 	if J.lt(J.g(L_GameData.S, "gold"), crTrapG(T_)):
 		return (("Needs " + J.s(crTrapG(T_))) + " gold.")
-		pass
 	if (J.t((T_.get("d") if T_ is Dictionary else J.g(T_, "d"))) and J.lt(((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust")) if J.t((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust"))) else 0.0), (T_.get("d") if T_ is Dictionary else J.g(T_, "d")))):
 		return (("Needs " + J.s((T_.get("d") if T_ is Dictionary else J.g(T_, "d")))) + " bone dust.")
-		pass
 	return ""
 
 static func crTrap(i = null, k = null):
 	if J.t(crTrapWhy(i, k)):
 		return false
-		pass
 	var T_ = J.gi(CR_TRAP, k)
 	var _o1 = L_GameData.S
 	var _t2 = (J.n(J.g(_o1, "gold")) - J.n(crTrapG(T_)))
@@ -260,18 +238,15 @@ static func crUntrap(i = null, k = null):
 	var R = J.gi(J.g(crSt(), "rooms"), J.bor(i, 0.0))
 	if (not (R is Array or R is Dictionary or (R and R == R)) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))):
 		return false
-		pass
 	var j = J.mc_indexOf((R.get("tr") if R is Dictionary else J.g(R, "tr")), k)
 	if J.lt(j, 0.0):
 		return false
-		pass
 	J.mc_splice((R.get("tr") if R is Dictionary else J.g(R, "tr")), j, 1.0)
 	return true
 
 static func crShare(v = null):
 	if (not J.mc_includes(CR_SHARES, J.n(v)) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))):
 		return false
-		pass
 	var _o1 = crSt()
 	var _t2 = J.n(v)
 	if _o1 is Dictionary: _o1["share"] = _t2
@@ -281,7 +256,6 @@ static func crShare(v = null):
 static func crDefault():
 	if (not J.t(cryptOpen()) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))):
 		return false
-		pass
 	var C = crSt()
 	var want = ["stair", "hall", "vault", "maze", "hall", "stair", "vault"]
 	while (J.lt(J.length_((C.get("rooms") if C is Dictionary else J.g(C, "rooms"))), cryptCap()) and J.gt(J.g(L_GameData.S, "gold"), (J.n(crRoomG()) * 3.0))):
@@ -295,7 +269,6 @@ static func crDefault():
 static func crAutoPost():
 	if not J.t(cryptOpen()):
 		return null
-		pass
 	var C = crSt()
 	var _f1 = func(m = null):
 		return crPostable(m)
@@ -364,7 +337,6 @@ static func crBand(day = null):
 	var L_ = crBandsOpen()
 	if (J.mc_includes(L_, "delvers") and J.eq(J.mod(L_GameRivalTrials.dayHash(day, 3553.0), 3.0), 0.0)):
 		return "delvers"
-		pass
 	return J.gi(L_, J.mod(L_GameRivalTrials.dayHash(day, 2980.0), (float(L_.size()) if L_ is Array else J.length_(L_))))
 
 static func crGap():
@@ -707,7 +679,6 @@ static func crSim(rooms = null, party = null, watch = null, seed_ = null):
 static func cryptNight():
 	if not J.t(crTonight()):
 		return null
-		pass
 	var C = (L_GameData.S.get("crypt") if L_GameData.S is Dictionary else J.g(L_GameData.S, "crypt"))
 	var day = (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))
 	var band = crBand(day)
@@ -898,7 +869,7 @@ static func crRepelled(C = null, L_ = null, band = null, res = null):
 		pass
 	L_GameSpokes.spkField(L_, band, res, risen)
 
-static func crRobbed(C = null, L_ = null, band = null, res = null):
+static func crRobbed(C = null, L_ = null, band = null, _res = null):
 	J.del(C, "streak")
 	L_GamePlayer.tally("crRobbed")
 	if (band is String and band == "thieves"):
@@ -917,7 +888,6 @@ static func crRobbed(C = null, L_ = null, band = null, res = null):
 			L_GamePlayer.tally("crStolen")
 			pass
 		return null
-		pass
 	var take = J.m_round(((J.n((J.g(L_GameData.S, "gold") if J.t(J.g(L_GameData.S, "gold")) else 0.0)) * J.n(((C.get("share") if C is Dictionary else J.g(C, "share")) if J.t((C.get("share") if C is Dictionary else J.g(C, "share"))) else 0.1))) * (0.5 + J.div(J.mod(L_GameRivalTrials.dayHash((L_.get("day") if L_ is Dictionary else J.g(L_, "day")), 2467.0), 51.0), 100.0))))
 	J.sk_acc(L_GameData.S, "gold", J.m_max_v([0.0, (J.n(J.g(L_GameData.S, "gold")) - J.n(take))]))
 	if L_ is Dictionary: L_["lost"] = take
@@ -930,7 +900,7 @@ static func crRobbed(C = null, L_ = null, band = null, res = null):
 	var withT = J.mc_filter(J.mc_map((C.get("rooms") if C is Dictionary else J.g(C, "rooms")), _f4), _f5)
 	if J.t((float(withT.size()) if withT is Array else J.length_(withT))):
 		var _d6 = J.gi(withT, J.mod(L_GameRivalTrials.dayHash((L_.get("day") if L_ is Dictionary else J.g(L_, "day")), 949.0), (float(withT.size()) if withT is Array else J.length_(withT))))
-		var i_1 = (_d6[0] if _d6 is Array and _d6.size() > 0 else J.gi(_d6, 0.0))
+		var _i_1 = (_d6[0] if _d6 is Array and _d6.size() > 0 else J.gi(_d6, 0.0))
 		var R_2 = (_d6[1] if _d6 is Array and _d6.size() > 1 else J.gi(_d6, 1.0))
 		if L_ is Dictionary: L_["broke"] = J.g(J.gi(CR_TRAP, J.mc_pop((R_2.get("tr") if R_2 is Dictionary else J.g(R_2, "tr")))), "name")
 		else: J.sk(L_, "broke", J.g(J.gi(CR_TRAP, J.mc_pop((R_2.get("tr") if R_2 is Dictionary else J.g(R_2, "tr")))), "name"))
@@ -941,31 +911,24 @@ static func crLine(L_ = null):
 	var X = L_GameSpokes.spkCryptLine(L_)
 	if J.t((L_.get("won") if L_ is Dictionary else J.g(L_, "won"))):
 		return (((((((((J.s((B.get("name") if B is Dictionary else J.g(B, "name"))) + " came in the night and were repelled: +") + J.s((J.g(L_, "gold") if J.t(J.g(L_, "gold")) else 0.0))) + " gold") + ((((", " + J.s((L_.get("tro") if L_ is Dictionary else J.g(L_, "tro")))) + " troph") + ("ies" if J.gt((L_.get("tro") if L_ is Dictionary else J.g(L_, "tro")), 1.0) else "y")) if J.t((L_.get("tro") if L_ is Dictionary else J.g(L_, "tro"))) else "")) + ((", " + J.s((L_.get("item") if L_ is Dictionary else J.g(L_, "item")))) if J.t((L_.get("item") if L_ is Dictionary else J.g(L_, "item"))) else "")) + (((", and " + J.s((L_.get("body") if L_ is Dictionary else J.g(L_, "body")))) + " rises in your Reserve") if J.t((L_.get("body") if L_ is Dictionary else J.g(L_, "body"))) else "")) + ".") + (((" The purse: " + J.s((L_.get("ps") if L_ is Dictionary else J.g(L_, "ps")))) + ".") if J.t((L_.get("ps") if L_ is Dictionary else J.g(L_, "ps"))) else "")) + J.s(X))
-		pass
 	return (((((J.s((B.get("name") if B is Dictionary else J.g(B, "name"))) + " got into your treasure room: ") + ((J.s((L_.get("stole") if L_ is Dictionary else J.g(L_, "stole"))) + " was carried off") if J.t((L_.get("stole") if L_ is Dictionary else J.g(L_, "stole"))) else (("-" + J.s(((L_.get("lost") if L_ is Dictionary else J.g(L_, "lost")) if J.t((L_.get("lost") if L_ is Dictionary else J.g(L_, "lost"))) else 0.0))) + " gold"))) + ((("; your " + J.s((L_.get("broke") if L_ is Dictionary else J.g(L_, "broke")))) + " is broken") if J.t((L_.get("broke") if L_ is Dictionary else J.g(L_, "broke"))) else "")) + ".") + J.s(X))
 
 static func crWatchWhy():
 	if not J.t(cryptOpen()):
 		return "Needs the Crypt."
-		pass
 	if (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")):
 		return "Only in town."
-		pass
 	if not J.t(crTonight()):
 		return "No one is coming tonight."
-		pass
 	if J.eq(J.g((L_GameData.S.get("crypt") if L_GameData.S is Dictionary else J.g(L_GameData.S, "crypt")), "watch"), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))):
 		return "You stand watch tonight."
-		pass
 	if J.lt((L_GameData.S.get("watches") if L_GameData.S is Dictionary else J.g(L_GameData.S, "watches")), 1.0):
 		return "Needs a watch."
-		pass
 	return ""
 
 static func crWatch():
 	if J.t(crWatchWhy()):
 		return false
-		pass
 	var _o1 = L_GameData.S
 	var _t2 = J.n((_o1.get("watches") if _o1 is Dictionary else J.g(_o1, "watches")))
 	if _o1 is Dictionary: _o1["watches"] = _t2 + -1.0

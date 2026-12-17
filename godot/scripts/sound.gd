@@ -358,20 +358,20 @@ func set_music(info: Dictionary) -> void:
 
 ## The recorded track for a place, or "" when it has none: town:BAND, gN (the gates), tower:N, rift, boss:NAME[|2].
 static func track_for(scene: String) -> String:
-	var name := ""
+	var file := ""
 	if scene.begins_with("boss:"):
 		var two := scene.ends_with("|2")
 		var list: Array = BOSS2_TRACKS if two else BOSS_TRACKS
 		var boss := scene.substr(5).trim_suffix("|2")
-		name = list[absi(boss.hash()) % list.size()]
+		file = list[absi(boss.hash()) % list.size()]
 	elif scene.begins_with("tower"):
-		name = "tower"
+		file = "tower"
 	elif scene.begins_with("town:"):
-		name = "town_" + scene.substr(5)
+		file = "town_" + scene.substr(5)
 	else:
-		name = scene
-	var path := MUSIC_DIR + name + ".ogg"
-	return path if name != "" and ResourceLoader.exists(path) else ""
+		file = scene
+	var path := MUSIC_DIR + file + ".ogg"
+	return path if file != "" and ResourceLoader.exists(path) else ""
 
 
 ## A recorded track as a theme: it fades in and out with the others (_process) and loops.
@@ -388,8 +388,8 @@ func _start_track(path: String) -> Dictionary:
 
 
 ## A short recorded phrase over the music (a room won, the defeat), once; the music under it dips while it plays.
-func sting(name: String) -> void:
-	var path := MUSIC_DIR + name + ".ogg"
+func sting(sting_name: String) -> void:
+	var path := MUSIC_DIR + sting_name + ".ogg"
 	if not music_on or not ResourceLoader.exists(path):
 		return
 	var p := _player("Music")
@@ -411,7 +411,7 @@ func _fade_all() -> void:
 func _start_theme(info: Dictionary) -> Dictionary:
 	var P: Dictionary = info.P
 	var M: Array = info.mode
-	var root := float(P.root)
+	var _root := float(P.root)
 	var th := {"P": P, "M": M, "V": info.get("voice"), "fade": 0.0, "fading": false, "players": [], "a": int(info.seed) & 0xffffffff,
 		"next": _t + 1.2, "step": 0, "wander": 0, "shift": 0, "cut": float(P.cut), "water": P.get("noise") == "water"}
 	# R85: the loops (pad, sub, noise) take ~150 ms to make, so they are made off the main thread, once per piece of
@@ -554,6 +554,7 @@ func _tick(th: Dictionary) -> void:
 		if s == 0 and P.get("atonal"):
 			th.shift = floori(_rand(th) * 12) - 6
 		if half and P.get("lead"):
+			@warning_ignore("integer_division")
 			var i := s / 2
 			var d = null
 			if i < L:
@@ -793,11 +794,11 @@ static func make_amb(kind: String) -> AudioStreamWAV:
 			var at := 0
 			while at < n - 3000:
 				at += int(r.randf_range(0.01, 0.18) * RATE * (3.0 if r.randf() < 0.15 else 1.0))
-				var len := r.randi_range(40, 260)
+				var span := r.randi_range(40, 260)
 				var amp := r.randf_range(0.15, 0.9) * (1.6 if r.randf() < 0.08 else 1.0)
-				for k in len:
+				for k in span:
 					if at + k < n:
-						pops[at + k] += r.randf_range(-1.0, 1.0) * amp * exp(-6.0 * k / len)
+						pops[at + k] += r.randf_range(-1.0, 1.0) * amp * exp(-6.0 * k / span)
 			pops = _biquad(pops, "highpass", 1400.0, 0.7, 1)
 			for i in n:
 				buf[i] += pops[i] * 0.55

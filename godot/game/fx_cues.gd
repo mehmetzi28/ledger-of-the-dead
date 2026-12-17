@@ -34,7 +34,6 @@ static func cueOf(mv = null):
 static func threatKeys(e = null):
 	if (((not (e is Array or e is Dictionary or (e and e == e)) or not J.t((e.get("charging") if e is Dictionary else J.g(e, "charging")))) or not J.gt((e.get("hp") if e is Dictionary else J.g(e, "hp")), 0.0)) or not J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")))):
 		return []
-		pass
 	var mv = ((e.get("move") if e is Dictionary else J.g(e, "move")) if J.t((e.get("move") if e is Dictionary else J.g(e, "move"))) else (e.get("abil") if e is Dictionary else J.g(e, "abil")))
 	var at = J.g(cueOf(mv), "at")
 	var _f1 = func(u = null):
@@ -45,36 +44,29 @@ static func threatKeys(e = null):
 	var K = _f2
 	if (at is String and at == "p"):
 		return ["p"]
-		pass
 	if (at is String and at == "all"):
 		return J.mc_map(side, K)
-		pass
 	if (at is String and at == "front"):
 		var _f3 = func(u_2 = null):
 			return (J.eq(L_GameGateRules.rowOf(u_2), "f") if J.t((not J.eq((u_2.get("id") if u_2 is Dictionary else J.g(u_2, "id")), "p"))) else (not J.eq((u_2.get("id") if u_2 is Dictionary else J.g(u_2, "id")), "p")))
 		var f = J.mc_filter(side, _f3)
 		return J.mc_map((f if J.t((float(f.size()) if f is Array else J.length_(f))) else [(L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))]), K)
-		pass
 	if (at is String and at == "back"):
 		var _f4 = func(u_3 = null):
 			return J.eq(L_GameGateRules.rowOf(u_3), "b")
 		return J.mc_map(J.mc_filter(side, _f4), K)
-		pass
 	if (at is String and at == "one"):
 		var k = ((e.get("edictT") if e is Dictionary else J.g(e, "edictT")) if (mv is String and mv == "edict") else ((e.get("blockT") if e is Dictionary else J.g(e, "blockT")) if (mv is String and mv == "block") else null))
 		if (k != null):
 			return [J.s(k)]
-			pass
 		var m = (L_GameBossKits.strongestMinion() if J.eq(J.typeof_(J.fv(L_GameBossKits.strongestMinion)), "function") else null)
 		return [(J.fcall(K, [m]) if (m is Array or m is Dictionary or (m and m == m)) else "p")]
-		pass
 	return []
 
 static func threatMap():
 	var m = J.new_obj("Map", [])
 	if (not J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle"))):
 		return m
-		pass
 	for e in J.iter((J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "enemies") if J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "enemies")) else [])):
 		var ks = threatKeys(e)
 		if not J.t((float(ks.size()) if ks is Array else J.length_(ks))):
@@ -95,7 +87,6 @@ static func evoLook(o = null):
 	var L_ = J.gi(STAGE_LOOK, J.m_min_v([st, ((float(STAGE_LOOK.size()) if STAGE_LOOK is Array else J.length_(STAGE_LOOK)) - 1.0)]))
 	if not (L_ is Array or L_ is Dictionary or (L_ and L_ == L_)):
 		return null
-		pass
 	var f = ["drop-shadow(0 0 1px #0a0807)", "drop-shadow(0 0 1px #0a0807)"]
 	if J.t((L_.get("glow") if L_ is Dictionary else J.g(L_, "glow"))):
 		J.mc_push(f, (("drop-shadow(0 0 3px " + J.s((J.gi(ROLE_GLOW, (o.get("role") if o is Dictionary else J.g(o, "role"))) if J.t(J.gi(ROLE_GLOW, (o.get("role") if o is Dictionary else J.g(o, "role")))) else "#c9b98f"))) + ")"))
@@ -106,10 +97,4 @@ static func fxQuiet():
 	var _xs1 = J.exc_save()
 	var _t2 = ((not not J.t((L_Scenes.VIEW.get("calm") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "calm")))) if J.t((not not J.t((L_Scenes.VIEW.get("calm") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "calm"))))) else L_Fx.fxReduced())
 	return (_t2 if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else L_Scenes.fxLight())
-	pass
-	if J.exc != null:
-		var e = J.exc_take()
-		return true
-		pass
-	J.exc_restore(_xs1)
 
