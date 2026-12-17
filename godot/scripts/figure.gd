@@ -114,12 +114,16 @@ func build(u: Dictionary, cam_basis: Basis, art: Texture2D = null) -> void:
 	_foe = foe
 	if art == null:
 		_make_rig()
+	# your dead stand a little smaller than the foes (a full army of ten would otherwise fill its half of the room);
+	# a raised boss is a head taller than its fellows, not twice their size
+	var bs := 1.0 if foe or hero else 0.86
 	if boss:
-		_body.scale = Vector3.ONE * 1.7
-		_height *= 1.7
+		bs *= 1.7 if foe else 1.3
 	elif elite:
-		_body.scale = Vector3.ONE * 1.12
-		_height *= 1.12
+		bs *= 1.12
+	if bs != 1.0:
+		_body.scale = Vector3.ONE * bs
+		_height *= bs
 
 	if art:
 		# the game's own painting of this creature, standing on its disc like a paper figure on a board
