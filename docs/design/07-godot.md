@@ -69,8 +69,20 @@ it prints draw calls, objects, lights and meshes a frame; `--perfoff=shadow,omni
 them and `--perfdump` lists the meshes by how often they repeat. Draw calls are what costs on the Compatibility
 renderer. Still pieces that repeat (grass, trees, graves, candles, wall bays) are folded into one MultiMesh each once a
 place is built (`scripts/batch.gd`; things that move are marked with meta `live` and left alone); tiny pieces cast no
-shadow; the sun uses one orthogonal shadow map (the camera is orthogonal) and the camp fire a two-pass shadow. That took
+shadow; the sun uses one orthogonal shadow map (the camera is orthogonal) and the camp fire a cube shadow (Compatibility has no dual paraboloid). That took
 the valley from about 2,350 to 860 draw calls a frame, the camp from 1,750 to 1,090 and the rooms down about 20%.
+`--perf` also turns vsync off and prints frames a second, the mean and worst frame and the render time on the CPU and
+GPU. `_box` and `_cyl` in `arena.gd` share one mesh per size, so their copies batch too (never change a shape you got
+from them). Measured 2026-12-17 on an RTX 4060 laptop (day 101 save, 1600x900): valley and town about 390 fps, a room
+about 345, a fight about 185 and every page over the camp about 210 (the GPU takes about 2 ms everywhere; the camp's
+cost is the fire's shadow, about 2 ms of draw calls on the CPU for the dead round it; a fight's extra is script time).
+The fire had asked for a dual paraboloid shadow, which printed an error every frame; that alone cost ~165 -> ~210 fps.
+
+Load times: `--times` (with a display) prints the title, the rules' start, the save's load, each page and entering a
+gate; `--times=bg` compiles the rules behind the title as the game does. Compiling the rules (`load` of
+`rules_order.gd`, the whole of `res://game`) takes about 35 s from source on that PC, so the game starts it on a
+worker thread when the title shows (`Bridge.preload_rules`); test runners never call it. After that: a save loads in
+about 0.6 s, a page in 0.1-0.5 s (Army is the slowest, first time), a gate in 0.2 s.
 
 ## Rules for work
 
