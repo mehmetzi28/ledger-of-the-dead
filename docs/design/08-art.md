@@ -41,12 +41,17 @@ Blue and purple stay reserved for Rare and Epic items and for mana. Fonts stay C
 | Quaternius Fantasy Props MegaKit (Standard) | room dressing: bookcases, shelves, banners, chandeliers, chains, stores, weapon stands, clutter; the yard's camp kit | `godot/art/quaternius/props` |
 | Quaternius Stylized Nature MegaKit (Standard) | grass, ferns, toadstools, pebbles, dead, twisted and pine trees in the yard, earth rooms and valley | `godot/art/quaternius/nature` |
 | Quaternius Animated Monster Pack | the winged devil (imps, Archdevil, Abaddon, King of Hell), the bat (Stone Gargoyle), the slime (The Hunger) | `godot/art/quaternius/monsters` |
+| Quaternius Ultimate Monsters (A7) | the horned demon (lesser devils), the orc (Thorn Troll), ghosts (wraiths), the armoured fly (Lord of Flies) | `godot/art/quaternius/ultimate` |
+| Quaternius Ultimate Animated Animals (A7) | the wolf (hounds) | `godot/art/quaternius/animals` |
+| OpenGameArt CC0 models (A7) | a rat (rats), a stinging spider-bug (beetles, mites, crawlers, weavers), a stone knight (golems, the glass sentinel) | `godot/art/oga` |
 
 Mehmet, 2026-12-16 (after A1-A5): "Can you mix it with quaternius models and will you add more details to do
 background." Quaternius packs are mixed in where KayKit has nothing. Their glTFs are copied by a script that drops the
 normal and roughness maps and darkens the colour maps with the same recipe (nature: saturation 0.3, brightness 0.5).
-The Ultimate Monsters pack (demons, orcs, yeti) is only on Google Drive, which refused downloads that day (quota);
-try again later for the devils and orcs.
+The Ultimate Monsters and Ultimate Animated Animals packs are only on Google Drive; on Dec 17 single files came down
+from `drive.usercontent.google.com/download?id=FILE_ID&export=download&confirm=t` (the folder pages list the file ids),
+which avoids the zip's quota. Their cute googly eyes are the one thing that fights the look: the atlas's eye-white cell
+is made a dim ember and lit by `Atlas_Glow.png` (emission multiplied, so only that cell glows), so they stare out red.
 
 How to fetch a pack again: itch.io's free download (see the project notes); Kenney's site does not answer the cloud
 container.
@@ -63,8 +68,11 @@ by 35%, so two kinds wearing the same body still differ. The packs' hats are hid
   mender mage, others minion). A raised spirit is a pale hooded shade.
 - Living foes by material: metal a knight, cloth a mage (casters) or a hooded cultist, flesh a barbarian, wood a ranger,
   spirit a shade; bone foes are skeletons.
-- Stone (golems), glass (crystals), chitin and insects, fur, hounds, rats and beetles have no pack body: they are built
-  in the packs' chunky shape (A3b: Forest rocks for golems, gem heads for crystals, flat colours).
+- A7: hounds are the wolf, rats the rat, beetles, mites, crawlers and weavers the spider-bug, the golems and the Glass
+  Sentinel the stone knight (its bare body takes a dark stone washed in the creature's colour), the lesser devils
+  (Chain Devil, Infernal Duelist, Cinder Matron) the horned demon, the Thorn Troll the orc, the wraiths a pale
+  half-seen ghost (a skull-faced one for the lesser ones), the Lord of Flies the armoured fly. Only crystals (Soul
+  Tender) and creatures of stone, glass, chitin or fur with other names keep the chunky bodies built in code (A3b).
 - Quaternius monsters (Q1): imps, the Archdevil, Abaddon and the King of Hell are the winged devil; the Stone Gargoyle
   the bat; The Hunger the slime (`KayKit.quat_of`, foes only).
 - Bosses wear a dark gold crown, elites a torc. Corpses on the raise screen keep their living shape.
@@ -81,12 +89,13 @@ by 35%, so two kinds wearing the same body still differ. The packs' hats are hid
 | A4 | One grade over the 3D view (saturation 0.82, contrast 1.08, brightness 0.97 on the arena's environment); the valley's places from the packs (stone arches over the gates' glow, houses, a well, the mine, a ring of stones, graves, the shrine; the Hell Tower and gallows keep their shapes) | #179 |
 | A5 | Menus and panels: every frame is one drawn plate (`Gothic.plate`: cut corners, a field lit from above, a bevelled rim; panels add a gold hairline and corner brackets; cards and page boxes keep their edge colour as a strip on the left, `Gothic.card`); buttons are bronze-rimmed plates (gold on hover, crimson when pressed); the top band gets a gold seam; the title has the hooded necromancer casting over the fire with four of the dead round it, and no Speed/Menu buttons; the cathedral's glass dimmed | #180 |
 | Q1 | Quaternius mixed in: monsters for devils, the gargoyle and The Hunger (`Model._build_q`, `KayKit.quat_of`); every room dressed along its walls by place (`arena._q_dress`: a library for the cathedral and abbey, chains and stores for the crypt, arms and banners for the throne, weeds and stones in the earth rooms, the camp kit in the yard); the valley's woods mixed with Quaternius trees and its open ground and river banks covered in grass, ferns and toadstools (`world._q_h`) | done (#182) |
+| A7 | The last gaps: real CC0 bodies for every creature that was still built in code or wore a stand-in (see "Who wears what"; `Model.Q_LOOK` holds each body's file, size, hover and animations, `KayKit.quat_of` who wears it; a body with no idle stands in its walk's first pose, one with no death is tipped over whole). Sound: bells for a level or unlock, a gong for a warning, four recorded thunders, recorded rain and crickets, and a victory sting when a room is won. The smoke test fails if any of these files or bodies is missing | this PR |
 | A6 | Sound and effects from CC0 packs (sources in `godot/audio/CREDITS.md`): a recorded track for every place (home by dread band, each gate, the Tower, the Rift, the siege, three boss tracks and two for second phases, a defeat sting), picked by `Sound.track_for(scene)` and crossfaded like the made themes; recorded effects (`audio/sfx/KIND_N.ogg`: swords, shield blocks, bone cracks, rattling bones with moans for raising, spells, coins, roars, a page turn on every press), a different one each time, pitch ±6%; the yard's fire, wind, cellar drips and storm as recorded loops; flipbook effects (`scripts/vfx.gd`, Brackeys VFX Bundle) on hits, heavy blows, wards, mends, hexes, deaths (smoke), bosses (fire ring, blast) and the raised climbing out in green wisps. Anything without a recording still uses the made sound | done (#184) |
 
 ## Open art work
 
-- **Ultimate Monsters** (Quaternius, Google Drive only): demons, orcs, a yeti, ghosts. Fetch when Drive allows it and
-  give them to the devils, orcs and beasts that still wear built bodies.
+- **Crystals** (Soul Tender) still wear the chunky body built in code: no CC0 crystal creature was found.
+- Quaternius' Bestiary kit (goblins, demons, a lycan) is not CC0 (its own licence), so it was left out.
 - **Mehmet's verdict.** He has not yet said whether the packs fixed "looks ugly". Ask him to play and name what still
   looks wrong before planning another art round; the chibi KayKit proportions are the likeliest complaint.
 - **Pages that are still text**: the Codex, help and settings (reference text, fine as pages) and the Heartforge's
