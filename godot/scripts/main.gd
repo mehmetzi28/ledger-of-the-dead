@@ -775,7 +775,7 @@ func _title_screen() -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 18
 	col.add_child(gap)
-	var big := func(txt: String, cb: Callable, sub := "") -> void:
+	var big := func(txt: String, cb: Callable, sub := "") -> Button:
 		var b := _button(txt, cb)
 		b.custom_minimum_size = Vector2(380, 58 if sub == "" else 70)
 		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -793,6 +793,7 @@ func _title_screen() -> void:
 			sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			b.add_child(sl)
 		col.add_child(b)
+		return b
 	if FileAccess.file_exists(SAVE_PATH):
 		var txt := FileAccess.get_file_as_string(SAVE_PATH)
 		var sub := ""
@@ -804,7 +805,14 @@ func _title_screen() -> void:
 			if d.get("army") is Array:
 				sub += "  ·  " + T("%d dead at your side" % d.army.size())
 		big.call(T("Continue"), func(): _load_text(FileAccess.get_file_as_string(SAVE_PATH)), sub)
-	big.call(T("Start a new game"), func(): _new_game())
+	var fresh := []   # one press on New game over a saved run only arms it: the second replaces the save
+	var nb: Button = big.call(T("Start a new game"), func():
+		if FileAccess.file_exists(SAVE_PATH) and fresh.size() == 1:
+			fresh[0].text = T("Press again: your saved run is replaced")
+			fresh.append(true)
+			return
+		_new_game())
+	fresh.append(nb)
 	var more := VBoxContainer.new()
 	more.visible = false
 	more.custom_minimum_size = Vector2(380, 0)
@@ -1202,6 +1210,8 @@ func _show_banner(txt: String, c: Color, small := false, over := "") -> void:
 
 
 func _autosave() -> void:
+	if opts.has("smoke") or opts.has("shot") or opts.has("hunt") or opts.has("listen"):
+		return   # test runs never write over the player's own save
 	var res := Bridge.call_cmd({"cmd": "export", "nocode": true})
 	if res.get("ok", false):
 		var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
