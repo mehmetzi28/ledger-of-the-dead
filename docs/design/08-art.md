@@ -76,6 +76,8 @@ by 35%, so two kinds wearing the same body still differ. The packs' hats are hid
 - Quaternius monsters (Q1): imps, the Archdevil, Abaddon and the King of Hell are the winged devil; the Stone Gargoyle
   the bat; The Hunger the slime (`KayKit.quat_of`, foes only).
 - Bosses wear a dark gold crown, elites a torc. Corpses on the raise screen keep their living shape.
+- Your raised dead stand at 0.86 of a foe's size and a raised boss at 1.3 times that (a foe boss is 1.7); a row of more
+  than four is staggered and spread wider (`arena.slot_pos`), so a full army of ten does not overlap (Mehmet, Dec 17).
 - Options: `Model.kits_on = false` brings back the bodies built in code.
 
 ## Rounds

@@ -1333,15 +1333,17 @@ func yard_layout(units: Array) -> Dictionary:
 
 # ---------- the fighters
 ## Where a unit stands: your side on the left (-X), the foes on the right (+X); the front rows face each other.
+## A row of more than four is staggered (every second one half a step further back) and spread wider, so a full army
+## (or a raised boss among it) does not stand shoulder in shoulder.
 func slot_pos(side: String, row: String, i: int, n: int) -> Vector3:
-	var x := 0.0
-	if side == "foe":
-		x = 1.6 if row == "f" else 3.6
-	else:
-		x = -1.6 if row == "f" else -3.6
-	var spread := minf(1.25, 6.4 / maxf(1.0, n))
+	var x := 1.6 if row == "f" else 3.7
+	var spread := minf(1.35, 6.4 / maxf(1.0, n))
+	if n > 4:
+		spread = minf(1.45, 7.4 / maxf(1.0, n - 1))
+		if i % 2 == 1:
+			x += 0.95
 	var z := (i - (n - 1) / 2.0) * spread
-	return Vector3(x, 0, z)
+	return Vector3(x if side == "foe" else -x, 0, z)
 
 
 func layout(units: Array) -> Dictionary:
