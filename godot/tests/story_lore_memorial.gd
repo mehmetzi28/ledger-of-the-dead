@@ -199,7 +199,7 @@ static func _top():
 				var _f33 = func(p = null):
 					return (p.get("abbey") if p is Dictionary else J.g(p, "abbey"))
 				J.fcall(ok_1, [J.mc_every(J.mc_slice(L_GameFaithStory.LORE_PAGES, L_GameAbbey.ABBEY_PAGES), _f33), "the last three lie in Vane Abbey"])
-				J.fcall(ok_1, [J.le(L_GameFaithStory.PAGE_LV((J.n(L_GameAbbey.ABBEY_PAGES) - 1.0)), 60.0), "the last page is reachable in a first playthrough"])
+				J.fcall(ok_1, [J.le(L_GameFaithStory.PAGE_LV((J.n(L_GameAbbey.ABBEY_PAGES) - 1.0)), 45.0), "the abbey's last page waits for a level a first 100 days reaches (~50)"])
 				var _f34 = func(B = null):
 					var _f35 = func(s_6 = null):
 						return J.fcall(ok_1, [(not J.mc_includes((s_6.get("m") if s_6 is Dictionary else J.g(s_6, "m")), (B.get("name") if B is Dictionary else J.g(B, "name")))), (((J.s((s_6.get("t") if s_6 is Dictionary else J.g(s_6, "t"))) + " keeps ") + J.s((B.get("name") if B is Dictionary else J.g(B, "name")))) + " secret")])

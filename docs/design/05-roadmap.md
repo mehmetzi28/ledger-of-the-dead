@@ -6,12 +6,14 @@ rework; small fixes ride along inside one. A round names the gaps it closes (G-n
 [04-balance.md](04-balance.md)). The full text of every round from R0 to R99, with its "done when" line, is in
 [history/roadmap-r0-r99.md](history/roadmap-r0-r99.md); the design spec of R1-R46 is in [rounds/](rounds/).
 
-## Where the game is (2026-12-16)
+## Where the game is (2026-12-17)
 
 Every system in [systems/](systems/) is built and connected (phases 1-6). The game is a Godot game written entirely in
 GDScript (phase 7), its busy screens are drawn by Godot from the rules' data (phase 8), the fights, places and HUD have
-had a look-and-feel pass (R66-R99), and the art moved to darkened CC0 packs (A1-A5, A3b, Q1, A6). Two connection gaps are
-open (G10 partly, G50) and five balance problems (B9-B13) wait for a tuning round.
+had a look-and-feel pass (R66-R99), and the art moved to darkened CC0 packs (A1-A5, A3b, Q1, A6). R102 re-measured the
+full bot in Godot and closed B9-B13 by tying the Inquisition, expeditions, the Tower, the story and the abbey together.
+Two connection gaps are open (G10 partly, G50); B15 (the rival a little easy to lose to) and B16 (the Tower's XP) are
+watch items, and the market bot and the per-system matrix still carry R41's JavaScript numbers.
 
 ## Next
 
@@ -21,7 +23,7 @@ Pick from the top unless something hurts more right now. None of these adds a ne
 | # | Round | Why | Closes | Size |
 |---|---|---|---|---|
 | N1 | **Mehmet's art verdict.** Ask him to play after Q1 and name what still looks wrong; plan the art round from that (KayKit's chibi proportions, the Ultimate Monsters pack, rooms that changed little). | The overhaul started from "looks ugly" and has had no answer since A1 | | L |
-| N2 | **A balance round in Godot.** Re-measure the 4.2 matrix with the Godot bot (both seeds, market and full, systems off), then work B9 (expeditions too safe), B10 (full Tower ~3 floors low), B11 (B-gate tier advice 3-4 levels low), B12 (the abbey never opens), B13 (the Purge almost never fought). | The bands were last measured before the port | B9-B13, G10 | L |
+| N2 | **Re-measure the market bot and the per-system matrix in Godot** (`bots_par.py`, both seeds, each `"off"` switch), then look at B15 (rival 59%) and B16 (the Tower's XP) with those numbers. | 4.2's market and "each system off" tables are still R41's JavaScript numbers | B15, B16 | M |
 | N3 | **A human playtest.** Mehmet plays a few days with the play log on; replay it with the bot (`{"log":...}`) and fill the play-log row. | Every number so far is a bot's | G50, B6 | M |
 | N4 | **Plain GDScript, hottest systems first.** Rewrite the translated rules (combat blocks, the army, the save, the pages with the most cost) into typed GDScript without `J`, each checked by the tests, viewcheck and an identical fixed-seed bot run. | Speed (a press is ~150 ms) and code anyone can read | | XL, several PRs |
 | N5 | **The last text screens.** The Heartforge's reforge swap and anything the click hunt still finds wide or broken. | Phase 8 left them on purpose | | S, ride along |
@@ -46,7 +48,8 @@ Pick from the top unless something hurts more right now. None of these adds a ne
 | **10. Art and sound overhaul** | A1-A5, A3b, Q1, A6 | #176-#182, #184 | darkened CC0 KayKit and Quaternius bodies, props, buildings and nature; drawn plates for every panel ([08-art.md](08-art.md)) |
 | GDD rewrite | | #183 | this folder reorganised: one file per system, open items separated from history |
 | Speed and start-up | R100 | #185-#187 | batched scenery, the rules compiled behind the title with a progress bar, graphics presets for weak PCs, release builds no longer crash on quit |
-| Fight feel and camera | R101 | #189, this round's PR | fights seen through a lens from the front (your side left, the foes right), sides in files instead of long lines, lit rings per side, blows with wind-up, knockback, hit pause, a trembling and kicking camera, readable numbers, camera moves on big moments; Screen shake and Hit pause options |
+| Fight feel and camera | R101 | #189, #190 | fights seen through a lens from the front (your side left, the foes right), sides in files instead of long lines, lit rings per side, blows with wind-up, knockback, hit pause, a trembling and kicking camera, readable numbers, camera moves on big moments; Screen shake and Hit pause options |
+| Gameplay depth and balance | R102 | this round's PR | the Inquisition hears of the Throne, the phylactery and the rival and patrols the roads; honest expedition odds; pages every 2 levels so the abbey opens in a first game; B-gate tier advice; the full bot climbs the Tower weekly; B9-B13 closed |
 
 ## Ride-alongs
 

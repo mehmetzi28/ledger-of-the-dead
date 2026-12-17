@@ -819,6 +819,7 @@ static func arcEnd(k = null):
 	if J.lt((g.get("thefts") if g is Dictionary else J.g(g, "thefts")), ARC_CLEAN):
 		L_GamePlayer.tally("arcClean")
 		pass
+	L_GameSiege2.stierNotice("rival")
 	if (k is String and k == "end"):
 		if a is Dictionary: a["end"] = "ended"
 		else: J.sk(a, "end", "ended")

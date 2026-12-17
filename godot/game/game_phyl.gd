@@ -370,6 +370,7 @@ static func phylBind(v = null):
 	else: J.sk(L_GameData.S, "ti", ((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")) if J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) else {}))
 	J.sk((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "bound", 1.0)
 	L_GameFaithStory.unlockStory("phyl_bound")
+	L_GameSiege2.stierNotice("phyl")
 	J.fcall(L_Scenes.sfx, ["raise"])
 	L_GamePlayer.moment("Your soul is bound", "gold")
 	L_GamePlayer.notify((((("You bind your soul into " + J.mc_replace(J.mc_replace(J.g(J.gi(VESSELS, v), "name"), _RE0, "the "), _RE1, "a ")) + ". Death's Door holds a killing blow once a day; your corruption will never fall under ") + J.s(PHYL_FLOOR)) + "."), "ok")

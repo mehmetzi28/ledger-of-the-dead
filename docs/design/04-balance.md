@@ -1,9 +1,9 @@
 # 4. Balance
 
 Balance is measured with bots, never guessed. This page holds the targets, the latest numbers, what we have learned
-about how the game behaves, the open problems, and the levers. The numbers below were measured by the JavaScript bot
-before the move to Godot (R41, 2026-12-04); the Godot port plays the same dice and gives identical bot results (checked
-in R52 and at the cut-over), and no round since has changed a balance number, so they still hold. Re-measure in Godot before the next tuning round.
+about how the game behaves, the open problems, and the levers. R102 (2026-12-17) re-measured the full bot in Godot and
+closed B9-B13 (4.2 first table); the market numbers and the per-system matrix are still R41's, measured by the JavaScript
+bot (the Godot port plays the same dice, checked in R52 and at the cut-over).
 
 ## 4.1 Targets
 
@@ -18,12 +18,61 @@ in R52 and at the cut-over), and no round since has changed a balance number, so
 | Hell Tower (full) | ~85-90 by day 100 | Floor 100 stays a real goal |
 | Sieges held (full) | 80-87% | A real threat to the town |
 | Rival challenges won (full) | ~65-75% | They should win sometimes |
-| Expedition nights held (full) | ~75-80% (85% at R31: the bot sends only at good odds) | A reliable but risky order |
+| Expedition nights held (full) | ~75-80% | A reliable but risky order |
+| Vane Abbey (full, 100 days) | opens late in about half the games | The seventh gate is a late-game goal, not a post-game one |
+| The Purge (full) | fought in some games; 70-80% held | The top of the Inquisition's arc is reachable |
 | Stat builds (Will + one other) | within ~4 points of each other on gates | No dead stat |
 | Rank-3 skill upgrades (a vs b) | within ~2 points | Both choices real |
 | Each system switched off (`"off"`) | costs about 1 point of clears or a few Tower floors | Every system pulls its weight |
 
-## 4.2 Current measurements (R41, 2026-12-04, seeds 7700 and 9100, 40 bots x 100 days)
+## 4.2 Current measurements
+
+### R102, gameplay depth (Godot, 2026-12-17, full bot, seeds 7700-7711 and 9100-9111, 24 bots x 100 days)
+
+Measured in Godot with `godot/dev/bots_par.py`. "Before" is main at #192; "after" is this round's code. R102 changed no
+foe numbers: it tied systems together (the Inquisition hears of the Throne, the phylactery and the rival; its patrols
+harden expeditions; pages every 2 levels), fixed the expedition night odds, gave the B gate its own tier shares, and
+taught the full bot to climb one ten-floor Tower band a week and to keep squads home on siege nights.
+
+| Band | Target | Before (#192) | After (R102) | Met? |
+|---|---|---|---|---|
+| Full clears | 1-3 over market | 89% (E 86, D 84, C 81, B 78, A 81, S 97) | 88% (E 86, D 85, C 79, B 77, A 75, S 96) | yes (market not re-measured: R41 88-90%) |
+| Tower full (B10) | ~85-90 | 81.0 (70-89) | 85.9 (79-97) | yes |
+| Hero level at day 100 | | 49.1 | 57.5 | the weekly climb's XP (B16) |
+| Sieges held | 80-87% | 86% of 191 (8.0 a bot): t1 84, t2 81, t3 97, t4 100 | 86% of 182: t1 84, t2 89, t3 83, t4 93, t5 88 | yes |
+| Siege tier at day 100 | | 3.50 | 3.92 | |
+| The Purge (B13) | fought; 70-80% held | 0 fought | 8 fought in 24 games, 7 held (a small sample) | fought: yes; held: watch |
+| Expedition nights held (B9) | 75-80% | 88% of 2269 | 81% of 1894 | one over the band |
+| Vane Abbey opened in the 100 days (B12) | about half | 0 of 24 | 15 of 24 (days 77-98) | yes |
+| Torn pages at day 100 | | 16.2 | 21.3 | |
+| Rival challenges won | 65-75% | 72% of 69 | 58% of ~60 (B15) | watch |
+| Crypt raids repelled | 80-85% | 83% | 81% | yes |
+| Gold held at day 100 | 10-20k | 15.8k | 8.7k (B3) | just under |
+| B-gate tier advice (B11) | ~75% at the advice | Hard 18, Brutal 20 (16%), Nightmare 22 (13%) | Hard 19, Brutal 23, Nightmare 26 | yes (probe below) |
+
+How each item closed:
+
+- **B9 (expeditions too safe).** Two causes. The night odds the bot (and the dawn "press on (x% tonight)" line) read
+  multiplied in the Haul, which never decides whether a night holds, so every night looked ~10 points riskier than it
+  was; `expNightOdds` is now Approach x Fight. And nothing outside the order touched its risk: the Inquisition's road
+  patrols now make the Approach `EXP_PATROL` 5% harder per siege tier above the first (3% gave 83%; 5% gives 81%, 79% on seed 7700). The bot also keeps
+  squads home on a siege night (it lost ~5 points of sieges to empty walls; the rule that a squad away is off the walls
+  stays, as the War table says).
+- **B10 (full Tower ~3 low).** The full bot only climbed after its 100 days, so it never met the Tower's floors, wardens'
+  hearts and pages, Tower trophies or the Tower band. Climbing one band a week (unlimited weekly climbs gave level 62
+  and Tower 88 on 4 bots) puts it at 86.
+- **B11 (B tier advice 3-4 levels low).** `REC_TIER_GATE[3]` gives the B gate its own shares (.25/.265/.2) for its steeper
+  tiers. Tier probe (Godot, market, seeds 7700-7703, 45 days, gate B, small samples): Hard 43% at 18, 100% at 22;
+  Brutal 0-50% at 22, 100% at 24; Nightmare 0% at 24, 100% at 26, consistent with R41's probe (Brutal 57% at 22,
+  91% at 24; Nightmare 41% at 24, 85% at 26).
+- **B12 (the abbey never opens).** Torn page i waited for level 2 + 3i, so the twentieth page (the deep key) needed level
+  59, which no first game reaches by day 100 (the full bot ends at ~50-58). `PAGE_STEP` 2 puts it at level 40; with the
+  weekly climb reaching floor 80, the key turns on day 77-98 in 15 of 24 games.
+- **B13 (the Purge almost never fought).** A game holds only ~8 sieges and the tier climbs one step per two held in a
+  row, so tier 5 was out of reach. The Inquisition now counts three great deeds as held sieges (`STIER_NOTICE`: the
+  Throne of Ash broken, a phylactery bound, the rival ended or spared), which ties the siege arc to the story.
+
+### R41 (JavaScript bot, 2026-12-04, seeds 7700 and 9100, 40 bots x 100 days)
 
 The second balance pass, after every Phase 6 round (R32-R40, R42-R46). Measured first, then tuned ([history/balance-to-r41.md](history/balance-to-r41.md) has the history). R41 changed four numbers: `STIER_K` t1 .85->.75 and t3 4->4.5, `CR_POW` 1.2->1.3, `DIFF.foeAtk` A 8->7 (with
 `REC_AT` A following; `REC_BASE` unchanged at Lv20). The table is after those changes; "before" is the same matrix on main
@@ -92,6 +141,10 @@ at #86.
    differently (B fast, C slow), so tune each gate on its own.
 11. **The aggregate clear is mostly the S farm.** The market bot spends 40% of its runs on S, 10 levels over, so read
    gates one by one.
+12. **A bot's policy can hide whole systems.** Until R102 the full bot climbed the Tower only after its days, so in every
+   measured game the Tower's pages, wardens' hearts, Tower trophies, the Tower band and the abbey's deep key never
+   happened, and the abbey looked unreachable. When a target is missed, first check that the bot actually plays the
+   system the way a player would.
 
 ## 4.4 Known problems
 
@@ -100,17 +153,14 @@ Open problems first; the B-numbers are named by the roadmap.
 | # | Problem | Status / idea | Roadmap |
 |---|---|---|---|
 | B1 | `market` sits a few points over the ~85% target on gates | R41: C-A 78-85%; E and D stay at 90-91% (left easy for level-1 heroes); S 94-95% because the bot farms it 9-13 levels over. The aggregate reads 88-90% for that reason. Open only if the S farm should bite | R31, R41 |
-| B3 | Late gold surplus | Full bot ~14k at day 100 (target 10-20k, met since R33's sinks). The market bot, which ignores the side sinks, averages 38-45k (median 14-19k) | R4, R33 |
+| B3 | Late gold surplus | Full bot ~14k at day 100 at R41 (target 10-20k, met since R33's sinks); 8.7k after R102 (its weekly climb and harder expeditions), just under the band. The market bot, which ignores the side sinks, averages 38-45k (median 14-19k) | R4, R33 |
 | B4 | The `full` bot's Rift depth (~13) is far below `market` (~31) because it spends days elsewhere | Measure the Rift with a dedicated probe, not the 100-day average | R9 |
 | B5 | Trial scores floor out for over-leveled players | Trials use Throne strength and a fair level per tier; foes carry kits. Revisit with boss kits | R1, R2 |
 | B6 | Balance has never been checked by a human | R41: still open, no log yet (see the play log table). The tool is ready: Records, Export play log, then the bot with `{"log":...}` (4.6) | R15, R41 |
-| B9 | Expedition nights held 84-87% (target 75-80%) | The bot sends only at good odds and, with `"off":["raid"]`, does better at home (sieges +5, Tower +3): a squad away thins the army. R41 probes: a lower step cap (.94) and a heavier curse (.08) only cut how often it sends and how long it stays, not the rate, so both were left as they were. The odds are honest; the policy is the bot's | R6, R41 |
-| B10 | Full Tower 83 at day 100 (target 85-90) | Market is on target (79-80). The full bot ends ~2 levels lower (49.5 vs 51) because its watches go to the town's systems. Phase 6 drift (86 after #66); not covered with a multiplier (lesson 3) | R41 |
-| B11 | Tier advice for the B gate at Brutal and Nightmare is 3-4 levels low | Tier probe (seed 7700): B Brutal 16% at its advice of 20 (57% at 22, 91% at 24), B Nightmare 13% at 22 (41% at 24, 85% at 26); B Hard, A and S are within ~2 levels. `REC_TIER` is one share for all gates; B's foe attack (9.45) makes its tiers steeper. Idea: a per-gate tier share | R41 |
-| B12 | Vane Abbey never opens within 100 days | 0 of 80 bots (R38 brought the Tower key to floor `ABBEY_TOWER`, but the bot climbs only after its days). The 8 measuring runs force it open | R3, R38 |
-| B13 | The Purge is almost never reached | 1 fought in 80 full bots (tier 5 on day 100 is rare: average tier 3.1-3.4). R39's 3-wave Purge is tested but not measured | R14, R39 |
+| B15 | Rival challenges won 58% (target 65-75%) | R102: 72% before. The rival grows with how far your level is past your top gate (`SB_GROW` in `makeRival`), and the weekly Tower climb lifts the full bot ~8 levels by day 100 without lifting its army as much. ~2.5 challenges a bot, so the line swings ~8 points; re-measure before tuning `RIVAL_*` | R102 |
+| B16 | The Tower is the richest XP in the game | R102: one ten-floor band a week takes the full bot from level 49 to 58 by day 100 (unlimited climbs: 62). Gates still clear 88% because the bot plays harder tiers when over the advice, but a player who climbs a lot out-levels the rival (B15) and the gate advice. A watch item, not a bug: the climb is meant to be strong | R102 |
 
-**Closed:** B2 (Constitution builds trailed Strength and Intelligence); B7 (Daily quest is a free stat point a day (~100 points over a game)); B8 (Hero could carry rooms alone, then fell far behind the army late); B14 (180 lines still English in Turkish mode). Their history is in [history/balance-to-r41.md](history/balance-to-r41.md).
+**Closed:** B9 (expeditions too safe), B10 (full Tower low), B11 (B-gate tier advice), B12 (the abbey never opens), B13 (the Purge never fought), all in R102 (4.2). B2 (Constitution builds trailed Strength and Intelligence); B7 (Daily quest is a free stat point a day (~100 points over a game)); B8 (Hero could carry rooms alone, then fell far behind the army late); B14 (180 lines still English in Turkish mode). Their history is in [history/balance-to-r41.md](history/balance-to-r41.md).
 
 ## 4.5 Levers
 
@@ -119,7 +169,8 @@ Open problems first; the B-numbers are named by the roadmap.
 | `DIFF.hp`, `DIFF.atk`, `DIFF.gate[]` | `game_data.gd` | Foes and minions together |
 | `DIFF.armor[]`, `DIFF.foeAtk[]` | `game_data.gd` | Living foes only: fight length and danger per gate |
 | `DIFF.xpBase`, `DIFF.xpExp`, `DIFF.farm*` | `game_data.gd` | Leveling pace, farming falloff |
-| `REC_BASE`, `REC_AT`, `REC_TIER` | `game_data.gd` | The advice shown to players (re-measure when the drift test fails) |
+| `REC_BASE`, `REC_AT`, `REC_TIER`, `REC_TIER_GATE` | `game_data.gd` | The advice shown to players (re-measure when the drift test fails); the B gate's own tier shares (R102) |
+| `PAGE_STEP`, `PAGE_CHANCE`, `ABBEY_TOWER`, `ABBEY_PAGES` | `game_faith_story.gd`, `game_abbey.gd` | When torn pages come (level 2 + 2i, R102) and what the abbey's deep key asks |
 | `HEAT` | `game_gate_rules.gd` | Hard / Brutal / Nightmare foe and reward multipliers |
 | `TW` | `game_data.gd` | Tower growth, armor, attack |
 | `RIFT_*` | `game_skills_market.gd` | Rift depth scaling and drops |
@@ -134,10 +185,10 @@ Open problems first; the B-numbers are named by the roadmap.
 | `COMPOUNDS`, `MARK`, `CORPSE_CONDS` | `game_skills_market.gd`, `game_gate_rules.gd` | Army depth |
 | Capstone and pact constants | `game_progression.gd` | Paths and New Game+ |
 | `NGP_FOE`, `REC_NGP`, `ASC_*` | `game_data.gd`, `game_asc.gd` | Foe growth per ascension level (+15%), how far the advice moves with it, and each rule's cost and reward |
-| `STIER_K`, `STIER_PAY` | `game_siege2.gd` | Siege tier strength (R41: .75/1.65/4.5/5/6) and pay |
+| `STIER_K`, `STIER_PAY`, `STIER_NOTICE` | `game_siege2.gd` | Siege tier strength (R41: .75/1.65/4.5/5/6) and pay; the deeds that count as held sieges (R102) |
 | `CR_POW`, `CR_GAP`, `CR_TRAP` | `game_crypt.gd` | Crypt raid bands' strength (R41: 1.3), the gap between raids, trap costs |
 | `RANK_TIER`, `PG_TW_FLOOR`, `GI_GATES`, `PURGE_TBL` | `game_fights.gd` | R39: from which siege tier waves come in ranks, the Tower floor the phase gate starts on, the Grand Inquisitor's gates, the Purge's waves |
-| `EXP_*`, `RAID_K`, `RAID_MIN`/`MAX` | `game_exp.gd` | Expedition odds per step (cover, types, bonds, curse, press) |
+| `EXP_*`, `RAID_K`, `RAID_MIN`/`MAX` | `game_exp.gd` | Expedition odds per step (cover, types, bonds, curse, press, the Inquisition's patrols `EXP_PATROL`) |
 | `SUCC_K`, `SUCC_WAIT`, `SUCC_BEAT` | `game_after.gd` | R36: the Successor's strength, arrival and how long it stays |
 | `PURSE_VAL`, `PS_*` | `game_purse.gd` | R33: what each side currency is worth at the converter, and its exits |
 | `SPK_*` | `game_spokes.gd` | R34: how the Pit, the crypt, apprentices and nemeses feed each other |
@@ -151,8 +202,10 @@ Open problems first; the B-numbers are named by the roadmap.
 ## 4.6 How to measure
 
 The balance bot is `godot/tests/balance_test.gd`, run by `godot/dev/bots.gd`. It takes one JSON argument and prints
-`BOTS {...}` with its results. It is slow in Godot (a 2-bot, 30-day market run takes about 2.5 minutes; 40 bots x 100
-days takes hours), so run big ones in the background and write the output to a file.
+`BOTS {...}` with its results. It is slow in Godot (a 2-bot, 30-day market run takes about 2.5 minutes; a full 100-day
+bot about 5), so run big ones in the background and write the output to a file. `python3 godot/dev/bots_par.py OUT OPTS
+SEED N [SEED N...]` runs one bot per core from a copy of `godot/` and prints a pooled summary (24 full bots x 100 days
+take about 50 minutes on 4 cores); `--sum OUT` re-reads a finished run.
 
 ```sh
 B="godot --headless --path godot -s res://dev/bots.gd --"

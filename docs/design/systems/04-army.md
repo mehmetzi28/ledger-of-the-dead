@@ -85,13 +85,16 @@ nights, steps 5% harder, gold x1.25, two pieces of gear), ten Hell Tower floors 
 Tower trophies, a warden's heart 20%), a hunt for a kind you have mastered (1 night, three of its trophies or a boss's
 heart 25%) or a scavenge (1 night, no Fight, bone dust and trophies, half the XP). Ordered in town, the squad fights with
 you until nightfall, then marches. Each night has three steps at the cube root of the old raid odds: **Approach**
-(-10% with no vanguard; a failure loses the night and nothing else), **Fight** (-15% with no striker or reaper, +3% each
+(-10% with no vanguard, and 5% harder for each siege tier above the first while the Inquisition patrols the roads,
+`EXP_PATROL`; a failure loses the night and nothing else), **Fight** (-15% with no striker or reaper, +3% each
 up to +9%, +-3% per minion the gate is weak to or resists, +3% for a bonded pair; a failure: each follower may fall (30%),
 the Commander shielding the first once) and **Haul** (a failure halves what is carried; with no mender each night's take
 is halved). Spoils are carried until the squad comes home. With nights left, the squad waits at dawn in the field (the War
 table, and a hub line): **press on** (+50% spoils a night pressed, steps -5%), the **risky path** (no Approach, spoils
 x2, a lost Fight costs the weakest follower) or **come home**. One night in ten that holds brings a road event (a lost
-patrol, an old camp, another keeper's squad). The bot wins ~83% of expedition nights.
+patrol, an old camp, another keeper's squad). A night **holds** when its Approach and Fight hold (`expNightOdds`, the
+"press on (x% tonight)" figure; the Haul only halves the spoils, and before R102 it was wrongly counted in that figure). A
+squad sent on a siege night is not on the walls (the War table says so); the full bot keeps its squads home then.
 **Rally**: a Commander in your army gives one free order a room: Strike harder (+20% minion damage this turn, +25% with two
 Commanders) or Steady (one condition off every minion). An Elder Commander (stage 2+) lengthens Taunt a turn and makes
 Bone Shield 25% stronger.

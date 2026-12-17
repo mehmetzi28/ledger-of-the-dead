@@ -6,7 +6,7 @@ Orchard (A, the Orchard Mother: Seedfall), Throne of Ash (S, the Pale Sovereign:
 of each role plus a gear-bearer), sharing their role's stat factors; each kind has a foe kit (2.3).
 
 **Vane Abbey, the seventh gate** (`ABBEY`=6, rank SS, `godot/game/game_abbey.gd`, R3 PR A). Its card shows once the Throne of Ash
-falls, as a sealed door with two key slots (`ABBEY_KEYS`): the deep route (Throne cleared, Tower floor `ABBEY_TOWER` 90,
+falls, as a sealed door with two key slots (`ABBEY_KEYS`): the deep route (Throne cleared, Tower floor `ABBEY_TOWER` 80 (apprentice climbs count),
 `ABBEY_PAGES` 20 torn pages) or the secret route (Throne cleared, all six secret masters slain). Either key opens it for
 the cycle (`S.abbey`). `GATE_N`=6 keeps every "the six gates" rule (curses, raids, the rival, Trials, the Rift, shop
 stock, `topGate`, gate-count titles) on the valley's gates. Five rooms: three fights, the **Scriptorium** (a quiet door:
@@ -45,7 +45,8 @@ fastest-clear record. A secret master stops the sweep at the boss room and is fo
 
 **Gate difficulty** (`HEAT`). After a clear: Hard (foes x1.8, elites doubled), Brutal (x2.5, boss phase at 65%, an affix
 on every front-row foe), Nightmare (x3.6, an elite in every room, bosses start in phase two). Rewards rise with it; each
-tier's Recommended level is modeled (`tierRec`).
+tier's Recommended level is modeled (`tierRec`): a share of the gap the tier's foe multiplier opens (`REC_TIER`), the B
+gate on its own steeper shares (`REC_TIER_GATE`, R102: its foe attack makes each tier bite harder).
 
 **Cursed gates** (`MODS`): each day one cleared gate is cursed (Volatile dead, Drought, Fury, Bulwark, Horde; R13 adds
 Hunger, Mirror, Silent, Long and Thin, `game_valley.gd`; a Trial never draws Long): harder

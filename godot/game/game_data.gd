@@ -106,6 +106,8 @@ static var REC_DRIFT = null
 static var REC_NGP = null
 static var REC_TIER = null
 static var REC_TIER_F = null
+# Per-gate tier shares that replace REC_TIER (B11: the B gate's foe attack makes its tiers steeper).
+static var REC_TIER_GATE = null
 static var NGP_FOE = null
 static var NGP_REWARD = null
 static var DTYPE = null
@@ -272,6 +274,7 @@ static func _top():
 	REC_NGP = 0.5
 	REC_TIER = [1.0, 0.2, 0.18, 0.13]
 	REC_TIER_F = [1.0, 1.8, 2.5, 3.6]
+	REC_TIER_GATE = {3: [1.0, 0.25, 0.265, 0.2]}
 	NGP_FOE = 0.15
 	NGP_REWARD = 0.25
 	DTYPE = J.data("game_data", "DTYPE")
@@ -1017,7 +1020,8 @@ static func gateRec(di = null):
 	return J.m_max_v([1.0, J.m_round(J.add(J.add(J.gi(REC_BASE, di), recShift(di)), ngpRec(di)))])
 
 static func tierRaw(di = null, h = null, f = null):
-	return J.add(J.add(J.add(J.gi(REC_BASE, di), recShift(di)), ngpRec(di)), (J.n((J.gi(REC_TIER, h) if J.t(J.gi(REC_TIER, h)) else 1.0)) * (J.n(recShift(di, f)) - J.n(recShift(di)))))
+	var share = REC_TIER_GATE.get(int(J.n(di)), REC_TIER) if di != null else REC_TIER
+	return J.add(J.add(J.add(J.gi(REC_BASE, di), recShift(di)), ngpRec(di)), (J.n((J.gi(share, h) if J.t(J.gi(share, h)) else 1.0)) * (J.n(recShift(di, f)) - J.n(recShift(di)))))
 
 static func tierRec(di = null, h = null):
 	var r = gateRec(di)

@@ -39,6 +39,9 @@ static var STORY_BY = null
 static var ACTS = null
 static var LORE_PAGES = null
 static var PAGE_CHANCE = null
+# Levels between torn pages: page i waits for level 2 + PAGE_STEP*i (3 before the depth round, which put
+# the twentieth page, the abbey's deep key, at level 59: out of reach in a first 100 days).
+static var PAGE_STEP = null
 static var BOSS_LINES = null
 static var BOND_ROOMS = null
 static var BOND_ATK = null
@@ -177,6 +180,7 @@ static func _top():
 	STORY_BY = J.call_static("Object", "fromEntries", [J.mc_map(STORY, _f44)])
 	ACTS = ["", "Act I · The name", "Act II · The valley", "Act III · The climb", "Act IV · The end of the book", "Act V · The torn sky"]
 	LORE_PAGES = J.data("game_faith_story", "LORE_PAGES")
+	PAGE_STEP = 2.0
 	PAGE_CHANCE = {"boss": 0.35, "warden": 0.5, "elite": 0.04, "coffer": 0.2, "secret": 1.0}
 	BOSS_LINES = J.data("game_faith_story", "BOSS_LINES")
 	var _f45 = func(B_2 = null):
@@ -451,7 +455,7 @@ static func loreCheck():
 		pass
 
 static func PAGE_LV(i = null):
-	return (1.0 if J.ge(i, L_GameAbbey.ABBEY_PAGES) else (2.0 + (J.n(i) * 3.0)))
+	return (1.0 if J.ge(i, L_GameAbbey.ABBEY_PAGES) else (2.0 + (J.n(i) * J.n(PAGE_STEP))))
 
 static func nextPage():
 	var n = ((L_GameData.S.get("pages") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pages")) if J.t((L_GameData.S.get("pages") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pages"))) else 0.0)

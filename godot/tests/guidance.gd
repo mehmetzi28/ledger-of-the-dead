@@ -285,6 +285,7 @@ static func _top():
 		J.fcall(test_1[0], ["Recommended level: the gate card states it apart from the label it drives, locked or not, in Turkish too", _f35])
 		var _f39 = func():
 			J.fcall(eq_1[0], [J.mc_join(L_GameData.REC_TIER), "1,0.2,0.18,0.13", "measured with the tier probe (re-measured 2026-11-26 after the Soul Tether); re-measure before changing"])
+			J.fcall(eq_1[0], [J.mc_join(L_GameData.REC_TIER_GATE[3]), "1,0.25,0.265,0.2", "the B gate's own shares (B11, tier probe 2026-12-17); re-measure before changing"])
 			var _f40 = func(h_3 = null):
 				return (h_3.get("foe") if h_3 is Dictionary else J.g(h_3, "foe"))
 			J.fcall(eq_1[0], [J.mc_join(L_GameData.REC_TIER_F), J.mc_join(J.mc_map(L_GameGateRules.HEAT, _f40)), "HEAT foe values at the measurement"])
@@ -315,7 +316,7 @@ static func _top():
 				var _f44 = func(h_5 = null):
 					return L_GameData.tierRec(i_6, h_5)
 				return J.mc_join(J.mc_map([1.0, 2.0, 3.0], _f44), "/")
-			J.fcall(eq_1[0], [J.mc_join(J.mc_map([2.0, 3.0, 4.0, 5.0], _f43), " "), "13/14/15 18/20/22 24/27/29 30/33/36", "C to S as modeled (probe 2026-11-26 after the Soul Tether, market, first ~75%: Hard/Brutal/Nightmare C 13/14/16, B 18/22/24, A 24/26/28, S 28/30/34)"])
+			J.fcall(eq_1[0], [J.mc_join(J.mc_map([2.0, 3.0, 4.0, 5.0], _f43), " "), "13/14/15 19/23/26 24/27/29 30/33/36", "C to S as modeled (probe 2026-11-26 after the Soul Tether, market, first ~75%: Hard/Brutal/Nightmare C 13/14/16, A 24/26/28, S 28/30/34; B on its own shares, probe R41: B Brutal 57% at 22, 91% at 24, Nightmare 41% at 24, 85% at 26)"])
 		J.fcall(test_1[0], ["Recommended level per difficulty: rises with the tier, measured shares, and not drifted from the measured HEAT", _f39])
 		var _f45 = func():
 			var keep_1 = J.g((L_GameGateRules.HEAT[1] if L_GameGateRules.HEAT is Array and L_GameGateRules.HEAT.size() > 1 else J.gi(L_GameGateRules.HEAT, 1.0)), "foe")
