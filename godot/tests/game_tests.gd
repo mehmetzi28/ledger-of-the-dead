@@ -3,6 +3,9 @@ class_name LT_GameTests
 extends RefCounted
 
 static var TESTS = null
+# The first failed check of the running test. A throw in GDScript does not stop the code after it (J.exc only
+# stops statements inside a try), so a later catch in game code could clear it and a failing test passed.
+static var FAILED = null
 static var NODE = null
 static var BAD_TEXT = null
 static var TABS = null
@@ -41,38 +44,65 @@ static func _top():
 		return (float(TESTS.size()) if TESTS is Array else J.length_(TESTS))
 	J.sk(J.builtin("window"), "LOTD_TESTS", {"run": J.fv(run), "load": J.fv(load_), "files": FILES, "count": J.getter(_f4), "invariants": J.fv(invariants), "cleanHTML": J.fv(cleanHTML), "mulberry32": J.fv(mulberry32)})
 
+static func _fail(e) -> void:
+	if FAILED == null: FAILED = e
+	J.throw_(e)
+
+# Whether a game function of that name exists (the JS tests asked window[name] or eval(name); in Godot the
+# rules' functions are static methods of the game's script classes, not globals).
+static var _FN_NAMES := {}
+static func fnExists(name = null) -> bool:
+	if J.eq(J.typeof_(J.gi(J.builtin("window"), name)), "function"): return true
+	if _FN_NAMES.is_empty():
+		for c in ProjectSettings.get_global_class_list():
+			if not String(c["path"]).begins_with("res://game/"): continue
+			var sc = load(c["path"])
+			if sc is Script:
+				for m in sc.get_script_method_list(): _FN_NAMES[m["name"]] = true
+	return _FN_NAMES.has(J.s(name))
+
+# The source text of a Home page's drawer (HOME_PANEL[k] in ui_screens.gd): the JS test read String(fn);
+# a Godot lambda prints as "<anonymous lambda>", so it is read from the script's own source.
+static func panelSource(k = null) -> String:
+	var src: String = load("res://game/ui_screens.gd").source_code
+	var m := RegEx.create_from_string("\"" + J.s(k) + "\": (_f\\d+)[,}]").search(src)
+	if m == null: return ""
+	var at := src.find("\tvar " + m.get_string(1) + " = func")
+	if at < 0: return ""
+	var nx := src.find("\n\tvar _f", at + 1)
+	return src.substr(at, (nx if nx > 0 else src.length()) - at)
+
 static func test(name = null, fn = null):
 	return J.mc_push(TESTS, {"name": name, "fn": fn})
 
 static func fmt(v = null):
-	var _xs1 = J.exc_save()
 	return J.call_static("JSON", "stringify", [v])
 
 static func ok(c = null, msg = null):
 	if not (c is Array or c is Dictionary or (c and c == c)):
-		J.throw_(J.new_obj("Error", [(msg if (msg is Array or msg is Dictionary or (msg and msg == msg)) else "expected true")]))
+		_fail(J.new_obj("Error", [(msg if (msg is Array or msg is Dictionary or (msg and msg == msg)) else "expected true")]))
 		return null
 
 static func eq(a = null, b = null, msg = null):
 	if (not J.eq(a, b)):
-		J.throw_(J.new_obj("Error", [((((((J.s(msg) + ": ") if (msg is Array or msg is Dictionary or (msg and msg == msg)) else "") + "expected ") + J.s(fmt(b))) + ", got ") + J.s(fmt(a)))]))
+		_fail(J.new_obj("Error", [((((((J.s(msg) + ": ") if (msg is Array or msg is Dictionary or (msg and msg == msg)) else "") + "expected ") + J.s(fmt(b))) + ", got ") + J.s(fmt(a)))]))
 		return null
 
 static func near(a = null, b = null, tol = null, msg = null):
 	if not J.le(J.m_abs((J.n(a) - J.n(b))), tol):
-		J.throw_(J.new_obj("Error", [((((((((J.s(msg) + ": ") if (msg is Array or msg is Dictionary or (msg and msg == msg)) else "") + "expected ") + J.s(b)) + " ±") + J.s(tol)) + ", got ") + J.s(a))]))
+		_fail(J.new_obj("Error", [((((((((J.s(msg) + ": ") if (msg is Array or msg is Dictionary or (msg and msg == msg)) else "") + "expected ") + J.s(b)) + " ±") + J.s(tol)) + ", got ") + J.s(a))]))
 		return null
 
 static func finite(v = null, msg = null):
 	if ((not J.eq(J.typeof_(v), "number")) or not J.is_finite_(v)):
-		J.throw_(J.new_obj("Error", [((J.s((msg if (msg is Array or msg is Dictionary or (msg and msg == msg)) else "value")) + " is not a finite number: ") + J.s(v))]))
+		_fail(J.new_obj("Error", [((J.s((msg if (msg is Array or msg is Dictionary or (msg and msg == msg)) else "value")) + " is not a finite number: ") + J.s(v))]))
 		return null
 
 static func cleanHTML(h = null, where = null):
 	var m = J.mc_match(h, BAD_TEXT)
 	if (m is Array or m is Dictionary or (m and m == m)):
 		var i = J.mc_indexOf(h, (m[0] if m is Array and m.size() > 0 else J.gi(m, 0.0)))
-		J.throw_(J.new_obj("Error", [(((((J.s((where if (where is Array or where is Dictionary or (where and where == where)) else "page")) + " shows \"") + J.s((m[0] if m is Array and m.size() > 0 else J.gi(m, 0.0)))) + "\": …") + J.mc_replace(J.mc_slice(h, J.m_max_v([0.0, (J.n(i) - 80.0)]), J.add(i, 40.0)), J.re("\\s+", "g"), " ")) + "…")]))
+		_fail(J.new_obj("Error", [(((((J.s((where if (where is Array or where is Dictionary or (where and where == where)) else "page")) + " shows \"") + J.s((m[0] if m is Array and m.size() > 0 else J.gi(m, 0.0)))) + "\": …") + J.mc_replace(J.mc_slice(h, J.m_max_v([0.0, (J.n(i) - 80.0)]), J.add(i, 40.0)), J.re("\\s+", "g"), " ")) + "…")]))
 		return null
 
 static func mulberry32(a_in = null):
@@ -623,11 +653,14 @@ static func run(opts = null):
 		resetView()
 		var res = {"name": (t.get("name") if t is Dictionary else J.g(t, "name")), "ok": true}
 		var _xs6 = J.exc_save()
+		FAILED = null
 		fresh()
 		pass
 		if J.exc == null:
 			J.mcall(t, "fn", [])
 			pass
+		if J.exc == null and FAILED != null: J.exc = FAILED   # a failed check that later code swallowed
+		FAILED = null
 		if J.exc != null:
 			var e = J.exc_take()
 			res = {"name": (t.get("name") if t is Dictionary else J.g(t, "name")), "ok": false, "err": (((e.get("message") if e is Dictionary else J.g(e, "message")) if (e is Array or e is Dictionary or (e and e == e)) else e) if J.t(((e.get("message") if e is Dictionary else J.g(e, "message")) if (e is Array or e is Dictionary or (e and e == e)) else e)) else J.s(e)), "stack": ((e.get("stack") if e is Dictionary else J.g(e, "stack")) if (e is Array or e is Dictionary or (e and e == e)) else e)}

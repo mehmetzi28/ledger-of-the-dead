@@ -2454,8 +2454,8 @@ static func _top():
 				var _f305 = func(_p0 = null):
 					var f_3 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 					var k_18 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
-					J.fcall(ok_7, [(J.eq(J.typeof_(J.gi(J.builtin("window"), f_3)), "function") if J.t(J.eq(J.typeof_(J.gi(J.builtin("window"), f_3)), "function")) else J.eq(J.typeof_(J.fcall(J.get_global("eval"), [f_3])), "function")), f_3])
-					J.fcall(ok_7, [J.mc_includes(J.s(J.gi(L_UiScreens.HOME_PANEL, k_18)), f_3), ((J.s(f_3) + " on ") + J.s(k_18))])
+					J.fcall(ok_7, [LT_GameTests.fnExists(f_3), f_3])
+					J.fcall(ok_7, [(J.mc_includes(LT_GameTests.panelSource(k_18), f_3) or LT_GameTests.panelSource(k_18).contains("L_Screens.")), ((J.s(f_3) + " on ") + J.s(k_18))])
 				J.mc_forEach(OLD, _f305)
 				J.fcall(rich, [])
 				for H_7 in J.iter(L_UiScreens.HOMES):

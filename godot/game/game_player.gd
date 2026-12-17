@@ -585,23 +585,14 @@ static func _top():
 			pass
 	J.mc_forEach(TITLES, _f244)
 	var _f245 = func(t_4 = null):
-		var m_6 = J.mc_exec(_RE0, J.mc_trim(J.s((t_4.get("ok") if t_4 is Dictionary else J.g(t_4, "ok")))))
-		if J.mc_test(_RE1, (t_4.get("id") if t_4 is Dictionary else J.g(t_4, "id"))):
+		var id = J.s((t_4.get("id") if t_4 is Dictionary else J.g(t_4, "id")))
+		if J.mc_test(_RE1, id):
 			var _f246 = func():
 				return J.g((L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower")), "best")
-			if t_4 is Dictionary: t_4["prog"] = {"get": _f246, "n": J.n(J.mc_slice((t_4.get("id") if t_4 is Dictionary else J.g(t_4, "id")), 1.0))}
-			else: J.sk(t_4, "prog", {"get": _f246, "n": J.n(J.mc_slice((t_4.get("id") if t_4 is Dictionary else J.g(t_4, "id")), 1.0))})
+			t_4["prog"] = {"get": _f246, "n": J.n(J.mc_slice(id, 1.0))}
 			return null
-		if (not (m_6 is Array or m_6 is Dictionary or (m_6 and m_6 == m_6)) or (J.n((m_6[2] if m_6 is Array and m_6.size() > 2 else J.gi(m_6, 2.0))) <= 1.0)):
-			return null
-		var _xs247 = J.exc_save()
-		if t_4 is Dictionary: t_4["prog"] = {"get": J.new_obj("Function", [(("return (" + J.s((m_6[1] if m_6 is Array and m_6.size() > 1 else J.gi(m_6, 1.0)))) + ")||0")]), "n": J.n((m_6[2] if m_6 is Array and m_6.size() > 2 else J.gi(m_6, 2.0)))}
-		else: J.sk(t_4, "prog", {"get": J.new_obj("Function", [(("return (" + J.s((m_6[1] if m_6 is Array and m_6.size() > 1 else J.gi(m_6, 1.0)))) + ")||0")]), "n": J.n((m_6[2] if m_6 is Array and m_6.size() > 2 else J.gi(m_6, 2.0)))})
-		pass
-		if J.exc != null:
-			var _e = J.exc_take()
-			pass
-		J.exc_restore(_xs247)
+		if PROG_N.has(id):
+			t_4["prog"] = {"get": func(): return progOf(id), "n": PROG_N[id]}
 	J.mc_forEach(TITLES, _f245)
 	var _f248 = func(t_5 = null):
 		return [(t_5.get("id") if t_5 is Dictionary else J.g(t_5, "id")), t_5]
@@ -2266,6 +2257,95 @@ static func restDay():
 	else: J.sk(L_GameData.S, "watches", 0.0)
 	endDay()
 
-static var _RE0 = J.re("^\\(\\)\\s*=>\\s*(.+?)\\s*>=\\s*(\\d+)$", "")
 static var _RE1 = J.re("^t\\d+$", "")
 static var _RE2 = J.re("^\\w+$", "")
+
+# The bars of the count titles: in the browser they were read out of each title's ok() source text
+# (new Function); a Godot lambda has no source text, so they are listed here (same titles, same counts).
+const PROG_N := {"m0": 10.0, "m1": 10.0, "m2": 12.0, "m3": 12.0, "m4": 15.0, "m5": 25.0, "tw75": 75.0, "tw200": 200.0, "twruns": 50.0, "c_25": 25.0, "e_shrine": 10.0, "e_pedlar": 10.0, "e_coffer": 15.0, "e_trap": 5.0, "e_strag": 10.0, "s_poison": 200.0, "s_cure": 25.0, "p_25": 25.0, "p_100": 100.0, "k_spear": 100.0, "k_blast": 50.0, "k_chill": 50.0, "k_reap": 100.0, "k_master3": 3.0, "f_crit": 100.0, "f_crit1000": 1000.0, "f_boss25": 25.0, "f_elite100": 100.0, "g_gold": 50000.0, "g_items": 200.0, "g_reforge": 25.0, "g_sold": 100.0, "a_raise500": 500.0, "a_elders": 3.0, "a_raid25": 25.0, "x_hunt": 10.0, "x_clean": 20.0, "x_rally": 100.0, "r_stakes": 5.0, "r_reclaim": 10.0, "f_turncoat": 3.0, "f_weather": 20.0, "r_5": 5.0, "r_15": 15.0, "r_30": 30.0, "as_3": 3.0, "as_6": 6.0, "as_10": 10.0, "as_rw": 6.0, "b_runes": 16.0, "b_sgn": 100.0, "ar_tennames": 10.0, "ar_order": 500.0, "nm_5": 5.0, "nm_15": 15.0, "r_weekly": 10.0, "e_day100": 100.0, "e_runs100": 100.0, "e_rooms1000": 1000.0, "e_lv75": 75.0, "x_clr100": 100.0, "x_allgates": 10.0, "x_flaw10": 10.0, "x_streak10": 10.0, "x_floors500": 500.0, "x_abyss": 30.0, "x_rift25": 25.0, "x_rift50": 50.0, "x_fuse10": 10.0, "x_mlv50": 50.0, "x_omen25": 25.0, "x_mastered25": 25.0, "x_ledger10": 10.0, "x_relics": 6.0, "x_hoard": 25000.0, "x_titles50": 50.0, "x_titles100": 100.0, "k_weak": 500.0, "k_defuse": 25.0, "k_gcbane": 50.0, "i_climb": 100.0, "s_road": 10.0, "s_tiers": 2.0}
+static func progOf(id: String) -> Variant:
+	match id:
+		"m0": return T_("clrN0")
+		"m1": return T_("clrN1")
+		"m2": return T_("clrN2")
+		"m3": return T_("clrN3")
+		"m4": return T_("clrN4")
+		"m5": return T_("clrN5")
+		"tw75": return J.g(J.g(L_GameData.S, "tower"), "best")
+		"tw200": return J.g(J.g(L_GameData.S, "tower"), "best")
+		"twruns": return T_("twRuns")
+		"c_25": return T_("cursed")
+		"e_shrine": return T_("shrine")
+		"e_pedlar": return T_("pedlar")
+		"e_coffer": return T_("coffer")
+		"e_trap": return T_("trap")
+		"e_strag": return T_("straggler")
+		"s_poison": return T_("poisoned")
+		"s_cure": return T_("cures")
+		"p_25": return T_("drank")
+		"p_100": return T_("drank")
+		"k_spear": return T_("sk_spear")
+		"k_blast": return T_("sk_blast")
+		"k_chill": return T_("frozen")
+		"k_reap": return T_("sk_reap")
+		"k_master3": return J.call_static("Object", "values", [J.g(J.g(L_GameData.S, "player"), "skills")]).filter(func(r): return J.ge(r, L_GameSkillsMarket.SK_MAX)).size()
+		"f_crit": return T_("crits")
+		"f_crit1000": return T_("crits")
+		"f_boss25": return T_("bosses")
+		"f_elite100": return T_("elites")
+		"g_gold": return L_("gold")
+		"g_items": return L_("items")
+		"g_reforge": return T_("reforged")
+		"g_sold": return T_("soldItems")
+		"a_raise500": return T_("raised")
+		"a_elders": return J.to_array(J.g(L_GameData.S, "army")).filter(func(m): return J.ge(J.g(m, "stage"), 2.0)).size()
+		"a_raid25": return T_("raidWins")
+		"x_hunt": return T_("exp_hunt")
+		"x_clean": return T_("expClean")
+		"x_rally": return T_("rallies")
+		"r_stakes": return T_("wagerWins")
+		"r_reclaim": return T_("reclaimed")
+		"f_turncoat": return T_("converted")
+		"f_weather": return T_("godCalls")
+		"r_5": return L_GameSkillsMarket.riftBest()
+		"r_15": return L_GameSkillsMarket.riftBest()
+		"r_30": return L_GameSkillsMarket.riftBest()
+		"as_3": return J.g(L_GameData.S, "ngp")
+		"as_6": return J.g(L_GameData.S, "ngp")
+		"as_10": return J.g(L_GameData.S, "ngp")
+		"as_rw": return T_("rewritten")
+		"b_runes": return (J.g(L_GameData.S, "runes").size() if J.g(L_GameData.S, "runes") is Array else 0)
+		"b_sgn": return T_("sgnCast")
+		"ar_tennames": return (J.g(L_GameData.S, "nameLines").size() if J.g(L_GameData.S, "nameLines") is Array else 0)
+		"ar_order": return T_("actives")
+		"nm_5": return T_("nemSlain")
+		"nm_15": return T_("nemSlain")
+		"r_weekly": return T_("weekBests")
+		"e_day100": return J.g(L_GameData.S, "day")
+		"e_runs100": return L_("runs")
+		"e_rooms1000": return L_("rooms")
+		"e_lv75": return J.g(J.g(L_GameData.S, "player"), "lvl")
+		"x_clr100": return L_("clears")
+		"x_allgates": return range(int(L_GameData.GATE_N)).map(func(i): return J.n(T_("clrN" + J.s(float(i))))).min()
+		"x_flaw10": return T_("flawless")
+		"x_streak10": return L_GameGateRules.recV("streak")
+		"x_floors500": return T_("floors")
+		"x_abyss": return (L_GameSkillsMarket.riftBest() if J.ge(J.g(J.g(L_GameData.S, "tower"), "best"), 150.0) else 0)
+		"x_rift25": return T_("riftRuns")
+		"x_rift50": return T_("rifts")
+		"x_fuse10": return T_("fused")
+		"x_mlv50": return L_GameGateRules.recV("mlv")
+		"x_omen25": return T_("omenWins")
+		"x_mastered25": return masteredN(["mastered","ledgered"])
+		"x_ledger10": return masteredN(["ledgered"])
+		"x_relics": return J.length_(ownedUniques())
+		"x_hoard": return L_GameGateRules.recV("held")
+		"x_titles50": return titlesGot()
+		"x_titles100": return titlesGot()
+		"k_weak": return T_("weakK")
+		"k_defuse": return T_("defused")
+		"k_gcbane": return T_("gcBane")
+		"i_climb": return (J.g(J.g(L_GameData.S, "tower"), "best") if J.t(L_GameModes.ironOn()) else 0)
+		"s_road": return T_("roadNorth")
+		"s_tiers": return T_("stier5")
+	return 0.0
