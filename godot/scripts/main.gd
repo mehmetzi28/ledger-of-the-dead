@@ -37,6 +37,7 @@ const PageView = preload("res://scripts/page.gd")
 const Hud = preload("res://scripts/hud.gd")
 const Vfx = preload("res://scripts/vfx.gd")
 const ModelS = preload("res://scripts/model.gd")
+const SoundS = preload("res://scripts/sound.gd")
 const SAVE_PATH := "user://lotd-save.json"
 const SETTINGS_PATH := "user://settings.json"
 const UI_ONLY := ["asort", "view", "mdet", "mtab", "renameo", "rename", "renamex", "logall", "keys", "lostv", "settings", "spell"]
@@ -83,6 +84,7 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		var p := a.trim_prefix("--").split("=", true, 1)
 		opts[p[0]] = p[1] if p.size() > 1 else true
+	get_tree().set_auto_accept_quit(false)   # closing the window goes through _leave, which frees what it kept
 	arena = Arena.new()
 	add_child(arena)
 	arena.unit_clicked.connect(_on_unit)
@@ -124,7 +126,22 @@ func _leave(code := 0) -> void:
 	Bridge.stop()
 	if rules and OS.has_feature("template") and not OS.is_debug_build():
 		OS.kill(OS.get_process_id())
+	_free_kept()
+	await get_tree().process_frame   # what was queued for freeing goes now, not as "leaked at exit" warnings
 	get_tree().quit(code)
+
+
+## The controls and bodies kept off the page for later (blocks of pages seen earlier, pooled boxes and cards, the Hero
+## and Army boards): nothing frees them at exit unless we do, and each one left is a leak warning in the output.
+func _free_kept() -> void:
+	var kept: Array = _shelf.values() + [_stand, _board]
+	if _page != null:
+		kept += _page.kept()
+	for c in kept:
+		if is_instance_valid(c) and c is Node and c.get_parent() == null and not c.is_queued_for_deletion():
+			c.queue_free()
+	_shelf.clear()
+	J.release()
 
 
 # ======================================================================= UI scaffolding
@@ -365,12 +382,12 @@ func _pic_frame(ic: Dictionary, px: int) -> Control:
 	sb.set_corner_radius_all(3)
 	sb.set_content_margin_all(2)
 	frame.add_theme_stylebox_override("panel", sb)
-	var tr := TextureRect.new()
-	tr.texture = _pic(ic)
-	tr.custom_minimum_size = Vector2(px, px)
-	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	frame.add_child(tr)
+	var tex := TextureRect.new()
+	tex.texture = _pic(ic)
+	tex.custom_minimum_size = Vector2(px, px)
+	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	frame.add_child(tex)
 	return frame
 
 
@@ -724,6 +741,7 @@ func _title_screen() -> void:
 			l.add_theme_font_override("font", Gothic.heading_font())
 		l.add_theme_font_size_override("font_size", px)
 		l.add_theme_color_override("font_color", c)
+		@warning_ignore("integer_division")
 		l.add_theme_constant_override("outline_size", maxi(6, px / 7))
 		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 		l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
@@ -1210,9 +1228,9 @@ func _log_line(m: String, c: String) -> void:   # R76: each line led by its sign
 	if turn > 0 and turn != _log_turn:
 		_log_turn = turn
 		_log.append_text("\n[center][color=#%s][font_size=13]~  %s  ~[/font_size][/color][/center]\n" % [GOLD.darkened(0.15).to_html(false), T("Turn %d" % turn).to_upper()])
-	var sign: String = {"bad": "atk", "ok": "heal", "story": "abil", "down": "atk"}.get(c, "")
-	if sign != "":
-		_log.add_image(Figure.intent_icon(sign), 17, 17)
+	var glyph: String = {"bad": "atk", "ok": "heal", "story": "abil", "down": "atk"}.get(c, "")
+	if glyph != "":
+		_log.add_image(Figure.intent_icon(glyph), 17, 17)
 	else:
 		_log.add_image(Figure.status_icon("-"), 17, 17, Color(1, 1, 1, 0.45))
 	_log.append_text(" ")
@@ -1814,7 +1832,7 @@ func _auto() -> void:
 			fail.call("no recorded %s sound" % kind)
 			return
 	for sc in ["town:calm", "town:terror", "g0", "g6", "tower:3", "rift", "boss:The Rat King", "boss:The Hunger|2"]:
-		if Sound.track_for(sc) == "":
+		if SoundS.track_for(sc) == "":
 			fail.call("no recorded music for %s" % sc)
 			return
 	for st in ["victory", "defeat"]:   # A7: the stings
@@ -2450,16 +2468,16 @@ func _act_card(t: Dictionary, b: Control, on: bool) -> void:
 	var hd := HBoxContainer.new()
 	hd.add_theme_constant_override("separation", 10)
 	v.add_child(hd)
-	var sign := Control.new()   # the tile's own sign, bigger
-	sign.custom_minimum_size = Vector2(44, 44)
+	var badge := Control.new()   # the tile's own sign, bigger
+	badge.custom_minimum_size = Vector2(44, 44)
 	var g := str(t.get("g", "dot"))
 	if t.has("ic") and t.ic is Dictionary and not t.ic.is_empty():
 		var fr: Control = _pic_frame(t.ic, 40)
-		sign.add_child(fr)
+		badge.add_child(fr)
 	else:
 		var col: Color = _page.screens.CB_COL.get(g, Gothic.BONE)
-		sign.draw.connect(func(): _page.screens._cb_glyph(sign, g, Vector2(22, 22), 18.0, col if ready_on else col.darkened(0.5)))
-	hd.add_child(sign)
+		badge.draw.connect(func(): _page.screens._cb_glyph(badge, g, Vector2(22, 22), 18.0, col if ready_on else col.darkened(0.5)))
+	hd.add_child(badge)
 	var names := VBoxContainer.new()
 	names.add_theme_constant_override("separation", 0)
 	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2575,14 +2593,14 @@ func _insp_card(u: Dictionary) -> PanelContainer:
 	v.add_theme_constant_override("separation", 5)
 	v.custom_minimum_size.x = 260
 	p.add_child(v)
-	var mk := func(t: String, c: Color, px: int, font: Font, wrap := false) -> Label:
+	var mk := func(t: String, c: Color, px: int, font: Font, wraps := false) -> Label:
 		var l := Label.new()
 		l.text = t
 		l.add_theme_color_override("font_color", c)
 		l.add_theme_font_size_override("font_size", px)
 		l.add_theme_font_override("font", font)
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if wrap:
+		if wraps:
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			l.custom_minimum_size.x = 220
 		return l
@@ -2642,13 +2660,13 @@ func _insp_bar(f: float, c: Color, txt: String) -> Control:   # a meter with its
 func _insp_row(tex: Texture2D, head: String, tip: String, c: Color, mk: Callable) -> Control:   # a sign, its word, what it does
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 8)
-	var tr := TextureRect.new()
-	tr.texture = tex
-	tr.custom_minimum_size = Vector2(24, 24)
-	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	tr.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	h.add_child(tr)
+	var rect := TextureRect.new()
+	rect.texture = tex
+	rect.custom_minimum_size = Vector2(24, 24)
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	rect.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	h.add_child(rect)
 	var tv := VBoxContainer.new()
 	tv.add_theme_constant_override("separation", 0)
 	tv.add_child(mk.call(head, c, 14, Gothic.heading_font(), true))
@@ -2712,6 +2730,7 @@ func _loot_fly() -> void:
 	v.disp = from
 	_chips.queue_redraw()
 	var to := _chips.get_global_rect().position + Vector2(float(v.gx), _chips.size.y / 2.0)
+	@warning_ignore("integer_division")
 	var n := clampi(g / 4 + 3, 4, 14)
 	var last: Tween = null
 	for i in n:

@@ -110,10 +110,8 @@ static func mapPath(a = null, b = null):   # R85: the valley's roads are fixed, 
 static func _mapPath(a = null, b = null):
 	if (not J.t(J.gi(VALLEY_NODES, a)) or not J.t(J.gi(VALLEY_NODES, b))):
 		return {"d": INF, "path": []}
-		pass
 	if J.eq(a, b):
 		return {"d": 0.0, "path": [a]}
-		pass
 	var d = {J.key(a): 0.0}
 	var from = {}
 	var done = J.new_obj("Set", [])
@@ -128,14 +126,12 @@ static func _mapPath(a = null, b = null):
 			pass
 		if (u == null):
 			return {"d": INF, "path": []}
-			pass
 		if J.eq(u, b):
 			var p = [b]
 			while (not J.eq((p[0] if p is Array and p.size() > 0 else J.gi(p, 0.0)), a)):
 				J.mc_unshift(p, J.gi(from, (p[0] if p is Array and p.size() > 0 else J.gi(p, 0.0))))
 				pass
 			return {"d": J.gi(d, u), "path": p}
-			pass
 		J.mc_add(done, u)
 		for _it2 in J.iter(J.gi(VALLEY_ADJ, u)):
 			var v = (_it2[0] if _it2 is Array and _it2.size() > 0 else J.gi(_it2, 0.0))
@@ -161,16 +157,12 @@ static func mapSeen(id = null):
 	var n = J.gi(VALLEY_NODES, id)
 	if not (n is Array or n is Dictionary or (n and n == n)):
 		return false
-		pass
 	if ((J.mc_includes(MAP_START, id) or J.eq((n.get("k") if n is Dictionary else J.g(n, "k")), "village")) or ((J.t((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map"))) and J.t(J.g((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")), "seen"))) and J.t(J.gi(J.g((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")), "seen"), id)))):
 		return true
-		pass
 	if (J.eq((n.get("k") if n is Dictionary else J.g(n, "k")), "gate") and not J.t(L_GameAbbey.gateLocked((n.get("g") if n is Dictionary else J.g(n, "g"))))):
 		return true
-		pass
 	if (J.eq((n.get("k") if n is Dictionary else J.g(n, "k")), "tower") and J.t(L_GamePhasesTown.towerOpen())):
 		return true
-		pass
 	var _t1 = (J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "clr") if J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) else (L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")))
 	var clr = (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else {})
 	var _f2 = func(_p0 = null):
@@ -181,7 +173,6 @@ static func mapSeen(id = null):
 static func tripSteps(id = null):
 	if not (MAP_ON is Array or MAP_ON is Dictionary or (MAP_ON and MAP_ON == MAP_ON)):
 		return 0.0
-		pass
 	var d = mapDist(mapPos(), id)
 	return J.m_max_v([0.0, (J.n(J.add(((J.n(d) - 1.0) if ((J.ge(d, 2.0) and J.t((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")))) and J.eq(J.g((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")), "ford"), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))) else d), L_GameWx.wxLong(d))) - J.n((L_GamePurse.rsSalted(id) if J.ge(d, 1.0) else 0.0)))])
 
@@ -191,10 +182,8 @@ static func mapStep():
 static func mapCan(id = null, need_ = null):
 	if not (MAP_ON is Array or MAP_ON is Dictionary or (MAP_ON and MAP_ON == MAP_ON)):
 		return true
-		pass
 	if (not J.t(J.gi(VALLEY_NODES, id)) or not J.t(mapSeen(id))):
 		return false
-		pass
 	var _t1 = (J.g((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")), "st") if J.t((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map"))) else (L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")))
 	var w = J.m_floor(J.div(J.n(J.add((_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else 0.0), tripSteps(id))), J.n(mapStep())))
 	return (J.ge((J.n((L_GameData.S.get("watches") if L_GameData.S is Dictionary else J.g(L_GameData.S, "watches"))) - J.n(w)), (1.0 if (need_ == null) else need_)) if J.t(J.gt((L_GameData.S.get("watches") if L_GameData.S is Dictionary else J.g(L_GameData.S, "watches")), 0.0)) else J.gt((L_GameData.S.get("watches") if L_GameData.S is Dictionary else J.g(L_GameData.S, "watches")), 0.0))
@@ -202,17 +191,14 @@ static func mapCan(id = null, need_ = null):
 static func mapGo(id = null, need_ = null):
 	if not (MAP_ON is Array or MAP_ON is Dictionary or (MAP_ON and MAP_ON == MAP_ON)):
 		return true
-		pass
 	if not J.t(mapCan(id, need_)):
 		return false
-		pass
 	var M = mapSt()
 	var d = tripSteps(id)
 	if not (d is Array or d is Dictionary or (d and d == d)):
 		if M is Dictionary: M["pos"] = id
 		else: J.sk(M, "pos", id)
 		return true
-		pass
 	var p = J.g(mapPath(mapPos(), id), "path")
 	if M is Dictionary: M["rw"] = ((M.get("rw") if M is Dictionary else J.g(M, "rw")) if J.call_static("Array", "isArray", [(M.get("rw") if M is Dictionary else J.g(M, "rw"))]) else [])
 	else: J.sk(M, "rw", ((M.get("rw") if M is Dictionary else J.g(M, "rw")) if J.call_static("Array", "isArray", [(M.get("rw") if M is Dictionary else J.g(M, "rw"))]) else []))
@@ -261,7 +247,6 @@ static func mapGo(id = null, need_ = null):
 static func mapDawn():
 	if not J.t((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map"))):
 		return null
-		pass
 	var M = (L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map"))
 	var keep = L_GameVillages.vilSalt(M)
 	var lost = (J.length_(((M.get("bodies") if M is Dictionary else J.g(M, "bodies")) if J.t((M.get("bodies") if M is Dictionary else J.g(M, "bodies"))) else [])) - (float(keep.size()) if keep is Array else J.length_(keep)))
@@ -302,16 +287,12 @@ static func siteReady(id = null):
 	var n = J.gi(VALLEY_NODES, id)
 	if not (n is Array or n is Dictionary or (n and n == n)):
 		return false
-		pass
 	if (J.eq((n.get("k") if n is Dictionary else J.g(n, "k")), "ford") and J.t(L_GameWx.wxFord())):
 		return false
-		pass
 	if J.eq((n.get("k") if n is Dictionary else J.g(n, "k")), "grave"):
 		return J.eq(siteRest(id), 0.0)
-		pass
 	if J.eq((n.get("k") if n is Dictionary else J.g(n, "k")), "field"):
 		return (not not (((J.t((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map"))) and J.t(J.g((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")), "sites"))) and J.t(J.gi(J.g((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")), "sites"), id))) and J.t(J.g(J.gi(J.g((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")), "sites"), id), "fresh"))))
-		pass
 	return (J.eq(siteRest(id), 0.0) if J.t(J.gi(L_GameRoads.SITE_REST, (n.get("k") if n is Dictionary else J.g(n, "k")))) else false)
 
 static func nearGate(id = null):
@@ -360,7 +341,6 @@ static func siteBodies(id = null):
 		var own = L_GameSpokes.spkFieldBodies(id)
 		if (own is Array or own is Dictionary or (own and own == own)):
 			return own
-			pass
 		var g_1 = J.m_max_v([0.0, J.m_min_v([(J.n(L_GameData.GATE_N) - 1.0), L_GamePhasesTown.topGate()])])
 		var N_1 = J.add((MAP_BF_N[0] if MAP_BF_N is Array and MAP_BF_N.size() > 0 else J.gi(MAP_BF_N, 0.0)), J.m_floor((J.m_random() * ((J.n((MAP_BF_N[1] if MAP_BF_N is Array and MAP_BF_N.size() > 1 else J.gi(MAP_BF_N, 1.0))) - J.n((MAP_BF_N[0] if MAP_BF_N is Array and MAP_BF_N.size() > 0 else J.gi(MAP_BF_N, 0.0)))) + 1.0))))
 		var roles = ["vanguard", "striker", "mender", "vanguard", "striker"]
@@ -384,7 +364,6 @@ static func siteVisit(id = null):
 	var n = J.gi(VALLEY_NODES, id)
 	if ((((not (n is Array or n is Dictionary or (n and n == n)) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))) or not J.mc_includes(["grave", "field"], (n.get("k") if n is Dictionary else J.g(n, "k")))) or not J.t(siteReady(id))) or not J.t(mapGo(id, 1.0))):
 		return null
-		pass
 	var M = mapSt()
 	var b = siteBodies(id)
 	var st = siteState(id)
@@ -414,7 +393,6 @@ static func siteRaise(i = null):
 	var x = (J.gi(((M.get("bodies") if M is Dictionary else J.g(M, "bodies")) if J.t((M.get("bodies") if M is Dictionary else J.g(M, "bodies"))) else []), i) if (M is Array or M is Dictionary or (M and M == M)) else M)
 	if (not (x is Array or x is Dictionary or (x and x == x)) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))):
 		return null
-		pass
 	var c = J.call_static("Object", "assign", [{"id": ("map" + J.s(i)), "tried": false}, (x.get("c") if x is Dictionary else J.g(x, "c"))])
 	var run0 = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
 	var mode0 = (L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode"))
@@ -469,7 +447,6 @@ static func mapSiege():
 static func mapFix(g = null):
 	if not J.has_key(g, "map"):
 		return null
-		pass
 	var q = ((g.get("map") if g is Dictionary else J.g(g, "map")) if (J.t((g.get("map") if g is Dictionary else J.g(g, "map"))) and J.eq(J.typeof_((g.get("map") if g is Dictionary else J.g(g, "map"))), "object")) else {})
 	var o = {"pos": ((q.get("pos") if q is Dictionary else J.g(q, "pos")) if J.t(J.gi(VALLEY_NODES, (q.get("pos") if q is Dictionary else J.g(q, "pos")))) else "T"), "st": L_GameData.clamp_(J.m_floor((J.n((q.get("st") if q is Dictionary else J.g(q, "st"))) if J.t(J.n((q.get("st") if q is Dictionary else J.g(q, "st")))) else 0.0)), 0.0, J.add(MAP_STEP, 3.0)), "seen": {}, "sites": {}, "steps": J.m_max_v([0.0, J.m_floor((J.n((q.get("steps") if q is Dictionary else J.g(q, "steps"))) if J.t(J.n((q.get("steps") if q is Dictionary else J.g(q, "steps")))) else 0.0))]), "dug": J.m_max_v([0.0, J.m_floor((J.n((q.get("dug") if q is Dictionary else J.g(q, "dug"))) if J.t(J.n((q.get("dug") if q is Dictionary else J.g(q, "dug")))) else 0.0))]), "bodies": []}
 	if (J.t((q.get("seen") if q is Dictionary else J.g(q, "seen"))) and J.eq(J.typeof_((q.get("seen") if q is Dictionary else J.g(q, "seen"))), "object")):

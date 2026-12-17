@@ -108,16 +108,13 @@ static func siegeRoad():
 	var r = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
 	if (((r is Array or r is Dictionary or (r and r == r)) and J.t((r.get("siege") if r is Dictionary else J.g(r, "siege")))) and J.t(J.gi(ROADS, (r.get("road") if r is Dictionary else J.g(r, "road"))))):
 		return (r.get("road") if r is Dictionary else J.g(r, "road"))
-		pass
 	if ((STIERS_ON is Array or STIERS_ON is Dictionary or (STIERS_ON and STIERS_ON == STIERS_ON)) and J.t(J.g(L_GamePhasesTown.sg(), "pd"))):
 		return "all"
-		pass
 	return (J.g(L_GamePhasesTown.sg(), "road") if (J.t(J.gi(ROADS, J.g(L_GamePhasesTown.sg(), "road"))) and (not J.eq(J.g(L_GamePhasesTown.sg(), "road"), "all"))) else "grave")
 
 static func siegeRoadPick(k = null):
 	if ((not (J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "siege") or (J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town") and J.t(L_GamePhasesTown.siegeWarned()))) or not J.mc_includes(ROAD_IDS, k)) or J.eq(siegeRoad(), "all")):
 		return false
-		pass
 	if (k is String and k == "grave"):
 		J.del(L_GamePhasesTown.sg(), "road")
 		pass
@@ -136,7 +133,6 @@ static func siegePay2():
 static func stierMove(won = null):
 	if not (STIERS_ON is Array or STIERS_ON is Dictionary or (STIERS_ON and STIERS_ON == STIERS_ON)):
 		return null
-		pass
 	var g = L_GamePhasesTown.sg()
 	var t = stierRaw()
 	var r = ((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")) if (J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))) and J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "siege"))) else null)
@@ -144,7 +140,6 @@ static func stierMove(won = null):
 	if ((r is Array or r is Dictionary or (r and r == r)) and J.t((r.get("purge") if r is Dictionary else J.g(r, "purge")))):
 		purgeEnd(won)
 		return null
-		pass
 	if (won is Array or won is Dictionary or (won and won == won)):
 		var s = (J.bor((g.get("streak") if g is Dictionary else J.g(g, "streak")), 0.0) + 1.0)
 		if (J.ge(s, STIER_UP) and J.lt(t, STIER_MAX)):
@@ -164,7 +159,6 @@ static func stierMove(won = null):
 			else: J.sk(g, "streak", s)
 			pass
 		return null
-		pass
 	if J.t((g.get("streak") if g is Dictionary else J.g(g, "streak"))):
 		if g is Dictionary: g["streak"] = 0.0
 		else: J.sk(g, "streak", 0.0)
@@ -178,7 +172,6 @@ static func stierMove(won = null):
 static func siegeBurnPick(t = null):
 	if J.lt((t if (t is Array or t is Dictionary or (t and t == t)) else siegeTier()), 4.0):
 		return null
-		pass
 	var g = L_GamePhasesTown.sg()
 	var _f1 = func(k = null):
 		var _t2 = (J.gt(L_GamePhasesTown.bl(k), 0.0) if J.t(J.gi(L_GamePhasesTown.SIEGE_PERK, k)) else J.gi(L_GamePhasesTown.SIEGE_PERK, k))
@@ -214,13 +207,11 @@ static func siegeFoe2(tok = null, lvl = null, di = null, t = null):
 			else: J.sk(e, "martyr", 1.0)
 			pass
 		return e
-		pass
 	var el = J.mc_endsWith(tok, "*")
 	var k = (J.mc_slice(tok, 0.0, (-1.0)) if (el is Array or el is Dictionary or (el and el == el)) else tok)
 	var F = J.gi(SIEGE2_FOES, k)
 	if not (F is Array or F is Dictionary or (F and F == F)):
 		return L_GamePhasesTown.siegeFoe(k, lvl, di, false, (el if (el is Array or el is Dictionary or (el and el == el)) else (k is String and k == "reaper")))
-		pass
 	var s_1 = L_GamePlayer.mobStats(di, lvl, (F[2] if F is Array and F.size() > 2 else J.gi(F, 2.0)), (F[3] if F is Array and F.size() > 3 else J.gi(F, 3.0)), false, el)
 	var _o7 = L_GameData.S
 	var _t8 = J.n((_o7.get("uid") if _o7 is Dictionary else J.g(_o7, "uid")))
@@ -333,7 +324,6 @@ static func fireKitMove4(e = null, mv = null):
 			if not (m_1 is Array or m_1 is Dictionary or (m_1 and m_1 == m_1)):
 				J.fcall(L_GameRuns.log_, [(J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + "'s pyre finds no one to burn."), "ok"])
 				return true
-				pass
 			var d = L_GameBossKits.bossHit(e, m_1, 1.8, "fire", mv)
 			L_GameGateRules.addDot(m_1, "burn", (J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * 0.2), 2.0)
 			J.fcall(L_GameRuns.log_, [(((((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " passes the Pyre Sentence on ") + J.s((m_1.get("nick") if m_1 is Dictionary else J.g(m_1, "nick")))) + " for ") + J.s(d)) + "."), "bad"])
@@ -369,7 +359,6 @@ static func fireKitMove4(e = null, mv = null):
 					pass
 				else:
 					return false
-					pass
 	return true
 
 static func siegeTaken(a = null, d = null):
@@ -384,7 +373,6 @@ static func faithImm(u = null, k = null):
 static func siegeHurt(e = null):
 	if ((not J.t((e.get("martyr") if e is Dictionary else J.g(e, "martyr"))) or J.t((e.get("martyrU") if e is Dictionary else J.g(e, "martyrU")))) or J.gt((e.get("hp") if e is Dictionary else J.g(e, "hp")), 0.0)):
 		return null
-		pass
 	if e is Dictionary: e["martyrU"] = 1.0
 	else: J.sk(e, "martyrU", 1.0)
 	if e is Dictionary: e["hp"] = J.m_max_v([1.0, J.m_round((J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))) * J.n(MARTYR_HP)))])
@@ -398,7 +386,6 @@ static func siegeHurt(e = null):
 static func siegeTwist(e = null):
 	if (not J.eq((e.get("twist") if e is Dictionary else J.g(e, "twist")), "absolve")):
 		return null
-		pass
 	var n = 0.0
 	for f in J.iter(L_GameRuns.liveFoes()):
 		var h = J.m_min_v([(J.n((f.get("maxHp") if f is Dictionary else J.g(f, "maxHp"))) - J.n((f.get("hp") if f is Dictionary else J.g(f, "hp")))), J.m_round((J.n((f.get("maxHp") if f is Dictionary else J.g(f, "maxHp"))) * J.n(ABSOLVE_HEAL)))])
@@ -420,13 +407,11 @@ static func absolveDr(e = null, d = null):
 static func siegeRoleOf(n = null):
 	if J.mc_includes(SIEGE_BOSSES, n):
 		return "reaper"
-		pass
 	var _f1 = func(r = null):
 		return J.eq(J.gi(J.gi(L_GamePhasesTown.SIEGE_FOES, r), 0.0), n)
 	var a = J.mc_find(J.call_static("Object", "keys", [L_GamePhasesTown.SIEGE_FOES]), _f1)
 	if (a is Array or a is Dictionary or (a and a == a)):
 		return a
-		pass
 	var _f2 = func(f = null):
 		return J.eq((f[0] if f is Array and f.size() > 0 else J.gi(f, 0.0)), n)
 	var b = J.mc_find(J.call_static("Object", "values", [SIEGE2_FOES]), _f2)
@@ -467,7 +452,6 @@ static func workCan(k = null):
 static func buildWork(k = null):
 	if not J.t(workCan(k)):
 		return false
-		pass
 	var W = J.gi(WORKS, k)
 	var _o1 = L_GameData.S
 	var _t2 = (J.n(J.g(_o1, "gold")) - J.n(workG(k)))
@@ -538,7 +522,6 @@ static func wardStone(e = null, mv = null):
 	var r = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
 	if ((((not (r is Array or r is Dictionary or (r and r == r)) or not J.t((r.get("siege") if r is Dictionary else J.g(r, "siege")))) or not J.t(worksOwn("wards"))) or J.t((r.get("wsU") if r is Dictionary else J.g(r, "wsU")))) or not J.mc_includes(WARD_BLOCK, mv)):
 		return false
-		pass
 	if r is Dictionary: r["wsU"] = 1.0
 	else: J.sk(r, "wsU", 1.0)
 	J.fcall(L_GameRuns.log_, [(((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + "'s ") + J.s(J.g(J.gi(L_GameGateRules.BOSS_ABIL, mv), "name"))) + " breaks on the Ward stones."), "ok"])
@@ -552,7 +535,6 @@ static func siegeArc(t = null):
 	var a = J.mc_find(SIEGE_ARC, _f1)
 	if (not (a is Array or a is Dictionary or (a and a == a)) or (J.bor((g.get("arc") if g is Dictionary else J.g(g, "arc")), 0.0) >= (J.n(t) - 1.0))):
 		return null
-		pass
 	if g is Dictionary: g["arc"] = (J.n(t) - 1.0)
 	else: J.sk(g, "arc", (J.n(t) - 1.0))
 	L_GamePlayer.notify(((("From the Ledger, \"" + J.s((a.get("name") if a is Dictionary else J.g(a, "name")))) + "\": ") + J.s((a.get("m") if a is Dictionary else J.g(a, "m")))), "story")
@@ -568,7 +550,6 @@ static func purgeEnd(won = null):
 		else: J.sk(g, "tier", PURGE_RESET)
 		L_GamePlayer.notify((("The Purge broke your walls. The Inquisition withdraws to lick its wounds, and the sieges fall back to tier " + J.s(PURGE_RESET)) + ". It will come again."), "bad")
 		return null
-		pass
 	var p = ((g.get("purge") if g is Dictionary else J.g(g, "purge")) if J.t((g.get("purge") if g is Dictionary else J.g(g, "purge"))) else {})
 	if g is Dictionary: g["purge"] = {"won": (J.bor((p.get("won") if p is Dictionary else J.g(p, "won")), 0.0) + 1.0), "day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))}
 	else: J.sk(g, "purge", {"won": (J.bor((p.get("won") if p is Dictionary else J.g(p, "won")), 0.0) + 1.0), "day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))})
@@ -602,7 +583,6 @@ static func stierAfter(g = null, t0 = null):
 static func siegeDeeds(r = null, won = null):
 	if (not (won is Array or won is Dictionary or (won and won == won)) or not (r is Array or r is Dictionary or (r and r == r))):
 		return null
-		pass
 	if J.eq((r.get("road") if r is Dictionary else J.g(r, "road")), "north"):
 		L_GamePlayer.tally("roadNorth")
 		pass

@@ -104,7 +104,6 @@ static func carryN():
 static func ascOffer():
 	if not J.t(ascPicks()):
 		return []
-		pass
 	var _f1 = func(k = null):
 		var _t2 = (not J.mc_includes(ascRules(), k))
 		return ((not (((k is String and k == "earlyrival") and (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))) and J.t((L_GameData.S.get("ally") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ally"))))) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
@@ -210,7 +209,6 @@ static func carryPack(carry = null):
 static func carryApply(pack = null):
 	if not J.call_static("Array", "isArray", [pack]):
 		return null
-		pass
 	var got = []
 	for p in J.iter(pack):
 		var k = (p.get("k") if p is Dictionary else J.g(p, "k"))
@@ -261,7 +259,6 @@ static func carryTrait(m = null):
 	var t = (J.g((L_GameData.S.get("asc") if L_GameData.S is Dictionary else J.g(L_GameData.S, "asc")), "ct") if J.t((L_GameData.S.get("asc") if L_GameData.S is Dictionary else J.g(L_GameData.S, "asc"))) else (L_GameData.S.get("asc") if L_GameData.S is Dictionary else J.g(L_GameData.S, "asc")))
 	if ((not (t is Array or t is Dictionary or (t and t == t)) or not J.t(J.gi(L_GameSkillsMarket.TRAITS, t))) or not (m is Array or m is Dictionary or (m and m == m))):
 		return null
-		pass
 	if not J.mc_includes((m.get("traits") if m is Dictionary else J.g(m, "traits")), t):
 		J.mc_push((m.get("traits") if m is Dictionary else J.g(m, "traits")), t)
 		pass
@@ -271,7 +268,6 @@ static func carryTrait(m = null):
 static func rwPick():
 	if ((not J.t((L_GameData.S.get("asc") if L_GameData.S is Dictionary else J.g(L_GameData.S, "asc"))) or not J.gt((L_GameData.S.get("ngp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ngp")), 0.0)) or J.eq((L_GameData.S.get("cycle") if L_GameData.S is Dictionary else J.g(L_GameData.S, "cycle")), "quiet")):
 		return null
-		pass
 	var n = (L_GameData.S.get("ngp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ngp"))
 	var prev = J.g((L_GameData.S.get("asc") if L_GameData.S is Dictionary else J.g(L_GameData.S, "asc")), "rwP")
 	var _f1 = func(i = null):
@@ -291,7 +287,7 @@ static func rwPick():
 		var K = J.mc_filter(L_GameKits.KIT_IDS, _f5)
 		return J.gi(K, J.mod(L_GameRivalTrials.dayHash(n, g, J.add(3.0, i_1), 403.0), (float(K.size()) if K is Array else J.length_(K))))
 	var kit = _f4
-	var _f6 = func(x_2 = null, i_2 = null):
+	var _f6 = func(_x_2 = null, i_2 = null):
 		return (not J.eq(i_2, g))
 	var mv = J.mc_filter(L_GameGateRules.GATE_ABIL, _f6)
 	J.sk((L_GameData.S.get("asc") if L_GameData.S is Dictionary else J.g(L_GameData.S, "asc")), "rw", {"g": g, "foes": [a, b], "kits": [J.fcall(kit, [a, 0.0]), J.fcall(kit, [b, 1.0])], "mv": J.gi(mv, J.mod(L_GameRivalTrials.dayHash(n, g, 5.0, 403.0), (float(mv.size()) if mv is Array else J.length_(mv)))), "seen": 0.0, "clr": 0.0})
@@ -310,7 +306,6 @@ static func rwRoom(list = null, di = null):
 	var W = (J.g((L_GameData.S.get("asc") if L_GameData.S is Dictionary else J.g(L_GameData.S, "asc")), "rw") if J.t((L_GameData.S.get("asc") if L_GameData.S is Dictionary else J.g(L_GameData.S, "asc"))) else (L_GameData.S.get("asc") if L_GameData.S is Dictionary else J.g(L_GameData.S, "asc")))
 	if (not (W is Array or W is Dictionary or (W and W == W)) or not J.t(rwRun(r))):
 		return null
-		pass
 	for e in J.iter(list):
 		if (((((J.t((e.get("boss") if e is Dictionary else J.g(e, "boss"))) and not J.t((e.get("secret") if e is Dictionary else J.g(e, "secret")))) and not J.t((e.get("rival") if e is Dictionary else J.g(e, "rival")))) and not J.t((e.get("guard") if e is Dictionary else J.g(e, "guard")))) and J.eq((e.get("base") if e is Dictionary else J.g(e, "base")), J.gi(J.g(J.gi(L_GameData.DUNGEONS, di), "boss"), 0.0))) and not J.t((e.get("rw") if e is Dictionary else J.g(e, "rw")))):
 			if e is Dictionary: e["rw"] = 1.0
@@ -360,7 +355,6 @@ static func rwEnter(r = null):
 	var W = (J.g((L_GameData.S.get("asc") if L_GameData.S is Dictionary else J.g(L_GameData.S, "asc")), "rw") if J.t((L_GameData.S.get("asc") if L_GameData.S is Dictionary else J.g(L_GameData.S, "asc"))) else (L_GameData.S.get("asc") if L_GameData.S is Dictionary else J.g(L_GameData.S, "asc")))
 	if ((not (W is Array or W is Dictionary or (W and W == W)) or J.t((W.get("seen") if W is Dictionary else J.g(W, "seen")))) or not J.t(rwRun(r))):
 		return null
-		pass
 	if W is Dictionary: W["seen"] = 1.0
 	else: J.sk(W, "seen", 1.0)
 	L_GameFaithStory.unlockStory("rewritten")
@@ -370,7 +364,6 @@ static func rwCleared(r = null):
 	var W = (J.g((L_GameData.S.get("asc") if L_GameData.S is Dictionary else J.g(L_GameData.S, "asc")), "rw") if J.t((L_GameData.S.get("asc") if L_GameData.S is Dictionary else J.g(L_GameData.S, "asc"))) else (L_GameData.S.get("asc") if L_GameData.S is Dictionary else J.g(L_GameData.S, "asc")))
 	if ((not (W is Array or W is Dictionary or (W and W == W)) or J.t((W.get("clr") if W is Dictionary else J.g(W, "clr")))) or not J.t(rwRun(r))):
 		return null
-		pass
 	if W is Dictionary: W["clr"] = 1.0
 	else: J.sk(W, "clr", 1.0)
 	L_GamePlayer.tally("rewritten")
@@ -384,7 +377,6 @@ static func ascKits(list = null):
 	var r = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
 	if ((not J.t(ascOn("kitsplus")) or not J.t(ascGateRun(r))) or not J.t(J.gi(L_GameData.DUNGEONS, (r.get("di") if r is Dictionary else J.g(r, "di"))))):
 		return null
-		pass
 	var _f1 = func(x = null):
 		return J.gi(L_GameKits.KIT_OF, (x[0] if x is Array and x.size() > 0 else J.gi(x, 0.0)))
 	var _f2 = func(k = null):
@@ -407,7 +399,6 @@ static func ascKits(list = null):
 static func ascStudy(e = null):
 	if ((not (e is Array or e is Dictionary or (e and e == e)) or not J.t((e.get("kit2") if e is Dictionary else J.g(e, "kit2")))) or not J.t(ascOn("kitsplus"))):
 		return 0.0
-		pass
 	J.sk((L_GameData.S.get("asc") if L_GameData.S is Dictionary else J.g(L_GameData.S, "asc")), "kp", J.add((J.g((L_GameData.S.get("asc") if L_GameData.S is Dictionary else J.g(L_GameData.S, "asc")), "kp") if J.t(J.g((L_GameData.S.get("asc") if L_GameData.S is Dictionary else J.g(L_GameData.S, "asc")), "kp")) else 0.0), 1.0))
 	return (1.0 if J.eq(J.mod(J.g((L_GameData.S.get("asc") if L_GameData.S is Dictionary else J.g(L_GameData.S, "asc")), "kp"), 2.0), 0.0) else 0.0)
 
@@ -427,7 +418,6 @@ static func ascRoom(list = null):
 	var r = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
 	if (not J.t(ascOn("twofaces")) or not J.t(ascGateRun(r))):
 		return null
-		pass
 	for e in J.iter(list):
 		if (((((J.t((e.get("boss") if e is Dictionary else J.g(e, "boss"))) and not J.t((e.get("secret") if e is Dictionary else J.g(e, "secret")))) and not J.t((e.get("rival") if e is Dictionary else J.g(e, "rival")))) and not J.t((e.get("guard") if e is Dictionary else J.g(e, "guard")))) and J.t((e.get("abil") if e is Dictionary else J.g(e, "abil")))) and not J.t((e.get("phase2") if e is Dictionary else J.g(e, "phase2")))):
 			if e is Dictionary: e["phase2"] = true
@@ -450,10 +440,9 @@ static func ascHearts(e = null):
 static func ascExtra():
 	return (1.0 if (J.t(ascOn("crowded")) and J.t(ascGateRun((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))))) else 0.0)
 
-static func ascDoors(r = null, out = null):
+static func ascDoors(_r = null, out = null):
 	if (((not J.t(ascOn("elitedoors")) or J.mc_includes(out, "elite")) or J.mc_includes(out, "boss")) or J.mc_includes(out, "script")):
 		return out
-		pass
 	if ((float(out.size()) if out is Array else J.length_(out)) > 1.0):
 		J.si(out, ((float(out.size()) if out is Array else J.length_(out)) - 1.0), "elite")
 		pass
@@ -519,13 +508,11 @@ static func ascPotHeal():
 static func ascRead(r = null):
 	if (not J.t(ascOn("bookhungers")) or not J.t(ascGateRun(r))):
 		return null
-		pass
 	var _f1 = func(m = null):
 		return (not J.t((m.get("thrall") if m is Dictionary else J.g(m, "thrall"))))
 	var L_ = J.mc_filter((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), _f1)
 	if not J.t((float(L_.size()) if L_ is Array else J.length_(L_))):
 		return null
-		pass
 	var m_1 = J.gi(L_, J.m_floor((J.m_random() * (float(L_.size()) if L_ is Array else J.length_(L_)))))
 	if r is Dictionary: r["read"] = (m_1.get("uid") if m_1 is Dictionary else J.g(m_1, "uid"))
 	else: J.sk(r, "read", (m_1.get("uid") if m_1 is Dictionary else J.g(m_1, "uid")))
@@ -542,7 +529,6 @@ static func ascFix(g = null):
 	if ((not J.t((g.get("asc") if g is Dictionary else J.g(g, "asc"))) or (not J.eq(J.typeof_((g.get("asc") if g is Dictionary else J.g(g, "asc"))), "object"))) or J.call_static("Array", "isArray", [(g.get("asc") if g is Dictionary else J.g(g, "asc"))])):
 		J.del(g, "asc")
 		return null
-		pass
 	var o = (g.get("asc") if g is Dictionary else J.g(g, "asc"))
 	var _f1 = func(v = null, d = null):
 		return (J.m_floor(v) if (J.eq(J.typeof_(v), "number") and J.is_finite_(v)) else d)

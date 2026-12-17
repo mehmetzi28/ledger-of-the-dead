@@ -90,7 +90,6 @@ static func dreadOf():
 static func dreadBand():
 	if not J.t(dreadOn()):
 		return (DREAD_BANDS[1] if DREAD_BANDS is Array and DREAD_BANDS.size() > 1 else J.gi(DREAD_BANDS, 1.0))
-		pass
 	var d = dreadOf()
 	var b = (DREAD_BANDS[0] if DREAD_BANDS is Array and DREAD_BANDS.size() > 0 else J.gi(DREAD_BANDS, 0.0))
 	for x in J.iter(DREAD_BANDS):
@@ -103,7 +102,6 @@ static func dreadBand():
 static func dread(n = null):
 	if (not J.t(dreadOn()) or not (n is Array or n is Dictionary or (n and n == n))):
 		return 0.0
-		pass
 	var b0 = J.g(dreadBand(), "id")
 	if L_GameData.S is Dictionary: L_GameData.S["dread"] = J.div(J.m_round((J.n(L_GameData.clamp_(J.add(dreadOf(), n), 0.0, 100.0)) * 10.0)), 10.0)
 	else: J.sk(L_GameData.S, "dread", J.div(J.m_round((J.n(L_GameData.clamp_(J.add(dreadOf(), n), 0.0, 100.0)) * 10.0)), 10.0))
@@ -126,7 +124,7 @@ static func dreadPayK():
 static func tollK():
 	return (2.0 if J.t(L_GameTown2.hasSpec("bell", 5.0, "a")) else 1.0)
 
-static func dreadWave(list = null, r = null):
+static func dreadWave(list = null, _r = null):
 	var k = J.g(dreadBand(), "wave")
 	if (not (k is float and k == 1.0)):
 		for e in J.iter(list):
@@ -169,7 +167,6 @@ static func titheReady():
 static func payTithe():
 	if not J.t(titheReady()):
 		return 0.0
-		pass
 	var c = titheCost()
 	var _o1 = L_GameData.S
 	var _t2 = (J.n(J.g(_o1, "gold")) - J.n(c))
@@ -184,7 +181,6 @@ static func payTithe():
 static func dreadDawn():
 	if not J.t(dreadOn()):
 		return null
-		pass
 	var d = dreadOf()
 	var rest = L_GamePantheon.dreadRest()
 	if (not J.eq(d, rest)):
@@ -214,7 +210,6 @@ static func bellDefense(list = null, r = null):
 	var k = L_GameSiege2.bellK()
 	if (not (n is Array or n is Dictionary or (n and n == n)) or not (r is Array or r is Dictionary or (r and r == r))):
 		return null
-		pass
 	if (J.ge(n, 1.0) and J.eq((r.get("room") if r is Dictionary else J.g(r, "room")), 0.0)):
 		var _f1 = func(e = null):
 			return L_GameGateRules.addDot(e, "bleed", J.m_max_v([1.0, J.m_round(((J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))) * 0.02) * J.n(k)))]), 3.0)
@@ -355,7 +350,6 @@ static func makeOrders(bon = null):
 static func orders():
 	if not J.t(ordersOn()):
 		return null
-		pass
 	if (not J.t((L_GameData.S.get("orders") if L_GameData.S is Dictionary else J.g(L_GameData.S, "orders"))) or (not J.eq(J.g((L_GameData.S.get("orders") if L_GameData.S is Dictionary else J.g(L_GameData.S, "orders")), "day"), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))))):
 		var bon = []
 		if L_GameData.S is Dictionary: L_GameData.S["orders"] = {"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "list": makeOrders(bon), "pick": (-1.0), "n": 0.0, "done": false}
@@ -374,7 +368,6 @@ static func pickOrder(i = null):
 	var O = orders()
 	if (((not (O is Array or O is Dictionary or (O and O == O)) or J.ge((O.get("pick") if O is Dictionary else J.g(O, "pick")), 0.0)) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))) or not J.t(J.gi((O.get("list") if O is Dictionary else J.g(O, "list")), i))):
 		return false
-		pass
 	if O is Dictionary: O["pick"] = i
 	else: J.sk(O, "pick", i)
 	L_GamePlayer.tally("ordersPicked")
@@ -462,7 +455,6 @@ static func orderEv(k = null, x = null):
 	var o = orderNow()
 	if not (o is Array or o is Dictionary or (o and o == o)):
 		return null
-		pass
 	var O = (L_GameData.S.get("orders") if L_GameData.S is Dictionary else J.g(L_GameData.S, "orders"))
 	if (((k is String and k == "clear") and J.eq((o.get("k") if o is Dictionary else J.g(o, "k")), "hunt")) and J.ge(x, (o.get("g") if o is Dictionary else J.g(o, "g")))):
 		orderDone()
@@ -506,7 +498,6 @@ static func standWatch():
 	var o = orderNow()
 	if (((not (o is Array or o is Dictionary or (o and o == o)) or (not J.eq((o.get("k") if o is Dictionary else J.g(o, "k")), "watch"))) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))) or J.lt((L_GameData.S.get("watches") if L_GameData.S is Dictionary else J.g(L_GameData.S, "watches")), 1.0)):
 		return false
-		pass
 	var _o1 = L_GameData.S
 	var _t2 = J.n((_o1.get("watches") if _o1 is Dictionary else J.g(_o1, "watches")))
 	if _o1 is Dictionary: _o1["watches"] = _t2 + -1.0
@@ -590,7 +581,6 @@ static func ordersHTML():
 static func dreadHTML():
 	if not J.t(dreadOn()):
 		return ""
-		pass
 	var _n = L_Screens.dread_place()
 	if _n != null: return _n
 	var d = J.m_round(dreadOf())

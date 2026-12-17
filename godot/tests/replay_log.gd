@@ -32,7 +32,6 @@ static func _top():
 			if not J.t(J.fcall(valid[0], [log__1])):
 				J.throw_(J.new_obj("Error", ["not a Ledger of the Dead play log (Records, Export play log)"]))
 				return null
-				pass
 			var _f9 = func(g = null):
 				return ((J.gi(gateNames, g) if (gateNames is Array or gateNames is Dictionary or (gateNames and gateNames == gateNames)) else gateNames) if J.t((J.gi(gateNames, g) if (gateNames is Array or gateNames is Dictionary or (gateNames and gateNames == gateNames)) else gateNames)) else ("gate " + J.s(g)))
 			var name = _f9

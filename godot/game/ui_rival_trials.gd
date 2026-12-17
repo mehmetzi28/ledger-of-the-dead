@@ -7,7 +7,7 @@ static func _top():
 	J.si(L_UiIcons.MAT, L_GameRivalTrials.RIVAL_KIND, ["cloth", "#5c2a22"])
 	J.si(L_Scenes.BOSS_LOOK, L_GameRivalTrials.RIVAL_KIND, ["#1c0c0a", "#b0402c", "rings"])
 	var _f1 = func(r = null):
-		var _f2 = func(c1 = null, c2 = null):
+		var _f2 = func(_c1 = null, c2 = null):
 			return J.add(J.add(L_Scenes.arRing(800.0, 430.0, 200.0, c2, 3.0, 0.35), L_Scenes.arRing(800.0, 430.0, 280.0, c2, 2.0, 0.2)), L_Scenes.arEyes(r, 6.0, c2, 200.0, 620.0))
 		return L_Scenes.arFrame(L_GameRivalTrials.RIVAL_KIND, r, _f2)
 	J.si(L_Scenes.ARENAS, L_GameRivalTrials.RIVAL_KIND, _f1)
@@ -15,7 +15,6 @@ static func _top():
 static func rivalWarnHTML():
 	if not J.t(L_GameRivalTrials.rivalWarned()):
 		return ""
-		pass
 	var g = L_GameRivalTrials.rv()
 	var D_ = J.gi(L_GameData.DUNGEONS, (g.get("gi") if g is Dictionary else J.g(g, "gi")))
 	return ((("<div class=\"rival-line\">" + ((((("<b>" + J.s((g.get("name") if g is Dictionary else J.g(g, "name")))) + " waits today in the ") + J.s((D_.get("name") if D_ is Dictionary else J.g(D_, "name")))) + ".</b> Your first visit there meets them in the boss room instead of its master.") if J.t(L_GameRivalTrials.rivalToday()) else (((("<b>" + J.s((g.get("name") if g is Dictionary else J.g(g, "name")))) + " comes tomorrow to the ") + J.s((D_.get("name") if D_ is Dictionary else J.g(D_, "name")))) + ".</b> Your first visit there tomorrow meets them in the boss room instead of its master."))) + "</div>") + J.s(L_GameRivalArc.wagerHTML()))
@@ -25,7 +24,6 @@ static func rivalCardHTML():
 	var g = (L_GameRivalTrials.rv() if (sc is Array or sc is Dictionary or (sc and sc == sc)) else (L_GameData.S.get("rival") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rival")))
 	if ((not (g is Array or g is Dictionary or (g and g == g)) or not J.t((g.get("name") if g is Dictionary else J.g(g, "name")))) or not J.t((g.get("met") if g is Dictionary else J.g(g, "met")))):
 		return ""
-		pass
 	var _f1 = func(t = null, v = null):
 		return (((("<div class=\"tt-row\"><div><h4>" + J.s(t)) + "</h4></div><div class=\"rec-v\">") + J.s(v)) + "</div></div>")
 	var row = _f1
@@ -41,7 +39,6 @@ static func rivalBesHTML():
 	var k = (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else 0.0)
 	if J.le(k, 0.0):
 		return ""
-		pass
 	return ((((((((((("<div class=\"bes-gate\"><div class=\"bes-h\"><div class=\"badge rival-b\">R</div><div><h3>The Rival</h3><div class=\"tiers-line\">Leaves no body and no table: a beaten rival pays a legendary from your deepest open gate.</div></div></div>" + "<div class=\"bes-row\">") + J.s(L_UiIcons.ico(L_GameRivalTrials.RIVAL_KIND, L_GamePhasesTown.topGate(), {"boss": true, "role": "reaper"}))) + "<div><div class=\"u-name\">") + J.s(L_GameRivalTrials.RIVAL_KIND)) + "</div><div class=\"u-sub\">Reaper &middot; Beaten ") + J.s(k)) + " time") + ("" if (k is float and k == 1.0) else "s")) + "</div>") + J.s(L_UiLedger.masteryLine(L_GameRivalTrials.RIVAL_KIND))) + "</div></div></div>")
 
 static func cxRivalHTML():

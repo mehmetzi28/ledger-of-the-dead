@@ -101,7 +101,6 @@ static func plant(i = null):
 	var x = J.gi(((L_GameData.S.get("embalm") if L_GameData.S is Dictionary else J.g(L_GameData.S, "embalm")) if J.t((L_GameData.S.get("embalm") if L_GameData.S is Dictionary else J.g(L_GameData.S, "embalm"))) else []), i)
 	if ((((not J.t(gardenOpen()) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))) or not (x is Array or x is Dictionary or (x and x == x))) or not J.t((x.get("c") if x is Dictionary else J.g(x, "c")))) or J.ge(J.length_(gardenL()), gardenPlots())):
 		return false
-		pass
 	J.mc_splice((L_GameData.S.get("embalm") if L_GameData.S is Dictionary else J.g(L_GameData.S, "embalm")), i, 1.0)
 	if L_GameData.S is Dictionary: L_GameData.S["garden"] = J.mc_concat(gardenL(), [{"c": (x.get("c") if x is Dictionary else J.g(x, "c")), "d": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "f": {}}])
 	else: J.sk(L_GameData.S, "garden", J.mc_concat(gardenL(), [{"c": (x.get("c") if x is Dictionary else J.g(x, "c")), "d": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "f": {}}]))
@@ -122,29 +121,23 @@ static func menderTrophies():
 static func fertCan(p = null, k = null):
 	if ((not (p is Array or p is Dictionary or (p and p == p)) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))) or not J.t(gardenOpen())):
 		return false
-		pass
 	var f = ((p.get("f") if p is Dictionary else J.g(p, "f")) if J.t((p.get("f") if p is Dictionary else J.g(p, "f"))) else {})
 	if (k is String and k == "meal"):
 		return (J.ge(((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust")) if J.t((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust"))) else 0.0), GARDEN_MEAL) if J.t((not J.t((f.get("meal") if f is Dictionary else J.g(f, "meal"))))) else (not J.t((f.get("meal") if f is Dictionary else J.g(f, "meal")))))
-		pass
 	if (k is String and k == "salt"):
 		return (J.gt(((L_GameData.S.get("salts") if L_GameData.S is Dictionary else J.g(L_GameData.S, "salts")) if J.t((L_GameData.S.get("salts") if L_GameData.S is Dictionary else J.g(L_GameData.S, "salts"))) else 0.0), 0.0) if J.t(J.lt(J.bor((f.get("salt") if f is Dictionary else J.g(f, "salt")), 0.0), GARDEN_SALT_MAX)) else J.lt(J.bor((f.get("salt") if f is Dictionary else J.g(f, "salt")), 0.0), GARDEN_SALT_MAX))
-		pass
 	if (k is String and k == "blood"):
 		var _f1 = func(a = null, x = null):
 			return J.add(a, J.bor(J.gi((L_GameData.S.get("trophies") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trophies")), x), 0.0))
 		return (J.ge(J.mc_reduce(menderTrophies(), _f1, 0.0), GARDEN_BLOOD) if J.t((not J.t((f.get("blood") if f is Dictionary else J.g(f, "blood"))))) else (not J.t((f.get("blood") if f is Dictionary else J.g(f, "blood")))))
-		pass
 	if (k is String and k == "moon"):
 		return (J.eq(L_GameGateRules.omen(), "paletide") if J.t((not J.t((f.get("moon") if f is Dictionary else J.g(f, "moon"))))) else (not J.t((f.get("moon") if f is Dictionary else J.g(f, "moon")))))
-		pass
 	return L_GamePurse.psFertCan(p, k)
 
 static func fertilize(i = null, k = null):
 	var p = J.gi(gardenL(), i)
 	if not J.t(fertCan(p, k)):
 		return false
-		pass
 	if p is Dictionary: p["f"] = ((p.get("f") if p is Dictionary else J.g(p, "f")) if J.t((p.get("f") if p is Dictionary else J.g(p, "f"))) else {})
 	else: J.sk(p, "f", ((p.get("f") if p is Dictionary else J.g(p, "f")) if J.t((p.get("f") if p is Dictionary else J.g(p, "f"))) else {}))
 	if (k is String and k == "meal"):
@@ -205,7 +198,6 @@ static func graft(i = null, kind = null):
 	var p = J.gi(gardenL(), i)
 	if ((((not (p is Array or p is Dictionary or (p and p == p)) or J.t((p.get("g") if p is Dictionary else J.g(p, "g")))) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))) or not J.t(gardenOpen())) or not J.mc_includes(graftOpts(p), kind)):
 		return false
-		pass
 	var key = (("t:" if J.t(J.g(L_GameWorkshop.kindInfo(kind), "tw")) else "") + J.s(kind))
 	var _o1 = (L_GameData.S.get("trophies") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trophies"))
 	var _k2 = key
@@ -224,7 +216,6 @@ static func gardenRaise(i = null):
 	var p = J.gi(L_, i)
 	if ((not (p is Array or p is Dictionary or (p and p == p)) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))) or not J.t(gardenOpen())):
 		return null
-		pass
 	var G_ = gGrowth(p)
 	var c = J.call_static("Object", "assign", [{"id": ("gdn" + J.s(i)), "tried": false}, (p.get("c") if p is Dictionary else J.g(p, "c"))])
 	if c is Dictionary: c["lvl"] = J.m_min_v([J.add(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl"), 2.0), J.add(J.bor((c.get("lvl") if c is Dictionary else J.g(c, "lvl")), 0.0), (G_.get("lv") if G_ is Dictionary else J.g(G_, "lv")))])
@@ -285,7 +276,6 @@ static func gardenRise(m = null):
 	var R = GARDEN_RISE
 	if (not (R is Array or R is Dictionary or (R and R == R)) or not (m is Array or m is Dictionary or (m and m == m))):
 		return null
-		pass
 	var s = 0.0
 	var _first1 = true
 	while true:

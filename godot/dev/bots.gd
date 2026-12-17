@@ -14,4 +14,5 @@ func _init() -> void:
 	var saves = J.get_global("BOT_SAVES")
 	if saves != null: print("SAVES " + J.s(J.json_stringify(saves)))
 	printerr("bots in Godot: %d ms" % (Time.get_ticks_msec() - t0))
+	J.release()
 	quit(0)

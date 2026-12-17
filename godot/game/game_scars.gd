@@ -68,20 +68,15 @@ static func scarsL():
 static func scarHere(p = null):
 	if not (p is Array or p is Dictionary or (p and p == p)):
 		return true
-		pass
 	var r = ((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")) if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else L_GameData.S)
 	if not (r is Array or r is Dictionary or (r and r == r)):
 		return false
-		pass
 	if (p is String and p == "siege"):
 		return (not not J.t((r.get("siege") if r is Dictionary else J.g(r, "siege"))))
-		pass
 	if (p is String and p == "tw"):
 		return (not not J.t((r.get("tw") if r is Dictionary else J.g(r, "tw"))))
-		pass
 	if (p is String and p == "rift"):
 		return (not not J.t((r.get("rift") if r is Dictionary else J.g(r, "rift"))))
-		pass
 	var _t1 = ((not J.t((r.get("siege") if r is Dictionary else J.g(r, "siege")))) if J.t(J.eq((p[0] if p is Array and p.size() > 0 else J.gi(p, 0.0)), "g")) else J.eq((p[0] if p is Array and p.size() > 0 else J.gi(p, 0.0)), "g"))
 	var _t2 = ((not J.t((r.get("rift") if r is Dictionary else J.g(r, "rift")))) if J.t(((not J.t((r.get("tw") if r is Dictionary else J.g(r, "tw")))) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)) else ((not J.t((r.get("tw") if r is Dictionary else J.g(r, "tw")))) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1))
 	var _t3 = ((not J.t((r.get("trial") if r is Dictionary else J.g(r, "trial")))) if J.t(((not J.t((r.get("sv") if r is Dictionary else J.g(r, "sv")))) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)) else ((not J.t((r.get("sv") if r is Dictionary else J.g(r, "sv")))) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2))
@@ -121,7 +116,6 @@ static func scarV(k = null):   # R85: remembered while the answer is built
 static func _scarV(k = null):
 	if ((not (SCAR_ON is Array or SCAR_ON is Dictionary or (SCAR_ON and SCAR_ON == SCAR_ON)) or not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))) or not J.t((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")))):
 		return 0.0
-		pass
 	var v = 0.0
 	for s in J.iter(scarsL()):
 		for side in J.iter(["bane", "boon"]):
@@ -180,34 +174,27 @@ static func scarSrc(r = null):
 	var e = (J.mc_find(((r.get("enemies") if r is Dictionary else J.g(r, "enemies")) if J.t((r.get("enemies") if r is Dictionary else J.g(r, "enemies"))) else []), _f1) if J.t((fb.get("n") if fb is Dictionary else J.g(fb, "n"))) else null)
 	if J.t((r.get("siege") if r is Dictionary else J.g(r, "siege"))):
 		return "branded"
-		pass
 	if ((e is Array or e is Dictionary or (e and e == e)) and (J.t((e.get("boss") if e is Dictionary else J.g(e, "boss"))) or J.t((e.get("secret") if e is Dictionary else J.g(e, "secret"))))):
 		var _f2 = func(i = null):
 			return (J.eq(J.g(J.gi(SCARS, i), "boss"), ((e.get("base") if e is Dictionary else J.g(e, "base")) if J.t((e.get("base") if e is Dictionary else J.g(e, "base"))) else (e.get("name") if e is Dictionary else J.g(e, "name")))) if J.t(J.g(J.gi(SCARS, i), "boss")) else J.g(J.gi(SCARS, i), "boss"))
 		var k = J.mc_find(SCAR_IDS, _f2)
 		if (k is Array or k is Dictionary or (k and k == k)):
 			return k
-			pass
 		pass
 	if ((e is Array or e is Dictionary or (e and e == e)) and J.t((e.get("nem") if e is Dictionary else J.g(e, "nem")))):
 		return "hunted"
-		pass
 	if ((e is Array or e is Dictionary or (e and e == e)) and J.t((e.get("rival") if e is Dictionary else J.g(e, "rival")))):
 		return "bested"
-		pass
 	if J.t((r.get("tw") if r is Dictionary else J.g(r, "tw"))):
 		return "hellmarked"
-		pass
 	if J.t((r.get("rift") if r is Dictionary else J.g(r, "rift"))):
 		return "riftworn"
-		pass
 	var ty = ((J.gi(L_GameData.DOT_TYPE, (fb.get("dot") if fb is Dictionary else J.g(fb, "dot"))) if J.t(J.gi(L_GameData.DOT_TYPE, (fb.get("dot") if fb is Dictionary else J.g(fb, "dot")))) else "phys") if J.eq((fb.get("k") if fb is Dictionary else J.g(fb, "k")), "dot") else ((fb.get("ty") if fb is Dictionary else J.g(fb, "ty")) if J.t((fb.get("ty") if fb is Dictionary else J.g(fb, "ty"))) else "phys"))
 	return ("rotted" if (ty is String and ty == "rot") else ("frostbitten" if (ty is String and ty == "frost") else ("burned" if (ty is String and ty == "fire") else ("hollowed" if (ty is String and ty == "shad") else ("broken" if J.eq((fb.get("k") if fb is Dictionary else J.g(fb, "k")), "crit") else "battered")))))
 
 static func scarFall(r = null):
 	if ((not (SCAR_ON is Array or SCAR_ON is Dictionary or (SCAR_ON and SCAR_ON == SCAR_ON)) or not (r is Array or r is Dictionary or (r and r == r))) or not J.t((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")))):
 		return null
-		pass
 	var k = scarSrc(r)
 	var D_ = J.gi(SCARS, k)
 	var fb = (((r.get("blow") if r is Dictionary else J.g(r, "blow")) if J.t((r.get("blow") if r is Dictionary else J.g(r, "blow"))) else (r.get("felled") if r is Dictionary else J.g(r, "felled"))) if J.t(((r.get("blow") if r is Dictionary else J.g(r, "blow")) if J.t((r.get("blow") if r is Dictionary else J.g(r, "blow"))) else (r.get("felled") if r is Dictionary else J.g(r, "felled")))) else {})
@@ -290,12 +277,11 @@ static func scarLine(s = null, side = null):
 	var L_ = scarSide(J.call_static("Object", "assign", [{"deep": 0.0, "rit": 0.0}, s]), side)
 	if not J.t((float(L_.size()) if L_ is Array else J.length_(L_))):
 		return ("no bane" if (side is String and side == "bane") else "")
-		pass
 	var _f1 = func(_p0 = null):
 		var k = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		var p = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
-		var pct_ = (not J.mc_includes(["slot", "dotT", "sk1"], k))
+		var _pct_ = (not J.mc_includes(["slot", "dotT", "sk1"], k))
 		var sg_ = ("+" if J.gt(v, 0.0) else "")
 		return (((J.s(J.add(sg_, v)) + " army slot") + ("s" if (J.m_abs(v) > 1.0) else "")) if (k is String and k == "slot") else ((J.s(J.add(sg_, v)) + " turn on rot wounds you suffer") if (k is String and k == "dotT") else ((J.s(J.add(sg_, v)) + " mana on your first skill each room") if (k is String and k == "sk1") else (((J.s(J.add(sg_, J.div(J.m_round((J.n(v) * 10.0)), 10.0))) + "% ") + J.s(J.gi(SCAR_KEYN, k))) + ((" " + J.s(J.gi(SCAR_PLACE, p))) if (p is Array or p is Dictionary or (p and p == p)) else "")))))
 	return J.mc_join(J.mc_map(L_, _f1), ", ")
@@ -305,11 +291,9 @@ static func scarReplace(i = null):
 	var p = ((P_.get("scarP") if P_ is Dictionary else J.g(P_, "scarP")) if (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)) else P_)
 	if ((not (SCAR_ON is Array or SCAR_ON is Dictionary or (SCAR_ON and SCAR_ON == SCAR_ON)) or not (p is Array or p is Dictionary or (p and p == p))) or J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle")):
 		return false
-		pass
 	i = J.bor(i, 0.0)
 	if not J.t(J.gi((P_.get("scars") if P_ is Dictionary else J.g(P_, "scars")), i)):
 		return false
-		pass
 	J.si((P_.get("scars") if P_ is Dictionary else J.g(P_, "scars")), i, {"k": (p.get("k") if p is Dictionary else J.g(p, "k")), "deep": 0.0, "rit": 0.0, "day": (p.get("day") if p is Dictionary else J.g(p, "day"))})
 	J.del(P_, "scarP")
 	L_GamePlayer.tally("scars")
@@ -323,7 +307,6 @@ static func scarFade():
 	var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 	if ((not (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)) or not J.t((P_.get("scarP") if P_ is Dictionary else J.g(P_, "scarP")))) or J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle")):
 		return false
-		pass
 	J.del(P_, "scarP")
 	return true
 
@@ -334,22 +317,17 @@ static func scarHealWhy(i = null):
 	var s = J.gi(scarsL(), J.bor(i, 0.0))
 	if not (s is Array or s is Dictionary or (s and s == s)):
 		return "No such scar."
-		pass
 	if (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")):
 		return "Only in town."
-		pass
 	if (not J.ge(L_GamePhasesTown.bl("temple"), 1.0) and not J.ge(L_GamePantheon.faithRank("hon"), 3.0)):
 		return "The Temple (or Morrow at rank 3) heals scars."
-		pass
 	if J.lt(J.g(L_GameData.S, "gold"), scarHealG()):
 		return (("Needs " + J.s(scarHealG())) + " gold.")
-		pass
 	return ""
 
 static func scarHeal(i = null):
 	if J.t(scarHealWhy(i)):
 		return false
-		pass
 	var _o1 = L_GameData.S
 	var _t2 = (J.n(J.g(_o1, "gold")) - J.n(scarHealG()))
 	J.sk_acc(_o1, "gold", _t2)
@@ -384,28 +362,21 @@ static func scarDeepWhy(i = null):
 	var s = J.gi(scarsL(), J.bor(i, 0.0))
 	if not (s is Array or s is Dictionary or (s and s == s)):
 		return "No such scar."
-		pass
 	if (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")):
 		return "Only in town."
-		pass
 	if J.t((s.get("deep") if s is Dictionary else J.g(s, "deep"))):
 		return "Already deepened."
-		pass
 	if J.lt(L_GamePlayer.T_("deaths"), SCAR_M_DEEP):
 		return (("Opens at " + J.s(SCAR_M_DEEP)) + " deaths.")
-		pass
 	if not J.ge(L_GamePhasesTown.bl("apoth"), 1.0):
 		return "Needs the Apothecary."
-		pass
 	if (not J.t(scarFreeDeep()) and J.lt(scarTroN(s), SCAR_TRO)):
 		return (((("Needs " + J.s(SCAR_TRO)) + " trophies from ") + J.s(("the Hell Tower" if J.eq(J.g(J.gi(SCARS, (s.get("k") if s is Dictionary else J.g(s, "k"))), "g"), "t") else (J.g(J.gi(L_GameData.DUNGEONS, J.g(J.gi(SCARS, (s.get("k") if s is Dictionary else J.g(s, "k"))), "g")), "name") if (J.g(J.gi(SCARS, (s.get("k") if s is Dictionary else J.g(s, "k"))), "g") != null) else "anywhere")))) + ".")
-		pass
 	return ""
 
 static func scarDeep(i = null):
 	if J.t(scarDeepWhy(i)):
 		return false
-		pass
 	var s = J.gi(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "scars"), J.bor(i, 0.0))
 	if not J.t(scarFreeDeep()):
 		var need_ = SCAR_TRO
@@ -440,31 +411,23 @@ static func scarRitWhy(i = null):
 	var s = J.gi(scarsL(), J.bor(i, 0.0))
 	if not (s is Array or s is Dictionary or (s and s == s)):
 		return "No such scar."
-		pass
 	if (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")):
 		return "Only in town."
-		pass
 	if not J.t(J.g(J.gi(SCARS, (s.get("k") if s is Dictionary else J.g(s, "k"))), "boss")):
 		return "Only a boss's scar."
-		pass
 	if J.t((s.get("rit") if s is Dictionary else J.g(s, "rit"))):
 		return "Already a Mark of Survival."
-		pass
 	if not J.t((s.get("deep") if s is Dictionary else J.g(s, "deep"))):
 		return "Deepen it first."
-		pass
 	if J.lt(L_GamePlayer.T_("deaths"), SCAR_M_RIT):
 		return (("Opens at " + J.s(SCAR_M_RIT)) + " deaths.")
-		pass
 	if not J.t(scarHeartN(s)):
 		return (("Needs a spare " + J.s(J.g(J.gi(L_GameSkillsMarket.TROPHY, scarHeartK(s)), "name"))) + ".")
-		pass
 	return ""
 
 static func scarRit(i = null):
 	if J.t(scarRitWhy(i)):
 		return false
-		pass
 	var s = J.gi(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "scars"), J.bor(i, 0.0))
 	var k = scarHeartK(s)
 	var _o1 = (L_GameData.S.get("trophies") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trophies"))

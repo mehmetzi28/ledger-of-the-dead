@@ -127,7 +127,6 @@ static func capPath():
 	var P_ = ((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")) if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else L_GameData.S)
 	if ((not (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)) or not J.t((P_.get("skills") if P_ is Dictionary else J.g(P_, "skills")))) or J.lt((P_.get("lvl") if P_ is Dictionary else J.g(P_, "lvl")), CAP_LV1)):
 		return null
-		pass
 	var t = capTied()
 	return ((P_.get("capPath") if P_ is Dictionary else J.g(P_, "capPath")) if J.mc_includes(t, (P_.get("capPath") if P_ is Dictionary else J.g(P_, "capPath"))) else ((t[0] if t is Array and t.size() > 0 else J.gi(t, 0.0)) if J.t((t[0] if t is Array and t.size() > 0 else J.gi(t, 0.0))) else null))
 
@@ -141,14 +140,12 @@ static func capOn(id = null):
 static func choosePath(p = null):
 	if (not J.t(J.gi(PATHS, p)) or J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle")):
 		return false
-		pass
 	J.sk((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "capPath", p)
 	return true
 
 static func capOverheal(over = null):
 	if not J.t(capOn("blood1")):
 		return null
-		pass
 	var _f1 = func(x = null):
 		return (J.lt((x.get("hp") if x is Dictionary else J.g(x, "hp")), (x.get("maxHp") if x is Dictionary else J.g(x, "maxHp"))) if J.t(J.gt((x.get("hp") if x is Dictionary else J.g(x, "hp")), 0.0)) else J.gt((x.get("hp") if x is Dictionary else J.g(x, "hp")), 0.0))
 	var _f2 = func(a = null, b = null):
@@ -205,7 +202,6 @@ static func progTick():
 	var r = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
 	if (not (r is Array or r is Dictionary or (r and r == r)) or not J.t((r.get("enemies") if r is Dictionary else J.g(r, "enemies")))):
 		return null
-		pass
 	if J.t(capOn("frost2")):
 		for e in J.iter(L_GameRuns.liveFoes()):
 			if ((((e.get("froze") if e is Dictionary else J.g(e, "froze")) != null) and J.eq((e.get("froze") if e is Dictionary else J.g(e, "froze")), (J.n((r.get("turn") if r is Dictionary else J.g(r, "turn"))) - 1.0))) and (not J.eq((e.get("capW") if e is Dictionary else J.g(e, "capW")), (e.get("froze") if e is Dictionary else J.g(e, "froze"))))):

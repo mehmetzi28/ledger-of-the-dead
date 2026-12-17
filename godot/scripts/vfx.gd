@@ -75,6 +75,7 @@ static func play(parent: Node3D, name: String, at: Vector3, size := 1.0, tint :=
 	var frames: int = sh.frames
 	var step := func(v: float) -> void:
 		var i := mini(frames - 1, int(v))
+		@warning_ignore("integer_division")
 		m.uv1_offset = Vector3(float(i % cols) / cols, float(i / cols) / rows, 0.0)
 	step.call(0.0)
 	var tw := mi.create_tween().set_parallel(true)

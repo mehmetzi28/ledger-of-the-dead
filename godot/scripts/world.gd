@@ -516,7 +516,7 @@ func _landmark(p: Node3D, n: Dictionary) -> void:
 	if Model.kits_on and _kit_landmark(p, n):
 		return
 	var stone := Color("6e6458")
-	var dark := Color("3a332b")
+	var _dark := Color("3a332b")
 	match str(n.k):
 		"town":
 			for j in 5:
@@ -707,13 +707,13 @@ func _town(w: Dictionary) -> void:
 		else:
 			for j in 4:
 				_box(p, Vector3(0.9 - j * 0.18, 0.1, 0.24), Vector3(0, 0.05 + j * 0.1, -0.24 + j * 0.16), Color("4a4238"))
-		var name := str(pl.name) + ((" %d" % lv) if pl.b else "")
+		var label := str(pl.name) + ((" %d" % lv) if pl.b else "")
 		var col := Color("e6dccb")
 		if pl.b and lv <= 0:
 			col = Color("8f8676")
 		elif pl.dmg or pl.unpaid:
 			col = Color("e0705a")
-		_label(p, name, Vector3(0, top + 0.35, 0), col, 26)
+		_label(p, label, Vector3(0, top + 0.35, 0), col, 26)
 		if str(pl.badge) != "":
 			var bd := SphereMesh.new()
 			bd.radius = 0.1
@@ -942,7 +942,7 @@ func _building(p: Node3D, k: String, lv: int, tint: Color, lit: bool) -> float:
 			return h + 1.0
 		"war":
 			# the war tent: a canvas pyramid, a banner pole, a table of maps under an awning
-			var tent := _cyl(p, 0.0, 0.65, 0.5 + 0.15 * lv, Vector3(0, (0.5 + 0.15 * lv) / 2.0, 0), Color("6a3a2a"), 6)
+			var _tent := _cyl(p, 0.0, 0.65, 0.5 + 0.15 * lv, Vector3(0, (0.5 + 0.15 * lv) / 2.0, 0), Color("6a3a2a"), 6)
 			_box(p, Vector3(0.03, 1.3 + 0.15 * lv, 0.03), Vector3(0.0, (1.3 + 0.15 * lv) / 2.0, 0), Color("2a2018"))
 			var flag := _box(p, Vector3(0.32, 0.2, 0.01), Vector3(0.17, 1.2 + 0.15 * lv, 0), Color("8a2020"))
 			flag.set_meta("y0", flag.position.y)
@@ -1272,19 +1272,19 @@ static var _kit_tall := {}   # prop name -> its height as built
 
 
 ## A pack prop scaled to stand `h` tall (null when the pack is missing).
-func _kit_h(parent: Node3D, name: String, at: Vector3, yaw: float, h: float) -> Node3D:
-	var n := KayKit.prop(name)
+func _kit_h(parent: Node3D, kit: String, at: Vector3, yaw: float, h: float) -> Node3D:
+	var n := KayKit.prop(kit)
 	if n == null:
 		return null
-	if not _kit_tall.has(name):
+	if not _kit_tall.has(kit):
 		var ab := AABB()
 		var first := true
 		for mi in n.find_children("*", "MeshInstance3D", true, false):
 			var a: AABB = mi.transform * mi.mesh.get_aabb()
 			ab = a if first else ab.merge(a)
 			first = false
-		_kit_tall[name] = maxf(0.05, ab.size.y)
-	var s: float = h / float(_kit_tall[name])
+		_kit_tall[kit] = maxf(0.05, ab.size.y)
+	var s: float = h / float(_kit_tall[kit])
 	n.scale = Vector3(s, s, s)
 	n.position = at
 	n.rotation.y = yaw
@@ -1296,25 +1296,25 @@ func _kit_h(parent: Node3D, name: String, at: Vector3, yaw: float, h: float) -> 
 static var _q_scenes := {}
 static var _q_tall := {}
 
-func _q_h(parent: Node3D, name: String, at: Vector3, yaw: float, h: float) -> Node3D:
-	if not _q_scenes.has(name):
-		var path := "res://art/quaternius/nature/" + name + ".gltf"
+func _q_h(parent: Node3D, kit: String, at: Vector3, yaw: float, h: float) -> Node3D:
+	if not _q_scenes.has(kit):
+		var path := "res://art/quaternius/nature/" + kit + ".gltf"
 		if not ResourceLoader.exists(path):
-			path = "res://art/quaternius/props/" + name + ".gltf"
-		_q_scenes[name] = load(path) if ResourceLoader.exists(path) else null
-	var ps: PackedScene = _q_scenes[name]
+			path = "res://art/quaternius/props/" + kit + ".gltf"
+		_q_scenes[kit] = load(path) if ResourceLoader.exists(path) else null
+	var ps: PackedScene = _q_scenes[kit]
 	if ps == null:
 		return null
 	var n: Node3D = ps.instantiate()
-	if not _q_tall.has(name):
+	if not _q_tall.has(kit):
 		var ab := AABB()
 		var first := true
 		for mi in n.find_children("*", "MeshInstance3D", true, false):
 			var a: AABB = mi.transform * mi.mesh.get_aabb()
 			ab = a if first else ab.merge(a)
 			first = false
-		_q_tall[name] = maxf(0.05, ab.size.y)
-	var sc: float = h / float(_q_tall[name])
+		_q_tall[kit] = maxf(0.05, ab.size.y)
+	var sc: float = h / float(_q_tall[kit])
 	n.scale = Vector3(sc, sc, sc)
 	n.position = at
 	n.rotation.y = yaw
@@ -1325,10 +1325,10 @@ func _q_h(parent: Node3D, name: String, at: Vector3, yaw: float, h: float) -> No
 ## A town building from the pack, a little bigger at each level; dark windows when it is burnt or unpaid. Returns the
 ## height of its top (0 when the pack is missing).
 func _kit_building(p: Node3D, k: String, lv: int, lit: bool) -> float:
-	var name: String = KIT_BUILD[k]
+	var kit: String = KIT_BUILD[k]
 	var base: float = {"bell": 2.0, "temple": 1.55, "war": 1.3, "library": 1.6, "crypt": 1.2, "market": 0.8}.get(k, 1.0)
 	var h: float = base * (0.8 + 0.08 * clampi(lv, 1, 5))
-	var n := _kit_h(p, name, Vector3.ZERO, PI / 4.0, h)
+	var n := _kit_h(p, kit, Vector3.ZERO, PI / 4.0, h)
 	if n == null:
 		return 0.0
 	if not lit:   # burnt or unpaid: soot over everything

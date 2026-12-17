@@ -33,7 +33,7 @@ static func _top():
 	else: J.sk(SFX, "on", (not J.eq(J.call_static("localStorage", "getItem", ["lotd-sound"]), "off")))
 	pass
 	if J.exc != null:
-		var e = J.exc_take()
+		var _e = J.exc_take()
 		pass
 	J.exc_restore(_xs1)
 	MUSIC = {"on": false, "armed": false, "scene": null, "nodes": null, "vol": 0.7}
@@ -51,7 +51,7 @@ static func _top():
 				pass
 			pass
 	if J.exc != null:
-		var e_1 = J.exc_take()
+		var _e_1 = J.exc_take()
 		pass
 	J.exc_restore(_xs2)
 	MODES = {"ion": [0.0, 2.0, 4.0, 5.0, 7.0, 9.0, 11.0], "dor": [0.0, 2.0, 3.0, 5.0, 7.0, 9.0, 10.0], "phr": [0.0, 1.0, 3.0, 5.0, 7.0, 8.0, 10.0], "aeo": [0.0, 2.0, 3.0, 5.0, 7.0, 8.0, 10.0], "loc": [0.0, 1.0, 3.0, 5.0, 6.0, 8.0, 10.0], "hm": [0.0, 2.0, 3.0, 5.0, 7.0, 8.0, 11.0], "whl": [0.0, 2.0, 4.0, 6.0, 8.0, 10.0]}
@@ -521,7 +521,7 @@ static func _top():
 		J.si(BACKDROPS, k_4, _f68)
 		pass
 	var _f69 = func(r_10 = null):
-		var _f70 = func(c1 = null, c2 = null):
+		var _f70 = func(_c1 = null, _c2 = null):
 			var o_10 = ""
 			var i_25 = 0.0
 			var _first71 = true
@@ -544,7 +544,7 @@ static func _top():
 			return o_10
 		return arFrame("The Rat King", r_10, _f70)
 	var _f73 = func(r_11 = null):
-		var _f74 = func(c1_1 = null, c2_1 = null):
+		var _f74 = func(_c1_1 = null, c2_1 = null):
 			var _f75 = func(_p0 = null):
 				var x_37 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 				var y_30 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
@@ -552,7 +552,7 @@ static func _top():
 			return ((((((((((((((J.s(arSil("M520 760V300Q520 160 800 140Q1080 160 1080 300V760H980V320Q980 240 800 230Q620 240 620 320V760Z")) + "<path d=\"M620 760V320Q620 240 800 230Q980 240 980 320V760Z\" fill=\"") + J.s(c2_1)) + "\" opacity=\".12\"/>") + "<circle cx=\"800\" cy=\"430\" r=\"70\" fill=\"#050403\"/><path d=\"M770 470H830L850 640H750Z\" fill=\"#050403\"/><circle cx=\"800\" cy=\"430\" r=\"40\" fill=\"") + J.s(c2_1)) + "\" opacity=\".3\" class=\"sc-flk\"/>") + J.s(arChain(520.0, 180.0, 780.0, 380.0))) + J.s(arChain(1080.0, 180.0, 820.0, 380.0))) + J.s(arChain(560.0, 760.0, 760.0, 520.0))) + J.s(arChain(1040.0, 760.0, 840.0, 520.0))) + "<g stroke=\"#c8a24a\" stroke-width=\"6\" fill=\"none\" opacity=\".45\">") + J.mc_join(J.mc_map([[360.0, 300.0], [1240.0, 320.0], [420.0, 520.0], [1180.0, 540.0]], _f75), "")) + "</g>") + "<path d=\"M0 720H1600V760H0Z\" fill=\"#3a6a5a\" opacity=\".18\"/>")
 		return arFrame("The Crypt Warden", r_11, _f74, [22.0, "#a8d8c8"])
 	var _f76 = func(r_12 = null):
-		var _f77 = func(c1_2 = null, c2_2 = null):
+		var _f77 = func(_c1_2 = null, _c2_2 = null):
 			var o_11 = (J.s(J.add(arSil("M300 760V420L340 380L380 420V360L420 330L460 360V760ZM1140 760V360L1180 330L1220 360V420L1260 380L1300 420V760Z"), arSil("M620 760V480Q620 380 800 360Q980 380 980 480V760Z"))) + "<path d=\"M680 760V500Q680 430 800 420Q920 430 920 500V760Z\" fill=\"#ff7a2c\" opacity=\".35\" class=\"sc-flk\"/>")
 			var i_26 = 0.0
 			var _first78 = true
@@ -574,7 +574,7 @@ static func _top():
 			return o_11
 		return arFrame("The Ember Knight", r_12, _f77, [50.0, "#ffb050", "sc-ember"])
 	var _f80 = func(r_13 = null):
-		var _f81 = func(c1_3 = null, c2_3 = null):
+		var _f81 = func(_c1_3 = null, _c2_3 = null):
 			var o_12 = arSil("M380 760V280Q380 90 800 70Q1220 90 1220 280V760H1120V300Q1120 170 800 160Q480 170 480 300V760Z")
 			var i_27 = 0.0
 			var _first82 = true
@@ -612,7 +612,7 @@ static func _top():
 			return o_12
 		return arFrame("The Bishop of Teeth", r_13, _f81, [24.0, "#f0e0b0"])
 	var _f85 = func(r_14 = null):
-		var _f86 = func(c1_4 = null, c2_4 = null):
+		var _f86 = func(_c1_4 = null, _c2_4 = null):
 			var o_13 = "<path d=\"M690 780C700 620 720 520 740 440C700 400 640 360 560 330C650 340 710 370 760 410C760 330 740 250 700 180C760 240 790 320 800 400C820 320 860 240 920 180C880 260 850 330 840 410C890 370 950 340 1040 330C960 360 900 400 860 440C880 520 900 620 910 780Z\" fill=\"#0a0806\"/>"
 			o_13 = (J.s(o_13) + "<ellipse cx=\"800\" cy=\"210\" rx=\"430\" ry=\"190\" fill=\"#1e2a10\"/><ellipse cx=\"800\" cy=\"210\" rx=\"430\" ry=\"190\" fill=\"url(#arS)\"/>")
 			var i_29 = 0.0
@@ -645,7 +645,7 @@ static func _top():
 			return o_13
 		return arFrame("The Orchard Mother", r_14, _f86, [30.0, "#c8d890"])
 	var _f89 = func(r_15 = null):
-		var _f90 = func(c1_5 = null, c2_5 = null):
+		var _f90 = func(_c1_5 = null, c2_5 = null):
 			var o_14 = J.add(arRing(800.0, 330.0, 170.0, c2_5, 6.0, 0.35, "sc-flk"), arRing(800.0, 330.0, 210.0, c2_5, 2.0, 0.2))
 			var i_31 = 0.0
 			var _first91 = true
@@ -676,7 +676,7 @@ static func _top():
 			return o_14
 		return arFrame("The Pale Sovereign", r_15, _f90, [26.0, "#f0e8d0"])
 	var _f93 = func(r_16 = null):
-		var _f94 = func(c1_6 = null, c2_6 = null):
+		var _f94 = func(_c1_6 = null, _c2_6 = null):
 			var o_15 = "<g fill=\"#060404\">"
 			var x_44 = 420.0
 			var _first95 = true
@@ -706,7 +706,7 @@ static func _top():
 			return o_15
 		return arFrame("The Gate Hound", r_16, _f94, [40.0, "#ff7a40", "sc-ember"])
 	var _f97 = func(r_17 = null):
-		var _f98 = func(c1_7 = null, c2_7 = null):
+		var _f98 = func(_c1_7 = null, _c2_7 = null):
 			var o_16 = ""
 			for sx_4 in J.iter([(-1.0), 1.0]):
 				var i_34 = 0.0
@@ -742,7 +742,7 @@ static func _top():
 			return o_16
 		return arFrame("Cinder Matron", r_17, _f98, [60.0, "#ffb050", "sc-ember"])
 	var _f102 = func(r_18 = null):
-		var _f103 = func(c1_8 = null, c2_8 = null):
+		var _f103 = func(_c1_8 = null, _c2_8 = null):
 			var o_17 = J.add(arRing(800.0, 380.0, 200.0, "#5a5a54", 22.0, 0.9), arRing(800.0, 380.0, 200.0, "#9a9a90", 2.0, 0.4))
 			var i_36 = 0.0
 			var _first104 = true
@@ -766,7 +766,7 @@ static func _top():
 			return o_17
 		return arFrame("The Iron Inquisitor", r_18, _f103, [22.0, "#c8c8c0"])
 	var _f107 = func(r_19 = null):
-		var _f108 = func(c1_9 = null, c2_9 = null):
+		var _f108 = func(_c1_9 = null, _c2_9 = null):
 			var o_18 = ""
 			for x_48 in J.iter([380.0, 560.0, 1040.0, 1220.0]):
 				var _f109 = func(_u_5 = null, i_38 = null):
@@ -792,7 +792,7 @@ static func _top():
 			return o_18
 		return arFrame("Lord of Flies", r_19, _f108, [20.0, "#c8d870"])
 	var _f111 = func(r_20 = null):
-		var _f112 = func(c1_10 = null, c2_10 = null):
+		var _f112 = func(_c1_10 = null, c2_10 = null):
 			var o_19 = ""
 			var i_40 = 0.0
 			var _first113 = true
@@ -836,7 +836,7 @@ static func _top():
 			return o_19
 		return arFrame("The Bone Cantor", r_20, _f112, [24.0, "#f0e0c0"])
 	var _f116 = func(r_21 = null):
-		var _f117 = func(c1_11 = null, c2_11 = null):
+		var _f117 = func(_c1_11 = null, c2_11 = null):
 			var o_20 = ""
 			var i_42 = 0.0
 			var _first118 = true
@@ -863,12 +863,12 @@ static func _top():
 			return o_20
 		return arFrame("Duke of Chains", r_21, _f117, [22.0, "#c8b090"])
 	var _f121 = func(r_22 = null):
-		var _f122 = func(c1_12 = null, c2_12 = null):
+		var _f122 = func(_c1_12 = null, _c2_12 = null):
 			var o_21 = (((((J.s(arSil("M700 760V160H730V760ZM870 760V160H900V760ZM680 140H920V170H680Z")) + "<path d=\"M730 240L870 200V300L730 330Z\" fill=\"#c8c0b0\" opacity=\".65\"/><path d=\"M730 330L870 300\" stroke=\"#e8564a\" stroke-opacity=\".6\" stroke-width=\"3\"/>") + "<path d=\"M740 620H860V660H740Z\" fill=\"#0a0606\"/><path d=\"M780 620Q800 600 820 620\" stroke=\"#0a0606\" stroke-width=\"14\" fill=\"none\"/>") + "<path d=\"M640 760H960L930 680H670Z\" fill=\"#1a0e0c\"/><ellipse cx=\"800\" cy=\"770\" rx=\"160\" ry=\"16\" fill=\"#6a0e08\" opacity=\".7\"/>") + "<g transform=\"rotate(-25 330 600)\"><path d=\"M326 820V380H338V820Z\" fill=\"#1a1210\"/><path d=\"M338 380C420 380 450 440 440 520C400 480 370 470 338 480Z\" fill=\"#b8b0a0\" opacity=\".6\"/></g>") + "<g transform=\"rotate(25 1270 600)\"><path d=\"M1262 820V380H1274V820Z\" fill=\"#1a1210\"/><path d=\"M1262 380C1180 380 1150 440 1160 520C1200 480 1230 470 1262 480Z\" fill=\"#b8b0a0\" opacity=\".6\"/></g>")
 			return o_21
 		return arFrame("The Pale Executioner", r_22, _f122, [20.0, "#e0d0c0"])
 	var _f123 = func(r_23 = null):
-		var _f124 = func(c1_13 = null, c2_13 = null):
+		var _f124 = func(_c1_13 = null, _c2_13 = null):
 			var o_22 = arSil("M560 760C520 560 420 360 260 180C420 260 560 400 640 560C700 500 760 480 800 480C840 480 900 500 960 560C1040 400 1180 260 1340 180C1180 360 1080 560 1040 760Z")
 			o_22 = J.add(o_22, J.add(arRing(800.0, 600.0, 180.0, "#ff5a2a", 5.0, 0.55, "sc-flk"), arRing(800.0, 600.0, 140.0, "#ff5a2a", 2.0, 0.4)))
 			var i_44 = 0.0
@@ -890,7 +890,7 @@ static func _top():
 			return o_22
 		return arFrame("Archdevil Vael", r_23, _f124, [60.0, "#ff8040", "sc-ember"])
 	var _f127 = func(r_24 = null):
-		var _f128 = func(c1_14 = null, c2_14 = null):
+		var _f128 = func(_c1_14 = null, _c2_14 = null):
 			var o_23 = ""
 			var i_45 = 0.0
 			var _first129 = true
@@ -936,7 +936,7 @@ static func _top():
 			return o_23
 		return arFrame("The Hollow Seraph", r_24, _f128, [30.0, "#fff0c0"])
 	var _f132 = func(r_25 = null):
-		var _f133 = func(c1_15 = null, c2_15 = null):
+		var _f133 = func(_c1_15 = null, _c2_15 = null):
 			var o_24 = ""
 			var i_48 = 0.0
 			var _first134 = true
@@ -957,7 +957,7 @@ static func _top():
 			return o_24
 		return arFrame("Abaddon, King of Hell", r_25, _f133, [80.0, "#ff6a2a", "sc-ember"])
 	var _f136 = func(r_26 = null):
-		var _f137 = func(c1_16 = null, c2_16 = null):
+		var _f137 = func(_c1_16 = null, _c2_16 = null):
 			var o_25 = ""
 			var i_49 = 0.0
 			var _first138 = true
@@ -980,7 +980,7 @@ static func _top():
 			return o_25
 		return arFrame("The Plague Matriarch", r_26, _f137, [40.0, "#c8f070"])
 	var _f140 = func(r_27 = null):
-		var _f141 = func(c1_17 = null, c2_17 = null):
+		var _f141 = func(_c1_17 = null, _c2_17 = null):
 			var o_26 = ""
 			var i_50 = 0.0
 			var _first142 = true
@@ -1012,7 +1012,7 @@ static func _top():
 			return o_26
 		return arFrame("The Drowned Abbot", r_27, _f141, [10.0, "#c8f0e0"])
 	var _f145 = func(r_28 = null):
-		var _f146 = func(c1_18 = null, c2_18 = null):
+		var _f146 = func(_c1_18 = null, _c2_18 = null):
 			var o_27 = (("<path d=\"M200 700C300 420 560 760 700 520C820 300 1100 600 1200 360C1260 220 1380 200 1420 280\" stroke=\"#140604\" stroke-width=\"90\" fill=\"none\" stroke-linecap=\"round\"/>" + "<path d=\"M200 700C300 420 560 760 700 520C820 300 1100 600 1200 360C1260 220 1380 200 1420 280\" stroke=\"#ff6a1a\" stroke-opacity=\".4\" stroke-width=\"6\" fill=\"none\" stroke-dasharray=\"20 26\" class=\"sc-flk\"/>") + "<path d=\"M1380 250L1470 230L1450 290L1400 310Z\" fill=\"#140604\"/><ellipse cx=\"1440\" cy=\"262\" rx=\"8\" ry=\"4\" fill=\"#ffd060\" class=\"sc-flk\"/>")
 			var i_52 = 0.0
 			var _first147 = true
@@ -1031,7 +1031,7 @@ static func _top():
 			return J.add(o_27, scGlow(800.0, 700.0, 300.0, "#ff6a1a", 0.2))
 		return arFrame("The Cinder Wyrm", r_28, _f146, [60.0, "#ffa040", "sc-ember"])
 	var _f148 = func(r_29 = null):
-		var _f149 = func(c1_19 = null, c2_19 = null):
+		var _f149 = func(_c1_19 = null, c2_19 = null):
 			var o_28 = ""
 			var row_1 = 0.0
 			var _first150 = true
@@ -1062,7 +1062,7 @@ static func _top():
 			return o_28
 		return arFrame("The Choir Eternal", r_29, _f149, [26.0, "#fff4d8"])
 	var _f152 = func(r_30 = null):
-		var _f153 = func(c1_20 = null, c2_20 = null):
+		var _f153 = func(_c1_20 = null, _c2_20 = null):
 			var o_29 = ""
 			var i_54 = 0.0
 			var _first154 = true
@@ -1084,7 +1084,7 @@ static func _top():
 			return o_29
 		return arFrame("The Rootking", r_30, _f153, [30.0, "#c8e090"])
 	var _f155 = func(r_31 = null):
-		var _f156 = func(c1_21 = null, c2_21 = null):
+		var _f156 = func(_c1_21 = null, _c2_21 = null):
 			var o_30 = ""
 			var i_55 = 0.0
 			var _first157 = true
@@ -1119,7 +1119,7 @@ static func _top():
 		return arFrame("The Nameless Sovereign", r_31, _f156, [36.0, "#e8564a", "sc-ember"])
 	ARENAS = {"The Rat King": _f69, "The Crypt Warden": _f73, "The Ember Knight": _f76, "The Bishop of Teeth": _f80, "The Orchard Mother": _f85, "The Pale Sovereign": _f89, "The Gate Hound": _f93, "Cinder Matron": _f97, "The Iron Inquisitor": _f102, "Lord of Flies": _f107, "The Bone Cantor": _f111, "Duke of Chains": _f116, "The Pale Executioner": _f121, "Archdevil Vael": _f123, "The Hollow Seraph": _f127, "Abaddon, King of Hell": _f132, "The Plague Matriarch": _f136, "The Drowned Abbot": _f140, "The Cinder Wyrm": _f145, "The Choir Eternal": _f148, "The Rootking": _f152, "The Nameless Sovereign": _f155}
 	var _f159 = func(r_32 = null):
-		var _f160 = func(c1_22 = null, c2_22 = null):
+		var _f160 = func(_c1_22 = null, c2_22 = null):
 			var o_31 = "<path d=\"M500 760Q520 300 800 260Q1080 300 1100 760Z\" fill=\"#050403\"/>"
 			o_31 = (J.s(o_31) + (("<path d=\"M800 300L560 360V720L800 680ZM800 300L1040 360V720L800 680Z\" fill=\"#0c0908\"/><path d=\"M800 300V680\" stroke=\"" + J.s(c2_22)) + "\" stroke-opacity=\".5\" stroke-width=\"3\"/>"))
 			var i_56 = 0.0
@@ -1208,7 +1208,7 @@ static func _top():
 			pass
 		pass
 	if J.exc != null:
-		var e_2 = J.exc_take()
+		var _e_2 = J.exc_take()
 		pass
 	J.exc_restore(_xs164)
 	FOLD_NAME = {"equip": "Equipment", "quest": "Daily quest", "bounty": "Bounty board", "goal": "What next"}
@@ -1218,7 +1218,6 @@ static func sfxCtx():
 		var C = (J.g(J.builtin("window"), "AudioContext") if J.t(J.g(J.builtin("window"), "AudioContext")) else J.g(J.builtin("window"), "webkitAudioContext"))
 		if not (C is Array or C is Dictionary or (C and C == C)):
 			return null
-			pass
 		if SFX is Dictionary: SFX["ctx"] = J.new_call(C, [])
 		else: J.sk(SFX, "ctx", J.new_call(C, []))
 		pass
@@ -1275,24 +1274,20 @@ static func noise(c = null, dur = null, vol = null, freq = null, delay = null):
 static func sfx__f(kind = null):
 	if not J.t((SFX.get("on") if SFX is Dictionary else J.g(SFX, "on"))):
 		return null
-		pass
 	var now = J.call_static("performance", "now", [])
 	if ((J.n(now) - J.n((J.gi((SFX.get("last") if SFX is Dictionary else J.g(SFX, "last")), kind) if J.t(J.gi((SFX.get("last") if SFX is Dictionary else J.g(SFX, "last")), kind)) else 0.0))) < 70.0):
 		return null
-		pass
 	J.si((SFX.get("last") if SFX is Dictionary else J.g(SFX, "last")), kind, now)
 	var c = [null]
 	var _xs1 = J.exc_save()
 	c[0] = sfxCtx()
 	pass
 	if J.exc != null:
-		var e = J.exc_take()
+		var _e = J.exc_take()
 		return null
-		pass
 	J.exc_restore(_xs1)
 	if not J.t(c[0]):
 		return null
-		pass
 	var _xs2 = J.exc_save()
 	var _sw3 = kind
 	var _m4 = false
@@ -1425,7 +1420,7 @@ static func sfx__f(kind = null):
 		break
 	pass
 	if J.exc != null:
-		var e_1 = J.exc_take()
+		var _e_1 = J.exc_take()
 		pass
 	J.exc_restore(_xs2)
 
@@ -1461,26 +1456,20 @@ static func musicScene():
 	var b = liveBoss()
 	if (b is Array or b is Dictionary or (b and b == b)):
 		return (("boss:" + J.s((b.get("base") if b is Dictionary else J.g(b, "base")))) + ("|2" if J.t((b.get("phase2") if b is Dictionary else J.g(b, "phase2"))) else ""))
-		pass
 	var _f1 = func():
 		return ("town:" + J.s((J.g(L_GameDread.dreadBand(), "id") if (J.eq(J.typeof_(J.fv(L_GameDread.dreadOn)), "function") and J.t(L_GameDread.dreadOn())) else "uneasy")))
 	var town = _f1
 	if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"):
 		return (("tower:" + J.s(J.m_min_v([12.0, J.m_floor(J.div(J.bor((J.g((L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower")), "best") if J.t((L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower"))) else (L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower"))), 0.0), 10.0))]))) if J.eq((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "tower") else J.fcall(town, []))
-		pass
 	if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "siege"):
 		return "town:terror"
-		pass
 	var r = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
 	if not (r is Array or r is Dictionary or (r and r == r)):
 		return J.fcall(town, [])
-		pass
 	if J.t((r.get("tw") if r is Dictionary else J.g(r, "tw"))):
 		return ("tower:" + J.s(J.m_min_v([12.0, J.m_floor(J.div(J.n((r.get("tw") if r is Dictionary else J.g(r, "tw"))), 10.0))])))
-		pass
 	if J.t((r.get("rift") if r is Dictionary else J.g(r, "rift"))):
 		return "rift"
-		pass
 	return ("g" + J.s(J.m_max_v([0.0, J.m_min_v([6.0, J.bor((r.get("di") if r is Dictionary else J.g(r, "di")), 0.0)])])))
 
 static func themeOf(sc = null):
@@ -1533,11 +1522,9 @@ static func stopMusic():
 	else: J.sk(MUSIC, "scene", null)
 	if not (n is Array or n is Dictionary or (n and n == n)):
 		return null
-		pass
 	J.fcall(J.get_global("clearInterval"), [(n.get("timer") if n is Dictionary else J.g(n, "timer"))])
 	if not (c is Array or c is Dictionary or (c and c == c)):
 		return null
-		pass
 	var _xs1 = J.exc_save()
 	J.mcall(J.g((n.get("g") if n is Dictionary else J.g(n, "g")), "gain"), "cancelScheduledValues", [(c.get("currentTime") if c is Dictionary else J.g(c, "currentTime"))])
 	pass
@@ -1548,7 +1535,7 @@ static func stopMusic():
 			J.mcall(J.g((n.get("g") if n is Dictionary else J.g(n, "g")), "gain"), "linearRampToValueAtTime", [0.0001, J.add((c.get("currentTime") if c is Dictionary else J.g(c, "currentTime")), 1.5)])
 			pass
 	if J.exc != null:
-		var e = J.exc_take()
+		var _e = J.exc_take()
 		pass
 	J.exc_restore(_xs1)
 	var _f2 = func():
@@ -1557,7 +1544,7 @@ static func stopMusic():
 			J.mcall(o, "stop", [])
 			pass
 			if J.exc != null:
-				var e_1 = J.exc_take()
+				var _e_1 = J.exc_take()
 				pass
 			J.exc_restore(_xs4)
 		return J.mc_forEach((n.get("src") if n is Dictionary else J.g(n, "src")), _f3)
@@ -1681,7 +1668,6 @@ static func musicNote(c = null, n = null, at = null, d = null):
 	var V = J.gi(VOICES, (P_.get("lead") if P_ is Dictionary else J.g(P_, "lead")))
 	if not (V is Array or V is Dictionary or (V and V == V)):
 		return null
-		pass
 	var f = J.mcall(n, "st", [J.add(d, (12.0 * J.n(J.add(2.0, (V.get("oct") if V is Dictionary else J.g(V, "oct"))))))])
 	var e = J.mcall(c, "createGain", [])
 	var out = (J.mcall(c, "createBiquadFilter", []) if J.t((V.get("cut") if V is Dictionary else J.g(V, "cut"))) else null)
@@ -1804,26 +1790,21 @@ static func music():
 	if not J.t((MUSIC.get("on") if MUSIC is Dictionary else J.g(MUSIC, "on"))):
 		stopMusic()
 		return null
-		pass
 	if not J.t((MUSIC.get("armed") if MUSIC is Dictionary else J.g(MUSIC, "armed"))):
 		return null
-		pass
 	var sc = musicScene()
 	if (J.eq(sc, (MUSIC.get("scene") if MUSIC is Dictionary else J.g(MUSIC, "scene"))) and J.t((MUSIC.get("nodes") if MUSIC is Dictionary else J.g(MUSIC, "nodes")))):
 		return null
-		pass
 	var c = [null]
 	var _xs1 = J.exc_save()
 	c[0] = sfxCtx()
 	pass
 	if J.exc != null:
-		var e = J.exc_take()
+		var _e = J.exc_take()
 		return null
-		pass
 	J.exc_restore(_xs1)
 	if not J.t(c[0]):
 		return null
-		pass
 	stopMusic()
 	if MUSIC is Dictionary: MUSIC["scene"] = sc
 	else: J.sk(MUSIC, "scene", sc)
@@ -1831,12 +1812,11 @@ static func music():
 	var _f2 = func():
 		if (not J.eq((MUSIC.get("nodes") if MUSIC is Dictionary else J.g(MUSIC, "nodes")), n)):
 			return null
-			pass
 		var _xs3 = J.exc_save()
 		musicTick(c[0], n, J.g(c[0], "currentTime"), (1.5 if J.t(J.g(J.builtin("document"), "hidden")) else 0.35))
 		pass
 		if J.exc != null:
-			var e_1 = J.exc_take()
+			var _e_1 = J.exc_take()
 			pass
 		J.exc_restore(_xs3)
 	if n is Dictionary: n["timer"] = J.fcall(J.get_global("setInterval"), [_f2, 120.0])
@@ -1851,7 +1831,7 @@ static func musicSetVol(v = null):
 	J.call_static("localStorage", "setItem", ["lotd-music-vol", J.s((MUSIC.get("vol") if MUSIC is Dictionary else J.g(MUSIC, "vol")))])
 	pass
 	if J.exc != null:
-		var e = J.exc_take()
+		var _e = J.exc_take()
 		pass
 	J.exc_restore(_xs1)
 	if (J.gt((MUSIC.get("vol") if MUSIC is Dictionary else J.g(MUSIC, "vol")), 0.0) and not J.t((MUSIC.get("on") if MUSIC is Dictionary else J.g(MUSIC, "on")))):
@@ -1863,7 +1843,7 @@ static func musicSetVol(v = null):
 		J.call_static("localStorage", "setItem", ["lotd-music", "on"])
 		pass
 		if J.exc != null:
-			var e_1 = J.exc_take()
+			var _e_1 = J.exc_take()
 			pass
 		J.exc_restore(_xs2)
 		pass
@@ -1874,7 +1854,7 @@ static func musicSetVol(v = null):
 		J.mcall(J.g((n.get("g") if n is Dictionary else J.g(n, "g")), "gain"), "setTargetAtTime", [J.m_max_v([0.0001, (J.n(J.g((n.get("P") if n is Dictionary else J.g(n, "P")), "vol")) * J.n((MUSIC.get("vol") if MUSIC is Dictionary else J.g(MUSIC, "vol"))))]), (c.get("currentTime") if c is Dictionary else J.g(c, "currentTime")), 0.1])
 		pass
 		if J.exc != null:
-			var e_2 = J.exc_take()
+			var _e_2 = J.exc_take()
 			pass
 		J.exc_restore(_xs3)
 		pass
@@ -1883,7 +1863,6 @@ static func bossBg():
 	var el = J.call_static("document", "getElementById", ["bossbg"])
 	if not (el is Array or el is Dictionary or (el and el == el)):
 		return null
-		pass
 	var b = liveBoss()
 	var BL = (J.gi(BOSS_LOOK, (b.get("base") if b is Dictionary else J.g(b, "base"))) if (b is Array or b is Dictionary or (b and b == b)) else b)
 	var G_ = (J.gi(BOSS_LOOK, (L_GameSiege2.siegeBossName() if J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "siege")) else J.gi(J.g(J.gi(L_GameData.DUNGEONS, J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "di")), "boss"), 0.0))) if (((not (BL is Array or BL is Dictionary or (BL and BL == BL)) and (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))) and J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")))) and not J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "tw"))) else null)
@@ -1892,7 +1871,6 @@ static func bossBg():
 	J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "toggle", ["gatefight", (not not (G_ is Array or G_ is Dictionary or (G_ and G_ == G_)))])
 	if not (L_ is Array or L_ is Dictionary or (L_ and L_ == L_)):
 		return null
-		pass
 	if el is Dictionary: el["className"] = ("bb-" + J.s((L_[2] if L_ is Array and L_.size() > 2 else J.gi(L_, 2.0))))
 	else: J.sk(el, "className", ("bb-" + J.s((L_[2] if L_ is Array and L_.size() > 2 else J.gi(L_, 2.0)))))
 	J.mcall((el.get("style") if el is Dictionary else J.g(el, "style")), "setProperty", ["--bb1", (L_[0] if L_ is Array and L_.size() > 0 else J.gi(L_, 0.0))])
@@ -1910,7 +1888,7 @@ static func scFog(y = null, o = null, c = null, rx = null, d = null):
 	return (((((((((("<ellipse class=\"sc-fog" + (" d2" if (d is Array or d is Dictionary or (d and d == d)) else "")) + "\" cx=\"800\" cy=\"") + J.s(y)) + "\" rx=\"") + J.s((rx if (rx is Array or rx is Dictionary or (rx and rx == rx)) else 1150.0))) + "\" ry=\"70\" fill=\"") + J.s((c if (c is Array or c is Dictionary or (c and c == c)) else "#c8bca0"))) + "\" opacity=\"") + J.mc_toFixed((J.n(o) * 0.7), 3.0)) + "\" filter=\"url(#scB)\"/>")
 
 static func scLift(h = null, k = null):
-	var _f1 = func(m = null, x = null):
+	var _f1 = func(_m = null, x = null):
 		var n = J.parse_int(x, 16.0)
 		var _f2 = func(c = null):
 			return J.mc_padStart(J.mc_toString(J.m_min_v([255.0, J.m_round(((J.n(c) * J.n((k if (k is Array or k is Dictionary or (k and k == k)) else 1.45))) + 4.0))]), 16.0), 2.0, "0")
@@ -2331,31 +2309,24 @@ static func scNight(k = null):
 static func sceneKey():
 	if J.t((VIEW.get("nobg") if VIEW is Dictionary else J.g(VIEW, "nobg"))):
 		return ""
-		pass
 	if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"):
 		return ("tower" if J.eq((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "tower") else "town")
-		pass
 	if (J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "siege") or (J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))) and J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "siege")))):
 		return "town"
-		pass
 	var r = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
 	var b = liveBoss()
 	if ((b is Array or b is Dictionary or (b and b == b)) and J.t(J.gi(ARENAS, (b.get("base") if b is Dictionary else J.g(b, "base"))))):
 		return ("b:" + J.s((b.get("base") if b is Dictionary else J.g(b, "base"))))
-		pass
 	if not (r is Array or r is Dictionary or (r and r == r)):
 		return ""
-		pass
 	if J.t((r.get("tw") if r is Dictionary else J.g(r, "tw"))):
 		return "tower"
-		pass
 	return ("rift" if J.t((r.get("rift") if r is Dictionary else J.g(r, "rift"))) else ("g" + J.s((r.get("di") if r is Dictionary else J.g(r, "di")))))
 
 static func scene():
 	var el = J.call_static("document", "getElementById", ["scene"])
 	if not (el is Array or el is Dictionary or (el and el == el)):
 		return null
-		pass
 	var k = sceneKey()
 	var boss = J.mc_startsWith(k, "b:")
 	var _f1 = func():
@@ -2431,7 +2402,6 @@ static func scVillage():
 static func scThumbs():
 	if (scThumbsOn is Array or scThumbsOn is Dictionary or (scThumbsOn and scThumbsOn == scThumbsOn)):
 		return null
-		pass
 	scThumbsOn = true
 	var _xs1 = J.exc_save()
 	var _f2 = func(b = null, h = null):
@@ -2471,7 +2441,7 @@ static func scThumbs():
 							J.mcall(J.g(J.builtin("document"), "head"), "appendChild", [st])
 							pass
 	if J.exc != null:
-		var e = J.exc_take()
+		var _e = J.exc_take()
 		pass
 	J.exc_restore(_xs1)
 
@@ -2479,10 +2449,8 @@ static func vbIcon(k = null, lv = null):
 	var V = J.gi(VB_SHAPE, k)
 	if not (V is Array or V is Dictionary or (V and V == V)):
 		return ""
-		pass
 	if not (lv is Array or lv is Dictionary or (lv and lv == lv)):
 		return (("<svg viewBox=\"0 0 100 90\" aria-hidden=\"true\" class=\"vb-svg ruin\"><path d=\"" + J.s((V.get("d") if V is Dictionary else J.g(V, "d")))) + "\" fill=\"#0c0a08\" fill-opacity=\".55\" stroke=\"#8a7a62\" stroke-opacity=\".55\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/><path d=\"M14 86L20 80L28 84L36 79L44 86ZM60 86L66 81L74 83L80 78L88 86Z\" fill=\"#2a241c\"/></svg>")
-		pass
 	var fire = ("#7ab8ff" if (k is String and k == "altar") else "#ffae52")
 	return ((((((((((((((((((("<svg viewBox=\"0 0 100 90\" aria-hidden=\"true\" class=\"vb-svg\"><ellipse cx=\"50\" cy=\"70\" rx=\"" + J.s((30.0 + (J.n(lv) * 6.0)))) + "\" ry=\"22\" fill=\"") + J.s(fire)) + "\" opacity=\"") + J.mc_toFixed((0.06 + (J.n(lv) * 0.04)), 2.0)) + "\"/><path d=\"") + J.s((V.get("d") if V is Dictionary else J.g(V, "d")))) + "\" fill=\"#17130f\" stroke=\"#000\" stroke-width=\"1\"/><path d=\"") + J.s((V.get("dim") if V is Dictionary else J.g(V, "dim")))) + "\" stroke=\"#3a3127\" stroke-width=\"2\" fill=\"none\"/>") + "<path class=\"vb-lit\" d=\"") + J.s((V.get("lit") if V is Dictionary else J.g(V, "lit")))) + "\" fill=\"") + J.s(fire)) + "\" opacity=\"") + J.mc_toFixed((0.45 + (J.n(lv) * 0.15)), 2.0)) + "\"/>") + ("<path d=\"M68 10C62 2 74-2 68-8\" stroke=\"#a89c84\" stroke-opacity=\".35\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>" if (k is String and k == "forge") else "")) + "</svg>")
 

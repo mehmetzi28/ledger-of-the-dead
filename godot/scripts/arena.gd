@@ -485,23 +485,25 @@ func _add_siege(th: Array) -> void:
 	var wall := _rock_mat(th[0].lightened(0.1))
 	var wood := _rock_mat(Color("3a2a1c"))
 	var iron := _rock_mat(Color("2a2a2e"))
-	var wx := -COLS / 2.0 - 0.6
+	var wall_x := -COLS / 2.0 - 0.6
 	# the curtain wall along the far left edge, with merlons on top and a gatehouse in the middle
+	@warning_ignore("integer_division")
 	for z in range(-ROWS / 2, ROWS / 2 + 1):
 		if absi(z) <= 1:
 			continue
-		_box(Vector3(0.9, 2.4, 1.0), Vector3(wx, 1.2, z), wall)
+		_box(Vector3(0.9, 2.4, 1.0), Vector3(wall_x, 1.2, z), wall)
 		if z % 2 == 0:
-			_box(Vector3(0.9, 0.4, 0.55), Vector3(wx, 2.6, z), wall)
+			_box(Vector3(0.9, 0.4, 0.55), Vector3(wall_x, 2.6, z), wall)
 	for z in [-1.6, 1.6]:
-		_box(Vector3(1.3, 3.4, 1.1), Vector3(wx, 1.7, z), wall)
-		_box(Vector3(1.3, 0.45, 0.4), Vector3(wx, 3.6, z - 0.3), wall)
-		_box(Vector3(1.3, 0.45, 0.4), Vector3(wx, 3.6, z + 0.3), wall)
-	_box(Vector3(1.0, 0.6, 2.2), Vector3(wx, 2.6, 0), wall)
-	_box(Vector3(0.2, 2.2, 2.0), Vector3(wx + 0.2, 1.1, 0), wood)
+		_box(Vector3(1.3, 3.4, 1.1), Vector3(wall_x, 1.7, z), wall)
+		_box(Vector3(1.3, 0.45, 0.4), Vector3(wall_x, 3.6, z - 0.3), wall)
+		_box(Vector3(1.3, 0.45, 0.4), Vector3(wall_x, 3.6, z + 0.3), wall)
+	_box(Vector3(1.0, 0.6, 2.2), Vector3(wall_x, 2.6, 0), wall)
+	_box(Vector3(0.2, 2.2, 2.0), Vector3(wall_x + 0.2, 1.1, 0), wood)
 	for z in [-0.6, 0.0, 0.6]:
-		_box(Vector3(0.24, 2.2, 0.07), Vector3(wx + 0.32, 1.1, z), iron)
+		_box(Vector3(0.24, 2.2, 0.07), Vector3(wall_x + 0.32, 1.1, z), iron)
 	# the back wall: a lower rampart with a walk
+	@warning_ignore("integer_division")
 	for x in range(-COLS / 2, COLS / 2 + 1):
 		_box(Vector3(1.0, 1.4, 0.8), Vector3(x, 0.7, -ROWS / 2.0 - 0.6), wall)
 		if x % 2 == 0:
@@ -650,7 +652,8 @@ func _pool(pos: Vector3, r: float, c: Color, alpha := 1.0) -> void:
 
 
 func _candles(pos: Vector3, n: int, flame: Color, wax := Color("d8cfb4")) -> void:
-	if Model.kits_on and KayKit.prop("candle_triple") != null:   # A2: the packs' candles, guttered and melted
+	if Model.kits_on and KayKit.has_prop("candle_triple"):   # A2: the packs' candles, guttered and melted
+		@warning_ignore("integer_division")
 		for j in clampi(n / 2, 1, 3):
 			var at := pos + Vector3(_rng.randf_range(-0.25, 0.25), 0, _rng.randf_range(-0.25, 0.25))
 			_kit(["candle_triple", "candle_lit", "candle_melted"][j % 3], at, _rng.randf_range(0, TAU), 0.42)
@@ -1084,7 +1087,7 @@ func _cyl(top: float, bottom: float, h: float, segs := 10) -> CylinderMesh:
 
 ## The camp: a fire your dead stand around, graves behind them, the family tomb at the back behind an iron fence,
 ## dead trees and two lanterns; low mist, sparks going up.
-func _add_yard(th: Array) -> void:
+func _add_yard(_th: Array) -> void:
 	var stone := _rock_mat(Color("5a564e"))
 	var dark := _rock_mat(Color("3b3833"))
 	var moss := _rock_mat(Color("4a5040"))
@@ -1180,7 +1183,7 @@ func _add_yard(th: Array) -> void:
 	var fence := Node3D.new()
 	_props_root.add_child(fence)
 	var spans := [[Vector2(6.6, -4.2), Vector2(6.6, 4.2)], [Vector2(6.6, -4.2), Vector2(3.0, -4.2)], [Vector2(6.6, 4.2), Vector2(3.0, 4.2)]]
-	if Model.kits_on and KayKit.prop("fence") != null:
+	if Model.kits_on and KayKit.has_prop("fence"):
 		for sp2 in spans:   # A2: the pack's iron fence, a span every 1.6, a broken one here and there
 			var pa: Vector3 = _g(sp2[0].x, sp2[0].y)
 			var pb: Vector3 = _g(sp2[1].x, sp2[1].y)
@@ -1261,9 +1264,9 @@ func _add_yard(th: Array) -> void:
 func _grave(at: Vector3, yaw: float, mat: Material) -> void:
 	if Model.kits_on:   # A2: the Halloween pack's stones and crosses, some broken, on a mound of dug earth
 		var k: String = ["gravestone", "gravemarker_A", "gravemarker_B", "grave_A", "grave_B", "grave_A_destroyed"][_rng.randi() % 6]
-		var g := _kit(k, at, yaw + PI, 0.4)
-		if g:
-			g.rotation.z = _rng.randf_range(-0.08, 0.08)
+		var kg := _kit(k, at, yaw + PI, 0.4)
+		if kg:
+			kg.rotation.z = _rng.randf_range(-0.08, 0.08)
 			return
 	var g := Node3D.new()
 	g.position = at
@@ -1529,6 +1532,7 @@ func _sync_fallen(state: Dictionary) -> void:
 		ids.append(k)
 		var res := str(d.get("result", "")) if d.get("tried", false) else ""
 		if not _fallen.has(k):
+			@warning_ignore("integer_division")
 			var at: Vector3 = downs[i].home if i < downs.size() else slot_pos("foe", "f" if i % 2 == 0 else "b", i / 2, (keys.size() + 1) / 2)
 			_fallen[k] = _fallen_make(d, at, res)
 		elif _fallen[k].res != res:
@@ -1588,11 +1592,11 @@ func _fallen_turn(k: String, res: String) -> void:
 
 
 ## The raise: a column of green light, the body swings up to its feet and turns to its new master.
-func _stand(e: Dictionary, show: bool) -> void:
+func _stand(e: Dictionary, shown: bool) -> void:
 	var n: Node3D = e.n
 	var lie: Node3D = e.lie
 	var rig = e.rig
-	if not show:
+	if not shown:
 		lie.rotation = Vector3.ZERO
 		lie.position = Vector3.ZERO
 		n.rotation.y = -PI / 2.0
@@ -2583,6 +2587,7 @@ func _fireflies(ext: Vector3, c: Color, amount: int) -> void:
 
 func _leaves(ext: Vector3, amount: int) -> void:   # harvest: leaves turning as they fall
 	for c in [Color("b5582a"), Color("c8892e"), Color("7a3a1e")]:
+		@warning_ignore("integer_division")
 		var p := _sky_parts(Vector3(ext.x, 1.8, ext.z), amount / 3, 10.0, 3.6)
 		p.direction = Vector3(0.4, -1, 0.2)
 		p.spread = 25.0
@@ -2665,8 +2670,8 @@ func lightning(strike: bool) -> void:
 
 # ---------- A2: rooms dressed from the KayKit Dungeon and Halloween Bits packs (CC0, recoloured dark)
 ## A pack prop at a spot on the field, turned by yaw, scaled (the packs build at about 1.7x the field's size).
-func _kit(name: String, pos: Vector3, yaw := 0.0, s := 0.55, parent: Node3D = null) -> Node3D:
-	var n := KayKit.prop(name)
+func _kit(kit: String, pos: Vector3, yaw := 0.0, s := 0.55, parent: Node3D = null) -> Node3D:
+	var n := KayKit.prop(kit)
 	if n == null:
 		return null
 	n.position = pos
@@ -2778,13 +2783,13 @@ func _tomb_built(tomb: Node3D, stone: Material, dark: Material, iron: Material) 
 const Q_ROOT := "res://art/quaternius/"
 static var _qscenes := {}
 
-func _qp(name: String, pos: Vector3, yaw := 0.0, s := 0.55, parent: Node3D = null) -> Node3D:
-	if not _qscenes.has(name):
-		var path := Q_ROOT + "props/" + name + ".gltf"
+func _qp(kit: String, pos: Vector3, yaw := 0.0, s := 0.55, parent: Node3D = null) -> Node3D:
+	if not _qscenes.has(kit):
+		var path := Q_ROOT + "props/" + kit + ".gltf"
 		if not ResourceLoader.exists(path):
-			path = Q_ROOT + "nature/" + name + ".gltf"
-		_qscenes[name] = load(path) if ResourceLoader.exists(path) else null
-	var ps: PackedScene = _qscenes[name]
+			path = Q_ROOT + "nature/" + kit + ".gltf"
+		_qscenes[kit] = load(path) if ResourceLoader.exists(path) else null
+	var ps: PackedScene = _qscenes[kit]
 	if ps == null:
 		return null
 	var n: Node3D = ps.instantiate()
@@ -2799,8 +2804,8 @@ func _qp(name: String, pos: Vector3, yaw := 0.0, s := 0.55, parent: Node3D = nul
 func _q_dress(gate: int, th: Array) -> void:
 	var r := RandomNumberGenerator.new()
 	r.seed = 7700 + gate
-	var back := -4.62
-	var left := -6.62
+	var _back := -4.62
+	var _left := -6.62
 	var lib := ["Bookcase_2", "Shelf_Arch", "Shelf_Small_Bottles", "Cabinet"]
 	var store := ["Barrel", "Crate_Wooden", "Crate_Metal", "Barrel_Holder", "Chest_Wood"]
 	var low := ["Book_Stack_1", "Book_Stack_2", "BookGroup_Small_2", "Scroll_1", "Potion_1", "Potion_2", "Coin_Pile", "Vase_Rubble_Medium", "Bucket_Wooden_1", "Pot_1"]

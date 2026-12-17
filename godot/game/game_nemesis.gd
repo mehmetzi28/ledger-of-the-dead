@@ -70,12 +70,10 @@ static func nemDown(e = null, tg = null):
 	var r = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
 	if ((((not J.t(nemOn(r)) or not (tg is Array or tg is Dictionary or (tg and tg == tg))) or J.eq((tg.get("id") if tg is Dictionary else J.g(tg, "id")), "p")) or J.t((tg.get("thrall") if tg is Dictionary else J.g(tg, "thrall")))) or not J.t(nemFoeOk(e))):
 		return null
-		pass
 	if J.t((e.get("nem") if e is Dictionary else J.g(e, "nem"))):
 		var n = nemById((e.get("nem") if e is Dictionary else J.g(e, "nem")))
 		if not (n is Array or n is Dictionary or (n and n == n)):
 			return null
-			pass
 		if n is Dictionary: n["k"] = (J.bor((n.get("k") if n is Dictionary else J.g(n, "k")), 0.0) + 1.0)
 		else: J.sk(n, "k", (J.bor((n.get("k") if n is Dictionary else J.g(n, "k")), 0.0) + 1.0))
 		J.mc_push((n.get("v") if n is Dictionary else J.g(n, "v")), {"n": (tg.get("nick") if tg is Dictionary else J.g(tg, "nick")), "d": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))})
@@ -92,7 +90,6 @@ static func nemDown(e = null, tg = null):
 			pass
 		J.fcall(L_GameRuns.log_, [(((J.s((n.get("name") if n is Dictionary else J.g(n, "name"))) + " adds ") + J.s((tg.get("nick") if tg is Dictionary else J.g(tg, "nick")))) + " to its tally."), "bad"])
 		return null
-		pass
 	if J.ge(((tg.get("stage") if tg is Dictionary else J.g(tg, "stage")) if J.t((tg.get("stage") if tg is Dictionary else J.g(tg, "stage"))) else 0.0), 1.0):
 		if e is Dictionary: e["nv"] = ((e.get("nv") if e is Dictionary else J.g(e, "nv")) if J.t((e.get("nv") if e is Dictionary else J.g(e, "nv"))) else [])
 		else: J.sk(e, "nv", ((e.get("nv") if e is Dictionary else J.g(e, "nv")) if J.t((e.get("nv") if e is Dictionary else J.g(e, "nv"))) else []))
@@ -103,7 +100,6 @@ static func nemDown(e = null, tg = null):
 static func nemBirth(r = null):
 	if not J.t(nemOn(r)):
 		return null
-		pass
 	for e in J.iter((r.get("enemies") if r is Dictionary else J.g(r, "enemies"))):
 		if ((((not J.gt((e.get("hp") if e is Dictionary else J.g(e, "hp")), 0.0) or not J.t((e.get("nv") if e is Dictionary else J.g(e, "nv")))) or not J.t(J.length_((e.get("nv") if e is Dictionary else J.g(e, "nv"))))) or J.t((e.get("nem") if e is Dictionary else J.g(e, "nem")))) or not J.t(nemFoeOk(e))):
 			continue
@@ -181,7 +177,6 @@ static func nemMake(e = null, r = null, vs = null):
 static func nemDawn():
 	if ((not J.t((L_GameData.S.get("nem") if L_GameData.S is Dictionary else J.g(L_GameData.S, "nem"))) or not J.t(J.length_((L_GameData.S.get("nem") if L_GameData.S is Dictionary else J.g(L_GameData.S, "nem"))))) or (not J.eq(J.mod((J.n((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))) - 1.0), 7.0), 0.0))):
 		return null
-		pass
 	for n in J.iter((L_GameData.S.get("nem") if L_GameData.S is Dictionary else J.g(L_GameData.S, "nem"))):
 		if n is Dictionary: n["wk"] = (J.bor((n.get("wk") if n is Dictionary else J.g(n, "wk")), 0.0) + 1.0)
 		else: J.sk(n, "wk", (J.bor((n.get("wk") if n is Dictionary else J.g(n, "wk")), 0.0) + 1.0))
@@ -194,7 +189,6 @@ static func nemDoor(r = null, out = null):
 	L_GameSpokes.nemLair(r)
 	if (((((not J.t(nemOn(r)) or J.t((r.get("nemU") if r is Dictionary else J.g(r, "nemU")))) or not J.t(nemAt((r.get("di") if r is Dictionary else J.g(r, "di"))))) or J.mc_includes(out, "boss")) or J.mc_includes(out, "script")) or J.mc_includes(out, "nem")):
 		return out
-		pass
 	return J.mc_concat(out, ["nem"])
 
 static func nemKit2(n = null, di = null):
@@ -243,7 +237,6 @@ static func nemRoom(list = null, di = null, lvl = null):
 	var n = nemAt(di)
 	if not (n is Array or n is Dictionary or (n and n == n)):
 		return null
-		pass
 	var e = nemFoe(n, di, lvl)
 	if J.t((float(list.size()) if list is Array else J.length_(list))):
 		J.si(list, 0.0, e)
@@ -255,7 +248,6 @@ static func nemRoom(list = null, di = null, lvl = null):
 static func nemHurt(e = null):
 	if (((not J.t((e.get("arch") if e is Dictionary else J.g(e, "arch"))) or J.t((e.get("archU") if e is Dictionary else J.g(e, "archU")))) or not J.gt((e.get("hp") if e is Dictionary else J.g(e, "hp")), 0.0)) or J.ge((e.get("hp") if e is Dictionary else J.g(e, "hp")), (J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))) * 0.5))):
 		return null
-		pass
 	if e is Dictionary: e["archU"] = 1.0
 	else: J.sk(e, "archU", 1.0)
 	var h = J.m_round((J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))) * J.n(NEM_ARCH_HEAL)))
@@ -271,14 +263,11 @@ static func nemHurt(e = null):
 static func nemSlain(e = null, r = null):
 	if not J.t((e.get("nem") if e is Dictionary else J.g(e, "nem"))):
 		return null
-		pass
 	var n = nemById((e.get("nem") if e is Dictionary else J.g(e, "nem")))
 	if not (n is Array or n is Dictionary or (n and n == n)):
 		return null
-		pass
 	if J.t(L_GameSpokes.spkTake(n, r)):
 		return null
-		pass
 	var _f1 = func(x = null):
 		return (not J.eq(x, n))
 	if L_GameData.S is Dictionary: L_GameData.S["nem"] = J.mc_filter((L_GameData.S.get("nem") if L_GameData.S is Dictionary else J.g(L_GameData.S, "nem")), _f1)
@@ -337,7 +326,6 @@ static func nemTrait(c = null):
 static func nemFix(g = null):
 	if not J.has_key(g, "nem"):
 		return null
-		pass
 	var _f1 = func(n = null):
 		var _t2 = (J.eq(J.typeof_((n.get("name") if n is Dictionary else J.g(n, "name"))), "string") if J.t((J.eq(J.typeof_(n), "object") if (n is Array or n is Dictionary or (n and n == n)) else n)) else (J.eq(J.typeof_(n), "object") if (n is Array or n is Dictionary or (n and n == n)) else n))
 		var _f3 = func(m = null):

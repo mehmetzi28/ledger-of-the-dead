@@ -74,10 +74,8 @@ static func expEvent(x = null):
 		var c = {"name": "Militia Spearman", "base": "Militia Spearman", "role": "vanguard", "rankI": J.m_min_v([di, (J.n(L_GameData.GATE_N) - 1.0)]), "lvl": J.m_max_v([1.0, (J.n(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl")) - 3.0)]), "hf": 1.3, "af": 0.85, "boss": false, "elite": false}
 		if (J.t(L_GamePhasesTown.bl("embalm")) and J.t(L_GameTown2.embKeep(c, true))):
 			return {"k": k, "m": (J.s((lead.get("nick") if lead is Dictionary else J.g(lead, "nick"))) + "'s squad found a lost patrol of the living and brought one home for the Embalmery.")}
-			pass
 		L_GameDread.dread((-3.0))
 		return {"k": k, "m": (J.s((lead.get("nick") if lead is Dictionary else J.g(lead, "nick"))) + "'s squad found a lost patrol of the living and let it go. The town hears of it.")}
-		pass
 	if (k is String and k == "camp"):
 		var d = (J.n(EXP_CAMP_DUST) * J.n(J.add(di, 1.0)))
 		if x is Dictionary: x["sp"] = ((x.get("sp") if x is Dictionary else J.g(x, "sp")) if J.t((x.get("sp") if x is Dictionary else J.g(x, "sp"))) else {})
@@ -85,7 +83,6 @@ static func expEvent(x = null):
 		J.sk((x.get("sp") if x is Dictionary else J.g(x, "sp")), "dust", J.add((J.g((x.get("sp") if x is Dictionary else J.g(x, "sp")), "dust") if J.t(J.g((x.get("sp") if x is Dictionary else J.g(x, "sp")), "dust")) else 0.0), d))
 		L_GamePlayer.tally("expCamps")
 		return {"k": k, "m": (("An old camp on the road: " + J.s(d)) + " bone dust in its ashes.")}
-		pass
 	var won = (J.m_random() < 0.6)
 	if not (won is Array or won is Dictionary or (won and won == won)):
 		var _f1 = func(m = null):
@@ -102,7 +99,6 @@ static func expEvent(x = null):
 			if x is Dictionary: x["lostN"] = J.add(((x.get("lostN") if x is Dictionary else J.g(x, "lostN")) if J.t((x.get("lostN") if x is Dictionary else J.g(x, "lostN"))) else 0.0), 1.0)
 			else: J.sk(x, "lostN", J.add(((x.get("lostN") if x is Dictionary else J.g(x, "lostN")) if J.t((x.get("lostN") if x is Dictionary else J.g(x, "lostN"))) else 0.0), 1.0))
 			return {"k": k, "won": won, "m": (("Another keeper's squad on the same road. " + J.s((m_1.get("nick") if m_1 is Dictionary else J.g(m_1, "nick")))) + " fell in the skirmish.")}
-			pass
 		pass
 	return {"k": k, "won": won, "m": ("Another keeper's squad on the same road. " + ("Your dead drove them off and took their share: spoils +50% tonight." if (won is Array or won is Dictionary or (won and won == won)) else "They slipped away."))}
 
@@ -164,7 +160,6 @@ static func bandThreat(f = null):
 static func expBase(units = null, t = null):
 	if (not J.eq((t.get("k") if t is Dictionary else J.g(t, "k")), "band")):
 		return L_GameCuts.cutHeatOdds(L_GameSkillsMarket.raidOdds(units, (t.get("di") if t is Dictionary else J.g(t, "di"))), t)
-		pass
 	var T_ = bandThreat((t.get("f") if t is Dictionary else J.g(t, "f")))
 	var atk = 0.0
 	var hp = 0.0
@@ -573,12 +568,10 @@ static func expChoose(i = null, c = null):
 	var x = J.gi(((L_GameData.S.get("raids") if L_GameData.S is Dictionary else J.g(L_GameData.S, "raids")) if J.t((L_GameData.S.get("raids") if L_GameData.S is Dictionary else J.g(L_GameData.S, "raids"))) else []), i)
 	if (((not (x is Array or x is Dictionary or (x and x == x)) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))) or not J.mc_includes(["press", "risky", "home"], c)) or J.ge(((x.get("night") if x is Dictionary else J.g(x, "night")) if J.t((x.get("night") if x is Dictionary else J.g(x, "night"))) else 0.0), ((x.get("nights") if x is Dictionary else J.g(x, "nights")) if J.t((x.get("nights") if x is Dictionary else J.g(x, "nights"))) else 1.0))):
 		return false
-		pass
 	if (c is String and c == "home"):
 		J.mc_splice((L_GameData.S.get("raids") if L_GameData.S is Dictionary else J.g(L_GameData.S, "raids")), i, 1.0)
 		expHome(x)
 		return true
-		pass
 	if x is Dictionary: x["pick"] = c
 	else: J.sk(x, "pick", c)
 	return true
@@ -680,7 +673,6 @@ static func resolveRaid(x = null):
 			pass
 		var r = expHome(x)
 		return {"won": (r.get("won") if r is Dictionary else J.g(r, "won")), "lost": J.length_((rec.get("lost") if rec is Dictionary else J.g(rec, "lost"))), "home": true}
-		pass
 	if x is Dictionary: x["pressed"] = J.add(((x.get("pressed") if x is Dictionary else J.g(x, "pressed")) if J.t((x.get("pressed") if x is Dictionary else J.g(x, "pressed"))) else 0.0), 1.0)
 	else: J.sk(x, "pressed", J.add(((x.get("pressed") if x is Dictionary else J.g(x, "pressed")) if J.t((x.get("pressed") if x is Dictionary else J.g(x, "pressed"))) else 0.0), 1.0))
 	var P_ = J.m_round((J.n(expNightOdds((x.get("units") if x is Dictionary else J.g(x, "units")), (x.get("t") if x is Dictionary else J.g(x, "t")), {"pressed": (x.get("pressed") if x is Dictionary else J.g(x, "pressed"))})) * 100.0))
@@ -723,7 +715,6 @@ static func canRally():
 static func rally(k = null):
 	if (not J.t(canRally()) or ((not (k is String and k == "dmg")) and (not (k is String and k == "cleanse")))):
 		return false
-		pass
 	var r = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
 	var c = J.gi(rallyCmdrs(), 0.0)
 	if r is Dictionary: r["cmd"] = ((r.get("cmd") if r is Dictionary else J.g(r, "cmd")) if J.t((r.get("cmd") if r is Dictionary else J.g(r, "cmd"))) else {})
@@ -761,7 +752,6 @@ static func rallyK(any = null):
 	var r = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
 	if (not (r is Array or r is Dictionary or (r and r == r)) or (not (any is Array or any is Dictionary or (any and any == any)) and ((((not J.eq((r.get("rally") if r is Dictionary else J.g(r, "rally")), (r.get("turn") if r is Dictionary else J.g(r, "turn")))) or not (L_GameRuns.HITTER is Array or L_GameRuns.HITTER is Dictionary or (L_GameRuns.HITTER and L_GameRuns.HITTER == L_GameRuns.HITTER))) or J.eq(L_GameRuns.HITTER, (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")))) or not J.mc_includes((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), L_GameRuns.HITTER)))):
 		return 1.0
-		pass
 	return J.add(J.add(1.0, RALLY_DMG), (RALLY_TWO if (J.length_(rallyCmdrs()) > 1.0) else 0.0))
 
 static func elderCmdr():
@@ -772,7 +762,6 @@ static func elderCmdr():
 static func rallyHTML():
 	if not J.t(J.length_(rallyCmdrs())):
 		return ""
-		pass
 	var used = (J.g(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "cmd"), "rally") if J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "cmd")) else J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "cmd"))
 	return ((((((((((("<span class=\"cmd-l\" title=\"A Commander's free order, once a room\">Rally:</span><button class=\"btn small\" data-a=\"rally\" data-k=\"dmg\" title=\"Your minions deal " + J.s(J.m_round((J.n(RALLY_DMG) * 100.0)))) + "% more damage this turn\"") + (" disabled" if (used is Array or used is Dictionary or (used and used == used)) else "")) + ">Strike harder") + (" &middot; given" if (used is String and used == "dmg") else "")) + "</button>") + "<button class=\"btn small\" data-a=\"rally\" data-k=\"cleanse\" title=\"Every minion sheds one condition\"") + (" disabled" if (used is Array or used is Dictionary or (used and used == used)) else "")) + ">Steady") + (" &middot; given" if (used is String and used == "cleanse") else "")) + "</button>")
 

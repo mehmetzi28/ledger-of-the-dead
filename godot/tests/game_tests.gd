@@ -32,7 +32,6 @@ static func _top():
 				var e = J.exc_take()
 				J.throw_(J.new_obj("Error", [((J.s(label) + ": ") + J.s((((e.get("message") if e is Dictionary else J.g(e, "message")) if (e is Array or e is Dictionary or (e and e == e)) else e) if J.t(((e.get("message") if e is Dictionary else J.g(e, "message")) if (e is Array or e is Dictionary or (e and e == e)) else e)) else e)))]))
 				return null
-				pass
 			J.exc_restore(_xs3)
 		return J.mc_forEach(list, _f2)
 	J.sk(J.builtin("window"), "steps", _f1)
@@ -48,36 +47,26 @@ static func test(name = null, fn = null):
 static func fmt(v = null):
 	var _xs1 = J.exc_save()
 	return J.call_static("JSON", "stringify", [v])
-	pass
-	if J.exc != null:
-		var e = J.exc_take()
-		return J.s(v)
-		pass
-	J.exc_restore(_xs1)
 
 static func ok(c = null, msg = null):
 	if not (c is Array or c is Dictionary or (c and c == c)):
 		J.throw_(J.new_obj("Error", [(msg if (msg is Array or msg is Dictionary or (msg and msg == msg)) else "expected true")]))
 		return null
-		pass
 
 static func eq(a = null, b = null, msg = null):
 	if (not J.eq(a, b)):
 		J.throw_(J.new_obj("Error", [((((((J.s(msg) + ": ") if (msg is Array or msg is Dictionary or (msg and msg == msg)) else "") + "expected ") + J.s(fmt(b))) + ", got ") + J.s(fmt(a)))]))
 		return null
-		pass
 
 static func near(a = null, b = null, tol = null, msg = null):
 	if not J.le(J.m_abs((J.n(a) - J.n(b))), tol):
 		J.throw_(J.new_obj("Error", [((((((((J.s(msg) + ": ") if (msg is Array or msg is Dictionary or (msg and msg == msg)) else "") + "expected ") + J.s(b)) + " ±") + J.s(tol)) + ", got ") + J.s(a))]))
 		return null
-		pass
 
 static func finite(v = null, msg = null):
 	if ((not J.eq(J.typeof_(v), "number")) or not J.is_finite_(v)):
 		J.throw_(J.new_obj("Error", [((J.s((msg if (msg is Array or msg is Dictionary or (msg and msg == msg)) else "value")) + " is not a finite number: ") + J.s(v))]))
 		return null
-		pass
 
 static func cleanHTML(h = null, where = null):
 	var m = J.mc_match(h, BAD_TEXT)
@@ -85,7 +74,6 @@ static func cleanHTML(h = null, where = null):
 		var i = J.mc_indexOf(h, (m[0] if m is Array and m.size() > 0 else J.gi(m, 0.0)))
 		J.throw_(J.new_obj("Error", [(((((J.s((where if (where is Array or where is Dictionary or (where and where == where)) else "page")) + " shows \"") + J.s((m[0] if m is Array and m.size() > 0 else J.gi(m, 0.0)))) + "\": …") + J.mc_replace(J.mc_slice(h, J.m_max_v([0.0, (J.n(i) - 80.0)]), J.add(i, 40.0)), J.re("\\s+", "g"), " ")) + "…")]))
 		return null
-		pass
 
 static func mulberry32(a_in = null):
 	var a = [a_in]
@@ -231,7 +219,7 @@ static func give(id = null):
 	return it
 
 static func canon(o = null):
-	var _f1 = func(k = null, v = null):
+	var _f1 = func(_k = null, v = null):
 		var _f2 = func(a = null, x = null):
 			J.si(a, x, J.gi(v, x))
 			return a
@@ -242,15 +230,12 @@ static func firstDiff(a = null, b = null, p = null):
 	p = (p if (p is Array or p is Dictionary or (p and p == p)) else "")
 	if J.eq(canon(a), canon(b)):
 		return null
-		pass
 	if (((not (a is Array or a is Dictionary or (a and a == a)) or not (b is Array or b is Dictionary or (b and b == b))) or (not J.eq(J.typeof_(a), "object"))) or (not J.eq(J.typeof_(b), "object"))):
 		return ((((J.s(p) + ": ") + J.s(fmt(a))) + " vs ") + J.s(fmt(b)))
-		pass
 	for k in J.iter(J.new_obj("Set", [J.mc_concat(J.call_static("Object", "keys", [a]), J.call_static("Object", "keys", [b]))])):
 		var d = firstDiff(J.gi(a, k), J.gi(b, k), ((J.s(p) + ".") + J.s(k)))
 		if (d is Array or d is Dictionary or (d and d == d)):
 			return d
-			pass
 		pass
 	return p
 
@@ -297,7 +282,7 @@ static func richState():
 		return _t5
 	J.mc_forEach(L_GamePlayer.allNames(), _f4)
 	J.sk((L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower")), "best", 120.0)
-	var _f6 = func(u = null, i = null):
+	var _f6 = func(_u = null, i = null):
 		J.si(J.g((L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower")), "got"), ("w" + J.s(J.add(i, 1.0))), true)
 		return true
 	J.mc_forEach(L_GameData.TW_UNIQ, _f6)
@@ -688,7 +673,7 @@ static func run(opts = null):
 		J.fcall(L_UiInput.render, [])
 		pass
 		if J.exc != null:
-			var e_1 = J.exc_take()
+			var _e_1 = J.exc_take()
 			pass
 		J.exc_restore(_xs9)
 		pass

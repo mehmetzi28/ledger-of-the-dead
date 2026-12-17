@@ -188,16 +188,13 @@ static func spiritFrom(c = null):
 	var r = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
 	if (((not (SPIRIT_ON is Array or SPIRIT_ON is Dictionary or (SPIRIT_ON and SPIRIT_ON == SPIRIT_ON)) or not (r is Array or r is Dictionary or (r and r == r))) or not (c is Array or c is Dictionary or (c and c == c))) or not J.t(spiritOk((c.get("base") if c is Dictionary else J.g(c, "base"))))):
 		return false
-		pass
 	if J.ge(J.m_random(), spiritCh(c)):
 		return false
-		pass
 	if r is Dictionary: r["lantern"] = ((r.get("lantern") if r is Dictionary else J.g(r, "lantern")) if J.t((r.get("lantern") if r is Dictionary else J.g(r, "lantern"))) else [])
 	else: J.sk(r, "lantern", ((r.get("lantern") if r is Dictionary else J.g(r, "lantern")) if J.t((r.get("lantern") if r is Dictionary else J.g(r, "lantern"))) else []))
 	if J.ge(J.length_((r.get("lantern") if r is Dictionary else J.g(r, "lantern"))), lanternCap()):
 		J.mc_push((r.get("events") if r is Dictionary else J.g(r, "events")), {"m": (J.s((c.get("name") if c is Dictionary else J.g(c, "name"))) + "'s spirit slips away: your lantern is full."), "c": "bad"})
 		return false
-		pass
 	J.mc_push((r.get("lantern") if r is Dictionary else J.g(r, "lantern")), spiritKey((c.get("base") if c is Dictionary else J.g(c, "base")), spiritTier(r)))
 	L_GamePlayer.tally("spirits")
 	if J.t((c.get("boss") if c is Dictionary else J.g(c, "boss"))):
@@ -212,7 +209,6 @@ static func spiritFrom(c = null):
 static func spiritBank(r = null, res = null):
 	if (not (SPIRIT_ON is Array or SPIRIT_ON is Dictionary or (SPIRIT_ON and SPIRIT_ON == SPIRIT_ON)) or not (r is Array or r is Dictionary or (r and r == r))):
 		return ""
-		pass
 	var out = []
 	var fell = (res is String and res == "fell")
 	var L_ = ((r.get("lantern") if r is Dictionary else J.g(r, "lantern")) if J.t((r.get("lantern") if r is Dictionary else J.g(r, "lantern"))) else [])
@@ -256,7 +252,6 @@ static func spiritBank(r = null, res = null):
 static func soK(so = null):
 	if not (so is Array or so is Dictionary or (so and so == so)):
 		return 0.0
-		pass
 	var t = J.m_min_v([1.0, J.div(J.bor((so.get("t") if so is Dictionary else J.g(so, "t")), 0.0), J.n(SO_TIER_TOP))])
 	var m = L_GameData.masteryOf((so.get("n") if so is Dictionary else J.g(so, "n")))
 	return (((0.6 + (0.4 * J.n(t))) * J.n(((J.gi(SO_MAST, (m.get("id") if m is Dictionary else J.g(m, "id"))) if (m is Array or m is Dictionary or (m and m == m)) else m) if J.t((J.gi(SO_MAST, (m.get("id") if m is Dictionary else J.g(m, "id"))) if (m is Array or m is Dictionary or (m and m == m)) else m)) else 1.0))) * (1.0 + (J.n(SO_EMP) * J.m_min_v([SO_EMP_MAX, J.bor((so.get("emp") if so is Dictionary else J.g(so, "emp")), 0.0)]))))
@@ -265,7 +260,6 @@ static func soPow(n = null, slot = null):
 	var s = (J.gi(SO_SL, slot) if J.t(J.gi(SO_SL, slot)) else slot)
 	if J.t(spiritBoss(n)):
 		return (J.gi(SOCK_BOSS, s) if J.t(J.gi(SOCK_BOSS, s)) else null)
-		pass
 	var k = J.gi(L_GameKits.KIT_OF, n)
 	return ((J.gi(J.gi(SOCK, k), s) if J.t(J.gi(J.gi(SOCK, k), s)) else null) if ((k is Array or k is Dictionary or (k and k == k)) and J.t(J.gi(SOCK, k))) else null)
 
@@ -278,15 +272,12 @@ static func soStatVal(it = null, P_ = null, K = null):
 static func soStat(it = null, k = null):
 	if ((not (SPIRIT_ON is Array or SPIRIT_ON is Dictionary or (SPIRIT_ON and SPIRIT_ON == SPIRIT_ON)) or not (it is Array or it is Dictionary or (it and it == it))) or not J.t((it.get("so") if it is Dictionary else J.g(it, "so")))):
 		return 0.0
-		pass
 	var d = J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id")))
 	if not (d is Array or d is Dictionary or (d and d == d)):
 		return 0.0
-		pass
 	var P_ = soPow(J.g((it.get("so") if it is Dictionary else J.g(it, "so")), "n"), (d.get("slot") if d is Dictionary else J.g(d, "slot")))
 	if (not (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)) or (not J.eq((P_.get("st") if P_ is Dictionary else J.g(P_, "st")), k))):
 		return 0.0
-		pass
 	return soStatVal(it, P_, soK((it.get("so") if it is Dictionary else J.g(it, "so"))))
 
 static func soDesc(it = null):
@@ -294,14 +285,12 @@ static func soDesc(it = null):
 	var P_ = (soPow(J.g((it.get("so") if it is Dictionary else J.g(it, "so")), "n"), (d.get("slot") if d is Dictionary else J.g(d, "slot"))) if J.t((it.get("so") if it is Dictionary else J.g(it, "so"))) else (it.get("so") if it is Dictionary else J.g(it, "so")))
 	if not (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)):
 		return ""
-		pass
 	var K = soK((it.get("so") if it is Dictionary else J.g(it, "so")))
 	return (L_UiPanels.statTxt((P_.get("st") if P_ is Dictionary else J.g(P_, "st")), soStatVal(it, P_, K)) if J.t((P_.get("st") if P_ is Dictionary else J.g(P_, "st"))) else J.mcall(P_, "d", [(J.n((P_.get("v") if P_ is Dictionary else J.g(P_, "v"))) * J.n(K))]))
 
 static func soV(fx = null):
 	if ((not (SPIRIT_ON is Array or SPIRIT_ON is Dictionary or (SPIRIT_ON and SPIRIT_ON == SPIRIT_ON)) or not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))) or not J.t((L_GameData.S.get("equip") if L_GameData.S is Dictionary else J.g(L_GameData.S, "equip")))):
 		return 0.0
-		pass
 	var v = 0.0
 	for sl in J.iter(L_GameData.GEAR_SLOTS):
 		var it = J.gi((L_GameData.S.get("equip") if L_GameData.S is Dictionary else J.g(L_GameData.S, "equip")), sl)
@@ -323,7 +312,6 @@ static func soStand():
 static func soStrikeK(t = null):
 	if (not (SPIRIT_ON is Array or SPIRIT_ON is Dictionary or (SPIRIT_ON and SPIRIT_ON == SPIRIT_ON)) or not J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")))):
 		return 1.0
-		pass
 	var r = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
 	var k = 1.0
 	if not J.t((r.get("soA") if r is Dictionary else J.g(r, "soA"))):
@@ -357,7 +345,6 @@ static func soStrikeK(t = null):
 static func soStrikeAfter(t = null, d = null):
 	if (not (SPIRIT_ON is Array or SPIRIT_ON is Dictionary or (SPIRIT_ON and SPIRIT_ON == SPIRIT_ON)) or not J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")))):
 		return null
-		pass
 	var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 	var m = J.m_round(soV("smana"))
 	if J.gt(m, 0.0):
@@ -393,7 +380,6 @@ static func soStrikeAfter(t = null, d = null):
 static func soRoom(r = null):
 	if (not (SPIRIT_ON is Array or SPIRIT_ON is Dictionary or (SPIRIT_ON and SPIRIT_ON == SPIRIT_ON)) or not (r is Array or r is Dictionary or (r and r == r))):
 		return null
-		pass
 	if r is Dictionary: r["soA"] = 0.0
 	else: J.sk(r, "soA", 0.0)
 	if r is Dictionary: r["soS"] = 0.0
@@ -412,7 +398,6 @@ static func soSkK():
 static func soDr(a = null, d = null):
 	if ((not (SPIRIT_ON is Array or SPIRIT_ON is Dictionary or (SPIRIT_ON and SPIRIT_ON == SPIRIT_ON)) or not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))) or not J.t((L_GameData.S.get("equip") if L_GameData.S is Dictionary else J.g(L_GameData.S, "equip")))):
 		return d
-		pass
 	var sk_ = spellDr(a)
 	if (not (sk_ is float and sk_ == 1.0)):
 		d = J.m_max_v([1.0, J.m_round((J.n(d) * J.n(sk_)))])
@@ -423,7 +408,6 @@ static func soDr(a = null, d = null):
 			k = (J.n(k) - J.n(soV("brace")))
 			pass
 		return (J.m_max_v([1.0, J.m_round((J.n(d) * J.m_max_v([0.3, k])))]) if J.lt(k, 1.0) else d)
-		pass
 	var g = soV("mguard")
 	return (J.m_max_v([1.0, J.m_round((J.n(d) * (1.0 - J.m_min_v([0.5, g]))))]) if (g is Array or g is Dictionary or (g and g == g)) else d)
 
@@ -456,30 +440,23 @@ static func spiritHave(k = null):
 static func soBindWhy(k = null, it = null):
 	if not (SPIRIT_ON is Array or SPIRIT_ON is Dictionary or (SPIRIT_ON and SPIRIT_ON == SPIRIT_ON)):
 		return "Spirits are off."
-		pass
 	if (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")):
 		return "Only in town."
-		pass
 	if not J.t(L_GamePhasesTown.bl("altar")):
 		return "Build the Altar first."
-		pass
 	if not J.t(spiritHave(k)):
 		return "No such spirit in the Ledger."
-		pass
 	if (not (it is Array or it is Dictionary or (it and it == it)) or not J.t(J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id"))))):
 		return "No such item."
-		pass
 	var p = spiritParse(k)
 	if (not (p is Array or p is Dictionary or (p and p == p)) or not J.t(soPow((p.get("n") if p is Dictionary else J.g(p, "n")), J.g(J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id"))), "slot")))):
 		return "This spirit has no power in that slot."
-		pass
 	return ""
 
 static func soBind(k = null, u = null):
 	var it = L_GameRuns.findItem(J.n(u))
 	if J.t(soBindWhy(k, it)):
 		return false
-		pass
 	var p = spiritParse(k)
 	var _o1 = (L_GameData.S.get("spirits") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spirits"))
 	var _k2 = k
@@ -513,7 +490,6 @@ static func soEmpower(u = null):
 	var c = soEmpCost(it)
 	if (((not (SPIRIT_ON is Array or SPIRIT_ON is Dictionary or (SPIRIT_ON and SPIRIT_ON == SPIRIT_ON)) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))) or (c == null)) or J.lt(((L_GameData.S.get("essence") if L_GameData.S is Dictionary else J.g(L_GameData.S, "essence")) if J.t((L_GameData.S.get("essence") if L_GameData.S is Dictionary else J.g(L_GameData.S, "essence"))) else 0.0), c)):
 		return false
-		pass
 	var _o1 = L_GameData.S
 	var _t2 = (J.n((_o1.get("essence") if _o1 is Dictionary else J.g(_o1, "essence"))) - J.n(c))
 	if _o1 is Dictionary: _o1["essence"] = _t2
@@ -562,7 +538,6 @@ static func spiritFix(g = null):
 	var _f1 = func(it = null):
 		if (not (it is Array or it is Dictionary or (it and it == it)) or not J.has_key(it, "so")):
 			return null
-			pass
 		var s = (it.get("so") if it is Dictionary else J.g(it, "so"))
 		if ((not (s is Array or s is Dictionary or (s and s == s)) or (not J.eq(J.typeof_(s), "object"))) or not J.t(spiritOk((s.get("n") if s is Dictionary else J.g(s, "n"))))):
 			J.del(it, "so")
@@ -595,7 +570,6 @@ static func spellsL():
 static func spellSlot(k = null):
 	if ((((not (SPIRIT_ON is Array or SPIRIT_ON is Dictionary or (SPIRIT_ON and SPIRIT_ON == SPIRIT_ON)) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))) or not J.t(spiritHave(k))) or J.ge(J.length_(spellsL()), SPELL_MAX)) or not J.t(spellKit(k))):
 		return false
-		pass
 	var _o1 = (L_GameData.S.get("spirits") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spirits"))
 	var _k2 = k
 	var _t3 = J.n(J.gi(_o1, _k2))
@@ -611,9 +585,8 @@ static func spellUnslot(i = null):
 	var L_ = spellsL()
 	if ((not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")) or not J.t(J.gi(L_, i))):
 		return false
-		pass
 	var k = J.gi(L_, i)
-	var _f1 = func(x = null, j = null):
+	var _f1 = func(_x = null, j = null):
 		return (not J.eq(j, i))
 	if L_GameData.S is Dictionary: L_GameData.S["spells"] = J.mc_filter(L_, _f1)
 	else: J.sk(L_GameData.S, "spells", J.mc_filter(L_, _f1))
@@ -633,14 +606,12 @@ static func castSpell(i = null):
 	var k = J.gi(L_, i)
 	if (J.t(spellWhy()) or not (k is Array or k is Dictionary or (k and k == k))):
 		return false
-		pass
 	var r = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
 	var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 	var K = spellKit(k)
 	var t = L_GameRuns.currentTarget()
 	if not (K is Array or K is Dictionary or (K and K == K)):
 		return false
-		pass
 	var nm = J.g(spiritParse(k), "n")
 	var m = ""
 	if (K is String and K == "shield"):
@@ -651,7 +622,6 @@ static func castSpell(i = null):
 		var a = J.gi(J.mc_sort(J.mc_filter((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), _f1), _f2), 0.0)
 		if not (a is Array or a is Dictionary or (a and a == a)):
 			return false
-			pass
 		if a is Dictionary: a["mw"] = J.m_max_v([((a.get("mw") if a is Dictionary else J.g(a, "mw")) if J.t((a.get("mw") if a is Dictionary else J.g(a, "mw"))) else 0.0), J.m_round((J.n((a.get("maxHp") if a is Dictionary else J.g(a, "maxHp"))) * 0.25))])
 		else: J.sk(a, "mw", J.m_max_v([((a.get("mw") if a is Dictionary else J.g(a, "mw")) if J.t((a.get("mw") if a is Dictionary else J.g(a, "mw"))) else 0.0), J.m_round((J.n((a.get("maxHp") if a is Dictionary else J.g(a, "maxHp"))) * 0.25))]))
 		L_GameRuns.mark(a, 0.0, 0.0)
@@ -661,7 +631,6 @@ static func castSpell(i = null):
 		if (K is String and K == "ambush"):
 			if not (t is Array or t is Dictionary or (t and t == t)):
 				return false
-				pass
 			var d = J.fcall(L_GameRuns.hit, [L_GamePlayer.pAtk()])
 			L_GameRuns.hurtFoe(t, d)
 			m = ((J.s((t.get("name") if t is Dictionary else J.g(t, "name"))) + " takes ") + J.s(d))
@@ -680,7 +649,6 @@ static func castSpell(i = null):
 					var a_1 = J.mc_find((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), _f3)
 					if not (a_1 is Array or a_1 is Dictionary or (a_1 and a_1 == a_1)):
 						return false
-						pass
 					if a_1 is Dictionary: a_1["hp"] = J.m_max_v([1.0, J.m_round((J.n((a_1.get("maxHp") if a_1 is Dictionary else J.g(a_1, "maxHp"))) * 0.3))])
 					else: J.sk(a_1, "hp", J.m_max_v([1.0, J.m_round((J.n((a_1.get("maxHp") if a_1 is Dictionary else J.g(a_1, "maxHp"))) * 0.3))]))
 					m = (J.s(L_GameRuns.nameOf(a_1)) + " rises again")
@@ -699,7 +667,6 @@ static func castSpell(i = null):
 						if (K is String and K == "bomb"):
 							if not (t is Array or t is Dictionary or (t and t == t)):
 								return false
-								pass
 							var d_1 = J.fcall(L_GameRuns.hit, [L_GamePlayer.pSiph()])
 							L_GameRuns.hurtFoe(t, d_1, "fire")
 							for o in J.iter(L_GameRuns.liveFoes()):
@@ -713,7 +680,6 @@ static func castSpell(i = null):
 							if (K is String and K == "sapper"):
 								if not (t is Array or t is Dictionary or (t and t == t)):
 									return false
-									pass
 								if t is Dictionary: t["shield"] = 0.0
 								else: J.sk(t, "shield", 0.0)
 								L_GameGateRules.addSt(t, "sundered", 2.0)
@@ -745,7 +711,6 @@ static func castSpell(i = null):
 											if (K is String and K == "marker"):
 												if not (t is Array or t is Dictionary or (t and t == t)):
 													return false
-													pass
 												if t is Dictionary: t["curse"] = {"mul": 1.2, "t": 3.0}
 												else: J.sk(t, "curse", {"mul": 1.2, "t": 3.0})
 												L_GameRuns.mark(t, 0.0, 0.0)
@@ -760,7 +725,6 @@ static func castSpell(i = null):
 													if (K is String and K == "burrow"):
 														if (not (t is Array or t is Dictionary or (t and t == t)) or J.t((t.get("boss") if t is Dictionary else J.g(t, "boss")))):
 															return false
-															pass
 														if t is Dictionary: t["stun"] = J.m_max_v([((t.get("stun") if t is Dictionary else J.g(t, "stun")) if J.t((t.get("stun") if t is Dictionary else J.g(t, "stun"))) else 0.0), 1.0])
 														else: J.sk(t, "stun", J.m_max_v([((t.get("stun") if t is Dictionary else J.g(t, "stun")) if J.t((t.get("stun") if t is Dictionary else J.g(t, "stun"))) else 0.0), 1.0]))
 														m = (J.s((t.get("name") if t is Dictionary else J.g(t, "name"))) + " is held")
@@ -775,7 +739,6 @@ static func castSpell(i = null):
 															if (K is String and K == "unwritten"):
 																if not (t is Array or t is Dictionary or (t and t == t)):
 																	return false
-																	pass
 																var d_2 = J.fcall(L_GameRuns.hit, [L_GamePlayer.pSiph()])
 																L_GameRuns.hurtFoe(t, d_2, "shad")
 																m = ((J.s((t.get("name") if t is Dictionary else J.g(t, "name"))) + " takes ") + J.s(d_2))
@@ -784,7 +747,6 @@ static func castSpell(i = null):
 																if (K is String and K == "recite"):
 																	if not (t is Array or t is Dictionary or (t and t == t)):
 																		return false
-																		pass
 																	L_GameGateRules.addSt(t, "hexed", 2.0)
 																	L_GameGateRules.addSt(t, "sundered", 2.0)
 																	m = (J.s((t.get("name") if t is Dictionary else J.g(t, "name"))) + " is read aloud")
@@ -793,12 +755,11 @@ static func castSpell(i = null):
 																	if (K is String and K == "B"):
 																		if not (t is Array or t is Dictionary or (t and t == t)):
 																			return false
-																			pass
 																		var d_3 = J.fcall(L_GameRuns.hit, [(J.n(L_GamePlayer.pSiph()) * 2.0)])
 																		L_GameRuns.hurtFoe(t, d_3, "shad")
 																		m = ((J.s((t.get("name") if t is Dictionary else J.g(t, "name"))) + " takes ") + J.s(d_3))
 																		pass
-	var _f4 = func(x_3 = null, j = null):
+	var _f4 = func(_x_3 = null, j = null):
 		return (not J.eq(j, i))
 	if L_GameData.S is Dictionary: L_GameData.S["spells"] = J.mc_filter(L_, _f4)
 	else: J.sk(L_GameData.S, "spells", J.mc_filter(L_, _f4))
@@ -818,7 +779,7 @@ static func castSpell(i = null):
 		pass
 	return true
 
-static func spellDr(a = null):
+static func spellDr(_a = null):
 	return (SPELL_STANCE if (((SPIRIT_ON is Array or SPIRIT_ON is Dictionary or (SPIRIT_ON and SPIRIT_ON == SPIRIT_ON)) and J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")))) and J.eq(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "spSt"), J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "turn"))) else 1.0)
 
 static func spellThorn():
@@ -832,7 +793,6 @@ static func wispN():
 static func wispB(k = null):
 	if ((not (SPIRIT_ON is Array or SPIRIT_ON is Dictionary or (SPIRIT_ON and SPIRIT_ON == SPIRIT_ON)) or not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))) or not J.t((L_GameData.S.get("wisps") if L_GameData.S is Dictionary else J.g(L_GameData.S, "wisps")))):
 		return 0.0
-		pass
 	var n = 0.0
 	for K in J.keys((L_GameData.S.get("wisps") if L_GameData.S is Dictionary else J.g(L_GameData.S, "wisps"))):
 		if J.eq(J.gi(WISP_OF, K), k):
@@ -845,28 +805,21 @@ static func wispWhy(k = null):
 	var p = spiritParse(k)
 	if not (SPIRIT_ON is Array or SPIRIT_ON is Dictionary or (SPIRIT_ON and SPIRIT_ON == SPIRIT_ON)):
 		return "off"
-		pass
 	if (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")):
 		return "Only in town."
-		pass
 	if not J.t(spiritHave(k)):
 		return "No such spirit in the Ledger."
-		pass
 	if ((not (p is Array or p is Dictionary or (p and p == p)) or J.t(spiritBoss((p.get("n") if p is Dictionary else J.g(p, "n"))))) or not J.t(J.gi(L_GameKits.KIT_OF, (p.get("n") if p is Dictionary else J.g(p, "n"))))):
 		return "A boss's spirit will not be a wisp."
-		pass
 	if J.ge(wispN(), WISP_MAX):
 		return "Ten wisps already light the necropolis."
-		pass
 	if J.lt(((L_GameData.S.get("essence") if L_GameData.S is Dictionary else J.g(L_GameData.S, "essence")) if J.t((L_GameData.S.get("essence") if L_GameData.S is Dictionary else J.g(L_GameData.S, "essence"))) else 0.0), WISP_ESS):
 		return (("It takes " + J.s(WISP_ESS)) + " Soul Essence.")
-		pass
 	return ""
 
 static func wispFree(k = null):
 	if J.t(wispWhy(k)):
 		return false
-		pass
 	var kit = J.gi(L_GameKits.KIT_OF, J.g(spiritParse(k), "n"))
 	var _o1 = (L_GameData.S.get("spirits") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spirits"))
 	var _k2 = k
@@ -906,22 +859,17 @@ static func bossCallable():
 static func bossCallWhy(n = null):
 	if not (SPIRIT_ON is Array or SPIRIT_ON is Dictionary or (SPIRIT_ON and SPIRIT_ON == SPIRIT_ON)):
 		return "off"
-		pass
 	if (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")):
 		return "Only in town."
-		pass
 	if not J.mc_includes(bossCallable(), n):
 		return "Only a Ledgered boss answers."
-		pass
 	if J.lt(((L_GameData.S.get("essence") if L_GameData.S is Dictionary else J.g(L_GameData.S, "essence")) if J.t((L_GameData.S.get("essence") if L_GameData.S is Dictionary else J.g(L_GameData.S, "essence"))) else 0.0), L_GamePurse.rsBossCall()):
 		return (("It takes " + J.s(L_GamePurse.rsBossCall())) + " Soul Essence.")
-		pass
 	return ""
 
 static func bossCall(n = null):
 	if J.t(bossCallWhy(n)):
 		return false
-		pass
 	var _o1 = L_GameData.S
 	var _t2 = (J.n((_o1.get("essence") if _o1 is Dictionary else J.g(_o1, "essence"))) - J.n(L_GamePurse.rsBossCall()))
 	if _o1 is Dictionary: _o1["essence"] = _t2

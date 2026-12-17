@@ -135,7 +135,6 @@ static func nemVilOf(n = null):
 static func nemWalk():
 	if ((not J.t(spkOn()) or not (L_GameMap.MAP_ON is Array or L_GameMap.MAP_ON is Dictionary or (L_GameMap.MAP_ON and L_GameMap.MAP_ON == L_GameMap.MAP_ON))) or J.t(L_GameWx.wxK("nem", "stay"))):
 		return null
-		pass
 	var steps = (2.0 if (J.t(L_GameWx.wxK("nem", "walk2")) and J.le(L_GameWx.seasonDay(), 7.0)) else 1.0)
 	var st = 0.0
 	var _first1 = true
@@ -173,7 +172,6 @@ static func nemMeet(path = null):
 	var M = L_GameMap.mapSt()
 	if ((not J.t(spkFree("meet")) or J.t((M.get("enc") if M is Dictionary else J.g(M, "enc")))) or not J.call_static("Array", "isArray", [path])):
 		return false
-		pass
 	for id in J.iter(path):
 		var _f1 = func(x = null):
 			var _t2 = nemOut(x)
@@ -188,7 +186,6 @@ static func nemMeet(path = null):
 		L_GamePlayer.tally("nemMet")
 		spkNote((((J.s((n.get("name") if n is Dictionary else J.g(n, "name"))) + " bars the road at ") + J.s(L_GameMap.nodeName(id))) + ". It waits on the Valley map until dawn."), "bad")
 		return true
-		pass
 	return false
 
 static func nemEncN(E_ = null):
@@ -198,7 +195,6 @@ static func nemRoad(list = null, r = null):
 	var n = L_GameNemesis.nemById((r.get("svN") if r is Dictionary else J.g(r, "svN")))
 	if not (n is Array or n is Dictionary or (n and n == n)):
 		return false
-		pass
 	var g = (n.get("g") if n is Dictionary else J.g(n, "g"))
 	var M = J.g(J.gi(L_GameData.DUNGEONS, g), "mobs")
 	var lv = J.add(J.g(J.gi(L_GameData.RK, g), "lv"), 2.0)
@@ -221,14 +217,12 @@ static func nemRoad(list = null, r = null):
 static func nemLair(r = null):
 	if (not J.t(spkOn()) or not J.t(L_GameNemesis.nemOn(r))):
 		return null
-		pass
 	var _f1 = func(x = null):
 		var _t2 = (nemOut(x) if J.t(J.eq((x.get("g") if x is Dictionary else J.g(x, "g")), (r.get("di") if r is Dictionary else J.g(r, "di")))) else J.eq((x.get("g") if x is Dictionary else J.g(x, "g")), (r.get("di") if r is Dictionary else J.g(r, "di"))))
 		return ((not J.t((x.get("lr") if x is Dictionary else J.g(x, "lr")))) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
 	var n = J.mc_find(((L_GameData.S.get("nem") if L_GameData.S is Dictionary else J.g(L_GameData.S, "nem")) if J.t((L_GameData.S.get("nem") if L_GameData.S is Dictionary else J.g(L_GameData.S, "nem"))) else []), _f1)
 	if not (n is Array or n is Dictionary or (n and n == n)):
 		return null
-		pass
 	if n is Dictionary: n["lr"] = 1.0
 	else: J.sk(n, "lr", 1.0)
 	var row = L_GameData.pickRow(L_GameData.tableFor((r.get("di") if r is Dictionary else J.g(r, "di")), ("striker" if J.eq((n.get("role") if n is Dictionary else J.g(n, "role")), "hexer") else (n.get("role") if n is Dictionary else J.g(n, "role"))), false, false))
@@ -247,13 +241,11 @@ static func nemLair(r = null):
 static func nemSiegeJoin(r = null):
 	if not J.t(spkOn()):
 		return null
-		pass
 	var _f1 = func(a = null, b = null):
 		return (J.n(L_GameNemesis.nemUp(b)) - J.n(L_GameNemesis.nemUp(a)))
 	var n = J.gi(J.mc_sort(J.mc_filter(((L_GameData.S.get("nem") if L_GameData.S is Dictionary else J.g(L_GameData.S, "nem")) if J.t((L_GameData.S.get("nem") if L_GameData.S is Dictionary else J.g(L_GameData.S, "nem"))) else []), J.fv(nemEdge)), _f1), 0.0)
 	if not (n is Array or n is Dictionary or (n and n == n)):
 		return null
-		pass
 	if r is Dictionary: r["nemSg"] = (n.get("id") if n is Dictionary else J.g(n, "id"))
 	else: J.sk(r, "nemSg", (n.get("id") if n is Dictionary else J.g(n, "id")))
 	if n is Dictionary: n["sg"] = 1.0
@@ -264,7 +256,6 @@ static func nemSiegeJoin(r = null):
 static func spkSiegeWave(list = null, r = null, lvl = null, di = null):
 	if not J.t(spkOn()):
 		return null
-		pass
 	var g = L_GamePhasesTown.sg()
 	var _t1 = J.gi(L_GameSiege2.STIER_K, (J.n(((r.get("tier") if r is Dictionary else J.g(r, "tier")) if J.t((r.get("tier") if r is Dictionary else J.g(r, "tier"))) else 1.0)) - 1.0))
 	var K = (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else 1.0)
@@ -332,7 +323,6 @@ static func spkSiegeEnd():
 static func spkDawn():
 	if (((not J.t(spkOn()) or not (L_GameMap.MAP_ON is Array or L_GameMap.MAP_ON is Dictionary or (L_GameMap.MAP_ON and L_GameMap.MAP_ON == L_GameMap.MAP_ON))) or J.eq(J.typeof_(L_GameVillages.VIL_ON), "undefined")) or not (L_GameVillages.VIL_ON is Array or L_GameVillages.VIL_ON is Dictionary or (L_GameVillages.VIL_ON and L_GameVillages.VIL_ON == L_GameVillages.VIL_ON))):
 		return null
-		pass
 	var w = spkWeek()
 	for n in J.iter(((L_GameData.S.get("nem") if L_GameData.S is Dictionary else J.g(L_GameData.S, "nem")) if J.t((L_GameData.S.get("nem") if L_GameData.S is Dictionary else J.g(L_GameData.S, "nem"))) else [])):
 		for v in J.iter(nemVilOf(n)):
@@ -378,7 +368,6 @@ static func spkSlain(n = null, where = J.NA, r = null):
 		pass
 	if ((not J.t(spkOn()) or J.eq(J.typeof_(L_GameVillages.VIL_ON), "undefined")) or not (L_GameVillages.VIL_ON is Array or L_GameVillages.VIL_ON is Dictionary or (L_GameVillages.VIL_ON and L_GameVillages.VIL_ON == L_GameVillages.VIL_ON))):
 		return null
-		pass
 	var _f2 = func(v = null):
 		return (not J.t(L_GameVillages.vilGone(v)))
 	var vs = J.mc_filter(J.concat_all([J.to_array(J.new_obj("Set", [J.mc_concat(nemVilOf(n), ([(n.get("pv") if n is Dictionary else J.g(n, "pv"))] if (J.t((n.get("pv") if n is Dictionary else J.g(n, "pv"))) and J.t(J.gi(L_GameVillages.VILLAGES, (n.get("pv") if n is Dictionary else J.g(n, "pv"))))) else []))]))]), _f2)
@@ -407,14 +396,12 @@ static func spkFavK(v = null):
 	var x = (J.gi((L_GameData.S.get("vil") if L_GameData.S is Dictionary else J.g(L_GameData.S, "vil")), v) if J.t((L_GameData.S.get("vil") if L_GameData.S is Dictionary else J.g(L_GameData.S, "vil"))) else (L_GameData.S.get("vil") if L_GameData.S is Dictionary else J.g(L_GameData.S, "vil")))
 	if (not (x is Array or x is Dictionary or (x and x == x)) or not J.t((x.get("dbl") if x is Dictionary else J.g(x, "dbl")))):
 		return 1.0
-		pass
 	J.del(x, "dbl")
 	return 2.0
 
 static func spkFloor(v = null, st0 = null, st = null):
 	if (((not J.t(spkOn()) or J.ge(st, st0)) or J.ge(st, SPK_FLOOR)) or not J.t(spkSpeaker(v))):
 		return st
-		pass
 	return J.m_max_v([st, J.m_min_v([st0, SPK_FLOOR])])
 
 static func spkSpeaker(v = null):
@@ -433,7 +420,6 @@ static func spkSpeaker(v = null):
 static func spkVilBand():
 	if (((not J.t(spkOn()) or J.eq(J.typeof_(L_GameVillages.VIL_ON), "undefined")) or not (L_GameVillages.VIL_ON is Array or L_GameVillages.VIL_ON is Dictionary or (L_GameVillages.VIL_ON and L_GameVillages.VIL_ON == L_GameVillages.VIL_ON))) or not J.t((L_GameData.S.get("vil") if L_GameData.S is Dictionary else J.g(L_GameData.S, "vil")))):
 		return null
-		pass
 	var _f1 = func(v = null):
 		var _t2 = (not J.t(L_GameVillages.vilGone(v)))
 		var _t3 = (J.le(L_GameVillages.vilSt(v), SPK_VB_AT) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
@@ -476,11 +462,9 @@ static func spkArchNext(day = null):
 static func spkArch(band = null, day = null):
 	if not J.t(spkFree("arch")):
 		return null
-		pass
 	var n = spkArchNext(day)
 	if not (n is Array or n is Dictionary or (n and n == n)):
 		return null
-		pass
 	var I = L_GamePit.pitKindInfo((n.get("base") if n is Dictionary else J.g(n, "base")))
 	var B = (J.gi(L_GameCrypt.CR_BAND, band) if J.t(J.gi(L_GameCrypt.CR_BAND, band)) else (L_GameCrypt.CR_BAND.get("robbers") if L_GameCrypt.CR_BAND is Dictionary else J.g(L_GameCrypt.CR_BAND, "robbers")))
 	var s = L_GamePlayer.mobStats(L_GamePhasesTown.topGate(), J.add(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl"), L_GameNemesis.nemUp(n)), (I.get("hf") if I is Dictionary else J.g(I, "hf")), (I.get("af") if I is Dictionary else J.g(I, "af")), false, true)
@@ -494,7 +478,6 @@ static func spkArch(band = null, day = null):
 static func spkWind(t = null, ri = null, lines = null):
 	if (((not J.t((t.get("arch") if t is Dictionary else J.g(t, "arch"))) or J.t((t.get("archU") if t is Dictionary else J.g(t, "archU")))) or not J.gt((t.get("hp") if t is Dictionary else J.g(t, "hp")), 0.0)) or J.ge((t.get("hp") if t is Dictionary else J.g(t, "hp")), (J.n((t.get("maxHp") if t is Dictionary else J.g(t, "maxHp"))) * 0.5))):
 		return null
-		pass
 	if t is Dictionary: t["archU"] = 1.0
 	else: J.sk(t, "archU", 1.0)
 	var h = J.m_round((J.n((t.get("maxHp") if t is Dictionary else J.g(t, "maxHp"))) * J.n(L_GameNemesis.NEM_ARCH_HEAL)))
@@ -508,11 +491,9 @@ static func spkArchAfter(L_ = null, res = null, party = null):
 	var u = J.mc_find(party, _f1)
 	if not (u is Array or u is Dictionary or (u and u == u)):
 		return null
-		pass
 	var n = L_GameNemesis.nemById((u.get("nem") if u is Dictionary else J.g(u, "nem")))
 	if not (n is Array or n is Dictionary or (n and n == n)):
 		return null
-		pass
 	if L_ is Dictionary: L_["nem"] = (n.get("name") if n is Dictionary else J.g(n, "name"))
 	else: J.sk(L_, "nem", (n.get("name") if n is Dictionary else J.g(n, "name")))
 	if J.mc_includes((res.get("fallen") if res is Dictionary else J.g(res, "fallen")), u):
@@ -558,7 +539,6 @@ static func spkVbAfter(L_ = null, won = null):
 	var v = (L_.get("v") if L_ is Dictionary else J.g(L_, "v"))
 	if not J.t(J.gi(L_GameVillages.VILLAGES, v)):
 		return null
-		pass
 	if L_GameData.S is Dictionary: L_GameData.S["spk"] = ((L_GameData.S.get("spk") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spk")) if J.t((L_GameData.S.get("spk") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spk"))) else {})
 	else: J.sk(L_GameData.S, "spk", ((L_GameData.S.get("spk") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spk")) if J.t((L_GameData.S.get("spk") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spk"))) else {}))
 	J.sk((L_GameData.S.get("spk") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spk")), "vbd", (L_.get("day") if L_ is Dictionary else J.g(L_, "day")))
@@ -571,14 +551,12 @@ static func spkVbAfter(L_ = null, won = null):
 		L_GameVillages.stand(v, SPK_VB_ST, "we took back what was ours")
 		pass
 
-static func spkTemplars(party = null, won = null):
+static func spkTemplars(party = null, _won = null):
 	if (not J.t(spkFree("tpl")) or not J.t(J.fcall(L_GamePhasesTown.siegeOpen, []))):
 		return ""
-		pass
 	var g = L_GamePhasesTown.sg()
 	if J.t((g.get("cr") if g is Dictionary else J.g(g, "cr"))):
 		return ""
-		pass
 	var _f1 = func(u = null):
 		return ((not J.t((u.get("nem") if u is Dictionary else J.g(u, "nem")))) if J.t(J.gt((u.get("hp") if u is Dictionary else J.g(u, "hp")), 0.0)) else J.gt((u.get("hp") if u is Dictionary else J.g(u, "hp")), 0.0))
 	var fled = J.mc_some(party, _f1)
@@ -591,11 +569,9 @@ static func spkTemplars(party = null, won = null):
 static func spkField(L_ = null, band = null, res = null, risen = null):
 	if ((not J.t(spkOn()) or not (L_GameMap.MAP_ON is Array or L_GameMap.MAP_ON is Dictionary or (L_GameMap.MAP_ON and L_GameMap.MAP_ON == L_GameMap.MAP_ON))) or not J.t(spkFree("bf"))):
 		return null
-		pass
 	var src = (J.g((J.gi(L_GameVillages.VILLAGES, (L_.get("v") if L_ is Dictionary else J.g(L_, "v"))) if J.t(J.gi(L_GameVillages.VILLAGES, (L_.get("v") if L_ is Dictionary else J.g(L_, "v")))) else {}), "node") if (band is String and band == "village") else J.gi(SPK_SRC, band))
 	if not J.t(J.gi(L_GameMap.VALLEY_NODES, src)):
 		return null
-		pass
 	var _f1 = func(id = null):
 		return J.eq(J.g(J.gi(L_GameMap.VALLEY_NODES, id), "k"), "field")
 	var _f2 = func(a = null, b = null):
@@ -604,7 +580,6 @@ static func spkField(L_ = null, band = null, res = null, risen = null):
 	var F = J.gi(J.mc_sort(J.mc_filter(L_GameMap.MAP_IDS, _f1), _f2), 0.0)
 	if not (F is Array or F is Dictionary or (F and F == F)):
 		return null
-		pass
 	var cd = (J.g((J.gi(L_GameVillages.VIL_PEOPLE, (L_.get("v") if L_ is Dictionary else J.g(L_, "v"))) if J.t(J.gi(L_GameVillages.VIL_PEOPLE, (L_.get("v") if L_ is Dictionary else J.g(L_, "v")))) else {}), "cd") if (band is String and band == "village") else null)
 	var _f4 = func(u = null):
 		return ((not J.t((u.get("nem") if u is Dictionary else J.g(u, "nem")))) if J.t((not J.eq(u, risen))) else (not J.eq(u, risen)))
@@ -613,7 +588,6 @@ static func spkField(L_ = null, band = null, res = null, risen = null):
 	var b_1 = J.mc_map(J.mc_slice(J.mc_filter((res.get("fallen") if res is Dictionary else J.g(res, "fallen")), _f4), 0.0, (L_GameMap.MAP_BF_N[1] if L_GameMap.MAP_BF_N is Array and L_GameMap.MAP_BF_N.size() > 1 else J.gi(L_GameMap.MAP_BF_N, 1.0))), _f5)
 	if not J.t((float(b_1.size()) if b_1 is Array else J.length_(b_1))):
 		return null
-		pass
 	var st = L_GameMap.siteState(F)
 	if st is Dictionary: st["fresh"] = 1.0
 	else: J.sk(st, "fresh", 1.0)
@@ -629,7 +603,6 @@ static func spkFieldBodies(id = null):
 	var st = (J.gi(J.g((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")), "sites"), id) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)
 	if ((not (st is Array or st is Dictionary or (st and st == st)) or not J.call_static("Array", "isArray", [(st.get("b") if st is Dictionary else J.g(st, "b"))])) or not J.t(J.length_((st.get("b") if st is Dictionary else J.g(st, "b"))))):
 		return null
-		pass
 	var g = J.m_max_v([0.0, J.m_min_v([(J.n(L_GameData.GATE_N) - 1.0), L_GamePhasesTown.topGate()])])
 	var _f2 = func(x = null):
 		var I = L_GamePit.pitKindInfo((x.get("k") if x is Dictionary else J.g(x, "k")))
@@ -644,7 +617,6 @@ static func spkFieldBodies(id = null):
 static func spkRisen(m = null, best = null, L_ = null):
 	if (not (m is Array or m is Dictionary or (m and m == m)) or not (best is Array or best is Dictionary or (best and best == best))):
 		return null
-		pass
 	if ((J.t((best.get("nem") if best is Dictionary else J.g(best, "nem"))) and J.t((best.get("avg") if best is Dictionary else J.g(best, "avg")))) and J.t(J.gi(L_GameSkillsMarket.TRAITS, (best.get("avg") if best is Dictionary else J.g(best, "avg"))))):
 		if m is Dictionary: m["traits"] = [(best.get("avg") if best is Dictionary else J.g(best, "avg"))]
 		else: J.sk(m, "traits", [(best.get("avg") if best is Dictionary else J.g(best, "avg"))])
@@ -690,7 +662,6 @@ static func spkApprArmy(a = null):
 static func spkApprPost(rooms = null):
 	if (not J.t(spkOn()) or (not J.eq(J.typeof_(J.fv(L_GameAppr.apprL)), "function"))):
 		return []
-		pass
 	var out = []
 	var _f1 = func(x = null):
 		return (J.eq(J.g((x.get("task") if x is Dictionary else J.g(x, "task")), "k"), "crypt") if J.t((x.get("task") if x is Dictionary else J.g(x, "task"))) else (x.get("task") if x is Dictionary else J.g(x, "task")))
@@ -720,16 +691,12 @@ static func spkApprPost(rooms = null):
 static func spkApprWhy(k = null, o = null):
 	if not J.t(spkOn()):
 		return "No such task."
-		pass
 	if (k is String and k == "crypt"):
 		return ("" if J.t(L_GameCrypt.cryptOpen()) else "The crypt beneath.")
-		pass
 	if (k is String and k == "pit"):
 		return ("" if J.t(L_GamePit.pitOpen()) else "The Bone Pit.")
-		pass
 	if (k is String and k == "exp"):
 		return ("" if J.mc_includes(L_GameSkillsMarket.raidGates(), (o.get("di") if o is Dictionary else J.g(o, "di"))) else "A gate your squads can reach.")
-		pass
 	return ""
 
 static func spkExpT(di = null):
@@ -759,11 +726,9 @@ static func spkApprPitOdds(a = null):
 	var i = L_GamePit.pitNext()
 	if (i == null):
 		return 0.0
-		pass
 	var U = J.mc_slice(spkApprArmy(a), 0.0, L_GamePit.pitSize(i))
 	if not J.t((float(U.size()) if U is Array else J.length_(U))):
 		return 0.0
-		pass
 	return L_GamePit.pitOdds(spkPitMine(U), L_GamePit.pitChamp(i), "none", J.add(i, 160.0))
 
 static func spkPitMine(U = null):
@@ -777,29 +742,23 @@ static func spkApprDo(a = null, t = null):
 		var L_ = (J.gi((C.get("log") if C is Dictionary else J.g(C, "log")), 0.0) if J.t(((C.get("log") if C is Dictionary else J.g(C, "log")) if (C is Array or C is Dictionary or (C and C == C)) else C)) else ((C.get("log") if C is Dictionary else J.g(C, "log")) if (C is Array or C is Dictionary or (C and C == C)) else C))
 		if ((not (L_ is Array or L_ is Dictionary or (L_ and L_ == L_)) or (not J.eq((L_.get("day") if L_ is Dictionary else J.g(L_, "day")), (J.n((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))) - 1.0)))) or not J.mc_includes(((L_.get("ap") if L_ is Dictionary else J.g(L_, "ap")) if J.t((L_.get("ap") if L_ is Dictionary else J.g(L_, "ap"))) else []), (a.get("n") if a is Dictionary else J.g(a, "n")))):
 			return "waits in the crypt. No one came."
-			pass
 		if J.t((L_.get("won") if L_ is Dictionary else J.g(L_, "won"))):
 			L_GameAppr.apprLoy(a, L_GameAppr.APPR_WIN)
 			L_GameAppr.apprXp(a, 10.0)
 			L_GamePlayer.tally("apprCrypt")
 			return "held a room of the crypt: the raiders were repelled."
-			pass
 		L_GameAppr.apprXp(a, 5.0)
 		return "held a room of the crypt, but the raiders got past."
-		pass
 	if J.eq((t.get("k") if t is Dictionary else J.g(t, "k")), "pit"):
 		var P_ = L_GamePit.pitSt()
 		var i = L_GamePit.pitNext()
 		if J.eq((P_.get("day") if P_ is Dictionary else J.g(P_, "day")), (J.n((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))) - 1.0)):
 			return "watched you fight in the Pit."
-			pass
 		if (i == null):
 			return "finds no champion left in the Pit."
-			pass
 		var U = J.mc_slice(spkApprArmy(a), 0.0, L_GamePit.pitSize(i))
 		if not J.t((float(U.size()) if U is Array else J.length_(U))):
 			return "has no dead to send into the Pit."
-			pass
 		var res = L_GamePit.pitSim(spkPitMine(U), L_GamePit.pitChamp(i), "none", L_GameRivalTrials.dayHash((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), i, J.length_((a.get("n") if a is Dictionary else J.g(a, "n"))), 2679.0))
 		var rk = L_GamePit.pitRankOf(i)
 		var _f1 = func(m = null):
@@ -811,7 +770,6 @@ static func spkApprDo(a = null, t = null):
 			var _f2 = func(m_1 = null):
 				return (m_1.get("nick") if m_1 is Dictionary else J.g(m_1, "nick"))
 			return (((("sent " + J.mc_join(J.mc_map(U, _f2), ", ")) + " against ") + J.s(J.gi(J.gi(L_GamePit.PIT_CHAMPS, i), 0.0))) + " in the Pit, and lost.")
-			pass
 		var tk = J.m_max_v([1.0, J.m_round((J.n(J.gi(L_GamePit.PIT_TOK, rk)) * J.n(SPK_PIT_TOK)))])
 		if P_ is Dictionary: P_["tok"] = J.add(J.bor((P_.get("tok") if P_ is Dictionary else J.g(P_, "tok")), 0.0), tk)
 		else: J.sk(P_, "tok", J.add(J.bor((P_.get("tok") if P_ is Dictionary else J.g(P_, "tok")), 0.0), tk))
@@ -820,7 +778,6 @@ static func spkApprDo(a = null, t = null):
 		var _f3 = func(m_2 = null):
 			return (m_2.get("nick") if m_2 is Dictionary else J.g(m_2, "nick"))
 		return (((((("sent " + J.mc_join(J.mc_map(U, _f3), ", ")) + " against ") + J.s(J.gi(J.gi(L_GamePit.PIT_CHAMPS, i), 0.0))) + " in the Pit and won: +") + J.s(tk)) + " tokens.")
-		pass
 	if J.eq((t.get("k") if t is Dictionary else J.g(t, "k")), "exp"):
 		var di = (t.get("di") if t is Dictionary else J.g(t, "di"))
 		var ok = J.lt(J.m_random(), spkExpOdds(a, di))
@@ -830,7 +787,6 @@ static func spkApprDo(a = null, t = null):
 			L_GameAppr.apprLoy(a, (-J.n(L_GameAppr.APPR_FAIL)))
 			L_GameAppr.apprXp(a, 5.0)
 			return (((("led their dead to the " + J.s(J.g(J.gi(L_GameData.DUNGEONS, di), "name"))) + " and were beaten back") + (((": " + J.mc_join(lost, ", ")) + " fell") if J.t((float(lost.size()) if lost is Array else J.length_(lost))) else "")) + ".")
-			pass
 		var x = {"t": spkExpT(di), "units": L_GameAppr.apprUnits(a)}
 		var sp = L_GameExp.expSpoils(x, L_GameAppr.apprPayK(a))
 		var items = 0.0
@@ -859,7 +815,6 @@ static func spkApprDo(a = null, t = null):
 			return J.add(p, q)
 		var tro = J.mc_reduce(J.call_static("Object", "values", [(sp.get("tro") if sp is Dictionary else J.g(sp, "tro"))]), _f7, 0.0)
 		return ((((((("led an expedition to the " + J.s(J.g(J.gi(L_GameData.DUNGEONS, di), "name"))) + ": +") + J.s((sp.get("g") if sp is Dictionary else J.g(sp, "g")))) + " gold") + ((((", " + J.s(tro)) + " troph") + ("ies" if J.gt(tro, 1.0) else "y")) if (tro is Array or tro is Dictionary or (tro and tro == tro)) else "")) + (((((", " + J.s(items)) + " piece") + ("s" if J.gt(items, 1.0) else "")) + " of gear") if (items is Array or items is Dictionary or (items and items == items)) else "")) + ".")
-		pass
 	return null
 
 static func spkPitVils():
@@ -889,7 +844,6 @@ static func spkPitFoe(i = null):
 static func spkPitSides(o = null, mine = null, foes = null):
 	if (not J.t(spkOn()) or not (o is Array or o is Dictionary or (o and o == o))):
 		return ""
-		pass
 	var note = ""
 	if J.eq((o.get("k") if o is Dictionary else J.g(o, "k")), "tour"):
 		var _f1 = func(i = null):
@@ -924,7 +878,6 @@ static func spkPitSides(o = null, mine = null, foes = null):
 static func spkPitAfter(o = null, res = null, uids = null):
 	if (not J.t(spkOn()) or not (o is Array or o is Dictionary or (o and o == o))):
 		return ""
-		pass
 	var note = ""
 	var P_ = L_GamePit.pitSt()
 	var _f1 = func(u = null):
@@ -959,7 +912,6 @@ static func spkChUse(n = null):
 	if ((n is Array or n is Dictionary or (n and n == n)) and J.t((n.get("ch") if n is Dictionary else J.g(n, "ch")))):
 		J.del(n, "ch")
 		return 1.0
-		pass
 	return 0.0
 
 static func spkPitNems():
@@ -968,7 +920,6 @@ static func spkPitNems():
 static func spkTake(n = null, r = null):
 	if (((((((not J.t(spkOn()) or not J.t(L_GamePit.pitOpen())) or not J.t((L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit")))) or not J.t(J.g((L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit")), "take"))) or not (r is Array or r is Dictionary or (r and r == r))) or J.t((r.get("siege") if r is Dictionary else J.g(r, "siege")))) or not (J.bor((r.get("souls") if r is Dictionary else J.g(r, "souls")), 0.0) > 0.0)) or J.ge(J.length_(spkPitNems()), SPK_PIT_NEM_MAX)):
 		return false
-		pass
 	var _o1 = r
 	var _t2 = J.n((_o1.get("souls") if _o1 is Dictionary else J.g(_o1, "souls")))
 	if _o1 is Dictionary: _o1["souls"] = _t2 + -1.0
@@ -991,7 +942,6 @@ static func spkPitNemOpp():
 	var L_ = spkPitNems()
 	if (((not J.t(spkOn()) or not J.t((float(L_.size()) if L_ is Array else J.length_(L_)))) or (not J.eq(J.mod((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), 7.0), SPK_PIT_NEM_DAY))) or not J.t(spkFree("pitnem"))):
 		return null
-		pass
 	return {"k": "nem", "j": 0.0, "i": (18.0 + J.m_min_v([5.0, J.bor(J.g((L_[0] if L_ is Array and L_.size() > 0 else J.gi(L_, 0.0)), "g"), 0.0)]))}
 
 static func spkPitNemFoes(o = null):
@@ -999,7 +949,6 @@ static func spkPitNemFoes(o = null):
 	var C = L_GamePit.pitChamp((o.get("i") if o is Dictionary else J.g(o, "i")))
 	if (not (N is Array or N is Dictionary or (N and N == N)) or not (C is Array or C is Dictionary or (C and C == C))):
 		return C
-		pass
 	var I = L_GamePit.pitKindInfo((N.get("kind") if N is Dictionary else J.g(N, "kind")))
 	var s = L_GamePlayer.mobStats((I.get("rankI") if I is Dictionary else J.g(I, "rankI")), (N.get("lvl") if N is Dictionary else J.g(N, "lvl")), (I.get("hf") if I is Dictionary else J.g(I, "hf")), (I.get("af") if I is Dictionary else J.g(I, "af")), false, true)
 	var k = (L_GamePit.PIT_K[3] if L_GamePit.PIT_K is Array and L_GamePit.PIT_K.size() > 3 else J.gi(L_GamePit.PIT_K, 3.0))
@@ -1016,10 +965,8 @@ static func spkPitNemAfter(o = null, won = null):
 	var N = J.gi(L_, (o.get("j") if o is Dictionary else J.g(o, "j")))
 	if not (N is Array or N is Dictionary or (N and N == N)):
 		return ""
-		pass
 	if not (won is Array or won is Dictionary or (won and won == won)):
 		return (J.s((N.get("name") if N is Dictionary else J.g(N, "name"))) + " wins this one. The crowd roars for it.")
-		pass
 	if N is Dictionary: N["w"] = (J.bor((N.get("w") if N is Dictionary else J.g(N, "w")), 0.0) + 1.0)
 	else: J.sk(N, "w", (J.bor((N.get("w") if N is Dictionary else J.g(N, "w")), 0.0) + 1.0))
 	if L_GameData.S is Dictionary: L_GameData.S["trophies"] = ((L_GameData.S.get("trophies") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trophies")) if J.t((L_GameData.S.get("trophies") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trophies"))) else {})
@@ -1033,7 +980,6 @@ static func spkPitNemAfter(o = null, won = null):
 	if J.lt((N.get("w") if N is Dictionary else J.g(N, "w")), SPK_PIT_NEM_W):
 		spkNote((((("You beat " + J.s((N.get("name") if N is Dictionary else J.g(N, "name")))) + " in the Pit: its trophies again and ") + J.s(SPK_PIT_NEM_TOK)) + " tokens."), "ok")
 		return (((((("You beat " + J.s((N.get("name") if N is Dictionary else J.g(N, "name")))) + " again: +") + J.s(L_GameNemesis.NEM_TRO)) + " trophies, +") + J.s(SPK_PIT_NEM_TOK)) + " tokens.")
-		pass
 	var _f1 = func(x = null):
 		return (not J.eq(x, N))
 	if P_ is Dictionary: P_["nem"] = J.mc_filter(L_, _f1)
@@ -1063,7 +1009,6 @@ static func spkPitNemAfter(o = null, won = null):
 static func spkPitTake(on = null):
 	if ((not J.t(spkOn()) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))) or not J.t(L_GamePit.pitOpen())):
 		return false
-		pass
 	var P_ = L_GamePit.pitSt()
 	if (on is Array or on is Dictionary or (on and on == on)):
 		if P_ is Dictionary: P_["take"] = 1.0
@@ -1078,7 +1023,6 @@ static func spkCryptPit(rooms = null, day = null):
 	var P_ = (L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit"))
 	if (((not J.t(spkOn()) or not (P_ is Array or P_ is Dictionary or (P_ and P_ == P_))) or not J.call_static("Array", "isArray", [(P_.get("fd") if P_ is Dictionary else J.g(P_, "fd"))])) or (not J.eq(J.gi((P_.get("fd") if P_ is Dictionary else J.g(P_, "fd")), 0.0), day))):
 		return null
-		pass
 	var U = J.new_obj("Set", [J.mc_slice((P_.get("fd") if P_ is Dictionary else J.g(P_, "fd")), 1.0)])
 	for R in J.iter(rooms):
 		var _f1 = func(m = null):
@@ -1090,13 +1034,11 @@ static func spkCryptPit(rooms = null, day = null):
 static func spkTourDread():
 	if (not J.t(spkOn()) or not J.t(L_GameDread.dreadOn())):
 		return ""
-		pass
 	var b = J.g(L_GameDread.dreadBand(), "id")
 	if ((b is String and b == "calm") or (b is String and b == "uneasy")):
 		L_GameDread.dread((-J.n(SPK_TOUR_DREAD)))
 		L_GamePlayer.tally("tourCalm")
 		return ((" The town loved the spectacle (dread -" + J.s(SPK_TOUR_DREAD)) + ").")
-		pass
 	L_GameDread.dread(SPK_TOUR_DREAD)
 	L_GamePlayer.tally("tourFear")
 	return ((" The town saw your strength (dread +" + J.s(SPK_TOUR_DREAD)) + ").")
@@ -1104,11 +1046,9 @@ static func spkTourDread():
 static func spkApprNem(a = null, m = null, di = null):
 	if ((((not J.t(spkOn()) or not (m is Array or m is Dictionary or (m and m == m))) or (J.bor((m.get("stage") if m is Dictionary else J.g(m, "stage")), 0.0) < 1.0)) or not J.t(J.gi(L_GameData.DUNGEONS, di))) or not J.t(spkFree("apnem"))):
 		return null
-		pass
 	var ch = J.add(L_GameNemesis.NEM_CH, (J.n(L_GameNemesis.NEM_STAGE) * J.m_max_v([0.0, (J.bor((m.get("stage") if m is Dictionary else J.g(m, "stage")), 0.0) - 1.0)])))
 	if J.ge(J.div(J.mod(L_GameRivalTrials.dayHash((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), J.bor((m.get("uid") if m is Dictionary else J.g(m, "uid")), 0.0), di, 1249.0), 1000.0), 1000.0), ch):
 		return null
-		pass
 	var M = J.g(J.gi(L_GameData.DUNGEONS, di), "mobs")
 	var row = J.gi(M, J.mod(L_GameRivalTrials.dayHash((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), J.bor((m.get("uid") if m is Dictionary else J.g(m, "uid")), 0.0), 1250.0), (float(M.size()) if M is Array else J.length_(M))))
 	var L_ = (J.gi(L_GameNemesis.NEM_NAMES, di) if J.t(J.gi(L_GameNemesis.NEM_NAMES, di)) else (L_GameNemesis.NEM_NAMES[0] if L_GameNemesis.NEM_NAMES is Array and L_GameNemesis.NEM_NAMES.size() > 0 else J.gi(L_GameNemesis.NEM_NAMES, 0.0)))

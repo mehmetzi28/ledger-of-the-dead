@@ -24,4 +24,5 @@ func _init() -> void:
 	var pass_n := int(J.n(J.g(res, "pass")))
 	var fail_n := int(J.n(J.g(res, "fail")))
 	print("\n%d passed, %d failed (%d tests, %d ms)" % [pass_n, fail_n, pass_n + fail_n, Time.get_ticks_msec() - t0])
+	J.release()
 	quit(1 if fail_n > 0 else 0)

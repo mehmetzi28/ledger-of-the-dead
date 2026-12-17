@@ -331,16 +331,16 @@ static func view0(html = null) -> Variant:
 				continue
 			var el := {"tag": "span" if tag == "lotdicon" else tag, "cls": cls, "at": A, "up": F0["el"]}
 			if tag == "lotdicon":   # a painted icon or a stat glyph
-				var st = _style_at(el, F0["st"], at)
-				if J.eq(_gv(st, "d"), "none"): continue
+				var st_i = _style_at(el, F0["st"], at)
+				if J.eq(_gv(st_i, "d"), "none"): continue
 				var ic: Dictionary
 				if A.has("sg"):
-					var col = _gv(st, "color")
+					var col = _gv(st_i, "color")
 					var id = L_Inside.sgIcon(A["sg"], col if _t(col) else "#9a8f81ff")
 					if not _t(id): continue
 					ic = {"k": id, "g": 1.0}
 				elif A.has("raw"):
-					var col2 = _gv(st, "color")
+					var col2 = _gv(st_i, "color")
 					var C: String = J.s(col2 if _t(col2) else "#e8dec6ff").substr(0, 7)
 					var ck: String = A["raw"] + "|" + C
 					var pid = _raw.get(ck)
@@ -359,13 +359,13 @@ static func view0(html = null) -> Variant:
 					ic = {"k": pid, "g": 1.0}
 					var aw := J.n(A.get("w"))
 					if _t(aw):
-						st = (st as Dictionary).duplicate()
-						st["w"] = aw
+						st_i = (st_i as Dictionary).duplicate()
+						st_i["w"] = aw
 				else:
 					ic = {"k": A.get("k"), "tier": A["tier"] if _t(A.get("tier")) else "", "rank": A["rank"] if _t(A.get("rank")) else ""}
-				var sw = _gv(st, "w")
-				var sh = _gv(st, "h")
-				var fz := J.n(_gv(st, "fz"))
+				var sw = _gv(st_i, "w")
+				var sh = _gv(st_i, "h")
+				var fz := J.n(_gv(st_i, "fz"))
 				var szv = sw if _t(sw) else (sh if _t(sh) else (fz * 1.05 if (A.has("sg") or A.has("raw")) else J.m_max_a(28.0, fz * 2.0)))
 				var sz = J.m_round(szv)
 				if ctl != null and ctl["t"] == "btn":

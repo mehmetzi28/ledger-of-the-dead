@@ -9,38 +9,38 @@ static func _top():
 		var ok = (_d2.get("ok") if _d2 is Dictionary else J.g(_d2, "ok"))
 		var eq = (_d2.get("eq") if _d2 is Dictionary else J.g(_d2, "eq"))
 		var near = (_d2.get("near") if _d2 is Dictionary else J.g(_d2, "near"))
-		var finite = (_d2.get("finite") if _d2 is Dictionary else J.g(_d2, "finite"))
-		var fmt = (_d2.get("fmt") if _d2 is Dictionary else J.g(_d2, "fmt"))
-		var BAD_TEXT = (_d2.get("BAD_TEXT") if _d2 is Dictionary else J.g(_d2, "BAD_TEXT"))
-		var cleanHTML = (_d2.get("cleanHTML") if _d2 is Dictionary else J.g(_d2, "cleanHTML"))
-		var mulberry32 = (_d2.get("mulberry32") if _d2 is Dictionary else J.g(_d2, "mulberry32"))
-		var seed_ = (_d2.get("seed") if _d2 is Dictionary else J.g(_d2, "seed"))
-		var fix = (_d2.get("fix") if _d2 is Dictionary else J.g(_d2, "fix"))
-		var seq = (_d2.get("seq") if _d2 is Dictionary else J.g(_d2, "seq"))
-		var H = (_d2.get("H") if _d2 is Dictionary else J.g(_d2, "H"))
-		var fresh = (_d2.get("fresh") if _d2 is Dictionary else J.g(_d2, "fresh"))
+		var _finite = (_d2.get("finite") if _d2 is Dictionary else J.g(_d2, "finite"))
+		var _fmt = (_d2.get("fmt") if _d2 is Dictionary else J.g(_d2, "fmt"))
+		var _BAD_TEXT = (_d2.get("BAD_TEXT") if _d2 is Dictionary else J.g(_d2, "BAD_TEXT"))
+		var _cleanHTML = (_d2.get("cleanHTML") if _d2 is Dictionary else J.g(_d2, "cleanHTML"))
+		var _mulberry32 = (_d2.get("mulberry32") if _d2 is Dictionary else J.g(_d2, "mulberry32"))
+		var _seed_ = (_d2.get("seed") if _d2 is Dictionary else J.g(_d2, "seed"))
+		var _fix = (_d2.get("fix") if _d2 is Dictionary else J.g(_d2, "fix"))
+		var _seq = (_d2.get("seq") if _d2 is Dictionary else J.g(_d2, "seq"))
+		var _H = (_d2.get("H") if _d2 is Dictionary else J.g(_d2, "H"))
+		var _fresh = (_d2.get("fresh") if _d2 is Dictionary else J.g(_d2, "fresh"))
 		var setLvl = (_d2.get("setLvl") if _d2 is Dictionary else J.g(_d2, "setLvl"))
 		var foe = (_d2.get("foe") if _d2 is Dictionary else J.g(_d2, "foe"))
 		var arena = (_d2.get("arena") if _d2 is Dictionary else J.g(_d2, "arena"))
 		var mkMinion = (_d2.get("mkMinion") if _d2 is Dictionary else J.g(_d2, "mkMinion"))
 		var corpse = (_d2.get("corpse") if _d2 is Dictionary else J.g(_d2, "corpse"))
-		var raiseScene = (_d2.get("raiseScene") if _d2 is Dictionary else J.g(_d2, "raiseScene"))
-		var wear = (_d2.get("wear") if _d2 is Dictionary else J.g(_d2, "wear"))
+		var _raiseScene = (_d2.get("raiseScene") if _d2 is Dictionary else J.g(_d2, "raiseScene"))
+		var _wear = (_d2.get("wear") if _d2 is Dictionary else J.g(_d2, "wear"))
 		var give = (_d2.get("give") if _d2 is Dictionary else J.g(_d2, "give"))
-		var canon = (_d2.get("canon") if _d2 is Dictionary else J.g(_d2, "canon"))
-		var firstDiff = (_d2.get("firstDiff") if _d2 is Dictionary else J.g(_d2, "firstDiff"))
+		var _canon = (_d2.get("canon") if _d2 is Dictionary else J.g(_d2, "canon"))
+		var _firstDiff = (_d2.get("firstDiff") if _d2 is Dictionary else J.g(_d2, "firstDiff"))
 		var renderAll = (_d2.get("renderAll") if _d2 is Dictionary else J.g(_d2, "renderAll"))
-		var TABS = (_d2.get("TABS") if _d2 is Dictionary else J.g(_d2, "TABS"))
-		var richState = (_d2.get("richState") if _d2 is Dictionary else J.g(_d2, "richState"))
+		var _TABS = (_d2.get("TABS") if _d2 is Dictionary else J.g(_d2, "TABS"))
+		var _richState = (_d2.get("richState") if _d2 is Dictionary else J.g(_d2, "richState"))
 		var invariants = (_d2.get("invariants") if _d2 is Dictionary else J.g(_d2, "invariants"))
-		var NODE = (_d2.get("NODE") if _d2 is Dictionary else J.g(_d2, "NODE"))
-		var bossFight = (_d2.get("bossFight") if _d2 is Dictionary else J.g(_d2, "bossFight"))
-		var earn = (_d2.get("earn") if _d2 is Dictionary else J.g(_d2, "earn"))
-		var eventScene = (_d2.get("eventScene") if _d2 is Dictionary else J.g(_d2, "eventScene"))
-		var cursedRun = (_d2.get("cursedRun") if _d2 is Dictionary else J.g(_d2, "cursedRun"))
-		var wonRoom = (_d2.get("wonRoom") if _d2 is Dictionary else J.g(_d2, "wonRoom"))
-		var master = (_d2.get("master") if _d2 is Dictionary else J.g(_d2, "master"))
-		var board = (_d2.get("board") if _d2 is Dictionary else J.g(_d2, "board"))
+		var _NODE = (_d2.get("NODE") if _d2 is Dictionary else J.g(_d2, "NODE"))
+		var _bossFight = (_d2.get("bossFight") if _d2 is Dictionary else J.g(_d2, "bossFight"))
+		var _earn = (_d2.get("earn") if _d2 is Dictionary else J.g(_d2, "earn"))
+		var _eventScene = (_d2.get("eventScene") if _d2 is Dictionary else J.g(_d2, "eventScene"))
+		var _cursedRun = (_d2.get("cursedRun") if _d2 is Dictionary else J.g(_d2, "cursedRun"))
+		var _wonRoom = (_d2.get("wonRoom") if _d2 is Dictionary else J.g(_d2, "wonRoom"))
+		var _master = (_d2.get("master") if _d2 is Dictionary else J.g(_d2, "master"))
+		var _board = (_d2.get("board") if _d2 is Dictionary else J.g(_d2, "board"))
 		var cdx = (_d2.get("cdx") if _d2 is Dictionary else J.g(_d2, "cdx"))
 		var _f3 = func():
 			var _f4 = func():
@@ -220,38 +220,38 @@ static func _top():
 		var test_1 = (_d22.get("test") if _d22 is Dictionary else J.g(_d22, "test"))
 		var ok_1 = (_d22.get("ok") if _d22 is Dictionary else J.g(_d22, "ok"))
 		var eq_1 = (_d22.get("eq") if _d22 is Dictionary else J.g(_d22, "eq"))
-		var near_1 = (_d22.get("near") if _d22 is Dictionary else J.g(_d22, "near"))
-		var finite_1 = (_d22.get("finite") if _d22 is Dictionary else J.g(_d22, "finite"))
-		var fmt_1 = (_d22.get("fmt") if _d22 is Dictionary else J.g(_d22, "fmt"))
-		var BAD_TEXT_1 = (_d22.get("BAD_TEXT") if _d22 is Dictionary else J.g(_d22, "BAD_TEXT"))
-		var cleanHTML_1 = (_d22.get("cleanHTML") if _d22 is Dictionary else J.g(_d22, "cleanHTML"))
-		var mulberry32_1 = (_d22.get("mulberry32") if _d22 is Dictionary else J.g(_d22, "mulberry32"))
+		var _near_1 = (_d22.get("near") if _d22 is Dictionary else J.g(_d22, "near"))
+		var _finite_1 = (_d22.get("finite") if _d22 is Dictionary else J.g(_d22, "finite"))
+		var _fmt_1 = (_d22.get("fmt") if _d22 is Dictionary else J.g(_d22, "fmt"))
+		var _BAD_TEXT_1 = (_d22.get("BAD_TEXT") if _d22 is Dictionary else J.g(_d22, "BAD_TEXT"))
+		var _cleanHTML_1 = (_d22.get("cleanHTML") if _d22 is Dictionary else J.g(_d22, "cleanHTML"))
+		var _mulberry32_1 = (_d22.get("mulberry32") if _d22 is Dictionary else J.g(_d22, "mulberry32"))
 		var seed__1 = (_d22.get("seed") if _d22 is Dictionary else J.g(_d22, "seed"))
-		var fix_1 = (_d22.get("fix") if _d22 is Dictionary else J.g(_d22, "fix"))
-		var seq_1 = (_d22.get("seq") if _d22 is Dictionary else J.g(_d22, "seq"))
-		var H_1 = (_d22.get("H") if _d22 is Dictionary else J.g(_d22, "H"))
-		var fresh_1 = (_d22.get("fresh") if _d22 is Dictionary else J.g(_d22, "fresh"))
+		var _fix_1 = (_d22.get("fix") if _d22 is Dictionary else J.g(_d22, "fix"))
+		var _seq_1 = (_d22.get("seq") if _d22 is Dictionary else J.g(_d22, "seq"))
+		var _H_1 = (_d22.get("H") if _d22 is Dictionary else J.g(_d22, "H"))
+		var _fresh_1 = (_d22.get("fresh") if _d22 is Dictionary else J.g(_d22, "fresh"))
 		var setLvl_1 = (_d22.get("setLvl") if _d22 is Dictionary else J.g(_d22, "setLvl"))
 		var foe_1 = (_d22.get("foe") if _d22 is Dictionary else J.g(_d22, "foe"))
 		var arena_1 = (_d22.get("arena") if _d22 is Dictionary else J.g(_d22, "arena"))
-		var mkMinion_1 = (_d22.get("mkMinion") if _d22 is Dictionary else J.g(_d22, "mkMinion"))
-		var corpse_1 = (_d22.get("corpse") if _d22 is Dictionary else J.g(_d22, "corpse"))
-		var raiseScene_1 = (_d22.get("raiseScene") if _d22 is Dictionary else J.g(_d22, "raiseScene"))
-		var wear_1 = (_d22.get("wear") if _d22 is Dictionary else J.g(_d22, "wear"))
+		var _mkMinion_1 = (_d22.get("mkMinion") if _d22 is Dictionary else J.g(_d22, "mkMinion"))
+		var _corpse_1 = (_d22.get("corpse") if _d22 is Dictionary else J.g(_d22, "corpse"))
+		var _raiseScene_1 = (_d22.get("raiseScene") if _d22 is Dictionary else J.g(_d22, "raiseScene"))
+		var _wear_1 = (_d22.get("wear") if _d22 is Dictionary else J.g(_d22, "wear"))
 		var give_1 = (_d22.get("give") if _d22 is Dictionary else J.g(_d22, "give"))
-		var canon_1 = (_d22.get("canon") if _d22 is Dictionary else J.g(_d22, "canon"))
-		var firstDiff_1 = (_d22.get("firstDiff") if _d22 is Dictionary else J.g(_d22, "firstDiff"))
+		var _canon_1 = (_d22.get("canon") if _d22 is Dictionary else J.g(_d22, "canon"))
+		var _firstDiff_1 = (_d22.get("firstDiff") if _d22 is Dictionary else J.g(_d22, "firstDiff"))
 		var renderAll_1 = (_d22.get("renderAll") if _d22 is Dictionary else J.g(_d22, "renderAll"))
-		var TABS_1 = (_d22.get("TABS") if _d22 is Dictionary else J.g(_d22, "TABS"))
-		var richState_1 = (_d22.get("richState") if _d22 is Dictionary else J.g(_d22, "richState"))
-		var invariants_1 = (_d22.get("invariants") if _d22 is Dictionary else J.g(_d22, "invariants"))
-		var NODE_1 = (_d22.get("NODE") if _d22 is Dictionary else J.g(_d22, "NODE"))
-		var bossFight_1 = (_d22.get("bossFight") if _d22 is Dictionary else J.g(_d22, "bossFight"))
-		var earn_1 = (_d22.get("earn") if _d22 is Dictionary else J.g(_d22, "earn"))
-		var eventScene_1 = (_d22.get("eventScene") if _d22 is Dictionary else J.g(_d22, "eventScene"))
-		var cursedRun_1 = (_d22.get("cursedRun") if _d22 is Dictionary else J.g(_d22, "cursedRun"))
+		var _TABS_1 = (_d22.get("TABS") if _d22 is Dictionary else J.g(_d22, "TABS"))
+		var _richState_1 = (_d22.get("richState") if _d22 is Dictionary else J.g(_d22, "richState"))
+		var _invariants_1 = (_d22.get("invariants") if _d22 is Dictionary else J.g(_d22, "invariants"))
+		var _NODE_1 = (_d22.get("NODE") if _d22 is Dictionary else J.g(_d22, "NODE"))
+		var _bossFight_1 = (_d22.get("bossFight") if _d22 is Dictionary else J.g(_d22, "bossFight"))
+		var _earn_1 = (_d22.get("earn") if _d22 is Dictionary else J.g(_d22, "earn"))
+		var _eventScene_1 = (_d22.get("eventScene") if _d22 is Dictionary else J.g(_d22, "eventScene"))
+		var _cursedRun_1 = (_d22.get("cursedRun") if _d22 is Dictionary else J.g(_d22, "cursedRun"))
 		var wonRoom_1 = (_d22.get("wonRoom") if _d22 is Dictionary else J.g(_d22, "wonRoom"))
-		var master_1 = (_d22.get("master") if _d22 is Dictionary else J.g(_d22, "master"))
+		var _master_1 = (_d22.get("master") if _d22 is Dictionary else J.g(_d22, "master"))
 		var board_1 = (_d22.get("board") if _d22 is Dictionary else J.g(_d22, "board"))
 		var cdx_1 = (_d22.get("cdx") if _d22 is Dictionary else J.g(_d22, "cdx"))
 		var _f23 = func():
@@ -391,7 +391,7 @@ static func _top():
 		var eq_2 = (_d40.get("eq") if _d40 is Dictionary else J.g(_d40, "eq"))
 		var near_2 = (_d40.get("near") if _d40 is Dictionary else J.g(_d40, "near"))
 		var fresh_2 = (_d40.get("fresh") if _d40 is Dictionary else J.g(_d40, "fresh"))
-		var setLvl_2 = (_d40.get("setLvl") if _d40 is Dictionary else J.g(_d40, "setLvl"))
+		var _setLvl_2 = (_d40.get("setLvl") if _d40 is Dictionary else J.g(_d40, "setLvl"))
 		var foe_2 = (_d40.get("foe") if _d40 is Dictionary else J.g(_d40, "foe"))
 		var arena_2 = (_d40.get("arena") if _d40 is Dictionary else J.g(_d40, "arena"))
 		var mkMinion_2 = (_d40.get("mkMinion") if _d40 is Dictionary else J.g(_d40, "mkMinion"))
@@ -517,7 +517,7 @@ static func _top():
 				var _f60 = func(lv_1 = null):
 					J.fcall(eq_2, [J.length_(J.gi(J.gi(L_GameTown2.SPEC, k_1), lv_1)), 2.0, J.add(k_1, lv_1)])
 					var _f61 = func(_p0 = null):
-						var n_2 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+						var _n_2 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 						var d = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 						if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["lang"] = "tr"
 						else: J.sk(L_Scenes.VIEW, "lang", "tr")
@@ -635,7 +635,7 @@ static func _top():
 				J.sk((L_GameData.S.get("build") if L_GameData.S is Dictionary else J.g(L_GameData.S, "build")), "war", 0.0)
 				var c_2 = {"stage": 0.0, "boss": false}
 				var q0 = L_GameSkillsMarket.squadMax(c_2)
-				var o0 = L_GameTown2.warOdds()
+				var _o0 = L_GameTown2.warOdds()
 				J.sk((L_GameData.S.get("build") if L_GameData.S is Dictionary else J.g(L_GameData.S, "build")), "war", 5.0)
 				J.fcall(eq_2, [L_GameSkillsMarket.squadMax(c_2), J.add(q0, 3.0)])
 				J.fcall(near_2, [L_GameTown2.warOdds(), (J.n(L_GameTown2.WAR_ODDS) * 5.0), 1.0e-9])
@@ -757,11 +757,11 @@ static func _top():
 		var test_3 = (_d71.get("test") if _d71 is Dictionary else J.g(_d71, "test"))
 		var ok_3 = (_d71.get("ok") if _d71 is Dictionary else J.g(_d71, "ok"))
 		var eq_3 = (_d71.get("eq") if _d71 is Dictionary else J.g(_d71, "eq"))
-		var near_3 = (_d71.get("near") if _d71 is Dictionary else J.g(_d71, "near"))
+		var _near_3 = (_d71.get("near") if _d71 is Dictionary else J.g(_d71, "near"))
 		var fresh_3 = (_d71.get("fresh") if _d71 is Dictionary else J.g(_d71, "fresh"))
-		var setLvl_3 = (_d71.get("setLvl") if _d71 is Dictionary else J.g(_d71, "setLvl"))
-		var foe_3 = (_d71.get("foe") if _d71 is Dictionary else J.g(_d71, "foe"))
-		var arena_3 = (_d71.get("arena") if _d71 is Dictionary else J.g(_d71, "arena"))
+		var _setLvl_3 = (_d71.get("setLvl") if _d71 is Dictionary else J.g(_d71, "setLvl"))
+		var _foe_3 = (_d71.get("foe") if _d71 is Dictionary else J.g(_d71, "foe"))
+		var _arena_3 = (_d71.get("arena") if _d71 is Dictionary else J.g(_d71, "arena"))
 		var mkMinion_3 = (_d71.get("mkMinion") if _d71 is Dictionary else J.g(_d71, "mkMinion"))
 		var corpse_3 = (_d71.get("corpse") if _d71 is Dictionary else J.g(_d71, "corpse"))
 		var raiseScene_2 = (_d71.get("raiseScene") if _d71 is Dictionary else J.g(_d71, "raiseScene"))
@@ -990,7 +990,7 @@ static func _top():
 			else: J.sk(L_GameData.S, "build", {"embalm": 1.0})
 			var a_3 = J.fcall(corpse_3, [{"lvl": 20.0, "name": "Tunnel Rat"}])
 			var b_5 = J.fcall(corpse_3, [{"lvl": 20.0}])
-			var r_1 = J.fcall(raiseScene_2, [[a_3, b_5]])
+			var _r_1 = J.fcall(raiseScene_2, [[a_3, b_5]])
 			J.fcall(eq_3, [L_GameTown2.embCap(), 1.0])
 			J.fcall(eq_3, [L_GameTown2.embHold(), 3.0])
 			J.fcall(ok_3, [J.mc_test(_RE24, J.fcall(renderAll_3, ["raise"])), "the keep button"])
@@ -1154,13 +1154,13 @@ static func _top():
 		var eq_4 = (_d115.get("eq") if _d115 is Dictionary else J.g(_d115, "eq"))
 		var near_4 = (_d115.get("near") if _d115 is Dictionary else J.g(_d115, "near"))
 		var fresh_4 = (_d115.get("fresh") if _d115 is Dictionary else J.g(_d115, "fresh"))
-		var setLvl_4 = (_d115.get("setLvl") if _d115 is Dictionary else J.g(_d115, "setLvl"))
+		var _setLvl_4 = (_d115.get("setLvl") if _d115 is Dictionary else J.g(_d115, "setLvl"))
 		var foe_4 = (_d115.get("foe") if _d115 is Dictionary else J.g(_d115, "foe"))
 		var arena_4 = (_d115.get("arena") if _d115 is Dictionary else J.g(_d115, "arena"))
 		var mkMinion_4 = (_d115.get("mkMinion") if _d115 is Dictionary else J.g(_d115, "mkMinion"))
 		var corpse_4 = (_d115.get("corpse") if _d115 is Dictionary else J.g(_d115, "corpse"))
 		var raiseScene_3 = (_d115.get("raiseScene") if _d115 is Dictionary else J.g(_d115, "raiseScene"))
-		var wonRoom_2 = (_d115.get("wonRoom") if _d115 is Dictionary else J.g(_d115, "wonRoom"))
+		var _wonRoom_2 = (_d115.get("wonRoom") if _d115 is Dictionary else J.g(_d115, "wonRoom"))
 		var fix_2 = (_d115.get("fix") if _d115 is Dictionary else J.g(_d115, "fix"))
 		var renderAll_4 = (_d115.get("renderAll") if _d115 is Dictionary else J.g(_d115, "renderAll"))
 		var invariants_4 = (_d115.get("invariants") if _d115 is Dictionary else J.g(_d115, "invariants"))
@@ -1482,7 +1482,7 @@ static func _top():
 				J.fcall(ok_4, [(not J.t(J.g((L_GameData.S.get("orders") if L_GameData.S is Dictionary else J.g(L_GameData.S, "orders")), "done"))), "too shallow"])
 				L_GameDread.orderEv("room", {"ok": true, "di": 2.0})
 			J.fcall(go, [{"k": "clean", "g": 1.0}, _f145])
-			var c_7 = J.fcall(corpse_4, [{}])
+			var _c_7 = J.fcall(corpse_4, [{}])
 			if L_GameData.S is Dictionary: L_GameData.S["cleanDay"] = (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))
 			else: J.sk(L_GameData.S, "cleanDay", (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))
 			J.fcall(eq_4, [L_GameDread.cleanRaise(), L_GameDread.CLEAN_RAISE])
@@ -1660,7 +1660,7 @@ static func _top():
 		var renderAll_5 = [null]
 		var invariants_5 = [null]
 		var cdx_2 = [null]
-		var tr = [null]
+		var tr_ = [null]
 		var town_3 = [null]
 		var warn = [null]
 		var oldOrders = [null]
@@ -1723,11 +1723,7 @@ static func _top():
 			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["lang"] = "en"
 			else: J.sk(L_Scenes.VIEW, "lang", "en")
 			return _rv176
-			pass
-			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["lang"] = "en"
-			else: J.sk(L_Scenes.VIEW, "lang", "en")
-			J.exc_restore(_xs175)
-		tr[0] = _f174
+		tr_[0] = _f174
 		var _f177 = func(lv_3 = null, b_11 = null):
 			J.fcall(fresh_5[0], [(lv_3 if (lv_3 is Array or lv_3 is Dictionary or (lv_3 and lv_3 == lv_3)) else 30.0)])
 			if L_GameData.S is Dictionary: L_GameData.S["mode"] = "town"
@@ -2251,7 +2247,7 @@ static func _top():
 			J.fcall(ok_5[0], [J.mc_includes(J.fcall(cdx_2[0], ["board"]), "The Inquisition")])
 			J.fcall(ok_5[0], [J.mc_includes(J.fcall(cdx_2[0], ["dawn"]), "week strip")])
 			for x_8 in J.iter(["The Board", "Hold the line", "The road you chose", "None of yours lost", "Not one stone", "What happened", "A quiet dawn", "Dawn page", "The week strip", "Button only", "Hold the siege with your HP never under 50%", "Today · 3", "Day 61: 11 reports.", "The Inquisition posts a contract for tomorrow night: Hold the line. They are on the Board."]):
-				J.fcall(ok_5[0], [(not J.eq(J.fcall(tr[0], [x_8]), x_8)), ("Turkish: " + J.s(x_8))])
+				J.fcall(ok_5[0], [(not J.eq(J.fcall(tr_[0], [x_8]), x_8)), ("Turkish: " + J.s(x_8))])
 				pass
 			J.fcall(invariants_5[0], ["board"])
 		J.fcall(test_5[0], ["Board: The save keeps S.board and S.plan, cleans them, and an old save loads unchanged; the Codex pages and Turkish", _f248])
@@ -2276,10 +2272,6 @@ static func _top():
 			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["lang"] = "en"
 			else: J.sk(L_Scenes.VIEW, "lang", "en")
 			return _rv253
-			pass
-			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["lang"] = "en"
-			else: J.sk(L_Scenes.VIEW, "lang", "en")
-			J.exc_restore(_xs252)
 		var tr_1 = _f251
 		var _f254 = func(lv_4 = null):
 			J.fcall(fresh_6, [30.0])
@@ -2644,7 +2636,7 @@ static func _top():
 			if m_15 is Dictionary: m_15["stage"] = 3.0
 			else: J.sk(m_15, "stage", 3.0)
 			J.fcall(ok_6, [L_GameWorkshop.replacePart((m_15.get("uid") if m_15 is Dictionary else J.g(m_15, "uid")), "wg", "Tunnel Rat")])
-			var r_10 = J.fcall(arena_5, [[J.fcall(foe_5, [{"hp": 1000000.0}])]])
+			var _r_10 = J.fcall(arena_5, [[J.fcall(foe_5, [{"hp": 1000000.0}])]])
 			if L_GameData.S is Dictionary: L_GameData.S["army"] = [m_15]
 			else: J.sk(L_GameData.S, "army", [m_15])
 			if m_15 is Dictionary: m_15["row"] = "f"
@@ -2713,10 +2705,6 @@ static func _top():
 			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["lang"] = "en"
 			else: J.sk(L_Scenes.VIEW, "lang", "en")
 			return _rv286
-			pass
-			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["lang"] = "en"
-			else: J.sk(L_Scenes.VIEW, "lang", "en")
-			J.exc_restore(_xs285)
 		var tr_2 = _f284
 		var _f287 = func(o_17 = null):
 			return {"c": J.call_static("Object", "assign", [{"name": "Tunnel Rat", "base": "Tunnel Rat", "role": "striker", "rankI": 0.0, "lvl": 5.0, "hf": 1.0, "af": 1.0}, o_17]), "day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))}
@@ -2835,7 +2823,7 @@ static func _top():
 		var _f301 = func():
 			J.fcall(yard, [])
 			L_GameGarden.plant(0.0)
-			var p_8 = J.gi(L_GameGarden.gardenL(), 0.0)
+			var _p_8 = J.gi(L_GameGarden.gardenL(), 0.0)
 			var _o302 = L_GameData.S
 			var _t303 = J.add((_o302.get("day") if _o302 is Dictionary else J.g(_o302, "day")), 5.0)
 			if _o302 is Dictionary: _o302["day"] = _t303
@@ -2847,7 +2835,7 @@ static func _top():
 			var c0 = L_UiArmy.gardenChance(0.0)
 			J.fcall(ok_7, [J.gt(c0, 0.0)])
 			J.fcall(fix_3, [0.0])
-			var n0 = (J.length_((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army"))) + J.length_(((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve")) if J.t((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve"))) else [])))
+			var _n0 = (J.length_((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army"))) + J.length_(((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve")) if J.t((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve"))) else [])))
 			var r_11 = L_GameGarden.gardenRaise(0.0)
 			J.fcall(ok_7, [((r_11.get("ok") if r_11 is Dictionary else J.g(r_11, "ok")) if (r_11 is Array or r_11 is Dictionary or (r_11 and r_11 == r_11)) else r_11), "raised"])
 			J.fcall(eq_7, [J.length_(L_GameGarden.gardenL()), 0.0])
@@ -2932,10 +2920,6 @@ static func _top():
 			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["lang"] = "en"
 			else: J.sk(L_Scenes.VIEW, "lang", "en")
 			return _rv314
-			pass
-			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["lang"] = "en"
-			else: J.sk(L_Scenes.VIEW, "lang", "en")
-			J.exc_restore(_xs313)
 		var tr_3 = _f312
 		var _f315 = func(v_2 = null, fn_1 = null):
 			var r_12 = J.g(J.builtin("Math"), "random")
@@ -2946,9 +2930,6 @@ static func _top():
 			var _rv318 = J.fcall(fn_1, [])
 			J.sk(J.builtin("Math"), "random", r_12)
 			return _rv318
-			pass
-			J.sk(J.builtin("Math"), "random", r_12)
-			J.exc_restore(_xs317)
 		var rnd_ = _f315
 		var _f319 = func(lib = null, lvl_2 = null):
 			J.fcall(fresh_8, [(lvl_2 if (lvl_2 is Array or lvl_2 is Dictionary or (lvl_2 and lvl_2 == lvl_2)) else 40.0)])
@@ -3309,7 +3290,7 @@ static func _top():
 			J.fcall(ok_8, [L_GameAppr.heirOpen()])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "town"
 			else: J.sk(L_UiIcons.ui, "tab", "town")
-			var h_17 = J.fcall(renderAll_8, ["ngp heir"])
+			var _h_17 = J.fcall(renderAll_8, ["ngp heir"])
 			J.fcall(ok_8, [L_GameAppr.apprHeirPick(0.0)])
 			J.fcall(eq_8, [(L_GameData.S.get("heirPick") if L_GameData.S is Dictionary else J.g(L_GameData.S, "heirPick")), 0.0])
 			J.sk((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "clr", {"5": 1.0})

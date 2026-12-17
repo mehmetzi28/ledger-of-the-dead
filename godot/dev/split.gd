@@ -17,10 +17,10 @@ func _init() -> void:
 			J.prof_dump(30)
 			J.prof.clear()
 		L_Native.memo_begin()
-		var st = L_Inside.state()
+		var _st = L_Inside.state()
 		L_Native.memo_end()
 		var t2 := Time.get_ticks_usec()
-		var pg = L_Inside.page() if L_GameData.S != null and J.g(L_GameData.S, "mode") != "battle" else null
+		var _pg = L_Inside.page() if L_GameData.S != null and J.g(L_GameData.S, "mode") != "battle" else null
 		var t3 := Time.get_ticks_usec()
 		if prof_this: J.prof_dump(30)
 		printerr("%-28s rules %6.1f ms  state+pages %6.1f ms  page() alone %6.1f ms" % [str(cmd.get("cmd")) + " " + str(cmd.get("a", "")) + " " + str(cmd.get("k", "")), (t1 - t0) / 1000.0, (t2 - t1) / 1000.0, (t3 - t2) / 1000.0])

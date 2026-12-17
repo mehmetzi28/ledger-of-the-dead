@@ -17,6 +17,10 @@ Bridge="*res://scripts/bridge.gd"
 Sound="*res://scripts/sound.gd"
 Gfx="*res://scripts/gfx.gd"
 
+[debug]
+
+gdscript/warnings/incompatible_ternary=0
+
 [display]
 
 window/size/viewport_width=1600

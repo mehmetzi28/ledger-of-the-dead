@@ -133,8 +133,17 @@ func pool_begin() -> void:
 	_pool_next = {}
 
 func pool_end() -> void:
+	for k in _pool:   # pooled boxes this drawing did not take back and that no page holds: gone for good
+		var o = _pool[k]
+		if not _pool_next.has(k) and is_instance_valid(o) and o is Node and o.get_parent() == null and not o.is_queued_for_deletion():
+			o.queue_free()
 	_pool = _pool_next
 	_pool_next = {}
+
+
+## Everything this view keeps for later, for freeing at exit.
+func kept() -> Array:
+	return _pool.values() + _pool_next.values() + screens.kept()
 
 
 func _node(n: Dictionary, width: float, parent_layout: String) -> Control:
@@ -256,12 +265,12 @@ func _box(n: Dictionary, width: float, parent_layout := "v") -> Control:
 			c = fl
 		"g":
 			var g := GridContainer.new()
-			var tr: Array = n.get("tr", [])
-			var cols := tr.size()
+			var rows: Array = n.get("tr", [])
+			var cols := rows.size()
 			if cols == 0:
 				var minw := float(n.get("minw", 160))
 				cols = maxi(1, int((inner_w + gap) / ((minw * K) + maxf(gap, 6))))
-			g.columns = mini(cols, maxi(1, kids.size())) if tr.is_empty() else cols
+			g.columns = mini(cols, maxi(1, kids.size())) if rows.is_empty() else cols
 			g.add_theme_constant_override("h_separation", gap if gap > 0 else 8)
 			g.add_theme_constant_override("v_separation", gap if gap > 0 else 8)
 			c = g
@@ -553,7 +562,7 @@ func _text(n: Dictionary, parent_layout: String, width := 0.0) -> Control:
 		runs = [{"s": str(n.get("text", ""))}]
 	# short words in a row keep their own width (a label, a number); only long lines wrap
 	var tl := str(n.get("text", "")).length()
-	var wrap := tl > 60 or (parent_layout == "v") or (parent_layout in ["h", "g"] and tl > 28)
+	var wraps := tl > 60 or (parent_layout == "v") or (parent_layout in ["h", "g"] and tl > 28)
 	var plain := true
 	for i in range(1, runs.size()):
 		if runs[i].has("ic") or runs[i].get("bg") != null or _style_key(runs[i]) != _style_key(runs[0]):
@@ -571,7 +580,7 @@ func _text(n: Dictionary, parent_layout: String, width := 0.0) -> Control:
 		l.add_theme_font_override("font", _font(r0))
 		l.add_theme_font_size_override("font_size", _px(r0))
 		l.add_theme_color_override("font_color", _col(r0))
-		if wrap:
+		if wraps:
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		elif width > 60.0 and _font(r0) != null and _font(r0).get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, _px(r0)).x > width:
 			# words kept on one line that would not fit their room: wrap them in that room instead (R64)
@@ -588,8 +597,8 @@ func _text(n: Dictionary, parent_layout: String, width := 0.0) -> Control:
 	rt.scroll_active = false
 	rt.selection_enabled = false
 	rt.mouse_filter = Control.MOUSE_FILTER_PASS
-	rt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
-	if wrap and width > 120.0 and parent_layout == "v":
+	rt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wraps else TextServer.AUTOWRAP_OFF
+	if wraps and width > 120.0 and parent_layout == "v":
 		rt.custom_minimum_size.x = width - 8.0   # R91: laid out at its room's width from the start (see the grid's labels)
 		_loosen(rt)
 	rt.add_theme_constant_override("outline_size", 2)
@@ -623,7 +632,7 @@ func _text(n: Dictionary, parent_layout: String, width := 0.0) -> Control:
 		rt.add_text(_cased(r))
 		for _i in pops:
 			rt.pop()
-	if not wrap:
+	if not wraps:
 		rt.custom_minimum_size.x = rt.get_content_width() + 4
 	return rt
 
@@ -632,7 +641,7 @@ func _style_key(r: Dictionary) -> String:
 	return "%s|%s|%s|%s|%s|%s" % [r.get("c", ""), r.get("z", ""), r.get("b", false), r.get("f", ""), r.get("u", ""), r.get("o", 1)]
 
 
-func _heading(n: Dictionary, width: float) -> Control:
+func _heading(n: Dictionary, _width: float) -> Control:
 	var runs: Array = n.get("r", [{"s": str(n.get("text", ""))}])
 	var r0: Dictionary = runs[0] if runs.size() else {}
 	for r in runs:
@@ -744,7 +753,7 @@ func _button(b: Dictionary, parent_layout: String) -> Control:
 	return btn
 
 
-func _bar(n: Dictionary, parent_layout: String) -> Control:
+func _bar(n: Dictionary, _parent_layout: String) -> Control:
 	var pb := ProgressBar.new()
 	pb.show_percentage = false
 	pb.value = float(n.v)

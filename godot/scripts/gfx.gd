@@ -158,6 +158,7 @@ func _apply_window() -> void:
 	var vp := get_tree().root
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 	vp.scaling_3d_scale = float(cur.scale)
+	@warning_ignore("integer_division")
 	vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][clampi(int(cur.msaa) / 2, 0, 2)]
 	# the directional shadow map: one ortho map covers the field (arena.gd), so its size is its sharpness
 	RenderingServer.directional_shadow_atlas_set_size(4096 if int(cur.shadows) >= 2 else 2048, true)

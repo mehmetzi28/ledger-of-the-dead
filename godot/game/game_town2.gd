@@ -129,7 +129,6 @@ static func specName(k = null, lv = null, c = null):
 static func chooseSpec(k = null, lv = null, c = null):
 	if (((((not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")) or not J.t(J.gi(SPEC, k))) or not J.t(J.gi(J.gi(SPEC, k), lv))) or ((not (c is String and c == "a")) and (not (c is String and c == "b")))) or not J.mc_includes(specPend(k), lv)):
 		return false
-		pass
 	if L_GameData.S is Dictionary: L_GameData.S["spec"] = ((L_GameData.S.get("spec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spec")) if J.t((L_GameData.S.get("spec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spec"))) else {})
 	else: J.sk(L_GameData.S, "spec", ((L_GameData.S.get("spec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spec")) if J.t((L_GameData.S.get("spec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spec"))) else {}))
 	J.si((L_GameData.S.get("spec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spec")), k, J.call_static("Object", "assign", [{}, J.gi((L_GameData.S.get("spec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spec")), k), {J.key(lv): c}]))
@@ -195,7 +194,7 @@ static func empowerK():
 static func manaK():
 	return (1.1 if J.t(hasSpec("altar", 5.0, "a")) else 1.0)
 
-static func townStart(r = null):
+static func townStart(_r = null):
 	if ((J.t(hasSpec("ossuary", 3.0, "b")) and not (L_GameBrew.PREP_SKIP is Array or L_GameBrew.PREP_SKIP is Dictionary or (L_GameBrew.PREP_SKIP and L_GameBrew.PREP_SKIP == L_GameBrew.PREP_SKIP))) and J.t(L_GamePhasesTown.gainSoul())):
 		J.fcall(L_GameRuns.log_, ["The Soul Well gives you a Soul for the road.", "ok"])
 		pass
@@ -302,7 +301,6 @@ static func townSiegeWon(r = null):
 	L_GameDread.dread(((-J.n(L_GameDread.DREAD_SIEGE_WON)) * J.n(L_GameDread.tollK())))
 	if ((not J.t(L_GameSiege2.sbl("embalm")) or not J.t((r.get("fallen") if r is Dictionary else J.g(r, "fallen")))) or not J.t(J.length_((r.get("fallen") if r is Dictionary else J.g(r, "fallen"))))):
 		return null
-		pass
 	var _f1 = func(x = null):
 		return ((not J.t((x.get("boss") if x is Dictionary else J.g(x, "boss")))) if (x is Array or x is Dictionary or (x and x == x)) else x)
 	var c = L_GameData.pick(J.mc_filter(J.mc_concat((r.get("fallen") if r is Dictionary else J.g(r, "fallen")), ((r.get("corpses") if r is Dictionary else J.g(r, "corpses")) if J.t((r.get("corpses") if r is Dictionary else J.g(r, "corpses"))) else [])), _f1))
@@ -314,13 +312,11 @@ static func yardDawn():
 	var n = L_GamePhasesTown.bl("yard")
 	if not (n is Array or n is Dictionary or (n and n == n)):
 		return 0.0
-		pass
 	var _f1 = func(m = null):
 		return (m.get("lvl") if m is Dictionary else J.g(m, "lvl"))
 	var top = J.m_max_v(J.concat_all([[0.0], J.to_array(J.mc_map((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), _f1))]))
 	if not (top is Array or top is Dictionary or (top and top == top)):
 		return 0.0
-		pass
 	var k = (((J.n(YARD_XP) * J.n(n)) * (1.5 if J.t(hasSpec("yard", 3.0, "a")) else 1.0)) * (2.0 if J.t(hasSpec("crypt", 5.0, "a")) else 1.0))
 	var cap = (J.n(top) - J.n((0.0 if J.t(hasSpec("yard", 3.0, "b")) else YARD_GAP)))
 	var pupils = J.mc_slice(((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve")) if J.t((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve"))) else []))
@@ -349,13 +345,11 @@ static func yardDawn():
 static func yardSell(uid = null):
 	if ((not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")) or not J.t(hasSpec("yard", 5.0, "b"))):
 		return 0.0
-		pass
 	var _f1 = func(x = null):
 		return J.eq((x.get("uid") if x is Dictionary else J.g(x, "uid")), uid)
 	var m = J.mc_find(((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve")) if J.t((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve"))) else []), _f1)
 	if ((not (m is Array or m is Dictionary or (m and m == m)) or J.t((m.get("lk") if m is Dictionary else J.g(m, "lk")))) or J.t((m.get("cons") if m is Dictionary else J.g(m, "cons")))):
 		return 0.0
-		pass
 	var g = yardPrice(m)
 	L_GameRuns.returnGear(m)
 	var _f2 = func(x_1 = null):
@@ -384,12 +378,10 @@ static func respecReady():
 static func respec():
 	if not J.t(respecReady()):
 		return false
-		pass
 	var c = respecCost()
 	var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 	if (J.lt(J.g(L_GameData.S, "gold"), (c.get("g") if c is Dictionary else J.g(c, "g"))) or J.lt(((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust")) if J.t((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust"))) else 0.0), (c.get("d") if c is Dictionary else J.g(c, "d")))):
 		return false
-		pass
 	var base = J.g(J.g(L_GamePlayer.freshState(), "player"), "stats")
 	var back = [null]
 	back[0] = 0.0
@@ -401,7 +393,6 @@ static func respec():
 		pass
 	if not J.t(back[0]):
 		return false
-		pass
 	var _o1 = L_GameData.S
 	var _t2 = (J.n(J.g(_o1, "gold")) - J.n((c.get("g") if c is Dictionary else J.g(c, "g"))))
 	J.sk_acc(_o1, "gold", _t2)
@@ -432,12 +423,10 @@ static func embHold():
 static func embKeep(c = null, siege = null):
 	if ((not J.t(L_GamePhasesTown.bl("embalm")) or not (c is Array or c is Dictionary or (c and c == c))) or J.ge(J.length_(((L_GameData.S.get("embalm") if L_GameData.S is Dictionary else J.g(L_GameData.S, "embalm")) if J.t((L_GameData.S.get("embalm") if L_GameData.S is Dictionary else J.g(L_GameData.S, "embalm"))) else [])), embHold())):
 		return false
-		pass
 	if not (siege is Array or siege is Dictionary or (siege and siege == siege)):
 		var r = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
 		if (((((not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "raise")) or not (r is Array or r is Dictionary or (r and r == r))) or J.t((c.get("tried") if c is Dictionary else J.g(c, "tried")))) or J.t(L_GameRuns.soulBound(c))) or J.ge(((r.get("kept") if r is Dictionary else J.g(r, "kept")) if J.t((r.get("kept") if r is Dictionary else J.g(r, "kept"))) else 0.0), embCap())):
 			return false
-			pass
 		if r is Dictionary: r["kept"] = J.add(((r.get("kept") if r is Dictionary else J.g(r, "kept")) if J.t((r.get("kept") if r is Dictionary else J.g(r, "kept"))) else 0.0), 1.0)
 		else: J.sk(r, "kept", J.add(((r.get("kept") if r is Dictionary else J.g(r, "kept")) if J.t((r.get("kept") if r is Dictionary else J.g(r, "kept"))) else 0.0), 1.0))
 		if c is Dictionary: c["tried"] = true
@@ -469,7 +458,6 @@ static func embKeepId(id = null):
 static func embDawn():
 	if (not J.t((L_GameData.S.get("embalm") if L_GameData.S is Dictionary else J.g(L_GameData.S, "embalm"))) or not J.t(J.length_((L_GameData.S.get("embalm") if L_GameData.S is Dictionary else J.g(L_GameData.S, "embalm"))))):
 		return null
-		pass
 	var n = J.m_max_v([1.0, L_GamePhasesTown.bl("embalm")])
 	var _f1 = func(x = null):
 		return J.lt((J.n((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))) - J.n((x.get("day") if x is Dictionary else J.g(x, "day")))), embDays(n))
@@ -485,7 +473,6 @@ static func embRaise(i = null):
 	var x = J.gi(((L_GameData.S.get("embalm") if L_GameData.S is Dictionary else J.g(L_GameData.S, "embalm")) if J.t((L_GameData.S.get("embalm") if L_GameData.S is Dictionary else J.g(L_GameData.S, "embalm"))) else []), i)
 	if ((not (x is Array or x is Dictionary or (x and x == x)) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))) or not J.t(L_GamePhasesTown.bl("embalm"))):
 		return null
-		pass
 	var c = J.call_static("Object", "assign", [{"id": ("emb" + J.s(i)), "tried": false}, (x.get("c") if x is Dictionary else J.g(x, "c"))])
 	if J.t(hasSpec("embalm", 5.0, "b")):
 		if c is Dictionary: c["lvl"] = J.m_min_v([J.add(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl"), 2.0), J.add((c.get("lvl") if c is Dictionary else J.g(c, "lvl")), 3.0)])
@@ -536,7 +523,6 @@ static func omenReady():
 static func callOmen():
 	if not J.t(omenReady()):
 		return false
-		pass
 	var cur = J.g(L_GameGateRules.dayOmen(), "id")
 	var _f1 = func(k = null):
 		return (not J.eq(k, cur))

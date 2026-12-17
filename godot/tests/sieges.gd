@@ -666,7 +666,7 @@ static func _top():
 		var setLvl_1 = (_d86.get("setLvl") if _d86 is Dictionary else J.g(_d86, "setLvl"))
 		var mkMinion_1 = (_d86.get("mkMinion") if _d86 is Dictionary else J.g(_d86, "mkMinion"))
 		var renderAll_1 = (_d86.get("renderAll") if _d86 is Dictionary else J.g(_d86, "renderAll"))
-		var cdx_1 = (_d86.get("cdx") if _d86 is Dictionary else J.g(_d86, "cdx"))
+		var _cdx_1 = (_d86.get("cdx") if _d86 is Dictionary else J.g(_d86, "cdx"))
 		var invariants_1 = (_d86.get("invariants") if _d86 is Dictionary else J.g(_d86, "invariants"))
 		var _f87 = func(b_4 = null):
 			J.fcall(setLvl_1, [20.0])
@@ -916,12 +916,12 @@ static func _top():
 		var near_1 = (_d121.get("near") if _d121 is Dictionary else J.g(_d121, "near"))
 		var fix_2 = (_d121.get("fix") if _d121 is Dictionary else J.g(_d121, "fix"))
 		var fresh_1 = (_d121.get("fresh") if _d121 is Dictionary else J.g(_d121, "fresh"))
-		var setLvl_2 = (_d121.get("setLvl") if _d121 is Dictionary else J.g(_d121, "setLvl"))
+		var _setLvl_2 = (_d121.get("setLvl") if _d121 is Dictionary else J.g(_d121, "setLvl"))
 		var mkMinion_2 = (_d121.get("mkMinion") if _d121 is Dictionary else J.g(_d121, "mkMinion"))
 		var renderAll_2 = (_d121.get("renderAll") if _d121 is Dictionary else J.g(_d121, "renderAll"))
 		var cdx_2 = (_d121.get("cdx") if _d121 is Dictionary else J.g(_d121, "cdx"))
 		var invariants_2 = (_d121.get("invariants") if _d121 is Dictionary else J.g(_d121, "invariants"))
-		var canon_1 = (_d121.get("canon") if _d121 is Dictionary else J.g(_d121, "canon"))
+		var _canon_1 = (_d121.get("canon") if _d121 is Dictionary else J.g(_d121, "canon"))
 		var _f122 = func(lv_1 = null, b_6 = null):
 			J.fcall(fresh_1, [(lv_1 if (lv_1 is Array or lv_1 is Dictionary or (lv_1 and lv_1 == lv_1)) else 40.0)])
 			if L_GameData.S is Dictionary: L_GameData.S["ti"] = ((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")) if J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) else {})
@@ -984,11 +984,7 @@ static func _top():
 			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["lang"] = "en"
 			else: J.sk(L_Scenes.VIEW, "lang", "en")
 			return _rv129
-			pass
-			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["lang"] = "en"
-			else: J.sk(L_Scenes.VIEW, "lang", "en")
-			J.exc_restore(_xs128)
-		var tr = _f127
+		var tr_ = _f127
 		var _f130 = func():
 			var g_5 = J.fcall(town_2, [])
 			J.fcall(eq_2, [L_GameSiege2.siegeTier(), 1.0])
@@ -1205,8 +1201,8 @@ static func _top():
 		J.fcall(test_2, ["Siege tier 4: the crusaders burn the strongest perk you did not guard, for that night only", _f148])
 		var _f149 = func():
 			J.fcall(town_2, [40.0])
-			var a_5 = J.fcall(mkMinion_2, [{"lvl": 40.0, "role": "vanguard"}])
-			var b_8 = J.fcall(mkMinion_2, [{"lvl": 40.0, "role": "striker"}])
+			var _a_5 = J.fcall(mkMinion_2, [{"lvl": 40.0, "role": "vanguard"}])
+			var _b_8 = J.fcall(mkMinion_2, [{"lvl": 40.0, "role": "striker"}])
 			J.fcall(night_1, [3.0])
 			L_GamePhasesTown.beginSiege()
 			var r_6 = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
@@ -1320,7 +1316,7 @@ static func _top():
 		J.fcall(test_2, ["Siege bosses: the Witchfinder marks and burns and keeps Iron Faith; the Saint preaches, burns a column and rises once; the Grand Inquisitor absolves behind his Templars", _f149])
 		var _f164 = func(e_23 = null):
 			return L_GameKits.kitAtk(e_23)
-		var foeBlowK = _f164
+		var _foeBlowK = _f164
 		var _f165 = func():
 			var g_6 = J.fcall(town_2, [40.0, {"bell": 1.0}])
 			if g_6 is Dictionary: g_6["tier"] = 3.0
@@ -1363,10 +1359,10 @@ static func _top():
 				return J.gi(L_GameFaithStory.BOSS_LINES, n_5)
 			var L_ = J.mcall([], "concat", [J.mc_map(L_GameSiege2.STIERS, _f172), J.mc_map(L_GameSiege2.STIERS, _f173), J.mc_map(L_GameSiege2.ROAD_IDS, _f174), J.mc_map(L_GameSiege2.ROAD_IDS, _f175), J.mc_map(["witchmark", "pyre", "pillar", "sermon"], _f176), [J.g((L_GameBossKits.TWISTS.get("absolve") if L_GameBossKits.TWISTS is Dictionary else J.g(L_GameBossKits.TWISTS, "absolve")), "name"), J.g((L_GameBossKits.TWISTS.get("absolve") if L_GameBossKits.TWISTS is Dictionary else J.g(L_GameBossKits.TWISTS, "absolve")), "desc")], J.mc_flat(J.call_static("Object", "values", [L_GameSiege2.SBOSS_PASSIVE])), J.mc_flat(J.mc_map(J.mc_slice(L_GameSiege2.SIEGE_BOSSES, 1.0), _f177)), [J.gi(L_GamePhasesTown.PHASE_LINES, "The Grand Inquisitor")]])
 			var _f178 = func(s_4 = null):
-				return J.fcall(ok_2, [(not J.eq(J.fcall(tr, [s_4]), s_4)), ("Turkish: " + J.s(s_4))])
+				return J.fcall(ok_2, [(not J.eq(J.fcall(tr_, [s_4]), s_4)), ("Turkish: " + J.s(s_4))])
 			J.mc_forEach(L_, _f178)
 			var _f179 = func(s_5 = null):
-				return J.fcall(ok_2, [(not J.eq(J.fcall(tr, [s_5]), s_5)), ("Turkish: " + J.s(s_5))])
+				return J.fcall(ok_2, [(not J.eq(J.fcall(tr_, [s_5]), s_5)), ("Turkish: " + J.s(s_5))])
 			J.mc_forEach(["The Witchfinder General brands Ash with the Mark of the Witch: it takes 50% more damage for 3 turns.", "The Saint of Pyres falls, and rises again in a pillar of flame: the Martyr (+120 HP).", "The Inquisition takes your measure: the next sieges come at tier 4, Crusade.", "The crusaders fire the Crypt: its siege perk is lost for the night.", "The Grand Inquisitor comes through the smoke."], _f179)
 			var _f180 = func(n_6 = null):
 				return (J.gi(L_UiIcons.MAT, n_6) if J.t(J.gi(L_UiIcons.IC, n_6)) else J.gi(L_UiIcons.IC, n_6))
@@ -1578,7 +1574,7 @@ static func _top():
 			var _f214 = func(id_2 = null):
 				return J.g(J.gi(L_GamePlayer.TITLE, id_2), "req")
 			var _f215 = func(s_6 = null):
-				return J.fcall(ok_2, [(not J.eq(J.fcall(tr, [s_6]), s_6)), ("Turkish: " + J.s(s_6))])
+				return J.fcall(ok_2, [(not J.eq(J.fcall(tr_, [s_6]), s_6)), ("Turkish: " + J.s(s_6))])
 			J.mc_forEach(J.mcall([], "concat", [J.mc_map(L_GameSiege2.WORK_IDS, _f209), J.mc_map(L_GameSiege2.WORK_IDS, _f210), J.mc_map(L_GameSiege2.SIEGE_ARC, _f211), J.mc_map(L_GameSiege2.SIEGE_ARC, _f212), [J.g((L_GameSiege2.ROADS.get("all") if L_GameSiege2.ROADS is Dictionary else J.g(L_GameSiege2.ROADS, "all")), "desc")], J.mc_map(["s_unburnt", "s_road", "s_tiers", "s_pyre", "s_works"], _f213), J.mc_map(["s_unburnt", "s_road", "s_tiers", "s_pyre", "s_works"], _f214)]), _f215)
 		J.fcall(test_2, ["Sieges 2.0, part two on screen: the planning card once warned, the titles, the Codex and Turkish", _f203])
 	J.fcall(_f120, [])

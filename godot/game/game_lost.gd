@@ -14,7 +14,6 @@ static func _top():
 static func tjLog(r = null, m = null, c = null):
 	if (not (r is Array or r is Dictionary or (r and r == r)) or not J.call_static("Array", "isArray", [(r.get("tj") if r is Dictionary else J.g(r, "tj"))])):
 		return null
-		pass
 	J.mc_push((r.get("tj") if r is Dictionary else J.g(r, "tj")), [J.bor((r.get("turn") if r is Dictionary else J.g(r, "turn")), 0.0), J.mc_slice(J.s(m), 0.0, TJ_LINE), (c if (c is Array or c is Dictionary or (c and c == c)) else "")])
 	if J.gt(J.length_((r.get("tj") if r is Dictionary else J.g(r, "tj"))), TJ_MAX):
 		J.mc_splice((r.get("tj") if r is Dictionary else J.g(r, "tj")), 0.0, (J.length_((r.get("tj") if r is Dictionary else J.g(r, "tj"))) - J.n(TJ_MAX)))
@@ -23,7 +22,6 @@ static func tjLog(r = null, m = null, c = null):
 static func tjTurn(r = null):
 	if ((not (r is Array or r is Dictionary or (r and r == r)) or not J.t((r.get("tjh") if r is Dictionary else J.g(r, "tjh")))) or not J.t((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")))):
 		return null
-		pass
 	var _f1 = func(m = null):
 		return (not J.t((m.get("thrall") if m is Dictionary else J.g(m, "thrall"))))
 	var a = J.mc_filter(((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")) if J.t((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army"))) else []), _f1)
@@ -38,7 +36,6 @@ static func tjTurn(r = null):
 static func lostRecord(r = null):
 	if ((not (r is Array or r is Dictionary or (r and r == r)) or J.t((r.get("siege") if r is Dictionary else J.g(r, "siege")))) or not J.call_static("Array", "isArray", [(r.get("tj") if r is Dictionary else J.g(r, "tj"))])):
 		return null
-		pass
 	tjTurn(r)
 	var _f1 = func(e = null):
 		return ((not J.t((e.get("dead") if e is Dictionary else J.g(e, "dead")))) if J.t(J.gt((e.get("hp") if e is Dictionary else J.g(e, "hp")), 0.0)) else J.gt((e.get("hp") if e is Dictionary else J.g(e, "hp")), 0.0))
@@ -100,7 +97,6 @@ static func lostRecord(r = null):
 static func lostFix(g = null):
 	if not J.has_key(g, "lost"):
 		return null
-		pass
 	var _f1 = func(x = null):
 		var _t2 = (J.is_finite_((x.get("d") if x is Dictionary else J.g(x, "d"))) if J.t((J.eq(J.typeof_(x), "object") if (x is Array or x is Dictionary or (x and x == x)) else x)) else (J.eq(J.typeof_(x), "object") if (x is Array or x is Dictionary or (x and x == x)) else x))
 		var _t3 = (J.is_finite_((x.get("g") if x is Dictionary else J.g(x, "g"))) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
@@ -132,13 +128,10 @@ static func lostShown(x = null):
 	var b = (x.get("fb") if x is Dictionary else J.g(x, "fb"))
 	if (not (b is Array or b is Dictionary or (b and b == b)) or not J.t((b.get("k") if b is Dictionary else J.g(b, "k")))):
 		return null
-		pass
 	if J.eq((b.get("k") if b is Dictionary else J.g(b, "k")), "dot"):
 		return "Wounds tick at the end of each turn and go past your ward; your card showed the wound and its turns left."
-		pass
 	if (J.t((b.get("mv") if b is Dictionary else J.g(b, "mv"))) and J.t(J.gi(L_GameGateRules.BOSS_ABIL, (b.get("mv") if b is Dictionary else J.g(b, "mv"))))):
 		return ((J.s(J.g(J.gi(L_GameGateRules.BOSS_ABIL, (b.get("mv") if b is Dictionary else J.g(b, "mv"))), "name")) + " lands without a warning.") if (J.eq(J.g(J.gi(L_GameGateRules.BOSS_ABIL, (b.get("mv") if b is Dictionary else J.g(b, "mv"))), "warn"), false) and not J.t((b.get("w") if b is Dictionary else J.g(b, "w")))) else (((J.s(J.g(J.gi(L_GameGateRules.BOSS_ABIL, (b.get("mv") if b is Dictionary else J.g(b, "mv"))), "name")) + " was announced") + (((((" " + J.s((b.get("w") if b is Dictionary else J.g(b, "w")))) + " turn") + ("s" if J.gt((b.get("w") if b is Dictionary else J.g(b, "w")), 1.0) else "")) + " ahead") if J.t((b.get("w") if b is Dictionary else J.g(b, "w"))) else " a turn ahead")) + " (Charging on its card)."))
-		pass
 	return "Its card showed whom it would strike this turn."
 
 static func lostAnswers(x = null):
@@ -154,7 +147,7 @@ static func lostAnswers(x = null):
 				pass
 			pass
 		if J.exc != null:
-			var e = J.exc_take()
+			var _e = J.exc_take()
 			pass
 		J.exc_restore(_xs1)
 		pass
@@ -170,9 +163,7 @@ static func lostKnew(x = null):
 	var b = (x.get("fb") if x is Dictionary else J.g(x, "fb"))
 	if ((not (b is Array or b is Dictionary or (b and b == b)) or not J.t((b.get("n") if b is Dictionary else J.g(b, "n")))) or J.eq((b.get("k") if b is Dictionary else J.g(b, "k")), "dot")):
 		return null
-		pass
 	if J.gt((x.get("kn") if x is Dictionary else J.g(x, "kn")), 0.0):
 		return ((((("The bestiary had its kind at " + J.s(J.g(J.gi(L_GameData.MASTERY, (J.n((x.get("kn") if x is Dictionary else J.g(x, "kn"))) - 1.0)), "name"))) + " (") + J.s((x.get("kills") if x is Dictionary else J.g(x, "kills")))) + " kills)") + (", so its kit was on its card." if J.t((x.get("kit") if x is Dictionary else J.g(x, "kit"))) else "."))
-		pass
 	return ((((("You had not studied its kind (" + J.s(J.bor((x.get("kills") if x is Dictionary else J.g(x, "kills")), 0.0))) + " of ") + J.s(L_GameData.KNOW_AT)) + " kills)") + (": its card showed \"Kit ?\"." if J.t((x.get("kit") if x is Dictionary else J.g(x, "kit"))) else "."))
 

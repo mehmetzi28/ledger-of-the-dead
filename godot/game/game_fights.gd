@@ -25,16 +25,12 @@ static func pgOn(e = null):
 	var r = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
 	if (((((not (PGATE_ON is Array or PGATE_ON is Dictionary or (PGATE_ON and PGATE_ON == PGATE_ON)) or not (r is Array or r is Dictionary or (r and r == r))) or not (e is Array or e is Dictionary or (e and e == e))) or not J.t((e.get("boss") if e is Dictionary else J.g(e, "boss")))) or not J.t((e.get("abil") if e is Dictionary else J.g(e, "abil")))) or J.t((e.get("hunger") if e is Dictionary else J.g(e, "hunger")))):
 		return false
-		pass
 	if J.t((r.get("siege") if r is Dictionary else J.g(r, "siege"))):
 		return J.ge(J.bor((r.get("tier") if r is Dictionary else J.g(r, "tier")), 0.0), RANK_TIER)
-		pass
 	if J.t((r.get("rift") if r is Dictionary else J.g(r, "rift"))):
 		return (not not J.t((e.get("guard") if e is Dictionary else J.g(e, "guard"))))
-		pass
 	if J.t((r.get("tw") if r is Dictionary else J.g(r, "tw"))):
 		return J.ge(J.bor((r.get("tw") if r is Dictionary else J.g(r, "tw")), 0.0), PG_TW_FLOOR)
-		pass
 	return J.ge(L_GameGateRules.runHeat(), 2.0)
 
 static func pgLine(e = null, p = null):
@@ -43,13 +39,11 @@ static func pgLine(e = null, p = null):
 static func fgHold(e = null, d = null):
 	if (not J.gt(d, 0.0) or not J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")))):
 		return d
-		pass
 	if J.t(pgOn(e)):
 		var p = ((e.get("pgAt") if e is Dictionary else J.g(e, "pgAt")) if J.t((e.get("pgAt") if e is Dictionary else J.g(e, "pgAt"))) else L_GamePhasesTown.phaseAt())
 		var L_ = pgLine(e, p)
 		if J.t((e.get("pgate") if e is Dictionary else J.g(e, "pgate"))):
 			return J.m_max_v([0.0, J.m_min_v([d, (J.n((e.get("hp") if e is Dictionary else J.g(e, "hp"))) - J.n(((e.get("pgL") if e is Dictionary else J.g(e, "pgL")) if J.t((e.get("pgL") if e is Dictionary else J.g(e, "pgL"))) else L_)))])])
-			pass
 		if (((not J.t((e.get("phase2") if e is Dictionary else J.g(e, "phase2"))) and J.gt((e.get("hp") if e is Dictionary else J.g(e, "hp")), L_)) and J.lt((J.n((e.get("hp") if e is Dictionary else J.g(e, "hp"))) - J.n(d)), L_)) and not J.t(L_GamePantheon.hibernates(e))):
 			if e is Dictionary: e["pgate"] = 1.0
 			else: J.sk(e, "pgate", 1.0)
@@ -58,7 +52,6 @@ static func fgHold(e = null, d = null):
 			L_GamePlayer.tally("pgate")
 			J.fcall(L_GameRuns.log_, [(J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " holds at the edge of its second phase. It will show its twist before it falls further."), "bad"])
 			return (J.n((e.get("hp") if e is Dictionary else J.g(e, "hp"))) - J.n(L_))
-			pass
 		if ((J.t((e.get("gi") if e is Dictionary else J.g(e, "gi"))) and J.t((e.get("phase2") if e is Dictionary else J.g(e, "phase2")))) and not J.t((e.get("lr") if e is Dictionary else J.g(e, "lr")))):
 			var L2 = pgLine(e, (GI_GATES[1] if GI_GATES is Array and GI_GATES.size() > 1 else J.gi(GI_GATES, 1.0)))
 			if (J.gt((e.get("hp") if e is Dictionary else J.g(e, "hp")), L2) and J.lt((J.n((e.get("hp") if e is Dictionary else J.g(e, "hp"))) - J.n(d)), L2)):
@@ -71,7 +64,6 @@ static func fgHold(e = null, d = null):
 				L_GamePlayer.tally("pgate")
 				lastRite(e)
 				return (J.n((e.get("hp") if e is Dictionary else J.g(e, "hp"))) - J.n(L2))
-				pass
 			pass
 		pass
 	var _f1 = func(o = null):
@@ -83,7 +75,6 @@ static func fgHold(e = null, d = null):
 		L_GamePlayer.tally("bannerSave")
 		J.fcall(L_GameRuns.log_, [(("The Relic Bearer's banner holds " + J.s((e.get("name") if e is Dictionary else J.g(e, "name")))) + " up at 1 HP."), "bad"])
 		return (J.n((e.get("hp") if e is Dictionary else J.g(e, "hp"))) - 1.0)
-		pass
 	return d
 
 static func pgLift(e = null):
@@ -115,7 +106,6 @@ static func rankSplit(r = null, list = null):
 	J.del(r, "rank2")
 	if (((not (RANKS_ON is Array or RANKS_ON is Dictionary or (RANKS_ON and RANKS_ON == RANKS_ON)) or not J.t((r.get("siege") if r is Dictionary else J.g(r, "siege")))) or J.lt(J.bor((r.get("tier") if r is Dictionary else J.g(r, "tier")), 0.0), RANK_TIER)) or ((float(list.size()) if list is Array else J.length_(list)) < 2.0)):
 		return list
-		pass
 	var a = J.mc_filter(list, J.fv(RANK_FRONT))
 	var _f1 = func(e = null):
 		return (not J.t(RANK_FRONT(e)))
@@ -158,7 +148,6 @@ static func rankIn(r = null):
 		J.fcall(L_GameRuns.log_, [(("The second rank comes over the wall: " + J.mc_join(J.mc_map(L_, _f1), ", ")) + "."), "bad"])
 		L_Fx.fxe("boss", (L_[0] if L_ is Array and L_.size() > 0 else J.gi(L_, 0.0)))
 		return true
-		pass
 	if J.t((r.get("addT") if r is Dictionary else J.g(r, "addT"))):
 		J.del(r, "addT")
 		var _f2 = func(e_1 = null):
@@ -170,7 +159,6 @@ static func rankIn(r = null):
 				L_GamePlayer.tally("court")
 				J.fcall(L_GameRuns.log_, [(((J.s((b.get("name") if b is Dictionary else J.g(b, "name"))) + "'s court answers: ") + J.s((a.get("name") if a is Dictionary else J.g(a, "name")))) + " joins the fight."), "bad"])
 				return true
-				pass
 			pass
 		pass
 	return false
@@ -210,7 +198,6 @@ static func purgeBoss(e = null):
 static func fgWaveDone(r = null):
 	if not (r is Array or r is Dictionary or (r and r == r)):
 		return null
-		pass
 	if J.t((r.get("siege") if r is Dictionary else J.g(r, "siege"))):
 		L_GamePlayer.tally("sgWaves")
 		L_GamePlayer.tally("sgWaveT", J.bor((r.get("turn") if r is Dictionary else J.g(r, "turn")), 0.0))
@@ -241,7 +228,6 @@ static func pitStepSt():
 static func pitStepStart(uids = null, bet = null):
 	if (J.t(pitStepSt()) or J.t(L_GamePit.pitWhy(uids))):
 		return false
-		pass
 	var _o1 = L_GamePit.pitSt()
 	var _t2 = {"u": J.mc_slice(uids), "o": [], "b": J.m_max_v([0.0, J.m_min_v([L_GamePit.pitBetMax(), J.m_floor((J.n(bet) if J.t(J.n(bet)) else 0.0))])])}
 	if _o1 is Dictionary: _o1["step"] = _t2
@@ -252,11 +238,9 @@ static func pitStepView():
 	var st = pitStepSt()
 	if not (st is Array or st is Dictionary or (st and st == st)):
 		return null
-		pass
 	var o = L_GamePit.pitOpp()
 	if not (o is Array or o is Dictionary or (o and o == o)):
 		return null
-		pass
 	var mine = L_GamePit.pitMine((st.get("u") if st is Dictionary else J.g(st, "u")))
 	var foes = (L_GameSpokes.spkPitNemFoes(o) if J.eq((o.get("k") if o is Dictionary else J.g(o, "k")), "nem") else L_GamePit.pitChamp((o.get("i") if o is Dictionary else J.g(o, "i"))))
 	return L_GamePit.pitSim(mine, foes, ((st.get("o") if st is Dictionary else J.g(st, "o")) if J.t(J.length_((st.get("o") if st is Dictionary else J.g(st, "o")))) else "none"), L_GameRivalTrials.dayHash((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), J.bor((L_GameData.S.get("ngp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ngp")), 0.0), (o.get("i") if o is Dictionary else J.g(o, "i")), 2327.0), J.length_((st.get("o") if st is Dictionary else J.g(st, "o"))))
@@ -265,7 +249,6 @@ static func pitStep(order = null):
 	var st = pitStepSt()
 	if (not (st is Array or st is Dictionary or (st and st == st)) or not J.t(J.gi(L_GamePit.PIT_TAC, order))):
 		return null
-		pass
 	J.mc_push((st.get("o") if st is Dictionary else J.g(st, "o")), order)
 	var v = pitStepView()
 	if ((v is Array or v is Dictionary or (v and v == v)) and (J.t((v.get("done") if v is Dictionary else J.g(v, "done"))) or J.ge(J.length_((st.get("o") if st is Dictionary else J.g(st, "o"))), L_GamePit.PIT_TURNS))):
@@ -274,14 +257,12 @@ static func pitStep(order = null):
 		var b = (st.get("b") if st is Dictionary else J.g(st, "b"))
 		J.del(L_GamePit.pitSt(), "step")
 		return L_GamePit.pitFight(u, o, b)
-		pass
 	return v
 
 static func pitStepAll():
 	var st = pitStepSt()
 	if not (st is Array or st is Dictionary or (st and st == st)):
 		return null
-		pass
 	var o = J.mc_slice((st.get("o") if st is Dictionary else J.g(st, "o")))
 	var u = (st.get("u") if st is Dictionary else J.g(st, "u"))
 	var b = (st.get("b") if st is Dictionary else J.g(st, "b"))
@@ -304,7 +285,6 @@ static func pitStepHTML():
 	var st = pitStepSt()
 	if (not (v is Array or v is Dictionary or (v and v == v)) or not (st is Array or st is Dictionary or (st and st == st))):
 		return ""
-		pass
 	var n = J.length_((st.get("o") if st is Dictionary else J.g(st, "o")))
 	var _f1 = func(u = null):
 		return (((("<div class=\"tt-row\"><div><h4>" + J.s((u.get("n") if u is Dictionary else J.g(u, "n")))) + "</h4><div class=\"u-sub\">") + ((((J.s(J.m_round((u.get("hp") if u is Dictionary else J.g(u, "hp")))) + " / ") + J.s((u.get("maxHp") if u is Dictionary else J.g(u, "maxHp")))) + " HP") if J.gt((u.get("hp") if u is Dictionary else J.g(u, "hp")), 0.0) else "Down")) + "</div></div></div>")

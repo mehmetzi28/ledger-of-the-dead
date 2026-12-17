@@ -24,4 +24,5 @@ Ledger of the Dead: a necromancer RPG made in Godot 4.8. Since the cut-over (R53
 - Any new random roll must be skipped when its feature is off, or it reshuffles the fixed-seed bots.
 - Look: dark, worn and textured, not cartoonish; no italic fonts. Blue and purple are only for Rare and Epic items, except mana, which is blue. Art is our own or from CC0 packs (KayKit, in `godot/art/`, recoloured to the palette); never copy another game's look. Art direction: [docs/design/08-art.md](docs/design/08-art.md).
 - Line endings are LF everywhere.
+- Keep the output clean: the editor shows no GDScript warnings (only `incompatible_ternary` is off, for the rules' JavaScript-style values) and the smoke test ends with no errors or warnings. A control or body kept off the tree for later must be freed in `main.gd` `_free_kept` at exit, and anything thrown away must be freed; a lambda that holds its own box (`f[0] = func(): f[0]...`) must let go of it after use. To list the warnings without the editor, run it with `--lsp-port` and read the language server's diagnostics.
 - Never publish or deploy the game.
