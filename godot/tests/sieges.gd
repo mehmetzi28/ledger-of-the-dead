@@ -1251,7 +1251,7 @@ static func _top():
 				return (e_16.get("boss") if e_16 is Dictionary else J.g(e_16, "boss"))
 			var P__2 = J.mc_find((r2.get("enemies") if r2 is Dictionary else J.g(r2, "enemies")), _f155)
 			J.fcall(eq_2, [(P__2.get("base") if P__2 is Dictionary else J.g(P__2, "base")), "The Saint of Pyres"])
-			var f0 = J.fcall(J.get_global("foeBlowK"), [P__2])
+			var f0 = L_GameKits.kitAtk(P__2)   # foeBlowK in the old JS file: the foe's blow factor before the Sermon
 			L_GameGateRules.fireAbility(P__2, "sermon")
 			J.fcall(near_1, [J.div(J.n(L_GameKits.kitAtk(P__2)), J.n(f0)), L_GameSiege2.SERMON_K, 1.0e-9, "the Sermon"])
 			var _f156 = func(m_17 = null):

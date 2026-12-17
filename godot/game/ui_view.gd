@@ -180,6 +180,7 @@ static func trSuffix(v = null):
 # tries a pattern only on a text that has both; a pattern with a top-level "|" or flags gets none.
 static var _tr_fx: Array = []
 static var _tr_fx_of = null
+static var _TR_LIT := true   # off only to check that the plain-words test changes no translation
 const _RX_META := "\\.^$|?*+()[]{}"
 static func _tr_fix() -> Array:
 	if is_same(_tr_fx_of, L_Tr.TR_RX) and _tr_fx.size() == L_Tr.TR_RX.size(): return _tr_fx
@@ -199,9 +200,41 @@ static func _tr_fix() -> Array:
 				while j >= 0 and not _RX_META.contains(src[j]): j -= 1
 				suf = src.substr(j + 1, src.length() - 2 - j)
 				if j >= 0 and src[j] == "\\" and suf != "": suf = suf.substr(1)   # an escaped letter: leave it to the regex
-		_tr_fx.append([pre, suf])
+		_tr_fx.append([pre, suf, _rx_lit(src) if src != "" and e[0].flags == "" and not _top_bar(src) else ""])
 	_tr_fx_of = L_Tr.TR_RX
 	return _tr_fx
+
+static func _rx_lit(src: String) -> String:   # the longest run of plain letters every match must hold (outside groups and classes)
+	var best := ""
+	var cur := ""
+	var d := 0
+	var i := 0
+	while i < src.length():
+		var c := src[i]
+		if c == "\\":
+			cur = ""; i += 2; continue
+		if c == "[":
+			cur = ""
+			i += 1
+			while i < src.length() and src[i] != "]":
+				i += 2 if src[i] == "\\" else 1
+			i += 1
+			continue
+		if c == "(": d += 1; cur = ""
+		elif c == ")": d -= 1; cur = ""
+		elif "?*+{".contains(c):
+			if cur != "": cur = cur.substr(0, cur.length() - 1)   # its last letter may be missing
+			if cur.length() > best.length(): best = cur
+			cur = ""
+			if c == "{":
+				while i < src.length() and src[i] != "}": i += 1
+		elif _RX_META.contains(c): cur = ""
+		elif d == 0:
+			cur += c
+			var nx := src[i + 1] if i + 1 < src.length() else ""
+			if not ("?*+{".contains(nx) and nx != "") and cur.length() > best.length(): best = cur
+		i += 1
+	return best if best.length() >= 3 else ""
 
 static func _top_bar(src: String) -> bool:   # a "|" outside every group
 	var d := 0
@@ -239,6 +272,7 @@ static func trText1(s = null):
 			ix += 1
 			var fi: Array = fx[ix]
 			if not ci.begins_with(fi[0]) or not ci.ends_with(fi[1]): continue   # its fixed start or end is not there
+			if _TR_LIT and fi[2] != "" and not ci.contains(fi[2]): continue   # nor the plain words in its middle
 			var re = (_it2[0] if _it2 is Array and _it2.size() > 0 else J.gi(_it2, 0.0))
 			var rep = (_it2[1] if _it2 is Array and _it2.size() > 1 else J.gi(_it2, 1.0))
 			var g = J.mc_match(core, re)

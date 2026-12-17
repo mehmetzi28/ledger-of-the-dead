@@ -449,7 +449,9 @@ static func m_sqrt(x = null) -> float:
 	return sqrt(v) if v >= 0 else NAN
 static func m_random() -> float:
 	_boot()
-	return float(fcall(_B["Math"]["random"], []))
+	var v = fcall(_B["Math"]["random"], [])
+	if typeof(v) == TYPE_FLOAT: return v
+	return 0.0 if v == null else n(v)   # a stub that returns null: null * 100 is 0 in JavaScript
 static func m_sin(x = null) -> float: return sin(n(x))
 static func m_cos(x = null) -> float: return cos(n(x))
 static func m_tan(x = null) -> float: return tan(n(x))
@@ -1840,8 +1842,15 @@ static func btoa(x = null) -> String:
 	var b := PackedByteArray()
 	for ch in s(x): b.append(ch.unicode_at(0) & 0xFF)
 	return Marshalls.raw_to_base64(b)
-static func atob(x = null) -> String:
-	var b := Marshalls.base64_to_raw(s(x))
+static var _B64: RegEx
+static func atob(x = null) -> String:   # throws on text that is not base64, as the browser's does (Godot would print an engine error)
+	var t := s(x).replace(" ", "").replace("\t", "").replace("\n", "").replace("\r", "")
+	if _B64 == null: _B64 = RegEx.create_from_string("^[A-Za-z0-9+/]*={0,2}$")
+	if t.length() % 4 == 1 or _B64.search(t) == null:
+		throw_(new_obj("Error", ["The string to be decoded is not correctly encoded."]))
+		return ""
+	while t.length() % 4 != 0: t += "="
+	var b := Marshalls.base64_to_raw(t)
 	var r := ""
 	for v in b: r += String.chr(v)
 	return r

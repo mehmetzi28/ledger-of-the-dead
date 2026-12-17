@@ -1787,7 +1787,7 @@ static func _top():
 					var t_5 = (_it233[0] if _it233 is Array and _it233.size() > 0 else J.gi(_it233, 0.0))
 					var _cx = (_it233[1] if _it233 is Array and _it233.size() > 1 else J.gi(_it233, 1.0))
 					var fn = (_it233[2] if _it233 is Array and _it233.size() > 2 else J.gi(_it233, 2.0))
-					J.fcall(ok_6, [(J.eq(J.typeof_(J.gi(J.builtin("window"), fn)), "function") if J.t(J.eq(J.typeof_(J.gi(J.builtin("window"), fn)), "function")) else J.eq(J.typeof_(J.fcall(J.get_global("eval"), [fn])), "function")), (((J.s((C_1.get("k") if C_1 is Dictionary else J.g(C_1, "k"))) + ": ") + J.s(fn)) + " exists")])
+					J.fcall(ok_6, [LT_GameTests.fnExists(fn), (((J.s((C_1.get("k") if C_1 is Dictionary else J.g(C_1, "k"))) + ": ") + J.s(fn)) + " exists")])
 					J.fcall(ok_6, [((float(t_5.size()) if t_5 is Array else J.length_(t_5)) > 3.0)])
 					pass
 				pass

@@ -148,7 +148,7 @@ static func _top():
 	ST_GLYPH = J.fcall(_f60, [J.data("ui_screens", "ST_GLYPH")])
 	INTENT_ICO = J.data("ui_screens", "INTENT_ICO")
 	KNOW_ANS = J.data("ui_screens", "KNOW_ANS")
-	INT_SEEN = J.new_obj("WeakMap", [])
+	INT_SEEN = {}   # foe id -> [the foe, last intent seen]; a JS WeakMap keyed by the foe, but a Godot map hashes a Dictionary key by its contents, which change every turn
 	ORDER_KEYS = {"z": "vanguard", "x": "striker", "c": "mender", "v": "reaper"}
 	var _f61 = func(_p0 = null):
 		var k_1 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
@@ -350,8 +350,9 @@ static func intentHTML(u = null):
 		return J.gi(J.gi(KNOW_ANS, k), 1.0)
 	var tip = J.mc_join(J.mc_concat([(i.get("tip") if i is Dictionary else J.g(i, "tip"))], (J.mc_map((K.get("aff") if K is Dictionary else J.g(K, "aff")), _f1) if J.t((K.get("aff") if K is Dictionary else J.g(K, "aff"))) else []), (J.mc_map((K.get("ans") if K is Dictionary else J.g(K, "ans")), _f2) if J.t((K.get("ans") if K is Dictionary else J.g(K, "ans"))) else [])), " ")
 	var ik = ((J.s((i.get("k") if i is Dictionary else J.g(i, "k"))) + "|") + J.s((i.get("txt") if i is Dictionary else J.g(i, "txt"))))
-	var _t3 = J.mc_get(INT_SEEN, u)
-	var im = (_t3 if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else {})
+	var uk = J.s((u.get("id") if u is Dictionary else J.g(u, "id")))
+	var _t3 = INT_SEEN.get(uk)
+	var im = (_t3[1] if _t3 != null and is_same(_t3[0], u) else {})   # the same foe, not one of a new game with the same id
 	var T_ = (J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "turn") if J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))) else 0.0)
 	if (not J.eq((im.get("k") if im is Dictionary else J.g(im, "k")), ik)):
 		if ((im.get("k") if im is Dictionary else J.g(im, "k")) != null):
@@ -360,7 +361,8 @@ static func intentHTML(u = null):
 			pass
 		if im is Dictionary: im["k"] = ik
 		else: J.sk(im, "k", ik)
-		J.mc_set(INT_SEEN, u, im)
+		if not INT_SEEN.has(uk) and INT_SEEN.size() >= 64: INT_SEEN.erase(INT_SEEN.keys()[0])   # the foes of past fights
+		INT_SEEN[uk] = [u, im]
 		pass
 	return ((((((((((((((("<div class=\"intent i-" + J.s((i.get("k") if i is Dictionary else J.g(i, "k")))) + (" i-chg" if J.eq((im.get("t") if im is Dictionary else J.g(im, "t")), T_) else "")) + "\" title=\"") + J.s(tip)) + "\"><svg viewBox=\"0 0 12 12\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"") + J.s(J.gi(INTENT_ICO, (i.get("k") if i is Dictionary else J.g(i, "k"))))) + "\"/></svg><span>") + J.s((i.get("txt") if i is Dictionary else J.g(i, "txt")))) + "</span>") + ((("<b class=\"kn\">about " + J.s(aboutN((K.get("dmg") if K is Dictionary else J.g(K, "dmg"))))) + "</b>") if ((K.get("dmg") if K is Dictionary else J.g(K, "dmg")) != null) else "")) + ("<span class=\"kn-crit\" title=\"A striker: its blow can crit for 80% more and open a wound.\">can crit</span>" if J.t((K.get("crit") if K is Dictionary else J.g(K, "crit"))) else "")) + J.s(sigHTML((K.get("sig") if K is Dictionary else J.g(K, "sig"))))) + "</div>") + ((("<div class=\"intent-2\"><span>then likely</span> <span>" + J.s(J.g((K.get("next") if K is Dictionary else J.g(K, "next")), "txt"))) + "</span></div>") if J.t((K.get("next") if K is Dictionary else J.g(K, "next"))) else "")) + J.s(ansHTML((K.get("ans") if K is Dictionary else J.g(K, "ans")))))
 
