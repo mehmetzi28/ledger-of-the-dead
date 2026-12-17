@@ -1123,7 +1123,7 @@ func _add_yard(th: Array) -> void:
 	_fire.omni_attenuation = 1.3
 	_fire.light_energy = 2.6
 	_fire.shadow_enabled = true
-	_fire.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID   # two passes, not a cube's six
+	_fire.omni_shadow_mode = OmniLight3D.SHADOW_CUBE   # Compatibility has no dual paraboloid (it fell back to the cube, with an error a frame)
 	_fire.position = Vector3(0, 0.9, 0)
 	_props_root.add_child(_fire)
 	var sp := CPUParticles3D.new()   # sparks

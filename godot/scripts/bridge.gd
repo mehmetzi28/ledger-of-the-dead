@@ -21,11 +21,25 @@ func repo_root() -> String:
 	return ProjectSettings.globalize_path("res://").path_join("..").simplify_path()
 
 
+const ORDER := "res://game/rules_order.gd"
+var _bg := false
+
+## Starts compiling the rules on a worker thread (about half a minute from source), so the title screen stays live
+## and Continue or New game waits only for what is left. Only the game itself calls it, never the test runners.
+func preload_rules() -> void:
+	if not ready_ok and not _bg:
+		_bg = ResourceLoader.load_threaded_request(ORDER, "", true) == OK
+
+
+func rules_loaded() -> bool:
+	return ready_ok or (_bg and ResourceLoader.load_threaded_get_status(ORDER) == ResourceLoader.THREAD_LOAD_LOADED)
+
+
 ## Loads the rules on first use (they are big: compiling them takes a moment).
 func start() -> bool:
 	if ready_ok:
 		return true
-	var order: Script = load("res://game/rules_order.gd")
+	var order: Script = ResourceLoader.load_threaded_get(ORDER) if _bg else load(ORDER)
 	_gd = load("res://game/j.gd")
 	if order == null or _gd == null:
 		return _fail("The rules (res://game) could not be loaded.")

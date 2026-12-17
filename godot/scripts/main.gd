@@ -87,7 +87,9 @@ func _ready() -> void:
 	_build_ui()
 	_load_sound()
 	Bridge.failed.connect(func(m): _say(m, BAD))
-	if opts.has("shot") and opts.get("at") == "menu":   # R84: a picture of the title screen
+	if opts.has("times"):   # --times: how long launching, loading and each screen take (dev)
+		_times.call_deferred()
+	elif opts.has("shot") and opts.get("at") == "menu":   # R84: a picture of the title screen
 		_show_menu()
 		await get_tree().create_timer(1.0).timeout
 		await _shot()
@@ -96,6 +98,7 @@ func _ready() -> void:
 	elif opts.has("save"):
 		_load_file(str(opts.save))
 	else:
+		Bridge.preload_rules()
 		_show_menu()
 
 
@@ -2016,6 +2019,57 @@ func _perf(secs: float) -> void:
 		for k in ks.slice(0, 25): print("MESH ", cnt[k], " ", k)
 	print("PERF fps %.0f frame %.2f ms worst %.1f ms render cpu %.2f ms gpu %.2f ms" % [n / secs, secs * 1000.0 / maxi(n, 1), worst, cpu / maxi(n, 1), gpu / maxi(n, 1)])
 	print("PERF frames %d process %.2f ms draws %d objects %d prims %d nodes %d %s" % [n, tp / maxi(n, 1), dc / maxi(n, 1), ob / maxi(n, 1), pr / maxi(n, 1), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), JSON.stringify(lights)])
+
+
+## Waits until the screen is drawn (first) and until its late pieces are in (frames back under 20 ms); prints both.
+func _time_step(what: String, t0: int) -> void:
+	await RenderingServer.frame_post_draw
+	var first := Time.get_ticks_msec() - t0
+	var calm := 0
+	var last := Time.get_ticks_msec()
+	while calm < 5 and Time.get_ticks_msec() - t0 < 10000:
+		await RenderingServer.frame_post_draw
+		var now := Time.get_ticks_msec()
+		calm = calm + 1 if now - last < 20 else 0
+		last = now
+	print("TIME %-14s first frame %5d ms  settled %5d ms" % [what, first, last - t0])
+
+
+func _times() -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	var t := 0
+	if opts.get("times") == "bg":   # --times=bg: the rules compile behind the title, as when the game is played
+		Bridge.preload_rules()
+	_show_menu()
+	await _time_step("title", t)   # from the launch
+	t = Time.get_ticks_msec()
+	if opts.get("times") == "bg":
+		var frames := 0
+		while not Bridge.rules_loaded():
+			await RenderingServer.frame_post_draw
+			frames += 1
+		print("TIME %-14s %d ms behind the title, %d frames drawn meanwhile" % ["rules compile", Time.get_ticks_msec() - t, frames])
+		t = Time.get_ticks_msec()
+	if not Bridge.start():
+		printerr(Bridge.last_error)
+		get_tree().quit(1)
+		return
+	print("TIME %-14s %d ms" % ["rules start", Time.get_ticks_msec() - t])
+	t = Time.get_ticks_msec()
+	await _load_file(str(opts.get("save", "res://tests/fixtures/saves/day101.json")))
+	await _time_step("load save", t)
+	await _press("dawnx")
+	for tab in ["vmap", "town", "army", "codex", "gear", "market", "skills", "lore", "vmap", "army"]:
+		t = Time.get_ticks_msec()
+		await _press("tab", tab)
+		await _time_step("tab " + tab, t)
+	t = Time.get_ticks_msec()
+	await _press("enter", "1")
+	await _time_step("enter gate 1", t)
+	t = Time.get_ticks_msec()
+	await _press("act", "strike")
+	await _time_step("strike", t)
+	get_tree().quit(0)
 
 
 func _shot() -> void:
