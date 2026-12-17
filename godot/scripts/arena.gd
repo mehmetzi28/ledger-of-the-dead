@@ -1125,6 +1125,7 @@ func _add_yard(th: Array) -> void:
 	_fire.shadow_enabled = true
 	_fire.omni_shadow_mode = OmniLight3D.SHADOW_CUBE   # Compatibility has no dual paraboloid (it fell back to the cube, with an error a frame)
 	_fire.position = Vector3(0, 0.9, 0)
+	_fire.set_meta("key", true)   # R100: the last light Gfx would put out
 	_props_root.add_child(_fire)
 	var sp := CPUParticles3D.new()   # sparks
 	sp.amount = 26

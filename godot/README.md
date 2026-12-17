@@ -95,12 +95,28 @@ into Godot's `export_templates/4.8.stable` folder), then from the repository roo
 
 ```
 mkdir -p build/linux build/windows
-godot --headless --path godot --export-release Linux ../build/linux/ledger-of-the-dead.x86_64      # about 80 MB
-godot --headless --path godot --export-release Windows ../build/windows/ledger-of-the-dead.exe     # about 110 MB
+godot --headless --path godot --export-release Linux ../build/linux/ledger-of-the-dead.x86_64      # about 123 MB
+godot --headless --path godot --export-release Windows ../build/windows/ledger-of-the-dead.exe     # about 151 MB (105 MB of it is Godot's own player)
 ```
 
 `tests/` and `dev/` stay out of a build. `build/` is ignored by git. Check: the Linux file alone in a folder passes
-`ledger-of-the-dead.x86_64 --headless -- --smoke --save=PATH`.
+`ledger-of-the-dead.x86_64 --headless -- --smoke --save=PATH` (pipe its output through `stdbuf -oL` to see it: a
+release build leaves with `OS.kill`, see below, so its exit code is 137 and unflushed output is lost).
+
+A release build used to crash on quitting once the rules were compiled (a double free in the engine's clean-up of the
+rules' scripts; the editor and debug builds were fine). `main._leave` now ends a release build without that clean-up;
+saves and settings are on disk by then. In a build the rules are stored as compressed tokens and are ready before the
+title has drawn (0 ms left to wait on the dev container, against ~8 s from source here and ~35 s on Mehmet's PC).
+
+## Graphics quality
+
+`scripts/gfx.gd` (autoload `Gfx`): Auto, Low, Medium or High on the Options panel, and each detail on its own row:
+shadows (none, the sun's, the sun's and the campfire's cube), how many point lights shine at once (the strongest are
+kept, the campfire always), the 3D resolution, effects and scenery (a share of every particle emitter and of the small
+scenery batches), glow and smoothed edges; then a frame limit and vsync. Saved in `user://settings.json` (`gfx`,
+`gfx_custom`, `gfx_auto`, `fps_cap`, `vsync`). Auto starts from the graphics chip (software renderer Low, a chip on the
+processor Medium, a card High) and steps down once, with a note, when the game runs under 70% of its target for ten
+seconds. Test runs draw at High unless `--gfx=low|medium|high`; `--perf` prints the level and the lights on.
 
 ## Sound and music
 

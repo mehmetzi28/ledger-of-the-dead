@@ -22,10 +22,14 @@ The game is a Godot 4.8 desktop game (GL Compatibility). The rules build each sc
 - **Inspect card**: hovering a fighter shows its name, HP, conditions as pills, its intent and its kit
   (`main._inspect`).
 - **Options** (Esc, `main._show_options`): master, music, effects and ambience volume; full screen; interface size
-  90-130%; fighters as models or paintings; names over fighters; fight speed; language; copy the save code; the keys.
+  90-130%; fighters as models or paintings; names over fighters; fight speed; language; copy the save code; graphics
+  (R100: Auto/Low/Medium/High, then shadows, lights at once, 3D resolution, effects and scenery, glow, smooth edges,
+  frame limit, vsync; `scripts/gfx.gd`); the keys in one line.
 - **Title** (`main._title_screen`): the carved name over the yard at night, where the hooded necromancer casts over the
   fire with four of the dead round it; Continue (with the save's day, level and army), a new game, bring a save,
-  Options, Quit.
+  Options, Quit. In the player's language (R100: read straight from `tr.json`, the rules may still be compiling).
+  While the rules compile behind it a line and a bar at its foot show how far; Continue or New game pressed before
+  that opens a "Waking the dead" card with the bar and the time left instead of freezing.
 
 ## The field (`arena.gd`, `world.gd`)
 
