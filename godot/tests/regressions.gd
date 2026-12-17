@@ -685,6 +685,27 @@ static func _top():
 			J.mcall(L_UiInput.ACTIONS, "view", ["nobg"])
 			J.fcall(ok_3, [(not J.t((L_Scenes.VIEW.get("nobg") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "nobg"))))])
 		J.fcall(test_3, ["Display: boss backgrounds have their own switch", _f74])
+		J.fcall(test_3, ["Bug hunt 3 (bot playthroughs): a body found on a gate's road reads where it came from; today's Pit exhibition bet survives a save and load", func():
+			var line = J.s(L_GameStory.stLine([3.0, "rv", "g1"]))
+			J.fcall(ok_3, [not line.contains("undefined") and line.contains(J.s(J.g(J.gi(L_GameData.DUNGEONS, 1.0), "name"))), line])
+			J.fcall(eq_3, [L_GameStory.stPlace("gy0"), "Potter's Field"])
+			var g = J.json_parse(J.s(J.json_stringify(L_GameData.S)))
+			g["pit"] = {"rank": 1.0, "exD": g.get("day"), "ex": {"a": 0.0, "b": 1.0, "side": 1.0, "won": false, "bet": 40.0, "d": -40.0}}
+			var n = L_GamePlayer.normalizeSave(g)
+			J.fcall(eq_3, [J.json_stringify(J.g(J.g(n, "pit"), "ex")), J.json_stringify(g.pit.ex), "the exhibition result is kept"])
+		])
+		J.fcall(test_3, ["Bug hunt 3 (bot playthroughs): deepening a scar that costs mana leaves the mana bar inside its new top", func():
+			var P_ = L_GameData.S.player
+			P_["scars"] = [{"k": "frostbitten", "d": 1.0}]
+			L_GameData.S["faith"] = {"id": "choir", "dev": 0.0}
+			L_GameData.S["build"] = J.call_static("Object", "assign", [L_GameData.S.get("build") if L_GameData.S.get("build") is Dictionary else {}, {"apoth": 1.0}])
+			L_GamePlayer.tally("deaths", 10.0)
+			P_["mana"] = L_GamePlayer.pMana()
+			J.fcall(eq_3, [L_GameScars.scarDeepWhy(0.0), "", "the scar can be deepened"])
+			J.mcall(L_UiInput.ACTIONS, "scdp", ["0"])
+			J.fcall(ok_3, [J.t(J.g(P_.scars[0], "deep")), "deepened"])
+			J.fcall(ok_3, [J.n(P_.mana) <= J.n(L_GamePlayer.pMana()), "mana %s of %s" % [P_.mana, L_GamePlayer.pMana()]])
+		])
 	J.fcall(_f56, [])
 
 static var _RE0 = J.re("title", "i")

@@ -677,6 +677,9 @@ static func pitFix(g = null):
 		if o is Dictionary: o["exD"] = J.bor((p.get("exD") if p is Dictionary else J.g(p, "exD")), 0.0)
 		else: J.sk(o, "exD", J.bor((p.get("exD") if p is Dictionary else J.g(p, "exD")), 0.0))
 		pass
+	var ex = p.get("ex") if p is Dictionary else null   # today's exhibition bet, shown until the day ends (was lost on load)
+	if ex is Dictionary and J.t(J.gi(PIT_CHAMPS, ex.get("a"))) and J.t(J.gi(PIT_CHAMPS, ex.get("b"))):
+		o["ex"] = {"a": J.n(ex.get("a")), "b": J.n(ex.get("b")), "side": J.bor(ex.get("side"), 0.0), "won": not not J.t(ex.get("won")), "bet": J.bor(ex.get("bet"), 0.0), "d": J.bor(ex.get("d"), 0.0)}
 	if (J.t((p.get("ch") if p is Dictionary else J.g(p, "ch"))) and J.t(J.gi(PIT_CHAMPS, J.g((p.get("ch") if p is Dictionary else J.g(p, "ch")), "i")))):
 		if o is Dictionary: o["ch"] = {"d": J.bor(J.g((p.get("ch") if p is Dictionary else J.g(p, "ch")), "d"), 0.0), "i": J.bor(J.g((p.get("ch") if p is Dictionary else J.g(p, "ch")), "i"), 0.0)}
 		else: J.sk(o, "ch", {"d": J.bor(J.g((p.get("ch") if p is Dictionary else J.g(p, "ch")), "d"), 0.0), "i": J.bor(J.g((p.get("ch") if p is Dictionary else J.g(p, "ch")), "i"), 0.0)})
