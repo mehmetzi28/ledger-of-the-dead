@@ -10,6 +10,9 @@ const BONE := Color("d9cfb8")
 const FOE_RIM := Color("6e2419")
 const ALLY_RIM := Color("3f5230")
 const GOLD := Color("c9a24a")
+const RIM_ALLY := Color("6f9a46")
+const RIM_FOE := Color("c0402e")
+const RIM_HERO := Color("d8b04a")
 const Model = preload("res://scripts/model.gd")
 
 var key := ""
@@ -30,6 +33,8 @@ var _status_lbl: Label3D
 var _hp_lbl: Label3D
 var _height := 1.2
 var _hover := false
+var _rim: MeshInstance3D
+var _rim_mat: StandardMaterial3D
 
 
 static func kind_color(kind: String, foe: bool) -> Color:
@@ -101,14 +106,27 @@ func build(u: Dictionary, cam_basis: Basis, art: Texture2D = null) -> void:
 	var base_col := Color(str(m[1])) if m.size() > 1 else kind_color(kind, foe)
 	if not foe and not hero:
 		base_col = base_col.lerp(BONE, 0.35)   # your dead are bleached
-	var rim := _mat(FOE_RIM if foe else ALLY_RIM, 0.15)
 
-	# the ground disc tells the sides apart at a glance
+	# the ground disc tells the sides apart at a glance: R101 a dark plate with a lit rim (green yours, red theirs,
+	# gold the necromancer), which reads on any floor without hiding the feet
 	var disc := CylinderMesh.new()
 	disc.top_radius = 0.42
 	disc.bottom_radius = 0.46
-	disc.height = 0.05
-	_part(disc, rim, Vector3(0, 0.03, 0), Vector3.ZERO, self)   # on the ground, not on the body: it stays when the body falls
+	disc.height = 0.04
+	var plate := _mat(Color(0.06, 0.05, 0.045))
+	plate.roughness = 1.0
+	_part(disc, plate, Vector3(0, 0.025, 0), Vector3.ZERO, self)   # on the ground, not on the body: it stays when the body falls
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.39
+	ring.outer_radius = 0.47
+	ring.rings = 28
+	ring.ring_segments = 6
+	_rim_mat = _mat(RIM_HERO if hero else (RIM_FOE if foe else RIM_ALLY), 1.4)
+	_rim_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_rim = _part(ring, _rim_mat, Vector3(0, 0.05, 0), Vector3.ZERO, self)
+	_rim.scale = Vector3(1, 0.35, 1)
+	_mats.erase(plate)   # a hit lights the body, not the ground under it
+	_mats.erase(_rim_mat)
 
 	_col = base_col
 	_foe = foe
@@ -168,13 +186,21 @@ func build(u: Dictionary, cam_basis: Basis, art: Texture2D = null) -> void:
 	refresh(u)
 
 
+## R101: the bars and signs turned to a new camera (the fight's lens looks from the front, the yard's from the corner).
+func face(cam_basis: Basis) -> void:
+	if _bar_root:
+		_bar_root.basis = cam_basis
+
+
 func _build_overhead(cam_basis: Basis) -> void:
 	_bar_root = Node3D.new()
 	add_child(_bar_root)
 	_bar_root.position = Vector3(0, _height + 0.32, 0)
 	_bar_root.basis = cam_basis
+	# R101: your dead carry a shorter bar than the foes and the necromancer, so a full army's bars do not run together
+	_bw = 0.9 if side == "foe" or key == "p" else 0.64
 	var back := QuadMesh.new()
-	back.size = Vector2(0.9, 0.09)
+	back.size = Vector2(_bw, 0.09)
 	var mb := StandardMaterial3D.new()
 	mb.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mb.albedo_color = Color(0.05, 0.04, 0.03, 0.85)
@@ -223,7 +249,7 @@ func _build_overhead(cam_basis: Basis) -> void:
 	_threat.outline_modulate = Color(0, 0, 0, 0.9)
 	_threat.no_depth_test = true
 	_threat.render_priority = 4
-	_threat.position = Vector3(0.74, -0.02, 0)
+	_threat.position = Vector3(_bw / 2.0 + 0.29, -0.02, 0)
 	_threat.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_threat.visible = false
 	_bar_root.add_child(_threat)
@@ -232,7 +258,7 @@ func _build_overhead(cam_basis: Basis) -> void:
 	_threat_ico.pixel_size = 0.0058
 	_threat_ico.no_depth_test = true
 	_threat_ico.render_priority = 5
-	_threat_ico.position = Vector3(0.6, 0.0, 0)
+	_threat_ico.position = Vector3(_bw / 2.0 + 0.15, 0.0, 0)
 	_threat_ico.visible = false
 	_bar_root.add_child(_threat_ico)
 	show_details(side == "foe" or key == "p")
@@ -404,10 +430,13 @@ static func _sdf(sh: Array, p: Vector2) -> float:   # < 0 inside the shape
 	return -dmin if Geometry2D.is_point_in_polygon(p, poly) else dmin
 
 
+var _bw := 0.9
+
 func _bar(c: Color, prio: int) -> MeshInstance3D:
 	var q := QuadMesh.new()
-	q.size = Vector2(0.86, 0.06)
-	q.center_offset = Vector3(0.43, 0, 0)   # grows from the left edge
+	var w := _bw - 0.04
+	q.size = Vector2(w, 0.06)
+	q.center_offset = Vector3(w / 2.0, 0, 0)   # grows from the left edge
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.albedo_color = c
@@ -416,7 +445,7 @@ func _bar(c: Color, prio: int) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = q
 	mi.material_override = m
-	mi.position = Vector3(-0.43, 0, 0.001)
+	mi.position = Vector3(-w / 2.0, 0, 0.001)
 	_bar_root.add_child(mi)
 	return mi
 
@@ -563,14 +592,67 @@ func _on_input(_cam: Node, event: InputEvent, _pos: Vector3, _n: Vector3, _idx: 
 
 # ---------- motion
 func lunge_to(target: Vector3, t := 0.28) -> void:
+	# R101: a blow has weight: a short draw back, a fast step in that arrives at 45% of t (when the hit lands), a
+	# moment's hold at the end of the reach, then back to its place
 	var dir := (target - home)
 	dir.y = 0
-	var to := home + dir.normalized() * minf(dir.length() * 0.45, 1.6)
+	var n := dir.normalized() if dir.length() > 0.01 else Vector3(facing, 0, 0)
+	var to := home + n * minf(dir.length() * 0.45, 1.6)
 	if _rig:
 		_rig.swing(t)
-	var tw := create_tween()
-	tw.tween_property(self, "position", to, t * 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.tween_property(self, "position", home, t * 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	if _move_tw and _move_tw.is_valid():
+		_move_tw.kill()
+	_move_tw = create_tween()
+	_move_tw.tween_property(self, "position", home - n * 0.16, t * 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_move_tw.tween_property(self, "position", to, t * 0.27).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	_move_tw.tween_interval(t * 0.12)
+	_move_tw.tween_property(self, "position", home, t * 0.43).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+
+
+var _move_tw: Tween
+var _lean_tw: Tween
+
+## R101: struck: thrown back a little from where the blow came, leaning away, then back on its feet at its place.
+## amount: how far (world units); a heavy blow throws further and leans harder.
+func knock(from: Vector3, amount := 0.18) -> void:
+	if down:
+		return
+	var dir := global_position - from
+	dir.y = 0
+	if dir.length() < 0.01:
+		dir = Vector3(-facing, 0, 0)
+	dir = dir.normalized()
+	if _move_tw and _move_tw.is_valid():
+		_move_tw.kill()
+	_move_tw = create_tween()
+	_move_tw.tween_property(self, "position", home + dir * amount, 0.06).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_move_tw.tween_interval(0.05)
+	_move_tw.tween_property(self, "position", home, 0.34).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if _sprite or _body == null:
+		return
+	# lean away from the blow: a turn about the line across the blow's path (in the body's own turned frame)
+	var axis := Vector3.UP.cross(dir).normalized()
+	var lean := clampf(amount * 0.9, 0.08, 0.38)
+	if _lean_tw and _lean_tw.is_valid():
+		_lean_tw.kill()
+	_body.rotation = Vector3(0, _body.rotation.y, 0)
+	var q0 := _body.quaternion
+	var q1 := Quaternion(axis, lean) * q0   # turned about the world's axis, before its own facing
+	_lean_tw = create_tween()
+	_lean_tw.tween_method(func(w): _body.quaternion = q0.slerp(q1, w), 0.0, 1.0, 0.06).set_ease(Tween.EASE_OUT)
+	_lean_tw.tween_method(func(w): _body.quaternion = q1.slerp(q0, w), 0.0, 1.0, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
+## R101: the fighter whose turn it is: its rim flares for a moment, so the eye finds who acts.
+func rim_flash(c := Color(0, 0, 0, 0)) -> void:
+	if _rim_mat == null:
+		return
+	var base := RIM_HERO if key == "p" else (RIM_FOE if side == "foe" else RIM_ALLY)
+	_rim_mat.albedo_color = (base if c.a == 0.0 else c).lightened(0.55)
+	_rim.scale = Vector3(1.18, 0.5, 1.18)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(_rim_mat, "albedo_color", base, 0.45)
+	tw.tween_property(_rim, "scale", Vector3(1, 0.35, 1), 0.45).set_trans(Tween.TRANS_SINE)
 
 
 func cast() -> void:
@@ -609,13 +691,17 @@ func flash(c := Color(1, 0.3, 0.2)) -> void:
 	var sh := create_tween()
 	var shaken: Node3D = _sprite if _sprite else _body
 	var x0 := shaken.position.x
-	sh.tween_property(shaken, "position:x", x0 + 0.08, 0.04)
-	sh.tween_property(shaken, "position:x", x0 - 0.08, 0.06)
+	sh.tween_property(shaken, "position:x", x0 + 0.05, 0.04)
+	sh.tween_property(shaken, "position:x", x0 - 0.05, 0.06)
 	sh.tween_property(shaken, "position:x", x0, 0.05)
 
 
 func fall() -> void:
 	down = true
+	if _lean_tw and _lean_tw.is_valid():   # R101: a knock's lean ends where the fall begins
+		_lean_tw.kill()
+		if _body:
+			_body.rotation = Vector3(0, _body.rotation.y, 0)
 	if _sprite:
 		# a painted figure folds down where it stood, darkened
 		var tf := create_tween().set_parallel(true)
