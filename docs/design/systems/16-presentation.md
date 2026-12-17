@@ -1,7 +1,8 @@
 # Presentation: what you see and hear
 
 The game is a Godot 4.8 desktop game (GL Compatibility). The rules build each screen as data, and the client in
-`godot/scripts/` draws it: a 3D isometric field on the left and drawn panels on the right. The look is set in
+`godot/scripts/` draws it: a 3D field on the left (isometric for the camp and the maps, seen through a lens from the
+front in a fight) and drawn panels on the right. The look is set in
 [08-art.md](../08-art.md). This page says what each part of the screen does and which file draws it.
 
 ## The screen
@@ -58,10 +59,28 @@ The game is a Godot 4.8 desktop game (GL Compatibility). The rules build each sc
 
 ## Fight feel
 
-Each blow has its own look by role (`arena._blow`: slashes, rings, curling hexes, a mender's lamp, the hero's spear and
-drain), numbers pop at the moment of the hit, big hits shake the camera, a room fades between rooms with a banner (Room,
-Boss, Victory, Defeat), a boss gets a close-in on entry, coins fly from fallen foes to the gold chip, and the dead lie
-where they fell until raised (a green column) or released.
+**The view (R101).** A fight is seen through a lens (perspective, 34°) from in front and a little above: your side on the
+left, the foes on the right, the room's back wall behind them. The camp, the valley and the town keep the isometric
+orthographic view. Each side stands in *files* of up to four (`arena.slot_pos`): the front row nearest the middle, the back
+row behind it, every second file shifted half a step so nobody hides behind another, the first of each file in its
+centre. Each fighter stands on a dark plate with a lit rim: green yours, red the foes', gold the necromancer; your dead
+carry shorter HP bars than foes. The rim of whoever acts flares as it acts.
+
+**A blow.** Each blow has its own look by role (`arena._blow`: slashes, rings, curling hexes, a mender's lamp, the
+hero's spear and drain). A melee blow draws back, steps in fast and holds at the end of its reach. Where it lands
+(`arena._hit_feel`), the struck one is thrown back from the blow and leans away (`figure.knock`), further the more of its
+life it took; the camera jolts along the blow's line. A heavy blow (a quarter of its life or more, or a boss's) stops the
+world for a breath (hit pause, 85-120 ms of real time), closes the camera in a hair and kicks dust off the floor; your own
+blows always land with a short pause. The camera trembles by "trauma" that dies away (its square, so small knocks stay
+small). Screen shake (Off, Soft, Full) and Hit pause (Off, On) are on the Options panel; smoke and hunt runs skip all of it.
+
+**Numbers.** Damage to the foes is bone-white, tinted by its damage type (fire, frost, rot, shadow); a heavy blow is gold,
+bigger and slammed in; damage to your side is red; heals are green. Several on one fighter stack instead of covering.
+
+**Big moments.** The camera comes down onto each new room; it closes on a boss as it enters (R97), leans in when your
+strongest spell lands, and stops the world and leans in when a boss falls. A move comes back only if the view did not
+change meanwhile. A room fades between rooms with a banner (Room, Boss, Victory, Defeat), coins fly from fallen foes to
+the gold chip, and the dead lie where they fell until raised (a green column) or released.
 
 ## Sound (`sound.gd`)
 

@@ -396,6 +396,9 @@ func _load_sound() -> void:
 	Sound.set_levels(float(st.get("master_vol", 1.0)), float(st.get("sfx_vol", 1.0)))
 	Sound.set_amb_vol(float(st.get("amb_vol", 0.7)))
 	Figure.names_on = bool(st.get("names", false))
+	Arena.shake_amt = float(st.get("shake", 1.0))   # R101: how much the view answers a blow
+	Arena.hitstop_on = bool(st.get("hitstop", true))
+	arena.feel = not (opts.has("smoke") or opts.has("hunt"))
 	if not opts.has("smoke") and not opts.has("shot") and not opts.has("hunt"):
 		get_window().content_scale_factor = float(st.get("ui_scale", 1.0))
 	if bool(st.get("fullscreen", false)) and not opts.has("smoke") and not opts.has("shot") and not opts.has("hunt"):
@@ -566,6 +569,12 @@ func _show_options(again := false) -> void:
 	row.call(T("Fight speed"), _opt_seg([["×1", 1.0], ["×2", 2.0], ["×4", 4.0]], speed, func(v):
 		speed = v
 		_speed_btn.text = T("Speed") + " ×%d" % int(speed)))
+	row.call(T("Screen shake"), _opt_seg([[T("Off"), 0.0], [T("Soft"), 0.5], [T("Full"), 1.0]], Arena.shake_amt, func(v):   # R101
+		Arena.shake_amt = v
+		_save_setting("shake", v)))
+	row.call(T("Hit pause"), _opt_seg([[T("Off"), false], [T("On"), true]], Arena.hitstop_on, func(v):
+		Arena.hitstop_on = v
+		_save_setting("hitstop", v)))
 
 	at[0] = sides[1]
 	section.call(T("Game"))
@@ -1057,6 +1066,8 @@ func _apply(res: Dictionary) -> void:
 		arena.sync(state)
 		_insp_refresh()
 		_fade_veil(0.0, 0.35)
+		if not opts.has("shot"):
+			arena.enter_move()   # R101: the camera comes down onto the new room
 		var r: Dictionary = state.get("run", {})
 		if bool(r.get("boss", false)):
 			var boss := {}
@@ -1099,6 +1110,27 @@ func _apply(res: Dictionary) -> void:
 		_show_banner(str(intro.get("name", T("Boss"))), BAD, false, T("Boss"))
 		await arena.boss_intro(str(intro.get("key", "")))
 		busy = false
+
+
+## R101: for every side size up to 14 and every split of front and back rows, each fighter stands inside the room's
+## floor and at least a body's width from every other.
+func _layout_check() -> String:
+	for n in range(1, 15):
+		for nf in range(0, n + 1):
+			for side in ["ally", "foe"]:
+				var us: Array = []
+				for i in n:
+					us.append({"key": "u%d" % i, "side": side, "row": "f" if i < nf else "b"})
+				var pos: Dictionary = arena.layout(us)
+				var ps := pos.values()
+				for i in ps.size():
+					var p: Vector3 = ps[i]
+					if absf(p.x) > 5.9 or absf(p.x) < 1.0 or p.z < -3.7 or p.z > 3.4 or (side == "foe") != (p.x > 0):
+						return "a %s side of %d (%d in front) stands one at %s, off its half of the floor" % [side, n, nf, p]
+					for j in range(i + 1, ps.size()):
+						if Vector2(p.x, p.z).distance_to(Vector2(ps[j].x, ps[j].z)) < 0.95:
+							return "a %s side of %d (%d in front) stands two at %s and %s" % [side, n, nf, p, ps[j]]
+	return ""
 
 
 ## R66: the arena fades through black between rooms.
@@ -1803,6 +1835,11 @@ func _auto() -> void:
 			fail.call("no ambient sound was made for the yard")
 			return
 		print("ambience: %d layers made" % Sound.amb_made)
+		var lerr := _layout_check()   # R101: a full side stands on the floor and nobody stands on anybody
+		if lerr != "":
+			fail.call(lerr)
+			return
+		print("layout: sides of 1-14 fit")
 	Sound.set_options(true, true, 0.7)   # a test hears everything, whatever was chosen last
 	Sound.set_music(state.get("music", {}))
 	for kind in Sound.SFX:

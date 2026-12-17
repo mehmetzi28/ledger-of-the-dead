@@ -40,6 +40,7 @@ var _props_root: Node3D
 var _sun: DirectionalLight3D
 var _env: Environment
 var _ring: MeshInstance3D
+const TARGET_COL := Color("ecd28a")
 var _theme := -2
 var _rng := RandomNumberGenerator.new()
 var _torches: Array[OmniLight3D] = []
@@ -96,7 +97,7 @@ func set_figure_style(style: String, state: Dictionary) -> void:
 func _ready() -> void:
 	cam = Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	cam.rotation_degrees = Vector3(-35.264, 45, 0)   # true isometric
+	cam.rotation_degrees = ISO_ROT   # true isometric
 	cam.near = 1.0
 	cam.far = 120.0
 	add_child(cam)
@@ -144,12 +145,13 @@ func _ready() -> void:
 	_ring.mesh = tor
 	var rm := StandardMaterial3D.new()
 	rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	rm.albedo_color = Color("e04a2a")
+	rm.albedo_color = TARGET_COL   # R101: the foes' own rims are red now: your target's mark is bone-gold
 	rm.emission_enabled = true
-	rm.emission = Color("e04a2a")
+	rm.emission = TARGET_COL
 	rm.emission_energy_multiplier = 2.0
 	_ring.material_override = rm
 	_ring.visible = false
+	_ring.scale = Vector3(1.22, 1, 1.22)
 	add_child(_ring)
 	_aim_line = MeshInstance3D.new()
 	var am := StandardMaterial3D.new()
@@ -169,10 +171,29 @@ func _ready() -> void:
 
 ## The camera's zoom (world units on screen, top to bottom) and where the scene's centre sits, in pixels from the
 ## screen's centre (negative x: left), so the panels never cover it.
+## R101: the yard and the maps keep the true isometric look (orthogonal); a fight is seen through a lens, from in
+## front and a little above, your side on the left and the foes on the right, the room's back wall behind them.
+const ISO_ROT := Vector3(-35.264, 45, 0)
+const FIGHT_ROT := Vector3(-48, 0, 0)
+const FIGHT_FOV := 34.0
+const FIGHT_SIZE := 11.8   # how much of the field (world units, top to bottom) shows through the fight's lens
+const FIGHT_FOCUS := Vector3(0, 0.6, -0.35)
 var _view_size := 11.0
 var _view_off := Vector2.ZERO
 var ui_bottom := 0.0   # how much taller than usual the action bar stands: the fight moves up by half of it
 var _zoom := 1.0   # the player's own zoom (mouse wheel), on top of each view's size
+var _persp := false
+var _cam_rot := ISO_ROT
+## where the camera looks and how much it takes in; set them (or tween them) and the camera follows
+var cam_focus := Vector3(0, 0.6, 0):
+	set(v):
+		cam_focus = v
+		_place_cam()
+var cam_size := 11.0:
+	set(v):
+		cam_size = v
+		_place_cam()
+var _cam_tw: Tween
 
 
 func set_ui_bottom(px: float) -> void:
@@ -180,27 +201,99 @@ func set_ui_bottom(px: float) -> void:
 		return
 	ui_bottom = px
 	if _view == "fight":
-		set_view(11.0, Vector2(-190, 30 - ui_bottom / 2.0))
+		_fight_view()
 	elif _view == "yard":
 		set_view(YARD_VIEW, Vector2(-275, 110 - ui_bottom / 2.0))
 
 
 func zoom_by(f: float) -> void:
 	_zoom = clampf(_zoom * f, 0.55, 1.4)
-	set_view(_view_size, _view_off)
+	cam_size = _view_size * _zoom
 
 
-func set_view(size: float, offset_px: Vector2) -> void:
+## An isometric view (the yard, the maps, the title) or, with persp, the fight's lens.
+func set_view(size: float, offset_px: Vector2, persp := false, rot := ISO_ROT, focus := Vector3(0, 0.6, 0)) -> void:
+	if _cam_tw and _cam_tw.is_valid():
+		_cam_tw.kill()
+	_moves += 1   # a camera move still under way does not come back over the new view
+	_punch = 0.0
 	_view_size = size
 	_view_off = offset_px
-	size *= _zoom
-	cam.size = size
-	var px := size / 900.0
-	cam.position = Vector3(0, 0.6, 0) + cam.basis.z * 40.0 - cam.basis.x * offset_px.x * px + cam.basis.y * offset_px.y * px
+	_persp = persp
+	_cam_rot = rot
+	cam.projection = Camera3D.PROJECTION_PERSPECTIVE if persp else Camera3D.PROJECTION_ORTHOGONAL
+	cam.fov = FIGHT_FOV
+	cam.rotation_degrees = rot
+	cam_size = size * _zoom   # (the setters place the camera)
+	cam_focus = focus
+	_turn_overheads()
+
+
+func _fight_view() -> void:
+	set_view(FIGHT_SIZE, Vector2(-215, 10 - ui_bottom / 2.0), true, FIGHT_ROT, FIGHT_FOCUS)
+
+
+func _place_cam() -> void:
+	if cam == null:
+		return
+	var px := cam_size / 900.0
+	var sz := cam_size * (1.0 - _punch)
+	if not _persp:
+		cam.size = sz
+	var d := sz / (2.0 * tan(deg_to_rad(cam.fov) / 2.0)) if _persp else 40.0
+	cam.position = cam_focus + cam.basis.z * d - cam.basis.x * _view_off.x * px + cam.basis.y * _view_off.y * px
+
+
+## The bars and signs over each fighter face the camera: turned again when the view changes.
+func _turn_overheads() -> void:
+	for f in figures.values():
+		f.face(cam.global_transform.basis)
+
+
+var _moves := 0
+
+## R101: a room opens: the camera comes down out of the dark onto the field.
+func enter_move() -> void:
+	if not feel or not _persp:
+		return
+	var f0 := cam_focus
+	var s0 := cam_size
+	cam_focus = f0 + Vector3(0, 0.4, -1.4)
+	cam_size = s0 * 1.2
+	await cam_move(f0, s0, 0.95)
+
+
+## R101: a big moment (a boss falls, your strongest spell lands): the camera leans in toward it a little, holds, and
+## goes back, unless the view changed meanwhile.
+func lean_in(at: Vector3, share := 0.3, zoom := 0.88, t_in := 0.35, hold := 0.6, t_out := 0.6) -> void:
+	if not feel or not _persp:
+		return
+	var f0 := cam_focus
+	var s0 := cam_size
+	var id := _moves
+	await cam_move(f0.lerp(Vector3(at.x, f0.y, at.z), share), s0 * zoom, t_in)
+	if id != _moves:
+		return
+	await get_tree().create_timer(hold).timeout
+	if id != _moves:
+		return
+	await cam_move(f0, s0, t_out)
+
+
+## A slow move of the camera to another focus and size (big moments); returns when there.
+func cam_move(focus: Vector3, size: float, t: float) -> void:
+	if _cam_tw and _cam_tw.is_valid():
+		_cam_tw.kill()
+	_cam_tw = create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_cam_tw.set_ignore_time_scale(true)   # a stopped world does not stop the camera
+	_cam_tw.tween_property(self, "cam_focus", focus, t)
+	_cam_tw.tween_property(self, "cam_size", size, t)
+	await get_tree().create_timer(t, true, false, true).timeout   # (not the tween's end: a newer move may kill it)
 
 
 func _process(dt: float) -> void:
 	_t += dt
+	_feel_step(dt)
 	_ring.rotation.y += dt * 1.2
 	for i in _torches.size():
 		_torches[i].light_energy = 1.4 + 0.25 * sin(_t * 7.0 + i * 1.7) + 0.12 * sin(_t * 13.0 + i)
@@ -1332,27 +1425,63 @@ func yard_layout(units: Array) -> Dictionary:
 
 
 # ---------- the fighters
-## Where a unit stands: your side on the left (-X), the foes on the right (+X); the front rows face each other.
-## A row of more than four is staggered (every second one half a step further back) and spread wider, so a full army
-## (or a raised boss among it) does not stand shoulder in shoulder.
-func slot_pos(side: String, row: String, i: int, n: int) -> Vector3:
-	var x := 1.6 if row == "f" else 3.7
-	var spread := minf(1.35, 6.4 / maxf(1.0, n))
-	if n > 4:
-		spread = minf(1.45, 7.4 / maxf(1.0, n - 1))
-		if i % 2 == 1:
-			x += 0.95
-	var z := (i - (n - 1) / 2.0) * spread
+## R101: where a unit stands, seen through the fight's lens: your side on the left (-X), the foes on the right (+X),
+## the front rows facing each other across an open middle. A row is laid out in files of up to FILE_MAX, one behind
+## the other (away from the middle), each file filled from its centre out and every second file shifted half a step,
+## so nobody stands straight behind another; the back row's files start behind the front row's.
+const FILE_MAX := 4
+const FILE_STEP := 1.15   # between files (along X)
+const RANK_STEP := 1.4   # between fighters in a file (along Z, into the room)
+const FRONT_X := 1.5   # how far from the middle the front file stands
+const SLANT := 0.2   # how far out each rank further back stands
+const FIELD_Z := -0.6   # the middle of the field in depth (the back wall is nearer than the front edge)
+
+func _files(n: int, fm := FILE_MAX) -> Array:   # how many fighters stand in each file of a row of n
+	var out: Array = []
+	var left := n
+	var nf := ceili(float(n) / fm)
+	for i in nf:
+		var m := ceili(float(left) / (nf - i))
+		out.append(m)
+		left -= m
+	return out
+
+
+func slot_pos(side: String, row: String, i: int, n: int, start := -1, fm := FILE_MAX) -> Vector3:
+	# start: the file this row begins at (the back row begins behind the front row's files); fm: the most in a file
+	if start < 0:
+		start = 0 if row == "f" else 1
+	var files := _files(n, fm)
+	var fi := 0
+	var j := i
+	while fi < files.size() - 1 and j >= int(files[fi]):
+		j -= int(files[fi])
+		fi += 1
+	var m := int(files[fi])
+	var order := range(m)   # the first of a file takes its centre, then out to either side
+	var mid := (m - 1) / 2.0
+	order.sort_custom(func(x, y): return absf(x - mid) < absf(y - mid) or (absf(x - mid) == absf(y - mid) and x > y))
+	var file := start + fi
+	# the file slants: the further back, the further out, so each one shows over the shoulder of the one in front
+	var x := FRONT_X + file * FILE_STEP + (mid - float(order[j])) * SLANT
+	var z := FIELD_Z + (float(order[j]) - mid) * RANK_STEP + (RANK_STEP * 0.5 if file % 2 == 1 and m < fm else 0.0)
 	return Vector3(x if side == "foe" else -x, 0, z)
 
 
 func layout(units: Array) -> Dictionary:
-	# units: the dictionaries of one side; returns key -> position, front and back rows laid out apart
+	# units: the dictionaries of one side; returns key -> position, front and back rows laid out apart. A side too
+	# big for four files of four (a grown crypt's army) stands five deep instead.
 	var out := {}
-	for row in ["f", "b"]:
-		var line := units.filter(func(u): return str(u.get("row", "f")) == row)
-		for i in line.size():
-			out[str(line[i].key)] = slot_pos(str(line[i].get("side", "ally")), row, i, line.size())
+	var front := units.filter(func(u): return str(u.get("row", "f")) != "b")
+	var back := units.filter(func(u): return str(u.get("row", "f")) == "b")
+	var fm := FILE_MAX
+	if _files(front.size()).size() + _files(back.size()).size() > 4:
+		fm = FILE_MAX + 1
+	var nf := _files(front.size(), fm).size()
+	for i in front.size():
+		out[str(front[i].key)] = slot_pos(str(front[i].get("side", "ally")), "f", i, front.size(), 0, fm)
+	for i in back.size():   # the back row stands behind the front row's files (or at the front, if nobody is there)
+		out[str(back[i].key)] = slot_pos(str(back[i].get("side", "ally")), "b", i, back.size(), maxi(1, nf) if nf > 0 else 0, fm)
 	return out
 
 
@@ -1430,7 +1559,7 @@ func sync(state: Dictionary, animate_new := true) -> void:
 			"yard":
 				set_view(YARD_VIEW, Vector2(-275, 110 - ui_bottom / 2.0))
 			_:
-				set_view(11.0, Vector2(-190, 30 - ui_bottom / 2.0))
+				_fight_view()
 	set_weather(state.get("wx", {}) if state.get("wx") is Dictionary else {})
 	if place:
 		set_target("")
@@ -1723,20 +1852,42 @@ func _impact(k: String, f: Figure, strong := false) -> void:
 	var e = _fx.get(k)
 	if e is Dictionary and not _shown.has(k):
 		_shown[k] = true
-		var d := int(e.get("d", 0))
-		if d > 0:
-			var big := float(d) >= 0.25 * maxf(1.0, float(f.data.get("max", 1)))
-			_float_text(f.head_point(), str(d) + (" weak" if e.get("w") == "weak" else ""), Color("ff6a4a"), big)
-			if big:
-				shake(0.05)
-		var h := int(e.get("h", 0))
-		if h > 0:
-			_float_text(f.head_point() + Vector3(0, 0.3, 0), "+" + str(h), Color("9fe07a"))
+		_show_numbers(f, e)
 	if strong:
 		shake(0.1)
 
 
-var _shake_tw: Tween
+## The share of its life the turn's blows took from k (the first blow carries the turn's total; later ones count light).
+func _frac(k: String, f: Figure) -> float:
+	var e = _fx.get(k)
+	if not e is Dictionary or _shown.has(k):
+		return 0.08
+	return float(e.get("d", 0)) / maxf(1.0, float(f.data.get("max", 1)))
+
+
+## R101: numbers read at a glance: what your side deals is bone-white (tinted by its damage type: fire, frost, rot,
+## shadow), what your side takes is red, a heavy blow is gold, bigger and slammed in; heals are green. Several on the
+## same fighter stack instead of covering each other.
+const NUM_TYPE := {"fire": Color("f08a4a"), "frost": Color("dff0ee"), "rot": Color("d8de6a"), "shad": Color("b0a49c")}
+
+func _show_numbers(f: Figure, e: Dictionary) -> void:
+	var d := int(e.get("d", 0))
+	var theirs := f.side == "foe"
+	if d > 0:
+		var big := float(d) >= 0.25 * maxf(1.0, float(f.data.get("max", 1)))
+		var c := Color("f4e9cf") if theirs else Color("ff5a3a")
+		var ty := str(e.get("ty", ""))
+		if theirs and NUM_TYPE.has(ty):
+			c = c.lerp(NUM_TYPE[ty], 0.7)
+		if big and theirs:
+			c = Color("ffd05a")
+		_float_text(f.head_point() + Vector3(0, 0.2, 0), str(d) + (" weak" if e.get("w") == "weak" else ""), c, big, f.key)
+		if big:
+			shake(0.05)
+	var h := int(e.get("h", 0))
+	if h > 0:
+		_float_text(f.head_point() + Vector3(0, 0.3, 0), "+" + str(h), Color("9fe07a"), false, f.key)
+
 
 ## R97: a boss's entrance: the camera closes on it, it rears up with a dark ring and the room shakes, then the
 ## camera draws back to the whole field. Returns when the camera is back.
@@ -1744,16 +1895,9 @@ func boss_intro(key: String, hold := 1.5) -> void:
 	if not figures.has(key):
 		return
 	var f: Figure = figures[key]
-	var size0 := cam.size
-	var pos0 := cam.position
-	var at: Vector3 = f.global_position.lerp(f.head_point(), 0.7)   # a little high: the fight bar covers the bottom
-	var look := pos0 - cam.basis.z * 40.0   # the point the camera's centre sits on, in the plane through the field
-	var d := at - look
-	var to := pos0 + cam.basis.x * d.dot(cam.basis.x) + cam.basis.y * d.dot(cam.basis.y)
-	var tw := create_tween().set_parallel(true)
-	tw.tween_property(cam, "size", size0 * 0.48, 0.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tw.tween_property(cam, "position", to, 0.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	await tw.finished
+	var size0 := cam_size
+	var focus0 := cam_focus
+	await cam_move(f.global_position.lerp(f.head_point(), 0.6), size0 * 0.5, 0.7)
 	f.cast()
 	_ring_pulse(f.home + Vector3(0, 0.06, 0), Color("b0302a"), 2.2, 0.6)
 	_sparks(f.home + Vector3(0, 0.3, 0), Color("ff5a3a"), 24, 2.6)
@@ -1762,22 +1906,92 @@ func boss_intro(key: String, hold := 1.5) -> void:
 	Sound.play("boss")
 	shake(0.35, 0.5)
 	await get_tree().create_timer(hold).timeout
-	var back := create_tween().set_parallel(true)
-	back.tween_property(cam, "size", size0, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	back.tween_property(cam, "position", pos0, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	await back.finished
+	await cam_move(focus0, size0, 0.6)
 
 
-func shake(amount: float, t := 0.28) -> void:
-	if _shake_tw: _shake_tw.kill()
-	_shake_tw = create_tween()
-	var steps := 6
-	for i in steps:
-		var f := amount * (1.0 - float(i) / steps)
-		_shake_tw.tween_property(cam, "h_offset", randf_range(-f, f), t / steps)
-		_shake_tw.parallel().tween_property(cam, "v_offset", randf_range(-f, f), t / steps)
-	_shake_tw.tween_property(cam, "h_offset", 0.0, 0.05)
-	_shake_tw.parallel().tween_property(cam, "v_offset", 0.0, 0.05)
+## R101: the camera's answer to a blow. shake() adds "trauma" that dies away (the view trembles by its square, so
+## small knocks stay small); kick() jolts it along the blow's line; punch() closes in a hair and lets go. All three
+## follow the Screen shake option (Off, Soft, Full) and are skipped by smoke and hunt runs.
+static var shake_amt := 1.0   # Options: 0, 0.5 or 1
+static var hitstop_on := true   # Options: the brief stop on a heavy blow
+var feel := true   # main turns it off for smoke and hunt runs
+var _trauma := 0.0
+var _kick := Vector2.ZERO
+var _punch := 0.0
+var _shake_t := 0.0
+var _stops := 0
+
+func shake(amount: float, _t := 0.28) -> void:
+	if not feel:
+		return
+	_trauma = minf(1.0, _trauma + amount * 2.6)
+
+
+func kick(dir: Vector3, amount: float) -> void:
+	if not feel or cam == null:
+		return
+	_kick += Vector2(dir.dot(cam.global_transform.basis.x), dir.dot(cam.global_transform.basis.y)) * amount
+
+
+func punch(amount: float) -> void:
+	if not feel:
+		return
+	_punch = clampf(maxf(_punch, amount), 0.0, 0.12)
+	_place_cam()
+
+
+## A heavy blow stops the world for a breath (the hit lands harder for it). Real time, not game time.
+func hitstop(t: float) -> void:
+	if not feel or not hitstop_on or t <= 0.0:
+		return
+	_stops += 1
+	Engine.time_scale = 0.05
+	await get_tree().create_timer(t, true, false, true).timeout
+	_stops -= 1
+	if _stops <= 0:
+		_stops = 0
+		Engine.time_scale = 1.0
+
+
+func _feel_step(dt: float) -> void:
+	if _trauma <= 0.0 and _kick.length_squared() < 0.000001 and _punch <= 0.0:
+		if cam and (cam.h_offset != 0.0 or cam.v_offset != 0.0):
+			cam.h_offset = 0.0
+			cam.v_offset = 0.0
+		return
+	var rdt := dt / maxf(Engine.time_scale, 0.001) if _stops == 0 else 0.0   # frozen while the world is stopped
+	_trauma = maxf(0.0, _trauma - rdt * 2.0)
+	_shake_t += rdt * 30.0
+	var amp := _trauma * _trauma * 0.32 * shake_amt * (cam_size / 11.0)
+	var nx := sin(_shake_t * 1.13) + 0.5 * sin(_shake_t * 2.71 + 1.3)
+	var ny := sin(_shake_t * 1.37 + 0.7) + 0.5 * sin(_shake_t * 3.07 + 2.1)
+	_kick = _kick.lerp(Vector2.ZERO, 1.0 - exp(-rdt * 12.0))
+	cam.h_offset = amp * nx / 1.5 + _kick.x * shake_amt
+	cam.v_offset = amp * ny / 1.5 + _kick.y * shake_amt
+	if _punch > 0.0:
+		_punch = maxf(0.0, _punch - rdt * 0.12)
+		_place_cam()
+
+
+## Where a blow from src lands on tgt: the struck one is thrown back, the camera answers, and a heavy blow (a quarter
+## of its life or more) or a killing one stops the world for a breath. frac: the share of its life the blow took.
+func _hit_feel(from: Vector3, tgt: Figure, frac: float, boss_blow := false, mine := false) -> void:
+	if tgt == null:
+		return
+	var heavy := frac >= 0.25 or boss_blow
+	tgt.knock(from, 0.1 + 0.32 * clampf(frac * 2.0, 0.0, 1.0) + (0.12 if boss_blow else 0.0))
+	if not feel:
+		return
+	var dir := tgt.global_position - from
+	dir.y = 0
+	if dir.length() > 0.01:
+		kick(dir.normalized(), 0.05 + (0.08 if heavy else 0.0))
+	if heavy:
+		hitstop(0.085 if not boss_blow else 0.12)
+		punch(0.035 if not boss_blow else 0.05)
+		_sparks(tgt.global_position + Vector3(0, 0.08, 0), Color("6a6052"), 8, 0.7)   # dust off the floor
+	elif mine:
+		hitstop(0.04)   # your own blow always lands with a little weight
 
 
 func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
@@ -1801,6 +2015,7 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 			"strike", "spear", "siphon", "ult", "burst":
 				var hero: Figure = figures.get("p")
 				if hero and tgt:
+					hero.rim_flash()
 					match kind:
 						"strike":
 							hero.lunge_to(tgt.home, beat)
@@ -1815,7 +2030,11 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 							_bolt(hero.head_point(), tgt.head_point(), Color("7dff9a") if kind != "ult" else Color("e8d27a"), beat)
 					await get_tree().create_timer(beat * 0.5).timeout
 					tgt.flash()
+					var fr := _frac(k, tgt)
 					_impact(k, tgt, kind == "ult")
+					_hit_feel(hero.global_position, tgt, fr, kind == "ult", true)
+					if kind == "ult":
+						lean_in(tgt.global_position, 0.25, 0.9, 0.25, 0.35, 0.5)
 					var hit_at := tgt.head_point() - Vector3(0, 0.25, 0)
 					match kind:
 						"strike":
@@ -1838,6 +2057,7 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 			"mhit", "hurt", "kit":
 				var src: Figure = figures.get(by)
 				if src and tgt:
+					src.rim_flash()
 					await _blow(src, tgt, beat)
 				if tgt:
 					tgt.flash()
@@ -1847,7 +2067,10 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 						Vfx.play(self, "big_hit", tgt.head_point() - Vector3(0, 0.25, 0), 2.0, Color(1, 0.85, 0.75), 0.45)
 						if tgt.side != "foe" or not str(tgt.data.get("role", "")).is_empty():
 							Vfx.play(self, "blood", tgt.head_point() - Vector3(0, 0.3, 0), 1.1, Color(0.75, 0.2, 0.18), 0.45)
-					_impact(k, tgt, kind == "kit" and by != "" and by != "p" and figures.has(by) and figures[by].data.get("boss", false))
+					var boss_blow: bool = kind == "kit" and by != "" and by != "p" and figures.has(by) and figures[by].data.get("boss", false)
+					var fr2 := _frac(k, tgt)
+					_impact(k, tgt, boss_blow)
+					_hit_feel(src.global_position if src else tgt.global_position + Vector3(tgt.facing, 0, 0), tgt, fr2, boss_blow, by == "p")
 				await get_tree().create_timer(beat * 0.55).timeout
 			"ward", "mend":
 				if tgt:
@@ -1869,7 +2092,12 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 					Vfx.play(self, "smoke", tgt.global_position + Vector3(0, 0.45, 0), 1.6, Color(0.45, 0.42, 0.4, 0.8), 1.1, 0.6)
 					if tgt.data.get("boss", false):
 						Vfx.play(self, "blast", tgt.head_point(), 2.6, Color(1, 0.8, 0.7), 0.9, 0.5)
-					shake(0.12 if tgt.data.get("boss", false) else 0.06)
+						hitstop(0.2)   # R101: a boss falls: the world stops, the camera leans in on it
+						punch(0.08)
+						lean_in(tgt.global_position, 0.35, 0.8, 0.4, 0.9, 0.7)
+					elif tgt.side == "foe":
+						hitstop(0.05)
+					shake(0.14 if tgt.data.get("boss", false) else 0.05)
 					await get_tree().create_timer(beat * 0.6).timeout
 			"boss", "phase", "charge":
 				if tgt:
@@ -1888,40 +2116,47 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 func numbers(fx: Dictionary) -> void:
 	for k in fx.keys():
 		var f: Figure = figures.get(str(k))
-		if f == null or _shown.has(str(k)):
+		if f == null or _shown.has(str(k)) or not fx[k] is Dictionary:
 			continue
-		var d := int(fx[k].get("d", 0))
-		var h := int(fx[k].get("h", 0))
-		if d > 0:
-			_float_text(f.head_point(), str(d) + (" weak" if fx[k].get("w") == "weak" else ""), Color("ff6a4a"))
-		if h > 0:
-			_float_text(f.head_point() + Vector3(0, 0.3, 0), "+" + str(h), Color("9fe07a"))
+		_shown[str(k)] = true
+		_show_numbers(f, fx[k])
 
 
-func _float_text(at: Vector3, txt: String, c: Color, big := false) -> void:
+var _stack := {}   # fighter key -> how many of its numbers are still rising
+
+func _float_text(at: Vector3, txt: String, c: Color, big := false, who := "") -> void:
 	var l := Label3D.new()
 	l.text = txt
-	l.font_size = 64 if big else 44
+	l.font_size = 72 if big else 46
 	var f: Font = preload("res://scripts/gothic.gd").heading_font()
 	if f:
 		l.font = f
-	l.pixel_size = 0.006
+	l.pixel_size = 0.0062
 	l.modulate = c
-	l.outline_size = 10
-	l.outline_modulate = Color(0, 0, 0, 0.95)
+	l.outline_size = 14 if big else 11
+	l.outline_modulate = Color(0.16, 0.02, 0.0, 0.95) if big else Color(0, 0, 0, 0.95)
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.no_depth_test = true
 	l.render_priority = 8
 	l.outline_render_priority = 7
 	add_child(l)
-	l.global_position = at
-	l.scale = Vector3.ONE * 0.4
+	var n := int(_stack.get(who, 0)) if who != "" else 0
+	if who != "":
+		_stack[who] = n + 1
+	l.global_position = at + Vector3(0, 0.34 * n, 0)
+	l.scale = Vector3.ONE * (1.8 if big else 0.5)
 	var tw := l.create_tween().set_parallel(true)
-	tw.tween_property(l, "scale", Vector3.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)   # pops, then rises
-	tw.tween_property(l, "position:x", l.position.x + randf_range(-0.25, 0.25), 1.1)
-	tw.tween_property(l, "position:y", l.position.y + 0.9, 1.1).set_ease(Tween.EASE_OUT)
-	tw.tween_property(l, "modulate:a", 0.0, 1.1).set_delay(0.4)
-	tw.chain().tween_callback(l.queue_free)
+	if big:   # slammed in: big, then down to size with a little bounce
+		tw.tween_property(l, "scale", Vector3.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	else:   # pops
+		tw.tween_property(l, "scale", Vector3.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(l, "position:x", l.position.x + randf_range(-0.18, 0.18), 1.2)
+	tw.tween_property(l, "position:y", l.position.y + (0.7 if big else 0.85), 1.2).set_delay(0.12).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tw.tween_property(l, "modulate:a", 0.0, 0.5).set_delay(0.85 if big else 0.6)
+	tw.chain().tween_callback(func():
+		if who != "":
+			_stack[who] = maxi(0, int(_stack.get(who, 1)) - 1)
+		l.queue_free())
 
 
 func _bolt(a: Vector3, b: Vector3, c: Color, t: float) -> void:
@@ -2260,6 +2495,18 @@ func fx_demo() -> void:
 	Vfx.play(self, "wisp", ours[0].home + Vector3(0, 0.55, 0), 1.5, Color(0.45, 1.0, 0.65, 0.85), 1.4)
 	if figures.has("p"):
 		Vfx.play(self, "ring", figures["p"].global_position + Vector3(0, figures["p"]._height * 0.5, 0), 1.8, Color(0.72, 0.82, 1.0, 0.7), 1.0)
+	# R101: the numbers and the blows' weight: a heavy blow (gold, slammed), a fire one, one your side takes, a heal
+	await get_tree().create_timer(beat * 0.45).timeout
+	var mx := float(foes[0].data.get("max", 100))
+	_show_numbers(foes[0], {"d": int(mx * 0.4)})
+	_hit_feel(ours[0].global_position, foes[0], 0.4)
+	if foes.size() > 1:
+		_show_numbers(foes[1], {"d": int(float(foes[1].data.get("max", 100)) * 0.1), "ty": "fire"})
+		_hit_feel(ours[1].global_position, foes[1], 0.1)
+	_show_numbers(ours[0], {"d": 37, "h": 0})
+	_hit_feel(foes[0].global_position, ours[0], 0.15)
+	if ours.size() > 2:
+		_show_numbers(ours[ours.size() - 1], {"d": 0, "h": 52})
 
 
 ## R84: the title screen's look at the yard: closer, the fire to the right of the title; the next sync sets its own view.
