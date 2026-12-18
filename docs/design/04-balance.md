@@ -29,6 +29,26 @@ bot (the Godot port plays the same dice, checked in R52 and at the cut-over).
 
 ## 4.2 Current measurements
 
+### R107, the New Game+ rival (Godot, 2026-12-18, seeds 7700-7711, 12 full bots: 100 days, then NG+1 to NG+5 at 60 days each)
+
+**Why.** B17: after R106 the rival won ~57% of New Game+ duels (118 duels here) against 65-75%. A per-duel log of the
+bot (`LOTD_RLOG=1`, below) showed the rate flat from NG+1 (61%) to NG+5 (57%), so the ascension rules were not the cause.
+A cycle meets the rival earlier in its climb: 60-day cycles leave out the late duels the first game wins at level 32+
+(85%), and at the same level the NG+ army trails (hero level 15-25: 64% first game, 55% NG+).
+
+**What changed:** `RIVAL_NGP` 0.8 (`game_rival_trials.gd`): in New Game+ the rival comes with 80% of its HP and attack.
+The New Game+ notice says so (EN and TR). The first game is untouched: its bots read the same to the digit.
+
+| | Before | After |
+|---|---|---|
+| Rival, first game | 72% of 29 | 72% of 29 (the same duels) |
+| Rival, NG+1-5 pooled | 57% of 118 | 68% of 116 |
+| Rival per cycle NG+1..5 | 61/58/55/54/57% | 64/74/70/58/75% |
+| Gates, sieges, Tower, gold, expeditions, crypt raids | R106's curve | unchanged (within a seed's noise) |
+
+Where the rival waits matters far more than its weight: in NG+ the duels in the Hollow Cathedral are won 6 of 25 even
+at 80%, the first three gates 41 of 46 (see B18).
+
 ### R106, New Game+ (Godot, 2026-12-18, seeds 7700-7707, 8 full bots: 100 days, then NG+1 to NG+5 at 60 days each)
 
 **Why.** The bug hunt (#199) saw NG+3/5 bots clear the Rat Warren 13-29%. Measured properly, the realistic curve (one
@@ -232,10 +252,9 @@ Open problems first; the B-numbers are named by the roadmap.
 | B4 | The `full` bot's Rift depth (~13) is far below `market` (~31) because it spends days elsewhere | Measure the Rift with a dedicated probe, not the 100-day average | R9 |
 | B5 | Trial scores floor out for over-leveled players | Trials use Throne strength and a fair level per tier; foes carry kits. Revisit with boss kits | R1, R2 |
 | B6 | Balance has never been checked by a human | R41: still open, no log yet (see the play log table). The tool is ready: Records, Export play log, then the bot with `{"log":...}` (4.6) | R15, R41 |
+| B18 | The rival in a deep gate | R107: the rival's stats come from the top gate open to your level, but it takes the foe attack and armor of the gate it waits in (`DIFF.foeAtk`, `DIFF.armor`), so it is easy in the first three gates (~90%) and nearly unbeatable in the Hollow Cathedral (foe attack x9.45: 6 of 25 NG+ duels, 0 of 4 first-game). Both games' bands hold only as an average of the two. Idea: build the rival's gate factors from the gate its stats come from; then retune `RIVAL_HP`/`RIVAL_ATK` for the first game | R107 |
 
-| B17 | The New Game+ rival | R106: ~54% pooled over NG+1-5 (2 fights a cycle, so +-12 a cycle) against 65-75%; it takes no NG+ foe growth now, so what is left is the rules' weight on the army | R106 |
-
-**Closed:** the Rat Warren and sieges in New Game+ (R106, 4.2). B15 (rival won 58%) and B16 (the Tower's XP lifted the hero ~8 levels), both in R104 by fading the Tower's floor XP below the hero's level (4.2). B9 (expeditions too safe), B10 (full Tower low), B11 (B-gate tier advice), B12 (the abbey never opens), B13 (the Purge never fought), all in R102 (4.2). B2 (Constitution builds trailed Strength and Intelligence); B7 (Daily quest is a free stat point a day (~100 points over a game)); B8 (Hero could carry rooms alone, then fell far behind the army late); B14 (180 lines still English in Turkish mode). Their history is in [history/balance-to-r41.md](history/balance-to-r41.md).
+**Closed:** B17, the New Game+ rival (R107, 4.2). The Rat Warren and sieges in New Game+ (R106, 4.2). B15 (rival won 58%) and B16 (the Tower's XP lifted the hero ~8 levels), both in R104 by fading the Tower's floor XP below the hero's level (4.2). B9 (expeditions too safe), B10 (full Tower low), B11 (B-gate tier advice), B12 (the abbey never opens), B13 (the Purge never fought), all in R102 (4.2). B2 (Constitution builds trailed Strength and Intelligence); B7 (Daily quest is a free stat point a day (~100 points over a game)); B8 (Hero could carry rooms alone, then fell far behind the army late); B14 (180 lines still English in Turkish mode). Their history is in [history/balance-to-r41.md](history/balance-to-r41.md).
 
 ## 4.5 Levers
 
@@ -253,7 +272,7 @@ Open problems first; the B-numbers are named by the roadmap.
 | `CON_*`, `STR_*`, `INT_*` | `game_player.gd` | What each stat point gives |
 | `RAISE_*`, `SHATTER_*` | `game_runs.gd` | Army growth and loss |
 | `SIEGE_*` | `game_phases_town.gd` | Siege strength and pay |
-| `RIVAL_*` | `game_rival_trials.gd` | Rival strength, schedule, stash |
+| `RIVAL_*` | `game_rival_trials.gd` | Rival strength, schedule, stash; `RIVAL_NGP` (R107) its HP and attack in New Game+ |
 | `TW_XP_FADE`, `TW_XP_MIN` | `game_runs.gd` | How fast the Tower's floor XP bonus fades on foes below the hero (R104); through the hero's level it moves the rival (`SB_GROW`), the empower ceiling (hero level + 2) and so the late purse |
 | `ARC_*`, `RECL_K`, `BOOK_K` | `game_rival_arc.gd` | The rival's war: chapters, their siege, their gate, the Reckoning |
 | `TRIAL_*` | `game_rival_trials.gd` | Trial strength, par, hearts |
@@ -294,6 +313,7 @@ $B '{"tiers":{"gates":[3,4,5],"heats":[1,2,3],"near":20,"every":3}}'   # tier ad
 $B '{"seed":7700,"bots":20,"modes":["market"],"ngp":1,"asc":[...]}'    # New Game+ and ascension rules
 $B '{"days":100,"modes":["full"],"cycles":5,"cycleDays":60}'          # one bot playing NG+1..5 after its first game (R106)
 $B '{"days":60,"modes":["full"],"tune":{"GameData.NGP_MATCH":0.25}}'  # a tuned copy: sets rules constants first
+LOTD_RLOG=1 python3 godot/dev/bots_par.py OUT OPTS SEED N            # also OUT/<seed>.rlog: one line per rival duel (R107)
 $B '{"log":"path/to/play-log.json"}'                         # replay a human play log (Records, Export play log)
 $B '{"bots":1,"days":30,"modes":["full"],"saveAt":[10,20,30]}'         # also print the bot's saves on those days
 ```
