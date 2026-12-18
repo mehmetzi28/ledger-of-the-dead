@@ -54,8 +54,9 @@ func nonfinite(v, path: String, out: Array) -> void:
 		for k in v: nonfinite(v[k], path + "." + str(k), out)
 
 
-func save_text() -> String:   # the day's omen is rolled when first read and a past day's plan is dropped when read: both settled first
+func save_text() -> String:   # the day's omen and gate mod are rolled when first read and a past day's plan is dropped when read: all settled first
 	L_GameGateRules.omen()
+	L_GameGateRules.dayMod()
 	var s = J.json_parse(J.s(J.json_stringify(L_GameData.S)))
 	s.erase("savedAt")
 	if s.get("plan") is Dictionary and s.plan.get("day") != s.get("day"): s.erase("plan")
@@ -175,6 +176,10 @@ func _init() -> void:
 		if rt > 0 and i % rt == rt - 1 and str(r.state.get("mode")) == "town":
 			roundtrip(i, last)
 			r = J.mcall(br, "handle", [{"cmd": "state"}])
+	if o.has("out"):   # --out=PATH: the save as it ends, to start a --hunt from
+		var f := FileAccess.open(str(o.out), FileAccess.WRITE)
+		f.store_string(J.s(J.mcall(br, "handle", [{"cmd": "export"}]).data.save))
+		f.close()
 	print("FUZZ modes " + JSON.stringify(modes))
 	print("FUZZ actions " + JSON.stringify(acts))
 	print("FUZZ done: %d presses, day %s -> %s, %d bad, %d s" % [n, day0, L_GameData.S.get("day"), bad, (Time.get_ticks_msec() - t0) / 1000])

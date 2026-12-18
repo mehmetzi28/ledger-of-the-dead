@@ -698,6 +698,10 @@ static func _top():
 			J.fcall(ok_3, [not L_GameArmy.charmKinds().has("Ink Wraith"), "no charm without an echo"])
 			J.fcall(eq_3, [L_GameArmy.craftWhy("Ink Wraith"), "No charm comes from it."])
 			J.fcall(ok_3, [L_GameArmy.charmKinds().has("Tunnel Rat") or L_GameArmy.charmKinds().size() > 10, "other charms stay"])
+			var nm = {"name": "Gutter Saint", "g": 3.0, "node": "cr", "sg": 1.0, "lr": 1.0}
+			L_GameData.S["nem"] = [nm]
+			L_GameSpokes.spkSiegeEnd()
+			J.fcall(ok_3, [not nm.has("node") and L_GameSpokes.nemNode(nm) == "g3", "a nemesis back from a siege is home the way a load reads it"])
 		])
 		J.fcall(test_3, ["Bug hunt 3 (bot playthroughs): deepening a scar that costs mana leaves the mana bar inside its new top", func():
 			var P_ = L_GameData.S.player
