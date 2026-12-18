@@ -35,6 +35,7 @@ field and Models/Paintings are on the Options panel (top bar, the title screen, 
 | `scripts/world.gd` | The valley map and the town plan in 3D, from the same tables the pages read (`VALLEY_NODES`, `VALLEY_ROADS`, `TOWN_PLAN`, what you have seen, building levels, burnt or unpaid buildings, badges). Every place is a landmark you can click: it presses the same button as the map page. |
 | `scripts/main.gd` | The title screen, the top bar, the action bar, the log, banners, the Options panel, and the sheet and rail where every other screen is drawn. |
 | `scripts/screens.gd` | The native screens (market, army, items, skills, gates, bestiary, raise, Pit, Temple, crypt...) and the fight's command bar, drawn from `L_Screens` data. |
+| `scripts/guide.gd` | R105: the first hour's guide on screen: the welcome, one card over the field (a tip or the next first step, from `state.guide`), a gold ring on the button it means (controls wear their press as meta `ak`), and "New" seals on the tabs of systems just opened. |
 | `scripts/hud.gd` | The hero plate (medallion, HP and mana bars, XP) and the top chips (day, watches, gold, weather). |
 | `scripts/page.gd` | Lays the other screens out from the layout tree: rows, columns, grids and framed windows around styled text, the painted icons, stat glyphs and coins inline, buttons, dropdowns, text fields, bars and folds. |
 

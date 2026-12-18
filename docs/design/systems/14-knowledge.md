@@ -18,6 +18,14 @@ link in town): core tips (the first hour) and moment tips show when their moment
 system was introduced that day, so at most one new system arrives a day (`TIP_META`, `S.tips.pace`). Every town panel
 heading carries a "?" that opens its Codex page (`H_CX`, `cxHeads`).
 
+**The guide** (R105, `game_guide.gd`, drawn by `scripts/guide.gd`): the tips had not reached the Godot screens since the
+port; now one card at a time shows over the field: a welcome on a fresh game (Guide me / I know the way), the current
+tip, or the next of the first steps, and a gold ring on the button it means (`POINT`, `STEP_POINT`). Nine moment tips
+of its own teach what the first fights need (Soul Siphon's numbers, the signs over foes, badly hurt, out of mana, the
+boss is next, a level gained, gear to wear, the Army page, watches). A system that opens wears a "New" seal on its tab
+until its page is opened. Options: tips on or off, start the guide again. All of it is kept in `S.tips`. Spec:
+[R105](../rounds/R105-tutorial-and-first-hour.md).
+
 **Finished cuts, R37 PR A** (`game_cuts.gd`): the War table names the target's two foe kits with their answers (an
 answering role: Fight +3%); a gate can be sent at a difficulty you have cleared there (`t.h`: its foes and gold); Vane
 Abbey is a 3-night target once open (its trophies, 5% a night of a Regalia piece); once a week 5 shards buy a second

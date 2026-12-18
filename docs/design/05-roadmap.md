@@ -13,7 +13,8 @@ GDScript (phase 7), its busy screens are drawn by Godot from the rules' data (ph
 had a look-and-feel pass (R66-R99), and the art moved to darkened CC0 packs (A1-A5, A3b, Q1, A6). R102 re-measured the
 full bot in Godot and closed B9-B13 by tying the Inquisition, expeditions, the Tower, the story and the abbey together.
 R104 faded the Tower's floor XP below the hero's level, which brought the rival (B15), the Tower's XP (B16) and the
-late purse back into their bands, and measured the market bot in Godot. Two connection gaps are open (G10 partly,
+late purse back into their bands, and measured the market bot in Godot. R105 made the first hour teach the game: a
+welcome, one guide card at a time pointing at the button it means, and the R18 tips back on screen. Two connection gaps are open (G10 partly,
 G50); the per-system "off" matrix still carries R41's JavaScript numbers.
 
 ## Next
@@ -42,7 +43,7 @@ Pick from the top unless something hurts more right now. None of these adds a ne
 | Balance pass | R31 | #63 | every band in 04-balance met |
 | **6. Connect and polish** | R32-R46 (R41 the second balance pass) | #70-#87 | one dawn and one board, currencies that travel, the spokes wired together, one story per minion, seasons, gods and marks everywhere |
 | Bug hunt and lean tests | | #65, #66, #88, #90 | army cap 10; Turkish complete; 785 tests in 27 files |
-| Bug hunt with bot playthroughs | | this PR | rules fuzz (dev/fuzz.gd) on bot saves and NG+; 10 fixes, mostly saves that changed on load |
+| Bug hunt with bot playthroughs | | #199 | rules fuzz (dev/fuzz.gd) on bot saves and NG+; 10 fixes, mostly saves that changed on load |
 | Godot client | | #91-#103 | the game playable in Godot over the JavaScript rules |
 | **7. The Godot game** | R47-R54 | #104-#113 | the rules, data, pages, tests and bots in GDScript, checked identical, then JavaScript removed (R53) and the hottest paths made native |
 | **8. Native screens** | R55-R64 | #114-#139 | the busy pages drawn by Godot from rules data; a click hunt in CI |
@@ -53,7 +54,8 @@ Pick from the top unless something hurts more right now. None of these adds a ne
 | Fight feel and camera | R101 | #189, #190 | fights seen through a lens from the front (your side left, the foes right), sides in files instead of long lines, lit rings per side, blows with wind-up, knockback, hit pause, a trembling and kicking camera, readable numbers, camera moves on big moments; Screen shake and Hit pause options |
 | Gameplay depth and balance | R102 | #193 | the Inquisition hears of the Throne, the phylactery and the rival and patrols the roads; honest expedition odds; pages every 2 levels so the abbey opens in a first game; B-gate tier advice; the full bot climbs the Tower weekly; B9-B13 closed |
 | UI and readability | R103 | #196 | less to read, more to see: notices as one line each (all of it on hover), one-line "What next" cards, long page intros folded under How it works, a ? seal for the market's intro, supply effects in one line, the hero's gear as pictures, choice tiles that no longer spill their words (the name big, the mode and odds small), the title's keys as key caps, every tooltip wrapped and larger; two Turkish slips fixed ("rapor..", Dismiss read Gönder) |
-| Rival and economy | R104 | this round's PR | the Tower's floor XP fades on foes below the hero's level (`twXpK`): rival 58% -> 69%, day-100 gold 8.7k -> 10.8k, level 57.5 -> 53.3; the market bot measured in Godot; a gold trace per game function for the bot (`LOTD_GSRC`); B15, B16 closed |
+| Rival and economy | R104 | #198 | the Tower's floor XP fades on foes below the hero's level (`twXpK`): rival 58% -> 69%, day-100 gold 8.7k -> 10.8k, level 57.5 -> 53.3; the market bot measured in Godot; a gold trace per game function for the bot (`LOTD_GSRC`); B15, B16 closed |
+| Tutorial and the first hour | R105 | this round's PR | the tips reach the screen again (lost since the port), a welcome on a fresh game, one guide card at a time with a gold ring on the button it means, nine moment tips for the first fights (Soul Siphon's numbers, the signs, badly hurt, the boss is next...), the first steps as a card, "New" seals on opened systems, tips on/off and start again on Options; EN and TR ([spec](rounds/R105-tutorial-and-first-hour.md)) |
 
 ## Ride-alongs
 

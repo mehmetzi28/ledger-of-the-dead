@@ -208,6 +208,7 @@ func _btn(b: Dictionary, price := 0.0) -> Button:
 	if price > 0.0:
 		label += "  ·  " + num(price)
 	var btn: Button = main._button(label, func(): main._press(str(b.a), b.get("k")), bool(b.get("on", true)), str(b.get("tip", "")))
+	main.tag_ak(btn, b.a, b.get("k"))
 	btn.add_theme_font_size_override("font_size", 16)
 	if price > 0.0:
 		btn.icon = _coin()
@@ -267,6 +268,7 @@ func _tabs(secs: Array, action: String) -> Control:
 	row.add_theme_constant_override("h_separation", 6)
 	for s in secs:
 		var b: Button = main._button(str(s.label), func(): main._press(action, str(s.k)), true)
+		main.tag_ak(b, action, s.k)
 		b.add_theme_font_size_override("font_size", 16)
 		if s.get("on", false):
 			b.add_theme_color_override("font_color", Gothic.GOLD)
@@ -1761,6 +1763,7 @@ func _doors(d: Dictionary, width: float) -> Control:   # the next room's doors: 
 		card.gui_input.connect(func(e):
 			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 				main._press("door", k))
+		main.tag_ak(card, "door", k)
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", 5)
 		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1901,6 +1904,7 @@ func _cb_tile(t: Dictionary) -> Button:
 	b.set_meta("tip", tip)   # R90: the words go on a card over the bar (main._act_card), not a plain tooltip
 	b.mouse_entered.connect(func(): main._act_card(t, b, true))
 	b.mouse_exited.connect(func(): main._act_card(t, b, false))
+	main.tag_ak(b, t.a, t.get("k"))
 	b.pressed.connect(func(): main._press(str(t.a), t.get("k")))   # R64: the hunt found the tiles never pressed anything
 	var edge := Gothic.GOLD if t.get("ans", false) else Color("3a342c")
 	for st in ["normal", "hover", "pressed", "disabled", "focus"]:
@@ -2575,6 +2579,7 @@ func _picks(d: Dictionary, _width: float) -> Control:   # choice buttons as pict
 			sb.set_corner_radius_all(4)
 			b.add_theme_stylebox_override(st, sb)
 		b.pressed.connect(func(): main._press(str(t.a), t.get("k")))
+		main.tag_ak(b, t.a, t.get("k"))
 		var v := VBoxContainer.new()
 		v.set_anchors_preset(Control.PRESET_FULL_RECT)
 		v.offset_left = 4
@@ -3055,6 +3060,7 @@ func _crplan(d: Dictionary, _width: float) -> Control:   # the crypt from the st
 			b.add_theme_stylebox_override(st, sb)
 		if not bd.is_empty():
 			b.pressed.connect(func(): main._press(str(bd.a), bd.get("k")))
+			main.tag_ak(b, bd.a, bd.get("k"))
 		var np := int(r.get("posts", 0))
 		var nt := int(r.get("traps", 0))
 		var nm := str(i + 1) + ". " + str(r.get("name", ""))
@@ -3238,6 +3244,7 @@ func _gdn_tile(b: Dictionary) -> Button:   # a fertiliser or a graft: a small si
 		sb.set_corner_radius_all(3)
 		t.add_theme_stylebox_override(st, sb)
 	t.pressed.connect(func(): main._press(str(b.a), b.get("k")))
+	main.tag_ak(t, b.a, b.get("k"))
 	var k := J_last(str(b.get("k", "")))
 	var a := str(b.a)
 	var col: Color = (Color("9ac050") if done else Gothic.BONE.darkened(0.1)) if on else Gothic.DIM.darkened(0.3)
@@ -3624,6 +3631,7 @@ func _homes(d: Dictionary, width: float) -> Control:   # the home tabs as emblem
 		var a := str(t.get("a", ""))
 		var k = t.get("k")
 		b.pressed.connect(func(): main._press(a, k))
+		main.tag_ak(b, a, k)
 		var g := Control.new()
 		g.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var lab := _label(str(t.get("label", "")) if not keyb else "?", col, (13 if width >= 760 else 11) if top else 14, Gothic.heading_font() if top else Gothic.body_font(), false)
@@ -3764,6 +3772,7 @@ func _goal_card(t: String, sub: String, k: String, width: float, next := false) 
 		b.add_theme_stylebox_override(st, sb)
 	var a := "goal"
 	b.pressed.connect(func(): main._press(a, k))
+	main.tag_ak(b, a, k)
 	var dest := k.get_slice("|", 0)
 	var sg: Array = SUB_SIGN.get(dest, ["own", "gate"])
 	var g := Control.new()
@@ -3904,6 +3913,7 @@ func _stat_row(r: Dictionary) -> Control:
 		b.tooltip_text = Gothic.wrap_tip(str(r.get("next", "")))
 		var k := id
 		b.pressed.connect(func(): main._press("alloc", k))
+		main.tag_ak(b, "alloc", k)
 		row.add_child(b)
 	return row
 
@@ -4157,6 +4167,7 @@ func _prep(d: Dictionary, _width: float) -> Control:   # a kind's name, then its
 			b.add_theme_stylebox_override(st, sb)
 		var k = t.get("k")
 		b.pressed.connect(func(): main._press("prep", k))
+		main.tag_ak(b, "prep", k)
 		var h := HBoxContainer.new()
 		h.set_anchors_preset(Control.PRESET_FULL_RECT)
 		h.offset_left = 6
@@ -4260,6 +4271,7 @@ func _command(d: Dictionary, width: float) -> Control:
 			b.add_theme_stylebox_override(stn, sb)
 		var k := id
 		b.pressed.connect(func(): main._press("afr", k))
+		main.tag_ak(b, "afr", k)
 		var cnt := int(r.get("n", 0))
 		var frac := float(cnt) / maxf(1.0, float(r.get("all", 1)))
 		var lab := str(r.get("label", ""))

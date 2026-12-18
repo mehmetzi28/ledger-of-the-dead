@@ -2252,6 +2252,7 @@ static func state():
 		o.hero["gear"] = hero_gear()
 	if J.eq(J.g(L_GameData.S, "mode"), "town") and J.s(o.get("tab", "")) == "army":   # R99: the formation board
 		o["formation"] = formation()
+	o["guide"] = L_GameGuide.state()   # R105: the first hour's card, its pointers and the "New" seals
 	if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"):
 		if o is Dictionary: o["gates"] = gates()
 		else: J.sk(o, "gates", gates())

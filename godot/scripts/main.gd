@@ -38,6 +38,7 @@ const Hud = preload("res://scripts/hud.gd")
 const Vfx = preload("res://scripts/vfx.gd")
 const ModelS = preload("res://scripts/model.gd")
 const SoundS = preload("res://scripts/sound.gd")
+const GuideS = preload("res://scripts/guide.gd")
 const SAVE_PATH := "user://lotd-save.json"
 const SETTINGS_PATH := "user://settings.json"
 const UI_ONLY := ["asort", "view", "mdet", "mtab", "renameo", "rename", "renamex", "logall", "keys", "lostv", "settings", "spell"]
@@ -78,6 +79,7 @@ var _page
 var _veil: ColorRect
 var _banner: Label
 var _banner_tw: Tween
+var _guide   # R105: the first hour's card and pointer (scripts/guide.gd)
 
 
 func _ready() -> void:
@@ -304,6 +306,8 @@ func _build_ui() -> void:
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_ui.add_child(_toast)
+	_guide = GuideS.new(self)
+	_ui.add_child(_guide)
 
 
 func _bar(c: Color) -> ProgressBar:
@@ -325,6 +329,11 @@ func _button(txt: String, cb: Callable, on := true, tip := "") -> Button:
 	b.tooltip_text = Gothic.wrap_tip(tip)
 	b.pressed.connect(cb)
 	return b
+
+
+## R105: a control wears the press it makes ("a:k"), so the guide can point at it (scripts/guide.gd).
+func tag_ak(c: Control, a, k) -> void:
+	c.set_meta("ak", "%s:%s" % [str(a), "" if k == null else str(k)])
 
 
 func _heading(txt: String, c := GOLD, px := 22) -> Label:
@@ -626,6 +635,21 @@ func _show_options(again := false) -> void:
 	code.disabled = not in_game
 	code.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	row.call(T("Save"), code)
+	# R105: the guide's tips (kept in the save, so the rules turn them on and off) and its fresh start
+	var g_on: bool = bool(state.get("guide", {}).get("on", true)) if state.get("guide") is Dictionary else true
+	var seg := _opt_seg([[T("Off"), false], [T("On"), true]], g_on, func(v):
+		if in_game:
+			await _press("tipson" if v else "tipsoff")
+			_show_options(true))
+	for b in seg.find_children("*", "Button", true, false):
+		b.disabled = not in_game
+	row.call(T("Tips and the guide"), seg)
+	var again_b := _button(T("Start the guide again"), func():
+		_close_options()
+		_press("gagain"))
+	again_b.disabled = not in_game
+	again_b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	row.call(T("Guide"), again_b)
 
 	# R100: graphics quality (scripts/gfx.gd): a preset, then its details one by one, then the frame rate
 	section.call(T("Graphics"))
@@ -1061,6 +1085,9 @@ func _rules_ready() -> bool:
 
 
 func _load_file(path: String) -> void:
+	if path == "new":   # --save=new (dev): a fresh game, as New game on the title screen starts it
+		await _new_game()
+		return
 	if not FileAccess.file_exists(path):
 		_say("No file at " + path, BAD)
 		return
@@ -1385,6 +1412,7 @@ func _draw_hud() -> void:
 		var hs: Array = _page.holds
 		_page.holds = []
 		_fill_holds(hs)
+	_guide.show_card(state.get("guide", {}) if state.get("guide") is Dictionary else {}, mode)
 
 
 func _all_acts() -> Array:   # every button of the bar, the tiles inside their groups too
@@ -1421,6 +1449,7 @@ func _draw_actions() -> void:
 		if i <= 9:
 			label = "%d  %s" % [i, label]
 		var btn := _button(label, func(): _press(str(b.a), b.k), b.on, str(b.tip))
+		tag_ak(btn, b.a, b.k)
 		btn.set_meta("rule_off", not b.on)
 		if b.a == "flee":
 			btn.add_theme_color_override("font_color", BAD)
@@ -1910,6 +1939,12 @@ func _auto() -> void:
 		fail.call("the save did not load into the town")
 		return
 	await _set_lang(str(opts.get("lang", "en")))   # a test starts in a known language, whatever was chosen last
+	if opts.has("smoke") and str(opts.get("save", "")) == "new":   # R105: a fresh game opens on the guide's welcome
+		await get_tree().process_frame
+		if _guide.shown != "intro":
+			fail.call("a fresh game did not open on the welcome (%s)" % _guide.shown)
+			return
+		print("guide: the welcome")
 	if opts.has("tab"):
 		await _press("tab", str(opts.tab))
 	print("loaded day %d, %d minions" % [state.day, state.army.size()])
@@ -2090,6 +2125,16 @@ func _auto() -> void:
 				fail.call("pressing the %s tile played no turn" % str(_hot[0].tooltip_text).get_slice("\n", 0))
 				return
 	print("fight: %s, %d foes, music %s" % [state.run.gate, state.foes.size(), Sound.current_scene()])
+	if str(opts.get("save", "")) == "new" and opts.has("smoke"):   # R105: the first fight's card rings a tile of the bar
+		await get_tree().create_timer(0.3).timeout
+		var rung: String = _guide.ringed()
+		if not (_guide.shown in ["tip:battle", "tip:g_siphon"]) or rung != "act:siphon":
+			fail.call("the first fight shows %s and rings %s" % [_guide.shown, rung])
+			return
+		print("guide: %s, ring on %s" % [_guide.shown, rung])
+		print("SMOKE OK")   # a fresh game has no army or gear for the checks after the fight
+		_leave(0)
+		return
 	if Sound.current_scene() != str(state.music.scene) or Sound.current_scene().begins_with("town"):
 		fail.call("the fight plays the %s music, the page plays %s" % [Sound.current_scene(), state.music.scene])
 		return
