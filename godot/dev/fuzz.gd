@@ -3,7 +3,7 @@ extends SceneTree
 # offer, from a save, checking each answer. Much faster than --hunt, so it reaches far more states.
 #   godot --headless --path godot -s res://dev/fuzz.gd -- --save=res://tests/fixtures/saves/day101.json --n=3000 --seed=1 [--lang=tr] [--rt=25]
 # Fails (exit 1) and prints "FUZZ BAD" on: a press the rules threw on, broken words in what is shown (undefined, NaN,
-# [object...), a number in the save that is not finite, a negative purse, and a save that changes when it is written
+# [object...), a number in the save that is not finite, a broken invariant of the tests (game_tests.gd invariants), and a save that changes when it is written
 # out and read back in (every --rt presses in town: the file and the save code). --ngp=K starts New Game+ every K
 # presses when it is open. "FUZZ done" ends a clean run.
 const SKIP := ["loadfile", "dlsave", "dropfile", "copycode", "mkcode", "loadcode", "newgame", "titlenew", "titlego",
@@ -152,6 +152,7 @@ func _init() -> void:
 		if not tabs.is_empty() and rng.randf() < 0.15: pick = tabs[rng.randi() % tabs.size()]
 		last = "%s:%s on %s/%s day %s" % [pick[0], pick[1], mode, st.get("tab", ""), st.get("day", "?")]
 		acts[pick[0]] = int(acts.get(pick[0], 0)) + 1
+		if o.has("trace") and i >= int(o.trace): print("FUZZ %d %s" % [i, last])   # --trace=STEP: every press from that step on
 		r = press(pick[0], pick[1])
 		if not r.ok:
 			report(i, last, "error: %s" % r.get("error"))
@@ -163,7 +164,14 @@ func _init() -> void:
 		var nf := []
 		nonfinite(L_GameData.S, "S", nf)
 		if not nf.is_empty(): report(i, last, "not a finite number: " + ", ".join(nf))
-		if J.n(L_GameData.S.get("gold")) < 0: report(i, last, "gold below zero: %s" % L_GameData.S.get("gold"))
+		var xs = J.exc_save()   # the tests' own checks of a sound game: bars inside their tops, whole gold, the army cap, items...
+		LT_GameTests.FAILED = null
+		LT_GameTests.invariants(mode)
+		if J.exc != null or LT_GameTests.FAILED != null:
+			var e = J.exc_take() if J.exc != null else LT_GameTests.FAILED
+			report(i, last, "invariant: " + J.s(J.g(e, "message")))
+		LT_GameTests.FAILED = null
+		J.exc_restore(xs)
 		if rt > 0 and i % rt == rt - 1 and str(r.state.get("mode")) == "town":
 			roundtrip(i, last)
 			r = J.mcall(br, "handle", [{"cmd": "state"}])

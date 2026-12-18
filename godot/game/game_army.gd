@@ -79,11 +79,14 @@ static func charmName(c = null):
 
 static func charmKinds():
 	var _f1 = func(n = null):
-		return charmKey(n)
+		return J.t(charmKey(n)) and charmEcho(n)
 	return J.mc_filter(J.call_static("Object", "keys", [L_GameKits.KIT_OF]), _f1)
 
+static func charmEcho(name = null) -> bool:   # the abbey's Unwritten and Recitation kits have no echo a charm could carry
+	return L_GameKits.echoTxt(J.gi(L_GameKits.KIT_OF, name)) != ""
+
 static func craftWhy(name = null, pp = null):
-	if (not J.t(J.gi(L_GameKits.KIT_OF, name)) or not J.t(charmKey(name))):
+	if (not J.t(J.gi(L_GameKits.KIT_OF, name)) or not J.t(charmKey(name)) or not charmEcho(name)):
 		return "No charm comes from it."
 	if not J.t(charmKnown(name)):
 		var _f1 = func(x = null):

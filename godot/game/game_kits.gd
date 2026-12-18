@@ -462,7 +462,7 @@ static func echoKits(m = null):
 			J.mc_push(o, k)
 			pass
 		pass
-	return o
+	return o.filter(func(k): return echoTxt(k) != "")   # only kits that have an echo (not the abbey's Unwritten or Recitation)
 
 static func echoOf(m = null):
 	var _t1 = J.gi(echoKits(m), 0.0)
@@ -654,7 +654,8 @@ static func echoRoom():
 	L_GameArmy.mfRoom()
 
 static func echoTxt(k = null):
-	return ("" if not (k is Array or k is Dictionary or (k and k == k)) else J.gi({"shield": "Every second turn it wards your most hurt minion for 9% of its own max HP.", "pack": "+6% damage for every other minion of its gate in your army, up to +18%.", "stance": "Takes 30% less damage every other turn.", "thorns": "Reflects 9% of melee damage it takes.", "frenzy": "+9% damage for every foe fallen this fight.", "banner": "Your other minions deal 6% more while it stands.", "marker": "Its first hit each fight marks the target: your minions deal 15% more to it for 2 turns.", "call": "Once a room, the first of your minions to fall gets up at 25% HP.", "ambush": "Its first blow each fight deals 30% more.", "thief": "Each of its hits gives you 1 mana.", "bomb": "When it falls it bursts for 30% of its max HP as fire on every foe.", "sapper": "Its hits tear half of a foe's shield away.", "skirm": "Below 30% HP it takes 30% less damage.", "hexer": "Every third hit hexes the target for 2 turns.", "purify": "At the end of each turn it sheds one condition.", "burrow": "Takes 50% less damage on the first turn of each fight."}, k))
+	var t = ("" if not (k is Array or k is Dictionary or (k and k == k)) else J.gi({"shield": "Every second turn it wards your most hurt minion for 9% of its own max HP.", "pack": "+6% damage for every other minion of its gate in your army, up to +18%.", "stance": "Takes 30% less damage every other turn.", "thorns": "Reflects 9% of melee damage it takes.", "frenzy": "+9% damage for every foe fallen this fight.", "banner": "Your other minions deal 6% more while it stands.", "marker": "Its first hit each fight marks the target: your minions deal 15% more to it for 2 turns.", "call": "Once a room, the first of your minions to fall gets up at 25% HP.", "ambush": "Its first blow each fight deals 30% more.", "thief": "Each of its hits gives you 1 mana.", "bomb": "When it falls it bursts for 30% of its max HP as fire on every foe.", "sapper": "Its hits tear half of a foe's shield away.", "skirm": "Below 30% HP it takes 30% less damage.", "hexer": "Every third hit hexes the target for 2 turns.", "purify": "At the end of each turn it sheds one condition.", "burrow": "Takes 50% less damage on the first turn of each fight."}, k))
+	return t if t is String else ""   # a kit with no echo (the abbey's Unwritten and Recitation) reads as none
 
 static func sweepOk(di = null):
 	var _t1 = (J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town") if J.t((not not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)))) else (not not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))))
