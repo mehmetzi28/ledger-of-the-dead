@@ -1,0 +1,13 @@
+# textures Godot's importer pulls out of the .glb/.fbx files (made again on import)
+graveyard/HalloweenGraveyard_*.png
+graveyard/HalloweenGraveyard_*.png.import
+graveyard/PsxGraveyardFull_*.png
+graveyard/PsxGraveyardFull_*.png.import
+mega/*/*_*.png
+mega/*/*_*.png.import
+trees/*.png
+trees/*.png.import
+!mega/skeleton/skeleton_texture_*.png
+!mega/skeleton/skeleton_texture_*.png.import
+!mega/skeleton/Weapon_Armor.png
+!mega/skeleton/Weapon_Armor.png.import

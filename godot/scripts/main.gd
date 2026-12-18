@@ -2003,7 +2003,7 @@ func _auto() -> void:
 		if not ResourceLoader.exists(Sound.AMB_DIR + layer + ".ogg"):
 			fail.call("no recorded %s ambience" % layer)
 			return
-	for qb in ["Wolf", "Rat", "Bug", "Golem", "Demon", "Orc", "Ghost", "Ghost_Skull", "Fly"]:   # A7: the creatures' bodies
+	for qb in ["Wolf", "Rat", "Bug", "Golem", "Demon", "Orc", "Ghost", "Ghost_Skull", "Fly", "Skeleton", "Knight"]:   # A7: the creatures' bodies (P1: the PSX skeleton and knight)
 		if not ResourceLoader.exists(ModelS.q_path(qb)):
 			fail.call("no body for %s" % qb)
 			return
@@ -2074,7 +2074,7 @@ func _auto() -> void:
 			var md = Model.new()
 			md.build({"key": "t", "kind": "Test " + m, "role": role, "mat": [m, "#7a6a5a"], "boss": role == "hexer", "elite": role == "mender"}, Color("7a6a5a"), true)
 			plans[md.plan] = true
-			if md.find_children("*", "MeshInstance3D", true, false).size() < 8:
+			if md.find_children("*", "MeshInstance3D", true, false).size() < 7:   # P1: the PSX knight is seven parts
 				fail.call("the %s body (%s) has hardly any parts" % [md.plan, m])
 				return
 			md.free()

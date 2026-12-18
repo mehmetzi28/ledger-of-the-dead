@@ -1283,7 +1283,7 @@ func _kit_h(parent: Node3D, kit: String, at: Vector3, yaw: float, h: float) -> N
 			var a: AABB = mi.transform * mi.mesh.get_aabb()
 			ab = a if first else ab.merge(a)
 			first = false
-		_kit_tall[kit] = maxf(0.05, ab.size.y)
+		_kit_tall[kit] = maxf(0.05, ab.size.y) if KayKit.psx_height(kit) <= 0.0 else KayKit.psx_height(kit)   # P1: a PSX house stands in the old one's box
 	var s: float = h / float(_kit_tall[kit])
 	n.scale = Vector3(s, s, s)
 	n.position = at
@@ -1303,9 +1303,11 @@ func _q_h(parent: Node3D, kit: String, at: Vector3, yaw: float, h: float) -> Nod
 			path = "res://art/quaternius/props/" + kit + ".gltf"
 		_q_scenes[kit] = load(path) if ResourceLoader.exists(path) else null
 	var ps: PackedScene = _q_scenes[kit]
-	if ps == null:
+	var n: Node3D = KayKit.psx(kit)   # P1: a PSX piece in its place where one fits
+	if n == null and ps == null:
 		return null
-	var n: Node3D = ps.instantiate()
+	if n == null:
+		n = ps.instantiate()
 	if not _q_tall.has(kit):
 		var ab := AABB()
 		var first := true
@@ -1333,10 +1335,11 @@ func _kit_building(p: Node3D, k: String, lv: int, lit: bool) -> float:
 		return 0.0
 	if not lit:   # burnt or unpaid: soot over everything
 		for mi in n.find_children("*", "MeshInstance3D", true, false):
-			var m := StandardMaterial3D.new()
-			m.albedo_texture = load(KayKit.ROOT + "props/hexagons_medieval.png")
-			m.albedo_color = Color(0.4, 0.37, 0.35)
-			mi.material_override = m
+			for i in mi.mesh.get_surface_count():   # its own maps, sooted
+				var src := mi.mesh.surface_get_material(i) as StandardMaterial3D
+				var m: StandardMaterial3D = src.duplicate() if src else StandardMaterial3D.new()
+				m.albedo_color = Color(0.4, 0.37, 0.35)
+				mi.set_surface_override_material(i, m)
 	else:
 		_light(p, Color("ffb060"), Vector3(0, h * 0.45, 0.45), 0.5, 1.6)
 	if k == "bell":

@@ -2940,11 +2940,6 @@ func _kit_floor(mm: MultiMesh, th: Array) -> bool:
 		if m == null:
 			return false
 		meshes.append(m)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = load(KayKit.ROOT + "props/dungeon_texture.png")
-	mat.albedo_color = Color(0.8, 0.77, 0.72).lerp(th[0].lightened(0.35), 0.5)
-	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 0.95
 	var groups := [[], [], [], []]
 	for i in mm.instance_count:
 		var r := _rng.randf()
@@ -2963,6 +2958,13 @@ func _kit_floor(mm: MultiMesh, th: Array) -> bool:
 			t.origin.y += 0.08
 			m2.set_instance_transform(j, t)
 			m2.set_instance_color(j, mm.get_instance_color(i))
+		var mat := StandardMaterial3D.new()   # P1: each kind of tile in its own pack map (stone or earth), lit by the floor's colours
+		var own := meshes[g].surface_get_material(0) as BaseMaterial3D
+		mat.albedo_texture = own.albedo_texture if own else null
+		mat.texture_filter = own.texture_filter if own else BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		mat.albedo_color = Color(0.8, 0.77, 0.72).lerp(th[0].lightened(0.35), 0.5)
+		mat.vertex_color_use_as_albedo = true
+		mat.roughness = 0.95
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = m2
 		mmi.material_override = mat
@@ -2990,7 +2992,9 @@ func _kit_walls(gate: int, th: Array) -> void:
 	for j in 4:
 		_kit("pillar_decorated" if j % 2 == 0 else "pillar", Vector3(-6.0 + (j + 1) * 2.48, 0, -4.95), 0.0, s * 0.5, wall_root)
 	var wm := StandardMaterial3D.new()   # one look for every wall piece, so their copies are drawn together
-	wm.albedo_texture = load(KayKit.ROOT + "props/dungeon_texture.png")
+	var own := (KayKit.prop_mesh("wall").surface_get_material(0) as BaseMaterial3D) if KayKit.prop_mesh("wall") else null
+	wm.albedo_texture = own.albedo_texture if own else null   # P1: the PSX dungeon's map
+	wm.texture_filter = own.texture_filter if own else BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	wm.albedo_color = tint
 	wm.roughness = 0.95
 	for n in wall_root.find_children("*", "MeshInstance3D", true, false):
@@ -3031,6 +3035,13 @@ const Q_ROOT := "res://art/quaternius/"
 static var _qscenes := {}
 
 func _qp(kit: String, pos: Vector3, yaw := 0.0, s := 0.55, parent: Node3D = null) -> Node3D:
+	var p := KayKit.psx(kit)   # P1: a PSX piece in its place where one fits
+	if p:
+		p.position = pos
+		p.rotation.y = yaw
+		p.scale = Vector3.ONE * s
+		(parent if parent else _props_root).add_child(p)
+		return p
 	if not _qscenes.has(kit):
 		var path := Q_ROOT + "props/" + kit + ".gltf"
 		if not ResourceLoader.exists(path):

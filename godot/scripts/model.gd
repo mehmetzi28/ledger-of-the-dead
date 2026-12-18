@@ -1054,10 +1054,33 @@ const Q_LOOK := {
 	"Wolf": {"path": "animals/Wolf.fbx", "h": 1.0, "s": 0.36, "fly": 0.0, "idle": "Idle", "attack": "Attack", "hit": "Idle_HitReact_Left", "death": "Death", "walk": "Walk"},
 	"Rat": {"path": "res://art/oga/rat.dae", "h": 0.7, "s": 0.6, "fly": 0.0, "idle": "idle", "attack": "attack", "death": "death", "walk": "walk"},
 	"Bug": {"path": "res://art/oga/bug.glb", "h": 0.8, "s": 1.5, "fly": 0.0, "idle": "Idle", "attack": "Attack_000", "attack2": "Attack_001", "walk": "Run"},
+	# P1: the bought PSX packs (art/psx/CREDITS.md). The skeleton warrior is every skeleton: its bone texture and its
+	# armour by role ("skins"/"wear", minion bare), a sword in its hand but for the casters
+	"Skeleton": {"path": "res://art/psx/mega/skeleton/Skeleton_warrior.glb", "head": 0.85, "torso": 0.6, "h": 1.5, "s": 0.78, "fly": 0.0, "psx": true, "turn": PI,
+		"idle": "Idle_1", "attack": "Sword_attack_1", "attack2": "Sword_attack_2", "hit": "Hit_1", "death": "Death_1", "walk": "Walk_1",
+		"skin_mat": "Skeleton_warrior_2", "tex": {"Weapon_Armor": "res://art/psx/mega/skeleton/Weapon_Armor.png"},
+		"skin_path": "res://art/psx/mega/skeleton/skeleton_texture_%d.png", "skins": {"vanguard": 1, "reaper": 2, "hexer": 1, "mender": 1, "": 4},
+		"wear": {"vanguard": ["Helmet_1", "Chest_Armor_1"], "reaper": ["Helmet_2", "Chest_Armor_2"], "hexer": ["Helmet_3", "Chest_Armor_3"], "mender": ["Helmet_3", "Chest_Armor_3"]},
+		"armour": ["Helmet_1", "Helmet_2", "Helmet_3", "Chest_Armor_1", "Chest_Armor_2", "Chest_Armor_3"],
+		"weapon": "res://art/psx/mega/knight/Sword.glb", "hand": "hand.R", "unarmed": ["hexer", "mender"]},
+	"Knight": {"path": "res://art/psx/mega/knight/Knight.glb", "head": 0.85, "torso": 0.6, "h": 1.4, "s": 0.8, "fly": 0.0, "psx": true, "turn": PI,
+		"idle": "Idle_1", "attack": "Attack_1", "attack2": "Attack_2", "hit": "Hit_front", "death": "Death_1", "walk": "Walk"},
 	"Golem": {"path": "res://art/oga/golem.gltf", "head": 0.85, "torso": 0.6, "h": 1.5, "s": 0.95, "fly": 0.0, "stone": true, "idle": "walk", "idle_rate": 0.0, "attack": "attack_light", "attack2": "heavy_hit", "hit": "hurt", "walk": "walk"},
 }
 
 static var _q_glow: Texture2D
+
+
+## P1: a texture a PSX body wears on this surface instead of its own: the role's bone texture, or the map a surface
+## without one needs. Null when it keeps its own.
+func _psx_tex(look: Dictionary, src: StandardMaterial3D) -> Texture2D:
+	if src == null:
+		return null
+	if look.has("skins") and src.resource_name == str(look.get("skin_mat", "")):
+		var sk: Dictionary = look.skins
+		return load(str(look.skin_path) % int(sk.get(_role, sk[""])))
+	var t: Dictionary = look.get("tex", {})
+	return load(str(t[src.resource_name])) if t.has(src.resource_name) else null
 
 ## The path of a Quaternius (or A7 OpenGameArt) body.
 static func q_path(qname: String) -> String:
@@ -1076,16 +1099,25 @@ func _build_q(qname: String, col: Color, foe: bool, u: Dictionary) -> bool:
 	var ember := Color("ff4a2a") if foe else Color("9dff8a")
 	if look.get("glow", false) and _q_glow == null:
 		_q_glow = load("res://art/quaternius/ultimate/Atlas_Glow.png")
+	var wear: Array = look.get("wear", {}).get(_role, [])
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		if str(mi.name) in look.get("armour", []) and not (str(mi.name) in wear):   # P1: only the role's own armour
+			mi.visible = false
+			continue
 		for i in mi.mesh.get_surface_count():
 			var src := mi.mesh.surface_get_material(i) as StandardMaterial3D
 			var m := StandardMaterial3D.new()
-			if src and src.albedo_texture:   # a textured body: its (already darkened) texture, washed in its colour
+			var over := _psx_tex(look, src)
+			if src and (src.albedo_texture or over):   # a textured body: its (already darkened) texture, washed in its colour
 				m = src.duplicate()
+				if over:
+					m.albedo_texture = over
+				if look.get("psx", false):   # P1: the PSX packs' sharp texels, darker
+					m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
 				m.metallic = 0.0
 				var wash := Color(0.86, 0.82, 0.76).lerp(col.lightened(0.2), 0.3)
 				if not look.has("path") or str(look.path).begins_with("res://"):
-					wash = wash * 0.95   # the bug's texture was not darkened on disk (the rat's was)
+					wash = wash * (0.9 if look.get("psx", false) else 0.95)   # the bug's and the PSX textures were not darkened on disk (the rat's was)
 				m.albedo_color = Color(wash.r, wash.g, wash.b, 1.0)
 				if look.get("glow", false):
 					m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
@@ -1129,6 +1161,23 @@ func _build_q(qname: String, col: Color, foe: bool, u: Dictionary) -> bool:
 	_ap = n.find_child("AnimationPlayer", true, false)
 	if _ap == null:
 		return false
+	if look.has("weapon") and not (_role in look.get("unarmed", [])):   # P1: a sword in the skeleton's hand
+		var sk: Skeleton3D = n.find_child("Skeleton3D", true, false)
+		var wps: PackedScene = load(str(look.weapon)) if ResourceLoader.exists(str(look.weapon)) else null
+		if sk and wps and sk.find_bone(str(look.hand)) >= 0:
+			var at := BoneAttachment3D.new()
+			at.bone_name = str(look.hand)
+			sk.add_child(at)
+			var wp: Node3D = wps.instantiate()
+			for wmi in wp.find_children("*", "MeshInstance3D", true, false):
+				for i in wmi.mesh.get_surface_count():
+					var wm := (wmi.mesh.surface_get_material(i) as StandardMaterial3D).duplicate() as StandardMaterial3D
+					wm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+					wm.albedo_color = Color(0.7, 0.66, 0.6)
+					wm.metallic = 0.0
+					mats.append(wm)
+					wmi.set_surface_override_material(i, wm)
+			at.add_child(wp)
 	for k in look:
 		if k in ["idle", "attack", "attack2", "hit", "death", "walk"]:
 			for a in _ap.get_animation_list():
