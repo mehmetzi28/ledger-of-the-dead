@@ -568,7 +568,7 @@ static func _top():
 			J.fcall(ok_2, [J.gt(L_GameRuns.killXp(J.fcall(foe_2, [{"lvl": 5.0, "tw": 12.0}])), b_2)])
 			if L_GameData.S is Dictionary: L_GameData.S["ngp"] = 1.0
 			else: J.sk(L_GameData.S, "ngp", 1.0)
-			J.fcall(eq_2, [L_GameRuns.killXp(e), J.m_round((16.5 * 1.25))])
+			J.fcall(eq_2, [L_GameRuns.killXp(e), J.m_round((16.5 * (1.0 + L_GameData.NGP_REWARD)))])
 		J.fcall(test_2, ["XP: kill XP grows with level, rank, boss, elite, tower floor and NG+", _f71])
 	J.fcall(_f60, [])
 	var _f72 = func():

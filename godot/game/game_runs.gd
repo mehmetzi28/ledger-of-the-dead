@@ -120,7 +120,7 @@ static func makeSecret(di = null, lvl = null):
 		if e is Dictionary: e["atk"] = (st.get("atk") if st is Dictionary else J.g(st, "atk"))
 		else: J.sk(e, "atk", (st.get("atk") if st is Dictionary else J.g(st, "atk")))
 		pass
-	var grow = (1.0 + (J.n(L_GameData.SB_GROW) * J.m_max_v([0.0, (J.n(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl")) - J.n(J.gi(L_GameData.SAFE, sg_)))])))
+	var grow = (1.0 + (J.n(L_GameData.SB_GROW) * J.m_max_v([0.0, (J.n(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl")) - J.n(L_GameData.sbFloor(sg_)))])))
 	L_GameGateRules.giveAbility(e, J.gi(L_GameGateRules.GATE_ABIL, di))
 	L_GameBossKits.giveMasterKit(e)
 	var _t3 = J.m_round((((J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))) * J.n(L_GameData.SB_HP)) * J.n(grow)) * J.n(L_GameAsc.ascSecretHp())))
@@ -302,7 +302,7 @@ static func buildRoom(room = null, kind = null):
 											L_GameBrew.brewRoom(r)
 											pass
 											if J.exc == null:
-												L_GameData.foeScale(list, L_GameGateRules.foeAtkMul(di))
+												L_GameData.foeScale(list, L_GameGateRules.foeAtkMul(di), (1.0 if J.t((r.get("rift") if r is Dictionary else J.g(r, "rift"))) else L_GameData.ngpGate(di)))
 												pass
 												if J.exc == null:
 													if J.t((r.get("trial") if r is Dictionary else J.g(r, "trial"))):

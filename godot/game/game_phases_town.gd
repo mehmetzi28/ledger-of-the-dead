@@ -1737,7 +1737,7 @@ static func spawnSiege():
 	if (J.eq((r.get("room") if r is Dictionary else J.g(r, "room")), (J.n((r.get("rooms") if r is Dictionary else J.g(r, "rooms"))) - 1.0)) and J.t(L_GameRivalArc.rivalSiegeNow())):
 		L_GameRivalArc.rivalSiegeWave(list, r)
 		pass
-	L_GameData.foeScale(list, J.gi((L_GameData.DIFF.get("foeAtk") if L_GameData.DIFF is Dictionary else J.g(L_GameData.DIFF, "foeAtk")), di))
+	L_GameData.foeScale(list, J.gi((L_GameData.DIFF.get("foeAtk") if L_GameData.DIFF is Dictionary else J.g(L_GameData.DIFF, "foeAtk")), di), L_GameData.NGP_MATCH)
 	affixAll(list)
 	L_GameTown2.townSiegeWave(list, r)
 	if r is Dictionary: r["enemies"] = L_GameFights.rankSplit(r, list)

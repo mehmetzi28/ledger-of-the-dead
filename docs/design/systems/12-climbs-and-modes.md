@@ -53,7 +53,12 @@ A finished family sets a seal on the hero card.
 
 **New Game+** (`startNGP`). After the Throne: start again at level 1 keeping titles, bestiary, tips, lifetime counts,
 story, records, pages, Rift best, Memorial, rival name and record, and one unique (with its Awakening ranks). Foes +15%
-per cycle (the **ascension level**, R10), rewards +25%. Each cycle start offers three **ascension rules** (15 in `ASC_RULES`,
+per cycle (the **ascension level**, R10), rewards +20% (R106; it was 25%). The growth lies lighter where no level can be
+gained first and on fights built from the hero's own level (R106, `NGP_GATE` and `NGP_MATCH` in `game_data.gd`): the
+Rat Warren takes 35% of it and the Sunken Crypt 70%, so the Warren's advice stays at level 1-2 when a cycle starts at
+level 1; sieges and the rival take none, so their New Game+ edge is the ascension rules'. The gate advice moves by 35% of
+the growth's level-equivalent (`REC_NGP`, was 50%), and the rival and secret masters grow past that moved advice, not the
+base safe level (`sbFloor`). The New Game+ notice, Settings and the Codex name the shares. Each cycle start offers three **ascension rules** (15 in `ASC_RULES`,
 `godot/game/game_asc.gd`: Two Faces, Elite Doors, Crowded Gates, Cold Town, Black Omens, Kits Plus and more); a chosen rule stays
 for every later cycle and brings its own reward. Each cycle also **rewrites one gate** (a Ledger-form boss with a borrowed
 move, two Ink-Wet kinds) and lets one more thing **cross** besides the unique (a trait, a building at level 2, a Riftborn

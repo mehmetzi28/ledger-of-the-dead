@@ -489,8 +489,8 @@ static func _top():
 		var _f59 = func():
 			var _f60 = func():
 				J.fcall(town, [10.0, {"crypt": 1.0, "forge": 1.0, "ossuary": 1.0}])
-				if L_GameData.S is Dictionary: L_GameData.S["ngp"] = 1.0
-				else: J.sk(L_GameData.S, "ngp", 1.0)
+				L_GameData.S["ngp"] = 1.0
+				L_GameData.S["pacts"] = ["dry"]   # a reward of 1.2 x 1.1: the cap is not a whole number
 				J.sk((L_GameData.S.get("siege") if L_GameData.S is Dictionary else J.g(L_GameData.S, "siege")), "dmg", "forge")
 				var cap = J.div((J.n(L_GamePhasesTown.siegeGoldPay()) * J.n(L_GamePhasesTown.SIEGE_FINE_MAX)), J.n(L_GamePhasesTown.SIEGE_GOLD))
 				J.fcall(ok, [J.mod(cap, 1.0), ("a cap that does not divide evenly: " + J.s(cap))])

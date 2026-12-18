@@ -301,7 +301,8 @@ static func summonAdd(e = null, kind = null, role = null):
 		L_GameData.foeScale([a_1], (L_GameData.TW.get("foeAtk") if L_GameData.TW is Dictionary else J.g(L_GameData.TW, "foeAtk")))
 		pass
 	else:
-		L_GameData.foeScale([a_1], foeAtkMul(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "di")))
+		var r_1 = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
+		L_GameData.foeScale([a_1], foeAtkMul(J.g(r_1, "di")), (L_GameData.NGP_MATCH if J.t(J.g(r_1, "siege")) else (1.0 if J.t(J.g(r_1, "rift")) else L_GameData.ngpGate(J.g(r_1, "di")))))
 		bulwark([a_1])
 		L_GameSkillsMarket.riftScale([a_1])
 		heatScale([a_1])
