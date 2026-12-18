@@ -42,6 +42,7 @@ Pick from the top unless something hurts more right now. None of these adds a ne
 | Balance pass | R31 | #63 | every band in 04-balance met |
 | **6. Connect and polish** | R32-R46 (R41 the second balance pass) | #70-#87 | one dawn and one board, currencies that travel, the spokes wired together, one story per minion, seasons, gods and marks everywhere |
 | Bug hunt and lean tests | | #65, #66, #88, #90 | army cap 10; Turkish complete; 785 tests in 27 files |
+| Bug hunt with bot playthroughs | | this PR | rules fuzz (dev/fuzz.gd) on bot saves and NG+; 10 fixes, mostly saves that changed on load |
 | Godot client | | #91-#103 | the game playable in Godot over the JavaScript rules |
 | **7. The Godot game** | R47-R54 | #104-#113 | the rules, data, pages, tests and bots in GDScript, checked identical, then JavaScript removed (R53) and the hottest paths made native |
 | **8. Native screens** | R55-R64 | #114-#139 | the busy pages drawn by Godot from rules data; a click hunt in CI |
