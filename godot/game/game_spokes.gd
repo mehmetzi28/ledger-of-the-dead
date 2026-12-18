@@ -1173,7 +1173,7 @@ static func spkPitFix(p = null, o = null):
 		pass
 	var _f5 = func(x_2 = null):
 		return J.call_static("Number", "isInteger", [x_2])
-	if ((J.call_static("Array", "isArray", [(p.get("fd") if p is Dictionary else J.g(p, "fd"))]) and (J.length_((p.get("fd") if p is Dictionary else J.g(p, "fd"))) > 1.0)) and J.mc_every((p.get("fd") if p is Dictionary else J.g(p, "fd")), _f5)):
+	if ((J.call_static("Array", "isArray", [(p.get("fd") if p is Dictionary else J.g(p, "fd"))]) and (J.length_((p.get("fd") if p is Dictionary else J.g(p, "fd"))) >= 1.0)) and J.mc_every((p.get("fd") if p is Dictionary else J.g(p, "fd")), _f5)):
 		if o is Dictionary: o["fd"] = J.mc_slice((p.get("fd") if p is Dictionary else J.g(p, "fd")), 0.0, 4.0)
 		else: J.sk(o, "fd", J.mc_slice((p.get("fd") if p is Dictionary else J.g(p, "fd")), 0.0, 4.0))
 		pass

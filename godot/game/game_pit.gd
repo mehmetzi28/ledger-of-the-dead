@@ -445,8 +445,8 @@ static func pitFight(uids = null, tac = null, bet = null):
 			else: J.sk(P_, "rank", J.add(i, 1.0))
 			g = J.m_round((J.n(J.gi(PIT_GOLD, rk)) * (1.0 + (J.mod(i, 6.0) * 0.15))))
 			tk = J.gi(PIT_TOK, rk)
-			if P_ is Dictionary: P_["beat"] = J.mc_concat(((P_.get("beat") if P_ is Dictionary else J.g(P_, "beat")) if J.t((P_.get("beat") if P_ is Dictionary else J.g(P_, "beat"))) else []), [i])
-			else: J.sk(P_, "beat", J.mc_concat(((P_.get("beat") if P_ is Dictionary else J.g(P_, "beat")) if J.t((P_.get("beat") if P_ is Dictionary else J.g(P_, "beat"))) else []), [i]))
+			if not J.mc_includes(J.g(P_, "beat") if J.t(J.g(P_, "beat")) else [], i):   # a champion beaten again (after falling back down the ladder) is listed once
+				J.sk(P_, "beat", J.mc_concat((J.g(P_, "beat") if J.t(J.g(P_, "beat")) else []), [i]))
 			L_GamePlayer.tally("pitWins")
 			if (J.eq(J.mod(i, 6.0), 5.0) or J.eq(i, ((float(PIT_CHAMPS.size()) if PIT_CHAMPS is Array else J.length_(PIT_CHAMPS)) - 1.0))):
 				L_GamePlayer.tally(("pitRank" + J.s(rk)))
