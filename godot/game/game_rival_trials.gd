@@ -12,6 +12,9 @@ static var RIVAL_LV = null
 static var RIVAL_HP = null
 static var RIVAL_ATK = null
 static var RIVAL_STEP = null
+# R107: a New Game+ rival's HP and attack, as a share of the first game's (1 = as heavy). A cycle meets it earlier
+# in its climb (shorter cycles, an army still being rebuilt), so at the same level it came ~15 points harder to beat.
+static var RIVAL_NGP = null
 static var RIVAL_GOLD = null
 static var RIVAL_ABIL = null
 static var RIVAL_FOLLOW = null
@@ -38,6 +41,7 @@ static func _top():
 	RIVAL_HP = 24.0
 	RIVAL_ATK = 10.0
 	RIVAL_STEP = 0.1
+	RIVAL_NGP = 0.8
 	RIVAL_GOLD = 2.0
 	RIVAL_ABIL = "decree"
 	RIVAL_FOLLOW = [2.0, 4.0]
@@ -240,6 +244,10 @@ static func rivalHere(di = null):
 static func rivalFollowers():
 	return (J.m_min_v([(RIVAL_FOLLOW[1] if RIVAL_FOLLOW is Array and RIVAL_FOLLOW.size() > 1 else J.gi(RIVAL_FOLLOW, 1.0)), J.add((RIVAL_FOLLOW[0] if RIVAL_FOLLOW is Array and RIVAL_FOLLOW.size() > 0 else J.gi(RIVAL_FOLLOW, 0.0)), J.m_floor(J.div(J.n(J.g(rv(), "step")), 2.0)))]) - (1.0 if J.t(L_GameAfter.succLive()) else 0.0))
 
+# RIVAL_NGP in New Game+, 1 in the first game.
+static func rivalNgpK():
+	return float(RIVAL_NGP) if J.gt(L_GameData.S.get("ngp", 0.0) if L_GameData.S is Dictionary else 0.0, 0.0) else 1.0
+
 static func makeRival(di = null, lvl = null):
 	var g = rv()
 	var sg_ = J.m_max_v([di, L_GamePhasesTown.topGate()])
@@ -251,13 +259,13 @@ static func makeRival(di = null, lvl = null):
 	if _o3 is Dictionary: _o3["uid"] = _t4 + 1.0
 	else: J.sk(_o3, "uid", _t4 + 1.0)
 	var e = {"id": ("e" + J.s((_t4 + 1.0))), "name": (g.get("name") if g is Dictionary else J.g(g, "name")), "base": RIVAL_KIND, "role": "reaper", "rankI": sg_, "lvl": L_, "hf": 1.0, "af": 1.0, "boss": true, "elite": false, "rival": true, "dead": false, "maxHp": 1.0, "hp": 1.0, "atk": 1.0}
-	var _t5 = J.m_round((((J.n((st.get("hp") if st is Dictionary else J.g(st, "hp"))) * J.n(RIVAL_HP)) * J.n(grow)) * J.n(L_GameAfter.succK())))
+	var _t5 = J.m_round((((J.n((st.get("hp") if st is Dictionary else J.g(st, "hp"))) * J.n(RIVAL_HP)) * J.n(grow)) * J.n(L_GameAfter.succK())) * rivalNgpK())
 	if e is Dictionary: e["hp"] = _t5
 	else: J.sk(e, "hp", _t5)
 	if e is Dictionary: e["maxHp"] = _t5
 	else: J.sk(e, "maxHp", _t5)
-	if e is Dictionary: e["atk"] = J.m_max_v([1.0, J.m_round((((J.n((st.get("atk") if st is Dictionary else J.g(st, "atk"))) * J.n(RIVAL_ATK)) * (1.0 + (J.n(RIVAL_STEP) * J.n((g.get("step") if g is Dictionary else J.g(g, "step")))))) * J.n(L_GameAfter.succK())))])
-	else: J.sk(e, "atk", J.m_max_v([1.0, J.m_round((((J.n((st.get("atk") if st is Dictionary else J.g(st, "atk"))) * J.n(RIVAL_ATK)) * (1.0 + (J.n(RIVAL_STEP) * J.n((g.get("step") if g is Dictionary else J.g(g, "step")))))) * J.n(L_GameAfter.succK())))]))
+	if e is Dictionary: e["atk"] = J.m_max_v([1.0, J.m_round((((J.n((st.get("atk") if st is Dictionary else J.g(st, "atk"))) * J.n(RIVAL_ATK)) * (1.0 + (J.n(RIVAL_STEP) * J.n((g.get("step") if g is Dictionary else J.g(g, "step")))))) * J.n(L_GameAfter.succK()) * rivalNgpK()))])
+	else: J.sk(e, "atk", J.m_max_v([1.0, J.m_round((((J.n((st.get("atk") if st is Dictionary else J.g(st, "atk"))) * J.n(RIVAL_ATK)) * (1.0 + (J.n(RIVAL_STEP) * J.n((g.get("step") if g is Dictionary else J.g(g, "step")))))) * J.n(L_GameAfter.succK()) * rivalNgpK()))]))
 	L_GameGateRules.giveAbility(e, RIVAL_ABIL)
 	var rk = L_GameBossKits.rivalKitMove()
 	if (rk is Array or rk is Dictionary or (rk and rk == rk)):

@@ -11,10 +11,12 @@ func _init() -> void:
 	LT_BotOrder.run_all()
 	if opts is Dictionary and opts.has("tune"): tune(opts.tune)
 	if OS.get_environment("LOTD_GSRC") == "1": LT_BalanceTest.GSRC = {}
+	if OS.get_environment("LOTD_RLOG") == "1": LT_BalanceTest.RLOG = []
 	var out = J.mcall(J.get_global("LOTD_BALANCE"), "run", [opts])
 	if out is Dictionary: out.erase("ms")
 	print("BOTS " + J.s(J.json_stringify(out)))
 	if LT_BalanceTest.GSRC != null: print("GSRC " + JSON.stringify(LT_BalanceTest.GSRC))
+	if LT_BalanceTest.RLOG != null: print("RLOG " + J.s(J.json_stringify(LT_BalanceTest.RLOG)))
 	var saves = J.get_global("BOT_SAVES")
 	if saves != null: print("SAVES " + J.s(J.json_stringify(saves)))
 	printerr("bots in Godot: %d ms" % (Time.get_ticks_msec() - t0))

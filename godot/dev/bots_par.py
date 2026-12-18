@@ -100,6 +100,9 @@ def run(out, opts, pairs):
             g = next((ln for ln in p.stdout.splitlines() if ln.startswith("GSRC ")), None)
             if g:
                 open(os.path.join(out, f"{seed}.gsrc"), "w").write(g[5:])
+            r = next((ln for ln in p.stdout.splitlines() if ln.startswith("RLOG ")), None)
+            if r:
+                open(os.path.join(out, f"{seed}.rlog"), "w").write(r[5:])
         else:
             open(os.path.join(out, f"{seed}.err"), "w").write(p.stdout[-4000:] + p.stderr[-4000:])
 

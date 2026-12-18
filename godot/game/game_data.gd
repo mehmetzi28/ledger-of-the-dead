@@ -1058,13 +1058,15 @@ static func ngpReward():
 static func ngpFoeAt(share = 1.0):
 	return 1.0 + (J.n(ngpFoe()) - 1.0) * float(share)
 
-# The sentence that tells the player where New Game+ growth lies lighter (NGP_GATE, NGP_MATCH); starts with a space.
+# The sentence that tells the player where New Game+ growth lies lighter (NGP_GATE, NGP_MATCH, RIVAL_NGP); starts with a space.
 static func ngpShareTxt():
 	var w = roundi(float(NGP_GATE[0]) * 100.0)
 	var c = roundi(float(NGP_GATE[1]) * 100.0)
+	var k = float(L_GameRivalTrials.RIVAL_NGP)
+	var rl = (" The rival comes %d%% lighter, since a cycle meets it earlier in its climb." % roundi((1.0 - k) * 100.0)) if k < 1.0 else ""
 	if float(NGP_MATCH) <= 0.0:
-		return " The Rat Warren takes %d%% of that growth and the Sunken Crypt %d%%; sieges and the rival, which rise with your level, take none." % [w, c]
-	return " The Rat Warren takes %d%% of that growth, the Sunken Crypt %d%%, and sieges and the rival %d%%." % [w, c, roundi(float(NGP_MATCH) * 100.0)]
+		return (" The Rat Warren takes %d%% of that growth and the Sunken Crypt %d%%; sieges and the rival, which rise with your level, take none." % [w, c]) + rl
+	return (" The Rat Warren takes %d%% of that growth, the Sunken Crypt %d%%, and sieges and the rival %d%%." % [w, c, roundi(float(NGP_MATCH) * 100.0)]) + rl
 
 # The level past which the rival and secret masters grow (SB_GROW): the top gate's safe level plus how far New Game+
 # moves its advice, so a cycle's higher advice is not read as the hero out-levelling it (R106).
