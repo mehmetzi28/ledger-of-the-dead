@@ -182,6 +182,6 @@ func _init() -> void:
 		f.close()
 	print("FUZZ modes " + JSON.stringify(modes))
 	print("FUZZ actions " + JSON.stringify(acts))
-	print("FUZZ done: %d presses, day %s -> %s, %d bad, %d s" % [n, day0, L_GameData.S.get("day"), bad, (Time.get_ticks_msec() - t0) / 1000])
+	print("FUZZ done: %d presses, day %s -> %s, %d bad, %.0f s" % [n, day0, L_GameData.S.get("day"), bad, (Time.get_ticks_msec() - t0) / 1000.0])
 	J.release()
 	quit(1 if bad > 0 else 0)
