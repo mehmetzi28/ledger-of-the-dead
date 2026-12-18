@@ -88,7 +88,7 @@ static func _top():
 				J.fcall(eq, [J.length_((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv"))), 0.0])
 				J.fcall(eq, [(L_GameData.S.get("ngp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ngp")), 2.0])
 				J.fcall(near, [L_GameData.ngpFoe(), 1.3, 1.0e-9])
-				J.fcall(near, [L_GameData.ngpReward(), 1.5, 1.0e-9])
+				J.fcall(near, [L_GameData.ngpReward(), 1.0 + 2.0 * L_GameData.NGP_REWARD, 1.0e-9])
 			var _f9 = func():
 				J.fcall(seed_, [4.0])
 				L_GameRuns.startRun(0.0)
@@ -98,7 +98,7 @@ static func _top():
 				else: J.sk(L_GameData.S, "ngp", 1.0)
 				J.fcall(seed_, [4.0])
 				L_GameRuns.startRun(0.0)
-				J.fcall(eq, [J.g(J.gi(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "enemies"), 0.0), "maxHp"), J.m_round((J.n(a) * 1.15))])
+				J.fcall(eq, [J.g(J.gi(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "enemies"), 0.0), "maxHp"), J.m_round((J.n(a) * L_GameData.ngpFoeAt(L_GameData.ngpGate(0.0))))])
 			return J.fcall(J.get_global("steps"), [["locked until the Throne of Ash is cleared", _f4], ["restarts at level 1, keeps titles, bestiary, tips and one unique", _f5], ["a unique you do not own cannot be carried; NG+ stacks", _f8], ["foes in NG+ rooms really are tougher", _f9]])
 		J.fcall(test, ["NG+: locked until the Throne of Ash is cleared; restarts at level 1, keeps titles, bestiary, tips and one unique (and 2 more)", _f3])
 	J.fcall(_f1, [])
@@ -182,13 +182,42 @@ static func _top():
 			if L_GameData.S is Dictionary: L_GameData.S["ngp"] = 3.0
 			else: J.sk(L_GameData.S, "ngp", 3.0)
 			var r3 = J.mc_map([0.0, 1.0, 2.0, 3.0, 4.0, 5.0], J.fv(L_GameData.gateRec))
-			var _f15 = func(v = null, i = null):
-				return J.gt(v, J.gi(r0, i))
-			J.fcall(ok_1, [J.mc_every(r3, _f15), ((("the advice rises with the level: " + J.s(r0)) + " -> ") + J.s(r3))])
+			var rose = true
+			for i in range(1, 6): rose = rose and r3[i] > r0[i]
+			J.fcall(ok_1, [rose, ((("the advice rises with the level from the Sunken Crypt on: " + J.s(r0)) + " -> ") + J.s(r3))])
+			J.fcall(ok_1, [J.ge(r3[0], r0[0]), "the Rat Warren's advice never falls"])
 			J.fcall(ok_1, [J.gt(L_GameData.tierRec(5.0, 1.0), L_GameData.gateRec(5.0))])
 			if L_GameData.S is Dictionary: L_GameData.S["ngp"] = 0.0
 			else: J.sk(L_GameData.S, "ngp", 0.0)
 		J.fcall(test_1, ["Ascension: three rules on offer, fixed for the level; the chosen one stays for every later cycle; +15% a level", _f14])
+		J.fcall(test_1, ["New Game+ growth lies lighter on the first gates, sieges and the rival (NGP_GATE, NGP_MATCH)", func():
+			J.fcall(fresh_1, [30.0])
+			L_GameData.S["ngp"] = 5.0
+			var full = L_GameData.ngpFoe()
+			var mk = func(riv): return {"maxHp": 1000.0, "hp": 1000.0, "atk": 100.0, "rival": riv}
+			var L_ = [mk.call(false), mk.call(true)]
+			L_GameData.foeScale(L_, 1.0)
+			J.fcall(eq_1, [L_[0].maxHp, roundf(1000.0 * full), "a full share elsewhere (the Tower, deep gates)"])
+			J.fcall(eq_1, [L_[1].maxHp, roundf(1000.0 * L_GameData.ngpFoeAt(L_GameData.NGP_MATCH)), "a rival takes NGP_MATCH anywhere"])
+			var W = [mk.call(false), mk.call(true)]
+			L_GameData.foeScale(W, 1.0, L_GameData.ngpGate(0))
+			J.fcall(eq_1, [W[0].maxHp, roundf(1000.0 * L_GameData.ngpFoeAt(L_GameData.NGP_GATE[0])), "the Rat Warren takes its share"])
+			J.fcall(ok_1, [W[0].maxHp < L_[0].maxHp and W[1].maxHp <= W[0].maxHp, "lighter in the Warren, and a rival there is never heavier"])
+			J.fcall(ok_1, [J.le(L_GameData.gateRec(0.0), 2.0), "the Rat Warren's advice stays near level 1 at NG+5 (%s)" % L_GameData.gateRec(0.0)])
+			J.fcall(ok_1, [L_GameData.ngpShareTxt().contains("%d%%" % roundi(L_GameData.NGP_GATE[0] * 100.0)), "the notice names the shares"])
+			L_Scenes.VIEW["lang"] = "tr"
+			var tt = L_UiView.trText(L_GameData.ngpShareTxt().strip_edges())
+			L_Scenes.VIEW["lang"] = "en"
+			J.fcall(ok_1, [tt.contains("Fare Yuvası") and not tt.contains("growth"), "in Turkish: " + tt])
+			var keep = L_GameData.NGP_MATCH
+			L_GameData.NGP_MATCH = 0.4
+			L_Scenes.VIEW["lang"] = "tr"
+			tt = L_UiView.trText(L_GameData.ngpShareTxt().strip_edges())
+			L_Scenes.VIEW["lang"] = "en"
+			L_GameData.NGP_MATCH = keep
+			J.fcall(ok_1, [tt.contains("%40") and not tt.contains("growth"), "with a share, in Turkish: " + tt])
+			L_GameData.S["ngp"] = 0.0
+		])
 		var _f16 = func():
 			J.fcall(withRules, ["twofaces"])
 			J.fcall(setLvl_1, [30.0])

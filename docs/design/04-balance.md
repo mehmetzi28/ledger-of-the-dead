@@ -23,9 +23,51 @@ bot (the Godot port plays the same dice, checked in R52 and at the cut-over).
 | The Purge (full) | fought in some games; 70-80% held | The top of the Inquisition's arc is reachable |
 | Stat builds (Will + one other) | within ~4 points of each other on gates | No dead stat |
 | Rank-3 skill upgrades (a vs b) | within ~2 points | Both choices real |
+| New Game+ cycles 1-5 (full bot chaining cycles, 60 days each, two ascension rules a cycle) | gates on the first cycle's curve (~87-91%); sieges 75-87% in every cycle; gold under 20k at a cycle's end; Tower ~65-72 at day 60 | Each cycle harder by its rules, never a wall (R106) |
+| New Game+ starts (fresh NG+5 probe; worst case NG+5 with 10 rules and 3 foe pacts) | Rat Warren ~85-90%; worst case over 60%, and level 1-4 runs not hopeless | A cycle starts at level 1 in the Warren (R106) |
 | Each system switched off (`"off"`) | costs about 1 point of clears or a few Tower floors | Every system pulls its weight |
 
 ## 4.2 Current measurements
+
+### R106, New Game+ (Godot, 2026-12-18, seeds 7700-7707, 8 full bots: 100 days, then NG+1 to NG+5 at 60 days each)
+
+**Why.** The bug hunt (#199) saw NG+3/5 bots clear the Rat Warren 13-29%. Measured properly, the realistic curve (one
+bot playing cycle after cycle, two rules a cycle on the Keeper's path) had a different and bigger problem: gates
+stayed easy (91-94%) while **sieges** fell 76 -> 78 -> 50 -> 41 -> 22% and the **rival** 60 -> 41 -> 64 -> 38 -> 25%
+from NG+1 to NG+5. Cause: the advice moves gate foes out of reach by levels (`REC_NGP`), but sieges (at the hero's level
+minus `SIEGE_LV`) and the rival (the hero's level + 1, growing past the top gate) are built from the hero's own level,
+so the +15% a cycle could not be out-levelled and stacked on every ascension rule (Cold Town, Deep Scars, The Book
+Hungers ... cost sieges ~30 points at NG+5 on their own). The Warren's wall is the start of a cycle: level 1, the only
+open gate, advice already at level 4 at NG+5.
+
+**What changed** (all in `game_data.gd`; cycle 0 is untouched: its 100-day bots read the same to the digit):
+- `NGP_MATCH` 0: sieges and the rival take none of the New Game+ foe growth; their NG+ edge is the rules'.
+- `NGP_GATE` [.35, .7, 1 ...]: the Rat Warren takes 35% of the growth, the Sunken Crypt 70% (advice at NG+5: Warren 2,
+  Crypt 8). The Rift keeps the full growth.
+- `REC_NGP` .5 -> .35: carried titles, mastery and the unique made later gates easy at the old advice.
+- `NGP_REWARD` .25 -> .2 a cycle: NG+5 purses reached 20-22k in 60 days.
+- `sbFloor`: the rival and secret masters grow (`SB_GROW`) past the top gate's moved advice, not its base safe level.
+- `pactFoeK`: the advice reads Thick Hides and Sharp Claws.
+- The New Game+ notice, Settings and the Codex say where the growth lies lighter (EN and TR).
+
+| Cycle | Clears before -> after | Sieges held | Rival won | Tower at day 60 | Gold at cycle end | Deaths a run |
+|---|---|---|---|---|---|---|
+| first (100 days) | 87% (unchanged) | 84% | 74% | 84.8 at day 100 | 11.9k | 13% |
+| NG+1 | 91 -> 89% | 76 -> 84% | 60 -> 62% | 70.4 -> 70.9 | 8.0 -> 9.5k | 9 -> 11% |
+| NG+2 | 92 -> 90% | 78 -> 86% | 41 -> 50% | 69.4 -> 71.8 | 11.7 -> 8.2k | 8 -> 11% |
+| NG+3 | 92 -> 89% | 50 -> 79% | 64 -> 53% | 63.4 -> 66.9 | 10.4 -> 8.5k | 8 -> 11% |
+| NG+4 | 92 -> 90% | 41 -> 82% | 38 -> 67% | 65.6 -> 67.2 | 10.4 -> 11.8k | 9 -> 11% |
+| NG+5 | 94 -> 89% | 22 -> 76% | 25 -> 40% | 64.9 -> 67.8 | 19.8 -> 16.0k | 7 -> 12% |
+
+Per-gate after (NG+1..5): Warren 92-96%, Crypt 87-91%, C 85-88%, B 79-84%, A 81-93%, S 92-95%. Expeditions 79-86% and
+crypt raids 73-84% in every cycle, both before and after. Sieges and the rival are per-cycle deltas of lifetime tallies
+(about 5 sieges and 2 rival fights a bot a cycle, so a cycle's rival figure swings +-12 points; pooled NG+1-5 the rival
+went 46% -> 54%).
+
+**Probes** (fresh saves at the ascension level, no carry; 8 bots): NG+3 with three rules, 60 days: sieges 36 -> 59%
+(first try at a 40% share). NG+5 with five rules, 60 days: Warren 79 -> 90%, sieges 4 -> 66%, rival 42 -> 50%, clears
+86 -> 83% (B 88 -> 71%: the hard case without a carried unique, at the lower advice). Worst case, NG+5 with ten rules
+and the three foe pacts, 30 days: Warren 63 -> 69%, all clears 63 -> 70%, sieges 0 -> 41%; its level 1-4 Warren runs 17 -> 33% (from level 5 on, 96%).
 
 ### R104, rival and economy (Godot, 2026-12-17, seeds 7700-7711 and 9100-9111, 24 bots x 100 days each)
 
@@ -191,7 +233,9 @@ Open problems first; the B-numbers are named by the roadmap.
 | B5 | Trial scores floor out for over-leveled players | Trials use Throne strength and a fair level per tier; foes carry kits. Revisit with boss kits | R1, R2 |
 | B6 | Balance has never been checked by a human | R41: still open, no log yet (see the play log table). The tool is ready: Records, Export play log, then the bot with `{"log":...}` (4.6) | R15, R41 |
 
-**Closed:** B15 (rival won 58%) and B16 (the Tower's XP lifted the hero ~8 levels), both in R104 by fading the Tower's floor XP below the hero's level (4.2). B9 (expeditions too safe), B10 (full Tower low), B11 (B-gate tier advice), B12 (the abbey never opens), B13 (the Purge never fought), all in R102 (4.2). B2 (Constitution builds trailed Strength and Intelligence); B7 (Daily quest is a free stat point a day (~100 points over a game)); B8 (Hero could carry rooms alone, then fell far behind the army late); B14 (180 lines still English in Turkish mode). Their history is in [history/balance-to-r41.md](history/balance-to-r41.md).
+| B17 | The New Game+ rival | R106: ~54% pooled over NG+1-5 (2 fights a cycle, so +-12 a cycle) against 65-75%; it takes no NG+ foe growth now, so what is left is the rules' weight on the army | R106 |
+
+**Closed:** the Rat Warren and sieges in New Game+ (R106, 4.2). B15 (rival won 58%) and B16 (the Tower's XP lifted the hero ~8 levels), both in R104 by fading the Tower's floor XP below the hero's level (4.2). B9 (expeditions too safe), B10 (full Tower low), B11 (B-gate tier advice), B12 (the abbey never opens), B13 (the Purge never fought), all in R102 (4.2). B2 (Constitution builds trailed Strength and Intelligence); B7 (Daily quest is a free stat point a day (~100 points over a game)); B8 (Hero could carry rooms alone, then fell far behind the army late); B14 (180 lines still English in Turkish mode). Their history is in [history/balance-to-r41.md](history/balance-to-r41.md).
 
 ## 4.5 Levers
 
@@ -216,7 +260,8 @@ Open problems first; the B-numbers are named by the roadmap.
 | `AWAKEN_*`, `TEMPER_*`, `HEAD_*`, `MAUS_*` | `game_phases_town.gd`, `game_faith_story.gd` | Late gold sinks |
 | `COMPOUNDS`, `MARK`, `CORPSE_CONDS` | `game_skills_market.gd`, `game_gate_rules.gd` | Army depth |
 | Capstone and pact constants | `game_progression.gd` | Paths and New Game+ |
-| `NGP_FOE`, `REC_NGP`, `ASC_*` | `game_data.gd`, `game_asc.gd` | Foe growth per ascension level (+15%), how far the advice moves with it, and each rule's cost and reward |
+| `NGP_FOE`, `NGP_REWARD`, `REC_NGP`, `ASC_*` | `game_data.gd`, `game_asc.gd` | Foe growth per ascension level (+15%), rewards (+20%, R106), how far the advice moves with it (.35, R106), and each rule's cost and reward |
+| `NGP_GATE`, `NGP_MATCH` | `game_data.gd` | R106: each gate's share of that growth (Warren .35, Crypt .7) and the share of fights built from the hero's level (sieges, the rival: 0) |
 | `STIER_K`, `STIER_PAY`, `STIER_NOTICE` | `game_siege2.gd` | Siege tier strength (R41: .75/1.65/4.5/5/6) and pay; the deeds that count as held sieges (R102) |
 | `CR_POW`, `CR_GAP`, `CR_TRAP` | `game_crypt.gd` | Crypt raid bands' strength (R41: 1.3), the gap between raids, trap costs |
 | `RANK_TIER`, `PG_TW_FLOOR`, `GI_GATES`, `PURGE_TBL` | `game_fights.gd` | R39: from which siege tier waves come in ranks, the Tower floor the phase gate starts on, the Grand Inquisitor's gates, the Purge's waves |
@@ -237,7 +282,7 @@ The balance bot is `godot/tests/balance_test.gd`, run by `godot/dev/bots.gd`. It
 `BOTS {...}` with its results. It is slow in Godot (a 2-bot, 30-day market run takes about 2.5 minutes; a full 100-day
 bot about 5), so run big ones in the background and write the output to a file. `python3 godot/dev/bots_par.py OUT OPTS
 SEED N [SEED N...]` runs one bot per core from a copy of `godot/` and prints a pooled summary (24 full bots x 100 days
-take about 50 minutes on 4 cores); `--sum OUT` re-reads a finished run.
+take about 50 minutes on 4 cores); `--sum OUT` re-reads a finished run, and a `"cycles"` run is summed per cycle (its sieges, rival and expedition counts are lifetime tallies, so read a cycle as the difference from the one before).
 
 ```sh
 B="godot --headless --path godot -s res://dev/bots.gd --"
@@ -247,6 +292,8 @@ $B '{"modes":["full"],"off":["raid"]}'                        # what a system is
 $B '{"byLvl":true}'                                          # clear rate by hero level (Recommended levels)
 $B '{"tiers":{"gates":[3,4,5],"heats":[1,2,3],"near":20,"every":3}}'   # tier advice probe
 $B '{"seed":7700,"bots":20,"modes":["market"],"ngp":1,"asc":[...]}'    # New Game+ and ascension rules
+$B '{"days":100,"modes":["full"],"cycles":5,"cycleDays":60}'          # one bot playing NG+1..5 after its first game (R106)
+$B '{"days":60,"modes":["full"],"tune":{"GameData.NGP_MATCH":0.25}}'  # a tuned copy: sets rules constants first
 $B '{"log":"path/to/play-log.json"}'                         # replay a human play log (Records, Export play log)
 $B '{"bots":1,"days":30,"modes":["full"],"saveAt":[10,20,30]}'         # also print the bot's saves on those days
 ```

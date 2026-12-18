@@ -110,6 +110,14 @@ static var REC_TIER_F = null
 static var REC_TIER_GATE = null
 static var NGP_FOE = null
 static var NGP_REWARD = null
+# The share of the New Game+ foe growth that fights built from the hero's own level take (sieges and the rival): the
+# advice moves gate foes out of reach by levels (REC_NGP), but these come at the hero's level wherever it is, so the
+# growth could not be out-levelled and stacked with every ascension rule (R106: NG+5 sieges held 22%, the rival 25%).
+# 0: their New Game+ difficulty comes from the ascension rules alone.
+static var NGP_MATCH = null
+# The share of the New Game+ foe growth each gate's rooms take, E to SS: a cycle begins at level 1 in the Rat Warren,
+# where no level can be gained first, so the growth lies lighter on the first gates (and the advice moves with it).
+static var NGP_GATE = null
 static var DTYPE = null
 static var DT_IDS = null
 static var GATE_RES = null
@@ -271,12 +279,14 @@ static func _top():
 	REC_BASE = [1.0, 5.0, 10.0, 15.0, 20.0, 25.0, 31.0]
 	REC_AT = [[0.3, 1.0, 0.68, 1.0], [0.66, 1.17, 1.5, 4.0], [0.88, 1.6, 2.2, 8.0], [0.85, 9.45, 1.9, 12.0], [0.89, 7.0, 1.7, 17.0], [0.94, 6.1, 2.45, 23.0], [0.95, 7.2, 2.9, 29.0]]
 	REC_DRIFT = 2.0
-	REC_NGP = 0.5
+	REC_NGP = 0.35
 	REC_TIER = [1.0, 0.2, 0.18, 0.13]
 	REC_TIER_F = [1.0, 1.8, 2.5, 3.6]
 	REC_TIER_GATE = {3: [1.0, 0.25, 0.265, 0.2]}
 	NGP_FOE = 0.15
-	NGP_REWARD = 0.25
+	NGP_REWARD = 0.2
+	NGP_MATCH = 0.0
+	NGP_GATE = [0.35, 0.7, 1.0, 1.0, 1.0, 1.0, 1.0]
 	DTYPE = J.data("game_data", "DTYPE")
 	DT_IDS = J.call_static("Object", "keys", [DTYPE])
 	GATE_RES = J.data("game_data", "GATE_RES")
@@ -1013,7 +1023,7 @@ static func recShift(di = null, f = null):
 	return (J.div(((-J.n(B)) + J.m_sqrt(J.m_max_v([0.0, ((J.n(B) * J.n(B)) - ((4.0 * J.n(A_)) * (1.0 - J.n(R))))]))), (2.0 * J.n(A_))) - J.n(J.add((a[3] if a is Array and a.size() > 3 else J.gi(a, 3.0)), 1.0)))
 
 static func ngpRec(di = null):
-	var f = (ngpFoe() if ((J.eq(J.typeof_(J.fv(ngpFoe)), "function") and (S is Array or S is Dictionary or (S and S == S))) and J.gt((S.get("ngp") if S is Dictionary else J.g(S, "ngp")), 0.0)) else 1.0)
+	var f = (ngpFoeAt(ngpGate(di)) * pactFoeK() if ((J.eq(J.typeof_(J.fv(ngpFoe)), "function") and (S is Array or S is Dictionary or (S and S == S))) and J.gt((S.get("ngp") if S is Dictionary else J.g(S, "ngp")), 0.0)) else 1.0)
 	return (0.0 if (f is float and f == 1.0) else (J.n(REC_NGP) * (J.n(recShift(di, f)) - J.n(recShift(di)))))
 
 static func gateRec(di = null):
@@ -1044,11 +1054,42 @@ static func ngpFoe():
 static func ngpReward():
 	return (((1.0 + (J.n(NGP_REWARD) * J.n((((S.get("ngp") if S is Dictionary else J.g(S, "ngp")) if (S is Array or S is Dictionary or (S and S == S)) else S) if J.t(((S.get("ngp") if S is Dictionary else J.g(S, "ngp")) if (S is Array or S is Dictionary or (S and S == S)) else S)) else 0.0)))) * J.n(L_GameProgression.pactReward())) * J.n(L_GameAsc.ascReward()))
 
-static func foeScale(list = null, a = null):
-	var n = ngpFoe()
-	var ch = (J.n(n) * J.n(L_GameModes.custK("foeHp")))
-	var ca = ((J.n(a) * J.n(n)) * J.n(L_GameModes.custK("foeAtk")))
+# The New Game+ foe growth at a share of it (NGP_MATCH, NGP_GATE).
+static func ngpFoeAt(share = 1.0):
+	return 1.0 + (J.n(ngpFoe()) - 1.0) * float(share)
+
+# The sentence that tells the player where New Game+ growth lies lighter (NGP_GATE, NGP_MATCH); starts with a space.
+static func ngpShareTxt():
+	var w = roundi(float(NGP_GATE[0]) * 100.0)
+	var c = roundi(float(NGP_GATE[1]) * 100.0)
+	if float(NGP_MATCH) <= 0.0:
+		return " The Rat Warren takes %d%% of that growth and the Sunken Crypt %d%%; sieges and the rival, which rise with your level, take none." % [w, c]
+	return " The Rat Warren takes %d%% of that growth, the Sunken Crypt %d%%, and sieges and the rival %d%%." % [w, c, roundi(float(NGP_MATCH) * 100.0)]
+
+# The level past which the rival and secret masters grow (SB_GROW): the top gate's safe level plus how far New Game+
+# moves its advice, so a cycle's higher advice is not read as the hero out-levelling it (R106).
+static func sbFloor(sg = null):
+	return J.n(J.gi(SAFE, sg)) + J.n(ngpRec(sg))
+
+# The pacts that harden foes (Thick Hides, Sharp Claws) as one HP-and-attack factor, so the advice reads them too (R106).
+static func pactFoeK():
+	var h = 1.0 + (float(L_GameProgression.PACT_HP) if J.t(L_GameProgression.pactOn("hides")) else 0.0)
+	var a = 1.0 + (float(L_GameProgression.PACT_ATK) if J.t(L_GameProgression.pactOn("claws")) else 0.0)
+	return sqrt(h * a)
+
+# A gate's share of the New Game+ foe growth (NGP_GATE); 1 outside the seven gates.
+static func ngpGate(di = null):
+	var i = int(J.n(di)) if di != null else -1
+	return float(NGP_GATE[i]) if (i >= 0 and i < NGP_GATE.size()) else 1.0
+
+# share: of the New Game+ growth (a gate's NGP_GATE, a siege NGP_MATCH); a rival takes at most NGP_MATCH wherever it is.
+static func foeScale(list = null, a = null, share = 1.0):
+	var n0 = ngpFoeAt(share)
+	var nm = ngpFoeAt(minf(float(share), float(NGP_MATCH)))
 	for e in J.iter(list):
+		var n = nm if (e is Dictionary and J.t(e.get("rival"))) else n0
+		var ch = (J.n(n) * J.n(L_GameModes.custK("foeHp")))
+		var ca = ((J.n(a) * J.n(n)) * J.n(L_GameModes.custK("foeAtk")))
 		if (not (ch is float and ch == 1.0)):
 			var _t1 = J.m_max_v([1.0, J.m_round((J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))) * J.n(ch)))])
 			if e is Dictionary: e["hp"] = _t1

@@ -19,9 +19,16 @@ def pct(a, b):
     return f"{100 * a / b:.0f}%" if b else "-"
 
 
-def summary(out):
+def summary(out, key=None):
     rows = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(out, "*.json")))]
-    rows = [r.get("full") or r.get("market") for r in rows]
+    if key is None:   # the first cycle, then each New Game+ cycle a "cycles" run played ("full_c1", "full_c2", ...)
+        cyc = sorted({k for r in rows for k in r if re.fullmatch(r"\w+_c\d+", k)}, key=lambda k: int(k.rsplit("c", 1)[1]))
+        summary(out, "")
+        for k in cyc:
+            summary(out, k)
+        return
+    rows = [r.get(key) for r in rows] if key else [r.get("full") or r.get("market") for r in rows]
+    rows = [r for r in rows if r]
     if not rows:
         return print(out, "no bots")
     runs = clr = 0
@@ -58,7 +65,7 @@ def summary(out):
     pages = [int(re.search(r"(\d+) pages", m["lore"]["day100"]).group(1)) for m in rows if "day100" in m["lore"]]
     gold = [m["gold"]["day100"]["avg"] for m in rows if "day100" in m["gold"]]
     abd = [m["abbey"]["day"] for m in rows if (m.get("abbey") or {}).get("day", "-") != "-"]
-    print(f"== {out}: {len(rows)} bots")
+    print(f"== {out}{' ' + key if key else ''}: {len(rows)} bots")
     print(f"clears {pct(clr, runs)} of {runs} runs | " + " ".join(f"{k} {pct(v[1], v[0])}" for k, v in gate.items()))
     print(f"Tower {st.mean(tw):.1f} (min {min(tw)}, max {max(tw)}) | level at day 100 {st.mean(lv) if lv else 0:.1f}"
           f" | pages {st.mean(pages) if pages else 0:.1f} | gold {st.mean(gold) / 1000 if gold else 0:.1f}k"

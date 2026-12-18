@@ -857,7 +857,7 @@ static func startNGP(carry = null, pacts = null, rule = null, carries = null):
 			pass
 		pass
 	L_GameFaithStory.unlockStory("ngp")
-	notify(((((((("New Game+ " + J.s((L_GameData.S.get("ngp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ngp")))) + " begins. Foes have ") + J.s(J.m_round(((J.n(L_GameData.NGP_FOE) * J.n((L_GameData.S.get("ngp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ngp")))) * 100.0)))) + "% more HP and attack, and pay ") + J.s(J.m_round(((J.n(L_GameData.NGP_REWARD) * J.n((L_GameData.S.get("ngp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ngp")))) * 100.0)))) + "% more XP and gold.") + (((" " + J.s(J.g(J.gi(L_GameData.ITEM, carry), "name"))) + " is in your bag.") if ((carry is Array or carry is Dictionary or (carry and carry == carry)) and J.mc_includes(own, carry)) else "")), "ok")
+	notify(((((((("New Game+ " + J.s((L_GameData.S.get("ngp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ngp")))) + " begins. Foes have ") + J.s(J.m_round(((J.n(L_GameData.NGP_FOE) * J.n((L_GameData.S.get("ngp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ngp")))) * 100.0)))) + "% more HP and attack, and pay ") + J.s(J.m_round(((J.n(L_GameData.NGP_REWARD) * J.n((L_GameData.S.get("ngp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ngp")))) * 100.0)))) + "% more XP and gold.") + J.s(L_GameData.ngpShareTxt()) + (((" " + J.s(J.g(J.gi(L_GameData.ITEM, carry), "name"))) + " is in your bag.") if ((carry is Array or carry is Dictionary or (carry and carry == carry)) and J.mc_includes(own, carry)) else "")), "ok")
 	return true
 
 static func snapshot():

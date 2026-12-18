@@ -23957,6 +23957,14 @@
   [
    "The Inquisition hears that the rival keeper is finished, and only you are left. It counts as a siege you held: the sieges draw closer to the next tier",
    "Engizisyon rakip bekçinin işinin bittiğini ve yalnız senin kaldığını duyuyor. Bunu tuttuğun bir kuşatma sayıyor: kuşatmalar bir sonraki kademeye yaklaşıyor"
+  ],
+  [
+   "The Rat Warren takes #% of that growth, the Sunken Crypt #%, and sieges and the rival #%",
+   "Bu artış Fare Yuvası'nda %#, Batık Kripta'da %#, kuşatmalarda ve rakipte %# oranında uygulanır"
+  ],
+  [
+   "The Rat Warren takes #% of that growth and the Sunken Crypt #%; sieges and the rival, which rise with your level, take none",
+   "Bu artış Fare Yuvası'nda %#, Batık Kripta'da %# oranında uygulanır; seviyenle birlikte yükselen kuşatmalar ve rakip ondan hiç almaz"
   ]
  ]
 }
