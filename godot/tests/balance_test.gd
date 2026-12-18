@@ -20,6 +20,22 @@ static var TW_WEEK = 7.0
 static var TW_BAND = 10.0
 # Dev only (LOTD_GSRC=1 in dev/bots.gd): gold earned and spent, keyed by the game function that moved it.
 static var GSRC = null
+# Dev only (LOTD_RLOG=1 in dev/bots.gd): one line per rival duel (cycle, levels, army, rules, rival stats, won).
+static var RLOG = null
+
+static func rlogFoe(rl = null):
+	if rl == null or rl.has("rhp"): return
+	var en = J.g(J.g(L_GameData.S, "run"), "enemies")
+	for e in J.iter(en):
+		if e is Dictionary and J.t(e.get("rival")):
+			rl["rhp"] = e.get("maxHp"); rl["ratk"] = e.get("atk"); rl["rlv"] = e.get("lvl")
+			rl["fol"] = J.length_(en) - 1.0
+			var ah = 0.0
+			var aa = 0.0
+			for m in J.iter(J.g(L_GameData.S, "army")):
+				ah += J.n(J.g(m, "maxHp")); aa += J.n(J.g(m, "atk"))
+			rl["ahp"] = ah; rl["aatk"] = aa
+			return
 
 static func gsrcNote(d = null):
 	var where = "?"
@@ -2361,6 +2377,9 @@ static func playRun(B = null, rec = null):
 		if run_ is Dictionary: run_["rival"] = 1.0
 		else: J.sk(run_, "rival", 1.0)
 		pass
+	var rl = null
+	if RLOG != null and run_.get("rival"):
+		rl = {"ngp": J.n(J.g(L_GameData.S, "ngp")), "day": J.g(L_GameData.S, "day"), "lvl": lvl, "army": J.length_(J.g(L_GameData.S, "army")), "rules": L_GameAsc.ascRules(), "w0": L_GamePlayer.T_("rivalWins"), "l0": L_GamePlayer.T_("rivalLosses"), "succ": J.t(L_GameAfter.succLive()), "step": J.g(L_GameRivalTrials.rv(), "step"), "gi": gi, "top": L_GamePhasesTown.topGate(), "rec": L_GameData.gateRec(gi), "unl": J.g(J.gi(L_GameData.RK, gi), "unlock")}
 	var guard_ = 0.0
 	var _first13 = true
 	while true:
@@ -2382,6 +2401,7 @@ static func playRun(B = null, rec = null):
 				if run_ is Dictionary: run_["bossT"] = J.add(((run_.get("bossT") if run_ is Dictionary else J.g(run_, "bossT")) if J.t((run_.get("bossT") if run_ is Dictionary else J.g(run_, "bossT"))) else 0.0), 1.0)
 				else: J.sk(run_, "bossT", J.add(((run_.get("bossT") if run_ is Dictionary else J.g(run_, "bossT")) if J.t((run_.get("bossT") if run_ is Dictionary else J.g(run_, "bossT"))) else 0.0), 1.0))
 				pass
+			if rl != null: rlogFoe(rl)
 			L_GameRuns.act(decide(B))
 			var _o16 = run_
 			var _t17 = J.n((_o16.get("turns") if _o16 is Dictionary else J.g(_o16, "turns")))
@@ -2433,6 +2453,11 @@ static func playRun(B = null, rec = null):
 		break
 		pass
 	J.mc_push(rec, run_)
+	if rl != null:
+		rl["won"] = J.n(L_GamePlayer.T_("rivalWins")) - J.n(rl.w0)
+		rl["lost"] = J.n(L_GamePlayer.T_("rivalLosses")) - J.n(rl.l0)
+		rl["died"] = J.t(run_.get("died")); rl["left"] = J.t(run_.get("left"))
+		RLOG.append(rl)
 	if not J.t((run_.get("rival") if run_ is Dictionary else J.g(run_, "rival"))):
 		var k = ((run_.get("mod") if run_ is Dictionary else J.g(run_, "mod")) if J.t((run_.get("mod") if run_ is Dictionary else J.g(run_, "mod"))) else "-")
 		var _t21 = (J.gi(CURC, k) if J.t(J.gi(CURC, k)) else {"n": 0.0, "c": 0.0})

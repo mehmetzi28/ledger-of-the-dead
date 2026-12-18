@@ -190,7 +190,7 @@ static func _top():
 			if L_GameData.S is Dictionary: L_GameData.S["ngp"] = 0.0
 			else: J.sk(L_GameData.S, "ngp", 0.0)
 		J.fcall(test_1, ["Ascension: three rules on offer, fixed for the level; the chosen one stays for every later cycle; +15% a level", _f14])
-		J.fcall(test_1, ["New Game+ growth lies lighter on the first gates, sieges and the rival (NGP_GATE, NGP_MATCH)", func():
+		J.fcall(test_1, ["New Game+ growth lies lighter on the first gates, sieges and the rival (NGP_GATE, NGP_MATCH, RIVAL_NGP)", func():
 			J.fcall(fresh_1, [30.0])
 			L_GameData.S["ngp"] = 5.0
 			var full = L_GameData.ngpFoe()
@@ -216,7 +216,15 @@ static func _top():
 			L_Scenes.VIEW["lang"] = "en"
 			L_GameData.NGP_MATCH = keep
 			J.fcall(ok_1, [tt.contains("%40") and not tt.contains("growth"), "with a share, in Turkish: " + tt])
+			var rn = L_GameRivalTrials.makeRival(1.0, 20.0)
+			J.fcall(ok_1, [L_GameData.ngpShareTxt().contains("%d%% lighter" % roundi((1.0 - L_GameRivalTrials.RIVAL_NGP) * 100.0)), "the notice says how much lighter the rival comes"])
+			L_Scenes.VIEW["lang"] = "tr"
+			tt = L_UiView.trText(L_GameData.ngpShareTxt().strip_edges())
+			L_Scenes.VIEW["lang"] = "en"
+			J.fcall(ok_1, [not tt.contains("lighter") and not tt.contains("rival"), "the rival's share in Turkish: " + tt])
 			L_GameData.S["ngp"] = 0.0
+			var r0 = L_GameRivalTrials.makeRival(1.0, 20.0)
+			J.fcall(ok_1, [rn.maxHp <= roundf(r0.maxHp * L_GameRivalTrials.RIVAL_NGP) + 1.0 and absf(rn.atk - roundf(r0.atk * L_GameRivalTrials.RIVAL_NGP)) <= 1.0, "a New Game+ rival comes RIVAL_NGP as heavy (HP %s vs %s, attack %s vs %s)" % [rn.maxHp, r0.maxHp, rn.atk, r0.atk]])
 		])
 		var _f16 = func():
 			J.fcall(withRules, ["twofaces"])

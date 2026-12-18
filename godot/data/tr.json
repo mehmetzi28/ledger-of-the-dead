@@ -23965,6 +23965,10 @@
   [
    "The Rat Warren takes #% of that growth and the Sunken Crypt #%; sieges and the rival, which rise with your level, take none",
    "Bu artış Fare Yuvası'nda %#, Batık Kripta'da %# oranında uygulanır; seviyenle birlikte yükselen kuşatmalar ve rakip ondan hiç almaz"
+  ],
+  [
+   "The rival comes #% lighter, since a cycle meets it earlier in its climb",
+   "Bir döngü rakiple tırmanışının daha erken bir yerinde karşılaştığı için rakip %# daha hafif gelir"
   ]
  ]
 }
