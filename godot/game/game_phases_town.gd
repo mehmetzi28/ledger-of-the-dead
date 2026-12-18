@@ -696,6 +696,8 @@ static func memorialFix(g = null):
 			if o is Dictionary: o["bd"] = cleanNick((e_1.get("bd") if e_1 is Dictionary else J.g(e_1, "bd")))
 			else: J.sk(o, "bd", cleanNick((e_1.get("bd") if e_1 is Dictionary else J.g(e_1, "bd"))))
 			pass
+		if e_1 is Dictionary and e_1.get("appr") is String and J.t(cleanNick(e_1.appr)):   # the apprentice who led the raid (was lost on load)
+			o["appr"] = cleanNick(e_1.appr)
 		if J.t((e_1.get("maus") if e_1 is Dictionary else J.g(e_1, "maus"))):
 			if o is Dictionary: o["maus"] = 1.0
 			else: J.sk(o, "maus", 1.0)

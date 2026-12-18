@@ -2421,11 +2421,15 @@ func _purse(d: Dictionary, width: float) -> Control:   # every currency a tile: 
 		h.add_child(v)
 		var top := HFlowContainer.new()
 		top.add_theme_constant_override("h_separation", 8)
-		top.add_child(_label(str(c.v), Gothic.BONE if not dim else Gothic.DIM, 22, Gothic.heading_font(), false))
+		var vt := str(c.v)
+		var cut := vt.find(" (")   # "4 (Thorn Troll 1, Rust Knight 2, ...)": the number big, the list wrapped under it
+		top.add_child(_label(vt.left(cut) if cut > 0 else vt, Gothic.BONE if not dim else Gothic.DIM, 22, Gothic.heading_font(), false))
 		var nm := _label(str(c.name), Gothic.DIM, 14, Gothic.body_font(), false)
 		nm.size_flags_vertical = Control.SIZE_SHRINK_END
 		top.add_child(nm)
 		v.add_child(top)
+		if cut > 0:
+			v.add_child(_label(vt.substr(cut + 1), Gothic.DIM, 12, Gothic.body_font(), true))
 		if c.get("held", false) or c.get("off", false):
 			v.add_child(_flow_line("▲", Color("9fc47a"), c.get("src", [])))
 			v.add_child(_flow_line("▼", Gothic.BLOOD.lightened(0.25), c.get("sink", [])))

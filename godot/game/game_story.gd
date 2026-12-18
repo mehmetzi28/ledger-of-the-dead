@@ -116,7 +116,10 @@ static func stPlace(p = null):
 	if (J.eq(J.typeof_(p), "number") and J.t(J.gi(L_GameData.DUNGEONS, p))):
 		return ("the " + J.s(J.g(J.gi(L_GameData.DUNGEONS, p), "name")))
 	if (J.eq(J.typeof_(p), "string") and J.t(J.gi(L_GameMap.VALLEY_NODES, p))):
-		return J.g(J.gi(L_GameMap.VALLEY_NODES, p), "name")
+		var nd = J.gi(L_GameMap.VALLEY_NODES, p)   # a gate's own node has no name: the gate's (bodies found on its road)
+		if J.eq(J.g(nd, "k"), "gate"):
+			return stPlace(J.g(nd, "g"))
+		return J.g(nd, "name")
 	return "the valley"
 
 static func stCd(b = null):

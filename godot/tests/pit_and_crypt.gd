@@ -133,6 +133,10 @@ static func _top():
 			J.fcall(eq, [L_GamePit.pitWhy([(m_1.get("uid") if m_1 is Dictionary else J.g(m_1, "uid")), (weak.get("uid") if weak is Dictionary else J.g(weak, "uid"))]), "Pick 1 fighter."])
 			J.fcall(eq, [L_GamePlayer.T_("pitBouts"), 1.0])
 			J.fcall(eq, [L_GamePlayer.T_("pitWins"), 1.0])
+			J.sk(L_GamePit.pitSt(), "rank", 0.0)   # bug hunt 3: fallen back down the ladder, Old Gnasher beaten again is listed once
+			var r2 = L_GamePit.pitFight([(m_1.get("uid") if m_1 is Dictionary else J.g(m_1, "uid"))], "guard")
+			J.fcall(ok, [J.t(J.g(r2, "won")), "beaten again"])
+			J.fcall(eq, [J.json_stringify(J.g(L_GamePit.pitSt(), "beat")), "[0]", "listed once"])
 		J.fcall(test, ["A bout: real stats, the same dice for the same day, orders change it, the longer side wins; nothing shatters, no watch", _f21])
 		var _f24 = func():
 			J.fcall(fresh, [40.0])

@@ -530,15 +530,15 @@ static func _top():
 	var _f128 = func():
 		L_GameCrypt.crWatch()
 	var _f129 = func(k_78 = null):
-		L_GameScars.scarHeal(J.n(k_78))
+		L_GameRuns.vitals(func(): L_GameScars.scarHeal(J.n(k_78)))   # a scar's change to the hero's top HP or mana moves the bars too
 	var _f130 = func(k_79 = null):
-		L_GameScars.scarDeep(J.n(k_79))
+		L_GameRuns.vitals(func(): L_GameScars.scarDeep(J.n(k_79)))   # a scar's change to the hero's top HP or mana moves the bars too
 	var _f131 = func(k_80 = null):
-		L_GameScars.scarRit(J.n(k_80))
+		L_GameRuns.vitals(func(): L_GameScars.scarRit(J.n(k_80)))   # a scar's change to the hero's top HP or mana moves the bars too
 	var _f132 = func(k_81 = null):
-		L_GameScars.scarReplace(J.n(k_81))
+		L_GameRuns.vitals(func(): L_GameScars.scarReplace(J.n(k_81)))   # a scar's change to the hero's top HP or mana moves the bars too
 	var _f133 = func():
-		L_GameScars.scarFade()
+		L_GameRuns.vitals(func(): L_GameScars.scarFade())
 	var _f134 = func():
 		var r_3 = L_GamePit.pitFight(((L_UiIcons.ui.get("pitSel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "pitSel")) if J.t((L_UiIcons.ui.get("pitSel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "pitSel"))) else []), (L_UiIcons.ui.get("pitTac") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "pitTac")), J.m_floor((J.n((J.g(L_GameData.S, "gold") if J.t(J.g(L_GameData.S, "gold")) else 0.0)) * J.n(((L_UiIcons.ui.get("pitBet") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "pitBet")) if J.mc_includes([0.0, 0.05, 0.1], (L_UiIcons.ui.get("pitBet") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "pitBet"))) else 0.0)))))
 		if (r_3 is Array or r_3 is Dictionary or (r_3 and r_3 == r_3)):

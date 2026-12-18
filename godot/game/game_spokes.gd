@@ -313,8 +313,7 @@ static func spkSiegeEnd():
 	for n in J.iter(((L_GameData.S.get("nem") if L_GameData.S is Dictionary else J.g(L_GameData.S, "nem")) if J.t((L_GameData.S.get("nem") if L_GameData.S is Dictionary else J.g(L_GameData.S, "nem"))) else [])):
 		if J.t((n.get("sg") if n is Dictionary else J.g(n, "sg"))):
 			J.del(n, "sg")
-			if n is Dictionary: n["node"] = nemHome(n)
-			else: J.sk(n, "node", nemHome(n))
+			J.del(n, "node")   # home again: no node means its own gate (as a load reads it)
 			J.del(n, "lr")
 			spkNote((((J.s((n.get("name") if n is Dictionary else J.g(n, "name"))) + " goes back to the ") + J.s(J.g(J.gi(L_GameData.DUNGEONS, (n.get("g") if n is Dictionary else J.g(n, "g"))), "name"))) + " after the siege."), "info")
 			pass
@@ -1173,7 +1172,7 @@ static func spkPitFix(p = null, o = null):
 		pass
 	var _f5 = func(x_2 = null):
 		return J.call_static("Number", "isInteger", [x_2])
-	if ((J.call_static("Array", "isArray", [(p.get("fd") if p is Dictionary else J.g(p, "fd"))]) and (J.length_((p.get("fd") if p is Dictionary else J.g(p, "fd"))) > 1.0)) and J.mc_every((p.get("fd") if p is Dictionary else J.g(p, "fd")), _f5)):
+	if ((J.call_static("Array", "isArray", [(p.get("fd") if p is Dictionary else J.g(p, "fd"))]) and (J.length_((p.get("fd") if p is Dictionary else J.g(p, "fd"))) >= 1.0)) and J.mc_every((p.get("fd") if p is Dictionary else J.g(p, "fd")), _f5)):
 		if o is Dictionary: o["fd"] = J.mc_slice((p.get("fd") if p is Dictionary else J.g(p, "fd")), 0.0, 4.0)
 		else: J.sk(o, "fd", J.mc_slice((p.get("fd") if p is Dictionary else J.g(p, "fd")), 0.0, 4.0))
 		pass

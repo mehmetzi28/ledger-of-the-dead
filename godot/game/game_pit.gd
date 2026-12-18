@@ -445,8 +445,8 @@ static func pitFight(uids = null, tac = null, bet = null):
 			else: J.sk(P_, "rank", J.add(i, 1.0))
 			g = J.m_round((J.n(J.gi(PIT_GOLD, rk)) * (1.0 + (J.mod(i, 6.0) * 0.15))))
 			tk = J.gi(PIT_TOK, rk)
-			if P_ is Dictionary: P_["beat"] = J.mc_concat(((P_.get("beat") if P_ is Dictionary else J.g(P_, "beat")) if J.t((P_.get("beat") if P_ is Dictionary else J.g(P_, "beat"))) else []), [i])
-			else: J.sk(P_, "beat", J.mc_concat(((P_.get("beat") if P_ is Dictionary else J.g(P_, "beat")) if J.t((P_.get("beat") if P_ is Dictionary else J.g(P_, "beat"))) else []), [i]))
+			if not J.mc_includes(J.g(P_, "beat") if J.t(J.g(P_, "beat")) else [], i):   # a champion beaten again (after falling back down the ladder) is listed once
+				J.sk(P_, "beat", J.mc_concat((J.g(P_, "beat") if J.t(J.g(P_, "beat")) else []), [i]))
 			L_GamePlayer.tally("pitWins")
 			if (J.eq(J.mod(i, 6.0), 5.0) or J.eq(i, ((float(PIT_CHAMPS.size()) if PIT_CHAMPS is Array else J.length_(PIT_CHAMPS)) - 1.0))):
 				L_GamePlayer.tally(("pitRank" + J.s(rk)))
@@ -677,6 +677,9 @@ static func pitFix(g = null):
 		if o is Dictionary: o["exD"] = J.bor((p.get("exD") if p is Dictionary else J.g(p, "exD")), 0.0)
 		else: J.sk(o, "exD", J.bor((p.get("exD") if p is Dictionary else J.g(p, "exD")), 0.0))
 		pass
+	var ex = p.get("ex") if p is Dictionary else null   # today's exhibition bet, shown until the day ends (was lost on load)
+	if ex is Dictionary and J.t(J.gi(PIT_CHAMPS, ex.get("a"))) and J.t(J.gi(PIT_CHAMPS, ex.get("b"))):
+		o["ex"] = {"a": J.n(ex.get("a")), "b": J.n(ex.get("b")), "side": J.bor(ex.get("side"), 0.0), "won": not not J.t(ex.get("won")), "bet": J.bor(ex.get("bet"), 0.0), "d": J.bor(ex.get("d"), 0.0)}
 	if (J.t((p.get("ch") if p is Dictionary else J.g(p, "ch"))) and J.t(J.gi(PIT_CHAMPS, J.g((p.get("ch") if p is Dictionary else J.g(p, "ch")), "i")))):
 		if o is Dictionary: o["ch"] = {"d": J.bor(J.g((p.get("ch") if p is Dictionary else J.g(p, "ch")), "d"), 0.0), "i": J.bor(J.g((p.get("ch") if p is Dictionary else J.g(p, "ch")), "i"), 0.0)}
 		else: J.sk(o, "ch", {"d": J.bor(J.g((p.get("ch") if p is Dictionary else J.g(p, "ch")), "d"), 0.0), "i": J.bor(J.g((p.get("ch") if p is Dictionary else J.g(p, "ch")), "i"), 0.0)})

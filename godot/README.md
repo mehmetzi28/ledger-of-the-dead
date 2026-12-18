@@ -56,7 +56,17 @@ godot --headless --path godot -s res://dev/bots.gd -- '{"bots":2,"days":30,"mode
 godot --headless --path godot -s res://dev/viewcheck.gd             # the page reader against its translated original
 xvfb-run -a godot --path godot --rendering-driver opengl3 -s res://dev/gallery.gd -- --out=/tmp/g.png [--kits=0]   # every creature body in a row (art review)
 godot --headless --path godot -- --hunt=80 --seed=3 --save=res://tests/fixtures/saves/day101.json   # 80 random presses on drawn buttons
+godot --headless --path godot -s res://dev/fuzz.gd -- --save=PATH --n=3000 --seed=1 [--lang=tr] [--ngp=K] [--out=PATH]   # random presses on the rules alone
 ```
+
+`dev/fuzz.gd` presses what the page, rail and fight bar offer straight on the rules (about 10 a second, so a few thousand
+presses play two or three weeks of a late save), and after every press checks the tests' invariants (bars inside their
+tops, whole gold, the army cap...) and for broken words; every 25 presses in town it writes the save out and reads it back
+(file and code) and reports anything a load would change. `--ngp=K` starts New Game+ whenever it opens, `--out` keeps the
+save it ends on (to start a `--hunt` there), `--trace=STEP` prints each press from that step. Saves for it come from the
+bot's `"saveAt":[days]`. The Dec 18 hunt (bot saves at days 20-100 of four full bots, a market bot and NG+1-5 bots with
+ascension rules and pacts; about 85,000 presses in English and Turkish, plus 12 click hunts) found the bugs in
+tests/regressions.gd "Bug hunt 3".
 
 `--hunt` fails on broken words (`undefined`, `NaN`...) and reports any screen wider than its room. Every option for
 shots (`--at`, `--gate`, `--tab`, `--scroll`, `--wx`, `--hour`, `--inspect`, `--fxdemo`...) is listed in

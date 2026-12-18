@@ -2219,12 +2219,14 @@ func _auto() -> void:
 			fail.call("the formation board could not move %s" % mover.name)
 			return
 		await _press("mrow", str(int(mover.uid)))   # and back
-	var en_txt := JSON.stringify(state.page)
-	await _set_lang("tr")
-	if JSON.stringify(state.page) == en_txt or not T("Day 1").begins_with("Gün"):
-		fail.call("Turkish did not apply")
+	var was: String = str(state.get("lang", "en"))   # the page in the other language and back (--lang=tr starts in Turkish)
+	var other := "en" if was == "tr" else "tr"
+	var was_txt := JSON.stringify(state.page)
+	await _set_lang(other)
+	if JSON.stringify(state.page) == was_txt or T("Day 1").begins_with("Gün") != (other == "tr"):
+		fail.call("%s did not apply" % ("Turkish" if other == "tr" else "English"))
 		return
-	await _set_lang("en")
+	await _set_lang(was)
 	print("pages OK")
 	print("SMOKE OK")
 	_leave(0)
