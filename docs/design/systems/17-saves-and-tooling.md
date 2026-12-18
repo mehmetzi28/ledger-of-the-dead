@@ -29,11 +29,14 @@ godot --headless --path godot -- --hunt=150 --seed=1 --save=res://tests/fixtures
   load, a missing sound, a fight that shows a different number of fighters than the rules, a fallen fighter still
   standing, or a fight that never ends. CI runs a list of them (`.github/workflows/tests.yml`).
 - **Click hunt** (`--hunt=N --seed=S`): random presses on whatever the client drew; fails on broken words (`HUNT BAD`)
-  and reports any page wider than its panel (`HUNT WIDE`). CI runs two hunts of 150 presses.
+  and reports any page wider than its panel (`HUNT WIDE`). CI runs three hunts of 150 presses and one of 120 from a fresh game.
 - **Screenshots** (need a display; in the container use `xvfb-run -a -s "-screen 0 1600x900x24"` and
   `--rendering-driver opengl3`): `-- --shot=PATH --save=... --at=menu|enter|battle|raise|town|end` with `--gate=N`,
   `--tab=KEY`, `--do=...`, `--scroll=PX`, `--options`, `--inspect=N`, `--actcard=N`, `--wx=KIND[,SEASON]`, `--hour=N`,
   `--fxdemo=S`, `--then=...` (presses after the shot point), `--walk=NODE,T` on the valley map, `--perf=SEC` (frame cost: draw calls, lights, meshes; with `--perfoff=...` and `--perfdump`).
+- **A fresh game** (R105): `--save=new` starts a new game instead of loading a file, for the smoke test, a hunt or a
+  shot of the first hour (`--at=town --save=new --do=gintro:on;alloc:constitution;enter:0;...`). CI smokes it (the
+  welcome, then the first fight's guide card ringing the Soul Siphon tile) and hunts it in Turkish.
 - **Gallery** (`-s res://dev/gallery.gd -- --out=PNG [--kits=0]`): every creature body in a row, for art review.
 - **Speed tools** in `godot/dev/`: `boot.gd`, `pagebench.gd`, `split.gd`, and `profile.py` (a per-function profile).
 - **Balance bot**: modes `market` and `full`, seeds 7700 and 9100; options in [docs/tuning.md](../../tuning.md) and the

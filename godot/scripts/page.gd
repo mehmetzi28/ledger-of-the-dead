@@ -706,6 +706,7 @@ func _button(b: Dictionary, parent_layout: String) -> Control:
 	var k2: Array = b.get("k2", [])
 	var label := str(b.label)
 	var btn: Button = main._button(label, func(): main._press(str(b.a), b.k), b.on, str(b.get("tip", "")))
+	main.tag_ak(btn, b.a, b.k)
 	var sel: bool = b.get("sel", false)
 	if "tab" in k2:
 		# the page's top tabs: flat words, the chosen one underlined in gold

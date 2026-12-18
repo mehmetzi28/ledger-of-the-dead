@@ -20,12 +20,17 @@ front in a fight) and drawn panels on the right. The look is set in
 - **Fight bar** (`L_Screens.cmdbar`, `screens.gd cmdbar`): actions, skills, elder actives, orders and potions as tiles
   with cooldown and cost badges; 1 to 9 press the first nine, hovering one shows its card (`main._act_card`).
 - **Log** (right, in a fight): one line per event with a sign per kind and a rule at each turn.
+- **Guide card** (R105, `scripts/guide.gd`): one card over the field, between the rail and the sheet (or the fight's
+  log): the welcome on a fresh game, a tip or the next first step, with a gold ring and arrow on the button it means.
+  Every pressable control wears its press as meta `"ak"` (`main.tag_ak`), which is how the guide finds it. Tabs of
+  systems just opened wear a small gold "New" seal.
 - **Inspect card**: hovering a fighter shows its name, HP, conditions as pills, its intent and its kit
   (`main._inspect`).
 - **Options** (Esc, `main._show_options`): master, music, effects and ambience volume; full screen; interface size
   90-130%; fighters as models or paintings; names over fighters; fight speed; language; copy the save code; graphics
   (R100: Auto/Low/Medium/High, then shadows, lights at once, 3D resolution, effects and scenery, glow, smooth edges,
-  frame limit, vsync; `scripts/gfx.gd`); the keys in one line.
+  frame limit, vsync; `scripts/gfx.gd`); tips and the guide on or off, start the guide again (R105); the keys in one
+  line.
 - **Title** (`main._title_screen`): the carved name over the yard at night, where the hooded necromancer casts over the
   fire with four of the dead round it; Continue (with the save's day, level and army), a new game, bring a save,
   Options, Quit. In the player's language (R100: read straight from `tr.json`, the rules may still be compiling).

@@ -1971,6 +1971,72 @@ static func _top():
 			J.fcall(eq_6, [J.mc_join(J.call_static("Object", "keys", [J.g((g_11.get("rec") if g_11 is Dictionary else J.g(g_11, "rec")), "riftF")])), "10"])
 		J.fcall(test_6, ["Records: Tower and Rift splits, win streak, damage survived, minion level, fused traits and gold held; kept through New Game+", _f265])
 	J.fcall(_f242, [])
+	# R105: the first hour's guide (game/game_guide.gd): the welcome, cards and their pointers, the first steps, the seals
+	var G = LT_GameTests
+	G.test("Guide (R105): the welcome on a fresh game, tips with pointers, the first steps, Turkish, restarting, and New seals on opened systems", func():
+		G.fresh()
+		var A: Dictionary = L_UiInput.ACTIONS
+		G.eq(L_GameGuide.card().get("kind"), "intro", "a fresh game opens on the welcome")
+		J.fcall(A.gintro, ["on"])
+		var c := L_GameGuide.card()
+		G.eq(c.get("id"), "stats", "then the stat tip")
+		G.eq(c.point[0], "alloc:constitution", "pointing at Constitution's +")
+		for t in L_GameSkillsMarket.TIPS + L_GameGuide.GTIPS:
+			var ps: Array = L_GameGuide.POINT.get(str(J.g(t, "id")), [])
+			for pt in ps:
+				G.ok(str(pt).contains(":") and A.has(str(pt).get_slice(":", 0)), "%s points at %s, a press the game has" % [J.g(t, "id"), pt])
+		for id in L_GameGuide.POINT:
+			G.ok((L_GameSkillsMarket.TIPS + L_GameGuide.GTIPS).any(func(t): return str(J.g(t, "id")) == id), "a pointer for a tip that exists: " + id)
+		for st in L_GameGuide.STEP_POINT:
+			for pt in st:
+				G.ok(A.has(str(pt).get_slice(":", 0)), "a first step points at a press the game has: " + str(pt))
+		L_GamePlayer.alloc("constitution")
+		L_GamePlayer.alloc("constitution")
+		L_GamePlayer.alloc("will")
+		c = L_GameGuide.card()
+		G.eq(str(c.get("kind")) + str(c.get("i")), "step1", "points spent: the next first step (raise a minion)")
+		J.fcall(A.gstep, ["1"])
+		G.ok(L_GameGuide.card().get("id") != "s:1", "Later puts the step away")
+		# every moment tip reads and checks in town, in a fight and on the raise screen without breaking
+		for g in L_GameGuide.GTIPS:
+			G.ok(str(g.m.call() if g.m is Callable else g.m).length() > 20 and not str(g.m.call() if g.m is Callable else g.m).contains(": "), g.id + " has words (and no colon a translation would split on)")
+		G.arena([G.foe(), G.foe()])
+		L_GameData.S.run["turn"] = 1.0
+		for g in L_GameGuide.GTIPS:
+			g.when.call()
+		G.eq(L_GameGuide.card().get("id"), "battle", "a fight: the fight tip first")
+		J.fcall(A.tip, ["battle"])
+		L_GameData.S.run["turn"] = 2.0
+		G.eq(L_GameGuide.card().get("id"), "g_siphon", "then Soul Siphon heals, with its numbers")
+		L_GameData.S.player["hp"] = 1.0
+		G.eq(L_GameGuide.card().get("id"), "g_lowhp", "badly hurt comes first in a fight")
+		L_Scenes.VIEW["lang"] = "tr"
+		for g in L_GameGuide.GTIPS:
+			var en := str(g.m.call() if g.m is Callable else g.m)
+			G.ok(str(L_Inside.tx(en)) != en and str(L_Inside.tx(g.t)) != g.t, g.id + " reads in Turkish")
+		for l in L_GameGuide.intro_lines():
+			G.ok(str(L_Inside.tx(l[2])) != l[2], "the welcome reads in Turkish: " + l[1])
+		L_Scenes.VIEW["lang"] = "en"
+		# I know the way: no cards, no seals; Start the guide again: the welcome once more
+		G.fresh()
+		J.fcall(A.gintro, ["off"])
+		G.ok(L_GameGuide.card().is_empty() and L_GameGuide.off(), "I know the way turns the guide off")
+		J.fcall(A.gagain, [null])
+		G.eq(L_GameGuide.card().get("kind"), "intro", "Start the guide again shows the welcome")
+		# New seals: only systems that opened since the guide first looked, until their page is opened
+		G.fresh()
+		L_GameGuide.card()
+		L_GameData.S["unlk"] = {"town": 2.0}
+		G.ok(L_GameGuide.fresh().has("town") and L_GameGuide.fresh().has("h-necro"), "the town opened: its tab and home wear the seal")
+		J.fcall(A.tab, ["town"])
+		G.ok(not L_GameGuide.fresh().has("town"), "opening it takes the seal off")
+		G.fresh()
+		L_GameData.S["day"] = 40.0
+		L_GameData.S["runs"] = 60.0
+		L_GameData.S["unlk"] = {"tower": 12.0}
+		L_GameGuide.card()
+		G.ok(L_GameGuide.fresh().is_empty(), "an old save: what opened before the guide came wears no seal")
+	)
 
 static var _RE0 = J.re("Spend your points", "")
 static var _RE1 = J.re("From the Ledger", "")

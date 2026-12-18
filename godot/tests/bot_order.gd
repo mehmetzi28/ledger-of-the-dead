@@ -77,5 +77,6 @@ static func run_all():
 	L_UiLedger._top()
 	L_UiScreens._top()
 	L_UiInput._top()
+	L_GameGuide._top()   # R105
 	LT_BalanceTest._top()
 	J.data_done()

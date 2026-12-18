@@ -77,6 +77,7 @@ static func run_all():
 	L_UiLedger._top()
 	L_UiScreens._top()
 	L_UiInput._top()
+	L_GameGuide._top()   # R105
 	LT_GameTests._top()
 	LT_ReplayLog._top()
 	LT_Core._top()

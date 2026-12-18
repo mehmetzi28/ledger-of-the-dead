@@ -71,6 +71,7 @@ jobs:
             "-- --smoke --do=dawnx;tab:garden;tab:workshop;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
             "-- --smoke --do=dawnx;tab:hforge;hfl:crit;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
             "-- --smoke --do=dawnx;tab:tower;tab:trial;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=gintro:on;enter:0 --save=new" \
           | godot/dev/par.sh "SMOKE OK" 300
 
       - name: Click hunt (random presses on what the client drew; no broken words, no script errors)
@@ -80,6 +81,7 @@ jobs:
             "-- --hunt=150 --seed=1 --lang=en --save=res://tests/fixtures/saves/day26.json" \
             "-- --hunt=150 --seed=2 --lang=tr --save=res://tests/fixtures/saves/day101.json" \
             "-- --hunt=150 --seed=4 --lang=en --save=res://tests/fixtures/saves/day101.json --late" \
+            "-- --hunt=120 --seed=5 --lang=tr --save=new" \
           | godot/dev/par.sh "HUNT done" 600 "HUNT BAD\|HUNT FAIL"
 
       - name: Smoke test (a real save, one fight, back home), the page reader (160 page trees) and the balance bot (1 bot, 12 days, every system)
