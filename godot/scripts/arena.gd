@@ -1556,7 +1556,7 @@ func sync(state: Dictionary, animate_new := true) -> void:
 		_view = sc
 		match sc:
 			"valley":
-				set_view(18.0, Vector2(-240, 10))
+				set_view(19.2, Vector2(-320, 10))
 			"town":
 				set_view(16.5, Vector2(-250, -10))
 			"yard":

@@ -210,6 +210,7 @@ func _node(n: Dictionary, width: float, parent_layout: String) -> Control:
 			return sb
 		"sel":
 			var ob := OptionButton.new()
+			ob.fit_to_longest_item = false   # as wide as the choice on show: a long choice further down never widens the page
 			var opts: Array = n.get("opts", [])
 			for i in opts.size():
 				ob.add_item(str(opts[i].text), i)
