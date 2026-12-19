@@ -430,22 +430,20 @@ static func kitChip(e = null):
 static func kit2Chip(e = null):
 	return (((((" &middot; <span class=\"kit kit2\" title=\"Kits Plus: " + J.s(J.g(J.gi(KITS, (e.get("kit2") if e is Dictionary else J.g(e, "kit2"))), "rule"))) + "\">+ ") + J.s(J.g(J.gi(KITS, (e.get("kit2") if e is Dictionary else J.g(e, "kit2"))), "name"))) + "</span>") if (J.t((e.get("kit2") if e is Dictionary else J.g(e, "kit2"))) and J.t(J.gi(KITS, (e.get("kit2") if e is Dictionary else J.g(e, "kit2"))))) else "")
 
-static func echoV(m = null, k = null):
-	if (not (m is Array or m is Dictionary or (m and m == m)) or J.eq((m.get("id") if m is Dictionary else J.g(m, "id")), "p")):
-		return 0.0
-	var v = (1.0 if (J.t(L_GameSkillsMarket.hasTrait(m, "undone")) and J.eq(J.gi(KIT_OF, (m.get("kind") if m is Dictionary else J.g(m, "kind"))), k)) else 0.0)
-	if (J.t((m.get("charm") if m is Dictionary else J.g(m, "charm"))) and J.eq(J.g((m.get("charm") if m is Dictionary else J.g(m, "charm")), "k"), k)):
-		v = J.m_max_v([v, L_GameArmy.charmV((m.get("charm") if m is Dictionary else J.g(m, "charm")))])
-		pass
+static func echoV(m = null, k = null):   # how strongly m echoes kit k (undone, a charm, a consort, a crown beside it, a graft)
+	if not J.t(m): return 0.0
+	var md: bool = m is Dictionary
+	if J.eq(m.get("id") if md else J.g(m, "id"), "p"): return 0.0
+	var v = 1.0 if (J.eq(J.gi(KIT_OF, (m.get("kind") if md else J.g(m, "kind"))), k) and J.t(L_GameSkillsMarket.hasTrait(m, "undone"))) else 0.0
+	var ch = m.get("charm") if md else J.g(m, "charm")
+	if J.t(ch) and J.eq(J.g(ch, "k"), k):
+		v = J.m_max_v([v, L_GameArmy.charmV(ch)])
 	if J.t(L_GameWorkshop.consEchoK(m, k)):
 		v = J.m_max_v([v, 1.0])
-		pass
-	else:
-		if not (v is Array or v is Dictionary or (v and v == v)):
-			v = L_GameWorkshop.crownV(m, k)
-			pass
-	v = J.m_max_v([v, L_GameGarden.graftV(m, k)])
-	return v
+	elif not J.t(v):
+		v = L_GameWorkshop.crownV(m, k)
+	var g = L_GameGarden.graftV(m, k)
+	return v if (g is float and g == 0.0 and v is float and v >= 0.0) else J.m_max_v([v, g])
 
 static func echoKits(m = null):
 	if (not (m is Array or m is Dictionary or (m and m == m)) or J.eq((m.get("id") if m is Dictionary else J.g(m, "id")), "p")):

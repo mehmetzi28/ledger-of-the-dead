@@ -731,9 +731,9 @@ static func gearBonus(m = null):
 static func syncMinion(m = null):
 	var s = L_GameData.minionBase(m)
 	var gg = gearBonus(m)
-	var b = ((1.0 + (0.02 * J.n(L_GameData.A("will")))) * (1.0 + J.div(J.n(J.add(J.add(J.fcall(L_GameData.G, ["mpow"]), (gg.get("mpow") if gg is Dictionary else J.g(gg, "mpow"))), (6.0 * J.n(L_GameData.sk("gravepact"))))), 100.0)))
-	var nh = J.m_round((((((((J.n(J.add(((J.n((s.get("hp") if s is Dictionary else J.g(s, "hp"))) * J.n(b)) * J.n(L_GameSkillsMarket.stageMul(m, "hp"))), (gg.get("hp") if gg is Dictionary else J.g(gg, "hp")))) * (1.25 if J.t(L_GameSkillsMarket.hasTrait(m, "thick")) else 1.0)) * J.n((J.add(1.0, L_GameGateRules.UNMARRED_K) if J.t(L_GameSkillsMarket.hasTrait(m, "unmarred")) else 1.0))) * J.n((L_GameGateRules.STITCH_MAX if J.t(L_GameSkillsMarket.hasTrait(m, "stitched")) else 1.0))) * J.n(L_GamePhasesTown.siegeHpMul(m))) * J.n((J.add(1.0, L_GamePhasesTown.MEM_HP) if J.t(L_GamePhasesTown.remembered()) else 1.0))) * (1.0 + J.div(J.n(conMinion()), 100.0))) * J.n(L_GameFaithStory.extraMul(m, "hp"))))
-	var na = J.m_round(((((J.n(J.add(((J.n((s.get("atk") if s is Dictionary else J.g(s, "atk"))) * J.n(b)) * J.n(L_GameSkillsMarket.stageMul(m, "atk"))), (gg.get("atk") if gg is Dictionary else J.g(gg, "atk")))) * (1.2 if J.t(L_GameSkillsMarket.hasTrait(m, "vicious")) else 1.0)) * J.n((J.add(1.0, L_GameGateRules.UNMARRED_K) if J.t(L_GameSkillsMarket.hasTrait(m, "unmarred")) else 1.0))) * (1.0 + J.div(J.n(statMinion()), 100.0))) * J.n(L_GameFaithStory.extraMul(m, "atk"))))
+	var b = ((1.0 + (0.02 * J.n(hv("will")))) * (1.0 + J.div(J.n(J.add(J.add(hv("mpow"), (gg.get("mpow") if gg is Dictionary else J.g(gg, "mpow"))), (6.0 * J.n(hv("gravepact"))))), 100.0)))
+	var nh = J.m_round((((((((J.n(J.add(((J.n((s.get("hp") if s is Dictionary else J.g(s, "hp"))) * J.n(b)) * J.n(L_GameSkillsMarket.stageMul(m, "hp"))), (gg.get("hp") if gg is Dictionary else J.g(gg, "hp")))) * (1.25 if J.t(L_GameSkillsMarket.hasTrait(m, "thick")) else 1.0)) * J.n((J.add(1.0, L_GameGateRules.UNMARRED_K) if J.t(L_GameSkillsMarket.hasTrait(m, "unmarred")) else 1.0))) * J.n((L_GameGateRules.STITCH_MAX if J.t(L_GameSkillsMarket.hasTrait(m, "stitched")) else 1.0))) * J.n(L_GamePhasesTown.siegeHpMul(m))) * J.n((J.add(1.0, L_GamePhasesTown.MEM_HP) if J.t(hv("remembered")) else 1.0))) * (1.0 + J.div(J.n(hv("con")), 100.0))) * J.n(L_GameFaithStory.extraMul(m, "hp"))))
+	var na = J.m_round(((((J.n(J.add(((J.n((s.get("atk") if s is Dictionary else J.g(s, "atk"))) * J.n(b)) * J.n(L_GameSkillsMarket.stageMul(m, "atk"))), (gg.get("atk") if gg is Dictionary else J.g(gg, "atk")))) * (1.2 if J.t(L_GameSkillsMarket.hasTrait(m, "vicious")) else 1.0)) * J.n((J.add(1.0, L_GameGateRules.UNMARRED_K) if J.t(L_GameSkillsMarket.hasTrait(m, "unmarred")) else 1.0))) * (1.0 + J.div(J.n(hv("stat")), 100.0))) * J.n(L_GameFaithStory.extraMul(m, "atk"))))
 	if (((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp")) != null) and J.gt(nh, (m.get("maxHp") if m is Dictionary else J.g(m, "maxHp")))):
 		var _o1 = m
 		var _t2 = J.add((_o1.get("hp") if _o1 is Dictionary else J.g(_o1, "hp")), (J.n(nh) - J.n((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp")))))
@@ -747,7 +747,42 @@ static func syncMinion(m = null):
 	if m is Dictionary: m["hp"] = J.m_min_v([(m.get("hp") if m is Dictionary else J.g(m, "hp")), (m.get("maxHp") if m is Dictionary else J.g(m, "maxHp"))])
 	else: J.sk(m, "hp", J.m_min_v([(m.get("hp") if m is Dictionary else J.g(m, "hp")), (m.get("maxHp") if m is Dictionary else J.g(m, "maxHp"))]))
 
+# R108: what every minion's numbers share (the hero's will, power and constitution, the Ledger's and the town's army
+# bonuses) is worked out once per syncArmy instead of once per minion: syncing a minion changes only that minion, and
+# none of these reads a minion's own numbers. Outside syncArmy, hv() asks each time.
+static var army_memo = null
+
+static func hv(key: String) -> Variant:
+	if army_memo != null and army_memo.has(key): return army_memo[key]
+	var v = null
+	match key:
+		"will": v = L_GameData.A("will")
+		"mpow": v = J.fcall(L_GameData.G, ["mpow"])
+		"gravepact": v = L_GameData.sk("gravepact")
+		"remembered": v = L_GamePhasesTown.remembered()
+		"con": v = conMinion()
+		"stat": v = statMinion()
+		"head": v = L_GamePhasesTown.headBonus()
+		"fallen": v = L_GameAbbey.fallenK()
+		"insc": v = L_GameCollection.inscArmy()
+		"ascHp": v = L_GameAsc.ascArmyHp()
+		"maus": v = L_GameFaithStory.mausN()
+		"chain": v = L_GameAbbey.chainK()
+		"book": v = L_GameRivalArc.rivalBook()
+		"choir": v = L_GamePantheon.choirK()
+		"night": v = L_GamePantheon.nightK()
+		"form": v = L_GamePhyl.formArmyK()
+		_: push_error("hv: no " + key)
+	if army_memo != null: army_memo[key] = v
+	return v
+
 static func syncArmy():
+	var outer = army_memo
+	army_memo = {}
+	_sync_all()
+	army_memo = outer
+
+static func _sync_all():
 	J.mc_forEach((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), J.fv(syncMinion))
 	J.mc_forEach(((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve")) if J.t((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve"))) else []), J.fv(syncMinion))
 	J.mc_forEach(((L_GameData.S.get("waiting") if L_GameData.S is Dictionary else J.g(L_GameData.S, "waiting")) if J.t((L_GameData.S.get("waiting") if L_GameData.S is Dictionary else J.g(L_GameData.S, "waiting"))) else []), J.fv(syncMinion))

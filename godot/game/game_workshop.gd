@@ -418,16 +418,23 @@ static func consRoom():
 			pass
 		pass
 
-static func crownV(m = null, k = null):
-	if ((not (CONS_ON is Array or CONS_ON is Dictionary or (CONS_ON and CONS_ON == CONS_ON)) or not (m is Array or m is Dictionary or (m and m == m))) or ((J.t((m.get("cons") if m is Dictionary else J.g(m, "cons"))) and J.t(J.g((m.get("cons") if m is Dictionary else J.g(m, "cons")), "cr"))) and J.t(consEchoK(m, k)))):
-		return 0.0
-	var i = J.mc_indexOf((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), m)
-	if J.lt(i, 0.0):
-		return 0.0
-	var _f1 = func(o = null):
-		var _t2 = (J.g((o.get("cons") if o is Dictionary else J.g(o, "cons")), "cr") if J.t(((o.get("cons") if o is Dictionary else J.g(o, "cons")) if (o is Array or o is Dictionary or (o and o == o)) else o)) else ((o.get("cons") if o is Dictionary else J.g(o, "cons")) if (o is Array or o is Dictionary or (o and o == o)) else o))
-		return (consEchoK(o, k) if J.t((J.gt((o.get("hp") if o is Dictionary else J.g(o, "hp")), 0.0) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)) else (J.gt((o.get("hp") if o is Dictionary else J.g(o, "hp")), 0.0) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2))
-	return (CONS_CROWN if J.mc_some([J.gi((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), (J.n(i) - 1.0)), J.gi((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), J.add(i, 1.0))], _f1) else 0.0)
+static func crownV(m = null, k = null):   # a Crown beside m that echoes kit k
+	if not J.t(CONS_ON) or not J.t(m): return 0.0
+	var mc = m.get("cons") if m is Dictionary else J.g(m, "cons")
+	if J.t(mc) and J.t(J.g(mc, "cr")) and J.t(consEchoK(m, k)): return 0.0
+	var S_ = L_GameData.S
+	var army = S_.get("army") if S_ is Dictionary else J.g(S_, "army")
+	var i = J.mc_indexOf(army, m)
+	if J.lt(i, 0.0): return 0.0
+	if _crowns(J.gi(army, (J.n(i) - 1.0)), k) or _crowns(J.gi(army, J.add(i, 1.0)), k): return CONS_CROWN
+	return 0.0
+
+static func _crowns(o, k) -> bool:
+	if not J.t(o): return false
+	var oc = o.get("cons") if o is Dictionary else J.g(o, "cons")
+	if not J.t(oc) or not J.t(J.g(oc, "cr")): return false
+	if not J.gt(o.get("hp") if o is Dictionary else J.g(o, "hp"), 0.0): return false
+	return J.t(consEchoK(o, k))
 
 static func crownKits(m = null):
 	if (not (CONS_ON is Array or CONS_ON is Dictionary or (CONS_ON and CONS_ON == CONS_ON)) or not (m is Array or m is Dictionary or (m and m == m))):

@@ -1290,8 +1290,8 @@ func _show_banner(txt: String, c: Color, small := false, over := "") -> void:
 
 
 func _autosave() -> void:
-	if opts.has("smoke") or opts.has("shot") or opts.has("hunt") or opts.has("listen"):
-		return   # test runs never write over the player's own save
+	if opts.has("smoke") or opts.has("shot") or opts.has("hunt") or opts.has("listen") or opts.has("times"):
+		return   # test runs never write over the player's own save (R108: nor the --times run)
 	var res := Bridge.call_cmd({"cmd": "export", "nocode": true})
 	if res.get("ok", false):
 		var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -2430,6 +2430,9 @@ func _perf(secs: float) -> void:
 		if off.contains("dist") and nd is DirectionalLight3D: nd.directional_shadow_max_distance = 40.0
 		if off.contains("fire") and nd is OmniLight3D: nd.shadow_enabled = false
 		if off.contains("cast") and nd is GeometryInstance3D: nd.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if off.contains("anim") and nd is AnimationPlayer: nd.pause()   # R108: the bodies' animations
+		if off.contains("proc") and nd != arena: nd.set_process(false)   # every script's _process but the arena's
+		if off.contains("parts") and (nd is CPUParticles3D or nd is GPUParticles3D): nd.emitting = false
 		st.append_array(nd.get_children())
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)   # the frame's real cost, not the screen's refresh
 	var vp := get_viewport().get_viewport_rid()
@@ -2476,6 +2479,24 @@ func _perf(secs: float) -> void:
 		var ks := cnt.keys()
 		ks.sort_custom(func(a, b): return cnt[a] > cnt[b])
 		for k in ks.slice(0, 25): print("MESH ", cnt[k], " ", k)
+		var tri := {}   # R108: where the triangles are (meshes and MultiMeshes, by mesh)
+		var st3: Array = [arena]
+		while not st3.is_empty():
+			var nd: Node = st3.pop_back()
+			st3.append_array(nd.get_children())
+			if not (nd is GeometryInstance3D and nd.is_visible_in_tree()):
+				continue
+			var mesh: Mesh = null
+			var times := 1
+			if nd is MeshInstance3D: mesh = nd.mesh
+			elif nd is MultiMeshInstance3D and nd.multimesh: mesh = nd.multimesh.mesh; times = nd.multimesh.visible_instance_count if nd.multimesh.visible_instance_count >= 0 else nd.multimesh.instance_count
+			if mesh == null:
+				continue
+			var k := "%s %s" % [mesh.get_class(), mesh.resource_path.get_file() if mesh.resource_path != "" else str(nd.name)]
+			tri[k] = tri.get(k, 0) + mesh.get_faces().size() / 3 * times
+		var tk := tri.keys()
+		tk.sort_custom(func(a, b): return tri[a] > tri[b])
+		for k in tk.slice(0, 25): print("TRIS ", tri[k], " ", k)
 	print("PERF fps %.0f frame %.2f ms worst %.1f ms render cpu %.2f ms gpu %.2f ms" % [n / secs, secs * 1000.0 / maxi(n, 1), worst, cpu / maxi(n, 1), gpu / maxi(n, 1)])
 	print("PERF gfx %s lights on %d scale %.2f" % [Gfx.level(), Gfx.lights_on(), get_tree().root.scaling_3d_scale])
 	print("PERF frames %d process %.2f ms draws %d objects %d prims %d nodes %d %s" % [n, tp / maxi(n, 1), dc / maxi(n, 1), ob / maxi(n, 1), pr / maxi(n, 1), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), JSON.stringify(lights)])
@@ -2485,6 +2506,8 @@ func _perf(secs: float) -> void:
 func _time_step(what: String, t0: int) -> void:
 	await RenderingServer.frame_post_draw
 	var first := Time.get_ticks_msec() - t0
+	_tf_worst = 0   # the worst frame after the first one
+	_tf_n = 0
 	var calm := 0
 	var last := Time.get_ticks_msec()
 	while calm < 5 and Time.get_ticks_msec() - t0 < 10000:
@@ -2492,11 +2515,26 @@ func _time_step(what: String, t0: int) -> void:
 		var now := Time.get_ticks_msec()
 		calm = calm + 1 if now - last < 20 else 0
 		last = now
-	print("TIME %-14s first frame %5d ms  settled %5d ms" % [what, first, last - t0])
+	print("TIME %-14s first frame %5d ms  settled %5d ms  worst frame after it %4d ms  (%d frames)" % [what, first, last - t0, _tf_worst, _tf_n])
+
+
+## R108: --times also keeps the longest gap between two drawn frames after a step's first frame (a hitch: a shader
+## built, a file read, a page block drawn late), and how many frames were drawn
+var _tf_worst := 0
+var _tf_n := 0
+var _tf_last := 0
+
+func _time_frame() -> void:
+	var now := Time.get_ticks_msec()
+	if _tf_last > 0:
+		_tf_worst = maxi(_tf_worst, now - _tf_last)
+	_tf_last = now
+	_tf_n += 1
 
 
 func _times() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	RenderingServer.frame_post_draw.connect(_time_frame)
 	var t := 0
 	if opts.get("times") == "bg":   # --times=bg: the rules compile behind the title, as when the game is played
 		Bridge.preload_rules()

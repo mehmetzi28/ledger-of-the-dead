@@ -64,9 +64,22 @@ pages that only rebuild changed blocks and reuse unchanged boxes (`pool_begin/po
 music and ambience built on worker threads. `python3 godot/dev/profile.py` gives a per-function profile on a fixed
 command script. The biggest costs left: the save, `view0`, the Codex hash and the title count.
 
+R108 (rules speed, same results): `xb(k)` skips the sources whose tables can never give `k` (`_xb_mask`, built from the
+tables and rebuilt if one is replaced), `setsB` remembers both set bonuses per key until the worn ids change, `_scarV`
+sums the matching rows without building them, `wxNow` and `wxK` keep the last answer (no key text, no copy),
+`hasTrait`/`ledgerBless`/`crownV`/`echoV`/`hasFlag` are plain GDScript, and `syncArmy` works out the hero-wide numbers
+its minions share once (`L_GamePlayer.hv`, `army_memo`). Fights in bot games ~30% faster, town presses ~13%. How it was
+checked: the same bot games (`{"bots":1,"days":15,"seed":7}`, `{"bots":2,"days":12,"seed":7700,"modes":["market","full"]}`,
+`{"bots":1,"days":10,"seed":31,"ngp":3}`, `{"bots":1,"days":40,"seed":99}`) and fuzz runs (`--n=1500 --seed=1`, `--seed=2
+--lang=tr`) on old and new code give the same output to the byte (fuzz minus its time). A shader warm-up behind the title
+was tried and dropped: `--times` (which now also prints the worst frame after each step's first) showed no difference.
+
 Frame cost (the 3D field) is measured with `--perf=SEC` on a shot (`xvfb-run ... -- --shot=/tmp/p.png --at=town --tab=vmap --perf=2`):
 it prints draw calls, objects, lights and meshes a frame; `--perfoff=shadow,omni,ortho,fire` tries the scene without
-them and `--perfdump` lists the meshes by how often they repeat. Draw calls are what costs on the Compatibility
+them (R108: also `anim`, `proc`, `parts`: the bodies' animations, every script's `_process`, the particles) and
+`--perfdump` lists the meshes by how often they repeat and by triangles (`TRIS`, MultiMeshes counted per copy). A
+fight on the software renderer (day 101, Low) costs ~133 ms a frame against ~80 for the town; turning off animations,
+scripts or particles changes nothing, and no one mesh dominates its ~214k triangles, so it is the renderer's share. Draw calls are what costs on the Compatibility
 renderer. Still pieces that repeat (grass, trees, graves, candles, wall bays) are folded into one MultiMesh each once a
 place is built (`scripts/batch.gd`; things that move are marked with meta `live` and left alone); tiny pieces cast no
 shadow; the sun uses one orthogonal shadow map (the camera is orthogonal) and the camp fire a cube shadow (Compatibility has no dual paraboloid). That took

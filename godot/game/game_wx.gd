@@ -217,8 +217,22 @@ static func wxOf(d = null):
 		_wx_of[key] = out
 	return out
 
+static var _wn := []   # [S, day, ngp, wxs, wxCall's d, wxCall's k, answer]: the last wxNow, which a fight asks thousands of times
 static func wxNow():
-	return (wxOf((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))) if ((WX_ON is Array or WX_ON is Dictionary or (WX_ON and WX_ON == WX_ON)) and (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))) else "clear")
+	var S_ = L_GameData.S
+	if not J.t(WX_ON) or not J.t(S_): return "clear"
+	var day = S_.get("day") if S_ is Dictionary else J.g(S_, "day")
+	if not (day is float): return wxOf(day)
+	var c = J.g(S_, "wxCall")
+	var cd = J.g(c, "d") if J.t(c) else null
+	var ck = J.g(c, "k") if J.t(c) else null
+	var ngp = J.g(S_, "ngp")
+	var wxs = J.g(S_, "wxs")
+	if _wn.size() == 7 and is_same(_wn[0], S_) and _same(_wn[1], day) and _same(_wn[2], ngp) and _same(_wn[3], wxs) and _same(_wn[4], cd) and _same(_wn[5], ck):
+		return _wn[6]
+	var out = wxOf(day)
+	_wn = [S_, day, ngp, wxs, cd, ck, out]
+	return out
 
 static func wxIs(k = null):
 	return J.eq(wxNow(), k)
@@ -540,27 +554,41 @@ static func wxRowOn(r = null, s = null, w = null):
 	return (J.eq((r.get("s") if r is Dictionary else J.g(r, "s")), s) if J.t((r.get("s") if r is Dictionary else J.g(r, "s"))) else (J.eq((r.get("w") if r is Dictionary else J.g(r, "w")), w) if J.t((r.get("w") if r is Dictionary else J.g(r, "w"))) else festToday((r.get("f") if r is Dictionary else J.g(r, "f")))))
 
 static var _wx_rule := {}
+static var _wx_last := {}   # sys -> [day, weather, rule]: the last answer, checked without building the key
 static func wxRule(sys = null):
+	var c = _wx_rule_of(sys)
+	return c.duplicate() if c is Dictionary else c
+
+static func _wx_rule_of(sys):   # wxRule's remembered answer itself (callers that only read it skip the copy)
 	var S_ = L_GameData.S
 	if not J.t(WX_ON) or not J.t(S_): return null
 	var w = wxNow()
-	var key := "%s|%s|%s" % [J.s(sys), J.s(J.g(S_, "day")), J.s(w)]
-	if _wx_rule.has(key):
-		var c = _wx_rule[key]
-		return c.duplicate() if c is Dictionary else c
-	var s = seasonNow()
+	var day = J.g(S_, "day")
+	var last = _wx_last.get(sys) if sys is String else null
+	if last != null and _same(last[0], day) and _same(last[1], w): return last[2]
+	var key := "%s|%s|%s" % [J.s(sys), J.s(day), J.s(w)]
 	var o = null
-	for r in J.iter(WX_SYS):
-		if J.eq(J.g(r, "sys"), sys) and J.t(wxRowOn(r, s, w)):
-			if not J.t(o): o = {}
-			J.obj_assign(o, J.g(r, "k"))
-	if _wx_rule.size() > 2000: _wx_rule.clear()
-	_wx_rule[key] = o
-	return o.duplicate() if o is Dictionary else o
+	if _wx_rule.has(key):
+		o = _wx_rule[key]
+	else:
+		var s = seasonNow()
+		for r in J.iter(WX_SYS):
+			if J.eq(J.g(r, "sys"), sys) and J.t(wxRowOn(r, s, w)):
+				if not J.t(o): o = {}
+				J.obj_assign(o, J.g(r, "k"))
+		if _wx_rule.size() > 2000: _wx_rule.clear()
+		_wx_rule[key] = o
+	if sys is String: _wx_last[sys] = [day, w, o]
+	return o
+
+static func _same(a, b) -> bool:
+	return typeof(a) == typeof(b) and a == b
 
 static func wxK(sys = null, k = null, d = null):
-	var R = wxRule(sys)
-	return (J.gi(R, k) if ((R is Array or R is Dictionary or (R and R == R)) and (J.gi(R, k) != null)) else d)
+	var R = _wx_rule_of(sys)
+	if not J.t(R): return d
+	var v = J.gi(R, k)
+	return v if v != null else d
 
 static func wxToday():
 	if (not (WX_ON is Array or WX_ON is Dictionary or (WX_ON and WX_ON == WX_ON)) or not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))):

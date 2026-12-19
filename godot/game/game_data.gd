@@ -698,11 +698,14 @@ static func sk(id = null):
 	var _t1 = (J.g((S.get("player") if S is Dictionary else J.g(S, "player")), "skills") if J.t(((S.get("player") if S is Dictionary else J.g(S, "player")) if (S is Array or S is Dictionary or (S and S == S)) else S)) else ((S.get("player") if S is Dictionary else J.g(S, "player")) if (S is Array or S is Dictionary or (S and S == S)) else S))
 	return ((J.gi(J.g((S.get("player") if S is Dictionary else J.g(S, "player")), "skills"), id) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1) if J.t((J.gi(J.g((S.get("player") if S is Dictionary else J.g(S, "player")), "skills"), id) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)) else 0.0)
 
-static func hasFlag(f = null):
-	var _f1 = func(it = null):
-		return (J.eq(J.g(J.gi(ITEM, (it.get("id") if it is Dictionary else J.g(it, "id"))), "flag"), f) if J.t((J.gi(ITEM, (it.get("id") if it is Dictionary else J.g(it, "id"))) if (it is Array or it is Dictionary or (it and it == it)) else it)) else (J.gi(ITEM, (it.get("id") if it is Dictionary else J.g(it, "id"))) if (it is Array or it is Dictionary or (it and it == it)) else it))
-	var _t2 = (J.mc_some(J.call_static("Object", "values", [(S.get("equip") if S is Dictionary else J.g(S, "equip"))]), _f1) if J.t((not not ((S is Array or S is Dictionary or (S and S == S)) and J.t((S.get("equip") if S is Dictionary else J.g(S, "equip")))))) else (not not ((S is Array or S is Dictionary or (S and S == S)) and J.t((S.get("equip") if S is Dictionary else J.g(S, "equip"))))))
-	return (_t2 if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else (L_GameProgression.capOn("bone2") if J.t((f is String and f == "thorns")) else (f is String and f == "thorns")))
+static func hasFlag(f = null):   # a worn item carries flag f (thorns also from the bone2 capstone)
+	var eq_ = (S.get("equip") if S is Dictionary else J.g(S, "equip")) if J.t(S) else null
+	if J.t(eq_):
+		for it in J.obj_values(eq_):
+			if not J.t(it): continue
+			var d = J.gi(ITEM, (it.get("id") if it is Dictionary else J.g(it, "id")))
+			if J.t(d) and J.eq(J.g(d, "flag"), f): return true
+	return L_GameProgression.capOn("bone2") if (f is String and f == "thorns") else false
 
 static func twLvl(f = null):
 	return (6.0 + J.m_round((J.n(f) * 0.5)))
