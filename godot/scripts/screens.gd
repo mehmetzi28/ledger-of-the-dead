@@ -3956,7 +3956,7 @@ func _corr(d: Dictionary, width: float) -> Control:   # corruption: an ink drop,
 
 
 # ------------------------------------------------------------------ Notices (R69)
-const NOTE_COL := {"ok": Color("8fc46a"), "bad": Color("d0604a"), "story": Color("b684ec"), "info": Color("c9a24a"), "": Color("948a78")}
+const NOTE_COL := {"ok": Color("8fc46a"), "bad": Color("d0604a"), "story": Color("c0907a"), "info": Color("c9a24a"), "": Color("948a78")}
 
 
 func _note_sign(ci: CanvasItem, c: String, p: Vector2, col: Color) -> void:   # good news a laurel, bad a cracked skull, story a quill, news a bell
@@ -4067,7 +4067,7 @@ const DAWN_SIGN := {"raid": ["rec", "hit"], "map": ["own", "map"], "road": ["own
 	"rs": ["rec", "rewrite"], "crypt": ["rec", "slain"], "bond": ["rec", "minion"], "yard": ["rec", "level"], "emb": ["vessel", "oil"],
 	"upkeep": ["coin", "gold"], "dread": ["rec", "siege"], "faith": ["rec", "ending"], "god": ["rec", "ending"], "omen": ["cb", "curse"],
 	"nem": ["rec", "skull"], "valley": ["own", "h-valley"], "siege": ["rec", "siege"], "rival": ["cb", "spear"], "inq": ["cb", "guard"]}
-const DAWN_COL := {"ok": Color("9fc47a"), "bad": Color("d0604a"), "story": Color("b684ec"), "": Color("dccfb4")}
+const DAWN_COL := {"ok": Color("9fc47a"), "bad": Color("d0604a"), "story": Color("c0907a"), "": Color("dccfb4")}
 
 
 func _dawn(d: Dictionary, width: float) -> Control:

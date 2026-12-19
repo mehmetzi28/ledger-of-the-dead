@@ -68,6 +68,8 @@ static func trFill(key = null, v = null, nums = null):
 static func phoneW():
 	return (J.le(J.get_global("innerWidth"), 600.0) if J.t(J.eq(J.typeof_global("innerWidth"), "number")) else J.eq(J.typeof_global("innerWidth"), "number"))
 
+static var _DOTS := RegEx.create_from_string("(?<![.])[.][.](?![.])")
+
 static func trText(s = null):
 	if (not (s is Array or s is Dictionary or (s and s == s)) or not J.mc_test(_RE1, s)):
 		return s
@@ -75,6 +77,8 @@ static func trText(s = null):
 	if (hit_ != null):
 		return hit_
 	var v = trSuffix(trText1(s))
+	if v is String and v.contains(".."):
+		v = _DOTS.sub(v, ".", true)   # a Turkish line that ends in a full stop where the English one already had one ("bekliyor..")
 	if J.gt((TR_MEMO.get("size") if TR_MEMO is Dictionary else J.g(TR_MEMO, "size")), 20000.0):
 		J.mc_clear(TR_MEMO)
 		pass

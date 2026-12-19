@@ -230,7 +230,7 @@ func set_view(size: float, offset_px: Vector2, persp := false, rot := ISO_ROT, f
 
 
 func _fight_view() -> void:
-	set_view(FIGHT_SIZE, Vector2(-215, 10 - ui_bottom / 2.0), true, FIGHT_ROT, FIGHT_FOCUS)
+	set_view(FIGHT_SIZE, Vector2(-135, 10 - ui_bottom / 2.0), true, FIGHT_ROT, FIGHT_FOCUS)
 
 
 func _place_cam() -> void:

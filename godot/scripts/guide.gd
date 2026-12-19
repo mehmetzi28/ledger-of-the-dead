@@ -94,6 +94,13 @@ func _place(mode: String) -> void:
 	_card.position = Vector2(roundf((left + right) * 0.5 - w * 0.5), 62.0)
 
 
+## The bottom of the card on show (0 if none): a banner over the field goes below it, not over its buttons.
+func card_bottom() -> float:
+	if _card == null or not is_instance_valid(_card) or not _card.visible:
+		return 0.0
+	return _card.position.y + _card.size.y
+
+
 func _make_card(c: Dictionary) -> PanelContainer:
 	var step := str(c.get("kind")) == "step"
 	var p := PanelContainer.new()

@@ -311,6 +311,8 @@ func _box(n: Dictionary, width: float, parent_layout := "v") -> Control:
 		var lay := L
 		if parent_layout == "w" and L in ["v", "h"]:
 			lay = "w"   # inside a wrapping row a piece is as wide as its words: nothing in it wraps
+		elif n.get("inl", false) and L in ["v", "h"]:
+			lay = "w"   # an inline chip is as wide as its words: laid out at no width it wrapped to its first word ("3")
 		if L == "g" and not tr_all.is_empty() and str(tr_all[idx % tr_all.size()]) == "a":
 			lay = "w"   # an auto column: as wide as its content, so its words stay on one line
 		var cw := child_w

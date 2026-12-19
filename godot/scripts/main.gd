@@ -143,6 +143,7 @@ func _free_kept() -> void:
 		if is_instance_valid(c) and c is Node and c.get_parent() == null and not c.is_queued_for_deletion():
 			c.queue_free()
 	_shelf.clear()
+	Sound.release()
 	J.release()
 
 
@@ -1276,7 +1277,10 @@ func _show_banner(txt: String, c: Color, small := false, over := "") -> void:
 	var room_w := _ui.size.x   # centred over the arena, left of the page panel when it is open
 	if _sheet and _sheet.visible and _sheet.global_position.x > 400:
 		room_w = _sheet.global_position.x
-	_banner.position = Vector2((room_w - 900) / 2.0, _ui.size.y * 0.16)
+	var top := _ui.size.y * 0.16
+	if _guide != null:
+		top = maxf(top, _guide.card_bottom() + 12.0 - (_banner.size.y - fs * 1.2 * (2 if over != "" else 1)) / 2.0)   # below the guide's card, not over its buttons
+	_banner.position = Vector2((room_w - 900) / 2.0, top)
 	_banner.pivot_offset = _banner.size / 2.0
 	_banner.scale = Vector2(1.25, 1.25)
 	_banner.modulate.a = 0.0
