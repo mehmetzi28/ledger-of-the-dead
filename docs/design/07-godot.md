@@ -76,7 +76,10 @@ was tried and dropped: `--times` (which now also prints the worst frame after ea
 
 Frame cost (the 3D field) is measured with `--perf=SEC` on a shot (`xvfb-run ... -- --shot=/tmp/p.png --at=town --tab=vmap --perf=2`):
 it prints draw calls, objects, lights and meshes a frame; `--perfoff=shadow,omni,ortho,fire` tries the scene without
-them and `--perfdump` lists the meshes by how often they repeat. Draw calls are what costs on the Compatibility
+them (R108: also `anim`, `proc`, `parts`: the bodies' animations, every script's `_process`, the particles) and
+`--perfdump` lists the meshes by how often they repeat and by triangles (`TRIS`, MultiMeshes counted per copy). A
+fight on the software renderer (day 101, Low) costs ~133 ms a frame against ~80 for the town; turning off animations,
+scripts or particles changes nothing, and no one mesh dominates its ~214k triangles, so it is the renderer's share. Draw calls are what costs on the Compatibility
 renderer. Still pieces that repeat (grass, trees, graves, candles, wall bays) are folded into one MultiMesh each once a
 place is built (`scripts/batch.gd`; things that move are marked with meta `live` and left alone); tiny pieces cast no
 shadow; the sun uses one orthogonal shadow map (the camera is orthogonal) and the camp fire a cube shadow (Compatibility has no dual paraboloid). That took
