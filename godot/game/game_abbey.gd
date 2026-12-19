@@ -264,11 +264,18 @@ static func scriptCross(uid = null):
 	J.fcall(L_Scenes.sfx, ["carve"])
 	return true
 
-static func ledgerBless(m = null, t = null):
-	var r = ((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")) if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else L_GameData.S)
-	var _t1 = (((m.get("uid") if m is Dictionary else J.g(m, "uid")) != null) if J.t((J.eq((r.get("lbless") if r is Dictionary else J.g(r, "lbless")), t) if J.t((not not (r is Array or r is Dictionary or (r and r == r)))) else (not not (r is Array or r is Dictionary or (r and r == r))))) else (J.eq((r.get("lbless") if r is Dictionary else J.g(r, "lbless")), t) if J.t((not not (r is Array or r is Dictionary or (r and r == r)))) else (not not (r is Array or r is Dictionary or (r and r == r)))))
-	var _t2 = (J.eq((r.get("di") if r is Dictionary else J.g(r, "di")), L_GameData.ABBEY) if J.t((((m.get("id") if m is Dictionary else J.g(m, "id")) == null) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)) else (((m.get("id") if m is Dictionary else J.g(m, "id")) == null) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1))
-	return (J.eq((r.get("room") if r is Dictionary else J.g(r, "room")), (J.n((r.get("rooms") if r is Dictionary else J.g(r, "rooms"))) - 1.0)) if J.t(((not J.t((r.get("tw") if r is Dictionary else J.g(r, "tw")))) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)) else ((not J.t((r.get("tw") if r is Dictionary else J.g(r, "tw")))) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2))
+static func ledgerBless(m = null, t = null):   # the Abbey's last room blesses one named minion with trait t
+	var S_ = L_GameData.S
+	var r = (S_.get("run") if S_ is Dictionary else J.g(S_, "run")) if J.t(S_) else S_
+	if not J.t(r): return false
+	var rd: bool = r is Dictionary
+	if not J.eq(r.get("lbless") if rd else J.g(r, "lbless"), t): return false
+	var md: bool = m is Dictionary
+	if (m.get("uid") if md else J.g(m, "uid")) == null: return false
+	if (m.get("id") if md else J.g(m, "id")) != null: return false
+	if not J.eq(r.get("di") if rd else J.g(r, "di"), L_GameData.ABBEY): return false
+	if J.t(r.get("tw") if rd else J.g(r, "tw")): return false
+	return J.eq(r.get("room") if rd else J.g(r, "room"), (J.n(r.get("rooms") if rd else J.g(r, "rooms")) - 1.0))
 
 static func inked(e = null):
 	return J.eq((e.get("inkT") if e is Dictionary else J.g(e, "inkT")), J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "turn"))

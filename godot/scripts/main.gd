@@ -2485,6 +2485,8 @@ func _perf(secs: float) -> void:
 func _time_step(what: String, t0: int) -> void:
 	await RenderingServer.frame_post_draw
 	var first := Time.get_ticks_msec() - t0
+	_tf_worst = 0   # the worst frame after the first one
+	_tf_n = 0
 	var calm := 0
 	var last := Time.get_ticks_msec()
 	while calm < 5 and Time.get_ticks_msec() - t0 < 10000:
@@ -2492,11 +2494,26 @@ func _time_step(what: String, t0: int) -> void:
 		var now := Time.get_ticks_msec()
 		calm = calm + 1 if now - last < 20 else 0
 		last = now
-	print("TIME %-14s first frame %5d ms  settled %5d ms" % [what, first, last - t0])
+	print("TIME %-14s first frame %5d ms  settled %5d ms  worst frame after it %4d ms  (%d frames)" % [what, first, last - t0, _tf_worst, _tf_n])
+
+
+## R108: --times also keeps the longest gap between two drawn frames after a step's first frame (a hitch: a shader
+## built, a file read, a page block drawn late), and how many frames were drawn
+var _tf_worst := 0
+var _tf_n := 0
+var _tf_last := 0
+
+func _time_frame() -> void:
+	var now := Time.get_ticks_msec()
+	if _tf_last > 0:
+		_tf_worst = maxi(_tf_worst, now - _tf_last)
+	_tf_last = now
+	_tf_n += 1
 
 
 func _times() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	RenderingServer.frame_post_draw.connect(_time_frame)
 	var t := 0
 	if opts.get("times") == "bg":   # --times=bg: the rules compile behind the title, as when the game is played
 		Bridge.preload_rules()

@@ -1245,17 +1245,23 @@ static func evoNext(m = null):
 static func fxText(f = null):
 	return (((("+" + J.s(J.m_round((J.n((f.get("hp") if f is Dictionary else J.g(f, "hp"))) * 100.0)))) + "% HP, +") + J.s(J.m_round((J.n((f.get("atk") if f is Dictionary else J.g(f, "atk"))) * 100.0)))) + "% ATK")
 
-static func hasTrait(m = null, t = null):
-	var _f1 = func(x = null):
-		return (J.mc_includes(J.gi(COMPOUND, x), t) if J.t(J.gi(COMPOUND, x)) else J.gi(COMPOUND, x))
-	var _t3 = ((not (J.t((m.get("read") if m is Dictionary else J.g(m, "read"))) and (J.eq((m.get("read") if m is Dictionary else J.g(m, "read")), t) or (J.t(J.gi(COMPOUND, (m.get("read") if m is Dictionary else J.g(m, "read")))) and J.mc_includes(J.gi(COMPOUND, (m.get("read") if m is Dictionary else J.g(m, "read"))), t))))) if J.t((not J.t((m.get("unw") if m is Dictionary else J.g(m, "unw"))))) else (not J.t((m.get("unw") if m is Dictionary else J.g(m, "unw")))))
-	var _t4 = _t3
-	if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)):
-		var _f5 = func(x_1 = null):
-			return (J.mc_includes(J.gi(COMPOUND, x_1), t) if J.t(J.gi(COMPOUND, x_1)) else J.gi(COMPOUND, x_1))
-		var _t6 = (not not (J.t((m.get("traits") if m is Dictionary else J.g(m, "traits"))) and (J.mc_includes((m.get("traits") if m is Dictionary else J.g(m, "traits")), t) or J.mc_some((m.get("traits") if m is Dictionary else J.g(m, "traits")), _f5))))
-		_t4 = (_t6 if _t6 else L_GameAbbey.ledgerBless(m, t))
-	return _t4
+static func hasTrait(m = null, t = null):   # not unwoken, not read away, and carried (itself, a compound holding it, or the Ledger's blessing)
+	var md: bool = m is Dictionary
+	if J.t(m.get("unw") if md else J.g(m, "unw")): return false
+	var rd = m.get("read") if md else J.g(m, "read")
+	if J.t(rd) and (J.eq(rd, t) or _cmp_has(rd, t)): return false
+	var tr = m.get("traits") if md else J.g(m, "traits")
+	if J.t(tr):
+		if J.mc_includes(tr, t): return true
+		if tr is Array:
+			for x in tr:
+				if _cmp_has(x, t): return true
+		elif J.mc_some(tr, func(x = null): return _cmp_has(x, t)): return true
+	return L_GameAbbey.ledgerBless(m, t)
+
+static func _cmp_has(x, t) -> bool:   # x is a compound trait that holds t
+	var c = J.gi(COMPOUND, x)
+	return J.t(c) and J.mc_includes(c, t)
 
 static func mName(m = null):
 	var s = J.gi(STAGES, ((m.get("stage") if m is Dictionary else J.g(m, "stage")) if J.t((m.get("stage") if m is Dictionary else J.g(m, "stage"))) else 0.0))

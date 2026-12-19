@@ -2188,20 +2188,42 @@ static func _set_counts(worn: Array) -> Dictionary:   # set number -> worn piece
 			if st is float or st is int: c[float(st)] = c.get(float(st), 0.0) + 1.0
 	return c
 
-static func setB(k = null):
+# setB and usetB depend only on the ids of the worn items (and the constant tables), so both are remembered per key
+# until the worn ids change.
+static var _sets_ids = null
+static var _sets_tabs := []
+static var _sets_memo := {}
+
+static func setsB(k = null) -> Array:   # [setB(k), usetB(k)]
 	var worn = _worn()
+	if worn == null: return [0.0, 0.0]
+	var tabs := [SET_BONUS, USET, L_GameData.ITEM, L_GameData.ITEM.size() if L_GameData.ITEM is Dictionary else -1]
+	if not (_sets_ids is Array and _sets_ids == worn and _sets_tabs.size() == 4 and is_same(_sets_tabs[0], tabs[0]) and is_same(_sets_tabs[1], tabs[1]) and is_same(_sets_tabs[2], tabs[2]) and _sets_tabs[3] == tabs[3]):
+		_sets_ids = worn
+		_sets_tabs = tabs
+		_sets_memo = {}
+	var hit = _sets_memo.get(k)
+	if hit == null:
+		hit = [_setB(worn, k), _usetB(worn, k)]
+		_sets_memo[k] = hit
+	return hit
+
+static func setB(k = null):
+	return setsB(k)[0]
+
+static func usetB(k = null):
+	return setsB(k)[1]
+
+static func _setB(worn, k):
 	var n = 0.0
-	if worn == null: return n
 	var cs := _set_counts(worn)
 	for i in SET_BONUS.size():
 		var c: float = cs.get(float(i), 0.0)
 		if c >= 2.0: n = _bonus(n, SET_BONUS[i], c, k)
 	return n
 
-static func usetB(k = null):
-	var worn = _worn()
+static func _usetB(worn, k):
 	var n = 0.0
-	if worn == null: return n
 	var have := {}
 	for id in worn:
 		if id != null: have[id] = true

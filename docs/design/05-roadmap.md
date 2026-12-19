@@ -16,7 +16,7 @@ R104 faded the Tower's floor XP below the hero's level, which brought the rival 
 late purse back into their bands, and measured the market bot in Godot. R105 made the first hour teach the game: a
 welcome, one guide card at a time pointing at the button it means, and the R18 tips back on screen. R106 balanced New
 Game+ from NG+1 to NG+5: sieges and the rival no longer take the cycle's foe growth, and the Rat Warren starts a cycle
-without a wall. R107 made the New Game+ rival 20% lighter, which brought it into its band. Two connection gaps are open (G10 partly,
+without a wall. R107 made the New Game+ rival 20% lighter, which brought it into its band. R108 made the rules faster with the same results. Two connection gaps are open (G10 partly,
 G50); the per-system "off" matrix still carries R41's JavaScript numbers.
 
 ## Next
@@ -59,7 +59,8 @@ Pick from the top unless something hurts more right now. None of these adds a ne
 | Rival and economy | R104 | #198 | the Tower's floor XP fades on foes below the hero's level (`twXpK`): rival 58% -> 69%, day-100 gold 8.7k -> 10.8k, level 57.5 -> 53.3; the market bot measured in Godot; a gold trace per game function for the bot (`LOTD_GSRC`); B15, B16 closed |
 | Tutorial and the first hour | R105 | #200 | the tips reach the screen again (lost since the port), a welcome on a fresh game, one guide card at a time with a gold ring on the button it means, nine moment tips for the first fights (Soul Siphon's numbers, the signs, badly hurt, the boss is next...), the first steps as a card, "New" seals on opened systems, tips on/off and start again on Options; EN and TR ([spec](rounds/R105-tutorial-and-first-hour.md)) |
 | New Game+ balance | R106 | #201 | sieges and the rival take no NG+ foe growth (`NGP_MATCH`), the Rat Warren 35% and the Sunken Crypt 70% (`NGP_GATE`), the advice moves less and reads the foe pacts, NG+ rewards +20%: NG+1-5 sieges 76/78/50/41/22% -> 84/86/79/82/76%, gates on the curve (89-90%), NG+5 Warren 79 -> 90% from a fresh start; the NG+ rival stays ~54% (B17) |
-| The New Game+ rival | R107 | this round's PR | a New Game+ rival comes 20% lighter (`RIVAL_NGP`): NG+1-5 rival 57% -> 68% of ~117 duels, first game the same to the digit; a per-duel rival log for the bot (`LOTD_RLOG`); B17 closed, B18 (the rival in deep gates) opened |
+| The New Game+ rival | R107 | #203 | a New Game+ rival comes 20% lighter (`RIVAL_NGP`): NG+1-5 rival 57% -> 68% of ~117 duels, first game the same to the digit; a per-duel rival log for the bot (`LOTD_RLOG`); B17 closed, B18 (the rival in deep gates) opened |
+| Rules speed | R108 | this round's PR | the same results, sooner: a stat's sum over titles, sets, faith, scars and the rest skips the sources that can never give that stat, set bonuses are remembered until the worn items change, scars are summed without building rows, the weather of the day is asked once, the hero-wide numbers every minion shares are worked out once per army sync; fights (bot games) ~30% faster, town presses ~13%, the tests 88 s -> 78 s; checked against the old code on four fixed-seed bot games and two fuzz runs (identical output); `--times` prints the worst frame after each step |
 
 ## Ride-alongs
 

@@ -113,26 +113,41 @@ static func scarV(k = null):   # R85: remembered while the answer is built
 		return mv
 	return _scarV(k)
 
-static func _scarV(k = null):
-	if ((not (SCAR_ON is Array or SCAR_ON is Dictionary or (SCAR_ON and SCAR_ON == SCAR_ON)) or not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))) or not J.t((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")))):
-		return 0.0
+static func _scarV(k = null):   # the same sum as adding up scarSide(s, side) rows for k, without building the rows
+	if not J.t(SCAR_ON): return 0.0
+	var S_ = L_GameData.S
+	if not J.t(S_): return 0.0
+	var P_ = S_.get("player") if S_ is Dictionary else J.g(S_, "player")
+	if not J.t(P_): return 0.0
 	var v = 0.0
-	for s in J.iter(scarsL()):
-		for side in J.iter(["bane", "boon"]):
-			for _it1 in J.iter(scarSide(s, side)):
-				var kk = (_it1[0] if _it1 is Array and _it1.size() > 0 else J.gi(_it1, 0.0))
-				var x = (_it1[1] if _it1 is Array and _it1.size() > 1 else J.gi(_it1, 1.0))
-				var p = (_it1[2] if _it1 is Array and _it1.size() > 2 else J.gi(_it1, 2.0))
-				if (J.eq(kk, k) and J.t(scarHere(p))):
-					v = J.add(v, x)
-					pass
-				pass
-			pass
-		pass
+	var sc = J.g(P_, "scars")
+	if sc is Array:
+		var wm = null   # the weather's scar factor: one day, one answer
+		for s in sc:
+			var D_ = J.gi(SCARS, J.g(s, "k"))
+			if not J.t(D_): continue
+			for side in _SIDES:
+				var bane: bool = side == "bane"
+				if bane and (J.t(J.g(s, "rit")) or J.t(J.g(s, "av"))): continue
+				var m := -1.0
+				var colossus = null
+				for e in J.iter(J.gi(D_, side)):
+					var kk = e[0] if e is Array and e.size() > 0 else J.gi(e, 0.0)
+					if not J.eq(kk, k): continue
+					if m < 0.0:
+						if wm == null: wm = J.n(L_GameWx.wxK("scars", "k", 1.0))
+						m = J.n(SCAR_DEEP if J.t(J.g(s, "deep")) else 1.0) * wm
+					var x = J.n(e[1] if e is Array and e.size() > 1 else J.gi(e, 1.0)) * m
+					if bane and _same_s(kk, "drp"):
+						if colossus == null: colossus = J.t(L_GamePhyl.formIs("colossus"))
+						if colossus: x = absf(x)
+					if _same_s(kk, "slot") or _same_s(kk, "dotT") or _same_s(kk, "sk1"): x = J.m_round(x)
+					if J.t(scarHere(e[2] if e is Array and e.size() > 2 else J.gi(e, 2.0))): v = J.add(v, x)
 	if ((k is String and k == "hpp") and J.ge(L_GamePlayer.T_("deaths"), SCAR_M_NAME)):
 		v = J.add(v, SCAR_NAME_HP)
-		pass
 	return v
+
+const _SIDES := ["bane", "boon"]
 
 static func scarB(k = null):
 	return (scarV(k) if J.mc_has(SCAR_XB, k) else 0.0)

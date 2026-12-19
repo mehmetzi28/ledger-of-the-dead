@@ -240,7 +240,72 @@ static func xb(k = null):
 	return xb__all(k)
 
 static func xb__all(k = null):
-	return J.add(J.add(J.add(J.add(J.add(J.add(J.add(J.add(J.add(J.add(L_GamePlayer.titleB(k), (L_GamePlayer.titleColB() if (k is String and k == "goldp") else 0.0)), L_GameGateRules.setB(k)), L_GameGateRules.usetB(k)), L_GamePantheon.faithB(k)), skB(k)), L_GameAppr.heirB(k)), L_GameSpirit.wispB(k)), L_GameScars.scarB(k)), L_GameResearch.rsB(k)), L_GamePurse.purseB(k))
+	if not (k is String): return _xb_all(k, 2047)
+	return _xb_all(k, _xb_mask(k))
+
+static func _xb_all(k, m: int):   # the sum over the sources in mask m, in the original order (a skipped source gives 0)
+	var n = 0.0
+	if m & 1: n = J.add(n, L_GamePlayer.titleB(k))
+	if m & 2: n = J.add(n, (L_GamePlayer.titleColB() if (k is String and k == "goldp") else 0.0))
+	if m & 12:
+		var sb := L_GameGateRules.setsB(k)
+		n = J.add(J.add(n, sb[0]), sb[1])
+	if m & 16: n = J.add(n, L_GamePantheon.faithB(k))
+	if m & 32: n = J.add(n, skB(k))
+	if m & 64: n = J.add(n, L_GameAppr.heirB(k))
+	if m & 128: n = J.add(n, L_GameSpirit.wispB(k))
+	if m & 256: n = J.add(n, L_GameScars.scarB(k))
+	if m & 512: n = J.add(n, L_GameResearch.rsB(k))
+	if m & 1024: n = J.add(n, L_GamePurse.purseB(k))
+	return n
+
+# Which sources can give a key: every name (key or text value) found in each source's tables, a superset of what it
+# can really give, so a skipped source is always one that would have added 0. Rebuilt when a table is replaced.
+static var _xbm := {}
+static var _xbm_tabs := []
+
+static func _xb_mask(k: String) -> int:
+	var tabs := [L_GamePlayer.TITLE, L_GameGateRules.SET_BONUS, L_GameGateRules.USET, L_GamePantheon.BOONS, L_GameAppr.APPR_HEIR, L_GameSpirit.WISP_OF, L_GameResearch.RS_NODE, L_GameScars.SCAR_XB]
+	var same := tabs.size() == _xbm_tabs.size()
+	if same:
+		for i in tabs.size():
+			if not is_same(tabs[i], _xbm_tabs[i]):
+				same = false
+				break
+	if not same:
+		_xbm_tabs = tabs
+		_xbm = {}
+		var bits := [1, 4, 8, 16, 64, 128, 512]
+		for i in range(1, bits.size()): _xb_names(tabs[i], bits[i])
+		if tabs[0] is Dictionary:   # titleB reads only a title's bonuses (its other fields hold live text)
+			for id in tabs[0]: _xb_names(J.g(tabs[0][id], "b"), 1)
+		else: _xb_names(tabs[0], 1)
+		if L_GameScars.SCAR_XB is J.JSet:
+			for x in L_GameScars.SCAR_XB.d.keys():
+				if x is String: _xbm[x] = _xbm.get(x, 0) | 256
+		else:
+			_xbm[""] = -1   # unknown shape: every source for every key
+		for x in ["goldp", "xpp", "drp", "healp", "manap"]: _xbm[x] = _xbm.get(x, 0) | 32
+		_xbm["xpp"] = _xbm.get("xpp", 0) | 64
+		_xbm["goldp"] = _xbm.get("goldp", 0) | 2
+		for x in ["dmgp", "drp"]: _xbm[x] = _xbm.get(x, 0) | 1024
+	if _xbm.has(""): return 2047
+	return _xbm.get(k, 0)
+
+static func _xb_names(v, bit: int) -> void:
+	match typeof(v):
+		TYPE_DICTIONARY:
+			for x in v:
+				if x is String: _xbm[x] = _xbm.get(x, 0) | bit
+				_xb_names(v[x], bit)
+		TYPE_ARRAY:
+			for x in v: _xb_names(x, bit)
+		TYPE_STRING:
+			_xbm[v] = _xbm.get(v, 0) | bit
+		TYPE_NIL, TYPE_FLOAT, TYPE_INT, TYPE_BOOL, TYPE_CALLABLE:
+			pass
+		_:
+			_xbm[""] = -1   # a table of another shape: skip nothing
 
 static func skB(k = null):
 	if (not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) or not J.t((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")))):
@@ -999,7 +1064,7 @@ static func raiseMaus(i = null):
 	return true
 
 static func extraMul(m = null, k = null):
-	return ((((((((J.n(J.add(1.0, (J.add(J.add(L_GameArmy.nameK((m.get("role") if m is Dictionary else J.g(m, "role"))), L_GameArmy.mfStat(m)), (0.0 if (k is String and k == "atk") else L_GameArmy.specHp(m))) if (m is Array or m is Dictionary or (m and m == m)) else 0.0))) * ((J.n(bondMul(m)) * J.n(L_GameAsc.ascReadK(m))) if (k is String and k == "atk") else ((J.n(J.add(J.add(J.add(1.0, L_GamePhasesTown.headBonus()), L_GameAbbey.fallenK()), L_GameCollection.inscArmy())) * J.n(L_GameTown2.townHpK(m))) * J.n(L_GameAsc.ascArmyHp())))) * (1.0 + (J.n(MAUS_K) * J.n(mausN())))) * J.n(J.add(1.0, L_GameAbbey.chainK()))) * J.n((J.add(J.add(1.0, L_GameRivalArc.RECL_K), (L_GameRivalArc.BOOK_K if J.t(L_GameRivalArc.rivalBook()) else 0.0)) if ((m is Array or m is Dictionary or (m and m == m)) and J.t((m.get("recl") if m is Dictionary else J.g(m, "recl")))) else 1.0))) * (((J.n(L_GamePantheon.choirK()) * J.n(L_GamePantheon.nightK())) * J.n(L_GamePhyl.formArmyK())) if (k is String and k == "atk") else 1.0)) * J.n(L_GameWorkshop.consK(m, k))) * J.n(J.add(1.0, L_GameLines.lineK(m)))) * J.n(L_GameMarks.mkPitScarK(m, k)))
+	return ((((((((J.n(J.add(1.0, (J.add(J.add(L_GameArmy.nameK((m.get("role") if m is Dictionary else J.g(m, "role"))), L_GameArmy.mfStat(m)), (0.0 if (k is String and k == "atk") else L_GameArmy.specHp(m))) if (m is Array or m is Dictionary or (m and m == m)) else 0.0))) * ((J.n(bondMul(m)) * J.n(L_GameAsc.ascReadK(m))) if (k is String and k == "atk") else ((J.n(J.add(J.add(J.add(1.0, L_GamePlayer.hv("head")), L_GamePlayer.hv("fallen")), L_GamePlayer.hv("insc"))) * J.n(L_GameTown2.townHpK(m))) * J.n(L_GamePlayer.hv("ascHp"))))) * (1.0 + (J.n(MAUS_K) * J.n(L_GamePlayer.hv("maus"))))) * J.n(J.add(1.0, L_GamePlayer.hv("chain")))) * J.n((J.add(J.add(1.0, L_GameRivalArc.RECL_K), (L_GameRivalArc.BOOK_K if J.t(L_GamePlayer.hv("book")) else 0.0)) if ((m is Array or m is Dictionary or (m and m == m)) and J.t((m.get("recl") if m is Dictionary else J.g(m, "recl")))) else 1.0))) * (((J.n(L_GamePlayer.hv("choir")) * J.n(L_GamePlayer.hv("night"))) * J.n(L_GamePlayer.hv("form"))) if (k is String and k == "atk") else 1.0)) * J.n(L_GameWorkshop.consK(m, k))) * J.n(J.add(1.0, L_GameLines.lineK(m)))) * J.n(L_GameMarks.mkPitScarK(m, k)))
 
 static var _RE0 = J.re("^\\d+-\\d+$", "")
 static var _RE1 = J.re("^\\d+$", "")
