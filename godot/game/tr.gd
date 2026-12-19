@@ -778,7 +778,7 @@ static func _top():
 		var v_104 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		return J.mc_set(TR_DICT, J.mc_replace(J.mc_replace(k_104, J.re("\\d+(?:[.,]\\d+)?", "g"), "#"), J.re("^[\\s·.,:;+\\-−–]+|[\\s·.,:;!?\\-–]+$", "g"), ""), J.mc_replace(J.mc_replace(v_104, J.re("\\d+(?:[.,]\\d+)?", "g"), "#"), J.re("^[\\s·.,:;+\\-−–]+|[\\s·.,:;!?\\-–]+$", "g"), ""))
 	J.mc_forEach(J.data("tr", "TR_DICT+#91"), _f108)
-	J.mcall(TR_RX, "unshift", [[_RE690, "Sıradaki: {t1} · $2'e $3 · seviye $4"], [_RE691, "Dövüşçülerin · $1/$2"], [_RE692, "{t1} $2/6"], [_RE693, "$1 jeton"], [_RE694, "$2 ile dövüş $3 turda bitti."], [_RE695, "Tur $1: {t2}"], [_RE696, "Çukurdan yeni bir özellik: {t1}."], [_RE697, "$1, Çukurdan bir {t2}, sana katılıyor."], [_RE698, "{t1} bedeni · $2 jeton"], [_RE699, "$1 için {t2} yeniden at · $3 jeton"]])
+	J.mcall(TR_RX, "unshift", [[_RE690, "Sıradaki: {t1} · $2'e $3 · seviye $4"], [_RE691, "Dövüşçülerin · $1/$2"], [_RE692, "{t1} $2/6"], [_RE693, "$1 jeton"], [_RE694, "$2 ile dövüş $3 turda bitti"], [_RE695, "Tur $1: {t2}"], [_RE696, "Çukurdan yeni bir özellik: {t1}."], [_RE697, "$1, Çukurdan bir {t2}, sana katılıyor."], [_RE698, "{t1} bedeni · $2 jeton"], [_RE699, "$1 için {t2} yeniden at · $3 jeton"]])
 	var _f109 = func(_p0 = null):
 		var k_105 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_105 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))

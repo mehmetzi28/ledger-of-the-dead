@@ -230,7 +230,7 @@ func set_view(size: float, offset_px: Vector2, persp := false, rot := ISO_ROT, f
 
 
 func _fight_view() -> void:
-	set_view(FIGHT_SIZE, Vector2(-215, 10 - ui_bottom / 2.0), true, FIGHT_ROT, FIGHT_FOCUS)
+	set_view(FIGHT_SIZE, Vector2(-135, 10 - ui_bottom / 2.0), true, FIGHT_ROT, FIGHT_FOCUS)
 
 
 func _place_cam() -> void:
@@ -1556,7 +1556,7 @@ func sync(state: Dictionary, animate_new := true) -> void:
 		_view = sc
 		match sc:
 			"valley":
-				set_view(18.0, Vector2(-240, 10))
+				set_view(19.2, Vector2(-320, 10))
 			"town":
 				set_view(16.5, Vector2(-250, -10))
 			"yard":

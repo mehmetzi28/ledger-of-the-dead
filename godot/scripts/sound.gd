@@ -753,6 +753,19 @@ func _amb_sync() -> void:
 			tw.tween_callback(p.queue_free)
 
 
+## At quitting: the air's players stopped and let go with their loops. Quitting while a layer was still fading in
+## left its Ogg playbacks alive past the engine's clean-up (leaked instances on the title screen's shot).
+func release() -> void:
+	for p in _amb.values():
+		if is_instance_valid(p):
+			p.stop()
+			p.stream = null
+			p.free()
+	_amb.clear()
+	_amb_cache.clear()
+	_amb_want = {}
+
+
 ## One layer's loop, AMB_LEN seconds that join without a seam (static: made on a worker thread).
 static func make_amb(kind: String) -> AudioStreamWAV:
 	var r := RandomNumberGenerator.new()
