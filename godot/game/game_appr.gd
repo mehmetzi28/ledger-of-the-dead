@@ -611,12 +611,12 @@ static func apprIn(g = null):
 	J.mc_forEach((g.get("appr") if g is Dictionary else J.g(g, "appr")), _f2)
 
 static func apprOut(g = null):
-	if not J.has_key(g, "appr"):
-		J.del(g, "apprCand")
-		return null
 	var _f1 = func(v = null, d = null):
 		return (v if (J.eq(J.typeof_(v), "number") and J.is_finite_(v)) else d)
 	var num_ = _f1
+	if not J.has_key(g, "appr"):   # no apprentice taken yet: the Library's candidate still stands (a load used to drop it, so every load drew a new one)
+		apprCandFix(g, num_)
+		return null
 	var _f2 = func(a = null, i = null):
 		var _t3 = L_GamePhasesTown.cleanNick((a.get("n") if a is Dictionary else J.g(a, "n")))
 		var _f4 = func(m = null):
@@ -703,6 +703,9 @@ static func apprOut(g = null):
 			else: J.sk(m_2, "armed", false)
 		return J.mc_forEach((a_1.get("army") if a_1 is Dictionary else J.g(a_1, "army")), _f9)
 	J.mc_forEach((g.get("appr") if g is Dictionary else J.g(g, "appr")), _f8)
+	apprCandFix(g, num_)
+
+static func apprCandFix(g, num_):
 	var c = (g.get("apprCand") if g is Dictionary else J.g(g, "apprCand"))
 	if ((((c is Array or c is Dictionary or (c and c == c)) and J.eq(J.typeof_(c), "object")) and J.eq(J.typeof_((c.get("n") if c is Dictionary else J.g(c, "n"))), "string")) and J.t(J.gi(APPR_TEMPS, (c.get("t") if c is Dictionary else J.g(c, "t"))))):
 		var _t10 = L_GamePhasesTown.cleanNick((c.get("n") if c is Dictionary else J.g(c, "n")))

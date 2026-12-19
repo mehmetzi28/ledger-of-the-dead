@@ -203,6 +203,8 @@ func _fit(n: Node) -> void:
 		var a := maxi(1, roundi(int(n.get_meta("gfx0")) * float(cur.effects)))
 		if a != n.amount:
 			n.amount = a
+			if n.emitting and not n.one_shot:
+				n.restart()   # a looping emitter keeps a stale puff (a white blot in the valley's mist) unless it starts over
 	elif n is MultiMeshInstance3D and n.has_meta("small") and n.multimesh:
 		var c: int = n.multimesh.instance_count
 		n.multimesh.visible_instance_count = -1 if float(cur.effects) >= 0.999 else maxi(1, ceili(c * float(cur.effects)))

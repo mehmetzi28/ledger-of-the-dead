@@ -865,7 +865,7 @@ func _room_warren(th: Array) -> void:
 		var at := Vector3(_rng.randf_range(-5.4, 5.4), 0, _rng.randf_range(-3.8, 3.8))
 		if absf(at.x) < 4.3 and absf(at.z) < 3.4 and _rng.randf() < 0.5:
 			at.z = 3.85 * signf(at.z)
-		_pool(at, _rng.randf_range(0.25, 0.6), Color("1c2420"))
+		_pool(at, _rng.randf_range(0.25, 0.6), Color("343a2c"), 0.6)   # murky and see-through: opaque, they read as holes in the floor
 	for at in [Vector3(-5.6, 0, -3.7), Vector3(5.4, 0, 3.8), Vector3(-5.7, 0, 3.5)]:
 		_blob(0.5, 0.35, straw, at)
 		for j in 4:
