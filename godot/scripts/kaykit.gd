@@ -80,17 +80,40 @@ static func quat_of(kind: String) -> String:
 	return ""
 
 
-## The weapons a role carries: [right hand, left hand] (gear file names, "" for none).
-static func arms_of(body: String, role: String) -> Array:
+## The weapons a fighter carries: [right hand, left hand, back] (gear file names, "" for none). A10: each one picks
+## from its role's and body's set by its key, so a row of one kind is not armed alike and a fighter keeps its arms.
+static func arms_of(body: String, role: String, key := "") -> Array:
+	var h := absi(key.hash())
 	var bones := body.begins_with("Skeleton")
-	match role:
-		"hero": return ["Skeleton_Staff", ""]
-		"vanguard": return ["Skeleton_Axe" if bones else "sword_1handed", "Skeleton_Shield_Large_A" if bones else "shield_badge"]
-		"striker": return ["Skeleton_Blade" if bones else "axe_1handed", ""]
-		"reaper": return ["Skeleton_Axe" if bones else "axe_2handed", "Skeleton_Blade" if bones else "dagger"]
-		"hexer": return ["Skeleton_Staff" if bones else "staff", ""]
-		"mender": return ["wand", "spellbook_open"]
-	return ["Skeleton_Blade" if bones else "sword_1handed", ""]
+	if role == "hero":
+		return ["Skeleton_Staff", "", ""]
+	if role in ["hexer", "mender"]:
+		if bones and role == "hexer":
+			return [_pick(["Skeleton_Staff", "Skeleton_Staff", "staff"], h, 0), "", ""]
+		return ["staff", "", ""] if h % 3 == 0 else ["wand", "spellbook_open", ""]
+	if bones:
+		match role:
+			"vanguard": return [_pick(["Skeleton_Axe", "Skeleton_Blade"], h, 0), _pick(["Skeleton_Shield_Large_A", "Skeleton_Shield_Large_B"], h, 3), ""]
+			"reaper": return [_pick(["Skeleton_Axe", "Skeleton_Blade"], h, 0), "Skeleton_Blade", ""]
+		if h % 4 == 0:
+			return ["Skeleton_Crossbow", "", "Skeleton_Quiver"]
+		return [_pick(["Skeleton_Blade", "Skeleton_Blade", "Skeleton_Axe"], h, 2), _pick(["", "", "Skeleton_Shield_Small_A", "Skeleton_Shield_Small_B"], h, 5), ""]
+	match body:
+		"Knight":
+			if role == "reaper" or (role != "vanguard" and h % 3 == 0):
+				return ["sword_2handed", "", ""]
+			return ["sword_1handed", _pick(["shield_badge", "shield_square"], h, 2), ""]
+		"Barbarian":
+			return ["axe_2handed", "", ""] if h % 2 == 0 else ["axe_1handed", "axe_1handed", ""]
+		"Ranger":
+			return [_pick(["bow_withString", "crossbow_1handed"], h, 0), "", "Skeleton_Quiver"]
+		"Rogue_Hooded":
+			return ["dagger", _pick(["", "dagger"], h, 1), ""]
+	return ["sword_1handed", "", ""]
+
+
+static func _pick(a: Array, h: int, salt: int) -> String:
+	return a[(h >> salt) % a.size()]
 
 
 static func _scene(path: String) -> PackedScene:

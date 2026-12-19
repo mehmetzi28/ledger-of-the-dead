@@ -13,6 +13,15 @@ const ROW := [
 	["The Echo", "spirit", "hexer", false], ["Skeleton", "bone", "vanguard", false], ["Imp", "flesh", "striker", false],
 	["King of Hell", "flesh", "vanguard", true], ["Stone Gargoyle", "stone", "striker", false], ["The Hunger", "flesh", "striker", false],
 ]
+# A10: the packs' people and your raised dead, in a second row (two of a kind side by side, to see them differ)
+const ROW2 := [
+	["Grave Knight", "metal", "vanguard", false], ["Grave Knight", "metal", "striker", false], ["Ghoul", "flesh", "reaper", false],
+	["Ghoul", "flesh", "striker", true], ["Scarecrow", "wood", "striker", false], ["Scarecrow", "wood", "striker", false],
+	["Cultist", "cloth", "reaper", false], ["Hedge Witch", "cloth", "hexer", false], ["Hedge Witch", "cloth", "mender", false],
+	["Skeleton", "bone", "vanguard", false, true], ["Skeleton", "bone", "vanguard", false, true], ["Skeleton", "bone", "striker", false, true],
+	["Skeleton", "bone", "striker", false, true], ["Skeleton", "bone", "striker", false, true], ["Skeleton", "bone", "reaper", false, true],
+	["Skeleton", "bone", "hexer", false, true], ["Skeleton", "bone", "mender", false, true], ["Skeleton", "bone", "striker", true],
+]
 
 func _init() -> void:
 	var out := "/tmp/gallery.png"
@@ -22,7 +31,7 @@ func _init() -> void:
 		elif a == "--kits=0":
 			Model.kits_on = false
 	var vp := SubViewport.new()
-	vp.size = Vector2i(3400, 520)
+	vp.size = Vector2i(3400, 1040)
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	root.add_child(vp)
 	var w := Node3D.new()
@@ -40,8 +49,8 @@ func _init() -> void:
 	w.add_child(sun)
 	var cam := Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	cam.size = 4.6
-	cam.transform = Transform3D(Basis(), Vector3(0, 1.6, 4)).looking_at(Vector3(0, 0.55, 0))
+	cam.size = 9.2
+	cam.transform = Transform3D(Basis(), Vector3(0, 1.6 - 2.3, 4)).looking_at(Vector3(0, 0.55 - 2.3, 0))
 	w.add_child(cam)
 	for i in ROW.size():
 		var r: Array = ROW[i]
@@ -51,6 +60,19 @@ func _init() -> void:
 		rig.position = Vector3(-9.2 + i * 1.08, 0, 0)
 		rig.rotation.y = 0.5
 		w.add_child(rig)
+	var low := Node3D.new()   # a rig keeps its own height (it hovers or stands), so the second row hangs from this
+	low.position.y = -2.4
+	w.add_child(low)
+	for i in ROW2.size():
+		var r: Array = ROW2[i]
+		var ally: bool = r.size() > 4
+		var u := {"kind": r[0], "mat": [r[1], "#8a7a6a"], "role": r[2], "key": "d%d" % i, "elite": r[3]}
+		var rig = Model.new()
+		var c: Color = FigureS.kind_color(r[0], not ally)
+		rig.build(u, c.lerp(FigureS.BONE, 0.35) if ally else c, not ally)
+		rig.position = Vector3(-9.2 + i * 1.08, 0, 0)
+		rig.rotation.y = 0.5
+		low.add_child(rig)
 	for f in 20:
 		await process_frame
 	vp.get_texture().get_image().save_png(out)

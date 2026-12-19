@@ -3574,6 +3574,23 @@ static func _top():
 			else: J.sk(L_GameData.S, "lastPage", 0.0)
 		J.fcall(test_9[0], ["Epilogues: each ending painted on its last page; none without backgrounds", _f484])
 	J.fcall(_f424, [])
+	var _a10 = J.g(J.builtin("window"), "LOTD_T")
+	J.fcall(_a10.test, ["Art A10: a fighter's arms come from its key, the same every time, and each piece is a file", func():
+		var KK = load("res://scripts/kaykit.gd")
+		var seen := {}
+		for body in ["Skeleton_Warrior", "Skeleton_Minion", "Skeleton_Rogue", "Skeleton_Mage", "Knight", "Barbarian", "Ranger", "Rogue_Hooded", "Mage"]:
+			for role in ["vanguard", "striker", "reaper", "hexer", "mender", "hero"]:
+				for i in 12:
+					var a: Array = KK.arms_of(body, role, "e%d" % i)
+					J.fcall(_a10.eq, [str(a), str(KK.arms_of(body, role, "e%d" % i)), "%s %s e%d" % [body, role, i]])
+					J.fcall(_a10.eq, [a.size(), 3.0])
+					for g in a:
+						if g != "":
+							seen[g] = true
+							J.fcall(_a10.ok, [ResourceLoader.exists("res://art/kaykit/gear/%s.gltf" % g), g])
+		J.fcall(_a10.ok, [seen.has("Skeleton_Shield_Large_B") and seen.has("Skeleton_Quiver") and seen.has("axe_2handed"), "the sets are used"])
+		J.fcall(_a10.ok, [KK.arms_of("Skeleton_Warrior", "vanguard", "a") != KK.arms_of("Skeleton_Warrior", "vanguard", "b") or KK.arms_of("Skeleton_Warrior", "vanguard", "c") != KK.arms_of("Skeleton_Warrior", "vanguard", "d"), "a row is not armed alike"])
+	])
 
 static var _RE0 = J.re("gearbtn[^>]*disabled", "")
 static var _RE1 = J.re("Healing", "")
