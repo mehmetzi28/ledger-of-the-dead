@@ -49,7 +49,12 @@ const MUSIC_DIR := "res://audio/music/"
 const AMB_DIR := "res://audio/amb/"
 ## How loud each recorded effect plays against the others (dB).
 const SAMPLE_DB := {"click": -6.0, "coin": -3.0, "raise": -4.0, "phase": -3.0, "boss": -2.0, "heal": -1.0, "death": -3.0, "skill": -2.0, "fail": -4.0, "level": -5.0, "warn": -3.0, "thunder": 0.0}
-const TRACK_DB := -3.0
+const TRACK_DB := -5.0
+## The whole game's built-in loudness, under the Options sliders: every sound, music and ambience pass through it.
+## The recorded files are mastered near full scale, so the mix sits well below it (Dec 19: "lower sound volumes overall").
+const MASTER_TRIM_DB := -8.0
+## Tracks mastered hotter than the rest (measured mean loudness), brought level with the others.
+const TRACK_TRIM_DB := {"boss_a": -2.0, "boss_b": -2.0, "boss_c": -2.0, "boss2_a": -3.5, "boss2_b": -3.5, "town_terror": -2.0}
 ## The fights' recorded music for a boss: phase one, then the harder second phase.
 const BOSS_TRACKS := ["boss_a", "boss_b", "boss_c"]
 const BOSS2_TRACKS := ["boss2_a", "boss2_b"]
@@ -112,6 +117,10 @@ func _buses() -> void:
 	_echo.feedback_active = true
 	_echo.feedback_lowpass = 1800.0
 	AudioServer.add_bus_effect(AudioServer.get_bus_index("MusicLead"), _echo)
+	# a soft ceiling on the master so hits that land together never clip
+	var lim := AudioEffectHardLimiter.new()
+	lim.ceiling_db = -1.0
+	AudioServer.add_bus_effect(0, lim)
 	_apply_volumes()
 
 
@@ -139,7 +148,7 @@ func set_levels(master: float, sfx: float) -> void:
 
 
 func _apply_volumes() -> void:
-	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(0.0001, master_vol)))
+	AudioServer.set_bus_volume_db(0, MASTER_TRIM_DB + linear_to_db(maxf(0.0001, master_vol)))
 	AudioServer.set_bus_mute(0, master_vol <= 0.0)
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("SFX"), linear_to_db(maxf(0.0001, sfx_vol)))
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Ambience"), linear_to_db(maxf(0.0001, amb_vol)))
@@ -384,7 +393,7 @@ func _start_track(path: String) -> Dictionary:
 	p.volume_db = -80.0
 	p.play()
 	tracks_played += 1
-	return {"track": path, "fade": 0.0, "fading": false, "players": [p]}
+	return {"track": path, "fade": 0.0, "fading": false, "players": [p], "db": TRACK_DB + float(TRACK_TRIM_DB.get(path.get_file().get_basename(), 0.0))}
 
 
 ## A short recorded phrase over the music (a room won, the defeat), once; the music under it dips while it plays.
@@ -524,7 +533,7 @@ func _process(dt: float) -> void:
 			continue
 		keep.append(th)
 		if th.has("track"):
-			th.players[0].volume_db = TRACK_DB + linear_to_db(maxf(0.00001, float(th.fade)))
+			th.players[0].volume_db = float(th.get("db", TRACK_DB)) + linear_to_db(maxf(0.00001, float(th.fade)))
 			continue
 		var g: float = float(th.P.vol) * float(th.fade)
 		for p in th.players:
