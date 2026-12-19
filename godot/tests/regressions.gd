@@ -715,6 +715,15 @@ static func _top():
 			J.fcall(ok_3, [J.t(J.g(P_.scars[0], "deep")), "deepened"])
 			J.fcall(ok_3, [J.n(P_.mana) <= J.n(L_GamePlayer.pMana()), "mana %s of %s" % [P_.mana, L_GamePlayer.pMana()]])
 		])
+		J.fcall(test_3, ["Bug hunt 4 (Dec 19 build): the Library's apprentice candidate survives a load before the first apprentice is taken", func():
+			var g = J.json_parse(J.s(J.json_stringify(L_GameData.S)))
+			g.erase("appr")
+			g["apprCand"] = {"n": "Maudlin", "t": "cruel", "o": 4.0, "day": g.get("day")}
+			var n = L_GamePlayer.normalizeSave(g)
+			J.fcall(eq_3, [J.json_stringify(J.g(n, "apprCand")), J.json_stringify(g.apprCand), "the candidate is kept"])
+			g["apprCand"] = {"n": "Maudlin", "t": "no such temper"}
+			J.fcall(ok_3, [not J.has_key(L_GamePlayer.normalizeSave(g), "apprCand"), "a broken candidate is still dropped"])
+		])
 	J.fcall(_f56, [])
 
 static var _RE0 = J.re("title", "i")

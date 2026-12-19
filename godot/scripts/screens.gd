@@ -1927,8 +1927,8 @@ func _cb_tile(t: Dictionary) -> Button:
 	var name_l := _label((str(t.nick) + "\n" + str(t.name)) if t.has("nick") else str(t.name), Gothic.BONE if on else Gothic.DIM, 11, Gothic.body_font(), true)
 	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	name_l.position = Vector2(2, 44)
-	name_l.size = Vector2(CB_TILE.x - 4, 27)
+	name_l.position = Vector2(2, 43)
+	name_l.size = Vector2(CB_TILE.x - 4, 29)   # two lines of 16 less 4: at 27 the second line of a wrapped name ("Abandon the walls") was cut
 	name_l.clip_text = true
 	name_l.max_lines_visible = 2
 	name_l.add_theme_constant_override("line_spacing", -4)
