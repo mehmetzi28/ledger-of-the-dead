@@ -51,6 +51,8 @@ var _bobbers: Array = []   # [node, base y, phase]: the Rift's floating stones
 var _flames: Array = []   # [node, speed, phase]: R79 the campfire's tongues
 var _fire: OmniLight3D   # R79: the campfire's light
 const YARD_VIEW := 12.0
+const AMB_E := 0.48   # A9: the rooms' ambient light (was 0.55)
+const FOG_COLD := Color("1c2430")   # A9: the fog leans to a cold blue-grey
 var _amb := Color()   # R81: the room's ambient colour, kept while a map is shown
 
 
@@ -106,19 +108,22 @@ func _ready() -> void:
 	_env = Environment.new()
 	_env.background_mode = Environment.BG_COLOR
 	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	_env.ambient_light_energy = 0.55
+	_env.ambient_light_energy = AMB_E
 	_env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	# A4: one grade over the whole view: a little less colour, a little more contrast, so the packs' toy colours sit
 	# in the candlelight instead of shouting over it
 	_env.adjustment_enabled = true
-	_env.adjustment_saturation = 0.82
-	_env.adjustment_contrast = 1.08
-	_env.adjustment_brightness = 0.97
+	# A9: grimmer: a little less colour again and a cold low fog, so the torches and lanterns carry the scene
+	_env.adjustment_saturation = 0.76
+	_env.adjustment_contrast = 1.1
+	_env.adjustment_brightness = 0.96
 	_env.glow_enabled = true
 	_env.glow_intensity = 0.6
 	_env.glow_bloom = 0.08
 	_env.fog_enabled = true
 	_env.fog_density = 0.012
+	_env.fog_height = 0.35   # A9: thicker near the ground, so the far edges sink into a cold haze
+	_env.fog_height_density = 0.18
 	we.environment = _env
 	add_child(we)
 
@@ -295,6 +300,7 @@ func _process(dt: float) -> void:
 	_t += dt
 	_feel_step(dt)
 	_ring.rotation.y += dt * 1.2
+	_critters_step()
 	for i in _torches.size():
 		_torches[i].light_energy = 1.4 + 0.25 * sin(_t * 7.0 + i * 1.7) + 0.12 * sin(_t * 13.0 + i)
 	if _view == "yard":
@@ -330,7 +336,7 @@ func set_theme(gate: int) -> void:
 	var th: Array = THEMES.get(gate, THEMES[-1])
 	_env.background_color = th[1]
 	_env.ambient_light_color = th[2].darkened(0.55)
-	_env.fog_light_color = th[1].lightened(0.05)
+	_env.fog_light_color = th[1].lerp(FOG_COLD, 0.4).lightened(0.04)
 	_fog_base = _env.fog_light_color
 	_wx_key = ""   # R88: the new place gets the day's sky again
 	_day = -2   # R98: and the hour's light
@@ -341,6 +347,7 @@ func set_theme(gate: int) -> void:
 		c.queue_free()
 	_torches.clear()
 	_bobbers.clear()
+	_critters.clear()
 	_flames.clear()
 	_fire = null
 	var yard := gate == -1
@@ -409,6 +416,7 @@ func set_theme(gate: int) -> void:
 		_kit_walls(gate, th)
 	if Model.kits_on:
 		_q_dress(gate, th)   # Q1: the Quaternius props and plants round the field's edges
+		_a9_dress(gate, th)   # A9: Kenney's graveyard pieces and more clutter round the edges; bats, rats
 	# the room's still pieces drawn in bulk (a hundred stones and candles as a few draws); what moves stays apart
 	for fl in _flames:
 		fl[0].set_meta("live", true)
@@ -1492,10 +1500,10 @@ func layout(units: Array) -> Dictionary:
 ## R98: the day passes over the maps with the watches: a gold morning with three left, a pale noon with two,
 ## a red dusk with one and the moon when none are left. Inside a room or at the camp (-1) the room's own light.
 const DAYLIGHT := {
-	3: [Color("ffd49a"), 0.95, Vector3(-26, 75, 0), Color("6a6250"), 0.95, Color("2a2620")],
-	2: [Color("f2ecdc"), 1.1, Vector3(-64, 20, 0), Color("6a6a68"), 1.0, Color("2c2b2a")],
-	1: [Color("ff8a4a"), 0.85, Vector3(-16, -70, 0), Color("5c4650"), 0.8, Color("2a1a1e")],
-	0: [Color("8090c0"), 0.5, Vector3(-52, 25, 0), Color("4a5068"), 0.85, Color("0c0e16")],
+	3: [Color("f0cc98"), 0.85, Vector3(-26, 75, 0), Color("5e5c54"), 0.84, Color("24221e")],
+	2: [Color("e4e0d4"), 0.98, Vector3(-64, 20, 0), Color("5e6064"), 0.88, Color("262628")],
+	1: [Color("f08a50"), 0.78, Vector3(-16, -70, 0), Color("524450"), 0.72, Color("24181c")],
+	0: [Color("8090c0"), 0.46, Vector3(-52, 25, 0), Color("444a62"), 0.76, Color("0a0c14")],
 }
 var _day := -2
 var _day_tw: Tween
@@ -1517,7 +1525,7 @@ func _daylight(w: int) -> void:
 		_sun.light_energy = 0.45 if yard else 0.75
 		_sun.rotation_degrees = Vector3(-52, 25, 0)
 		_env.ambient_light_color = _amb
-		_env.ambient_light_energy = 0.55
+		_env.ambient_light_energy = AMB_E
 		_env.background_color = th[1]
 		return
 	var d: Array = DAYLIGHT[w]
@@ -3132,3 +3140,195 @@ func _q_dress(gate: int, th: Array) -> void:
 				_qp(store[i % store.size()], _edge("back", 0.1 + i * 0.16, -0.1), r.randf() * TAU, 0.5)
 			_qp("WeaponStand", _edge("left", 0.3, -0.3), PI / 2.0, 0.55)
 			_qp("WeaponStand", _edge("left", 0.7, -0.3), PI / 2.0, 0.55)
+
+
+# ---------- A9: richer low-poly scenes (Kenney's Graveyard Kit and more Halloween Bits round the edges) and a few
+# creatures about. Placement has its own fixed seed, never the rules' dice.
+static var _tall := {}   # prop -> its height as built
+var _critters: Array = []   # [node, kind, phase, a, b, last position, its AnimationPlayer (rats)]
+
+## A pack prop (KayKit name, or "kn/" + a Kenney name) scaled to stand h tall.
+func _kh(kit: String, pos: Vector3, yaw: float, h: float, parent: Node3D = null) -> Node3D:
+	var n := _kit(kit, pos, yaw, 1.0, parent)
+	if n == null:
+		return null
+	if not _tall.has(kit):
+		var ab := AABB()
+		for mi in n.find_children("*", "MeshInstance3D", true, false):
+			var a: AABB = mi.transform * mi.mesh.get_aabb()
+			ab = a if ab.size == Vector3.ZERO else ab.merge(a)
+		_tall[kit] = maxf(0.02, ab.size.y)
+	n.scale = Vector3.ONE * (h / float(_tall[kit]))
+	return n
+
+
+## Heights of the clutter pieces, so a skull and a coffin come out the right size side by side.
+const A9_H := {"skull": 0.2, "bone_A": 0.07, "bone_B": 0.07, "bone_C": 0.08, "ribcage": 0.24, "kn/debris-wood": 0.07,
+	"kn/rocks": 0.28, "kn/rocks-tall": 0.45, "kn/trunk": 0.26, "kn/coffin-old": 0.2, "kn/urn": 0.36, "kn/candle-multiple": 0.13,
+	"kn/debris": 0.1, "candle_thin": 0.42, "skull_candle": 0.3, "kn/gravestone-broken": 0.3, "sword_shield_broken": 0.3,
+	"rubble_half": 0.45, "kn/detail-chalice": 0.16, "kn/bench-damaged": 0.38, "kn/shovel-dirt": 0.42,
+	"candle_triple": 0.36, "kn/cross-wood": 0.7, "kn/gravestone-round": 0.5, "kn/pillar-obelisk": 1.2, "kn/altar-stone": 0.45}
+const A9_ROOM := {
+	0: ["skull", "bone_A", "bone_B", "bone_C", "ribcage", "kn/debris-wood", "kn/rocks", "kn/trunk", "bone_C", "skull"],
+	1: ["kn/coffin-old", "kn/urn", "kn/candle-multiple", "skull", "ribcage", "bone_A", "kn/debris", "candle_thin", "skull_candle", "bone_C"],
+	2: ["kn/rocks", "kn/gravestone-broken", "kn/urn", "bone_B", "sword_shield_broken", "kn/debris", "skull", "kn/cross-wood", "ribcage"],
+	3: ["candle_thin", "kn/candle-multiple", "kn/urn", "kn/detail-chalice", "kn/bench-damaged", "kn/debris", "skull_candle", "kn/altar-stone"],
+	4: ["kn/trunk", "kn/debris-wood", "kn/rocks-tall", "bone_A", "skull", "kn/shovel-dirt", "kn/rocks", "bone_C"],
+	5: ["sword_shield_broken", "skull", "kn/debris", "kn/urn", "kn/detail-chalice", "candle_triple", "ribcage", "bone_B"],
+	6: ["candle_thin", "kn/urn", "kn/debris", "kn/candle-multiple", "skull_candle", "bone_B", "kn/detail-chalice"],
+	10: ["skull", "ribcage", "kn/debris", "bone_A", "bone_C"],
+	12: ["kn/debris", "kn/debris-wood", "sword_shield_broken", "kn/trunk", "kn/debris"],
+}
+
+
+func _a9_dress(gate: int, th: Array) -> void:
+	var r := RandomNumberGenerator.new()
+	r.seed = 9100 + gate
+	if gate == -1:
+		_a9_yard(r, th)
+		return
+	var kinds: Array = A9_ROOM.get(gate, [])
+	if kinds.is_empty():
+		return
+	# along the back and left walls, and low pieces in the near corners: the field where the fighters stand stays bare
+	for i in 24:
+		var k: String = kinds[r.randi() % kinds.size()]
+		var p: Vector3
+		match i % 4:
+			0: p = _edge("back", r.randf(), r.randf_range(-0.15, 0.45))
+			1: p = _edge("left", r.randf(), r.randf_range(-0.1, 0.35))
+			2: p = _edge("right", r.randf(), r.randf_range(-0.4, 0.1))
+			_:
+				if A9_H[k] > 0.3:
+					continue
+				var corner := r.randi() % 3
+				p = Vector3(r.randf_range(-6.2, -4.2), 0, r.randf_range(3.5, 4.3)) if corner == 0 else (Vector3(r.randf_range(5.9, 6.4), 0, r.randf_range(-4.0, 3.8)) if corner == 1 else Vector3(r.randf_range(4.2, 6.2), 0, r.randf_range(3.5, 4.3)))
+		var n := _kh(k, p, r.randf() * TAU, A9_H[k] * r.randf_range(0.85, 1.15))
+		if n and (k.begins_with("bone") or k == "ribcage" or k == "skull"):
+			n.rotation.z = r.randf_range(-0.3, 0.3)
+	if gate in [1, 3, 6]:   # two candle-lit corners
+		for at in [_edge("back", 0.03, 0.2), _edge("left", 0.95, 0.15)]:
+			_kh("kn/candle-multiple", at, r.randf() * TAU, 0.14)
+			_kh("candle_thin", at + Vector3(0.2, 0, -0.1), 0.0, 0.5)
+			_light(at + Vector3(0.1, 0.45, 0.1), th[3], 2.6)
+	if gate in [0, 1]:   # rats along the walls
+		_rat(_edge("back", 0.1, 0.35), _edge("back", 0.55, 0.3), 0.0)
+		_rat(_edge("left", 0.2, 0.25), _edge("left", 0.85, 0.3), 2.1)
+
+
+## The yard: Kenney's crypts behind the fence, obelisks and a gate, lamp posts, urns, more kinds of grave, bones,
+## stones; the fire's circle and the rings where your dead stand stay clear.
+func _a9_yard(r: RandomNumberGenerator, th: Array) -> void:
+	var face := 45.0 * PI / 180.0
+	# dark earth round the paved yard, so the tombs, graves and trees past its edge stand on ground, not in the air
+	_box(Vector3(24, 0.4, 24), Vector3(0, -0.22, 0), _rock_mat(Color("221d18")))
+	_kh("kn/crypt-large", _g(8.2, -2.6), face + PI / 2.0, 1.5)
+	_kh("kn/crypt-large", _g(8.0, 3.2), face + PI / 2.0 + 0.08, 1.35)
+	_kh("kn/crypt", _g(7.6, -5.2), face - 0.3, 0.8)
+	for side in [-1.0, 1.0]:
+		_kh("kn/pillar-obelisk", _g(7.2, side * 0.9), face, 1.5)
+		_kh("kn/urn", _g(5.6, side * 0.55), face, 0.38)
+		_kh("kn/lightpost-single", _g(6.9, side * 4.5), face + (PI if side > 0 else 0.0), 1.45)
+		_light(_g(6.9, side * 4.5) + Vector3(0, 1.4, 0.3), th[3], 3.2)
+		_kh("kn/candle-multiple", _g(5.25, side * 0.35), face, 0.13)
+	# more kinds of grave between the old rows, a few with an urn or a candle
+	var stones := ["kn/gravestone-round", "kn/gravestone-cross", "kn/gravestone-bevel", "kn/gravestone-decorative", "kn/gravestone-wide", "kn/gravestone-roof", "kn/cross", "kn/gravestone-broken"]
+	for j in 10:
+		var side := -1.0 if j % 2 == 0 else 1.0
+		var at := _g(r.randf_range(3.6, 6.2), side * r.randf_range(3.2, 4.0))
+		var gs := _kh(stones[r.randi() % stones.size()], at, face + PI + r.randf_range(-0.25, 0.25), r.randf_range(0.5, 0.75))
+		if gs:
+			gs.rotation.z = r.randf_range(-0.07, 0.07)
+		if j % 4 == 1:
+			_kh("kn/urn" if j % 8 == 1 else "kn/candle-multiple", at + _g(-0.2, 0.3), 0.0, 0.3 if j % 8 == 1 else 0.12)
+	# bones, skulls and stones in the dark at the yard's edges
+	var bits := ["skull", "bone_A", "bone_B", "bone_C", "ribcage", "kn/rocks", "kn/debris", "kn/rocks-tall"]
+	var n := 0
+	for j in 120:
+		if n >= 18:
+			break
+		var at := Vector3(r.randf_range(-5.8, 5.8), 0, r.randf_range(-3.8, 3.8))   # on the yard's ground only
+		var back := -0.7071 * (at.x + at.z)
+		var right := 0.7071 * (at.x - at.z)
+		var d := Vector2(at.x, at.z).length()
+		if d < 3.9 or (back > 2.5 and absf(right) < 4.6) or (back < -0.3 and d < 4.6):
+			continue   # the fire, the rings, the graves and the camp kit
+		var k: String = bits[r.randi() % bits.size()]
+		var bn := _kh(k, at, r.randf() * TAU, A9_H[k] * r.randf_range(0.9, 1.3))
+		if bn and not k.begins_with("kn/"):
+			bn.rotation.z = r.randf_range(-0.3, 0.3)
+		n += 1
+	_kh("tree_dead_large_decorated", _g(6.2, -6.4), face + 0.6, 3.4)
+	_kh("kn/trunk-long", _g(4.3, 6.2), 0.7, 1.1)
+	_kh("kn/shovel-dirt", _g(-2.0, -2.25), face, 0.45)
+	# bats wheeling over the graves and the tomb (seen at medium and high only)
+	for j in 3:
+		_bat(_g(5.2 + j * 0.8, -1.5 + j * 1.6), 1.6 + j * 0.5, 2.4 + j * 0.35, j * 2.1)
+
+
+## A small dark bat flying circles round c (radius rr, height h).
+func _bat(c: Vector3, rr: float, h: float, ph: float) -> void:
+	var ps: PackedScene = load(Model.q_path("Bat")) if ResourceLoader.exists(Model.q_path("Bat")) else null
+	if ps == null:
+		return
+	var n: Node3D = ps.instantiate()
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color("1b1715")
+	m.roughness = 1.0
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		mi.material_override = m
+	n.scale = Vector3.ONE * 0.1
+	n.set_meta("live", true)
+	_props_root.add_child(n)
+	var ap: AnimationPlayer = n.find_child("AnimationPlayer", true, false)
+	if ap and ap.has_animation("Bat_Flying"):
+		ap.play("Bat_Flying")
+		ap.seek(ph, true)
+	_critters.append([n, "bat", ph, c, Vector3(rr, h, 0.75), c, null])
+
+
+## A rat running to and fro between a and b, stopping now and then.
+func _rat(a: Vector3, b: Vector3, ph: float) -> void:
+	var ps: PackedScene = load(Model.q_path("Rat")) if ResourceLoader.exists(Model.q_path("Rat")) else null
+	if ps == null:
+		return
+	var n: Node3D = ps.instantiate()
+	n.scale = Vector3.ONE * 0.22
+	n.set_meta("live", true)
+	_props_root.add_child(n)
+	var ap: AnimationPlayer = n.find_child("AnimationPlayer", true, false)
+	if ap and ap.has_animation("walk"):
+		ap.play("walk")
+	_critters.append([n, "rat", ph, a, b, a, ap])
+
+
+func _critters_step() -> void:
+	var gfx := get_node_or_null("/root/Gfx")
+	var on := gfx == null or float(gfx.cur.effects) >= 0.75   # medium and high
+	for i in range(_critters.size() - 1, -1, -1):
+		var c: Array = _critters[i]
+		var n: Node3D = c[0]
+		if not is_instance_valid(n) or n.is_queued_for_deletion():
+			_critters.remove_at(i)
+			continue
+		n.visible = on
+		if not on:
+			continue
+		var t: float = _t + c[2]
+		var p: Vector3
+		if c[1] == "bat":
+			var k: Vector3 = c[4]
+			var a := t * 0.9
+			p = c[3] + Vector3(cos(a) * k.x, k.y + 0.25 * sin(t * 1.9), sin(a) * k.x * k.z)
+		else:
+			var u := fmod(t * 0.22, 2.0)   # out, a rest, back, a rest
+			var f := smoothstep(0.0, 0.8, u) if u < 1.0 else 1.0 - smoothstep(1.0, 1.8, u)
+			p = (c[3] as Vector3).lerp(c[4], f)
+		var mv: Vector3 = p - c[5]
+		if mv.length() > 0.001:
+			n.rotation.y = atan2(mv.x, mv.z)
+		var ap: AnimationPlayer = c[6]
+		if ap:
+			ap.speed_scale = 1.8 if mv.length() > 0.002 else 0.0
+		n.position = p
+		c[5] = p

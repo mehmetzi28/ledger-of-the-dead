@@ -10,11 +10,13 @@ extends RefCounted
 ## walking, the skeletons' awakening) drives every one of them.
 
 const ROOT := "res://art/kaykit/"
+const KENNEY := "res://art/kenney/graveyard/"
 const RIGS := ["Rig_Medium_General", "Rig_Medium_CombatMelee", "Rig_Medium_CombatRanged", "Rig_Medium_Special", "Rig_Medium_MovementBasic"]
 
 static var _scenes := {}
 static var _tex := {}
 static var _lib: AnimationLibrary
+static var _kn_mat: StandardMaterial3D
 
 
 ## Which character a creature gets, or "" to keep the body built in code.
@@ -142,15 +144,32 @@ static func gear(name: String) -> Node3D:
 	return ps.instantiate() if ps else null
 
 
-## A prop from the Dungeon or Halloween Bits pack (godot/art/kaykit/props), or null when its file is missing.
+## A prop from the Dungeon or Halloween Bits pack (godot/art/kaykit/props), or with "kn/" before its name from
+## Kenney's Graveyard Kit (A9, godot/art/kenney/graveyard), or null when its file is missing.
 static func prop(name: String) -> Node3D:
-	var ps := _scene(ROOT + "props/" + name + ".gltf")
-	return ps.instantiate() if ps else null
+	var ps := _scene(_prop_path(name))
+	if ps == null:
+		return null
+	var n: Node3D = ps.instantiate()
+	if name.begins_with("kn/"):   # Kenney's palette is light and clean: one shared, darker and warmer look
+		if _kn_mat == null:
+			_kn_mat = StandardMaterial3D.new()
+			_kn_mat.albedo_texture = load(KENNEY + "Textures/colormap.png")
+			_kn_mat.albedo_color = Color(0.58, 0.55, 0.5)
+			_kn_mat.roughness = 1.0
+			_kn_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		for mi in n.find_children("*", "MeshInstance3D", true, false):
+			mi.material_override = _kn_mat
+	return n
+
+
+static func _prop_path(name: String) -> String:
+	return KENNEY + name.substr(3) + ".glb" if name.begins_with("kn/") else ROOT + "props/" + name + ".gltf"
 
 
 ## Whether a prop's file is there, without building one (a built one that is thrown away is never freed).
 static func has_prop(name: String) -> bool:
-	return _scene(ROOT + "props/" + name + ".gltf") != null
+	return _scene(_prop_path(name)) != null
 
 
 ## The first mesh of a prop, for floors laid as one MultiMesh.

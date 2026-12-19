@@ -619,6 +619,8 @@ func _town(w: Dictionary) -> void:
 	for seg in wl:
 		var a := tpos(seg[0].x, seg[0].y)
 		var b := tpos(seg[1].x, seg[1].y)
+		if Model.kits_on and _a9_wall(a, b):
+			continue
 		var wm := _box(_root, Vector3(a.distance_to(b) + 0.25, 0.7, 0.25), (a + b) / 2.0 + Vector3(0, 0.35, 0), wall)
 		wm.rotation.y = -atan2(b.z - a.z, b.x - a.x)
 	for gx in [44, 56]:
@@ -644,9 +646,13 @@ func _town(w: Dictionary) -> void:
 			var at := a.lerp(b, float(j) / n) + (Vector3(0.32, 0, 0.32) if j % 2 else Vector3(-0.32, 0, -0.32)).rotated(Vector3.UP, 0.0)
 			if not free.call(at, 0.75):
 				continue
-			_cyl(_root, 0.025, 0.035, 0.8, at + Vector3(0, 0.4, 0), Color("1e1e22"), 6)
-			_box(_root, Vector3(0.1, 0.12, 0.1), at + Vector3(0, 0.84, 0), Color("ffc070")).material_override = _mat("lamp", Color("ffc070"), 3.0, true)
-			if lamp_lit < 4 and j % 3 == 1:
+			var yaw := PI / 4.0 + (PI if j % 2 else 0.0)
+			if Model.kits_on and _kit_h(_root, "kn/lightpost-single", at, yaw, 0.95) != null:   # A9: Kenney's lamp post, its lantern lit
+				_box(_root, Vector3(0.06, 0.08, 0.06), at + Vector3(0, 0.8, 0.17).rotated(Vector3.UP, yaw), Color("ffc070")).material_override = _mat("lamp", Color("ffc070"), 2.4, true)
+			else:
+				_cyl(_root, 0.025, 0.035, 0.8, at + Vector3(0, 0.4, 0), Color("1e1e22"), 6)
+				_box(_root, Vector3(0.1, 0.12, 0.1), at + Vector3(0, 0.84, 0), Color("ffc070")).material_override = _mat("lamp", Color("ffc070"), 3.0, true)
+			if lamp_lit < 6 and j % 3 == 1:
 				_light(_root, Color("ffb060"), at + Vector3(0, 1.0, 0), 0.9, 3.0)
 				lamp_lit += 1
 	for j in 60:
@@ -661,6 +667,8 @@ func _town(w: Dictionary) -> void:
 			var g := _box(_root, Vector3(0.2, 0.26, 0.06), at + Vector3(0, 0.13, 0), Color("4e4a44"))
 			g.rotation.y = PI / 4.0 + _rng.randf_range(-0.2, 0.2)
 		taken.append(at)
+	if Model.kits_on:
+		_a9_town(w, taken, free)
 	for pl in w.get("places", []):
 		var p := Node3D.new()
 		p.position = tpos(pl.x, pl.y)
@@ -1221,6 +1229,8 @@ func _valley_dress(w: Dictionary, rpts: Array[Vector3]) -> void:
 			var hh := 0.28 if k == "Bush_Common" else (0.16 if k.begins_with("Grass") else 0.1)
 			if _q_h(_root, k, at, _rng.randf_range(0, TAU), hh * _rng.randf_range(0.7, 1.3)) != null:
 				put += 1
+	if Model.kits_on:
+		_a9_valley(w, clear, noise)
 	# mist: soft pale puffs drifting slowly over the low ground
 	var mist := CPUParticles3D.new()
 	mist.amount = 60
@@ -1402,3 +1412,185 @@ func _kit_landmark(p: Node3D, n: Dictionary) -> bool:
 		_:
 			return false
 	return true
+
+
+# ---------------------------------------------------------------- A9: richer low-poly scenes
+## The town's wall from Kenney's stone wall pieces (a column every third piece, some broken). False when the kit is
+## missing.
+func _a9_wall(a: Vector3, b: Vector3) -> bool:
+	if not KayKit.has_prop("kn/stone-wall"):
+		return false
+	var dir := (b - a).normalized()
+	var ln := a.distance_to(b) + 0.25
+	var n := maxi(1, roundi(ln / 1.08))
+	var yaw := -atan2(b.z - a.z, b.x - a.x)
+	for j in n:
+		var at := a - dir * 0.125 + dir * ln * (j + 0.5) / n
+		var col := j % 3 == 0
+		var k := "kn/stone-wall-column" if col else ("kn/stone-wall-damaged" if (j * 7 + n) % 5 == 0 else "kn/stone-wall")
+		var p := _kit_h(_root, k, at + Vector3(0, 0, 0.49).rotated(Vector3.UP, yaw), yaw, 0.85 if col else 0.7)
+		p.scale.x = (ln / n) / 1.0   # the piece is one unit long: stretched to close the run
+	return true
+
+
+## Ground patches, worn cobbles on the roads, fire baskets on the gate posts, mausoleums in the empty corners behind
+## iron fences, more graves, crosses, urns and stumps, the work yards' stores, and weeds and pebbles.
+func _a9_town(w: Dictionary, taken: Array[Vector3], free: Callable) -> void:
+	var r := RandomNumberGenerator.new()
+	r.seed = 4133
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	var disc := CylinderMesh.new()
+	disc.top_radius = 1.0
+	disc.bottom_radius = 1.0
+	disc.height = 0.01
+	disc.radial_segments = 7
+	disc.rings = 1
+	mm.mesh = disc
+	mm.instance_count = 190
+	var tones := [Color("241e17"), Color("2e261c"), Color("29291d"), Color("33291e"), Color("221d18"), Color("2b261f")]
+	for i in mm.instance_count:
+		var p := Vector3(r.randf_range(-5.9, 5.9), 0.006 + (i % 5) * 0.003, r.randf_range(-7.0, 7.0))
+		var sc := r.randf_range(0.2, 0.85)
+		mm.set_instance_transform(i, Transform3D(Basis().rotated(Vector3.UP, r.randf() * TAU).scaled(Vector3(sc * r.randf_range(1.0, 1.7), 1.0, sc)), p))
+		mm.set_instance_color(i, tones[r.randi() % tones.size()])
+	var gmi := MultiMeshInstance3D.new()
+	gmi.multimesh = mm
+	gmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var gm := StandardMaterial3D.new()
+	gm.vertex_color_use_as_albedo = true
+	gm.roughness = 1.0
+	gmi.material_override = gm
+	_root.add_child(gmi)
+	var road_x := [tpos(26, 0).x, 0.0, tpos(74, 0).x]
+	var road_z := tpos(0, 47).z
+	var on_road := func(at: Vector3, m: float) -> bool:
+		for x in road_x:
+			if absf(at.x - x) < m:
+				return true
+		return absf(at.z - road_z) < m
+	# worn cobbles along the roads, a third of them gone
+	var cob := ["path_A", "path_B", "path_C", "path_D"]
+	for road in [[Vector2(50, 7), Vector2(50, 111)], [Vector2(18, 47), Vector2(82, 47)], [Vector2(26, 15), Vector2(26, 95)], [Vector2(74, 15), Vector2(74, 95)]]:
+		var a := tpos(road[0].x, road[0].y)
+		var b := tpos(road[1].x, road[1].y)
+		var n := int(a.distance_to(b) / 0.4)
+		for j in n:
+			if r.randf() < 0.35:
+				continue
+			_kit_h(_root, cob[r.randi() % cob.size()], a.lerp(b, (j + 0.5) / n) + Vector3(0, 0.03, 0), PI / 2.0 * r.randi_range(0, 3), 0.02)
+	for gx in [44, 56]:   # fire baskets burning on the gate posts
+		for gy in [4, 114]:
+			var top := tpos(gx, gy) + Vector3(0, 1.1, 0)
+			_cyl(_root, 0.11, 0.06, 0.08, top + Vector3(0, 0.04, 0), Color("1e1c1c"), 7)
+			_cyl(_root, 0.0, 0.07, 0.18, top + Vector3(0, 0.2, 0), Color("ff8a30"), 6).material_override = _mat("flame", Color("ff8a30"), 3.0, true)
+	# mausoleums in the empty corners, two obelisks and a short iron fence with a gate before each
+	var put := 0
+	for cxy in [Vector2(13, 10), Vector2(87, 10), Vector2(13, 108), Vector2(87, 108), Vector2(37, 108), Vector2(63, 10)]:
+		var at := tpos(cxy.x, cxy.y)
+		if put >= 4 or not free.call(at, 1.25):
+			continue
+		put += 1
+		_kit_h(_root, "kn/crypt-large" if put % 2 else "kn/crypt", at, PI * 0.75, 0.95 if put % 2 else 0.55)
+		for side in [-1.0, 1.0]:
+			_kit_h(_root, "kn/pillar-obelisk", at + Vector3(0.5, 0, -0.5) * side + Vector3(0.25, 0, 0.25), 0.0, 0.6)
+			_kit_h(_root, "kn/iron-fence", at + Vector3(0.62, 0, 0.62) + Vector3(0.36, 0, -0.36) * side, PI / 4.0, 0.36)
+		_kit_h(_root, "kn/iron-fence-border-gate", at + Vector3(0.62, 0, 0.62), PI / 4.0, 0.36)
+		_kit_h(_root, "kn/urn", at + Vector3(0.45, 0, 0.1), 0.0, 0.2)
+		taken.append(at)
+	# graves, crosses, urns and a few obelisks in the gaps; stumps
+	var marks := ["kn/gravestone-round", "kn/gravestone-cross", "kn/gravestone-bevel", "kn/gravestone-broken", "kn/gravestone-decorative", "kn/cross", "kn/cross-wood", "kn/urn", "kn/gravestone-wide"]
+	put = 0
+	for j in 160:
+		if put >= 34:
+			break
+		var at := tpos(r.randf_range(9, 91), r.randf_range(8, 110))
+		if not free.call(at, 0.85) or on_road.call(at, 0.4):
+			continue
+		var k: String = marks[r.randi() % marks.size()] if j % 9 else ("kn/pillar-obelisk" if j % 2 else "kn/cross-column")
+		var h: float = {"kn/pillar-obelisk": 0.6, "kn/cross-column": 0.5, "kn/urn": 0.2, "kn/cross-wood": 0.4, "kn/gravestone-broken": 0.2}.get(k, 0.32)
+		_kit_h(_root, k, at, PI / 4.0 + PI + r.randf_range(-0.25, 0.25), h * r.randf_range(0.85, 1.15))
+		taken.append(at)
+		put += 1
+	# the work yards' stores and scrap beside their buildings
+	var stores := {"barrel_small": 0.22, "barrel_large": 0.3, "crates_stacked": 0.36, "box_small": 0.15, "kn/debris-wood": 0.05, "kn/debris": 0.07, "kn/trunk": 0.17}
+	var names := stores.keys()
+	for pl in w.get("places", []):
+		if not (str(pl.k) in WORK) or not pl.b or int(pl.lv) <= 0:
+			continue
+		var c := tpos(pl.x, pl.y)
+		for j in 3:
+			var a := PI * 1.25 + (1.0 if j % 2 else -1.0) * r.randf_range(0.8, 1.5)
+			var at := c + Vector3(cos(a), 0, sin(a)) * r.randf_range(0.72, 0.9)
+			if on_road.call(at, 0.25):
+				continue
+			var k: String = names[r.randi() % names.size()]
+			_kit_h(_root, k, at, r.randf() * TAU, float(stores[k]) * r.randf_range(0.9, 1.1))
+	# weeds, pebbles and toadstools on the bare ground
+	var weeds := ["Grass_Wispy_Short", "Grass_Common_Short", "Grass_Wispy_Short", "Pebble_Round_1", "Pebble_Square_2", "Mushroom_Common", "Clover_1", "Fern_1"]
+	put = 0
+	for j in 400:
+		if put >= 150:
+			break
+		var at := Vector3(r.randf_range(-5.6, 5.6), 0, r.randf_range(-6.9, 6.9))
+		if not free.call(at, 0.5) or on_road.call(at, 0.24):
+			continue
+		var k: String = weeds[r.randi() % weeds.size()]
+		if _q_h(_root, k, at, r.randf() * TAU, (0.1 if k.begins_with("Grass") or k == "Fern_1" else 0.05) * r.randf_range(0.7, 1.3)) != null:
+			put += 1
+
+
+## The valley: crooked stumps, standing stones and scrap in the woods, crosses and graves by the graveyards and
+## shrines, lamp posts at the crossroads, and ruined walls in the open.
+func _a9_valley(w: Dictionary, clear: Callable, noise: FastNoiseLite) -> void:
+	var r := RandomNumberGenerator.new()
+	r.seed = 5717
+	var count := {}
+	for rd in w.get("roads", []):
+		for e in [str(rd[0]), str(rd[1])]:
+			count[e] = int(count.get(e, 0)) + 1
+	var lit := 0
+	for n in w.get("nodes", []):
+		var p := vpos(n.x, n.y)
+		p.y = _hill(p.x, p.z)
+		var k := str(n.k)
+		if n.seen and k in ["grave", "cross", "shrine", "den"]:
+			for j in 4:
+				var a := PI * 1.25 + (j - 1.5) * 0.7
+				var at := p + Vector3(cos(a), 0, sin(a)) * r.randf_range(0.7, 0.95)
+				_kit_h(_root, ["kn/cross", "kn/gravestone-cross", "kn/cross-wood", "kn/gravestone-round", "kn/gravestone-broken"][r.randi() % 5], at, PI * 1.25 + r.randf_range(-0.3, 0.3), r.randf_range(0.22, 0.32))
+		if int(count.get(str(n.id), 0)) >= 3 and k not in ["town", "tower"]:   # a crossroads: a lamp post
+			var at2 := p + Vector3(-0.55, 0, 0.3)
+			var yaw := PI / 4.0
+			if _kit_h(_root, "kn/lightpost-single", at2, yaw, 0.62) != null:
+				_box(_root, Vector3(0.05, 0.06, 0.05), at2 + Vector3(0, 0.52, 0.11).rotated(Vector3.UP, yaw), Color("ffc070")).material_override = _mat("lamp", Color("ffc070"), 2.4, true)
+				if lit < 4:
+					_light(_root, Color("ffb060"), at2 + Vector3(0, 0.7, 0), 0.7, 2.0)
+					lit += 1
+	var put := 0
+	for j in 600:
+		if put >= 70:
+			break
+		var at := Vector3(r.randf_range(-10.8, 10.8), 0, r.randf_range(-9.3, 9.3))
+		if noise.get_noise_2d(at.x, at.z) < 0.05 or not clear.call(at):
+			continue
+		at.y = _hill(at.x, at.z)
+		var k: String = ["kn/trunk", "kn/rocks-tall", "kn/rocks", "kn/rocks-tall"][r.randi() % 4]
+		var h: float = {"kn/trunk": 0.12, "kn/rocks-tall": 0.26, "kn/rocks": 0.18}[k]
+		_kit_h(_root, k, at, r.randf() * TAU, h * r.randf_range(0.8, 1.25))
+		put += 1
+	put = 0
+	for j in 200:   # ruins: a broken wall, a column and its rubble
+		if put >= 6:
+			break
+		var at := Vector3(r.randf_range(-10.0, 10.0), 0, r.randf_range(-8.5, 8.5))
+		if noise.get_noise_2d(at.x, at.z) > 0.05 or not clear.call(at) or not clear.call(at + Vector3(0.5, 0, 0.5)) or not clear.call(at - Vector3(0.5, 0, 0.5)):
+			continue
+		at.y = _hill(at.x, at.z)
+		var yaw := r.randf() * TAU
+		_kit_h(_root, "kn/stone-wall-damaged", at, yaw, 0.26)
+		_kit_h(_root, "kn/stone-wall-column", at + Vector3(0.4, 0, 0).rotated(Vector3.UP, yaw), yaw, 0.32)
+		_kit_h(_root, "kn/debris", at + Vector3(-0.1, 0, 0.3).rotated(Vector3.UP, yaw), r.randf() * TAU, 0.05)
+		_kit_h(_root, "kn/pillar-large", at + Vector3(-0.45, 0, 0.15).rotated(Vector3.UP, yaw), 0.0, 0.3 * r.randf_range(0.6, 1.0))
+		put += 1
