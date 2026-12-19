@@ -3220,6 +3220,8 @@ func _a9_dress(gate: int, th: Array) -> void:
 ## stones; the fire's circle and the rings where your dead stand stay clear.
 func _a9_yard(r: RandomNumberGenerator, th: Array) -> void:
 	var face := 45.0 * PI / 180.0
+	# dark earth round the paved yard, so the tombs, graves and trees past its edge stand on ground, not in the air
+	_box(Vector3(24, 0.4, 24), Vector3(0, -0.22, 0), _rock_mat(Color("221d18")))
 	_kh("kn/crypt-large", _g(8.2, -2.6), face + PI / 2.0, 1.5)
 	_kh("kn/crypt-large", _g(8.0, 3.2), face + PI / 2.0 + 0.08, 1.35)
 	_kh("kn/crypt", _g(7.6, -5.2), face - 0.3, 0.8)
