@@ -985,6 +985,15 @@ func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary
 		tint = Color(0.75, 0.85, 0.9, 0.55)
 	elif plan == "hero":
 		tint = Color(0.62, 0.56, 0.7)   # the necromancer's grey robe, a little violet
+	var h := absi(str(u.get("key", "")).hash())   # A10: per-fighter looks from its key, never the rules' dice
+	if plan != "hero" and not ghost:
+		if bones and not foe:
+			tint = tint * Color(0.7, 0.68, 0.58)   # your dead come up grimy, earth in the bones
+		elif bool(u.get("elite", false)):
+			tint = tint * Color(0.74, 0.66, 0.64)   # an elite is darker, a little blood in it
+		var v := 0.9 + 0.12 * float((h >> 8) % 100) / 100.0
+		var hue := 0.04 * (float((h >> 12) % 100) / 50.0 - 1.0)
+		tint = Color(tint.r * v * (1.0 + hue), tint.g * v, tint.b * v * (1.0 - hue), tint.a)
 	var skin := StandardMaterial3D.new()
 	skin.albedo_texture = tex
 	skin.albedo_color = tint
@@ -1005,7 +1014,7 @@ func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary
 			mi.set_surface_override_material(i, eye if nm.ends_with("_Eyes") else skin)
 	add_child(n)
 	var sk: Skeleton3D = n.find_child("Skeleton3D", true, false)
-	var arms := KayKit.arms_of(body, "hero" if plan == "hero" else role)
+	var arms := KayKit.arms_of(body, "hero" if plan == "hero" else role, str(u.get("key", "")))
 	for side in 2:
 		var g := KayKit.gear(arms[side])
 		if g == null or sk == null:
@@ -1020,9 +1029,10 @@ func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary
 			at.bone_name = b[0]
 			sk.add_child(at)
 			j[b[1]] = at
+		_kit_wear(arms[2], h, bones and not foe and plan != "hero", plan != "hero" and not ghost and h % 3 == 0)
 	# scale to the field's height: the packs' medium characters stand about 2.2 units tall
 	height = 1.5 if plan == "hero" else 1.35
-	n.scale = Vector3.ONE * (height / 2.2)
+	n.scale = Vector3.ONE * (height / 2.2) * (1.0 if plan == "hero" else 0.95 + 0.1 * float((h >> 16) % 100) / 100.0)
 	if plan == "hero":
 		_hero_glow()
 	_ap = AnimationPlayer.new()
@@ -1038,12 +1048,40 @@ func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary
 	return true
 
 
+## A10: what a KayKit body wears on its chest: a quiver on the back, arrow stubs from old fights, and in your raised
+## dead a green ember where the heart was (no light of its own: a row of them would cost a light each).
+func _kit_wear(back: String, h: int, ember: bool, stuck: bool) -> void:
+	var chest: Node3D = j.torso
+	var q := KayKit.gear(back)
+	if q:
+		chest.add_child(q)
+		q.position = Vector3(0.12, 0.25, -0.32)
+		q.rotation = Vector3(-0.15, 0.0, -0.45)
+	if stuck:
+		for i in 1 + (h >> 6) % 2:
+			var a := KayKit.gear("Skeleton_Arrow_Broken_Half" if (h >> (7 + i)) % 2 == 0 else "Skeleton_Arrow_Half")
+			if a == null:
+				continue
+			chest.add_child(a)
+			var front := (h >> (9 + i)) % 2 == 0
+			var x := 0.22 * (float((h >> (11 + i * 3)) % 100) / 50.0 - 1.0)
+			a.position = Vector3(x, -0.3 + 0.14 * i, 0.16 if front else -0.2)
+			a.rotation = Vector3((1.0 if front else -1.0) * (PI / 2.0 - 0.35), 0.3 * x, 0.25 * (float(i) - 0.5))
+			a.scale = Vector3.ONE * 0.8
+	if ember:
+		var e := mat(Color("5fd070"), 1.1)
+		e.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		e.albedo_color.a = 0.85
+		mats.erase(e)   # a hit's flash lights the bones, not the ember
+		ball(chest, 0.09, e, Vector3(0, -0.2, 0.02), Vector3(1.0, 1.3, 1.0), 8)
+
+
 ## Q1: a Quaternius monster (its own rig and animations), its colours pulled into the palette like the KayKit atlases
 ## and washed in the creature's colour. Flyers hover.
 const Q_LOOK := {
 	"Dragon": {"h": 1.25, "s": 0.3, "fly": 0.35, "idle": "Dragon_Flying", "attack": "Dragon_Attack", "attack2": "Dragon_Attack2", "hit": "Dragon_Hit", "death": "Dragon_Death"},
 	"Bat": {"h": 1.0, "s": 0.3, "fly": 0.5, "idle": "Bat_Flying", "attack": "Bat_Attack", "attack2": "Bat_Attack2", "hit": "Bat_Hit", "death": "Bat_Death"},
-	"Slime": {"h": 0.75, "s": 0.4, "fly": 0.0, "idle": "Slime_Idle", "attack": "Slime_Attack", "walk": "Slime_Walk", "death": "Slime_Death"},
+	"Slime": {"h": 0.75, "s": 0.4, "fly": 0.0, "dim": 0.7, "idle": "Slime_Idle", "attack": "Slime_Attack", "walk": "Slime_Walk", "death": "Slime_Death"},
 	# A7: Ultimate Monsters (one palette atlas, darkened; its white eyes burn like embers through Atlas_Glow)
 	"Demon": {"path": "ultimate/Demon.fbx", "head": 0.7, "torso": 0.45, "h": 1.4, "s": 0.4, "fly": 0.0, "glow": true, "idle": "Idle", "attack": "Weapon", "attack2": "Punch", "hit": "HitReact", "death": "Death", "walk": "Walk"},
 	"Orc": {"path": "ultimate/Orc.fbx", "head": 0.7, "torso": 0.45, "h": 1.45, "s": 0.42, "fly": 0.0, "glow": true, "idle": "Idle", "attack": "Weapon", "attack2": "Punch", "hit": "HitReact", "death": "Death", "walk": "Walk"},
@@ -1058,6 +1096,18 @@ const Q_LOOK := {
 }
 
 static var _q_glow: Texture2D
+static var _stone := {}   # a texture -> its stone-grey copy (A10)
+
+
+## A10: a body's painted texture drained to stone grey, once per texture.
+static func _stone_tex(t: Texture2D) -> Texture2D:
+	if not _stone.has(t):
+		var img := t.get_image()
+		if img.is_compressed():
+			img.decompress()
+		img.adjust_bcs(0.8, 1.05, 0.08)
+		_stone[t] = ImageTexture.create_from_image(img)
+	return _stone[t]
 
 ## The path of a Quaternius (or A7 OpenGameArt) body.
 static func q_path(qname: String) -> String:
@@ -1086,6 +1136,11 @@ func _build_q(qname: String, col: Color, foe: bool, u: Dictionary) -> bool:
 				var wash := Color(0.86, 0.82, 0.76).lerp(col.lightened(0.2), 0.3)
 				if not look.has("path") or str(look.path).begins_with("res://"):
 					wash = wash * 0.95   # the bug's texture was not darkened on disk (the rat's was)
+				if look.get("stone", false):   # A10: the stone knight's painted helmet and boots read as toys: stone grey
+					m.albedo_texture = _stone_tex(src.albedo_texture)
+					wash = Color(0.8, 0.77, 0.73).lerp(col.darkened(0.3), 0.2)
+				elif look.has("dim"):
+					wash = wash * float(look.dim)
 				m.albedo_color = Color(wash.r, wash.g, wash.b, 1.0)
 				if look.get("glow", false):
 					m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
@@ -1110,9 +1165,12 @@ func _build_q(qname: String, col: Color, foe: bool, u: Dictionary) -> bool:
 				if stone:
 					c = Color(0.3, 0.28, 0.26).lerp(col.darkened(0.3), 0.25)
 				elif look.get("stone", false):
-					c = c * 0.7
+					var gs := c.get_luminance()
+					c = Color(gs, gs * 0.97, gs * 0.92).lerp(c, 0.12) * 0.7
 				var eye := str(mi.name) == "Eyes" or (src != null and src.resource_name.begins_with("Eyes"))   # the wolf's eyes are a material
 				c = c if stone else c.lerp(col, 0.35) if not eye else ember if foe else c
+				if look.has("dim") and not eye:
+					c = c * float(look.dim)
 				m.albedo_color = Color(c.r * 1.04, c.g, c.b * 0.86)
 				if eye:
 					m.emission_enabled = true

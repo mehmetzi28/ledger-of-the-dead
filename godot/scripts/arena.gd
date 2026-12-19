@@ -350,6 +350,7 @@ func set_theme(gate: int) -> void:
 	_critters.clear()
 	_flames.clear()
 	_fire = null
+	_clear_mess()
 	var yard := gate == -1
 	# R79: the yard is under the moon; the fire, not the sky, gives the warm light
 	_sun.light_color = Color("7f8db0") if yard else th[2]
@@ -1572,6 +1573,10 @@ func sync(state: Dictionary, animate_new := true) -> void:
 			_:
 				_fight_view()
 	set_weather(state.get("wx", {}) if state.get("wx") is Dictionary else {})
+	var mode := str(state.get("mode", "town"))
+	if place or mode == "town" or (mode == "battle" and _mess_mode != "battle"):
+		_clear_mess()   # A10: the marks of a fight stay for its room, not into the next
+	_mess_mode = mode
 	if place:
 		set_target("")
 		return
@@ -2052,6 +2057,7 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 						"strike":
 							_slash(tgt, Color("a8ffb8"))
 							Vfx.play(self, "hit", hit_at, 1.3, Color("c8ffd0"), 0.3)
+							_mat_burst(tgt, fr >= 0.25)
 						"ult":
 							_ring_pulse(tgt.global_position, Color("e8d27a"), 1.6, 0.5)
 							_sparks(tgt.head_point(), Color("ffe08a"), 24, 2.2)
@@ -2063,6 +2069,7 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 						"spear":
 							_sparks(tgt.head_point() - Vector3(0, 0.25, 0), Color("e8e0c8"), 10, 1.2)
 							Vfx.play(self, "hit", hit_at, 1.2, Color("f0e6cc"), 0.3)
+							_mat_burst(tgt, fr >= 0.25)
 						"siphon":
 							Vfx.play(self, "wisp", hit_at, 1.4, Color("b0ffd0"), 0.6, 0.5)
 					await get_tree().create_timer(beat * 0.5).timeout
@@ -2074,11 +2081,12 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 				if tgt:
 					tgt.flash()
 					var e2 = _fx.get(k)
-					if e2 is Dictionary and float(e2.get("d", 0)) >= 0.25 * maxf(1.0, float(tgt.data.get("max", 1))):
+					var heavy2: bool = e2 is Dictionary and float(e2.get("d", 0)) >= 0.25 * maxf(1.0, float(tgt.data.get("max", 1)))
+					if heavy2:
 						_sparks(tgt.head_point() - Vector3(0, 0.2, 0), Color("ff7a4a"), 18, 1.8)   # a heavy blow
 						Vfx.play(self, "big_hit", tgt.head_point() - Vector3(0, 0.25, 0), 2.0, Color(1, 0.85, 0.75), 0.45)
-						if tgt.side != "foe" or not str(tgt.data.get("role", "")).is_empty():
-							Vfx.play(self, "blood", tgt.head_point() - Vector3(0, 0.3, 0), 1.1, Color(0.75, 0.2, 0.18), 0.45)
+					if src or heavy2:
+						_mat_burst(tgt, heavy2)
 					var boss_blow: bool = kind == "kit" and by != "" and by != "p" and figures.has(by) and figures[by].data.get("boss", false)
 					var fr2 := _frac(k, tgt)
 					_impact(k, tgt, boss_blow)
@@ -2101,6 +2109,7 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 					_impact(k, tgt)
 					tgt.fall()
 					_soul(tgt)
+					_remains(tgt)
 					Vfx.play(self, "smoke", tgt.global_position + Vector3(0, 0.45, 0), 1.6, Color(0.45, 0.42, 0.4, 0.8), 1.1, 0.6)
 					if tgt.data.get("boss", false):
 						Vfx.play(self, "blast", tgt.head_point(), 2.6, Color(1, 0.8, 0.7), 0.9, 0.5)
@@ -2430,6 +2439,146 @@ func _drain(from: Vector3, to: Vector3, t: float) -> void:
 
 
 ## A soul leaves the fallen: a pale wisp that rises and fades.
+# ---------- A10: what a blow throws off a body, by what it is made of; blood and bones left on the floor for the room
+var _mess: Array[Node3D] = []   # splats and bones on the floor, oldest first
+var _mess_root: Node3D
+var _mess_mode := ""
+var _mess_n := 0
+const MESS_MAX := 24
+static var _splat_tex: GradientTexture2D
+
+
+## What a fighter's body is made of: your raised dead are bones whatever they were, the necromancer bleeds.
+func _mat_of(f: Figure) -> String:
+	if f.key == "p":
+		return "flesh"
+	var m = f.data.get("mat")
+	var mt := str(m[0]) if m is Array and m.size() > 0 else "bone"
+	return "bone" if f.side != "foe" and mt != "spirit" else mt
+
+
+## The hit's burst off the body: bone chips, sparks off metal, grey dust off stone and glass, a pale wisp from a
+## spirit, blood from flesh and fur, dark ichor from chitin, dust off wood and cloth. A heavy blow marks the floor.
+func _mat_burst(f: Figure, heavy: bool) -> void:
+	var at := f.head_point() - Vector3(0, 0.3, 0)
+	var n := 14 if heavy else 8
+	var mt := _mat_of(f)
+	match mt:
+		"bone": _sparks(at, Color("cfc4a8"), n, 1.2)
+		"metal": _sparks(at, Color("ff9a3a"), n + 4, 1.8)
+		"stone", "glass": _sparks(at, Color("8a857c"), n, 1.0)
+		"spirit": Vfx.play(self, "wisp", at, 1.0, Color(0.75, 0.82, 0.78, 0.6), 0.45, 0.3)
+		"flesh", "fur": Vfx.play(self, "blood", at - Vector3(0, 0.05, 0), 1.1, Color(0.62, 0.12, 0.1), 0.45)
+		"chitin": Vfx.play(self, "blood", at - Vector3(0, 0.05, 0), 1.1, Color(0.42, 0.3, 0.08), 0.45)
+		_: _sparks(at, Color("6a6052"), n, 0.8)
+	if heavy:
+		_splat(f, mt)
+
+
+## A dark mark on the floor beside a body that bled (none from bone, stone, glass or a spirit), just over the packs'
+## raised flagstones. Medium and high graphics only.
+func _splat(f: Figure, mt: String) -> void:
+	if not _rich() or mt not in ["flesh", "fur", "chitin"]:
+		return
+	var r := _mess_rng(f)
+	if _splat_tex == null:
+		_splat_tex = GradientTexture2D.new()
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 1, 1, 0.92))
+		g.set_color(1, Color(1, 1, 1, 0.0))
+		g.add_point(0.6, Color(1, 1, 1, 0.78))
+		_splat_tex.gradient = g
+		_splat_tex.fill = GradientTexture2D.FILL_RADIAL
+		_splat_tex.fill_from = Vector2(0.5, 0.5)
+		_splat_tex.fill_to = Vector2(1.0, 0.5)
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = _splat_tex
+	m.albedo_color = Color(0.25, 0.035, 0.025) if mt != "chitin" else Color(0.2, 0.15, 0.03)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED   # the rooms' dim light turned a shaded mark to black
+	var root := Node3D.new()
+	var ang := r.randf_range(0.2, PI - 0.2)   # spilled beside the body on the near side, not over the plate under it
+	var off := r.randf_range(0.45, 0.65)
+	var base := f.home + Vector3(cos(ang) * off, 0.14 + 0.0002 * (_mess_n % 20), sin(ang) * off)
+	for i in r.randi_range(2, 4):   # a pool and the drops thrown round it
+		var q := PlaneMesh.new()
+		var sz := r.randf_range(0.8, 1.1) if i == 0 else r.randf_range(0.08, 0.2)
+		q.size = Vector2(sz, sz * r.randf_range(0.6, 1.0))
+		var mi := MeshInstance3D.new()
+		mi.mesh = q
+		mi.material_override = m
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.position = Vector3.ZERO if i == 0 else Vector3(r.randf_range(-0.45, 0.45), 0.001, r.randf_range(-0.45, 0.45))
+		mi.rotation.y = r.randf_range(0.0, TAU)
+		root.add_child(mi)
+	_mess_add(root, base)
+	root.scale = Vector3(0.3, 1, 0.3)
+	root.create_tween().tween_property(root, "scale", Vector3.ONE, 0.35).set_ease(Tween.EASE_OUT)
+
+
+## A body falls: blood under one that bled; bones and a skull thrown about from one made of bone.
+func _remains(f: Figure) -> void:
+	var mt := _mat_of(f)
+	if mt != "bone":
+		_splat(f, mt)
+		return
+	if not _rich() or not Model.kits_on:
+		return
+	var r := _mess_rng(f)
+	var parts := ["skull", "bone_A", "bone_B", "bone_C", "bone_A"]
+	for i in r.randi_range(3, 5):
+		var kit: String = parts[i]
+		var n := _kh(kit, Vector3.ZERO, r.randf_range(0.0, TAU), float(A9_H[kit]) * 1.5, _mess_root_get())   # the packs' bodies are big-boned
+		if n == null:
+			continue
+		_mess_add(n, f.home + Vector3(0, 0.5, 0))
+		var to := f.home + Vector3(r.randf_range(-0.55, 0.55), 0.09, r.randf_range(-0.45, 0.45))
+		var d := r.randf_range(0.35, 0.55)
+		var tw := n.create_tween().set_parallel(true)
+		tw.tween_property(n, "position", to, d).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		tw.tween_property(n, "rotation", Vector3(r.randf_range(-0.4, 0.4), r.randf_range(0.0, TAU), PI / 2.0 if kit != "skull" else r.randf_range(-0.4, 0.4)), d)
+
+
+## Random from the fighter's key and how many marks the room has: never the rules' dice.
+func _mess_rng(f: Figure) -> RandomNumberGenerator:
+	var r := RandomNumberGenerator.new()
+	r.seed = hash(f.key + ":" + str(_mess_n))
+	_mess_n += 1
+	return r
+
+
+func _mess_root_get() -> Node3D:
+	if _mess_root == null:
+		_mess_root = Node3D.new()
+		add_child(_mess_root)
+	return _mess_root
+
+
+func _mess_add(n: Node3D, at: Vector3) -> void:
+	if n.get_parent() == null:
+		_mess_root_get().add_child(n)
+	n.position = at
+	_mess.append(n)
+	while _mess.size() > MESS_MAX:
+		var old: Node3D = _mess.pop_front()
+		if is_instance_valid(old):
+			old.queue_free()
+
+
+func _clear_mess() -> void:
+	for n in _mess:
+		if is_instance_valid(n):
+			n.queue_free()
+	_mess.clear()
+	_mess_n = 0
+
+
+## Medium and high graphics: the extras that are only for the look (A9's bats and rats, A10's marks on the floor).
+func _rich() -> bool:
+	var gfx := get_node_or_null("/root/Gfx")
+	return gfx == null or float(gfx.cur.effects) >= 0.75
+
+
 func _soul(f: Figure) -> void:
 	var s := SphereMesh.new()
 	s.radius = 0.09
@@ -2500,6 +2649,11 @@ func fx_demo() -> void:
 		_shell(figures["p"], Color("b8d0ff"))
 	_motes(ours[ours.size() - 1], Color("e8d27a"))
 	_soul(foes[foes.size() - 1])
+	for f in foes:   # A10: each foe's own burst, a heavy one on the first; a fallen foe's and one of yours' remains
+		_mat_burst(f, f == foes[0])
+	_remains(foes[foes.size() - 1])
+	_remains(ours[ours.size() - 1])
+	_splat(foes[0], "flesh")   # whatever the first foe is made of, show a mark
 	_ring_pulse(foes[0].global_position, Color("ff3a1a"), 2.2, 0.55)
 	_sparks(foes[0].head_point(), Color("ff7a4a"), 18, 1.8)
 	Vfx.play(self, "big_hit", foes[0].head_point() - Vector3(0, 0.25, 0), 2.0, Color(1, 0.85, 0.75), 0.9)
@@ -3303,8 +3457,7 @@ func _rat(a: Vector3, b: Vector3, ph: float) -> void:
 
 
 func _critters_step() -> void:
-	var gfx := get_node_or_null("/root/Gfx")
-	var on := gfx == null or float(gfx.cur.effects) >= 0.75   # medium and high
+	var on := _rich()
 	for i in range(_critters.size() - 1, -1, -1):
 		var c: Array = _critters[i]
 		var n: Node3D = c[0]

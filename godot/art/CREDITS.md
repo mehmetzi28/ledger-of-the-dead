@@ -6,7 +6,7 @@ its files and is the authority. Sounds and music: `godot/audio/CREDITS.md`.
 
 | Pack | Author | Source | Licence | Folder |
 |---|---|---|---|---|
-| KayKit Skeletons 1.1 | Kay Lousberg | https://www.kaylousberg.com (itch.io: kaylousberg) | CC0 1.0, no credit required | `kaykit/chars`, `kaykit/gear` |
+| KayKit Skeletons 1.1 | Kay Lousberg | https://www.kaylousberg.com (itch.io: kaylousberg) | CC0 1.0, no credit required | `kaykit/chars`, `kaykit/gear` (A10: also Shield_Large_B, Shield_Small_B, Quiver, Arrow_Half, Arrow_Broken_Half) |
 | KayKit Adventurers 2.0 | Kay Lousberg | https://www.kaylousberg.com (itch.io: kaylousberg) | CC0 1.0, no credit required | `kaykit/chars`, `kaykit/gear` |
 | KayKit Character Animations 1.1 | Kay Lousberg | https://www.kaylousberg.com (itch.io: kaylousberg) | CC0 1.0, no credit required | `kaykit/anims` |
 | KayKit Dungeon Pack 1.1 | Kay Lousberg | https://www.kaylousberg.com (itch.io: kaylousberg) | CC0 1.0, no credit required | `kaykit/props` |
