@@ -89,7 +89,7 @@ the gold chip, and the dead lie where they fell until raised (a green column) or
 
 ## Sound (`sound.gd`)
 
-Since A6 (#184) the game plays recorded CC0 sound where it has one (`godot/audio`, sources in `audio/CREDITS.md`): a
+Since A6 (#184) the game plays recorded sound where it has one (CC0, except the music: since A8 it comes from credited dark PS1-horror packs) (`godot/audio`, sources in `audio/CREDITS.md`): a
 track for every place (home by dread band, each gate, the Tower, the Rift, the siege, bosses and their second phases, a
 defeat sting) picked by `Sound.track_for(scene)` and crossfaded; effects (`audio/sfx/KIND_N.ogg`, a different take each
 time, pitch ±6%, a page turn on every press); and loops for fire, wind, drips and storm. Everything without a recording
