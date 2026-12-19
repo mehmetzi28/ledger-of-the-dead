@@ -1,33 +1,36 @@
 # Sound, music and effect sources
 
-Everything here is CC0 (public domain dedication): free to use, change and ship, no credit required. We credit
+Everything here except the music is CC0 (public domain dedication): free to use, change and ship, no credit required. We credit
 the makers anyway. Files were trimmed, loudness-matched and re-encoded to OGG; the effect sheets were cut down and
 repacked.
 
 ## Music (audio/music)
 
+Since the music overhaul (Dec 19) the tracks come from dark PS1-horror packs in our asset library, not CC0: each licence allows use in games, three ask for credit (in game credits too, when the game has a credits page).
+Crow Shade's music is CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); "Music by Crow Shade". Pablo Alegria: free in games with credit, "Music by Pablo Alegria - Music Producer". RyanAvx: commercial use with credit, "Music by RyanAvx". CAPTNPHANTOM: credit optional, no redistribution of the raw pack. Changes made: trimmed where noted, loudness-matched, re-encoded to OGG.
+
 | File | Track | Maker | Source |
 |---|---|---|---|
-| town_calm.ogg | Dark Forest Theme | cynicmusic | https://opengameart.org/content/dark-forest-theme |
-| town_uneasy.ogg | Lament for a Warrior's Soul | RandomMind | https://opengameart.org/content/fantasy-lament-for-a-warriors-soul |
-| town_afraid.ogg | Echoes of the Past | isaiah658 | https://opengameart.org/content/echoes-of-the-past |
-| town_terror.ogg | Evil Approach | nene | https://opengameart.org/content/evil-approach |
-| g0.ogg (Rat Warren) | Dark Theme | JaggedStone | https://opengameart.org/content/dark-theme |
-| g1.ogg (Sunken Crypt) | Dungeon Ambience | yd | https://opengameart.org/content/dungeon-ambience |
-| g2.ogg (Ashen Barrow) | Dark Shrine Loop | qubodup, after yd | https://opengameart.org/content/dark-shrine-loop |
-| g3.ogg (Hollow Cathedral) | Evil Temple Ambiance Loop | HaelDB | https://opengameart.org/content/evil-temple-ambiance-loop |
-| g4.ogg (Iron Orchard) | Eternal Sleep (first 2:40) | Kaiser / The Oracle | https://opengameart.org/content/eternal-sleep |
-| g5.ogg (Throne of Ash) | Aftermath | Indieteur | https://opengameart.org/content/aftermath |
-| g6.ogg (Vane Abbey) | Cursed Tower Veranda | Bobjt | https://opengameart.org/content/cursed-tower-veranda |
-| tower.ogg | Heavy Dungeon | MintoDog | https://opengameart.org/content/heavy-dungeon |
-| rift.ogg | Post Apocalyptic Wastelands (Horror Atmosphere) | Juhani Junkala (SubspaceAudio) | https://opengameart.org/content/horror-atmosphere |
-| boss_a.ogg | Battle Theme A | cynicmusic | https://opengameart.org/content/battle-theme-a |
-| boss_b.ogg | Determined Pursuit | Emma_MA | https://opengameart.org/content/determined-pursuit-epic-orchestra-loop |
-| boss_c.ogg | The Final Battle | skrjablin | https://opengameart.org/content/the-final-battle |
-| boss2_a.ogg | Epic Boss Battle | Juhani Junkala (SubspaceAudio) | https://opengameart.org/content/boss-battle-music |
-| boss2_b.ogg | Boss Battle #2 (Symphonic Metal), loop | nene | https://opengameart.org/content/boss-battle-2-symphonic-metal |
-| defeat.ogg | Medieval: Defeat Theme (opening) | RandomMind | https://opengameart.org/content/medieval-defeat-theme |
-| victory.ogg (a room won) | Medieval: Victory Theme (first 10 s, faded) | RandomMind | https://opengameart.org/content/medieval-victory-theme |
+| town_calm.ogg | Moonlight (Lonely Nightmare) | Crow Shade | https://crowshade.itch.io/melancholic-indie-horror-game-soundtrack-pack |
+| town_uneasy.ogg | Echoes at Dusk (Lonely Nightmare) | Crow Shade | https://crowshade.itch.io/melancholic-indie-horror-game-soundtrack-pack |
+| town_afraid.ogg | Something's Wrong (Mind's Eye) | Crow Shade | https://crowshade.itch.io/horror-music-pack |
+| town_terror.ogg | Psychological 2 - Unsettling Track | Pablo Alegria | https://pabloalegria9.itch.io/30freemusicpack |
+| g0.ogg (Rat Warren) | Creepy Ambience 5 | Pablo Alegria | https://pabloalegria9.itch.io/30freemusicpack |
+| g1.ogg (Sunken Crypt) | Silent Horror - Decrepit | RyanAvx | https://ryanavx.itch.io/silent-horror |
+| g2.ogg (Ashen Barrow) | Tense Ambience 1 | Pablo Alegria | https://pabloalegria9.itch.io/30freemusicpack |
+| g3.ogg (Hollow Cathedral) | Breezy's Resident Horror - Mansion | RyanAvx (Breezy) | https://ryanavx.itch.io/psx-survival-horror-music-pack |
+| g4.ogg (Iron Orchard) | Creepy Ambience 1 | Pablo Alegria | https://pabloalegria9.itch.io/30freemusicpack |
+| g5.ogg (Throne of Ash) | Creepy Ambience 2 | Pablo Alegria | https://pabloalegria9.itch.io/30freemusicpack |
+| g6.ogg (Vane Abbey) | Main Menu Track 1 | Pablo Alegria | https://pabloalegria9.itch.io/30freemusicpack |
+| tower.ogg | Hollow (first 3:00, faded) | CAPTNPHANTOM | https://captnphantom.itch.io/psx-ambient-pack |
+| rift.ogg | Veil (first 3:00, faded) | CAPTNPHANTOM | https://captnphantom.itch.io/psx-ambient-pack |
+| boss_a.ogg | Combat Music Track | Pablo Alegria | https://pabloalegria9.itch.io/30freemusicpack |
+| boss_b.ogg | Combat Track 3 | Pablo Alegria | https://pabloalegria9.itch.io/30freemusicpack |
+| boss_c.ogg | Chase Track 2 | Pablo Alegria | https://pabloalegria9.itch.io/30freemusicpack |
+| boss2_a.ogg | Chase Track 1 | Pablo Alegria | https://pabloalegria9.itch.io/30freemusicpack |
+| boss2_b.ogg | Combat Track 2 | Pablo Alegria | https://pabloalegria9.itch.io/30freemusicpack |
+| defeat.ogg | Death Sfx 3 | Pablo Alegria | https://pabloalegria9.itch.io/30freemusicpack |
+| victory.ogg (a room won) | Safe Room - Safe Point Track (first 10 s, faded) | Pablo Alegria | https://pabloalegria9.itch.io/30freemusicpack |
 
 ## Sound effects (audio/sfx) and air (audio/amb)
 
