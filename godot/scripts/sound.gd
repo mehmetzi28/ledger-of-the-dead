@@ -58,6 +58,8 @@ const TRACK_TRIM_DB := {"boss_a": -2.0, "boss_b": -2.0, "boss_c": -2.0, "boss2_a
 ## The fights' recorded music for a boss: phase one, then the harder second phase.
 const BOSS_TRACKS := ["boss_a", "boss_b", "boss_c"]
 const BOSS2_TRACKS := ["boss2_a", "boss2_b"]
+## R111: how long a boss's track waits under its cue (the horn of its entrance, the swell of its second phase).
+const CUE_WAIT := {"boss_horn": 2.4, "boss_phase": 2.0}
 
 
 func _ready() -> void:
@@ -356,13 +358,22 @@ func set_music(info: Dictionary) -> void:
 	var scene := str(info.get("scene", ""))
 	if scene == _scene:
 		return
+	# R111: a boss's horn as it enters, a dark swell as it turns; its own track comes in under the end of them
+	var cue := ""
+	if scene.begins_with("boss:") and not _scene.begins_with("boss:"):
+		cue = "boss_horn"
+	elif scene.ends_with("|2") and _scene == scene.trim_suffix("|2"):
+		cue = "boss_phase"
 	_scene = scene
 	_fade_all()
 	var track := track_for(scene)
+	var wait: float = float(CUE_WAIT.get(cue, 0.0)) if cue != "" and ResourceLoader.exists(MUSIC_DIR + cue + ".ogg") else 0.0
 	if track != "":
-		_themes.append(_start_track(track))
+		_themes.append(_start_track(track, wait))
 	else:
 		_themes.append(_start_theme(info))
+	if cue != "":
+		sting(cue)
 
 
 ## The recorded track for a place, or "" when it has none: town:BAND, gN (the gates), tower:N, rift, boss:NAME[|2].
@@ -384,16 +395,18 @@ static func track_for(scene: String) -> String:
 
 
 ## A recorded track as a theme: it fades in and out with the others (_process) and loops.
-func _start_track(path: String) -> Dictionary:
+## wait: seconds of silence first (R111: while a boss's horn sounds).
+func _start_track(path: String, wait := 0.0) -> Dictionary:
 	var st = load(path)
 	if st is AudioStreamOggVorbis:
 		st.loop = true
 	var p := _player("Music")
 	p.stream = st
 	p.volume_db = -80.0
-	p.play()
+	if wait <= 0.0:
+		p.play()
 	tracks_played += 1
-	return {"track": path, "fade": 0.0, "fading": false, "players": [p], "db": TRACK_DB + float(TRACK_TRIM_DB.get(path.get_file().get_basename(), 0.0))}
+	return {"track": path, "fade": 0.0, "fading": false, "players": [p], "wait": wait, "db": TRACK_DB + float(TRACK_TRIM_DB.get(path.get_file().get_basename(), 0.0))}
 
 
 ## A short recorded phrase over the music (a room won, the defeat), once; the music under it dips while it plays.
@@ -533,6 +546,12 @@ func _process(dt: float) -> void:
 			continue
 		keep.append(th)
 		if th.has("track"):
+			if float(th.get("wait", 0.0)) > 0.0:   # R111: held back under a boss's cue
+				th.wait = float(th.wait) - dt
+				th.fade = 0.0
+				if th.wait <= 0.0 and not th.fading:
+					th.players[0].play()
+				continue
 			th.players[0].volume_db = float(th.get("db", TRACK_DB)) + linear_to_db(maxf(0.00001, float(th.fade)))
 			continue
 		var g: float = float(th.P.vol) * float(th.fade)

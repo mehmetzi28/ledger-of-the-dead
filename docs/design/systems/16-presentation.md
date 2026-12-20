@@ -87,6 +87,13 @@ strongest spell lands, and stops the world and leans in when a boss falls. A mov
 change meanwhile. A room fades between rooms with a banner (Room, Boss, Victory, Defeat), coins fly from fallen foes to
 the gold chip, and the dead lie where they fell until raised (a green column) or released.
 
+**Boss rooms (R111).** A boss stands in a lair of its own: a ring of runes under it, two tall fires in its place's
+colour, a shaft of light, and a set piece behind it by gate (a bone heap, a drowned iron gate, a forge-altar, a high
+altar, a grafting tree, the throne, a well of ink). It waits unseen in the dark lair until its entrance: the fires catch
+one by one, the ring wakes, it rises in its gate's way and a title card names it with its epithet (a click skips). A
+horn sounds as it enters and its own track comes in under it; at its second phase a dark swell plays, the room reddens,
+the floor cracks round it and it smoulders; when it falls its fires gutter and the ring goes dark. Presentation only.
+
 ## Sound (`sound.gd`)
 
 Since A6 (#184) the game plays recorded sound where it has one (CC0, except the music: since A8 it comes from credited dark PS1-horror packs) (`godot/audio`, sources in `audio/CREDITS.md`): a

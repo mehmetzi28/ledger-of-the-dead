@@ -1167,6 +1167,13 @@ func _apply(res: Dictionary) -> void:
 		if prev_mode == "battle" or prev_mode == "raise":
 			await _fade_veil(1.0, 0.22)
 		arena.set_theme(gate)
+		var r0: Dictionary = state.get("run", {})
+		if bool(r0.get("boss", false)) and not (opts.has("smoke") or opts.has("hunt")):
+			for e in state.get("foes", []):
+				if e.get("boss", false):
+					intro = e   # R111: it waits unseen in its dark lair until its entrance
+					arena.intro_key = str(e.key)
+					break
 		# the new room's foes rise after the old ones are gone; the log tells what happened on the way in
 		for ev in events:
 			if ev.t == "log":
@@ -1180,20 +1187,17 @@ func _apply(res: Dictionary) -> void:
 			arena.enter_move()   # R101: the camera comes down onto the new room
 		var r: Dictionary = state.get("run", {})
 		if bool(r.get("boss", false)):
-			var boss := {}
-			for e in state.get("foes", []):
-				if e.get("boss", false):
-					boss = e
-					break
-			if boss.is_empty() or opts.has("smoke") or opts.has("hunt"):
+			if intro.is_empty():   # (else R97: the boss's entrance, once the fight's own screen is up: the end of this function)
 				_show_banner(T("Boss"), BAD)
-			else:   # R97: the boss's entrance, once the fight's own screen is up (see the end of this function)
-				intro = boss
 		elif int(r.get("rooms", 0)) > 0:
 			_show_banner(T("Room %d/%d" % [int(r.get("room", 0)) + 1, int(r.get("rooms", 0))]), GOLD, true)
 	else:
 		arena.set_fx(state.get("fx", {}))
 		await arena.play(events, speed, func(ev): _log_line(ev.m, ev.c))
+		for ev in events:
+			if str(ev.get("kind", "")) == "phase" and str(ev.get("k", "")) == arena._lair_key and arena._lair_key != "":
+				_show_banner(T("Second phase"), BAD, true)   # R111
+				break
 		arena.numbers(state.get("fx", {}))
 		arena.sync(state)
 		_insp_refresh()
@@ -1215,11 +1219,62 @@ func _apply(res: Dictionary) -> void:
 	if mode == "town" and prev_mode != "town":
 		_autosave()
 	_draw_hud()
-	if not intro.is_empty():   # R97: the camera closes on the boss, its name across the room; no presses until done
+	if not intro.is_empty():   # R97, R111: the boss's entrance and its title card; no presses until done (a click skips)
 		busy = true
-		_show_banner(str(intro.get("name", T("Boss"))), BAD, false, T("Boss"))
-		await arena.boss_intro(str(intro.get("key", "")))
+		var nm := str(intro.get("name", T("Boss")))
+		if opts.has("introshot"):   # --introshot=PATH,SEC[;PATH,SEC]: pictures of the boss's entrance as it plays
+			for spec in str(opts.introshot).split(";", false):
+				var ps := spec.split(",")
+				get_tree().create_timer(float(ps[1]) if ps.size() > 1 else 1.0, true, false, true).timeout.connect(func():
+					await RenderingServer.frame_post_draw
+					get_viewport().get_texture().get_image().save_png(ps[0]))
+		await arena.boss_intro(str(intro.get("key", "")), func(): _boss_card(nm))
 		busy = false
+
+
+## R111: each place's boss lair: its ring, its two fires and its set piece; the second phase reddens it, the boss's
+## death puts it out, and the next room clears it. The cues and the titles are there.
+func _lair_check() -> String:
+	var t0: int = arena._theme
+	var sun0: Color = arena._sun.light_color
+	var fog0: Color = arena._env.fog_light_color
+	var f := Figure.new()
+	arena.add_child(f)
+	f.home = Vector3(2.0, 0, -0.6)
+	f.position = f.home
+	f.build({"key": "lairtest", "side": "foe", "kind": "Bones", "role": "reaper", "mat": ["bone", "#cfc4a8"], "hp": 10, "max": 10, "boss": true}, arena.cam.global_transform.basis)
+	arena.figures["lairtest"] = f
+	var err := ""
+	for g in [0, 1, 2, 3, 4, 5, 6, 10, 11, 12]:
+		arena._theme = g
+		arena._lair_build("lairtest", f.home, true)
+		var parts: int = arena._lair.find_children("*", "MeshInstance3D", true, false).size()
+		if arena._lair_fires.size() != 2 or parts < 14:
+			err = "the boss lair of place %d has %d fires and %d parts" % [g, arena._lair_fires.size(), parts]
+		arena._lair_light(1.0, 0.01)
+		arena.boss_phase("lairtest", true)
+		if arena._lair_state != "wrath" or arena._aura == null:
+			err = "a second phase did not turn the lair of place %d" % g
+		arena.lair_dead(true)
+		if arena._lair_state != "dead" or arena._aura != null:
+			err = "the lair of place %d did not die with its boss" % g
+		arena._lair_clear()
+		if arena._lair != null or err != "":
+			break
+	arena.figures.erase("lairtest")
+	f.free()
+	arena._theme = t0
+	arena._sun.light_color = sun0
+	arena._env.fog_light_color = fog0
+	if err != "":
+		return err
+	for cue in Sound.CUE_WAIT:
+		if not ResourceLoader.exists(Sound.MUSIC_DIR + cue + ".ogg"):
+			return "the %s cue is missing" % cue
+	for b in BOSS_TITLES:
+		if boss_title(b) == "" or (state.get("lang", "en") == "tr" and T(BOSS_TITLES[b]) == BOSS_TITLES[b]):
+			return "%s has no title" % b
+	return ""
 
 
 ## R110: the pack bodies move as they should: each weapon brings its own blows (a bow or a crossbow shoots, a shield-
@@ -1307,6 +1362,136 @@ func _fade_veil(a: float, t: float) -> void:
 
 
 ## R66: a big word across the arena (Victory, Defeat, the room or the boss), swelling in and fading away.
+## R111: a boss's title, under its name. Proper names stay as they are in Turkish; the titles are translated.
+const BOSS_TITLES := {
+	"The Rat King": "Lord of the Gnawing Dark", "The Crypt Warden": "Keeper of the Drowned Keys",
+	"The Ember Knight": "Last Oath of the Barrow", "The Bishop of Teeth": "Shepherd of the Hollow Choir",
+	"The Orchard Mother": "She Who Grafts the Dead", "The Pale Sovereign": "Crown of the Ashen Court",
+	"The Hunger": "What the Abbey Kept Below", "The Plague Matriarch": "Mother of the Teeming Brood",
+	"The Drowned Abbot": "Who Prays Beneath the Water", "The Cinder Wyrm": "The Barrow's Burning Heart",
+	"The Choir Eternal": "A Hymn That Will Not End", "The Rootking": "Older Than the Orchard",
+	"The Nameless Sovereign": "The Throne Before the Throne",
+}
+var _card: Control
+var _card_tw: Tween
+
+static func boss_title(nm: String) -> String:
+	for b in BOSS_TITLES:   # a boss's name can carry more (a curse's or a rank's word): its base name finds the title
+		if nm == b or nm.ends_with(" " + b.trim_prefix("The ")) or nm.contains(b):
+			return BOSS_TITLES[b]
+	return ""
+
+
+## R111: the boss's title card: a dark band across the room with thin gold rules, "Boss" small above, its name large
+## and its title in a slanted hand under it. It comes in wide and settles, holds, and fades.
+func _boss_card(nm: String) -> void:
+	if _card and is_instance_valid(_card):
+		_card.queue_free()
+	if _card_tw and _card_tw.is_valid():
+		_card_tw.kill()
+	var room_w := _ui.size.x
+	if _sheet and _sheet.visible and _sheet.global_position.x > 400:
+		room_w = _sheet.global_position.x
+	var w := minf(room_w - 40.0, 1000.0)
+	_card = Control.new()
+	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card.size = Vector2(w, 190)
+	var top := _ui.size.y * 0.2
+	if _guide != null:
+		top = maxf(top, _guide.card_bottom() + 10.0)
+	_card.position = Vector2((room_w - w) / 2.0, top)
+	_ui.add_child(_card)
+	var band := TextureRect.new()   # the band: dark in the middle, gone at both ends
+	var g := Gradient.new()
+	g.set_color(0, Color(0, 0, 0, 0))
+	g.add_point(0.22, Color(0.02, 0.01, 0.01, 0.78))
+	g.add_point(0.78, Color(0.02, 0.01, 0.01, 0.78))
+	g.set_color(g.get_point_count() - 1, Color(0, 0, 0, 0))
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.width = 256
+	gt.height = 4
+	band.texture = gt
+	band.stretch_mode = TextureRect.STRETCH_SCALE
+	band.size = _card.size
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card.add_child(band)
+	var gg := Gradient.new()
+	gg.set_color(0, Color(Gothic.GOLD, 0))
+	gg.add_point(0.5, Color(Gothic.GOLD, 0.9))
+	gg.set_color(gg.get_point_count() - 1, Color(Gothic.GOLD, 0))
+	for y in [6.0, 182.0]:   # the gold rules, bright at the middle
+		var ln := TextureRect.new()
+		var lt := GradientTexture2D.new()
+		lt.gradient = gg
+		lt.width = 256
+		lt.height = 2
+		ln.texture = lt
+		ln.stretch_mode = TextureRect.STRETCH_SCALE
+		ln.size = Vector2(w * 0.8, 2)
+		ln.position = Vector2(w * 0.1, y)
+		ln.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_card.add_child(ln)
+	var over := Label.new()
+	over.text = "\u2014  " + T("Boss").to_upper() + "  \u2014"
+	over.add_theme_font_override("font", Gothic.heading_font())
+	over.add_theme_font_size_override("font_size", 20)
+	over.add_theme_color_override("font_color", Gothic.GOLD)
+	over.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	over.size = Vector2(w, 30)
+	over.position = Vector2(0, 16)
+	_card.add_child(over)
+	var name_l := Label.new()
+	name_l.text = nm
+	name_l.add_theme_font_override("font", Gothic.heading_font())
+	name_l.add_theme_font_size_override("font_size", clampi(int(1700.0 / maxf(8.0, nm.length())), 40, 76))
+	name_l.add_theme_color_override("font_color", Color("e8d9bd"))
+	name_l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
+	name_l.add_theme_constant_override("outline_size", 12)
+	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	name_l.size = Vector2(w, 90)
+	name_l.position = Vector2(0, 44)
+	_card.add_child(name_l)
+	var title := boss_title(nm)
+	if title != "":
+		var tl := Label.new()
+		tl.text = T(title)
+		var fv := FontVariation.new()   # a slanted hand: the body face, leaned
+		fv.base_font = Gothic.body_font()
+		fv.variation_transform = Transform2D(Vector2(1, 0), Vector2(0.22, 1), Vector2.ZERO)
+		tl.add_theme_font_override("font", fv)
+		tl.add_theme_font_size_override("font_size", 28)
+		tl.add_theme_color_override("font_color", Color("c0574a"))
+		tl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+		tl.add_theme_constant_override("outline_size", 6)
+		tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tl.size = Vector2(w, 40)
+		tl.position = Vector2(0, 134)
+		_card.add_child(tl)
+	_card.pivot_offset = _card.size / 2.0
+	_card.scale = Vector2(1.12, 1.0)
+	_card.modulate.a = 0.0
+	name_l.visible_ratio = 0.0
+	_card_tw = create_tween()
+	_card_tw.set_parallel(true)
+	_card_tw.tween_property(_card, "modulate:a", 1.0, 0.25)
+	_card_tw.tween_property(_card, "scale", Vector2.ONE, 0.6).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+	_card_tw.tween_property(name_l, "visible_ratio", 1.0, 0.45)
+	_card_tw.chain().tween_interval(2.6)
+	_card_tw.chain().tween_property(_card, "modulate:a", 0.0, 0.6)
+	var c := _card
+	_card_tw.chain().tween_callback(func(): if is_instance_valid(c): c.queue_free())
+
+
+## R111: during a boss's entrance a click or a key skips to the fight (the presses themselves stay blocked until then).
+func _input(e: InputEvent) -> void:
+	if arena and arena.intro_on and e.is_pressed() and not e.is_echo() and (e is InputEventMouseButton or e is InputEventKey):
+		if e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			return
+		arena.skip_intro()
+
+
 func _show_banner(txt: String, c: Color, small := false, over := "") -> void:
 	if _banner == null:
 		_banner = Label.new()
@@ -2045,6 +2230,11 @@ func _auto() -> void:
 		if aerr != "":
 			fail.call(aerr)
 			return
+		var lerr2 := _lair_check()   # R111: every gate's boss lair builds, turns in a second phase and dies with its boss
+		if lerr2 != "":
+			fail.call(lerr2)
+			return
+		print("lairs: every gate's builds, turns and dies")
 	Sound.set_options(true, true, 0.7)   # a test hears everything, whatever was chosen last
 	Sound.set_music(state.get("music", {}))
 	for kind in Sound.SFX:
@@ -2244,6 +2434,16 @@ func _auto() -> void:
 			else:
 				await _press(ak[0], ak[1] if ak.size() > 1 and ak[1] != "" else null)
 			await get_tree().create_timer(float(opts.get("thenwait", 0.5))).timeout
+		if opts.has("bossfx"):   # --bossfx=phase|dead: the lair as the boss turns, or after it falls (R111)
+			var bk: String = arena._lair_key
+			if str(opts.bossfx) == "phase":
+				arena.boss_phase(bk)
+				_show_banner(T("Second phase"), BAD, true)
+			else:
+				if arena.figures.has(bk):
+					arena.figures[bk].fall()
+				arena.lair_dead()
+			await get_tree().create_timer(float(opts.get("fxwait", 1.4)), true, false, true).timeout
 		if opts.has("dumpcorpse"):
 			print("CORPSE ", JSON.stringify(state.get("screens", {}).get("corpse:0", {}).get("acts", [])).left(600))
 		await _shot()
