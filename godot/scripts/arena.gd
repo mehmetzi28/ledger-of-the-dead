@@ -1915,7 +1915,7 @@ func boss_intro(key: String, hold := 1.5) -> void:
 	var size0 := cam_size
 	var focus0 := cam_focus
 	await cam_move(f.global_position.lerp(f.head_point(), 0.6), size0 * 0.5, 0.7)
-	f.cast()
+	f.cast(true)
 	_ring_pulse(f.home + Vector3(0, 0.06, 0), Color("b0302a"), 2.2, 0.6)
 	_sparks(f.home + Vector3(0, 0.3, 0), Color("ff5a3a"), 24, 2.6)
 	Vfx.play(self, "fire_ring", f.home + Vector3(0, 0.5, 0), 3.2, Color("ff6a4a"), 0.7)
@@ -2367,19 +2367,19 @@ func _shell(f: Figure, c: Color) -> void:
 ## Something thrown or cast that flies from a to b: a hex's orb curving through the air, the hero's spear straight.
 func _missile(a: Vector3, b: Vector3, c: Color, t: float, kind := "orb") -> void:
 	var mi := MeshInstance3D.new()
-	if kind == "spear":
+	if kind == "spear" or kind == "arrow":
 		var bx := BoxMesh.new()
-		bx.size = Vector3(0.05, 0.05, 0.9)
+		bx.size = Vector3(0.05, 0.05, 0.9) if kind == "spear" else Vector3(0.03, 0.03, 0.5)
 		mi.mesh = bx
 	else:
 		var s := SphereMesh.new()
 		s.radius = 0.11
 		s.height = 0.22
 		mi.mesh = s
-	mi.material_override = _fxmat(c, 4.0)
+	mi.material_override = _fxmat(c, 4.0 if kind != "arrow" else 1.2)
 	add_child(mi)
 	mi.global_position = a
-	if kind == "spear":
+	if kind == "spear" or kind == "arrow":
 		mi.look_at_from_position(a, b, Vector3.UP)
 	var trail := CPUParticles3D.new()
 	trail.amount = 24
@@ -2400,8 +2400,8 @@ func _missile(a: Vector3, b: Vector3, c: Color, t: float, kind := "orb") -> void
 	fade.set_color(fade.get_point_count() - 1, Color(1, 1, 1, 0))
 	trail.color_ramp = fade
 	mi.add_child(trail)
-	var lift := 0.0 if kind == "spear" else 0.9
-	var side := (b - a).cross(Vector3.UP).normalized() * (0.0 if kind == "spear" else randf_range(-0.6, 0.6))
+	var lift := 0.0 if kind == "spear" else (0.25 if kind == "arrow" else 0.9)
+	var side := (b - a).cross(Vector3.UP).normalized() * (0.0 if kind == "spear" or kind == "arrow" else randf_range(-0.6, 0.6))
 	var fly := func(u: float) -> void:
 		if is_instance_valid(mi):
 			mi.global_position = a.lerp(b, u) + Vector3(0, sin(u * PI) * lift, 0) + side * sin(u * PI)
@@ -2617,6 +2617,15 @@ func _blow(src: Figure, tgt: Figure, beat: float) -> void:
 			await get_tree().create_timer(beat * 0.45).timeout
 			Vfx.play(self, "stars", tgt.head_point() - Vector3(0, 0.25, 0), 1.0, Color("f0e08a"), 0.5)
 		_:
+			if src.is_ranged():   # R110: a bow or a crossbow looses from where it stands
+				src.shoot(tgt.home, beat)
+				var from := src.head_point() - Vector3(0, 0.35, 0)
+				await get_tree().create_timer(beat * 0.12).timeout
+				_missile(from, tgt.head_point() - Vector3(0, 0.3, 0), Color("d9cfb8") if not foe else Color("e0a080"), beat * 0.33, "arrow")
+				await get_tree().create_timer(beat * 0.33).timeout
+				_sparks(tgt.head_point() - Vector3(0, 0.3, 0), Color("e8d8b0"), 6, 0.8)
+				Vfx.play(self, "hit", tgt.head_point() - Vector3(0, 0.3, 0), 1.0, Color("ffe8c0") if not foe else Color("ffa080"), 0.3)
+				return
 			src.lunge_to(tgt.home, beat)
 			await get_tree().create_timer(beat * 0.45).timeout
 			match role:
@@ -2630,6 +2639,43 @@ func _blow(src: Figure, tgt: Figure, beat: float) -> void:
 				_:
 					_slash(tgt, Color("ffe8c0") if not foe else Color("ff8a6a"))
 					Vfx.play(self, "hit", tgt.head_point() - Vector3(0, 0.25, 0), 1.2, Color("ffe8c0") if not foe else Color("ffa080"), 0.3)
+
+
+## The animation pass: a staged exchange for clips (--animdemo): blows both ways with their hit reactions, a spell, a
+## death on each side and the fallen ally getting up again. Uses the fight's own calls, so it shows what a fight shows.
+func anim_demo(beat := 0.3) -> void:
+	var foes := figures.values().filter(func(f): return f.side == "foe")
+	var ours := figures.values().filter(func(f): return f.side != "foe" and f.key != "p")
+	if foes.is_empty() or ours.is_empty():
+		return
+	ours.sort_custom(func(x, y): return x.home.distance_to(foes[0].home) < y.home.distance_to(foes[0].home))   # the front rank, in view
+	var packed := ours.filter(func(f): return f._rig != null and f._rig._ap != null)   # bodies with the packs' clips
+	if not packed.is_empty():
+		ours = packed
+	var wait := func(s: float): await get_tree().create_timer(s).timeout
+	cam.rotation_degrees = Vector3(-24, 0, 0)   # low and close, from the side, so the limbs read
+	_turn_overheads()
+	await cam_move(ours[0].home.lerp(foes[0].home, 0.5) + Vector3(0, 0.5, 0), cam_size * 0.42, 0.05)
+	var pairs := [[ours[0], foes[0]], [foes[0], ours[0]], [ours[mini(1, ours.size() - 1)], foes[foes.size() - 1]], [foes[foes.size() - 1], ours[mini(1, ours.size() - 1)]]]
+	if figures.has("p"):
+		pairs.insert(2, [figures["p"], foes[0]])
+	for pr in pairs:
+		var src: Figure = pr[0]
+		var tgt: Figure = pr[1]
+		src.rim_flash()
+		await _blow(src, tgt, beat)
+		tgt.flash()
+		_hit_feel(src.global_position, tgt, 0.3)
+		await wait.call(beat * 1.4)
+	var gone: Figure = foes[foes.size() - 1]
+	gone.fall()
+	_remains(gone)
+	var mine: Figure = ours[0]
+	await wait.call(beat * 2.0)
+	mine.fall()
+	await wait.call(beat * 5.0)
+	mine.rise()
+	await wait.call(beat * 8.0)
 
 
 ## A look at every blow at once on whoever stands on the field (the --fxdemo shot).

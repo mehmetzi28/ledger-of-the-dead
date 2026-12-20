@@ -83,6 +83,7 @@ func _make_rig() -> void:
 	_body.add_child(_rig)
 	_mats.append_array(_rig.mats)
 	_height = _rig.height * _body.scale.y
+	_rig.set_ready(not _yard)   # R110: in a fight it holds its stance
 
 
 func build(u: Dictionary, cam_basis: Basis, art: Texture2D = null) -> void:
@@ -551,6 +552,8 @@ func set_yard(on: bool, look := Vector3.ZERO, now := false) -> void:
 	if on == _yard and not on:
 		return
 	_yard = on
+	if _rig:
+		_rig.set_ready(not on)
 	if not down:
 		_bar_root.visible = not on
 	var want := -58.0 if side == "foe" else 58.0
@@ -600,6 +603,7 @@ func lunge_to(target: Vector3, t := 0.28) -> void:
 	var to := home + n * minf(dir.length() * 0.45, 1.6)
 	if _rig:
 		_rig.swing(t)
+		_turn_to(dir, t * 0.18, t * 0.55, t * 0.4)
 	if _move_tw and _move_tw.is_valid():
 		_move_tw.kill()
 	_move_tw = create_tween()
@@ -611,6 +615,36 @@ func lunge_to(target: Vector3, t := 0.28) -> void:
 
 var _move_tw: Tween
 var _lean_tw: Tween
+var _turn_tw: Tween
+
+
+## R110: whether this fighter shoots (a bow or a crossbow) rather than stepping in to strike.
+func is_ranged() -> bool:
+	return _rig != null and _rig.is_ranged()
+
+
+## R110: a shot: it turns to its mark, looses and turns back, standing where it is.
+func shoot(target: Vector3, t := 0.28) -> void:
+	var dir := target - home
+	dir.y = 0
+	if _rig:
+		_rig.swing(t)
+		_turn_to(dir, t * 0.2, t * 0.7, t * 0.5)
+
+
+## R110: turns the body to face along dir (a blow at a foe off to the side), holds, and turns back to its own facing.
+func _turn_to(dir: Vector3, t_in: float, hold: float, t_out: float) -> void:
+	if _body == null or _yard or dir.length() < 0.05:
+		return
+	var y0 := (-58.0 if side == "foe" else 58.0)
+	var want := rad_to_deg(atan2(dir.x, dir.z))
+	want = y0 + clampf(wrapf(want - y0, -180.0, 180.0), -70.0, 70.0)
+	if _turn_tw and _turn_tw.is_valid():
+		_turn_tw.kill()
+	_turn_tw = create_tween()
+	_turn_tw.tween_property(_body, "rotation_degrees:y", want, t_in).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_turn_tw.tween_interval(hold)
+	_turn_tw.tween_property(_body, "rotation_degrees:y", y0, t_out).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 ## R101: struck: thrown back a little from where the blow came, leaning away, then back on its feet at its place.
 ## amount: how far (world units); a heavy blow throws further and leans harder.
@@ -655,7 +689,7 @@ func rim_flash(c := Color(0, 0, 0, 0)) -> void:
 	tw.tween_property(_rim, "scale", Vector3(1, 0.35, 1), 0.45).set_trans(Tween.TRANS_SINE)
 
 
-func cast() -> void:
+func cast(big := false) -> void:
 	if _sprite:
 		var y0 := _height / 2.0 + 0.04
 		var tc := create_tween()
@@ -663,7 +697,9 @@ func cast() -> void:
 		tc.tween_property(_sprite, "position:y", y0, 0.2).set_trans(Tween.TRANS_SINE)
 		return
 	if _rig:
-		_rig.raise_arms()
+		_rig.raise_arms(big)
+		if _rig.animated():
+			return   # R110: a pack body's own cast, no hop
 	var tw := create_tween()
 	tw.tween_property(_body, "position:y", 0.25, 0.14).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(_body, "position:y", 0.0, 0.2).set_trans(Tween.TRANS_SINE)
@@ -728,6 +764,9 @@ func rise() -> void:
 		up.tween_property(_sprite, "modulate", Color(0.92, 0.88, 0.82), 0.45)
 		_bar_root.visible = true
 		return
+	if _rig and _rig.get_up():   # R110: a pack body gets up where it fell (a skeleton gathers its bones)
+		_bar_root.visible = true
+		return
 	if _rig and _rig.scattered():
 		# the pieces are gone; the creature stands up whole from the ground
 		for m in _rig.mats:
@@ -748,6 +787,8 @@ func emerge() -> void:
 		var y0 := _height / 2.0 + 0.04
 		_sprite.position.y = y0 - 1.6
 		create_tween().tween_property(_sprite, "position:y", y0, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		return
+	if _rig and _rig.spawn():   # R110: a pack body climbs out of the ground itself
 		return
 	_body.position.y = -1.6
 	var tw := create_tween()

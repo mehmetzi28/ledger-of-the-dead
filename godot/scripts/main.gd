@@ -20,6 +20,9 @@ extends Node
 ##   --log=PATH       write every command sent to the rules, one JSON line each (feed it to dev/split.gd or dev/profile.py)
 ##   --fxdemo[=SECS]  with --shot --at=enter: play each kind of blow, ward, heal and death on the fighters there and
 ##                    shoot SECS (default 0.3) after they start (R83)
+##   --animdemo[=BEAT]  with --shot --at=enter: a staged exchange (blows both ways, a spell, an arrow, a death and
+##                    a rising) at that beat (default 0.3, the game's beat at speed 1), then quit; record it with
+##                    Godot's --write-movie for a clip of the fighters' animations
 ##   --options        with --shot: the Options panel open (R87)
 ##   --actcard=N      with --shot --at=enter: the card of the fight bar's Nth tile open, as if hovered (R90)
 ##   --wx=KIND[,SEASON]  show that weather (rain, storm, bloodrain, snow, fog, heat, clear) and season (thaw, sun,
@@ -1219,6 +1222,59 @@ func _apply(res: Dictionary) -> void:
 		busy = false
 
 
+## R110: the pack bodies move as they should: each weapon brings its own blows (a bow or a crossbow shoots, a shield-
+## bearer holds its shield up in a fight), a blow fades back into the stance, a fallen skeleton gets up where it lies and
+## a walk at the valley's pace becomes a run.
+func _anim_check() -> String:
+	var box := Node3D.new()
+	add_child(box)
+	var rigs: Array = []
+	for i in 24:
+		var r = ModelS.new()
+		box.add_child(r)
+		r.build({"key": "anim%d" % i, "kind": "Test", "role": ["striker", "vanguard", "reaper"][i % 3], "mat": ["bone", "#cfc4a8"]}, Color(0.8, 0.78, 0.7), false)
+		rigs.append(r)
+	var archer = ModelS.new()
+	box.add_child(archer)
+	archer.build({"key": "anim-r", "kind": "Test", "role": "striker", "mat": ["wood", "#6a5a40"]}, Color(0.5, 0.4, 0.3), true)
+	var err := ""
+	if not rigs[0].animated():
+		box.queue_free()
+		return ""   # the packs' files are not there (a bare checkout): the bodies are built in code
+	if not archer.is_ranged():
+		err = "a bow-carrying foe does not shoot"
+	if rigs.filter(func(r): return r.is_ranged()).is_empty():
+		err = "no skeleton of yours carries a crossbow and shoots"
+	var shield: Array = rigs.filter(func(r): return r._ready == "Melee_Blocking")
+	if shield.is_empty():
+		err = "no shield-bearing vanguard holds its shield up"
+	for r in rigs:
+		r.set_ready(true)
+	var a = rigs[1]
+	var b = rigs[3]
+	a.swing(0.3)
+	b.collapse()
+	var picked: String = a._act
+	if picked == "" or not picked in a._moves:
+		err = "a blow played no move of its weapon (%s)" % picked
+	await get_tree().create_timer(0.3).timeout
+	if not b.get_up():
+		err = "a fallen skeleton does not get up where it lies"
+	var w = rigs[2]
+	w.stride(true, 2.6)
+	if str(w._ap.current_animation) != "Running_A":
+		err = "a walk at the valley's pace is not a run (%s)" % w._ap.current_animation
+	await get_tree().create_timer(2.2).timeout
+	if a._act != "" or str(a._ap.current_animation) != a._idle:
+		err = "a blow did not fade back into the stance (%s, %s)" % [a._act, a._ap.current_animation]
+	if b.scattered() or str(b._ap.current_animation) != b._idle:
+		err = "a skeleton that got up does not stand in its stance (%s)" % b._ap.current_animation
+	box.queue_free()
+	if err == "":
+		print("anims: blows by weapon, %d shooters, %d shields, getting up, running" % [rigs.filter(func(r): return r.is_ranged()).size() + 1, shield.size()])
+	return err
+
+
 ## R101: for every side size up to 14 and every split of front and back rows, each fighter stands inside the room's
 ## floor and at least a body's width from every other.
 func _layout_check() -> String:
@@ -1985,6 +2041,10 @@ func _auto() -> void:
 			fail.call(lerr)
 			return
 		print("layout: sides of 1-14 fit")
+		var aerr: String = await _anim_check()   # R110: the pack bodies' blows, stances, falls and walks
+		if aerr != "":
+			fail.call(aerr)
+			return
 	Sound.set_options(true, true, 0.7)   # a test hears everything, whatever was chosen last
 	Sound.set_music(state.get("music", {}))
 	for kind in Sound.SFX:
@@ -2157,6 +2217,12 @@ func _auto() -> void:
 				var tb: Button = tiles[clampi(int(opts.get("actcard", 0)), 0, tiles.size() - 1)]
 				tb.mouse_entered.emit()
 				await get_tree().process_frame
+		if opts.has("animdemo"):   # the animation pass: a short staged exchange of blows, a death and a rising, for clips
+			_ui.visible = false
+			await get_tree().create_timer(0.5).timeout
+			await arena.anim_demo(float(opts.get("animdemo", 0.3)))
+			_leave(0)
+			return
 		if opts.has("fxdemo"):
 			await get_tree().create_timer(0.8).timeout
 			arena.fx_demo()
