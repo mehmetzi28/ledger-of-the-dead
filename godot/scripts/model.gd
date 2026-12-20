@@ -35,6 +35,19 @@ var _kit: Node3D
 var _idle := "Idle_A"
 var _role := ""
 var _qa := {}   # Q1: a Quaternius body's animations by use: idle, attack, hit, death, walk, cast
+# R110 the animation pass: what a pack body plays, and the one-off move playing now
+var _calm := ""        # its idle out of a fight (the yard, the valley, the town)
+var _ready := ""       # its stance in a fight ("" = the same idle): a shield up, a two-hander held, a bow low
+var _moves: Array = [] # its blows, by the weapons in its hands, taken in turn
+var _hits: Array = ["Hit_A", "Hit_B"]   # how it flinches
+var _ranged := false   # it shoots (a bow or a crossbow) instead of stepping in
+var _swings := 0
+var _act := ""         # the one-off move playing ("" while idling or walking)
+var _act_land := 0.0   # when in that clip the blow lands (seconds of the clip)
+var _act_rate := 1.0   # how fast the rest of it plays once it has landed
+var _rate := 1.0       # its own idle pace, so a row of them do not breathe as one
+var _walk := ""
+var _walk_rate := 1.0
 
 
 ## The body plan for a creature: a few names first, then its material.
@@ -843,6 +856,7 @@ func _process(dt: float) -> void:
 	_t += dt
 	if _ap:
 		position.y = _float + (0.06 * sin(_t * 1.3 + _phase) if _float > 0 else 0.0)
+		_drive()
 		return
 	var s := sin(_t * 1.7 + _phase)
 	position.y = _float + (0.06 * sin(_t * 1.3 + _phase) if _float > 0 else 0.0)
@@ -878,7 +892,7 @@ func _process(dt: float) -> void:
 ## A blow: the weapon arm draws back and comes down (a beast lunges with its head).
 func swing(t := 0.28) -> void:
 	if _ap:
-		_play(_attack_anim(), maxf(t * 2.2, 0.45))
+		_act_play(_attack_anim(), t * 0.45)   # R110: lands when the figure's step in arrives (45% of t)
 		return
 	var tw := create_tween()
 	_busy = true
@@ -895,10 +909,11 @@ func swing(t := 0.28) -> void:
 	tw.tween_callback(func(): _busy = false)
 
 
-## A spell: both arms rise and fall.
-func raise_arms() -> void:
+## A spell: both arms rise and fall. big: a long call (a boss rearing up), not a quick cast.
+func raise_arms(big := false) -> void:
 	if _ap:
-		_play(_qa.get("cast", "Ranged_Magic_Raise"), 0.5)
+		var a: String = _qa.get("cast", _qa.get("attack2", _qa.get("attack", ""))) if not _qa.is_empty() else ("Ranged_Magic_Raise" if big else "Ranged_Magic_Shoot")
+		_act_play(a, 0.3 if big else 0.1)   # R110: the quick cast lets go as the spell leaves
 		return
 	if not j.has("arm_l"):
 		return
@@ -918,14 +933,17 @@ func raise_arms() -> void:
 func collapse() -> bool:
 	if _ap and not _qa.is_empty() and not _qa.has("death"):   # A7: a pack body with no death of its own is tipped over whole
 		return false
-	if _ap:   # the body plays its death and stays down; rise() builds it anew
+	if _ap:   # the body plays its death and stays down; get_up() or rise() brings it back
 		_scattered = true
-		var d := "Skeletons_Death" if _kit.has_meta("bones") else ("Death_A" if randf() < 0.5 else "Death_B")
+		_act = ""
+		var d := "Skeletons_Death" if _kit.has_meta("bones") else ("Death_A" if int(_phase * 10) % 2 == 0 else "Death_B")
 		if _qa.has("death"):
 			d = _qa.death
-			_float = 0.0
-			position.y = 0.0
-		_ap.play(d if _ap.has_animation(d) else "Death_A")
+			if _float > 0.0:   # R110: a flyer drops to the ground, not in one frame
+				_float = 0.0
+				create_tween().tween_property(self, "position:y", 0.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		_ap.speed_scale = 1.15 if d == "Death_B" else 1.0
+		_ap.play(d if _ap.has_animation(d) else "Death_A", 0.1)
 		return true
 	if plan != "skeleton" and plan != "golem" and plan != "crystal" and plan != "scarecrow":
 		return false
@@ -948,12 +966,28 @@ func collapse() -> bool:
 	return true
 
 
-## R94: start or stop walking; stopping puts the legs back where they rest.
-func stride(on: bool) -> void:
+## R94: start or stop walking; stopping puts the legs back where they rest. speed: how fast the body moves over the
+## ground (world units a second); R110: a pack body's steps then keep pace with it (a run when a walk cannot).
+func stride(on: bool, speed := 0.0) -> void:
 	_stride = on
 	if _ap:
+		_act = ""
 		var w: String = _qa.get("walk", "Skeletons_Walking" if _kit.has_meta("bones") else "Walking_A")
-		_ap.play(w if on else _idle, 0.15)
+		_walk_rate = 1.0
+		if speed > 0.0 and _qa.is_empty() and _kit.is_inside_tree():
+			var size := _kit.global_basis.get_scale().x
+			var r := speed / maxf(float(STEP.get(w, 0.64)) * size, 0.01)
+			if r > 2.2:
+				w = "Running_A"
+				r = speed / maxf(float(STEP[w]) * size, 0.01)
+			_walk_rate = clampf(r, 0.7, 2.6)
+		_walk = w
+		if on:
+			_ap.play(w, 0.2)
+			_ap.speed_scale = _walk_rate
+		else:
+			_ap.play(_idle, 0.25)
+			_ap.speed_scale = _rate
 		return
 	if not on:
 		for n in ["leg_l", "leg_r"]:
@@ -1015,12 +1049,14 @@ func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary
 	add_child(n)
 	var sk: Skeleton3D = n.find_child("Skeleton3D", true, false)
 	var arms := KayKit.arms_of(body, "hero" if plan == "hero" else role, str(u.get("key", "")))
+	_kit_moves(arms)
 	for side in 2:
 		var g := KayKit.gear(arms[side])
 		if g == null or sk == null:
 			continue
 		var at := BoneAttachment3D.new()
-		at.bone_name = "handslot.r" if side == 0 else "handslot.l"
+		var left := side == 1 or str(arms[side]).begins_with("bow")   # R110: a bow is held in the left hand, drawn with the right
+		at.bone_name = "handslot.l" if left else "handslot.r"
 		sk.add_child(at)
 		at.add_child(g)
 	if sk:
@@ -1039,6 +1075,8 @@ func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary
 	n.add_child(_ap)
 	_ap.add_animation_library("", KayKit.library())
 	_idle = "Skeletons_Idle" if bones and _ap.has_animation("Skeletons_Idle") else ("Idle_A" if int(_phase * 10) % 2 == 0 else "Idle_B")
+	_calm = _idle
+	_pace()
 	_ap.play(_idle)
 	_ap.seek(fmod(_phase, 1.5), true)
 	if bool(u.get("boss", false)):
@@ -1207,6 +1245,8 @@ func _build_q(qname: String, col: Color, foe: bool, u: Dictionary) -> bool:
 		lib.add_animation("still", rest)
 		_ap.add_animation_library("a7", lib)
 		_idle = "a7/still"
+	_calm = _idle
+	_pace()
 	if _idle != "":
 		_ap.get_animation(_idle).loop_mode = Animation.LOOP_LINEAR
 		_ap.play(_idle)
@@ -1229,25 +1269,174 @@ func _build_q(qname: String, col: Color, foe: bool, u: Dictionary) -> bool:
 	return true
 
 
-## Plays an animation once (squeezed or stretched to about `dur` seconds), then idles again.
-func _play(a: String, dur: float) -> void:
-	if not _ap.has_animation(a):
+# ---------------------------------------------------------------- R110: the animation pass
+## When each KayKit blow lands, as a share of its clip (read off the weapon hand's path with dev/animprobe.gd).
+## A clip not listed lands at 45%.
+const LAND := {
+	"Melee_1H_Attack_Chop": 0.57, "Melee_1H_Attack_Slice_Diagonal": 0.45, "Melee_1H_Attack_Slice_Horizontal": 0.3,
+	"Melee_1H_Attack_Stab": 0.27, "Melee_2H_Attack_Chop": 0.47, "Melee_2H_Attack_Slice": 0.5, "Melee_2H_Attack_Stab": 0.27,
+	"Melee_Dualwield_Attack_Chop": 0.46, "Melee_Dualwield_Attack_Slice": 0.48, "Melee_Dualwield_Attack_Stab": 0.27,
+	"Melee_Block_Attack": 0.3, "Ranged_Magic_Shoot": 0.25, "Ranged_1H_Shoot": 0.3, "Ranged_Bow_Release": 0.12,
+	"Ranged_Magic_Raise": 0.3, "Hit_A": 0.1, "Hit_B": 0.1, "Melee_Block_Hit": 0.1,
+}
+## How fast each walk's feet pass over the ground at the rig's own size (units a second, same probe): a body walking
+## at another speed plays it faster or slower, so its feet do not slide.
+const STEP := {"Walking_A": 0.64, "Skeletons_Walking": 0.61, "Running_A": 2.6}
+
+
+## The blows, the stance and the flinch a KayKit body gets from what it holds: a two-hander's chop and sweep, two
+## blades crossing, a shield-bearer's cut and bash (and in a fight a raised shield that takes the blow), a bow drawn
+## and loosed, a crossbow levelled, a caster's staff thrust.
+func _kit_moves(arms: Array) -> void:
+	var r: String = arms[0]
+	var l: String = arms[1]
+	if plan == "hero":
+		_moves = ["Melee_1H_Attack_Chop", "Melee_1H_Attack_Slice_Diagonal"]   # the staff brought down
+	elif _role in ["hexer", "mender"]:
+		_moves = ["Ranged_Magic_Shoot"]
+	elif r.begins_with("bow"):
+		_moves = ["Ranged_Bow_Release"]
+		_ranged = true
+		_ready = "Ranged_Bow_Idle"
+	elif r.to_lower().contains("crossbow"):
+		_moves = ["Ranged_1H_Shoot"]
+		_ranged = true
+	elif r.contains("2handed"):
+		_moves = ["Melee_2H_Attack_Chop", "Melee_2H_Attack_Slice"] + (["Melee_2H_Attack_Stab"] if r.begins_with("sword") else [])
+		_ready = "Melee_2H_Idle"
+	elif l != "" and not l.to_lower().contains("shield") and not l.begins_with("spellbook"):
+		_moves = ["Melee_Dualwield_Attack_Chop", "Melee_Dualwield_Attack_Slice", "Melee_Dualwield_Attack_Stab"]
+	elif l.to_lower().contains("shield"):
+		_moves = ["Melee_1H_Attack_Chop", "Melee_1H_Attack_Slice_Diagonal", "Melee_Block_Attack"]
+		if _role == "vanguard":
+			_ready = "Melee_Blocking"
+			_hits = ["Melee_Block_Hit"]
+	elif r == "dagger":
+		_moves = ["Melee_1H_Attack_Stab", "Melee_1H_Attack_Slice_Diagonal"]
+	else:
+		_moves = ["Melee_1H_Attack_Chop", "Melee_1H_Attack_Slice_Diagonal", "Melee_1H_Attack_Slice_Horizontal"]
+
+
+## Each body idles at its own pace; every change of clip cross-fades.
+func _pace() -> void:
+	_rate = 0.9 + 0.2 * fmod(_phase, 1.0)
+	_ap.playback_default_blend_time = 0.15
+	_ap.speed_scale = _rate
+
+
+## Whether a pack's clips move it (true) or its joints are turned in code (false).
+func animated() -> bool:
+	return _ap != null
+
+
+## Whether it shoots from where it stands (a bow or a crossbow) rather than stepping in.
+func is_ranged() -> bool:
+	return _ranged
+
+
+## In a fight or out of it: in one a fighter holds its stance (shield up, blade held, bow low), out of it it idles.
+func set_ready(on: bool) -> void:
+	if _ap == null or _calm == "":
 		return
-	var anim_len := _ap.get_animation(a).length
-	_ap.play(a, 0.08, clampf(anim_len / maxf(dur, 0.1), 0.6, 3.0))
-	_ap.queue(_idle)
+	var want := _ready if on and _ready != "" and _ap.has_animation(_ready) else _calm
+	if want == _idle:
+		return
+	_idle = want
+	if _act == "" and not _stride and not _scattered:
+		_ap.play(_idle, 0.3)
+
+
+## Plays a one-off move so that it lands land_in seconds from now: the wind-up is played faster (up to `cap`) or
+## partly skipped, the rest plays at its own pace and it cross-fades back to the idle before the clip's end.
+## land_in 0: from the start (a flinch, a fall's getting up).
+func _act_play(a: String, land_in: float, cap := 2.4, blend := 0.07) -> void:
+	if a == "" or not _ap.has_animation(a):
+		return
+	var length := _ap.get_animation(a).length
+	var land := length * float(LAND.get(a, 0.45))
+	var rate := clampf(land / land_in, 1.0, cap) if land_in > 0.0 else 1.4
+	_ap.play(a, blend)
+	if land_in > 0.0:
+		_ap.seek(maxf(0.0, land - land_in * rate), true)
+	_ap.speed_scale = rate
+	_act = a
+	_act_land = land if land_in > 0.0 else 0.0
+	_act_rate = 1.25
+
+
+## Each frame: a one-off move slows to its own pace once it lands and fades back into the idle before it ends.
+func _drive() -> void:
+	if _act == "":
+		return
+	var cur := str(_ap.current_animation)
+	if cur != _act:
+		_act = ""
+		if cur == "" and not _scattered:
+			_settle()
+		return
+	var pos := _ap.current_animation_position
+	if pos >= _act_land and _ap.speed_scale != _act_rate:
+		_ap.speed_scale = _act_rate
+	if pos >= _ap.current_animation_length - 0.2 * _act_rate:
+		_settle()
+
+
+func _settle() -> void:
+	_act = ""
+	if _stride and _walk != "":
+		_ap.play(_walk, 0.25)
+		_ap.speed_scale = _walk_rate
+	else:
+		_ap.play(_idle, 0.25)
+		_ap.speed_scale = _rate
 
 
 func _attack_anim() -> String:
+	_swings += 1
 	if _qa.has("attack"):
-		return _qa.attack if randf() < 0.6 or not _qa.has("attack2") else _qa.attack2
+		return _qa.attack if _qa.has("attack2") == false or (_swings + int(_phase * 10)) % 3 != 0 else _qa.attack2
+	if not _moves.is_empty():
+		return _moves[(_swings + int(_phase * 10)) % _moves.size()]
 	match _role:
 		"vanguard": return "Melee_1H_Attack_Chop"
 		"reaper": return "Melee_Dualwield_Attack_Slice"
 		"hexer", "mender": return "Ranged_Magic_Shoot"
-	if plan == "hero":
-		return "Ranged_Magic_Shoot"
 	return "Melee_1H_Attack_Slice_Diagonal"
+
+
+## A pack body that fell gets up where it lies (a skeleton pulls its bones back together); false if it cannot (a
+## monster with a rig of its own: the figure builds it anew).
+func get_up() -> bool:
+	if _ap == null or not _qa.is_empty() or not _scattered:
+		return false
+	var a := "Skeletons_Death_Resurrect" if _kit.has_meta("bones") else "Skeletons_Awaken_Floor"
+	if not _ap.has_animation(a):
+		return false
+	_scattered = false
+	_ap.play(a, 0.2)
+	_ap.speed_scale = 1.7
+	_act = a
+	_act_land = 0.0
+	_act_rate = 1.7
+	return true
+
+
+## A body that comes into the field climbs up out of the ground; false if it has no such clip (the figure lifts it).
+func spawn() -> bool:
+	if _ap == null or not _qa.is_empty():
+		return false
+	var bones := _kit.has_meta("bones")
+	var a := "Skeletons_Spawn_Ground" if bones else "Spawn_Ground"
+	if not _ap.has_animation(a):
+		return false
+	var rate := 2.0 if bones else 1.1
+	_ap.play(a, 0.0)
+	_ap.seek(0.0, true)
+	_ap.speed_scale = rate
+	_act = a
+	_act_land = 0.0
+	_act_rate = rate
+	return true
 
 
 ## A5: keeps a long spell going (the title's necromancer over the fire).
@@ -1258,15 +1447,22 @@ func cast_loop() -> void:
 
 
 ## A blow landed on it: it flinches.
+## R110: a blow does not stop a swing already coming down; a shield-bearer in its stance takes it on the shield.
 func hit() -> void:
-	if _ap and not _scattered and _ap.current_animation == _idle:
-		_play(_qa.get("hit", "Hit_A" if randf() < 0.5 else "Hit_B"), 0.4)
+	if _ap == null or _scattered or _stride:
+		return
+	if _act != "" and not (_act in _hits) and _act != str(_qa.get("hit", "")):
+		return
+	var pool: Array = ["Hit_A", "Hit_B"] if _hits[0] == "Melee_Block_Hit" and _idle != "Melee_Blocking" else _hits
+	var a: String = _qa.get("hit", "") if not _qa.is_empty() else pool[(_swings + int(_t * 7.0)) % pool.size()]
+	_act_play(a, 0.0, 2.4, 0.04)
 
 
 ## Lies still (a body on the floor): no breathing.
 func still() -> void:
 	if _ap:
-		_ap.play(_idle)
+		_act = ""
+		_ap.play(_idle, 0.0)
 		_ap.seek(0.0, true)
 		_ap.pause()
 

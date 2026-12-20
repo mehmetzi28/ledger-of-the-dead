@@ -40,6 +40,7 @@ var _walkers: Array = []  # {n: Node3D, rig, pts: Array[Vector3], wait: float, a
 var _folk_rng := RandomNumberGenerator.new()
 const TOWN_X := [26.0, 50.0, 74.0]   # the plan's north-south roads (x), the east-west road is y 47
 const WORK := ["forge", "workshop", "yard", "crypt", "embalm", "ossuary", "altar"]
+const FOLK_PACE := 0.4   # R110: the town's walkers stroll (world units a second), so their steps keep pace with them
 
 
 func _ready() -> void:
@@ -494,7 +495,7 @@ func _walk(pts: Array[Vector3]) -> void:
 		return
 	var speed := maxf(2.6, total / 2.4)
 	for r in _rigs:
-		r.stride(true)
+		r.stride(true, speed)
 	_walk_tw = create_tween()
 	for i in pts.size() - 1:
 		var d: Vector3 = pts[i + 1] - pts[i]
@@ -825,11 +826,11 @@ func _walk_folk(dt: float) -> void:
 				continue
 			w.at = to
 			w.pts = town_way(n.position, _door(to, w.i))
-			w.rig.stride(true)
+			w.rig.stride(true, FOLK_PACE)
 			continue
 		var goal: Vector3 = w.pts[0]
 		var d := goal - n.position
-		var step := 0.75 * dt
+		var step := FOLK_PACE * dt
 		if d.length() <= step:
 			n.position = goal
 			w.pts.pop_front()

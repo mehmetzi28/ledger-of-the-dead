@@ -148,7 +148,7 @@ static func library() -> AnimationLibrary:
 						if not _lib.has_animation(a):
 							_lib.add_animation(a, l.get_animation(a))
 			n.free()
-		for a in ["Idle_A", "Idle_B", "Skeletons_Idle", "Walking_A", "Skeletons_Walking", "Ranged_Magic_Spellcasting"]:
+		for a in ["Idle_A", "Idle_B", "Skeletons_Idle", "Walking_A", "Skeletons_Walking", "Ranged_Magic_Spellcasting", "Running_A", "Melee_2H_Idle", "Melee_Blocking", "Ranged_Bow_Idle"]:
 			if _lib.has_animation(a):
 				_lib.get_animation(a).loop_mode = Animation.LOOP_LINEAR
 	return _lib
