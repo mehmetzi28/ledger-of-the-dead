@@ -2179,6 +2179,8 @@ static func foeUnit(e = null):
 	else: J.sk(o, "reach", L_GameKits.reachable(e))
 	if o is Dictionary: o["rival"] = (not not J.t((e.get("rival") if e is Dictionary else J.g(e, "rival"))))
 	else: J.sk(o, "rival", (not not J.t((e.get("rival") if e is Dictionary else J.g(e, "rival")))))
+	if o is Dictionary and e is Dictionary and e.get("boss"):   # R111: a boss in its second phase (or its second rule), for the client's look only
+		o["p2"] = J.t(e.get("phase2")) or J.t(e.get("half"))
 	return o
 
 static func mainHTML():

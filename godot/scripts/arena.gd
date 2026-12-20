@@ -300,6 +300,8 @@ func _process(dt: float) -> void:
 	_t += dt
 	_feel_step(dt)
 	_ring.rotation.y += dt * 1.2
+	if _lair_runes and is_instance_valid(_lair_runes):   # R111: the boss's ring of runes turns slowly
+		_lair_runes.rotation.y += dt * float(_lair_runes.get_meta("spin", 0.25))
 	_critters_step()
 	for i in _torches.size():
 		_torches[i].light_energy = 1.4 + 0.25 * sin(_t * 7.0 + i * 1.7) + 0.12 * sin(_t * 13.0 + i)
@@ -350,6 +352,7 @@ func set_theme(gate: int) -> void:
 	_critters.clear()
 	_flames.clear()
 	_fire = null
+	_lair_clear()
 	_clear_mess()
 	var yard := gate == -1
 	# R79: the yard is under the moon; the fire, not the sky, gives the warm light
@@ -1559,8 +1562,8 @@ func sync(state: Dictionary, animate_new := true) -> void:
 	_daylight(int(state.get("watches", 0)) if place and state.get("mode") == "town" else -1)
 	_floor_root.visible = not place
 	_props_root.visible = not place
-	for f in figures.values():
-		f.visible = not place
+	for fk in figures:
+		figures[fk].visible = not place and fk != intro_key
 	if sc != _view:
 		_view = sc
 		match sc:
@@ -1579,6 +1582,7 @@ func sync(state: Dictionary, animate_new := true) -> void:
 	_mess_mode = mode
 	if place:
 		set_target("")
+		_lair_clear()
 		return
 	var units: Array = []
 	if state.has("hero"):
@@ -1606,7 +1610,9 @@ func sync(state: Dictionary, animate_new := true) -> void:
 			figures[k] = f
 			if home:
 				f.set_yard(true, -pos[k], true)
-			if animate_new:
+			if k == intro_key:   # R111: the boss waits unseen for its entrance
+				f.visible = false
+			elif animate_new:
 				f.emerge()
 				if not home and f.side == "ally":   # a raised one climbs out in the necromancer's green-violet fire
 					Vfx.play(self, "wisp", pos[k] + Vector3(0, 0.55, 0), 1.5, Color(0.45, 1.0, 0.65, 0.85), 0.9)
@@ -1623,6 +1629,8 @@ func sync(state: Dictionary, animate_new := true) -> void:
 			var tw := f.create_tween()
 			tw.tween_property(f, "position:y", -1.5, 0.5)
 			tw.tween_callback(f.queue_free)
+	if intro_key != "" and figures.has(intro_key):   # (a key the last room's foe had: the same figure, hidden again)
+		figures[intro_key].visible = false
 	var tk = state.get("target")
 	set_target(str(tk) if tk != null and state.get("mode") == "battle" else "")
 	# R71: who each foe means to strike: a mark on the one aimed at, a line on hovering the foe
@@ -1640,6 +1648,7 @@ func sync(state: Dictionary, animate_new := true) -> void:
 			figures[k].clear_intent()
 	_aim_line.visible = false
 	_sync_fallen(state)
+	_sync_lair(state, foes)
 
 
 # R96: after a fight the fallen lie where the foes stood; raising one stands it up in a column of green light
@@ -1906,26 +1915,6 @@ func _show_numbers(f: Figure, e: Dictionary) -> void:
 		_float_text(f.head_point() + Vector3(0, 0.3, 0), "+" + str(h), Color("9fe07a"), false, f.key)
 
 
-## R97: a boss's entrance: the camera closes on it, it rears up with a dark ring and the room shakes, then the
-## camera draws back to the whole field. Returns when the camera is back.
-func boss_intro(key: String, hold := 1.5) -> void:
-	if not figures.has(key):
-		return
-	var f: Figure = figures[key]
-	var size0 := cam_size
-	var focus0 := cam_focus
-	await cam_move(f.global_position.lerp(f.head_point(), 0.6), size0 * 0.5, 0.7)
-	f.cast(true)
-	_ring_pulse(f.home + Vector3(0, 0.06, 0), Color("b0302a"), 2.2, 0.6)
-	_sparks(f.home + Vector3(0, 0.3, 0), Color("ff5a3a"), 24, 2.6)
-	Vfx.play(self, "fire_ring", f.home + Vector3(0, 0.5, 0), 3.2, Color("ff6a4a"), 0.7)
-	Vfx.play(self, "blast", f.head_point(), 2.2, Color(1, 0.75, 0.7), 0.8, 0.4)
-	Sound.play("boss")
-	shake(0.35, 0.5)
-	await get_tree().create_timer(hold).timeout
-	await cam_move(focus0, size0, 0.6)
-
-
 ## R101: the camera's answer to a blow. shake() adds "trauma" that dies away (the view trembles by its square, so
 ## small knocks stay small); kick() jolts it along the blow's line; punch() closes in a hair and lets go. All three
 ## follow the Screen shake option (Off, Soft, Full) and are skipped by smoke and hunt runs.
@@ -2113,6 +2102,8 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 					Vfx.play(self, "smoke", tgt.global_position + Vector3(0, 0.45, 0), 1.6, Color(0.45, 0.42, 0.4, 0.8), 1.1, 0.6)
 					if tgt.data.get("boss", false):
 						Vfx.play(self, "blast", tgt.head_point(), 2.6, Color(1, 0.8, 0.7), 0.9, 0.5)
+						if k == _lair_key:
+							lair_dead()
 						hitstop(0.2)   # R101: a boss falls: the world stops, the camera leans in on it
 						punch(0.08)
 						lean_in(tgt.global_position, 0.35, 0.8, 0.4, 0.9, 0.7)
@@ -2121,6 +2112,8 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 					shake(0.14 if tgt.data.get("boss", false) else 0.05)
 					await get_tree().create_timer(beat * 0.6).timeout
 			"boss", "phase", "charge":
+				if kind == "phase" and tgt and k == _lair_key:   # R111: the room turns with it
+					boss_phase(k)
 				if tgt:
 					tgt.flash(Color("ff3a1a"))
 					_ring_pulse(tgt.global_position, Color("ff3a1a"), 2.2 if kind != "charge" else 1.0, 0.55)
@@ -3531,3 +3524,639 @@ func _critters_step() -> void:
 			ap.speed_scale = 1.8 if mv.length() > 0.002 else 0.0
 		n.position = p
 		c[5] = p
+
+
+# ---------- R111: the boss's lair
+## A boss room is not just another room: the boss stands on a ring of runes before a set piece of its own (a bone heap,
+## a drowned gate, a forge-altar, a high altar, a grafting tree, a throne, an ink well), between two tall fires in its
+## colour, under a shaft of light. On its entrance the fires catch one by one and the ring wakes; in its second phase
+## the room turns red and the ground cracks round it; when it falls the fires die and the ring goes dark.
+## gate -> [the runes' colour, the fires' colour]
+const LAIR_COL := {
+	0: [Color("b8c25a"), Color("d9a050")], 1: [Color("6fd0c8"), Color("8fd8e0")], 2: [Color("ff6a2a"), Color("ff7a30")],
+	3: [Color("ffd890"), Color("ffe0a0")], 4: [Color("9fbf5a"), Color("e08a40")], 5: [Color("ffcf70"), Color("ffcf70")],
+	6: [Color("b0ff90"), Color("b0ff90")], 10: [Color("ff5a20"), Color("ff5a20")], 11: [Color("9fe8c8"), Color("9fe8c8")],
+	12: [Color("ff9040"), Color("ffb060")],
+}
+const PHASE_COL := Color("ff3a1a")
+var _lair: Node3D
+var _lair_key := ""   # the boss the lair was built for
+var _lair_runes: MeshInstance3D
+var _lair_rune_mat: StandardMaterial3D
+var _lair_fires: Array = []   # [flame node, its light, the light's full energy]
+var _lair_spot: SpotLight3D
+var _lair_state := ""   # "" (not lit yet), lit, wrath (second phase), dead
+var _lair_col := Color()
+var _aura: Node3D
+var intro_key := ""   # main: the boss whose entrance is still to come (it waits unseen, the lair unlit)
+var intro_on := false
+var _skip := false
+
+
+## Called from sync: the room's living or fallen boss gets its lair; a room without one loses it.
+func _sync_lair(state: Dictionary, foes: Array) -> void:
+	var boss: Dictionary = {}
+	if str(state.get("mode", "")) in ["battle", "raise", "defeat"] and _view == "fight":
+		for e in foes:
+			if e.get("boss", false):
+				boss = e
+				break
+	if boss.is_empty():
+		_lair_clear()
+		return
+	var k := str(boss.key)
+	var fresh := false
+	if k != _lair_key or _lair == null or not is_instance_valid(_lair):
+		_lair_clear()
+		var f: Figure = figures.get(k)
+		if f == null:
+			return
+		_lair_build(k, f.home, intro_key == k)
+		fresh = true
+	if float(boss.get("hp", 0)) <= 0.0:
+		lair_dead(fresh)
+	elif boss.get("p2", false) and _lair_state != "wrath" and intro_key != k:
+		boss_phase(k, fresh)   # a second rule woken without its own event (the deep bosses) still turns the room
+
+
+func _lair_clear() -> void:
+	if _lair == null:
+		return
+	if is_instance_valid(_lair):
+		_lair.queue_free()
+	_lair = null
+	_lair_key = ""
+	_lair_fires.clear()
+	_lair_state = ""
+	if _aura and is_instance_valid(_aura):
+		_aura.queue_free()
+	_aura = null
+	if _lair_tw and _lair_tw.is_valid():
+		_lair_tw.kill()
+	_env.fog_light_color = _fog_base
+	var th: Array = THEMES.get(_theme, THEMES[-1])
+	if _theme != -1 and _theme > -2:
+		_sun.light_color = th[2]
+
+
+func _lair_build(k: String, at: Vector3, unlit: bool) -> void:
+	_lair = Node3D.new()
+	_lair.name = "Lair"
+	add_child(_lair)
+	_lair_key = k
+	var gate := _theme
+	var th: Array = THEMES.get(gate, THEMES[-1])
+	var cols: Array = LAIR_COL.get(gate, [th[3], th[3]])
+	_lair_col = cols[0]
+	var r := RandomNumberGenerator.new()
+	r.seed = 4111 * (gate + 7)
+	var stone := _rock_mat(Color(th[0]).lightened(0.12))
+	var dark := _rock_mat(Color(th[0]).darkened(0.35))
+	# the dais and its ring of runes, flat on the floor so no foot sinks into it
+	_mesh(_cyl(1.05, 1.12, 0.05, 24), dark, Vector3(at.x, 0.025, at.z), Vector3.ZERO, _lair)
+	_mesh(_cyl(0.92, 0.92, 0.055, 24), stone, Vector3(at.x, 0.03, at.z), Vector3.ZERO, _lair)
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.74
+	tm.outer_radius = 0.8
+	tm.rings = 32
+	tm.ring_segments = 4
+	_lair_rune_mat = _glow(_lair_col, 0.0 if unlit else 2.4)
+	_lair_runes = _mesh(tm, _lair_rune_mat, Vector3(at.x, 0.06, at.z), Vector3.ZERO, _lair)
+	_lair_runes.scale = Vector3(1, 0.25, 1)
+	for j in 8:   # the runes: short glowing strokes round the ring, set at odd angles
+		var a := TAU * j / 8.0 + 0.2
+		var s := _box(Vector3(0.18, 0.012, 0.04), Vector3(cos(a) * 0.62, 0.01, sin(a) * 0.62), _lair_rune_mat, _lair_runes)
+		s.rotation.y = -a + (0.6 if j % 2 else -0.4)
+		s.scale = Vector3(1, 4, 1)
+	# the set piece behind the boss, against the back of the room, and its two fires
+	var c := Vector3(clampf(at.x + 0.9, 2.6, 4.6), 0, -3.35)
+	match gate:
+		0: _lair_warren(c, r)
+		1: _lair_crypt(c, r)
+		2: _lair_barrow(c, r)
+		3: _lair_cathedral(c, r)
+		4: _lair_orchard(c, r)
+		5: _lair_throne(c, r)
+		6: _lair_abbey(c, r)
+		_: _lair_altar(c, r)
+	for s in [-1.0, 1.0]:
+		_lair_fire(c + Vector3(s * 1.75, 0, 0.35), cols[1], unlit)
+	# a shaft of light from high above onto the dais
+	_lair_spot = SpotLight3D.new()
+	_lair_spot.light_color = _lair_col.lerp(Color(1, 1, 1), 0.35)
+	_lair_spot.spot_range = 9.0
+	_lair_spot.spot_angle = 16.0
+	_lair_spot.light_energy = 0.0 if unlit else 2.2
+	_lair_spot.shadow_enabled = false
+	_lair.add_child(_lair_spot)
+	_lair_spot.position = at + Vector3(0, 7.5, 1.2)
+	_lair_spot.look_at(at + Vector3(0, 0.6, 0), Vector3(0, 0, -1))
+	var shaft := QuadMesh.new()   # the dust in the light: a soft column that only shows once lit
+	shaft.size = Vector2(1.5, 6.0)
+	var sm := _glow(Color(_lair_col, 0.0 if unlit else 0.07), 1.0)
+	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	sm.albedo_texture = _soft_dot(Color(1, 1, 1, 1))
+	sm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	sm.set_meta("a", 0.07)
+	_mesh(shaft, sm, at + Vector3(0, 3.0, 0), Vector3.ZERO, _lair).name = "Shaft"
+	_lair_state = "" if unlit else "lit"
+
+
+## A tall fire on an iron stand: hidden (and its light out) until the boss's entrance lights it.
+func _lair_fire(p: Vector3, fire: Color, unlit: bool) -> void:
+	var iron := _rock_mat(Color("1c1a18"))
+	iron.metallic = 0.6
+	if Model.kits_on and _kit("pillar_decorated", p, 0.0, 0.55, _lair) != null:
+		pass
+	else:
+		_mesh(_cyl(0.16, 0.2, 1.6), _rock_mat(Color("2e2a26")), p + Vector3(0, 0.8, 0), Vector3.ZERO, _lair)
+	var top := p + Vector3(0, 1.75 if Model.kits_on else 1.6, 0)
+	_mesh(_cyl(0.32, 0.16, 0.22), iron, top + Vector3(0, 0.08, 0), Vector3.ZERO, _lair)
+	var fl := Node3D.new()
+	fl.position = top + Vector3(0, 0.2, 0)
+	_lair.add_child(fl)
+	for j in 3:
+		var h := 0.8 - j * 0.18
+		var f := _mesh(_cyl(0.0, 0.28 - j * 0.06, h), _glow(fire.lerp(Color("fff0c0"), j * 0.33), 3.6), Vector3(0, h / 2.0 - 0.05, 0), Vector3.ZERO, fl)
+		_flames.append([f, r_speed(j), randf() * TAU])
+	var l := OmniLight3D.new()
+	l.light_color = fire
+	l.omni_range = 5.5
+	l.light_energy = 0.0 if unlit else 1.8
+	l.position = top + Vector3(0, 0.6, 0)
+	_lair.add_child(l)
+	fl.scale = Vector3.ONE * (0.01 if unlit else 1.0)
+	_lair_fires.append([fl, l, 1.8])
+
+
+static func r_speed(j: int) -> float:
+	return 7.5 + j * 1.7
+
+
+## Rat King: a heap of earth and bones with a crown of skulls, burrows behind it full of eyes.
+func _lair_warren(c: Vector3, r: RandomNumberGenerator) -> void:
+	var earth := _rock_mat(Color("2e281e"))
+	_blob(1.25, 1.5, earth, c + Vector3(0, 0.05, -0.2), _lair)
+	_blob(0.8, 1.1, _rock_mat(Color("3a3226")), c + Vector3(-0.9, 0.0, 0.1), _lair)
+	_blob(0.7, 0.9, _rock_mat(Color("3a3226")), c + Vector3(0.95, 0.0, 0.0), _lair)
+	var bones := ["bone_A", "bone_B", "bone_C", "ribcage", "skull"]
+	for j in 22:
+		var a := r.randf_range(PI * 0.9, PI * 2.1)
+		var rr := r.randf_range(0.5, 1.5)
+		var p := c + Vector3(cos(a) * rr, 0, -0.2 + sin(a) * rr * 0.6)
+		p.y = maxf(0.02, 0.6 - rr * 0.4)
+		if _kh(bones[j % bones.size()], p, r.randf_range(0, TAU), A9_H.get(bones[j % bones.size()], 0.1) * 1.4, _lair) == null:
+			_box(Vector3(0.3, 0.05, 0.05), p, _rock_mat(Color("d8ccb0")), _lair).rotation.y = r.randf_range(0, PI)
+	for j in 5:   # the crown: skulls round the top of the heap
+		var a := TAU * j / 5.0
+		_kh("skull", c + Vector3(cos(a) * 0.35, 0.72, -0.2 + sin(a) * 0.3), a + PI, 0.24, _lair)
+	var eye := _glow(Color("ff3a20"), 3.5)
+	for j in 9:
+		var p := c + Vector3(r.randf_range(-2.2, 2.2), r.randf_range(0.3, 1.4), -0.95)
+		for s in [-1.0, 1.0]:
+			_blob(0.045, 0.05, eye, p + Vector3(0.055 * s, 0, 0), _lair)
+
+
+## Crypt Warden: a great iron gate on the drowned wall, chains across it, upright coffins at its sides, keys on a ring.
+func _lair_crypt(c: Vector3, _r: RandomNumberGenerator) -> void:
+	var iron := _rock_mat(Color("23292a"))
+	iron.metallic = 0.7
+	var stone := _rock_mat(Color("3e4846"))
+	_box(Vector3(0.45, 2.9, 0.45), c + Vector3(-1.05, 1.45, -0.5), stone, _lair)
+	_box(Vector3(0.45, 2.9, 0.45), c + Vector3(1.05, 1.45, -0.5), stone, _lair)
+	_box(Vector3(2.6, 0.4, 0.5), c + Vector3(0, 3.0, -0.5), stone, _lair)
+	for j in 7:   # the bars
+		_mesh(_cyl(0.035, 0.035, 2.75), iron, c + Vector3(-0.75 + j * 0.25, 1.4, -0.5), Vector3.ZERO, _lair)
+	for y in [0.6, 1.9]:
+		_box(Vector3(1.7, 0.08, 0.06), c + Vector3(0, y, -0.47), iron, _lair)
+	for j in 2:   # chains hanging across the bars
+		var ch := _qp("Chain_Coil", c + Vector3(-0.3 + j * 0.6, 1.2, -0.35), j * 1.3, 0.5, _lair)
+		if ch == null:
+			_box(Vector3(1.0, 0.05, 0.05), c + Vector3(0, 1.3 + j * 0.2, -0.4), iron, _lair).rotation.z = 0.25 - j * 0.5
+	_kit("keyring_hanging", c + Vector3(1.05, 1.7, -0.22), 0.0, 0.6, _lair)
+	for s in [-1.0, 1.0]:
+		var cf := _kit("coffin_decorated", c + Vector3(s * 1.55, 1.0, -0.55), 0.0, 0.45, _lair)
+		if cf:
+			cf.rotation = Vector3(PI / 2.0 - 0.12, 0, 0)
+		else:
+			_box(Vector3(0.6, 1.8, 0.3), c + Vector3(s * 1.55, 0.9, -0.5), stone, _lair)
+	_pool(c + Vector3(0, 0, 0.6), 1.2, Color("2a5a5a"), 0.55)
+
+
+## Ember Knight: a forge-altar of black stone, a pit of embers before it, the knight's broken arms on a stand.
+func _lair_barrow(c: Vector3, r: RandomNumberGenerator) -> void:
+	var black := _rock_mat(Color("1e1816"))
+	_box(Vector3(2.2, 0.9, 0.9), c + Vector3(0, 0.45, -0.4), black, _lair)
+	_box(Vector3(2.4, 0.12, 1.0), c + Vector3(0, 0.95, -0.4), _rock_mat(Color("2e2420")), _lair)
+	_qp("WeaponStand", c + Vector3(-0.55, 1.0, -0.45), 0.0, 0.55, _lair)
+	_kh("sword_shield_broken", c + Vector3(0.5, 1.0, -0.4), 0.4, 0.35, _lair)
+	var pit := _mesh(_cyl(0.85, 0.85, 0.02, 20), _glow(Color("ff5a1a"), 2.2), c + Vector3(0, 0.012, 0.75), Vector3.ZERO, _lair)
+	pit.scale = Vector3(1.3, 1, 0.55)
+	for j in 10:
+		_blob(r.randf_range(0.08, 0.16), 0.1, _rock_mat(Color("2a1a14")), c + Vector3(r.randf_range(-1.0, 1.0), 0.03, 0.75 + r.randf_range(-0.35, 0.35)), _lair)
+	for s in [-1.0, 1.0]:   # banners scorched at the hem
+		_box(Vector3(0.5, 1.6, 0.03), c + Vector3(s * 1.0, 2.2, -0.88), _rock_mat(Color("3a1410")), _lair)
+		_box(Vector3(0.5, 0.12, 0.035), c + Vector3(s * 1.0, 1.45, -0.87), _glow(Color("ff6a2a"), 1.6), _lair)
+	var p := CPUParticles3D.new()   # embers off the pit
+	p.amount = 26
+	p.lifetime = 2.6
+	p.preprocess = 2.6
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(1.0, 0.05, 0.4)
+	p.position = c + Vector3(0, 0.1, 0.75)
+	p.direction = Vector3(0, 1, 0)
+	p.spread = 18.0
+	p.gravity = Vector3.ZERO
+	p.initial_velocity_min = 0.5
+	p.initial_velocity_max = 1.1
+	var q := QuadMesh.new()
+	q.size = Vector2(0.05, 0.05)
+	var m := _glow(Color("ffa040"), 4.0)
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	q.material = m
+	p.mesh = q
+	_lair.add_child(p)
+
+
+## Bishop of Teeth: a high altar under a tall red window, candles crowding it, a lectern with the book of hymns.
+func _lair_cathedral(c: Vector3, _r: RandomNumberGenerator) -> void:
+	var stone := _rock_mat(Color("4a4642"))
+	var win := _glow(Color("a02a20"), 1.4)
+	_box(Vector3(0.9, 3.2, 0.05), c + Vector3(0, 2.4, -0.95), win, _lair)   # the window's glass
+	for x in [-0.5, 0.5]:
+		_box(Vector3(0.12, 3.4, 0.12), c + Vector3(x, 2.4, -0.92), stone, _lair)
+	_mesh(_cyl(0.5, 0.5, 0.12, 12), stone, c + Vector3(0, 4.05, -0.92), Vector3(PI / 2.0, 0, 0), _lair)
+	for y in [1.4, 2.4, 3.3]:
+		_box(Vector3(0.9, 0.06, 0.08), c + Vector3(0, y, -0.9), stone, _lair)
+	if _kh("kn/altar-stone", c + Vector3(0, 0, -0.2), 0.0, 0.8, _lair) == null:
+		_box(Vector3(1.6, 0.8, 0.7), c + Vector3(0, 0.4, -0.2), stone, _lair)
+	for x in [-0.6, 0.0, 0.6]:
+		_kh("candle_triple", c + Vector3(x, 0.8, -0.25), randf() * TAU, 0.3, _lair)
+	for s in [-1.0, 1.0]:
+		_qp("CandleStick_Stand", c + Vector3(s * 1.15, 0, 0.1), 0.0, 0.6, _lair)
+	_qp("BookStand", c + Vector3(1.0, 0, 0.75), -0.6, 0.55, _lair)
+	_kh("shrine_candles", c + Vector3(-1.1, 0, 0.7), 0.4, 0.5, _lair)
+	var l := OmniLight3D.new()   # the window throws red down onto the altar
+	l.light_color = Color("c04030")
+	l.omni_range = 4.0
+	l.light_energy = 0.9
+	l.position = c + Vector3(0, 2.6, -0.4)
+	_lair.add_child(l)
+
+
+## Orchard Mother: a great twisted tree with cages hanging in it and rust-red fruit glowing on the boughs.
+func _lair_orchard(c: Vector3, r: RandomNumberGenerator) -> void:
+	var tree := _qp("TwistedTree_1", c + Vector3(0, 0, -0.5), 0.6, 1.6, _lair)
+	var bark := _rock_mat(Color("2a1e16"))
+	if tree == null:
+		_mesh(_cyl(0.25, 0.45, 3.0), bark, c + Vector3(0, 1.5, -0.5), Vector3.ZERO, _lair)
+	for j in 6:   # roots reaching out over the floor toward the dais
+		var a := PI * (0.15 + 0.7 * j / 5.0)
+		var root := _mesh(_cyl(0.04, 0.12, 1.6), bark, c + Vector3(cos(a) * 0.8, 0.06, -0.5 + sin(a) * 0.8), Vector3(PI / 2.0, 0, 0), _lair)
+		root.rotation = Vector3(PI / 2.0 - 0.08, -a + PI / 2.0, 0)
+	for j in 3:
+		var p := c + Vector3(-1.1 + j * 1.1, 2.0 + r.randf_range(-0.3, 0.3), -0.3)
+		_box(Vector3(0.02, 0.6, 0.02), p + Vector3(0, 0.5, 0), _rock_mat(Color("3a3028")), _lair)
+		if _qp("Cage_Small", p - Vector3(0, 0.3, 0), r.randf_range(0, TAU), 0.5, _lair) == null:
+			_box(Vector3(0.4, 0.5, 0.4), p, _rock_mat(Color("2a2420")), _lair)
+	var fruit := _glow(Color("d0602a"), 2.6)
+	for j in 9:
+		_blob(0.07, 0.12, fruit, c + Vector3(r.randf_range(-1.4, 1.4), r.randf_range(1.6, 2.9), r.randf_range(-0.9, 0.0)), _lair)
+
+
+## Pale Sovereign: the room's own throne stands behind; the lair adds a chandelier, banners and heaps of coin.
+func _lair_throne(c: Vector3, r: RandomNumberGenerator) -> void:
+	if _qp("Chandelier", c + Vector3(-0.4, 3.3, 0.2), 0.0, 0.8, _lair) != null:
+		var l := OmniLight3D.new()
+		l.light_color = Color("ffcf70")
+		l.omni_range = 4.0
+		l.light_energy = 0.8
+		l.position = c + Vector3(-0.4, 2.8, 0.2)
+		_lair.add_child(l)
+	for s in [-1.0, 1.0]:
+		_kh("banner_red", c + Vector3(s * 1.2, 0, -0.75), 0.0, 2.6, _lair)
+		_qp("Coin_Pile", c + Vector3(s * 0.85, 0, 0.45), r.randf_range(0, TAU), 0.6, _lair)
+	var carpet := _rock_mat(Color("5a1a16"))
+	_box(Vector3(0.9, 0.01, 2.6), c + Vector3(-0.4, 0.008, 1.4), carpet, _lair)
+	_box(Vector3(0.06, 0.012, 2.6), c + Vector3(-0.83, 0.009, 1.4), _rock_mat(Color("c9a24a")), _lair)
+	_box(Vector3(0.06, 0.012, 2.6), c + Vector3(0.03, 0.009, 1.4), _rock_mat(Color("c9a24a")), _lair)
+
+
+## The Hunger (Vane Abbey): a well of ink in the floor, open books on lecterns round it, scrolls trailing into it.
+func _lair_abbey(c: Vector3, r: RandomNumberGenerator) -> void:
+	var ink := StandardMaterial3D.new()
+	ink.albedo_color = Color("030405")
+	ink.metallic = 0.6
+	ink.roughness = 0.04
+	_mesh(_cyl(1.0, 1.0, 0.02, 24), ink, c + Vector3(0, 0.012, 0.0), Vector3.ZERO, _lair).scale = Vector3(1.3, 1, 0.8)
+	var rim := _rock_mat(Color("2a2a26"))
+	for j in 14:
+		var a := TAU * j / 14.0
+		_box(Vector3(0.3, 0.12, 0.16), c + Vector3(cos(a) * 1.3, 0.06, sin(a) * 0.82), rim, _lair).rotation.y = -a
+	for s in [-1.0, 1.0]:
+		_qp("BookStand", c + Vector3(s * 1.0, 0, -0.95), 0.0, 0.6, _lair)
+	for j in 3:
+		_qp("Scroll_1", c + Vector3(r.randf_range(-1.0, 1.0), 0.02, r.randf_range(0.6, 1.0)), r.randf_range(0, TAU), 0.5, _lair)
+	var p := CPUParticles3D.new()   # the ink breathes: dark motes lift off it
+	p.amount = 20
+	p.lifetime = 3.0
+	p.preprocess = 3.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(1.0, 0.02, 0.6)
+	p.position = c + Vector3(0, 0.05, 0)
+	p.direction = Vector3(0, 1, 0)
+	p.gravity = Vector3.ZERO
+	p.initial_velocity_min = 0.25
+	p.initial_velocity_max = 0.6
+	var q := QuadMesh.new()
+	q.size = Vector2(0.09, 0.09)
+	var m := _glow(Color("b0ff90"), 2.0)
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	q.material = m
+	p.mesh = q
+	_lair.add_child(p)
+
+
+## Anywhere else (the Tower, the Rift, a siege): an altar of black stone with skulls and candles on it.
+func _lair_altar(c: Vector3, _r: RandomNumberGenerator) -> void:
+	if _kh("kn/altar-stone", c + Vector3(0, 0, -0.2), 0.0, 0.8, _lair) == null:
+		_box(Vector3(1.6, 0.8, 0.7), c + Vector3(0, 0.4, -0.2), _rock_mat(Color("221e1c")), _lair)
+	for x in [-0.5, 0.5]:
+		_kh("skull_candle", c + Vector3(x, 0.8, -0.2), 0.0, 0.3, _lair)
+	_kh("skull", c + Vector3(0, 0.8, -0.25), 0.0, 0.22, _lair)
+
+
+var _lair_tw: Tween
+
+## The lair's fires and ring brought up (on) or put out (off) over t seconds.
+func _lair_light(on: float, t: float) -> void:
+	if _lair == null or not is_instance_valid(_lair):
+		return
+	if _lair_tw and _lair_tw.is_valid():
+		_lair_tw.kill()
+	_lair_tw = create_tween().set_parallel(true)
+	_lair_tw.set_ignore_time_scale(true)
+	for fr in _lair_fires:
+		_lair_tw.tween_property(fr[0], "scale", Vector3.ONE * maxf(0.01, on), t)
+		_lair_tw.tween_property(fr[1], "light_energy", float(fr[2]) * on, t)
+	_lair_tw.tween_property(_lair_rune_mat, "emission_energy_multiplier", 2.4 * on, t)
+	_lair_tw.tween_property(_lair_spot, "light_energy", 2.2 * on, t)
+	var sh: MeshInstance3D = _lair.get_node_or_null("Shaft")
+	if sh:
+		var sm: StandardMaterial3D = sh.material_override
+		_lair_tw.tween_property(sm, "albedo_color:a", 0.07 * on, t)
+
+
+## A fire on its stand catches: a burst of sparks and its flames and light grow.
+func _ignite(i: int) -> void:
+	if i >= _lair_fires.size():
+		return
+	var fr: Array = _lair_fires[i]
+	var fl: Node3D = fr[0]
+	_sparks(fl.global_position, (fr[1] as OmniLight3D).light_color, 18, 2.0)
+	Vfx.play(self, "fire_ring", fl.global_position + Vector3(0, 0.2, 0), 1.2, (fr[1] as OmniLight3D).light_color, 0.5)
+	var tw := create_tween().set_parallel(true).set_ignore_time_scale(true)
+	tw.tween_property(fl, "scale", Vector3.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(fr[1], "light_energy", float(fr[2]), 0.35)
+	Sound.play("skill")
+
+
+## How each boss arrives, by its gate: rats pour out, mist rolls, fire climbs, the candles flare, the roots break up,
+## gold dust falls, the ink splashes up.
+func _arrive_fx(at: Vector3) -> void:
+	var c := _lair_col
+	match _theme:
+		0:
+			_sparks(at + Vector3(0, 0.2, 0), Color("8a7a5a"), 30, 1.4)
+			Vfx.play(self, "smoke", at + Vector3(0, 0.4, 0), 2.4, Color(0.4, 0.36, 0.3, 0.85), 1.0, 0.3)
+		1:
+			Vfx.play(self, "smoke", at + Vector3(0, 0.3, 0), 3.0, Color(0.55, 0.75, 0.75, 0.8), 1.3, 0.2)
+			Vfx.play(self, "smoke", at + Vector3(0.6, 0.2, 0.3), 2.2, Color(0.45, 0.65, 0.66, 0.7), 1.1, 0.15)
+		2:
+			Vfx.play(self, "fire_ring", at + Vector3(0, 0.3, 0), 3.4, Color("ff6a2a"), 0.8)
+			Vfx.play(self, "blast", at + Vector3(0, 1.0, 0), 2.6, Color("ffa060"), 0.8, 0.8)
+			_sparks(at + Vector3(0, 0.4, 0), Color("ffb050"), 36, 3.0)
+		3:
+			Vfx.play(self, "stars", at + Vector3(0, 1.2, 0), 2.8, Color("ffe0a0"), 0.9, 0.3)
+			Vfx.play(self, "ring", at + Vector3(0, 0.4, 0), 2.6, Color("ffd890"), 0.7)
+		4:
+			_sparks(at + Vector3(0, 0.3, 0), Color("6a7a3a"), 30, 1.8)
+			_sparks(at + Vector3(0, 0.3, 0), Color("d0602a"), 14, 2.4)
+			Vfx.play(self, "smoke", at + Vector3(0, 0.3, 0), 2.2, Color(0.35, 0.3, 0.22, 0.8), 1.0, 0.2)
+		5:
+			_sparks(at + Vector3(0, 2.4, 0), Color("ffd070"), 40, -0.6)
+			Vfx.play(self, "charge", at + Vector3(0, 0.9, 0), 2.6, Color("ffcf70"), 0.9, 0.3)
+		6:
+			Vfx.play(self, "smoke", at + Vector3(0, 0.4, 0), 2.6, Color(0.05, 0.07, 0.06, 0.95), 1.1, 0.5)
+			Vfx.play(self, "vortex", at + Vector3(0, 0.6, 0), 2.4, Color("b0ff90"), 0.8)
+		_:
+			Vfx.play(self, "vortex", at + Vector3(0, 0.6, 0), 2.4, c, 0.8)
+	_ring_pulse(at + Vector3(0, 0.07, 0), c, 1.6, 0.6)
+
+
+## Waits t seconds of real time, or less if the player clicked to skip the entrance.
+func _iw(t: float) -> void:
+	var end := Time.get_ticks_msec() + int(t * 1000.0)
+	while Time.get_ticks_msec() < end and not _skip:
+		await get_tree().process_frame
+
+
+func skip_intro() -> void:
+	if intro_on:
+		_skip = true
+
+
+## R97, R111: a boss's entrance. The camera comes to the dark lair; the fires catch one by one and the ring of runes
+## wakes; the boss comes up out of the ground in its gate's way (on_reveal: main's title card), rears up with a roar,
+## and the camera draws back to the whole field. A click skips to the end. Returns when the camera is back.
+func boss_intro(key: String, on_reveal: Callable = Callable()) -> void:
+	if not figures.has(key):
+		intro_key = ""
+		_lair_light(1.0, 0.3)
+		return
+	var f: Figure = figures[key]
+	intro_on = true
+	_skip = false
+	var size0 := cam_size
+	var focus0 := cam_focus
+	var at := f.home
+	cam_move(Vector3(at.x + 0.6, 0.7, lerpf(at.z, -3.3, 0.6)), size0 * 0.74, 0.8)
+	await _iw(0.75)
+	for i in _lair_fires.size():
+		if _skip:
+			break
+		_ignite(i)
+		await _iw(0.28)
+	_lair_light(1.0, 0.5 if not _skip else 0.05)
+	_lair_state = "lit"
+	if not _skip:
+		_arrive_fx(at)
+		await _iw(0.3)
+	f.visible = true
+	intro_key = ""
+	if not _skip:
+		f.emerge()
+		await _iw(0.55)
+	if on_reveal.is_valid():
+		on_reveal.call()
+	if not _skip:
+		cam_move(f.global_position.lerp(f.head_point(), 0.6), size0 * 0.5, 0.45)
+		await _iw(0.45)
+		f.cast(true)
+		_ring_pulse(f.home + Vector3(0, 0.06, 0), Color("b0302a"), 2.2, 0.6)
+		_sparks(f.home + Vector3(0, 0.3, 0), Color("ff5a3a"), 24, 2.6)
+		Vfx.play(self, "fire_ring", f.home + Vector3(0, 0.5, 0), 3.2, _lair_col.lerp(Color("ff6a4a"), 0.5), 0.7)
+		Vfx.play(self, "blast", f.head_point(), 2.2, Color(1, 0.75, 0.7), 0.8, 0.4)
+		Sound.play("boss")
+		shake(0.35, 0.5)
+		await _iw(1.5)
+	await cam_move(focus0, size0, 0.6 if not _skip else 0.25)
+	intro_on = false
+	_skip = false
+
+
+## R111: the second phase. The ring and the fires go red and burn higher, the light in the room turns, the floor
+## cracks round the dais and the boss smoulders from then on. now: already in it (a loaded game): no burst, no camera.
+func boss_phase(key: String, now := false) -> void:
+	if _lair == null or not is_instance_valid(_lair) or _lair_state == "wrath" or _lair_state == "dead":
+		return
+	_lair_state = "wrath"
+	var f: Figure = figures.get(key)
+	var at: Vector3 = f.home if f else _lair_runes.global_position
+	var t := 0.05 if now else 0.6
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(_lair_rune_mat, "albedo_color", PHASE_COL, t)
+	tw.tween_property(_lair_rune_mat, "emission", PHASE_COL, t)
+	tw.tween_property(_lair_rune_mat, "emission_energy_multiplier", 3.6, t)
+	tw.tween_property(_lair_spot, "light_color", PHASE_COL.lerp(Color(1, 0.8, 0.7), 0.3), t)
+	tw.tween_property(_sun, "light_color", Color(_sun.light_color).lerp(PHASE_COL, 0.35), t * 2.0)
+	tw.tween_property(_env, "fog_light_color", Color(_fog_base).lerp(Color("3a0c08"), 0.5), t * 2.0)
+	for fr in _lair_fires:
+		tw.tween_property(fr[1], "light_color", PHASE_COL.lerp(Color("ffb060"), 0.3), t)
+		tw.tween_property(fr[0], "scale", Vector3(1.25, 1.6, 1.25), t)
+		fr[2] = 2.6
+		tw.tween_property(fr[1], "light_energy", 2.6, t)
+		for fm in (fr[0] as Node3D).get_children():
+			if fm is MeshInstance3D and fm.material_override is StandardMaterial3D:
+				var m: StandardMaterial3D = (fm.material_override as StandardMaterial3D).duplicate()
+				m.albedo_color = m.albedo_color.lerp(PHASE_COL, 0.6)
+				m.emission = m.albedo_color
+				fm.material_override = m
+	_lair_runes.set_meta("spin", 1.4)
+	var crack_c := PHASE_COL.lerp(Color("ffb060"), 0.25)
+	var cr := RandomNumberGenerator.new()
+	cr.seed = 977
+	for j in 9:   # the floor breaks open round the dais
+		var a := TAU * j / 9.0 + cr.randf_range(-0.2, 0.2)
+		var d := cr.randf_range(1.15, 2.1)
+		var n := _crack(Vector3(at.x + cos(a) * d, 0.012, at.z + sin(a) * d * 0.8), crack_c)
+		n.rotation.y = -a
+		n.scale = Vector3.ONE * cr.randf_range(1.2, 1.9)
+		_lair.add_child(n)
+	if f:
+		_aura_on(f)
+	if not now and f:
+		f.flash(PHASE_COL)
+		f.cast(true)
+		_ring_pulse(at + Vector3(0, 0.07, 0), PHASE_COL, 3.0, 0.7)
+		Vfx.play(self, "fire_ring", at + Vector3(0, 0.5, 0), 3.6, PHASE_COL, 0.8)
+		_sparks(at + Vector3(0, 0.2, 0), crack_c, 30, 2.6)
+		shake(0.3, 0.5)
+		lean_in(at, 0.35, 0.8, 0.35, 0.8, 0.6)
+
+
+## A boss in its second phase smoulders: sparks of its wrath rising off it, a red glow on the ground under it.
+func _aura_on(f: Figure) -> void:
+	if _aura and is_instance_valid(_aura):
+		_aura.queue_free()
+	_aura = Node3D.new()
+	f.add_child(_aura)
+	var p := CPUParticles3D.new()
+	p.amount = 34
+	p.lifetime = 1.6
+	p.preprocess = 1.6
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	p.emission_ring_axis = Vector3.UP
+	p.emission_ring_radius = 0.55
+	p.emission_ring_inner_radius = 0.3
+	p.emission_ring_height = 0.1
+	p.direction = Vector3(0, 1, 0)
+	p.spread = 12.0
+	p.gravity = Vector3.ZERO
+	p.initial_velocity_min = 0.6
+	p.initial_velocity_max = 1.4
+	var q := QuadMesh.new()
+	q.size = Vector2(0.06, 0.06)
+	var m := _glow(PHASE_COL.lerp(Color("ffb060"), 0.3), 4.0)
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	q.material = m
+	p.mesh = q
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 1))
+	fade.set_color(fade.get_point_count() - 1, Color(1, 1, 1, 0))
+	p.color_ramp = fade
+	p.position = Vector3(0, 0.1, 0)
+	_aura.add_child(p)
+	var gq := QuadMesh.new()
+	gq.size = Vector2(1.8, 1.8)
+	var gm := _glow(Color(PHASE_COL, 0.55), 1.6)
+	gm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	gm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	gm.albedo_texture = _soft_dot(Color(1, 1, 1, 1))
+	var g := _mesh(gq, gm, Vector3(0, 0.075, 0), Vector3(-PI / 2.0, 0, 0), _aura)
+	g.name = "Glow"
+	var l := OmniLight3D.new()
+	l.light_color = PHASE_COL
+	l.omni_range = 2.6
+	l.light_energy = 1.2
+	l.position = Vector3(0, 0.8, 0)
+	_aura.add_child(l)
+
+
+## The boss is down: its fires gutter out, the ring goes dark, dust comes down from the roof.
+func lair_dead(now := false) -> void:
+	if _lair == null or not is_instance_valid(_lair) or _lair_state == "dead":
+		return
+	_lair_state = "dead"
+	if _aura and is_instance_valid(_aura):
+		_aura.queue_free()
+	_aura = null
+	_lair_runes.set_meta("spin", 0.0)
+	var t := 0.05 if now else 1.6
+	if _lair_tw and _lair_tw.is_valid():
+		_lair_tw.kill()
+	_lair_tw = create_tween().set_parallel(true)
+	for fr in _lair_fires:
+		_lair_tw.tween_property(fr[0], "scale", Vector3(0.35, 0.2, 0.35), t)
+		_lair_tw.tween_property(fr[1], "light_energy", 0.35, t)
+	_lair_tw.tween_property(_lair_rune_mat, "emission_energy_multiplier", 0.15, t)
+	_lair_tw.tween_property(_lair_spot, "light_energy", 0.5, t)
+	_lair_tw.tween_property(_lair_spot, "light_color", Color(0.75, 0.75, 0.8), t)
+	var th: Array = THEMES.get(_theme, THEMES[-1])
+	_lair_tw.tween_property(_sun, "light_color", th[2], t * 1.5)
+	_lair_tw.tween_property(_env, "fog_light_color", _fog_base, t * 1.5)
+	if not now:
+		var p := CPUParticles3D.new()   # dust shaken down from the roof, once
+		p.amount = 60
+		p.lifetime = 2.5
+		p.one_shot = true
+		p.explosiveness = 0.7
+		p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		p.emission_box_extents = Vector3(4.0, 0.1, 2.5)
+		p.position = Vector3(1.5, 4.5, -1.0)
+		p.direction = Vector3(0, -1, 0)
+		p.gravity = Vector3(0, -2.0, 0)
+		p.initial_velocity_min = 0.2
+		p.initial_velocity_max = 0.6
+		var q := QuadMesh.new()
+		q.size = Vector2(0.05, 0.05)
+		var m := _rock_mat(Color("8a8070"))
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		q.material = m
+		p.mesh = q
+		_lair.add_child(p)
+		p.emitting = true
+		for fr in _lair_fires:
+			Vfx.play(self, "smoke", (fr[0] as Node3D).global_position + Vector3(0, 0.4, 0), 1.4, Color(0.3, 0.28, 0.26, 0.8), 1.4, 0.6)

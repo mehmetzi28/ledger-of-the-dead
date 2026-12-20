@@ -30,6 +30,8 @@ Crow Shade's music is CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); 
 | boss2_a.ogg | Chase Track 1 | Pablo Alegria | https://pabloalegria9.itch.io/30freemusicpack |
 | boss2_b.ogg | Combat Track 2 | Pablo Alegria | https://pabloalegria9.itch.io/30freemusicpack |
 | defeat.ogg | Death Sfx 3 | Pablo Alegria | https://pabloalegria9.itch.io/30freemusicpack |
+| boss_horn.ogg (a boss's entrance) | They're Coming - generic horn sound (CC0; shorter take, faded) | stumpystrust | https://opengameart.org/content/their-coming-generic-horn-sound |
+| boss_phase.ogg (a boss's second phase) | Abyss, from String and Piano Horror Stings (CC0) | congusbongus | https://opengameart.org/content/string-and-piano-horror-stings |
 | victory.ogg (a room won) | Safe Room - Safe Point Track (first 10 s, faded) | Pablo Alegria | https://pabloalegria9.itch.io/30freemusicpack |
 
 ## Sound effects (audio/sfx) and air (audio/amb)
