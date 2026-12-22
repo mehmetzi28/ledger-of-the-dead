@@ -55,8 +55,8 @@ triangles a stone, cutting one shape from another); `make.py`, `arms.py` and `to
 | O3 | Town (`dev/blender/town.py`): a building for each of the twelve trades, the market, the Pit, the crypt stair, a scaffold for unbuilt plots, the wall (whole, breached, tower) and gate posts; in the valley the houses, well, ruin, mine and the arch over each gate. The Medieval Hexagon pack and Kenney's walls are deleted. The siege camp and the stores standing about the streets move to O4, which makes the same barrels, crates and tools | done |
 | O4 | Gate rooms (`dev/blender/rooms.py`: floors, walls, pillars, furniture, lights, stores, bones, clutter; `sets.py`: each room's own pieces, the bosses' lairs, the Hell Tower, the Rift, the siege wall and gatehouse, the besiegers' camp, the yard's fire and open grave). The floor runs on under the walls and out into the dark (`arena._apron`). The Dungeon Pack, Kenney's kit and Quaternius' props are deleted | done |
 | O5 | Nature (`dev/blender/nature.py`): firs, bare, twisted and gallows trees, thorn, grass, reeds, fern, toadstools, boulders and crags; in the valley one skin of land with hills and a cut river bed, trodden roads and plank bridges (`world._valley_ground`), the Hell Tower, battlefields, the gallows, the den and the ring of stones. The Forest, Halloween and Stylized Nature packs are deleted | done |
-| O6 | Bodies: your skeletons, the necromancer, human foes | next |
-| O7 | Creatures and bosses | |
+| O6 | Bodies (`dev/blender/bodies.py`): skeleton warrior, minion, guard, rogue and mage, the necromancer, shade, cutpurse, acolyte, knight, ghoul, scarecrow, a boss's crown and an elite's torc. Drawn at a man's proportions, then `squat` broadens head, hands and frame (Mehmet's pick, "in between"). They keep the shared rig's bone names, so the clips still play (`KayKit._fit` moves them onto longer legs) | done |
+| O7 | Creatures and bosses | next |
 | O8 | Our own animation clips | |
 | O9 | Fight-effect sheets rendered in Blender | |
 | O10 | Portraits and item pictures rendered from the new models | |
@@ -66,8 +66,6 @@ triangles a stone, cutting one shape from another); `make.py`, `arms.py` and `to
 
 | Pack | In the game | Folder |
 |---|---|---|
-| KayKit Skeletons 1.1 | your raised dead (warrior, minion, rogue, mage) and their weapons | `godot/art/kaykit/chars`, `gear` |
-| KayKit Adventurers 2.0 | the living foes (knight, mage, hooded cultist, barbarian, ranger) and the necromancer | `chars`, `gear` |
 | KayKit Character Animations 1.1 | one shared rig: idle, attacks, casting, hits, deaths, walking, skeletons' awakening | `anims` |
 | Quaternius Animated Monster Pack | the winged devil (imps, Archdevil, Abaddon, King of Hell), the bat (Stone Gargoyle), the slime (The Hunger) | `godot/art/quaternius/monsters` |
 | Quaternius Ultimate Monsters (A7) | the horned demon (lesser devils), the orc (Thorn Troll), ghosts (wraiths), the armoured fly (Lord of Flies) | `godot/art/quaternius/ultimate` |
@@ -85,18 +83,15 @@ is made a dim ember and lit by `Atlas_Glow.png` (emission multiplied, so only th
 How to fetch a pack again: itch.io's free download (see the project notes); Kenney's site does not answer the cloud
 container.
 
-**Recolour recipe** (once per pack atlas, results in `godot/art/kaykit/tex`): saturation x0.45, brightness x0.72,
-contrast x1.15, red x1.04, blue x0.86. The hooded figures use `shade_texture.png` (the rogue atlas at saturation x0.1,
-brightness x0.42) so they wear grey, not the pack's green. The props' atlases (`props/dungeon_texture.png`, `props/halloweenbits_texture.png`) use the same recipe; the room's stone colour washes the floor and walls. Each creature's own colour (its `MAT` colour) washes the atlas
-by 35%, so two kinds wearing the same body still differ. The packs' hats are hidden: they read as toys.
-
 ## Who wears what (`scripts/kaykit.gd`)
 
-- The necromancer: the hooded figure in violet-grey with a skull staff burning in the weapon's tier colour.
-- Your raised dead: skeletons by role (vanguard warrior with axe and shield, reaper rogue with two blades, hexer and
-  mender mage, others minion). A raised spirit is a pale hooded shade.
-- Living foes by material: metal a knight, cloth a mage (casters) or a hooded cultist, flesh a barbarian, wood a ranger,
-  spirit a shade; bone foes are skeletons.
+- You: the necromancer, a deep cowl over a wasted face, a feather mantle, skulls at the shoulders, the Ledger chained at
+  the hip, a skull staff burning in the weapon's tier colour.
+- Your raised dead: skeletons by role (vanguard a horned warrior, reaper a hooded rogue with two blades, hexer and mender a
+  dead priest crowned with candles, the rest minions in grave wrappings, one in three a guard in his kettle hat). A
+  raised spirit is a shade.
+- Living foes by material: metal a knight in a great helm, cloth an acolyte (casters) or a cutpurse, flesh a ghoul, wood a
+  scarecrow, spirit a shade; bone foes and anything named a skeleton are skeletons.
 - A7: hounds are the wolf, rats the rat, beetles, mites, crawlers and weavers the spider-bug, the golems and the Glass
   Sentinel the stone knight (its bare body takes a dark stone washed in the creature's colour), the lesser devils
   (Chain Devil, Infernal Duelist, Cinder Matron) the horned demon, the Thorn Troll the orc, the wraiths a pale

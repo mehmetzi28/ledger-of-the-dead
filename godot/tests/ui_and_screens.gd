@@ -3578,7 +3578,8 @@ static func _top():
 	J.fcall(_a10.test, ["Art A10: a fighter's arms come from its key, the same every time, and each piece is a file", func():
 		var KK = load("res://scripts/kaykit.gd")
 		var seen := {}
-		for body in ["Skeleton_Warrior", "Skeleton_Minion", "Skeleton_Rogue", "Skeleton_Mage", "Knight", "Barbarian", "Ranger", "Rogue_Hooded", "Mage"]:
+		for body in ["skeleton_warrior", "skeleton_minion", "skeleton_guard", "skeleton_rogue", "skeleton_mage", "necromancer", "knight", "ghoul", "scarecrow", "cutpurse", "shade", "acolyte"]:
+			J.fcall(_a10.ok, [ResourceLoader.exists("res://art/own/%s.glb" % body), body])
 			for role in ["vanguard", "striker", "reaper", "hexer", "mender", "hero"]:
 				for i in 12:
 					var a: Array = KK.arms_of(body, role, "e%d" % i)
@@ -3589,7 +3590,7 @@ static func _top():
 							seen[g] = true
 							J.fcall(_a10.ok, [KK.OWN_GEAR.has(g) and ResourceLoader.exists("res://art/own/%s.glb" % KK.OWN_GEAR[g]), g])
 		J.fcall(_a10.ok, [seen.has("Skeleton_Shield_Large_B") and seen.has("Skeleton_Quiver") and seen.has("axe_2handed"), "the sets are used"])
-		J.fcall(_a10.ok, [KK.arms_of("Skeleton_Warrior", "vanguard", "a") != KK.arms_of("Skeleton_Warrior", "vanguard", "b") or KK.arms_of("Skeleton_Warrior", "vanguard", "c") != KK.arms_of("Skeleton_Warrior", "vanguard", "d"), "a row is not armed alike"])
+		J.fcall(_a10.ok, [KK.arms_of("skeleton_warrior", "vanguard", "a") != KK.arms_of("skeleton_warrior", "vanguard", "b") or KK.arms_of("skeleton_warrior", "vanguard", "c") != KK.arms_of("skeleton_warrior", "vanguard", "d"), "a row is not armed alike"])
 	])
 
 static var _RE0 = J.re("gearbtn[^>]*disabled", "")

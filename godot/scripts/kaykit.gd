@@ -1,13 +1,12 @@
 extends RefCounted
-## Bodies from Kay Lousberg's KayKit packs (CC0, godot/art/kaykit, licences beside them), recoloured to the game's dark
-## palette (godot/art/kaykit/tex: the packs' colour atlases with less colour, less light and a warmer cast).
+## The game's fighters: which of our bodies (godot/art/own, built by dev/blender/bodies.py) a creature gets, the weapons it
+## carries, and the shared animations.
 ##
-## Your raised dead are skeletons (warrior, minion, rogue, mage by role). The living foes are the packs' people: metal is a
-## knight, cloth a mage or a hooded cultist, flesh a barbarian, wood a ranger, spirit a pale hooded shade. Creatures the
-## packs have no body for (stone, glass, chitin, fur, hounds, rats, beetles) keep the bodies built in code.
+## Your raised dead are skeletons (warrior, minion or guard, rogue, mage by role). The living foes: metal is a knight, cloth
+## an acolyte or a cutpurse, flesh a ghoul, wood a scarecrow, spirit a pale empty shroud.
 ##
-## All the characters share one rig (Rig_Medium), so one animation library (idle, attacks, casting, hits, deaths,
-## walking, the skeletons' awakening) drives every one of them.
+## All the bodies share one rig (Rig_Medium, from Kay Lousberg's KayKit packs, CC0), so one animation library (idle,
+## attacks, casting, hits, deaths, walking, the skeletons' awakening) drives every one of them.
 
 const ROOT := "res://art/kaykit/"
 const OWN := "res://art/own/"
@@ -66,33 +65,32 @@ const OWN_GEAR := {"Skeleton_Blade": "blade", "Skeleton_Axe": "bone_axe", "Skele
 const RIGS := ["Rig_Medium_General", "Rig_Medium_CombatMelee", "Rig_Medium_CombatRanged", "Rig_Medium_Special", "Rig_Medium_MovementBasic"]
 
 static var _scenes := {}
-static var _tex := {}
 static var _lib: AnimationLibrary
 
 
 ## Which character a creature gets, or "" to keep the body built in code.
-static func body_of(plan: String, role: String, foe: bool, kind: String) -> String:
+static func body_of(plan: String, role: String, foe: bool, kind: String, key := "") -> String:
 	if plan == "hero":
-		return "Rogue_Hooded"
+		return "necromancer"
 	var q := quat_of(kind) if foe else ""
 	if q != "":
 		return q
 	if plan in ["golem", "crystal", "insect", "beast"]:
 		return ""
-	if not foe or plan == "skeleton":   # the dead you raise come back as bones, whatever they were
+	if not foe or plan == "skeleton" or kind.to_lower().contains("skeleton"):   # the dead you raise come back as bones, whatever they were
 		if plan == "wraith":
-			return "Rogue_Hooded"
+			return "shade"
 		match role:
-			"vanguard": return "Skeleton_Warrior"
-			"reaper": return "Skeleton_Rogue"
-			"hexer", "mender": return "Skeleton_Mage"
-		return "Skeleton_Minion"
+			"vanguard": return "skeleton_warrior"
+			"reaper": return "skeleton_rogue"
+			"hexer", "mender": return "skeleton_mage"
+		return "skeleton_minion" if absi(key.hash()) % 3 != 0 else "skeleton_guard"   # a levy in his kettle hat among them
 	match plan:
-		"knight": return "Knight"
-		"robed": return "Mage" if role in ["hexer", "mender"] else "Rogue_Hooded"
-		"ghoul": return "Barbarian"
-		"scarecrow": return "Ranger"
-		"wraith": return "Rogue_Hooded"
+		"knight": return "knight"
+		"robed": return "acolyte" if role in ["hexer", "mender"] else "cutpurse"
+		"ghoul": return "ghoul"
+		"scarecrow": return "scarecrow"
+		"wraith": return "shade"
 	return ""
 
 
@@ -135,7 +133,7 @@ static func quat_of(kind: String) -> String:
 ## from its role's and body's set by its key, so a row of one kind is not armed alike and a fighter keeps its arms.
 static func arms_of(body: String, role: String, key := "") -> Array:
 	var h := absi(key.hash())
-	var bones := body.begins_with("Skeleton")
+	var bones := body.begins_with("skeleton")
 	if role == "hero":
 		return ["Skeleton_Staff", "", ""]
 	if role in ["hexer", "mender"]:
@@ -150,15 +148,15 @@ static func arms_of(body: String, role: String, key := "") -> Array:
 			return ["Skeleton_Crossbow", "", "Skeleton_Quiver"]
 		return [_pick(["Skeleton_Blade", "Skeleton_Blade", "Skeleton_Axe"], h, 2), _pick(["", "", "Skeleton_Shield_Small_A", "Skeleton_Shield_Small_B"], h, 5), ""]
 	match body:
-		"Knight":
+		"knight":
 			if role == "reaper" or (role != "vanguard" and h % 3 == 0):
 				return ["sword_2handed", "", ""]
 			return ["sword_1handed", _pick(["shield_badge", "shield_square"], h, 2), ""]
-		"Barbarian":
+		"ghoul":
 			return ["axe_2handed", "", ""] if h % 2 == 0 else ["axe_1handed", "axe_1handed", ""]
-		"Ranger":
+		"scarecrow":
 			return [_pick(["bow_withString", "crossbow_1handed"], h, 0), "", "Skeleton_Quiver"]
-		"Rogue_Hooded":
+		"cutpurse", "shade":
 			return ["dagger", _pick(["", "dagger"], h, 1), ""]
 	return ["sword_1handed", "", ""]
 
@@ -173,19 +171,15 @@ static func _scene(path: String) -> PackedScene:
 	return _scenes[path]
 
 
-static func texture(body: String) -> Texture2D:
-	var t := "skeleton" if body.begins_with("Skeleton") else body.split("_")[0].to_lower()
-	if body == "Rogue_Hooded":
-		t = "shade"   # the hooded figures (the necromancer, cultists, shades) wear grey, not the pack's green
-	if not _tex.has(t):
-		_tex[t] = load(ROOT + "tex/" + t + "_texture.png")
-	return _tex[t]
-
-
-## Every animation of the shared rig in one library, made once.
+## Every animation of the shared rig in one library, made once. Our bodies have longer legs than the pack's: a clip
+## keeps its turns and the hips' own movement (made as much bigger); a bone that leaves its place (a skeleton falling
+## apart) leaves it from where our body has it.
+const LEGS := 0.98 / 0.406
 static func library() -> AnimationLibrary:
 	if _lib == null:
 		_lib = AnimationLibrary.new()
+		var body := character("skeleton_minion")
+		var ours: Skeleton3D = body.find_child("Skeleton3D", true, false)
 		for r in RIGS:
 			var ps := _scene(ROOT + "anims/" + r + ".glb")
 			if ps == null:
@@ -197,17 +191,49 @@ static func library() -> AnimationLibrary:
 					var l := ap.get_animation_library(lib_name)
 					for a in l.get_animation_list():
 						if not _lib.has_animation(a):
-							_lib.add_animation(a, l.get_animation(a))
+							_lib.add_animation(a, _fit(l.get_animation(a), n.find_child("Skeleton3D", true, false), ours))
 			n.free()
+		body.free()
 		for a in ["Idle_A", "Idle_B", "Skeletons_Idle", "Walking_A", "Skeletons_Walking", "Ranged_Magic_Spellcasting", "Running_A", "Melee_2H_Idle", "Melee_Blocking", "Ranged_Bow_Idle"]:
 			if _lib.has_animation(a):
 				_lib.get_animation(a).loop_mode = Animation.LOOP_LINEAR
 	return _lib
 
 
+static func _fit(from: Animation, theirs: Skeleton3D, ours: Skeleton3D) -> Animation:
+	var an: Animation = from.duplicate(true)
+	for t in range(an.get_track_count() - 1, -1, -1):
+		if an.track_get_type(t) != Animation.TYPE_POSITION_3D:
+			if an.track_get_type(t) == Animation.TYPE_SCALE_3D:
+				an.remove_track(t)
+			continue
+		var bone := str(an.track_get_path(t)).get_slice(":", 1)
+		var a := theirs.find_bone(bone)
+		var b := ours.find_bone(bone)
+		if a < 0 or b < 0:
+			an.remove_track(t)
+			continue
+		var from_at := theirs.get_bone_rest(a).origin
+		var at := ours.get_bone_rest(b).origin
+		var whole := bone in ["hips", "root"]
+		var moves := whole
+		for i in an.track_get_key_count(t):
+			var p: Vector3 = an.track_get_key_value(t, i)
+			if whole:   # standing it rides on longer legs; lying down it lies as near the floor as the pack's
+				an.track_set_key_value(t, i, p * lerpf(1.3, LEGS, smoothstep(0.08, 0.3, p.y)) if p.y > -0.05 else p * LEGS)
+				continue
+			var off := p.distance_to(from_at)
+			if off > 0.02:
+				moves = true
+			an.track_set_key_value(t, i, at.lerp(p * 1.3, clampf(off / 0.25, 0.0, 1.0)))
+		if not moves:
+			an.remove_track(t)
+	return an
+
+
 ## A character scene, or null when its file is missing.
 static func character(body: String) -> Node3D:
-	var ps := _scene(ROOT + "chars/" + body + ".glb")
+	var ps := _scene(OWN + body + ".glb")
 	return ps.instantiate() if ps else null
 
 
