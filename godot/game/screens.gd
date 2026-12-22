@@ -1347,7 +1347,7 @@ static func mem_wrap(e, _i, html) -> Variant:
 	var key := "mem:" + str(active.size())
 	_lists[key] = {"k": "mem", "ic": _ic(html), "nick": J.s(J.g(e, "nick")),
 		"name": tx(L_GameSkillsMarket.theName(L_GameSkillsMarket.mName({"name": J.g(e, "name"), "stage": J.g(e, "st")}))),
-		"rank": J.s(J.gi(L_GameData.RANKS, J.g(e, "rk"))), "ri": int(J.n(J.g(e, "rk"))), "hs": int(J.n(J.g(e, "hs"))),
+		"rank": J.s(J.gi(L_GameData.RANKS, J.g(e, "rk"))), "ri": int(J.n(J.g(e, "rk"))), "hs": L_ScreensLedger._i(J.g(e, "hs")),
 		"top": int(J.n(L_GamePhasesTown.HEAD_TOP)), "maus": J.t(J.g(e, "maus")), "boss": J.t(J.g(e, "boss")),
 		"lines": lines, "acts": _btns(tree)}
 	return _place(key)
