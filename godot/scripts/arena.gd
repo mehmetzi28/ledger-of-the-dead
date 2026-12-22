@@ -460,9 +460,7 @@ func set_theme(gate: int) -> void:
 		mm.set_instance_color(i, Color(k, k, k))
 		i += 1
 	stone.vertex_color_use_as_albedo = true
-	if not yard and Model.kits_on and _kit_floor(mm, th):
-		pass   # A2: the packs' worn flagstones, laid on the same spots
-	else:
+	if yard or not _kit_floor(mm, th):   # a room has worn flagstones laid on the same spots
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		mmi.material_override = stone
@@ -475,11 +473,10 @@ func set_theme(gate: int) -> void:
 		12: _add_siege(th)
 		-1: _add_yard(th)
 		_: _add_gate_room(gate, th)
-	if Model.kits_on and gate in [1, 3, 5, 6, 10, 7, 8, 9]:
+	if gate in [1, 3, 5, 6, 10, 7, 8, 9]:
 		_kit_walls(gate, th)
-	if Model.kits_on:
-		_q_dress(gate, th)   # Q1: the Quaternius props and plants round the field's edges
-		_a9_dress(gate, th)   # A9: Kenney's graveyard pieces and more clutter round the edges; bats, rats
+	_q_dress(gate, th)   # props and plants round the field's edges
+	_a9_dress(gate, th)   # graveyard pieces and more clutter round the edges; bats, rats
 	# the room's still pieces drawn in bulk (a hundred stones and candles as a few draws); what moves stays apart
 	for fl in _flames:
 		fl[0].set_meta("live", true)
@@ -906,14 +903,7 @@ func _cyl(top: float, bottom: float, h: float, segs := 10) -> CylinderMesh:
 ## The camp: a fire your dead stand around, graves behind them, the family tomb at the back behind an iron fence,
 ## dead trees and two lanterns; low mist, sparks going up.
 func _add_yard(_th: Array) -> void:
-	var stone := _rock_mat(Color("5a564e"))
-	var dark := _rock_mat(Color("3b3833"))
-	var moss := _rock_mat(Color("4a5040"))
 	var wood := _rock_mat(Color("3a2a1c"))
-	var bark := _rock_mat(Color("2a241e"))
-	var iron := _rock_mat(Color("24242a"))
-	iron.metallic = 0.6
-	iron.roughness = 0.6
 	var face := 45.0 * PI / 180.0   # turned to the viewer
 	# --- the fire: a ring of stones, crossed logs, flames, embers and its light
 	_own("fire_ring", Vector3.ZERO, 0.0, 1.05)
@@ -969,63 +959,40 @@ func _add_yard(_th: Array) -> void:
 	tomb.position = _g(5.9, 0.0)
 	tomb.rotation.y = face
 	_props_root.add_child(tomb)
-	var kit_tomb := Model.kits_on and _kit("crypt", Vector3(0, 0, -0.2), 0.0, 0.32, tomb) != null
-	if kit_tomb:
-		tomb.position = _g(6.3, 0.0)
-		var tl := OmniLight3D.new()
-		tl.light_color = Color("8fd0b0")
-		tl.omni_range = 2.4
-		tl.light_energy = 0.7
-		tl.position = Vector3(0, 0.5, 1.8)
-		tomb.add_child(tl)
-		_kit("shrine_candles", _g(4.9, 1.1), face, 0.4)
-		_kit("coffin_decorated", _g(4.6, -1.3), face + 0.4, 0.33)
-	for _once in (0 if kit_tomb else 1):
-		_tomb_built(tomb, stone, dark, iron)
+	_kit("crypt", Vector3(0, 0, -0.2), 0.0, 0.32, tomb)
+	tomb.position = _g(6.3, 0.0)
+	var tl := OmniLight3D.new()
+	tl.light_color = Color("8fd0b0")
+	tl.omni_range = 2.4
+	tl.light_energy = 0.7
+	tl.position = Vector3(0, 0.5, 1.8)
+	tomb.add_child(tl)
+	_kit("shrine_candles", _g(4.9, 1.1), face, 0.4)
+	_kit("coffin_decorated", _g(4.6, -1.3), face + 0.4, 0.33)
 	# --- graves in two loose rows on each side of the path to the tomb
 	for side in [-1.0, 1.0]:
 		for row in 2:
 			for j in 3:
 				var back := 4.0 + row * 1.05 + _rng.randf_range(-0.12, 0.12)
 				var right: float = side * (1.5 + j * 0.85 + row * 0.3) + _rng.randf_range(-0.1, 0.1)
-				_grave(_g(back, right), face + _rng.randf_range(-0.18, 0.18), [stone, dark, moss][_rng.randi() % 3])
+				_grave(_g(back, right), face + _rng.randf_range(-0.18, 0.18))
 	# --- the iron fence behind it all and up the sides
 	var fence := Node3D.new()
 	_props_root.add_child(fence)
 	var spans := [[Vector2(6.6, -4.2), Vector2(6.6, 4.2)], [Vector2(6.6, -4.2), Vector2(3.0, -4.2)], [Vector2(6.6, 4.2), Vector2(3.0, 4.2)]]
-	if Model.kits_on and KayKit.has_prop("fence"):
-		for sp2 in spans:   # A2: the pack's iron fence, a span every 1.6, a broken one here and there
-			var pa: Vector3 = _g(sp2[0].x, sp2[0].y)
-			var pb: Vector3 = _g(sp2[1].x, sp2[1].y)
-			var n := maxi(1, int(round(pa.distance_to(pb) / 1.6)))
-			var yaw := atan2(pb.x - pa.x, pb.z - pa.z) - PI / 2.0
-			for j in n:
-				_kit("fence_broken" if _rng.randf() < 0.2 else "fence", pa.lerp(pb, (j + 0.5) / n), yaw, 0.4, fence)
-			for c3 in [pa, pb]:
-				_kit("fence_pillar", c3, yaw, 0.4, fence)
-		spans = []
-	for sp2 in spans:
-		var a: Vector2 = sp2[0]
-		var b: Vector2 = sp2[1]
-		var n := int(a.distance_to(b) / 0.32)
-		for j in n + 1:
-			var c := a.lerp(b, float(j) / n)
-			var at := _g(c.x, c.y)
-			_box(Vector3(0.04, 1.1, 0.04), at + Vector3(0, 0.55, 0), iron, fence)
-			_mesh(_cyl(0.0, 0.045, 0.14, 4), iron, at + Vector3(0, 1.17, 0), Vector3.ZERO, fence)
-		var pa := _g(a.x, a.y)
-		var pb := _g(b.x, b.y)
-		for y in [0.25, 0.95]:
-			var rail := _box(Vector3(0.03, 0.04, pa.distance_to(pb)), (pa + pb) / 2.0 + Vector3(0, y, 0), iron, fence)
-			rail.look_at_from_position(rail.position, pb + Vector3(0, y, 0), Vector3.UP)
-		for c2 in [a, b]:
-			var at2 := _g(c2.x, c2.y)
-			_box(Vector3(0.22, 1.4, 0.22), at2 + Vector3(0, 0.7, 0), stone, fence)
-			_box(Vector3(0.28, 0.1, 0.28), at2 + Vector3(0, 1.45, 0), dark, fence)
+	for sp2 in spans:   # a span every 1.6, a broken one here and there
+		var pa: Vector3 = _g(sp2[0].x, sp2[0].y)
+		var pb: Vector3 = _g(sp2[1].x, sp2[1].y)
+		var n := maxi(1, int(round(pa.distance_to(pb) / 1.6)))
+		var yaw := atan2(pb.x - pa.x, pb.z - pa.z) - PI / 2.0
+		for j in n:
+			_kit("fence_broken" if _rng.randf() < 0.2 else "fence", pa.lerp(pb, (j + 0.5) / n), yaw, 0.4, fence)
+		for c3 in [pa, pb]:
+			_kit("fence_pillar", c3, yaw, 0.4, fence)
 	# --- dead trees and two lanterns on posts by the tomb path
-	_dead_tree(_g(5.4, -2.5), bark, 2.8)
-	_dead_tree(_g(6.0, 2.6), bark, 3.3)
-	_dead_tree(_g(-3.4, 2.3), bark, 2.2)
+	_dead_tree(_g(5.4, -2.5), 2.8)
+	_dead_tree(_g(6.0, 2.6), 3.3)
+	_dead_tree(_g(-3.4, 2.3), 2.2)
 	# --- up front: a grave dug and waiting, its earth heaped, a spade in it; a heap of bones by the path
 	_own("open_grave", _g(-2.4, -1.3), face + 0.2, 0.9)
 	_kh("ribcage", _g(-2.0, 1.9), 0.4, 0.3)
@@ -1042,53 +1009,13 @@ func _add_yard(_th: Array) -> void:
 	_drift(Color("7f9a8c"), 0.05, 22, 0.035)
 
 
-func _grave(at: Vector3, yaw: float, mat: Material) -> void:
-	if Model.kits_on:   # A2: the Halloween pack's stones and crosses, some broken, on a mound of dug earth
-		var k: String = ["gravestone", "gravemarker_A", "gravemarker_B", "grave_A", "grave_B", "grave_A_destroyed"][_rng.randi() % 6]
-		var kg := _kit(k, at, yaw, 0.4)
-		if kg:
-			kg.rotation.z = _rng.randf_range(-0.08, 0.08)
-			return
-	var g := Node3D.new()
-	g.position = at
-	g.rotation.y = yaw
-	g.rotation.z = _rng.randf_range(-0.1, 0.1)
-	_props_root.add_child(g)
-	var kind := _rng.randi() % 3
-	var h := _rng.randf_range(0.45, 0.75)
-	if kind == 2:   # a cross
-		_box(Vector3(0.09, h + 0.2, 0.09), Vector3(0, (h + 0.2) / 2.0, 0), mat, g)
-		_box(Vector3(0.36, 0.09, 0.09), Vector3(0, h * 0.85, 0), mat, g)
-	else:   # a headstone, rounded at the top or square
-		_box(Vector3(0.44, h, 0.12), Vector3(0, h / 2.0, 0), mat, g)
-		if kind == 0:
-			_mesh(_cyl(0.22, 0.22, 0.12), mat, Vector3(0, h, 0), Vector3(PI / 2.0, 0, 0), g)
-	# the mound in front of it
-	var mound := _box(Vector3(0.5, 0.08, 0.8), Vector3(0, 0.04, 0.5), _rock_mat(Color("2e2a22")), g)
-	mound.rotation.x = 0.02
+func _grave(at: Vector3, yaw: float) -> void:
+	var k: String = ["gravestone", "gravemarker_A", "gravemarker_B", "grave_A", "grave_B", "grave_A_destroyed"][_rng.randi() % 6]
+	_kit(k, at, yaw, 0.4).rotation.z = _rng.randf_range(-0.08, 0.08)
 
 
-func _dead_tree(at: Vector3, mat: Material, h: float) -> void:
-	if Model.kits_on and _kit("tree_dead_large" if h > 2.6 else "tree_dead_medium", at, _rng.randf_range(0, TAU), h / 4.2) != null:
-		return
-	var t := Node3D.new()
-	t.position = at
-	t.rotation.y = _rng.randf_range(0, TAU)
-	_props_root.add_child(t)
-	_mesh(_cyl(0.07, 0.16, h), mat, Vector3(0, h / 2.0, 0), Vector3(_rng.randf_range(-0.08, 0.08), 0, _rng.randf_range(-0.08, 0.08)), t)
-	for j in 5:
-		var y := h * _rng.randf_range(0.45, 0.95)
-		var ln := _rng.randf_range(0.5, 1.1) * (1.2 - y / h)
-		var b := Node3D.new()
-		b.position = Vector3(0, y, 0)
-		b.rotation = Vector3(0, TAU * j / 5.0 + _rng.randf_range(-0.4, 0.4), _rng.randf_range(0.6, 1.1))
-		t.add_child(b)
-		_mesh(_cyl(0.015, 0.045, ln), mat, Vector3(0, ln / 2.0, 0), Vector3.ZERO, b)
-		var tw := Node3D.new()
-		tw.position = Vector3(0, ln * 0.7, 0)
-		tw.rotation.z = _rng.randf_range(-0.9, -0.5)
-		b.add_child(tw)
-		_mesh(_cyl(0.008, 0.02, ln * 0.5), mat, Vector3(0, ln * 0.25, 0), Vector3.ZERO, tw)
+func _dead_tree(at: Vector3, h: float) -> void:
+	_kit("tree_dead_large" if h > 2.6 else "tree_dead_medium", at, _rng.randf_range(0, TAU), h / 4.2)
 
 
 ## Where your dead stand at home: around the fire on its far side, the hero in the middle of the near ring, a wider
@@ -2286,7 +2213,7 @@ func _remains(f: Figure) -> void:
 	if mt != "bone":
 		_splat(f, mt)
 		return
-	if not _rich() or not Model.kits_on:
+	if not _rich():
 		return
 	var r := _mess_rng(f)
 	var parts := ["skull", "bone_A", "bone_B", "bone_C", "bone_A"]
@@ -2996,32 +2923,6 @@ func _kit_walls(gate: int, th: Array) -> void:
 	for at in [Vector3(-3.7, 1.55, -4.6), Vector3(3.7, 1.55, -4.6)]:   # torches on the wall
 		_kit("torch_mounted", at, 0.0, 0.7)
 		_light(at + Vector3(0, 0.4, 0.4), th[3], 5.0)
-
-
-## The tomb built in code (before the art round, or without the packs).
-func _tomb_built(tomb: Node3D, stone: Material, dark: Material, iron: Material) -> void:
-	_box(Vector3(2.4, 0.12, 0.7), Vector3(0, 0.06, 1.05), stone, tomb)
-	_box(Vector3(2.6, 0.12, 0.5), Vector3(0, 0.06, 1.3), dark, tomb)
-	_box(Vector3(2.2, 1.9, 1.6), Vector3(0, 1.07, 0), stone, tomb)
-	_box(Vector3(2.5, 0.16, 1.9), Vector3(0, 2.08, 0.05), dark, tomb)
-	var roof := PrismMesh.new()
-	roof.size = Vector3(2.5, 0.7, 1.9)
-	_mesh(roof, dark, Vector3(0, 2.51, 0.05), Vector3.ZERO, tomb)
-	for x in [-0.85, 0.85]:
-		_mesh(_cyl(0.11, 0.13, 1.85), stone, Vector3(x, 1.05, 0.88), Vector3.ZERO, tomb)
-	_box(Vector3(0.8, 1.3, 0.06), Vector3(0, 0.77, 0.81), _rock_mat(Color("120f0d")), tomb)
-	_box(Vector3(0.7, 0.04, 0.02), Vector3(0, 0.95, 0.85), iron, tomb)
-	_box(Vector3(0.03, 1.2, 0.02), Vector3(0, 0.77, 0.85), iron, tomb)
-	var slit := _box(Vector3(0.5, 0.05, 0.02), Vector3(0, 0.16, 0.84), _glow(Color("8fd0b0"), 1.6), tomb)
-	slit.name = "doorlight"
-	_box(Vector3(0.06, 0.5, 0.06), Vector3(0, 3.0, 0.4), stone, tomb)
-	_box(Vector3(0.3, 0.06, 0.06), Vector3(0, 3.1, 0.4), stone, tomb)
-	var gl := OmniLight3D.new()
-	gl.light_color = Color("8fd0b0")
-	gl.omni_range = 2.2
-	gl.light_energy = 0.6
-	gl.position = Vector3(0, 0.4, 1.3)
-	tomb.add_child(gl)
 
 
 # ---------- Q1: set dressing round the edges

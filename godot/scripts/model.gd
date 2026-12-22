@@ -21,7 +21,6 @@ const TIER_COL := [Color("b4ab9d"), Color("7fd35a"), Color("5fa8f0"), Color("b68
 
 static var _grit: NoiseTexture2D
 const KayKit = preload("res://scripts/kaykit.gd")
-static var kits_on := true
 var _ap: AnimationPlayer      # its animations
 var _kit: Node3D
 var _idle := "idle"

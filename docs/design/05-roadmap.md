@@ -72,8 +72,8 @@ state of each area are in [08-art.md](08-art.md). Budget: under 1,000 triangles 
 | **O7** ✓ | Creatures and bosses | wolf, rat, bug, golem, devils, orc, ghosts, bat, slime, fly, the crystals, beasts and insects built in code, and a body of its own for each boss | bosses are mostly a bigger foe with a crown; five sources, five styles | every boss is recognised without its name |
 | **O8** ✓ | Our own clips | idle, walk, blows by weapon, cast, shoot, hit, fall, rise; one set per creature skeleton | the last thing on the shared KayKit rig | no KayKit clip is loaded; blows still land on the hit |
 | **O9** ✓ | Fight effects | the 11 effect sheets (blood, fire ring, smoke, hits, wisps...), rendered in Blender | cartoon bursts from a pack | same names, so `vfx.gd` is unchanged |
-| **O10** (faces ✓, items next) | Portraits and item pictures | the faces on cards, item and building pictures, rendered from the new models | flat drawn icons beside 3D bodies that will no longer match them | the face on a card is the body on the field. A choice of ours: they are our own drawings already, but would clash |
-| **O11** | Packs out | delete `kaykit`, `quaternius`, `kenney`, `oga` and `vfx` from `godot/art`, their import scripts and licences | 54 MB of files | no pack file is loaded; draw calls on High within 10% of today (town 1,099, camp 1,765) |
+| **O10** ✓ | Portraits and item pictures | the faces on cards, item and building pictures, rendered from the new models | flat drawn icons beside 3D bodies that will no longer match them | the face on a card is the body on the field. A choice of ours: they are our own drawings already, but would clash |
+| **O11** ✓ | Packs out | delete `kaykit`, `quaternius`, `kenney`, `oga` and `vfx` from `godot/art`, their import scripts and licences | 54 MB of files | no pack file is loaded; draw calls on High within 10% of today (town 1,099, camp 1,765) |
 
 Hardest: O6, O7 and O8. Each creature has its own skeleton and clips, so each needs its own work; split O7 by creature family into
 several PRs. Every art round posts before and after pictures from the game's own camera.
