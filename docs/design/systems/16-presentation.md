@@ -129,6 +129,21 @@ nothing there rolls, spends or changes the save (`L_Living` in `game/living.gd` 
   village looks open, shut, allied or gone. Gates show if they are cleared, cursed or folding.
 - **The camp.** Some of the dead pace a watch, dig at the open grave or spar; the rest keep to the fire.
 
+**The valley pages (B1).** Built like the fight screen: pictures first, the words on hover, rules behind *How it works*.
+
+- **Gates.** One row of doorways, one per gate: rank, boss, level for you in its colour, a diamond per difficulty
+  cleared, signs for a curse, a rewrite, the rival or a fold; bars when sealed. Pressing one opens it below
+  (`gpick`): difficulties, what they change, run prep, Enter and Sweep in one panel. The army, its omens and
+  *Rest until dawn* sit above.
+- **Map.** A gate on the map opens the same panel. Known places are signs, a row a kind: gold dots are road steps, a
+  green mark means there is something to do there.
+- **War table.** Tonight's order is one card (who leads, who goes, the odds of the three steps, nights, Send). Below it
+  each gate is listed once, with its difficulties as a row of their own and only that gate's hunts.
+- **Rift, Tower, Trials.** The way in comes first; unseen wardens are only the "?" on the climb.
+
+The rules side is `gates_board`, `gate_panel` and `war_order` in `game/screens.gd`; the drawing is `_gboard`, `_gpan`
+and `_wsend` in `scripts/screens.gd`.
+
 ## Sound (`sound.gd`)
 
 Since A6 (#184) the game plays recorded sound where it has one (CC0, except the music: since A8 it comes from credited dark PS1-horror packs) (`godot/audio`, sources in `audio/CREDITS.md`): a

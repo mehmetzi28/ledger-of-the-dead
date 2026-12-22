@@ -136,7 +136,7 @@ static func data() -> Variant:   # {key: data} of the screens the page placed, o
 		elif k == "bstrip": o[k] = _lists.get(k)
 		elif k == "places" or k == "doors": o[k] = _lists.get(k)
 		elif k.begins_with("vcard:"): o[k] = vcard(k.substr(6))
-		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k.begins_with("pit:") or k.begins_with("god:") or k == "crplan" or k.begins_with("gdn:") or k.begins_with("cons:") or k.begins_with("ws:") or k == "hforge" or k == "trial" or k == "tower" or k == "runs" or k == "purse" or k == "homes" or k == "hsubs" or k == "goals" or k == "status" or k == "corr" or k == "notes" or k == "dawn" or k.begins_with("prep:") or k == "command" or k == "loadouts" or k == "win" or k == "fell" or k == "hunt": o[k] = _lists.get(k)
+		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k.begins_with("pit:") or k.begins_with("god:") or k == "crplan" or k.begins_with("gdn:") or k.begins_with("cons:") or k.begins_with("ws:") or k == "hforge" or k == "trial" or k == "tower" or k == "runs" or k == "purse" or k == "homes" or k == "hsubs" or k == "goals" or k == "status" or k == "corr" or k == "notes" or k == "dawn" or k.begins_with("prep:") or k == "command" or k == "loadouts" or k == "win" or k == "fell" or k == "hunt" or k == "gboard" or k == "gpan" or k == "wtgt" or k == "wsend" or k == "trialb": o[k] = _lists.get(k)
 	return o
 
 static func _place(k: String) -> String:
@@ -197,6 +197,161 @@ static func gate_card(i: int) -> Dictionary:
 	return o
 
 static var _gate_body := {}
+
+# ------------------------------------------------------------------ The gates (B1)
+# Every gate as an arch in one row, and one panel for the gate you look at: how hard, the foes' weaknesses, the
+# difficulty, the run prep and Enter. The numbers and rules are the gate's web card's (gateHTML), cut into its parts.
+static func _boxes(tree: Array, cls: String, out: Array = []) -> Array:   # every box of that class, in order
+	for n in tree:
+		if n is Dictionary:
+			if J.s(n.get("cls", "")).split(" ").has(cls): out.append(n)
+			else: _boxes(n.get("kids", []), cls, out)
+	return out
+
+static func gate_shown(i: int) -> bool:   # the abbey stays unnamed until the Throne has fallen
+	return not J.eq(float(i), L_GameData.ABBEY) or J.t(L_GameAbbey.abbeyOpen()) or J.t(L_GameAbbey.throneDown())
+
+static func gate_shut(i: int) -> bool:
+	return J.t(L_GameAbbey.gateLocked(float(i))) or (J.eq(float(i), L_GameData.ABBEY) and not J.t(L_GameAbbey.abbeyOpen()))
+
+static func gate_sel() -> int:   # the gate last looked at; at first the deepest one you are ready for
+	var want = J.g(L_UiIcons.ui, "gsel")
+	var n := int(J.length_(L_GameData.DUNGEONS))
+	if want != null and int(J.n(want)) >= 0 and int(J.n(want)) < n and gate_shown(int(J.n(want))): return int(J.n(want))
+	var lvl := J.n(J.g(J.g(S(), "player"), "lvl"))
+	for i in range(n - 1, 0, -1):
+		if not gate_shut(i) and lvl >= J.n(L_GameData.tierRec(float(i), L_GameGateRules.heatOf(float(i)))): return i
+	return 0
+
+static func _danger(i: int) -> Array:   # [word, recommended level]: the same steps as gateHTML's
+	var rec := J.n(L_GameData.tierRec(float(i), L_GameGateRules.heatOf(float(i))))
+	var d := J.n(J.g(J.g(S(), "player"), "lvl")) - rec
+	return ["Deadly" if d < -2.0 else ("Hard" if d < 0.0 else ("Fair" if d <= 3.0 else "Easy")), rec]
+
+static func gates_html() -> String:
+	var h := "<section class=\"win\" aria-labelledby=\"h-gates\"><h2 class=\"win-h\" id=\"h-gates\">Open gates</h2>"
+	var head := J.s(hunt_place(L_UiValley.gateArmyHTML()))   # the army, the omens and the way to end the day
+	h += head
+	h += J.s(L_UiRivalTrials.rivalWarnHTML()) + J.s(L_GameRivalArc.arcGateHTML())
+	h += gates_board() + gate_panel(gate_sel())
+	h += J.s(L_UiValley.valleyNotesHTML()) + J.s(L_UiValley.nemStripHTML()) + J.s(L_UiValley.stepsLinkHTML(L_UiPanels.stepsDone()))
+	if head == "": h += "<div class=\"btns\"><button class=\"btn small\" data-a=\"rest\">Rest until dawn</button></div>"
+	return h + "</section>"
+
+static func gates_board() -> String:
+	var sel := gate_sel()
+	var rv := -1
+	if J.t(L_GameRivalTrials.rivalWarned()): rv = int(J.n(J.g(L_GameRivalTrials.rv(), "gi")))
+	var tiles := []
+	for i in int(J.length_(L_GameData.DUNGEONS)):
+		if not gate_shown(i): continue
+		var o := _gate_look(i)
+		var stars := []
+		for x in J.to_array(L_UiPanels.gateStars(float(i))): stars.append(J.t(x))
+		o["stars"] = stars
+		o["sel"] = i == sel
+		o["rival"] = i == rv
+		o["rw"] = J.s(L_UiValley.rwLineHTML(float(i))) != ""
+		o["fold"] = J.s(L_GameDeep.dpGateLine(float(i))) != ""
+		var tip: Array = [o.name]
+		if o.shut: tip.append(o.shutw)
+		else: tip.append(tx(o.dk + " for you") + " · " + tx("Recommended Lv " + J.s(o.rec) + "+"))
+		if o.cursed: tip.append(tx("Cursed") + ": " + tx(J.g(J.gi(L_GameGateRules.MODS, L_GameGateRules.gateMod(float(i))), "name")))
+		if o.rival: tip.append(J.s(J.g(L_GameRivalTrials.rv(), "name")))
+		o["tip"] = "\n".join(PackedStringArray(tip))
+		tiles.append(o)
+	_lists["gboard"] = {"k": "gboard", "tiles": tiles}
+	return _place("gboard")
+
+static func _gate_look(i: int) -> Dictionary:   # a gate's face: rank, name, colours, its boss once met, how hard it is
+	var D_ = J.gi(L_GameData.DUNGEONS, float(i))
+	var GL = J.gi(L_Scenes.BOSS_LOOK, J.gi(J.g(D_, "boss"), 0.0))
+	if not J.t(GL): GL = ["#1a1714", "#5a4a3a"]
+	var met := J.t(L_UiPanels.bossMet(float(i)))
+	var shut := gate_shut(i)
+	var dn := _danger(i)
+	var two := J.eq(float(i), L_GameData.ABBEY) and not J.t(L_GameAbbey.abbeyOpen())
+	return {"i": i, "rank": J.s(J.gi(L_GameData.RANKS, float(i))), "name": tx(J.g(D_, "name")), "g1": J.s(GL[0]), "g2": J.s(GL[1]),
+		"shut": shut, "shutw": tx("Sealed · two keys") if two else tx("Sealed") + " · " + tx("Lv") + " " + J.s(J.g(J.gi(L_GameData.RK, float(i)), "unlock")),
+		"lv": "" if two else J.s(J.g(J.gi(L_GameData.RK, float(i)), "unlock")),
+		"met": met, "boss": tx(J.gi(J.g(D_, "boss"), 0.0)) if met else "???", "dk": dn[0], "rec": dn[1], "cursed": J.t(L_GameGateRules.gateMod(float(i))) and not shut,
+		"ic": _ic(L_UiIcons.ico(J.gi(J.g(D_, "boss"), 0.0), float(i), {"boss": true})) if met else {}}
+
+static func gate_panel(i: int) -> String:
+	var o := _gate_look(i)
+	var D_ = J.gi(L_GameData.DUNGEONS, float(i))
+	o["k"] = "gpan"
+	o["blurb"] = tx(J.g(D_, "blurb"))
+	if J.eq(float(i), L_GameData.ABBEY) and not J.t(L_GameAbbey.abbeyOpen()):   # the abbey's door: its two keys
+		o["keys"] = true
+		var body := []
+		for n in _inner(_tree(J.s(L_UiValley.abbeyDoorHTML())), "g-body"):
+			if J.s(n.get("t", "")) != "h" and J.s(n.get("text", "")) != o.blurb: body.append(n)
+		o["body"] = body
+		_lists["gpan"] = o
+		return _place("gpan")
+	_in_gate = true
+	var tree := _tree(J.s(L_UiValley.gateHTML(float(i))))
+	_in_gate = false
+	o["danger"] = tx(o.dk + " for you")
+	o["recw"] = tx("Recommended Lv " + J.s(o.rec) + "+")
+	o["extra"] = _boxes(tree, "curse-line") + (_tree(J.s(L_GameDeep.dpGateLine(float(i)))) if J.s(L_GameDeep.dpGateLine(float(i))) != "" else [])
+	var facts := ""   # what to bring: armour, weaknesses, what its strikers deal
+	var ar = J.gi(J.g(L_GameData.DIFF, "armor"), float(i))
+	if J.t(ar): facts += J.s(L_UiPanels.armorTag(ar)) + " &middot; "
+	o["body"] = _tree("<div class=\"gate\"><div class=\"g-body\"><div class=\"meta\">" + facts + J.s(L_UiPanels.resTag(J.gi(L_GameData.GATE_RES, float(i)), J.gi(L_GameData.GATE_HITS, float(i)))) + "</div></div></div>")
+	o["body"] = _boxes(o.body, "meta") if not _boxes(o.body, "meta").is_empty() else _inner(o.body, "g-body")
+	var best = J.gi(J.g(J.g(S(), "rec"), "fast"), float(i)) if J.t(J.g(S(), "rec")) and J.t(J.g(J.g(S(), "rec"), "fast")) else null
+	if J.t(best): o["best"] = tx("Best " + J.s(J.g(best, "t")) + (" turn" if J.eq(J.g(best, "t"), 1.0) else " turns"))
+	var stars = L_UiPanels.gateStars(float(i))
+	var heats := []
+	for b in _btns(tree):
+		var a := J.s(b.get("a", ""))
+		if a == "heat":
+			var lv := int(J.s(b.k).get_slice("|", 1))
+			heats.append({"a": a, "k": b.k, "lv": lv, "name": tx(J.g(J.gi(L_GameGateRules.HEAT, float(lv)), "name")), "rec": J.s(L_GameData.tierRec(float(i), float(lv))) + "+",
+				"on": b.get("on", true), "sel": b.get("sel", false), "clr": J.t(J.gi(stars, float(lv))), "tip": J.s(b.get("tip", ""))})
+		elif a == "enter":
+			o["enter"] = {"a": a, "k": b.k, "label": J.s(b.label), "on": b.get("on", true), "tip": J.s(b.get("tip", "")), "primary": true}
+		elif a == "sweep":
+			o["sweep"] = {"a": a, "k": b.k, "label": J.s(b.label), "on": b.get("on", true), "tip": J.s(b.get("tip", ""))}
+	o["heats"] = heats
+	var hx := _boxes(tree, "heat")
+	var more := []
+	if not hx.is_empty():
+		for n in hx[0].get("kids", []):
+			if J.s(n.get("t", "")) != "btn": more.append(n)
+	if J.lt(L_GameGateRules.gateFarm(float(i)), 1.0) and not o.shut:
+		more += _tree("<p class=\"q-note\">Rewards " + J.s(J.m_round(J.n(L_GameGateRules.gateFarm(float(i))) * 100.0)) + "% &middot; Hard+ full</p>")
+	o["rest"] = more
+	var open = J.g(L_UiIcons.ui, "gdet")
+	o["more"] = {"a": "gdet", "k": J.s(open) if open != null else str(i), "label": tx("Hide details" if open != null else "Details"), "on": true}
+	if open != null: o["det"] = _inner(_tree(J.s(L_UiValley.gateDetHTML(float(i)))), "g-rows") + _tree("<p class=\"q-note\">" + J.s(D_.get("blurb")) + "</p>")
+	if not o.shut: _panel_prep(o)
+	_lists["gpan"] = o
+	return _place("gpan")
+
+static func _panel_prep(o: Dictionary) -> void:   # the brews to arm, all kinds in one row, and what else goes with a run
+	var html := J.s(L_UiValley.prepHTML())
+	if html == "": return
+	var tiles := []
+	for kind in J.to_array(L_GameBrew.PREP_KINDS):
+		var key := "prep:" + J.s(kind)
+		if not active.has(key): continue
+		active.erase(key)
+		for t in _lists[key].tiles:
+			t["kind"] = J.s(kind)
+			t["tip"] = _lists[key].name + ": " + t.name + "\n" + t.tip
+			tiles.append(t)
+	var rest := []
+	for n in _inner(_tree(html), "prep"):
+		var t := J.s(n.get("t", ""))
+		if t == "h" or t == "screen" or n.get("fold", false) or (t == "p" and J.s(n.get("text", "")) == tx("Run prep")): continue
+		rest.append(n)
+	o["prep"] = tiles
+	o["preph"] = tx("Run prep")
+	o["prepq"] = tx("Armed brews go with your next gate run, one of each kind, while your stash lasts. A banner goes with each raid you order tonight.")
+	o["lines"] = rest
 
 # a skill (skillsHTML): its sigil, name and rank drawn by the screen; its lines and buttons from the web row
 static func skill_place(sk, rk, lines, btn, locked) -> Variant:
@@ -579,13 +734,19 @@ static func places_place(known, sel) -> Variant:   # the known places, grouped b
 			lk["here"] = J.eq(id, L_GameMap.mapPos())
 			lk["sel"] = J.eq(id, sel)
 			lk["tip"] = tx(J.gi(L_UiMap.KIND_NAME, lk.kind))
+			if lk.kind == "grave" or lk.kind == "field" or J.t(L_GameRoads.isSite(id)):   # something to do there now
+				lk["ready"] = J.t(L_GameMap.siteReady(id))
 			tiles.append(lk)
 		if not tiles.is_empty(): groups.append({"h": tx(heads[gi]), "tiles": tiles})
-	_lists["places"] = {"k": "places", "groups": groups, "steps": tx("steps")}
+	_lists["places"] = {"k": "places", "groups": groups, "steps": tx("steps"), "l": {"y": tx("Ready"), "n": tx("Resting")}}
 	return _place("places")
 
 static func vcard_place(id) -> Variant:   # a known place's card: its glyph, name and kind drawn, the rest from the page
 	if not native or _in_vcard: return null
+	var nd = J.gi(L_GameMap.VALLEY_NODES, id)
+	if J.eq(J.g(nd, "k"), "gate"):   # B1: a gate on the map is the same panel as on the Gates page
+		var g := int(J.n(J.g(nd, "g")))
+		return gate_panel(g) + ("<div class=\"btns\"><button class=\"btn small\" data-a=\"gsub\" data-k=\"rift\">The Rift lies under it</button></div>" if g == 5 and J.t(L_GameSkillsMarket.riftOpen()) else "")
 	return _place("vcard:" + J.s(id))
 
 static func vcard(id: String) -> Dictionary:
@@ -1077,6 +1238,7 @@ static func picks(kind: String, list, html) -> Variant:
 					t["g"] = tk[0]
 			elif J.eq(J.g(x, "k"), "gate"):
 				t["rank"] = J.s(J.gi(L_GameData.RANKS, J.g(x, "di"))); t["ri"] = int(J.n(J.g(x, "di")))
+				if J.t(J.g(x, "h")): t["tip"] = J.s(J.g(J.gi(L_GameData.DUNGEONS, J.g(x, "di")), "name")) + " · " + tx(J.g(J.gi(L_GameGateRules.HEAT, J.g(x, "h")), "name"))
 			else:
 				t["g"] = J.s(J.g(x, "k"))
 		elif kind == "task" and t.a == "apsel":
@@ -1277,8 +1439,78 @@ static func trial_place(p, left, sub, html) -> Variant:
 		var M = J.gi(L_GameGateRules.MODS, k)
 		mods.append({"k": J.s(k), "name": tx(J.g(M, "name")), "desc": tx(J.g(M, "desc"))})
 	_lists["trial"] = {"k": "trial", "ic": _ic(L_UiIcons.ico(J.gi(J.g(D, "boss"), 0.0), 5.0, {"boss": true})), "name": tx(J.g(D, "name")),
-		"di": int(J.n(J.g(p, "di"))), "sub": _tree("<span class=\"u-sub\">" + J.s(sub) + "</span>"), "left": int(J.n(left)), "mods": mods}
+		"di": int(J.n(J.g(p, "di"))), "sub": _tree("<span class=\"u-sub\">" + J.s(sub) + "</span>"), "left": int(J.n(left)), "mods": mods,
+		"enter": _btn("trial", null, "Enter the Trial · 1 watch", J.t(L_GameRivalTrials.trialReady()))}
 	return _place("trial")
+
+static func trial_best(wb, ever) -> String:   # your two scores, side by side
+	var rows := []
+	for x in [["Your best this week", wb], ["Your best ever", ever]]:
+		var has := J.t(x[1])
+		rows.append({"t": tx(x[0]), "v": J.s(J.g(x[1], "s")) if has else "", "sub": tx("day " + J.s(J.g(x[1], "day"))) if has else tx("not yet")})
+	_lists["trialb"] = {"k": "trialb", "rows": rows}
+	return _place("trialb")
+
+# ------------------------------------------------------------------ The war table (B1)
+# Tonight's order on one card (who leads, who goes, the odds of each step, how long, Send), then the choices under it:
+# one tile per gate with its difficulty as a row of its own, the hunts of that gate only, the commander, the squad.
+static func _face(m) -> Dictionary:
+	return {"ic": _ic(L_UiIcons.ico(J.g(m, "kind") if J.t(J.g(m, "kind")) else J.g(m, "name"), J.g(m, "rankI"), m)),
+		"tip": J.s(J.g(m, "nick")) + " · " + tx(J.g(J.gi(L_GameData.ROLES, J.g(m, "role")), "label")) + " · " + tx("Lv") + " " + J.s(J.g(m, "lvl"))}
+
+static func war_order(o: Dictionary) -> String:
+	var t = o.t
+	var squad := []
+	for m in J.to_array(J.mc_slice(o.units, 1.0)): squad.append(_face(m))
+	var steps := []
+	var need := {"approach": ["van", "no vanguard"], "fight": ["fight", "no striker or reaper"], "haul": ["mend", "no mender: half the spoils lost"]}
+	for k in J.to_array(o.steps):
+		steps.append({"name": tx(J.gi(L_GameExp.EXP_STEP_NAME, k)), "p": int(J.n(J.m_round(J.n(J.gi(o.p, k)) * 100.0))),
+			"warn": "" if J.t(J.g(o.cv, need[J.s(k)][0])) else tx(need[J.s(k)][1])})
+	var lines := ""
+	if J.gt(L_GameExp.expPatrol(), 0.0): lines += "<p class=\"u-sub war-note\">The Inquisition patrols the roads: the Approach is " + J.s(J.m_round(J.n(L_GameExp.expPatrol()) * 100.0)) + "% harder.</p>"
+	lines += J.s(L_UiTown.siegeWarNote())
+	var intel := J.s(L_GameCuts.cutIntelHTML(t, o.units))
+	var ready := J.gt(o.n, 0.0)
+	_lists["wsend"] = {"k": "wsend", "lead": _face(o.c), "squad": squad, "max": int(J.n(o.max)), "steps": steps,
+		"nights": _btns(_tree(J.s(o.nights))) if o.nights != "" else [],
+		"send": _btn("raid", null, "Send on " + J.s(L_GameExp.tName(t)) + " · " + J.s(J.m_round(J.n(L_GameExp.expNightOdds(o.units, t, {})) * 100.0)) + "% a night", ready, true, "" if ready else "Pick at least one follower"),
+		"rest": _tree(lines) if lines != "" else [], "extra": _tree(intel) if intel != "" else [],
+		"hint": tx("An expedition is an order for tonight: the squad fights the rest of today's runs with you and marches when the day ends. Each night has three steps: a vanguard covers the Approach, strikers and reapers the Fight, a mender the Haul. Away, each keeps its place in the army or the Reserve. Cancel any time before nightfall.")}
+	var h := _place("wsend")
+	# where: a gate once, at the difficulty in hand if the squad may try it there
+	var gate := J.eq(J.g(t, "k"), "gate")
+	var hot := J.n(J.g(t, "h")) if gate and J.t(J.g(t, "h")) else 0.0
+	var byd := {}   # gate -> {difficulty: target}
+	var spots := []
+	var hunts := []
+	for x in J.to_array(o.T):
+		var di := int(J.n(J.g(x, "di")))
+		if J.eq(J.g(x, "k"), "hunt"):
+			if J.eq(J.g(x, "di"), J.g(t, "di")): hunts.append(x)
+		elif J.eq(J.g(x, "k"), "gate"):
+			if not byd.has(di):
+				byd[di] = {}
+				spots.append(di)
+			byd[di][J.n(J.g(x, "h")) if J.t(J.g(x, "h")) else 0.0] = x
+		else: spots.append(x)
+	var list := []
+	for x in spots:
+		if x is int: list.append(byd[x][hot] if byd[x].has(hot) else byd[x].values()[0])
+		else: list.append(x)
+	h += "<p class=\"group-h\">Target</p>" + J.s(picks("rtgt", list, J.mc_join(J.mc_map(list, o.chip), "")))
+	var gdi := int(J.n(J.g(t, "di")))
+	if gate and byd.has(gdi) and byd[gdi].size() > 1:
+		var hs := []
+		for xh in byd[gdi]:
+			hs.append({"a": "rtgt", "k": J.s(L_GameExp.tKey(byd[gdi][xh])), "lv": int(xh), "name": tx(J.g(J.gi(L_GameGateRules.HEAT, xh), "name")), "rec": "", "on": true, "sel": xh == hot, "tip": ""})
+		_lists["wtgt"] = {"k": "heats", "heats": hs}
+		h += _place("wtgt")
+	if not hunts.is_empty():
+		h += "<p class=\"group-h\">Hunts &middot; " + J.s(J.g(J.gi(L_GameData.DUNGEONS, float(gdi)), "name")) + "</p>" + J.s(picks("hunt", hunts, J.mc_join(J.mc_map(hunts, o.chip), "")))
+	if J.length_(o.cmds) > 1.0:
+		h += "<p class=\"group-h\">Commander</p>" + J.s(picks("rcmd", o.cmds, o.cmdh))
+	return h + "<p class=\"group-h\">Squad &middot; " + J.s(o.n) + "/" + J.s(o.max) + "</p>" + J.s(picks("rsq", o.sq, o.sqh))
 
 # ------------------------------------------------------------------ The Hell Tower (R63 B)
 # the climb so far: ten stretches of ten floors, filled to the best floor, each crowned by its warden (a face once seen)
@@ -1373,7 +1605,7 @@ static func hunt_place(html) -> Variant:
 	_lists["hunt"] = {"k": "hunt", "used": int(J.n(L_GameSkillsMarket.armyUsed())), "slots": int(J.n(L_GamePlayer.slots())),
 		"hp": int(hp), "mx": int(mx), "down": down, "hurt": hurt, "faces": faces, "extra": _tree(extra) if extra != "" else [], "omen": om, "tmr": tm,
 		"l": {"army": tx("Army"), "health": tx("Health"), "down": tx("down"), "hurt": tx("wounded"), "whole": tx("All whole"),
-			"page": tx("Army page"), "today": tx("Omen today"), "tmr": tx("Tomorrow"), "by": tx("foreseen by")}}
+			"dawn": tx("Rest until dawn"), "today": tx("Omen today"), "tmr": tx("Tomorrow"), "by": tx("foreseen by")}}
 	return _place("hunt")
 
 static func hunt_on() -> bool:   # the gates page's head card shows the omens

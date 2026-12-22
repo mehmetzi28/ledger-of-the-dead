@@ -1,5 +1,10 @@
 {
  "TR_DICT": {
+  "Ready": "Hazır",
+  "Resting": "Dinleniyor",
+  "no vanguard": "öncü yok",
+  "no striker or reaper": "vurucu ya da biçici yok",
+  "no mender: half the spoils lost": "şifacı yok, ganimetin yarısı kaybolur",
   "Every fight begins with a ward worth #% of your max HP on you and #% of theirs on every minion": "Her dövüş, sende azami canının %#'i, her hizmetkârda kendi azami canının %#'i kadar kalkanla başlar",
   "every fight begins with a ward worth #% of your max HP on you and #% of theirs on every minion": "her dövüş, sende azami canının %#'i, her hizmetkârda kendi azami canının %#'i kadar kalkanla başlar",
   "Grows with Strength": "Güç ile büyür",
