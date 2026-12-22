@@ -6,9 +6,9 @@ from mathutils.bvhtree import BVHTree
 rnd = random.Random(7)
 COL = {
     "stone": "a09a8e", "stone2": "8b857a", "pale": "b3ab9a", "inset": "6f6a61", "void": "100e0d", "slate": "5a5752", "slate2": "4b4844",
-    "iron": "6e6a62", "rust": "8a5233", "steel": "77736c", "edge": "cbc5b6", "bone": "b5a98c", "bone2": "978a6e", "leather": "6a4632",
-    "earth": "3a3026", "gold": "8f7238", "cloth": "8a3a30", "page": "b8a988", "ink": "26211d", "string": "a39a86", "moss_stone": "56785c", "plaster": "9a8d74", "beam": "57442f", "tile": "8c5648", "tile2": "75493d", "roof": "8a8782", "roof2": "75726d", "thatch": "7a6a48", "canvas": "8c7d62", "soot": "2b2622",
-    "window": "eeb25c", "rose": "e8864a", "brew": "6fae74", "furnace": "f0a04c", "violet": "b45ce0", "black": "3a343c", "glow": "5f9a74", "wood": "7a5f47",
+    "iron": "6e6a62", "rust": "7b5e4b", "steel": "77736c", "edge": "cbc5b6", "bone": "b5a98c", "bone2": "978a6e", "leather": "6a4632",
+    "earth": "3a3026", "gold": "95803f", "cloth": "8a3a30", "page": "b8a988", "ink": "26211d", "string": "a39a86", "moss_stone": "56785c", "plaster": "9a8d74", "beam": "57442f", "tile": "8c5648", "tile2": "75493d", "roof": "8a8782", "roof2": "75726d", "thatch": "7a6a48", "canvas": "8c7d62", "soot": "2b2622",
+    "window": "eeb25c", "rose": "e8864a", "brew": "6fae74", "furnace": "f0a04c", "violet": "b45ce0", "black": "3a343c", "dirt": "5e4f3f", "moon": "4d6460", "eyes": "ff5a30", "rift": "9fe8c8", "glow": "5f9a74", "wood": "76634f",
 }
 parts = []
 
@@ -277,7 +277,7 @@ def finish(name, out, moss=0.0, grime=0.3, glow=False, shade=0.62, dist=1.2, see
             p = l.vert.co.lerp(ctr, .06)
             sh = occ(p, n) * .45 + whole[f[pid]][0] * .55
             c = base * (1 - shade * min(1, sh * 1.25)) * tint
-            if nm not in ("glow", "void", "window", "rose", "brew", "furnace", "violet"):
+            if nm not in ("glow", "void", "window", "rose", "brew", "furnace", "violet", "moon", "eyes", "rift"):
                 c *= 1 - grime * .55 * max(0, 1 - l.vert.co.z / (top * .45)) ** 1.5
                 if moss and nm not in ("iron", "rust", "earth"):
                     k = max(0, n.z - .1) * .7 + noise.noise(l.vert.co * 1.3 + Vector((seed, 0, 5))) * 1.1 + .28 * max(0, 1 - l.vert.co.z / (top * .5)) - .30
