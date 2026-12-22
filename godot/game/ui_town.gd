@@ -167,6 +167,7 @@ static func townPlanHTML(sel = null):
 	return (("<div class=\"tplan-wrap\">" + J.s(h)) + "</svg></div>")
 
 static func buildHTML():
+	if L_Screens.native: return L_Screens.town_html()   # B2
 	var _P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 	var h = ((((("<section class=\"win\" aria-labelledby=\"h-bld\"><h2 class=\"win-h\" id=\"h-bld\">The town</h2><h3 class=\"win-title\">You have " + J.s(L_UiPanels.gold(J.g(L_GameData.S, "gold")))) + " and ") + J.s(J.mc_toLocaleString(((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust")) if J.t((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust"))) else 0.0)))) + " dust</h3>") + J.s(L_UiPanels.brief("town", (("Build up the necropolis. Each building has " + J.s(L_GamePhasesTown.BUILD_MAX)) + " levels and its bonus lasts for the rest of this game. The higher levels need bone dust, which you get by salvaging gear on the Gear page."), "lede")))
 	if (J.t((L_UiIcons.ui.get("msg") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "msg"))) and J.t(J.g((L_UiIcons.ui.get("msg") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "msg")), "mk"))):
@@ -195,9 +196,7 @@ static func buildHTML():
 		var _t5 = (J.ge(J.g(L_GameData.S, "gold"), (c[0] if c is Array and c.size() > 0 else J.gi(c, 0.0))) if J.t(((not (dmg is Array or dmg is Dictionary or (dmg and dmg == dmg))) if (c is Array or c is Dictionary or (c and c == c)) else c)) else ((not (dmg is Array or dmg is Dictionary or (dmg and dmg == dmg))) if (c is Array or c is Dictionary or (c and c == c)) else c))
 		var can = (J.ge(((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust")) if J.t((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust"))) else 0.0), (c[1] if c is Array and c.size() > 1 else J.gi(c, 1.0))) if (_t5 is Array or _t5 is Dictionary or (_t5 and _t5 == _t5)) else _t5)
 		return (((((((((((((((((((("<button class=\"vb" + (" built" if (lv is Array or lv is Dictionary or (lv and lv == lv)) else "")) + (" dmg" if (dmg is Array or dmg is Dictionary or (dmg and dmg == dmg)) else "")) + (" can" if (can is Array or can is Dictionary or (can and can == can)) else "")) + "\" data-a=\"bsel\" data-k=\"") + J.s(k)) + "\" aria-pressed=\"") + J.s((J.eq(k, sel) if J.t((not (list is Array or list is Dictionary or (list and list == list)))) else (not (list is Array or list is Dictionary or (list and list == list)))))) + "\">") + J.s(L_Scenes.vbIcon(k, (0.0 if (dmg is Array or dmg is Dictionary or (dmg and dmg == dmg)) else lv)))) + "<span class=\"vb-n\">") + J.s(J.g(J.gi(L_GamePhasesTown.BUILD, k), "name"))) + "</span><span class=\"vb-lv\">Level ") + J.s(lv)) + "/") + J.s(L_GamePhasesTown.BUILD_MAX)) + "</span>") + "<span class=\"vb-st") + (" bad\">Damaged" if (dmg is Array or dmg is Dictionary or (dmg and dmg == dmg)) else (" ok\">Can build" if (can is Array or can is Dictionary or (can and can == can)) else "\">"))) + "</span>") + "</button>")
-	var _vs = L_Screens.bstrip_place(keys, sel, list) if not (plan is Array or plan is Dictionary or (plan and plan == plan)) else null
-	if _vs != null: h = J.s(h) + J.s(_vs)
-	else: h = (J.s(h) + ((((("<div class=\"village gs-vil" + (" listed" if (list is Array or list is Dictionary or (list and list == list)) else "")) + (" tp-phone" if (plan is Array or plan is Dictionary or (plan and plan == plan)) else "")) + "\" role=\"group\" aria-label=\"Buildings\">") + J.mc_join(J.mc_map(keys, _f4), "")) + "</div>"))
+	h = (J.s(h) + ((((("<div class=\"village gs-vil" + (" listed" if (list is Array or list is Dictionary or (list and list == list)) else "")) + (" tp-phone" if (plan is Array or plan is Dictionary or (plan and plan == plan)) else "")) + "\" role=\"group\" aria-label=\"Buildings\">") + J.mc_join(J.mc_map(keys, _f4), "")) + "</div>"))
 	var tog = (((((("<p class=\"vb-tog\"><button class=\"linkbtn\" data-a=\"bsel\" data-k=\"list\" aria-pressed=\"" + J.s(list)) + "\">Show every building as a list</button> <button class=\"linkbtn\" data-a=\"tmap\" aria-pressed=\"") + J.s((not J.eq((L_Scenes.VIEW.get("tmap") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "tmap")), "list")))) + "\">") + ("Show the plan of the town" if J.eq((L_Scenes.VIEW.get("tmap") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "tmap")), "list") else "Show the buildings as a strip")) + "</button></p>")
 	if not (plan is Array or plan is Dictionary or (plan and plan == plan)):
 		h = J.add(h, tog)
@@ -213,8 +212,6 @@ static func buildHTML():
 	return (J.s(h) + "</section>")
 
 static func bldRow(k_2 = null, so = null):   # one building's card (buildHTML's list)
-	var _n = L_Screens.bld_place(k_2)
-	if _n != null: return _n
 	var B = J.gi(L_GamePhasesTown.BUILD, k_2)
 	var lv_1 = L_GamePhasesTown.blRaw(k_2)
 	var dmg_1 = J.eq(J.g(L_GamePhasesTown.sg(), "dmg"), k_2)
@@ -389,6 +386,9 @@ static func raiseChanceEmb(c = null):
 	L_GameTown2.EMB_RAISING = false
 	return _rv2
 
+static func spiritRules():
+	return (((((((((((((("A body that fails its raise leaves a spirit of its kind " + J.s(J.m_round((J.n(L_GameSpirit.SPIRIT_CH) * 100.0)))) + "% of the time (") + J.s(J.m_round((J.n(L_GameSpirit.SPIRIT_CH_ELITE) * 100.0)))) + "% an elite, always a boss), if its kind has a kit or is a boss. Spirits ride in the lantern (") + J.s(L_GameSpirit.LANTERN)) + " places, ") + J.s(J.add(L_GameSpirit.LANTERN, L_GameSpirit.LANTERN_ALT))) + " with the Altar at level ") + J.s(L_GameSpirit.LANTERN_ALT_LV)) + ") and bank here when you come home; a run that falls loses them. At the Altar a spirit binds into a piece of gear as its soul socket: the kind's kit gives the power, by slot. Its strength grows with the spirit's gate and the kind's bestiary mastery (Ledgered x1.5). Rebinding destroys the old spirit. Every three Souls you did not spend in a run bank as one Soul Essence, which empowers a socket (+") + J.s(J.m_round((J.n(L_GameSpirit.SO_EMP) * 100.0)))) + "% a step, up to +") + J.s(J.m_round(((J.n(L_GameSpirit.SO_EMP) * J.n(L_GameSpirit.SO_EMP_MAX)) * 100.0)))) + "%).")
+
 static func spiritsHTML():
 	if not (L_GameSpirit.SPIRIT_ON is Array or L_GameSpirit.SPIRIT_ON is Dictionary or (L_GameSpirit.SPIRIT_ON and L_GameSpirit.SPIRIT_ON == L_GameSpirit.SPIRIT_ON)):
 		return ""
@@ -397,7 +397,7 @@ static func spiritsHTML():
 	var ks = J.mc_sort(J.mc_filter(J.call_static("Object", "keys", [((L_GameData.S.get("spirits") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spirits")) if J.t((L_GameData.S.get("spirits") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spirits"))) else {})]), _f1))
 	var sel = ((L_UiIcons.ui.get("spk") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "spk")) if J.mc_includes(ks, (L_UiIcons.ui.get("spk") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "spk"))) else null)
 	var alt = J.gt(L_GamePhasesTown.bl("altar"), 0.0)
-	var h = ((("<p class=\"group-h\">Spirit Ledger &middot; " + J.s(((L_GameData.S.get("essence") if L_GameData.S is Dictionary else J.g(L_GameData.S, "essence")) if J.t((L_GameData.S.get("essence") if L_GameData.S is Dictionary else J.g(L_GameData.S, "essence"))) else 0.0))) + " Soul Essence</p>") + J.s(L_UiPanels.brief("spirits", (((((((((((((("A body that fails its raise leaves a spirit of its kind " + J.s(J.m_round((J.n(L_GameSpirit.SPIRIT_CH) * 100.0)))) + "% of the time (") + J.s(J.m_round((J.n(L_GameSpirit.SPIRIT_CH_ELITE) * 100.0)))) + "% an elite, always a boss), if its kind has a kit or is a boss. Spirits ride in the lantern (") + J.s(L_GameSpirit.LANTERN)) + " places, ") + J.s(J.add(L_GameSpirit.LANTERN, L_GameSpirit.LANTERN_ALT))) + " with the Altar at level ") + J.s(L_GameSpirit.LANTERN_ALT_LV)) + ") and bank here when you come home; a run that falls loses them. At the Altar a spirit binds into a piece of gear as its soul socket: the kind's kit gives the power, by slot. Its strength grows with the spirit's gate and the kind's bestiary mastery (Ledgered x1.5). Rebinding destroys the old spirit. Every three Souls you did not spend in a run bank as one Soul Essence, which empowers a socket (+") + J.s(J.m_round((J.n(L_GameSpirit.SO_EMP) * 100.0)))) + "% a step, up to +") + J.s(J.m_round(((J.n(L_GameSpirit.SO_EMP) * J.n(L_GameSpirit.SO_EMP_MAX)) * 100.0)))) + "%)."), "q-note")))
+	var h = ((("<p class=\"group-h\">Spirit Ledger &middot; " + J.s(((L_GameData.S.get("essence") if L_GameData.S is Dictionary else J.g(L_GameData.S, "essence")) if J.t((L_GameData.S.get("essence") if L_GameData.S is Dictionary else J.g(L_GameData.S, "essence"))) else 0.0))) + " Soul Essence</p>") + J.s(L_UiPanels.brief("spirits", spiritRules(), "q-note")))
 	if not (alt is Array or alt is Dictionary or (alt and alt == alt)):
 		h = (J.s(h) + "<p class=\"q-note\">Build the Altar to bind spirits.</p>")
 		pass
@@ -1036,8 +1036,6 @@ static func siegeTownHTML():
 	return h
 
 static func siegePlanHTML():
-	var _n = L_Screens.siege_place()
-	if _n != null: return _n
 	var t = L_GameSiege2.siegeTier()
 	var W = (L_GamePhasesTown.SIEGE_WAVE if J.le(t, 1.0) else J.gi(L_GameSiege2.STIER_WAVES, (J.n(t) - 1.0)))
 	var rd = L_GameSiege2.siegeRoad()
