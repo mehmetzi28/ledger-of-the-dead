@@ -14,7 +14,7 @@ JavaScript names. How the halves fit together: [design/07-godot.md](design/07-go
 | `godot/scripts/` | The client: what the player sees and hears (below). Uses `preload` consts, not `class_name`. |
 | `godot/tests/` | The tests (one file per system, harness `game_tests.gd`), the balance bot (`balance_test.gd`) and the save fixtures (`fixtures/saves/day26.json`, `day101.json`). |
 | `godot/dev/` | Runners: `tests.gd`, `bots.gd`, `viewcheck.gd`, `gallery.gd`, `boot.gd`, `pagebench.gd`, `split.gd`, `profile.py`. |
-| `godot/art/` | `own/` (our models, built by `godot/dev/blender/`), `vfx/` (effect sheets). |
+| `godot/art/` | `own/` (our models, built by `godot/dev/blender/`), `vfx/` (effect sheets, by `effects.py`). |
 | `godot/fonts/` | Cinzel and EB Garamond (OFL). |
 | `docs/design/` | The game design document. `docs/tuning.md`: difficulty constants and their history. |
 
