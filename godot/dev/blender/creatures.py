@@ -953,4 +953,243 @@ def hunger(out):
     creature("hunger", out, 601, B, make, clips, gain=1.3)
 
 
-ALL = (hound, rat, beetle, mite, spider, crawler, imp, gargoyle, bat, fly, hunger)
+def _paws(B, col, col2, r, claw, tuft=.0):
+    """Four legs on a quad's bones: r is how thick the shoulder is, claw how long the claws are."""
+    for s in "lr":
+        for u, l, p, k in (("fu_", "fl_", "fp_", 1.0), ("bu_", "bl_", "bf_", 1.18)):
+            a, b, c = (Vector(B[n + s][1]) for n in (u, l, p))
+            tube(col, [a + Vector((0, 0, r * .6)), a.lerp(b, .45), b], [r * k, r * k * .95, r * .62], 8, None, .006)
+            if tuft:
+                for i in range(3):
+                    _tuft(col2, a.lerp(b, .35 + .3 * i) + Vector((a.x * .2, r * .6, 0)), (a.x * .5, .9, -.7), r * .35, tuft)
+            on(u + s)
+            tube(col, [b + Vector((0, 0, r * .15)), b.lerp(c, .5), c], [r * .62, r * .5, r * .48], 7, None, .004)
+            on(l + s)
+            w = r * .62
+            tube(col, [c + Vector((0, 0, .02)), Vector((c.x, c.y, w * .5))], [r * .48, r * .52], 7)
+            box(col2, w * 2, w * 2.9, w * .95, T(c.x, c.y - w * .7, 0), w * .3, .004, .8)
+            for i in range(4):
+                x = c.x + (i - 1.5) * w * .46
+                tube("bone2" if claw > .07 else "ink", [(x, c.y - w * 2.0, w * .42), (x, c.y - w * 2.1 - claw * .6, w * .4), (x, c.y - w * 2.1 - claw, .006)], [w * .2, w * .16, .002], 4)
+            on(p + s)
+
+
+def _maw(col, H, L, w, h, teeth, gape=.03):
+    """The lower jaw, from the head's joint forward."""
+    y, z = H[1] - .02, H[2] - h * 1.05
+    loft(col, [(y, z + .01, w * .95, h * .45), (y - L * .5, z - .01, w * .8, h * .38), (y - L * .9, z - .012, w * .55, h * .32), (y - L, z - .01, w * .3, h * .2)], 8)
+    for x in (-1, 1):
+        for i in range(teeth):
+            tube("bone", [(x * w * (.72 - .04 * i), y - L * (.35 + .58 * i / teeth), z + h * .2), (x * w * (.7 - .04 * i), y - L * (.36 + .58 * i / teeth), z + h * (.62 + .5 * (i == teeth - 1)))], [h * .16, .002], 4)
+    prism("maw", [(-w * .5, z + h * .3), (w * .5, z + h * .3), (w * .4, z + h * .36), (-w * .4, z + h * .36)], y - L * .8, y - .02, None, 0)
+
+
+def wolf(out):
+    """A dire wolf of the roads: a heavy ruff, a grey mask, one torn ear, old bites."""
+    H = (0, -.86, 1.12)
+    B = quad((.5, .84), (-.38, .9), H, 1.1, ((0, .24, -.1), (0, .24, -.16)))
+
+    def make():
+        hd = loft("fur", [(-.66, 1.14, .1, .11), (-.78, 1.17, .145, .14), (-.9, 1.17, .14, .125), (-.99, 1.13, .1, .09), (-1.12, 1.1, .072, .066), (-1.26, 1.085, .06, .055), (-1.3, 1.08, .03, .03)], 10)
+        cut(hd, *[ball("void", .034, T(x * .1, -.965, 1.19), 1, (1, 1.1, .7), keep=False) for x in (-1, 1)])
+        for x in (-1, 1):
+            ball("glow", .022, T(x * .09, -.965, 1.187), 1)
+            prism("fur2", [(-.06, .0), (.08, .015), (.06, .05), (-.05, .04)], -.02, .03, T(x * .095, -.955, 1.205, rz=x * 1.1), .006)
+            prism("fur2", [(-.055, 0), (.055, 0), (.03, .11), (0, .19 if x > 0 else .1), (-.035, .1)], -.018, .018, T(x * .09, -.77, 1.28, ry=x * .3, rx=-.2, rz=x * .3), .006)
+            for i in range(4):   # cheek ruff
+                _tuft("pale" if i % 2 else "fur2", (x * .125, -.82 + i * .02, 1.16 - i * .04), (x * .9, .5, -.6), .035, .17)
+            for i in range(5):
+                tube("bone", [(x * (.058 - .004 * i), -1.07 - i * .042, 1.065), (x * (.058 - .004 * i), -1.075 - i * .042, 1.03 - .022 * (i == 4))], [.011, .002], 4)
+        loft("pale", [(-.98, 1.09, .075, .04), (-1.13, 1.065, .062, .035), (-1.26, 1.06, .045, .03)], 8)
+        box("ink", .055, .045, .04, T(0, -1.3, 1.085), .01)
+        on("head")
+        _maw("fur2", H, .38, .062, .06, 4)
+        on("jaw")
+        loft("fur", [(-.28, .98, .19, .23), (-.45, 1.04, .175, .22), (-.62, 1.11, .145, .175), (-.74, 1.14, .11, .12)], 11, None, .012)
+        for k in range(3):   # the ruff
+            for i in range(11):
+                a = i * TAU / 11 + k * .3
+                y, z, r = -.66 + k * .13, 1.1 - k * .045, .13 + k * .025
+                _tuft(("fur2", "fur", "pale")[(i + k) % 3], (r * cos(a), y, z + r * 1.15 * sin(a)), (cos(a) * .8, .9, sin(a) * .8 - .1), .045, .2)
+        on("neck")
+        loft("fur", [(.12, .92, .13, .16), (-.04, .89, .165, .21), (-.22, .89, .19, .245), (-.38, .93, .185, .23), (-.48, .98, .14, .17)], 12, None, .008)
+        for i in range(9):
+            _tuft("fur2" if i % 2 else "ink", (rnd.uniform(-.05, .05), -.42 + i * .07, 1.14 - .012 * i), (rnd.uniform(-.3, .3), .9, .4), .04, .19)
+        for i in range(5):
+            _tuft("pale", (rnd.uniform(-.06, .06), -.36 + i * .08, .69), (0, .5, -.8), .035, .14)
+        for i in range(3):   # claw marks that healed badly
+            tube("maw", [(-.176, -.27 + i * .055, 1.02), (-.198, -.25 + i * .055, .92), (-.186, -.22 + i * .055, .82)], [.003, .011, .003], 4)
+        on("chest")
+        loft("fur", [(.68, .87, .07, .09), (.6, .87, .14, .16), (.45, .87, .15, .175), (.28, .89, .125, .145), (.1, .92, .13, .16)], 11, None, .007)
+        for i in range(6):
+            _tuft("fur2", (rnd.uniform(-.04, .04), .14 + i * .08, 1.03 - .008 * i), (0, .95, .25), .034, .15)
+        on("hips")
+        _paws(B, "fur", "fur2", .088, .055, .13)
+        a, b, c = (Vector(B[n][1]) for n in ("tail1", "tail2", "tail3"))
+        for p, q, r, n in ((a, b, .06, "tail1"), (b, c, .08, "tail2"), (c, c + Vector((0, .2, -.16)), .085, "tail3")):
+            tube("fur", [p, p.lerp(q, .6), q], [r * .8, r, r * (.9 if n != "tail3" else .05)], 7, None, .008)
+            for i in range(5):
+                _tuft("fur2" if i % 2 else "pale", p.lerp(q, i / 5) + Vector((r * .6 * cos(i * 2), 0, r * .6 * sin(i * 2))), (cos(i * 2) * .5, .8, sin(i * 2) * .5 - .4), .03, .13)
+            on(n)
+    creature("wolf", out, 611, B, make, quad_clips(1.1))
+
+
+def bear(out):
+    """A bear that dug up a churchyard: a hump of matted fur, a grave cross and arrows in its back, a coffin lid's nails and
+    a dead man's chain about the neck, one side of the muzzle worn to the bone."""
+    H = (0, -1.0, 1.16)
+    B = quad((.62, 1.0), (-.46, 1.06), H, 1.55, ((0, .09, -.05), (0, .06, -.06)))
+
+    def make():
+        hd = loft("fur", [(-.78, 1.18, .15, .15), (-.92, 1.21, .2, .19), (-1.06, 1.2, .195, .175), (-1.17, 1.15, .13, .115), (-1.3, 1.12, .1, .088), (-1.42, 1.105, .085, .075), (-1.46, 1.1, .045, .045)], 11, None, .008)
+        cut(hd, *[ball("void", .034, T(x * .125, -1.15, 1.25), 1, (1, 1.1, .75), keep=False) for x in (-1, 1)])
+        loft("bone", [(-1.18, 1.135, .124, .06), (-1.3, 1.11, .098, .055), (-1.43, 1.095, .078, .05)], 8)
+        for x in (-1, 1):
+            ball("glow", .022, T(x * .118, -1.155, 1.247), 1)
+            prism("fur2", [(-.07, .0), (.08, .015), (.06, .05), (-.05, .045)], -.02, .03, T(x * .12, -1.135, 1.265, rz=x * 1.0), .008)
+            ball("fur2", .07, T(x * .165, -.9, 1.37), 1, (1, .55, 1), .004)
+            ball("maw", .036, T(x * .168, -.935, 1.37), 0, (1, .5, 1))
+            for i in range(6):
+                tube("bone", [(x * (.084 - .004 * i), -1.2 - i * .042, 1.075), (x * (.084 - .004 * i), -1.205 - i * .042, 1.035 - .045 * (i == 5))], [.015, .002], 4)
+            for i in range(4):
+                _tuft("fur2", (x * .17, -.93 + i * .03, 1.2 - i * .05), (x * .8, .6, -.6), .05, .17)
+        box("ink", .08, .05, .055, T(0, -1.45, 1.1), .014)
+        on("head")
+        _maw("fur2", H, .42, .09, .08, 5)
+        on("jaw")
+        loft("fur", [(-.34, 1.14, .27, .3), (-.54, 1.17, .245, .275), (-.74, 1.19, .2, .22), (-.88, 1.2, .16, .16)], 12, None, .014)
+        for i in range(12):
+            a = i * TAU / 12
+            _tuft("fur2", (.22 * cos(a), -.66, 1.18 + .23 * sin(a)), (cos(a) * .7, .9, sin(a) * .7), .055, .19)
+        _chain([(.24 * cos(a), -.7 - .05 * sin(a), 1.17 + .25 * sin(a)) for a in [i * TAU / 16 for i in range(17)]], "rust")
+        _chain([(.02, -.76, .92), (.03, -.78, .85), (.02, -.77, .78), (.03, -.79, .71)], "rust")
+        on("neck")
+        loft("fur", [(.16, 1.04, .22, .25), (-.06, 1.05, .28, .32), (-.28, 1.09, .3, .37), (-.46, 1.12, .28, .34), (-.58, 1.14, .2, .24)], 13, None, .012)
+        for i in range(26):
+            y = rnd.uniform(-.5, .12)
+            a = rnd.uniform(.35, math.pi - .35)
+            _tuft(("fur2", "fur", "ink")[i % 3], (.28 * cos(a), y, 1.09 + .34 * sin(a)), (cos(a) * .5, .85, sin(a) * .5), .06, .2)
+        M = T(.06, -.2, 1.3, ry=.3, rx=.35)   # the cross it carried off
+        for q in ([(-.028, 0), (.028, 0), (.028, .52), (-.028, .52)], [(-.14, .3), (.14, .3), (.14, .355), (-.14, .355)]):
+            prism("wood", q, -.022, .022, M, .005, .003)
+        for x, y, l in ((-.16, -.35, .34), (-.2, -.05, .28), (.2, -.42, .3)):
+            a = Vector((x, y, 1.33))
+            e = a + Vector((x * .6, .12, l))
+            tube("bark2", [a, e], .011, 4)
+            for r in (0, 1.57):
+                prism("page", [(-.03, -.09), (.0, -.11), (.03, -.09), (.03, .0), (-.03, .0)], -.003, .003, Matrix.Translation(e) @ (e - a).to_track_quat('Z', 'Y').to_matrix().to_4x4() @ T(0, 0, 0, rz=r), 0)
+        on("chest")
+        loft("fur", [(.88, .98, .1, .13), (.79, .99, .22, .24), (.6, 1.01, .27, .29), (.36, 1.02, .25, .27), (.12, 1.04, .22, .25)], 13, None, .012)
+        for i in range(16):
+            a = rnd.uniform(.35, math.pi - .35)
+            _tuft(("fur2", "fur")[i % 2], (.25 * cos(a), .16 + i * .038, 1.0 + .26 * sin(a)), (cos(a) * .5, .9, sin(a) * .4), .055, .17)
+        for i in range(3):   # ribs through a bare patch
+            tube("bone2", [(.17, .2 + i * .08, 1.17), (.258, .21 + i * .08, 1.05), (.235, .2 + i * .08, .92)], [.012, .02, .01], 5)
+        on("hips")
+        _paws(B, "fur", "fur2", .15, .13, .17)
+        a, b, c = (Vector(B[n][1]) for n in ("tail1", "tail2", "tail3"))
+        for p, q, n in ((a, b, "tail1"), (b, c, "tail2"), (c, c + Vector((0, .05, -.05)), "tail3")):
+            tube("fur2", [p, q], [.055, .05], 6, None, .006)
+            on(n)
+    creature("bear", out, 621, B, make, quad_clips(1.4))
+
+
+CROWS = (("", (0, 0, .95), 1.0, 0.0), ("b", (-.52, .3, 1.32), .74, .37), ("c", (.5, .38, .72), .7, .71))
+
+
+def crows(out):
+    """Three carrion crows off one body: wings of ragged feathers, a bare bone beak, something shiny in a claw."""
+    B = {"root": (None, (0, 0, 0))}
+    for p, at, s, _ in CROWS:
+        f = lambda x, y, z: (at[0] + x * s, at[1] + y * s, at[2] + z * s)
+        B.update({p + "body": ("root", f(0, 0, 0)), p + "head": (p + "body", f(0, -.2, .12)), p + "jaw": (p + "head", f(0, -.28, .1)), p + "tail1": (p + "body", f(0, .2, .0))})
+        for x, e in ((1, "l"), (-1, "r")):
+            B.update({p + "wing1_" + e: (p + "body", f(x * .07, -.04, .07)), p + "wing2_" + e: (p + "wing1_" + e, f(x * .4, -.1, .16)), p + "leg_" + e: (p + "body", f(x * .05, .05, -.1))})
+
+    def make():
+        for p, at, s, _ in CROWS:
+            n = len(parts)
+            first = [n]
+
+            def done(b):
+                for o in parts[first[0]:]:
+                    o.data.transform(Matrix.Translation(at) @ Matrix.Scale(s, 4))
+                first[0] = len(parts)
+                on(p + b)
+            loft("ink", [(-.13, .1, .06, .07), (-.22, .14, .085, .09), (-.3, .14, .075, .075), (-.36, .125, .04, .042)], 9)
+            tube("bone2", [(0, -.33, .135), (0, -.43, .125), (0, -.52, .085)], [.036, .028, .003], 5)
+            for x in (-1, 1):
+                ball("glow", .017, T(x * .068, -.3, .16), 1)
+                _tuft("slate2", (x * .04, -.24, .2), (x * .3, .9, .5), .02, .1)
+            _tuft("slate2", (0, -.22, .22), (0, .9, .5), .024, .12)
+            done("head")
+            tube("bone2", [(0, -.32, .1), (0, -.41, .085), (0, -.47, .07)], [.025, .018, .003], 5)
+            done("jaw")
+            loft("ink", [(-.18, .1, .07, .08), (-.08, .05, .115, .125), (.06, .0, .12, .12), (.18, -.02, .08, .07), (.24, -.02, .04, .035)], 10, None, .006)
+            for i in range(9):
+                a = i * TAU / 9
+                _tuft("slate2" if i % 2 else "ink", (.09 * cos(a), -.12, .07 + .1 * sin(a)), (cos(a) * .6, .9, sin(a) * .6 - .2), .03, .13)
+            for i in range(4):
+                tube("maw", [(-.03 + i * .02, -.13, -.03), (-.03 + i * .02, -.1, -.06)], .008, 3)
+            done("body")
+            for i in range(7):
+                a = (i - 3) * .16
+                prism("ink" if i % 2 else "slate2", [(-.02, 0), (.02, 0), (.035, .22), (.012, .34 - .03 * abs(i - 3)), (-.03, .24)], -.004, .004, T(0, .2, -.02 - .004 * (i % 2), rz=a) @ T(0, 0, 0, rx=-1.75), 0)
+            done("tail1")
+            for x, e in ((-1, "r"), (1, "l")):
+                a, b, c = Vector((x * .06, -.04, .07)), Vector((x * .4, -.1, .16)), Vector((x * .66, -.06, .17))
+                tube("ink", [a, a.lerp(b, .5) + Vector((0, -.02, .03)), b], [.06, .045, .034], 6)
+                for i in range(8):
+                    q = a.lerp(b, (i + .5) / 8)
+                    l = .3 + .02 * i
+                    prism("ink" if i % 2 else "slate2", [(-.034, 0), (.034, 0), (.04, l * .7), (.008, l), (-.036, l * .8)], -.004, .004, Matrix.Translation(q + Vector((0, .0, -.004 * (i % 2)))) @ T(0, 0, 0, rz=-x * .06 * i) @ T(0, 0, 0, rx=-1.68), 0)
+                done("wing1_" + e)
+                tube("ink", [b, c], [.034, .012], 5)
+                for i in range(7):
+                    q = b.lerp(c, i / 6)
+                    l = .42 - .012 * i - .05 * (i % 3 == 1)
+                    prism("ink" if i % 2 else "slate2", [(-.03, 0), (.03, 0), (.036, l * .7), (.006, l), (-.03, l * .82)], -.004, .004, Matrix.Translation(q + Vector((0, 0, -.004 * (i % 2)))) @ T(0, 0, 0, rz=-x * (.3 + .2 * i)) @ T(0, 0, 0, rx=-1.62), 0)
+                done("wing2_" + e)
+                tube("bone2", [(x * .05, .05, -.09), (x * .055, .03, -.19), (x * .055, .04, -.24)], [.022, .013, .012], 5)
+                for i in range(3):
+                    tube("bone2", [(x * .055, .04, -.24), (x * (.055 + (i - 1) * .035), -.02, -.265), (x * (.055 + (i - 1) * .04), -.05, -.3)], [.012, .01, .002], 4)
+                if x > 0:
+                    if p == "":
+                        rings("gold", [[Vector((.055 + r * cos(k * TAU / 9), .0 + z, -.32 + r * sin(k * TAU / 9))) for k in range(9)] for r, z in ((.035, 0), (.048, 0), (.048, .012), (.035, .012), (.035, 0))], None, 0, 0)
+                    elif p == "b":
+                        ball("pale", .035, T(.055, -.02, -.32), 1)
+                        ball("void", .012, T(.055, -.052, -.32), 0)
+                done("leg_" + e)
+
+    def clips(arm):   # each bird flies the winged creatures' own clips, out of step with the others
+        got = []
+        g = globals()
+        real = g["clip"]
+        g["clip"] = lambda a, nm, l, f, c=12: got.append((nm, l, f, c))
+        class A:
+            class data:
+                bones = {"body": arm.data.bones["body"]}
+        try:
+            fly_clips(.8, .42, .62)(A)
+        finally:
+            g["clip"] = real
+        drop = ZDROP[0]
+        for nm, l, f, c in got:
+            def pose(t, f=f, nm=nm):
+                out = {}
+                for p, at, s, ph in CROWS:
+                    u = (t + ph) % 1 if nm in ("idle", "walk") else max(0, min(1, t * 1.15 - ph * .15))
+                    q = f(u)
+                    root = q.pop("root", (0, 0, 0, 0, 0, 0))
+                    for b, v in q.items():
+                        if p + b in B:
+                            out[p + b] = v
+                    v = tuple(out[p + "body"]) + (0,) * (6 - len(out[p + "body"]))
+                    low = v[5] * (at[2] - .1) / drop if nm == "death" else v[5]
+                    out[p + "body"] = v[:3] + (v[3] + root[3] if len(root) > 3 else v[3], v[4] + (root[4] if len(root) > 3 else 0), low + (root[5] if len(root) > 3 else 0))
+                return out
+            clip(arm, nm, l, pose, c)
+    creature("crows", out, 631, B, make, clips)
+
+
+ALL = (hound, rat, beetle, mite, spider, crawler, imp, gargoyle, bat, fly, hunger, wolf, bear, crows)

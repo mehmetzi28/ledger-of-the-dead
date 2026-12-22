@@ -21,7 +21,6 @@ const TIER_COL := [Color("b4ab9d"), Color("7fd35a"), Color("5fa8f0"), Color("b68
 
 static var _grit: NoiseTexture2D
 const KayKit = preload("res://scripts/kaykit.gd")
-static var kits_on := true
 var _ap: AnimationPlayer      # its animations
 var _kit: Node3D
 var _idle := "idle"
@@ -224,7 +223,9 @@ const GEAR := 0.8   # weapons were drawn for shorter, broader bodies
 ## Dresses this rig in one of our bodies: its painted skin, glowing eyes, the role's weapons in its hands,
 ## scaled to the height the field expects, idling. Returns false (and builds nothing) if the files are missing.
 func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary) -> bool:
-	var n := KayKit.character(body)
+	var who := KayKit.who(str(u.get("kind", ""))) if foe else []
+	var head := str(who[1]) if who.size() > 0 else ""   # a head of its own goes on a body built without one
+	var n := KayKit.character(body + ("_" if head != "" else ""))
 	if n == null:
 		return false
 	_kit = n
@@ -245,6 +246,11 @@ func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary
 			tint = tint * Color(0.7, 0.68, 0.58)   # your dead come up grimy, earth in the bones
 		elif bool(u.get("elite", false)) and not own:
 			tint = tint * Color(0.74, 0.66, 0.64)   # an elite is darker, a little blood in it
+	if head != "":   # the undyed cloth of a shared body takes its kind's colour whole
+		var dye := col / maxf(maxf(col.r, col.g), maxf(col.b, 0.01))
+		dye.s = minf(1.0, dye.s * (1.5 if dye.h < 0.5 or dye.h > 0.95 else 0.4))   # blue and purple stay with Rare and Epic
+		tint = Color(tint.r, tint.g, tint.b).lerp(dye, 0.75) * (0.8 if bool(u.get("elite", false)) else 0.95)
+		tint.a = 0.7 if ghost else 1.0
 	var skin := _skin(tint, h if plan != "hero" else 0)
 	if ghost:
 		skin.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -255,6 +261,8 @@ func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary
 	add_child(n)
 	var sk: Skeleton3D = n.find_child("Skeleton3D", true, false)
 	var arms := KayKit.arms_of(body, "hero" if plan == "hero" else role, str(u.get("key", "")))
+	if plan == "hero" and _gear.has("staff"):
+		arms[0] = "staff_" + str(_gear.staff)
 	_kit_moves(arms)
 	for side in 2:
 		var g := KayKit.gear(arms[side])
@@ -268,6 +276,11 @@ func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary
 	if sk:
 		j["head"] = _on_bone(sk, "head")
 		j["torso"] = _on_bone(sk, "chest")
+		if head != "":   # its own paint, only a breath of the body's colour in it
+			var paint := _skin(Color.WHITE.lerp(tint, 0.25), h) if not ghost else skin
+			_kit_piece(j.head, "head_" + head, paint, foe)
+			if str(who[2]) != "":
+				_kit_piece(j.torso, "chest_" + str(who[2]), paint, foe)
 		_kit_wear(arms[2], h, bones and not foe and plan != "hero", plan != "hero" and not ghost and not own and h % 3 == 0)
 	# scale to the field's height: our bodies stand about 2.05 units tall
 	height = 1.5 if plan == "hero" else 1.35
@@ -291,6 +304,13 @@ func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary
 	elif bool(u.get("elite", false)):
 		_kit_torc()
 	return true
+
+
+func _kit_piece(at: Node3D, piece: String, paint: Material, foe: bool) -> void:
+	var g := KayKit.prop("own/" + piece)
+	if g:
+		_dress(g, paint, foe)
+		at.add_child(g)
 
 
 ## A10: what a body wears on its chest: a quiver on the back, arrow stubs from old fights, and in your raised
@@ -326,6 +346,9 @@ func _kit_wear(back: String, h: int, ember: bool, stuck: bool) -> void:
 const CREATURES := {
 	"gate_hound": {"h": 1.0, "s": 0.74}, "cinder_wyrm": {"h": 1.25, "s": 0.76, "over": 0.45},
 	"hound": {"h": 0.95, "s": 0.72, "crown": [Vector3(0, 0.14, 0.1), 0.55], "torc": [Vector3(0, 0.02, 0.36), 1.0]},
+	"wolf": {"h": 1.0, "s": 0.74, "crown": [Vector3(0, 0.18, 0.1), 0.6], "torc": [Vector3(0, 0.06, 0.4), 1.0]},
+	"bear": {"h": 1.3, "s": 0.76, "crown": [Vector3(0, 0.22, 0.1), 0.8], "torc": [Vector3(0, 0.06, 0.55), 1.2]},
+	"crows": {"h": 1.25, "s": 0.82, "crown": [Vector3(0, 0.1, 0.08), 0.35], "torc": [Vector3(0, 0.05, 0.12), 0.5]},
 	"rat": {"h": 0.6, "s": 0.78, "crown": [Vector3(0, 0.08, 0.05), 0.5], "torc": [Vector3(0, 0.02, 0.2), 0.8]},
 	"beetle": {"h": 0.65, "s": 0.8, "crown": [Vector3(0, 0.1, 0.1), 0.5], "torc": [Vector3(0, 0.1, 0.2), 1.0]},
 	"mite": {"h": 0.65, "s": 0.8, "crown": [Vector3(0, 0.1, 0.05), 0.45], "torc": [Vector3(0, 0.02, 0.2), 0.8]},
@@ -393,7 +416,18 @@ func _dress(n: Node3D, skin: Material, foe: bool) -> void:
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
 		mi.layers = 3   # 2: the fill light of the field
 		for i in mi.mesh.get_surface_count():
-			mi.set_surface_override_material(i, eye if i == 1 else skin)
+			var own: Material = mi.mesh.surface_get_material(i)
+			mi.set_surface_override_material(i, eye if i == 1 else _robe(skin) if own and own.resource_name == "own_robe" else skin)
+
+
+## The necromancer's robe is dyed: black, or the colour the player chose for it.
+func _robe(skin: StandardMaterial3D) -> Material:
+	var c := Color(str(_gear.get("dye", "#3a343c")))
+	var m: StandardMaterial3D = skin.duplicate()
+	var k := 0.85 if c.v < 0.7 else 0.6   # over the undyed cloth's own grey
+	m.albedo_color = Color(skin.albedo_color.r * c.r, skin.albedo_color.g * c.g, skin.albedo_color.b * c.b) * k
+	mats.append(m)
+	return m
 
 
 func _on_bone(sk: Skeleton3D, bone: String) -> BoneAttachment3D:

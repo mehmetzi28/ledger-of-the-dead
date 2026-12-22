@@ -210,12 +210,12 @@ static func _top():
 		return (("minions have +" + J.s(b100((J.n(SIEGE_CRYPT) * J.n(n_13))))) + "% max HP")
 	var _f24 = func(n_14 = null):
 		var g = (J.n(SIEGE_OSS_GAP) * J.m_max_v([0.0, (J.n(J.add(SIEGE_OSS_REF, 1.0)) - J.n(n_14))]))
-		return ("a fallen attacker rises for you at waves 2 and 3, at its " + (("level -" + J.s(g)) if (g is Array or g is Dictionary or (g and g == g)) else "own level"))
+		return ("a fallen attacker rises for you at each wave after the first, at its " + (("level -" + J.s(g)) if (g is Array or g is Dictionary or (g and g == g)) else "own level"))
 	var _f25 = func(n_15 = null):
-		return (("waves 2 and 3 start with +" + J.s(b100((J.n(SIEGE_ALT) * J.n(n_15))))) + "% mana")
+		return (("each wave after the first starts with +" + J.s(b100((J.n(SIEGE_ALT) * J.n(n_15))))) + "% mana")
 	var _f26 = func(n_16 = null):
 		return (("attackers have " + J.s(b100((J.n(SIEGE_FORGE) * J.n(n_16))))) + "% less armor")
-	SIEGE_PERK = {"crypt": {"t": _f23, "d": (("Minions have +" + J.s(b100(SIEGE_CRYPT))) + "% max HP per level.")}, "ossuary": {"t": _f24, "d": (((("At the start of waves 2 and 3 one fallen attacker rises to fight for you for the rest of the siege, " + J.s((J.n(SIEGE_OSS_GAP) * J.n(SIEGE_OSS_REF)))) + " levels below its own at level 1 and ") + J.s(SIEGE_OSS_GAP)) + " fewer per level.")}, "altar": {"t": _f25, "d": (("Waves 2 and 3 start with +" + J.s(b100(SIEGE_ALT))) + "% of your max mana per level.")}, "forge": {"t": _f26, "d": (("Attackers have " + J.s(b100(SIEGE_FORGE))) + "% less armor per level.")}}
+	SIEGE_PERK = {"crypt": {"t": _f23, "d": (("Minions have +" + J.s(b100(SIEGE_CRYPT))) + "% max HP per level.")}, "ossuary": {"t": _f24, "d": (((("At the start of each wave after the first, one fallen attacker rises to fight for you for the rest of the siege, " + J.s((J.n(SIEGE_OSS_GAP) * J.n(SIEGE_OSS_REF)))) + " levels below its own at level 1 and ") + J.s(SIEGE_OSS_GAP)) + " fewer per level.")}, "altar": {"t": _f25, "d": (("Each wave after the first starts with +" + J.s(b100(SIEGE_ALT))) + "% of your max mana per level.")}, "forge": {"t": _f26, "d": (("Attackers have " + J.s(b100(SIEGE_FORGE))) + "% less armor per level.")}}
 	var _f27 = func():
 		var _t28 = (townOpen() if J.t((not not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)))) else (not not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))))
 		var _t29 = (J.ge(builtLevels(), SIEGE_BUILT) if (_t28 is Array or _t28 is Dictionary or (_t28 and _t28 == _t28)) else _t28)
@@ -1962,7 +1962,7 @@ static func siegeLost(fled = null):
 			else: J.sk(g, "dmg", k)
 		L_GameRuns.vitals(_f3)
 		if (k is String and k == "crypt"):
-			siegeOverflow()
+			armyOverflow("The Crypt burned: ")
 			pass
 		m = ((((((J.s(why) + "They fired the ") + J.s(J.g(J.gi(BUILD, k), "name"))) + ": its effects are lost until you repair it in town for ") + J.s(repairCost())) + " gold.") + (((" The " + J.s(J.g(J.gi(BUILD, gd), "name"))) + " you guarded was spared.") if (gd is Array or gd is Dictionary or (gd and gd == gd)) else ""))
 		pass
@@ -1994,10 +1994,8 @@ static func siegeLost(fled = null):
 		pass
 	return m
 
-static func siegeOverflow():
-	var _f1 = func(m = null):
-		return ((not J.t((m.get("wall") if m is Dictionary else J.g(m, "wall")))) if J.t((not J.t((m.get("thrall") if m is Dictionary else J.g(m, "thrall"))))) else (not J.t((m.get("thrall") if m is Dictionary else J.g(m, "thrall")))))
-	var n = (J.length_(J.mc_filter((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), _f1)) - J.n(L_GamePlayer.slots()))
+static func armyOverflow(why := ""):   # the Crypt lost levels (burned, or its upkeep unpaid): who no longer fits goes to the Reserve, or waits at the gate
+	var n = J.n(L_GameSkillsMarket.armyUsed()) - J.n(L_GamePlayer.slots())   # counts the places a squad on a raid comes back to
 	if J.le(n, 0.0):
 		return null
 	var _f2 = func(m_1 = null):
@@ -2009,7 +2007,7 @@ static func siegeOverflow():
 	else: J.sk(L_GameData.S, "army", J.mc_filter((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), _f3))
 	var w = L_GameSkillsMarket.homeLine(J.mc_map(out, J.fv(placeMinion)))
 	if (w is Array or w is Dictionary or (w and w == w)):
-		L_GamePlayer.notify(J.mc_trim(("The Crypt burned: " + J.s(w))), "bad")
+		L_GamePlayer.notify(J.mc_trim((why + J.s(w))), "bad")
 		pass
 
 static func siegeEnd():

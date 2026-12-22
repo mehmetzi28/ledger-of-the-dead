@@ -286,6 +286,8 @@ static func upkeepDawn():
 	if (not J.eq(J.length_(J.call_static("Object", "keys", [was])), J.length_(J.call_static("Object", "keys", [(L_GameData.S.get("unpaid") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unpaid"))])))):
 		L_GamePlayer.syncArmy()
 		pass
+	if J.t(J.g(L_GameData.S.unpaid, "crypt")):
+		L_GamePhasesTown.armyOverflow("The Crypt is unpaid: ")
 	return paid
 
 static func ordersOn():

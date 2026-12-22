@@ -259,6 +259,9 @@ static func trText1(s = null):
 	var post = (m[3] if m is Array and m.size() > 3 else J.gi(m, 3.0))
 	if not (core is Array or core is Dictionary or (core and core == core)):
 		return s
+	if J.s(pre) + J.s(post) != "":
+		var whole = trCore(s)   # an entry that keeps its sign or its full stop: "+#% from the pack", "Nothing to load."
+		if whole != null: return whole
 	var v = trCore(core)
 	if ((v == null) and J.mc_test(_RE11, core)):
 		var _f1 = func(_x = null, a = null, b = null):
@@ -268,6 +271,20 @@ static func trText1(s = null):
 			v = r2
 			pass
 		pass
+	if v == null and core is String and (core.contains(". ") or (core.contains(": ") and core.length() > 60)):   # sentences the dictionary all knows, before a wide pattern swallows several of them
+		var known := []
+		for p in core.split(". "):
+			var w = trCore(p)
+			var at: int = p.find(": ")
+			if w == null and at > 0:   # "Empowered: Its first 2 kills..."
+				var l_ = trCore(p.left(at))
+				var r_ = trCore(p.substr(at + 2))
+				if l_ != null and r_ != null: w = J.s(l_) + ": " + J.s(r_)
+			if w == null:
+				known.clear()
+				break
+			known.append(J.s(w))
+		if not known.is_empty(): v = ". ".join(known)
 	if (v == null):
 		var fx := _tr_fix()
 		var ci: String = J.s(core)
@@ -362,7 +379,9 @@ static func trText1(s = null):
 			if not J.mc_includes(core, sep):
 				continue
 				pass
-			var parts = J.mc_split(core, sep)
+			var parts = _whole_parens(J.mc_split(core, sep), sep)
+			if parts.size() < 2:   # every cut fell inside brackets: the line is one piece
+				continue
 			var _f7 = func(x_3 = null):
 				return trText(x_3)
 			var out_1 = J.mc_map(parts, _f7)
@@ -380,11 +399,27 @@ static func trText1(s = null):
 			var _t9 = trCore(("# " + J.s((k[2] if k is Array and k.size() > 2 else J.gi(k, 2.0)))))
 			var r_1 = (_t9 if (_t9 is Array or _t9 is Dictionary or (_t9 and _t9 == _t9)) else trCore((k[2] if k is Array and k.size() > 2 else J.gi(k, 2.0))))
 			if (r_1 != null):
+				var num := J.s(k[1])
+				if num.ends_with("%") and not J.s(r_1).begins_with(num):   # "+20% ATK": Turkish puts the sign before the number
+					num = "%" + num.left(-1) if num.left(1).is_valid_int() else num.left(1) + "%" + num.substr(1, num.length() - 2)
+					return J.s(pre) + num + " " + J.s(r_1) + J.s(post)
 				v = (r_1 if J.mc_startsWith(r_1, (k[1] if k is Array and k.size() > 1 else J.gi(k, 1.0))) else ((J.s((k[1] if k is Array and k.size() > 1 else J.gi(k, 1.0))) + " ") + J.s(r_1)))
 				pass
 			pass
 		pass
+	if v is String and pre is String and pre != "" and pre.right(1) in ["+", "-", "−"] and core is String and core.left(1).is_valid_int():   # Turkish may open with the place ("Batık Kripta'da %10 hasar"): the sign stays on its number
+		var at := _NUM_AT.search(v)
+		if at != null and at.get_start(1) > 0:
+			v = v.insert(at.get_start(1), pre.right(1))
+			pre = pre.left(-1)
 	return (s if (v == null) else J.add(J.add(pre, v), post))
+
+static func _whole_parens(parts: Array, sep: String) -> Array:   # "Grave-bound (raised in the Warren, its body clean), Vicious": a list, not cut inside its brackets
+	var out := []
+	for p in parts:
+		if not out.is_empty() and out[-1].count("(") > out[-1].count(")"): out[-1] += sep + p
+		else: out.append(p)
+	return out if out.is_empty() or out[-1].count("(") <= out[-1].count(")") else parts   # a bracket that never closes: cut as before
 
 static func trDom(root = null):
 	if (((not J.eq((L_Scenes.VIEW.get("lang") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "lang")), "tr")) or not (root is Array or root is Dictionary or (root and root == root))) or (not J.eq(J.typeof_(J.g(J.builtin("document"), "createTreeWalker")), "function"))):
@@ -496,5 +531,6 @@ static var _RE7 = J.re("[aeıioöuü]$", "")
 static var _RE8 = J.re("[çfhkpsştç]$", "")
 static var _RE9 = J.re("[eiöü]", "")
 static var _RE10 = J.re("^([\\s·.,:;+\\-−–“]*)([\\s\\S]*?)([\\s·.,:;!?\\-–”]*)$", "")
+static var _NUM_AT := RegEx.create_from_string("(?:^|\\s)(%?\\d)")
 static var _RE11 = J.re("\\((vanguard|striker|mender|reaper)", "")
 static var _RE12 = J.re("^([+-]?\\d+(?:[.,]\\d+)*%?) (.+)$", "")
