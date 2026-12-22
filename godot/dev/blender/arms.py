@@ -514,12 +514,8 @@ def torch_great(out):
         tube("bark" if i % 2 else "beam", [(.03 * math.cos(a), .03 * math.sin(a), .36), (.1 * math.cos(a), .1 * math.sin(a), .8 + .05 * (i % 3))], [.034, .03], 5, None, .003)
     for z in (.44, .62):
         ring8("rust", z, .1 + (z - .44) * .15, .04)
-    for i in range(8):
-        a = i * math.tau / 8
-        r = .07 if i else 0
-        h = .42 if not i else rnd.uniform(.22, .34)
-        tube("furnace", [(r * math.cos(a), r * math.sin(a), .72), (r * 1.4 * math.cos(a), r * 1.4 * math.sin(a), .72 + h * .4), (r * .6 * math.cos(a), r * .6 * math.sin(a), .72 + h)], [.05, .055, .001], 5, None, .004)
-    finish("torch_great", out + "/torch_great.glb", **ARMS, glow="furnace")
+    blaze(T(0, 0, .72), .13, .46, 6)
+    finish("torch_great", out + "/torch_great.glb", **ARMS, glow="fire")
 
 
 def gnaw_axe(out):

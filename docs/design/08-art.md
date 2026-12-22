@@ -58,16 +58,10 @@ triangles a stone, cutting one shape from another); `make.py`, `arms.py` and `to
 | O6 | Bodies (`dev/blender/bodies.py`): skeleton warrior, minion, guard, rogue and mage, the necromancer, shade, cutpurse, acolyte, knight, ghoul, scarecrow, a boss's crown and an elite's torc. Drawn at a man's proportions, then `squat` broadens head, hands and frame (Mehmet's pick, "in between"). They keep the shared rig's bone names, so the clips still play (`KayKit._fit` moves them onto longer legs) | done |
 | O7a | Creatures (`dev/blender/creatures.py`): hound, rat, beetle, mite, spider, coffin crawler, imp, gargoyle, bat, the Lord of Flies, The Hunger, each with a small rig and six clips of its own (`idle, walk, attack, attack2, hit, death`); in `bodies.py`, on the shared rig: horned devil, troll, golem, crystal body. The Quaternius and OpenGameArt packs and every body built in code are deleted | done |
 | O7b | A body of its own for each boss (`dev/blender/bosses.py`; its weapons in `arms.py`): the six gates' bosses, the Gate Hound, the four siege leaders, the eight of the Hell Tower, the six of the Rift and the six of the deep gates (the Cinder Wyrm on a rig and clips of its own). With The Hunger and the Lord of Flies from O7a, no boss shares a body | done |
-| O8 | Our own animation clips | next |
-| O9 | Fight-effect sheets rendered in Blender | |
-| O10 | Portraits and item pictures rendered from the new models | |
-| O11 | Remove the packs no longer used | |
-
-## Asset packs (all CC0, free tiers, licences beside the files)
-
-| Pack | In the game | Folder |
-|---|---|---|
-| KayKit Character Animations 1.1 | one shared rig: idle, attacks, casting, hits, deaths, walking, skeletons' awakening | `anims` |
+| O8 | Our own animation clips (`dev/blender/clips.py`): 49 moves for the shared rig in `art/own/clips.glb`: a guard stance and blows for each way of fighting (one hand, two hands, shield, two blades, staff, bow, crossbow, fists), casts, walks for the living, the dead and staff bearers, falls and risings; skeletons fall apart into a heap and pull themselves together. The rig itself is ours too (`bodies.rig()`), so nothing of KayKit's is left. Fires got real flames (`kit.blaze`: a hot heart with tongues round it): lit bowls and torches had been washed out white by the lamps beside them, because a glowing face still took light; it is black now and shows only its own | done |
+| O9 | The 11 fight-effect sheets (`dev/blender/effects.py`): splinters, blood, a ward of turning plates, rings and bursts of torn flame, smoke, cold glints, a vortex, a gathering charge and the souls that rise, all cut from flat faces like the models. Every frame of a sheet lies in one flat scene, so a sheet is one render; what the game tints is grey. See them all with `--shot=PNG --at=enter --gate=3 --fxdemo` | done |
+| O10 | Portraits and item pictures rendered from the new models | next |
+| O11 | Packs out: their files are all gone (the last, the effect sheets, with O9); left: the code that drew things when a pack was missing (`Model.kits_on`) | |
 
 ## Who wears what (`scripts/kaykit.gd`)
 
@@ -135,7 +129,10 @@ triangles a stone, cutting one shape from another); `make.py`, `arms.py` and `to
 - `xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-driver opengl3 -s res://dev/gallery.gd -- --out=/tmp/g.png`
   renders every creature body in a row.
 - Animation clips: `xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --write-movie /tmp/clip/f.png --fixed-fps 24 -- --shot=/tmp/x.png --at=enter --animdemo`
-  records a staged exchange from a low side camera (frames as PNGs; ffmpeg them). `dev/animsheet.gd` draws frames of
-  any KayKit clip on one body; `dev/animprobe.gd` / `animprobe2.gd` measure when blows land and how fast walks move.
+  records a staged exchange from a low side camera (frames as PNGs; ffmpeg them). `dev/animsheet.gd` draws
+  our clips, one row a clip: `-s res://dev/animsheet.gd -- --out=/tmp/a.png --anims=chop,walk`.
+- **A new clip**: in `dev/blender/clips.py` give a few poses by where the hips, hands and feet are (the limbs are solved),
+  and `keys([...])` between them; "in" easing is for the moment a blow lands. Rebuild with `make.py godot/art/own clips`,
+  then put the second it lands in `Model.LAND` (or a walk's pace in `Model.STEP`, so feet do not slide).
 - Screenshots of places: `--shot=PATH --at=enter --gate=N`, `--at=town --tab=town|vmap`, `--at=menu` (see
   [systems/17-saves-and-tooling.md](systems/17-saves-and-tooling.md)). Post before and after images with every art round.

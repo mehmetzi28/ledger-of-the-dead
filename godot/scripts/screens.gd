@@ -5,6 +5,8 @@ extends RefCounted
 
 const Gothic = preload("res://scripts/gothic.gd")
 const Army = preload("res://scripts/screens_army.gd")
+const Ledger = preload("res://scripts/screens_ledger.gd")
+const Hero = preload("res://scripts/screens_hero.gd")
 
 var main: Node
 var page   # page.gd, for the pieces of a card that stay laid out from HTML (an item's stat lines, set and powers)
@@ -28,8 +30,6 @@ func build(n: Dictionary, width: float) -> Control:
 			return _army(d, width)
 		"item":
 			return _item(d, width)
-		"skill":
-			return _skill(d, width)
 		"gate":
 			return _gate(d, width)
 		"town":
@@ -40,30 +40,12 @@ func build(n: Dictionary, width: float) -> Control:
 			return _places(d, width)
 		"vcard":
 			return _vcard(d, width)
-		"bes":
-			return _bes(d, width)
-		"besg":
-			return _besg(d, width)
-		"title":
-			return _title(d, width)
 		"corpse":
 			return _corpse(d, width)
 		"doors":
 			return _doors(d, width)
-		"recs":
-			return _recs(d, width)
-		"mem":
-			return _mem(d, width)
-		"runs":
-			return _runs(d, width)
-		"purse":
-			return _purse(d, width)
-		"scar":
-			return _scar(d, width)
 		"picks":
 			return _picks(d, width)
-		"brews":
-			return _brews(d, width)
 		"pitc":
 			return _pitc(d, width)
 		"god":
@@ -74,8 +56,6 @@ func build(n: Dictionary, width: float) -> Control:
 			return _gdn(d, width)
 		"cons":
 			return _cons(d, width)
-		"hforge":
-			return _hforge(d, width)
 		"homes":
 			return _homes(d, width)
 		"goals":
@@ -92,8 +72,10 @@ func build(n: Dictionary, width: float) -> Control:
 			return _prep(d, width)
 		"aboard", "cboard", "fleshpit", "wboard", "garden":
 			return Army.new(self).build(d, width)
-		"loadouts":
-			return _loadouts(d, width)
+		"lstory", "lmem", "lcoll", "lrec", "lbes", "lcodex":
+			return Ledger.new(self).build(d, width)
+		"skboard", "gearb", "hfboard", "brboard", "scboard", "purseb":
+			return Hero.new(self).build(d, width)
 		"trial":
 			return _trial(d, width)
 		"tower":
@@ -244,20 +226,6 @@ func _coin() -> Texture2D:   # a gold coin, drawn once
 	return _coin_tex
 
 
-func _gold_line(lead: String, n: float, px := 26) -> Control:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	row.add_child(_label(lead, Gothic.BONE, px, Gothic.heading_font(), false))
-	var tex := TextureRect.new()
-	tex.texture = _coin()
-	tex.custom_minimum_size = Vector2(px, px)
-	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	row.add_child(tex)
-	row.add_child(_label(num(n), Gothic.GOLD, px, Gothic.heading_font(), false))
-	return row
-
-
 func _sub(txt: String) -> Label:   # a small heading inside a screen
 	var l := _label(txt, Gothic.GOLD, 17, Gothic.heading_font())
 	var sb := StyleBoxFlat.new()
@@ -266,20 +234,6 @@ func _sub(txt: String) -> Label:   # a small heading inside a screen
 	sb.content_margin_bottom = 2
 	l.add_theme_stylebox_override("normal", sb)
 	return l
-
-
-func _tabs(secs: Array, action: String) -> Control:
-	var row := HFlowContainer.new()
-	row.add_theme_constant_override("h_separation", 6)
-	for s in secs:
-		var b: Button = main._button(str(s.label), func(): main._press(action, str(s.k)), true)
-		main.tag_ak(b, action, s.k)
-		b.add_theme_font_size_override("font_size", 16)
-		if s.get("on", false):
-			b.add_theme_color_override("font_color", Gothic.GOLD)
-			b.add_theme_stylebox_override("normal", main._sel_box)
-		row.add_child(b)
-	return row
 
 
 func _grid(cols: int) -> GridContainer:
@@ -1290,6 +1244,8 @@ func _mrow(m: Dictionary, width: float) -> Control:   # compact: one line a mini
 
 
 # ------------------------------------------------------------------ charm recipes
+
+
 # ------------------------------------------------------------------ an item card anywhere (the bag, worn gear, forges)
 func _item(c: Dictionary, width: float) -> Control:
 	var tc: Color = main.TIER_COL[clampi(int(c.get("tier", 0)), 0, main.TIER_COL.size() - 1)]
@@ -1328,81 +1284,6 @@ func _item(c: Dictionary, width: float) -> Control:
 		v.add_child(fl)
 		page.render(fl, acts, width - 24.0)
 	return card
-
-
-# ------------------------------------------------------------------ a skill: a sigil with its rank ring, its name, lines and buttons
-func _sigil(name: String, rk: int, mx: int, active: bool, px := 56) -> Control:
-	var c := Control.new()
-	c.custom_minimum_size = Vector2(px, px)
-	var col := Gothic.GOLD if active else Color("8fa3b8")
-	var f: Font = Gothic.heading_font()
-	var letter := name.substr(0, 1).to_upper()
-	c.draw.connect(func():
-		var ctr := Vector2(px, px) / 2.0
-		var r := px / 2.0 - 4.0
-		c.draw_circle(ctr, r, Color("15110e"))
-		c.draw_arc(ctr, r - 6.0, 0, TAU, 40, col.darkened(0.55), 1.0, true)
-		# one arc per rank around the rim, lit when learned
-		var gap := 0.18
-		for i in mx:
-			var a0 := -PI / 2.0 + TAU * i / mx + gap / 2.0
-			var a1 := -PI / 2.0 + TAU * (i + 1) / mx - gap / 2.0
-			c.draw_arc(ctr, r, a0, a1, 16, col if i < rk else Color("3a322a"), 3.0, true)
-		var fs := int(px * 0.42)
-		var sz := f.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
-		c.draw_string(f, ctr + Vector2(-sz.x / 2.0, fs * 0.36), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col if rk > 0 else col.darkened(0.4)))
-	return c
-
-
-func _skill(d: Dictionary, width: float) -> Control:
-	var active := str(d.get("type", "")) == "active"
-	var rk := int(d.get("rk", 0))
-	var mx := int(d.get("max", 3))
-	var edge := Gothic.GOLD if rk >= mx else (Gothic.STONE.lightened(0.5) if rk > 0 else Gothic.STONE)
-	var card := _card_box(edge, 2 if rk > 0 else 1)
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if d.get("off", false):
-		card.modulate.a = 0.6
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	card.add_child(row)
-	var sg := _sigil(str(d.get("name", "?")), rk, mx, active)
-	sg.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	row.add_child(sg)
-	var col := VBoxContainer.new()
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.add_theme_constant_override("separation", 3)
-	row.add_child(col)
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 10)
-	head.add_child(_label(str(d.get("name", "")), Gothic.BONE if rk > 0 else Gothic.DIM, 18, Gothic.heading_font(), false))
-	head.add_child(_label("%d/%d" % [rk, mx], Gothic.GOLD if rk >= mx else Gothic.DIM, 15, Gothic.heading_font(), false))
-	var sp := Control.new()
-	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(sp)
-	var acts := HBoxContainer.new()
-	page.render(acts, d.get("acts", []), 200.0)
-	_nowrap(acts)
-	head.add_child(acts)
-	col.add_child(head)
-	var bb := VBoxContainer.new()
-	bb.add_theme_constant_override("separation", 2)
-	col.add_child(bb)
-	page.render(bb, d.get("body", []), maxf(200.0, width - 56.0 - 44.0))
-	return card
-
-
-func _nowrap(n: Node) -> void:   # a tag or button beside a heading keeps its words on one line
-	if n is Label:
-		(n as Label).autowrap_mode = TextServer.AUTOWRAP_OFF
-	elif n is RichTextLabel:
-		(n as RichTextLabel).autowrap_mode = TextServer.AUTOWRAP_OFF
-		(n as RichTextLabel).fit_content = true
-		(n as RichTextLabel).size_flags_horizontal = Control.SIZE_SHRINK_END
-	if n is Control:
-		(n as Control).size_flags_horizontal = Control.SIZE_SHRINK_END
-	for c in n.get_children():
-		_nowrap(c)
 
 
 # ------------------------------------------------------------------ a gate: its banner (the boss's portrait on the gate's colours), rank and name
@@ -1830,6 +1711,8 @@ func _wsend(d: Dictionary, width: float) -> Control:   # who leads and who goes,
 
 # ------------------------------------------------------------------ the Necropolis (R56 part C)
 const ROMAN := ["I", "II", "III", "IV", "V", "VI", "VII"]
+
+
 # ------------------------------------------------------------------ the town (B2)
 # The siege as one strip that opens, every building as a picture, the picked one's card, the town's dread.
 func _town(d: Dictionary, width: float) -> Control:
@@ -2299,157 +2182,6 @@ func _vcard(d: Dictionary, width: float) -> Control:   # a place's card: its sig
 	return card
 
 
-# ------------------------------------------------------------------ the Ledger (R57 part A)
-func _bes(d: Dictionary, _width: float) -> Control:   # a Bestiary row: face, name, role, kills on the mastery track
-	var boss: bool = d.get("boss", false)
-	var open: bool = d.get("open", false)
-	var card := _card_box(Gothic.GOLD if open else (Gothic.CRIMSON.lightened(0.2) if boss else Gothic.STONE.lightened(0.3)), 3 if (open or boss) else 1)
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.mouse_filter = Control.MOUSE_FILTER_STOP
-	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	card.tooltip_text = Gothic.wrap_tip(str(d.get("gives", "")))
-	var id := str(d.id)
-	card.gui_input.connect(func(e):
-		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-			main._press("bes", id))
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.add_child(row)
-	var ic: Dictionary = d.get("ic", {})
-	if not ic.is_empty():
-		var fr: Control = main._pic_frame(ic, 52)
-		fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		fr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(fr)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 3)
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(v)
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 8)
-	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(head)
-	var nl := _label(str(d.get("name", "")), Gothic.GOLD if boss else Gothic.BONE, 17, Gothic.heading_font(), false)
-	nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	head.add_child(nl)
-	var rl := _label(str(d.get("role", "")), Gothic.DIM, 13, null, false)
-	rl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	rl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	head.add_child(rl)
-	var sp := Control.new()
-	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	head.add_child(sp)
-	var kl := _label("%s %s" % [num(d.get("kills", 0)), str(d.get("l_kills", "kills"))], Gothic.BONE, 14, Gothic.heading_font(), false)
-	kl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	kl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	head.add_child(kl)
-	# the mastery track: each rung a notch, the kills filled up to the last rung's mark
-	var rungs: Array = d.get("rungs", [])
-	var kills := float(d.get("kills", 0))
-	var top := 1.0
-	for r in rungs:
-		top = maxf(top, float(r.at))
-	var tile := Control.new()
-	tile.custom_minimum_size.y = 26
-	tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tile.draw.connect(func():
-		var w := tile.size.x
-		var bh := 8.0
-		var font := tile.get_theme_default_font()
-		tile.draw_rect(Rect2(0, 2, w, bh), Color("0c0a08"))
-		var f := clampf(kills / top, 0.0, 1.0)
-		if f > 0.0:
-			tile.draw_rect(Rect2(1, 3, (w - 2) * f, bh - 2), Gothic.GOLD.darkened(0.25) if f < 1.0 else Gothic.GOLD)
-		tile.draw_rect(Rect2(0, 2, w, bh), Color("3a3028"), false, 1.0)
-		var last_x := -100.0
-		for r in rungs:
-			var x := w * float(r.at) / top
-			var got := kills >= float(r.at)
-			var c := Vector2(clampf(x, 5, w - 5), 2 + bh * 0.5)
-			var pts := PackedVector2Array([c + Vector2(0, -6), c + Vector2(5, 0), c + Vector2(0, 6), c + Vector2(-5, 0)])
-			tile.draw_colored_polygon(pts, Gothic.GOLD if got else Color("2a241e"))
-			pts.append(pts[0])
-			tile.draw_polyline(pts, Color("8c6f3d"), 1.0)
-			if x - last_x > 60.0:
-				var t := str(r.name)
-				var tw := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-				tile.draw_string(font, Vector2(clampf(x - tw * 0.5, 0, w - tw), 25), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Gothic.BONE if got else Gothic.DIM.darkened(0.15))
-				last_x = x)
-	v.add_child(tile)
-	var line := "%s · %s" % [str(d.get("rung", "")), str(d.get("rolls", ""))]
-	if str(d.get("next", "")) != "":
-		line += " · %s/%s %s %s" % [num(kills), num(d.get("next_at", 0)), str(d.get("l_to", "to")), str(d.next)]
-	var ll := _label(line, Gothic.DIM, 13)
-	ll.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(ll)
-	return card
-
-
-func _besg(d: Dictionary, _width: float) -> Control:   # a gate's heading in the Bestiary: rank, name, met and studied, tier mix
-	var rc := _rank_col(int(d.get("i", 0)))
-	var open: bool = d.get("open", false)
-	var card := _card_box(rc, 4)
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 6)
-	card.add_child(v)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	v.add_child(row)
-	var rk := _label(str(d.get("rank", "")), rc, 30, Gothic.heading_font(), false)
-	rk.custom_minimum_size.x = 36
-	rk.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	rk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(rk)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 2)
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(col)
-	col.add_child(_label(str(d.get("name", "")), Gothic.BONE, 20, Gothic.heading_font(), false))
-	var tot := maxi(1, int(d.get("total", 1)))
-	var counts := HBoxContainer.new()
-	counts.add_theme_constant_override("separation", 14)
-	col.add_child(counts)
-	for pair in [[str(d.get("l_met", "Met")), int(d.get("met", 0)), Gothic.BONE.darkened(0.2)], [str(d.get("l_studied", "Studied")), int(d.get("studied", 0)), Gothic.GOLD]]:
-		var cb := HBoxContainer.new()
-		cb.add_theme_constant_override("separation", 6)
-		var l := _label("%s %d/%d" % [pair[0], pair[1], tot], Gothic.DIM, 13, null, false)
-		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		cb.add_child(l)
-		var b := _bar(float(pair[1]) / tot, pair[2], 6)
-		b.custom_minimum_size.x = 70
-		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		cb.add_child(b)
-		counts.add_child(cb)
-	var btn := _btn({"a": "besg", "k": str(int(d.get("i", 0))), "label": str(d.get("l_fold" if open else "l_open", "")), "primary": not open})
-	row.add_child(btn)
-	if open:
-		var mix: Array = d.get("mix", [])
-		if mix.is_empty():
-			v.add_child(_label(str(d.get("unknown", "")), Gothic.DIM, 13))
-		else:
-			var bar := Control.new()
-			bar.custom_minimum_size.y = 30
-			bar.tooltip_text = Gothic.wrap_tip(" · ".join(mix.map(func(m): return "%s %d%%" % [str(m.name), int(m.w)])))
-			bar.draw.connect(func():
-				var w := bar.size.x
-				var font := bar.get_theme_default_font()
-				var x := 0.0
-				for m in mix:
-					var mw: float = w * float(m.w) / 100.0
-					var tc: Color = main.TIER_COL[clampi(int(m.t), 0, main.TIER_COL.size() - 1)]
-					bar.draw_rect(Rect2(x, 0, mw - 1, 10), tc.darkened(0.25))
-					if mw > 70:
-						bar.draw_string(font, Vector2(x + 2, 26), "%s %d%%" % [str(m.name), int(m.w)], HORIZONTAL_ALIGNMENT_LEFT, mw - 4, 12, tc)
-					x += mw)
-			v.add_child(bar)
-	return card
-
-
 func _medal(r: int, got: bool, on: bool, hid: bool, px := 46) -> Control:   # a title's medallion: its rarity's ring, full once earned
 	var tc: Color = main.TIER_COL[clampi(r, 0, main.TIER_COL.size() - 1)]
 	var m := Control.new()
@@ -2478,69 +2210,6 @@ func _medal(r: int, got: bool, on: bool, hid: bool, px := 46) -> Control:   # a 
 		if on:
 			m.draw_arc(c, rr + 3, 0, TAU, 40, Gothic.GOLD, 1.5))
 	return m
-
-
-func _title(d: Dictionary, width: float) -> Control:   # a title: medallion, name, rarity and tags; its lines; its buttons or progress
-	var got: bool = d.get("got", false)
-	var on: bool = d.get("on", false)
-	var r := int(d.get("r", 0))
-	var tc: Color = main.TIER_COL[clampi(r, 0, main.TIER_COL.size() - 1)]
-	var card := _card_box(Gothic.GOLD if on else (tc.darkened(0.2) if got else Gothic.STONE), 3 if (on or d.get("ins", false)) else 1)
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	card.add_child(row)
-	row.add_child(_medal(r, got, on, d.get("hid", false)))
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 2)
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(v)
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 8)
-	v.add_child(head)
-	head.add_child(_label(str(d.get("name", "")), Gothic.BONE if got else Gothic.DIM, 17, Gothic.heading_font(), false))
-	var tags := [[str(d.get("rar", "")), tc if got else tc.darkened(0.3)]]
-	if on:
-		tags.append([str(d.get("l_worn", "")), Gothic.GOLD])
-	if d.get("ins", false):
-		tags.append([str(d.get("l_ins", "")), Color("8fd08a")])
-	if d.get("hid", false):
-		tags.append([str(d.get("l_hidden", "")), Gothic.DIM])
-	for tg in tags:
-		var l := _label(str(tg[0]), tg[1], 13, null, false)
-		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		head.add_child(l)
-	var aw := 0.0
-	var acts: Array = d.get("acts", [])
-	if not acts.is_empty():
-		aw = minf(190.0, width * 0.3)
-	elif float(d.get("pv", -1)) >= 0.0:
-		aw = 130.0
-	var bb := VBoxContainer.new()
-	bb.add_theme_constant_override("separation", 2)
-	v.add_child(bb)
-	page.render(bb, d.get("body", []), width - 24.0 - 58.0 - aw)
-	if not acts.is_empty():
-		var a := HFlowContainer.new()
-		a.alignment = FlowContainer.ALIGNMENT_END
-		a.custom_minimum_size.x = aw
-		a.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(a)
-		page.render(a, acts, aw)
-	elif float(d.get("pv", -1)) >= 0.0:
-		var a2 := VBoxContainer.new()
-		a2.custom_minimum_size.x = aw
-		a2.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(a2)
-		var pl := _label("%s / %s" % [num(d.pv), num(d.pn)], Gothic.DIM, 13, null, false)
-		pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		a2.add_child(pl)
-		a2.add_child(_bar(float(d.pv) / maxf(1.0, float(d.pn)), tc.darkened(0.2), 6))
-	elif not got and not d.get("hid", false):
-		var lk := _label(str(d.get("l_locked", "")), Gothic.DIM, 13, null, false)
-		lk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(lk)
-	return card
 
 
 # ------------------------------------------------------------------ after a fight (R58 part A)
@@ -3030,7 +2699,6 @@ func _cb_glyph(ci: CanvasItem, g: String, c: Vector2, r: float, col: Color) -> v
 		ci.draw_circle(c, r * 0.5, col)
 
 
-
 # ------------------------------------------------------------------ the Records page (R59)
 func _recs(d: Dictionary, width: float) -> Control:   # records as plaques: a drawn sign, the name, the value big, the day small
 	var cols := 3 if width >= 900 else (2 if width >= 560 else 1)
@@ -3154,7 +2822,6 @@ func _rec_glyph(ci: CanvasItem, g: String, c: Vector2, r: float, col: Color) -> 
 		ci.draw_circle(c, r * 0.5, col)
 
 
-
 # ------------------------------------------------------------------ the Memorial (R59 B)
 func _headstone(d: Dictionary) -> Control:   # a stone with a rounded top, the face set in it, its carving as a meter
 	var W := 70.0
@@ -3199,51 +2866,8 @@ func _headstone(d: Dictionary) -> Control:   # a stone with a rounded top, the f
 	return st
 
 
-func _mem(d: Dictionary, width: float) -> Control:   # a lost name: its headstone, the name, its lines and buttons
-	var box := _card_box(_rank_col(int(d.get("ri", 0))).darkened(0.4), 3)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 12)
-	box.add_child(h)
-	h.add_child(_headstone(d))
-	var v := VBoxContainer.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_theme_constant_override("separation", 2)
-	h.add_child(v)
-	var head := HFlowContainer.new()
-	head.add_theme_constant_override("h_separation", 8)
-	head.add_child(_label(str(d.get("nick", "")), Gothic.BONE, 20, Gothic.heading_font(), false))
-	var nm := _label(str(d.get("name", "")), Gothic.DIM, 14, Gothic.body_font(), false)
-	nm.size_flags_vertical = Control.SIZE_SHRINK_END
-	head.add_child(nm)
-	v.add_child(head)
-	var lines: Array = d.get("lines", [])
-	if not lines.is_empty():
-		var l := VBoxContainer.new()
-		v.add_child(l)
-		page.render(l, lines, width - 110.0)
-	var acts: Array = d.get("acts", [])
-	if not acts.is_empty():
-		var a := HFlowContainer.new()
-		a.alignment = FlowContainer.ALIGNMENT_END
-		a.add_theme_constant_override("h_separation", 6)
-		a.add_theme_constant_override("v_separation", 6)
-		for b in acts:
-			a.add_child(_btn({"a": b.a, "k": b.get("k"), "label": b.get("label", ""), "on": b.get("on", true), "tip": b.get("tip", ""), "primary": false}))
-		v.add_child(a)
-	return box
-
-
-
 # ------------------------------------------------------------------ History's runs (R59 C)
 const RES_COL := {"cleared": Color("9fc47a"), "fell": Color("d0604a"), "fled": Color("948a78"), "left": Color("c9a24a")}
-
-func _runs(d: Dictionary, width: float) -> Control:
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 6)
-	for r in d.get("runs", []):
-		v.add_child(_run(r, d.get("l", {}), width))
-	return v
-
 
 func _run(r: Dictionary, L: Dictionary, width: float) -> Control:
 	var rc: Color = RES_COL.get(str(r.get("res", "")), Gothic.DIM)
@@ -3350,78 +2974,10 @@ func _run_stat(ci: CanvasItem, k: String, c: Vector2, r: float) -> void:   # a r
 			ci.draw_line(c + Vector2(-0.5 + i * 0.5, -0.2) * r, c + Vector2(-0.6 + i * 0.6, -1) * r, Color("8fd08a"), 1.5)
 
 
-
 # ------------------------------------------------------------------ the Purse and Scars (R60 A)
 const COIN_COL := {"gold": Color("e0b04a"), "dust": Color("d8cfbd"), "shards": Color("b48ad0"), "tok": Color("c8382e"),
 	"ess": Color("8fd0e0"), "spirits": Color("a8d0e6"), "rp": Color("c9a24a"), "parts": Color("bfb49c"), "ore": Color("8a8f96"),
 	"salt": Color("e6e0d0"), "abyss": Color("7a1a20"), "seal": Color("9fc47a")}
-
-func _purse(d: Dictionary, width: float) -> Control:   # every currency a tile: its coin, the amount, where it comes from and goes
-	var cols := 2 if width >= 640 else 1
-	var g := GridContainer.new()
-	g.columns = cols
-	g.add_theme_constant_override("h_separation", 8)
-	g.add_theme_constant_override("v_separation", 8)
-	var w := (width - 8 * (cols - 1)) / cols
-	var L: Dictionary = d.get("l", {})
-	for c in d.get("coins", []):
-		var dim := not bool(c.get("held", false)) or bool(c.get("off", false))
-		var col: Color = COIN_COL.get(str(c.c), Gothic.BONE)
-		var box := _card_box(col.darkened(0.5) if not dim else Color("2a2520"), 3)
-		box.custom_minimum_size.x = w
-		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var h := HBoxContainer.new()
-		h.add_theme_constant_override("separation", 10)
-		box.add_child(h)
-		var ic := Control.new()
-		ic.custom_minimum_size = Vector2(44, 44)
-		ic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var k := str(c.c)
-		ic.draw.connect(func(): _coin_glyph(ic, k, Vector2(22, 22), 17.0, col if not dim else col.darkened(0.6)))
-		h.add_child(ic)
-		var v := VBoxContainer.new()
-		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		v.add_theme_constant_override("separation", 1)
-		h.add_child(v)
-		var top := HFlowContainer.new()
-		top.add_theme_constant_override("h_separation", 8)
-		var vt: String = page._nums(str(c.v))
-		var cut := vt.find(" (")   # "4 (Thorn Troll 1, Rust Knight 2, ...)": the number big, the list wrapped under it
-		top.add_child(_label(vt.left(cut) if cut > 0 else vt, Gothic.BONE if not dim else Gothic.DIM, 22, Gothic.heading_font(), false))
-		var nm := _label(str(c.name), Gothic.DIM, 14, Gothic.body_font(), false)
-		nm.size_flags_vertical = Control.SIZE_SHRINK_END
-		top.add_child(nm)
-		v.add_child(top)
-		if cut > 0:
-			v.add_child(_label(vt.substr(cut + 1), Gothic.DIM, 12, Gothic.body_font(), true))
-		if c.get("held", false) or c.get("off", false):
-			v.add_child(_flow_line("▲", Color("9fc47a"), c.get("src", [])))
-			v.add_child(_flow_line("▼", Gothic.BLOOD.lightened(0.25), c.get("sink", [])))
-		else:
-			var src: Array = c.get("src", [])
-			v.add_child(_label(str(L.get("none", "Not met yet")) + ": " + (str(src[0]) if not src.is_empty() else ""), Gothic.DIM, 13, Gothic.body_font(), true))
-		g.add_child(box)
-	return g
-
-
-func _flow_line(mark: String, col: Color, items: Array) -> Control:   # a sign, then the ways in (or out), each a small chip
-	var f := HFlowContainer.new()
-	f.add_theme_constant_override("h_separation", 5)
-	f.add_theme_constant_override("v_separation", 3)
-	f.add_child(_label(mark, col, 12, Gothic.body_font(), false))
-	for it in items:
-		var chip := PanelContainer.new()
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(col.r, col.g, col.b, 0.10)
-		sb.set_corner_radius_all(3)
-		sb.content_margin_left = 5
-		sb.content_margin_right = 5
-		chip.add_theme_stylebox_override("panel", sb)
-		chip.add_child(_label(str(it), Gothic.BONE.darkened(0.15), 12, Gothic.body_font(), false))
-		f.add_child(chip)
-	return f
-
 
 func _coin_glyph(ci: CanvasItem, k: String, c: Vector2, r: float, col: Color) -> void:   # a currency's look
 	if k == "gold" or k == "tok" or k == "seal":   # a coin; a token is struck with a skull, a seal with a ring
@@ -3459,69 +3015,12 @@ func _coin_glyph(ci: CanvasItem, k: String, c: Vector2, r: float, col: Color) ->
 		ci.draw_circle(c, r * 0.6, col)
 
 
-func _scar(d: Dictionary, _width: float) -> Control:   # a scar: its marks, its name and where from, the bane and the boon
-	var L: Dictionary = d.get("l", {})
-	var rit := bool(d.get("rit", false))
-	var box := _card_box(Gothic.GOLD.darkened(0.3) if rit else Gothic.BLOOD.darkened(0.3), 3)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 10)
-	box.add_child(h)
-	var mk := Control.new()
-	mk.custom_minimum_size = Vector2(46, 46)
-	mk.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	mk.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var deep := bool(d.get("deep", false))
-	mk.draw.connect(func():
-		var c := Vector2(23, 23)
-		mk.draw_circle(c, 21, Color("120d0b"))
-		mk.draw_arc(c, 21, 0, TAU, 40, Gothic.GOLD if rit else Gothic.BLOOD.darkened(0.2), 2.0)
-		var n := 4 if deep else 3
-		for i in n:   # claw marks
-			var x := -9.0 + i * 18.0 / (n - 1)
-			mk.draw_line(c + Vector2(x - 5, -11), c + Vector2(x + 5, 11), Gothic.BLOOD.lightened(0.15), 3.0 if deep else 2.5))
-	h.add_child(mk)
-	var v := VBoxContainer.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_theme_constant_override("separation", 2)
-	h.add_child(v)
-	var top := HFlowContainer.new()
-	top.add_theme_constant_override("h_separation", 8)
-	top.add_child(_label(str(d.get("name", "")), Gothic.BONE, 18, Gothic.heading_font(), false))
-	for t in [["av", Color("9fc47a")], ["rit", Gothic.GOLD], ["deep", Gothic.DIM]]:
-		if d.get(t[0], false) and not (t[0] == "deep" and rit):
-			var tl := _label(str(L.get(t[0], t[0])), t[1], 13, Gothic.body_font(), false)
-			tl.size_flags_vertical = Control.SIZE_SHRINK_END
-			top.add_child(tl)
-	v.add_child(top)
-	v.add_child(_label(str(d.get("from", "")), Gothic.DIM, 13, Gothic.body_font(), true))
-	for t in [["bane", "▼", Gothic.BLOOD.lightened(0.3)], ["boon", "▲", Color("9fc47a")]]:
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 6)
-		var mark := _label(t[1], t[2], 13, Gothic.body_font(), false)
-		mark.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-		row.add_child(mark)
-		var tx := _label(str(d.get(t[0], "")), t[2], 14, Gothic.body_font(), true)
-		tx.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(tx)
-		v.add_child(row)
-	var acts: Array = d.get("acts", [])
-	if not acts.is_empty():
-		var a := HFlowContainer.new()
-		a.alignment = FlowContainer.ALIGNMENT_END
-		a.add_theme_constant_override("h_separation", 6)
-		for b in acts:
-			a.add_child(_btn({"a": b.a, "k": b.get("k"), "label": b.get("label", ""), "on": b.get("on", true), "tip": b.get("tip", ""), "primary": false}))
-		v.add_child(a)
-	return box
-
-
-
 # ------------------------------------------------------------------ the War table's choices (R60 B)
 func _picks(d: Dictionary, _width: float) -> Control:   # choice buttons as picture tiles; the chosen one is lit in gold
 	var f := HFlowContainer.new()
 	f.add_theme_constant_override("h_separation", 6)
 	f.add_theme_constant_override("v_separation", 6)
-	var faces := str(d.get("kind", "")) in ["rcmd", "rsq", "hunt", "pitf", "crpost", "crfree", "hfb"]
+	var faces := str(d.get("kind", "")) in ["rcmd", "rsq", "hunt", "pitf", "crpost", "crfree"]
 	for t in d.get("tiles", []):
 		var on := bool(t.get("on", true))
 		var sel := bool(t.get("sel", false))
@@ -3573,14 +3072,6 @@ func _picks(d: Dictionary, _width: float) -> Control:   # choice buttons as pict
 			var ck := str(t.g)
 			cg.draw.connect(func(): _crypt_glyph(cg, ck, Vector2(15, 14), 11.0, (Gothic.GOLD if sel else Gothic.BONE.darkened(0.1)) if on else Gothic.DIM.darkened(0.3)))
 			v.add_child(cg)
-		elif str(t.get("g", "")).begins_with("gear:") or str(t.get("g", "")).begins_with("st:"):   # a gear slot or a bonus line
-			var hg := Control.new()
-			hg.custom_minimum_size = Vector2(30, 28)
-			hg.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-			hg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			var hk := str(t.g)
-			hg.draw.connect(func(): _hf_glyph(hg, hk, Vector2(15, 14), 11.0, sel, on))
-			v.add_child(hg)
 		elif str(t.get("g", "")).begins_with("slot:"):   # an empty workbench slot's sign
 			var wg := Control.new()
 			wg.custom_minimum_size = Vector2(30, 28)
@@ -3653,56 +3144,8 @@ func _picks(d: Dictionary, _width: float) -> Control:   # choice buttons as pict
 	return f
 
 
-
 # ------------------------------------------------------------------ Brewing (R60 C)
 const BREW_COL := {"oil": Color("c9a24a"), "inc": Color("b48ad0"), "charm": Color("dccfb4"), "banner": Color("b2342a"), "draught": Color("8fd08a")}
-
-func _brews(d: Dictionary, width: float) -> Control:   # a kind's recipes: a vessel, the stock as pips, the effect, the need, the button
-	var cols := 2 if width >= 640 else 1
-	var g := GridContainer.new()
-	g.columns = cols
-	g.add_theme_constant_override("h_separation", 8)
-	g.add_theme_constant_override("v_separation", 8)
-	var w := (width - 8 * (cols - 1)) / cols
-	var kind := str(d.get("kind", ""))
-	var col: Color = BREW_COL.get(kind, Gothic.BONE)
-	for r in d.get("recs", []):
-		var have := int(r.get("n", 0))
-		var box := _card_box(col.darkened(0.5) if have > 0 else Color("2a2520"), 3)
-		box.custom_minimum_size.x = w
-		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var h := HBoxContainer.new()
-		h.add_theme_constant_override("separation", 10)
-		box.add_child(h)
-		var ic := Control.new()
-		ic.custom_minimum_size = Vector2(40, 48)
-		ic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ic.draw.connect(func(): _vessel(ic, kind, Vector2(20, 24), 16.0, col))
-		h.add_child(ic)
-		var v := VBoxContainer.new()
-		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		v.add_theme_constant_override("separation", 2)
-		h.add_child(v)
-		var top := HBoxContainer.new()
-		top.add_theme_constant_override("separation", 8)
-		var nm := _label(str(r.get("name", "")), Gothic.BONE, 16, Gothic.heading_font(), false)
-		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		top.add_child(nm)
-		top.add_child(_pips(have, int(r.get("cap", 0)), col, 12.0))
-		v.add_child(top)
-		v.add_child(_label(str(r.get("desc", "")), Gothic.BONE.darkened(0.2), 13, Gothic.body_font(), true))
-		v.add_child(_label(str(r.get("needs", "")), Gothic.DIM, 12, Gothic.body_font(), true))
-		var acts: Array = r.get("acts", [])
-		if not acts.is_empty():
-			var a := HFlowContainer.new()
-			a.alignment = FlowContainer.ALIGNMENT_END
-			for b in acts:
-				a.add_child(_btn({"a": b.a, "k": b.get("k"), "label": b.get("label", ""), "on": b.get("on", true), "tip": b.get("tip", ""), "primary": true}))
-			v.add_child(a)
-		g.add_child(box)
-	return g
-
 
 func _vessel(ci: CanvasItem, kind: String, c: Vector2, r: float, col: Color) -> void:   # what a kind of brew comes in
 	if kind == "oil":   # a phial with a drop
@@ -4363,78 +3806,6 @@ func _hf_glyph(ci: CanvasItem, g: String, c: Vector2, r: float, sel: bool, on: b
 		_cb_glyph(ci, cb[k], c, r, col)
 		return
 	_rec_glyph(ci, {"hp": "survive", "will": "souls", "raise": "minion", "mpow": "minion"}.get(k, "dot"), c, r, col)
-
-
-func _hforge(d: Dictionary, _width: float) -> Control:   # heart -> slot -> lines: what the forge will make, and the forge
-	var box := _card_box(Color("7a2a24"), 4)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 14)
-	box.add_child(h)
-	var hv := VBoxContainer.new()   # the heart's boss with a heart on its frame
-	hv.add_theme_constant_override("separation", 2)
-	var fr: Control = main._pic_frame(d.get("ic", {}), 64)
-	fr.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var ht := Control.new()
-	ht.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ht.position = Vector2(46, 46)
-	ht.draw.connect(func(): _ws_glyph(ht, "co", Vector2(8, 8), 8.0, Color("c0302a")))
-	fr.add_child(ht)
-	hv.add_child(fr)
-	var bl := _label(str(d.get("boss", "")), Gothic.BONE.darkened(0.1), 11, Gothic.body_font(), true)
-	bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	bl.custom_minimum_size.x = 84
-	hv.add_child(bl)
-	h.add_child(hv)
-	var ar := Control.new()   # the arrow into the forge
-	ar.custom_minimum_size = Vector2(26, 64)
-	ar.draw.connect(func():
-		ar.draw_line(Vector2(2, 32), Vector2(22, 32), Gothic.GOLD.darkened(0.3), 2.0)
-		ar.draw_colored_polygon(PackedVector2Array([Vector2(16, 26), Vector2(24, 32), Vector2(16, 38)]), Gothic.GOLD.darkened(0.3)))
-	h.add_child(ar)
-	var sv := VBoxContainer.new()   # the slot
-	var sg := Control.new()
-	sg.custom_minimum_size = Vector2(64, 64)
-	var slot := str(d.get("slot", ""))
-	sg.draw.connect(func():
-		sg.draw_rect(Rect2(2, 2, 60, 60), Color(0.05, 0.04, 0.035))
-		sg.draw_rect(Rect2(2, 2, 60, 60), Gothic.GOLD.darkened(0.4), false, 1.5)
-		_hf_glyph(sg, "gear:" + slot, Vector2(32, 32), 20.0, true, true))
-	sv.add_child(sg)
-	var sl := _label(str(d.get("slotN", "")), Gothic.GOLD.darkened(0.15), 12, Gothic.body_font(), false)
-	sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sv.add_child(sl)
-	h.add_child(sv)
-	var lv := VBoxContainer.new()   # the lines: the picked ones, then empty sockets for the rest
-	lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lv.add_theme_constant_override("separation", 2)
-	var lines: Array = d.get("lines", [])
-	var want := int(d.get("want", lines.size()))
-	for i in maxi(want, lines.size()):
-		var r := HBoxContainer.new()
-		r.add_theme_constant_override("separation", 6)
-		var gl := Control.new()
-		gl.custom_minimum_size = Vector2(22, 20)
-		var has := i < lines.size()
-		var lk := str(lines[i].k) if has else ""
-		gl.draw.connect(func():
-			if has:
-				_hf_glyph(gl, "st:" + lk, Vector2(11, 10), 8.0, true, true)
-			else:
-				gl.draw_arc(Vector2(11, 10), 7, 0, TAU, 16, Gothic.DIM.darkened(0.3), 1.0))
-		r.add_child(gl)
-		r.add_child(_label(str(lines[i].t) if has else "—", Gothic.GOLD.lerp(Gothic.BONE, 0.4) if has else Gothic.DIM.darkened(0.2), 13, Gothic.body_font(), false))
-		lv.add_child(r)
-	if str(d.get("pw", "")) != "":
-		lv.add_child(_label("✦ " + str(d.pw), Color("a07ad0").lightened(0.2), 13, Gothic.body_font(), false))
-	h.add_child(lv)
-	var av := VBoxContainer.new()
-	av.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	for b in d.get("acts", []):
-		av.add_child(_btn({"a": b.a, "k": b.get("k"), "label": b.get("label", ""), "on": b.get("on", true), "tip": b.get("tip", ""), "primary": true}))
-	if bool(d.get("full", false)):
-		av.add_child(_label(str(d.get("l_full", "")), Gothic.BLOOD.lightened(0.2), 12, Gothic.body_font(), false))
-	h.add_child(av)
-	return box
 
 
 # ------------------------------------------------------------------ The Trial and the Tower (R63 B)
@@ -5263,70 +4634,6 @@ func _heart(ci: CanvasItem, c: Vector2, r: float, col: Color) -> void:
 	ci.draw_circle(p + Vector2(-r * 0.24, -r * 0.16), r * 0.3, col)
 	ci.draw_circle(p + Vector2(r * 0.24, -r * 0.16), r * 0.3, col)
 	ci.draw_colored_polygon(PackedVector2Array([p + Vector2(-r * 0.53, -r * 0.08), p + Vector2(r * 0.53, -r * 0.08), p + Vector2(0, r * 0.55)]), col)
-
-
-# ------------------------------------------------------------------ Loadouts (R70)
-func _loadouts(d: Dictionary, width: float) -> Control:   # a card a loadout: a banner, its gear slots as pips, the army as skulls
-	var los: Array = d.get("los", [])
-	var gs := _grid(mini(3, los.size()) if width >= 640 else 1)
-	for lo in los:
-		var empty := bool(lo.get("empty", true))
-		var card := _card_box(Gothic.GOLD if not empty else Color("4a3d2c"), 3)
-		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var v := VBoxContainer.new()
-		v.add_theme_constant_override("separation", 6)
-		var head := HBoxContainer.new()
-		head.add_theme_constant_override("separation", 8)
-		var g := Control.new()
-		g.custom_minimum_size = Vector2(26, 32)
-		var bc := Gothic.GOLD if not empty else Gothic.DIM.darkened(0.2)
-		g.draw.connect(func():   # a hanging banner
-			g.draw_line(Vector2(3, 2), Vector2(23, 2), bc.darkened(0.3), 2.0)
-			g.draw_colored_polygon(PackedVector2Array([Vector2(5, 3), Vector2(21, 3), Vector2(21, 29), Vector2(13, 23), Vector2(5, 29)]), Gothic.CRIMSON if not empty else Color("2a2420"))
-			g.draw_circle(Vector2(13, 12), 3.5, bc))
-		head.add_child(g)
-		var nm := _label(str(lo.get("name", "")), Gothic.BONE if not empty else Gothic.DIM, 16, Gothic.heading_font(), false)
-		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		nm.clip_text = true
-		head.add_child(nm)
-		v.add_child(head)
-		if empty:
-			v.add_child(_label(str(lo.get("el", "Empty")), Gothic.DIM, 13, Gothic.body_font(), false))
-		else:
-			var worn := int(lo.get("worn", 0))
-			var slots := int(lo.get("slots", 0))
-			var army := int(lo.get("army", 0))
-			var pips := Control.new()
-			pips.custom_minimum_size = Vector2(0, 18)
-			pips.tooltip_text = Gothic.wrap_tip("%d %s · %d %s" % [worn, str(lo.get("wl", "worn")), army, str(lo.get("al", "in the army"))])
-			pips.draw.connect(func():
-				var x := 4.0
-				for i in slots:   # gear: little shields, filled when worn
-					var c := Vector2(x + 5, 9)
-					var pts := PackedVector2Array([c + Vector2(-5, -6), c + Vector2(5, -6), c + Vector2(5, 0), c + Vector2(0, 6), c + Vector2(-5, 0)])
-					if i < worn:
-						pips.draw_colored_polygon(pts, Gothic.GOLD.darkened(0.1))
-					else:
-						pts.append(pts[0])
-						pips.draw_polyline(pts, Gothic.DIM.darkened(0.3), 1.0)
-					x += 13
-				x += 8
-				var bf := Gothic.body_font()
-				pips.draw_circle(Vector2(x + 6, 8), 5, Gothic.BONE.darkened(0.15))
-				pips.draw_circle(Vector2(x + 4, 8), 1.3, Color("0b0908"))
-				pips.draw_circle(Vector2(x + 8, 8), 1.3, Color("0b0908"))
-				pips.draw_string(bf, Vector2(x + 15, 13), "×" + str(army), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Gothic.BONE))
-			v.add_child(pips)
-		var acts := HFlowContainer.new()
-		acts.add_theme_constant_override("h_separation", 4)
-		for b in lo.get("acts", []):
-			var bt := _btn(b)
-			bt.add_theme_font_size_override("font_size", 14)
-			acts.add_child(bt)
-		v.add_child(acts)
-		card.add_child(v)
-		gs.add_child(card)
-	return gs
 
 
 # ------------------------------------------------------------------ A room won (R73)

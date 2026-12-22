@@ -2088,6 +2088,103 @@ static func _top():
 		LT_GameTests.ok(two.has("b") and two.out.btn.a == "fuse", "two of a role show what climbs out, and Fuse")
 		LT_GameTests.eq(charms.pan.who[0].uid, "3517", "a worn charm shows who wears it")
 		LT_GameTests.eq(str(garden.plots.map(func(t): return t.sel)), str([false, true, false]), "the picked plot is the open one"))
+	# B4: the hero's boards (game/screens_hero.gd)
+	LT_GameTests.test("Hero boards (B4): the open skill's card learns it, a bag piece put on keeps its card, a kept loadout shows its gear, the forge fills its sockets", func():
+		var was: bool = L_Screens.native
+		var ui := {}
+		for k in ["mkp", "confirm", "sort", "ench", "hfsw", "lren", "hfB", "hfS", "hfL"]:
+			ui[k] = J.g(L_UiIcons.ui, k)
+			L_UiIcons.ui[k] = null
+		var bag = J.g(L_Scenes.VIEW, "bag")
+		L_Scenes.VIEW["bag"] = "all"
+		L_GameData.S = L_GamePlayer.normalizeSave(JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/saves/day26.json")))
+		L_Screens.native = true
+		var A: Dictionary = L_UiInput.ACTIONS
+		var draw := func(page: Callable, key: String) -> Dictionary:
+			page.call()
+			return L_Screens.data()[key]
+		var sk: Dictionary = draw.call(L_ScreensHero.skills_html, "skboard")
+		J.fcall(A["learn"], [sk.pan.btn.k])
+		var sk2: Dictionary = draw.call(L_ScreensHero.skills_html, "skboard")
+		J.fcall(A["mkpick"], ["skill|cap:rot2"])
+		var cap: Dictionary = draw.call(L_ScreensHero.skills_html, "skboard")
+		var g0: Dictionary = draw.call(L_ScreensHero.gear_html, "gearb")
+		var u: String = g0.bag.filter(func(t): return t.slot == "weapon")[0].u
+		J.fcall(A["mkpick"], ["gear|b:" + u])
+		var g1: Dictionary = draw.call(L_ScreensHero.gear_html, "gearb")
+		J.fcall(A["equip"], [u])
+		var g2: Dictionary = draw.call(L_ScreensHero.gear_html, "gearb")
+		J.fcall(A["losave"], ["0"])
+		J.fcall(A["mkpick"], ["gear|l:0"])
+		var g3: Dictionary = draw.call(L_ScreensHero.gear_html, "gearb")
+		L_GameData.S.trophies["b:The Pale Sovereign"] = 1.0
+		var hf: Dictionary = draw.call(L_ScreensHero.forge_html, "hfboard")
+		if hf.has("anvil"): J.fcall(A["hfl"], [hf.steps[2].tiles[0].k])
+		var hf2: Dictionary = draw.call(L_ScreensHero.forge_html, "hfboard")
+		for k in ui:
+			L_UiIcons.ui[k] = ui[k]
+		L_Scenes.VIEW["bag"] = bag
+		L_Screens.native = was
+		var G2 = LT_GameTests
+		G2.eq(str(sk.paths.map(func(p): return p.skills.size())), str([5, 5, 5, 5]), "four paths of five skills")
+		G2.ok(sk.pan.btn.a == "learn" and sk.pan.btn.on, "the first card is one you can learn")
+		G2.eq(sk2.sp, sk.sp - 1, "and its button spends the point")
+		G2.eq(cap.pan.kind + cap.pan.id, "caprot2", "a capstone opens its own card")
+		G2.ok(g1.pan.btns[0].a == "equip" and g1.pan.has("lock"), "a bag piece can be worn or locked from its card")
+		G2.eq(g2.worn[0].k, "gear|w:weapon", "the weapon's place")
+		G2.ok(g2.worn[0].sel and g2.pan.btns[0].a == "unequip", "keeps the card of the piece put on it")
+		G2.eq(g3.pan.gear.filter(func(x): return x.has("ic")).size(), 3, "a kept loadout shows its three pieces")
+		G2.eq(hf2.anvil.socks.size(), 1, "a picked line fills a socket"))
+	LT_GameTests.test("Ledger and Codex (B5): the folded tabs open their views, every page fills on a new game and a long one, a typed word finds its cards, no Codex word is lost", func():
+		var was: bool = L_Screens.native
+		var ui := {}
+		for k in ["mkp", "tab", "cx", "cxq", "coll"]: ui[k] = J.g(L_UiIcons.ui, k)
+		var G2 = LT_GameTests
+		var L = L_ScreensLedger
+		var hooks := [L_GameRuns.log_, L_Scenes.sfx, J.g(L_Fx.FXL, "spy"), L_UiInput.render]
+		L_Inside._top()   # the page reader's tables and the client's commands; its hooks on the log, the sounds and the drawing are taken off again
+		L_GameRuns.log_ = hooks[0]
+		L_Scenes.sfx = hooks[1]
+		J.sk(L_Fx.FXL, "spy", hooks[2])
+		L_UiInput.render = hooks[3]
+		var pages := {"lstory": L.story_html, "lmem": L.mem_html, "lcoll": L.coll_html, "lrec": L.rec_html, "lbes": L.bes_html, "lcodex": L.codex_html}
+		L_Screens.native = false
+		var web = [L.fold("hist"), L.fold("help")]
+		L_Screens.native = true
+		G2.eq(str(web), str(["hist", "help"]), "the web page keeps its tabs")
+		G2.eq(L.fold("hist"), "rec", "History is in the Records")
+		G2.eq(L.fold("play"), "rec", "and so is How I play")
+		G2.eq(L.fold("help"), "codex", "How to play is a page of the Codex")
+		G2.eq(J.g(L_UiIcons.ui, "cx"), "help", "and opens on it")
+		for sv in ["", "day101"]:
+			G2.fresh()
+			if sv != "": L_GameData.S = L_GamePlayer.normalizeSave(JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/saves/%s.json" % sv)))
+			L_UiIcons.ui["cxq"] = ""
+			for k in pages:
+				L_Screens.reset()
+				pages[k].call()
+				var d = L_Screens._lists.get(k)
+				G2.ok(d is Dictionary, k + " is drawn")
+				G2.ok(not JSON.stringify(d).contains("-922337"), k + " shows no broken number")
+		J.fcall(L_Inside.CMDS["type"], [{"cmd": "type", "id": 7.0, "el": "cxq", "value": "poison"}])
+		L_Screens.reset()
+		L.codex_html()
+		var found: Dictionary = L_Screens._lists["lcodex"]
+		var bare := func(s): return L_PageReader._re("[^A-Za-z0-9]").sub(L_PageReader._re("<[^>]*>|&[a-z#0-9]+;").sub(str(s), "", true), "", true)
+		var lost := []
+		for c in L_UiCodex.CODEX:
+			if c[0] == "ask": continue
+			var words := ""
+			for b in L._blocks(str(L_UiCodex.codexSection(c[0]))):
+				words += str(b.get("h", "")) + str(b.get("p", ""))
+				for x in b.get("btns", []): words += str(x.label)
+				for x in b.get("cards", []): words += str(x.name) + str(x.tag) + str(x.text)
+			if bare.call(words) != bare.call(L_UiCodex.codexSection(c[0])): lost.append(c[0])
+		for k in ui: L_UiIcons.ui[k] = ui[k]
+		L_Screens.native = was
+		G2.eq(found.typed, "poison", "the search field reaches the rules")
+		G2.ok(JSON.stringify(found.hits).to_lower().contains("poison"), "and finds cards")
+		G2.eq(str(lost), "[]", "Codex pages with words missing"))
 	# R105: the first hour's guide (game/game_guide.gd): the welcome, cards and their pointers, the first steps, the seals
 	var G = LT_GameTests
 	G.test("Guide (R105): the welcome on a fresh game, tips with pointers, the first steps, Turkish, restarting, and New seals on opened systems", func():

@@ -150,10 +150,10 @@ func _leave(code := 0) -> void:
 	get_tree().quit(code)
 
 
-## The controls and bodies kept off the page for later (blocks of pages seen earlier, pooled boxes and cards, the Hero
-## and Army boards): nothing frees them at exit unless we do, and each one left is a leak warning in the output.
+## The controls and bodies kept off the page for later (blocks of pages seen earlier, pooled boxes and cards, the
+## Gear page's figure): nothing frees them at exit unless we do, and each one left is a leak warning in the output.
 func _free_kept() -> void:
-	var kept: Array = _shelf.values() + [_stand]
+	var kept: Array = _shelf.values() + [_hero_fig]
 	if _page != null:
 		kept += _page.kept()
 	for c in kept:
@@ -1450,12 +1450,12 @@ func _anim_check() -> String:
 	var err := ""
 	if not rigs[0].animated():
 		box.queue_free()
-		return ""   # the packs' files are not there (a bare checkout): the bodies are built in code
+		return ""   # the models are not there
 	if not archer.is_ranged():
 		err = "a bow-carrying foe does not shoot"
 	if rigs.filter(func(r): return r.is_ranged()).is_empty():
 		err = "no skeleton of yours carries a crossbow and shoots"
-	var shield: Array = rigs.filter(func(r): return r._ready == "Melee_Blocking")
+	var shield: Array = rigs.filter(func(r): return r._ready == "guard_shield")
 	if shield.is_empty():
 		err = "no shield-bearing vanguard holds its shield up"
 	for r in rigs:
@@ -1472,7 +1472,7 @@ func _anim_check() -> String:
 		err = "a fallen skeleton does not get up where it lies"
 	var w = rigs[2]
 	w.stride(true, 2.6)
-	if str(w._ap.current_animation) != "Running_A":
+	if str(w._ap.current_animation) != "run":
 		err = "a walk at the valley's pace is not a run (%s)" % w._ap.current_animation
 	await get_tree().create_timer(2.2).timeout
 	if a._act != "" or str(a._ap.current_animation) != a._idle:
@@ -2062,92 +2062,30 @@ func _fit_actions() -> void:
 
 func _draw_town() -> void:
 	_clear_sheet(true)
-	if str(state.get("tab", "")) in ["skills", "gear"] and state.get("hero") is Dictionary and arena.figure_style == "models":
-		_sheet_box.add_child(_hero_stand())
-		_sheet_box.move_child(_stand, 0)
 	_render_blocks(_sheet_box, state.get("page", []))
-	if _stand and _stand.get_parent() == _sheet_box:   # under the Hero's own tabs, not above the notices
-		var pg: Array = state.get("page", [])
-		for i in pg.size():
-			var ks := []
-			_screen_keys(pg[i], ks)
-			if "hsubs" in ks:
-				_sheet_box.move_child(_stand, mini(i + 1, _sheet_box.get_child_count() - 1))
-				break
 	_clear(_rail_box, true)
 	_render_blocks(_rail_box, state.get("rail", []))
 
 
-## R92: the Hero tab opens on the necromancer, turning, with the three pieces worn named in their tiers' colours.
-var _stand: Control
-var _stand_key := 0
+## The necromancer turning on the Gear page (R92, B4). There is one figure: the page on screen takes it from the page
+## drawn before it, so a press that changes nothing worn does not build the body again.
+var _hero_fig: Control
+var _hero_fig_key := 0
 
-func _hero_stand() -> Control:
-	var h: Dictionary = state.hero
-	var gear: Dictionary = h.get("gear", {}) if h.get("gear") is Dictionary else {}
-	var key := [gear, int(h.get("lvl", state.get("lvl", 0))), str(h.get("name", "")), state.get("lang", "en")].hash()
-	if _stand and is_instance_valid(_stand) and key == _stand_key:
-		return _stand
-	if _stand and is_instance_valid(_stand):
-		_stand.queue_free()
-	_stand_key = key
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 18)
-	row.add_child(_page.screens.turntable(h, Vector2(236, 240)))
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 6)
-	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(col)
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var hd := _heading(T("The Necromancer"), GOLD, 24)
-	hd.autowrap_mode = TextServer.AUTOWRAP_OFF
-	col.add_child(hd)
-	var lv := Label.new()
-	lv.text = "%s %d" % [T("Lv"), int(state.get("lvl", 0))]
-	lv.add_theme_color_override("font_color", DIM)
-	col.add_child(lv)
-	# R103: each slot its item's picture in a tier frame, the name beside it and the slot's word small under it
-	var ids: Array = []
-	for sl in ["weapon", "armor", "relic"]:
-		if gear.get(sl) is Dictionary and gear[sl].get("ic") is Dictionary and gear[sl].ic.has("k"):
-			ids.append(str(gear[sl].ic.k))
-	_fetch_ids(ids)
-	for sl in ["weapon", "armor", "relic"]:
-		var g = gear.get(sl)
-		var line := HBoxContainer.new()
-		line.add_theme_constant_override("separation", 12)
-		if g is Dictionary and g.get("ic") is Dictionary and not g.ic.is_empty():
-			var fr := _pic_frame(g.ic, 42)
-			fr.tooltip_text = str(g.get("name", ""))
-			line.add_child(fr)
-		else:
-			var empty := Control.new()
-			empty.custom_minimum_size = Vector2(46, 46)
-			empty.draw.connect(func():
-				empty.draw_rect(Rect2(2, 2, 42, 42), Color(0.05, 0.04, 0.035, 0.85))
-				empty.draw_rect(Rect2(2, 2, 42, 42), Color("3a342c"), false, 1.5))
-			line.add_child(empty)
-		var words := VBoxContainer.new()
-		words.add_theme_constant_override("separation", 0)
-		words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		var nm := Label.new()
-		if g is Dictionary:
-			nm.text = str(g.get("name", ""))
-			nm.add_theme_color_override("font_color", TIER_COL[clampi(int(g.get("t", 0)), 0, TIER_COL.size() - 1)])
-		else:
-			nm.text = "—"
-			nm.add_theme_color_override("font_color", DIM.darkened(0.3))
-		nm.add_theme_font_size_override("font_size", 18)
-		words.add_child(nm)
-		var what := Label.new()
-		what.text = T(sl.capitalize())
-		what.add_theme_font_size_override("font_size", 13)
-		what.add_theme_color_override("font_color", DIM)
-		words.add_child(what)
-		line.add_child(words)
-		col.add_child(line)
-	_stand = row
-	return row
+func seat_hero_figure(seat: Control, px: Vector2) -> void:
+	if not is_instance_valid(seat) or not seat.is_inside_tree() or not (state.get("hero") is Dictionary) or arena.figure_style != "models":
+		return
+	var key := [state.hero.get("gear"), state.hero.get("lvl"), px].hash()
+	if not is_instance_valid(_hero_fig) or _hero_fig.is_queued_for_deletion() or key != _hero_fig_key:
+		if is_instance_valid(_hero_fig):
+			_hero_fig.queue_free()
+		_hero_fig = _page.screens.turntable(state.hero, px)
+		_hero_fig.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_hero_fig_key = key
+	if _hero_fig.get_parent() != seat:
+		if _hero_fig.get_parent():
+			_hero_fig.get_parent().remove_child(_hero_fig)
+		seat.add_child(_hero_fig)
 
 
 func _draw_screen() -> void:
@@ -2217,9 +2155,6 @@ func _set_lang(v: String) -> void:
 ## keep = true: leave the blocks for _render_blocks to compare (any other child goes).
 func _clear(box: Node, keep := false) -> void:
 	for c in box.get_children():
-		if c == _stand:
-			box.remove_child(c)   # R92/R99: kept for the next drawing of the Hero or Army tab
-			continue
 		if not (keep and c.has_meta("blk")):
 			box.remove_child(c)
 			c.queue_free()
