@@ -12,6 +12,7 @@ var _veil: ColorRect
 var _intro: PanelContainer
 var _ring: Control
 var _key := ""   # the card shown, to know when it changes
+var _id := ""   # its kind and id alone: the same card with new words or numbers does not fade in again
 var _point: Array = []
 var _target: Control
 var _scrolled: Control   # a target already scrolled into view once (the reader may scroll away again)
@@ -36,15 +37,20 @@ func _init(m) -> void:
 func show_card(g: Dictionary, mode: String) -> void:
 	var c: Dictionary = g.get("card", {}) if g.get("card") is Dictionary else {}
 	fresh = g.get("fresh", []) if g.get("fresh") is Array else []
-	var key := "%s|%s|%s" % [c.get("kind", ""), c.get("id", ""), c.get("t", "")]
+	var id := "%s|%s" % [c.get("kind", ""), c.get("id", "")]
+	var key := "%s|%s|%s|%s" % [id, c.get("t", ""), c.get("done", ""), c.get("m", "")]   # its words and count too, so they stay true
 	_point = c.get("point", []) if c.get("point") is Array else []
 	_mode = mode
 	if key == _key and (_card != null or _intro != null):
 		_place(mode)
 		return
+	var same := id == _id and _card != null
 	_key = key
-	_target = null
-	_scrolled = null
+	_id = id
+	if not same:
+		_target = null
+		_scrolled = null
+		_ring.queue_redraw()   # or the last card's ring stays painted where it was
 	_scan = 0.0
 	_drop()
 	shown = ""
@@ -61,6 +67,8 @@ func show_card(g: Dictionary, mode: String) -> void:
 	_mode = mode
 	_place(mode)
 	_place.call_deferred(mode)   # again once the panels have their places for this screen
+	if same:
+		return
 	_card.modulate.a = 0.0
 	var tw := create_tween()
 	tw.tween_property(_card, "modulate:a", 1.0, 0.25)
@@ -73,6 +81,13 @@ func _drop() -> void:
 	_card = null
 	_intro = null
 	_veil = null
+
+
+## True when this state shows a card over the field (the welcome lies over everything and needs no room).
+static func wants_room(st: Dictionary) -> bool:
+	var g = st.get("guide")
+	var c = g.get("card") if g is Dictionary else null
+	return c is Dictionary and not c.is_empty() and str(c.get("kind")) != "intro"
 
 
 ## Over the field: between the rail (or the screen's edge) and the sheet or the fight's log, under the top bar.
@@ -394,6 +409,11 @@ func _draw_ring() -> void:
 		_ring.draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-11, 16), tip + Vector2(11, 16)]), Color(Gothic.GOLD.lightened(0.2), a))
 	else:
 		_ring.draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-11, -16), tip + Vector2(11, -16)]), Color(Gothic.GOLD.lightened(0.2), a))
+
+
+## The welcome is open: it lies over the page, so no key may press what is under it.
+func covering() -> bool:
+	return _intro != null and is_instance_valid(_intro)
 
 
 ## For the smoke test: what the ring is on ("a:k"), or "".

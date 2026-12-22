@@ -741,41 +741,45 @@ static func doors_place() -> Variant:
 
 # ------------------------------------------------------------------ the fight's command bar (R58 B)
 # state()'s battle buttons, sorted into groups and given what a tile draws: a glyph, its mana cost or gain, its
-# cooldown, the elder's face, the flask's count, whether it answers the charging foe, and its number key (the key
-# follows the button's place in the web bar, as before).
+# cooldown, the elder's face, the flask's count, whether it answers the charging foe, and its key: the keys the tips,
+# the Codex and the skills page name (1 to 3 the blows, 4 to 9 the skills, R the ultimate, Q W E T the drinks, Z X C V
+# the orders, G guard, T the signature; an elder or a rally takes a number no skill uses). Flee has none, so no slip of a finger leaves the gate.
 const _CB_ACT := ["strike", "siphon", "ward", "guard", "ult"]
 static func cmdbar(btns) -> Dictionary:
 	var r = J.g(S(), "run")
 	var ans: Array = J.to_array(L_UiScreens.chargeAns())
 	var groups := {"act": [], "sk": [], "ma": [], "cmd": [], "pot": []}
-	var n := 0
+	var skills: Array = J.to_array(L_GameSkillsMarket.activeSkills()).map(func(s): return J.s(J.g(s, "id")))
+	var orders := {}
+	for o in L_UiScreens.ORDER_KEYS:
+		orders[J.s(L_UiScreens.ORDER_KEYS[o])] = J.s(o).to_upper()
+	var used_keys := {}
 	var tail := L_PageReader._re("\\s*[+]?\\d+$")
 	for b in J.iter(btns):
 		var a := J.s(J.g(b, "a"))
 		var k := J.s(J.g(b, "k")) if J.g(b, "k") != null else ""
 		if a in ["asort", "view", "mdet", "mtab", "renameo", "rename", "renamex", "logall", "keys", "lostv", "settings", "spell"]: continue
-		n += 1
 		var on := J.t(J.g(b, "on"))
 		var lab := J.s(J.g(b, "label"))
-		var t := {"a": a, "k": J.g(b, "k"), "on": on, "tip": J.s(J.g(b, "tip")), "n": n if n <= 9 else 0, "name": tail.sub(lab, ""), "g": "dot", "cost": 0, "gain": 0, "cd": 0, "ans": false}
+		var t := {"a": a, "k": J.g(b, "k"), "on": on, "tip": J.s(J.g(b, "tip")), "key": "", "name": tail.sub(lab, ""), "g": "dot", "cost": 0, "gain": 0, "cd": 0, "ans": false}
 		var g := "act"
 		var id := k
 		if a == "act" and k == "strike":
-			t.name = tx("Strike"); t.g = "strike"; t.gain = 3
+			t.name = tx("Strike"); t.g = "strike"; t.gain = 3; t.key = "1"
 		elif a == "act" and k == "siphon":
-			t.name = tx("Soul Siphon"); t.g = "siphon"; t.cost = int(J.n(L_GameFaithStory.siphonCost()))
+			t.name = tx("Soul Siphon"); t.g = "siphon"; t.cost = int(J.n(L_GameFaithStory.siphonCost())); t.key = "2"
 		elif a == "act" and k == "ward":
-			t.name = tx("Bone Ward"); t.g = "ward"; t.cost = 6
+			t.name = tx("Bone Ward"); t.g = "ward"; t.cost = 6; t.key = "3"
 		elif a == "act" and k == "guard":
-			t.name = tx(J.g(L_GameFaithStory.GUARD, "name")); t.g = "guard"
+			t.name = tx(J.g(L_GameFaithStory.GUARD, "name")); t.g = "guard"; t.key = "G"
 		elif a == "act" and k == "ult":
 			var U = J.gi(L_GamePhasesTown.ULTS, J.g(J.g(S(), "player"), "ult"))
-			t.name = tx(J.g(U, "name")); t.g = "ult"
+			t.name = tx(J.g(U, "name")); t.g = "ult"; t.key = "R"
 			t["souls"] = int(J.n(J.g(r, "souls"))); t["of"] = int(J.n(L_GameAsc.ultCost()))
 		elif a == "flee":
 			t.g = "flee"; t["warn"] = true
 		elif a == "sgn":
-			t.g = "sgn"
+			t.g = "sgn"; t.key = "T"
 			var m := L_PageReader._re("(\\d+)$").search(lab)
 			if m != null: t.cost = int(m.get_string(1))
 		elif a == "act" and k.begins_with("sk:"):
@@ -783,6 +787,8 @@ static func cmdbar(btns) -> Dictionary:
 			var s = J.gi(L_GameSkillsMarket.SKILL, id)
 			t.name = tx(J.g(s, "name")); t.g = id
 			t.cost = int(J.n(L_GameFaithStory.skCost(s))); t.cd = int(J.n(L_GameSkillsMarket.skCd(id)))
+			var at := skills.find(id)
+			if at >= 0 and at < 6: t.key = str(at + 4)
 		elif a == "act" and k.begins_with("ma:"):
 			g = "ma"
 			var uid := k.substr(3)
@@ -798,7 +804,7 @@ static func cmdbar(btns) -> Dictionary:
 					break
 		elif a == "cmd":
 			g = "cmd"
-			t.name = tx(J.g(J.gi(L_GameFaithStory.CMDS, k), "name")); t.g = "cmd_" + k
+			t.name = tx(J.g(J.gi(L_GameFaithStory.CMDS, k), "name")); t.g = "cmd_" + k; t.key = orders.get(k, "")
 			var hint := lab.substr(t.name.length()).strip_edges() if lab.begins_with(t.name) else ""
 			if hint != "": t["sub"] = hint
 		elif a == "rally":
@@ -807,8 +813,15 @@ static func cmdbar(btns) -> Dictionary:
 			g = "pot"; id = k.substr(4)
 			t.name = tx(J.g(L_GameBrew.drinkDef(id), "name")); t.g = "pot_" + id
 			t["count"] = int(J.n(J.gi(J.g(S(), "belt"), id)))
+			t.key = J.s(J.g(L_GameBrew.drinkDef(id), "key")).to_upper() if J.t(J.g(L_GameBrew.drinkDef(id), "key")) else ""
+		if used_keys.has(t.key): t.key = ""   # the signature and one draught share T: the signature, first on the bar, has it
+		elif t.key != "": used_keys[t.key] = true
 		t.ans = on and (ans.has(id) or ans.has(k))
 		groups[g].append(t)
+	var spare := range(4, 10).map(func(i): return str(i)).filter(func(i): return not used_keys.has(i))
+	for g in ["sk", "ma", "cmd", "act", "pot"]:   # the numbers no skill took go to what has no key of its own (elders, rallies)
+		for t in groups[g]:
+			if t.key == "" and t.g != "flee" and not spare.is_empty(): t.key = spare.pop_front()
 	var out := []
 	var names := {"act": "Actions", "sk": "Skills", "ma": "Elder actives", "cmd": "Orders", "pot": "Potions"}
 	for g in ["act", "sk", "ma", "cmd", "pot"]:

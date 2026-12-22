@@ -1849,8 +1849,8 @@ const CB_COL := {"strike": Color("dccfb4"), "siphon": Color("b2342a"), "ward": C
 	"lance": Color("bfe0f0"), "cmd_vanguard": Color("a8a090"), "cmd_striker": Color("d0604a"), "cmd_mender": Color("9fc47a"),
 	"cmd_reaper": Color("9a9a8a"), "pot_hp": Color("c8382e"), "pot_mp": Color("4a78b0"), "pot_iron": Color("9aa0a8"), "pot_blood": Color("7a1a20")}
 
-## Draws the bar's groups into box (the action bar's flow) and gives back the tiles' buttons in number-key order.
-func cmdbar(box: Container, d: Dictionary) -> Array:
+## Draws the bar's groups into box (the action bar's flow) and gives back the tiles' buttons by their keys ("1", "Q"...).
+func cmdbar(box: Container, d: Dictionary) -> Dictionary:
 	var ids := []
 	for g in d.get("groups", []):
 		for t in g.tiles:
@@ -1858,7 +1858,6 @@ func cmdbar(box: Container, d: Dictionary) -> Array:
 				ids.append(str(t.ic.k))
 	main._fetch_ids(ids)
 	var keyed := {}
-	var all := []
 	for g in d.get("groups", []):
 		var col := VBoxContainer.new()
 		col.add_theme_constant_override("separation", 2)
@@ -1872,19 +1871,14 @@ func cmdbar(box: Container, d: Dictionary) -> Array:
 		for t in g.tiles:
 			var b := _cb_tile(t)
 			row.add_child(b)
-			all.append(b)
-			if int(t.get("n", 0)) > 0:
-				keyed[int(t.n)] = b
+			if str(t.get("key", "")) != "":
+				keyed[str(t.key)] = b
 		box.add_child(col)
 		if g != d.groups[-1]:
 			var sep := VSeparator.new()
 			sep.add_theme_constant_override("separation", 10)
 			box.add_child(sep)
-	var out := []
-	for i in range(1, 10):
-		if keyed.has(i):
-			out.append(keyed[i])
-	return out
+	return keyed
 
 
 func _cb_tile(t: Dictionary) -> Button:
@@ -1943,8 +1937,8 @@ func _cb_tile(t: Dictionary) -> Button:
 		var c := Vector2(CB_TILE.x * 0.5, 24)
 		if not t.has("ic"):
 			_cb_glyph(ink, g, c, 15.0, col if on else col.darkened(0.55))
-		if int(t.get("n", 0)) > 0:   # its number key
-			ink.draw_string(f, Vector2(5, 15), str(int(t.n)), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Gothic.DIM)
+		if str(t.get("key", "")) != "":   # its key
+			ink.draw_string(f, Vector2(5, 15), str(t.key), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Gothic.DIM)
 		if int(t.get("cost", 0)) > 0:   # its mana: a blue gem with the price
 			var gp := Vector2(CB_TILE.x - 13, 12)
 			ink.draw_colored_polygon(PackedVector2Array([gp + Vector2(0, -9), gp + Vector2(9, 0), gp + Vector2(0, 9), gp + Vector2(-9, 0)]), Color("2c4a6e"))

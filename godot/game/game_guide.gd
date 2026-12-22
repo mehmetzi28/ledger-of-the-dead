@@ -36,7 +36,7 @@ const POINT := {
 	"g_lowhp": ["act:pot:hp", "act:siphon", "act:ward"],
 	"g_mana": ["act:pot:mp", "act:strike"],
 	"g_bossdoor": ["door:rest", "town:*"],
-	"g_lvlup": ["alloc:*"],
+	"g_lvlup": ["alloc:constitution", "alloc:*"],
 	"g_gear": ["equip:*", "tab:gear", "tab:h-hero"],
 	"g_army": ["tab:army", "tab:h-army"],
 	"g_watch": ["rest:*"],
@@ -44,14 +44,18 @@ const POINT := {
 
 ## The first steps (L_UiPanels.FIRST_STEPS, same order) and where each one is done.
 const STEP_POINT := [
-	["alloc:*"],
+	["alloc:constitution", "alloc:*"],
 	["raise:*", "enter:0", "tab:gates", "tab:h-valley"],
 	["enter:0", "door:*", "tab:gates", "tab:h-valley"],
 	["learn:spear", "learn:*", "tab:skills", "tab:h-hero"],
 	["buypot:hp", "buypot:*", "tab:market", "tab:h-necro"],
 	["enter:*", "tab:gates", "tab:h-valley"],
 	["enter:*", "tab:gates", "tab:h-valley"],
+	["enter:*", "tab:gates", "tab:h-valley"],
+	["enter:*", "tab:gates", "tab:h-valley"],
 ]
+## From this step on the way forward is the next gate not yet cleared: the ring goes on it first.
+const STEP_GATES := 6
 
 ## Which page a system that opens lives on (L_GamePacing.UNLOCK ids -> a sub-tab), for the "New" seals.
 const UNLOCK_TAB := {
@@ -200,12 +204,26 @@ static func _step() -> Dictionary:
 	for i in steps.size():
 		if J.t(J.fcall(steps[i][1], [])):
 			done += 1
-		elif first < 0:
+		elif first < 0 and not J.t(_tips().get("s:" + str(i))):   # "Later" puts one step away, not those after it
 			first = i
-	if first < 0 or first >= STEP_POINT.size() or J.t(_tips().get("s:" + str(first))):
+	if first < 0:
 		return {}
+	var point: Array = STEP_POINT[first]
+	if first >= STEP_GATES:
+		var g := _next_gate()
+		point = ["enter:%d" % g] + (["enter:%d" % (g - 1)] if g > 0 else []) + point   # sealed by level: the one before it
 	return {"i": first, "done": done, "n": steps.size(), "t": str(steps[first][0]), "m": str(steps[first][2]),
-		"point": STEP_POINT[first]}
+		"point": point}
+
+
+## The first of the six gates not cleared yet (the last one if all are).
+static func _next_gate() -> int:
+	var ti = _S().get("ti")
+	var clr = ti.get("clr") if ti is Dictionary else null
+	for i in 6:
+		if not J.t(J.gi(clr, float(i)) if clr != null else null):
+			return i
+	return 5
 
 
 static func _gtip(where: String) -> Dictionary:

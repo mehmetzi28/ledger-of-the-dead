@@ -23,7 +23,11 @@ front in a fight) and drawn panels on the right. The look is set in
 - **Guide card** (R105, `scripts/guide.gd`): one card over the field, between the rail and the sheet (or the fight's
   log): the welcome on a fresh game, a tip or the next first step, with a gold ring and arrow on the button it means.
   Every pressable control wears its press as meta `"ak"` (`main.tag_ak`), which is how the guide finds it. Tabs of
-  systems just opened wear a small gold "New" seal.
+  systems just opened wear a small gold "New" seal. On an enlarged interface the town's page narrows while a card shows.
+- **Keys** (`L_Screens.cmdbar` gives each tile its key, `main._unhandled_input` presses it): 1 to 3 the blows, 4 to 9
+  the skills, Q W E T the drinks, Z X C V the orders, R the ultimate, G guard, T the signature; an elder or a rally
+  takes a number no skill uses; Flee has no key. Between rooms the numbers pick a door. The page's "?" opens Options,
+  where the keys are listed.
 - **Inspect card**: hovering a fighter shows its name, HP, conditions as pills, its intent and its kit
   (`main._inspect`).
 - **Options** (Esc, `main._show_options`): master, music, effects and ambience volume; full screen; interface size
