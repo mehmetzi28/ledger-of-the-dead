@@ -177,6 +177,26 @@ The rules side is `town_html`, `bld_panel`, `market` and `bm_html` in `game/scre
 
 The rules side is `game/screens_army.gd`, the drawing `scripts/screens_army.gd`.
 
+**The hero's pages (B4).** Six boards built the same way. Pressing a picture only opens its card (`mkpick` with
+`skill|`, `gear|`, `brew|` or `coin|`).
+
+- **Skills.** A column a path: its five skills down one stem, first to last, its two capstones at the foot. The rim of a
+  skill's disc fills a third a rank; a gold "+" means a point can go there, "!" that its upgrade waits, a number the
+  level that opens it. Under them the signature and the ultimates. The card opens on what waits, else on a skill you can
+  learn; it shows the next rank inside the text ("100% → 115%"), the two upgrades and the runes.
+- **Gear.** Your figure (one body, handed from page to page by `main.gd` `seat_hero_figure`), your three pieces, the
+  sets they wake and three banners for the loadouts. The bag is pictures; name, numbers and stats are on hover. The card
+  compares with what you wear and holds every deed; Enchant and the heart swap turn it into its bonus lines, each with
+  its own buttons. Dragging a piece onto the figure is `equip`, off it `unequip`.
+- **Heartforge.** Heart, slot, lines on the left; the piece they make, its sockets and its price on the right. The
+  abyssal and Delver forges appear once you hold what they take.
+- **Brewing.** A row of vessels a kind, a pip for each one held, "+" when it can be brewed.
+- **Scars.** A line each: bane, boon, Heal, Deepen, Ritualize; your deaths on a meter with the marks they reach.
+- **Purse.** A tile a currency; the picked one says where it comes from and goes to.
+
+The rules side is `game/screens_hero.gd`, the drawing `scripts/screens_hero.gd` (it extends the army's file for its
+shared pieces).
+
 ## Sound (`sound.gd`)
 
 Since A6 (#184) the game plays recorded sound where it has one (CC0, except the music: since A8 it comes from credited dark PS1-horror packs) (`godot/audio`, sources in `audio/CREDITS.md`): a
