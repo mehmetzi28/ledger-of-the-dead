@@ -144,6 +144,22 @@ nothing there rolls, spends or changes the save (`L_Living` in `game/living.gd` 
 The rules side is `gates_board`, `gate_panel` and `war_order` in `game/screens.gd`; the drawing is `_gboard`, `_gpan`
 and `_wsend` in `scripts/screens.gd`.
 
+**The town and market pages (B2).** The same pattern: a shelf of pictures, one card open.
+
+- **Town.** Every building is a picture with its level on it: a green arrow where you can build, a red sign where it is
+  damaged or unpaid, a green dot where something waits. Pressing one (`bsel`) opens its card below: now, next level,
+  siege perk, price, its own work. The dread is one card at the end, its rules behind the "?".
+- **Siege.** One strip above the buildings: when, which tier, a sign for each work, lit once it stands. Pressing it
+  (`sgopen`) opens the waves, the roads and the works for sale.
+- **Market.** Wares and gear are picture tiles with the price; the picked one (`mkpick`) shows its card, beside the
+  shelf on a wide page and under it on a narrow one. Trophies sell from their own tile, the altar levels a minion with
+  one press on its face, the forge is a row per gate with a tile per slot.
+- **Black market.** While it is shut its trades stand behind bars, with the days gone as pips.
+- **Sub-tabs** that do not fit in one row stand up (the sign over smaller words) instead of wrapping.
+
+The rules side is `town_html`, `bld_panel`, `market` and `bm_html` in `game/screens.gd`; the drawing is `_town`,
+`_bpan`, `_market`, `_ptile`/`_shelf` and `_bmarket` in `scripts/screens.gd`.
+
 ## Sound (`sound.gd`)
 
 Since A6 (#184) the game plays recorded sound where it has one (CC0, except the music: since A8 it comes from credited dark PS1-horror packs) (`godot/audio`, sources in `audio/CREDITS.md`): a

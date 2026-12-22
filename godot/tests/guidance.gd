@@ -2014,6 +2014,40 @@ static func _top():
 		for i in [0, 1]:
 			LT_GameTests.eq(pics[i]["gpan"].i, i, "the picked gate is the open one")
 			LT_GameTests.eq(str(pics[i]["gpan"].enter.k), str(i), "and Enter goes there"))
+	LT_GameTests.test("The town shows every building with the picked one open and the siege folded; the market's shelves open what you pick; the shut black market still shows its trades (B2)", func():
+		LT_GameTests.fresh()
+		var was: bool = L_Screens.native
+		var ui: Dictionary = {}
+		for k in ["bsel", "sgo", "mk", "mkp"]:
+			ui[k] = J.g(L_UiIcons.ui, k)
+		L_GameData.S.player["lvl"] = 14.0
+		L_Screens.native = true
+		var draw := func(page: Callable, key: String) -> Dictionary:
+			page.call()
+			return L_Screens.data()[key]
+		L_UiIcons.ui["sgo"] = false
+		J.fcall(L_UiInput.ACTIONS["bsel"], ["ossuary"])
+		var town: Dictionary = draw.call(L_UiTown.buildHTML, "town")
+		J.fcall(L_UiInput.ACTIONS["sgopen"], [null])
+		var open: Dictionary = draw.call(L_UiTown.buildHTML, "town")
+		L_UiIcons.ui["mk"] = "buy"
+		L_GameSkillsMarket.shopStock()
+		var first: Dictionary = L_Screens.market()
+		J.fcall(L_UiInput.ACTIONS["mkpick"], [str(first.wares[1].k)])
+		var second: Dictionary = L_Screens.market()
+		L_GameData.S["day"] = 2.0
+		var bm: Dictionary = draw.call(L_Screens.bm_html, "bmarket")
+		for k in ui:
+			L_UiIcons.ui[k] = ui[k]
+		L_Screens.native = was
+		LT_GameTests.eq(town.pan.id, "ossuary", "the picked building's card is the open one")
+		LT_GameTests.ok(town.tiles.size() == J.to_array(J.call_static("Object", "keys", [L_GamePhasesTown.BUILD])).filter(func(k): return J.t(L_GameTown2.bOpen(k))).size() and town.tiles.filter(func(t): return t.sel).size() == 1, "every open building a tile, one of them picked")
+		LT_GameTests.eq(town.siege.open, false, "the siege is one folded line")
+		LT_GameTests.eq(open.siege.open, true, "that opens when pressed")
+		LT_GameTests.eq(first.wares[0].sel, true, "the first ware starts picked")
+		LT_GameTests.eq(second.wares[1].sel, true, "a press picks another")
+		LT_GameTests.eq(second.pick.name, second.wares[1].name, "and its card is the one shown")
+		LT_GameTests.ok(not bm.open and bm.has("shut") and bm.trades.size() >= 4, "the shut stall shows what it will trade"))
 	# R105: the first hour's guide (game/game_guide.gd): the welcome, cards and their pointers, the first steps, the seals
 	var G = LT_GameTests
 	G.test("Guide (R105): the welcome on a fresh game, tips with pointers, the first steps, Turkish, restarting, and New seals on opened systems", func():
