@@ -13,7 +13,15 @@ const ROOT := "res://art/kaykit/"
 const OWN := "res://art/own/"
 ## The game's own models (Mehmet, 2026-12-22: "redo everything in game yourself with more detail"), built from code by
 ## dev/blender/make.py. A pack piece named here is drawn by ours. Sizes follow the pack's, and every front looks to +z.
-const OWN_OF := {"crypt": "crypt", "gravestone": "lancet", "gravemarker_A": "wood_cross", "gravemarker_B": "ring_cross",
+const OWN_OF := {"Tree_4_A_Color1": "fir", "Tree_4_B_Color1": "fir_b", "Tree_4_C_Color1": "fir_c", "Tree_Bare_1_A_Color1": "tree_bare",
+	"Tree_Bare_1_B_Color1": "tree_bare_c", "Tree_Bare_2_A_Color1": "tree_bare_b", "Tree_Bare_2_B_Color1": "fir_bare",
+	"tree_dead_large": "tree_dead", "tree_dead_medium": "tree_bare_b", "tree_dead_large_decorated": "tree_gallows",
+	"Rock_1_A_Color1": "boulder", "Rock_1_C_Color1": "boulder_tall", "Rock_2_A_Color1": "crag", "Rock_3_A_Color1": "boulder_split",
+	"Rock_3_C_Color1": "boulder_flat", "Bush_2_A_Color1": "thorn", "q:Bush_Common": "thorn", "q:Fern_1": "fern",
+	"q:Grass_Common_Short": "grass", "q:Grass_Wispy_Short": "grass_dry", "q:Grass_Wispy_Tall": "grass_tall",
+	"q:Mushroom_Common": "toadstools", "q:Mushroom_Laetiporus": "fungus", "q:Clover_1": "nightshade", "q:Plant_1": "thistle",
+	"q:Pebble_Round_1": "pebbles", "q:Pebble_Round_3": "pebbles_b", "q:Pebble_Square_2": "pebbles_c", "q:Pebble_Square_4": "pebbles",
+	"crypt": "crypt", "gravestone": "lancet", "gravemarker_A": "wood_cross", "gravemarker_B": "ring_cross",
 	"grave_A": "round", "grave_B": "mourner", "grave_A_destroyed": "broken", "fence": "fence", "fence_broken": "fence_broken",
 	"fence_pillar": "fence_pillar", "coffin": "coffin", "coffin_decorated": "coffin_open", "shrine_candles": "shrine",
 	"kn/crypt-large": "crypt", "kn/crypt": "vault", "kn/gravestone-round": "round", "kn/gravestone-cross": "ring_cross",
@@ -211,8 +219,8 @@ static func gear(name: String) -> Node3D:
 
 
 ## A prop by its old pack name (OWN_OF says which of our models stands for it now; "kn/" was Kenney's Graveyard Kit,
-## "q:" Quaternius' props), by "own/" and a model's name, or one of the trees and rocks still in godot/art/kaykit/props;
-## null when its file is missing.
+## "q:" Quaternius' props), by "own/" and a model's name, or null when
+## its file is missing.
 static func prop(name: String) -> Node3D:
 	var ps := _scene(_prop_path(name))
 	return ps.instantiate() if ps else null
@@ -223,7 +231,7 @@ static func _prop_path(name: String) -> String:
 		return OWN + str(OWN_OF[name]) + ".glb"
 	if name.begins_with("own/"):   # a model of ours that never had a pack piece before it
 		return OWN + name.substr(4) + ".glb"
-	return ROOT + "props/" + name + ".gltf"
+	return OWN + name + ".glb"
 
 
 ## Whether a prop's file is there, without building one (a built one that is thrown away is never freed).

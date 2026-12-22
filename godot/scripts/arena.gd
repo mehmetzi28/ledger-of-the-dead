@@ -3019,25 +3019,10 @@ func _tomb_built(tomb: Node3D, stone: Material, dark: Material, iron: Material) 
 	tomb.add_child(gl)
 
 
-# ---------- Q1: Quaternius set dressing (Fantasy Props and Stylized Nature MegaKits, CC0, darkened on import)
-const Q_ROOT := "res://art/quaternius/"
-static var _qscenes := {}
-
+# ---------- Q1: set dressing round the edges
+## A piece by its old Quaternius name ("q:" in KayKit.OWN_OF), at that pack's scale.
 func _qp(kit: String, pos: Vector3, yaw := 0.0, s := 0.55, parent: Node3D = null) -> Node3D:
-	if KayKit.OWN_OF.has("q:" + kit):   # O4: ours now stands where this pack's piece did
-		return _kit("q:" + kit, pos, yaw, s, parent)
-	if not _qscenes.has(kit):
-		var path := Q_ROOT + "nature/" + kit + ".gltf"
-		_qscenes[kit] = load(path) if ResourceLoader.exists(path) else null
-	var ps: PackedScene = _qscenes[kit]
-	if ps == null:
-		return null
-	var n: Node3D = ps.instantiate()
-	n.position = pos
-	n.rotation.y = yaw
-	n.scale = Vector3.ONE * s
-	(parent if parent else _props_root).add_child(n)
-	return n
+	return _kit("q:" + kit, pos, yaw, s, parent)
 
 
 ## Things along the back wall (z), the left wall (x) and low clutter at the open edges, by place.
@@ -3065,16 +3050,16 @@ func _q_dress(gate: int, th: Array) -> void:
 			for i in 26:
 				var a := r.randf() * TAU
 				var d := r.randf_range(3.6, 7.5)
-				_qp(green[r.randi() % green.size()], Vector3(cos(a) * d, 0, sin(a) * d), r.randf() * TAU, r.randf_range(0.18, 0.32))
+				_qp(green[r.randi() % green.size()], Vector3(cos(a) * d, 0, sin(a) * d), r.randf() * TAU, r.randf_range(0.4, 0.7))
 			for i in 10:
 				_qp(stones[r.randi() % stones.size()], Vector3(r.randf_range(-7, 7), 0, r.randf_range(-6, 6)), r.randf() * TAU, r.randf_range(0.4, 0.8))
-			_qp("DeadTree_3", _g(8.6, -4.2), 0.4, 0.3)
-			_qp("TwistedTree_2", _g(8.2, 4.8), 2.0, 0.17)
-			_qp("DeadTree_1", _g(4.5, -6.8), 1.1, 0.28)
+			_kh("own/tree_dead", _g(8.6, -4.2), 0.4, 3.9)
+			_kh("own/tree_yew", _g(8.2, 4.8), 2.0, 3.4)
+			_kh("own/tree_bare", _g(4.5, -6.8), 1.1, 3.0)
 		0, 2, 4:   # earth: the warren's tunnels, the barrow's mound, the orchard's rows
 			for i in 26:
 				var p := _edge("back", r.randf(), r.randf_range(-0.4, 0.25)) if i % 2 == 0 else _edge("left", r.randf(), r.randf_range(-0.4, 0.25))
-				_qp(green[r.randi() % green.size()] if gate != 2 else stones[r.randi() % stones.size()], p, r.randf() * TAU, r.randf_range(0.3, 0.45) if gate != 2 else 0.9)
+				_qp(green[r.randi() % green.size()] if gate != 2 else stones[r.randi() % stones.size()], p, r.randf() * TAU, r.randf_range(0.6, 0.95) if gate != 2 else 0.9)
 			for i in 8:
 				var p2 := _edge("front" if i % 2 == 0 else "right", r.randf(), r.randf_range(-0.6, -0.1))
 				_qp(stones[r.randi() % stones.size()], p2, r.randf() * TAU, r.randf_range(0.5, 0.9))
@@ -3084,14 +3069,14 @@ func _q_dress(gate: int, th: Array) -> void:
 				_qp("Cage_Small", _edge("left", 0.55, -0.45), 0.8, 0.5)
 				_qp("Bucket_Wooden_1", _edge("back", 0.3, -0.2), 0.0, 0.6)
 			elif gate == 2:
-				_qp("Rock_Medium_1", _edge("back", 0.05, -0.9), 0.4, 0.35)
-				_qp("Rock_Medium_3", _edge("left", 0.7, -0.9), 1.4, 0.3)
+				_kh("own/crag", _edge("back", 0.05, -0.9), 0.4, 0.9)
+				_kh("own/crag", _edge("left", 0.55, -0.7), 1.4, 0.8)
 				_qp("Chest_Wood", _edge("back", 0.62, -0.45), 0.1, 0.5)
 				_qp("Coin_Pile", _edge("back", 0.66, 0.15), 0.4, 0.9)
 			else:
-				_qp("TwistedTree_1", _edge("back", 0.12, -1.3), 0.3, 0.14)
-				_qp("TwistedTree_3", _edge("left", 0.75, -1.4), 1.9, 0.13)
-				_qp("Mushroom_Laetiporus", _edge("left", 0.3, -0.3), 0.0, 0.35)
+				_kh("own/tree_twisted", _edge("back", 0.12, -1.3), 0.3, 2.6)
+				_kh("own/tree_twisted_b", _edge("left", 0.75, -1.4), 1.9, 2.5)
+				_kh("own/fungus", _edge("left", 0.3, -0.1), 0.0, 0.4)
 		1, 3, 5, 6, 7, 8, 9:   # stone rooms: shelves and stores against the walls, the room's own pieces, clutter
 			var spots_b := [0.04, 0.24, 0.42, 0.58, 0.76, 0.96]
 			var spots_l := [0.12, 0.38, 0.62, 0.9]
