@@ -52,15 +52,15 @@ jobs:
             "-- --smoke --do=dawnx;tab:town;sgopen;bsel:yard;bsel:forge;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
             "-- --smoke --do=dawnx;tab:vmap;vnode:vm;vnode:g2;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
             "-- --smoke --do=dawnx;tab:bes;besg:1;bes:Throne Guard;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
-            "-- --smoke --do=dawnx;tab:titles;collsub:ms;collsub:tt;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
-            "-- --smoke --do=dawnx;tab:rec;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=dawnx;tab:titles;collsub:ms;collsub:cos;collsub:tt;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=dawnx;tab:rec;mkpick:rec|falls;mkpick:fall|1;mkpick:rec|play;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
           | godot/dev/par.sh "SMOKE OK" 300
       - name: Smoke test the native screens (second half)
         if: matrix.part == 'screens-b'
         run: |
           printf '%s\n' \
-            "-- --smoke --do=dawnx;tab:mem;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
-            "-- --smoke --do=dawnx;tab:hist;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=dawnx;tab:mem;mkpick:mem|1;tab:lore;mkpick:act|p;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=dawnx;tab:hist;mkpick:run|1;tab:help;cx:raising;cx:ask;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
             "-- --smoke --do=dawnx;tab:purse;mkpick:coin|parts;mkpick:coin|ore;tab:scars;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
             "-- --smoke --do=dawnx;tab:war;rcmd:3091;rtgt:gate:2:0::h1;tab:rift;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
             "-- --smoke --do=dawnx;tab:brew;mkpick:brew|bn_courage;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \

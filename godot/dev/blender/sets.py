@@ -394,16 +394,15 @@ def beyond(out):
     box("black", .72, .72, .14, T(), .03, .012)
     box("black", .52, .52, .5, T(0, 0, .14), .04, .015, .85)
     turned("iron", [(.62, .14), (.72, .34), (.84, .38), (.84, .3)], 8)
-    turned("furnace", [(.78, .31), (.82, .3)], 8)
+    turned("fire", [(.78, .31), (.82, .3)], 8)
     for k in range(4):
         a = k * R + R / 2
         c, s = math.cos(a), math.sin(a)
         tube("bone2", [(.26 * c, .26 * s, .5), (.46 * c, .46 * s, .72), (.44 * c, .44 * s, 1.08)], [.05, .04, .006], 5)
         chain((.36 * c, .36 * s, .8), (.4 * c, .4 * s, .1), 5, .018)
-    for k in range(4):
-        ball("furnace", .13, T(.11 * math.cos(k * 1.6), .11 * math.sin(k * 1.6), .92 + .07 * (k % 2)), 0, (1, 1, 1.7), .02)
+    blaze(T(0, 0, .8), .24, .72, 6)
     skull(T(0, -.24, .22), "bone", .26, True, 1)
-    done("hell_brazier", out, "furnace", moss=0, dist=.5)
+    done("hell_brazier", out, "fire", moss=0, dist=.5)
     reset(774)   # a fire bowl on three legs, for the walls and the camp
     for k in range(3):
         a = k * math.tau / 3 + .5
@@ -412,9 +411,8 @@ def beyond(out):
     turned("rust", [(.8, .3), (.83, .315)], 8)
     for k in range(6):
         ball("soot", .07, T(.17 * math.cos(k * 1.05), .17 * math.sin(k * 1.05), .87), 0)
-    for k in range(4):
-        ball("window", .11, T(.08 * math.cos(k * 1.6), .08 * math.sin(k * 1.6), .95 + .09 * (k % 2)), 0, (1, 1, 1.8), .02)
-    done("fire_bowl", out, "window", moss=0, dist=.4)
+    blaze(T(0, 0, .84), .2, .62, 6)
+    done("fire_bowl", out, "fire", moss=0, dist=.4)
     for i in range(3):   # what floats in the Rift: broken floor with its paving still on it, some with crystal
         reset(775 + i)
         w = (1.25, .9, .6)[i]
@@ -459,7 +457,7 @@ def siege(out):
                 box("stone", .4, .45, .42, T(x * 1.6 + a * .42, b * .5, 3.5), .035, .015)
         prism("void", arch(.16, 2.5, .95, 2, 1.9), -.69, -.66, T(x * 1.6), 0)
         tube("beam", [(x * 1.05, -.7, 1.85), (x * 1.05, -.95, 2.2)], .035, 5)
-        ball("window", .1, T(x * 1.05, -.98, 2.32), 0, (1, 1, 1.7))
+        blaze(T(x * 1.05, -.98, 2.22), .11, .42, 4)
     walls(2.1, 1.0, .75, T(0, 0, 2.45), 1, long=.6, course=.38, sides=(0,))
     for i in range(3):
         box("stone", .42, .9, .38, T(-.66 + i * .66, 0, 3.2), .035, .015)
@@ -474,7 +472,7 @@ def siege(out):
     for z in (.4, .95, 1.5, 2.05):
         box("iron", 2.0, .05, .08, T(0, -.28, z), 0)
     skull(T(0, -.5, 2.62), "bone", .5, True, 1)
-    done("gatehouse", out, "window", moss=.5)
+    done("gatehouse", out, "fire", moss=.5)
     reset(782)   # a barricade of crossed stakes on a pole
     tube("wood", [(-.85, 0, .52), (.85, 0, .5)], .06, 6, None, .008)
     for i in range(6):

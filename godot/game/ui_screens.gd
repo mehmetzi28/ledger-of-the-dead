@@ -64,6 +64,8 @@ static func _top():
 			_t22 = ((J.length_(L_GameScars.scarsL()) > 0.0) or (not not J.t(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "scarP"))))
 		return _t22
 	HOMES = [{"id": "h-valley", "name": "The Valley", "subs": [["gates", "Gates"], ["vmap", "Map"], ["tower", "Tower", _f1], ["rift", _f2, _f3], ["trial", _f4, _f5], ["war", _f6, J.fv(warOpen)]]}, {"id": "h-army", "name": "The Army", "n": _f7, "subs": [["army", "Army"], ["charms", "Charms", _f8], ["fuse", "Flesh Pit"], ["workshop", "Workshop", _f9], ["garden", "Garden", _f10]]}, {"id": "h-necro", "name": "The Necropolis", "subs": [["town", "Buildings", _f11], ["market", "Market"], ["bm", "Black market", _f12], ["pit", "The Pit", _f13], ["crypt", "The crypt", _f14], ["library", "Library", _f15], ["pantheon", "Temple", _f17]]}, {"id": "h-hero", "name": "The Hero", "n": _f18, "subs": [["skills", "Skills"], ["gear", "Gear"], ["hforge", "Heartforge"], ["brew", "Brewing", _f19], ["scars", "Scars", _f20], ["purse", "Purse"]]}, J.data("ui_screens", "HOMES[4]")]
+	for x in J.g(HOMES[4], "subs"):   # B5: natively these two are a view of the Records and a page of the Codex
+		if x[0] in ["hist", "help"]: x.append(func(): return not L_Screens.native)
 	LEDGER = J.g((HOMES[4] if HOMES is Array and HOMES.size() > 4 else J.gi(HOMES, 4.0)), "subs")
 	TAB_ALIAS = {"play": "rec", "ledger": "h-ledger"}
 	GSUB_TAB = {"open": "gates", "valley": "vmap", "war": "war", "rift": "rift", "trial": "trial"}
@@ -135,18 +137,24 @@ static func _top():
 	var _f50 = func():
 		return L_UiValley.gatesPageHTML()
 	var _f51 = func():
+		if L_Screens.native: return L_ScreensLedger.story_html()   # B5
 		return L_UiLedger.loreHTML()
 	var _f52 = func():
+		if L_Screens.native: return L_ScreensLedger.mem_html()   # B5
 		return L_UiLedger.memorialHTML()
 	var _f53 = func():
+		if L_Screens.native: return L_ScreensLedger.coll_html()   # B5
 		return L_UiLedger.titlesHTML()
 	var _f54 = func():
+		if L_Screens.native: return L_ScreensLedger.rec_html()   # B5
 		return J.add(J.add(L_UiLedger.recordsHTML(), L_UiLedger.deathLedgerHTML()), L_UiLedger.playHTML())
 	var _f55 = func():
 		return L_UiLedger.histHTML()
 	var _f56 = func():
+		if L_Screens.native: return L_ScreensLedger.bes_html()   # B5
 		return L_UiLedger.bestiaryHTML()
 	var _f57 = func():
+		if L_Screens.native: return L_ScreensLedger.codex_html()   # B5
 		return L_UiCodex.codexHTML()
 	var _f58 = func():
 		return L_UiLedger.helpHTML()
@@ -210,7 +218,7 @@ static func homeFirst(H = null):
 	return (last if J.mc_some(L_, _f1) else ((H.get("def") if H is Dictionary else J.g(H, "def")) if J.mc_some(L_, _f2) else J.gi((L_[0] if L_ is Array and L_.size() > 0 else J.gi(L_, 0.0)), 0.0)))
 
 static func tabGo(k_in = null):
-	var k = [k_in]
+	var k = [L_ScreensLedger.fold(k_in)]   # B5
 	k[0] = (J.gi(TAB_ALIAS, k[0]) if J.t(J.gi(TAB_ALIAS, k[0])) else k[0])
 	var _f1 = func(x = null):
 		return J.eq((x.get("id") if x is Dictionary else J.g(x, "id")), k[0])
@@ -249,6 +257,7 @@ static func spendStrip():
 	return ((("<div class=\"spend-strip\">" + (((((("<span>" + J.s((P_.get("pts") if P_ is Dictionary else J.g(P_, "pts")))) + " point") + ("s" if J.gt((P_.get("pts") if P_ is Dictionary else J.g(P_, "pts")), 1.0) else "")) + " to spend:</span>") + J.mc_join(J.mc_map([["strength", "Strength"], ["constitution", "Constitution"], ["intelligence", "Intelligence"], ["will", "Will"]], _f1), "")) if J.gt((P_.get("pts") if P_ is Dictionary else J.g(P_, "pts")), 0.0) else "")) + ((((("<button class=\"btn small primary\" data-a=\"tab\" data-k=\"skills\">" + J.s((P_.get("sp") if P_ is Dictionary else J.g(P_, "sp")))) + " skill point") + ("s" if J.gt((P_.get("sp") if P_ is Dictionary else J.g(P_, "sp")), 1.0) else "")) + ": open Skills</button>") if J.gt((P_.get("sp") if P_ is Dictionary else J.g(P_, "sp")), 0.0) else "")) + "</div>")
 
 static func townHTML():
+	J.sk(L_UiIcons.ui, "tab", L_ScreensLedger.fold(J.g(L_UiIcons.ui, "tab")))   # B5
 	if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = (J.gi(TAB_ALIAS, (L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab"))) if (J.t(J.gi(TAB_ALIAS, (L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")))) and (not J.eq((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "ledger"))) else (L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")))
 	else: J.sk(L_UiIcons.ui, "tab", (J.gi(TAB_ALIAS, (L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab"))) if (J.t(J.gi(TAB_ALIAS, (L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")))) and (not J.eq((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "ledger"))) else (L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab"))))
 	if ((J.eq((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "gates") and J.t(J.gi(GSUB_TAB, (L_UiIcons.ui.get("gsub") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "gsub"))))) and (not J.eq((L_UiIcons.ui.get("gsub") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "gsub")), "open"))):

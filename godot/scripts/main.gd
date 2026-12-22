@@ -1450,12 +1450,12 @@ func _anim_check() -> String:
 	var err := ""
 	if not rigs[0].animated():
 		box.queue_free()
-		return ""   # the packs' files are not there (a bare checkout): the bodies are built in code
+		return ""   # the models are not there
 	if not archer.is_ranged():
 		err = "a bow-carrying foe does not shoot"
 	if rigs.filter(func(r): return r.is_ranged()).is_empty():
 		err = "no skeleton of yours carries a crossbow and shoots"
-	var shield: Array = rigs.filter(func(r): return r._ready == "Melee_Blocking")
+	var shield: Array = rigs.filter(func(r): return r._ready == "guard_shield")
 	if shield.is_empty():
 		err = "no shield-bearing vanguard holds its shield up"
 	for r in rigs:
@@ -1472,7 +1472,7 @@ func _anim_check() -> String:
 		err = "a fallen skeleton does not get up where it lies"
 	var w = rigs[2]
 	w.stride(true, 2.6)
-	if str(w._ap.current_animation) != "Running_A":
+	if str(w._ap.current_animation) != "run":
 		err = "a walk at the valley's pace is not a run (%s)" % w._ap.current_animation
 	await get_tree().create_timer(2.2).timeout
 	if a._act != "" or str(a._ap.current_animation) != a._idle:

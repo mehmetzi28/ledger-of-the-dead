@@ -17,7 +17,7 @@ front in a fight) and drawn panels on the right. The look is set in
 - **Sheet** (right): the five homes as drawn tabs (the Valley, the Army, the Necropolis, the Hero, the Ledger) with
   sub-tabs under them (`L_Screens.homes`). Every page is a native screen: the rules hand over data per screen
   (`godot/game/screens.gd`, class `L_Screens`, keys in `state.screens`) and `scripts/screens.gd` draws cards, portraits,
-  meters, badges and buttons. A few reference pages (Codex, How to play) are laid out from their text by `page.gd`.
+  meters, badges and buttons. A few reference pages are laid out from their text by `page.gd`.
 - **The fight screen** (R115): the field fills the window and the words stay off it until asked for. At the top, the
   gate's rooms as pips (`hud.room_pips`: done, here, the boss's skull) and three signs in the corner (log, speed,
   options). At the foot, your HP (with armour) and mana as two bars over the fight bar. Nothing else stands open.
@@ -196,6 +196,45 @@ The rules side is `game/screens_army.gd`, the drawing `scripts/screens_army.gd`.
 
 The rules side is `game/screens_hero.gd`, the drawing `scripts/screens_hero.gd` (it extends the army's file for its
 shared pieces).
+
+**The Ledger and the Codex (B5).** Six tabs. `L_ScreensLedger.fold` sends the tabs that are gone to where they live
+now, so every old link still works: `hist` and `play` to a view of the Records, `help` to a page of the Codex.
+Pressing a picture only opens its card (`mkpick` with `act|`, `mem|`, `title|`, `rec|`, `run|`, `fall|` or `bes|`).
+
+- **Story.** The acts and the torn pages as chips, the passages of the open one, the picked passage as a page. Wax
+  seals stand for what is still shut.
+- **Memorial.** The stones first, the picked one's card beside them; what the stones give is four small signs at the
+  top, the rules are on the "?". The Book of the Dead by kind folds out under them.
+- **Collection.** Titles by family: a ring that fills, then the family's medals and one card. What you wear and what you
+  inscribed stand above. Milestones are bars, looks are swatches.
+- **Records.** Best, Runs, Deaths, How I play. A run is a seal in the colour of how it ended; a death is the face of
+  what dealt it, with the last room on its card.
+- **Bestiary.** A row of gates, then its creatures with four pips for what you know; the card has the mastery bar and
+  the drops as pictures with their chance.
+- **Codex.** Questions as chips and shelves of signs. A page shows its shelf above it, so the next page is one press.
+  Searching lists the cards a word is on, page by page. Each page is cut from the same text as before
+  (`_blocks`); a test checks that no word is lost.
+
+The rules side is `game/screens_ledger.gd`, the drawing `scripts/screens_ledger.gd`.
+
+**The town houses and the dawn (B6).** Five boards, the choice first and what it means on hover or on the picked one's
+card (`mkpick` with `appr|`, `node|`, `body|` or `god|`). Last night's report is one line that folds out (`ptlog|`,
+`crlog|`).
+
+- **The Pit.** The ladder of thirty is five shields with six rungs each. Your side faces theirs; a face under them steps
+  in or out (`pitpick`), five signs are the order, three the bet, and the odds stand between the sides once a bet asks
+  for them. Then the exhibition, the beaten champions by face with the picked one's prices, and the valley's visitors.
+- **The crypt.** The rooms run from the stair to the treasure. A room shows its posts by face and its traps; the dashed
+  rock before the treasure (`crsel` 99) opens the kinds of room to dig. A Reserve face is dragged to a room or pressed.
+- **The Library.** The gates are columns: farm and expedition as two rows of rank letters with the chance in each. The
+  posts at home are signs. The apprentice's card holds loyalty, dead, path and gifts. Research is four trees, tier under
+  tier, a gold "+" on what you can pay for.
+- **The Temple.** Unsworn: five altars and the picked god's card. Sworn: your god alone, its boons a ladder lit to your
+  rank, tomorrow's sky and what devotion can do to it.
+- **The dawn.** The week, the plan, what is due, what happened. A plan picture fills the first empty watch, a filled
+  watch pressed is empty again. A line opens the page it is about.
+
+The rules side is `game/screens_houses.gd`, the drawing `scripts/screens_houses.gd` (it extends the hero's file).
 
 ## Sound (`sound.gd`)
 

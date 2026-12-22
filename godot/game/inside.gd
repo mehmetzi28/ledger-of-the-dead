@@ -352,7 +352,7 @@ static func _top():
 			return {"save": J.call_static("JSON", "stringify", [L_GameData.S])}
 		return {"save": J.call_static("JSON", "stringify", [L_GameData.S]), "code": L_GamePlayer.exportCode()}
 	var _f32 = func(c_8 = null):
-		var t_1 = {"id": J.s((c_8.get("id") if c_8 is Dictionary else J.g(c_8, "id"))), "value": J.s(("" if ((c_8.get("value") if c_8 is Dictionary else J.g(c_8, "value")) == null) else (c_8.get("value") if c_8 is Dictionary else J.g(c_8, "value")))), "tagName": "INPUT", "dataset": {}}
+		var t_1 = {"id": J.s(c_8.get("el", c_8.get("id"))), "value": J.s(("" if ((c_8.get("value") if c_8 is Dictionary else J.g(c_8, "value")) == null) else (c_8.get("value") if c_8 is Dictionary else J.g(c_8, "value")))), "tagName": "INPUT", "dataset": {}}
 		for f in J.iter((J.g(J.g(J.builtin("window"), "__listeners"), "input") if J.t(J.g(J.g(J.builtin("window"), "__listeners"), "input")) else [])):
 			J.fcall(f, [{"target": t_1}])
 			pass

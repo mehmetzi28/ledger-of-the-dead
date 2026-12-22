@@ -64,8 +64,3 @@ Crow Shade's music is CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); 
 
 Since A7 (Dec 17) no sound in the game is made in code any more except the music themes for places without a track;
 the made effects stay as a fallback if a file goes missing.
-
-## Visual effects (art/vfx)
-
-Flipbook sheets from the **Brackeys VFX Bundle** (CC0), https://brackeysgames.itch.io/brackeys-vfx-bundle. Each
-sheet is named `name_COLSxROWS_FRAMES.png`; empty frames were dropped and frames were scaled to 96-160 px.

@@ -14,7 +14,7 @@ JavaScript names. How the halves fit together: [design/07-godot.md](design/07-go
 | `godot/scripts/` | The client: what the player sees and hears (below). Uses `preload` consts, not `class_name`. |
 | `godot/tests/` | The tests (one file per system, harness `game_tests.gd`), the balance bot (`balance_test.gd`) and the save fixtures (`fixtures/saves/day26.json`, `day101.json`). |
 | `godot/dev/` | Runners: `tests.gd`, `bots.gd`, `viewcheck.gd`, `gallery.gd`, `boot.gd`, `pagebench.gd`, `split.gd`, `profile.py`. |
-| `godot/art/` | `own/` (our models, built by `godot/dev/blender/`), `kaykit/anims` (the shared rig's clips), `vfx/` (effect sheets). |
+| `godot/art/` | `own/` (our models, built by `godot/dev/blender/`), `vfx/` (effect sheets, by `effects.py`). |
 | `godot/fonts/` | Cinzel and EB Garamond (OFL). |
 | `docs/design/` | The game design document. `docs/tuning.md`: difficulty constants and their history. |
 
@@ -42,7 +42,8 @@ JavaScript names. How the halves fit together: [design/07-godot.md](design/07-go
   the stylesheet it reads.
 - `native.gd`: hand-written fast versions of hot functions (the Codex hash, the title count, the JSON writer).
 - `screens.gd` (`L_Screens`): the data of every native screen (`data()` lists their keys). The army's pages are in
-  `screens_army.gd`, the hero's in `screens_hero.gd`.
+  `screens_army.gd`, the hero's in `screens_hero.gd`, the Ledger's in `screens_ledger.gd`,
+  the town houses' and the dawn's in `screens_houses.gd`.
 
 ## Rules files
 
@@ -142,8 +143,8 @@ R40 gave each home its own page file:
 - `model.gd`: a fighter's body: a KayKit or Quaternius model when one fits, otherwise built from the packs' pieces or
   from primitives; poses, attacks, hits, deaths, walking, gear on the necromancer.
 - `kaykit.gd`: which pack body, weapons and animation library a creature uses; pack props for the rooms.
-- `screens.gd`: draws the native screens and the fight's command bar; `screens_army.gd` and `screens_hero.gd` draw the
-  army's and the hero's pages.
+- `screens.gd`: draws the native screens and the fight's command bar; `screens_army.gd`, `screens_hero.gd`, `screens_ledger.gd`
+  and `screens_houses.gd` draw the army's, the hero's, the Ledger's and the town houses' pages.
 - `page.gd`: lays out a page from its layout tree (rows, grids, frames, folds, icons, buttons), in steps.
 - `hud.gd`: the hero plate and the top chips (day, candles, gold, weather).
 - `gothic.gd`: the theme: palette, plates, fonts.

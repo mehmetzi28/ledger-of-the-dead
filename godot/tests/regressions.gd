@@ -755,6 +755,21 @@ static func _top():
 				for part in K.BOSSES[q]:
 					J.fcall(ok_3, [part == "" or ResourceLoader.exists("res://art/own/%s.glb" % K.OWN_GEAR.get(part, part)), "%s: %s" % [q, part]])
 		])
+		J.fcall(test_3, ["Our own clips (O8): every one the fights time a blow or a step by is there, and lands before it ends", func():
+			var K = load("res://scripts/kaykit.gd")
+			var M = load("res://scripts/model.gd")
+			var lib = K.library()
+			for c in K.LOOPS + M.LAND.keys() + M.STEP.keys():
+				J.fcall(ok_3, [lib.has_animation(c), c])
+			for c in M.LAND:
+				J.fcall(ok_3, [M.LAND[c] < lib.get_animation(c).length, c + " lands"])
+			for q in K.BOSSES:   # and every body has the bones the clips move
+				if M.CREATURES.has(K.BOSSES[q][0]) or K.BOSSES[q][0] in ["gate_hound", "cinder_wyrm"]:
+					continue
+				var n = K.character(K.BOSSES[q][0])
+				J.fcall(ok_3, [n != null and n.has_node("Rig/Skeleton3D"), q])
+				if n: n.free()
+		])
 	J.fcall(_f56, [])
 
 static var _RE0 = J.re("title", "i")

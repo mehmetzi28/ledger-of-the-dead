@@ -8,7 +8,7 @@ COL = {
     "stone": "a09a8e", "stone2": "8b857a", "pale": "b3ab9a", "inset": "6f6a61", "void": "100e0d", "slate": "5a5752", "slate2": "4b4844",
     "iron": "6e6a62", "rust": "7b5e4b", "steel": "77736c", "edge": "cbc5b6", "bone": "b5a98c", "bone2": "978a6e", "leather": "6a4632",
     "earth": "3a3026", "gold": "95803f", "cloth": "8a3a30", "page": "b8a988", "ink": "26211d", "string": "a39a86", "moss_stone": "56785c", "plaster": "9a8d74", "beam": "57442f", "tile": "8c5648", "tile2": "75493d", "roof": "8a8782", "roof2": "75726d", "thatch": "7a6a48", "canvas": "8c7d62", "soot": "2b2622",
-    "window": "eeb25c", "rose": "e8864a", "brew": "6fae74", "furnace": "f0a04c", "violet": "b45ce0", "black": "3a343c", "dirt": "5e4f3f", "moon": "4d6460", "eyes": "ff5a30", "rift": "9fe8c8", "glow": "5f9a74", "wood": "76634f",
+    "window": "eeb25c", "rose": "e8864a", "brew": "6fae74", "furnace": "f0a04c", "violet": "b45ce0", "black": "3a343c", "dirt": "5e4f3f", "moon": "4d6460", "eyes": "ff5a30", "fire": "ff6a14", "heat": "ffb43c", "rift": "9fe8c8", "glow": "5f9a74", "wood": "76634f",
     "fir": "4e5f47", "fir2": "3f4d3f", "bark": "5f5145", "bark2": "6c6056", "leaf": "583a33", "leaf2": "46302c", "grass": "6b6c48", "grass2": "85774f", "fern": "5a6b45", "cap": "75503e",
     "fur": "6a5c4e", "fur2": "4c4239", "hide": "6e6350", "ratskin": "8d6a5c", "chitin": "655b49", "chitin2": "4a4038", "devil": "6b3a30", "devil2": "4a2a26", "troll": "6a6d52", "troll2": "525541", "gem": "8da89e", "gem2": "5f7a74", "maw": "6e2f33", "membrane": "5a3a35",
     "flesh": "877f6a", "pallor": "9c8f7c", "tan": "8a6b52", "shroud": "8b8c83", "shroud2": "6d6e68", "wine": "6e3531", "wine2": "55302c",
@@ -159,6 +159,17 @@ def ball(col, r, M=None, sub=1, scale=(1, 1, 1), jit=0.0, keep=True):
     return add(bm, col, 0, jit, M, keep)
 
 
+def blaze(M, r=.2, h=.5, n=5):
+    """A fire: a hot heart low down with tongues of flame twisting up round it, `r` wide and `h` high."""
+    ball("heat", r * .72, M @ T(0, 0, r * .35), 1, (1, 1, 1.25), r * .08)
+    tube("heat", [(0, 0, r * .6), (r * .12, 0, h * .45), (0, r * .1, h * .72)], [r * .45, r * .3, r * .03], 5, M)
+    for k in range(n):
+        a = k * math.tau / n + rnd.uniform(-.2, .2)
+        t = h * (1 if k == 0 else rnd.uniform(.5, .85))
+        q = [(r * .8, 0, 0), (r * .95, .25, .3), (r * .55, .6, .65), (r * .3, 1.0, 1)]
+        tube("fire", [(d * math.cos(a + w), d * math.sin(a + w), z * t) for d, w, z in q], [r * .3, r * .34, r * .2, r * .02], 4, M)
+
+
 def arch(w, spring, k=1.0, n=5, z0=0.0):
     """Pointed gothic arch outline: width w, straight to `spring`, then two arcs (k: how sharp)."""
     h = w / 2
@@ -280,7 +291,7 @@ def finish(name, out, moss=0.0, grime=0.3, glow=False, shade=0.62, dist=1.2, see
             p = l.vert.co.lerp(ctr, .06)
             sh = occ(p, n) * .45 + whole[f[pid]][0] * .55
             c = base * (1 - shade * min(1, sh * 1.25)) * tint
-            if nm not in ("glow", "void", "window", "rose", "brew", "furnace", "violet", "moon", "eyes", "rift"):
+            if nm not in ("glow", "void", "window", "rose", "brew", "furnace", "violet", "moon", "eyes", "rift", "fire", "heat"):
                 c *= 1 - grime * .55 * max(0, 1 - l.vert.co.z / (top * .45)) ** 1.5
                 if moss and nm not in ("iron", "rust", "earth"):
                     k = max(0, n.z - .1) * .7 + noise.noise(l.vert.co * 1.3 + Vector((seed, 0, 5))) * 1.1 + .28 * max(0, 1 - l.vert.co.z / (top * .5)) - .30
@@ -290,18 +301,20 @@ def finish(name, out, moss=0.0, grime=0.3, glow=False, shade=0.62, dist=1.2, see
         f.smooth = False
     lamp = glow if isinstance(glow, str) else "glow"   # which paint gives light
     gi = names.index(lamp) if lamp in names else -1
-    lit = [1 if f.material_index == gi and glow else 0 for f in bm.faces]
+    hot = names.index("heat") if glow and "heat" in names else -1   # a flame's heart: a second light of its own
+    lit = [1 if f.material_index == gi and glow else 2 if f.material_index == hot and glow else 0 for f in bm.faces]
     bm.to_mesh(me)
     bm.free()
     me.materials.clear()
-    for nm in ["own_painted"] + (["own_glow"] if glow else []):
+    for nm in ["own_painted"] + (["own_glow"] if glow else []) + (["own_heat"] if hot >= 0 else []):
         m = bpy.data.materials.new(nm)
         m.use_nodes = True
         b = m.node_tree.nodes.get("Principled BSDF")
         b.inputs["Roughness"].default_value = 1.0 if moss or grime else .7
         b.inputs["Metallic"].default_value = 0.0
-        if nm == "own_glow":
-            b.inputs["Emission Color"].default_value = (*lin(COL[lamp]), 1)
+        if nm in ("own_glow", "own_heat"):
+            b.inputs["Base Color"].default_value = (0, 0, 0, 1)   # its own light only: a lamp beside it would wash it white
+            b.inputs["Emission Color"].default_value = (*lin(COL[lamp if nm == "own_glow" else "heat"]), 1)
             b.inputs["Emission Strength"].default_value = 1.0
         else:
             a = m.node_tree.nodes.new("ShaderNodeVertexColor")
