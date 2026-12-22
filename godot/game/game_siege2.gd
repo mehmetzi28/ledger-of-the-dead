@@ -39,7 +39,7 @@ static func _top():
 	STIER_MAX = 5.0
 	STIER_UP = 2.0
 	STIER_PAY = [1.0, 1.2, 1.4, 1.7, 2.0]
-	STIER_K = [0.75, 1.65, 4.5, 5.0, 6.0]
+	STIER_K = [1.1, 1.95, 5.9, 6.6, 7.0]
 	WITCH_MARK = 1.5
 	SERMON_K = 1.2
 	MARTYR_HP = 0.3

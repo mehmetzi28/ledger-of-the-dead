@@ -88,6 +88,7 @@ static func item(it: Dictionary) -> Dictionary:
 	if J.t(J.g(d, "flag")):
 		var fl = J.gi(L_GameData.FLAGS, J.g(d, "flag"))
 		body += J.s(L_UiPanels.detl("fx" + J.s(J.g(d, "flag")), J.gi(J.mc_split(fl, ":"), 0.0), fl, "i-fx"))
+	body += L_GameMakes.line(d)
 	body += J.s(L_UiPanels.setLine(d)) + "</div></div>"
 	return {"ic": _ic(L_UiPanels.iico(d)), "name": tx(J.g(d, "name")), "tier": tier, "tags": tags, "body": _inner(_tree(body), "i-body"), "uq": J.t(J.g(d, "uq"))}
 

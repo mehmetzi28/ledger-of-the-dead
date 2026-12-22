@@ -64,6 +64,7 @@ JavaScript names. How the halves fit together: [design/07-godot.md](design/07-go
 - `game_dread.gd`: R5 PR B: the town's dread, daily orders and upkeep
 - `game_exp.gd`: R6 PR A: expeditions
 - `game_rival_arc.gd`: R7: the rival's war, the rival's story in chapters (S.rival.arc)
+- `game_makes.gd` (`L_GameMakes`): R113: what a worn piece does for the army (seven kinds), the third-piece set rules, the passives and uniques that reach the army
 - `game_rift.gd`: R9: Rift sigils, guardians, Rift Shards, Riftborn gear and attunement, the weekly seeded dive, Rift events
 - `game_asc.gd`: R10: ascension rules, rewritten gates, carries and the endings' picks for New Game+ cycles, active only when S.ngp>0
 - `game_builds.gd`: R11: Hoarfrost Lance, Pestilence, Requiem, The Long Name, Endurance, path signatures (a free action) and skill runes; its constants are in game_data.gd

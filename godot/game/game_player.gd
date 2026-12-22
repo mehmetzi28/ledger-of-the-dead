@@ -732,7 +732,7 @@ static func syncMinion(m = null):
 	var s = L_GameData.minionBase(m)
 	var gg = gearBonus(m)
 	var b = ((1.0 + (0.02 * J.n(hv("will")))) * (1.0 + J.div(J.n(J.add(J.add(hv("mpow"), (gg.get("mpow") if gg is Dictionary else J.g(gg, "mpow"))), (6.0 * J.n(hv("gravepact"))))), 100.0)))
-	var nh = J.m_round((((((((J.n(J.add(((J.n((s.get("hp") if s is Dictionary else J.g(s, "hp"))) * J.n(b)) * J.n(L_GameSkillsMarket.stageMul(m, "hp"))), (gg.get("hp") if gg is Dictionary else J.g(gg, "hp")))) * (1.25 if J.t(L_GameSkillsMarket.hasTrait(m, "thick")) else 1.0)) * J.n((J.add(1.0, L_GameGateRules.UNMARRED_K) if J.t(L_GameSkillsMarket.hasTrait(m, "unmarred")) else 1.0))) * J.n((L_GameGateRules.STITCH_MAX if J.t(L_GameSkillsMarket.hasTrait(m, "stitched")) else 1.0))) * J.n(L_GamePhasesTown.siegeHpMul(m))) * J.n((J.add(1.0, L_GamePhasesTown.MEM_HP) if J.t(hv("remembered")) else 1.0))) * (1.0 + J.div(J.n(hv("con")), 100.0))) * J.n(L_GameFaithStory.extraMul(m, "hp"))))
+	var nh = J.m_round((((((((J.n(J.add(((J.n((s.get("hp") if s is Dictionary else J.g(s, "hp"))) * J.n(b)) * J.n(L_GameSkillsMarket.stageMul(m, "hp"))), (gg.get("hp") if gg is Dictionary else J.g(gg, "hp")))) * (1.25 if J.t(L_GameSkillsMarket.hasTrait(m, "thick")) else 1.0)) * J.n((J.add(1.0, L_GameGateRules.UNMARRED_K) if J.t(L_GameSkillsMarket.hasTrait(m, "unmarred")) else 1.0))) * J.n((L_GameGateRules.STITCH_MAX if J.t(L_GameSkillsMarket.hasTrait(m, "stitched")) else 1.0))) * J.n(L_GamePhasesTown.siegeHpMul(m))) * J.n((J.add(1.0, L_GamePhasesTown.MEM_HP) if J.t(hv("remembered")) else 1.0))) * (1.0 + J.div(J.n(hv("con")), 100.0))) * J.n(L_GameFaithStory.extraMul(m, "hp")) * J.n(hv("bone"))))
 	var na = J.m_round(((((J.n(J.add(((J.n((s.get("atk") if s is Dictionary else J.g(s, "atk"))) * J.n(b)) * J.n(L_GameSkillsMarket.stageMul(m, "atk"))), (gg.get("atk") if gg is Dictionary else J.g(gg, "atk")))) * (1.2 if J.t(L_GameSkillsMarket.hasTrait(m, "vicious")) else 1.0)) * J.n((J.add(1.0, L_GameGateRules.UNMARRED_K) if J.t(L_GameSkillsMarket.hasTrait(m, "unmarred")) else 1.0))) * (1.0 + J.div(J.n(hv("stat")), 100.0))) * J.n(L_GameFaithStory.extraMul(m, "atk"))))
 	if (((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp")) != null) and J.gt(nh, (m.get("maxHp") if m is Dictionary else J.g(m, "maxHp")))):
 		var _o1 = m
@@ -759,6 +759,7 @@ static func hv(key: String) -> Variant:
 		"will": v = L_GameData.A("will")
 		"mpow": v = J.fcall(L_GameData.G, ["mpow"])
 		"gravepact": v = L_GameData.sk("gravepact")
+		"bone": v = 1.0 + (L_GameMakes.BONE_HP / 100.0 * J.n(L_GameData.sk("bonearmor")) if L_GameMakes.ON else 0.0)
 		"remembered": v = L_GamePhasesTown.remembered()
 		"con": v = conMinion()
 		"stat": v = statMinion()

@@ -769,7 +769,7 @@ static func makeTowerEnemy(f = null, boss = null, adj = null):
 		af = (t[3] if t is Array and t.size() > 3 else J.gi(t, 3.0))
 		pass
 	var elite = (J.lt(J.m_random(), L_GameGateRules.eliteChance()) if J.t((not (boss is Array or boss is Dictionary or (boss and boss == boss)))) else (not (boss is Array or boss is Dictionary or (boss and boss == boss))))
-	var s = towerStats(f, lvl, hf, af, boss, elite)
+	var s = L_GameMakes.foe(towerStats(f, lvl, hf, af, boss, elite), L_GameMakes.TOWER_K)
 	var _o3 = S
 	var _t4 = J.n((_o3.get("uid") if _o3 is Dictionary else J.g(_o3, "uid")))
 	if _o3 is Dictionary: _o3["uid"] = _t4 + 1.0

@@ -4,6 +4,22 @@
 relics) at its tier: Common, Uncommon, Rare, Epic, Legendary, Legendary (the Throne). 42 ordinary pieces, 6 gate uniques
 (one per boss, rare drop) and 12 Tower uniques (one per warden, three at floor 100). Uniques carry a power flag.
 
+**Kinds** (R113, `game_makes.gd`, numbers in `data/game_makes.json`). Each ordinary piece is one of seven kinds, and each kind is a rule for
+the whole army while you wear it (a gear-bearer's piece gives it stats only; uniques have their power instead):
+
+| Kind | Rule | Grows with |
+|---|---|---|
+| Blade | your Strike marks its target: minions hit it harder until the end of your next turn | Strength |
+| Staff | each skill you cast makes minions hit harder that turn | Intelligence |
+| Plate | the front row takes less damage | Constitution |
+| Robe | minions start each room warded, and Bone Ward covers them again | Will |
+| Talisman | the first skill cast in each room is free and ready again at once | |
+| Rosary | minions hit harder for each body left lying (up to four) | |
+| Token | your strongest minion hits much harder | |
+
+The number is `MAKE_V` x the gate's share (`MAKE_TIER`, 60% in the Rat Warren to 100% from the Hollow Cathedral on) x (1 + `LEAN` x the share of your points
+in the kind's stat), so it means the same on day 5 and day 100.
+
 **Drops** (`tableFor`, `rollDrops`). Ordinary foes drop 28%, elites 65%, bosses 100% + 60%. A gate leans on its own tier
 and sometimes the next; bosses and elites lean higher; each enemy has a signature piece (x4) and a role bias. A unique you
 already own becomes ordinary gear instead. Secret masters leave two legendaries.
@@ -12,7 +28,9 @@ already own becomes ordinary gear instead. Secret masters leave two legendaries.
 all lines; **enchant** (bone dust) adds or re-rolls one; **temper** (gold, growing x1.5 per temper) moves a line 25% toward
 its best roll. **Salvage** breaks gear into bone dust. **Locks** protect pieces from bulk actions.
 
-**Sets** (`SET_BONUS`, `USET`). 2 or 3 pieces of one gate's set give a bonus; the 18 uniques form six unique sets of three
+**Sets** (`SET_BONUS`, `SET_RULE`, `USET`). 2 or 3 pieces of one gate's set give a bonus, and since R113 the third piece adds a rule
+(The Swarm: harder blows per minion standing; The Vault: foes start each room chilled; Smoulder: your side's wounds on foes
+burn deeper; The Choir: each skill mends the army; Thornwall: the front row bites back; Royal Command: each order twice a room); the 18 uniques form six unique sets of three
 with bigger bonuses.
 
 **Awakening** (`AWAKEN_*`). A unique can be ranked up 5 times (+8% of its own stats each) for gold (doubling), bone

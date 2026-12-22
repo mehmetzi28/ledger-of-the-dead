@@ -2646,6 +2646,16 @@ static func _top():
 			else: J.sk(m_15, "hp", (m_15.get("maxHp") if m_15 is Dictionary else J.g(m_15, "maxHp")))
 			L_GameRuns.hurtAlly(m_15, J.m_round((J.n((m_15.get("maxHp") if m_15 is Dictionary else J.g(m_15, "maxHp"))) * 0.9)))
 			J.fcall(eq_6, [L_GameGateRules.rowOf(m_15), "b", "wings: to the back row"])
+			var home = m_15.duplicate(true)   # back home it lands: the row you pick counts
+			home["uid"] = 77001.0
+			var mode0 = L_GameData.S.mode
+			var army0 = L_GameData.S.army
+			L_GameData.S.mode = "town"
+			L_GameData.S.army = [home]
+			L_GameGateRules.setRow(77001.0)
+			J.fcall(eq_6, [L_GameGateRules.rowOf(home), "f", "wings: lands when you move it"])
+			L_GameData.S.mode = mode0
+			L_GameData.S.army = army0
 			if m_15 is Dictionary: m_15["hp"] = (m_15.get("maxHp") if m_15 is Dictionary else J.g(m_15, "maxHp"))
 			else: J.sk(m_15, "hp", (m_15.get("maxHp") if m_15 is Dictionary else J.g(m_15, "maxHp")))
 			L_GameWorkshop.consRoom()
