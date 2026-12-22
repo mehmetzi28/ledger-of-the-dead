@@ -749,6 +749,62 @@ static func _top():
 					J.fcall(ok_3, [ap.has_animation(c), q + " " + c])
 				n.free()
 		])
+		J.fcall(test_3, ["Bug hunt 6 (Dec 22 rebuilds): a Crypt that burns or goes unpaid leaves no one over the army's limit, squads out counted", func():
+			var day101 = func():
+				L_GamePlayer.applyLoaded(L_GamePlayer.normalizeSave(J.json_parse(FileAccess.get_file_as_string("res://tests/fixtures/saves/day101.json"))))
+				J.fcall(eq_3, [L_GameSkillsMarket.armyUsed(), 13.0, "ten at home and three on a raid"])
+			var fits = func(how):
+				J.fcall(eq_3, [L_GameSkillsMarket.armyUsed(), L_GamePlayer.slots(), how])
+			day101.call()
+			var all_ = func(): return L_GameData.S.army.size() + L_GameData.S.reserve.size() + (L_GameData.S.waiting.size() if L_GameData.S.get("waiting") else 0)
+			var n = all_.call()
+			L_GameData.S["gold"] = 0.0
+			L_GameDread.upkeepDawn()
+			J.fcall(ok_3, [J.t(L_GameData.S.unpaid.get("crypt")), "the Crypt went unpaid"])
+			fits.call("unpaid")
+			J.fcall(eq_3, [all_.call(), n, "nobody is lost"])
+			day101.call()
+			L_GameData.S.siege["dmg"] = "crypt"
+			L_GamePhasesTown.armyOverflow("The Crypt burned: ")
+			fits.call("burned")
+		])
+		J.fcall(test_3, ["Bug hunt 6 (Dec 22 rebuilds): the Successor's count of challenges survives a load; the crypt's rooms read with the right article", func():
+			LT_GameTests.fresh(30.0)
+			var g = L_GameAfter.succNew(1.0)
+			g["met"] = 5.0
+			g["arc"]["f"] = 2.0
+			J.fcall(eq_3, [L_GameAfter.succFix(g, L_GameRivalTrials.rv()).arc.f, 2.0])
+			J.fcall(eq_3, [L_UiView.trText("Make it an Ossuary hall · 500 gold"), L_UiView.trText("Make it a Ossuary hall · 500 gold")])
+			J.fcall(eq_3, [L_GameSkillsMarket.withArticle("Ossuary hall"), "an Ossuary hall"])
+		])
+		J.fcall(test_3, ["Bug hunt 6 (Dec 22 rebuilds): a squad out for two nights keeps what it met on the road through a load", func():
+			LT_GameTests.fresh(30.0)
+			var x = {"t": {"k": "gate", "di": 2.0, "h": 0.0}, "nights": 2.0, "night": 1.0, "log": [{"n": 1.0, "roll": {}, "ok": true, "lost": [], "saved": null, "half": false, "ev": "camp", "evm": "An old camp."}, {"n": 2.0, "roll": {}, "ok": true, "lost": [], "saved": null, "half": false}]}
+			var log = L_GameExp.expFix(x).log
+			J.fcall(eq_3, [log[0].ev, "camp"])
+			J.fcall(eq_3, [log[0].evm, "An old camp."])
+			J.fcall(ok_3, [not log[1].has("ev"), "a quiet night stays quiet"])
+		])
+		J.fcall(test_3, ["Bug hunt 6 (Dec 22 rebuilds): every Turkish entry can be found by the reader (one filed under a number, or with its full stop, used to stay English)", func():
+			var digit := RegEx.create_from_string("\\d")
+			for k in J.to_array(J.mcall(L_Tr.TR_DICT, "keys", [])):
+				if digit.search(J.s(k)) != null: J.fcall(ok_3, [false, k])
+				var q: String = J.s(k).replace("#", "7")
+				if J.s(J.mc_get(L_Tr.TR_DICT, k)) != J.s(k) and L_UiView.trText(q) == q: J.fcall(ok_3, [false, k])
+		])
+		J.fcall(test_3, ["Bug hunt 6 (Dec 22 rebuilds): a Turkish line that opens with the place keeps the sign on its number; a move's sentences and a trait's brackets are read whole", func():
+			for x in [["+10% damage in the Sunken Crypt", "Batık Kripta'da +%10 hasar"], ["-5% max mana", "-%5 maks. mana"],
+				["Release your weakest, Wick (Lv 13 hexer)", "En zayıfını bırak: Wick (Sv 13 lanetçi)"], ["Greater; next at Lv 34 (Elder: +10% HP, +20% ATK)", "Büyük; sıradaki Sv 34 (Kadim: +%10 Can, +%20 SAL)"],
+				["Takes 20% of your max mana and mends itself for 8% of its max HP. Every 4 turns", "En yüksek mananın %20'sini alır ve kendini en yüksek canının %8'i kadar onarır. Her 4 turda bir"],
+				["Necrotic (raised in the Throne of Ash, its body rotten), Commander (from its evolution)", "Necrotic (Throne of Ash içinde diriltildi, bedeni çürük), Commander (evriminden)"],
+				["Juniper hits Plague Rat for 38 and poisons it and drains Bat for 12, then strikes again for 9.", "Juniper → Plague Rat: 38 hasar, zehirlendi, Bat hedefinden 12 emdi, sonra yeniden vuruyor: 9."],
+				["The Bishop of Teeth is frozen. The frost breaks its focus and Tithe of Teeth is lost.", "The Bishop of Teeth dondu. Ayaz odağını bozuyor ve Tithe of Teeth boşa gidiyor."],
+				["The Orchard Mother scatters Seedfall. Every foe mends and Sap Weaver sprouts from the ground.", "The Orchard Mother Tohum Yağmuru saçıyor. Her düşman onarılıyor ve topraktan Sap Weaver filizleniyor."],
+				["Frost-wight Ash Praetorian falls.", "Ayaz Hortlağı Ash Praetorian düşüyor."], ["Dusk leads 2 on the Throne of Ash (Hard) tonight", "Dusk bu gece 2 kişiyle yürüyor: Throne of Ash (Zor)"],
+				["Dusk is back from the Throne of Ash (Hard): +2848 gold.", "Dusk döndü (Throne of Ash (Zor)): +2848 altın."],
+				["Old Tom (a, b", "Old Tom (a, b"]]:   # a bracket that never closes once sent the reader round for ever
+				J.fcall(eq_3, [L_UiView.trText(x[0]), x[1], x[0]])
+		])
 		J.fcall(test_3, ["Every boss has a body of its own (O7b): the body and weapons it names exist", func():
 			var K = load("res://scripts/kaykit.gd")
 			for q in K.BOSSES:

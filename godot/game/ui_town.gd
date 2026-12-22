@@ -586,7 +586,7 @@ static func cryptHTML():
 		var _f3 = func(t = null):
 			return (not J.eq(t, (R.get("t") if R is Dictionary else J.g(R, "t"))))
 		var _f4 = func(t_1 = null):
-			return (((((((((((("<button class=\"btn small\" data-a=\"crtype\" data-k=\"" + J.s(sel)) + ":") + J.s(t_1)) + "\" title=\"") + J.s(J.g(J.gi(L_GameCrypt.CR_ROOM, t_1), "d"))) + "\"") + (" disabled" if J.lt(J.g(L_GameData.S, "gold"), L_GameCrypt.CR_RETYPE) else "")) + ">Make it a ") + J.s(J.g(J.gi(L_GameCrypt.CR_ROOM, t_1), "name"))) + " &middot; ") + J.s(L_GameCrypt.CR_RETYPE)) + " gold</button>")
+			return (((((((((((("<button class=\"btn small\" data-a=\"crtype\" data-k=\"" + J.s(sel)) + ":") + J.s(t_1)) + "\" title=\"") + J.s(J.g(J.gi(L_GameCrypt.CR_ROOM, t_1), "d"))) + "\"") + (" disabled" if J.lt(J.g(L_GameData.S, "gold"), L_GameCrypt.CR_RETYPE) else "")) + ">Make it ") + J.s(L_GameSkillsMarket.withArticle(J.g(J.gi(L_GameCrypt.CR_ROOM, t_1), "name")))) + " &middot; ") + J.s(L_GameCrypt.CR_RETYPE)) + " gold</button>")
 		h = (J.s(h) + (("<div class=\"btns\">" + J.s(L_Screens.picks("crtype", [], J.mc_join(J.mc_map(J.mc_filter(L_GameCrypt.CR_TYPES, _f3), _f4), "")))) + "</div>"))
 		pass
 	var _f5 = func(m = null):

@@ -55,13 +55,13 @@ tables, and the client's own few words go through them too (`tr`). Nothing is tr
 ```
 godot --headless --path godot --import          # once, and after adding a class_name (or Godot hangs on a parse error)
 godot --headless --path godot -- --smoke        # loads the day 26 save, fights a room, checks the field, goes home
-python3 godot/dev/tests_par.py [filter]                              # the 787 game tests, one Godot per core (GODOT=path, J=n)
+python3 godot/dev/tests_par.py [filter]                              # the 811 game tests, one Godot per core (GODOT=path, J=n)
 godot --headless --path godot -s res://dev/tests.gd [-- filter]     # the same on one core (--shard=k/n: every n-th test)
 godot --headless --path godot -s res://dev/bots.gd -- '{"bots":2,"days":30,"modes":["market"]}'   # the balance bot
 godot --headless --path godot -s res://dev/viewcheck.gd             # the page reader against its translated original
 xvfb-run -a godot --path godot --rendering-driver opengl3 -s res://dev/gallery.gd -- --out=/tmp/g.png [--kits=0]   # every creature body in a row (art review)
 godot --headless --path godot -- --hunt=80 --seed=3 --save=res://tests/fixtures/saves/day101.json   # 80 random presses on drawn buttons
-godot --headless --path godot -s res://dev/fuzz.gd -- --save=PATH --n=3000 --seed=1 [--lang=tr] [--ngp=K] [--out=PATH]   # random presses on the rules alone
+godot --headless --path godot -s res://dev/fuzz.gd -- --save=PATH --n=3000 --seed=1 [--lang=tr] [--ngp=K] [--html] [--out=PATH]   # random presses on the rules alone
 ```
 
 `dev/fuzz.gd` presses what the page, rail and fight bar offer straight on the rules (about 10 a second, so a few thousand
@@ -71,7 +71,8 @@ tops, whole gold, the army cap...) and for broken words; every 25 presses in tow
 save it ends on (to start a `--hunt` there), `--trace=STEP` prints each press from that step. Saves for it come from the
 bot's `"saveAt":[days]`. The Dec 18 hunt (bot saves at days 20-100 of four full bots, a market bot and NG+1-5 bots with
 ascension rules and pacts; about 85,000 presses in English and Turkish, plus 12 click hunts) found the bugs in
-tests/regressions.gd "Bug hunt 3".
+tests/regressions.gd "Bug hunt 3". Since the page rebuilds (Dec 22, "Bug hunt 6") it walks the native screens' own data and
+picks the kind of press first, so rare buttons get their turn; `--html` walks the old pages instead.
 
 `--hunt` fails on broken words (`undefined`, `NaN`...) and reports any screen wider than its room. Every option for
 shots (`--at`, `--gate`, `--tab`, `--scroll`, `--wx`, `--hour`, `--inspect`, `--fxdemo`...) is listed in

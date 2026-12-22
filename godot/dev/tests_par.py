@@ -45,4 +45,6 @@ with ThreadPoolExecutor(N) as ex:
                 print(f"{group}\n{l}\n{lines[i + 1] if i + 1 < len(lines) else ''}")
         print(f"shard {k}/{N}: {s[0]}")
 print(f"\n{passed} passed, {failed} failed ({passed + failed} tests, {N} at once, {time.time() - t0:.0f} s)")
-sys.exit(0 if ok and failed == 0 else 1)
+if passed + failed == 0:   # a test file that does not compile runs no tests at all: that is a failure, not a pass
+    print("no test ran: a test file does not compile, or the filter matches nothing")
+sys.exit(0 if ok and failed == 0 and passed > 0 else 1)

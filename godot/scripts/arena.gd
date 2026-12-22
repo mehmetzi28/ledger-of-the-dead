@@ -2883,7 +2883,7 @@ func lightning(strike: bool) -> void:
 		light.omni_range = 9.0
 		light.position = at + Vector3(0, 1.5, 0)
 		_sky.add_child(light)
-		var tw2 := create_tween()
+		var tw2 := light.create_tween()   # goes with the light: another place's weather may clear the sky meanwhile
 		tw2.tween_property(m, "albedo_color:a", 0.0, 0.3).set_delay(0.12)
 		tw2.parallel().tween_property(light, "light_energy", 0.0, 0.3).set_delay(0.12)
 		tw2.tween_callback(func():

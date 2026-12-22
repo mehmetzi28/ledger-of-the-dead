@@ -374,8 +374,8 @@ static func _top():
 	var _f49 = func(d = null):
 		return J.mc_replace((d.get("name") if d is Dictionary else J.g(d, "name")), J.re("[.*+?^${}()|[\\]\\\\]", "g"), "\\$&")
 	var G_ = J.mc_join(J.mc_map(L_GameData.DUNGEONS, _f49), "|")
-	var TN = (((((("(the (?:cursed )?(?:" + J.s(G_)) + ")|Tower floors \\d+-\\d+|a hunt for .+? in the (?:") + J.s(G_)) + ")|a scavenge near the (?:") + J.s(G_)) + "))")
-	J.mcall(TR_RX, "unshift", [[J.new_obj("RegExp", [(("^the (" + J.s(G_)) + ")$")]), "$1"], [J.new_obj("RegExp", [(("^the cursed (" + J.s(G_)) + ")$")]), "lanetli $1"], [_RE135, "Kule katları $1-$2"], [J.new_obj("RegExp", [(("^a hunt for (.+?) in the (" + J.s(G_)) + ")$")]), "$2 içinde $1 avı"], [J.new_obj("RegExp", [(("^a scavenge near the (" + J.s(G_)) + ")$")]), "$1 yakınında leş toplama"], [J.new_obj("RegExp", [(("^is out on " + J.s(TN)) + " · night (\\d+) of (\\d+)$")]), "seferde: {t1} · gece $2/$3"], [J.new_obj("RegExp", [(("^leads (\\d+) on " + J.s(TN)) + " tonight(?: for (\\d+) nights)?$")]), "bu gece $1 kişiyi şuraya götürüyor: {t2}"], [J.new_obj("RegExp", [(("^Send on " + J.s(TN)) + " · (\\d+)% a night$")]), "Gönder: {t1} · gecelik %$2"], [J.new_obj("RegExp", [(("^Night (\\d+) of (\\d+), " + J.s(TN)) + ": (.+)$")]), "Gece $1/$2, {t3}: {t4}"], [J.new_obj("RegExp", [(("^(.+?) is back from " + J.s(TN)) + " with nothing$")]), "$1 eli boş döndü: {t2}"], [J.new_obj("RegExp", [(("^(.+?) is back from " + J.s(TN)) + ": (.+?)(?: \\((\\d+) left behind: your bag is full\\))?$")]), "$1 döndü ({t2}): {t3}"]])
+	var TN = (((((("(the (?:cursed )?(?:" + J.s(G_)) + ")(?: \\(\\w+\\))?|Vane Abbey|Tower floors \\d+-\\d+|a hunt for .+? in the (?:") + J.s(G_)) + ")|a scavenge near the (?:") + J.s(G_)) + "))")
+	J.mcall(TR_RX, "unshift", [[J.new_obj("RegExp", [(("^the (" + J.s(G_)) + ")$")]), "$1"], [J.new_obj("RegExp", ["^the (%s) \\((\\w+)\\)$" % J.s(G_)]), "$1 ({t2})"], [J.new_obj("RegExp", [(("^the cursed (" + J.s(G_)) + ")$")]), "lanetli $1"], [_RE135, "Kule katları $1-$2"], [J.new_obj("RegExp", [(("^a hunt for (.+?) in the (" + J.s(G_)) + ")$")]), "$2 içinde $1 avı"], [J.new_obj("RegExp", [(("^a scavenge near the (" + J.s(G_)) + ")$")]), "$1 yakınında leş toplama"], [J.new_obj("RegExp", [(("^is out on " + J.s(TN)) + " · night (\\d+) of (\\d+)$")]), "seferde: {t1} · gece $2/$3"], [J.new_obj("RegExp", [(("^leads (\\d+) on " + J.s(TN)) + " tonight(?: for (\\d+) nights)?$")]), "bu gece $1 kişiyi şuraya götürüyor: {t2}"], [J.new_obj("RegExp", [(("^Send on " + J.s(TN)) + " · (\\d+)% a night$")]), "Gönder: {t1} · gecelik %$2"], [J.new_obj("RegExp", [(("^Night (\\d+) of (\\d+), " + J.s(TN)) + ": (.+)$")]), "Gece $1/$2, {t3}: {t4}"], [J.new_obj("RegExp", [(("^(.+?) is back from " + J.s(TN)) + " with nothing$")]), "$1 eli boş döndü: {t2}"], [J.new_obj("RegExp", [(("^(.+?) is back from " + J.s(TN)) + ": (.+?)(?: \\((\\d+) left behind: your bag is full\\))?$")]), "$1 döndü ({t2}): {t3}"]])
 	J.mcall(TR_RX, "push", [[_RE136, "$1 altın taşıyor. Bu gece: ilerlerse %$4, riskli yolda %$5"], [_RE137, "şu an gecelik %$1 · akşam yürür"], [_RE138, "{t1} %$2 (öncü yok)"], [_RE139, "{t1} %$2 (vurucu ya da biçici yok)"], [_RE140, "{t1} %$2 (şifacı yok: ganimetin yarısı kaybolur)"], [_RE141, "{t1} %$2"], [_RE142, "Düşenler: $1"], [_RE143, "$1, $2 önüne kalkan oldu"], [_RE144, "$1 emrini bekliyor: ilerle (bu gece %$2) ya da eve dön"], [_RE145, "+$1 kemik tozu"], [_RE146, "$1 ganimet"], [_RE147, "$1 teçhizat"], [_RE148, "($1 gece)"], [_RE149, "kaybetti ($1 düştü)"], [_RE150, "$1 bölüğü yaşayanlardan kaybolmuş bir devriye buldu ve birini Mumyahane için eve getirdi"], [_RE151, "$1 bölüğü yaşayanlardan kaybolmuş bir devriye buldu ve bıraktı. Kasaba bunu duyuyor"], [_RE152, "Yolda eski bir kamp: küllerinde $1 kemik tozu"], [_RE153, "Aynı yolda başka bir bekçinin bölüğü. $1 çatışmada düştü"]])
 	J.mc_push(TR_RX, [_RE154, "Kule kuşağı $1-$2"], [_RE155, "Lanetli kapı: $1"])
 	J.mc_unshift(TR_RX, [_RE156, "Toparlan: $1 kükrüyor, ölülerin bu tur %$2 daha sert vuruyor"], [_RE157, "Toparlan: $1 safları sağlamlaştırıyor. $2 yaratık bir durumdan kurtuluyor"], [_RE158, "{t1} ($2 tanesi geride kaldı: çantan dolu)"])
@@ -594,7 +594,7 @@ static func _top():
 		var v_75 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		return J.mc_set(TR_DICT, k_75, v_75)
 	J.mc_forEach(J.data("tr", "TR_DICT+#63"), _f79)
-	J.mcall(TR_RX, "unshift", [[_RE410, "Engizisyon barış istiyor: $1 gün kuşatma yok ve kasaba sakin"], [_RE411, "Engizisyon yaralarını sarmak için çekiliyor ve kuşatmalar kademe $1 seviyesine geriliyor"], [_RE412, "Engizisyonun barışı: $1. güne dek kuşatma yok"], [_RE413, "Kırılan Arınmalar: $1"], [_RE414, "Ceset mancınığı bir $1 bedenini surun üstünden geri fırlatıyor"], [_RE415, "$1 adlı düşmanın $2 hamlesi Muska taşlarında kırılıyor"], [_RE416, "İnşa et · $1 altın"], [_RE417, "$1 altın, $2 toz"], [_RE418, "$1 altın"], [_RE419, "$1 (inşa edildi)"], [_RE420, "$1 ({t2})"], [_RE421, "Defterden, \"{t1}\": {t2}"]])
+	J.mcall(TR_RX, "unshift", [[_RE410, "Engizisyon barış istiyor: $1 gün kuşatma yok ve kasaba sakin"], [_RE411, "Engizisyon yaralarını sarmak için çekiliyor ve kuşatmalar kademe $1 seviyesine geriliyor"], [_RE412, "Engizisyonun barışı: $1. güne dek kuşatma yok"], [_RE413, "Kırılan Arınmalar: $1"], [_RE414, "Ceset mancınığı bir $1 bedenini surun üstünden geri fırlatıyor"], [_RE415, "$1 adlı düşmanın $2 hamlesi Muska taşlarında kırılıyor"], [_RE416, "İnşa et · $1 altın"], [_RE417, "$1 altın, $2 toz"], [_RE418, "$1 altın"], [_RE419, "{t1} (inşa edildi)"], [_RE420, "$1 ({t2})"], [_RE421, "Defterden, \"{t1}\": {t2}"]])
 	var _f80 = func(_p0 = null):
 		var k_76 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_76 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
@@ -760,7 +760,7 @@ static func _top():
 		var v_101 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		return J.mc_set(TR_DICT, J.mc_replace(J.mc_replace(k_101, J.re("\\d+(?:[.,]\\d+)?", "g"), "#"), J.re("^[\\s·.,:;+\\-−–]+|[\\s·.,:;!?\\-–]+$", "g"), ""), J.mc_replace(J.mc_replace(v_101, J.re("\\d+(?:[.,]\\d+)?", "g"), "#"), J.re("^[\\s·.,:;+\\-−–]+|[\\s·.,:;!?\\-–]+$", "g"), ""))
 	J.mc_forEach(J.data("tr", "TR_DICT+#88"), _f105)
-	J.mc_unshift(TR_RX, [_RE666, "Bugün {t1}"], [_RE667, "{t1} $2"], [_RE668, "Biçim: $1 kendi insanlarından birini bir arabada sana gönderiyor. Beden Mumyahane'nde bekliyor."], [_RE669, "$1 cevap veriyor: yarın {t2} olacak."])
+	J.mc_unshift(TR_RX, [_RE666, "Bugün {t1}"], [_RE667, "{t1} {t2}"], [_RE668, "Biçim: $1 kendi insanlarından birini bir arabada sana gönderiyor. Beden Mumyahane'nde bekliyor."], [_RE669, "$1 cevap veriyor: yarın {t2} olacak."])
 	var _f106 = func(_p0 = null):
 		var k_102 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_102 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
@@ -973,7 +973,9 @@ static func _top():
 		return ((", sonra yeniden vuruyor: " + J.s((m_4[1] if m_4 is Array and m_4.size() > 1 else J.gi(m_4, 1.0)))) + (" (kritik)" if J.t((m_4[2] if m_4 is Array and m_4.size() > 2 else J.gi(m_4, 2.0))) else ""))
 	var _f141 = func(m_5 = null):
 		return ((", dikenler " + J.s((m_5[1] if m_5 is Array and m_5.size() > 1 else J.gi(m_5, 1.0)))) + " geri ısırıyor")
-	TR_HIT_TAIL = [[_RE985, _f136], [_RE986, _f137], [_RE987, _f138], [_RE988, _f139], [_RE989, _f140], [_RE990, _f141]]
+	TR_HIT_TAIL = [[_RE985, _f136], [_RE986, _f137], [_RE987, _f138], [_RE988, _f139], [_RE989, _f140], [_RE990, _f141],
+		[_RE1042, func(m): return ", %s can emdi" % J.s(m[1])], [_RE1043, func(m): return ", %s hedefinden %s emdi" % [J.s(m[1]), J.s(m[2])]],
+		[_RE1044, func(m): return ", biçme: %s %s hasar" % [J.s(m[1]), J.s(m[2])]], [_RE1045, func(m): return ", diğerlerini %s kavurdu" % J.s(m[1])], [_RE1046, func(m): return ", ve yeniden %s" % J.s(m[1])]]
 	var _f142 = func(g = null):
 		var tl = trHitTail((g[5] if g is Array and g.size() > 5 else J.gi(g, 5.0)))
 		if (tl == null):
@@ -987,6 +989,7 @@ static func _top():
 	var _f143 = func(g_1 = null):
 		var w = (J.mc_toUpperCase(J.gi((g_1[2] if g_1 is Array and g_1.size() > 2 else J.gi(g_1, 2.0)), 0.0)) + J.s(J.mc_slice((g_1[2] if g_1 is Array and g_1.size() > 2 else J.gi(g_1, 2.0)), 1.0)))
 		var t_1 = L_UiView.trText(w)
+		if J.s(g_1[2]).contains(J.s(t_1).get_slice(" ", 0)): return J.s(g_1[1]) + " (" + J.s(t_1) + ")"   # it opens with a name ("Throne of Ash içinde..."): its capital stays
 		return (null if J.eq(t_1, w) else ((((J.s((g_1[1] if g_1 is Array and g_1.size() > 1 else J.gi(g_1, 1.0))) + " (") + J.mc_toLocaleLowerCase((t_1[0] if t_1 is Array and t_1.size() > 0 else J.gi(t_1, 0.0)), "tr")) + J.s(J.mc_slice(t_1, 1.0))) + ")"))
 	J.mc_unshift(TR_RX, [_RE1010, _f143])
 	J.mcall(TR_RX, "unshift", [[_RE1011, "$1 için tılsım"], [_RE1012, "Dört ganimetten {t1} demliyorsun"], [_RE1013, "$1$2, $3 altına satıldı"], [_RE1014, "Bir kıymık $1 düşmanına saplanıyor: $2"], [_RE1015, "$1, $2 olarak evriliyor ve {t3} oluyor"], [_RE1016, "$2 ile Yeni Oyun+ $1 başlat"], [_RE1017, "$1 cesedi alındı"], [_RE1018, "$1 senden önce buradaydı"], [_RE1019, "Kat $1'e yüksel (%$2 iyileş, mana +%$3)"]])
@@ -998,6 +1001,13 @@ static func _top():
 	J.mc_forEach(J.data("tr", "TR_DICT+#117"), _f144)
 	J.mc_forEach(J.data("tr", "TR_DICT+#118"), _f144)
 	J.mc_push(TR_RX, [_RE1026, "({t1})"])
+	J.mc_unshift(TR_RX, [J.new_obj("RegExp", ["^The Crypt is unpaid: (.+)$"]), "Kriptanın bakımı ödenmedi: {t1}"])
+	J.mc_unshift(TR_RX, [_RE1029, "{t1}; sıradaki Sv $2 ({t3}: {t4})"], [_RE1032, "$1 ({t2})"], [_RE1030, "Can $1, SAL $2 (Sv $3)"], [_RE1031, "$1 yarın $2 patron odasında seni bekleyecek. Oraya ilk girişinde efendisi yerine onlarla karşılaşacaksın. {t3}"])
+	J.mc_unshift(TR_RX, [_RE1033, "{t1} mezar bahçesinde fazla olgunlaştı: Çürük olarak kalkacak."], [_RE1034, "{t1} artık $2. seviye: {t3}"], [_RE1037, "$1 dondu. Ayaz odağını bozuyor ve $2 boşa gidiyor"], [_RE1038, "Engizisyon seni tartıyor: sonraki kuşatmalar kademe $1, {t2} olarak geliyor. {t3}"])
+	J.mc_unshift(TR_RX, [_RE1048, "bu gece $1 kişiyle yürüyor: {t2}"], [_RE1049, "bu gece $1 kişiyle $3 geceliğine yürüyor: {t2}"], [_RE1050, "$1 {t2}"], [_RE1051, "$1 patlıyor ama kalkanın onu karşılıyor"], [_RE1052, "$2 toz karşılığında $1"], [_RE1053, "$2 altın karşılığında $1"])
+	J.mc_unshift(TR_RX, [_RE1054, "Bu döngüde Defter bu kapının üstüne yazdı. Bossu Defter biçiminde ve başka bir kapıdan ödünç aldığı $1 ile gelir, kalbi iki kat ödenir. {t2}, %$3 daha fazla can, iki kat ganimet"])
+	J.mc_unshift(TR_RX, [_RE1039, "$1 Tohum Yağmuru saçıyor. Her düşman onarılıyor ve topraktan $2 filizleniyor"], [_RE1047, "$1 Tohum Yağmuru saçıyor. Her düşman onarılıyor"], [_RE1040, "{t1}. {t2}"], [_RE1041, "$1 altın ve $2 kemik tozu"])
+	J.mc_unshift(TR_RX, [_RE1028, "En zayıfını bırak: $1 (Sv $2 {t3})"])
 
 static func trHitTail(t = null):
 	var out = ""
@@ -1763,7 +1773,7 @@ static var _RE740 = J.re("^Next raid: in about (\\d+) days?\\.?$", "")
 static var _RE741 = J.re("^(\\d+)\\/(\\d+) rooms$", "")
 static var _RE742 = J.re("^(\\d+) raids repelled$", "")
 static var _RE743 = J.re("^(\\d+)\\. (.+?) · (\\d+)\\/(\\d+) · (\\d+)\\/(\\d+)$", "")
-static var _RE744 = J.re("^Make it a (.+?) · (\\d+) gold$", "")
+static var _RE744 = J.re("^Make it an? (.+?) · (\\d+) gold$", "")
 static var _RE745 = J.re("^Post (.+?) \\((vanguard|striker|mender|reaper|hexer)\\)$", "")
 static var _RE746 = J.re("^(.+?) \\(take down\\)$", "")
 static var _RE747 = J.re("^Dig a room \\((\\d+) gold\\)$", "")
@@ -2047,3 +2057,28 @@ static var _RE1024 = J.re("^Masterwork! The forge gives you (.+)$", "")
 static var _RE1025 = J.re("^The forge gives you (.+)$", "")
 static var _RE1026 = J.re("^\\(([^()]+)\\)$", "")
 static var _RE1027 = J.re("^(The (?:Valley|Army|Necropolis|Hero|Ledger)) · (\\d+)$", "")
+static var _RE1028 = J.re("^Release your weakest, (.+) \\(Lv (\\d+) (\\w+)\\)$", "")
+static var _RE1029 = J.re("^(.+?); next at Lv (\\d+) \\((.+?): (.+)\\)$", "")
+static var _RE1030 = J.re("^HP ([\\d,.]+), ATK ([\\d,.]+) at Lv (\\d+)$", "")
+static var _RE1031 = J.re("^(.+?) will wait for you in the boss room of the (.+?) tomorrow\\. Your first visit there will meet them instead of its master\\. (They bring .+)$", "")
+static var _RE1032 = J.re("^([^()]+?) \\((from its \\w+)\\)$", "")
+static var _RE1033 = J.re("^(.+) has gone over-ripe in the grave garden: it will rise Rotten\\.?$", "")
+static var _RE1034 = J.re("^(.+?) raised to level (\\d+) for (\\d+ gold(?: and \\d+ bone dust)?)$", "")
+static var _RE1037 = J.re("^(.+?) is frozen\\. The frost breaks its focus and (.+?) is lost$", "")
+static var _RE1038 = J.re("^The Inquisition takes your measure: the next sieges come at tier (\\d+), ([^.]+)\\. (.+)$", "")
+static var _RE1039 = J.re("^(.+?) scatters Seedfall\\. Every foe mends and (.+?) sprouts from the ground$", "")
+static var _RE1040 = J.re("^(Your spirit spells went unspent: \\+\\d+ Soul Essence)\\. (.+)$", "")
+static var _RE1041 = J.re("^(\\d+) gold and (\\d+) bone dust$", "")
+static var _RE1042 = J.re("^ and drains (\\d+) HP", "")
+static var _RE1043 = J.re("^ and drains (.+?) for (\\d+)(?= and |, |$)", "")
+static var _RE1044 = J.re("^ and cuts (.+?) for (\\d+)(?= and |, |$)", "")
+static var _RE1045 = J.re("^ and scorches the rest for (\\d+)", "")
+static var _RE1046 = J.re("^, and again for (\\d+)", "")
+static var _RE1047 = J.re("^(.+?) scatters Seedfall\\. Every foe mends$", "")
+static var _RE1048 = J.re("^leads (\\d+) on (.+) tonight$", "")
+static var _RE1049 = J.re("^leads (\\d+) on (.+) tonight for (\\d+) nights$", "")
+static var _RE1050 = J.re("^(\\S+(?: \\S+)?) (leads \\d+ (?:on|to) .+ tonight(?: for \\d+ nights)?)$", "")
+static var _RE1051 = J.re("^(.+?) bursts, but your ward takes it$", "")
+static var _RE1052 = J.re("^(\\d+) for ([\\d,.]+) dust$", "")
+static var _RE1053 = J.re("^(\\d+) for ([\\d,.]+) gold$", "")
+static var _RE1054 = J.re("^This cycle the Ledger wrote over this gate\\. Its boss is in Ledger form with (.+?) borrowed from another gate, its heart paid twice\\. (.+), (\\d+)% more HP, trophies twice$", "")
