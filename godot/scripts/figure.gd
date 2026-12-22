@@ -197,7 +197,7 @@ func face(cam_basis: Basis) -> void:
 func _build_overhead(cam_basis: Basis) -> void:
 	_bar_root = Node3D.new()
 	add_child(_bar_root)
-	_bar_root.position = Vector3(0, _height + 0.32, 0)
+	_bar_root.position = Vector3(0, _height + 0.32 + (_rig.over * _body.scale.y if _rig else 0.0), 0)
 	_bar_root.basis = cam_basis
 	# R101: your dead carry a shorter bar than the foes and the necromancer, so a full army's bars do not run together
 	_bw = 0.9 if side == "foe" or key == "p" else 0.64

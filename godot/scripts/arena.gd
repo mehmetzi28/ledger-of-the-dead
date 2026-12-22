@@ -3431,7 +3431,7 @@ func _lair_build(k: String, at: Vector3, unlit: bool) -> void:
 	_lair_spot.light_color = _lair_col.lerp(Color(1, 1, 1), 0.35)
 	_lair_spot.spot_range = 9.0
 	_lair_spot.spot_angle = 16.0
-	_lair_spot.light_energy = 0.0 if unlit else 2.2
+	_lair_spot.light_energy = 0.0 if unlit else 1.5
 	_lair_spot.shadow_enabled = false
 	_lair.add_child(_lair_spot)
 	_lair_spot.position = at + Vector3(0, 7.5, 1.2)
@@ -3632,7 +3632,7 @@ func _lair_light(on: float, t: float) -> void:
 		_lair_tw.tween_property(fr[0], "scale", Vector3.ONE * maxf(0.01, on), t)
 		_lair_tw.tween_property(fr[1], "light_energy", float(fr[2]) * on, t)
 	_lair_tw.tween_property(_lair_rune_mat, "emission_energy_multiplier", 2.4 * on, t)
-	_lair_tw.tween_property(_lair_spot, "light_energy", 2.2 * on, t)
+	_lair_tw.tween_property(_lair_spot, "light_energy", 1.5 * on, t)
 	var sh: MeshInstance3D = _lair.get_node_or_null("Shaft")
 	if sh:
 		var sm: StandardMaterial3D = sh.material_override
