@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://171b714f12f1"
-path="res://.godot/imported/Rig_Medium_CombatRanged.glb-0d6edcf58a7e0c4b63ff1e324d840f62.scn"
+uid="uid://pceq7ys2anpa"
+path="res://.godot/imported/clips.glb-dee094def986a4e7ae8f3c68d06669e0.scn"
 
 [deps]
 
-source_file="res://art/kaykit/anims/Rig_Medium_CombatRanged.glb"
-dest_files=["res://.godot/imported/Rig_Medium_CombatRanged.glb-0d6edcf58a7e0c4b63ff1e324d840f62.scn"]
+source_file="res://art/own/clips.glb"
+dest_files=["res://.godot/imported/clips.glb-dee094def986a4e7ae8f3c68d06669e0.scn"]
 
 [params]
 

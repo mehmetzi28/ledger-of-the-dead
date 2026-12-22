@@ -271,12 +271,11 @@ def lights(out):
         for k in range(3):
             a = k * math.tau / 3
             box("iron", .035, .035, .26, M @ T(.19 * math.cos(a), .19 * math.sin(a), .34), 0)
-        ball("window", .15, M @ T(0, 0, .5), 1, (1, 1, 1.5), .02)
-        ball("window", .07, M @ T(.05, .02, .69), 0, (1, 1, 1.4))
+        blaze(M @ T(0, 0, .38, rx=-.32 if wall else 0), .15, .56)
         if wall:
             box("iron", .22, .06, .6, T(0, -.03, -.3), .015)
             tube("iron", [(0, -.04, -.1), (0, -.26, .0)], .03, 4)
-        done(name, out, dist=.5)
+        done(name, out, "fire", dist=.5)
     reset(549)   # a skull with a candle melted on it
     skull(T(0, 0, .05), "bone", .9, True, 2)
     turned("page", [(.86, .22), (.93, .16)], 7, None, .02)

@@ -1,14 +1,13 @@
-"""Bodies on the shared rig's bone names. Each is drawn at a man's own proportions, then `squat` broadens it: a larger
+"""Bodies on the shared rig. Each is drawn at a man's own proportions, then `squat` broadens it: a larger
 head and hands on a sturdier frame (Mehmet picked "in between" on 2026-12-22). The clips turn bones, so they fit any
-lengths; only the hips' own movement is scaled (KayKit.library). Fronts look to -y, arms stand out along x."""
+lengths (clips.py makes them). Fronts look to -y, arms stand out along x."""
 import math, os
 import bpy
 from mathutils import Vector, Matrix
 from kit import *
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RIG = HERE + "/../../art/kaykit/anims/Rig_Medium_General.glb"
-# where each bone starts; its direction stays as in the shared rig, so the clips' turns still mean the same
+# where each bone starts (the left side's; the right mirrors it)
 J = {"hips": (0, 0, .98), "spine": (0, 0, 1.1), "chest": (0, 0, 1.34), "head": (0, 0, 1.66),
      "upperleg": (.115, 0, .96), "lowerleg": (.115, -.012, .53), "foot": (.115, .02, .1), "toes": (.115, -.1, .026),
      "upperarm": (.235, 0, 1.54), "lowerarm": (.52, .014, 1.54), "wrist": (.79, 0, 1.54), "hand": (.84, 0, 1.54), "handslot": (.93, 0, 1.485)}
@@ -30,28 +29,32 @@ def squat(bone, p):
     return Vector((x * 1.22, y * 1.22, z))
 
 
+# parent, the way a bone points, and its front (what hangs on a bone in the game is placed by these)
+WAY = {"root": (None, (0, 0, 1), (0, -1, 0)), "hips": ("root", (0, 0, 1), (0, -1, 0)), "spine": ("hips", (0, 0, 1), (0, -1, 0)),
+       "chest": ("spine", (0, 0, 1), (0, -1, 0)), "head": ("chest", (0, 0, 1), (0, -1, 0)),
+       "upperleg": ("hips", (0, 0, -1), (0, 1, 0)), "lowerleg": ("upperleg", (0, .177, -.984), (0, .984, .177)),
+       "foot": ("lowerleg", (0, -.694, -.72), (0, .72, -.694)), "toes": ("foot", (0, -1, 0), (0, 0, 1)),
+       "upperarm": ("chest", (1, 0, 0), (0, 0, 1)), "lowerarm": ("upperarm", (1, 0, 0), (0, 0, 1)), "wrist": ("lowerarm", (1, 0, 0), (0, 0, 1)),
+       "hand": ("wrist", (1, 0, 0), (0, 0, 1)), "handslot": ("hand", (0, -1, 0), (0, 0, 1))}
+
+
 def rig():
-    """The shared rig with its bones moved to J."""
-    bpy.ops.import_scene.gltf(filepath=RIG)
-    arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
-    for o in list(bpy.data.objects):
-        if o.type == 'MESH':
-            bpy.data.objects.remove(o)
-    arm.animation_data_clear()
+    """The rig every two-legged body shares: the bones of J, standing with the arms out."""
+    a = bpy.data.armatures.new("Rig")
+    arm = bpy.data.objects.new("Rig", a)
+    bpy.context.scene.collection.objects.link(arm)
     bpy.context.view_layer.objects.active = arm
     bpy.ops.object.mode_set(mode='EDIT')
-    for b in arm.data.edit_bones:
-        b.use_connect = False
-    for b in arm.data.edit_bones:
-        n, _, side = b.name.partition(".")
-        if n not in J:
-            continue
-        x, y, z = squat(n, Vector(J[n]))
-        d = (b.tail - b.head).copy()
-        roll = b.roll
-        b.head = Vector((-x if side == "r" else x, y, z))
-        b.tail = b.head + d
-        b.roll = roll
+    for n, (parent, way, front) in WAY.items():
+        for side in (("",) if n in ("root", "hips", "spine", "chest", "head") else (".l", ".r")):
+            x = -1 if side == ".r" else 1
+            b = a.edit_bones.new(n + side)
+            p = squat(n, Vector(J[n])) if n != "root" else Vector()
+            b.head = Vector((x * p.x, p.y, p.z))
+            b.tail = b.head + Vector((x * way[0], way[1], way[2])) * .12
+            b.align_roll(Vector(front))
+            if parent:
+                b.parent = a.edit_bones[parent + (side if parent + side in a.edit_bones else "")]
     bpy.ops.object.mode_set(mode='OBJECT')
     return arm
 
