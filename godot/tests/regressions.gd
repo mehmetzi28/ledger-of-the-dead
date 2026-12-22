@@ -749,6 +749,12 @@ static func _top():
 					J.fcall(ok_3, [ap.has_animation(c), q + " " + c])
 				n.free()
 		])
+		J.fcall(test_3, ["Every boss has a body of its own (O7b): the body and weapons it names exist", func():
+			var K = load("res://scripts/kaykit.gd")
+			for q in K.BOSSES:
+				for part in K.BOSSES[q]:
+					J.fcall(ok_3, [part == "" or ResourceLoader.exists("res://art/own/%s.glb" % K.OWN_GEAR.get(part, part)), "%s: %s" % [q, part]])
+		])
 	J.fcall(_f56, [])
 
 static var _RE0 = J.re("title", "i")

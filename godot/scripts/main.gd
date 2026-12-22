@@ -1427,6 +1427,8 @@ func _lair_check() -> String:
 	for b in BOSS_TITLES:
 		if boss_title(b) == "" or (state.get("lang", "en") == "tr" and T(BOSS_TITLES[b]) == BOSS_TITLES[b]):
 			return "%s has no title" % b
+		if preload("res://scripts/kaykit.gd").boss_of(b).is_empty() and preload("res://scripts/kaykit.gd").creature_of(b, "") == "":   # O7b
+			return "%s has no body of its own" % b
 	return ""
 
 
@@ -2635,6 +2637,12 @@ func _auto() -> void:
 	if Sound.current_scene() != str(state.music.scene) or Sound.current_scene().begins_with("town"):
 		fail.call("the fight plays the %s music, the page plays %s" % [Sound.current_scene(), state.music.scene])
 		return
+	if opts.has("shot") and opts.has("bossas"):   # --bossas=NAME: any boss stood in this room, lair and all, for a picture (O7b)
+		var bz: Dictionary = state.foes[0].duplicate(true)
+		bz.merge({"key": "bossas", "kind": str(opts.bossas), "name": str(opts.bossas), "boss": true, "elite": false}, true)
+		state.foes = [bz]
+		arena.sync(state)
+		await get_tree().create_timer(1.0).timeout
 	if opts.has("shot") and opts.get("at") == "enter":
 		await get_tree().create_timer(1.0).timeout
 		if opts.has("aim") and state.get("foes", []).size():   # --aim: as if the pointer were on the first foe
