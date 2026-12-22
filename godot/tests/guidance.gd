@@ -2000,7 +2000,7 @@ static func _top():
 	LT_GameTests.test("The Gates page shows every gate at once and opens the one you pick (B1)", func():
 		LT_GameTests.fresh()
 		var was: bool = L_Screens.native
-		var sel = J.g(L_UiIcons.ui, "gsel")
+		var sel = J.g(L_UiIcons.ui, "gtsel")
 		L_Screens.native = true
 		L_GameData.S.player["lvl"] = 14.0
 		var pics := []
@@ -2008,7 +2008,7 @@ static func _top():
 			J.fcall(L_UiInput.ACTIONS["gpick"], [str(i)])
 			L_UiValley.gatesPageHTML()
 			pics.append(L_Screens.data())
-		L_UiIcons.ui["gsel"] = sel
+		L_UiIcons.ui["gtsel"] = sel
 		L_Screens.native = was
 		LT_GameTests.eq(pics[0]["gboard"].tiles.size(), 6, "a doorway for every gate (the abbey stays hidden)")
 		for i in [0, 1]:
@@ -2048,6 +2048,46 @@ static func _top():
 		LT_GameTests.eq(second.wares[1].sel, true, "a press picks another")
 		LT_GameTests.eq(second.pick.name, second.wares[1].name, "and its card is the one shown")
 		LT_GameTests.ok(not bm.open and bm.has("shut") and bm.trades.size() >= 4, "the shut stall shows what it will trade"))
+	LT_GameTests.test("The army's pages are boards: a minion opens its card and an order moves it, the Flesh Pit takes two bodies of a role, a charm and a plot open where picked (B3)", func():
+		LT_GameTests.fresh()
+		var was: bool = L_Screens.native
+		var ui: Dictionary = {}
+		for k in ["asel", "fuse", "fuse2", "mkp", "gplot", "confirm", "rename", "swap", "mtab"]:
+			ui[k] = J.g(L_UiIcons.ui, k)
+			L_UiIcons.ui[k] = null
+		L_GameData.S = L_GamePlayer.normalizeSave(JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/saves/day101.json")))
+		L_Screens.native = true
+		var A: Dictionary = L_UiInput.ACTIONS
+		var draw := func(page: Callable, key: String) -> Dictionary:
+			page.call()
+			return L_Screens.data()[key]
+		var army := func() -> Dictionary: return draw.call(L_UiArmy.armyTabHTML, "aboard")
+		var lane := func(b: Dictionary, uid: String) -> String: return str(b.lanes.filter(func(l): return l.tiles.any(func(t): return t.uid == uid))[0].id)
+		var first: Dictionary = army.call()
+		J.fcall(A["apick"], ["3903"])
+		var picked: Dictionary = army.call()
+		J.fcall(A["mrow"], ["3903"])
+		var moved: Dictionary = army.call()
+		J.fcall(A["fusepick"], ["4683"])
+		var one: Dictionary = draw.call(L_UiArmy.fleshPitHTML, "fleshpit")
+		J.fcall(A["fuse2"], ["5297"])
+		var two: Dictionary = draw.call(L_UiArmy.fleshPitHTML, "fleshpit")
+		J.fcall(A["mkpick"], ["charm|w:3517"])
+		var charms: Dictionary = draw.call(L_ScreensArmy.charms_html, "cboard")
+		J.fcall(A["gplot"], ["1"])
+		var garden: Dictionary = draw.call(L_ScreensArmy.garden_html, "garden")
+		for k in ui:
+			L_UiIcons.ui[k] = ui[k]
+		L_Screens.native = was
+		LT_GameTests.eq("".join(PackedStringArray(first.lanes.map(func(l): return l.id))), "fbr", "a lane for each row and one for the Reserve")
+		LT_GameTests.eq(first.pan.uid, first.lanes[0].tiles[0].uid, "a card is open from the start")
+		LT_GameTests.eq(picked.pan.uid, "3903", "a press opens another's")
+		LT_GameTests.ok(picked.pan.orders.any(func(o): return o.a == "mrow" and o.on), "its orders are on the card")
+		LT_GameTests.ok(lane.call(picked, "3903") != lane.call(moved, "3903"), "and move it to the other row")
+		LT_GameTests.ok(one.has("a") and not one.has("out"), "one body waits for a second")
+		LT_GameTests.ok(two.has("b") and two.out.btn.a == "fuse", "two of a role show what climbs out, and Fuse")
+		LT_GameTests.eq(charms.pan.who[0].uid, "3517", "a worn charm shows who wears it")
+		LT_GameTests.eq(str(garden.plots.map(func(t): return t.sel)), str([false, true, false]), "the picked plot is the open one"))
 	# R105: the first hour's guide (game/game_guide.gd): the welcome, cards and their pointers, the first steps, the seals
 	var G = LT_GameTests
 	G.test("Guide (R105): the welcome on a fresh game, tips with pointers, the first steps, Turkish, restarting, and New seals on opened systems", func():

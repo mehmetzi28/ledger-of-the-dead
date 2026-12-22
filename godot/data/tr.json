@@ -1,5 +1,36 @@
 {
  "TR_DICT": {
+  "Press a minion to open its card. Drag it to the other row, or to and from the Reserve. Front rows take the blows": "Kartını açmak için bir hizmetkâra bas. Onu öteki sıraya ya da Yedeğe sürükle. Darbeleri ön sıra karşılar",
+  "At its level cap: your level + #": "Seviye sınırında: senin seviyen + #",
+  "Rooms fought together; then the two are bonded": "Birlikte dövüşülen odalar; dolunca ikisi bağlanır",
+  "Swap with": "Şununla değiştir",
+  "# of #": "#/#",
+  "In the pouch": "Kesede",
+  "To make": "Yapılabilir",
+  "Make": "Yap",
+  "Worn by": "Takan",
+  "Give it to": "Kime verilsin",
+  "Choose the first body": "İlk bedeni seç",
+  "Choose the second: the same role": "İkinciyi seç: aynı rolden",
+  "One climbs out": "Biri çıkar",
+  "Cut": "Kes",
+  "Sew": "Dik",
+  "Parts": "Parçalar",
+  "Cores": "Çekirdekler",
+  "Empty plot": "Boş tarh",
+  "Kept bodies": "Saklanan bedenler",
+  "Make one": "Bir tane yap",
+  "Bone Meal ✓": "Kemik Unu ✓",
+  "Essence": "Öz",
+  "Giving gear": "Teçhizat verme",
+  "Raids tonight": "Bu gece akında",
+  "A choice waits on its card": "Kartında bir seçim bekliyor",
+  "Constructs cannot be fused": "Yapıtlar birleştirilemez",
+  "It has fused as often as it can": "Birleşebileceği kadar birleşti",
+  "Wears": "Takıyor",
+  "No raid is ordered for tonight.": "Bu gece için akın emri yok.",
+  "trophies": "ganimet",
+  "Kills #": "# öldürme",
   "Free as a wisp": "Ruh ateşi olarak sal",
   "Rebinding destroys the spirit in it": "Yeniden bağlamak içindeki ruhu yok eder",
   "Unpaid": "Ödenmedi",
@@ -2844,12 +2875,12 @@
    "Boss: ganimet başına %# · seçkin %# · düşman %#"
   ],
   [
-   "The Army page is the command view over your army and the Reserve. Only its buttons change anything; filters and sorting change only what it shows",
-   "Ordu sayfası, ordun ve Yedek üzerindeki komuta görünümüdür. Yalnızca düğmeleri bir şey değiştirir; süzgeçler ve sıralama yalnızca gösterileni değiştirir"
+   "The Army page is a board of your army and the Reserve. Press a minion to open its card beside it: its choices, charm, gear and orders. Drag it to move it",
+   "Ordu sayfası, ordunun ve Yedeğin tahtasıdır. Bir hizmetkâra basınca kartı yanında açılır: seçimleri, tılsımı, teçhizatı ve emirleri. Yerini değiştirmek için onu sürükle"
   ],
   [
-   "Power (attack x# plus a quarter of health, added up over the army), damage per turn (the attack of every minion that strikes; menders heal instead), health, and the Reserve's power. Below them, one bar per role shows its share of the army; press one to show only that role",
-   "Güç (saldırı x# artı canın dörtte biri, tüm ordu için toplanmış), tur başına hasar (vuran her hizmetkârın saldırısı; onarıcılar bunun yerine iyileştirir), can ve Yedeğin gücü. Altlarında her rol için bir çubuk o rolün ordudaki payını gösterir; yalnızca o rolü göstermek için birine bas"
+   "Power (attack x# plus a quarter of health, added up over the army), damage per turn (the attack of every minion that strikes; menders heal instead), health, and the Reserve's power. Under them, a sign per role counts it in the army; press one to light only that role",
+   "Güç (saldırı x# artı canın dörtte biri, tüm ordu için toplanmış), tur başına hasar (vuran her hizmetkârın saldırısı; onarıcılar bunun yerine iyileştirir), can ve Yedeğin gücü. Altlarında her rolün işareti o rolden kaç tane olduğunu gösterir; yalnızca o rolü aydınlatmak için birine bas"
   ],
   [
    "#, plus one per # Will, one per # levels, gear and the Crypt. At most #, plus the Crypt's levels. A raider away overnight keeps its place",
@@ -2860,24 +2891,24 @@
    "Süzgeçler ve sıra"
   ],
   [
-   "Filter by role or show gear-bearers only, and sort the view by power, level, rank or stage. The view moves no one; the Order links re-order the army itself, and Cards or Compact sets how much each minion shows",
-   "Role göre süz ya da yalnızca teçhizat taşıyıcıları göster ve görünümü güce, seviyeye, rütbeye ya da evreye göre sırala. Görünüm kimseyi yerinden oynatmaz; Sırala bağlantıları ordunun kendisini yeniden dizer, Kartlar ya da Sıkı her hizmetkârın ne kadar gösterileceğini belirler"
+   "The signs over the front row put the army in order by power, role or level; the Reserve has its own",
+   "Ön sıranın üstündeki işaretler orduyu güce, role ya da seviyeye göre dizer; Yedeğin kendi işaretleri vardır"
   ],
   [
    "Armed foes (marked Armed) can wear a weapon, armor and relic from your bag once raised. On a minion, attack, strength, crit, Siphon and intelligence add to its attack; HP, constitution, ward, mana and will add to its HP",
    "Silahlı düşmanlar (Silahlı işaretli) diriltildikten sonra çantandan bir silah, zırh ve kalıntı giyebilir. Bir hizmetkârda saldırı, güç, kritik, Emme ve zekâ saldırısına; can, dayanıklılık, kalkan, mana ve irade canına eklenir"
   ],
   [
-   "In town: the best # pieces in your bag for you, or for any gear-bearer in the army or the Reserve, with what each would change. Give puts it on at once, and what it replaces goes back to your bag",
-   "Kasabada: çantandaki en iyi # parça, senin için ya da ordudaki veya Yedekteki herhangi bir teçhizat taşıyıcı için, her birinin neyi değiştireceğiyle. Ver onu hemen kuşandırır, yerine geçtiği parça çantana döner"
+   "In town, press a place on a gear-bearer's card to see what your bag holds for it, best first, with what each would change. A piece you press goes on at once, and what it replaces goes back to your bag",
+   "Kasabada, bir teçhizat taşıyıcının kartında bir yere bas: çantanda ona uyanlar, en iyisi başta, neyi değiştireceğiyle görünür. Bastığın parça hemen kuşanılır, yerine geçtiği parça çantana döner"
   ],
   [
    "Tonight's raid orders and their odds as they stand. The War table sets them",
    "Bu gecenin akın emirleri ve şu anki şansları. Savaş masası bunları belirler"
   ],
   [
-   "A minion evolves at set levels above the level it was raised at. Each stage adds its own buff and one more trait, and an elite or boss may become a Commander. The Evolution list shows who is closest to the next stage",
-   "Bir hizmetkâr, diriltildiği seviyenin belli seviyeler üstünde evrilir. Her evre kendi güçlendirmesini ve bir özellik daha ekler; bir seçkin ya da boss Komutan olabilir. Evrim listesi bir sonraki evreye en yakın olanı gösterir"
+   "A minion evolves at set levels above the level it was raised at. Each stage adds its own buff and one more trait, and an elite or boss may become a Commander. Its card shows how far the next stage is",
+   "Bir hizmetkâr, diriltildiği seviyenin belli seviyeler üstünde evrilir. Her evre kendi güçlendirmesini ve bir özellik daha ekler; bir seçkin ya da boss Komutan olabilir. Kartı bir sonraki evrenin ne kadar uzakta olduğunu gösterir"
   ],
   [
    "Places beside the army. It opens with the Necropolis and holds # minions, +# per Crypt level (now #)",
@@ -4430,8 +4461,8 @@
    "Bir hizmetkâr nişanını seçmeye hazır"
   ],
   [
-   "Choose its mark out of battle, in the Marks section of the Army page",
-   "Nişanını savaş dışında, Ordu sayfasının Nişanlar bölümünde seç"
+   "Choose its mark out of battle, on its card on the Army page",
+   "Nişanını savaş dışında, Ordu sayfasındaki kartında seç"
   ],
   [
    "Takes #% of the single blows aimed at your back row; the foe card shows it",
@@ -4478,8 +4509,8 @@
    "Kadim olunca bir hizmetkâr iki nişandan birini alır; Ebedi olunca o nişanı güçlendirir (sayıları iki katına çıkar) ya da ötekini alır"
   ],
   [
-   "At Elder a minion chooses one of two marks for its role. At Eternal it either empowers that mark, doubling its numbers, or takes the other at base strength. A choice never interrupts a fight: it waits for you out of battle, in the Marks section of the Army page. Fusion keeps the survivor's marks; the other's are lost",
-   "Kadim olunca bir hizmetkâr rolüne ait iki nişandan birini seçer. Ebedi olunca ya o nişanı güçlendirir, sayılarını iki katına çıkarır, ya da ötekini temel gücüyle alır. Bir seçim asla dövüşü bölmez: savaş dışında, Ordu sayfasının Nişanlar bölümünde seni bekler. Birleştirme hayatta kalanın nişanlarını korur; ötekininkiler kaybolur"
+   "At Elder a minion chooses one of two marks for its role. At Eternal it either empowers that mark, doubling its numbers, or takes the other at base strength. A choice never interrupts a fight: it waits for you out of battle, on its card on the Army page. Fusion keeps the survivor's marks; the other's are lost",
+   "Kadim olunca bir hizmetkâr rolüne ait iki nişandan birini seçer. Ebedi olunca ya o nişanı güçlendirir, sayılarını iki katına çıkarır, ya da ötekini temel gücüyle alır. Bir seçim asla dövüşü bölmez: savaş dışında, Ordu sayfasındaki kartında seni bekler. Birleştirme hayatta kalanın nişanlarını korur; ötekininkiler kaybolur"
   ]
  ],
  "TR_DICT+#14": [
@@ -16706,8 +16737,8 @@
    "her tur kendini %5 iyileştirir"
   ],
   [
-   "The Bone Pit opens with the Charnel Yard at level 2 or your first win over the rival, on the Army page. Once a day, without a watch, your dead fight the next of thirty champions: 1v1 at first, up to 3v3. Your fighters come from the army or the Reserve at their real stats; the hero gives one order before the bout and does not fight. The bout plays out on its own. Nothing shatters in the Pit.",
-   "Kemik Çukuru, Leş Avlusu 2. seviyede ya da rakibe karşı ilk zaferinle Ordu sayfasında açılır. Günde bir kez, nöbet harcamadan, ölülerin otuz şampiyonun sıradakiyle dövüşür: önce 1'e 1, sonra 3'e 3'e kadar. Dövüşçülerin ordudan ya da Yedekten gerçek değerleriyle gelir; kahraman dövüşten önce tek bir emir verir ve dövüşmez. Dövüş kendi kendine oynanır. Çukurda hiçbir şey parçalanmaz."
+   "The Bone Pit opens with the Charnel Yard at level 2 or your first win over the rival, in the Necropolis. Once a day, without a watch, your dead fight the next of thirty champions: 1v1 at first, up to 3v3. Your fighters come from the army or the Reserve at their real stats; the hero gives one order before the bout and does not fight. The bout plays out on its own. Nothing shatters in the Pit.",
+   "Kemik Çukuru, Leş Avlusu 2. seviyede ya da rakibe karşı ilk zaferinle Nekropol'de açılır. Günde bir kez, nöbet harcamadan, ölülerin otuz şampiyonun sıradakiyle dövüşür: önce 1'e 1, sonra 3'e 3'e kadar. Dövüşçülerin ordudan ya da Yedekten gerçek değerleriyle gelir; kahraman dövüşten önce tek bir emir verir ve dövüşmez. Dövüş kendi kendine oynanır. Çukurda hiçbir şey parçalanmaz."
   ],
   [
    "Vanguards draw blows; strikers and reapers go for the weakest (strikers crit one time in four for 80% more, reapers deal double below 30% HP); menders heal the most hurt; hexers hit for 60% and weaken their target by 20% for two turns. After 30 turns the champion keeps the pit.",
@@ -18600,8 +18631,8 @@
    "Nöbetçilerini geçip ilerliyorlar."
   ],
   [
-   "The Crypt building's deeper levels open at Crypt level # on the Army page: a chain of rooms you dig (the second costs # gold, each next one # more), up to three plus the Crypt's level (eight at level #). The last room is always the treasure room. Each room takes up to # minions from the Reserve and # traps.",
-   "Kripta binasının derin katları Ordu sayfasında Kripta # seviyesinde açılır: kazdığın bir oda zinciri (ikincisi # altın, sonrakilerin her biri # fazla), Kripta seviyesinin üç fazlasına dek (# seviyede sekiz). Son oda her zaman hazine odasıdır. Her oda Yedekten en çok # hizmetkâr ve # tuzak alır."
+   "The Crypt building's deeper levels open at Crypt level # in the Necropolis: a chain of rooms you dig (the second costs # gold, each next one # more), up to three plus the Crypt's level (eight at level #). The last room is always the treasure room. Each room takes up to # minions from the Reserve and # traps.",
+   "Kripta binasının derin katları Nekropol'de Kripta # seviyesinde açılır: kazdığın bir oda zinciri (ikincisi # altın, sonrakilerin her biri # fazla), Kripta seviyesinin üç fazlasına dek (# seviyede sekiz). Son oda her zaman hazine odasıdır. Her oda Yedekten en çok # hizmetkâr ve # tuzak alır."
   ],
   [
    "Every # to # days (every # to # when the town is Afraid or in Terror) a band comes at night for the treasure room, never on a siege night. They fight room by room; their wounds carry on. A lockbreaker disarms the first trap of each room.",

@@ -57,6 +57,7 @@ def rig():
 
 
 _mark = [0]
+shape = [squat]   # creatures with rigs of their own are drawn as they are (creatures.py)
 
 
 def on(bone):
@@ -68,7 +69,7 @@ def on(bone):
             ws = bone(p) if callable(bone) else {bone: 1.0}
             ws = {b: w for b, w in ws.items() if w > .001}
             t = sum(ws.values())
-            v.co = sum((squat(b, p) * (w / t) for b, w in ws.items()), Vector())
+            v.co = sum((shape[0](b, p) * (w / t) for b, w in ws.items()), Vector())
             for b, w in ws.items():
                 gs.setdefault(b, []).append((v.index, w / t))
         for b, l in gs.items():
@@ -326,6 +327,7 @@ def spaulder(col, col2, x, n=3, s=1.0, spike=False):
 def body(name, out, seed, make, **k):
     reset(seed)
     _mark[0] = 0
+    shape[0] = squat
     arm = rig()
     make()
     assert _mark[0] == len(parts), "parts of %s without a bone" % name
@@ -924,6 +926,275 @@ def scarecrow(out):
     body("scarecrow", out, 411, make)
 
 
+# ---------------------------------------------------------------- creatures that walk like men
+
+def limb(col, x, rows, jit=.005, n=8):
+    """A leg's skin from (z, radius, y) rows."""
+    return rings(col, [[Vector((x * .115 + (r[3] if len(r) > 3 else 0) * x + r[1] * math.cos(i * math.tau / n), r[2] + r[1] * 1.08 * math.sin(i * math.tau / n), r[0])) for i in range(n)] for r in rows], None, 0, jit)
+
+
+def devil(out):
+    """The lesser lords of Hell: ram's horns, a burning grin, wings torn to rags, chains hooked through the skin."""
+    def make():
+        o = skin("devil", [(1.64, .06, .07, .0), (1.68, .085, .11, -.03), (1.75, .1, .135, -.02), (1.82, .125, .14, 0), (1.9, .12, .13, .012), (1.97, .07, .08, .02)], 10, None, .003)
+        cut(o, *[ball("void", .042, T(x * .052, -.13, 1.822), 1, (1.2, .9, .7), keep=False) for x in (-1, 1)],
+            prism("void", [(-.075, 1.735), (0, 1.715), (.075, 1.735), (.045, 1.685), (0, 1.675), (-.045, 1.685)], -.5, -.1, None, 0, keep=False))
+        prism("glow", [(-.06, 1.73), (0, 1.712), (.06, 1.73), (.035, 1.688), (0, 1.68), (-.035, 1.688)], -.105, -.095, None, 0)
+        for x in (-1, 1):
+            ball("glow", .024, T(x * .054, -.115, 1.822), 1)
+            prism("devil2", [(x * .008, 1.832), (x * .11, 1.88), (x * .1, 1.905), (x * .01, 1.868)], -.165, -.1, None, .006)
+            for i in range(4):
+                tube("bone", [(x * (.01 + i * .019), -.14 + .007 * i, 1.722 + .004 * i), (x * (.01 + i * .019), -.145 + .007 * i, 1.695 + .004 * i)], [.009, .002], 4)
+            P = [(x * .09, -.01, 1.93), (x * .17, .03, 2.02), (x * .25, .07, 1.97), (x * .26, .03, 1.86), (x * .21, -.05, 1.82), (x * .2, -.12, 1.87)]
+            tube("bone2", P, [.05, .048, .042, .034, .024, .004], 7, None, .002)
+            for k in range(4):
+                tube("ink", [tuple(Vector(P[k]).lerp(Vector(P[k + 1]), .4)), tuple(Vector(P[k]).lerp(Vector(P[k + 1]), .5))], [.05 - k * .004, .05 - k * .004], 7)
+            prism("devil", [(-.02, 0), (.03, .02), (.09, .1), (.0, .07)], -.008, .008, T(x * .12, .0, 1.77, rz=x * .9), .003)
+        tube("devil2", [(0, -.15, 1.67), (0, -.17, 1.6), (0, -.15, 1.55)], [.022, .014, .003], 5)
+        on("head")
+        skin("devil", [(1.0, .145, .11, .015), (1.12, .13, .1, .015), (1.25, .165, .125, .0), (1.4, .21, .155, -.005), (1.52, .19, .13, .01), (1.6, .1, .09, .012), (1.67, .06, .065, .01)], 12, None, .004)
+        for x in (-1, 1):   # chest and belly muscle
+            prism("devil", [(x * .012, 1.5), (x * .15, 1.51), (x * .17, 1.4), (x * .08, 1.35), (x * .012, 1.37)], -.178, -.12, None, .016)
+            for i in range(3):
+                box("devil2", .055, .03, .05, T(x * .036, -.12 + .003 * i, 1.12 + i * .065), .012)
+        for i in range(6):
+            tube("bone2", [(0, .12 + .01 * (i % 2), 1.1 + i * .09), (0, .2, 1.14 + i * .09)], [.02, .002], 4)
+        _chain([(-.17, -.12, 1.5), (-.1, -.19, 1.42), (0, -.2, 1.33), (.09, -.18, 1.24), (.15, -.12, 1.17), (.17, 0, 1.13)])
+        _chain([(.17, -.12, 1.5), (.09, -.19, 1.42), (0, -.205, 1.34), (-.09, -.18, 1.24), (-.15, -.12, 1.17), (-.17, 0, 1.13)])
+        on(trunk)
+        for x in (-1, 1):   # ruined wings
+            root = Vector((x * .08, .13, 1.45))
+            top = Vector((x * .3, .28, 1.86))
+            tips = [Vector((x * .66, .34, 1.62)), Vector((x * .6, .34, 1.2)), Vector((x * .42, .3, .96)), Vector((x * .22, .24, .98))]
+            tube("devil2", [root, top], [.034, .026], 5)
+            tube("bone2", [top, top + Vector((x * .03, .02, .12))], [.024, .003], 4)
+            for k, t in enumerate(tips):
+                tube("devil2", [top, (top + t) / 2 + Vector((x * .03, .03, .04)), t], [.02, .015, .004], 4)
+            for a, b in zip(tips, tips[1:]):
+                q = (a + b) / 2
+                m = top.lerp(q, .72)
+                pts = [top, top.lerp(a, .92), m, top.lerp(b, .9)]
+                rings("membrane", [[p for p in pts], [p + Vector((0, .012, 0)) for p in pts]], None, 0, 0)
+        on("chest")
+        for x, s in ((-1, "r"), (1, "l")):
+            sleeve("devil", x, [(.17, .075, .085), (.26, .08, .085), (.38, .066, .07), (.5, .05, .052), (.54, .05, .052)], 8, .004)
+            tube("bone2", [(x * .25, 0, 1.61), (x * .29, .02, 1.72)], [.03, .003], 5)
+            on("upperarm." + s)
+            sleeve("devil", x, [(.5, .05, .052), (.6, .062, .064), (.72, .045, .046), (.8, .036, .036)], 8, .004)
+            for q in (.63, .72):
+                sleeve("iron", x, [(q, .066 - (q - .6) * .1, .068 - (q - .6) * .1), (q + .03, .064 - (q - .6) * .1, .066 - (q - .6) * .1)], 8)
+            tube("bone2", [(x * .54, .05, 1.54), (x * .52, .13, 1.55)], [.022, .003], 4)
+            on("lowerarm." + s)
+            sleeve("devil2", x, [(.77, .036, .034), (.85, .04, .032)], 6)
+            on("wrist." + s)
+            hand(x, "devil2", "devil2", 1.5)
+            for i in range(4):
+                tube("ink", [(x * .895, (i - 1.5) * .024, 1.44), (x * .865, (i - 1.5) * .024, 1.42)], [.012, .002], 4)
+            on("hand." + s)
+            limb("fur2", x, [(.52, .07, -.01), (.68, .1, 0), (.85, .11, .005), (1.0, .1, .01)], .01)
+            on("upperleg." + s)
+            limb("fur2", x, [(.1, .05, .02), (.22, .045, .03), (.38, .07, .02), (.55, .075, -.012)], .008)
+            for k in range(6):
+                a = k * math.tau / 6
+                tube("fur2", [(x * .115 + .05 * math.cos(a), .02 + .055 * math.sin(a), .16), (x * .115 + .075 * math.cos(a), .02 + .08 * math.sin(a), .07)], [.026, .003], 4)
+            on("lowerleg." + s)
+            for k in (-1, 1):   # cloven hooves
+                box("ink", .05, .19, .085, T(x * .115 + k * .028, -.03, 0, rz=k * .08), .012, .003, .8)
+            on("foot." + s)
+        belt("leather", 1.0, .175, .135, .05, None)
+        skull(T(0, -.155, .97), "bone", .1, False, 1)
+        _chain([(-.15, -.08, 1.0), (-.08, -.15, .93), (0, -.165, .9), (.08, -.15, .93), (.15, -.08, 1.0)], "gold")
+        tube("devil2", [(0, .12, .98), (0, .3, .86), (.04, .46, .62), (.1, .56, .5), (.12, .68, .56)], [.045, .036, .026, .018, .012], 6)
+        prism("devil2", [(-.05, 0), (0, .03), (.05, 0), (0, .15)], -.01, .01, T(.12, .68, .55, rx=-.5), .003)
+        on("hips")
+        rag("wine2", [(-.09, 1.01), (.09, 1.01), (.11, .7), (.05, .58), (.01, .66), (-.05, .5), (-.1, .66)], -.15, -.136)
+        rag("wine2", [(-.12, 1.01), (.12, 1.01), (.13, .74), (.03, .62), (-.06, .72), (-.13, .64)], .125, .139)
+        on(drape(.55))
+    body("devil", out, 441, make, gain=1.3)
+
+
+def troll(out):
+    """A thorn troll: a slab of a body, tusks, a briar grown through its back, bones and bark tied on with rope."""
+    def make():
+        o = skin("troll", [(1.6, .09, .1, -.02), (1.65, .12, .15, -.06), (1.71, .13, .165, -.06), (1.79, .125, .14, -.02), (1.88, .105, .115, 0), (1.93, .05, .06, .005)], 10, None, .005)
+        cut(o, *[ball("void", .032, T(x * .05, -.158, 1.8), 1, (1.1, .9, .75), keep=False) for x in (-1, 1)],
+            prism("void", [(-.085, 1.705), (0, 1.695), (.085, 1.705), (.07, 1.67), (-.07, 1.67)], -.5, -.16, None, 0, keep=False))
+        for x in (-1, 1):
+            ball("glow", .019, T(x * .05, -.144, 1.8), 1)
+            tube("bone", [(x * .06, -.2, 1.665), (x * .075, -.235, 1.72), (x * .07, -.225, 1.79)], [.024, .019, .003], 5)
+            prism("troll", [(-.02, 0), (.05, .02), (.15, .06), (.03, .08)], -.012, .012, T(x * .11, .0, 1.75, rz=x * .7), .004)
+        prism("troll2", [(-.11, 1.815), (.11, 1.815), (.095, 1.86), (-.095, 1.86)], -.175, -.1, None, .012, .003)
+        ball("troll2", .042, T(0, -.2, 1.765), 1, (1.1, 1.2, .9))
+        for i in range(7):   # lank hair
+            a = math.radians(20 + i * 23)
+            tube("fur2", [(.05 * math.cos(a), .03 + .05 * math.sin(a), 1.92), (.13 * math.cos(a), .03 + .13 * math.sin(a), 1.84), (.16 * math.cos(a), .04 + .16 * math.sin(a), 1.68)], [.026, .022, .003], 4)
+        on("head")
+        skin("troll", [(.96, .2, .17, .0), (1.08, .225, .205, -.03), (1.22, .23, .2, -.03), (1.4, .26, .19, 0), (1.54, .23, .16, .02), (1.63, .13, .13, .01), (1.68, .08, .085, 0)], 12, None, .008)
+        for x in (-1, 1):
+            prism("troll", [(x * .015, 1.5), (x * .19, 1.52), (x * .21, 1.38), (x * .1, 1.32), (x * .015, 1.35)], -.215, -.14, None, .02)
+        ball("troll2", .022, T(0, -.24, 1.12), 0)
+        for i in range(3):   # scars
+            tube("maw", [(-.12 + i * .035, -.218, 1.3 - i * .01), (-.06 + i * .035, -.235, 1.18 - i * .01)], .007, 4)
+        on(trunk)
+        for k in range(9):   # the briar
+            x, z = rnd.uniform(-.17, .17), rnd.uniform(1.25, 1.6)
+            d = Vector((x * 1.2, .24, .12 + (z - 1.3) * .5)).normalized()
+            p = Vector((x, .12, z))
+            q = p + d * rnd.uniform(.2, .36) + Vector((rnd.uniform(-.05, .05), 0, .05))
+            tube("bark", [p, p + d * .12, q], [.034, .025, .003], 5)
+            for m in (.3, .55, .75):
+                c = p.lerp(q, m)
+                tube("bark2", [c, c + Vector((rnd.uniform(-.07, .07), .02, .07))], [.011, .001], 3)
+        for k in range(7):
+            ball("leaf" if k % 3 else "fir", .05, T(rnd.uniform(-.2, .2), rnd.uniform(.13, .22), rnd.uniform(1.3, 1.62)), 0, (1.2, .8, .7), .01)
+        strap("string", 1.36, .272, .212, .17, .045)
+        for i in range(4):
+            skull(T(-.16 + i * .1, -.21 - .02 * (i in (1, 2)), 1.44 - i * .075, ry=.2), "bone", .085, False, 1) if i % 2 == 0 else tube("bone2", [(-.16 + i * .1, -.23, 1.46 - i * .075), (-.14 + i * .1, -.235, 1.34 - i * .075)], .015, 5)
+        on("chest")
+        for x, s in ((-1, "r"), (1, "l")):
+            sleeve("troll", x, [(.16, .1, .115), (.27, .108, .12), (.4, .088, .092), (.54, .07, .072)], 8, .007)
+            for k in range(3):
+                tube("bark", [(x * (.2 + k * .08), .03, 1.63 - k * .012), (x * (.22 + k * .1), .05, 1.75 - k * .02)], [.026, .002], 4)
+            on("upperarm." + s)
+            sleeve("troll", x, [(.5, .07, .072), (.62, .09, .094), (.74, .072, .074), (.81, .055, .055)], 8, .006)
+            for q in (.6, .65, .7):
+                sleeve("string" if q != .65 else "bark2", x, [(q, .094, .097), (q + .035, .09, .094)], 8, .003)
+            on("lowerarm." + s)
+            sleeve("troll", x, [(.77, .05, .046), (.86, .052, .044)], 6)
+            on("wrist." + s)
+            hand(x, "troll", "troll2", 1.9)
+            on("hand." + s)
+            limb("troll", x, [(.5, .085, -.01, .02), (.7, .11, 0, .02), (.98, .12, .01, .01)], .006)
+            on("upperleg." + s)
+            limb("troll", x, [(.05, .075, .02, .02), (.2, .07, .02, .02), (.38, .095, .02, .02), (.55, .088, -.01, .02)], .006)
+            for z in (.2, .27):
+                limb("string", x, [(z, .09, .02, .02), (z + .035, .092, .02, .02)])
+            on("lowerleg." + s)
+            box("troll", .15, .21, .09, T(x * .135, .0, 0), .025, .005, .75)
+            on("foot." + s)
+            for i in range(3):
+                ball("troll", .038, T(x * .135 + (i - 1) * .048, -.13, .035), 0, (1, 1.3, .9))
+                ball("ink", .02, T(x * .135 + (i - 1) * .05, -.17, .035), 0)
+            on("toes." + s)
+        belt("bark", .98, .222, .2, .06, None)
+        on("hips")
+        skin("fur", [(.62, .26, .225, 0), (.8, .24, .21, 0), (1.02, .21, .19, 0)], 14, None, .008, .12, (.022, .014, .004))
+        on(drape(.7))
+    body("troll", out, 451, make, gain=1.35)
+
+
+def golem(out):
+    """Grave slabs and boulders that stood up: a furnace crack down the chest, iron staples, moss, a brow with no face."""
+    def make():
+        R = lambda c, sx, sy, sz, x, y, z, **k: box(c, sx, sy, sz, T(x, y, z, **k), .03, .014, .88)
+        R("stone", .2, .21, .2, 0, -.05, 1.7, rx=.08)
+        R("stone2", .24, .13, .07, 0, -.13, 1.82, rx=.1)
+        prism("void", [(-.075, 1.765), (.075, 1.765), (.075, 1.81), (-.075, 1.81)], -.17, -.14, None, 0)
+        for x in (-1, 1):
+            ball("glow", .02, T(x * .042, -.168, 1.788), 1)
+        R("stone2", .14, .12, .06, 0, -.1, 1.655)
+        prism("stone", [(-.08, 1.86), (.05, 1.86), (.07, 1.93), (-.02, 1.99), (-.07, 1.92)], -.07, .05, None, .012, .006)
+        on("head")
+        c = prism("stone", [(-.24, 1.24), (.24, 1.24), (.33, 1.42), (.3, 1.6), (.14, 1.68), (-.16, 1.67), (-.31, 1.58), (-.33, 1.4)], -.19, .2, None, .045, .016)
+        crack = [(0, 1.62), (.045, 1.5), (-.02, 1.44), (.05, 1.34), (-.01, 1.25), (-.035, 1.33), (.0, 1.42), (-.06, 1.47), (-.01, 1.54)]
+        cut(c, prism("void", crack, -.5, -.12, None, 0, keep=False))
+        prism("glow", crack, -.145, -.135, None, 0)
+        for x, z, s in ((-.17, 1.5, .13), (.18, 1.46, .15), (-.18, 1.32, .11), (.16, 1.31, .1)):
+            R("pale" if x < 0 else "stone2", s * 1.3, .07, s, x, -.2, z - s / 2, ry=rnd.uniform(-.1, .1))
+        for z in (1.36, 1.53):   # staples across the crack
+            tube("rust", [(-.09, -.17, z), (-.085, -.235, z), (.09, -.235, z + .02), (.095, -.17, z + .02)], .014, 5)
+        prism("stone2", arch(.3, .3, .95, 4), .2, .27, T(.05, 0, 1.33, ry=.25), .025, .008)   # a headstone in its back
+        prism("void", [(-.012, .1), (.012, .1), (.012, .22), (.06, .22), (.06, .245), (.012, .245), (.012, .32), (-.012, .32), (-.012, .245), (-.06, .245), (-.06, .22), (-.012, .22)], .262, .275, T(.05, 0, 1.33, ry=.25), 0)
+        on("chest")
+        R("stone2", .32, .26, .13, 0, .01, 1.12)
+        on("spine")
+        R("stone", .36, .28, .15, 0, .01, .95)
+        R("stone2", .12, .06, .13, 0, -.14, .9)
+        on("hips")
+        for x, s in ((-1, "r"), (1, "l")):
+            box("stone", .26, .28, .26, T(x * .29, 0, 1.44, ry=x * .25), .05, .02, .75)
+            box("stone2", .15, .17, .15, T(x * .43, 0, 1.465), .03, .012, .95)
+            on("upperarm." + s)
+            box("stone", .25, .22, .22, T(x * .64, 0, 1.43), .045, .016, .9)
+            box("pale", .12, .05, .12, T(x * .64, -.12, 1.48, rx=.1), .015, .008, .9)
+            sleeve("rust", x, [(.72, .125, .125), (.75, .125, .125)], 8)
+            on("lowerarm." + s)
+            box("stone2", .1, .13, .11, T(x * .81, 0, 1.485), .02, .01)
+            on("wrist." + s)
+            box("stone", .17, .2, .17, T(x * .9, 0, 1.42), .035, .012, .92)
+            for i in range(3):
+                box("stone2", .07, .055, .1, T(x * .94, (i - 1) * .062, 1.36), .014, .006, .9)
+            box("stone2", .06, .05, .1, T(x * .84, -.115, 1.4, rx=.2), .012, .005)
+            on("hand." + s)
+            box("stone2", .19, .22, .36, T(x * .125, 0, .58), .04, .014, 1.1)
+            on("upperleg." + s)
+            box("stone", .23, .25, .36, T(x * .125, .0, .14), .045, .016, .82)
+            box("pale", .15, .06, .13, T(x * .125, -.12, .42, rx=.12), .02, .008, .8)
+            on("lowerleg." + s)
+            box("stone2", .25, .27, .14, T(x * .13, -.01, 0), .035, .012, .85)
+            on("foot." + s)
+            for i in range(2):
+                box("stone", .11, .12, .085, T(x * .13 + (i - .5) * .12, -.19, 0), .025, .01, .8)
+            on("toes." + s)
+    body("golem", out, 461, make, moss=.55, dist=.4, gain=1.1)
+
+
+def crystal(out):
+    """A thing of grave glass: long shards round a lit heart, a faceless pointed head, blades for hands, stone at the root."""
+    def shard(col, a, b, r, n=5):
+        a, b = Vector(a), Vector(b)
+        d = b - a
+        tube(col, [a, a + d * .22, a + d * .7, b], [r * .45, r, r * .72, .002], n, None, .003)
+
+    def make():
+        for q in range(2):
+            shard("gem" if q else "gem2", (0, .0 + q * .02, 1.63), (0, .03, 2.06 - q * .08), .105 - q * .02, 6)
+        for x in (-1, 1):
+            ball("glow", .022, T(x * .04, -.088, 1.77), 1, (1, .7, 1.3))
+            shard("gem2", (x * .06, .03, 1.72), (x * .17, .08, 2.0), .045)
+            shard("gem", (x * .05, -.02, 1.7), (x * .12, -.06, 1.6), .035, 4)
+        on("head")
+        skin("gem2", [(1.2, .06, .05, .01), (1.3, .15, .11, .0), (1.44, .22, .14, 0), (1.55, .15, .1, .01), (1.63, .05, .05, .01)], 7, None, .012)
+        ball("glow", .062, T(0, -.125, 1.42), 1, (1, .8, 1.35))
+        for i in range(8):
+            a = math.radians(-65 + i * 310 / 7)
+            shard("gem", (.1 * math.cos(a), .08 * math.sin(a), 1.3), (.27 * math.cos(a), .2 * math.sin(a), 1.62 + .06 * (i % 2)), .052)
+        for i in range(5):
+            shard("gem2", ((i - 2) * .06, .06, 1.42), ((i - 2) * .14, .3, 1.84 - abs(i - 2) * .12), .05)
+        on("chest")
+        shard("gem", (0, .01, 1.34), (0, .0, .95), .09, 6)
+        for x in (-1, 1):
+            shard("gem2", (x * .05, .02, 1.3), (x * .1, .0, 1.02), .045)
+        on("spine")
+        skin("stone2", [(.86, .11, .09, .01), (.95, .17, .13, .01), (1.04, .14, .11, .01), (1.09, .07, .06, .01)], 8, None, .016)
+        for i in range(6):
+            a = i * math.tau / 6
+            shard("gem", (.1 * math.cos(a), .08 * math.sin(a), 1.02), (.2 * math.cos(a), .16 * math.sin(a), .78), .04, 4)
+        on("hips")
+        for x, s in ((-1, "r"), (1, "l")):
+            shard("gem", (x * .16, 0, 1.52), (x * .36, .02, 1.86), .075)
+            shard("gem2", (x * .2, .03, 1.5), (x * .42, .08, 1.7), .05)
+            shard("gem2", (x * .18, 0, 1.54), (x * .56, 0, 1.54), .062, 6)
+            on("upperarm." + s)
+            shard("gem", (x * .5, 0, 1.54), (x * .86, 0, 1.54), .07, 6)
+            shard("gem2", (x * .54, .03, 1.55), (x * .5, .2, 1.6), .036, 4)
+            on("lowerarm." + s)
+            for i in range(3):
+                shard("gem" if i % 2 else "gem2", (x * (.8 + i * .012), (i - 1) * .035, 1.54), (x * (1.2 - .1 * abs(i - 1)), (i - 1) * .07, 1.5), .04, 4)
+            on("hand." + s)
+            shard("gem2", (x * .115, 0, 1.0), (x * .115, -.01, .45), .075, 6)
+            on("upperleg." + s)
+            limb("stone2", x, [(.05, .085, .01), (.16, .075, .015), (.34, .06, .01), (.44, .03, 0)], .012, 7)
+            shard("gem", (x * .115, -.02, .22), (x * .115, -.09, .64), .05)
+            for i in range(3):
+                a = i * 2.1 + .6
+                shard("gem", (x * .115 + .05 * math.cos(a), .02 + .05 * math.sin(a), .12), (x * .115 + .13 * math.cos(a), .02 + .13 * math.sin(a), .34), .03, 4)
+            on("lowerleg." + s)
+            box("stone2", .15, .2, .08, T(x * .115, -.02, 0), .02, .01, .75)
+            on("foot." + s)
+    body("crystal", out, 471, make, gain=1.35, shade=.5)
+
+
 def crown(out):
     """A boss's crown: black iron teeth and old gold round the brow, one broken."""
     reset(421)
@@ -954,4 +1225,4 @@ def torc(out):
     finish("torc", out + "/torc.glb", grime=0, dist=.2, shade=.5, gain=1.6)
 
 
-ALL = (crown, torc, skeleton_warrior, skeleton_minion, skeleton_guard, skeleton_rogue, skeleton_mage, necromancer, shade, cutpurse, acolyte, knight, ghoul, scarecrow)
+ALL = (crown, torc, devil, troll, golem, crystal, skeleton_warrior, skeleton_minion, skeleton_guard, skeleton_rogue, skeleton_mage, necromancer, shade, cutpurse, acolyte, knight, ghoul, scarecrow)

@@ -29,7 +29,7 @@ const POINT := {
 	"tower": ["tab:tower", "tab:h-valley"],
 	"heart": ["tab:hforge", "tab:h-hero"],
 	"brews": ["tab:brew", "tab:h-hero"],
-	"mark": ["tab:army", "tab:h-army"],
+	"mark": ["mark:*", "tab:army", "tab:h-army"],
 	"awaken": ["tab:gear", "tab:h-hero"],
 	"bmarket": ["tab:bm", "tab:h-necro"],
 	"g_siphon": ["act:siphon"],

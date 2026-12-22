@@ -2134,19 +2134,6 @@ static func n(v = null):
 static func stList(u = null):
 	return J.mc_concat(J.call_static("Object", "keys", [((u.get("st") if u is Dictionary else J.g(u, "st")) if J.t((u.get("st") if u is Dictionary else J.g(u, "st"))) else {})]), J.call_static("Object", "keys", [((u.get("dots") if u is Dictionary else J.g(u, "dots")) if J.t((u.get("dots") if u is Dictionary else J.g(u, "dots"))) else {})]))
 
-## R99: your army as the formation board draws it: who stands in the front row and who in the back, with each
-## one's face, and whether it may move (a minion bound to the wall may not).
-static func formation() -> Array:
-	var out := []
-	for m in J.iter(J.g(L_GameData.S, "army")):
-		var kind = J.g(m, "kind") if J.t(J.g(m, "kind")) else J.g(m, "name")
-		out.append({"uid": J.n(J.g(m, "uid")), "name": tx(J.g(m, "nick") if J.t(J.g(m, "nick")) else J.g(m, "name")),
-			"row": J.s(L_GameGateRules.rowOf(m)), "role": J.s(J.g(m, "role")), "lvl": int(J.n(J.g(m, "lvl"))),
-			"ic": L_Screens._ic(L_UiIcons.ico(kind, J.g(m, "rankI"), m)), "wall": J.t(J.g(m, "wall")),
-			"elite": J.t(J.g(m, "elite")), "boss": J.t(J.g(m, "boss"))})
-	return out
-
-
 static func unit(u = null, side = null):
 	var P_ = J.eq((u.get("id") if u is Dictionary else J.g(u, "id")), "p")
 	var o = {"key": L_GameRuns.fxKey(u), "side": side, "name": (tx("You") if (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)) else ((u.get("nick") if u is Dictionary else J.g(u, "nick")) if J.t((u.get("nick") if u is Dictionary else J.g(u, "nick"))) else (u.get("name") if u is Dictionary else J.g(u, "name")))), "kind": ("Necromancer" if (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)) else (((u.get("kind") if u is Dictionary else J.g(u, "kind")) if J.t((u.get("kind") if u is Dictionary else J.g(u, "kind"))) else (u.get("base") if u is Dictionary else J.g(u, "base"))) if J.t(((u.get("kind") if u is Dictionary else J.g(u, "kind")) if J.t((u.get("kind") if u is Dictionary else J.g(u, "kind"))) else (u.get("base") if u is Dictionary else J.g(u, "base")))) else (u.get("name") if u is Dictionary else J.g(u, "name")))), "role": ("hero" if (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)) else (u.get("role") if u is Dictionary else J.g(u, "role"))), "rank": J.bor((u.get("rankI") if u is Dictionary else J.g(u, "rankI")), 0.0), "lvl": (J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl") if (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)) else J.bor((u.get("lvl") if u is Dictionary else J.g(u, "lvl")), 0.0)), "hp": J.m_max_v([0.0, n((u.get("hp") if u is Dictionary else J.g(u, "hp")))]), "max": (L_GamePlayer.pMax() if (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)) else n((u.get("maxHp") if u is Dictionary else J.g(u, "maxHp")))), "row": L_GameGateRules.rowOf(u), "boss": (not not J.t((u.get("boss") if u is Dictionary else J.g(u, "boss")))), "elite": (not not J.t((u.get("elite") if u is Dictionary else J.g(u, "elite")))), "stage": J.bor((u.get("stage") if u is Dictionary else J.g(u, "stage")), 0.0), "st": stList(u), "shield": (n(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "shield")) if (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)) else n(((u.get("ward") if u is Dictionary else J.g(u, "ward")) if J.t((u.get("ward") if u is Dictionary else J.g(u, "ward"))) else 0.0)))}
@@ -2264,8 +2251,6 @@ static func state():
 	o["wx"] = wx_now()   # R88: the day's weather and season, for the sky the client draws
 	if o.get("hero") is Dictionary:   # R92: what the hero wears, by tier, so the body can show it
 		o.hero["gear"] = hero_gear()
-	if J.eq(J.g(L_GameData.S, "mode"), "town") and J.s(o.get("tab", "")) == "army":   # R99: the formation board
-		o["formation"] = formation()
 	o["guide"] = L_GameGuide.state()   # R105: the first hour's card, its pointers and the "New" seals
 	if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"):
 		if o is Dictionary: o["gates"] = gates()

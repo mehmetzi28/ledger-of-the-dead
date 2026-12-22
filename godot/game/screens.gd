@@ -124,13 +124,10 @@ static func data() -> Variant:   # {key: data} of the screens the page placed, o
 	for k in active:
 		if k == "market": o[k] = market()
 		elif k == "army" or k == "reserve": o[k] = army_list(k)
-		elif k == "charms": o[k] = charm_list()
 		elif k.begins_with("it"): o[k] = item_card(int(k.substr(2)))
-		elif k.begins_with("sk:"): o[k] = _lists.get(k)
 		elif k.begins_with("gate"): o[k] = gate_card(int(k.substr(4)))
-		elif k == "places" or k == "doors": o[k] = _lists.get(k)
 		elif k.begins_with("vcard:"): o[k] = vcard(k.substr(6))
-		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k.begins_with("pit:") or k.begins_with("god:") or k == "crplan" or k.begins_with("gdn:") or k.begins_with("cons:") or k.begins_with("ws:") or k == "hforge" or k == "trial" or k == "tower" or k == "runs" or k == "purse" or k == "homes" or k == "hsubs" or k == "goals" or k == "status" or k == "corr" or k == "notes" or k == "dawn" or k.begins_with("prep:") or k == "command" or k == "loadouts" or k == "win" or k == "fell" or k == "hunt" or k == "gboard" or k == "gpan" or k == "wtgt" or k == "wsend" or k == "trialb" or k == "town" or k == "bmarket": o[k] = _lists.get(k)
+		else: o[k] = _lists.get(k)   # every other screen left its data there when it was placed
 	return o
 
 static func _place(k: String) -> String:
@@ -209,7 +206,7 @@ static func gate_shut(i: int) -> bool:
 	return J.t(L_GameAbbey.gateLocked(float(i))) or (J.eq(float(i), L_GameData.ABBEY) and not J.t(L_GameAbbey.abbeyOpen()))
 
 static func gate_sel() -> int:   # the gate last looked at; at first the deepest one you are ready for
-	var want = J.g(L_UiIcons.ui, "gsel")
+	var want = J.g(L_UiIcons.ui, "gtsel")
 	var n := int(J.length_(L_GameData.DUNGEONS))
 	if want != null and int(J.n(want)) >= 0 and int(J.n(want)) < n and gate_shown(int(J.n(want))): return int(J.n(want))
 	var lvl := J.n(J.g(J.g(S(), "player"), "lvl"))
@@ -355,12 +352,6 @@ static func skill_place(sk, rk, lines, btn, locked) -> Variant:
 		"rk": int(J.n(rk)) if J.t(rk) else 0, "max": int(J.n(L_GameSkillsMarket.SK_MAX)), "off": not J.t(rk) and J.t(locked),
 		"body": _tree(J.s(lines)), "acts": _tree(J.s(btn))}
 	return _place(k)
-
-# the charm recipes: charmsHTML's list
-static func charms_place(kinds) -> Variant:
-	if not native: return null
-	_lists["charms"] = {"L": kinds}
-	return _place("charms")
 
 static func _mk_sec() -> String:
 	var want = J.g(L_UiIcons.ui, "mk")
@@ -958,23 +949,6 @@ static func _card_parts(ct: Array) -> Array:
 				out.append(k)
 	return out if not out.is_empty() else ct
 
-# ------------------------------------------------------------------ charm recipes
-static func charm_list() -> Dictionary:
-	var o := {"k": "charms", "items": [], "need": int(J.n(L_GameArmy.CHARM_TROPHIES))}
-	var tro = J.g(S(), "trophies") if J.t(J.g(S(), "trophies")) else {}
-	for n in J.to_array(_lists.get("charms", {}).get("L", [])):
-		var k = J.gi(L_GameKits.KIT_OF, n)
-		var w = L_GameArmy.craftWhy(n)
-		var have = J.gi(tro, L_GameArmy.charmKey(n))
-		# the buttons, exactly as the web row has them (make, and the ones the purse adds)
-		var acts := "<span class=\"mr-acts\"><button class=\"btn small\" data-a=\"craftc\" data-k=\"" + J.s(n) + "\"" + ((" disabled title=\"" + J.s(w) + "\"") if J.t(w) else "") + ">Make &middot; " + J.s(L_GameArmy.charmCost(n)) + " gold</button>" + J.s(L_UiPanels.psCharmBtn(n)) + "</span>"
-		o.items.append({
-			"ic": _ic(L_UiIcons.ico(n)), "name": tx(J.s(J.g(J.gi(L_GameKits.KITS, k), "name")) + " charm"), "kind": tx(n),
-			"have": int(J.n(have)) if J.t(have) else 0, "desc": tx(L_GameKits.echoTxt(k)), "ready": not J.t(w),
-			"acts": _btns(_tree("<div class=\"mrow\">" + acts + "</div>")),
-		})
-	return o
-
 # ------------------------------------------------------------------ the Necropolis (R56 part C)
 static func siege_plan() -> Dictionary:   # the coming siege: each wave as a row of faces, the roads as buttons
 	var t = L_GameSiege2.siegeTier()
@@ -1503,10 +1477,6 @@ static func prep_place(kind: String, name: String, ts: Array) -> String:   # R69
 	var key := "prep:" + kind
 	_lists[key] = {"k": "prep", "kind": kind, "name": name, "tiles": ts}
 	return _place(key)
-
-static func command_place(sts: Array, rls: Array) -> String:   # R70: the Army page's Command window (ui_army)
-	_lists["command"] = {"k": "command", "stats": sts, "roles": rls}
-	return _place("command")
 
 static func loadouts_place(los: Array) -> String:   # R70: the Gear page's loadouts (ui_hero)
 	_lists["loadouts"] = {"k": "loadouts", "los": los}

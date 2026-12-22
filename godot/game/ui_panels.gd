@@ -225,7 +225,7 @@ static func traitChips(m = null):
 static func markChips(m = null):
 	var _f1 = func(k = null):
 		return ((((("<span class=\"trait mark\" title=\"" + J.s(L_GameSkillsMarket.markDesc(m, k))) + "\">") + J.s(J.g(J.gi(L_GameSkillsMarket.MARK, k), "name"))) + (" (empowered)" if J.gt(L_GameSkillsMarket.markLv(m, k), 1.0) else "")) + "</span>")
-	return (J.mc_join(J.mc_map(J.concat_all([J.to_array(J.new_obj("Set", [((m.get("marks") if m is Dictionary else J.g(m, "marks")) if J.t((m.get("marks") if m is Dictionary else J.g(m, "marks"))) else [])]))]), _f1), "") + ("<span class=\"trait mark-pend\" title=\"Choose its mark out of battle, in the Marks section of the Army page\">Ready to choose</span>" if J.t(L_GameSkillsMarket.markPend(m)) else ""))
+	return (J.mc_join(J.mc_map(J.concat_all([J.to_array(J.new_obj("Set", [((m.get("marks") if m is Dictionary else J.g(m, "marks")) if J.t((m.get("marks") if m is Dictionary else J.g(m, "marks"))) else [])]))]), _f1), "") + ("<span class=\"trait mark-pend\" title=\"Choose its mark out of battle, on its card on the Army page\">Ready to choose</span>" if J.t(L_GameSkillsMarket.markPend(m)) else ""))
 
 static func statGainList(k = null):
 	var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
