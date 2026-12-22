@@ -1262,7 +1262,7 @@ static func _top():
 			else: J.sk(L_Scenes.VIEW, "lang", "tr")
 			pass
 			if J.exc == null:
-				var T_ = ["Marks", "Ready to choose", "Choose its mark out of battle, in the Marks section of the Army page", "A minion is ready to choose its mark.", "Bulwark (empowered)", "Empower Bulwark", "Take Spiked", "Volley: Rex also hits Rat for 12.", "Harvester: Rex harvests a Soul (2/5).", "Warden: Rex wards you for 9.", "Warden: Rex wards Bob for 9.", "Purifier: Rex cleanses you.", "Purifier: Rex cleanses Bob.", "Bulwark: Rex intercepts Rat's blow.", "Bulwark: Rex steps in front of a blow meant for your back row.", "At Elder a minion takes one of two marks; at Eternal it empowers that mark (its numbers doubled) or takes the other."]
+				var T_ = ["Marks", "Ready to choose", "Choose its mark out of battle, on its card on the Army page", "A minion is ready to choose its mark.", "Bulwark (empowered)", "Empower Bulwark", "Take Spiked", "Volley: Rex also hits Rat for 12.", "Harvester: Rex harvests a Soul (2/5).", "Warden: Rex wards you for 9.", "Warden: Rex wards Bob for 9.", "Purifier: Rex cleanses you.", "Purifier: Rex cleanses Bob.", "Bulwark: Rex intercepts Rat's blow.", "Bulwark: Rex steps in front of a blow meant for your back row.", "At Elder a minion takes one of two marks; at Eternal it empowers that mark (its numbers doubled) or takes the other."]
 				pass
 				if J.exc == null:
 					for k_11 in J.iter(L_GameSkillsMarket.MARK_IDS):

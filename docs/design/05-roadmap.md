@@ -47,7 +47,7 @@ for a gap: **O10** (pictures) needs lane B free, and **C1** (safe saves) went in
 |---|---|---|---|
 | 1 | O1 graveyard (PR #220), O2 weapons | - | R114 build paths (running), C1 safe saves (done) |
 | 2 | O3 town | B1 gates and valley (done), B2 town and market (done) | C2 balance leftovers |
-| 3 | O4 gate rooms, O5 nature | B3 army, B4 hero and gear | C3 bug hunt 6 |
+| 3 | O4 gate rooms, O5 nature | B3 army (done), B4 hero and gear | C3 bug hunt 6 |
 | 4 | O6 bodies, O7 creatures and bosses | B5 Ledger and Codex, B6 town houses | C4 speed check |
 | 5 | O8 clips, O9 effects | B7 fewer clicks, B8 one hand for text | C5 plain GDScript (fills gaps) |
 | 6 | O10 pictures, O11 packs out | (free for O10) | C6 last bug hunt, then C7 Mehmet plays |
@@ -156,6 +156,7 @@ Phase 11 rounds join this table as they merge.
 | Safe saves | C1 | #223 | killing the game while it saved left an empty save file (18 of 20 tries). Every save is now written beside the old one, read back and swapped in; the save before it and the first save of each of the last three days stay on disk; a damaged save opens the newest good one and says so; a game replaced by another is put aside and listed under *Bring a save*; a save that cannot be written says so |
 | Gates and valley pages | B1 | #225 | every gate in one row of doorways, the picked one open below with its difficulties, prep and Enter; the same panel on the valley map, whose places are now signs by kind; the war table is one order card and lists a gate once; Rift, Tower and Trials start with the way in, rules folded; no rule changes |
 | Town and market pages | B2 | #228 | the town opens on its buildings, a picture each with level and what waits there, the picked one's card below; the siege is one strip that opens on the waves, roads and works; the market's wares, gear, trophies, spirits and altar are shelves of pictures with one card open; the shut black market shows its trades behind bars and the days left; tabs that do not fit stand up in one row; no rule changes |
+| Army pages | B3 | #232 | the army is one board: two rows and the Reserve as faces with rank, level, role and health, dragged from row to row, and the picked minion's card beside them with its body turning, its orders as signs, the choices that wait, traits, charm and gear; the Flesh Pit is two places and what climbs out between them; charms, the workshop's parts and the garden's plots are pictures with one card open; the Pit, Crypt and charm pages that were also repeated under the army are gone from it; no rule changes |
 
 ## Ride-alongs
 

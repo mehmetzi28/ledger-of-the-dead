@@ -625,7 +625,7 @@ static func _top():
 				var _t121 = J.mc_includes(ar, J.mc_trim(n_5))
 				return J.fcall(ok_1, [(J.mc_includes(ar, (("+" + J.s(J.gi(L_GameSkillsMarket.EVOLVE_AT, J.add(i_2, 1.0)))) + " levels")) if (_t121 is Array or _t121 is Dictionary or (_t121 and _t121 == _t121)) else _t121), ("stage " + J.s(n_5))])
 			J.mc_forEach(J.mc_slice(L_GameSkillsMarket.STAGES, 1.0), _f120)
-			J.fcall(ok_1, [J.mc_includes(ar, (("best " + J.s(L_UiScreens.QG_N)) + " pieces")), "quick equip"])
+			J.fcall(ok_1, [J.mc_includes(ar, "what your bag holds for it, best first"), "giving gear"])
 			var rc = J.fcall(txt_1, ["records"])
 			var _f122 = func(k_9 = null):
 				J.fcall(ok_1, [J.gi(L_UiCodex.CDX_REC, k_9), ("a line for record " + J.s(k_9))])
