@@ -769,14 +769,14 @@ func _work(h: Dictionary, dt: float) -> void:
 			_puff(at + Vector3(0, 0.4, 0), Dress.YOURS, 5, true)
 			h.beat += 3.0
 		"pray", "study":
-			h.rig.gesture("Ranged_Magic_Raise" if h.job == "pray" else "Use_Item")
+			h.rig.gesture("cast_up" if h.job == "pray" else "use")
 			h.beat += 4.0
 		"brew", "tend":
-			h.rig.gesture("Interact")
+			h.rig.gesture("work")
 			h.beat += 1.5
 		_:
 			if str(h.home) == "@host":
-				h.rig.gesture("Skeletons_Taunt" if h.i % 2 else "Interact")
+				h.rig.gesture("taunt" if h.i % 2 else "work")
 			h.beat = _rng.randf_range(6.0, 14.0)
 
 

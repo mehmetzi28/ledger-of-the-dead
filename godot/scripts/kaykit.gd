@@ -5,10 +5,9 @@ extends RefCounted
 ## Your raised dead are skeletons (warrior, minion or guard, rogue, mage by role). The living foes: metal is a knight, cloth
 ## an acolyte or a cutpurse, flesh a ghoul, wood a scarecrow, spirit a pale empty shroud.
 ##
-## All the bodies share one rig (Rig_Medium, from Kay Lousberg's KayKit packs, CC0), so one animation library (idle,
-## attacks, casting, hits, deaths, walking, the skeletons' awakening) drives every one of them.
+## All the bodies share one rig, so one library of clips (stances, blows, casting, hits, deaths, walking, a skeleton pulling
+## itself together; dev/blender/clips.py) drives every one of them.
 
-const ROOT := "res://art/kaykit/"
 const OWN := "res://art/own/"
 ## The game's own models (Mehmet, 2026-12-22: "redo everything in game yourself with more detail"), built from code by
 ## dev/blender/make.py. A pack piece named here is drawn by ours. Sizes follow the pack's, and every front looks to +z.
@@ -62,7 +61,6 @@ const OWN_GEAR := {"Skeleton_Blade": "blade", "Skeleton_Axe": "bone_axe", "Skele
 	"Skeleton_Shield_Small_B": "shield_shot", "sword_1handed": "sword", "sword_2handed": "greatsword", "axe_1handed": "axe",
 	"axe_2handed": "greataxe", "dagger": "dagger", "staff": "staff", "wand": "wand", "spellbook_open": "book",
 	"shield_badge": "shield_heater", "shield_square": "shield_pavise", "bow_withString": "bow", "crossbow_1handed": "crossbow"}
-const RIGS := ["Rig_Medium_General", "Rig_Medium_CombatMelee", "Rig_Medium_CombatRanged", "Rig_Medium_Special", "Rig_Medium_MovementBasic"]
 
 static var _scenes := {}
 static var _lib: AnimationLibrary
@@ -207,64 +205,33 @@ static func _scene(path: String) -> PackedScene:
 	return _scenes[path]
 
 
-## Every animation of the shared rig in one library, made once. Our bodies have longer legs than the pack's: a clip
-## keeps its turns and the hips' own movement (made as much bigger); a bone that leaves its place (a skeleton falling
-## apart) leaves it from where our body has it.
-const LEGS := 0.98 / 0.406
+## Every clip of the shared rig in one library, made once (dev/blender/clips.py builds them).
+const LOOPS := ["idle", "idle_look", "idle_bones", "idle_staff", "guard", "guard_two", "guard_shield", "guard_fists", "guard_dual", "guard_staff",
+	"guard_bow", "guard_crossbow", "walk", "walk_bones", "walk_staff", "run", "chant"]
 static func library() -> AnimationLibrary:
 	if _lib == null:
+		var n := character("clips")
 		_lib = AnimationLibrary.new()
-		var body := character("skeleton_minion")
-		var ours: Skeleton3D = body.find_child("Skeleton3D", true, false)
-		for r in RIGS:
-			var ps := _scene(ROOT + "anims/" + r + ".glb")
-			if ps == null:
-				continue
-			var n := ps.instantiate()
-			var ap: AnimationPlayer = n.find_child("AnimationPlayer", true, false)
-			if ap:
-				for lib_name in ap.get_animation_library_list():
-					var l := ap.get_animation_library(lib_name)
-					for a in l.get_animation_list():
-						if not _lib.has_animation(a):
-							_lib.add_animation(a, _fit(l.get_animation(a), n.find_child("Skeleton3D", true, false), ours))
-			n.free()
-		body.free()
-		for a in ["Idle_A", "Idle_B", "Skeletons_Idle", "Walking_A", "Skeletons_Walking", "Ranged_Magic_Spellcasting", "Running_A", "Melee_2H_Idle", "Melee_Blocking", "Ranged_Bow_Idle"]:
-			if _lib.has_animation(a):
-				_lib.get_animation(a).loop_mode = Animation.LOOP_LINEAR
+		var ap: AnimationPlayer = n.find_child("AnimationPlayer", true, false)
+		for a in ap.get_animation_list():
+			var an := ap.get_animation(a)
+			an.loop_mode = Animation.LOOP_LINEAR if a in LOOPS else Animation.LOOP_NONE
+			_lib.add_animation(a, an)
+		n.free()
 	return _lib
 
 
-static func _fit(from: Animation, theirs: Skeleton3D, ours: Skeleton3D) -> Animation:
-	var an: Animation = from.duplicate(true)
-	for t in range(an.get_track_count() - 1, -1, -1):
-		if an.track_get_type(t) != Animation.TYPE_POSITION_3D:
-			if an.track_get_type(t) == Animation.TYPE_SCALE_3D:
-				an.remove_track(t)
-			continue
-		var bone := str(an.track_get_path(t)).get_slice(":", 1)
-		var a := theirs.find_bone(bone)
-		var b := ours.find_bone(bone)
-		if a < 0 or b < 0:
-			an.remove_track(t)
-			continue
-		var from_at := theirs.get_bone_rest(a).origin
-		var at := ours.get_bone_rest(b).origin
-		var whole := bone in ["hips", "root"]
-		var moves := whole
-		for i in an.track_get_key_count(t):
-			var p: Vector3 = an.track_get_key_value(t, i)
-			if whole:   # standing it rides on longer legs; lying down it lies as near the floor as the pack's
-				an.track_set_key_value(t, i, p * lerpf(1.3, LEGS, smoothstep(0.08, 0.3, p.y)) if p.y > -0.05 else p * LEGS)
-				continue
-			var off := p.distance_to(from_at)
-			if off > 0.02:
-				moves = true
-			an.track_set_key_value(t, i, at.lerp(p * 1.3, clampf(off / 0.25, 0.0, 1.0)))
-		if not moves:
-			an.remove_track(t)
-	return an
+## How a piece is turned in the hand (a hand's own axes: y the way the thumb points, z the back of the hand). Blades
+## and shields are drawn that way already; a bow stands across the fist, a crossbow points past the fingers, a book lies
+## open on the palm.
+static func grip(name: String) -> Basis:
+	if name.begins_with("bow"):
+		return Basis(Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 1, 0))
+	if name.to_lower().contains("crossbow"):
+		return Basis(Vector3(0, 0, -1), Vector3(0, 1, 0), Vector3(1, 0, 0))
+	if name.contains("book"):
+		return Basis(Vector3(0, -1, 0), Vector3(-1, 0, 0), Vector3(0, 0, -1))
+	return Basis.IDENTITY
 
 
 ## A character scene, or null when its file is missing.
