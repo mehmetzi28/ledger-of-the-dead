@@ -370,7 +370,7 @@ func _host(road: String, days: int) -> void:
 		add_child(camp)
 		for i in 4 if days == 0 else 2:
 			var at := o + out * (far + 0.35 * (i % 2)) + al * ((i - 1.5) * 1.25 if days == 0 else (i - 0.5) * 1.6)
-			tent(camp, at, atan2(-out.x, -out.z) + 0.3 * (i % 2), Color("6a6050") if i % 2 else Color("5e4a3c"))
+			tent(camp, at, atan2(-out.x, -out.z) + 0.3 * (i % 2))
 			var f := at - out * 0.5 + al * 0.5
 			Dress.fire(world, camp, f, 0.2)
 			if i % 2 == 0:
@@ -387,15 +387,8 @@ func _host(road: String, days: int) -> void:
 				_lamp(h)
 
 
-func tent(p: Node3D, at: Vector3, yaw: float, c: Color, s := 1.0) -> void:
-	var t := Node3D.new()
-	t.position = at
-	t.rotation.y = yaw
-	t.scale = Vector3.ONE * s
-	p.add_child(t)
-	world._prism(t, Vector3(0.62, 0.5, 0.75), Vector3(0, 0.25, 0), c)
-	world._box(t, Vector3(0.16, 0.3, 0.02), Vector3(0, 0.14, 0.375), Color("0d0b09"))
-	world._cyl(t, 0.012, 0.015, 0.62, Vector3(0, 0.31, 0.38), Dress.DARK_WOOD, 5)
+func tent(p: Node3D, at: Vector3, yaw: float, s := 1.0) -> void:
+	world._kit_h(p, "own/tent", at, yaw, 0.62 * s)
 
 
 # ---------------------------------------------------------------- the valley
@@ -455,7 +448,7 @@ func _squad(s: Dictionary, gate: Vector3) -> void:
 	var camp := Node3D.new()
 	camp.position = at
 	add_child(camp)
-	tent(camp, Dress.front(0.42, -0.32), PI / 4.0 - 0.5, Color("2e332a"), 0.72)
+	tent(camp, Dress.front(0.42, -0.32), PI / 4.0 - 0.5, 0.72)
 	Dress.banner(world, camp, Dress.front(-0.3, -0.35), 0.72)
 	Dress.fire(world, camp, Vector3.ZERO, 0.16, Color("8dff9a"))
 	world._light(camp, Color("7dff9a"), Vector3(0, 0.45, 0), 0.8, 1.6)
@@ -552,7 +545,7 @@ func _march(s: Dictionary, _w: Dictionary) -> void:
 		var side := Vector3(dir.z, 0, -dir.x)
 		if days > 0:
 			for i in 2:
-				tent(self, at + side * (0.6 * i - 0.3) , atan2(dir.x, dir.z), Color("6a6050"), 0.7)
+				tent(self, at + side * (0.6 * i - 0.3) , atan2(dir.x, dir.z), 0.7)
 			Dress.fire(world, self, at + dir * 0.55, 0.18)
 			world._light(self, Dress.FLAME, at + dir * 0.55 + Vector3(0, 0.4, 0), 0.9, 1.8)
 		for i in (_share(6) if days == 0 else 2):

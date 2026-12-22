@@ -10,11 +10,18 @@ extends RefCounted
 ## walking, the skeletons' awakening) drives every one of them.
 
 const ROOT := "res://art/kaykit/"
-const KENNEY := "res://art/kenney/graveyard/"
 const OWN := "res://art/own/"
 ## The game's own models (Mehmet, 2026-12-22: "redo everything in game yourself with more detail"), built from code by
 ## dev/blender/make.py. A pack piece named here is drawn by ours. Sizes follow the pack's, and every front looks to +z.
-const OWN_OF := {"crypt": "crypt", "gravestone": "lancet", "gravemarker_A": "wood_cross", "gravemarker_B": "ring_cross",
+const OWN_OF := {"Tree_4_A_Color1": "fir", "Tree_4_B_Color1": "fir_b", "Tree_4_C_Color1": "fir_c", "Tree_Bare_1_A_Color1": "tree_bare",
+	"Tree_Bare_1_B_Color1": "tree_bare_c", "Tree_Bare_2_A_Color1": "tree_bare_b", "Tree_Bare_2_B_Color1": "fir_bare",
+	"tree_dead_large": "tree_dead", "tree_dead_medium": "tree_bare_b", "tree_dead_large_decorated": "tree_gallows",
+	"Rock_1_A_Color1": "boulder", "Rock_1_C_Color1": "boulder_tall", "Rock_2_A_Color1": "crag", "Rock_3_A_Color1": "boulder_split",
+	"Rock_3_C_Color1": "boulder_flat", "Bush_2_A_Color1": "thorn", "q:Bush_Common": "thorn", "q:Fern_1": "fern",
+	"q:Grass_Common_Short": "grass", "q:Grass_Wispy_Short": "grass_dry", "q:Grass_Wispy_Tall": "grass_tall",
+	"q:Mushroom_Common": "toadstools", "q:Mushroom_Laetiporus": "fungus", "q:Clover_1": "nightshade", "q:Plant_1": "thistle",
+	"q:Pebble_Round_1": "pebbles", "q:Pebble_Round_3": "pebbles_b", "q:Pebble_Square_2": "pebbles_c", "q:Pebble_Square_4": "pebbles",
+	"crypt": "crypt", "gravestone": "lancet", "gravemarker_A": "wood_cross", "gravemarker_B": "ring_cross",
 	"grave_A": "round", "grave_B": "mourner", "grave_A_destroyed": "broken", "fence": "fence", "fence_broken": "fence_broken",
 	"fence_pillar": "fence_pillar", "coffin": "coffin", "coffin_decorated": "coffin_open", "shrine_candles": "shrine",
 	"kn/crypt-large": "crypt", "kn/crypt": "vault", "kn/gravestone-round": "round", "kn/gravestone-cross": "ring_cross",
@@ -22,7 +29,34 @@ const OWN_OF := {"crypt": "crypt", "gravestone": "lancet", "gravemarker_A": "woo
 	"kn/gravestone-roof": "roofed", "kn/gravestone-broken": "broken", "kn/cross": "ring_cross", "kn/cross-wood": "wood_cross",
 	"kn/cross-column": "calvary", "kn/pillar-obelisk": "obelisk", "kn/urn": "urn", "kn/iron-fence": "fence_short",
 	"kn/iron-fence-border-gate": "gate", "kn/lightpost-single": "lamp", "kn/coffin-old": "coffin",
-	"kn/stone-wall": "wall", "kn/stone-wall-damaged": "wall_broken", "kn/stone-wall-column": "wall_tower", "arch_gate": "gate_arch"}
+	"kn/stone-wall": "wall", "kn/stone-wall-damaged": "wall_broken", "kn/stone-wall-column": "wall_tower", "arch_gate": "gate_arch",
+	"banner_red": "banner_great", "barrel_large": "cask", "barrel_small": "keg", "bench": "bench",
+	"bone_A": "bone_long", "bone_B": "bone_bits", "bone_C": "bone_long", "box_small": "box", "candle_lit": "candle",
+	"candle_melted": "candle_low", "candle_thin": "taper", "candle_triple": "candles", "chest": "chest_great",
+	"column": "plinth", "crates_stacked": "crates", "floor_tile_small": "flags",
+	"floor_tile_small_broken_A": "flags_split", "floor_tile_small_broken_B": "flags_gone",
+	"floor_tile_small_decorated": "flags_carved", "floor_dirt_small_A": "dirt", "floor_dirt_small_B": "dirt_stony",
+	"keyring_hanging": "keys", "path_A": "cobbles_a", "path_B": "cobbles_b", "path_C": "cobbles_c",
+	"path_D": "cobbles_d", "pillar": "pier", "pillar_decorated": "pier_bound", "ribcage": "ribcage",
+	"rubble_half": "rubble_slope", "rubble_large": "rubble", "skull": "skull", "skull_candle": "skull_candle",
+	"sword_shield_broken": "broken_arms", "torch_lit": "torch", "torch_mounted": "torch_wall", "wall": "room_wall",
+	"wall_arched": "room_wall_niche", "wall_cracked": "room_wall_cracked", "wall_window_closed": "room_wall_window",
+	"wall_broken": "room_wall_fallen", "kn/altar-stone": "altar_stone", "kn/bench-damaged": "bench_broken",
+	"kn/candle-multiple": "stubs", "kn/debris-wood": "debris_wood", "kn/debris": "debris",
+	"kn/detail-chalice": "chalice", "kn/pillar-large": "ruin_pillar", "kn/rocks": "rocks",
+	"kn/rocks-tall": "rocks_tall", "kn/shovel-dirt": "spade", "kn/trunk": "stump", "kn/trunk-long": "snag",
+	"q:Anvil": "anvil", "q:Banner_1": "banner_long", "q:Banner_2": "banner_short", "q:Barrel": "barrel",
+	"q:Barrel_Holder": "barrel_rack", "q:Bench": "bench_long", "q:BookGroup_Medium_1": "books_row",
+	"q:BookGroup_Small_2": "books_few", "q:BookStand": "lectern", "q:Book_Stack_1": "books_pile",
+	"q:Book_Stack_2": "books_candle", "q:Bookcase_2": "bookcase", "q:Bucket_Wooden_1": "bucket", "q:Cabinet": "cabinet",
+	"q:Cage_Small": "cage", "q:CandleStick_Stand": "candle_stand", "q:CandleStick_Triple": "candlestick",
+	"q:Cauldron": "cauldron", "q:Chain_Coil": "chain", "q:Chair_1": "chair", "q:Chandelier": "chandelier",
+	"q:Chest_Wood": "chest", "q:Coin_Pile": "coins", "q:Crate_Metal": "strongbox", "q:Crate_Wooden": "crate",
+	"q:Dummy": "dummy", "q:Lantern_Wall": "lantern_wall", "q:Peg_Rack": "pegs", "q:Pot_1": "pot", "q:Potion_1": "vial",
+	"q:Potion_2": "bottle", "q:Rope_1": "rope", "q:Scroll_1": "scroll", "q:Shelf_Arch": "shelf_arch",
+	"q:Shelf_Small_Bottles": "shelf_vials", "q:Stall_Cart_Empty": "cart", "q:Stall_Empty": "stall", "q:Stool": "stool",
+	"q:Table_Large": "table", "q:Torch_Metal": "torch_wall", "q:Vase_2": "jar", "q:Vase_Rubble_Medium": "shards",
+	"q:WeaponStand": "arms_rack", "q:Workbench": "workbench"}
 const OWN_GEAR := {"Skeleton_Blade": "blade", "Skeleton_Axe": "bone_axe", "Skeleton_Staff": "skull_staff", "Skeleton_Crossbow": "bone_crossbow",
 	"Skeleton_Quiver": "quiver", "Skeleton_Arrow_Half": "arrow", "Skeleton_Arrow_Broken_Half": "arrow_broken",
 	"Skeleton_Shield_Large_A": "shield_skull", "Skeleton_Shield_Large_B": "shield_spiked", "Skeleton_Shield_Small_A": "shield_round",
@@ -34,7 +68,6 @@ const RIGS := ["Rig_Medium_General", "Rig_Medium_CombatMelee", "Rig_Medium_Comba
 static var _scenes := {}
 static var _tex := {}
 static var _lib: AnimationLibrary
-static var _kn_mat: StandardMaterial3D
 
 
 ## Which character a creature gets, or "" to keep the body built in code.
@@ -185,23 +218,12 @@ static func gear(name: String) -> Node3D:
 	return ps.instantiate() if ps else null
 
 
-## A prop from the Dungeon or Halloween Bits pack (godot/art/kaykit/props), or with "kn/" before its name from
-## Kenney's Graveyard Kit (A9, godot/art/kenney/graveyard), or null when its file is missing.
+## A prop by its old pack name (OWN_OF says which of our models stands for it now; "kn/" was Kenney's Graveyard Kit,
+## "q:" Quaternius' props), by "own/" and a model's name, or null when
+## its file is missing.
 static func prop(name: String) -> Node3D:
 	var ps := _scene(_prop_path(name))
-	if ps == null:
-		return null
-	var n: Node3D = ps.instantiate()
-	if name.begins_with("kn/") and not OWN_OF.has(name):   # Kenney's palette is light and clean: one shared, darker and warmer look
-		if _kn_mat == null:
-			_kn_mat = StandardMaterial3D.new()
-			_kn_mat.albedo_texture = load(KENNEY + "Textures/colormap.png")
-			_kn_mat.albedo_color = Color(0.58, 0.55, 0.5)
-			_kn_mat.roughness = 1.0
-			_kn_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		for mi in n.find_children("*", "MeshInstance3D", true, false):
-			mi.material_override = _kn_mat
-	return n
+	return ps.instantiate() if ps else null
 
 
 static func _prop_path(name: String) -> String:
@@ -209,7 +231,7 @@ static func _prop_path(name: String) -> String:
 		return OWN + str(OWN_OF[name]) + ".glb"
 	if name.begins_with("own/"):   # a model of ours that never had a pack piece before it
 		return OWN + name.substr(4) + ".glb"
-	return KENNEY + name.substr(3) + ".glb" if name.begins_with("kn/") else ROOT + "props/" + name + ".gltf"
+	return OWN + name + ".glb"
 
 
 ## Whether a prop's file is there, without building one (a built one that is thrown away is never freed).

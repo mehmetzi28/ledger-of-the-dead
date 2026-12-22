@@ -139,9 +139,13 @@ def barrel(M, s=1.0, top="soot"):
 
 
 def crate(M, s=.6):
-    box("wood", s, s, s, M, .02, .008)
+    box("soot", s * .94, s * .94, s * .97, M, 0)
+    for k in range(4):
+        box("wood", s * .235, s * .97, s * .05, M @ T(s * (k - 1.5) * .245, 0, s * .94), 0, .004)
     for q in range(4):
         S = M @ T(rz=q * R)
+        for k in range(4):
+            box("wood", s * .235, s * .05, s * .96, S @ T(s * (k - 1.5) * .245, -s * .465, 0), 0, .004)
         box("beam", s * 1.04, .04, s * .16, S @ T(0, -s / 2, .0), 0)
         box("beam", s * 1.04, .04, s * .16, S @ T(0, -s / 2, s * .85), 0)
         box("beam", s * .14, .035, s * 1.25, S @ T(-s * .42, -s / 2, .06, ry=.78), 0)
