@@ -4,7 +4,7 @@ extends SceneTree
 func _init():
 	var KK = load("res://scripts/kaykit.gd")
 	var P = load("res://dev/animprobe.gd")
-	var n: Node3D = KK.character("Skeleton_Warrior")
+	var n: Node3D = KK.character("skeleton_warrior")
 	root.add_child(n)
 	var ap := AnimationPlayer.new()
 	n.add_child(ap)
