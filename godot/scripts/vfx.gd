@@ -1,5 +1,5 @@
 extends RefCounted
-## Drawn effects from flipbook sheets (art/vfx, the Brackeys VFX Bundle, CC0; see audio/CREDITS.md): a hit's burst,
+## Effects from flipbook sheets of our own (art/vfx, rendered by dev/blender/effects.py): a hit's burst,
 ## a ward's ring, the smoke of a fall, the wisps of a raising. Each sheet is named NAME_COLSxROWS_FRAMES.png; an
 ## effect is a flat card that always faces the camera and steps through the frames once, then frees itself.
 ##
