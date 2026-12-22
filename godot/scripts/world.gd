@@ -651,7 +651,8 @@ func _town(w: Dictionary) -> void:
 		wm.rotation.y = -atan2(b.z - a.z, b.x - a.x)
 	for gx in [44, 56]:
 		for gy in [4, 114]:
-			_cyl(_root, 0.22, 0.26, 1.1, tpos(gx, gy) + Vector3(0, 0.55, 0), Color("4a4036"), 8)
+			if not Model.kits_on or _kit_h(_root, "own/gate_post", tpos(gx, gy), 0.0, 1.35) == null:
+				_cyl(_root, 0.22, 0.26, 1.1, tpos(gx, gy) + Vector3(0, 0.55, 0), Color("4a4036"), 8)
 	var land: Dictionary = (w.get("life", {}) as Dictionary).get("land", {})
 	Dress.outskirts(self)
 	_light(_root, Color("ffb060"), tpos(50, 4) + Vector3(0, 1.3, 0), 1.2, 4.0)
@@ -711,7 +712,7 @@ func _town(w: Dictionary) -> void:
 				tint = tint.darkened(0.6)
 			if lv <= 0:
 				# not built: a foundation in the dirt
-				if not (Model.kits_on and _kit_h(p, "building_scaffolding", Vector3.ZERO, 0.0, 0.7) != null):
+				if not (Model.kits_on and _kit_h(p, "own/scaffold", Vector3.ZERO, 0.0, 0.7) != null):
 					_box(p, Vector3(1.0, 0.06, 0.8), Vector3(0, 0.03, 0), Color("3a3127"))
 				top = 0.3
 			else:
@@ -732,6 +733,8 @@ func _town(w: Dictionary) -> void:
 				var a := j * TAU / 4.0 + 0.4
 				_box(p, Vector3(0.32, 0.36, 0.26), Vector3(cos(a) * 0.5, 0.18, sin(a) * 0.5), Color("5c4a36"))
 			_light(p, Color("ffc070"), Vector3(0, 0.7, 0), 0.8, 2.2)
+		elif k == "pit" and Model.kits_on and _kit_h(p, "own/pit", Vector3.ZERO, PI / 4.0, 0.38) != null:
+			_light(p, Color("ff7a40"), Vector3(0, 0.6, 0), 0.9, 2.0)
 		elif k == "pit":
 			var ring := TorusMesh.new()
 			ring.inner_radius = 0.4
@@ -739,6 +742,8 @@ func _town(w: Dictionary) -> void:
 			_mesh(p, ring, Vector3(0, 0.05, 0), _mat("pit", Color("4a3a30")))
 			_cyl(p, 0.4, 0.4, 0.02, Vector3(0, 0.0, 0), Color("120c09"), 20)
 			_light(p, Color("ff7a40"), Vector3(0, 0.6, 0), 0.9, 2.0)
+		elif Model.kits_on and _kit_h(p, "own/dead_stair", Vector3.ZERO, PI / 4.0, 0.95) != null:
+			top = 0.95
 		else:
 			for j in 4:
 				_box(p, Vector3(0.9 - j * 0.18, 0.1, 0.24), Vector3(0, 0.05 + j * 0.1, -0.24 + j * 0.16), Color("4a4238"))
@@ -894,11 +899,13 @@ func _smoke(parent: Node3D, pos: Vector3, c: Color, amount := 10) -> void:
 
 
 ## A building of the town as its kind looks, taller and fuller with its level; returns the height of its top.
-## A3: which pack building stands for each of the town's buildings (Medieval Hexagon, the red set, recoloured dark).
-const KIT_BUILD := {"bell": "building_tower_A_red", "temple": "building_church_red", "war": "building_barracks_red",
-	"library": "building_tower_B_red", "forge": "building_blacksmith_red", "apoth": "building_home_A_red",
-	"embalm": "building_tavern_red", "workshop": "building_lumbermill_red", "ossuary": "building_mine_red",
-	"crypt": "crypt", "market": "building_market_red"}
+## O3: our own building for each of the town's trades and how tall it stands. All are built to one measure (a door is
+## about two high), so the heights keep them in step with each other.
+const KIT_BUILD := {"bell": ["own/bell_tower", 2.6], "temple": ["own/temple", 1.75], "war": ["own/barracks", 1.32],
+	"library": ["own/library", 2.0], "forge": ["own/forge", 1.12], "apoth": ["own/apothecary", 1.35],
+	"embalm": ["own/embalmery", 1.1], "workshop": ["own/workshop", 1.12], "ossuary": ["own/ossuary", 1.15],
+	"crypt": ["crypt", 1.2], "market": ["own/market", 0.95], "altar": ["own/altar", 1.15], "yard": ["own/bone_yard", 0.58]}
+const SOOT := Color(0.34, 0.31, 0.29)   # over a building that is burnt or unpaid
 
 
 func _building(p: Node3D, k: String, lv: int, tint: Color, lit: bool) -> float:
@@ -1326,22 +1333,21 @@ func _q_h(parent: Node3D, kit: String, at: Vector3, yaw: float, h: float) -> Nod
 ## A town building from the pack, a little bigger at each level; dark windows when it is burnt or unpaid. Returns the
 ## height of its top (0 when the pack is missing).
 func _kit_building(p: Node3D, k: String, lv: int, lit: bool) -> float:
-	var kit: String = KIT_BUILD[k]
-	var base: float = {"bell": 2.0, "temple": 1.55, "war": 1.3, "library": 1.6, "crypt": 1.2, "market": 0.8}.get(k, 1.0)
-	var h: float = base * (0.8 + 0.08 * clampi(lv, 1, 5))
-	var n := _kit_h(p, kit, Vector3.ZERO, PI / 4.0, h)
+	var h: float = float(KIT_BUILD[k][1]) * (0.8 + 0.08 * clampi(lv, 1, 5))
+	var n := _kit_h(p, KIT_BUILD[k][0], Vector3.ZERO, PI / 4.0, h)
 	if n == null:
 		return 0.0
-	if not lit:   # burnt or unpaid: soot over everything
+	if not lit:   # burnt or unpaid: soot over everything, no light in the windows
+		var m := _mat("soot", SOOT)
+		m.vertex_color_use_as_albedo = true
 		for mi in n.find_children("*", "MeshInstance3D", true, false):
-			var m := StandardMaterial3D.new()
-			m.albedo_texture = load(KayKit.ROOT + "props/hexagons_medieval.png")
-			m.albedo_color = Color(0.4, 0.37, 0.35)
 			mi.material_override = m
-	else:
+	elif k == "altar":
+		_light(p, Color("a070ff"), Vector3(0, 0.6, 0.3), 0.8, 2.0)
+	elif k != "yard":
 		_light(p, Color("ffb060"), Vector3(0, h * 0.45, 0.45), 0.5, 1.6)
 	if k == "bell":
-		_swing.append(_cyl(p, 0.05, 0.1, 0.14, Vector3(0, h * 0.78, 0), Color("8a6a3a"), 10))
+		_swing.append(_kit_h(p, "own/bell", Vector3(0, h * 0.655, 0), PI / 4.0, h * 0.11))
 	return h + 0.15
 
 
@@ -1354,7 +1360,7 @@ func _kit_landmark(p: Node3D, n: Dictionary) -> bool:
 		"town":
 			if _kit_h(p, "crypt", Vector3(0, 0, -0.1), PI / 4.0, 1.0) == null:
 				return false
-			_kit_h(p, "building_tower_A_red", Vector3(0.55, 0, 0.2), PI / 4.0, 1.25)
+			_kit_h(p, "own/bell_tower", Vector3(0.55, 0, 0.2), PI / 4.0, 1.25)
 			_light(p, Color("ffb060"), Vector3(0, 1.0, 0.5), 1.2, 3.0)
 		"gate":
 			var c: Color = GATE_LIGHT[clampi(int(n.g), 0, 6)]
@@ -1371,19 +1377,19 @@ func _kit_landmark(p: Node3D, n: Dictionary) -> bool:
 			if _kit_h(p, "gravemarker_B", Vector3.ZERO, PI / 4.0, 0.7) == null:
 				return false
 		"hermit":
-			if _kit_h(p, "building_home_A_red", Vector3.ZERO, PI / 4.0, 0.7) == null:
+			if _kit_h(p, "own/house", Vector3.ZERO, PI / 4.0, 0.7) == null:
 				return false
 		"village":
 			if str((n.get("st", {}) as Dictionary).get("vil", "")) == "gone":   # R112: nobody left: roofs fallen in, no light
-				if _kit_h(p, "building_destroyed", Vector3(-0.4, 0, 0), PI / 4.0, 0.42) == null:
+				if _kit_h(p, "own/ruin", Vector3(-0.4, 0, 0), PI / 4.0, 0.42) == null:
 					return false
-				_kit_h(p, "building_destroyed", Vector3(0.35, 0, -0.15), PI, 0.36)
-				_kit_h(p, "building_well_red", Vector3(0.05, 0, 0.4), 0.0, 0.4)
+				_kit_h(p, "own/ruin", Vector3(0.35, 0, -0.15), PI, 0.36)
+				_kit_h(p, "own/well", Vector3(0.05, 0, 0.4), 0.0, 0.4)
 				return true
-			if _kit_h(p, "building_home_A_red", Vector3(-0.4, 0, 0), PI / 4.0, 0.65) == null:
+			if _kit_h(p, "own/house", Vector3(-0.4, 0, 0), PI / 4.0, 0.65) == null:
 				return false
-			_kit_h(p, "building_home_B_red", Vector3(0.35, 0, -0.15), PI / 4.0, 0.7)
-			_kit_h(p, "building_well_red", Vector3(0.05, 0, 0.4), 0.0, 0.4)
+			_kit_h(p, "own/house_tall", Vector3(0.35, 0, -0.15), PI / 4.0, 0.7)
+			_kit_h(p, "own/well", Vector3(0.05, 0, 0.4), 0.0, 0.4)
 			_light(p, Color("ffc070"), Vector3(0, 0.6, 0.4), 0.8, 2.0)
 		"stones":
 			for j in 9:
@@ -1391,7 +1397,7 @@ func _kit_landmark(p: Node3D, n: Dictionary) -> bool:
 				if _kit_h(p, "Rock_3_A_Color1" if j % 2 else "Rock_3_C_Color1", Vector3(cos(a) * 0.45, 0, sin(a) * 0.45), a, 0.38) == null:
 					return false
 		"mine":
-			if _kit_h(p, "building_mine_red", Vector3.ZERO, PI / 4.0, 0.8) == null:
+			if _kit_h(p, "own/mine", Vector3.ZERO, PI / 4.0, 0.8) == null:
 				return false
 		"ford":
 			for j in 4:
@@ -1412,8 +1418,7 @@ func _kit_landmark(p: Node3D, n: Dictionary) -> bool:
 
 
 # ---------------------------------------------------------------- A9: richer low-poly scenes
-## The town's wall from Kenney's stone wall pieces (a column every third piece, some broken). False when the kit is
-## missing.
+## The town's wall, piece by piece (a tower every third, some breached). False when its model is missing.
 func _a9_wall(a: Vector3, b: Vector3) -> bool:
 	if not KayKit.has_prop("kn/stone-wall"):
 		return false
@@ -1425,8 +1430,8 @@ func _a9_wall(a: Vector3, b: Vector3) -> bool:
 		var at := a - dir * 0.125 + dir * ln * (j + 0.5) / n
 		var col := j % 3 == 0
 		var k := "kn/stone-wall-column" if col else ("kn/stone-wall-damaged" if (j * 7 + n) % 5 == 0 else "kn/stone-wall")
-		var p := _kit_h(_root, k, at + Vector3(0, 0, 0.49).rotated(Vector3.UP, yaw), yaw, 0.85 if col else 0.7)
-		p.scale.x = (ln / n) / 1.0   # the piece is one unit long: stretched to close the run
+		var p := _kit_h(_root, k, at, yaw, 1.124 if col else 0.7)
+		p.scale.x = (ln / n) / 4.0   # the piece is four long: stretched to close the run
 	return true
 
 
@@ -1589,7 +1594,7 @@ func _a9_valley(w: Dictionary, clear: Callable, noise: FastNoiseLite) -> void:
 		at.y = _hill(at.x, at.z)
 		var yaw := r.randf() * TAU
 		_kit_h(_root, "kn/stone-wall-damaged", at, yaw, 0.26)
-		_kit_h(_root, "kn/stone-wall-column", at + Vector3(0.4, 0, 0).rotated(Vector3.UP, yaw), yaw, 0.32)
+		_kit_h(_root, "kn/stone-wall-column", at + Vector3(0.4, 0, 0).rotated(Vector3.UP, yaw), yaw, 0.42)
 		_kit_h(_root, "kn/debris", at + Vector3(-0.1, 0, 0.3).rotated(Vector3.UP, yaw), r.randf() * TAU, 0.05)
 		_kit_h(_root, "kn/pillar-large", at + Vector3(-0.45, 0, 0.15).rotated(Vector3.UP, yaw), 0.0, 0.3 * r.randf_range(0.6, 1.0))
 		put += 1

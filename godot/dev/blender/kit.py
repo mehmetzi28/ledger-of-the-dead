@@ -7,7 +7,8 @@ rnd = random.Random(7)
 COL = {
     "stone": "a09a8e", "stone2": "8b857a", "pale": "b3ab9a", "inset": "6f6a61", "void": "100e0d", "slate": "5a5752", "slate2": "4b4844",
     "iron": "6e6a62", "rust": "8a5233", "steel": "77736c", "edge": "cbc5b6", "bone": "b5a98c", "bone2": "978a6e", "leather": "6a4632",
-    "earth": "3a3026", "gold": "8f7238", "cloth": "8a3a30", "page": "b8a988", "ink": "26211d", "string": "a39a86", "moss_stone": "56785c", "glow": "5f9a74", "wood": "7a5f47",
+    "earth": "3a3026", "gold": "8f7238", "cloth": "8a3a30", "page": "b8a988", "ink": "26211d", "string": "a39a86", "moss_stone": "56785c", "plaster": "9a8d74", "beam": "57442f", "tile": "8c5648", "tile2": "75493d", "roof": "8a8782", "roof2": "75726d", "thatch": "7a6a48", "canvas": "8c7d62", "soot": "2b2622",
+    "window": "eeb25c", "rose": "e8864a", "brew": "6fae74", "furnace": "f0a04c", "violet": "b45ce0", "black": "3a343c", "glow": "5f9a74", "wood": "7a5f47",
 }
 parts = []
 
@@ -104,6 +105,50 @@ def tube(col, pts, r, n=5, M=None, jit=0.0):
     return rings(col, rows, M, jit=jit)
 
 
+def bricks(rows, col="stone", M=None, course=.52, long=.95, gap=.045, off=.035, skip=.0, hole=None):
+    """Courses of stone laid on a wall that faces -y, two triangles a stone. `rows` gives (z, left x, right x, y of the
+    wall) from the ground up; between two rows the edges run straight, so towers may taper and gables come to a point."""
+    M = M or Matrix()
+    at = lambda z: next(((a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t) for a, b in zip(rows, rows[1:]) if a[0] - 1e-6 <= z <= b[0] + 1e-6 for t in ((z - a[0]) / (b[0] - a[0]),)))
+    z0, z1 = rows[0][0], rows[-1][0]
+    n = max(1, round((z1 - z0) / course))
+    quads = {}
+    for i in range(n):
+        lo, hi = z0 + (z1 - z0) * i / n + gap / 2, z0 + (z1 - z0) * (i + 1) / n - gap / 2
+        a, b = at(lo), at(hi)
+        wide = a[1] - a[0]
+        k = max(1, round(wide / long))
+        cuts = [0.0] + [(j + .5 * (i % 2) + rnd.uniform(-.13, .13)) / k for j in range(0 if i % 2 else 1, k)] + [1.0]
+        for u, v in zip(cuts, cuts[1:]):
+            if rnd.random() < skip:
+                continue
+            x0, x1 = a[0] + wide * u + gap / 2, a[0] + wide * v - gap / 2
+            y0, y1 = max(b[0], x0), min(b[1], x1)
+            if x1 - x0 < .06 or y1 - y0 < .02:
+                continue
+            if hole and any(math.hypot(x - hole[0], z - hole[1]) < hole[2] - .1 for x in (x0, (x0 + x1) / 2, x1) for z in (lo, hi)):   # (x, z, r) of a round window
+                continue
+            c = rnd.choice((col, col, col, col + "2" if col + "2" in COL else col, "pale" if col == "stone" else col))
+            quads.setdefault(c, []).append([(x0, a[2] - off, lo), (x1, a[2] - off, lo), (y1, b[2] - off, hi), (y0, b[2] - off, hi)])
+    for c, qs in quads.items():
+        me = bpy.data.meshes.new("p")
+        me.from_pydata([M @ Vector(p) for q in qs for p in q], [], [tuple(range(i * 4, i * 4 + 4)) for i in range(len(qs))])
+        me.materials.append(mat(c))
+        o = bpy.data.objects.new("p", me)
+        bpy.context.scene.collection.objects.link(o)
+        parts.append(o)
+
+
+def walls(w, d, h, M=None, top=1.0, col="stone", sides=(0, 1, 2, 3), **k):
+    """A block of masonry standing on z=0, its courses laid on the given sides (0 is the front, then right, back, left)."""
+    M = M or Matrix()
+    o = box("inset", w, d, h, M, 0, 0, top)
+    for q in sides:
+        a, b = ((w, d), (d, w))[q % 2]
+        bricks([(0, -a / 2, a / 2, -b / 2), (h, -a / 2 * top, a / 2 * top, -b / 2 * top)], col, M @ Matrix.Rotation(q * math.pi / 2, 4, 'Z'), **k)
+    return o
+
+
 def ball(col, r, M=None, sub=1, scale=(1, 1, 1), jit=0.0, keep=True):
     bm = bmesh.new()
     bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=r)
@@ -151,7 +196,7 @@ def skull(M, bone="bone", s=1.0, jaw=True, sub=2):
             box("edge" if bone == "bone" else bone, .058, .05, .1, M @ T((i - 2) * .075, -.375, .09), .012, .003)
 
 
-def finish(name, out, moss=0.0, grime=0.3, glow=False, shade=0.62, dist=1.2, seed=0.0, scars=0.12, sink=None):
+def finish(name, out, moss=0.0, grime=0.3, glow=False, shade=0.62, dist=1.2, seed=0.0, scars=0.12, sink=None, rig=None, gain=1.0):
     """Join, paint and write one .glb with its look in vertex colours."""
     bpy.ops.object.select_all(action='DESELECT')
     for o in parts:
@@ -232,14 +277,16 @@ def finish(name, out, moss=0.0, grime=0.3, glow=False, shade=0.62, dist=1.2, see
             p = l.vert.co.lerp(ctr, .06)
             sh = occ(p, n) * .45 + whole[f[pid]][0] * .55
             c = base * (1 - shade * min(1, sh * 1.25)) * tint
-            if nm not in ("glow", "void"):
+            if nm not in ("glow", "void", "window", "rose", "brew", "furnace", "violet"):
                 c *= 1 - grime * .55 * max(0, 1 - l.vert.co.z / (top * .45)) ** 1.5
                 if moss and nm not in ("iron", "rust", "earth"):
                     k = max(0, n.z - .1) * .7 + noise.noise(l.vert.co * 1.3 + Vector((seed, 0, 5))) * 1.1 + .28 * max(0, 1 - l.vert.co.z / (top * .5)) - .30
                     c = c.lerp(mossc * (1 - shade * sh), max(0, min(.75, k * 1.6)) * moss)
+            c *= gain if nm != "void" else 1
             l[cl] = (max(0, c.x), max(0, c.y), max(0, c.z), 1)
         f.smooth = False
-    gi = names.index("glow") if "glow" in names else -1
+    lamp = glow if isinstance(glow, str) else "glow"   # which paint gives light
+    gi = names.index(lamp) if lamp in names else -1
     for f in bm.faces:
         f.material_index = 1 if f.material_index == gi and glow else 0
     bm.to_mesh(me)
@@ -252,7 +299,7 @@ def finish(name, out, moss=0.0, grime=0.3, glow=False, shade=0.62, dist=1.2, see
         b.inputs["Roughness"].default_value = 1.0 if moss or grime else .7
         b.inputs["Metallic"].default_value = 0.0
         if nm == "own_glow":
-            b.inputs["Emission Color"].default_value = (*lin(COL["glow"]), 1)
+            b.inputs["Emission Color"].default_value = (*lin(COL[lamp]), 1)
             b.inputs["Emission Strength"].default_value = 1.0
         else:
             a = m.node_tree.nodes.new("ShaderNodeVertexColor")
@@ -260,5 +307,7 @@ def finish(name, out, moss=0.0, grime=0.3, glow=False, shade=0.62, dist=1.2, see
             m.node_tree.links.new(a.outputs[0], b.inputs["Base Color"])
         me.materials.append(m)
     me.color_attributes.active_color = me.color_attributes["Color"]
+    if rig:
+        rig(o)
     bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_yup=True, export_vertex_color='ACTIVE', export_texcoords=False, export_animations=False)
     print("MADE", name, "hidden", len(gone), "->", len(me.polygons), "tris", [round(x, 2) for x in o.dimensions])
