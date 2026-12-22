@@ -344,15 +344,6 @@ static func _panel_prep(o: Dictionary) -> void:   # the brews to arm, all kinds 
 	o["prepq"] = tx("Armed brews go with your next gate run, one of each kind, while your stash lasts. A banner goes with each raid you order tonight.")
 	o["lines"] = rest
 
-# a skill (skillsHTML): its sigil, name and rank drawn by the screen; its lines and buttons from the web row
-static func skill_place(sk, rk, lines, btn, locked) -> Variant:
-	if not native: return null
-	var k := "sk:" + J.s(J.g(sk, "id"))
-	_lists[k] = {"k": "skill", "id": J.s(J.g(sk, "id")), "name": tx(J.g(sk, "name")), "type": J.s(J.g(sk, "type")),
-		"rk": int(J.n(rk)) if J.t(rk) else 0, "max": int(J.n(L_GameSkillsMarket.SK_MAX)), "off": not J.t(rk) and J.t(locked),
-		"body": _tree(J.s(lines)), "acts": _tree(J.s(btn))}
-	return _place(k)
-
 static func _mk_sec() -> String:
 	var want = J.g(L_UiIcons.ui, "mk")
 	for x in L_UiPanels.MK_SECS:
@@ -1397,40 +1388,6 @@ static func runs_place(H, wh, RES) -> Variant:
 		"gold": tx("Gold"), "gear": tx("Gear"), "raised": tx("Raised"), "day": tx("Day")}}
 	return _place(key)
 
-# ------------------------------------------------------------------ the Purse (R60 A)
-# purseRowHTML's currencies, gathered into one screen of tiles: a drawn coin of its kind, the amount big, where it comes
-# from and where it goes as two short lists.
-static var _purse_key := ""
-static func purse_reset() -> void:
-	_purse_key = ""
-
-static func purse_row(C, n, v, off) -> Variant:
-	if not native: return null
-	var srcs := []
-	for x in J.iter(J.g(C, "src")): srcs.append(tx(J.gi(x, 0.0)))
-	var sinks := []
-	for x in J.iter(J.g(C, "sink")): sinks.append(tx(J.gi(x, 0.0)))
-	var o := {"c": J.s(J.g(C, "k")), "name": tx(J.g(C, "name")), "v": tx("off") if J.t(off) else tx(J.s(v)),
-		"held": J.t(n), "off": J.t(off), "src": srcs, "sink": sinks}
-	if _purse_key != "":
-		_lists[_purse_key].coins.append(o)
-		return ""
-	_purse_key = "purse"
-	_lists[_purse_key] = {"k": "purse", "coins": [o], "l": {"from": tx("from:"), "spent": tx("spent:"), "none": tx("Not met yet")}}
-	return _place(_purse_key)
-
-# ------------------------------------------------------------------ Scars (R60 A)
-static func scar_wrap(s, _i, html) -> Variant:
-	if not native: return html
-	var D_ = J.gi(L_GameScars.SCARS, J.g(s, "k"))
-	var key := "scar:" + str(active.size())
-	_lists[key] = {"k": "scar", "name": tx(L_GameMarks.scarName(s)), "from": tx("From " + J.s(J.g(D_, "from")) + ", day " + J.s(J.g(s, "day")) + "."),
-		"bane": tx(L_GameScars.scarLine(s, "bane")), "boon": tx(L_GameScars.scarLine(s, "boon")),
-		"av": J.t(J.g(s, "av")), "rit": J.t(J.g(s, "rit")), "deep": J.t(J.g(s, "deep")), "boss": J.t(J.g(D_, "boss")),
-		"l": {"av": tx("Avenged"), "rit": tx("Mark of Survival"), "deep": tx("deepened"), "bane": tx("Bane"), "boon": tx("Boon")},
-		"acts": _btns(_tree(J.s(html)))}
-	return _place(key)
-
 # ------------------------------------------------------------------ the War table's choices (R60 B)
 # R68: What next on the rail: the next objective as a banner, each goal a card (its words, where it goes, the button's
 # word as the tip); pressing a card is the page's goal button.
@@ -1478,10 +1435,6 @@ static func prep_place(kind: String, name: String, ts: Array) -> String:   # R69
 	_lists[key] = {"k": "prep", "kind": kind, "name": name, "tiles": ts}
 	return _place(key)
 
-static func loadouts_place(los: Array) -> String:   # R70: the Gear page's loadouts (ui_hero)
-	_lists["loadouts"] = {"k": "loadouts", "los": los}
-	return _place("loadouts")
-
 # R67: the home tabs (The Valley, The Army, ...) and the open home's sub-tabs as drawn emblems; the buttons as the page
 # made them (label, selected, key), the "?" keys button kept at the end.
 static func homes(kind: String, html) -> Variant:
@@ -1514,12 +1467,6 @@ static func picks(kind: String, list, html) -> Variant:
 				t["ic"] = _ic(L_UiIcons.ico(J.g(x, "kind") if J.t(J.g(x, "kind")) else J.g(x, "name"), J.g(x, "rankI"), x))
 			elif kind == "hunt":
 				t["ic"] = _ic(L_UiIcons.ico(x if x is String else J.g(x, "kind")))
-			elif kind == "hfb":   # a heart: its boss's face
-				t["ic"] = _ic(L_UiIcons.ico(J.mc_slice(x, 2.0)))
-			elif kind == "hfs":
-				t["g"] = "gear:" + J.s(x)
-			elif kind == "hfl":
-				t["g"] = "st:" + J.s(x)
 			elif kind == "ptac":
 				t["g"] = "tac:" + J.s(x)
 			elif kind == "task":
@@ -1544,26 +1491,6 @@ static func picks(kind: String, list, html) -> Variant:
 	if tiles.is_empty(): return html
 	var key := "pick:" + str(active.size())
 	_lists[key] = {"k": "picks", "kind": kind, "tiles": tiles}
-	return _place(key)
-
-# ------------------------------------------------------------------ Brewing (R60 C)
-# brewHTML's recipes, one screen per kind (oils, incense, charms, banners, draughts): a drawn vessel, the stock as pips,
-# what it does, what it needs, the brew button.
-static var _brew_keys := {}
-static func brew_reset() -> void:
-	_brew_keys = {}
-
-static func brew_wrap(id, B, n, cap, html) -> Variant:
-	if not native: return html
-	var kind := J.s(J.g(B, "kind"))
-	var o := {"id": J.s(id), "name": tx(J.g(B, "name")), "n": int(J.n(n)), "cap": int(J.n(cap)), "desc": tx(J.g(B, "desc")),
-		"needs": tx("Needs " + J.s(L_UiPanels.partsTxt(B)) + "."), "acts": _btns(_tree(J.s(html)))}
-	if _brew_keys.has(kind):
-		_lists[_brew_keys[kind]].recs.append(o)
-		return ""
-	var key := "brew:" + kind
-	_brew_keys[kind] = key
-	_lists[key] = {"k": "brews", "kind": kind, "recs": [o]}
 	return _place(key)
 
 # ------------------------------------------------------------------ The Bone Pit (R61 A)
@@ -1706,20 +1633,6 @@ static func ws_slots(shown, W, rep, html) -> Variant:
 	if tiles.is_empty(): return html
 	_lists["ws:slots"] = {"k": "picks", "kind": "wsslot", "tiles": tiles}
 	return _place("ws:slots")
-
-# ------------------------------------------------------------------ The Heartforge (R63 A)
-# what the forge will make: the heart's boss, the slot, the lines picked (and the minor power), the forge button
-static func hf_forge(boss, slot, sel, I, full, html) -> Variant:
-	if not native: return html
-	var lines := []
-	for k in J.to_array(sel):
-		lines.append({"k": J.s(k), "t": tx(L_UiPanels.statTxt(k, L_GameForge.hfLineVal(I, k)))})
-	var pw = J.g(I, "pw")
-	var want := int(J.n(J.g(I, "n")) - (1.0 if J.t(pw) else 0.0))
-	_lists["hforge"] = {"k": "hforge", "ic": _ic(L_UiIcons.ico(boss)), "boss": tx(boss), "slot": J.s(slot), "slotN": tx(J.gi(L_GameData.SLOTS, slot)),
-		"lines": lines, "want": want, "pw": (tx(J.g(J.gi(L_GameForge.HF_POW, pw), "name")) if J.t(pw) else ""), "acts": _btns(_tree(J.s(html))),
-		"full": bool(full), "l_full": tx("Your bag is full."), "l_pick": tx("Pick")}
-	return _place("hforge")
 
 # ------------------------------------------------------------------ The Trial (R63 B)
 # this week's Trial: the gate's boss, its name and line, the days left as seven pips, then each room's rule as a drawn door

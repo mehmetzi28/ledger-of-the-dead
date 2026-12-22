@@ -9,6 +9,7 @@ extends Node3D
 var mats: Array[StandardMaterial3D] = []
 var plan := "robed"
 var height := 1.35
+var over := 0.0          # how far a boss's crown, mitre or antlers stand above that: its bar goes over them
 var j := {}            # joint name -> Node3D
 var _t := 0.0
 var _phase := 0.0
@@ -23,14 +24,14 @@ const KayKit = preload("res://scripts/kaykit.gd")
 static var kits_on := true
 var _ap: AnimationPlayer      # its animations
 var _kit: Node3D
-var _idle := "Idle_A"
+var _idle := "idle"
 var _role := ""
 var _qa := {}   # the clips of a creature with a rig of its own, by use: idle, attack, attack2, hit, death, walk
-# R110 the animation pass: what a pack body plays, and the one-off move playing now
+# R110 the animation pass: what a body plays, and the one-off move playing now
 var _calm := ""        # its idle out of a fight (the yard, the valley, the town)
 var _ready := ""       # its stance in a fight ("" = the same idle): a shield up, a two-hander held, a bow low
 var _moves: Array = [] # its blows, by the weapons in its hands, taken in turn
-var _hits: Array = ["Hit_A", "Hit_B"]   # how it flinches
+var _hits: Array = ["hit", "hit_low"]   # how it flinches
 var _ranged := false   # it shoots (a bow or a crossbow) instead of stepping in
 var _swings := 0
 var _act := ""         # the one-off move playing ("" while idling or walking)
@@ -160,7 +161,7 @@ func swing(t := 0.28) -> void:
 ## A spell. big: a long call (a boss rearing up), not a quick cast that lets go as the spell leaves.
 func raise_arms(big := false) -> void:
 	if _ap:
-		var a: String = _qa.get("attack2", "") if not _qa.is_empty() else ("Ranged_Magic_Raise" if big else "Ranged_Magic_Shoot")
+		var a: String = _qa.get("attack2", "") if not _qa.is_empty() else ("cast_up" if big else "cast")
 		_act_play(a, 0.3 if big else 0.1)
 
 
@@ -170,30 +171,35 @@ func collapse() -> bool:
 		return false
 	_scattered = true
 	_act = ""
-	var d := "Skeletons_Death" if _kit.has_meta("bones") else ("Death_A" if int(_phase * 10) % 2 == 0 else "Death_B")
+	var d := "fall_bones" if _kit.has_meta("bones") else ("fall_back" if _backwards() else "fall_front")
 	if _qa.has("death"):
 		d = _qa.death
 	if _float > 0.0:
 		_float = 0.0
 		create_tween().tween_property(self, "position:y", 0.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	_ap.speed_scale = 1.15 if d == "Death_B" else 1.0
-	_ap.play(d if _ap.has_animation(d) else "Death_A", 0.1)
+	_ap.speed_scale = 1.15 if d == "fall_front" else 1.0
+	_ap.play(d, 0.1)
 	return true
 
 
+## Which way this one falls: on its back, or to its knees and on its face.
+func _backwards() -> bool:
+	return int(_phase * 10) % 2 == 0
+
+
 ## R94: start or stop walking; stopping puts the legs back where they rest. speed: how fast the body moves over the
-## ground (world units a second); R110: a pack body's steps then keep pace with it (a run when a walk cannot).
+## ground (world units a second); R110: a body's steps then keep pace with it (a run when a walk cannot).
 func stride(on: bool, speed := 0.0) -> void:
 	_stride = on
 	if _ap:
 		_act = ""
-		var w: String = _qa.get("walk", "Skeletons_Walking" if _kit.has_meta("bones") else "Walking_A")
+		var w: String = _qa.get("walk", "walk_staff" if _calm == "idle_staff" else ("walk_bones" if _kit.has_meta("bones") else "walk"))
 		_walk_rate = 1.0
 		if speed > 0.0 and _qa.is_empty() and _kit.is_inside_tree():
 			var size := _kit.global_basis.get_scale().x
 			var r := speed / maxf(float(STEP.get(w, 0.64)) * size, 0.01)
 			if r > 2.2:
-				w = "Running_A"
+				w = "run"
 				r = speed / maxf(float(STEP[w]) * size, 0.01)
 			_walk_rate = clampf(r, 0.5, 2.6)
 		_walk = w
@@ -225,9 +231,10 @@ func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary
 	var bones := body.begins_with("skeleton")
 	if bones:
 		n.set_meta("bones", true)
-	var ghost := plan == "wraith"
+	var own := not KayKit.boss_of(str(u.get("kind", ""))).is_empty()   # a boss with a body of its own keeps its own colours
+	var ghost := body in ["shade", "echo"]
 	# the creature's own colour washes the paint a little, so two kinds of the same body still differ
-	var tint := Color.WHITE.lerp(col, 0.35) if col != Color() else Color.WHITE
+	var tint := Color.WHITE.lerp(col, 0.1 if own else 0.35) if col != Color() else Color.WHITE
 	if ghost:
 		tint = Color(0.75, 0.85, 0.9, 0.55)
 	elif plan == "hero":
@@ -236,7 +243,7 @@ func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary
 	if plan != "hero" and not ghost:
 		if bones and not foe:
 			tint = tint * Color(0.7, 0.68, 0.58)   # your dead come up grimy, earth in the bones
-		elif bool(u.get("elite", false)):
+		elif bool(u.get("elite", false)) and not own:
 			tint = tint * Color(0.74, 0.66, 0.64)   # an elite is darker, a little blood in it
 	var skin := _skin(tint, h if plan != "hero" else 0)
 	if ghost:
@@ -257,11 +264,11 @@ func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary
 		_on_bone(sk, "handslot.l" if left else "handslot.r").add_child(g)
 		for mi in g.find_children("*", "MeshInstance3D", true, false):
 			mi.layers = 3
-		g.scale = Vector3.ONE * GEAR
+		g.basis = KayKit.grip(arms[side]) * Basis.from_scale(Vector3.ONE * GEAR)
 	if sk:
 		j["head"] = _on_bone(sk, "head")
 		j["torso"] = _on_bone(sk, "chest")
-		_kit_wear(arms[2], h, bones and not foe and plan != "hero", plan != "hero" and not ghost and h % 3 == 0)
+		_kit_wear(arms[2], h, bones and not foe and plan != "hero", plan != "hero" and not ghost and not own and h % 3 == 0)
 	# scale to the field's height: our bodies stand about 2.05 units tall
 	height = 1.5 if plan == "hero" else 1.35
 	n.scale = Vector3.ONE * (height / 2.05) * float(SIZE.get(body, 1.0)) * (1.0 if plan == "hero" else 0.95 + 0.1 * float((h >> 16) % 100) / 100.0)
@@ -270,19 +277,23 @@ func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary
 	_ap = AnimationPlayer.new()
 	n.add_child(_ap)
 	_ap.add_animation_library("", KayKit.library())
-	_idle = "Skeletons_Idle" if bones and _ap.has_animation("Skeletons_Idle") else ("Idle_A" if int(_phase * 10) % 2 == 0 else "Idle_B")
+	_idle = "idle_staff" if _ready == "guard_staff" else ("idle_bones" if bones else ("idle" if int(_phase * 10) % 2 == 0 else "idle_look"))
 	_calm = _idle
 	_pace()
 	_ap.play(_idle)
 	_ap.seek(fmod(_phase, 1.5), true)
-	if bool(u.get("boss", false)):
+	if own:   # known without a crown
+		for mi in n.find_children("*", "MeshInstance3D", true, false):
+			if mi.skin != null:
+				over = maxf(over, mi.get_aabb().end.y * n.scale.y * 0.94 - height)
+	elif bool(u.get("boss", false)):
 		_kit_crown()
 	elif bool(u.get("elite", false)):
 		_kit_torc()
 	return true
 
 
-## A10: what a KayKit body wears on its chest: a quiver on the back, arrow stubs from old fights, and in your raised
+## A10: what a body wears on its chest: a quiver on the back, arrow stubs from old fights, and in your raised
 ## dead a green ember where the heart was (no light of its own: a row of them would cost a light each).
 func _kit_wear(back: String, h: int, ember: bool, stuck: bool) -> void:
 	var chest: Node3D = j.torso
@@ -313,6 +324,7 @@ func _kit_wear(back: String, h: int, ember: bool, stuck: bool) -> void:
 ## The creatures with a rig and clips of their own. h: how tall the field takes it to be; s: its scale; crown and torc:
 ## where a boss's crown and an elite's torc sit on its head and chest, and how large.
 const CREATURES := {
+	"gate_hound": {"h": 1.0, "s": 0.74}, "cinder_wyrm": {"h": 1.25, "s": 0.76, "over": 0.45},
 	"hound": {"h": 0.95, "s": 0.72, "crown": [Vector3(0, 0.14, 0.1), 0.55], "torc": [Vector3(0, 0.02, 0.36), 1.0]},
 	"rat": {"h": 0.6, "s": 0.78, "crown": [Vector3(0, 0.08, 0.05), 0.5], "torc": [Vector3(0, 0.02, 0.2), 0.8]},
 	"beetle": {"h": 0.65, "s": 0.8, "crown": [Vector3(0, 0.1, 0.1), 0.5], "torc": [Vector3(0, 0.1, 0.2), 1.0]},
@@ -338,6 +350,7 @@ func _build_creature(body: String, col: Color, foe: bool, u: Dictionary) -> bool
 	_dress(n, skin, foe)
 	add_child(n)
 	height = float(look.h)
+	over = float(look.get("over", 0.0))
 	n.scale = Vector3.ONE * float(look.s) * (0.95 + 0.1 * float((h >> 16) % 100) / 100.0)
 	_ap = n.find_child("AnimationPlayer", true, false)
 	for k in ["idle", "attack", "attack2", "hit", "death", "walk"]:
@@ -352,6 +365,8 @@ func _build_creature(body: String, col: Color, foe: bool, u: Dictionary) -> bool
 	var sk: Skeleton3D = n.find_child("Skeleton3D", true, false)
 	j["head"] = _on_bone(sk, "top" if body == "hunger" else "head")
 	j["torso"] = _on_bone(sk, "chest" if sk.find_bone("chest") >= 0 else "body")
+	if not look.has("crown"):
+		return true   # a boss of its own needs no crown to be known
 	if bool(u.get("boss", false)):
 		_worn(j.head, "crown", look.crown[0], look.crown[1])
 	elif bool(u.get("elite", false)):
@@ -389,54 +404,55 @@ func _on_bone(sk: Skeleton3D, bone: String) -> BoneAttachment3D:
 
 
 # ---------------------------------------------------------------- R110: the animation pass
-## When each KayKit blow lands, as a share of its clip (read off the weapon hand's path with dev/animprobe.gd).
-## A clip not listed lands at 45%.
-const LAND := {
-	"Melee_1H_Attack_Chop": 0.57, "Melee_1H_Attack_Slice_Diagonal": 0.45, "Melee_1H_Attack_Slice_Horizontal": 0.3,
-	"Melee_1H_Attack_Stab": 0.27, "Melee_2H_Attack_Chop": 0.47, "Melee_2H_Attack_Slice": 0.5, "Melee_2H_Attack_Stab": 0.27,
-	"Melee_Dualwield_Attack_Chop": 0.46, "Melee_Dualwield_Attack_Slice": 0.48, "Melee_Dualwield_Attack_Stab": 0.27,
-	"Melee_Block_Attack": 0.3, "Ranged_Magic_Shoot": 0.25, "Ranged_1H_Shoot": 0.3, "Ranged_Bow_Release": 0.12,
-	"Melee_Unarmed_Attack_Punch_A": 0.4, "Melee_Unarmed_Attack_Kick": 0.4, "Ranged_Magic_Raise": 0.3, "Hit_A": 0.1, "Hit_B": 0.1, "Melee_Block_Hit": 0.1,
-}
-## How fast each walk's feet pass over the ground at the rig's own size (units a second, same probe): a body walking
-## at another speed plays it faster or slower, so its feet do not slide.
-const STEP := {"Walking_A": 1.54, "Skeletons_Walking": 1.47, "Running_A": 6.3}
+## When each blow lands, as a share of its clip (the "in" pose of the move in dev/blender/clips.py). A clip not listed
+## lands at 45%.
+const LAND := {"chop": 0.54, "slash": 0.45, "sweep": 0.42, "stab": 0.42, "chop_two": 0.56, "sweep_two": 0.48, "stab_two": 0.44, "chop_dual": 0.47,
+	"slash_dual": 0.38, "stab_dual": 0.4, "bash": 0.38, "punch": 0.4, "slam": 0.5, "kick": 0.4, "shoot_bow": 0.54, "shoot_crossbow": 0.45,
+	"cast": 0.44, "cast_up": 0.38, "hit": 0.1, "hit_low": 0.1, "hit_shield": 0.1}
+## How fast each walk's feet pass over the ground at the rig's own size (units a second: twice the step over the time a
+## foot is down): a body walking at another speed plays it faster or slower, so its feet do not slide.
+const STEP := {"walk": 1.13, "walk_staff": 1.08, "walk_bones": 0.68, "run": 3.9}
 
 
-## The blows, the stance and the flinch a KayKit body gets from what it holds: a two-hander's chop and sweep, two
+## The blows, the stance and the flinch a two-legged body gets from what it holds: a two-hander's chop and sweep, two
 ## blades crossing, a shield-bearer's cut and bash (and in a fight a raised shield that takes the blow), a bow drawn
 ## and loosed, a crossbow levelled, a caster's staff thrust.
 func _kit_moves(arms: Array) -> void:
 	var r: String = arms[0]
 	var l: String = arms[1]
+	_ready = "guard"
 	if plan == "hero":
-		_moves = ["Melee_1H_Attack_Chop", "Melee_1H_Attack_Slice_Diagonal"]   # the staff brought down
-	elif r == "":   # fists of stone, blades of glass
-		_moves = ["Melee_Unarmed_Attack_Punch_A", "Melee_Unarmed_Attack_Kick", "Melee_1H_Attack_Chop"]
-		_ready = "Melee_Unarmed_Idle"
+		_moves = ["chop", "slash"]   # the staff brought down
+		_ready = "guard_staff"
+	elif r == "" and not _role in ["hexer", "mender"]:   # fists of stone, blades of glass
+		_moves = ["punch", "slam", "kick"]
+		_ready = "guard_fists"
 	elif _role in ["hexer", "mender"]:
-		_moves = ["Ranged_Magic_Shoot"]
+		_moves = ["cast"]
+		_ready = "guard_staff"
 	elif r.begins_with("bow"):
-		_moves = ["Ranged_Bow_Release"]
+		_moves = ["shoot_bow"]
 		_ranged = true
-		_ready = "Ranged_Bow_Idle"
+		_ready = "guard_bow"
 	elif r.to_lower().contains("crossbow"):
-		_moves = ["Ranged_1H_Shoot"]
+		_moves = ["shoot_crossbow"]
 		_ranged = true
-	elif r.contains("2handed"):
-		_moves = ["Melee_2H_Attack_Chop", "Melee_2H_Attack_Slice"] + (["Melee_2H_Attack_Stab"] if r.begins_with("sword") else [])
-		_ready = "Melee_2H_Idle"
+		_ready = "guard_crossbow"
+	elif r.contains("2handed") or r in KayKit.TWO_HANDED:
+		_moves = ["chop_two", "sweep_two"] + (["stab_two"] if r.contains("sword") else [])
+		_ready = "guard_two"
 	elif l != "" and not l.to_lower().contains("shield") and not l.begins_with("spellbook"):
-		_moves = ["Melee_Dualwield_Attack_Chop", "Melee_Dualwield_Attack_Slice", "Melee_Dualwield_Attack_Stab"]
+		_moves = ["chop_dual", "slash_dual", "stab_dual"]
+		_ready = "guard_dual"
 	elif l.to_lower().contains("shield"):
-		_moves = ["Melee_1H_Attack_Chop", "Melee_1H_Attack_Slice_Diagonal", "Melee_Block_Attack"]
+		_moves = ["chop", "slash", "bash"]
 		if _role == "vanguard":
-			_ready = "Melee_Blocking"
-			_hits = ["Melee_Block_Hit"]
+			_ready = "guard_shield"
+			_hits = ["hit_shield"]
 	elif r == "dagger":
-		_moves = ["Melee_1H_Attack_Stab", "Melee_1H_Attack_Slice_Diagonal"]
+		_moves = ["stab", "slash"]
 	else:
-		_moves = ["Melee_1H_Attack_Chop", "Melee_1H_Attack_Slice_Diagonal", "Melee_1H_Attack_Slice_Horizontal"]
+		_moves = ["chop", "slash", "sweep"]
 
 
 ## Each body idles at its own pace; every change of clip cross-fades.
@@ -446,7 +462,7 @@ func _pace() -> void:
 	_ap.speed_scale = _rate
 
 
-## Whether a pack's clips move it (true) or its joints are turned in code (false).
+## Whether clips move it.
 func animated() -> bool:
 	return _ap != null
 
@@ -520,26 +536,28 @@ func _attack_anim() -> String:
 	if not _moves.is_empty():
 		return _moves[(_swings + int(_phase * 10)) % _moves.size()]
 	match _role:
-		"vanguard": return "Melee_1H_Attack_Chop"
-		"reaper": return "Melee_Dualwield_Attack_Slice"
-		"hexer", "mender": return "Ranged_Magic_Shoot"
-	return "Melee_1H_Attack_Slice_Diagonal"
+		"vanguard": return "chop"
+		"reaper": return "slash_dual"
+		"hexer", "mender": return "cast"
+	return "slash"
 
 
-## A pack body that fell gets up where it lies (a skeleton pulls its bones back together); false if it cannot (a
+## A body that fell gets up where it lies (a skeleton pulls its bones back together); false if it cannot (a
 ## monster with a rig of its own: the figure builds it anew).
 func get_up() -> bool:
 	if _ap == null or not _qa.is_empty() or not _scattered:
 		return false
-	var a := "Skeletons_Death_Resurrect" if _kit.has_meta("bones") else "Skeletons_Awaken_Floor"
+	var bones := _kit.has_meta("bones")
+	var a := "rise_bones" if bones else ("get_up" if _backwards() else "push_up")
+	var rate := 1.4 if bones else 1.35
 	if not _ap.has_animation(a):
 		return false
 	_scattered = false
 	_ap.play(a, 0.2)
-	_ap.speed_scale = 1.7
+	_ap.speed_scale = rate
 	_act = a
 	_act_land = 0.0
-	_act_rate = 1.7
+	_act_rate = rate
 	return true
 
 
@@ -548,10 +566,10 @@ func spawn() -> bool:
 	if _ap == null or not _qa.is_empty():
 		return false
 	var bones := _kit.has_meta("bones")
-	var a := "Skeletons_Spawn_Ground" if bones else "Spawn_Ground"
+	var a := "climb_out_bones" if bones else "climb_out"
 	if not _ap.has_animation(a):
 		return false
-	var rate := 2.0 if bones else 1.1
+	var rate := 1.6 if bones else 1.35
 	_ap.play(a, 0.0)
 	_ap.seek(0.0, true)
 	_ap.speed_scale = rate
@@ -563,8 +581,8 @@ func spawn() -> bool:
 
 ## A5: keeps a long spell going (the title's necromancer over the fire).
 func cast_loop() -> void:
-	if _ap and _ap.has_animation("Ranged_Magic_Spellcasting"):
-		_idle = "Ranged_Magic_Spellcasting"   # looped by KayKit.library()
+	if _ap and _ap.has_animation("chant"):
+		_idle = "chant"   # looped by KayKit.library()
 		_ap.play(_idle)
 
 
@@ -575,7 +593,7 @@ func hit() -> void:
 		return
 	if _act != "" and not (_act in _hits) and _act != str(_qa.get("hit", "")):
 		return
-	var pool: Array = ["Hit_A", "Hit_B"] if _hits[0] == "Melee_Block_Hit" and _idle != "Melee_Blocking" else _hits
+	var pool: Array = ["hit", "hit_low"] if _hits[0] == "hit_shield" and _idle != "guard_shield" else _hits
 	var a: String = _qa.get("hit", "") if not _qa.is_empty() else pool[(_swings + int(_t * 7.0)) % pool.size()]
 	_act_play(a, 0.0, 2.4, 0.04)
 
@@ -589,11 +607,11 @@ func still() -> void:
 		_ap.pause()
 
 
-func can_lie() -> bool:   # a pack body with a death of its own
+func can_lie() -> bool:   # a body with a death of its own
 	return _ap != null and _qa.has("death") and _ap.has_animation(_qa.death)
 
 
-## A pack body lying dead: the last moment of its own death, held. An animation moves no bone before the body is in the tree.
+## A body lying dead: the last moment of its own death, held. An animation moves no bone before the body is in the tree.
 func laid() -> void:
 	if not is_inside_tree():
 		await tree_entered
