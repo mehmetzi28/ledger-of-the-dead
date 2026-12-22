@@ -101,13 +101,17 @@ static func _top():
 		if L_Screens.native: return L_Screens.bm_html()   # B2
 		return winP("bm", "Black market", L_UiTown.bmHTML(J.ge(J.length_((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv"))), L_GameData.bagMax())))
 	var _f38 = func():
+		if L_Screens.native: return L_ScreensHouses.pit_html()   # B6
 		return L_UiTown.pitHTML()
 	var _f39 = func():
+		if L_Screens.native: return L_ScreensHouses.crypt_html()   # B6
 		return L_UiTown.cryptHTML()
 	var _f40 = func():
+		if L_Screens.native: return L_ScreensHouses.library_html()   # B6
 		var _t41 = L_UiTown.apprHTML()
 		return J.add(winP("lib", "The Library", (_t41 if (_t41 is Array or _t41 is Dictionary or (_t41 and _t41 == _t41)) else "<p class=\"lede\">Apprentices come to the Library at level 2.</p>")), L_UiTown.researchHTML())
 	var _f42 = func():
+		if L_Screens.native: return L_ScreensHouses.temple_html()   # B6
 		return winP("tpl", "The Temple", L_UiTown.faithHTML())
 	var _f43 = func():
 		if L_Screens.native: return L_ScreensHero.skills_html()   # B4
@@ -259,7 +263,7 @@ static func townHTML():
 		else: J.sk(L_UiIcons.ui, "tab", "gates")
 		pass
 	var cur = homeOf((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")))
-	var h = J.add(J.add(L_UiPanels.notesHTML(), (L_UiTown.dawnHTML() if ((J.t(L_GameBoard.dawnDue()) or J.t((L_UiIcons.ui.get("dawn") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "dawn")))) and J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")) else "")), spendStrip())
+	var h = J.add(J.add(L_UiPanels.notesHTML(), ((L_ScreensHouses.dawn_html() if L_Screens.native else L_UiTown.dawnHTML()) if ((J.t(L_GameBoard.dawnDue()) or J.t((L_UiIcons.ui.get("dawn") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "dawn")))) and J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")) else "")), spendStrip())
 	var _f2 = func(H_1 = null, i = null):
 		var n = (J.mcall(H_1, "n", []) if J.t((H_1.get("n") if H_1 is Dictionary else J.g(H_1, "n"))) else 0.0)
 		return ((((((((((("<button class=\"tab\" role=\"tab\" data-a=\"tab\" data-k=\"" + J.s((H_1.get("id") if H_1 is Dictionary else J.g(H_1, "id")))) + "\" aria-keyshortcuts=\"") + J.s(J.add(i, 1.0))) + "\" aria-selected=\"") + J.s(J.eq(cur, H_1))) + "\">") + J.s((H_1.get("name") if H_1 is Dictionary else J.g(H_1, "name")))) + ((" &middot; " + J.s(n)) if (n is Array or n is Dictionary or (n and n == n)) else "")) + "<kbd aria-hidden=\"true\">") + J.s(J.add(i, 1.0))) + "</kbd></button>")
