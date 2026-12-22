@@ -770,7 +770,7 @@ func _town(w: Dictionary) -> void:
 			var bd := SphereMesh.new()
 			bd.radius = 0.1
 			bd.height = 0.2
-			var b := _mesh(p, bd, Vector3(0.55, top + 0.15, 0), _mat("badge", Color("c9a24a"), 3.0))
+			var b := _mesh(p, bd, Vector3(0.55, top + 0.15, 0), _mat("badge", Color("c9a24a"), 0.8))
 			b.set_meta("y0", b.position.y)
 			_bob.append(b)
 		_clickable(p, "tsel", k, 0.7, top + 0.4)

@@ -85,10 +85,10 @@ static func _top():
 	var _f18 = func(n_9 = null):
 		return (("attackers have " + J.s(L_GamePhasesTown.b100((J.n(SIEGE_BELL) * J.n(n_9))))) + "% less HP")
 	var _f19 = func(n_10 = null):
-		return (("waves 2 and 3 mend you for " + J.s(L_GamePhasesTown.b100((J.n(SIEGE_APO) * J.n(n_10))))) + "% of max HP")
+		return (("each wave after the first mends you for " + J.s(L_GamePhasesTown.b100((J.n(SIEGE_APO) * J.n(n_10))))) + "% of max HP")
 	var _f20 = func(n_11 = null):
 		return (("sieges pay " + J.s(L_GamePhasesTown.b100((J.n(SIEGE_WAR) * J.n(n_11))))) + "% more gold")
-	J.call_static("Object", "assign", [L_GamePhasesTown.SIEGE_PERK, {"yard": {"t": _f15, "d": (("Reserve minions on the wall have +" + J.s(L_GamePhasesTown.b100(SIEGE_YARD))) + "% max HP per level.")}, "library": {"t": _f16, "d": (("The Inquisitor Captain has " + J.s(L_GamePhasesTown.b100(SIEGE_LIB))) + "% less HP per level.")}, "embalm": {"t": _f17, "d": "When a siege is won, one fallen attacker is kept in the Embalmery, if there is room."}, "bell": {"t": _f18, "d": (("Attackers have " + J.s(L_GamePhasesTown.b100(SIEGE_BELL))) + "% less HP per level.")}, "apoth": {"t": _f19, "d": (("Waves 2 and 3 mend you for " + J.s(L_GamePhasesTown.b100(SIEGE_APO))) + "% of your max HP per level.")}, "war": {"t": _f20, "d": (("Sieges pay " + J.s(L_GamePhasesTown.b100(SIEGE_WAR))) + "% more gold per level.")}}])
+	J.call_static("Object", "assign", [L_GamePhasesTown.SIEGE_PERK, {"yard": {"t": _f15, "d": (("Reserve minions on the wall have +" + J.s(L_GamePhasesTown.b100(SIEGE_YARD))) + "% max HP per level.")}, "library": {"t": _f16, "d": (("The Inquisitor Captain has " + J.s(L_GamePhasesTown.b100(SIEGE_LIB))) + "% less HP per level.")}, "embalm": {"t": _f17, "d": "When a siege is won, one fallen attacker is kept in the Embalmery, if there is room."}, "bell": {"t": _f18, "d": (("Attackers have " + J.s(L_GamePhasesTown.b100(SIEGE_BELL))) + "% less HP per level.")}, "apoth": {"t": _f19, "d": (("Each wave after the first mends you for " + J.s(L_GamePhasesTown.b100(SIEGE_APO))) + "% of your max HP per level.")}, "war": {"t": _f20, "d": (("Sieges pay " + J.s(L_GamePhasesTown.b100(SIEGE_WAR))) + "% more gold per level.")}}])
 	EMB_RAISING = false
 
 static func clearsN():

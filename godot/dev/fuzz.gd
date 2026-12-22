@@ -1,7 +1,7 @@
 extends SceneTree
 # Random presses straight on the rules (no client): every button and choice the page, the rail and the fight bar
 # offer, from a save, checking each answer. Much faster than --hunt, so it reaches far more states.
-#   godot --headless --path godot -s res://dev/fuzz.gd -- --save=res://tests/fixtures/saves/day101.json --n=3000 --seed=1 [--lang=tr] [--rt=25]
+#   godot --headless --path godot -s res://dev/fuzz.gd -- --save=res://tests/fixtures/saves/day101.json --n=3000 --seed=1 [--lang=tr] [--rt=25] [--html]
 # Fails (exit 1) and prints "FUZZ BAD" on: a press the rules threw on, broken words in what is shown (undefined, NaN,
 # [object...), a number in the save that is not finite, a broken invariant of the tests (game_tests.gd invariants), and a save that changes when it is written
 # out and read back in (every --rt presses in town: the file and the save code). --ngp=K starts New Game+ every K
@@ -14,6 +14,7 @@ const BAD_RX := "undefined|\\bNaN\\b|\\[object|\\bInfinity\\b|\\{t1\\}"
 var br
 var bad := 0
 var seen := {}
+var acts_ok := {}   # the actions the pages know: a native screen's data has other fields called "a"
 
 
 func press(a: String, k) -> Dictionary:
@@ -26,7 +27,7 @@ func walk(n, out: Array) -> void:
 	if n is Array:
 		for x in n: walk(x, out)
 	elif n is Dictionary:
-		if n.has("a") and not (str(n.a) in SKIP):
+		if n.get("a") is String and acts_ok.has(n.a) and not (n.a in SKIP):
 			if n.get("t") == "sel":
 				for o in n.get("opts", []):
 					if not o.get("on", false): out.append([str(n.a), o.v])
@@ -37,7 +38,7 @@ func walk(n, out: Array) -> void:
 
 
 func report(i: int, what: String, msg: String) -> void:
-	var key := what + "|" + msg.left(120)
+	var key := msg.left(120) if msg.begins_with("invariant") else what + "|" + msg.left(120)   # a broken invariant stays broken: said once
 	if seen.has(key): return
 	seen[key] = true
 	bad += 1
@@ -112,6 +113,8 @@ func _init() -> void:
 	L_Order.run_all()
 	br = J.get_global("__bridge")
 	J.mcall(br, "handle", [{"cmd": "seed", "n": float(o.get("seed", "1"))}])
+	J.mcall(br, "handle", [{"cmd": "native", "v": not o.has("html")}])   # as the client plays (B rounds): the native screens' data; --html: the pages alone
+	for k in J.to_array(J.call_static("Object", "keys", [L_UiInput.ACTIONS])): acts_ok[J.s(k)] = true
 	var src := str(o.get("save", "res://tests/fixtures/saves/day26.json"))
 	var r = J.mcall(br, "handle", [{"cmd": "load_json", "save": J.json_parse(FileAccess.get_file_as_string(src))}])
 	if not r.ok:
@@ -149,7 +152,10 @@ func _init() -> void:
 			report(i, last, "nothing to press in %s" % mode)
 			pool = [["town", null], ["tab", "h-valley"]]
 		var tabs := pool.filter(func(p): return p[0] == "tab")
-		var pick: Array = pool[rng.randi() % pool.size()]
+		var kinds := {}   # a kind of press first, then one of its keys: tabs and long shelves would drown out the rest
+		for p in pool: kinds.get_or_add(p[0], []).append(p)
+		var some: Array = kinds[kinds.keys()[rng.randi() % kinds.size()]]
+		var pick: Array = some[rng.randi() % some.size()]
 		if not tabs.is_empty() and rng.randf() < 0.15: pick = tabs[rng.randi() % tabs.size()]
 		last = "%s:%s on %s/%s day %s" % [pick[0], pick[1], mode, st.get("tab", ""), st.get("day", "?")]
 		acts[pick[0]] = int(acts.get(pick[0], 0)) + 1
@@ -159,7 +165,7 @@ func _init() -> void:
 			report(i, last, "error: %s" % r.get("error"))
 			r = J.mcall(br, "handle", [{"cmd": "state"}])
 			continue
-		var txt := JSON.stringify(r.state.get("page", [])) + JSON.stringify(r.state.get("rail", [])) + JSON.stringify(r.state.get("buttons", [])) + JSON.stringify(r.state.get("text", "")) + JSON.stringify(r.get("events", []))
+		var txt := JSON.stringify(r.state.get("page", [])) + JSON.stringify(r.state.get("rail", [])) + JSON.stringify(r.state.get("screens", {})) + JSON.stringify(r.state.get("buttons", [])) + JSON.stringify(r.state.get("text", "")) + JSON.stringify(r.get("events", []))
 		var m := bad_rx.search(txt)
 		if m: report(i, last, "'%s' in ...%s..." % [m.get_string(), txt.substr(maxi(0, m.get_start() - 100), 200)])
 		var nf := []

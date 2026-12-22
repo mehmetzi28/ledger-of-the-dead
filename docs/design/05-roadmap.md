@@ -47,7 +47,7 @@ for a gap: **O10** (pictures) needs lane B free, and **C1** (safe saves) went in
 |---|---|---|---|
 | 1 | O1 graveyard (PR #220), O2 weapons | - | R114 build paths (running), C1 safe saves (done) |
 | 2 | O3 town | B1 gates and valley (done), B2 town and market (done) | C2 balance leftovers |
-| 3 | O4 gate rooms, O5 nature | B3 army (done), B4 hero and gear (done) | C3 bug hunt 6 |
+| 3 | O4 gate rooms, O5 nature | B3 army (done), B4 hero and gear (done) | C3 bug hunt 6 (done) |
 | 4 | O6 bodies, O7 creatures and bosses | B5 Ledger and Codex (done), B6 town houses (done) | C4 speed check |
 | 5 | O8 clips, O9 effects | B7 fewer clicks, B8 one hand for text | C5 plain GDScript (fills gaps) |
 | 6 | O10 pictures, O11 packs out | (free for O10) | C6 last bug hunt, then C7 Mehmet plays |
@@ -101,7 +101,7 @@ Mehmet named "Menus and text" the weakest part and chose to **redesign the layou
 | # | Round | Why | Done when |
 |---|---|---|---|
 | **C2** | **Balance leftovers** | after R114: evening gold from day 81 (8-10k, target 10-20k), the abbey opening in 7 of 8 games (target half), sieges held 91% (B19); the rival too easy in early gates and nearly unbeatable in the Hollow Cathedral (B18). Re-measure the "each system off" table a few switches at a time | B18 and B19 closed with 24 bots |
-| **C3** | **Bug hunt 6** | after the first screen and town rounds: rules fuzz on day 26, day 101 and New Game+, real clicks on every rebuilt page, every room and town state looked at in both languages | nothing open; each fix has a test |
+| **C3** | **Bug hunt 6** (done) | after the first screen and town rounds: rules fuzz on day 26, day 101 and New Game+, real clicks on every rebuilt page, every room and town state looked at in both languages | nothing open; each fix has a test |
 | **C4** | **Speed check** | new bodies are heavier. Measure on Mehmet's PC (165-390 fps before) and with Low and Medium; shorten the slowest first looks at big pages | no place slower than 10% under the old numbers; Low still runs on a weak laptop |
 | **C5** | **Plain GDScript** | the hottest translated rules rewritten as typed code, with identical bot output. Invisible to the player, so it only fills gaps | several small PRs |
 | **C6** | **Last bug hunt** | a full pass after O11: whole games from day 1 with the guide on, New Game+, sieges, all bosses, old saves | a clean run of everything in CI and by hand |
@@ -160,6 +160,7 @@ Phase 11 rounds join this table as they merge.
 | Hero and gear pages | B4 | #234 | the skills are one tree of pictures, a column a path from the first skill to its two capstones, with the signature and ultimates under them and the picked one's card beside; you stand turning with your three pieces round you, the bag beside you as pictures, sorted and filtered by signs, and one card for everything a piece can have done to it; a piece is dragged on and off; loadouts are three banners; the Heartforge shows the heart, the place and the sockets on one card; recipes are vessels, scars one line each, the purse a tile a coin; no rule changes |
 | Ledger and Codex pages | B5 | #237 | the Ledger has six tabs instead of eight: runs, deaths and the play log are views of the Records, How to play is a page of the Codex; the Memorial opens on its stones, titles are families of medals, the Bestiary is a row of gates over the creatures' faces with one card, the Codex is shelves of signs with a search that lists the cards a word is on; typing in a page's text field reaches the rules again; no rule changes |
 | Town house pages | B6 | #238 | the Pit is a ring: your fighters, theirs, the order and the bet, the ladder of thirty as five shields; its shop is the beaten champions by face. The crypt is a plan of rooms with who stands in each and what is set, the picked room or the bare rock open under it. The Library asks where an apprentice goes first: the gates as two rows of letters with the chance in each, seven signs for the posts, and research as four small trees with one card. The Temple is a row of altars, or your own god with its boons as a ladder. The dawn fits one view, its plan on top: pictures drop into three watches, and every report opens its page; no rule changes |
+| Bug hunt 6 | C3 | #239 | random play, real clicks and a look at every room and town state after the rebuilds: the army cap holds when the Crypt is unpaid or burns with squads out, the Successor's count and a squad's road event survive a load, no banner hangs over the town, about 20 unreachable Turkish lines are back (a test checks every entry) and the test runner fails when no test ran |
 
 ## Ride-alongs
 
