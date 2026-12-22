@@ -239,7 +239,7 @@ static func _top():
 				L_GameRuns.act("sk:reap")
 				J.fcall(eq, [(300000.0 - J.n((b_3.get("hp") if b_3 is Dictionary else J.g(b_3, "hp")))), (2.0 * J.n(d_1))])
 			var _f17 = func():
-				var t_4 = J.fcall(foe, [{"hp": 1000000.0}])
+				var t_4 = J.fcall(foe, [{"hp": 1000000.0, "noPoison": true}])
 				J.fcall(arena, [[t_4]])
 				J.fcall(fix, [0.5])
 				J.sk(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "skills"), "soulwell", 2.0)
@@ -248,6 +248,9 @@ static func _top():
 				L_GameRuns.act("strike")
 				J.fcall(eq, [J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "mana"), ((3.0 + 1.0) + 2.0)])
 				J.fcall(eq, [(1000000.0 - J.n((t_4.get("hp") if t_4 is Dictionary else J.g(t_4, "hp")))), J.fcall(H, [((J.n(L_GamePlayer.pAtk()) * J.n(L_GameData.dmgMul())) * 1.3)])])
+				var t_p = J.fcall(foe, [{"hp": 1000000.0}])
+				L_GameMakes.struck(t_p, true)
+				J.fcall(ok, [J.n(t_p.dots.poison.d) > 0.0, "and leaves poison"])
 			var _f18 = func():
 				J.sk(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "skills"), "spear", 1.0)
 				J.sk(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "skills"), "reap", 1.0)
@@ -831,7 +834,7 @@ static func _top():
 				else: J.sk(b_7, "hp", 20.0)
 				J.sk((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "hp", (J.n(L_GamePlayer.pMax()) - 10.0))
 				L_GameRuns.healAlly((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), 110.0)
-				J.fcall(eq_2, [(b_7.get("hp") if b_7 is Dictionary else J.g(b_7, "hp")), (20.0 + J.m_round(((J.n(J.fcall(heal, [110.0])) - 10.0) * J.n(L_GameProgression.CAP_FEED)))), "half of the overheal"])
+				J.fcall(eq_2, [(b_7.get("hp") if b_7 is Dictionary else J.g(b_7, "hp")), minf(100.0, 20.0 + J.m_round((J.n(J.fcall(heal, [110.0])) - 10.0) * J.n(L_GameProgression.CAP_FEED) * (1.0 + L_GameMakes.RITE_HEAL * J.n(L_GameData.sk("sanguine"))))), "half of the overheal, Sanguine Rites on top"])
 				J.fcall(eq_2, [(a_3.get("hp") if a_3 is Dictionary else J.g(a_3, "hp")), 80.0])
 				J.fcall(setLvl_2, [50.0])
 				var e = J.fcall(foe_2, [{"hp": 0.0}])
@@ -841,7 +844,7 @@ static func _top():
 				else: J.sk(a_3, "hp", 10.0)
 				L_GameRuns.checkDeaths()
 				J.fcall(eq_2, [J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "hp"), J.add(1.0, J.fcall(heal, [J.m_round((J.n(L_GamePlayer.pMax()) * J.n(L_GameProgression.CAP_COV)))]))])
-				J.fcall(eq_2, [(a_3.get("hp") if a_3 is Dictionary else J.g(a_3, "hp")), (10.0 + J.m_round((100.0 * J.n(L_GameProgression.CAP_COV))))])
+				J.fcall(eq_2, [(a_3.get("hp") if a_3 is Dictionary else J.g(a_3, "hp")), (10.0 + J.n(L_GameMakes.mended(J.m_round((100.0 * J.n(L_GameProgression.CAP_COV))))))])
 			var _f72 = func():
 				J.fcall(fresh_2, [30.0])
 				J.fcall(learn, ["frost", 10.0])

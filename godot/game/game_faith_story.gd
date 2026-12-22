@@ -369,7 +369,7 @@ static func canCommand(role = null):
 	if (_t5 is Array or _t5 is Dictionary or (_t5 and _t5 == _t5)):
 		var _t6 = (not (J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "cmd")) and J.t(J.gi(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "cmd"), role))))
 		var _t7 = (_t6 if _t6 else L_GameBrew.xOrder(role))
-		_t5 = (_t7 if (_t7 is Array or _t7 is Dictionary or (_t7 and _t7 == _t7)) else L_GamePhyl.saintOrder(role))
+		_t5 = (_t7 if (_t7 is Array or _t7 is Dictionary or (_t7 and _t7 == _t7)) else (L_GameMakes.again(role) or J.t(L_GamePhyl.saintOrder(role))))
 	var _f8 = func(m = null):
 		return (J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0) if J.t(J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), role)) else J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), role))
 	var _t9 = _t5
@@ -386,7 +386,8 @@ static func command(role = null):
 	if r is Dictionary: r["cmd"] = ((r.get("cmd") if r is Dictionary else J.g(r, "cmd")) if J.t((r.get("cmd") if r is Dictionary else J.g(r, "cmd"))) else {})
 	else: J.sk(r, "cmd", ((r.get("cmd") if r is Dictionary else J.g(r, "cmd")) if J.t((r.get("cmd") if r is Dictionary else J.g(r, "cmd"))) else {}))
 	if J.t(J.gi((r.get("cmd") if r is Dictionary else J.g(r, "cmd")), role)):
-		if J.t(L_GamePhyl.saintOrder(role)):
+		if L_GameMakes.again(role): L_GameMakes.said(role)
+		elif J.t(L_GamePhyl.saintOrder(role)):
 			if r is Dictionary: r["saintN"] = (J.bor((r.get("saintN") if r is Dictionary else J.g(r, "saintN")), 0.0) + 1.0)
 			else: J.sk(r, "saintN", (J.bor((r.get("saintN") if r is Dictionary else J.g(r, "saintN")), 0.0) + 1.0))
 			pass

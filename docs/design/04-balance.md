@@ -29,6 +29,27 @@ bot (the Godot port plays the same dice, checked in R52 and at the cut-over).
 
 ## 4.2 Current measurements
 
+### R113, gear that plays differently (Godot, 2026-12-22, seeds 7700-7711, 12 full bots; 7700-7707, 8 market bots; 100 days)
+
+Worn gear now works through the army ([the round](rounds/R113-gear-that-plays-differently.md)), which made every fight easier until foes kept
+pace: `FOE_K` by gate (E 0%, D 3, C 8, B 12, A 7, S 6, SS 4), `TOWER_K` 5%, `RIVAL_K` 10% (`game_makes.gd`), `STIER_K` .75/1.65/4.5/5/6 -> 1.1/1.95/5.9/6.6/7.
+The recommended levels did not move. "Before" is R104's 24 bots.
+
+| Band | Target | Before (R104) | Gear, foes unchanged | After | Met? |
+|---|---|---|---|---|---|
+| Full clears | 1-3 over market | 88% | 91% | 89% (E 88, D 81, C 83, B 75, A 80, S 97, SS 98) | level with market, not over it |
+| Tower full | ~85-90 | 83.6 | 85.7 | 85.8 (81-89) | yes |
+| Sieges held | 80-87% | 86% of 187 | 91% of 89 | 89% of 94: t1 90, t2 89, t3 92, t4 81, t5 100 | 2 over: watch (B19) |
+| Rival won | 65-75% | 69% | 66% | 69% | yes |
+| Expedition nights held | 75-80% | 81% | 79% | 81% | at the edge |
+| Crypt raids repelled | 80-85% | - | 79% | 81% | yes |
+| Gold at day 100 | 10-20k | 10.8k (median 9.7k) | 6.9k | 6.8k (median 7.0k) | under: watch (B19) |
+| Abbey opened | about half | 11 of 24 | 11 of 12 | 11 of 12 | over: watch (B19) |
+| Market clears | ~85% | 87% | - | 90% (E 95, D 87, C 82, B 81, A 86, S 97) | 3 up: this bot leans on gear most |
+| Tower market | ~78 | 77.7 | - | 79.4 (75-84) | yes |
+
+What each piece, stat and skill is worth is measured with `godot/dev/worth_par.py` (the round's file has the table).
+
 ### R107, the New Game+ rival (Godot, 2026-12-18, seeds 7700-7711, 12 full bots: 100 days, then NG+1 to NG+5 at 60 days each)
 
 **Why.** B17: after R106 the rival won ~57% of New Game+ duels (118 duels here) against 65-75%. A per-duel log of the
@@ -253,6 +274,7 @@ Open problems first; the B-numbers are named by the roadmap.
 | B5 | Trial scores floor out for over-leveled players | Trials use Throne strength and a fair level per tier; foes carry kits. Revisit with boss kits | R1, R2 |
 | B6 | Balance has never been checked by a human | R41: still open, no log yet (see the play log table). The tool is ready: Records, Export play log, then the bot with `{"log":...}` (4.6) | R15, R41 |
 | B18 | The rival in a deep gate | R107: the rival's stats come from the top gate open to your level, but it takes the foe attack and armor of the gate it waits in (`DIFF.foeAtk`, `DIFF.armor`), so it is easy in the first three gates (~90%) and nearly unbeatable in the Hollow Cathedral (foe attack x9.45: 6 of 25 NG+ duels, 0 of 4 first-game). Both games' bands hold only as an average of the two. Idea: build the rival's gate factors from the gate its stats come from; then retune `RIVAL_HP`/`RIVAL_ATK` for the first game | R107 |
+| B19 | The purse and the abbey after R113 | the full bot ends with ~7k gold (band 10-20k), opens the abbey in 11 of 12 games (target about half) and holds 89% of sieges (80-87%): its army pays off sooner, so it empowers more and reads pages faster. Small sample; look again with 24 bots |
 
 **Closed:** B17, the New Game+ rival (R107, 4.2). The Rat Warren and sieges in New Game+ (R106, 4.2). B15 (rival won 58%) and B16 (the Tower's XP lifted the hero ~8 levels), both in R104 by fading the Tower's floor XP below the hero's level (4.2). B9 (expeditions too safe), B10 (full Tower low), B11 (B-gate tier advice), B12 (the abbey never opens), B13 (the Purge never fought), all in R102 (4.2). B2 (Constitution builds trailed Strength and Intelligence); B7 (Daily quest is a free stat point a day (~100 points over a game)); B8 (Hero could carry rooms alone, then fell far behind the army late); B14 (180 lines still English in Turkish mode). Their history is in [history/balance-to-r41.md](history/balance-to-r41.md).
 
@@ -281,7 +303,7 @@ Open problems first; the B-numbers are named by the roadmap.
 | Capstone and pact constants | `game_progression.gd` | Paths and New Game+ |
 | `NGP_FOE`, `NGP_REWARD`, `REC_NGP`, `ASC_*` | `game_data.gd`, `game_asc.gd` | Foe growth per ascension level (+15%), rewards (+20%, R106), how far the advice moves with it (.35, R106), and each rule's cost and reward |
 | `NGP_GATE`, `NGP_MATCH` | `game_data.gd` | R106: each gate's share of that growth (Warren .35, Crypt .7) and the share of fights built from the hero's level (sieges, the rival: 0) |
-| `STIER_K`, `STIER_PAY`, `STIER_NOTICE` | `game_siege2.gd` | Siege tier strength (R41: .75/1.65/4.5/5/6) and pay; the deeds that count as held sieges (R102) |
+| `STIER_K`, `STIER_PAY`, `STIER_NOTICE` | `game_siege2.gd` | Siege tier strength (R113: 1.1/1.95/5.9/6.6/7) and pay; the deeds that count as held sieges (R102) |
 | `CR_POW`, `CR_GAP`, `CR_TRAP` | `game_crypt.gd` | Crypt raid bands' strength (R41: 1.3), the gap between raids, trap costs |
 | `RANK_TIER`, `PG_TW_FLOOR`, `GI_GATES`, `PURGE_TBL` | `game_fights.gd` | R39: from which siege tier waves come in ranks, the Tower floor the phase gate starts on, the Grand Inquisitor's gates, the Purge's waves |
 | `EXP_*`, `RAID_K`, `RAID_MIN`/`MAX` | `game_exp.gd` | Expedition odds per step (cover, types, bonds, curse, press, the Inquisition's patrols `EXP_PATROL`) |

@@ -457,6 +457,7 @@ static func playerFalls():
 		else: J.sk(r, "revives", J.add(((r.get("revives") if r is Dictionary else J.g(r, "revives")) if J.t((r.get("revives") if r is Dictionary else J.g(r, "revives"))) else 0.0), 1.0))
 		if P_ is Dictionary: P_["hp"] = J.m_round((J.n(L_GamePlayer.pMax()) * (0.5 if J.t(L_GameData.hasFlag("deathless")) else 0.3)))
 		else: J.sk(P_, "hp", J.m_round((J.n(L_GamePlayer.pMax()) * (0.5 if J.t(L_GameData.hasFlag("deathless")) else 0.3))))
+		if not J.t(L_GameData.hasFlag("deathless")): L_GameMakes.rise()
 		J.fcall(L_GameRuns.log_, [(("Your armor refuses to break. You rise at " + J.s((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")))) + " HP."), "ok"])
 		return false
 	if ((J.t(L_GamePantheon.blessed("hon")) and not J.t((r.get("tw") if r is Dictionary else J.g(r, "tw")))) and not J.t((r.get("grace") if r is Dictionary else J.g(r, "grace")))):
@@ -531,7 +532,7 @@ static func sellJunk():
 	return {"n": (float(list.size()) if list is Array else J.length_(list)), "g": g}
 
 static func addDot(u = null, k = null, d = null, t = null):
-	d = J.m_round(L_GameForge.hfPoison(u, k, d))
+	d = J.m_round(L_GameMakes.wound(u, L_GameForge.hfPoison(u, k, d)))
 	if (((((J.lt(d, 1.0) or not J.gt((u.get("hp") if u is Dictionary else J.g(u, "hp")), 0.0)) or J.t(L_GamePhasesTown.hasAff(u, "warded"))) or J.t(L_GameSkillsMarket.hasTrait(u, "warded"))) or ((k is String and k == "burn") and J.t(L_GameSkillsMarket.hasTrait(u, "cinderborn")))) or ((k is String and k == "poison") and J.t((u.get("noPoison") if u is Dictionary else J.g(u, "noPoison"))))):
 		return null
 	if (k is String and k == "burn"):
@@ -680,6 +681,7 @@ static func setRow(uid = null):
 	if ((m is Array or m is Dictionary or (m and m == m)) and not J.t((m.get("wall") if m is Dictionary else J.g(m, "wall")))):
 		if m is Dictionary: m["row"] = ("b" if J.eq(rowOf(m), "f") else "f")
 		else: J.sk(m, "row", ("b" if J.eq(rowOf(m), "f") else "f"))
+		J.del(m, "fly")   # a winged construct that took to the back row lands: the row you pick counts at once
 		pass
 
 static func tauntPool(alive = null):
@@ -1518,6 +1520,7 @@ static func roomStart(list = null):
 		pass
 	planFoes()
 	L_GameProgression.progRoom()
+	L_GameMakes.room()
 
 static func foeRise(list = null):
 	L_GameProgression.progFoes(list)

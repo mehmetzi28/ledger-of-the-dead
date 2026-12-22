@@ -1,0 +1,22 @@
+{
+ "MAKES": {
+  "wa": {"name": "Blade", "desc": "your Strike marks its target: your minions deal #% more damage to it until the end of your next turn. Grows with Strength."},
+  "wb": {"name": "Staff", "desc": "each skill you cast rouses the dead: your minions deal #% more damage this turn. Grows with Intelligence."},
+  "aa": {"name": "Plate", "desc": "your minions in the front row take #% less damage. Grows with Constitution."},
+  "ab": {"name": "Robe", "desc": "your minions start each room warded for #% of their max HP, and your Bone Ward adds as much again. Grows with Will."},
+  "ta": {"name": "Talisman", "desc": "the first skill you cast in each room costs no mana and is ready again at once."},
+  "tb": {"name": "Rosary", "desc": "every body left lying in the room gives your minions #% more damage, up to four bodies."},
+  "tc": {"name": "Token", "desc": "your strongest minion deals #% more damage."}
+ },
+ "MAKE_LEAN": {"wa": "strength", "wb": "intelligence", "aa": "constitution", "ab": "will"},
+ "MAKE_V": {"wa": 24, "wb": 16, "aa": 16, "ab": 10, "ta": 1, "tb": 6, "tc": 28},
+ "MAKE_TIER": [0.6, 0.7, 0.8, 0.9, 1, 1, 1],
+ "SET_RULE": {
+  "0": {"name": "The Swarm", "desc": "your minions deal 2% more damage for each of them standing"},
+  "1": {"name": "The Vault", "desc": "foes begin each room chilled for 2 turns"},
+  "2": {"name": "Smoulder", "desc": "poison, blight, bleeding and burns on your foes deal 50% more"},
+  "3": {"name": "The Choir", "desc": "each skill you cast heals every minion for 4% of its max HP"},
+  "4": {"name": "Thornwall", "desc": "foes that hit your front row take 25% of the blow back"},
+  "5": {"name": "Royal Command", "desc": "each order can be given twice in a room"}
+ }
+}

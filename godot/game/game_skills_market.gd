@@ -59,13 +59,13 @@ static func _top():
 	var _f1 = func(r = null):
 		return (("Hurl a lance of bone at your target for " + J.s((70.0 + (15.0 * J.n(r))))) + "% of your Strike plus Siphon. Pierces half of foe armor.")
 	var _f2 = func(r_1 = null):
-		return (("+" + J.s((6.0 * J.n(r_1)))) + "% max HP.")
+		return (("+" + J.s((6.0 * J.n(r_1)))) + "% max HP. Your minions gain +" + J.s(L_GameMakes.BONE_HP * J.n(r_1)) + "%.")
 	var _f3 = func(r_2 = null):
 		return (("Knit your minions back together. Each one heals " + J.s((15.0 + (8.0 * J.n(r_2))))) + "% of its max HP, and you and your army are cured of bleeding, burns, poison and blight.")
 	var _f4 = func(r_3 = null):
 		return (("Detonate a body that fell this room. Every foe takes " + J.s((60.0 + (20.0 * J.n(r_3))))) + "% of your Siphon, ignoring armor. That body can no longer be raised.")
 	var _f5 = func(r_4 = null):
-		return (("+" + J.s(r_4)) + " mana every turn in battle.")
+		return (("+" + J.s(r_4)) + " mana every turn in battle. Your minions deal +" + J.s(100.0 * L_GameMakes.WELL_K * J.n(r_4)) + "% damage to frozen or chilled foes.")
 	var _f6 = func(r_5 = null):
 		return ((("Your target takes " + J.s((15.0 + (10.0 * J.n(r_5))))) + "% more damage from every source for 3 turns.") + (" It is also Hexed: it deals 20% less damage for 2 turns." if J.ge(r_5, 3.0) else ""))
 	var _f7 = func(r_6 = null):
@@ -77,21 +77,21 @@ static func _top():
 	var _f10 = func(r_9 = null):
 		return (("+" + J.s((4.0 * J.n(r_9)))) + "% XP from kills.")
 	var _f11 = func(r_10 = null):
-		return (("Strike deals " + J.s((10.0 * J.n(r_10)))) + "% more damage.")
+		return (("Strike deals " + J.s((10.0 * J.n(r_10)))) + "% more damage and leaves poison that grows with your minions' total attack.")
 	var _f12 = func(r_11 = null):
 		return ((("Your minions deal " + J.s((20.0 + (15.0 * J.n(r_11))))) + "% more damage for 3 turns.") + (" They are also Hasted for 2 turns: each strikes again for 50% at the end of the turn." if J.ge(r_11, 3.0) else ""))
 	var _f13 = func(r_12 = null):
 		return (("+" + J.s((4.0 * J.n(r_12)))) + "% chance to raise the dead.")
 	var _f14 = func(r_13 = null):
-		return (("You take " + J.s((2.0 * J.n(r_13)))) + "% less damage.")
+		return (("You take " + J.s((2.0 * J.n(r_13)))) + "% less damage, and your front row " + J.s(L_GameMakes.HIDE_DR * J.n(r_13)) + "% less.")
 	var _f15 = func(r_14 = null):
-		return (("+" + J.s((8.0 * J.n(r_14)))) + "% healing received.")
+		return (("+" + J.s((8.0 * J.n(r_14)))) + "% healing received, for you and every minion.")
 	var _f16 = func(r_15 = null):
 		return (("Deal " + J.s((120.0 + (30.0 * J.n(r_15))))) + "% of your Siphon to your target, ignoring armor, doubled if it is below 35% HP.")
 	var _f17 = func(r_16 = null):
 		return (("Raising costs " + J.s((6.0 * J.n(r_16)))) + "% less mana.")
 	var _f18 = func(r_17 = null):
-		return (("+" + J.s((5.0 * J.n(r_17)))) + "% max mana.")
+		return (("+" + J.s((5.0 * J.n(r_17)))) + "% max mana. " + ("Once" if J.eq(r_17, 1.0) else J.s(r_17) + " times") + " a room, a minion that would fall stays up at " + J.s(100.0 * L_GameMakes.WILL_HP) + "% HP for " + J.s(L_GameMakes.WILL_COST) + " mana.")
 	var _f19 = func(r_18 = null):
 		return (((("Deal " + J.s(J.m_round((J.n(J.add(L_GameData.LANCE_BASE, (J.n(L_GameData.LANCE_STEP) * J.n(r_18)))) * 100.0)))) + "% of your Siphon as frost to your target and freeze it for a turn (bosses resist ") + J.s(((100.0 - J.n(L_GameData.LANCE_BOSS)) - (10.0 * J.n(r_18))))) + "% of the time). The foes beside it are Chilled for a turn.")
 	var _f20 = func(r_19 = null):
@@ -439,6 +439,7 @@ static func useSkill(id = null, t = null):
 	else: J.sk(r, "soS", 1.0)
 	L_GameAbbey.marginSkill(r, t, mg)
 	L_GameForge.hfSkill()
+	L_GameMakes.cast()
 	if r is Dictionary: r["naveU"] = 1.0
 	else: J.sk(r, "naveU", 1.0)
 	if r is Dictionary: r["lastSk"] = id
@@ -446,7 +447,7 @@ static func useSkill(id = null, t = null):
 	L_GameRift.sigMirror(r)
 	if r is Dictionary: r["cd"] = ((r.get("cd") if r is Dictionary else J.g(r, "cd")) if J.t((r.get("cd") if r is Dictionary else J.g(r, "cd"))) else {})
 	else: J.sk(r, "cd", ((r.get("cd") if r is Dictionary else J.g(r, "cd")) if J.t((r.get("cd") if r is Dictionary else J.g(r, "cd"))) else {}))
-	J.si((r.get("cd") if r is Dictionary else J.g(r, "cd")), id, (0.0 if J.gt(fl, 1.0) else L_GameResearch.rsCd((J.n(J.add((s.get("cd") if s is Dictionary else J.g(s, "cd")), 1.0)) - J.n((L_GamePantheon.faithBlastCd() if (id is String and id == "blast") else 0.0))))))
+	J.si((r.get("cd") if r is Dictionary else J.g(r, "cd")), id, L_GameMakes.cooldown((0.0 if J.gt(fl, 1.0) else L_GameResearch.rsCd((J.n(J.add((s.get("cd") if s is Dictionary else J.g(s, "cd")), 1.0)) - J.n((L_GamePantheon.faithBlastCd() if (id is String and id == "blast") else 0.0))))), 0.0 if J.t(fl) else L_GameFaithStory.skCost(s)))
 	L_GamePlayer.tally(("sk_" + J.s(id)))
 	L_GamePhyl.corrSkill(id)
 	if (id is String and id == "blast"):

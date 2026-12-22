@@ -78,7 +78,7 @@ static func makeEnemy(di = null, lvl = null, boss = null):
 		pass
 	var er = (1.0 if (boss is Array or boss is Dictionary or (boss and boss == boss)) else J.m_random())
 	var elite = J.lt(er, L_GameGateRules.eliteChance())
-	var s = L_GamePlayer.mobStats(di, lvl, hf, af, boss, elite)
+	var s = L_GameMakes.foe(L_GamePlayer.mobStats(di, lvl, hf, af, boss, elite), L_GameMakes.gate_k(di))
 	var _o3 = L_GameData.S
 	var _t4 = J.n((_o3.get("uid") if _o3 is Dictionary else J.g(_o3, "uid")))
 	if _o3 is Dictionary: _o3["uid"] = _t4 + 1.0
@@ -682,7 +682,7 @@ static func hurtAlly(a = null, d = null, ty = null):
 	if ((J.eq((a.get("id") if a is Dictionary else J.g(a, "id")), "p") and J.gt(d, 0.0)) and J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")))):
 		J.sk((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "hurt", true)
 		pass
-	if (((((((J.gt(d, 0.0) and J.le((a.get("hp") if a is Dictionary else J.g(a, "hp")), 0.0)) and (not J.eq((a.get("id") if a is Dictionary else J.g(a, "id")), "p"))) and not J.t(L_GameArmy.mfSave(a))) and not J.t(L_GameKits.echoCall(a))) and not J.t(L_GameGateRules.stitchUp(a))) and not J.t(L_GamePantheon.faithSave(a))) and not J.t(L_GamePhyl.formWard(a))):
+	if (((((((J.gt(d, 0.0) and J.le((a.get("hp") if a is Dictionary else J.g(a, "hp")), 0.0)) and (not J.eq((a.get("id") if a is Dictionary else J.g(a, "id")), "p"))) and not J.t(L_GameArmy.mfSave(a))) and not J.t(L_GameKits.echoCall(a))) and not J.t(L_GameGateRules.stitchUp(a))) and not J.t(L_GamePantheon.faithSave(a))) and not J.t(L_GamePhyl.formWard(a))) and not L_GameMakes.hold(a):
 		L_Fx.fxe("death", a)
 		L_GameKits.echoBomb(a)
 		L_GameAbbey.chainSpear()
@@ -721,7 +721,7 @@ static func allyDr(a = null, d = null):
 		d = L_GamePhyl.formDr(d)
 		pass
 	d = L_GameSpirit.soDr(a, d)
-	return d
+	return L_GameMakes.taken(a, d)
 
 static func healAlly(a = null, h = null):
 	if J.eq((a.get("id") if a is Dictionary else J.g(a, "id")), "p"):
@@ -731,6 +731,8 @@ static func healAlly(a = null, h = null):
 			pass
 		h = J.m_round((J.n(h) * J.n(L_GamePhyl.formHealK())))
 		pass
+	else:
+		h = L_GameMakes.mended(h)
 	if (J.t((a.get("dots") if a is Dictionary else J.g(a, "dots"))) and J.t(J.g((a.get("dots") if a is Dictionary else J.g(a, "dots")), "blight"))):
 		h = J.m_round((J.n(h) * J.n(L_GameGateRules.BLIGHT_HEAL)))
 		pass
@@ -804,8 +806,9 @@ static func studyFoe(name = null, x = null):
 static func killPowers():
 	var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 	if J.t(L_GameData.hasFlag("soulharvest")):
-		if P_ is Dictionary: P_["mana"] = J.m_min_v([L_GamePlayer.pMana(), J.add((P_.get("mana") if P_ is Dictionary else J.g(P_, "mana")), 6.0)])
-		else: J.sk(P_, "mana", J.m_min_v([L_GamePlayer.pMana(), J.add((P_.get("mana") if P_ is Dictionary else J.g(P_, "mana")), 6.0)]))
+		if P_ is Dictionary: P_["mana"] = J.m_min_v([L_GamePlayer.pMana(), J.add((P_.get("mana") if P_ is Dictionary else J.g(P_, "mana")), 10.0)])
+		else: J.sk(P_, "mana", J.m_min_v([L_GamePlayer.pMana(), J.add((P_.get("mana") if P_ is Dictionary else J.g(P_, "mana")), 10.0)]))
+		L_GameMakes.refund()
 		pass
 	if J.t(L_GameData.hasFlag("censer")):
 		if P_ is Dictionary: P_["mana"] = J.m_min_v([L_GamePlayer.pMana(), J.add((P_.get("mana") if P_ is Dictionary else J.g(P_, "mana")), 10.0)])
@@ -984,7 +987,7 @@ static func plagueJump(tg = null):
 	return (" and its plague jumps to " + J.s((to.get("name") if to is Dictionary else J.g(to, "name"))))
 
 static func breakK(m = null, tg = null):
-	return ((1.25 if (J.t(L_GameSkillsMarket.hasTrait(m, "bonebreaker")) and J.t(L_GameGateRules.hasSt(tg, "sundered"))) else 1.0) * J.n(L_GameAbbey.bondEchoK(m, tg)))
+	return ((1.25 if (J.t(L_GameSkillsMarket.hasTrait(m, "bonebreaker")) and J.t(L_GameGateRules.hasSt(tg, "sundered"))) else 1.0) * J.n(L_GameAbbey.bondEchoK(m, tg)) * L_GameMakes.hit_k(m, tg))
 
 static func mCritCh(m = null):
 	return J.add(J.add(J.add((0.25 if J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "striker") else 0.0), L_GameValley.mistCrit()), (L_GameFaithStory.BLOOD_OATH if J.t(L_GameFaithStory.hasMod("gravepact", "a")) else 0.0)), L_GameSkillsMarket.markV(m, "marksman"))
@@ -1061,11 +1064,7 @@ static func act(kind = null):
 			L_GameGateRules.frostbreak(t)
 			pass
 		L_GamePhyl.formStrike(t, d)
-		if ((J.t(L_GameData.hasFlag("echo")) and J.gt((t.get("hp") if t is Dictionary else J.g(t, "hp")), 0.0)) and (J.m_random() < 0.25)):
-			var d2 = J.fcall(hit, [(J.n(L_GamePlayer.pAtk()) * J.n(L_GameData.pierceMul(L_GamePlayer.strPen())))])
-			hurtFoe(t, d2, "phys")
-			J.fcall(log_, [(("Echo: the blade strikes again for " + J.s(d2)) + "."), "ok"])
-			pass
+		if J.t(L_GameData.hasFlag("echo")): L_GameMakes.echo(t)
 		if J.t(L_GameData.hasFlag("hellfire")):
 			for o in J.iter(liveFoes()):
 				if (not J.eq(o, t)):
@@ -1079,9 +1078,12 @@ static func act(kind = null):
 					return (not J.eq(x, t))
 				var o_1 = J.mc_filter(liveFoes(), _f1)
 				if J.t((float(o_1.size()) if o_1 is Array else J.length_(o_1))):
-					hurtFoe(L_GameData.pick(o_1), J.m_round((J.n(d) * 0.6)))
+					var arc = L_GameData.pick(o_1)
+					hurtFoe(arc, J.m_round((J.n(d) * 0.6)))
+					L_GameMakes.struck(arc)
 					pass
 				pass
+		L_GameMakes.struck(t, true)
 		pass
 	else:
 		if (kind is String and kind == "siphon"):
@@ -1106,6 +1108,7 @@ static func act(kind = null):
 			hurtFoe(t, d_1, "shad")
 			L_GameAbbey.SIPHONING = false
 			L_GamePhyl.formSiphon(t, d_1)
+			if J.t(L_GameData.hasFlag("echo")): L_GameMakes.echo(t)
 			if J.t(L_GameData.hasFlag("chorus")):
 				for o_2 in J.iter(liveFoes()):
 					if (not J.eq(o_2, t)):
@@ -1132,6 +1135,7 @@ static func act(kind = null):
 				else: J.sk(P_, "shield", J.m_min_v([J.m_round((J.n(L_GamePlayer.pMax()) * 0.6)), J.add((P_.get("shield") if P_ is Dictionary else J.g(P_, "shield")), w)]))
 				mark("p", 0.0, 0.0)
 				J.fcall(log_, [(("Bone Ward raised. You hold " + J.s((P_.get("shield") if P_ is Dictionary else J.g(P_, "shield")))) + " ward.")])
+				L_GameMakes.warded()
 				L_Fx.fxe("ward", P_)
 				pass
 			else:
@@ -1420,6 +1424,7 @@ static func act(kind = null):
 		if (((not J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p")) and J.t(L_GameSkillsMarket.markV(tg_1, "spiked"))) and J.gt((e.get("hp") if e is Dictionary else J.g(e, "hp")), 0.0)):
 			hurtFoe(e, J.m_max_v([1.0, J.m_round(((J.n(d_3) * J.n(L_GameSkillsMarket.markV(tg_1, "spiked"))) * (1.0 - J.n(L_GameData.foeArmor()))))]))
 			pass
+		L_GameMakes.thorns(e, tg_1, d_3)
 		if (J.le((tg_1.get("hp") if tg_1 is Dictionary else J.g(tg_1, "hp")), 0.0) and (not J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p"))):
 			J.fcall(log_, [(J.s((tg_1.get("nick") if tg_1 is Dictionary else J.g(tg_1, "nick"))) + " is down."), "bad"])
 			L_GameNemesis.nemDown(e, tg_1)

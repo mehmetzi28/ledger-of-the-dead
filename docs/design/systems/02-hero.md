@@ -28,6 +28,10 @@ Frenzy, Reap, Hoarfrost Lance) with mana costs and cooldowns that reset each roo
 on a foe tick harder per wound). Five ultimates (Death's Toll, Unholy Resurrection, Soul Prison, Requiem, The Long Name).
 **Endurance** (R11, `game_builds.gd`): past turn 5, Constitution adds damage every turn, up to +25%. At rank 3 each skill offers one of two
 upgrades (`SKILL_MODS`, `game_faith_story.gd`), each adding a mechanic, not more of the same number.
+**Passives that reach the army** (R113, `game_makes.gd`): Bone Armor also gives minions +3% max HP a rank, Calcified Hide the front
+row -3% damage taken, Sanguine Rites +8% healing on minions, Soul Well +8% minion damage to frozen or chilled foes,
+Necrotic Edge leaves poison on a Strike that grows with Command, and Deathless Will holds a falling minion at a quarter of its HP for 8
+mana, once a room a rank.
 **Signatures and runes** (R11 PR B, `game_builds.gd`): from level 40 the path with the most points gives a signature
 (Ossuary Gate, Exsanguinate, White Silence, Bloom of Ruin), 22 mana, once a room, a free action (key T). 16 skill runes,
 one slot per active, change how it works; Tower wardens, secret masters and Rift guardians drop them; swapped free in town.
