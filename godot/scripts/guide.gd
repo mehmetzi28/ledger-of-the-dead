@@ -104,16 +104,20 @@ func _place(mode: String) -> void:
 		right = main._log_panel.global_position.x
 	elif main._sheet.visible:
 		right = main._sheet.global_position.x
-	var w := clampf(right - left - 40.0, 300.0, 520.0)
+	var w := clampf(right - left - 40.0, 300.0, 520.0 if mode != "battle" else 380.0)
 	_card.custom_minimum_size.x = w
 	_card.size = Vector2(w, 0)   # the height its words need at this width (not what they asked for while it was narrow)
 	_card.position = Vector2(roundf((left + right) * 0.5 - w * 0.5), 62.0)
+	if mode == "battle":   # R115: the field is the whole window: the card keeps to its corner, clear of the fighters
+		_card.position = Vector2(12.0, 12.0)
 
 
 ## The bottom of the card on show (0 if none): a banner over the field goes below it, not over its buttons.
 func card_bottom() -> float:
 	if _card == null or not is_instance_valid(_card) or not _card.visible:
 		return 0.0
+	if _mode == "battle" and get_viewport_rect().size.x >= 1300.0:
+		return 0.0   # R115: in a fight it stands in the corner, beside the banner
 	return _card.position.y + _card.size.y
 
 
@@ -339,6 +343,9 @@ func _find() -> Control:
 			var ak := str(b.get_meta("ak"))
 			if (any and ak.begins_with(pre)) or ak == want:
 				return b
+		for f in main._acts.find_children("*", "Button", true, false):   # R115: in a tray that is shut: the tile that opens it
+			if f.has_meta("aks") and f.is_visible_in_tree() and f.get_meta("aks").any(func(ak): return (any and str(ak).begins_with(pre)) or str(ak) == want):
+				return f
 	return null
 
 
@@ -404,6 +411,8 @@ func _draw_ring() -> void:
 	sb.shadow_color = Color(Gothic.GOLD, 0.35 * a)
 	sb.shadow_size = 10
 	_ring.draw_style_box(sb, r)
+	if _mode == "battle" and main._acts_panel.is_ancestor_of(_target):
+		return   # R115: over the tiles stand health and mana: the ring says it alone
 	var tip := Vector2(r.get_center().x, r.position.y - 4.0 - 3.0 * sin(_t * 4.0))
 	if tip.y < 60.0:   # no room above: point up from below
 		tip = Vector2(r.get_center().x, r.end.y + 4.0 + 3.0 * sin(_t * 4.0))

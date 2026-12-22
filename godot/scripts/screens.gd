@@ -1849,16 +1849,33 @@ func _doors(d: Dictionary, width: float) -> Control:   # the next room's doors: 
 	return g
 
 
-# ------------------------------------------------------------------ the fight's command bar (R58 B)
-const CB_TILE := Vector2(70, 72)
+# ------------------------------------------------------------------ the fight's command bar (R58 B, R115)
 const CB_COL := {"strike": Color("dccfb4"), "siphon": Color("b2342a"), "ward": Color("c9b98f"), "guard": Color("a8a090"),
-	"ult": Color("c9a24a"), "flee": Color("d0604a"), "sgn": Color("b48ad0"), "spear": Color("e6dcc4"), "mend": Color("9fc47a"),
+	"ult": Color("c9a24a"), "apo": Color("e8c46a"), "soul": Color("a8d8b0"), "flee": Color("d0604a"), "sgn": Color("b48ad0"), "spear": Color("e6dcc4"), "mend": Color("9fc47a"),
 	"blast": Color("d07a3a"), "curse": Color("8a5ab0"), "chill": Color("a8d0e6"), "frenzy": Color("d0443a"), "reap": Color("9a9a8a"),
 	"lance": Color("bfe0f0"), "cmd_vanguard": Color("a8a090"), "cmd_striker": Color("d0604a"), "cmd_mender": Color("9fc47a"),
 	"cmd_reaper": Color("9a9a8a"), "pot_hp": Color("c8382e"), "pot_mp": Color("4a78b0"), "pot_iron": Color("9aa0a8"), "pot_blood": Color("7a1a20")}
 
-## Draws the bar's groups into box (the action bar's flow) and gives back the tiles' buttons by their keys ("1", "Q"...).
-func cmdbar(box: Container, d: Dictionary) -> Dictionary:
+const FOLD := {"ma": 3, "cmd": 3, "pot": 5}   # a group longer than this folds into one tile that opens a tray over the bar
+
+## R115: how wide a tile may be for the whole bar to stand in one row of w pixels (44 at the least; then it wraps).
+func cb_size(d: Dictionary, w: float) -> float:
+	var n := 0
+	var gaps := 0
+	for g in d.get("groups", []):
+		n += 1 if _folds(g) else g.tiles.size()
+		gaps += 1
+	return clampf(floorf((w - gaps * 14.0) / maxf(1.0, n)) - 4.0, 44.0, 64.0)
+
+
+func _folds(g: Dictionary) -> bool:
+	return g.tiles.size() > int(FOLD.get(str(g.g), 99))
+
+
+## Draws the bar's groups into box, one row of signs with a gap between groups, and gives back the tiles' buttons by
+## their keys ("1", "Q"...). Names and rules are on each tile's card. trays gets a panel for each group that folds:
+## its tiles, named, for main to stand over the bar while it is open. The way out comes last, apart from the rest.
+func cmdbar(box: Container, d: Dictionary, px := 64.0, trays := {}) -> Dictionary:
 	var ids := []
 	for g in d.get("groups", []):
 		for t in g.tiles:
@@ -1866,34 +1883,88 @@ func cmdbar(box: Container, d: Dictionary) -> Dictionary:
 				ids.append(str(t.ic.k))
 	main._fetch_ids(ids)
 	var keyed := {}
+	var out: Button = null
 	for g in d.get("groups", []):
-		var col := VBoxContainer.new()
-		col.add_theme_constant_override("separation", 2)
-		var cap := _label(str(g.t).to_upper(), Gothic.DIM, 11, Gothic.heading_font(), false)
-		col.add_child(cap)
-		var row := HFlowContainer.new()
-		row.add_theme_constant_override("h_separation", 4)
-		row.add_theme_constant_override("v_separation", 4)
-		col.add_child(row)
-		col.custom_minimum_size.x = g.tiles.size() * (CB_TILE.x + 4)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 4)
+		var into: Container = row
+		if _folds(g):
+			var tray := PanelContainer.new()
+			tray.add_theme_stylebox_override("panel", Gothic.card(Gothic.GOLD.darkened(0.35), 1, Color("15100c")))
+			into = HFlowContainer.new()
+			into.add_theme_constant_override("h_separation", 4)
+			into.add_theme_constant_override("v_separation", 4)
+			(into as HFlowContainer).alignment = FlowContainer.ALIGNMENT_CENTER
+			into.custom_minimum_size.x = minf(g.tiles.size() * 88.0, 4 * 88.0 if g.tiles.size() > 6 else 600.0)
+			tray.add_child(into)
+			trays[str(g.g)] = tray
+			row.add_child(_cb_fold(g, px))
 		for t in g.tiles:
-			var b := _cb_tile(t)
-			row.add_child(b)
+			var b := _cb_tile(t, 84.0 if into != row else px, into != row)
+			if str(t.a) == "flee":
+				out = b
+			else:
+				into.add_child(b)
 			if str(t.get("key", "")) != "":
 				keyed[str(t.key)] = b
-		box.add_child(col)
-		if g != d.groups[-1]:
-			var sep := VSeparator.new()
-			sep.add_theme_constant_override("separation", 10)
-			box.add_child(sep)
+		if row.get_child_count() > 0:
+			box.add_child(row)
+		else:
+			row.free()
+	if out:
+		box.add_child(out)
 	return keyed
 
 
-func _cb_tile(t: Dictionary) -> Button:
-	var on := bool(t.get("on", true))
+## The tile a folded group stands behind: its sign and how many in it can be used now.
+func _cb_fold(g: Dictionary, px: float) -> Button:
+	var b := _cb_plate(px, px, Gothic.GOLD if g.tiles.any(func(t): return bool(t.get("ans", false))) else Color("5b4932"))
+	var k := str(g.g)
+	var n: int = g.tiles.filter(func(t): return bool(t.get("on", true))).size()
+	b.tooltip_text = str(g.t)
+	b.set_meta("fold", k)
+	b.set_meta("aks", g.tiles.map(func(t): return "%s:%s" % [t.a, t.get("k")]))   # the presses inside, so the guide can point here
+	b.pressed.connect(func(): main._toggle_tray(k))
+	var f: Font = Gothic.strong_font()
+	b.draw.connect(func():
+		var c := Vector2(px * 0.5, px * 0.47)
+		var col := Gothic.BONE if n > 0 else Gothic.DIM.darkened(0.3)
+		if k == "ma":
+			main.Hud._skull(b, c, px * 0.27)
+		elif k == "cmd":
+			_cb_glyph(b, "rally", c, px * 0.26, col)
+		else:
+			_cb_glyph(b, "pot_hp", c, px * 0.26, col)
+		b.draw_string(f, Vector2(px - 26, px - 6), str(n), HORIZONTAL_ALIGNMENT_RIGHT, 20, 13, Gothic.GOLD if n > 0 else Gothic.DIM)
+		var up := Vector2(px * 0.5, 5)   # it opens upward
+		b.draw_colored_polygon(PackedVector2Array([up + Vector2(-5, 4), up + Vector2(0, -1), up + Vector2(5, 4)]), Gothic.GOLD.darkened(0.15)))
+	return b
+
+
+func _cb_plate(w: float, h: float, edge: Color) -> Button:
 	var b := Button.new()
-	b.custom_minimum_size = CB_TILE
+	b.custom_minimum_size = Vector2(w, h)
 	b.focus_mode = Control.FOCUS_NONE
+	for st in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.07, 0.055, 0.045, 0.92) if st != "hover" else Color(0.15, 0.115, 0.09, 0.97)
+		if st == "pressed":
+			sb.bg_color = Color(0.2, 0.15, 0.1, 0.95)
+		sb.border_color = edge if st != "hover" else edge.lightened(0.35)
+		if st == "disabled":
+			sb.bg_color = Color(0.05, 0.042, 0.036, 0.8)
+			sb.border_color = edge.darkened(0.45)
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(5)
+		b.add_theme_stylebox_override(st, sb)
+	return b
+
+
+## One action: its sign, what it costs, its key and what is left of it. named (in a tray): its name under the sign too.
+func _cb_tile(t: Dictionary, px := 64.0, named := false) -> Button:
+	var on := bool(t.get("on", true))
+	var ans := bool(t.get("ans", false))
+	var b := _cb_plate(px, 82.0 if named else px, Gothic.GOLD if ans else Color("4a3d2c"))
 	b.set_meta("rule_off", not on)
 	b.disabled = not on
 	var tip := str(t.name)
@@ -1908,68 +1979,71 @@ func _cb_tile(t: Dictionary) -> Button:
 	b.mouse_exited.connect(func(): main._act_card(t, b, false))
 	main.tag_ak(b, t.a, t.get("k"))
 	b.pressed.connect(func(): main._press(str(t.a), t.get("k")))   # R64: the hunt found the tiles never pressed anything
-	var edge := Gothic.GOLD if t.get("ans", false) else Color("3a342c")
-	for st in ["normal", "hover", "pressed", "disabled", "focus"]:
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.07, 0.055, 0.045, 0.95) if st != "hover" else Color(0.13, 0.1, 0.08, 0.95)
-		if st == "pressed":
-			sb.bg_color = Color(0.2, 0.15, 0.1, 0.95)
-		sb.border_color = edge if st != "hover" else edge.lightened(0.35)
-		sb.set_border_width_all(2 if not t.get("ans", false) else 3)
-		sb.set_corner_radius_all(4)
-		b.add_theme_stylebox_override(st, sb)
 	var g := str(t.get("g", "dot"))
 	var col: Color = CB_COL.get(g, Gothic.BONE)
-	# an elder's face fills the top of its tile
-	if t.has("ic") and t.ic is Dictionary and not t.ic.is_empty():
-		var fr: Control = main._pic_frame(t.ic, 30)
-		fr.position = Vector2(CB_TILE.x * 0.5 - 17, 4)
+	var c := Vector2(px * 0.5, 24.0 if named else px * 0.47)
+	var r := 15.0 if named else px * 0.27
+	if t.has("ic") and t.ic is Dictionary and not t.ic.is_empty():   # an elder's face
+		var fpx := 30.0 if named else px * 0.6
+		var fr: Control = main._pic_frame(t.ic, int(fpx))
+		fr.position = Vector2(c.x - fpx * 0.5 - 2, 4)
 		fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if not on:
+			fr.modulate = Color(0.5, 0.5, 0.5)
 		b.add_child(fr)
-	var name_l := _label((str(t.nick) + "\n" + str(t.name)) if t.has("nick") else str(t.name), Gothic.BONE if on else Gothic.DIM, 11, Gothic.body_font(), true)
-	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	name_l.position = Vector2(2, 43)
-	name_l.size = Vector2(CB_TILE.x - 4, 29)   # two lines of 16 less 4: at 27 the second line of a wrapped name ("Abandon the walls") was cut
-	name_l.clip_text = true
-	name_l.max_lines_visible = 2
-	name_l.add_theme_constant_override("line_spacing", -4)
-	name_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_child(name_l)
+	if named:
+		var name_l := _label((str(t.nick) + "\n" + str(t.name)) if t.has("nick") else str(t.name), Gothic.BONE if on else Gothic.DIM, 13, Gothic.body_font(), true)
+		name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name_l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+		name_l.position = Vector2(2, 45)
+		name_l.size = Vector2(px - 4, 34)
+		name_l.clip_text = true
+		name_l.max_lines_visible = 2
+		name_l.add_theme_constant_override("line_spacing", -4)
+		name_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(name_l)
 	var ink := Control.new()
 	ink.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ink.set_anchors_preset(Control.PRESET_FULL_RECT)
 	b.add_child(ink)
 	var f: Font = Gothic.strong_font()
 	ink.draw.connect(func():
-		var c := Vector2(CB_TILE.x * 0.5, 24)
-		if not t.has("ic"):
-			_cb_glyph(ink, g, c, 15.0, col if on else col.darkened(0.55))
+		if g == "dot" and not t.has("ic"):   # an action with no sign of its own: its first letter
+			ink.draw_string(Gothic.heading_font(), Vector2(0, c.y + r * 0.6), str(t.name).left(1), HORIZONTAL_ALIGNMENT_CENTER, px, int(r * 1.7), col if on else col.darkened(0.6))
+		elif not t.has("ic"):
+			_cb_glyph(ink, g, c, r, col if on else col.darkened(0.6))
+		var foot := 41.0 if named else px - 6.0
 		if str(t.get("key", "")) != "":   # its key
-			ink.draw_string(f, Vector2(5, 15), str(t.key), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Gothic.DIM)
+			var kp := Vector2(5, 15) if named else Vector2(5, foot)
+			ink.draw_string_outline(f, kp, str(t.key), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0.04, 0.03, 0.03))
+			ink.draw_string(f, kp, str(t.key), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Gothic.BONE.darkened(0.15) if on else Gothic.DIM.darkened(0.2))
 		if int(t.get("cost", 0)) > 0:   # its mana: a blue gem with the price
-			var gp := Vector2(CB_TILE.x - 13, 12)
-			ink.draw_colored_polygon(PackedVector2Array([gp + Vector2(0, -9), gp + Vector2(9, 0), gp + Vector2(0, 9), gp + Vector2(-9, 0)]), Color("2c4a6e"))
-			ink.draw_polyline(PackedVector2Array([gp + Vector2(0, -9), gp + Vector2(9, 0), gp + Vector2(0, 9), gp + Vector2(-9, 0), gp + Vector2(0, -9)]), Color("6a94c4"), 1.0)
-			ink.draw_string(f, gp + Vector2(-14, 4), str(int(t.cost)), HORIZONTAL_ALIGNMENT_CENTER, 28, 11, Color("e6eef8"))
+			var gp := Vector2(px - 13, 13)
+			var gem := PackedVector2Array([gp + Vector2(0, -10), gp + Vector2(10, 0), gp + Vector2(0, 10), gp + Vector2(-10, 0), gp + Vector2(0, -10)])
+			ink.draw_colored_polygon(gem.slice(0, 4), Color("2c4a6e") if on else Color("1c2733"))
+			ink.draw_polyline(gem, Color("6a94c4") if on else Color("3a4a5c"), 1.0)
+			ink.draw_string(f, gp + Vector2(-14, 4.5), str(int(t.cost)), HORIZONTAL_ALIGNMENT_CENTER, 28, 12, Color("e6eef8") if on else Color("8a96a4"))
 		elif int(t.get("gain", 0)) > 0:
-			ink.draw_string(f, Vector2(CB_TILE.x - 30, 15), "+" + str(int(t.gain)), HORIZONTAL_ALIGNMENT_RIGHT, 26, 12, Color("7aa6d8"))
+			ink.draw_string(f, Vector2(px - 30, 15), "+" + str(int(t.gain)), HORIZONTAL_ALIGNMENT_RIGHT, 26, 13, Color("7aa6d8"))
 		if t.has("count"):   # a flask's count
-			ink.draw_string(f, Vector2(CB_TILE.x - 30, 41), "×" + str(int(t.count)), HORIZONTAL_ALIGNMENT_RIGHT, 26, 12, Gothic.BONE)
+			ink.draw_string_outline(f, Vector2(px - 30, foot), str(int(t.count)), HORIZONTAL_ALIGNMENT_RIGHT, 25, 14, 4, Color(0.04, 0.03, 0.03))
+			ink.draw_string(f, Vector2(px - 30, foot), str(int(t.count)), HORIZONTAL_ALIGNMENT_RIGHT, 25, 14, Gothic.BONE)
 		if t.has("left") and int(t.left) >= 0 and t.has("ic"):   # an elder's health under its face
-			ink.draw_rect(Rect2(CB_TILE.x * 0.5 - 17, 40, 34, 3), Color("201a15"))
-			ink.draw_rect(Rect2(CB_TILE.x * 0.5 - 17, 40, 34 * float(t.get("hp", 1.0)), 3), Color("8fd08a") if float(t.get("hp", 1.0)) > 0.3 else Gothic.BLOOD)
-		if t.has("of") and int(t.of) > 0:   # the ultimate's souls, as pips over the top
+			var hy := 40.0 if named else px * 0.6 + 8.0
+			ink.draw_rect(Rect2(c.x - 17, hy, 34, 3), Color("201a15"))
+			ink.draw_rect(Rect2(c.x - 17, hy, 34 * float(t.get("hp", 1.0)), 3), Color("8fd08a") if float(t.get("hp", 1.0)) > 0.3 else Gothic.BLOOD)
+		if t.has("of") and int(t.of) > 0:   # the ultimate's souls: an arc that closes as they come in
 			var k := int(t.of)
-			var w := minf(8.0, (CB_TILE.x - 16) / k)
+			var have := int(t.get("souls", 0))
 			for i in k:
-				var p := Vector2(CB_TILE.x * 0.5 - w * k * 0.5 + w * (i + 0.5), 42)
-				ink.draw_circle(p, w * 0.32, Gothic.GOLD if i < int(t.get("souls", 0)) else Color("3a342c"))
-		if int(t.get("cd", 0)) > 0:   # a cooldown darkens the glyph and counts down over it
-			ink.draw_rect(Rect2(3, 3, CB_TILE.x - 6, 40), Color(0, 0, 0, 0.55))
-			ink.draw_string(Gothic.heading_font(), Vector2(0, 32), str(int(t.cd)), HORIZONTAL_ALIGNMENT_CENTER, CB_TILE.x, 24, Gothic.BONE)
-		if t.get("ans", false):   # it answers the charging foe
-			ink.draw_string(f, Vector2(5, 38), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Gothic.GOLD))
+				var a0 := -PI / 2 + TAU * i / k + 0.09
+				ink.draw_arc(c, px * 0.41, a0, a0 + TAU / k - 0.18, 8, Gothic.GOLD if i < have else Color("3a342c"), 3.0, true)
+		if int(t.get("cd", 0)) > 0:   # a cooldown darkens the sign and counts down over it
+			ink.draw_rect(Rect2(2, 2, px - 4, (40.0 if named else px - 4)), Color(0, 0, 0, 0.6))
+			ink.draw_string(Gothic.heading_font(), Vector2(0, c.y + 10), str(int(t.cd)), HORIZONTAL_ALIGNMENT_CENTER, px, 28, Gothic.BONE)
+		if ans:   # it answers the charging foe
+			ink.draw_circle(Vector2(12, 12), 9, Color("5a1612"))
+			ink.draw_string(f, Vector2(2, 18), "!", HORIZONTAL_ALIGNMENT_CENTER, 20, 17, Color("ffd878")))
 	return b
 
 
@@ -2067,6 +2141,13 @@ func _cb_glyph(ci: CanvasItem, g: String, c: Vector2, r: float, col: Color) -> v
 		ci.draw_circle(c + Vector2(0, 0.3) * r, r * 0.62, Color("201a15"))
 		ci.draw_circle(c + Vector2(0, 0.38) * r, r * 0.5, col)
 		ci.draw_arc(c + Vector2(0, 0.3) * r, r * 0.62, 0, TAU, 32, Gothic.BONE.darkened(0.3), 1.5)
+	elif g == "soul":   # a wisp with two eyes
+		ci.draw_colored_polygon(P.call([Vector2(0.15, -1), Vector2(0.55, -0.35), Vector2(0.65, 0.3), Vector2(0.4, 0.85), Vector2(0, 0.65), Vector2(-0.4, 0.85), Vector2(-0.65, 0.3), Vector2(-0.5, -0.3), Vector2(-0.15, -0.55)]), col)
+		for e in [-0.24, 0.24]:
+			ci.draw_circle(c + Vector2(e, 0.12) * r, r * 0.12, Color("0b0908"))
+	elif g == "apo":   # Apotheosis: a crown over a rising soul
+		ci.draw_colored_polygon(P.call([Vector2(-0.8, 0.1), Vector2(-0.95, -0.75), Vector2(-0.4, -0.3), Vector2(0, -1), Vector2(0.4, -0.3), Vector2(0.95, -0.75), Vector2(0.8, 0.1)]), col)
+		ci.draw_circle(c + Vector2(0, 0.62) * r, r * 0.3, col.lightened(0.2))
 	else:
 		ci.draw_circle(c, r * 0.5, col)
 

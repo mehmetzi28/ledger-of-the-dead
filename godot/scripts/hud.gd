@@ -22,14 +22,15 @@ static func num(x: float, lang := "en") -> String:   # 11,397 (11.397 in Turkish
 
 
 ## The hero's plate: build once, then plate.set_meta("set").call(hero, state, T) on every drawing.
-static func hero_plate() -> Control:
+## slim (R115): the fight's form of it, health and mana as two bars over the action tiles.
+static func hero_plate(slim := false) -> Control:
 	var c := Control.new()
-	c.custom_minimum_size = Vector2(258, 108)
+	c.custom_minimum_size = Vector2(258, 108) if not slim else Vector2(420, 24)
 	c.mouse_filter = Control.MOUSE_FILTER_PASS
 	var v := {"hp": -1.0, "max": 1.0, "ghost": 0.0, "mp": 0.0, "mmax": 1.0, "xp": 0.0, "lvl": 0, "ward": 0.0,
 		"st": [], "name": "", "lang": "en", "tw": null, "tw2": null}
 	c.set_meta("v", v)
-	c.draw.connect(func(): _draw_plate(c, v))
+	c.draw.connect(func(): _draw_vitals(c, v) if slim else _draw_plate(c, v))
 	c.set_meta("set", func(h: Dictionary, s: Dictionary, T: Callable):
 		var hp := float(h.get("hp", 0))
 		var mx := maxf(1.0, float(h.get("max", 1)))
@@ -73,6 +74,106 @@ static func hero_plate() -> Control:
 			("\n" + T.call("Bone Ward") + " " + num(v.ward, v.lang)) if v.ward > 0 else ""]
 		c.queue_redraw())
 	return c
+
+
+static func _draw_vitals(c: Control, v: Dictionary) -> void:
+	var bf := Gothic.strong_font() if Gothic.strong_font() else Gothic.body_font()
+	var hw := roundf((c.size.x - 10.0) * 0.64)
+	var hr := Rect2(2, 2, hw - 4, c.size.y - 4)
+	var low: bool = v.hp < v.max * 0.3
+	_meter(c, hr, v.hp, v.ghost, v.max, HP.lightened(0.15) if low else HP, num(v.hp, v.lang), bf, 17)
+	if low:   # badly hurt: the frame lights up
+		c.draw_rect(hr.grow(2), Color("ff6a4a"), false, 2.0)
+	if v.ward > 0:   # the armour: a bone edge as long as it is strong, and what it holds
+		var ws := num(v.ward, v.lang)
+		var ww := bf.get_string_size(ws, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+		c.draw_rect(Rect2(hr.position, Vector2(hr.size.x * clampf(v.ward / v.max, 0.02, 1.0), 4)), Color("d8dce0"))
+		_shield(c, Vector2(hr.end.x - ww - 18, hr.get_center().y - 1), 6.5, Color("d8dce0"))
+		var wp := Vector2(hr.end.x - ww - 6, hr.get_center().y + 5.5)
+		c.draw_string_outline(bf, wp, ws, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 3, Color(0, 0, 0, 0.9))
+		c.draw_string(bf, wp, ws, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("e4e8ec"))
+	_meter(c, Rect2(hw + 10, 2, c.size.x - hw - 12, c.size.y - 4), v.mp, v.mp, v.mmax, MANA, num(v.mp, v.lang), bf, 16)
+
+
+## R115: how far into the place you are, at the top of a fight: a pip a room, the walked ones lit, this one ringed, a
+## skull on the boss's. A place that counts its floors or waves another way says so in its own few words. Its words, the
+## turn and the day's weather are on hover.
+static func room_pips() -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(260, 34)
+	c.mouse_filter = Control.MOUSE_FILTER_PASS
+	var v := {"room": 0, "rooms": 0, "boss": false, "txt": "", "wx": ""}
+	c.set_meta("v", v)
+	c.draw.connect(func():
+		var y := c.size.y / 2.0
+		var mid := c.size.x / 2.0
+		if v.rooms < 2:
+			var f: Font = Gothic.heading_font()
+			var tw := f.get_string_size(v.txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+			var at := Vector2(mid - tw / 2.0, y + 6)
+			c.draw_string_outline(f, at, v.txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 5, Color(0, 0, 0, 0.9))
+			c.draw_string(f, at, v.txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, GOLD)
+			if v.wx != "":
+				wx_sign(c, Vector2(mid + tw / 2.0 + 24, y), v.wx, 9.0)
+			return
+		var step := minf(34.0, (c.size.x - 60.0) / (v.rooms - 1))
+		var x0: float = mid - step * (v.rooms - 1) / 2.0
+		for i in v.rooms - 1:
+			c.draw_line(Vector2(x0 + i * step, y), Vector2(x0 + (i + 1) * step, y), Color(0, 0, 0, 0.7), 5.0)
+			c.draw_line(Vector2(x0 + i * step, y), Vector2(x0 + (i + 1) * step, y), GOLD.darkened(0.3) if i < v.room else Color("4a4036"), 2.0)
+		for i in v.rooms:
+			var p := Vector2(x0 + i * step, y)
+			var last: bool = v.boss and i == v.rooms - 1
+			var r := 9.0 if last else 5.0
+			c.draw_circle(p, r + 2.5, Color("0b0908"))
+			c.draw_circle(p, r, GOLD.darkened(0.1) if i < v.room else (HP if last else (BONE if i == v.room else Color("4a4036"))))
+			if last:
+				c.draw_circle(p + Vector2(0, -1), 5.0, BONE)
+				c.draw_rect(Rect2(p + Vector2(-3, 2), Vector2(6, 4)), BONE)
+				for e in [-2.0, 2.0]:
+					c.draw_circle(p + Vector2(e, -1), 1.5, Color("0b0908"))
+			if i == v.room:
+				c.draw_arc(p, r + 5, 0, TAU, 28, GOLD.lightened(0.15), 2.0, true)
+		if v.wx != "":
+			wx_sign(c, Vector2(x0 + (v.rooms - 1) * step + 34, y), v.wx, 9.0))
+	c.set_meta("set", func(s: Dictionary, T: Callable):
+		var r: Dictionary = s.get("run", {})
+		v.room = int(r.get("room", 0))
+		v.rooms = int(r.get("rooms", 0)) if str(r.get("place", "gate")) in ["gate", "trial", "site"] else 0
+		v.boss = str(r.get("place", "gate")) == "gate"
+		v.txt = str(r.get("gate", ""))
+		var wx: Dictionary = s.get("wx", {}) if s.get("wx") is Dictionary and bool(s.get("wx", {}).get("seen", false)) else {}
+		v.wx = str(wx.get("k", "")) if str(wx.get("k", "clear")) != "clear" else ""
+		var tip := v.txt as String
+		if int(r.get("rooms", 0)) > 0:
+			tip += " · " + str(T.call("Room %d of %d" % [v.room + 1, int(r.get("rooms", 0))]))
+		tip += " · " + str(T.call("Turn %d" % int(r.get("turn", 0))))
+		if not wx.is_empty():
+			tip += "\n%s: %s" % [wx.get("name", ""), wx.get("d", "")]
+		c.tooltip_text = Gothic.wrap_tip(tip)
+		c.queue_redraw())
+	return c
+
+
+## R115: the fight's three small buttons, drawn: a scroll (the log), chevrons (the speed), a cog (the options).
+static func corner_sign(ci: Control, k: String, n: int, on: bool) -> void:
+	var m := ci.size / 2.0
+	var col := GOLD.lightened(0.1) if on else BONE.darkened(0.1)
+	match k:
+		"log":
+			ci.draw_rect(Rect2(m + Vector2(-8, -9), Vector2(16, 18)), col, false, 2.0)
+			for i in 3:
+				ci.draw_line(m + Vector2(-4, -4 + i * 4.5), m + Vector2(4 if i < 2 else 1, -4 + i * 4.5), col, 1.5)
+		"speed":
+			var cnt: int = {1: 1, 2: 2, 4: 3}.get(n, 1)
+			for i in cnt:
+				var x := m.x + (i - (cnt - 1) / 2.0) * 8.0
+				ci.draw_colored_polygon(PackedVector2Array([Vector2(x - 4, m.y - 7), Vector2(x + 4, m.y), Vector2(x - 4, m.y + 7)]), col)
+		_:
+			for i in 8:
+				var d := Vector2.from_angle(TAU * i / 8.0)
+				ci.draw_line(m + d * 6.0, m + d * 10.0, col, 3.5, true)
+			ci.draw_arc(m, 6.0, 0, TAU, 28, col, 3.0, true)
 
 
 static func _draw_plate(c: Control, v: Dictionary) -> void:

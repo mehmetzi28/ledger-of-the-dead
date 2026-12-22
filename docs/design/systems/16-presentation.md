@@ -8,31 +8,41 @@ front in a fight) and drawn panels on the right. The look is set in
 ## The screen
 
 - **Top band** (`main.gd`, `hud.gd top_chips`): the moon and day, three candles for the day's watches, gold, the day's
-  weather and season (once seen), the place's name, and Options / Speed (the way back to the title is Main menu, on the Options panel).
+  weather and season (once seen), the place's name, and Options / Speed (the way back to the title is Main menu, on the
+  Options panel). In a fight the band is gone; see *The fight screen* below.
 - **Rail** (left, `main.gd`; `L_Screens.goals_place`, `status_place`): *What next* (the next objective and goal cards)
   and *Status* (title, the hero's stats, corruption). Notices and the dawn report sit at the top of the sheet.
 - **Hero plate** (`hud.gd hero_plate`): a medallion with the level, HP and mana bars (an HP ghost bar drains after a
-  hit), XP. In a fight it carries the armour value.
+  hit), XP. It carries the armour value; a fight shows only the two bars, over the fight bar.
 - **Sheet** (right): the five homes as drawn tabs (the Valley, the Army, the Necropolis, the Hero, the Ledger) with
   sub-tabs under them (`L_Screens.homes`). Every page is a native screen: the rules hand over data per screen
   (`godot/game/screens.gd`, class `L_Screens`, keys in `state.screens`) and `scripts/screens.gd` draws cards, portraits,
   meters, badges and buttons. A few reference pages (Codex, How to play) are laid out from their text by `page.gd`.
-- **Fight bar** (`L_Screens.cmdbar`, `screens.gd cmdbar`): actions, skills, elder actives, orders and potions as tiles
-  with cooldown and cost badges; 1 to 9 press the first nine, hovering one shows its card (`main._act_card`).
-- **Log** (right, in a fight): one line per event with a sign per kind and a rule at each turn.
+- **The fight screen** (R115): the field fills the window and the words stay off it until asked for. At the top, the
+  gate's rooms as pips (`hud.room_pips`: done, here, the boss's skull) and three signs in the corner (log, speed,
+  options). At the foot, your HP (with armour) and mana as two bars over the fight bar. Nothing else stands open.
+- **Fight bar** (`L_Screens.cmdbar`, `screens.gd cmdbar`): actions, skills and potions as picture tiles with their key,
+  cooldown and cost; the name, numbers and effect are on the hover card (`main._act_card`). The elders' powers and the
+  orders are each folded into one tile with a count, which opens a tray of named tiles above the bar (Esc or a click on
+  the field shuts it). The tiles shrink before the bar would leave the window (`screens.cb_size`).
+- **Log** (right, in a fight): one line per event with a sign per kind and a rule at each turn. Shut by default (R115):
+  L or the corner sign opens it, and the choice is kept (*Fight log* in Options > Display). While it is shut, only bad
+  news and story lines show, one at a time, over the field (`main._tell`).
 - **Guide card** (R105, `scripts/guide.gd`): one card over the field, between the rail and the sheet (or the fight's
   log): the welcome on a fresh game, a tip or the next first step, with a gold ring and arrow on the button it means.
   Every pressable control wears its press as meta `"ak"` (`main.tag_ak`), which is how the guide finds it. Tabs of
   systems just opened wear a small gold "New" seal. On an enlarged interface the town's page narrows while a card shows.
+  In a fight the card stands small in the top left corner, and points at the fold when its button is folded away.
 - **Keys** (`L_Screens.cmdbar` gives each tile its key, `main._unhandled_input` presses it): 1 to 3 the blows, 4 to 9
   the skills, Q W E T the drinks, Z X C V the orders, R the ultimate, G guard, T the signature; an elder or a rally
-  takes a number no skill uses; Flee has no key. Between rooms the numbers pick a door. The page's "?" opens Options,
+  takes a number no skill uses; L the log; Flee has no key. Between rooms the numbers pick a door. The page's "?" opens Options,
   where the keys are listed.
-- **Inspect card**: hovering a fighter shows its name, HP, conditions as pills, its intent and its kit
+- **Inspect card**: hovering a fighter shows its name, HP, conditions as pills, its intent (and its damage), an elder's
+  power and its kit
   (`main._inspect`).
 - **Options** (Esc, `main._show_options`): five tabs, opening on the one last looked at. *Game*: language, fight speed,
   screen shake, hit pause, tips and the guide on or off, start the guide again (R105), copy the save code. *Display*:
-  full screen, interface size 90-130%, fighters as models or paintings, names over fighters, frame limit, vsync.
+  full screen, interface size 90-130%, fighters as models or paintings, names over fighters, the fight log, frame limit, vsync.
   *Graphics* (R100, `scripts/gfx.gd`): Auto/Low/Medium/High, then shadows, lights at once, 3D resolution, effects and
   scenery, glow, smooth edges. *Sound*: master, music, effects and ambience volume. *Controls*: the keys. Main menu
   (in a game) and Close stay at the top on every tab.
@@ -63,8 +73,11 @@ front in a fight) and drawn panels on the right. The look is set in
   the lords of Hell are the Quaternius winged devil, the Stone Gargoyle the bat, The Hunger the slime; golems,
   crystals, insects and beasts are built in code in the packs' chunky shape. Bosses wear a crown, elites a torc.
   Options can show the game's paintings instead (`figure_style`).
-- **Over each fighter**: an HP bar with a ghost, conditions as drawn signs (up to six), and a foe's intent sign with a
-  threat count; words appear only on hover or with *Names over fighters*.
+- **Over each fighter**: an HP bar with a ghost, conditions as drawn signs (up to six), and a foe's intent sign with the
+  damage it will do beside it (R115; only once the bestiary knows that much of its kind, as on its card). A fighter of
+  yours that is aimed at shows the total coming at it. The target wears its name and HP; a foe you can't reach has a
+  faint bar; a boss's bar is wider. A dead with a power of its own wears a gold seal while the power is ready: click it to
+  use it. Other names appear on hover or with *Names over fighters*.
 - **Animation**: idle, attacks by role, casting, hits, deaths, walking; skeletons and golems break apart.
 
 ## Fight feel
@@ -74,7 +87,9 @@ left, the foes on the right, the room's back wall behind them. The camp, the val
 orthographic view. Each side stands in *files* of up to four (`arena.slot_pos`): the front row nearest the middle, the back
 row behind it, every second file shifted half a step so nobody hides behind another, the first of each file in its
 centre. Each fighter stands on a dark plate with a lit rim: green yours, red the foes', gold the necromancer; your dead
-carry shorter HP bars than foes. The rim of whoever acts flares as it acts.
+carry shorter HP bars than foes. The rim of whoever acts flares as it acts. Since R115 the view stands closer (the panels
+no longer cover the field), slides aside when the log is open, and steps back in a window squarer than 16:9 so nobody is
+cut off (`arena.fight_layout`, `_place_cam`).
 
 **A blow.** Each blow has its own look by role (`arena._blow`: slashes, rings, curling hexes, a mender's lamp, the
 hero's spear and drain). A melee blow draws back, steps in fast and holds at the end of its reach. Where it lands
