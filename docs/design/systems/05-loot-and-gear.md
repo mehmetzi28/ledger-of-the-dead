@@ -5,7 +5,7 @@ relics) at its tier: Common, Uncommon, Rare, Epic, Legendary, Legendary (the Thr
 (one per boss, rare drop) and 12 Tower uniques (one per warden, three at floor 100). Uniques carry a power flag.
 
 **Kinds** (R113, `game_makes.gd`, numbers in `data/game_makes.json`). Each ordinary piece is one of seven kinds, and each kind is a rule for
-the whole army while you wear it (a gear-bearer's piece gives it stats only; uniques have their power instead):
+the whole army while you wear it (a gear-bearer's piece gives it stats only; since R114 a unique weapon keeps its kind's rule beside its power, unique armor and relics have only their power):
 
 | Kind | Rule | Grows with |
 |---|---|---|

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """What every skill, upgrade, rune, item and stat build is worth, on every core (dev/worth.gd).
 
-    python3 godot/dev/worth_par.py SAVE.json GATE GROUPS [TRIALS]     # GROUPS: skills,mods,gear,uniq,stats,builds,paths,runes
+    python3 godot/dev/worth_par.py SAVE.json GATE GROUPS [TRIALS] [reach]     # GROUPS: skills,mods,gear,uniq,strikes,stats,builds,paths,runes
 
 SAVE.json is one game (a fixture in tests/fixtures/saves, or a save bots.gd printed with "saveAt"). First finds how
 much stronger foes must be for the plain hero to get through half of the gauntlet, then fights the same seeds with one
-thing changed and prints how far each change moves it, best first.
+thing changed and prints how far each change moves it, best first. "reach" prints instead how much tougher (in %) foes
+can be before that hero gets only half way: use it to compare strong choices, which all look alike near the end.
 """
 import json, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -14,6 +15,7 @@ GODOT, J = os.environ.get("GODOT", "godot"), int(os.environ.get("J", os.cpu_coun
 PATHS = json.load(open(ROOT + "/data/game_progression.json"))["PATHS"]
 SK = [s for p in PATHS.values() for s in p["skills"]]
 FULL = {s: 3 for s in SK}
+STRIKER = ["edge", "gravepact", "frenzy", "curse", "mend", "bonearmor", "calcify", "sanguine", "soulwell"]   # one who Strikes between a few orders to the army
 
 
 def groups(kind, tier):
@@ -34,6 +36,15 @@ def groups(kind, tier):
             for i, u in enumerate(l):
                 g[f"{u['name']} [{u['flag']}]"] = {"equip": dict(gear, **{u["slot"]: p + str(i + o)})}
         return {"equip": gear}, g
+    if kind == "strikes":   # the weapons of a hero who Strikes, over a full set with its Blade and its rule
+                             # (with every skill learned a hero has something better to do on 9 turns of 10)
+        U = json.load(open(ROOT + "/data/game_data.json"))
+        base = {"equip": gear, "hand": "strike", "only": {s: 3 for s in STRIKER}, "stats": {"strength": .6, "will": .4}}
+        for p, l, o in (("u", U["UNIQ"], 0), ("w", U["TW_UNIQ"], 1)):
+            for i, u in enumerate(l):
+                if u["slot"] == "weapon":
+                    g[f"{u['name']} [{u['flag']}]"] = {"equip": dict(gear, weapon=p + str(i + o))}
+        return base, dict(g, **{"no weapon": {"equip": dict(gear, weapon=None)}})
     if kind == "stats":
         st = ["strength", "constitution", "intelligence", "will"]
         for a in st:
@@ -63,23 +74,26 @@ def godot(o):
     return out
 
 
-def main(save, gate, kinds, trials=32):
+def main(save, gate, kinds, trials=32, how=""):
     tier = min(5, int(gate))
     with ThreadPoolExecutor(J) as ex:
         def calib(k):
             base, vs = groups(k, tier)
             o = {"save": os.path.abspath(save), "gate": int(gate), "trials": int(trials), "base": base}
             o["k"] = float(re.search(r"k=([\d.]+)", godot(dict(o, trials=1))[0])[1])
+            if how == "reach":
+                o["reach"] = 1
+                o["k"] = float(re.search(r"k=([\d.]+)", godot(dict(o, trials=2 * int(trials), variants={"base": {}}))[0])[1])
             return k, o, vs
         jobs = []
         for k, o, vs in list(ex.map(calib, kinds.split(","))):
             names = list(vs)
-            jobs += [(k, ex.submit(godot, dict(o, variants={n: vs[n] for n in names[i::J]}))) for i in range(min(J, len(names)))]
+            jobs += [(k, o["k"], ex.submit(godot, dict(o, variants={n: vs[n] for n in names[i::J]}))) for i in range(min(J, len(names)))]
         res = {}
-        for k, f in jobs:
-            res.setdefault(k, []).extend(f.result())
-    for k, lines in res.items():
-        print(f"== {k}\n" + next(l for l in lines if l.startswith("base")))
+        for k, k0, f in jobs:
+            res.setdefault((k, k0), []).extend(f.result())
+    for (k, k0), lines in res.items():
+        print(f"== {k}\n" + next((l for l in lines if l.startswith("base")), f"base k={k0:.2f}"))
         rows = [l for l in lines if not l.startswith("base")]
         for l in sorted(rows, key=lambda l: -float(l.rsplit("d=", 1)[1])):
             print("  " + l)

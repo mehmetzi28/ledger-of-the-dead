@@ -807,6 +807,11 @@ static func _top():
 				J.sk((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "shield", 0.0)
 				L_GameGateRules.roomStart(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "enemies"))
 				J.fcall(eq_2, [J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "shield"), J.m_round((J.n(L_GamePlayer.pMax()) * J.n(L_GameProgression.CAP_WARD)))])
+				var mn_1 = {"uid": 901.0, "nick": "Mott", "name": "Skeleton", "base": "Skeleton", "role": "guard", "hp": 100.0, "maxHp": 100.0, "atk": 5.0}
+				L_GameData.S.army = [mn_1]
+				L_GameProgression.progRoom()
+				J.fcall(eq_2, [mn_1.mw, J.m_round(100.0 * L_GameProgression.CAP_WARD), "each minion is warded too"])
+				L_GameData.S.army = []
 				J.fcall(ok_2, [(not J.t(L_GameData.hasFlag("thorns")))])
 				J.fcall(setLvl_2, [50.0])
 				J.sk((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "shield", 0.0)
@@ -1787,8 +1792,8 @@ static func _top():
 		J.fcall(test_4, ["New Game+ keeps research and points; the save cleans it; the page, the Codex and Turkish", _f178])
 	J.fcall(_f129, [])
 
-static var _RE0 = J.re("Chilled", "")
-static var _RE1 = J.re("2 turns", "")
+static var _RE0 = J.re("Even then it is Chilled", "")
+static var _RE1 = J.re("for 2 turns\\. Bosses", "")
 static var _RE2 = J.re("30%", "")
 static var _RE3 = J.re("Chilled|Bosses", "")
 static var _RE4 = J.re(" turns| damage|minions", "")
