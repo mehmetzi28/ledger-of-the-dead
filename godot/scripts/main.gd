@@ -2451,8 +2451,10 @@ func _fill_holds(hs: Array) -> void:
 	await get_tree().process_frame
 	var t0 := Time.get_ticks_usec()
 	for h in hs:
+		if not is_instance_valid(h[0]):   # asked before it is put in a typed variable: a freed one there is an error that ends the loop
+			continue
 		var hold: Control = h[0]
-		if not is_instance_valid(hold) or hold.get_child_count() > 0:
+		if hold.get_child_count() > 0:
 			continue
 		if not hold.is_inside_tree():
 			var up: Node = hold.get_parent()
