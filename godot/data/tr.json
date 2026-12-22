@@ -24023,5 +24023,67 @@
    "The Throne Before the Throne",
    "Tahttan Önceki Taht"
   ]
+ ],
+ "TR_DICT+#118": [
+  [
+   "on guard",
+   "nöbet tutuyor"
+  ],
+  [
+   "keeps the wall",
+   "suru bekliyor"
+  ],
+  [
+   "drills at the war table",
+   "savaş masasında talim yapıyor"
+  ],
+  [
+   "works the forge",
+   "demirhanede çalışıyor"
+  ],
+  [
+   "digs a grave",
+   "mezar kazıyor"
+  ],
+  [
+   "sorts the bones",
+   "kemikleri ayıklıyor"
+  ],
+  [
+   "tends the bodies",
+   "cesetlerle ilgileniyor"
+  ],
+  [
+   "stirs the cauldron",
+   "kazanı karıştırıyor"
+  ],
+  [
+   "holds a rite",
+   "ayin yönetiyor"
+  ],
+  [
+   "studies",
+   "kitap okuyor"
+  ],
+  [
+   "prays at the temple",
+   "tapınakta dua ediyor"
+  ],
+  [
+   "works the timber",
+   "kereste işliyor"
+  ],
+  [
+   "clears the damage",
+   "hasarı temizliyor"
+  ],
+  [
+   "walks the town",
+   "kasabada dolaşıyor"
+  ],
+  [
+   "waits for you",
+   "seni bekliyor"
+  ]
  ]
 }

@@ -303,6 +303,8 @@ func _process(dt: float) -> void:
 	if _lair_runes and is_instance_valid(_lair_runes):   # R111: the boss's ring of runes turns slowly
 		_lair_runes.rotation.y += dt * float(_lair_runes.get_meta("spin", 0.25))
 	_critters_step()
+	if _view == "yard" and not _duty.is_empty():
+		_yard_step(dt)
 	for i in _torches.size():
 		_torches[i].light_energy = 1.4 + 0.25 * sin(_t * 7.0 + i * 1.7) + 0.12 * sin(_t * 13.0 + i)
 	if _view == "yard":
@@ -1418,7 +1420,8 @@ func _dead_tree(at: Vector3, mat: Material, h: float) -> void:
 ## Where your dead stand at home: around the fire on its far side, the hero in the middle of the near ring, a wider
 ## ring behind; each faces the fire (and so the viewer).
 func yard_layout(units: Array) -> Dictionary:
-	var out := {}
+	var out := _yard_duties(units)
+	units = units.filter(func(u): return not out.has(str(u.key)))
 	var n := units.size()
 	var inner := mini(n, 6)
 	var outer := n - inner
@@ -1437,6 +1440,70 @@ func yard_layout(units: Array) -> Dictionary:
 		var a: float = (ks[j] - mid) * step
 		out[str(units[i].key)] = _g(r * cos(a), r * sin(a))
 	return out
+
+
+## R112: not all of them sit by the fire: one keeps the watch between the fire and the graves, one digs at the open
+## grave and, in a band big enough, two spar. The rest keep the ring full.
+var _duty := {}   # unit key -> {k: watch, dig or spar, look: what it faces, beat, to}
+
+func _yard_duties(units: Array) -> Dictionary:
+	_duty.clear()
+	var out := {}
+	var idle := units.filter(func(u): return str(u.key) != "p" and float(u.get("hp", 1)) > 0)
+	idle.reverse()   # the last to join do the chores
+	var take := func(roles: Array) -> String:
+		for rl in roles + [""]:
+			for u in idle:
+				if rl == "" or str(u.get("role", "")) == rl:
+					idle.erase(u)
+					return str(u.key)
+		return ""
+	var put := func(k: String, what: String, at: Vector3, look: Vector3) -> void:
+		out[k] = at
+		_duty[k] = {"k": what, "look": look, "beat": 1.0 + 0.7 * _duty.size(), "to": 1.0}
+	var many := idle.size()
+	if many >= 4:
+		put.call(take.call(["vanguard"]), "watch", _g(3.55, -1.7), _g(3.55, 1.7))
+	if many >= 5:
+		put.call(take.call(["reaper", "striker"]), "dig", _g(-1.55, -1.75), _g(-2.4, -1.3))
+	if many >= 7:
+		var a: String = take.call(["striker", "reaper"])
+		var b: String = take.call(["vanguard", "striker"])
+		put.call(a, "spar", _g(-1.45, 1.0), _g(-1.45, 2.05))
+		put.call(b, "spar", _g(-1.45, 2.05), _g(-1.45, 1.0))
+	return out
+
+
+func _yard_look(k: String, at: Vector3) -> Vector3:
+	return (_duty[k].look if _duty.has(k) else Vector3.ZERO) - at
+
+
+## The chores, a moment at a time: the watch paces to and fro, the spade falls, the two trade blows in turn.
+func _yard_step(dt: float) -> void:
+	for k in _duty:
+		var f: Figure = figures.get(k)
+		if f == null or f.down:
+			continue
+		var d: Dictionary = _duty[k]
+		d.beat -= dt
+		if d.k == "watch":
+			if d.beat > 0.0:
+				continue
+			var goal: Vector3 = d.look if d.to > 0.0 else f.home
+			var way := goal - f.position
+			way.y = 0.0
+			if way.length() < 0.04:
+				d.to = -d.to
+				d.beat = 3.5
+				f.pace(false, (Vector3.ZERO if d.to > 0.0 else _g(6.0, 0.0)) - f.position)   # a look at the fire, a look at the graves
+				continue
+			f.position += way.normalized() * minf(way.length(), 0.55 * dt)
+			f.pace(true, way, 0.55)
+		elif d.beat <= 0.0:
+			f.chore(d.k == "dig")
+			d.beat = 2.6 if d.k == "dig" else 2.2
+			if d.k == "dig":
+				_sparks(_g(-2.4, -1.3) + Vector3(0, 0.12, 0), Color("4a3c2c"), 8, 1.1)
 
 
 # ---------- the fighters
@@ -1609,7 +1676,7 @@ func sync(state: Dictionary, animate_new := true) -> void:
 			f.hovered.connect(_on_hover)
 			figures[k] = f
 			if home:
-				f.set_yard(true, -pos[k], true)
+				f.set_yard(true, _yard_look(k, pos[k]), true)
 			if k == intro_key:   # R111: the boss waits unseen for its entrance
 				f.visible = false
 			elif animate_new:
@@ -1618,7 +1685,7 @@ func sync(state: Dictionary, animate_new := true) -> void:
 					Vfx.play(self, "wisp", pos[k] + Vector3(0, 0.55, 0), 1.5, Color(0.45, 1.0, 0.65, 0.85), 0.9)
 		else:
 			f.refresh(u)
-			f.set_yard(home, -pos[k])
+			f.set_yard(home, _yard_look(k, pos[k]) if home else -pos[k])
 			if f.home != pos[k]:
 				f.home = pos[k]
 				create_tween().tween_property(f, "position", pos[k], 0.35)
