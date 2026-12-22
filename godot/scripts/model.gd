@@ -1514,3 +1514,15 @@ func _kit_torc() -> void:
 	band.rings = 12
 	band.ring_segments = 5
 	_mi(_kit_holder(j.torso, 0.3, 2.2), band, mat(GOLD.darkened(0.3), 0.2, 0.9, 0.35), Vector3.ZERO)
+
+
+## R112: a small move out of a fight by its clip's name (a hand put to something, a book opened); a body whose clips
+## are not the shared rig's lifts its arms instead.
+func gesture(clip: String) -> void:
+	if _ap and _qa.is_empty():
+		if _act == "" and not _stride:
+			_act_play(clip, 0.0, 1.0, 0.25)
+			_act_rate = 1.0
+			_ap.speed_scale = 1.0
+	elif not _scattered:
+		raise_arms()

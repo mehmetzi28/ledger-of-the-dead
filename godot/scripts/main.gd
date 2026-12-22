@@ -8,6 +8,7 @@ extends Node
 ##   --save=PATH      start straight from a save file or code
 ##   --gate=N         with --smoke or --shot: the gate to enter (default 1)
 ##   --walk=ID[,S]    with --at=town --tab=vmap: the band walks to the valley place ID; shot S seconds in
+##   --stay=SECS      with --at=town: watch the town or the valley live that long before the shot (R112)
 ##   --do=a:k;a:k     instead of a gate: press these buttons in order (tower:1, rift:1, rest;siegego)
 ##   --listen=SECS    stay that long after loading (and any --do) and quit: --record=FILE.wav saves what played
 ##   --zoom=SIZE,X,Z  with --shot: a close look (camera height in world units, centred on X, Z), panels hidden
@@ -2347,6 +2348,8 @@ func _auto() -> void:
 			w["sel"] = wk[0]
 			arena.world.show_world(w, {"hero": state.get("hero", {}), "army": state.get("army", [])})
 			await get_tree().create_timer(float(wk[1]) if wk.size() > 1 else 0.3).timeout
+		if opts.has("stay"):   # R112: --stay=SECS: the town or the valley lives on that long first
+			await get_tree().create_timer(float(opts.stay)).timeout
 		await _shot()
 		return
 	speed = 4.0

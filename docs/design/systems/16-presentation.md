@@ -98,6 +98,21 @@ one by one, the ring wakes, it rises in its gate's way and a title card names it
 horn sounds as it enters and its own track comes in under it; at its second phase a dark swell plays, the room reddens,
 the floor cracks round it and it smoulders; when it falls its fires gutter and the ring goes dark. Presentation only.
 
+**The living town and valley (R112).** The 3D town, camp and valley show the state the rules already keep;
+nothing there rolls, spends or changes the save (`L_Living` in `game/living.gd` only reads it).
+
+- **Your dead at work.** Those in the army stand where their role fits (the forge, the bone yard, the temple, the
+  war table), swing, dig, stir and pray, and walk between places round the buildings. Two hold the gates, the reserve
+  keeps the wall, apprentices are about unless they are away. Point at one to read its name and what it is doing.
+- **Buildings.** Each has the tools of its trade, more of them and a banner as it levels; an upgrade or a repair makes
+  it rise in dust. A burnt one smokes, with a crew clearing it; an unpaid one is dark. Siege works, garden plots,
+  bodies in the embalmery and one grave for each name in the Memorial are there to see.
+- **The siege.** From the day you are warned, the living camp outside the gate they will come by, and on the valley
+  map they march toward you along that road.
+- **The valley.** Raiding squads sit at their fires, nemeses wait where they were last seen (hooded in fog), and a
+  village looks open, shut, allied or gone. Gates show if they are cleared, cursed or folding.
+- **The camp.** Some of the dead pace a watch, dig at the open grave or spar; the rest keep to the fire.
+
 ## Sound (`sound.gd`)
 
 Since A6 (#184) the game plays recorded sound where it has one (CC0, except the music: since A8 it comes from credited dark PS1-horror packs) (`godot/audio`, sources in `audio/CREDITS.md`): a

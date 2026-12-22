@@ -996,6 +996,7 @@ static func _top():
 		var v_132 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		return J.mc_set(TR_DICT, k_132, v_132)
 	J.mc_forEach(J.data("tr", "TR_DICT+#117"), _f144)
+	J.mc_forEach(J.data("tr", "TR_DICT+#118"), _f144)
 	J.mc_push(TR_RX, [_RE1026, "({t1})"])
 
 static func trHitTail(t = null):

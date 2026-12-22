@@ -552,6 +552,10 @@ func set_yard(on: bool, look := Vector3.ZERO, now := false) -> void:
 	if on == _yard and not on:
 		return
 	_yard = on
+	if not on and _pacing:
+		_pacing = false
+		if _rig:
+			_rig.stride(false)
 	if _rig:
 		_rig.set_ready(not on)
 	if not down:
@@ -569,6 +573,29 @@ func set_yard(on: bool, look := Vector3.ZERO, now := false) -> void:
 		_body.rotation.z = 0.0 if not down else _body.rotation.z
 		if _sprite and not down:
 			_sprite.scale.y = 1.0
+
+
+## R112: a chore in the yard: the watch walks (way: where to) or stops and looks that way; a stroke of the spade or
+## of a blade in practice.
+var _pacing := false
+
+func pace(on: bool, way: Vector3, speed := 0.0) -> void:
+	if _body == null:
+		return
+	var yaw := atan2(way.x, way.z)
+	if on:
+		_body.rotation.y = lerp_angle(_body.rotation.y, yaw, 0.12)
+	elif _pacing:
+		create_tween().tween_property(_body, "rotation:y", _body.rotation.y + wrapf(yaw - _body.rotation.y, -PI, PI), 0.6)
+	if on != _pacing:
+		_pacing = on
+		if _rig:
+			_rig.stride(on, speed)
+
+
+func chore(heavy: bool) -> void:
+	if _rig and _yard:
+		_rig.swing(0.9 if heavy else 0.45)
 
 
 func idle(t: float) -> void:

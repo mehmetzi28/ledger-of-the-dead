@@ -23,6 +23,9 @@ const Model = preload("res://scripts/model.gd")
 const KayKit = preload("res://scripts/kaykit.gd")
 const FigureS = preload("res://scripts/figure.gd")
 const Batch = preload("res://scripts/batch.gd")
+const Dress = preload("res://scripts/dress.gd")   # R112: what a place shows of its state
+const Vfx = preload("res://scripts/vfx.gd")
+const Folk = preload("res://scripts/folk.gd")   # R112: who moves about on both maps
 var _land_sig := ""
 var _live: Node3D
 var _live_bob: Array[Node3D] = []
@@ -32,15 +35,14 @@ var _rigs: Array = []
 var _pos_id := ""
 var _walk_tw: Tween
 var _dots: Array[Node3D] = []
-# R95: the necropolis at work: your dead walk its roads from building to building
+# R95, R112: the necropolis at work: your dead at their trades and on its roads (folk.gd)
 var _town_at := {}       # building key -> where it stands
-var _folk: Node3D
-var _folk_key := 0
-var _walkers: Array = []  # {n: Node3D, rig, pts: Array[Vector3], wait: float, at: String}
-var _folk_rng := RandomNumberGenerator.new()
+var _folk: Folk
+var _flick: Array[Node3D] = []   # R112: flames that lick (dress.gd fire)
+var _sway: Array[Node3D] = []    # R112: cloth on a pole
+var _levels := {}        # building key -> the level (0: burnt) it was last drawn at, to see it rise
 const TOWN_X := [26.0, 50.0, 74.0]   # the plan's north-south roads (x), the east-west road is y 47
 const WORK := ["forge", "workshop", "yard", "crypt", "embalm", "ossuary", "altar"]
-const FOLK_PACE := 0.4   # R110: the town's walkers stroll (world units a second), so their steps keep pace with them
 
 
 func _ready() -> void:
@@ -60,7 +62,8 @@ func _ready() -> void:
 	_party = Node3D.new()
 	_party.visible = false
 	add_child(_party)
-	_folk = Node3D.new()
+	_folk = Folk.new()
+	_folk.world = self
 	add_child(_folk)
 
 
@@ -73,9 +76,8 @@ func _process(dt: float) -> void:
 	for i in _live_bob.size():
 		if is_instance_valid(_live_bob[i]):
 			_live_bob[i].position.y = _live_bob[i].get_meta("y0", 0.0) + 0.08 * sin(_t * 2.0 + i)
-	_folk.visible = scene == "town"
-	if _folk.visible:
-		_walk_folk(dt)
+	if visible:
+		_burn(dt)
 	for i in _dots.size():   # a glint runs along the road you would take
 		if is_instance_valid(_dots[i]):
 			var k := 0.5 + 0.5 * sin(_t * 4.0 - i * 0.55)
@@ -83,6 +85,24 @@ func _process(dt: float) -> void:
 	for i in _swing.size():
 		if is_instance_valid(_swing[i]):
 			_swing[i].rotation.x = 0.25 * sin(_t * 1.6 + i)
+
+
+## R112: the flames lick and the banners stir.
+func _burn(_dt: float) -> void:
+	for i in range(_flick.size() - 1, -1, -1):
+		var f := _flick[i]
+		if not is_instance_valid(f) or f.is_queued_for_deletion():
+			_flick.remove_at(i)
+			continue
+		var k := _t * 9.0 + i * 1.7
+		f.scale = float(f.get_meta("h", 1.0)) * Vector3(1.0 + 0.1 * sin(k * 1.3), 1.0 + 0.2 * sin(k) + 0.1 * sin(k * 2.3), 1.0 + 0.1 * cos(k))
+		f.rotation.z = 0.1 * sin(k * 0.6)
+	for i in range(_sway.size() - 1, -1, -1):
+		var c := _sway[i]
+		if not is_instance_valid(c) or c.is_queued_for_deletion():
+			_sway.remove_at(i)
+			continue
+		c.rotation.y = PI / 4.0 + 0.22 * sin(_t * 1.7 + i)
 
 
 func _mat(key: String, c: Color, emit := 0.0, unshaded := false) -> StandardMaterial3D:
@@ -187,6 +207,7 @@ func show_world(w: Dictionary, party := {}) -> void:
 	if not visible:
 		_sig = ""
 		_land_sig = ""
+		_folk.clear()
 		_pos_id = ""
 		return
 	var sig := JSON.stringify(w) + str(party.hash())
@@ -195,7 +216,7 @@ func show_world(w: Dictionary, party := {}) -> void:
 	_sig = sig
 	if scene == "valley":
 		var land := w.duplicate()
-		for k in ["pos", "sel", "enc"]:
+		for k in ["pos", "sel", "enc", "life"]:
 			land.erase(k)
 		var ls := "valley" + JSON.stringify(land)
 		if ls != _land_sig:
@@ -204,11 +225,14 @@ func show_world(w: Dictionary, party := {}) -> void:
 			_valley(w)
 			_bake_land()
 		_valley_live(w, party)
+		_folk.valley(w)
 		return
 	_pos_id = ""
 	_party.visible = false
 	var tl := w.duplicate()
-	tl.erase("sel")
+	for k in ["sel", "life", "reserve"]:
+		tl.erase(k)
+	tl["land"] = (w.get("life", {}) as Dictionary).get("land", {})
 	var ts := "town" + JSON.stringify(tl)
 	if ts != _land_sig:
 		_land_sig = ts
@@ -222,7 +246,7 @@ func show_world(w: Dictionary, party := {}) -> void:
 
 ## The land never moves once built: its repeated pieces are drawn in bulk (Batch); what bobs or swings stays apart.
 func _bake_land() -> void:
-	for n in _bob + _swing:
+	for n in _bob + _swing + _flick + _sway:
 		if is_instance_valid(n):
 			n.set_meta("live", true)
 	Batch.bake(_root)
@@ -344,6 +368,7 @@ func _valley(w: Dictionary) -> void:
 				_clickable(place, "vnode", str(n.id))
 			continue
 		_landmark(place, n)
+		Dress.place(self, place, n)
 		_label(place, str(n.name) + (("  · %d" % int(n.steps)) if int(n.steps) > 0 else ""), Vector3(0, 1.9 if n.k in ["tower", "town"] else 1.3, 0))
 		_clickable(place, "vnode", str(n.id))
 
@@ -627,6 +652,8 @@ func _town(w: Dictionary) -> void:
 	for gx in [44, 56]:
 		for gy in [4, 114]:
 			_cyl(_root, 0.22, 0.26, 1.1, tpos(gx, gy) + Vector3(0, 0.55, 0), Color("4a4036"), 8)
+	var land: Dictionary = (w.get("life", {}) as Dictionary).get("land", {})
+	Dress.outskirts(self)
 	_light(_root, Color("ffb060"), tpos(50, 4) + Vector3(0, 1.3, 0), 1.2, 4.0)
 	_light(_root, Color("ffb060"), tpos(50, 114) + Vector3(0, 1.3, 0), 1.2, 4.0)
 	# R81: between the buildings: lamp posts down the roads, old graves by the walls, dead trees
@@ -670,6 +697,7 @@ func _town(w: Dictionary) -> void:
 		taken.append(at)
 	if Model.kits_on:
 		_a9_town(w, taken, free)
+	Dress.works(self, land)
 	for pl in w.get("places", []):
 		var p := Node3D.new()
 		p.position = tpos(pl.x, pl.y)
@@ -687,17 +715,15 @@ func _town(w: Dictionary) -> void:
 					_box(p, Vector3(1.0, 0.06, 0.8), Vector3(0, 0.03, 0), Color("3a3127"))
 				top = 0.3
 			else:
-				top = _building(p, k, lv, tint, not pl.dmg)
-			if pl.dmg:
-				for j in 3:
-					var smoke := SphereMesh.new()
-					smoke.radius = 0.15 + 0.05 * j
-					smoke.height = smoke.radius * 2.0
-					var sm := _mat("smoke", Color(0.12, 0.11, 0.1, 0.6))
-					sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-					var s := _mesh(p, smoke, Vector3(0.1 * j, top + 0.2 + 0.3 * j, 0), sm)
-					s.set_meta("y0", s.position.y)
-					_bob.append(s)
+				var lit: bool = not pl.dmg and not pl.unpaid
+				top = _building(p, k, lv, tint, lit)
+				var body := p.get_children()
+				Dress.level(self, p, k, lv, lit)
+				if pl.dmg:   # R112: fire, smoke, rubble and a scaffold, not only soot
+					Dress.ruin(self, p, body, top)
+				elif pl.unpaid:
+					Dress.shut(self, p)
+				_risen(p, k, 0 if pl.dmg else lv)
 		elif k == "market" and Model.kits_on and _kit_building(p, k, 1, true) > 0.0:
 			top = 1.0
 		elif k == "market":
@@ -736,6 +762,25 @@ func _town(w: Dictionary) -> void:
 		elif not pl.b:
 			_town_at[k] = p.position
 		_town_at["@" + k] = p.position   # every place, for the ring
+	Dress.bodies(self, _town_at, land)
+	if land.get("bm", false) and _town_at.has("market"):
+		Dress.black_market(self, _town_at["market"])
+
+
+## R112: a building that has just gone up a level (or been repaired) heaves up out of its own dust.
+func _risen(p: Node3D, k: String, lv: int) -> void:
+	var was: int = _levels.get(k, -1)
+	_levels[k] = lv
+	if was < 0 or lv <= was:
+		return
+	p.set_meta("live", true)   # it moves: Batch leaves its pieces alone
+	p.scale = Vector3(1.0, 0.55, 1.0)
+	var tw := p.create_tween()
+	tw.tween_property(p, "scale", Vector3(1.0, 1.06, 1.0), 0.7).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(p, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_SINE)
+	for i in 6:
+		var at := p.position + Vector3(cos(TAU * i / 6.0) * 0.75, 0.15, sin(TAU * i / 6.0) * 0.75)
+		Vfx.play.call_deferred(self, "smoke", at, 1.1, Color(0.55, 0.48, 0.4, 0.8), 1.1, 0.35)
 
 
 ## R95: the ring on the picked building, and your dead about the town.
@@ -744,39 +789,23 @@ func _town_live(w: Dictionary, party: Dictionary) -> void:
 	if _town_at.has(sel):
 		_ring.position = _town_at[sel] + Vector3(0, 0.05, 0)
 		_ring.visible = true
-	var army: Array = party.get("army", []) if party.get("army") is Array else []
-	var some := army.slice(0, 10)
-	var key := some.map(func(u): return [u.get("key"), u.get("kind"), u.get("mat"), u.get("role"), u.get("elite"), u.get("boss")]).hash() + _land_sig.hash()
-	if key == _folk_key:
-		return
-	_folk_key = key
-	for c in _folk.get_children():
-		c.queue_free()
-	_walkers.clear()
-	var spots: Array = _town_at.keys().filter(func(k): return not str(k).begins_with("@"))
-	if spots.is_empty():
-		return
-	_folk_rng.seed = 95
-	for i in some.size():
-		var u: Dictionary = some[i]
-		var m: Array = u.get("mat", [])
-		var col := Color(str(m[1])) if m.size() > 1 else FigureS.kind_color(str(u.get("kind", "")), false)
-		var rig = Model.new()
-		rig.build(u, col.lerp(FigureS.BONE, 0.35), false)
-		var n := Node3D.new()
-		n.scale = Vector3.ONE * 0.5
-		n.add_child(rig)
-		_folk.add_child(n)
-		var at: String = spots[_folk_rng.randi() % spots.size()]
-		n.position = _door(at, i)
-		n.rotation.y = _folk_rng.randf_range(0, TAU)
-		_walkers.append({"n": n, "rig": rig, "pts": [], "wait": _folk_rng.randf_range(0.5, 4.0), "at": at, "i": i})
-
-
-## Where a walker stands at a building: a little in front of it, spread so two do not stand in one spot.
-func _door(k: String, i: int) -> Vector3:
-	var p: Vector3 = _town_at.get(k, Vector3.ZERO)
-	return p + Vector3(0.45 * cos(i * 2.1), 0, 0.55 + 0.12 * sin(i * 1.7))
+	var life: Dictionary = w.get("life", {})
+	var land: Dictionary = life.get("land", {})
+	var folk: Dictionary = (life.get("folk", {}) as Dictionary).duplicate()
+	folk["siege"] = land.get("siege", {})
+	folk["dread"] = land.get("dread", "")
+	var at := {}
+	var shut := {}
+	var burnt := ""
+	for k in _town_at:
+		if not str(k).begins_with("@"):
+			at[k] = _town_at[k]
+	for pl in w.get("places", []):
+		if pl.dmg and int(pl.lv) > 0:
+			burnt = str(pl.k)
+		elif pl.unpaid:
+			shut[str(pl.k)] = true
+	_folk.town(folk, party, at, shut, burnt, str(w.get("sel", "")), _land_sig.hash())
 
 
 ## The way from a to b by the plan's roads: to the nearest north-south road, along it to the cross road (y 47),
@@ -803,45 +832,6 @@ func _near_road_x(x: float) -> float:
 			d = absf(t - x)
 			best = t
 	return best
-
-
-func _walk_folk(dt: float) -> void:
-	var spots: Array = _town_at.keys().filter(func(k): return not str(k).begins_with("@"))
-	for w in _walkers:
-		var n: Node3D = w.n
-		if not is_instance_valid(n):
-			continue
-		if w.pts.is_empty():
-			w.wait -= dt
-			if w.wait > 0:
-				if w.at in WORK:   # at the forge, the workshop, the yard they set to work: a blow every beat
-					w.beat = float(w.get("beat", 0.0)) - dt
-					if w.beat <= 0.0:
-						w.rig.swing(0.5)
-						w.beat = 1.3
-				continue
-			var to: String = spots[_folk_rng.randi() % spots.size()]
-			if to == w.at:
-				w.wait = _folk_rng.randf_range(1.0, 3.0)
-				continue
-			w.at = to
-			w.pts = town_way(n.position, _door(to, w.i))
-			w.rig.stride(true, FOLK_PACE)
-			continue
-		var goal: Vector3 = w.pts[0]
-		var d := goal - n.position
-		var step := FOLK_PACE * dt
-		if d.length() <= step:
-			n.position = goal
-			w.pts.pop_front()
-			if w.pts.is_empty():
-				w.rig.stride(false)
-				var p: Vector3 = _town_at.get(w.at, n.position)
-				n.rotation.y = atan2(p.x - n.position.x, p.z - n.position.z)   # face the building
-				w.wait = _folk_rng.randf_range(3.0, 8.0)
-			continue
-		n.position += d.normalized() * step
-		n.rotation.y = lerp_angle(n.rotation.y, atan2(d.x, d.z), minf(1.0, dt * 10.0))
 
 
 # ---------------------------------------------------------------- R81: each building its own shape
@@ -1384,6 +1374,12 @@ func _kit_landmark(p: Node3D, n: Dictionary) -> bool:
 			if _kit_h(p, "building_home_A_red", Vector3.ZERO, PI / 4.0, 0.7) == null:
 				return false
 		"village":
+			if str((n.get("st", {}) as Dictionary).get("vil", "")) == "gone":   # R112: nobody left: roofs fallen in, no light
+				if _kit_h(p, "building_destroyed", Vector3(-0.4, 0, 0), PI / 4.0, 0.42) == null:
+					return false
+				_kit_h(p, "building_destroyed", Vector3(0.35, 0, -0.15), PI, 0.36)
+				_kit_h(p, "building_well_red", Vector3(0.05, 0, 0.4), 0.0, 0.4)
+				return true
 			if _kit_h(p, "building_home_A_red", Vector3(-0.4, 0, 0), PI / 4.0, 0.65) == null:
 				return false
 			_kit_h(p, "building_home_B_red", Vector3(0.35, 0, -0.15), PI / 4.0, 0.7)
@@ -1503,8 +1499,9 @@ func _a9_town(w: Dictionary, taken: Array[Vector3], free: Callable) -> void:
 	# graves, crosses, urns and a few obelisks in the gaps; stumps
 	var marks := ["kn/gravestone-round", "kn/gravestone-cross", "kn/gravestone-bevel", "kn/gravestone-broken", "kn/gravestone-decorative", "kn/cross", "kn/cross-wood", "kn/urn", "kn/gravestone-wide"]
 	put = 0
-	for j in 160:
-		if put >= 34:
+	var graves := 14 + int(((w.get("life", {}) as Dictionary).get("land", {}) as Dictionary).get("graves", 20))   # R112: one for each of yours in the Memorial (up to 40)
+	for j in 160 + graves * 2:
+		if put >= graves:
 			break
 		var at := tpos(r.randf_range(9, 91), r.randf_range(8, 110))
 		if not free.call(at, 0.85) or on_road.call(at, 0.4):
