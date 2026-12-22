@@ -5,6 +5,7 @@ extends RefCounted
 
 const Gothic = preload("res://scripts/gothic.gd")
 const Army = preload("res://scripts/screens_army.gd")
+const Ledger = preload("res://scripts/screens_ledger.gd")
 
 var main: Node
 var page   # page.gd, for the pieces of a card that stay laid out from HTML (an item's stat lines, set and powers)
@@ -92,6 +93,8 @@ func build(n: Dictionary, width: float) -> Control:
 			return _prep(d, width)
 		"aboard", "cboard", "fleshpit", "wboard", "garden":
 			return Army.new(self).build(d, width)
+		"lstory", "lmem", "lcoll", "lrec", "lbes", "lcodex":
+			return Ledger.new(self).build(d, width)
 		"loadouts":
 			return _loadouts(d, width)
 		"trial":

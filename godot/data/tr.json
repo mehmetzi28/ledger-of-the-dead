@@ -1,5 +1,17 @@
 {
  "TR_DICT": {
+  "Trophy": "Ganimet",
+  "Start here": "Buradan başla",
+  "The hero": "Kahraman",
+  "The gates": "Kapılar",
+  "Best": "En iyi",
+  "Mausoleums": "Mozoleler",
+  "Names": "Adlar",
+  "Lay a spirit to rest": "Bir ruhu huzura kavuştur",
+  "Slain": "Öldürüldü",
+  "#% per kill": "Öldürme başına %#",
+  "The story unfolds as you play: passages for the gates, the Tower and the milestones along the way, and torn pages of the Ledger's own history": "Hikâye oynadıkça açılır: kapılar, Kule ve yol boyundaki dönüm noktaları için bölümler, bir de Defter'in kendi geçmişinden kopmuş sayfalar",
+  "None. Nothing has felled you yet": "Yok. Seni henüz hiçbir şey düşürmedi",
   "Press a minion to open its card. Drag it to the other row, or to and from the Reserve. Front rows take the blows": "Kartını açmak için bir hizmetkâra bas. Onu öteki sıraya ya da Yedeğe sürükle. Darbeleri ön sıra karşılar",
   "At its level cap: your level + #": "Seviye sınırında: senin seviyen + #",
   "Rooms fought together; then the two are bonded": "Birlikte dövüşülen odalar; dolunca ikisi bağlanır",
