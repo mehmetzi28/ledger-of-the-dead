@@ -124,6 +124,11 @@ is synthesized as before: effects per event, music per place, and ambience layer
 drips) faded by the scene and weather. Flipbook effects (`vfx.gd`, CC0 sprite sheets in `godot/art/vfx`) play on hits,
 heavy blows, wards, mends, hexes, deaths, bosses and raises.
 
+## Numbers
+
+Numbers of four digits or more are grouped as they are drawn (`Gothic.thousands`): 11,397 in English, 11.397 in Turkish.
+The rules may write them plain.
+
 ## Language
 
 English and Turkish. The rules translate their own text (`TR_DICT`/`TR_RX` in `godot/data/tr.json`); every new

@@ -298,7 +298,7 @@ static func statusHTML():
 	var rws := []
 	for r in rows:
 		rws.append({"id": r[0], "name": L_Screens.tx(r[1]), "desc": L_Screens.tx(r[2]), "val": J.gi(st, r[0]), "gb": J.fcall(L_GameData.G, [r[0]]),
-			"next": (L_Screens.tx("Next point: ") + J.s(statGain(r[0]))) if J.t(canAlloc) else "", "can": J.t(canAlloc)})
+			"next": (L_Screens.tx("Next point") + ": " + J.s(L_Screens.tx(statGain(r[0])))) if J.t(canAlloc) else "", "can": J.t(canAlloc)})
 	var insc := []
 	for id in J.to_array(L_GameCollection.inscList()): insc.append(L_Screens.tx(_f1.call(id)))
 	var o := {"rank": J.s(J.gi(L_GameData.RANKS, ri)), "ri": int(J.n(ri)), "who": L_Screens.tx("Gravewalker"), "lvl": int(J.n(J.g(P_, "lvl"))),

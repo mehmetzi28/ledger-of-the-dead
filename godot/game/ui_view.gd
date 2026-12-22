@@ -358,7 +358,7 @@ static func trText1(s = null):
 			pass
 		pass
 	if (v == null):
-		for sep in J.iter([" · ", ", ", ": "]):
+		for sep in J.iter([" · ", "; ", ", ", ": "]):
 			if not J.mc_includes(core, sep):
 				continue
 				pass

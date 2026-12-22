@@ -642,16 +642,24 @@ func turntable(u: Dictionary, px: Vector2, pose := "stand") -> Control:
 	spin.rotation.y = -0.5
 	if pose != "stand":   # R93: a fallen body lies on its back on the dark earth, seen from above and the side
 		rig.set_process(false)
-		rig.still()
-		rig.rotation = Vector3(-PI / 2.0, 0, 0.18)
-		rig.position = Vector3(0, 0.14, h * 0.5)
+		var dead: bool = rig.can_lie()   # a pack body lies where its own death left it
+		if not dead:
+			rig.still()
+			if rig.plan == "beast" or rig.plan == "insect":   # four legs or more: over on its side, not up on its tail
+				rig.rotation = Vector3(0, 0, PI / 2.0)
+				rig.position = Vector3(h * 0.3, 0.14, 0)
+			else:
+				rig.rotation = Vector3(-PI / 2.0, 0, 0.18)
+				rig.position = Vector3(0, 0.14, h * 0.42)
+		else:
+			rig.laid()
 		spin.rotation.y = PI / 2.0 - 0.12   # head to the left, laid across the frame
 		pmi.mesh.top_radius = h * 0.75
 		pmi.mesh.bottom_radius = h * 0.8
 		pm.albedo_color = Color("1c1714")
 		rim.light_color = Color("c8d4ff") if pose == "lie" else Color("6a6460")
 		rim.light_energy = 0.9
-		cam.position = Vector3(0, h * 1.75, h * 1.35)
+		cam.position = Vector3(0, h * 1.95, h * 1.5) if not dead else Vector3(0, h * 2.2, h * 1.95)
 		cam.rotation_degrees.x = -52.0
 		if pose == "spent":   # the raise failed: it is only bones and dust now
 			key.light_energy = 0.5
@@ -2666,6 +2674,11 @@ func _picks(d: Dictionary, _width: float) -> Control:   # choice buttons as pict
 			rl2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			rl2.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			rl2.clip_text = true
+			if bf and bf.get_string_size(rl2.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x > b.custom_minimum_size.x - 12.0:   # "Vanguard · Lv 48 · Reserve": a second small line, not a cut word
+				rl2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				rl2.max_lines_visible = 2
+				rl2.custom_minimum_size.y = 30.0
+				b.custom_minimum_size.y += 15.0
 			rl2.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			v.add_child(rl2)
 		if str(t.get("sub", "")) != "":

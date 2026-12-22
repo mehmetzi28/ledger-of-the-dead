@@ -1155,7 +1155,7 @@ func _load_text(txt: String) -> void:
 		res = Bridge.call_cmd({"cmd": "load_code", "code": txt})
 	if res.get("ok", false):
 		_log.clear()
-		_log_line("You open the Ledger on day %d." % int(res.state.day), "story")
+		_log_line(T("You open the Ledger on day %d." % int(res.state.day)), "story")
 	await _apply(res)
 
 

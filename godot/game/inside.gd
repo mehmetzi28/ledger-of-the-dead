@@ -29,6 +29,9 @@ static var RAW_SVG = null
 const QUIET := {"svgs": true, "icons": true, "tr": true, "export": true}   # R77: commands that only look things up
 static var CMDS = null
 
+static func _loaded() -> void:   # in town the hero's share of the army is what it is now, not what the file kept: max HP fell at the first press
+	if J.eq(L_GameData.S.get("mode"), "town"): L_GamePlayer.cmdSync()
+
 static func _top():
 	TL = []
 	log0 = L_GameRuns.log_
@@ -334,6 +337,7 @@ static func _top():
 		if not J.t(adopt(g)):
 			J.throw_(J.new_obj("Error", ["That save could not be read."]))
 			return null
+		_loaded()
 		return {}
 	var _f30 = func(c_7 = null):
 		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["title"] = false
@@ -341,6 +345,7 @@ static func _top():
 		if not J.t(L_GamePlayer.importCode((c_7.get("code") if c_7 is Dictionary else J.g(c_7, "code")))):
 			J.throw_(J.new_obj("Error", ["That save code could not be read."]))
 			return null
+		_loaded()
 		return {}
 	var _f31 = func(c_x = null):   # R78: {"nocode": true} (the client's autosave) leaves out the long save code
 		if c_x is Dictionary and J.t(c_x.get("nocode")):

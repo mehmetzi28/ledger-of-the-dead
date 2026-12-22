@@ -297,7 +297,7 @@ static func helpHTML():
 			var _e = J.exc_take()
 			pass
 		J.exc_restore(_xs2)
-		return (((((((("<div class=\"tt-row step" + (" on" if (ok is Array or ok is Dictionary or (ok and ok == ok)) else "")) + "\"><div><h4><span class=\"step-n\">") + J.s(("&#10003;" if (ok is Array or ok is Dictionary or (ok and ok == ok)) else J.add(i, 1.0)))) + "</span>") + J.s((x[0] if x is Array and x.size() > 0 else J.gi(x, 0.0)))) + "</h4><div class=\"u-sub\">") + J.s((x[2] if x is Array and x.size() > 2 else J.gi(x, 2.0)))) + "</div></div></div>")
+		return (((((((("<div class=\"tt-row step" + (" on" if (ok is Array or ok is Dictionary or (ok and ok == ok)) else "")) + "\"><div><h4><span class=\"step-n\">") + J.s(("&#10003;" if (ok is Array or ok is Dictionary or (ok and ok == ok)) else J.add(i, 1.0)))) + "</span> ") + J.s((x[0] if x is Array and x.size() > 0 else J.gi(x, 0.0)))) + "</h4><div class=\"u-sub\">") + J.s((x[2] if x is Array and x.size() > 2 else J.gi(x, 2.0)))) + "</div></div></div>")
 	var _f3 = func(x_1 = null):
 		return (((((((("<div class=\"tt-row" + (" on" if J.t((x_1[2] if x_1 is Array and x_1.size() > 2 else J.gi(x_1, 2.0))) else "")) + "\"><div><h4>") + J.s((x_1[0] if x_1 is Array and x_1.size() > 0 else J.gi(x_1, 0.0)))) + "</h4><div class=\"u-sub\">") + J.s((x_1[1] if x_1 is Array and x_1.size() > 1 else J.gi(x_1, 1.0)))) + "</div></div>") + ("<span class=\"u-tag ok\">Open</span>" if J.t((x_1[2] if x_1 is Array and x_1.size() > 2 else J.gi(x_1, 2.0))) else "")) + "</div>")
 	var _f4 = func(k = null):
