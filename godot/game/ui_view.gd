@@ -271,7 +271,7 @@ static func trText1(s = null):
 			v = r2
 			pass
 		pass
-	if v == null and core is String and core.contains(". "):   # sentences the dictionary all knows, before a wide pattern swallows several of them
+	if v == null and core is String and (core.contains(". ") or (core.contains(": ") and core.length() > 60)):   # sentences the dictionary all knows, before a wide pattern swallows several of them
 		var known := []
 		for p in core.split(". "):
 			var w = trCore(p)

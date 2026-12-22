@@ -39,6 +39,7 @@ field and Models/Paintings are on the Options panel (top bar, the title screen, 
 | `scripts/screens.gd` | The native screens (market, army, items, skills, gates, bestiary, raise, Pit, Temple, crypt...) and the fight's command bar, drawn from `L_Screens` data. |
 | `scripts/screens_army.gd` | The army's five pages (Army, Charms, Flesh Pit, Workshop, Garden), from `L_ScreensArmy` data. |
 | `scripts/screens_hero.gd` | The hero's six pages (Skills, Gear, Heartforge, Brewing, Scars, Purse), from `L_ScreensHero` data. |
+| `scripts/screens_ledger.gd` | The Ledger's six pages (Story, Memorial, Collection, Records, Bestiary, Codex), from `L_ScreensLedger` data. |
 | `scripts/guide.gd` | R105: the first hour's guide on screen: the welcome, one card over the field (a tip or the next first step, from `state.guide`), a gold ring on the button it means (controls wear their press as meta `ak`), and "New" seals on the tabs of systems just opened. |
 | `scripts/hud.gd` | The hero plate (medallion, HP and mana bars, XP), the top chips (day, watches, gold, weather), and a fight's room pips and corner signs (R115). |
 | `scripts/page.gd` | Lays the other screens out from the layout tree: rows, columns, grids and framed windows around styled text, the painted icons, stat glyphs and coins inline, buttons, dropdowns, text fields, bars and folds. |
@@ -55,7 +56,7 @@ tables, and the client's own few words go through them too (`tr`). Nothing is tr
 ```
 godot --headless --path godot --import          # once, and after adding a class_name (or Godot hangs on a parse error)
 godot --headless --path godot -- --smoke        # loads the day 26 save, fights a room, checks the field, goes home
-python3 godot/dev/tests_par.py [filter]                              # the 811 game tests, one Godot per core (GODOT=path, J=n)
+python3 godot/dev/tests_par.py [filter]                              # the 812 game tests, one Godot per core (GODOT=path, J=n)
 godot --headless --path godot -s res://dev/tests.gd [-- filter]     # the same on one core (--shard=k/n: every n-th test)
 godot --headless --path godot -s res://dev/bots.gd -- '{"bots":2,"days":30,"modes":["market"]}'   # the balance bot
 godot --headless --path godot -s res://dev/viewcheck.gd             # the page reader against its translated original

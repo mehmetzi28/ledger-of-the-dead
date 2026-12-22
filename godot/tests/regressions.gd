@@ -802,6 +802,7 @@ static func _top():
 				["The Orchard Mother scatters Seedfall. Every foe mends and Sap Weaver sprouts from the ground.", "The Orchard Mother Tohum Yağmuru saçıyor. Her düşman onarılıyor ve topraktan Sap Weaver filizleniyor."],
 				["Frost-wight Ash Praetorian falls.", "Ayaz Hortlağı Ash Praetorian düşüyor."], ["Dusk leads 2 on the Throne of Ash (Hard) tonight", "Dusk bu gece 2 kişiyle yürüyor: Throne of Ash (Zor)"],
 				["Dusk is back from the Throne of Ash (Hard): +2848 gold.", "Dusk döndü (Throne of Ash (Zor)): +2848 altın."],
+				["Marker: Every third turn it marks one of your minions instead of attacking: next turn every foe that can reach it strikes it.", "İşaretçi: Her üç turda bir saldırmak yerine hizmetkârlarından birini işaretler: sonraki tur ona ulaşabilen her düşman ona vurur."],
 				["Old Tom (a, b", "Old Tom (a, b"]]:   # a bracket that never closes once sent the reader round for ever
 				J.fcall(eq_3, [L_UiView.trText(x[0]), x[1], x[0]])
 		])

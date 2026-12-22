@@ -5,6 +5,7 @@ extends RefCounted
 
 const Gothic = preload("res://scripts/gothic.gd")
 const Army = preload("res://scripts/screens_army.gd")
+const Ledger = preload("res://scripts/screens_ledger.gd")
 const Hero = preload("res://scripts/screens_hero.gd")
 
 var main: Node
@@ -39,22 +40,10 @@ func build(n: Dictionary, width: float) -> Control:
 			return _places(d, width)
 		"vcard":
 			return _vcard(d, width)
-		"bes":
-			return _bes(d, width)
-		"besg":
-			return _besg(d, width)
-		"title":
-			return _title(d, width)
 		"corpse":
 			return _corpse(d, width)
 		"doors":
 			return _doors(d, width)
-		"recs":
-			return _recs(d, width)
-		"mem":
-			return _mem(d, width)
-		"runs":
-			return _runs(d, width)
 		"picks":
 			return _picks(d, width)
 		"pitc":
@@ -83,6 +72,8 @@ func build(n: Dictionary, width: float) -> Control:
 			return _prep(d, width)
 		"aboard", "cboard", "fleshpit", "wboard", "garden":
 			return Army.new(self).build(d, width)
+		"lstory", "lmem", "lcoll", "lrec", "lbes", "lcodex":
+			return Ledger.new(self).build(d, width)
 		"skboard", "gearb", "hfboard", "brboard", "scboard", "purseb":
 			return Hero.new(self).build(d, width)
 		"trial":
@@ -235,20 +226,6 @@ func _coin() -> Texture2D:   # a gold coin, drawn once
 	return _coin_tex
 
 
-func _gold_line(lead: String, n: float, px := 26) -> Control:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	row.add_child(_label(lead, Gothic.BONE, px, Gothic.heading_font(), false))
-	var tex := TextureRect.new()
-	tex.texture = _coin()
-	tex.custom_minimum_size = Vector2(px, px)
-	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	row.add_child(tex)
-	row.add_child(_label(num(n), Gothic.GOLD, px, Gothic.heading_font(), false))
-	return row
-
-
 func _sub(txt: String) -> Label:   # a small heading inside a screen
 	var l := _label(txt, Gothic.GOLD, 17, Gothic.heading_font())
 	var sb := StyleBoxFlat.new()
@@ -257,20 +234,6 @@ func _sub(txt: String) -> Label:   # a small heading inside a screen
 	sb.content_margin_bottom = 2
 	l.add_theme_stylebox_override("normal", sb)
 	return l
-
-
-func _tabs(secs: Array, action: String) -> Control:
-	var row := HFlowContainer.new()
-	row.add_theme_constant_override("h_separation", 6)
-	for s in secs:
-		var b: Button = main._button(str(s.label), func(): main._press(action, str(s.k)), true)
-		main.tag_ak(b, action, s.k)
-		b.add_theme_font_size_override("font_size", 16)
-		if s.get("on", false):
-			b.add_theme_color_override("font_color", Gothic.GOLD)
-			b.add_theme_stylebox_override("normal", main._sel_box)
-		row.add_child(b)
-	return row
 
 
 func _grid(cols: int) -> GridContainer:
@@ -2219,157 +2182,6 @@ func _vcard(d: Dictionary, width: float) -> Control:   # a place's card: its sig
 	return card
 
 
-# ------------------------------------------------------------------ the Ledger (R57 part A)
-func _bes(d: Dictionary, _width: float) -> Control:   # a Bestiary row: face, name, role, kills on the mastery track
-	var boss: bool = d.get("boss", false)
-	var open: bool = d.get("open", false)
-	var card := _card_box(Gothic.GOLD if open else (Gothic.CRIMSON.lightened(0.2) if boss else Gothic.STONE.lightened(0.3)), 3 if (open or boss) else 1)
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.mouse_filter = Control.MOUSE_FILTER_STOP
-	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	card.tooltip_text = Gothic.wrap_tip(str(d.get("gives", "")))
-	var id := str(d.id)
-	card.gui_input.connect(func(e):
-		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-			main._press("bes", id))
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.add_child(row)
-	var ic: Dictionary = d.get("ic", {})
-	if not ic.is_empty():
-		var fr: Control = main._pic_frame(ic, 52)
-		fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		fr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(fr)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 3)
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(v)
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 8)
-	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(head)
-	var nl := _label(str(d.get("name", "")), Gothic.GOLD if boss else Gothic.BONE, 17, Gothic.heading_font(), false)
-	nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	head.add_child(nl)
-	var rl := _label(str(d.get("role", "")), Gothic.DIM, 13, null, false)
-	rl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	rl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	head.add_child(rl)
-	var sp := Control.new()
-	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	head.add_child(sp)
-	var kl := _label("%s %s" % [num(d.get("kills", 0)), str(d.get("l_kills", "kills"))], Gothic.BONE, 14, Gothic.heading_font(), false)
-	kl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	kl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	head.add_child(kl)
-	# the mastery track: each rung a notch, the kills filled up to the last rung's mark
-	var rungs: Array = d.get("rungs", [])
-	var kills := float(d.get("kills", 0))
-	var top := 1.0
-	for r in rungs:
-		top = maxf(top, float(r.at))
-	var tile := Control.new()
-	tile.custom_minimum_size.y = 26
-	tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tile.draw.connect(func():
-		var w := tile.size.x
-		var bh := 8.0
-		var font := tile.get_theme_default_font()
-		tile.draw_rect(Rect2(0, 2, w, bh), Color("0c0a08"))
-		var f := clampf(kills / top, 0.0, 1.0)
-		if f > 0.0:
-			tile.draw_rect(Rect2(1, 3, (w - 2) * f, bh - 2), Gothic.GOLD.darkened(0.25) if f < 1.0 else Gothic.GOLD)
-		tile.draw_rect(Rect2(0, 2, w, bh), Color("3a3028"), false, 1.0)
-		var last_x := -100.0
-		for r in rungs:
-			var x := w * float(r.at) / top
-			var got := kills >= float(r.at)
-			var c := Vector2(clampf(x, 5, w - 5), 2 + bh * 0.5)
-			var pts := PackedVector2Array([c + Vector2(0, -6), c + Vector2(5, 0), c + Vector2(0, 6), c + Vector2(-5, 0)])
-			tile.draw_colored_polygon(pts, Gothic.GOLD if got else Color("2a241e"))
-			pts.append(pts[0])
-			tile.draw_polyline(pts, Color("8c6f3d"), 1.0)
-			if x - last_x > 60.0:
-				var t := str(r.name)
-				var tw := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-				tile.draw_string(font, Vector2(clampf(x - tw * 0.5, 0, w - tw), 25), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Gothic.BONE if got else Gothic.DIM.darkened(0.15))
-				last_x = x)
-	v.add_child(tile)
-	var line := "%s · %s" % [str(d.get("rung", "")), str(d.get("rolls", ""))]
-	if str(d.get("next", "")) != "":
-		line += " · %s/%s %s %s" % [num(kills), num(d.get("next_at", 0)), str(d.get("l_to", "to")), str(d.next)]
-	var ll := _label(line, Gothic.DIM, 13)
-	ll.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(ll)
-	return card
-
-
-func _besg(d: Dictionary, _width: float) -> Control:   # a gate's heading in the Bestiary: rank, name, met and studied, tier mix
-	var rc := _rank_col(int(d.get("i", 0)))
-	var open: bool = d.get("open", false)
-	var card := _card_box(rc, 4)
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 6)
-	card.add_child(v)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	v.add_child(row)
-	var rk := _label(str(d.get("rank", "")), rc, 30, Gothic.heading_font(), false)
-	rk.custom_minimum_size.x = 36
-	rk.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	rk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(rk)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 2)
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(col)
-	col.add_child(_label(str(d.get("name", "")), Gothic.BONE, 20, Gothic.heading_font(), false))
-	var tot := maxi(1, int(d.get("total", 1)))
-	var counts := HBoxContainer.new()
-	counts.add_theme_constant_override("separation", 14)
-	col.add_child(counts)
-	for pair in [[str(d.get("l_met", "Met")), int(d.get("met", 0)), Gothic.BONE.darkened(0.2)], [str(d.get("l_studied", "Studied")), int(d.get("studied", 0)), Gothic.GOLD]]:
-		var cb := HBoxContainer.new()
-		cb.add_theme_constant_override("separation", 6)
-		var l := _label("%s %d/%d" % [pair[0], pair[1], tot], Gothic.DIM, 13, null, false)
-		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		cb.add_child(l)
-		var b := _bar(float(pair[1]) / tot, pair[2], 6)
-		b.custom_minimum_size.x = 70
-		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		cb.add_child(b)
-		counts.add_child(cb)
-	var btn := _btn({"a": "besg", "k": str(int(d.get("i", 0))), "label": str(d.get("l_fold" if open else "l_open", "")), "primary": not open})
-	row.add_child(btn)
-	if open:
-		var mix: Array = d.get("mix", [])
-		if mix.is_empty():
-			v.add_child(_label(str(d.get("unknown", "")), Gothic.DIM, 13))
-		else:
-			var bar := Control.new()
-			bar.custom_minimum_size.y = 30
-			bar.tooltip_text = Gothic.wrap_tip(" · ".join(mix.map(func(m): return "%s %d%%" % [str(m.name), int(m.w)])))
-			bar.draw.connect(func():
-				var w := bar.size.x
-				var font := bar.get_theme_default_font()
-				var x := 0.0
-				for m in mix:
-					var mw: float = w * float(m.w) / 100.0
-					var tc: Color = main.TIER_COL[clampi(int(m.t), 0, main.TIER_COL.size() - 1)]
-					bar.draw_rect(Rect2(x, 0, mw - 1, 10), tc.darkened(0.25))
-					if mw > 70:
-						bar.draw_string(font, Vector2(x + 2, 26), "%s %d%%" % [str(m.name), int(m.w)], HORIZONTAL_ALIGNMENT_LEFT, mw - 4, 12, tc)
-					x += mw)
-			v.add_child(bar)
-	return card
-
-
 func _medal(r: int, got: bool, on: bool, hid: bool, px := 46) -> Control:   # a title's medallion: its rarity's ring, full once earned
 	var tc: Color = main.TIER_COL[clampi(r, 0, main.TIER_COL.size() - 1)]
 	var m := Control.new()
@@ -2398,69 +2210,6 @@ func _medal(r: int, got: bool, on: bool, hid: bool, px := 46) -> Control:   # a 
 		if on:
 			m.draw_arc(c, rr + 3, 0, TAU, 40, Gothic.GOLD, 1.5))
 	return m
-
-
-func _title(d: Dictionary, width: float) -> Control:   # a title: medallion, name, rarity and tags; its lines; its buttons or progress
-	var got: bool = d.get("got", false)
-	var on: bool = d.get("on", false)
-	var r := int(d.get("r", 0))
-	var tc: Color = main.TIER_COL[clampi(r, 0, main.TIER_COL.size() - 1)]
-	var card := _card_box(Gothic.GOLD if on else (tc.darkened(0.2) if got else Gothic.STONE), 3 if (on or d.get("ins", false)) else 1)
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	card.add_child(row)
-	row.add_child(_medal(r, got, on, d.get("hid", false)))
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 2)
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(v)
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 8)
-	v.add_child(head)
-	head.add_child(_label(str(d.get("name", "")), Gothic.BONE if got else Gothic.DIM, 17, Gothic.heading_font(), false))
-	var tags := [[str(d.get("rar", "")), tc if got else tc.darkened(0.3)]]
-	if on:
-		tags.append([str(d.get("l_worn", "")), Gothic.GOLD])
-	if d.get("ins", false):
-		tags.append([str(d.get("l_ins", "")), Color("8fd08a")])
-	if d.get("hid", false):
-		tags.append([str(d.get("l_hidden", "")), Gothic.DIM])
-	for tg in tags:
-		var l := _label(str(tg[0]), tg[1], 13, null, false)
-		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		head.add_child(l)
-	var aw := 0.0
-	var acts: Array = d.get("acts", [])
-	if not acts.is_empty():
-		aw = minf(190.0, width * 0.3)
-	elif float(d.get("pv", -1)) >= 0.0:
-		aw = 130.0
-	var bb := VBoxContainer.new()
-	bb.add_theme_constant_override("separation", 2)
-	v.add_child(bb)
-	page.render(bb, d.get("body", []), width - 24.0 - 58.0 - aw)
-	if not acts.is_empty():
-		var a := HFlowContainer.new()
-		a.alignment = FlowContainer.ALIGNMENT_END
-		a.custom_minimum_size.x = aw
-		a.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(a)
-		page.render(a, acts, aw)
-	elif float(d.get("pv", -1)) >= 0.0:
-		var a2 := VBoxContainer.new()
-		a2.custom_minimum_size.x = aw
-		a2.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(a2)
-		var pl := _label("%s / %s" % [num(d.pv), num(d.pn)], Gothic.DIM, 13, null, false)
-		pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		a2.add_child(pl)
-		a2.add_child(_bar(float(d.pv) / maxf(1.0, float(d.pn)), tc.darkened(0.2), 6))
-	elif not got and not d.get("hid", false):
-		var lk := _label(str(d.get("l_locked", "")), Gothic.DIM, 13, null, false)
-		lk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(lk)
-	return card
 
 
 # ------------------------------------------------------------------ after a fight (R58 part A)
@@ -3117,50 +2866,8 @@ func _headstone(d: Dictionary) -> Control:   # a stone with a rounded top, the f
 	return st
 
 
-func _mem(d: Dictionary, width: float) -> Control:   # a lost name: its headstone, the name, its lines and buttons
-	var box := _card_box(_rank_col(int(d.get("ri", 0))).darkened(0.4), 3)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 12)
-	box.add_child(h)
-	h.add_child(_headstone(d))
-	var v := VBoxContainer.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_theme_constant_override("separation", 2)
-	h.add_child(v)
-	var head := HFlowContainer.new()
-	head.add_theme_constant_override("h_separation", 8)
-	head.add_child(_label(str(d.get("nick", "")), Gothic.BONE, 20, Gothic.heading_font(), false))
-	var nm := _label(str(d.get("name", "")), Gothic.DIM, 14, Gothic.body_font(), false)
-	nm.size_flags_vertical = Control.SIZE_SHRINK_END
-	head.add_child(nm)
-	v.add_child(head)
-	var lines: Array = d.get("lines", [])
-	if not lines.is_empty():
-		var l := VBoxContainer.new()
-		v.add_child(l)
-		page.render(l, lines, width - 110.0)
-	var acts: Array = d.get("acts", [])
-	if not acts.is_empty():
-		var a := HFlowContainer.new()
-		a.alignment = FlowContainer.ALIGNMENT_END
-		a.add_theme_constant_override("h_separation", 6)
-		a.add_theme_constant_override("v_separation", 6)
-		for b in acts:
-			a.add_child(_btn({"a": b.a, "k": b.get("k"), "label": b.get("label", ""), "on": b.get("on", true), "tip": b.get("tip", ""), "primary": false}))
-		v.add_child(a)
-	return box
-
-
 # ------------------------------------------------------------------ History's runs (R59 C)
 const RES_COL := {"cleared": Color("9fc47a"), "fell": Color("d0604a"), "fled": Color("948a78"), "left": Color("c9a24a")}
-
-func _runs(d: Dictionary, width: float) -> Control:
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 6)
-	for r in d.get("runs", []):
-		v.add_child(_run(r, d.get("l", {}), width))
-	return v
-
 
 func _run(r: Dictionary, L: Dictionary, width: float) -> Control:
 	var rc: Color = RES_COL.get(str(r.get("res", "")), Gothic.DIM)

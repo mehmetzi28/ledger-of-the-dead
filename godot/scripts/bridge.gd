@@ -93,6 +93,8 @@ var timing := {}   # the last answer's cost in ms: rules (with pages), text, par
 func call_cmd(cmd: Dictionary) -> Dictionary:
 	if not ready_ok and not start():
 		return {"ok": false, "error": last_error}
+	if cmd.has("id"):
+		cmd["el"] = cmd.id   # the field typed in; "id" is the command's own number
 	cmd["id"] = _next_id
 	_next_id += 1
 	if log_file:
