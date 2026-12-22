@@ -7,7 +7,7 @@ rnd = random.Random(7)
 COL = {
     "stone": "a09a8e", "stone2": "8b857a", "pale": "b3ab9a", "inset": "6f6a61", "void": "100e0d", "slate": "5a5752", "slate2": "4b4844",
     "iron": "6e6a62", "rust": "8a5233", "steel": "77736c", "edge": "cbc5b6", "bone": "b5a98c", "bone2": "978a6e", "leather": "6a4632",
-    "earth": "3a3026", "glow": "5f9a74", "wood": "7a5f47",
+    "earth": "3a3026", "gold": "8f7238", "cloth": "8a3a30", "page": "b8a988", "ink": "26211d", "string": "a39a86", "moss_stone": "56785c", "glow": "5f9a74", "wood": "7a5f47",
 }
 parts = []
 
@@ -186,7 +186,9 @@ def finish(name, out, moss=0.0, grime=0.3, glow=False, shade=0.62, dist=1.2, see
         if sink is not None and f.normal.z < -.9 and c.z < sink + .02:
             return True
         q = f.normal.to_track_quat('Z', 'Y')
-        for p in [c] + [v.co.lerp(c, .12) for v in f.verts]:
+        A, B, C = (v.co for v in f.verts)
+        for p in [(A * i + B * j + C * (6 - i - j)) / 6 for i in range(7) for j in range(7 - i)]:
+            p = p.lerp(c, .06)
             for d in dirs[::2]:
                 w = q @ d
                 if tree.ray_cast(p + f.normal * .004, w, 40)[0] is None and not (sink is not None and p.z < sink + .02 and w.z < 0):
@@ -247,7 +249,7 @@ def finish(name, out, moss=0.0, grime=0.3, glow=False, shade=0.62, dist=1.2, see
         m = bpy.data.materials.new(nm)
         m.use_nodes = True
         b = m.node_tree.nodes.get("Principled BSDF")
-        b.inputs["Roughness"].default_value = 1.0 if name != "blade" else .7
+        b.inputs["Roughness"].default_value = 1.0 if moss or grime else .7
         b.inputs["Metallic"].default_value = 0.0
         if nm == "own_glow":
             b.inputs["Emission Color"].default_value = (*lin(COL["glow"]), 1)

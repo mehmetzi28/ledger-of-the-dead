@@ -22,7 +22,12 @@ const OWN_OF := {"crypt": "crypt", "gravestone": "lancet", "gravemarker_A": "woo
 	"kn/gravestone-roof": "roofed", "kn/gravestone-broken": "broken", "kn/cross": "ring_cross", "kn/cross-wood": "wood_cross",
 	"kn/cross-column": "calvary", "kn/pillar-obelisk": "obelisk", "kn/urn": "urn", "kn/iron-fence": "fence_short",
 	"kn/iron-fence-border-gate": "gate", "kn/lightpost-single": "lamp", "kn/coffin-old": "coffin"}
-const OWN_GEAR := {"Skeleton_Blade": "blade"}
+const OWN_GEAR := {"Skeleton_Blade": "blade", "Skeleton_Axe": "bone_axe", "Skeleton_Staff": "skull_staff", "Skeleton_Crossbow": "bone_crossbow",
+	"Skeleton_Quiver": "quiver", "Skeleton_Arrow_Half": "arrow", "Skeleton_Arrow_Broken_Half": "arrow_broken",
+	"Skeleton_Shield_Large_A": "shield_skull", "Skeleton_Shield_Large_B": "shield_spiked", "Skeleton_Shield_Small_A": "shield_round",
+	"Skeleton_Shield_Small_B": "shield_shot", "sword_1handed": "sword", "sword_2handed": "greatsword", "axe_1handed": "axe",
+	"axe_2handed": "greataxe", "dagger": "dagger", "staff": "staff", "wand": "wand", "spellbook_open": "book",
+	"shield_badge": "shield_heater", "shield_square": "shield_pavise", "bow_withString": "bow", "crossbow_1handed": "crossbow"}
 const RIGS := ["Rig_Medium_General", "Rig_Medium_CombatMelee", "Rig_Medium_CombatRanged", "Rig_Medium_Special", "Rig_Medium_MovementBasic"]
 
 static var _scenes := {}
@@ -175,7 +180,7 @@ static func character(body: String) -> Node3D:
 static func gear(name: String) -> Node3D:
 	if name == "":
 		return null
-	var ps := _scene(OWN + str(OWN_GEAR[name]) + ".glb" if OWN_GEAR.has(name) else ROOT + "gear/" + name + ".gltf")
+	var ps := _scene(OWN + str(OWN_GEAR.get(name, name)) + ".glb")
 	return ps.instantiate() if ps else null
 
 

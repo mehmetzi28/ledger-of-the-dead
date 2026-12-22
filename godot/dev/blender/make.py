@@ -5,6 +5,7 @@ Units follow KayKit's (a gravestone about 2 high, the crypt 6 x 8), fronts look 
 import sys, math
 sys.path.insert(0, sys.argv[0].rsplit("/", 1)[0])
 from kit import *
+import arms
 OUT = sys.argv[1]
 only = sys.argv[2:]
 
@@ -554,3 +555,6 @@ def shrine():
 for f in (lancet_stone, ring_cross, mourner, crypt, blade, round_stone, shoulder, wide_stone, roofed, broken, wood_cross, calvary, obelisk, urn, vault, fences, lamp, coffins, shrine):
     if not only or f.__name__ in only:
         f()
+for f in arms.ALL:
+    if not only or f.__name__ in only:
+        f(OUT)

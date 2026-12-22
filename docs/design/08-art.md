@@ -49,13 +49,16 @@ Built from code with Blender's Python module, no Blender window needed. `godot/d
 | Round | Area | State |
 |---|---|---|
 | O1 | Graveyard: crypt, vault, nine kinds of grave, calvary cross, obelisk, urn, fence, gate, lamp post, coffins, shrine; the skeletons' bone-hilted blade | done |
-| O2 | Weapons and shields | next |
-| O3 | Town buildings and its wall | |
+| O2 | Weapons and shields (`dev/blender/arms.py`): swords, axes, dagger, staffs, wand, grimoire, six shields, bow, crossbows, quiver, arrows. The packs' weapons and the graveyard pieces O1 replaced are deleted | done |
+| O3 | Town buildings and its wall | next |
 | O4 | Gate rooms: walls, floors, furniture, candles, clutter | |
 | O5 | Trees, rocks and plants | |
 | O6 | Bodies: your skeletons, the necromancer, human foes | |
 | O7 | Creatures and bosses | |
-| O8 | Remove the packs no longer used | |
+| O8 | Our own animation clips | |
+| O9 | Fight-effect sheets rendered in Blender | |
+| O10 | Portraits and item pictures rendered from the new models | |
+| O11 | Remove the packs no longer used | |
 
 ## Asset packs (all CC0, free tiers, licences beside the files)
 
@@ -144,7 +147,7 @@ by 35%, so two kinds wearing the same body still differ. The packs' hats are hid
 - Quaternius' Bestiary kit (goblins, demons, a lycan) is not CC0 (its own licence), so it was left out.
 - A10 looked at the Gothic Undertaker, Bones (Ini.tial) and Lowpo Undead packs and left them out: their realistic
   proportions do not match KayKit's chunky figures.
-- **Mehmet's verdict** (2026-12-22): the packs go; everything is redone as our own models (rounds O1 to O8 above).
+- **Mehmet's verdict** (2026-12-22): the packs go; everything is redone as our own models (rounds O1 to O11 above).
 - **Reading load (R103)**: a long explanation goes on hover (`screens._brief`, `_hint`, `Gothic.wrap_tip`) or into a
   closed How it works fold (`L_Inside._fold_ledes`, native client only), never as a paragraph above what you can do.
   Keep new screens to that: a sign and a short line, the rest one hover away.
