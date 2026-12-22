@@ -95,6 +95,7 @@ static func _top():
 	var _f36 = func():
 		return L_Screens.market_html()   # R55: the native market's place, or the web page
 	var _f37 = func():
+		if L_Screens.native: return L_Screens.bm_html()   # B2
 		return winP("bm", "Black market", L_UiTown.bmHTML(J.ge(J.length_((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv"))), L_GameData.bagMax())))
 	var _f38 = func():
 		return L_UiTown.pitHTML()
