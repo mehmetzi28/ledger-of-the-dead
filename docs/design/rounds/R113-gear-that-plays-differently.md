@@ -40,3 +40,26 @@ Headsman (minions +60% on foes under 35%), Wide Arc (minions +35% on the two foe
 to 30% with you), Infernal (minions warded 15%), Soul Harvest (10 mana, and waiting skills a turn nearer).
 
 Only what you wear yourself works; a gear-bearer's piece gives it stats, as before. `L_GameMakes.ON = false` turns the rules off.
+
+## 3. What it measures now
+
+Same probe, points gained or lost (day 12 / day 30):
+
+| Choice | Before | After |
+|---|---|---|
+| No weapon | +3 / +2 | -8 / -4 |
+| No armor | -2 / +1 | -10 / -13 |
+| No relic | 0 / -5 | -7 / -4 |
+| Staff, against a Blade | +3 / +11 | +4 / -1 |
+| Robe, against Plate | -1 / +1 | +6 / -3 |
+| Rosary and Token, against a Talisman | -3, 0 / +3, +4 | -3, +1 / -1, +11 |
+| Strength, best gear | -15 / -10 (any gear) | +4 / +12 |
+| Constitution, best gear | -18 / -26 (any gear) | -3 / +7 |
+| Intelligence, best gear | +4 / -2 (any gear) | +18 / +25 |
+| Will, best gear | +4 / +9 (any gear) | +19 / +25 |
+
+The stat rows after the change put 70% in the stat and 30% in Will, before it 100%, so they are not like for like.
+
+**Still open.** The paths did not come closer: Blood still leads (+24 / +23, against +9 to +19 for the others). Intelligence and Will are still the best stats.
+The Strike uniques, Thorns and Soul Harvest are only about as good as a whole ordinary set with its rule (-2 to +6; the probe's hero rarely
+Strikes, so it undersells them). Soul Well needs something that chills. Crown of Ruin (+44) stays the floor-100 prize it is.
