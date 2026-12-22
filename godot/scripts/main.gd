@@ -2492,8 +2492,8 @@ func _auto() -> void:
 		if not ResourceLoader.exists(Sound.AMB_DIR + layer + ".ogg"):
 			fail.call("no recorded %s ambience" % layer)
 			return
-	for qb in ["Wolf", "Rat", "Bug", "Golem", "Demon", "Orc", "Ghost", "Ghost_Skull", "Fly"]:   # A7: the creatures' bodies
-		if not ResourceLoader.exists(ModelS.q_path(qb)):
+	for qb in ModelS.CREATURES:   # the creatures' bodies
+		if not ResourceLoader.exists("res://art/own/%s.glb" % qb):
 			fail.call("no body for %s" % qb)
 			return
 	for sheet in ["hit", "big_hit", "ring", "vortex", "wisp", "blast", "fire_ring", "charge", "smoke"]:
@@ -2573,13 +2573,13 @@ func _auto() -> void:
 	if plans.size() < 10:
 		fail.call("only %d body plans: %s" % [plans.size(), plans.keys()])
 		return
-	for kd in [["Hellhound", "fur"], ["Tunnel Rat", "fur"], ["Grave Beetle", "chitin"], ["Ash Husk", "stone"], ["Chain Devil", "flesh"], ["Thorn Troll", "flesh"], ["Barrow Wight", "spirit"], ["The Echo", "spirit"], ["Lord of Flies", "chitin"]]:
-		var mq = Model.new()   # A7: the creatures with a pack body get it, animated
+	for kd in [["Hellhound", "fur"], ["Tunnel Rat", "fur"], ["Grave Beetle", "chitin"], ["Ash Husk", "stone"], ["Chain Devil", "flesh"], ["Thorn Troll", "flesh"], ["Barrow Wight", "spirit"], ["The Echo", "spirit"], ["Imp", "flesh"], ["The Hunger", "flesh"], ["Lord of Flies", "chitin"]]:
+		var mq = Model.new()   # every creature has an animated body
 		mq.build({"key": "q", "kind": kd[0], "role": "striker", "mat": [kd[1], "#7a6a5a"], "boss": true}, Color("7a6a5a"), true)
-		var ok: bool = mq._ap != null and mq._qa.has("attack") and mq._qa.has("idle")
+		var ok: bool = mq._ap != null and mq._ap.has_animation(mq._idle) and mq._ap.has_animation(mq._attack_anim())
 		mq.free()
 		if not ok:
-			fail.call("%s has no animated pack body" % kd[0])
+			fail.call("%s has no animated body" % kd[0])
 			return
 	var fig := Figure.new()
 	arena.add_child(fig)

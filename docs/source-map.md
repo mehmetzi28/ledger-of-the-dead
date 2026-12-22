@@ -13,8 +13,8 @@ JavaScript names. How the halves fit together: [design/07-godot.md](design/07-go
 | `godot/data/` | The fixed tables as JSON (`<file>.json` per rules file, `tr.json` for Turkish), read with `J.data()`. Edited by hand. |
 | `godot/scripts/` | The client: what the player sees and hears (below). Uses `preload` consts, not `class_name`. |
 | `godot/tests/` | The tests (one file per system, harness `game_tests.gd`), the balance bot (`balance_test.gd`) and the save fixtures (`fixtures/saves/day26.json`, `day101.json`). |
-| `godot/dev/` | Runners: `tests.gd`, `bots.gd`, `viewcheck.gd`, `gallery.gd`, `boot.gd`, `pagebench.gd`, `split.gd`, `profile.py`, `qimport.py`. |
-| `godot/art/` | CC0 packs, darkened: `kaykit/` (chars, gear, anims, props, tex) and `quaternius/` (props, nature, monsters), each with its licence. |
+| `godot/dev/` | Runners: `tests.gd`, `bots.gd`, `viewcheck.gd`, `gallery.gd`, `boot.gd`, `pagebench.gd`, `split.gd`, `profile.py`. |
+| `godot/art/` | `own/` (our models, built by `godot/dev/blender/`), `kaykit/anims` (the shared rig's clips), `vfx/` (effect sheets). |
 | `godot/fonts/` | Cinzel and EB Garamond (OFL). |
 | `docs/design/` | The game design document. `docs/tuning.md`: difficulty constants and their history. |
 

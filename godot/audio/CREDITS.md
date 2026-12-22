@@ -69,21 +69,3 @@ the made effects stay as a fallback if a file goes missing.
 
 Flipbook sheets from the **Brackeys VFX Bundle** (CC0), https://brackeysgames.itch.io/brackeys-vfx-bundle. Each
 sheet is named `name_COLSxROWS_FRAMES.png`; empty frames were dropped and frames were scaled to 96-160 px.
-
-## Creature models (art/quaternius/ultimate, art/quaternius/animals, art/oga)
-
-All CC0. A7 (Dec 17) gave the creatures that were still built in code real bodies.
-
-| File | Used for | Pack / model | Maker | Source |
-|---|---|---|---|---|
-| ultimate/Demon.fbx | Chain Devil, Infernal Duelist, Cinder Matron | Ultimate Monsters (Big) | Quaternius | https://quaternius.com/packs/ultimatemonsters.html |
-| ultimate/Orc.fbx | Thorn Troll | Ultimate Monsters (Big) | Quaternius | same |
-| ultimate/Ghost_Skull.fbx, Ghost.fbx | Barrow Wight, Ink Wraith, Whisper Choir, Vestment Wraith; The Echo, The Hollow Seraph, The Tear Itself | Ultimate Monsters (Flying) | Quaternius | same |
-| ultimate/Armabee.fbx | Lord of Flies | Ultimate Monsters (Flying, Armabee Evolved) | Quaternius | same |
-| animals/Wolf.fbx | the hounds | Ultimate Animated Animals | Quaternius | https://quaternius.com/packs/ultimateanimatedanimals.html |
-| oga/rat.dae | Tunnel Rat, The Rat King | Rat | br-n518 | https://opengameart.org/content/rat-0 |
-| oga/bug.glb | beetles, mites, crawlers, weavers | Alien Bug Animated | CDmir | https://opengameart.org/content/alien-bug-animated |
-| oga/golem.gltf | Ash Husk, Ash Revenant, Mother of Gates, Glass Sentinel | Golem Knight | Q2DENJINDREW | https://opengameart.org/content/golem-knight |
-
-The Ultimate Monsters palette atlas is darkened like the KayKit atlases and flattened to one colour per cell; its
-eye-white cell is a dim ember that glows (`Atlas_Glow.png`). The rat's texture is darkened the same way.

@@ -128,6 +128,14 @@ func _ready() -> void:
 	we.environment = _env
 	add_child(we)
 
+	# a soft light from behind the viewer that only bodies catch (layer 2), so a dark cloak still reads on a dark floor
+	var fill := DirectionalLight3D.new()
+	fill.light_cull_mask = 2
+	fill.light_color = Color("d8c8b4")
+	fill.light_energy = 0.9
+	fill.light_specular = 0.0
+	fill.rotation = Vector3(-0.6, 0.15, 0)
+	add_child(fill)
 	_sun = DirectionalLight3D.new()
 	_sun.rotation_degrees = Vector3(-52, 25, 0)
 	_sun.light_energy = 0.75
@@ -3239,36 +3247,36 @@ func _a9_yard(r: RandomNumberGenerator, th: Array) -> void:
 
 ## A small dark bat flying circles round c (radius rr, height h).
 func _bat(c: Vector3, rr: float, h: float, ph: float) -> void:
-	var ps: PackedScene = load(Model.q_path("Bat")) if ResourceLoader.exists(Model.q_path("Bat")) else null
-	if ps == null:
+	var n := KayKit.character("bat")
+	if n == null:
 		return
-	var n: Node3D = ps.instantiate()
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color("1b1715")
 	m.roughness = 1.0
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
 		mi.material_override = m
-	n.scale = Vector3.ONE * 0.1
+	n.scale = Vector3.ONE * 0.4
 	n.set_meta("live", true)
 	_props_root.add_child(n)
 	var ap: AnimationPlayer = n.find_child("AnimationPlayer", true, false)
-	if ap and ap.has_animation("Bat_Flying"):
-		ap.play("Bat_Flying")
+	if ap:
+		ap.get_animation("idle").loop_mode = Animation.LOOP_LINEAR
+		ap.play("idle")
 		ap.seek(ph, true)
 	_critters.append([n, "bat", ph, c, Vector3(rr, h, 0.75), c, null])
 
 
 ## A rat running to and fro between a and b, stopping now and then.
 func _rat(a: Vector3, b: Vector3, ph: float) -> void:
-	var ps: PackedScene = load(Model.q_path("Rat")) if ResourceLoader.exists(Model.q_path("Rat")) else null
-	if ps == null:
+	var n := KayKit.character("rat")
+	if n == null:
 		return
-	var n: Node3D = ps.instantiate()
-	n.scale = Vector3.ONE * 0.22
+	n.scale = Vector3.ONE * 0.26
 	n.set_meta("live", true)
 	_props_root.add_child(n)
 	var ap: AnimationPlayer = n.find_child("AnimationPlayer", true, false)
-	if ap and ap.has_animation("walk"):
+	if ap:
+		ap.get_animation("walk").loop_mode = Animation.LOOP_LINEAR
 		ap.play("walk")
 	_critters.append([n, "rat", ph, a, b, a, ap])
 

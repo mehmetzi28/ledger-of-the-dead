@@ -1,6 +1,6 @@
 extends SceneTree
 ## Art review: every creature body in a row, under the yard's light, saved as one picture.
-## xvfb-run godot --path godot --rendering-driver opengl3 -s res://dev/gallery.gd -- --out=/tmp/gallery.png [--kits=0]
+## xvfb-run godot --path godot --rendering-driver opengl3 -s res://dev/gallery.gd -- --out=/tmp/gallery.png
 
 const Model = preload("res://scripts/model.gd")
 const FigureS = preload("res://scripts/figure.gd")
@@ -28,8 +28,6 @@ func _init() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			out = a.substr(6)
-		elif a == "--kits=0":
-			Model.kits_on = false
 	var vp := SubViewport.new()
 	vp.size = Vector2i(3400, 1040)
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
