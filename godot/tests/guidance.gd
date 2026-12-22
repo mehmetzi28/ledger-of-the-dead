@@ -1243,7 +1243,7 @@ static func _top():
 					pass
 				var _t182 = (J.lt(L_GamePhyl.FM_FORM_S2, 75.0) if J.t(J.lt(L_GamePhyl.FM_FORM_AT, 50.0)) else J.lt(L_GamePhyl.FM_FORM_AT, 50.0))
 				J.fcall(ok_4, [(J.lt(L_GamePhyl.FM_FORM_S3, 100.0) if (_t182 is Array or _t182 is Dictionary or (_t182 and _t182 == _t182)) else _t182)])
-				J.fcall(ok_4, [J.le(L_GameAbbey.ABBEY_TOWER, 85.0)])
+				J.fcall(ok_4, [J.le(L_GameAbbey.ABBEY_TOWER, 86.0)])
 			var _f183 = func():
 				J.fcall(fresh_4, [])
 				var R = L_GamePacing.roadRows()
