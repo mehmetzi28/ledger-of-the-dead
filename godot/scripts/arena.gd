@@ -2477,6 +2477,9 @@ func fx_demo() -> void:
 	Vfx.play(self, "wisp", ours[0].home + Vector3(0, 0.55, 0), 1.5, Color(0.45, 1.0, 0.65, 0.85), 1.4)
 	if figures.has("p"):
 		Vfx.play(self, "ring", figures["p"].global_position + Vector3(0, figures["p"]._height * 0.5, 0), 1.8, Color(0.72, 0.82, 1.0, 0.7), 1.0)
+	var rest := [["fire_ring", 2.6, "ff5a3a"], ["blast", 2.6, "ffcaa0"], ["stars", 1.0, "f0e08a"], ["vortex", 1.8, "7dff9a"], ["charge", 1.6, "f0e08a"], ["blood", 1.1, "9e1f1a"]]
+	for i in rest.size():   # O9: the effects no blow above has shown, side by side in front
+		Vfx.play(self, rest[i][0], Vector3(1.2 + 1.9 * (i % 3), 0.8, 2.0 + 1.9 * floorf(i / 3.0)), rest[i][1], Color(rest[i][2]), 1.0)
 	# R101: the numbers and the blows' weight: a heavy blow (gold, slammed), a fire one, one your side takes, a heal
 	await get_tree().create_timer(beat * 0.45).timeout
 	var mx := float(foes[0].data.get("max", 100))
