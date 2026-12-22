@@ -1305,10 +1305,10 @@ static var _q_scenes := {}
 static var _q_tall := {}
 
 func _q_h(parent: Node3D, kit: String, at: Vector3, yaw: float, h: float) -> Node3D:
+	if KayKit.OWN_OF.has("q:" + kit):   # O4: ours now stands where this pack's piece did
+		return _kit_h(parent, "q:" + kit, at, yaw, h)
 	if not _q_scenes.has(kit):
 		var path := "res://art/quaternius/nature/" + kit + ".gltf"
-		if not ResourceLoader.exists(path):
-			path = "res://art/quaternius/props/" + kit + ".gltf"
 		_q_scenes[kit] = load(path) if ResourceLoader.exists(path) else null
 	var ps: PackedScene = _q_scenes[kit]
 	if ps == null:

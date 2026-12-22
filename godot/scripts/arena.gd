@@ -422,7 +422,8 @@ func set_theme(gate: int) -> void:
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
 	mm.mesh = tile
-	mm.instance_count = COLS * ROWS
+	var apron := [] if yard or gate == 11 else _apron()
+	mm.instance_count = COLS * ROWS + apron.size()
 	var i := 0
 	var cracks: Array[Vector3] = []
 	for x in COLS:
@@ -451,6 +452,11 @@ func set_theme(gate: int) -> void:
 			if gate == 10 and _rng.randf() < 0.22:
 				cracks.append(p + Vector3(0, 0.128, 0))
 			i += 1
+	for a in apron:
+		var k: float = a[1]
+		mm.set_instance_transform(i, Transform3D(Basis().rotated(Vector3.UP, a[2]), a[0]))
+		mm.set_instance_color(i, Color(k, k, k))
+		i += 1
 	stone.vertex_color_use_as_albedo = true
 	if not yard and Model.kits_on and _kit_floor(mm, th):
 		pass   # A2: the packs' worn flagstones, laid on the same spots
@@ -572,65 +578,32 @@ func _light(pos: Vector3, c: Color, rng := 6.0, flicker := true) -> void:
 
 ## The Hell Tower: a ring of black spires around a scorched floor, cracks of fire, embers rising.
 func _add_tower(th: Array) -> void:
-	var rock := _rock_mat(th[0].darkened(0.25))
-	var vein := _glow(th[3], 2.0)
-	var spots: Array[Vector3] = []
 	for j in 6:
-		spots.append(Vector3(-COLS / 2.0 + 0.8 + j * (COLS - 1.6) / 5.0, 0, -ROWS / 2.0 - 0.6))
+		_own(["hell_spire", "hell_spire_b"][j % 2], Vector3(-COLS / 2.0 + 0.8 + j * (COLS - 1.6) / 5.0, 0, -ROWS / 2.0 - 0.25), _rng.randf_range(-0.5, 0.5), _rng.randf_range(0.6, 1.1))
 	for j in 4:
-		spots.append(Vector3(-COLS / 2.0 - 0.6, 0, -ROWS / 2.0 + 1.0 + j * (ROWS - 1.5) / 3.0))
-	for s in spots:
-		var h := _rng.randf_range(2.2, 4.6)
-		var sp := CylinderMesh.new()
-		sp.top_radius = 0.0
-		sp.bottom_radius = _rng.randf_range(0.3, 0.5)
-		sp.height = h
-		sp.radial_segments = 5
-		var mi := MeshInstance3D.new()
-		mi.mesh = sp
-		mi.material_override = rock
-		mi.position = s + Vector3(0, h / 2.0, 0)
-		mi.rotation_degrees = Vector3(_rng.randf_range(-6, 6), _rng.randf_range(0, 72), _rng.randf_range(-6, 6))
-		_props_root.add_child(mi)
-		# a seam of fire up the spire's face
-		_box(Vector3(0.04, h * 0.45, 0.04), s + Vector3(0.18, h * 0.25, 0.18), vein)
+		_own(["hell_spire_b", "hell_spire"][j % 2], Vector3(-COLS / 2.0 - 0.3, 0, -ROWS / 2.0 + 1.0 + j * (ROWS - 1.5) / 3.0), PI / 2.0 + _rng.randf_range(-0.5, 0.5), _rng.randf_range(0.6, 1.1))
 	# chained braziers of hellfire at the far corners
-	for pos in [Vector3(-COLS / 2.0 + 0.6, 0, -ROWS / 2.0 + 0.3), Vector3(COLS / 2.0 - 0.6, 0, -ROWS / 2.0 + 0.3), Vector3(-COLS / 2.0 + 0.3, 0, ROWS / 2.0 - 0.8)]:
-		_box(Vector3(0.5, 0.5, 0.5), pos + Vector3(0, 0.25, 0), rock)
-		var f := SphereMesh.new()
-		f.radius = 0.2
-		f.height = 0.35
-		var fm := MeshInstance3D.new()
-		fm.mesh = f
-		fm.material_override = _glow(th[3], 4.0)
-		fm.position = pos + Vector3(0, 0.6, 0)
-		_props_root.add_child(fm)
-		_light(pos + Vector3(0, 1.0, 0), th[3], 7.0)
+	for pos in [Vector3(-COLS / 2.0 + 0.6, 0, -ROWS / 2.0 + 0.55), Vector3(COLS / 2.0 - 0.6, 0, -ROWS / 2.0 + 0.55), Vector3(-COLS / 2.0 + 0.5, 0, ROWS / 2.0 - 0.8)]:
+		_own("hell_brazier", pos, PI / 4.0)
+		_light(pos + Vector3(0, 1.3, 0), th[3], 7.0)
 	_light(Vector3(0, -0.3, 0), Color("ff3010"), 9.0, false)   # the floor's own glow from below
 	_drift(Color("ff8a3a"), 0.8, 90, 0.05)
 
 
 ## The Rift: what is left of a floor hanging over nothing, stones drifting past, pale motes in the dark.
 func _add_rift(th: Array) -> void:
-	var rock := _rock_mat(th[0].lightened(0.05))
-	var shard := _glow(th[3], 1.6)
 	for j in 16:
 		var a := _rng.randf_range(0, TAU)
-		var r := _rng.randf_range(6.5, 10.0)
-		var size := Vector3(_rng.randf_range(0.4, 1.4), _rng.randf_range(0.3, 0.9), _rng.randf_range(0.4, 1.2))
-		var pos := Vector3(cos(a) * r, _rng.randf_range(-2.5, 1.5), sin(a) * r * 0.75)
+		var r := _rng.randf_range(6.8, 10.0)
+		var pos := Vector3(cos(a) * r, _rng.randf_range(-2.0, 1.5), sin(a) * r * 0.75)
 		if pos.x > 2.0 and pos.z > 2.0:
 			pos.y -= 3.0   # never between the camera and the fight
-		var mi := _box(size, pos, rock)
-		mi.rotation = Vector3(_rng.randf_range(-0.5, 0.5), _rng.randf_range(0, TAU), _rng.randf_range(-0.5, 0.5))
-		_bobbers.append([mi, pos.y, _rng.randf_range(0, TAU)])
-		if j % 3 == 0:
-			# a crystal grown on the stone
-			_box(Vector3(0.08, 0.5, 0.08), Vector3(0, size.y / 2.0 + 0.2, 0), shard, mi).rotation.z = 0.3
+		var n := _own(["rift_isle", "rift_isle_b", "rift_isle_c"][j % 3], pos, _rng.randf_range(0, TAU), _rng.randf_range(0.7, 1.5))
+		n.rotation = Vector3(_rng.randf_range(-0.2, 0.2), n.rotation.y, _rng.randf_range(-0.2, 0.2))
+		_bobbers.append([n, pos.y, _rng.randf_range(0, TAU)])
 	# standing shards at the floor's broken edge
-	for j in 5:
-		var s := _box(Vector3(0.12, _rng.randf_range(0.6, 1.4), 0.12), Vector3(-COLS / 2.0 + 0.6 + j * 2.6, 0.4, -ROWS / 2.0 + 0.6), shard)
-		s.rotation = Vector3(_rng.randf_range(-0.3, 0.3), _rng.randf_range(0, TAU), _rng.randf_range(-0.3, 0.3))
+	for j in 6:
+		_own("rift_shard", Vector3(-COLS / 2.0 + 0.6 + j * 2.1, 0, -ROWS / 2.0 + 0.3), _rng.randf_range(0, TAU), _rng.randf_range(0.6, 1.2))
 	_light(Vector3(-4, 2.0, -3), th[3], 9.0)
 	_light(Vector3(4, 2.0, -3), th[3], 9.0)
 	_drift(Color("c8f0e0"), 0.15, 70, 0.04)
@@ -638,137 +611,33 @@ func _add_rift(th: Array) -> void:
 
 ## A siege: the town's own wall behind your line, a barred gate, braziers on the walk, cold night.
 func _add_siege(th: Array) -> void:
-	var wall := _rock_mat(th[0].lightened(0.1))
-	var wood := _rock_mat(Color("3a2a1c"))
-	var iron := _rock_mat(Color("2a2a2e"))
-	var wall_x := -COLS / 2.0 - 0.6
-	# the curtain wall along the far left edge, with merlons on top and a gatehouse in the middle
-	@warning_ignore("integer_division")
-	for z in range(-ROWS / 2, ROWS / 2 + 1):
-		if absi(z) <= 1:
-			continue
-		_box(Vector3(0.9, 2.4, 1.0), Vector3(wall_x, 1.2, z), wall)
-		if z % 2 == 0:
-			_box(Vector3(0.9, 0.4, 0.55), Vector3(wall_x, 2.6, z), wall)
-	for z in [-1.6, 1.6]:
-		_box(Vector3(1.3, 3.4, 1.1), Vector3(wall_x, 1.7, z), wall)
-		_box(Vector3(1.3, 0.45, 0.4), Vector3(wall_x, 3.6, z - 0.3), wall)
-		_box(Vector3(1.3, 0.45, 0.4), Vector3(wall_x, 3.6, z + 0.3), wall)
-	_box(Vector3(1.0, 0.6, 2.2), Vector3(wall_x, 2.6, 0), wall)
-	_box(Vector3(0.2, 2.2, 2.0), Vector3(wall_x + 0.2, 1.1, 0), wood)
-	for z in [-0.6, 0.0, 0.6]:
-		_box(Vector3(0.24, 2.2, 0.07), Vector3(wall_x + 0.32, 1.1, z), iron)
-	# the back wall: a lower rampart with a walk
-	@warning_ignore("integer_division")
-	for x in range(-COLS / 2, COLS / 2 + 1):
-		_box(Vector3(1.0, 1.4, 0.8), Vector3(x, 0.7, -ROWS / 2.0 - 0.6), wall)
-		if x % 2 == 0:
-			_box(Vector3(0.5, 0.35, 0.8), Vector3(x, 1.55, -ROWS / 2.0 - 0.6), wall)
-	# braziers, barricades and spent arrows
-	for pos in [Vector3(-COLS / 2.0 + 0.6, 0, -ROWS / 2.0 + 0.4), Vector3(COLS / 2.0 - 0.8, 0, -ROWS / 2.0 + 0.4), Vector3(-COLS / 2.0 + 0.5, 0, 2.6), Vector3(-COLS / 2.0 + 0.5, 0, -2.6)]:
-		var bowl := CylinderMesh.new()
-		bowl.top_radius = 0.28
-		bowl.bottom_radius = 0.12
-		bowl.height = 0.3
-		var bm := MeshInstance3D.new()
-		bm.mesh = bowl
-		bm.material_override = iron
-		bm.position = pos + Vector3(0, 0.85, 0)
-		_props_root.add_child(bm)
-		_box(Vector3(0.08, 0.7, 0.08), pos + Vector3(0, 0.35, 0), iron)
-		var f := SphereMesh.new()
-		f.radius = 0.2
-		f.height = 0.3
-		var fm := MeshInstance3D.new()
-		fm.mesh = f
-		fm.material_override = _glow(th[3], 4.0)
-		fm.position = pos + Vector3(0, 1.05, 0)
-		_props_root.add_child(fm)
-		_light(pos + Vector3(0, 1.4, 0), th[3], 6.0)
+	# the curtain wall up the left edge with the gatehouse in the middle of it, and the rampart along the back
+	var wall_x := -COLS / 2.0 - 0.75
+	_own("gatehouse", Vector3(wall_x, 0, 0), PI / 2.0, 0.95)
+	for s in [-1.0, 1.0]:
+		_own("wall", Vector3(wall_x, 0, s * 3.7), PI / 2.0, 1.0)
+	_own("wall_tower", Vector3(wall_x + 0.1, 0, -ROWS / 2.0 - 0.9), PI / 4.0, 0.95)
 	for j in 3:
-		var x := _rng.randf_range(4.6, 5.6)
-		var z := -3.0 + j * 2.6
-		var b := _box(Vector3(0.12, 0.12, 1.4), Vector3(x, 0.4, z), wood)
-		b.rotation = Vector3(0.5, 0, 0)
-		var c := _box(Vector3(0.12, 0.12, 1.4), Vector3(x, 0.4, z), wood)
-		c.rotation = Vector3(-0.5, 0, 0)
-	for j in 14:
-		var a := _box(Vector3(0.02, 0.02, 0.5), Vector3(_rng.randf_range(-5, 5), 0.12, _rng.randf_range(-3.6, 3.6)), wood)
-		a.rotation = Vector3(_rng.randf_range(-0.9, -0.4), _rng.randf_range(0, TAU), 0)
+		_own("wall_broken" if j == 1 else "wall", Vector3(-COLS / 2.0 + 2.6 + j * 3.95, 0, -ROWS / 2.0 - 0.8), 0.0, 0.95)
+	# fire bowls, barricades and spent arrows
+	for pos in [Vector3(-COLS / 2.0 + 0.6, 0, -ROWS / 2.0 + 0.4), Vector3(COLS / 2.0 - 0.8, 0, -ROWS / 2.0 + 0.4), Vector3(-COLS / 2.0 + 0.5, 0, 2.6), Vector3(-COLS / 2.0 + 0.5, 0, -2.6)]:
+		_brazier(pos, th[3])
+	for j in 3:
+		_own("barricade", Vector3(_rng.randf_range(5.4, 5.9), 0, -3.0 + j * 2.8), PI / 2.0 + _rng.randf_range(-0.3, 0.3), 0.9)
+	for j in 9:
+		_own("arrows", Vector3(_rng.randf_range(-5, 5), 0, _rng.randf_range(-3.8, 3.8)), _rng.randf_range(0, TAU), _rng.randf_range(0.7, 0.95))
 
 
 func _add_props(th: Array) -> void:
-	var rock := StandardMaterial3D.new()
-	rock.albedo_color = th[0].lightened(0.12)
-	rock.roughness = 1.0
-	# broken pillars along the far edges
-	for j in 5:
-		var pil := CylinderMesh.new()
-		pil.top_radius = 0.32
-		pil.bottom_radius = 0.38
-		pil.height = _rng.randf_range(0.8, 3.2)
-		var mi := MeshInstance3D.new()
-		mi.mesh = pil
-		mi.material_override = rock
-		var along := -COLS / 2.0 + 1.0 + j * (COLS - 2.0) / 4.0
-		mi.position = Vector3(along, pil.height / 2.0, -ROWS / 2.0 - 0.4)
-		_props_root.add_child(mi)
+	for j in 5:   # broken columns along the far edges
+		_own(["drowned_column", "drowned_stump"][_rng.randi() % 2], Vector3(-COLS / 2.0 + 1.0 + j * (COLS - 2.0) / 4.0, 0, -ROWS / 2.0 - 0.4), _rng.randf_range(0, TAU), 0.9)
 	for j in 3:
-		var pil := CylinderMesh.new()
-		pil.top_radius = 0.32
-		pil.bottom_radius = 0.38
-		pil.height = _rng.randf_range(0.8, 2.6)
-		var mi := MeshInstance3D.new()
-		mi.mesh = pil
-		mi.material_override = rock
-		mi.position = Vector3(-COLS / 2.0 - 0.4, pil.height / 2.0, -ROWS / 2.0 + 1.5 + j * 2.4)
-		_props_root.add_child(mi)
-	# grave markers and rubble scattered off the fighting lanes
-	for j in 10:
-		var b := BoxMesh.new()
-		b.size = Vector3(_rng.randf_range(0.2, 0.5), _rng.randf_range(0.15, 0.7), _rng.randf_range(0.12, 0.4))
-		var mi := MeshInstance3D.new()
-		mi.mesh = b
-		mi.material_override = rock
-		var edge := _rng.randi() % 2
-		var px := _rng.randf_range(-COLS / 2.0 + 0.5, COLS / 2.0 - 0.5)
-		var pz := (ROWS / 2.0 - 0.5) if edge == 0 else (-ROWS / 2.0 + 0.5)
-		mi.position = Vector3(px, b.size.y / 2.0, pz + _rng.randf_range(-0.2, 0.2))
-		mi.rotation_degrees = Vector3(_rng.randf_range(-12, 12), _rng.randf_range(0, 180), _rng.randf_range(-12, 12))
-		_props_root.add_child(mi)
-	# torches at the corners of the far wall
-	var flame := StandardMaterial3D.new()
-	flame.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	flame.albedo_color = th[3]
-	flame.emission_enabled = true
-	flame.emission = th[3]
-	flame.emission_energy_multiplier = 4.0
-	for pos in [Vector3(-COLS / 2.0 + 0.6, 0, -ROWS / 2.0 - 0.2), Vector3(COLS / 2.0 - 0.6, 0, -ROWS / 2.0 - 0.2), Vector3(-COLS / 2.0 - 0.2, 0, ROWS / 2.0 - 0.8)]:
-		var post := CylinderMesh.new()
-		post.top_radius = 0.05
-		post.bottom_radius = 0.07
-		post.height = 1.5
-		var pm := MeshInstance3D.new()
-		pm.mesh = post
-		pm.material_override = rock
-		pm.position = pos + Vector3(0, 0.75, 0)
-		_props_root.add_child(pm)
-		var f := SphereMesh.new()
-		f.radius = 0.12
-		f.height = 0.3
-		var fm := MeshInstance3D.new()
-		fm.mesh = f
-		fm.material_override = flame
-		fm.position = pos + Vector3(0, 1.6, 0)
-		_props_root.add_child(fm)
-		var l := OmniLight3D.new()
-		l.light_color = th[3]
-		l.omni_range = 6.0
-		l.light_energy = 1.4
-		l.shadow_enabled = false
-		l.position = pos + Vector3(0, 1.8, 0)
-		_props_root.add_child(l)
-		_torches.append(l)
+		_own("drowned_stump", Vector3(-COLS / 2.0 - 0.4, 0, -ROWS / 2.0 + 1.5 + j * 2.4), _rng.randf_range(0, TAU), 0.9)
+	for j in 10:   # rubble off the fighting lanes
+		var pz := (ROWS / 2.0 - 0.5) if _rng.randi() % 2 == 0 else (-ROWS / 2.0 + 0.5)
+		_own(["debris", "rocks", "rocks_tall"][j % 3], Vector3(_rng.randf_range(-COLS / 2.0 + 0.5, COLS / 2.0 - 0.5), 0, pz + _rng.randf_range(-0.2, 0.2)), _rng.randf_range(0, TAU), _rng.randf_range(0.7, 1.1))
+	for pos in [Vector3(-COLS / 2.0 + 0.6, 0, -ROWS / 2.0 + 0.2), Vector3(COLS / 2.0 - 0.6, 0, -ROWS / 2.0 + 0.2), Vector3(-COLS / 2.0 + 0.2, 0, ROWS / 2.0 - 0.8)]:
+		_brazier(pos, th[3])
 
 
 # ---------- R80: every gate its own room
@@ -807,37 +676,22 @@ func _pool(pos: Vector3, r: float, c: Color, alpha := 1.0) -> void:
 	d.rotation.y = _rng.randf_range(0, PI)
 
 
-func _candles(pos: Vector3, n: int, flame: Color, wax := Color("d8cfb4")) -> void:
-	if Model.kits_on and KayKit.has_prop("candle_triple"):   # A2: the packs' candles, guttered and melted
-		@warning_ignore("integer_division")
-		for j in clampi(n / 2, 1, 3):
-			var at := pos + Vector3(_rng.randf_range(-0.25, 0.25), 0, _rng.randf_range(-0.25, 0.25))
-			_kit(["candle_triple", "candle_lit", "candle_melted"][j % 3], at, _rng.randf_range(0, TAU), 0.42)
-		_light(pos + Vector3(0, 0.6, 0), flame, 3.2)
-		return
-	var wm := _rock_mat(wax)
-	var fm := _glow(flame, 4.0)
-	for j in n:
-		var h := _rng.randf_range(0.12, 0.45)
-		var at := pos + Vector3(_rng.randf_range(-0.22, 0.22), 0, _rng.randf_range(-0.22, 0.22))
-		_mesh(_cyl(0.035, 0.04, h), wm, at + Vector3(0, h / 2.0, 0))
-		var f := _mesh(_cyl(0.0, 0.022, 0.07), fm, at + Vector3(0, h + 0.04, 0))
-		_flames.append([f, _rng.randf_range(8.0, 13.0), _rng.randf_range(0, TAU)])
+func _candles(pos: Vector3, n: int, flame: Color) -> void:
+	@warning_ignore("integer_division")
+	for j in clampi(n / 2, 1, 3):
+		var at := pos + Vector3(_rng.randf_range(-0.25, 0.25), 0, _rng.randf_range(-0.25, 0.25))
+		_kit(["candle_triple", "candle_lit", "candle_melted"][j % 3], at, _rng.randf_range(0, TAU), 0.42)
 	_light(pos + Vector3(0, 0.6, 0), flame, 3.2)
 
 
-func _brazier(pos: Vector3, metal: Material, fire: Color) -> void:
-	if Model.kits_on and _kit("torch_lit", pos + Vector3(0, 0.55, 0), 0.0, 0.9) != null:   # A2: a standing torch
-		_kit("column", pos, 0.0, 0.45)
-		_light(pos + Vector3(0, 1.4, 0), fire, 6.0)
-		return
-	_mesh(_cyl(0.06, 0.09, 0.8), metal, pos + Vector3(0, 0.4, 0))
-	_mesh(_cyl(0.3, 0.13, 0.26), metal, pos + Vector3(0, 0.88, 0))
-	for j in 3:
-		var f := _mesh(_cyl(0.0, 0.16 - j * 0.04, 0.42 - j * 0.08), _glow(fire.lerp(Color("ffe08a"), j * 0.35), 3.5), pos + Vector3(0, 1.0, 0))
-		f.position.y += (0.42 - j * 0.08) / 2.0 - 0.05
-		_flames.append([f, _rng.randf_range(7.0, 10.0), _rng.randf_range(0, TAU)])
+func _brazier(pos: Vector3, fire: Color) -> void:
+	_own("fire_bowl", pos, _rng.randf_range(0, TAU))
 	_light(pos + Vector3(0, 1.4, 0), fire, 6.0)
+
+
+## A set piece of ours (art/own) by name, at its own size: a unit of the model is a tile of the floor.
+func _own(kit: String, pos: Vector3, yaw := 0.0, s := 1.0, parent: Node3D = null) -> Node3D:
+	return _kit("own/" + kit, pos, yaw, s, parent)
 
 
 ## Things that fall slowly from above: ash, rust flakes.
@@ -886,81 +740,33 @@ func _add_gate_room(gate: int, th: Array) -> void:
 
 ## Rat Warren: walls of packed earth full of burrows (eyes in some), pit props, puddles, straw, a green damp in the air.
 func _room_warren(th: Array) -> void:
-	var earth := _rock_mat(Color("3b3326"))
-	var earth2 := _rock_mat(Color("2f2a20"))
-	var hole := _rock_mat(Color("070605"))
-	var wood := _rock_mat(Color("4a3622"))
-	var straw := _rock_mat(Color("7a6a3a"))
-	var eye := _glow(Color("ff3a20"), 3.0)
-	for which in ["back", "left"]:
-		var n := 9 if which == "back" else 6
-		for j in n:
-			var at := _edge(which, float(j) / (n - 1), _rng.randf_range(-0.2, 0.2))
-			var r := _rng.randf_range(0.7, 1.05)
-			_blob(r, _rng.randf_range(1.6, 2.8), earth if j % 2 else earth2, at + Vector3(0, 0.3, 0)).scale.y = 1.0
-			if _rng.randf() < 0.55:
-				# a burrow facing the room, sometimes with a pair of eyes in it
-				var inward := Vector3(0, 0, 1) if which == "back" else Vector3(1, 0, 0)
-				var hp := at + inward * (r * 0.8) + Vector3(0, _rng.randf_range(0.25, 0.7), 0)
-				var hm := _mesh(_cyl(0.2, 0.2, 0.06), hole, hp)
-				hm.look_at_from_position(hp, hp + inward, Vector3.UP)
-				hm.rotate_object_local(Vector3.RIGHT, PI / 2.0)
-				if _rng.randf() < 0.6:
-					for s in [-1.0, 1.0]:
-						var side := Vector3(1, 0, 0) if which == "back" else Vector3(0, 0, -1)
-						_blob(0.025, 0.03, eye, hp + inward * 0.05 + side * 0.05 * s + Vector3(0, 0.03, 0))
-	# pit props holding the roof up
-	for t in [0.25, 0.7]:
-		var at := _edge("back", t, 0.7)
-		for s in [-0.6, 0.6]:
-			_box(Vector3(0.14, 2.2, 0.14), at + Vector3(s, 1.1, 0), wood)
-		_box(Vector3(1.5, 0.16, 0.18), at + Vector3(0, 2.2, 0), wood)
+	var banks := ["earth_burrow", "earth_bank", "earth_burrows"]
+	for j in 9:
+		_own(banks[_rng.randi() % 3 if j % 2 else 0], _edge("back", j / 8.0, _rng.randf_range(-0.45, -0.2)), _rng.randf_range(-0.12, 0.12), _rng.randf_range(0.85, 1.12))
+	for j in 6:
+		_own(banks[(j + 1) % 3], _edge("left", j / 5.0, _rng.randf_range(-0.5, -0.25)), PI / 2.0 + _rng.randf_range(-0.12, 0.12), _rng.randf_range(0.85, 1.12))
+	for t in [0.25, 0.7]:   # pit props holding the roof up
+		_own("pit_prop", _edge("back", t, 0.75), _rng.randf_range(-0.06, 0.06))
 	for j in 7:
 		var at := Vector3(_rng.randf_range(-5.4, 5.4), 0, _rng.randf_range(-3.8, 3.8))
 		if absf(at.x) < 4.3 and absf(at.z) < 3.4 and _rng.randf() < 0.5:
 			at.z = 3.85 * signf(at.z)
 		_pool(at, _rng.randf_range(0.25, 0.6), Color("343a2c"), 0.6)   # murky and see-through: opaque, they read as holes in the floor
-	for at in [Vector3(-5.6, 0, -3.7), Vector3(5.4, 0, 3.8), Vector3(-5.7, 0, 3.5)]:
-		_blob(0.5, 0.35, straw, at)
-		for j in 4:
-			_box(Vector3(0.03, 0.03, 0.4), at + Vector3(_rng.randf_range(-0.3, 0.3), 0.15, _rng.randf_range(-0.3, 0.3)), straw).rotation.y = _rng.randf_range(0, PI)
-	_light(_edge("left", 0.2, 0.8) + Vector3(0, 1.6, 0), th[3], 6.0)
-	_light(_edge("back", 0.8, 0.8) + Vector3(0, 1.6, 0), th[3], 6.0)
-	for at in [_edge("left", 0.2, 0.8), _edge("back", 0.8, 0.8)]:
-		_mesh(_cyl(0.05, 0.06, 1.4), wood, at + Vector3(0, 0.7, 0))
-		_flames.append([_mesh(_cyl(0.0, 0.1, 0.3), _glow(th[3], 4.0), at + Vector3(0, 1.55, 0)), 9.0, _rng.randf_range(0, TAU)])
+	for at in [Vector3(-5.4, 0, -3.3), Vector3(5.4, 0, 3.8), Vector3(-5.5, 0, 3.5)]:
+		_own("nest", at, _rng.randf_range(0, TAU))
+	for at in [_edge("left", 0.2, 0.95), _edge("back", 0.8, 0.95)]:
+		_brazier(at, th[3])
 	_drift(Color("9ab080"), 0.06, 30, 0.035)
 
 
 ## Sunken Crypt: drowned floor, stone coffins along the walls (one lid pushed aside), columns half under the water.
 func _room_crypt(th: Array) -> void:
-	var stone := _rock_mat(Color("4a5452"))
-	var dark := _rock_mat(Color("2e3534"))
 	var water := Color("2a5a5a")
 	for j in 6:
-		var t := (j + 0.5) / 6.0
-		var at := _edge("back", t, 0.35)
-		var c := Node3D.new()
-		c.position = at
-		c.rotation.y = _rng.randf_range(-0.05, 0.05)
-		_props_root.add_child(c)
-		if Model.kits_on and _kit("coffin_decorated" if j % 2 else "coffin", Vector3.ZERO, PI / 2.0, 0.4, c) != null:
-			continue   # A2: the pack's coffins laid along the wall
-		_box(Vector3(1.3, 0.55, 0.62), Vector3(0, 0.28, 0), stone, c)
-		var lid := _box(Vector3(1.38, 0.12, 0.7), Vector3(0, 0.62, 0), dark, c)
-		if j == 2:
-			lid.position += Vector3(0.35, -0.05, 0.25)
-			lid.rotation = Vector3(0.1, 0.35, 0.25)
-			_box(Vector3(1.1, 0.02, 0.45), Vector3(0, 0.555, 0), _rock_mat(Color("050606")), c)
-		else:
-			_blob(0.11, 0.16, stone, Vector3(-0.45, 0.72, 0), c)
-			_box(Vector3(0.75, 0.08, 0.26), Vector3(0.05, 0.72, 0), stone, c)
+		_kit("coffin_decorated" if j % 2 else "coffin", _edge("back", (j + 0.5) / 6.0, 0.35), PI / 2.0 + _rng.randf_range(-0.05, 0.05), 0.4)
 	for j in 4:
-		var at := _edge("left", (j + 0.5) / 4.0, 0.2)
-		var h := _rng.randf_range(1.2, 3.4)
-		var col := _mesh(_cyl(0.3, 0.36, h), stone, at + Vector3(0, h / 2.0 - 0.3, 0))
-		col.rotation = Vector3(_rng.randf_range(-0.12, 0.12), 0, _rng.randf_range(-0.12, 0.12))
-		_mesh(_cyl(0.42, 0.42, 0.2), dark, at + Vector3(0, 0.05, 0))
+		var col := _own("drowned_stump" if j in [1, 2] else "drowned_column", _edge("left", (j + 0.5) / 4.0, 0.2), _rng.randf_range(0, TAU), 0.9)
+		col.rotation = Vector3(_rng.randf_range(-0.07, 0.07), col.rotation.y, _rng.randf_range(-0.07, 0.07))
 	# the water: wide still sheets at the edges and pools in the room
 	for at in [Vector3(-5.2, 0, 0), Vector3(0, 0, -3.6), Vector3(-4.8, 0, -3.4), Vector3(5.2, 0, 3.6), Vector3(-5.4, 0, 3.4)]:
 		_pool(at, _rng.randf_range(1.0, 1.6), water, 0.62)
@@ -972,42 +778,24 @@ func _room_crypt(th: Array) -> void:
 	gl.light_energy = 0.9
 	gl.position = Vector3(-4.8, 0.3, -3.4)
 	_props_root.add_child(gl)
-	_candles(_edge("back", 0.5, 1.0) + Vector3(0, 0, 0), 4, th[3])
+	_candles(_edge("back", 0.5, 1.0), 4, th[3])
 	_drift(Color("a8e0e0"), 0.25, 40, 0.03)
 
 
 ## Ashen Barrow: grave mounds with stone doors, a ring of standing stones, ash heaps, embers in the cracks and the air.
 func _room_barrow(th: Array) -> void:
-	var ash := _rock_mat(Color("3a3330"))
-	var ash2 := _rock_mat(Color("514843"))
-	var stone := _rock_mat(Color("4e4844"))
-	var door := _rock_mat(Color("0c0807"))
-	for which in ["back", "left"]:
-		for t in ([0.15, 0.5, 0.85] if which == "back" else [0.2, 0.75]):
-			var at := _edge(which, t, -0.2)
-			var mound := _blob(1.5, 1.8, ash, at)
-			mound.scale = Vector3(1.0, 1.0, 0.9)
-			var inward := Vector3(0, 0, 1) if which == "back" else Vector3(1, 0, 0)
-			# a stone doorway into the mound: two uprights and a lintel, dark between them
-			var side := Vector3(1, 0, 0) if which == "back" else Vector3(0, 0, 1)
-			var dp := at + inward * 1.32
-			_box(Vector3(0.5, 0.62, 0.5), dp + Vector3(0, 0.31, 0) - inward * 0.12, door)
-			for sgn in [-1.0, 1.0]:
-				_box(Vector3(0.18, 0.72, 0.18), dp + side * 0.36 * sgn + Vector3(0, 0.36, 0), stone)
-			var lint := _box(Vector3(0.18, 0.16, 0.18), dp + Vector3(0, 0.78, 0), stone)
-			lint.scale = Vector3(1, 1, 1) + (side.abs() * 4.5)
-	for j in 5:
+	for t in [0.12, 0.42, 0.72]:
+		_own("barrow_mound", _edge("back", t, -0.75), _rng.randf_range(-0.1, 0.1), _rng.randf_range(0.9, 1.1))
+	for t in [0.3, 0.8]:
+		_own("barrow_mound", _edge("left", t, -0.75), PI / 2.0 + _rng.randf_range(-0.1, 0.1), _rng.randf_range(0.9, 1.1))
+	for j in 5:   # a ring of standing stones in the far corner, two with their marks still hot
 		var a := -0.3 + j * 0.42
-		var at := Vector3(4.9, 0, -2.9) + Vector3(cos(a), 0, sin(a)) * 1.1 + Vector3(0.4, 0, -0.5)
-		var h := _rng.randf_range(1.0, 1.9)
-		var s := _box(Vector3(0.38, h, 0.22), at + Vector3(0, h / 2.0, 0), stone)
-		s.rotation = Vector3(_rng.randf_range(-0.1, 0.1), a, _rng.randf_range(-0.12, 0.12))
-	for at in [Vector3(-5.5, 0, 3.6), Vector3(5.5, 0, 3.7), Vector3(5.6, 0, 0.5)]:
-		_mesh(_cyl(0.0, 0.5, 0.45), ash2, at + Vector3(0, 0.22, 0))
-		_blob(0.05, 0.05, _glow(th[3], 3.0), at + Vector3(0.1, 0.18, 0.12))
+		var s := _own("standing_stone_hot" if j % 2 else "standing_stone", Vector3(4.2 + cos(a) * 1.7, 0, -3.9 + sin(a) * 1.7), -PI / 4.0 + (j - 2) * 0.3, _rng.randf_range(0.8, 1.15))
+		s.rotation.z = _rng.randf_range(-0.1, 0.1)
+	for at in [Vector3(-5.5, 0, 3.6), Vector3(5.5, 0, 3.7), Vector3(5.6, 0, 0.5), Vector3(-5.6, 0, -0.2)]:
+		_own("ash_heap", at, _rng.randf_range(0, TAU), _rng.randf_range(0.9, 1.3))
 	for j in 14:
-		var at := Vector3(_rng.randf_range(-5.5, 5.5), 0.128, _rng.randf_range(-3.8, 3.8))
-		_props_root.add_child(_crack(at, th[3]))
+		_props_root.add_child(_crack(Vector3(_rng.randf_range(-5.5, 5.5), 0.128, _rng.randf_range(-3.8, 3.8)), th[3]))
 	_light(Vector3(-5.0, 1.2, -3.2), th[3], 7.0)
 	_light(Vector3(4.6, 1.0, -3.0), th[3], 6.0)
 	_drift(th[3], 0.5, 50, 0.05)
@@ -1015,199 +803,71 @@ func _room_barrow(th: Array) -> void:
 
 ## Hollow Cathedral: pointed arches with a stained-glass window, pews down the side, an altar, clusters of candles.
 func _room_cathedral(th: Array) -> void:
-	var stone := _rock_mat(Color("5a5550"))
-	var dark := _rock_mat(Color("35322f"))
-	var wood := _rock_mat(Color("3b2a1e"))
 	for j in 7:
-		var at := _edge("back", j / 6.0, -0.1)
-		_mesh(_cyl(0.22, 0.27, 4.2), stone, at + Vector3(0, 2.1, 0))
-		_box(Vector3(0.55, 0.25, 0.55), at + Vector3(0, 0.12, 0), dark)
-	_box(Vector3(11.6, 0.3, 0.3), _edge("back", 0.5, -0.1) + Vector3(0, 4.3, 0), dark)
-	# the window between the two middle columns: lead frame, coloured panes, a pointed head
-	var wc := _edge("back", 0.5, -0.25)
-	var cols := [Color("5e1a16"), Color("1d2c52"), Color("6b5220"), Color("1f4029")]   # A5: old glass, dimmed
-	_box(Vector3(1.66, 2.26, 0.02), wc + Vector3(0, 2.02, -0.02), _rock_mat(Color("0d0b0a")))   # the lead behind the panes
-	for r in 4:
-		for c in 4:
-			var pane := _box(Vector3(0.38, 0.52, 0.03), wc + Vector3(-0.6 + c * 0.4, 1.2 + r * 0.55, 0), _glow(cols[(r + c * 3) % 4], 0.9))
-			pane.name = "pane"
-	var head := PrismMesh.new()
-	head.size = Vector3(1.6, 0.9, 0.03)
-	_mesh(head, _glow(Color("5e1a16"), 0.9), wc + Vector3(0, 3.6, 0))
-	for x in [-0.82, 0.82]:
-		_box(Vector3(0.06, 2.3, 0.06), wc + Vector3(x, 2.1, 0.02), dark)
+		_own("pier_bound" if j in [2, 4] else "pier", _edge("back", j / 6.0, -0.2), 0.0, 0.66).scale.y = 1.08
+	var wc := _edge("back", 0.5, -0.4)
+	_own("great_window", wc, 0.0, 0.92)
 	var wl := OmniLight3D.new()
 	wl.light_color = Color("c06060")
 	wl.omni_range = 6.0
 	wl.light_energy = 0.8
 	wl.position = wc + Vector3(0, 2.0, 1.2)
 	_props_root.add_child(wl)
-	# pews along the left edge, turned to face the altar end
-	for j in 5:
-		var at := _edge("left", 0.1 + j * 0.2, 0.25)
-		var p := Node3D.new()
-		p.position = at
-		_props_root.add_child(p)
-		if Model.kits_on and _kit("bench", Vector3.ZERO, PI / 2.0, 0.5, p) != null:
-			if j == 3:
-				p.rotation = Vector3(0, 0, 0.9)
-				p.position.y += 0.15
-			continue
-		_box(Vector3(0.45, 0.08, 1.2), Vector3(0, 0.42, 0), wood, p)
-		_box(Vector3(0.08, 0.5, 1.2), Vector3(-0.22, 0.65, 0), wood, p)
-		for z in [-0.55, 0.55]:
-			_box(Vector3(0.45, 0.42, 0.06), Vector3(0, 0.21, z), wood, p)
+	for j in 5:   # pews along the left edge, turned to the altar end, one knocked over
+		var p := _kit("bench", _edge("left", 0.28 + j * 0.17, 0.25), PI / 2.0, 0.5)
 		if j == 3:
-			p.rotation = Vector3(0, 0, 0.9)   # one knocked over
+			p.rotation.z = 0.9
 			p.position.y += 0.15
-	# the altar in the far corner
-	var al := Vector3(-5.5, 0, -3.5)
-	_box(Vector3(1.4, 0.2, 1.0), al + Vector3(0, 0.1, 0), dark)
-	_box(Vector3(1.1, 0.75, 0.6), al + Vector3(0, 0.55, 0), stone)
-	_box(Vector3(1.14, 0.04, 0.64), al + Vector3(0, 0.94, 0), _rock_mat(Color("6a1c1c")))
-	_box(Vector3(0.06, 0.6, 0.06), al + Vector3(0, 1.25, 0), _rock_mat(Color("8a7a50")))
-	_box(Vector3(0.36, 0.06, 0.06), al + Vector3(0, 1.4, 0), _rock_mat(Color("8a7a50")))
-	for at in [al + Vector3(1.0, 0, 0.6), Vector3(5.6, 0, -3.6), Vector3(5.5, 0, 3.6), Vector3(-5.6, 0, 3.7), Vector3(0.8, 0, -3.7)]:
+	var al := Vector3(-5.35, 0, -3.45)   # the altar in the far corner
+	_own("high_altar", al, PI / 4.0, 0.9)
+	for at in [al + Vector3(1.4, 0, 0.6), Vector3(5.6, 0, -3.6), Vector3(5.5, 0, 3.6), Vector3(-5.6, 0, 3.7), Vector3(0.8, 0, -3.7)]:
 		_candles(at, 6, th[3])
 	_drift(Color("e8d8b0"), 0.08, 26, 0.03)
 
 
 ## Iron Orchard: trees of rusted iron with spiked boughs and chains, a fence of spears, rust flakes falling.
 func _room_orchard(th: Array) -> void:
-	var rust := _rock_mat(Color("5a3420"))
-	rust.metallic = 0.5
-	rust.roughness = 0.75
-	var iron := _rock_mat(Color("2c2826"))
-	iron.metallic = 0.7
-	iron.roughness = 0.5
 	var spots := [_edge("back", 0.08, 0.2), _edge("back", 0.4, 0.1), _edge("back", 0.75, 0.3), _edge("left", 0.3, 0.3), _edge("left", 0.8, 0.2), _edge("front", 0.08, 0.2)]
-	for at in spots:
-		_iron_tree(at, rust, iron, _rng.randf_range(2.2, 3.4))
-	for j in 20:
-		var at := _edge("back", j / 19.0, -0.35)
-		_mesh(_cyl(0.025, 0.03, 1.3), iron, at + Vector3(0, 0.65, 0))
-		_mesh(_cyl(0.0, 0.06, 0.2, 4), iron, at + Vector3(0, 1.4, 0))
-	_box(Vector3(11.4, 0.05, 0.05), _edge("back", 0.5, -0.35) + Vector3(0, 1.0, 0), iron)
-	_box(Vector3(11.4, 0.05, 0.05), _edge("back", 0.5, -0.35) + Vector3(0, 0.3, 0), iron)
+	for j in spots.size():
+		_own("iron_tree_b" if j % 2 else "iron_tree", spots[j], _rng.randf_range(0, TAU), _rng.randf_range(0.8, 1.15))
+	for j in 6:   # a fence of spears behind them
+		_own("spear_fence", _edge("back", (j + 0.5) / 6.0, -0.4), 0.0, 0.95)
+	for j in 4:
+		_own("spear_fence", _edge("left", (j + 0.5) / 4.0, -0.4), PI / 2.0, 0.95)
 	for at in [Vector3(-5.5, 0, 3.6), Vector3(5.6, 0, -3.6)]:
-		_brazier(at, iron, th[3])
+		_brazier(at, th[3])
 	for j in 5:
 		_pool(Vector3(_rng.randf_range(-5.0, 5.0), 0, 3.8 * (1.0 if j % 2 else -1.0) + _rng.randf_range(-0.2, 0.2)), _rng.randf_range(0.3, 0.5), Color("3a1c10"))
 	_fall(Color("a0522a"), 40, 0.07, 0.0)
 
 
-func _iron_tree(at: Vector3, rust: Material, iron: Material, h: float) -> void:
-	var t := Node3D.new()
-	t.position = at
-	t.rotation.y = _rng.randf_range(0, TAU)
-	_props_root.add_child(t)
-	_mesh(_cyl(0.06, 0.15, h), rust, Vector3(0, h / 2.0, 0), Vector3.ZERO, t)
-	for j in 6:
-		var y := h * _rng.randf_range(0.4, 0.95)
-		var ln := _rng.randf_range(0.6, 1.1)
-		var b := Node3D.new()
-		b.position = Vector3(0, y, 0)
-		b.rotation = Vector3(0, TAU * j / 6.0 + _rng.randf_range(-0.3, 0.3), _rng.randf_range(0.8, 1.3))
-		t.add_child(b)
-		_mesh(_cyl(0.015, 0.04, ln), rust, Vector3(0, ln / 2.0, 0), Vector3.ZERO, b)
-		for k in 2:
-			_mesh(_cyl(0.0, 0.02, 0.18, 4), iron, Vector3(0, ln * (0.4 + k * 0.35), 0.06), Vector3(PI / 2.0, 0, 0), b)
-		if j % 2 == 0:
-			# a chain hanging from the bough, a hook at its end
-			var hang := _rng.randf_range(0.4, 0.9)
-			var c := _mesh(_cyl(0.012, 0.012, hang), iron, Vector3.ZERO, Vector3.ZERO, t)
-			var tip := b.transform * Vector3(0, ln * 0.85, 0)
-			c.position = tip - Vector3(0, hang / 2.0, 0)
-			var hk := TorusMesh.new()
-			hk.inner_radius = 0.04
-			hk.outer_radius = 0.06
-			_mesh(hk, iron, tip - Vector3(0, hang + 0.04, 0), Vector3(PI / 2.0, 0, 0), t)
-
-
 ## Throne of Ash: the empty throne on its dais, gold braziers either side, banners, heaps of gold, ash coming down.
 func _room_throne(th: Array) -> void:
-	var stone := _rock_mat(Color("4a4440"))
-	var dark := _rock_mat(Color("2c2725"))
-	var gold := _rock_mat(Color("c9a24a"))
-	gold.metallic = 0.9
-	gold.roughness = 0.3
-	var cloth := _rock_mat(Color("5a1a16"))
-	var d := Node3D.new()
-	d.position = Vector3(2.4, 0, -4.45)   # on the far wall, facing into the room
-	_props_root.add_child(d)
-	for s in 3:
-		_box(Vector3(2.6 - s * 0.5, 0.2, 2.0 - s * 0.4), Vector3(0, 0.1 + s * 0.2, -0.1 * s), stone if s % 2 == 0 else dark, d)
-	_box(Vector3(1.0, 0.35, 0.8), Vector3(0, 0.78, -0.3), dark, d)
-	_box(Vector3(1.0, 2.2, 0.18), Vector3(0, 1.7, -0.68), dark, d)
-	for x in [-0.55, 0.55]:
-		_box(Vector3(0.12, 0.35, 0.8), Vector3(x, 1.12, -0.3), gold, d)
-		_mesh(_cyl(0.0, 0.08, 0.3), gold, Vector3(x * 0.85, 2.95, -0.68), Vector3.ZERO, d)
-	_box(Vector3(1.06, 0.1, 0.22), Vector3(0, 2.8, -0.68), gold, d)
-	_blob(0.13, 0.2, _rock_mat(Color("d9cfb8")), Vector3(0, 3.0, -0.66), d)
-	_box(Vector3(0.7, 0.03, 1.0), Vector3(0, 0.62, 0.45), cloth, d)
-	for at in [Vector3(0.6, 0, -3.7), Vector3(4.2, 0, -3.7)]:
-		_brazier(at, gold, th[3])
+	_own("throne", Vector3(2.4, 0, -4.1))   # on the far wall, facing into the room
+	for at in [Vector3(0.5, 0, -3.7), Vector3(4.3, 0, -3.7)]:
+		_brazier(at, th[3])
 	for j in 4:
-		var at := _edge("back", 0.04 + j * 0.12, -0.1)
-		_mesh(_cyl(0.035, 0.035, 3.0), dark, at + Vector3(0, 1.5, 0))
-		_box(Vector3(0.6, 0.04, 0.04), at + Vector3(0, 2.9, 0), gold)
-		_box(Vector3(0.55, 1.5, 0.03), at + Vector3(0, 2.1, 0.05), cloth)
-		_box(Vector3(0.55, 0.1, 0.035), at + Vector3(0, 1.6, 0.05), gold)
+		_own("banner_great", _edge("back", 0.05 + j * 0.12, -0.25), 0.0, 0.8)
 	for j in 3:
-		var at := _edge("left", 0.15 + j * 0.3, 0.4)
-		_mesh(_cyl(0.035, 0.035, 3.0), dark, at + Vector3(0, 1.5, 0))
-		_box(Vector3(0.04, 1.5, 0.55), at + Vector3(0.05, 2.1, 0), cloth)
-		_box(Vector3(0.045, 0.1, 0.55), at + Vector3(0.05, 1.6, 0), gold)
+		_own("banner_great", _edge("left", 0.15 + j * 0.3, -0.2), PI / 2.0, 0.8)
 	for at in [Vector3(-5.4, 0, -3.5), Vector3(5.5, 0, 3.6), Vector3(-5.6, 0, 3.5), Vector3(5.6, 0, -3.7)]:
-		_blob(_rng.randf_range(0.35, 0.55), 0.4, gold, at)
-		for j in 6:
-			_mesh(_cyl(0.06, 0.06, 0.015), gold, at + Vector3(_rng.randf_range(-0.7, 0.7), 0.01, _rng.randf_range(-0.7, 0.7)), Vector3(_rng.randf_range(-0.3, 0.3), 0, _rng.randf_range(-0.3, 0.3)))
+		_own("gold_heap", at, _rng.randf_range(0, TAU), _rng.randf_range(0.7, 1.05))
 	_fall(Color("8a8480"), 45, 0.05, 0.0)
 	_drift(th[3], 0.3, 18, 0.04)
 
 
 ## Vane Abbey: shelves of books along the walls, lecterns with open books, pools of spilt ink, pages in the air.
 func _room_abbey(th: Array) -> void:
-	var wood := _rock_mat(Color("2e2218"))
-	var ink := Color("05070a")
-	var books := [Color("5a1c1c"), Color("1c2a4a"), Color("2a3a1c"), Color("4a3a1c"), Color("2a2a2a")]
-	for which in ["back", "left"]:
-		var n := 5 if which == "back" else 3
-		for j in n:
-			var t := (j + 0.5) / n
-			var at := _edge(which, t, 0.0)
-			var s := Node3D.new()
-			s.position = at
-			s.rotation.y = 0.0 if which == "back" else PI / 2.0
-			_props_root.add_child(s)
-			_box(Vector3(1.8, 2.6, 0.45), Vector3(0, 1.3, -0.05), wood, s)
-			for sh in 4:
-				var y := 0.35 + sh * 0.6
-				_box(Vector3(1.7, 0.05, 0.45), Vector3(0, y - 0.03, 0.02), wood, s)
-				var x := -0.78
-				while x < 0.75:
-					var w := _rng.randf_range(0.06, 0.12)
-					if _rng.randf() > 0.12:
-						var bh := _rng.randf_range(0.32, 0.5)
-						var b := _box(Vector3(w, bh, 0.3), Vector3(x + w / 2.0, y + bh / 2.0, 0.12), _rock_mat(books[_rng.randi() % books.size()]), s)
-						if _rng.randf() < 0.08:
-							b.rotation.z = 0.35
-					x += w + 0.01
-	for at in [Vector3(-5.4, 0, -3.4), Vector3(5.6, 0, 3.4), Vector3(-5.5, 0, 3.5)]:
-		var l := Node3D.new()
-		l.position = at
-		l.rotation.y = _rng.randf_range(0, TAU)
-		_props_root.add_child(l)
-		_mesh(_cyl(0.06, 0.12, 1.0), wood, Vector3(0, 0.5, 0), Vector3.ZERO, l)
-		var top := _box(Vector3(0.6, 0.05, 0.45), Vector3(0, 1.05, 0), wood, l)
-		top.rotation.x = 0.4
-		var pg := _box(Vector3(0.5, 0.02, 0.36), Vector3(0, 1.09, 0.02), _rock_mat(Color("d8d0b8")), l)
-		pg.rotation.x = 0.4
-		_candles(at + Vector3(0.5, 0, 0.3), 2, th[3], Color("2a2a26"))
+	for j in 5:
+		_own("great_bookcase", _edge("back", (j + 0.5) / 5.0, -0.1), _rng.randf_range(-0.03, 0.03), 0.95)
+	for j in 3:
+		_own("great_bookcase", _edge("left", (j + 0.5) / 3.0, -0.1), PI / 2.0 + _rng.randf_range(-0.03, 0.03), 0.95)
+	for at in [Vector3(-5.2, 0, -3.2), Vector3(5.6, 0, 3.4), Vector3(-5.3, 0, 3.5)]:
+		_own("lectern", at, PI / 4.0 + _rng.randf_range(-0.6, 0.6), 0.85)
+		_candles(at + Vector3(0.5, 0, 0.3), 2, th[3])
 	for j in 8:
-		var at := Vector3(_rng.randf_range(-5.2, 5.2), 0, _rng.randf_range(-3.8, 3.8))
-		_pool(at, _rng.randf_range(0.2, 0.55), ink)
-	_candles(Vector3(5.5, 0, -3.6), 5, th[3], Color("2a2a26"))
+		_pool(Vector3(_rng.randf_range(-5.2, 5.2), 0, _rng.randf_range(-3.8, 3.8)), _rng.randf_range(0.2, 0.55), Color("05070a"))
+	_candles(Vector3(5.5, 0, -3.6), 5, th[3])
 	_drift(Color("e0dcc8"), 0.12, 22, 0.11)
 
 
@@ -1254,15 +914,7 @@ func _add_yard(_th: Array) -> void:
 	iron.roughness = 0.6
 	var face := 45.0 * PI / 180.0   # turned to the viewer
 	# --- the fire: a ring of stones, crossed logs, flames, embers and its light
-	for j in 9:
-		var a := TAU * j / 9.0
-		var st := _box(Vector3(0.2, 0.13, 0.16), Vector3(cos(a) * 0.5, 0.06, sin(a) * 0.5), stone if j % 3 else dark)
-		st.rotation = Vector3(_rng.randf_range(-0.2, 0.2), -a, _rng.randf_range(-0.2, 0.2))
-	for j in 3:
-		var lg := _mesh(_cyl(0.06, 0.07, 0.8), wood, Vector3(0, 0.1, 0), Vector3(PI / 2.0 - 0.25, TAU * j / 3.0, 0))
-		lg.position += Vector3(cos(TAU * j / 3.0), 0, -sin(TAU * j / 3.0)) * 0.05
-	var coals := _glow(Color("ff5a1a"), 2.2)
-	_mesh(_cyl(0.3, 0.34, 0.04), coals, Vector3(0, 0.03, 0))
+	_own("fire_ring", Vector3.ZERO, 0.0, 1.05)
 	var cols := [Color("ff7a20"), Color("ffb040"), Color("ffe08a")]
 	for j in 5:
 		var h := 0.75 - j * 0.1
@@ -1373,46 +1025,17 @@ func _add_yard(_th: Array) -> void:
 	_dead_tree(_g(6.0, 2.6), bark, 3.3)
 	_dead_tree(_g(-3.4, 2.3), bark, 2.2)
 	# --- up front: a grave dug and waiting, its earth heaped, a spade in it; a heap of bones by the path
-	var dig := Node3D.new()
-	dig.position = _g(-2.4, -1.3)
-	dig.rotation.y = face + 0.2
-	_props_root.add_child(dig)
-	var earth := _rock_mat(Color("3a3026"))
-	_box(Vector3(0.6, 0.02, 1.1), Vector3(0, 0.005, 0), _rock_mat(Color("0a0807")), dig)
-	for e in [Vector3(-0.42, 0, 0), Vector3(0.42, 0, 0.1), Vector3(0, 0, -0.62)]:
-		var heap := SphereMesh.new()
-		heap.radius = 0.32
-		heap.height = 0.3
-		heap.radial_segments = 8
-		heap.rings = 4
-		_mesh(heap, earth, e, Vector3.ZERO, dig).scale = Vector3(1.0, 1.0, 1.5 if e.z == 0 else 1.0)
-	var spade := Node3D.new()
-	spade.position = Vector3(0.5, 0.0, -0.35)
-	spade.rotation = Vector3(0.3, 0, -0.25)
-	dig.add_child(spade)
-	_mesh(_cyl(0.02, 0.02, 0.9), wood, Vector3(0, 0.55, 0), Vector3.ZERO, spade)
-	_box(Vector3(0.18, 0.04, 0.04), Vector3(0, 1.0, 0), wood, spade)
-	_box(Vector3(0.17, 0.24, 0.02), Vector3(0, 0.08, 0), iron, spade)
-	var bone := _rock_mat(Color("cfc6ae"))
-	var pile := _g(-2.0, 1.9)
-	for j in 9:
-		var bn := _mesh(_cyl(0.025, 0.03, _rng.randf_range(0.25, 0.45)), bone, pile + Vector3(_rng.randf_range(-0.25, 0.25), 0.04 + j * 0.012, _rng.randf_range(-0.25, 0.25)), Vector3(PI / 2.0, _rng.randf_range(0, TAU), _rng.randf_range(-0.2, 0.2)))
-		bn.rotation.x = PI / 2.0 + _rng.randf_range(-0.2, 0.2)
-	var skull := SphereMesh.new()
-	skull.radius = 0.1
-	skull.height = 0.18
-	_mesh(skull, bone, pile + Vector3(0.05, 0.14, 0.02))
+	_own("open_grave", _g(-2.4, -1.3), face + 0.2, 0.9)
+	_kh("ribcage", _g(-2.0, 1.9), 0.4, 0.3)
+	for j in 6:
+		_kh(["bone_A", "bone_B", "bone_C", "skull"][j % 4], _g(-2.0 + _rng.randf_range(-0.35, 0.35), 1.9 + _rng.randf_range(-0.35, 0.35)), _rng.randf_range(0, TAU), 0.16 if j % 4 == 3 else 0.08)
 	for side in [-1.0, 1.0]:
 		var at3 := _g(4.4, side * 0.75)
-		_mesh(_cyl(0.04, 0.05, 1.5), iron, at3 + Vector3(0, 0.75, 0))
-		_box(Vector3(0.2, 0.04, 0.04), at3 + Vector3(0, 1.48, 0), iron)
-		var lamp := _box(Vector3(0.14, 0.2, 0.14), at3 + Vector3(0, 1.32, 0), _glow(Color("ffc870"), 3.0))
-		lamp.rotation.y = face
+		_own("lamp", at3, face, 0.42)
 		_light(at3 + Vector3(0, 1.4, 0), Color("ffb860"), 3.5)
 	# flagstones of the path from the fire to the tomb's steps
 	for j in 4:
-		var sl := _box(Vector3(0.5, 0.03, 0.4), _g(3.6 + j * 0.5, _rng.randf_range(-0.06, 0.06)) + Vector3(0, 0.015, 0), stone)
-		sl.rotation.y = face + _rng.randf_range(-0.15, 0.15)
+		_own("cobbles_" + "abcd"[j], _g(3.55 + j * 0.55, _rng.randf_range(-0.06, 0.06)), _rng.randf_range(0, TAU), 0.42)
 	# low mist and slow motes over the graves
 	_drift(Color("7f9a8c"), 0.05, 22, 0.035)
 
@@ -3275,8 +2898,27 @@ func _kit(kit: String, pos: Vector3, yaw := 0.0, s := 0.55, parent: Node3D = nul
 	return n
 
 
-## The floor from the pack's flagstones (a few broken, a few with weeds in the cracks), each tile on its spot, its
-## brightness taken from the plain floor's colours. Returns false when the pack is missing.
+## O4: the floor goes on past the fighting ground: under the walls at the back and left, and out into the dark at the
+## front and right, where it breaks up. Each tile is [place, brightness, turn].
+func _apron() -> Array:
+	var r := RandomNumberGenerator.new()
+	r.seed = 4040
+	var out := []
+	for x in range(-2, COLS + 4):
+		for z in range(-1, ROWS + 3):
+			if x >= 0 and x < COLS and z >= 0 and z < ROWS:
+				continue
+			var far := maxi(maxi(-x, x - COLS + 1), maxi(-z, z - ROWS + 1))
+			var open_side := x >= COLS or z >= ROWS
+			if open_side and r.randf() < [0.0, 0.0, 0.12, 0.35, 0.6][mini(far, 4)]:
+				continue
+			var p := Vector3((x - COLS / 2.0 + 0.5) * TILE, -0.125 + r.randf_range(-0.03, 0.03) - (0.04 * far if open_side else 0.0), (z - ROWS / 2.0 + 0.5) * TILE)
+			out.append([p, (0.95 - 0.24 * far if open_side else 0.85) * r.randf_range(0.8, 1.1), r.randf_range(-0.03, 0.03) * far])
+	return out
+
+
+## The floor from our flagstones (a few split, a few with stones gone, a few carved), each tile on its spot, its
+## brightness taken from the plain floor's colours. Returns false when a model is missing.
 func _kit_floor(mm: MultiMesh, th: Array) -> bool:
 	var kinds := ["floor_tile_small", "floor_tile_small_broken_A", "floor_tile_small_broken_B", "floor_tile_small_decorated"]
 	if _theme in [0, 2, 4]:   # the warren, the barrow and the orchard are dug from earth, with a few old stones in it
@@ -3288,14 +2930,15 @@ func _kit_floor(mm: MultiMesh, th: Array) -> bool:
 			return false
 		meshes.append(m)
 	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = load(KayKit.ROOT + "props/dungeon_texture.png")
 	mat.albedo_color = Color(0.8, 0.77, 0.72).lerp(th[0].lightened(0.35), 0.5)
+	if _theme in [0, 2, 4]:   # bare earth drinks the light: lift it, or it reads as a hole
+		mat.albedo_color = Color(mat.albedo_color * 1.7, 1.0)
 	mat.vertex_color_use_as_albedo = true
 	mat.roughness = 0.95
 	var groups := [[], [], [], []]
 	for i in mm.instance_count:
 		var r := _rng.randf()
-		var cut := [0.5, 0.9, 0.95] if _theme in [0, 2, 4] else [0.8, 0.88, 0.95]
+		var cut := [0.6, 0.94, 0.97] if _theme in [0, 2, 4] else [0.8, 0.88, 0.95]
 		groups[0 if r < cut[0] else (1 if r < cut[1] else (2 if r < cut[2] else 3))].append(i)
 	for g in 4:
 		var m2 := MultiMesh.new()
@@ -3309,7 +2952,10 @@ func _kit_floor(mm: MultiMesh, th: Array) -> bool:
 			t.basis = t.basis.scaled(Vector3(0.5, 0.8, 0.5)).rotated(Vector3.UP, PI / 2.0 * (i % 4))
 			t.origin.y += 0.08
 			m2.set_instance_transform(j, t)
-			m2.set_instance_color(j, mm.get_instance_color(i))
+			var c := mm.get_instance_color(i)
+			if _theme in [0, 2, 4]:   # flags may differ stone by stone, but earth lies in one piece
+				c = c.lerp(mm.get_instance_color(0), 0.75)
+			m2.set_instance_color(j, c)
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = m2
 		mmi.material_override = mat
@@ -3337,11 +2983,11 @@ func _kit_walls(gate: int, th: Array) -> void:
 	for j in 4:
 		_kit("pillar_decorated" if j % 2 == 0 else "pillar", Vector3(-6.0 + (j + 1) * 2.48, 0, -4.95), 0.0, s * 0.5, wall_root)
 	var wm := StandardMaterial3D.new()   # one look for every wall piece, so their copies are drawn together
-	wm.albedo_texture = load(KayKit.ROOT + "props/dungeon_texture.png")
+	wm.vertex_color_use_as_albedo = true
 	wm.albedo_color = tint
 	wm.roughness = 0.95
 	for n in wall_root.find_children("*", "MeshInstance3D", true, false):
-		n.material_override = wm
+		n.set_surface_override_material(0, wm)   # the second surface is what glows: glass and flames
 	for at in [Vector3(-3.7, 1.55, -4.6), Vector3(3.7, 1.55, -4.6)]:   # torches on the wall
 		_kit("torch_mounted", at, 0.0, 0.7)
 		_light(at + Vector3(0, 0.4, 0.4), th[3], 5.0)
@@ -3378,10 +3024,10 @@ const Q_ROOT := "res://art/quaternius/"
 static var _qscenes := {}
 
 func _qp(kit: String, pos: Vector3, yaw := 0.0, s := 0.55, parent: Node3D = null) -> Node3D:
+	if KayKit.OWN_OF.has("q:" + kit):   # O4: ours now stands where this pack's piece did
+		return _kit("q:" + kit, pos, yaw, s, parent)
 	if not _qscenes.has(kit):
-		var path := Q_ROOT + "props/" + kit + ".gltf"
-		if not ResourceLoader.exists(path):
-			path = Q_ROOT + "nature/" + kit + ".gltf"
+		var path := Q_ROOT + "nature/" + kit + ".gltf"
 		_qscenes[kit] = load(path) if ResourceLoader.exists(path) else null
 	var ps: PackedScene = _qscenes[kit]
 	if ps == null:
@@ -3757,11 +3403,8 @@ func _lair_build(k: String, at: Vector3, unlit: bool) -> void:
 	_lair_col = cols[0]
 	var r := RandomNumberGenerator.new()
 	r.seed = 4111 * (gate + 7)
-	var stone := _rock_mat(Color(th[0]).lightened(0.12))
-	var dark := _rock_mat(Color(th[0]).darkened(0.35))
 	# the dais and its ring of runes, flat on the floor so no foot sinks into it
-	_mesh(_cyl(1.05, 1.12, 0.05, 24), dark, Vector3(at.x, 0.025, at.z), Vector3.ZERO, _lair)
-	_mesh(_cyl(0.92, 0.92, 0.055, 24), stone, Vector3(at.x, 0.03, at.z), Vector3.ZERO, _lair)
+	_own("lair_dais", Vector3(at.x, 0.02, at.z), 0.0, 0.96, _lair)
 	var tm := TorusMesh.new()
 	tm.inner_radius = 0.74
 	tm.outer_radius = 0.8
@@ -3777,6 +3420,8 @@ func _lair_build(k: String, at: Vector3, unlit: bool) -> void:
 		s.scale = Vector3(1, 4, 1)
 	# the set piece behind the boss, against the back of the room, and its two fires
 	var c := Vector3(clampf(at.x + 0.9, 2.6, 4.6), 0, -3.35)
+	if gate == 5:   # the room's own throne is what stands behind this one
+		c.x = 2.4
 	match gate:
 		0: _lair_warren(c, r)
 		1: _lair_crypt(c, r)
@@ -3787,7 +3432,7 @@ func _lair_build(k: String, at: Vector3, unlit: bool) -> void:
 		6: _lair_abbey(c, r)
 		_: _lair_altar(c, r)
 	for s in [-1.0, 1.0]:
-		_lair_fire(c + Vector3(s * 1.75, 0, 0.35), cols[1], unlit)
+		_lair_fire(c + Vector3(s * (2.3 if gate == 5 else 1.75), 0, 0.35), cols[1], unlit)
 	# a shaft of light from high above onto the dais
 	_lair_spot = SpotLight3D.new()
 	_lair_spot.light_color = _lair_col.lerp(Color(1, 1, 1), 0.35)
@@ -3812,13 +3457,10 @@ func _lair_build(k: String, at: Vector3, unlit: bool) -> void:
 
 ## A tall fire on an iron stand: hidden (and its light out) until the boss's entrance lights it.
 func _lair_fire(p: Vector3, fire: Color, unlit: bool) -> void:
+	_kit("pillar_decorated", p, 0.0, 0.55, _lair)
+	var top := p + Vector3(0, 1.75, 0)
 	var iron := _rock_mat(Color("1c1a18"))
 	iron.metallic = 0.6
-	if Model.kits_on and _kit("pillar_decorated", p, 0.0, 0.55, _lair) != null:
-		pass
-	else:
-		_mesh(_cyl(0.16, 0.2, 1.6), _rock_mat(Color("2e2a26")), p + Vector3(0, 0.8, 0), Vector3.ZERO, _lair)
-	var top := p + Vector3(0, 1.75 if Model.kits_on else 1.6, 0)
 	_mesh(_cyl(0.32, 0.16, 0.22), iron, top + Vector3(0, 0.08, 0), Vector3.ZERO, _lair)
 	var fl := Node3D.new()
 	fl.position = top + Vector3(0, 0.2, 0)
@@ -3843,68 +3485,40 @@ static func r_speed(j: int) -> float:
 
 ## Rat King: a heap of earth and bones with a crown of skulls, burrows behind it full of eyes.
 func _lair_warren(c: Vector3, r: RandomNumberGenerator) -> void:
-	var earth := _rock_mat(Color("2e281e"))
-	_blob(1.25, 1.5, earth, c + Vector3(0, 0.05, -0.2), _lair)
-	_blob(0.8, 1.1, _rock_mat(Color("3a3226")), c + Vector3(-0.9, 0.0, 0.1), _lair)
-	_blob(0.7, 0.9, _rock_mat(Color("3a3226")), c + Vector3(0.95, 0.0, 0.0), _lair)
+	_own("earth_burrow", c + Vector3(0, 0, -0.6), 0.0, 1.0, _lair)
+	_own("earth_burrows", c + Vector3(-1.5, 0, -0.45), 0.15, 0.75, _lair)
+	_own("earth_burrows", c + Vector3(1.5, 0, -0.45), -0.15, 0.75, _lair)
+	for s in [-1.0, 1.0]:
+		_own("nest", c + Vector3(s * 0.75, 0, 0.35), s, 0.9, _lair)
 	var bones := ["bone_A", "bone_B", "bone_C", "ribcage", "skull"]
-	for j in 22:
-		var a := r.randf_range(PI * 0.9, PI * 2.1)
-		var rr := r.randf_range(0.5, 1.5)
-		var p := c + Vector3(cos(a) * rr, 0, -0.2 + sin(a) * rr * 0.6)
-		p.y = maxf(0.02, 0.6 - rr * 0.4)
-		if _kh(bones[j % bones.size()], p, r.randf_range(0, TAU), A9_H.get(bones[j % bones.size()], 0.1) * 1.4, _lair) == null:
-			_box(Vector3(0.3, 0.05, 0.05), p, _rock_mat(Color("d8ccb0")), _lair).rotation.y = r.randf_range(0, PI)
+	for j in 18:
+		var a := r.randf_range(-0.1, PI + 0.1)
+		var rr := r.randf_range(0.5, 1.6)
+		_kh(bones[j % bones.size()], c + Vector3(cos(a) * rr, 0.02, 0.1 + sin(a) * rr * 0.4), r.randf_range(0, TAU), A9_H.get(bones[j % bones.size()], 0.1) * 1.4, _lair)
 	for j in 5:   # the crown: skulls round the top of the heap
 		var a := TAU * j / 5.0
-		_kh("skull", c + Vector3(cos(a) * 0.35, 0.72, -0.2 + sin(a) * 0.3), a + PI, 0.24, _lair)
-	var eye := _glow(Color("ff3a20"), 3.5)
-	for j in 9:
-		var p := c + Vector3(r.randf_range(-2.2, 2.2), r.randf_range(0.3, 1.4), -0.95)
-		for s in [-1.0, 1.0]:
-			_blob(0.045, 0.05, eye, p + Vector3(0.055 * s, 0, 0), _lair)
+		_kh("skull", c + Vector3(cos(a) * 0.3, 2.35, -0.55 + sin(a) * 0.25), PI / 2.0 - a, 0.26, _lair)
 
 
 ## Crypt Warden: a great iron gate on the drowned wall, chains across it, upright coffins at its sides, keys on a ring.
 func _lair_crypt(c: Vector3, _r: RandomNumberGenerator) -> void:
-	var iron := _rock_mat(Color("23292a"))
-	iron.metallic = 0.7
-	var stone := _rock_mat(Color("3e4846"))
-	_box(Vector3(0.45, 2.9, 0.45), c + Vector3(-1.05, 1.45, -0.5), stone, _lair)
-	_box(Vector3(0.45, 2.9, 0.45), c + Vector3(1.05, 1.45, -0.5), stone, _lair)
-	_box(Vector3(2.6, 0.4, 0.5), c + Vector3(0, 3.0, -0.5), stone, _lair)
-	for j in 7:   # the bars
-		_mesh(_cyl(0.035, 0.035, 2.75), iron, c + Vector3(-0.75 + j * 0.25, 1.4, -0.5), Vector3.ZERO, _lair)
-	for y in [0.6, 1.9]:
-		_box(Vector3(1.7, 0.08, 0.06), c + Vector3(0, y, -0.47), iron, _lair)
-	for j in 2:   # chains hanging across the bars
-		var ch := _qp("Chain_Coil", c + Vector3(-0.3 + j * 0.6, 1.2, -0.35), j * 1.3, 0.5, _lair)
-		if ch == null:
-			_box(Vector3(1.0, 0.05, 0.05), c + Vector3(0, 1.3 + j * 0.2, -0.4), iron, _lair).rotation.z = 0.25 - j * 0.5
-	_kit("keyring_hanging", c + Vector3(1.05, 1.7, -0.22), 0.0, 0.6, _lair)
+	_own("warden_gate", c + Vector3(0, 0, -0.5), 0.0, 1.0, _lair)
+	_kit("keyring_hanging", c + Vector3(1.05, 1.6, -0.14), 0.0, 0.6, _lair)
 	for s in [-1.0, 1.0]:
-		var cf := _kit("coffin_decorated", c + Vector3(s * 1.55, 1.0, -0.55), 0.0, 0.45, _lair)
-		if cf:
-			cf.rotation = Vector3(PI / 2.0 - 0.12, 0, 0)
-		else:
-			_box(Vector3(0.6, 1.8, 0.3), c + Vector3(s * 1.55, 0.9, -0.5), stone, _lair)
+		var cf := _kit("coffin_decorated", c + Vector3(s * 1.75, 1.0, -0.55), 0.0, 0.45, _lair)
+		cf.rotation = Vector3(PI / 2.0 - 0.12, 0, 0)
 	_pool(c + Vector3(0, 0, 0.6), 1.2, Color("2a5a5a"), 0.55)
 
 
 ## Ember Knight: a forge-altar of black stone, a pit of embers before it, the knight's broken arms on a stand.
 func _lair_barrow(c: Vector3, r: RandomNumberGenerator) -> void:
-	var black := _rock_mat(Color("1e1816"))
-	_box(Vector3(2.2, 0.9, 0.9), c + Vector3(0, 0.45, -0.4), black, _lair)
-	_box(Vector3(2.4, 0.12, 1.0), c + Vector3(0, 0.95, -0.4), _rock_mat(Color("2e2420")), _lair)
-	_qp("WeaponStand", c + Vector3(-0.55, 1.0, -0.45), 0.0, 0.55, _lair)
-	_kh("sword_shield_broken", c + Vector3(0.5, 1.0, -0.4), 0.4, 0.35, _lair)
+	_own("ember_forge", c + Vector3(0, 0, -0.4), 0.0, 1.0, _lair)
+	_kh("sword_shield_broken", c + Vector3(1.5, 0, 0.1), 0.4, 0.5, _lair)
 	var pit := _mesh(_cyl(0.85, 0.85, 0.02, 20), _glow(Color("ff5a1a"), 2.2), c + Vector3(0, 0.012, 0.75), Vector3.ZERO, _lair)
 	pit.scale = Vector3(1.3, 1, 0.55)
-	for j in 10:
-		_blob(r.randf_range(0.08, 0.16), 0.1, _rock_mat(Color("2a1a14")), c + Vector3(r.randf_range(-1.0, 1.0), 0.03, 0.75 + r.randf_range(-0.35, 0.35)), _lair)
-	for s in [-1.0, 1.0]:   # banners scorched at the hem
-		_box(Vector3(0.5, 1.6, 0.03), c + Vector3(s * 1.0, 2.2, -0.88), _rock_mat(Color("3a1410")), _lair)
-		_box(Vector3(0.5, 0.12, 0.035), c + Vector3(s * 1.0, 1.45, -0.87), _glow(Color("ff6a2a"), 1.6), _lair)
+	for j in 7:   # clinker round it
+		var a := TAU * j / 7.0
+		_kh("kn/rocks", c + Vector3(cos(a) * 1.15, 0, 0.75 + sin(a) * 0.5), r.randf_range(0, TAU), r.randf_range(0.1, 0.18), _lair)
 	var p := CPUParticles3D.new()   # embers off the pit
 	p.amount = 26
 	p.lifetime = 2.6
@@ -3928,18 +3542,8 @@ func _lair_barrow(c: Vector3, r: RandomNumberGenerator) -> void:
 
 ## Bishop of Teeth: a high altar under a tall red window, candles crowding it, a lectern with the book of hymns.
 func _lair_cathedral(c: Vector3, _r: RandomNumberGenerator) -> void:
-	var stone := _rock_mat(Color("4a4642"))
-	var win := _glow(Color("a02a20"), 1.4)
-	_box(Vector3(0.9, 3.2, 0.05), c + Vector3(0, 2.4, -0.95), win, _lair)   # the window's glass
-	for x in [-0.5, 0.5]:
-		_box(Vector3(0.12, 3.4, 0.12), c + Vector3(x, 2.4, -0.92), stone, _lair)
-	_mesh(_cyl(0.5, 0.5, 0.12, 12), stone, c + Vector3(0, 4.05, -0.92), Vector3(PI / 2.0, 0, 0), _lair)
-	for y in [1.4, 2.4, 3.3]:
-		_box(Vector3(0.9, 0.06, 0.08), c + Vector3(0, y, -0.9), stone, _lair)
-	if _kh("kn/altar-stone", c + Vector3(0, 0, -0.2), 0.0, 0.8, _lair) == null:
-		_box(Vector3(1.6, 0.8, 0.7), c + Vector3(0, 0.4, -0.2), stone, _lair)
-	for x in [-0.6, 0.0, 0.6]:
-		_kh("candle_triple", c + Vector3(x, 0.8, -0.25), randf() * TAU, 0.3, _lair)
+	_own("great_window", c + Vector3(0, 0, -1.0), 0.0, 1.0, _lair)
+	_own("high_altar", c + Vector3(0, 0, -0.25), 0.0, 0.85, _lair)
 	for s in [-1.0, 1.0]:
 		_qp("CandleStick_Stand", c + Vector3(s * 1.15, 0, 0.1), 0.0, 0.6, _lair)
 	_qp("BookStand", c + Vector3(1.0, 0, 0.75), -0.6, 0.55, _lair)
@@ -3954,19 +3558,11 @@ func _lair_cathedral(c: Vector3, _r: RandomNumberGenerator) -> void:
 
 ## Orchard Mother: a great twisted tree with cages hanging in it and rust-red fruit glowing on the boughs.
 func _lair_orchard(c: Vector3, r: RandomNumberGenerator) -> void:
-	var tree := _qp("TwistedTree_1", c + Vector3(0, 0, -0.5), 0.6, 1.6, _lair)
-	var bark := _rock_mat(Color("2a1e16"))
-	if tree == null:
-		_mesh(_cyl(0.25, 0.45, 3.0), bark, c + Vector3(0, 1.5, -0.5), Vector3.ZERO, _lair)
-	for j in 6:   # roots reaching out over the floor toward the dais
-		var a := PI * (0.15 + 0.7 * j / 5.0)
-		var root := _mesh(_cyl(0.04, 0.12, 1.6), bark, c + Vector3(cos(a) * 0.8, 0.06, -0.5 + sin(a) * 0.8), Vector3(PI / 2.0, 0, 0), _lair)
-		root.rotation = Vector3(PI / 2.0 - 0.08, -a + PI / 2.0, 0)
+	_own("iron_tree", c + Vector3(0, 0, -0.5), 0.6, 1.35, _lair)
 	for j in 3:
 		var p := c + Vector3(-1.1 + j * 1.1, 2.0 + r.randf_range(-0.3, 0.3), -0.3)
 		_box(Vector3(0.02, 0.6, 0.02), p + Vector3(0, 0.5, 0), _rock_mat(Color("3a3028")), _lair)
-		if _qp("Cage_Small", p - Vector3(0, 0.3, 0), r.randf_range(0, TAU), 0.5, _lair) == null:
-			_box(Vector3(0.4, 0.5, 0.4), p, _rock_mat(Color("2a2420")), _lair)
+		_qp("Cage_Small", p - Vector3(0, 0.3, 0), r.randf_range(0, TAU), 0.5, _lair)
 	var fruit := _glow(Color("d0602a"), 2.6)
 	for j in 9:
 		_blob(0.07, 0.12, fruit, c + Vector3(r.randf_range(-1.4, 1.4), r.randf_range(1.6, 2.9), r.randf_range(-0.9, 0.0)), _lair)
@@ -3974,20 +3570,19 @@ func _lair_orchard(c: Vector3, r: RandomNumberGenerator) -> void:
 
 ## Pale Sovereign: the room's own throne stands behind; the lair adds a chandelier, banners and heaps of coin.
 func _lair_throne(c: Vector3, r: RandomNumberGenerator) -> void:
-	if _qp("Chandelier", c + Vector3(-0.4, 3.3, 0.2), 0.0, 0.8, _lair) != null:
+	if _qp("Chandelier", c + Vector3(0, 4.6, 1.2), 0.0, 0.8, _lair) != null:
 		var l := OmniLight3D.new()
 		l.light_color = Color("ffcf70")
 		l.omni_range = 4.0
 		l.light_energy = 0.8
-		l.position = c + Vector3(-0.4, 2.8, 0.2)
+		l.position = c + Vector3(0, 3.2, 1.0)
 		_lair.add_child(l)
 	for s in [-1.0, 1.0]:
-		_kh("banner_red", c + Vector3(s * 1.2, 0, -0.75), 0.0, 2.6, _lair)
-		_qp("Coin_Pile", c + Vector3(s * 0.85, 0, 0.45), r.randf_range(0, TAU), 0.6, _lair)
+		_own("gold_heap", c + Vector3(s * 1.1, 0, 0.75), r.randf_range(0, TAU), 0.7, _lair)
 	var carpet := _rock_mat(Color("5a1a16"))
-	_box(Vector3(0.9, 0.01, 2.6), c + Vector3(-0.4, 0.008, 1.4), carpet, _lair)
-	_box(Vector3(0.06, 0.012, 2.6), c + Vector3(-0.83, 0.009, 1.4), _rock_mat(Color("c9a24a")), _lair)
-	_box(Vector3(0.06, 0.012, 2.6), c + Vector3(0.03, 0.009, 1.4), _rock_mat(Color("c9a24a")), _lair)
+	_box(Vector3(0.9, 0.01, 2.6), c + Vector3(0, 0.008, 1.4), carpet, _lair)
+	_box(Vector3(0.06, 0.012, 2.6), c + Vector3(-0.43, 0.009, 1.4), _rock_mat(Color("c9a24a")), _lair)
+	_box(Vector3(0.06, 0.012, 2.6), c + Vector3(0.43, 0.009, 1.4), _rock_mat(Color("c9a24a")), _lair)
 
 
 ## The Hunger (Vane Abbey): a well of ink in the floor, open books on lecterns round it, scrolls trailing into it.
@@ -3997,10 +3592,7 @@ func _lair_abbey(c: Vector3, r: RandomNumberGenerator) -> void:
 	ink.metallic = 0.6
 	ink.roughness = 0.04
 	_mesh(_cyl(1.0, 1.0, 0.02, 24), ink, c + Vector3(0, 0.012, 0.0), Vector3.ZERO, _lair).scale = Vector3(1.3, 1, 0.8)
-	var rim := _rock_mat(Color("2a2a26"))
-	for j in 14:
-		var a := TAU * j / 14.0
-		_box(Vector3(0.3, 0.12, 0.16), c + Vector3(cos(a) * 1.3, 0.06, sin(a) * 0.82), rim, _lair).rotation.y = -a
+	_own("ink_kerb", c, 0.0, 1.0, _lair)
 	for s in [-1.0, 1.0]:
 		_qp("BookStand", c + Vector3(s * 1.0, 0, -0.95), 0.0, 0.6, _lair)
 	for j in 3:
@@ -4027,8 +3619,7 @@ func _lair_abbey(c: Vector3, r: RandomNumberGenerator) -> void:
 
 ## Anywhere else (the Tower, the Rift, a siege): an altar of black stone with skulls and candles on it.
 func _lair_altar(c: Vector3, _r: RandomNumberGenerator) -> void:
-	if _kh("kn/altar-stone", c + Vector3(0, 0, -0.2), 0.0, 0.8, _lair) == null:
-		_box(Vector3(1.6, 0.8, 0.7), c + Vector3(0, 0.4, -0.2), _rock_mat(Color("221e1c")), _lair)
+	_kh("kn/altar-stone", c + Vector3(0, 0, -0.2), 0.0, 0.8, _lair)
 	for x in [-0.5, 0.5]:
 		_kh("skull_candle", c + Vector3(x, 0.8, -0.2), 0.0, 0.3, _lair)
 	_kh("skull", c + Vector3(0, 0.8, -0.25), 0.0, 0.22, _lair)

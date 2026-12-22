@@ -53,8 +53,8 @@ triangles a stone, cutting one shape from another); `make.py`, `arms.py` and `to
 | O1 | Graveyard: crypt, vault, nine kinds of grave, calvary cross, obelisk, urn, fence, gate, lamp post, coffins, shrine; the skeletons' bone-hilted blade | done |
 | O2 | Weapons and shields (`dev/blender/arms.py`): swords, axes, dagger, staffs, wand, grimoire, six shields, bow, crossbows, quiver, arrows. The packs' weapons and the graveyard pieces O1 replaced are deleted | done |
 | O3 | Town (`dev/blender/town.py`): a building for each of the twelve trades, the market, the Pit, the crypt stair, a scaffold for unbuilt plots, the wall (whole, breached, tower) and gate posts; in the valley the houses, well, ruin, mine and the arch over each gate. The Medieval Hexagon pack and Kenney's walls are deleted. The siege camp and the stores standing about the streets move to O4, which makes the same barrels, crates and tools | done |
-| O4 | Gate rooms: walls, floors, furniture, candles, clutter; the siege camp and the town's stores | next |
-| O5 | Trees, rocks and plants | |
+| O4 | Gate rooms (`dev/blender/rooms.py`: floors, walls, pillars, furniture, lights, stores, bones, clutter; `sets.py`: each room's own pieces, the bosses' lairs, the Hell Tower, the Rift, the siege wall and gatehouse, the besiegers' camp, the yard's fire and open grave). The floor runs on under the walls and out into the dark (`arena._apron`). The Dungeon Pack, Kenney's kit and Quaternius' props are deleted | done |
+| O5 | Trees, rocks and plants | next |
 | O6 | Bodies: your skeletons, the necromancer, human foes | |
 | O7 | Creatures and bosses | |
 | O8 | Our own animation clips | |
@@ -69,15 +69,12 @@ triangles a stone, cutting one shape from another); `make.py`, `arms.py` and `to
 | KayKit Skeletons 1.1 | your raised dead (warrior, minion, rogue, mage) and their weapons | `godot/art/kaykit/chars`, `gear` |
 | KayKit Adventurers 2.0 | the living foes (knight, mage, hooded cultist, barbarian, ranger) and the necromancer | `chars`, `gear` |
 | KayKit Character Animations 1.1 | one shared rig: idle, attacks, casting, hits, deaths, walking, skeletons' awakening | `anims` |
-| KayKit Dungeon Pack 1.1 | floors, walls, pillars, torches, candles, coffins, rubble in the gate rooms | `godot/art/kaykit/props` |
 | KayKit Forest Nature 1.0 | the valley's pines, bare trees and stones; the town's dead trees | `props` |
-| KayKit Halloween Bits 1.0 | the yard: gravestones, the iron fence, dead trees, the tomb, benches, a shrine; A9: the cobbles on the town's roads (`path_A-D`), the yard's lantern tree, thin candles and a third bone in rooms | `props` |
-| Quaternius Fantasy Props MegaKit (Standard) | room dressing: bookcases, shelves, banners, chandeliers, chains, stores, weapon stands, clutter; the yard's camp kit | `godot/art/quaternius/props` |
+| KayKit Halloween Bits 1.0 | dead trees in the yard and the lantern tree | `props` |
 | Quaternius Stylized Nature MegaKit (Standard) | grass, ferns, toadstools, pebbles, dead, twisted and pine trees in the yard, earth rooms and valley | `godot/art/quaternius/nature` |
 | Quaternius Animated Monster Pack | the winged devil (imps, Archdevil, Abaddon, King of Hell), the bat (Stone Gargoyle), the slime (The Hunger) | `godot/art/quaternius/monsters` |
 | Quaternius Ultimate Monsters (A7) | the horned demon (lesser devils), the orc (Thorn Troll), ghosts (wraiths), the armoured fly (Lord of Flies) | `godot/art/quaternius/ultimate` |
 | Quaternius Ultimate Animated Animals (A7) | the wolf (hounds) | `godot/art/quaternius/animals` |
-| Kenney Graveyard Kit (A9) | mausoleums, crypts, obelisks, gravestones, crosses, urns, candles, lamp posts, iron fence and gate, stone walls, rocks, stumps, debris: the yard, the town (its wall is the kit's stone wall), the valley, room clutter. One shared darker material (`KayKit.prop("kn/NAME")`); its fire basket, grave mounds and green pines were left out (they read bright or toy-like) | `godot/art/kenney/graveyard` |
 | OpenGameArt CC0 models (A7) | a rat (rats), a stinging spider-bug (beetles, mites, crawlers, weavers), a stone knight (golems, the glass sentinel) | `godot/art/oga` |
 
 Mehmet, 2026-12-16 (after A1-A5): "Can you mix it with quaternius models and will you add more details to do
