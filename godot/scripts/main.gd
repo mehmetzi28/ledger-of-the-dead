@@ -327,7 +327,7 @@ func _bar(c: Color) -> ProgressBar:
 
 func _button(txt: String, cb: Callable, on := true, tip := "") -> Button:
 	var b := Button.new()
-	b.text = txt
+	b.text = Gothic.thousands(txt, str(state.get("lang", "en")) == "tr")
 	b.disabled = not on
 	b.tooltip_text = Gothic.wrap_tip(tip)
 	b.pressed.connect(cb)
@@ -811,6 +811,16 @@ func _title_screen() -> void:
 	col.custom_minimum_size = Vector2(520, 0)
 	col.add_theme_constant_override("separation", 10)
 	_title.add_child(col)
+	# the column shrinks to stay above the keys at the foot: at 115% and 130% interface size, or with Bring a save
+	# open, Options and Quit fell off the screen
+	var fit := func():
+		var top := minf(86.0, _title.size.y * 0.0956)
+		var need := col.get_combined_minimum_size().y
+		var k := clampf((_title.size.y - top - 76.0) / maxf(1.0, need), 0.45, 1.0)
+		col.position.y = top
+		col.scale = Vector2(k, k)
+	col.minimum_size_changed.connect(fit)
+	_title.resized.connect(fit)
 	var carved := func(txt: String, px: int, c: Color) -> Label:
 		var l := Label.new()
 		l.text = txt
@@ -857,7 +867,7 @@ func _title_screen() -> void:
 			sl.text = sub
 			sl.add_theme_font_size_override("font_size", 15)
 			sl.add_theme_color_override("font_color", DIM)
-			sl.position = Vector2(18, 40)
+			sl.position = Vector2(18, 43)
 			sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			b.add_child(sl)
 		col.add_child(b)
@@ -884,6 +894,7 @@ func _title_screen() -> void:
 	var more := VBoxContainer.new()
 	more.visible = false
 	more.custom_minimum_size = Vector2(380, 0)
+	more.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	more.add_theme_constant_override("separation", 6)
 	big.call(T("Bring a save"), func(): more.visible = not more.visible)
 	col.add_child(more)
@@ -1661,7 +1672,7 @@ func _log_line(m: String, c: String) -> void:   # R76: each line led by its sign
 	else:
 		_log.add_image(Figure.status_icon("-"), 17, 17, Color(1, 1, 1, 0.45))
 	_log.append_text(" ")
-	var txt := m.replace("[", "[lb]")
+	var txt := Gothic.thousands(m, str(state.get("lang", "en")) == "tr").replace("[", "[lb]")
 	txt = _num_rx.sub(txt, "[color=#%s]$1[/color]" % col.lightened(0.45).to_html(false), true)
 	_log.append_text("[color=#%s]%s[/color]\n" % [col.to_html(false), txt])
 
@@ -1702,6 +1713,9 @@ func _draw_hud() -> void:
 	_speed_btn.text = T("Speed") + " ×%d" % int(speed)
 	_sound_labels()
 	_rail_panel.visible = mode == "town" and not place
+	if mode != "battle":   # no action bar: the hero's box sits in the corner and the rail has the room above it
+		_seat_hero(-12.0)
+		_rail_panel.offset_bottom = (_hero_box.get_parent() as Control).offset_top - 8.0
 	_page.pool_begin()
 	var late := opts.has("late") or not (opts.has("hunt") or opts.has("smoke") or opts.has("shot"))
 	_page.defer_after = Time.get_ticks_usec() + BLOCK_BUDGET_US if late else 0   # R86
@@ -1766,15 +1780,21 @@ func _draw_actions() -> void:
 	_fit_actions.call_deferred()
 
 
+func _seat_hero(bottom: float) -> void:
+	var hp: Control = _hero_box.get_parent()
+	hp.offset_bottom = bottom
+	hp.offset_top = bottom - maxf(110.0, hp.get_combined_minimum_size().y)
+
+
 ## The action bar grows to show every row of actions (up to four), and the hero's box and the log move up with it.
 func _fit_actions() -> void:
 	await get_tree().process_frame
+	if str(state.get("mode", "")) != "battle":   # the fight ended meanwhile
+		return
 	var rows_h := _acts.get_combined_minimum_size().y
 	var h := clampf(rows_h + 44.0, 110.0, 240.0)
 	_acts_panel.offset_top = -12.0 - h
-	var hp: Control = _hero_box.get_parent()
-	hp.offset_bottom = _acts_panel.offset_top - 2.0
-	hp.offset_top = hp.offset_bottom - maxf(110.0, hp.get_combined_minimum_size().y)
+	_seat_hero(_acts_panel.offset_top - 2.0)
 	_log_panel.offset_bottom = _acts_panel.offset_top - 2.0
 	arena.set_ui_bottom(h - 138.0)
 
@@ -1933,7 +1953,7 @@ func _hero_stand() -> Control:
 	_stand_key = key
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 18)
-	row.add_child(_page.screens.turntable(h, Vector2(190, 240)))
+	row.add_child(_page.screens.turntable(h, Vector2(236, 240)))
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
 	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER

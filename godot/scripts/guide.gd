@@ -63,6 +63,7 @@ func show_card(g: Dictionary, mode: String) -> void:
 	shown = ("step:" if str(c.get("kind")) == "step" else "tip:") + str(c.get("id", ""))
 	_card = _make_card(c)
 	add_child(_card)
+	_card.minimum_size_changed.connect(_card.reset_size, CONNECT_DEFERRED)   # wrapped words settle a frame late: a card made wider kept its narrow height, an empty box over the town
 	move_child(_ring, get_child_count() - 1)
 	_mode = mode
 	_place(mode)

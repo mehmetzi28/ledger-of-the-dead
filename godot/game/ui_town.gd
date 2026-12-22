@@ -259,7 +259,7 @@ static func bldExtra(k = null):
 		var L_ = ((L_GameData.S.get("embalm") if L_GameData.S is Dictionary else J.g(L_GameData.S, "embalm")) if J.t((L_GameData.S.get("embalm") if L_GameData.S is Dictionary else J.g(L_GameData.S, "embalm"))) else [])
 		var _f6 = func(x_1 = null, i_1 = null):
 			return (((((((((((((("<div class=\"b-row\"><span>" + J.s(J.g((x_1.get("c") if x_1 is Dictionary else J.g(x_1, "c")), "name"))) + " &middot; Lv ") + J.s(J.g((x_1.get("c") if x_1 is Dictionary else J.g(x_1, "c")), "lvl"))) + "</span><span class=\"u-sub\">spoils in ") + J.s(J.m_max_v([0.0, (J.n(L_GameTown2.embDays(L_GamePhasesTown.bl("embalm"))) - (J.n((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))) - J.n((x_1.get("day") if x_1 is Dictionary else J.g(x_1, "day")))))]))) + " days</span><button class=\"btn small primary\" data-a=\"embraise\" data-k=\"") + J.s(i_1)) + "\"") + ("" if J.lt(L_GameSkillsMarket.armyUsed(), L_GamePlayer.slots()) else " disabled title=\"Your army is full\"")) + ">Raise &middot; ") + J.s(raiseChanceEmb((x_1.get("c") if x_1 is Dictionary else J.g(x_1, "c"))))) + "%</button>") + ((((("<button class=\"btn small\" data-a=\"plant\" data-k=\"" + J.s(i_1)) + "\"") + ("" if J.lt(J.length_(L_GameGarden.gardenL()), L_GameGarden.gardenPlots()) else " disabled title=\"Every plot is taken\"")) + ">Plant</button>") if J.t(L_GameGarden.gardenOpen()) else "")) + "</div>")
-		h = (J.s(h) + (((((((("<p class=\"u-sub\">Kept bodies " + J.s((float(L_.size()) if L_ is Array else J.length_(L_)))) + "/") + J.s(L_GameTown2.embHold())) + ". Each run keeps ") + J.s(L_GameTown2.embCap())) + ".</p>") + J.mc_join(J.mc_map(L_, _f6), "")) + ("<p class=\"u-sub\">The grave garden: <button class=\"linkbtn\" data-a=\"tab\" data-k=\"garden\">its page in the Army</button>.</p>" if J.t(L_GameGarden.gardenOpen()) else "")))
+		h = (J.s(h) + (((((((("<p class=\"u-sub\">Kept bodies " + J.s((float(L_.size()) if L_ is Array else J.length_(L_)))) + "/") + J.s(L_GameTown2.embHold())) + ". Each run keeps ") + J.s(L_GameTown2.embCap())) + ".</p>") + J.mc_join(J.mc_map(L_, _f6), "")) + ("<p class=\"u-sub\"></p><button class=\"linkbtn\" data-a=\"tab\" data-k=\"garden\">The grave garden</button>" if J.t(L_GameGarden.gardenOpen()) else "")))
 		pass
 	if (k is String and k == "embalm"):
 		h = J.add(h, psSaltBtn())
@@ -770,7 +770,7 @@ static func marketHTML():
 	return (J.s(h) + "</section>")
 
 static func bmHTML(_bagFull = null):
-	var h = ("<p class=\"group-h\">Black market</p>" + J.s(L_UiPanels.brief("bm", "A stall that opens every seventh day and trades without gold (but for one trade). Each trade once a week.", "q-note")))
+	var h = J.s(L_UiPanels.brief("bm", "A stall that opens every seventh day and trades without gold (but for one trade). Each trade once a week.", "q-note"))
 	if not J.t(L_GameBrew.bmOpen()):
 		return (((J.s(h) + "<p class=\"q-note\">The stall is shut. It opens on day ") + J.s(J.m_max_v([L_GameBrew.BM_DAY, (J.m_ceil(J.div(J.n(J.add((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), 1.0)), J.n(L_GameBrew.BM_DAY))) * J.n(L_GameBrew.BM_DAY))]))) + ".</p>")
 	var _f1 = func(k = null):

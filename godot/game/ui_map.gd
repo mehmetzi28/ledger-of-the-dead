@@ -29,33 +29,11 @@ static func tripTag(id = null):
 	return ((" &middot; " + J.s(t)) if (t is Array or t is Dictionary or (t and t == t)) else "")
 
 static func mapPlanHTML():
-	var w = ""
-	var i = 0.0
-	var _first1 = true
-	while true:
-		if not _first1:
-			i = J.n(i) + 1.0
-			pass
-		_first1 = false
-		if not (J.lt(i, L_GameData.WATCHES)):
-			break
-		w = (J.s(w) + (("<i class=\"pip" + (" on" if J.lt(i, (L_GameData.S.get("watches") if L_GameData.S is Dictionary else J.g(L_GameData.S, "watches"))) else "")) + "\"></i>"))
-		pass
-	var s = ""
-	var _t2 = (J.g((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")), "st") if J.t((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map"))) else (L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")))
-	var st = (_t2 if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else 0.0)
-	var i_1 = 0.0
-	var _first3 = true
-	while true:
-		if not _first3:
-			i_1 = J.n(i_1) + 1.0
-			pass
-		_first3 = false
-		if not (J.lt(i_1, L_GameMap.MAP_STEP)):
-			break
-		s = (J.s(s) + (("<i class=\"spip" + (" on" if J.lt(i_1, st) else "")) + "\"></i>"))
-		pass
-	return (((((((("<div class=\"map-plan\"><span title=\"Each run takes a watch.\">Watches " + J.s(w)) + "</span><span title=\"Every ") + J.s(L_GameMap.MAP_STEP)) + " steps walked spend a watch. You are pulled home at dawn.\">Steps toward a watch ") + J.s(s)) + "</span><span>You stand at <b>") + J.s(L_GameMap.nodeName(L_GameMap.mapPos()))) + "</b></span></div>")
+	var w = J.s(J.g(L_GameData.S, "watches")) + "/" + J.s(L_GameData.WATCHES)   # numbers: the native page draws no pips
+	var M = J.g(L_GameData.S, "map")
+	var st = J.g(M, "st") if J.t(M) else null
+	var s = J.s(st if J.t(st) else 0.0) + "/" + J.s(L_GameMap.MAP_STEP)
+	return "<div class=\"map-plan\"><span title=\"Each run takes a watch.\">Watches " + w + "</span><span title=\"Every " + J.s(L_GameMap.MAP_STEP) + " steps walked spend a watch. You are pulled home at dawn.\">Steps toward a watch " + s + "</span><span>You stand at <b>" + J.s(L_GameMap.nodeName(L_GameMap.mapPos())) + "</b></span></div>"
 
 static func mapSVG():
 	var pos = L_GameMap.mapPos()

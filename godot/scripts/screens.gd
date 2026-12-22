@@ -142,7 +142,7 @@ func num(x) -> String:   # 11,397 (11.397 in Turkish), as the web game's toLocal
 func _label(txt: String, c: Color, px := 15, font: Font = null, wraps := true) -> Label:
 	page.made += 1   # R86
 	var l := Label.new()
-	l.text = txt
+	l.text = page._nums(txt)
 	l.add_theme_color_override("font_color", c)
 	l.add_theme_font_size_override("font_size", px)
 	if font:
@@ -636,7 +636,7 @@ func turntable(u: Dictionary, px: Vector2, pose := "stand") -> Control:
 	cam.fov = 30.0
 	cam.position = Vector3(0, h * 0.62, h * 2.35)
 	if pose == "stand" and u.has("gear"):   # the hero holds a staff or lantern out to the side: step back so it stays in the frame as it turns
-		cam.position = Vector3(0, h * 0.6, h * 3.0)
+		cam.position = Vector3(0, h * 0.86, h * 3.1)
 	cam.rotation_degrees.x = -7.0
 	sv.add_child(cam)
 	spin.rotation.y = -0.5
@@ -2419,7 +2419,7 @@ func _purse(d: Dictionary, width: float) -> Control:   # every currency a tile: 
 		h.add_child(v)
 		var top := HFlowContainer.new()
 		top.add_theme_constant_override("h_separation", 8)
-		var vt := str(c.v)
+		var vt: String = page._nums(str(c.v))
 		var cut := vt.find(" (")   # "4 (Thorn Troll 1, Rust Knight 2, ...)": the number big, the list wrapped under it
 		top.add_child(_label(vt.left(cut) if cut > 0 else vt, Gothic.BONE if not dim else Gothic.DIM, 22, Gothic.heading_font(), false))
 		var nm := _label(str(c.name), Gothic.DIM, 14, Gothic.body_font(), false)
@@ -3665,6 +3665,8 @@ func _homes(d: Dictionary, width: float) -> Control:   # the home tabs as emblem
 		if not top:   # the chip is as wide as its sign and words
 			b.custom_minimum_size.x = 20 + 5 + lab.get_combined_minimum_size().x + 16
 		row.add_child(b)
+	if not top:
+		_one_row(row, width)
 	if top:
 		var p := PanelContainer.new()
 		var sb := StyleBoxFlat.new()
@@ -3677,6 +3679,21 @@ func _homes(d: Dictionary, width: float) -> Control:   # the home tabs as emblem
 		p.add_child(row)
 		return p
 	return row
+
+
+## The sub-tabs keep to one row where a little less air between sign, words and edge is enough for it.
+func _one_row(row: Container, width: float) -> void:
+	var n := row.get_child_count()
+	var need := 5.0 * (n - 1)
+	for b in row.get_children():
+		need += b.custom_minimum_size.x
+	var over := need - (width - 4.0)
+	if over <= 0.0 or over > 16.0 * n:
+		return
+	row.add_theme_constant_override("h_separation", 3)
+	for b in row.get_children():
+		b.custom_minimum_size.x -= 14.0
+		b.get_child(0).add_theme_constant_override("separation", 3)
 
 
 func _sub_glyph(ci: CanvasItem, sg: Array, c: Vector2, r: float, col: Color) -> void:
@@ -3752,6 +3769,8 @@ func _home_glyph(ci: CanvasItem, k: String, c: Vector2, r: float, col: Color) ->
 
 
 # ------------------------------------------------------------------ What next (R68)
+const GOAL_SIGN := {"status": ["rec", "level"], "quest": ["coin", "gold"]}   # goals that lead to a panel, not a page: stat points, the bounty
+
 func _goal_card(t: String, sub: String, k: String, width: float, next := false) -> Button:   # a whole card is the button
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
@@ -3768,7 +3787,7 @@ func _goal_card(t: String, sub: String, k: String, width: float, next := false) 
 	b.pressed.connect(func(): main._press(a, k))
 	main.tag_ak(b, a, k)
 	var dest := k.get_slice("|", 0)
-	var sg: Array = SUB_SIGN.get(dest, ["own", "gate"])
+	var sg: Array = SUB_SIGN.get(dest, GOAL_SIGN.get(k.get_slice("|", 2), ["own", "gate"]))
 	var g := Control.new()
 	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	g.position = Vector2(10, 10)

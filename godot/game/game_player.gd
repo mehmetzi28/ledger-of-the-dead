@@ -1690,6 +1690,7 @@ static func validSave(g = null):
 static func applyLoaded(g = null):
 	L_GameData.S = g
 	syncArmy()
+	cmdSync()   # the hero's share of the army as it stands now, not as the file's old numbers had it (max HP fell at the first press)
 	var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 	if P_ is Dictionary: P_["hp"] = (J.m_min_v([(P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")), pMax()]) if J.gt((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")), 0.0) else pMax())
 	else: J.sk(P_, "hp", (J.m_min_v([(P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")), pMax()]) if J.gt((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")), 0.0) else pMax()))
