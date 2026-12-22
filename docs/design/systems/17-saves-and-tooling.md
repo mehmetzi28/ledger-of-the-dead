@@ -2,8 +2,9 @@
 
 ## Saves
 
-- The game keeps one save as JSON in Godot's user folder (`user://lotd-save.json`, `main._autosave`), written after
-  each press that changes the state. Settings (language, volumes, interface size, full screen, fighters' look, names)
+- The game keeps one save as JSON in Godot's user folder (`user://lotd-save.json`, `main._autosave`), written on
+  coming home and half a second after the last press in town (`_save_soon`; at once before the next press, the title or
+  quitting). A run is not saved: Continue goes back to the town before it. Settings (language, volumes, interface size, full screen, fighters' look, names)
   live beside it in `user://settings.json`.
 - The rules still keep their own save slots and three daily backups (`game_player.gd`: `save`, `bakKey`), held in
   memory by the runtime; **Copy the save code** in Options gives a code anyone can paste back in.

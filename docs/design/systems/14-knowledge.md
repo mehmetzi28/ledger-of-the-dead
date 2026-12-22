@@ -23,7 +23,8 @@ port; now one card at a time shows over the field: a welcome on a fresh game (Gu
 tip, or the next of the first steps, and a gold ring on the button it means (`POINT`, `STEP_POINT`). Nine moment tips
 of its own teach what the first fights need (Soul Siphon's numbers, the signs over foes, badly hurt, out of mana, the
 boss is next, a level gained, gear to wear, the Army page, watches). A system that opens wears a "New" seal on its tab
-until its page is opened. Options: tips on or off, start the guide again. All of it is kept in `S.tips`. Spec:
+until its page is opened. All nine first steps show; "Later" puts one step away and shows the next, and from the town
+on the ring goes on the next gate not cleared. Options: tips on or off, start the guide again. All of it is kept in `S.tips`. Spec:
 [R105](../rounds/R105-tutorial-and-first-hour.md).
 
 **Finished cuts, R37 PR A** (`game_cuts.gd`): the War table names the target's two foe kits with their answers (an

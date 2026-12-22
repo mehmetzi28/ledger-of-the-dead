@@ -1971,6 +1971,17 @@ static func _top():
 			J.fcall(eq_6, [J.mc_join(J.call_static("Object", "keys", [J.g((g_11.get("rec") if g_11 is Dictionary else J.g(g_11, "rec")), "riftF")])), "10"])
 		J.fcall(test_6, ["Records: Tower and Rift splits, win streak, damage survived, minion level, fused traits and gold held; kept through New Game+", _f265])
 	J.fcall(_f242, [])
+	LT_GameTests.test("The fight's keys are the ones the tips name: skills from 4, Q and W the potions, none on Flee", func():
+		LT_GameTests.fresh()
+		L_GameData.S.player["skills"] = {"spear": 1.0}
+		L_GameData.S["belt"] = {"hp": 1.0, "mp": 1.0}
+		LT_GameTests.arena([LT_GameTests.foe(), LT_GameTests.foe()])
+		var bar := L_Screens.cmdbar([["act", "strike"], ["act", "siphon"], ["act", "ward"], ["flee", null], ["act", "sk:spear"], ["act", "pot:hp"], ["act", "pot:mp"], ["cmd", "vanguard"]].map(func(x): return {"a": x[0], "k": x[1], "label": str(x[1]), "on": true, "tip": ""}))
+		var keys := {}
+		for g in bar.groups:
+			for t in g.tiles:
+				keys["%s:%s" % [t.a, t.k]] = t.key
+		LT_GameTests.eq(JSON.stringify(keys.values()), JSON.stringify(["1", "2", "3", "", "4", "Z", "Q", "W"]), "each button's key"))
 	# R105: the first hour's guide (game/game_guide.gd): the welcome, cards and their pointers, the first steps, the seals
 	var G = LT_GameTests
 	G.test("Guide (R105): the welcome on a fresh game, tips with pointers, the first steps, Turkish, restarting, and New seals on opened systems", func():
@@ -1996,7 +2007,15 @@ static func _top():
 		c = L_GameGuide.card()
 		G.eq(str(c.get("kind")) + str(c.get("i")), "step1", "points spent: the next first step (raise a minion)")
 		J.fcall(A.gstep, ["1"])
-		G.ok(L_GameGuide.card().get("id") != "s:1", "Later puts the step away")
+		G.eq(L_GameGuide.card().get("id"), "s:2", "Later puts that step away and the next one shows")
+		G.eq(L_GameGuide.STEP_POINT.size(), L_UiPanels.FIRST_STEPS.size(), "every first step has somewhere to point")
+		for i in 6:
+			J.fcall(A.gstep, [str(i)])
+		G.eq(L_GameGuide.card().get("id"), "s:6", "the later steps show too")
+		G.eq(L_GameGuide.card().point[0], "enter:0", "and point at the first gate not cleared")
+		for i in [6, 7]:
+			J.fcall(A.gstep, [str(i)])
+		G.eq(L_GameGuide.card().get("id"), "s:8", "down to the last gate")
 		# every moment tip reads and checks in town, in a fight and on the raise screen without breaking
 		for g in L_GameGuide.GTIPS:
 			G.ok(str(g.m.call() if g.m is Callable else g.m).length() > 20 and not str(g.m.call() if g.m is Callable else g.m).contains(": "), g.id + " has words (and no colon a translation would split on)")

@@ -65,7 +65,7 @@ var _top_mid: Label
 var _hero_box: VBoxContainer
 var _acts_panel: PanelContainer
 var _acts: HFlowContainer
-var _hot: Array = []   # the bar's buttons in number-key order (1 to 9)
+var _hot := {}   # the bar's buttons by key: "1" to "9", "Q", "R"...
 var _log_panel: PanelContainer
 var _log: RichTextLabel
 var _sheet: PanelContainer
@@ -127,6 +127,7 @@ func _notification(what: int) -> void:
 ## (a double free while the rules' scripts are freed; the editor and debug builds are fine), so a release build leaves
 ## without that clean-up. Nothing is lost: saves and settings are written to disk as they happen.
 func _leave(code := 0) -> void:
+	_save_now()
 	var rules := Bridge.ready_ok or Bridge._bg
 	Bridge.stop()
 	if rules and OS.has_feature("template") and not OS.is_debug_build():
@@ -596,7 +597,10 @@ func _show_options(again := false) -> void:
 		_save_setting("fullscreen", v)))
 	row.call(T("Interface size"), _opt_seg([["90%", 0.9], ["100%", 1.0], ["115%", 1.15], ["130%", 1.3]], snappedf(get_window().content_scale_factor, 0.05), func(v):
 		get_window().content_scale_factor = v
-		_save_setting("ui_scale", v)))
+		_save_setting("ui_scale", v)
+		await get_tree().process_frame
+		if not busy and not state.is_empty():
+			_draw_hud()))   # the page and the guide's card share the new width
 	row.call(T("Fighters"), _opt_seg([[T("Models"), "models"], [T("Paintings"), "paintings"]], arena.figure_style, func(v):
 		if v != arena.figure_style:
 			_toggle_figures()))
@@ -679,7 +683,7 @@ func _show_options(again := false) -> void:
 
 	# the keys, in one line under both halves
 	var keys := Label.new()
-	keys.text = "  ·  ".join(["1 – 9: " + T("The fight's actions, in order"), "Tab: " + T("Next target"), T("Mouse wheel") + ": " + T("Bring the field closer"),
+	keys.text = "  ·  ".join(["1 – 9: " + T("Blows and skills"), "Q W E: " + T("Potions"), "Z X C V: " + T("Orders"), "R: " + T("Ultimate"), "Tab: " + T("Next target"), T("Mouse wheel") + ": " + T("Bring the field closer"),
 			"F11: " + T("Full screen"), "Esc: " + T("Options")])
 	keys.add_theme_color_override("font_color", DIM)
 	keys.add_theme_font_size_override("font_size", 15)
@@ -750,7 +754,9 @@ func _opt_seg(choices: Array, cur, cb: Callable) -> Control:
 func _show_menu() -> void:
 	if busy:
 		return
+	_save_now()
 	state = {}
+	_guide.show_card({}, "menu")   # the guide's card stays with its game, not over the title
 	arena.set_theme(-1)
 	arena.sync({"mode": "town"}, false)
 	arena.menu_view()
@@ -878,9 +884,9 @@ func _title_screen() -> void:
 	big.call(T("Options"), func(): _show_options())   # R87
 	big.call(T("Quit"), func(): _leave())
 	# R103: the keys as key caps, each with its word, in place of a sentence
-	var help := _keys_row([[T("Click") + " / Tab", T("Target")], ["1 – 9", T("Actions")], [T("Wheel"), T("Come closer")],
+	var help := _keys_row([[T("Click") + " / Tab", T("Target")], ["1 – 9", T("Blows and skills")], ["Q W", T("Potions")], [T("Wheel"), T("Come closer")],
 		["F11", T("Full screen")], ["Esc", T("Options")]])
-	help.tooltip_text = Gothic.wrap_tip(T("In a fight: click a foe or press Tab to target, 1 to 9 for the first nine actions, the mouse wheel to come closer. F11: full screen. Esc: options."))
+	help.tooltip_text = Gothic.wrap_tip(T("In a fight: click a foe or press Tab to target, 1 to 9 for blows and skills, Q and W for potions, the mouse wheel to come closer. F11: full screen. Esc: options."))
 	help.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	help.offset_left = 90
 	help.offset_right = -90
@@ -1123,6 +1129,10 @@ func _load_text(txt: String) -> void:
 func _press(a: String, k = null) -> void:
 	if busy:
 		return
+	if a == "keys":   # the page's "?": the keys are listed on the Options panel (the web game's list was never drawn here)
+		_show_options()
+		return
+	_save_now()   # what was done in town a moment ago, before this press perhaps leaves it
 	Sound.play("click")   # a turned page under every press (recorded; quiet)
 	await _apply(Bridge.press(a, k))
 
@@ -1218,6 +1228,8 @@ func _apply(res: Dictionary) -> void:
 	busy = false
 	if mode == "town" and prev_mode != "town":
 		_autosave()
+	elif mode == "town":
+		_save_soon()   # points spent, things bought, tips closed: Continue brings those back too
 	_draw_hud()
 	if not intro.is_empty():   # R97, R111: the boss's entrance and its title card; no presses until done (a click skips)
 		busy = true
@@ -1534,6 +1546,24 @@ func _show_banner(txt: String, c: Color, small := false, over := "") -> void:
 	_banner_tw.chain().tween_property(_banner, "modulate:a", 0.0, 0.5)
 
 
+var _save_due := 0   # counts up with each change in town still to be written; 0 for none
+
+## Town changes are written a moment after the last press, so a quick row of presses writes the save once; the title,
+## leaving the game and the next press write what is still due first (_save_now).
+func _save_soon() -> void:
+	_save_due += 1
+	var mine := _save_due
+	await get_tree().create_timer(0.5).timeout
+	if mine == _save_due:
+		_save_now()
+
+
+func _save_now() -> void:
+	if _save_due > 0 and state.get("mode") == "town":
+		_autosave()
+	_save_due = 0
+
+
 func _autosave() -> void:
 	if opts.has("smoke") or opts.has("shot") or opts.has("hunt") or opts.has("listen") or opts.has("times"):
 		return   # test runs never write over the player's own save (R108: nor the --times run)
@@ -1571,12 +1601,19 @@ func _unhandled_input(e: InputEvent) -> void:
 		return
 	if _opts_layer and is_instance_valid(_opts_layer):
 		return
+	if _guide.covering() or e.ctrl_pressed or e.alt_pressed or e.meta_pressed:
+		return
+	var key := OS.get_keycode_string(e.keycode)
+	if state.get("mode") == "raise":   # between rooms: the doors by the numbers on them
+		var doors: Array = _sheet_box.find_children("*", "Control", true, false).filter(func(c): return str(c.get_meta("ak", "")).begins_with("door:") and c.is_visible_in_tree())
+		var i := int(key) - 1 if key.is_valid_int() else -1
+		if i >= 0 and i < doors.size():
+			_press("door", str(doors[i].get_meta("ak")).trim_prefix("door:"))
+		return
 	if state.get("mode") != "battle":
 		return
-	var n: int = e.keycode - KEY_1
-	var btns := _hot
-	if n >= 0 and n < 9 and n < btns.size():
-		var b: Button = btns[n]
+	if _hot.has(key):
+		var b: Button = _hot[key]
 		if not b.disabled:
 			b.pressed.emit()
 	elif e.keycode == KEY_TAB:
@@ -1635,7 +1672,10 @@ func _draw_hud() -> void:
 	_set_battle_ui(mode == "battle")
 	_sheet.visible = mode != "battle"
 	var place: bool = str(state.get("world", {}).get("scene", "")) in ["valley", "town"]
-	_sheet.offset_left = -860 if mode == "town" and not place else -600
+	var wide := 860.0
+	if GuideS.wants_room(state):   # on a small or enlarged screen the page gives the guide's card its room
+		wide = clampf(_ui.size.x - 312.0 - 12.0 - 320.0, 600.0, 860.0)
+	_sheet.offset_left = -wide if mode == "town" and not place else -600.0
 	_speed_btn.text = T("Speed") + " ×%d" % int(speed)
 	_sound_labels()
 	_menu_btn.text = T("Menu")
@@ -1680,7 +1720,7 @@ func _draw_actions() -> void:
 	for c in _acts.get_children():
 		_acts.remove_child(c)
 		c.queue_free()
-	_hot = []
+	_hot = {}
 	if state.get("cmdbar") is Dictionary:   # R58 B: the bar as tiles in groups
 		_hot = _page.screens.cmdbar(_acts, state.cmdbar)
 		_fit_actions.call_deferred()
@@ -1700,7 +1740,7 @@ func _draw_actions() -> void:
 			btn.add_theme_color_override("font_color", BAD)
 		_acts.add_child(btn)
 		if i <= 9:
-			_hot.append(btn)
+			_hot[str(i)] = btn
 	_fit_actions.call_deferred()
 
 
@@ -2359,24 +2399,25 @@ func _auto() -> void:
 	if n_paint != arena.figures.size() or n_paint != 1 + state.army.size() + state.foes.size():
 		fail.call("switching to the paintings and back lost fighters")
 		return
-	if state.get("cmdbar") is Dictionary:   # R58 B: the bar is drawn as tiles, every button has one, keys 1 to 9 work
+	if state.get("cmdbar") is Dictionary:   # R58 B: the bar is drawn as tiles, every button has one, its key works and Flee has none
 		var shown := _all_acts().size()
 		var want := 0
 		for b in state.get("buttons", []):
 			if not (b.a in UI_ONLY):
 				want += 1
-		if shown != want or _hot.size() != mini(9, want) or str(_hot[0].get_meta("tip", "")).is_empty():
+		var fled: bool = _hot.values().any(func(b): return str(b.get_meta("ak")).begins_with("flee"))
+		if shown != want or not _hot.has_all(["1", "2", "3"]) or fled or str(_hot["1"].get_meta("tip", "")).is_empty():
 			fail.call("the command bar shows %d tiles (%d keyed), the rules have %d buttons" % [shown, _hot.size(), want])
 			return
 		if not opts.has("shot"):   # R64: a tile press plays the turn (the tiles once pressed nothing)
 			var t0 := int(state.run.turn)
-			_hot[0].pressed.emit()
+			_hot["1"].pressed.emit()
 			var w := 0
 			while (busy or w < 2) and w < 2000:
 				await get_tree().process_frame
 				w += 1
 			if state.get("mode") == "battle" and int(state.run.turn) == t0:
-				fail.call("pressing the %s tile played no turn" % str(_hot[0].tooltip_text).get_slice("\n", 0))
+				fail.call("pressing the %s tile played no turn" % str(_hot["1"].tooltip_text).get_slice("\n", 0))
 				return
 	print("fight: %s, %d foes, music %s" % [state.run.gate, state.foes.size(), Sound.current_scene()])
 	if str(opts.get("save", "")) == "new" and opts.has("smoke"):   # R105: the first fight's card rings a tile of the bar
