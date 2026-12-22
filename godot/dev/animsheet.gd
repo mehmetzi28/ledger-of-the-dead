@@ -1,6 +1,6 @@
 extends SceneTree
 ## Dev (animation pass): frames of KayKit clips on one body, for choosing clips by eye.
-## xvfb-run godot --path godot -s res://dev/animsheet.gd -- --out=DIR --anims=A,B --body=Skeleton_Warrior --n=6
+## xvfb-run godot --path godot -s res://dev/animsheet.gd -- --out=DIR --anims=A,B --body=skeleton_warrior --n=6
 func _init():
 	var opts := {}
 	for a in OS.get_cmdline_user_args():
@@ -27,7 +27,7 @@ func _init():
 	pm.size = Vector2(6, 6)
 	floor_.mesh = pm
 	root.add_child(floor_)
-	var n: Node3D = KK.character(str(opts.get("body", "Skeleton_Warrior")))
+	var n: Node3D = KK.character(str(opts.get("body", "skeleton_warrior")))
 	root.add_child(n)
 	var ap := AnimationPlayer.new()
 	n.add_child(ap)

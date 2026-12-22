@@ -1,5 +1,5 @@
 extends Node3D
-## A fighter's body. Since the art round of Dec 16 most creatures wear a KayKit character (CC0, see kaykit.gd), animated
+## A fighter's body. Since the art round of Dec 16 most creatures wear a whole body on a rig (see kaykit.gd), animated
 ## from the packs' shared rig; the rest are built here in code. Each creature gets a body plan from the game's own
 ## description of it (its material in the web game's MAT table: bone, flesh, cloth, metal, spirit, stone, wood, glass,
 ## chitin or fur, and a few names: hounds, rats, beetles, devils), coloured with its own colour, carrying its role's
@@ -187,7 +187,7 @@ func build(u: Dictionary, col: Color, foe: bool) -> void:
 	_gear = u.get("gear", {}) if u.get("gear") is Dictionary else {}
 	_role = role
 	if kits_on:
-		var body := KayKit.body_of(plan, role, foe, kind)
+		var body := KayKit.body_of(plan, role, foe, kind, str(u.get("key", "")))
 		if body.begins_with("q:") and _build_q(body.substr(2), col, foe, u):
 			return
 		if body != "" and not body.begins_with("q:") and _build_kit(body, role, col, foe, u):
@@ -616,7 +616,7 @@ func rock(parent: Node3D, rname: String, size: Vector3, pos: Vector3, rot := Vec
 	mi.mesh = m
 	var sm := StandardMaterial3D.new()
 	sm.vertex_color_use_as_albedo = true   # our boulders carry their own shade and moss
-	sm.albedo_color = Color(tint * 1.9, 1.0)
+	sm.albedo_color = Color(tint * 1.05, 1.0)
 	sm.roughness = 0.95
 	mats.append(sm)
 	mi.material_override = sm
@@ -978,7 +978,7 @@ func stride(on: bool, speed := 0.0) -> void:
 			if r > 2.2:
 				w = "Running_A"
 				r = speed / maxf(float(STEP[w]) * size, 0.01)
-			_walk_rate = clampf(r, 0.7, 2.6)
+			_walk_rate = clampf(r, 0.5, 2.6)
 		_walk = w
 		if on:
 			_ap.play(w, 0.2)
@@ -998,25 +998,28 @@ func scattered() -> bool:
 	return _scattered
 
 
-# ---------------------------------------------------------------- KayKit bodies (the art round, Dec 16)
-## Dresses this rig in a KayKit character: the dark atlas on every part, glowing eyes, the role's weapons in its hands,
+# ---------------------------------------------------------------- our bodies on the shared rig
+const PAINT := 2.3   # our paint carries its own shade, and the game's nights eat what is left
+const GEAR := 0.8   # weapons were drawn for shorter, broader bodies
+
+
+## Dresses this rig in one of our bodies: its painted skin, glowing eyes, the role's weapons in its hands,
 ## scaled to the height the field expects, idling. Returns false (and builds nothing) if the files are missing.
 func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary) -> bool:
 	var n := KayKit.character(body)
 	if n == null:
 		return false
 	_kit = n
-	var bones := body.begins_with("Skeleton")
+	var bones := body.begins_with("skeleton")
 	if bones:
 		n.set_meta("bones", true)
 	var ghost := plan == "wraith"
-	var tex := KayKit.texture(body)
-	# the creature's own colour washes the atlas a little, so two kinds of the same body still differ
+	# the creature's own colour washes the paint a little, so two kinds of the same body still differ
 	var tint := Color.WHITE.lerp(col, 0.35) if col != Color() else Color.WHITE
 	if ghost:
 		tint = Color(0.75, 0.85, 0.9, 0.55)
 	elif plan == "hero":
-		tint = Color(0.62, 0.56, 0.7)   # the necromancer's grey robe, a little violet
+		tint = Color.WHITE
 	var h := absi(str(u.get("key", "")).hash())   # A10: per-fighter looks from its key, never the rules' dice
 	if plan != "hero" and not ghost:
 		if bones and not foe:
@@ -1027,8 +1030,8 @@ func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary
 		var hue := 0.04 * (float((h >> 12) % 100) / 50.0 - 1.0)
 		tint = Color(tint.r * v * (1.0 + hue), tint.g * v, tint.b * v * (1.0 - hue), tint.a)
 	var skin := StandardMaterial3D.new()
-	skin.albedo_texture = tex
-	skin.albedo_color = tint
+	skin.vertex_color_use_as_albedo = true
+	skin.albedo_color = Color(tint.r * PAINT, tint.g * PAINT, tint.b * PAINT, tint.a)
 	skin.roughness = 0.92
 	if ghost:
 		skin.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -1038,12 +1041,8 @@ func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary
 	mats.append(skin)
 	var eye := mat(Color("ff4a2a") if foe else Color("9dff8a"), 3.5)
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
-		var nm := str(mi.name)
-		if nm.ends_with("_Hat") or nm.ends_with("BearHat"):   # the packs' hats read as toys; heads stay bare or hooded
-			mi.visible = false
-			continue
-		for i in mi.mesh.get_surface_count():
-			mi.set_surface_override_material(i, eye if nm.ends_with("_Eyes") else skin)
+		for i in mi.mesh.get_surface_count():   # the second paint is what gives light: eyes, candles, a vial
+			mi.set_surface_override_material(i, eye if i == 1 else skin)
 	add_child(n)
 	var sk: Skeleton3D = n.find_child("Skeleton3D", true, false)
 	var arms := KayKit.arms_of(body, "hero" if plan == "hero" else role, str(u.get("key", "")))
@@ -1057,6 +1056,7 @@ func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary
 		at.bone_name = "handslot.l" if left else "handslot.r"
 		sk.add_child(at)
 		at.add_child(g)
+		g.scale = Vector3.ONE * GEAR
 	if sk:
 		for b in [["head", "head"], ["chest", "torso"]]:
 			var at := BoneAttachment3D.new()
@@ -1064,9 +1064,9 @@ func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary
 			sk.add_child(at)
 			j[b[1]] = at
 		_kit_wear(arms[2], h, bones and not foe and plan != "hero", plan != "hero" and not ghost and h % 3 == 0)
-	# scale to the field's height: the packs' medium characters stand about 2.2 units tall
+	# scale to the field's height: our bodies stand about 2.05 units tall
 	height = 1.5 if plan == "hero" else 1.35
-	n.scale = Vector3.ONE * (height / 2.2) * (1.0 if plan == "hero" else 0.95 + 0.1 * float((h >> 16) % 100) / 100.0)
+	n.scale = Vector3.ONE * (height / 2.05) * (1.0 if plan == "hero" else 0.95 + 0.1 * float((h >> 16) % 100) / 100.0)
 	if plan == "hero":
 		_hero_glow()
 	_ap = AnimationPlayer.new()
@@ -1091,7 +1091,7 @@ func _kit_wear(back: String, h: int, ember: bool, stuck: bool) -> void:
 	var q := KayKit.gear(back)
 	if q:
 		chest.add_child(q)
-		q.position = Vector3(0.12, 0.25, -0.32)
+		q.position = Vector3(0.1, 0.12, -0.24)
 		q.rotation = Vector3(-0.15, 0.0, -0.45)
 	if stuck:
 		for i in 1 + (h >> 6) % 2:
@@ -1109,7 +1109,7 @@ func _kit_wear(back: String, h: int, ember: bool, stuck: bool) -> void:
 		e.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		e.albedo_color.a = 0.85
 		mats.erase(e)   # a hit's flash lights the bones, not the ember
-		ball(chest, 0.09, e, Vector3(0, -0.2, 0.02), Vector3(1.0, 1.3, 1.0), 8)
+		ball(chest, 0.065, e, Vector3(0, -0.06, 0.0), Vector3(1.0, 1.3, 1.0), 8)
 
 
 ## Q1: a Quaternius monster (its own rig and animations), its colours pulled into the palette like the KayKit atlases
@@ -1282,7 +1282,7 @@ const LAND := {
 }
 ## How fast each walk's feet pass over the ground at the rig's own size (units a second, same probe): a body walking
 ## at another speed plays it faster or slower, so its feet do not slide.
-const STEP := {"Walking_A": 0.64, "Skeletons_Walking": 0.61, "Running_A": 2.6}
+const STEP := {"Walking_A": 1.54, "Skeletons_Walking": 1.47, "Running_A": 6.3}
 
 
 ## The blows, the stance and the flinch a KayKit body gets from what it holds: a two-hander's chop and sweep, two
@@ -1500,7 +1500,7 @@ func _hero_glow() -> void:
 	var holder := Node3D.new()   # undo the body's scale so the flame keeps the code-built sizes
 	holder.scale = Vector3.ONE / _kit.scale.x if _kit.scale.x > 0 else Vector3.ONE
 	at.add_child(holder)
-	holder.position = Vector3(0, 1.0, 0)
+	holder.position = Vector3(0, 0.85, 0)
 	ball(holder, 0.06 + 0.01 * maxi(wt, 0), mat(flame, 4.5), Vector3.ZERO)
 	var glow := OmniLight3D.new()
 	glow.light_color = flame
@@ -1509,31 +1509,23 @@ func _hero_glow() -> void:
 	holder.add_child(glow)
 
 
-func _kit_holder(at: Node3D, y: float, s: float) -> Node3D:
-	var h := Node3D.new()
-	at.add_child(h)
-	h.position = Vector3(0, y, 0)
-	h.scale = Vector3.ONE * s
-	return h
-
-
-## A boss's crown and an elite's torc, sized for the packs' big heads.
+## A boss's crown and an elite's torc.
 func _kit_crown() -> void:
-	var g := mat(GOLD.darkened(0.25), 0.3, 0.9, 0.35)
-	var h := _kit_holder(j.head, 1.0, 2.3)
-	cyl(h, 0.12, 0.11, 0.05, g, Vector3.ZERO, Vector3.ZERO, 10)
-	for i in 6:
-		var a := TAU * i / 6.0
-		cyl(h, 0.0, 0.025, 0.09, g, Vector3(sin(a) * 0.11, 0.07, cos(a) * 0.11), Vector3.ZERO, 4)
+	_worn(j.head, "crown", Vector3(0, 0.53, 0))
 
 
 func _kit_torc() -> void:
-	var band := TorusMesh.new()
-	band.inner_radius = 0.12
-	band.outer_radius = 0.15
-	band.rings = 12
-	band.ring_segments = 5
-	_mi(_kit_holder(j.torso, 0.3, 2.2), band, mat(GOLD.darkened(0.3), 0.2, 0.9, 0.35), Vector3.ZERO)
+	_worn(j.torso, "torc", Vector3(0, 0.24, 0.0))
+
+
+func _worn(at: Node3D, piece: String, pos: Vector3) -> void:
+	var g := KayKit.prop("own/" + piece)
+	if g == null:
+		return
+	at.add_child(g)
+	g.position = pos
+	for mi in g.find_children("*", "MeshInstance3D", true, false):
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 ## R112: a small move out of a fight by its clip's name (a hand put to something, a book opened); a body whose clips
