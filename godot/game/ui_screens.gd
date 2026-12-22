@@ -110,17 +110,23 @@ static func _top():
 	var _f42 = func():
 		return winP("tpl", "The Temple", L_UiTown.faithHTML())
 	var _f43 = func():
+		if L_Screens.native: return L_ScreensHero.skills_html()   # B4
 		return L_UiHero.skillsHTML()
 	var _f44 = func():
+		if L_Screens.native: return L_ScreensHero.gear_html()   # B4
 		return J.add(L_UiHero.loadoutHTML(), L_UiHero.bagHTML())
 	var _f45 = func():
+		if L_Screens.native: return L_ScreensHero.forge_html()   # B4
 		return winP("hf", "The Heartforge", J.add(L_UiHero.heartforgeHTML(J.ge(J.length_((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv"))), L_GameData.bagMax())), L_UiHero.psForgeHTML(J.ge(J.length_((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv"))), L_GameData.bagMax()))))
 	var _f46 = func():
+		if L_Screens.native: return L_ScreensHero.brew_html()   # B4
 		return winP("brew", "Brewing", L_UiHero.brewHTML())
 	var _f47 = func():
+		if L_Screens.native: return L_ScreensHero.scars_html()   # B4
 		var _t48 = L_UiHero.scarsHTML()
 		return (_t48 if (_t48 is Array or _t48 is Dictionary or (_t48 and _t48 == _t48)) else winP("sc", "Scars", "<p class=\"lede\">No scars.</p>"))
 	var _f49 = func():
+		if L_Screens.native: return L_ScreensHero.purse_html()   # B4
 		return L_UiHero.purseHTML()
 	var _f50 = func():
 		return L_UiValley.gatesPageHTML()
