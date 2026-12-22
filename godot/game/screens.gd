@@ -12,7 +12,6 @@ static var _lists := {}      # what each list screen was asked to show (the page
 static var _items := []      # the item cards the page placed: {it, acts, cmp}
 static var _in_item := false
 static var _in_gate := false
-static var _in_town := false
 static var _in_vcard := false   # building the web HTML a Necropolis screen is cut from
 
 # ------------------------------------------------------------------ helpers
@@ -68,7 +67,7 @@ static func _item_head(it) -> Dictionary:   # an item's icon, name, tier and tag
 	if J.t(J.g(it, "aw")): tags.append(tx("Awakened " + J.s(J.gi(L_GamePhasesTown.AWAKEN_RN, J.g(it, "aw")))))
 	return {"ic": _ic(L_UiPanels.iico(d)), "name": tx(J.g(d, "name")), "tier": int(J.n(J.g(d, "tier"))), "tags": tags, "uq": J.t(J.g(d, "uq")), "lk": J.t(J.g(it, "lk"))}
 
-static func item(it: Dictionary) -> Dictionary:
+static func item(it: Dictionary, cmp := false) -> Dictionary:   # cmp: with its lines against the piece you wear
 	var d = J.gi(L_GameData.ITEM, it.get("id"))
 	var tier := int(J.n(J.g(d, "tier")))
 	var tags := [tx(J.gi(L_GameData.TIERS, J.g(d, "tier"))), tx(J.gi(L_GameData.SLOTS, J.g(d, "slot")))]
@@ -89,7 +88,7 @@ static func item(it: Dictionary) -> Dictionary:
 		var fl = J.gi(L_GameData.FLAGS, J.g(d, "flag"))
 		body += J.s(L_UiPanels.detl("fx" + J.s(J.g(d, "flag")), J.gi(J.mc_split(fl, ":"), 0.0), fl, "i-fx"))
 	body += L_GameMakes.line(d)
-	body += J.s(L_UiPanels.setLine(d)) + "</div></div>"
+	body += J.s(L_UiPanels.setLine(d)) + (J.s(L_UiPanels.cmpHTML(it)) if cmp else "") + "</div></div>"
 	return {"ic": _ic(L_UiPanels.iico(d)), "name": tx(J.g(d, "name")), "tier": tier, "tags": tags, "body": _inner(_tree(body), "i-body"), "uq": J.t(J.g(d, "uq"))}
 
 static func _btns(tree: Array, out: Array = []) -> Array:   # every button in a piece of page, in order
@@ -109,8 +108,7 @@ static func _inner(tree: Array, cls: String) -> Array:   # the children of the f
 
 # ------------------------------------------------------------------ which screen a page holds
 static func market_html() -> String:   # HOME_PANEL's market: the screen's place, or the web page
-	var sec := _mk_sec()
-	if native and (sec == "buy" or sec == "sell"):
+	if native:
 		active.append("market")
 		return "<section class=\"win\"><lotdscreen k=\"market\"></lotdscreen></section>"
 	return J.s(L_UiTown.marketHTML())
@@ -130,13 +128,9 @@ static func data() -> Variant:   # {key: data} of the screens the page placed, o
 		elif k.begins_with("it"): o[k] = item_card(int(k.substr(2)))
 		elif k.begins_with("sk:"): o[k] = _lists.get(k)
 		elif k.begins_with("gate"): o[k] = gate_card(int(k.substr(4)))
-		elif k == "siege": o[k] = siege_plan()
-		elif k == "dread": o[k] = dread_card()
-		elif k.begins_with("bld:"): o[k] = bld_card(k.substr(4))
-		elif k == "bstrip": o[k] = _lists.get(k)
 		elif k == "places" or k == "doors": o[k] = _lists.get(k)
 		elif k.begins_with("vcard:"): o[k] = vcard(k.substr(6))
-		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k.begins_with("pit:") or k.begins_with("god:") or k == "crplan" or k.begins_with("gdn:") or k.begins_with("cons:") or k.begins_with("ws:") or k == "hforge" or k == "trial" or k == "tower" or k == "runs" or k == "purse" or k == "homes" or k == "hsubs" or k == "goals" or k == "status" or k == "corr" or k == "notes" or k == "dawn" or k.begins_with("prep:") or k == "command" or k == "loadouts" or k == "win" or k == "fell" or k == "hunt" or k == "gboard" or k == "gpan" or k == "wtgt" or k == "wsend" or k == "trialb": o[k] = _lists.get(k)
+		elif k.begins_with("bes:") or k.begins_with("besg:") or k.begins_with("tt:") or k.begins_with("corpse:") or k.begins_with("door:") or k.begins_with("rec:") or k.begins_with("mem:") or k.begins_with("scar:") or k.begins_with("pick:") or k.begins_with("brew:") or k.begins_with("pit:") or k.begins_with("god:") or k == "crplan" or k.begins_with("gdn:") or k.begins_with("cons:") or k.begins_with("ws:") or k == "hforge" or k == "trial" or k == "tower" or k == "runs" or k == "purse" or k == "homes" or k == "hsubs" or k == "goals" or k == "status" or k == "corr" or k == "notes" or k == "dawn" or k.begins_with("prep:") or k == "command" or k == "loadouts" or k == "win" or k == "fell" or k == "hunt" or k == "gboard" or k == "gpan" or k == "wtgt" or k == "wsend" or k == "trialb" or k == "town" or k == "bmarket": o[k] = _lists.get(k)
 	return o
 
 static func _place(k: String) -> String:
@@ -374,17 +368,29 @@ static func _mk_sec() -> String:
 		if J.eq(x[0], want): return J.s(want)
 	return "buy"
 
-# ------------------------------------------------------------------ the Bone Market (buy and sell)
+# ------------------------------------------------------------------ the Bone Market (B2)
+# Every section is a shelf: goods as picture tiles, the picked one's card under them. The numbers and rules are the web
+# page's (L_UiTown.marketHTML). A tile: {ic or g, name, sub, price, n, on, sel, a, k, tip, tier}.
+static func _tile(a: String, k, name: String, on: bool, tip := "") -> Dictionary:
+	return {"a": a, "k": null if k == null else J.s(k), "name": name, "on": on, "tip": tip if tip != "" else name}
+
+static func _picked(sec: String, keys: Array, first := "") -> String:   # the good looked at in a section; one that is gone gives way to the first
+	var want := J.s(J.gi(J.g(L_UiIcons.ui, "mkp"), sec)) if J.t(J.g(L_UiIcons.ui, "mkp")) else ""
+	if keys.has(want): return want
+	return first if first != "" or keys.is_empty() else J.s(keys[0])
+
 static func market() -> Dictionary:
 	var sec := _mk_sec()
 	var o := {"k": "market", "title": tx("Bone Market"), "gold": gold_n(), "sec": sec, "secs": []}
 	for x in L_UiPanels.MK_SECS:
-		if J.eq(x[0], "brew") and not J.t(L_GameBrew.brewOpen()) and sec != "brew": continue
-		o.secs.append({"k": J.s(x[0]), "label": tx(x[1]), "on": J.eq(x[0], sec)})
+		o.secs.append({"a": "mk", "k": J.s(x[0]), "label": tx(x[1]), "sel": J.eq(x[0], sec), "on": true})
 	var msg = J.g(L_UiIcons.ui, "msg")
 	if J.t(msg) and J.t(J.g(msg, "mk")): o["note"] = {"m": tx(J.g(msg, "m")), "c": J.s(J.g(msg, "c"))}
 	o["lede"] = tx("The dead pay well for what the living leave behind. Sell trophies and spare gear here, and buy supplies before you go down. The merchant's wares change every dawn.")
 	if sec == "buy": _market_buy(o)
+	elif sec == "forge": _market_forge(o)
+	elif sec == "altar": _market_altar(o)
+	elif sec == "spirits": _market_spirits(o)
 	else: _market_sell(o)
 	return o
 
@@ -397,36 +403,58 @@ static func _market_buy(o: Dictionary) -> void:
 		var c := J.n(J.mcall(p, "price", []))
 		var have := J.n(J.gi(J.g(S_, "belt"), k))
 		var full := have >= bm
-		pots.append({"k": k, "name": tx(J.g(p, "name")), "have": have, "max": bm,
+		pots.append({"v": J.s(k), "name": tx(J.g(p, "name")), "have": have, "max": bm,
 			"desc": tx(J.s(J.g(p, "desc")) + " Key " + J.s(J.g(p, "key")) + " in battle."),
 			"btn": _btn("buypot", k, "Belt full" if full else "Buy", not full and gold_n() >= c), "price": 0.0 if full else c})
-	o["potions"] = pots
-	o["potions_h"] = tx("Supplies · carry up to " + J.num_s(bm) + " of each")
-	var full_bag := bag_full()
-	var wares := []
-	var stock = L_GameSkillsMarket.shopStock()
-	for i in J.length_(stock):
-		var s = stock[i]
-		var d = J.gi(L_GameData.ITEM, J.g(s, "id"))
-		var c := J.n(L_GameSkillsMarket.shopPrice(d))
-		var card := item({"id": J.g(s, "id"), "ro": J.g(s, "ro"), "u": -1.0 - i})
-		if J.t(J.g(s, "sold")): card["state"] = tx("Sold")
-		else:
-			card["btn"] = _btn("buyitem", float(i), "Buy", gold_n() >= c and not full_bag)
-			card["price"] = c
-		wares.append(card)
-	o["wares"] = wares
-	o["wares_h"] = tx("Merchant's wares · day " + J.s(J.g(S_, "day")))
-	if full_bag: o["bag_note"] = tx("Your bag is full. Sell or discard something first.")
 	var sc := J.n(L_GameRuns.saltPrice())
 	var sfull := J.ge(J.g(S_, "salts"), L_GameRuns.SALT_MAX)
-	var salts := {"name": tx("Grave Salts"), "have": J.n(J.g(S_, "salts")), "max": J.n(L_GameRuns.SALT_MAX),
+	var salts := {"v": "salt", "name": tx("Grave Salts"), "have": J.n(J.g(S_, "salts")), "max": J.n(L_GameRuns.SALT_MAX),
 		"desc": tx("Sprinkle on a body before raising it: +" + J.s(L_GameRuns.saltAdd()) + "% raise chance for that attempt. Worth it on bosses and elites."),
 		"btn": _btn("buysalt", null, "Pouch full" if sfull else "Buy", not sfull and gold_n() >= sc), "price": 0.0 if sfull else sc}
 	if not sfull:
 		var mx := J.n(L_GameSkillsMarket.saltMaxN())
 		salts["btn2"] = _btn("buysaltmax", null, "Buy max", mx > 0.0, false, ("Buy " + J.num_s(mx) + " for " + J.num_s(mx * sc) + " gold") if mx > 0.0 else "")
-	o["salts"] = salts
+	pots.append(salts)
+	o["supplies"] = pots
+	o["supplies_h"] = tx("Supplies · carry up to " + J.num_s(bm) + " of each")
+	var full_bag := bag_full()
+	var stock = L_GameSkillsMarket.shopStock()
+	var keys := []
+	var first := ""
+	for i in J.length_(stock):
+		keys.append(str(i))
+		if first == "" and not J.t(J.g(stock[i], "sold")): first = str(i)
+	var sel := _picked("buy", keys, first)
+	var wares := []
+	for i in J.length_(stock):
+		var s = stock[i]
+		var d = J.gi(L_GameData.ITEM, J.g(s, "id"))
+		var c := J.n(L_GameSkillsMarket.shopPrice(d))
+		var sold := J.t(J.g(s, "sold"))
+		var it := {"id": J.g(s, "id"), "ro": J.g(s, "ro"), "u": -1.0 - i}
+		wares.append(_item_tile(it, "buy|" + str(i), sel == str(i), 0.0 if sold else c, tx("Sold") if sold else "", gold_n() < c))
+		if sel == str(i):
+			var card := item(it, not sold)
+			if sold: card["state"] = tx("Sold")
+			else:
+				card["btn"] = _btn("buyitem", float(i), "Buy", gold_n() >= c and not full_bag)
+				card["price"] = c
+			o["pick"] = card
+	o["wares"] = wares
+	o["wares_h"] = tx("Merchant's wares · day " + J.s(J.g(S_, "day")))
+	if full_bag: o["bag_note"] = tx("Your bag is full. Sell or discard something first.")
+
+static func _item_tile(it, k: String, sel: bool, price: float, state := "", poor := false) -> Dictionary:   # a piece of gear on a shelf; pressing it opens its card
+	var h := _item_head(it)
+	var t := _tile("mkpick", k, h.name, true, h.name + "\n" + " · ".join(PackedStringArray(h.tags)))
+	t["ic"] = h.ic
+	t["tier"] = h.tier
+	t["sel"] = sel
+	if state != "": t["sub"] = state
+	elif price > 0.0: t["price"] = price
+	t["off"] = state != ""
+	t["poor"] = poor
+	return t
 
 static func _market_sell(o: Dictionary) -> void:
 	var S_ := S()
@@ -452,9 +480,10 @@ static func _market_sell(o: Dictionary) -> void:
 			r["price2"] = n * v
 		rows.append(r)
 	o["trophies"] = rows
-	o["trophies_h"] = tx("Trophy pouch · worth")
-	o["trophies_total"] = total
-	if rows.size() > 0: o["sell_all"] = _btn("sellalltro", null, "Sell every trophy", true)
+	o["trophies_h"] = tx("Trophy pouch")
+	if rows.size() > 0:
+		o["sell_all"] = _btn("sellalltro", null, "Sell every trophy", true)
+		o["trophies_total"] = total
 	else: o["trophies_empty"] = tx("Empty. Enemies drop trophies when they fall; win the room to keep them.")
 	var inv: Array = (J.g(S_, "inv") as Array).duplicate()
 	inv.sort_custom(func(a, b):
@@ -467,19 +496,380 @@ static func _market_sell(o: Dictionary) -> void:
 	o["gear_h"] = tx("Sell gear from your bag · " + J.s(J.length_(J.g(S_, "inv"))) + "/" + J.s(L_GameData.bagMax()))
 	var bulk := J.s(L_UiHero.junkHTML()) + J.s(L_UiHero.tierBulkHTML("sell"))
 	if bulk != "": o["bulk"] = _tree("<div class=\"btns\">" + bulk + "</div>")
+	var keys := []
+	var first := ""
+	for it in inv:
+		keys.append(J.s(J.g(it, "u")))
+		if first == "" and not J.t(J.g(J.gi(L_GameData.ITEM, J.g(it, "id")), "uq")) and not J.t(J.g(it, "lk")): first = J.s(J.g(it, "u"))
+	var sel := _picked("sell", keys, first)
 	var gear := []
 	for it in inv:
 		var d = J.gi(L_GameData.ITEM, J.g(it, "id"))
-		var card := item(it)
-		if J.t(J.g(d, "uq")): card["state"] = tx("Cannot be sold")
-		elif J.t(J.g(it, "lk")): card["state"] = tx("Locked")
-		else:
-			var conf := J.eq(J.g(L_UiIcons.ui, "confirm"), "si" + J.s(J.g(it, "u")))
-			card["btn"] = _btn("sellitem", J.g(it, "u"), "Confirm" if conf else "Sell", true, conf)
-			if not conf: card["price"] = J.n(L_GameSkillsMarket.sellValue(it))
-		gear.append(card)
+		var u := J.s(J.g(it, "u"))
+		var state := tx("Cannot be sold") if J.t(J.g(d, "uq")) else (tx("Locked") if J.t(J.g(it, "lk")) else "")
+		var v := J.n(L_GameSkillsMarket.sellValue(it))
+		gear.append(_item_tile(it, "sell|" + u, sel == u, v, state))
+		if sel == u:
+			var card := item(it, true)
+			if state != "": card["state"] = state
+			else:
+				var conf := J.eq(J.g(L_UiIcons.ui, "confirm"), "si" + u)
+				card["btn"] = _btn("sellitem", J.g(it, "u"), "Confirm" if conf else "Sell", true, conf)
+				if not conf: card["price"] = v
+			o["pick"] = card
 	o["gear"] = gear
 	if gear.is_empty(): o["gear_empty"] = tx("Nothing in your bag. Equipped gear is not for sale; unequip it first.")
+
+static func _slots(a: String, pre: String, on: bool) -> Array:   # a button for each gear slot, by its sign
+	var out := []
+	for sl in L_GameData.GEAR_SLOTS:
+		var t := _tile(a, pre + J.s(sl), tx(J.gi(L_GameData.SLOTS, sl)), on)
+		t["g"] = ["hf", "gear:" + J.s(sl)]
+		out.append(t)
+	return out
+
+# the forge: a row for each gate whose trophies you hold: how many, the price, a tile per slot
+static func _market_forge(o: Dictionary) -> void:
+	var full := bag_full()
+	var need := J.n(L_GameSkillsMarket.FORGE_N)
+	o["forge_h"] = tx("Trophy forge")
+	o["forge_q"] = tx(J.s(need) + " trophies from one gate (a boss heart counts as 5) and a little gold forge that gate's gear in the slot you pick. One in five comes out a masterwork from the next gate. Or brew a potion from any " + J.s(L_GameSkillsMarket.BREW_N) + " trophies.")
+	var rows := []
+	for i in int(J.length_(L_GameData.DUNGEONS)):
+		var pts := J.n(L_GameSkillsMarket.forgePoints(float(i)))
+		if pts <= 0.0: continue
+		var c := J.n(L_GameSkillsMarket.forgeGold(float(i)))
+		var tier := int(J.n(J.gi(L_GameData.SET_TIER, float(i))))
+		rows.append({"rank": J.s(J.gi(L_GameData.RANKS, float(i))), "ri": i, "name": tx(J.g(J.gi(L_GameData.DUNGEONS, float(i)), "name")), "what": tx(J.gi(L_GameData.TIERS, float(tier))), "tier": tier,
+			"have": minf(pts, 99.0), "need": need, "price": c, "poor": gold_n() < c, "slots": _slots("forge", str(i) + "|", pts >= need and gold_n() >= c and not full)})
+	var tn := J.n(L_GameForge.towerTrophies())
+	if tn > 0.0:
+		var tc := J.n(L_GameForge.TW_FORGE_GOLD)
+		rows.append({"g": ["rec", "tower"], "name": tx("Hell Tower"), "what": tx("Throne of Ash gear, " + J.s(J.m_round(J.n(L_GameForge.TW_EXTRA) * 100.0)) + "% with an extra line"), "tier": 4,
+			"have": minf(tn, 99.0), "need": J.n(L_GameForge.TW_FORGE_N), "price": tc, "poor": gold_n() < tc, "slots": _slots("twforge", "", tn >= J.n(L_GameForge.TW_FORGE_N) and gold_n() >= tc and not full)})
+	o["forge_rows"] = rows
+	if rows.is_empty(): o["forge_empty"] = tx("Empty. Enemies drop trophies when they fall; win the room to keep them.")
+	elif full: o["bag_note"] = tx("Your bag is full. Sell or discard something first.")
+	var total := 0.0
+	for k in J.keys(J.g(S(), "trophies")): total += J.n(J.gi(J.g(S(), "trophies"), k))
+	var bn := J.n(L_GameSkillsMarket.BREW_N)
+	var bm := J.n(L_GameBrew.beltMax())
+	var pots := []
+	for k in J.keys(L_GameSkillsMarket.POTIONS):
+		var p = J.gi(L_GameSkillsMarket.POTIONS, k)
+		var have := J.n(J.gi(J.g(S(), "belt"), k))
+		pots.append({"v": J.s(k), "name": tx(J.g(p, "name")), "have": have, "max": bm, "desc": tx(J.s(J.g(p, "desc")) + " Key " + J.s(J.g(p, "key")) + " in battle."),
+			"btn": _btn("brew", k, "Belt full" if have >= bm else J.s(bn) + " trophies", have < bm and total >= bn)})
+	o["supplies"] = pots
+	o["supplies_h"] = tx("Brew a potion")
+	o["link"] = _btn("tab", "hforge", "the Heartforge", true, false, "Hearts, abyssal and Delver pieces are forged at the Heartforge.")
+
+# the altar: the army and the Reserve as faces with the price of a level; the bag under them
+static func _market_altar(o: Dictionary) -> void:
+	var S_ := S()
+	o["altar_h"] = tx("Bone Altar")
+	o["altar_q"] = tx("Pour gold on the altar to raise a minion one level at once. Minions still stop at your level + 2.")
+	var cap := J.n(J.g(J.g(S_, "player"), "lvl")) + 2.0
+	var tiles := []
+	for m in J.to_array(J.g(S_, "army")) + (J.to_array(J.g(S_, "reserve")) if J.t(J.g(S_, "reserve")) else []):
+		var lv := J.n(J.g(m, "lvl"))
+		var c := J.n(L_GameSkillsMarket.empowerCost(m))
+		var capped := lv >= cap
+		var nm := J.s(J.g(m, "nick"))
+		var t := _tile("empower", J.g(m, "uid"), nm, not capped and gold_n() >= c,
+			nm + " " + tx(L_GameSkillsMarket.theName(L_GameSkillsMarket.mName(m))) + "\n" + (tx("At the cap") if capped else tx("Empower") + ": " + tx("Lv") + " " + J.s(lv) + " > " + J.s(lv + 1.0)))
+		t["ic"] = _face(m).ic
+		t["sub2"] = tx("Lv") + " " + J.s(lv)
+		if capped: t["sub"] = tx("At the cap")
+		else:
+			t["price"] = c
+			t["poor"] = gold_n() < c
+		tiles.append(t)
+	o["altar"] = tiles
+	if tiles.is_empty(): o["altar_empty"] = tx("No minions yet. Raise the dead first.")
+	var lv_ := J.n(J.bor(J.g(S_, "bagLv"), 0.0))
+	var cost = J.gi(L_GameData.BAG_COST, lv_)
+	var bag := {"g": "bag", "name": tx("Larger bag"), "slots": tx(J.s(L_GameData.bagMax()) + " slots"),
+		"lv": int(lv_), "max": int(J.length_(L_GameData.BAG_COST)),
+		"desc": tx("Stitch in " + J.s(L_GameData.BAG_STEP) + " more slots. Upgrade " + J.s(lv_ + 1.0) + " of " + J.s(J.length_(L_GameData.BAG_COST)) + ".") if cost != null else tx("Your bag cannot grow any larger.")}
+	if cost != null:
+		bag["btn"] = _btn("buybag", null, "Upgrade", gold_n() >= J.n(cost))
+		bag["price"] = J.n(cost)
+	else: bag["state"] = tx("Maxed")
+	o["bag"] = bag
+
+# the Spirit Ledger: the banked spirits as faces; the picked one, what it gives and the gear it can go into
+static func _market_spirits(o: Dictionary) -> void:
+	if not J.t(L_GameSpirit.SPIRIT_ON): return
+	var S_ := S()
+	var ess := J.n(J.bor(J.g(S_, "essence"), 0.0))
+	o["ess"] = ess
+	o["ess_w"] = tx("Soul Essence")
+	o["spirits_h"] = tx("Spirit Ledger")
+	var web := _tree(J.s(L_UiTown.spiritsHTML()))
+	o["spirits_q"] = tx(L_UiTown.spiritRules())
+	if not J.gt(L_GamePhasesTown.bl("altar"), 0.0): o["sp_note"] = tx("Build the Altar to bind spirits.")
+	var have = J.g(S_, "spirits")
+	var ks := []
+	if J.t(have):
+		for k in J.to_array(J.mc_sort(J.call_static("Object", "keys", [have]))):
+			if J.gt(J.gi(have, k), 0.0): ks.append(J.s(k))
+	var sel := J.s(J.g(L_UiIcons.ui, "spk")) if J.g(L_UiIcons.ui, "spk") != null else ""
+	if not ks.has(sel): sel = J.s(ks[0]) if not ks.is_empty() else ""
+	var tiles := []
+	for k in ks:
+		var p = L_GameSpirit.spiritParse(k)
+		var t := _spirit_tile(p, "spk", k)
+		t["n"] = J.n(J.gi(have, k))
+		t["sel"] = k == sel
+		tiles.append(t)
+	o["spirits"] = tiles
+	if tiles.is_empty(): o["sp_empty"] = tx("No spirits yet. Failed raises leave them.")
+	else:
+		var p = L_GameSpirit.spiritParse(sel)
+		var n = J.g(p, "n")
+		var pan := {"name": tx(n), "kit": tx(L_UiHero.soKitName(n)), "ic": _ic(L_UiIcons.ico(n, J.g(p, "t"), {"boss": J.t(L_GameSpirit.spiritBoss(n))})), "powers": [], "btns": []}
+		for sl in L_GameData.GEAR_SLOTS:
+			var w := J.s(L_UiHero.soPowTxt(n, sl, J.g(p, "t")))
+			pan.powers.append({"g": ["hf", "gear:" + J.s(sl)], "slot": tx(J.gi(L_GameData.SLOTS, sl)), "t": tx(w if w != "" else "no power")})
+		pan.btns = _btns(web).filter(func(b): return J.s(b.get("a")) in ["spslot", "wisp"])
+		for b in pan.btns:
+			if J.s(b.get("a")) == "wisp":   # what it gives moves to the hover
+				var gives = J.gi(L_GameSpirit.WISP_TXT, J.gi(L_GameSpirit.WISP_OF, L_GameSpirit.spellKit(sel)))
+				if J.t(gives): b["tip"] = (tx(gives) + "\n" + J.s(b.get("tip", ""))).strip_edges()
+				b["label"] = tx("Free as a wisp")
+		var bind := []
+		var gear := []
+		for sl in L_GameData.GEAR_SLOTS:
+			if J.t(J.gi(J.g(S_, "equip"), sl)): gear.append([J.gi(J.g(S_, "equip"), sl), true])
+		for it in J.to_array(J.g(S_, "inv")):
+			if J.mc_includes(L_GameData.GEAR_SLOTS, J.g(J.gi(L_GameData.ITEM, J.g(it, "id")), "slot")): gear.append([it, false])
+		for g in gear:
+			var why := J.s(L_GameSpirit.soBindWhy(sel, g[0])) if J.t(L_GameSpirit.soBindWhy(sel, g[0])) else ""
+			var h := _item_head(g[0])
+			var tip: String = h.name + " · " + tx(J.gi(L_GameData.SLOTS, J.g(J.gi(L_GameData.ITEM, J.g(g[0], "id")), "slot")))
+			var so = J.g(g[0], "so")
+			if J.t(so): tip += "\n" + tx("Rebinding destroys the spirit in it") + ": " + tx(J.g(so, "n"))
+			if why != "": tip += "\n" + tx(why)
+			var t := _tile("sobind", sel + "|" + J.s(J.g(g[0], "u")), h.name, why == "", tip)
+			t["ic"] = h.ic
+			t["tier"] = h.tier
+			t["gem"] = J.t(so)
+			if g[1]: t["sub"] = tx("worn")
+			bind.append(t)
+		pan["bind"] = bind
+		pan["bind_h"] = tx("Bind")
+		o["sp_pan"] = pan
+	var spells := []
+	var sp_l = L_GameSpirit.spellsL()
+	for i in int(J.length_(sp_l)):
+		var p = L_GameSpirit.spiritParse(sp_l[i])
+		spells.append({"ic": _spirit_tile(p, "", "").ic, "name": tx(J.g(p, "n")), "desc": tx(J.g(J.gi(L_GameSpirit.SPELL, L_GameSpirit.spellKit(sp_l[i])), "d")), "btn": _btn("spun", float(i), "Unslot", true, false)})
+	if not spells.is_empty():
+		o["spells"] = spells
+		o["spells_h"] = tx("Spirit spells · " + J.s(spells.size()) + "/" + J.s(L_GameSpirit.SPELL_MAX))
+	if J.t(J.g(S_, "wisps")):
+		var ws := PackedStringArray()
+		for k in J.to_array(J.call_static("Object", "keys", [L_GameSpirit.WISP_TXT])):
+			if J.t(L_GameSpirit.wispB(k)): ws.append(tx(J.s(J.gi(L_GameSpirit.WISP_TXT, k)).replace("1%", J.s(L_GameSpirit.wispB(k)) + "%")))
+		o["wisps"] = " · ".join(ws)
+		o["wisps_h"] = tx("Wisps · " + J.s(L_GameSpirit.wispN()) + "/" + J.s(L_GameSpirit.WISP_MAX))
+	var socks := []
+	var held := []
+	for sl in L_GameData.GEAR_SLOTS:
+		if J.t(J.gi(J.g(S_, "equip"), sl)): held.append(J.gi(J.g(S_, "equip"), sl))
+	for it in held + J.to_array(J.g(S_, "inv")):
+		if not J.t(J.g(it, "so")): continue
+		var c = L_GameSpirit.soEmpCost(it)
+		var h := _item_head(it)
+		var t := _tile("soemp", J.g(it, "u"), h.name, c != null and ess >= J.n(c), h.name + "\n" + _words(_tree(J.s(L_UiHero.soLineHTML(it)))))
+		t["ic"] = h.ic
+		t["tier"] = h.tier
+		t["gem"] = true
+		if c == null: t["sub"] = tx("Fully empowered")
+		else:
+			t["price"] = J.n(c)
+			t["coin"] = "ess"
+			t["poor"] = ess < J.n(c)
+		socks.append(t)
+	if not socks.is_empty():
+		o["sockets"] = socks
+		o["sockets_h"] = tx("Soul sockets")
+		o["sockets_q"] = tx("Empower")
+	var calls := []
+	for n in J.to_array(L_GameSpirit.bossCallable()):
+		var why = L_GameSpirit.bossCallWhy(n)
+		var t := _tile("bcall", n, tx(n), not J.t(why), tx(n) + (("\n" + tx(why)) if why is String and why != "" else ""))
+		t["ic"] = _ic(L_UiIcons.ico(n, 0.0, {"boss": true}))
+		t["price"] = J.n(L_GameSpirit.BOSS_CALL)
+		t["coin"] = "ess"
+		t["poor"] = ess < J.n(L_GameSpirit.BOSS_CALL)
+		calls.append(t)
+	if not calls.is_empty():
+		o["calls"] = calls
+		o["calls_h"] = tx("Call a boss back")
+
+static func _spirit_tile(p, a: String, k) -> Dictionary:
+	var n = J.g(p, "n")
+	var t := _tile(a, k, tx(n), true, tx(n) + " · " + tx(L_UiHero.soKitName(n)))
+	t["ic"] = _ic(L_UiIcons.ico(n, J.g(p, "t"), {"boss": J.t(L_GameSpirit.spiritBoss(n))}))
+	t["rank"] = J.s(J.gi(L_GameData.RANKS, J.g(p, "t")))
+	t["ri"] = int(J.n(J.g(p, "t")))
+	return t
+
+static func _words(tree: Array) -> String:   # a piece of page as plain words
+	var out := PackedStringArray()
+	for n in tree:
+		if not (n is Dictionary): continue
+		if J.s(n.get("text", "")) != "": out.append(J.s(n.text))
+		for r in n.get("r", []):
+			if J.s(r.get("s", "")) != "": out.append(J.s(r.s))
+		var k := _words(n.get("kids", []))
+		if k != "": out.append(k)
+	return " ".join(out).strip_edges()
+
+# ------------------------------------------------------------------ the black market (B2)
+# The five trades and the converter as a shelf, there to be seen on every day; barred while the stall is shut.
+const BM_SIGN := {"heart": ["own", "heart"], "dust": ["coin", "dust"], "warden": ["rec", "tower"], "piece": ["cb", "guard"], "soul": ["rec", "souls"]}
+static func bm_html() -> String:
+	var open := J.t(L_GameBrew.bmOpen())
+	var day := J.n(J.g(S(), "day"))
+	var every := J.n(L_GameBrew.BM_DAY)
+	var o := {"k": "bmarket", "title": tx("Black market"), "open": open,
+		"q": tx("A stall that opens every seventh day and trades without gold (but for one trade). Each trade once a week."), "trades": []}
+	if not open:
+		var next := maxf(every, ceilf((day + 1.0) / every) * every)
+		o["shut"] = tx("The stall is shut. It opens on day " + J.s(next) + ".")
+		o["pips"] = [int(every - (next - day)), int(every)]
+	for k in J.to_array(J.call_static("Object", "keys", [L_GameBrew.BM_TRADES])):
+		var T_ = J.gi(L_GameBrew.BM_TRADES, k)
+		var used := J.t(L_GameBrew.bmUsed(k))
+		var ok := open and not used and J.t(J.mcall(T_, "can", []))
+		var t := {"g": BM_SIGN.get(J.s(k), ["coin", "tok"]), "name": tx(J.g(T_, "name")), "take": tx("For " + J.s(J.g(T_, "take")) + "."), "used": used}
+		if J.s(k) == "piece": t["slots"] = _slots("bmt", "piece|", ok)
+		else: t["btn"] = _btn("bmt", k, "Traded" if used else "Trade", ok)
+		o.trades.append(t)
+	var cv := []
+	if J.t(L_GamePurse.PURSE_ON):
+		for k in J.to_array(L_GamePurse.PS_CV_IDS):
+			var C = J.gi(L_GamePurse.PURSE_CV, k)
+			if not J.t(J.mcall(C, "on", [])): continue
+			var used := J.t(L_GamePurse.psCvUsed(k))
+			cv.append({"g": ["coin", "shards"], "name": tx(J.g(C, "name")), "take": tx("For " + J.s(J.g(C, "tk")) + "."), "used": used,
+				"btn": _btn("pscv", k, "Traded" if used else "Trade", open and not J.t(L_GamePurse.psCvWhy(k)))})
+	if not cv.is_empty():
+		o["conv"] = cv
+		o["conv_h"] = tx("The converter")
+	_lists["bmarket"] = o
+	return "<section class=\"win\">" + _place("bmarket") + "</section>"
+
+# ------------------------------------------------------------------ the town (B2)
+# The buildings as pictures, the picked one's card under them; the siege and the town's dread as a strip each.
+static func town_html() -> String:
+	var keys := []
+	for k in J.to_array(J.call_static("Object", "keys", [L_GamePhasesTown.BUILD])):
+		if J.t(L_GameTown2.bOpen(k)): keys.append(J.s(k))
+	var o := {"k": "town", "title": tx("The town"), "dust": J.n(J.bor(J.g(S(), "dust"), 0.0)), "dust_w": tx("Bone dust"),
+		"q": tx("Build up the necropolis. Each building has " + J.s(L_GamePhasesTown.BUILD_MAX) + " levels and its bonus lasts for the rest of this game. The higher levels need bone dust, which you get by salvaging gear on the Gear page."),
+		"max": int(J.n(L_GamePhasesTown.BUILD_MAX)), "tiles": []}
+	var msg = J.g(L_UiIcons.ui, "msg")
+	if J.t(msg) and J.t(J.g(msg, "mk")): o["note"] = {"m": tx(J.g(msg, "m")), "c": J.s(J.g(msg, "c"))}
+	var can := ""
+	for k in keys:
+		var t := _bld_tile(k)
+		if can == "" and t.can: can = k
+		o.tiles.append(t)
+	var sel := J.s(J.g(L_UiIcons.ui, "bsel")) if J.g(L_UiIcons.ui, "bsel") != null else ""
+	if not keys.has(sel):
+		var dmg = J.g(L_GamePhasesTown.sg(), "dmg")
+		sel = J.s(dmg) if J.t(dmg) else (can if can != "" else (J.s(keys[0]) if not keys.is_empty() else ""))
+	for t in o.tiles: t["sel"] = t.k == sel
+	if sel != "": o["pan"] = bld_panel(sel)
+	if J.t(J.fcall(L_GamePhasesTown.siegeOpen, [])): o["siege"] = _siege_strip()
+	if J.t(L_GameDread.dreadOn()): o["dread"] = dread_card()
+	_lists["town"] = o
+	return "<section class=\"win\">" + _place("town") + "</section>"
+
+static func _bld_ic(k: String, lv: float) -> Dictionary:   # a building's picture at its level (a ruin's outline before it is built)
+	var svg := J.s(L_Scenes.vbIcon(k, lv)).replace("<svg ", "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"90\" ")
+	return {"k": L_PageReader._pic(svg)} if svg != "" else {}
+
+static func _bld_tile(k: String) -> Dictionary:
+	var lv := J.n(L_GamePhasesTown.blRaw(k))
+	var dmg := J.eq(J.g(L_GamePhasesTown.sg(), "dmg"), k)
+	var unpaid := J.t(J.g(S(), "unpaid")) and J.t(J.gi(J.g(S(), "unpaid"), k))
+	var c = L_GamePhasesTown.buildCost(k)
+	var can := J.t(c) and not dmg and J.t(L_GameTown2.buildReady(k)) and gold_n() >= J.n(J.gi(c, 0.0)) and J.ge(J.bor(J.g(S(), "dust"), 0.0), J.gi(c, 1.0))
+	var name := tx(J.g(J.gi(L_GamePhasesTown.BUILD, k), "name"))
+	var badge := J.s(L_UiTown.tpBadge(k))
+	var st := tx("Damaged") if dmg else (tx("Unpaid") if unpaid else (tx(badge) if badge != "" and not can else (tx("Can build") if can else "")))
+	return {"k": k, "name": name, "lv": int(lv), "ic": _bld_ic(k, 0.0 if dmg else lv), "dmg": dmg, "unpaid": unpaid, "can": can, "mark": badge != "" and not can,
+		"tip": name + " · " + tx("Level " + J.s(lv)) + (("\n" + st) if st != "" else "")}
+
+static func bld_panel(k: String) -> Dictionary:   # the picked building: what it does now, what the next level does, its price, its own work
+	var row := J.s(L_UiTown.bldRow(k, J.fcall(L_GamePhasesTown.siegeOpen, [])))
+	var B = J.gi(L_GamePhasesTown.BUILD, k)
+	var t := _bld_tile(k)
+	var lv := J.n(L_GamePhasesTown.blRaw(k))
+	var mx := J.n(L_GamePhasesTown.BUILD_MAX)
+	var tree := _tree(row)
+	var act := []
+	var extra := []
+	for top in tree:
+		if not (top is Dictionary): continue
+		if J.s(top.get("cls", "")).begins_with("tt-row"): act = (top.get("kids", []) as Array).slice(1)
+		else: extra.append(top)
+	var o := {"id": k, "name": t.name, "lv": int(lv), "max": int(mx), "ic": t.ic, "dmg": t.dmg, "desc": tx(J.g(B, "desc")), "now": [], "extra": extra}
+	if t.dmg: o.now.append(["", tx("No effect until repaired")])
+	else:
+		if lv > 0.0: o.now.append([tx("Now"), tx(J.mcall(B, "now", [lv]))])
+		if lv < mx: o.now.append([tx("Level " + J.s(lv + 1.0)), tx(J.mcall(B, "now", [lv + 1.0]))])
+		var P_ = J.gi(L_GamePhasesTown.SIEGE_PERK, k)
+		if J.t(J.fcall(L_GamePhasesTown.siegeOpen, [])) and J.t(P_) and lv > 0.0: o.now.append([tx("Siege"), tx(J.mcall(P_, "t", [lv]))])
+	var c = L_GamePhasesTown.buildCost(k)
+	if t.dmg:
+		var rc := J.n(L_GamePhasesTown.repairCost())
+		var conf := J.eq(J.g(L_UiIcons.ui, "confirm"), "repair")
+		o["btn"] = _btn("repair", null, "Confirm" if conf else "Repair", gold_n() >= rc, true, "Burned in the last siege. Its effects, siege perk included, are lost until it is repaired. Repairs cost gold only.")
+		o["gold"] = rc
+	elif J.t(c) and J.t(L_GameTown2.buildReady(k)):
+		o["btn"] = _btn("build", k, "Upgrade" if lv > 0.0 else "Build", t.can)
+		o["gold"] = J.n(J.gi(c, 0.0))
+		o["dustc"] = J.n(J.gi(c, 1.0))
+		o["poor_g"] = gold_n() < J.n(J.gi(c, 0.0))
+		o["poor_d"] = J.lt(J.bor(J.g(S(), "dust"), 0.0), J.gi(c, 1.0))
+	else: o["act"] = act   # complete, or waiting for the Throne
+	return o
+
+const WORK_SIGN := {"caltrops": ["crypt", "trap:spikes"], "oil": ["vessel", "oil"], "palisade": ["cb", "ward"], "catapult": ["cb", "blast"], "wards": ["coin", "shards"]}
+static func _siege_strip() -> Dictionary:   # one line: when, how strong, the works that stand; opened: who comes, by which road, the works for sale
+	var now := J.t(L_GamePhasesTown.siegeTonight())
+	var warned := J.t(L_GamePhasesTown.siegeWarned())
+	var t := J.n(L_GameSiege2.siegeTier())
+	var ST = J.gi(L_GameSiege2.STIERS, t - 1.0)
+	var o := {"open": J.t(J.g(L_UiIcons.ui, "sgo")), "warned": warned, "works": [], "works_h": tx("Siege works"), "read": _btn("cxgo", "sieges", "Read about sieges", true, false)}
+	if warned: o["title"] = tx("Siege: tonight" if now else "Siege: in 1 day")
+	elif J.t(L_GameSiege2.siegePeace()): o["title"] = tx("The Inquisition's peace: no siege until day " + J.s(J.g(J.g(L_GamePhasesTown.sg(), "peace"), "until")) + ".")
+	else: o["title"] = tx("Sieges")
+	if warned: o["tip"] = tx("The living march on the necropolis tonight, when the day ends." if now else "The living march on the necropolis tomorrow at dusk.")
+	if J.t(L_GameSiege2.STIERS_ON) and (J.t(L_GamePlayer.T_("sieges")) or J.gt(L_GameSiege2.stierRaw(), 1.0)):
+		o["tier"] = tx("Tier " + J.s(t) + ": " + J.s(J.g(ST, "name")))
+		o["tiertip"] = tx(J.g(ST, "rule")) + " " + tx("Two sieges held in a row raise the tier; a lost one lowers it. Calm lowers the tier a siege is fought at by one, Terror raises it.")
+		if t < J.n(L_GameSiege2.STIER_MAX): o["tier"] += " · " + tx("held in a row " + J.s(J.bor(J.g(L_GamePhasesTown.sg(), "streak"), 0.0)) + "/" + J.s(L_GameSiege2.STIER_UP))
+	for k in J.to_array(L_GameSiege2.WORK_IDS):
+		var W = J.gi(L_GameSiege2.WORKS, k)
+		var own := J.t(L_GameSiege2.worksOwn(k))
+		var w := _tile("swork", k, tx(J.g(W, "name")), J.t(L_GameSiege2.workCan(k)), tx(J.g(W, "name")) + "\n" + tx(J.g(W, "desc")))
+		w["g"] = WORK_SIGN.get(J.s(k), ["rec", "siege"])
+		w["own"] = own
+		if own: w["sub"] = tx("built")
+		else:
+			w["price"] = J.n(L_GameSiege2.workG(k))
+			w["dust"] = J.n(J.g(W, "d"))
+			w["poor"] = not w.on
+		o.works.append(w)
+	if warned and o.open: o["plan"] = siege_plan()
+	return o
 
 # an item card: the head drawn by the screen, the card's own lines and its buttons laid out from the web card
 static func item_card(i: int) -> Dictionary:
@@ -586,12 +976,7 @@ static func charm_list() -> Dictionary:
 	return o
 
 # ------------------------------------------------------------------ the Necropolis (R56 part C)
-# the coming siege (siegePlanHTML): each wave as a row of the foes' faces, the roads as buttons
-static func siege_place() -> Variant:
-	if not native: return null
-	return _place("siege")
-
-static func siege_plan() -> Dictionary:
+static func siege_plan() -> Dictionary:   # the coming siege: each wave as a row of faces, the roads as buttons
 	var t = L_GameSiege2.siegeTier()
 	var W = L_GamePhasesTown.SIEGE_WAVE if J.le(t, 1.0) else J.gi(L_GameSiege2.STIER_WAVES, J.n(t) - 1.0)
 	var purge := J.t(L_GameSiege2.purgeDue())
@@ -624,84 +1009,21 @@ static func siege_plan() -> Dictionary:
 	return {"k": "siege", "tier": int(J.n(t)), "title": tx("The Purge") if purge else tx("Tier " + J.s(t) + ": " + J.s(J.g(J.gi(L_GameSiege2.STIERS, J.n(t) - 1.0), "name"))),
 		"purge": purge, "waves": waves, "road": tx(J.g(J.gi(L_GameSiege2.ROADS, rd), "desc")), "all": rd == "all", "roads": roads}
 
-# the town's dread (dreadHTML): a drawn meter over its four bands, the band's effect, upkeep and the tithe
-static func dread_place() -> Variant:
-	if not native or _in_town: return null
-	return _place("dread")
-
-static func dread_card() -> Dictionary:
-	_in_town = true
-	var html := J.s(L_GameDread.dreadHTML())
-	_in_town = false
+static func dread_card() -> Dictionary:   # the town's dread (dreadHTML): its band and effect, the upkeep, the tithe
 	var b = L_GameDread.dreadBand()
 	var bands := []
 	for x in J.iter(L_GameDread.DREAD_BANDS):
 		bands.append({"id": J.s(J.g(x, "id")), "name": tx(J.g(x, "name")), "min": J.n(J.g(x, "min"))})
-	var rest := []
-	for n in _inner(_tree(html), "dread-card"):
-		if not (n is Dictionary): continue
-		var cls := J.s(n.get("cls", ""))
-		if cls.begins_with("meter") or J.s(n.get("t", "")) == "i": continue
-		if rest.is_empty() and not (cls.contains("u-sub") or J.s(n.get("t", "")) == "btn" or cls.contains("q-note") or J.s(n.get("t", "")) == "fold"): continue   # the band's name and effect, drawn by the screen
-		rest.append(n)
+	var o := {"k": "dread", "d": J.m_round(L_GameDread.dreadOf()), "id": J.s(J.g(b, "id")), "name": tx(J.g(b, "name")), "fx": tx(J.g(b, "fx")), "bands": bands,
+		"q": tx(L_GameDread.dreadRules())}
 	var up = L_GameDread.upkeepAll()
-	var upk := ""
-	if J.t(up):
-		upk = "Upkeep: " + J.s(up) + " gold a day at dawn."
-		var unpaid = J.g(S(), "unpaid")
-		if J.t(unpaid) and J.t(J.length_(J.call_static("Object", "keys", [unpaid]))):
-			var names := []
-			for k in J.iter(J.call_static("Object", "keys", [unpaid])): names.append(J.s(J.g(J.gi(L_GamePhasesTown.BUILD, k), "name")))
-			upk += " Unpaid: " + ", ".join(names) + "."
-	return {"k": "dread", "d": J.m_round(L_GameDread.dreadOf()), "upkeep": tx(upk) if upk != "" else "", "id": J.s(J.g(b, "id")), "name": tx(J.g(b, "name")), "fx": tx(J.g(b, "fx")),
-		"bands": bands, "rest": rest}
-
-# a building's card in the town's list (bldRow): its name and level as pips, its lines, its button
-static func bld_place(k) -> Variant:
-	if not native or _in_town: return null
-	return _place("bld:" + J.s(k))
-
-static func bld_card(k: String) -> Dictionary:
-	_in_town = true
-	var html := J.s(L_UiTown.bldRow(k, J.fcall(L_GamePhasesTown.siegeOpen, [])))
-	_in_town = false
-	var B = J.gi(L_GamePhasesTown.BUILD, k)
-	var dmg := J.eq(J.g(L_GamePhasesTown.sg(), "dmg"), k)
-	var tree := _tree(html)
-	var info := []
-	var act := []
-	var extra := []
-	for top in tree:
-		if not (top is Dictionary): continue
-		if J.s(top.get("cls", "")).begins_with("tt-row"):
-			var first := true
-			for x in top.get("kids", []):
-				if first and x is Dictionary and J.s(x.get("t", "")) == "box":
-					first = false
-					for y in x.get("kids", []):
-						if y is Dictionary and J.s(y.get("t", "")) == "h": continue
-						info.append(y)
-				else:
-					act.append(x)
-		else:
-			extra.append(top)
-	return {"k": "bld", "id": k, "name": tx(J.g(B, "name")), "lv": int(J.n(L_GamePhasesTown.blRaw(k))), "max": int(J.n(L_GamePhasesTown.BUILD_MAX)),
-		"dmg": dmg, "info": info, "act": act, "extra": extra}
-
-# the strip of buildings (buildHTML's village, when the town's plan is not shown): a tile per building with its level
-static func bstrip_place(keys, sel, list) -> Variant:
-	if not native: return null
-	var tiles := []
-	for k in J.iter(keys):
-		var lv = L_GamePhasesTown.blRaw(k)
-		var dmg := J.eq(J.g(L_GamePhasesTown.sg(), "dmg"), k)
-		var c = L_GamePhasesTown.buildCost(k)
-		var can := J.t(c) and not dmg and J.ge(J.g(S(), "gold"), J.gi(c, 0.0)) and J.ge(J.bor(J.g(S(), "dust"), 0.0), J.gi(c, 1.0))
-		tiles.append({"k": J.s(k), "name": tx(J.g(J.gi(L_GamePhasesTown.BUILD, k), "name")), "lv": int(J.n(lv)), "dmg": dmg, "can": can,
-			"sel": not J.t(list) and J.eq(k, sel)})
-	_lists["bstrip"] = {"k": "bstrip", "tiles": tiles, "max": int(J.n(L_GamePhasesTown.BUILD_MAX)), "list": J.t(list),
-		"all": tx("Show every building as a list")}
-	return _place("bstrip")
+	if J.t(up): o["upkeep"] = tx("Upkeep: " + J.s(up) + " gold a day at dawn.")
+	var unpaid = J.g(S(), "unpaid")
+	o["unpaid"] = J.t(unpaid) and J.t(J.length_(J.call_static("Object", "keys", [unpaid])))
+	if J.eq(J.g(S(), "mode"), "town"):
+		o["tithe"] = _btn("tithe", null, "Pay a tithe", J.t(L_GameDread.titheReady()), false, "Pay the Old Shrine " + J.s(L_GamePhasesTown.b100(L_GameDread.TITHE_K)) + "% of your gold, once a day: dread -" + J.s(L_GameDread.DREAD_TITHE))
+		o["cost"] = J.n(L_GameDread.titheCost())
+	return o
 
 # ------------------------------------------------------------------ the valley (R56 part D)
 const PLACE_GROUPS := [["town", "gate", "tower"], ["village"], ["grave", "field"], ["shrine"]]
