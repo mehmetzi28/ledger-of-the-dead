@@ -33,7 +33,7 @@ func rival(snap: String, o: Dictionary, trials: int) -> void:
 			begin(snap, 7000 + i * 31 + int(g))
 			var res := duel(g)
 			if res == "": return
-			out(o.merged({"kind": "rival", "gate": int(g), "top": int(L_GamePhasesTown.topGate()), "res": res}))
+			out(o.merged({"kind": "rival", "gate": int(g), "top": int(L_GamePhasesTown.topGate()), "res": res, "succ": J.t(L_GameAfter.succLive())}))
 
 func siege(snap: String, o: Dictionary, trials: int) -> void:
 	begin(snap, 1)

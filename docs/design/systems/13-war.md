@@ -15,12 +15,15 @@ the strongest unguarded perk for the night. On the night you pick a wall: North 
 (caltrops, oil, palisade, catapult, Ward stones) are built once in town. Each new tier reads a passage of the
 Inquisition's arc; reaching tier 5 brings the Purge (every wall, tier 5 whatever the dread). Break it: 20 days of peace,
 Calm, the Grand Inquisitor's heart, tier 3 again. Lose it: tier 3. While it climbs the tiers the Inquisition also patrols
-the roads: each tier above the first makes an expedition's Approach 5% harder (`EXP_PATROL`).
+the roads: each tier above the first makes an expedition's Approach 5% harder (`EXP_PATROL`). Past 8 levels over
+your hardest open gate every siege gains 6% HP and attack a level (`siegeGrow`), so an old army still has to fight.
 
 **The Rival** (`RIVAL_*`). After 4 distinct clears a rival keeper (one of six names) appears. Every 2-6 days they steal
 the best body of the role your army leans on; about every two weeks (warned a day ahead) they wait in a cleared gate's
-boss room with 2-4 followers, fielding the bodies they stole. They grow 10% per win of yours. Beat them: a legendary,
-x2 gold, a stolen page back, the next challenge pushed back. Lose: they borrow a torn page or 10% gold. Bot wins ~63-65%.
+boss room with 2-4 followers, fielding the bodies they stole. Their HP, attack and armor are your hardest open gate's
+wherever they wait (`powGate`), and they gain 14% a level as you out-level it (`rivalGrow`), about what an army gains.
+They grow 6% per win of yours. Beat them: a legendary,
+x2 gold, a stolen page back, the next challenge pushed back. Lose: they borrow a torn page or 10% gold. Bot wins: 04-balance.
 **The rival's war** (`godot/game/game_rival_arc.gd`, R7; `S.rival.arc`). Chapters: 1 Margins; 2 The Open Hand after 2 challenges
 fought: before a challenge (the Gates tab) you may stake a Reserve minion against the closest stolen body of theirs at its
 rank or higher, which then sits out the fight; win and it joins you **Reclaimed** (+5% HP and attack; stolen followers

@@ -16,11 +16,12 @@ static var RIVAL_STEP = null
 # in its climb (shorter cycles, an army still being rebuilt), so at the same level it came ~15 points harder to beat.
 static var RIVAL_NGP = null
 # The rival's HP and attack as you out-level the hardest gate open to you (C2): RIVAL_BASE at that gate's own level, times
-# RIVAL_RISE a level past it for RIVAL_RISE_TO levels, then SB_GROW's slower climb. An army gains ~11% HP and as much
-# attack a level; the old +12% HP and flat attack left a wall at level 20-30 and nothing at 50.
+# RIVAL_RISE[0] a level for the first RIVAL_RISE_AT[0] levels, RIVAL_RISE[1] to RIVAL_RISE_AT[1], then SB_GROW's slower
+# climb. An army gains ~11% HP and as much attack a level, more while it fills up; the old +12% HP and flat attack left a
+# wall at level 20-30 and nothing at 50.
 static var RIVAL_BASE = null
 static var RIVAL_RISE = null
-static var RIVAL_RISE_TO = null
+static var RIVAL_RISE_AT = null
 static var RIVAL_GOLD = null
 static var RIVAL_ABIL = null
 static var RIVAL_FOLLOW = null
@@ -46,11 +47,11 @@ static func _top():
 	RIVAL_LV = 1.0
 	RIVAL_HP = 24.0
 	RIVAL_ATK = 10.0
-	RIVAL_STEP = 0.06
+	RIVAL_STEP = 0.04
 	RIVAL_NGP = 0.8
-	RIVAL_BASE = 0.18
-	RIVAL_RISE = 1.14
-	RIVAL_RISE_TO = 32.0
+	RIVAL_BASE = 0.17
+	RIVAL_RISE = [1.19, 1.1]
+	RIVAL_RISE_AT = [10.0, 32.0]
 	RIVAL_GOLD = 2.0
 	RIVAL_ABIL = "decree"
 	RIVAL_FOLLOW = [2.0, 4.0]
@@ -261,8 +262,9 @@ static func rivalGrow(sg = null) -> float:
 	# from the gate's first-game level, not sbFloor: the army it meets is as strong at a level in every cycle (RIVAL_NGP)
 	var d := float(J.n(L_GameData.S.player.lvl)) - float(J.n(J.gi(L_GameData.SAFE, sg)))
 	var g := float(L_GameData.SB_GROW)
-	var to := float(RIVAL_RISE_TO)
-	return float(RIVAL_BASE) * pow(float(RIVAL_RISE), clampf(d, -4.0, to)) * (1.0 + g * maxf(d, to)) / (1.0 + g * to)
+	var a := float(RIVAL_RISE_AT[0])
+	var b := float(RIVAL_RISE_AT[1])
+	return float(RIVAL_BASE) * pow(float(RIVAL_RISE[0]), clampf(d, -4.0, a)) * pow(float(RIVAL_RISE[1]), clampf(d, a, b) - a) * (1.0 + g * maxf(d, b)) / (1.0 + g * b)
 
 # The gate a room's foe attack and armor come from. A rival's room is built from the hardest gate open to you, so it hits
 # and is armored like that gate wherever it waits (C2; before, the gate it stood in set both: easy in C, a wall in B).
