@@ -56,7 +56,8 @@ triangles a stone, cutting one shape from another); `make.py`, `arms.py` and `to
 | O4 | Gate rooms (`dev/blender/rooms.py`: floors, walls, pillars, furniture, lights, stores, bones, clutter; `sets.py`: each room's own pieces, the bosses' lairs, the Hell Tower, the Rift, the siege wall and gatehouse, the besiegers' camp, the yard's fire and open grave). The floor runs on under the walls and out into the dark (`arena._apron`). The Dungeon Pack, Kenney's kit and Quaternius' props are deleted | done |
 | O5 | Nature (`dev/blender/nature.py`): firs, bare, twisted and gallows trees, thorn, grass, reeds, fern, toadstools, boulders and crags; in the valley one skin of land with hills and a cut river bed, trodden roads and plank bridges (`world._valley_ground`), the Hell Tower, battlefields, the gallows, the den and the ring of stones. The Forest, Halloween and Stylized Nature packs are deleted | done |
 | O6 | Bodies (`dev/blender/bodies.py`): skeleton warrior, minion, guard, rogue and mage, the necromancer, shade, cutpurse, acolyte, knight, ghoul, scarecrow, a boss's crown and an elite's torc. Drawn at a man's proportions, then `squat` broadens head, hands and frame (Mehmet's pick, "in between"). They keep the shared rig's bone names, so the clips still play (`KayKit._fit` moves them onto longer legs) | done |
-| O7 | Creatures and bosses | next |
+| O7a | Creatures (`dev/blender/creatures.py`): hound, rat, beetle, mite, spider, coffin crawler, imp, gargoyle, bat, the Lord of Flies, The Hunger, each with a small rig and six clips of its own (`idle, walk, attack, attack2, hit, death`); in `bodies.py`, on the shared rig: horned devil, troll, golem, crystal body. The Quaternius and OpenGameArt packs and every body built in code are deleted | done |
+| O7b | A body of its own for each boss | next |
 | O8 | Our own animation clips | |
 | O9 | Fight-effect sheets rendered in Blender | |
 | O10 | Portraits and item pictures rendered from the new models | |
@@ -67,21 +68,6 @@ triangles a stone, cutting one shape from another); `make.py`, `arms.py` and `to
 | Pack | In the game | Folder |
 |---|---|---|
 | KayKit Character Animations 1.1 | one shared rig: idle, attacks, casting, hits, deaths, walking, skeletons' awakening | `anims` |
-| Quaternius Animated Monster Pack | the winged devil (imps, Archdevil, Abaddon, King of Hell), the bat (Stone Gargoyle), the slime (The Hunger) | `godot/art/quaternius/monsters` |
-| Quaternius Ultimate Monsters (A7) | the horned demon (lesser devils), the orc (Thorn Troll), ghosts (wraiths), the armoured fly (Lord of Flies) | `godot/art/quaternius/ultimate` |
-| Quaternius Ultimate Animated Animals (A7) | the wolf (hounds) | `godot/art/quaternius/animals` |
-| OpenGameArt CC0 models (A7) | a rat (rats), a stinging spider-bug (beetles, mites, crawlers, weavers), a stone knight (golems, the glass sentinel) | `godot/art/oga` |
-
-Mehmet, 2026-12-16 (after A1-A5): "Can you mix it with quaternius models and will you add more details to do
-background." Quaternius packs are mixed in where KayKit has nothing. Their glTFs are copied by a script that drops the
-normal and roughness maps and darkens the colour maps with the same recipe (nature: saturation 0.3, brightness 0.5).
-The Ultimate Monsters and Ultimate Animated Animals packs are only on Google Drive; on Dec 17 single files came down
-from `drive.usercontent.google.com/download?id=FILE_ID&export=download&confirm=t` (the folder pages list the file ids),
-which avoids the zip's quota. Their cute googly eyes are the one thing that fights the look: the atlas's eye-white cell
-is made a dim ember and lit by `Atlas_Glow.png` (emission multiplied, so only that cell glows), so they stare out red.
-
-How to fetch a pack again: itch.io's free download (see the project notes); Kenney's site does not answer the cloud
-container.
 
 ## Who wears what (`scripts/kaykit.gd`)
 
@@ -92,24 +78,22 @@ container.
   raised spirit is a shade.
 - Living foes by material: metal a knight in a great helm, cloth an acolyte (casters) or a cutpurse, flesh a ghoul, wood a
   scarecrow, spirit a shade; bone foes and anything named a skeleton are skeletons.
-- A7: hounds are the wolf, rats the rat, beetles, mites, crawlers and weavers the spider-bug, the golems and the Glass
-  Sentinel the stone knight (its bare body takes a dark stone washed in the creature's colour), the lesser devils
-  (Chain Devil, Infernal Duelist, Cinder Matron) the horned demon, the Thorn Troll the orc, the wraiths a pale
-  half-seen ghost (a skull-faced one for the lesser ones), the Lord of Flies the armoured fly. Only crystals (Soul
-  Tender) and creatures of stone, glass, chitin or fur with other names keep the chunky bodies built in code (A3b).
-- Quaternius monsters (Q1): imps, the Archdevil, Abaddon and the King of Hell are the winged devil; the Stone Gargoyle
-  the bat; The Hunger the slime (`KayKit.quat_of`, foes only).
+- Creatures (`KayKit.creature_of`, by name, then by what they are made of): hounds and other fur the hound, rats the rat,
+  beetles and other chitin the beetle, mites the mite, weavers the spider, crawlers the coffin crawler; ash husks and other
+  stone the golem, glass the crystal body; Chain Devil, Infernal Duelist and Cinder Matron the horned devil; imps and (until
+  O7b) the Archdevil, Abaddon and the King of Hell the imp; the troll, the gargoyle, the Lord of Flies and The Hunger their
+  own. Raised golems, crystals, insects and beasts keep their shape. `Model.CREATURES` holds size, crown and torc places.
+- Eyes and other lights are a model's second paint (`own_glow`): red for foes, green for yours. Bodies also catch a soft
+  light of their own (`arena`, layer 2), so a dark cloak reads on a dark floor.
 - A10: arms are picked per fighter from its key (`KayKit.arms_of(body, role, key)`): skeleton vanguards an axe or blade
   with either large shield, minions a blade or axe (sometimes a small shield) or a crossbow and quiver, knights a sword
   with the badge or square shield or a two-handed sword, barbarians a great axe or two axes, rangers a bow or crossbow
   with a quiver, cultists one or two daggers, casters a staff or a wand and book. A third of fighters carry broken
   arrows in the chest or back; each is up to 5% larger or smaller and a little lighter, darker, warmer or colder. Your
-  dead are grimier and have a green ember in the ribs; elites are darker. The stone knight's painted helmet and boots
-  are drained to stone grey, The Hunger is darker.
+  dead are grimier and have a green ember in the ribs; elites are darker.
 - Bosses wear a dark gold crown, elites a torc. Corpses on the raise screen keep their living shape.
 - Your raised dead stand at 0.86 of a foe's size and a raised boss at 1.3 times that (a foe boss is 1.7); a row of more
   than four is staggered and spread wider (`arena.slot_pos`), so a full army of ten does not overlap (Mehmet, Dec 17).
-- Options: `Model.kits_on = false` brings back the bodies built in code.
 
 ## Rounds
 
@@ -133,7 +117,6 @@ container.
 
 ## Open art work
 
-- **Crystals** (Soul Tender) still wear the chunky body built in code: no CC0 crystal creature was found.
 - Quaternius' Bestiary kit (goblins, demons, a lycan) is not CC0 (its own licence), so it was left out.
 - A10 looked at the Gothic Undertaker, Bones (Ini.tial) and Lowpo Undead packs and left them out: their realistic
   proportions do not match KayKit's chunky figures.
@@ -146,12 +129,10 @@ container.
 
 ## How to check art
 
-- `xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-driver opengl3 -s res://dev/gallery.gd -- --out=/tmp/g.png [--kits=0]`
-  renders every creature body in a row (with `--kits=0`, the bodies built in code).
+- `xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-driver opengl3 -s res://dev/gallery.gd -- --out=/tmp/g.png`
+  renders every creature body in a row.
 - Animation clips: `xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --write-movie /tmp/clip/f.png --fixed-fps 24 -- --shot=/tmp/x.png --at=enter --animdemo`
   records a staged exchange from a low side camera (frames as PNGs; ffmpeg them). `dev/animsheet.gd` draws frames of
   any KayKit clip on one body; `dev/animprobe.gd` / `animprobe2.gd` measure when blows land and how fast walks move.
 - Screenshots of places: `--shot=PATH --at=enter --gate=N`, `--at=town --tab=town|vmap`, `--at=menu` (see
   [systems/17-saves-and-tooling.md](systems/17-saves-and-tooling.md)). Post before and after images with every art round.
-- New pack files: copy only the models used, run `godot/dev/qimport.py` (Quaternius) or recolour the atlas once (KayKit),
-  then `godot --headless --path godot --import`, or `load()` returns null.
