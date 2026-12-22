@@ -72,11 +72,10 @@ static var _lib: AnimationLibrary
 static func body_of(plan: String, role: String, foe: bool, kind: String, key := "") -> String:
 	if plan == "hero":
 		return "necromancer"
-	var q := quat_of(kind) if foe else ""
-	if q != "":
-		return q
-	if plan in ["golem", "crystal", "insect", "beast"]:
-		return ""
+	if foe or plan in ["golem", "crystal", "insect", "beast"]:
+		var c := creature_of(kind, plan)
+		if c != "":
+			return c
 	if not foe or plan == "skeleton" or kind.to_lower().contains("skeleton"):   # the dead you raise come back as bones, whatever they were
 		if plan == "wraith":
 			return "shade"
@@ -94,39 +93,36 @@ static func body_of(plan: String, role: String, foe: bool, kind: String, key := 
 	return ""
 
 
-## Q1: the foes a Quaternius monster fits better than any KayKit body: the winged devil-dragon for imps and the lords
-## of Hell, the bat for the gargoyle, the slime for The Hunger. "q:" bodies are built by Model._build_q.
-## A7 (Dec 17): the creatures that were still built in code got real bodies too: a wolf for the hounds, a rat for the
-## rats, a stinging spider-bug for the beetles, mites, crawlers and weavers, a stone knight for the golems and the
-## glass sentinel, a horned demon for the lesser devils, an orc for the troll, ghosts for the wraiths and a great
-## armoured fly for the Lord of Flies.
-static func quat_of(kind: String) -> String:
+## The creatures that are not people: by name, then by what they are made of ("" for people and the dead).
+static func creature_of(kind: String, plan: String) -> String:
 	var k := kind.to_lower()
 	if k == "imp" or k.contains("archdevil") or k == "abaddon" or k.contains("king of hell"):
-		return "q:Dragon"
+		return "imp"
 	if k.contains("gargoyle"):
-		return "q:Bat"
+		return "gargoyle"
 	if k.contains("hunger"):
-		return "q:Slime"
+		return "hunger"
 	if k.contains("hound"):
-		return "q:Wolf"
+		return "hound"
 	if "rat" in k.split(" "):
-		return "q:Rat"
+		return "rat"
 	if k.contains("flies"):
-		return "q:Fly"
-	if k.contains("beetle") or k.contains("mite") or k.contains("crawler") or k.contains("weaver"):
-		return "q:Bug"
-	if k in ["ash husk", "ash revenant", "mother of gates", "glass sentinel"]:
-		return "q:Golem"
+		return "fly"
+	if k.contains("weaver"):
+		return "spider"
+	if k.contains("crawler"):
+		return "crawler"
+	if k.contains("mite"):
+		return "mite"
+	if k == "glass sentinel":
+		return "crystal"
+	if k in ["ash husk", "ash revenant", "mother of gates"]:
+		return "golem"
 	if k in ["chain devil", "infernal duelist", "cinder matron"]:
-		return "q:Demon"
+		return "devil"
 	if k == "thorn troll":
-		return "q:Orc"
-	if k in ["barrow wight", "ink wraith", "whisper choir", "vestment wraith"]:
-		return "q:Ghost_Skull"
-	if k in ["the echo", "the hollow seraph", "the tear itself"]:
-		return "q:Ghost"
-	return ""
+		return "troll"
+	return {"golem": "golem", "crystal": "crystal", "insect": "beetle", "beast": "hound"}.get(plan, "")
 
 
 ## The weapons a fighter carries: [right hand, left hand, back] (gear file names, "" for none). A10: each one picks
@@ -136,6 +132,8 @@ static func arms_of(body: String, role: String, key := "") -> Array:
 	var bones := body.begins_with("skeleton")
 	if role == "hero":
 		return ["Skeleton_Staff", "", ""]
+	if body in ["golem", "crystal"]:
+		return ["", "", ""]
 	if role in ["hexer", "mender"]:
 		if bones and role == "hexer":
 			return [_pick(["Skeleton_Staff", "Skeleton_Staff", "staff"], h, 0), "", ""]
@@ -154,6 +152,8 @@ static func arms_of(body: String, role: String, key := "") -> Array:
 			return ["sword_1handed", _pick(["shield_badge", "shield_square"], h, 2), ""]
 		"ghoul":
 			return ["axe_2handed", "", ""] if h % 2 == 0 else ["axe_1handed", "axe_1handed", ""]
+		"devil", "troll":
+			return ["axe_2handed", "", ""]
 		"scarecrow":
 			return [_pick(["bow_withString", "crossbow_1handed"], h, 0), "", "Skeleton_Quiver"]
 		"cutpurse", "shade":

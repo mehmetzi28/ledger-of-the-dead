@@ -740,11 +740,13 @@ static func _top():
 		])
 		J.fcall(test_3, ["Bug hunt 5 (Dec 22 build): every creature body's skin is tied to its bones, so it moves", func():
 			var M = load("res://scripts/model.gd")
-			for q in M.Q_LOOK:
-				var n = load(M.q_path(q)).instantiate()
+			for q in M.CREATURES:
+				var n = load("res://art/own/%s.glb" % q).instantiate()
 				for mi in n.find_children("*", "MeshInstance3D", true, false):
-					if mi.get_parent() is Skeleton3D:
-						J.fcall(ok_3, [mi.get_node_or_null(mi.skeleton) != null or M.Q_LOOK[q].has("skin"), q])
+					J.fcall(ok_3, [mi.skin != null and mi.get_node_or_null(mi.skeleton) != null, q])
+				var ap = n.find_child("AnimationPlayer", true, false)
+				for c in ["idle", "walk", "attack", "attack2", "hit", "death"]:
+					J.fcall(ok_3, [ap.has_animation(c), q + " " + c])
 				n.free()
 		])
 	J.fcall(_f56, [])

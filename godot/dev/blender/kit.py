@@ -10,6 +10,7 @@ COL = {
     "earth": "3a3026", "gold": "95803f", "cloth": "8a3a30", "page": "b8a988", "ink": "26211d", "string": "a39a86", "moss_stone": "56785c", "plaster": "9a8d74", "beam": "57442f", "tile": "8c5648", "tile2": "75493d", "roof": "8a8782", "roof2": "75726d", "thatch": "7a6a48", "canvas": "8c7d62", "soot": "2b2622",
     "window": "eeb25c", "rose": "e8864a", "brew": "6fae74", "furnace": "f0a04c", "violet": "b45ce0", "black": "3a343c", "dirt": "5e4f3f", "moon": "4d6460", "eyes": "ff5a30", "rift": "9fe8c8", "glow": "5f9a74", "wood": "76634f",
     "fir": "4e5f47", "fir2": "3f4d3f", "bark": "5f5145", "bark2": "6c6056", "leaf": "583a33", "leaf2": "46302c", "grass": "6b6c48", "grass2": "85774f", "fern": "5a6b45", "cap": "75503e",
+    "fur": "6a5c4e", "fur2": "4c4239", "hide": "6e6350", "ratskin": "8d6a5c", "chitin": "655b49", "chitin2": "4a4038", "devil": "6b3a30", "devil2": "4a2a26", "troll": "6a6d52", "troll2": "525541", "gem": "8da89e", "gem2": "5f7a74", "maw": "6e2f33", "membrane": "5a3a35",
     "flesh": "877f6a", "pallor": "9c8f7c", "tan": "8a6b52", "shroud": "8b8c83", "shroud2": "6d6e68", "wine": "6e3531", "wine2": "55302c",
 }
 parts = []
@@ -198,7 +199,7 @@ def skull(M, bone="bone", s=1.0, jaw=True, sub=2):
             box("edge" if bone == "bone" else bone, .058, .05, .1, M @ T((i - 2) * .075, -.375, .09), .012, .003)
 
 
-def finish(name, out, moss=0.0, grime=0.3, glow=False, shade=0.62, dist=1.2, seed=0.0, scars=0.12, sink=None, rig=None, gain=1.0):
+def finish(name, out, moss=0.0, grime=0.3, glow=False, shade=0.62, dist=1.2, seed=0.0, scars=0.12, sink=None, rig=None, gain=1.0, anims=False):
     """Join, paint and write one .glb with its look in vertex colours."""
     bpy.ops.object.select_all(action='DESELECT')
     for o in parts:
@@ -289,8 +290,7 @@ def finish(name, out, moss=0.0, grime=0.3, glow=False, shade=0.62, dist=1.2, see
         f.smooth = False
     lamp = glow if isinstance(glow, str) else "glow"   # which paint gives light
     gi = names.index(lamp) if lamp in names else -1
-    for f in bm.faces:
-        f.material_index = 1 if f.material_index == gi and glow else 0
+    lit = [1 if f.material_index == gi and glow else 0 for f in bm.faces]
     bm.to_mesh(me)
     bm.free()
     me.materials.clear()
@@ -308,8 +308,9 @@ def finish(name, out, moss=0.0, grime=0.3, glow=False, shade=0.62, dist=1.2, see
             a.layer_name = "Color"
             m.node_tree.links.new(a.outputs[0], b.inputs["Base Color"])
         me.materials.append(m)
+    me.polygons.foreach_set("material_index", lit)   # only now: clearing the materials set every face back to the first
     me.color_attributes.active_color = me.color_attributes["Color"]
     if rig:
         rig(o)
-    bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_yup=True, export_vertex_color='ACTIVE', export_texcoords=False, export_animations=False)
+    bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_yup=True, export_vertex_color='ACTIVE', export_texcoords=False, export_animations=anims, **(dict(export_animation_mode='NLA_TRACKS') if anims else {}))
     print("MADE", name, "hidden", len(gone), "->", len(me.polygons), "tris", [round(x, 2) for x in o.dimensions])
