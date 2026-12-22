@@ -64,10 +64,10 @@ jobs:
             "-- --smoke --do=dawnx;tab:purse;mkpick:coin|parts;mkpick:coin|ore;tab:scars;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
             "-- --smoke --do=dawnx;tab:war;rcmd:3091;rtgt:gate:2:0::h1;tab:rift;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
             "-- --smoke --do=dawnx;tab:brew;mkpick:brew|bn_courage;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
-            "-- --smoke --do=dawnx;tab:library;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
-            "-- --smoke --do=dawnx;tab:pit;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=dawnx;tab:library;mkpick:node|legion;apsel:s0;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=dawnx;tab:pit;mkpick:ptlog|1;mkpick:body|3;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
             "-- --smoke --do=dawnx;tab:pantheon;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
-            "-- --smoke --do=dawnx;tab:crypt;crsel:1;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=dawnx;tab:crypt;crsel:1;mkpick:crlog|1;crsel:99;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
             "-- --smoke --do=dawnx;tab:garden;tab:workshop;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
             "-- --smoke --do=dawnx;tab:hforge;hfl:crit;hfs:relic;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
             "-- --smoke --do=dawnx;tab:tower;tab:trial;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \

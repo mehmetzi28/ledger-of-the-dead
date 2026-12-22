@@ -2135,6 +2135,53 @@ static func _top():
 		G2.ok(g2.worn[0].sel and g2.pan.btns[0].a == "unequip", "keeps the card of the piece put on it")
 		G2.eq(g3.pan.gear.filter(func(x): return x.has("ic")).size(), 3, "a kept loadout shows its three pieces")
 		G2.eq(hf2.anvil.socks.size(), 1, "a picked line fills a socket"))
+	# B6: the town houses' boards and the dawn (game/screens_houses.gd)
+	LT_GameTests.test("Town house boards (B6): the Pit takes fighters and an order, the crypt opens a room or a place to dig, the Library changes a post, a god's altar opens, the dawn's plan fills and empties", func():
+		var was: bool = L_Screens.native
+		var ui := {}
+		for k in ["mkp", "confirm", "crSel", "pitSel", "pitTac", "pitBet", "apsel"]:
+			ui[k] = J.g(L_UiIcons.ui, k)
+			L_UiIcons.ui[k] = null
+		var save: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/saves/day101.json"))
+		save.pit.rank = 20.0
+		save.pit.beat = range(20).map(func(i): return float(i))
+		save.faith = null
+		L_GameData.S = L_GamePlayer.normalizeSave(save)
+		L_Screens.native = true
+		var A: Dictionary = L_UiInput.ACTIONS
+		var draw := func(page: Callable, key: String) -> Dictionary:
+			page.call()
+			return L_Screens.data()[key]
+		var p0: Dictionary = draw.call(L_ScreensHouses.pit_html, "ptboard")
+		for t in p0.bout.pool.slice(0, 3):
+			J.fcall(A[t.a], [t.k])
+		J.fcall(A["pittac"], ["fury"])
+		var p1: Dictionary = draw.call(L_ScreensHouses.pit_html, "ptboard")
+		var c0: Dictionary = draw.call(L_ScreensHouses.crypt_html, "crboard")
+		J.fcall(A["crsel"], [c0.dig.k])
+		var c1: Dictionary = draw.call(L_ScreensHouses.crypt_html, "crboard")
+		J.fcall(A["apset"], ["0|rest"])
+		var l1: Dictionary = draw.call(L_ScreensHouses.library_html, "lbboard")
+		J.fcall(A["mkpick"], ["god|vesh"])
+		var g1: Dictionary = draw.call(L_ScreensHouses.temple_html, "tpboard")
+		var d0: Dictionary = draw.call(L_ScreensHouses.dawn_html, "dnboard")
+		J.fcall(A[d0.opts[0].a], [d0.opts[0].k])
+		var d1: Dictionary = draw.call(L_ScreensHouses.dawn_html, "dnboard")
+		J.fcall(A[d1.watches[0].a], [d1.watches[0].k])
+		var d2: Dictionary = draw.call(L_ScreensHouses.dawn_html, "dnboard")
+		for k in ui:
+			L_UiIcons.ui[k] = ui[k]
+		L_Screens.native = was
+		var G3 = LT_GameTests
+		var chosen := func(l: Array) -> int: return l.filter(func(t): return t.get("sel", false)).size()
+		G3.eq(chosen.call(p0.bout.pool), 0, "no one is picked for the bout yet")
+		G3.eq(chosen.call(p1.bout.pool), 3, "three presses pick three fighters")
+		G3.eq(p1.bout.tacs.filter(func(t): return t.sel)[0].g, "fury", "and an order")
+		G3.eq(c0.pan.i, 0, "the crypt opens on its first room")
+		G3.ok(c1.dig.sel and c1.pan.dig and c1.pan.kinds.size() == 6, "the bare rock opens the six kinds of room")
+		G3.eq(l1.jobs.posts.filter(func(t): return t.sel)[0].g, "rest", "the apprentice rests")
+		G3.eq(g1.god.id, "vesh", "the altar's god is on the card")
+		G3.ok(not d0.watches[0].get("g", "") and d1.watches[0].get("g", "") and not d2.watches[0].get("g", ""), "a plan fills the first watch, pressed again it is empty"))
 	LT_GameTests.test("Ledger and Codex (B5): the folded tabs open their views, every page fills on a new game and a long one, a typed word finds its cards, no Codex word is lost", func():
 		var was: bool = L_Screens.native
 		var ui := {}
@@ -2180,6 +2227,11 @@ static func _top():
 				for x in b.get("btns", []): words += str(x.label)
 				for x in b.get("cards", []): words += str(x.name) + str(x.tag) + str(x.text)
 			if bare.call(words) != bare.call(L_UiCodex.codexSection(c[0])): lost.append(c[0])
+		var falls := {}   # bug hunt 6: rot leaves no foe to name; the fall and its lost room are still one, with a name
+		L._falls(falls, [{"day": 48.0, "g": 5.0, "room": 3.0, "by": "Blighted", "b": "dot"}], [{"d": 48.0, "g": 5.0, "r": 3.0, "fb": null}])
+		G2.eq(str([falls.falls.size(), falls.falls[0].name, falls.falls[0].room]), str([1, "Blighted", true]), "a fall to rot is one fall")
+		L._falls(falls, [], [{"d": 47.0, "g": 5.0, "r": 3.0}])
+		G2.ok(not str(falls.falls).contains("undefined") and falls.falls[0].name != "", "a lost room without a killer has a name")
 		for k in ui: L_UiIcons.ui[k] = ui[k]
 		L_Screens.native = was
 		G2.eq(found.typed, "poison", "the search field reaches the rules")

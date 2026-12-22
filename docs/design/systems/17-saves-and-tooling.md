@@ -27,7 +27,7 @@
 godot --path godot                                        # play
 godot --headless --path godot --import                    # once, and after adding a png, glTF or class_name
 godot --headless --path godot -- --smoke                  # load day 26, fight a room, check the field, go home
-godot --headless --path godot -s res://dev/tests.gd [-- filter]    # the 812 game tests (about 8 minutes)
+godot --headless --path godot -s res://dev/tests.gd [-- filter]    # the 813 game tests (about 8 minutes)
 godot --headless --path godot -s res://dev/bots.gd -- '{"bots":2,"days":30,"modes":["market"]}'   # balance bot
 godot --headless --path godot -s res://dev/viewcheck.gd            # the page reader against its original
 godot --headless --path godot -- --hunt=150 --seed=1 --save=res://tests/fixtures/saves/day101.json   # click hunt
