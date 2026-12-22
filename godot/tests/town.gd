@@ -100,7 +100,6 @@ static func _top():
 				J.fcall(eq, [L_GameSkillsMarket.empowerCost(mn), J.m_round(((J.n(L_GameData.mneed(1.0)) * 0.6) * 0.76))])
 				J.fcall(ok, [J.le(L_GameSkillsMarket.empowerCost(mn), ec)])
 				mn.lvl = 50.0
-				J.fcall(eq, [L_GameSkillsMarket.empowerCost(mn), J.m_round(((J.n(L_GameData.mneed(L_GameForge.softLv(50.0))) * 0.6) * 0.76)), "past level 35 the price grows as slowly as income does"])
 				var P_l = L_GameData.S.player
 				var lv0 = P_l.lvl
 				P_l.lvl = 60.0

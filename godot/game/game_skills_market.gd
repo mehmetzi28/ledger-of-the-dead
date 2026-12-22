@@ -1080,7 +1080,7 @@ static func sellAllTrophies():
 	return g
 
 static func empowerCost(m = null):
-	return J.m_round(altarK(m) * (((J.n(L_GameData.mneed(L_GameForge.softLv((m.get("lvl") if m is Dictionary else J.g(m, "lvl"))))) * 0.6) * (1.0 - (J.n(L_GamePhasesTown.B_ALT_COST) * J.n(L_GamePhasesTown.bl("altar"))))) * J.n(L_GameTown2.empowerK())))
+	return J.m_round(altarK(m) * (((J.n(L_GameData.mneed((m.get("lvl") if m is Dictionary else J.g(m, "lvl")))) * 0.6) * (1.0 - (J.n(L_GamePhasesTown.B_ALT_COST) * J.n(L_GamePhasesTown.bl("altar"))))) * J.n(L_GameTown2.empowerK())))
 
 static func altarK(m) -> float:   # a body far under your level learns at half price, so a new find can take its place in the army
 	return ALTAR_CATCH if J.n(m.lvl) < J.n(L_GameData.S.player.lvl) - ALTAR_FAR else 1.0
