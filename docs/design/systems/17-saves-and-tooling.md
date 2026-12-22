@@ -45,7 +45,7 @@ godot --headless --path godot -- --hunt=150 --seed=1 --save=res://tests/fixtures
 - **A fresh game** (R105): `--save=new` starts a new game instead of loading a file, for the smoke test, a hunt or a
   shot of the first hour (`--at=town --save=new --do=gintro:on;alloc:constitution;enter:0;...`). CI smokes it (the
   welcome, then the first fight's guide card ringing the Soul Siphon tile) and hunts it in Turkish.
-- **Gallery** (`-s res://dev/gallery.gd -- --out=PNG [--kits=0]`): every creature body in a row, for art review.
+- **Gallery** (`-s res://dev/gallery.gd -- --out=PNG`): every creature body in a row, for art review.
 - **Speed tools** in `godot/dev/`: `boot.gd`, `pagebench.gd`, `split.gd`, and `profile.py` (a per-function profile).
 - **Balance bot**: modes `market` and `full`, seeds 7700 and 9100; options in [docs/tuning.md](../../tuning.md) and the
   method in [04-balance.md](../04-balance.md).
