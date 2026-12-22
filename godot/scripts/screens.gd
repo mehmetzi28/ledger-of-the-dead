@@ -142,7 +142,7 @@ func num(x) -> String:   # 11,397 (11.397 in Turkish), as the web game's toLocal
 func _label(txt: String, c: Color, px := 15, font: Font = null, wraps := true) -> Label:
 	page.made += 1   # R86
 	var l := Label.new()
-	l.text = txt
+	l.text = page._nums(txt)
 	l.add_theme_color_override("font_color", c)
 	l.add_theme_font_size_override("font_size", px)
 	if font:
@@ -636,22 +636,30 @@ func turntable(u: Dictionary, px: Vector2, pose := "stand") -> Control:
 	cam.fov = 30.0
 	cam.position = Vector3(0, h * 0.62, h * 2.35)
 	if pose == "stand" and u.has("gear"):   # the hero holds a staff or lantern out to the side: step back so it stays in the frame as it turns
-		cam.position = Vector3(0, h * 0.6, h * 3.0)
+		cam.position = Vector3(0, h * 0.86, h * 3.1)
 	cam.rotation_degrees.x = -7.0
 	sv.add_child(cam)
 	spin.rotation.y = -0.5
 	if pose != "stand":   # R93: a fallen body lies on its back on the dark earth, seen from above and the side
 		rig.set_process(false)
-		rig.still()
-		rig.rotation = Vector3(-PI / 2.0, 0, 0.18)
-		rig.position = Vector3(0, 0.14, h * 0.5)
+		var dead: bool = rig.can_lie()   # a pack body lies where its own death left it
+		if not dead:
+			rig.still()
+			if rig.plan == "beast" or rig.plan == "insect":   # four legs or more: over on its side, not up on its tail
+				rig.rotation = Vector3(0, 0, PI / 2.0)
+				rig.position = Vector3(h * 0.3, 0.14, 0)
+			else:
+				rig.rotation = Vector3(-PI / 2.0, 0, 0.18)
+				rig.position = Vector3(0, 0.14, h * 0.42)
+		else:
+			rig.laid()
 		spin.rotation.y = PI / 2.0 - 0.12   # head to the left, laid across the frame
 		pmi.mesh.top_radius = h * 0.75
 		pmi.mesh.bottom_radius = h * 0.8
 		pm.albedo_color = Color("1c1714")
 		rim.light_color = Color("c8d4ff") if pose == "lie" else Color("6a6460")
 		rim.light_energy = 0.9
-		cam.position = Vector3(0, h * 1.75, h * 1.35)
+		cam.position = Vector3(0, h * 1.95, h * 1.5) if not dead else Vector3(0, h * 2.2, h * 1.95)
 		cam.rotation_degrees.x = -52.0
 		if pose == "spent":   # the raise failed: it is only bones and dust now
 			key.light_energy = 0.5
@@ -2419,7 +2427,7 @@ func _purse(d: Dictionary, width: float) -> Control:   # every currency a tile: 
 		h.add_child(v)
 		var top := HFlowContainer.new()
 		top.add_theme_constant_override("h_separation", 8)
-		var vt := str(c.v)
+		var vt: String = page._nums(str(c.v))
 		var cut := vt.find(" (")   # "4 (Thorn Troll 1, Rust Knight 2, ...)": the number big, the list wrapped under it
 		top.add_child(_label(vt.left(cut) if cut > 0 else vt, Gothic.BONE if not dim else Gothic.DIM, 22, Gothic.heading_font(), false))
 		var nm := _label(str(c.name), Gothic.DIM, 14, Gothic.body_font(), false)
@@ -2666,6 +2674,11 @@ func _picks(d: Dictionary, _width: float) -> Control:   # choice buttons as pict
 			rl2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			rl2.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			rl2.clip_text = true
+			if bf and bf.get_string_size(rl2.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x > b.custom_minimum_size.x - 12.0:   # "Vanguard · Lv 48 · Reserve": a second small line, not a cut word
+				rl2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				rl2.max_lines_visible = 2
+				rl2.custom_minimum_size.y = 30.0
+				b.custom_minimum_size.y += 15.0
 			rl2.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			v.add_child(rl2)
 		if str(t.get("sub", "")) != "":
@@ -3665,6 +3678,8 @@ func _homes(d: Dictionary, width: float) -> Control:   # the home tabs as emblem
 		if not top:   # the chip is as wide as its sign and words
 			b.custom_minimum_size.x = 20 + 5 + lab.get_combined_minimum_size().x + 16
 		row.add_child(b)
+	if not top:
+		_one_row(row, width)
 	if top:
 		var p := PanelContainer.new()
 		var sb := StyleBoxFlat.new()
@@ -3677,6 +3692,21 @@ func _homes(d: Dictionary, width: float) -> Control:   # the home tabs as emblem
 		p.add_child(row)
 		return p
 	return row
+
+
+## The sub-tabs keep to one row where a little less air between sign, words and edge is enough for it.
+func _one_row(row: Container, width: float) -> void:
+	var n := row.get_child_count()
+	var need := 5.0 * (n - 1)
+	for b in row.get_children():
+		need += b.custom_minimum_size.x
+	var over := need - (width - 4.0)
+	if over <= 0.0 or over > 16.0 * n:
+		return
+	row.add_theme_constant_override("h_separation", 3)
+	for b in row.get_children():
+		b.custom_minimum_size.x -= 14.0
+		b.get_child(0).add_theme_constant_override("separation", 3)
 
 
 func _sub_glyph(ci: CanvasItem, sg: Array, c: Vector2, r: float, col: Color) -> void:
@@ -3752,6 +3782,8 @@ func _home_glyph(ci: CanvasItem, k: String, c: Vector2, r: float, col: Color) ->
 
 
 # ------------------------------------------------------------------ What next (R68)
+const GOAL_SIGN := {"status": ["rec", "level"], "quest": ["coin", "gold"]}   # goals that lead to a panel, not a page: stat points, the bounty
+
 func _goal_card(t: String, sub: String, k: String, width: float, next := false) -> Button:   # a whole card is the button
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
@@ -3768,7 +3800,7 @@ func _goal_card(t: String, sub: String, k: String, width: float, next := false) 
 	b.pressed.connect(func(): main._press(a, k))
 	main.tag_ak(b, a, k)
 	var dest := k.get_slice("|", 0)
-	var sg: Array = SUB_SIGN.get(dest, ["own", "gate"])
+	var sg: Array = SUB_SIGN.get(dest, GOAL_SIGN.get(k.get_slice("|", 2), ["own", "gate"]))
 	var g := Control.new()
 	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	g.position = Vector2(10, 10)

@@ -245,6 +245,30 @@ static func wrap_tip(s: String, n := 56) -> String:
 	return "\n".join(out)
 
 
+static var _big_rx: RegEx
+static var _comma_rx: RegEx
+## Whole numbers of four digits or more in shown words get their thousands apart: 11,397, in Turkish 11.397.
+static func thousands(s: String, tr := false) -> String:
+	if s.length() < 4:
+		return s
+	if tr and s.contains(","):   # the rules group some numbers themselves, the English way
+		if _comma_rx == null:
+			_comma_rx = RegEx.create_from_string("(?<![\\w.,])\\d{1,3}(?:,\\d{3})+(?![\\w]|[.,]\\d)")
+		for m in _comma_rx.search_all(s):   # the same length, so the places hold
+			s = s.left(m.get_start()) + m.get_string().replace(",", ".") + s.substr(m.get_end())
+	if _big_rx == null:
+		_big_rx = RegEx.create_from_string("(?<![\\w.,#/])\\d{4,}(?![\\w/]|[.,]\\d)")
+	var ms := _big_rx.search_all(s)
+	for i in range(ms.size() - 1, -1, -1):
+		var n := ms[i].get_string()
+		var out := ""
+		while n.length() > 3:
+			out = ("." if tr else ",") + n.right(3) + out
+			n = n.left(-3)
+		s = s.left(ms[i].get_start()) + n + out + s.substr(ms[i].get_end())
+	return s
+
+
 ## R103: the first sentence of a text (up to ". ", "! " or "? "), for a one-line summary whose whole text goes on hover.
 static func first_sentence(s: String) -> String:
 	var best := -1

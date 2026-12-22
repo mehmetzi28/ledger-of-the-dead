@@ -538,8 +538,12 @@ func _col(r: Dictionary) -> Color:
 	return c
 
 
+func _nums(s: String) -> String:
+	return Gothic.thousands(s, str(main.state.get("lang", "en")) == "tr")
+
+
 func _cased(r: Dictionary) -> String:
-	var s := str(r.get("s", ""))
+	var s := _nums(str(r.get("s", "")))
 	var u := str(r.get("u", ""))
 	# Cinzel draws its small letters as small capitals already: upper-casing it would shout
 	return s.to_upper() if u == "u" and str(r.get("f", "")) != "d" else s
@@ -707,7 +711,7 @@ func _button(b: Dictionary, parent_layout: String) -> Control:
 	if str(b.a) in SKIP_ACTIONS:
 		return null
 	var k2: Array = b.get("k2", [])
-	var label := str(b.label)
+	var label := _nums(str(b.label))
 	var btn: Button = main._button(label, func(): main._press(str(b.a), b.k), b.on, str(b.get("tip", "")))
 	main.tag_ak(btn, b.a, b.k)
 	var sel: bool = b.get("sel", false)

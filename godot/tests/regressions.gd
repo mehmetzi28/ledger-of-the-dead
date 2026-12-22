@@ -724,6 +724,29 @@ static func _top():
 			g["apprCand"] = {"n": "Maudlin", "t": "no such temper"}
 			J.fcall(ok_3, [not J.has_key(L_GamePlayer.normalizeSave(g), "apprCand"), "a broken candidate is still dropped"])
 		])
+		J.fcall(test_3, ["Bug hunt 5 (Dec 22 build): a loaded save shows its true max HP at once; long numbers are grouped; Turkish keeps a memorial's steps apart", func():
+			var br = J.get_global("__bridge")
+			J.mcall(br, "handle", [{"cmd": "load_json", "save": J.json_parse(FileAccess.get_file_as_string("res://tests/fixtures/saves/day101.json"))}])
+			var at_load = L_GamePlayer.pMax()
+			L_GamePlayer.cmdSync()
+			J.fcall(eq_3, [at_load, L_GamePlayer.pMax(), "max HP on load"])
+			var G = load("res://scripts/gothic.gd")
+			J.fcall(eq_3, [G.thousands("11397 gold, day 101"), "11,397 gold, day 101", "grouped"])
+			J.fcall(eq_3, [G.thousands("6,400 altın · 11397", true), "6.400 altın · 11.397", "grouped the Turkish way"])
+			for x in [["The Hero · 1", "Kahraman · 1"], ["Heart of The Bishop of Teeth 0/1", "The Bishop of Teeth Kalbi 0/1"],
+				["Raised in the Iron Orchard · Bonded with Ivo", "Iron Orchard içinde diriltildi · Ivo ile bağ kurdu"],
+				["+10% Minion power; The Choir: each skill you cast heals every minion for 4% of its max HP", "+%10 Hizmetkâr gücü; Koro: kullandığın her yetenek her hizmetkârı azami canının %4'ü kadar iyileştirir"]]:
+				J.fcall(eq_3, [L_UiView.trText(x[0]), x[1], x[0]])
+		])
+		J.fcall(test_3, ["Bug hunt 5 (Dec 22 build): every creature body's skin is tied to its bones, so it moves", func():
+			var M = load("res://scripts/model.gd")
+			for q in M.Q_LOOK:
+				var n = load(M.q_path(q)).instantiate()
+				for mi in n.find_children("*", "MeshInstance3D", true, false):
+					if mi.get_parent() is Skeleton3D:
+						J.fcall(ok_3, [mi.get_node_or_null(mi.skeleton) != null or M.Q_LOOK[q].has("skin"), q])
+				n.free()
+		])
 	J.fcall(_f56, [])
 
 static var _RE0 = J.re("title", "i")

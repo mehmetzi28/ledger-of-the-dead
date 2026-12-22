@@ -1128,7 +1128,7 @@ const Q_LOOK := {
 	"Fly": {"path": "ultimate/Armabee.fbx", "h": 1.2, "s": 0.38, "fly": 0.45, "glow": true, "idle": "Flying_Idle", "attack": "Headbutt", "attack2": "Punch", "hit": "HitReact", "death": "Death", "walk": "Fast_Flying"},
 	# A7: Ultimate Animals' wolf, and three OpenGameArt creatures (licences in audio/CREDITS.md)
 	"Wolf": {"path": "animals/Wolf.fbx", "h": 1.0, "s": 0.36, "fly": 0.0, "idle": "Idle", "attack": "Attack", "hit": "Idle_HitReact_Left", "death": "Death", "walk": "Walk"},
-	"Rat": {"path": "res://art/oga/rat.dae", "h": 0.7, "s": 0.6, "fly": 0.0, "idle": "idle", "attack": "attack", "death": "death", "walk": "walk"},
+	"Rat": {"path": "res://art/oga/rat.dae", "skin": "res://art/oga/rat_skin.tres", "h": 0.7, "s": 0.6, "fly": 0.0, "idle": "idle", "attack": "attack", "death": "death", "walk": "walk"},
 	"Bug": {"path": "res://art/oga/bug.glb", "h": 0.8, "s": 1.5, "fly": 0.0, "idle": "Idle", "attack": "Attack_000", "attack2": "Attack_001", "walk": "Run"},
 	"Golem": {"path": "res://art/oga/golem.gltf", "head": 0.85, "torso": 0.6, "h": 1.5, "s": 0.95, "fly": 0.0, "stone": true, "idle": "walk", "idle_rate": 0.0, "attack": "attack_light", "attack2": "heavy_hit", "hit": "hurt", "walk": "walk"},
 }
@@ -1165,6 +1165,9 @@ func _build_q(qname: String, col: Color, foe: bool, u: Dictionary) -> bool:
 	if look.get("glow", false) and _q_glow == null:
 		_q_glow = load("res://art/quaternius/ultimate/Atlas_Glow.png")
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		if look.has("skin"):   # the .dae import drops the rat's skin, so its bones moved nothing and it slid about stiff
+			mi.skin = load(look.skin)
+			mi.skeleton = NodePath("..")
 		for i in mi.mesh.get_surface_count():
 			var src := mi.mesh.surface_get_material(i) as StandardMaterial3D
 			var m := StandardMaterial3D.new()
@@ -1465,6 +1468,25 @@ func still() -> void:
 		_ap.play(_idle, 0.0)
 		_ap.seek(0.0, true)
 		_ap.pause()
+
+
+func can_lie() -> bool:   # a pack body with a death of its own
+	return _ap != null and _qa.has("death") and _ap.has_animation(_qa.death)
+
+
+## A pack body lying dead: the last moment of its own death, held. An animation moves no bone before the body is in the tree.
+func laid() -> void:
+	if not is_inside_tree():
+		await tree_entered
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	_act = ""
+	_float = 0.0
+	position.y = 0.0
+	_ap.play(_qa.death, 0.0)
+	_ap.seek(_ap.get_animation(_qa.death).length - 0.01, true)
+	_ap.pause()
 
 
 ## The necromancer's staff burns with the weapon's tier colour (R92) and lights the hand that holds it.

@@ -1310,7 +1310,7 @@ static func win_wrap(r, html) -> Variant:
 		"mana": int(J.n(J.g(P_, "mana"))), "mmax": int(J.n(L_GamePlayer.pMana())),
 		"gold": int(J.n(J.g(r, "lastGold"))), "tro": tro,
 		"l": {"xp": tx("XP"), "up": tx("Level up"), "mana": tx("Mana"), "gold": tx("gold"), "room": tx("Room"),
-			"lost": tx("unraised bodies are lost"), "lost_tip": tx("Whatever you do not raise is gone when you move on")}}
+			"lost": tx("Unraised bodies are lost"), "lost_tip": tx("Whatever you do not raise is gone when you move on")}}
 	return _place("win")
 
 static func win_on() -> bool:   # the room's card already shows its gold and trophies
