@@ -535,7 +535,8 @@ func _show_options(again := false) -> void:
 	head.add_child(title)
 	if not state.is_empty():   # the way back to the title, only from inside a game
 		var to_title := _button(T("Main menu"), func(): _leave_to_menu())
-		to_title.tooltip_text = Gothic.wrap_tip(T("Saves your game and goes back to the title screen."))
+		to_title.tooltip_text = Gothic.wrap_tip(T("Saves your game and goes back to the title screen." if state.get("mode") == "town"
+				else "Goes back to the title screen. Continue starts from your last time in town, not from this fight."))
 		to_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		head.add_child(to_title)
 	var close := _button(T("Close"), func(): _close_options())
