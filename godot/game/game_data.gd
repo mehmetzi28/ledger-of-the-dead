@@ -1111,7 +1111,7 @@ static func foeScale(list = null, a = null, share = 1.0):
 static func foeArmor():
 	if not J.t((S.get("run") if S is Dictionary else J.g(S, "run"))):
 		return 0.0
-	var a = ((TW.get("armor") if TW is Dictionary else J.g(TW, "armor")) if J.t(J.g((S.get("run") if S is Dictionary else J.g(S, "run")), "tw")) else (J.n(J.gi((DIFF.get("armor") if DIFF is Dictionary else J.g(DIFF, "armor")), (L_GameRivalTrials.TRIAL_GATE if J.t(J.g((S.get("run") if S is Dictionary else J.g(S, "run")), "trial")) else J.g((S.get("run") if S is Dictionary else J.g(S, "run")), "di")))) * J.n((L_GamePhasesTown.siegeArmorK() if J.t(J.g((S.get("run") if S is Dictionary else J.g(S, "run")), "siege")) else 1.0))))
+	var a = ((TW.get("armor") if TW is Dictionary else J.g(TW, "armor")) if J.t(J.g((S.get("run") if S is Dictionary else J.g(S, "run")), "tw")) else (J.n(J.gi((DIFF.get("armor") if DIFF is Dictionary else J.g(DIFF, "armor")), (L_GameRivalTrials.TRIAL_GATE if J.t(J.g((S.get("run") if S is Dictionary else J.g(S, "run")), "trial")) else L_GameRivalTrials.powGate(S.run, J.g((S.get("run") if S is Dictionary else J.g(S, "run")), "di"))))) * J.n((L_GamePhasesTown.siegeArmorK() if J.t(J.g((S.get("run") if S is Dictionary else J.g(S, "run")), "siege")) else 1.0))))
 	return L_GameRift.sigArmor(((1.0 - J.div((1.0 - J.n(a)), J.n(L_GameGateRules.IRON_ARMOR))) if J.eq(L_GameGateRules.omen(), "ironrain") else a))
 
 static func riftRes(n = null):

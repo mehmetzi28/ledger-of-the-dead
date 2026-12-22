@@ -7,6 +7,11 @@ static var STIER_MAX = null
 static var STIER_UP = null
 static var STIER_PAY = null
 static var STIER_K = null
+# The living keep up once you out-level the hardest gate open to you (C2): +6% HP and attack a level from 8 past it to
+# 32 past it. Before, a siege stopped growing there and day 50 on was held 95%. The top tiers' own numbers in STIER_K
+# are read with this on: a Purge is only fought far past the last gate, so 3.2 there is ~9 in the field.
+static var SIEGE_RISE = null
+static var SIEGE_RISE_AT = null
 static var WITCH_MARK = null
 static var SERMON_K = null
 static var MARTYR_HP = null
@@ -39,7 +44,9 @@ static func _top():
 	STIER_MAX = 5.0
 	STIER_UP = 2.0
 	STIER_PAY = [1.0, 1.2, 1.4, 1.7, 2.0]
-	STIER_K = [1.2, 2.0, 6.2, 7.0, 7.6]
+	STIER_K = [1.2, 2.8, 5.0, 4.7, 3.2]
+	SIEGE_RISE = 1.06
+	SIEGE_RISE_AT = [8.0, 32.0]
 	WITCH_MARK = 1.5
 	SERMON_K = 1.2
 	MARTYR_HP = 0.3
@@ -91,6 +98,10 @@ static func stierRaw():
 static func stierShift():
 	var b = J.g(L_GameDread.dreadBand(), "id")
 	return ((-1.0) if (b is String and b == "calm") else (1.0 if (b is String and b == "terror") else 0.0))
+
+static func siegeGrow(di = null) -> float:
+	var d := float(J.n(L_GameData.S.player.lvl)) - float(J.n(L_GameData.sbFloor(di)))
+	return pow(float(SIEGE_RISE), clampf(d, float(SIEGE_RISE_AT[0]), float(SIEGE_RISE_AT[1])) - float(SIEGE_RISE_AT[0]))
 
 static func siegeTier():
 	return (1.0 if not (STIERS_ON is Array or STIERS_ON is Dictionary or (STIERS_ON and STIERS_ON == STIERS_ON)) else (STIER_MAX if J.t(J.g(L_GamePhasesTown.sg(), "pd")) else L_GameData.clamp_(J.add(J.add(J.add(stierRaw(), stierShift()), L_GameWx.wxPyresTier()), L_GameDeep.dpSiegeEase()), 1.0, STIER_MAX)))
@@ -259,7 +270,7 @@ static func siegeWaveList(r = null, lvl = null, di = null):
 		return siegeFoe2(((J.s(k) + "*") if ((((road is String and road == "river") and (not (k is String and k == "boss"))) and not J.mc_endsWith(k, "*")) and (not (k is String and k == "reaper"))) else k), lvl, di, t)
 	var list = J.mc_map(toks, _f1)
 	J.mc_forEach(list, J.fv(L_GameFights.purgeBoss))
-	var K = J.gi(STIER_K, (J.n(t) - 1.0))
+	var K = J.n(J.gi(STIER_K, (J.n(t) - 1.0))) * siegeGrow(di)
 	if (not (K is float and K == 1.0)):
 		for e in J.iter(list):
 			var _t2 = J.m_max_v([1.0, J.m_round((J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))) * J.n(K)))])

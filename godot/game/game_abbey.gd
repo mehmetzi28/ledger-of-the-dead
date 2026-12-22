@@ -36,7 +36,7 @@ static var CYC_KEYS = null
 static var ENDINGS = null
 
 static func _top():
-	ABBEY_TOWER = 80.0
+	ABBEY_TOWER = 85.0
 	ABBEY_PAGES = 20.0
 	ABBEY_ROOMS = 5.0
 	HUNGER_ECHO = 0.6

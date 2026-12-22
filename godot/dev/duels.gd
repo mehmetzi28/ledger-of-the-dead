@@ -1,0 +1,118 @@
+extends SceneTree
+# How often the rival and a siege are beaten from bot saves, minutes instead of the hour whole bots take: every save meets
+# the rival in each gate it could wait in (a whole run, the bot playing), and fights its siege, "trials" times each.
+#   godot --headless --path godot -s res://dev/duels.gd -- '{"saves":["7700.saves"],"trials":3,"kinds":["rival","siege"]}'
+# "saves" are what bots_par.py writes for "saveAt" (<seed>.saves: {day: save}); "days" keeps only those days; "tune" is
+# bots.gd's. Prints one "DUEL {...}" line a fight; duels_par.py runs it on every core and sums up.
+const BOTS := preload("res://dev/bots.gd")
+
+func bot() -> Dictionary:
+	return {"skills": true, "market": true, "full": true, "off": {}, "heat": 1.0, "stats": null, "hw": {}, "hwDay": {}}
+
+func begin(snap: String, s: int) -> void:
+	L_GameData.S = J.json_parse(snap)
+	J.sk(J.builtin("Math"), "random", LT_BalanceTest.mulberry32(float(s)))
+	var S = L_GameData.S
+	S.mode = "town"
+	S.run = null
+	S.watches = 3.0
+	L_GamePlayer.syncArmy()
+	L_GamePlayer.cmdSync()
+	for m in S.army: m.hp = m.maxHp
+	S.player.hp = L_GamePlayer.pMax()
+	S.player.mana = L_GamePlayer.pMana()
+
+func out(o: Dictionary) -> void:
+	print("DUEL " + JSON.stringify(o))
+
+func rival(snap: String, o: Dictionary, trials: int) -> void:
+	begin(snap, 1)
+	if not J.t(L_GameRivalTrials.rivalOpen.call()) or not J.t(L_GameRivalTrials.rv().get("met")): return
+	for g in L_GameRivalTrials.rivalGates():
+		for i in trials:
+			begin(snap, 7000 + i * 31 + int(g))
+			var res := duel(g)
+			if res == "": return
+			out(o.merged({"kind": "rival", "gate": int(g), "top": int(L_GamePhasesTown.topGate()), "res": res}))
+
+func siege(snap: String, o: Dictionary, trials: int) -> void:
+	begin(snap, 1)
+	if not J.t(L_GamePhasesTown.siegeOpen.call()): return
+	for i in trials:
+		begin(snap, 9000 + i * 31)
+		var t := int(L_GameSiege2.siegeTier())
+		out(o.merged({"kind": "siege", "tier": t, "top": int(L_GamePhasesTown.topGate()), "res": "won" if walls() else "lost"}))
+
+# "reach": n fights a save, foes stronger after each win and weaker after each loss around the target share won ("k" on
+# each line): a fit over many saves (duels_par.py --fit) then tells how strong they should be at each level or tier.
+func reach(snap: String, o: Dictionary, n: int, kind: String) -> void:
+	begin(snap, 1)
+	if kind == "rival" and (not J.t(L_GameRivalTrials.rivalOpen.call()) or not J.t(L_GameRivalTrials.rv().get("met"))): return
+	if kind == "siege" and not J.t(L_GamePhasesTown.siegeOpen.call()): return
+	var goal := 0.7 if kind == "rival" else 0.84
+	var hp = L_GameRivalTrials.RIVAL_HP
+	var atk = L_GameRivalTrials.RIVAL_ATK
+	var st: Array = L_GameSiege2.STIER_K.duplicate()
+	var gates = L_GameRivalTrials.rivalGates()
+	var x := float(o.get("x0", 0.0))
+	for i in n:
+		var k := exp(x)
+		var won := false
+		begin(snap, 11000 + i * 31)
+		if kind == "rival":
+			L_GameRivalTrials.RIVAL_HP = hp * k
+			L_GameRivalTrials.RIVAL_ATK = atk * k
+			var res := duel(gates[i % gates.size()])
+			if res == "": break
+			if res == "short": continue
+			won = res == "won"
+			out(o.merged({"kind": kind, "k": k, "res": res, "top": int(L_GamePhasesTown.topGate()), "gate": int(gates[i % gates.size()]), "step": int(o.step)}))
+		else:
+			L_GameSiege2.STIER_K = st.map(func(v): return v * k)
+			var t := int(L_GameSiege2.siegeTier())
+			won = walls()
+			out(o.merged({"kind": kind, "k": k, "res": "won" if won else "lost", "top": int(L_GamePhasesTown.topGate()), "tier": t}))
+		x += (1.2 / (1.0 + i * 0.35)) * ((1.0 if won else 0.0) - goal) * 1.5
+	L_GameRivalTrials.RIVAL_HP = hp
+	L_GameRivalTrials.RIVAL_ATK = atk
+	L_GameSiege2.STIER_K = st
+
+func duel(g) -> String:   # "" when the rival cannot come
+	var rv: Dictionary = L_GameRivalTrials.rv()
+	rv["gi"] = float(g)
+	rv["next"] = L_GameData.S.day
+	rv["done"] = 0.0
+	if not J.t(L_GameRivalTrials.rivalToday()): return ""
+	var w0 = L_GamePlayer.T_("rivalWins")
+	var l0 = L_GamePlayer.T_("rivalLosses")
+	LT_BalanceTest.playRun(bot(), [])
+	return "won" if float(L_GamePlayer.T_("rivalWins")) > float(w0) else ("lost" if float(L_GamePlayer.T_("rivalLosses")) > float(l0) else "short")
+
+func walls() -> bool:
+	var w0 = L_GamePlayer.T_("siegeWins")
+	L_GamePhasesTown.startSiege()
+	LT_BalanceTest.fightSiege(bot())
+	return float(L_GamePlayer.T_("siegeWins")) > float(w0)
+
+func _init() -> void:
+	var o: Dictionary = J.json_parse(OS.get_cmdline_user_args()[0])
+	LT_BotOrder.run_all()
+	L_GamePlayer.save = func(): pass
+	L_Scenes.SFX["on"] = false
+	L_GameData.secretRoll = func(): return false
+	if o.has("tune"): BOTS.tune(o.tune)
+	for f in o.saves:
+		var by: Dictionary = J.json_parse(FileAccess.get_file_as_string(f))
+		for day in by:
+			if o.has("days") and not o.days.has(float(day)): continue
+			var snap: String = by[day]
+			begin(snap, 1)
+			var tag := {"save": String(f).get_file().get_basename(), "day": int(day), "lvl": int(L_GameData.S.player.lvl), "ngp": int(L_GameData.S.get("ngp", 0.0)), "x0": 0.0, "step": int(L_GameRivalTrials.rv().get("step", 0.0))}
+			var kinds: Array = o.get("kinds", ["rival", "siege"])
+			if o.has("reach"):
+				for kind in kinds: reach(snap, tag, int(o.reach), kind)
+				continue
+			if kinds.has("rival"): rival(snap, tag, int(o.get("trials", 3)))
+			if kinds.has("siege"): siege(snap, tag, int(o.get("trials", 3)))
+	J.release()
+	quit(0)

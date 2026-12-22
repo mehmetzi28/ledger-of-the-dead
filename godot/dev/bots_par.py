@@ -105,6 +105,9 @@ def run(out, opts, pairs):
             r = next((ln for ln in p.stdout.splitlines() if ln.startswith("RLOG ")), None)
             if r:
                 open(os.path.join(out, f"{seed}.rlog"), "w").write(r[5:])
+            v = next((ln for ln in p.stdout.splitlines() if ln.startswith("SAVES ")), None)
+            if v:
+                open(os.path.join(out, f"{seed}.saves"), "w").write(v[6:])
         else:
             open(os.path.join(out, f"{seed}.err"), "w").write(p.stdout[-4000:] + p.stderr[-4000:])
 

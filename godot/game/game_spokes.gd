@@ -258,7 +258,7 @@ static func spkSiegeWave(list = null, r = null, lvl = null, di = null):
 		return null
 	var g = L_GamePhasesTown.sg()
 	var _t1 = J.gi(L_GameSiege2.STIER_K, (J.n(((r.get("tier") if r is Dictionary else J.g(r, "tier")) if J.t((r.get("tier") if r is Dictionary else J.g(r, "tier"))) else 1.0)) - 1.0))
-	var K = (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else 1.0)
+	var K = L_GameSiege2.siegeGrow(di) * (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else 1.0)
 	if (J.eq((r.get("room") if r is Dictionary else J.g(r, "room")), 0.0) and (J.eq((g.get("cr") if g is Dictionary else J.g(g, "cr")), 1.0) or J.eq((g.get("cr") if g is Dictionary else J.g(g, "cr")), (-1.0)))):
 		if r is Dictionary: r["cr"] = (g.get("cr") if g is Dictionary else J.g(g, "cr"))
 		else: J.sk(r, "cr", (g.get("cr") if g is Dictionary else J.g(g, "cr")))

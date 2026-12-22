@@ -302,7 +302,7 @@ static func buildRoom(room = null, kind = null):
 											L_GameBrew.brewRoom(r)
 											pass
 											if J.exc == null:
-												L_GameData.foeScale(list, L_GameGateRules.foeAtkMul(di), (1.0 if J.t((r.get("rift") if r is Dictionary else J.g(r, "rift"))) else L_GameData.ngpGate(di)))
+												L_GameData.foeScale(list, L_GameGateRules.foeAtkMul(L_GameRivalTrials.powGate(r, di)), (1.0 if J.t((r.get("rift") if r is Dictionary else J.g(r, "rift"))) else L_GameData.ngpGate(di)))
 												pass
 												if J.exc == null:
 													if J.t((r.get("trial") if r is Dictionary else J.g(r, "trial"))):
