@@ -767,10 +767,13 @@ static func cmdbar(btns) -> Dictionary:
 		var id := k
 		if a == "act" and k == "strike":
 			t.name = tx("Strike"); t.g = "strike"; t.gain = 3; t.key = "1"
+			if t.tip == "": t.tip = tx("Hits your target for about %d and gives mana back." % int(J.n(L_GamePlayer.pAtk())))
 		elif a == "act" and k == "siphon":
 			t.name = tx("Soul Siphon"); t.g = "siphon"; t.cost = int(J.n(L_GameFaithStory.siphonCost())); t.key = "2"
+			if t.tip == "": t.tip = tx("Hits your target for about %d, heals you by what it drains and gives a Soul." % int(J.n(L_GamePlayer.pSiph())))
 		elif a == "act" and k == "ward":
 			t.name = tx("Bone Ward"); t.g = "ward"; t.cost = 6; t.key = "3"
+			if t.tip == "": t.tip = tx("Bone armor that soaks the next %d damage you take." % int(J.n(L_GamePlayer.pWard())))
 		elif a == "act" and k == "guard":
 			t.name = tx(J.g(L_GameFaithStory.GUARD, "name")); t.g = "guard"; t.key = "G"
 		elif a == "act" and k == "ult":
@@ -779,6 +782,11 @@ static func cmdbar(btns) -> Dictionary:
 			t["souls"] = int(J.n(J.g(r, "souls"))); t["of"] = int(J.n(L_GameAsc.ultCost()))
 		elif a == "flee":
 			t.g = "flee"; t["warn"] = true
+			if t.tip == "": t.tip = tx("Leave the gate alive. This room's spoils stay behind.")
+		elif a == "psdoor":
+			t.g = "soul"
+		elif a == "act" and k == "apo":
+			t.g = "apo"
 		elif a == "sgn":
 			t.g = "sgn"; t.key = "T"
 			var m := L_PageReader._re("(\\d+)$").search(lab)

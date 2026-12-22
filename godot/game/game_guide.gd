@@ -81,7 +81,7 @@ static func _top() -> void:
 			"m": func(): return "Soul Siphon (2) hits for about %d and heals you by what it drains; Strike (1) hits for about %d and gives mana back. Early on, Siphon is the stronger blow. Strike when mana runs low." % [int(L_GamePlayer.pSiph()), int(L_GamePlayer.pAtk())],
 			"when": func(): return _turn() >= 2 and J.n(L_GamePlayer.pSiph()) >= J.n(L_GamePlayer.pAtk()) and J.n(_P().get("mana", 0)) >= J.n(L_GameFaithStory.siphonCost())},
 		{"id": "g_signs", "at": "battle", "t": "Read the signs",
-			"m": "The sign over each foe shows what it will do next turn. A sword is a blow, a cross a heal, a shield a guard, a flame a great move winding up. Click a foe to make it your target (Tab moves to the next); hover any fighter for its card.",
+			"m": "The sign over a foe is its next move. A sword is a blow, a cross a heal, a shield a guard, a flame a great move. The number is its damage, once you know its kind. Click a foe to aim at it (Tab picks the next). Click one of your dead with a gold seal to use its power.",
 			"when": func(): return J.t(_tips().get("battle"))},
 		{"id": "g_bossdoor", "at": "raise", "t": "The boss is next",
 			"m": "The last room of the gate holds its boss. You are hurt, so take the quiet ossuary if it is offered, or Leave with spoils. What you carry home is kept, and the gate waits for you.",

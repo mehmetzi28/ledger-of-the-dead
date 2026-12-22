@@ -2184,6 +2184,13 @@ static func foeUnit(e = null):
 	else: J.sk(o, "reach", L_GameKits.reachable(e))
 	if o is Dictionary: o["rival"] = (not not J.t((e.get("rival") if e is Dictionary else J.g(e, "rival"))))
 	else: J.sk(o, "rival", (not not J.t((e.get("rival") if e is Dictionary else J.g(e, "rival")))))
+	if L_Screens.native and o is Dictionary and J.eq(J.g(L_GameData.S, "mode"), "battle"):   # R115: what its next blow deals, shown beside its sign once you know its kind (foeKnow keeps the rest hidden)
+		var K = J.fcall(L_GameGateRules.foeKnow, [e])
+		if K is Dictionary and K.get("dmg") != null:
+			o["dmg"] = J.n(K.get("dmg"))
+		elif K is Dictionary and K.get("sig") is Dictionary and J.t(K.sig.get("you")) and (J.t(J.g(e, "charging")) or not J.t(L_GameGateRules.sigCharged(e, J.g(it, "mv")))):   # a great move that lands next, on you
+			o["dmg"] = J.n(K.sig.get("you"))
+			o["dmg_you"] = true
 	if o is Dictionary and e is Dictionary and e.get("boss"):   # R111: a boss in its second phase (or its second rule), for the client's look only
 		o["p2"] = J.t(e.get("phase2")) or J.t(e.get("half"))
 	return o

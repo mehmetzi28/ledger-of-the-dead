@@ -1982,6 +1982,21 @@ static func _top():
 			for t in g.tiles:
 				keys["%s:%s" % [t.a, t.k]] = t.key
 		LT_GameTests.eq(JSON.stringify(keys.values()), JSON.stringify(["1", "2", "3", "", "4", "Z", "Q", "W"]), "each button's key"))
+	LT_GameTests.test("A foe's blow shows its number only once you know its kind (R115)", func():
+		LT_GameTests.fresh()
+		LT_GameTests.arena([LT_GameTests.foe(), LT_GameTests.foe()])
+		var was: bool = L_Screens.native
+		var know = L_GameGateRules.foeKnow
+		L_Screens.native = true
+		var e = J.gi(J.g(J.g(L_GameData.S, "run"), "enemies"), 0)
+		var seen := []
+		for told in [{"lv": 0.0}, {"lv": 1.0, "dmg": 12.0}]:
+			L_GameGateRules.foeKnow = func(_e = null): return told
+			seen.append(L_Inside.foeUnit(e).get("dmg"))
+		L_GameGateRules.foeKnow = know
+		L_Screens.native = was
+		LT_GameTests.eq(seen[0], null, "unknown: the sign alone")
+		LT_GameTests.eq(seen[1], 12.0, "known: the number too"))
 	# R105: the first hour's guide (game/game_guide.gd): the welcome, cards and their pointers, the first steps, the seals
 	var G = LT_GameTests
 	G.test("Guide (R105): the welcome on a fresh game, tips with pointers, the first steps, Turkish, restarting, and New seals on opened systems", func():

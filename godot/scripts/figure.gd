@@ -14,6 +14,7 @@ const RIM_ALLY := Color("6f9a46")
 const RIM_FOE := Color("c0402e")
 const RIM_HERO := Color("d8b04a")
 const Model = preload("res://scripts/model.gd")
+const Gothic = preload("res://scripts/gothic.gd")
 
 var key := ""
 var side := "ally"
@@ -200,6 +201,8 @@ func _build_overhead(cam_basis: Basis) -> void:
 	_bar_root.basis = cam_basis
 	# R101: your dead carry a shorter bar than the foes and the necromancer, so a full army's bars do not run together
 	_bw = 0.9 if side == "foe" or key == "p" else 0.64
+	if data.get("boss", false) and side == "foe":
+		_bw = 1.7   # R115: a boss's life is the fight's own clock: long enough to read from anywhere
 	var back := QuadMesh.new()
 	back.size = Vector2(_bw, 0.09)
 	var mb := StandardMaterial3D.new()
@@ -242,7 +245,14 @@ func _build_overhead(cam_basis: Basis) -> void:
 		_intent_ico.position = Vector3(0, 0.3, 0)
 		_intent_ico.visible = false
 		_bar_root.add_child(_intent_ico)
+		_blow_lbl = _label(38, Color("ffb08a"))   # R115: and what the blow deals, beside its sign
+		_blow_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_blow_lbl.position = Vector3(0.05, 0.3, 0)
+		_blow_lbl.visible = false
+		_bar_root.add_child(_blow_lbl)
 	_threat = Label3D.new()   # R71: how many foes mean to strike this one
+	if Gothic.strong_font():
+		_threat.font = Gothic.strong_font()
 	_threat.font_size = 26
 	_threat.pixel_size = 0.0062
 	_threat.modulate = Color("ff8f6b")
@@ -268,6 +278,7 @@ func _build_overhead(cam_basis: Basis) -> void:
 var _bar_ghost: MeshInstance3D
 var _bar_tw: Tween
 var _intent_ico: Sprite3D
+var _blow_lbl: Label3D
 var _st_icons: Array[Sprite3D] = []
 
 
@@ -291,12 +302,73 @@ var _threat_ico: Sprite3D
 
 
 ## R71: how many foes aim at this one (0 hides the mark)
-func set_threat(n: int) -> void:
+## R115: harm: what their blows come to, once every one of them is known; bright when it would bring this one down.
+func set_threat(n: int, harm := 0.0) -> void:
 	if _threat == null:
 		return
 	_threat.visible = n > 0 and not down
 	_threat_ico.visible = _threat.visible
-	_threat.text = "×%d" % n if n > 1 else ""
+	_threat.text = Gothic.thousands(str(int(harm)), Gothic.tr_nums) if harm > 0 else ("×%d" % n if n > 1 else "")
+	var dies: bool = harm > 0 and harm >= float(data.get("hp", 0)) + (float(data.get("shield", 0)) if side == "ally" and key != "p" else 0.0)
+	_threat.modulate = Color("ff3b22") if dies else Color("ffb08a")
+	_threat.font_size = 40 if dies else 32
+
+
+## R115: the one your side strikes at carries its name and what life it has left; the others only their bars.
+var _is_target := false
+
+func set_target(on: bool) -> void:
+	if on == _is_target:
+		return
+	_is_target = on
+	show_details(false)
+
+
+## R115: an elder whose power is ready wears its sign in gold; a click on it uses the power (main._on_unit).
+var _power: Sprite3D
+
+func set_power(role: String) -> void:
+	if role == "" or down:
+		if _power:
+			_power.visible = false
+		return
+	if _power == null:
+		_power = Sprite3D.new()
+		_power.pixel_size = 0.0052
+		_power.no_depth_test = true
+		_power.render_priority = 5
+		_power.position = Vector3(0, 0.24, 0)
+		_bar_root.add_child(_power)
+	_power.texture = power_icon(role)
+	_power.visible = true
+
+
+static func power_icon(role: String) -> Texture2D:
+	var ikey := "pw:" + role
+	if _icons.has(ikey):
+		return _icons[ikey]
+	var col := Color("f0c95a")
+	var ink := Color(0.13, 0.09, 0.05)
+	var sh := [["disc", [Vector2(32, 32)], 28.0, col], ["disc", [Vector2(32, 32)], 23.0, ink]]   # a gold seal, the role's sign in it
+	match role:
+		"vanguard":
+			sh.append(["poly", [Vector2(20, 18), Vector2(44, 18), Vector2(44, 34), Vector2(32, 48), Vector2(20, 34)], 0.0, col])
+		"mender":
+			sh.append(["seg", [Vector2(32, 18), Vector2(32, 46)], 9.0, col])
+			sh.append(["seg", [Vector2(18, 32), Vector2(46, 32)], 9.0, col])
+		"reaper":
+			sh.append(["seg", [Vector2(24, 48), Vector2(38, 17)], 5.0, col])
+			sh.append(["poly", [Vector2(40, 15), Vector2(22, 16), Vector2(15, 29), Vector2(25, 22), Vector2(38, 22)], 0.0, col])
+		"hexer":
+			sh.append(["ring", [Vector2(32, 32)], 12.0, col])
+			sh.append(["disc", [Vector2(32, 32)], 5.0, col])
+		_:
+			sh.append(["seg", [Vector2(32, 15), Vector2(32, 40)], 6.0, col])
+			sh.append(["seg", [Vector2(23, 39), Vector2(41, 39)], 5.0, col])
+			sh.append(["seg", [Vector2(32, 40), Vector2(32, 48)], 5.0, col])
+	var tex := _paint(sh)
+	_icons[ikey] = tex
+	return tex
 
 
 static var _icons := {}
@@ -497,6 +569,7 @@ func refresh(u: Dictionary) -> void:
 	if u.get("side", "") == "ally" and u.get("role", "") != "hero":
 		nm += "  Lv %d" % int(u.get("lvl", 0))
 	_name_lbl.text = nm
+	_name_lbl.position.y = 0.62 if side == "foe" else 0.07
 	_hp_lbl.text = "%d / %d" % [int(hp), int(mx)]
 	var st: Array = u.get("st", [])
 	_status_lbl.text = ", ".join(st.map(func(s): return str(s).capitalize())) if st.size() else ""
@@ -515,6 +588,14 @@ func refresh(u: Dictionary) -> void:
 		_intent_ico.visible = ik != "" and hp > 0
 		if ik != "":
 			_intent_ico.texture = intent_icon(ik)
+		var dmg := int(u.get("dmg", 0))
+		_blow_lbl.visible = dmg > 0 and _intent_ico.visible
+		_blow_lbl.text = Gothic.thousands(str(dmg), Gothic.tr_nums)
+		_intent_ico.position.x = -0.16 if _blow_lbl.visible else 0.0   # sign and number stand together over the middle
+		if side == "foe":   # one that cannot be struck this turn (under the ground) is faint
+			var far: bool = not bool(u.get("reach", true)) and hp > 0
+			(_bar_fill.material_override as StandardMaterial3D).albedo_color = Color("a3342a").darkened(0.45 if far else 0.0)
+	show_details(false)
 	if hp <= 0 and not down:
 		fall()
 	elif hp > 0 and down:
@@ -525,6 +606,8 @@ func clear_intent() -> void:   # the fight is over: no foe means anything any mo
 	if _intent_lbl:
 		_intent_lbl.text = ""
 		_intent_ico.visible = false
+		_blow_lbl.visible = false
+	set_power("")
 
 
 ## R87: Options can put the names back over the fighters (R76 took them off: signs only, words on the hover card).
@@ -533,7 +616,9 @@ static var names_on := false
 func show_details(_on: bool) -> void:
 	# names and conditions for the foes and you; numbers only while the pointer is on a fighter
 	# R76: the field carries signs only; words and numbers are on the card that hovering opens (main._inspect)
-	_name_lbl.visible = names_on and not _yard
+	_name_lbl.visible = (names_on or _is_target) and not _yard
+	if side == "foe":
+		_name_lbl.text = str(data.get("name", "")) + (("   " + Gothic.thousands(str(int(data.get("hp", 0))), Gothic.tr_nums)) if _is_target else "")
 	_status_lbl.visible = false
 	_hp_lbl.visible = false
 	if _intent_lbl:
