@@ -37,6 +37,8 @@ static var MARK = null
 static var MARK_IDS = null
 static var RAID_SQUAD = null
 static var RAID_K = null
+const ALTAR_FAR := 5.0
+const ALTAR_CATCH := 0.5
 static var RAID_MIN = null
 static var RAID_MAX = null
 static var RAID_GOLD = null
@@ -57,13 +59,13 @@ static func _top():
 	SK_MAX = 3.0
 	SK_STEP = 5.0
 	var _f1 = func(r = null):
-		return (("Hurl a lance of bone at your target for " + J.s((70.0 + (15.0 * J.n(r))))) + "% of your Strike plus Siphon. Pierces half of foe armor.")
+		return (("Hurl a lance of bone at your target for " + J.s((70.0 + (15.0 * J.n(r))))) + "% of your Strike plus Siphon. Pierces half of foe armor. Your minions deal " + J.s(J.m_round(100.0 * L_GameMakes.SPEAR_K * J.n(r))) + "% more damage to it until the end of your next turn.")
 	var _f2 = func(r_1 = null):
 		return (("+" + J.s((6.0 * J.n(r_1)))) + "% max HP. Your minions gain +" + J.s(L_GameMakes.BONE_HP * J.n(r_1)) + "%.")
 	var _f3 = func(r_2 = null):
 		return (("Knit your minions back together. Each one heals " + J.s((15.0 + (8.0 * J.n(r_2))))) + "% of its max HP, and you and your army are cured of bleeding, burns, poison and blight.")
 	var _f4 = func(r_3 = null):
-		return (("Detonate a body that fell this room. Every foe takes " + J.s((60.0 + (20.0 * J.n(r_3))))) + "% of your Siphon, ignoring armor. That body can no longer be raised.")
+		return (("Detonate a body that fell this room. Every foe takes " + J.s((60.0 + (20.0 * J.n(r_3))))) + "% of your Siphon and " + J.s(J.m_round(100.0 * L_GameMakes.BLAST_K * J.n(r_3))) + "% of your minions' total attack, ignoring armor. That body can no longer be raised.")
 	var _f5 = func(r_4 = null):
 		return (("+" + J.s(r_4)) + " mana every turn in battle. Your minions deal +" + J.s(100.0 * L_GameMakes.WELL_K * J.n(r_4)) + "% damage to frozen or chilled foes.")
 	var _f6 = func(r_5 = null):
@@ -73,7 +75,7 @@ static func _top():
 	var _f8 = func(r_7 = null):
 		return (("+" + J.s((6.0 * J.n(r_7)))) + "% minion power.")
 	var _f9 = func(r_8 = null):
-		return ((((("Deal 50% of your Siphon and freeze your target for " + ("2 turns" if J.ge(r_8, 3.0) else "1 turn")) + ". Bosses resist ") + J.s((60.0 - (10.0 * J.n(r_8))))) + "% of the time.") + (" Even then it is Chilled: it takes 20% more damage for 2 turns." if J.ge(r_8, 2.0) else ""))
+		return ((((("Deal 50% of your Siphon and freeze your target for " + ("2 turns" if J.ge(r_8, 3.0) else "1 turn")) + ". Bosses resist ") + J.s((60.0 - (10.0 * J.n(r_8))))) + "% of the time.") + (" Even then it is Chilled: it takes 20% more damage for 2 turns." if J.ge(r_8, 2.0) else "") + " The foes beside it are Chilled for 2 turns.")
 	var _f10 = func(r_9 = null):
 		return (("+" + J.s((4.0 * J.n(r_9)))) + "% XP from kills.")
 	var _f11 = func(r_10 = null):
@@ -93,7 +95,7 @@ static func _top():
 	var _f18 = func(r_17 = null):
 		return (("+" + J.s((5.0 * J.n(r_17)))) + "% max mana. " + ("Once" if J.eq(r_17, 1.0) else J.s(r_17) + " times") + " a room, a minion that would fall stays up at " + J.s(100.0 * L_GameMakes.WILL_HP) + "% HP for " + J.s(L_GameMakes.WILL_COST) + " mana.")
 	var _f19 = func(r_18 = null):
-		return (((("Deal " + J.s(J.m_round((J.n(J.add(L_GameData.LANCE_BASE, (J.n(L_GameData.LANCE_STEP) * J.n(r_18)))) * 100.0)))) + "% of your Siphon as frost to your target and freeze it for a turn (bosses resist ") + J.s(((100.0 - J.n(L_GameData.LANCE_BOSS)) - (10.0 * J.n(r_18))))) + "% of the time). The foes beside it are Chilled for a turn.")
+		return (((("Deal " + J.s(J.m_round((J.n(J.add(L_GameData.LANCE_BASE, (J.n(L_GameData.LANCE_STEP) * J.n(r_18)))) * 100.0)))) + "% of your Siphon as frost to your target and freeze it for a turn (bosses resist ") + J.s(((100.0 - J.n(L_GameData.LANCE_BOSS)) - (10.0 * J.n(r_18))))) + "% of the time). The foes beside it are Chilled for 2 turns.")
 	var _f20 = func(r_19 = null):
 		return (((("Each wound on a foe (poison, blight, bleed, burn; up to " + J.s(L_GameData.PEST_MAX)) + ") makes the wounds on it tick ") + J.s(J.m_round(((J.n(L_GameData.PEST_STEP) * J.n(r_19)) * 100.0)))) + "% harder.")
 	SKILLS = [{"id": "spear", "name": "Bone Spear", "type": "active", "lv": 2.0, "cost": 10.0, "cd": 2.0, "desc": _f1}, {"id": "bonearmor", "name": "Bone Armor", "type": "passive", "lv": 3.0, "desc": _f2}, {"id": "mend", "name": "Dark Mending", "type": "active", "lv": 4.0, "cost": 12.0, "cd": 3.0, "desc": _f3}, {"id": "blast", "name": "Corpse Explosion", "type": "active", "lv": 5.0, "cost": 10.0, "cd": 3.0, "desc": _f4}, {"id": "soulwell", "name": "Soul Well", "type": "passive", "lv": 6.0, "desc": _f5}, {"id": "curse", "name": "Curse of Frailty", "type": "active", "lv": 7.0, "cost": 8.0, "cd": 4.0, "desc": _f6}, {"id": "robber", "name": "Grave Robber", "type": "passive", "lv": 8.0, "desc": _f7}, {"id": "gravepact", "name": "Grave Pact", "type": "passive", "lv": 9.0, "desc": _f8}, {"id": "chill", "name": "Grave Chill", "type": "active", "lv": 10.0, "cost": 14.0, "cd": 5.0, "desc": _f9}, {"id": "scholar", "name": "Forbidden Lore", "type": "passive", "lv": 11.0, "desc": _f10}, {"id": "edge", "name": "Necrotic Edge", "type": "passive", "lv": 12.0, "desc": _f11}, {"id": "frenzy", "name": "Unholy Frenzy", "type": "active", "lv": 13.0, "cost": 15.0, "cd": 6.0, "desc": _f12}, {"id": "mastery", "name": "Master of Bones", "type": "passive", "lv": 15.0, "desc": _f13}, {"id": "calcify", "name": "Calcified Hide", "type": "passive", "lv": 16.0, "desc": _f14}, {"id": "sanguine", "name": "Sanguine Rites", "type": "passive", "lv": 17.0, "desc": _f15}, {"id": "reap", "name": "Reap", "type": "active", "lv": 18.0, "cost": 18.0, "cd": 4.0, "desc": _f16}, {"id": "thrift", "name": "Corpse Thrift", "type": "passive", "lv": 20.0, "desc": _f17}, {"id": "deathless", "name": "Deathless Will", "type": "passive", "lv": 22.0, "desc": _f18}, {"id": "lance", "name": "Hoarfrost Lance", "type": "active", "lv": 24.0, "cost": 16.0, "cd": 4.0, "desc": _f19}, {"id": "pest", "name": "Pestilence", "type": "passive", "lv": 24.0, "desc": _f20}]
@@ -459,6 +461,7 @@ static func useSkill(id = null, t = null):
 		L_GameRuns.hurtFoe(t, d, "phys")
 		J.fcall(L_GameRuns.log_, [(((("Bone Spear impales " + J.s((t.get("name") if t is Dictionary else J.g(t, "name")))) + " for ") + J.s(d)) + ".")])
 		L_Fx.fxe("spear", t)
+		L_GameMakes.speared(t, rk)
 		if ((fb is Array or fb is Dictionary or (fb and fb == fb)) and J.gt((t.get("hp") if t is Dictionary else J.g(t, "hp")), 0.0)):
 			L_GameGateRules.frostbreak(t)
 			pass
@@ -489,7 +492,7 @@ static func useSkill(id = null, t = null):
 			else: J.sk(c, "tried", true)
 			if c is Dictionary: c["result"] = "exploded"
 			else: J.sk(c, "result", "exploded")
-			var base = ((((((J.n(L_GamePlayer.pSiph()) * (0.6 + (0.2 * J.n(rk)))) * J.n(L_GameData.pierceMul(1.0))) * (1.3 if J.t(L_GameFaithStory.hasMod("blast", "a")) else 1.0)) * J.n(L_GamePlayer.skMul())) * J.n(L_GameGateRules.shadowK())) * J.n(L_GameSpirit.soCE()))
+			var base = ((((((J.n(L_GamePlayer.pSiph()) * (0.6 + (0.2 * J.n(rk)))) * J.n(L_GameData.pierceMul(1.0))) * (1.3 if J.t(L_GameFaithStory.hasMod("blast", "a")) else 1.0)) * J.n(L_GamePlayer.skMul())) * J.n(L_GameGateRules.shadowK())) * J.n(L_GameSpirit.soCE())) + L_GameMakes.burst(rk)
 			var tot = 0.0
 			var _f4 = func(o_1 = null):
 				return (J.g(J.g((o_1.get("dots") if o_1 is Dictionary else J.g(o_1, "dots")), "blight"), "d") if (J.t((o_1.get("dots") if o_1 is Dictionary else J.g(o_1, "dots"))) and J.t(J.g((o_1.get("dots") if o_1 is Dictionary else J.g(o_1, "dots")), "blight"))) else 0.0)
@@ -651,6 +654,7 @@ static func useSkill(id = null, t = null):
 						if (J.ge(rk, 2.0) and J.gt((t.get("hp") if t is Dictionary else J.g(t, "hp")), 0.0)):
 							L_GameGateRules.addSt(t, "chilled", 2.0)
 							pass
+						for o_c in J.iter(L_GameBuilds.foeNbrs(t)): L_GameGateRules.addSt(o_c, "chilled", 2.0)
 						if J.t(L_GameBuilds.hasRune("chill", "a")):
 							for o_8 in J.iter(L_GameRuns.liveFoes()):
 								if (not J.eq(o_8, t)):
@@ -1076,7 +1080,10 @@ static func sellAllTrophies():
 	return g
 
 static func empowerCost(m = null):
-	return J.m_round((((J.n(L_GameData.mneed((m.get("lvl") if m is Dictionary else J.g(m, "lvl")))) * 0.6) * (1.0 - (J.n(L_GamePhasesTown.B_ALT_COST) * J.n(L_GamePhasesTown.bl("altar"))))) * J.n(L_GameTown2.empowerK())))
+	return J.m_round(altarK(m) * (((J.n(L_GameData.mneed((m.get("lvl") if m is Dictionary else J.g(m, "lvl")))) * 0.6) * (1.0 - (J.n(L_GamePhasesTown.B_ALT_COST) * J.n(L_GamePhasesTown.bl("altar"))))) * J.n(L_GameTown2.empowerK())))
+
+static func altarK(m) -> float:   # a body far under your level learns at half price, so a new find can take its place in the army
+	return ALTAR_CATCH if J.n(m.lvl) < J.n(L_GameData.S.player.lvl) - ALTAR_FAR else 1.0
 
 static func empower(uid = null):
 	var m = L_GamePhasesTown.findMinion(uid)

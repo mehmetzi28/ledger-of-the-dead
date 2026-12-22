@@ -64,12 +64,14 @@ def summary(out, key=None):
     lv = [m["level"]["day100"] for m in rows if "day100" in m["level"]]
     pages = [int(re.search(r"(\d+) pages", m["lore"]["day100"]).group(1)) for m in rows if "day100" in m["lore"]]
     gold = [m["gold"]["day100"]["avg"] for m in rows if "day100" in m["gold"]]
+    late = [m["gold"]["late"] for m in rows if "late" in m["gold"]]
     abd = [m["abbey"]["day"] for m in rows if (m.get("abbey") or {}).get("day", "-") != "-"]
     print(f"== {out}{' ' + key if key else ''}: {len(rows)} bots")
     print(f"clears {pct(clr, runs)} of {runs} runs | " + " ".join(f"{k} {pct(v[1], v[0])}" for k, v in gate.items()))
     print(f"Tower {st.mean(tw):.1f} (min {min(tw)}, max {max(tw)}) | level at day 100 {st.mean(lv) if lv else 0:.1f}"
           f" | pages {st.mean(pages) if pages else 0:.1f} | gold {st.mean(gold) / 1000 if gold else 0:.1f}k"
-          f" (median {st.median(gold) / 1000 if gold else 0:.1f}k)")
+          f" (median {st.median(gold) / 1000 if gold else 0:.1f}k)"
+          + (f", evenings from day 81 {st.mean(late) / 1000:.1f}k (median bot {st.median(late) / 1000:.1f}k)" if late else ""))
     print(f"sieges held {pct(sw, sf)} of {sf} ({sf / len(rows):.1f} a bot) | "
           + " ".join(f"t{t} {pct(v[0], v[1])} of {v[1]}" for t, v in sorted(held.items()))
           + f" | tier at day 100 {st.mean(t100) if t100 else 0:.2f} | Purge held {purge[0]} of {purge[1]}")
