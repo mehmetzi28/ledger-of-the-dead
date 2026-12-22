@@ -6,9 +6,7 @@ its files and is the authority. Sounds and music: `godot/audio/CREDITS.md`.
 
 | Pack | Author | Source | Licence | Folder |
 |---|---|---|---|---|
-| KayKit Skeletons 1.1 | Kay Lousberg | https://www.kaylousberg.com (itch.io: kaylousberg) | CC0 1.0, no credit required | `kaykit/chars` |
-| KayKit Adventurers 2.0 | Kay Lousberg | https://www.kaylousberg.com (itch.io: kaylousberg) | CC0 1.0, no credit required | `kaykit/chars` |
-| KayKit Character Animations 1.1 | Kay Lousberg | https://www.kaylousberg.com (itch.io: kaylousberg) | CC0 1.0, no credit required | `kaykit/anims` |
+| KayKit Character Animations 1.1 (the shared rig and its clips) | Kay Lousberg | https://www.kaylousberg.com (itch.io: kaylousberg) | CC0 1.0, no credit required | `kaykit/anims` |
 | Animated Monster Pack (Dragon, Bat, Slime) | Quaternius | https://quaternius.itch.io/lowpoly-animated-monsters | CC0 1.0, no credit required | `quaternius/monsters` |
 | Ultimate Monsters | Quaternius | https://quaternius.com | CC0 1.0, no credit required | `quaternius/ultimate` |
 | Ultimate Animated Animals (Wolf) | Quaternius | https://quaternius.com | CC0 1.0, no credit required | `quaternius/animals` |

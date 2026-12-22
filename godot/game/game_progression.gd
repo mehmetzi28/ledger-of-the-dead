@@ -41,7 +41,7 @@ static func _top():
 	CAP_FESTER = 0.3
 	CAP_BLOOM = 0.12
 	var _f1 = func():
-		return (("Each room or floor begins with a Ward of " + J.s(capPct(CAP_WARD))) + " of your max HP.")
+		return (("Each room or floor begins with a Ward of " + J.s(capPct(CAP_WARD))) + " of max HP, on you and on each minion.")
 	var _f2 = func():
 		return (("That Ward is doubled, and you have Thorns: foes that hit you take " + J.s(capPct(CAP_THORNS))) + " of the damage back.")
 	var _f3 = func():
@@ -178,6 +178,7 @@ static func capFester(d = null):
 
 static func progRoom():
 	if J.t(capOn("bone1")):
+		L_GameMakes.ward(CAP_WARD * (2.0 if J.t(capOn("bone2")) else 1.0), 1.0)
 		var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 		if P_ is Dictionary: P_["shield"] = J.m_max_v([((P_.get("shield") if P_ is Dictionary else J.g(P_, "shield")) if J.t((P_.get("shield") if P_ is Dictionary else J.g(P_, "shield"))) else 0.0), J.m_round(((J.n(L_GamePlayer.pMax()) * J.n(CAP_WARD)) * (2.0 if J.t(capOn("bone2")) else 1.0)))])
 		else: J.sk(P_, "shield", J.m_max_v([((P_.get("shield") if P_ is Dictionary else J.g(P_, "shield")) if J.t((P_.get("shield") if P_ is Dictionary else J.g(P_, "shield"))) else 0.0), J.m_round(((J.n(L_GamePlayer.pMax()) * J.n(CAP_WARD)) * (2.0 if J.t(capOn("bone2")) else 1.0)))]))

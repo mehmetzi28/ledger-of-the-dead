@@ -2,7 +2,7 @@ extends SceneTree
 # Dev probe (animation pass): when each KayKit attack lands (peak hand speed) and how fast each walk moves the feet.
 func _init():
 	var KK = load("res://scripts/kaykit.gd")
-	var n: Node3D = KK.character("Skeleton_Warrior")
+	var n: Node3D = KK.character("skeleton_warrior")
 	root.add_child(n)
 	var ap := AnimationPlayer.new()
 	n.add_child(ap)

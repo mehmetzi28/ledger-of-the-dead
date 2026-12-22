@@ -2565,7 +2565,8 @@ func _auto() -> void:
 			var md = Model.new()
 			md.build({"key": "t", "kind": "Test " + m, "role": role, "mat": [m, "#7a6a5a"], "boss": role == "hexer", "elite": role == "mender"}, Color("7a6a5a"), true)
 			plans[md.plan] = true
-			if md.find_children("*", "MeshInstance3D", true, false).size() < 8:
+			var parts: Array = md.find_children("*", "MeshInstance3D", true, false)
+			if parts.size() < 8 and not parts.any(func(x): return x.skin != null):   # one skin on a rig, or many parts
 				fail.call("the %s body (%s) has hardly any parts" % [md.plan, m])
 				return
 			md.free()

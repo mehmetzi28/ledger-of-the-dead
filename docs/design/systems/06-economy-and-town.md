@@ -8,7 +8,7 @@ potion. Boss hearts also pay for Awakening. **Bone dust** comes from salvage, bo
 Harvest omen.
 
 **The Market** (`marketHTML`): 4 pieces of stock a day from your top two gates, potions, Grave Salts (max 3), bag
-upgrades, and the Bone Altar (pay gold to level a minion, up to your level + 2).
+upgrades, and the Bone Altar (pay gold to level a minion, up to your level + 2; the price is halved for a minion more than 5 levels under you, R114).
 
 **Buildings** (`BUILD`, `godot/game/game_town2.gd`): Crypt (+1 army slot and cap, +2 Reserve), Forge (reforge and enchant 15%
 cheaper), Ossuary (+3% raise chance), Altar (+5% mana, Bone Altar 12% cheaper), and seven that open as the town grows:
