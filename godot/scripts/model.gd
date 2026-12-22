@@ -9,6 +9,7 @@ extends Node3D
 var mats: Array[StandardMaterial3D] = []
 var plan := "robed"
 var height := 1.35
+var over := 0.0          # how far a boss's crown, mitre or antlers stand above that: its bar goes over them
 var j := {}            # joint name -> Node3D
 var _t := 0.0
 var _phase := 0.0
@@ -225,9 +226,10 @@ func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary
 	var bones := body.begins_with("skeleton")
 	if bones:
 		n.set_meta("bones", true)
-	var ghost := plan == "wraith"
+	var own := not KayKit.boss_of(str(u.get("kind", ""))).is_empty()   # a boss with a body of its own keeps its own colours
+	var ghost := body in ["shade", "echo"]
 	# the creature's own colour washes the paint a little, so two kinds of the same body still differ
-	var tint := Color.WHITE.lerp(col, 0.35) if col != Color() else Color.WHITE
+	var tint := Color.WHITE.lerp(col, 0.1 if own else 0.35) if col != Color() else Color.WHITE
 	if ghost:
 		tint = Color(0.75, 0.85, 0.9, 0.55)
 	elif plan == "hero":
@@ -236,7 +238,7 @@ func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary
 	if plan != "hero" and not ghost:
 		if bones and not foe:
 			tint = tint * Color(0.7, 0.68, 0.58)   # your dead come up grimy, earth in the bones
-		elif bool(u.get("elite", false)):
+		elif bool(u.get("elite", false)) and not own:
 			tint = tint * Color(0.74, 0.66, 0.64)   # an elite is darker, a little blood in it
 	var skin := _skin(tint, h if plan != "hero" else 0)
 	if ghost:
@@ -261,7 +263,7 @@ func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary
 	if sk:
 		j["head"] = _on_bone(sk, "head")
 		j["torso"] = _on_bone(sk, "chest")
-		_kit_wear(arms[2], h, bones and not foe and plan != "hero", plan != "hero" and not ghost and h % 3 == 0)
+		_kit_wear(arms[2], h, bones and not foe and plan != "hero", plan != "hero" and not ghost and not own and h % 3 == 0)
 	# scale to the field's height: our bodies stand about 2.05 units tall
 	height = 1.5 if plan == "hero" else 1.35
 	n.scale = Vector3.ONE * (height / 2.05) * float(SIZE.get(body, 1.0)) * (1.0 if plan == "hero" else 0.95 + 0.1 * float((h >> 16) % 100) / 100.0)
@@ -275,7 +277,11 @@ func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary
 	_pace()
 	_ap.play(_idle)
 	_ap.seek(fmod(_phase, 1.5), true)
-	if bool(u.get("boss", false)):
+	if own:   # known without a crown
+		for mi in n.find_children("*", "MeshInstance3D", true, false):
+			if mi.skin != null:
+				over = maxf(over, mi.get_aabb().end.y * n.scale.y * 0.94 - height)
+	elif bool(u.get("boss", false)):
 		_kit_crown()
 	elif bool(u.get("elite", false)):
 		_kit_torc()
@@ -313,6 +319,7 @@ func _kit_wear(back: String, h: int, ember: bool, stuck: bool) -> void:
 ## The creatures with a rig and clips of their own. h: how tall the field takes it to be; s: its scale; crown and torc:
 ## where a boss's crown and an elite's torc sit on its head and chest, and how large.
 const CREATURES := {
+	"gate_hound": {"h": 1.0, "s": 0.74}, "cinder_wyrm": {"h": 1.25, "s": 0.76, "over": 0.45},
 	"hound": {"h": 0.95, "s": 0.72, "crown": [Vector3(0, 0.14, 0.1), 0.55], "torc": [Vector3(0, 0.02, 0.36), 1.0]},
 	"rat": {"h": 0.6, "s": 0.78, "crown": [Vector3(0, 0.08, 0.05), 0.5], "torc": [Vector3(0, 0.02, 0.2), 0.8]},
 	"beetle": {"h": 0.65, "s": 0.8, "crown": [Vector3(0, 0.1, 0.1), 0.5], "torc": [Vector3(0, 0.1, 0.2), 1.0]},
@@ -338,6 +345,7 @@ func _build_creature(body: String, col: Color, foe: bool, u: Dictionary) -> bool
 	_dress(n, skin, foe)
 	add_child(n)
 	height = float(look.h)
+	over = float(look.get("over", 0.0))
 	n.scale = Vector3.ONE * float(look.s) * (0.95 + 0.1 * float((h >> 16) % 100) / 100.0)
 	_ap = n.find_child("AnimationPlayer", true, false)
 	for k in ["idle", "attack", "attack2", "hit", "death", "walk"]:
@@ -352,6 +360,8 @@ func _build_creature(body: String, col: Color, foe: bool, u: Dictionary) -> bool
 	var sk: Skeleton3D = n.find_child("Skeleton3D", true, false)
 	j["head"] = _on_bone(sk, "top" if body == "hunger" else "head")
 	j["torso"] = _on_bone(sk, "chest" if sk.find_bone("chest") >= 0 else "body")
+	if not look.has("crown"):
+		return true   # a boss of its own needs no crown to be known
 	if bool(u.get("boss", false)):
 		_worn(j.head, "crown", look.crown[0], look.crown[1])
 	elif bool(u.get("elite", false)):
@@ -411,7 +421,7 @@ func _kit_moves(arms: Array) -> void:
 	var l: String = arms[1]
 	if plan == "hero":
 		_moves = ["Melee_1H_Attack_Chop", "Melee_1H_Attack_Slice_Diagonal"]   # the staff brought down
-	elif r == "":   # fists of stone, blades of glass
+	elif r == "" and not _role in ["hexer", "mender"]:   # fists of stone, blades of glass
 		_moves = ["Melee_Unarmed_Attack_Punch_A", "Melee_Unarmed_Attack_Kick", "Melee_1H_Attack_Chop"]
 		_ready = "Melee_Unarmed_Idle"
 	elif _role in ["hexer", "mender"]:
@@ -423,8 +433,8 @@ func _kit_moves(arms: Array) -> void:
 	elif r.to_lower().contains("crossbow"):
 		_moves = ["Ranged_1H_Shoot"]
 		_ranged = true
-	elif r.contains("2handed"):
-		_moves = ["Melee_2H_Attack_Chop", "Melee_2H_Attack_Slice"] + (["Melee_2H_Attack_Stab"] if r.begins_with("sword") else [])
+	elif r.contains("2handed") or r in KayKit.TWO_HANDED:
+		_moves = ["Melee_2H_Attack_Chop", "Melee_2H_Attack_Slice"] + (["Melee_2H_Attack_Stab"] if r.contains("sword") else [])
 		_ready = "Melee_2H_Idle"
 	elif l != "" and not l.to_lower().contains("shield") and not l.begins_with("spellbook"):
 		_moves = ["Melee_Dualwield_Attack_Chop", "Melee_Dualwield_Attack_Slice", "Melee_Dualwield_Attack_Stab"]

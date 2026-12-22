@@ -57,8 +57,8 @@ triangles a stone, cutting one shape from another); `make.py`, `arms.py` and `to
 | O5 | Nature (`dev/blender/nature.py`): firs, bare, twisted and gallows trees, thorn, grass, reeds, fern, toadstools, boulders and crags; in the valley one skin of land with hills and a cut river bed, trodden roads and plank bridges (`world._valley_ground`), the Hell Tower, battlefields, the gallows, the den and the ring of stones. The Forest, Halloween and Stylized Nature packs are deleted | done |
 | O6 | Bodies (`dev/blender/bodies.py`): skeleton warrior, minion, guard, rogue and mage, the necromancer, shade, cutpurse, acolyte, knight, ghoul, scarecrow, a boss's crown and an elite's torc. Drawn at a man's proportions, then `squat` broadens head, hands and frame (Mehmet's pick, "in between"). They keep the shared rig's bone names, so the clips still play (`KayKit._fit` moves them onto longer legs) | done |
 | O7a | Creatures (`dev/blender/creatures.py`): hound, rat, beetle, mite, spider, coffin crawler, imp, gargoyle, bat, the Lord of Flies, The Hunger, each with a small rig and six clips of its own (`idle, walk, attack, attack2, hit, death`); in `bodies.py`, on the shared rig: horned devil, troll, golem, crystal body. The Quaternius and OpenGameArt packs and every body built in code are deleted | done |
-| O7b | A body of its own for each boss | next |
-| O8 | Our own animation clips | |
+| O7b | A body of its own for each boss (`dev/blender/bosses.py`; its weapons in `arms.py`): the six gates' bosses, the Gate Hound, the four siege leaders, the eight of the Hell Tower, the six of the Rift and the six of the deep gates (the Cinder Wyrm on a rig and clips of its own). With The Hunger and the Lord of Flies from O7a, no boss shares a body | done |
+| O8 | Our own animation clips | next |
 | O9 | Fight-effect sheets rendered in Blender | |
 | O10 | Portraits and item pictures rendered from the new models | |
 | O11 | Remove the packs no longer used | |
@@ -80,9 +80,8 @@ triangles a stone, cutting one shape from another); `make.py`, `arms.py` and `to
   scarecrow, spirit a shade; bone foes and anything named a skeleton are skeletons.
 - Creatures (`KayKit.creature_of`, by name, then by what they are made of): hounds and other fur the hound, rats the rat,
   beetles and other chitin the beetle, mites the mite, weavers the spider, crawlers the coffin crawler; ash husks and other
-  stone the golem, glass the crystal body; Chain Devil, Infernal Duelist and Cinder Matron the horned devil; imps and (until
-  O7b) the Archdevil, Abaddon and the King of Hell the imp; the troll, the gargoyle, the Lord of Flies and The Hunger their
-  own. Raised golems, crystals, insects and beasts keep their shape. `Model.CREATURES` holds size, crown and torc places.
+  stone the golem, glass the crystal body; Chain Devil and Infernal Duelist the horned devil; the imp, the troll, the
+  gargoyle, the Lord of Flies and The Hunger their own. Raised golems, crystals, insects and beasts keep their shape. `Model.CREATURES` holds size, crown and torc places.
 - Eyes and other lights are a model's second paint (`own_glow`): red for foes, green for yours. Bodies also catch a soft
   light of their own (`arena`, layer 2), so a dark cloak reads on a dark floor.
 - A10: arms are picked per fighter from its key (`KayKit.arms_of(body, role, key)`): skeleton vanguards an axe or blade
@@ -91,7 +90,11 @@ triangles a stone, cutting one shape from another); `make.py`, `arms.py` and `to
   with a quiver, cultists one or two daggers, casters a staff or a wand and book. A third of fighters carry broken
   arrows in the chest or back; each is up to 5% larger or smaller and a little lighter, darker, warmer or colder. Your
   dead are grimier and have a green ember in the ribs; elites are darker.
-- Bosses wear a dark gold crown, elites a torc. Corpses on the raise screen keep their living shape.
+- Bosses (`KayKit.BOSSES`: a piece of the name, then body, right hand, left hand) keep their own colours, wear no added
+  crown or broken arrows, and keep their body when you raise them. Their bar sits above the tallest thing on their head
+  (`Model.over`). To see any of them in any gate's lair: `--shot=PNG --at=enter --gate=N --bossas=NAME`. The smoke test
+  fails if a boss with a title has no body.
+- A boss without a body of its own (the rival's lieutenant) wears a dark gold crown, elites a torc. Corpses on the raise screen keep their living shape.
 - Your raised dead stand at 0.86 of a foe's size and a raised boss at 1.3 times that (a foe boss is 1.7); a row of more
   than four is staggered and spread wider (`arena.slot_pos`), so a full army of ten does not overlap (Mehmet, Dec 17).
 
