@@ -45,8 +45,8 @@ const POINT := {
 ## The first steps (L_UiPanels.FIRST_STEPS, same order) and where each one is done.
 const STEP_POINT := [
 	["alloc:constitution", "alloc:*"],
-	["raise:*", "enter:0", "tab:gates", "tab:h-valley"],
-	["enter:0", "door:*", "tab:gates", "tab:h-valley"],
+	["raise:*", "enter:0", "gpick:0", "tab:gates", "tab:h-valley"],
+	["enter:0", "door:*", "gpick:0", "tab:gates", "tab:h-valley"],
 	["learn:spear", "learn:*", "tab:skills", "tab:h-hero"],
 	["buypot:hp", "buypot:*", "tab:market", "tab:h-necro"],
 	["enter:*", "tab:gates", "tab:h-valley"],
@@ -211,7 +211,7 @@ static func _step() -> Dictionary:
 	var point: Array = STEP_POINT[first]
 	if first >= STEP_GATES:
 		var g := _next_gate()
-		point = ["enter:%d" % g] + (["enter:%d" % (g - 1)] if g > 0 else []) + point   # sealed by level: the one before it
+		point = ["enter:%d" % g, "gpick:%d" % g] + (["enter:%d" % (g - 1)] if g > 0 else []) + point   # sealed by level: the one before it
 	return {"i": first, "done": done, "n": steps.size(), "t": str(steps[first][0]), "m": str(steps[first][2]),
 		"point": point}
 
