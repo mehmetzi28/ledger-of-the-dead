@@ -33,25 +33,27 @@ Blue and purple stay reserved for Rare and Epic items and for mana. Fonts stay C
 ## Our own models
 
 Built from code with Blender's Python module, no Blender window needed. `godot/dev/blender/kit.py` is the modelling kit
-(blocks, outlines given depth, pointed arches, bars, skins of stacked loops, a skull, cutting one shape from another) and
-`make.py` holds the models; the results are `godot/art/own/NAME.glb`.
+(blocks, outlines given depth, pointed arches, bars, skins of stacked loops, a skull, walls laid in courses of stone at two
+triangles a stone, cutting one shape from another); `make.py`, `arms.py` and `town.py` hold the models; the results are `godot/art/own/NAME.glb`.
 
 - **Make them**: `python3 -m venv v && v/bin/pip install bpy==5.1.2`, then
   `v/bin/python godot/dev/blender/make.py godot/art/own [function ...]` (all of them take under half a minute), then `--import`.
 - **Paint**: no textures. Each corner carries its colour: the material's base, baked shade, dirt toward the ground, moss on
-  tops, a slight change from face to face. Faces nobody can see are dropped.
+  tops, a slight change from face to face. Faces nobody can see are dropped. `gain` lightens a model seen from afar at night
+  (the town: 1.7).
 - **Style**: chunky bevelled shapes at KayKit's sizes, but gothic: pointed arches, buttresses, skulls, chains, breaks and moss.
 - **Budget**: under about 1,000 triangles for a piece that repeats, about 5,000 for a building.
 - **In the game**: `KayKit.OWN_OF` (props) and `OWN_GEAR` (weapons) in `scripts/kaykit.gd` name the pack piece each of ours
-  stands in for, so the scenes ask for the same names as before. Every front looks to +z; the viewer in the yard, town and
+  stands in for, so the scenes ask for the same names as before; a model with no pack piece before it is `own/NAME`. The
+  town's buildings share one measure (a door is about two high); `world.KIT_BUILD` says how tall each stands. Every front looks to +z; the viewer in the yard, town and
   valley stands at yaw 45°.
 
 | Round | Area | State |
 |---|---|---|
 | O1 | Graveyard: crypt, vault, nine kinds of grave, calvary cross, obelisk, urn, fence, gate, lamp post, coffins, shrine; the skeletons' bone-hilted blade | done |
 | O2 | Weapons and shields (`dev/blender/arms.py`): swords, axes, dagger, staffs, wand, grimoire, six shields, bow, crossbows, quiver, arrows. The packs' weapons and the graveyard pieces O1 replaced are deleted | done |
-| O3 | Town buildings and its wall | next |
-| O4 | Gate rooms: walls, floors, furniture, candles, clutter | |
+| O3 | Town (`dev/blender/town.py`): a building for each of the twelve trades, the market, the Pit, the crypt stair, a scaffold for unbuilt plots, the wall (whole, breached, tower) and gate posts; in the valley the houses, well, ruin, mine and the arch over each gate. The Medieval Hexagon pack and Kenney's walls are deleted. The siege camp and the stores standing about the streets move to O4, which makes the same barrels, crates and tools | done |
+| O4 | Gate rooms: walls, floors, furniture, candles, clutter; the siege camp and the town's stores | next |
 | O5 | Trees, rocks and plants | |
 | O6 | Bodies: your skeletons, the necromancer, human foes | |
 | O7 | Creatures and bosses | |
@@ -68,7 +70,6 @@ Built from code with Blender's Python module, no Blender window needed. `godot/d
 | KayKit Adventurers 2.0 | the living foes (knight, mage, hooded cultist, barbarian, ranger) and the necromancer | `chars`, `gear` |
 | KayKit Character Animations 1.1 | one shared rig: idle, attacks, casting, hits, deaths, walking, skeletons' awakening | `anims` |
 | KayKit Dungeon Pack 1.1 | floors, walls, pillars, torches, candles, coffins, rubble in the gate rooms | `godot/art/kaykit/props` |
-| KayKit Medieval Hexagon 1.0 | the town's buildings (red set, recoloured to near-brown), scaffolding for unbuilt ones | `props` |
 | KayKit Forest Nature 1.0 | the valley's pines, bare trees and stones; the town's dead trees | `props` |
 | KayKit Halloween Bits 1.0 | the yard: gravestones, the iron fence, dead trees, the tomb, benches, a shrine; A9: the cobbles on the town's roads (`path_A-D`), the yard's lantern tree, thin candles and a third bone in rooms | `props` |
 | Quaternius Fantasy Props MegaKit (Standard) | room dressing: bookcases, shelves, banners, chandeliers, chains, stores, weapon stands, clutter; the yard's camp kit | `godot/art/quaternius/props` |

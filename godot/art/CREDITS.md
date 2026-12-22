@@ -10,7 +10,6 @@ its files and is the authority. Sounds and music: `godot/audio/CREDITS.md`.
 | KayKit Adventurers 2.0 | Kay Lousberg | https://www.kaylousberg.com (itch.io: kaylousberg) | CC0 1.0, no credit required | `kaykit/chars` |
 | KayKit Character Animations 1.1 | Kay Lousberg | https://www.kaylousberg.com (itch.io: kaylousberg) | CC0 1.0, no credit required | `kaykit/anims` |
 | KayKit Dungeon Pack 1.1 | Kay Lousberg | https://www.kaylousberg.com (itch.io: kaylousberg) | CC0 1.0, no credit required | `kaykit/props` |
-| KayKit Medieval Hexagon Pack 1.0 | Kay Lousberg | https://www.kaylousberg.com (itch.io: kaylousberg) | CC0 1.0, no credit required | `kaykit/props` |
 | KayKit Forest Nature Pack 1.0 | Kay Lousberg | https://www.kaylousberg.com (itch.io: kaylousberg) | CC0 1.0, no credit required | `kaykit/props` |
 | KayKit Halloween Bits 1.0 | Kay Lousberg | https://www.kaylousberg.com (itch.io: kaylousberg) | CC0 1.0, no credit required | `kaykit/props` |
 | Kenney Graveyard Kit | Kenney | https://kenney-assets.itch.io/graveyard-kit | CC0 1.0, no credit required | `kenney/graveyard` |

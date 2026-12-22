@@ -21,7 +21,8 @@ const OWN_OF := {"crypt": "crypt", "gravestone": "lancet", "gravemarker_A": "woo
 	"kn/gravestone-bevel": "lancet", "kn/gravestone-decorative": "shoulder", "kn/gravestone-wide": "wide",
 	"kn/gravestone-roof": "roofed", "kn/gravestone-broken": "broken", "kn/cross": "ring_cross", "kn/cross-wood": "wood_cross",
 	"kn/cross-column": "calvary", "kn/pillar-obelisk": "obelisk", "kn/urn": "urn", "kn/iron-fence": "fence_short",
-	"kn/iron-fence-border-gate": "gate", "kn/lightpost-single": "lamp", "kn/coffin-old": "coffin"}
+	"kn/iron-fence-border-gate": "gate", "kn/lightpost-single": "lamp", "kn/coffin-old": "coffin",
+	"kn/stone-wall": "wall", "kn/stone-wall-damaged": "wall_broken", "kn/stone-wall-column": "wall_tower", "arch_gate": "gate_arch"}
 const OWN_GEAR := {"Skeleton_Blade": "blade", "Skeleton_Axe": "bone_axe", "Skeleton_Staff": "skull_staff", "Skeleton_Crossbow": "bone_crossbow",
 	"Skeleton_Quiver": "quiver", "Skeleton_Arrow_Half": "arrow", "Skeleton_Arrow_Broken_Half": "arrow_broken",
 	"Skeleton_Shield_Large_A": "shield_skull", "Skeleton_Shield_Large_B": "shield_spiked", "Skeleton_Shield_Small_A": "shield_round",
@@ -206,6 +207,8 @@ static func prop(name: String) -> Node3D:
 static func _prop_path(name: String) -> String:
 	if OWN_OF.has(name):
 		return OWN + str(OWN_OF[name]) + ".glb"
+	if name.begins_with("own/"):   # a model of ours that never had a pack piece before it
+		return OWN + name.substr(4) + ".glb"
 	return KENNEY + name.substr(3) + ".glb" if name.begins_with("kn/") else ROOT + "props/" + name + ".gltf"
 
 

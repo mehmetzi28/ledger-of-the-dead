@@ -5,7 +5,7 @@ Units follow KayKit's (a gravestone about 2 high, the crypt 6 x 8), fronts look 
 import sys, math
 sys.path.insert(0, sys.argv[0].rsplit("/", 1)[0])
 from kit import *
-import arms
+import arms, town
 OUT = sys.argv[1]
 only = sys.argv[2:]
 
@@ -219,7 +219,7 @@ def crypt():
         box("stone2", .5, .5, .55, T(x * 1.75, -3.7, .29), .05, .015, .8)
         for k in range(3):
             tube("bone", [(x * 1.75 + (k - 1) * .13, -3.7 + (k % 2) * .1, .8), (x * 1.75 + (k - 1) * .13, -3.7 + (k % 2) * .1, .98 + .1 * (k % 2))], .055, 6)
-    finish("crypt", OUT + "/crypt.glb", moss=.75, glow=True, dist=1.8, seed=2, sink=0)
+    finish("crypt", OUT + "/crypt.glb", moss=.75, glow=True, dist=1.8, seed=2, sink=0, gain=1.35)
 
 
 def blade():
@@ -555,6 +555,6 @@ def shrine():
 for f in (lancet_stone, ring_cross, mourner, crypt, blade, round_stone, shoulder, wide_stone, roofed, broken, wood_cross, calvary, obelisk, urn, vault, fences, lamp, coffins, shrine):
     if not only or f.__name__ in only:
         f()
-for f in arms.ALL:
+for f in arms.ALL + town.ALL:
     if not only or f.__name__ in only:
         f(OUT)
