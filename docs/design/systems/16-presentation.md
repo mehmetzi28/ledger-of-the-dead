@@ -8,7 +8,7 @@ front in a fight) and drawn panels on the right. The look is set in
 ## The screen
 
 - **Top band** (`main.gd`, `hud.gd top_chips`): the moon and day, three candles for the day's watches, gold, the day's
-  weather and season (once seen), the place's name, and Options / Speed / Menu.
+  weather and season (once seen), the place's name, and Options / Speed (the way back to the title is Main menu, on the Options panel).
 - **Rail** (left, `main.gd`; `L_Screens.goals_place`, `status_place`): *What next* (the next objective and goal cards)
   and *Status* (title, the hero's stats, corruption). Notices and the dawn report sit at the top of the sheet.
 - **Hero plate** (`hud.gd hero_plate`): a medallion with the level, HP and mana bars (an HP ghost bar drains after a
