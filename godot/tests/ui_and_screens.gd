@@ -3592,6 +3592,28 @@ static func _top():
 		J.fcall(_a10.ok, [seen.has("Skeleton_Shield_Large_B") and seen.has("Skeleton_Quiver") and seen.has("axe_2handed"), "the sets are used"])
 		J.fcall(_a10.ok, [KK.arms_of("skeleton_warrior", "vanguard", "a") != KK.arms_of("skeleton_warrior", "vanguard", "b") or KK.arms_of("skeleton_warrior", "vanguard", "c") != KK.arms_of("skeleton_warrior", "vanguard", "d"), "a row is not armed alike"])
 	])
+	LT_GameTests.test("Page reader (C5): text, styles, buttons and boxes read from HTML", func():
+		var G = LT_GameTests
+		var read := func(html: String) -> Array: return L_PageReader.view0(html)
+		var act: String = L_UiInput.ACTIONS.keys()[0]
+		G.eq(L_PageReader.plain("<b>Bone</b> &amp; <kbd>Q</kbd> ash &#33;"), "Bone & ash !", "plain text: no key hints, entities read")
+		var p: Dictionary = read.call("<div>One <b>two</b>  <b>three</b></div>")[0]
+		G.eq(p["text"], "One two three", "a plain box around one paragraph is the paragraph")
+		G.eq(str(p["r"].map(func(r): return r.get("b"))), str([null, 1.0, null, 1.0]), "its bold runs")
+		var hidden: Array = read.call("<p>seen</p><p aria-hidden=\"true\">no<p>nor this</p></p><p style=\"display:none\">no</p><svg><text>no</text></svg><p>end</p>")
+		G.eq(str(hidden.map(func(n): return n["text"])), str(["seen", "end"]), "hidden parts are left out")
+		var b: Dictionary = read.call("<button data-a=\"%s\" data-k=\"3\" title=\"why not\" title=\"what\" disabled class=\"btn small\">Go <span>on</span></button>" % act)[0]
+		G.eq(str([b["t"], b["a"], b["k"], b["on"], b["tip"], b["label"], b["k2"]]), str(["btn", act, "3", false, "why not", "Go on", ["small"]]), "a button; of two hints the first counts")
+		var only: Array = L_PageReader.buttons("<p>x <svg><g data-a=\"%s\"/></svg></p><button data-a=\"%s\"><svg></svg></button><button data-a=\"nothing\">no</button>" % [act, act])
+		G.eq(only.size(), 1.0, "only what can be pressed")
+		G.eq(only[0]["label"], "", "a button of only a picture has no words")
+		var box: Dictionary = read.call("<div style=\"display:grid;grid-template-columns:20px 1fr auto;gap:6px;border:2px solid #abc;padding:1px 2px\"><p>a</p><p>b</p></div>")[0]
+		G.eq(str([box["L"], box["tr"], box["gap"], box["bd"], box["bw"], box["pad"]]), str(["g", [20.0, "f", "a"], 6.0, "#aabbccff", [2.0, 2.0, 2.0, 2.0], [1.0, 2.0, 1.0, 2.0]]), "a grid's columns, gap, border and padding")
+		G.eq(L_PageStyle.colour("color-mix(in srgb, #ff0000 50%, transparent)"), "#ff000080", "mixed colours")
+		G.eq(L_PageStyle.colour("rgba(10,20,30,.5)"), "#0a141e80", "colours by number")
+		var whole := "<div>a</div><section><p>b</p></section>"
+		G.eq(L_PageReader.top_blocks(whole).size(), 2.0, "a page's top-level blocks")
+		G.eq(str(L_PageReader.view_blocks(whole)), str(read.call(whole)), "read by blocks or whole, the same"))
 
 static var _RE0 = J.re("gearbtn[^>]*disabled", "")
 static var _RE1 = J.re("Healing", "")

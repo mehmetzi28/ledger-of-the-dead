@@ -17,7 +17,7 @@ Ledger of the Dead: a necromancer RPG made in Godot 4.8. Since the cut-over (R53
 - Builds (local only, never uploaded): `godot --headless --path godot --export-release Linux ../build/linux/ledger-of-the-dead.x86_64` (and `Windows`).
 
 ## Rules
-- The code in `godot/game` keeps JavaScript's semantics through `J` until R54 rewrites each system into plain typed GDScript. In that style, `undefined` and `null` are both `null`: never write logic that tells them apart.
+- The code in `godot/game` keeps JavaScript's semantics through `J` until a rewrite (R54, C5) turns a system into plain typed GDScript. In that style, `undefined` and `null` are both `null`: never write logic that tells them apart.
 - Saves: the client keeps `user://lotd-save.json`, written only through `scripts/saves.gd` (never in place, so a crash cannot empty it); codes and old browser save files must keep loading. Every load goes through `normalizeSave` and `applyLoaded`. Save-fix functions run while `S` is null, so they must not read the live save.
 - New damage sources must pass a damage type to `hurtFoe`/`hurtAlly`. A new boss move needs a `BOSS_CUE` entry (`fx_cues.gd`).
 - A new page goes in `HOMES` and `HOME_PANEL`; a new building needs a `TOWN_PLAN` spot. Words in the glossary `TERMS` must not appear in player text.
