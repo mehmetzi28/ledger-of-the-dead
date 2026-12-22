@@ -11,6 +11,7 @@ COL = {
     "window": "eeb25c", "rose": "e8864a", "brew": "6fae74", "furnace": "f0a04c", "violet": "b45ce0", "black": "3a343c", "dirt": "5e4f3f", "moon": "4d6460", "eyes": "ff5a30", "fire": "ff6a14", "heat": "ffb43c", "rift": "9fe8c8", "glow": "5f9a74", "wood": "76634f",
     "fir": "4e5f47", "fir2": "3f4d3f", "bark": "5f5145", "bark2": "6c6056", "leaf": "583a33", "leaf2": "46302c", "grass": "6b6c48", "grass2": "85774f", "fern": "5a6b45", "cap": "75503e",
     "fur": "6a5c4e", "fur2": "4c4239", "hide": "6e6350", "ratskin": "8d6a5c", "chitin": "655b49", "chitin2": "4a4038", "devil": "6b3a30", "devil2": "4a2a26", "troll": "6a6d52", "troll2": "525541", "gem": "8da89e", "gem2": "5f7a74", "maw": "6e2f33", "membrane": "5a3a35",
+    "weed": "4c5145", "verdigris": "6b736b", "dyed": "565250", "dyed2": "3f3c3a", "robe": "a8a4a2",
     "flesh": "877f6a", "pallor": "9c8f7c", "tan": "8a6b52", "shroud": "8b8c83", "shroud2": "6d6e68", "wine": "6e3531", "wine2": "55302c",
 }
 parts = []
@@ -302,11 +303,13 @@ def finish(name, out, moss=0.0, grime=0.3, glow=False, shade=0.62, dist=1.2, see
     lamp = glow if isinstance(glow, str) else "glow"   # which paint gives light
     gi = names.index(lamp) if lamp in names else -1
     hot = names.index("heat") if glow and "heat" in names else -1   # a flame's heart: a second light of its own
-    lit = [1 if f.material_index == gi and glow else 2 if f.material_index == hot and glow else 0 for f in bm.faces]
+    dye = names.index("robe") if "robe" in names else -1   # cloth the game dyes by itself
+    last = 1 + bool(glow) + (hot >= 0)
+    lit = [1 if f.material_index == gi and glow else 2 if f.material_index == hot and glow else last if f.material_index == dye else 0 for f in bm.faces]
     bm.to_mesh(me)
     bm.free()
     me.materials.clear()
-    for nm in ["own_painted"] + (["own_glow"] if glow else []) + (["own_heat"] if hot >= 0 else []):
+    for nm in ["own_painted"] + (["own_glow"] if glow else []) + (["own_heat"] if hot >= 0 else []) + (["own_robe"] if dye >= 0 else []):
         m = bpy.data.materials.new(nm)
         m.use_nodes = True
         b = m.node_tree.nodes.get("Principled BSDF")

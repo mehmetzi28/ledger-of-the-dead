@@ -44,6 +44,7 @@ const Hud = preload("res://scripts/hud.gd")
 const Vfx = preload("res://scripts/vfx.gd")
 const ModelS = preload("res://scripts/model.gd")
 const SoundS = preload("res://scripts/sound.gd")
+const PicsS = preload("res://scripts/pics.gd")
 const GuideS = preload("res://scripts/guide.gd")
 const Saves = preload("res://scripts/saves.gd")   # C1: the save files on disk
 const SETTINGS_PATH := "user://settings.json"
@@ -430,13 +431,7 @@ func _fetch_ids(ids: Array) -> void:
 	var r := Bridge.call_cmd({"cmd": "svgs", "ids": want})
 	var svgs: Array = r.data.svg if r.get("ok", false) else []
 	for i in want.size():
-		var tex: Texture2D = null
-		if i < svgs.size() and str(svgs[i]) != "":
-			var img := Image.new()
-			if img.load_svg_from_string(str(svgs[i]), 1.25) == Error.OK:
-				img.generate_mipmaps()
-				tex = ImageTexture.create_from_image(img)
-		_pics[want[i]] = tex
+		_pics[want[i]] = PicsS.texture(str(svgs[i]), 128 if str(svgs[i]).contains("data-pic") else 80) if i < svgs.size() else null
 
 
 func _pic(ic: Dictionary) -> Texture2D:
