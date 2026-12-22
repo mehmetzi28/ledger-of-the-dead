@@ -25,6 +25,7 @@ signal changed
 signal stepped_down(level: String)   # Auto lowered the level by itself
 
 const SETTINGS_PATH := "user://settings.json"
+const Saves = preload("res://scripts/saves.gd")
 const LEVELS := ["low", "medium", "high"]
 const PRESETS := {
 	"low": {"shadows": 0, "lights": 4, "scale": 0.67, "effects": 0.4, "glow": false, "msaa": 0},
@@ -307,6 +308,4 @@ func _save(kv: Dictionary) -> void:
 		return
 	var st := _settings()
 	st.merge(kv, true)
-	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify(st))
+	Saves.put(SETTINGS_PATH, JSON.stringify(st))

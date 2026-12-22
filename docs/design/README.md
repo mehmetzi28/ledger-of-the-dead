@@ -33,7 +33,8 @@ Outside this folder: [docs/source-map.md](../source-map.md) (which file holds wh
 - **Merge on green**: open the PR, wait for CI, merge it yourself, and start the next round at once from a fresh `main`.
 - **No new systems for now** (2026-12-03): connect and polish what exists. The parking lot in 05 waits for his go.
 - **Balance only with the bots**, and the big passes after the rounds that change the numbers.
-- **Art**: our own code or CC0 packs, darkened to the palette; never another game's look.
+- **Art** (2026-12-22): every model is our own, made in Blender with more detail; no new packs. Never another game's look.
+- **Roadmap** (2026-12-22): art redo, polish, quality of life and bug hunts only; nothing new is added.
 
 ## How a round works
 
