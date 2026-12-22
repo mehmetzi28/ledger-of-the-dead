@@ -45,6 +45,7 @@ const Hud = preload("res://scripts/hud.gd")
 const Vfx = preload("res://scripts/vfx.gd")
 const ModelS = preload("res://scripts/model.gd")
 const SoundS = preload("res://scripts/sound.gd")
+const PicsS = preload("res://scripts/pics.gd")
 const GuideS = preload("res://scripts/guide.gd")
 const Saves = preload("res://scripts/saves.gd")   # C1: the save files on disk
 const SETTINGS_PATH := "user://settings.json"
@@ -431,13 +432,7 @@ func _fetch_ids(ids: Array) -> void:
 	var r := Bridge.call_cmd({"cmd": "svgs", "ids": want})
 	var svgs: Array = r.data.svg if r.get("ok", false) else []
 	for i in want.size():
-		var tex: Texture2D = null
-		if i < svgs.size() and str(svgs[i]) != "":
-			var img := Image.new()
-			if img.load_svg_from_string(str(svgs[i]), 1.25) == Error.OK:
-				img.generate_mipmaps()
-				tex = ImageTexture.create_from_image(img)
-		_pics[want[i]] = tex
+		_pics[want[i]] = PicsS.texture(str(svgs[i]), 128 if str(svgs[i]).contains("data-pic") else 80) if i < svgs.size() else null
 
 
 func _pic(ic: Dictionary) -> Texture2D:
@@ -1049,6 +1044,7 @@ func _keys_row(pairs: Array) -> Control:
 		sb.content_margin_top = 2
 		sb.content_margin_bottom = 3
 		cap.add_theme_stylebox_override("panel", sb)
+		cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var k := Label.new()
 		k.text = str(p[0])
@@ -1916,7 +1912,7 @@ func _keep_scroll() -> void:   # before the page is drawn: where is the reader, 
 	var sc: ScrollContainer = _sheet_box.get_parent()
 	var now := _where()
 	var scr: Dictionary = state.get("screens", {}) if state.get("screens") is Dictionary else {}
-	var over: bool = scr.has("board") or scr.has("dawn")
+	var over: bool = scr.has("board") or scr.has("dnboard")
 	var opened := over and not _over
 	_over = over
 	if now != _at:
@@ -2884,9 +2880,9 @@ func _smoke_keys() -> String:
 		for i in 6:   # the page's last blocks, and the scroll after them
 			await get_tree().process_frame
 	var sc: ScrollContainer = _sheet_box.get_parent()
-	if state.screens.has("dawn"):
+	if state.screens.has("dnboard"):
 		await key.call(KEY_ENTER)
-		if state.screens.has("dawn"):
+		if state.screens.has("dnboard"):
 			return "Enter does not close the dawn"
 	var sk := RegEx.create_from_string("\"_sk\":\\[[^\\]]*\\],?")   # the drawing's own notes on the page: not what it says
 	var said := func() -> String: return sk.sub(JSON.stringify([state.page, state.screens]), "", true)

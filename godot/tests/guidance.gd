@@ -2177,6 +2177,53 @@ static func _top():
 		G2.eq(sent, 1, "and marches without a press more")
 		G2.eq(str(again), str(mine), "the next order starts from the squad last sent")
 		G2.eq(full, J.n(L_GameBrew.beltMax()), "one press fills the belt"))
+	# B6: the town houses' boards and the dawn (game/screens_houses.gd)
+	LT_GameTests.test("Town house boards (B6): the Pit takes fighters and an order, the crypt opens a room or a place to dig, the Library changes a post, a god's altar opens, the dawn's plan fills and empties", func():
+		var was: bool = L_Screens.native
+		var ui := {}
+		for k in ["mkp", "confirm", "crSel", "pitSel", "pitTac", "pitBet", "apsel"]:
+			ui[k] = J.g(L_UiIcons.ui, k)
+			L_UiIcons.ui[k] = null
+		var save: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/saves/day101.json"))
+		save.pit.rank = 20.0
+		save.pit.beat = range(20).map(func(i): return float(i))
+		save.faith = null
+		L_GameData.S = L_GamePlayer.normalizeSave(save)
+		L_Screens.native = true
+		var A: Dictionary = L_UiInput.ACTIONS
+		var draw := func(page: Callable, key: String) -> Dictionary:
+			page.call()
+			return L_Screens.data()[key]
+		var p0: Dictionary = draw.call(L_ScreensHouses.pit_html, "ptboard")
+		for t in p0.bout.pool.slice(0, 3):
+			J.fcall(A[t.a], [t.k])
+		J.fcall(A["pittac"], ["fury"])
+		var p1: Dictionary = draw.call(L_ScreensHouses.pit_html, "ptboard")
+		var c0: Dictionary = draw.call(L_ScreensHouses.crypt_html, "crboard")
+		J.fcall(A["crsel"], [c0.dig.k])
+		var c1: Dictionary = draw.call(L_ScreensHouses.crypt_html, "crboard")
+		J.fcall(A["apset"], ["0|rest"])
+		var l1: Dictionary = draw.call(L_ScreensHouses.library_html, "lbboard")
+		J.fcall(A["mkpick"], ["god|vesh"])
+		var g1: Dictionary = draw.call(L_ScreensHouses.temple_html, "tpboard")
+		var d0: Dictionary = draw.call(L_ScreensHouses.dawn_html, "dnboard")
+		J.fcall(A[d0.opts[0].a], [d0.opts[0].k])
+		var d1: Dictionary = draw.call(L_ScreensHouses.dawn_html, "dnboard")
+		J.fcall(A[d1.watches[0].a], [d1.watches[0].k])
+		var d2: Dictionary = draw.call(L_ScreensHouses.dawn_html, "dnboard")
+		for k in ui:
+			L_UiIcons.ui[k] = ui[k]
+		L_Screens.native = was
+		var G3 = LT_GameTests
+		var chosen := func(l: Array) -> int: return l.filter(func(t): return t.get("sel", false)).size()
+		G3.eq(chosen.call(p0.bout.pool), 0, "no one is picked for the bout yet")
+		G3.eq(chosen.call(p1.bout.pool), 3, "three presses pick three fighters")
+		G3.eq(p1.bout.tacs.filter(func(t): return t.sel)[0].g, "fury", "and an order")
+		G3.eq(c0.pan.i, 0, "the crypt opens on its first room")
+		G3.ok(c1.dig.sel and c1.pan.dig and c1.pan.kinds.size() == 6, "the bare rock opens the six kinds of room")
+		G3.eq(l1.jobs.posts.filter(func(t): return t.sel)[0].g, "rest", "the apprentice rests")
+		G3.eq(g1.god.id, "vesh", "the altar's god is on the card")
+		G3.ok(not d0.watches[0].get("g", "") and d1.watches[0].get("g", "") and not d2.watches[0].get("g", ""), "a plan fills the first watch, pressed again it is empty"))
 	LT_GameTests.test("Ledger and Codex (B5): the folded tabs open their views, every page fills on a new game and a long one, a typed word finds its cards, no Codex word is lost", func():
 		var was: bool = L_Screens.native
 		var ui := {}

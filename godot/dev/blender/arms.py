@@ -215,6 +215,77 @@ def skull_staff(out):
     done("skull_staff", out)
 
 
+def _hero_staff(name, seed, top):
+    """The necromancer's other staffs (cosmetics): the same spine under another head."""
+    reset(seed)
+    tube("wood", [(0, 0, -.85), (.012, 0, -.3), (-.012, 0, .2), (0, 0, .62)], [.034, .044, .042, .046], 6, None, .004)
+    for i in range(4):
+        z = .5 + i * .07
+        box("bone" if i % 2 else "bone2", .1, .1, .055, T(0, 0, z), .018, .003, .85)
+        box("bone2", .034, .075, .03, T(0, .07, z + .01, rx=-.4), 0)
+    grip(-.12, .16, .045, turns=5)
+    ring8("iron", .36, .066, .07)
+    tube("iron", [(0, 0, -.74), (0, 0, -.88)], [.052, .012], 6)
+    top()
+
+
+def staff_lantern(out):
+    """A crypt lantern hung in its own cage at the staff's head."""
+    def top():
+        ring8("gold", .78, .1, .05)
+        shell = lambda c, rows, n=8: rings(c, [[Vector((r * math.cos((i + .5) * math.tau / n), r * math.sin((i + .5) * math.tau / n), z)) for i in range(n)] for z, r in rows], None)
+        shell("iron", [(.82, .13), (.86, .15), (.87, .05)])
+        shell("iron", [(1.16, .17), (1.19, .18), (1.28, .08), (1.32, .03), (1.36, .035), (1.4, .004)])
+        for i in range(6):
+            a = i * math.tau / 6
+            tube("iron", [(.13 * math.cos(a), .13 * math.sin(a), .85), (.165 * math.cos(a), .165 * math.sin(a), 1.0), (.15 * math.cos(a), .15 * math.sin(a), 1.18)], .013, 4)
+            tube("gold", [(.165 * math.cos(a), .165 * math.sin(a), 1.17), (.22 * math.cos(a), .22 * math.sin(a), 1.15), (.23 * math.cos(a), .23 * math.sin(a), 1.2)], [.012, .012, .002], 4)
+        ring8("gold", .99, .172, .025, n=12)
+        tube("page", [(0, 0, .86), (.005, 0, .95)], [.05, .045], 7)
+    _hero_staff("staff_lantern", 224, top)
+    done("staff_lantern", out)
+
+
+def staff_quill(out):
+    """A great black-shafted quill, its split nib down in an inkhorn of bone, Ledger pages tied below."""
+    def top():
+        cup = lambda c, rows: rings(c, [[Vector((r * math.cos(k * math.tau / 8), r * math.sin(k * math.tau / 8), z)) for k in range(8)] for z, r in rows], None)
+        cup("bone", ((.76, .05), (.82, .1), (.92, .085), (.94, .07), (.9, .05)))
+        cup("ink", ((.89, .06), (.915, .06)))
+        P = [(0, 0, .9), (.01, 0, 1.1), (.05, 0, 1.4), (.13, 0, 1.68)]
+        tube("ink", P, [.016, .018, .013, .003], 5)
+        for s in (-1, 1):
+            for i in range(9):
+                t = i / 8
+                z = 1.0 + t * .6
+                x = .005 + .125 * t ** 1.8
+                w = (.15 if s < 0 else .11) * math.sin(math.pi * min(1, .28 + t * .68))
+                prism("page" if i % 4 else "bone2", [(0, 0), (s * w, .06), (s * w * .9, .13), (0, .1)], -.008, .008, T(x, 0, z, ry=.12 + t * .25), 0, .004)
+        for i, a in enumerate((-.5, .4, 2.6)):
+            prism("page", [(-.045, 0), (.045, 0), (.05, -.2), (.015, -.17), (-.01, -.215), (-.045, -.18)], -.004, .004, T(.06 * math.sin(a), -.06 * math.cos(a), .74 - i * .03, rz=a, rx=-.15), 0, .004)
+        tube("string", [(.06 * math.cos(i * .9), .06 * math.sin(i * .9), .73 + .004 * i) for i in range(9)], .01, 4)
+    _hero_staff("staff_quill", 225, top)
+    done("staff_quill", out)
+
+
+def staff_crown(out):
+    """A dead king's crown riding on a clawed bone hand."""
+    def top():
+        for i in range(5):
+            a = i * math.tau / 5 + .3
+            f = lambda r, z: (r * math.cos(a), r * math.sin(a), z)
+            tube("bone", [f(.03, .76), f(.1, .86), f(.17, .95), f(.16, 1.06)], [.028, .022, .018, .004], 5)
+        rings("gold", [[Vector((r * math.cos(k * math.tau / 14), r * math.sin(k * math.tau / 14), z)) for k in range(14)] for z, r in ((.96, .19), (.96, .215), (1.05, .225), (1.05, .2), (.96, .19))], None)
+        for k in range(8):
+            a = k * math.tau / 8
+            h = .2 if k % 2 == 0 else .11
+            prism("gold", [(-.035, 0), (.035, 0), (.012, h * .6), (0, h), (-.012, h * .6)], -.01, .01, T(.21 * math.cos(a), .21 * math.sin(a), 1.04, rz=a + math.pi / 2, rx=-.12), .003)
+            ball("wine" if k % 2 else "bone", .022, T(.226 * math.cos(a), .226 * math.sin(a), 1.005), 0)
+        ring8("rust", .97, .225, .02, n=14)
+    _hero_staff("staff_crown", 226, top)
+    done("staff_crown", out)
+
+
 def wand(out):
     """A finger-bone wand on a carved handle."""
     reset(227)
@@ -576,4 +647,4 @@ def hell_blade(out):
     finish("hell_blade", out + "/hell_blade.glb", **ARMS, glow="furnace")
 
 
-ALL = (sword, greatsword, axe, greataxe, bone_axe, dagger, staff, skull_staff, wand, book, shields, bow, crossbows, quiver, arrows, key_mace, cinder_sword, crozier, sceptre, brand, torch_great, gnaw_axe, headsman, hook_chain, hell_blade)
+ALL = (sword, greatsword, axe, greataxe, bone_axe, dagger, staff, skull_staff, staff_lantern, staff_quill, staff_crown, wand, book, shields, bow, crossbows, quiver, arrows, key_mace, cinder_sword, crozier, sceptre, brand, torch_great, gnaw_axe, headsman, hook_chain, hell_blade)

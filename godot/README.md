@@ -36,10 +36,11 @@ field and Models/Paintings are on the Options panel (top bar, the title screen, 
 | `scripts/folk.gd` | Who moves about on the town and valley maps (R112): your dead at their trades, guards, the reserve on the wall, repair crews, squads, nemeses, the siege column, villagers and crows. The pointer on one shows its name and what it is doing. Fewer on lower graphics. |
 | `scripts/dress.gd` | The still pieces of the same two maps (R112): each building's tools and level banners, ruins, unpaid buildings, siege works, and how each valley place looks in its state. |
 | `scripts/main.gd` | The title screen, the top bar, the action bar, the log, banners, the Options panel, and the sheet and rail where every other screen is drawn. |
-| `scripts/screens.gd` | The native screens (market, army, items, skills, gates, bestiary, raise, Pit, Temple, crypt...) and the fight's command bar, drawn from `L_Screens` data. |
+| `scripts/screens.gd` | The native screens (market, army, items, skills, gates, bestiary, raise...) and the fight's command bar, drawn from `L_Screens` data. |
 | `scripts/screens_army.gd` | The army's five pages (Army, Charms, Flesh Pit, Workshop, Garden), from `L_ScreensArmy` data. |
 | `scripts/screens_hero.gd` | The hero's six pages (Skills, Gear, Heartforge, Brewing, Scars, Purse), from `L_ScreensHero` data. |
 | `scripts/screens_ledger.gd` | The Ledger's six pages (Story, Memorial, Collection, Records, Bestiary, Codex), from `L_ScreensLedger` data. |
+| `scripts/screens_houses.gd` | The town houses' pages (Pit, crypt, Library, Temple) and the dawn, from `L_ScreensHouses` data. |
 | `scripts/guide.gd` | R105: the first hour's guide on screen: the welcome, one card over the field (a tip or the next first step, from `state.guide`), a gold ring on the button it means (controls wear their press as meta `ak`), and "New" seals on the tabs of systems just opened. |
 | `scripts/hud.gd` | The hero plate (medallion, HP and mana bars, XP), the top chips (day, watches, gold, weather), and a fight's room pips and corner signs (R115). |
 | `scripts/page.gd` | Lays the other screens out from the layout tree: rows, columns, grids and framed windows around styled text, the painted icons, stat glyphs and coins inline, buttons, dropdowns, text fields, bars and folds. |
@@ -56,13 +57,14 @@ tables, and the client's own few words go through them too (`tr`). Nothing is tr
 ```
 godot --headless --path godot --import          # once, and after adding a class_name (or Godot hangs on a parse error)
 godot --headless --path godot -- --smoke        # loads the day 26 save, fights a room, checks the field, goes home
-python3 godot/dev/tests_par.py [filter]                              # the 787 game tests, one Godot per core (GODOT=path, J=n)
+python3 godot/dev/tests_par.py [filter]                              # the 810 game tests, one Godot per core (GODOT=path, J=n)
 godot --headless --path godot -s res://dev/tests.gd [-- filter]     # the same on one core (--shard=k/n: every n-th test)
 godot --headless --path godot -s res://dev/bots.gd -- '{"bots":2,"days":30,"modes":["market"]}'   # the balance bot
 godot --headless --path godot -s res://dev/viewcheck.gd             # the page reader against its translated original
 xvfb-run -a godot --path godot --rendering-driver opengl3 -s res://dev/gallery.gd -- --out=/tmp/g.png [--kits=0]   # every creature body in a row (art review)
 godot --headless --path godot -- --hunt=80 --seed=3 --save=res://tests/fixtures/saves/day101.json   # 80 random presses on drawn buttons
 godot --headless --path godot -s res://dev/fuzz.gd -- --save=PATH --n=3000 --seed=1 [--lang=tr] [--ngp=K] [--out=PATH]   # random presses on the rules alone
+godot --headless --path godot -s res://dev/presses.gd -- --save=PATH [--days=2] [--list]   # how many presses a normal day takes, and how many have a key
 ```
 
 `dev/fuzz.gd` presses what the page, rail and fight bar offer straight on the rules (about 10 a second, so a few thousand

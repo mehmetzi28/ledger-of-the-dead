@@ -1425,17 +1425,6 @@ static func notes_place(ns, acts: String) -> String:
 	_lists["notes"] = {"k": "notes", "notes": L_, "acts": _btns(_tree("<div>" + acts + "</div>"))}
 	return _place("notes")
 
-# R69: the dawn page's "What happened": a card a system, its sign, name, first report, the rest folded, Open
-static func dawn_place(grp: Array) -> String:
-	var L_ := []
-	for g in grp:
-		var bodies := []
-		for m in g.ms: bodies.append(_tree("<p>" + J.s(m) + "</p>"))
-		L_.append({"s": g.s, "name": tx(g.name), "c": g.c, "bodies": bodies, "go": g.go, "open": tx("Open"),
-			"more": tx(str(bodies.size() - 1) + " more") if bodies.size() > 1 else ""})
-	_lists["dawn"] = {"k": "dawn", "groups": L_}
-	return _place("dawn")
-
 static func prep_place(kind: String, name: String, ts: Array) -> String:   # R69: a run prep row (ui_valley)
 	var key := "prep:" + kind
 	_lists[key] = {"k": "prep", "kind": kind, "name": name, "tiles": ts}
@@ -1465,119 +1454,20 @@ static func picks(kind: String, list, html) -> Variant:
 		var t := {"a": J.s(b.get("a")), "k": b.get("k"), "label": J.s(b.get("label")), "on": b.get("on", true), "tip": J.s(b.get("tip", "")), "sel": b.get("sel", false)}
 		var x = L_[j] if j < L_.size() else null
 		if x != null:
-			if kind == "crpost":   # a posted minion: its face, its name, the button's own word under it
-				t["ic"] = _ic(L_UiIcons.ico(J.g(x, "kind"), J.g(x, "rankI"), x))
-				t["sub"] = t.label
-				t["label"] = J.s(J.g(x, "nick")) + " · " + tx("Lv") + " " + str(int(J.n(J.g(x, "lvl"))))
-			elif kind == "rcmd" or kind == "rsq" or kind == "pitf" or kind == "crfree":
+			if kind == "rcmd" or kind == "rsq":
 				t["ic"] = _ic(L_UiIcons.ico(J.g(x, "kind") if J.t(J.g(x, "kind")) else J.g(x, "name"), J.g(x, "rankI"), x))
 			elif kind == "hunt":
 				t["ic"] = _ic(L_UiIcons.ico(x if x is String else J.g(x, "kind")))
-			elif kind == "ptac":
-				t["g"] = "tac:" + J.s(x)
-			elif kind == "task":
-				var tk := J.s(J.gi(x, 0.0)).split("|")
-				if tk.size() > 1:
-					t["rank"] = J.s(J.gi(L_GameData.RANKS, float(tk[1]))); t["ri"] = int(tk[1])
-				else:
-					t["g"] = tk[0]
 			elif J.eq(J.g(x, "k"), "gate"):
 				t["rank"] = J.s(J.gi(L_GameData.RANKS, J.g(x, "di"))); t["ri"] = int(J.n(J.g(x, "di")))
 				if J.t(J.g(x, "h")): t["tip"] = J.s(J.g(J.gi(L_GameData.DUNGEONS, J.g(x, "di")), "name")) + " · " + tx(J.g(J.gi(L_GameGateRules.HEAT, J.g(x, "h")), "name"))
 			else:
 				t["g"] = J.s(J.g(x, "k"))
-		elif kind == "task" and t.a == "apsel":
-			t["g"] = "study"
-		if kind == "pitrr": t["g"] = "tend"   # a trait reroll: the traits' sign
-		if kind == "crtype" or kind == "cradd" or kind == "crtrap":   # the crypt's room kinds and traps, by the button's key
-			var last := J.s(t.k).get_slice(":", J.s(t.k).get_slice_count(":") - 1)
-			t["g"] = ("trap:" if kind == "crtrap" else "room:") + last
-			if t.a == "cruntrap": t["sel"] = true
 		tiles.append(t)
 	if tiles.is_empty(): return html
 	var key := "pick:" + str(active.size())
 	_lists[key] = {"k": "picks", "kind": kind, "tiles": tiles}
 	return _place(key)
-
-# ------------------------------------------------------------------ The Bone Pit (R61 A)
-# Pit champions as cards: rank ribbon, name, level, their team as portraits with traits, and the buttons that go with them.
-# kind "shop": token shop bodies (buttons grouped by data-k = champion); kind "vs": the day's exhibition (two cards, the odds,
-# one bet button each, zipped in order).
-static func pit_champs(kind: String, ids, html, odds = null) -> Variant:
-	if not native: return html
-	var bs := _btns(_tree(J.s(html)))
-	var cards := []
-	var L_: Array = J.to_array(ids)
-	for j in L_.size():
-		var i = L_[j]
-		var C = J.gi(L_GamePit.PIT_CHAMPS, i)
-		if C == null: continue
-		var team := []
-		for p in J.to_array(J.gi(C, 1.0)):
-			var kn = J.gi(p, 0.0)
-			var tr_ = J.gi(p, 1.0)
-			var I = L_GamePit.pitKindInfo(kn)
-			team.append({"ic": _ic(L_UiIcons.ico(kn, J.g(I, "rankI"))), "kind": tx(kn), "role": J.s(J.g(I, "role")),
-				"tr": (tx(J.gi(L_GamePit.PIT_TR, tr_)) if J.t(tr_) else "")})
-		var ri = L_GamePit.pitRankOf(i)
-		var acts := []
-		for bi in bs.size():
-			var b: Dictionary = bs[bi]
-			if (kind == "vs" and bi == j) or (kind != "vs" and J.s(b.get("k")) == J.s(i)):
-				acts.append(b)
-		cards.append({"i": int(J.n(i)), "name": tx(J.gi(C, 0.0)), "lvl": int(J.n(J.gi(C, 2.0))), "ri": int(J.n(ri)),
-			"rank": tx(J.gi(L_GamePit.PIT_RANKS, ri)) + " · " + tx("Lv") + " " + str(int(J.n(J.gi(C, 2.0)))), "team": team, "acts": acts})
-	if cards.is_empty(): return html
-	var key := "pit:" + kind
-	_lists[key] = {"k": "pitc", "kind": kind, "cards": cards, "odds": (J.n(odds) if odds != null else -1.0)}
-	return _place(key)
-
-# the next bout's opponent (a champion or a nemesis held in the Pit): one card, its fighters with role, attack and health
-static func pit_next(C, F, i, nem, html) -> Variant:
-	if not native: return html
-	var team := []
-	for f in J.to_array(F):
-		var I = L_GamePit.pitKindInfo(J.g(f, "kind"))
-		team.append({"ic": _ic(L_UiIcons.ico(J.g(f, "kind"), J.g(I, "rankI"))), "kind": tx(J.g(f, "kind")),
-			"tr": (tx(J.gi(L_GamePit.PIT_TR, J.g(f, "tr"))) if J.t(J.g(f, "tr")) else ""),
-			"stat": tx(J.g(J.gi(L_GameData.ROLES, J.g(f, "role")), "label")) + " · ATK " + str(int(J.n(J.g(f, "atk")))) + " · HP " + str(int(J.n(J.g(f, "maxHp"))))})
-	var ri := 4 if J.t(nem) else int(J.n(L_GamePit.pitRankOf(i)))
-	var lv := str(int(J.n(J.gi(C, 2.0))))
-	_lists["pit:next"] = {"k": "pitc", "kind": "next", "odds": -1.0, "cards": [{"i": (-1 if J.t(nem) else int(J.n(i))), "name": tx(J.gi(C, 0.0)), "lvl": int(J.n(J.gi(C, 2.0))), "ri": ri,
-		"rank": (tx("Nemesis") if J.t(nem) else tx(J.gi(L_GamePit.PIT_RANKS, ri))) + " · " + tx("Lv") + " " + lv, "team": team, "acts": []}]}
-	return _place("pit:next")
-
-# ------------------------------------------------------------------ The Temple (R61 B)
-# a god's card: a drawn sigil in the god's colour, name, rank pips and devotion (pc < 0: not sworn), the boons as a
-# ladder (lit up to the rank), the rest (domain, vow, deeds, reach, tomorrow's omen) as page trees, the oath button.
-static func god_place(id, k, pc, parts, html) -> Variant:
-	if not native: return html
-	var F = J.gi(L_GamePantheon.FAITH, id)
-	var boons := []
-	var B: Array = J.to_array(J.gi(L_GamePantheon.BOONS, id))
-	for i in B.size():
-		boons.append({"t": tx(J.g(B[i], "t")), "on": float(i) < J.n(k)})
-	var P: Array = J.to_array(parts)
-	var key := "god:" + J.s(id)
-	_lists[key] = {"k": "god", "id": J.s(id), "sig": J.s(J.g(F, "sig")), "type": J.s(J.g(F, "type")), "name": tx(J.g(F, "name")),
-		"rank": int(J.n(k)), "ranks": int(J.n(L_GamePantheon.DEV_RANKS)), "pc": J.n(pc), "l_rank": tx("rank"), "l_boons": tx("Boons"),
-		"top": _tree(J.s(P[0])), "rest": _tree(J.s(P[1])), "boons": boons, "acts": _btns(_tree(J.s(P[2])))}
-	return _place(key)
-
-# ------------------------------------------------------------------ The crypt (R62 A)
-# the rooms as a drawn plan, entrance to treasure: each a chamber with its kind's sign, posts and traps as pips, the chosen one lit
-static func crypt_plan(rooms, sel, html) -> Variant:
-	if not native: return html
-	var bs := _btns(_tree(J.s(html)))
-	var R: Array = J.to_array(rooms)
-	var out := []
-	for i in R.size():
-		var x = R[i]
-		var t := J.s(J.g(x, "t"))
-		out.append({"t": t, "name": tx(J.g(J.gi(L_GameCrypt.CR_ROOM, t), "name")), "posts": int(J.length_(L_GameCrypt.crPosts(float(i)))),
-			"traps": int(J.length_(J.g(x, "tr"))), "sel": i == int(J.n(sel)), "b": (bs[i] if i < bs.size() else {})})
-	_lists["crplan"] = {"k": "crplan", "rooms": out, "pmax": int(J.n(L_GameCrypt.CR_POST)), "tmax": int(J.n(L_GameCrypt.CR_TRAPS))}
-	return _place("crplan")
 
 # ------------------------------------------------------------------ The grave garden (R62 B)
 # a planted body: its face, a mound that sprouts as the days pass, the days to the level, the stage and the rot,

@@ -113,7 +113,7 @@ func _init() -> void:
 	J.mcall(br, "handle", [{"cmd": "seed", "n": 7.0}])
 	st = J.mcall(br, "handle", [{"cmd": "load_json", "save": J.json_parse(FileAccess.get_file_as_string(str(o.get("save"))))}]).state
 	for d in int(o.get("days", "2")):
-		if st.screens.has("dawn") and not b7: press("dawn", "dawnx")
+		if (st.screens.has("dawn") or st.screens.has("dnboard")) and not b7: press("dawn", "dawnx")
 		belt()
 		expedition()
 		var day := int(st.day)
