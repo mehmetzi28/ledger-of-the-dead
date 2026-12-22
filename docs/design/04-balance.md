@@ -29,7 +29,7 @@ bot (the Godot port plays the same dice, checked in R52 and at the cut-over).
 
 ## 4.2 Current measurements
 
-### R114, the build paths (Godot, 2026-12-22, seeds 7700-7707, 8 full bots; 100 days)
+### R114, the build paths (Godot, 2026-12-22, seeds 7700-7707, 8 full and 8 market bots; 100 days)
 
 [The round](rounds/R114-balance-the-build-paths.md): Bone, Frost and Rot reach the army, unique weapons keep their kind's rule, the Bone
 Altar costs half for a minion far under you, sieges a touch harder (`STIER_K`). Foes at the gates, in the Tower and the rival needed no change. Both columns are
@@ -37,7 +37,7 @@ the same eight seeds, the After one on the round's final rules.
 
 | Band | Target | Before (R113) | After | Met? |
 |---|---|---|---|---|
-| Full clears | 1-3 over market | 89% | 90% (E 89, D 84, C 78, B 81, A 82, S 97, SS 97) | @MKV@ |
+| Full clears | 1-3 over market | 89% | 90% (E 89, D 84, C 78, B 81, A 82, S 97, SS 97) | no: 1 under market |
 | Tower full | ~85-90 | 85.8 | 87.4 (84-89) | yes |
 | Sieges held | 80-87% | 89% of 63 | 91% of 64 | 4 over: watch (B19); 64 fights swing about +-4 |
 | Rival won | 65-75% | 75% | 79% | 4 over: watch (B18) |
@@ -45,8 +45,9 @@ the same eight seeds, the After one on the round's final rules.
 | Crypt raids repelled | 80-85% | 81% | 86% | 1 over |
 | Gold in the evening, days 81-100 | 10-20k | 9.9k | 8.2k (median 8.5k) | under: watch (B19) |
 | Abbey opened | about half | 7 of 8 | 7 of 8 | over: watch (B19) |
-| Market clears | ~85% | 90% | @MKC@ | @MKJ@ |
-| Tower market | ~78 | 79.4 | @MKT@ | |
+| Market clears | ~85% | 90% | 91% | 6 over: watch |
+| Tower market | ~78 | 79.4 | 80.6 | 3 over |
+| Gold in the evening, market bot (B3) | none | 56.9k (median 36.4k) | 59.8k (median 40.5k) | unchanged |
 
 The purse is now read every evening from day 81 (`gold.late`): one evening swings from 3k to 22k between bots.
 Even so eight bots only place it to about +-1k, and four variants of this round's gold rules read 8.2k, 9.2k, 9.9k and 10.2k:
@@ -292,7 +293,7 @@ Open problems first; the B-numbers are named by the roadmap.
 | # | Problem | Status / idea | Roadmap |
 |---|---|---|---|
 | B1 | `market` sits a few points over the ~85% target on gates | R41: C-A 78-85%; E and D stay at 90-91% (left easy for level-1 heroes); S 94-95% because the bot farms it 9-13 levels over. The aggregate reads 88-90% for that reason. Open only if the S farm should bite | R31, R41 |
-| B3 | Late gold surplus | Full bot ~14k at day 100 at R41 (target 10-20k, met since R33's sinks); 8.7k after R102, 10.8k after R104 (the purse is what empowering leaves, so it tracks the hero's level). The market bot, which ignores the side sinks, averages 27k in Godot (median 24k) | R4, R33, R104 |
+| B3 | Late gold surplus | Full bot ~14k at day 100 at R41 (target 10-20k, met since R33's sinks); 8.7k after R102, 10.8k after R104 (the purse is what empowering leaves, so it tracks the hero's level). The market bot, which ignores the side sinks, averages 27k in Godot (median 24k); every evening from day 81 it holds ~57k (median 36k), about the same after R114 | R4, R33, R104 |
 | B4 | The `full` bot's Rift depth (~13) is far below `market` (~31) because it spends days elsewhere | Measure the Rift with a dedicated probe, not the 100-day average | R9 |
 | B5 | Trial scores floor out for over-leveled players | Trials use Throne strength and a fair level per tier; foes carry kits. Revisit with boss kits | R1, R2 |
 | B6 | Balance has never been checked by a human | R41: still open, no log yet (see the play log table). The tool is ready: Records, Export play log, then the bot with `{"log":...}` (4.6) | R15, R41 |
