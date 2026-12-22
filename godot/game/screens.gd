@@ -1238,6 +1238,7 @@ static func picks(kind: String, list, html) -> Variant:
 					t["g"] = tk[0]
 			elif J.eq(J.g(x, "k"), "gate"):
 				t["rank"] = J.s(J.gi(L_GameData.RANKS, J.g(x, "di"))); t["ri"] = int(J.n(J.g(x, "di")))
+				if J.t(J.g(x, "h")): t["tip"] = J.s(J.g(J.gi(L_GameData.DUNGEONS, J.g(x, "di")), "name")) + " · " + tx(J.g(J.gi(L_GameGateRules.HEAT, J.g(x, "h")), "name"))
 			else:
 				t["g"] = J.s(J.g(x, "k"))
 		elif kind == "task" and t.a == "apsel":

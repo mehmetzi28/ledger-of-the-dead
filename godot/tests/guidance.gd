@@ -1997,6 +1997,23 @@ static func _top():
 		L_Screens.native = was
 		LT_GameTests.eq(seen[0], null, "unknown: the sign alone")
 		LT_GameTests.eq(seen[1], 12.0, "known: the number too"))
+	LT_GameTests.test("The Gates page shows every gate at once and opens the one you pick (B1)", func():
+		LT_GameTests.fresh()
+		var was: bool = L_Screens.native
+		var sel = J.g(L_UiIcons.ui, "gsel")
+		L_Screens.native = true
+		L_GameData.S.player["lvl"] = 14.0
+		var pics := []
+		for i in [0, 1]:
+			J.fcall(L_UiInput.ACTIONS["gpick"], [str(i)])
+			L_UiValley.gatesPageHTML()
+			pics.append(L_Screens.data())
+		L_UiIcons.ui["gsel"] = sel
+		L_Screens.native = was
+		LT_GameTests.eq(pics[0]["gboard"].tiles.size(), 6, "a doorway for every gate (the abbey stays hidden)")
+		for i in [0, 1]:
+			LT_GameTests.eq(pics[i]["gpan"].i, i, "the picked gate is the open one")
+			LT_GameTests.eq(str(pics[i]["gpan"].enter.k), str(i), "and Enter goes there"))
 	# R105: the first hour's guide (game/game_guide.gd): the welcome, cards and their pointers, the first steps, the seals
 	var G = LT_GameTests
 	G.test("Guide (R105): the welcome on a fresh game, tips with pointers, the first steps, Turkish, restarting, and New seals on opened systems", func():
