@@ -153,7 +153,7 @@ Phase 11 rounds join this table as they merge.
 | Richer low-poly scenes | A9 | this PR | Kenney's Graveyard Kit and more Halloween Bits in the darkened look: mausoleums, graves, lamp posts, stone walls, cobbles and clutter in the yard, town, rooms and valley; bats and rats; colder, lower light and ground fog ([08-art.md](08-art.md)) |
 | Tutorial bug hunt | fixes | #213 | the guide's ring no longer stays behind and its card leaves the title; town changes are saved as they are made; the keys the tips name work and Flee has none; the first steps' Later, count, last two steps and pointers |
 | Safe saves | C1 | #223 | killing the game while it saved left an empty save file (18 of 20 tries). Every save is now written beside the old one, read back and swapped in; the save before it and the first save of each of the last three days stay on disk; a damaged save opens the newest good one and says so; a game replaced by another is put aside and listed under *Bring a save*; a save that cannot be written says so |
-| Gates and valley pages | B1 | #PRNUM | every gate in one row of doorways, the picked one open below with its difficulties, prep and Enter; the same panel on the valley map, whose places are now signs by kind; the war table is one order card and lists a gate once; Rift, Tower and Trials start with the way in, rules folded; no rule changes |
+| Gates and valley pages | B1 | #225 | every gate in one row of doorways, the picked one open below with its difficulties, prep and Enter; the same panel on the valley map, whose places are now signs by kind; the war table is one order card and lists a gate once; Rift, Tower and Trials start with the way in, rules folded; no rule changes |
 
 ## Ride-alongs
 
