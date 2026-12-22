@@ -3587,7 +3587,7 @@ static func _top():
 					for g in a:
 						if g != "":
 							seen[g] = true
-							J.fcall(_a10.ok, [ResourceLoader.exists("res://art/kaykit/gear/%s.gltf" % g), g])
+							J.fcall(_a10.ok, [KK.OWN_GEAR.has(g) and ResourceLoader.exists("res://art/own/%s.glb" % KK.OWN_GEAR[g]), g])
 		J.fcall(_a10.ok, [seen.has("Skeleton_Shield_Large_B") and seen.has("Skeleton_Quiver") and seen.has("axe_2handed"), "the sets are used"])
 		J.fcall(_a10.ok, [KK.arms_of("Skeleton_Warrior", "vanguard", "a") != KK.arms_of("Skeleton_Warrior", "vanguard", "b") or KK.arms_of("Skeleton_Warrior", "vanguard", "c") != KK.arms_of("Skeleton_Warrior", "vanguard", "d"), "a row is not armed alike"])
 	])
