@@ -1489,7 +1489,7 @@ func _a9_town(w: Dictionary, taken: Array[Vector3], free: Callable) -> void:
 		if put >= 4 or not free.call(at, 1.25):
 			continue
 		put += 1
-		_kit_h(_root, "kn/crypt-large" if put % 2 else "kn/crypt", at, PI * 0.75, 0.95 if put % 2 else 0.55)
+		_kit_h(_root, "kn/crypt-large" if put % 2 else "kn/crypt", at, PI / 4.0, 1.3 if put % 2 else 0.62)
 		for side in [-1.0, 1.0]:
 			_kit_h(_root, "kn/pillar-obelisk", at + Vector3(0.5, 0, -0.5) * side + Vector3(0.25, 0, 0.25), 0.0, 0.6)
 			_kit_h(_root, "kn/iron-fence", at + Vector3(0.62, 0, 0.62) + Vector3(0.36, 0, -0.36) * side, PI / 4.0, 0.36)
@@ -1508,7 +1508,7 @@ func _a9_town(w: Dictionary, taken: Array[Vector3], free: Callable) -> void:
 			continue
 		var k: String = marks[r.randi() % marks.size()] if j % 9 else ("kn/pillar-obelisk" if j % 2 else "kn/cross-column")
 		var h: float = {"kn/pillar-obelisk": 0.6, "kn/cross-column": 0.5, "kn/urn": 0.2, "kn/cross-wood": 0.4, "kn/gravestone-broken": 0.2}.get(k, 0.32)
-		_kit_h(_root, k, at, PI / 4.0 + PI + r.randf_range(-0.25, 0.25), h * r.randf_range(0.85, 1.15))
+		_kit_h(_root, k, at, PI / 4.0 + r.randf_range(-0.25, 0.25), h * r.randf_range(0.85, 1.15))
 		taken.append(at)
 		put += 1
 	# the work yards' stores and scrap beside their buildings
@@ -1557,7 +1557,8 @@ func _a9_valley(w: Dictionary, clear: Callable, noise: FastNoiseLite) -> void:
 			for j in 4:
 				var a := PI * 1.25 + (j - 1.5) * 0.7
 				var at := p + Vector3(cos(a), 0, sin(a)) * r.randf_range(0.7, 0.95)
-				_kit_h(_root, ["kn/cross", "kn/gravestone-cross", "kn/cross-wood", "kn/gravestone-round", "kn/gravestone-broken"][r.randi() % 5], at, PI * 1.25 + r.randf_range(-0.3, 0.3), r.randf_range(0.22, 0.32))
+				var mark: String = ["kn/cross", "kn/gravestone-cross", "kn/cross-wood", "kn/gravestone-round", "kn/gravestone-broken"][r.randi() % 5]
+				_kit_h(_root, mark, at, PI / 4.0 + r.randf_range(-0.3, 0.3), r.randf_range(0.22, 0.32) * (0.6 if mark.ends_with("broken") else 1.0))
 		if int(count.get(str(n.id), 0)) >= 3 and k not in ["town", "tower"]:   # a crossroads: a lamp post
 			var at2 := p + Vector3(-0.55, 0, 0.3)
 			var yaw := PI / 4.0

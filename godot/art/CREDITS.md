@@ -1,6 +1,6 @@
 # Art credits
 
-Every model and texture in `godot/art` comes from a CC0 (public domain) pack: no credit is required, but we give it.
+The models in `godot/art/own` are ours, built by `godot/dev/blender/make.py`. Every other model and texture in `godot/art` comes from a CC0 (public domain) pack: no credit is required, but we give it.
 Colour maps were darkened to the game's palette (see `docs/design/08-art.md`). Each pack's own licence file sits beside
 its files and is the authority. Sounds and music: `godot/audio/CREDITS.md`.
 

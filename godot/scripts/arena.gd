@@ -1315,7 +1315,7 @@ func _add_yard(_th: Array) -> void:
 	tomb.position = _g(5.9, 0.0)
 	tomb.rotation.y = face
 	_props_root.add_child(tomb)
-	var kit_tomb := Model.kits_on and _kit("crypt", Vector3(0, 0, -0.2), PI, 0.32, tomb) != null
+	var kit_tomb := Model.kits_on and _kit("crypt", Vector3(0, 0, -0.2), 0.0, 0.32, tomb) != null
 	if kit_tomb:
 		tomb.position = _g(6.3, 0.0)
 		var tl := OmniLight3D.new()
@@ -1420,7 +1420,7 @@ func _add_yard(_th: Array) -> void:
 func _grave(at: Vector3, yaw: float, mat: Material) -> void:
 	if Model.kits_on:   # A2: the Halloween pack's stones and crosses, some broken, on a mound of dug earth
 		var k: String = ["gravestone", "gravemarker_A", "gravemarker_B", "grave_A", "grave_B", "grave_A_destroyed"][_rng.randi() % 6]
-		var kg := _kit(k, at, yaw + PI, 0.4)
+		var kg := _kit(k, at, yaw, 0.4)
 		if kg:
 			kg.rotation.z = _rng.randf_range(-0.08, 0.08)
 			return
@@ -3561,13 +3561,13 @@ func _a9_yard(r: RandomNumberGenerator, th: Array) -> void:
 	var face := 45.0 * PI / 180.0
 	# dark earth round the paved yard, so the tombs, graves and trees past its edge stand on ground, not in the air
 	_box(Vector3(24, 0.4, 24), Vector3(0, -0.22, 0), _rock_mat(Color("221d18")))
-	_kh("kn/crypt-large", _g(8.2, -2.6), face + PI / 2.0, 1.5)
-	_kh("kn/crypt-large", _g(8.0, 3.2), face + PI / 2.0 + 0.08, 1.35)
+	_kh("kn/crypt-large", _g(8.6, -2.9), face + 0.12, 2.3)
+	_kh("kn/crypt-large", _g(8.4, 3.4), face - 0.1, 2.1)
 	_kh("kn/crypt", _g(7.6, -5.2), face - 0.3, 0.8)
 	for side in [-1.0, 1.0]:
 		_kh("kn/pillar-obelisk", _g(7.2, side * 0.9), face, 1.5)
 		_kh("kn/urn", _g(5.6, side * 0.55), face, 0.38)
-		_kh("kn/lightpost-single", _g(6.9, side * 4.5), face + (PI if side > 0 else 0.0), 1.45)
+		_kh("kn/lightpost-single", _g(6.9, side * 4.5), face, 1.45)
 		_light(_g(6.9, side * 4.5) + Vector3(0, 1.4, 0.3), th[3], 3.2)
 		_kh("kn/candle-multiple", _g(5.25, side * 0.35), face, 0.13)
 	# more kinds of grave between the old rows, a few with an urn or a candle
@@ -3575,7 +3575,8 @@ func _a9_yard(r: RandomNumberGenerator, th: Array) -> void:
 	for j in 10:
 		var side := -1.0 if j % 2 == 0 else 1.0
 		var at := _g(r.randf_range(3.6, 6.2), side * r.randf_range(3.2, 4.0))
-		var gs := _kh(stones[r.randi() % stones.size()], at, face + PI + r.randf_range(-0.25, 0.25), r.randf_range(0.5, 0.75))
+		var stone_k: String = stones[r.randi() % stones.size()]
+		var gs := _kh(stone_k, at, face + r.randf_range(-0.25, 0.25), r.randf_range(0.5, 0.75) * (0.55 if stone_k.ends_with("broken") else 1.0))
 		if gs:
 			gs.rotation.z = r.randf_range(-0.07, 0.07)
 		if j % 4 == 1:
