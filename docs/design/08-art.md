@@ -5,6 +5,9 @@ Mehmet, 2026-12-16: "game looks ugly ... all of it", then "using assets might he
 stay drawn in code and are restyled to the same palette. This replaces the older rule "original art only, nothing
 borrowed": CC0 packs are allowed. Copying another game's look is still not.
 
+**Mehmet, 2026-12-22: "redo everything in game yourself with more detail."** The packs are on their way out: every model
+is being replaced by our own, area by area (see [Our own models](#our-own-models)). Don't add or propose new packs.
+
 ## The look in one line
 
 A candlelit crypt at night: warm light on worn, desaturated shapes, black all around, and colour only where it means
@@ -26,6 +29,33 @@ something (your green soul-fire, a foe's red eyes, gold for rank, blue for mana,
 
 Blue and purple stay reserved for Rare and Epic items and for mana. Fonts stay Cinzel (headings) and EB Garamond
 (text), no italics.
+
+## Our own models
+
+Built from code with Blender's Python module, no Blender window needed. `godot/dev/blender/kit.py` is the modelling kit
+(blocks, outlines given depth, pointed arches, bars, skins of stacked loops, a skull, cutting one shape from another) and
+`make.py` holds the models; the results are `godot/art/own/NAME.glb`.
+
+- **Make them**: `python3 -m venv v && v/bin/pip install bpy==5.1.2`, then
+  `v/bin/python godot/dev/blender/make.py godot/art/own [function ...]` (all of them take under half a minute), then `--import`.
+- **Paint**: no textures. Each corner carries its colour: the material's base, baked shade, dirt toward the ground, moss on
+  tops, a slight change from face to face. Faces nobody can see are dropped.
+- **Style**: chunky bevelled shapes at KayKit's sizes, but gothic: pointed arches, buttresses, skulls, chains, breaks and moss.
+- **Budget**: under about 1,000 triangles for a piece that repeats, about 5,000 for a building.
+- **In the game**: `KayKit.OWN_OF` (props) and `OWN_GEAR` (weapons) in `scripts/kaykit.gd` name the pack piece each of ours
+  stands in for, so the scenes ask for the same names as before. Every front looks to +z; the viewer in the yard, town and
+  valley stands at yaw 45°.
+
+| Round | Area | State |
+|---|---|---|
+| O1 | Graveyard: crypt, vault, nine kinds of grave, calvary cross, obelisk, urn, fence, gate, lamp post, coffins, shrine; the skeletons' bone-hilted blade | done |
+| O2 | Weapons and shields | next |
+| O3 | Town buildings and its wall | |
+| O4 | Gate rooms: walls, floors, furniture, candles, clutter | |
+| O5 | Trees, rocks and plants | |
+| O6 | Bodies: your skeletons, the necromancer, human foes | |
+| O7 | Creatures and bosses | |
+| O8 | Remove the packs no longer used | |
 
 ## Asset packs (all CC0, free tiers, licences beside the files)
 
@@ -114,8 +144,7 @@ by 35%, so two kinds wearing the same body still differ. The packs' hats are hid
 - Quaternius' Bestiary kit (goblins, demons, a lycan) is not CC0 (its own licence), so it was left out.
 - A10 looked at the Gothic Undertaker, Bones (Ini.tial) and Lowpo Undead packs and left them out: their realistic
   proportions do not match KayKit's chunky figures.
-- **Mehmet's verdict.** He has not yet said whether the packs fixed "looks ugly". Ask him to play and name what still
-  looks wrong before planning another art round; the chibi KayKit proportions are the likeliest complaint.
+- **Mehmet's verdict** (2026-12-22): the packs go; everything is redone as our own models (rounds O1 to O8 above).
 - **Reading load (R103)**: a long explanation goes on hover (`screens._brief`, `_hint`, `Gothic.wrap_tip`) or into a
   closed How it works fold (`L_Inside._fold_ledes`, native client only), never as a paragraph above what you can do.
   Keep new screens to that: a sign and a short line, the rest one hover away.

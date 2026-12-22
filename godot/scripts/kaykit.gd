@@ -11,6 +11,18 @@ extends RefCounted
 
 const ROOT := "res://art/kaykit/"
 const KENNEY := "res://art/kenney/graveyard/"
+const OWN := "res://art/own/"
+## The game's own models (Mehmet, 2026-12-22: "redo everything in game yourself with more detail"), built from code by
+## dev/blender/make.py. A pack piece named here is drawn by ours. Sizes follow the pack's, and every front looks to +z.
+const OWN_OF := {"crypt": "crypt", "gravestone": "lancet", "gravemarker_A": "wood_cross", "gravemarker_B": "ring_cross",
+	"grave_A": "round", "grave_B": "mourner", "grave_A_destroyed": "broken", "fence": "fence", "fence_broken": "fence_broken",
+	"fence_pillar": "fence_pillar", "coffin": "coffin", "coffin_decorated": "coffin_open", "shrine_candles": "shrine",
+	"kn/crypt-large": "crypt", "kn/crypt": "vault", "kn/gravestone-round": "round", "kn/gravestone-cross": "ring_cross",
+	"kn/gravestone-bevel": "lancet", "kn/gravestone-decorative": "shoulder", "kn/gravestone-wide": "wide",
+	"kn/gravestone-roof": "roofed", "kn/gravestone-broken": "broken", "kn/cross": "ring_cross", "kn/cross-wood": "wood_cross",
+	"kn/cross-column": "calvary", "kn/pillar-obelisk": "obelisk", "kn/urn": "urn", "kn/iron-fence": "fence_short",
+	"kn/iron-fence-border-gate": "gate", "kn/lightpost-single": "lamp", "kn/coffin-old": "coffin"}
+const OWN_GEAR := {"Skeleton_Blade": "blade"}
 const RIGS := ["Rig_Medium_General", "Rig_Medium_CombatMelee", "Rig_Medium_CombatRanged", "Rig_Medium_Special", "Rig_Medium_MovementBasic"]
 
 static var _scenes := {}
@@ -163,7 +175,7 @@ static func character(body: String) -> Node3D:
 static func gear(name: String) -> Node3D:
 	if name == "":
 		return null
-	var ps := _scene(ROOT + "gear/" + name + ".gltf")
+	var ps := _scene(OWN + str(OWN_GEAR[name]) + ".glb" if OWN_GEAR.has(name) else ROOT + "gear/" + name + ".gltf")
 	return ps.instantiate() if ps else null
 
 
@@ -174,7 +186,7 @@ static func prop(name: String) -> Node3D:
 	if ps == null:
 		return null
 	var n: Node3D = ps.instantiate()
-	if name.begins_with("kn/"):   # Kenney's palette is light and clean: one shared, darker and warmer look
+	if name.begins_with("kn/") and not OWN_OF.has(name):   # Kenney's palette is light and clean: one shared, darker and warmer look
 		if _kn_mat == null:
 			_kn_mat = StandardMaterial3D.new()
 			_kn_mat.albedo_texture = load(KENNEY + "Textures/colormap.png")
@@ -187,6 +199,8 @@ static func prop(name: String) -> Node3D:
 
 
 static func _prop_path(name: String) -> String:
+	if OWN_OF.has(name):
+		return OWN + str(OWN_OF[name]) + ".glb"
 	return KENNEY + name.substr(3) + ".glb" if name.begins_with("kn/") else ROOT + "props/" + name + ".gltf"
 
 
