@@ -770,6 +770,24 @@ static func _top():
 				J.fcall(ok_3, [n != null and n.has_node("Rig/Skeleton3D"), q])
 				if n: n.free()
 		])
+		J.fcall(test_3, ["Our own faces (O10): every creature on a card has its photograph, and every kind of foe the head it wears on the field", func():
+			var K = load("res://scripts/kaykit.gd")
+			var P = load("res://scripts/pics.gd")
+			for k in L_UiIcons.IC:
+				if k == "?" or str(k).begins_with("i_") or k == "Necromancer":
+					continue
+				J.fcall(ok_3, [ResourceLoader.exists(P.file_of(str(k))), "a picture of " + str(k)])
+			for r in [""] + L_GameCollection.COS.robe.keys():
+				for st in [""] + L_GameCollection.COS.staff.keys():
+					J.fcall(ok_3, [ResourceLoader.exists(P.file_of(L_UiIcons.picOf("Necromancer", {"robe": r, "staff": st}, true))), "robe %s, staff %s" % [r, st]])
+			for q in K.WHO:
+				var w: Array = K.WHO[q]
+				J.fcall(ok_3, [ResourceLoader.exists("res://art/own/%s%s.glb" % [w[0], "_" if w[1] != "" else ""]), q])
+				J.fcall(ok_3, [w[1] == "" or ResourceLoader.exists("res://art/own/head_%s.glb" % w[1]), q + " head"])
+				J.fcall(ok_3, [w[2] == "" or ResourceLoader.exists("res://art/own/chest_%s.glb" % w[2]), q + " chest"])
+			var svg: String = L_Inside.iconSVG("Rust Knight", 2.0, {"boss": true, "stage": 2.0})
+			J.fcall(ok_3, [svg.contains("data-pic=\"Rust Knight\"") and P.texture(svg, 64) != null, "the mark reaches the client"])
+		])
 	J.fcall(_f56, [])
 
 static var _RE0 = J.re("title", "i")

@@ -74,13 +74,7 @@ func _fetch_icons(units: Array) -> void:
 	var res: Dictionary = Bridge.call_cmd({"cmd": "icons", "list": want})
 	var svgs: Array = res.get("data", {}).get("svg", []) if res.get("ok", false) else []
 	for i in keys.size():
-		var tex: Texture2D = null
-		if i < svgs.size() and str(svgs[i]) != "":
-			var img := Image.new()
-			if img.load_svg_from_string(str(svgs[i]), 4.0) == OK:
-				img.generate_mipmaps()
-				tex = ImageTexture.create_from_image(img)
-		_tex[keys[i]] = tex
+		_tex[keys[i]] = preload("res://scripts/pics.gd").texture(str(svgs[i]), 256) if i < svgs.size() else null
 var _view := ""
 var figure_style := "models"   # models: bodies built in code (model.gd); paintings: the game's own art on cards
 

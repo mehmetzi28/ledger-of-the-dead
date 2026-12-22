@@ -512,6 +512,16 @@ static func heroRobe(o = null):
 	var rb = ((o.get("robe") if o is Dictionary else J.g(o, "robe")) if J.has_key(o, "robe") else (L_GameCollection.cosOf("robe") if J.eq(J.typeof_(J.fv(L_GameCollection.cosOf)), "function") else null))
 	return (J.g(J.gi((L_GameCollection.COS.get("robe") if L_GameCollection.COS is Dictionary else J.g(L_GameCollection.COS, "robe")), rb), "c") if ((rb is Array or rb is Dictionary or (rb and rb == rb)) and J.t(J.gi((L_GameCollection.COS.get("robe") if L_GameCollection.COS is Dictionary else J.g(L_GameCollection.COS, "robe")), rb))) else null)
 
+## The name of our own photograph for a creature (scripts/pics.gd): the necromancer has one for each robe and staff.
+static func picOf(key, o = null, hero := false) -> String:
+	if not hero:
+		return J.s(key) if J.t(J.gi(IC, key)) else "_"
+	var out := "Necromancer"
+	for k in ["robe", "staff"]:
+		var c = J.g(o, k) if J.has_key(o, k) else L_GameCollection.cosOf(k)
+		out += "-" + (J.s(c) if J.t(c) else "")
+	return out
+
 static func ico(key = null, rankI = null, o = null):
 	o = (o if (o is Array or o is Dictionary or (o and o == o)) else {})
 	var M = matOf(key)
@@ -519,7 +529,7 @@ static func ico(key = null, rankI = null, o = null):
 	var _t1 = (heroRobe(o) if (hero is Array or hero is Dictionary or (hero and hero == hero)) else hero)
 	var col = (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else (M[1] if M is Array and M.size() > 1 else J.gi(M, 1.0)))
 	var E_ = (L_FxCues.evoLook(o) if (not (hero is Array or hero is Dictionary or (hero and hero == hero)) and J.t((o.get("stage") if o is Dictionary else J.g(o, "stage")))) else null)
-	return ((((((((((((((((((("<span class=\"ico r" + J.s(rankI)) + (" boss" if J.t((o.get("boss") if o is Dictionary else J.g(o, "boss"))) else "")) + (" secret" if J.t((o.get("secret") if o is Dictionary else J.g(o, "secret"))) else "")) + (" elite" if J.t((o.get("elite") if o is Dictionary else J.g(o, "elite"))) else "")) + J.s(((E_.get("cls") if E_ is Dictionary else J.g(E_, "cls")) if (E_ is Array or E_ is Dictionary or (E_ and E_ == E_)) else ""))) + "\" aria-hidden=\"true\"><svg viewBox=\"0 0 64 64\" class=\"mt-") + J.s((M[0] if M is Array and M.size() > 0 else J.gi(M, 0.0)))) + "\" style=\"color:") + J.s(col)) + ((";" + J.s((E_.get("style") if E_ is Dictionary else J.g(E_, "style")))) if (E_ is Array or E_ is Dictionary or (E_ and E_ == E_)) else "")) + "\">") + J.s(((E_.get("pre") if E_ is Dictionary else J.g(E_, "pre")) if (E_ is Array or E_ is Dictionary or (E_ and E_ == E_)) else ""))) + "<g filter=\"url(#paint)\">") + J.s((heroArt(o) if (hero is Array or hero is Dictionary or (hero and hero == hero)) else (J.gi(IC, key) if J.t(J.gi(IC, key)) else (IC.get("_") if IC is Dictionary else J.g(IC, "_")))))) + "</g>") + J.s(((E_.get("post") if E_ is Dictionary else J.g(E_, "post")) if (E_ is Array or E_ is Dictionary or (E_ and E_ == E_)) else ""))) + "</svg>") + J.s((roleBadge((o.get("role") if o is Dictionary else J.g(o, "role"))) if (not (key is String and key == "Necromancer")) else ""))) + "</span>")
+	return ((((((((((((((((((("<span class=\"ico r" + J.s(rankI)) + (" boss" if J.t((o.get("boss") if o is Dictionary else J.g(o, "boss"))) else "")) + (" secret" if J.t((o.get("secret") if o is Dictionary else J.g(o, "secret"))) else "")) + (" elite" if J.t((o.get("elite") if o is Dictionary else J.g(o, "elite"))) else "")) + J.s(((E_.get("cls") if E_ is Dictionary else J.g(E_, "cls")) if (E_ is Array or E_ is Dictionary or (E_ and E_ == E_)) else ""))) + "\" aria-hidden=\"true\"><svg viewBox=\"0 0 64 64\" class=\"mt-") + J.s((M[0] if M is Array and M.size() > 0 else J.gi(M, 0.0)))) + "\" style=\"color:") + J.s(col)) + ((";" + J.s((E_.get("style") if E_ is Dictionary else J.g(E_, "style")))) if (E_ is Array or E_ is Dictionary or (E_ and E_ == E_)) else "")) + "\">") + J.s(((E_.get("pre") if E_ is Dictionary else J.g(E_, "pre")) if (E_ is Array or E_ is Dictionary or (E_ and E_ == E_)) else ""))) + "<g data-pic=\"" + picOf(key, o, hero) + "\" filter=\"url(#paint)\">") + J.s((heroArt(o) if (hero is Array or hero is Dictionary or (hero and hero == hero)) else (J.gi(IC, key) if J.t(J.gi(IC, key)) else (IC.get("_") if IC is Dictionary else J.g(IC, "_")))))) + "</g>") + J.s(((E_.get("post") if E_ is Dictionary else J.g(E_, "post")) if (E_ is Array or E_ is Dictionary or (E_ and E_ == E_)) else ""))) + "</svg>") + J.s((roleBadge((o.get("role") if o is Dictionary else J.g(o, "role"))) if (not (key is String and key == "Necromancer")) else ""))) + "</span>")
 
 static func pct(v = null, m = null):
 	return J.m_max_v([0.0, J.m_min_v([100.0, ((J.div(J.n(v), J.n(m)) * 100.0) if (m is Array or m is Dictionary or (m and m == m)) else 0.0)])])

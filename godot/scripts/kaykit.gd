@@ -96,6 +96,36 @@ static func boss_of(kind: String) -> Array:
 	return []
 
 
+## The kinds of people who fight you, each with a head of its own (dev/blender/people.py) on one of the shared bodies, some
+## with a piece on the chest: kind -> body, head, chest piece. The dead you raise come back as bones, not as these.
+const WHO := {
+	"shiv cutpurse": ["cutpurse", "", ""], "tallow chandler": ["acolyte", "chandler", "chandler_apron"], "crypt ghoul": ["ghoul", "", ""],
+	"tide acolyte": ["acolyte", "tide", ""], "barrow wight": ["shade", "barrow", ""], "pyre witch": ["acolyte", "pyre_witch", "witch_charms"],
+	"rust knight": ["knight", "rusted", ""], "iron scarecrow": ["scarecrow", "iron_crow", ""], "fruit reaver": ["ghoul", "rotten_fruit", ""],
+	"grove shepherd": ["scarecrow", "grove", ""], "throne guard": ["knight", "throne", ""], "whisper choir": ["shade", "whisper", ""],
+	"ember herald": ["acolyte", "herald", ""], "crownless duelist": ["cutpurse", "duelist", ""], "pallbearer": ["cutpurse", "bearer", "coffin_strap"],
+	"pit warden": ["knight", "pit_warden", ""], "soul tender": ["acolyte", "soul_lantern", ""], "brimstone chanter": ["acolyte", "chanter", ""],
+	"warren bandit": ["cutpurse", "bandit", ""], "crypt legionnaire": ["knight", "legionnaire", ""], "orchard marshal": ["knight", "marshal", ""],
+	"ash praetorian": ["knight", "praetorian", ""], "hell legionary": ["knight", "hell_legion", ""], "drowned priest": ["acolyte", "sodden_mitre", ""],
+	"tannery brute": ["ghoul", "tanner", ""], "drowned sentinel": ["knight", "drowned_helm", ""], "barrow thrall": ["ghoul", "thrall", ""],
+	"ember stalker": ["ghoul", "cinder_face", ""], "barrow champion": ["knight", "old_mask", ""], "nave stalker": ["ghoul", "wrapped", ""],
+	"hollow chorister": ["acolyte", "porcelain", ""], "tooth collector": ["cutpurse", "teeth_man", "teeth_string"],
+	"vestment wraith": ["acolyte", "empty_vestment", ""], "cathedral templar": ["knight", "", ""], "plague-year mourner": ["cutpurse", "plague", ""],
+	"drowned novice": ["acolyte", "novice", ""], "brother of the binding": ["acolyte", "bound_book", ""], "ink wraith": ["shade", "ink_quills", ""],
+	"chained lector": ["acolyte", "gagged", ""], "censer-bearer": ["acolyte", "censer", ""], "weeping unnamed": ["acolyte", "weeping", ""],
+	"bog witch": ["acolyte", "bog_hat", "witch_charms"], "crypt augur": ["acolyte", "raven", ""], "ash seer": ["acolyte", "ash_eye", ""],
+	"choir cantor": ["acolyte", "cornette", ""], "iron oracle": ["acolyte", "oracle", ""], "court astrologer": ["acolyte", "astrologer", ""],
+	"militia spearman": ["cutpurse", "kettle", ""], "crossbowman": ["cutpurse", "flat_cap", ""], "chaplain": ["acolyte", "chaplain", ""],
+	"witch-hunter": ["cutpurse", "hunter", ""], "templar shieldwall": ["knight", "flat_helm", ""], "flagellant": ["ghoul", "thorns", ""],
+	"relic bearer": ["acolyte", "relic", ""], "exorcist": ["acolyte", "saturno", ""], "pyre priest": ["acolyte", "fire_mitre", ""],
+	"hound master": ["cutpurse", "pelt", ""], "knight of saint aldric": ["knight", "winged", ""], "rival necromancer": ["acolyte", "rival", ""],
+}
+
+
+static func who(kind: String) -> Array:
+	return WHO.get(kind.to_lower(), [])
+
+
 ## Which character a creature gets, or "" if there is none.
 static func body_of(plan: String, role: String, foe: bool, kind: String, key := "") -> String:
 	if plan == "hero":
@@ -103,6 +133,8 @@ static func body_of(plan: String, role: String, foe: bool, kind: String, key := 
 	var own := boss_of(kind)
 	if not own.is_empty():
 		return own[0]
+	if foe and not who(kind).is_empty():
+		return who(kind)[0]
 	if foe or plan in ["golem", "crystal", "insect", "beast"]:
 		var c := creature_of(kind, plan)
 		if c != "":
@@ -133,6 +165,12 @@ static func creature_of(kind: String, plan: String) -> String:
 		return "gargoyle"
 	if k.contains("hunger"):
 		return "hunger"
+	if k.contains("wolf"):
+		return "wolf"
+	if k.contains("bear") and plan == "beast":
+		return "bear"
+	if k.contains("crows"):
+		return "crows"
 	if k.contains("hound"):
 		return "hound"
 	if "rat" in k.split(" "):
