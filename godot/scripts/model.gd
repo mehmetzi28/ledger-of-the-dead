@@ -614,11 +614,9 @@ func rock(parent: Node3D, rname: String, size: Vector3, pos: Vector3, rot := Vec
 	var ab := m.get_aabb()
 	var mi := MeshInstance3D.new()
 	mi.mesh = m
-	var src := m.surface_get_material(0) as StandardMaterial3D
 	var sm := StandardMaterial3D.new()
-	if src:
-		sm.albedo_texture = src.albedo_texture
-	sm.albedo_color = tint
+	sm.vertex_color_use_as_albedo = true   # our boulders carry their own shade and moss
+	sm.albedo_color = Color(tint * 1.9, 1.0)
 	sm.roughness = 0.95
 	mats.append(sm)
 	mi.material_override = sm

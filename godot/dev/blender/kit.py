@@ -9,6 +9,7 @@ COL = {
     "iron": "6e6a62", "rust": "7b5e4b", "steel": "77736c", "edge": "cbc5b6", "bone": "b5a98c", "bone2": "978a6e", "leather": "6a4632",
     "earth": "3a3026", "gold": "95803f", "cloth": "8a3a30", "page": "b8a988", "ink": "26211d", "string": "a39a86", "moss_stone": "56785c", "plaster": "9a8d74", "beam": "57442f", "tile": "8c5648", "tile2": "75493d", "roof": "8a8782", "roof2": "75726d", "thatch": "7a6a48", "canvas": "8c7d62", "soot": "2b2622",
     "window": "eeb25c", "rose": "e8864a", "brew": "6fae74", "furnace": "f0a04c", "violet": "b45ce0", "black": "3a343c", "dirt": "5e4f3f", "moon": "4d6460", "eyes": "ff5a30", "rift": "9fe8c8", "glow": "5f9a74", "wood": "76634f",
+    "fir": "4e5f47", "fir2": "3f4d3f", "bark": "5f5145", "bark2": "6c6056", "leaf": "583a33", "leaf2": "46302c", "grass": "6b6c48", "grass2": "85774f", "fern": "5a6b45", "cap": "75503e",
 }
 parts = []
 
