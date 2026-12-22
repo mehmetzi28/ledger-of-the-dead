@@ -24,6 +24,7 @@ static func run_all():
 	L_GameExp._top()
 	L_GameRivalArc._top()
 	L_GameRift._top()
+	L_GameMakes._top()
 	L_GameAsc._top()
 	L_GameBuilds._top()
 	L_GameArmy._top()

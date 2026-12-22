@@ -1,0 +1,224 @@
+# R112: what a worn piece does for the whole army, not only for you. Every ordinary piece is one of seven makes (its
+# "kind"); each make is a rule, so the choice between two pieces of a tier is a choice of how you fight. A set of three
+# has a rule too. The rules are shares of the army's own numbers, so they mean the same on day 5 and on day 100.
+class_name L_GameMakes
+extends RefCounted
+
+static var MAKES = null       # kind -> {name, desc}; "#" in desc is the rule's number for that piece
+static var MAKE_V = null      # kind -> the number at a Throne piece (percent, or points)
+static var MAKE_LEAN = null   # kind -> the stat it grows with
+static var MAKE_TIER = null   # share of it by set (Rat Warren .. Vane Abbey)
+static var SET_RULE = null    # set -> {name, desc}
+static var ON = true          # the bots' "off":["makes"] turns every rule here off
+
+const LEAN := 1.5   # a piece that grows with a stat is worth (1 + LEAN x that stat's share of your points)
+const FOE_K := 1.04   # gate foes are this much tougher since gear reaches the army (R112): the clears stay where they were
+const SWARM_K := 0.02
+const VAULT_COLD := 2.0
+const SMOULDER := 1.5
+const CHOIR_HEAL := 0.04
+const THORNWALL := 0.25
+const WAKE_MAX := 4
+const HEADSMAN := 1.6
+const ARC_K := 1.35
+const ECHO_K := 1.0
+const THORN_ROW := 0.4
+const INFERNAL := 0.15
+const EDGE_K := 0.10
+const WELL_K := 0.08
+const WILL_COST := 8.0
+const WILL_HP := 0.25
+const BONE_HP := 3.0
+const HIDE_DR := 3.0
+const RITE_HEAL := 0.08
+
+static func _top() -> void:
+	MAKES = J.data("game_makes", "MAKES")
+	MAKE_V = J.data("game_makes", "MAKE_V")
+	MAKE_LEAN = J.data("game_makes", "MAKE_LEAN")
+	MAKE_TIER = J.data("game_makes", "MAKE_TIER")
+	SET_RULE = J.data("game_makes", "SET_RULE")
+
+# ------------------------------------------------------------------ what is worn
+static func value(id) -> float:   # a piece's rule number; 0 for a unique, which has its own power
+	var d = J.gi(L_GameData.ITEM, id)
+	if not d is Dictionary or J.t(d.get("uq")) or not MAKE_V.has(d.get("kind")): return 0.0
+	return J.m_round(J.n(MAKE_V[d.kind]) * J.n(MAKE_TIER[int(J.n(d.set))]) * (1.0 + LEAN * share(MAKE_LEAN.get(d.kind))))
+
+static func share(stat) -> float:   # how much of your points sits in one stat, 0 to 1
+	var st = J.g(L_GameData.S.get("player"), "stats")
+	if stat == null or not st is Dictionary: return 0.0
+	var all := 0.0
+	for k in st: all += J.n(st[k])
+	return J.n(st.get(stat, 0.0)) / all if all > 0.0 else 0.0
+
+static func worn(kind: String) -> float:   # the rule number of the make you wear, 0 without it
+	if not ON: return 0.0
+	var eq = L_GameData.S.get("equip")
+	if not eq is Dictionary: return 0.0
+	for it in eq.values():
+		if not it is Dictionary: continue
+		var d = L_GameData.ITEM.get(it.get("id"))
+		if d is Dictionary and d.get("kind") == kind: return value(it.id)
+	return 0.0
+
+static func set_on(i: int) -> bool:   # three pieces of set i worn (its unique counts)
+	return ON and J.n(L_GameGateRules.setCount(float(i))) >= 3.0
+
+static func rule(kind: String, v, cap := false) -> String:   # cap: starts a sentence
+	var t: String = J.s(MAKES[kind].desc).replace("#", J.s(v))
+	return t[0].to_upper() + t.substr(1) if cap else t
+
+static func text(d) -> String:   # the piece's rule, as a power line ("Blade: ...")
+	if not d is Dictionary or J.t(d.get("uq")) or not MAKES.has(d.get("kind")): return ""
+	return J.s(MAKES[d.kind].name) + ": " + rule(d.kind, value(d.id))
+
+static func line(d) -> String:   # that rule on the item's card, in the open: it is what you choose by
+	var t := text(d)
+	return "" if t == "" else "<div class=\"i-mk\">" + t + "</div>"
+
+static func set_txt(i) -> String:   # ", Vermin: ..." after a set's three-piece numbers
+	var r = SET_RULE.get(J.s(i))
+	return "" if r == null else "; " + J.s(r.name) + ": " + J.s(r.desc)
+
+static func foe(s):   # a gate foe's HP and attack
+	if ON:
+		s.hp = J.m_round(J.n(s.hp) * FOE_K)
+		s.atk = J.m_round(J.n(s.atk) * FOE_K)
+	return s
+
+# ------------------------------------------------------------------ your minions' blows
+static func _strongest():
+	var best = null
+	for m in L_GameData.S.army:
+		if J.n(m.hp) > 0.0 and (best == null or J.n(m.atk) > J.n(best.atk)): best = m
+	return best
+
+static func _bodies(r) -> int:   # bodies lying in the room that nobody raised or burst
+	var n := 0
+	for c in J.iter(r.get("corpses")):
+		if not J.t(J.g(c, "tried")): n += 1
+	return n
+
+static func hit_k(m, tg) -> float:   # every blow a minion lands goes through this
+	var r = L_GameData.S.get("run")
+	if not ON or not r is Dictionary or not tg is Dictionary: return 1.0
+	var k := 1.0
+	var turn := J.n(r.get("turn", 0.0))
+	if tg.get("mkT") != null and J.n(tg.mkT) >= turn: k += J.n(tg.mkV)
+	if r.get("rouse") != null and J.n(r.rouse) == turn: k += worn("wb") / 100.0
+	var v := worn("tb")
+	if v > 0.0: k += v / 100.0 * mini(WAKE_MAX, _bodies(r))
+	v = worn("tc")
+	if v > 0.0 and is_same(m, _strongest()): k += v / 100.0
+	if set_on(0): k += SWARM_K * L_GameData.S.army.filter(func(x): return J.n(x.hp) > 0.0).size()
+	if J.t(L_GameData.hasFlag("execute")) and J.n(tg.hp) < J.n(tg.maxHp) * 0.35: k *= HEADSMAN
+	var w := J.n(L_GameData.sk("soulwell"))
+	if w > 0.0 and (J.n(tg.get("stun", 0.0)) > 0.0 or J.t(L_GameGateRules.hasSt(tg, "chilled"))): k *= 1.0 + WELL_K * w
+	return k
+
+static func _mark(e, v: float) -> void:   # the Strike's mark: the army's blows on e, until the end of your next turn
+	if v <= 0.0 or J.n(e.hp) <= 0.0: return
+	var turn := J.n(L_GameData.S.run.get("turn", 0.0))
+	e["mkV"] = maxf(v, J.n(e.get("mkV", 0.0)) if J.n(e.get("mkT", 0.0)) >= turn else 0.0)
+	e["mkT"] = turn + 1.0
+
+static func struck(t, main := false) -> void:   # after your Strike lands on t (main) or its arc catches t
+	if not ON: return
+	if J.t(L_GameData.hasFlag("cleave")): _mark(t, ARC_K - 1.0)
+	if not main: return
+	_mark(t, worn("wa") / 100.0)
+	var e_ := J.n(L_GameData.sk("edge"))
+	if e_ > 0.0:   # Necrotic Edge: the wound is as deep as the dead you command
+		L_GameGateRules.addDot(t, "poison", (J.n(L_GamePlayer.pAtk()) * 0.1 + J.n(L_GamePlayer.cmd().a) * EDGE_K) * e_ * J.n(L_GameData.pierceMul(1.0)), 3.0)
+
+static func echo(t) -> void:   # the Key-Blade: your strongest minion strikes with you, Strike or Siphon
+	var m = _strongest()
+	if m == null or J.n(t.hp) <= 0.0: return
+	var d = J.fcall(L_GameRuns.hit, [J.n(m.atk) * J.n(L_GameData.dmgMul()) * ECHO_K * J.n(L_GameGateRules.hexK(m)) * J.n(L_GameRuns.breakK(m, t))])
+	L_GameRuns.hurtFoe(t, d, L_GameData.minionType(m))
+	J.fcall(L_GameRuns.log_, ["Echo: " + J.s(m.nick) + " strikes with you for " + J.s(d) + ".", "ok"])
+
+# ------------------------------------------------------------------ skills and wards
+static func cast() -> void:   # after you cast any skill
+	if not ON: return
+	if worn("wb") > 0.0: L_GameData.S.run["rouse"] = L_GameData.S.run.get("turn", 0.0)
+	if set_on(3):
+		for m in L_GameData.S.army:
+			if J.n(m.hp) > 0.0: L_GameRuns.healAlly(m, J.m_round(J.n(m.maxHp) * CHOIR_HEAL))
+
+static func cooldown(cd, cost):   # the Talisman: the first skill of a room costs nothing and is ready again at once
+	var r = L_GameData.S.get("run")
+	var v := worn("ta")
+	if v <= 0.0 or not r is Dictionary or J.n(r.get("chU", 0.0)) >= v: return cd
+	r["chU"] = J.n(r.get("chU", 0.0)) + 1.0
+	var P = L_GameData.S.player
+	P.mana = minf(J.n(L_GamePlayer.pMana()), J.n(P.mana) + J.n(cost))
+	return 0.0
+
+static func _ward(k: float, cap: float) -> void:
+	if k <= 0.0: return
+	for m in L_GameData.S.army:
+		if J.n(m.hp) > 0.0:
+			m["mw"] = maxf(J.n(m.get("mw", 0.0)), minf(J.m_round(J.n(m.maxHp) * cap), J.n(m.get("mw", 0.0)) + J.m_round(J.n(m.maxHp) * k)))
+
+static func warded() -> void:   # after Bone Ward: the Robe spreads it over the dead
+	_ward(worn("ab") / 100.0, worn("ab") / 50.0)
+
+static func room() -> void:   # a room begins
+	var r = L_GameData.S.get("run")
+	if not r is Dictionary: return
+	J.del(r, "chU")
+	J.del(r, "rouse")
+	J.del(r, "dwU")
+	J.del(r, "cmd2")
+	_ward(worn("ab") / 100.0, worn("ab") / 50.0)
+	if ON and J.t(L_GameData.hasFlag("infernal")): _ward(INFERNAL, INFERNAL)
+	if set_on(1):
+		for e in J.iter(r.get("enemies")): L_GameGateRules.addSt(e, "chilled", VAULT_COLD)
+
+static func mended(h):   # Sanguine Rites reaches the dead too
+	var v := J.n(L_GameData.sk("sanguine")) if ON else 0.0
+	return h if v <= 0.0 else J.m_round(J.n(h) * (1.0 + RITE_HEAL * v))
+
+static func again(role) -> bool:   # Royal Command: an order given this room can be given once more
+	var r = L_GameData.S.get("run")
+	return r is Dictionary and set_on(5) and J.t(J.gi(r.get("cmd"), role)) and not J.t(J.gi(r.get("cmd2"), role))
+
+static func said(role) -> void:
+	var r = L_GameData.S.run
+	if not r.get("cmd2") is Dictionary: r["cmd2"] = {}
+	r.cmd2[role] = true
+
+static func wound(u, d):   # the Barrow's set: wounds your side lays burn deeper
+	return J.n(d) * SMOULDER if u is Dictionary and u.get("uid") == null and u.get("id") != null and not J.eq(u.id, "p") and set_on(2) else d
+
+static func refund() -> void:   # Soul Harvest: a kill brings every waiting skill a turn nearer
+	var cd = L_GameData.S.run.get("cd")
+	if cd is Dictionary:
+		for k in cd: cd[k] = maxf(0.0, J.n(cd[k]) - 1.0)
+
+# ------------------------------------------------------------------ blows on your side
+static func taken(a, d):   # plate and Calcified Hide shield the front row
+	if not ON or J.eq(a.get("id"), "p") or not J.eq(L_GameGateRules.rowOf(a), "f"): return d
+	var v := worn("aa") + HIDE_DR * J.n(L_GameData.sk("calcify"))
+	return d if v <= 0.0 else maxf(1.0, J.m_round(J.n(d) * (1.0 - v / 100.0)))
+
+static func thorns(e, tg, d) -> void:   # a front-row minion was hit: the Orchard's set and the Ember Mantle bite back
+	if not ON or J.n(e.hp) <= 0.0 or J.eq(tg.get("id"), "p") or not J.eq(L_GameGateRules.rowOf(tg), "f"): return
+	var k := (THORNWALL if set_on(4) else 0.0) + (THORN_ROW if J.t(L_GameData.hasFlag("thorns")) else 0.0)
+	if k > 0.0: L_GameRuns.hurtFoe(e, maxf(1.0, J.m_round(J.n(d) * k * (1.0 - J.n(L_GameData.foeArmor())))))
+
+static func hold(a) -> bool:   # Deathless Will: mana holds a minion up at a quarter of its HP, once a room a rank
+	var r = L_GameData.S.get("run")
+	var P = L_GameData.S.player
+	if not ON or not r is Dictionary or J.n(r.get("dwU", 0.0)) >= J.n(L_GameData.sk("deathless")) or J.n(P.mana) < WILL_COST: return false
+	r["dwU"] = J.n(r.get("dwU", 0.0)) + 1.0
+	P.mana = J.n(P.mana) - WILL_COST
+	a["hp"] = maxf(1.0, J.m_round(J.n(a.maxHp) * WILL_HP))
+	J.fcall(L_GameRuns.log_, ["Deathless Will: " + J.s(a.nick) + " will not go down.", "ok"])
+	return true
+
+static func rise() -> void:   # Undying: your army rises with you
+	for m in L_GameData.S.army:
+		if J.n(m.hp) < J.m_round(J.n(m.maxHp) * 0.3): m["hp"] = J.m_round(J.n(m.maxHp) * 0.3)
