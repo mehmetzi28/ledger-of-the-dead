@@ -18,12 +18,12 @@ Ledger of the Dead: a necromancer RPG made in Godot 4.8. Since the cut-over (R53
 
 ## Rules
 - The code in `godot/game` keeps JavaScript's semantics through `J` until R54 rewrites each system into plain typed GDScript. In that style, `undefined` and `null` are both `null`: never write logic that tells them apart.
-- Saves: the client keeps `user://lotd-save.json`; codes and old browser save files must keep loading. Every load goes through `normalizeSave` and `applyLoaded`. Save-fix functions run while `S` is null, so they must not read the live save.
+- Saves: the client keeps `user://lotd-save.json`, written only through `scripts/saves.gd` (never in place, so a crash cannot empty it); codes and old browser save files must keep loading. Every load goes through `normalizeSave` and `applyLoaded`. Save-fix functions run while `S` is null, so they must not read the live save.
 - New damage sources must pass a damage type to `hurtFoe`/`hurtAlly`. A new boss move needs a `BOSS_CUE` entry (`fx_cues.gd`).
 - A new page goes in `HOMES` and `HOME_PANEL`; a new building needs a `TOWN_PLAN` spot. Words in the glossary `TERMS` must not appear in player text.
 - Turkish: every new UI string needs a `TR_DICT` entry (`godot/data/tr.json`, numbers as `#`); text containing names uses a `TR_RX` pattern.
 - Any new random roll must be skipped when its feature is off, or it reshuffles the fixed-seed bots.
-- Look: dark, worn and textured, not cartoonish; no italic fonts. Blue and purple are only for Rare and Epic items, except mana, which is blue. Art is our own or from CC0 packs (KayKit, in `godot/art/`, recoloured to the palette); never copy another game's look. Art direction: [docs/design/08-art.md](docs/design/08-art.md).
+- Look: dark, worn and textured, not cartoonish; no italic fonts. Blue and purple are only for Rare and Epic items, except mana, which is blue. Art is our own (models built by `godot/dev/blender/make.py` into `godot/art/own/`); the CC0 packs still in `godot/art/` are being replaced by our own, so add no new ones; never copy another game's look. Art direction: [docs/design/08-art.md](docs/design/08-art.md).
 - Line endings are LF everywhere.
 - Keep the output clean: the editor shows no GDScript warnings (only `incompatible_ternary` is off, for the rules' JavaScript-style values) and the smoke test ends with no errors or warnings. A control or body kept off the tree for later must be freed in `main.gd` `_free_kept` at exit, and anything thrown away must be freed; a lambda that holds its own box (`f[0] = func(): f[0]...`) must let go of it after use. To list the warnings without the editor, run it with `--lsp-port` and read the language server's diagnostics.
 - Never publish or deploy the game.

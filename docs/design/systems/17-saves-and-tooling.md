@@ -2,17 +2,24 @@
 
 ## Saves
 
-- The game keeps one save as JSON in Godot's user folder (`user://lotd-save.json`, `main._autosave`), written on
+- The game keeps one save as JSON in Godot's user folder (`user://lotd-save.json`, `main._autosave`, `scripts/saves.gd`), written on
   coming home and half a second after the last press in town (`_save_soon`; at once before the next press, the title or
   quitting). A run is not saved: Continue goes back to the town before it. Settings (language, volumes, interface size, full screen, fighters' look, names)
   live beside it in `user://settings.json`.
+- **A crash never costs the game** (C1). `saves.gd` writes each save beside the old one (`.new`), reads it back and swaps
+  it in by renaming, so a whole save is on disk at every moment. Beside it stay the save before (`lotd-save.prev.json`) and
+  the first save of each of the last three days (`lotd-save.day1..3.json`). Continue opens the main save, or the newest good copy when it is
+  damaged or the rules turn it down, and says so; the damaged file is kept as `lotd-save.damaged.json`. A save that
+  cannot be written (a full disk) leaves the last one standing and is reported once. Settings are written the same way.
+- A game replaced by another (a new game, a loaded save or code, a new cycle) is put aside as `lotd-save.kept-*.json` and
+  listed under *Bring a save*: five at most, and the one with the fewest days goes first, never the newest.
 - The rules still keep their own save slots and three daily backups (`game_player.gd`: `save`, `bakKey`), held in
   memory by the runtime; **Copy the save code** in Options gives a code anyone can paste back in.
 - Every load goes through `normalizeSave` (repairs, migrations, markup stripped from pasted codes), so the old browser
   version's codes and files still load. The title screen's *Bring a save* takes a code, a file, or (while developing)
   the bot's day 26 and day 101 saves.
 - With a save on disk, *Start a new game* needs two presses (the first reads "Press again: your saved run is
-  replaced"), and the test runs (`--smoke`, `--shot`, `--hunt`, `--listen`) never write `user://lotd-save.json` (R103).
+  put aside"), and the test runs (`--smoke`, `--shot`, `--hunt`, `--listen`) never write `user://lotd-save.json` (R103).
 
 ## Running and testing (from the repository root)
 

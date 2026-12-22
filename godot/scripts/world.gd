@@ -273,84 +273,212 @@ func vpos(x: float, y: float) -> Vector3:
 	return Vector3((x - 50.0) * 0.2, 0, (y - 44.0) * 0.2)
 
 
-func _valley(w: Dictionary) -> void:
-	_rng.seed = 1719
-	# the ground: low hills to the north, the river from the east bank down to the south-west
-	# R82: half-size tiles coloured by smooth noise (moss, bare earth, the grey of the hills), darker and wetter by
-	# the river, so the land reads as country and not a board
+# ---------------------------------------------------------------- O5: the valley's land, one skin
+const LAND_STEP := 0.3
+const LAND_W := 74
+const LAND_D := 64
+## The river from the east bank down to the south-west, bent smoothly through these.
+const RIVER := [Vector2(112, 42), Vector2(100, 44), Vector2(88, 46), Vector2(80, 52), Vector2(70, 56), Vector2(60, 63), Vector2(50, 70), Vector2(35, 79), Vector2(20, 88), Vector2(8, 93)]
+static var _lands := {}   # what the land was built for, its ground mesh, and on its grid "h" the height, "road" and "river" how far each lies
+
+
+## The land's grid value at a point, blended between its corners.
+func _land(what: String, x: float, z: float) -> float:
+	var g: PackedFloat32Array = _lands[what]
+	var fx := clampf(x / LAND_STEP + LAND_W / 2.0, 0.0, LAND_W - 0.001)
+	var fz := clampf(z / LAND_STEP + LAND_D / 2.0, 0.0, LAND_D - 0.001)
+	var i := int(fx) * (LAND_D + 1) + int(fz)
+	var u := fx - int(fx)
+	var v := fz - int(fz)
+	return lerpf(lerpf(g[i], g[i + 1], v), lerpf(g[i + LAND_D + 1], g[i + LAND_D + 2], v), u)
+
+
+static func _bend(p: Array[Vector3], n: int) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for j in range(1, p.size() - 2):
+		for q in n:
+			out.append(p[j].cubic_interpolate(p[j + 1], p[j - 1], p[j + 2], float(q) / n))
+	out.append(p[p.size() - 2])
+	return out
+
+
+## Writes into the grid g how near each corner lies to the line a-b, no farther out than reach.
+static func _stamp(g: PackedFloat32Array, a: Vector3, b: Vector3, reach: float) -> void:
+	for x in range(maxi(0, floori((minf(a.x, b.x) - reach) / LAND_STEP + LAND_W / 2.0)), mini(LAND_W, ceili((maxf(a.x, b.x) + reach) / LAND_STEP + LAND_W / 2.0)) + 1):
+		for z in range(maxi(0, floori((minf(a.z, b.z) - reach) / LAND_STEP + LAND_D / 2.0)), mini(LAND_D, ceili((maxf(a.z, b.z) + reach) / LAND_STEP + LAND_D / 2.0)) + 1):
+			var i := x * (LAND_D + 1) + z
+			g[i] = minf(g[i], _seg_dist(Vector3((x - LAND_W / 2.0) * LAND_STEP, 0, (z - LAND_D / 2.0) * LAND_STEP), a, b))
+
+
+## Hills to the north, level wherever a road or a place is, the river's bed cut into it; moss, bare earth, grey on the
+## heights, wet by the water. Built once for a map; the roads (yours lighter) and what grows on it are laid over it.
+func _valley_ground(w: Dictionary) -> void:
+	var at := {}
+	for n in w.get("nodes", []):
+		at[str(n.id)] = vpos(n.x, n.y)
+	var rv: Array[Vector3] = []
+	for rp in RIVER:
+		rv.append(vpos(rp.x, rp.y))
+	var river := _bend(rv, 4)
+	var roads: Array = w.get("roads", []).filter(func(r): return at.has(str(r[0])) and at.has(str(r[1])))
+	var key := [at, roads.map(func(r): return [r[0], r[1]])].hash()
+	if _lands.get("key") != key:
+		_land_build(key, at, roads, river)
+	var ground := MeshInstance3D.new()
+	ground.mesh = _lands.mesh
+	var gm := _mat("land", Color(1.2, 1.2, 1.2))
+	gm.vertex_color_use_as_albedo = true
+	ground.material_override = gm
+	_root.add_child(ground)
+	# the water: one ribbon a little under the banks
+	var wm := _mat("water", Color("2a3a36"), 0.15)
+	wm.metallic = 0.5
+	wm.roughness = 0.15
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	for j in river.size() - 1:
+		var s0 := _across(river, j) * 0.55
+		var s1 := _across(river, j + 1) * 0.55
+		for v in [river[j] - s0, river[j + 1] - s1, river[j] + s0, river[j] + s0, river[j + 1] - s1, river[j + 1] + s1]:
+			st.add_vertex(v + Vector3(0, -0.075, 0))
+	_mesh(_root, st.commit(), Vector3.ZERO, wm)
+	for j in river.size() - 1:   # reeds along the banks
+		for k in 2:
+			var p := river[j].lerp(river[j + 1], _rng.randf()) + _across(river, j) * _rng.randf_range(0.36, 0.5) * (1.0 if k else -1.0)
+			if _rng.randf() < 0.7 and absf(p.x) < 10.8 and _land("road", p.x, p.z) > 0.25:
+				p.y = _land("h", p.x, p.z) - 0.02
+				_kit_h(_root, "own/reeds", p, _rng.randf_range(0, TAU), _rng.randf_range(0.26, 0.42))
+	_valley_roads(roads, at, river)
+
+
+static func _across(p: Array[Vector3], j: int) -> Vector3:
+	return (p[mini(j + 1, p.size() - 1)] - p[maxi(j - 1, 0)]).cross(Vector3.UP).normalized()
+
+
+func _land_build(key: int, at: Dictionary, roads: Array, river: Array[Vector3]) -> void:
+	var n := (LAND_W + 1) * (LAND_D + 1)
+	var road := PackedFloat32Array()
+	road.resize(n)
+	road.fill(2.0)
+	var riv := road.duplicate()
+	var h := road.duplicate()
+	for r in roads:
+		_stamp(road, at[str(r[0])], at[str(r[1])], 1.2)
+	for p in at.values():
+		_stamp(road, p + Vector3(-0.3, 0, 0), p + Vector3(0.3, 0, 0), 1.5)
+	for j in river.size() - 1:
+		_stamp(riv, river[j], river[j + 1], 1.5)
 	var noise := FastNoiseLite.new()
 	noise.seed = 1719
 	noise.frequency = 0.09
-	var river := [Vector2(100, 44), Vector2(88, 46), Vector2(80, 52), Vector2(70, 56), Vector2(60, 63), Vector2(50, 70), Vector2(35, 79), Vector2(20, 88)]
-	var rpts: Array[Vector3] = []
-	for rp in river:
-		rpts.append(vpos(rp.x, rp.y))
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	var tile := BoxMesh.new()
-	tile.size = Vector3(0.5, 0.4, 0.5)
-	mm.mesh = tile
-	var cols := 44
-	var rows := 38
-	mm.instance_count = cols * rows
-	var i := 0
+	var rough := FastNoiseLite.new()
+	rough.seed = 5
+	rough.frequency = 0.5
+	var pts := PackedVector3Array()
+	pts.resize(n)
+	for x in LAND_W + 1:
+		for z in LAND_D + 1:
+			var i := x * (LAND_D + 1) + z
+			var p := Vector3((x - LAND_W / 2.0) * LAND_STEP, 0, (z - LAND_D / 2.0) * LAND_STEP)
+			var y := _hill(p.x, p.z) * 1.25 + rough.get_noise_2d(p.x, p.z) * (0.09 + 0.1 * clampf(-p.z - 4.0, 0.0, 2.0))
+			y *= smoothstep(0.2, 1.3, road[i])
+			if riv[i] < 0.62:
+				y = minf(y, 0.0) - 0.24 * (1.0 - riv[i] / 0.62)
+			h[i] = y
+			pts[i] = Vector3(p.x, y, p.z)
 	var moss := Color("2e3324")
 	var earth := Color("3a3024")
 	var rock := Color("47443e")
 	var wet := Color("1f2620")
-	for x in cols:
-		for z in rows:
-			var p := Vector3((x - cols / 2.0 + 0.5) * 0.5, 0, (z - rows / 2.0 + 0.5) * 0.5)
-			var hill := _hill(p.x, p.z)
-			p.y = -0.2 + hill
-			mm.set_instance_transform(i, Transform3D(Basis(), p))
-			var nz := noise.get_noise_2d(p.x, p.z) * 0.5 + 0.5
-			var c := earth.lerp(moss, clampf(nz * 1.4 - 0.2, 0.0, 1.0))
-			c = c.lerp(rock, clampf(hill * 1.6, 0.0, 0.85))
-			var rd := _near_line(p, rpts)
-			if rd < 1.4:
-				c = c.lerp(wet, 1.0 - rd / 1.4)
-			c *= _rng.randf_range(0.985, 1.015)
-			mm.set_instance_color(i, c)
-			i += 1
-	var ground := MultiMeshInstance3D.new()
-	ground.multimesh = mm
-	var gm := StandardMaterial3D.new()
-	gm.vertex_color_use_as_albedo = true
-	gm.roughness = 1.0
-	ground.material_override = gm
-	_root.add_child(ground)
-	var wm := _mat("water", Color("2a3a36"), 0.15)
-	wm.metallic = 0.5
-	wm.roughness = 0.15
-	for j in river.size() - 1:
-		var a: Vector3 = rpts[j]
-		var b: Vector3 = rpts[j + 1]
-		var seg := _box(_root, Vector3(a.distance_to(b) + 0.3, 0.05, 0.55), (a + b) / 2.0 + Vector3(0, 0.03, 0), Color("24302d"))
-		seg.material_override = wm
-		seg.rotation.y = -atan2(b.z - a.z, b.x - a.x)
-		# reeds along the banks
-		var side := (b - a).cross(Vector3.UP).normalized()
-		for k in int(a.distance_to(b) * 2.0):
-			if _rng.randf() < 0.5:
-				continue
-			var at := a.lerp(b, _rng.randf()) + side * (0.34 if _rng.randf() < 0.5 else -0.34)
-			for q in 3:
-				var rr := _box(_root, Vector3(0.015, 0.22, 0.015), at + Vector3(_rng.randf_range(-0.06, 0.06), 0.11, _rng.randf_range(-0.06, 0.06)), Color("4a4a2a"))
-				rr.rotation = Vector3(_rng.randf_range(-0.25, 0.25), 0, _rng.randf_range(-0.25, 0.25))
-	_valley_dress(w, rpts)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	for x in LAND_W:
+		for z in LAND_D:
+			var i := x * (LAND_D + 1) + z
+			var quad := [i, i + LAND_D + 1, i + LAND_D + 2, i + 1]
+			for tri: Array in ([[0, 1, 2], [0, 2, 3]] if (x + z) % 2 else [[0, 1, 3], [1, 2, 3]]):
+				var a := pts[quad[tri[0]]]
+				var b := pts[quad[tri[1]]]
+				var c := pts[quad[tri[2]]]
+				var m := (a + b + c) / 3.0
+				var col := earth.lerp(moss, clampf((noise.get_noise_2d(m.x, m.z) * 0.5 + 0.5) * 1.4 - 0.2 + rough.get_noise_2d(m.x * 3.0, m.z * 3.0) * 0.35, 0.0, 1.0))
+				col = col.lerp(rock, clampf(m.y * 1.5 + ((b - a).cross(c - a).normalized().abs().y - 1.0) * -4.0, 0.0, 0.85))
+				col = col.lerp(wet, clampf(1.3 - riv[i], 0.0, 1.0))
+				col = col.lerp(earth.lightened(0.05), 0.5 * clampf(1.0 - road[i] / 0.5, 0.0, 1.0))
+				st.set_color(col * _rng.randf_range(0.93, 1.05))
+				for v in [a, b, c]:
+					st.add_vertex(v)
+	for e in 4:   # the land's own cut edge, down into the dark
+		var side := LAND_W if e < 2 else LAND_D
+		for q in side:
+			var i0 := q * (LAND_D + 1) + (LAND_D if e else 0) if e < 2 else (LAND_W * (LAND_D + 1) if e == 3 else 0) + q
+			var i1 := i0 + (LAND_D + 1 if e < 2 else 1)
+			var a := pts[i0]
+			var b := pts[i1]
+			var dn := Vector3(0, -0.5, 0)
+			st.set_color(Color("221c15"))
+			for v in ([b, a, a + dn, b, a + dn, b + dn] if e in [1, 2] else [a, b, b + dn, a, b + dn, a + dn]):
+				st.add_vertex(v)
+	st.generate_normals()
+	_lands = {"key": key, "mesh": st.commit(), "h": h, "road": road, "river": riv}
+
+
+## Trodden roads: each wanders a little between its places, worn pale along the ruts and ragged at the edges; a plank
+## bridge where one crosses the water, unless it is a ford.
+func _valley_roads(roads: Array, at: Dictionary, river: Array[Vector3]) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	var r := RandomNumberGenerator.new()
+	for rd in roads:
+		var a: Vector3 = at[str(rd[0])]
+		var b: Vector3 = at[str(rd[1])]
+		var ln := a.distance_to(b)
+		var dir := (b - a) / ln
+		var side := dir.cross(Vector3.UP)
+		r.seed = [str(rd[0]), str(rd[1])].hash()
+		var wide := 0.125 if int(rd[2]) == 1 else 0.085
+		var base := Color("6b5a43") if rd[3] else Color("463b2d")
+		var n := maxi(3, int(ln / 0.22))
+		var w1 := r.randf_range(-0.07, 0.07)
+		var w2 := r.randf_range(-0.04, 0.04)
+		var last := []
+		for j in n + 1:
+			var t := float(j) / n
+			var mid := a + dir * ln * t + side * (sin(t * PI) * w1 + sin(t * TAU * 2.0) * w2)
+			var row := []
+			for o in [-1.0, -0.62, -0.25, 0.25, 0.62, 1.0]:
+				var p: Vector3 = mid + side * o * wide * (r.randf_range(0.8, 1.3) if absf(o) == 1.0 else 1.0)
+				p.y = maxf(_land("h", p.x, p.z), -0.1) + (0.012 if absf(o) == 1.0 else 0.022)
+				row.append(p)
+			if j > 0:
+				for q in 5:
+					st.set_color(base.darkened([0.35, 0.0, 0.2, 0.0, 0.35][q] + r.randf_range(0.0, 0.1)))
+					for v in [last[q], row[q], last[q + 1], row[q], row[q + 1], last[q + 1]]:
+						st.add_vertex(v)
+			last = row
+		for j in river.size() - 1:
+			var hit = Geometry2D.segment_intersects_segment(Vector2(a.x, a.z), Vector2(b.x, b.z), Vector2(river[j].x, river[j].z), Vector2(river[j + 1].x, river[j + 1].z))
+			if hit != null and absf(dir.dot((river[j + 1] - river[j]).normalized())) < 0.75 and Vector2(a.x, a.z).distance_to(hit) > 0.75 and Vector2(b.x, b.z).distance_to(hit) > 0.75:
+				var br := _kit_h(_root, "own/bridge", Vector3(hit.x, -0.02, hit.y), atan2(dir.x, dir.z), 0.36)
+				if br:
+					br.scale *= Vector3(0.9, 0.8, 1.15)
+	var m := _mat("vroad", Color.WHITE)
+	m.vertex_color_use_as_albedo = true
+	var mi := _mesh(_root, st.commit(), Vector3.ZERO, m)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func _valley(w: Dictionary) -> void:
+	_rng.seed = 1719
+	_valley_ground(w)
+	_valley_dress(w)
 
 	var nodes := {}
 	for n in w.get("nodes", []):
 		nodes[str(n.id)] = n
-	# roads first, so the places stand on them
-	for r in w.get("roads", []):
-		var a: Vector3 = vpos(nodes[r[0]].x, nodes[r[0]].y)
-		var b: Vector3 = vpos(nodes[r[1]].x, nodes[r[1]].y)
-		var both: bool = r[3]
-		var road := _box(_root, Vector3(a.distance_to(b), 0.04, 0.16 if int(r[2]) == 1 else 0.1), (a + b) / 2.0 + Vector3(0, 0.02, 0), Color("6b5a43") if both else Color("3f3528"))
-		road.rotation.y = -atan2(b.z - a.z, b.x - a.x)
 	for n in w.get("nodes", []):
 		var p := vpos(n.x, n.y)
 		var place := Node3D.new()
@@ -651,7 +779,8 @@ func _town(w: Dictionary) -> void:
 		wm.rotation.y = -atan2(b.z - a.z, b.x - a.x)
 	for gx in [44, 56]:
 		for gy in [4, 114]:
-			_cyl(_root, 0.22, 0.26, 1.1, tpos(gx, gy) + Vector3(0, 0.55, 0), Color("4a4036"), 8)
+			if not Model.kits_on or _kit_h(_root, "own/gate_post", tpos(gx, gy), 0.0, 1.35) == null:
+				_cyl(_root, 0.22, 0.26, 1.1, tpos(gx, gy) + Vector3(0, 0.55, 0), Color("4a4036"), 8)
 	var land: Dictionary = (w.get("life", {}) as Dictionary).get("land", {})
 	Dress.outskirts(self)
 	_light(_root, Color("ffb060"), tpos(50, 4) + Vector3(0, 1.3, 0), 1.2, 4.0)
@@ -711,7 +840,7 @@ func _town(w: Dictionary) -> void:
 				tint = tint.darkened(0.6)
 			if lv <= 0:
 				# not built: a foundation in the dirt
-				if not (Model.kits_on and _kit_h(p, "building_scaffolding", Vector3.ZERO, 0.0, 0.7) != null):
+				if not (Model.kits_on and _kit_h(p, "own/scaffold", Vector3.ZERO, 0.0, 0.7) != null):
 					_box(p, Vector3(1.0, 0.06, 0.8), Vector3(0, 0.03, 0), Color("3a3127"))
 				top = 0.3
 			else:
@@ -732,6 +861,8 @@ func _town(w: Dictionary) -> void:
 				var a := j * TAU / 4.0 + 0.4
 				_box(p, Vector3(0.32, 0.36, 0.26), Vector3(cos(a) * 0.5, 0.18, sin(a) * 0.5), Color("5c4a36"))
 			_light(p, Color("ffc070"), Vector3(0, 0.7, 0), 0.8, 2.2)
+		elif k == "pit" and Model.kits_on and _kit_h(p, "own/pit", Vector3.ZERO, PI / 4.0, 0.38) != null:
+			_light(p, Color("ff7a40"), Vector3(0, 0.6, 0), 0.9, 2.0)
 		elif k == "pit":
 			var ring := TorusMesh.new()
 			ring.inner_radius = 0.4
@@ -739,6 +870,8 @@ func _town(w: Dictionary) -> void:
 			_mesh(p, ring, Vector3(0, 0.05, 0), _mat("pit", Color("4a3a30")))
 			_cyl(p, 0.4, 0.4, 0.02, Vector3(0, 0.0, 0), Color("120c09"), 20)
 			_light(p, Color("ff7a40"), Vector3(0, 0.6, 0), 0.9, 2.0)
+		elif Model.kits_on and _kit_h(p, "own/dead_stair", Vector3.ZERO, PI / 4.0, 0.95) != null:
+			top = 0.95
 		else:
 			for j in 4:
 				_box(p, Vector3(0.9 - j * 0.18, 0.1, 0.24), Vector3(0, 0.05 + j * 0.1, -0.24 + j * 0.16), Color("4a4238"))
@@ -894,11 +1027,13 @@ func _smoke(parent: Node3D, pos: Vector3, c: Color, amount := 10) -> void:
 
 
 ## A building of the town as its kind looks, taller and fuller with its level; returns the height of its top.
-## A3: which pack building stands for each of the town's buildings (Medieval Hexagon, the red set, recoloured dark).
-const KIT_BUILD := {"bell": "building_tower_A_red", "temple": "building_church_red", "war": "building_barracks_red",
-	"library": "building_tower_B_red", "forge": "building_blacksmith_red", "apoth": "building_home_A_red",
-	"embalm": "building_tavern_red", "workshop": "building_lumbermill_red", "ossuary": "building_mine_red",
-	"crypt": "crypt", "market": "building_market_red"}
+## O3: our own building for each of the town's trades and how tall it stands. All are built to one measure (a door is
+## about two high), so the heights keep them in step with each other.
+const KIT_BUILD := {"bell": ["own/bell_tower", 2.6], "temple": ["own/temple", 1.75], "war": ["own/barracks", 1.32],
+	"library": ["own/library", 2.0], "forge": ["own/forge", 1.12], "apoth": ["own/apothecary", 1.35],
+	"embalm": ["own/embalmery", 1.1], "workshop": ["own/workshop", 1.12], "ossuary": ["own/ossuary", 1.15],
+	"crypt": ["crypt", 1.2], "market": ["own/market", 0.95], "altar": ["own/altar", 1.15], "yard": ["own/bone_yard", 0.58]}
+const SOOT := Color(0.34, 0.31, 0.29)   # over a building that is burnt or unpaid
 
 
 func _building(p: Node3D, k: String, lv: int, tint: Color, lit: bool) -> float:
@@ -1104,40 +1239,20 @@ static func _seg_dist(p: Vector3, a: Vector3, b: Vector3) -> float:
 	return (ap - ab * t).length()
 
 
-static func _near_line(p: Vector3, pts: Array[Vector3]) -> float:
-	var d := 999.0
-	for j in pts.size() - 1:
-		d = minf(d, _seg_dist(p, pts[j], pts[j + 1]))
-	return d
-
-
 ## Woods of dark pines and dead trees, boulders on the hills, mist lying low: everywhere a place, a road or the river
 ## is not.
-func _valley_dress(w: Dictionary, rpts: Array[Vector3]) -> void:
+func _valley_dress(w: Dictionary) -> void:
 	var spots: Array[Vector3] = []
-	var byid := {}
 	for n in w.get("nodes", []):
 		spots.append(vpos(n.x, n.y))
-		byid[str(n.id)] = vpos(n.x, n.y)
-	var segs: Array = []
-	for r in w.get("roads", []):
-		if byid.has(str(r[0])) and byid.has(str(r[1])):
-			segs.append([byid[str(r[0])], byid[str(r[1])]])
 	var clear := func(at: Vector3) -> bool:
 		for q in spots:
 			if Vector2(q.x - at.x, q.z - at.z).length() < 1.0:
 				return false
-		for sg in segs:
-			if _seg_dist(at, sg[0], sg[1]) < 0.35:
-				return false
-		return _near_line(at, rpts) > 0.55
+		return _land("road", at.x, at.z) > 0.38 and _land("river", at.x, at.z) > 0.6
 	var noise := FastNoiseLite.new()
 	noise.seed = 77
 	noise.frequency = 0.16
-	var pine := _mat("pine", Color("1f2a22"))
-	var pine2 := _mat("pine2", Color("27321f"))
-	var trunk := Color("2a221a")
-	var stone := _mat("bould", Color("55524a"))
 	var placed := 0
 	for j in 900:
 		if placed > 260:
@@ -1146,63 +1261,20 @@ func _valley_dress(w: Dictionary, rpts: Array[Vector3]) -> void:
 		var woods := noise.get_noise_2d(at.x, at.z)
 		if woods < 0.12 or not clear.call(at):
 			continue
-		at.y = _hill(at.x, at.z)
+		if spots.any(func(q): return absf((at - q).dot(Vector3(0.707, 0, 0.707)) - 1.0) < 1.0 and absf((at - q).dot(Vector3(0.707, 0, -0.707))) < 0.75):
+			continue   # nothing tall between the viewer and a place
+		at.y = _land("h", at.x, at.z)
 		placed += 1
-		if Model.kits_on and _rng.randf() < 0.3:   # Q1: some of the wood is Quaternius pines, dead and twisted trees
-			var qn: String = ["Pine_1", "Pine_2", "Pine_3", "DeadTree_1", "DeadTree_2", "TwistedTree_1", "TwistedTree_3"][_rng.randi() % 7]
-			if _q_h(_root, qn, at, _rng.randf_range(0, TAU), _rng.randf_range(0.8, 1.25)) != null:
-				continue
-		if Model.kits_on:   # A3: the Forest pack's pines and bare trees, darkened
-			var pine_t := woods > 0.22 or _rng.randf() < 0.6
-			var nm: String = (["Tree_4_A_Color1", "Tree_4_B_Color1", "Tree_4_C_Color1", "Tree_4_A_Color1"] if pine_t else ["Tree_Bare_1_A_Color1", "Tree_Bare_2_B_Color1"])[_rng.randi() % (4 if pine_t else 2)]
-			if _kit_h(_root, nm, at, _rng.randf_range(0, TAU), _rng.randf_range(0.7, 1.15) if pine_t else _rng.randf_range(0.55, 0.85)) != null:
-				continue
-		if woods > 0.22 or _rng.randf() < 0.6:
-			# a pine: three stacked cones on a short trunk
-			var t := Node3D.new()
-			t.position = at
-			var sc := _rng.randf_range(0.7, 1.2)
-			t.scale = Vector3(sc, sc, sc)
-			_root.add_child(t)
-			_cyl(t, 0.03, 0.04, 0.2, Vector3(0, 0.1, 0), trunk, 5)
-			var m: Material = pine if _rng.randf() < 0.5 else pine2
-			for k in 3:
-				var ck := "cone%d" % k
-				if not _shapes.has(ck):
-					var cn := CylinderMesh.new()
-					cn.top_radius = 0.0
-					cn.bottom_radius = 0.26 - k * 0.06
-					cn.height = 0.34
-					cn.radial_segments = 7
-					_shapes[ck] = cn
-				_mesh(t, _shapes[ck], Vector3(0, 0.3 + k * 0.17, 0), m)
-		else:
-			var t2 := Node3D.new()
-			t2.position = at
-			t2.rotation.y = _rng.randf_range(0, TAU)
-			_root.add_child(t2)
-			var h := _rng.randf_range(0.5, 0.8)
-			_cyl(t2, 0.015, 0.04, h, Vector3(0, h / 2.0, 0), trunk, 5)
-			for k in 3:
-				var b := Node3D.new()
-				b.position = Vector3(0, h * _rng.randf_range(0.5, 0.9), 0)
-				b.rotation = Vector3(0, TAU * k / 3.0, _rng.randf_range(0.6, 1.0))
-				t2.add_child(b)
-				_cyl(b, 0.006, 0.015, 0.25, Vector3(0, 0.12, 0), trunk, 4)
+		var deep := woods > 0.22 or _rng.randf() < 0.55   # firs in the thick of it, bare and twisted trees at its edge
+		var nm: String = ["fir", "fir_b", "fir_c", "fir", "fir_bare", "tree_yew"][_rng.randi() % 6] if deep else ["tree_bare", "tree_bare_b", "tree_bare_c", "fir_bare", "tree_twisted", "tree_twisted_b", "tree_dead"][_rng.randi() % 7]
+		_kit_h(_root, "own/" + nm, at, _rng.randf_range(0, TAU), _rng.randf_range(0.75, 1.25) if deep else _rng.randf_range(0.6, 0.95))
 	for j in 40:
 		var at := Vector3(_rng.randf_range(-10.5, 10.5), 0, _rng.randf_range(-9.3, -3.5))
 		if not clear.call(at):
 			continue
-		at.y = _hill(at.x, at.z)
+		at.y = _land("h", at.x, at.z)
 		var r := _rng.randf_range(0.08, 0.2)
-		if Model.kits_on and _kit_h(_root, ["Rock_1_A_Color1", "Rock_1_C_Color1", "Rock_2_A_Color1", "Rock_3_A_Color1", "Rock_3_C_Color1"][j % 5], at, _rng.randf_range(0, TAU), r * 1.6) != null:
-			continue
-		var sm := SphereMesh.new()
-		sm.radius = r
-		sm.height = r * 1.3
-		sm.radial_segments = 6
-		sm.rings = 3
-		_mesh(_root, sm, at + Vector3(0, r * 0.4, 0), stone, Vector3(0, _rng.randf_range(0, 360), 0))
+		_kit_h(_root, "own/" + ["boulder", "crag", "boulder_tall", "boulder_split", "boulder_flat"][j % 5], at, _rng.randf_range(0, TAU), r * (2.6 if j % 5 == 1 else 1.7))
 	if Model.kits_on:   # Q1: grass, ferns and toadstools on open ground; more by the river and in the woods' edge
 		var tufts := ["Grass_Wispy_Short", "Grass_Common_Short", "Grass_Wispy_Tall", "Fern_1", "Mushroom_Common", "Clover_1", "Plant_1", "Bush_Common"]
 		var put := 0
@@ -1210,12 +1282,12 @@ func _valley_dress(w: Dictionary, rpts: Array[Vector3]) -> void:
 			if put > 340:
 				break
 			var at := Vector3(_rng.randf_range(-10.8, 10.8), 0, _rng.randf_range(-9.3, 9.3))
-			var wet := _near_line(at, rpts)
-			if not clear.call(at) and wet > 0.55:
+			var wet := _land("river", at.x, at.z)
+			if not clear.call(at) and wet > 0.6:
 				continue
-			if wet < 0.3:
+			if wet < 0.45:
 				continue   # not in the river itself (its banks are fine)
-			at.y = _hill(at.x, at.z)
+			at.y = _land("h", at.x, at.z)
 			var k: String = tufts[_rng.randi() % tufts.size()]
 			var hh := 0.28 if k == "Bush_Common" else (0.16 if k.begins_with("Grass") else 0.1)
 			if _q_h(_root, k, at, _rng.randf_range(0, TAU), hh * _rng.randf_range(0.7, 1.3)) != null:
@@ -1293,68 +1365,42 @@ func _kit_h(parent: Node3D, kit: String, at: Vector3, yaw: float, h: float) -> N
 	return n
 
 
-## Q1: a Quaternius piece (props or nature) scaled to a height.
-static var _q_scenes := {}
-static var _q_tall := {}
-
+## A piece by its old Quaternius name ("q:" in KayKit.OWN_OF), scaled to a height.
 func _q_h(parent: Node3D, kit: String, at: Vector3, yaw: float, h: float) -> Node3D:
-	if not _q_scenes.has(kit):
-		var path := "res://art/quaternius/nature/" + kit + ".gltf"
-		if not ResourceLoader.exists(path):
-			path = "res://art/quaternius/props/" + kit + ".gltf"
-		_q_scenes[kit] = load(path) if ResourceLoader.exists(path) else null
-	var ps: PackedScene = _q_scenes[kit]
-	if ps == null:
-		return null
-	var n: Node3D = ps.instantiate()
-	if not _q_tall.has(kit):
-		var ab := AABB()
-		var first := true
-		for mi in n.find_children("*", "MeshInstance3D", true, false):
-			var a: AABB = mi.transform * mi.mesh.get_aabb()
-			ab = a if first else ab.merge(a)
-			first = false
-		_q_tall[kit] = maxf(0.05, ab.size.y)
-	var sc: float = h / float(_q_tall[kit])
-	n.scale = Vector3(sc, sc, sc)
-	n.position = at
-	n.rotation.y = yaw
-	parent.add_child(n)
-	return n
+	return _kit_h(parent, "q:" + kit, at, yaw, h)
 
 
 ## A town building from the pack, a little bigger at each level; dark windows when it is burnt or unpaid. Returns the
 ## height of its top (0 when the pack is missing).
 func _kit_building(p: Node3D, k: String, lv: int, lit: bool) -> float:
-	var kit: String = KIT_BUILD[k]
-	var base: float = {"bell": 2.0, "temple": 1.55, "war": 1.3, "library": 1.6, "crypt": 1.2, "market": 0.8}.get(k, 1.0)
-	var h: float = base * (0.8 + 0.08 * clampi(lv, 1, 5))
-	var n := _kit_h(p, kit, Vector3.ZERO, PI / 4.0, h)
+	var h: float = float(KIT_BUILD[k][1]) * (0.8 + 0.08 * clampi(lv, 1, 5))
+	var n := _kit_h(p, KIT_BUILD[k][0], Vector3.ZERO, PI / 4.0, h)
 	if n == null:
 		return 0.0
-	if not lit:   # burnt or unpaid: soot over everything
+	if not lit:   # burnt or unpaid: soot over everything, no light in the windows
+		var m := _mat("soot", SOOT)
+		m.vertex_color_use_as_albedo = true
 		for mi in n.find_children("*", "MeshInstance3D", true, false):
-			var m := StandardMaterial3D.new()
-			m.albedo_texture = load(KayKit.ROOT + "props/hexagons_medieval.png")
-			m.albedo_color = Color(0.4, 0.37, 0.35)
 			mi.material_override = m
-	else:
+	elif k == "altar":
+		_light(p, Color("a070ff"), Vector3(0, 0.6, 0.3), 0.8, 2.0)
+	elif k != "yard":
 		_light(p, Color("ffb060"), Vector3(0, h * 0.45, 0.45), 0.5, 1.6)
 	if k == "bell":
-		_swing.append(_cyl(p, 0.05, 0.1, 0.14, Vector3(0, h * 0.78, 0), Color("8a6a3a"), 10))
+		_swing.append(_kit_h(p, "own/bell", Vector3(0, h * 0.655, 0), PI / 4.0, h * 0.11))
 	return h + 0.15
 
 
 
 ## A4: the valley's places from the packs: a stone arch over each gate's glow, houses for hamlets, a mine, a ring of
-## stones, graves, a shrine. The Hell Tower and the gallows keep their own shapes. False when nothing fits.
+## stones, a battlefield, the gallows, the Hell Tower. False when nothing fits.
 func _kit_landmark(p: Node3D, n: Dictionary) -> bool:
 	var k := str(n.k)
 	match k:
 		"town":
 			if _kit_h(p, "crypt", Vector3(0, 0, -0.1), PI / 4.0, 1.0) == null:
 				return false
-			_kit_h(p, "building_tower_A_red", Vector3(0.55, 0, 0.2), PI / 4.0, 1.25)
+			_kit_h(p, "own/bell_tower", Vector3(0.55, 0, 0.2), PI / 4.0, 1.25)
 			_light(p, Color("ffb060"), Vector3(0, 1.0, 0.5), 1.2, 3.0)
 		"gate":
 			var c: Color = GATE_LIGHT[clampi(int(n.g), 0, 6)]
@@ -1371,37 +1417,39 @@ func _kit_landmark(p: Node3D, n: Dictionary) -> bool:
 			if _kit_h(p, "gravemarker_B", Vector3.ZERO, PI / 4.0, 0.7) == null:
 				return false
 		"hermit":
-			if _kit_h(p, "building_home_A_red", Vector3.ZERO, PI / 4.0, 0.7) == null:
+			if _kit_h(p, "own/house", Vector3.ZERO, PI / 4.0, 0.7) == null:
 				return false
 		"village":
 			if str((n.get("st", {}) as Dictionary).get("vil", "")) == "gone":   # R112: nobody left: roofs fallen in, no light
-				if _kit_h(p, "building_destroyed", Vector3(-0.4, 0, 0), PI / 4.0, 0.42) == null:
+				if _kit_h(p, "own/ruin", Vector3(-0.4, 0, 0), PI / 4.0, 0.42) == null:
 					return false
-				_kit_h(p, "building_destroyed", Vector3(0.35, 0, -0.15), PI, 0.36)
-				_kit_h(p, "building_well_red", Vector3(0.05, 0, 0.4), 0.0, 0.4)
+				_kit_h(p, "own/ruin", Vector3(0.35, 0, -0.15), PI, 0.36)
+				_kit_h(p, "own/well", Vector3(0.05, 0, 0.4), 0.0, 0.4)
 				return true
-			if _kit_h(p, "building_home_A_red", Vector3(-0.4, 0, 0), PI / 4.0, 0.65) == null:
+			if _kit_h(p, "own/house", Vector3(-0.4, 0, 0), PI / 4.0, 0.65) == null:
 				return false
-			_kit_h(p, "building_home_B_red", Vector3(0.35, 0, -0.15), PI / 4.0, 0.7)
-			_kit_h(p, "building_well_red", Vector3(0.05, 0, 0.4), 0.0, 0.4)
+			_kit_h(p, "own/house_tall", Vector3(0.35, 0, -0.15), PI / 4.0, 0.7)
+			_kit_h(p, "own/well", Vector3(0.05, 0, 0.4), 0.0, 0.4)
 			_light(p, Color("ffc070"), Vector3(0, 0.6, 0.4), 0.8, 2.0)
 		"stones":
-			for j in 9:
-				var a := j * TAU / 9.0
-				if _kit_h(p, "Rock_3_A_Color1" if j % 2 else "Rock_3_C_Color1", Vector3(cos(a) * 0.45, 0, sin(a) * 0.45), a, 0.38) == null:
-					return false
+			return _kit_h(p, "own/stone_ring", Vector3.ZERO, 0.0, 0.46) != null
 		"mine":
-			if _kit_h(p, "building_mine_red", Vector3.ZERO, PI / 4.0, 0.8) == null:
+			if _kit_h(p, "own/mine", Vector3.ZERO, PI / 4.0, 0.8) == null:
 				return false
 		"ford":
-			for j in 4:
-				if _kit_h(p, "Rock_1_A_Color1", Vector3(-0.35 + j * 0.23, 0, 0.06 * (j % 2)), j * 1.3, 0.12) == null:
-					return false
+			for x in [-0.3, 0.28]:
+				_kit_h(p, "own/stepping_stones", Vector3(x, 0, 0.05), 0.2 + x, 0.09)
+			_kit_h(p, "own/reeds", Vector3(-0.55, 0, 0.35), 0.0, 0.4)
 		"den":
-			if _kit_h(p, "Rock_2_A_Color1", Vector3.ZERO, 0.4, 0.55) == null:
+			return _kit_h(p, "own/den", Vector3.ZERO, PI / 4.0, 0.62) != null
+		"field":
+			return _kit_h(p, "own/battlefield", Vector3.ZERO, PI / 4.0, 0.85) != null
+		"gallows":
+			return _kit_h(p, "own/gallows", Vector3.ZERO, PI / 4.0, 1.0) != null
+		"tower":
+			if _kit_h(p, "own/hell_tower", Vector3.ZERO, PI / 4.0, 3.2) == null:
 				return false
-			_kit_h(p, "Bush_2_A_Color1", Vector3(0.35, 0, 0.2), 0.0, 0.3)
-			_box(p, Vector3(0.22, 0.2, 0.05), Vector3(0, 0.1, 0.32), Color("0a0908"))
+			_light(p, Color("ff4a2a"), Vector3(0, 2.8, 0), 1.5, 4.0)
 		"shrine":
 			if _kit_h(p, "shrine_candles", Vector3.ZERO, PI / 4.0, 0.9) == null:
 				return false
@@ -1412,8 +1460,7 @@ func _kit_landmark(p: Node3D, n: Dictionary) -> bool:
 
 
 # ---------------------------------------------------------------- A9: richer low-poly scenes
-## The town's wall from Kenney's stone wall pieces (a column every third piece, some broken). False when the kit is
-## missing.
+## The town's wall, piece by piece (a tower every third, some breached). False when its model is missing.
 func _a9_wall(a: Vector3, b: Vector3) -> bool:
 	if not KayKit.has_prop("kn/stone-wall"):
 		return false
@@ -1425,8 +1472,8 @@ func _a9_wall(a: Vector3, b: Vector3) -> bool:
 		var at := a - dir * 0.125 + dir * ln * (j + 0.5) / n
 		var col := j % 3 == 0
 		var k := "kn/stone-wall-column" if col else ("kn/stone-wall-damaged" if (j * 7 + n) % 5 == 0 else "kn/stone-wall")
-		var p := _kit_h(_root, k, at + Vector3(0, 0, 0.49).rotated(Vector3.UP, yaw), yaw, 0.85 if col else 0.7)
-		p.scale.x = (ln / n) / 1.0   # the piece is one unit long: stretched to close the run
+		var p := _kit_h(_root, k, at, yaw, 1.124 if col else 0.7)
+		p.scale.x = (ln / n) / 4.0   # the piece is four long: stretched to close the run
 	return true
 
 
@@ -1489,7 +1536,7 @@ func _a9_town(w: Dictionary, taken: Array[Vector3], free: Callable) -> void:
 		if put >= 4 or not free.call(at, 1.25):
 			continue
 		put += 1
-		_kit_h(_root, "kn/crypt-large" if put % 2 else "kn/crypt", at, PI * 0.75, 0.95 if put % 2 else 0.55)
+		_kit_h(_root, "kn/crypt-large" if put % 2 else "kn/crypt", at, PI / 4.0, 1.3 if put % 2 else 0.62)
 		for side in [-1.0, 1.0]:
 			_kit_h(_root, "kn/pillar-obelisk", at + Vector3(0.5, 0, -0.5) * side + Vector3(0.25, 0, 0.25), 0.0, 0.6)
 			_kit_h(_root, "kn/iron-fence", at + Vector3(0.62, 0, 0.62) + Vector3(0.36, 0, -0.36) * side, PI / 4.0, 0.36)
@@ -1508,7 +1555,7 @@ func _a9_town(w: Dictionary, taken: Array[Vector3], free: Callable) -> void:
 			continue
 		var k: String = marks[r.randi() % marks.size()] if j % 9 else ("kn/pillar-obelisk" if j % 2 else "kn/cross-column")
 		var h: float = {"kn/pillar-obelisk": 0.6, "kn/cross-column": 0.5, "kn/urn": 0.2, "kn/cross-wood": 0.4, "kn/gravestone-broken": 0.2}.get(k, 0.32)
-		_kit_h(_root, k, at, PI / 4.0 + PI + r.randf_range(-0.25, 0.25), h * r.randf_range(0.85, 1.15))
+		_kit_h(_root, k, at, PI / 4.0 + r.randf_range(-0.25, 0.25), h * r.randf_range(0.85, 1.15))
 		taken.append(at)
 		put += 1
 	# the work yards' stores and scrap beside their buildings
@@ -1551,13 +1598,14 @@ func _a9_valley(w: Dictionary, clear: Callable, noise: FastNoiseLite) -> void:
 	var lit := 0
 	for n in w.get("nodes", []):
 		var p := vpos(n.x, n.y)
-		p.y = _hill(p.x, p.z)
+		p.y = _land("h", p.x, p.z)
 		var k := str(n.k)
 		if n.seen and k in ["grave", "cross", "shrine", "den"]:
 			for j in 4:
 				var a := PI * 1.25 + (j - 1.5) * 0.7
 				var at := p + Vector3(cos(a), 0, sin(a)) * r.randf_range(0.7, 0.95)
-				_kit_h(_root, ["kn/cross", "kn/gravestone-cross", "kn/cross-wood", "kn/gravestone-round", "kn/gravestone-broken"][r.randi() % 5], at, PI * 1.25 + r.randf_range(-0.3, 0.3), r.randf_range(0.22, 0.32))
+				var mark: String = ["kn/cross", "kn/gravestone-cross", "kn/cross-wood", "kn/gravestone-round", "kn/gravestone-broken"][r.randi() % 5]
+				_kit_h(_root, mark, at, PI / 4.0 + r.randf_range(-0.3, 0.3), r.randf_range(0.22, 0.32) * (0.6 if mark.ends_with("broken") else 1.0))
 		if int(count.get(str(n.id), 0)) >= 3 and k not in ["town", "tower"]:   # a crossroads: a lamp post
 			var at2 := p + Vector3(-0.55, 0, 0.3)
 			var yaw := PI / 4.0
@@ -1573,7 +1621,7 @@ func _a9_valley(w: Dictionary, clear: Callable, noise: FastNoiseLite) -> void:
 		var at := Vector3(r.randf_range(-10.8, 10.8), 0, r.randf_range(-9.3, 9.3))
 		if noise.get_noise_2d(at.x, at.z) < 0.05 or not clear.call(at):
 			continue
-		at.y = _hill(at.x, at.z)
+		at.y = _land("h", at.x, at.z)
 		var k: String = ["kn/trunk", "kn/rocks-tall", "kn/rocks", "kn/rocks-tall"][r.randi() % 4]
 		var h: float = {"kn/trunk": 0.12, "kn/rocks-tall": 0.26, "kn/rocks": 0.18}[k]
 		_kit_h(_root, k, at, r.randf() * TAU, h * r.randf_range(0.8, 1.25))
@@ -1585,10 +1633,10 @@ func _a9_valley(w: Dictionary, clear: Callable, noise: FastNoiseLite) -> void:
 		var at := Vector3(r.randf_range(-10.0, 10.0), 0, r.randf_range(-8.5, 8.5))
 		if noise.get_noise_2d(at.x, at.z) > 0.05 or not clear.call(at) or not clear.call(at + Vector3(0.5, 0, 0.5)) or not clear.call(at - Vector3(0.5, 0, 0.5)):
 			continue
-		at.y = _hill(at.x, at.z)
+		at.y = _land("h", at.x, at.z)
 		var yaw := r.randf() * TAU
 		_kit_h(_root, "kn/stone-wall-damaged", at, yaw, 0.26)
-		_kit_h(_root, "kn/stone-wall-column", at + Vector3(0.4, 0, 0).rotated(Vector3.UP, yaw), yaw, 0.32)
+		_kit_h(_root, "kn/stone-wall-column", at + Vector3(0.4, 0, 0).rotated(Vector3.UP, yaw), yaw, 0.42)
 		_kit_h(_root, "kn/debris", at + Vector3(-0.1, 0, 0.3).rotated(Vector3.UP, yaw), r.randf() * TAU, 0.05)
 		_kit_h(_root, "kn/pillar-large", at + Vector3(-0.45, 0, 0.15).rotated(Vector3.UP, yaw), 0.0, 0.3 * r.randf_range(0.6, 1.0))
 		put += 1

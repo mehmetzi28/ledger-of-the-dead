@@ -6,11 +6,12 @@ rework; small fixes ride along inside one. A round names the gaps it closes (G-n
 [04-balance.md](04-balance.md)). The full text of every round from R0 to R99, with its "done when" line, is in
 [history/roadmap-r0-r99.md](history/roadmap-r0-r99.md); the design spec of R1-R46 is in [rounds/](rounds/).
 
-## Where the game is (2026-12-17)
+## Where the game is (2026-12-22)
 
 Every system in [systems/](systems/) is built and connected (phases 1-6). The game is a Godot game written entirely in
 GDScript (phase 7), its busy screens are drawn by Godot from the rules' data (phase 8), the fights, places and HUD have
-had a look-and-feel pass (R66-R99), and the art moved to darkened CC0 packs (A1-A5, A3b, Q1, A6). R102 re-measured the
+had a look-and-feel pass (R66-R99), and the art moved to darkened CC0 packs (A1-A5, A3b, Q1, A6), which phase 11 now
+replaces with our own models. R102 re-measured the
 full bot in Godot and closed B9-B13 by tying the Inquisition, expeditions, the Tower, the story and the abbey together.
 R104 faded the Tower's floor XP below the hero's level, which brought the rival (B15), the Tower's XP (B16) and the
 late purse back into their bands, and measured the market bot in Godot. R105 made the first hour teach the game: a
@@ -19,20 +20,101 @@ Game+ from NG+1 to NG+5: sieges and the rival no longer take the cycle's foe gro
 without a wall. R107 made the New Game+ rival 20% lighter, which brought it into its band. R108 made the rules faster with the same results. Two connection gaps are open (G10 partly,
 G50); the per-system "off" matrix still carries R41's JavaScript numbers.
 
-## Next
+## Next: phase 11, the game we have, made well
 
-Pick from the top unless something hurts more right now. None of these adds a new system: Mehmet froze new systems on
-2026-12-03 (the parking lot below needs his go).
+Mehmet, 2026-12-22: every asset in the game is remade by us in Blender with more detail; the rest of the roadmap is
+polish, quality of life, bug hunts and work like that. **Nothing here adds a feature, a system or content.** New ideas go
+to the parking lot. Written after looking at all 32 town tabs, the dawn, the raise screen, the title and the rooms of
+gates E to S on the day-101 save (some also on day 26), so each "what is wrong" below was seen on screen unless it says
+otherwise.
 
-| # | Round | Why | Closes | Size |
+### How to run it
+
+Three lanes run side by side, **one round per lane at a time**, because rounds in the same lane share files:
+
+| Lane | Works in | Never touches |
+|---|---|---|
+| **A. Art** | `godot/dev/blender/`, `godot/art/`, `kaykit.gd`, `model.gd`, `figure.gd`, `arena.gd`, `world.gd`, `dress.gd`, `folk.gd`, `vfx.gd` | the pages and rules in `godot/game/` |
+| **B. Screens and comfort** | `godot/game/ui_*.gd`, `game/screens.gd`, `scripts/screens.gd`, `page.gd`, `hud.gd`, `main.gd` | the 3D scenes, rule numbers |
+| **C. Health** | rules files, `godot/tests/`, `godot/dev/`, save code, 04-balance | layouts, models |
+
+All lanes add to `tr.json` and this page, so merge `main` in just before opening a PR. Two rounds cross lanes and wait
+for a gap: **O10** (pictures) needs lane B free, and **C1** (safe saves) went in before B1, because both touch `main.gd`.
+
+**Order**
+
+| Step | Lane A: art | Lane B: screens and comfort | Lane C: health |
+|---|---|---|---|
+| 1 | O1 graveyard (PR #220), O2 weapons | - | R114 build paths (running), C1 safe saves (done) |
+| 2 | O3 town | B1 gates and valley (done), B2 town and market | C2 balance leftovers |
+| 3 | O4 gate rooms, O5 nature | B3 army, B4 hero and gear | C3 bug hunt 6 |
+| 4 | O6 bodies, O7 creatures and bosses | B5 Ledger and Codex, B6 town houses | C4 speed check |
+| 5 | O8 clips, O9 effects | B7 fewer clicks, B8 one hand for text | C5 plain GDScript (fills gaps) |
+| 6 | O10 pictures, O11 packs out | (free for O10) | C6 last bug hunt, then C7 Mehmet plays |
+
+After steps 2, 4 and 6, build a fresh Windows .exe on Mehmet's PC, so the new art is judged in play and its real frame
+rate is measured. The cloud container only has a software renderer.
+
+### Lane A: every asset remade
+
+What is in the game now: 249 pack models (KayKit 130, Quaternius 83, Kenney 33, OpenGameArt 3), 5 files of KayKit
+animation clips and 11 fight-effect sheets, plus creatures and portraits drawn by our own code. The recipe, budget and
+state of each area are in [08-art.md](08-art.md). Budget: under 1,000 triangles for a piece that repeats, 5,000 for a building or a hero piece.
+
+| # | Round | What gets remade | What is wrong today | Done when |
 |---|---|---|---|---|
-| N1 | **Mehmet's art verdict.** Ask him to play after Q1 and name what still looks wrong; plan the art round from that (KayKit's chibi proportions, the Ultimate Monsters pack, rooms that changed little). | The overhaul started from "looks ugly" and has had no answer since A1 | | L |
-| N2 | **Re-measure the per-system matrix in Godot** (`bots_par.py`, both seeds, each `"off"` switch; ~16 hours on 4 cores, so a few switches a round). The market bot was re-measured in R104. | 4.2's "each system off" table is still R41's JavaScript numbers | | M |
-| N3 | **A human playtest.** Mehmet plays a few days with the play log on; replay it with the bot (`{"log":...}`) and fill the play-log row. | Every number so far is a bot's | G50, B6 | M |
-| N4 | **Plain GDScript, hottest systems first.** Rewrite the translated rules (combat blocks, the army, the save, the pages with the most cost) into typed GDScript without `J`, each checked by the tests, viewcheck and an identical fixed-seed bot run. | Speed (a press is ~150 ms) and code anyone can read | | XL, several PRs |
-| N5 | **The last text screens.** The Heartforge's reforge swap and anything the click hunt still finds wide or broken. | Phase 8 left them on purpose | | S, ride along |
+| **O1** | Graveyard | crypt, vault, graves, cross, obelisk, fence, gate, lamp posts, coffins, shrine | the yard's tombs were turned backwards | PR #220 |
+| **O2** | Weapons and shields | the 23 pieces fighters carry, and the necromancer's skull staff | the packs' toy-thick shapes | each weapon class reads at fight distance. **Also in this round:** one trial body with less chibi proportions, shown to Mehmet beside today's, since body size decides how big weapons, doors and beds are |
+| **O3** ✓ | Town | all buildings with their levels, burnt and unbuilt states, the wall and gate, siege camp, stalls and tools | red-roofed board-game houses, many alike; plain wall slabs | you can name a building without its label |
+| **O4** ✓ | Gate rooms | floors, walls, pillars, windows, furniture, candles, banners and clutter for all seven gates, the Tower, the Rift and the boss lairs | the floor stops short of the walls and furniture stands in the empty blue beyond it (all six rooms looked at); the Warren's walls are smooth balls; the cathedral window is flat primary colours and its altar a red box | no gap or floating piece from the fight camera, and each gate is known at a glance |
+| **O5** ✓ | Nature | trees, bushes, grass, mushrooms, rocks, the valley's landmarks and roads | the valley is a flat dark board where small trees read as specks | the map's places stand out without their names |
+| **O6** | Bodies | your skeletons by role, the necromancer, every human foe. Skinned to the present bone names so today's clips still play | big round heads (the likeliest "toy" complaint); four roles look nearly alike from above | roles are told apart by outline alone; all clips pass `dev/animsheet.gd` |
+| **O7** | Creatures and bosses | wolf, rat, bug, golem, devils, orc, ghosts, bat, slime, fly, the crystals, beasts and insects built in code, and a body of its own for each boss | bosses are mostly a bigger foe with a crown; five sources, five styles | every boss is recognised without its name |
+| **O8** | Our own clips | idle, walk, blows by weapon, cast, shoot, hit, fall, rise; one set per creature skeleton | the last thing on the shared KayKit rig | no KayKit clip is loaded; blows still land on the hit |
+| **O9** | Fight effects | the 11 effect sheets (blood, fire ring, smoke, hits, wisps...), rendered in Blender | cartoon bursts from a pack | same names, so `vfx.gd` is unchanged |
+| **O10** | Portraits and item pictures | the faces on cards, item and building pictures, rendered from the new models | flat drawn icons beside 3D bodies that will no longer match them | the face on a card is the body on the field. A choice of ours: they are our own drawings already, but would clash |
+| **O11** | Packs out | delete `kaykit`, `quaternius`, `kenney`, `oga` and `vfx` from `godot/art`, their import scripts and licences | 54 MB of files | no pack file is loaded; draw calls on High within 10% of today (town 1,099, camp 1,765) |
+
+Hardest: O6, O7 and O8. Each creature has its own skeleton and clips, so each needs its own work; split O7 by creature family into
+several PRs. Every art round posts before and after pictures from the game's own camera.
+
+Outside the redo: music, sounds and the two fonts, which Blender can't make. They stay unless Mehmet says otherwise.
+
+### Lane B: screens and quality of life
+
+Mehmet named "Menus and text" the weakest part and chose to **redesign the layouts**, not trim them. The fight screen
+(R115) set the pattern: pictures with keys, words on hover, rare things folded into a tray, facts shown on the thing itself. No rule changes.
+
+| # | Round | What is wrong today | What it should be |
+|---|---|---|---|
+| **B1** | **Gates and valley** (gates, map, war table, Tower, Rift, Trials) | the page you use most hides the gates: on day 101 the first gate card starts at the bottom edge, under the army strip, omens and run prep; each card then takes half a screen, with Enter and Sweep stacked. The war table lists the same gates twice (normal, hard) | all gates in view at once; pick one, and its difficulty, prep and Enter sit in one place |
+| **B2** | **Town and market** | the town page opens on a siege roster, the buildings are below it; the seven sub-tabs wrap to two rows; market wares are cut off at the first screen; the black market is an empty page while it is shut | buildings first, the siege as one strip that opens; goods as a shelf of pictures |
+| **B3** | **Army** (army, charms, Flesh Pit, workshop, garden) | formation, command and the minion list are three stacked blocks; charms are a wall of text cards; Flesh Pit rows list up to six trait names | one board: click a minion and its card, charms and orders open beside it |
+| **B4** | **Hero and gear** (skills, gear, Heartforge, brewing, scars, purse) | three empty loadouts push the bag off the first screen; skills show one and a half at a time; the purse is a page of tiny tags | a worn-gear figure with the bag beside it; skills as one tree of pictures |
+| **B5** | **Ledger and Codex** | eight sub-tabs; Records and History overlap; the Memorial opens with six lines of rules; the Codex is a text index | fewer tabs, a searchable Codex with pictures, stones before rules |
+| **B6** | **Town houses** (Pit, crypt, Library, Temple, dawn) | the Library offers about 20 job tiles in one grid; the Temple is a paragraph; the dawn's day plan falls below the fold | the choice first, the detail on hover |
+| **B7** | **Fewer clicks** | the number keys that opened the five homes in the browser version do nothing in Godot; the last skills on a full fight bar have no key; the goal lines on the left are cut off ("A siege comes when this day ...") | keys for every home and sub-tab; a page reopens where you left it, checked on every tab; sensible defaults for repeated choices; a press count for a normal day, before and after, on a day-26 and a day-101 save |
+| **B8** | **One hand for text** | small grey text on near-black under many names; three sizes of heading for the same thing | one type scale and a readable grey, checked at 1366x768 and at 130%, in English and Turkish; the last text screens (Heartforge's reforge swap); a read-through of every Turkish line |
+
+### Lane C: health
+
+| # | Round | Why | Done when |
+|---|---|---|---|
+| **C2** | **Balance leftovers** | after R114: gold at day 100 (~7k, target 10-20k), the abbey opening in 11 of 12 games (target half), sieges held 89% (B19); the rival too easy in early gates and nearly unbeatable in the Hollow Cathedral (B18). Re-measure the "each system off" table a few switches at a time | B18 and B19 closed with 24 bots |
+| **C3** | **Bug hunt 6** | after the first screen and town rounds: rules fuzz on day 26, day 101 and New Game+, real clicks on every rebuilt page, every room and town state looked at in both languages | nothing open; each fix has a test |
+| **C4** | **Speed check** | new bodies are heavier. Measure on Mehmet's PC (165-390 fps before) and with Low and Medium; shorten the slowest first looks at big pages | no place slower than 10% under the old numbers; Low still runs on a weak laptop |
+| **C5** | **Plain GDScript** | the hottest translated rules rewritten as typed code, with identical bot output. Invisible to the player, so it only fills gaps | several small PRs |
+| **C6** | **Last bug hunt** | a full pass after O11: whole games from day 1 with the guide on, New Game+, sieges, all bosses, old saves | a clean run of everything in CI and by hand |
+| **C7** | **Mehmet plays** | no human has logged a game (G50, B6). A few days with the play log on; the bot replays it | his list of what still feels wrong becomes the next roadmap |
+
+### If only three things get done next
+
+**C1** (a lost save is the worst bug a game can have), **O2 with its trial body** (it settles the look of everything
+after it) and **B1** (the page every run starts from).
 
 ## Phases
+
+Phase 11 rounds join this table as they merge.
 
 | Phase | Rounds | PRs | The game after it |
 |---|---|---|---|
@@ -71,6 +153,8 @@ Pick from the top unless something hurts more right now. None of these adds a ne
 | The fight screen, rebuilt | R115 | #219 | after Mehmet named menus and text as the weakest part: the fight fills the window. The top band, hero plate, log and rows of named buttons are gone from it; in their place room pips, three corner signs, two bars and one row of picture tiles, with the elders' powers and the orders folded into trays and the log behind L. The fighters say more themselves: a foe's coming damage beside its sign, the total coming at each of yours, the target's name and HP, gold seals on the dead whose power is ready (click them); no rule changes ([16-presentation.md](systems/16-presentation.md)) |
 | Richer low-poly scenes | A9 | this PR | Kenney's Graveyard Kit and more Halloween Bits in the darkened look: mausoleums, graves, lamp posts, stone walls, cobbles and clutter in the yard, town, rooms and valley; bats and rats; colder, lower light and ground fog ([08-art.md](08-art.md)) |
 | Tutorial bug hunt | fixes | #213 | the guide's ring no longer stays behind and its card leaves the title; town changes are saved as they are made; the keys the tips name work and Flee has none; the first steps' Later, count, last two steps and pointers |
+| Safe saves | C1 | #223 | killing the game while it saved left an empty save file (18 of 20 tries). Every save is now written beside the old one, read back and swapped in; the save before it and the first save of each of the last three days stay on disk; a damaged save opens the newest good one and says so; a game replaced by another is put aside and listed under *Bring a save*; a save that cannot be written says so |
+| Gates and valley pages | B1 | #225 | every gate in one row of doorways, the picked one open below with its difficulties, prep and Enter; the same panel on the valley map, whose places are now signs by kind; the war table is one order card and lists a gate once; Rift, Tower and Trials start with the way in, rules folded; no rule changes |
 
 ## Ride-alongs
 
@@ -110,4 +194,6 @@ Ideas worth keeping that are not yet a round:
 - Online features, accounts, servers, leaderboards that need a server.
 - Monetization of any kind.
 - Real-time combat.
-- Art or audio from anywhere but our own code and CC0 packs; recreating any existing game's content, characters or look.
+- New art packs: models are our own (phase 11). Audio is our own or free packs credited in
+  `godot/audio/CREDITS.md`.
+- Recreating any existing game's content, characters or look.

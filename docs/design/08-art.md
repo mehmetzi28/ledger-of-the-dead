@@ -5,6 +5,9 @@ Mehmet, 2026-12-16: "game looks ugly ... all of it", then "using assets might he
 stay drawn in code and are restyled to the same palette. This replaces the older rule "original art only, nothing
 borrowed": CC0 packs are allowed. Copying another game's look is still not.
 
+**Mehmet, 2026-12-22: "redo everything in game yourself with more detail."** The packs are on their way out: every model
+is being replaced by our own, area by area (see [Our own models](#our-own-models)). Don't add or propose new packs.
+
 ## The look in one line
 
 A candlelit crypt at night: warm light on worn, desaturated shapes, black all around, and colour only where it means
@@ -27,6 +30,38 @@ something (your green soul-fire, a foe's red eyes, gold for rank, blue for mana,
 Blue and purple stay reserved for Rare and Epic items and for mana. Fonts stay Cinzel (headings) and EB Garamond
 (text), no italics.
 
+## Our own models
+
+Built from code with Blender's Python module, no Blender window needed. `godot/dev/blender/kit.py` is the modelling kit
+(blocks, outlines given depth, pointed arches, bars, skins of stacked loops, a skull, walls laid in courses of stone at two
+triangles a stone, cutting one shape from another); `make.py`, `arms.py` and `town.py` hold the models; the results are `godot/art/own/NAME.glb`.
+
+- **Make them**: `python3 -m venv v && v/bin/pip install bpy==5.1.2`, then
+  `v/bin/python godot/dev/blender/make.py godot/art/own [function ...]` (all of them take under half a minute), then `--import`.
+- **Paint**: no textures. Each corner carries its colour: the material's base, baked shade, dirt toward the ground, moss on
+  tops, a slight change from face to face. Faces nobody can see are dropped. `gain` lightens a model seen from afar at night
+  (the town: 1.7).
+- **Style**: chunky bevelled shapes at KayKit's sizes, but gothic: pointed arches, buttresses, skulls, chains, breaks and moss.
+- **Budget**: under about 1,000 triangles for a piece that repeats, about 5,000 for a building.
+- **In the game**: `KayKit.OWN_OF` (props) and `OWN_GEAR` (weapons) in `scripts/kaykit.gd` name the pack piece each of ours
+  stands in for, so the scenes ask for the same names as before; a model with no pack piece before it is `own/NAME`. The
+  town's buildings share one measure (a door is about two high); `world.KIT_BUILD` says how tall each stands. Every front looks to +z; the viewer in the yard, town and
+  valley stands at yaw 45°.
+
+| Round | Area | State |
+|---|---|---|
+| O1 | Graveyard: crypt, vault, nine kinds of grave, calvary cross, obelisk, urn, fence, gate, lamp post, coffins, shrine; the skeletons' bone-hilted blade | done |
+| O2 | Weapons and shields (`dev/blender/arms.py`): swords, axes, dagger, staffs, wand, grimoire, six shields, bow, crossbows, quiver, arrows. The packs' weapons and the graveyard pieces O1 replaced are deleted | done |
+| O3 | Town (`dev/blender/town.py`): a building for each of the twelve trades, the market, the Pit, the crypt stair, a scaffold for unbuilt plots, the wall (whole, breached, tower) and gate posts; in the valley the houses, well, ruin, mine and the arch over each gate. The Medieval Hexagon pack and Kenney's walls are deleted. The siege camp and the stores standing about the streets move to O4, which makes the same barrels, crates and tools | done |
+| O4 | Gate rooms (`dev/blender/rooms.py`: floors, walls, pillars, furniture, lights, stores, bones, clutter; `sets.py`: each room's own pieces, the bosses' lairs, the Hell Tower, the Rift, the siege wall and gatehouse, the besiegers' camp, the yard's fire and open grave). The floor runs on under the walls and out into the dark (`arena._apron`). The Dungeon Pack, Kenney's kit and Quaternius' props are deleted | done |
+| O5 | Nature (`dev/blender/nature.py`): firs, bare, twisted and gallows trees, thorn, grass, reeds, fern, toadstools, boulders and crags; in the valley one skin of land with hills and a cut river bed, trodden roads and plank bridges (`world._valley_ground`), the Hell Tower, battlefields, the gallows, the den and the ring of stones. The Forest, Halloween and Stylized Nature packs are deleted | done |
+| O6 | Bodies: your skeletons, the necromancer, human foes | next |
+| O7 | Creatures and bosses | |
+| O8 | Our own animation clips | |
+| O9 | Fight-effect sheets rendered in Blender | |
+| O10 | Portraits and item pictures rendered from the new models | |
+| O11 | Remove the packs no longer used | |
+
 ## Asset packs (all CC0, free tiers, licences beside the files)
 
 | Pack | In the game | Folder |
@@ -34,16 +69,9 @@ Blue and purple stay reserved for Rare and Epic items and for mana. Fonts stay C
 | KayKit Skeletons 1.1 | your raised dead (warrior, minion, rogue, mage) and their weapons | `godot/art/kaykit/chars`, `gear` |
 | KayKit Adventurers 2.0 | the living foes (knight, mage, hooded cultist, barbarian, ranger) and the necromancer | `chars`, `gear` |
 | KayKit Character Animations 1.1 | one shared rig: idle, attacks, casting, hits, deaths, walking, skeletons' awakening | `anims` |
-| KayKit Dungeon Pack 1.1 | floors, walls, pillars, torches, candles, coffins, rubble in the gate rooms | `godot/art/kaykit/props` |
-| KayKit Medieval Hexagon 1.0 | the town's buildings (red set, recoloured to near-brown), scaffolding for unbuilt ones | `props` |
-| KayKit Forest Nature 1.0 | the valley's pines, bare trees and stones; the town's dead trees | `props` |
-| KayKit Halloween Bits 1.0 | the yard: gravestones, the iron fence, dead trees, the tomb, benches, a shrine; A9: the cobbles on the town's roads (`path_A-D`), the yard's lantern tree, thin candles and a third bone in rooms | `props` |
-| Quaternius Fantasy Props MegaKit (Standard) | room dressing: bookcases, shelves, banners, chandeliers, chains, stores, weapon stands, clutter; the yard's camp kit | `godot/art/quaternius/props` |
-| Quaternius Stylized Nature MegaKit (Standard) | grass, ferns, toadstools, pebbles, dead, twisted and pine trees in the yard, earth rooms and valley | `godot/art/quaternius/nature` |
 | Quaternius Animated Monster Pack | the winged devil (imps, Archdevil, Abaddon, King of Hell), the bat (Stone Gargoyle), the slime (The Hunger) | `godot/art/quaternius/monsters` |
 | Quaternius Ultimate Monsters (A7) | the horned demon (lesser devils), the orc (Thorn Troll), ghosts (wraiths), the armoured fly (Lord of Flies) | `godot/art/quaternius/ultimate` |
 | Quaternius Ultimate Animated Animals (A7) | the wolf (hounds) | `godot/art/quaternius/animals` |
-| Kenney Graveyard Kit (A9) | mausoleums, crypts, obelisks, gravestones, crosses, urns, candles, lamp posts, iron fence and gate, stone walls, rocks, stumps, debris: the yard, the town (its wall is the kit's stone wall), the valley, room clutter. One shared darker material (`KayKit.prop("kn/NAME")`); its fire basket, grave mounds and green pines were left out (they read bright or toy-like) | `godot/art/kenney/graveyard` |
 | OpenGameArt CC0 models (A7) | a rat (rats), a stinging spider-bug (beetles, mites, crawlers, weavers), a stone knight (golems, the glass sentinel) | `godot/art/oga` |
 
 Mehmet, 2026-12-16 (after A1-A5): "Can you mix it with quaternius models and will you add more details to do
@@ -114,8 +142,7 @@ by 35%, so two kinds wearing the same body still differ. The packs' hats are hid
 - Quaternius' Bestiary kit (goblins, demons, a lycan) is not CC0 (its own licence), so it was left out.
 - A10 looked at the Gothic Undertaker, Bones (Ini.tial) and Lowpo Undead packs and left them out: their realistic
   proportions do not match KayKit's chunky figures.
-- **Mehmet's verdict.** He has not yet said whether the packs fixed "looks ugly". Ask him to play and name what still
-  looks wrong before planning another art round; the chibi KayKit proportions are the likeliest complaint.
+- **Mehmet's verdict** (2026-12-22): the packs go; everything is redone as our own models (rounds O1 to O11 above).
 - **Reading load (R103)**: a long explanation goes on hover (`screens._brief`, `_hint`, `Gothic.wrap_tip`) or into a
   closed How it works fold (`L_Inside._fold_ledes`, native client only), never as a paragraph above what you can do.
   Keep new screens to that: a sign and a short line, the rest one hover away.

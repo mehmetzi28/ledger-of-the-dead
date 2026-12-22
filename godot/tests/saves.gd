@@ -891,6 +891,7 @@ static func _top():
 			J.fcall(eq_3, [J.g(L_GameData.S, "gold"), J.g(b3, "gold")])
 			J.fcall(ok_3, [J.mc_test(_RE24, J.g((L_UiIcons.ui.get("msg") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "msg")), "m"))])
 		J.fcall(test_3, ["Saves: the first save of each day is kept as an earlier autosave (three at most), and can be restored", _f76])
+		J.fcall(test_3, ["Saves: files on disk survive a crash while saving, a damaged save, and a game replaced by another", _disk_test.bind(ok_3, eq_3)])
 		var _f81 = func():
 			var P__1 = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 			if P__1 is Dictionary: P__1["pts"] = 3.0
@@ -937,6 +938,101 @@ static func _top():
 			J.fcall(ok_3, [J.mcall((L_GamePlayer.TITLE.get("d_all") if L_GamePlayer.TITLE is Dictionary else J.g(L_GamePlayer.TITLE, "d_all")), "ok", []), "no warden kills needed"])
 		J.fcall(test_3, ["Titles: gate-farming titles ask for fewer clears, and Keeper of the Ledger leaves the wardens out", _f83])
 	J.fcall(_f70, [])
+
+# C1: scripts/saves.gd, on a folder of its own. A crash is played by leaving on disk what it would have left.
+const Disk = preload("res://scripts/saves.gd")
+
+static func _disk_save(day: int, gold := 0) -> String:
+	return JSON.stringify({"v": 2, "day": day, "gold": gold, "army": [], "player": {"lvl": day + 1}})
+
+static func _disk_raw(kind: String, txt: String) -> void:
+	var f := FileAccess.open(Disk.path(kind) if kind != "new" else Disk.path() + ".new", FileAccess.WRITE)
+	f.store_string(txt)
+	f.close()
+	Disk.forget()
+
+static func _disk_clear() -> void:
+	for n in DirAccess.get_files_at(Disk.dir):
+		DirAccess.remove_absolute(Disk.dir.path_join(n))
+	Disk.forget()
+
+static func _disk_test(ok: Callable, eq: Callable) -> void:
+	Disk.dir = "user://save-test-%d" % OS.get_process_id()
+	DirAccess.make_dir_recursive_absolute(Disk.dir)
+	_disk_steps(ok, eq)
+	_disk_clear()
+	DirAccess.remove_absolute(Disk.dir)
+	Disk.dir = "user://"
+
+static func _disk_steps(ok: Callable, eq: Callable) -> void:
+	var gold := func() -> float: return JSON.parse_string(Disk.best().text).gold if not Disk.best().is_empty() else -1.0
+	# a save an older build left, alone in the folder, loads and is saved over as before
+	_disk_raw("", _disk_save(4, 1))
+	eq.call(gold.call(), 1.0, "an older build's save")
+	ok.call(Disk.write(_disk_save(4, 2)))
+	eq.call(gold.call(), 2.0)
+	eq.call(Disk.kept().size(), 0, "the same game is not put aside")
+	# a crash while the new save is being written: the old one stands
+	for cut in ["", _disk_save(4, 3).left(20)]:
+		_disk_raw("new", cut)
+		eq.call(gold.call(), 2.0, "cut short while writing")
+		eq.call(Disk.best().fallback, false)
+	# a crash between the two renames: the new one is whole and nothing is lost, also through the next save
+	DirAccess.rename_absolute(Disk.path(), Disk.path("prev"))
+	_disk_raw("new", _disk_save(4, 3))
+	eq.call(gold.call(), 3.0, "cut short between the renames")
+	eq.call(Disk.best().fallback, false)
+	ok.call(Disk.write(_disk_save(4, 4)))
+	eq.call(JSON.parse_string(Disk.text_of(Disk.path("prev"))).gold, 3.0)
+	# a damaged main save (emptied, cut, or the zeros of a power cut): the one before it, and it never replaces a good copy
+	var zeros := PackedByteArray()
+	zeros.resize(200)
+	for bad in ["", _disk_save(4, 4).left(30), null]:
+		_disk_raw("", bad if bad != null else "")
+		if bad == null:
+			var f := FileAccess.open(Disk.path(), FileAccess.WRITE)
+			f.store_buffer(zeros)
+			f.close()
+		eq.call(gold.call(), 3.0, "the save before the damaged one")
+		eq.call(Disk.best().fallback, true)
+	ok.call(Disk.write(_disk_save(4, 5)))
+	eq.call(gold.call(), 5.0)
+	eq.call(JSON.parse_string(Disk.text_of(Disk.path("prev"))).gold, 3.0, "the good copy stays")
+	# a save the rules turn down is treated the same
+	Disk.refused = true
+	ok.call(Disk.write(_disk_save(4, 6)))
+	eq.call(JSON.parse_string(Disk.text_of(Disk.path("prev"))).gold, 3.0)
+	# the first save of each of the last three days
+	for d in [5, 6, 7]:
+		Disk.write(_disk_save(d, d * 10))
+		Disk.write(_disk_save(d, d * 10 + 1))
+	ok.call([1, 2, 3].map(func(i): return JSON.parse_string(Disk.text_of(Disk.path("day%d" % i))).gold) == [70.0, 60.0, 50.0])
+	_disk_raw("", "")
+	_disk_raw("prev", "")
+	eq.call(gold.call(), 70.0, "the newest day, when both newer saves are gone")
+	# nothing is written over with a broken save
+	Disk.write(_disk_save(7, 72))
+	eq.call(Disk.write("{\"day\": 7"), false)
+	eq.call(gold.call(), 72.0)
+	# another game puts this one aside; its own copies start afresh; so does a new cycle (the day goes back)
+	ok.call(Disk.write(_disk_save(9, 90), true))
+	ok.call(Disk.kept().map(func(k): return k.day) == [7])
+	ok.call(not FileAccess.file_exists(Disk.path("prev")), "no copy of the other game to fall back to")
+	eq.call(Disk.text_of(Disk.path("day1")), _disk_save(9, 90))
+	ok.call(not FileAccess.file_exists(Disk.path("day2")))
+	ok.call(Disk.write(_disk_save(1)))
+	ok.call(Disk.kept().map(func(k): return k.day) == [9, 7])
+	# five are kept, and false starts do not push out a long run
+	for i in 6:
+		ok.call(Disk.write(_disk_save(1, 100 + i), true))
+	eq.call(Disk.kept().size(), 5)
+	ok.call(Disk.kept().filter(func(k): return k.day > 1).map(func(k): return k.day) == [9, 7])
+	# brought back: it is the main save again and its copy goes
+	var back: Dictionary = Disk.kept().filter(func(k): return k.day == 9)[0]
+	ok.call(Disk.write(back.text, true))
+	Disk.drop_kept(back.path)
+	eq.call(gold.call(), 90.0)
+	ok.call(Disk.kept().filter(func(k): return k.day > 1).map(func(k): return k.day) == [7])
 
 static var _RE0 = J.re("^town:(calm|uneasy|afraid|terror)$", "")
 static var _RE1 = J.re("^tower:\\d+$", "")

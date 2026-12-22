@@ -205,33 +205,21 @@ static func works(w, land: Dictionary) -> void:
 			if absf(t) < 0.4:
 				continue
 			var at := o + out * (0.55 + 0.05 * (i % 2)) + al * t
-			w._cyl(root, 0.0, 0.045, 0.62 + 0.1 * (i % 3), at + Vector3(0, 0.3, 0), BONE.darkened(0.12 * (i % 3)), 5).rotation = al * (0.12 * (i % 3 - 1)) + Vector3(out.z, 0, -out.x) * 0.3
+			w._kit_h(root, "own/bone_stake", at, yaw + 0.5 * (i % 3), 0.62 + 0.1 * (i % 3)).rotation.x = 0.2
 			if i % 5 == 0:
 				w._kit_h(root, "skull", at + Vector3(0, 0.6, 0), yaw, 0.12)
 	if "caltrops" in own:
 		var r := RandomNumberGenerator.new()
 		r.seed = 77
-		for i in 46:
-			var at := o + out * r.randf_range(1.0, 1.75) + al * r.randf_range(-1.9, 1.9)
-			w._cyl(root, 0.0, 0.022, 0.1, at + Vector3(0, 0.03, 0), Color("6a6660"), 4).rotation = Vector3(r.randf_range(-0.9, 0.9), 0, r.randf_range(-0.9, 0.9))
+		for i in 34:
+			w._kit_h(root, "own/caltrop", o + out * r.randf_range(1.0, 1.75) + al * r.randf_range(-1.9, 1.9), r.randf() * TAU, 0.085)
 	if "oil" in own:
 		var at := o - out * 0.55 + al * 0.85
 		piece(w, root, "q:Cauldron", at + Vector3(0, 0.1, 0), yaw, 0.34)
 		fire(w, root, at, 0.18)
 		w._light(root, FLAME, at + Vector3(0, 0.5, 0), 0.7, 1.8)
 	if "catapult" in own:
-		var c := Node3D.new()
-		c.position = o - out * 0.95 - al * 1.05
-		c.rotation.y = yaw
-		root.add_child(c)
-		for x in [-0.17, 0.17]:
-			w._box(c, Vector3(0.06, 0.07, 0.75), Vector3(x, 0.1, 0), WOOD)
-			w._box(c, Vector3(0.05, 0.42, 0.05), Vector3(x, 0.3, 0.05), WOOD)
-			for z in [-0.28, 0.28]:
-				w._cyl(c, 0.1, 0.1, 0.04, Vector3(x * 1.35, 0.1, z), DARK_WOOD, 10).rotation_degrees.z = 90
-		w._box(c, Vector3(0.42, 0.05, 0.05), Vector3(0, 0.5, 0.05), WOOD)
-		w._box(c, Vector3(0.05, 0.05, 0.8), Vector3(0, 0.34, -0.18), WOOD.lightened(0.1), Vector3(-32, 0, 0))
-		w._kit_h(c, "ribcage", Vector3(0, 0.16, -0.52), 0.6, 0.16)
+		w._kit_h(root, "own/catapult", o - out * 0.95 - al * 1.05, yaw, 0.56)
 	if "wards" in own:
 		for t in [-1.7, -0.75, 0.75, 1.7]:
 			var at: Vector3 = o - out * 0.42 + al * t
@@ -248,16 +236,7 @@ static func bodies(w, at_of: Dictionary, land: Dictionary) -> void:
 		return
 	var e: Vector3 = at_of["embalm"]
 	for i in mini(5, int(land.get("embalm", 0))):
-		var t := Node3D.new()
-		t.position = e + front(-0.75 - 0.42 * i, 0.55)
-		t.rotation.y = PI / 4.0
-		root.add_child(t)
-		w._box(t, Vector3(0.24, 0.03, 0.62), Vector3(0, 0.2, 0), WOOD)
-		for z in [-0.24, 0.24]:
-			w._box(t, Vector3(0.2, 0.2, 0.04), Vector3(0, 0.1, z), DARK_WOOD)
-		var cloth := Color("8d8470")
-		w._box(t, Vector3(0.16, 0.09, 0.42), Vector3(0, 0.26, 0.05), cloth)
-		w._sphere(t, 0.065, 0.13, Vector3(0, 0.27, -0.22), w._mat("shroud", cloth.lightened(0.08)))
+		w._kit_h(root, "own/bier", e + front(-0.75 - 0.42 * i, 0.55), PI / 4.0, 0.3)
 	var full := int(land.get("garden", 0))
 	for i in mini(6, int(land.get("plots", 0))):
 		var at: Vector3 = e + Vector3(-1.05, 0, 0.7) + Vector3(0.5 * (i % 3), 0, 0.72 * floorf(i / 3.0))
@@ -325,8 +304,7 @@ static func place(w, p: Node3D, n: Dictionary) -> void:
 			else:   # dug over: holes and heaped earth, nothing left in them
 				for i in 2:
 					var at := front(-0.2 + 0.42 * i, 0.42)
-					w._box(p, Vector3(0.16, 0.02, 0.32), at + Vector3(0, 0.01, 0), Color("0b0907"), Vector3(0, 45, 0))
-					w._sphere(p, 0.11, 0.12, at + front(0.17, 0.0), w._mat("heap", Color("3a3026")))
+					w._kit_h(p, "own/open_grave", at, PI / 4.0, 0.27)
 		"field":
 			if st.get("ready", false):   # the fresh fallen
 				for i in 5:
@@ -343,7 +321,7 @@ static func place(w, p: Node3D, n: Dictionary) -> void:
 				"shut":   # stakes and torches at the road
 					for i in 9:
 						var at := front(-0.8 + 0.2 * i, 0.72)
-						w._cyl(p, 0.0, 0.035, 0.36, at + Vector3(0, 0.17, 0), WOOD.darkened(0.1 * (i % 2)), 5).rotation = Vector3(0.25, 0, -0.25)
+						w._kit_h(p, "own/bone_stake", at, 0.6 * i, 0.38).rotation.x = 0.25
 					for s in [-0.9, 0.9]:
 						w._cyl(p, 0.015, 0.02, 0.5, front(s, 0.68) + Vector3(0, 0.25, 0), DARK_WOOD, 5)
 						fire(w, p, front(s, 0.68) + Vector3(0, 0.5, 0), 0.13)
