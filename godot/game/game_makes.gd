@@ -1,4 +1,4 @@
-# R112: what a worn piece does for the whole army, not only for you. Every ordinary piece is one of seven makes (its
+# R113: what a worn piece does for the whole army, not only for you. Every ordinary piece is one of seven makes (its
 # "kind"); each make is a rule, so the choice between two pieces of a tier is a choice of how you fight. A set of three
 # has a rule too. The rules are shares of the army's own numbers, so they mean the same on day 5 and on day 100.
 class_name L_GameMakes
@@ -12,7 +12,10 @@ static var SET_RULE = null    # set -> {name, desc}
 static var ON = true          # the bots' "off":["makes"] turns every rule here off
 
 const LEAN := 1.5   # a piece that grows with a stat is worth (1 + LEAN x that stat's share of your points)
-const FOE_K := 1.04   # gate foes are this much tougher since gear reaches the army (R112): the clears stay where they were
+# Since gear reaches the army (R113) foes are this much tougher, by gate, then on a Tower floor, so the clears stay where they were.
+const FOE_K := [1.0, 1.03, 1.08, 1.12, 1.07, 1.06, 1.04]
+const TOWER_K := 1.05
+const RIVAL_K := 1.1   # and the rival this much
 const SWARM_K := 0.02
 const VAULT_COLD := 2.0
 const SMOULDER := 1.5
@@ -81,10 +84,12 @@ static func set_txt(i) -> String:   # ", Vermin: ..." after a set's three-piece 
 	var r = SET_RULE.get(J.s(i))
 	return "" if r == null else "; " + J.s(r.name) + ": " + J.s(r.desc)
 
-static func foe(s):   # a gate foe's HP and attack
+static func gate_k(di) -> float: return FOE_K[clampi(int(J.n(di)), 0, FOE_K.size() - 1)]
+
+static func foe(s, k):   # a foe's HP and attack
 	if ON:
-		s.hp = J.m_round(J.n(s.hp) * FOE_K)
-		s.atk = J.m_round(J.n(s.atk) * FOE_K)
+		s.hp = J.m_round(J.n(s.hp) * k)
+		s.atk = J.m_round(J.n(s.atk) * k)
 	return s
 
 # ------------------------------------------------------------------ your minions' blows

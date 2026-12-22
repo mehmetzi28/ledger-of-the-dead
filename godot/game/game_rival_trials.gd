@@ -252,7 +252,7 @@ static func makeRival(di = null, lvl = null):
 	var g = rv()
 	var sg_ = J.m_max_v([di, L_GamePhasesTown.topGate()])
 	var L_ = J.m_max_v([J.add(lvl, 2.0), J.add(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl"), RIVAL_LV)])
-	var st = L_GamePlayer.mobStats(sg_, L_, 1.0, 1.0, true, false)
+	var st = L_GameMakes.foe(L_GamePlayer.mobStats(sg_, L_, 1.0, 1.0, true, false), L_GameMakes.RIVAL_K)
 	var grow = ((1.0 + (J.n(L_GameData.SB_GROW) * J.m_max_v([0.0, (J.n(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl")) - J.n(L_GameData.sbFloor(sg_)))]))) * (1.0 + (J.n(RIVAL_STEP) * J.n((g.get("step") if g is Dictionary else J.g(g, "step"))))))
 	var _o3 = L_GameData.S
 	var _t4 = J.n((_o3.get("uid") if _o3 is Dictionary else J.g(_o3, "uid")))

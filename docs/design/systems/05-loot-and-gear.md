@@ -4,7 +4,7 @@
 relics) at its tier: Common, Uncommon, Rare, Epic, Legendary, Legendary (the Throne). 42 ordinary pieces, 6 gate uniques
 (one per boss, rare drop) and 12 Tower uniques (one per warden, three at floor 100). Uniques carry a power flag.
 
-**Kinds** (R112, `game_makes.gd`, numbers in `data/game_makes.json`). Each ordinary piece is one of seven kinds, and each kind is a rule for
+**Kinds** (R113, `game_makes.gd`, numbers in `data/game_makes.json`). Each ordinary piece is one of seven kinds, and each kind is a rule for
 the whole army while you wear it (a gear-bearer's piece gives it stats only; uniques have their power instead):
 
 | Kind | Rule | Grows with |
@@ -28,7 +28,7 @@ already own becomes ordinary gear instead. Secret masters leave two legendaries.
 all lines; **enchant** (bone dust) adds or re-rolls one; **temper** (gold, growing x1.5 per temper) moves a line 25% toward
 its best roll. **Salvage** breaks gear into bone dust. **Locks** protect pieces from bulk actions.
 
-**Sets** (`SET_BONUS`, `SET_RULE`, `USET`). 2 or 3 pieces of one gate's set give a bonus, and since R112 the third piece adds a rule
+**Sets** (`SET_BONUS`, `SET_RULE`, `USET`). 2 or 3 pieces of one gate's set give a bonus, and since R113 the third piece adds a rule
 (The Swarm: harder blows per minion standing; The Vault: foes start each room chilled; Smoulder: your side's wounds on foes
 burn deeper; The Choir: each skill mends the army; Thornwall: the front row bites back; Royal Command: each order twice a room); the 18 uniques form six unique sets of three
 with bigger bonuses.

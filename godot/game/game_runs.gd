@@ -78,7 +78,7 @@ static func makeEnemy(di = null, lvl = null, boss = null):
 		pass
 	var er = (1.0 if (boss is Array or boss is Dictionary or (boss and boss == boss)) else J.m_random())
 	var elite = J.lt(er, L_GameGateRules.eliteChance())
-	var s = L_GameMakes.foe(L_GamePlayer.mobStats(di, lvl, hf, af, boss, elite))
+	var s = L_GameMakes.foe(L_GamePlayer.mobStats(di, lvl, hf, af, boss, elite), L_GameMakes.gate_k(di))
 	var _o3 = L_GameData.S
 	var _t4 = J.n((_o3.get("uid") if _o3 is Dictionary else J.g(_o3, "uid")))
 	if _o3 is Dictionary: _o3["uid"] = _t4 + 1.0

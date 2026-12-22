@@ -1,4 +1,4 @@
-# R112. Gear and skills that play differently
+# R113. Gear and skills that play differently
 
 **Asked by** Mehmet (2026-12-22): "Make gear feel different: check which items and skills nobody would choose, then rework
 them so different builds really play differently." No new system: the pieces, sets, passives and uniques that existed.

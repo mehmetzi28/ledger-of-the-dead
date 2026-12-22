@@ -93,7 +93,7 @@ Frost-touched (raises Rimeborn), Burning (raises Cinderborn). One
 per elite (two from the B gate and Tower floor 50). A raised elite keeps one as a trait. 10% of foes are elite.
 
 **Unique powers** (`FLAGS`): each unique has a flag (Bone Bank, Echo, Undying, Lifedrain, Soul Harvest, Cheap Dead,
-Headsman, Thorns, Censer, Swarmguard, Chorus, Bind Souls, Wide Arc, Infernal, Halo, Ruin, Hellfire, Deathless). Since R112 the seven
+Headsman, Thorns, Censer, Swarmguard, Chorus, Bind Souls, Wide Arc, Infernal, Halo, Ruin, Hellfire, Deathless). Since R113 the seven
 weakest reach the army: Echo (your strongest minion strikes with you), Headsman and Wide Arc (minions hit those foes harder),
 Thorns (the front row too), Undying (lifts the army too), Infernal (wards the army too), Soul Harvest (a kill brings waiting skills a turn nearer).
 
