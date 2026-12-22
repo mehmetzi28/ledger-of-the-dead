@@ -681,6 +681,7 @@ static func setRow(uid = null):
 	if ((m is Array or m is Dictionary or (m and m == m)) and not J.t((m.get("wall") if m is Dictionary else J.g(m, "wall")))):
 		if m is Dictionary: m["row"] = ("b" if J.eq(rowOf(m), "f") else "f")
 		else: J.sk(m, "row", ("b" if J.eq(rowOf(m), "f") else "f"))
+		J.del(m, "fly")   # a winged construct that took to the back row lands: the row you pick counts at once
 		pass
 
 static func tauntPool(alive = null):
