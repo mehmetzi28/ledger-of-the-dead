@@ -33,6 +33,8 @@ field and Models/Paintings are on the Options panel (top bar, the title screen, 
 | `scripts/model.gd` | A fighter's body: a KayKit or Quaternius model when one fits (animated), creatures the packs lack built from pack pieces (A3b), otherwise built in code with no model files: a body plan from the creature's material in the `MAT` table (skeleton, ghoul, robed, knight, wraith, golem, scarecrow, crystal, insect, beast; hounds, rats, beetles and devils by name), its own colour, its role's weapon, a crown for bosses and a torc for elites. Joints let it breathe, swing, cast, fall, and (skeletons, golems, crystals, scarecrows) break into pieces. |
 | `scripts/figure.gd` | One fighter on the field: its body (from `model.gd`, or the game's painting with Paintings on) at boss or elite size, the HP bar with its draining ghost, the intent and condition signs, threat, and the hover that opens its card. |
 | `scripts/world.gd` | The valley map and the town plan in 3D, from the same tables the pages read (`VALLEY_NODES`, `VALLEY_ROADS`, `TOWN_PLAN`, what you have seen, building levels, burnt or unpaid buildings, badges). Every place is a landmark you can click: it presses the same button as the map page. |
+| `scripts/folk.gd` | Who moves about on the town and valley maps (R112): your dead at their trades, guards, the reserve on the wall, repair crews, squads, nemeses, the siege column, villagers and crows. The pointer on one shows its name and what it is doing. Fewer on lower graphics. |
+| `scripts/dress.gd` | The still pieces of the same two maps (R112): each building's tools and level banners, ruins, unpaid buildings, siege works, and how each valley place looks in its state. |
 | `scripts/main.gd` | The title screen, the top bar, the action bar, the log, banners, the Options panel, and the sheet and rail where every other screen is drawn. |
 | `scripts/screens.gd` | The native screens (market, army, items, skills, gates, bestiary, raise, Pit, Temple, crypt...) and the fight's command bar, drawn from `L_Screens` data. |
 | `scripts/guide.gd` | R105: the first hour's guide on screen: the welcome, one card over the field (a tip or the next first step, from `state.guide`), a gold ring on the button it means (controls wear their press as meta `ak`), and "New" seals on the tabs of systems just opened. |
@@ -150,7 +152,8 @@ and weather. Master, music, effects and ambience levels are on the Options panel
 By default every fighter is a 3D body built in `scripts/model.gd`, from the creature's own description in the rules
 (its material and colour in `MAT`, its role, its rank). The **Models / Paintings** choice on the Options panel (or
 `--figures=paintings`) swaps in the game's own paintings on cards instead. Your dead are bleached toward bone and their
-eyes burn green; the foes' eyes burn red. `--shot=PATH --zoom=SIZE,X,Z` takes a close look for checking them.
+eyes burn green; the foes' eyes burn red. `--shot=PATH --zoom=SIZE,X,Z` takes a close look for checking them. `--stay=SECS` (with `--at=town`) waits that long
+before the picture, so the walkers have moved.
 
 ## The look
 

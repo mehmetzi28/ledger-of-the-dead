@@ -8,7 +8,7 @@ front in a fight) and drawn panels on the right. The look is set in
 ## The screen
 
 - **Top band** (`main.gd`, `hud.gd top_chips`): the moon and day, three candles for the day's watches, gold, the day's
-  weather and season (once seen), the place's name, and Options / Speed / Menu.
+  weather and season (once seen), the place's name, and Options / Speed (the way back to the title is Main menu, on the Options panel).
 - **Rail** (left, `main.gd`; `L_Screens.goals_place`, `status_place`): *What next* (the next objective and goal cards)
   and *Status* (title, the hero's stats, corruption). Notices and the dawn report sit at the top of the sheet.
 - **Hero plate** (`hud.gd hero_plate`): a medallion with the level, HP and mana bars (an HP ghost bar drains after a
@@ -30,11 +30,12 @@ front in a fight) and drawn panels on the right. The look is set in
   where the keys are listed.
 - **Inspect card**: hovering a fighter shows its name, HP, conditions as pills, its intent and its kit
   (`main._inspect`).
-- **Options** (Esc, `main._show_options`): master, music, effects and ambience volume; full screen; interface size
-  90-130%; fighters as models or paintings; names over fighters; fight speed; language; copy the save code; graphics
-  (R100: Auto/Low/Medium/High, then shadows, lights at once, 3D resolution, effects and scenery, glow, smooth edges,
-  frame limit, vsync; `scripts/gfx.gd`); tips and the guide on or off, start the guide again (R105); the keys in one
-  line.
+- **Options** (Esc, `main._show_options`): five tabs, opening on the one last looked at. *Game*: language, fight speed,
+  screen shake, hit pause, tips and the guide on or off, start the guide again (R105), copy the save code. *Display*:
+  full screen, interface size 90-130%, fighters as models or paintings, names over fighters, frame limit, vsync.
+  *Graphics* (R100, `scripts/gfx.gd`): Auto/Low/Medium/High, then shadows, lights at once, 3D resolution, effects and
+  scenery, glow, smooth edges. *Sound*: master, music, effects and ambience volume. *Controls*: the keys. Main menu
+  (in a game) and Close stay at the top on every tab.
 - **Title** (`main._title_screen`): the carved name over the yard at night, where the hooded necromancer casts over the
   fire with four of the dead round it; Continue (with the save's day, level and army), a new game, bring a save,
   Options, Quit. In the player's language (R100: read straight from `tr.json`, the rules may still be compiling).
@@ -97,6 +98,21 @@ altar, a grafting tree, the throne, a well of ink). It waits unseen in the dark 
 one by one, the ring wakes, it rises in its gate's way and a title card names it with its epithet (a click skips). A
 horn sounds as it enters and its own track comes in under it; at its second phase a dark swell plays, the room reddens,
 the floor cracks round it and it smoulders; when it falls its fires gutter and the ring goes dark. Presentation only.
+
+**The living town and valley (R112).** The 3D town, camp and valley show the state the rules already keep;
+nothing there rolls, spends or changes the save (`L_Living` in `game/living.gd` only reads it).
+
+- **Your dead at work.** Those in the army stand where their role fits (the forge, the bone yard, the temple, the
+  war table), swing, dig, stir and pray, and walk between places round the buildings. Two hold the gates, the reserve
+  keeps the wall, apprentices are about unless they are away. Point at one to read its name and what it is doing.
+- **Buildings.** Each has the tools of its trade, more of them and a banner as it levels; an upgrade or a repair makes
+  it rise in dust. A burnt one smokes, with a crew clearing it; an unpaid one is dark. Siege works, garden plots,
+  bodies in the embalmery and one grave for each name in the Memorial are there to see.
+- **The siege.** From the day you are warned, the living camp outside the gate they will come by, and on the valley
+  map they march toward you along that road.
+- **The valley.** Raiding squads sit at their fires, nemeses wait where they were last seen (hooded in fog), and a
+  village looks open, shut, allied or gone. Gates show if they are cleared, cursed or folding.
+- **The camp.** Some of the dead pace a watch, dig at the open grave or spar; the rest keep to the fire.
 
 ## Sound (`sound.gd`)
 

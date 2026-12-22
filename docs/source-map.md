@@ -32,6 +32,7 @@ JavaScript names. How the halves fit together: [design/07-godot.md](design/07-go
 
 ## The engine side of the rules
 
+- `living.gd`: R112: what the 3D town, valley and camp show of the state (who is where, the siege, villages, places); reads only.
 - `inside.gd`: the entry point the client talks to. A press runs `ACTIONS[a](k)` and `settled()` and returns the state,
   the page's layout tree, native screens, log, fx cues, sounds and music. Commands: `hello`, `state`, `new_game`,
   `load_json`, `load_code`, `export`, `press`, `type`, `lang`, `tr`, `icons`, `native`.
@@ -134,7 +135,8 @@ R40 gave each home its own page file:
   `--hunt`, `--listen`).
 - `arena.gd`: the 3D field: fights, the yard at night, each gate's room, the Tower, the Rift, sieges; blows, missiles,
   impacts, weather, ambience, the boss's entrance, the fallen on the floor, the title's camp.
-- `world.gd`: the valley map and the town plan in 3D, their walkers, daylight by the watches.
+- `world.gd`: the valley map and the town plan in 3D, daylight by the watches.
+- `folk.gd`, `dress.gd`: R112: who moves about on those two maps, and the still pieces that show level, damage and trade.
 - `figure.gd`: one fighter on the field: HP bar with its ghost, intent and condition signs, threat, hover.
 - `model.gd`: a fighter's body: a KayKit or Quaternius model when one fits, otherwise built from the packs' pieces or
   from primitives; poses, attacks, hits, deaths, walking, gear on the necromancer.

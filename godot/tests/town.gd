@@ -3326,6 +3326,32 @@ static func _top():
 				J.fcall(ok_8, [(not J.eq(J.fcall(tr_3, [x_17]), x_17)), ("Turkish: " + J.s(x_17))])
 				pass
 		J.fcall(test_8, ["Succession: after Keep writing, New Game+ passes the Ledger to an ordained apprentice; the heir's perk, the Mentor, three of their dead", _f344])
+		var _living = func():
+			# R112: the 3D town and valley are told what the save says, and reading it changes nothing
+			L_GameData.S = L_GamePlayer.normalizeSave(JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/saves/day101.json")))
+			var S: Dictionary = L_GameData.S
+			L_GamePhasesTown.sg()["dmg"] = "forge"
+			S["unpaid"] = {"library": 1.0}
+			L_GameGateRules.dayMod()   # the day's curse, drawn from the day by whoever asks first
+			var before = J.fcall(canon_4, [S])
+			L_UiIcons.ui["tab"] = "town"
+			var w: Dictionary = L_Inside.world()
+			var at := {}
+			for pl in w.places:
+				at[str(pl.k)] = pl
+			J.fcall(ok_8, [at.forge.dmg and not at.library.dmg, "the burnt forge"])
+			J.fcall(ok_8, [at.library.unpaid and not at.forge.unpaid, "the unpaid library"])
+			J.fcall(eq_8, [int(w.life.land.siege["in"]), 0, "the siege comes tonight"])
+			J.fcall(eq_8, [w.life.folk.reserve.size(), mini(L_Living.RESERVE_SEEN, S.reserve.size())])
+			J.fcall(eq_8, [w.life.land.graves, mini(40, S.memorial.size())])
+			L_UiIcons.ui["tab"] = "vmap"
+			var v: Dictionary = L_Inside.world()
+			J.fcall(eq_8, [v.life.siege.road, L_GameSiege2.siegeRoad(), "they march by the road you were told of"])
+			J.fcall(eq_8, [v.life.squads.size(), J.length_(L_GameRoads.mapSquads())])
+			J.fcall(ok_8, [J.eq(J.fcall(canon_4, [S]), before), "looking changes nothing"])
+			for k in L_Living.JOBS.values():
+				J.fcall(ok_8, [not J.eq(J.fcall(tr_3, [k]), k), "Turkish: " + str(k)])
+		J.fcall(test_8, ["The living town: damage, unpaid upkeep, the siege, the reserve and the graves reach the 3D scenes, and the save is untouched", _living])
 	J.fcall(_f310, [])
 
 static var _RE0 = J.re("Now: ", "")
