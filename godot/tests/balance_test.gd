@@ -3707,6 +3707,12 @@ static func summarize(res = null, days = null, raw0 = null):
 			J.si(gold_, ("day" + J.s(d_2)), {"avg": J.m_round(avg(J.mc_map(a_18, _f90))), "median": J.fcall(med, [J.mc_map(a_18, _f91)]), "earned": J.m_round(avg(J.mc_map(a_18, _f92))), "spent": J.m_round(avg(J.mc_map(a_18, _f93)))})
 			pass
 	J.mc_forEach([30.0, 60.0, 100.0, days], _f88)
+	var late := []   # the purse at every day's end from day 81 on: one evening says little, the bot spends in bursts
+	for r_l in J.iter(res):
+		for d_l in range(81, int(J.n(days)) + 1):
+			var g_l = J.gi(J.g(r_l, "goldAt"), float(d_l))
+			if g_l is Array: late.append(g_l[0])
+	if late.size() > 0: gold_["late"] = J.m_round(avg(late))
 	var _f94 = func(r_23 = null):
 		return ((r_23.get("maus") if r_23 is Dictionary else J.g(r_23, "maus")) if J.t((r_23.get("maus") if r_23 is Dictionary else J.g(r_23, "maus"))) else 0.0)
 	if gold_ is Dictionary: gold_["maus"] = avg(J.mc_map(res, _f94))

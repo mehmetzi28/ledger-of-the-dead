@@ -15,6 +15,7 @@ GODOT, J = os.environ.get("GODOT", "godot"), int(os.environ.get("J", os.cpu_coun
 PATHS = json.load(open(ROOT + "/data/game_progression.json"))["PATHS"]
 SK = [s for p in PATHS.values() for s in p["skills"]]
 FULL = {s: 3 for s in SK}
+STRIKER = ["edge", "gravepact", "frenzy", "curse", "mend", "bonearmor", "calcify", "sanguine", "soulwell"]   # one who Strikes between a few orders to the army
 
 
 def groups(kind, tier):
@@ -36,8 +37,9 @@ def groups(kind, tier):
                 g[f"{u['name']} [{u['flag']}]"] = {"equip": dict(gear, **{u["slot"]: p + str(i + o)})}
         return {"equip": gear}, g
     if kind == "strikes":   # the weapons of a hero who Strikes, over a full set with its Blade and its rule
+                             # (with every skill learned a hero has something better to do on 9 turns of 10)
         U = json.load(open(ROOT + "/data/game_data.json"))
-        base = {"equip": gear, "hand": "strike", "stats": {"strength": .6, "will": .4}}
+        base = {"equip": gear, "hand": "strike", "only": {s: 3 for s in STRIKER}, "stats": {"strength": .6, "will": .4}}
         for p, l, o in (("u", U["UNIQ"], 0), ("w", U["TW_UNIQ"], 1)):
             for i, u in enumerate(l):
                 if u["slot"] == "weapon":

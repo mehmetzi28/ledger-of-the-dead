@@ -23,14 +23,14 @@ const SMOULDER := 1.5
 const CHOIR_HEAL := 0.04
 const THORNWALL := 0.25
 const WAKE_MAX := 4
-const HEADSMAN := 1.6
+const HEADSMAN := 1.75
 const ARC_K := 1.35
-const ECHO_N := 2
+const ECHO_N := 3
 const THORN_ROW := 0.4
 const INFERNAL := 0.15
 const EDGE_K := 0.10
 const WELL_K := 0.10
-const SPEAR_K := 0.10
+const SPEAR_K := 0.12
 const BLAST_K := 0.08
 const WILL_COST := 8.0
 const WILL_HP := 0.25
@@ -157,11 +157,14 @@ static func struck(t, main := false) -> void:   # after your Strike lands on t (
 	if e_ > 0.0:   # Necrotic Edge: the wound is as deep as the dead you command
 		L_GameGateRules.addDot(t, "poison", (J.n(L_GamePlayer.pAtk()) * 0.1 + J.n(L_GamePlayer.cmd().a) * EDGE_K) * e_ * J.n(L_GameData.pierceMul(1.0)), 3.0)
 
-static func echo(t) -> void:   # the Key-Blade: your two strongest minions strike with you, Strike or Siphon
+static func echo(t) -> void:   # the Key-Blade: your three strongest minions strike with you, Strike or Siphon
 	var up: Array = L_GameData.S.army.filter(func(m): return J.n(m.hp) > 0.0)
 	up.sort_custom(func(x, y): return J.n(x.atk) > J.n(y.atk))
 	for m in up.slice(0, ECHO_N):
-		if J.n(t.hp) <= 0.0: return
+		if J.n(t.hp) <= 0.0:   # the foe is down: the rest go on to the next one
+			var left: Array = L_GameRuns.liveFoes()
+			if left.is_empty(): return
+			t = left[0]
 		var d = J.fcall(L_GameRuns.hit, [J.n(m.atk) * J.n(L_GameData.dmgMul()) * J.n(L_GameGateRules.hexK(m)) * J.n(L_GameRuns.breakK(m, t))])
 		L_GameRuns.hurtFoe(t, d, L_GameData.minionType(m))
 		J.fcall(L_GameRuns.log_, ["Echo: " + J.s(m.nick) + " strikes with you for " + J.s(d) + ".", "ok"])

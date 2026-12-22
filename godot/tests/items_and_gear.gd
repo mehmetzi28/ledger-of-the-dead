@@ -269,10 +269,15 @@ static func _top():
 				J.fcall(arena_1, [[t]])
 				J.fcall(fix_1, [0.5])
 				var army = []
-				for i in 3: army.append({"uid": 901.0 + i, "nick": "Echoed", "name": "Skeleton", "base": "Skeleton", "role": "guard", "hp": 100.0, "maxHp": 100.0, "atk": [1000.0, 5000.0, 3000.0][i]})
+				for i in 4: army.append({"uid": 901.0 + i, "nick": "Echoed", "name": "Skeleton", "base": "Skeleton", "role": "guard", "hp": 100.0, "maxHp": 100.0, "atk": [1000.0, 5000.0, 3000.0, 4000.0][i]})
 				L_GameData.S.army = army
 				L_GameMakes.echo(t)
-				J.fcall(eq_1, [(10000000.0 - J.n(t.hp)), J.n(J.fcall(H_1, [5000.0 * J.n(L_GameData.dmgMul())])) + J.n(J.fcall(H_1, [3000.0 * J.n(L_GameData.dmgMul())]))])
+				J.fcall(eq_1, [(10000000.0 - J.n(t.hp)), J.n(J.fcall(H_1, [5000.0 * J.n(L_GameData.dmgMul())])) + J.n(J.fcall(H_1, [4000.0 * J.n(L_GameData.dmgMul())])) + J.n(J.fcall(H_1, [3000.0 * J.n(L_GameData.dmgMul())]))])
+				var nx = J.fcall(foe_1, [{"hp": 10000000.0}])
+				L_GameData.S.run.enemies.append(nx)
+				t.hp = 1.0
+				L_GameMakes.echo(t)
+				J.fcall(ok_1, [t.hp <= 0.0 and nx.hp < 10000000.0, "when the foe falls the rest strike the next"])
 				L_GameData.S.army = []
 				L_GameMakes.echo(t)
 			var _f31 = func():
@@ -305,8 +310,8 @@ static func _top():
 				J.sk((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "target", (x_3.get("id") if x_3 is Dictionary else J.g(x_3, "id")))
 				L_GameRuns.act("strike")
 				J.fcall(eq_1, [(10000000.0 - J.n((y.get("hp") if y is Dictionary else J.g(y, "hp")))), J.m_round(((10000000.0 - J.n((x_3.get("hp") if x_3 is Dictionary else J.g(x_3, "hp")))) * 0.6))])
-			return J.fcall(J.get_global("steps"), [["Undying revives once at 30%, then you fall", _f28], ["Deathless revives twice at 50%", _f29], ["Echo sends your two strongest minions", _f30], ["Execute adds 50% below 35% HP", _f31], ["Hellfire scorches every other foe, Cleave one other", _f32]])
-		J.fcall(test_1, ["Uniques: Undying revives once at 30%, then you fall; Deathless revives twice at 50%; Echo sends your two strongest minions; Execute adds 50% below 35% HP (and 1 more)", _f27])
+			return J.fcall(J.get_global("steps"), [["Undying revives once at 30%, then you fall", _f28], ["Deathless revives twice at 50%", _f29], ["Echo sends your three strongest minions", _f30], ["Execute adds 50% below 35% HP", _f31], ["Hellfire scorches every other foe, Cleave one other", _f32]])
+		J.fcall(test_1, ["Uniques: Undying revives once at 30%, then you fall; Deathless revives twice at 50%; Echo sends your three strongest minions; Execute adds 50% below 35% HP (and 1 more)", _f27])
 		var piece := func(kind: String, set_i: float) -> String:
 			for id in L_GameData.ITEM:
 				var d = L_GameData.ITEM[id]

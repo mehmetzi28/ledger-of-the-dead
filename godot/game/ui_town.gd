@@ -735,7 +735,7 @@ static func marketHTML():
 		h = J.add(h, spiritsHTML())
 		pass
 	if (sec is String and sec == "altar"):
-		h = (J.s(h) + ("<p class=\"group-h\">Bone Altar</p>" + J.s(L_UiPanels.brief("altar", "Pour gold on the altar to raise a minion one level at once. Minions still stop at your level + 2.", "q-note"))))
+		h = (J.s(h) + ("<p class=\"group-h\">Bone Altar</p>" + J.s(L_UiPanels.brief("altar", "Pour gold on the altar to raise a minion one level at once. Minions still stop at your level + 2. A minion more than " + J.s(L_GameSkillsMarket.ALTAR_FAR) + " levels under you rises at half price.", "q-note"))))
 		var _f19 = func(m = null):
 			var capped = J.ge((m.get("lvl") if m is Dictionary else J.g(m, "lvl")), J.add((P_.get("lvl") if P_ is Dictionary else J.g(P_, "lvl")), 2.0))
 			var c_3 = L_GameSkillsMarket.empowerCost(m)
