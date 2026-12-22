@@ -68,10 +68,43 @@ static var _scenes := {}
 static var _lib: AnimationLibrary
 
 
-## Which character a creature gets, or "" to keep the body built in code.
+## The bosses, each a body of its own (dev/blender/bosses.py): a name it carries -> body, right hand, left hand. A boss
+## you raise keeps its body.
+const BOSSES := {
+	"rat king": ["rat_king", "gnaw_axe", ""], "crypt warden": ["crypt_warden", "key_mace", ""],
+	"ember knight": ["ember_knight", "cinder_sword", ""], "bishop of teeth": ["bishop", "crozier", ""],
+	"orchard mother": ["orchard_mother", "", ""], "pale sovereign": ["pale_sovereign", "sceptre", ""],
+	"gate hound": ["gate_hound", "", ""], "inquisitor captain": ["inquisitor_captain", "sword_1handed", "shield_badge"],
+	"witchfinder general": ["witchfinder", "brand", ""], "saint of pyres": ["saint_of_pyres", "torch_great", ""],
+	"grand inquisitor": ["grand_inquisitor", "sword_2handed", ""],
+	"cinder matron": ["cinder_matron", "brand", ""], "iron inquisitor": ["iron_inquisitor", "key_mace", ""],
+	"bone cantor": ["bone_cantor", "crozier", ""], "duke of chains": ["duke_of_chains", "hook_chain", "hook_chain"],
+	"pale executioner": ["pale_executioner", "headsman", ""], "archdevil": ["archdevil", "", ""],
+	"hollow seraph": ["hollow_seraph", "", ""], "abaddon": ["abaddon", "hell_blade", ""], "king of hell": ["abaddon", "hell_blade", ""],
+	"folded knight": ["folded_knight", "sword_2handed", ""], "mother of gates": ["mother_of_gates", "", ""], "the echo": ["echo", "", ""],
+	"brass saint": ["brass_saint", "sceptre", ""], "tear itself": ["tear", "", ""], "counting dead": ["counting_dead", "", ""],
+	"plague matriarch": ["plague_matriarch", "", ""], "drowned abbot": ["drowned_abbot", "crozier", ""],
+	"cinder wyrm": ["cinder_wyrm", "", ""], "choir eternal": ["choir_eternal", "", ""], "rootking": ["rootking", "", ""],
+	"nameless sovereign": ["nameless_sovereign", "hell_blade", ""],
+}
+const TWO_HANDED := ["cinder_sword", "key_mace", "brand", "headsman", "hell_blade"]
+
+
+static func boss_of(kind: String) -> Array:
+	var k := kind.to_lower()
+	for b in BOSSES:
+		if k.contains(b):
+			return BOSSES[b]
+	return []
+
+
+## Which character a creature gets, or "" if there is none.
 static func body_of(plan: String, role: String, foe: bool, kind: String, key := "") -> String:
 	if plan == "hero":
 		return "necromancer"
+	var own := boss_of(kind)
+	if not own.is_empty():
+		return own[0]
 	if foe or plan in ["golem", "crystal", "insect", "beast"]:
 		var c := creature_of(kind, plan)
 		if c != "":
@@ -96,7 +129,7 @@ static func body_of(plan: String, role: String, foe: bool, kind: String, key := 
 ## The creatures that are not people: by name, then by what they are made of ("" for people and the dead).
 static func creature_of(kind: String, plan: String) -> String:
 	var k := kind.to_lower()
-	if k == "imp" or k.contains("archdevil") or k == "abaddon" or k.contains("king of hell"):
+	if k == "imp":
 		return "imp"
 	if k.contains("gargoyle"):
 		return "gargoyle"
@@ -116,9 +149,9 @@ static func creature_of(kind: String, plan: String) -> String:
 		return "mite"
 	if k == "glass sentinel":
 		return "crystal"
-	if k in ["ash husk", "ash revenant", "mother of gates"]:
+	if k in ["ash husk", "ash revenant"]:
 		return "golem"
-	if k in ["chain devil", "infernal duelist", "cinder matron"]:
+	if k in ["chain devil", "infernal duelist"]:
 		return "devil"
 	if k == "thorn troll":
 		return "troll"
@@ -134,6 +167,9 @@ static func arms_of(body: String, role: String, key := "") -> Array:
 		return ["Skeleton_Staff", "", ""]
 	if body in ["golem", "crystal"]:
 		return ["", "", ""]
+	for b in BOSSES.values():
+		if b[0] == body:
+			return [b[1], b[2], ""]
 	if role in ["hexer", "mender"]:
 		if bones and role == "hexer":
 			return [_pick(["Skeleton_Staff", "Skeleton_Staff", "staff"], h, 0), "", ""]

@@ -426,4 +426,158 @@ def crossbows(out):
     crossbow("bone_crossbow", out, True)
 
 
-ALL = (sword, greatsword, axe, greataxe, bone_axe, dagger, staff, skull_staff, wand, book, shields, bow, crossbows, quiver, arrows)
+# ---------------------------------------------------------------- carried by one boss each
+
+def _haft(col, z0, z1, r=.045, z=(-.12, .14)):
+    tube(col, [(0, 0, z0), (.008, 0, (z0 + z1) / 2), (0, 0, z1)], [r, r * .95, r * 1.05], 6)
+    grip(z[0], z[1], r * 1.15, turns=4)
+
+
+def key_mace(out):
+    """The Crypt Warden's: the key of the great gate, long as a man's leg, its bit filed to teeth."""
+    reset(701)
+    _haft("iron", -.34, .98, .046, (-.2, .16))
+    for z in (.3, .72, .98):
+        ring8("rust", z, .085, .07)
+    prism("iron", [(.03, .72), (.36, .7), (.4, .76), (.36, .8), (.22, .82), (.22, .86), (.33, .87), (.33, .93), (.2, .95), (.2, .98), (.38, .98), (.42, 1.05), (.36, 1.1), (.03, 1.08)], -.04, .04, None, .012, .003)
+    for a in range(3):   # the bow of the key: a trefoil
+        q = math.pi / 2 + a * math.tau / 3
+        c = Vector((.13 * math.cos(q), 0, -.5 - .0 + .13 * math.sin(q)))
+        tube("iron", [c + Vector((.1 * math.cos(k * math.tau / 10), 0, .1 * math.sin(k * math.tau / 10))) for k in range(11)], .028, 5)
+    finish("key_mace", out + "/key_mace.glb", **ARMS)
+
+
+def cinder_sword(out):
+    """The Ember Knight's: a slab of a greatsword cracked down its middle, the fire showing."""
+    reset(703)
+    steel([(.16, -.1, .1, .03, .03), (.3, -.13, .13, .034, .04), (1.3, -.12, .12, .03, .04), (1.52, -.09, .1, .026, .035), (1.78, .02, .03, .006, .004)], "soot", "iron")
+    for q in (-1, 1):
+        tube("furnace", [(.0, q * .034, .26), (.03, q * .036, .5), (-.02, q * .036, .72), (.025, q * .034, .98), (-.01, q * .032, 1.22), (.01, q * .03, 1.5)], [.004, .017, .013, .018, .012, .002], 4)
+        for z, x in ((.52, .1), (.74, -.1), (1.0, .09)):
+            tube("furnace", [(x * .2, q * .036, z), (x, q * .03, z + .08)], [.012, .002], 4)
+    prism("iron", [(-.36, .14), (-.3, .06), (0, .1), (.3, .06), (.36, .14), (.3, .16), (0, .2), (-.3, .16)], -.05, .05, None, .014)
+    for x in (-1, 1):
+        tube("iron", [(x * .33, 0, .11), (x * .42, 0, .22)], [.036, .003], 5)
+    grip(-.38, .08, .05, "leather", turns=7)
+    skull(T(0, -.0, -.56), "iron", .16, False, 1)
+    finish("cinder_sword", out + "/cinder_sword.glb", **ARMS, glow="furnace")
+
+
+def crozier(out):
+    """The Bishop of Teeth's: a bone crook that ends in a jaw."""
+    reset(705)
+    _haft("bone2", -.95, .66, .036)
+    for z in (-.4, .3, .62):
+        ring8("gold", z, .062, .06)
+    P = [(0, 0, .66), (0, 0, .92)] + [(.17 - .17 * math.cos(a), 0, 1.0 + .19 * math.sin(a)) for a in [k * .42 for k in range(1, 11)]]
+    tube("bone", P, [.044, .044] + [.044 - .0025 * k for k in range(10)], 6, None, .003)
+    for k in range(3, 11):   # teeth round the crook
+        p = Vector(P[k])
+        d = (p - Vector((.17, 0, 1.0))).normalized()
+        tube("bone", [p, p + d * (.11 if k % 2 else .08)], [.018, .001], 4)
+    skull(T(.17, -.02, .93), "bone", .15, True, 1)
+    tube("gold", [(-.02, 0, .9), (.05, -.05, .7), (.02, -.055, .5)], [.012, .02, .002], 4)
+    finish("crozier", out + "/crozier.glb", **ARMS)
+
+
+def sceptre(out):
+    """The Pale Sovereign's: a gilt rod with a crowned skull."""
+    reset(707)
+    _haft("gold", -.36, .62, .036, (-.1, .12))
+    for z in (-.38, .2, .56):
+        ring8("gold", z, .062, .06)
+    skull(T(0, -.0, .66), "bone", .24, True, 1)
+    for i in range(7):
+        a = i * math.tau / 7
+        tube("gold", [(.1 * math.cos(a), .105 * math.sin(a), .87), (.13 * math.cos(a), .135 * math.sin(a), 1.0 + .06 * (i % 2))], [.02, .002], 4)
+    ball("rose", .05, T(0, 0, .94), 1)
+    finish("sceptre", out + "/sceptre.glb", **ARMS, glow="rose")
+
+
+def brand(out):
+    """The Inquisition's: a long iron with its cross still hot."""
+    reset(709)
+    _haft("wood", -.6, .5, .04)
+    tube("iron", [(0, 0, .46), (0, 0, .98)], [.045, .032], 6)
+    ring8("iron", .46, .07, .08)
+    prism("furnace", [(-.035, .96), (.035, .96), (.03, 1.14), (.16, 1.13), (.16, 1.2), (.03, 1.19), (.035, 1.38), (-.035, 1.38), (-.03, 1.19), (-.16, 1.2), (-.16, 1.13), (-.03, 1.14)], -.03, .03, None, .008)
+    rings("iron", [[Vector((r * math.cos(i * math.tau / 14), y, 1.165 + r * math.sin(i * math.tau / 14))) for i in range(14)] for r, y in ((.2, .012), (.2, .03))])
+    finish("brand", out + "/brand.glb", **ARMS, glow="furnace")
+
+
+def torch_great(out):
+    """The Saint of Pyres's: a bundle of faggots, burning."""
+    reset(711)
+    _haft("wood", -.4, .5, .045)
+    for i in range(7):
+        a = i * math.tau / 7
+        tube("bark" if i % 2 else "beam", [(.03 * math.cos(a), .03 * math.sin(a), .36), (.1 * math.cos(a), .1 * math.sin(a), .8 + .05 * (i % 3))], [.034, .03], 5, None, .003)
+    for z in (.44, .62):
+        ring8("rust", z, .1 + (z - .44) * .15, .04)
+    for i in range(8):
+        a = i * math.tau / 8
+        r = .07 if i else 0
+        h = .42 if not i else rnd.uniform(.22, .34)
+        tube("furnace", [(r * math.cos(a), r * math.sin(a), .72), (r * 1.4 * math.cos(a), r * 1.4 * math.sin(a), .72 + h * .4), (r * .6 * math.cos(a), r * .6 * math.sin(a), .72 + h)], [.05, .055, .001], 5, None, .004)
+    finish("torch_great", out + "/torch_great.glb", **ARMS, glow="furnace")
+
+
+def gnaw_axe(out):
+    """The Rat King's: a butcher's cleaver on a thigh bone, its edge gnawed."""
+    reset(713)
+    tube("bone", [(0, 0, -.34), (0, 0, -.26), (.005, 0, .3), (0, 0, .82), (0, 0, .92)], [.075, .046, .04, .05, .08], 6, None, .003)
+    grip(-.14, .14, .05, turns=4)
+    steel([(.36, .03, .3, .022, .05), (.46, .03, .4, .026, .06), (.66, .03, .37, .026, .06), (.72, .03, .41, .026, .06), (.88, .03, .38, .024, .05), (.94, .06, .28, .014, .03)], "rust", "steel")
+    for z in (.42, .82):
+        ring8("leather", z, .07, .07)
+    for z in (.5, .64, .78):
+        ball("iron", .022, T(.09, -.03, z), 0)
+    tube("ratskin", [(0, -.05, .3), (.04, -.07, .16), (.0, -.07, .04), (.05, -.08, -.08)], [.018, .015, .01, .002], 4)
+    finish("gnaw_axe", out + "/gnaw_axe.glb", **ARMS)
+
+
+def headsman(out):
+    """The Pale Executioner's: one huge bearded blade, a crescent bitten out of it by necks."""
+    reset(715)
+    tube("wood", [(0, 0, -.5), (.012, 0, .3), (0, 0, 1.1)], [.055, .048, .054], 6)
+    steel([(.42, .22, .5, .012, .05), (.5, .1, .62, .026, .07), (.66, .04, .57, .032, .08), (.8, .04, .53, .032, .08), (.94, .04, .58, .032, .08), (1.08, .06, .66, .028, .07), (1.2, .2, .6, .012, .04)], "steel", "edge")
+    prism("iron", [(-.16, .72), (.1, .68), (.1, 1.0), (-.16, .96), (-.2, .84)], -.06, .06, None, .016)
+    for z in (.74, .92):
+        for y in (-.062, .062):
+            ball("rust", .022, T(.04, y, z), 0)
+    prism("maw", [(.34, .52), (.6, .6), (.54, .78), (.4, .7)], -.036, .036, None, 0, .004)
+    grip(-.36, .16, .056, turns=6)
+    ring8("iron", -.52, .08, .1)
+    finish("headsman", out + "/headsman.glb", **ARMS)
+
+
+def hook_chain(out):
+    """The Duke of Chains's: a hook big enough for a horse."""
+    reset(717)
+    _haft("iron", -.3, .42, .04, (-.16, .12))
+    ring8("gold", .4, .066, .08)
+    P = [(0, 0, .44), (0, 0, .66), (.05, 0, .86), (.2, 0, .98), (.36, 0, .92), (.42, 0, .76), (.36, 0, .62)]
+    tube("steel", P, [.045, .048, .052, .05, .042, .03, .002], 6)
+    tube("steel", [(.41, 0, .8), (.52, 0, .74)], [.026, .002], 5)
+    for i in range(6):
+        box("iron" if i % 2 else "rust", .034 if i % 2 else .014, .014 if i % 2 else .034, .07, T(.012 * (i % 2), 0, -.36 - i * .055), .004)
+    finish("hook_chain", out + "/hook_chain.glb", **ARMS)
+
+
+def hell_blade(out):
+    """Abaddon's: a black iron slab with a furnace down its spine and teeth along its edge."""
+    reset(719)
+    steel([(.18, -.12, .14, .034, .03), (.34, -.16, .18, .04, .05), (1.2, -.15, .2, .036, .05), (1.44, -.1, .26, .03, .05), (1.8, .06, .12, .006, .01)], "soot", "iron")
+    for q in (-1, 1):
+        tube("furnace", [(0, q * .04, .24), (.0, q * .043, .8), (.03, q * .038, 1.3), (.08, q * .02, 1.62)], [.008, .026, .02, .002], 4)
+    for i in range(6):
+        z = .42 + i * .15
+        prism("iron", [(-.13, z), (-.13, z + .1), (-.25, z + .09)], -.02, .02, None, .004)
+    prism("iron", [(-.42, .22), (-.32, .06), (0, .1), (.32, .06), (.42, .22), (.28, .17), (0, .22), (-.28, .17)], -.06, .06, None, .016)
+    skull(T(0, -.03, .06), "iron", .2, True, 1)
+    grip(-.42, .06, .054, "leather", turns=7)
+    tube("iron", [(0, 0, -.42), (0, 0, -.5), (0, 0, -.64)], [.06, .075, .004], 6)
+    finish("hell_blade", out + "/hell_blade.glb", **ARMS, glow="furnace")
+
+
+ALL = (sword, greatsword, axe, greataxe, bone_axe, dagger, staff, skull_staff, wand, book, shields, bow, crossbows, quiver, arrows, key_mace, cinder_sword, crozier, sceptre, brand, torch_great, gnaw_axe, headsman, hook_chain, hell_blade)

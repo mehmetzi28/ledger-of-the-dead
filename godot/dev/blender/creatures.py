@@ -175,12 +175,12 @@ def _tuft(col, at, d, r, L):
     tube(col, [at, at + d * L * .4, at + d * L + Vector((0, .02, -.02))], [r, r * .8, .002], 4, None, .004)
 
 
-def hound(out):
+def hound(out, name="hound", seed=501, sides=()):
     """A burnt, starved hellhound: a long skull-like muzzle, ribs, a mane of quills, embers in the cracks of its hide."""
     H = (0, -.82, 1.13)
     B = quad((.5, .82), (-.4, .86), H, 1.15, ((0, .22, -.04), (0, .22, -.14)))
 
-    def make():
+    def muzzle():
         hd = loft("fur", [(-.6, 1.12, .07, .08), (-.72, 1.15, .115, .125), (-.84, 1.16, .125, .12), (-.93, 1.13, .1, .09), (-1.03, 1.1, .072, .062), (-1.17, 1.085, .06, .052), (-1.22, 1.08, .035, .035)], 9)
         cut(hd, *[ball("void", .038, T(x * .1, -.9, 1.185), 1, (.9, 1.2, .8), keep=False) for x in (-1, 1)])
         for x in (-1, 1):
@@ -190,13 +190,41 @@ def hound(out):
             for i in range(5):
                 tube("bone", [(x * (.056 - .003 * i), -1.0 - i * .045, 1.075), (x * (.056 - .003 * i), -1.005 - i * .045, 1.03 - .02 * (i in (0, 3)))], [.011, .002], 4)
         box("ink", .05, .045, .035, T(0, -1.22, 1.085), .01)
-        on("head")
+
+    def under():
         loft("fur2", [(-.84, 1.05, .07, .03), (-.98, 1.035, .06, .026), (-1.12, 1.025, .045, .022), (-1.17, 1.025, .025, .016)], 7)
         for x in (-1, 1):
             for i in range(4):
                 tube("bone", [(x * .042, -1.0 - i * .045, 1.04), (x * .042, -1.0 - i * .045, 1.08 + .015 * (i == 3))], [.01, .002], 4)
         prism("maw", [(-.03, 1.045), (.03, 1.045), (.02, 1.055), (-.02, 1.055)], -1.13, -.88, None, 0)
+
+    def make():
+        muzzle()
+        on("head")
+        under()
         on("jaw")
+        for M in sides:   # more heads on the one neck, their jaws let down
+            n = len(parts)
+            under()
+            for o in parts[n:]:
+                o.data.transform(Matrix.Translation((0, -.8, 1.06)) @ Matrix.Rotation(.32, 4, 'X') @ Matrix.Translation((0, .8, -1.06)))
+            muzzle()
+            loft("fur", [(-.4, .99, .09, .11), (-.55, 1.05, .1, .125), (-.7, 1.12, .085, .1)], 9)
+            for o in parts[n:]:
+                o.data.transform(M)
+            on("neck")
+        if sides:   # the bars of the gate it was chained to, grown into its shoulders
+            for k in range(7):
+                x = (k - 3) * .075
+                a = Vector((x, -.3 + .02 * abs(k - 3), 1.0 - .02 * abs(k - 3)))
+                e = a + Vector((x * .5, .1, .34 - .04 * abs(k - 3)))
+                tube("iron", [a, e], .015, 5)
+                tube("rust", [e, e + Vector((x * .1, .02, .08))], [.024, .001], 4)
+            for z in (.12, .24):
+                tube("rust", [(-.27, -.27 + z * .3, .95 + z), (0, -.29 + z * .3, 1.0 + z), (.27, -.27 + z * .3, .95 + z)], .013, 5)
+            for x in (-1, 1):
+                _chain([(x * .2, -.25 + i * .02, .98 - i * .055) for i in range(9)], "rust")
+            on("chest")
         loft("fur", [(-.3, .92, .15, .18), (-.46, .99, .13, .16), (-.62, 1.09, .1, .125), (-.72, 1.13, .09, .1)], 10)
         rings("iron", [[Vector((.128 * cos(i * TAU / 10), -.54 + d + .05 * sin(i * TAU / 10), 1.03 + .15 * sin(i * TAU / 10))) for i in range(10)] for d in (-.03, .03)])
         for i in range(8):
@@ -251,7 +279,7 @@ def hound(out):
         for i in range(4):
             _tuft("fur2", c + Vector((0, .04 * i, -.035 * i)), (cos(i * 2), .8, sin(i * 2)), .016, .11)
         on("tail3")
-    creature("hound", out, 501, B, make, quad_clips(1.15))
+    creature(name, out, seed, B, make, quad_clips(1.15))
 
 
 def rat(out):
