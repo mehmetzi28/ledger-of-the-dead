@@ -37,6 +37,7 @@ field and Models/Paintings are on the Options panel (top bar, the title screen, 
 | `scripts/dress.gd` | The still pieces of the same two maps (R112): each building's tools and level banners, ruins, unpaid buildings, siege works, and how each valley place looks in its state. |
 | `scripts/main.gd` | The title screen, the top bar, the action bar, the log, banners, the Options panel, and the sheet and rail where every other screen is drawn. |
 | `scripts/screens.gd` | The native screens (market, army, items, skills, gates, bestiary, raise, Pit, Temple, crypt...) and the fight's command bar, drawn from `L_Screens` data. |
+| `scripts/screens_army.gd` | The army's five pages (Army, Charms, Flesh Pit, Workshop, Garden), from `L_ScreensArmy` data. |
 | `scripts/guide.gd` | R105: the first hour's guide on screen: the welcome, one card over the field (a tip or the next first step, from `state.guide`), a gold ring on the button it means (controls wear their press as meta `ak`), and "New" seals on the tabs of systems just opened. |
 | `scripts/hud.gd` | The hero plate (medallion, HP and mana bars, XP), the top chips (day, watches, gold, weather), and a fight's room pips and corner signs (R115). |
 | `scripts/page.gd` | Lays the other screens out from the layout tree: rows, columns, grids and framed windows around styled text, the painted icons, stat glyphs and coins inline, buttons, dropdowns, text fields, bars and folds. |
@@ -80,7 +81,7 @@ another theme than the page's, the field shows a different number of fighters th
 have, a fighter stands that the rules say is down, or the fight does not end. Options:
 `--gate=N`, `--do=a:k;a:k` (press the page's own buttons instead of entering a gate: `tower:1`, `rift:1`,
 `rest;siegego`; CI runs all three on the day 101 save, plus `dawnx;mk:sell;sellalltro;mk:buy;tower:1` and
-`dawnx;tab:army;apick:3903;mtab:det;mtab:shape;tab:charms;tab:fuse;tab:workshop;tab:garden;tower:1` `dawnx;tab:gear;sort:slot;tab:skills;tower:1` and
+`dawnx;tab:army;apick:3903;mtab:det;mtab:shape;tab:charms;tab:fuse;fusepick:4683;fuse2:5297;tab:workshop;wsopen:3903;tab:garden;gplot:1;tower:1` `dawnx;tab:gear;sort:slot;tab:skills;tower:1` and
 `dawnx;tab:gates;gdet:1;tower:1` with `--tab=market` for the native screens), `--save=PATH`, and `--shot=PATH --at=battle|raise|town` for a
 screenshot (needs a display, not `--headless`). `--pages` turns native screens off (every native screen drawn from its HTML as before; see docs/design/07-godot.md). CI runs the smoke tests, two click hunts, the game tests, viewcheck and a short bot run.
 
