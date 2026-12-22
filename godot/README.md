@@ -80,7 +80,7 @@ another theme than the page's, the field shows a different number of fighters th
 have, a fighter stands that the rules say is down, or the fight does not end. Options:
 `--gate=N`, `--do=a:k;a:k` (press the page's own buttons instead of entering a gate: `tower:1`, `rift:1`,
 `rest;siegego`; CI runs all three on the day 101 save, plus `dawnx;mk:sell;sellalltro;mk:buy;tower:1` and
-`dawnx;tab:army;view:army|compact;mdet:3903;view:army|grid;tower:1` `dawnx;tab:gear;sort:slot;tab:skills;tower:1` and
+`dawnx;tab:army;apick:3903;mtab:det;mtab:shape;tab:charms;tab:fuse;tab:workshop;tab:garden;tower:1` `dawnx;tab:gear;sort:slot;tab:skills;tower:1` and
 `dawnx;tab:gates;gdet:1;tower:1` with `--tab=market` for the native screens), `--save=PATH`, and `--shot=PATH --at=battle|raise|town` for a
 screenshot (needs a display, not `--headless`). `--pages` turns native screens off (every native screen drawn from its HTML as before; see docs/design/07-godot.md). CI runs the smoke tests, two click hunts, the game tests, viewcheck and a short bot run.
 

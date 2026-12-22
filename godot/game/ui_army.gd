@@ -79,6 +79,7 @@ static func gateWaitHTML():
 	return (("<div class=\"note bad gate-wait\"><i>Waiting</i><span>Back from a raid, with no room in your army or the Reserve. Make room, or let one go.</span></div><div class=\"army\">" + J.mc_join(J.mc_map(W, _f1), "")) + "</div>")
 
 static func armyTabHTML():
+	if L_Screens.native: return L_ScreensArmy.army_html()   # B3: one board
 	return J.add(J.add(J.add(J.add(J.add(J.add(J.add(J.add(J.add(J.add(J.add(armySumHTML(), L_UiTown.pitHTML()), L_UiTown.cryptHTML()), charmsHTML()), markPickHTML()), specPickHTML()), bondsArmyHTML()), armyRaidHTML()), armyFilterHTML()), armyHTML(J.fv(L_UiScreens.armyView))), quickGearHTML()), evoHTML())
 
 static func armySumHTML():
@@ -109,17 +110,6 @@ static func armySumHTML():
 		var c = J.fcall(n, [r_1])
 		var on = J.eq((L_UiIcons.ui.get("afr") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "afr")), r_1)
 		return (((((((((((((("<button class=\"as-role" + (" on" if (on is Array or on is Dictionary or (on and on == on)) else "")) + "\" data-a=\"afr\" data-k=\"") + J.s(r_1)) + "\" aria-pressed=\"") + J.s(on)) + "\" title=\"") + J.s(J.g(J.gi(L_GameData.ROLES, r_1), "text"))) + "\"><b>") + J.s(J.g(J.gi(L_GameData.ROLES, r_1), "label"))) + "</b><span class=\"num\">") + J.s(c)) + "</span><span class=\"as-bar\"><i style=\"width:") + J.s(L_UiIcons.pct(c, (float(A_.size()) if A_ is Array else J.length_(A_))))) + "%\"></i></span></button>")
-	if L_Screens.native:   # R70: the army's numbers as plaques with signs, the roles as coloured tallies
-		var sts := [{"g": "power", "l": L_Screens.tx("Power"), "v": J.m_round(J.fcall(sum, [A_, J.fv(L_GamePhasesTown.mPower)])), "tip": L_Screens.tx("Attack x2 plus a quarter of health, added up over the army")},
-			{"g": "dmg", "l": L_Screens.tx("Damage per turn"), "v": J.fcall(sum, [J.mc_filter(A_, _f6), _f7]), "tip": L_Screens.tx("The ATK of every minion that strikes, added up. Menders heal instead. Crits, cleaves and armor are not counted")},
-			{"g": "hp", "l": L_Screens.tx("Health"), "v": J.fcall(sum, [A_, _f8]), "max": J.fcall(sum, [A_, _f9]), "tip": ""}]
-		if J.t(L_GamePhasesTown.reserveOpen()) and J.t((float(R.size()) if R is Array else J.length_(R))):
-			sts.append({"g": "res", "l": L_Screens.tx("Reserve power"), "v": J.m_round(J.fcall(sum, [R, J.fv(L_GamePhasesTown.mPower)])), "tip": ""})
-		var rls := []
-		for r_2 in J.to_array(J.call_static("Object", "keys", [L_GameData.ROLES])):
-			rls.append({"id": J.s(r_2), "label": L_Screens.tx(J.g(J.gi(L_GameData.ROLES, r_2), "label")), "n": int(J.n(J.fcall(n, [r_2]))), "all": (float(A_.size()) if A_ is Array else J.n(J.length_(A_))),
-				"on": J.eq((L_UiIcons.ui.get("afr") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "afr")), r_2), "tip": L_Screens.tx(J.g(J.gi(L_GameData.ROLES, r_2), "text"))})
-		return "<section class=\"win army-sum\" aria-labelledby=\"h-asum\"><h2 class=\"win-h\" id=\"h-asum\">Command</h2>" + L_Screens.command_place(sts, rls) + "</section>"
 	return (((((((("<section class=\"win army-sum\" aria-labelledby=\"h-asum\"><h2 class=\"win-h\" id=\"h-asum\">Command</h2><div class=\"as-stats\">" + J.s(J.fcall(st, ["Power", J.mc_toLocaleString(J.m_round(J.fcall(sum, [A_, J.fv(L_GamePhasesTown.mPower)]))), "Attack x2 plus a quarter of health, added up over the army"]))) + J.s(J.fcall(st, ["Damage per turn", J.mc_toLocaleString(J.fcall(sum, [J.mc_filter(A_, _f6), _f7])), "The ATK of every minion that strikes, added up. Menders heal instead. Crits, cleaves and armor are not counted"]))) + J.s(J.fcall(st, ["Health", (((J.mc_toLocaleString(J.fcall(sum, [A_, _f8])) + "<span class=\"as-max\">/ ") + J.mc_toLocaleString(J.fcall(sum, [A_, _f9]))) + "</span>")]))) + J.s((J.fcall(st, ["Reserve power", J.mc_toLocaleString(J.m_round(J.fcall(sum, [R, J.fv(L_GamePhasesTown.mPower)])))]) if (J.t(L_GamePhasesTown.reserveOpen()) and J.t((float(R.size()) if R is Array else J.length_(R)))) else ""))) + "</div>") + "<div class=\"as-roles\" role=\"group\" aria-label=\"Roles\">") + J.mc_join(J.mc_map(J.call_static("Object", "keys", [L_GameData.ROLES]), _f10), "")) + "</div></section>")
 
 static func armyRaidHTML():
@@ -268,8 +258,7 @@ static func charmsHTML():
 		var _t13 = J.gi(((L_GameData.S.get("trophies") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trophies")) if J.t((L_GameData.S.get("trophies") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trophies"))) else {}), L_GameArmy.charmKey(n_1))
 		return (((((((((((((((_t12 + J.s((_t13 if (_t13 is Array or _t13 is Dictionary or (_t13 and _t13 == _t13)) else 0.0))) + "/") + J.s(L_GameArmy.CHARM_TROPHIES)) + " trophies</span></span><span class=\"u-sub\">") + J.s(L_GameKits.echoTxt(k))) + "</span>") + "<span class=\"mr-acts\"><button class=\"btn small\" data-a=\"craftc\" data-k=\"") + J.s(n_1)) + "\"") + (((" disabled title=\"" + J.s(w)) + "\"") if (w is Array or w is Dictionary or (w and w == w)) else "")) + ">Make &middot; ") + J.s(L_GameArmy.charmCost(n_1))) + " gold</button>") + J.s(L_UiPanels.psCharmBtn(n_1))) + "</span></div>")
 	var shown = J.mc_slice(kinds, 0.0, (999.0 if J.t((L_UiIcons.ui.get("chAll") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "chAll"))) else 8.0))
-	var nat = L_Screens.charms_place(shown)   # R55: the native list's place
-	h = (J.s(h) + (J.s(nat) if nat != null else (("<div class=\"ch-list\">" + J.mc_join(J.mc_map(shown, _f10), "")) + "</div>")))
+	h = (J.s(h) + (("<div class=\"ch-list\">" + J.mc_join(J.mc_map(shown, _f10), "")) + "</div>"))
 	if ((float(kinds.size()) if kinds is Array else J.length_(kinds)) > 8.0):
 		h = (J.s(h) + (("<div class=\"btns\"><button class=\"linkbtn\" data-a=\"chall\">" + ("Show fewer" if J.t((L_UiIcons.ui.get("chAll") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "chAll"))) else ("Show all " + J.s((float(kinds.size()) if kinds is Array else J.length_(kinds)))))) + "</button></div>"))
 		pass
@@ -288,6 +277,7 @@ static func specPickHTML():
 	return (((("<section class=\"win\" aria-labelledby=\"h-spec\"><h2 class=\"win-h\" id=\"h-spec\">Specializations</h2>" + J.s(L_UiPanels.brief("mspec", "At Elder each minion picks one of two specializations for its role. The choice is final.", "q-note"))) + "<div class=\"evo-list\">") + J.mc_join(J.mc_map(L_, _f2), "")) + "</div></section>")
 
 static func fleshPitHTML():
+	if L_Screens.native: return L_ScreensArmy.flesh_html()   # B3
 	var h = "<section class=\"win\" aria-labelledby=\"h-fuse\"><h2 class=\"win-h\" id=\"h-fuse\">The Flesh Pit</h2><h3 class=\"win-title\">Fuse two minions</h3>"
 	if (J.t((L_UiIcons.ui.get("msg") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "msg"))) and J.t(J.g((L_UiIcons.ui.get("msg") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "msg")), "mk"))):
 		h = (J.s(h) + (((("<div class=\"note " + J.s((J.g((L_UiIcons.ui.get("msg") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "msg")), "c") if J.t(J.g((L_UiIcons.ui.get("msg") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "msg")), "c")) else ""))) + "\"><i>Flesh Pit</i><span>") + J.s(J.g((L_UiIcons.ui.get("msg") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "msg")), "m"))) + "</span></div>"))

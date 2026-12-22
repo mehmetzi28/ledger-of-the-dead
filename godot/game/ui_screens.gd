@@ -81,12 +81,15 @@ static func _top():
 	var _f29 = func():
 		return L_UiArmy.armyTabHTML()
 	var _f30 = func():
+		if L_Screens.native: return L_ScreensArmy.charms_html()   # B3
 		return L_UiArmy.charmsHTML()
 	var _f31 = func():
 		return L_UiArmy.fleshPitHTML()
 	var _f32 = func():
+		if L_Screens.native: return L_ScreensArmy.workshop_html()   # B3
 		return winP("ws", "The Bone Workshop", L_UiArmy.wsHTML())
 	var _f33 = func():
+		if L_Screens.native: return L_ScreensArmy.garden_html()   # B3
 		var _f34 = func(x = null, i = null):
 			return (((((((("<div class=\"b-row\"><span>" + J.s(J.g((x.get("c") if x is Dictionary else J.g(x, "c")), "name"))) + " &middot; Lv ") + J.s(J.g((x.get("c") if x is Dictionary else J.g(x, "c")), "lvl"))) + "</span><span class=\"u-sub\">kept at the Embalmery</span><button class=\"btn small\" data-a=\"plant\" data-k=\"") + J.s(i)) + "\"") + ("" if J.lt(J.length_(L_GameGarden.gardenL()), L_GameGarden.gardenPlots()) else " disabled title=\"Every plot is taken\"")) + ">Plant</button></div>")
 		return winP("gd", "The grave garden", (J.mc_join(J.mc_map(((L_GameData.S.get("embalm") if L_GameData.S is Dictionary else J.g(L_GameData.S, "embalm")) if J.t((L_GameData.S.get("embalm") if L_GameData.S is Dictionary else J.g(L_GameData.S, "embalm"))) else []), _f34), "") + J.s(L_UiArmy.gardenHTML())))
