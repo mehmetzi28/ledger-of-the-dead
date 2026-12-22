@@ -30,11 +30,12 @@ front in a fight) and drawn panels on the right. The look is set in
   where the keys are listed.
 - **Inspect card**: hovering a fighter shows its name, HP, conditions as pills, its intent and its kit
   (`main._inspect`).
-- **Options** (Esc, `main._show_options`): master, music, effects and ambience volume; full screen; interface size
-  90-130%; fighters as models or paintings; names over fighters; fight speed; language; copy the save code; graphics
-  (R100: Auto/Low/Medium/High, then shadows, lights at once, 3D resolution, effects and scenery, glow, smooth edges,
-  frame limit, vsync; `scripts/gfx.gd`); tips and the guide on or off, start the guide again (R105); the keys in one
-  line.
+- **Options** (Esc, `main._show_options`): five tabs, opening on the one last looked at. *Game*: language, fight speed,
+  screen shake, hit pause, tips and the guide on or off, start the guide again (R105), copy the save code. *Display*:
+  full screen, interface size 90-130%, fighters as models or paintings, names over fighters, frame limit, vsync.
+  *Graphics* (R100, `scripts/gfx.gd`): Auto/Low/Medium/High, then shadows, lights at once, 3D resolution, effects and
+  scenery, glow, smooth edges. *Sound*: master, music, effects and ambience volume. *Controls*: the keys. Main menu
+  (in a game) and Close stay at the top on every tab.
 - **Title** (`main._title_screen`): the carved name over the yard at night, where the hooded necromancer casts over the
   fire with four of the dead round it; Continue (with the save's day, level and army), a new game, bring a save,
   Options, Quit. In the player's language (R100: read straight from `tr.json`, the rules may still be compiling).
