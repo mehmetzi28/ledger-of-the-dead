@@ -39,13 +39,13 @@ Three lanes run side by side, **one round per lane at a time**, because rounds i
 | **C. Health** | rules files, `godot/tests/`, `godot/dev/`, save code, 04-balance | layouts, models |
 
 All lanes add to `tr.json` and this page, so merge `main` in just before opening a PR. Two rounds cross lanes and wait
-for a gap: **O10** (pictures) needs lane B free, and **C1** touches the save code in `main.gd`, so it goes in before B1.
+for a gap: **O10** (pictures) needs lane B free, and **C1** (safe saves) went in before B1, because both touch `main.gd`.
 
 **Order**
 
 | Step | Lane A: art | Lane B: screens and comfort | Lane C: health |
 |---|---|---|---|
-| 1 | O1 graveyard (PR #220), O2 weapons | (waits for C1) | R114 build paths (running), **C1 safe saves** |
+| 1 | O1 graveyard (PR #220), O2 weapons | - | R114 build paths (running), C1 safe saves (done) |
 | 2 | O3 town | B1 gates and valley, B2 town and market | C2 balance leftovers |
 | 3 | O4 gate rooms, O5 nature | B3 army, B4 hero and gear | C3 bug hunt 6 |
 | 4 | O6 bodies, O7 creatures and bosses | B5 Ledger and Codex, B6 town houses | C4 speed check |
@@ -100,7 +100,6 @@ Mehmet named "Menus and text" the weakest part and chose to **redesign the layou
 
 | # | Round | Why | Done when |
 |---|---|---|---|
-| **C1** | **Safe saves (first)** | Read in the code, not yet reproduced: the one save file is overwritten in place (`main._autosave`), so a crash or power cut while writing could lose the game. The rules' daily backups go to a store that lives only in memory, so none reach the disk. Starting a new game replaces the only save | written beside and swapped in; the last few days kept on disk; a damaged save loads the newest good one and says so; a replaced game can be brought back from *Bring a save*; tests cut a save short and recover |
 | **C2** | **Balance leftovers** | after R114: gold at day 100 (~7k, target 10-20k), the abbey opening in 11 of 12 games (target half), sieges held 89% (B19); the rival too easy in early gates and nearly unbeatable in the Hollow Cathedral (B18). Re-measure the "each system off" table a few switches at a time | B18 and B19 closed with 24 bots |
 | **C3** | **Bug hunt 6** | after the first screen and town rounds: rules fuzz on day 26, day 101 and New Game+, real clicks on every rebuilt page, every room and town state looked at in both languages | nothing open; each fix has a test |
 | **C4** | **Speed check** | new bodies are heavier. Measure on Mehmet's PC (165-390 fps before) and with Low and Medium; shorten the slowest first looks at big pages | no place slower than 10% under the old numbers; Low still runs on a weak laptop |
@@ -153,6 +152,7 @@ Phase 11 rounds join this table as they merge.
 | The fight screen, rebuilt | R115 | #219 | after Mehmet named menus and text as the weakest part: the fight fills the window. The top band, hero plate, log and rows of named buttons are gone from it; in their place room pips, three corner signs, two bars and one row of picture tiles, with the elders' powers and the orders folded into trays and the log behind L. The fighters say more themselves: a foe's coming damage beside its sign, the total coming at each of yours, the target's name and HP, gold seals on the dead whose power is ready (click them); no rule changes ([16-presentation.md](systems/16-presentation.md)) |
 | Richer low-poly scenes | A9 | this PR | Kenney's Graveyard Kit and more Halloween Bits in the darkened look: mausoleums, graves, lamp posts, stone walls, cobbles and clutter in the yard, town, rooms and valley; bats and rats; colder, lower light and ground fog ([08-art.md](08-art.md)) |
 | Tutorial bug hunt | fixes | #213 | the guide's ring no longer stays behind and its card leaves the title; town changes are saved as they are made; the keys the tips name work and Flee has none; the first steps' Later, count, last two steps and pointers |
+| Safe saves | C1 | #PRNUM | killing the game while it saved left an empty save file (18 of 20 tries). Every save is now written beside the old one, read back and swapped in; the save before it and the first save of each of the last three days stay on disk; a damaged save opens the newest good one and says so; a game replaced by another is put aside and listed under *Bring a save*; a save that cannot be written says so |
 
 ## Ride-alongs
 

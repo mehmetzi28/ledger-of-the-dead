@@ -45,7 +45,7 @@ const Vfx = preload("res://scripts/vfx.gd")
 const ModelS = preload("res://scripts/model.gd")
 const SoundS = preload("res://scripts/sound.gd")
 const GuideS = preload("res://scripts/guide.gd")
-const SAVE_PATH := "user://lotd-save.json"
+const Saves = preload("res://scripts/saves.gd")   # C1: the save files on disk
 const SETTINGS_PATH := "user://settings.json"
 const UI_ONLY := ["asort", "view", "mdet", "mtab", "renameo", "rename", "renamex", "logall", "keys", "lostv", "settings", "spell"]
 const BONE := Gothic.BONE
@@ -362,7 +362,16 @@ func _build_ui() -> void:
 	_toast.offset_right = 400
 	_toast.offset_top = 52
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_toast.z_index = 20   # over the pages and the guide's card, on a dark box: what it says is read wherever it falls
+	_toast.modulate.a = 0.0
+	var tbox := StyleBoxFlat.new()
+	tbox.bg_color = Color(0.05, 0.04, 0.035, 0.94)
+	tbox.border_color = GOLD.darkened(0.45)
+	tbox.set_border_width_all(1)
+	tbox.set_content_margin_all(8)
+	tbox.content_margin_left = 16
+	tbox.content_margin_right = 16
+	_toast.add_theme_stylebox_override("normal", tbox)
 	_ui.add_child(_toast)
 	_guide = GuideS.new(self)
 	_ui.add_child(_guide)
@@ -462,13 +471,24 @@ func _clear_sheet(keep := false) -> void:
 	_clear(_sheet_box, keep)
 
 
+var _say_tw: Tween
+
 func _say(msg: String, c := BONE) -> void:
+	_toast.autowrap_mode = TextServer.AUTOWRAP_OFF   # the box is as wide as its words, up to 900
 	_toast.text = msg
+	var w := minf(900.0, _toast.get_minimum_size().x)
+	if w == 900.0:
+		_toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_toast.offset_left = -w / 2.0
+	_toast.offset_right = w / 2.0
+	_toast.size.y = 0.0
+	if _say_tw:
+		_say_tw.kill()   # the last message's fade must not take this one away early
 	_toast.add_theme_color_override("font_color", c)
 	_toast.modulate.a = 1.0
-	var tw := create_tween()
-	tw.tween_interval(4.0)
-	tw.tween_property(_toast, "modulate:a", 0.0, 0.8)
+	_say_tw = create_tween()
+	_say_tw.tween_interval(4.0)
+	_say_tw.tween_property(_toast, "modulate:a", 0.0, 0.8)
 
 
 ## Sound and music: on by default here (a desktop window may play at once; the browser waits for a click), kept in
@@ -544,9 +564,7 @@ func _settings() -> Dictionary:
 func _save_setting(k: String, v) -> void:
 	var st := _settings()
 	st[k] = v
-	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify(st))
+	Saves.put(SETTINGS_PATH, JSON.stringify(st))
 
 
 func _cycle_speed() -> void:
@@ -934,21 +952,15 @@ func _title_screen() -> void:
 			b.add_child(sl)
 		col.add_child(b)
 		return b
-	if FileAccess.file_exists(SAVE_PATH):
-		var txt := FileAccess.get_file_as_string(SAVE_PATH)
-		var sub := ""
-		var d = JSON.parse_string(txt) if txt.begins_with("{") else null
-		if d is Dictionary and d.has("day"):
-			sub = T("Day %d" % int(d.day))
-			if d.get("player") is Dictionary and d.player.has("lvl"):
-				sub += "  ·  " + T("level %d" % int(d.player.lvl))
-			if d.get("army") is Array:
-				sub += "  ·  " + T("%d dead at your side" % d.army.size())
-		big.call(T("Continue"), func(): _load_text(FileAccess.get_file_as_string(SAVE_PATH)), sub)
-	var fresh := []   # one press on New game over a saved run only arms it: the second replaces the save
+	var saved := Saves.best()
+	if not saved.is_empty():
+		big.call(T("Continue"), _continue, _save_line(saved))
+		if saved.fallback:
+			col.add_child(_para(T("Your last save was damaged. This is the newest good one."), GOLD))
+	var fresh := []   # one press on New game over a saved run only arms it: the second puts the saved run aside
 	var nb: Button = big.call(T("Start a new game"), func():
-		if FileAccess.file_exists(SAVE_PATH) and fresh.size() == 1:
-			fresh[0].text = T("Press again: your saved run is replaced")
+		if not saved.is_empty() and fresh.size() == 1:
+			fresh[0].text = T("Press again: your saved run is put aside")
 			fresh.append(true)
 			return
 		_new_game())
@@ -960,6 +972,10 @@ func _title_screen() -> void:
 	more.add_theme_constant_override("separation", 6)
 	big.call(T("Bring a save"), func(): more.visible = not more.visible)
 	col.add_child(more)
+	for old in Saves.kept():   # games another one took the place of
+		more.add_child(_button(T("Bring back") + "  ·  " + _save_line(old), func():
+			if await _load_text(old.text):
+				Saves.drop_kept(old.path)))
 	var fx := "res://tests/fixtures/saves"   # the bot's saves, while developing (a build leaves tests/ out)
 	for dname in ["day26", "day101"]:
 		var p := fx.path_join(dname + ".json")
@@ -999,6 +1015,11 @@ func _title_screen() -> void:
 		_title.add_child(wait)
 	_title.modulate.a = 0.0
 	_title.create_tween().tween_property(_title, "modulate:a", 1.0, 0.9).set_trans(Tween.TRANS_SINE)
+
+
+## A save in one line: its day, level and army.
+func _save_line(e: Dictionary) -> String:
+	return T("Day %d" % int(e.day)) + "  ·  " + T("level %d" % int(e.lvl)) + "  ·  " + T("%d dead at your side" % int(e.army))
 
 
 ## R103: a row of keys, each a small engraved cap with what it does beside it.
@@ -1045,6 +1066,7 @@ func _new_game() -> void:
 	var st := _settings()
 	if st.has("lang"):
 		Bridge.call_cmd({"cmd": "lang", "v": str(st.lang)})
+	_other_game = true
 	await _apply(Bridge.call_cmd({"cmd": "new_game"}))
 
 
@@ -1200,13 +1222,30 @@ func _load_file(path: String) -> void:
 	await _load_text(FileAccess.get_file_as_string(path))
 
 
-func _load_text(txt: String) -> void:
+## Opens the saved game: the main save, or the newest good copy when that is damaged or the rules turn it down.
+func _continue() -> void:
+	if not await _rules_ready():
+		return
+	var all := Saves.candidates()
+	for i in all.size():
+		Saves.refused = i > 0 and all[0].path == Saves.path()   # whole, but the rules turned it down
+		if await _load_text(all[i].text, false, i == all.size() - 1):
+			if i > 0 or all[i].fallback:
+				var m := T("Your last save was damaged. This is the newest good one.")
+				_say(m, GOLD)
+				_log_line(m, "story")
+			return
+
+
+## Opens a save or a save code; false if it could not be. other: it is another game than the one on disk, which is then
+## put aside when this one is first saved. loud: say what went wrong.
+func _load_text(txt: String, other := true, loud := true) -> bool:
 	txt = txt.strip_edges()
 	if txt == "":
 		_say(T("Nothing to load."), BAD)
-		return
+		return false
 	if not await _rules_ready():
-		return
+		return false
 	var st := _settings()
 	if st.has("lang"):
 		Bridge.call_cmd({"cmd": "lang", "v": str(st.lang)})
@@ -1215,10 +1254,14 @@ func _load_text(txt: String) -> void:
 		res = Bridge.call_cmd({"cmd": "load_json", "save": txt})
 	else:
 		res = Bridge.call_cmd({"cmd": "load_code", "code": txt})
-	if res.get("ok", false):
+	var ok: bool = res.get("ok", false)
+	if ok:
+		_other_game = other
 		_log.clear()
 		_log_line(T("You open the Ledger on day %d." % int(res.state.day)), "story")
-	await _apply(res)
+	if ok or loud:
+		await _apply(res)
+	return ok
 
 
 # ======================================================================= the flow
@@ -1694,15 +1737,19 @@ func _save_now() -> void:
 	_save_due = 0
 
 
+var _other_game := false    # the game in play is not the one on disk: the first save puts that one aside
+var _save_failed := false
+
 func _autosave() -> void:
 	if opts.has("smoke") or opts.has("shot") or opts.has("hunt") or opts.has("listen") or opts.has("times"):
 		return   # test runs never write over the player's own save (R108: nor the --times run)
 	var res := Bridge.call_cmd({"cmd": "export", "nocode": true})
-	if res.get("ok", false):
-		var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-		if f:
-			f.store_string(str(res.data.save))
-			f.close()
+	var ok: bool = res.get("ok", false) and Saves.write(str(res.data.save), _other_game)
+	if ok:
+		_other_game = false
+	elif not _save_failed:   # said once, not after every press
+		_say(T("The game could not be saved. Your last save is safe. Check that the disk has room."), BAD)
+	_save_failed = not ok
 
 
 func _on_unit(key: String) -> void:
