@@ -51,7 +51,7 @@ flowchart LR
 | Native screens (market, army, items, skills, gates, bestiary, titles, raise, doors, records, memorial, purse, pit, temple, crypt, garden, forge, tower, trial, rail, dawn, notices...) | `screens.gd` (client) from `L_Screens` data (rules) | A page builder hands a screen's data to `L_Screens`; the page marks the spot with `<lotdscreen k=..>`. `--pages` turns native screens off. |
 | The fight's command bar | `screens.gd` `cmdbar` from `state.cmdbar` | Number keys 1-9 follow the web order. Hovering a tile shows its card. Elders' powers and orders fold into trays (R115). |
 | The hero plate, top chips, weather sign | `hud.gd` | |
-| The title screen, the Options panel, banners, the inspect card, the formation board | `main.gd` | |
+| The title screen, the Options panel, banners, the inspect card | `main.gd` | |
 | The theme: panels, buttons, frames, fonts | `gothic.gd` | Plates are generated at start-up (cut corners, hairlines, brackets); no UI images are shipped. Fonts: Cinzel and EB Garamond (OFL). |
 | Sound, music and ambience | `sound.gd` | Recorded CC0 tracks, effects and loops (`godot/audio`, A6) where they exist; everything else synthesized at start-up or on a worker thread. |
 | Flipbook effects on hits, wards, deaths, bosses, raises | `vfx.gd` | CC0 sprite sheets in `godot/art/vfx` (A6). |

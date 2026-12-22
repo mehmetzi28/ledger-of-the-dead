@@ -160,6 +160,23 @@ and `_wsend` in `scripts/screens.gd`.
 The rules side is `town_html`, `bld_panel`, `market` and `bm_html` in `game/screens.gd`; the drawing is `_town`,
 `_bpan`, `_market`, `_ptile`/`_shelf` and `_bmarket` in `scripts/screens.gd`.
 
+**The army pages (B3).** One board: faces on one side, the picked one's card beside them (under them on a narrow page).
+
+- **Army.** A lane for each row, one for the Reserve and, when someone waits for a place, one for them on top. A face
+  shows rank, level, role and health; a gold "!" means a choice waits, a crown a Commander, crossed blades a raid
+  tonight. Pressing it (`apick`) opens its card: body, numbers, orders as signs, mark or specialization to choose,
+  traits, charm with the pouch, gear with the best of the bag first. Dragging it to another lane is the same press as
+  the order (`mrow`, `tores`, `toarmy`, `gatearmy`, `gateres`). The role signs light one role; the three signs over a
+  lane put it in order.
+- **Charms.** In the pouch, worn, to make: shelves of pictures. The picked one says what it does and offers the faces
+  that can take it.
+- **Flesh Pit.** Two places with what climbs out between them. The first press fills one, the second (`fuse2`) the
+  other; only bodies that can join stay lit.
+- **Workshop and garden.** The slots, then the parts for the open slot; your constructs as faces (`wsopen`) with one
+  card. The plots stand in a row (`gplot`), the picked one's card below.
+
+The rules side is `game/screens_army.gd`, the drawing `scripts/screens_army.gd`.
+
 ## Sound (`sound.gd`)
 
 Since A6 (#184) the game plays recorded sound where it has one (CC0, except the music: since A8 it comes from credited dark PS1-horror packs) (`godot/audio`, sources in `audio/CREDITS.md`): a
