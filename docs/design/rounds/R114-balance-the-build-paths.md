@@ -18,8 +18,8 @@ Mending. With every skill learned a hero Strikes on less than one turn in ten, s
 - **Bone and Frost were half of Blood.** A path at full rank against no skills: Blood +43%, Rot +39%, Frost +22%, Bone +19%.
   Blood's skills (Grave Pact, Frenzy, Mending) speak to the army; Spear, Chill, Lance and Explosion only to the hero's own numbers.
 - **A Strike unique cost you the Blade's mark** and the third set piece, and gave back little.
-- **Late gold went to the Bone Altar.** Past level 35 the gold of a kill grows at a third of its rate (`GOLD_SOFT_K`), but
-  the Altar's price kept its full growth: half of all late gold went into minion levels.
+- **Late gold went to the Bone Altar.** Half of all late gold went into minion levels, most of it to bring fresh bodies up to
+  the hero.
 
 ## 3. What changed
 
@@ -38,14 +38,16 @@ sends your three strongest minions (was one), and they go on to the next foe whe
 foes. Hellfire marks every foe it scorches.
 
 **Gold.** The purse turned out to be a poor alarm. R113 read it on one evening (day 100, 7k); every evening from day 81
-on averages ~10k on the same code, at the floor of the 10-20k band. And it does not follow income: late kill gold and
+on averages ~10k on the same code, at the floor of the 10-20k band (8 bots, about +-1k). And it does not follow income: late kill gold and
 siege pay were raised in a trial (8 bots, +4% gold earned and spent) and the purse stayed (9.2k), so that was dropped. What was wrong is what
-the gold bought. So the price moved, not the income:
-- The Bone Altar's price softens past level 35 the way income does (`softLv` in `empowerCost`).
-- A minion more than 5 levels under you rises at half price (`ALTAR_FAR`, `ALTAR_CATCH`), and the Altar says so. Taking a
-  fresh level 31 body to 54 at a level 3 Altar costs ~69k gold instead of ~127k.
+the gold bought. So the price moved, not the income: a minion more than 5 levels under you rises at half price (`ALTAR_FAR`, `ALTAR_CATCH`),
+and the Altar says so. Taking a fresh level 31 body to 54 at a level 3 Altar costs ~82k gold instead of ~127k. The last five
+levels cost what they did.
 
-**Sieges** were held 2 points over their band: `STIER_K` 1.1/1.95/5.9/6.6/7 -> 1.2/2/6.2/7/7.6.
+A price that also softened past level 35 was tried and dropped: the market bot, which has too much gold already (B3), went from
+57k to 87k in the evening.
+
+**Sieges** were held 2 points over their band, so they hit a little harder: `STIER_K` 1.1/1.95/5.9/6.6/7 -> 1.2/2/6.2/7/7.6.
 
 ## 4. What it measures now
 
@@ -73,4 +75,5 @@ The Key-Blade drops at the second gate, so holding level with a full late set is
 
 Full games are in [04-balance](../04-balance.md) 4.2.
 
-**Still open.** The abbey opens in most games (target about half). Intelligence and Will are still the best stats.
+**Still open.** The purse: with the final rules evenings from day 81 hold 8.2k, inside the noise of the 9.9k before, so gold buys
+more but no more of it is left over. Sieges are still held too often (91% of 64). The abbey opens in most games (target about half). Intelligence and Will are still the best stats.

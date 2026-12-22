@@ -32,23 +32,25 @@ bot (the Godot port plays the same dice, checked in R52 and at the cut-over).
 ### R114, the build paths (Godot, 2026-12-22, seeds 7700-7707, 8 full bots; 100 days)
 
 [The round](rounds/R114-balance-the-build-paths.md): Bone, Frost and Rot reach the army, unique weapons keep their kind's rule, the Bone
-Altar costs less late, sieges a touch harder (`STIER_K`). Foes at the gates, in the Tower and the rival needed no change. Both columns are
-the same eight seeds; the Key-Blade's last change (its echo goes on to the next foe) came after them.
+Altar costs half for a minion far under you, sieges a touch harder (`STIER_K`). Foes at the gates, in the Tower and the rival needed no change. Both columns are
+the same eight seeds, the After one on the round's final rules.
 
 | Band | Target | Before (R113) | After | Met? |
 |---|---|---|---|---|
-| Full clears | 1-3 over market | 89% | 90% (E 89, D 84, C 80, B 81, A 83, S 97, SS 97) | @MKV@ |
-| Tower full | ~85-90 | 85.8 | 88.9 (88-89) | yes, at the top |
-| Sieges held | 80-87% | 89% of 63 | 88% of 65 | 1 over |
-| Rival won | 65-75% | 75% | 68% | yes |
-| Expedition nights held | 75-80% | 80% | 80% | yes |
-| Crypt raids repelled | 80-85% | 81% | 88% | 3 over: watch |
-| Gold in the evening, days 81-100 | 10-20k | 9.9k | 10.2k | at the floor |
+| Full clears | 1-3 over market | 89% | 90% (E 89, D 84, C 78, B 81, A 82, S 97, SS 97) | @MKV@ |
+| Tower full | ~85-90 | 85.8 | 87.4 (84-89) | yes |
+| Sieges held | 80-87% | 89% of 63 | 91% of 64 | 4 over: watch (B19); 64 fights swing about +-4 |
+| Rival won | 65-75% | 75% | 79% | 4 over: watch (B18) |
+| Expedition nights held | 75-80% | 80% | 82% | 2 over |
+| Crypt raids repelled | 80-85% | 81% | 86% | 1 over |
+| Gold in the evening, days 81-100 | 10-20k | 9.9k | 8.2k (median 8.5k) | under: watch (B19) |
 | Abbey opened | about half | 7 of 8 | 7 of 8 | over: watch (B19) |
 | Market clears | ~85% | 90% | @MKC@ | @MKJ@ |
 | Tower market | ~78 | 79.4 | @MKT@ | |
 
 The purse is now read every evening from day 81 (`gold.late`): one evening swings from 3k to 22k between bots.
+Even so eight bots only place it to about +-1k, and four variants of this round's gold rules read 8.2k, 9.2k, 9.9k and 10.2k:
+the purse did not grow, the same gold buys more minion levels.
 
 ### R113, gear that plays differently (Godot, 2026-12-22, seeds 7700-7711, 12 full bots; 7700-7707, 8 market bots; 100 days)
 
@@ -295,7 +297,7 @@ Open problems first; the B-numbers are named by the roadmap.
 | B5 | Trial scores floor out for over-leveled players | Trials use Throne strength and a fair level per tier; foes carry kits. Revisit with boss kits | R1, R2 |
 | B6 | Balance has never been checked by a human | R41: still open, no log yet (see the play log table). The tool is ready: Records, Export play log, then the bot with `{"log":...}` (4.6) | R15, R41 |
 | B18 | The rival in a deep gate | R107: the rival's stats come from the top gate open to your level, but it takes the foe attack and armor of the gate it waits in (`DIFF.foeAtk`, `DIFF.armor`), so it is easy in the first three gates (~90%) and nearly unbeatable in the Hollow Cathedral (foe attack x9.45: 6 of 25 NG+ duels, 0 of 4 first-game). Both games' bands hold only as an average of the two. Idea: build the rival's gate factors from the gate its stats come from; then retune `RIVAL_HP`/`RIVAL_ATK` for the first game | R107 |
-| B19 | The abbey opens too often | R114: 7 of 8 full bots open it in 100 days (target about half). The purse and the sieges it also named are settled: evenings from day 81 hold ~10k before and after R114, and more income is only spent (late kill gold and siege pay were raised in a trial, the purse stayed); sieges 88%. Levers: `ABBEY_TOWER`, `PAGE_STEP` | R113, R114 |
+| B19 | The abbey opens too often; the purse and sieges sit just outside their bands | R114: 7 of 8 full bots open the abbey in 100 days (target about half). Evenings from day 81 hold 8-10k with or without R114's gold change, and a trial with 4% more income left the purse where it was: the bot spends what it earns. Sieges held 91% of 64 although `STIER_K` went up. Levers: `ABBEY_TOWER`, `PAGE_STEP`; `STIER_K`; a target that counts what gold buys instead of what is left | R113, R114 |
 
 **Closed:** B17, the New Game+ rival (R107, 4.2). The Rat Warren and sieges in New Game+ (R106, 4.2). B15 (rival won 58%) and B16 (the Tower's XP lifted the hero ~8 levels), both in R104 by fading the Tower's floor XP below the hero's level (4.2). B9 (expeditions too safe), B10 (full Tower low), B11 (B-gate tier advice), B12 (the abbey never opens), B13 (the Purge never fought), all in R102 (4.2). B2 (Constitution builds trailed Strength and Intelligence); B7 (Daily quest is a free stat point a day (~100 points over a game)); B8 (Hero could carry rooms alone, then fell far behind the army late); B14 (180 lines still English in Turkish mode). Their history is in [history/balance-to-r41.md](history/balance-to-r41.md).
 
