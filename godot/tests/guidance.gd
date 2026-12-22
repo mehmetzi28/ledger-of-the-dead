@@ -2135,6 +2135,48 @@ static func _top():
 		G2.ok(g2.worn[0].sel and g2.pan.btns[0].a == "unequip", "keeps the card of the piece put on it")
 		G2.eq(g3.pan.gear.filter(func(x): return x.has("ic")).size(), 3, "a kept loadout shows its three pieces")
 		G2.eq(hf2.anvil.socks.size(), 1, "a picked line fills a socket"))
+	LT_GameTests.test("Fewer presses (B7): the Board opens over the page and an order is taken on it, a squad is suggested and remembered, one press fills the belt", func():
+		var was: bool = L_Screens.native
+		var ui := {}
+		for k in ["board", "dawn", "rsq", "lsq", "rc", "rt", "msg", "confirm"]:
+			ui[k] = J.g(L_UiIcons.ui, k)
+			L_UiIcons.ui[k] = null
+		L_GameData.S = L_GamePlayer.normalizeSave(JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/saves/day101.json")))
+		L_Screens.native = true
+		var A: Dictionary = L_UiInput.ACTIONS
+		var S = L_GameData.S
+		J.fcall(A["goal"], ["||quest"])
+		L_Screens.board_place()
+		var rows: Array = L_Screens._lists["board"].rows
+		var takes := rows.filter(func(r): return r.btns.any(func(b): return b.a == "ord"))
+		J.fcall(A["ord"], [takes[0].btns[0].k])
+		L_Screens.board_place()
+		var held: Array = L_Screens._lists["board"].rows.filter(func(r): return r.tag.contains("in hand"))
+		J.fcall(A["tab"], ["h-army"])
+		var left := L_Screens.board_place()
+		var lead = L_Screens._war_lead()
+		var squad: Array = L_Screens.squad_now(lead)
+		var mine := [squad[-1]]
+		J.fcall(A["tab"], ["war"])
+		for u in squad.slice(0, -1): J.fcall(A["rsq"], [u])   # all but one stay home
+		J.fcall(A["raid"], [null])
+		var sent := J.to_array(L_GameSkillsMarket.raidOrders()).size()
+		S.raidOrders = []
+		var again: Array = L_Screens.squad_now(L_Screens._war_lead())
+		S.belt.hp = 0.0
+		S.gold = 1e6
+		J.fcall(A["buypot"], ["hp|max"])
+		var full := J.n(S.belt.hp)
+		for k in ui: L_UiIcons.ui[k] = ui[k]
+		L_Screens.native = was
+		var G2 = LT_GameTests
+		G2.ok(rows.size() > 6 and takes.size() > 1, "the Board lists the day's contracts, orders among them")
+		G2.eq(held.size(), 1, "an order pressed is in hand")
+		G2.eq(left, "", "another page closes the Board")
+		G2.ok(squad.size() > 1, "a squad is suggested")
+		G2.eq(sent, 1, "and marches without a press more")
+		G2.eq(str(again), str(mine), "the next order starts from the squad last sent")
+		G2.eq(full, J.n(L_GameBrew.beltMax()), "one press fills the belt"))
 	LT_GameTests.test("Ledger and Codex (B5): the folded tabs open their views, every page fills on a new game and a long one, a typed word finds its cards, no Codex word is lost", func():
 		var was: bool = L_Screens.native
 		var ui := {}

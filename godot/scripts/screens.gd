@@ -68,6 +68,8 @@ func build(n: Dictionary, width: float) -> Control:
 			return _notes(d, width)
 		"dawn":
 			return _dawn(d, width)
+		"board":
+			return _board(d, width)
 		"prep":
 			return _prep(d, width)
 		"aboard", "cboard", "fleshpit", "wboard", "garden":
@@ -3970,6 +3972,7 @@ func _homes(d: Dictionary, width: float) -> Control:   # the home tabs as emblem
 		row = HFlowContainer.new()
 		row.add_theme_constant_override("h_separation", 5)
 		row.add_theme_constant_override("v_separation", 5)
+	var homes_n := 0
 	for t in d.get("tabs", []):
 		var sel := bool(t.get("sel", false))
 		var keyb := str(t.get("a", "")) == "keys"
@@ -4015,7 +4018,14 @@ func _homes(d: Dictionary, width: float) -> Control:   # the home tabs as emblem
 			var hk := str(k)
 			if not keyb:
 				g.draw.connect(func(): _home_glyph(g, hk, Vector2(17, 14), 12.0, col))
+				homes_n += 1   # B7: its key, small in the corner
+				var cap := str(homes_n)
+				b.draw.connect(func(): b.draw_string(Gothic.strong_font(), Vector2(7, 16), cap, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Gothic.DIM if not sel else Gothic.GOLD.darkened(0.2)))
+				b.tooltip_text = Gothic.wrap_tip("%s (%s)" % [str(t.get("label", "")), cap])
 		else:
+			homes_n += 1
+			if homes_n < 10 and str(d.get("kind", "")) == "hsubs":
+				b.tooltip_text = Gothic.wrap_tip("%s (Shift+%d)" % [str(t.get("label", "")), homes_n])
 			b.custom_minimum_size = Vector2(0, 34)
 			box = BoxContainer.new()   # _one_row may stand it upright
 			box.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -4191,7 +4201,7 @@ func _goal_card(t: String, sub: String, k: String, width: float, next := false) 
 		sb.set_corner_radius_all(3)
 		b.add_theme_stylebox_override(st, sb)
 	var a := "goal"
-	b.pressed.connect(func(): main._press(a, k))
+	b.pressed.connect(func(): main._press_goal(k))
 	main.tag_ak(b, a, k)
 	var dest := k.get_slice("|", 0)
 	var sg: Array = SUB_SIGN.get(dest, GOAL_SIGN.get(k.get_slice("|", 2), ["own", "gate"]))
@@ -4218,12 +4228,13 @@ func _goal_card(t: String, sub: String, k: String, width: float, next := false) 
 		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(h)
 		y = 22.0
-	# R103: a goal is one line (the next objective two); the whole sentence on hover
-	var lines := 2 if next else 1
-	var lab := _label(t, Gothic.BONE if next else Gothic.BONE.darkened(0.05), px, f, next)
-	lab.max_lines_visible = lines if next else -1
+	# B7: a goal says all of it (four lines at the most), a size smaller when it takes more than one
+	var lines := 4
+	if not next and f and f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > tw:
+		px = 13
+	var lab := _label(t, Gothic.BONE if next else Gothic.BONE.darkened(0.05), px, f, true)
+	lab.max_lines_visible = lines
 	lab.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	lab.clip_text = not next
 	lab.position = Vector2(44, y)
 	lab.size = Vector2(tw, 0)
 	lab.custom_minimum_size = Vector2(tw, 0)
@@ -4488,6 +4499,52 @@ const DAWN_SIGN := {"raid": ["rec", "hit"], "map": ["own", "map"], "road": ["own
 	"upkeep": ["coin", "gold"], "dread": ["rec", "siege"], "faith": ["rec", "ending"], "god": ["rec", "ending"], "omen": ["cb", "curse"],
 	"nem": ["rec", "skull"], "valley": ["own", "h-valley"], "siege": ["rec", "siege"], "rival": ["cb", "spear"], "inq": ["cb", "guard"]}
 const DAWN_COL := {"ok": Color("9fc47a"), "bad": Color("d0604a"), "story": Color("c0907a"), "": Color("dccfb4")}
+
+
+const BOARD_SIGN := {"ledger": ["own", "h-ledger"], "town": ["own", "h-necro"], "market": ["coin", "gold"], "vil": ["own", "map"], "inq": ["rec", "siege"]}
+
+func _board(d: Dictionary, width: float) -> Control:   # B7: every contract a card: who asks, what, by when, what it pays, its button
+	var cols := 2 if width >= 640.0 else 1
+	var g := GridContainer.new()
+	g.columns = cols
+	g.add_theme_constant_override("h_separation", 8)
+	g.add_theme_constant_override("v_separation", 6)
+	var cw := floorf((width - 8.0 * (cols - 1)) / cols)
+	for r in d.get("rows", []):
+		var over := str(r.get("state", "")) != ""
+		var ready: bool = not over and not r.btns.is_empty()
+		var col: Color = Gothic.GOLD if ready else (Color("6a5a40") if not over else Color("3a342c"))
+		var card := _card_box(col, 3)
+		card.custom_minimum_size.x = cw
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		card.add_child(row)
+		var gl := Control.new()
+		gl.custom_minimum_size = Vector2(26, 26)
+		gl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var sg: Array = BOARD_SIGN.get(str(r.src), ["own", "gate"])
+		gl.draw.connect(func(): _sub_glyph(gl, sg, Vector2(13, 13), 10.0, col.lightened(0.15)))
+		row.add_child(gl)
+		var v := VBoxContainer.new()
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		v.add_theme_constant_override("separation", 0)
+		row.add_child(v)
+		var top := str(r.from)
+		if str(r.get("tag", "")) != "":
+			top += "  ·  " + str(r.tag)
+		var tl := _label(top, Gothic.GOLD.darkened(0.1) if not over else Gothic.DIM, 13, null, true)
+		v.add_child(tl)
+		var ask := str(r.ask)
+		if int(r.get("of", 0)) > 1:
+			ask += "  %d/%d" % [int(r.n), int(r.of)]
+		v.add_child(_label(ask, Gothic.BONE if not over else Gothic.DIM, 15))
+		var foot := str(r.state) if over else (str(r.due) + ("  ·  " + str(r.pay) if str(r.pay) != "" else ""))
+		v.add_child(_label(foot, Gothic.BONE.darkened(0.3) if not over else Gothic.DIM, 13))
+		for b in r.btns:
+			row.add_child(_small(_btn(b)))
+		g.add_child(card)
+	return g
 
 
 func _dawn(d: Dictionary, width: float) -> Control:

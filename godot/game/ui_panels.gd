@@ -963,6 +963,9 @@ static func goGoal(k = null):
 		J.mcall(L_UiInput.ACTIONS, "gsub", [(a[1] if a is Array and a.size() > 1 else J.gi(a, 1.0))])
 		pass
 	var id = J.gi({"bounty": "h-bty", "quest": "h-quest", "status": "h-status"}, (a[2] if a is Array and a.size() > 2 else J.gi(a, 2.0)))
+	if L_Screens.native and (id is String) and id in ["h-bty", "h-quest"]:   # B7: nothing to scroll to: the Board opens over the page
+		L_Screens.board_toggle()
+		return
 	if (id is Array or id is Dictionary or (id and id == id)):
 		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["goto"] = id
 		else: J.sk(L_UiIcons.ui, "goto", id)
