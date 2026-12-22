@@ -80,7 +80,17 @@
   "Soul Siphon heals": "Ruh Emme iyileştirir",
   "Soul Siphon (#) hits for about # and heals you by what it drains; Strike (#) hits for about # and gives mana back. Early on, Siphon is the stronger blow. Strike when mana runs low": "Ruh Emme (#) yaklaşık # vurur ve emdiği kadar seni iyileştirir; Vuruş (#) yaklaşık # vurur ve mana geri verir. Başlarda Ruh Emme daha güçlü darbedir. Mana azalınca Vuruş yap",
   "Read the signs": "İşaretleri oku",
-  "The sign over each foe shows what it will do next turn. A sword is a blow, a cross a heal, a shield a guard, a flame a great move winding up. Click a foe to make it your target (Tab moves to the next); hover any fighter for its card": "Her düşmanın üstündeki işaret, sonraki turda ne yapacağını gösterir. Kılıç bir darbe, haç bir iyileştirme, kalkan bir savunma, alev hazırlanan büyük bir hamledir. Bir düşmanı hedef yapmak için ona tıkla (Tab sonrakine geçer); kartını görmek için bir savaşçının üstüne gel",
+  "The sign over a foe is its next move": "Bir düşmanın üstündeki işaret sonraki hamlesidir",
+  "A sword is a blow, a cross a heal, a shield a guard, a flame a great move": "Kılıç darbe, haç iyileştirme, kalkan savunma, alev büyük hamle",
+  "The number is its damage, once you know its kind": "Sayı, türünü tanıdığında vereceği hasardır",
+  "Click a foe to aim at it (Tab picks the next)": "Hedef almak için düşmana tıkla (Tab sonrakini seçer)",
+  "Click one of your dead with a gold seal to use its power": "Gücünü kullanmak için altın mühürlü bir ölüne tıkla",
+  "Fight log": "Savaş günlüğü",
+  "Leave the gate alive": "Kapıdan sağ çık",
+  "This room's spoils stay behind": "Bu odanın ganimeti geride kalır",
+  "Hits your target for about # and gives mana back": "Hedefine yaklaşık # vurur ve mana geri verir",
+  "Hits your target for about #, heals you by what it drains and gives a Soul": "Hedefine yaklaşık # vurur, emdiği kadar seni iyileştirir ve bir Ruh verir",
+  "Bone armor that soaks the next # damage you take": "Alacağın sonraki # hasarı emen kemik zırh",
   "The boss is next": "Sırada patron var",
   "The last room of the gate holds its boss. You are hurt, so take the quiet ossuary if it is offered, or Leave with spoils. What you carry home is kept, and the gate waits for you": "Kapının son odasında patronu bekler. Yaralısın; sunulursa sessiz kemikliği seç ya da Ganimetle ayrıl. Eve taşıdığın her şey kalır ve kapı seni bekler",
   "You rose a level": "Seviye atladın",
@@ -12732,8 +12742,8 @@
    "Şifa İksiri seni iyileştirir; Karanlık Onarım tüm tarafını iyileştirir"
   ],
   [
-   "Each kind of minion can take one order per room, for free: Taunt, Focus, Bone Shield or Execute. The buttons sit above your skills",
-   "Her hizmetkâr türü oda başına bir emir alabilir, bedavaya: Kışkırt, Odak, Kemik Siper ya da İnfaz. Düğmeler becerilerinin üstünde durur"
+   "Each kind of minion can take one order per room, for free: Taunt, Focus, Bone Shield or Execute. Open the banner on the fight bar",
+   "Her hizmetkâr türü oda başına bir emir alabilir, bedavaya: Kışkırt, Odak, Kemik Siper ya da İnfaz. Savaş çubuğundaki sancağı aç"
   ],
   [
    "Elites carry affixes, shown on their card: Shielded, Splitting, Vampiric, Enraged or Warded. Hover one to read it. Raise a fallen elite and the minion keeps one as a trait",

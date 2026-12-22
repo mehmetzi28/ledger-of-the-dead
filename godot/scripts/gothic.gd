@@ -245,6 +245,7 @@ static func wrap_tip(s: String, n := 56) -> String:
 	return "\n".join(out)
 
 
+static var tr_nums := false   # numbers drawn in the field are grouped the Turkish way (main._sync_locale)
 static var _big_rx: RegEx
 static var _comma_rx: RegEx
 ## Whole numbers of four digits or more in shown words get their thousands apart: 11,397, in Turkish 11.397.

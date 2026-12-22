@@ -97,6 +97,7 @@ func set_figure_style(style: String, state: Dictionary) -> void:
 
 
 func _ready() -> void:
+	get_viewport().size_changed.connect(_place_cam)
 	cam = Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 	cam.rotation_degrees = ISO_ROT   # true isometric
@@ -181,10 +182,14 @@ func _ready() -> void:
 const ISO_ROT := Vector3(-35.264, 45, 0)
 const FIGHT_ROT := Vector3(-48, 0, 0)
 const FIGHT_FOV := 34.0
-const FIGHT_SIZE := 11.8   # how much of the field (world units, top to bottom) shows through the fight's lens
+const FIGHT_SIZE := 11.8   # how much of the field (world units, top to bottom) shows through the fight's lens after a fight, beside the sheet
+const BATTLE_SIZE := 9.8   # R115: and during one, when nothing stands beside the field
 const FIGHT_FOCUS := Vector3(0, 0.6, -0.35)
 var _view_size := 11.0
-var _view_off := Vector2.ZERO
+var _view_off := Vector2.ZERO:
+	set(v):
+		_view_off = v
+		_place_cam()
 var ui_bottom := 0.0   # how much taller than usual the action bar stands: the fight moves up by half of it
 var _zoom := 1.0   # the player's own zoom (mouse wheel), on top of each view's size
 var _persp := false
@@ -220,6 +225,8 @@ func zoom_by(f: float) -> void:
 func set_view(size: float, offset_px: Vector2, persp := false, rot := ISO_ROT, focus := Vector3(0, 0.6, 0)) -> void:
 	if _cam_tw and _cam_tw.is_valid():
 		_cam_tw.kill()
+	if _off_tw and _off_tw.is_valid():
+		_off_tw.kill()
 	_moves += 1   # a camera move still under way does not come back over the new view
 	_punch = 0.0
 	_view_size = size
@@ -235,7 +242,45 @@ func set_view(size: float, offset_px: Vector2, persp := false, rot := ISO_ROT, f
 
 
 func _fight_view() -> void:
-	set_view(FIGHT_SIZE, Vector2(-135, 10 - ui_bottom / 2.0), true, FIGHT_ROT, FIGHT_FOCUS)
+	set_view(_fight_size(), _fight_off(), true, FIGHT_ROT, FIGHT_FOCUS)
+
+
+## R115: in a fight the field has the whole window (the log, when open, takes its right side); between rooms the sheet
+## stands on the right and the field moves over for it.
+var in_battle := false
+var log_open := false
+var _off_tw: Tween
+var _leaning := 0
+
+func _fight_size() -> float:
+	return BATTLE_SIZE if in_battle else FIGHT_SIZE
+
+
+func _fight_off() -> Vector2:
+	if in_battle:
+		return Vector2(-120 if log_open else 0, 14)
+	return Vector2(-135, 10 - ui_bottom / 2.0)
+
+
+## Moves the fight's view over to where the screen's layout now leaves it room.
+func fight_layout(t := 0.45) -> void:
+	if _view != "fight" or not _persp:
+		return
+	var off := _fight_off()
+	var size := _fight_size()
+	if off.is_equal_approx(_view_off) and is_equal_approx(size, _view_size):
+		return
+	_view_size = size
+	if _off_tw and _off_tw.is_valid():
+		_off_tw.kill()
+	if not feel or t <= 0.0:
+		_view_off = off
+		cam_size = size * _zoom
+		return
+	_off_tw = create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_off_tw.tween_property(self, "_view_off", off, t)
+	if _leaning == 0 and not intro_on:   # (a lean toward a big moment goes back to the new view by itself)
+		_off_tw.tween_property(self, "cam_size", size * _zoom, t)
 
 
 func _place_cam() -> void:
@@ -243,6 +288,11 @@ func _place_cam() -> void:
 		return
 	var px := cam_size / 900.0
 	var sz := cam_size * (1.0 - _punch)
+	if _persp:   # R115: a window squarer than 16:9 steps back, so the sides of the field are never cut off
+		var vs := get_viewport().get_visible_rect().size
+		var k := maxf(1.0, (16.0 / 9.0) * vs.y / maxf(1.0, vs.x))
+		sz *= k
+		px = cam_size * k / maxf(1.0, vs.y)
 	if not _persp:
 		cam.size = sz
 	var d := sz / (2.0 * tan(deg_to_rad(cam.fov) / 2.0)) if _persp else 40.0
@@ -273,16 +323,15 @@ func enter_move() -> void:
 func lean_in(at: Vector3, share := 0.3, zoom := 0.88, t_in := 0.35, hold := 0.6, t_out := 0.6) -> void:
 	if not feel or not _persp:
 		return
-	var f0 := cam_focus
-	var s0 := cam_size
+	var f0 := FIGHT_FOCUS
 	var id := _moves
-	await cam_move(f0.lerp(Vector3(at.x, f0.y, at.z), share), s0 * zoom, t_in)
-	if id != _moves:
-		return
-	await get_tree().create_timer(hold).timeout
-	if id != _moves:
-		return
-	await cam_move(f0, s0, t_out)
+	_leaning += 1
+	await cam_move(f0.lerp(Vector3(at.x, f0.y, at.z), share), _view_size * _zoom * zoom, t_in)
+	if id == _moves:
+		await get_tree().create_timer(hold).timeout
+	_leaning -= 1
+	if id == _moves:
+		await cam_move(f0, _view_size * _zoom, t_out)
 
 
 ## A slow move of the camera to another focus and size (big moments); returns when there.
@@ -1631,6 +1680,7 @@ func sync(state: Dictionary, animate_new := true) -> void:
 	_props_root.visible = not place
 	for fk in figures:
 		figures[fk].visible = not place and fk != intro_key
+	in_battle = str(state.get("mode", "town")) == "battle"
 	if sc != _view:
 		_view = sc
 		match sc:
@@ -1642,6 +1692,8 @@ func sync(state: Dictionary, animate_new := true) -> void:
 				set_view(YARD_VIEW, Vector2(-275, 110 - ui_bottom / 2.0))
 			_:
 				_fight_view()
+	else:
+		fight_layout()
 	set_weather(state.get("wx", {}) if state.get("wx") is Dictionary else {})
 	var mode := str(state.get("mode", "town"))
 	if place or mode == "town" or (mode == "battle" and _mess_mode != "battle"):
@@ -1703,14 +1755,31 @@ func sync(state: Dictionary, animate_new := true) -> void:
 	# R71: who each foe means to strike: a mark on the one aimed at, a line on hovering the foe
 	_aims = {}
 	var count := {}
+	var harm := {}   # R115: what those blows come to, where every one of them is known
 	if state.get("mode") == "battle":
 		for e in foes:
+			if float(e.get("hp", 0)) <= 0:
+				continue
 			var it = e.get("intent")
-			if it is Dictionary and it.get("tk") != null and float(e.get("hp", 0)) > 0:
-				_aims[str(e.key)] = str(it.tk)
-				count[str(it.tk)] = int(count.get(str(it.tk), 0)) + 1
+			var on := ""
+			if it is Dictionary and it.get("tk") != null:
+				on = str(it.tk)
+				_aims[str(e.key)] = on
+			elif bool(e.get("dmg_you", false)):
+				on = "p"
+			if on != "":
+				count[on] = int(count.get(on, 0)) + 1
+				var known: bool = float(e.get("dmg", 0)) > 0 and float(harm.get(on, 0)) >= 0
+				harm[on] = float(harm.get(on, 0)) + float(e.get("dmg", 0)) + (float(state.hero.get("shield", 0)) if on == "p" else 0.0) if known else -1.0
+	var armor := float(state.get("hero", {}).get("shield", 0)) if state.get("hero") is Dictionary else 0.0
+	if not in_battle:
+		_powers = {}
 	for k in figures:
-		figures[k].set_threat(int(count.get(k, 0)))
+		figures[k].set_power(str(_powers.get(k, "")))
+		var hm := maxf(0.0, float(harm.get(k, 0)))
+		if k == "p" and hm > 0:
+			hm = maxf(0.0, hm - armor)   # each blow was told as if it met the whole armour: it soaks only once
+		figures[k].set_threat(int(count.get(k, 0)), hm)
 		if state.get("mode") != "battle":
 			figures[k].clear_intent()
 	_aim_line.visible = false
@@ -1920,8 +1989,18 @@ func _on_hover(k: String, on: bool) -> void:   # R71: hovering a foe draws its b
 	_aim_line.visible = true
 
 
+var _powers := {}   # R115: fighter key -> role, for the elders whose power can be used now
+
+func set_powers(roles: Dictionary) -> void:
+	_powers = roles
+	for k in figures:
+		figures[k].set_power(str(roles.get(k, "")))
+
+
 func set_target(k: String) -> void:
 	target_key = k
+	for fk in figures:
+		figures[fk].set_target(fk == k)
 	var f: Figure = figures.get(k)
 	_ring.visible = f != null and not f.down
 	if _ring.visible:

@@ -26,6 +26,8 @@ extends Node
 ##                    Godot's --write-movie for a clip of the fighters' animations
 ##   --options[=TAB]  with --shot: the Options panel open (R87), on that tab (Game, Display, Graphics, Sound, Controls)
 ##   --actcard=N      with --shot --at=enter: the card of the fight bar's Nth tile open, as if hovered (R90)
+##   --tray=GROUP     with --shot --at=enter: the tray of a folded group open (ma the elders, cmd the orders, pot the
+##                    potions); --log_open: the fight's log on (R115)
 ##   --wx=KIND[,SEASON]  show that weather (rain, storm, bloodrain, snow, fog, heat, clear) and season (thaw, sun,
 ##                    harvest, dark) whatever the day's is (R88)
 ##   --late           draw big pages in steps as a player sees them (R86), even in a hunt, smoke or shot
@@ -69,6 +71,17 @@ var _acts: HFlowContainer
 var _hot := {}   # the bar's buttons by key: "1" to "9", "Q", "R"...
 var _log_panel: PanelContainer
 var _log: RichTextLabel
+# R115: the fight's own layout: no top band and no side panels, only signs over the field
+var _top: PanelContainer
+var _top_right: HBoxContainer
+var _pips: Control   # the rooms of the place, at the top
+var _corner: HBoxContainer   # log, speed and options as three small signs
+var _vitals: Control   # health and mana over the tiles
+var _tell: Label   # the one line of news that matters, fading by itself
+var _tell_tw: Tween
+var _trays := {}   # group -> its tray of tiles, open or not
+var _tray_open := ""
+var _powers := {}   # fighter key -> the tile of its power, while it can be used
 var _sheet: PanelContainer
 var _sheet_box: VBoxContainer
 var _toast: Label
@@ -186,6 +199,7 @@ func _build_ui() -> void:
 	iron.content_margin_bottom = 4
 	top.add_theme_stylebox_override("panel", iron)
 	_ui.add_child(top)
+	_top = top
 	var th := HBoxContainer.new()
 	top.add_child(th)
 	_top_left = Label.new()   # the title screen's empty corner
@@ -205,6 +219,7 @@ func _build_ui() -> void:
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.alignment = BoxContainer.ALIGNMENT_END
 	th.add_child(right)
+	_top_right = right
 	_opts_btn = _button("Options", func(): _show_options())
 	_opts_btn.tooltip_text = "Sound, display, language and keys (Esc)"
 	right.add_child(_opts_btn)
@@ -228,23 +243,63 @@ func _build_ui() -> void:
 	_plate = Hud.hero_plate()
 	_hero_box.add_child(_plate)
 
-	# actions, bottom
+	# the fight: the action tiles in the middle at the foot, health and mana over them
 	_acts_panel = PanelContainer.new()
-	_acts_panel.anchor_left = 0.0
-	_acts_panel.anchor_right = 1.0
+	_acts_panel.anchor_left = 0.5
+	_acts_panel.anchor_right = 0.5
 	_acts_panel.anchor_top = 1.0
 	_acts_panel.anchor_bottom = 1.0
-	_acts_panel.offset_left = 12
-	_acts_panel.offset_right = -12
-	_acts_panel.offset_top = -150
-	_acts_panel.offset_bottom = -12
+	_acts_panel.offset_bottom = -10
+	var shelf := StyleBoxFlat.new()
+	shelf.bg_color = Color(0.03, 0.025, 0.02, 0.62)
+	shelf.set_corner_radius_all(8)
+	shelf.set_content_margin_all(ACTS_PAD)
+	_acts_panel.add_theme_stylebox_override("panel", shelf)
 	_ui.add_child(_acts_panel)
-	var sc := ScrollContainer.new()
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_acts_panel.add_child(sc)
 	_acts = HFlowContainer.new()
-	_acts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sc.add_child(_acts)
+	_acts.alignment = FlowContainer.ALIGNMENT_CENTER
+	_acts.add_theme_constant_override("h_separation", ACTS_GAP)
+	_acts.add_theme_constant_override("v_separation", 4)
+	_acts_panel.add_child(_acts)
+	_vitals = Hud.hero_plate(true)
+	_vitals.anchor_left = 0.5
+	_vitals.anchor_right = 0.5
+	_vitals.anchor_top = 1.0
+	_vitals.anchor_bottom = 1.0
+	_ui.add_child(_vitals)
+	_pips = Hud.room_pips()
+	_pips.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_pips.offset_left = -170
+	_pips.offset_right = 170
+	_pips.offset_top = 8
+	_pips.offset_bottom = 42
+	_ui.add_child(_pips)
+	_corner = HBoxContainer.new()
+	_corner.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_corner.offset_left = -130
+	_corner.offset_right = -12
+	_corner.offset_top = 10
+	_corner.alignment = BoxContainer.ALIGNMENT_END
+	_corner.add_theme_constant_override("separation", 6)
+	_ui.add_child(_corner)
+	for k in ["log", "speed", "opts"]:
+		var cb := _button("", {"log": func(): _toggle_log(), "speed": func(): _cycle_speed(), "opts": func(): _show_options()}[k])
+		cb.custom_minimum_size = Vector2(36, 36)
+		cb.focus_mode = Control.FOCUS_NONE
+		cb.set_meta("sign", k)
+		cb.draw.connect(func(): Hud.corner_sign(cb, k, int(speed), k == "log" and arena.log_open))
+		_corner.add_child(cb)
+	_tell = Label.new()
+	_tell.anchor_left = 0.5
+	_tell.anchor_right = 0.5
+	_tell.offset_left = -360
+	_tell.offset_right = 360
+	_tell.offset_top = 46
+	_tell.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_tell.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tell.add_theme_constant_override("outline_size", 6)
+	_tell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ui.add_child(_tell)
 
 	# the log, right
 	_log_panel = PanelContainer.new()
@@ -252,10 +307,10 @@ func _build_ui() -> void:
 	_log_panel.anchor_right = 1.0
 	_log_panel.anchor_top = 0.0
 	_log_panel.anchor_bottom = 1.0
-	_log_panel.offset_left = -400
+	_log_panel.offset_left = -352
 	_log_panel.offset_right = -12
 	_log_panel.offset_top = 56
-	_log_panel.offset_bottom = -152
+	_log_panel.offset_bottom = -160
 	_ui.add_child(_log_panel)
 	_log = RichTextLabel.new()
 	_log.bbcode_enabled = true
@@ -423,6 +478,7 @@ func _say(msg: String, c := BONE) -> void:
 ## English. "en" draws plain I; "tr" keeps the dotted İ that Turkish words need.
 func _sync_locale(lang: String) -> void:
 	var loc := "tr" if lang == "tr" else "en"
+	Gothic.tr_nums = lang == "tr"
 	if TranslationServer.get_locale() != loc:
 		TranslationServer.set_locale(loc)
 
@@ -435,6 +491,7 @@ func _load_sound() -> void:
 	Sound.set_levels(float(st.get("master_vol", 1.0)), float(st.get("sfx_vol", 1.0)))
 	Sound.set_amb_vol(float(st.get("amb_vol", 0.7)))
 	Figure.names_on = bool(st.get("names", false))
+	arena.log_open = bool(st.get("fight_log", false)) or opts.has("log_open")
 	Arena.shake_amt = float(st.get("shake", 1.0))   # R101: how much the view answers a blow
 	Arena.hitstop_on = bool(st.get("hitstop", true))
 	arena.feel = not (opts.has("smoke") or opts.has("hunt"))
@@ -496,6 +553,8 @@ func _cycle_speed() -> void:
 	speed = {1.0: 2.0, 2.0: 4.0, 4.0: 1.0}[speed]
 	_speed_btn.text = T("Speed") + " ×%d" % int(speed)
 	_sound_labels()
+	for b in _corner.get_children():
+		b.queue_redraw()
 
 
 # ======================================================================= R87: Options
@@ -662,6 +721,9 @@ func _show_options(again := false) -> void:
 		for f in arena.figures.values():
 			if is_instance_valid(f):
 				f.show_details(f.side == "foe" or f.key == "p")))
+	row.call("Display", T("Fight log") + "  (L)", _opt_seg([[T("Off"), false], [T("On"), true]], arena.log_open, func(v):
+		if v != arena.log_open:
+			_toggle_log()))
 	row.call("Display", T("Frame limit"), _opt_seg([["30", 30], ["60", 60], ["120", 120], [T("None"), 0]], Gfx.fps_cap, func(v): Gfx.set_frame(v, Gfx.vsync)))
 	row.call("Display", T("Vertical sync"), _opt_seg([[T("Off"), false], [T("On"), true]], Gfx.vsync, func(v): Gfx.set_frame(Gfx.fps_cap, v)))
 
@@ -701,7 +763,7 @@ func _show_options(again := false) -> void:
 	# --- Controls
 	# the keys as key caps, each with what it does
 	for k in [["1 – 3", "Strike, Soul Siphon, Bone Ward"], ["4 – 9", "Skills"], ["Q  W  E  T", "Potions"], ["Z  X  C  V", "Orders"], ["R", "Ultimate"], ["G", "Guard"],
-			["T", "Signature"], ["Tab", "Next target"], [T("Mouse wheel"), "Bring the field closer"], ["F11", "Full screen"], ["Esc", "Options"]]:
+			["T", "Signature"], ["Tab", "Next target"], ["L", "Fight log"], [T("Mouse wheel"), "Bring the field closer"], ["F11", "Full screen"], ["Esc", "Options"]]:
 		row.call("Controls", T(k[1]), _keys_row([[k[0], ""]]))
 
 	var foot := Control.new()
@@ -1233,6 +1295,8 @@ func _apply(res: Dictionary) -> void:
 		if bool(r.get("boss", false)):
 			if intro.is_empty():   # (else R97: the boss's entrance, once the fight's own screen is up: the end of this function)
 				_show_banner(T("Boss"), BAD)
+		elif int(r.get("rooms", 0)) == 1 or str(r.get("place", "")) == "siege":   # a floor or a depth: its own name says more than "Room 1/1"
+			_show_banner(str(r.get("gate", "")), GOLD, true)
 		elif int(r.get("rooms", 0)) > 0:
 			_show_banner(T("Room %d/%d" % [int(r.get("room", 0)) + 1, int(r.get("rooms", 0))]), GOLD, true)
 	else:
@@ -1378,6 +1442,38 @@ func _anim_check() -> String:
 
 ## R101: for every side size up to 14 and every split of front and back rows, each fighter stands inside the room's
 ## floor and at least a body's width from every other.
+## R115: the fight's screen: every fighter stands clear of the bar, each folded group opens its tray inside the window,
+## the log comes and goes, and the side panels of the other screens are away.
+func _fight_check() -> String:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var vs := _ui.size
+	var had_log := arena.log_open
+	for log_on in [false, true]:
+		if arena.log_open != log_on:
+			_toggle_log()
+		if _log_panel.visible != log_on:
+			return "the log does not follow its button"
+		var right := _log_panel.global_position.x if log_on else vs.x
+		for k in arena.figures:
+			var f = arena.figures[k]
+			var p: Vector2 = arena.cam.unproject_position(f.home)
+			if p.x < 0 or p.x > right or p.y < 0 or p.y > _vitals.global_position.y:
+				return "%s stands at %s, off the open field (log %s, view %s by %s, window %s)" % [k, p, log_on, arena.cam_size, arena._view_off, get_viewport().get_visible_rect().size]
+	if arena.log_open != had_log:
+		_toggle_log()
+	if _hero_box.is_visible_in_tree() or _chips.is_visible_in_tree() or not _vitals.visible or not _pips.visible:
+		return "the wrong panels show in a fight"
+	if not Rect2(Vector2.ZERO, vs).encloses(_acts_panel.get_global_rect()):
+		return "the action bar %s does not fit %s" % [_acts_panel.get_global_rect(), vs]
+	for g in _trays:
+		await _open_tray(g)
+		if not Rect2(Vector2.ZERO, vs).encloses(_trays[g].get_global_rect()):
+			return "the %s tray %s does not fit %s" % [g, _trays[g].get_global_rect(), vs]
+	_open_tray("")
+	return ""
+
+
 func _layout_check() -> String:
 	for n in range(1, 15):
 		for nf in range(0, n + 1):
@@ -1616,6 +1712,8 @@ func _on_unit(key: String) -> void:
 		if str(f.key) == key and f.hp > 0:
 			await _press("target", key)
 			return
+	if _powers.has(key):   # R115: an elder that wears its gold sign uses its power
+		await _press(str(_powers[key].a), _powers[key].k)
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -1626,6 +1724,12 @@ func _unhandled_input(e: InputEvent) -> void:
 		var fs := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if fs else DisplayServer.WINDOW_MODE_FULLSCREEN)
 		_save_setting("fullscreen", not fs)
+		return
+	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and _tray_open != "":
+		_open_tray("")
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_ESCAPE and _tray_open != "" and _opts_layer == null:
+		_open_tray("")
+		get_viewport().set_input_as_handled()
 		return
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_ESCAPE:
 		_show_options()   # R87: Esc opens the Options panel and closes it again
@@ -1646,7 +1750,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		return
 	if state.get("mode") != "battle":
 		return
-	if _hot.has(key):
+	if e.keycode == KEY_L:
+		_toggle_log()
+	elif _hot.has(key):
 		var b: Button = _hot[key]
 		if not b.disabled:
 			b.pressed.emit()
@@ -1666,6 +1772,8 @@ func _log_line(m: String, c: String) -> void:   # R76: each line led by its sign
 	if turn > 0 and turn != _log_turn:
 		_log_turn = turn
 		_log.append_text("\n[center][color=#%s][font_size=13]~  %s  ~[/font_size][/color][/center]\n" % [GOLD.darkened(0.15).to_html(false), T("Turn %d" % turn).to_upper()])
+	if c in ["bad", "story"] and turn >= 0 and not arena.log_open:   # R115: with the log shut, what matters is still said
+		_tell_line(m, col.lightened(0.2))
 	var glyph: String = {"bad": "atk", "ok": "heal", "story": "abil", "down": "atk"}.get(c, "")
 	if glyph != "":
 		_log.add_image(Figure.intent_icon(glyph), 17, 17)
@@ -1679,10 +1787,77 @@ func _log_line(m: String, c: String) -> void:   # R76: each line led by its sign
 var _num_rx := RegEx.create_from_string("(?<![\\w#])(\\+?\\d[\\d,.]*%?)")
 
 
+const ACTS_PAD := 8.0
+const ACTS_GAP := 14
+
 func _set_battle_ui(on: bool) -> void:
 	_acts_panel.visible = on
-	_log_panel.visible = on
-	_hero_box.get_parent().visible = state.has("hero")
+	_log_panel.visible = on and arena.log_open
+	_vitals.visible = on
+	_pips.visible = on
+	_corner.visible = on
+	_tell.visible = on
+	_hero_box.get_parent().visible = state.has("hero") and not on
+	_chips.visible = not on
+	_top_mid.visible = not on
+	_top_right.visible = not on
+	_top.self_modulate.a = 0.0 if on else 1.0   # no band over a fight, and the field under it takes the pointer
+	_top.mouse_filter = Control.MOUSE_FILTER_IGNORE if on else Control.MOUSE_FILTER_STOP
+	for n in _top.find_children("*", "BoxContainer", true, false):
+		n.mouse_filter = Control.MOUSE_FILTER_IGNORE if on else Control.MOUSE_FILTER_PASS
+	if not on:
+		_open_tray("")
+
+
+## R115: the fight's log stays off the field until asked for (its sign, or L); the choice is kept.
+func _toggle_log() -> void:
+	arena.log_open = not arena.log_open
+	_save_setting("fight_log", arena.log_open)
+	if str(state.get("mode", "")) == "battle":
+		_log_panel.visible = arena.log_open
+		arena.fight_layout()
+	for b in _corner.get_children():
+		b.queue_redraw()
+
+
+## A folded group's tray over the bar: opened by its tile, closed by it, by Esc or by a click on the field.
+func _toggle_tray(k: String) -> void:
+	_open_tray("" if _tray_open == k else k)
+
+
+func _open_tray(k: String) -> void:
+	_tray_open = k
+	for t in _trays:
+		var p: Control = _trays[t]
+		p.visible = t == k
+	if not _trays.has(k):
+		return
+	var tray: Control = _trays[k]
+	tray.reset_size()
+	await get_tree().process_frame   # the flow knows its height a frame late
+	if not is_instance_valid(tray) or not tray.visible:
+		return
+	tray.reset_size()
+	var from: Control = null
+	for b in _acts.find_children("*", "Button", true, false):
+		if str(b.get_meta("fold", "")) == k:
+			from = b
+	if from == null:
+		return
+	var x := from.get_global_rect().get_center().x - tray.size.x / 2.0
+	tray.position = Vector2(clampf(x, 8.0, maxf(8.0, _ui.size.x - tray.size.x - 8.0)), _vitals.position.y - tray.size.y - 6.0)
+
+
+## The one line worth words in a fight, shown under the rooms for a moment.
+func _tell_line(txt: String, c: Color) -> void:
+	_tell.text = Gothic.thousands(txt, _lg() == "tr")
+	_tell.add_theme_color_override("font_color", c)
+	_tell.modulate.a = 1.0
+	if _tell_tw and _tell_tw.is_valid():
+		_tell_tw.kill()
+	_tell_tw = create_tween()
+	_tell_tw.tween_interval(2.6)
+	_tell_tw.tween_property(_tell, "modulate:a", 0.0, 0.6)
 
 
 func _set_acts_enabled(on: bool) -> void:
@@ -1694,16 +1869,21 @@ func _set_acts_enabled(on: bool) -> void:
 func _draw_hud() -> void:
 	var mode := str(state.get("mode", "town"))
 	var h: Dictionary = state.get("hero", {})
-	_chips.visible = true
 	_chips.get_meta("set").call(state, T)
 	if h.size():
 		_plate.get_meta("set").call(h, state, T)
+		_vitals.get_meta("set").call(h, state, T)
 	if state.has("run") and mode != "town":
 		var r: Dictionary = state.run
 		_top_mid.text = "%s · %s%s" % [r.gate, T("Room %d of %d" % [r.room + 1, r.rooms]), (" · " + T("Turn %d" % r.turn)) if mode == "battle" else ""]
 	else:
 		_top_mid.text = T("The Necropolis")
 	_set_battle_ui(mode == "battle")
+	if mode == "battle":
+		_pips.get_meta("set").call(state, T)
+		for b in _corner.get_children():
+			b.tooltip_text = {"log": T("Fight log") + " (L)", "speed": T("Fight speed") + " ×%d" % int(speed), "opts": T("Options") + " (Esc)"}[b.get_meta("sign")]
+			b.queue_redraw()
 	_sheet.visible = mode != "battle"
 	var place: bool = str(state.get("world", {}).get("scene", "")) in ["valley", "town"]
 	var wide := 860.0
@@ -1739,10 +1919,13 @@ func _draw_hud() -> void:
 func _all_acts() -> Array:   # every button of the bar, the tiles inside their groups too
 	var out := []
 	var todo: Array = _acts.get_children()
+	for t in _trays.values():
+		todo.append_array(t.get_children())
 	while not todo.is_empty():
 		var n: Node = todo.pop_front()
 		if n is Button:
-			out.append(n)
+			if not n.has_meta("fold"):
+				out.append(n)
 		elif n is Container:
 			todo.append_array(n.get_children())
 	return out
@@ -1757,8 +1940,25 @@ func _draw_actions() -> void:
 		_acts.remove_child(c)
 		c.queue_free()
 	_hot = {}
+	for t in _trays.values():
+		t.queue_free()
+	_trays = {}
+	_powers = {}
 	if state.get("cmdbar") is Dictionary:   # R58 B: the bar as tiles in groups
-		_hot = _page.screens.cmdbar(_acts, state.cmdbar)
+		var room := minf(_ui.size.x - 24.0, 1360.0) - ACTS_PAD * 2.0
+		_hot = _page.screens.cmdbar(_acts, state.cmdbar, _page.screens.cb_size(state.cmdbar, room), _trays)
+		for t in _trays.values():
+			t.visible = false
+			_ui.add_child(t)
+		var roles := {}
+		for g in state.cmdbar.get("groups", []):
+			if str(g.g) == "ma":
+				for t in g.tiles:
+					if bool(t.get("on", false)):
+						var fk := "m" + str(t.k).trim_prefix("ma:")
+						_powers[fk] = t
+						roles[fk] = str(t.g).trim_prefix("ma_")
+		arena.set_powers(roles)
 		_fit_actions.call_deferred()
 		return
 	var i := 0
@@ -1786,17 +1986,30 @@ func _seat_hero(bottom: float) -> void:
 	hp.offset_top = bottom - maxf(110.0, hp.get_combined_minimum_size().y)
 
 
-## The action bar grows to show every row of actions (up to four), and the hero's box and the log move up with it.
+## The shelf is as wide as its tiles (a second row only when the window is too narrow for one), and health and mana
+## stand on it.
 func _fit_actions() -> void:
+	var need := -float(ACTS_GAP)
+	for c in _acts.get_children():
+		need += c.get_combined_minimum_size().x + ACTS_GAP
+	var w := minf(need, _ui.size.x - 24.0 - ACTS_PAD * 2.0) + ACTS_PAD * 2.0
+	_acts_panel.offset_left = -w / 2.0
+	_acts_panel.offset_right = w / 2.0
 	await get_tree().process_frame
 	if str(state.get("mode", "")) != "battle":   # the fight ended meanwhile
 		return
-	var rows_h := _acts.get_combined_minimum_size().y
-	var h := clampf(rows_h + 44.0, 110.0, 240.0)
-	_acts_panel.offset_top = -12.0 - h
-	_seat_hero(_acts_panel.offset_top - 2.0)
-	_log_panel.offset_bottom = _acts_panel.offset_top - 2.0
-	arena.set_ui_bottom(h - 138.0)
+	var h := _acts.get_combined_minimum_size().y + ACTS_PAD * 2.0
+	_acts_panel.offset_top = _acts_panel.offset_bottom - h
+	var vw := clampf(w, minf(420.0, _ui.size.x - 24.0), 620.0)
+	_vitals.offset_left = -vw / 2.0
+	_vitals.offset_right = vw / 2.0
+	_vitals.offset_bottom = _acts_panel.offset_top - 4.0
+	_vitals.offset_top = _vitals.offset_bottom - 26.0
+	_log_panel.offset_bottom = _vitals.offset_top - 6.0
+	_seat_hero(-12.0)
+	if _tray_open != "":
+		_open_tray(_tray_open if _trays.has(_tray_open) else "")
+
 
 func _draw_town() -> void:
 	_clear_sheet(true)
@@ -2467,6 +2680,10 @@ func _auto() -> void:
 			fail.call("the command bar shows %d tiles (%d keyed), the rules have %d buttons" % [shown, _hot.size(), want])
 			return
 		if not opts.has("shot"):   # R64: a tile press plays the turn (the tiles once pressed nothing)
+			var fc := await _fight_check()
+			if fc != "":
+				fail.call(fc)
+				return
 			var t0 := int(state.run.turn)
 			_hot["1"].pressed.emit()
 			var w := 0
@@ -2505,6 +2722,8 @@ func _auto() -> void:
 				var tb: Button = tiles[clampi(int(opts.get("actcard", 0)), 0, tiles.size() - 1)]
 				tb.mouse_entered.emit()
 				await get_tree().process_frame
+		if opts.has("tray"):   # --tray=ma|cmd|pot: that folded group's tray open over the bar (R115)
+			await _open_tray(str(opts.tray))
 		if opts.has("animdemo"):   # the animation pass: a short staged exchange of blows, a death and a rising, for clips
 			_ui.visible = false
 			await get_tree().create_timer(0.5).timeout
@@ -2650,7 +2869,7 @@ const HUNT_SKIP := ["Copy the save code", "Options", "Open a save file…", "Loa
 
 func _hunt_pool() -> Array:
 	var out := []
-	var todo: Array = [_sheet_box, _acts, _rail_box]
+	var todo: Array = [_sheet_box, _acts, _rail_box] + _trays.values()
 	while not todo.is_empty():
 		var n: Node = todo.pop_front()
 		if n is CanvasItem and not n.is_visible_in_tree():
@@ -3142,7 +3361,7 @@ func _act_card(t: Dictionary, b: Control, on: bool) -> void:
 		rt.add_theme_font_size_override("normal_font_size", 15)
 		rt.add_theme_color_override("default_color", BONE)
 		rt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var txt := words.replace("[", "[lb]")
+		var txt := Gothic.thousands(words, _lg() == "tr").replace("[", "[lb]")
 		rt.text = _num_rx.sub(txt, "[color=#%s]$1[/color]" % Gothic.GOLD.lightened(0.2).to_html(false), true)
 		v.add_child(rt)
 	_act = p
@@ -3214,7 +3433,10 @@ func _insp_card(u: Dictionary) -> PanelContainer:
 		v.add_child(_insp_bar(float(u.get("mana", 0)) / maxf(1.0, float(u.maxMana)), Color("4a7ac8"), "%s %s / %s" % [T("Mana"), Hud.num(float(u.get("mana", 0)), _lg()), Hud.num(float(u.maxMana), _lg())]))
 	var it = u.get("intent")
 	if foe and it is Dictionary and str(it.get("k", "")) != "" and hp > 0 and str(state.get("mode", "")) == "battle":
-		v.add_child(_insp_row(Figure.intent_icon(str(it.k)), str(it.get("txt", "")), str(it.get("tip", "")), Color("ff8f6b"), mk))
+		v.add_child(_insp_row(Figure.intent_icon(str(it.k)), str(it.get("txt", "")) + ((" · " + Hud.num(float(u.dmg), _lg())) if float(u.get("dmg", 0)) > 0 else ""), str(it.get("tip", "")), Color("ff8f6b"), mk))
+	if _powers.has(str(u.get("key", ""))) and str(state.get("mode", "")) == "battle":
+		var pw: Dictionary = _powers[str(u.key)]
+		v.add_child(_insp_row(Figure.power_icon(str(pw.g).trim_prefix("ma_")), T("Click") + ": " + str(pw.name), str(pw.get("tip", "")), Gothic.GOLD, mk))
 	for pl in u.get("pills", []):
 		v.add_child(_insp_row(Figure.status_icon(str(pl.get("k", ""))), str(pl.get("l", "")), str(pl.get("t", "")), Gothic.BONE, mk))
 	return p
