@@ -21,7 +21,7 @@
   "Each skill you cast heals every minion for #% of its max HP": "Kullandığın her yetenek her hizmetkârı azami canının %#'i kadar iyileştirir",
   "Foes that hit your front row take #% of the blow back": "Ön sırana vuran düşmanlar darbenin %#'ini geri alır",
   "Each order can be given twice in a room": "Her emir bir odada iki kez verilebilir",
-  "When you Strike or use Soul Siphon, your strongest minion strikes the same foe too": "Vurduğunda ya da Ruh Emme kullandığında en güçlü hizmetkârın da aynı düşmana vurur",
+  "When you Strike or use Soul Siphon, your two strongest minions strike the same foe too": "Vurduğunda ya da Ruh Emme kullandığında en güçlü iki hizmetkârın da aynı düşmana vurur",
   "Once per dungeon, a killing blow leaves you at #% HP and lifts every minion to at least #%": "Zindan başına bir kez, öldürücü darbe seni %# canda bırakır ve her hizmetkârı en az %# cana çıkarır",
   "Every kill restores # mana and brings your waiting skills a turn nearer": "Her öldürme # mana verir ve bekleyen yeteneklerini bir tur yaklaştırır",
   "Against foes below #% HP, Strike deals #% more damage and your minions #% more": "Canı %#'in altındaki düşmanlara Vuruş %#, hizmetkârların %# daha fazla hasar verir",
@@ -31,7 +31,7 @@
   "Some grow with a stat, by the share of your points you put in it": "Bazıları bir özellikle büyür: puanlarının ne kadarını ona verdiysen o kadar",
   "The numbers grow with the gate it comes from": "Sayılar, parçanın geldiği kapıyla büyür",
   "these are the best": "bunlar en iyileridir",
-  "Uniques have their own power instead": "Eşsizlerin bunun yerine kendi gücü vardır",
+  "A unique weapon keeps the rule of its kind beside its own power; unique armor and relics have only their power": "Eşsiz bir silah kendi gücünün yanında türünün kuralını da korur; eşsiz zırh ve kalıntıların yalnızca kendi gücü vardır",
   "your Strike marks its target": "Vuruşun hedefini işaretler",
   "your minions deal #% more damage to it until the end of your next turn": "hizmetkârların sonraki turunun sonuna dek ona %# daha fazla hasar verir",
   "each skill you cast rouses the dead": "kullandığın her yetenek ölüleri coşturur",
@@ -60,7 +60,7 @@
   "each skill you cast heals every minion for #% of its max HP": "kullandığın her yetenek her hizmetkârı azami canının %#'i kadar iyileştirir",
   "foes that hit your front row take #% of the blow back": "ön sırana vuran düşmanlar darbenin %#'ini geri alır",
   "each order can be given twice in a room": "her emir bir odada iki kez verilebilir",
-  "when you Strike or use Soul Siphon, your strongest minion strikes the same foe too": "vurduğunda ya da Ruh Emme kullandığında en güçlü hizmetkârın da aynı düşmana vurur",
+  "when you Strike or use Soul Siphon, your two strongest minions strike the same foe too": "vurduğunda ya da Ruh Emme kullandığında en güçlü iki hizmetkârın da aynı düşmana vurur",
   "once per dungeon, a killing blow leaves you at #% HP and lifts every minion to at least #%": "zindan başına bir kez, öldürücü darbe seni %# canda bırakır ve her hizmetkârı en az %# cana çıkarır",
   "every kill restores # mana and brings your waiting skills a turn nearer": "her öldürme # mana verir ve bekleyen yeteneklerini bir tur yaklaştırır",
   "against foes below #% HP, Strike deals #% more damage and your minions #% more": "canı %#'in altındaki düşmanlara Vuruş %#, hizmetkârların %# daha fazla hasar verir",
@@ -984,7 +984,7 @@
   "Descend": "İnin",
   "Descend with spoils": "Ganimetle in",
   "Details": "Ayrıntılar",
-  "Detonate a body that fell this room. Every foe takes #% of your Siphon, ignoring armor. That body can no longer be raised": "Bu odada düşen bir cesedi patlat. Her düşman Emmenin %#'i kadar hasar alır, zırhı yok sayar. O ceset artık diriltilemez",
+  "Detonate a body that fell this room. Every foe takes #% of your Siphon and #% of your minions' total attack, ignoring armor. That body can no longer be raised": "Bu odada düşen bir cesedi patlat. Her düşman, zırhı yok sayarak, Emmenin %#'i artı hizmetkârlarının toplam saldırısının %#'i kadar hasar alır. O ceset artık diriltilemez",
   "Difficulty": "Zorluk",
   "Difficulty: Brutal": "Zorluk: Acımasız",
   "Discard": "At",
@@ -1236,7 +1236,7 @@
   "How to play": "Nasıl oynanır",
   "first steps #/#": "ilk adımlar #/#",
   "Hurl # Bone Spears": "# Kemik Mızrak fırlat",
-  "Hurl a lance of bone at your target for #% of your Strike plus Siphon. Pierces half of foe armor": "Hedefine Vuruş artı Emmenin %#'i kadar bir kemik mızrak fırlat. Düşman zırhının yarısını deler",
+  "Hurl a lance of bone at your target for #% of your Strike plus Siphon. Pierces half of foe armor. Your minions deal #% more damage to it until the end of your next turn": "Hedefine Vuruş artı Emmenin %#'i kadar bir kemik mızrak fırlat. Düşman zırhının yarısını deler. Hizmetkârların bir sonraki turunun sonuna kadar ona %# daha fazla hasar verir",
   "Immune to bleeding, burns and poison": "Kanamaya, yanığa ve zehre bağışık",
   "Immune to bleeding, burns and poison. Kept from a Warded elite": "Kanamaya, yanığa ve zehre bağışık. Korunaklı bir seçkinden kalır",
   "Impaler": "Delici",
@@ -1688,7 +1688,7 @@
   "Strike": "Vuruş",
   "Strike +# mana": "Vuruş +# mana",
   "Strike also hits another foe for #% of the damage": "Vuruş başka bir düşmana da hasarın %#'i kadar vurur",
-  "Strike also scorches every other foe for #% of the damage": "Vuruş diğer her düşmanı da hasarın %#'i kadar kavurur",
+  "Strike also scorches every other foe for #% of the damage and marks them as its Blade does": "Vuruş diğer her düşmanı da hasarın %#'i kadar kavurur ve onları Bıçak gibi işaretler",
   "Strike damage": "Vuruş hasarı",
   "Strike deals #% more damage": "Vuruş %# daha fazla hasar verir",
   "Strike deals #% more damage to foes below #% HP": "Vuruş, canı %#'in altındaki düşmanlara %# daha fazla hasar verir",
@@ -3352,8 +3352,8 @@
    "Veba Çiçeği"
   ],
   [
-   "Each room or floor begins with a Ward of #% of your max HP",
-   "Her oda ya da kat, azami canının %#'i kadar bir Kalkanla başlar"
+   "Each room or floor begins with a Ward of #% of max HP, on you and on each minion",
+   "Her oda ya da kat, sende ve her hizmetkârında azami canın %#'i kadar bir Kalkanla başlar"
   ],
   [
    "That Ward is doubled, and you have Thorns: foes that hit you take #% of the damage back",
@@ -9838,8 +9838,8 @@
    "Hedefine Emişinin %#'i kadar ayaz hasarı ver ve onu bir tur dondur (patronlar %# oranında direnir)"
   ],
   [
-   "The foes beside it are Chilled for a turn",
-   "Yanındaki düşmanlar bir tur Üşür"
+   "The foes beside it are Chilled for # turns",
+   "Yanındaki düşmanlar # tur Üşür"
   ],
   [
    "Each wound on a foe (poison, blight, bleed, burn; up to #) makes the wounds on it tick #% harder",

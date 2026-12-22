@@ -99,6 +99,8 @@ static func _top():
 				J.fcall(near, [L_GamePlayer.pMana(), (J.n(m0) * 1.1), 1.0])
 				J.fcall(eq, [L_GameSkillsMarket.empowerCost(mn), J.m_round(((J.n(L_GameData.mneed(1.0)) * 0.6) * 0.76))])
 				J.fcall(ok, [J.le(L_GameSkillsMarket.empowerCost(mn), ec)])
+				mn.lvl = 50.0
+				J.fcall(eq, [L_GameSkillsMarket.empowerCost(mn), J.m_round(((J.n(L_GameData.mneed(L_GameForge.softLv(50.0))) * 0.6) * 0.76)), "past level 35 the price grows as slowly as income does"])
 			return J.fcall(J.get_global("steps"), [["buildings cost gold, then bone dust, wait for the Throne past level 3 and stop at level 5", _f4], ["each building changes its numbers", _f6]])
 		J.fcall(test, ["Town: buildings cost gold, then bone dust, wait for the Throne past level 3 and stop at level 5; each building changes its numbers", _f3])
 		var _f8 = func():

@@ -268,10 +268,11 @@ static func _top():
 				var t = J.fcall(foe_1, [{"hp": 10000000.0}])
 				J.fcall(arena_1, [[t]])
 				J.fcall(fix_1, [0.5])
-				var m_e = {"uid": 901.0, "nick": "Echoed", "name": "Skeleton", "base": "Skeleton", "role": "guard", "hp": 100.0, "maxHp": 100.0, "atk": 5000.0}
-				L_GameData.S.army = [m_e]
+				var army = []
+				for i in 3: army.append({"uid": 901.0 + i, "nick": "Echoed", "name": "Skeleton", "base": "Skeleton", "role": "guard", "hp": 100.0, "maxHp": 100.0, "atk": [1000.0, 5000.0, 3000.0][i]})
+				L_GameData.S.army = army
 				L_GameMakes.echo(t)
-				J.fcall(eq_1, [(10000000.0 - J.n(t.hp)), J.fcall(H_1, [5000.0 * L_GameMakes.ECHO_K * J.n(L_GameData.dmgMul())])])
+				J.fcall(eq_1, [(10000000.0 - J.n(t.hp)), J.n(J.fcall(H_1, [5000.0 * J.n(L_GameData.dmgMul())])) + J.n(J.fcall(H_1, [3000.0 * J.n(L_GameData.dmgMul())]))])
 				L_GameData.S.army = []
 				L_GameMakes.echo(t)
 			var _f31 = func():
@@ -304,8 +305,8 @@ static func _top():
 				J.sk((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "target", (x_3.get("id") if x_3 is Dictionary else J.g(x_3, "id")))
 				L_GameRuns.act("strike")
 				J.fcall(eq_1, [(10000000.0 - J.n((y.get("hp") if y is Dictionary else J.g(y, "hp")))), J.m_round(((10000000.0 - J.n((x_3.get("hp") if x_3 is Dictionary else J.g(x_3, "hp")))) * 0.6))])
-			return J.fcall(J.get_global("steps"), [["Undying revives once at 30%, then you fall", _f28], ["Deathless revives twice at 50%", _f29], ["Echo sends your strongest minion", _f30], ["Execute adds 50% below 35% HP", _f31], ["Hellfire scorches every other foe, Cleave one other", _f32]])
-		J.fcall(test_1, ["Uniques: Undying revives once at 30%, then you fall; Deathless revives twice at 50%; Echo sends your strongest minion; Execute adds 50% below 35% HP (and 1 more)", _f27])
+			return J.fcall(J.get_global("steps"), [["Undying revives once at 30%, then you fall", _f28], ["Deathless revives twice at 50%", _f29], ["Echo sends your two strongest minions", _f30], ["Execute adds 50% below 35% HP", _f31], ["Hellfire scorches every other foe, Cleave one other", _f32]])
+		J.fcall(test_1, ["Uniques: Undying revives once at 30%, then you fall; Deathless revives twice at 50%; Echo sends your two strongest minions; Execute adds 50% below 35% HP (and 1 more)", _f27])
 		var piece := func(kind: String, set_i: float) -> String:
 			for id in L_GameData.ITEM:
 				var d = L_GameData.ITEM[id]
@@ -347,6 +348,46 @@ static func _top():
 			on.call("ab")
 			L_GameMakes.warded()
 			J.fcall(eq_1, [a.mw, L_GameMakes.value(piece.call("ab", 5.0)), "Robe wards the minions"])
+		var strikers := func():
+			var S = L_GameData.S
+			for id in ["u1", "w1", "w7", "w11"]:
+				var t = J.fcall(foe_1, [{"hp": 1000.0, "maxHp": 1000.0}])
+				var o = J.fcall(foe_1, [{"hp": 1000.0, "maxHp": 1000.0}])
+				J.fcall(arena_1, [[t, o]])
+				var a = troop.call(901.0, 50.0)
+				S.army = [a]
+				J.fcall(wear_1, [id])
+				var v: float = L_GameMakes.value(id) / 100.0
+				J.fcall(ok_1, [v > 0.0 and L_GameMakes.text(L_GameData.ITEM[id]).begins_with("Blade: "), id + " is a Blade too"])
+				L_GameMakes.struck(t, true)
+				J.fcall(near_1, [L_GameMakes.hit_k(a, t), 1.0 + v + (L_GameMakes.ARC_K - 1.0 if id == "w7" else 0.0), 1.0e-9, id + " marks"])
+				J.fcall(near_1, [L_GameMakes.hit_k(a, o), 1.0 + (v if id == "w11" else 0.0), 1.0e-9, "Hellmaw marks the rest"])
+			J.fcall(eq_1, [L_GameMakes.text(L_GameData.ITEM["w2"]), "", "a unique armor has only its power"])
+			S.equip.weapon = null
+		var path_skills := func():
+			var S = L_GameData.S
+			var P = S.player
+			var t = J.fcall(foe_1, [{"hp": 1.0e9, "maxHp": 1.0e9}])
+			var o = J.fcall(foe_1, [{"hp": 1.0e9, "maxHp": 1.0e9}])
+			J.fcall(arena_1, [[t, o]])
+			J.fcall(fix_1, [0.5])
+			var a = troop.call(901.0, 50.0)
+			S.army = [a]
+			P.skills = {"spear": 2.0, "chill": 1.0, "lance": 1.0, "blast": 3.0}
+			P.mana = 1000.0
+			L_GameSkillsMarket.useSkill("spear", t)
+			J.fcall(near_1, [L_GameMakes.hit_k(a, t), 1.0 + 2.0 * L_GameMakes.SPEAR_K, 1.0e-9, "Bone Spear cracks its target open"])
+			J.fcall(near_1, [L_GameMakes.hit_k(a, o), 1.0, 1.0e-9, "and only its target"])
+			S.run.turn += 2.0
+			J.fcall(near_1, [L_GameMakes.hit_k(a, t), 1.0, 1.0e-9, "until the end of your next turn"])
+			for id in ["chill", "lance"]:
+				o.erase("st")
+				P.mana = 1000.0
+				L_GameSkillsMarket.useSkill(id, t)
+				J.fcall(eq_1, [o.st.chilled, 2.0, id + " chills the foe beside it"])
+			P["cmd"] = {"a": 1000.0, "h": 0.0}
+			J.fcall(near_1, [L_GameMakes.burst(3.0), 3000.0 * L_GameMakes.BLAST_K, 1.0e-6, "a burst body carries the army's attack"])
+			P.skills = {}
 		var set_rules := func():
 			var S = L_GameData.S
 			for i in 6:
@@ -381,7 +422,7 @@ static func _top():
 				S.equip.relic = null
 				S.equip.weapon = null
 				S.equip.armor = null
-		J.fcall(test_1, ["Makes: every ordinary kind of gear has its own army rule, and every full set another", func(): return J.fcall(J.get_global("steps"), [["kinds", makes], ["sets", set_rules]])])
+		J.fcall(test_1, ["Makes: every ordinary kind of gear has its own army rule, and every full set another", func(): return J.fcall(J.get_global("steps"), [["kinds", makes], ["sets", set_rules], ["unique weapons keep their kind", strikers], ["path skills reach the army", path_skills]])])
 		var _f33 = func():
 			var _f34 = func():
 				J.fcall(arena_1, [[J.fcall(foe_1, [])], 3.0])

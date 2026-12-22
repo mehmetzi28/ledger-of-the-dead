@@ -4,7 +4,8 @@ extends SceneTree
 #   godot --headless --path godot -s res://dev/worth.gd -- '{"save":"bot.json","gate":3,"trials":40,"variants":{...}}'
 # A save is what bots.gd prints under SAVES. A variant is any of: "skills" {id: rank} (over the hero's own), "only"
 # {id: rank} (all other skills at 0), "mods" {id: "a"|"b"}, "runes" {skill: rune}, "equip" {slot: item id or null},
-# "stats" {stat: points moved there from the others, evenly}, "ult", "path".
+# "hand" "strike" (Strike instead of Siphon), "stats" {stat: points moved there from the others, evenly}, "ult", "path".
+# "reach": 1 searches each variant's own foe strength instead (steadier: it does not flatten far from half way).
 # Prints one line per variant: progress through the gauntlet (0-100), clears, turns a room and the change on "base".
 var B := {"skills": true, "market": false, "full": true, "off": {"brew": 1.0, "purse": 1.0, "rally": 1.0}, "stats": null}
 var K := 1.0
@@ -30,6 +31,11 @@ func apply(v: Dictionary) -> void:
 		for k in P.stats: P.stats[k] = floorf(tot * float(v.stats.get(k, 0.0)))
 	for sl in v.get("equip", {}):
 		L_GameData.S.equip[sl] = null if v.equip[sl] == null else {"id": v.equip[sl], "u": 900000.0 + sl.length()}
+
+func pick(v: Dictionary):   # the bot's next move; "hand":"strike" makes a hero who Strikes where the bot would Siphon at good health
+	var a = LT_BalanceTest.decide(B)
+	var P = L_GameData.S.player
+	return "strike" if v.get("hand") == "strike" and a == "siphon" and P.hp >= L_GamePlayer.pMax() * 0.35 else a
 
 func fight(snap: String, gate: int, v: Dictionary, s: int) -> Array:
 	L_GameData.S = J.json_parse(snap)
@@ -61,7 +67,7 @@ func fight(snap: String, gate: int, v: Dictionary, s: int) -> Array:
 			tot += float(e.maxHp)
 		var g := 0
 		while L_GameData.S.mode == "battle" and g < 120:
-			L_GameRuns.act(LT_BalanceTest.decide(B))
+			L_GameRuns.act(pick(v))
 			g += 1
 		turns += g
 		if L_GameData.S.mode != "raise":
@@ -81,6 +87,16 @@ func score(snap: String, gate: int, v: Dictionary, n: int) -> Array:
 		for j in 3: a[j] += r[j] / n
 	return a
 
+func reach(snap: String, gate: int, v: Dictionary, n: int, k0: float) -> float:   # how strong foes can be before v gets only half way
+	var x := log(k0)
+	var sum := 0.0
+	var half := n / 3   # the first third only finds the spot
+	for i in n:
+		K = exp(x)
+		if i >= half: sum += x
+		x += (1.2 if i < half else 0.5) * (fight(snap, gate, v, 5000 + i * 17)[0] - 0.5)
+	return exp(sum / (n - half))
+
 func _init() -> void:
 	var o: Dictionary = J.json_parse(OS.get_cmdline_user_args()[0])
 	LT_BotOrder.run_all()
@@ -97,6 +113,15 @@ func _init() -> void:
 			K = sqrt(lo * hi)
 			if score(snap, gate, o.get("base", {}), 12)[0] > 0.55: lo = K
 			else: hi = K
+	if o.has("reach"):   # each variant by the foes it can take on: d is % tougher than "k" (worth_par.py passes the base's)
+		for name in o.variants:
+			var v: Dictionary = o.get("base", {}).duplicate(true)
+			v.merge(o.variants[name], true)
+			var k := reach(snap, gate, v, n, float(o.k))
+			print("WORTH %s k=%.2f d=%+.1f" % [name, k, (k / float(o.k) - 1.0) * 100])
+		J.release()
+		quit(0)
+		return
 	var base := score(snap, gate, o.get("base", {}), n)
 	print("WORTH base k=%.2f prog=%.1f clear=%.0f turns=%.1f" % [K, base[0] * 100, base[1] * 100, base[2]])
 	for name in o.get("variants", {}):

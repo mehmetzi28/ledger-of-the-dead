@@ -39,7 +39,7 @@ static func useLance(t = null, rk = null):
 		pass
 	var nb = foeNbrs(t)
 	var _f1 = func(o = null):
-		return L_GameGateRules.addSt(o, "chilled", 1.0)
+		return L_GameGateRules.addSt(o, "chilled", 2.0)
 	J.mc_forEach(nb, _f1)
 	var spread = null
 	if (J.t(L_GameFaithStory.hasMod("lance", "b")) and J.t((float(nb.size()) if nb is Array else J.length_(nb)))):

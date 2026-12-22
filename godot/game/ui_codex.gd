@@ -314,7 +314,7 @@ static func codexSection(k = null):
 	if (k is String and k == "sets"):
 		var makes := ""   # R113: what each kind of ordinary piece does for the army, at its best
 		for mk in L_GameMakes.MAKES: makes += J.s(cxRow(L_GameMakes.MAKES[mk].name, L_GameMakes.rule(mk, L_GameMakes.MAKE_V[mk], true), J.gi(L_GameData.SLOTS, L_GameData.KSLOT[mk])))
-		makes = "<p class=\"group-h\">Kinds of gear</p>" + J.s(cxP("Every ordinary piece is one of seven kinds, and only the piece you wear yourself works. The numbers grow with the gate it comes from: these are the best. Some grow with a stat, by the share of your points you put in it. Uniques have their own power instead.")) + J.s(cxList([makes]))
+		makes = "<p class=\"group-h\">Kinds of gear</p>" + J.s(cxP("Every ordinary piece is one of seven kinds, and only the piece you wear yourself works. The numbers grow with the gate it comes from: these are the best. Some grow with a stat, by the share of your points you put in it. A unique weapon keeps the rule of its kind beside its own power; unique armor and relics have only their power.")) + J.s(cxList([makes]))
 		var _f73 = func(n_8 = null, i_14 = null):
 			return cxRow(n_8, ((("<b>2 pieces:</b> " + J.s(L_GamePlayer.buffTxt(J.gi(J.gi(L_GameGateRules.SET_BONUS, i_14), 2.0)))) + "<br><b>3 pieces:</b> ") + (J.s(L_GamePlayer.buffTxt(J.gi(J.gi(L_GameGateRules.SET_BONUS, i_14), 3.0))) + L_GameMakes.set_txt(i_14))), J.g(J.gi(L_GameData.DUNGEONS, i_14), "name"))
 		var _f74 = func(U = null, i_15 = null):

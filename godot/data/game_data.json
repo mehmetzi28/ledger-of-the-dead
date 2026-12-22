@@ -786,7 +786,7 @@
  ],
  "FLAGS": {
   "bonebank": "Bone Bank: your downed minions never shatter.",
-  "echo": "Echo: when you Strike or use Soul Siphon, your strongest minion strikes the same foe too.",
+  "echo": "Echo: when you Strike or use Soul Siphon, your two strongest minions strike the same foe too.",
   "undying": "Undying: once per dungeon, a killing blow leaves you at 30% HP and lifts every minion to at least 30%.",
   "lifedrain": "Lifedrain: Soul Siphon heals you for 80% of the damage it deals.",
   "soulharvest": "Soul Harvest: every kill restores 10 mana and brings your waiting skills a turn nearer.",
@@ -801,7 +801,7 @@
   "infernal": "Infernal: every fight begins with a ward worth 25% of your max HP on you and 15% of theirs on every minion.",
   "halo": "Halo: at the end of each turn you and your minions heal 4% of max HP.",
   "ruin": "Ruin: all damage dealt by you and your minions is increased by 25%.",
-  "hellfire": "Hellfire: Strike also scorches every other foe for 40% of the damage.",
+  "hellfire": "Hellfire: Strike also scorches every other foe for 40% of the damage and marks them as its Blade does.",
   "deathless": "Deathless: twice per run, a killing blow leaves you at 50% HP.",
   "ledgerchain": "Ledger-Chain: your minions gain 1% to all stats for each headstone in the Memorial, up to 20%. When a minion of yours is downed, you strike its last blow back as a free Bone Spear (once a room)."
  },
