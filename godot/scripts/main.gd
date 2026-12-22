@@ -75,7 +75,6 @@ var _toast: Label
 var _speed_btn: Button
 var _opts_btn: Button   # R87: sound, display and game choices live on the Options panel
 var _sfx_heard := 0   # sound cues the page gave, for the smoke test
-var _menu_btn: Button
 var _rail_panel: PanelContainer
 var _rail_box: VBoxContainer
 var _sel_box: StyleBox
@@ -211,8 +210,6 @@ func _build_ui() -> void:
 	right.add_child(_opts_btn)
 	_speed_btn = _button("Speed ×1", func(): _cycle_speed())
 	right.add_child(_speed_btn)
-	_menu_btn = _button("Menu", func(): _show_menu())
-	right.add_child(_menu_btn)
 
 	# your hero, bottom left
 	var hp_panel := PanelContainer.new()
@@ -537,6 +534,12 @@ func _show_options(again := false) -> void:
 	var title := _heading(T("Options"), GOLD, 34)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
+	if not state.is_empty():   # the way back to the title, only from inside a game
+		var to_title := _button(T("Main menu"), func(): _leave_to_menu())
+		to_title.tooltip_text = Gothic.wrap_tip(T("Saves your game and goes back to the title screen." if state.get("mode") == "town"
+				else "Goes back to the title screen. Continue starts from your last time in town, not from this fight."))
+		to_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		head.add_child(to_title)
 	var close := _button(T("Close"), func(): _close_options())
 	close.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(close)
@@ -710,6 +713,16 @@ func _close_options() -> void:
 	_opts_layer = null
 
 
+## Options' Main menu: the panel can be open while a blow is still playing, so the title waits for it to land.
+func _leave_to_menu() -> void:
+	_close_options()
+	while busy:
+		await get_tree().process_frame
+	if not state.is_empty():
+		_close_options()   # opened again during the wait
+		_show_menu()
+
+
 ## A slider from 0 to 100% with its number beside it.
 func _opt_slider(v: float, cb: Callable) -> Control:
 	var hb := HBoxContainer.new()
@@ -768,8 +781,7 @@ func _show_menu() -> void:
 	_chips.visible = false
 	_top_mid.text = ""
 	_clear_sheet()
-	_speed_btn.visible = false   # A5: the title has its own Options; speed and menu mean nothing before a game
-	_menu_btn.visible = false
+	_speed_btn.visible = false   # A5: the title has its own Options; speed means nothing before a game
 	_title_screen()
 
 
@@ -1148,7 +1160,6 @@ func _apply(res: Dictionary) -> void:
 		_title = null
 		_sheet.visible = true
 		_speed_btn.visible = true
-		_menu_btn.visible = true
 	var prev_mode := str(state.get("mode", ""))
 	var prev_room := int(state.get("run", {}).get("room", -1)) if state.has("run") else -1
 	var prev_turn := int(state.get("run", {}).get("turn", -1)) if state.has("run") else -1
@@ -1679,7 +1690,6 @@ func _draw_hud() -> void:
 	_sheet.offset_left = -wide if mode == "town" and not place else -600.0
 	_speed_btn.text = T("Speed") + " ×%d" % int(speed)
 	_sound_labels()
-	_menu_btn.text = T("Menu")
 	_rail_panel.visible = mode == "town" and not place
 	_page.pool_begin()
 	var late := opts.has("late") or not (opts.has("hunt") or opts.has("smoke") or opts.has("shot"))
@@ -2027,6 +2037,7 @@ func _set_lang(v: String) -> void:
 	if busy:
 		return
 	_save_setting("lang", v)
+	_menu_lang = v   # the title, once the game is left, speaks it too
 	await _apply(Bridge.call_cmd({"cmd": "lang", "v": v}))
 
 
@@ -2239,8 +2250,11 @@ func _auto() -> void:
 		await get_tree().process_frame
 		var segs := _opts_layer.find_children("*", "Button", true, false).size() if _opts_layer else 0
 		var slides := _opts_layer.find_children("*", "HSlider", true, false).size() if _opts_layer else 0
-		if segs < 17 or slides != 4:
-			fail.call("the Options panel shows %d buttons and %d sliders" % [segs, slides])
+		var to_menu := false
+		for b in _opts_layer.find_children("*", "Button", true, false) if _opts_layer else []:
+			to_menu = to_menu or b.text == T("Main menu")
+		if segs < 18 or slides != 4 or not to_menu:
+			fail.call("the Options panel shows %d buttons and %d sliders, Main menu: %s" % [segs, slides, to_menu])
 			return
 		var esc := InputEventKey.new()
 		esc.keycode = KEY_ESCAPE
@@ -2592,7 +2606,7 @@ func _auto() -> void:
 
 
 ## --hunt=N: random presses on what the client drew, the way a player would click (R64).
-const HUNT_SKIP := ["Copy the save code", "Menu", "Options", "Open a save file…", "Load the code"]
+const HUNT_SKIP := ["Copy the save code", "Options", "Open a save file…", "Load the code"]
 
 func _hunt_pool() -> Array:
 	var out := []
