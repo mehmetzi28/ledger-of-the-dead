@@ -129,8 +129,8 @@ file was played by hand on Mehmet's PC (R103: title, Continue, options, a fight,
 
 A release build used to crash on quitting once the rules were compiled (a double free in the engine's clean-up of the
 rules' scripts; the editor and debug builds were fine). `main._leave` now ends a release build without that clean-up;
-saves and settings are on disk by then. In a build the rules are stored as compressed tokens and are ready before the
-title has drawn (0 ms left to wait on the dev container, against ~8 s from source here and ~35 s on Mehmet's PC).
+saves and settings are on disk by then. In a build the rules are stored as compressed tokens but still
+compile behind the title: about 14 s on Mehmet's PC, against ~35 s from source.
 
 ## Graphics quality
 

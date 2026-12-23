@@ -102,6 +102,24 @@ about 345, a fight about 185 and every page over the camp about 210 (the GPU tak
 cost is the fire's shadow, about 2 ms of draw calls on the CPU for the dead round it; a fight's extra is script time).
 The fire had asked for a dual paraboloid shadow, which printed an error every frame; that alone cost ~165 -> ~210 fps.
 
+Measured again 2026-12-23 (C4) on the same PC, release builds of that day's code and of 2026-12-17 run in turn, High:
+
+| Place | 12-17 build | 12-23 before C4 | after C4 | Medium* | Low* |
+|---|---|---|---|---|---|
+| Valley | 432 | 251 | 277 | 251 | 282 |
+| Town | 406 | 250 | 297 | 264 | 349 |
+| Army page | 239 | 189 | - | 235 | 261 |
+| Market page | 247 | 252 | - | - | - |
+| A room | 343 | 442 | - | 445 | 518 |
+| A fight | 179 | 197 | - | 199 | 259 |
+
+(* before C4.) The walkers of R112 were the town's whole loss: their animation players posed every body on every frame.
+`folk.gd` now poses each 30 times a second by hand (`POSE`), not all on one frame; they still move every frame. The rest
+of the valley's gap is its richer scenery and the walkers' drawing. The 12-17 build showed the plain dawn report over the
+valley and the camp where today's pages draw, so those two rows do not compare like with like (the Army page itself is
+about 580 draw calls and 2 ms a frame). A weak laptop chip is still unmeasured: this PC gives the game its RTX 4060.
+Always measure one window at a time, old and new build in turn.
+
 Load times: `--times` (with a display) prints the title, the rules' start, the save's load, each page and entering a
 gate; `--times=bg` compiles the rules behind the title as the game does. Compiling the rules (`load` of
 `rules_order.gd`, the whole of `res://game`) takes about 35 s from source on that PC, so the game starts it on a
@@ -109,7 +127,8 @@ worker thread when the title shows (`Bridge.preload_rules`); test runners never 
 about 0.6 s, a page in 0.1-0.5 s (Army is the slowest, first time), a gate in 0.2 s.
 R100: the title shows the compile's progress (`Bridge.rules_progress`: the share of `res://game` scripts compiled, as
 the loader's own figure stays at 0 until the end) and a card waits for it when a game is opened early. An exported build
-stores the rules as compressed tokens and has them before the title draws, so the wait is a source-run matter.
+stores the rules as compressed tokens, but still compiles them: about 14 s behind the title on Mehmet's PC (C4; the
+12-17 build took as long). After that every page's first look takes 0.05-0.2 s, a gate 0.1-0.2 s.
 
 Graphics quality (R100, `scripts/gfx.gd`, see godot/README.md). Measured with `--gfx=LEVEL --perf=8` on the dev
 container's software renderer (llvmpipe, 1600x900, day 101), frames a second High / Medium / Low: valley 2 / 4 / 6

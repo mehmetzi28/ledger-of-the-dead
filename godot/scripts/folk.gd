@@ -15,6 +15,7 @@ const Dress = preload("res://scripts/dress.gd")
 const SIZE := 0.56          # a fighter's size in the town
 const VSIZE := 0.42         # and on the valley map
 const PACE := 0.4           # world units a second (a stroll: the steps keep pace)
+const POSE := 1.0 / 30.0    # C4: a body this small takes a new pose 30 times a second (it still moves every frame)
 const CLEAR := 0.62         # how far round a building one walks
 ## role -> the buildings it works at, best first, and the work's word (living.gd JOBS) by building
 const TRADES := {
@@ -101,7 +102,9 @@ func _hand(u: Dictionary, at: Vector3, size: float, foe := false, living := fals
 	if world.scene == "valley" or foe:   # a shadow this small is not worth its draws
 		_no_shadow(rig)
 	var h := {"n": n, "rig": rig, "pts": [] as Array[Vector3], "wait": _rng.randf_range(1.0, 9.0), "job": "", "home": "", "beat": _rng.randf_range(0.2, 1.6),
-		"name": str(u.get("name", "")), "i": hands.size(), "face": NAN, "pace": PACE, "load": null, "out": false}
+		"name": str(u.get("name", "")), "i": hands.size(), "face": NAN, "pace": PACE, "load": null, "out": false, "pose_t": hands.size() % 5 * POSE / 5.0}   # not all of them on one frame
+	if rig._ap:
+		rig._ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	hands.append(h)
 	return h
 
@@ -642,6 +645,10 @@ func _process(dt: float) -> void:
 	for h in hands:
 		if is_instance_valid(h.n):
 			_step(h, dt)
+			h.pose_t += dt
+			if h.pose_t >= POSE and h.rig._ap:
+				h.rig._ap.advance(h.pose_t)
+				h.pose_t = 0.0
 	_name_t -= dt
 	if _name_t <= 0.0:
 		_name_t = 0.1

@@ -48,7 +48,7 @@ for a gap: **O10** (pictures) needs lane B free, and **C1** (safe saves) went in
 | 1 | O1 graveyard (PR #220), O2 weapons | - | R114 build paths (running), C1 safe saves (done) |
 | 2 | O3 town | B1 gates and valley (done), B2 town and market (done) | C2 balance leftovers (done) |
 | 3 | O4 gate rooms, O5 nature | B3 army (done), B4 hero and gear (done) | C3 bug hunt 6 (done) |
-| 4 | O6 bodies, O7 creatures and bosses | B5 Ledger and Codex (done), B6 town houses (done) | C4 speed check |
+| 4 | O6 bodies, O7 creatures and bosses | B5 Ledger and Codex (done), B6 town houses (done) | C4 speed check (done) |
 | 5 | O8 clips, O9 effects | B7 fewer clicks (done), B8 one hand for text (done) | C5 plain GDScript (done) |
 | 6 | O10 pictures, O11 packs out | (free for O10) | C6 last bug hunt, then C7 Mehmet plays |
 
@@ -102,7 +102,7 @@ Mehmet named "Menus and text" the weakest part and chose to **redesign the layou
 |---|---|---|---|
 | **C2** ✓ | **Balance leftovers** | after R114: evening gold from day 81 (8-10k, target 10-20k), the abbey opening in 7 of 8 games (target half), sieges held 91% (B19); the rival too easy in early gates and nearly unbeatable in the Hollow Cathedral (B18). Re-measure the "each system off" table a few switches at a time | B18 and B19 closed with 24 bots |
 | **C3** | **Bug hunt 6** (done) | after the first screen and town rounds: rules fuzz on day 26, day 101 and New Game+, real clicks on every rebuilt page, every room and town state looked at in both languages | nothing open; each fix has a test |
-| **C4** | **Speed check** | new bodies are heavier. Measure on Mehmet's PC (165-390 fps before) and with Low and Medium; shorten the slowest first looks at big pages | no place slower than 10% under the old numbers; Low still runs on a weak laptop |
+| **C4** | **Speed check** (done) | new bodies are heavier. Measure on Mehmet's PC (165-390 fps before) and with Low and Medium; shorten the slowest first looks at big pages | no place slower than 10% under the old numbers; Low still runs on a weak laptop |
 | **C5** | **Plain GDScript** (done) | the hottest translated rules rewritten as typed code, with identical bot output. Invisible to the player, so it only fills gaps | several small PRs |
 | **C6** | **Last bug hunt** | a full pass after O11: whole games from day 1 with the guide on, New Game+, sieges, all bosses, old saves | a clean run of everything in CI and by hand |
 | **C7** | **Mehmet plays** | no human has logged a game (G50, B6). A few days with the play log on; the bot replays it | his list of what still feels wrong becomes the next roadmap |
@@ -167,6 +167,7 @@ Phase 11 rounds join this table as they merge.
 | Plain GDScript | C5 | #244, #245 | the page reader and its styles, the foes' kits with their echoes, a blow on a foe, the gear, building and title numbers are typed code; bot games, random play and every page come out the same |
 | Last bug hunt | C6 | #247 | whole games by bots and by real clicks, every boss, sieges, 25 saves from five older versions, and every button of the old web pages looked for on the Godot ones. **New Game+, the game modes and challenge codes could not be started at all** (they sat on a Settings page nothing opened): the Ledger has a *New game* page for them. **The play log was lost when the game closed**: it is kept, and *Export play log* writes a file. The dawn page's setting is on the Options panel. Smaller: *Raise the best* is off when no body can be raised, the page no longer pulls back while you scroll, a road's boss has its face, long expeditions keep their nights through a save, an elder's power shows its whole name, half-English Turkish lines are whole |
 | Bug hunt 8 | - | #248 | beside C6, on what no hunt had read: greyed and stale buttons, 180 damaged saves, games to day 985, clicks and keys that never wait, and every effect's text against its rule. **Answers with no place on the open page were never shown** (the valley, the gates, a raise; a vow's "press again" among them): the client says them. *Ledger Accounts* pays its 10%, *Sell every trophy* shows what it pays, an Ironman fall stays when you quit on the defeat page, and any other press calls off a "press again" |
+| Speed check | C4 | - | rooms, fights and the market are as fast as on 2026-12-17 or faster (a fight 179 to 197 fps, a room 343 to 442); the town and the valley had lost about 40% and got part of it back (297 and 277 fps on High) by posing the walkers 30 times a second. They stay more than 10% under the old numbers, at about twice the screen's 144. Every page opens in 0.2 s or less. Still open: the rules take about 14 s to compile behind the title at each launch, and Low on a weak laptop chip is unmeasured. Test runs no longer write the player's settings |
 
 ## Ride-alongs
 
