@@ -33,7 +33,7 @@ const DAY_XP := 0.25        # of a level, whichever gate it was
 const LVL_ABOVE := 2.0      # foes above the gate's own level
 const LVL_BEHIND := 4.0     # and never further than this behind yours
 const BOSS_ABOVE := {"strong": 9.0, "weak": 2.0}
-const PARTY := {0: [71.0, 150.0, 216.0], 1: [172.0, 150.0, 779.0], 4: [480.0, 160.0, 2674.0], 5: [2852.0, 994.0, 17599.0]}
+const PARTY := {0: [71.0, 150.0, 216.0], 1: [172.0, 150.0, 779.0], 2: [349.0, 160.0, 1732.0], 4: [480.0, 160.0, 2674.0], 5: [2852.0, 994.0, 17599.0]}
 const STEEP := [1.0, 1.0]
 const HERO := 0.62
 const HOLD_PAY := 5.0       # points of loot a held room sends up each dawn
@@ -48,6 +48,7 @@ const WISH := {"speak": "Stay where I can see you.", "dig": "It is warmer when w
 ## What someone may wish for in a gate, and how they say it.
 const WANT := {0: {"vats": "I know that smell. I worked the vats once. Take me there.", "nest": "Something in the nest still knows me. Please do not burn it."},
 	1: {"grave": "There is a stone down here with my name on it. Take me there."},
+	2: {"ring": "Someone I knew went in here with twelve knights. The name is on a stone."},
 	4: {"ring": "One of these graves is my mother's. Take me there.", "shed": "I kept a garden once. I would like to hold the shears."},
 	5: {"table": "I carried dishes here once. I want to see the table again."}}
 

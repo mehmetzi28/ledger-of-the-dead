@@ -45,6 +45,23 @@ who the Warden was?
 - What a choice asks for is what one of yours can do (`does`: speak, dig, bless, hear) or wishes for (`want`), not a
   name, so any party can answer it.
 
+## The Ashen Barrow
+
+- **The lantern cuts both ways.** Bright (above 60) the heat in the walls answers it: everyone loses 8% of their health
+  each step and the Ember Knight comes straight to it, faster. Dim, nobody
+  burns, and he does his rounds from fire to fire. Dark, he goes to stand at the last fire, and what sleeps under the
+  mound stirs: three steps of it and it wakes, which ends the night. C covers the lantern down to 55 at once, and he
+  loses sight of you.
+- **You begin at 100**, so the first thing the gate asks is that you give light away. The coals, the last stone's heat
+  and his woodpile fill it again, wanted or not.
+- **Eight rooms in a ring** round the last fire, which can be seen from each of them. The floor cracks glow, the ground
+  breathes, and both quicken as the sleeper stirs.
+- **When he finds you**: run, give him your fire (it leaves you with 20), or push the nearest forward: he burns them
+  as wood and thanks you.
+- **The secret**: his oath (the long table), what became of the other eleven (the stones), and what sleeps there (the
+  split floor, or the page on the woodpile). Two of the three and he almost believes you; with all three he rests, and
+  you keep the fire. If he falls by force, the fire goes out.
+
 ## The Iron Orchard
 
 - **The paths move.** Every 2.6 of time and noise one passage closes, the one behind you if that cuts no room off
@@ -134,7 +151,10 @@ xvfb-run -a godot --path godot --rendering-driver opengl3 -- --shot=a.png --at=n
 The bot, 20 to 25 nights a plan (2026-12-23): doing what your dead ask for relieves him in 90% of nights; learning two
 things wins 40%; fighting everything never works; robbing the Crypt and leaving works 70% of the time. A won guard post
 takes 3.7 turns, the supper 5.8, the vault 7.4, the shaken Warden 8.9. In the Warren, 12 nights a plan: 83% by the story, 75% with two
-things, never by force, robbing it always works; the gutter takes 2.8 turns, the hoard 5.1, the shaken King 9.
+things, never by force, robbing it always works; the gutter takes 2.8 turns, the hoard 5.1, the shaken King 9. In the
+Barrow, 40 and 30 nights: 95% by the story, 67% with two things, never by force, robbing it nine times of ten; wandering
+about without a plan ends badly in 9 of 24, half of those because it woke. The coals take 4.8 turns, the mounds 7 to 8,
+the shaken Knight 9.4.
 
 In the Orchard, 20 nights a plan on the trial's party: all by the story, 90% with two things, never by force, robbing it always works;
 the soldiers in the row take 4.7 turns, the press 7.3, the shaken Mother 9. On day 101 (12 nights) the story and robbing it always work,
@@ -147,3 +167,4 @@ won night brings about 4,400 gold.
 In saved games (`"save":"day26"` or `"day101"`, 12 nights a plan): by the story the Warren is won 12 and 11 times of 12, the
 Crypt 7 and 9; by force the Warren 5 and 11, the Crypt 0 and 2. A won night brings about 1,600 gold on day 26 and 3,600
 to 4,000 on day 101, against 2,900 and 4,700 for a day of three runs in the deepest gate.
+The Barrow, 14 and 8 nights with two things known: won 12 and 8.
