@@ -128,7 +128,7 @@ about 0.6 s, a page in 0.1-0.5 s (Army is the slowest, first time), a gate in 0.
 R100: the title shows the compile's progress (`Bridge.rules_progress`: the share of `res://game` scripts compiled, as
 the loader's own figure stays at 0 until the end) and a card waits for it when a game is opened early. An exported build
 stores the rules as compressed tokens, but still compiles them: about 14 s behind the title on Mehmet's PC (C4; the
-12-17 build took as long). That wait was mostly disk look-ups: for every mention of a class by its global name
+12-17 build took as long). Much of that wait should be disk look-ups: for every mention of a class by its global name
 (`J.t`, `L_GameData.S`) the engine's compiler asks the disk what kind of file the class is, and the rules have about
 98,000 mentions. Since the round after C4 each rules file preloads the classes it names as consts of the same name (the
 block at its top, written by `godot/dev/preloads.py`), so each is looked up once per file: 196,700 file openings while

@@ -1210,6 +1210,27 @@ static func _top():
 			var _t151 = J.mc_test(_RE31, cx_1)
 			var _t152 = (J.mc_test(_RE32, cx_1) if (_t151 is Array or _t151 is Dictionary or (_t151 and _t151 == _t151)) else _t151)
 			J.fcall(ok_2, [(J.mc_test(_RE33, cx_1) if (_t152 is Array or _t152 is Dictionary or (_t152 and _t152 == _t152)) else _t152)])
+		J.fcall(test_2, ["Cosmetics reach the client: a night backdrop only in its own gate, the banner anywhere, the Ledger's cover on the Ledger's pages", func():
+			LT_GameTests.fresh()
+			L_GameData.S["ti"] = {"got": {"nm2": 1.0, "c_paid": 1.0}}
+			J.fcall(ok_2, [L_GameCollection.cosWear("stage", "g2") and L_GameCollection.cosWear("banner", "paid")])
+			L_GameData.S["cos"]["cover"] = "iron"
+			J.fcall(eq_2, [L_Inside.state().looks.has("cover"), false, "not owned"])
+			L_GameData.S["coll"] = {"pages": 1.0}
+			L_GameData.S["cos"]["cover"] = "vellum"
+			L_UiIcons.ui["tab"] = "rec"
+			J.fcall(eq_2, [L_Inside.state().looks.get("cover"), "#cbbd98"])
+			L_UiIcons.ui["tab"] = "gates"
+			J.fcall(eq_2, [L_Inside.state().looks.has("cover"), false, "only on the Ledger's pages"])
+			J.fcall(ok_2, [str(L_Inside.state().looks.banner).begins_with("<svg")])
+			for di in [2.0, 1.0]:
+				LT_GameTests.arena([LT_GameTests.foe()])
+				L_GameData.S.run["di"] = di
+				J.fcall(eq_2, [L_Inside.state().run.night, di == 2.0, "gate %d" % di])
+			L_GameData.S.run["di"] = 2.0
+			L_GameData.S.run["tw"] = 5.0
+			J.fcall(eq_2, [L_Inside.state().run.night, false, "the Tower has no night backdrop"])
+		])
 		J.fcall(test_2, ["Cosmetics on screen: the hero's robe and staff, the army banner, covers, seals, wardrobe, Codex", _f140])
 	J.fcall(_f124, [])
 

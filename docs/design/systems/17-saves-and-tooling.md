@@ -17,8 +17,14 @@
 - What the rules remember outside a save (the play log, challenge codes played, Codex pages read, view choices) is
   `user://lotd-notes.json` (`bridge.gd` `NOTES`, C6): read before the rules start, written with each save and on quitting; test runs
   neither read nor write it. *Export play log* writes `ledger-play-log-dayN.json` to the Documents folder and shows it.
-- The rules still keep their own save slots and three daily backups (`game_player.gd`: `save`, `bakKey`), held in
-  memory by the runtime; **Copy the save code** in Options gives a code anyone can paste back in.
+- **Options, Saves** (`main._opt_saves`) has the player's three slots (`lotd-save.slot1..3.json`: Save here, Load, Delete)
+  and the first save of each of the last three days, each of which can be opened again; whatever overwrites, loads or
+  deletes asks once more. It works in town and on the title screen, not in a fight; an Ironman game saves to no slot.
+  *Bring a save* lists the slots too. The game a load replaces is put aside like any other.
+- A save carries its run's number (`S.gid`, given with the run's first save by `L_Inside.save_text`). Going back within a
+  run keeps the daily saves up to that day, and of one run only the furthest and the newest are kept aside, so loading a
+  slot again and again never pushes another game out.
+- **Copy the save code** (Options, Saves) gives a code anyone can paste back in.
 - Every load goes through `normalizeSave` (repairs, migrations, markup stripped from pasted codes), so the old browser
   version's codes and files still load. The title screen's *Bring a save* takes a code, a file, or (while developing)
   the bot's day 26 and day 101 saves.
@@ -31,7 +37,7 @@
 godot --path godot                                        # play
 godot --headless --path godot --import                    # once, and after adding a png, glTF or class_name
 godot --headless --path godot -- --smoke                  # load day 26, fight a room, check the field, go home
-godot --headless --path godot -s res://dev/tests.gd [-- filter]    # the 813 game tests (about 8 minutes)
+godot --headless --path godot -s res://dev/tests.gd [-- filter]    # the 807 game tests (about 8 minutes)
 godot --headless --path godot -s res://dev/bots.gd -- '{"bots":2,"days":30,"modes":["market"]}'   # balance bot
 godot --headless --path godot --resolution 1366x768 -s res://dev/textcheck.gd -- [--lang=tr] [--scale=1.3]   # every text: on the type scale, bright enough, whole
 godot --headless --path godot -s res://dev/viewcheck.gd            # the page reader on every town page and fight screen
