@@ -356,6 +356,7 @@ static func succFix(o = null, g = null):
 		pass
 	if out is Dictionary: out["arc"] = L_GameRivalTrials.arcDef()
 	else: J.sk(out, "arc", L_GameRivalTrials.arcDef())
+	out["arc"]["f"] = L_GameRivalArc.arcFix(o.get("arc"), out)["f"]   # the challenges fought are counted for the Successor too
 	if out is Dictionary: out["arr"] = J.m_max_v([0.0, J.m_floor((J.n((o.get("arr") if o is Dictionary else J.g(o, "arr"))) if J.t(J.n((o.get("arr") if o is Dictionary else J.g(o, "arr")))) else 0.0))])
 	else: J.sk(out, "arr", J.m_max_v([0.0, J.m_floor((J.n((o.get("arr") if o is Dictionary else J.g(o, "arr"))) if J.t(J.n((o.get("arr") if o is Dictionary else J.g(o, "arr")))) else 0.0))]))
 	if out is Dictionary: out["gone"] = J.m_max_v([0.0, J.m_floor((J.n((o.get("gone") if o is Dictionary else J.g(o, "gone"))) if J.t(J.n((o.get("gone") if o is Dictionary else J.g(o, "gone")))) else 0.0))])

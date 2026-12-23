@@ -217,6 +217,25 @@ Pressing a picture only opens its card (`mkpick` with `act|`, `mem|`, `title|`, 
 
 The rules side is `game/screens_ledger.gd`, the drawing `scripts/screens_ledger.gd`.
 
+**The town houses and the dawn (B6).** Five boards, the choice first and what it means on hover or on the picked one's
+card (`mkpick` with `appr|`, `node|`, `body|` or `god|`). Last night's report is one line that folds out (`ptlog|`,
+`crlog|`).
+
+- **The Pit.** The ladder of thirty is five shields with six rungs each. Your side faces theirs; a face under them steps
+  in or out (`pitpick`), five signs are the order, three the bet, and the odds stand between the sides once a bet asks
+  for them. Then the exhibition, the beaten champions by face with the picked one's prices, and the valley's visitors.
+- **The crypt.** The rooms run from the stair to the treasure. A room shows its posts by face and its traps; the dashed
+  rock before the treasure (`crsel` 99) opens the kinds of room to dig. A Reserve face is dragged to a room or pressed.
+- **The Library.** The gates are columns: farm and expedition as two rows of rank letters with the chance in each. The
+  posts at home are signs. The apprentice's card holds loyalty, dead, path and gifts. Research is four trees, tier under
+  tier, a gold "+" on what you can pay for.
+- **The Temple.** Unsworn: five altars and the picked god's card. Sworn: your god alone, its boons a ladder lit to your
+  rank, tomorrow's sky and what devotion can do to it.
+- **The dawn.** The week, the plan, what is due, what happened. A plan picture fills the first empty watch, a filled
+  watch pressed is empty again. A line opens the page it is about.
+
+The rules side is `game/screens_houses.gd`, the drawing `scripts/screens_houses.gd` (it extends the hero's file).
+
 ## Sound (`sound.gd`)
 
 Since A6 (#184) the game plays recorded sound where it has one (CC0, except the music: since A8 it comes from credited dark PS1-horror packs) (`godot/audio`, sources in `audio/CREDITS.md`): a

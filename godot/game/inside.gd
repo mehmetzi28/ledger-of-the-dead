@@ -2196,6 +2196,12 @@ static func gates():
 ## R92: the tier (0-5) of each piece the hero wears, by slot, with its name.
 static func hero_gear() -> Dictionary:
 	var out := {}
+	for k in ["robe", "staff"]:   # O10: what the hero chose to wear, seen on the field too
+		var c = L_GameCollection.cosOf(k)
+		if J.t(c):
+			out[k] = J.s(c)
+			if k == "robe":
+				out["dye"] = J.s(J.g(J.gi(J.g(L_GameCollection.COS, "robe"), c), "c"))
 	var S_ = L_GameData.S
 	var eq = S_.get("equip") if S_ is Dictionary else null
 	if not (eq is Dictionary):

@@ -44,6 +44,7 @@ const Hud = preload("res://scripts/hud.gd")
 const Vfx = preload("res://scripts/vfx.gd")
 const ModelS = preload("res://scripts/model.gd")
 const SoundS = preload("res://scripts/sound.gd")
+const PicsS = preload("res://scripts/pics.gd")
 const GuideS = preload("res://scripts/guide.gd")
 const Saves = preload("res://scripts/saves.gd")   # C1: the save files on disk
 const SETTINGS_PATH := "user://settings.json"
@@ -430,13 +431,7 @@ func _fetch_ids(ids: Array) -> void:
 	var r := Bridge.call_cmd({"cmd": "svgs", "ids": want})
 	var svgs: Array = r.data.svg if r.get("ok", false) else []
 	for i in want.size():
-		var tex: Texture2D = null
-		if i < svgs.size() and str(svgs[i]) != "":
-			var img := Image.new()
-			if img.load_svg_from_string(str(svgs[i]), 1.25) == Error.OK:
-				img.generate_mipmaps()
-				tex = ImageTexture.create_from_image(img)
-		_pics[want[i]] = tex
+		_pics[want[i]] = PicsS.texture(str(svgs[i]), 128 if str(svgs[i]).contains("data-pic") else 80) if i < svgs.size() else null
 
 
 func _pic(ic: Dictionary) -> Texture2D:
@@ -1354,6 +1349,7 @@ func _apply(res: Dictionary) -> void:
 		_insp_refresh()
 		if mode == "town":
 			arena.set_theme(-1)
+			_hide_banner()   # "Room 1/4" or the boss's card must not hang over the town after a quick flight
 		var wxs: Dictionary = state.get("wx", {}) if state.get("wx") is Dictionary else {}
 		if mode == "battle" and str(wxs.get("k", "")) == "storm" and state.has("run"):   # R88: the storm's blow
 			var turn := int(state.run.get("turn", 0))
@@ -1677,6 +1673,16 @@ func _input(e: InputEvent) -> void:
 		if e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			return
 		arena.skip_intro()
+
+
+func _hide_banner() -> void:
+	if _banner_tw and _banner_tw.is_valid():
+		_banner_tw.kill()
+	if _banner:
+		_banner.visible = false
+	if _card and is_instance_valid(_card):
+		_card.queue_free()
+	_card = null
 
 
 func _show_banner(txt: String, c: Color, small := false, over := "") -> void:
@@ -2667,6 +2673,9 @@ func _auto() -> void:
 	if state.get("mode") != "town":
 		fail.call("could not go home")
 		return
+	if _banner and _banner.visible:
+		fail.call("the fight's banner still hangs over the town: %s" % _banner.text)
+		return
 	if not Sound.current_scene().begins_with("town"):
 		fail.call("home plays the %s music" % Sound.current_scene())
 		return
@@ -3384,7 +3393,7 @@ func _loot_fly() -> void:
 			starts.append(arena.cam.unproject_position(f.global_position + Vector3(0, 0.6, 0)))
 	if xp > 0:
 		var xl := Label.new()
-		xl.text = "+%s XP" % Hud.num(xp, _lg())
+		xl.text = "+%s %s" % [Hud.num(xp, _lg()), T("XP")]
 		xl.add_theme_font_override("font", Gothic.heading_font())
 		xl.add_theme_font_size_override("font_size", 22)
 		xl.add_theme_color_override("font_color", GOLD)
