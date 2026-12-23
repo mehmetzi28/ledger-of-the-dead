@@ -13,6 +13,9 @@
   cannot be written (a full disk) leaves the last one standing and is reported once. Settings are written the same way.
 - A game replaced by another (a new game, a loaded save or code, a new cycle) is put aside as `lotd-save.kept-*.json` and
   listed under *Bring a save*: five at most, and the one with the fewest days goes first, never the newest.
+- What the rules remember outside a save (the play log, challenge codes played, Codex pages read, view choices) is
+  `user://lotd-notes.json` (`bridge.gd` `NOTES`, C6): read before the rules start, written with each save and on quitting; test runs
+  neither read nor write it. *Export play log* writes `ledger-play-log-dayN.json` to the Documents folder and shows it.
 - The rules still keep their own save slots and three daily backups (`game_player.gd`: `save`, `bakKey`), held in
   memory by the runtime; **Copy the save code** in Options gives a code anyone can paste back in.
 - Every load goes through `normalizeSave` (repairs, migrations, markup stripped from pasted codes), so the old browser

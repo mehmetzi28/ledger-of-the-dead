@@ -197,7 +197,7 @@ The rules side is `game/screens_army.gd`, the drawing `scripts/screens_army.gd`.
 The rules side is `game/screens_hero.gd`, the drawing `scripts/screens_hero.gd` (it extends the army's file for its
 shared pieces).
 
-**The Ledger and the Codex (B5).** Six tabs. `L_ScreensLedger.fold` sends the tabs that are gone to where they live
+**The Ledger and the Codex (B5).** Six tabs, and *New game* (C6: New Game+, modes and challenge codes). `L_ScreensLedger.fold` sends the tabs that are gone to where they live
 now, so every old link still works: `hist` and `play` to a view of the Records, `help` to a page of the Codex.
 Pressing a picture only opens its card (`mkpick` with `act|`, `mem|`, `title|`, `rec|`, `run|`, `fall|` or `bes|`).
 
