@@ -43,6 +43,12 @@ Crow Shade's music is CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); 
 | skill, coin, boss, phase, fail, crumble | 80 CC0 RPG SFX | rubberduck | https://opengameart.org/content/80-cc0-rpg-sfx |
 | phase | 80 CC0 creature SFX | rubberduck | https://opengameart.org/content/80-cc0-creature-sfx |
 | keys (the Warden's, pitched down), cell | 100 CC0 metal and wood SFX | rubberduck | https://opengameart.org/content/100-cc0-metal-and-wood-sfx |
+| ember (the Ember Knight's steps, pitched down) | 80 CC0 creture SFX #2 (stomp) | rubberduck | https://opengameart.org/content/80-cc0-creture-sfx-2 |
+| ember | 100 CC0 metal and wood SFX | rubberduck | https://opengameart.org/content/100-cc0-metal-and-wood-sfx |
+| ember | Metal footsteps on concrete | thimras | https://opengameart.org/content/metal-footsteps-on-concrete |
+| ember (the fire he carries) | Fireplace Sound loop | PagDev | https://opengameart.org/content/fireplace-sound-loop |
+| sleeper (its breath, pitched down) | 80 CC0 creature SFX (breath), 80 CC0 creture SFX #2 (snore) | rubberduck | https://opengameart.org/content/80-cc0-creature-sfx |
+| sleeper | underwater or space engine rumble | gmason | https://opengameart.org/content/underwater-or-space-engine-rumble |
 | rats (one squeak in each, pitched down; the feet are our own) | Squeaky Rat | looneybits | https://opengameart.org/content/squeaky-rat |
 | cell | Iron Door | themightyglider | https://opengameart.org/content/iron-door |
 | heart | Heartbeat (single sound) | supergamez2014 | https://opengameart.org/content/heartbeat-single-sound |

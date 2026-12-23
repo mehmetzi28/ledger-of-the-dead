@@ -7,7 +7,9 @@ const Rules = preload("res://scripts/night_rules.gd")
 const Place = preload("res://scripts/night_place.gd")
 ## The gates that can be walked by night: gate -> [its rules, its place].
 const GATES := {0: [preload("res://scripts/night_rules_warren.gd"), preload("res://scripts/night_warren.gd")],
-	1: [preload("res://scripts/night_rules_crypt.gd"), preload("res://scripts/night_crypt.gd")]}
+	1: [preload("res://scripts/night_rules_crypt.gd"), preload("res://scripts/night_crypt.gd")],
+	2: [preload("res://scripts/night_rules_barrow.gd"), preload("res://scripts/night_barrow.gd")]}
+const TITLES := {0: "One night in the Warren", 1: "One night in the Crypt", 2: "One night in the Barrow"}   # their trial, on the title screen
 const Hud = preload("res://scripts/night_hud.gd")
 
 const REST := {"hero": 0.4, "others": 0.4, "mana": 0.6}   # what a bolted door gives back
@@ -148,6 +150,7 @@ func _fix() -> void:
 			"gone": look = _cmd({"do": "gone", "id": x[1]})
 			"mend": look = _cmd({"do": "mend", "id": x[1], "hp": Rules.FALLEN_HP})
 			"rest": look = _cmd({"do": "rest", "hero": REST.hero, "others": REST.others, "mana": REST.mana})
+			"scorch": look = _cmd({"do": "scorch", "share": x[1]})
 			"join": look = _cmd({"do": "join", "who": {"id": x[1].id, "n": x[1].n, "k": x[1].k, "hp": JOIN_HP}})
 	rules.fixes = []
 
