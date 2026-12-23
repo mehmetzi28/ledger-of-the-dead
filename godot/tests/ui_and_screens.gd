@@ -596,7 +596,7 @@ static func _top():
 				J.fcall(ok_3, [J.mc_test(_RE15, h_3[0])])
 				var _f60 = func(x = null):
 					return J.fcall(ok_3, [J.mc_test(J.new_obj("RegExp", [(("data-a=\"tab\" data-k=\"" + J.s((x[0] if x is Array and x.size() > 0 else J.gi(x, 0.0)))) + "\"")]), h_3[0]), (x[0] if x is Array and x.size() > 0 else J.gi(x, 0.0))])
-				J.mc_forEach(L_UiScreens.LEDGER, _f60)
+				J.mc_forEach(L_UiScreens.homeSubs(L_UiScreens.HOMES[4]), _f60)
 				J.mcall(L_UiInput.ACTIONS, "tab", ["hist"])
 				J.fcall(renderAll_3, ["hist"])
 				J.mcall(L_UiInput.ACTIONS, "tab", ["gates"])

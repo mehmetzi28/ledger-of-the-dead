@@ -69,6 +69,7 @@ jobs:
             "-- --smoke --do=dawnx;tab:pantheon;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
             "-- --smoke --do=dawnx;tab:crypt;crsel:1;mkpick:crlog|1;crsel:99;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
             "-- --smoke --do=dawnx;tab:garden;tab:workshop;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=dawnx;tab:cycle;ngp;newgame;ngmode:custom;ngstep:foe|1;ngcode:iron;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
             "-- --smoke --do=dawnx;tab:hforge;hfl:crit;hfs:relic;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
             "-- --smoke --do=dawnx;tab:tower;tab:trial;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
             "-- --smoke --keys --do=tower:1 --save=res://tests/fixtures/saves/day101.json" \
@@ -90,7 +91,7 @@ jobs:
         if: matrix.part == 'hunt'
         run: |
           A='--steps=!dawnx;vmap;gates;tower;war;rift;trial;army;charms;fuse;workshop;garden;town;market;bm;pit;crypt;library'
-          B='--steps=!dawnx+pantheon;skills;gear;hforge;brew;scars;purse;lore;mem;titles;!collsub:ms;!collsub:cos;rec;hist;bes;codex;help;settings;!enter:0'
+          B='--steps=!dawnx+pantheon;skills;gear;hforge;brew;scars;purse;lore;mem;titles;!collsub:ms;!collsub:cos;rec;hist;bes;codex;help;cycle;!newgame;!ngmode:custom;settings;!enter:0'
           printf '%s\n' \
             "--resolution 1366x768 -s res://dev/textcheck.gd -- --save=res://tests/fixtures/saves/day101.json --lang=en $A" \
             "--resolution 1366x768 -s res://dev/textcheck.gd -- --save=res://tests/fixtures/saves/day101.json --lang=en $B" \

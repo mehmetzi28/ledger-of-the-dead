@@ -39,7 +39,7 @@ const POINT := {
 	"g_lvlup": ["alloc:constitution", "alloc:*"],
 	"g_gear": ["equip:*", "tab:gear", "tab:h-hero"],
 	"g_army": ["tab:army", "tab:h-army"],
-	"g_watch": ["rest:*"],
+	"g_watch": ["rest:*", "tab:gates", "tab:h-valley"],
 }
 
 ## The first steps (L_UiPanels.FIRST_STEPS, same order) and where each one is done.

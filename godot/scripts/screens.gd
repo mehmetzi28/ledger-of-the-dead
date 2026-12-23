@@ -99,8 +99,9 @@ func build(n: Dictionary, width: float) -> Control:
 # ------------------------------------------------------------------ pieces
 func _icon_ids(d, out: Array = []) -> Array:
 	if d is Dictionary:
-		if d.has("ic") and d.ic is Dictionary and d.ic.has("k") and str(d.ic.k) != "":
-			out.append(str(d.ic.k))
+		for ik in ["ic", "boss"]:   # a road's last door shows its boss's face
+			if d.get(ik) is Dictionary and str(d[ik].get("k", "")) != "":
+				out.append(str(d[ik].k))
 		for k in d:
 			if k == "body" or k == "bulk" or k == "card" or k == "acts" or k == "rest" or k == "info" or k == "act" or k == "extra" or k == "lines" or k == "det":
 				out.append_array(page.icon_ids(d[k]))
@@ -2553,7 +2554,8 @@ func _cb_plate(w: float, h: float, edge: Color) -> Button:
 func _cb_tile(t: Dictionary, px := 64.0, named := false) -> Button:
 	var on := bool(t.get("on", true))
 	var ans := bool(t.get("ans", false))
-	var b := _cb_plate(px, 82.0 if named else px, Gothic.GOLD if ans else Color("4a3d2c"))
+	var elder := named and t.has("nick")   # its name takes a line of its own, the power up to two
+	var b := _cb_plate(px, (98.0 if elder else 82.0) if named else px, Gothic.GOLD if ans else Color("4a3d2c"))
 	b.set_meta("rule_off", not on)
 	b.disabled = not on
 	var tip := str(t.name)
@@ -2585,9 +2587,9 @@ func _cb_tile(t: Dictionary, px := 64.0, named := false) -> Button:
 		name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		name_l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 		name_l.position = Vector2(2, 45)
-		name_l.size = Vector2(px - 4, 34)
+		name_l.size = Vector2(px - 4, 50 if elder else 34)
 		name_l.clip_text = true
-		name_l.max_lines_visible = 2
+		name_l.max_lines_visible = 3 if elder else 2
 		name_l.add_theme_constant_override("line_spacing", TILE_GAP)
 		name_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_fit(name_l)
@@ -3727,7 +3729,7 @@ const SUB_SIGN := {"gates": ["own", "gate"], "vmap": ["own", "map"], "tower": ["
 	"library": ["own", "h-ledger"], "pantheon": ["rec", "ending"], "skills": ["rec", "streak"], "gear": ["cb", "guard"],
 	"hforge": ["rec", "hoard"], "brew": ["vessel", "oil"], "scars": ["rec", "survive"], "purse": ["coin", "gold"],
 	"lore": ["own", "h-ledger"], "mem": ["rec", "skull"], "titles": ["rec", "level"], "rec": ["rec", "asc"],
-	"hist": ["rec", "ending"], "bes": ["rec", "slain"], "codex": ["own", "h-ledger"], "help": ["own", "help"],
+	"hist": ["rec", "ending"], "bes": ["rec", "slain"], "codex": ["own", "h-ledger"], "help": ["own", "help"], "cycle": ["rec", "ending"],
 	"buy": ["coin", "gold"], "sell": ["rec", "skull"], "forge": ["rec", "hoard"], "altar": ["cb", "mend"], "spirits": ["coin", "spirits"]}
 
 

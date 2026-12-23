@@ -2388,6 +2388,16 @@ static func tryRaise(id = null, salt = null, bench = null):
 static func bodyValue(c = null):
 	return J.add(J.add((((1000.0 if J.t((c.get("boss") if c is Dictionary else J.g(c, "boss"))) else 0.0) + (300.0 if J.t((c.get("elite") if c is Dictionary else J.g(c, "elite"))) else 0.0)) + (J.n((c.get("rankI") if c is Dictionary else J.g(c, "rankI"))) * 50.0)), (c.get("lvl") if c is Dictionary else J.g(c, "lvl"))), (500.0 if J.t((c.get("free") if c is Dictionary else J.g(c, "free"))) else 0.0))
 
+## Whether "Raise the best" would try any body at all: enough mana for one of them, and nothing that forbids it.
+static func canRaiseAny() -> bool:
+	if J.t(L_GameAbbey.quietLocked()):
+		return false
+	var mana := J.n(J.g(J.g(L_GameData.S, "player"), "mana"))
+	for c in J.iter(J.g(J.g(L_GameData.S, "run"), "corpses")):
+		if not J.t(J.g(c, "tried")) and not J.t(soulBound(c)) and mana >= J.n(raiseCost(c)):
+			return true
+	return false
+
 static func raiseBest():
 	if (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "raise")):
 		return 0.0
