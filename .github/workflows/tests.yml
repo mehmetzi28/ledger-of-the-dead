@@ -78,6 +78,8 @@ jobs:
             "-- --smoke --keys --do=tower:1 --save=res://tests/fixtures/saves/day101.json" \
             "-- --smoke --keys --do=enter:0 --save=res://tests/fixtures/saves/day26.json" \
             "-- --smoke --do=gintro:on;enter:0 --save=new" \
+            "-- --smoke --night=6 --seed=1 --lang=tr" \
+            "--resolution 1366x768 -- --smoke --night=6 --seed=2" \
           | godot/dev/par.sh "SMOKE OK" 300
 
       - name: Click hunt (random presses on what the client drew; no broken words, no script errors)

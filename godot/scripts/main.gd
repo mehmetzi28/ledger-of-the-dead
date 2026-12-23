@@ -34,6 +34,7 @@ extends Node
 ##   --at=menu --warmup[=card]  the title while the rules compile behind it (=card: New game pressed at once, its
 ##                    loading card shown); --wait=SECS when to shoot (R100)
 ##   --gfx=LEVEL      draw at low, medium or high (tests and shots draw at high otherwise); --perf prints the level (R100)
+##   --night=N        with --smoke: N trial nights through the buttons on the screen; --shot --at=night --steps=W1,C1: a picture of one
 ##   --keys           with --smoke, in town: every home and page opened by its key, and each reopening as it was left
 
 const Arena = preload("res://scripts/arena.gd")
@@ -46,6 +47,7 @@ const ModelS = preload("res://scripts/model.gd")
 const SoundS = preload("res://scripts/sound.gd")
 const PicsS = preload("res://scripts/pics.gd")
 const GuideS = preload("res://scripts/guide.gd")
+const NightS = preload("res://scripts/night.gd")
 const Saves = preload("res://scripts/saves.gd")   # C1: the save files on disk
 const SETTINGS_PATH := "user://settings.json"
 const UI_ONLY := ["asort", "view", "mdet", "mtab", "renameo", "rename", "renamex", "keys", "lostv", "settings", "spell"]
@@ -125,6 +127,13 @@ func _ready() -> void:
 			_new_game()
 		await get_tree().create_timer(float(opts.get("wait", 1.0))).timeout
 		await _shot()
+	elif opts.has("shot") and opts.get("at") == "night":
+		Bridge.start()
+		await _night_play(str(opts.get("steps", "")).split(",", false))
+		await get_tree().create_timer(float(opts.get("wait", 1.5))).timeout
+		await _shot()
+	elif opts.has("smoke") and opts.has("night"):
+		_night_smoke.call_deferred()
 	elif opts.has("smoke") or opts.has("shot") or opts.has("listen") or opts.has("hunt"):
 		_auto.call_deferred()
 	elif opts.has("save"):
@@ -619,6 +628,8 @@ func _show_options(again := false) -> void:
 		var to_title := _button(T("Main menu"), func(): _leave_to_menu())
 		to_title.tooltip_text = Gothic.wrap_tip(T("Saves your game and goes back to the title screen." if state.get("mode") == "town"
 				else "Goes back to the title screen. Continue starts from your last time in town, not from this fight."))
+		if _night:
+			to_title.tooltip_text = Gothic.wrap_tip(T("Goes back to the title screen. This night is not kept."))
 		to_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		head.add_child(to_title)
 	var close := _button(T("Close"), func(): _close_options())
@@ -973,6 +984,7 @@ func _show_menu() -> void:
 	if busy:
 		return
 	_save_now()
+	_night_end()
 	state = {}
 	_guide.show_card({}, "menu")   # the guide's card stays with its game, not over the title
 	arena.set_theme(-1)
@@ -1008,6 +1020,8 @@ func _title_screen() -> void:
 	# the column shrinks to stay above the keys at the foot: at 115% and 130% interface size, or with Bring a save
 	# open, Options and Quit fell off the screen
 	var fit := func():
+		if _title == null:   # the title is going: the night or a game has begun
+			return
 		var top := minf(86.0, _title.size.y * 0.0956)
 		var need := col.get_combined_minimum_size().y
 		var k := clampf((_title.size.y - top - 76.0) / maxf(1.0, need), 0.45, 1.0)
@@ -1084,6 +1098,7 @@ func _title_screen() -> void:
 	more.custom_minimum_size = Vector2(380, 0)
 	more.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	more.add_theme_constant_override("separation", 6)
+	big.call(T("One night in the Crypt"), func(): _night_begin(), T("A trial. Your saved game is not touched."))
 	big.call(T("Bring a save"), func(): more.visible = not more.visible)
 	col.add_child(more)
 	for old in Saves.kept():   # games another one took the place of
@@ -1190,6 +1205,64 @@ func _new_game() -> void:
 	_scrolls.clear()
 	_at = ""
 	await _apply(Bridge.call_cmd({"cmd": "new_game"}))
+
+
+# ----------------------------------------------------------------------- the trial night (scripts/night.gd)
+var _night: NightS
+
+## One night in the Sunken Crypt: a game of its own that is never written down. The rules hold it beside nothing: the
+## title is behind it, so no run is open, and Continue reads the save from the disk.
+func _night_begin(seed_ := -1, nights := int(_settings().get("nights", 0))) -> void:
+	if _night or busy or not await _rules_ready():
+		return
+	Bridge.call_cmd({"cmd": "lang", "v": _menu_lang})
+	_tr_cache.clear()
+	Bridge.keep_notes(true)
+	_night_notes = Bridge.notes_path
+	Bridge.notes_path = ""
+	if not _test_run():
+		_save_setting("nights", nights + 1)
+	state = {"mode": "night", "lang": _menu_lang}
+	_sync_locale(state.lang)
+	if _title and is_instance_valid(_title):
+		_title.queue_free()
+		_title = null
+	_log.clear()
+	_set_battle_ui(false)
+	_night_ui()
+	arena.set_theme(1)
+	arena.sync({"mode": "town"}, false)
+	_night = NightS.new(self, nights, seed_)
+	add_child(_night)
+
+var _night_notes := ""
+
+
+## None of the town's screens while you walk the Crypt.
+func _night_ui() -> void:
+	for c in [_top, _hero_box.get_parent(), _sheet, _rail_panel, _chips]:
+		c.visible = false
+
+
+## Puts the night away and gives the rules back as they were.
+func _night_end() -> void:
+	if _night == null:
+		return
+	remove_child(_night)
+	_night.queue_free()
+	_night = null
+	Bridge.call_cmd({"cmd": "night", "do": "end"})
+	Bridge.notes_path = _night_notes
+	arena.visible = true
+	arena.cam.make_current()
+	_top.visible = true
+	state = {}
+
+
+func _night_again() -> void:
+	_night_end()
+	await get_tree().process_frame
+	_night_begin()
 
 
 ## R100, for the smoke test: Low puts out all but four point lights and every light's shadows but the sun's off,
@@ -1458,6 +1531,15 @@ func _apply(res: Dictionary) -> void:
 	Sound.set_music(state.get("music", {}))
 	busy = true
 	_set_acts_enabled(false)
+	if mode == "night":   # a fight of the trial night is over: the last blows, then back to the walk
+		await arena.play(events, speed, func(ev): _log_line(ev.m, ev.c))
+		arena.sync({"mode": "town"}, false)
+		busy = false
+		_set_battle_ui(false)
+		_night_ui()
+		_hide_banner()
+		await _night.fought(state.night)
+		return
 	var intro := {}
 	var gate := -1
 	if state.has("run") and mode != "town":
@@ -1489,6 +1571,8 @@ func _apply(res: Dictionary) -> void:
 		if bool(r.get("boss", false)):
 			if intro.is_empty():   # (else R97: the boss's entrance, once the fight's own screen is up: the end of this function)
 				_show_banner(T("Boss"), BAD)
+		elif _night:
+			pass
 		elif int(r.get("rooms", 0)) == 1 or str(r.get("place", "")) == "siege":   # a floor or a depth: its own name says more than "Room 1/1"
 			_show_banner(str(r.get("gate", "")), GOLD, true)
 		elif int(r.get("rooms", 0)) > 0:
@@ -1943,12 +2027,18 @@ func _on_unit(key: String) -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		if state.get("mode") == "night":
+			_night.wheel(0.92 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1.08)
+			return
 		arena.zoom_by(0.9 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1.1)   # the wheel brings the field closer
 		return
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F11:
 		var fs := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if fs else DisplayServer.WINDOW_MODE_FULLSCREEN)
 		_save_setting("fullscreen", not fs)
+		return
+	if state.get("mode") == "night" and e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		_night.click()
 		return
 	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and _tray_open != "":
 		_open_tray("")
@@ -1965,6 +2055,10 @@ func _unhandled_input(e: InputEvent) -> void:
 	if _opts_layer and is_instance_valid(_opts_layer):
 		return
 	if _guide.covering() or e.ctrl_pressed or e.alt_pressed or e.meta_pressed:
+		return
+	if state.get("mode") == "night":
+		if _night.key(e):
+			get_viewport().set_input_as_handled()
 		return
 	var key := OS.get_keycode_string(e.keycode)
 	if state.get("mode") != "battle" and _page_key(e):
@@ -2134,7 +2228,7 @@ func _set_battle_ui(on: bool) -> void:
 	_acts_panel.visible = on
 	_log_panel.visible = on and arena.log_open
 	_vitals.visible = on
-	_pips.visible = on
+	_pips.visible = on and _night == null
 	_corner.visible = on
 	_tell.visible = on
 	_hero_box.get_parent().visible = state.has("hero") and not on
@@ -2452,6 +2546,14 @@ func _set_lang(v: String) -> void:
 	if busy:
 		return
 	_save_setting("lang", v)
+	if state.get("mode") == "night":   # the night is drawn again in the other language where it stands
+		Bridge.call_cmd({"cmd": "lang", "v": v})
+		_menu_lang = v
+		_tr_cache.clear()
+		state["lang"] = v
+		_sync_locale(v)
+		_night.redraw()
+		return
 	_menu_lang = v   # the title, once the game is left, speaks it too
 	await _apply(Bridge.call_cmd({"cmd": "lang", "v": v}))
 
@@ -3448,6 +3550,90 @@ func _shot() -> void:
 	img.save_png(str(opts.shot))
 	print("screenshot: " + str(opts.shot))
 	_leave(0)
+
+
+## --shot --at=night[ --steps=W1,C1,...][ --seed=N][ --lang=tr]: the trial night after these presses: W a room to walk to
+## (M: the picture is taken on the way), C a choice (from 0), R/B/L what to do with a body, G burn one of yours by name, V win the fight, X flee it, U climb out.
+func _night_play(steps: Array) -> void:
+	NightS.Crypt.rush = 12.0
+	await _night_begin(int(opts.get("seed", 1)))
+	for s in steps:
+		await get_tree().process_frame
+		var a := str(s).substr(1)
+		match str(s).left(1):
+			"W": await _night.walk(int(a))
+			"M":   # on the way there, half a second in
+				NightS.Crypt.rush = 1.0
+				_night.walk(int(a))
+				await get_tree().create_timer(0.5).timeout
+			"C": await _night.choose(int(a))
+			"R": await _night.body("raise")
+			"B": await _night.body("burn")
+			"L": await _night.body("leave")
+			"G": await _night.burn(a)
+			"F": await _night.fight()
+			"V": await _apply(Bridge.call_cmd({"cmd": "night", "do": "win"}))
+			"X": await _apply(Bridge.call_cmd({"cmd": "night", "do": "flee"}))
+			"U": await _night.leave()
+			"P": _night.hud.find_children("*", "Button", true, false).filter(func(b): return b.get_meta("who", "") == a)[0].pressed.emit()
+
+
+## --smoke --night=N[ --lang=tr][ --seed=S]: N nights played through the buttons on the screen, any that can be pressed;
+## the fights are half fought, half decided. Looks for words left in English, a screen with nothing to press, a
+## panel off the screen, and that the title comes back with the rules as they were.
+func _night_smoke() -> void:
+	Bridge.start()
+	NightS.Crypt.rush = 40.0
+	speed = 40.0
+	var rnd := RandomNumberGenerator.new()
+	rnd.seed = int(opts.get("seed", 1))
+	var ends := []
+	var bad := []
+	_show_menu()
+	for n in int(opts.night):
+		await _night_begin(rnd.randi() % 1000, n)
+		var idle := 0
+		var presses := 0
+		while _night.rules.over == "" and presses < 400 and bad.is_empty():
+			await get_tree().process_frame
+			if busy or _night.busy or _night.crypt.walking:
+				idle += 1
+				if idle > 2000:
+					bad.append("nothing happened for 2000 frames (room %d, %s)" % [_night.rules.at, state.get("mode")])
+				continue
+			idle = 0
+			presses += 1
+			if state.get("mode") == "battle":
+				if rnd.randf() < 0.12:
+					await _apply(Bridge.call_cmd({"cmd": "night", "do": ["win", "win", "flee"][rnd.randi() % 3]}))
+				else:
+					await _press("act", "strike")
+				continue
+			var hud: Control = _night.hud
+			for l in hud.find_children("*", "Label", true, false):
+				if l.is_visible_in_tree() and not get_viewport().get_visible_rect().grow(2).encloses(l.get_global_rect()):
+					bad.append("off the screen: %s %s" % [l.text, l.get_global_rect()])
+				if _lg() == "tr" and RegEx.create_from_string("\\b(the|you|and|light|his|with)\\b").search(l.text.to_lower()):
+					bad.append("not in Turkish: " + l.text)
+			var bs: Array = hud.find_children("*", "Button", true, false).filter(func(b): return b.is_visible_in_tree() and not b.disabled and not b.text.contains("(Esc)") and not b.is_queued_for_deletion())
+			var on: Array = bs.filter(func(b): return not b.has_meta("who"))
+			if on.is_empty():
+				bad.append("nothing to press in room %d" % _night.rules.at)
+				break
+			(bs if rnd.randf() < 0.1 else on).pick_random().pressed.emit()
+		ends.append(_night.rules.over)
+		await get_tree().process_frame
+		_leave_to_menu()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		if _night != null or not state.is_empty() or _title == null or not arena.visible:
+			bad.append("the title did not come back")
+	for b in bad:
+		printerr("SMOKE FAIL: " + b)
+	print("nights: ", ends)
+	if bad.is_empty():
+		print("SMOKE OK")
+	_leave(0 if bad.is_empty() else 1)
 
 
 # ------------------------------------------------------------------ R75: a fighter looked at

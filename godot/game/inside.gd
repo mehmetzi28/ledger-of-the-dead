@@ -14,6 +14,7 @@ const L_GameGuide = preload("res://game/game_guide.gd")
 const L_GameKits = preload("res://game/game_kits.gd")
 const L_GameMap = preload("res://game/game_map.gd")
 const L_GameModes = preload("res://game/game_modes.gd")
+const L_GameNight = preload("res://game/game_night.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GamePlaylog = preload("res://game/game_playlog.gd")
@@ -145,7 +146,7 @@ static func _top():
 	var _f41 = func(c_13 = null):
 		press(J.g(c_13, "a"), J.g(c_13, "k"))
 		return {}
-	CMDS = {"seed": _f23, "hello": _f26, "state": _f27, "new_game": _f28, "load_json": _f29, "load_code": _f30, "export": _f31, "type": _f32, "icons": _f33, "svgs": _f35, "tr": _f38, "lang": _f40, "press": _f41, "plog": func(_c = null): return {"text": L_GamePlaylog.plogExport(), "day": J.g(L_GameData.S, "day")}}
+	CMDS = {"night": func(c_n = null): return L_GameNight.cmd(c_n), "seed": _f23, "hello": _f26, "state": _f27, "new_game": _f28, "load_json": _f29, "load_code": _f30, "export": _f31, "type": _f32, "icons": _f33, "svgs": _f35, "tr": _f38, "lang": _f40, "press": _f41, "plog": func(_c = null): return {"text": L_GamePlaylog.plogExport(), "day": J.g(L_GameData.S, "day")}}
 	var _f50 = func(cmd_ = null):
 		J.set_len(TL, 0.0)
 		var f_2 = J.gi(CMDS, ((cmd_.get("cmd") if cmd_ is Dictionary else J.g(cmd_, "cmd")) if (cmd_ is Array or cmd_ is Dictionary or (cmd_ and cmd_ == cmd_)) else cmd_))
@@ -356,6 +357,7 @@ static func wx_now() -> Dictionary:
 	return out
 
 static func state():
+	if L_GameNight.on and not J.eq(L_GameData.S.get("mode"), "battle"): return L_GameNight.state()   # the trial night walks on screens of its own
 	var P_ = L_GameData.S.get("player")
 	var r = L_GameData.S.get("run")
 	var _f1 = func(m = null):

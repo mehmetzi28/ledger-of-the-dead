@@ -57,7 +57,8 @@ tables, and the client's own few words go through them too (`tr`). Nothing is tr
 ```
 godot --headless --path godot --import          # once, and after adding a class_name (or Godot hangs on a parse error)
 godot --headless --path godot -- --smoke        # loads the day 26 save, fights a room, checks the field, goes home
-python3 godot/dev/tests_par.py [filter]                              # the 807 game tests, one Godot per core (GODOT=path, J=n)
+godot --headless --path godot -- --smoke --night=6 [--seed=S] [--lang=tr]   # whole trial nights through the buttons on the screen
+python3 godot/dev/tests_par.py [filter]                              # the 811 game tests, one Godot per core (GODOT=path, J=n)
 godot --headless --path godot -s res://dev/tests.gd [-- filter]     # the same on one core (--shard=k/n: every n-th test)
 godot --headless --path godot -s res://dev/bots.gd -- '{"bots":2,"days":30,"modes":["market"]}'   # the balance bot
 python3 godot/dev/duels_par.py '{"trials":1}' OUT/*.saves   # the rival and sieges from bot saves, in minutes (saves: bots_par.py with "saveAt")
@@ -130,8 +131,8 @@ file was played by hand on Mehmet's PC (R103: title, Continue, options, a fight,
 A release build used to crash on quitting once the rules were compiled (a double free in the engine's clean-up of the
 rules' scripts; the editor and debug builds were fine). `main._leave` now ends a release build without that clean-up;
 saves and settings are on disk by then. In a build the rules are stored as compressed tokens but still
-compile behind the title: about 14 s on Mehmet's PC, against ~35 s from source, both before the rules files
-preloaded each other (`dev/preloads.py`; "Load times" in docs/design/07-godot.md).
+compile behind the title: about 2 s on Mehmet's PC (14 s before the rules files
+preloaded each other, `dev/preloads.py`; "Load times" in docs/design/07-godot.md).
 
 ## Graphics quality
 

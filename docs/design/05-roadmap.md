@@ -112,6 +112,14 @@ Mehmet named "Menus and text" the weakest part and chose to **redesign the layou
 **C1** (a lost save is the worst bug a game can have), **O2 with its trial body** (it settles the look of everything
 after it) and **B1** (the page every run starts from).
 
+## Being tried: deeper gates
+
+Mehmet, 2026-12-23, asked for something bigger, with dungeons that matter as in Darkest Dungeon, and said yes to the
+plan: one long night replaces the three daily runs, the lantern is the one resource, a hunter walks each gate, minions
+have wishes, each gate keeps a secret, and the town shrinks to serve it. The first step is a trial beside the game: one
+night in the Sunken Crypt ([systems/18-one-night.md](systems/18-one-night.md)). What follows it waits for Mehmet to play
+it; nothing in the game itself changes before that.
+
 ## Phases
 
 Phase 11 rounds join this table as they merge.

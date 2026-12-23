@@ -31,6 +31,7 @@ const L_GameMakes = preload("res://game/game_makes.gd")
 const L_GameMap = preload("res://game/game_map.gd")
 const L_GameModes = preload("res://game/game_modes.gd")
 const L_GameNemesis = preload("res://game/game_nemesis.gd")
+const L_GameNight = preload("res://game/game_night.gd")
 const L_GamePacing = preload("res://game/game_pacing.gd")
 const L_GamePantheon = preload("res://game/game_pantheon.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
@@ -1342,6 +1343,9 @@ static func gateCleared(r = null):
 	return J.m_round((J.n(J.g(J.gi(L_GameData.RK, di), "clear")) * J.n(fk)))
 
 static func roomWon():
+	if L_GameNight.on:   # the trial night has its own ending to a fight
+		L_GameNight.over("won")
+		return null
 	if J.t(L_GameFights.rankHeld(L_GameData.S.get("run"))):
 		return null
 	L_GameFights.fgWaveDone(L_GameData.S.get("run"))
@@ -1490,6 +1494,9 @@ static func roomWon():
 	L_GameData.S["mode"] = "raise"
 
 static func defeat():
+	if L_GameNight.on:
+		L_GameNight.over("fell")
+		return null
 	J.fcall(L_Scenes.sfx, ["death"])
 	var r = L_GameData.S.get("run")
 	if J.t((r.get("siege") if r is Dictionary else J.g(r, "siege"))):
@@ -1750,6 +1757,9 @@ static func returnTown():
 	J.fcall(L_GamePlayer.save, [])
 
 static func flee():
+	if L_GameNight.on:
+		L_GameNight.over("fled")
+		return null
 	if (not J.eq(L_GameData.S.get("mode"), "battle")):
 		return null
 	if J.t(J.g(L_GameData.S.get("run"), "siege")):
