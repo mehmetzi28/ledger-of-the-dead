@@ -47,7 +47,7 @@ flowchart LR
 | A fight, the yard, every gate room, the Tower, the Rift, sieges | `arena.gd` | A perspective camera from the front in a fight (your side left), isometric orthographic at the camp and on the maps (R101); hit feel in `_hit_feel`. Rooms are dressed from the art packs ([08-art.md](08-art.md)). Turn cues play in order: lunges, casts, blows (`_blow` per role), hits, falls, raises. |
 | Each fighter | `figure.gd` (bars, signs, intent, hover) over `model.gd` (the body) | `kaykit.gd` picks a KayKit or Quaternius body; bodies with no pack match are built in code. Paintings (`--figures=paintings`) are the fallback look. |
 | The valley map and the town plan | `world.gd` | Built once per land signature and cached; the party and the town's walkers are live on top. Light follows the watches left. |
-| Pages (town tabs, the Codex, reference text) | `page.gd` | Laid out from the layout tree that `page_reader.gd` makes from the page's HTML and the styles in `page_css.gd`. Drawn in steps of ~35 ms a frame. |
+| Pages (town tabs, the Codex, reference text) | `page.gd` | Laid out from the layout tree that `page_reader.gd` makes from the page's HTML and `page_style.gd` from the styles in `page_css.gd`. Drawn in steps of ~35 ms a frame. |
 | Native screens (market, army, items, skills, gates, bestiary, titles, raise, doors, records, memorial, purse, pit, temple, crypt, garden, forge, tower, trial, rail, dawn, notices...) | `screens.gd` (client) from `L_Screens` data (rules) | A page builder hands a screen's data to `L_Screens`; the page marks the spot with `<lotdscreen k=..>`. `--pages` turns native screens off. |
 | The fight's command bar | `screens.gd` `cmdbar` from `state.cmdbar` | Number keys 1-9 follow the web order. Hovering a tile shows its card. Elders' powers and orders fold into trays (R115). |
 | The hero plate, top chips, weather sign | `hud.gd` | |
@@ -63,6 +63,13 @@ hot spots in `native.gd` and `page_reader.gd` (save JSON, fight blocks, styles, 
 pages that only rebuild changed blocks and reuse unchanged boxes (`pool_begin/pool_end`), big pages drawn in steps, and
 music and ambience built on worker threads. `python3 godot/dev/profile.py` gives a per-function profile on a fixed
 command script. The biggest costs left: the save, `view0`, the Codex hash and the title count.
+
+C5 (plain GDScript, same results): the page reader and its styles (`page_reader.gd`, `page_style.gd`) are typed code
+with no JavaScript values left, and their translated twins are gone (about 2,400 lines fewer). A page is read in about
+half the time, a fight screen's buttons in a seventh, and the game starts 0.6 s sooner (the stylesheet is read by
+patterns, not letter by letter). How it was checked: every text the old reader was given in 1,000 random presses on
+the day 26 and day 101 saves, in both languages (19,000 texts), gave the same trees; so did the answers to the command
+script.
 
 R108 (rules speed, same results): `xb(k)` skips the sources whose tables can never give `k` (`_xb_mask`, built from the
 tables and rebuilt if one is replaced), `setsB` remembers both set bonuses per key until the worn ids change, `_scarV`
