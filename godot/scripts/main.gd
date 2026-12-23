@@ -798,7 +798,7 @@ func _show_options(again := false) -> void:
 	# --- Controls
 	# the keys as key caps, each with what it does
 	pages["Controls"].columns = 4   # B7: two keys to a line
-	for k in [["1 – 3", "Strike, Soul Siphon, Bone Ward"], ["1 – 5", "In town: the five homes"], ["4 – 9", "Skills"], ["Shift  1 – 9", "In town: the home's pages"],
+	for k in [["1 – 3", "Strike, Soul Siphon, Bone Ward"], ["1 – 0", "In town: the ten pages"], ["4 – 9", "Skills"], ["Shift  1 – 9", "In town: the parts of a page"],
 			["A  S  D ...", "The other skills"], ["Enter", "The page's main button"], ["Q  W  E  T", "Potions"], ["Space", "Raise the dead"], ["Z  X  C  V", "Orders"],
 			["R", "Ultimate"], ["G", "Guard"], ["T", "Signature"], ["Tab", "Next target"], ["L", "Fight log"], [T("Mouse wheel"), "Bring the field closer"],
 			["F11", "Full screen"], ["Esc", "Options"]]:
@@ -2155,12 +2155,13 @@ func _digit(e: InputEventKey) -> int:
 	return -1
 
 
-## 1 to 5: a home; Shift and a number: a page of the open home; Enter: what the page is for; Space: raise the dead;
+## 1 to 0: one of the ten pages; Shift and a number: a part of it; Enter: what the page is for; Space: raise the dead;
 ## R: try again. True when the key was used.
 func _page_key(e: InputEventKey) -> bool:
 	var mode := str(state.get("mode", ""))
 	var d := _digit(e)
-	if mode == "town" and d > 0:
+	if mode == "town" and d >= 0:
+		d = 10 if d == 0 else d
 		var scr: Dictionary = state.get("screens", {}) if state.get("screens") is Dictionary else {}
 		var tabs: Array = scr.get("hsubs" if e.shift_pressed else "homes", {}).get("tabs", []).filter(func(t): return str(t.a) == "tab")
 		if d <= tabs.size() and bool(tabs[d - 1].get("on", true)):
@@ -3235,7 +3236,7 @@ func _smoke_keys() -> String:
 	for h in state.screens.homes.tabs.size():
 		if str(state.screens.homes.tabs[h].a) != "tab":
 			continue
-		await key.call(KEY_1 + h)
+		await key.call(KEY_1 + h if h < 9 else KEY_0)
 		if not state.screens.homes.tabs[h].get("sel", false):
 			return "the %d key does not open %s" % [h + 1, state.screens.homes.tabs[h].label]
 		var subs: Array = state.screens.get("hsubs", {}).get("tabs", [])

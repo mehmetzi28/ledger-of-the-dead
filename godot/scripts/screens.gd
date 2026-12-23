@@ -3722,6 +3722,7 @@ func _tower(d: Dictionary, width: float) -> Control:   # ten stretches of ten fl
 # ------------------------------------------------------------------ Home tabs (R67)
 const Hud = preload("res://scripts/hud.gd")
 # a sub-tab's sign: [helper, key] (rec = _rec_glyph, cb = _cb_glyph, coin = _coin_glyph, vessel = _vessel, own = _home_glyph)
+const HOME_SIGN := {"h-pit": ["rec", "traits"], "h-forge": ["rec", "hoard"], "h-market": ["coin", "gold"], "h-lib": ["rec", "rewrite"], "h-temple": ["crypt", "shrine"]}
 const SUB_SIGN := {"gates": ["own", "gate"], "vmap": ["own", "map"], "tower": ["rec", "tower"], "rift": ["rec", "rift"],
 	"trial": ["rec", "asc"], "war": ["cb", "spear"], "army": ["rec", "minion"], "charms": ["cb", "ward"],
 	"fuse": ["rec", "traits"], "workshop": ["cb", "guard"], "garden": ["rec", "souls"], "town": ["own", "h-necro"],
@@ -3737,8 +3738,20 @@ func _homes(d: Dictionary, width: float) -> Control:   # the home tabs as emblem
 	var top := str(d.get("kind", "")) == "homes"
 	var row: Container
 	if top:
-		row = HBoxContainer.new()
-		row.add_theme_constant_override("separation", 2)
+		var n: int = d.get("tabs", []).size()
+		var most := 0.0   # the widest name at the smallest size: where ten of them do not fit side by side, two rows
+		var hf: Font = Gothic.heading_font() if width >= 700.0 else Gothic.strong_font()
+		for t in d.get("tabs", []):
+			if str(t.get("a", "")) != "keys":
+				most = maxf(most, hf.get_string_size(str(t.get("label", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NUM).x)
+		if most + 14.0 > (width - 38.0) / maxf(1.0, n - 1.0):
+			row = GridContainer.new()
+			row.columns = ceili(n / 2.0)
+			row.add_theme_constant_override("h_separation", 2)
+			row.add_theme_constant_override("v_separation", 2)
+		else:
+			row = HBoxContainer.new()
+			row.add_theme_constant_override("separation", 2)
 	else:
 		row = HFlowContainer.new()
 		row.add_theme_constant_override("h_separation", 5)
@@ -3789,9 +3802,10 @@ func _homes(d: Dictionary, width: float) -> Control:   # the home tabs as emblem
 			_fit(lab)
 			var hk := str(k)
 			if not keyb:
-				g.draw.connect(func(): _home_glyph(g, hk, Vector2(17, 14), 12.0, col))
+				var hs: Array = HOME_SIGN.get(hk, ["own", hk])
+				g.draw.connect(func(): match_sign(g, str(hs[0]), str(hs[1]), Vector2(17, 14), 12.0 if hs[0] == "own" else 11.0, col))
 				homes_n += 1   # B7: its key, small in the corner
-				var cap := str(homes_n)
+				var cap := str(homes_n % 10)
 				b.draw.connect(func(): b.draw_string(Gothic.strong_font(), Vector2(7, 16), cap, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NUM, Gothic.DIM if not sel else Gothic.GOLD.darkened(0.2)))
 				b.tooltip_text = Gothic.wrap_tip("%s (%s)" % [str(t.get("label", "")), cap])
 		else:
@@ -3902,7 +3916,7 @@ func match_sign(ci: CanvasItem, kind: String, k: String, c: Vector2, r: float, c
 		_home_glyph(ci, k, c, r, col)
 
 
-func _home_glyph(ci: CanvasItem, k: String, c: Vector2, r: float, col: Color) -> void:   # the five homes' emblems
+func _home_glyph(ci: CanvasItem, k: String, c: Vector2, r: float, col: Color) -> void:   # the pages' emblems
 	var dk := col.darkened(0.45)
 	if k == "h-valley" or k == "gate":   # two peaks and a gate between them
 		ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-1.3, 0.9) * r, c + Vector2(-0.6, -0.7) * r, c + Vector2(0.1, 0.9) * r]), dk)

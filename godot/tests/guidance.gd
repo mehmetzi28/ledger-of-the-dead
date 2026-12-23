@@ -888,7 +888,7 @@ static func _top():
 				J.fcall(ok_3, [J.mc_test(_RE32, h_15)])
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "market"
 				else: J.sk(L_UiIcons.ui, "tab", "market")
-				J.fcall(ok_3, [J.mc_test(_RE30, J.fcall(renderAll_3, ["two, the Necropolis"]))])
+				J.fcall(ok_3, [J.mc_test(J.re("data-k=\"h-necro\"", ""), J.fcall(renderAll_3, ["two, the Town page"]))])
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
 				else: J.sk(L_UiIcons.ui, "tab", "gates")
 				J.fcall(clears, [3.0])

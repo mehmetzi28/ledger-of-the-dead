@@ -122,7 +122,7 @@ static func bldExtra(k = null):
 	if (k is String and k == "embalm"):
 		h = J.add(h, psSaltBtn())
 	if ((k is String and k == "workshop") and J.t(L_GameWorkshop.consOpen())):
-		h = (J.s(h) + "<p class=\"u-sub\">Sew and cut: <button class=\"linkbtn\" data-a=\"tab\" data-k=\"workshop\">the Workshop page in the Army</button>.</p>")
+		h = (J.s(h) + "<p class=\"u-sub\">Sew and cut: <button class=\"linkbtn\" data-a=\"tab\" data-k=\"workshop\">the Workshop, on the Flesh Pit page</button>.</p>")
 	if (k is String and k == "yard"):
 		h = J.add(h, J.add(psDrillHTML(), retireHTML()))
 	if (((k is String and k == "yard") and J.t(L_GameTown2.hasSpec("yard", 5.0, "b"))) and J.t(J.length_((L_GameData.S.get("reserve") if J.t(L_GameData.S.get("reserve")) else [])))):

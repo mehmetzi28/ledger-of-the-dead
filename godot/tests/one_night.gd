@@ -198,7 +198,14 @@ static func _top() -> void:
 			L_GameNight.cmd({"do": "join", "who": {"id": "x0", "n": "The tall one", "k": "Skeleton Guard", "hp": 0.6}})
 			L_GameNight.cmd({"do": "keep", "walk": r.keep()})
 			if cut:   # the game is closed and opened again
+				S_ = L_GameData.S
+				S_.player.hp = 50.0
+				var how := func(): return str([L_GameData.S.day, L_GameData.S.player.hp, L_GameData.S.army.map(func(m): return [m.uid, m.hp])])
+				for m in S_.army:
+					m.hp = J.m_ceil(m.maxHp * 0.5)
+				var before: String = how.call()
 				load_.call(L_Inside.save_text())
+				J.fcall(eq, [how.call(), before, "nobody is healed and no day passes"])
 				st = L_Inside.state()
 				J.fcall(eq, [st.mode, "night"])
 				J.fcall(eq, [st.night.dead.size(), 4, "three of yours and the one raised"])

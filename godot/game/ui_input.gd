@@ -72,7 +72,7 @@ static func _top():
 	var _f2 = func(k_1 = null):
 		return L_GameRuns.unequip(k_1)
 	var _f3 = func(k_2 = null):
-		if (((k_2 is String and k_2 == "ledger") and J.t(L_UiIcons.ui.get("ledger"))) and J.eq(L_UiScreens.homeOf(L_UiIcons.ui.get("ledger")), (L_UiScreens.HOMES[4] if L_UiScreens.HOMES is Array and L_UiScreens.HOMES.size() > 4 else J.gi(L_UiScreens.HOMES, 4.0)))):
+		if (((k_2 is String and k_2 == "ledger") and J.t(L_UiIcons.ui.get("ledger"))) and J.eq(L_UiScreens.homeOf(L_UiIcons.ui.get("ledger")), L_UiScreens.HOMES[-1])):
 			k_2 = L_UiIcons.ui.get("ledger")
 		if J.t(L_UiScreens.tabGo(k_2)):
 			L_Screens.leave_dawn()   # B7
@@ -257,7 +257,7 @@ static func _top():
 			return null
 		L_UiIcons.ui["confirm"] = null
 		var n_1 = L_GameTown2.respec()
-		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (J.s(n_1) + " stat points come back to you. Spend them on the Hero home."), "c": "ok"} if (n_1 is Array or n_1 is Dictionary or (n_1 and n_1 == n_1)) else null)
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (J.s(n_1) + " stat points come back to you. Spend them on the Hero page."), "c": "ok"} if (n_1 is Array or n_1 is Dictionary or (n_1 and n_1 == n_1)) else null)
 	var _f50 = func(k_29 = null):
 		L_GameTown2.embKeepId(k_29)
 	var _f51 = func(k_30 = null):

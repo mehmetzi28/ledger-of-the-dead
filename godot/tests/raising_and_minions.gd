@@ -2016,7 +2016,7 @@ static func _top():
 			var c_23 = J.fcall(mkMinion_8, [{"role": "striker", "lvl": 12.0}])
 			var h_14 = J.fcall(renderAll_8, ["gates"])
 			J.fcall(ok_8, [(not J.mc_test(_RE57, h_14)), "no army under the gate list"])
-			J.fcall(ok_8, [LT_GameTests.says(h_14, ["The Army · 3"]), "R40: the Army home, key 2"])
+			J.fcall(ok_8, [LT_GameTests.says(h_14, ["Crypt"]), "the Crypt page, key 2"])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gear"
 			else: J.sk(L_UiIcons.ui, "tab", "gear")
 			J.fcall(ok_8, [(not J.mc_test(_RE57, J.fcall(renderAll_8, ["gear"]))), "none on Gear"])
@@ -2368,7 +2368,7 @@ static func _top():
 			var a_31 = J.fcall(renderAll_9, ["army"])
 			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["army"] = va
 			else: J.sk(L_Scenes.VIEW, "army", va)
-			var _t243 = J.mc_includes(a_31, "Charms")
+			var _t243 = J.mc_includes(J.fcall(renderAll_9, ["army"]), "Pack hunter charm")
 			var _t244 = (J.mc_includes(a_31, "Pack hunter charm") if (_t243 is Array or _t243 is Dictionary or (_t243 and _t243 == _t243)) else _t243)
 			J.fcall(ok_9, [(J.mc_includes(a_31, "Kills 7") if (_t244 is Array or _t244 is Dictionary or (_t244 and _t244 == _t244)) else _t244), "the Army tab"])
 			var _t245 = J.mc_includes(J.fcall(cdx_8, ["kits"]), "Gear-bearer powers")

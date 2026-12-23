@@ -1551,6 +1551,8 @@ static func applyLoaded(g = null):
 	if (not J.is_finite_(pMax()) or J.mc_some(J.mc_concat(L_GameData.S.get("army"), L_GamePhasesTown.benched()), _f3)):
 		J.throw_(J.new_obj("Error", ["bad numbers"]))
 		return null
+	if J.t(L_GameData.S.get("night")):   # a night half walked has spent the whole day, but the day ends only at the stair
+		return
 	if J.le(L_GameData.S.get("watches"), 0.0):
 		endDay()
 	else:
