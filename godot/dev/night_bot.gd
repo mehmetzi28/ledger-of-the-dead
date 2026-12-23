@@ -5,7 +5,7 @@ extends SceneTree
 ## Plans: story (does what your dead ask for), two (learns two things), brute (fights everything, never talks), thief
 ## (loot and out), peek (two rooms and home), wander (any choice at all). Prints how the nights end and what fights cost.
 const Rules := preload("res://scripts/night_rules.gd")
-const GATES := [preload("res://scripts/night_rules_warren.gd"), preload("res://scripts/night_rules_crypt.gd"), preload("res://scripts/night_rules_barrow.gd")]
+const GATES := {0: preload("res://scripts/night_rules_warren.gd"), 1: preload("res://scripts/night_rules_crypt.gd"), 2: preload("res://scripts/night_rules_barrow.gd"), 4: preload("res://scripts/night_rules_orchard.gd")}
 const Bridge := preload("res://scripts/bridge.gd")
 
 var N; var G; var D; var R; var SK; var PL; var K
@@ -139,11 +139,13 @@ func night(s: Rules, plan: String) -> float:
 
 
 func pick(s: Rules, plan: String, ok: Array) -> int:
-	var want := {"story": {"post": 1, "supper": 2, "flood": 1, "chapel": 1, "graves": 0, "vault": 2, "cells": 0, "door": 0, "caught": 0, "gutter": 1, "vats": 1, "sluice": 2, "nest": 1, "hoard": 2, "page": 1, "pantry": 0, "coals": 1, "ring": 1, "hall": 1, "spring": 1, "mounds": 1, "crack": 1, "pile": 1},
-		"two": {"post": 1, "supper": 2, "flood": 2, "chapel": 1, "graves": 2, "vault": 2, "cells": 0, "door": 0, "caught": 1, "gutter": 1, "vats": 0, "sluice": 0, "nest": 1, "hoard": 2, "page": 2, "pantry": 1, "coals": 2, "ring": 0, "hall": 0, "spring": 0, "mounds": 2, "crack": 2, "pile": 0},
-		"brute": {"post": 0, "supper": 0, "flood": 0, "chapel": 0, "graves": 1, "vault": 0, "cells": 1, "door": 1, "caught": 3, "gutter": 0, "vats": 2, "sluice": 1, "nest": 0, "hoard": 0, "page": 2, "pantry": 1, "coals": 0, "ring": 2, "hall": 2, "spring": 0, "mounds": 0, "crack": 2, "pile": 1},
-		"thief": {"post": 1, "supper": 0, "flood": 1, "chapel": 1, "graves": 1, "vault": 0, "cells": 1, "door": 2, "caught": 1, "gutter": 1, "vats": 2, "sluice": 0, "nest": 2, "hoard": 0, "page": 2, "pantry": 1, "coals": 2, "ring": 2, "hall": 2, "spring": 1, "mounds": 0, "crack": 2, "pile": 2},
+	var want := {"story": {"post": 1, "supper": 2, "flood": 1, "chapel": 1, "graves": 0, "vault": 2, "cells": 0, "door": 0, "caught": 0, "gutter": 1, "vats": 1, "sluice": 2, "nest": 1, "hoard": 2, "page": 1, "pantry": 0, "rows": 1, "shed": 1, "ring": 1, "well": 0, "press": 2, "sapling": 1, "hanging": 0, "coals": 1, "hall": 1, "spring": 1, "mounds": 1, "crack": 1, "pile": 1},
+		"two": {"post": 1, "supper": 2, "flood": 2, "chapel": 1, "graves": 2, "vault": 2, "cells": 0, "door": 0, "caught": 1, "gutter": 1, "vats": 0, "sluice": 0, "nest": 1, "hoard": 2, "page": 2, "pantry": 1, "rows": 1, "shed": 0, "ring": 0, "well": 2, "press": 2, "sapling": 1, "hanging": 1, "coals": 2, "hall": 0, "spring": 0, "mounds": 2, "crack": 2, "pile": 0},
+		"brute": {"post": 0, "supper": 0, "flood": 0, "chapel": 0, "graves": 1, "vault": 0, "cells": 1, "door": 1, "caught": 3, "gutter": 0, "vats": 2, "sluice": 1, "nest": 0, "hoard": 0, "page": 2, "pantry": 1, "rows": 0, "shed": 2, "ring": 2, "well": 2, "press": 0, "sapling": 2, "hanging": 1, "coals": 0, "hall": 2, "spring": 0, "mounds": 0, "crack": 2, "pile": 1},
+		"thief": {"post": 1, "supper": 0, "flood": 1, "chapel": 1, "graves": 1, "vault": 0, "cells": 1, "door": 2, "caught": 1, "gutter": 1, "vats": 2, "sluice": 0, "nest": 2, "hoard": 0, "page": 2, "pantry": 1, "rows": 1, "shed": 2, "ring": 2, "well": 2, "press": 0, "sapling": 2, "hanging": 1, "coals": 2, "hall": 2, "spring": 1, "mounds": 0, "crack": 2, "pile": 2},
 		"peek": {"post": 0, "supper": 2, "flood": 1, "chapel": 1, "graves": 1, "vault": 1, "cells": 1, "door": 2, "caught": 1}}
+	if s.scene() == "caught" and s.gate == 4 and plan in ["story", "two"] and ok.has(2):
+		return 2
 	var i: int = want.get(plan, {}).get(s.scene(), -1)
 	return i if ok.has(i) else ok[rnd.randi() % ok.size()]
 

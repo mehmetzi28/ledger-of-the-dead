@@ -1,9 +1,9 @@
 # One night in a gate
 
 A gate as one long night you walk, instead of a run of rooms you click through. Mehmet saw the trial of it and said
-yes to all four questions below (2026-12-23), so the rest of the plan goes ahead ([05-roadmap](../05-roadmap.md)). Three
-gates can be walked so far, the Rat Warren, the Sunken Crypt and the Ashen Barrow. All are nights in your own game
-(below), and a trial of each (`TITLES` in `night.gd`) stands on the title screen, folded under One night in a gate,
+yes to all four questions below (2026-12-23), so the rest of the plan goes ahead ([05-roadmap](../05-roadmap.md)). The
+gates that can be walked so far have a section each. They are nights in your own game (below), and a trial
+of each stands on the title screen under Start a new game (One night in a gate),
 beside the game and not in it: a ready-made
 necromancer (level 9), four named dead, and nothing saved but how many nights were begun (`nights` in
 `user://settings.json`, so the second night differs from the first). The four questions: Were
@@ -48,7 +48,7 @@ who the Warden was?
 ## The Ashen Barrow
 
 - **The lantern cuts both ways.** Bright (above 60) the heat in the walls answers it: everyone loses 8% of their health
-  each step and the Ember Knight comes straight to it, drinks 8 of it from the next room, and is faster. Dim, nobody
+  each step and the Ember Knight comes straight to it, faster. Dim, nobody
   burns, and he does his rounds from fire to fire. Dark, he goes to stand at the last fire, and what sleeps under the
   mound stirs: three steps of it and it wakes, which ends the night. C covers the lantern down to 55 at once, and he
   loses sight of you.
@@ -58,9 +58,26 @@ who the Warden was?
   breathes, and both quicken as the sleeper stirs.
 - **When he finds you**: run, give him your fire (it leaves you with 20), or push the nearest forward: he burns them
   as wood and thanks you.
-- **The secret**: his oath (the hall), the eleven he burnt to keep it (the stones, the mounds), and what sleeps there
-  (the crack, the spring). With all three he will rest and let your dead keep the fire. Killing him knowing nothing puts
-  it out.
+- **The secret**: his oath (the long table), what became of the other eleven (the stones), and what sleeps there (the
+  split floor, or the page on the woodpile). Two of the three and he almost believes you; with all three he rests, and
+  you keep the fire. If he falls by force, the fire goes out.
+
+## The Iron Orchard
+
+- **The paths move.** Every 2.6 of time and noise one passage closes, the one behind you if that cuts no room off
+  (`_whole`: nor may a room be reachable only through hers), and at most two are closed at once; the oldest opens again.
+  Roots come up in it, and the map marks it with a cross. "Cut a way" (C) opens the closed paths of the room you are in
+  for 8 light, or for a stroke of the shears.
+- **The Mother walks under the ground and feels feet, not light**: 0.6 + 0.21 for each of yours, a little more when it is dark. So
+  a long line is dangerous here, and raising a body calls her. A blessing or a drink for the sapling makes her stand still.
+- **When she finds you**: stand still (with three or more behind you somebody moves, 65%), run, say that you came to
+  help (once, and only if you know something about her), or push. Whoever she takes hangs on the hanging tree.
+- **The secret**: which way the thorns point (the ringed grave, or the labels on the hanging tree once you know her
+  page), whose name she cut out of the book (the shed), what she still asks for (the well or the sapling). She was a
+  keeper, and planted the iron to fence the graves in from your book: tell her you will water them.
+- Those she calls into a fight are weighed too (`CALLED` in `game_night.gd`; without it an Iron Scarecrow of the gate's
+  own strength ends the night), and the trial's party is far below the gate, so its foes keep only a share of their
+  health there (`TRIAL`).
 
 Left for the rounds after it: binding, the other gates and their hunters, the rival, the town, new bodies.
 
@@ -94,11 +111,11 @@ Left for the rounds after it: binding, the other gates and their hunters, the ri
 
 | File | What |
 |---|---|
-| `scripts/night_rules.gd` | The walk's rules every gate shares; `night_rules_crypt.gd`, `night_rules_warren.gd` and `night_rules_barrow.gd` extend it with their rooms, words and hunter. Draws and fights nothing: `fight` holds the fight to be fought, `fixes` what the game's side must do to someone |
+| `scripts/night_rules.gd` | The walk's rules every gate shares; `night_rules_crypt.gd`, `night_rules_warren.gd` and so on extend it with their rooms, words and hunter. Draws and fights nothing: `fight` holds the fight to be fought, `fixes` what the game's side must do to someone |
 | `game/game_night.gd` (`L_GameNight`) | The game's side: the ready-made party and the real fights, by the command `{cmd: "night", do: begin, join, fight, flee, rest, mend, gone, end}`. While it is on, `roomWon`, `defeat` and `flee` end in `over()`: no gold, XP, history or saves. `end()` gives the play log back as it was |
 | `game/game_nights.gd` (`L_GameNights`) | A night in your own game: who may go, foes and pay by your strength, who stays below; commands `roster, go, keep, finish` |
 | `scripts/night_pick.gd` | The page to choose who goes |
-| `scripts/night_place.gd` | The place in 3D: rooms and passages from our own wall and floor pieces, one lantern, everybody who walks; `night_crypt.gd`, `night_warren.gd` and `night_barrow.gd` extend it with their plan and rooms |
+| `scripts/night_place.gd` | The place in 3D: rooms and passages from our own wall and floor pieces, one lantern, everybody who walks; `night_crypt.gd`, `night_warren.gd` and so on extend it with their plan and rooms |
 | `scripts/night_hud.gd` | The signs over it: ways out, lantern, map, party cards, story and choices, the end |
 | `scripts/night.gd` | Leads the night: presses, sounds, and the hand-over to `main.gd` for fights |
 
@@ -122,6 +139,10 @@ things, never by force, robbing it always works; the gutter takes 2.8 turns, the
 Barrow, 40 and 30 nights: 95% by the story, 67% with two things, never by force, robbing it nine times of ten; wandering
 about without a plan ends badly in 9 of 24, half of those because it woke. The coals take 4.8 turns, the mounds 7 to 8,
 the shaken Knight 9.4.
+
+In the Orchard, 20 nights a plan on the trial's party: all by the story, 90% with two things, never by force, robbing it always works;
+the soldiers in the row take 4.7 turns, the press 7.3, the shaken Mother 9. On day 101 (12 nights) the story and robbing it always work,
+force never; a won night brings about 4,400 gold. The bot knows where to ask; a player does not. Round 8 weighs all gates together.
 
 In saved games (`"save":"day26"` or `"day101"`, 12 nights a plan): by the story the Warren is won 12 and 11 times of 12, the
 Crypt 7 and 9; by force the Warren 5 and 11, the Crypt 0 and 2. A won night brings about 1,600 gold on day 26 and 3,600

@@ -603,6 +603,14 @@ func _draw_map() -> void:
 				var pts: Array = [spot.call(N.place.spot[i])] + N.place.turns.get("%d-%d" % [i, j], []).map(func(t): return spot.call(t)) + [spot.call(N.place.spot[j])]
 				for n in pts.size() - 1:
 					_map.draw_line(pts[n], pts[n + 1], Color("6b5a3a"), 3.0)
+	for l in r.closed():   # a way that was there: a stub at each end
+		var a: Vector2 = spot.call(N.place.spot[l[0]])
+		var b: Vector2 = spot.call(N.place.spot[l[1]])
+		if known.call(l[0]) and known.call(l[1]):
+			var t: Array = N.place.turns.get("%d-%d" % l, [])
+			var mid: Vector2 = spot.call(t[0]) if not t.is_empty() else (a + b) / 2.0
+			for s in [Vector2(5, 5), Vector2(5, -5)]:
+				_map.draw_line(mid - s, mid + s, Color("a0522d"), 2.5)
 	for i in 9:
 		if not known.call(i):
 			continue

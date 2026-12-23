@@ -1108,8 +1108,8 @@ func _title_screen() -> void:
 	trials.add_theme_constant_override("h_separation", 6)
 	trials.add_theme_constant_override("v_separation", 6)
 	big.call(T("One night in a gate"), func(): trials.visible = not trials.visible, T("A trial. Your saved game is not touched."))
-	for g in NightS.TITLES:
-		var tb := _button(T(NightS.TITLES[g]), func(): _night_begin(g))
+	for g in NightS.GATES:
+		var tb := _button(NightS.TITLES[g], func(): _night_begin(g))
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		trials.add_child(tb)
 	col.add_child(trials)
@@ -1224,7 +1224,7 @@ func _new_game() -> void:
 # ----------------------------------------------------------------------- the trial night (scripts/night.gd)
 var _night: NightS
 
-## One night in a gate (0 the Warren, 1 the Crypt): a game of its own that is never written down. The rules hold it beside nothing: the
+## One night in a gate (NightS.GATES): a game of its own that is never written down. The rules hold it beside nothing: the
 ## title is behind it, so no run is open, and Continue reads the save from the disk.
 func _night_begin(gate := 1, seed_ := -1, nights := -1) -> void:
 	if _night or busy or not await _rules_ready():
@@ -3662,6 +3662,8 @@ func _night_smoke() -> void:
 	rnd.seed = int(opts.get("seed", 1))
 	var ends := []
 	var bad := []
+	var gate := -1
+	var first := -1
 	_show_menu()
 	for n in int(opts.night):
 		if opts.has("own"):   # from the gate's page of a saved game; every third night follows the one before
@@ -3669,7 +3671,14 @@ func _night_smoke() -> void:
 				_night_end()
 				await _load_file("res://tests/fixtures/saves/%s.json" % ["day26", "day101"][n % 2])
 				await _set_lang(_menu_lang)
-			await _press("nightpick", str(n % NightS.GATES.size()))
+			var free: Array = NightS.GATES.keys().filter(func(g): return load("res://game/game_nights.gd").can(float(g)))
+			if n % 3 == 2 and free.has(first):   # the third is where the first was: its rooms may be held
+				gate = first
+			else:
+				gate = free[(int(opts.get("seed", 1)) + n) % free.size()]
+			if n % 3 == 0:
+				first = gate
+			await _press("nightpick", str(gate))
 			var pick: Control = _ui.get_child(_ui.get_child_count() - 1)
 			if not pick is NightPick:
 				bad.append("no page to pick who goes")
@@ -3682,7 +3691,7 @@ func _night_smoke() -> void:
 				bad.append("the night did not begin")
 				break
 		else:
-			await _night_begin(n % NightS.GATES.size(), rnd.randi() % 1000, floori(n / float(NightS.GATES.size())))
+			await _night_begin(NightS.GATES.keys()[n % NightS.GATES.size()], rnd.randi() % 1000, floori(n / float(NightS.GATES.size())))
 		var idle := 0
 		var presses := 0
 		while _night.rules.over == "" and presses < 400 and bad.is_empty():
@@ -3719,7 +3728,7 @@ func _night_smoke() -> void:
 			(bs if rnd.randf() < 0.1 else on).pick_random().pressed.emit()
 		if not bad.is_empty():
 			break
-		ends.append(_night.rules.over)
+		ends.append("%d %s" % [_night.gate, _night.rules.over])
 		await get_tree().process_frame
 		if opts.has("own"):
 			_night_words(_night.hud, bad)
