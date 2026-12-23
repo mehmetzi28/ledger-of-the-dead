@@ -90,7 +90,7 @@ func changed(rules: RefCounted, _now := false) -> void:
 	if bare:
 		hunter_unit = {"kind": "The Hunger", "key": "hunger", "boss": true, "role": "hexer", "mat": ["flesh", "#877f6a"]}
 	else:
-		hunter_unit = {"kind": f.k, "key": who, "role": ROLES.get(f.k, "striker"), "mat": ["bone", "#cfc4a8"]}
+		hunter_unit = {"kind": f.k, "key": who, "role": ROLES.get(f.k, "striker"), "mat": [MATS.get(f.k, "bone"), "#cfc4a8"]}
 	if _hunter == null:
 		return
 	var old := _hunter   # it changes where it stands, in the middle of a step
@@ -124,6 +124,8 @@ func _mask() -> void:
 	var m := _own("abb_mask", Vector3.ZERO, 0.0, 1.0, _hunter.j.head)
 	if m:
 		m.name = "Mask"
+		m.position = Vector3(0, 0.24, 0.3)
+		m.scale = Vector3.ONE * 1.6
 
 
 # --------------------------------------------------------------------------------------------- the rooms

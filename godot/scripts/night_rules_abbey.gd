@@ -68,7 +68,7 @@ func _init() -> void:
 		"seats": "Seven seats in a half ring. On six of them lie an apron, a ring of keys, a cold sword, a hymn book, an iron seed and a crown. The seventh has been dusted.",
 		"stacks": "Every book is chained to its shelf, like a dog. Someone with an iron band across the mouth walks up and down between them, reading.",
 		"desks": "Rows of desks, and at each a scribe who never stopped. Nobody looks up. At one of them a pen has been laid out for you.",
-		"door": "A well of ink, a book open at its last page, and something bent over it. It turns round. It has the kindest face you know. “Read to me,” it says.",
+		"door": "A well of ink, a book open at its last page, and something bent over it. It has taken everyone off for the night. “Read to me,” it says.",
 		"caught": "It stands at the end of your line, as if it had always walked there, and waits for you to say something."}
 	choices = {
 		"porch": [{"l": "Fight them", "s": "Two foes. Loud."}, {"l": "Let {n} speak", "does": "speak", "s": "Someone who knows how long that is"}, {"l": "Slip past", "s": "They will be here on your way back"}],
@@ -392,7 +392,7 @@ func _free() -> Array:
 	if faces.is_empty():
 		out.insert(1, ["It turns out its pockets. It has sat here all this time with no face at all, and hoped you would not notice."])
 	else:
-		out.insert(1, ["One after another it takes them off and lays them on the page: {list}. You close their eyes yourself.", {"list": faces.map(func(f): return f.n)}])
+		out.insert(1, ["One after another it lays them on the page: {list}. You close their eyes yourself.", {"list": faces.map(func(f): return f.n)}])
 	return out
 
 

@@ -27,7 +27,7 @@ const ROLES := {"Skeleton Guard": "vanguard", "Crypt Ghoul": "striker", "Drowned
 	"Thorn Troll": "vanguard", "Rust Knight": "striker", "Sap Weaver": "mender",
 	"Plague-Year Mourner": "vanguard", "Drowned Novice": "striker", "Chained Lector": "vanguard", "Ink Wraith": "reaper", "Weeping Unnamed": "reaper"}
 const MATS := {"Crypt Ghoul": "flesh", "Tunnel Rat": "flesh", "Warren Bandit": "flesh", "Tannery Brute": "flesh", "Drowned Priest": "cloth", "Thorn Troll": "flesh", "Rust Knight": "metal",
-	"Sap Weaver": "cloth", "Plague-Year Mourner": "cloth", "Drowned Novice": "cloth", "Chained Lector": "cloth", "Ink Wraith": "shade", "Weeping Unnamed": "shade"}
+	"Sap Weaver": "cloth", "Plague-Year Mourner": "cloth", "Drowned Novice": "cloth", "Chained Lector": "cloth", "Ink Wraith": "spirit", "Weeping Unnamed": "spirit"}
 
 # --- what a gate says of itself (_init of its own file)
 ## Every place on the plan, in bays: rooms are five bays by three round their spot, passages one bay wide.
