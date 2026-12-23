@@ -2,7 +2,7 @@ extends Node3D
 ## A gate as a place you walk by night (docs/design/systems/18-one-night.md): nine rooms, the passages between them,
 ## whoever sits or stands there, you with your lantern and your dead behind you, and the hunter. It draws what the
 ## night's rules say and knows none of them; scripts/night.gd leads it. This file holds what every gate shares; a
-## gate's own plan, walls and rooms are in night_crypt.gd and night_warren.gd, which extend it.
+## gate's own plan, walls and rooms are in night_crypt.gd, night_warren.gd and so on, which extend it.
 
 signal arrived
 
@@ -24,7 +24,10 @@ const FLAME := Color("ffd2a0")
 const WATER := Color("2a5a5a")
 const ROLES := {"Skeleton Guard": "vanguard", "Crypt Ghoul": "striker", "Drowned Priest": "mender", "Tunnel Rat": "striker", "Crypt Legionnaire": "vanguard",
 	"Warren Bandit": "striker", "Tannery Brute": "vanguard",
+	"Thorn Troll": "vanguard", "Rust Knight": "striker", "Sap Weaver": "mender",
 	"Plague-Year Mourner": "vanguard", "Drowned Novice": "striker", "Chained Lector": "vanguard", "Ink Wraith": "reaper", "Weeping Unnamed": "reaper"}
+const MATS := {"Crypt Ghoul": "flesh", "Tunnel Rat": "flesh", "Warren Bandit": "flesh", "Tannery Brute": "flesh", "Drowned Priest": "cloth", "Thorn Troll": "flesh", "Rust Knight": "metal",
+	"Sap Weaver": "cloth", "Plague-Year Mourner": "cloth", "Drowned Novice": "cloth", "Chained Lector": "cloth", "Ink Wraith": "shade", "Weeping Unnamed": "shade"}
 
 # --- what a gate says of itself (_init of its own file)
 ## Every place on the plan, in bays: rooms are five bays by three round their spot, passages one bay wide.
@@ -37,6 +40,7 @@ var sky := Color("5f7a76")      # the little light there is without yours
 var sky_light := 0.24
 var ambience := {"drips": 0.7, "wind": 0.16}
 var floors := ["flags", "flags_split", "flags_gone", "flags_carved"]   # mostly the first
+var pier := "pier"      # what stands where a passage meets a room
 var hunter_sound := "keys"      # audio/sfx/NAME_1..5.ogg: him, from far away
 var hunter_unit := {}    # his body
 var hunter_size := 1.25
@@ -269,7 +273,7 @@ func _walls(bays: Dictionary) -> void:
 				if int(bays.get(b + d, -1)) >= 0:
 					var out := at_bay(b) + Vector3(d.x, 0, d.y) * (BAY / 2.0 - 0.1)
 					for s in [-1.0, 1.0]:
-						_own("pier", out + Vector3(d.y, 0, d.x) * s * (BAY / 2.0 + 0.1), 0.0, S * 0.62, root)
+						_own(pier, out + Vector3(d.y, 0, d.x) * s * (BAY / 2.0 + 0.1), 0.0, S * 0.62, root)
 	var wm := _look(Color(1, 1, 1).lerp(ground.lightened(0.4), 0.35)).duplicate()
 	wm.vertex_color_use_as_albedo = true
 	for n in root.find_children("*", "MeshInstance3D", true, false):
@@ -299,7 +303,7 @@ func _body(u: Dictionary, foe: bool, pos: Vector3, yaw: float, parent: Node3D, c
 
 
 func _stand(i: int, kind: String, pos: Vector3, yaw: float) -> Node3D:
-	var m := _body({"kind": kind, "key": "%s%d%d" % [kind, i, _folk[i].size()], "role": ROLES[kind], "mat": ["flesh" if kind in ["Crypt Ghoul", "Tunnel Rat", "Warren Bandit", "Tannery Brute"] else ("cloth" if kind == "Drowned Priest" else "bone"), "#cfc4a8"]},
+	var m := _body({"kind": kind, "key": "%s%d%d" % [kind, i, _folk[i].size()], "role": ROLES[kind], "mat": [MATS.get(kind, "bone"), "#cfc4a8"]},
 		true, pos, yaw, _dress[i])
 	_folk[i].append(m)
 	return m

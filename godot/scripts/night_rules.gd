@@ -1,7 +1,7 @@
 extends RefCounted
 ## A night in a gate: the rules of the walk (docs/design/systems/18-one-night.md). Where everyone is, the lantern, what
 ## stands in each room and what you can do about it, and the hunter of the place. This file holds what every gate
-## shares; a gate's own rooms, words and hunter are in night_rules_crypt.gd and night_rules_warren.gd, which extend it.
+## shares; a gate's own rooms, words and hunter are in night_rules_crypt.gd, night_rules_warren.gd and so on, which extend it.
 ## Nothing here draws or fights: `fight` holds the fight that must be fought next, and fought() takes how it went. The
 ## fights themselves are the game's own (game/game_night.gd); scripts/night.gd plays the night.
 ##
@@ -326,7 +326,7 @@ func bars(o: Dictionary) -> Array:
 				return ["Nobody here can"]
 			return ["{n} will not help" if not find(m.id).is_empty() else "{n} is not here", {"n": m.n}]
 	if o.has("need") and signs.size() < int(o.need):
-		return ["You know too little about him"]
+		return ["You know too little to say that"]
 	if o.get("wet", false) and not wet(at):
 		return ["There is no water here"]
 	return []
@@ -358,6 +358,11 @@ func depth(_i: int) -> int:
 
 func wet(i: int) -> bool:
 	return depth(i) > 0
+
+
+## The ways that are closed now: [room, room].
+func closed() -> Array:
+	return []
 
 
 func sees_rats(_i: int) -> bool:
