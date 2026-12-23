@@ -40,8 +40,8 @@ front in a fight) and drawn panels on the right. The look is set in
 - **Inspect card**: hovering a fighter shows its name, HP, conditions as pills, its intent (and its damage), an elder's
   power and its kit
   (`main._inspect`).
-- **Options** (Esc, `main._show_options`): five tabs, opening on the one last looked at. *Game*: language, fight speed,
-  screen shake, hit pause, tips and the guide on or off, start the guide again (R105), copy the save code. *Display*:
+- **Options** (Esc, `main._show_options`): six tabs, opening on the one last looked at. *Saves*: slots, the last days, the save code. *Game*: language, fight speed,
+  screen shake, hit pause, tips and the guide on or off, start the guide again (R105), the dawn page. *Display*:
   full screen, interface size 90-130%, fighters as models or paintings, names over fighters, the fight log, frame limit, vsync.
   *Graphics* (R100, `scripts/gfx.gd`): Auto/Low/Medium/High, then shadows, lights at once, 3D resolution, effects and
   scenery, glow, smooth edges. *Sound*: master, music, effects and ambience volume. *Controls*: the keys. Main menu

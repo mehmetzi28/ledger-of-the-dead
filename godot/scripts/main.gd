@@ -576,11 +576,11 @@ func _cycle_speed() -> void:
 
 # ======================================================================= R87: Options
 ## Sound, display and game choices on one panel over the game, opened by the Options button or Esc; each choice is
-## kept in user://settings.json at once. Clicking outside the panel or Esc closes it. The choices sit under five tabs;
+## kept in user://settings.json at once. Clicking outside the panel or Esc closes it. The choices sit under six tabs;
 ## the panel opens on the tab last looked at.
 var _opts_layer: Control
 var _opts_tab := "Game"
-const OPTS_TABS := ["Game", "Display", "Graphics", "Sound", "Controls"]
+const OPTS_TABS := ["Game", "Saves", "Display", "Graphics", "Sound", "Controls"]
 const GFX_ROWS := {"shadows": "Shadows", "lights": "Lights at once", "scale": "3D resolution", "effects": "Effects and scenery",
 		"glow": "Glow", "msaa": "Smooth edges"}
 
@@ -716,14 +716,10 @@ func _show_options(again := false) -> void:
 	for b in dawn.find_children("*", "Button", true, false):
 		b.disabled = not in_game
 	row.call("Game", T("Dawn page"), dawn)
-	var code := _button(T("Copy the save code"), func():
-		var r := Bridge.call_cmd({"cmd": "export"})
-		if r.get("ok", false):
-			DisplayServer.clipboard_set(str(r.data.code))
-			_say(T("Save code copied. Bring a save on the title screen reads it."), OK))
-	code.disabled = not in_game
-	code.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	row.call("Game", T("Save"), code)
+
+	# --- Saves
+	pages["Saves"].columns = 1
+	_opt_saves(pages["Saves"], in_game)
 
 	# --- Display
 	var fs := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
@@ -812,6 +808,111 @@ func _close_options() -> void:
 	if _opts_layer and is_instance_valid(_opts_layer):
 		_opts_layer.queue_free()
 	_opts_layer = null
+
+
+## Options' Saves: the player's own slots, the starts of the last days, and the save code. Every press that overwrites,
+## loads or deletes asks once more. Works on the title screen too, where there is nothing to save. The web game had these
+## on its Settings page; the files are scripts/saves.gd's.
+func _opt_saves(page: Container, in_game: bool) -> void:
+	var town: bool = in_game and state.get("mode") == "town"
+	var iron: bool = in_game and bool(state.get("iron", false))
+	var free := town or not in_game   # not out of the middle of a fight
+	var armed: Array = []   # [the button that waits for its second press, its words]
+	var disarm := func() -> void:
+		if not armed.is_empty():
+			armed[0].text = armed[1]
+			armed.clear()
+	var press := func(txt: String, ask: bool, on: bool, cb: Callable) -> Button:
+		var b := _button(txt, func(): pass)
+		b.custom_minimum_size = Vector2(150, 36)
+		b.disabled = not on
+		b.pressed.connect(func():
+			if ask and (armed.is_empty() or armed[0] != b):
+				disarm.call()
+				armed.assign([b, txt])
+				b.text = T("Press again")
+				return
+			disarm.call()
+			cb.call())
+		return b
+	var line := func(name_: String, e: Dictionary, btns: Array) -> void:
+		var hb := HBoxContainer.new()
+		hb.add_theme_constant_override("separation", 8)
+		hb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var nl := Label.new()
+		nl.text = name_
+		nl.custom_minimum_size.x = 86
+		nl.add_theme_color_override("font_color", GOLD if not e.is_empty() else DIM)
+		hb.add_child(nl)
+		var what := VBoxContainer.new()
+		what.add_theme_constant_override("separation", -4)
+		what.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		what.alignment = BoxContainer.ALIGNMENT_CENTER
+		for t in ([[_save_line(e), BONE, Gothic.TEXT], [str(e.when), DIM, Gothic.NOTE]] if not e.is_empty() else [[T("Empty"), DIM, Gothic.TEXT]]):
+			var l := Label.new()
+			l.text = str(t[0])
+			l.add_theme_color_override("font_color", t[1])
+			l.add_theme_font_size_override("font_size", t[2])
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			what.add_child(l)
+		hb.add_child(what)
+		for b in btns:
+			b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			hb.add_child(b)
+		page.add_child(hb)
+	var why := T("An Ironman game has no save slots.") if iron else T("Only in town.")
+	var slots := Saves.slots()
+	for i in slots.size():
+		var e: Dictionary = slots[i]
+		var full := not e.is_empty()
+		var btns := []
+		if in_game:
+			var sb: Button = press.call(T("Save over") if full else T("Save here"), full, town and not iron, func(): _slot_save(i + 1))
+			if sb.disabled:
+				sb.tooltip_text = Gothic.wrap_tip(why)
+			btns.append(sb)
+		if full:
+			btns.append(press.call(T("Load"), true, free, func(): _slot_load(e)))
+			btns.append(press.call(T("Delete"), true, true, func():
+				Saves.drop_slot(i + 1)
+				_show_options(true)))
+		line.call(T("Slot %d" % (i + 1)), e, btns)
+	var days := Saves.days()
+	if not days.is_empty():
+		page.add_child(HSeparator.new())
+	for e in days:
+		line.call(T("Dawn"), e, [press.call(T("Load"), true, free, func(): _slot_load(e))])
+	page.add_child(HSeparator.new())
+	var code := _button(T("Copy the save code"), func():
+		var r := Bridge.call_cmd({"cmd": "export"})
+		if r.get("ok", false):
+			DisplayServer.clipboard_set(str(r.data.code))
+			_say(T("Save code copied. Bring a save on the title screen reads it."), OK))
+	code.disabled = not in_game
+	code.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	page.add_child(code)
+
+
+func _slot_save(i: int) -> void:
+	if busy or state.get("mode") != "town" or bool(state.get("iron", false)):
+		return
+	var res := Bridge.call_cmd({"cmd": "export", "nocode": true})
+	if res.get("ok", false) and Saves.put_slot(i, str(res.data.save)):
+		_say(T("Saved to slot %d." % i), OK)
+	else:
+		_say(T("The slot could not be written. Check that the disk has room."), BAD)
+	_show_options(true)
+
+
+## Opens a slot or the start of a day. The game in play is put aside first, under Bring a save.
+func _slot_load(e: Dictionary) -> void:
+	if busy or not (state.is_empty() or state.get("mode") == "town"):
+		return
+	_save_now()
+	_close_options()
+	var had := not state.is_empty()
+	if await _load_text(e.text) and had:
+		_say(T("Loaded. The game you left is under Bring a save, on the title screen."), OK)
 
 
 ## Options' Main menu: the panel can be open while a blow is still playing, so the title waits for it to land.
@@ -987,6 +1088,11 @@ func _title_screen() -> void:
 		more.add_child(_button(T("Bring back") + "  ·  " + _save_line(old), func():
 			if await _load_text(old.text):
 				Saves.drop_kept(old.path)))
+	var slots := Saves.slots()
+	for i in slots.size():
+		var e: Dictionary = slots[i]
+		if not e.is_empty():
+			more.add_child(_button(T("Slot %d" % (i + 1)) + "  ·  " + _save_line(e), func(): _load_text(e.text)))
 	var fx := "res://tests/fixtures/saves"   # the bot's saves, while developing (a build leaves tests/ out)
 	for dname in ["day26", "day101"]:
 		var p := fx.path_join(dname + ".json")
@@ -1358,7 +1464,7 @@ func _apply(res: Dictionary) -> void:
 	if new_room:
 		if prev_mode == "battle" or prev_mode == "raise":
 			await _fade_veil(1.0, 0.22)
-		arena.set_theme(gate)
+		arena.set_theme(gate, bool(state.run.get("night", false)))
 		var r0: Dictionary = state.get("run", {})
 		if bool(r0.get("boss", false)) and not (opts.has("smoke") or opts.has("hunt")):
 			for e in state.get("foes", []):
@@ -2098,6 +2204,19 @@ func _set_acts_enabled(on: bool) -> void:
 			b.disabled = (not on) or bool(b.get_meta("rule_off", false))
 
 
+## The Ledger's pages wear the cover chosen among the cosmetics: their frame takes its colour.
+var _cover := ""
+
+func _ledger_cover(c: String) -> void:
+	if c == _cover:
+		return
+	_cover = c
+	if c == "":
+		_sheet.remove_theme_stylebox_override("panel")
+	else:
+		_sheet.add_theme_stylebox_override("panel", Gothic.panel_box(Color(c).darkened(0.25)))
+
+
 func _draw_hud() -> void:
 	var mode := str(state.get("mode", "town"))
 	var h: Dictionary = state.get("hero", {})
@@ -2117,6 +2236,7 @@ func _draw_hud() -> void:
 			b.tooltip_text = {"log": T("Fight log") + " (L)", "speed": T("Fight speed") + " ×%d" % int(speed), "opts": T("Options") + " (Esc)"}[b.get_meta("sign")]
 			b.queue_redraw()
 	_sheet.visible = mode != "battle"
+	_ledger_cover(str(state.get("looks", {}).get("cover", "")))
 	var place: bool = str(state.get("world", {}).get("scene", "")) in ["valley", "town"]
 	var wide := 860.0
 	if GuideS.wants_room(state):   # on a small or enlarged screen the page gives the guide's card its room
@@ -2553,7 +2673,7 @@ func _auto() -> void:
 				if b.text == T(t):
 					b.pressed.emit()
 			var seen: Array = _opts_layer.find_children("*", "GridContainer", true, false).filter(func(g): return g.visible)
-			if _opts_tab != t or seen.size() != 1 or seen[0].get_child_count() < 8:
+			if _opts_tab != t or seen.size() != 1 or seen[0].get_child_count() < (5 if t == "Saves" else 8):   # three slots, a line, the code
 				fail.call("the Options tab %s did not open its page" % t)
 				return
 		_opts_tab = "Game"

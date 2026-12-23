@@ -49,6 +49,9 @@ found, Sets completed, Trophy kinds, Pages, Memorial) pay at three steps; the mi
 -10%, a bag row, a free weekly brew, early title hints, headstones -10%). Hidden titles show a masked hint from 100 titles.
 The Titles tab is now Collection. **Cosmetics** (PR B, `S.cos`): 27 looks (robes, staff heads, army banners, night
 backdrops per gate, Ledger covers) owned through families, milestone steps and five titles; only worn looks are saved.
+On screen: robe and staff on the hero (`inside.hero_gear`); a night backdrop puts its gate's rooms, the boss's too, under the
+moon (`run.night`, `arena.set_theme`); the banner stands behind your side in every fight (`arena._sync_banner`); the cover
+colours the frame of the Ledger's pages (`main._ledger_cover`; both from `state.looks`).
 A finished family sets a seal on the hero card.
 
 **New Game+** (`startNGP`). After the Throne: start again at level 1 keeping titles, bestiary, tips, lifetime counts,

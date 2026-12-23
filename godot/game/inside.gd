@@ -14,6 +14,13 @@ static func _loaded() -> void:   # in town the hero's share of the army is what 
 
 static var said = null   # the answer to the last press (ui.msg), until the client has it
 
+## The game as a save. gid tells the saves of one run from another's (scripts/saves.gd): a run gets it with its first
+## save, and a new game or a new cycle starts without one.
+static func save_text() -> String:
+	if not J.t(L_GameData.S.get("gid")):
+		L_GameData.S["gid"] = J.call_static("Date", "now", [])
+	return J.call_static("JSON", "stringify", [L_GameData.S])
+
 static func press(a, k = null) -> void:
 	var f = J.gi(L_UiInput.ACTIONS, a)
 	if f == null:
@@ -80,9 +87,8 @@ static func _top():
 		_loaded()
 		return {}
 	var _f31 = func(c_x = null):   # R78: {"nocode": true} (the client's autosave) leaves out the long save code
-		if c_x is Dictionary and J.t(c_x.get("nocode")):
-			return {"save": J.call_static("JSON", "stringify", [L_GameData.S])}
-		return {"save": J.call_static("JSON", "stringify", [L_GameData.S]), "code": L_GamePlayer.exportCode()}
+		var txt := save_text()
+		return {"save": txt} if c_x is Dictionary and J.t(c_x.get("nocode")) else {"save": txt, "code": L_GamePlayer.exportCode()}
 	var _f32 = func(c_8):   # what the player writes in a box
 		var v = c_8.get("value")
 		L_UiInput.typed(J.s(c_8.get("el", c_8.get("id"))), "" if v == null else J.s(v))
@@ -349,6 +355,12 @@ static func state():
 	o["wx"] = wx_now()   # R88: the day's weather and season, for the sky the client draws
 	if o.get("hero") is Dictionary:   # R92: what the hero wears, by tier, so the body can show it
 		o.hero["gear"] = hero_gear()
+	o["iron"] = J.t(L_GameModes.ironOn())   # an Ironman game has no save slots
+	o["looks"] = {}   # the cosmetics worn that the client draws round the game: the army's banner and the Ledger's cover
+	if J.t(L_GameCollection.cosOf("banner")):
+		o.looks["banner"] = L_UiPanels.bannerSVG(L_GameCollection.cosOf("banner"), 40.0)
+	if J.t(L_GameCollection.cosOf("cover")) and L_GameData.S.get("mode") == "town" and J.eq(L_UiScreens.homeOf(o.tab), L_UiScreens.HOMES[4]):   # on the Ledger's own pages
+		o.looks["cover"] = J.s(J.g(J.gi(J.g(L_GameCollection.COS, "cover"), L_GameCollection.cosOf("cover")), "c"))
 	o["guide"] = L_GameGuide.state()   # R105: the first hour's card, its pointers and the "New" seals
 	if J.eq(L_GameData.S.get("mode"), "town"):
 		if o is Dictionary: o["gates"] = gates()
@@ -387,6 +399,7 @@ static func state():
 		if o is Dictionary: o["run"] = {"di": J.bor((r.get("di") if r is Dictionary else J.g(r, "di")), 0.0), "place": place, "gate": tx(_t10), "room": J.bor((r.get("room") if r is Dictionary else J.g(r, "room")), 0.0), "rooms": J.bor((r.get("rooms") if r is Dictionary else J.g(r, "rooms")), 0.0), "turn": J.bor((r.get("turn") if r is Dictionary else J.g(r, "turn")), 0.0), "kind": ((r.get("roomKind") if r is Dictionary else J.g(r, "roomKind")) if J.t((r.get("roomKind") if r is Dictionary else J.g(r, "roomKind"))) else "fight"), "tower": J.bor((r.get("tw") if r is Dictionary else J.g(r, "tw")), 0.0), "boss": (not not (J.t((r.get("enemies") if r is Dictionary else J.g(r, "enemies"))) and J.mc_some((r.get("enemies") if r is Dictionary else J.g(r, "enemies")), _f18))), "log": J.mc_map(((r.get("log") if r is Dictionary else J.g(r, "log")) if J.t((r.get("log") if r is Dictionary else J.g(r, "log"))) else []), _f19)}
 		else: J.sk(o, "run", {"di": J.bor((r.get("di") if r is Dictionary else J.g(r, "di")), 0.0), "place": place, "gate": tx(_t10), "room": J.bor((r.get("room") if r is Dictionary else J.g(r, "room")), 0.0), "rooms": J.bor((r.get("rooms") if r is Dictionary else J.g(r, "rooms")), 0.0), "turn": J.bor((r.get("turn") if r is Dictionary else J.g(r, "turn")), 0.0), "kind": ((r.get("roomKind") if r is Dictionary else J.g(r, "roomKind")) if J.t((r.get("roomKind") if r is Dictionary else J.g(r, "roomKind"))) else "fight"), "tower": J.bor((r.get("tw") if r is Dictionary else J.g(r, "tw")), 0.0), "boss": (not not (J.t((r.get("enemies") if r is Dictionary else J.g(r, "enemies"))) and J.mc_some((r.get("enemies") if r is Dictionary else J.g(r, "enemies")), _f18))), "log": J.mc_map(((r.get("log") if r is Dictionary else J.g(r, "log")) if J.t((r.get("log") if r is Dictionary else J.g(r, "log"))) else []), _f19)})
 		if o is Dictionary and o.get("run") is Dictionary:   # R78: what the last room gave, for the spoils flying home
+			o["run"]["night"] = place == "gate" and J.eq(L_GameCollection.cosOf("stage"), "g" + J.s(o.run.di))   # a night backdrop is worn for this gate
 			o["run"]["lastGold"] = J.n(J.g(r, "lastGold")) if J.t(J.g(r, "lastGold")) else 0.0
 			o["run"]["lastXp"] = J.n(J.g(r, "lastXp")) if J.t(J.g(r, "lastXp")) else 0.0
 		if o is Dictionary: o["foes"] = J.mc_map(((r.get("enemies") if r is Dictionary else J.g(r, "enemies")) if J.t((r.get("enemies") if r is Dictionary else J.g(r, "enemies"))) else []), J.fv(foeUnit))

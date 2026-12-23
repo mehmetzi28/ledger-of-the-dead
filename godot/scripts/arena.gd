@@ -7,6 +7,7 @@ const Model = preload("res://scripts/model.gd")
 const KayKit = preload("res://scripts/kaykit.gd")
 const World = preload("res://scripts/world.gd")
 const Vfx = preload("res://scripts/vfx.gd")
+const Pics = preload("res://scripts/pics.gd")
 const Batch = preload("res://scripts/batch.gd")
 
 signal unit_clicked(key: String)
@@ -53,6 +54,11 @@ var _fire: OmniLight3D   # R79: the campfire's light
 const YARD_VIEW := 12.0
 const AMB_E := 0.48   # A9: the rooms' ambient light (was 0.55)
 const FOG_COLD := Color("1c2430")   # A9: the fog leans to a cold blue-grey
+const MOON := Color("7f8db0")
+const NIGHT_SKY := Color("05080f")   # a gate's rooms by night (the night backdrops)
+const NIGHT_FOG := Color("16233c")
+const NIGHT_AMB := Color("2c3856")
+var _night := false
 var _amb := Color()   # R81: the room's ambient colour, kept while a map is shown
 
 
@@ -368,24 +374,30 @@ func _process(dt: float) -> void:
 			b[0].rotation.y += dt * 0.08 * (1.0 if int(b[2] * 10) % 2 == 0 else -1.0)
 
 
+## The light from above in the place shown: the yard and a gate worn by night are under the moon.
+func _room_sun() -> void:
+	_sun.light_color = MOON if _theme == -1 or _night else THEMES.get(_theme, THEMES[-1])[2]
+	_sun.light_energy = 0.45 if _theme == -1 else (0.6 if _night else 0.75)
+
+
 ## The look for where a fight happens: a gate's own theme, or the Tower, the Rift or a siege.
 static func place_theme(place: String, gate: int) -> int:
 	return PLACE_THEMES.get(place, gate)
 
 
 # ---------- the place
-func set_theme(gate: int) -> void:
-	if gate == _theme:
+## night: a night backdrop is worn for this gate, so its rooms lie under the moon.
+func set_theme(gate: int, night := false) -> void:
+	if gate == _theme and night == _night:
 		return
 	_theme = gate
+	_night = night
 	var th: Array = THEMES.get(gate, THEMES[-1])
-	_env.background_color = th[1]
-	_env.ambient_light_color = th[2].darkened(0.55)
-	_env.fog_light_color = th[1].lerp(FOG_COLD, 0.4).lightened(0.04)
+	_env.background_color = NIGHT_SKY if night else th[1]
+	_env.fog_light_color = th[1].lerp(FOG_COLD, 0.4).lightened(0.04) if not night else th[1].lerp(NIGHT_FOG, 0.75)
 	_fog_base = _env.fog_light_color
 	_wx_key = ""   # R88: the new place gets the day's sky again
 	_day = -2   # R98: and the hour's light
-	_sun.light_color = th[2]
 	for c in _floor_root.get_children():
 		c.queue_free()
 	for c in _props_root.get_children():
@@ -399,9 +411,8 @@ func set_theme(gate: int) -> void:
 	_clear_mess()
 	var yard := gate == -1
 	# R79: the yard is under the moon; the fire, not the sky, gives the warm light
-	_sun.light_color = Color("7f8db0") if yard else th[2]
-	_sun.light_energy = 0.45 if yard else 0.75
-	_amb = Color("3a3f52").darkened(0.2) if yard else th[2].darkened(0.55)
+	_room_sun()
+	_amb = Color("3a3f52").darkened(0.2) if yard else (NIGHT_AMB if night else th[2].darkened(0.55))
 	_env.ambient_light_color = _amb
 	_rng.seed = 7919 * (gate + 3)
 	var stone := StandardMaterial3D.new()
@@ -1105,6 +1116,7 @@ func _yard_step(dt: float) -> void:
 const FILE_MAX := 4
 const FILE_STEP := 1.15   # between files (along X)
 const RANK_STEP := 1.4   # between fighters in a file (along Z, into the room)
+const BANNER_AT := Vector3(-4.0, 0, -2.75)   # behind the back files, clear of the walls
 const FRONT_X := 1.5   # how far from the middle the front file stands
 const SLANT := 0.2   # how far out each rank further back stands
 const FIELD_Z := -0.6   # the middle of the field in depth (the back wall is nearer than the front edge)
@@ -1182,13 +1194,11 @@ func _daylight(w: int) -> void:
 		_day_tw.kill()
 	if w < 0:   # back in a room or at the camp: its own light at once
 		var th: Array = THEMES.get(_theme, THEMES[-1])
-		var yard := _theme == -1
-		_sun.light_color = Color("7f8db0") if yard else th[2]
-		_sun.light_energy = 0.45 if yard else 0.75
+		_room_sun()
 		_sun.rotation_degrees = Vector3(-52, 25, 0)
 		_env.ambient_light_color = _amb
 		_env.ambient_light_energy = AMB_E
-		_env.background_color = th[1]
+		_env.background_color = NIGHT_SKY if _night else th[1]
 		return
 	var d: Array = DAYLIGHT[w]
 	if was < 0:   # coming onto a map: no sweep, the hour simply is
@@ -1243,6 +1253,7 @@ func sync(state: Dictionary, animate_new := true) -> void:
 	_mess_mode = mode
 	if place:
 		set_target("")
+		_sync_banner("")
 		_lair_clear()
 		return
 	var units: Array = []
@@ -1326,6 +1337,7 @@ func sync(state: Dictionary, animate_new := true) -> void:
 			figures[k].clear_intent()
 	_aim_line.visible = false
 	_sync_fallen(state)
+	_sync_banner(str(state.get("looks", {}).get("banner", "")) if sc == "fight" else "")
 	_sync_lair(state, foes)
 
 
@@ -3220,6 +3232,37 @@ var _skip := false
 
 
 ## Called from sync: the room's living or fallen boss gets its lair; a room without one loses it.
+## The army's banner, when one is worn among the cosmetics: a standard planted behind your side in every fight, its
+## cloth painted from the rules' own drawing.
+var _banner: Node3D
+var _banner_svg := ""
+
+func _sync_banner(svg: String) -> void:
+	if svg == _banner_svg:
+		return
+	_banner_svg = svg
+	if _banner:
+		_banner.queue_free()
+		_banner = null
+	if svg == "":
+		return
+	_banner = Node3D.new()
+	_banner.position = BANNER_AT
+	add_child(_banner)
+	var wood := _rock_mat(Color("2e2318"))
+	_mesh(_cyl(0.035, 0.05, 2.9), wood, Vector3(0, 1.45, 0), Vector3.ZERO, _banner)
+	_mesh(_cyl(0.03, 0.03, 1.0), wood, Vector3(0, 2.72, 0.05), Vector3(0, 0, PI / 2.0), _banner)
+	_mesh(_cyl(0.0, 0.07, 0.24), _rock_mat(Color("8a7440")), Vector3(0, 3.0, 0), Vector3.ZERO, _banner)
+	var cloth := StandardMaterial3D.new()
+	cloth.albedo_texture = Pics.texture(svg.replace("<svg ", "<svg xmlns=\"http://www.w3.org/2000/svg\" height=\"72\" "), 384)
+	cloth.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
+	cloth.roughness = 1.0
+	var q := QuadMesh.new()
+	q.size = Vector2(0.95, 1.71)
+	_mesh(q, cloth, Vector3(0, 1.92, 0.09), Vector3.ZERO, _banner)
+
+
 func _sync_lair(state: Dictionary, foes: Array) -> void:
 	var boss: Dictionary = {}
 	if str(state.get("mode", "")) in ["battle", "raise", "defeat"] and _view == "fight":
@@ -3260,9 +3303,8 @@ func _lair_clear() -> void:
 	if _lair_tw and _lair_tw.is_valid():
 		_lair_tw.kill()
 	_env.fog_light_color = _fog_base
-	var th: Array = THEMES.get(_theme, THEMES[-1])
-	if _theme != -1 and _theme > -2:
-		_sun.light_color = th[2]
+	if _theme > -1:
+		_room_sun()
 
 
 func _lair_build(k: String, at: Vector3, unlit: bool) -> void:
