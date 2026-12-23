@@ -21,8 +21,8 @@ your hardest open gate every siege gains 6% HP and attack a level (`siegeGrow`),
 **The Rival** (`RIVAL_*`). After 4 distinct clears a rival keeper (one of six names) appears. Every 2-6 days they steal
 the best body of the role your army leans on; about every two weeks (warned a day ahead) they wait in a cleared gate's
 boss room with 2-4 followers, fielding the bodies they stole. Their HP, attack and armor are your hardest open gate's
-wherever they wait (`powGate`), and they gain 14% a level as you out-level it (`rivalGrow`), about what an army gains.
-They grow 6% per win of yours. Beat them: a legendary,
+wherever they wait (`powGate`), and they grow as you out-level it (`rivalGrow`: 19% a level for ten levels, then 10%), about as an army does.
+They grow 4% per win of yours. Beat them: a legendary,
 x2 gold, a stolen page back, the next challenge pushed back. Lose: they borrow a torn page or 10% gold. Bot wins: 04-balance.
 **The rival's war** (`godot/game/game_rival_arc.gd`, R7; `S.rival.arc`). Chapters: 1 Margins; 2 The Open Hand after 2 challenges
 fought: before a challenge (the Gates tab) you may stake a Reserve minion against the closest stolen body of theirs at its

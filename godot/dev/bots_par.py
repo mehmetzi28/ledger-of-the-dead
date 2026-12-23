@@ -98,7 +98,8 @@ def run(out, opts, pairs):
                             "-s", "res://dev/bots.gd", "--", json.dumps(o)], capture_output=True, text=True)
         line = next((ln for ln in p.stdout.splitlines() if ln.startswith("BOTS ")), None)
         if line:
-            open(path, "w").write(line[5:])
+            open(path + ".tmp", "w").write(line[5:])
+            os.replace(path + ".tmp", path)   # whole or not there: a stopped run resumes
             g = next((ln for ln in p.stdout.splitlines() if ln.startswith("GSRC ")), None)
             if g:
                 open(os.path.join(out, f"{seed}.gsrc"), "w").write(g[5:])
