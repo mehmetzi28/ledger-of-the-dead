@@ -69,15 +69,15 @@ func _mini(t: Dictionary, w := 54.0, pic := 42) -> Button:   # a face alone: its
 	var rc: Color = s.ROLE_COL.get(str(t.get("role", "")), Gothic.DIM)
 	_over(b, func(g):
 		var lv := str(int(t.get("lvl", 0)))
-		var at := Vector2(w - 5.0 - hf.get_string_size(lv, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x, 15)
-		g.draw_string_outline(hf, at, lv, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 5, Color("0b0908"))
-		g.draw_string(hf, at, lv, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Gothic.BONE)
+		var at := Vector2(w - 5.0 - hf.get_string_size(lv, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NUM).x, 15)
+		g.draw_string_outline(hf, at, lv, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NUM, 5, Color("0b0908"))
+		g.draw_string(hf, at, lv, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NUM, Gothic.BONE)
 		s._sign_disc(g, _role_sign(str(t.get("role", ""))), Vector2(11, pic + 3), 8.0, rc)
 		var f := clampf(float(t.get("hp", 1)) / maxf(1.0, float(t.get("maxHp", 1))), 0.0, 1.0)
 		g.draw_rect(Rect2(5, pic + 13, w - 10, 2), Color("0c0a08"))
 		g.draw_rect(Rect2(5, pic + 13, (w - 10) * f, 2), s._hp_col({"hp": t.get("hp", 1), "maxHp": t.get("maxHp", 1)})))
 	if t.get("dim", false):
-		b.modulate = Color(0.55, 0.52, 0.5)
+		b.modulate = Color(0.7, 0.67, 0.65)
 	return b
 
 
@@ -111,7 +111,7 @@ func _word_tile(t: Dictionary, sg: Array, w: float, h := 58.0) -> Button:   # a 
 	var b := _press_btn(t, Vector2(w, h))
 	var col := _ink(t)
 	_over(b, func(g): _sign(g, sg, Vector2(g.size.x / 2.0, 16), 9.5, col))
-	var l: Label = s._over_label(b, str(t.name), col, 12, Rect2(2, 29, 0, h - 31), Gothic.body_font())
+	var l: Label = s._over_label(b, str(t.name), col, Gothic.NOTE, Rect2(2, 29, 0, h - 31), Gothic.body_font())
 	_two_lines(l)
 	return b
 
@@ -135,7 +135,7 @@ func _coin_btn(b: Dictionary, coin := "gold") -> Button:   # a button with its p
 		return btn
 	var f := Gothic.body_font()
 	var txt: String = s.num(n)
-	var tail := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 26.0
+	var tail := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NOTE).x + 26.0
 	for st in ["normal", "hover", "pressed", "disabled"]:
 		var sb: StyleBox = btn.get_theme_stylebox(st).duplicate()
 		sb.content_margin_right = tail + 15.0
@@ -144,7 +144,7 @@ func _coin_btn(b: Dictionary, coin := "gold") -> Button:   # a button with its p
 	_over(btn, func(g):
 		var y: float = g.size.y / 2.0
 		s._coin_glyph(g, coin, Vector2(g.size.x - tail - 1.0, y), 6.5, s.COIN_COL.get(coin, Gothic.GOLD) if b.get("on", true) else Gothic.DIM)
-		g.draw_string(f, Vector2(g.size.x - tail + 10.0, y + 5.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, ink))
+		g.draw_string(f, Vector2(g.size.x - tail + 10.0, y + 5.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NOTE, ink))
 	return btn
 
 
@@ -159,7 +159,7 @@ func _report(x: Dictionary, v: Container, width: float) -> void:   # the last fi
 			var c := Vector2(g.size.x - 14, 15)
 			var up := -1.0 if x.open else 1.0
 			g.draw_colored_polygon(PackedVector2Array([c + Vector2(-5, -3 * up), c + Vector2(5, -3 * up), c + Vector2(0, 4 * up)]), Gothic.DIM))
-	var l: Label = s._over_label(b, str(x.h) + "  ·  " + str(x.m), Gothic.BONE.darkened(0.08), 14, Rect2(34, 0, 0, 30), Gothic.body_font())
+	var l: Label = s._over_label(b, str(x.h) + "  ·  " + str(x.m), Gothic.BONE.darkened(0.08), Gothic.NOTE, Rect2(34, 0, 0, 30), Gothic.body_font())
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	v.add_child(b)
@@ -170,7 +170,7 @@ func _report(x: Dictionary, v: Container, width: float) -> void:   # the last fi
 	g.add_theme_constant_override("h_separation", 14)
 	g.add_theme_constant_override("v_separation", 0)
 	for m in x.log:
-		var w := _para(str(m), Gothic.DIM, 13)
+		var w := _para(str(m), Gothic.DIM, Gothic.NOTE)
 		w.custom_minimum_size.x = 60
 		g.add_child(w)
 	v.add_child(g)
@@ -185,7 +185,7 @@ func _then(first: String, a: String, k) -> void:   # one press, then another
 # ------------------------------------------------------------------ the Bone Pit
 func _pit(d: Dictionary, width: float) -> Control:
 	var v := _col()
-	v.add_child(s._head_row(_head(d), [_word(str(d.at), Gothic.GOLD, 15), _sum(float(d.tok), "tok", false, str(d.tok_t))]))
+	v.add_child(s._head_row(_head(d), [_word(str(d.at), Gothic.GOLD, Gothic.TEXT), _sum(float(d.tok), "tok", false, str(d.tok_t))]))
 	v.add_child(_ladder(d.ladder, width))
 	s._news(d, v)
 	if d.has("last"):
@@ -194,7 +194,7 @@ func _pit(d: Dictionary, width: float) -> Control:
 		v.add_child(_bracket(d.tour))
 	if d.has("rem"):
 		var r := _row(10)
-		r.add_child(_para(str(d.rem.t), Gothic.BONE, 14))
+		r.add_child(_para(str(d.rem.t), Gothic.BONE, Gothic.NOTE))
 		r.add_child(s._small(s._btn(d.rem.btn)))
 		v.add_child(r)
 	if d.has("step"):
@@ -228,7 +228,7 @@ func _ladder(l: Array, width: float) -> Control:   # the thirty champions: a shi
 func _bracket(t: Dictionary) -> Control:   # who is left in the tournament
 	var f := _flow(5)
 	f.add_child(_draw_box(Vector2(24, 24), func(g): s._ws_glyph(g, "cr", Vector2(12, 13), 9.0, Gothic.GOLD)))
-	f.add_child(_word(str(t.t), Gothic.GOLD, 15))
+	f.add_child(_word(str(t.t), Gothic.GOLD, Gothic.TEXT))
 	for w in t.who:
 		f.add_child(_tag(str(w.n), Gothic.GOLD if w.me else Gothic.BONE))
 	return f
@@ -269,7 +269,7 @@ func _bout(d: Dictionary, v: Container, width: float, crown: String) -> void:   
 		go.add_child(s._btn(b))
 	var said := str(d.get("done", d.get("ask", d.get("pays", ""))))
 	if said != "":
-		go.add_child(_para(said, Gothic.GOLD if d.has("pays") else Gothic.DIM, 14))
+		go.add_child(_para(said, Gothic.GOLD if d.has("pays") else Gothic.DIM, Gothic.NOTE))
 	v.add_child(go)
 
 
@@ -288,19 +288,19 @@ func _bet(t: Dictionary, word: String) -> Button:   # what you stake: nothing, o
 		else:
 			for i in (1 if float(t.k) < 0.07 else 3):
 				s._coin_glyph(g, "gold", c + Vector2(0, 4 - i * 5), 8.0, Gothic.GOLD))
-	s._over_label(b, str(t.name) if none else s.num(t.n), col, 13, Rect2(2, 32, 0, 20), Gothic.body_font())
+	s._over_label(b, str(t.name) if none else s.num(t.n), col, Gothic.NOTE, Rect2(2, 32, 0, 20), Gothic.body_font())
 	return b
 
 
 func _versus(p: float, w: float) -> Control:   # the odds between them, once a bet asks for them
 	return _draw_box(Vector2(w, 100), func(g):
 		var c := Vector2(w / 2.0, 50)
-		g.draw_string(Gothic.heading_font(), c + Vector2(-w / 2.0, 4), "VS", HORIZONTAL_ALIGNMENT_CENTER, w, 24, Gothic.BLOOD.lightened(0.2))
+		g.draw_string(Gothic.heading_font(), c + Vector2(-w / 2.0, 4), "VS", HORIZONTAL_ALIGNMENT_CENTER, w, Gothic.HEAD, Gothic.BLOOD.lightened(0.2))
 		if p < 0.0:
 			return
 		g.draw_rect(Rect2(4, 68, (w - 8) * p, 6), Color("c9a227"))
 		g.draw_rect(Rect2(4 + (w - 8) * p, 68, (w - 8) * (1.0 - p), 6), Color("7a2a24"))
-		g.draw_string(Gothic.body_font(), Vector2(0, 90), str(roundi(p * 100.0)) + "%", HORIZONTAL_ALIGNMENT_CENTER, w, 14, Gothic.GOLD))
+		g.draw_string(Gothic.body_font(), Vector2(0, 90), Gothic.pct(roundi(p * 100.0)), HORIZONTAL_ALIGNMENT_CENTER, w, Gothic.NOTE, Gothic.GOLD))
 
 
 func _corner(name: String, sub: String, col: Color, team: Array, w: float, foe: bool, tip: String) -> Control:   # one side of the ring: who fights for it
@@ -310,14 +310,14 @@ func _corner(name: String, sub: String, col: Color, team: Array, w: float, foe: 
 	var v := _col(6)
 	p.add_child(v)
 	var h := _row(8)
-	var nm: Label = s._label(name, col.lightened(0.15), 16, Gothic.heading_font(), false)
+	var nm: Label = s._label(name, col.lightened(0.15), Gothic.TEXT, Gothic.heading_font(), false)
 	nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	nm.clip_text = true
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(nm)
 	if tip != "" and not foe:   # the Crown of the Pit is yours
 		h.add_child(_draw_box(Vector2(20, 20), func(g): s._ws_glyph(g, "cr", Vector2(10, 11), 8.0, Gothic.GOLD), tip))
-	h.add_child(_word(sub, Gothic.DIM, 14))
+	h.add_child(_word(sub, Gothic.DIM, Gothic.NOTE))
 	v.add_child(h)
 	if foe:
 		h.tooltip_text = Gothic.wrap_tip(name + "\n" + tip)
@@ -353,19 +353,19 @@ func _foe(f: Dictionary, w := 86.0) -> Control:   # one of theirs: face, role, a
 			g.draw_circle(Vector2(w / 2.0 + 27.0, 50), 5.0, Gothic.BLOOD.lightened(0.15))
 		if w < 80.0:   # no room for both: the attack is on hover
 			s._heart(g, Vector2(half - 14.0, 80), 8.0, Color("b0443a"))
-			g.draw_string(bf, Vector2(half - 6.0, 85), s.num(f.hp), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Gothic.BONE)
+			g.draw_string(bf, Vector2(half - 6.0, 85), s.num(f.hp), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NUM, Gothic.BONE)
 			return
 		s._cb_glyph(g, "strike", Vector2(6, 80), 6.0, Gothic.BONE.darkened(0.2))
-		g.draw_string(bf, Vector2(13, 85), s.num(f.atk), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Gothic.BONE)
+		g.draw_string(bf, Vector2(13, 85), s.num(f.atk), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NUM, Gothic.BONE)
 		s._heart(g, Vector2(half + 5.0, 80), 8.0, Color("b0443a"))
-		g.draw_string(bf, Vector2(half + 12.0, 85), s.num(f.hp), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Gothic.BONE))
-	var l: Label = s._over_label(b, str(f.name), Gothic.BONE.darkened(0.1), 12, Rect2(0, 58, 0, 16), bf)
+		g.draw_string(bf, Vector2(half + 12.0, 85), s.num(f.hp), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NUM, Gothic.BONE))
+	var l: Label = s._over_label(b, str(f.name), Gothic.BONE.darkened(0.1), Gothic.NOTE, Rect2(0, 58, 0, 16), bf)
 	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	return b
 
 
 func _turns(d: Dictionary, v: Container, width: float) -> void:   # a bout fought a turn at a time: both sides' health, what the turn did, the next order
-	v.add_child(s._head_row(s._label(str(d.h), Gothic.GOLD, 17, Gothic.heading_font(), false), [s._small(s._btn(d.all))]))
+	v.add_child(s._head_row(s._label(str(d.h), Gothic.GOLD, Gothic.TEXT, Gothic.heading_font(), false), [s._small(s._btn(d.all))]))
 	var r := _row(8)
 	var w := floorf((width - 60.0) / 2.0)
 	r.add_child(_line_up(d.mine, w, Gothic.GOLD))
@@ -374,7 +374,7 @@ func _turns(d: Dictionary, v: Container, width: float) -> void:   # a bout fough
 	r.add_child(_line_up(d.foes, w, Color("a8483c")))
 	v.add_child(r)
 	if not d.said.is_empty():
-		v.add_child(_para("  ·  ".join(PackedStringArray(d.said)), Gothic.DIM, 13))
+		v.add_child(_para("  ·  ".join(PackedStringArray(d.said)), Gothic.DIM, Gothic.NOTE))
 	v.add_child(s._sub(str(d.ask)))
 	v.add_child(_even(d.tacs, width, func(t, tw): return _word_tile(t, TAC_SIGN.get(str(t.g), ["cb", "sgn"]), tw, 64.0)))
 
@@ -392,7 +392,7 @@ func _line_up(l: Array, w: float, col: Color) -> Control:
 		var c := _col(4)
 		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		c.add_child(s._head_row(_word(str(u.name), Gothic.BONE, 15), [_word(str(u.down) if dead else "%s/%s" % [s.num(u.hp), s.num(u.maxHp)], BAD_COL if dead else Gothic.DIM, 13)]))
+		c.add_child(s._head_row(_word(str(u.name), Gothic.BONE, Gothic.TEXT), [_word(str(u.down) if dead else "%s/%s" % [s.num(u.hp), s.num(u.maxHp)], BAD_COL if dead else Gothic.DIM, Gothic.NOTE)]))
 		c.add_child(s._bar(float(u.hp) / maxf(1.0, float(u.maxHp)), s._hp_col(u), 8))
 		r.add_child(c)
 		if dead:
@@ -405,7 +405,7 @@ func _exhibition(d: Dictionary, width: float) -> Control:   # today's two champi
 	var v := _col(4)
 	v.add_child(s._sub(str(d.h)))
 	var r := _row(8)
-	var slim := width < 640.0   # large text in a small window: the name over the faces
+	var slim := width < 900.0   # large text in a small window: the name over the faces
 	var gap := 50.0 if slim else 74.0
 	var w := floorf((width - gap - 16.0) / 2.0)
 	for i in 2:
@@ -428,11 +428,12 @@ func _exhibition(d: Dictionary, width: float) -> Control:   # today's two champi
 		var c := _col(0)
 		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		var nm: Label = s._label(str(x.name), Gothic.BONE, 14, Gothic.heading_font(), false)
+		var nm: Label = s._label(str(x.name), Gothic.BONE, Gothic.NOTE, Gothic.heading_font(), false)
 		nm.clip_text = true
 		nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		s._fit(nm)
 		c.add_child(nm)
-		c.add_child(_word(main.T("Lv") + " " + str(int(x.lvl)), col, 13))
+		c.add_child(_word(main.T("Lv") + " " + str(int(x.lvl)), col, Gothic.NOTE))
 		if slim:
 			up.add_child(c)
 			up.move_child(c, 0)
@@ -448,8 +449,8 @@ func _exhibition(d: Dictionary, width: float) -> Control:   # today's two champi
 			var ink := _ink(t)
 			_over(b, func(g):   # what goes in, what comes back
 				s._coin_glyph(g, "gold", Vector2(12, 20), 7.0, Gothic.GOLD if t.on else Gothic.DIM)
-				g.draw_string(Gothic.body_font(), Vector2(23, 17), s.num(t.bet), HORIZONTAL_ALIGNMENT_LEFT, 60, 13, ink)
-				g.draw_string(Gothic.body_font(), Vector2(23, 33), "→ " + s.num(t.pays), HORIZONTAL_ALIGNMENT_LEFT, 62, 13, GOOD if t.on else Gothic.DIM))
+				g.draw_string(Gothic.body_font(), Vector2(23, 17), s.num(t.bet), HORIZONTAL_ALIGNMENT_LEFT, 60, Gothic.NUM, ink)
+				g.draw_string(Gothic.body_font(), Vector2(23, 33), "→ " + s.num(t.pays), HORIZONTAL_ALIGNMENT_LEFT, 62, Gothic.NUM, GOOD if t.on else Gothic.DIM))
 			h.add_child(b)
 		if out:
 			box.modulate = Color(0.6, 0.56, 0.54)
@@ -460,11 +461,11 @@ func _exhibition(d: Dictionary, width: float) -> Control:   # today's two champi
 				var bw := gap - 4.0
 				g.draw_rect(Rect2(2, 17, bw * p, 7), Color("c9a227"))
 				g.draw_rect(Rect2(2 + bw * p, 17, bw * (1.0 - p), 7), Color("7a2a24"))
-				g.draw_string(Gothic.body_font(), Vector2(2, 38), str(roundi(p * 100.0)) + "%", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("d8ba5a"))
-				g.draw_string(Gothic.body_font(), Vector2(gap / 2.0, 38), str(roundi((1.0 - p) * 100.0)) + "%", HORIZONTAL_ALIGNMENT_RIGHT, gap / 2.0 - 2.0, 12, Color("c0766a"))))
+				g.draw_string(Gothic.body_font(), Vector2(2, 38), Gothic.pct(roundi(p * 100.0)), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NUM, Color("d8ba5a"))
+				g.draw_string(Gothic.body_font(), Vector2(gap / 2.0, 38), Gothic.pct(roundi((1.0 - p) * 100.0)), HORIZONTAL_ALIGNMENT_RIGHT, gap / 2.0 - 2.0, Gothic.NUM, Color("c0766a"))))
 	v.add_child(r)
 	if d.has("res"):
-		v.add_child(_para(str(d.res), GOOD if d.good else BAD_COL, 14))
+		v.add_child(_para(str(d.res), GOOD if d.good else BAD_COL, Gothic.NOTE))
 	return v
 
 
@@ -483,16 +484,16 @@ func _shop(d: Dictionary, v: Container, width: float) -> void:   # the champions
 			g.add_child(b)
 		v.add_child(g)
 		var f := _flow(8)
-		f.add_child(s._label(str(d.name), Gothic.GOLD, 16, Gothic.heading_font(), false))
-		f.add_child(_word(str(d.sub), Gothic.DIM, 14))
+		f.add_child(s._label(str(d.name), Gothic.GOLD, Gothic.TEXT, Gothic.heading_font(), false))
+		f.add_child(_word(str(d.sub), Gothic.DIM, Gothic.NOTE))
 		for b in d.btns:
 			f.add_child(_coin_btn(b, "tok"))
 		v.add_child(f)
 	if d.has("none"):
-		v.add_child(_para(str(d.none), Gothic.DIM, 14))
+		v.add_child(_para(str(d.none), Gothic.DIM, Gothic.NOTE))
 	if d.has("re"):
 		var f := _flow(6)
-		f.add_child(_word(str(d.re_h), Gothic.DIM, 14))
+		f.add_child(_word(str(d.re_h), Gothic.DIM, Gothic.NOTE))
 		for b in d.re:
 			f.add_child(_coin_btn(b, "tok"))
 		v.add_child(f)
@@ -505,7 +506,7 @@ func _valley(d: Dictionary, v: Container) -> void:   # friends, haters and nemes
 		var c := str(x.c)
 		var r := _row(8)
 		r.add_child(_draw_box(Vector2(22, 22), func(g): s._sign_disc(g, ["rec", "skull"] if c == "nem" else (["cb", "guard"] if c == "ok" else ["cb", "spear"]), Vector2(11, 11), 10.0, GOOD if c == "ok" else BAD_COL)))
-		r.add_child(_para(str(x.t), Gothic.BONE, 14))
+		r.add_child(_para(str(x.t), Gothic.BONE, Gothic.NOTE))
 		if x.has("tip"):
 			r.tooltip_text = Gothic.wrap_tip(str(x.tip))
 			r.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -533,12 +534,12 @@ func _crypt(d: Dictionary, width: float) -> Control:
 
 func _due_box(d: Dictionary) -> Control:   # when they come
 	if not d.now:
-		return _para(str(d.t), Gothic.DIM, 14)
+		return _para(str(d.t), Gothic.DIM, Gothic.NOTE)
 	var p: PanelContainer = s._card_box(BAD_COL, 3)
 	var r := _row(10)
 	p.add_child(r)
 	r.add_child(_draw_box(Vector2(26, 26), func(g): s._sign_disc(g, ["rec", "skull"], Vector2(13, 13), 12.0, BAD_COL)))
-	r.add_child(_para(str(d.t) + (" " + str(d.sub) if d.has("sub") else ""), Gothic.BONE, 15))
+	r.add_child(_para(str(d.t) + (" " + str(d.sub) if d.has("sub") else ""), Gothic.BONE, Gothic.TEXT))
 	if d.has("btn"):
 		r.add_child(s._small(s._btn(d.btn)))
 	return p
@@ -579,16 +580,16 @@ func _room(r: Dictionary, w: float, d: Dictionary) -> Button:
 		var mid: float = g.size.x / 2.0
 		g.draw_rect(Rect2(6, 6, mid * 2.0 - 12, 48), Color("0a0807"))
 		s._crypt_glyph(g, "room:" + str(r.t), Vector2(mid, 30), 14.0, gc if not chest else Color("c9a227"))
-		g.draw_string(Gothic.heading_font(), Vector2(10, 20), str(int(r.i) + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, gc.darkened(0.2))
+		g.draw_string(Gothic.heading_font(), Vector2(10, 20), str(int(r.i) + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NUM, gc.darkened(0.2))
 		if str(r.share) != "":   # what share of your gold lies in it
-			g.draw_string(Gothic.heading_font(), Vector2(0, 50), str(r.share), HORIZONTAL_ALIGNMENT_RIGHT, mid * 2.0 - 10, 13, Gothic.GOLD)
+			g.draw_string(Gothic.heading_font(), Vector2(0, 50), str(r.share), HORIZONTAL_ALIGNMENT_RIGHT, mid * 2.0 - 10, Gothic.NUM, Gothic.GOLD)
 		for k in tm:   # the traps set in it
 			var q := Vector2(mid - (tm - 1) * 13.0 + k * 26.0, 116)
 			if k < r.traps.size():
 				s._crypt_glyph(g, "trap:" + str(r.traps[k]), q, 8.0, Color("d0604a"))
 			else:
 				g.draw_circle(q, 2.0, Color("3f372e")))
-	var l: Label = s._over_label(b, str(r.name), gc, 13, Rect2(3, 54, 0, 17), Gothic.body_font())
+	var l: Label = s._over_label(b, str(r.name), gc, Gothic.NOTE, Rect2(3, 54, 0, 17), Gothic.body_font())
 	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	var pm := int(d.pmax)
 	var who := _row(4)   # its posts, by face
@@ -612,8 +613,8 @@ func _dig_tile(t: Dictionary, w: float) -> Button:   # bare rock where the next 
 	_over(b, func(g):
 		_dashed(g, Rect2(1, 1, g.size.x - 2, g.size.y - 2), col.darkened(0.2))
 		_glyph(g, ["sk", "robber"], Vector2(g.size.x / 2.0, 38), 14.0, col))
-	s._over_label(b, str(t.name), col, 13, Rect2(3, 60, 0, 17), Gothic.body_font())
-	var pr: Control = s._price_row(float(t.gold), "gold", bool(t.poor), 14)
+	s._over_label(b, str(t.name), col, Gothic.NOTE, Rect2(3, 60, 0, 17), Gothic.body_font())
+	var pr: Control = s._price_row(float(t.gold), "gold", bool(t.poor), Gothic.NOTE)
 	pr.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	pr.offset_top = 82
 	pr.offset_bottom = 102
@@ -622,7 +623,7 @@ func _dig_tile(t: Dictionary, w: float) -> Button:   # bare rock where the next 
 
 
 func _dig_card(p: Dictionary, v: Container, w: float) -> void:   # what the new room can be
-	v.add_child(s._head_row(s._label(str(p.h), Gothic.GOLD, 18, Gothic.heading_font(), false), [s._price_row(float(p.gold), "gold", false, 16)]))
+	v.add_child(s._head_row(s._label(str(p.h), Gothic.GOLD, Gothic.NAME, Gothic.heading_font(), false), [s._price_row(float(p.gold), "gold", false, Gothic.TEXT)]))
 	var g := GridContainer.new()
 	g.columns = 2 if w >= 520.0 else 1
 	g.add_theme_constant_override("h_separation", 8)
@@ -632,8 +633,8 @@ func _dig_card(p: Dictionary, v: Container, w: float) -> void:   # what the new 
 		var b := _press_btn(t, Vector2(cw, 56))
 		var col := _ink(t)
 		_over(b, func(ci): _sign(ci, t.g, Vector2(28, 28), 14.0, col))
-		s._over_label(b, str(t.name), col, 15, Rect2(54, 4, 0, 19), Gothic.heading_font()).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		var l: Label = s._over_label(b, str(t.desc), Gothic.DIM, 12, Rect2(54, 22, 0, 32), Gothic.body_font())
+		s._over_label(b, str(t.name), col, Gothic.TEXT, Rect2(54, 4, 0, 19), Gothic.heading_font()).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var l: Label = s._over_label(b, str(t.desc), Gothic.DIM, Gothic.NOTE, Rect2(54, 22, 0, 32), Gothic.body_font())
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_two_lines(l)
 		g.add_child(b)
@@ -644,8 +645,8 @@ func _room_card(p: Dictionary, v: Container, w: float) -> void:   # the open roo
 	var t := str(p.t)
 	var h := _row(10)
 	h.add_child(_draw_box(Vector2(34, 34), func(g): s._crypt_glyph(g, "room:" + t, Vector2(17, 17), 13.0, Gothic.GOLD)))
-	h.add_child(s._label(str(p.name), Gothic.GOLD, 19, Gothic.heading_font(), false))
-	h.add_child(_para(str(p.desc), Gothic.DIM, 14))
+	h.add_child(s._label(str(p.name), Gothic.GOLD, Gothic.NAME, Gothic.heading_font(), false))
+	h.add_child(_para(str(p.desc), Gothic.DIM, Gothic.NOTE))
 	v.add_child(h)
 	var sd := _sides(w, 0.4)
 	v.add_child(sd[0])
@@ -656,9 +657,9 @@ func _room_card(p: Dictionary, v: Container, w: float) -> void:   # the open roo
 		r.add_child(_face(p.posts[i], 78.0) if i < p.posts.size() else _hollow(Vector2(78, 90)))
 	a.add_child(r)
 	if p.has("free_h"):
-		a.add_child(_word(str(p.free_h), Gothic.DIM, 14))
+		a.add_child(_word(str(p.free_h), Gothic.DIM, Gothic.NOTE))
 	if p.has("none"):
-		a.add_child(_para(str(p.none), Gothic.DIM, 14))
+		a.add_child(_para(str(p.none), Gothic.DIM, Gothic.NOTE))
 	if not p.free.is_empty():
 		var g := _minis(p.free, sd[2])
 		for i in p.free.size():
@@ -681,10 +682,10 @@ func _room_card(p: Dictionary, v: Container, w: float) -> void:   # the open roo
 			_over(b, func(g):
 				for i in n / 5:
 					s._coin_glyph(g, "gold", Vector2(g.size.x / 2.0 + (i - (n / 5 - 1) / 2.0) * 12.0, 16), 8.0, Gothic.GOLD if x.sel else Gothic.GOLD.darkened(0.35)))
-			s._over_label(b, str(x.name), _ink(x), 14, Rect2(2, 28, 0, 18), Gothic.heading_font())
+			s._over_label(b, str(x.name), _ink(x), Gothic.NOTE, Rect2(2, 28, 0, 18), Gothic.heading_font())
 			return b))
 	if p.has("kinds"):
-		c.add_child(s._head_row(s._sub(str(p.kinds_h)), [s._price_row(float(p.kinds_g), "gold", false, 14)]))
+		c.add_child(s._head_row(s._sub(str(p.kinds_h)), [s._price_row(float(p.kinds_g), "gold", false, Gothic.NOTE)]))
 		c.add_child(_even(p.kinds, sd[4], func(x, tw):
 			var b := _press_btn(x, Vector2(tw, 40))
 			var ink := _ink(x)
@@ -699,7 +700,7 @@ func _trap(t: Dictionary, w: float) -> Control:   # a trap: set (red, a press ta
 	var set_ := bool(t.sel)
 	var col := Color("d0604a") if set_ else _ink(t)
 	_over(b, func(g): _sign(g, t.g, Vector2(g.size.x / 2.0, 19), 11.0, col))
-	_two_lines(s._over_label(b, str(t.name), col, 12, Rect2(1, 32, 0, 35), Gothic.body_font()))
+	_two_lines(s._over_label(b, str(t.name), col, Gothic.NOTE, Rect2(1, 30, 0, 37), Gothic.body_font()))
 	if not set_:
 		b.add_child(_costs([["gold", t.gold]] + ([["dust", t.dust]] if float(t.dust) > 0.0 else []), 67, bool(t.on)))
 	v.add_child(b)
@@ -717,9 +718,9 @@ func _costs(list: Array, y: float, on: bool) -> Control:   # small prices across
 	r.offset_top = y
 	r.offset_bottom = y + 17
 	for c in list:
-		r.add_child(s._price_row(float(c[1]), str(c[0]), false, 12))
+		r.add_child(s._price_row(float(c[1]), str(c[0]), false, Gothic.NOTE if list.size() < 2 else Gothic.NUM))
 	if not on:
-		r.modulate = Color(0.55, 0.52, 0.5)
+		r.modulate = Color(0.75, 0.72, 0.7)
 	return _quiet(r)
 
 
@@ -731,7 +732,7 @@ func _library(d: Dictionary, width: float) -> Control:
 		var b := _press_btn(t, Vector2(120, 34))
 		var ink := _ink(t)
 		_over(b, func(g): s._sign_disc(g, JOB_SIGN.get(str(t.g), ["cb", "sgn"]) if str(t.g) != "rest" and str(t.g) != "tend" else ["own", "h-hero"], Vector2(18, 17), 12.0, ink))
-		var l: Label = s._over_label(b, str(t.name), ink, 14, Rect2(34, 0, 0, 34), Gothic.heading_font())
+		var l: Label = s._over_label(b, str(t.name), ink, Gothic.NOTE, Rect2(34, 0, 0, 34), Gothic.heading_font())
 		l.offset_right = -6
 		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		right.append(b)
@@ -740,7 +741,7 @@ func _library(d: Dictionary, width: float) -> Control:
 	v.add_child(s._head_row(_head({"title": d.title}), right))
 	s._news(d, v)
 	if d.has("none"):
-		v.add_child(_para(str(d.none), Gothic.DIM, 15))
+		v.add_child(_para(str(d.none), Gothic.DIM, Gothic.TEXT))
 	if d.has("cand"):
 		v.add_child(_candidate(d.cand))
 	if d.has("pan"):
@@ -760,10 +761,10 @@ func _candidate(c: Dictionary) -> Control:   # who waits at the door
 	r.add_child(_draw_box(Vector2(36, 36), func(g): s._sign_disc(g, ["own", "h-hero"], Vector2(18, 18), 17.0, Gothic.BONE)))
 	var t := _col(1)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	t.add_child(s._label("%s, %s" % [c.name, c.from], Gothic.BONE, 16, Gothic.heading_font()))
+	t.add_child(s._label("%s, %s" % [c.name, c.from], Gothic.BONE, Gothic.TEXT, Gothic.heading_font()))
 	var f := _flow(6)
-	f.add_child(_word(str(c.good), GOOD, 14))
-	f.add_child(_word(str(c.bad), BAD_COL, 14))
+	f.add_child(_word(str(c.good), GOOD, Gothic.NOTE))
+	f.add_child(_word(str(c.bad), BAD_COL, Gothic.NOTE))
 	t.add_child(f)
 	r.add_child(t)
 	for b in [_tag(str(c.temp), Gothic.BONE), _coin_btn(c.btn)]:
@@ -785,7 +786,7 @@ func _work(d: Dictionary, v: Container, width: float) -> void:   # the gates in 
 			h.custom_minimum_size.x = lw
 			var sg: Array = JOB_SIGN[str(r.g)]
 			h.add_child(_draw_box(Vector2(22, 22), func(ci): _sign(ci, sg, Vector2(11, 11), 9.0, Gothic.BONE.darkened(0.15))))
-			var nm := _word(str(r.name), Gothic.BONE, 14)
+			var nm := _word(str(r.name), Gothic.BONE, Gothic.NOTE)
 			nm.clip_text = true
 			nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -807,7 +808,7 @@ func _work(d: Dictionary, v: Container, width: float) -> void:   # the gates in 
 		v.add_child(_even(line, width, func(t, w):
 			if t.is_empty():
 				return Control.new()
-			var b := _word_tile(t, JOB_SIGN.get(str(t.g), ["cb", "sgn"]), w, 60.0)
+			var b := _word_tile(t, JOB_SIGN.get(str(t.g), ["cb", "sgn"]), w, 68.0)
 			if t.get("open", false) and not t.sel:
 				s._tile_look(b, true, Gothic.GOLD.darkened(0.3))
 			return b))
@@ -821,8 +822,8 @@ func _gate_job(t: Dictionary, gate: Dictionary, w: float) -> Button:   # a gate'
 	var p := int(t.p)
 	var col: Color = s._rank_col(int(gate.ri))
 	_over(b, func(g):
-		g.draw_string(Gothic.heading_font(), Vector2(0, 21), str(gate.rank), HORIZONTAL_ALIGNMENT_CENTER, w, 18, col)
-		g.draw_string(Gothic.body_font(), Vector2(0, 38), str(p) + "%", HORIZONTAL_ALIGNMENT_CENTER, w, 13, GOOD if p >= 70 else (Color("d8b24a") if p >= 40 else BAD_COL)))
+		g.draw_string(Gothic.heading_font(), Vector2(0, 21), str(gate.rank), HORIZONTAL_ALIGNMENT_CENTER, w, Gothic.NAME, col)
+		g.draw_string(Gothic.body_font(), Vector2(0, 38), Gothic.pct(p), HORIZONTAL_ALIGNMENT_CENTER, w, Gothic.NUM, GOOD if p >= 70 else (Color("d8b24a") if p >= 40 else BAD_COL)))
 	return b
 
 
@@ -834,18 +835,18 @@ func _apprentice(p: Dictionary, width: float) -> Control:   # who they are, what
 	top.add_child(_draw_box(Vector2(48, 48), func(g): s._sign_disc(g, ["own", "h-hero"], Vector2(24, 24), 23.0, Gothic.BONE)))
 	var nm := _col(2)
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	nm.add_child(s._head_row(s._label(str(p.name), Gothic.GOLD, 19, Gothic.heading_font(), false), [_word(str(p.lvl), Gothic.BONE, 15)]))
+	nm.add_child(s._head_row(s._label(str(p.name), Gothic.GOLD, Gothic.NAME, Gothic.heading_font(), false), [_word(str(p.lvl), Gothic.BONE, Gothic.TEXT)]))
 	nm.add_child(_chips(p.tags))
 	top.add_child(nm)
 	v.add_child(top)
 	var now := _row(8)
 	now.add_child(_draw_box(Vector2(24, 24), func(g): _sign(g, JOB_SIGN.get(str(p.g), ["cb", "sgn"]), Vector2(12, 12), 9.0, Gothic.GOLD)))
-	now.add_child(_para(str(p.task), Gothic.BONE, 15))
+	now.add_child(_para(str(p.task), Gothic.BONE, Gothic.TEXT))
 	if p.has("odds"):
-		now.add_child(s._label(str(int(p.odds)) + "%", Gothic.GOLD, 16, Gothic.heading_font(), false))
+		now.add_child(s._label(Gothic.pct(int(p.odds)), Gothic.GOLD, Gothic.TEXT, Gothic.heading_font(), false))
 	v.add_child(now)
 	v.add_child(_meter(str(p.loy_w), float(p.loy) / 100.0, BAD_COL if float(p.loy) < 25.0 else Gothic.GOLD.darkened(0.15), "%d/100" % int(p.loy)))
-	v.add_child(_word(str(p.dead_h), Gothic.DIM, 14))
+	v.add_child(_word(str(p.dead_h), Gothic.DIM, Gothic.NOTE))
 	var f := _minis(p.army, w)
 	for i in range(p.army.size(), int(p.max)):
 		if p.has("give") and i == p.army.size():
@@ -864,16 +865,16 @@ func _apprentice(p: Dictionary, width: float) -> Control:   # who they are, what
 		v.add_child(s._sub(str(p.give.tip)))
 		v.add_child(_minis(p.pool, w))
 	if p.has("ord"):
-		v.add_child(s._head_row(s._sub(str(p.ord_h)), [s._price_row(float(p.ord_g), "gold", false, 14)]))
+		v.add_child(s._head_row(s._sub(str(p.ord_h)), [s._price_row(float(p.ord_g), "gold", false, Gothic.NOTE)]))
 		v.add_child(_even(p.ord, w, func(t, tw):
 			var id := str(t.p)
 			var b := _press_btn(t, Vector2(tw, 46))
 			var col: Color = PATH_COL.get(id, Gothic.BONE) if t.on else Gothic.DIM.darkened(0.45)
 			_over(b, func(g): _glyph(g, PATH_SIGN.get(id, ["cb", "sgn"]), Vector2(g.size.x / 2.0, 15), 9.0, col))
-			s._over_label(b, str(t.name), col, 13, Rect2(2, 27, 0, 16), Gothic.body_font())
+			s._over_label(b, str(t.name), col, Gothic.NOTE, Rect2(2, 27, 0, 16), Gothic.body_font())
 			return b))
 	if p.has("log"):
-		var l := _para(str(p.log.t), Gothic.DIM, 13)   # not _brief: "101. gün" would end its first sentence
+		var l := _para(str(p.log.t), Gothic.DIM, Gothic.NOTE)   # not _brief: "101. gün" would end its first sentence
 		l.tooltip_text = Gothic.wrap_tip(str(p.log.tip))
 		l.mouse_filter = Control.MOUSE_FILTER_PASS
 		v.add_child(l)
@@ -888,7 +889,7 @@ func _research(d: Dictionary, v: Container, width: float) -> void:   # four tree
 	var right := [_sum(float(d.rp), "rp", false, str(d.rp_t))]
 	if d.has("study"):
 		right.append(s._small(s._btn(d.study)))
-	v.add_child(s._head_row(s._head_hint(Gothic.heading("%s %d/%d" % [d.h, int(d.n), int(d.max)], 22), str(d.q)), right))
+	v.add_child(s._head_row(s._head_hint(Gothic.heading("%s %d/%d" % [d.h, int(d.n), int(d.max)], Gothic.HEAD), str(d.q)), right))
 	var sd := _sides(width, 0.68)
 	v.add_child(sd[0])
 	var r := _row(6)
@@ -903,12 +904,12 @@ func _research(d: Dictionary, v: Container, width: float) -> void:   # four tree
 		var b := _press_btn(t, Vector2(sd[4], 32))
 		b.add_child(_costs([["shards", t.shards]], 7, bool(t.on)))
 		var c: Control = b.get_child(-1)
-		c.add_child(_quiet(_word("→", Gothic.DIM, 13)))
-		c.add_child(s._price_row(float(t.rp), "rp", false, 13))
+		c.add_child(_quiet(_word("→", Gothic.DIM, Gothic.NOTE)))
+		c.add_child(s._price_row(float(t.rp), "rp", false, Gothic.NOTE))
 		sd[3].add_child(b)
 	if d.has("runes"):
 		var l := _row(6)
-		var h := _para(str(d.rune_h), Gothic.DIM, 13)
+		var h := _para(str(d.rune_h), Gothic.DIM, Gothic.NOTE)
 		l.add_child(h)
 		for t in d.runes:
 			var b := _press_btn(t, Vector2(54, 28))
@@ -936,8 +937,8 @@ func _tree(t: Dictionary, w: float, nw: float) -> Control:
 	pc.add_child(v)
 	var h := _row(6)
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
-	h.add_child(s._label(str(t.name), col, 15, Gothic.heading_font(), false))
-	h.add_child(_word("%d/%d" % [int(t.n), int(t.max)], col.darkened(0.25), 13))
+	h.add_child(s._label(str(t.name), col, Gothic.TEXT if w >= 160.0 else Gothic.NOTE, Gothic.heading_font(), false))
+	h.add_child(_word("%d/%d" % [int(t.n), int(t.max)], col.darkened(0.25), Gothic.NOTE))
 	_quiet(h)
 	h.mouse_filter = Control.MOUSE_FILTER_STOP
 	h.tooltip_text = Gothic.wrap_tip(str(t.tip))
@@ -982,15 +983,15 @@ func _node_card(p: Dictionary, width: float) -> Control:
 		g.draw_circle(Vector2(22, 22), 20.0, col.darkened(0.84))
 		g.draw_arc(Vector2(22, 22), 20.0, 0, TAU, 40, Gothic.GOLD if p.got else Color("4a4035"), 2.5, true)
 		_sign(g, sg, Vector2(22, 22), 11.0, col if p.got else col.darkened(0.25))))
-	var nm: Label = s._label(str(p.name), Gothic.BONE, 17, Gothic.heading_font())
+	var nm: Label = s._label(str(p.name), Gothic.BONE, Gothic.TEXT, Gothic.heading_font())
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nm.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(nm)
 	v.add_child(h)
 	v.add_child(_para(str(p.desc)))
-	v.add_child(_para(str(p.ties), Gothic.DIM, 13))
+	v.add_child(_para(str(p.ties), Gothic.DIM, Gothic.NOTE))
 	if p.has("done"):
-		v.add_child(_word("✓ " + str(p.done), Gothic.GOLD, 15))
+		v.add_child(_word("✓ " + str(p.done), Gothic.GOLD, Gothic.TEXT))
 		return pl[0]
 	var r := _flow(10)
 	r.add_child(s._small(s._btn(p.btn)))
@@ -998,7 +999,7 @@ func _node_card(p: Dictionary, width: float) -> Control:
 		r.add_child(_sum(float(c.n), str(c.c), bool(c.poor), str(c.tip)))
 	v.add_child(r)
 	if p.has("why"):
-		v.add_child(_para(str(p.why), Gothic.DIM, 13))
+		v.add_child(_para(str(p.why), Gothic.DIM, Gothic.NOTE))
 	return pl[0]
 
 
@@ -1013,7 +1014,7 @@ func _temple(d: Dictionary, width: float) -> Control:
 	if d.has("gods"):
 		v.add_child(_even(d.gods, width, _altar, 8.0))
 	if d.has("shut"):
-		v.add_child(_para(str(d.shut), Gothic.DIM, 15))
+		v.add_child(_para(str(d.shut), Gothic.DIM, Gothic.TEXT))
 	if d.has("god"):
 		v.add_child(_god_card(d, width))
 	return v
@@ -1042,7 +1043,7 @@ func _altar(t: Dictionary, w: float) -> Control:   # a god's altar: its sign ove
 		if dead:
 			g.draw_polyline(PackedVector2Array([c + Vector2(-8, 40), c + Vector2(-2, 44), c + Vector2(-6, 48)]), Color("0a0807"), 2.0))
 	if not dead:
-		s._over_label(b, str(t.name), col.lerp(Gothic.BONE, 0.4) if t.sel else Gothic.BONE.darkened(0.15), 14, Rect2(2, 94, 0, 19), Gothic.heading_font())
+		s._over_label(b, str(t.name), col.lerp(Gothic.BONE, 0.4) if t.sel else Gothic.BONE.darkened(0.15), Gothic.NOTE, Rect2(2, 94, 0, 19), Gothic.heading_font())
 	return b
 
 
@@ -1067,8 +1068,8 @@ func _god_card(d: Dictionary, width: float) -> Control:   # the god: what it wan
 	var nm := _col(2)
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nm.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	nm.add_child(s._label(str(p.name), col.lerp(Gothic.BONE, 0.4), 19, Gothic.heading_font()))
-	nm.add_child(_word(str(p.domain), Gothic.DIM, 14))
+	nm.add_child(s._label(str(p.name), col.lerp(Gothic.BONE, 0.4), Gothic.NAME, Gothic.heading_font()))
+	nm.add_child(_word(str(p.domain), Gothic.DIM, Gothic.NOTE))
 	top.add_child(nm)
 	top.tooltip_text = Gothic.wrap_tip(str(p.about))
 	top.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -1076,7 +1077,7 @@ func _god_card(d: Dictionary, width: float) -> Control:   # the god: what it wan
 	if p.sworn:
 		a.add_child(_meter(str(p.dev_w), float(p.f), col.darkened(0.1), s.num(p.dev) + ("/" + s.num(p.need) if p.has("need") else ""), str(p.dev_t)))
 		if p.has("today"):
-			a.add_child(_word(str(p.today), GOOD, 14))
+			a.add_child(_word(str(p.today), GOOD, Gothic.NOTE))
 	var vow := _row(8)   # the vow, a wax seal beside it; broken today, it is cracked
 	var bad: bool = p.has("broken")
 	vow.add_child(_draw_box(Vector2(26, 26), func(g):
@@ -1086,27 +1087,27 @@ func _god_card(d: Dictionary, width: float) -> Control:   # the god: what it wan
 			g.draw_polyline(PackedVector2Array([Vector2(10, 1), Vector2(15, 9), Vector2(10, 15), Vector2(16, 25)]), Color("0a0807"), 2.5), str(p.vow_h)))
 	var vt := _col(1)
 	vt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vt.add_child(_para(str(p.vow), Gothic.BONE, 14))
+	vt.add_child(_para(str(p.vow), Gothic.BONE, Gothic.NOTE))
 	if bad:
-		vt.add_child(_word(str(p.broken), BAD_COL, 14))
+		vt.add_child(_word(str(p.broken), BAD_COL, Gothic.NOTE))
 	vow.add_child(vt)
 	a.add_child(vow)
 	a.add_child(s._sub(str(p.deeds_h)))
 	for x in p.deeds:
 		var r := _row(8)
-		var n := _word("+" + str(x.n), col.lightened(0.1), 15)
+		var n := _word("+" + str(x.n), col.lightened(0.1), Gothic.TEXT)
 		n.custom_minimum_size.x = 26
 		r.add_child(n)
-		r.add_child(_para(str(x.t), Gothic.BONE.darkened(0.08), 14))
+		r.add_child(_para(str(x.t), Gothic.BONE.darkened(0.08), Gothic.NOTE))
 		a.add_child(r)
 	if p.has("deeds_t"):
-		a.add_child(_para(str(p.deeds_t), Gothic.DIM, 14))
+		a.add_child(_para(str(p.deeds_t), Gothic.DIM, Gothic.NOTE))
 	var f := _flow(4)   # the deeds the valley offers, a sign each
 	for x in p.reach:
 		var sg: Array = DEED_SIGN.get(str(x.s), ["cb", "sgn"])
 		f.add_child(_draw_box(Vector2(47, 24), func(g):
 			_sign(g, sg, Vector2(10, 12), 8.0, Gothic.BONE.darkened(0.25))
-			g.draw_string(Gothic.body_font(), Vector2(21, 17), "+" + str(x.n), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, col), str(x.tip)))
+			g.draw_string(Gothic.body_font(), Vector2(21, 17), "+" + str(x.n), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NUM, col), str(x.tip)))
 	a.add_child(f)
 	var b: Container = sd[3]
 	if p.sworn:
@@ -1120,7 +1121,7 @@ func _god_card(d: Dictionary, width: float) -> Control:   # the god: what it wan
 		sw.size_flags_horizontal = Control.SIZE_SHRINK_END
 		b.add_child(sw)
 	if p.has("chapel"):
-		var c: Label = _para(str(p.chapel_t), Gothic.DIM, 14)
+		var c: Label = _para(str(p.chapel_t), Gothic.DIM, Gothic.NOTE)
 		c.tooltip_text = Gothic.wrap_tip(str(p.chapel))
 		c.mouse_filter = Control.MOUSE_FILTER_PASS
 		b.add_child(c)
@@ -1143,14 +1144,14 @@ func _rung(x: Dictionary, i: int, col: Color, last: bool, sworn: bool) -> Contro
 		g.draw_colored_polygon(pts, col.darkened(0.15) if on else Color("0d0b09"))
 		pts.append(pts[0])
 		g.draw_polyline(pts, col if on else Color("4a4035"), 1.5, true)
-		g.draw_string(Gothic.heading_font(), Vector2(0, 18), str(i + 1), HORIZONTAL_ALIGNMENT_CENTER, 26, 13, Color("0d0b09") if on else Gothic.DIM))
+		g.draw_string(Gothic.heading_font(), Vector2(0, 18), str(i + 1), HORIZONTAL_ALIGNMENT_CENTER, 26, Gothic.NUM, Color("0d0b09") if on else Gothic.DIM))
 	r.add_child(g)
 	var c := _col(0)
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var ink := Gothic.BONE if on else (Gothic.DIM if sworn else Gothic.BONE.darkened(0.15))
-	c.add_child(_para(str(x.t), ink, 14))
+	c.add_child(_para(str(x.t), ink, Gothic.NOTE))
 	if x.has("more"):
-		c.add_child(_para(str(x.more), ink.darkened(0.12), 14))
+		c.add_child(_para(str(x.more), ink.darkened(0.12), Gothic.NOTE))
 	r.add_child(c)
 	return r
 
@@ -1166,15 +1167,15 @@ func _tomorrow(d: Dictionary, width: float) -> Control:   # tomorrow's sky, and 
 	var c := _col(0)
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	c.add_child(_word(str(d.h), Gothic.DIM, 13))
+	c.add_child(_word(str(d.h), Gothic.DIM, Gothic.NOTE))
 	if d.has("none"):
-		c.add_child(_para(str(d.none).left(1).to_upper() + str(d.none).substr(1), Gothic.DIM, 14))
+		c.add_child(_para(Gothic.upper(str(d.none).left(1)) + str(d.none).substr(1), Gothic.DIM, Gothic.NOTE))
 	else:
-		c.add_child(s._label(str(d.name).left(1).to_upper() + str(d.name).substr(1), col.lightened(0.15), 17, Gothic.heading_font()))
+		c.add_child(s._label(Gothic.upper(str(d.name).left(1)) + str(d.name).substr(1), col.lightened(0.15), Gothic.TEXT, Gothic.heading_font()))
 		if d.has("desc"):
-			c.add_child(_para(str(d.desc), Gothic.DIM, 13))
+			c.add_child(_para(str(d.desc), Gothic.DIM, Gothic.NOTE))
 		if d.has("said"):
-			c.add_child(_para(str(d.said), Gothic.DIM, 13))
+			c.add_child(_para(str(d.said), Gothic.DIM, Gothic.NOTE))
 	r.add_child(c)
 	sd[1].add_child(r)
 	if not d.acts.is_empty():
@@ -1195,16 +1196,16 @@ func _call_tile(t: Dictionary, w: float) -> Button:   # an omen to call, a ward,
 			Hud.wx_sign(g, c, g_.substr(3), 14.0)
 		elif g_ == "any":
 			s._omen_glyph(g, "", c, 16.0, col)
-			g.draw_string(Gothic.heading_font(), c + Vector2(-16, 6), "?", HORIZONTAL_ALIGNMENT_CENTER, 32, 17, col)
+			g.draw_string(Gothic.heading_font(), c + Vector2(-16, 6), "?", HORIZONTAL_ALIGNMENT_CENTER, 32, Gothic.TEXT, col)
 		else:
 			s._omen_glyph(g, g_, c, 16.0, col)
 		if float(t.cost) > 0.0:   # devotion, as a small flame
 			var x: float = c.x - 4.0
 			g.draw_colored_polygon(PackedVector2Array([Vector2(x - 8, 66), Vector2(x - 4, 73), Vector2(x - 8, 77), Vector2(x - 12, 73)]), Gothic.GOLD if on else Gothic.DIM.darkened(0.3))
-			g.draw_string(Gothic.body_font(), Vector2(x, 78), s.num(t.cost), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Gothic.GOLD if on else Gothic.DIM.darkened(0.3)))
+			g.draw_string(Gothic.body_font(), Vector2(x, 78), s.num(t.cost), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NUM, Gothic.GOLD if on else Gothic.DIM.darkened(0.3)))
 	if g_.begins_with("wx:") and not on:
-		b.modulate = Color(0.55, 0.52, 0.5)
-	_two_lines(s._over_label(b, str(t.name), Gothic.BONE if on else Gothic.DIM, 12, Rect2(2, 38, 0, 28 if float(t.cost) > 0.0 else 40), Gothic.body_font()))
+		b.modulate = Color(0.7, 0.67, 0.65)
+	_two_lines(s._over_label(b, str(t.name), Gothic.BONE if on else Gothic.DIM, Gothic.NOTE, Rect2(2, 38, 0, 28 if float(t.cost) > 0.0 else 40), Gothic.body_font()))
 	return b
 
 
@@ -1214,7 +1215,7 @@ func _dawn_page(d: Dictionary, width: float) -> Control:
 	var right := []
 	if d.has("sky"):
 		right.append(_draw_box(Vector2(26, 26), func(g): Hud.wx_sign(g, Vector2(13, 13), str(d.wx), 10.0)))
-		var sky := _word(str(d.sky), Gothic.DIM, 14)
+		var sky := _word(str(d.sky), Gothic.DIM, Gothic.NOTE)
 		sky.tooltip_text = Gothic.wrap_tip(str(d.sky_t))
 		sky.mouse_filter = Control.MOUSE_FILTER_PASS
 		right.append(sky)
@@ -1231,12 +1232,12 @@ func _dawn_page(d: Dictionary, width: float) -> Control:
 		return b, 4.0))
 	v.add_child(s._sub(str(d.due_h)))
 	if d.has("due_none"):
-		v.add_child(_para(str(d.due_none), Gothic.DIM, 14))
+		v.add_child(_para(str(d.due_none), Gothic.DIM, Gothic.NOTE))
 	for x in d.due:
 		v.add_child(_notice(x, DUE_SIGN.get(str(x.s), ["own", "gate"]), BAD_COL if str(x.s) in ["siege", "rival", "crypt"] else Gothic.BONE, str(d.get("wx", "clear"))))
 	v.add_child(s._sub(str(d.news_h)))
 	if d.has("news_none"):
-		v.add_child(_para(str(d.news_none), Gothic.DIM, 14))
+		v.add_child(_para(str(d.news_none), Gothic.DIM, Gothic.NOTE))
 	for x in d.news:
 		v.add_child(_notice(x, s.DAWN_SIGN.get(str(x.s), ["own", "gate"]), s.DAWN_COL.get(str(x.c), s.DAWN_COL[""]), str(d.get("wx", "clear"))))
 	return v
@@ -1269,7 +1270,7 @@ func _day(t: Dictionary, w: float) -> Control:   # a day of the week ahead: what
 	p.draw.connect(func(): p.draw_rect(Rect2(0, p.size.y - 3, p.size.x, 3), foot))
 	var v := _col(2)
 	p.add_child(v)
-	var l := _word(str(t.t), col, 12)
+	var l := _word(str(t.t), col, Gothic.NOTE)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.clip_text = true
 	v.add_child(l)
@@ -1281,7 +1282,7 @@ func _day(t: Dictionary, w: float) -> Control:   # a day of the week ahead: what
 		r.add_child(_draw_box(Vector2(20, 22), func(g):
 			_sign(g, WEEK_SIGN.get(k, ["own", "gate"]), Vector2(10, 11), 7.5, WEEK_COL.get(k, Gothic.BONE.darkened(0.15)))
 			if k == "siege~":   # only reckoned
-				g.draw_string(Gothic.heading_font(), Vector2(12, 9), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Gothic.BONE), str(x.tip)))
+				g.draw_string(Gothic.heading_font(), Vector2(12, 9), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NUM, Gothic.BONE), str(x.tip)))
 	if str(t.wx) != "":
 		r.add_child(_draw_box(Vector2(20, 22), func(g): Hud.wx_sign(g, Vector2(10, 11), str(t.wx), 8.0), str(t.wx_t)))
 	v.add_child(r)
@@ -1303,7 +1304,7 @@ func _watch(t: Dictionary, w: float) -> Button:   # a watch of the day: its cand
 			_plan_sign(g, t, Vector2(42, 23), 10.0, Gothic.GOLD)
 		else:
 			_dashed(g, Rect2(29, 10, 26, 26), Color("4a4035")))
-	var l: Label = s._over_label(b, str(t.name), Gothic.BONE if full else Gothic.DIM.darkened(0.15), 13, Rect2(62, 4, 0, 38), Gothic.body_font())
+	var l: Label = s._over_label(b, str(t.name), Gothic.BONE if full else Gothic.DIM.darkened(0.15), Gothic.NOTE, Rect2(62, 4, 0, 38), Gothic.body_font())
 	l.offset_right = -4
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_two_lines(l)
@@ -1337,13 +1338,13 @@ func _notice(x: Dictionary, sg: Array, col: Color, wx: String) -> Control:   # a
 	r.offset_left = 40
 	r.offset_right = -26 if t.on else -8
 	if x.has("name"):
-		r.add_child(s._label(str(x.name), col, 14, Gothic.heading_font(), false))
-	var l := _word(str(x.t), Gothic.BONE.darkened(0.05), 14)
+		r.add_child(s._label(str(x.name), col, Gothic.NOTE, Gothic.heading_font(), false))
+	var l := _word(str(x.t), Gothic.BONE.darkened(0.05), Gothic.NOTE)
 	l.clip_text = true
 	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	r.add_child(l)
 	if int(x.get("more", 0)) > 0:
-		r.add_child(_word("+%d" % int(x.more), Gothic.DIM, 13))
+		r.add_child(_word("+%d" % int(x.more), Gothic.DIM, Gothic.NOTE))
 	b.add_child(_quiet(r))
 	return b

@@ -208,7 +208,7 @@ static func _top():
 			L_Scenes.VIEW["lang"] = "tr"
 			var tt = L_UiView.trText(L_GameData.ngpShareTxt().strip_edges())
 			L_Scenes.VIEW["lang"] = "en"
-			J.fcall(ok_1, [tt.contains("Fare Yuvası") and not tt.contains("growth"), "in Turkish: " + tt])
+			J.fcall(ok_1, [tt.contains("Rat Warren") and not tt.contains("growth"), "in Turkish: " + tt])
 			var keep = L_GameData.NGP_MATCH
 			L_GameData.NGP_MATCH = 0.4
 			L_Scenes.VIEW["lang"] = "tr"

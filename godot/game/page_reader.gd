@@ -26,6 +26,10 @@ static func _re(p: String) -> RegEx:   # a pattern, compiled once
 	return r
 
 static var _ws_rx := _re("\\s+")
+static var _pct_rx := RegEx.create_from_string("(?<![%\\d.,])(\\d[\\d.,]*)%(?!\\d)")
+static var _dec_rx := RegEx.create_from_string("(?<![\\d.,])(\\d+)\\.(\\d{1,2})(?![\\d.])")   # 2.5, not 1.500
+static var _date_rx := RegEx.create_from_string("\\b([A-Z][a-z]{2}) (\\d+), (\\d\\d):(\\d\\d) ([AP]M)\\b")
+const MONTHS := {"Jan": "Oca", "Feb": "Şub", "Mar": "Mar", "Apr": "Nis", "May": "May", "Jun": "Haz", "Jul": "Tem", "Aug": "Ağu", "Sep": "Eyl", "Oct": "Eki", "Nov": "Kas", "Dec": "Ara"}
 static var _az_rx := _re("[A-Za-z]")
 static var _node_rx := _re(NODE)
 
@@ -66,7 +70,16 @@ static func plain(h) -> String:   # a piece of HTML as plain text (key hints lef
 
 static func tx(s) -> String:   # plain text in the player's language
 	var p := plain(s)
-	return _tr(p) if _turkish() and _az_rx.search(p) != null else p
+	if not _turkish(): return p
+	return _tr_line(p)
+
+static func _tr_line(s: String) -> String:   # one line in Turkish; numbers its way too: %95, 2,5 and 23 Ara 15:02
+	if _az_rx.search(s) != null: s = _tr(s)
+	if s.contains("."): s = _dec_rx.sub(s, "$1,$2", true)
+	if s.contains("M"):
+		var m := _date_rx.search(s)
+		if m != null: s = s.replace(m.get_string(), "%s %s %02d:%s" % [m.get_string(2), MONTHS[m.get_string(1)], m.get_string(3).to_int() % 12 + (12 if m.get_string(5) == "PM" else 0), m.get_string(4)])
+	return _pct_rx.sub(s, "%$1", true) if s.contains("%") else s
 
 static func attrs(raw: String) -> Dictionary:   # name -> value ("" for a bare name), names in lower case
 	var o := {}
@@ -295,7 +308,7 @@ func _text(t: String) -> void:
 	var s := raw.strip_edges()
 	if s == "": s = " "
 	else:
-		if _tr_on and _az_rx.search(s) != null: s = _tr(s)
+		if _tr_on: s = _tr_line(s)
 		s = (" " if raw.begins_with(" ") else "") + s + (" " if raw.ends_with(" ") else "")
 	if not _ctl.is_empty():
 		_ctl["text"] += s

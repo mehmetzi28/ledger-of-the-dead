@@ -317,7 +317,7 @@ func _build_ui() -> void:
 	_log = RichTextLabel.new()
 	_log.bbcode_enabled = true
 	_log.scroll_following = true
-	_log.add_theme_font_size_override("normal_font_size", 15)
+	_log.add_theme_font_size_override("normal_font_size", Gothic.TEXT)
 	_log_panel.add_child(_log)
 
 	# the sheet: menus, the town, the raise and defeat screens
@@ -405,7 +405,7 @@ func tag_ak(c: Control, a, k) -> void:
 	c.set_meta("ak", "%s:%s" % [str(a), "" if k == null else str(k)])
 
 
-func _heading(txt: String, c := GOLD, px := 22) -> Label:
+func _heading(txt: String, c := GOLD, px := Gothic.HEAD) -> Label:
 	return Gothic.heading(txt, px, c)
 
 
@@ -547,6 +547,7 @@ func _toggle_sound(what: String, v = null) -> void:
 
 func _sound_labels() -> void:
 	_opts_btn.text = T("Options")
+	_opts_btn.tooltip_text = T("Sound, display, language and keys (Esc)")
 
 
 func _settings() -> Dictionary:
@@ -607,7 +608,7 @@ func _show_options(again := false) -> void:
 	col.add_theme_constant_override("separation", 6)
 	panel.add_child(col)
 	var head := HBoxContainer.new()
-	var title := _heading(T("Options"), GOLD, 34)
+	var title := _heading(T("Options"), GOLD, Gothic.TITLE)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
 	if not state.is_empty():   # the way back to the title, only from inside a game
@@ -649,7 +650,7 @@ func _show_options(again := false) -> void:
 		var tb := _button(T(t), func(): show_tab.call(t))
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.custom_minimum_size.y = 44
-		tb.add_theme_font_size_override("font_size", 20)
+		tb.add_theme_font_size_override("font_size", Gothic.NAME)
 		if Gothic.heading_font():
 			tb.add_theme_font_override("font", Gothic.heading_font())
 		tab_row.add_child(tb)
@@ -720,7 +721,7 @@ func _show_options(again := false) -> void:
 	row.call("Display", T("Full screen") + "  (F11)", _opt_seg([[T("Off"), false], [T("On"), true]], fs, func(v):
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if v else DisplayServer.WINDOW_MODE_WINDOWED)
 		_save_setting("fullscreen", v)))
-	row.call("Display", T("Interface size"), _opt_seg([["90%", 0.9], ["100%", 1.0], ["115%", 1.15], ["130%", 1.3]], snappedf(get_window().content_scale_factor, 0.05), func(v):
+	row.call("Display", T("Interface size"), _opt_seg([[Gothic.pct(90), 0.9], [Gothic.pct(100), 1.0], [Gothic.pct(115), 1.15], [Gothic.pct(130), 1.3]], snappedf(get_window().content_scale_factor, 0.05), func(v):
 		get_window().content_scale_factor = v
 		_save_setting("ui_scale", v)
 		await get_tree().process_frame
@@ -827,10 +828,10 @@ func _opt_slider(v: float, cb: Callable) -> Control:
 	sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var n := Label.new()
 	n.custom_minimum_size.x = 56
-	n.text = "%d%%" % roundi(v * 100.0)
+	n.text = Gothic.pct(roundi(v * 100.0))
 	n.add_theme_color_override("font_color", GOLD)
 	sl.value_changed.connect(func(x):
-		n.text = "%d%%" % roundi(x * 100.0)
+		n.text = Gothic.pct(roundi(x * 100.0))
 		cb.call(x))
 	hb.add_child(sl)
 	hb.add_child(n)
@@ -938,7 +939,7 @@ func _title_screen() -> void:
 		var b := _button(txt, cb)
 		b.custom_minimum_size = Vector2(380, 58 if sub == "" else 70)
 		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		b.add_theme_font_size_override("font_size", 26)
+		b.add_theme_font_size_override("font_size", Gothic.TITLE)
 		if Gothic.heading_font():
 			b.add_theme_font_override("font", Gothic.heading_font())
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -946,7 +947,7 @@ func _title_screen() -> void:
 			b.text = txt + "\n"
 			var sl := Label.new()
 			sl.text = sub
-			sl.add_theme_font_size_override("font_size", 15)
+			sl.add_theme_font_size_override("font_size", Gothic.TEXT)
 			sl.add_theme_color_override("font_color", DIM)
 			sl.position = Vector2(18, 43)
 			sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1048,13 +1049,13 @@ func _keys_row(pairs: Array) -> Control:
 		cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var k := Label.new()
 		k.text = str(p[0])
-		k.add_theme_font_size_override("font_size", 15)
+		k.add_theme_font_size_override("font_size", Gothic.TEXT)
 		k.add_theme_color_override("font_color", BONE)
 		cap.add_child(k)
 		one.add_child(cap)
 		var w := Label.new()
 		w.text = str(p[1])
-		w.add_theme_font_size_override("font_size", 16)
+		w.add_theme_font_size_override("font_size", Gothic.TEXT)
 		w.add_theme_color_override("font_color", DIM)
 		w.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		one.add_child(w)
@@ -1131,7 +1132,7 @@ func _title_loading(then: Control) -> Control:
 	box.add_theme_constant_override("separation", 4)
 	box.custom_minimum_size = Vector2(380, 0)
 	var line := _para(T("The dead are stirring…"), DIM)
-	line.add_theme_font_size_override("font_size", 15)
+	line.add_theme_font_size_override("font_size", Gothic.TEXT)
 	box.add_child(line)
 	var bar := _bar(GOLD.darkened(0.35))
 	bar.custom_minimum_size = Vector2(380, 6)
@@ -1141,7 +1142,7 @@ func _title_loading(then: Control) -> Control:
 	var watch := func() -> void:
 		while is_instance_valid(box) and Bridge.rules_loading():
 			bar.value = lerpf(bar.value, Bridge.rules_progress(), 0.15)
-			line.text = T("The dead are stirring…") + "  %d%%" % roundi(Bridge.rules_progress() * 100.0)
+			line.text = T("The dead are stirring…") + "  " + Gothic.pct(roundi(Bridge.rules_progress() * 100.0))
 			await get_tree().process_frame
 		if is_instance_valid(box):
 			bar.value = 1.0
@@ -1183,7 +1184,7 @@ func _rules_ready() -> bool:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
 	panel.add_child(col)
-	col.add_child(_heading(T("Waking the dead"), GOLD, 30))
+	col.add_child(_heading(T("Waking the dead"), GOLD, Gothic.TITLE))
 	var line := _para(T("The Ledger's rules are being read. This happens once each time the game starts."), BONE)
 	col.add_child(line)
 	var bar := _bar(GOLD)
@@ -1202,9 +1203,9 @@ func _rules_ready() -> bool:
 		bar.value = lerpf(bar.value, p, 0.2)
 		var secs := (Time.get_ticks_msec() - t0) / 1000.0
 		if p > p0 + 0.05 and secs > 1.0:   # the pace since the card opened gives the time left
-			left.text = "%d%%" % roundi(p * 100.0) + "  ·  " + T("about %d s left" % maxi(1, ceili(secs * (1.0 - p) / (p - p0))))
+			left.text = Gothic.pct(roundi(p * 100.0)) + "  ·  " + T("about %d s left" % maxi(1, ceili(secs * (1.0 - p) / (p - p0))))
 		else:
-			left.text = "%d%%" % roundi(p * 100.0)
+			left.text = Gothic.pct(roundi(p * 100.0))
 		await get_tree().process_frame
 	bar.value = 1.0
 	left.text = T("Setting the table…")
@@ -1627,9 +1628,9 @@ func _boss_card(nm: String) -> void:
 		ln.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_card.add_child(ln)
 	var over := Label.new()
-	over.text = "\u2014  " + T("Boss").to_upper() + "  \u2014"
+	over.text = "\u2014  " + Gothic.upper(T("Boss")) + "  \u2014"
 	over.add_theme_font_override("font", Gothic.heading_font())
-	over.add_theme_font_size_override("font_size", 20)
+	over.add_theme_font_size_override("font_size", Gothic.NAME)
 	over.add_theme_color_override("font_color", Gothic.GOLD)
 	over.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	over.size = Vector2(w, 30)
@@ -1655,7 +1656,7 @@ func _boss_card(nm: String) -> void:
 		fv.base_font = Gothic.body_font()
 		fv.variation_transform = Transform2D(Vector2(1, 0), Vector2(0.22, 1), Vector2.ZERO)
 		tl.add_theme_font_override("font", fv)
-		tl.add_theme_font_size_override("font_size", 28)
+		tl.add_theme_font_size_override("font_size", Gothic.TITLE)
 		tl.add_theme_color_override("font_color", Color("c0574a"))
 		tl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 		tl.add_theme_constant_override("outline_size", 6)
@@ -1718,7 +1719,7 @@ func _show_banner(txt: String, c: Color, small := false, over := "") -> void:
 	_banner.text = txt
 	var fs := 46 if small else 86
 	if over != "":   # R97: a name under a small word (the boss): the name sized to fit
-		_banner.text = over.to_upper() + "\n" + txt
+		_banner.text = Gothic.upper(over) + "\n" + txt
 		fs = clampi(int(1500.0 / maxf(8.0, txt.length())), 40, 72)
 	_banner.add_theme_font_size_override("font_size", fs)
 	_banner.add_theme_color_override("font_color", c)
@@ -1956,7 +1957,7 @@ func _log_line(m: String, c: String) -> void:   # R76: each line led by its sign
 	var turn := int(state.get("run", {}).get("turn", -1)) if str(state.get("mode", "")) == "battle" else -1
 	if turn > 0 and turn != _log_turn:
 		_log_turn = turn
-		_log.append_text("\n[center][color=#%s][font_size=13]~  %s  ~[/font_size][/color][/center]\n" % [GOLD.darkened(0.15).to_html(false), T("Turn %d" % turn).to_upper()])
+		_log.append_text("\n[center][color=#%s][font_size=15]~  %s  ~[/font_size][/color][/center]\n" % [GOLD.darkened(0.15).to_html(false), Gothic.upper(T("Turn %d" % turn))])
 	if c in ["bad", "story"] and turn >= 0 and not arena.log_open:   # R115: with the log shut, what matters is still said
 		_tell_line(m, col.lightened(0.2))
 	var glyph: String = {"bad": "atk", "ok": "heal", "story": "abil", "down": "atk"}.get(c, "")
@@ -3376,7 +3377,7 @@ func _act_card(t: Dictionary, b: Control, on: bool) -> void:
 	var nm := Label.new()
 	nm.text = str(t.get("name", ""))
 	nm.add_theme_font_override("font", Gothic.heading_font())
-	nm.add_theme_font_size_override("font_size", 19)
+	nm.add_theme_font_size_override("font_size", Gothic.NAME)
 	nm.add_theme_color_override("font_color", Gothic.GOLD if ready_on else Gothic.DIM)
 	names.add_child(nm)
 	var under := []
@@ -3387,7 +3388,7 @@ func _act_card(t: Dictionary, b: Control, on: bool) -> void:
 	if not under.is_empty():
 		var u := Label.new()
 		u.text = " · ".join(under)
-		u.add_theme_font_size_override("font_size", 13)
+		u.add_theme_font_size_override("font_size", Gothic.NOTE)
 		u.add_theme_color_override("font_color", Gothic.DIM)
 		names.add_child(u)
 	if int(t.get("n", 0)) > 0:   # its key, as a key cap
@@ -3405,7 +3406,7 @@ func _act_card(t: Dictionary, b: Control, on: bool) -> void:
 		ks.set_corner_radius_all(3)
 		kc.add_theme_stylebox_override("normal", ks)
 		kc.add_theme_color_override("font_color", Gothic.BONE)
-		kc.add_theme_font_size_override("font_size", 14)
+		kc.add_theme_font_size_override("font_size", Gothic.NOTE)
 		hd.add_child(kc)
 	# what it takes and when it is ready, as small marked chips
 	var chips := HFlowContainer.new()
@@ -3414,7 +3415,7 @@ func _act_card(t: Dictionary, b: Control, on: bool) -> void:
 	var chip := func(txt: String, c: Color) -> void:
 		var l := Label.new()
 		l.text = txt
-		l.add_theme_font_size_override("font_size", 13)
+		l.add_theme_font_size_override("font_size", Gothic.NOTE)
 		l.add_theme_color_override("font_color", c)
 		var cs := StyleBoxFlat.new()
 		cs.bg_color = Color(c.r, c.g, c.b, 0.12)
@@ -3450,7 +3451,7 @@ func _act_card(t: Dictionary, b: Control, on: bool) -> void:
 		rt.fit_content = true
 		rt.scroll_active = false
 		rt.custom_minimum_size.x = 300
-		rt.add_theme_font_size_override("normal_font_size", 15)
+		rt.add_theme_font_size_override("normal_font_size", Gothic.TEXT)
 		rt.add_theme_color_override("default_color", BONE)
 		rt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var txt := Gothic.thousands(words, _lg() == "tr").replace("[", "[lb]")
@@ -3545,9 +3546,9 @@ func _insp_bar(f: float, c: Color, txt: String) -> Control:   # a meter with its
 		bar.draw_rect(Rect2(Vector2(1, 1), Vector2((bar.size.x - 2) * ff, bar.size.y - 2)), c)
 		bar.draw_rect(r, Color("2a241e"), false, 1.0)
 		var fnt := Gothic.body_font()
-		var w := fnt.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-		bar.draw_string_outline(fnt, Vector2((bar.size.x - w) / 2.0, 13), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 3, Color.BLACK)
-		bar.draw_string(fnt, Vector2((bar.size.x - w) / 2.0, 13), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Gothic.BONE))
+		var w := fnt.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NUM).x
+		bar.draw_string_outline(fnt, Vector2((bar.size.x - w) / 2.0, 13), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NUM, 3, Color.BLACK)
+		bar.draw_string(fnt, Vector2((bar.size.x - w) / 2.0, 13), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NUM, Gothic.BONE))
 	return bar
 
 
@@ -3606,7 +3607,7 @@ func _loot_fly() -> void:
 		var xl := Label.new()
 		xl.text = "+%s %s" % [Hud.num(xp, _lg()), T("XP")]
 		xl.add_theme_font_override("font", Gothic.heading_font())
-		xl.add_theme_font_size_override("font_size", 22)
+		xl.add_theme_font_size_override("font_size", Gothic.HEAD)
 		xl.add_theme_color_override("font_color", GOLD)
 		xl.add_theme_constant_override("outline_size", 6)
 		xl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
