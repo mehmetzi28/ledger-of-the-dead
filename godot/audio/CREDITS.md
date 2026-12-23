@@ -42,7 +42,7 @@ Crow Shade's music is CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); 
 | guard, guardblow | 10 Impact/Shield Blocks | StarNinjas | https://opengameart.org/content/10-impactshield-blocks |
 | skill, coin, boss, phase, fail, crumble, roots | 80 CC0 RPG SFX | rubberduck | https://opengameart.org/content/80-cc0-rpg-sfx |
 | phase | 80 CC0 creature SFX | rubberduck | https://opengameart.org/content/80-cc0-creature-sfx |
-| keys (the Warden's, pitched down), cell, roots (all slowed down) | 100 CC0 metal and wood SFX | rubberduck | https://opengameart.org/content/100-cc0-metal-and-wood-sfx |
+| keys (the Warden's, pitched down), cell, roots (all slowed down), court (a staff knocking three times on stone, with a hall's echo) | 100 CC0 metal and wood SFX | rubberduck | https://opengameart.org/content/100-cc0-metal-and-wood-sfx |
 | ember (the Ember Knight's steps, pitched down) | 80 CC0 creture SFX #2 (stomp) | rubberduck | https://opengameart.org/content/80-cc0-creture-sfx-2 |
 | ember | 100 CC0 metal and wood SFX | rubberduck | https://opengameart.org/content/100-cc0-metal-and-wood-sfx |
 | ember | Metal footsteps on concrete | thimras | https://opengameart.org/content/metal-footsteps-on-concrete |
