@@ -1,14 +1,15 @@
-# One night in the Crypt (the trial)
+# One night in a gate
 
-A trial of a bigger idea: a gate as one long night you walk, instead of a run of rooms you click through. It stands on
-the title screen under Start a new game ("One night in the Crypt"), beside the game and not in it: a ready-made
+A gate as one long night you walk, instead of a run of rooms you click through. Mehmet saw the trial of it and said
+yes to all four questions below (2026-12-23), so the rest of the plan goes ahead ([05-roadmap](../05-roadmap.md)). Two
+gates can be walked so far, the Rat Warren and the Sunken Crypt. Both stand on the title screen under Start a new game,
+beside the game and not in it: a ready-made
 necromancer (level 9), four named dead, and nothing saved but how many nights were begun (`nights` in
-`user://settings.json`, so the second night differs from the first). Mehmet plays it, then answers four questions: Were
+`user://settings.json`, so the second night differs from the first). The four questions: Were
 you afraid of the keys? Did you regret burning or losing someone? Was your second night different? Did you want to know
-who the Warden was? Three yeses and the rest of the plan follows (see [05-roadmap](../05-roadmap.md)); fewer, and it is
-reworked once, then dropped.
+who the Warden was?
 
-## The night
+## What every gate shares, and the Crypt
 
 - **The lantern** (0 to 100) is the one resource. A step costs 5 + 2.2 for each of your dead, half of it through rooms
   you know; a turn of a fight costs 1. Above 60 it is bright, above 25 dim, else dark: the dimmer, the faster the Warden
@@ -28,15 +29,30 @@ reworked once, then dropped.
   almost believes you (a fight he can lose); all three and he is relieved. Beating him with none is meant to fail.
 - **Endings**: relieved, broken, home by the stair (loot is safe only there and past the last door), fallen, locked in.
 
+## The Rat Warren
+
+- **The water rises** one step for every six of time and noise, three steps at most. Each room lies at its own height
+  (`HIGH`): one step under water it only costs light to wade (+3), two steps under nothing in it can be reached and the
+  current may take the last in line (35%; not the drowned, not rats; they turn up in the pantry). The sluice lowers it by
+  two, or raises it by two and drowns every rat below. The map fills up with it.
+- **The Rat King does not see your light.** A dry room with rats in it tells him where you are (`hears`); without them he
+  goes to where he last heard of you, then back to his chair. Water drives rats into the dry rooms, so wet is quiet and
+  dear, dry is cheap and heard. "Smoke out the rats" (C) sends them next door. In the dark they come to you.
+- **When he finds you**: go under water if there is some, run, throw him half your loot (he has to count it), or push.
+- **The secret**: his trade (an apron in the vats), the line he read (the nailed page, a page of your own book), and
+  what he says asleep (the nest, or the pantry door): tell me I can stop.
+- What a choice asks for is what one of yours can do (`does`: speak, dig, bless, hear) or wishes for (`want`), not a
+  name, so any party can answer it.
+
 Left for the rounds after it: binding, the other gates and their hunters, the rival, the town, new bodies.
 
 ## Where it lives
 
 | File | What |
 |---|---|
-| `scripts/night_rules.gd` | The walk's rules and all its words. Draws and fights nothing: `fight` holds the fight to be fought, `fixes` what the game's side must do to someone |
+| `scripts/night_rules.gd` | The walk's rules every gate shares; `night_rules_crypt.gd` and `night_rules_warren.gd` extend it with their rooms, words and hunter. Draws and fights nothing: `fight` holds the fight to be fought, `fixes` what the game's side must do to someone |
 | `game/game_night.gd` (`L_GameNight`) | The game's side: the ready-made party and the real fights, by the command `{cmd: "night", do: begin, join, fight, flee, rest, mend, gone, end}`. While it is on, `roomWon`, `defeat` and `flee` end in `over()`: no gold, XP, history or saves. `end()` gives the play log back as it was |
-| `scripts/night_crypt.gd` | The place in 3D: rooms and passages from our own wall and floor pieces, one lantern, everybody who walks |
+| `scripts/night_place.gd` | The place in 3D: rooms and passages from our own wall and floor pieces, one lantern, everybody who walks; `night_crypt.gd` and `night_warren.gd` extend it with their plan and rooms |
 | `scripts/night_hud.gd` | The signs over it: ways out, lantern, map, party cards, story and choices, the end |
 | `scripts/night.gd` | Leads the night: presses, sounds, and the hand-over to `main.gd` for fights |
 
@@ -48,10 +64,11 @@ climbs out at the stair, Space or a click hurries a walk, the wheel comes closer
 ```
 python3 godot/dev/tests_par.py "One night"                                   # its rules (tests/one_night.gd)
 godot --headless --path godot -- --smoke --night=6 [--seed=S] [--lang=tr]    # whole nights through the buttons on the screen
-godot --headless --path godot -s res://dev/night_bot.gd -- '{"n":20,"nights":1}'   # how nights end and what fights cost
-xvfb-run -a godot --path godot --rendering-driver opengl3 -- --shot=a.png --at=night --steps=W1,C1,W2 [--lang=tr]
+godot --headless --path godot -s res://dev/night_bot.gd -- '{"n":20,"nights":1,"gate":0}'   # how nights end and what fights cost
+xvfb-run -a godot --path godot --rendering-driver opengl3 -- --shot=a.png --at=night --steps=W1,C1,W2 [--gate=0] [--lang=tr]
 ```
 
 The bot, 20 to 25 nights a plan (2026-12-23): doing what your dead ask for relieves him in 90% of nights; learning two
 things wins 40%; fighting everything never works; robbing the Crypt and leaving works 70% of the time. A won guard post
-takes 3.7 turns, the supper 5.8, the vault 7.4, the shaken Warden 8.9.
+takes 3.7 turns, the supper 5.8, the vault 7.4, the shaken Warden 8.9. In the Warren, 12 nights a plan: 83% by the story, 75% with two
+things, never by force, robbing it always works; the gutter takes 2.8 turns, the hoard 5.1, the shaken King 9.

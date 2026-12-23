@@ -1,9 +1,10 @@
 extends SceneTree
-## Plays whole trial nights without a screen, to weigh them (scripts/night_rules.gd, game/game_night.gd):
-##   godot --headless --path godot -s res://dev/night_bot.gd -- '{"n":20,"plans":["story","brute"],"nights":1,"seed":1}'
+## Plays whole nights without a screen, to weigh them (scripts/night_rules.gd, game/game_night.gd):
+##   godot --headless --path godot -s res://dev/night_bot.gd -- '{"n":20,"plans":["story","brute"],"gate":1,"nights":1,"seed":1}'
 ## Plans: story (does what your dead ask for), two (learns two things), brute (fights everything, never talks), thief
 ## (loot and out), peek (two rooms and home), wander (any choice at all). Prints how the nights end and what fights cost.
 const Rules := preload("res://scripts/night_rules.gd")
+const GATES := [preload("res://scripts/night_rules_warren.gd"), preload("res://scripts/night_rules_crypt.gd")]
 const Bridge := preload("res://scripts/bridge.gd")
 
 var G; var D; var R; var SK; var PL; var K
@@ -34,7 +35,7 @@ func go() -> void:
 		for i in n:
 			rnd.seed = int(a.get("seed", 1)) * 1000 + i
 			seed(rnd.seed)
-			var s := Rules.new()
+			var s: Rules = GATES[int(a.get("gate", 1))].new()
 			s.start(int(a.get("nights", 1)), rnd.seed)
 			hunted += night(s, plan)
 			ends[s.over] = ends.get(s.over, 0) + 1
@@ -58,7 +59,7 @@ func J_release() -> void:
 
 
 func night(s: Rules, plan: String) -> float:
-	G.begin(Rules.FIRST)
+	G.begin(s.first, s.gate)
 	var caught := 0.0
 	var guard := 0
 	while s.over == "" and guard < 200:
@@ -82,8 +83,8 @@ func night(s: Rules, plan: String) -> float:
 		elif s.scene() != "":
 			if s.scene() == "caught":
 				caught += 1
-			var c: Array = Rules.CHOICES[s.scene()]
-			var ok := range(c.size()).filter(func(i): return s.bars(c[i]) == "")
+			var c: Array = s.choices[s.scene()]
+			var ok := range(c.size()).filter(func(i): return s.bars(c[i]).is_empty())
 			var i := pick(s, plan, ok)
 			s.choose(i)
 		else:
@@ -106,10 +107,10 @@ func night(s: Rules, plan: String) -> float:
 
 
 func pick(s: Rules, plan: String, ok: Array) -> int:
-	var want := {"story": {"post": 1, "supper": 2, "flood": 1, "chapel": 1, "graves": 0, "vault": 2, "cells": 0, "door": 0, "caught": 0},
-		"two": {"post": 1, "supper": 2, "flood": 2, "chapel": 1, "graves": 2, "vault": 2, "cells": 0, "door": 0, "caught": 1},
-		"brute": {"post": 0, "supper": 0, "flood": 0, "chapel": 0, "graves": 1, "vault": 0, "cells": 1, "door": 1, "caught": 2},
-		"thief": {"post": 1, "supper": 0, "flood": 1, "chapel": 1, "graves": 1, "vault": 0, "cells": 1, "door": 2, "caught": 0},
+	var want := {"story": {"post": 1, "supper": 2, "flood": 1, "chapel": 1, "graves": 0, "vault": 2, "cells": 0, "door": 0, "caught": 0, "gutter": 1, "vats": 1, "sluice": 2, "nest": 1, "hoard": 2, "page": 1, "pantry": 0},
+		"two": {"post": 1, "supper": 2, "flood": 2, "chapel": 1, "graves": 2, "vault": 2, "cells": 0, "door": 0, "caught": 1, "gutter": 1, "vats": 0, "sluice": 0, "nest": 1, "hoard": 2, "page": 2, "pantry": 1},
+		"brute": {"post": 0, "supper": 0, "flood": 0, "chapel": 0, "graves": 1, "vault": 0, "cells": 1, "door": 1, "caught": 3, "gutter": 0, "vats": 2, "sluice": 1, "nest": 0, "hoard": 0, "page": 2, "pantry": 1},
+		"thief": {"post": 1, "supper": 0, "flood": 1, "chapel": 1, "graves": 1, "vault": 0, "cells": 1, "door": 2, "caught": 1, "gutter": 1, "vats": 2, "sluice": 0, "nest": 2, "hoard": 0, "page": 2, "pantry": 1},
 		"peek": {"post": 0, "supper": 2, "flood": 1, "chapel": 1, "graves": 1, "vault": 1, "cells": 1, "door": 2, "caught": 1}}
 	var i: int = want.get(plan, {}).get(s.scene(), -1)
 	return i if ok.has(i) else ok[rnd.randi() % ok.size()]
@@ -154,7 +155,7 @@ func battle(f: Dictionary, _plan: String) -> void:
 		var hurt := 0.0
 		for m in S.army:
 			hurt += 1.0 - maxf(0, m.hp) / m.maxHp
-		if f.what == "warden" and S.player.hp < PL.pMax() * 0.4:
+		if f.what == "hunter" and S.player.hp < PL.pMax() * 0.4:
 			G.over("fled")
 			break
 		if S.player.hp < PL.pMax() * .35 and S.belt.hp > 0:

@@ -112,13 +112,19 @@ Mehmet named "Menus and text" the weakest part and chose to **redesign the layou
 **C1** (a lost save is the worst bug a game can have), **O2 with its trial body** (it settles the look of everything
 after it) and **B1** (the page every run starts from).
 
-## Being tried: deeper gates
+## Now: deeper gates
 
 Mehmet, 2026-12-23, asked for something bigger, with dungeons that matter as in Darkest Dungeon, and said yes to the
 plan: one long night replaces the three daily runs, the lantern is the one resource, a hunter walks each gate, minions
-have wishes, each gate keeps a secret, and the town shrinks to serve it. The first step is a trial beside the game: one
-night in the Sunken Crypt ([systems/18-one-night.md](systems/18-one-night.md)). What follows it waits for Mehmet to play
-it; nothing in the game itself changes before that.
+have wishes, each gate keeps a secret, and the town shrinks to serve it. A trial night in the Sunken Crypt came first
+([systems/18-one-night.md](systems/18-one-night.md)); Mehmet's four questions came back "all yes" the same day, so these
+rounds follow, in this order:
+
+1. Trial night (#253). 2. The new day: nights replace the three daily runs, Crypt and Warren as full places. 3. The gate
+remembers: wings you hold, your fallen waiting below, safe doors, minions who earn names. 4. The town serves the night:
+31 pages become 10, all merges and cuts in one go (old saves end here). 5. Barrow and Cathedral. 6. Orchard, Throne and
+Abbey. 7. A soul: the rival's race, voices, endings, our own music. 8. Whole game check: bots balance it, a bug hunt.
+9. Ready to show, all kept private.
 
 ## Phases
 
