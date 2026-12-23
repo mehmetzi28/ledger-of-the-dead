@@ -3262,7 +3262,7 @@ func _smoke_keys() -> String:
 			left[str(state.tab)] = [h, i if not subs.is_empty() else -1, sc.scroll_vertical, said.call()]
 	for t in left:
 		var L: Array = left[t]
-		await key.call(KEY_1 + L[0])
+		await key.call(KEY_1 + L[0] if L[0] < 9 else KEY_0)
 		if L[1] >= 0:
 			await key.call(KEY_1 + L[1], true)
 		if str(state.tab) != t or said.call() != L[3]:
