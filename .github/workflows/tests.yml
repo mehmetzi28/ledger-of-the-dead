@@ -86,6 +86,18 @@ jobs:
             "-- --hunt=120 --seed=5 --lang=tr --save=new" \
           | godot/dev/par.sh "HUNT done" 600 "HUNT BAD\|HUNT FAIL"
 
+      - name: Text check (every page's text on the type scale, bright enough, whole; English, and Turkish at 130%)
+        if: matrix.part == 'hunt'
+        run: |
+          A='--steps=!dawnx;vmap;gates;tower;war;rift;trial;army;charms;fuse;workshop;garden;town;market;bm;pit;crypt;library'
+          B='--steps=!dawnx+pantheon;skills;gear;hforge;brew;scars;purse;lore;mem;titles;!collsub:ms;!collsub:cos;rec;hist;bes;codex;help;settings;!enter:0'
+          printf '%s\n' \
+            "--resolution 1366x768 -s res://dev/textcheck.gd -- --save=res://tests/fixtures/saves/day101.json --lang=en $A" \
+            "--resolution 1366x768 -s res://dev/textcheck.gd -- --save=res://tests/fixtures/saves/day101.json --lang=en $B" \
+            "--resolution 1366x768 -s res://dev/textcheck.gd -- --save=res://tests/fixtures/saves/day101.json --lang=tr --scale=1.3 $A" \
+            "--resolution 1366x768 -s res://dev/textcheck.gd -- --save=res://tests/fixtures/saves/day101.json --lang=tr --scale=1.3 $B" \
+          | godot/dev/par.sh "TEXTCHECK OK" 300 "TEXT BAD"
+
       - name: Smoke test (a real save, one fight, back home), the page reader (every town page) and the balance bot (1 bot, 12 days, every system)
         if: matrix.part == 'pages-and-bot'
         run: |

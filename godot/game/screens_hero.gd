@@ -309,14 +309,23 @@ static func _item(it, worn: String) -> Dictionary:   # the open piece: its lines
 		if b.a in ["enchline", "temper", "hfswap"]:
 			var at: String = J.s(b.k).split("|")[1]
 			if b.a == "enchline": b["label"] = _words("Re-roll &middot; " + J.s(L_UiPanels.dust(L_GamePhasesTown.enchCost(it))))
-			if b.a == "hfswap": b["label"] = "→ " + b.label.get_slice(" → ", 1) if b.label.contains(" → ") else b.label
 			if not by.has(at): by[at] = []
 			by[at].append(b)
 		elif b.a == "enchadd": o["add"] = b
 		else: o.btns.append(b)
-	if opened:   # at the workbench the card is its bonus lines
-		o["body"] = []
-		var ro = J.g(it, "ro") if J.t(J.g(it, "ro")) else []
+	var ro = J.g(it, "ro") if J.t(J.g(it, "ro")) else []
+	if opened: o["body"] = []   # at the workbench the card is its bonus lines
+	if opened and J.eq(_ui("hfsw"), J.g(it, "u")):   # a second heart: the line that goes, and what can come in its place
+		var mkp = _ui("mkp")
+		var out := clampi(int(J.s(mkp.get("hfr", "0"))) if mkp is Dictionary else 0, 0, maxi(0, J.length_(ro) - 1))
+		var sw := {"out": {"id": "lines", "tiles": []}, "in": {"id": "lines", "tiles": []}, "h1": tx("Line to give up"), "h2": tx("Line to put in")}
+		for i in J.length_(ro):
+			sw["out"].tiles.append({"a": "mkpick", "k": "hfr|" + str(i), "on": true, "sel": i == out, "g": ["hf", "st:" + J.s(ro[i][0])], "name": _words(L_UiPanels.statTxt(ro[i][0], ro[i][1])), "tip": ""})
+		for b in by.get(str(out), []):
+			var k: String = J.s(b.k).split("|")[2]
+			sw["in"].tiles.append({"a": "hfswap", "k": b.k, "on": b.on, "sel": false, "g": ["hf", "st:" + k], "name": _words(L_UiPanels.statTxt(k, L_GameForge.hfLineVal(L_GameForge.hfInfo(J.g(it, "hf")), k))), "tip": tx("Costs one heart")})
+		o["swap"] = sw
+	elif opened:
 		for i in J.length_(ro):
 			o.rows.append({"t": _words(L_UiPanels.statTxt(ro[i][0], ro[i][1])), "best": tx("at its best") if L_GamePhasesTown.temperTo(it, float(i)) == null and J.eq(_ui("ench"), J.g(it, "u")) else "", "btns": by.get(str(i), [])})
 		if o.rows.is_empty() and not o.has("add"): o["note"] = tx("Common gear has no room for a bonus line.")

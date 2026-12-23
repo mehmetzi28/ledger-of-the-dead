@@ -302,7 +302,7 @@ static func _crypt_room(C, R, i: int) -> Dictionary:
 	if t == "treasure":
 		o["share_h"] = tx("The treasure room's share")
 		o["share_q"] = tx("A bigger share draws more gold from the robbers you repel, and loses more when they get through.")
-		o["shares"] = _list(L_GameCrypt.CR_SHARES).map(func(v): return {"a": "crshare", "k": v, "on": true, "sel": J.eq(J.g(C, "share"), v), "name": J.s(J.m_round(J.n(v) * 100.0)) + "%", "tip": tx(J.s(J.m_round(J.n(v) * 100.0)) + "% of your gold")})
+		o["shares"] = _list(L_GameCrypt.CR_SHARES).map(func(v): return {"a": "crshare", "k": v, "on": true, "sel": J.eq(J.g(C, "share"), v), "name": tx(J.s(J.m_round(J.n(v) * 100.0)) + "%"), "tip": tx(J.s(J.m_round(J.n(v) * 100.0)) + "% of your gold")})
 	else:
 		o["kinds_h"] = tx("Make it another room")
 		o["kinds_g"] = J.n(L_GameCrypt.CR_RETYPE)
@@ -411,7 +411,7 @@ static func _jobs(a, i: int) -> Dictionary:   # the gates they can work, the pos
 		o.rows.append({"g": r[0], "name": tx(r[1]), "tiles": gates.map(func(g):
 			if not (r[2] as Array).has(g): return {}
 			var p := _pc(L_GameAppr.apprOdds(a, {"k": "farm", "di": g}) if r[0] == "farm" else L_GameSpokes.spkExpOdds(a, g))
-			return {"a": "apset", "k": str(i) + "|" + r[0] + "|" + J.s(g), "on": true, "sel": k == r[0] and at == J.n(g), "p": p, "tip": tx(r[1]) + ": " + J.s(names[g]) + " · " + str(p) + "%"})})
+			return {"a": "apset", "k": str(i) + "|" + r[0] + "|" + J.s(g), "on": true, "sel": k == r[0] and at == J.n(g), "p": p, "tip": tx(r[1]) + ": " + J.s(names[g]) + " · " + tx(str(p) + "%")})})
 	var posts := [["rest", "Rest", ""], ["tend", "Tend the garden", L_GameAppr.apprTaskWhy("tend")], ["hold", "Hold the walls", L_GameAppr.apprTaskWhy("hold")], ["climb", "Climb the Tower", L_GameAppr.apprTaskWhy("climb")]]
 	if spokes:
 		for x in ["crypt", "pit"]:

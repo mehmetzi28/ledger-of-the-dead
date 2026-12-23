@@ -69,8 +69,8 @@ static func hero_plate(slim := false) -> Control:
 		v.st = h.get("st", []).map(func(x): return T.call(str(x).capitalize()))
 		v.name = T.call("Necromancer")
 		v.lang = str(s.get("lang", "en"))
-		c.tooltip_text = "%s %s / %s\n%s %s / %s\n%s %d%%%s" % [T.call("HP"), num(hp, v.lang), num(mx, v.lang),
-			T.call("Mana"), num(mp, v.lang), num(v.mmax, v.lang), "XP", int(v.xp * 100),
+		c.tooltip_text = "%s %s / %s\n%s %s / %s\n%s %s%s" % [T.call("HP"), num(hp, v.lang), num(mx, v.lang),
+			T.call("Mana"), num(mp, v.lang), num(v.mmax, v.lang), T.call("XP"), Gothic.pct(int(v.xp * 100)),
 			("\n" + T.call("Bone Ward") + " " + num(v.ward, v.lang)) if v.ward > 0 else ""]
 		c.queue_redraw())
 	return c
@@ -86,12 +86,12 @@ static func _draw_vitals(c: Control, v: Dictionary) -> void:
 		c.draw_rect(hr.grow(2), Color("ff6a4a"), false, 2.0)
 	if v.ward > 0:   # the armour: a bone edge as long as it is strong, and what it holds
 		var ws := num(v.ward, v.lang)
-		var ww := bf.get_string_size(ws, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+		var ww := bf.get_string_size(ws, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NOTE).x
 		c.draw_rect(Rect2(hr.position, Vector2(hr.size.x * clampf(v.ward / v.max, 0.02, 1.0), 4)), Color("d8dce0"))
 		_shield(c, Vector2(hr.end.x - ww - 18, hr.get_center().y - 1), 6.5, Color("d8dce0"))
 		var wp := Vector2(hr.end.x - ww - 6, hr.get_center().y + 5.5)
-		c.draw_string_outline(bf, wp, ws, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 3, Color(0, 0, 0, 0.9))
-		c.draw_string(bf, wp, ws, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("e4e8ec"))
+		c.draw_string_outline(bf, wp, ws, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NOTE, 3, Color(0, 0, 0, 0.9))
+		c.draw_string(bf, wp, ws, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NOTE, Color("e4e8ec"))
 	_meter(c, Rect2(hw + 10, 2, c.size.x - hw - 12, c.size.y - 4), v.mp, v.mp, v.mmax, MANA, num(v.mp, v.lang), bf, 16)
 
 
@@ -109,10 +109,10 @@ static func room_pips() -> Control:
 		var mid := c.size.x / 2.0
 		if v.rooms < 2:
 			var f: Font = Gothic.heading_font()
-			var tw := f.get_string_size(v.txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+			var tw := f.get_string_size(v.txt, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.TEXT).x
 			var at := Vector2(mid - tw / 2.0, y + 6)
-			c.draw_string_outline(f, at, v.txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 5, Color(0, 0, 0, 0.9))
-			c.draw_string(f, at, v.txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, GOLD)
+			c.draw_string_outline(f, at, v.txt, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.TEXT, 5, Color(0, 0, 0, 0.9))
+			c.draw_string(f, at, v.txt, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.TEXT, GOLD)
 			if v.wx != "":
 				wx_sign(c, Vector2(mid + tw / 2.0 + 24, y), v.wx, 9.0)
 			return
@@ -198,25 +198,25 @@ static func _draw_plate(c: Control, v: Dictionary) -> void:
 	dia.append(dia[0])
 	c.draw_polyline(dia, GOLD, 2.0, true)
 	var ls := str(v.lvl)
-	var lw := hf.get_string_size(ls, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-	c.draw_string_outline(hf, d + Vector2(-lw / 2.0, 5.5), ls, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 3, Color.BLACK)
-	c.draw_string(hf, d + Vector2(-lw / 2.0, 5.5), ls, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, BONE)
+	var lw := hf.get_string_size(ls, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NOTE).x
+	c.draw_string_outline(hf, d + Vector2(-lw / 2.0, 5.5), ls, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NOTE, 3, Color.BLACK)
+	c.draw_string(hf, d + Vector2(-lw / 2.0, 5.5), ls, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NOTE, BONE)
 	# the name, the ward on the right
 	var x0 := 94.0
 	var bw := w - x0 - 6.0
 	var room := bw
 	if v.ward > 0:
-		room = w - 10 - bf.get_string_size(num(v.ward, v.lang), HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x - 24 - x0
-	var fs := 14
-	while fs > 10 and hf.get_string_size(str(v.name), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
+		room = w - 10 - bf.get_string_size(num(v.ward, v.lang), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NOTE).x - 24 - x0
+	var fs := Gothic.NOTE
+	while fs > Gothic.NUM and hf.get_string_size(str(v.name), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
 		fs -= 1   # a long name (or a wide ward) shrinks the name rather than cut it
 	c.draw_string(hf, Vector2(x0, 17), str(v.name), HORIZONTAL_ALIGNMENT_LEFT, room, fs, GOLD)
 	if v.ward > 0:
 		var ws := num(v.ward, v.lang)
-		var ww := bf.get_string_size(ws, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-		var sp := Vector2(w - 10 - ww - 14, 11)
-		_shield(c, sp, 8, Color("b8c0c8"))
-		c.draw_string(bf, Vector2(w - 8 - ww, 17), ws, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("d0d8e0"))
+		var ww := bf.get_string_size(ws, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NOTE).x
+		var sp := Vector2(w - 10 - ww - 11, 11)
+		_shield(c, sp, 6, Color("b8c0c8"))
+		c.draw_string(bf, Vector2(w - 8 - ww, 17), ws, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NOTE, Color("d0d8e0"))
 	# HP, mana, XP
 	_meter(c, Rect2(x0, 25, bw, 22), v.hp, v.ghost, v.max, HP, num(v.hp, v.lang) + " / " + num(v.max, v.lang), bf, 16)
 	_meter(c, Rect2(x0, 52, bw, 15), v.mp, v.mp, v.mmax, MANA, num(v.mp, v.lang) + " / " + num(v.mmax, v.lang), bf, 13)
@@ -228,7 +228,7 @@ static func _draw_plate(c: Control, v: Dictionary) -> void:
 		c.draw_line(Vector2(tx, xr.position.y), Vector2(tx, xr.end.y), Color(0, 0, 0, 0.6), 1.0)
 	# conditions
 	if v.st.size():
-		c.draw_string(bf, Vector2(x0, 98), ", ".join(v.st), HORIZONTAL_ALIGNMENT_LEFT, bw, 13, Color("c9b0e0"))
+		c.draw_string(bf, Vector2(x0, 98), ", ".join(v.st), HORIZONTAL_ALIGNMENT_LEFT, bw, Gothic.NUM, Color("c9b0e0"))
 
 
 static func _meter(c: Control, r: Rect2, val: float, ghost: float, mx: float, col: Color, txt: String, f: Font, px: int) -> void:
@@ -321,8 +321,8 @@ static func _draw_chips(c: Control, v: Dictionary) -> void:
 	c.draw_circle(mc, 10, Color("e6dcc0"))
 	c.draw_circle(mc + Vector2(5, -3), 9, Color("120e0b"))
 	x += 28
-	c.draw_string(hf, Vector2(x, y + 6), str(v.dtxt), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, BONE)
-	x += hf.get_string_size(str(v.dtxt), HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 18
+	c.draw_string(hf, Vector2(x, y + 6), str(v.dtxt), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.TEXT, BONE)
+	x += hf.get_string_size(str(v.dtxt), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.TEXT).x + 18
 	# three candles
 	for i in 3:
 		var lit: bool = i < v.w
@@ -342,8 +342,8 @@ static func _draw_chips(c: Control, v: Dictionary) -> void:
 	c.draw_circle(gc, 7, Color("e0b04a"))
 	c.draw_arc(gc, 3.5, 0, TAU, 16, Color("9c7424"), 1.5, true)
 	x += 24
-	c.draw_string(bf, Vector2(x, y + 6), num(roundf(v.disp), v.lang), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("e8c46a"))
-	x += bf.get_string_size(num(roundf(v.disp), v.lang), HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 22
+	c.draw_string(bf, Vector2(x, y + 6), num(roundf(v.disp), v.lang), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NAME, Color("e8c46a"))
+	x += bf.get_string_size(num(roundf(v.disp), v.lang), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NAME).x + 22
 	if v.wx.is_empty():
 		return
 	# R88: the day's weather, drawn, and its name with the season's
@@ -352,7 +352,7 @@ static func _draw_chips(c: Control, v: Dictionary) -> void:
 	var wt := str(v.wx.get("name", ""))
 	if str(v.wx.get("sname", "")) != "":
 		wt += "  ·  " + str(v.wx.get("sname", ""))
-	c.draw_string(bf, Vector2(x, y + 6), wt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("b8ad98"))
+	c.draw_string(bf, Vector2(x, y + 6), wt, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.TEXT, Color("b8ad98"))
 
 
 ## R88: a small drawn sign for a kind of weather, centred on m, about r across.

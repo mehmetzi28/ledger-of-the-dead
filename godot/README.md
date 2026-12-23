@@ -61,6 +61,7 @@ python3 godot/dev/tests_par.py [filter]                              # the 815 g
 godot --headless --path godot -s res://dev/tests.gd [-- filter]     # the same on one core (--shard=k/n: every n-th test)
 godot --headless --path godot -s res://dev/bots.gd -- '{"bots":2,"days":30,"modes":["market"]}'   # the balance bot
 python3 godot/dev/duels_par.py '{"trials":1}' OUT/*.saves   # the rival and sieges from bot saves, in minutes (saves: bots_par.py with "saveAt")
+godot --headless --path godot --resolution 1366x768 -s res://dev/textcheck.gd -- [--lang=tr] [--scale=1.3]   # every text: on the type scale, bright enough, whole
 godot --headless --path godot -s res://dev/viewcheck.gd             # the page reader on every town page and fight screen
 xvfb-run -a godot --path godot --rendering-driver opengl3 -s res://dev/gallery.gd -- --out=/tmp/g.png [--kits=0]   # every creature body in a row (art review)
 godot --headless --path godot -- --hunt=80 --seed=3 --save=res://tests/fixtures/saves/day101.json   # 80 random presses on drawn buttons

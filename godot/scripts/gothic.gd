@@ -7,12 +7,56 @@ const INK := Color("0b0908")
 const STONE := Color("3a342e")
 const PARCH := Color("1c1612")
 const BONE := Color("dccfb4")
-const DIM := Color("948a78")
+const DIM := Color("ada18b")   # B8: the readable grey, 7 : 1 on a plate; nothing that must be read is darker
+const OFF := Color("8b8172")   # words of a thing that is shut or switched off
 const GOLD := Color("c9a24a")
 const CRIMSON := Color("8e1f1a")
 const BLOOD := Color("b2342a")
 
+## B8: the one type scale. Every word in the client is one of these six sizes (at 1600x900; the window scales them):
+const NUM := 13     # a number or a letter drawn on a picture, a badge
+const NOTE := 15    # what stands under a name, tags, prices, hints
+const TEXT := 17    # sentences, choices, buttons
+const NAME := 19    # the name of a thing: a card's, a row's
+const HEAD := 22    # a section's heading
+const TITLE := 28   # a page's or a moment's title
+const SIZES := [NUM, NOTE, TEXT, NAME, HEAD, TITLE]
+
 static var _fonts := {}
+
+
+## How far two colours stand apart (WCAG: 1 to 21).
+static func contrast(a: Color, b: Color) -> float:
+	var la := _lum(a)
+	var lb := _lum(b)
+	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
+
+
+static func _lum(c: Color) -> float:
+	var l := c.srgb_to_linear()
+	return 0.2126 * l.r + 0.7152 * l.g + 0.0722 * l.b
+
+
+static var _lifted := {}
+## A colour for words: the same one, lightened as far as it must be to stand 4.5 : 1 from the lightest plate.
+static func readable(c: Color) -> Color:
+	if not _lifted.has(c):
+		var out := c
+		while contrast(out, PARCH) < 4.55:
+			out = out.lightened(0.04)
+		_lifted[c] = out
+	return _lifted[c]
+
+
+## The size on the scale nearest to a page's own (its stylesheet has many).
+static func step(px: float) -> int:
+	if px < 16.0:
+		return NOTE
+	if px < 18.0:
+		return TEXT
+	if px < 20.5:
+		return NAME
+	return HEAD if px < 25.0 else TITLE
 static var _theme: Theme
 
 
@@ -153,7 +197,7 @@ static func theme() -> Theme:
 	var t := Theme.new()
 	if body_font():
 		t.default_font = body_font()
-	t.default_font_size = 19
+	t.default_font_size = TEXT
 
 	# A5: panels are iron-rimmed plates with a gold hairline and corner brackets; buttons are bronze-rimmed plates
 	var pan := plate(128, 128, {"cut": 6, "rim": 3, "rim_c": Color("3b3128"), "top": Color("1d1612"), "bot": Color("0e0b09"),
@@ -171,12 +215,12 @@ static func theme() -> Theme:
 	t.set_color("font_color", "Button", BONE)
 	t.set_color("font_hover_color", "Button", Color("f3e7cc"))
 	t.set_color("font_pressed_color", "Button", Color("f3e7cc"))
-	t.set_color("font_disabled_color", "Button", Color("5f574b"))
+	t.set_color("font_disabled_color", "Button", OFF)
 	t.set_color("font_outline_color", "Button", INK)
 	t.set_constant("outline_size", "Button", 3)
 	if strong_font():
 		t.set_font("font", "Button", strong_font())
-	t.set_font_size("font_size", "Button", 18)
+	t.set_font_size("font_size", "Button", TEXT)
 
 	for k in ["normal", "hover", "pressed", "disabled", "focus"]:
 		t.set_stylebox(k, "OptionButton", t.get_stylebox(k, "Button"))
@@ -186,7 +230,7 @@ static func theme() -> Theme:
 	t.set_color("font_outline_color", "Label", INK)
 	t.set_constant("outline_size", "Label", 2)
 	t.set_color("default_color", "RichTextLabel", BONE)
-	t.set_font_size("normal_font_size", "RichTextLabel", 17)
+	t.set_font_size("normal_font_size", "RichTextLabel", TEXT)
 	t.set_stylebox("normal", "LineEdit", _boxtex(plate(64, 40, {"cut": 2, "rim": 1, "rim_c": Color("4a3d2c"), "top": Color("080605"), "bot": Color("110d0b"), "seed": 31}), 8, Vector4(12, 6, 12, 6)))
 	t.set_color("font_color", "LineEdit", BONE)
 	t.set_color("font_placeholder_color", "LineEdit", DIM)
@@ -220,7 +264,7 @@ static func theme() -> Theme:
 	t.set_stylebox("grabber_pressed", "VScrollBar", _flat(GOLD.darkened(0.3)))
 	t.set_stylebox("tooltip", "TooltipPanel", _boxtex(plate(64, 48, {"cut": 3, "rim": 2, "rim_c": GOLD.darkened(0.35), "top": Color("1f1813"), "bot": Color("0e0b09"), "seed": 41}), 10, Vector4(12, 8, 12, 8)))
 	t.set_color("font_color", "TooltipLabel", BONE)
-	t.set_font_size("font_size", "TooltipLabel", 16)
+	t.set_font_size("font_size", "TooltipLabel", TEXT)
 	t.set_color("font_outline_color", "TooltipLabel", INK)
 	t.set_constant("outline_size", "TooltipLabel", 2)
 	_theme = t
@@ -293,16 +337,17 @@ static func _diamond(c: Color) -> ImageTexture:
 
 
 ## A heading: Cinzel in old gold with a thin crimson rule under it.
-static func heading(txt: String, px := 22, c := GOLD) -> Label:
+static func heading(txt: String, px := HEAD, c := GOLD) -> Label:
 	var l := Label.new()
-	l.text = txt.to_upper() if px >= 20 else txt
+	l.text = upper(txt) if px >= HEAD else txt
+	l.language = tongue(txt)
 	if heading_font():
 		l.add_theme_font_override("font", heading_font())
 	l.add_theme_font_size_override("font_size", px)
 	l.add_theme_color_override("font_color", c)
 	l.add_theme_constant_override("outline_size", 4)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	if px >= 19:
+	if px >= HEAD:
 		var rule := StyleBoxFlat.new()
 		rule.bg_color = Color(0, 0, 0, 0)
 		rule.border_color = CRIMSON
@@ -330,3 +375,40 @@ void fragment() {
 	m.shader = sh
 	r.material = m
 	return r
+
+
+## A percentage as the game's language writes it: "95%", or "%95" in Turkish.
+static func pct(n: int) -> String:
+	return ("%" + str(n)) if TranslationServer.get_locale().begins_with("tr") else (str(n) + "%")
+
+
+## In capitals, as the game's language writes them: Turkish i becomes İ.
+static func upper(s: String) -> String:
+	return (s.replace("i", "İ") if TranslationServer.get_locale().begins_with("tr") else s).to_upper()
+
+
+static var tr_table: Script = null   # game/tr.gd, once the rules are running (bridge.gd)
+static var _turkish := {}
+
+## The language Cinzel should write `txt` in. Names stay English in the Turkish game, and a Turkish i in Cinzel's small
+## capitals has a dot ("QUİLL"): a text with no Turkish word in it is an English name. "" keeps the game's own language.
+static func tongue(txt: String) -> String:
+	if tr_table == null or not TranslationServer.get_locale().begins_with("tr"):
+		return ""
+	if _turkish.is_empty():   # the words that only the Turkish side of the dictionary has
+		var en := {}
+		for e in tr_table.TR_DICT.d.values():
+			for w in _words(str(e[0])): en[w] = true
+		for e in tr_table.TR_DICT.d.values():
+			for w in _words(str(e[1])):
+				if not en.has(w): _turkish[w] = true
+	for w in _words(txt):
+		if _turkish.has(w):
+			return ""
+	return "en"
+
+
+static func _words(s: String) -> PackedStringArray:
+	for c in "0123456789#%+-/·.,:;()[]\"'’?!&":
+		s = s.replace(c, " ")
+	return s.to_lower().split(" ", false)

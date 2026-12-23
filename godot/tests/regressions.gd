@@ -793,9 +793,9 @@ static func _top():
 				if J.s(J.mc_get(L_Tr.TR_DICT, k)) != J.s(k) and L_UiView.trText(q) == q: J.fcall(ok_3, [false, k])
 		])
 		J.fcall(test_3, ["Bug hunt 6 (Dec 22 rebuilds): a Turkish line that opens with the place keeps the sign on its number; a move's sentences and a trait's brackets are read whole", func():
-			for x in [["+10% damage in the Sunken Crypt", "Batık Kripta'da +%10 hasar"], ["-5% max mana", "-%5 maks. mana"],
+			for x in [["+10% damage in the Sunken Crypt", "Sunken Crypt'te +%10 hasar"], ["-5% max mana", "-%5 azami mana"],
 				["Release your weakest, Wick (Lv 13 hexer)", "En zayıfını bırak: Wick (Sv 13 lanetçi)"], ["Greater; next at Lv 34 (Elder: +10% HP, +20% ATK)", "Büyük; sıradaki Sv 34 (Kadim: +%10 Can, +%20 SAL)"],
-				["Takes 20% of your max mana and mends itself for 8% of its max HP. Every 4 turns", "En yüksek mananın %20'sini alır ve kendini en yüksek canının %8'i kadar onarır. Her 4 turda bir"],
+				["Takes 20% of your max mana and mends itself for 8% of its max HP. Every 4 turns", "Azami mananın %20'sini alır ve kendini azami canının %8'i kadar onarır. Her 4 turda bir"],
 				["Necrotic (raised in the Throne of Ash, its body rotten), Commander (from its evolution)", "Necrotic (Throne of Ash içinde diriltildi, bedeni çürük), Commander (evriminden)"],
 				["Juniper hits Plague Rat for 38 and poisons it and drains Bat for 12, then strikes again for 9.", "Juniper → Plague Rat: 38 hasar, zehirlendi, Bat hedefinden 12 emdi, sonra yeniden vuruyor: 9."],
 				["The Bishop of Teeth is frozen. The frost breaks its focus and Tithe of Teeth is lost.", "The Bishop of Teeth dondu. Ayaz odağını bozuyor ve Tithe of Teeth boşa gidiyor."],

@@ -30,6 +30,12 @@ something (your green soul-fire, a foe's red eyes, gold for rank, blue for mana,
 Blue and purple stay reserved for Rare and Epic items and for mana. Fonts stay Cinzel (headings) and EB Garamond
 (text), no italics.
 
+Text has six sizes and no others, named in `gothic.gd`: `NUM` 13 (a number on a tile), `NOTE` 15 (what goes under a
+name), `TEXT` 17 (sentences), `NAME` 19 (what a card is about), `HEAD` 22 (a page's parts) and `TITLE` 28. The grey for
+quiet text is `DIM` `#ada18b`, 7 : 1 on the page; `OFF` is only for what is switched off. A colour that carries meaning
+goes through `Gothic.readable`, which lifts it until it stands out. Text that may outgrow its tile has the whole of it
+on hover. `dev/textcheck.gd` measures all of this on every page, in both languages, and runs in CI.
+
 ## Our own models
 
 Built from code with Blender's Python module, no Blender window needed. `godot/dev/blender/kit.py` is the modelling kit

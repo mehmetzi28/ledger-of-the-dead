@@ -72,6 +72,16 @@ sieges from day 50 were held ~95%. `siegeGrow` adds 6% a level from 8 to 32 leve
 **New Game+** (8 bots, NG+1 and NG+2 at 60 days each): sieges held 62 of 71, gates 91%. With `RIVAL_NGP` at 0.8 the rival was beaten 27
 of 32 times, since the wall that number made up for is gone; at 1 (now) it is 25 of 31, still a few over the band (B20).
 
+**What systems are worth** (full, 8 bots each, seeds 7700-7707; at this size sieges swing about +-5 points and the rival more; the
+other switches still carry R41's numbers below):
+
+| Off | Clears | Tower | Sieges | Rival | Crypt | Reads |
+|---|---|---|---|---|---|---|
+| (nothing) | 90% | 88.4 | 85% | 75% | 84% | the baseline |
+| spirits | 88% | 85.0 | 71% | 52% | 80% | still the biggest single system |
+| research | 88% | 87.1 | 77% | 82% | 78% | 2 points of clears, 8 of sieges |
+| dead (R46) | 89% | 87.5 | 89% | 71% | 79% | within noise now (R41 read 9 points of sieges) |
+
 ### R114, the build paths (Godot, 2026-12-22, seeds 7700-7707, 8 full and 8 market bots; 100 days)
 
 [The round](rounds/R114-balance-the-build-paths.md): Bone, Frost and Rot reach the army, unique weapons keep their kind's rule, the Bone

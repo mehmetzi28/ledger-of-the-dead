@@ -77,6 +77,7 @@ func start() -> bool:
 		return _fail("The rules did not set up their bridge.")
 	engine = "gdscript"
 	ready_ok = true
+	preload("res://scripts/gothic.gd").tr_table = load("res://game/tr.gd")
 	# R55: native screens where the client has them (screens.gd), unless --pages asks for every page as HTML
 	var nat := {"cmd": "native", "v": not ("--pages" in OS.get_cmdline_user_args())}
 	if log_file:

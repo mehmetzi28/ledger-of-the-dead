@@ -183,7 +183,7 @@ static func mem_html() -> String:
 	var names := J.s(L_UiScreens.nameLinesHTML())
 	o.stats = [
 		{"g": ["rec", "siege"], "l": tx("Mausoleums"), "v": J.s(maus) + "/" + J.s(L_GameFaithStory.MAUS_MAX), "on": maus > 0, "tip": tx(L_UiLedger.mausNote())},
-		{"g": ["rec", "skull"], "l": tx("Headstones"), "v": "+" + J.s(J.mc_toFixed(J.n(L_GamePhasesTown.headBonus()) * 100.0, 1.0)) + "%", "on": J.t(L_GamePhasesTown.headTiers()), "tip": _para(html, "mem-head-n")},
+		{"g": ["rec", "skull"], "l": tx("Headstones"), "v": tx("+" + J.s(J.mc_toFixed(J.n(L_GamePhasesTown.headBonus()) * 100.0, 1.0)) + "%"), "on": J.t(L_GamePhasesTown.headTiers()), "tip": _para(html, "mem-head-n")},
 		{"g": ["rec", "rewrite"], "l": tx("Names"), "v": str(nl.size() if nl is Array else 0) + "/" + J.s(L_GameArmy.NAME_MAX), "on": nl is Array and not nl.is_empty(),
 			"tip": tx(names) if not (nl is Array) or nl.is_empty() else _para(names, "u-sub")},
 		{"g": ["cb", "apo"], "l": tx("Honoured today"), "v": J.s(who) if hon else "–", "on": hon,
@@ -355,7 +355,7 @@ static func _looks(o: Dictionary) -> void:
 			var own := id == null or J.t(L_GameCollection.cosOwned(k, id))
 			var on := J.eq(worn, id) if id != null else not J.t(worn)
 			var t := {"a": "coswear", "k": k + "|" + (J.s(id) if id != null else ""), "on": own and town and not (id == null and on), "sel": on, "off": not own,
-				"name": tx(J.g(c, "name")) if id != null else tx("As the day finds it" if k == "stage" else ("Skull" if k == "staff" else "Plain"))}
+				"name": tx("Look: " + J.s(J.g(c, "name"))).trim_prefix("Look: ") if id != null else tx("As the day finds it" if k == "stage" else ("Skull" if k == "staff" else "Plain"))}
 			t["tip"] = t.name + "\n" + (tx("The look you start with.") if id == null else tx("Yours" if own else "Locked") + ": " + tx(L_GameCollection.cosSrc(k, id)))
 			if k == "stage" and id != null: t.tip += "\n" + tx("Its gate's battles are fought at night.")
 			if k in ["robe", "staff"]: t["ic"] = L_Screens._ic(L_UiLedger.cosPreview(k, id))
