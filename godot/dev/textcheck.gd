@@ -73,6 +73,7 @@ func go() -> void:
 
 func look(step: String, i: int) -> void:
 	await settle()
+	await create_timer(0.35).timeout   # let the page's fade end, or a colour is read half faded (C2: failed now and then in CI)
 	var where := "%s/%s [%s]" % [m.state.get("mode"), m.state.get("tab", ""), step]
 	var todo: Array = [m._ui]
 	while not todo.is_empty():
@@ -85,7 +86,6 @@ func look(step: String, i: int) -> void:
 	for w in m._hunt_wide():
 		_say(where, "wide", str(w))
 	if o.has("out"):
-		await create_timer(0.35).timeout
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_jpg("%s/%02d_%s.jpg" % [o.out, i, step.replace("!", "").replace(":", "_").replace("+", "_").left(30)], 0.92)
 

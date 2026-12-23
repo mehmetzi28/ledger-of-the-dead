@@ -18,7 +18,7 @@ static func _top():
 	SUCC_ON = true
 	SUCC_NAMES = ["Wren Coldbrook", "Oswin Pale", "Hesper Lyle", "Tobiah Grieve", "Maud Ferrow", "Ansel Vane"]
 	SUCC_WAIT = 10.0
-	SUCC_K = 0.6
+	SUCC_K = 0.95
 	SUCC_BEAT = 3.0
 	SUCC_GOLD = 5000.0
 	RC_CH = 7.0

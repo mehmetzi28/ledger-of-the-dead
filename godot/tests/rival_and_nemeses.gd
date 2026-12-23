@@ -1979,6 +1979,32 @@ static func _top():
 				J.fcall(ok_4, [((not J.t(J.g((L_GameData.S.get("rival") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rival")), "arc"))) if J.t((not J.t(J.g((L_GameData.S.get("rival") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rival")), "arc")))) else (not J.t(J.g(J.g((L_GameData.S.get("rival") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rival")), "arc"), "end"))))])
 				J.fcall(ok_4, [(not J.t(J.g((L_GameData.S.get("rival") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rival")), "succ")))])
 			return J.fcall(J.get_global("steps"), [["SUCC_K of the rival's strength, a follower fewer, its own lines, and never a rival's name", _f252], ["off switch keeps the old end; New Game+ after an ended war opens a new keeper's ledger", _f256]])
+		J.fcall(test_4, ["C2: the rival hits and is armored like your hardest gate wherever it waits, and it and the sieges grow as you out-level that gate", func():
+			var room = func(di, lvl):
+				J.fcall(fresh_4, [])
+				J.fcall(setLvl_4, [lvl])
+				var rv = L_GameRivalTrials.rv()
+				rv["name"] = L_GameRivalTrials.RIVAL_NAMES[0]
+				rv["met"] = 1.0
+				rv["stash"] = []
+				L_GameData.S["run"] = J.call_static("Object", "assign", [J.fcall(run_1, []), {"di": di}])
+				var list = []
+				L_GameRivalTrials.rivalRoom(list, di, 5.0)
+				L_GameData.foeScale(list, L_GameGateRules.foeAtkMul(L_GameRivalTrials.powGate(L_GameData.S.run, di)))
+				return [list[0].maxHp, list[0].atk, L_GameData.foeArmor()]
+			var warren = room.call(0.0, 40.0)
+			var deep = room.call(float(L_GamePhasesTown.topGate()), 40.0)
+			J.fcall(ok_4, [warren == deep, "the same HP, attack and armor in the first gate and the last (%s, %s)" % [warren, deep]])
+			J.fcall(eq_4, [L_GameRivalTrials.powGate({"di": 2.0}, 2.0), 2.0, "an ordinary room keeps its own gate"])
+			var late = room.call(0.0, 50.0)
+			J.fcall(ok_4, [late[0] > warren[0] * 2.0 and late[1] > warren[1] * 2.0, "ten levels on, it has kept up in HP and attack"])
+			var top = float(L_GamePhasesTown.topGate())
+			J.fcall(setLvl_4, [float(L_GameData.SAFE[int(top)]) + 5.0])
+			J.fcall(eq_4, [L_GameSiege2.siegeGrow(top), 1.0, "a siege near the gate's level is the tier's own"])
+			J.fcall(setLvl_4, [float(L_GameData.SAFE[int(top)]) + 20.0])
+			J.fcall(ok_4, [L_GameSiege2.siegeGrow(top) > 1.5, "twenty levels past it, the living have grown too"])
+			L_GameData.S["run"] = null
+		])
 		J.fcall(test_4, ["The Successor: SUCC_K of the rival's strength, a follower fewer, its own lines, and never a rival's name (and 1 more)", _f251])
 		var _f261 = func():
 			J.fcall(fresh_4, [])

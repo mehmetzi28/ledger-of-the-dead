@@ -216,6 +216,9 @@ static func _top():
 			L_Scenes.VIEW["lang"] = "en"
 			L_GameData.NGP_MATCH = keep
 			J.fcall(ok_1, [tt.contains("%40") and not tt.contains("growth"), "with a share, in Turkish: " + tt])
+			var keepR = L_GameRivalTrials.RIVAL_NGP
+			J.fcall(ok_1, [keepR < 1.0 or not L_GameData.ngpShareTxt().contains("lighter"), "no word of a lighter rival when it is not"])
+			L_GameRivalTrials.RIVAL_NGP = 0.8
 			var rn = L_GameRivalTrials.makeRival(1.0, 20.0)
 			J.fcall(ok_1, [L_GameData.ngpShareTxt().contains("%d%% lighter" % roundi((1.0 - L_GameRivalTrials.RIVAL_NGP) * 100.0)), "the notice says how much lighter the rival comes"])
 			L_Scenes.VIEW["lang"] = "tr"
@@ -225,6 +228,7 @@ static func _top():
 			L_GameData.S["ngp"] = 0.0
 			var r0 = L_GameRivalTrials.makeRival(1.0, 20.0)
 			J.fcall(ok_1, [rn.maxHp <= roundf(r0.maxHp * L_GameRivalTrials.RIVAL_NGP) + 1.0 and absf(rn.atk - roundf(r0.atk * L_GameRivalTrials.RIVAL_NGP)) <= 1.0, "a New Game+ rival comes RIVAL_NGP as heavy (HP %s vs %s, attack %s vs %s)" % [rn.maxHp, r0.maxHp, rn.atk, r0.atk]])
+			L_GameRivalTrials.RIVAL_NGP = keepR
 		])
 		var _f16 = func():
 			J.fcall(withRules, ["twofaces"])

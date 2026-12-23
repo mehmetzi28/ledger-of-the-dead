@@ -12,9 +12,16 @@ static var RIVAL_LV = null
 static var RIVAL_HP = null
 static var RIVAL_ATK = null
 static var RIVAL_STEP = null
-# R107: a New Game+ rival's HP and attack, as a share of the first game's (1 = as heavy). A cycle meets it earlier
-# in its climb (shorter cycles, an army still being rebuilt), so at the same level it came ~15 points harder to beat.
+# R107: a New Game+ rival's HP and attack, as a share of the first game's (1 = as heavy). It was 0.8 while the rival was a
+# wall at the levels a cycle meets it; C2's growth took the wall away (27 of 32 won at 0.8), so it is 1 again.
 static var RIVAL_NGP = null
+# The rival's HP and attack as you out-level the hardest gate open to you (C2): RIVAL_BASE at that gate's own level, times
+# RIVAL_RISE[0] a level for the first RIVAL_RISE_AT[0] levels, RIVAL_RISE[1] to RIVAL_RISE_AT[1], then SB_GROW's slower
+# climb. An army gains ~11% HP and as much attack a level, more while it fills up; the old +12% HP and flat attack left a
+# wall at level 20-30 and nothing at 50.
+static var RIVAL_BASE = null
+static var RIVAL_RISE = null
+static var RIVAL_RISE_AT = null
 static var RIVAL_GOLD = null
 static var RIVAL_ABIL = null
 static var RIVAL_FOLLOW = null
@@ -40,8 +47,11 @@ static func _top():
 	RIVAL_LV = 1.0
 	RIVAL_HP = 24.0
 	RIVAL_ATK = 10.0
-	RIVAL_STEP = 0.1
-	RIVAL_NGP = 0.8
+	RIVAL_STEP = 0.04
+	RIVAL_NGP = 1.0
+	RIVAL_BASE = 0.17
+	RIVAL_RISE = [1.19, 1.1]
+	RIVAL_RISE_AT = [10.0, 32.0]
 	RIVAL_GOLD = 2.0
 	RIVAL_ABIL = "decree"
 	RIVAL_FOLLOW = [2.0, 4.0]
@@ -248,12 +258,25 @@ static func rivalFollowers():
 static func rivalNgpK():
 	return float(RIVAL_NGP) if J.gt(L_GameData.S.get("ngp", 0.0) if L_GameData.S is Dictionary else 0.0, 0.0) else 1.0
 
+static func rivalGrow(sg = null) -> float:
+	# from the gate's first-game level, not sbFloor: the army it meets is as strong at a level in every cycle (RIVAL_NGP)
+	var d := float(J.n(L_GameData.S.player.lvl)) - float(J.n(J.gi(L_GameData.SAFE, sg)))
+	var g := float(L_GameData.SB_GROW)
+	var a := float(RIVAL_RISE_AT[0])
+	var b := float(RIVAL_RISE_AT[1])
+	return float(RIVAL_BASE) * pow(float(RIVAL_RISE[0]), clampf(d, -4.0, a)) * pow(float(RIVAL_RISE[1]), clampf(d, a, b) - a) * (1.0 + g * maxf(d, b)) / (1.0 + g * b)
+
+# The gate a room's foe attack and armor come from. A rival's room is built from the hardest gate open to you, so it hits
+# and is armored like that gate wherever it waits (C2; before, the gate it stood in set both: easy in C, a wall in B).
+static func powGate(r = null, di = null):
+	return r.get("powg", di) if (r is Dictionary and J.t(r.get("rival"))) else di
+
 static func makeRival(di = null, lvl = null):
 	var g = rv()
 	var sg_ = J.m_max_v([di, L_GamePhasesTown.topGate()])
 	var L_ = J.m_max_v([J.add(lvl, 2.0), J.add(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl"), RIVAL_LV)])
 	var st = L_GameMakes.foe(L_GamePlayer.mobStats(sg_, L_, 1.0, 1.0, true, false), L_GameMakes.RIVAL_K)
-	var grow = ((1.0 + (J.n(L_GameData.SB_GROW) * J.m_max_v([0.0, (J.n(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl")) - J.n(L_GameData.sbFloor(sg_)))]))) * (1.0 + (J.n(RIVAL_STEP) * J.n((g.get("step") if g is Dictionary else J.g(g, "step"))))))
+	var grow = rivalGrow(sg_) * (1.0 + J.n(RIVAL_STEP) * J.n(g.get("step")))
 	var _o3 = L_GameData.S
 	var _t4 = J.n((_o3.get("uid") if _o3 is Dictionary else J.g(_o3, "uid")))
 	if _o3 is Dictionary: _o3["uid"] = _t4 + 1.0
@@ -264,8 +287,8 @@ static func makeRival(di = null, lvl = null):
 	else: J.sk(e, "hp", _t5)
 	if e is Dictionary: e["maxHp"] = _t5
 	else: J.sk(e, "maxHp", _t5)
-	if e is Dictionary: e["atk"] = J.m_max_v([1.0, J.m_round((((J.n((st.get("atk") if st is Dictionary else J.g(st, "atk"))) * J.n(RIVAL_ATK)) * (1.0 + (J.n(RIVAL_STEP) * J.n((g.get("step") if g is Dictionary else J.g(g, "step")))))) * J.n(L_GameAfter.succK()) * rivalNgpK()))])
-	else: J.sk(e, "atk", J.m_max_v([1.0, J.m_round((((J.n((st.get("atk") if st is Dictionary else J.g(st, "atk"))) * J.n(RIVAL_ATK)) * (1.0 + (J.n(RIVAL_STEP) * J.n((g.get("step") if g is Dictionary else J.g(g, "step")))))) * J.n(L_GameAfter.succK()) * rivalNgpK()))]))
+	if e is Dictionary: e["atk"] = J.m_max_v([1.0, J.m_round((((J.n((st.get("atk") if st is Dictionary else J.g(st, "atk"))) * J.n(RIVAL_ATK)) * J.n(grow)) * J.n(L_GameAfter.succK()) * rivalNgpK()))])
+	else: J.sk(e, "atk", J.m_max_v([1.0, J.m_round((((J.n((st.get("atk") if st is Dictionary else J.g(st, "atk"))) * J.n(RIVAL_ATK)) * J.n(grow)) * J.n(L_GameAfter.succK()) * rivalNgpK()))]))
 	L_GameGateRules.giveAbility(e, RIVAL_ABIL)
 	var rk = L_GameBossKits.rivalKitMove()
 	if (rk is Array or rk is Dictionary or (rk and rk == rk)):
@@ -281,6 +304,7 @@ static func rivalRoom(list = null, di = null, lvl = null):
 	if g is Dictionary: g["done"] = (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))
 	else: J.sk(g, "done", (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))
 	J.sk((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "rival", true)
+	J.sk(L_GameData.S.run, "powg", J.m_max_v([di, L_GamePhasesTown.topGate()]))
 	L_GamePlayer.tally("rivalMet")
 	if J.t(L_GameAfter.succLive()):
 		L_GamePlayer.tally("succMetN")

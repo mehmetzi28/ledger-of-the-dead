@@ -6,7 +6,7 @@ Orchard (A, the Orchard Mother: Seedfall), Throne of Ash (S, the Pale Sovereign:
 of each role plus a gear-bearer), sharing their role's stat factors; each kind has a foe kit (2.3).
 
 **Vane Abbey, the seventh gate** (`ABBEY`=6, rank SS, `godot/game/game_abbey.gd`, R3 PR A). Its card shows once the Throne of Ash
-falls, as a sealed door with two key slots (`ABBEY_KEYS`): the deep route (Throne cleared, Tower floor `ABBEY_TOWER` 80 (apprentice climbs count),
+falls, as a sealed door with two key slots (`ABBEY_KEYS`): the deep route (Throne cleared, Tower floor `ABBEY_TOWER` 86 (apprentice climbs count),
 `ABBEY_PAGES` 20 torn pages) or the secret route (Throne cleared, all six secret masters slain). Either key opens it for
 the cycle (`S.abbey`). `GATE_N`=6 keeps every "the six gates" rule (curses, raids, the rival, Trials, the Rift, shop
 stock, `topGate`, gate-count titles) on the valley's gates. Five rooms: three fights, the **Scriptorium** (a quiet door:

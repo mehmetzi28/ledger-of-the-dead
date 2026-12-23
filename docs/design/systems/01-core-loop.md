@@ -88,7 +88,7 @@ makes each victim count twice in its line, and the raise card names the best anc
 
 **After the rival** (R36, `godot/game/game_after.gd`): *End them* leaves a record, `S.rival.succ`, that arrives `SUCC_WAIT` (10)
 days later as **the Successor**, a lesser keeper with one of six names of its own. While they are here `rv()` returns
-their record, so the rival's chapter-1 code (thefts, challenges, warnings) runs for them at `SUCC_K` (0.6) of the
+their record, so the rival's chapter-1 code (thefts, challenges, warnings) runs for them at `SUCC_K` (0.95) of the
 rival's strength and a follower fewer. After three lost challenges they leave for good: their stash comes home Reclaimed
 with a rival unique you lack (or 5,000 gold). *Spare them* makes the ally work from the day they kneel (`allyNow`). With
 a living rival or the Successor an arch-nemesis may go over to them (`n.rc`, 1 day in 7) and stand among their

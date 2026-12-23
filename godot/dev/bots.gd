@@ -24,7 +24,7 @@ func _init() -> void:
 	quit(0)
 
 
-func tune(t: Dictionary) -> void:
+static func tune(t: Dictionary) -> void:
 	var paths := {}
 	for c in ProjectSettings.get_global_class_list(): paths[str(c["class"])] = str(c["path"])
 	for k in t:
