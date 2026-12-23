@@ -5,6 +5,7 @@ extends RefCounted
 const Rules = preload("res://scripts/night_rules_crypt.gd")
 const Warren = preload("res://scripts/night_rules_warren.gd")
 const Cathedral = preload("res://scripts/night_rules_cathedral.gd")
+const Orchard = preload("res://scripts/night_rules_orchard.gd")
 
 
 static func _top() -> void:
@@ -158,6 +159,47 @@ static func _top() -> void:
 		t2.start(0, 1)
 		t2.take_up(s.keep())
 		J.fcall(eq, [t2.keep(), s.keep()])])
+	J.fcall(test, ["One night: in the Orchard the paths move, she feels feet, and shears open a way", func():
+		for n in 60:
+			var s := Orchard.new()
+			s.start(n % 2, n)
+			s.at = 1
+			for t in 40:
+				s._shift()
+				J.fcall(ok, [s.shut.size() <= Orchard.SHUT_MOST])
+				for i in range(1, 9):
+					J.fcall(ok, [s.dist(1, i) < 9, "night %d: room %d is cut off" % [n, i]])
+				for l in s.shut:
+					J.fcall(ok, [not s.to[l[0]].has(l[1]) and not s.to[l[1]].has(l[0])])
+		var s := Orchard.new()
+		s.start(0, 1)
+		s.walk(1)
+		s.done[1] = true
+		s.walk(2)
+		if s.shut.is_empty():
+			s._shift()
+		J.fcall(eq, [str(s.shut[0]), "[1, 2]", "the path behind you"])
+		s.done[2] = true
+		s.caught = false
+		J.fcall(ok, [s.can_cover() and not s.can_walk(1)])
+		var light: int = s.light
+		s.shears = 1
+		s.cover()
+		J.fcall(ok, [s.can_walk(1) and s.light == light and s.shears == 0])
+		var feel := func(n: int) -> float:   # how near she comes with so many behind you
+			var o := Orchard.new()
+			o.start(0, 1)
+			o.at = 1
+			o.dead = o.dead.slice(0, n)
+			o.tick()
+			return o.near
+		J.fcall(ok, [feel.call(4) > feel.call(1)])
+		s.signs = {"page": true}
+		s.caught = true
+		s.choose(2)
+		J.fcall(ok, [not s.caught])
+		s.caught = true
+		J.fcall(ok, [not s.bars(s.choices.caught[2]).is_empty(), "she believes it once"])])
 	J.fcall(test, ["A night of your own: who goes, what it pays, who stays below, and a save in the middle of it", func():
 		var S0: String = FileAccess.get_file_as_string("res://tests/fixtures/saves/day26.json")
 		var load_ := func(txt):
@@ -257,10 +299,10 @@ static func _top() -> void:
 	J.fcall(test, ["One night: every night can be walked to its door, and always ends", func():
 		var rnd := RandomNumberGenerator.new()
 		var ends := {}
-		for n in 240:
+		for n in 480:
 			rnd.seed = n
-			var s = [Rules, Warren, Cathedral][n % 3].new()
-			s.start(floori(n / 3.0) % 3, n)
+			var s = [Rules, Warren, Cathedral, Orchard][n % 4].new()
+			s.start(floori(n / 4.0) % 3, n)
 			for i in range(1, 9):
 				J.fcall(ok, [s.dist(1, i) < 9, "night %d: room %d cannot be reached" % [n, i]])
 			var acts := 0
