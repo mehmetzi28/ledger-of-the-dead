@@ -1,10 +1,9 @@
 extends Control
-## The trial night's few signs over the crypt: the ways out on their doors, the lantern, the map, what you know of the
-## Warden, your dead with their wishes, and one line of story with its choices. Draws what scripts/night.gd holds.
+## The night's few signs over the place: the ways out on their doors, the lantern, the map, what you know of the
+## hunter, your dead with their wishes, and one line of story with its choices. Draws what scripts/night.gd holds.
 
 const Gothic = preload("res://scripts/gothic.gd")
 const Rules = preload("res://scripts/night_rules.gd")
-const Crypt = preload("res://scripts/night_crypt.gd")
 
 const BONE := Gothic.BONE
 const DIM := Gothic.DIM
@@ -13,13 +12,6 @@ const FLAME := Color("ffb060")
 const LOW := Color("d2643a")
 const GREEN := Color("9fc47a")
 const RED := Color("e08a78")
-const ENDS := {
-	"won": ["He is relieved", "Edrik is not at the gate any more. The keys are yours, and they are heavier than they look."],
-	"broke": ["The Warden is broken", "The Crypt is quiet now, and it is your fault. There was another way to end this."],
-	"home": ["Back up the stair", "You came home. Below, the keys are still walking."],
-	"fell": ["You fell", "What you carried stays down there with you."],
-	"locked": ["Locked in", "Another cell, another candle. Someone may come."]}
-
 var N: Node          # night.gd
 var T: Callable
 var _top: VBoxContainer
@@ -182,9 +174,9 @@ func refresh() -> void:
 	_room.text = T.call(r.room_name(r.at))
 	_loot.text = T.call("Loot %d" % r.loot)
 	_loot.visible = r.loot > 0
-	_cover.text = T.call("Cover the lantern") + "  (C)"
-	_cover.tooltip_text = Gothic.wrap_tip(T.call("Costs 8 light. In the dark he loses you for a while."))
-	_cover.visible = r.can_cover() and r.scene() == "" and not N.crypt.walking and r.warden_dist() <= 3
+	_cover.text = T.call(r.say_.cover[0]) + "  (C)"
+	_cover.tooltip_text = Gothic.wrap_tip(T.call(r.say_.cover[1]))
+	_cover.visible = r.should_cover() and not N.place.walking
 	_map.queue_redraw()
 	_draw_signs()
 	_draw_party()
@@ -197,7 +189,7 @@ func refresh() -> void:
 func _draw_signs() -> void:
 	for c in _signs.get_children():
 		c.queue_free()
-	var words := {"face": "His face", "name": "His name", "order": "His order"}
+	var words: Dictionary = N.rules.sign_words
 	for k in words:
 		var on: bool = N.rules.signs.has(k)
 		var p := PanelContainer.new()
@@ -207,10 +199,10 @@ func _draw_signs() -> void:
 		p.add_theme_stylebox_override("panel", s)
 		p.custom_minimum_size.x = 96
 		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var l := _words(T.call(words[k]) if on else "?", Gothic.NOTE, GOLD if on else DIM)
+		var l := _words(T.call(words[k][0]) if on else "?", Gothic.NOTE, GOLD if on else DIM)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		p.add_child(l)
-		p.tooltip_text = Gothic.wrap_tip(T.call("What you know about the Warden. Know all three, and you can relieve him."))
+		p.tooltip_text = Gothic.wrap_tip(T.call(N.rules.say_.know))
 		_signs.add_child(p)
 
 
@@ -280,7 +272,7 @@ func close_card() -> void:
 func _toggle_card(id: String, from: Control) -> void:
 	var was := _card_of
 	close_card()
-	if was == id or N.crypt.walking or N.rules.over != "":
+	if was == id or N.place.walking or N.rules.over != "":
 		return
 	var m: Dictionary = N.rules.find(id)
 	_card_of = id
@@ -326,7 +318,7 @@ func _draw_exits() -> void:
 	_exits = {}
 	_point = -1
 	var r: Rules = N.rules
-	if N.crypt.walking or r.over != "" or not r.can_walk():
+	if N.place.walking or r.over != "" or not r.can_walk():
 		return
 	var to: Array = r.to[r.at].duplicate()
 	to.sort()
@@ -335,15 +327,18 @@ func _draw_exits() -> void:
 		var nm: String = T.call(r.room_name(i)) if r.seen.has(i) else T.call("Unknown")
 		var b := _small("", func(): N.walk(i))
 		b.text = "%d       %s   ·   %s" % [k + 1, nm, T.call("%d light" % r.step_cost(i))]
-		var way := Vector2(Crypt.SPOT[i] - Crypt.SPOT[r.at]).normalized()
+		var deep: int = r.depth(i)
+		if deep > 0:
+			b.text += "   ·   " + T.call("water" if deep == 1 else "deep water")
+		var way := Vector2(N.place.spot[i] - N.place.spot[r.at]).normalized()
 		b.draw.connect(func():   # which way it leads: two ways may leave by one door
 			var c := Vector2(38, b.size.y / 2.0)
 			var side := Vector2(-way.y, way.x)
 			b.draw_colored_polygon(PackedVector2Array([c + way * 8.0, c - way * 6.0 + side * 6.0, c - way * 3.0, c - way * 6.0 - side * 6.0]), GOLD))
 		b.mouse_entered.connect(func(): _point = i; _map.queue_redraw())
 		b.mouse_exited.connect(func(): _point = -1; _map.queue_redraw())
-		b.tooltip_text = Gothic.wrap_tip(T.call("The number on the right is the light it burns. Every one of your dead makes the walk dearer."))
-		if r.sees_warden() and r.w == i:
+		b.tooltip_text = Gothic.wrap_tip(T.call("The number on the right is the light it burns. Every one of your dead makes the walk dearer.") + ("" if deep < 2 else "\n" + T.call("The current may take the last in line.")))
+		if r.sees_hunter() and r.w == i:
 			b.add_theme_color_override("font_color", RED)
 		add_child(b)
 		move_child(b, 2)   # under the panels
@@ -360,8 +355,8 @@ func _place_exits() -> void:
 	var used: Array[Rect2] = []
 	for k in _exits:
 		var b: Button = _exits[k]
-		var at: Vector3 = Crypt.room_at(0) + Vector3(-3.4, 1.2, -0.4) if k is String else Crypt.door(N.rules.at, k) + Vector3(0, 0.5, 0)
-		var p: Vector2 = N.crypt.cam.unproject_position(at) - b.size / 2.0
+		var at: Vector3 = N.place.room_at(0) + N.place.stair_at if k is String else N.place.door(N.rules.at, k) + Vector3(0, 0.5, 0)
+		var p: Vector2 = N.place.cam.unproject_position(at) - b.size / 2.0
 		p.x = clampf(p.x, 12, size.x - b.size.x - 12)
 		p.y = clampf(p.y, 150, size.y - 250)
 		var box := Rect2(p, b.size)
@@ -406,7 +401,7 @@ func _draw_story() -> void:
 		c.queue_free()
 	_rows = []
 	var r: Rules = N.rules
-	if N.crypt.walking or r.over != "":
+	if N.place.walking or r.over != "":
 		_story.visible = false
 		return
 	for x in N.said:
@@ -421,16 +416,11 @@ func _draw_story() -> void:
 		_row(T.call("Burn it"), T.call("+18 light"), func(): N.body("burn"))
 		_row(T.call("Leave it"), T.call("It will stand up again"), func(): N.body("leave"))
 	elif k != "":
-		_box.add_child(_para(T.call(Rules.TEXT[k]), RED if k == "caught" else BONE, Gothic.NAME, 700.0))
-		var c: Array = Rules.CHOICES[k]
+		_box.add_child(_para(T.call(r.text[k]), RED if k == "caught" else BONE, Gothic.NAME, 700.0))
+		var c: Array = r.choices[k]
 		for i in c.size():
 			var bar := r.bars(c[i])
-			var why := ""
-			if bar == "who":
-				why = T.call("{n} will not help" if not r.find(c[i].who).is_empty() else "{n} is not here").format({"n": Rules.FIRST.filter(func(m): return m.id == c[i].who)[0].n})
-			elif bar == "need":
-				why = T.call("You know too little about him")
-			_row(T.call(c[i].l), T.call(c[i].s), func(): N.choose(i), why)
+			_row(say(r.label(c[i])), T.call(c[i].s), func(): N.choose(i), say(bar) if not bar.is_empty() else "")
 	_story.visible = _box.get_child_count() > 0
 	_story.reset_size.call_deferred()
 
@@ -474,10 +464,10 @@ func _draw_end() -> void:
 	v.add_theme_constant_override("separation", 12)
 	p.add_child(v)
 	var good: bool = r.over in ["won", "broke", "home"]
-	v.add_child(Gothic.heading(T.call(ENDS[r.over][0]), Gothic.TITLE, GOLD if good else RED))
+	v.add_child(Gothic.heading(T.call(r.say_.ends[r.over][0]), Gothic.TITLE, GOLD if good else RED))
 	for x in N.said:
 		v.add_child(_para(say(x), {"good": GREEN, "bad": RED}.get(x[2] if x.size() > 2 else "", BONE), Gothic.NAME, 640.0))
-	v.add_child(_para(T.call(ENDS[r.over][1]), DIM, Gothic.NAME, 640.0))
+	v.add_child(_para(T.call(r.say_.ends[r.over][1]), DIM, Gothic.NAME, 640.0))
 	var g := GridContainer.new()
 	g.columns = 2
 	g.add_theme_constant_override("h_separation", 24)
@@ -488,10 +478,10 @@ func _draw_end() -> void:
 	line.call("Loot", str(r.loot) if good else T.call("%d, lost" % r.loot), GOLD if good else RED)
 	line.call("Came back with you" if good else "Were with you", _names(r.dead.map(func(m): return m.n)))
 	if not r.taken.is_empty():
-		line.call("Still in the cells", _names(r.taken.map(func(m): return m.n)), RED)
+		line.call("Still down there", _names(r.taken.map(func(m): return m.n)), RED)
 	if not r.burnt.is_empty():
 		line.call("Given to the lantern", _names(r.burnt), RED)
-	line.call("What you know about him", _names(["face", "name", "order"].filter(func(k): return r.signs.has(k)).map(func(k): return {"face": "His face", "name": "His name", "order": "His order"}[k])))
+	line.call("What you know about him", _names(r.sign_words.keys().filter(func(k): return r.signs.has(k)).map(func(k): return r.sign_words[k][0])))
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
 	v.add_child(h)
@@ -583,22 +573,28 @@ func _draw_map() -> void:
 	for i in 9:
 		for j in r.to[i]:
 			if j > i and (r.seen.has(i) or r.seen.has(j)):
-				var pts: Array = [spot.call(Crypt.SPOT[i])] + Crypt.TURNS.get("%d-%d" % [i, j], []).map(func(t): return spot.call(t)) + [spot.call(Crypt.SPOT[j])]
+				var pts: Array = [spot.call(N.place.spot[i])] + N.place.turns.get("%d-%d" % [i, j], []).map(func(t): return spot.call(t)) + [spot.call(N.place.spot[j])]
 				for n in pts.size() - 1:
 					_map.draw_line(pts[n], pts[n + 1], Color("6b5a3a"), 3.0)
 	for i in 9:
 		if not known.call(i):
 			continue
-		var box := Rect2(spot.call(Crypt.SPOT[i]) - Vector2(17, 11), Vector2(34, 22))
+		var box := Rect2(spot.call(N.place.spot[i]) - Vector2(17, 11), Vector2(34, 22))
 		_map.draw_rect(box, Color("2c2219") if r.seen.has(i) else Color("14100d"))
+		if r.depth(i) > 0:   # how high the water stands in it
+			var h := box.size.y * minf(1.0, r.depth(i) / 3.0 + 0.1)
+			_map.draw_rect(Rect2(box.position + Vector2(0, box.size.y - h), Vector2(box.size.x, h)), Color("3f7a72"))
 		_map.draw_rect(box, GOLD if i == r.at else Color("6b5a3a"), false, 2.0 if i == r.at else 1.0)
 		if i == _point:
 			_map.draw_rect(box.grow(3), GOLD, false, 2.0)
 		if r.left.has(i):   # what you left lying there will be standing
 			_map.draw_circle(box.position + Vector2(29, 5), 3.0, RED)
-	var here: Vector2 = spot.call(Crypt.SPOT[r.at])
+		if r.sees_rats(i):
+			for n in 4:
+				_map.draw_circle(box.position + Vector2(6 + n * 7.5, 16 if n % 2 else 6), 1.8, Color("d8c8a0"))
+	var here: Vector2 = spot.call(N.place.spot[r.at])
 	_map.draw_circle(here, 5.0, FLAME)
-	if r.sees_warden():
-		var p: Vector2 = spot.call(Crypt.SPOT[r.w]) + (Vector2(9, 0) if r.w == r.at else Vector2.ZERO)
+	if r.sees_hunter():
+		var p: Vector2 = spot.call(N.place.spot[r.w]) + (Vector2(9, 0) if r.w == r.at else Vector2.ZERO)
 		_map.draw_circle(p, 7.0, Color("0b0908"))
 		_map.draw_circle(p, 5.0, Color("e0402a"))

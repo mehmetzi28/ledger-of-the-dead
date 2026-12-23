@@ -1099,7 +1099,8 @@ func _title_screen() -> void:
 	more.custom_minimum_size = Vector2(380, 0)
 	more.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	more.add_theme_constant_override("separation", 6)
-	big.call(T("One night in the Crypt"), func(): _night_begin(), T("A trial. Your saved game is not touched."))
+	big.call(T("One night in the Warren"), func(): _night_begin(0), T("A trial. Your saved game is not touched."))
+	big.call(T("One night in the Crypt"), func(): _night_begin(1), T("A trial. Your saved game is not touched."))
 	big.call(T("Bring a save"), func(): more.visible = not more.visible)
 	col.add_child(more)
 	for old in Saves.kept():   # games another one took the place of
@@ -1211,18 +1212,21 @@ func _new_game() -> void:
 # ----------------------------------------------------------------------- the trial night (scripts/night.gd)
 var _night: NightS
 
-## One night in the Sunken Crypt: a game of its own that is never written down. The rules hold it beside nothing: the
+## One night in a gate (0 the Warren, 1 the Crypt): a game of its own that is never written down. The rules hold it beside nothing: the
 ## title is behind it, so no run is open, and Continue reads the save from the disk.
-func _night_begin(seed_ := -1, nights := int(_settings().get("nights", 0))) -> void:
+func _night_begin(gate := 1, seed_ := -1, nights := -1) -> void:
 	if _night or busy or not await _rules_ready():
 		return
+	var kept := "nights" + ("" if gate == 1 else str(gate))
+	if nights < 0:
+		nights = int(_settings().get(kept, 0))
 	Bridge.call_cmd({"cmd": "lang", "v": _menu_lang})
 	_tr_cache.clear()
 	Bridge.keep_notes(true)
 	_night_notes = Bridge.notes_path
 	Bridge.notes_path = ""
 	if not _test_run():
-		_save_setting("nights", nights + 1)
+		_save_setting(kept, nights + 1)
 	state = {"mode": "night", "lang": _menu_lang}
 	_sync_locale(state.lang)
 	if _title and is_instance_valid(_title):
@@ -1231,9 +1235,9 @@ func _night_begin(seed_ := -1, nights := int(_settings().get("nights", 0))) -> v
 	_log.clear()
 	_set_battle_ui(false)
 	_night_ui()
-	arena.set_theme(1)
+	arena.set_theme(gate)
 	arena.sync({"mode": "town"}, false)
-	_night = NightS.new(self, nights, seed_)
+	_night = NightS.new(self, gate, nights, seed_)
 	add_child(_night)
 
 var _night_notes := ""
@@ -1261,9 +1265,10 @@ func _night_end() -> void:
 
 
 func _night_again() -> void:
+	var gate := _night.gate
 	_night_end()
 	await get_tree().process_frame
-	_night_begin()
+	_night_begin(gate)
 
 
 ## R100, for the smoke test: Low puts out all but four point lights and every light's shadows but the sun's off,
@@ -3556,15 +3561,15 @@ func _shot() -> void:
 ## --shot --at=night[ --steps=W1,C1,...][ --seed=N][ --lang=tr]: the trial night after these presses: W a room to walk to
 ## (M: the picture is taken on the way), C a choice (from 0), R/B/L what to do with a body, G burn one of yours by name, V win the fight, X flee it, U climb out.
 func _night_play(steps: Array) -> void:
-	NightS.Crypt.rush = 12.0
-	await _night_begin(int(opts.get("seed", 1)))
+	NightS.Place.rush = 12.0
+	await _night_begin(int(opts.get("gate", 1)), int(opts.get("seed", 1)), int(opts.get("nights", 0)))
 	for s in steps:
 		await get_tree().process_frame
 		var a := str(s).substr(1)
 		match str(s).left(1):
 			"W": await _night.walk(int(a))
 			"M":   # on the way there, half a second in
-				NightS.Crypt.rush = 1.0
+				NightS.Place.rush = 1.0
 				_night.walk(int(a))
 				await get_tree().create_timer(0.5).timeout
 			"C": await _night.choose(int(a))
@@ -3584,7 +3589,7 @@ func _night_play(steps: Array) -> void:
 ## panel off the screen, and that the title comes back with the rules as they were.
 func _night_smoke() -> void:
 	Bridge.start()
-	NightS.Crypt.rush = 40.0
+	NightS.Place.rush = 40.0
 	speed = 40.0
 	var rnd := RandomNumberGenerator.new()
 	rnd.seed = int(opts.get("seed", 1))
@@ -3592,12 +3597,12 @@ func _night_smoke() -> void:
 	var bad := []
 	_show_menu()
 	for n in int(opts.night):
-		await _night_begin(rnd.randi() % 1000, n)
+		await _night_begin(n % 2, rnd.randi() % 1000, floori(n / 2.0))
 		var idle := 0
 		var presses := 0
 		while _night.rules.over == "" and presses < 400 and bad.is_empty():
 			await get_tree().process_frame
-			if busy or _night.busy or _night.crypt.walking:
+			if busy or _night.busy or _night.place.walking:
 				idle += 1
 				if idle > 2000:
 					bad.append("nothing happened for 2000 frames (room %d, %s)" % [_night.rules.at, state.get("mode")])
