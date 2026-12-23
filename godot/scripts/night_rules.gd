@@ -241,6 +241,11 @@ func set_holds(h: Dictionary, key := "") -> void:
 		from = at
 
 
+## Whom you lost before tonight, as your Memorial has them: [{n, k}], the newest first. Only one gate reads it.
+func book(_lost: Array) -> void:
+	pass
+
+
 ## A quiet room can be held by one of yours: no hunter comes in, you can climb out of it with your loot, and another
 ## night can begin there.
 func can_hold() -> bool:

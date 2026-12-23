@@ -9,8 +9,9 @@ const Place = preload("res://scripts/night_place.gd")
 const GATES := {0: [preload("res://scripts/night_rules_warren.gd"), preload("res://scripts/night_warren.gd")],
 	1: [preload("res://scripts/night_rules_crypt.gd"), preload("res://scripts/night_crypt.gd")],
 	2: [preload("res://scripts/night_rules_barrow.gd"), preload("res://scripts/night_barrow.gd")],
-	4: [preload("res://scripts/night_rules_orchard.gd"), preload("res://scripts/night_orchard.gd")]}
-const TITLES := {0: "Rat Warren", 1: "Sunken Crypt", 2: "Ashen Barrow", 4: "Iron Orchard"}
+	4: [preload("res://scripts/night_rules_orchard.gd"), preload("res://scripts/night_orchard.gd")],
+	6: [preload("res://scripts/night_rules_abbey.gd"), preload("res://scripts/night_abbey.gd")]}
+const TITLES := {0: "Rat Warren", 1: "Sunken Crypt", 2: "Ashen Barrow", 4: "Iron Orchard", 6: "Vane Abbey"}
 const Hud = preload("res://scripts/night_hud.gd")
 
 const REST := {"hero": 0.4, "others": 0.4, "mana": 0.6}   # what a bolted door gives back
@@ -55,6 +56,7 @@ func _ready() -> void:
 		rules.taken = real.who.taken
 		rules.roll += rules.taken
 		rules.set_holds(real.who.hold, real.who.key)
+		rules.book(real.who.get("book", []))
 		if str(real.walk) != "":
 			rules.take_up(str(real.walk))
 	place = GATES[gate][1].new()
