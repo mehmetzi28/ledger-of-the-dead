@@ -399,7 +399,7 @@ static func codexSection(k = null):
 	if (k is String and k == "curses"):
 		var _f90 = func(m_3 = null):
 			return cxRow(J.g(J.gi(L_GameGateRules.MODS, m_3), "name"), J.g(J.gi(L_GameGateRules.MODS, m_3), "desc"))
-		return J.add(cxP((((("Each day one gate you have cleared is cursed. " + J.s(L_GameGateRules.MOD_REWARD)) + " Once the Throne of Ash has fallen, a cursed gate's foes rise to ") + J.s(L_GameGateRules.CURSE_GAP)) + " levels below yours, so cursed days stay a real fight.")), cxList(J.mc_map(J.call_static("Object", "keys", [L_GameGateRules.MODS]), _f90)))
+		return J.add(cxP((((("Once you have cleared two gates, one of them is cursed each day. " + J.s(L_GameGateRules.MOD_REWARD)) + " Once the Throne of Ash has fallen, a cursed gate's foes rise to ") + J.s(L_GameGateRules.CURSE_GAP)) + " levels below yours, so cursed days stay a real fight.")), cxList(J.mc_map(J.call_static("Object", "keys", [L_GameGateRules.MODS]), _f90)))
 	if (k is String and k == "town"):
 		var _f91 = func(c = null, i_18 = null):
 			return cxRow(("Level " + J.s(J.add(i_18, 1.0))), ((J.s((c[0] if c is Array and c.size() > 0 else J.gi(c, 0.0))) + " gold") + (((" + " + J.s((c[1] if c is Array and c.size() > 1 else J.gi(c, 1.0)))) + " bone dust") if J.t((c[1] if c is Array and c.size() > 1 else J.gi(c, 1.0))) else "")))
