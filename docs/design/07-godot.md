@@ -70,6 +70,9 @@ half the time, a fight screen's buttons in a seventh, and the game starts 0.6 s 
 patterns, not letter by letter). How it was checked: every text the old reader was given in 1,000 random presses on
 the day 26 and day 101 saves, in both languages (19,000 texts), gave the same trees; so did the answers to the command
 script.
+The second half did the hottest fight rules: `game_kits.gd` whole (the foes' kits and the echoes), a blow on a foe
+(`hurtFoe`, `minionOnHit`, `foeRes`, wounds and conditions), and the numbers asked for most (`G__f`, `itStat`, `bl`,
+`titleB`, `checkTitles`). Three bot games and 1,000 random presses on fixed seeds ended in the same saves as before, 6 to 11% faster.
 
 R108 (rules speed, same results): `xb(k)` skips the sources whose tables can never give `k` (`_xb_mask`, built from the
 tables and rebuilt if one is replaced), `setsB` remembers both set bonuses per key until the worn ids change, `_scarV`
@@ -132,9 +135,9 @@ smaller but the order is the same.
 
 ## Open engine work
 
-- **Plain GDScript.** The rules are still in the translator's style over `J`. Rewriting the hottest systems into typed
-  GDScript would make them faster and easier to read. Do it system by system, each checked by the tests, viewcheck and
-  an identical bot run on a fixed seed.
+- **Plain GDScript.** C5 did the hottest rules; most files are still in the translator's style over `J`. Rewrite the rest
+  only when a round changes them anyway, each checked by the tests, viewcheck and bots and random play on fixed seeds
+  (`dev/bots.gd` with `saveAt`, `dev/fuzz.gd --out`) that end in the same save as main.
 - **A macOS build** (local only), if Mehmet wants one.
 
 ## Not doing (engine)

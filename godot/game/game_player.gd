@@ -1896,11 +1896,14 @@ static func buffTxt(b = null):
 		return ((((("&minus;" if (neg is Array or neg is Dictionary or (neg and neg == neg)) else "+") + J.s(J.m_abs(J.gi(b, k)))) + J.s((L___[1] if L___ is Array and L___.size() > 1 else J.gi(L___, 1.0)))) + " ") + J.s((L___[0] if L___ is Array and L___.size() > 0 else J.gi(L___, 0.0))))
 	return J.mc_join(J.mc_map(J.call_static("Object", "keys", [(b if (b is Array or b is Dictionary or (b and b == b)) else {})]), _f1), ", ")
 
-static func titleB(k = null):
-	var id = (J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "sel") if J.t(((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")) if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else L_GameData.S)) else ((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")) if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else L_GameData.S))
-	var _t1 = (J.gi(J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "got"), id) if J.t((J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "got") if (id is Array or id is Dictionary or (id and id == id)) else id)) else (J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "got") if (id is Array or id is Dictionary or (id and id == id)) else id))
-	var t = (J.gi(TITLE, id) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)
-	return ((J.gi((t.get("b") if t is Dictionary else J.g(t, "b")), k) if (t is Array or t is Dictionary or (t and t == t)) else t) if J.t((J.gi((t.get("b") if t is Dictionary else J.g(t, "b")), k) if (t is Array or t is Dictionary or (t and t == t)) else t)) else 0.0)
+static func titleB(k = null):   # what the title you wear gives of number k
+	var ti = L_GameData.S.get("ti") if L_GameData.S != null else null
+	if not J.t(ti): return 0.0
+	var id = ti.get("sel")
+	if not J.t(id) or not J.t(ti["got"].get(id)): return 0.0
+	var t = TITLE.get(id)
+	var v = t["b"].get(k) if t != null and J.t(t.get("b")) else null
+	return v if J.t(v) else 0.0
 
 static func titlesGot():
 	return L_Native.titlesGot()
@@ -1976,93 +1979,56 @@ static func allNames():
 	J.mc_forEach(L_GameData.TW_BOSS, _f4)
 	return a
 
-static func checkTitles():
-	if not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)):
-		return null
-	var _t1 = ((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")) if J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) else {})
-	if L_GameData.S is Dictionary: L_GameData.S["ti"] = _t1
-	else: J.sk(L_GameData.S, "ti", _t1)
-	var T____ = _t1
-	if T____ is Dictionary: T____["got"] = ((T____.get("got") if T____ is Dictionary else J.g(T____, "got")) if J.t((T____.get("got") if T____ is Dictionary else J.g(T____, "got"))) else {})
-	else: J.sk(T____, "got", ((T____.get("got") if T____ is Dictionary else J.g(T____, "got")) if J.t((T____.get("got") if T____ is Dictionary else J.g(T____, "got"))) else {}))
-	if T____ is Dictionary: T____["clr"] = ((T____.get("clr") if T____ is Dictionary else J.g(T____, "clr")) if J.t((T____.get("clr") if T____ is Dictionary else J.g(T____, "clr"))) else {})
-	else: J.sk(T____, "clr", ((T____.get("clr") if T____ is Dictionary else J.g(T____, "clr")) if J.t((T____.get("clr") if T____ is Dictionary else J.g(T____, "clr"))) else {}))
-	if T____ is Dictionary: T____["raised"] = ((T____.get("raised") if T____ is Dictionary else J.g(T____, "raised")) if J.t((T____.get("raised") if T____ is Dictionary else J.g(T____, "raised"))) else 0.0)
-	else: J.sk(T____, "raised", ((T____.get("raised") if T____ is Dictionary else J.g(T____, "raised")) if J.t((T____.get("raised") if T____ is Dictionary else J.g(T____, "raised"))) else 0.0))
-	if T____ is Dictionary: T____["deaths"] = ((T____.get("deaths") if T____ is Dictionary else J.g(T____, "deaths")) if J.t((T____.get("deaths") if T____ is Dictionary else J.g(T____, "deaths"))) else 0.0)
-	else: J.sk(T____, "deaths", ((T____.get("deaths") if T____ is Dictionary else J.g(T____, "deaths")) if J.t((T____.get("deaths") if T____ is Dictionary else J.g(T____, "deaths"))) else 0.0))
-	if T____ is Dictionary: T____["claims"] = ((T____.get("claims") if T____ is Dictionary else J.g(T____, "claims")) if J.t((T____.get("claims") if T____ is Dictionary else J.g(T____, "claims"))) else 0.0)
-	else: J.sk(T____, "claims", ((T____.get("claims") if T____ is Dictionary else J.g(T____, "claims")) if J.t((T____.get("claims") if T____ is Dictionary else J.g(T____, "claims"))) else 0.0))
+static func _full_gear(m: Dictionary) -> bool:
+	if not J.t(m.get("armed")) or not J.t(m.get("eq")): return false
+	return L_GameData.GEAR_SLOTS.all(func(sl): return J.t(m["eq"].get(sl)))
+
+static func _is_unique(it) -> bool:
+	return J.t(it) and L_GameData.ITEM.has(it.get("id")) and J.t(L_GameData.ITEM[it["id"]].get("uq"))
+
+static func checkTitles() -> void:   # hands out every title earned since the last look, and wears the first one if none is worn
+	var S = L_GameData.S
+	if S == null: return
+	if not J.t(S.get("ti")): S["ti"] = {}
+	var ti: Dictionary = S["ti"]
+	for k in ["got", "clr"]:
+		if not J.t(ti.get(k)): ti[k] = {}
+	for k in ["raised", "deaths", "claims"]:
+		if not J.t(ti.get(k)): ti[k] = 0.0
 	L_GameAbbey.abbeyCheck()
-	var _f2 = func(m = null):
-		var _f3 = func(sl = null):
-			return J.gi((m.get("eq") if m is Dictionary else J.g(m, "eq")), sl)
-		return (J.mc_every(L_GameData.GEAR_SLOTS, _f3) if J.t(((m.get("eq") if m is Dictionary else J.g(m, "eq")) if J.t((m.get("armed") if m is Dictionary else J.g(m, "armed"))) else (m.get("armed") if m is Dictionary else J.g(m, "armed")))) else ((m.get("eq") if m is Dictionary else J.g(m, "eq")) if J.t((m.get("armed") if m is Dictionary else J.g(m, "armed"))) else (m.get("armed") if m is Dictionary else J.g(m, "armed"))))
-	if J.mc_some((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), _f2):
-		if T____ is Dictionary: T____["fullGear"] = true
-		else: J.sk(T____, "fullGear", true)
-		pass
-	var _f4 = func(it = null):
-		return (J.g(J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id"))), "uq") if J.t((J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id"))) if (it is Array or it is Dictionary or (it and it == it)) else it)) else (J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id"))) if (it is Array or it is Dictionary or (it and it == it)) else it))
-	if (not J.t((T____.get("hasUq") if T____ is Dictionary else J.g(T____, "hasUq"))) and J.mc_some(J.mc_concat((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv")), J.call_static("Object", "values", [(L_GameData.S.get("equip") if L_GameData.S is Dictionary else J.g(L_GameData.S, "equip"))])), _f4)):
-		if T____ is Dictionary: T____["hasUq"] = true
-		else: J.sk(T____, "hasUq", true)
-		pass
+	if S["army"].any(_full_gear): ti["fullGear"] = true
+	if not J.t(ti.get("hasUq")) and (S["inv"].any(_is_unique) or S["equip"].values().any(_is_unique)): ti["hasUq"] = true
 	L_GameGateRules.recArmy()
 	L_GameCollection.collCheck()
-	var sel0 = (T____.get("sel") if T____ is Dictionary else J.g(T____, "sel"))
-	var _t5 = (J.gi((T____.get("got") if T____ is Dictionary else J.g(T____, "got")), (T____.get("sel") if T____ is Dictionary else J.g(T____, "sel"))) if J.t((T____.get("sel") if T____ is Dictionary else J.g(T____, "sel"))) else (T____.get("sel") if T____ is Dictionary else J.g(T____, "sel")))
-	var valid = (J.gi(TITLE, (T____.get("sel") if T____ is Dictionary else J.g(T____, "sel"))) if (_t5 is Array or _t5 is Dictionary or (_t5 and _t5 == _t5)) else _t5)
-	var next = [null]
-	next[0] = ((T____.get("sel") if T____ is Dictionary else J.g(T____, "sel")) if (valid is Array or valid is Dictionary or (valid and valid == valid)) else null)
-	var won = []
-	for t in J.iter(TITLES):
-		if (J.t(J.gi((T____.get("got") if T____ is Dictionary else J.g(T____, "got")), (t.get("id") if t is Dictionary else J.g(t, "id")))) or J.t(L_GameModes.custEasy())):
-			continue
-			pass
-		var ok = false
-		var _xs6 = J.exc_save()
-		ok = J.mcall(t, "ok", [])
-		pass
-		if J.exc != null:
-			var _e = J.exc_take()
-			pass
-		J.exc_restore(_xs6)
-		if (ok is Array or ok is Dictionary or (ok and ok == ok)):
-			J.si((T____.get("got") if T____ is Dictionary else J.g(T____, "got")), (t.get("id") if t is Dictionary else J.g(t, "id")), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))
-			if not J.t(next[0]):
-				next[0] = (t.get("id") if t is Dictionary else J.g(t, "id"))
-				pass
-			J.mc_push(won, t)
-			pass
-		pass
-	if J.eq((float(won.size()) if won is Array else J.length_(won)), 1.0):
-		var t_1 = (won[0] if won is Array and won.size() > 0 else J.gi(won, 0.0))
-		notify((((("Title earned: " + J.s((t_1.get("name") if t_1 is Dictionary else J.g(t_1, "name")))) + ". ") + J.s(J.g(t_1, "req"))) + (((" Worn, it gives " + J.s(buffTxt((t_1.get("b") if t_1 is Dictionary else J.g(t_1, "b"))))) + ".") if J.t(buffTxt((t_1.get("b") if t_1 is Dictionary else J.g(t_1, "b")))) else "")), "ok")
-		pass
-	else:
-		if ((float(won.size()) if won is Array else J.length_(won)) > 1.0):
-			var _f7 = func(t_2 = null):
-				return (t_2.get("name") if t_2 is Dictionary else J.g(t_2, "name"))
-			notify((((J.s((float(won.size()) if won is Array else J.length_(won))) + " titles earned: ") + J.mc_join(J.mc_map(won, _f7), ", ")) + ". See the Collection page for what each one gives."), "ok")
-			pass
-	if (J.t((float(won.size()) if won is Array else J.length_(won))) and J.eq(J.typeof_(J.fv(moment)), "function")):
-		moment(((J.s((float(won.size()) if won is Array else J.length_(won))) + " titles earned") if ((float(won.size()) if won is Array else J.length_(won)) > 1.0) else ("Title earned: " + J.s(J.g((won[0] if won is Array and won.size() > 0 else J.gi(won, 0.0)), "name")))), "gold", "title")
-		pass
-	if ((not J.eq(next[0], sel0)) or (sel0 == null)):
-		var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
-		if T____ is Dictionary: T____["sel"] = sel0
-		else: J.sk(T____, "sel", sel0)
-		var _f8 = func():
-			if T____ is Dictionary: T____["sel"] = next[0]
-			else: J.sk(T____, "sel", next[0])
-		L_GameRuns.vitals(_f8)
-		if P_ is Dictionary: P_["hp"] = J.m_min_v([(P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")), pMax()])
-		else: J.sk(P_, "hp", J.m_min_v([(P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")), pMax()]))
-		if P_ is Dictionary: P_["mana"] = J.m_min_v([(P_.get("mana") if P_ is Dictionary else J.g(P_, "mana")), pMana()])
-		else: J.sk(P_, "mana", J.m_min_v([(P_.get("mana") if P_ is Dictionary else J.g(P_, "mana")), pMana()]))
+	var got: Dictionary = ti["got"]
+	var sel0 = ti.get("sel")
+	var next = sel0 if J.t(sel0) and J.t(got.get(sel0)) and TITLE.has(sel0) else null
+	var won := []
+	for t: Dictionary in TITLES:
+		if J.t(got.get(t["id"])) or J.t(L_GameModes.custEasy()): continue
+		var xs = J.exc_save()
+		var ok = J.mcall(t, "ok", [])
+		if J.exc != null: J.exc_take()
+		J.exc_restore(xs)
+		if not J.t(ok): continue
+		got[t["id"]] = S.get("day")
+		if not J.t(next): next = t["id"]
+		won.append(t)
+	if won.size() == 1:
+		var gives := J.s(buffTxt(won[0].get("b")))
+		notify("Title earned: " + J.s(won[0]["name"]) + ". " + J.s(J.g(won[0], "req")) + (" Worn, it gives " + gives + "." if gives != "" else ""), "ok")
+		moment("Title earned: " + J.s(won[0]["name"]), "gold", "title")
+	elif won.size() > 1:
+		var many := str(won.size()) + " titles earned"
+		notify(many + ": " + ", ".join(won.map(func(t): return J.s(t["name"]))) + ". See the Collection page for what each one gives.", "ok")
+		moment(many, "gold", "title")
+	if not J.eq(next, sel0) or sel0 == null:
+		ti["sel"] = sel0
+		L_GameRuns.vitals(func(): ti["sel"] = next)
+		var you: Dictionary = S["player"]
+		you["hp"] = minf(J.n(you.get("hp")), J.n(pMax()))
+		you["mana"] = minf(J.n(you.get("mana")), J.n(pMana()))
 		syncArmy()
-		pass
 
 static func titleName():
 	var _t1 = (J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "sel") if J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) else (L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")))
