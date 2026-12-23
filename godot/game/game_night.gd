@@ -1,0 +1,197 @@
+class_name L_GameNight
+extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_GameData = preload("res://game/game_data.gd")
+const L_GameGuide = preload("res://game/game_guide.gd")
+const L_GameMakes = preload("res://game/game_makes.gd")
+const L_GamePlayer = preload("res://game/game_player.gd")
+const L_GamePlaylog = preload("res://game/game_playlog.gd")
+const L_GameRuns = preload("res://game/game_runs.gd")
+const L_Inside = preload("res://game/inside.gd")
+const L_Scenes = preload("res://game/scenes.gd")
+const L_UiIcons = preload("res://game/ui_icons.gd")
+@warning_ignore_restore("shadowed_global_identifier")
+## The trial night in the Sunken Crypt (scripts/night.gd), the rules' side of it: a ready-made necromancer and four
+## named dead, and the fights of the night. The fights are the game's own; the night walks, burns and hides elsewhere
+## (scripts/night_rules.gd). It plays in a game of its own that is never written to disk, and what the rules remember
+## outside a save (the play log) is put back when it ends.
+
+const LVL := 9.0
+const DI := 1.0   # the Sunken Crypt
+const STATS := {"strength": 8.0, "constitution": 20.0, "intelligence": 10.0, "will": 14.0}
+const SKILLS := {"spear": 2.0, "mend": 1.0, "curse": 1.0}
+const FOE_HP := 1.0   # the night's fights are few, small and long: its foes stand longer than a gate's
+const FOE_ATK := 1.0
+## name -> [role, health, blows], as the gate's own table has them
+const KINDS := {"Skeleton Guard": ["vanguard", 1.3, 0.9], "Crypt Ghoul": ["striker", 0.95, 1.25], "Drowned Priest": ["mender", 0.8, 0.8],
+	"Tunnel Rat": ["striker", 0.85, 1.1], "Crypt Legionnaire": ["vanguard", 1.4, 1.1]}
+
+static var on := false
+static var dead := {}   # the night's name for one of yours -> the minion
+static var out := {}    # how the last fight went: {how: won, fled or fell, turns}
+static var _log := {}   # the play log as it was before the night
+
+
+static func begin(who: Array) -> void:
+	if not on:
+		_log = {"p": L_GamePlaylog.PLOG, "d": L_GamePlaylog.PLOG_DIRTY, "r": L_GamePlaylog.PLOG_RUN, "title": L_UiIcons.ui.get("title")}
+	on = true
+	L_GamePlaylog.PLOG = L_GamePlaylog.plogBlank()
+	L_GamePlaylog.PLOG_RUN = null
+	L_GamePlayer.newGame()
+	L_UiIcons.ui["title"] = false
+	var S_: Dictionary = L_GameData.S
+	S_["notices"] = []
+	S_["firstRaise"] = 0.0
+	S_["day"] = 1.0
+	L_GameGuide.intro_done(false)
+	var P_: Dictionary = S_.player
+	P_["lvl"] = LVL
+	P_["pts"] = 0.0
+	P_["stats"] = STATS.duplicate()
+	P_["skills"] = SKILLS.duplicate()
+	S_["belt"] = {"hp": 1.0, "mp": 1.0}
+	dead = {}
+	out = {}
+	for w in who:
+		join(w)
+	S_["army"] = dead.values()
+	L_GamePlayer.syncArmy()
+	for m in dead.values():
+		m["hp"] = m.maxHp
+	P_["hp"] = L_GamePlayer.pMax()
+	P_["mana"] = L_GamePlayer.pMana()
+
+
+## Someone comes to your side: {id, n, k, lvl}.
+static func join(w: Dictionary) -> void:
+	var S_: Dictionary = L_GameData.S
+	var kind: Array = KINDS[str(w.k)]
+	S_["uid"] = J.n(S_.uid) + 1.0
+	var lvl := float(w.get("lvl", 5.0))
+	var m := {"uid": S_.uid, "armed": false, "eq": null, "nick": str(w.n), "name": str(w.k), "kind": str(w.k), "role": kind[0], "rankI": DI,
+		"lvl": lvl, "lvl0": lvl, "xp": 0.0, "boss": false, "elite": false, "hf": kind[1], "af": kind[2], "hp": 1.0, "maxHp": null, "atk": 0.0,
+		"stage": 0.0, "traits": []}
+	L_GamePlayer.syncMinion(m)
+	m["hp"] = J.m_ceil(m.maxHp * float(w.get("hp", 1.0)))
+	dead[str(w.id)] = m
+
+
+## A fight: foes [{k, lvl, elite, hp, atk}], party the names who stand with you; boss: the Warden, as strong as it says.
+static func fight(foes: Array, party: Array, boss = null) -> void:
+	var S_: Dictionary = L_GameData.S
+	S_["army"] = party.filter(func(id): return dead.has(str(id))).map(func(id): return dead[str(id)])
+	L_GamePlayer.syncArmy()
+	out = {}
+	var list := []
+	if boss is Dictionary:
+		var b: Dictionary = L_GameRuns.makeEnemy(DI, float(boss.lvl), true)
+		_scale(b, float(boss.get("hp", 1.0)), float(boss.get("atk", 1.0)))
+		list.append(b)
+	for f in foes:
+		list.append(_foe(f))
+	S_["watches"] = 3.0
+	S_["run"] = {"di": DI, "room": 1.0, "rooms": 9.0, "enemies": [], "corpses": [], "events": [], "log": [], "turn": 1.0, "target": null, "pending": 0.0,
+		"fx": {}, "kills": 0.0, "raised": 0.0, "cleared": false, "gained": 0.0, "ups": 0.0, "loot": [], "spoils": [], "lostLoot": [], "mod": null,
+		"heat": 0.0, "roomKind": "fight", "pre": {"fight": list}, "night": true}
+	S_["mode"] = "battle"
+	L_GameRuns.spawnRoom()
+
+
+static func _foe(f: Dictionary) -> Dictionary:
+	var S_: Dictionary = L_GameData.S
+	var kind: Array = KINDS[str(f.k)]
+	var lvl := float(f.get("lvl", 5.0))
+	var elite := bool(f.get("elite", false))
+	var s: Dictionary = L_GameMakes.foe(L_GamePlayer.mobStats(DI, lvl, kind[1], kind[2], false, elite), L_GameMakes.gate_k(DI))
+	S_["uid"] = J.n(S_.uid) + 1.0
+	var e := {"id": "e" + J.s(S_.uid), "name": str(f.get("n", f.k)), "base": str(f.k), "role": kind[0], "rankI": DI, "lvl": lvl, "hf": kind[1], "af": kind[2],
+		"boss": false, "elite": elite, "maxHp": s.hp, "hp": s.hp, "atk": s.atk, "dead": false}
+	_scale(e, FOE_HP * float(f.get("hp", 1.0)), FOE_ATK * float(f.get("atk", 1.0)))
+	return e
+
+
+static func _scale(e: Dictionary, hp: float, atk: float) -> void:
+	e["maxHp"] = J.m_round(J.n(e.maxHp) * hp)
+	e["hp"] = e.maxHp
+	e["atk"] = J.m_max_v([1.0, J.m_round(J.n(e.atk) * atk)])
+
+
+## The fight is over (from roomWon, defeat, or the Flee sign): back to the walk. No gold, no levels, no doors.
+static func over(how: String) -> void:
+	var S_: Dictionary = L_GameData.S
+	var r = S_.get("run")
+	out = {"how": how, "turns": J.n(r.turn) if r is Dictionary else 0.0}
+	S_["mode"] = "defeat" if how == "fell" else "raise"   # what the blow that ended it expects; state() puts the fight away
+
+
+## What the client draws between fights: who is here, and how they are. No pages.
+static func state() -> Dictionary:
+	var S_: Dictionary = L_GameData.S
+	S_["run"] = null
+	S_["mode"] = "town"
+	S_["notices"] = []
+	return {"mode": "night", "day": 1.0, "watches": 0.0, "gold": 0.0, "lang": L_Scenes.VIEW.get("lang"), "hero": L_Inside.unit(S_.player, "ally"),
+		"army": S_.army.map(func(m): return L_Inside.unit(m, "ally")), "world": {}, "looks": {}, "guide": {}, "wx": {}, "night": look()}
+
+
+## In the crypt: heal by shares of full health (rest), give back mana.
+static func rest(hero: float, others: float, mana: float) -> void:
+	var P_: Dictionary = L_GameData.S.player
+	P_["hp"] = J.m_min_v([L_GamePlayer.pMax(), J.m_round(J.n(P_.hp) + L_GamePlayer.pMax() * hero)])
+	P_["mana"] = J.m_min_v([L_GamePlayer.pMana(), J.m_round(J.n(P_.mana) + L_GamePlayer.pMana() * mana)])
+	for m in dead.values():
+		if J.n(m.hp) > 0.0:
+			m["hp"] = J.m_min_v([m.maxHp, J.m_round(J.n(m.hp) + J.n(m.maxHp) * others)])
+
+
+## One of yours who fell gets up again, barely.
+static func mend(id: String, share: float) -> void:
+	if dead.has(id):
+		dead[id]["hp"] = J.m_max_v([1.0, J.m_round(J.n(dead[id].maxHp) * share)])
+
+
+static func gone(id: String) -> void:
+	dead.erase(id)
+
+
+static func look() -> Dictionary:
+	var P_: Dictionary = L_GameData.S.player
+	var d := {}
+	for id in dead:
+		d[id] = {"hp": maxf(0.0, J.n(dead[id].hp)), "max": J.n(dead[id].maxHp), "unit": L_Inside.unit(dead[id], "ally")}
+	return {"hp": maxf(0.0, J.n(P_.hp)), "max": J.n(L_GamePlayer.pMax()), "mana": J.n(P_.mana), "maxMana": J.n(L_GamePlayer.pMana()), "hero": L_Inside.unit(P_, "ally"), "dead": d, "out": out}
+
+
+## The night is over: what the rules remember outside a save is as it was.
+static func end() -> void:
+	if not on:
+		return
+	on = false
+	dead = {}
+	out = {}
+	L_GamePlaylog.PLOG = _log.p
+	L_GamePlaylog.PLOG_DIRTY = _log.d
+	L_GamePlaylog.PLOG_RUN = _log.r
+	L_UiIcons.ui["title"] = _log.title
+	_log = {}
+	L_GamePlayer.newGame()
+
+
+## The client's one command: {cmd: "night", do: ..., ...}; every answer says how everyone is.
+static func cmd(c: Dictionary) -> Dictionary:
+	match str(c.get("do")):
+		"begin": begin(c.who)
+		"join": join(c.who)
+		"fight": fight(c.foes, c.party, c.get("boss"))
+		"flee": over("fled")
+		"win": over("won")   # tests and pictures only
+		"rest": rest(float(c.hero), float(c.others), float(c.mana))
+		"mend": mend(str(c.id), float(c.hp))
+		"gone": gone(str(c.id))
+		"end":
+			end()
+			return {}
+	return look()

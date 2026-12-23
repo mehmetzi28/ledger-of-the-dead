@@ -42,6 +42,9 @@ Crow Shade's music is CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); 
 | guard, guardblow | 10 Impact/Shield Blocks | StarNinjas | https://opengameart.org/content/10-impactshield-blocks |
 | skill, coin, boss, phase, fail, crumble | 80 CC0 RPG SFX | rubberduck | https://opengameart.org/content/80-cc0-rpg-sfx |
 | phase | 80 CC0 creature SFX | rubberduck | https://opengameart.org/content/80-cc0-creature-sfx |
+| keys (the Warden's, pitched down), cell | 100 CC0 metal and wood SFX | rubberduck | https://opengameart.org/content/100-cc0-metal-and-wood-sfx |
+| cell | Iron Door | themightyglider | https://opengameart.org/content/iron-door |
+| heart | Heartbeat (single sound) | supergamez2014 | https://opengameart.org/content/heartbeat-single-sound |
 | hurt, guardblow, crumble | 75 CC0 breaking / falling / hit sfx | rubberduck | https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx |
 | hurt, kill | Deep Bone Crack/Break SFX | Zane Little Music | https://opengameart.org/content/deep-bone-crackbreak-sfx |
 | kill, raise | Bones rattle | congusbongus | https://opengameart.org/content/bones-rattle |
