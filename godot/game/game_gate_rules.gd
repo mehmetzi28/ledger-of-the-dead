@@ -20,6 +20,7 @@ const L_GameForge = preload("res://game/game_forge.gd")
 const L_GameKits = preload("res://game/game_kits.gd")
 const L_GameMakes = preload("res://game/game_makes.gd")
 const L_GameNemesis = preload("res://game/game_nemesis.gd")
+const L_GameNight = preload("res://game/game_night.gd")
 const L_GamePantheon = preload("res://game/game_pantheon.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePhyl = preload("res://game/game_phyl.gd")
@@ -334,6 +335,8 @@ static func summonAdd(e = null, kind = null, role = null):
 	var _t5 = J.n((_o4.get("summoned") if _o4 is Dictionary else J.g(_o4, "summoned")))
 	if _o4 is Dictionary: _o4["summoned"] = _t5 + 1.0
 	else: J.sk(_o4, "summoned", _t5 + 1.0)
+	if J.t(J.g(L_GameData.S.run, "night")):
+		L_GameNight.called(a_1)
 	J.mc_push(J.g(L_GameData.S.get("run"), "enemies"), a_1)
 	return a_1
 
