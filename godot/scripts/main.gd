@@ -1245,9 +1245,9 @@ var _night_notes := ""
 
 
 ## The night of your own game, from the gate's page: these go down with you.
-func _night_go(gate: int, who: Array) -> void:
+func _night_go(gate: int, who: Array, key := "") -> void:
 	_save_now()
-	await _apply(Bridge.call_cmd({"cmd": "night", "do": "go", "gate": gate, "who": who}))
+	await _apply(Bridge.call_cmd({"cmd": "night", "do": "go", "gate": gate, "who": who, "key": key}))
 
 
 ## Shows the night that the game is in.
@@ -3634,7 +3634,8 @@ func _night_play(steps: Array) -> void:
 			"V": await _apply(Bridge.call_cmd({"cmd": "night", "do": "win"}))
 			"X": await _apply(Bridge.call_cmd({"cmd": "night", "do": "flee"}))
 			"U": await _night.leave()
-			"H": await _night_home({"cmd": "night", "do": "finish", "over": _night.rules.over, "loot": _night.rules.loot, "dead": _night._order(), "taken": []})
+			"O": await _night.post(_night.rules.dead[int(a)].id)   # this one holds the room
+			"H": await _night.home()
 			"P": _night.hud.find_children("*", "Button", true, false).filter(func(b): return b.get_meta("who", "") == a)[0].pressed.emit()
 
 
@@ -3662,6 +3663,8 @@ func _night_smoke() -> void:
 				bad.append("no page to pick who goes")
 				break
 			_night_words(pick, bad)
+			if not pick._d.holds.is_empty() and rnd.randf() < 0.6:
+				pick._key = pick._d.holds.pick_random().key
 			await pick.go()
 			if _night == null:
 				bad.append("the night did not begin")

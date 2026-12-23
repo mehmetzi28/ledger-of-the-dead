@@ -217,7 +217,7 @@ static func cmd(c: Dictionary) -> Dictionary:
 			if real: L_GameNights.rise(str(c.who.id), str(c.who.n), str(c.who.k), float(c.who.get("hp", 1.0)))
 			else: join(c.who)
 		"roster": return L_GameNights.roster(float(c.gate))
-		"go": return {"ok": L_GameNights.begin(float(c.gate), c.who)}
+		"go": return {"ok": L_GameNights.begin(float(c.gate), c.who, str(c.get("key", "")))}
 		"keep": L_GameData.S.night["walk"] = str(c.walk)
 		"finish":
 			L_GameNights.finish(c)

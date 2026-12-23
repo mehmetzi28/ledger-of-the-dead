@@ -51,6 +51,7 @@ func _ready() -> void:
 		rules.start(nights, _rng_seed, real.who.who)
 		rules.taken = real.who.taken
 		rules.roll += rules.taken
+		rules.set_holds(real.who.hold, real.who.key)
 		if str(real.walk) != "":
 			rules.take_up(str(real.walk))
 	place = GATES[gate][1].new()
@@ -60,6 +61,7 @@ func _ready() -> void:
 	place.stand(rules.at)
 	_shown_at = rules.at
 	_taken = rules.taken.size()
+	place.guards(rules.hold, _units())
 	place.hunter(rules.w, true)
 	place.light(rules.light, true)
 	for i in rules.done:   # a night taken up again: what lay down still lies
@@ -163,7 +165,8 @@ func _after(out: Array) -> void:
 	if rules.taken.size() > _taken and Sound.sfx_on:
 		_cell.play()
 	_taken = rules.taken.size()
-	place.party(look.hero, _units(), _order(), rules.at, rules.taken.map(func(m): return m.id))
+	place.party(look.hero, _units(), _order(), rules.at, (rules.taken + rules.hold.values()).map(func(m): return m.id))
+	place.guards(rules.hold, _units())
 	place.light(rules.light)
 	place.changed(rules)
 	if rules.gone:
@@ -242,6 +245,19 @@ func burn(id: String) -> void:
 	await _after(rules.burn(id))
 
 
+## This one stays and holds the room; or the one who holds it comes along.
+func post(id: String) -> void:
+	if not busy and not place.walking and rules.can_hold():
+		Sound.play("click")
+		await _after(rules.post(id))
+
+
+func relieve() -> void:
+	if not busy and not place.walking:
+		Sound.play("click")
+		await _after(rules.relieve())
+
+
 func cover() -> void:
 	if not busy and not place.walking and rules.can_cover():
 		Sound.play("click")
@@ -262,7 +278,11 @@ func again() -> void:
 ## Home, with what is left: the night of your own game is over.
 func home() -> void:
 	if rules.over != "" and not real.is_empty():
-		main._night_home({"cmd": "night", "do": "finish", "over": rules.over, "loot": rules.loot, "dead": _order(), "taken": rules.taken.map(func(m): return m.id)})
+		var hold := {}
+		for i in rules.hold:
+			hold[rules.what[i]] = rules.hold[i].id
+		main._night_home({"cmd": "night", "do": "finish", "over": rules.over, "loot": rules.loot, "dead": _order(), "taken": rules.taken.map(func(m): return m.id),
+			"hold": hold, "crack": rules.dead.filter(func(m): return m.get("crack", false)).map(func(m): return m.id)})
 
 
 # ------------------------------------------------------------------ the fights

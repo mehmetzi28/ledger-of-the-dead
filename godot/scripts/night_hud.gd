@@ -165,8 +165,16 @@ func say(x: Array) -> String:
 	var d := {}
 	for k in x[1]:
 		var v = x[1][k]
-		d[k] = ", ".join(v.map(func(n): return str(T.call(n)))) if v is Array else str(T.call(str(v)))
+		if k == "n" or k == "list":
+			d[k] = ", ".join((v if v is Array else [v]).map(nick))
+		else:
+			d[k] = str(T.call(str(v)))
 	return s.format(d)
+
+
+## A name stays as it is, also when it is a word; only those who have none yet are called something in your language.
+func nick(n) -> String:
+	return Pick.nick(T, str(n))
 
 
 # ------------------------------------------------------------------ what is so
@@ -215,7 +223,7 @@ func _draw_party() -> void:
 	_party.add_child(_face("", T.call("You"), "Necromancer--", l.hp, l.max, {}))
 	for m in N.rules.dead:
 		var d: Dictionary = l.dead.get(m.id, {"hp": 0.0, "max": 1.0})
-		_party.add_child(_face(m.id, T.call(m.n), m.k, d.hp, d.max, m))
+		_party.add_child(_face(m.id, nick(m.n), m.k, d.hp, d.max, m))
 	if _card_of != "" and N.rules.find(_card_of).is_empty():
 		close_card()
 
@@ -283,8 +291,9 @@ func _toggle_card(id: String, from: Control) -> void:
 	v.custom_minimum_size.x = 330
 	v.add_theme_constant_override("separation", 6)
 	_card.add_child(v)
-	var head := Gothic.heading(T.call(m.n))
-	if T.call(m.n) == m.n:   # a name: Turkish must not put dots on its capital I
+	var epi: String = m.get("epi", "")
+	var head := Gothic.heading(nick(m.n) + ("" if epi == "" else " " + T.call(epi)))
+	if nick(m.n) == m.n and epi == "":   # a name: Turkish must not put dots on its capital I
 		head.language = "en"
 		head.text = str(m.n).to_upper()
 	v.add_child(head)
@@ -294,13 +303,19 @@ func _toggle_card(id: String, from: Control) -> void:
 	var pal: Dictionary = N.rules.find(str(m.pal))
 	if not pal.is_empty():
 		v.add_child(_para(T.call("Friend: {n}").format({"n": pal.n}), DIM, Gothic.NOTE))
+	if m.get("epi", "") != "":
+		v.add_child(_para(T.call("Carries half its own light."), DIM, Gothic.NOTE))
+	if N.rules.can_hold() and not m.get("sulk", false):
+		var stay := _small(T.call("Hold this room"), func(): close_card(); N.post(id))
+		stay.tooltip_text = Gothic.wrap_tip(T.call("Stays here when you go. No hunter comes in, you can climb out here, begin another night here, and it sends up gold every dawn. Two rooms in each gate."))
+		v.add_child(stay)
 	var b := _small("", func(): pass)
-	b.text = T.call("Burn for light") + "   +%d" % Rules.BURN
+	b.text = T.call("Burn for light") + "   +%d" % N.rules.burn_light(m)
 	b.add_theme_color_override("font_color", FLAME)
 	b.pressed.connect(func():
 		if not b.has_meta("sure"):   # it cannot be undone: the first press only asks
 			b.set_meta("sure", true)
-			b.text = T.call("Press again: {n} is gone for good").format({"n": T.call(m.n)})
+			b.text = T.call("Press again: {n} is gone for good").format({"n": nick(m.n)})
 			b.add_theme_color_override("font_color", RED)
 			return
 		close_card()
@@ -356,7 +371,7 @@ func _place_exits() -> void:
 	var used: Array[Rect2] = []
 	for k in _exits:
 		var b: Button = _exits[k]
-		var at: Vector3 = N.place.room_at(0) + N.place.stair_at if k is String else N.place.door(N.rules.at, k) + Vector3(0, 0.5, 0)
+		var at: Vector3 = (N.place.room_at(0) + N.place.stair_at if N.rules.at == Rules.STAIR else N.place.room_at(N.rules.at) + N.place.GUARD_AT + Vector3(0, 2.2, 0)) if k is String else N.place.door(N.rules.at, k) + Vector3(0, 0.5, 0)
 		var p: Vector2 = N.place.cam.unproject_position(at) - b.size / 2.0
 		p.x = clampf(p.x, 12, size.x - b.size.x - 12)
 		p.y = clampf(p.y, 150, size.y - 250)
@@ -413,7 +428,7 @@ func _draw_story() -> void:
 		_row(T.call("Fight"), "", func(): N.fight())
 	elif not r.bodies.is_empty():
 		_box.add_child(_para(T.call("A body is still whole: {k}.").format({"k": r.bodies[0]}), DIM, Gothic.NAME, 700.0))
-		_row(T.call("Raise it"), T.call("−5 light. It walks with you."), func(): N.body("raise"), "" if r.can_raise() else str(T.call("Eight is all one lantern can lead" if r.most == Rules.PARTY_MAX else "You have no room for one more")))
+		_row(T.call("Raise it"), T.call("−5 light. It walks with you."), func(): N.body("raise"), "" if r.can_raise() else str(T.call("Eight is all one lantern can lead")))
 		_row(T.call("Burn it"), T.call("+18 light"), func(): N.body("burn"))
 		_row(T.call("Leave it"), T.call("It will stand up again"), func(): N.body("leave"))
 	elif k != "":
@@ -422,6 +437,9 @@ func _draw_story() -> void:
 		for i in c.size():
 			var bar := r.bars(c[i])
 			_row(say(r.label(c[i])), T.call(c[i].s), func(): N.choose(i), say(bar) if not bar.is_empty() else "")
+	elif r.hold.has(r.at):
+		var g: String = nick(r.hold[r.at].n)
+		_row(T.call("{n} comes along").format({"n": g}), T.call("Nobody holds this room then"), func(): N.relieve(), "" if r.can_raise() else str(T.call("Eight is all one lantern can lead")))
 	_story.visible = _box.get_child_count() > 0
 	_story.reset_size.call_deferred()
 
@@ -480,12 +498,14 @@ func _draw_end() -> void:
 		g.add_child(_words(T.call(a), Gothic.TEXT, DIM))
 		g.add_child(_words(b, Gothic.TEXT, c))
 	line.call("Loot", str(r.loot) if good else T.call("%d, lost" % r.loot), GOLD if good else RED)
-	line.call("Came back with you" if good else "Were with you", _names(r.dead.map(func(m): return m.n)))
+	line.call("Came back with you" if good else "Were with you", _names(r.dead.map(func(m): return nick(m.n))))
 	if not r.taken.is_empty():
-		line.call("Still down there", _names(r.taken.map(func(m): return m.n)), RED)
+		line.call("Still down there", _names(r.taken.map(func(m): return nick(m.n))), RED)
 	if not r.burnt.is_empty():
-		line.call("Given to the lantern", _names(r.burnt), RED)
-	line.call("What you know about him", _names(r.sign_words.keys().filter(func(k): return r.signs.has(k)).map(func(k): return r.sign_words[k][0])))
+		line.call("Given to the lantern", _names(r.burnt.map(nick)), RED)
+	if not r.hold.is_empty():
+		line.call("Hold a room", _names(r.hold.values().map(func(m): return nick(m.n))))
+	line.call("What you know about him", _names(r.sign_words.keys().filter(func(k): return r.signs.has(k)).map(func(k): return T.call(r.sign_words[k][0]))))
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
 	v.add_child(h)
@@ -499,7 +519,7 @@ func _draw_end() -> void:
 
 
 func _names(a: Array) -> String:
-	return ", ".join(a.map(func(n): return str(T.call(n)))) if not a.is_empty() else str(T.call("Nobody" if a == [] and N.rules.dead.is_empty() else "Nothing"))
+	return ", ".join(a) if not a.is_empty() else str(T.call("Nobody" if a == [] and N.rules.dead.is_empty() else "Nothing"))
 
 
 # ------------------------------------------------------------------ what is drawn
@@ -588,6 +608,8 @@ func _draw_map() -> void:
 			continue
 		var box := Rect2(spot.call(N.place.spot[i]) - Vector2(17, 11), Vector2(34, 22))
 		_map.draw_rect(box, Color("2c2219") if r.seen.has(i) else Color("14100d"))
+		if r.hold.has(i):   # yours
+			_map.draw_rect(box, Color("8a6a2c"))
 		if r.depth(i) > 0:   # how high the water stands in it
 			var h := box.size.y * minf(1.0, r.depth(i) / 3.0 + 0.1)
 			_map.draw_rect(Rect2(box.position + Vector2(0, box.size.y - h), Vector2(box.size.x, h)), Color("3f7a72"))

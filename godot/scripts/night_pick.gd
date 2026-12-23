@@ -3,12 +3,14 @@ extends Control
 ## Shows each one's face, strength, what it can do below and whose friend it is; says who still waits down there.
 
 const Gothic = preload("res://scripts/gothic.gd")
+const Rules = preload("res://scripts/night_rules.gd")
 const COLS := 5
 
 var main: Node
 var gate := 0
 var T: Callable
 var _d := {}
+var _key := ""            # the held room you begin in, or the stair
 var _picked: Array = []   # uids, in the order they were picked
 var _tiles := {}          # uid -> its button
 var _go: Button
@@ -47,7 +49,7 @@ func _ready() -> void:
 	head.add_child(_count)
 	v.add_child(_para(T.call("One light for all of you: the fewer you are, the further it goes. The night takes the whole day.")))
 	if not _d.below.is_empty():
-		v.add_child(_para(T.call("Still down there: {list}. Find them.").format({"list": ", ".join(_d.below.map(func(n): return T.call(n)))}), Color("e08a78")))
+		v.add_child(_para(T.call("Still down there: {list}. Find them.").format({"list": ", ".join(_d.below.map(func(n): return nick(T, n)))}), Color("e08a78")))
 	var sc := ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.custom_minimum_size = Vector2(COLS * 158 + 12, 158.0 * clampi(ceili(_d.who.size() / float(COLS)), 1, 2) + 8)
@@ -59,6 +61,8 @@ func _ready() -> void:
 		g.add_child(_tile(m))
 	if _d.who.is_empty():
 		g.add_child(_para(T.call("You have nobody to take. Raise someone first.")))
+	if not _d.holds.is_empty():
+		v.add_child(_starts())
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	row.alignment = BoxContainer.ALIGNMENT_END
@@ -97,6 +101,22 @@ func _button(txt: String, cb: Callable) -> Button:
 	return b
 
 
+## Where to begin: the way in, or a room one of yours holds.
+func _starts() -> Control:
+	var rules: RefCounted = main.NightS.GATES[gate][0].new()
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	h.add_child(_words(T.call("Begin at"), Gothic.TEXT, Gothic.DIM))
+	var all := ButtonGroup.new()
+	for x in [{"key": "", "n": ""}] + _d.holds:
+		var b := _button(T.call(rules.names[rules.ends[0] if x.key == "" else x.key]) + ("" if x.n == "" else "  ·  " + nick(T, x.n)), func(): _key = x.key)
+		b.toggle_mode = true
+		b.button_group = all
+		b.button_pressed = x.key == ""
+		h.add_child(b)
+	return h
+
+
 func _tile(m: Dictionary) -> Button:
 	var b := _button("", func(): _pick(m.uid))
 	b.custom_minimum_size = Vector2(154, 154)
@@ -109,7 +129,7 @@ func _tile(m: Dictionary) -> Button:
 	t.size = Vector2(86, 86)
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(t)
-	for l in [[T.call(str(m.n)), 92, Gothic.TEXT, Gothic.BONE], [T.call("Lv %d" % int(m.lvl)), 112, Gothic.NOTE, Gothic.DIM], [T.call({"speak": "Speaks", "dig": "Digs", "bless": "Blesses", "hear": "Hears"}[m.does]), 130, Gothic.NOTE, Gothic.GOLD]]:
+	for l in [[nick(T, m.n), 92, Gothic.TEXT, Gothic.BONE], [T.call("Lv %d" % int(m.lvl)) if m.epi == "" else T.call(m.epi), 112, Gothic.NOTE, Gothic.DIM], [T.call({"speak": "Speaks", "dig": "Digs", "bless": "Blesses", "hear": "Hears"}[m.does]), 130, Gothic.NOTE, Gothic.GOLD]]:
 		var w := _words(l[0], l[2], l[3])
 		w.position = Vector2(4, l[1])
 		w.size = Vector2(146, 20)
@@ -122,6 +142,10 @@ func _tile(m: Dictionary) -> Button:
 			b.draw_rect(Rect2(Vector2(2, 2), b.size - Vector2(4, 4)), Gothic.GOLD, false, 3.0))
 	_tiles[m.uid] = b
 	return b
+
+
+static func nick(t: Callable, n: String) -> String:
+	return t.call(n) if n in Rules.NAMELESS else n
 
 
 ## A kind's picture; one that has none is a plain skeleton.
@@ -155,7 +179,7 @@ func go() -> void:
 	if _picked.is_empty() or main.busy:
 		return
 	queue_free()
-	main._night_go(gate, _picked)
+	main._night_go(gate, _picked, _key)
 
 
 func _input(e: InputEvent) -> void:

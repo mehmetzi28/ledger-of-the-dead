@@ -18,6 +18,7 @@ const PACE := 5.0        # how fast you walk, in metres a second
 const HURRY := 2.4       # and how many times that when a click says so
 static var rush := 1.0   # tests walk faster still
 const HERO_AT := Vector3(0, 0, 0.9)
+const GUARD_AT := Vector3(-2.6, 0, -0.9)
 const HUNTER_AT := Vector3(2.3, 0, -0.2)
 const FLAME := Color("ffd2a0")
 const WATER := Color("2a5a5a")
@@ -50,6 +51,7 @@ var _ear: AudioListener3D
 var _keys: AudioStreamPlayer3D
 var _hero: Node3D
 var _dead := {}          # id -> its body
+var _guards := {}        # the same for those who hold a room
 var _line: Array = []    # the order they walk in
 var _path: Array = []    # the points still to walk
 var _trail: Array = []   # where you have been, newest first
@@ -381,6 +383,21 @@ func party(hero: Dictionary, units: Dictionary, order: Array, room: int, led: Ar
 		if not _dead.has(id) and units.has(id):
 			var u: Dictionary = units[id]
 			_dead[id] = _body(u, false, _hero.position + _rest_spot(order.find(id)), 0.0, self, Figure.kind_color(str(u.kind), false).lerp(Figure.BONE, 0.35))
+
+
+## Those who hold a room: each stands at its wall. hold: room -> member.
+func guards(hold: Dictionary, units: Dictionary) -> void:
+	var ids := hold.values().map(func(m): return m.id)
+	for id in _guards.keys():
+		if not ids.has(id):
+			_guards[id].queue_free()
+			_guards.erase(id)
+	for i in hold:
+		var id: String = hold[i].id
+		if not _guards.has(id) and units.has(id):
+			var u: Dictionary = units[id]
+			_guards[id] = _body(u, false, room_at(i) + GUARD_AT, 0.0, self, Figure.kind_color(str(u.kind), false).lerp(Figure.BONE, 0.35))
+			_light_on(Vector3(0.6, 0.5, 0.4), Color("ffb060"), 4.0, 1.4, _guards[id])
 
 
 ## Where the nth of yours stands while you rest: round you, the first ones nearest.
