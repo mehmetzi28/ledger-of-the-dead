@@ -1,6 +1,24 @@
 # Translated from src/game-forge.js (phase 7, R47-R52); the source since the cut-over (R53).
 class_name L_GameForge
 extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_GameAsc = preload("res://game/game_asc.gd")
+const L_GameData = preload("res://game/game_data.gd")
+const L_GameMap = preload("res://game/game_map.gd")
+const L_GamePantheon = preload("res://game/game_pantheon.gd")
+const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
+const L_GamePlayer = preload("res://game/game_player.gd")
+const L_GameRift = preload("res://game/game_rift.gd")
+const L_GameRoads = preload("res://game/game_roads.gd")
+const L_GameRuns = preload("res://game/game_runs.gd")
+const L_GameSiege2 = preload("res://game/game_siege2.gd")
+const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
+const L_GameTown2 = preload("res://game/game_town2.gd")
+const L_GameVillages = preload("res://game/game_villages.gd")
+const L_Scenes = preload("res://game/scenes.gd")
+@warning_ignore_restore("shadowed_global_identifier")
 
 static var GOLD_SOFT_LV = null
 static var GOLD_SOFT_K = null

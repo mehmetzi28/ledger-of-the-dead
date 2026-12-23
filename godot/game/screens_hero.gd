@@ -4,6 +4,34 @@
 # "brew|..." and "coin|...", which only choose whose card is open.
 class_name L_ScreensHero
 extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_GameBrew = preload("res://game/game_brew.gd")
+const L_GameBuilds = preload("res://game/game_builds.gd")
+const L_GameData = preload("res://game/game_data.gd")
+const L_GameFaithStory = preload("res://game/game_faith_story.gd")
+const L_GameForge = preload("res://game/game_forge.gd")
+const L_GameGateRules = preload("res://game/game_gate_rules.gd")
+const L_GameMakes = preload("res://game/game_makes.gd")
+const L_GameMarks = preload("res://game/game_marks.gd")
+const L_GamePantheon = preload("res://game/game_pantheon.gd")
+const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
+const L_GamePlayer = preload("res://game/game_player.gd")
+const L_GameProgression = preload("res://game/game_progression.gd")
+const L_GamePurse = preload("res://game/game_purse.gd")
+const L_GameRoads = preload("res://game/game_roads.gd")
+const L_GameScars = preload("res://game/game_scars.gd")
+const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
+const L_GameVillages = preload("res://game/game_villages.gd")
+const L_Scenes = preload("res://game/scenes.gd")
+const L_Screens = preload("res://game/screens.gd")
+const L_ScreensArmy = preload("res://game/screens_army.gd")
+const L_UiHero = preload("res://game/ui_hero.gd")
+const L_UiIcons = preload("res://game/ui_icons.gd")
+const L_UiPanels = preload("res://game/ui_panels.gd")
+const L_UiProgression = preload("res://game/ui_progression.gd")
+@warning_ignore_restore("shadowed_global_identifier")
 
 static func _ui(k: String) -> Variant:
 	return J.g(L_UiIcons.ui, k)

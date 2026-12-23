@@ -6,6 +6,15 @@
 #   plain(), tx()     the plain text of a piece of HTML, and the same in the player's language
 class_name L_PageReader
 extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_PageStyle = preload("res://game/page_style.gd")
+const L_Scenes = preload("res://game/scenes.gd")
+const L_UiIcons = preload("res://game/ui_icons.gd")
+const L_UiInput = preload("res://game/ui_input.gd")
+const L_UiView = preload("res://game/ui_view.gd")
+@warning_ignore_restore("shadowed_global_identifier")
 
 const VOID := {"br": 1, "img": 1, "input": 1, "hr": 1, "meta": 1, "link": 1, "wbr": 1, "source": 1}   # never closed
 const SKIP := {"svg": 1, "style": 1, "script": 1, "kbd": 1, "template": 1, "noscript": 1, "canvas": 1}   # not read

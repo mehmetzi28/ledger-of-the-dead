@@ -1,6 +1,41 @@
 # Translated from src/game-faith-story.js (phase 7, R47-R52); the source since the cut-over (R53).
 class_name L_GameFaithStory
 extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_Fx = preload("res://game/fx.gd")
+const L_GameAbbey = preload("res://game/game_abbey.gd")
+const L_GameAppr = preload("res://game/game_appr.gd")
+const L_GameArmy = preload("res://game/game_army.gd")
+const L_GameAsc = preload("res://game/game_asc.gd")
+const L_GameBossKits = preload("res://game/game_boss_kits.gd")
+const L_GameBrew = preload("res://game/game_brew.gd")
+const L_GameData = preload("res://game/game_data.gd")
+const L_GameExp = preload("res://game/game_exp.gd")
+const L_GameForge = preload("res://game/game_forge.gd")
+const L_GameGateRules = preload("res://game/game_gate_rules.gd")
+const L_GameLines = preload("res://game/game_lines.gd")
+const L_GameMakes = preload("res://game/game_makes.gd")
+const L_GameMarks = preload("res://game/game_marks.gd")
+const L_GamePantheon = preload("res://game/game_pantheon.gd")
+const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
+const L_GamePhyl = preload("res://game/game_phyl.gd")
+const L_GamePlayer = preload("res://game/game_player.gd")
+const L_GamePurse = preload("res://game/game_purse.gd")
+const L_GameResearch = preload("res://game/game_research.gd")
+const L_GameRivalArc = preload("res://game/game_rival_arc.gd")
+const L_GameRuns = preload("res://game/game_runs.gd")
+const L_GameScars = preload("res://game/game_scars.gd")
+const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
+const L_GameSpirit = preload("res://game/game_spirit.gd")
+const L_GameStory = preload("res://game/game_story.gd")
+const L_GameTown2 = preload("res://game/game_town2.gd")
+const L_GameValley = preload("res://game/game_valley.gd")
+const L_GameWorkshop = preload("res://game/game_workshop.gd")
+const L_Native = preload("res://game/native.gd")
+const L_Scenes = preload("res://game/scenes.gd")
+@warning_ignore_restore("shadowed_global_identifier")
 
 static var OSSIFIED = null
 static var MARROW = null

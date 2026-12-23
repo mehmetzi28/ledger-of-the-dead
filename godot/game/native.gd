@@ -2,6 +2,14 @@
 # original stays beside its caller as name__js; change both together until R54 retires the translations.
 class_name L_Native
 extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_GameData = preload("res://game/game_data.gd")
+const L_GameFaithStory = preload("res://game/game_faith_story.gd")
+const L_GamePlayer = preload("res://game/game_player.gd")
+const L_UiCodex = preload("res://game/ui_codex.gd")
+@warning_ignore_restore("shadowed_global_identifier")
 
 static var _digits: RegEx = null
 

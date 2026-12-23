@@ -4,6 +4,29 @@
 # apick (a minion), fuse2 (the second body), wsopen (a construct), gplot (a plot), mkpick "charm|..." (a charm).
 class_name L_ScreensArmy
 extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_GameArmy = preload("res://game/game_army.gd")
+const L_GameData = preload("res://game/game_data.gd")
+const L_GameFaithStory = preload("res://game/game_faith_story.gd")
+const L_GameGarden = preload("res://game/game_garden.gd")
+const L_GameGateRules = preload("res://game/game_gate_rules.gd")
+const L_GameKits = preload("res://game/game_kits.gd")
+const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
+const L_GamePlayer = preload("res://game/game_player.gd")
+const L_GamePurse = preload("res://game/game_purse.gd")
+const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
+const L_GameStory = preload("res://game/game_story.gd")
+const L_GameTown2 = preload("res://game/game_town2.gd")
+const L_GameWorkshop = preload("res://game/game_workshop.gd")
+const L_PageReader = preload("res://game/page_reader.gd")
+const L_Screens = preload("res://game/screens.gd")
+const L_UiArmy = preload("res://game/ui_army.gd")
+const L_UiIcons = preload("res://game/ui_icons.gd")
+const L_UiPanels = preload("res://game/ui_panels.gd")
+const L_UiScreens = preload("res://game/ui_screens.gd")
+@warning_ignore_restore("shadowed_global_identifier")
 
 static func _ui(k: String) -> Variant:
 	return J.g(L_UiIcons.ui, k)

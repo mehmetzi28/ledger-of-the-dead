@@ -1,6 +1,35 @@
 # Translated from src/game-purse.js (phase 7, R47-R52); the source since the cut-over (R53).
 class_name L_GamePurse
 extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_GameArmy = preload("res://game/game_army.gd")
+const L_GameBossKits = preload("res://game/game_boss_kits.gd")
+const L_GameBrew = preload("res://game/game_brew.gd")
+const L_GameCrypt = preload("res://game/game_crypt.gd")
+const L_GameData = preload("res://game/game_data.gd")
+const L_GameExp = preload("res://game/game_exp.gd")
+const L_GameGarden = preload("res://game/game_garden.gd")
+const L_GameGateRules = preload("res://game/game_gate_rules.gd")
+const L_GameMap = preload("res://game/game_map.gd")
+const L_GamePantheon = preload("res://game/game_pantheon.gd")
+const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
+const L_GamePhyl = preload("res://game/game_phyl.gd")
+const L_GamePit = preload("res://game/game_pit.gd")
+const L_GamePlayer = preload("res://game/game_player.gd")
+const L_GameResearch = preload("res://game/game_research.gd")
+const L_GameRift = preload("res://game/game_rift.gd")
+const L_GameRivalTrials = preload("res://game/game_rival_trials.gd")
+const L_GameRoads = preload("res://game/game_roads.gd")
+const L_GameRuns = preload("res://game/game_runs.gd")
+const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
+const L_GameSpirit = preload("res://game/game_spirit.gd")
+const L_GameTown2 = preload("res://game/game_town2.gd")
+const L_GameVillages = preload("res://game/game_villages.gd")
+const L_GameWorkshop = preload("res://game/game_workshop.gd")
+const L_Scenes = preload("res://game/scenes.gd")
+@warning_ignore_restore("shadowed_global_identifier")
 
 static var PURSE_ON = null
 static var PURSE_VAL = null

@@ -2,6 +2,28 @@
 # Plain typed GDScript since C5. Numbers in the save are floats and a field may be missing: read them with J.n and J.t.
 class_name L_GameKits
 extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_Fx = preload("res://game/fx.gd")
+const L_FxCues = preload("res://game/fx_cues.gd")
+const L_GameAbbey = preload("res://game/game_abbey.gd")
+const L_GameArmy = preload("res://game/game_army.gd")
+const L_GameBrew = preload("res://game/game_brew.gd")
+const L_GameData = preload("res://game/game_data.gd")
+const L_GameGarden = preload("res://game/game_garden.gd")
+const L_GameGateRules = preload("res://game/game_gate_rules.gd")
+const L_GameMap = preload("res://game/game_map.gd")
+const L_GamePlayer = preload("res://game/game_player.gd")
+const L_GameProgression = preload("res://game/game_progression.gd")
+const L_GameRivalTrials = preload("res://game/game_rival_trials.gd")
+const L_GameRuns = preload("res://game/game_runs.gd")
+const L_GameSiege2 = preload("res://game/game_siege2.gd")
+const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
+const L_GameSpirit = preload("res://game/game_spirit.gd")
+const L_GameWorkshop = preload("res://game/game_workshop.gd")
+const L_GameWx = preload("res://game/game_wx.gd")
+@warning_ignore_restore("shadowed_global_identifier")
 
 const KIT_SHIELD := 0.15
 const KIT_AMBUSH := 1.3

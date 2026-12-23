@@ -1,6 +1,32 @@
 # Translated from src/ui-ledger.js (phase 7, R47-R52); the source since the cut-over (R53).
 class_name L_UiLedger
 extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_GameAbbey = preload("res://game/game_abbey.gd")
+const L_GameAsc = preload("res://game/game_asc.gd")
+const L_GameCollection = preload("res://game/game_collection.gd")
+const L_GameCuts = preload("res://game/game_cuts.gd")
+const L_GameData = preload("res://game/game_data.gd")
+const L_GameDead = preload("res://game/game_dead.gd")
+const L_GameFaithStory = preload("res://game/game_faith_story.gd")
+const L_GameGateRules = preload("res://game/game_gate_rules.gd")
+const L_GameLost = preload("res://game/game_lost.gd")
+const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
+const L_GamePlayer = preload("res://game/game_player.gd")
+const L_GamePlaylog = preload("res://game/game_playlog.gd")
+const L_GameScars = preload("res://game/game_scars.gd")
+const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
+const L_GameStory = preload("res://game/game_story.gd")
+const L_Screens = preload("res://game/screens.gd")
+const L_UiCodex = preload("res://game/ui_codex.gd")
+const L_UiIcons = preload("res://game/ui_icons.gd")
+const L_UiPanels = preload("res://game/ui_panels.gd")
+const L_UiRivalTrials = preload("res://game/ui_rival_trials.gd")
+const L_UiScreens = preload("res://game/ui_screens.gd")
+const L_UiValley = preload("res://game/ui_valley.gd")
+@warning_ignore_restore("shadowed_global_identifier")
 
 static func _top():
 	pass

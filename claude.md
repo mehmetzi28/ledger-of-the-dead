@@ -16,6 +16,8 @@ Ledger of the Dead: a necromancer RPG made in Godot 4.8. Since the cut-over (R53
 - Page reader check: `godot --headless --path godot -s res://dev/viewcheck.gd`. CI runs the smoke tests, click hunts, viewcheck, a bot run and the tests as five jobs side by side, each running one Godot per core (`godot/dev/par.sh` runs a list of smoke/hunt runs at once, each with its own user:// folder).
 - Builds (local only, never uploaded): `godot --headless --path godot --export-release Linux ../build/linux/ledger-of-the-dead.x86_64` (and `Windows`).
 
+- Preload blocks: a rules file that names another rules class (`J`, `L_...`) has a const for it at the top. After naming a new one, run `python3 godot/dev/preloads.py`; CI checks it (why: "Load times" in docs/design/07-godot.md).
+
 ## Rules
 - The code in `godot/game` keeps JavaScript's semantics through `J` until a rewrite (R54, C5) turns a system into plain typed GDScript. In that style, `undefined` and `null` are both `null`: never write logic that tells them apart.
 - Saves: the client keeps `user://lotd-save.json`, written only through `scripts/saves.gd` (never in place, so a crash cannot empty it); codes and old browser save files must keep loading. Every load goes through `normalizeSave` and `applyLoaded`. Save-fix functions run while `S` is null, so they must not read the live save.

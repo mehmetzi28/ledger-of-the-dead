@@ -22,7 +22,7 @@ JavaScript names. How the halves fit together: [design/07-godot.md](design/07-go
 
 - Game logic goes in the `game_*.gd` files; pages in the `ui_*.gd` files. A screen drawn natively gets its data from
   `screens.gd` (`L_Screens`) and its drawing in `godot/scripts/screens.gd`.
-- `rules_order.gd` runs every file's top level in the old build order; a new file must be added there.
+- `rules_order.gd` runs every file's top level in the old build order; a new file must be added there. Each file opens with a block of preload consts for the other rules files it names, written by `godot/dev/preloads.py`.
 - A new page goes in `HOMES` (a home's sub-tab, a `ui.tab` value) and `HOME_PANEL`; the glossary `TERMS`
   (`game_data.gd`) lists words that must not appear in player text (a test scans for them).
 - The town plan's spots are `TOWN_PLAN` (`ui_town.gd`; a new building needs one), and the Codex's front page is

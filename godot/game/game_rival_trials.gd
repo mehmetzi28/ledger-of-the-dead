@@ -1,6 +1,27 @@
 # Translated from src/game-rival-trials.js (phase 7, R47-R52); the source since the cut-over (R53).
 class_name L_GameRivalTrials
 extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_GameAbbey = preload("res://game/game_abbey.gd")
+const L_GameAfter = preload("res://game/game_after.gd")
+const L_GameBossKits = preload("res://game/game_boss_kits.gd")
+const L_GameData = preload("res://game/game_data.gd")
+const L_GameDeep = preload("res://game/game_deep.gd")
+const L_GameFaithStory = preload("res://game/game_faith_story.gd")
+const L_GameGateRules = preload("res://game/game_gate_rules.gd")
+const L_GameMakes = preload("res://game/game_makes.gd")
+const L_GameMap = preload("res://game/game_map.gd")
+const L_GamePantheon = preload("res://game/game_pantheon.gd")
+const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
+const L_GamePlayer = preload("res://game/game_player.gd")
+const L_GameRivalArc = preload("res://game/game_rival_arc.gd")
+const L_GameRuns = preload("res://game/game_runs.gd")
+const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
+const L_GameTown2 = preload("res://game/game_town2.gd")
+const L_Native = preload("res://game/native.gd")
+@warning_ignore_restore("shadowed_global_identifier")
 
 static var RIVAL_NAMES = null
 static var RIVAL_KIND = null

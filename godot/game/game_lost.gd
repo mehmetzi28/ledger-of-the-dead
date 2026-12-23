@@ -1,6 +1,15 @@
 # Translated from src/game-lost.js (phase 7, R47-R52); the source since the cut-over (R53).
 class_name L_GameLost
 extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_GameData = preload("res://game/game_data.gd")
+const L_GameDead = preload("res://game/game_dead.gd")
+const L_GameGateRules = preload("res://game/game_gate_rules.gd")
+const L_GameKits = preload("res://game/game_kits.gd")
+const L_GamePlayer = preload("res://game/game_player.gd")
+@warning_ignore_restore("shadowed_global_identifier")
 
 static var TJ_MAX = null
 static var TJ_LINE = null

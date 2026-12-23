@@ -1,6 +1,24 @@
 # Translated from src/game-deep.js (phase 7, R47-R52); the source since the cut-over (R53).
 class_name L_GameDeep
 extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_GameAppr = preload("res://game/game_appr.gd")
+const L_GameData = preload("res://game/game_data.gd")
+const L_GameDread = preload("res://game/game_dread.gd")
+const L_GameGateRules = preload("res://game/game_gate_rules.gd")
+const L_GameLines = preload("res://game/game_lines.gd")
+const L_GameMap = preload("res://game/game_map.gd")
+const L_GameNemesis = preload("res://game/game_nemesis.gd")
+const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
+const L_GamePlayer = preload("res://game/game_player.gd")
+const L_GameResearch = preload("res://game/game_research.gd")
+const L_GameRift = preload("res://game/game_rift.gd")
+const L_GameRivalTrials = preload("res://game/game_rival_trials.gd")
+const L_GameVillages = preload("res://game/game_villages.gd")
+const L_UiCodex = preload("res://game/ui_codex.gd")
+@warning_ignore_restore("shadowed_global_identifier")
 
 static var DEEP_ON = null
 static var DP_FOLD_DAYS = null

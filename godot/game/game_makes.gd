@@ -3,6 +3,14 @@
 # has a rule too. The rules are shares of the army's own numbers, so they mean the same on day 5 and on day 100.
 class_name L_GameMakes
 extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_GameData = preload("res://game/game_data.gd")
+const L_GameGateRules = preload("res://game/game_gate_rules.gd")
+const L_GamePlayer = preload("res://game/game_player.gd")
+const L_GameRuns = preload("res://game/game_runs.gd")
+@warning_ignore_restore("shadowed_global_identifier")
 
 static var MAKES = null       # kind -> {name, desc}; "#" in desc is the rule's number for that piece
 static var MAKE_V = null      # kind -> the number at a Throne piece (percent, or points)

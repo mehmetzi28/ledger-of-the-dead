@@ -1,6 +1,23 @@
 # Translated from src/game-dead.js (phase 7, R47-R52); the source since the cut-over (R53).
 class_name L_GameDead
 extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_GameData = preload("res://game/game_data.gd")
+const L_GameLines = preload("res://game/game_lines.gd")
+const L_GameNemesis = preload("res://game/game_nemesis.gd")
+const L_GamePantheon = preload("res://game/game_pantheon.gd")
+const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
+const L_GamePhyl = preload("res://game/game_phyl.gd")
+const L_GamePlayer = preload("res://game/game_player.gd")
+const L_GameResearch = preload("res://game/game_research.gd")
+const L_GameRuns = preload("res://game/game_runs.gd")
+const L_GameSpirit = preload("res://game/game_spirit.gd")
+const L_Scenes = preload("res://game/scenes.gd")
+const L_UiCodex = preload("res://game/ui_codex.gd")
+const L_UiIcons = preload("res://game/ui_icons.gd")
+@warning_ignore_restore("shadowed_global_identifier")
 
 static var DEAD_ON = null
 static var DM_ANC_ST = null

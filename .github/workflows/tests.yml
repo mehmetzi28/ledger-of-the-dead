@@ -37,6 +37,9 @@ jobs:
       - name: The game tests (godot/tests), one shard per core
         if: matrix.part == 'tests'
         run: python3 godot/dev/tests_par.py
+      - name: The rules' preload blocks are up to date (without them the title waits far longer on Windows)
+        if: matrix.part == 'tests'
+        run: python3 godot/dev/preloads.py --check
 
       - name: Smoke test the Tower, the Rift, a siege, and the native screens (first half)
         if: matrix.part == 'screens-a'

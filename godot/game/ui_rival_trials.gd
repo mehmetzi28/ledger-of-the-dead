@@ -1,6 +1,20 @@
 # Translated from src/ui-rival-trials.js (phase 7, R47-R52); the source since the cut-over (R53).
 class_name L_UiRivalTrials
 extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_GameAfter = preload("res://game/game_after.gd")
+const L_GameData = preload("res://game/game_data.gd")
+const L_GameFaithStory = preload("res://game/game_faith_story.gd")
+const L_GameGateRules = preload("res://game/game_gate_rules.gd")
+const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
+const L_GameRivalArc = preload("res://game/game_rival_arc.gd")
+const L_GameRivalTrials = preload("res://game/game_rival_trials.gd")
+const L_Scenes = preload("res://game/scenes.gd")
+const L_UiCodex = preload("res://game/ui_codex.gd")
+const L_UiIcons = preload("res://game/ui_icons.gd")
+@warning_ignore_restore("shadowed_global_identifier")
 
 static func _top():
 	J.si(L_UiIcons.IC, L_GameRivalTrials.RIVAL_KIND, (((((((((((((J.s(J.add(J.add(J.add(J.add(J.add(J.add(J.add(J.add(J.add(J.add(J.add(J.add(J.fcall(L_UiIcons.T, ["M9 64V12", 2.4, "#3a2a20"]), L_UiIcons.RIM("M8.3 18V60", 0.5)), J.fcall(L_UiIcons.P, ["M9 12C16 6 25 7 28 12C22 10 15 11 9 16Z", "bn"])), L_UiIcons.FOLD("M12 13C17 10 22 10 26 11.5", 0.6)), J.fcall(L_UiIcons.P, ["M32 20C22 20 17 27 15 36C13 46 8 55 3 64H61C56 55 51 46 49 36C47 27 42 20 32 20Z", "m"])), L_UiIcons.FOLD("M22 40C20 48 17 56 14 64M32 42V64M42 40C44 48 47 56 50 64", 1.2)), L_UiIcons.RIM("M17 38C15 46 11 54 7 62", 1.4)), J.fcall(L_UiIcons.P, ["M20 34L11 14L26 28Z"])), J.fcall(L_UiIcons.P, ["M44 34L53 14L38 28Z"])), L_UiIcons.RIM("M12 16L20 32", 0.9)), L_UiIcons.FOLD("M52 16L44 32", 0.8)), J.fcall(L_UiIcons.P, ["M32 1L21 22C20 29 24 34 32 36C40 34 44 29 43 22Z"])), L_UiIcons.D("M32 11C27.5 14 25.5 19 26 24C26.5 29 29 32 32 33C35 32 37.5 29 38 24C38.5 19 36.5 14 32 11Z"))) + "<path d=\"M27 21.5C29 20 35 20 37 21.5L36.4 25.5C35 26.5 29 26.5 27.6 25.5Z\" fill=\"#cfc4a8\" opacity=\".3\"/>") + J.s(L_UiIcons.E(29.4, 23.4, 1.05, "#e8564a"))) + J.s(L_UiIcons.E(34.6, 23.4, 1.05, "#e8564a"))) + J.s(L_UiIcons.FOLD("M22 22C24 14 28 7 32 4M42 22C40 14 36 7 32 4", 0.9))) + J.s(L_UiIcons.RIM("M22.5 20C24 13 27.5 7 31 3.5", 1.2))) + J.s(J.fcall(L_UiIcons.P, ["M17 44L31 41.5V52L17 54.5Z", "bn"]))) + J.s(J.fcall(L_UiIcons.P, ["M47 44L33 41.5V52L47 54.5Z", "bn"]))) + J.s(L_UiIcons.D("M31 41.5H33V52H31Z"))) + J.s(J.fcall(L_UiIcons.L_, ["M20 46.5L28.5 45M20 49L28.5 47.5M35.5 45L44 46.5M35.5 47.5L44 49", 0.5]))) + "<path d=\"M32 52V58\" stroke=\"#8a2a1e\" stroke-width=\"1.6\"/>") + J.s(J.fcall(L_UiIcons.P, ["M14 46C15 43 18 43 19 45L18 50C16 51 14 50 14 48Z", "bn"]))) + J.s(J.fcall(L_UiIcons.P, ["M50 46C49 43 46 43 45 45L46 50C48 51 50 50 50 48Z", "bn"]))) + "<path d=\"M57 30C60 24 55 21 58 15M50 10C52 6 49 4 51 1\" stroke=\"#e8564a\" stroke-opacity=\".35\" stroke-width=\"1.3\" fill=\"none\" stroke-linecap=\"round\"/>"))
