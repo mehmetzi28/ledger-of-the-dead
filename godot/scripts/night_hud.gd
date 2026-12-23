@@ -383,17 +383,17 @@ func _talk_next() -> void:
 	_talk_who.text = str(T.call(x.n)) if x.id == "hunter" and str(x.n).begins_with("The ") else nick(x.n)   # the Hunger goes by the names of others
 	_talk_who.add_theme_color_override("font_color", RED if x.id == "hunter" else GOLD)
 	var t := "“%s”" % say([x.t, x.v])
-	_talk_line.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_talk_line.custom_minimum_size.x = 0
 	_talk_line.text = t
-	if _talk_line.get_minimum_size().x > TALK_W:
-		_talk_line.custom_minimum_size.x = TALK_W
-		_talk_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if _talk_line.get_minimum_size().x > TALK_W:   # in two halves; a label that wraps itself knows its height too late
+		var half := floori(t.length() / 2.0)
+		var a := t.rfind(" ", half)
+		var b := t.find(" ", half)
+		var cut := a if b < 0 or half - a <= b - half else b
+		_talk_line.text = t.left(cut) + "\n" + t.substr(cut + 1)
 	_talk_for = 1.8 + t.length() * 0.06
 	_talk.modulate.a = 0.0
 	_talk.visible = true
 	_talk.reset_size()
-	_talk.reset_size.call_deferred()   # a line that wraps knows its height a moment later
 	_place_talk()
 
 
