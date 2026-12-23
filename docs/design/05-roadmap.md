@@ -47,7 +47,7 @@ for a gap: **O10** (pictures) needs lane B free, and **C1** (safe saves) went in
 |---|---|---|---|
 | 1 | O1 graveyard (PR #220), O2 weapons | - | R114 build paths (running), C1 safe saves (done) |
 | 2 | O3 town | B1 gates and valley (done), B2 town and market (done) | C2 balance leftovers |
-| 3 | O4 gate rooms, O5 nature | B3 army (done), B4 hero and gear (done) | C3 bug hunt 6 |
+| 3 | O4 gate rooms, O5 nature | B3 army (done), B4 hero and gear (done) | C3 bug hunt 6 (done) |
 | 4 | O6 bodies, O7 creatures and bosses | B5 Ledger and Codex (done), B6 town houses (done) | C4 speed check |
 | 5 | O8 clips, O9 effects | B7 fewer clicks (done), B8 one hand for text | C5 plain GDScript (fills gaps) |
 | 6 | O10 pictures, O11 packs out | (free for O10) | C6 last bug hunt, then C7 Mehmet plays |
@@ -72,8 +72,8 @@ state of each area are in [08-art.md](08-art.md). Budget: under 1,000 triangles 
 | **O7** ✓ | Creatures and bosses | wolf, rat, bug, golem, devils, orc, ghosts, bat, slime, fly, the crystals, beasts and insects built in code, and a body of its own for each boss | bosses are mostly a bigger foe with a crown; five sources, five styles | every boss is recognised without its name |
 | **O8** ✓ | Our own clips | idle, walk, blows by weapon, cast, shoot, hit, fall, rise; one set per creature skeleton | the last thing on the shared KayKit rig | no KayKit clip is loaded; blows still land on the hit |
 | **O9** ✓ | Fight effects | the 11 effect sheets (blood, fire ring, smoke, hits, wisps...), rendered in Blender | cartoon bursts from a pack | same names, so `vfx.gd` is unchanged |
-| **O10** (faces ✓, items next) | Portraits and item pictures | the faces on cards, item and building pictures, rendered from the new models | flat drawn icons beside 3D bodies that will no longer match them | the face on a card is the body on the field. A choice of ours: they are our own drawings already, but would clash |
-| **O11** | Packs out | delete `kaykit`, `quaternius`, `kenney`, `oga` and `vfx` from `godot/art`, their import scripts and licences | 54 MB of files | no pack file is loaded; draw calls on High within 10% of today (town 1,099, camp 1,765) |
+| **O10** ✓ | Portraits and item pictures | the faces on cards, item and building pictures, rendered from the new models | flat drawn icons beside 3D bodies that will no longer match them | the face on a card is the body on the field. A choice of ours: they are our own drawings already, but would clash |
+| **O11** ✓ | Packs out | delete `kaykit`, `quaternius`, `kenney`, `oga` and `vfx` from `godot/art`, their import scripts and licences | 54 MB of files | no pack file is loaded; draw calls on High within 10% of today (town 1,099, camp 1,765) |
 
 Hardest: O6, O7 and O8. Each creature has its own skeleton and clips, so each needs its own work; split O7 by creature family into
 several PRs. Every art round posts before and after pictures from the game's own camera.
@@ -101,7 +101,7 @@ Mehmet named "Menus and text" the weakest part and chose to **redesign the layou
 | # | Round | Why | Done when |
 |---|---|---|---|
 | **C2** | **Balance leftovers** | after R114: evening gold from day 81 (8-10k, target 10-20k), the abbey opening in 7 of 8 games (target half), sieges held 91% (B19); the rival too easy in early gates and nearly unbeatable in the Hollow Cathedral (B18). Re-measure the "each system off" table a few switches at a time | B18 and B19 closed with 24 bots |
-| **C3** | **Bug hunt 6** | after the first screen and town rounds: rules fuzz on day 26, day 101 and New Game+, real clicks on every rebuilt page, every room and town state looked at in both languages | nothing open; each fix has a test |
+| **C3** | **Bug hunt 6** (done) | after the first screen and town rounds: rules fuzz on day 26, day 101 and New Game+, real clicks on every rebuilt page, every room and town state looked at in both languages | nothing open; each fix has a test |
 | **C4** | **Speed check** | new bodies are heavier. Measure on Mehmet's PC (165-390 fps before) and with Low and Medium; shorten the slowest first looks at big pages | no place slower than 10% under the old numbers; Low still runs on a weak laptop |
 | **C5** | **Plain GDScript** | the hottest translated rules rewritten as typed code, with identical bot output. Invisible to the player, so it only fills gaps | several small PRs |
 | **C6** | **Last bug hunt** | a full pass after O11: whole games from day 1 with the guide on, New Game+, sieges, all bosses, old saves | a clean run of everything in CI and by hand |
@@ -161,6 +161,7 @@ Phase 11 rounds join this table as they merge.
 | Ledger and Codex pages | B5 | #237 | the Ledger has six tabs instead of eight: runs, deaths and the play log are views of the Records, How to play is a page of the Codex; the Memorial opens on its stones, titles are families of medals, the Bestiary is a row of gates over the creatures' faces with one card, the Codex is shelves of signs with a search that lists the cards a word is on; typing in a page's text field reaches the rules again; no rule changes |
 | Town house pages | B6 | #238 | the Pit is a ring: your fighters, theirs, the order and the bet, the ladder of thirty as five shields; its shop is the beaten champions by face. The crypt is a plan of rooms with who stands in each and what is set, the picked room or the bare rock open under it. The Library asks where an apprentice goes first: the gates as two rows of letters with the chance in each, seven signs for the posts, and research as four small trees with one card. The Temple is a row of altars, or your own god with its boons as a ladder. The dawn fits one view, its plan on top: pictures drop into three watches, and every report opens its page; no rule changes |
 | Fewer clicks | B7 | #242 | 1 to 5 open the homes, Shift and a number their pages, Enter presses what the page is for, Space raises, and every fight tile but Flee has a key. A page reopens as it was left, scroll and all, checked on all 30. The Board, which no Godot page drew (orders could not be taken nor bounties claimed), opens over the page from the goals and the dawn. The War table suggests a squad and remembers the last one, one press fills the belt, one sends every body to the Reserve when the army is full, and leaving the dawn closes it. Goals are shown whole. A normal two days: 64 presses to 50 on the day-101 save, 60 to 43 on day 26, and those without a key 56 to 4 and 47 to 4 (`dev/presses.gd`); no rule changes |
+| Bug hunt 6 | C3 | #239 | random play, real clicks and a look at every room and town state after the rebuilds: the army cap holds when the Crypt is unpaid or burns with squads out, the Successor's count and a squad's road event survive a load, no banner hangs over the town, about 20 unreachable Turkish lines are back (a test checks every entry) and the test runner fails when no test ran |
 
 ## Ride-alongs
 

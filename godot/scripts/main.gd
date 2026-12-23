@@ -1360,6 +1360,7 @@ func _apply(res: Dictionary) -> void:
 		_insp_refresh()
 		if mode == "town":
 			arena.set_theme(-1)
+			_hide_banner()   # "Room 1/4" or the boss's card must not hang over the town after a quick flight
 		var wxs: Dictionary = state.get("wx", {}) if state.get("wx") is Dictionary else {}
 		if mode == "battle" and str(wxs.get("k", "")) == "storm" and state.has("run"):   # R88: the storm's blow
 			var turn := int(state.run.get("turn", 0))
@@ -1687,6 +1688,16 @@ func _input(e: InputEvent) -> void:
 		var f := get_viewport().gui_get_focus_owner()   # B7: the page's own key, not a second press of the button clicked last
 		if f is Button and not _guide.is_ancestor_of(f):
 			f.release_focus()
+
+
+func _hide_banner() -> void:
+	if _banner_tw and _banner_tw.is_valid():
+		_banner_tw.kill()
+	if _banner:
+		_banner.visible = false
+	if _card and is_instance_valid(_card):
+		_card.queue_free()
+	_card = null
 
 
 func _show_banner(txt: String, c: Color, small := false, over := "") -> void:
@@ -2798,6 +2809,9 @@ func _auto() -> void:
 	if state.get("mode") != "town":
 		fail.call("could not go home")
 		return
+	if _banner and _banner.visible:
+		fail.call("the fight's banner still hangs over the town: %s" % _banner.text)
+		return
 	if not Sound.current_scene().begins_with("town"):
 		fail.call("home plays the %s music" % Sound.current_scene())
 		return
@@ -3590,7 +3604,7 @@ func _loot_fly() -> void:
 			starts.append(arena.cam.unproject_position(f.global_position + Vector3(0, 0.6, 0)))
 	if xp > 0:
 		var xl := Label.new()
-		xl.text = "+%s XP" % Hud.num(xp, _lg())
+		xl.text = "+%s %s" % [Hud.num(xp, _lg()), T("XP")]
 		xl.add_theme_font_override("font", Gothic.heading_font())
 		xl.add_theme_font_size_override("font_size", 22)
 		xl.add_theme_color_override("font_color", GOLD)

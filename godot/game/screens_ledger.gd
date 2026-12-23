@@ -466,7 +466,7 @@ static func _falls(o: Dictionary, deaths: Array, lost: Array) -> void:   # each 
 		var e = ds[i]
 		var t := {"by": J.s(J.g(e, "by")), "day": J.g(e, "day"), "head": tx(rows[i].get_string(1)) if i < rows.size() else "", "how": tx(rows[i].get_string(2)) if i < rows.size() else "", "scar": J.t(J.g(e, "sc")), "x": null}
 		for j in lost.size():
-			if not used.has(j) and J.eq(J.g(lost[j], "d"), t.day) and J.eq(J.g(J.g(lost[j], "fb"), "n"), t.by):
+			if not used.has(j) and J.eq(J.g(lost[j], "d"), t.day) and (_fell(lost[j]) == "" or _fell(lost[j]) == t.by):
 				used[j] = true
 				t.x = lost[j]
 				break
@@ -474,7 +474,7 @@ static func _falls(o: Dictionary, deaths: Array, lost: Array) -> void:   # each 
 	for j in lost.size():
 		if not used.has(j):
 			var x = lost[j]
-			o.falls.append({"by": J.s(J.g(J.g(x, "fb"), "n")), "day": J.g(x, "d"), "head": tx("Day " + J.s(J.g(x, "d")) + " &middot; " + J.s(L_GameLost.lostWhere(x))), "how": "", "scar": false, "x": x})
+			o.falls.append({"by": _fell(x) if _fell(x) != "" else J.s(L_GameLost.lostWhere(x)), "day": J.g(x, "d"), "head": tx("Day " + J.s(J.g(x, "d")) + " &middot; " + J.s(L_GameLost.lostWhere(x))), "how": "", "scar": false, "x": x})
 	for i in o.falls.size(): keys.append(str(i))
 	var pick := int(L_Screens._picked("fall", keys, "0"))
 	for i in o.falls.size():
@@ -493,6 +493,10 @@ static func _falls(o: Dictionary, deaths: Array, lost: Array) -> void:   # each 
 			if x != null:
 				var h := J.s(L_UiLedger.lostHTML(x))
 				o.pan["room"] = L_Screens._tree(h.substr(0, h.find("<p class=\"group-h\">")) + h.substr(h.find("</p>") + 4))
+
+static func _fell(x) -> String:   # who struck the last blow in a lost room; "" when a wound or the rot did
+	var b = J.g(x, "fb")
+	return J.s(J.g(b, "n")) if b is Dictionary and J.t(J.g(b, "n")) else ""
 
 # ------------------------------------------------------------------ the bestiary
 static func bes_html() -> String:

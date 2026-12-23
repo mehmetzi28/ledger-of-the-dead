@@ -2269,6 +2269,11 @@ static func _top():
 				for x in b.get("btns", []): words += str(x.label)
 				for x in b.get("cards", []): words += str(x.name) + str(x.tag) + str(x.text)
 			if bare.call(words) != bare.call(L_UiCodex.codexSection(c[0])): lost.append(c[0])
+		var falls := {}   # bug hunt 6: rot leaves no foe to name; the fall and its lost room are still one, with a name
+		L._falls(falls, [{"day": 48.0, "g": 5.0, "room": 3.0, "by": "Blighted", "b": "dot"}], [{"d": 48.0, "g": 5.0, "r": 3.0, "fb": null}])
+		G2.eq(str([falls.falls.size(), falls.falls[0].name, falls.falls[0].room]), str([1, "Blighted", true]), "a fall to rot is one fall")
+		L._falls(falls, [], [{"d": 47.0, "g": 5.0, "r": 3.0}])
+		G2.ok(not str(falls.falls).contains("undefined") and falls.falls[0].name != "", "a lost room without a killer has a name")
 		for k in ui: L_UiIcons.ui[k] = ui[k]
 		L_Screens.native = was
 		G2.eq(found.typed, "poison", "the search field reaches the rules")

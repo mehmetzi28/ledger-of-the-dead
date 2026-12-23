@@ -777,6 +777,9 @@ static func town_html() -> String:
 
 static func _bld_ic(k: String, lv: float) -> Dictionary:   # a building's picture at its level (a ruin's outline before it is built)
 	var svg := J.s(L_Scenes.vbIcon(k, lv)).replace("<svg ", "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"90\" ")
+	if lv > 0.0 and svg != "":   # built: the photograph of our own model (scripts/pics.gd)
+		var at := svg.find(">") + 1
+		svg = svg.substr(0, at) + "<g data-pic=\"b_" + k + "\">" + svg.substr(at).replace("</svg>", "</g></svg>")
 	return {"k": L_PageReader._pic(svg)} if svg != "" else {}
 
 static func _bld_tile(k: String) -> Dictionary:

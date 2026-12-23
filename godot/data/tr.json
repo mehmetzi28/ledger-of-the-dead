@@ -274,7 +274,7 @@
   "Paste a save code here": "Kayıt kodunu buraya yapıştır",
   "Load the code": "Kodu yükle",
   "Open a save file…": "Kayıt dosyası aç…",
-  "In a fight: click a foe or press Tab to target, 1 to 9 for blows and skills, Q and W for potions, the mouse wheel to come closer. F11: full screen. Esc: options.": "Savaşta: hedef almak için bir düşmana tıkla ya da Tab'a bas; vuruşlar ve yetenekler için 1-9, iksirler için Q ve W, yaklaşmak için fare tekerleği. F11: tam ekran. Esc: ayarlar.",
+  "In a fight: click a foe or press Tab to target, # to # for blows and skills, Q and W for potions, the mouse wheel to come closer. F#: full screen. Esc: options.": "Savaşta: hedef almak için bir düşmana tıkla ya da Tab'a bas; vuruşlar ve yetenekler için #-#, iksirler için Q ve W, yaklaşmak için fare tekerleği. F#: tam ekran. Esc: ayarlar.",
   "Nothing to load.": "Yüklenecek bir şey yok.",
   "The dead are stirring…": "Ölüler kıpırdanıyor…",
   "The Ledger is open.": "Defter açık.",
@@ -292,7 +292,7 @@
   "Sun only": "Yalnız güneş",
   "Shadows": "Gölgeler",
   "Lights at once": "Aynı anda ışık",
-  "3D resolution": "3B çözünürlük",
+  "#D resolution": "#B çözünürlük",
   "Effects and scenery": "Efektler ve dekor",
   "Glow": "Parıltı",
   "Smooth edges": "Yumuşak kenarlar",
@@ -308,7 +308,7 @@
   "Ready next turn": "Sonraki tur hazır",
   "# left": "# kaldı",
   "Souls # of #": "Ruh #/#",
-  "Answers the charge": "Hücuma karşılık verir",
+  "Answers the charge": "Bu hamleye cevap verir",
   "Not now": "Şimdi olmaz",
   "Ambience": "Ortam sesi",
   "Options": "Ayarlar",
@@ -326,7 +326,6 @@
   "Speed": "Hız",
   "Main menu": "Ana menü",
   "Controls": "Kontroller",
-  "#D resolution": "#B çözünürlük",
   "Strike, Soul Siphon, Bone Ward": "Vuruş, Ruh Emme, Kemik Kalkanı",
   "Saves your game and goes back to the title screen": "Oyununu kaydeder ve başlık ekranına döner",
   "Goes back to the title screen. Continue starts from your last time in town, not from this fight": "Başlık ekranına döner. Devam et, bu savaştan değil, kasabadaki son anından başlar",
@@ -914,6 +913,19 @@
   "Ashfall": "Kül Yağmuru",
   "Asking for more": "Daha fazlasını istemek",
   "At #% HP a boss (from the Sunken Crypt on, and every Tower warden) enters its second phase: its moves come a turn sooner, every move is telegraphed, and it alternates its own move with Sundering Blow. Taunt sends that blow at a vanguard, and a Focus crit breaks any charging move": "Canı %#'te bir boss (Sunken Crypt'ten itibaren ve her Kule muhafızı) ikinci evresine girer: hamleleri bir tur erken gelir, her hamle önceden belli olur ve kendi hamlesiyle Parçalayan Darbe'yi sırayla kullanır. Kışkırt o darbeyi bir öncüye yollar; bir Odak kritiği güç toplayan her hamleyi bozar",
+  "At #% HP a boss (from the Sunken Crypt on, and every Tower warden) enters its second phase: its moves come a turn sooner and every move is telegraphed": "Canı %#'te bir boss (Sunken Crypt'ten itibaren ve her Kule muhafızı) ikinci evresine girer: hamleleri bir tur erken gelir ve her hamle önceden belli olur",
+  "You step into the Hell Tower": "Cehennem Kulesi'ne adım atıyorsun",
+  "Your skills are forgotten": "Yeteneklerin unutuldu",
+  "# skill points returned": "# yetenek puanı geri döndü",
+  "# skill point returned": "# yetenek puanı geri döndü",
+  "You renounce your oath. The shrine is silent": "Yemininden dönüyorsun. Sunak sessiz",
+  "Max HP +#, minion HP +#%": "Azami Can +#, hizmetkâr Canı +%#",
+  "No skill points. You earn one each level": "Yetenek puanın yok. Her seviyede bir tane kazanırsın",
+  "Nothing in your bag. Equipped gear is not for sale; unequip it first": "Çantanda bir şey yok. Giyili teçhizat satılmaz; önce çıkar",
+  "You need at least two minions": "En az iki hizmetkâra ihtiyacın var",
+  "from its evolution": "evriminden",
+  "from its graft": "aşısından",
+  "from its raising": "dirilişinden",
   "At devotion #": "Bağlılık #'de",
   "At first the Ledger only recorded. Then it began to want. A name written in it did not rest; it waited to be called. Oswin learned this the night his dead brother knocked on the abbey door, polite and grey, asking what he should do next": "Defter önce yalnızca kaydetti. Sonra istemeye başladı. İçine yazılan bir isim dinlenmedi; çağrılmayı bekledi. Oswin bunu, ölü kardeşinin manastırın kapısını çaldığı gece öğrendi; kibar ve gri, sonra ne yapması gerektiğini soruyordu",
   "At half HP a boss turns dangerous: it moves sooner and adds Sundering Blow. Every move is announced a turn ahead. Taunt sends the blow at a vanguard, and a Focus crit or Grave Chill breaks a charging move": "Canının yarısında bir boss tehlikeli olur: daha erken hamle yapar ve Parçalayan Darbe ekler. Her hamle bir tur önceden duyurulur. Kışkırt darbeyi bir öncüye yollar; bir Odak kritiği ya da Mezar Soğuğu güç toplayan hamleyi bozar",
@@ -1662,7 +1674,6 @@
   "Reach level #": "Seviye #'e ulaş",
   "Reach the Hell Tower": "Cehennem Kulesi'ne ulaş",
   "Ready in # turn": "# tur sonra hazır",
-  "Ready in # turns": "# tur sonra hazır",
   "Reap": "Biç",
   "Reap #": "Biç #",
   "Reap # times": "# kez Biç",
@@ -1744,7 +1755,6 @@
   "Sell #": "# sat",
   "Sell # pieces of gear": "# parça teçhizat sat",
   "Sell # trophies": "# ganimet sat",
-  "Sell 1": "1 sat",
   "Sell Epic (#)": "Destansıları sat (#)",
   "Sell Legendary (#)": "Efsanevileri sat (#)",
   "Sell Rare (#)": "Nadirleri sat (#)",
@@ -2081,7 +2091,6 @@
   "Ward or freeze it": "Kalkan kaldır ya da dondur",
   "Taunt it onto a vanguard, or freeze it": "Kışkırt ile bir öncüye çevir ya da dondur",
   "Freeze it or Focus-crit it": "Dondur ya da Odak kritiğiyle boz",
-  "Answers the charge": "Bu hamleye cevap verir",
   "answers the charge": "bu hamleye cevap verir",
   "Ward": "Kalkan",
   "Warded": "Korunaklı",
@@ -2267,9 +2276,9 @@
   "Burned in the last siege. Its effects, siege perk included, are lost until it is repaired. Repairs cost gold only": "Son kuşatmada yandı. Kuşatma avantajı dahil etkileri onarılana dek yok. Onarım yalnızca altına mal olur",
   "nothing until it is repaired": "onarılana dek hiçbir şey",
   "minions have +#% max HP": "hizmetkârların +%# azami canı olur",
-  "a fallen attacker rises for you at waves # and #, at its level -#": "# ve # dalgalarında düşen bir saldırgan senin için kalkar, kendi seviyesinin # altında",
-  "a fallen attacker rises for you at waves # and #, at its own level": "# ve # dalgalarında düşen bir saldırgan kendi seviyesinde senin için kalkar",
-  "waves # and # start with +#% mana": "# ve # dalgaları +%# manayla başlar",
+  "a fallen attacker rises for you at each wave after the first, at its level -#": "ilk dalgadan sonraki her dalgada düşen bir saldırgan senin için kalkar, kendi seviyesinin # altında",
+  "a fallen attacker rises for you at each wave after the first, at its own level": "ilk dalgadan sonraki her dalgada düşen bir saldırgan kendi seviyesinde senin için kalkar",
+  "each wave after the first starts with +#% mana": "ilk dalgadan sonraki her dalga +%# manayla başlar",
   "attackers have #% less armor": "saldırganların zırhı %# daha az",
   "Siege · Night of day #": "Kuşatma · # günün gecesi",
   "The living are at the walls": "Yaşayanlar surların önünde",
@@ -2333,8 +2342,8 @@
   "Fleeing counts as one. No XP is lost and nothing is deleted. One built building is damaged: its effects, siege perk included, are lost until you repair it on the Necropolis for #% of its current level's gold. Only one can be damaged at a time; a defeat while one is costs #% of the gold you carry instead (at most about # clear's worth)": "Kaçmak da yenilgi sayılır. TP kaybedilmez ve hiçbir şey silinmez. Yapılmış bir bina hasar görür: kuşatma avantajı dahil etkileri, Nekropol sayfasında mevcut seviyesinin altın bedelinin %#'ine onarana dek yok olur. Aynı anda yalnızca biri hasarlı olabilir; biri hasarlıyken gelen yenilgi bunun yerine taşıdığın altının %#'ine mal olur (en fazla yaklaşık # temizlik değeri)",
   "Buildings on the walls": "Surlardaki binalar",
   "Minions have +#% max HP per level": "Hizmetkârlar seviye başına +%# azami can kazanır",
-  "At the start of waves # and # one fallen attacker rises to fight for you for the rest of the siege, # levels below its own at level # and # fewer per level": "# ve # dalgalarının başında düşen bir saldırgan kuşatmanın geri kalanında senin için savaşmaya kalkar; kendi seviyesinin # altında (# seviyede), her seviyede # daha az",
-  "Waves # and # start with +#% of your max mana per level": "# ve # dalgaları seviye başına azami mananın +%#'iyle başlar",
+  "At the start of each wave after the first, one fallen attacker rises to fight for you for the rest of the siege, # levels below its own at level # and # fewer per level": "İlk dalgadan sonraki her dalganın başında düşen bir saldırgan kuşatmanın geri kalanında senin için savaşmaya kalkar; kendi seviyesinin # altında (# seviyede), her seviyede # daha az",
+  "Each wave after the first starts with +#% of your max mana per level": "İlk dalgadan sonraki her dalga seviye başına azami mananın +%#'iyle başlar",
   "Attackers have #% less armor per level": "Saldırganların zırhı seviye başına %# daha az",
   "Sieges fought: #, held: #": "Yapılan kuşatmalar: #, dayanılan: #",
   "Memorial": "Anıt",
@@ -6052,24 +6061,24 @@
    "Aç Sayfa"
   ],
   [
-   "Poison your side lays on a foe deals 25% more",
-   "Tarafının bir düşmana bulaştırdığı zehir %25 daha fazla vurur"
+   "Poison your side lays on a foe deals #% more",
+   "Tarafının bir düşmana bulaştırdığı zehir %# daha fazla vurur"
   ],
   [
    "Poison your side lays on a foe deals #% more",
    "Tarafının bir düşmana bulaştırdığı zehir %# daha fazla vurur"
   ],
   [
-   "Each turn of a fight you gain 2% of your max mana more, up to 10%",
-   "Bir dövüşün her turunda azami mananın %2 fazlasını kazanırsın, en çok %10"
+   "Each turn of a fight you gain #% of your max mana more, up to #%",
+   "Bir dövüşün her turunda azami mananın %# fazlasını kazanırsın, en çok %#"
   ],
   [
    "Each turn of a fight you gain #% of your max mana more, up to #%",
    "Bir dövüşün her turunda azami mananın %# fazlasını kazanırsın, en çok %#"
   ],
   [
-   "A foe that strikes you takes 10% of the blow back as fire",
-   "Sana vuran düşman darbenin %10'unu ateş olarak geri alır"
+   "A foe that strikes you takes #% of the blow back as fire",
+   "Sana vuran düşman darbenin %#'unu ateş olarak geri alır"
   ],
   [
    "A foe that strikes you takes #% of the blow back as fire",
@@ -6080,8 +6089,8 @@
    "Kullandığın her üçüncü beceri mana harcamaz"
   ],
   [
-   "Your minions mend 2% of their max HP each turn",
-   "Hizmetkârların her tur azami canlarının %2'sini onarır"
+   "Your minions mend #% of their max HP each turn",
+   "Hizmetkârların her tur azami canlarının %#'sini onarır"
   ],
   [
    "Your minions mend #% of their max HP each turn",
@@ -6092,8 +6101,8 @@
    "Her odadaki ilk becerin mana harcamaz"
   ],
   [
-   "Each foe that falls mends you for 3% of your max HP",
-   "Düşen her düşman seni azami canının %3'ü kadar onarır"
+   "Each foe that falls mends you for #% of your max HP",
+   "Düşen her düşman seni azami canının %#'ü kadar onarır"
   ],
   [
    "Each foe that falls mends you for #% of your max HP",
@@ -6160,8 +6169,8 @@
    "Bir satır değiştir"
   ],
   [
-   "1 heart (#)",
-   "1 kalp (#)"
+   "# heart (#)",
+   "# kalp (#)"
   ],
   [
    "# heart (#)",
@@ -6194,16 +6203,16 @@
    "Kemer"
   ],
   [
-   "Your whole side takes 25% less damage for 2 turns. Drinking it uses your turn",
-   "Tüm tarafın 2 tur boyunca %25 daha az hasar alır. İçmek turunu harcar"
+   "Your whole side takes #% less damage for # turns. Drinking it uses your turn",
+   "Tüm tarafın # tur boyunca %# daha az hasar alır. İçmek turunu harcar"
   ],
   [
    "Your whole side takes #% less damage for # turns. Drinking it uses your turn",
    "Tüm tarafın # tur boyunca %# daha az hasar alır. İçmek turunu harcar"
   ],
   [
-   "Heals you and every minion for 15% of max HP. Drinking it uses your turn",
-   "Seni ve her hizmetkârı azami canın %15'i kadar iyileştirir. İçmek turunu harcar"
+   "Heals you and every minion for #% of max HP. Drinking it uses your turn",
+   "Seni ve her hizmetkârı azami canın %#'i kadar iyileştirir. İçmek turunu harcar"
   ],
   [
    "Heals you and every minion for #% of max HP. Drinking it uses your turn",
@@ -6956,12 +6965,12 @@
    "Saldıranların canı seviye başına %# daha az"
   ],
   [
-   "waves # and # mend you for #% of max HP",
-   "# ve # dalgalar seni azami canının %#'i kadar onarır"
+   "each wave after the first mends you for #% of max HP",
+   "ilk dalgadan sonraki her dalga seni azami canının %#'i kadar onarır"
   ],
   [
-   "Waves # and # mend you for #% of your max HP per level",
-   "# ve # dalgalar seni seviye başına azami canının %#'i kadar onarır"
+   "Each wave after the first mends you for #% of your max HP per level",
+   "İlk dalgadan sonraki her dalga seni seviye başına azami canının %#'i kadar onarır"
   ],
   [
    "sieges pay #% more gold",
@@ -6972,8 +6981,8 @@
    "Kuşatmalar seviye başına %# fazla altın öder"
   ],
   [
-   "Level 4 waits for the Throne of Ash",
-   "Seviye 4, Throne of Ash'i bekliyor"
+   "Level # waits for the Throne of Ash",
+   "Seviye #, Throne of Ash'i bekliyor"
   ],
   [
    "Level # waits for the Throne of Ash",
@@ -7288,16 +7297,16 @@
    "Demir dikenler"
   ],
   [
-   "wave 1 starts bleeding",
-   "1. dalga kanayarak başlar"
+   "wave # starts bleeding",
+   "#. dalga kanayarak başlar"
   ],
   [
    "Burning oil",
    "Kızgın yağ"
   ],
   [
-   "wave 2 is scalded for 10% of its HP as fire",
-   "2. dalga canının %10'u kadar ateşle haşlanır"
+   "wave # is scalded for #% of its HP as fire",
+   "#. dalga canının %#'u kadar ateşle haşlanır"
   ],
   [
    "Great bells",
@@ -7312,16 +7321,16 @@
    "Mazgallar"
   ],
   [
-   "each wave loses 5% of its HP",
-   "her dalga canının %5'ini kaybeder"
+   "each wave loses #% of its HP",
+   "her dalga canının %#'ini kaybeder"
   ],
   [
    "Sanctuary",
    "Sığınak"
   ],
   [
-   "you start each wave with a shield of 10% of your max HP",
-   "her dalgaya azami canının %10'u kadar kalkanla başlarsın"
+   "you start each wave with a shield of #% of your max HP",
+   "her dalgaya azami canının %#'u kadar kalkanla başlarsın"
   ],
   [
    "Wall defenses",
@@ -7498,8 +7507,8 @@
    "Sefer bu gece için bir emirdir: bölük bugünün geri kalan seferlerinde seninle savaşır ve gün bitince yürür. Her gecenin üç adımı vardır: Yaklaşmayı bir öncü, Dövüşü vurucular ve biçiciler, Taşımayı bir şifacı üstlenir. Uzaktayken her biri orduda ya da Yedekte yerini korur. Akşama dek istediğin zaman iptal et"
   ],
   [
-   "Another keeper's squad on the same road. Your dead drove them off and took their share: spoils +50% tonight",
-   "Aynı yolda başka bir bekçinin bölüğü. Ölülerin onları kovdu ve paylarını aldı: bu gece ganimet +%50"
+   "Another keeper's squad on the same road. Your dead drove them off and took their share: spoils +#% tonight",
+   "Aynı yolda başka bir bekçinin bölüğü. Ölülerin onları kovdu ve paylarını aldı: bu gece ganimet +%#"
   ],
   [
    "Another keeper's squad on the same road. They slipped away",
@@ -11960,8 +11969,8 @@
    "Henüz geçerli bir kod değil"
   ],
   [
-   "Type or paste a code, such as 1A2B3C-4D5E",
-   "Bir kod yaz ya da yapıştır, örneğin 1A2B3C-4D5E"
+   "Type or paste a code, such as #A#B#C-#D#E",
+   "Bir kod yaz ya da yapıştır, örneğin #A#B#C-#D#E"
   ],
   [
    "The same valley as everyone who plays this code: the same dawns, curses, market stock and rooms, day by day. The code carries its own rules",
@@ -22514,8 +22523,8 @@
    "Hazır bekleyen komutan yok, sahada da kimse yok."
   ],
   [
-   "Apprentices come to the Library at level 2.",
-   "Çıraklar Kütüphane 2. seviyedeyken gelir."
+   "Apprentices come to the Library at level #.",
+   "Çıraklar Kütüphane #. seviyedeyken gelir."
   ],
   [
    "Apprentices and research:",
