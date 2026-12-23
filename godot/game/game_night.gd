@@ -33,6 +33,7 @@ const FOE_ATK := 1.0
 const KINDS := {"Skeleton Guard": ["vanguard", 1.3, 0.9], "Crypt Ghoul": ["striker", 0.95, 1.25], "Drowned Priest": ["mender", 0.8, 0.8],
 	"Tunnel Rat": ["striker", 0.85, 1.1], "Crypt Legionnaire": ["vanguard", 1.4, 1.1], "Warren Bandit": ["striker", 0.85, 1.1], "Tannery Brute": ["vanguard", 1.3, 0.9],
 	"Ash Husk": ["vanguard", 1.35, 0.85], "Barrow Wight": ["striker", 0.9, 1.3], "Pyre Witch": ["mender", 0.8, 0.8],
+	"Stone Gargoyle": ["vanguard", 1.4, 0.9], "Nave Stalker": ["striker", 0.9, 1.3], "Hollow Chorister": ["mender", 0.8, 0.8],
 	"Thorn Troll": ["vanguard", 1.45, 0.9], "Rust Knight": ["striker", 0.95, 1.3], "Sap Weaver": ["mender", 0.8, 0.8],
 	"Throne Guard": ["vanguard", 1.4, 0.9], "Ash Revenant": ["striker", 0.95, 1.3], "Whisper Choir": ["mender", 0.8, 0.8],
 	"Plague-Year Mourner": ["vanguard", 1.4, 0.9], "Drowned Novice": ["striker", 0.95, 1.3], "Chained Lector": ["vanguard", 1.35, 0.95], "Ink Wraith": ["reaper", 1.0, 1.15], "Weeping Unnamed": ["reaper", 1.0, 1.1]}

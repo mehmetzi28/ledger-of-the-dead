@@ -26,7 +26,7 @@ the round that built them (R-number, [05-roadmap.md](05-roadmap.md)). Connection
 | [15-story](systems/15-story.md) | The Ledger's six acts, torn pages, boss voices, the final choice |
 | [16-presentation](systems/16-presentation.md) | The Godot client: the screen, the field, fighters, fight feel, sound, language |
 | [17-saves-and-tooling](systems/17-saves-and-tooling.md) | Saves and settings, running and testing (smoke, hunt, shots, gallery, tests, bots), building |
-| [18-one-night](systems/18-one-night.md) | The Rat Warren, the Sunken Crypt, the Ashen Barrow and Vane Abbey as one long walk by night: light, hunter, wishes, secret |
+| [18-one-night](systems/18-one-night.md) | Each gate that has a night (Warren, Crypt, Barrow, Cathedral, Orchard, Vane Abbey) as one long walk by night: light, hunter, wishes, secret |
 
 When a round changes a system, update its file in the same PR. A new system gets a section in the file of its area,
 or a new numbered file if it fits none; add it to this table and to the unlock table in 00.
