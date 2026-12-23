@@ -49,9 +49,9 @@ func _init() -> void:
 func build(rules: RefCounted) -> void:
 	_what = rules.what
 	super.build(rules)
-	_crown = _own("crown", Vector3.ZERO, 0.0, 1.15)
+	_crown = _own("crown", Vector3.ZERO, 0.0, 0.8)
 	for m in _crown.find_children("*", "MeshInstance3D", true, false):
-		m.material_override = _look(PALE, 0.4, 0.0, 1.5)
+		m.material_override = _look(Color("8fb0aa"), 0.4, 0.0, 0.55)
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_light_on(Vector3(0, 0.2, 0), PALE, 2.0, 0.8, _crown)
 	_crown.visible = false
@@ -63,7 +63,7 @@ func build(rules: RefCounted) -> void:
 ## Ash comes down wherever you are.
 func _falling() -> CPUParticles3D:
 	var p := CPUParticles3D.new()
-	p.amount = 130
+	p.amount = 220
 	p.lifetime = 9.0
 	p.preprocess = 9.0
 	p.local_coords = false
@@ -76,12 +76,14 @@ func _falling() -> CPUParticles3D:
 	p.initial_velocity_max = 0.7
 	p.scale_amount_min = 0.5
 	p.scale_amount_max = 1.5
-	var q := QuadMesh.new()
-	q.size = Vector2(0.045, 0.045)
+	var q := SphereMesh.new()
+	q.radius = 0.02
+	q.height = 0.028
+	q.radial_segments = 5
+	q.rings = 2
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color("b8b0a8")
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+	m.roughness = 1.0
 	q.material = m
 	p.mesh = q
 	return p
@@ -145,7 +147,7 @@ func _hold(m: Node3D, clip: String) -> void:
 
 # --------------------------------------------------------------------------------------------- the court
 func _w_spot(room: int) -> Vector3:
-	return room_at(room) + (Vector3(3.7, 0, -0.55) if room == 8 else HUNTER_AT)
+	return room_at(room) + (Vector3(3.7, 0, -0.55) if room == 8 else HUNTER_AT + Vector3(0, 0, 0.55))
 
 
 func hunter(room: int, now := false, close := false) -> void:
@@ -239,6 +241,7 @@ func changed(rules: RefCounted, now := false) -> void:
 	_marked = str(rules.mark().get("id", "")) if not rules.gone and rules.deaf <= 0.0 else ""
 	var down := _marked if rules.caught else ""
 	if _down != "" and _down != down and _dead.has(_down):
+		_dead[_down].remove_meta("must")
 		_kneel(_dead[_down], false)
 	_down = down
 	if _down != "" and _dead.has(_down):
@@ -366,9 +369,9 @@ func _room_table(r: Node3D, i: int) -> void:
 	_own("cabinet", Vector3(-5.2, 0, -3.0), 0.0, 0.7, r)
 	_own("gold_urn", Vector3(-5.2, 0, 2.7), 0.0, 0.8, r)
 	_drifts(r, [Vector3(4.8, 0, 3.0)])
-	_stand(i, "Throne Guard", Vector3(1.7, 0, -0.8), -0.3)
-	_stand(i, "Ash Revenant", Vector3(3.5, 0, -0.6), -0.7)
-	_stand(i, "Whisper Choir", Vector3(5.1, 0, 0.6), -1.4)
+	_stand(i, "Throne Guard", Vector3(1.7, 0, -1.0), -0.3)
+	_stand(i, "Ash Revenant", Vector3(3.3, 0, -0.95), -0.7)
+	_stand(i, "Whisper Choir", Vector3(4.9, 0, -0.95), -1.1)
 
 
 func _room_desk(r: Node3D, _i: int) -> void:
@@ -376,7 +379,7 @@ func _room_desk(r: Node3D, _i: int) -> void:
 	_own("stool", Vector3(3.6, 0, -1.0), 0.2, 0.62, r)
 	_light_on(Vector3(3.3, 1.7, -1.4), Color("ffc080"), 5.0, 1.5, r)
 	for p in [Vector3(-5.2, 0, -2.8), Vector3(-4.2, 0, -3.0), Vector3(5.4, 0, 2.6), Vector3(-5.3, 0, 2.6)]:
-		_own("books_pile", p, _rng.randf_range(0, TAU), 0.7, r)
+		_own("books_pile", p, _rng.randf_range(0, TAU), 1.3, r)
 	_own("great_scrolls", Vector3(5.5, 0, -2.9), 0.0, 0.7, r)
 	_light_on(Vector3(-3.6, 2.0, -1.9), PALE, 4.6, 0.8, r)
 

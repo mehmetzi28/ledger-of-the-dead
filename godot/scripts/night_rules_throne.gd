@@ -35,7 +35,7 @@ func _init() -> void:
 	middle = ["robes", "under", "table", "desk", "gallery"]
 	links = [[0, 1], [1, 2], [1, 3], [1, 4], [2, 4], [2, 5], [4, 5], [3, 6], [4, 7], [5, 7], [6, 7], [6, 8], [7, 8]]
 	falls = {"j": [[2, 4], [2, 5], [4, 5]], "e14": [[1, 4]], "e36": [[3, 6]], "e68": [[6, 8]]}
-	hunter = {"strong": {"id": "strong", "lvl": 15.0, "hp": 2.7, "atk": 2.5}, "weak": {"id": "weak", "lvl": 8.0, "hp": 1.8, "atk": 2.2}}
+	hunter = {"strong": {"id": "strong", "lvl": 15.0, "hp": 4.2, "atk": 2.7}, "weak": {"id": "weak", "lvl": 8.0, "hp": 1.8, "atk": 2.2}}
 	stranger = REVENANT
 	say_ = {
 		"start": [["Ash comes down like snow, and nobody has swept the stair for four hundred years. Below, a staff strikes the floor three times."],
@@ -323,7 +323,7 @@ func _do(k: String, m: Dictionary) -> Array:
 		"knees1":
 			_add(-15)
 			stood = true
-			return [["One head comes up, then a hundred. They look at their knees, then at you, and go to find the stairs. The two guards at the throne go with them."]]
+			return [["One head comes up, then a hundred. They look at their knees, then at you, and go to find the stairs. The guards of the throne go with them."]]
 		"knees2":
 			_add(15)
 			return [["You pinch them out along the row. Nobody looks up."]]

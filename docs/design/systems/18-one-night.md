@@ -62,6 +62,22 @@ who the Warden was?
   own strength ends the night), and the trial's party is far below the gate, so its foes keep only a share of their
   health there (`TRIAL`).
 
+## The Throne of Ash
+
+- **He commands the dead, and yours are dead.** The Pale Sovereign never leaves his chair. His court walks for him, two
+  by two behind a staff (three knocks), finds you, and orders the strongest of yours to kneel. The pale crown over a
+  head shows whom they will ask for (`mark`, by blows times health; a cracked one counts half).
+- **The more of the dead you lead, the sooner they come**: 0.75 + 0.17 for each, times 1, 1.25 or 1.6 by the light.
+- **When they find you**: its friend holds on to it (once a night for each friend), you say the name louder (20 light),
+  you all kneel (nobody is taken; the third time you stay down), or you let it go. "Wax in its ears" (C, 8 light) sends the
+  court home for a while, and a robe from the robing room makes them pass you by once.
+- **Who was let go** kneels in the hall before the throne and can be pulled up there. Whoever still kneels stands
+  between you and him in the last fight, two of them at most, and rises when he falls or is freed.
+- **The secret**: whose name is last on the wall (the writing room), what holds him in the chair (under the throne), who
+  gives the orders (the table, or the whisper in the kneeling hall). He is a prisoner: he wrote his own name in the book.
+- The trial's party for this gate is stronger than the others' (`DEEPER` in `game_night.gd`), because its foes hit too
+  hard for a hero of level 9.
+
 Left for the rounds after it: binding, the other gates and their hunters, the rival, the town, new bodies.
 
 ## In your own game
@@ -123,6 +139,10 @@ things, never by force, robbing it always works; the gutter takes 2.8 turns, the
 In the Orchard, 20 nights a plan on the trial's party: all by the story, 90% with two things, never by force, robbing it always works;
 the soldiers in the row take 4.7 turns, the press 7.3, the shaken Mother 9. On day 101 (12 nights) the story and robbing it always work,
 force never; a won night brings about 4,400 gold. The bot knows where to ask; a player does not. Round 8 weighs all gates together.
+
+At the Throne, 20 nights a plan on the trial's party: all by the story, 65% with two things, 3 of 20 by force, robbing it always
+works; the queue takes 4 turns, the table 5, the shaken Sovereign 10.6. On day 101 (12 nights) the same, but never by force; a
+won night brings about 4,400 gold.
 
 In saved games (`"save":"day26"` or `"day101"`, 12 nights a plan): by the story the Warren is won 12 and 11 times of 12, the
 Crypt 7 and 9; by force the Warren 5 and 11, the Crypt 0 and 2. A won night brings about 1,600 gold on day 26 and 3,600
