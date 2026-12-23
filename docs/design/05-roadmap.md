@@ -124,7 +124,7 @@ rounds follow (5 and 6 before 4, so that old saves end only once, when every gat
 Warren in #254, nights in your own game after it; Hard and up, cursed gates, Ironman and the gates without a night are
 still runs). 3. The gate
 remembers: wings you hold, your fallen waiting below, safe doors, minions who earn names (done). 4. The town serves the night:
-31 pages become 10, all merges and cuts in one go (old saves end here). 5. Barrow (done) and Cathedral. 6. Orchard (done), Throne and
+31 pages become 10, all merges and cuts in one go (old saves end here). 5. Barrow and Cathedral (done). 6. Orchard (done), Throne and
 Abbey (done). 7. A soul: the rival's race, voices, endings (the music stays as it is). 8. Whole game check: bots balance it, a bug hunt.
 9. Ready to show, all kept private.
 

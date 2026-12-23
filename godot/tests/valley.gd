@@ -494,6 +494,7 @@ static func _top():
 				else: J.sk(L_UiIcons.ui, "gsub", "valley")
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["vsel"] = "g3"
 				else: J.sk(L_UiIcons.ui, "vsel", "g3")
+				J.sk(L_GameData.S, "heat", {"3": 1.0})   # Hard: a run at every gate, where Normal may be a night
 				var h_1 = J.fcall(renderAll_1, ["far"])
 				J.fcall(ok_1, [LT_GameTests.says(h_1, ["Too far for the watches left today"]), "the Enter button is shut"])
 				if L_GameData.S is Dictionary: L_GameData.S["watches"] = 0.0

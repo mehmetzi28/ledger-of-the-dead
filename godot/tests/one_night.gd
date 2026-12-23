@@ -4,6 +4,7 @@ extends RefCounted
 
 const Rules = preload("res://scripts/night_rules_crypt.gd")
 const Warren = preload("res://scripts/night_rules_warren.gd")
+const Cathedral = preload("res://scripts/night_rules_cathedral.gd")
 const Orchard = preload("res://scripts/night_rules_orchard.gd")
 
 
@@ -121,6 +122,43 @@ static func _top() -> void:
 		s.caught = true
 		J.fcall(eq, [s.scene(), "caught"])
 		J.fcall(ok, [not s.bars(s.choices.caught[0]).is_empty(), "no water to hide in"])])
+	J.fcall(test, ["One night: in the Cathedral the choir walks to what it hears, and raising the dead is heard everywhere", func():
+		var s := Cathedral.new()
+		s.start(0, 1)
+		s.walk(1)
+		s.choose(1)
+		J.fcall(eq, [s.heard, Cathedral.DOOR, "feet are not heard from the altar"])
+		s.light = 10
+		J.fcall(eq, [s.reach(), 3, "in the dark you stumble"])
+		s.light = 90
+		J.fcall(eq, [s.reach(), 2])
+		s.bodies = ["Nave Stalker"]
+		s.body("burn")
+		J.fcall(eq, [s.heard, Cathedral.DOOR, "a burnt body says nothing"])
+		s.bodies = ["Nave Stalker"]
+		s.body("raise")
+		J.fcall(ok, [s.heard == 1 and s.w != Cathedral.DOOR, "a raised one screams"])
+		var was: int = s.w
+		s.cover()
+		J.fcall(ok, [s.heard != 1 and not s.caught and s.w == was, "a candle end turns them"])
+		s.at = 2
+		s.hold[4] = s.dead[0]
+		s.w = 7
+		s.near = 0.0
+		s._loud(20.0)
+		J.fcall(ok, [s.w != 4, "never through a room of yours"])
+		s.caught = true
+		s.choose(1)
+		J.fcall(ok, [not s.caught and s.sung and not s.bars(s.choices.caught[1]).is_empty(), "one song, once"])
+		s.at = Cathedral.STAIR + 1
+		s.dead = []
+		for k in 9:
+			s.tick(1.0)
+		J.fcall(eq, [s.w, Cathedral.DOOR, "they go home when nothing answers"])
+		var t2 := Cathedral.new()
+		t2.start(0, 1)
+		t2.take_up(s.keep())
+		J.fcall(eq, [t2.keep(), s.keep()])])
 	J.fcall(test, ["One night: in the Orchard the paths move, she feels feet, and shears open a way", func():
 		for n in 60:
 			var s := Orchard.new()
@@ -261,10 +299,10 @@ static func _top() -> void:
 	J.fcall(test, ["One night: every night can be walked to its door, and always ends", func():
 		var rnd := RandomNumberGenerator.new()
 		var ends := {}
-		for n in 360:
+		for n in 480:
 			rnd.seed = n
-			var s = [Rules, Warren, Orchard][n % 3].new()
-			s.start(floori(n / 3.0) % 3, n)
+			var s = [Rules, Warren, Cathedral, Orchard][n % 4].new()
+			s.start(floori(n / 4.0) % 3, n)
 			for i in range(1, 9):
 				J.fcall(ok, [s.dist(1, i) < 9, "night %d: room %d cannot be reached" % [n, i]])
 			var acts := 0
