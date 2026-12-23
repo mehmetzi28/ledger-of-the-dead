@@ -23,7 +23,7 @@ func _init() -> void:
 	# J1 joins 2, 4 and 5; J2 joins 3, 5 and 6 (night_crypt.gd)
 	links = [[0, 1], [1, 2], [1, 3], [2, 4], [2, 5], [4, 5], [3, 5], [3, 6], [5, 6], [4, 7], [6, 8], [7, 8]]
 	falls = {"j1": [[2, 5], [4, 5]], "j2": [[3, 5], [5, 6]], "e68": [[6, 8]], "e78": [[7, 8]]}
-	hunter = {"strong": {"lvl": 14.0, "hp": 2.6, "atk": 2.0}, "weak": {"lvl": 7.0, "hp": 0.6, "atk": 1.15}}
+	hunter = {"strong": {"id": "strong", "lvl": 14.0, "hp": 2.6, "atk": 2.0}, "weak": {"id": "weak", "lvl": 7.0, "hp": 0.6, "atk": 1.15}}
 	stranger = H
 	say_ = {
 		"start": [["You go down with your dead and one light. Somewhere below, a warden walks with his keys."], ["Learn who he is. Then come back up."]],

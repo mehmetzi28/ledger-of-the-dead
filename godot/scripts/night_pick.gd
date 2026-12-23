@@ -1,0 +1,170 @@
+extends Control
+## Who goes tonight: up to four of your army for a night in a gate (scripts/night.gd), over the page you were on.
+## Shows each one's face, strength, what it can do below and whose friend it is; says who still waits down there.
+
+const Gothic = preload("res://scripts/gothic.gd")
+const COLS := 5
+
+var main: Node
+var gate := 0
+var T: Callable
+var _d := {}
+var _picked: Array = []   # uids, in the order they were picked
+var _tiles := {}          # uid -> its button
+var _go: Button
+var _count: Label
+
+
+func _init(m: Node, g: int) -> void:
+	main = m
+	gate = g
+	T = m.T
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+
+
+func _ready() -> void:
+	_d = Bridge.call_cmd({"cmd": "night", "do": "roster", "gate": gate}).data
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.7)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed: close())
+	add_child(dim)
+	var mid := CenterContainer.new()
+	mid.set_anchors_preset(Control.PRESET_FULL_RECT)
+	mid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(mid)
+	var p := PanelContainer.new()
+	mid.add_child(p)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	p.add_child(v)
+	var head := HBoxContainer.new()
+	v.add_child(head)
+	var h := Gothic.heading(T.call("Who goes tonight?"), Gothic.TITLE, Gothic.GOLD)
+	h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(h)
+	_count = _words("", Gothic.HEAD, Gothic.GOLD)
+	head.add_child(_count)
+	v.add_child(_para(T.call("One light for all of you: the fewer you are, the further it goes. The night takes the whole day.")))
+	if not _d.below.is_empty():
+		v.add_child(_para(T.call("Still down there: {list}. Find them.").format({"list": ", ".join(_d.below.map(func(n): return T.call(n)))}), Color("e08a78")))
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.custom_minimum_size = Vector2(COLS * 158 + 12, 158.0 * clampi(ceili(_d.who.size() / float(COLS)), 1, 2) + 8)
+	v.add_child(sc)
+	var g := GridContainer.new()
+	g.columns = COLS
+	sc.add_child(g)
+	for m in _d.who:
+		g.add_child(_tile(m))
+	if _d.who.is_empty():
+		g.add_child(_para(T.call("You have nobody to take. Raise someone first.")))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	row.alignment = BoxContainer.ALIGNMENT_END
+	v.add_child(row)
+	row.add_child(_button(T.call("Not tonight") + "  (Esc)", close))
+	_go = _button(T.call("Go down") + "  (Space)", go)
+	_go.custom_minimum_size = Vector2(200, 46)
+	_go.add_theme_font_size_override("font_size", Gothic.NAME)
+	row.add_child(_go)
+	for m in _d.who.slice(0, int(_d.most)):   # the strongest are picked to begin with
+		_picked.append(m.uid)
+	_mark()
+
+
+func _words(txt: String, px: int, c: Color) -> Label:
+	var l := Label.new()
+	l.text = txt
+	l.add_theme_font_size_override("font_size", px)
+	l.add_theme_color_override("font_color", c)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
+func _para(txt: String, c := Gothic.DIM) -> Label:
+	var l := _words(txt, Gothic.TEXT, c)
+	l.custom_minimum_size.x = COLS * 158
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l
+
+
+func _button(txt: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = txt
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(cb)
+	return b
+
+
+func _tile(m: Dictionary) -> Button:
+	var b := _button("", func(): _pick(m.uid))
+	b.custom_minimum_size = Vector2(154, 154)
+	b.tooltip_text = Gothic.wrap_tip("%s. %s%s" % [m.kind, T.call(m.can), "" if m.pal == "" else "\n" + T.call("Friend: {n}").format({"n": m.pal})])
+	var t := TextureRect.new()
+	t.texture = picture(m.k)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.position = Vector2(34, 6)
+	t.size = Vector2(86, 86)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(t)
+	for l in [[T.call(str(m.n)), 92, Gothic.TEXT, Gothic.BONE], [T.call("Lv %d" % int(m.lvl)), 112, Gothic.NOTE, Gothic.DIM], [T.call({"speak": "Speaks", "dig": "Digs", "bless": "Blesses", "hear": "Hears"}[m.does]), 130, Gothic.NOTE, Gothic.GOLD]]:
+		var w := _words(l[0], l[2], l[3])
+		w.position = Vector2(4, l[1])
+		w.size = Vector2(146, 20)
+		w.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		w.clip_text = true
+		w.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		b.add_child(w)
+	b.draw.connect(func():
+		if _picked.has(m.uid):
+			b.draw_rect(Rect2(Vector2(2, 2), b.size - Vector2(4, 4)), Gothic.GOLD, false, 3.0))
+	_tiles[m.uid] = b
+	return b
+
+
+## A kind's picture; one that has none is a plain skeleton.
+static func picture(k: String) -> Texture2D:
+	var p := "res://art/pics/%s.png" % k
+	return load(p if ResourceLoader.exists(p) else "res://art/pics/Skeleton Guard.png")
+
+
+func _pick(uid) -> void:
+	Sound.play("click")
+	if _picked.has(uid):
+		_picked.erase(uid)
+	elif _picked.size() < int(_d.most):
+		_picked.append(uid)
+	_mark()
+
+
+func _mark() -> void:
+	_count.text = "%d / %d" % [_picked.size(), int(_d.most)]
+	_go.disabled = _picked.is_empty()
+	for u in _tiles:
+		_tiles[u].queue_redraw()
+		_tiles[u].modulate = Color.WHITE if _picked.has(u) else Color(0.66, 0.64, 0.62)
+
+
+func close() -> void:
+	queue_free()
+
+
+func go() -> void:
+	if _picked.is_empty() or main.busy:
+		return
+	queue_free()
+	main._night_go(gate, _picked)
+
+
+func _input(e: InputEvent) -> void:
+	if not (e is InputEventKey and e.pressed and not e.echo):
+		return
+	get_viewport().set_input_as_handled()
+	if e.keycode == KEY_ESCAPE:
+		close()
+	elif e.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
+		go()
+	elif e.keycode >= KEY_1 and e.keycode <= KEY_9 and e.keycode - KEY_1 < _d.who.size():
+		_pick(_d.who[e.keycode - KEY_1].uid)

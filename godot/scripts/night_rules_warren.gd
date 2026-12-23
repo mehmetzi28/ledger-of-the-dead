@@ -32,7 +32,7 @@ func _init() -> void:
 	middle = ["vats", "sluice", "page", "hoard", "nest"]
 	links = [[0, 1], [1, 2], [1, 3], [2, 4], [2, 5], [3, 5], [4, 5], [3, 6], [5, 6], [5, 7], [6, 7], [4, 7], [6, 8], [7, 8]]
 	falls = {"j": [[5, 6], [5, 7], [6, 7]], "c24": [[2, 4]], "e68": [[6, 8]], "e78": [[7, 8]]}
-	hunter = {"strong": {"lvl": 15.0, "hp": 2.8, "atk": 2.2}, "weak": {"lvl": 8.0, "hp": 2.0, "atk": 1.9}}
+	hunter = {"strong": {"id": "strong", "lvl": 15.0, "hp": 2.8, "atk": 2.2}, "weak": {"id": "weak", "lvl": 8.0, "hp": 2.0, "atk": 1.9}}
 	stranger = RAT
 	say_ = {
 		"start": [["You climb in where the city's water climbs out. Somewhere below, a great many small feet stop to listen."], ["The water is rising. Learn who he is before it takes the rooms."]],
@@ -81,6 +81,10 @@ func start(nights := 0, seed_ := -1, who: Array = first) -> void:
 	super.start(nights, seed_, who)
 	for i in [room_of("nest"), room_of("hoard"), CELLS, DOOR]:
 		rats[i] = true
+
+
+func _kept() -> Array:
+	return ["water", "rise", "rats", "hush", "known"]
 
 
 func foe_of(k: String) -> Dictionary:
@@ -180,7 +184,7 @@ func walk(i: int) -> Array:
 	if depth(i) >= 2 and rng.randf() < 0.35:   # the current takes the last one it can
 		for k in range(dead.size() - 1, -1, -1):
 			var m: Dictionary = dead[k]
-			if m.k != "Drowned Priest" and m.k != "Tunnel Rat":
+			if not m.get("does", "") in ["bless", "hear"]:   # the drowned and the small
 				dead.erase(m)
 				taken.append(m)
 				out.append(["The current takes {n} by the legs. You hold out the lantern, and there is only water.", {"n": m.n}, "bad"])

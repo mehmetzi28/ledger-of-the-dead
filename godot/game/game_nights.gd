@@ -1,0 +1,351 @@
+class_name L_GameNights
+extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_GameAbbey = preload("res://game/game_abbey.gd")
+const L_GameData = preload("res://game/game_data.gd")
+const L_GameFaithStory = preload("res://game/game_faith_story.gd")
+const L_GameForge = preload("res://game/game_forge.gd")
+const L_GameGateRules = preload("res://game/game_gate_rules.gd")
+const L_GameMap = preload("res://game/game_map.gd")
+const L_GameModes = preload("res://game/game_modes.gd")
+const L_GameNight = preload("res://game/game_night.gd")
+const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
+const L_GamePlayer = preload("res://game/game_player.gd")
+const L_GameRuns = preload("res://game/game_runs.gd")
+const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
+const L_GameStory = preload("res://game/game_story.gd")
+@warning_ignore_restore("shadowed_global_identifier")
+## A night in a gate, played in your own game (docs/design/systems/18-one-night.md): who may go down, what the night's
+## fights pay, and what comes home. The walk itself is the client's (scripts/night_rules.gd); its fights, and the
+## ready-made trial of the title screen, are L_GameNight's.
+##
+## S.night, while one is walked: {di, ids: {name on the walk: the minion's uid}, walk: the walk as the client wrote it
+## down, r: the night's run, seed, n, lost}. Everyone stays in S.army; only a fight takes the others out of it.
+## S.below: gate -> the minions left down there. S.nights: gate -> how many nights were walked in it.
+
+const START := 4            # who goes down with you; bodies raised below come on top
+const CLEARS := 3.0         # a night stands for the three runs of a day
+const DAY_XP := 0.25        # of a level, whichever gate it was
+const LVL_ABOVE := 2.0      # foes above the gate's own level
+const LVL_BEHIND := 4.0     # and never further than this behind yours
+const BOSS_ABOVE := {"strong": 9.0, "weak": 2.0}
+const PARTY := {0: [71.0, 150.0, 216.0], 1: [172.0, 150.0, 779.0]}
+const STEEP := [1.0, 1.0]
+const HERO := 0.62
+const DOES := {"vanguard": "speak", "striker": "dig", "mender": "bless"}   # anyone else hears
+const CAN := {"speak": "Talks to the dead as one of their own", "dig": "Digs without tools", "bless": "Speaks for the dead, and water cannot take it",
+	"hear": "Hears the hunter, and shows where he is"}
+const WISH := {"speak": "Stay where I can see you.", "dig": "It is warmer when we walk together.", "bless": "Nobody said the words over me either.", "hear": "Keep the light up. Please."}
+## What someone may wish for in a gate, and how they say it.
+const WANT := {0: {"vats": "I know that smell. I worked the vats once. Take me there.", "nest": "Something in the nest still knows me. Please do not burn it."},
+	1: {"grave": "There is a stone down here with my name on it. Take me there."}}
+
+static var home: Array = []   # those who are not in the fight
+
+
+# ------------------------------------------------------------------ may you, and who
+## Which gates can be walked by night. The Warren's first clear is still a run: the guide leads a new player through it.
+static func open(di) -> bool:
+	return WANT.has(int(di)) and not J.t(L_GameModes.ironOn()) and (J.gt(di, 0.0) or J.gt(L_GamePlayer.T_("clrN0"), 0.0))
+
+
+static func can(di) -> bool:
+	var S_: Dictionary = L_GameData.S
+	return open(di) and S_.mode == "town" and not J.t(S_.get("night")) and J.ge(S_.watches, L_GameData.WATCHES) and not J.t(L_GameAbbey.gateLocked(di)) \
+		and J.t(L_GameMap.mapCan(L_GameMap.gateNode(di)))
+
+
+static func does(m: Dictionary) -> String:
+	if J.s(m.get("kind")).contains("Rat") or J.s(m.get("kind")).contains("Hound"):
+		return "hear"
+	return DOES.get(J.s(m.get("role")), "hear")
+
+
+## Everyone who could go, the strongest first.
+static func roster(di) -> Dictionary:
+	var S_: Dictionary = L_GameData.S
+	var list: Array = S_.army.filter(func(m): return not J.t(m.get("thrall")))
+	list.sort_custom(func(a, b): return J.n(a.atk) * J.n(a.maxHp) > J.n(b.atk) * J.n(b.maxHp))
+	return {"most": START, "di": di, "n": _or(J.gi(_or(S_.get("nights"), {}), di), 0.0), "below": below(di).map(func(m): return J.s(m.nick)),
+		"who": list.map(func(m): return {"uid": m.uid, "n": J.s(m.nick), "k": _pic(m), "kind": J.s(m.get("name")), "lvl": m.lvl, "hp": maxf(0.0, J.n(m.hp)), "max": m.maxHp,
+			"atk": m.atk, "does": does(m), "can": CAN[does(m)], "pal": J.s(_or(L_GameFaithStory.bondName(m), ""))})}
+
+
+static func below(di) -> Array:
+	return _or(J.gi(_or(L_GameData.S.get("below"), {}), J.s(di)), [])
+
+
+## a, or b where a is missing or empty.
+static func _or(a, b) -> Variant:
+	return a if J.t(a) else b
+
+
+static func _pic(m: Dictionary) -> String:
+	return J.s(_or(m.get("kind"), m.get("name")))
+
+
+# ------------------------------------------------------------------ down
+static func begin(di, uids: Array) -> bool:
+	if not can(di):
+		return false
+	var S_: Dictionary = L_GameData.S
+	var went: Array = []
+	for u in uids:
+		for m in S_.army:
+			if J.eq(m.uid, float(u)) and not went.has(m) and not J.t(m.get("thrall")) and went.size() < START:
+				went.append(m)
+	if went.is_empty():
+		return false
+	L_GameMap.mapGo(L_GameMap.gateNode(di))
+	S_["watches"] = 0.0
+	S_["runs"] = J.n(S_.runs) + 1.0
+	S_["notices"] = []
+	var ids := {}
+	for m in went:
+		ids[_id(m)] = m.uid
+	var old := below(di)
+	for m in old:   # those left there come back into your count once more: they wait in the cells
+		ids[_id(m)] = m.uid
+		m["hp"] = J.m_max_v([1.0, J.m_round(J.n(m.maxHp) * 0.6)])
+		S_.army.append(m)
+	if S_.get("below") is Dictionary:
+		S_.below.erase(J.s(di))
+	if not S_.get("nights") is Dictionary:
+		S_["nights"] = {}
+	var n := J.n(_or(S_.nights.get(J.s(di)), 0.0))
+	S_.nights[J.s(di)] = n + 1.0
+	S_["night"] = {"di": float(di), "ids": ids, "went": went.map(func(m): return _id(m)), "held": old.map(func(m): return _id(m)), "walk": "", "n": n,
+		"seed": J.m_floor(J.m_random() * 1000000.0), "lost": 0.0, "pow": power(went),
+		"r": {"di": float(di), "room": 1.0, "rooms": 9.0, "enemies": [], "corpses": [], "events": [], "log": [], "turn": 1.0, "target": null, "pending": 0.0, "fx": {}, "kills": 0.0,
+			"raised": 0.0, "cleared": false, "gained": 0.0, "ups": 0.0, "loot": [], "spoils": [], "lostLoot": [], "mod": null, "heat": 0.0, "roomKind": "fight", "night": true}}
+	resume()
+	return true
+
+
+static func _id(m: Dictionary) -> String:
+	return "u%d" % int(J.n(m.uid))
+
+
+## Takes up the night the save holds, or makes sure that none is on.
+static func resume() -> void:
+	var S_: Dictionary = L_GameData.S
+	home = []
+	var N = S_.get("night")
+	L_GameNight.on = N is Dictionary
+	L_GameNight.real = L_GameNight.on
+	L_GameNight.dead = {}
+	if not L_GameNight.on:
+		return
+	L_GameNight.di = J.n(N.di)
+	L_GameNight.out = {}
+	for id in N.ids:
+		for m in S_.army:
+			if J.eq(m.uid, N.ids[id]):
+				L_GameNight.dead[id] = m
+
+
+## Those who walk, as the client's rules want them.
+static func members() -> Dictionary:
+	var N: Dictionary = L_GameData.S.night
+	var list := []
+	var all: Array = N.went + N.held
+	for id in all:
+		if not L_GameNight.dead.has(id):
+			continue
+		var m: Dictionary = L_GameNight.dead[id]
+		var d := does(m)
+		list.append({"id": id, "n": J.s(m.nick), "k": _pic(m), "pal": "", "does": d, "can": CAN[d], "wish": WISH[d]})
+	var by := func(id: String): return list.filter(func(x): return x.id == id)[0] if L_GameNight.dead.has(id) else null
+	for id in all:   # friends: who is bound to whom, then the others two by two
+		var mate = L_GameFaithStory.bondMate(L_GameNight.dead[id]) if L_GameNight.dead.has(id) else null
+		if mate is Dictionary and L_GameNight.dead.has(_id(mate)):
+			by.call(id)["pal"] = _id(mate)
+	var alone := list.filter(func(x): return x.pal == "" and N.went.has(x.id))
+	for i in range(0, alone.size() - 1, 2):
+		alone[i]["pal"] = alone[i + 1].id
+		alone[i + 1]["pal"] = alone[i].id
+	var k := int(J.n(N.seed))
+	for w in WANT[int(N.di)]:
+		var free := list.filter(func(x): return not x.has("want") and N.went.has(x.id))
+		if not free.is_empty():
+			var x: Dictionary = free[k % free.size()]
+			x["want"] = w
+			x["wish"] = WANT[int(N.di)][w]
+			k = floori(k / 7.0)
+	return {"who": list.filter(func(x): return N.went.has(x.id)), "taken": list.filter(func(x): return N.held.has(x.id))}
+
+
+## Foes are as strong as you were when you came down, so that a night in an old gate is still a night. They were
+## weighed on the trial's party (PARTY: its blows and its health); STEEP: gear and skills count more than the numbers
+## say. Whom you burn on the way you miss in the next fight.
+static func grown(e: Dictionary, above := 0.0) -> void:
+	var p: Array = L_GameData.S.night.pow
+	var q: Array = PARTY[int(L_GameNight.di)]
+	e["lvl"] = lvl() + above
+	L_GameNight._scale(e, J.m_pow(J.n(p[0]) / q[0], STEEP[0]), J.m_pow(J.m_pow(J.n(p[1]) / q[1], HERO) * J.m_pow(J.n(p[2]) / q[2], 1.0 - HERO), STEEP[1]))   # they hit you as well as yours
+
+
+## The blows of those who walk, your health, and theirs.
+static func power(list: Array) -> Array:
+	var a := J.n(L_GamePlayer.pAtk())
+	var h := 0.0
+	for m in list:
+		a += J.n(m.atk)
+		h += J.n(m.maxHp)
+	return [a, J.n(L_GamePlayer.pMax()), h]
+
+
+static func lvl() -> float:
+	var di: float = L_GameNight.di
+	return maxf(J.n(J.g(J.gi(L_GameData.RK, di), "lv")) + LVL_ABOVE, J.n(L_GameData.S.player.lvl) - LVL_BEHIND)
+
+
+# ------------------------------------------------------------------ the fights
+static func run_for(list: Array) -> Dictionary:
+	var S_: Dictionary = L_GameData.S
+	var r: Dictionary = S_.night.r
+	home = S_.army.filter(func(m): return not L_GameNight.dead.values().any(func(d): return is_same(d, m)))
+	r["enemies"] = []
+	r["corpses"] = []
+	r["events"] = []
+	r["log"] = []
+	r["fx"] = {}
+	r["turn"] = 1.0
+	r["target"] = null
+	r["pending"] = 0.0
+	r["pre"] = {"fight": list}
+	return r
+
+
+## A fight is over: what it taught is yours at once, what it dropped only once you are home.
+static func fought(how: String) -> void:
+	var S_: Dictionary = L_GameData.S
+	var r: Dictionary = S_.night.r
+	if how == "won":
+		var xp := J.n(r.pending)
+		r["won"] = J.n(_or(r.get("won"), 0.0)) + 1.0
+		r["gained"] = J.n(r.gained) + xp
+		r["ups"] = J.n(r.ups) + J.n(L_GamePlayer.addXp(xp))
+		for m in S_.army:
+			if J.n(m.hp) > 0.0:
+				L_GamePlayer.minionXp(m, J.m_round(xp * 0.5))
+		J.sk(S_.quest, "rooms", J.n(_or(S_.quest.get("rooms"), 0.0)) + 1.0)
+		L_GamePlayer.tally("rooms")
+	r["pending"] = 0.0
+	r["enemies"] = []
+	r["corpses"] = []
+	r["pre"] = null
+	S_["army"] = home + L_GameNight.dead.values()
+	home = []
+
+
+## Someone raised below, from a body of this kind. It has no name of its own until it has seen a morning.
+static func rise(id: String, nick: String, k: String, hp: float) -> void:
+	var S_: Dictionary = L_GameData.S
+	var r: Dictionary = S_.night.r
+	var c = L_GameGateRules.corpseOf(L_GameNight._foe({"k": k}))
+	S_["uid"] = J.n(S_.uid) + 1.0
+	var m := {"uid": S_.uid, "armed": false, "eq": null, "nick": nick, "name": J.s(J.g(c, "name")), "kind": J.s(J.g(c, "base")), "role": J.g(c, "role"), "rankI": J.g(c, "rankI"),
+		"lvl": J.g(c, "lvl"), "lvl0": J.g(c, "lvl"), "xp": 0.0, "boss": false, "elite": false, "hf": J.g(c, "hf"), "af": J.g(c, "af"), "tw": null, "hp": 1.0, "maxHp": null, "atk": 0.0,
+		"stage": 0.0, "traits": [L_GameSkillsMarket.rollTrait([])]}
+	L_GameStory.stRaise(m, c, r)
+	L_GamePlayer.syncMinion(m)
+	m["hp"] = J.m_ceil(J.n(m.maxHp) * hp)
+	m["unnamed"] = 1.0
+	S_.army.append(m)
+	S_.night.ids[id] = m.uid
+	L_GameNight.dead[id] = m
+	r["raised"] = J.n(r.raised) + 1.0
+	S_["firstRaise"] = 0.0
+	if not S_.get("ti") is Dictionary:
+		S_["ti"] = {}
+	S_.ti["raised"] = J.n(_or(S_.ti.get("raised"), 0.0)) + 1.0
+
+
+## Burnt, broken or laid to rest: gone for good, and written on the Memorial.
+static func gone(id: String) -> void:
+	var S_: Dictionary = L_GameData.S
+	var m = L_GameNight.dead.get(id)
+	if m == null:
+		return
+	S_["army"] = S_.army.filter(func(x): return not is_same(x, m))
+	S_.night["lost"] = J.n(S_.night.lost) + 1.0
+	L_GameRuns.returnGear(m)
+	if not J.t(m.get("unnamed")):
+		L_GamePhasesTown.memorialize(m, {"g": S_.night.di})
+
+
+# ------------------------------------------------------------------ and home
+## How much gold one point of loot is worth: a good night brings home about what the day's three runs would.
+static func worth() -> float:
+	return 2.4 * J.n(L_GameForge.softLv(L_GameData.S.player.lvl))
+
+
+## The night ends: {over: won, broke, home, fell or locked, loot, dead: who walked with you, taken: who was locked up}.
+static func finish(e: Dictionary) -> void:
+	var S_: Dictionary = L_GameData.S
+	if not S_.get("night") is Dictionary:
+		return
+	var N: Dictionary = S_.night
+	var r: Dictionary = N.r
+	var di: float = J.n(N.di)
+	var how := J.s(e.over)
+	var good := how in ["won", "broke", "home"]
+	var stay: Array = e.taken if good else e.taken + e.dead
+	var left := []
+	for id in stay:
+		if L_GameNight.dead.has(id):
+			left.append(L_GameNight.dead[id])
+	S_["army"] = S_.army.filter(func(x): return not left.any(func(m): return is_same(x, m)))
+	if not left.is_empty():
+		if not S_.get("below") is Dictionary:
+			S_["below"] = {}
+		S_.below[J.s(di)] = left
+	var lines := []
+	if good:
+		if how in ["won", "broke"]:   # his hoard is yours, whether he fell or gave way
+			var b: Dictionary = L_GameRuns.makeEnemy(di, lvl() + BOSS_ABOVE.weak, true)
+			S_["run"] = r
+			for i in int(CLEARS):
+				J.mcall(r.loot, "push", J.to_array(L_GameData.rollDrops(b)))
+			if how == "won":
+				L_GameSkillsMarket.killLoot(b, r)
+				r["pending"] = L_GameRuns.killXp(b)
+		r["gold"] = J.m_round(J.n(_or(r.get("gold"), 0.0)) + J.n(e.loot) * worth())
+		for it in J.iter(r.loot):
+			var g = L_GameRuns.addItem(it)
+			if J.t(g):
+				r.spoils.append(J.g(g, "u"))
+		L_GameSkillsMarket.bankLoot(r)
+		if J.n(r.lastGold) > 0.0:
+			lines.append(["You bring home " + J.s(r.lastGold) + " gold.", "ok"])
+	if how in ["won", "broke"]:
+		S_["run"] = r
+		var xp := maxf(J.n(L_GameRuns.gateCleared(r)) * CLEARS, J.m_round(DAY_XP * J.n(L_GameData.need__f(S_.player.lvl)))) + J.n(r.pending)
+		r["gained"] = J.n(r.gained) + xp
+		r["ups"] = J.n(r.ups) + J.n(L_GamePlayer.addXp(xp))
+	elif how == "home":
+		r["fled"] = true
+	for m in S_.army:
+		if J.t(m.get("unnamed")):   # it has seen a morning
+			var was := J.s(m.nick)
+			m["nick"] = L_GameRuns.freeNick()
+			m.erase("unnamed")
+			lines.append([was + " has remembered a name: " + J.s(m.nick) + ".", "ok"])
+	L_GamePhasesTown.armyOverflow()   # more came home than the crypt can hold: the Reserve takes them
+	if not left.is_empty():
+		lines.append(["Still down there: " + ", ".join(left.map(func(m): return J.s(m.nick))) + ". They wait in the cells.", "bad"])
+	S_["night"] = null
+	L_GameNight.on = false
+	L_GameNight.real = false
+	L_GameNight.dead = {}
+	L_GameNight.out = {}
+	r["loot"] = []
+	r["pending"] = 0.0
+	S_["run"] = r
+	S_["mode"] = "raise" if good else "defeat"
+	L_GameRuns.returnTown()
+	for l in lines:
+		L_GamePlayer.notify(l[0], l[1])

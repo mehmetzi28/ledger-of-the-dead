@@ -61,6 +61,36 @@ var steps := 0
 var burnt: Array = []     # names given to the lantern tonight
 var rng := RandomNumberGenerator.new()
 var _uid := 0
+var most := PARTY_MAX     # how many may walk with you
+
+## What of a night is written down (keep, take_up).
+const KEPT := ["at", "from", "light", "loot", "dead", "roll", "taken", "signs", "done", "seen", "left", "bodies", "w", "near", "caught", "gone", "over", "fight", "what",
+	"fallen", "to", "steps", "burnt", "_uid", "most"]
+
+
+## The night as text, and back again: where you stood, who was with you, what you had learned.
+func keep() -> String:
+	var o := {"rng": rng.state}
+	for k in KEPT + _kept():
+		o[k] = get(k)
+	o["near"] = snappedf(near, 0.001)   # the same text again after a load
+	return var_to_str(o)
+
+
+func take_up(s: String) -> void:
+	var o: Dictionary = str_to_var(s)
+	for k in KEPT + _kept():
+		if o.has(k):
+			set(k, o[k])
+	rng.state = o.rng
+	var all := {}   # one of yours is one thing again, in whichever list
+	for m in dead + taken:
+		all[m.id] = m
+	roll = roll.map(func(m): return all.get(m.id, m))
+
+
+func _kept() -> Array:   # a gate's own
+	return []
 
 
 ## nights: how many were played here before; who: those who go down with you.
@@ -490,7 +520,7 @@ func _join(k: String) -> void:
 
 
 func can_raise() -> bool:
-	return dead.size() < PARTY_MAX
+	return dead.size() < most
 
 
 func burn(id: String) -> Array:
