@@ -31,6 +31,7 @@ const FOE_ATK := 1.0
 ## name -> [role, health, blows], as the gate's own table has them
 const KINDS := {"Skeleton Guard": ["vanguard", 1.3, 0.9], "Crypt Ghoul": ["striker", 0.95, 1.25], "Drowned Priest": ["mender", 0.8, 0.8],
 	"Tunnel Rat": ["striker", 0.85, 1.1], "Crypt Legionnaire": ["vanguard", 1.4, 1.1], "Warren Bandit": ["striker", 0.85, 1.1], "Tannery Brute": ["vanguard", 1.3, 0.9],
+	"Ash Husk": ["vanguard", 1.35, 0.85], "Barrow Wight": ["striker", 0.9, 1.3], "Pyre Witch": ["mender", 0.8, 0.8],
 	"Thorn Troll": ["vanguard", 1.45, 0.9], "Rust Knight": ["striker", 0.95, 1.3], "Sap Weaver": ["mender", 0.8, 0.8],
 	"Plague-Year Mourner": ["vanguard", 1.4, 0.9], "Drowned Novice": ["striker", 0.95, 1.3], "Chained Lector": ["vanguard", 1.35, 0.95], "Ink Wraith": ["reaper", 1.0, 1.15], "Weeping Unnamed": ["reaper", 1.0, 1.1]}
 ## Those a gate's own calls to its side, as shares of their kind's health and blows; a gate that is not here calls them as its runs do.
@@ -206,6 +207,15 @@ static func rest(hero: float, others: float, mana: float) -> void:
 			m["hp"] = J.m_min_v([m.maxHp, J.m_round(J.n(m.hp) + J.n(m.maxHp) * others)])
 
 
+## The heat of the Barrow: everyone loses a share of full health, but nobody dies of it.
+static func scorch(share: float) -> void:
+	var P_: Dictionary = L_GameData.S.player
+	P_["hp"] = J.m_max_v([minf(1.0, J.n(P_.hp)), J.m_round(J.n(P_.hp) - L_GamePlayer.pMax() * share)])
+	for m in dead.values():
+		if J.n(m.hp) > 0.0:
+			m["hp"] = J.m_max_v([minf(1.0, J.n(m.hp)), J.m_round(J.n(m.hp) - J.n(m.maxHp) * share)])
+
+
 ## One of yours who fell gets up again, barely.
 static func mend(id: String, share: float) -> void:
 	if dead.has(id):
@@ -263,6 +273,7 @@ static func cmd(c: Dictionary) -> Dictionary:
 		"flee": over("fled")
 		"win": over("won")   # tests and pictures only
 		"rest": rest(float(c.hero), float(c.others), float(c.mana))
+		"scorch": scorch(float(c.share))
 		"mend": mend(str(c.id), float(c.hp))
 		"gone": gone(str(c.id))
 		"end":

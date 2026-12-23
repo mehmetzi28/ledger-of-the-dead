@@ -1100,15 +1100,19 @@ func _title_screen() -> void:
 	more.custom_minimum_size = Vector2(380, 0)
 	more.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	more.add_theme_constant_override("separation", 6)
-	var trials := VBoxContainer.new()   # one for each gate that has a night
+	var trials := GridContainer.new()   # a night to try in each gate, folded away
+	trials.columns = 2
 	trials.visible = false
 	trials.custom_minimum_size = Vector2(380, 0)
 	trials.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	trials.add_theme_constant_override("separation", 6)
+	trials.add_theme_constant_override("h_separation", 6)
+	trials.add_theme_constant_override("v_separation", 6)
 	big.call(T("One night in a gate"), func(): trials.visible = not trials.visible, T("A trial. Your saved game is not touched."))
-	col.add_child(trials)
 	for g in NightS.GATES:
-		trials.add_child(_button(NightS.TITLES[g], func(): _night_begin(g)))
+		var tb := _button(NightS.TITLES[g], func(): _night_begin(g))
+		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		trials.add_child(tb)
+	col.add_child(trials)
 	big.call(T("Bring a save"), func(): more.visible = not more.visible)
 	col.add_child(more)
 	for old in Saves.kept():   # games another one took the place of
@@ -3613,7 +3617,7 @@ func _shot() -> void:
 
 
 ## --shot --at=night[ --steps=W1,C1,...][ --seed=N][ --lang=tr]: the trial night after these presses: W a room to walk to
-## (M: the picture is taken on the way), C a choice (from 0), R/B/L what to do with a body, G burn one of yours by name, V win the fight, X flee it, U climb out.
+## (M: the picture is taken on the way), C a choice (from 0), D covers the lantern, R/B/L what to do with a body, G burn one of yours by name, V win the fight, X flee it, U climb out.
 func _night_play(steps: Array) -> void:
 	NightS.Place.rush = 12.0
 	if opts.has("own"):   # --own=day26: your four strongest of that save; H goes home
@@ -3633,6 +3637,7 @@ func _night_play(steps: Array) -> void:
 				_night.walk(int(a))
 				await get_tree().create_timer(0.5).timeout
 			"C": await _night.choose(int(a))
+			"D": await _night.cover()
 			"R": await _night.body("raise")
 			"B": await _night.body("burn")
 			"L": await _night.body("leave")
