@@ -71,6 +71,8 @@ jobs:
             "-- --smoke --do=dawnx;tab:garden;tab:workshop;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
             "-- --smoke --do=dawnx;tab:hforge;hfl:crit;hfs:relic;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
             "-- --smoke --do=dawnx;tab:tower;tab:trial;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --keys --do=tower:1 --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --keys --do=enter:0 --save=res://tests/fixtures/saves/day26.json" \
             "-- --smoke --do=gintro:on;enter:0 --save=new" \
           | godot/dev/par.sh "SMOKE OK" 300
 
