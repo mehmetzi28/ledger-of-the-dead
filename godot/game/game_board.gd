@@ -223,9 +223,6 @@ static func favPeek(v = null):
 	var L_ = J.g(J.gi(L_GameVillages.VILLAGES, v), "favors")
 	return {"w": w, "k": J.gi(L_, J.mod(L_GameRivalTrials.dayHash(w, (float(L_.size()) if L_ is Array else J.length_(L_)), (J.mc_indexOf(L_GameVillages.VIL_IDS, v) + 11.0)), (float(L_.size()) if L_ is Array else J.length_(L_)))), "done": 0.0}
 
-static func bdGate(c = null):
-	return ((c.get("g") if c is Dictionary else J.g(c, "g")) if ((c.get("g") if c is Dictionary else J.g(c, "g")) != null) else null)
-
 static func boardList():
 	if not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)):
 		return []

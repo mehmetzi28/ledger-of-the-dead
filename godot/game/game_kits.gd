@@ -365,9 +365,6 @@ static func echoOf(m = null):
 	var all := echoKits(m)
 	return all[0] if all.size() > 0 else null
 
-static func echoK(m = null):
-	return echoOf(m)
-
 static func echoDmg(m = null, tg = null) -> float:   # what the echoes make of a minion's blow
 	var S: Dictionary = L_GameData.S
 	var r = S.get("run")

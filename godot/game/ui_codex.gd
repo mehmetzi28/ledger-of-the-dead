@@ -579,22 +579,6 @@ static var _cx_now = null
 static func cxHash(k = null):
 	return L_Native.cxHash(k)
 
-static func cxHash__js(k = null):
-	var s = J.mc_replace(codexSection(k), J.re("\\d+", "g"), "")
-	var h = 5381.0
-	var i = 0.0
-	var _first1 = true
-	while true:
-		if not _first1:
-			i = J.n(i) + 1.0
-			pass
-		_first1 = false
-		if not (J.lt(i, (float(s.size()) if s is Array else J.length_(s)))):
-			break
-		h = J.bxor((J.n(h) * 33.0), J.mc_charCodeAt(s, i))
-		pass
-	return J.mc_toString(J.ushr(h, 0.0), 36.0)
-
 static func cxFresh(open = null):
 	if not J.t((CXS.get("v") if CXS is Dictionary else J.g(CXS, "v"))):
 		var _xs1 = J.exc_save()

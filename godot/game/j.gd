@@ -55,12 +55,6 @@ static func _lcg_next(_a = null) -> float:
 	lcg = (lcg * 1664525 + 1013904223) & 0xFFFFFFFF
 	return float(lcg) / 4294967296.0
 
-static func seed_dice(n_: int) -> void:
-	lcg = n_ & 0xFFFFFFFF
-	if lcg == 0: lcg = 1
-	_boot()
-	_B["Math"]["random"] = J._lcg_next
-
 static func clock(_a = null) -> float:
 	return now_ms if now_ms >= 0.0 else floor(Time.get_unix_time_from_system() * 1000.0)
 
@@ -353,14 +347,6 @@ static func eq(a, b) -> bool:   # ===
 	if (ta == TYPE_FLOAT and tb == TYPE_INT) or (ta == TYPE_INT and tb == TYPE_FLOAT): return float(a) == float(b)
 	return false
 
-static func leq(a, b) -> bool:   # ==
-	if a == null or b == null: return a == null and b == null
-	var ta := typeof(a)
-	var tb := typeof(b)
-	if ta == tb or ta == TYPE_ARRAY or tb == TYPE_ARRAY or ta == TYPE_DICTIONARY or tb == TYPE_DICTIONARY or ta == TYPE_OBJECT or tb == TYPE_OBJECT:
-		return eq(a, b)
-	return n(a) == n(b)
-
 static func _cmp_prim(a, b) -> int:   # -2: incomparable (NaN)
 	if typeof(a) == TYPE_STRING and typeof(b) == TYPE_STRING:
 		return -1 if a < b else (1 if a > b else 0)
@@ -402,7 +388,6 @@ static func u32(v) -> int: return i32(v) & 0xFFFFFFFF
 static func bor(a, b) -> float: return float(i32(i32(a) | i32(b)))
 static func band(a, b) -> float: return float(i32(i32(a) & i32(b)))
 static func bxor(a, b) -> float: return float(i32(i32(a) ^ i32(b)))
-static func bnot(a) -> float: return float(i32(~i32(a)))
 static func shl(a, b) -> float: return float(i32((i32(a) << (u32(b) & 31)) & 0xFFFFFFFF))
 static func shr(a, b) -> float: return float(i32(a) >> (u32(b) & 31))
 static func ushr(a, b) -> float: return float(u32(a) >> (u32(b) & 31))
@@ -454,16 +439,12 @@ static func m_random() -> float:
 	return 0.0 if v == null else n(v)   # a stub that returns null: null * 100 is 0 in JavaScript
 static func m_sin(x = null) -> float: return sin(n(x))
 static func m_cos(x = null) -> float: return cos(n(x))
-static func m_tan(x = null) -> float: return tan(n(x))
-static func m_atan(x = null) -> float: return atan(n(x))
 static func m_atan2(a = null, b = null) -> float: return atan2(n(a), n(b))
 static func m_exp(x = null) -> float: return exp(n(x))
 static func m_log(x = null) -> float:
 	var v := n(x)
 	if v < 0: return NAN
 	return log(v) if v > 0 else -INF
-static func m_log2(x = null) -> float: return m_log(x) / log(2.0)
-static func m_log10(x = null) -> float: return m_log(x) / log(10.0)
 static func m_cbrt(x = null) -> float:
 	var v := n(x)
 	return -pow(-v, 1.0 / 3.0) if v < 0 else pow(v, 1.0 / 3.0)
@@ -603,18 +584,6 @@ static func has_key(o, k) -> bool:   # k in o
 
 static func getter(f) -> JGetter: return JGetter.new(f)
 
-static func instance_of(a, b) -> bool:
-	if typeof(b) != TYPE_DICTIONARY: return false
-	var _mv13 = b.get("__name", "")
-	if _mv13 == "Array": return typeof(a) == TYPE_ARRAY
-	elif _mv13 == "Object": return typeof(a) == TYPE_DICTIONARY or typeof(a) == TYPE_ARRAY or typeof(a) == TYPE_OBJECT
-	elif _mv13 == "Set": return typeof(a) == TYPE_OBJECT and a is JSet
-	elif _mv13 == "Map": return typeof(a) == TYPE_OBJECT and a is JMap
-	elif _mv13 == "RegExp": return typeof(a) == TYPE_OBJECT and a is JRe
-	elif _mv13 == "Date": return typeof(a) == TYPE_OBJECT and a is JDate
-	elif _mv13 == "Error": return typeof(a) == TYPE_DICTIONARY and a.has("__error")
-	return false
-
 static func _mk(v) -> Variant:   # a Set/Map key (SameValueZero: every number a float)
 	if typeof(v) == TYPE_INT: return float(v)
 	return v
@@ -695,15 +664,6 @@ static func obj_spread(parts: Array) -> Dictionary:
 			for i in p.length(): r[str(i)] = p[i]
 	return r
 
-static func omit(o, taken: Array) -> Dictionary:
-	var r := {}
-	if typeof(o) == TYPE_DICTIONARY:
-		for k in o:
-			if not taken.has(k): r[k] = gi(o, k)
-	return r
-
-static func to_object(x = null) -> Variant: return {} if x == null else x
-
 # ------------------------------------------------------------------ arrays and iteration
 static func is_array(x = null) -> bool: return typeof(x) == TYPE_ARRAY
 
@@ -756,8 +716,6 @@ static func rest_args(a: Array) -> Array:
 	while not r.is_empty() and r.back() == null: r.pop_back()
 	return r
 
-static func spread_arg(a: Array) -> Variant: return a[0] if a.size() > 0 else null
-
 static func slice(o, i) -> Variant: return mc_slice(o, i)
 
 static func _args(list: Array) -> Array:   # the arguments passed, up to the first NA
@@ -798,8 +756,6 @@ static func fcall(f, args: Array) -> Variant:   # f(...args)
 	var k := c.get_argument_count()
 	if args.size() > k: return c.callv(args.slice(0, k))
 	return c.callv(args)
-
-static func apply(f, args) -> Variant: return fcall(f, to_array(args))
 
 static func new_call(f, args: Array) -> Variant: return fcall(f, args)
 
@@ -1747,7 +1703,6 @@ static func parse_float(x = null) -> float:
 	if t_.ends_with("Infinity"): return -INF if t_.begins_with("-") else INF
 	return t_.to_float()
 
-static func is_nan_(x = null) -> bool: return is_nan(n(x))
 static func is_na(x = null) -> bool: return typeof(x) == TYPE_STRING and x == NA
 static func is_finite_(x = null) -> bool:
 	var v := n(x)

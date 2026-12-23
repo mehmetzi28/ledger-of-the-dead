@@ -21,7 +21,6 @@ static var PLOG_TAB_NAMES = null
 static var MEM_SHOW = null
 static var BD_F = null
 static var WEEK_IC = null
-static var PS_CX_NAME = null
 static var GOAL_N = null
 
 static func _top():
@@ -68,7 +67,6 @@ static func _top():
 	MEM_SHOW = 30.0
 	BD_F = [["all", "All"], ["today", "Today"], ["week", "This week"], ["open", "Open"]]
 	WEEK_IC = J.data("ui_panels", "WEEK_IC")
-	PS_CX_NAME = J.data("ui_panels", "PS_CX_NAME")
 	GOAL_N = 3.0
 
 static func iico(d = null):
@@ -91,7 +89,7 @@ static func statsHTML(d = null, it = null):
 	return (J.mc_join(J.mc_map(J.mc_filter(J.call_static("Object", "keys", [(d.get("stats") if d is Dictionary else J.g(d, "stats"))]), _f1), _f2), "") + J.mc_join(J.mc_map((((it.get("ro") if it is Dictionary else J.g(it, "ro")) if (it is Array or it is Dictionary or (it and it == it)) else it) if J.t(((it.get("ro") if it is Dictionary else J.g(it, "ro")) if (it is Array or it is Dictionary or (it and it == it)) else it)) else []), _f3), ""))
 
 static func detl(k = null, sum = null, body = null, cls = null, keep = null):
-	return ((((((((((("<details class=\"more" + (" keep" if (keep is Array or keep is Dictionary or (keep and keep == keep)) else "")) + ((" " + J.s(cls)) if (cls is Array or cls is Dictionary or (cls and cls == cls)) else "")) + "\" data-det=\"") + J.s(k)) + "\"") + (" open" if (J.t((L_UiIcons.ui.get("det") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "det"))) and J.t(J.gi((L_UiIcons.ui.get("det") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "det")), k))) else "")) + "><summary>") + J.s((sum if (keep is Array or keep is Dictionary or (keep and keep == keep)) else (("<span class=\"more-1\">" + J.s(sum)) + "</span>")))) + ("" if L_Screens.native else " <span class=\"more-l\">Details</span>") + " <span class=\"more-h\">Hide details</span></summary><div class=\"more-b\">") + J.s(body)) + "</div></details>")
+	return ((((((((((("<details class=\"more" + (" keep" if (keep is Array or keep is Dictionary or (keep and keep == keep)) else "")) + ((" " + J.s(cls)) if (cls is Array or cls is Dictionary or (cls and cls == cls)) else "")) + "\" data-det=\"") + J.s(k)) + "\"") + (" open" if (J.t((L_UiIcons.ui.get("det") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "det"))) and J.t(J.gi((L_UiIcons.ui.get("det") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "det")), k))) else "")) + "><summary>") + J.s((sum if (keep is Array or keep is Dictionary or (keep and keep == keep)) else (("<span class=\"more-1\">" + J.s(sum)) + "</span>")))) + " <span class=\"more-h\">Hide details</span></summary><div class=\"more-b\">") + J.s(body)) + "</div></details>")
 
 static func brief(k = null, t = null, cls = null):
 	return (((((((((("<details class=\"more brief " + J.s((cls if (cls is Array or cls is Dictionary or (cls and cls == cls)) else "q-note"))) + "\" data-det=\"") + J.s(k)) + "\"") + (" open" if (J.t((L_UiIcons.ui.get("det") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "det"))) and J.t(J.gi((L_UiIcons.ui.get("det") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "det")), k))) else "")) + "><summary title=\"") + J.mc_replace(J.mc_replace(t, J.re("<[^>]+>", "g"), ""), J.re("\"", "g"), "&quot;")) + "\"><span class=\"more-l\">How it works</span><span class=\"more-h\">Hide</span></summary><div class=\"more-b\">") + J.s(t)) + "</div></details>")
@@ -292,8 +290,6 @@ static func statusHTML():
 			return L_UiIcons.sgl(g)
 		return (((((((("<div class=\"stat\"><div>" + J.s(detl(("st" + J.s((r[0] if r is Array and r.size() > 0 else J.gi(r, 0.0)))), (((("<b>" + J.s((r[1] if r is Array and r.size() > 1 else J.gi(r, 1.0)))) + "</b><span class=\"st-g\">") + J.mc_join(J.mc_map((r[3] if r is Array and r.size() > 3 else J.gi(r, 3.0)), _f3), "")) + "</span>"), ((("<small>" + J.s((r[2] if r is Array and r.size() > 2 else J.gi(r, 2.0)))) + "</small>") + ((("<small>Next point: " + J.s(statGain((r[0] if r is Array and r.size() > 0 else J.gi(r, 0.0))))) + "</small>") if (canAlloc is Array or canAlloc is Dictionary or (canAlloc and canAlloc == canAlloc)) else "")), "sdesc", 1.0))) + ((("<small class=\"gain\">Next: " + J.s(gainG((r[0] if r is Array and r.size() > 0 else J.gi(r, 0.0))))) + "</small>") if (canAlloc is Array or canAlloc is Dictionary or (canAlloc and canAlloc == canAlloc)) else "")) + "</div><span class=\"val\">") + J.s(J.gi(st, (r[0] if r is Array and r.size() > 0 else J.gi(r, 0.0))))) + ((("<small class=\"gb\"> +" + J.s(J.fcall(L_GameData.G, [(r[0] if r is Array and r.size() > 0 else J.gi(r, 0.0))]))) + "</small>") if J.t(J.fcall(L_GameData.G, [(r[0] if r is Array and r.size() > 0 else J.gi(r, 0.0))])) else "")) + "</span>") + ((((("<button class=\"plus\" data-a=\"alloc\" data-k=\"" + J.s((r[0] if r is Array and r.size() > 0 else J.gi(r, 0.0)))) + "\" aria-label=\"Add a point to ") + J.s((r[1] if r is Array and r.size() > 1 else J.gi(r, 1.0)))) + "\">+</button>") if (canAlloc is Array or canAlloc is Dictionary or (canAlloc and canAlloc == canAlloc)) else "<span class=\"plus-slot\"></span>")) + "</div>")
 	var _h = J.s((((((((((((((((((((((((((((((((((((((((((((("<section class=\"win\" aria-labelledby=\"h-status\"><h2 class=\"win-h\" id=\"h-status\">Status</h2>" + "\u0001<div class=\"id-row\"><div class=\"badge r") + J.s(ri)) + "\" title=\"Necromancer rank\">") + J.s(J.gi(L_GameData.RANKS, ri))) + "</div><div><div class=\"who\">Gravewalker</div>") + ((((((((((("<div class=\"faith-l " + J.s(L_GamePantheon.faithOf())) + "\" title=\"Devotion rank ") + J.s(L_GamePantheon.faithRank())) + " of ") + J.s(L_GamePantheon.DEV_RANKS)) + "\">") + J.s(J.g(J.gi(L_GamePantheon.FAITH, L_GamePantheon.faithOf()), "name"))) + " &middot; ") + J.s(L_GamePantheon.faithRank())) + "</div>") if J.t(L_GamePantheon.faithOf()) else "")) + ((((("<div class=\"ttl\" title=\"" + J.s(L_GamePlayer.buffTxt(J.g(J.gi(L_GamePlayer.TITLE, J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "sel")), "b")))) + "\">") + J.s(L_GamePlayer.titleName())) + "</div>") if J.t(L_GamePlayer.titleName()) else "")) + ((("<div class=\"ttl insc-l\" title=\"Inscribed titles\">" + J.mc_join(J.mc_map(L_GameCollection.inscList(), _f1), " &middot; ")) + "</div>") if J.t(J.length_(L_GameCollection.inscList())) else "")) + J.s(sealsHTML())) + "<div class=\"num dim\" style=\"font-size:12px\">Level ") + J.s((P_.get("lvl") if P_ is Dictionary else J.g(P_, "lvl")))) + "</div></div></div>") + "<div class=\"vials\">") + J.s(L_UiIcons.vial("HP", (P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")), L_GamePlayer.pMax(), "hp"))) + J.s(L_UiIcons.vial("Mana", (P_.get("mana") if P_ is Dictionary else J.g(P_, "mana")), L_GamePlayer.pMana(), "mp"))) + "</div>") + "<div class=\"xp-eng\">") + J.s(L_UiIcons.meter("XP", (P_.get("xp") if P_ is Dictionary else J.g(P_, "xp")), J.fcall(L_GameData.need, [(P_.get("lvl") if P_ is Dictionary else J.g(P_, "lvl"))]), "xp"))) + "</div>\u0002") + (((("<div class=\"chips\">" + ((((("<span class=\"chip pts\">" + J.s((P_.get("pts") if P_ is Dictionary else J.g(P_, "pts")))) + " unspent point") + ("s" if J.gt((P_.get("pts") if P_ is Dictionary else J.g(P_, "pts")), 1.0) else "")) + "</span>") if J.gt((P_.get("pts") if P_ is Dictionary else J.g(P_, "pts")), 0.0) else "")) + ((((("<span class=\"chip pts\">" + J.s((P_.get("sp") if P_ is Dictionary else J.g(P_, "sp")))) + " skill point") + ("s" if J.gt((P_.get("sp") if P_ is Dictionary else J.g(P_, "sp")), 1.0) else "")) + "</span>") if J.gt((P_.get("sp") if P_ is Dictionary else J.g(P_, "sp")), 0.0) else "")) + "</div>") if (J.gt((P_.get("pts") if P_ is Dictionary else J.g(P_, "pts")), 0.0) or J.gt((P_.get("sp") if P_ is Dictionary else J.g(P_, "sp")), 0.0)) else "")) + ((("<div class=\"chips\"><span class=\"chip mem-buff\" title=\"Honoured a fallen minion today\">Remembered: +" + J.s(J.m_round((J.n(L_GamePhasesTown.MEM_HP) * 100.0)))) + "% minion max HP until dawn</span></div>") if J.t(L_GamePhasesTown.remembered()) else "")) + J.s(L_UiProgression.pactChipsHTML())) + J.s(L_UiHero.phylHTML())) + J.s(L_UiHero.scarStripHTML())) + "\u0003<div class=\"stats\">") + J.mc_join(J.mc_map(rows, _f2), "")) + "</div>\u0004") + "<div class=\"derived\"><div>") + J.s(L_UiIcons.sgl("atk"))) + "<b>") + J.s(L_GamePlayer.pAtk())) + "</b></div><div>") + J.s(L_UiIcons.sgl("siph"))) + "<b>") + J.s(L_GamePlayer.pSiph())) + "</b></div><div>") + J.s(L_UiIcons.sgl("slot"))) + "<b>") + J.s(L_GamePlayer.slots())) + "</b></div></div>") + ((((((("<p class=\"cmd-line u-sub\" title=\"Command: your hero draws on the power of your three strongest minions\">Command: +" + J.s(L_GamePlayer.cmdAtk())) + " Strike, +") + J.s(L_GamePlayer.cmdSiph())) + " Siphon, +") + J.s(L_GamePlayer.cmdHp())) + " max HP</p>") if ((J.t(L_GamePlayer.cmdAtk()) or J.t(L_GamePlayer.cmdSiph())) or J.t(L_GamePlayer.cmdHp())) else "")) + ((((((("<p class=\"u-sub\" title=\"Endurance: Constitution in long fights (game-builds.js)\">Endurance: +" + J.s(J.div(J.m_round((J.div((J.n(L_GameData.CON_ENDURE) * J.n(L_GameData.A("constitution"))), 10.0) * 1000.0)), 10.0))) + "% damage a turn after turn ") + J.s(L_GameData.ENDURE_FROM)) + ", up to +") + J.s(J.m_round((J.n(L_GameData.CON_ENDURE_CAP) * 100.0)))) + "%</p>") if J.gt(L_GameData.A("constitution"), 0.0) else "")) + J.s(L_UiHero.buildLineHTML())) + "</section>"))
-	if not L_Screens.native:
-		return _h.replace("\u0001", "").replace("\u0002", "").replace("\u0003", "").replace("\u0004", "")
 	# R68: who you are and your four stats drawn; HP, mana and XP are on the hero's plate already
 	var rws := []
 	for r in rows:
@@ -324,21 +320,6 @@ static func questHTML():
 		return (((((((("<div class=\"q-row\"><span class=\"box" + (" on" if J.ge((r_1[1] if r_1 is Array and r_1.size() > 1 else J.gi(r_1, 1.0)), (r_1[2] if r_1 is Array and r_1.size() > 2 else J.gi(r_1, 2.0))) else "")) + "\"></span><span>") + J.s((r_1[0] if r_1 is Array and r_1.size() > 0 else J.gi(r_1, 0.0)))) + "</span><span class=\"num\">") + J.s(J.m_min_v([(r_1[1] if r_1 is Array and r_1.size() > 1 else J.gi(r_1, 1.0)), (r_1[2] if r_1 is Array and r_1.size() > 2 else J.gi(r_1, 2.0))]))) + "/") + J.s((r_1[2] if r_1 is Array and r_1.size() > 2 else J.gi(r_1, 2.0)))) + "</span></div>")
 	return ((((((((((("<section class=\"win" + J.s(L_Scenes.foldCls("quest"))) + "\" aria-labelledby=\"h-quest\"><h2 class=\"win-h\" id=\"h-quest\">Daily quest &middot; Day ") + J.s((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))) + "<span class=\"fold-sum\">") + ("claimed" if J.t((q.get("claimed") if q is Dictionary else J.g(q, "claimed"))) else ("ready to claim" if (done is Array or done is Dictionary or (done and done == done)) else (J.s(J.length_(J.mc_filter(rows, _f1))) + "/3")))) + "</span>") + J.s(L_Scenes.foldBtn("quest"))) + "</h2>") + J.mc_join(J.mc_map(rows, _f2), "")) + ("<p class=\"q-note ok\">Reward claimed for today.</p>" if J.t((q.get("claimed") if q is Dictionary else J.g(q, "claimed"))) else ("<button class=\"btn primary\" data-a=\"claim\">Claim reward</button>" if (done is Array or done is Dictionary or (done and done == done)) else (((("<p class=\"q-note\" title=\"Unfinished at dawn, it simply lapses.\">Reward: +" + J.s(L_GameData.QUEST_PTS)) + " stat point") + ("s" if J.gt(L_GameData.QUEST_PTS, 1.0) else "")) + " &middot; XP</p>")))) + "</section>")
 
-static func bountyHTML():
-	var list = L_GamePhasesTown.bounties()
-	var town = J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")
-	var _f1 = func(r = null):
-		return J.mc_join(J.mc_filter([(gold((r.get("g") if r is Dictionary else J.g(r, "g"))) if J.t((r.get("g") if r is Dictionary else J.g(r, "g"))) else ""), ("Grave Salts" if J.t((r.get("salt") if r is Dictionary else J.g(r, "salt"))) else ""), (dust((r.get("dust") if r is Dictionary else J.g(r, "dust"))) if J.t((r.get("dust") if r is Dictionary else J.g(r, "dust"))) else ""), ((("a " + J.s(J.gi(L_GameData.TIERS, J.gi(L_GameData.SET_TIER, L_GamePhasesTown.topGate())))) + " piece with bonus lines") if J.t((r.get("gear") if r is Dictionary else J.g(r, "gear"))) else "")], J.builtin("Boolean")), " + ")
-	var rw = _f1
-	var _f2 = func(b = null):
-		var _t3 = L_GamePhasesTown.bountyDone(b)
-		return ((not J.t((b.get("claimed") if b is Dictionary else J.g(b, "claimed")))) if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else _t3)
-	var _f4 = func(b_1 = null, i = null):
-		var got = J.m_min_v([L_GamePhasesTown.bountyGot(b_1), (b_1.get("n") if b_1 is Dictionary else J.g(b_1, "n"))])
-		var done = J.ge(got, (b_1.get("n") if b_1 is Dictionary else J.g(b_1, "n")))
-		return ((((((((((((("<div class=\"b-row" + (" claimed" if J.t((b_1.get("claimed") if b_1 is Dictionary else J.g(b_1, "claimed"))) else (" done" if (done is Array or done is Dictionary or (done and done == done)) else ""))) + "\"><span>") + J.s(J.mcall(J.gi(L_GamePhasesTown.BOUNTIES, (b_1.get("id") if b_1 is Dictionary else J.g(b_1, "id"))), "t", [(b_1.get("n") if b_1 is Dictionary else J.g(b_1, "n"))]))) + "</span><span class=\"num\">") + J.s(got)) + "/") + J.s((b_1.get("n") if b_1 is Dictionary else J.g(b_1, "n")))) + "</span>") + "<span class=\"u-sub\">") + ("Claimed." if J.t((b_1.get("claimed") if b_1 is Dictionary else J.g(b_1, "claimed"))) else ("Pays " + J.s(J.fcall(rw, [(b_1.get("rw") if b_1 is Dictionary else J.g(b_1, "rw"))]))))) + "</span>") + ((((("<button class=\"btn small primary\" data-a=\"claimb\" data-k=\"" + J.s(i)) + "\"") + (" disabled title=\"Your bag is full\"" if (J.t(J.g((b_1.get("rw") if b_1 is Dictionary else J.g(b_1, "rw")), "gear")) and J.ge(J.length_((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv"))), L_GameData.bagMax())) else "")) + ">Claim</button>") if (((done is Array or done is Dictionary or (done and done == done)) and not J.t((b_1.get("claimed") if b_1 is Dictionary else J.g(b_1, "claimed")))) and (town is Array or town is Dictionary or (town and town == town))) else "")) + "</div>")
-	return (((((((((("<section class=\"win" + J.s(L_Scenes.foldCls("bounty"))) + "\" aria-labelledby=\"h-bty\"><h2 class=\"win-h\" id=\"h-bty\">Bounty board<span class=\"fold-sum\">") + J.s(J.length_(J.mc_filter(list, _f2)))) + " ready</span>") + J.s(L_Scenes.foldBtn("bounty"))) + "</h2>") + J.mc_join(J.mc_map(list, _f4), "")) + J.s(brief("bty", (("Up to " + J.s(L_GamePhasesTown.BOUNTY_N)) + " contracts; a new one goes up each dawn while there is room. They never expire. Claim finished ones in town."), "q-note"))) + J.s(L_UiTown.commHTML())) + "</section>")
-
 static func notesHTML():
 	var tip = (not not J.t(L_GameSkillsMarket.currentTip()))
 	var _f1 = func(n = null):
@@ -360,13 +341,10 @@ static func notesHTML():
 	if not J.t((float(ns.size()) if ns is Array else J.length_(ns))):
 		return ""
 	var all = ((L_UiIcons.ui.get("notesAll") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "notesAll")) if J.t((L_UiIcons.ui.get("notesAll") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "notesAll"))) else J.le((float(ns.size()) if ns is Array else J.length_(ns)), NOTE_N))
-	if L_Screens.native:   # R69: the notices as signed cards; their words (and links) laid out from the page
-		var shown = (ns if (all is Array or all is Dictionary or (all and all == all)) else J.mc_slice(ns, 0.0, NOTE_N))
-		var acts := ((((("<button class=\"linkbtn\" data-a=\"notesall\" aria-expanded=\"" + J.s(all)) + "\">") + ("Show fewer" if (all is Array or all is Dictionary or (all and all == all)) else (("Show all (" + J.s((float(ns.size()) if ns is Array else J.length_(ns)))) + ")"))) + "</button>") if J.gt((float(ns.size()) if ns is Array else J.length_(ns)), NOTE_N) else "") + "<button class=\"linkbtn\" data-a=\"dismiss\">Dismiss</button>"
-		return L_Screens.notes_place(shown, acts)
-	var _f4 = func(n_2 = null):
-		return (((("<div class=\"note " + J.s((n_2.get("c") if n_2 is Dictionary else J.g(n_2, "c")))) + "\"><span>") + J.s((n_2.get("m") if n_2 is Dictionary else J.g(n_2, "m")))) + "</span></div>")
-	return (((("<div class=\"notes\">" + J.mc_join(J.mc_map((ns if (all is Array or all is Dictionary or (all and all == all)) else J.mc_slice(ns, 0.0, NOTE_N)), _f4), "")) + "<div class=\"note-acts\">") + ((((("<button class=\"linkbtn\" data-a=\"notesall\" aria-expanded=\"" + J.s(all)) + "\">") + ("Show fewer" if (all is Array or all is Dictionary or (all and all == all)) else (("Show all (" + J.s((float(ns.size()) if ns is Array else J.length_(ns)))) + ")"))) + "</button>") if J.gt((float(ns.size()) if ns is Array else J.length_(ns)), NOTE_N) else "")) + "<button class=\"linkbtn\" data-a=\"dismiss\">Dismiss</button></div></div>")
+	# R69: the notices as signed cards; their words (and links) laid out from the page
+	var shown = (ns if (all is Array or all is Dictionary or (all and all == all)) else J.mc_slice(ns, 0.0, NOTE_N))
+	var acts := ((((("<button class=\"linkbtn\" data-a=\"notesall\" aria-expanded=\"" + J.s(all)) + "\">") + ("Show fewer" if (all is Array or all is Dictionary or (all and all == all)) else (("Show all (" + J.s((float(ns.size()) if ns is Array else J.length_(ns)))) + ")"))) + "</button>") if J.gt((float(ns.size()) if ns is Array else J.length_(ns)), NOTE_N) else "") + "<button class=\"linkbtn\" data-a=\"dismiss\">Dismiss</button>"
+	return L_Screens.notes_place(shown, acts)
 
 static func armorTag(a = null):
 	var p = J.m_round((J.n(a) * 100.0))
@@ -747,27 +725,6 @@ static func psClothHTML():
 		return (((((("<button class=\"btn small\" data-a=\"pscloth\" data-k=\"" + J.s(id_1)) + "\"") + (((" disabled title=\"" + J.s(w)) + "\"") if (w is Array or w is Dictionary or (w and w == w)) else "")) + ">") + J.s(J.g(J.gi(L_GameBrew.BREWS, id_1), "name"))) + "</button>")
 	return (((("<div class=\"chips\"><span class=\"u-sub\">Banner cloth (" + J.s(L_GamePurse.PS_CLOTH)) + " parts):</span>") + J.mc_join(J.mc_map(ids, _f2), "")) + "</div>")
 
-static func psCvHTML():
-	if not (L_GamePurse.PURSE_ON is Array or L_GamePurse.PURSE_ON is Dictionary or (L_GamePurse.PURSE_ON and L_GamePurse.PURSE_ON == L_GamePurse.PURSE_ON)):
-		return ""
-	var _f1 = func(k = null):
-		return J.mcall(J.gi(L_GamePurse.PURSE_CV, k), "on", [])
-	var L_ = J.mc_filter(L_GamePurse.PS_CV_IDS, _f1)
-	if not J.t((float(L_.size()) if L_ is Array else J.length_(L_))):
-		return ""
-	var _f2 = func(k_1 = null):
-		var C = J.gi(L_GamePurse.PURSE_CV, k_1)
-		var w = L_GamePurse.psCvWhy(k_1)
-		var used = L_GamePurse.psCvUsed(k_1)
-		return (((((((((((("<div class=\"tt-row\"><div><h4>" + J.s((C.get("name") if C is Dictionary else J.g(C, "name")))) + "</h4><div class=\"u-sub\">For ") + J.s((C.get("tk") if C is Dictionary else J.g(C, "tk")))) + ".") + (" Traded this week." if (used is Array or used is Dictionary or (used and used == used)) else "")) + "</div></div><div class=\"btns\" style=\"margin:0\"><button class=\"btn small primary\" data-a=\"pscv\" data-k=\"") + J.s(k_1)) + "\"") + (" disabled" if (w is Array or w is Dictionary or (w and w == w)) else "")) + ">") + ("Traded" if (used is Array or used is Dictionary or (used and used == used)) else "Trade")) + "</button></div></div>")
-	return (("<p class=\"group-h\">The converter</p><div class=\"items\">" + J.mc_join(J.mc_map(L_, _f2), "")) + "</div>")
-
-static func psCutBtn(b = null):
-	if (not (L_GamePurse.PURSE_ON is Array or L_GamePurse.PURSE_ON is Dictionary or (L_GamePurse.PURSE_ON and L_GamePurse.PURSE_ON == L_GamePurse.PURSE_ON)) or not (L_GameWorkshop.CONS_ON is Array or L_GameWorkshop.CONS_ON is Dictionary or (L_GameWorkshop.CONS_ON and L_GameWorkshop.CONS_ON == L_GameWorkshop.CONS_ON))):
-		return ""
-	var w = L_GamePurse.psCutWhy(b)
-	return (((((((("<button class=\"btn small\" data-a=\"pscut\" data-k=\"" + J.s(b)) + "\"") + (((" disabled title=\"" + J.s(w)) + "\"") if (w is Array or w is Dictionary or (w and w == w)) else "")) + ">Cut into ") + J.s(L_GamePurse.PS_CUT)) + " parts &middot; ") + J.s(L_GamePit.PIT_BODY)) + " tokens</button>")
-
 static func psHfHTML():
 	if ((not (L_GamePurse.PURSE_ON is Array or L_GamePurse.PURSE_ON is Dictionary or (L_GamePurse.PURSE_ON and L_GamePurse.PURSE_ON == L_GamePurse.PURSE_ON)) or not J.t((L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit")))) or not J.t(J.g((L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit")), "hfl"))):
 		return ""
@@ -948,11 +905,8 @@ static func goalsHTML():
 	var n = nextObjective()
 	if (not J.t((float(g.size()) if g is Array else J.length_(g))) and not (n is Array or n is Dictionary or (n and n == n))):
 		return ""
-	if L_Screens.native:   # R68: the goals as drawn cards; the heading (and its fold) stays the page's
-		return (((("<section class=\"win goals" + J.s(L_Scenes.foldCls("goal"))) + "\" aria-labelledby=\"h-goal\"><h2 class=\"win-h\" id=\"h-goal\">What next<span class=\"fold-sum\">") + J.s(((float(g.size()) if g is Array else J.length_(g)) + (1.0 if (n is Array or n is Dictionary or (n and n == n)) else 0.0)))) + "</span>" + J.s(L_Scenes.foldBtn("goal")) + "</h2>" + L_Screens.goals_place(g, n) + "</section>")
-	var _f1 = func(x = null):
-		return (((((("<li><span>" + J.s((x.get("t") if x is Dictionary else J.g(x, "t")))) + "</span><button class=\"btn small\" data-a=\"goal\" data-k=\"") + J.s((x.get("k") if x is Dictionary else J.g(x, "k")))) + "\">") + J.s((x.get("b") if x is Dictionary else J.g(x, "b")))) + "</button></li>")
-	return (((((((((("<section class=\"win goals" + J.s(L_Scenes.foldCls("goal"))) + "\" aria-labelledby=\"h-goal\"><h2 class=\"win-h\" id=\"h-goal\">What next<span class=\"fold-sum\">") + J.s(((float(g.size()) if g is Array else J.length_(g)) + (1.0 if (n is Array or n is Dictionary or (n and n == n)) else 0.0)))) + "</span>") + J.s(L_Scenes.foldBtn("goal"))) + "</h2>") + ((((((("<button class=\"next-obj\" data-a=\"goal\" data-k=\"" + J.s((n.get("k") if n is Dictionary else J.g(n, "k")))) + "\"><b>Next objective</b><span>") + J.s((n.get("t") if n is Dictionary else J.g(n, "t")))) + "</span><span class=\"next-go\">") + J.s((n.get("b") if n is Dictionary else J.g(n, "b")))) + "</span></button>") if (n is Array or n is Dictionary or (n and n == n)) else "")) + "<ul class=\"goal-list\">") + J.mc_join(J.mc_map(g, _f1), "")) + "</ul></section>")
+	# R68: the goals as drawn cards; the heading (and its fold) stays the page's
+	return (((("<section class=\"win goals" + J.s(L_Scenes.foldCls("goal"))) + "\" aria-labelledby=\"h-goal\"><h2 class=\"win-h\" id=\"h-goal\">What next<span class=\"fold-sum\">") + J.s(((float(g.size()) if g is Array else J.length_(g)) + (1.0 if (n is Array or n is Dictionary or (n and n == n)) else 0.0)))) + "</span>" + J.s(L_Scenes.foldBtn("goal")) + "</h2>" + L_Screens.goals_place(g, n) + "</section>")
 
 static func goGoal(k = null):
 	var a = J.mc_split(J.s((k if (k is Array or k is Dictionary or (k and k == k)) else "")), "|")
@@ -963,7 +917,7 @@ static func goGoal(k = null):
 		J.mcall(L_UiInput.ACTIONS, "gsub", [(a[1] if a is Array and a.size() > 1 else J.gi(a, 1.0))])
 		pass
 	var id = J.gi({"bounty": "h-bty", "quest": "h-quest", "status": "h-status"}, (a[2] if a is Array and a.size() > 2 else J.gi(a, 2.0)))
-	if L_Screens.native and (id is String) and id in ["h-bty", "h-quest"]:   # B7: nothing to scroll to: the Board opens over the page
+	if (id is String) and id in ["h-bty", "h-quest"]:   # B7: nothing to scroll to: the Board opens over the page
 		L_Screens.board_toggle()
 		return
 	if (id is Array or id is Dictionary or (id and id == id)):

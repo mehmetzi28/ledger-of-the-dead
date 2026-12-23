@@ -389,17 +389,6 @@ static func wxDawn():
 		L_GamePlayer.tally("years")
 		pass
 
-static func wxWin(r = null):
-	if (not (WX_ON is Array or WX_ON is Dictionary or (WX_ON and WX_ON == WX_ON)) or not (r is Array or r is Dictionary or (r and r == r))):
-		return null
-	var w = wxNow()
-	if (w is String and w == "storm"):
-		L_GamePlayer.tally("stormWins")
-		pass
-	if (w is String and w == "snow"):
-		L_GamePlayer.tally("snowWins")
-		pass
-
 static func wxRaised():
 	if ((WX_ON is Array or WX_ON is Dictionary or (WX_ON and WX_ON == WX_ON)) and J.t(wxIs("bloodrain"))):
 		L_GamePlayer.tally("bloodRaised")
@@ -614,4 +603,3 @@ static func wxSysCxHTML():
 	var _f3 = func(r_1 = null):
 		return L_UiCodex.cxRow(((J.s(J.fcall(nm, [r_1])) + ": ") + J.s(J.gi(WX_SYS_NAME, (r_1.get("sys") if r_1 is Dictionary else J.g(r_1, "sys"))))), (r_1.get("t") if r_1 is Dictionary else J.g(r_1, "t")))
 	return ("<p class=\"group-h\">The seasons and the weather in every house</p>" + J.s(L_UiCodex.cxList(J.mc_map(WX_SYS, _f3))))
-

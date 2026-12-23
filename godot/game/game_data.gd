@@ -1177,9 +1177,6 @@ static func minionType(m = null):   # the damage type a minion strikes with
 		if J.t(L_GameSkillsMarket.hasTrait(m, by[0])): return by[1]
 	return "phys"
 
-static func resWord(v = null):
-	return ("very weak" if J.le(v, (-0.5)) else ("weak" if J.lt(v, 0.0) else ("resists strongly" if J.ge(v, 0.5) else "resists")))
-
 static func rnd(a = null, b = null):
 	return J.add(a, (J.m_random() * (J.n(b) - J.n(a))))
 

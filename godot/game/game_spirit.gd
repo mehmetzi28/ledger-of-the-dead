@@ -162,18 +162,12 @@ static func spiritParse(k = null):
 static func spiritBoss(n = null):
 	return L_GameData.bossKind(n)
 
-static func spiritKit(n = null):
-	return (null if J.t(spiritBoss(n)) else (J.gi(L_GameKits.KIT_OF, n) if J.t(J.gi(L_GameKits.KIT_OF, n)) else null))
-
 static func spiritOk(n = null):
 	var _t2 = (not not (n is Array or n is Dictionary or (n and n == n)))
 	if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)):
 		var _t3 = spiritBoss(n)
 		_t2 = (_t3 if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else (not not J.t(J.gi(L_GameKits.KIT_OF, n))))
 	return _t2
-
-static func spiritName(n = null):
-	return (("" if J.t(spiritBoss(n)) else "") + J.s(n))
 
 static func lanternCap():
 	return J.add(J.add(J.add(LANTERN, (LANTERN_ALT if J.ge(L_GamePhasesTown.bl("altar"), LANTERN_ALT_LV) else 0.0)), L_GamePurse.rsLantern()), L_GameWx.wxK("spirit", "lantern", 0.0))
@@ -915,4 +909,3 @@ static func spellFix(g = null):
 			J.del(g, "wisps")
 			pass
 		pass
-

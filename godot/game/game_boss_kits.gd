@@ -62,9 +62,6 @@ static func _top():
 		return J.lt(((e_2.get("edicts") if e_2 is Dictionary else J.g(e_2, "edicts")) if J.t((e_2.get("edicts") if e_2 is Dictionary else J.g(e_2, "edicts"))) else 0.0), BK_EDICTS)
 	kitNeeds = {"graft": _f1, "feed": _f2, "edict": _f3}
 
-static func bossKitOf(e = null):
-	return ((J.gi(BOSS_KIT, (e.get("base") if e is Dictionary else J.g(e, "base"))) if J.t(J.gi(BOSS_KIT, (e.get("base") if e is Dictionary else J.g(e, "base")))) else null) if (((e is Array or e is Dictionary or (e and e == e)) and not J.t((e.get("secret") if e is Dictionary else J.g(e, "secret")))) and not J.t((e.get("tw") if e is Dictionary else J.g(e, "tw")))) else null)
-
 static func giveKit(e = null, moves = null):
 	if not (BOSS_KITS_ON is Array or BOSS_KITS_ON is Dictionary or (BOSS_KITS_ON and BOSS_KITS_ON == BOSS_KITS_ON)):
 		return e
@@ -697,12 +694,6 @@ static func mites(e = null):
 		return ((o.get("mite") if o is Dictionary else J.g(o, "mite")) if J.t((not J.eq(o, e))) else (not J.eq(o, e)))
 	return J.mc_filter(L_GameRuns.liveFoes(), _f1)
 
-static func sigOf(e = null):
-	var _f1 = func(m = null):
-		var _t2 = J.mc_includes(WARDEN_SIG, m)
-		return (_t2 if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else (m is String and m == "otherhalf"))
-	return (J.mc_filter((e.get("kit") if e is Dictionary else J.g(e, "kit")), _f1) if (J.t((e.get("tw") if e is Dictionary else J.g(e, "tw"))) and J.t((e.get("kit") if e is Dictionary else J.g(e, "kit")))) else [])
-
 static func halfOn(e = null, h = null):
 	return J.eq((e.get("half") if e is Dictionary else J.g(e, "half")), h)
 
@@ -1183,4 +1174,3 @@ static func bossChip2(e = null):
 			pass
 		pass
 	return J.add(h, L_GameAbbey.hungerChip(e))
-

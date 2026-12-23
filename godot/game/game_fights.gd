@@ -280,24 +280,6 @@ static func pitStepFix(p = null, o = null):
 		else: J.sk(o, "step", {"u": J.mc_filter((s.get("u") if s is Dictionary else J.g(s, "u")), _f2), "o": J.mc_slice((s.get("o") if s is Dictionary else J.g(s, "o")), 0.0, L_GamePit.PIT_TURNS), "b": J.m_max_v([0.0, J.bor((s.get("b") if s is Dictionary else J.g(s, "b")), 0.0)])})
 		pass
 
-static func pitStepHTML():
-	var v = pitStepView()
-	var st = pitStepSt()
-	if (not (v is Array or v is Dictionary or (v and v == v)) or not (st is Array or st is Dictionary or (st and st == st))):
-		return ""
-	var n = J.length_((st.get("o") if st is Dictionary else J.g(st, "o")))
-	var _f1 = func(u = null):
-		return (((("<div class=\"tt-row\"><div><h4>" + J.s((u.get("n") if u is Dictionary else J.g(u, "n")))) + "</h4><div class=\"u-sub\">") + ((((J.s(J.m_round((u.get("hp") if u is Dictionary else J.g(u, "hp")))) + " / ") + J.s((u.get("maxHp") if u is Dictionary else J.g(u, "maxHp")))) + " HP") if J.gt((u.get("hp") if u is Dictionary else J.g(u, "hp")), 0.0) else "Down")) + "</div></div></div>")
-	var bar = _f1
-	var _f2 = func(x = null):
-		return J.eq((x[0] if x is Array and x.size() > 0 else J.gi(x, 0.0)), n)
-	var last = J.mc_filter((v.get("log") if v is Dictionary else J.g(v, "log")), _f2)
-	var _f3 = func(x_1 = null):
-		return (((("<div class=\"u-sub\">" + J.s((x_1[1] if x_1 is Array and x_1.size() > 1 else J.gi(x_1, 1.0)))) + " ") + ("falls" if J.eq((x_1[2] if x_1 is Array and x_1.size() > 2 else J.gi(x_1, 2.0)), "falls") else ((((J.s((x_1[2] if x_1 is Array and x_1.size() > 2 else J.gi(x_1, 2.0))) + " ") + J.s((x_1[3] if x_1 is Array and x_1.size() > 3 else J.gi(x_1, 3.0)))) + " for ") + J.s((x_1[4] if x_1 is Array and x_1.size() > 4 else J.gi(x_1, 4.0)))))) + "</div>")
-	var _f4 = func(k = null):
-		return (((((("<button class=\"btn small\" data-a=\"pitturn\" data-k=\"" + J.s(k)) + "\" title=\"") + J.s(J.g(J.gi(L_GamePit.PIT_TAC, k), "d"))) + "\">") + J.s(J.g(J.gi(L_GamePit.PIT_TAC, k), "name"))) + "</button>")
-	return ((((((((((("<p class=\"group-h\">Turn by turn &middot; turn " + J.s(J.add(n, 1.0))) + "</p><div class=\"items\">") + J.mc_join(J.mc_map((v.get("mine") if v is Dictionary else J.g(v, "mine")), bar), "")) + "</div><p class=\"group-h\">Against</p><div class=\"items\">") + J.mc_join(J.mc_map((v.get("foes") if v is Dictionary else J.g(v, "foes")), bar), "")) + "</div>") + ((("<div class=\"pit-log\">" + J.mc_join(J.mc_map(last, _f3), "")) + "</div>") if J.t((float(last.size()) if last is Array else J.length_(last))) else "")) + "<p class=\"q-note\">This turn's order:</p><div class=\"chips\">") + J.mc_join(J.mc_map(J.call_static("Object", "keys", [L_GamePit.PIT_TAC]), _f4), "")) + "</div>") + "<div class=\"btns\"><button class=\"btn small\" data-a=\"pitall\">Resolve at once</button></div>")
-
 static func fgCxHTML():
 	return ("<p class=\"group-h\">Fights one action can't skip</p>" + J.s(L_UiCodex.cxList([L_UiCodex.cxRow("The phase gate", (((("<span>A boss with its second phase still to come holds at the line against one action: the rest of the blow is lost, and it falls further only after it has acted once.</span> <span>Siege bosses from tier " + J.s(RANK_TIER)) + ", gate bosses at Brutal and Nightmare, Tower wardens from floor ") + J.s(PG_TW_FLOOR)) + " and Rift guardians.</span>")), L_UiCodex.cxRow("Two ranks", (("<span>From siege tier " + J.s(RANK_TIER)) + ", a wave comes in two ranks: the vanguards, Shieldwalls and the boss at once, the rest at the start of turn 2.</span> <span>A Relic Bearer's banner keeps its rank from the first lethal blow, once each, while it stands.</span>")), L_UiCodex.cxRow("The Purge", (("<span>" + J.s(PURGE_WAVES)) + " waves of two ranks.</span> <span>The Grand Inquisitor holds at 66% and at 33%: Absolution, then the Last Rite.</span>")), L_UiCodex.cxRow("A Brutal court", "At Brutal and Nightmare, a gate boss is joined by one of its court on turn 2."), L_UiCodex.cxRow("The crypt's initiative", "In a vault, on the stairs, or where your posts outrank the band, your posts strike first."), L_UiCodex.cxRow("Turn by turn in the Pit", "<span>A bout can be fought one turn at a time, with a new order each turn.</span> <span>Resolve at once keeps the last order to the end.</span>")])))
 

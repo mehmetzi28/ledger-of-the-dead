@@ -2212,9 +2212,6 @@ static func setsB(k = null) -> Array:   # [setB(k), usetB(k)]
 static func setB(k = null):
 	return setsB(k)[0]
 
-static func usetB(k = null):
-	return setsB(k)[1]
-
 static func _setB(worn, k):
 	var n = 0.0
 	var cs := _set_counts(worn)

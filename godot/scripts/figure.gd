@@ -7,8 +7,6 @@ signal clicked(key: String)
 signal hovered(key: String, on: bool)
 
 const BONE := Color("d9cfb8")
-const FOE_RIM := Color("6e2419")
-const ALLY_RIM := Color("3f5230")
 const GOLD := Color("c9a24a")
 const RIM_ALLY := Color("6f9a46")
 const RIM_FOE := Color("c0402e")
@@ -691,13 +689,6 @@ func idle(t: float) -> void:
 	else:
 		_body.rotation.z = 0.035 * sin(t * 1.1 + _phase)
 		_body.rotation.x = 0.02 * sin(t * 0.8 + _phase * 1.3)
-
-
-func set_highlight(on: bool) -> void:
-	for m in _mats:
-		m.rim_enabled = on
-		m.rim = 1.0
-		m.rim_tint = 0.2
 
 
 func _on_input(_cam: Node, event: InputEvent, _pos: Vector3, _n: Vector3, _idx: int) -> void:

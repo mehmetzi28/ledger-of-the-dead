@@ -16,11 +16,6 @@ var _gd: Script = null   # the rules' runtime (res://game/j.gd)
 var _gd_bridge = null
 
 
-## The folder that holds the godot project (the repository while developing).
-func repo_root() -> String:
-	return ProjectSettings.globalize_path("res://").path_join("..").simplify_path()
-
-
 const ORDER := "res://game/rules_order.gd"
 var _bg := false
 

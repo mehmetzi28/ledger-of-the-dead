@@ -370,14 +370,6 @@ static func famDone(f = null):
 		if not J.t(J.gi(got, id)): return false
 	return true
 
-static func famDone__js(f = null):
-	var _f1 = func(t = null):
-		return J.eq(famOf(t), f)
-	var _f2 = func(t_1 = null):
-		return J.gi(J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "got"), (t_1.get("id") if t_1 is Dictionary else J.g(t_1, "id")))
-	var _t3 = (not not (((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")))) and J.t(J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "got"))))
-	return (J.mc_every(J.mc_filter(L_GamePlayer.TITLES, _f1), _f2) if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else _t3)
-
 static func cosOwned(kind = null, id = null):
 	var c = (J.gi(J.gi(COS, kind), id) if J.t(J.gi(COS, kind)) else J.gi(COS, kind))
 	if not (c is Array or c is Dictionary or (c and c == c)):

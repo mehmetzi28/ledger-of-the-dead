@@ -16,7 +16,6 @@ static var ORDER_KEY = null
 static var ANS_M = null
 static var ANS_S = null
 static var AV_SORTS = null
-static var QG_N = null
 static var FELL_DOT = null
 static var FELL_C = null
 
@@ -64,8 +63,6 @@ static func _top():
 			_t22 = ((J.length_(L_GameScars.scarsL()) > 0.0) or (not not J.t(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "scarP"))))
 		return _t22
 	HOMES = [{"id": "h-valley", "name": "The Valley", "subs": [["gates", "Gates"], ["vmap", "Map"], ["tower", "Tower", _f1], ["rift", _f2, _f3], ["trial", _f4, _f5], ["war", _f6, J.fv(warOpen)]]}, {"id": "h-army", "name": "The Army", "n": _f7, "subs": [["army", "Army"], ["charms", "Charms", _f8], ["fuse", "Flesh Pit"], ["workshop", "Workshop", _f9], ["garden", "Garden", _f10]]}, {"id": "h-necro", "name": "The Necropolis", "subs": [["town", "Buildings", _f11], ["market", "Market"], ["bm", "Black market", _f12], ["pit", "The Pit", _f13], ["crypt", "The crypt", _f14], ["library", "Library", _f15], ["pantheon", "Temple", _f17]]}, {"id": "h-hero", "name": "The Hero", "n": _f18, "subs": [["skills", "Skills"], ["gear", "Gear"], ["hforge", "Heartforge"], ["brew", "Brewing", _f19], ["scars", "Scars", _f20], ["purse", "Purse"]]}, J.data("ui_screens", "HOMES[4]")]
-	for x in J.g(HOMES[4], "subs"):   # B5: natively these two are a view of the Records and a page of the Codex
-		if x[0] in ["hist", "help"]: x.append(func(): return not L_Screens.native)
 	LEDGER = J.g((HOMES[4] if HOMES is Array and HOMES.size() > 4 else J.gi(HOMES, 4.0)), "subs")
 	TAB_ALIAS = {"play": "rec", "ledger": "h-ledger"}
 	GSUB_TAB = {"open": "gates", "valley": "vmap", "war": "war", "rift": "rift", "trial": "trial"}
@@ -83,79 +80,55 @@ static func _top():
 	var _f29 = func():
 		return L_UiArmy.armyTabHTML()
 	var _f30 = func():
-		if L_Screens.native: return L_ScreensArmy.charms_html()   # B3
-		return L_UiArmy.charmsHTML()
+		return L_ScreensArmy.charms_html()   # B3
 	var _f31 = func():
 		return L_UiArmy.fleshPitHTML()
 	var _f32 = func():
-		if L_Screens.native: return L_ScreensArmy.workshop_html()   # B3
-		return winP("ws", "The Bone Workshop", L_UiArmy.wsHTML())
+		return L_ScreensArmy.workshop_html()   # B3
 	var _f33 = func():
-		if L_Screens.native: return L_ScreensArmy.garden_html()   # B3
-		var _f34 = func(x = null, i = null):
-			return (((((((("<div class=\"b-row\"><span>" + J.s(J.g((x.get("c") if x is Dictionary else J.g(x, "c")), "name"))) + " &middot; Lv ") + J.s(J.g((x.get("c") if x is Dictionary else J.g(x, "c")), "lvl"))) + "</span><span class=\"u-sub\">kept at the Embalmery</span><button class=\"btn small\" data-a=\"plant\" data-k=\"") + J.s(i)) + "\"") + ("" if J.lt(J.length_(L_GameGarden.gardenL()), L_GameGarden.gardenPlots()) else " disabled title=\"Every plot is taken\"")) + ">Plant</button></div>")
-		return winP("gd", "The grave garden", (J.mc_join(J.mc_map(((L_GameData.S.get("embalm") if L_GameData.S is Dictionary else J.g(L_GameData.S, "embalm")) if J.t((L_GameData.S.get("embalm") if L_GameData.S is Dictionary else J.g(L_GameData.S, "embalm"))) else []), _f34), "") + J.s(L_UiArmy.gardenHTML())))
+		return L_ScreensArmy.garden_html()   # B3
 	var _f35 = func():
 		return L_UiTown.buildHTML()
 	var _f36 = func():
 		return L_Screens.market_html()   # R55: the native market's place, or the web page
 	var _f37 = func():
-		if L_Screens.native: return L_Screens.bm_html()   # B2
-		return winP("bm", "Black market", L_UiTown.bmHTML(J.ge(J.length_((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv"))), L_GameData.bagMax())))
+		return L_Screens.bm_html()   # B2
 	var _f38 = func():
-		if L_Screens.native: return L_ScreensHouses.pit_html()   # B6
-		return L_UiTown.pitHTML()
+		return L_ScreensHouses.pit_html()   # B6
 	var _f39 = func():
-		if L_Screens.native: return L_ScreensHouses.crypt_html()   # B6
-		return L_UiTown.cryptHTML()
+		return L_ScreensHouses.crypt_html()   # B6
 	var _f40 = func():
-		if L_Screens.native: return L_ScreensHouses.library_html()   # B6
-		var _t41 = L_UiTown.apprHTML()
-		return J.add(winP("lib", "The Library", (_t41 if (_t41 is Array or _t41 is Dictionary or (_t41 and _t41 == _t41)) else "<p class=\"lede\">Apprentices come to the Library at level 2.</p>")), L_UiTown.researchHTML())
+		return L_ScreensHouses.library_html()   # B6
 	var _f42 = func():
-		if L_Screens.native: return L_ScreensHouses.temple_html()   # B6
-		return winP("tpl", "The Temple", L_UiTown.faithHTML())
+		return L_ScreensHouses.temple_html()   # B6
 	var _f43 = func():
-		if L_Screens.native: return L_ScreensHero.skills_html()   # B4
-		return L_UiHero.skillsHTML()
+		return L_ScreensHero.skills_html()   # B4
 	var _f44 = func():
-		if L_Screens.native: return L_ScreensHero.gear_html()   # B4
-		return J.add(L_UiHero.loadoutHTML(), L_UiHero.bagHTML())
+		return L_ScreensHero.gear_html()   # B4
 	var _f45 = func():
-		if L_Screens.native: return L_ScreensHero.forge_html()   # B4
-		return winP("hf", "The Heartforge", J.add(L_UiHero.heartforgeHTML(J.ge(J.length_((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv"))), L_GameData.bagMax())), L_UiHero.psForgeHTML(J.ge(J.length_((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv"))), L_GameData.bagMax()))))
+		return L_ScreensHero.forge_html()   # B4
 	var _f46 = func():
-		if L_Screens.native: return L_ScreensHero.brew_html()   # B4
-		return winP("brew", "Brewing", L_UiHero.brewHTML())
+		return L_ScreensHero.brew_html()   # B4
 	var _f47 = func():
-		if L_Screens.native: return L_ScreensHero.scars_html()   # B4
-		var _t48 = L_UiHero.scarsHTML()
-		return (_t48 if (_t48 is Array or _t48 is Dictionary or (_t48 and _t48 == _t48)) else winP("sc", "Scars", "<p class=\"lede\">No scars.</p>"))
+		return L_ScreensHero.scars_html()   # B4
 	var _f49 = func():
-		if L_Screens.native: return L_ScreensHero.purse_html()   # B4
-		return L_UiHero.purseHTML()
+		return L_ScreensHero.purse_html()   # B4
 	var _f50 = func():
 		return L_UiValley.gatesPageHTML()
 	var _f51 = func():
-		if L_Screens.native: return L_ScreensLedger.story_html()   # B5
-		return L_UiLedger.loreHTML()
+		return L_ScreensLedger.story_html()   # B5
 	var _f52 = func():
-		if L_Screens.native: return L_ScreensLedger.mem_html()   # B5
-		return L_UiLedger.memorialHTML()
+		return L_ScreensLedger.mem_html()   # B5
 	var _f53 = func():
-		if L_Screens.native: return L_ScreensLedger.coll_html()   # B5
-		return L_UiLedger.titlesHTML()
+		return L_ScreensLedger.coll_html()   # B5
 	var _f54 = func():
-		if L_Screens.native: return L_ScreensLedger.rec_html()   # B5
-		return J.add(J.add(L_UiLedger.recordsHTML(), L_UiLedger.deathLedgerHTML()), L_UiLedger.playHTML())
+		return L_ScreensLedger.rec_html()   # B5
 	var _f55 = func():
 		return L_UiLedger.histHTML()
 	var _f56 = func():
-		if L_Screens.native: return L_ScreensLedger.bes_html()   # B5
-		return L_UiLedger.bestiaryHTML()
+		return L_ScreensLedger.bes_html()   # B5
 	var _f57 = func():
-		if L_Screens.native: return L_ScreensLedger.codex_html()   # B5
-		return L_UiCodex.codexHTML()
+		return L_ScreensLedger.codex_html()   # B5
 	var _f58 = func():
 		return L_UiLedger.helpHTML()
 	var _f59 = func():
@@ -180,7 +153,6 @@ static func _top():
 	ANS_M = "<span class=\"ans-m\" aria-hidden=\"true\" title=\"Answers the charge\"></span>"
 	ANS_S = "<span class=\"sr-only\">, answers the charge</span>"
 	AV_SORTS = {"": "Army order", "power": "Power", "level": "Level", "rank": "Rank", "stage": "Stage"}
-	QG_N = 6.0
 	FELL_DOT = {"bleed": "bleeding", "burn": "burns", "poison": "poison", "blight": "blight"}
 	FELL_C = {"taunt": "Taunt was not used.", "ward": "Bone Ward was down.", "chill": "Grave Chill was ready but not used.", "focus": "Focus was not used to break it.", "guard": "Guard was not used."}
 
@@ -272,7 +244,7 @@ static func townHTML():
 		else: J.sk(L_UiIcons.ui, "tab", "gates")
 		pass
 	var cur = homeOf((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")))
-	var h = J.add(J.add(J.add(L_UiPanels.notesHTML(), L_Screens.board_place()), ((L_ScreensHouses.dawn_html() if L_Screens.native else L_UiTown.dawnHTML()) if ((J.t(L_GameBoard.dawnDue()) or J.t((L_UiIcons.ui.get("dawn") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "dawn")))) and J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")) else "")), spendStrip())
+	var h = J.add(J.add(J.add(L_UiPanels.notesHTML(), L_Screens.board_place()), (L_ScreensHouses.dawn_html() if ((J.t(L_GameBoard.dawnDue()) or J.t((L_UiIcons.ui.get("dawn") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "dawn")))) and J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")) else "")), spendStrip())
 	var _f2 = func(H_1 = null, i = null):
 		var n = (J.mcall(H_1, "n", []) if J.t((H_1.get("n") if H_1 is Dictionary else J.g(H_1, "n"))) else 0.0)
 		return ((((((((((("<button class=\"tab\" role=\"tab\" data-a=\"tab\" data-k=\"" + J.s((H_1.get("id") if H_1 is Dictionary else J.g(H_1, "id")))) + "\" aria-keyshortcuts=\"") + J.s(J.add(i, 1.0))) + "\" aria-selected=\"") + J.s(J.eq(cur, H_1))) + "\">") + J.s((H_1.get("name") if H_1 is Dictionary else J.g(H_1, "name")))) + ((" &middot; " + J.s(n)) if (n is Array or n is Dictionary or (n and n == n)) else "")) + "<kbd aria-hidden=\"true\">") + J.s(J.add(i, 1.0))) + "</kbd></button>")
@@ -782,9 +754,6 @@ static func armyView(list = null):
 		L_ = J.mc_sort(J.mc_slice(L_), (_f2 if (k is String and k == "level") else (_f3 if (k is String and k == "rank") else (_f4 if (k is String and k == "stage") else _f6))))
 		pass
 	return L_
-
-static func avBtn(a = null, k = null, t = null, on = null):
-	return (((((((((("<button class=\"btn small" + (" primary" if (on is Array or on is Dictionary or (on and on == on)) else "")) + "\" data-a=\"") + J.s(a)) + "\" data-k=\"") + J.s(k)) + "\" aria-pressed=\"") + J.s(on)) + "\">") + J.s(t)) + "</button>")
 
 static func condHTML(c = null):
 	var K = (J.gi(L_GameGateRules.CORPSE_CONDS, (c.get("cd") if c is Dictionary else J.g(c, "cd"))) if J.t((c.get("cd") if c is Dictionary else J.g(c, "cd"))) else (c.get("cd") if c is Dictionary else J.g(c, "cd")))

@@ -107,10 +107,7 @@ static func _top():
 		J.fcall(f_1, [(null if ((c_13.get("k") if c_13 is Dictionary else J.g(c_13, "k")) == null) else J.s((c_13.get("k") if c_13 is Dictionary else J.g(c_13, "k"))))])
 		L_UiInput.settled()
 		return {}
-	var _native = func(c = null):   # R55: the client draws native screens (see screens.gd)
-		L_Screens.native = J.t(J.g(c, "v"))
-		return {}
-	CMDS = {"seed": _f23, "hello": _f26, "state": _f27, "new_game": _f28, "load_json": _f29, "load_code": _f30, "export": _f31, "type": _f32, "icons": _f33, "svgs": _f35, "tr": _f38, "lang": _f40, "press": _f41, "native": _native}
+	CMDS = {"seed": _f23, "hello": _f26, "state": _f27, "new_game": _f28, "load_json": _f29, "load_code": _f30, "export": _f31, "type": _f32, "icons": _f33, "svgs": _f35, "tr": _f38, "lang": _f40, "press": _f41}
 	var _f42 = func():
 		J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "toggle", ["hell", (J.eq((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "tower") if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town") else (not not (J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))) and J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "tw")))))])
 		J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "toggle", ["fight", (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))])
@@ -231,8 +228,8 @@ static func view(html = null) -> Array:   # a page's layout tree; the last 8 are
 	var src: String = J.s(html) if J.t(html) else ""
 	var key := J.s(J.g(L_Scenes.VIEW, "lang")) + "|" + src
 	if VIEW_MEMO.has(key): return VIEW_MEMO[key]
-	if L_Screens.native:   # R103: a long lede folds away under "How it works" (native client only)
-		src = _fold_ledes(src)
+	# R103: a long lede folds away under "How it works"
+	src = _fold_ledes(src)
 	var out := L_PageReader.view_blocks(src)   # R65: block by block, unchanged blocks kept
 	VIEW_MEMO[key] = out
 	if VIEW_MEMO.size() > 8: VIEW_MEMO.erase(VIEW_MEMO.keys()[0])
@@ -308,7 +305,7 @@ static func unit(u = null, side = null):
 		_t2 = (M[1] if M is Array and M.size() > 1 else J.gi(M, 1.0))
 	if o is Dictionary: o["mat"] = [(M[0] if M is Array and M.size() > 0 else J.gi(M, 0.0)), _t2]
 	else: J.sk(o, "mat", [(M[0] if M is Array and M.size() > 0 else J.gi(M, 0.0)), _t2])
-	if L_Screens.native and J.eq(J.g(L_GameData.S, "mode"), "battle") and o is Dictionary:   # R75: the inspect card's conditions
+	if J.eq(J.g(L_GameData.S, "mode"), "battle") and o is Dictionary:   # R75: the inspect card's conditions
 		o["pills"] = L_Screens.pills(L_UiScreens.stPills(u))
 	return o
 
@@ -327,7 +324,7 @@ static func foeUnit(e = null):
 	else: J.sk(o, "reach", L_GameKits.reachable(e))
 	if o is Dictionary: o["rival"] = (not not J.t((e.get("rival") if e is Dictionary else J.g(e, "rival"))))
 	else: J.sk(o, "rival", (not not J.t((e.get("rival") if e is Dictionary else J.g(e, "rival")))))
-	if L_Screens.native and o is Dictionary and J.eq(J.g(L_GameData.S, "mode"), "battle"):   # R115: what its next blow deals, shown beside its sign once you know its kind (foeKnow keeps the rest hidden)
+	if o is Dictionary and J.eq(J.g(L_GameData.S, "mode"), "battle"):   # R115: what its next blow deals, shown beside its sign once you know its kind (foeKnow keeps the rest hidden)
 		var K = J.fcall(L_GameGateRules.foeKnow, [e])
 		if K is Dictionary and K.get("dmg") != null:
 			o["dmg"] = J.n(K.get("dmg"))
@@ -423,7 +420,7 @@ static func state():
 		return (not J.eq((b.get("a") if b is Dictionary else J.g(b, "a")), "target"))
 	if o is Dictionary: o["buttons"] = J.mc_filter(buttons(h), _f2)
 	else: J.sk(o, "buttons", J.mc_filter(buttons(h), _f2))
-	if L_Screens.native and J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle"):
+	if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle"):
 		o["cmdbar"] = L_Screens.cmdbar(o.get("buttons"))   # R58 B: the fight's command bar drawn as tiles
 	J.sk_acc(o, "text", J.mc_slice(plain(h), 0.0, 1600.0))
 	if (r is Array or r is Dictionary or (r and r == r)):

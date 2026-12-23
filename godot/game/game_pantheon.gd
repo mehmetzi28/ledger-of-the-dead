@@ -132,9 +132,6 @@ static func faithRank(g = null):
 		return 0.0
 	return J.m_min_v([DEV_RANKS, J.m_floor(J.div(J.n(faithDev()), J.n(DEV_STEP)))])
 
-static func devotion():
-	return faithRank()
-
 static func blessed(id = null):
 	var _t1 = J.eq(faithOf(), id)
 	return (J.ge(faithRank(), DEV_RANKS) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)

@@ -21,7 +21,6 @@ static var EXP_HUNT_KIT = null
 static var EXP_HUNT_TRO = null
 static var EXP_HEART = null
 static var EXP_WARDEN = null
-static var EXP_WARDEN_HIT = null
 static var EXP_BAND_AT = null
 static var EXP_STEP_MIN = null
 static var EXP_STEP_MAX = null
@@ -55,7 +54,6 @@ static func _top():
 	EXP_HUNT_TRO = 3.0
 	EXP_HEART = 0.25
 	EXP_WARDEN = 0.2
-	EXP_WARDEN_HIT = 0.1
 	EXP_BAND_AT = 20.0
 	EXP_STEP_MIN = 0.15
 	EXP_STEP_MAX = 0.97
@@ -778,4 +776,3 @@ static func rallyHTML():
 		return ""
 	var used = (J.g(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "cmd"), "rally") if J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "cmd")) else J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "cmd"))
 	return ((((((((((("<span class=\"cmd-l\" title=\"A Commander's free order, once a room\">Rally:</span><button class=\"btn small\" data-a=\"rally\" data-k=\"dmg\" title=\"Your minions deal " + J.s(J.m_round((J.n(RALLY_DMG) * 100.0)))) + "% more damage this turn\"") + (" disabled" if (used is Array or used is Dictionary or (used and used == used)) else "")) + ">Strike harder") + (" &middot; given" if (used is String and used == "dmg") else "")) + "</button>") + "<button class=\"btn small\" data-a=\"rally\" data-k=\"cleanse\" title=\"Every minion sheds one condition\"") + (" disabled" if (used is Array or used is Dictionary or (used and used == used)) else "")) + ">Steady") + (" &middot; given" if (used is String and used == "cleanse") else "")) + "</button>")
-

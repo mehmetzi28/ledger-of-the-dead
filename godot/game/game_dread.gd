@@ -519,9 +519,6 @@ static func dayWork():
 static func cleanRaise():
 	return (CLEAN_RAISE if ((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.eq((L_GameData.S.get("cleanDay") if L_GameData.S is Dictionary else J.g(L_GameData.S, "cleanDay")), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))) else 0.0)
 
-static func ordersTxt(o = null):
-	return ((J.s(J.g(J.gi(ORDERS, (o.get("k") if o is Dictionary else J.g(o, "k"))), "name")) + ": ") + J.s(J.mcall(J.gi(ORDERS, (o.get("k") if o is Dictionary else J.g(o, "k"))), "t", [o])))
-
 static func dreadFix(g = null):
 	if g is Dictionary: g["dread"] = (L_GameData.clamp_(J.n((g.get("dread") if g is Dictionary else J.g(g, "dread"))), 0.0, 100.0) if J.is_finite_((g.get("dread") if g is Dictionary else J.g(g, "dread"))) else DREAD_START)
 	else: J.sk(g, "dread", (L_GameData.clamp_(J.n((g.get("dread") if g is Dictionary else J.g(g, "dread"))), 0.0, 100.0) if J.is_finite_((g.get("dread") if g is Dictionary else J.g(g, "dread"))) else DREAD_START))
@@ -583,19 +580,8 @@ static func ordersHTML():
 static func dreadRules():
 	return (("Raising in the gates, raids on the two nearest gates and new building levels frighten the town; sieges won, commissions and tithes calm it. Each dawn it drifts a point toward " + J.s(DREAD_REST)) + ".")
 
-static func dreadHTML():
-	if not J.t(dreadOn()):
-		return ""
-	var d = J.m_round(dreadOf())
-	var b = dreadBand()
-	var up = upkeepAll()
-	var _f1 = func(k = null):
-		return J.g(J.gi(L_GamePhasesTown.BUILD, k), "name")
-	return ((((((((((((((("<div class=\"dread-card note\"><i>Dread</i><span><b>" + J.s((b.get("name") if b is Dictionary else J.g(b, "name")))) + "</b> <span>(") + J.s(d)) + "/100).</span> <span>") + J.s((b.get("fx") if b is Dictionary else J.g(b, "fx")))) + "</span></span>") + "<div class=\"meter dread-m\" role=\"meter\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\"") + J.s(d)) + "\" aria-label=\"Dread\"><i style=\"width:") + J.s(d)) + "%\"></i></div>") + ((((("<small class=\"u-sub\">Upkeep: " + J.s(up)) + " gold a day at dawn.") + (((" Unpaid: " + J.mc_join(J.mc_map(J.call_static("Object", "keys", [(L_GameData.S.get("unpaid") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unpaid"))]), _f1), ", ")) + ".") if J.t(J.length_(J.call_static("Object", "keys", [((L_GameData.S.get("unpaid") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unpaid")) if J.t((L_GameData.S.get("unpaid") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unpaid"))) else {})]))) else "")) + "</small>") if (up is Array or up is Dictionary or (up and up == up)) else "")) + ((((((((("<button class=\"btn small\" data-a=\"tithe\"" + ("" if J.t(titheReady()) else " disabled")) + " title=\"Pay the Old Shrine ") + J.s(L_GamePhasesTown.b100(TITHE_K))) + "% of your gold, once a day: dread -") + J.s(DREAD_TITHE)) + "\">Pay a tithe (") + J.s(titheCost())) + " gold)</button>") if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town") else "")) + J.s(L_UiPanels.brief("dread", dreadRules(), "q-note"))) + "</div>")
-
 static func upkeepLine(k = null):
 	var lv = L_GamePhasesTown.blRaw(k)
 	var now = upkeepOf(k)
 	var nx = (upkeepOf(k, J.add(lv, 1.0)) if J.lt(lv, L_GamePhasesTown.BUILD_MAX) else 0.0)
 	return (((((("<div class=\"u-sub\">Upkeep: " + J.s(now)) + " gold a day") + (" <span class=\"u-tag bad\">Unpaid: a level is off</span>" if (J.t((L_GameData.S.get("unpaid") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unpaid"))) and J.t(J.gi((L_GameData.S.get("unpaid") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unpaid")), k))) else "")) + ".</div>") if (now is Array or now is Dictionary or (now and now == now)) else "") + ((((("<div class=\"u-sub\">Level " + J.s(J.add(lv, 1.0))) + " adds ") + J.s((J.n(nx) - J.n(now)))) + " gold a day in upkeep.</div>") if J.gt(nx, now) else ""))
-

@@ -21,7 +21,6 @@ static var TRAITS = null
 static var TRAIT_IDS = null
 static var STAGES = null
 static var STAGE_MAX = null
-static var EVOLVE_STEP = null
 static var EVOLVE_AT = null
 static var STAGE_FX = null
 static var AFFIX_TRAITS = null
@@ -156,7 +155,6 @@ static func _top():
 	TRAIT_IDS = J.call_static("Object", "keys", [TRAITS])
 	STAGES = ["", "Greater ", "Elder ", "Ancient ", "Eternal "]
 	STAGE_MAX = ((float(STAGES.size()) if STAGES is Array else J.length_(STAGES)) - 1.0)
-	EVOLVE_STEP = 5.0
 	EVOLVE_AT = [0.0, 5.0, 10.0, 18.0, 28.0]
 	STAGE_FX = [{"hp": 0.0, "atk": 0.0}, {"hp": 0.2, "atk": 0.1}, {"hp": 0.1, "atk": 0.2}, {"hp": 0.15, "atk": 0.15}, {"hp": 0.2, "atk": 0.2}]
 	if TRAITS is Dictionary: TRAITS["commander"] = {"name": "Commander", "desc": "Can lead a raid on a cleared gate from the War table while you stay behind."}

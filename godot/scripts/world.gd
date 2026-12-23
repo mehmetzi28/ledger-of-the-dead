@@ -662,10 +662,6 @@ func _walk(pts: Array[Vector3]) -> void:
 		_party.rotation.y = 0.5)
 
 
-func walking() -> bool:
-	return _walk_tw != null and _walk_tw.is_valid() and _walk_tw.is_running()
-
-
 # ---------------------------------------------------------------- the town
 func tpos(x: float, y: float) -> Vector3:
 	return Vector3((x - 50.0) * 0.13, 0, (y - 59.0) * 0.13)
@@ -1072,7 +1068,6 @@ func _kit_building(p: Node3D, k: String, lv: int, lit: bool) -> float:
 	if k == "bell":
 		_swing.append(_kit_h(p, "own/bell", Vector3(0, h * 0.655, 0), PI / 4.0, h * 0.11))
 	return h + 0.15
-
 
 
 ## The valley's places: a stone arch over each gate's glow, houses for hamlets, a mine, a ring of

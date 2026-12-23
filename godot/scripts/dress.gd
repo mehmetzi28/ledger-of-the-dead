@@ -4,7 +4,6 @@ extends RefCounted
 ## siege burnt it, boards over one whose upkeep is unpaid, the siege works, the bodies waiting, and in the valley the
 ## villages' temper, the gates you broke, today's curse, open and dug-over graves. `w` is always the world node.
 
-const KayKit = preload("res://scripts/kaykit.gd")
 const STONE := Color("564f44")
 const WOOD := Color("4a3826")
 const DARK_WOOD := Color("33271b")
