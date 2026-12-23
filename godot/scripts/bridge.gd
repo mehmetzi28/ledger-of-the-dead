@@ -6,6 +6,8 @@ extends Node
 ## load_json {save}, load_code {code}, export, press {a,k}; see res://game/inside.gd), so nothing above this file had
 ## to change. Each command and answer goes through JSON both ways, so the client and the rules share no live objects.
 
+const Saves = preload("res://scripts/saves.gd")
+
 signal failed(message: String)
 
 var _next_id := 1
@@ -71,6 +73,7 @@ func start() -> bool:
 	_gd = load("res://game/j.gd")
 	if order == null or _gd == null:
 		return _fail("The rules (res://game) could not be loaded.")
+	_load_notes()
 	order.run_all()
 	_gd_bridge = _gd.get_global("__bridge")
 	if _gd_bridge == null:
@@ -116,11 +119,51 @@ func call_cmd(cmd: Dictionary) -> Dictionary:
 	return res
 
 
+# What the rules remember outside a save: the play log, the challenge codes played, the Codex pages read and the view's
+# choices. The web kept them in the browser; here they are a file of their own. Only the game itself keeps it (main.gd).
+const NOTES := ["lotd-log", "lotd-codes", "lotd-cx-seen", "lotd-view"]
+var notes_path := ""   # "" for tests and dev runs: nothing is read or written
+var _notes := ""
+
+
+func _load_notes() -> void:
+	if notes_path == "":
+		return
+	_notes = Saves.text_of(notes_path)
+	var js := JSON.new()
+	if _notes == "" or js.parse(_notes) != OK or not js.data is Dictionary:
+		return
+	for k in NOTES:
+		if js.data.get(k) is String:
+			_gd.store[k] = js.data[k]
+
+
+## Writes them when they changed. all: also what the play log has not yet handed over (the game is closing).
+func keep_notes(all := false) -> void:
+	if notes_path == "" or not ready_ok:
+		return
+	if all:
+		load("res://game/game_playlog.gd").plogFlush(true)
+	var d := {}
+	for k in NOTES:
+		if _gd.store.has(k):
+			d[k] = _gd.store[k]
+	var txt := JSON.stringify(d)
+	if txt != _notes and Saves.put(notes_path, txt):
+		_notes = txt
+
+
 func press(a: String, k = null) -> Dictionary:
 	var cmd := {"cmd": "press", "a": a}
 	if k != null:
 		cmd["k"] = str(k)
-	return call_cmd(cmd)
+	if not a in ["newgame", "ngp"] or not ready_ok:
+		return call_cmd(cmd)
+	var data: Script = load("res://game/game_data.gd")
+	var was = data.S
+	var res := call_cmd(cmd)
+	res["other"] = not is_same(was, data.S)   # the second press began another game
+	return res
 
 
 func _fail(msg: String) -> bool:

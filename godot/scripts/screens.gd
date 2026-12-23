@@ -99,8 +99,9 @@ func build(n: Dictionary, width: float) -> Control:
 # ------------------------------------------------------------------ pieces
 func _icon_ids(d, out: Array = []) -> Array:
 	if d is Dictionary:
-		if d.has("ic") and d.ic is Dictionary and d.ic.has("k") and str(d.ic.k) != "":
-			out.append(str(d.ic.k))
+		for ik in ["ic", "boss"]:   # a road's last door shows its boss's face
+			if d.get(ik) is Dictionary and str(d[ik].get("k", "")) != "":
+				out.append(str(d[ik].k))
 		for k in d:
 			if k == "body" or k == "bulk" or k == "card" or k == "acts" or k == "rest" or k == "info" or k == "act" or k == "extra" or k == "lines" or k == "det":
 				out.append_array(page.icon_ids(d[k]))
@@ -3727,7 +3728,7 @@ const SUB_SIGN := {"gates": ["own", "gate"], "vmap": ["own", "map"], "tower": ["
 	"library": ["own", "h-ledger"], "pantheon": ["rec", "ending"], "skills": ["rec", "streak"], "gear": ["cb", "guard"],
 	"hforge": ["rec", "hoard"], "brew": ["vessel", "oil"], "scars": ["rec", "survive"], "purse": ["coin", "gold"],
 	"lore": ["own", "h-ledger"], "mem": ["rec", "skull"], "titles": ["rec", "level"], "rec": ["rec", "asc"],
-	"hist": ["rec", "ending"], "bes": ["rec", "slain"], "codex": ["own", "h-ledger"], "help": ["own", "help"],
+	"hist": ["rec", "ending"], "bes": ["rec", "slain"], "codex": ["own", "h-ledger"], "help": ["own", "help"], "cycle": ["rec", "ending"],
 	"buy": ["coin", "gold"], "sell": ["rec", "skull"], "forge": ["rec", "hoard"], "altar": ["cb", "mend"], "spirits": ["coin", "spirits"]}
 
 

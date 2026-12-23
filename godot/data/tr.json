@@ -336,7 +336,11 @@
   "Mouse wheel": "Fare tekerleği",
   "Bring the field closer": "Alanı yaklaştır",
   "Copy the save code": "Kayıt kodunu kopyala",
-  "Save code copied. Paste it into the web game under Settings.": "Kayıt kodu kopyalandı. Web oyununda Ayarlar altına yapıştır.",
+  "Save code copied. Bring a save on the title screen reads it.": "Kayıt kodu kopyalandı. Başlık ekranındaki Kayıt getir onu okur.",
+  "Play log saved.": "Oyun günlüğü kaydedildi.",
+  "The play log could not be written.": "Oyun günlüğü yazılamadı.",
+  "Another hero, from day #. This game is put aside: Bring a save on the title screen opens it again": "Başka bir kahraman, #. günden. Bu oyun kenara konur: başlık ekranındaki Kayıt getir onu yeniden açar",
+  "The Ledger is quiet": "Defter sessiz",
   "foreseen by": "öngören:",
   "Lv": "Sv",
   "Nemesis": "Baş düşman",
@@ -919,7 +923,7 @@
   "# skill points returned": "# yetenek puanı geri döndü",
   "# skill point returned": "# yetenek puanı geri döndü",
   "You renounce your oath. The shrine is silent": "Yemininden dönüyorsun. Sunak sessiz",
-  "Max HP +#, minion HP +#%": "Azami Can +#, hizmetkâr Canı +%#",
+  "Max HP +#, minion HP +#%": "Azami Can +#, hizmetkâr canı +%#",
   "No skill points. You earn one each level": "Yetenek puanın yok. Her seviyede bir tane kazanırsın",
   "Nothing in your bag. Equipped gear is not for sale; unequip it first": "Çantanda bir şey yok. Giyili teçhizat satılmaz; önce çıkar",
   "You need at least two minions": "En az iki hizmetkâra ihtiyacın var",
@@ -1954,8 +1958,8 @@
   "The game keeps your save from the start of each of the last # days. Restore one if something went wrong": "Oyun son # günün her birinin başından kaydını saklar. Bir şey ters giderse birini geri yükle",
   "The game saves after every action and keeps a backup from each of the last # days (Settings)": "Oyun her eylemden sonra kaydeder ve son # günün her birinden bir yedek tutar (Ayarlar)",
   "The game saves itself after every action (in a gate or the Tower, as if you had walked out). Slots are for keeping a safe copy before something risky, like a Tower warden. A save code lets you carry your progress to another browser or device": "Oyun her eylemden sonra kendini kaydeder (bir kapıda ya da Kulede, sanki çıkmışsın gibi). Yuvalar, Kule muhafızı gibi riskli bir şeyden önce güvenli bir kopya tutmak içindir. Kayıt kodu ilerlemeni başka bir tarayıcıya ya da cihaza taşır",
-  "The game saves itself after every action, and keeps your save from the start of each of the last # days (Settings). In a gate or the Tower it saves as if you had walked out, so closing the tab there counts as leaving. Use save slots before something risky, and save files or codes to move to another browser": "Oyun her eylemden sonra kendini kaydeder ve son # günün her birinin başından kaydını saklar (Ayarlar). Bir kapıda ya da Kulede sanki çıkmışsın gibi kaydeder, bu yüzden orada sekmeyi kapatmak ayrılmak sayılır. Riskli bir şeyden önce kayıt yuvalarını, başka bir tarayıcıya taşımak için kayıt dosyalarını ya da kodlarını kullan",
-  "The game saves itself after every action. Settings holds # save slots, save codes and save files, and the first save of each day is kept as a backup (# days back)": "Oyun her eylemden sonra kendini kaydeder. Ayarlar # kayıt yuvası, kayıt kodları ve kayıt dosyaları tutar; her günün ilk kaydı yedek olarak saklanır (# gün geriye)",
+  "The game saves itself after every action, and keeps your save from the start of each of the last # days. In a gate or the Tower it saves as if you had walked out, so closing the game there counts as leaving. A game that another one replaces is put aside: Bring a save on the title screen opens it again": "Oyun her eylemden sonra kendini kaydeder ve son # günün her birinin başından kaydını saklar. Bir kapıda ya da Kulede sanki çıkmışsın gibi kaydeder, bu yüzden orada oyunu kapatmak ayrılmak sayılır. Yerine başkası gelen oyun kenara konur: başlık ekranındaki Kayıt getir onu yeniden açar",
+  "The game saves itself after every action, and keeps the first save of each of the last # days. A game that another one replaces is put aside: Bring a save on the title screen opens it again": "Oyun her eylemden sonra kendini kaydeder ve son # günün her birinin ilk kaydını saklar. Yerine başkası gelen oyun kenara konur: başlık ekranındaki Kayıt getir onu yeniden açar",
   "The gate falls silent": "Kapı sessizliğe gömülür",
   "The gate that hates you": "Senden nefret eden kapı",
   "The greatest keeper called himself the Sovereign. He named every soul in the valley and ruled them all from a throne of ash. When there was no one left to name, he grew afraid the book would turn on him, and he did the only thing it could not undo": "En büyük bekçi kendine Hükümdar dedi. Vadideki her ruhu adlandırdı ve hepsine kül bir tahttan hükmetti. Adlandıracak kimse kalmadığında kitabın ona döneceğinden korktu ve kitabın geri alamayacağı tek şeyi yaptı",
@@ -1963,7 +1967,7 @@
   "The hollow choir": "Boş koro",
   "The hymn... ends on a note I never learned": "İlahi... hiç öğrenmediğim bir notada bitiyor",
   "The keeper who stays": "Kalan bekçi",
-  "The last gate. Clearing it opens New Game+ in Settings and makes cursed gates rise to just below your level": "Son kapı. Temizlemek Ayarlar'da Yeni Oyun+'ı açar ve lanetli kapıları seviyenin hemen altına yükseltir",
+  "The last gate. Clearing it opens New Game+ in the Ledger and makes cursed gates rise to just below your level": "Son kapı. Temizlemek Defterde Yeni Oyun+'ı açar ve lanetli kapıları seviyenin hemen altına yükseltir",
   "The last note... is yours": "Son nota... senin",
   "The last page": "Son sayfa",
   "The last torn page holds no words at all, only the faint shape of a pen pressed hard and lifted again. Someone stood where you stand and could not decide. The page is yours now. The Ledger does not hurry you. It has all the time in the world": "Son yırtık sayfada hiç kelime yok, yalnızca sertçe bastırılıp yeniden kaldırılmış bir kalemin silik izi. Biri senin durduğun yerde durdu ve karar veremedi. Sayfa artık senin. Defter seni acele ettirmiyor. Dünyanın bütün zamanı onda",
@@ -2294,6 +2298,11 @@
   "Man the walls": "Surlara çık",
   "Siege · Wave #/# · Turn #": "Kuşatma · Dalga #/# · Tur #",
   "Wave #/#": "Dalga #/#",
+  "Wave #": "Dalga #",
+  "Siege · Wave #": "Kuşatma · Dalga #",
+  "minion HP +#%": "hizmetkâr canı +%#",
+  "Spend your # points, then enter the Rat Warren": "# puanını harca, sonra Rat Warren'a gir",
+  "The Ledger is open. Spend your # points, then enter the Rat Warren. Raise what you kill": "Defter açık. # puanını harca, sonra Rat Warren'a gir. Öldürdüğünü dirilt",
   "Abandon the walls": "Surları terk et",
   "Fleeing a siege counts as a defeat": "Kuşatmadan kaçmak yenilgi sayılır",
   "Siege · The necropolis holds": "Kuşatma · Nekropol dayanıyor",
@@ -3213,8 +3222,8 @@
    "%# can, +%# SAL ve bir özellik daha"
   ],
   [
-   "Clear the Throne of Ash and Settings offers New Game+: start again at level # with your titles, bestiary, story and one unique of your choice. Foes get #% more HP and attack and pay #% more XP and gold, and each New Game+ stacks",
-   "Throne of Ash'i temizle, Ayarlar sana Yeni Oyun+ sunar: unvanların, canavar defterin, hikâyen ve seçtiğin bir eşsizle # seviyeden yeniden başla. Düşmanlar %# daha fazla can ve saldırı kazanır, %# daha fazla TP ve altın öder; her Yeni Oyun+ üst üste biner"
+   "Clear the Throne of Ash and the Ledger's New game page offers New Game+: start again at level # with your titles, bestiary, story and one unique of your choice. Foes get #% more HP and attack and pay #% more XP and gold, and each New Game+ stacks",
+   "Throne of Ash'i temizle, Defterin Yeni oyun sayfası sana Yeni Oyun+ sunar: unvanların, canavar defterin, hikâyen ve seçtiğin bir eşsizle # seviyeden yeniden başla. Düşmanlar %# daha fazla can ve saldırı kazanır, %# daha fazla TP ve altın öder; her Yeni Oyun+ üst üste biner"
   ],
   [
    "Three contracts go up each dawn; progress counts from then. Claim finished ones in town before the day ends. Rewards are gold, Grave Salts, bone dust, or a piece of gear from your deepest open gate with bonus lines. Gold and bone dust grow with your level and your deepest open gate",
@@ -11751,8 +11760,8 @@
    "Kapalı"
   ],
   [
-   "A mode is chosen at New game (Settings) and kept for the whole game, New Game+ too",
-   "Mod Yeni oyunda (Ayarlar) seçilir ve Yeni Oyun+ dahil bütün oyun boyunca kalır"
+   "A mode is chosen on the Ledger's New game page and kept for the whole game, New Game+ too",
+   "Mod, Defterin Yeni oyun sayfasında seçilir ve Yeni Oyun+ dahil bütün oyun boyunca kalır"
   ],
   [
    "The game as it is meant: every rule as written",
@@ -11989,8 +11998,8 @@
    "Bu kodu oynayan herkesle aynı vadi: gün gün aynı şafaklar, lanetler, pazar stoğu ve odalar. Kod kendi kurallarını taşır"
   ],
   [
-   "A challenge code starts a new game (Settings, New game, Challenge code) in a valley everyone with the same code shares. Codes stay on your device: copy one to a friend and compare how far you got",
-   "Meydan okuma kodu, aynı kodu kullanan herkesin paylaştığı bir vadide yeni oyun başlatır (Ayarlar, Yeni oyun, Meydan okuma kodu). Kodlar cihazında kalır: birini bir arkadaşına kopyala ve ne kadar ilerlediğinizi karşılaştırın"
+   "A challenge code starts a new game (the Ledger, New game) in a valley everyone with the same code shares. Codes stay on your device: copy one to a friend and compare how far you got",
+   "Meydan okuma kodu, aynı kodu kullanan herkesin paylaştığı bir vadide yeni oyun başlatır (Defter, Yeni oyun). Kodlar cihazında kalır: birini bir arkadaşına kopyala ve ne kadar ilerlediğinizi karşılaştırın"
   ],
   [
    "A code is two parts in base #: the seed, then the rules with a check letter at the end, so a mistyped code is refused. The rules are Ironman and the five custom settings",
@@ -12033,8 +12042,8 @@
    "İlk günün"
   ],
   [
-   "The play log is off until you turn it on (Records or How I play, on the Ledger). It is kept in this browser only, apart from your save, and never sent anywhere. When it grows past about # MB the oldest runs are dropped",
-   "Oyun günlüğü sen açana dek kapalıdır (Defter sayfasında Rekorlar ya da Nasıl oynuyorum). Yalnızca bu tarayıcıda, kaydından ayrı tutulur ve hiçbir yere gönderilmez. Yaklaşık # MB'ı aşınca en eski koşular silinir"
+   "The play log is off until you turn it on (Records or How I play, on the Ledger). It is kept on this computer only, apart from your save, and never sent anywhere. When it grows past about # MB the oldest runs are dropped",
+   "Oyun günlüğü sen açana dek kapalıdır (Defter sayfasında Rekorlar ya da Nasıl oynuyorum). Yalnızca bu bilgisayarda, kaydından ayrı tutulur ve hiçbir yere gönderilmez. Yaklaşık # MB'ı aşınca en eski koşular silinir"
   ],
   [
    "Runs",
@@ -12077,8 +12086,8 @@
    "Oyun günlüğünü dışa aktar (Rekorlar) onu bir JSON dosyası olarak kaydeder. Paylaşıp paylaşmamayı yalnızca sen seçersin. Oyunun denge botu onu aynı kapılarda ve seviyelerde kendi oyunuyla karşılaştırabilir"
   ],
   [
-   "The play log is off. Turn it on to see where you fall, what you choose and what you never open. It stays in this browser",
-   "Oyun günlüğü kapalı. Nerede düştüğünü, neyi seçtiğini ve neyi hiç açmadığını görmek için aç. Bu tarayıcıda kalır"
+   "The play log is off. Turn it on to see where you fall, what you choose and what you never open. It stays on this computer",
+   "Oyun günlüğü kapalı. Nerede düştüğünü, neyi seçtiğini ve neyi hiç açmadığını görmek için aç. Bu bilgisayarda kalır"
   ],
   [
    "Nothing logged yet. Finish a run and come back",
@@ -12201,8 +12210,8 @@
    "Ayarlar"
   ],
   [
-   "The play log is on. It stays in this browser",
-   "Oyun günlüğü açık. Bu tarayıcıda kalır"
+   "The play log is on. It stays on this computer",
+   "Oyun günlüğü açık. Bu bilgisayarda kalır"
   ],
   [
    "The play log is off. What it holds is kept until you clear it",
@@ -12681,8 +12690,8 @@
    "Yeni bir kitap"
   ],
   [
-   "Begin again (Settings, New game)",
-   "Baştan başla (Ayarlar, Yeni oyun)"
+   "Begin again (Ledger, New game)",
+   "Baştan başla (Defter, Yeni oyun)"
   ],
   [
    "Press Enter to go on",
@@ -12796,7 +12805,7 @@
   ],
   [
    "The black market",
-   "Kara borsa"
+   "Kara pazar"
   ],
   [
    "Every seventh day a stall in the Market trades without gold: hearts, bone dust, a set piece or a Soul, each trade once a week",
@@ -12848,7 +12857,7 @@
   ],
   [
    "The black market is open today",
-   "Kara borsa bugün açık"
+   "Kara pazar bugün açık"
   ],
   [
    "A siege comes when this day ends: look to the walls",
@@ -19657,7 +19666,7 @@
    "Takdis edilmiş bir çırak açık bir ödülü görev olarak üstlenebilir: her şafak en iyi kapısında dövüşür ve bir zafer işi dörtte bir ilerletir. Üstünde çalıştığı bir ödül %# öder ve çırak # sadakat kazanır"
   ],
   [
-   "From day # every report a dawn brings is gathered on one page instead of a stack of notices: what happened (one line per system, with the rest one press away), what is due today, and three watches you can plan. A plan is only a reminder on the day bar. Settings can make the page a button or turn it off",
+   "From day # every report a dawn brings is gathered on one page instead of a stack of notices: what happened (one line per system, with the rest one press away), what is due today, and three watches you can plan. A plan is only a reminder on the day bar. Options can make the page a button or turn it off",
    "#. günden itibaren bir şafağın getirdiği her rapor bir bildirim yığını yerine tek sayfada toplanır: neler olduğu (her sistem için bir satır, gerisi bir tık uzakta), bugün beklenenler ve planlayabileceğin üç nöbet. Plan, gün çubuğunda yalnızca bir hatırlatmadır. Ayarlar sayfayı bir düğmeye çevirebilir ya da kapatabilir"
   ],
   [
@@ -19677,7 +19686,7 @@
    "Şafak sayfası"
   ],
   [
-   "Each dawn's reports are gathered on one page: what happened, what is due, and three watches you can plan. Settings can make it a button or turn it off",
+   "Each dawn's reports are gathered on one page: what happened, what is due, and three watches you can plan. Options can make it a button or turn it off",
    "Her şafağın raporları tek sayfada toplanır: neler olduğu, neyin beklendiği ve planlayabileceğin üç nöbet. Ayarlar onu bir düğmeye çevirebilir ya da kapatabilir"
   ],
   [
@@ -22907,8 +22916,8 @@
    "Tüm yetenekleri unutmak için tekrar bas"
   ],
   [
-   "Press again: this replaces your current game",
-   "Tekrar bas: bu, şu anki oyununun yerini alır"
+   "Press again: this game is put aside",
+   "Yeniden bas: bu oyun kenara konur"
   ],
   [
    "replaces your current game",
@@ -23107,7 +23116,7 @@
    "Sonraki puan: Azami Can +#, alınan hasar -%#, hizmetkâr canı +%#"
   ],
   [
-   "Endurance: Constitution in long fights (game-builds.js)",
+   "Endurance: Constitution in long fights",
    "Dayanıklılık: uzun dövüşlerde Dayanıklılık"
   ],
   [
@@ -23683,7 +23692,7 @@
    "Dayanıklılık"
   ],
   [
-   "Constitution in long fights (game-builds.js)",
+   "Constitution in long fights",
    "uzun dövüşlerde Dayanıklılık"
   ],
   [
