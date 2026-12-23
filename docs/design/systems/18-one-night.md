@@ -128,6 +128,22 @@ who the Warden was?
 
 Left for the rounds after it: binding, the other gates and their hunters, the rival, the town, new bodies.
 
+## Voices in the dark
+
+What your dead and the hunter say aloud, one short line over the head of whoever says it (`night_voices.gd`; round 7). No page,
+nothing to press: it fades by itself.
+
+- **Yours speak when something happens to them**: given to the lantern (last words, then the friend's), led off, found again,
+  cracked, raised (a body's first words), left to hold a room. In between: the first time the lantern is dark, the first
+  time the hunter is next door, when a room asks for what only a lost one could do ("Oda would have dug us a way"),
+  and two friends talking in a quiet room. How they talk follows what they can do, so your own army has the same voices.
+- **A byname speaks at the stair** (the Returned knows the way to the cells), and so does whoever remembers that one of yours is still below.
+- **The hunter talks to himself**, heard from two rooms away: four lines a gate, one for each thing you have learned, so
+  the more you know the more he gives away. The Hunger speaks as whoever it wears, until you know better.
+- **The end page** closes with one line from someone who was there, about whoever is missing if somebody is.
+- **Few**: at most one voice a step, two lines at most, two steps of quiet before anybody chats. Random nights have about 11
+  in 21 steps. The next night begins with other lines. It only looks on: it uses none of the walk's rolls and is not saved.
+
 ## In your own game
 
 - **Go down tonight** stands on the gate's panel in place of Enter: on Normal, not cursed, not in Ironman, and in the
@@ -161,6 +177,7 @@ Left for the rounds after it: binding, the other gates and their hunters, the ri
 | `scripts/night_rules.gd` | The walk's rules every gate shares; `night_rules_crypt.gd`, `night_rules_warren.gd` and so on extend it with their rooms, words and hunter. Draws and fights nothing: `fight` holds the fight to be fought, `fixes` what the game's side must do to someone |
 | `game/game_night.gd` (`L_GameNight`) | The game's side: the ready-made party and the real fights, by the command `{cmd: "night", do: begin, join, fight, flee, rest, mend, gone, end}`. While it is on, `roomWon`, `defeat` and `flee` end in `over()`: no gold, XP, history or saves. `end()` gives the play log back as it was |
 | `game/game_nights.gd` (`L_GameNights`) | A night in your own game: who may go, foes and pay by your strength, who stays below; commands `roster, go, keep, finish` |
+| `scripts/night_voices.gd` | Voices in the dark: every line, who says it and when; `hear` after a step, `last` for the end page |
 | `scripts/night_pick.gd` | The page to choose who goes |
 | `scripts/night_place.gd` | The place in 3D: rooms and passages from our own wall and floor pieces, one lantern, everybody who walks; `night_crypt.gd`, `night_warren.gd` and so on extend it with their plan and rooms |
 | `scripts/night_hud.gd` | The signs over it: ways out, lantern, map, party cards, story and choices, the end |
