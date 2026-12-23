@@ -7,9 +7,9 @@ const TAC_SIGN := {"none": ["ws", "hd"], "focus": ["cb", "cmd_striker"], "guard"
 const JOB_SIGN := {"farm": ["sk", "robber"], "exp": ["own", "map"], "rest": ["job", "rest"], "tend": ["job", "tend"], "hold": ["rec", "siege"], "climb": ["rec", "tower"],
 	"crypt": ["crypt", "room:hall"], "pit": ["rec", "hit"], "study": ["coin", "rp"], "bounty": ["cb", "cmd_striker"]}
 const TREE_COL := {"anatomy": Color("d8cfbd"), "occult": Color("8fb070"), "logistics": Color("c9a24a"), "warfare": Color("c8584a")}
-const NODE_SIGN := {"clean": ["cb", "strike"], "sinew": ["ws", "ar"], "wind": ["cb", "mend"], "drills": ["rec", "hit"], "yard": ["rec", "level"], "soft": ["rec", "survive"], "deathless": ["sk", "deathless"], "perfect": ["sk", "mastery"],
-	"manalines": ["cb", "siphon"], "ledgerm": ["cb", "soul"], "corr": ["cb", "curse"], "lens": ["coin", "shards"], "wells": ["sk", "soulwell"], "weights": ["cb", "ult"], "grammar": ["rec", "rewrite"], "wardmind": ["cb", "ward"], "ink": ["sk", "scholar"],
-	"ledger": ["rec", "hoard"], "cold": ["cb", "chill"], "roads": ["own", "map"], "salted": ["coin", "salt"], "tithe": ["coin", "seal"], "supply": ["rec", "streak"], "grand": ["rec", "siege"], "necro": ["own", "h-necro"],
+const NODE_SIGN := {"clean": ["cb", "strike"], "sinew": ["ws", "ar"], "wind": ["cb", "mend"], "yard": ["rec", "level"], "soft": ["rec", "survive"], "deathless": ["sk", "deathless"], "perfect": ["sk", "mastery"],
+	"manalines": ["cb", "siphon"], "ledgerm": ["cb", "soul"], "corr": ["cb", "curse"], "weights": ["cb", "ult"], "grammar": ["rec", "rewrite"], "wardmind": ["cb", "ward"], "ink": ["sk", "scholar"],
+	"ledger": ["rec", "hoard"], "cold": ["cb", "chill"], "roads": ["own", "map"], "tithe": ["coin", "seal"], "supply": ["rec", "streak"], "grand": ["rec", "siege"], "necro": ["own", "h-necro"],
 	"notes": ["rec", "rewrite"], "weak": ["cb", "cmd_striker"], "siegecraft": ["rec", "siege"], "doctrine": ["cb", "guard"], "college": ["own", "h-army"], "iron": ["ws", "pl"], "legion": ["rec", "minion"]}
 const DEED_SIGN := {"exp": ["own", "map"], "lines": ["coin", "parts"], "map": ["own", "h-valley"], "nem": ["rec", "skull"], "pit": ["rec", "hit"], "research": ["coin", "rp"], "workshop": ["ws", "ar"]}
 const PLAN_SIGN := {"tower": ["rec", "tower"], "board": ["rec", "rewrite"], "study": ["coin", "rp"], "pit": ["rec", "hit"], "map": ["own", "map"], "hold": ["rec", "siege"]}

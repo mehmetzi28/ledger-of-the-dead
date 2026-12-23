@@ -653,7 +653,7 @@ static func _beast(e: Dictionary, G: Dictionary, t: Dictionary) -> Dictionary:  
 # ------------------------------------------------------------------ the codex
 # its pages on shelves, each with a picture: [shelf, [[page, picture], ...]]; a picture is a sign or a creature you have met
 const SHELVES := [
-	["Start here", [["help", ["own", "help"]], ["basics", ["rec", "level"]], ["road", ["own", "map"]], ["board", ["rec", "rewrite"]], ["purse", ["coin", "gold"]], ["dawn", ["cb", "ult"]]]],
+	["Start here", [["help", ["own", "help"]], ["basics", ["rec", "level"]], ["road", ["own", "map"]], ["board", ["rec", "rewrite"]], ["dawn", ["cb", "ult"]]]],
 	["The dead", [["raising", ["cb", "soul"]], ["roles", ["cb", "cmd_vanguard"]], ["traits", ["rec", "traits"]], ["minions", ["own", "h-army"]], ["army", ["rec", "minion"]], ["bonds", ["rec", "streak"]], ["reserve", ["crypt", "stair"]], ["fusion", ["cb", "frenzy"]], ["kits", ["cb", "strike"]], ["affixes", ["cb", "sgn"]], ["bosses", ["rec", "slain"]], ["nemeses", ["cb", "curse"]]]],
 	["The hero", [["skills", ["cb", "siphon"]], ["capstones", ["cb", "apo"]], ["pacts", ["cb", "sgn"]], ["orders", ["cb", "rally"]], ["status", ["cb", "chill"]], ["types", ["cb", "blast"]], ["phyl", ["cb", "pot_hp"]], ["scars", ["rec", "survive"]], ["gear", ["cb", "guard"]], ["forge", ["crypt", "works"]], ["uniques", ["coin", "shards"]], ["sets", ["ws", "ar"]], ["supplies", ["vessel", "oil"]], ["titles", ["rec", "level"]], ["collection", ["crypt", "treasure"]]]],
 	["The gates", [["gates", ["own", "gate"]], ["rooms", ["cb", "flee"]], ["chains", ["rec", "streak"]], ["omens", ["rec", "ending"]], ["curses", ["cb", "curse"]], ["tower", ["rec", "tower"]], ["rift", ["rec", "rift"]], ["trials", ["rec", "asc"]], ["rival", ["rec", "skull"]]]],

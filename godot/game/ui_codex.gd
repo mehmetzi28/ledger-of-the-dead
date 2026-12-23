@@ -444,8 +444,6 @@ static func codexSection(k = null):
 		return L_UiPanels.boardCxHTML()
 	if (k is String and k == "dawn"):
 		return L_UiPanels.dawnCxHTML()
-	if (k is String and k == "purse"):
-		return L_UiPanels.purseCxHTML()
 	if (k is String and k == "valleypeople"):
 		return L_UiMap.spkCxHTML()
 	if (k is String and k == "research"):

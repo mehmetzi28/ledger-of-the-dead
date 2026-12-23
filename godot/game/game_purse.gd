@@ -72,7 +72,7 @@ static var ABYSS_LINE = null
 static var PURSE = null
 
 static func _top():
-	PURSE_ON = true
+	PURSE_ON = false
 	PURSE_VAL = {"gold": 1.0, "dust": 10.0, "shards": 300.0, "tok": 150.0, "ess": 100.0, "spirits": 150.0, "rp": 100.0, "parts": 500.0, "ore": 120.0, "salt": 80.0, "troC": 180.0, "heart": 1200.0, "seal": 300.0, "abyss": 2500.0}
 	PS_SHARD_G = 1500.0
 	PS_ORE_K = 0.4
@@ -176,9 +176,6 @@ static func _top():
 	var _f32 = func():
 		var _t33 = (PURSE_ON if J.t(J.eq(L_GameData.S.get("mode"), "town")) else J.eq(L_GameData.S.get("mode"), "town"))
 		return (J.ge(L_GameData.S.get("day"), 12.0) if (_t33 is Array or _t33 is Dictionary or (_t33 and _t33 == _t33)) else _t33)
-	J.mc_push(L_GameSkillsMarket.TIPS, {"id": "purse", "t": "The Purse", "m": "Rift Shards, Pit tokens, Soul Essence, spirits, parts, ore and grain-salt each pay for things outside their home: the Forge's temper, the Library's lens, the Yard's drill, the crypt's traps, the garden and more. The Purse page in the Market lists every source and every sink.", "when": _f32})
-	if L_GameSkillsMarket.TIP_META is Dictionary: L_GameSkillsMarket.TIP_META["purse"] = ["sys", "purse"]
-	else: J.sk(L_GameSkillsMarket.TIP_META, "purse", ["sys", "purse"])
 
 static func pOn():
 	return ((not not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))) if (PURSE_ON is Array or PURSE_ON is Dictionary or (PURSE_ON and PURSE_ON == PURSE_ON)) else PURSE_ON)

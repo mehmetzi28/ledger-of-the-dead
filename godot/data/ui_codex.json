@@ -101,10 +101,6 @@
    "The Board"
   ],
   [
-   "purse",
-   "The Purse"
-  ],
-  [
    "valleypeople",
    "The valley's people"
   ],
@@ -303,10 +299,6 @@
   [
    "What do I spend this on?",
    [
-    [
-     "purse",
-     "the Purse: every currency"
-    ],
     [
      "trade",
      "commissions and the black market"

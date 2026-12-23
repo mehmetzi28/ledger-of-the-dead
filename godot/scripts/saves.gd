@@ -1,16 +1,20 @@
 extends RefCounted
 ## The save files on disk, written so that a crash or a power cut never costs the game (C1).
 ##
+## Up to the round that rebuilt the town (Dec 2026) they were called lotd-save. An .exe from before it still plays those,
+## so nothing here writes, moves or removes them; the title screen only says that they are there (older).
 ## Overwriting a save in place empties it first, so a crash at that moment left nothing. Here each file is written
 ## beside the old one (.new), read back, and only then swapped in by renaming, so a whole save is on disk at every moment.
-##   lotd-save.json            the game; the name and format older builds used, so their saves load as they are
-##   lotd-save.json.new        a save being written; whole when a crash fell between the renames
-##   lotd-save.prev.json       the save before the last
-##   lotd-save.day1..3.json    the first save of each of the last three days, the newest first
-##   lotd-save.kept-*.json     games replaced by a new or loaded one, for Bring a save
-##   lotd-save.slot1..3.json   copies the player keeps, written and removed only when told to (Options, Saves)
-##   lotd-save.damaged.json    a save that could not be read, left alone for a rescue
+##   ledger-save.json            the game
+##   ledger-save.json.new        a save being written; whole when a crash fell between the renames
+##   ledger-save.prev.json       the save before the last
+##   ledger-save.day1..3.json    the first save of each of the last three days, the newest first
+##   ledger-save.kept-*.json     games replaced by a new or loaded one, for Bring a save
+##   ledger-save.slot1..3.json   copies the player keeps, written and removed only when told to (Options, Saves)
+##   ledger-save.damaged.json    a save that could not be read, left alone for a rescue
 
+const STEM := "ledger-save"
+const OLD_STEM := "lotd-save"
 const DAYS := 3
 const KEEP := 5
 const SLOTS := 3
@@ -22,7 +26,16 @@ static var _day1 := -1             # the same for the newest daily copy
 
 
 static func path(kind := "") -> String:
-	return dir.path_join("lotd-save" + ("" if kind == "" else "." + kind) + ".json")
+	return dir.path_join(STEM + ("" if kind == "" else "." + kind) + ".json")
+
+
+## The game an older build left, for the title screen to name; empty if there is none. Only ever read, never written.
+static func older() -> Dictionary:
+	for kind in ["", "prev", "day1"]:
+		var e := _entry(dir.path_join(OLD_STEM + ("" if kind == "" else "." + kind) + ".json"))
+		if not e.is_empty():
+			return e
+	return {}
 
 
 ## Forgets what was learnt about the files (the tests change them behind its back).
@@ -181,7 +194,7 @@ static func write(txt: String, other_game := false) -> bool:
 ## The games put aside, newest first: [{day, lvl, army, path, text}].
 static func kept() -> Array:
 	var out := []
-	var names := Array(DirAccess.get_files_at(dir)).filter(func(n): return n.begins_with("lotd-save.kept-") and n.ends_with(".json"))
+	var names := Array(DirAccess.get_files_at(dir)).filter(func(n): return n.begins_with(STEM + ".kept-") and n.ends_with(".json"))
 	names.sort()   # the name carries the time
 	names.reverse()
 	for n in names:

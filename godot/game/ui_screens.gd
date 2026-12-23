@@ -117,7 +117,7 @@ static func _top():
 		{"id": "h-army", "name": "Crypt", "subs": [["army", "Army"], ["crypt", "Defences", _f14]]},
 		{"id": "h-pit", "name": "Flesh Pit", "subs": [["fuse", "Flesh Pit"], ["workshop", "Workshop", _f9], ["charms", "Charms", _f8], ["garden", "Garden", _f10], ["pit", "The Pit", _f13]]},
 		{"id": "h-forge", "name": "Forge", "subs": [["hforge", "Heartforge"]]},
-		{"id": "h-market", "name": "Market", "subs": [["market", "Market"], ["brew", "Brewing", _f19], ["bm", "Black market", _f12], ["purse", "Purse"]]},
+		{"id": "h-market", "name": "Market", "subs": [["market", "Market"], ["brew", "Brewing", _f19], ["bm", "Black market", _f12]]},
 		{"id": "h-lib", "name": "Library", "subs": [["library", "Library", _f15]]},
 		{"id": "h-temple", "name": "Temple", "subs": [["pantheon", "Temple", _f17]]},
 		{"id": "h-necro", "name": "Town", "subs": [["town", "Buildings", _f11]]},

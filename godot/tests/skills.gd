@@ -1606,8 +1606,8 @@ static func _top():
 			var _t147 = (J.g(J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "got"), "rs_logistics") if (_t146 is Array or _t146 is Dictionary or (_t146 and _t146 == _t146)) else _t146)
 			var _t148 = (J.g(J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "got"), "rs_warfare") if (_t147 is Array or _t147 is Dictionary or (_t147 and _t147 == _t147)) else _t147)
 			J.fcall(ok_4, [(J.g(J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "got"), "rs_all") if (_t148 is Array or _t148 is Dictionary or (_t148 and _t148 == _t148)) else _t148), "five titles"])
-			J.fcall(eq_4, [(float(L_GameResearch.RS_IDS.size()) if L_GameResearch.RS_IDS is Array else J.length_(L_GameResearch.RS_IDS)), 32.0])
-			var BRN = {"anatomy": 8.0, "occult": 9.0, "logistics": 8.0, "warfare": 7.0}
+			J.fcall(eq_4, [(float(L_GameResearch.RS_IDS.size()) if L_GameResearch.RS_IDS is Array else J.length_(L_GameResearch.RS_IDS)), 28.0])
+			var BRN = {"anatomy": 7.0, "occult": 7.0, "logistics": 7.0, "warfare": 7.0}
 			for br in J.keys(L_GameResearch.RS_BR):
 				var _f149 = func(id_19 = null):
 					return J.eq(J.g(J.gi(L_GameResearch.RS_NODE, id_19), "br"), br)

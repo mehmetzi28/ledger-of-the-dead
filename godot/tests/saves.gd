@@ -882,10 +882,23 @@ static func _disk_test(ok: Callable, eq: Callable) -> void:
 	Disk.dir = "user://"
 
 static func _disk_steps(ok: Callable, eq: Callable) -> void:
+	# an older build's files are named on the title screen and never touched, whatever this build writes or drops
+	var old := {}
+	for kind in ["", ".prev", ".day1", ".day2", ".slot1", ".kept-5", ".damaged"]:
+		var p := Disk.dir.path_join("lotd-save" + kind + ".json")
+		old[p] = _disk_save(80 + old.size(), 5)
+		FileAccess.open(p, FileAccess.WRITE).store_string(old[p])
+	ok.call(Disk.best().is_empty() and Disk.kept().is_empty() and Disk.days().is_empty() and Disk.slots() == [{}, {}, {}], "an older game is not this build's")
+	eq.call(Disk.older().day, 80)
+	_disk_steps_new(ok, eq)
+	for p in old:
+		ok.call(FileAccess.get_file_as_string(p) == old[p], "an older build's file changed: " + p)
+
+static func _disk_steps_new(ok: Callable, eq: Callable) -> void:
 	var gold := func() -> float: return JSON.parse_string(Disk.best().text).gold if not Disk.best().is_empty() else -1.0
-	# a save an older build left, alone in the folder, loads and is saved over as before
+	# a save alone in the folder loads and is saved over
 	_disk_raw("", _disk_save(4, 1))
-	eq.call(gold.call(), 1.0, "an older build's save")
+	eq.call(gold.call(), 1.0, "a save alone in the folder")
 	ok.call(Disk.write(_disk_save(4, 2)))
 	eq.call(gold.call(), 2.0)
 	eq.call(Disk.kept().size(), 0, "the same game is not put aside")
