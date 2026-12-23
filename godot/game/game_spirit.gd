@@ -256,12 +256,12 @@ static func soK(so = null):
 	var m = L_GameData.masteryOf((so.get("n") if so is Dictionary else J.g(so, "n")))
 	return (((0.6 + (0.4 * J.n(t))) * J.n(((J.gi(SO_MAST, (m.get("id") if m is Dictionary else J.g(m, "id"))) if (m is Array or m is Dictionary or (m and m == m)) else m) if J.t((J.gi(SO_MAST, (m.get("id") if m is Dictionary else J.g(m, "id"))) if (m is Array or m is Dictionary or (m and m == m)) else m)) else 1.0))) * (1.0 + (J.n(SO_EMP) * J.m_min_v([SO_EMP_MAX, J.bor((so.get("emp") if so is Dictionary else J.g(so, "emp")), 0.0)]))))
 
-static func soPow(n = null, slot = null):
-	var s = (J.gi(SO_SL, slot) if J.t(J.gi(SO_SL, slot)) else slot)
-	if J.t(spiritBoss(n)):
-		return (J.gi(SOCK_BOSS, s) if J.t(J.gi(SOCK_BOSS, s)) else null)
-	var k = J.gi(L_GameKits.KIT_OF, n)
-	return ((J.gi(J.gi(SOCK, k), s) if J.t(J.gi(J.gi(SOCK, k), s)) else null) if ((k is Array or k is Dictionary or (k and k == k)) and J.t(J.gi(SOCK, k))) else null)
+static func soPow(n = null, slot = null):   # the power a spirit named n gives in a slot, or null
+	var s = SO_SL.get(slot)
+	if not J.t(s): s = slot
+	if J.t(spiritBoss(n)): return SOCK_BOSS.get(s)
+	var by = SOCK.get(L_GameKits.KIT_OF.get(n))
+	return by.get(s) if J.t(by) else null
 
 static func soStatVal(it = null, P_ = null, K = null):
 	var d = J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id")))
@@ -269,16 +269,13 @@ static func soStatVal(it = null, P_ = null, K = null):
 	var m = (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else 1.0)
 	return J.m_max_v([1.0, J.m_round((((J.n(J.gi(L_GameData.ROLL_KEYS, (P_.get("st") if P_ is Dictionary else J.g(P_, "st")))) * J.n(m)) * J.n((P_.get("v") if P_ is Dictionary else J.g(P_, "v")))) * J.n(K)))])
 
-static func soStat(it = null, k = null):
-	if ((not (SPIRIT_ON is Array or SPIRIT_ON is Dictionary or (SPIRIT_ON and SPIRIT_ON == SPIRIT_ON)) or not (it is Array or it is Dictionary or (it and it == it))) or not J.t((it.get("so") if it is Dictionary else J.g(it, "so")))):
-		return 0.0
-	var d = J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id")))
-	if not (d is Array or d is Dictionary or (d and d == d)):
-		return 0.0
-	var P_ = soPow(J.g((it.get("so") if it is Dictionary else J.g(it, "so")), "n"), (d.get("slot") if d is Dictionary else J.g(d, "slot")))
-	if (not (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)) or (not J.eq((P_.get("st") if P_ is Dictionary else J.g(P_, "st")), k))):
-		return 0.0
-	return soStatVal(it, P_, soK((it.get("so") if it is Dictionary else J.g(it, "so"))))
+static func soStat(it = null, k = null):   # what the spirit bound in an item adds to number k
+	if not J.t(SPIRIT_ON) or not J.t(it) or not J.t(it.get("so")): return 0.0
+	var d = L_GameData.ITEM.get(it.get("id"))
+	if d == null: return 0.0
+	var P_ = soPow(it["so"].get("n"), d.get("slot"))
+	if P_ == null or not J.eq(P_.get("st"), k): return 0.0
+	return soStatVal(it, P_, soK(it["so"]))
 
 static func soDesc(it = null):
 	var d = J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id")))

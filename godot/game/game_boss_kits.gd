@@ -191,8 +191,9 @@ static func lockedNow(a = null):
 		_t2 = (J.gt(((a.get("lock") if a is Dictionary else J.g(a, "lock")) if J.t((a.get("lock") if a is Dictionary else J.g(a, "lock"))) else 0.0), J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "turn")) or J.gt(((a.get("root") if a is Dictionary else J.g(a, "root")) if J.t((a.get("root") if a is Dictionary else J.g(a, "root"))) else 0.0), J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "turn")))
 	return _t2
 
-static func hittable(a = null):
-	return ((not ((not J.eq((a.get("id") if a is Dictionary else J.g(a, "id")), "p")) and J.gt(((a.get("lock") if a is Dictionary else J.g(a, "lock")) if J.t((a.get("lock") if a is Dictionary else J.g(a, "lock"))) else 0.0), J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "turn")))) if J.t(J.gt((a.get("hp") if a is Dictionary else J.g(a, "hp")), 0.0)) else J.gt((a.get("hp") if a is Dictionary else J.g(a, "hp")), 0.0))
+static func hittable(a = null) -> bool:   # stands, and is not locked away this turn
+	if not J.n(a.get("hp")) > 0.0: return false
+	return J.eq(a.get("id"), "p") or not J.t(a.get("lock")) or not J.n(a["lock"]) > J.n(L_GameData.S["run"].get("turn"))
 
 static func strongestMinion():
 	var _f1 = func(a = null, b = null):

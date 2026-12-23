@@ -34,10 +34,12 @@ static func powOf(boss = null):
 	var _t2 = J.mc_find(J.call_static("Object", "keys", [HF_POW]), _f1)
 	return (_t2 if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else null)
 
-static func hfPow(id = null):
-	var _f1 = func(it = null):
-		return (J.eq((it.get("pw") if it is Dictionary else J.g(it, "pw")), id) if (it is Array or it is Dictionary or (it and it == it)) else it)
-	return (J.mc_some(J.call_static("Object", "values", [(L_GameData.S.get("equip") if L_GameData.S is Dictionary else J.g(L_GameData.S, "equip"))]), _f1) if J.t((not not ((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.t((L_GameData.S.get("equip") if L_GameData.S is Dictionary else J.g(L_GameData.S, "equip")))))) else (not not ((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.t((L_GameData.S.get("equip") if L_GameData.S is Dictionary else J.g(L_GameData.S, "equip"))))))
+static func hfPow(id = null) -> bool:   # do you wear an item with this Heartforge power?
+	var S = L_GameData.S
+	if S == null or not J.t(S.get("equip")): return false
+	for it in S["equip"].values():
+		if J.t(it) and J.eq(it.get("pw"), id): return true
+	return false
 
 static func hfInfo(boss = null):
 	var I = hfInfo0(boss)

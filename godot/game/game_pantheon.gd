@@ -117,8 +117,11 @@ static func _top():
 	GODS_REACH_ON = true
 	BOONS2 = J.data("game_pantheon", "BOONS2")
 
-static func faithOf():
-	return (J.g((L_GameData.S.get("faith") if L_GameData.S is Dictionary else J.g(L_GameData.S, "faith")), "id") if (((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.t((L_GameData.S.get("faith") if L_GameData.S is Dictionary else J.g(L_GameData.S, "faith")))) and J.t(J.gi(FAITH, J.g((L_GameData.S.get("faith") if L_GameData.S is Dictionary else J.g(L_GameData.S, "faith")), "id")))) else null)
+static func faithOf():   # the god you follow, or null
+	var S = L_GameData.S
+	if S == null or not J.t(S.get("faith")): return null
+	var id = S["faith"].get("id")
+	return id if FAITH.has(id) else null
 
 static func faithDev():
 	return (J.m_max_v([0.0, (J.g((L_GameData.S.get("faith") if L_GameData.S is Dictionary else J.g(L_GameData.S, "faith")), "dev") if J.t(J.g((L_GameData.S.get("faith") if L_GameData.S is Dictionary else J.g(L_GameData.S, "faith")), "dev")) else 0.0)]) if J.t(faithOf()) else 0.0)
