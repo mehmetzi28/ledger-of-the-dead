@@ -33,7 +33,7 @@ const DAY_XP := 0.25        # of a level, whichever gate it was
 const LVL_ABOVE := 2.0      # foes above the gate's own level
 const LVL_BEHIND := 4.0     # and never further than this behind yours
 const BOSS_ABOVE := {"strong": 9.0, "weak": 2.0}
-const PARTY := {0: [71.0, 150.0, 216.0], 1: [172.0, 150.0, 779.0], 2: [349.0, 160.0, 1732.0], 4: [480.0, 160.0, 2674.0], 5: [2852.0, 994.0, 17599.0]}
+const PARTY := {0: [71.0, 150.0, 216.0], 1: [172.0, 150.0, 779.0], 2: [349.0, 160.0, 1732.0], 4: [480.0, 160.0, 2674.0], 5: [2852.0, 994.0, 17599.0], 6: [31517.0, 32153.0, 152526.0]}
 const STEEP := [1.0, 1.0]
 const HERO := 0.62
 const HOLD_PAY := 5.0       # points of loot a held room sends up each dawn
@@ -50,7 +50,8 @@ const WANT := {0: {"vats": "I know that smell. I worked the vats once. Take me t
 	1: {"grave": "There is a stone down here with my name on it. Take me there."},
 	2: {"ring": "Someone I knew went in here with twelve knights. The name is on a stone."},
 	4: {"ring": "One of these graves is my mother's. Take me there.", "shed": "I kept a garden once. I would like to hold the shears."},
-	5: {"table": "I carried dishes here once. I want to see the table again."}}
+	5: {"table": "I carried dishes here once. I want to see the table again."},
+	6: {"mask": "They took my face in wax before they buried me. I want to see it.", "pen": "I never learned to write my name. I would like to do it once."}}
 
 static var home: Array = []   # those who are not in the fight
 
@@ -209,7 +210,12 @@ static func members() -> Dictionary:
 		if L_GameNight.dead.has(N.hold[h]):
 			hold[h] = by.call(N.hold[h])
 	return {"who": list.filter(func(x): return N.went.has(x.id)), "taken": list.filter(func(x): return N.held.has(x.id)),
-		"hold": hold, "key": N.key}
+		"hold": hold, "key": N.key, "book": lost() if N.di == 6.0 else []}
+
+
+## The last ones written on the Memorial, the newest first: whom the Hunger can wear.
+static func lost() -> Array:
+	return J.iter(_or(L_GameData.S.get("memorial"), [])).slice(0, 3).map(func(e): return {"n": J.s(e.nick), "k": _pic(e)})
 
 
 ## Foes are as strong as you were when you came down, so that a night in an old gate is still a night. They were
