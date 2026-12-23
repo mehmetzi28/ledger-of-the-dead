@@ -5,7 +5,7 @@ yes to all four questions below (2026-12-23), so the rest of the plan goes ahead
 gates that can be walked so far have a section each. They are nights in your own game (below), and a trial
 of each stands on the title screen under Start a new game (One night in a gate),
 beside the game and not in it: a ready-made
-necromancer (level 9), four named dead, and nothing saved but how many nights were begun (`nights` in
+necromancer (level 9; 48 in the Abbey), four named dead, and nothing saved but how many nights were begun (`nights` in
 `user://settings.json`, so the second night differs from the first). The four questions: Were
 you afraid of the keys? Did you regret burning or losing someone? Was your second night different? Did you want to know
 who the Warden was?
@@ -79,6 +79,24 @@ who the Warden was?
   own strength ends the night), and the trial's party is far below the gate, so its foes keep only a share of their
   health there (`TRIAL`).
 
+## Vane Abbey
+
+- **It has read your book.** A room you have left is written (`wrote`): stand in it again and the Hunger knows where you
+  are. A room you see for the first time is blank to it. So the way in is quiet and the way back is not. In the dark it
+  needs no page.
+- **"Tear out this page"** (C) in place of covering the lantern, for 8 light: it loses you, and your own map loses the
+  room. The fire in the warming room does that to every page at once, and gives 25 light for it.
+- **It walks in the faces of those you lost** (`faces`): the last three on your Memorial, or Edmer, a brother of the
+  abbey, when there are none; the trial brings three of its own. **Whoever you burn tonight it wears next**, and their
+  friend walks up to it. Every face makes it a little faster (0.8 + 0.1 for each). Without any it does not walk at all.
+- **When it finds you**: tell it who it is not (12 light, half the time, always once you know its face; it loses that
+  face for good), run, give it something you learned (you forget it, and can learn it again where it was), or push.
+- **The secret**: it has no face of its own (the wall of faces), a frightened scribe gave it a shape (his cell), and what
+  every keeper of the book wanted: how do I put it down (the seven seats). A wish kept or a look over a shoulder in the
+  writing room teaches whichever is missing. Ask it to give them back.
+- **The trial is played late**: a level 48 necromancer with gear, and dead of level 40 (`LATE` in `game_night.gd`, which
+  also says how much more of a foe there is), because nothing of this gate's fits the young one of the other trials.
+
 Left for the rounds after it: binding, the other gates and their hunters, the rival, the town, new bodies.
 
 ## In your own game
@@ -126,7 +144,7 @@ climbs out at the stair, H goes home from the last page, Space or a click hurrie
 
 ```
 python3 godot/dev/tests_par.py "One night"                                   # its rules (tests/one_night.gd)
-godot --headless --path godot -- --smoke --night=6 [--seed=S] [--lang=tr]    # whole nights through the buttons on the screen
+godot --headless --path godot -- --smoke --night=6 [--seed=S] [--gate=G] [--lang=tr]    # whole nights through the buttons on the screen
 godot --headless --path godot -- --smoke --night=6 --own                      # the same in saved games, closed and opened again on the way
 godot --headless --path godot -s res://dev/night_bot.gd -- '{"n":20,"nights":1,"gate":0}'   # how nights end and what fights cost
 xvfb-run -a godot --path godot --rendering-driver opengl3 -- --shot=a.png --at=night --steps=W1,C1,W2 [--gate=0] [--lang=tr]
@@ -143,6 +161,10 @@ the shaken Knight 9.4.
 In the Orchard, 20 nights a plan on the trial's party: all by the story, 90% with two things, never by force, robbing it always works;
 the soldiers in the row take 4.7 turns, the press 7.3, the shaken Mother 9. On day 101 (12 nights) the story and robbing it always work,
 force never; a won night brings about 4,400 gold. The bot knows where to ask; a player does not. Round 8 weighs all gates together.
+
+In the Abbey, 24 nights a plan on its own trial: always by the story, 30% with two things, never by force, robbing it works 88% of the
+time; the porch takes 5 turns, the library 8.8, the shaken Hunger 9.2. In saved games (10 nights) the story wins 7 on day 26 and 10 on
+day 101, force never; a won night brings about 1,500 and 5,100 gold. Neither save has the Abbey's keys, so the bot and the smoke run open it.
 
 In saved games (`"save":"day26"` or `"day101"`, 12 nights a plan): by the story the Warren is won 12 and 11 times of 12, the
 Crypt 7 and 9; by force the Warren 5 and 11, the Crypt 0 and 2. A won night brings about 1,600 gold on day 26 and 3,600

@@ -45,7 +45,7 @@ func _init() -> void:
 		"locked": "There is nobody left to ask but you. “How do you spell it?” It has such a kind face. You tell it.",
 		"found": "At the last desks sit {list}, copying one name over and over. Their own. You take the pens away.",
 		"out": ["Your lantern is out. In the dark it needs no page to find you."],
-		"almost": ["It takes one face off, and holds it out to you. Then it is hungry again."],
+		"almost": ["It holds one of them out to you. Then it is hungry again."],
 		"back": ["You back away. “Later,” it says, in a voice you have not heard for a long time, and turns a page."],
 		"free": [["“Give them back.”"],
 			["Under the last one there is nothing. Nobody asked it before what it was without them. It sits down beside the book like a dog that has been told, and it does not get up."],
