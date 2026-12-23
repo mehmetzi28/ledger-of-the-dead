@@ -1,6 +1,16 @@
 # Translated from src/game-modes.js (phase 7, R47-R52); the source since the cut-over (R53).
 class_name L_GameModes
 extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_GameData = preload("res://game/game_data.gd")
+const L_GameNemesis = preload("res://game/game_nemesis.gd")
+const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
+const L_GamePlayer = preload("res://game/game_player.gd")
+const L_GameRuns = preload("res://game/game_runs.gd")
+const L_GameWorkshop = preload("res://game/game_workshop.gd")
+@warning_ignore_restore("shadowed_global_identifier")
 
 static var CUSTOM_KEYS = null
 static var CUSTOM_IDS = null

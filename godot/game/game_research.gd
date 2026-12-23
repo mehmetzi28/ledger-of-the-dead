@@ -1,6 +1,20 @@
 # Translated from src/game-research.js (phase 7, R47-R52); the source since the cut-over (R53).
 class_name L_GameResearch
 extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_GameData = preload("res://game/game_data.gd")
+const L_GameDeep = preload("res://game/game_deep.gd")
+const L_GameMarks = preload("res://game/game_marks.gd")
+const L_GamePantheon = preload("res://game/game_pantheon.gd")
+const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
+const L_GamePlayer = preload("res://game/game_player.gd")
+const L_GamePurse = preload("res://game/game_purse.gd")
+const L_GameRuns = preload("res://game/game_runs.gd")
+const L_GameTown2 = preload("res://game/game_town2.gd")
+const L_GameWx = preload("res://game/game_wx.gd")
+@warning_ignore_restore("shadowed_global_identifier")
 
 static var RESEARCH_ON = null
 static var RS_SRC = null

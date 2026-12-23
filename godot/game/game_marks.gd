@@ -1,6 +1,22 @@
 # Translated from src/game-marks.js (phase 7, R47-R52); the source since the cut-over (R53).
 class_name L_GameMarks
 extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_GameAppr = preload("res://game/game_appr.gd")
+const L_GameBuilds = preload("res://game/game_builds.gd")
+const L_GameData = preload("res://game/game_data.gd")
+const L_GameGarden = preload("res://game/game_garden.gd")
+const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
+const L_GamePhyl = preload("res://game/game_phyl.gd")
+const L_GamePit = preload("res://game/game_pit.gd")
+const L_GamePlayer = preload("res://game/game_player.gd")
+const L_GameResearch = preload("res://game/game_research.gd")
+const L_GameRivalTrials = preload("res://game/game_rival_trials.gd")
+const L_GameScars = preload("res://game/game_scars.gd")
+const L_UiCodex = preload("res://game/ui_codex.gd")
+@warning_ignore_restore("shadowed_global_identifier")
 
 static var MARKS_ON = null
 static var MK_PIT_SCAR_HP = null

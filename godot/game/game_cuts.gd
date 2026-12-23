@@ -1,6 +1,23 @@
 # Translated from src/game-cuts.js (phase 7, R47-R52); the source since the cut-over (R53).
 class_name L_GameCuts
 extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_GameAbbey = preload("res://game/game_abbey.gd")
+const L_GameAppr = preload("res://game/game_appr.gd")
+const L_GameData = preload("res://game/game_data.gd")
+const L_GameFaithStory = preload("res://game/game_faith_story.gd")
+const L_GameGateRules = preload("res://game/game_gate_rules.gd")
+const L_GameKits = preload("res://game/game_kits.gd")
+const L_GamePlayer = preload("res://game/game_player.gd")
+const L_GameRift = preload("res://game/game_rift.gd")
+const L_GameRuns = preload("res://game/game_runs.gd")
+const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
+const L_GameSpirit = preload("res://game/game_spirit.gd")
+const L_GameWx = preload("res://game/game_wx.gd")
+const L_UiCodex = preload("res://game/ui_codex.gd")
+@warning_ignore_restore("shadowed_global_identifier")
 
 static var CUTS_ON = null
 static var CUT_ANS = null

@@ -4,6 +4,34 @@
 # open), "node|id", "body|i", "god|id" and the two reports' "ptlog|1", "crlog|1", which only open something.
 class_name L_ScreensHouses
 extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_GameAppr = preload("res://game/game_appr.gd")
+const L_GameBoard = preload("res://game/game_board.gd")
+const L_GameCrypt = preload("res://game/game_crypt.gd")
+const L_GameData = preload("res://game/game_data.gd")
+const L_GameFights = preload("res://game/game_fights.gd")
+const L_GameGateRules = preload("res://game/game_gate_rules.gd")
+const L_GameMarks = preload("res://game/game_marks.gd")
+const L_GamePantheon = preload("res://game/game_pantheon.gd")
+const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
+const L_GamePit = preload("res://game/game_pit.gd")
+const L_GamePurse = preload("res://game/game_purse.gd")
+const L_GameResearch = preload("res://game/game_research.gd")
+const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
+const L_GameSpokes = preload("res://game/game_spokes.gd")
+const L_GameWorkshop = preload("res://game/game_workshop.gd")
+const L_GameWx = preload("res://game/game_wx.gd")
+const L_PageReader = preload("res://game/page_reader.gd")
+const L_Screens = preload("res://game/screens.gd")
+const L_ScreensArmy = preload("res://game/screens_army.gd")
+const L_ScreensHero = preload("res://game/screens_hero.gd")
+const L_UiIcons = preload("res://game/ui_icons.gd")
+const L_UiPanels = preload("res://game/ui_panels.gd")
+const L_UiScreens = preload("res://game/ui_screens.gd")
+const L_UiTown = preload("res://game/ui_town.gd")
+@warning_ignore_restore("shadowed_global_identifier")
 
 const DIG := 99.0   # crsel's number for the place where the next room is dug (the web page reads it as the last room)
 

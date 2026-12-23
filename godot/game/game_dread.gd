@@ -1,6 +1,24 @@
 # Translated from src/game-dread.js (phase 7, R47-R52); the source since the cut-over (R53).
 class_name L_GameDread
 extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_GameBrew = preload("res://game/game_brew.gd")
+const L_GameCollection = preload("res://game/game_collection.gd")
+const L_GameData = preload("res://game/game_data.gd")
+const L_GameDeep = preload("res://game/game_deep.gd")
+const L_GameGateRules = preload("res://game/game_gate_rules.gd")
+const L_GamePantheon = preload("res://game/game_pantheon.gd")
+const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
+const L_GamePlayer = preload("res://game/game_player.gd")
+const L_GameResearch = preload("res://game/game_research.gd")
+const L_GameSiege2 = preload("res://game/game_siege2.gd")
+const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
+const L_GameTown2 = preload("res://game/game_town2.gd")
+const L_Scenes = preload("res://game/scenes.gd")
+const L_UiPanels = preload("res://game/ui_panels.gd")
+@warning_ignore_restore("shadowed_global_identifier")
 
 static var DREAD_START = null
 static var DREAD_REST = null

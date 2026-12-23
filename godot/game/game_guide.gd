@@ -6,6 +6,20 @@
 # looked. Everything it remembers lives in S.tips, which saves and loads as it always did.
 class_name L_GameGuide
 extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_GameData = preload("res://game/game_data.gd")
+const L_GameFaithStory = preload("res://game/game_faith_story.gd")
+const L_GamePacing = preload("res://game/game_pacing.gd")
+const L_GamePlayer = preload("res://game/game_player.gd")
+const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
+const L_Inside = preload("res://game/inside.gd")
+const L_UiIcons = preload("res://game/ui_icons.gd")
+const L_UiInput = preload("res://game/ui_input.gd")
+const L_UiPanels = preload("res://game/ui_panels.gd")
+const L_UiScreens = preload("res://game/ui_screens.gd")
+@warning_ignore_restore("shadowed_global_identifier")
 
 ## Which buttons a tip points at, first found first. A pointer names a button by its press: "a:k", or "a:*" for any k.
 const POINT := {

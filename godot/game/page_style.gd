@@ -3,6 +3,11 @@
 # A Look keeps its children's Looks, so an element met again under the same parent costs one lookup.
 class_name L_PageStyle
 extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_PageCss = preload("res://game/page_css.gd")
+@warning_ignore_restore("shadowed_global_identifier")
 
 const WIDTH := 1280.0   # the page width the @media rules are read for
 const TEXT := "#e8dec6ff"   # the colour of text nothing else colours

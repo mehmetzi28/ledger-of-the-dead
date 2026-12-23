@@ -1,6 +1,28 @@
 # Translated from src/ui-map.js (phase 7, R47-R52); the source since the cut-over (R53).
 class_name L_UiMap
 extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_GameAbbey = preload("res://game/game_abbey.gd")
+const L_GameAppr = preload("res://game/game_appr.gd")
+const L_GameCuts = preload("res://game/game_cuts.gd")
+const L_GameData = preload("res://game/game_data.gd")
+const L_GameGateRules = preload("res://game/game_gate_rules.gd")
+const L_GameMap = preload("res://game/game_map.gd")
+const L_GameNemesis = preload("res://game/game_nemesis.gd")
+const L_GamePantheon = preload("res://game/game_pantheon.gd")
+const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
+const L_GameRoads = preload("res://game/game_roads.gd")
+const L_GameRuns = preload("res://game/game_runs.gd")
+const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
+const L_GameSpokes = preload("res://game/game_spokes.gd")
+const L_GameVillages = preload("res://game/game_villages.gd")
+const L_GameWx = preload("res://game/game_wx.gd")
+const L_Screens = preload("res://game/screens.gd")
+const L_UiCodex = preload("res://game/ui_codex.gd")
+const L_UiIcons = preload("res://game/ui_icons.gd")
+@warning_ignore_restore("shadowed_global_identifier")
 
 static var MAP_GLYPH = null
 static var KIND_NAME = null

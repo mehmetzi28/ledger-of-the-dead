@@ -1,6 +1,24 @@
 # Translated from src/game-after.js (phase 7, R47-R52); the source since the cut-over (R53).
 class_name L_GameAfter
 extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_GameAppr = preload("res://game/game_appr.gd")
+const L_GameAsc = preload("res://game/game_asc.gd")
+const L_GameBoard = preload("res://game/game_board.gd")
+const L_GameData = preload("res://game/game_data.gd")
+const L_GameFaithStory = preload("res://game/game_faith_story.gd")
+const L_GameGateRules = preload("res://game/game_gate_rules.gd")
+const L_GameNemesis = preload("res://game/game_nemesis.gd")
+const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
+const L_GamePlayer = preload("res://game/game_player.gd")
+const L_GameRivalArc = preload("res://game/game_rival_arc.gd")
+const L_GameRivalTrials = preload("res://game/game_rival_trials.gd")
+const L_GameRuns = preload("res://game/game_runs.gd")
+const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
+const L_UiCodex = preload("res://game/ui_codex.gd")
+@warning_ignore_restore("shadowed_global_identifier")
 
 static var SUCC_ON = null
 static var SUCC_NAMES = null

@@ -2,6 +2,26 @@
 # about you, what stands ready. It only reads the save: nothing here rolls, spends or changes a thing.
 class_name L_Living
 extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_GameBrew = preload("res://game/game_brew.gd")
+const L_GameData = preload("res://game/game_data.gd")
+const L_GameDread = preload("res://game/game_dread.gd")
+const L_GameGarden = preload("res://game/game_garden.gd")
+const L_GameGateRules = preload("res://game/game_gate_rules.gd")
+const L_GameMap = preload("res://game/game_map.gd")
+const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
+const L_GameRoads = preload("res://game/game_roads.gd")
+const L_GameRuns = preload("res://game/game_runs.gd")
+const L_GameSiege2 = preload("res://game/game_siege2.gd")
+const L_GameSpokes = preload("res://game/game_spokes.gd")
+const L_GameTown2 = preload("res://game/game_town2.gd")
+const L_GameVillages = preload("res://game/game_villages.gd")
+const L_GameWx = preload("res://game/game_wx.gd")
+const L_Inside = preload("res://game/inside.gd")
+const L_UiIcons = preload("res://game/ui_icons.gd")
+@warning_ignore_restore("shadowed_global_identifier")
 
 const RESERVE_SEEN := 8   # of the reserve, how many are drawn on the walls
 const SQUAD_SEEN := 3     # of a raiding squad, how many stand round its fire

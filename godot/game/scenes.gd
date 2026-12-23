@@ -1,6 +1,14 @@
 # Translated from src/scenes.js (phase 7, R47-R52); the source since the cut-over (R53).
 class_name L_Scenes
 extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_GameData = preload("res://game/game_data.gd")
+const L_GameDread = preload("res://game/game_dread.gd")
+const L_GameRuns = preload("res://game/game_runs.gd")
+const L_UiIcons = preload("res://game/ui_icons.gd")
+@warning_ignore_restore("shadowed_global_identifier")
 
 static var SFX = null
 static var MUSIC = null

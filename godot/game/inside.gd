@@ -1,6 +1,37 @@
 # Translated from godot/bridge/inside.js (phase 7, R47-R52); the source since the cut-over (R53).
 class_name L_Inside
 extends RefCounted
+# The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
+@warning_ignore_start("shadowed_global_identifier")
+const J = preload("res://game/j.gd")
+const L_Fx = preload("res://game/fx.gd")
+const L_GameAbbey = preload("res://game/game_abbey.gd")
+const L_GameBoard = preload("res://game/game_board.gd")
+const L_GameCollection = preload("res://game/game_collection.gd")
+const L_GameData = preload("res://game/game_data.gd")
+const L_GameGateRules = preload("res://game/game_gate_rules.gd")
+const L_GameGuide = preload("res://game/game_guide.gd")
+const L_GameKits = preload("res://game/game_kits.gd")
+const L_GameMap = preload("res://game/game_map.gd")
+const L_GameModes = preload("res://game/game_modes.gd")
+const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
+const L_GamePlayer = preload("res://game/game_player.gd")
+const L_GamePlaylog = preload("res://game/game_playlog.gd")
+const L_GameRoads = preload("res://game/game_roads.gd")
+const L_GameRuns = preload("res://game/game_runs.gd")
+const L_GameWx = preload("res://game/game_wx.gd")
+const L_Living = preload("res://game/living.gd")
+const L_Native = preload("res://game/native.gd")
+const L_PageReader = preload("res://game/page_reader.gd")
+const L_Scenes = preload("res://game/scenes.gd")
+const L_Screens = preload("res://game/screens.gd")
+const L_UiIcons = preload("res://game/ui_icons.gd")
+const L_UiInput = preload("res://game/ui_input.gd")
+const L_UiPanels = preload("res://game/ui_panels.gd")
+const L_UiScreens = preload("res://game/ui_screens.gd")
+const L_UiTown = preload("res://game/ui_town.gd")
+const L_UiView = preload("res://game/ui_view.gd")
+@warning_ignore_restore("shadowed_global_identifier")
 
 static var TL = null
 static var log0 = null
