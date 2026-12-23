@@ -90,6 +90,7 @@ static func run_all():
 	LT_TowerAndRift._top()
 	LT_OneNight._top()
 	LT_NightBarrow._top()
+	LT_NightAbbey._top()
 	LT_TitlesAndCollection._top()
 	LT_Guidance._top()
 	LT_Saves._top()

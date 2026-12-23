@@ -49,6 +49,9 @@ Crow Shade's music is CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); 
 | ember (the fire he carries) | Fireplace Sound loop | PagDev | https://opengameart.org/content/fireplace-sound-loop |
 | sleeper (its breath, pitched down) | 80 CC0 creature SFX (breath), 80 CC0 creture SFX #2 (snore) | rubberduck | https://opengameart.org/content/80-cc0-creature-sfx |
 | sleeper | underwater or space engine rumble | gmason | https://opengameart.org/content/underwater-or-space-engine-rumble |
+| reads (the Hunger, a page turned far off, pitched down) | 10 Book Page Flips | StarNinjas | https://opengameart.org/content/10-book-page-flips |
+| reads | 50 RPG sound effects (bookPlace) | Kenney | https://opengameart.org/content/50-rpg-sound-effects |
+| reads | Ghost breath | qubodup | https://opengameart.org/content/ghost-breath |
 | rats (one squeak in each, pitched down; the feet are our own) | Squeaky Rat | looneybits | https://opengameart.org/content/squeaky-rat |
 | cell, roots | Iron Door | themightyglider | https://opengameart.org/content/iron-door |
 | heart | Heartbeat (single sound) | supergamez2014 | https://opengameart.org/content/heartbeat-single-sound |
