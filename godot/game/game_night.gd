@@ -22,11 +22,14 @@ const L_UiIcons = preload("res://game/ui_icons.gd")
 const LVL := 9.0
 const STATS := {"strength": 8.0, "constitution": 20.0, "intelligence": 10.0, "will": 14.0}
 const SKILLS := {"spear": 2.0, "mend": 1.0, "curse": 1.0}
+## The deeper gates' dead are too much for that one: gate -> the level and the numbers of who goes down there.
+const DEEPER := {5: [30.0, {"strength": 70.0, "constitution": 170.0, "intelligence": 60.0, "will": 40.0}, {"spear": 4.0, "mend": 3.0, "curse": 3.0}]}
 const FOE_HP := 1.0   # the night's fights are few, small and long: its foes stand longer than a gate's
 const FOE_ATK := 1.0
 ## name -> [role, health, blows], as the gate's own table has them
 const KINDS := {"Skeleton Guard": ["vanguard", 1.3, 0.9], "Crypt Ghoul": ["striker", 0.95, 1.25], "Drowned Priest": ["mender", 0.8, 0.8],
-	"Tunnel Rat": ["striker", 0.85, 1.1], "Crypt Legionnaire": ["vanguard", 1.4, 1.1], "Warren Bandit": ["striker", 0.85, 1.1], "Tannery Brute": ["vanguard", 1.3, 0.9]}
+	"Tunnel Rat": ["striker", 0.85, 1.1], "Crypt Legionnaire": ["vanguard", 1.4, 1.1], "Warren Bandit": ["striker", 0.85, 1.1], "Tannery Brute": ["vanguard", 1.3, 0.9],
+	"Throne Guard": ["vanguard", 1.4, 0.9], "Ash Revenant": ["striker", 0.95, 1.3], "Whisper Choir": ["mender", 0.8, 0.8]}
 
 static var on := false
 static var real := false   # in your own game (L_GameNights), not the trial of the title screen
@@ -52,10 +55,11 @@ static func begin(who: Array, gate := 1.0) -> void:
 	S_["day"] = 1.0
 	L_GameGuide.intro_done(false)
 	var P_: Dictionary = S_.player
-	P_["lvl"] = LVL
+	var as_: Array = DEEPER.get(int(gate), [LVL, STATS, SKILLS])
+	P_["lvl"] = as_[0]
 	P_["pts"] = 0.0
-	P_["stats"] = STATS.duplicate()
-	P_["skills"] = SKILLS.duplicate()
+	P_["stats"] = as_[1].duplicate()
+	P_["skills"] = as_[2].duplicate()
 	S_["belt"] = {"hp": 1.0, "mp": 1.0}
 	dead = {}
 	out = {}

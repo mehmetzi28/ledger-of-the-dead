@@ -7,7 +7,8 @@ const Rules = preload("res://scripts/night_rules.gd")
 const Place = preload("res://scripts/night_place.gd")
 ## The gates that can be walked by night: gate -> [its rules, its place].
 const GATES := {0: [preload("res://scripts/night_rules_warren.gd"), preload("res://scripts/night_warren.gd")],
-	1: [preload("res://scripts/night_rules_crypt.gd"), preload("res://scripts/night_crypt.gd")]}
+	1: [preload("res://scripts/night_rules_crypt.gd"), preload("res://scripts/night_crypt.gd")],
+	5: [preload("res://scripts/night_rules_throne.gd"), preload("res://scripts/night_throne.gd")]}
 const Hud = preload("res://scripts/night_hud.gd")
 
 const REST := {"hero": 0.4, "others": 0.4, "mana": 0.6}   # what a bolted door gives back

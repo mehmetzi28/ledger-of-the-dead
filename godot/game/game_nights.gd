@@ -33,7 +33,7 @@ const DAY_XP := 0.25        # of a level, whichever gate it was
 const LVL_ABOVE := 2.0      # foes above the gate's own level
 const LVL_BEHIND := 4.0     # and never further than this behind yours
 const BOSS_ABOVE := {"strong": 9.0, "weak": 2.0}
-const PARTY := {0: [71.0, 150.0, 216.0], 1: [172.0, 150.0, 779.0]}
+const PARTY := {0: [71.0, 150.0, 216.0], 1: [172.0, 150.0, 779.0], 5: [2852.0, 994.0, 17599.0]}
 const STEEP := [1.0, 1.0]
 const HERO := 0.62
 const HOLD_PAY := 5.0       # points of loot a held room sends up each dawn
@@ -47,7 +47,8 @@ const CAN := {"speak": "Talks to the dead as one of their own", "dig": "Digs wit
 const WISH := {"speak": "Stay where I can see you.", "dig": "It is warmer when we walk together.", "bless": "Nobody said the words over me either.", "hear": "Keep the light up. Please."}
 ## What someone may wish for in a gate, and how they say it.
 const WANT := {0: {"vats": "I know that smell. I worked the vats once. Take me there.", "nest": "Something in the nest still knows me. Please do not burn it."},
-	1: {"grave": "There is a stone down here with my name on it. Take me there."}}
+	1: {"grave": "There is a stone down here with my name on it. Take me there."},
+	5: {"table": "I carried dishes here once. I want to see the table again."}}
 
 static var home: Array = []   # those who are not in the fight
 
@@ -183,7 +184,7 @@ static func members() -> Dictionary:
 			continue
 		var m: Dictionary = L_GameNight.dead[id]
 		var d := does(m)
-		list.append({"id": id, "n": J.s(m.nick), "k": _pic(m), "pal": "", "epi": epi(m), "does": d, "can": CAN[d], "wish": WISH[d]})
+		list.append({"id": id, "n": J.s(m.nick), "k": _pic(m), "pal": "", "epi": epi(m), "does": d, "can": CAN[d], "wish": WISH[d], "pow": J.n(m.atk) * J.n(m.maxHp)})
 	var by := func(id: String): return list.filter(func(x): return x.id == id)[0] if L_GameNight.dead.has(id) else null
 	for id in all:   # friends: who is bound to whom, then the others two by two
 		var mate = L_GameFaithStory.bondMate(L_GameNight.dead[id]) if L_GameNight.dead.has(id) else null

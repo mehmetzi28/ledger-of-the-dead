@@ -5,7 +5,7 @@ extends SceneTree
 ## Plans: story (does what your dead ask for), two (learns two things), brute (fights everything, never talks), thief
 ## (loot and out), peek (two rooms and home), wander (any choice at all). Prints how the nights end and what fights cost.
 const Rules := preload("res://scripts/night_rules.gd")
-const GATES := [preload("res://scripts/night_rules_warren.gd"), preload("res://scripts/night_rules_crypt.gd")]
+const GATES := {0: preload("res://scripts/night_rules_warren.gd"), 1: preload("res://scripts/night_rules_crypt.gd"), 5: preload("res://scripts/night_rules_throne.gd")}
 const Bridge := preload("res://scripts/bridge.gd")
 
 var N; var G; var D; var R; var SK; var PL; var K
