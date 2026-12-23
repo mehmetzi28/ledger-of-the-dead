@@ -14,7 +14,7 @@ static var FILES = null
 
 static func _top():
 	TESTS = []
-	NODE = (not not J.t(J.g(J.builtin("window"), "__listeners")))
+	NODE = true
 	if L_UiIcons.ui is Dictionary: L_UiIcons.ui["title"] = false
 	else: J.sk(L_UiIcons.ui, "title", false)
 	BAD_TEXT = _RE0

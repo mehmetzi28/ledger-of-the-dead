@@ -31,7 +31,6 @@ static var WING = null
 static var HORNS = null
 static var SG_PATH = null
 static var SG_WORD = null
-static var SG_SPRITE = null
 static var P = L_UiIcons.P__f
 static var L_ = L_UiIcons.L___f
 static var T = L_UiIcons.T__f
@@ -349,21 +348,6 @@ static func _top():
 	J.call_static("Object", "assign", [GLYPH, {"Imp": "<circle cx=\"16\" cy=\"17\" r=\"9\"/><path d=\"M9 11L5 3l8 5zM23 11l4-8-8 5z\"/><path class=\"c\" d=\"M10.5 15l4 2-4 1zM21.5 15l-4 2 4 1z\"/><path class=\"c\" d=\"M11 22c3 3 7 3 10 0-3 1-7 1-10 0z\"/><path class=\"s\" d=\"M16 26c0 4 5 4 6 1\"/>", "Hellhound": "<path d=\"M3 20l4-9 7-2 4-6 3 6 6 3 2 8-5 3H9z\"/><path class=\"c\" d=\"M18 14l4 1.5-4 1z\"/><path class=\"c\" d=\"M24 20h3v2h-3z\"/><path class=\"s\" d=\"M5 26c3 3 8 4 12 3\"/>", "Chain Devil": (("<circle cx=\"16\" cy=\"10\" r=\"6\"/>" + J.s(HORNS)) + "<path d=\"M5 31V21c0-4 5-6 11-6s11 2 11 6v10z\"/><path class=\"cs\" d=\"M9 21l6 8M23 21l-6 8\"/><circle class=\"c\" cx=\"14\" cy=\"10\" r=\"1.2\"/><circle class=\"c\" cx=\"18\" cy=\"10\" r=\"1.2\"/>"), "Pit Warden": ("<path d=\"M16 2L4 6v10c0 8 5 13 12 15 7-2 12-7 12-15V6z\"/><path class=\"cs\" d=\"M16 6v21M8 12h16\"/>" + "<path class=\"ember\" d=\"M16 12c-2 3 1 4 0 7 3-1 4-4 2-6z\"/>"), "Soul Tender": "<rect x=\"14\" y=\"2\" width=\"4\" height=\"4\"/><path d=\"M11 6h10l2 5v14c0 3-3 5-7 5s-7-2-7-5V11z\"/><path class=\"ember\" d=\"M16 12c-3 3 0 5-1 9 4-1 5-5 2-9z\"/><path class=\"s\" d=\"M14 3c0-3 4-3 4 0\"/>", "Brimstone Chanter": ("<path d=\"M16 2C9 2 6 9 6 16c0 5-2 9-4 14h28c-2-5-4-9-4-14 0-7-3-14-10-14z\"/>" + "<path class=\"c\" d=\"M16 9c-4 0-6 3-6 7s2 7 6 7 6-3 6-7-2-7-6-7z\"/><path d=\"M9 6L5 1l7 3zM23 6l4-5-7 3z\"/><circle cx=\"13.5\" cy=\"15.5\" r=\"1.2\"/><circle cx=\"18.5\" cy=\"15.5\" r=\"1.2\"/>"), "The Gate Hound": "<path d=\"M4 27l1-8 5-4h12l5 4 1 8z\"/><circle cx=\"8\" cy=\"11\" r=\"4.5\"/><circle cx=\"16\" cy=\"8\" r=\"4.5\"/><circle cx=\"24\" cy=\"11\" r=\"4.5\"/><path class=\"c\" d=\"M6 10h4M14 7h4M22 10h4\"/><path class=\"cs\" d=\"M11 22l2 3 3-3 3 3 2-3\"/>", "Cinder Matron": "<circle cx=\"16\" cy=\"14\" r=\"6\"/><path d=\"M4 31c0-8 5-11 12-11s12 3 12 11z\"/><path class=\"ember\" d=\"M10 10C6 6 7 2 9 0c0 4 4 3 5 6 1-4 5-4 6-6 3 3 1 8-3 10z\" transform=\"translate(0 1)\"/><path class=\"c\" d=\"M13.5 14h1.5v1.5h-1.5zM17 14h1.5v1.5H17z\"/>", "The Iron Inquisitor": "<path d=\"M6 4h20v12c0 7-4 12-10 14C10 28 6 23 6 16z\"/><rect class=\"c\" x=\"9\" y=\"12\" width=\"14\" height=\"3\"/><path class=\"cs\" d=\"M16 4v8M16 15v13\"/><path d=\"M12 3l1-3 3 2 3-2 1 3z\"/>", "Lord of Flies": "<ellipse cx=\"16\" cy=\"20\" rx=\"6\" ry=\"9\"/><circle cx=\"16\" cy=\"9\" r=\"5\"/><path d=\"M10 15L1 7l2 10zM22 15l9-8-2 10z\"/><path class=\"c\" d=\"M12.5 8h2.4v2.4h-2.4zM17.1 8h2.4v2.4h-2.4z\"/><path class=\"cs\" d=\"M11 19h10M11 23h10\"/>", "The Bone Cantor": "<path d=\"M16 2c-6 0-10 4-10 10v6h20v-6c0-6-4-10-10-10z\"/><path class=\"c\" d=\"M11 11h3v3h-3zM18 11h3v3h-3z\"/><path d=\"M8 20h16v10H8z\"/><path class=\"cs\" d=\"M11 20v10M16 20v10M21 20v10\"/><path class=\"c\" d=\"M12 16h8v2h-8z\"/>", "Duke of Chains": (("<circle cx=\"16\" cy=\"9\" r=\"5.5\"/>" + J.s(HORNS)) + "<path d=\"M5 31V19c0-5 5-7 11-7s11 2 11 7v12z\"/><path class=\"s\" d=\"M3 14l5 5-5 5M29 14l-5 5 5 5\"/><path class=\"c\" d=\"M12 20l4 4 4-4\"/>"), "The Pale Executioner": "<path d=\"M16 2c-5 0-8 4-8 9v6h16v-6c0-5-3-9-8-9z\"/><path class=\"c\" d=\"M11 10h10v2.5H11z\"/><path d=\"M6 17h20l2 14H4z\"/><path d=\"M26 3l5 10-4 2-3-8z\"/><path class=\"cs\" d=\"M16 17v14\"/>", "Archdevil Vael": (("<circle cx=\"16\" cy=\"14\" r=\"7\"/>" + J.s(HORNS)) + "<path d=\"M8 6C4 2 6-1 9 0c-1 3 1 4 3 5zM24 6c4-4 2-7-1-6 1 3-1 4-3 5z\"/><path d=\"M4 31c0-8 5-10 12-10s12 2 12 10z\"/><path class=\"c\" d=\"M11 12l4 2-4 1zM21 12l-4 2 4 1z\"/><path class=\"cs\" d=\"M12 19c2 2 6 2 8 0\"/>"), "The Hollow Seraph": (J.s(WING) + "<path d=\"M16 8c-4 0-6 4-6 9v13h12V17c0-5-2-9-6-9z\"/><ellipse class=\"s\" cx=\"16\" cy=\"4\" rx=\"5.5\" ry=\"1.8\"/><path class=\"c\" d=\"M13 15h1.8v6H13zM17.2 15H19v6h-1.8z\"/>"), "Abaddon, King of Hell": "<path d=\"M16 6c-6 0-9 4-9 9 0 4 2 6 4 8v4h10v-4c2-2 4-4 4-9 0-5-3-8-9-8z\"/><path d=\"M7 11C3 10 1 6 2 2c3 2 5 4 7 7zM25 11c4-1 6-5 5-9-3 2-5 4-7 7z\"/><path class=\"gold\" d=\"M8 5l2.5 3 2.5-5 3 5 3-5 2.5 5 2.5-3-1.5 6H9.5z\"/><circle class=\"c\" cx=\"12.5\" cy=\"16\" r=\"2.4\"/><circle class=\"c\" cx=\"19.5\" cy=\"16\" r=\"2.4\"/><path class=\"c\" d=\"M16 20l-1.6 3h3.2z\"/>", "i_censer": "<path class=\"s\" d=\"M16 1v7M10 8h12\"/><path d=\"M7 14h18c0 8-3 12-9 12s-9-4-9-12z\"/><path class=\"cs\" d=\"M9 18h14M12 22h8\"/><path class=\"ember\" d=\"M16 27c-2 2-1 4 0 4 2-1 2-3 0-4z\"/>", "i_axe": "<rect x=\"14.5\" y=\"2\" width=\"3\" height=\"28\"/><path d=\"M17.5 3c8 0 12 4 12 9s-4 7-12 7z\"/><path class=\"cs\" d=\"M21 8c3 1 4 3 4 5\"/>", "i_halo": "<ellipse class=\"s\" style=\"stroke-width:3\" cx=\"16\" cy=\"9\" rx=\"10\" ry=\"4\"/><path d=\"M3 14l5 9-1 7 9-6 9 6-1-7 5-9-9 4-4-4-4 4z\" opacity=\".95\"/>", "i_greatsword": "<path d=\"M16 0l4 22-4 3-4-3z\"/><rect x=\"7\" y=\"21\" width=\"18\" height=\"3.5\" rx=\"1\"/><rect x=\"14.5\" y=\"24\" width=\"3\" height=\"6\"/><path class=\"cs\" d=\"M16 4v16\"/>"}])
 	SG_PATH = J.data("ui_icons", "SG_PATH")
 	SG_WORD = {"pierce": "Armor pierce", "dr": "Damage taken", "heal": "Healing received", "skill": "Skill damage", "matk": "Minion attack", "mhp": "Minion HP"}
-	var _f15 = func():
-		var _xs16 = J.exc_save()
-		if ((J.eq(J.typeof_global("document"), "undefined") or not J.t(J.g(J.builtin("document"), "body"))) or not J.t(J.g(J.g(J.builtin("document"), "body"), "insertAdjacentHTML"))):
-			return false
-		if J.exc == null:
-			var _f17 = func(k_1 = null):
-				return (((("<symbol id=\"sgp-" + J.s(k_1)) + "\" viewBox=\"0 0 10 10\">") + J.s(J.gi(SG_PATH, k_1))) + "</symbol>")
-			J.mcall(J.g(J.builtin("document"), "body"), "insertAdjacentHTML", ["afterbegin", (("<svg class=\"sgsym\" width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\">" + J.mc_join(J.mc_map(J.call_static("Object", "keys", [SG_PATH]), _f17), "")) + "</svg>")])
-			if J.exc == null:
-				return true
-		if J.exc != null:
-			var _e = J.exc_take()
-			return false
-		J.exc_restore(_xs16)
-	SG_SPRITE = J.fcall(_f15, [])
 
 static func E(x = null, y = null, r = null, c = null):
 	r = (r if (r is Array or r is Dictionary or (r and r == r)) else 1.8)
@@ -535,7 +519,7 @@ static func meter(label = null, v = null, m = null, cls = null):
 static func sgl(k = null, lab = null):
 	var _t1 = ((lab if (lab is Array or lab is Dictionary or (lab and lab == lab)) else J.gi(SG_WORD, k)) if J.t((lab if (lab is Array or lab is Dictionary or (lab and lab == lab)) else J.gi(SG_WORD, k))) else (J.gi(J.gi(L_GameData.STATL, k), 0.0) if J.t(J.gi(L_GameData.STATL, k)) else J.gi(L_GameData.STATL, k)))
 	lab = (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else k)
-	return (((((((("<span class=\"sg sg-" + J.s(k)) + "\" role=\"img\" data-k=\"") + J.s(k)) + "\" aria-label=\"") + J.s(lab)) + "\"><svg viewBox=\"0 0 10 10\" aria-hidden=\"true\">") + J.s(((("<use href=\"#sgp-" + J.s(k)) + "\"/>") if ((SG_SPRITE is Array or SG_SPRITE is Dictionary or (SG_SPRITE and SG_SPRITE == SG_SPRITE)) and J.t(J.gi(SG_PATH, k))) else (J.gi(SG_PATH, k) if J.t(J.gi(SG_PATH, k)) else "")))) + "</svg></span>")
+	return (((((((("<span class=\"sg sg-" + J.s(k)) + "\" role=\"img\" data-k=\"") + J.s(k)) + "\" aria-label=\"") + J.s(lab)) + "\"><svg viewBox=\"0 0 10 10\" aria-hidden=\"true\">") + J.s(((("<use href=\"#sgp-" + J.s(k)) + "\"/>") if SG_PATH.has(k) else ""))) + "</svg></span>")
 
 static func manaCost(n = null):
 	return ((("<span class=\"mcost\">" + J.s(sgl("mana", "Mana cost"))) + J.s(n)) + "</span>")

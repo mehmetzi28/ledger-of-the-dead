@@ -1137,7 +1137,7 @@ static func cmdbar(btns) -> Dictionary:
 	for b in J.iter(btns):
 		var a := J.s(J.g(b, "a"))
 		var k := J.s(J.g(b, "k")) if J.g(b, "k") != null else ""
-		if a in ["asort", "view", "mdet", "mtab", "renameo", "rename", "renamex", "logall", "keys", "lostv", "settings", "spell"]: continue
+		if a in ["asort", "view", "mdet", "mtab", "renameo", "rename", "renamex", "keys", "lostv", "settings", "spell"]: continue
 		var on := J.t(J.g(b, "on"))
 		var lab := J.s(J.g(b, "label"))
 		var t := {"a": a, "k": J.g(b, "k"), "on": on, "tip": J.s(J.g(b, "tip")), "key": "", "name": tail.sub(lab, ""), "g": "dot", "cost": 0, "gain": 0, "cd": 0, "ans": false}

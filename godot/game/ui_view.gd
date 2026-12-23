@@ -64,9 +64,6 @@ static func trFill(key = null, v = null, nums = null):
 		return J.mc_shift(J.gi(q, J.gi(vk, _t10)))
 	return J.mc_replace(v, J.re("#", "g"), _f9)
 
-static func phoneW():
-	return (J.le(J.get_global("innerWidth"), 600.0) if J.t(J.eq(J.typeof_global("innerWidth"), "number")) else J.eq(J.typeof_global("innerWidth"), "number"))
-
 static var _DOTS := RegEx.create_from_string("(?<![.])[.][.](?![.])")
 
 static func trText(s = null):

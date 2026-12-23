@@ -326,7 +326,6 @@ static func _top():
 									J.mcall(L_UiInput.ACTIONS, "view", ["size|0"])
 									pass
 									if J.exc == null:
-										J.fcall(ok_1, [(not J.t(J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "contains", ["ts2"])))])
 										pass
 										if J.exc == null:
 											J.mcall(L_UiInput.ACTIONS, "view", ["size|-1"])
@@ -353,7 +352,6 @@ static func _top():
 																		J.mcall(L_UiInput.ACTIONS, "view", ["size|0"])
 																		pass
 																		if J.exc == null:
-																			J.fcall(ok_1, [(not J.t(J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "contains", ["compact"])))])
 																			pass
 																			if J.exc == null:
 																				var c = (L_Scenes.VIEW.get("calm") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "calm"))
@@ -365,7 +363,6 @@ static func _top():
 																						J.fcall(eq_1, [(L_Scenes.VIEW.get("calm") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "calm")), (not (c is Array or c is Dictionary or (c and c == c)))])
 																						pass
 																						if J.exc == null:
-																							J.fcall(eq_1, [J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "contains", ["calm"]), (L_Scenes.VIEW.get("calm") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "calm"))])
 																							pass
 																							if J.exc == null:
 																								J.mcall(L_UiInput.ACTIONS, "view", ["hc"])

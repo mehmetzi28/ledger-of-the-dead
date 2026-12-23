@@ -88,9 +88,6 @@ static func warn(what: String) -> void:
 	printerr("J: " + what + "  <- " + ", ".join(where))
 
 static func _noop(_a = null, _b = null, _c = null, _d = null) -> Variant: return null
-static func _zero(_a = null, _b = null, _c = null) -> float: return 0.0
-static func _null_fn(_a = null, _b = null) -> Variant: return null
-static func _empty_list(_a = null) -> Array: return []
 static func _set_timeout(_f = null, _ms = null, _a = null) -> float:
 	timers += 1
 	return float(timers)
@@ -111,25 +108,8 @@ static func _ls_key(i = null) -> Variant:
 	return ks[n__] if n__ >= 0 and n__ < ks.size() else null
 static func _ls_len() -> float: return float(store.size())
 
-static var classes := {}
-static func _cl_toggle(c = null, v = null) -> Variant:
-	var on: bool = (not classes.has(c)) if v == null else t(v)
-	if on: classes[c] = true
-	else: classes.erase(c)
-	return on
-static func _cl_contains(c = null) -> bool: return classes.has(c)
-static func _cl_add(c = null) -> Variant:
-	classes[c] = true
-	return null
-static func _cl_remove(c = null) -> Variant:
-	classes.erase(c)
-	return null
-static var app := {}
 static func _by_id(id = null) -> Variant:
-	if id == "app": return app
-	if id == "embers": return {}
 	return null
-static func _match_media(_q = null) -> Dictionary: return {"matches": true}
 static func _create_element(tag = null) -> Dictionary:   # a page element nobody shows (the rules make a few for the browser)
 	return {"tagName": s(tag).to_upper(), "style": {}, "dataset": {}, "appendChild": J._noop, "setAttribute": J._noop, "remove": J._noop,
 		"classList": {"add": J._noop, "remove": J._noop, "toggle": J._noop, "contains": J._noop}}
@@ -140,30 +120,15 @@ static func _console(a = null, b = null, c = null, d = null) -> Variant:
 	printerr(" ".join(parts))
 	return null
 
-# addEventListener, kept as tests/load-game.js keeps it: document's by type, window's as "w:" + type (the tests fire them)
-static var _listeners := {}
-
-## At exit: the page's globals and listeners hold functions that hold their own scripts, so nothing would free them
+## At exit: the globals hold functions that hold their own scripts, so nothing would free them
 ## (the engine then lists those scripts as leaked). The rules can't be used after this.
 static func release() -> void:
 	GLOB.clear()
-	_listeners.clear()
 
-static func _doc_listen(t__ = null, f = null, _o = null) -> Variant:
-	var k := s(t__)
-	if not _listeners.has(k): _listeners[k] = []
-	_listeners[k].append(f)
-	return null
-static func _win_listen(t___ = null, f = null, _o = null) -> Variant:
-	return _doc_listen("w:" + s(t___), f)
 
 static func _boot() -> void:
 	if not _B.is_empty(): return
-	var listeners := _listeners
-	app = {"innerHTML": "", "querySelector": J._null_fn, "querySelectorAll": J._empty_list}
-	GLOB = {"innerWidth": 1200.0, "innerHeight": 800.0, "devicePixelRatio": 1.0, "requestAnimationFrame": J._zero,
-		"matchMedia": J._match_media, "setTimeout": J._set_timeout, "clearTimeout": J._noop, "addEventListener": J._win_listen,
-		"__listeners": listeners, "__css": L_PageCss.CSS}
+	GLOB = {"setTimeout": J._set_timeout}
 	_B = {
 		"Math": {"__name": "Math", "random": J._lcg_next, "round": J.m_round, "floor": J.m_floor, "ceil": J.m_ceil, "abs": J.m_abs,
 			"max": J.m_max_a, "min": J.m_min_a, "pow": J.m_pow, "sqrt": J.m_sqrt, "sign": J.m_sign, "trunc": J.m_trunc,
@@ -181,9 +146,8 @@ static func _boot() -> void:
 		"console": {"log": J._console, "info": J._console, "warn": J._console, "error": J._console},
 		"localStorage": {"getItem": J._ls_get, "setItem": J._ls_set, "removeItem": J._ls_remove, "clear": J._ls_clear, "key": J._ls_key,
 			"length": JGetter.new(J._ls_len)},
-		"document": {"body": {"classList": {"toggle": J._cl_toggle, "contains": J._cl_contains, "add": J._cl_add, "remove": J._cl_remove},
-			"insertAdjacentHTML": J._noop}, "activeElement": null, "getElementById": J._by_id, "addEventListener": J._doc_listen,
-			"execCommand": J._noop, "createElement": J._create_element, "head": {"appendChild": J._noop}},
+		"document": {"body": {"appendChild": J._noop}, "getElementById": J._by_id, "execCommand": J._noop, "createElement": J._create_element,
+			"head": {"appendChild": J._noop}},
 		"navigator": {},
 		"URL": {"createObjectURL": J._noop, "revokeObjectURL": J._noop},
 		"Set": {"__name": "Set"}, "Map": {"__name": "Map"}, "RegExp": {"__name": "RegExp"}, "Error": {"__name": "Error"},

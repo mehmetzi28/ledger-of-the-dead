@@ -1618,10 +1618,6 @@ static func _top():
 			else: J.sk(L_UiIcons.ui, "cxq", "zzqx")
 			h_11 = J.fcall(renderAll_5, ["none"])
 			J.fcall(ok_5, [J.mc_test(_RE38, h_11)])
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["cxq"] = "a"
-			else: J.sk(L_UiIcons.ui, "cxq", "a")
-			J.mcall(L_UiInput.ACTIONS, "cxclear", [])
-			J.fcall(eq_5, [(L_UiIcons.ui.get("cxq") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "cxq")), ""])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["cxq"] = "<b>\""
 			else: J.sk(L_UiIcons.ui, "cxq", "<b>\"")
 			J.fcall(ok_5, [(not J.mc_includes(J.fcall(renderAll_5, ["escape"]), "value=\"<b>")), "the box escapes what you type"])

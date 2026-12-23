@@ -117,7 +117,6 @@ static func _top():
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
 				else: J.sk(L_UiIcons.ui, "tab", "gates")
 				J.fcall(renderAll, ["back in town"])
-				J.fcall(ok, [(not J.t(J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "contains", ["hell"])))])
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "tower"
 				else: J.sk(L_UiIcons.ui, "tab", "tower")
 				J.fcall(renderAll, ["tower tab"])
@@ -1285,48 +1284,6 @@ static func _top():
 				J.fcall(ok_5[0], [((not J.t(J.fcall(hit_, [C]))) if (_t185 is Array or _t185 is Dictionary or (_t185 and _t185 == _t185)) else _t185), "the unhurt minion shows no number and no hit"])
 			return J.fcall(noLayer[0], [_f179])
 		J.fcall(test_5[0], ["Battle effects: each minion card shows its own damage number, and an unhurt one shows none", _f178])
-		var _f196 = func():
-			var _f202 = func():
-				J.fcall(setLvl_5[0], [10.0])
-				J.fcall(arena_5[0], [[J.fcall(foe_5[0], [])]])
-				J.sk((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "log", [])
-				var i_4 = 0.0
-				var _first203 = true
-				while true:
-					if not _first203:
-						i_4 = J.n(i_4) + 1.0
-						pass
-					_first203 = false
-					if not (J.lt(i_4, 6.0)):
-						break
-					J.fcall(L_GameRuns.log_, [("line " + J.s(i_4))])
-					pass
-				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["logAll"] = false
-				else: J.sk(L_UiIcons.ui, "logAll", false)
-				var h_22 = LT_GameTests.shown(L_UiScreens.logHTML(true))
-				var _t204 = J.mc_match(h_22, J.re("<li", "g"))
-				J.fcall(eq_5[0], [J.length_((_t204 if (_t204 is Array or _t204 is Dictionary or (_t204 and _t204 == _t204)) else [])), 3.0, "three lines"])
-				var _t205 = J.mc_includes(h_22, "line 5")
-				J.fcall(ok_5[0], [((not J.mc_includes(h_22, "line 2<")) if (_t205 is Array or _t205 is Dictionary or (_t205 and _t205 == _t205)) else _t205), "the newest first"])
-				var _t206 = J.mc_includes(h_22, "data-a=\"logall\"")
-				var _t207 = (J.mc_includes(h_22, "aria-expanded=\"false\"") if (_t206 is Array or _t206 is Dictionary or (_t206 and _t206 == _t206)) else _t206)
-				J.fcall(ok_5[0], [(J.mc_includes(h_22, "Show the full log") if (_t207 is Array or _t207 is Dictionary or (_t207 and _t207 == _t207)) else _t207), "a toggle"])
-				J.mcall(L_UiInput.ACTIONS, "logall", [])
-				h_22 = LT_GameTests.shown(L_UiScreens.logHTML(true))
-				var _t208 = J.mc_match(h_22, J.re("<li", "g"))
-				J.fcall(eq_5[0], [J.length_((_t208 if (_t208 is Array or _t208 is Dictionary or (_t208 and _t208 == _t208)) else [])), 6.0, "opened"])
-				var _t209 = J.mc_includes(h_22, "aria-expanded=\"true\"")
-				J.fcall(ok_5[0], [(J.mc_includes(h_22, "Show fewer lines") if (_t209 is Array or _t209 is Dictionary or (_t209 and _t209 == _t209)) else _t209)])
-				J.mcall(L_UiInput.ACTIONS, "logall", [])
-				J.fcall(ok_5[0], [(not J.t((L_UiIcons.ui.get("logAll") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "logAll")))), "closes again"])
-				J.fcall(ok_5[0], [(not J.mc_includes(LT_GameTests.shown(L_UiScreens.logHTML()), "logall")), "the long log has no toggle"])
-				J.sk((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "log", J.mc_slice(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "log"), 0.0, 2.0))
-				J.fcall(ok_5[0], [(not J.mc_includes(LT_GameTests.shown(L_UiScreens.logHTML(true)), "logall")), "two lines need no toggle"])
-				for k_11 in J.iter(["Show the full log", "Show fewer lines"]):
-					J.fcall(ok_5[0], [J.mc_has(L_Tr.TR_DICT, k_11), ("Turkish: " + J.s(k_11))])
-					pass
-			return J.fcall(J.get_global("steps"), [["the short log shows the newest three lines and a toggle that opens the rest", _f202]])
-		J.fcall(test_5[0], ["Battle stage: off in Node, so the battle keeps its cards and the full log; the short log shows the newest three lines and a toggle that opens the rest", _f196])
 		var _f217 = func():
 			var _f218 = func():
 				J.fcall(setLvl_5[0], [30.0])
@@ -1828,15 +1785,6 @@ static func _top():
 			var _t318 = (J.mc_includes(want, "pit") if (_t317 is Array or _t317 is Dictionary or (_t317 and _t317 == _t317)) else _t317)
 			J.fcall(ok_7, [(J.mc_includes(want, "stair") if (_t318 is Array or _t318 is Dictionary or (_t318 and _t318 == _t318)) else _t318), "the square, the ring and the stair"])
 			J.fcall(ok_7, [LT_GameTests.says(h_34, ["Crypt · Level 2"]), "a label says name and level"])
-			var _t319 = J.mc_test(_RE126, J.g(J.builtin("window"), "__css"))
-			J.fcall(ok_7, [(J.mc_test(_RE127, J.g(J.builtin("window"), "__css")) if (_t319 is Array or _t319 is Dictionary or (_t319 and _t319 == _t319)) else _t319), "shown under 600 px"])
-			var _f320 = func(t_8 = null):
-				var _f321 = func(f_5 = null):
-					var _f322 = func():
-						pass
-					return J.fcall(f_5, [{"key": "Enter", "code": "Enter", "target": t_8, "preventDefault": _f322, "shiftKey": false, "ctrlKey": false, "metaKey": false, "altKey": false}])
-				return J.mc_forEach(J.g(J.g(J.builtin("window"), "__listeners"), "keydown"), _f321)
-			var kd = _f320
 			for k_20 in J.iter(want):
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "town"
 				else: J.sk(L_UiIcons.ui, "tab", "town")
@@ -1845,18 +1793,12 @@ static func _top():
 					J.fcall(eq_7, [(L_UiIcons.ui.get("bsel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "bsel")), k_20, ("click " + J.s(k_20))])
 					if L_UiIcons.ui is Dictionary: L_UiIcons.ui["bsel"] = null
 					else: J.sk(L_UiIcons.ui, "bsel", null)
-					var _f323 = func(a_12 = null):
-						return ("button" if (a_12 is String and a_12 == "role") else null)
-					J.fcall(kd, [{"tagName": "g", "getAttribute": _f323, "dataset": {"a": "tsel", "k": k_20}}])
 					pass
 				else:
 					J.mcall(L_UiInput.ACTIONS, "tsel", [k_20])
 					J.fcall(eq_7, [(L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), J.gi(L_UiTown.TP_PAGE, k_20), ("click " + J.s(k_20))])
 					if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "town"
 					else: J.sk(L_UiIcons.ui, "tab", "town")
-					var _f324 = func(a_13 = null):
-						return ("button" if (a_13 is String and a_13 == "role") else null)
-					J.fcall(kd, [{"tagName": "g", "getAttribute": _f324, "dataset": {"a": "tsel", "k": k_20}}])
 					pass
 				pass
 			if L_GameData.S is Dictionary: L_GameData.S["unpaid"] = {"forge": 1.0}
@@ -1878,7 +1820,7 @@ static func _top():
 			J.mcall(L_UiInput.ACTIONS, "tsel", ["nope"])
 			J.mcall(L_UiInput.ACTIONS, "tsel", ["tower"])
 			J.fcall(eq_7, [(L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "town", "unknown places do nothing"])
-		J.fcall(test_7, ["Town plan: every open building, the market, the Pit and the crypt stair are places; a click or Enter opens each; phones keep the strip", _f315])
+		J.fcall(test_7, ["Town plan: every open building, the market, the Pit and the crypt stair are places; a click opens each", _f315])
 		var _f327 = func():
 			J.fcall(rich, [])
 			J.fcall(eq_7, [(float(L_UiCodex.CX_PATHS.size()) if L_UiCodex.CX_PATHS is Array else J.length_(L_UiCodex.CX_PATHS)), 8.0])
@@ -2007,7 +1949,6 @@ static func _top():
 				else: J.sk(_o355, "uid", _t356 + 1.0)
 				J.mc_push((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv")), {"u": (_t356 + 1.0), "id": J.gi(ids_1, J.mod(i_10, (float(ids_1.size()) if ids_1 is Array else J.length_(ids_1))))})
 				pass
-			J.fcall(eq_7, [L_UiPanels.BAG_PAGE, 30.0])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gear"
 			else: J.sk(L_UiIcons.ui, "tab", "gear")
 			var h_39 = J.fcall(renderAll_7, ["bag"])
@@ -2172,7 +2113,6 @@ static func _top():
 				return J.length_((_t384 if (_t384 is Array or _t384 is Dictionary or (_t384 and _t384 == _t384)) else []))
 			var eqN = _f383
 			var h_41 = J.fcall(renderAll_8[0], ["bag"])
-			J.mcall(L_UiInput.ACTIONS, "bagmore", [])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["bagN"] = 10000.0
 			else: J.sk(L_UiIcons.ui, "bagN", 10000.0)
 			h_41 = J.fcall(renderAll_8[0], ["all"])
@@ -2369,9 +2309,9 @@ static func _top():
 				var sat = (J.div(J.n(d_8), J.n(mx)) if (mx is Array or mx is Dictionary or (mx and mx == mx)) else 0.0)
 				J.fcall(ok_8[0], [(not ((J.gt(sat, 0.2) and (J.mod(J.add(hue, 360.0), 360.0) >= 190.0)) and (J.mod(J.add(hue, 360.0), 360.0) <= 300.0))), ("not blue or purple: " + J.s(t_20))])
 				pass
-			if J.t(J.g(J.builtin("window"), "__css")):
+			if J.t(L_PageCss.CSS):
 				for t_21 in J.iter(L_GameData.DT_IDS):
-					J.fcall(ok_8[0], [J.mc_includes(J.g(J.builtin("window"), "__css"), ((((".dt-" + J.s(t_21)) + "{color:") + J.s(J.g(J.gi(L_FxCues.DT_FX, t_21), "c"))) + "}")), ("the CSS class matches: " + J.s(t_21))])
+					J.fcall(ok_8[0], [J.mc_includes(L_PageCss.CSS, ((((".dt-" + J.s(t_21)) + "{color:") + J.s(J.g(J.gi(L_FxCues.DT_FX, t_21), "c"))) + "}")), ("the CSS class matches: " + J.s(t_21))])
 					pass
 				pass
 			J.fcall(fresh_8[0], [30.0])
@@ -2389,7 +2329,6 @@ static func _top():
 			J.mcall(L_UiInput.ACTIONS, "view", ["size|3"])
 			J.fcall(eq_8[0], [(L_Scenes.VIEW.get("size") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "size")), 3.0])
 			J.mcall(L_UiInput.ACTIONS, "view", ["size|0"])
-			J.fcall(ok_8[0], [(not J.t(J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "contains", ["ts3"])))])
 			J.fcall(arena_7[0], [[J.fcall(foe_7[0], [{"hp": 1000000.0}])]])
 		J.fcall(test_8[0], ["Text size: five steps from 90% to 130%, kept by the view", _f415])
 	J.fcall(_f362, [])
@@ -2745,8 +2684,6 @@ static var _RE116 = J.re("class=\"motes\"", "")
 static var _RE117 = J.re("halo", "")
 static var _RE118 = J.re("class=\"halo\"", "")
 static var _RE119 = J.re("undefined|NaN", "")
-static var _RE126 = J.re("min-width:600px\\)\\{\\.village\\.tp-phone\\{display:none\\}", "")
-static var _RE127 = J.re("max-width:599px", "")
 static var _RE131 = J.re("class=\"tplan\"", "")
 static var _RE142 = J.re("data-a=\"bagmore\"", "")
 static var _RE143 = J.re("Save size: [\\d,]+ KB", "")
