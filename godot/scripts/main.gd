@@ -8,6 +8,7 @@ extends Node
 ##   --save=PATH      start straight from a save file or code
 ##   --gate=N         with --smoke or --shot: the gate to enter (default 1)
 ##   --walk=ID[,S]    with --at=town --tab=vmap: the band walks to the valley place ID; shot S seconds in
+##   --dress=N        with --shot: the room laid and dressed as room N of its gate (each N another look)
 ##   --stay=SECS      with --at=town: watch the town or the valley live that long before the shot (R112)
 ##   --do=a:k;a:k     instead of a gate: press these buttons in order (tower:1, rift:1, rest;siegego)
 ##   --listen=SECS    stay that long after loading (and any --do) and quit: --record=FILE.wav saves what played
@@ -1553,7 +1554,7 @@ func _apply(res: Dictionary) -> void:
 	if new_room:
 		if prev_mode == "battle" or prev_mode == "raise":
 			await _fade_veil(1.0, 0.22)
-		arena.set_theme(gate, bool(state.run.get("night", false)))
+		arena.set_theme(gate, bool(state.run.get("night", false)), int(opts.get("dress", 1 + int(state.run.room) + 7 * int(state.get("day", 0)))))   # every room dressed its own way
 		var r0: Dictionary = state.get("run", {})
 		if bool(r0.get("boss", false)) and not (opts.has("smoke") or opts.has("hunt")):
 			for e in state.get("foes", []):
