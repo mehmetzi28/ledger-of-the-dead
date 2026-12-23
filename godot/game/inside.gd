@@ -12,6 +12,20 @@ static var CMDS = null
 static func _loaded() -> void:   # in town the hero's share of the army is what it is now, not what the file kept: max HP fell at the first press
 	if J.eq(L_GameData.S.get("mode"), "town"): L_GamePlayer.cmdSync()
 
+static var said = null   # the answer to the last press (ui.msg), until the client has it
+
+static func press(a, k = null) -> void:
+	var f = J.gi(L_UiInput.ACTIONS, a)
+	if f == null:
+		J.throw_(J.new_obj("Error", ["No such action: " + J.s(a)]))
+		return
+	if not (a in L_UiInput.CONFIRM_ACTS): L_UiIcons.ui["confirm"] = null   # any other press calls off a "press again"
+	var old = L_UiIcons.ui.get("msg")
+	J.fcall(f, [null if k == null else J.s(k)])
+	var msg = L_UiIcons.ui.get("msg")
+	said = msg if msg is Dictionary and not is_same(msg, old) else null
+	L_UiInput.settled()
+
 static func _top():
 	TL = []
 	log0 = L_GameRuns.log_
@@ -100,12 +114,7 @@ static func _top():
 		L_UiView.saveView()
 		return {}
 	var _f41 = func(c_13 = null):
-		var f_1 = J.gi(L_UiInput.ACTIONS, (c_13.get("a") if c_13 is Dictionary else J.g(c_13, "a")))
-		if not (f_1 is Array or f_1 is Dictionary or (f_1 and f_1 == f_1)):
-			J.throw_(J.new_obj("Error", [("No such action: " + J.s((c_13.get("a") if c_13 is Dictionary else J.g(c_13, "a"))))]))
-			return null
-		J.fcall(f_1, [(null if ((c_13.get("k") if c_13 is Dictionary else J.g(c_13, "k")) == null) else J.s((c_13.get("k") if c_13 is Dictionary else J.g(c_13, "k"))))])
-		L_UiInput.settled()
+		press(J.g(c_13, "a"), J.g(c_13, "k"))
 		return {}
 	var _native = func(c = null):   # R55: the client draws native screens (see screens.gd)
 		L_Screens.native = J.t(J.g(c, "v"))
@@ -393,6 +402,7 @@ static func state():
 	var _f1 = func(m = null):
 		return unit(m, "ally")
 	var o = {"dawn_mode": L_GameBoard.dawnMode(), "mode": (L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "watches": (L_GameData.S.get("watches") if L_GameData.S is Dictionary else J.g(L_GameData.S, "watches")), "gold": J.bor(J.g(L_GameData.S, "gold"), 0.0), "lvl": (P_.get("lvl") if P_ is Dictionary else J.g(P_, "lvl")), "xp": (P_.get("xp") if P_ is Dictionary else J.g(P_, "xp")), "need": J.fcall(L_GameData.need, [(P_.get("lvl") if P_ is Dictionary else J.g(P_, "lvl"))]), "hero": unit(P_, "ally"), "army": J.mc_map((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), _f1)}
+	if L_GameModes.fallKept(): o["keep"] = true   # the game writes this now, not only once back in town
 	if o is Dictionary: o["lang"] = (L_Scenes.VIEW.get("lang") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "lang"))
 	else: J.sk(o, "lang", (L_Scenes.VIEW.get("lang") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "lang")))
 	if o is Dictionary: o["tab"] = ((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")) if J.t((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab"))) else "gates")
@@ -408,6 +418,11 @@ static func state():
 		var scr = L_Screens.data()   # R55: a native screen the page (or, R68, the rail) placed
 		if scr != null: o["screens"] = scr
 		pass
+	if said != null:   # an answer the page has no place for (the valley, the gates, a raise): the client says it
+		var words := plain(J.s(said.get("m")))
+		if words != "" and not JSON.stringify([o.get("page"), o.get("screens")], "", false).contains(JSON.stringify(tx(words)).trim_prefix("\"").trim_suffix("\"")):
+			o["say"] = {"m": tx(words), "c": J.s(said.get("c", ""))}
+		said = null
 	if o is Dictionary: o["world"] = world()
 	else: J.sk(o, "world", world())
 	o["wx"] = wx_now()   # R88: the day's weather and season, for the sky the client draws

@@ -1412,10 +1412,12 @@ func _apply(res: Dictionary) -> void:
 			_show_banner(T("Defeat"), BAD)
 			Sound.sting("defeat")
 	busy = false
-	if mode == "town" and prev_mode != "town":
+	if (mode == "town" or state.get("keep", false)) and prev_mode != mode:
 		_autosave()
 	elif mode == "town":
 		_save_soon()   # points spent, things bought, tips closed: Continue brings those back too
+	if state.get("say") is Dictionary:
+		_say(str(state.say.m), {"ok": OK, "bad": BAD}.get(str(state.say.c), BONE))
 	_draw_hud()
 	if not intro.is_empty():   # R97, R111: the boss's entrance and its title card; no presses until done (a click skips)
 		busy = true
@@ -3489,6 +3491,8 @@ func _act_card(t: Dictionary, b: Control, on: bool) -> void:
 		chip.call(T("Not now"), Gothic.DIM)
 	if chips.get_child_count() > 0:
 		v.add_child(chips)
+	else:
+		chips.free()   # not on the card: nothing else would ever free it
 	var words := str(t.get("tip", "")).strip_edges()
 	if words != "":
 		var rt := RichTextLabel.new()

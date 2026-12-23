@@ -456,20 +456,20 @@ static func _market_sell(o: Dictionary) -> void:
 	for k in tk:
 		var t = J.gi(TR, k)
 		var n := J.n(J.gi(tro, k))
-		var v := J.n(J.g(t, "value"))
-		total += n * v
+		var v := L_GameSkillsMarket.trophyGold(k, 1.0)
+		total += L_GameSkillsMarket.trophyGold(k, L_GameSkillsMarket.trophySpare(k))   # what the button really pays: kept hearts stay
 		var r := {"ic": _ic(L_UiIcons.ico(J.g(t, "ico"), J.g(t, "rankI"), {"boss": J.s(k).begins_with("b:")})), "name": tx(J.g(t, "name")), "n": n, "value": v,
 			"btn": _btn("selltro", k, "Sell 1", true, false)}
 		if n > 1.0:
 			r["btn2"] = _btn("selltroall", k, "Sell all", true)
-			r["price2"] = n * v
+			r["price2"] = L_GameSkillsMarket.trophyGold(k, n)
 		rows.append(r)
 	o["trophies"] = rows
 	o["trophies_h"] = tx("Trophy pouch")
-	if rows.size() > 0:
+	if total > 0.0:
 		o["sell_all"] = _btn("sellalltro", null, "Sell every trophy", true)
 		o["trophies_total"] = total
-	else: o["trophies_empty"] = tx("Empty. Enemies drop trophies when they fall; win the room to keep them.")
+	if rows.is_empty(): o["trophies_empty"] = tx("Empty. Enemies drop trophies when they fall; win the room to keep them.")
 	var inv: Array = (J.g(S_, "inv") as Array).duplicate()
 	inv.sort_custom(func(a, b):
 		var da = J.gi(L_GameData.ITEM, J.g(a, "id"))
@@ -1234,7 +1234,7 @@ static func cmdbar(btns) -> Dictionary:
 		elif a == "act" and k == "ult":
 			var U = J.gi(L_GamePhasesTown.ULTS, J.g(J.g(S(), "player"), "ult"))
 			t.name = tx(J.g(U, "name")); t.g = "ult"; t.key = "R"
-			t["souls"] = int(J.n(J.g(r, "souls"))); t["of"] = int(J.n(L_GameAsc.ultCost()))
+			t["souls"] = int(J.n(J.bor(J.g(r, "souls"), 0.0))); t["of"] = int(J.n(L_GameAsc.ultCost()))
 		elif a == "flee":
 			t.g = "flee"; t["warn"] = true
 			if t.tip == "": t.tip = tx("Leave the gate alive. This room's spoils stay behind.")
