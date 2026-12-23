@@ -26,7 +26,8 @@ const FOE_HP := 1.0   # the night's fights are few, small and long: its foes sta
 const FOE_ATK := 1.0
 ## name -> [role, health, blows], as the gate's own table has them
 const KINDS := {"Skeleton Guard": ["vanguard", 1.3, 0.9], "Crypt Ghoul": ["striker", 0.95, 1.25], "Drowned Priest": ["mender", 0.8, 0.8],
-	"Tunnel Rat": ["striker", 0.85, 1.1], "Crypt Legionnaire": ["vanguard", 1.4, 1.1], "Warren Bandit": ["striker", 0.85, 1.1], "Tannery Brute": ["vanguard", 1.3, 0.9]}
+	"Tunnel Rat": ["striker", 0.85, 1.1], "Crypt Legionnaire": ["vanguard", 1.4, 1.1], "Warren Bandit": ["striker", 0.85, 1.1], "Tannery Brute": ["vanguard", 1.3, 0.9],
+	"Stone Gargoyle": ["vanguard", 1.4, 0.9], "Nave Stalker": ["striker", 0.9, 1.3], "Hollow Chorister": ["mender", 0.8, 0.8]}
 
 static var on := false
 static var real := false   # in your own game (L_GameNights), not the trial of the title screen

@@ -1100,8 +1100,8 @@ func _title_screen() -> void:
 	more.custom_minimum_size = Vector2(380, 0)
 	more.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	more.add_theme_constant_override("separation", 6)
-	big.call(T("One night in the Warren"), func(): _night_begin(0), T("A trial. Your saved game is not touched."))
-	big.call(T("One night in the Crypt"), func(): _night_begin(1), T("A trial. Your saved game is not touched."))
+	for g in NightS.TITLES:
+		big.call(T(NightS.TITLES[g]), func(): _night_begin(g), T("A trial. Your saved game is not touched."))
 	big.call(T("Bring a save"), func(): more.visible = not more.visible)
 	col.add_child(more)
 	for old in Saves.kept():   # games another one took the place of
@@ -3650,6 +3650,7 @@ func _night_smoke() -> void:
 	rnd.seed = int(opts.get("seed", 1))
 	var ends := []
 	var bad := []
+	var gates: Array = NightS.GATES.keys()
 	_show_menu()
 	for n in int(opts.night):
 		if opts.has("own"):   # from the gate's page of a saved game; every third night follows the one before
@@ -3657,7 +3658,7 @@ func _night_smoke() -> void:
 				_night_end()
 				await _load_file("res://tests/fixtures/saves/%s.json" % ["day26", "day101"][n % 2])
 				await _set_lang(_menu_lang)
-			await _press("nightpick", str(n % 2))
+			await _press("nightpick", str(gates[n % gates.size()]))
 			var pick: Control = _ui.get_child(_ui.get_child_count() - 1)
 			if not pick is NightPick:
 				bad.append("no page to pick who goes")
@@ -3670,7 +3671,7 @@ func _night_smoke() -> void:
 				bad.append("the night did not begin")
 				break
 		else:
-			await _night_begin(n % 2, rnd.randi() % 1000, floori(n / 2.0))
+			await _night_begin(gates[n % gates.size()], rnd.randi() % 1000, floori(n / float(gates.size())))
 		var idle := 0
 		var presses := 0
 		while _night.rules.over == "" and presses < 400 and bad.is_empty():

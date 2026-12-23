@@ -65,6 +65,8 @@ Crow Shade's music is CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); 
 | thunder_2-4 (three rolls cut from it) | Dark Rainy Night (ambience) | kindland | https://opengameart.org/content/rain-and-thunders |
 | amb/rain.ogg | AMB Rain Loop 1 (30 s, joined end to start) | Kresiek The Furry | https://opengameart.org/content/amb-rain-loop-1 |
 | amb/crickets.ogg | Crickets Ambient Noise (loopable) | Wolfgang_ | https://opengameart.org/content/crickets-ambient-noise-loopable |
+| choir_1-5 (vowels cut out and held on low notes, bare feet added by us) | Creepy Incoherent Chanting | OwlishMedia | https://opengameart.org/content/creepy-incoherent-chanting |
+| choirbell_1 (pitched far down, low tones added by us) | Bell dings/chimes | PWL | https://opengameart.org/content/bell-dingschimes |
 
 Since A7 (Dec 17) no sound in the game is made in code any more except the music themes for places without a track;
 the made effects stay as a fallback if a file goes missing.

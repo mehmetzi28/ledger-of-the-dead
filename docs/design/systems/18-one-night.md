@@ -1,8 +1,8 @@
 # One night in a gate
 
 A gate as one long night you walk, instead of a run of rooms you click through. Mehmet saw the trial of it and said
-yes to all four questions below (2026-12-23), so the rest of the plan goes ahead ([05-roadmap](../05-roadmap.md)). Two
-gates can be walked so far, the Rat Warren and the Sunken Crypt. Both are nights in your own game (below), and a trial
+yes to all four questions below (2026-12-23), so the rest of the plan goes ahead ([05-roadmap](../05-roadmap.md)). Three
+gates can be walked so far, the Rat Warren, the Sunken Crypt and the Hollow Cathedral. All are nights in your own game (below), and a trial
 of each stands on the title screen under Start a new game,
 beside the game and not in it: a ready-made
 necromancer (level 9), four named dead, and nothing saved but how many nights were begun (`nights` in
@@ -45,6 +45,19 @@ who the Warden was?
 - What a choice asks for is what one of yours can do (`does`: speak, dig, bless, hear) or wishes for (`want`), not a
   name, so any party can answer it.
 
+## The Hollow Cathedral
+
+- **The choir is blind and hears you raise.** The Bishop of Teeth walks with six choristers behind him towards the last
+  loud thing. Raising a body is heard in every room, a fight, the bell and broken glass carry too; your feet carry
+  one room, one more for every three of your dead and one more in the dark (`reach`). Nothing heard for four turns
+  (`PATIENCE`) and they go home to the altar. So the thing you do in every other gate to grow strong is what calls him here.
+- **Throw a candle end** (C, 8 light) and they walk to where it falls. After they lose you they are deaf to you for a moment
+  (`DEAF`). You hear them by a low held note from their side, louder the nearer.
+- **When he finds you**: whoever he takes is given a place in the choir stalls, and the choir has one more voice.
+- **The secret**: the vow (why nobody may stop singing), the hand (a hymn book in your own handwriting), and the note the hymn
+  should end on (the bell). Two of the three and he can lose a fight; all three and the hymn ends.
+- **Nine rooms**, a nave with an aisle on each side. Rooms change places from the second night on, as in the others.
+
 Left for the rounds after it: binding, the other gates and their hunters, the rival, the town, new bodies.
 
 ## In your own game
@@ -77,11 +90,11 @@ Left for the rounds after it: binding, the other gates and their hunters, the ri
 
 | File | What |
 |---|---|
-| `scripts/night_rules.gd` | The walk's rules every gate shares; `night_rules_crypt.gd` and `night_rules_warren.gd` extend it with their rooms, words and hunter. Draws and fights nothing: `fight` holds the fight to be fought, `fixes` what the game's side must do to someone |
+| `scripts/night_rules.gd` | The walk's rules every gate shares; `night_rules_crypt.gd`, `night_rules_warren.gd` and `night_rules_cathedral.gd` extend it with their rooms, words and hunter. Draws and fights nothing: `fight` holds the fight to be fought, `fixes` what the game's side must do to someone |
 | `game/game_night.gd` (`L_GameNight`) | The game's side: the ready-made party and the real fights, by the command `{cmd: "night", do: begin, join, fight, flee, rest, mend, gone, end}`. While it is on, `roomWon`, `defeat` and `flee` end in `over()`: no gold, XP, history or saves. `end()` gives the play log back as it was |
 | `game/game_nights.gd` (`L_GameNights`) | A night in your own game: who may go, foes and pay by your strength, who stays below; commands `roster, go, keep, finish` |
 | `scripts/night_pick.gd` | The page to choose who goes |
-| `scripts/night_place.gd` | The place in 3D: rooms and passages from our own wall and floor pieces, one lantern, everybody who walks; `night_crypt.gd` and `night_warren.gd` extend it with their plan and rooms |
+| `scripts/night_place.gd` | The place in 3D: rooms and passages from our own wall and floor pieces, one lantern, everybody who walks; `night_crypt.gd`, `night_warren.gd` and `night_cathedral.gd` extend it with their plan and rooms |
 | `scripts/night_hud.gd` | The signs over it: ways out, lantern, map, party cards, story and choices, the end |
 | `scripts/night.gd` | Leads the night: presses, sounds, and the hand-over to `main.gd` for fights |
 
@@ -102,7 +115,10 @@ The bot, 20 to 25 nights a plan (2026-12-23): doing what your dead ask for relie
 things wins 40%; fighting everything never works; robbing the Crypt and leaving works 70% of the time. A won guard post
 takes 3.7 turns, the supper 5.8, the vault 7.4, the shaken Warden 8.9. In the Warren, 12 nights a plan: 83% by the story, 75% with two
 things, never by force, robbing it always works; the gutter takes 2.8 turns, the hoard 5.1, the shaken King 9.
+In the Cathedral, 14 nights a plan: 13 won by the story, 5 with two things, never by force, robbing it always works; the
+porch takes 4.8 turns, the reliquary 7.1, the shaken Bishop 8.2.
 
 In saved games (`"save":"day26"` or `"day101"`, 12 nights a plan): by the story the Warren is won 12 and 11 times of 12, the
 Crypt 7 and 9; by force the Warren 5 and 11, the Crypt 0 and 2. A won night brings about 1,600 gold on day 26 and 3,600
-to 4,000 on day 101, against 2,900 and 4,700 for a day of three runs in the deepest gate.
+to 4,000 on day 101, against 2,900 and 4,700 for a day of three runs in the deepest gate. The
+Cathedral by the story (10 nights each): won 10 on day 26 and 9 on day 101, for about 1,900 and 4,100 gold; by force never.

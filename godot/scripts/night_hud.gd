@@ -428,7 +428,7 @@ func _draw_story() -> void:
 		_row(T.call("Fight"), "", func(): N.fight())
 	elif not r.bodies.is_empty():
 		_box.add_child(_para(T.call("A body is still whole: {k}.").format({"k": r.bodies[0]}), DIM, Gothic.NAME, 700.0))
-		_row(T.call("Raise it"), T.call("−5 light. It walks with you."), func(): N.body("raise"), "" if r.can_raise() else str(T.call("Eight is all one lantern can lead")))
+		_row(T.call("Raise it"), T.call(r.say_.get("raise", "−5 light. It walks with you.")), func(): N.body("raise"), "" if r.can_raise() else str(T.call("Eight is all one lantern can lead")))
 		_row(T.call("Burn it"), T.call("+18 light"), func(): N.body("burn"))
 		_row(T.call("Leave it"), T.call("It will stand up again"), func(): N.body("leave"))
 	elif k != "":
