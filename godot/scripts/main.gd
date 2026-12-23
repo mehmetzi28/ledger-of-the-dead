@@ -561,6 +561,8 @@ func _settings() -> Dictionary:
 
 
 func _save_setting(k: String, v) -> void:
+	if _test_run():   # C4: a test run once wrote its own choices into the player's settings
+		return
 	var st := _settings()
 	st[k] = v
 	Saves.put(SETTINGS_PATH, JSON.stringify(st))
@@ -3262,12 +3264,12 @@ func _times() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	RenderingServer.frame_post_draw.connect(_time_frame)
 	var t := 0
-	if opts.get("times") == "bg":   # --times=bg: the rules compile behind the title, as when the game is played
+	if str(opts.get("times")) == "bg":   # --times=bg: the rules compile behind the title, as when the game is played
 		Bridge.preload_rules()
 	_show_menu()
 	await _time_step("title", t)   # from the launch
 	t = Time.get_ticks_msec()
-	if opts.get("times") == "bg":
+	if str(opts.get("times")) == "bg":
 		var frames := 0
 		while not Bridge.rules_loaded():
 			await RenderingServer.frame_post_draw
