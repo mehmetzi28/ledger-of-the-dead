@@ -44,6 +44,13 @@ triangles a stone, cutting one shape from another); `make.py`, `arms.py` and `to
 
 - **Make them**: `python3 -m venv v && v/bin/pip install bpy==5.1.2`, then
   `v/bin/python godot/dev/blender/make.py godot/art/own [function ...]` (all of them take under half a minute), then `--import`.
+- **Kin** (`kin_rooms.py`, `kin_land.py`): the pieces used often have siblings of the same footing, front and scale, listed in
+  `KayKit.KIN`. `arena._kit`/`_own` and `world._kit_h` let the spot choose one of them (`KayKit.kin`: a hash of the place and
+  the room, never the rules' dice). To add one: model it, `--import`, name it in `KIN`. A piece something stands on, or
+  that has to match its neighbour, gets no kin.
+- **Rooms**: `arena.set_theme(gate, night, room)` lays and dresses each room of a gate in its own way (day and room number), the
+  same after a reload: paving from `FLOORS`, wall bays shuffled from `BAYS`, a pair of pillars from `PIERS`, two bigger pieces from
+  `FEATURES`. Look at room N with `--shot=PNG --at=enter --gate=G --dress=N`.
 - **Paint**: no textures. Each corner carries its colour: the material's base, baked shade, dirt toward the ground, moss on
   tops, a slight change from face to face. Faces nobody can see are dropped. `gain` lightens a model seen from afar at night
   (the town: 1.7).
@@ -69,6 +76,7 @@ triangles a stone, cutting one shape from another); `make.py`, `arms.py` and `to
 | O10a | A head of its own for each of the 57 kinds of people you fight (`dev/blender/people.py`, table `KayKit.WHO`), a dire wolf, a bear and a flight of crows, the robes and staffs you unlock worn on the field, and the faces on cards photographed from these bodies (`dev/faces.gd` to `art/pics`) | done |
 | O10b | The 78 item pictures: a model of each (`dev/blender/items.py`), photographed by `dev/items.gd`; only the photographs are kept | done |
 | O11 | Packs out: their files are all gone, and so is the code that drew boxes and cylinders when a pack was missing; every scene now counts on our own models. The town page shows photographs of our own buildings (`dev/items.gd -- --town`) | done |
+| O12 | Fewer repeats (`dev/blender/kin_rooms.py`, `kin_land.py`): about 140 more environment models as kin of the ones seen most: paving for each gate (tiles, slabs, boards, rutted earth, grave slabs), twelve wall bays, five pillars, stores, bones, lights, grave markers, trees and growth, houses, town wall, lamps, fences; and no two rooms of a gate dressed alike | done |
 
 ## Who wears what (`scripts/kaykit.gd`)
 

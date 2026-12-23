@@ -62,6 +62,41 @@ const OWN_GEAR := {"Skeleton_Blade": "blade", "Skeleton_Axe": "bone_axe", "Skele
 	"axe_2handed": "greataxe", "dagger": "dagger", "staff": "staff", "wand": "wand", "spellbook_open": "book",
 	"shield_badge": "shield_heater", "shield_square": "shield_pavise", "bow_withString": "bow", "crossbow_1handed": "crossbow"}
 
+## The kin of a piece that is used often (dev/blender/kin_rooms.py, kin_land.py): our models that can stand in its place.
+## They share its footing, its front and its scale. A piece named twice in its own list comes up twice as often.
+const KIN := {
+	"lancet": ["lancet", "grave_cloven", "grave_angel"], "round": ["round", "grave_winged", "grave_table"],
+	"ring_cross": ["ring_cross", "cross_wheel"], "wood_cross": ["wood_cross", "cross_iron", "grave_soldier"],
+	"broken": ["broken", "grave_ledger"], "shoulder": ["shoulder", "grave_winged"], "mourner": ["mourner", "grave_angel"],
+	"urn": ["urn", "urn_draped", "urn_tall"], "vault": ["vault", "vault_sunk"], "fence": ["fence", "fence_hoops", "fence_grown"],
+	"lamp": ["lamp", "lamp_crooked", "lamp_stone"], "shrine": ["shrine", "shrine_stone"],
+	"fir": ["fir", "fir_old", "fir_young"], "fir_b": ["fir_b", "fir_old"], "fir_c": ["fir_c", "fir_young"],
+	"tree_bare": ["tree_bare", "tree_snapped"], "tree_bare_b": ["tree_bare_b", "tree_willow"], "tree_bare_c": ["tree_bare_c", "tree_snapped"],
+	"tree_dead": ["tree_dead", "tree_offering"], "stump": ["stump", "stump_rotten", "stump_axe", "stump_shrine"],
+	"boulder": ["boulder", "boulder_moss", "boulder_stack"], "boulder_tall": ["boulder_tall", "boulder_shard"],
+	"boulder_flat": ["boulder_flat", "boulder_moss"], "rocks": ["rocks", "rocks_flat", "rocks_split", "rocks_ring"],
+	"rocks_tall": ["rocks_tall", "rocks_split"], "grass": ["grass", "grass_bent"], "grass_dry": ["grass_dry", "grass_seed", "grass_bent"],
+	"grass_tall": ["grass_tall", "grass_seed"], "fern": ["fern", "fern_dead"], "toadstools": ["toadstools", "toadstools_pale"],
+	"thorn": ["thorn", "thorn_creeping", "thorn_rose"], "cobbles_a": ["cobbles_a", "cobbles_e"], "cobbles_c": ["cobbles_c", "cobbles_f"],
+	"house": ["house", "house_long", "house_stilts"], "house_tall": ["house_tall", "house_round", "house_crooked"],
+	"ruin": ["ruin", "ruin_hearth"], "wall": ["wall", "wall", "wall_patched", "wall_ivy", "wall_heads", "wall_turret"],
+	"wall_broken": ["wall_broken", "wall_propped"], "tent": ["tent", "tent_round", "tent_lean"],
+	"barricade": ["barricade", "barricade_wheels", "barricade_sacks"],
+	"barrel": ["barrel", "barrel_stove", "barrel_tipped", "barrel_bones", "barrel_low"], "keg": ["keg", "barrel_low", "barrel_tipped"],
+	"barrel_rack": ["barrel_rack", "casks_small"], "crate": ["crate", "crate_burst", "crate_long", "sacks"], "box": ["box", "crate_burst", "crate_long"],
+	"chest": ["chest", "chest_open", "coffer"], "strongbox": ["strongbox", "coffer"], "jar": ["jar", "jars", "jar_hound"], "pot": ["pot", "jars"],
+	"skull": ["skull", "skull_staved", "skull_beast"], "bone_long": ["bone_long", "bone_arm", "bone_spine"], "ribcage": ["ribcage", "ribcage_b"],
+	"debris": ["debris", "debris_carved", "debris_drum", "debris_iron"], "candles": ["candles", "candles_slab"], "candle": ["candle", "candles_skull"],
+	"taper": ["taper", "taper_iron"], "torch_wall": ["torch_wall", "torch_hand", "torch_skull"], "fire_bowl": ["fire_bowl", "fire_basket"],
+	"earth_bank": ["earth_bank", "earth_shored", "earth_bones", "earth_root"], "pit_prop": ["pit_prop", "pit_prop_fallen"], "nest": ["nest", "nest_eggs"],
+	"drowned_column": ["drowned_column", "drowned_chained"], "coffin": ["coffin", "coffin_effigy", "coffin_lead"],
+	"coffin_open": ["coffin_open", "coffin_burst"], "barrow_mound": ["barrow_mound", "barrow_cairn", "barrow_fallen"],
+	"standing_stone": ["standing_stone", "standing_stone_holed", "standing_stone_face"], "ash_heap": ["ash_heap", "ash_pyre"],
+	"bench": ["bench", "bench_books", "bench_carved"], "iron_tree": ["iron_tree", "iron_tree_split"], "iron_tree_b": ["iron_tree_b", "iron_tree_cages"],
+	"spear_fence": ["spear_fence", "spear_fence", "spear_fence_down"], "banner_great": ["banner_great", "banner_torn", "banner_hand"],
+	"gold_heap": ["gold_heap", "gold_urn", "gold_chest"], "great_bookcase": ["great_bookcase", "great_bookcase_fallen", "great_cabinet", "great_scrolls"],
+}
+
 static var _scenes := {}
 static var _lib: AnimationLibrary
 
@@ -293,12 +328,37 @@ static func prop(name: String) -> Node3D:
 	return ps.instantiate() if ps else null
 
 
+## Which of a piece's kin stands at this spot: the same one every time for the same place and turn (a room of a gate,
+## say), never by the rules' dice. A piece with no kin is itself.
+static func kin(name: String, at: Vector3, turn := 0) -> String:
+	var own := str(OWN_OF.get(name, name.trim_prefix("own/")))
+	if not KIN.has(own):
+		return name
+	var of: Array = KIN[own]
+	return "own/" + str(of[posmod(hash([Vector3i((at * 40.0).round()), turn]), of.size())])
+
+
 static func _prop_path(name: String) -> String:
 	if OWN_OF.has(name):
 		return OWN + str(OWN_OF[name]) + ".glb"
 	if name.begins_with("own/"):   # a model of ours that never had a pack piece before it
 		return OWN + name.substr(4) + ".glb"
 	return OWN + name + ".glb"
+
+
+## How tall a prop is as built.
+static func tall(name: String) -> float:
+	var n := prop(name)
+	if n == null:
+		return 0.0
+	var lo := INF
+	var hi := -INF
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var a: AABB = mi.transform * mi.mesh.get_aabb()
+		lo = minf(lo, a.position.y)
+		hi = maxf(hi, a.end.y)
+	n.free()
+	return hi - lo
 
 
 ## The first mesh of a prop, for floors laid as one MultiMesh.

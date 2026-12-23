@@ -726,11 +726,15 @@ static func _top():
 				["Old Tom (a, b", "Old Tom (a, b"]]:   # a bracket that never closes once sent the reader round for ever
 				J.fcall(eq_3, [L_UiView.trText(x[0]), x[1], x[0]])
 		])
-		J.fcall(test_3, ["Every boss has a body of its own (O7b): the body and weapons it names exist", func():
+		J.fcall(test_3, ["Every boss has a body of its own (O7b): the body and weapons it names exist, and every scenery model", func():
 			var K = load("res://scripts/kaykit.gd")
 			for q in K.BOSSES:
 				for part in K.BOSSES[q]:
 					J.fcall(ok_3, [part == "" or ResourceLoader.exists("res://art/own/%s.glb" % K.OWN_GEAR.get(part, part)), "%s: %s" % [q, part]])
+			for list in [K.KIN.values(), load("res://scripts/arena.gd").FLOORS.values().map(func(f): return f.map(func(k): return k[0]))]:   # O12: and every kin and paving
+				for of in list:
+					for q in of:
+						J.fcall(ok_3, [ResourceLoader.exists("res://art/own/%s.glb" % q), "kin " + str(q)])
 		])
 		J.fcall(test_3, ["Our own clips (O8): every one the fights time a blow or a step by is there, and lands before it ends", func():
 			var K = load("res://scripts/kaykit.gd")

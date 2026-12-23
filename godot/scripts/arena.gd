@@ -43,6 +43,7 @@ var _env: Environment
 var _ring: MeshInstance3D
 const TARGET_COL := Color("ecd28a")
 var _theme := -2
+var _room := 0   # which room of the place is dressed (set_theme)
 var _rng := RandomNumberGenerator.new()
 var _torches: Array[OmniLight3D] = []
 var _t := 0.0
@@ -387,11 +388,13 @@ static func place_theme(place: String, gate: int) -> int:
 
 # ---------- the place
 ## night: a night backdrop is worn for this gate, so its rooms lie under the moon.
-func set_theme(gate: int, night := false) -> void:
-	if gate == _theme and night == _night:
+## room: which room of the place this is; each is laid and dressed in its own way (the same room always the same).
+func set_theme(gate: int, night := false, room := 0) -> void:
+	if gate == _theme and night == _night and room == _room:
 		return
 	_theme = gate
 	_night = night
+	_room = room
 	var th: Array = THEMES.get(gate, THEMES[-1])
 	_env.background_color = NIGHT_SKY if night else th[1]
 	_env.fog_light_color = th[1].lerp(FOG_COLD, 0.4).lightened(0.04) if not night else th[1].lerp(NIGHT_FOG, 0.75)
@@ -414,7 +417,7 @@ func set_theme(gate: int, night := false) -> void:
 	_room_sun()
 	_amb = Color("3a3f52").darkened(0.2) if yard else (NIGHT_AMB if night else th[2].darkened(0.55))
 	_env.ambient_light_color = _amb
-	_rng.seed = 7919 * (gate + 3)
+	_rng.seed = 7919 * (gate + 3) + 104729 * room
 	var stone := StandardMaterial3D.new()
 	stone.albedo_color = th[0]
 	stone.roughness = 0.95
@@ -804,7 +807,7 @@ func _room_barrow(th: Array) -> void:
 ## Hollow Cathedral: pointed arches with a stained-glass window, pews down the side, an altar, clusters of candles.
 func _room_cathedral(th: Array) -> void:
 	for j in 7:
-		_own("pier_bound" if j in [2, 4] else "pier", _edge("back", j / 6.0, -0.2), 0.0, 0.66).scale.y = 1.08
+		_own(_pier(1 if j in [2, 4] else 0), _edge("back", j / 6.0, -0.2), 0.0, 0.66).scale.y = 1.08
 	var wc := _edge("back", 0.5, -0.4)
 	_own("great_window", wc, 0.0, 0.92)
 	var wl := OmniLight3D.new()
@@ -979,6 +982,7 @@ func _add_yard(_th: Array) -> void:
 				_grave(_g(back, right), face + _rng.randf_range(-0.18, 0.18))
 	# --- the iron fence behind it all and up the sides
 	var fence := Node3D.new()
+	fence.set_meta("kin", true)
 	_props_root.add_child(fence)
 	var spans := [[Vector2(6.6, -4.2), Vector2(6.6, 4.2)], [Vector2(6.6, -4.2), Vector2(3.0, -4.2)], [Vector2(6.6, 4.2), Vector2(3.0, 4.2)]]
 	for sp2 in spans:   # a span every 1.6, a broken one here and there
@@ -2813,8 +2817,9 @@ func lightning(strike: bool) -> void:
 
 # ---------- A2: rooms dressed from the KayKit Dungeon and Halloween Bits packs (CC0, recoloured dark)
 ## A pack prop at a spot on the field, turned by yaw, scaled (the packs build at about 1.7x the field's size).
+## Out in the place itself (and under a node marked "kin") one of the piece's kin may stand there instead.
 func _kit(kit: String, pos: Vector3, yaw := 0.0, s := 0.55, parent: Node3D = null) -> Node3D:
-	var n := KayKit.prop(kit)
+	var n := KayKit.prop(KayKit.kin(kit, pos, _room) if parent == null or parent.has_meta("kin") else kit)
 	if n == null:
 		return null
 	n.position = pos
@@ -2843,15 +2848,26 @@ func _apron() -> Array:
 	return out
 
 
-## The floor from our flagstones (a few split, a few with stones gone, a few carved), each tile on its spot, its
-## brightness taken from the plain floor's colours. Returns false when a model is missing.
+## What each place is paved with: [model, share]. The rest are flagstones (FLOOR_PLAIN).
+const FLOOR_PLAIN := [["flags", 34], ["flags_b", 24], ["flags_c", 18], ["flags_split", 9], ["flags_gone", 7], ["flags_carved", 3], ["flags_drain", 3]]
+const FLOORS := {
+	0: [["dirt", 48], ["dirt_rutted", 14], ["dirt_roots", 12], ["dirt_stony", 18], ["dirt_bones", 4], ["flags_split", 2], ["flags_gone", 2]],
+	1: [["flags", 26], ["flags_b", 24], ["flags_c", 18], ["flags_split", 10], ["flags_gone", 8], ["flags_grave", 8], ["flags_drain", 5]],
+	2: [["dirt", 46], ["dirt_stony", 30], ["dirt_bones", 14], ["flags_split", 4], ["flags_gone", 4], ["flags_grave", 2]],
+	3: [["tiles", 52], ["tiles_worn", 18], ["tiles_rose", 6], ["flags_grave", 10], ["flags_b", 14]],
+	4: [["dirt", 48], ["dirt_rutted", 16], ["dirt_roots", 18], ["dirt_stony", 14], ["flags_gone", 4]],
+	5: [["slab", 58], ["slab_cracked", 22], ["flags_carved", 6], ["flags_c", 14]],
+	6: [["boards", 60], ["boards_broken", 22], ["flags_b", 12], ["flags_grave", 6]],
+}
+
+
+## The floor from our paving, each tile on its spot, its brightness taken from the plain floor's colours. Returns false
+## when a model is missing.
 func _kit_floor(mm: MultiMesh, th: Array) -> bool:
-	var kinds := ["floor_tile_small", "floor_tile_small_broken_A", "floor_tile_small_broken_B", "floor_tile_small_decorated"]
-	if _theme in [0, 2, 4]:   # the warren, the barrow and the orchard are dug from earth, with a few old stones in it
-		kinds = ["floor_dirt_small_A", "floor_dirt_small_B", "floor_tile_small_broken_A", "floor_tile_small_broken_B"]
+	var kinds: Array = FLOORS.get(_theme, FLOOR_PLAIN)
 	var meshes := []
 	for k in kinds:
-		var m := KayKit.prop_mesh(k)
+		var m := KayKit.prop_mesh("own/" + str(k[0]))
 		if m == null:
 			return false
 		meshes.append(m)
@@ -2861,12 +2877,20 @@ func _kit_floor(mm: MultiMesh, th: Array) -> bool:
 		mat.albedo_color = Color(mat.albedo_color * 1.7, 1.0)
 	mat.vertex_color_use_as_albedo = true
 	mat.roughness = 0.95
-	var groups := [[], [], [], []]
+	var groups := kinds.map(func(_k): return [])
+	var whole := 0
+	for k in kinds:
+		whole += int(k[1])
 	for i in mm.instance_count:
-		var r := _rng.randf()
-		var cut := [0.6, 0.94, 0.97] if _theme in [0, 2, 4] else [0.8, 0.88, 0.95]
-		groups[0 if r < cut[0] else (1 if r < cut[1] else (2 if r < cut[2] else 3))].append(i)
-	for g in 4:
+		var r := _rng.randi() % whole
+		var g := 0
+		while r >= int(kinds[g][1]):
+			r -= int(kinds[g][1])
+			g += 1
+		groups[g].append(i)
+	for g in kinds.size():
+		if groups[g].is_empty():
+			continue
 		var m2 := MultiMesh.new()
 		m2.transform_format = MultiMesh.TRANSFORM_3D
 		m2.use_colors = true
@@ -2889,25 +2913,59 @@ func _kit_floor(mm: MultiMesh, th: Array) -> bool:
 	return true
 
 
-## Built rooms get the pack's stone walls behind the far edges: plain, arched, cracked and windowed bays with pillars
-## between them; the tower and the abbey higher. The room's own furniture stands in front.
+## The bays a built place's walls are made of (own/room_wall_...; "" is the plain one). No two alike side by side.
+const BAYS := {
+	1: ["", "tombs", "chains", "skulls", "niche", "cracked", "window", "blocked", "cell", "buttress", "fallen"],
+	3: ["", "tracery", "saint", "window", "niche", "buttress", "tracery", "cracked", "window"],
+	5: ["", "pilasters", "arms", "window", "skulls", "pilasters", "niche", "arms", "cracked"],
+	6: ["", "scrolls", "saint", "blocked", "window", "tracery", "scrolls", "niche", "cracked"],
+	10: ["", "chains", "cell", "skulls", "fallen", "cracked", "arms", "tombs", "cell"],
+}
+const BAYS_ANY := ["", "niche", "cracked", "window", "fallen", "tombs", "buttress", "saint", "blocked", "cell"]
+## Pillars come in pairs of kinds; a room keeps to one pair.
+const PIERS := [["pier", "pier_bound"], ["pier_round", "pier_skulls"], ["pier_twisted", "pier_saint"]]
+
+
+## The room's pillars, in turn.
+func _pier(j: int) -> String:
+	return str(PIERS[posmod(_room, PIERS.size())][j % 2])
+
+
+## Built rooms get stone walls behind the far edges, a different run of bays in every room, with pillars between them; the
+## tower and the abbey higher. The room's own furniture stands in front.
 func _kit_walls(gate: int, th: Array) -> void:
 	var s := 0.62
-	var bays := ["wall", "wall_arched", "wall_cracked", "wall", "wall_window_closed", "wall_broken"]
+	var r := RandomNumberGenerator.new()
+	r.seed = 5200 + gate + 977 * _room
+	var bays: Array = (BAYS.get(gate, BAYS_ANY) as Array).duplicate()
+	for i in range(bays.size() - 1, 0, -1):   # shuffled by the room's own dice
+		var j := r.randi_range(0, i)
+		var b = bays[i]
+		bays[i] = bays[j]
+		bays[j] = b
+	for i in range(1, bays.size() - 1):
+		if bays[i] == bays[i - 1]:
+			var b2 = bays[i]
+			bays[i] = bays[i + 1]
+			bays[i + 1] = b2
+	if gate == 5:   # nothing may stand out of the wall behind the throne
+		bays[bays.find("")] = bays[3]
+		bays[3] = ""
+	var bay := func(j: int) -> String: return "own/room_wall" + ("" if bays[j % bays.size()] == "" else "_" + str(bays[j % bays.size()]))
 	var tint := Color(1, 1, 1).lerp(th[0].lightened(0.4), 0.35)
 	var wall_root := Node3D.new()
 	_props_root.add_child(wall_root)
 	for j in 5:   # along the back edge
 		var x := -6.0 + j * 2.48 + 1.24
-		_kit(bays[(j + gate) % bays.size()], Vector3(x, 0, -4.95), 0.0, s, wall_root)
+		_kit(bay.call(j), Vector3(x, 0, -4.95), 0.0, s, wall_root)
 	for j in 4:   # along the left edge
 		var z := -4.95 + 1.24 + j * 2.48
 		if z > 4.4:
 			break
-		_kit(bays[(j + gate + 3) % bays.size()], Vector3(-6.95, 0, z), PI / 2.0, s, wall_root)
-	_kit("pillar", Vector3(-6.95, 0, -4.95), 0.0, s * 0.8, wall_root)
+		_kit(bay.call(j + 5), Vector3(-6.95, 0, z), PI / 2.0, s, wall_root)
+	_kit("own/" + _pier(0), Vector3(-6.95, 0, -4.95), 0.0, s * 0.8, wall_root)
 	for j in 4:
-		_kit("pillar_decorated" if j % 2 == 0 else "pillar", Vector3(-6.0 + (j + 1) * 2.48, 0, -4.95), 0.0, s * 0.5, wall_root)
+		_kit("own/" + _pier(j + 1), Vector3(-6.0 + (j + 1) * 2.48, 0, -4.95), 0.0, s * 0.5, wall_root)
 	var wm := StandardMaterial3D.new()   # one look for every wall piece, so their copies are drawn together
 	wm.vertex_color_use_as_albedo = true
 	wm.albedo_color = tint
@@ -2928,7 +2986,7 @@ func _qp(kit: String, pos: Vector3, yaw := 0.0, s := 0.55, parent: Node3D = null
 ## Things along the back wall (z), the left wall (x) and low clutter at the open edges, by place.
 func _q_dress(gate: int, th: Array) -> void:
 	var r := RandomNumberGenerator.new()
-	r.seed = 7700 + gate
+	r.seed = 7700 + gate + 613 * _room
 	var _back := -4.62
 	var _left := -6.62
 	var lib := ["Bookcase_2", "Shelf_Arch", "Shelf_Small_Bottles", "Cabinet"]
@@ -2988,6 +3046,10 @@ func _q_dress(gate: int, th: Array) -> void:
 				5: pick_b = ["WeaponStand", "Banner_2", "Chest_Wood", "Coin_Pile", "Banner_1", "WeaponStand"]; pick_l = ["Dummy", "Crate_Metal", "Chest_Wood", "Barrel"]
 				6: pick_b = ["Bookcase_2", "Shelf_Small_Bottles", "Bookcase_2", "Cabinet", "Shelf_Arch", "Bookcase_2"]; pick_l = ["Table_Large", "BookStand", "Cauldron", "Bookcase_2"]
 				_: pick_b = [lib[0], store[0], lib[1], store[1], lib[2], store[2]]; pick_l = [store[3], lib[3], store[4], "Cauldron"]
+			var from := r.randi() % pick_b.size()   # the row starts at another piece in every room
+			pick_b = pick_b.slice(from) + pick_b.slice(0, from)
+			from = r.randi() % pick_l.size()
+			pick_l = pick_l.slice(from) + pick_l.slice(0, from)
 			for i in spots_b.size():
 				var it: String = pick_b[i]
 				var wallish := it in lib or it.begins_with("Banner") or it == "WeaponStand" or it == "Bookcase_2"
@@ -3022,12 +3084,8 @@ func _kh(kit: String, pos: Vector3, yaw: float, h: float, parent: Node3D = null)
 	var n := _kit(kit, pos, yaw, 1.0, parent)
 	if n == null:
 		return null
-	if not _tall.has(kit):
-		var ab := AABB()
-		for mi in n.find_children("*", "MeshInstance3D", true, false):
-			var a: AABB = mi.transform * mi.mesh.get_aabb()
-			ab = a if ab.size == Vector3.ZERO else ab.merge(a)
-		_tall[kit] = maxf(0.02, ab.size.y)
+	if not _tall.has(kit):   # of the piece asked for: its kin are drawn to the same scale
+		_tall[kit] = maxf(0.02, KayKit.tall(kit))
 	n.scale = Vector3.ONE * (h / float(_tall[kit]))
 	return n
 
@@ -3050,10 +3108,23 @@ const A9_ROOM := {
 	12: ["kn/debris", "kn/debris-wood", "sword_shield_broken", "kn/trunk", "kn/debris"],
 }
 
+## Bigger things, two to a room, low enough for the open edges: [own model, scale].
+const FEATURES := {
+	0: [["sitting_dead", 0.8], ["log_hollow", 0.4], ["skulls", 0.5], ["nest_eggs", 0.9], ["sacks", 0.7], ["drowned_stump", 0.45]],
+	1: [["drowned_fallen", 0.6], ["sitting_dead", 0.8], ["coffin_burst", 0.4], ["skulls", 0.5], ["coffin_effigy", 0.4], ["jars", 0.8]],
+	2: [["sitting_dead", 0.8], ["grave_soldier", 0.45], ["skulls", 0.5], ["ash_pyre", 1.0], ["grave_ledger", 0.5]],
+	3: [["grave_table", 0.5], ["sitting_dead", 0.8], ["candles_slab", 0.7], ["pier_broken", 0.32], ["bench_carved", 0.5], ["urn_draped", 0.4]],
+	4: [["log_hollow", 0.45], ["skulls", 0.5], ["sitting_dead", 0.8], ["thorn_creeping", 0.8], ["stump_axe", 1.1]],
+	5: [["gold_urn", 0.8], ["gold_chest", 0.8], ["sitting_dead", 0.8], ["coffer", 0.7], ["pier_broken", 0.32], ["skulls", 0.5]],
+	6: [["jars", 0.8], ["jar_hound", 0.8], ["skulls", 0.5], ["candles_slab", 0.7], ["sitting_dead", 0.8], ["crate_long", 0.6]],
+	10: [["sitting_dead", 0.8], ["skulls", 0.6], ["ash_pyre", 1.0], ["pier_broken", 0.32]],
+	12: [["barricade_sacks", 0.8], ["sitting_dead", 0.8], ["sacks", 0.8], ["casks_small", 0.5]],
+}
+
 
 func _a9_dress(gate: int, th: Array) -> void:
 	var r := RandomNumberGenerator.new()
-	r.seed = 9100 + gate
+	r.seed = 9100 + gate + 613 * _room
 	if gate == -1:
 		_a9_yard(r, th)
 		return
@@ -3076,6 +3147,12 @@ func _a9_dress(gate: int, th: Array) -> void:
 		var n := _kh(k, p, r.randf() * TAU, A9_H[k] * r.randf_range(0.85, 1.15))
 		if n and (k.begins_with("bone") or k == "ribcage" or k == "skull"):
 			n.rotation.z = r.randf_range(-0.3, 0.3)
+	var big: Array = FEATURES.get(gate, [])
+	if not big.is_empty():
+		var first := r.randi() % big.size()
+		for j in 2:
+			var f: Array = big[(first + j * (1 + r.randi() % (big.size() - 1))) % big.size()]
+			_own(f[0], _edge("right", r.randf_range(0.05, 0.3) if j == 0 else r.randf_range(0.6, 0.9), -0.25), -PI / 4.0 + r.randf_range(-0.7, 0.7) if j == 0 else r.randf_range(-0.4, 0.8), f[1])
 	if gate in [1, 3, 6]:   # two candle-lit corners
 		for at in [_edge("back", 0.03, 0.2), _edge("left", 0.95, 0.15)]:
 			_kh("kn/candle-multiple", at, r.randf() * TAU, 0.14)

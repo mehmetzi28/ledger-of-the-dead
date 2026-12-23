@@ -1025,19 +1025,14 @@ func _valley_dress(w: Dictionary) -> void:
 static var _kit_tall := {}   # prop name -> its height as built
 
 
-## A pack prop scaled to stand `h` tall (null when the pack is missing).
+## A prop scaled to stand `h` tall (null when its file is missing). One of its kin (KayKit.KIN) may stand there instead, at
+## the scale the piece itself would have.
 func _kit_h(parent: Node3D, kit: String, at: Vector3, yaw: float, h: float) -> Node3D:
-	var n := KayKit.prop(kit)
+	var n := KayKit.prop(KayKit.kin(kit, parent.position + at))
 	if n == null:
 		return null
 	if not _kit_tall.has(kit):
-		var ab := AABB()
-		var first := true
-		for mi in n.find_children("*", "MeshInstance3D", true, false):
-			var a: AABB = mi.transform * mi.mesh.get_aabb()
-			ab = a if first else ab.merge(a)
-			first = false
-		_kit_tall[kit] = maxf(0.05, ab.size.y)
+		_kit_tall[kit] = maxf(0.05, KayKit.tall(kit))
 	var s: float = h / float(_kit_tall[kit])
 	n.scale = Vector3(s, s, s)
 	n.position = at
@@ -1285,8 +1280,8 @@ func _a9_valley(w: Dictionary, clear: Callable, noise: FastNoiseLite) -> void:
 		if noise.get_noise_2d(at.x, at.z) < 0.05 or not clear.call(at):
 			continue
 		at.y = _land("h", at.x, at.z)
-		var k: String = ["kn/trunk", "kn/rocks-tall", "kn/rocks", "kn/rocks-tall"][r.randi() % 4]
-		var h: float = {"kn/trunk": 0.12, "kn/rocks-tall": 0.26, "kn/rocks": 0.18}[k]
+		var k: String = ["kn/trunk", "kn/rocks-tall", "kn/rocks", "own/log_hollow"][r.randi() % 4]
+		var h: float = {"kn/trunk": 0.12, "kn/rocks-tall": 0.26, "kn/rocks": 0.18, "own/log_hollow": 0.19}[k]
 		_kit_h(_root, k, at, r.randf() * TAU, h * r.randf_range(0.8, 1.25))
 		put += 1
 	put = 0
