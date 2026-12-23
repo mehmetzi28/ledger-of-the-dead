@@ -490,7 +490,8 @@ static func _top():
 			J.fcall(ok_1[0], [m, "link shown"])
 			J.fcall(eq_1[0], [(m[1] if m is Array and m.size() > 1 else J.gi(m, 1.0)), "0"])
 			J.mcall(L_UiInput.ACTIONS, "tab", ["help"])
-			J.fcall(eq_1[0], [(L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "help"])
+			J.fcall(eq_1[0], [(L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "codex", "How to play is a page of the Codex"])
+			J.fcall(eq_1[0], [L_UiIcons.ui.get("cx"), "help"])
 			J.fcall(ok_1[0], [J.mc_test(_RE18, J.fcall(renderAll_1[0], ["guide"]))])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
 			else: J.sk(L_UiIcons.ui, "tab", "gates")
@@ -645,8 +646,8 @@ static func _top():
 				J.fcall(eq_2, [(L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "gates", "R40: the War table is closed in a new game"])
 				J.sk((L_Scenes.VIEW.get("fold") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "fold")), "bounty", true)
 				J.mcall(L_UiInput.ACTIONS, "goal", ["||bounty"])
-				J.fcall(eq_2, [(L_UiIcons.ui.get("goto") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "goto")), "h-bty"])
-				J.fcall(ok_2, [(not J.t(J.g((L_Scenes.VIEW.get("fold") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "fold")), "bounty"))), "a folded bounty board opens"])
+				J.fcall(ok_2, [J.t(L_UiIcons.ui.get("board")), "the Board opens over the page"])
+				J.fcall(ok_2, [J.s(L_UiPanels.goalsHTML()).length() > 0 and not J.t(L_UiIcons.ui.get("goto")), "nothing left to scroll to"])
 				J.fcall(L_UiInput.render, [])
 				J.fcall(ok_2, [(not J.t((L_UiIcons.ui.get("goto") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "goto")))), "scroll target used once"])
 				J.mcall(L_UiInput.ACTIONS, "fold", ["goal"])
@@ -2011,6 +2012,8 @@ static func _top():
 		for k in ["bsel", "sgo", "mk", "mkp"]:
 			ui[k] = J.g(L_UiIcons.ui, k)
 		L_GameData.S.player["lvl"] = 14.0
+		var siege_was = L_GamePhasesTown.siegeOpen
+		L_GamePhasesTown.siegeOpen = func(): return true
 		var draw := func(page: Callable, key: String) -> Dictionary:
 			page.call()
 			return L_Screens.data()[key]
@@ -2026,6 +2029,7 @@ static func _top():
 		var second: Dictionary = L_Screens.market()
 		L_GameData.S["day"] = 2.0
 		var bm: Dictionary = draw.call(L_Screens.bm_html, "bmarket")
+		L_GamePhasesTown.siegeOpen = siege_was
 		for k in ui:
 			L_UiIcons.ui[k] = ui[k]
 		LT_GameTests.eq(town.pan.id, "ossuary", "the picked building's card is the open one")

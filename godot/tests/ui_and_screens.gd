@@ -571,7 +571,7 @@ static func _top():
 				J.fcall(renderAll_3, ["hist"])
 				J.mcall(L_UiInput.ACTIONS, "tab", ["gates"])
 				J.mcall(L_UiInput.ACTIONS, "tab", ["ledger"])
-				J.fcall(eq_3, [(L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "hist", "back to the last page"])
+				J.fcall(eq_3, [(L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "rec", "back to the last page: History is a part of Records"])
 			var _f61 = func():
 				J.sk_acc(L_GameData.S, "gold", 10000.0)
 				if L_GameData.S is Dictionary: L_GameData.S["trophies"] = {"Tunnel Rat": 8.0}
