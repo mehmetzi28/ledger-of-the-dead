@@ -26,7 +26,12 @@ const FOE_HP := 1.0   # the night's fights are few, small and long: its foes sta
 const FOE_ATK := 1.0
 ## name -> [role, health, blows], as the gate's own table has them
 const KINDS := {"Skeleton Guard": ["vanguard", 1.3, 0.9], "Crypt Ghoul": ["striker", 0.95, 1.25], "Drowned Priest": ["mender", 0.8, 0.8],
-	"Tunnel Rat": ["striker", 0.85, 1.1], "Crypt Legionnaire": ["vanguard", 1.4, 1.1], "Warren Bandit": ["striker", 0.85, 1.1], "Tannery Brute": ["vanguard", 1.3, 0.9]}
+	"Tunnel Rat": ["striker", 0.85, 1.1], "Crypt Legionnaire": ["vanguard", 1.4, 1.1], "Warren Bandit": ["striker", 0.85, 1.1], "Tannery Brute": ["vanguard", 1.3, 0.9],
+	"Thorn Troll": ["vanguard", 1.45, 0.9], "Rust Knight": ["striker", 0.95, 1.3], "Sap Weaver": ["mender", 0.8, 0.8]}
+## Those a gate's own calls to its side, as shares of their kind's health and blows; a gate that is not here calls them as its runs do.
+const CALLED := {4: [0.2, 0.45]}
+## The ready-made party of the trial is far below a deep gate: what its foes keep of their health, and the gate's own.
+const TRIAL := {4: [0.65, 0.2]}
 
 static var on := false
 static var real := false   # in your own game (L_GameNights), not the trial of the title screen
@@ -96,6 +101,8 @@ static func fight(foes: Array, party: Array, boss = null) -> void:
 		_scale(b, float(boss.get("hp", 1.0)), float(boss.get("atk", 1.0)))
 		if real:
 			L_GameNights.grown(b, L_GameNights.BOSS_ABOVE[str(boss.id)])
+		else:
+			_scale(b, TRIAL.get(int(di), [1.0, 1.0])[1], 1.0)
 		list.append(b)
 	for f in foes:
 		list.append(_foe(f))
@@ -125,7 +132,22 @@ static func _foe(f: Dictionary) -> Dictionary:
 	_scale(e, FOE_HP * float(f.get("hp", 1.0)), FOE_ATK * float(f.get("atk", 1.0)))
 	if real:
 		L_GameNights.grown(e)
+	else:
+		_scale(e, TRIAL.get(int(di), [1.0, 1.0])[0], 1.0)
 	return e
+
+
+## Someone the gate's own calls into a fight: no stronger than the others who fight you here.
+static func called(e: Dictionary) -> void:
+	if not CALLED.has(int(di)):
+		return
+	var s: Dictionary = L_GameMakes.foe(L_GamePlayer.mobStats(di, 5.0, e.hf, e.af, false, false), L_GameMakes.gate_k(di))
+	e["lvl"] = 5.0
+	e["maxHp"] = s.hp
+	e["atk"] = s.atk
+	_scale(e, CALLED[int(di)][0], CALLED[int(di)][1])
+	if real:
+		L_GameNights.grown(e)
 
 
 static func _scale(e: Dictionary, hp: float, atk: float) -> void:
