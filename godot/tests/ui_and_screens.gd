@@ -158,8 +158,9 @@ static func _top():
 				if L_GameData.S is Dictionary: L_GameData.S["mode"] = "defeat"
 				else: J.sk(L_GameData.S, "mode", "defeat")
 				J.fcall(grab, [J.fcall(renderAll, [])])
+				var client := FileAccess.get_file_as_string("res://scripts/main.gd")   # a night's page to pick who goes is opened there
 				var _f15 = func(a = null):
-					return (not J.t(J.gi(L_UiInput.ACTIONS, a)))
+					return (not J.t(J.gi(L_UiInput.ACTIONS, a))) and not client.contains('if a == "%s":' % a)
 				var miss = J.mc_filter(J.concat_all([J.to_array(seen)]), _f15)
 				J.fcall(eq, [J.mc_join(miss), "", "buttons without a handler"])
 				J.fcall(ok, [J.gt((seen.get("size") if seen is Dictionary else J.g(seen, "size")), 25.0), (("found " + J.s((seen.get("size") if seen is Dictionary else J.g(seen, "size")))) + " kinds of buttons")])
