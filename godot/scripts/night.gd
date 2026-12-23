@@ -1,10 +1,13 @@
 extends Node
-## The trial night on screen (docs/design/systems/18-one-night.md): leads the walk through the Sunken Crypt. The walk's
-## rules are scripts/night_rules.gd, the place is scripts/night_crypt.gd, the fights are the game's own, on its own
+## A night on screen (docs/design/systems/18-one-night.md): leads the walk through a gate. The walk's rules are
+## scripts/night_rules.gd, the place is scripts/night_place.gd, the fights are the game's own, on its own
 ## field: main.gd shows them and calls fought() when one is over. Nothing of a night is ever saved but how many there were.
 
 const Rules = preload("res://scripts/night_rules.gd")
-const Crypt = preload("res://scripts/night_crypt.gd")
+const Place = preload("res://scripts/night_place.gd")
+## The gates that can be walked by night: gate -> [its rules, its place].
+const GATES := {0: [preload("res://scripts/night_rules_warren.gd"), preload("res://scripts/night_warren.gd")],
+	1: [preload("res://scripts/night_rules_crypt.gd"), preload("res://scripts/night_crypt.gd")]}
 const Hud = preload("res://scripts/night_hud.gd")
 
 const REST := {"hero": 0.4, "others": 0.4, "mana": 0.6}   # what a bolted door gives back
@@ -14,10 +17,11 @@ const SEEN := {"supper2": "fallen", "flood0": "crown", "flood1": "crown", "chape
 
 var main: Node            # main.gd: the fights, the words, the veil
 var rules: Rules
-var crypt: Crypt
+var place: Place
 var hud: Hud
 var look := {}            # how everyone is, as the game's rules say (L_GameNight.look)
-var nights := 0
+var gate := 1
+var nights := 0           # how many were played here before
 var busy := false         # between a press and its answer
 var said: Array = []      # what was just said
 var ready_to_fight := false
@@ -30,28 +34,29 @@ var _cell: AudioStreamPlayer
 var _rng_seed := -1
 
 
-func _init(m: Node, n: int, seed_ := -1) -> void:
+func _init(m: Node, g: int, n: int, seed_ := -1) -> void:
 	main = m
+	gate = g
 	nights = n
 	_rng_seed = seed_
 
 
 func _ready() -> void:
-	rules = Rules.new()
+	rules = GATES[gate][0].new()
 	rules.start(nights, _rng_seed)
-	look = _cmd({"do": "begin", "who": Rules.FIRST})
-	crypt = Crypt.new()
-	add_child(crypt)
-	crypt.build(rules)
-	crypt.party(look.hero, _units(), _order(), 0)
-	crypt.stand(0)
-	crypt.warden(rules.w, true)
-	crypt.light(rules.light, true)
+	look = _cmd({"do": "begin", "who": rules.first, "gate": gate})
+	place = GATES[gate][1].new()
+	add_child(place)
+	place.build(rules)
+	place.party(look.hero, _units(), _order(), 0)
+	place.stand(0)
+	place.hunter(rules.w, true)
+	place.light(rules.light, true)
 	_hud()
 	_heart = _sound("heart_1", -5.0)
 	_cell = _sound("cell_1", -3.0)
 	show_walk(true)
-	said = [["You go down with four dead and one light. Somewhere below, a warden walks with his keys."], ["Learn who he is. Then come back up."]]
+	said = rules.say_.start.duplicate()
 	refresh()
 
 
@@ -64,7 +69,7 @@ func _hud() -> void:
 func redraw() -> void:   # in another language
 	hud.queue_free()
 	_hud()
-	hud.visible = crypt.visible
+	hud.visible = place.visible
 	refresh()
 
 
@@ -101,12 +106,12 @@ func _order() -> Array:
 
 ## The walk's screen and place, or the fight's.
 func show_walk(on: bool) -> void:
-	crypt.show_place(on)
+	place.show_place(on)
 	hud.visible = on
 	main.arena.visible = not on
 	if on:
 		Sound.set_music({})
-		Sound.set_ambience({"drips": 0.7, "wind": 0.16})
+		Sound.set_ambience(place.ambience)
 	else:
 		main.arena.cam.make_current()
 
@@ -128,26 +133,27 @@ func _after(out: Array) -> void:
 	said = out
 	if rules.at != _shown_at:   # a run through the dark, or a step back from his door
 		await main._fade_veil(1.0, 0.2)
-		crypt.stand(rules.at)
+		place.stand(rules.at)
 		_shown_at = rules.at
 		main._fade_veil(0.0, 0.4)
 	if rules.taken.size() > _taken and Sound.sfx_on:
 		_cell.play()
 	_taken = rules.taken.size()
-	crypt.party(look.hero, _units(), _order(), rules.at, rules.taken.map(func(m): return m.id))
-	crypt.light(rules.light)
+	place.party(look.hero, _units(), _order(), rules.at, rules.taken.map(func(m): return m.id))
+	place.light(rules.light)
+	place.changed(rules)
 	if rules.gone:
-		crypt.warden_gone(rules.over == "broke")
+		place.hunter_gone(rules.over == "broke")
 	else:
-		crypt.warden(rules.w, false, rules.caught)
-	crypt.warden_seen(rules.sees_warden() or rules.gone)
+		place.hunter(rules.w, false, rules.caught)
+	place.hunter_seen(rules.sees_hunter() or rules.gone)
 	if rules.over != "":
 		hud.hunted(0.0)
 		refresh()
 		return
 	if not rules.fight.is_empty():
 		if rules.fight.what == "left":
-			crypt.risen(rules.at, rules.fight.foes.map(func(f): return f.k))
+			place.risen(rules.at, rules.fight.foes.map(func(f): return f.k))
 		if out.is_empty():
 			await fight()
 			return
@@ -161,7 +167,7 @@ func refresh() -> void:
 
 # ------------------------------------------------------------------ the presses
 func walk(i: int) -> void:
-	if busy or crypt.walking or not rules.can_walk(i):
+	if busy or place.walking or not rules.can_walk(i):
 		return
 	busy = true
 	Sound.play("click")
@@ -169,29 +175,30 @@ func walk(i: int) -> void:
 	var from := rules.at
 	var out := rules.walk(i)
 	_shown_at = i
-	crypt.light(rules.light)
-	crypt.warden_seen(rules.sees_warden())
-	crypt.warden(rules.w)
+	place.changed(rules)
+	place.light(rules.light)
+	place.hunter_seen(rules.sees_hunter())
+	place.hunter(rules.w)
 	_keys_in = minf(_keys_in, 0.6)
-	crypt.walk(from, i)
+	place.walk(from, i)
 	refresh()
-	await crypt.arrived
+	await place.arrived
 	busy = false
 	await _after(out)
 
 
 func choose(i: int) -> void:
-	if busy or crypt.walking or rules.scene() == "":
+	if busy or place.walking or rules.scene() == "":
 		return
-	var c: Array = Rules.CHOICES[rules.scene()]
-	if i >= c.size() or rules.bars(c[i]) != "":
+	var c: Array = rules.choices[rules.scene()]
+	if i >= c.size() or not rules.bars(c[i]).is_empty():
 		return
 	Sound.play("click")
 	var k := "%s%d" % [rules.scene(), i]
 	var at := rules.at
 	var out := rules.choose(i)
 	if SEEN.has(k):
-		crypt.change(at, SEEN[k])
+		place.change(at, SEEN[k])
 	await _after(out)
 
 
@@ -200,19 +207,19 @@ func body(how: String) -> void:
 		return
 	Sound.play("raise" if how == "raise" else "click")
 	if how != "leave":
-		crypt.taken(rules.at)
+		place.taken(rules.at)
 	await _after(rules.body(how))
 
 
 func burn(id: String) -> void:
-	if busy or crypt.walking or not rules.fight.is_empty():
+	if busy or place.walking or not rules.fight.is_empty():
 		return
 	Sound.play("raise")
 	await _after(rules.burn(id))
 
 
 func cover() -> void:
-	if not busy and not crypt.walking and rules.can_cover():
+	if not busy and not place.walking and rules.can_cover():
 		Sound.play("click")
 		await _after(rules.cover())
 
@@ -253,10 +260,10 @@ func fought(l: Dictionary) -> void:
 	await get_tree().create_timer(0.9 if not main._test_run() else 0.05).timeout   # the last blow is seen to land
 	await main._fade_veil(1.0, 0.3)
 	busy = false
-	if look.out.how == "won" and not f.what in ["warden", "shaken"]:
-		crypt.change(rules.at, "fallen")
+	if look.out.how == "won" and not f.what in ["hunter", "shaken"]:
+		place.change(rules.at, "fallen")
 	var out := rules.fought({"how": look.out.how, "turns": look.out.turns, "hp": hp})
-	crypt.stand(rules.at)
+	place.stand(rules.at)
 	_shown_at = rules.at
 	show_walk(true)
 	main._fade_veil(0.0, 0.5)
@@ -265,15 +272,15 @@ func fought(l: Dictionary) -> void:
 
 # ------------------------------------------------------------------ what you hear
 func _process(dt: float) -> void:
-	if rules == null or not crypt.visible or rules.over != "" or rules.gone or rules.at == Rules.STAIR and not crypt.walking:
+	if rules == null or not place.visible or rules.over != "" or rules.gone or rules.at == Rules.STAIR and not place.walking:
 		return
 	var far := rules.dist(rules.w, rules.at)
 	_keys_in -= dt
 	if _keys_in <= 0.0:
-		_keys_in = randf_range(1.4, 2.0) if crypt.walking or far == 0 else randf_range(4.5, 8.0)
-		crypt.keys(far)
+		_keys_in = randf_range(1.4, 2.0) if place.walking or far == 0 else randf_range(4.5, 8.0)
+		place.keys(far)
 		if far <= 4:
-			hud.ping(crypt.warden_place() - crypt.hero_place(), far)
+			hud.ping(place.hunter_place() - place.hero_place(), far)
 	_heart_in -= dt
 	if far <= 1 and _heart_in <= 0.0:
 		_heart_in = 0.85 if far == 0 else 1.25
@@ -285,9 +292,9 @@ func _process(dt: float) -> void:
 
 ## Keys: what main.gd did not use itself. True when used.
 func key(e: InputEventKey) -> bool:
-	if crypt.walking:
+	if place.walking:
 		if e.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
-			crypt.hurry = true
+			place.hurry = true
 		return true
 	var d: int = main._digit(e)
 	if d > 0:
@@ -310,7 +317,7 @@ func _toward(d: Vector2) -> void:
 	var best := -1
 	var most := 0.6
 	for i in rules.to[rules.at]:
-		var v := Vector2(Crypt.SPOT[i] - Crypt.SPOT[rules.at]).normalized()
+		var v := Vector2(place.spot[i] - place.spot[rules.at]).normalized()
 		if v.dot(d) > most:
 			most = v.dot(d)
 			best = i
@@ -319,11 +326,11 @@ func _toward(d: Vector2) -> void:
 
 
 func click() -> void:   # a click on the crypt itself
-	if crypt.walking:
-		crypt.hurry = true
+	if place.walking:
+		place.hurry = true
 	else:
 		hud.close_card()
 
 
 func wheel(f: float) -> void:
-	crypt.zoom = clampf(crypt.zoom * f, 0.6, 1.35)
+	place.zoom = clampf(place.zoom * f, 0.6, 1.35)

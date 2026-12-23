@@ -2,7 +2,8 @@
 class_name LT_OneNight
 extends RefCounted
 
-const Rules = preload("res://scripts/night_rules.gd")
+const Rules = preload("res://scripts/night_rules_crypt.gd")
+const Warren = preload("res://scripts/night_rules_warren.gd")
 
 
 static func _top() -> void:
@@ -14,7 +15,7 @@ static func _top() -> void:
 		J.fcall(J.g(h, "fresh"), [5.0])
 		L_GamePlaylog.PLOG = L_GamePlaylog.plogBlank()
 		var plog = L_GamePlaylog.PLOG
-		L_GameNight.begin(Rules.FIRST)
+		L_GameNight.begin(Rules.new().first)
 		J.fcall(eq, [L_GameData.S.army.size(), 4])
 		J.fcall(eq, [L_Inside.state().mode, "night"])
 		L_GameNight.fight([Rules.G], ["bram", "oda"])
@@ -33,7 +34,7 @@ static func _top() -> void:
 		J.fcall(eq, [L_GameData.S.gold, gold, "no gold"])
 		J.fcall(eq, [L_GameData.S.player.lvl, 9.0, "no levels"])
 		J.fcall(ok, [st.night.dead.has("wick"), "those who stayed out are still there"])
-		L_GameNight.fight([], ["wick"], Rules.WARDEN)
+		L_GameNight.fight([], ["wick"], Rules.new().hunter.strong)
 		J.fcall(ok, [L_GameData.S.run.enemies[0].boss, "the Warden himself"])
 		L_GameRuns.flee()
 		J.fcall(eq, [L_GameNight.out.how, "fled"])
@@ -78,8 +79,8 @@ static func _top() -> void:
 		s.light = 40
 		s.burn("bram")
 		J.fcall(eq, [s.light, 40 + Rules.BURN])
-		J.fcall(ok, [not s.has("oda"), "Oda will not help any more"])
-		J.fcall(ok, [s.has("wick")])
+		J.fcall(ok, [s.able("does", "dig").is_empty(), "Oda will not help any more"])
+		J.fcall(ok, [not s.able("does", "hear").is_empty()])
 		s.walk(1)
 		s.caught = false
 		for k in 2:
@@ -91,12 +92,40 @@ static func _top() -> void:
 		var n := s.dead.size()
 		s.fought({"how": "fled", "turns": 1, "hp": {}})
 		J.fcall(ok, [s.dead.size() == n - 1 and s.taken.size() == 1, "the last in line is taken"])])
+	J.fcall(test, ["One night: in the Warren rats tell on you, water hides you, and takes rooms", func():
+		var s := Warren.new()
+		s.start(0, 1)
+		s.walk(1)
+		s.choose(1)
+		var nest: int = s.room_of("nest")
+		J.fcall(ok, [s.hears(nest) and not s.hears(1)])
+		s.at = nest
+		s.done[nest] = true
+		s.tick(0.1)
+		J.fcall(eq, [s.known, nest, "the rats told him"])
+		s.cover()
+		J.fcall(ok, [not s.hears(nest) and s.known == Warren.DOOR])
+		s.at = 5
+		s.rats[5] = true
+		var dry := s.step_cost(5)
+		s._level(1)
+		J.fcall(ok, [s.wet(5) and not s.rats.has(5), "rats leave the wet"])
+		J.fcall(ok, [s.step_cost(5) > dry])
+		s._level(2)
+		J.fcall(eq, [s.scene(), "", "too deep to do anything there"])
+		s._level(0)
+		J.fcall(eq, [s.scene(), s.what[5], "and there again when it falls"])
+		s.at = 1
+		s.walk(3)
+		s.caught = true
+		J.fcall(eq, [s.scene(), "caught"])
+		J.fcall(ok, [not s.bars(s.choices.caught[0]).is_empty(), "no water to hide in"])])
 	J.fcall(test, ["One night: every night can be walked to its door, and always ends", func():
 		var rnd := RandomNumberGenerator.new()
 		var ends := {}
-		for n in 120:
+		for n in 240:
 			rnd.seed = n
-			var s := Rules.new()
+			var s = (Warren if n % 2 else Rules).new()
 			s.start(n % 3, n)
 			for i in range(1, 9):
 				J.fcall(ok, [s.dist(1, i) < 9, "night %d: room %d cannot be reached" % [n, i]])
@@ -112,8 +141,8 @@ static func _top() -> void:
 				elif not s.bodies.is_empty():
 					s.body(["raise", "burn", "leave"][rnd.randi() % 3] if s.can_raise() else "burn")
 				elif s.scene() != "":
-					var c: Array = Rules.CHOICES[s.scene()]
-					var free := range(c.size()).filter(func(i): return s.bars(c[i]) == "")
+					var c: Array = s.choices[s.scene()]
+					var free := range(c.size()).filter(func(i): return s.bars(c[i]).is_empty())
 					J.fcall(ok, [not free.is_empty(), "nothing to choose in " + s.scene()])
 					s.choose(free[rnd.randi() % free.size()])
 				else:

@@ -13,28 +13,29 @@ const L_Inside = preload("res://game/inside.gd")
 const L_Scenes = preload("res://game/scenes.gd")
 const L_UiIcons = preload("res://game/ui_icons.gd")
 @warning_ignore_restore("shadowed_global_identifier")
-## The trial night in the Sunken Crypt (scripts/night.gd), the rules' side of it: a ready-made necromancer and four
+## A night in a gate (scripts/night.gd), the rules' side of it: a ready-made necromancer and four
 ## named dead, and the fights of the night. The fights are the game's own; the night walks, burns and hides elsewhere
 ## (scripts/night_rules.gd). It plays in a game of its own that is never written to disk, and what the rules remember
 ## outside a save (the play log) is put back when it ends.
 
 const LVL := 9.0
-const DI := 1.0   # the Sunken Crypt
 const STATS := {"strength": 8.0, "constitution": 20.0, "intelligence": 10.0, "will": 14.0}
 const SKILLS := {"spear": 2.0, "mend": 1.0, "curse": 1.0}
 const FOE_HP := 1.0   # the night's fights are few, small and long: its foes stand longer than a gate's
 const FOE_ATK := 1.0
 ## name -> [role, health, blows], as the gate's own table has them
 const KINDS := {"Skeleton Guard": ["vanguard", 1.3, 0.9], "Crypt Ghoul": ["striker", 0.95, 1.25], "Drowned Priest": ["mender", 0.8, 0.8],
-	"Tunnel Rat": ["striker", 0.85, 1.1], "Crypt Legionnaire": ["vanguard", 1.4, 1.1]}
+	"Tunnel Rat": ["striker", 0.85, 1.1], "Crypt Legionnaire": ["vanguard", 1.4, 1.1], "Warren Bandit": ["striker", 0.85, 1.1], "Tannery Brute": ["vanguard", 1.3, 0.9]}
 
 static var on := false
+static var di := 1.0    # the gate it is played in
 static var dead := {}   # the night's name for one of yours -> the minion
 static var out := {}    # how the last fight went: {how: won, fled or fell, turns}
 static var _log := {}   # the play log as it was before the night
 
 
-static func begin(who: Array) -> void:
+static func begin(who: Array, gate := 1.0) -> void:
+	di = gate
 	if not on:
 		_log = {"p": L_GamePlaylog.PLOG, "d": L_GamePlaylog.PLOG_DIRTY, "r": L_GamePlaylog.PLOG_RUN, "title": L_UiIcons.ui.get("title")}
 	on = true
@@ -71,7 +72,7 @@ static func join(w: Dictionary) -> void:
 	var kind: Array = KINDS[str(w.k)]
 	S_["uid"] = J.n(S_.uid) + 1.0
 	var lvl := float(w.get("lvl", 5.0))
-	var m := {"uid": S_.uid, "armed": false, "eq": null, "nick": str(w.n), "name": str(w.k), "kind": str(w.k), "role": kind[0], "rankI": DI,
+	var m := {"uid": S_.uid, "armed": false, "eq": null, "nick": str(w.n), "name": str(w.k), "kind": str(w.k), "role": kind[0], "rankI": di,
 		"lvl": lvl, "lvl0": lvl, "xp": 0.0, "boss": false, "elite": false, "hf": kind[1], "af": kind[2], "hp": 1.0, "maxHp": null, "atk": 0.0,
 		"stage": 0.0, "traits": []}
 	L_GamePlayer.syncMinion(m)
@@ -79,7 +80,7 @@ static func join(w: Dictionary) -> void:
 	dead[str(w.id)] = m
 
 
-## A fight: foes [{k, lvl, elite, hp, atk}], party the names who stand with you; boss: the Warden, as strong as it says.
+## A fight: foes [{k, lvl, elite, hp, atk}], party the names who stand with you; boss: the gate's own, as strong as it says.
 static func fight(foes: Array, party: Array, boss = null) -> void:
 	var S_: Dictionary = L_GameData.S
 	S_["army"] = party.filter(func(id): return dead.has(str(id))).map(func(id): return dead[str(id)])
@@ -87,13 +88,13 @@ static func fight(foes: Array, party: Array, boss = null) -> void:
 	out = {}
 	var list := []
 	if boss is Dictionary:
-		var b: Dictionary = L_GameRuns.makeEnemy(DI, float(boss.lvl), true)
+		var b: Dictionary = L_GameRuns.makeEnemy(di, float(boss.lvl), true)
 		_scale(b, float(boss.get("hp", 1.0)), float(boss.get("atk", 1.0)))
 		list.append(b)
 	for f in foes:
 		list.append(_foe(f))
 	S_["watches"] = 3.0
-	S_["run"] = {"di": DI, "room": 1.0, "rooms": 9.0, "enemies": [], "corpses": [], "events": [], "log": [], "turn": 1.0, "target": null, "pending": 0.0,
+	S_["run"] = {"di": di, "room": 1.0, "rooms": 9.0, "enemies": [], "corpses": [], "events": [], "log": [], "turn": 1.0, "target": null, "pending": 0.0,
 		"fx": {}, "kills": 0.0, "raised": 0.0, "cleared": false, "gained": 0.0, "ups": 0.0, "loot": [], "spoils": [], "lostLoot": [], "mod": null,
 		"heat": 0.0, "roomKind": "fight", "pre": {"fight": list}, "night": true}
 	S_["mode"] = "battle"
@@ -105,9 +106,9 @@ static func _foe(f: Dictionary) -> Dictionary:
 	var kind: Array = KINDS[str(f.k)]
 	var lvl := float(f.get("lvl", 5.0))
 	var elite := bool(f.get("elite", false))
-	var s: Dictionary = L_GameMakes.foe(L_GamePlayer.mobStats(DI, lvl, kind[1], kind[2], false, elite), L_GameMakes.gate_k(DI))
+	var s: Dictionary = L_GameMakes.foe(L_GamePlayer.mobStats(di, lvl, kind[1], kind[2], false, elite), L_GameMakes.gate_k(di))
 	S_["uid"] = J.n(S_.uid) + 1.0
-	var e := {"id": "e" + J.s(S_.uid), "name": str(f.get("n", f.k)), "base": str(f.k), "role": kind[0], "rankI": DI, "lvl": lvl, "hf": kind[1], "af": kind[2],
+	var e := {"id": "e" + J.s(S_.uid), "name": str(f.get("n", f.k)), "base": str(f.k), "role": kind[0], "rankI": di, "lvl": lvl, "hf": kind[1], "af": kind[2],
 		"boss": false, "elite": elite, "maxHp": s.hp, "hp": s.hp, "atk": s.atk, "dead": false}
 	_scale(e, FOE_HP * float(f.get("hp", 1.0)), FOE_ATK * float(f.get("atk", 1.0)))
 	return e
@@ -183,7 +184,7 @@ static func end() -> void:
 ## The client's one command: {cmd: "night", do: ..., ...}; every answer says how everyone is.
 static func cmd(c: Dictionary) -> Dictionary:
 	match str(c.get("do")):
-		"begin": begin(c.who)
+		"begin": begin(c.who, float(c.get("gate", 1.0)))
 		"join": join(c.who)
 		"fight": fight(c.foes, c.party, c.get("boss"))
 		"flee": over("fled")
