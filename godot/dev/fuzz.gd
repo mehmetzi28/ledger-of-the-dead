@@ -7,7 +7,7 @@ extends SceneTree
 # out and read back in (every --rt presses in town: the file and the save code). --ngp=K starts New Game+ every K
 # presses when it is open. "FUZZ done" ends a clean run.
 const SKIP := ["loadfile", "dlsave", "dropfile", "copycode", "mkcode", "loadcode", "newgame", "titlenew", "titlego",
-	"titleslot", "slotdel", "slotload", "slotsave", "bakload", "plogexp", "plogclr", "ngcode", "type", "renameo",
+	"titleslot", "plogexp", "plogclr", "ngcode", "type", "renameo",
 	"rename", "renamex", "keys"]
 const BAD_RX := "undefined|\\bNaN\\b|\\[object|\\bInfinity\\b|\\{t1\\}"
 
@@ -83,8 +83,8 @@ func diff(a, b, path: String, out: Array) -> void:
 
 
 func roundtrip(i: int, last: String) -> void:
+	var ex = J.mcall(br, "handle", [{"cmd": "export"}])   # first: a run's first save gives it its gid
 	var before := save_text()
-	var ex = J.mcall(br, "handle", [{"cmd": "export"}])
 	for how in ["load_json", "load_code"]:
 		var c := {"cmd": how}
 		if how == "load_json": c["save"] = ex.data.save

@@ -49,7 +49,7 @@ JavaScript names. How the halves fit together: [design/07-godot.md](design/07-go
 ## Rules files
 
 - `game_data.gd`: ranks, gates, roster, secret bosses, items, drop tables, gear rolls, Hell Tower, the DIFF block
-- `game_player.gd`: player stats, new game, backups, save slots and codes, normalizeSave, titles
+- `game_player.gd`: player stats, new game, save codes, normalizeSave, titles
 - `game_runs.gd`: dungeon runs, combat, bag, raising (one soul per boss), the defeat recap and Instant Retry
 - `game_skills_market.gd`: skills, gold and the market, minion traits and death traits, fusion-only compound traits (COMPOUNDS), evolution marks, raids, the Rift, tips
 - `game_gate_rules.gd`: boss abilities, status effects, foe intents and bestiary knowledge on them, corpse conditions, events, cursed gates, omens, gate difficulty and its rules (HEAT), history, records, doors (each door pre-rolls its room, shown as far as your Ledger knowledge goes), gear sets

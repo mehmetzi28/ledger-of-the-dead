@@ -191,6 +191,12 @@ static func _flat(bg: Color, border := Color(0, 0, 0, 0), bw := 0) -> StyleBoxFl
 
 
 ## The theme every Control of the client uses.
+## A panel's plate with a rim of this colour (iron; or the Ledger's cover, when one is worn).
+static func panel_box(rim: Color) -> StyleBoxTexture:
+	return _boxtex(plate(128, 128, {"cut": 6, "rim": 3, "rim_c": rim, "top": Color("1d1612"), "bot": Color("0e0b09"),
+		"hair": 7, "hair_c": Color(GOLD, 0.35), "orn": true, "seed": 11}), 30, Vector4(20, 18, 20, 18))
+
+
 static func theme() -> Theme:
 	if _theme:
 		return _theme
@@ -200,10 +206,9 @@ static func theme() -> Theme:
 	t.default_font_size = TEXT
 
 	# A5: panels are iron-rimmed plates with a gold hairline and corner brackets; buttons are bronze-rimmed plates
-	var pan := plate(128, 128, {"cut": 6, "rim": 3, "rim_c": Color("3b3128"), "top": Color("1d1612"), "bot": Color("0e0b09"),
-		"hair": 7, "hair_c": Color(GOLD, 0.35), "orn": true, "seed": 11})
-	t.set_stylebox("panel", "PanelContainer", _boxtex(pan, 30, Vector4(20, 18, 20, 18)))
-	t.set_stylebox("panel", "Panel", _boxtex(pan, 30))
+	var pan := panel_box(Color("3b3128"))
+	t.set_stylebox("panel", "PanelContainer", pan)
+	t.set_stylebox("panel", "Panel", _boxtex(pan.texture, 30))
 
 	var bp := Vector4(14, 6, 14, 7)
 	t.set_stylebox("normal", "Button", _boxtex(plate(64, 40, {"cut": 4, "rim": 2, "rim_c": Color("5b4932"), "top": Color("2c221a"), "bot": Color("15100d"), "seed": 21}), 10, bp))

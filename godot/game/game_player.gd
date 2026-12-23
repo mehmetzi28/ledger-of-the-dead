@@ -28,7 +28,6 @@ static var OPEN_HELP = null
 static var TAB = null
 static var SAVE_WARN = null
 static var BAK_N = null
-static var SLOTS_N = null
 static var CODE_TAG = null
 static var GATE_TITLES = null
 static var TW_TITLES = null
@@ -67,10 +66,9 @@ static func _top():
 	RESERVE_CRYPT = 2.0
 	MOMENTS = []
 	OPEN_HELP = {"on": false}
-	TAB = {"blocked": false, "last": null, "out": null, "bakDay": null, "size": 0.0, "full": false}
+	TAB = {"blocked": false, "last": null, "out": null, "size": 0.0, "full": false}
 	SAVE_WARN = 4000000.0
 	BAK_N = 3.0
-	SLOTS_N = 3.0
 	CODE_TAG = "LOTD1:"
 	GATE_TITLES = ["Ratcatcher", "Tidekeeper", "Ashwalker", "Choirbreaker", "Orchard Reaper", "Heir of the Ash Throne"]
 	TW_TITLES = ["Houndbreaker", "Ember-Quencher", "Heretic Unburnt", "Swarmbane", "Silencer of Hymns", "The Unchained", "Axe-Unbowed", "Archdevil-Slayer", "Halo-Breaker", "King of Hell"]
@@ -940,58 +938,7 @@ static func save__f():
 	TAB["full"] = false
 	TAB["last"] = j
 	TAB["out"] = out
-	dayBackup(out)
 	L_GamePlaylog.plogTick()
-
-static func bakKey(i = null):
-	return ((J.s(L_GameData.SAVE_KEY) + "-bak") + J.s(i))
-
-static func bakRead(i = null):
-	var _xs1 = J.exc_save()
-	var r = J.call_static("localStorage", "getItem", [bakKey(i)])
-	if J.exc == null:
-		if not (r is Array or r is Dictionary or (r and r == r)):
-			return null
-		if J.exc == null:
-			var g = J.call_static("JSON", "parse", [r])
-			if J.exc == null:
-				return (g if ((g is Array or g is Dictionary or (g and g == g)) and J.t(validSave((g.get("data") if g is Dictionary else J.g(g, "data"))))) else null)
-	if J.exc != null:
-		var _e = J.exc_take()
-		return null
-	J.exc_restore(_xs1)
-
-static func dayBackup(out = null):
-	if (not J.eq(L_GameData.S.get("mode"), "town")):
-		return null
-	if ((TAB.get("bakDay") if TAB is Dictionary else J.g(TAB, "bakDay")) == null):
-		var b = bakRead(1.0)
-		if TAB is Dictionary: TAB["bakDay"] = ((b.get("day") if b is Dictionary else J.g(b, "day")) if (b is Array or b is Dictionary or (b and b == b)) else (-1.0))
-		else: J.sk(TAB, "bakDay", ((b.get("day") if b is Dictionary else J.g(b, "day")) if (b is Array or b is Dictionary or (b and b == b)) else (-1.0)))
-	if J.eq((TAB.get("bakDay") if TAB is Dictionary else J.g(TAB, "bakDay")), L_GameData.S.get("day")):
-		return null
-	var _xs1 = J.exc_save()
-	var i = BAK_N
-	while J.gt(i, 1.0):
-		var r = J.call_static("localStorage", "getItem", [bakKey((J.n(i) - 1.0))])
-		if (r is Array or r is Dictionary or (r and r == r)):
-			J.call_static("localStorage", "setItem", [bakKey(i), r])
-		i = J.n(i) + -1.0
-	if J.exc == null:
-		J.call_static("localStorage", "setItem", [bakKey(1.0), J.call_static("JSON", "stringify", [{"t": J.call_static("Date", "now", []), "day": L_GameData.S.get("day"), "data": J.call_static("JSON", "parse", [out])}])])
-		if J.exc == null:
-			if TAB is Dictionary: TAB["bakDay"] = L_GameData.S.get("day")
-			else: J.sk(TAB, "bakDay", L_GameData.S.get("day"))
-	if J.exc != null:
-		var _e = J.exc_take()
-	J.exc_restore(_xs1)
-
-static func bakLoad(i = null):
-	var g = bakRead(i)
-	return (adoptSave((g.get("data") if g is Dictionary else J.g(g, "data"))) if (g is Array or g is Dictionary or (g and g == g)) else false)
-
-static func slotKey(i = null):
-	return ((J.s(L_GameData.SAVE_KEY) + "-slot") + J.s(i))
 
 static func fin(v = null):
 	return (J.is_finite_(v) if J.t(J.eq(J.typeof_(v), "number")) else J.eq(J.typeof_(v), "number"))
@@ -1551,42 +1498,6 @@ static func applyLoaded(g = null):
 	else:
 		L_GamePhasesTown.siegeTick()
 
-static func slotRead(i = null):
-	var _xs1 = J.exc_save()
-	var r = J.call_static("localStorage", "getItem", [slotKey(i)])
-	if J.exc == null:
-		if not (r is Array or r is Dictionary or (r and r == r)):
-			return null
-		if J.exc == null:
-			var g = J.call_static("JSON", "parse", [r])
-			if J.exc == null:
-				return (g if J.t(validSave((g.get("data") if g is Dictionary else J.g(g, "data")))) else null)
-	if J.exc != null:
-		var _e = J.exc_take()
-		return null
-	J.exc_restore(_xs1)
-
-static func slotWrite(i = null):
-	if ((not J.eq(L_GameData.S.get("mode"), "town")) or J.t(L_GameModes.ironOn())):
-		return false
-	var _xs1 = J.exc_save()
-	L_GameData.S["savedAt"] = J.call_static("Date", "now", [])
-	if J.exc == null:
-		J.call_static("localStorage", "setItem", [slotKey(i), J.call_static("JSON", "stringify", [{"t": J.call_static("Date", "now", []), "data": L_GameData.S}])])
-		if J.exc == null:
-			return true
-	if J.exc != null:
-		var _e = J.exc_take()
-		return false
-	J.exc_restore(_xs1)
-
-static func slotDelete(i = null):
-	var _xs1 = J.exc_save()
-	J.call_static("localStorage", "removeItem", [slotKey(i)])
-	if J.exc != null:
-		var _e = J.exc_take()
-	J.exc_restore(_xs1)
-
 static func adoptSave(g = null):
 	var n = normalizeSave(g)
 	if not (n is Array or n is Dictionary or (n and n == n)):
@@ -1601,10 +1512,6 @@ static func adoptSave(g = null):
 	J.exc_restore(_xs1)
 	J.fcall(save, [])
 	return true
-
-static func slotLoad(i = null):
-	var g = slotRead(i)
-	return (adoptSave((g.get("data") if g is Dictionary else J.g(g, "data"))) if (g is Array or g is Dictionary or (g and g == g)) else false)
 
 static func exportCode():
 	var _xs1 = J.exc_save()
@@ -1661,13 +1568,7 @@ static func loadGame():
 		J.exc_restore(_xs3)
 	newGame()
 	if (raw is Array or raw is Dictionary or (raw and raw == raw)):
-		var bak = false
-		var _xs4 = J.exc_save()
-		bak = (not not J.t(J.call_static("localStorage", "getItem", [bakKey(1.0)])))
-		if J.exc != null:
-			var _e_3 = J.exc_take()
-		J.exc_restore(_xs4)
-		notify(((("Your saved game could not be read, so a new one was started. The old data was kept in this browser under \"" + J.s(L_GameData.SAVE_KEY)) + "-broken\".") + (" An earlier autosave can be restored in Settings, under Earlier autosaves." if (bak is Array or bak is Dictionary or (bak and bak == bak)) else "")), "bad")
+		notify(((("Your saved game could not be read, so a new one was started. The old data was kept in this browser under \"" + J.s(L_GameData.SAVE_KEY)) + "-broken\".")), "bad")
 
 static func T_(k = null):
 	var _t1 = (J.gi(L_GameData.S.get("ti"), k) if J.t(L_GameData.S.get("ti")) else L_GameData.S.get("ti"))

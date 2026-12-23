@@ -830,7 +830,7 @@ static func _top():
 				L_GameRuns.returnTown()
 				if L_GameData.S is Dictionary: L_GameData.S["mode"] = "town"
 				else: J.sk(L_GameData.S, "mode", "town")
-				J.fcall(ok_2, [(not J.t(L_GamePlayer.slotWrite(1.0))), "no save slots"])
+				J.fcall(eq_2, [L_Inside.state().iron, true, "no save slots"])
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "settings"
 				else: J.sk(L_UiIcons.ui, "tab", "settings")
 				J.fcall(ok_2, [J.mc_test(_RE10, J.fcall(renderAll_2, ["iron settings"]))])
@@ -981,9 +981,6 @@ static func _top():
 			J.fcall(eq_2, [(L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), 1.0])
 			if L_GameData.S is Dictionary: L_GameData.S["mode"] = "town"
 			else: J.sk(L_GameData.S, "mode", "town")
-			J.fcall(ok_2, [L_GamePlayer.slotWrite(1.0)])
-			J.fcall(ok_2, [J.mc_test(_RE14, J.fcall(renderAll_2, ["slots"]))])
-			L_GamePlayer.slotDelete(1.0)
 			J.mcall(L_UiInput.ACTIONS, "newgame", [])
 			J.mcall(L_UiInput.ACTIONS, "ngmode", ["iron"])
 			J.mcall(L_UiInput.ACTIONS, "newgame", [])

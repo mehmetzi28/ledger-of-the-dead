@@ -141,22 +141,6 @@ static func _top():
 			return J.fcall(J.get_global("steps"), [["damaged saves are repaired", _f11], ["an unreadable save is kept aside and a new game starts", _f12], ["a bad load never replaces the current game", _f14]])
 		J.fcall(test, ["Saves: damaged saves are repaired; an unreadable save is kept aside and a new game starts; a bad load never replaces the current game", _f10])
 		var _f15 = func():
-			var _f16 = func():
-				J.sk_acc(L_GameData.S, "gold", 321.0)
-				J.fcall(ok, [L_GamePlayer.slotWrite(1.0)])
-				J.fcall(ok, [L_GamePlayer.slotRead(1.0)])
-				J.fcall(eq, [J.g(J.g(L_GamePlayer.slotRead(1.0), "data"), "gold"), 321.0])
-				J.fcall(eq, [L_GamePlayer.slotRead(2.0), null])
-				J.sk_acc(L_GameData.S, "gold", 0.0)
-				J.fcall(ok, [L_GamePlayer.slotLoad(1.0)])
-				J.fcall(eq, [J.g(L_GameData.S, "gold"), 321.0])
-				L_GamePlayer.slotDelete(1.0)
-				J.fcall(eq, [L_GamePlayer.slotRead(1.0), null])
-				J.fcall(ok, [(not J.t(L_GamePlayer.slotLoad(1.0)))])
-				J.fcall(arena, [[J.fcall(foe, [])]])
-				J.fcall(ok, [(not J.t(L_GamePlayer.slotWrite(2.0))), "no slot saves mid-run"])
-				J.call_static("localStorage", "setItem", [L_GamePlayer.slotKey(3.0), "{\"data\":{\"bad\":1}}"])
-				J.fcall(eq, [L_GamePlayer.slotRead(3.0), null])
 			var _f17 = func():
 				J.sk_acc(L_GameData.S, "gold", 4321.0)
 				J.fcall(mkMinion, [{"nick": "Çağrı Ğü 墓"}])
@@ -180,16 +164,13 @@ static func _top():
 				J.fcall(L_GamePlayer.save, [])
 				pass
 				if J.exc == null:
-					J.fcall(eq, [L_GamePlayer.slotWrite(1.0), false])
+					J.fcall(eq, [L_GamePlayer.storageOk(), false])
 					pass
-					if J.exc == null:
-						J.fcall(eq, [L_GamePlayer.storageOk(), false])
-						pass
 				J.sk(J.builtin("localStorage"), "setItem", orig)
 				J.exc_restore(_xs20)
 				J.fcall(ok, [L_GamePlayer.storageOk()])
-			return J.fcall(J.get_global("steps"), [["three save slots write, read, load and delete", _f16], ["save codes round-trip, even with non-English text", _f17], ["a full browser storage does not crash the game", _f18]])
-		J.fcall(test, ["Saves: three save slots write, read, load and delete; save codes round-trip, even with non-English text; a full browser storage does not crash the game", _f15])
+			return J.fcall(J.get_global("steps"), [["save codes round-trip, even with non-English text", _f17], ["a full browser storage does not crash the game", _f18]])
+		J.fcall(test, ["Saves: save codes round-trip, even with non-English text; a full browser storage does not crash the game", _f15])
 		var _f21 = func():
 			var _f22 = func():
 				J.fcall(richState, [])
@@ -783,65 +764,8 @@ static func _top():
 				pass
 			J.fcall(eq_3, [J.g(L_GameData.towerStats(30.0, 20.0, 1.0, 1.0, false, false), "hp"), J.m_round(((((14.0 * J.n((L_GameData.TW.get("hp0") if L_GameData.TW is Dictionary else J.g(L_GameData.TW, "hp0")))) * J.m_pow(J.add(1.0, (L_GameData.TW.get("hpG") if L_GameData.TW is Dictionary else J.g(L_GameData.TW, "hpG"))), 29.0)) * J.n((L_GameData.DIFF.get("hp") if L_GameData.DIFF is Dictionary else J.g(L_GameData.DIFF, "hp")))) * (1.0 + (0.16 * 19.0)))), "floors up to 60 are unchanged"])
 		J.fcall(test_3, ["Tower: the climb steepens faster past floor 60 (the Soul Tether ended one-shots), and the recommended level tells the truth", _f74])
-		var _f76 = func():
-			if L_GamePlayer.TAB is Dictionary: L_GamePlayer.TAB["bakDay"] = null
-			else: J.sk(L_GamePlayer.TAB, "bakDay", null)
-			if L_GamePlayer.TAB is Dictionary: L_GamePlayer.TAB["last"] = null
-			else: J.sk(L_GamePlayer.TAB, "last", null)
-			var i_1 = 1.0
-			var _first77 = true
-			while true:
-				if not _first77:
-					i_1 = J.n(i_1) + 1.0
-					pass
-				_first77 = false
-				if not (J.le(i_1, L_GamePlayer.BAK_N)):
-					break
-				J.call_static("localStorage", "removeItem", [L_GamePlayer.bakKey(i_1)])
-				pass
-			J.sk_acc(L_GameData.S, "gold", 1.0)
-			J.fcall(L_GamePlayer.save, [])
-			J.fcall(eq_3, [J.g(L_GamePlayer.bakRead(1.0), "day"), 1.0])
-			J.sk_acc(L_GameData.S, "gold", 2.0)
-			J.fcall(L_GamePlayer.save, [])
-			J.fcall(eq_3, [J.g(J.g(L_GamePlayer.bakRead(1.0), "data"), "gold"), 1.0, "once per day"])
-			var d_3 = 0.0
-			var _first78 = true
-			while true:
-				if not _first78:
-					d_3 = J.n(d_3) + 1.0
-					pass
-				_first78 = false
-				if not (J.lt(d_3, 4.0)):
-					break
-				L_GamePlayer.endDay()
-				J.sk_acc(L_GameData.S, "gold", J.add(10.0, d_3))
-				J.fcall(L_GamePlayer.save, [])
-				pass
-			J.fcall(eq_3, [J.g(L_GamePlayer.bakRead(1.0), "day"), 5.0])
-			J.fcall(eq_3, [J.g(L_GamePlayer.bakRead(3.0), "day"), 3.0])
-			J.fcall(eq_3, [J.call_static("localStorage", "getItem", [L_GamePlayer.bakKey(4.0)]), null, "only three"])
-			J.fcall(arena_3, [[J.fcall(foe_3, [])]])
-			var _n_1 = (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))
-			L_GamePlayer.endDay()
-			J.fcall(L_GamePlayer.save, [])
-			var _t79 = (not J.eq(J.g(L_GamePlayer.bakRead(1.0), "day"), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))))
-			J.fcall(ok_3, [(_t79 if (_t79 is Array or _t79 is Dictionary or (_t79 and _t79 == _t79)) else J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")), "no backup from inside a fight"])
-			L_GameRuns.flee()
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "settings"
-			else: J.sk(L_UiIcons.ui, "tab", "settings")
-			var h_5 = J.fcall(renderAll_3, ["settings"])
-			var _t80 = J.mc_test(_RE22, h_5)
-			J.fcall(ok_3, [(J.mc_test(_RE23, h_5) if (_t80 is Array or _t80 is Dictionary or (_t80 and _t80 == _t80)) else _t80)])
-			var b3 = J.g(L_GamePlayer.bakRead(3.0), "data")
-			J.mcall(L_UiInput.ACTIONS, "bakload", ["3"])
-			J.fcall(eq_3, [(L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), "bl3", "asks first"])
-			J.mcall(L_UiInput.ACTIONS, "bakload", ["3"])
-			J.fcall(eq_3, [(L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), (b3.get("day") if b3 is Dictionary else J.g(b3, "day"))])
-			J.fcall(eq_3, [J.g(L_GameData.S, "gold"), J.g(b3, "gold")])
-			J.fcall(ok_3, [J.mc_test(_RE24, J.g((L_UiIcons.ui.get("msg") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "msg")), "m"))])
-		J.fcall(test_3, ["Saves: the first save of each day is kept as an earlier autosave (three at most), and can be restored", _f76])
 		J.fcall(test_3, ["Saves: files on disk survive a crash while saving, a damaged save, and a game replaced by another", _disk_test.bind(ok_3, eq_3)])
+		J.fcall(test_3, ["Saves: slots on disk; loading one keeps the game it replaces, its days and the other games put aside; a run's saves share a number", _slot_test.bind(ok_3, eq_3)])
 		var _f81 = func():
 			var P__1 = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 			if P__1 is Dictionary: P__1["pts"] = 3.0
@@ -891,8 +815,8 @@ static func _top():
 # C1: scripts/saves.gd, on a folder of its own. A crash is played by leaving on disk what it would have left.
 const Disk = preload("res://scripts/saves.gd")
 
-static func _disk_save(day: int, gold := 0) -> String:
-	return JSON.stringify({"v": 2, "day": day, "gold": gold, "army": [], "player": {"lvl": day + 1}})
+static func _disk_save(day: int, gold := 0, gid := 0) -> String:
+	return JSON.stringify({"v": 2, "day": day, "gold": gold, "army": [], "player": {"lvl": day + 1}}.merged({"gid": gid} if gid else {}))
 
 static func _disk_raw(kind: String, txt: String) -> void:
 	var f := FileAccess.open(Disk.path(kind) if kind != "new" else Disk.path() + ".new", FileAccess.WRITE)
@@ -904,6 +828,50 @@ static func _disk_clear() -> void:
 	for n in DirAccess.get_files_at(Disk.dir):
 		DirAccess.remove_absolute(Disk.dir.path_join(n))
 	Disk.forget()
+
+static func _slot_test(ok: Callable, eq: Callable) -> void:
+	Disk.dir = "user://slot-test-%d" % OS.get_process_id()
+	DirAccess.make_dir_recursive_absolute(Disk.dir)
+	_slot_steps(ok, eq)
+	_disk_clear()
+	DirAccess.remove_absolute(Disk.dir)
+	Disk.dir = "user://"
+
+static func _slot_steps(ok: Callable, eq: Callable) -> void:
+	var days := func() -> Array: return Disk.days().map(func(e): return e.day)
+	var kept := func() -> Array: return Disk.kept().map(func(k): return [k.day, k.gid])
+	ok.call(Disk.slots() == [{}, {}, {}], "empty at first")
+	eq.call(Disk.put_slot(1, "{\"day\": 3"), false, "a broken save is not kept")
+	ok.call(Disk.put_slot(2, _disk_save(50, 1, 7)))
+	eq.call(Disk.slots()[1].day, 50)
+	eq.call(str(Disk.slots()[1].when).length(), 16)
+	# another game is put aside already; the run plays on
+	Disk.write(_disk_save(20, 0, 5))
+	Disk.write(_disk_save(98, 0, 7), true)
+	for d in [99, 100]:
+		Disk.write(_disk_save(d, 0, 7))
+	ok.call(days.call() == [100, 99, 98])
+	# the start of a day: the later game is put aside, the days up to it stay
+	ok.call(Disk.write(Disk.days()[1].text, true))
+	ok.call(days.call() == [99, 98])
+	ok.call(kept.call() == [[100, "7"], [20, "5"]])
+	# the slot again and again: the furthest and the newest of the run, and never the other game pushed out
+	for i in 6:
+		ok.call(Disk.write(Disk.slots()[1].text, true))
+		ok.call(Disk.write(_disk_save(51, i, 7)))
+	ok.call(kept.call() == [[51, "7"], [100, "7"], [20, "5"]])
+	eq.call(JSON.parse_string(Disk.kept()[0].text).gold, 4.0, "the newest one")
+	eq.call(Disk.slots()[1].text, _disk_save(50, 1, 7), "the slot itself is never touched")
+	Disk.drop_slot(2)
+	ok.call(Disk.slots() == [{}, {}, {}])
+	# the rules give a run its number with its first save, and keep it through a load; another game gets another
+	LT_GameTests.fresh()
+	L_Inside.save_text()
+	var gid = L_GameData.S.gid
+	L_GamePlayer.applyLoaded(L_GamePlayer.normalizeSave(J.json_parse(L_Inside.save_text())))
+	ok.call(gid > 0 and L_GameData.S.gid == gid)
+	L_GamePlayer.newGame()
+	ok.call(not L_GameData.S.has("gid"))
 
 static func _disk_test(ok: Callable, eq: Callable) -> void:
 	Disk.dir = "user://save-test-%d" % OS.get_process_id()
@@ -997,9 +965,6 @@ static var _RE17 = J.re("The Board", "")
 static var _RE18 = J.re("data-a=\"salvage\"", "")
 static var _RE19 = J.re("data-a=\"ench\"", "")
 static var _RE20 = J.re(" dust<", "")
-static var _RE22 = J.re("Earlier autosaves", "")
-static var _RE23 = J.re("data-a=\"bakload\" data-k=\"3\"", "")
-static var _RE24 = J.re("Restored", "")
 static var _RE25 = J.re("Next point: Strike \\+[23], crit \\+0.5%", "")
 static var _RE26 = J.re("minion attack \\+1.3%", "")
 static var _RE27 = J.re("Next point: Max HP \\+5, damage taken -0.25%, healing received \\+1.5%", "")
