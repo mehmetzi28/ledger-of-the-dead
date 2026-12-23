@@ -8,13 +8,16 @@ const Place = preload("res://scripts/night_place.gd")
 ## The gates that can be walked by night: gate -> [its rules, its place].
 const GATES := {0: [preload("res://scripts/night_rules_warren.gd"), preload("res://scripts/night_warren.gd")],
 	1: [preload("res://scripts/night_rules_crypt.gd"), preload("res://scripts/night_crypt.gd")],
+	4: [preload("res://scripts/night_rules_orchard.gd"), preload("res://scripts/night_orchard.gd")],
 	5: [preload("res://scripts/night_rules_throne.gd"), preload("res://scripts/night_throne.gd")]}
+const TITLES := {0: "Rat Warren", 1: "Sunken Crypt", 4: "Iron Orchard", 5: "Throne of Ash"}
 const Hud = preload("res://scripts/night_hud.gd")
 
 const REST := {"hero": 0.4, "others": 0.4, "mana": 0.6}   # what a bolted door gives back
 const JOIN_HP := 0.6
 ## What is seen in a room once a choice was made there.
-const SEEN := {"supper2": "fallen", "flood0": "crown", "flood1": "crown", "chapel0": "candles"}
+const SEEN := {"supper2": "fallen", "flood0": "crown", "flood1": "crown", "chapel0": "candles",
+	"robes0": "robe", "gallery0": "turned", "knees2": "snuffed"}
 
 var main: Node            # main.gd: the fights, the words, the veil
 var rules: Rules
