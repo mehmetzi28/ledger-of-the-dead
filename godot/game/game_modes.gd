@@ -51,6 +51,10 @@ static func custNorm(c = null):
 static func ironOn():
 	return (not not ((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.t((L_GameData.S.get("iron") if L_GameData.S is Dictionary else J.g(L_GameData.S, "iron")))))
 
+# An Ironman fall stays: it is saved on the defeat page, so quitting there does not bring back the town before the run.
+static func fallKept() -> bool:
+	return ironOn() and L_GameData.S.get("mode") == "defeat" and not J.t(J.g(L_GameData.S.get("run"), "siege"))
+
 static func newGameMode(mode = null, custom = null):
 	L_GamePlayer.newGame()
 	if (mode is String and mode == "iron"):

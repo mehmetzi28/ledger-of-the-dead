@@ -1035,48 +1035,37 @@ static func buyStock(i = null):
 	J.fcall(L_Scenes.sfx, ["coin"])
 	return true
 
-static func sellTrophy(k = null, all = null):
-	var n = (J.gi((L_GameData.S.get("trophies") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trophies")), k) if J.t(J.gi((L_GameData.S.get("trophies") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trophies")), k)) else 0.0)
-	if ((not (n is Array or n is Dictionary or (n and n == n)) or not J.t(J.gi(TROPHY, k))) or (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))):
+# What q of a trophy sell for: Ledger Accounts pays 10% more. Every price shown for a trophy comes from here.
+static func trophyGold(k, q: float) -> float:
+	return J.n(J.m_round(q * J.n(J.g(J.gi(TROPHY, k), "value")) * J.n(L_GameResearch.rsTro())))
+
+# How many of a trophy "Sell every trophy" lets go: the hearts that worn or carried uniques still need stay.
+static func trophySpare(k) -> float:
+	var keep: float = J.n(J.bor(L_GamePhasesTown.heartsKept(k), 0.0)) if str(k).begins_with("b:") else 0.0
+	return maxf(0.0, J.n(J.bor(J.gi(J.g(L_GameData.S, "trophies"), k), 0.0)) - keep)
+
+static func _sellTrophies(k, q: float) -> float:
+	var tr = J.g(L_GameData.S, "trophies")
+	if q <= 0.0 or not J.t(J.gi(TROPHY, k)) or J.g(L_GameData.S, "mode") != "town":
 		return 0.0
-	var q = (n if (all is Array or all is Dictionary or (all and all == all)) else 1.0)
-	var _o1 = (L_GameData.S.get("trophies") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trophies"))
-	var _k2 = k
-	var _t3 = (J.n(J.gi(_o1, _k2)) - J.n(q))
-	J.si(_o1, _k2, _t3)
-	if not J.t(J.gi((L_GameData.S.get("trophies") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trophies")), k)):
-		J.del((L_GameData.S.get("trophies") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trophies")), k)
-		pass
-	var g = (J.n(q) * J.n(J.g(J.gi(TROPHY, k), "value")))
-	var _o4 = L_GameData.S
-	var _t5 = J.add(J.g(_o4, "gold"), g)
-	J.sk_acc(_o4, "gold", _t5)
+	var left: float = J.n(J.gi(tr, k)) - q
+	if left > 0.0: J.si(tr, k, left)
+	else: J.del(tr, k)
+	var g := trophyGold(k, q)
+	J.sk_acc(L_GameData.S, "gold", J.n(J.g(L_GameData.S, "gold")) + g)
 	L_GamePlayer.tally("soldTro", q)
 	L_GamePantheon.faithSold()
 	J.fcall(L_Scenes.sfx, ["coin"])
 	return g
 
+static func sellTrophy(k = null, all = null):
+	var n: float = J.n(J.bor(J.gi(J.g(L_GameData.S, "trophies"), k), 0.0))
+	return _sellTrophies(k, n if J.t(all) else minf(n, 1.0))
+
 static func sellAllTrophies():
-	var g = 0.0
-	for k in J.iter(J.call_static("Object", "keys", [(L_GameData.S.get("trophies") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trophies"))])):
-		var keep = (L_GamePhasesTown.heartsKept(k) if J.mc_startsWith(k, "b:") else 0.0)
-		if not (keep is Array or keep is Dictionary or (keep and keep == keep)):
-			g = J.add(g, sellTrophy(k, true))
-			pass
-		else:
-			var n = (J.n(J.gi((L_GameData.S.get("trophies") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trophies")), k)) - J.n(keep))
-			var _first1 = true
-			while true:
-				if not _first1:
-					n = J.n(n) + -1.0
-					pass
-				_first1 = false
-				if not (J.gt(n, 0.0)):
-					break
-				g = J.add(g, sellTrophy(k))
-				pass
-			pass
-		pass
+	var g := 0.0
+	for k in J.keys(J.g(L_GameData.S, "trophies")).duplicate():
+		g += _sellTrophies(k, trophySpare(k))
 	return g
 
 static func empowerCost(m = null):

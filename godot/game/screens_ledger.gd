@@ -590,9 +590,10 @@ static func _beast(e: Dictionary, G: Dictionary, t: Dictionary) -> Dictionary:  
 	if J.t(L_GameData.isArmed(n)): o["armed"] = tx("Gear-bearer")
 	if J.t(L_GameLines.lineN(n)): o["line"] = tx(L_GameLines.lineTxt(n))
 	if G.id in ["l", "r"]: return o
-	var tr = J.gi(L_GameSkillsMarket.TROPHY, ("b:" if e.boss else ("t:" if G.id == "t" else "")) + n)
+	var tk = ("b:" if e.boss else ("t:" if G.id == "t" else "")) + n
+	var tr = J.gi(L_GameSkillsMarket.TROPHY, tk)
 	if J.t(tr):
-		o.facts.append({"g": ["crypt", "treasure"], "t": tx("Trophy") + ": " + tx(J.g(tr, "name")), "s": tx(J.s(L_UiPanels.gold(J.g(tr, "value"))) + " each") + (" · " + tx("counts as 5 at the forge") if e.boss else "")})
+		o.facts.append({"g": ["crypt", "treasure"], "t": tx("Trophy") + ": " + tx(J.g(tr, "name")), "s": tx(J.s(L_UiPanels.gold(L_GameSkillsMarket.trophyGold(tk, 1.0))) + " each") + (" · " + tx("counts as 5 at the forge") if e.boss else "")})
 	if e.boss:
 		var abil = J.gi(L_GameGateRules.GATE_ABIL, float(posmod(J.to_array(L_GameData.TW_BOSS).find(n), J.length_(L_GameGateRules.GATE_ABIL))) if G.id == "t" else G.di)
 		var A = J.gi(L_GameGateRules.BOSS_ABIL, abil) if J.t(abil) else null
