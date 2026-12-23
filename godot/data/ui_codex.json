@@ -434,39 +434,5 @@
     ]
    ]
   ]
- ],
- "H_CX": {
-  "h-status": "basics",
-  "h-sk": "skills",
-  "h-army": "army",
-  "h-asum": "orders",
-  "h-res": "reserve",
-  "h-gear": "gear",
-  "h-bag": "gear",
-  "h-qg": "gear",
-  "h-lo": "gear",
-  "h-gates": "gates",
-  "h-valley": "valley",
-  "h-tw": "tower",
-  "h-rift": "rift",
-  "h-bld": "town",
-  "h-spec": "town",
-  "h-siege": "sieges",
-  "h-bty": "bounties",
-  "h-raid": "raids",
-  "h-araid": "raids",
-  "h-trial": "trials",
-  "h-mem": "raising",
-  "h-ms": "collection",
-  "h-tt": "titles",
-  "h-cos": "collection",
-  "h-rec": "records",
-  "h-hist": "records",
-  "h-mk": "supplies",
-  "h-charm": "supplies",
-  "h-evo": "traits",
-  "h-mark": "army",
-  "h-bonds": "bonds",
-  "h-bes": "kits"
- }
+ ]
 }

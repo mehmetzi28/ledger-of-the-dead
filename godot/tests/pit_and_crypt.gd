@@ -763,10 +763,6 @@ static func _top():
 			else: J.sk(L_UiIcons.ui, "tab", "army")
 			L_UiIcons.ui["tab"] = "crypt"
 			var h_1 = J.fcall(renderAll_1, ["crypt"])
-			var _t109 = J.mc_includes(h_1, "The crypt beneath")
-			var _t110 = (J.mc_includes(h_1, "data-a=\"cradd\"") if (_t109 is Array or _t109 is Dictionary or (_t109 and _t109 == _t109)) else _t109)
-			var _t111 = (J.mc_includes(h_1, "data-a=\"crtrap\"") if (_t110 is Array or _t110 is Dictionary or (_t110 and _t110 == _t110)) else _t110)
-			var _t112 = (J.mc_includes(h_1, "data-a=\"crwatch\"") if (_t111 is Array or _t111 is Dictionary or (_t111 and _t111 == _t111)) else _t111)
 			J.fcall(ok_1, [LT_GameTests.says(h_1, ["The crypt beneath", "Tomb robbers come for your crypt tonight"]), "the page"])
 			var c_4 = J.fcall(cdx_1, ["crypt"])
 			var _t113 = J.mc_includes(c_4, "Intruders")

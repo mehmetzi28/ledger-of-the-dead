@@ -764,10 +764,6 @@ static func _top():
 			var _f66 = func(id_3 = null):
 				return J.gi(L_GameSkillsMarket.SKILL, id_3)
 			J.fcall(ok_2, [J.mc_every(all, _f66), "known skills"])
-			J.fcall(eq_2, [L_GameProgression.pathOf("chill"), "frost"])
-			J.fcall(eq_2, [L_GameProgression.pathOf("sanguine"), "blood"])
-			J.fcall(eq_2, [L_GameProgression.pathOf("blast"), "rot"])
-			J.fcall(eq_2, [L_GameProgression.pathOf("spear"), "bone"])
 			J.fcall(eq_2, [J.length_(J.call_static("Object", "keys", [L_GameProgression.CAPS])), 8.0])
 			var _f67 = func(C = null):
 				var _t68 = ((C.get("name") if C is Dictionary else J.g(C, "name")) if J.t(J.gi(L_GameProgression.PATHS, (C.get("path") if C is Dictionary else J.g(C, "path")))) else J.gi(L_GameProgression.PATHS, (C.get("path") if C is Dictionary else J.g(C, "path"))))
@@ -1008,9 +1004,6 @@ static func _top():
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "skills"
 			else: J.sk(L_UiIcons.ui, "tab", "skills")
 			var h_4 = J.fcall(renderAll_2, ["skills"])
-			var _t80 = J.mc_test(_RE13, h_4)
-			var _t81 = (J.mc_includes(h_4, "Bone path") if (_t80 is Array or _t80 is Dictionary or (_t80 and _t80 == _t80)) else _t80)
-			var _t82 = (J.mc_includes(h_4, J.g((L_GameProgression.CAPS.get("bone2") if L_GameProgression.CAPS is Dictionary else J.g(L_GameProgression.CAPS, "bone2")), "name")) if (_t81 is Array or _t81 is Dictionary or (_t81 and _t81 == _t81)) else _t81)
 			J.mcall(L_UiInput.ACTIONS, "cappath", ["blood"])
 			J.fcall(eq_2, [J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "capPath"), "blood"])
 			J.fcall(fresh_2, [30.0])
@@ -1081,8 +1074,6 @@ static func _top():
 				var _f97 = func(p_1 = null):
 					return J.fcall(eq_3, [J.length_(J.g(J.gi(L_GameProgression.PATHS, p_1), "skills")), 5.0, p_1])
 				J.mc_forEach(J.call_static("Object", "keys", [L_GameProgression.PATHS]), _f97)
-				J.fcall(eq_3, [L_GameProgression.pathOf("lance"), "frost"])
-				J.fcall(eq_3, [L_GameProgression.pathOf("pest"), "rot"])
 				J.fcall(fresh_3, [30.0])
 				J.fcall(setLvl_3, [40.0])
 				var P__12 = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
@@ -1801,7 +1792,5 @@ static var _RE7 = J.re("crit", "")
 static var _RE8 = J.re("hits you", "")
 static var _RE9 = J.re("Mn\\d+ hits .*\\(crit\\)", "")
 static var _RE10 = J.re("data-a=\"skmod\" data-k=\"spear\\|a\"", "")
-static var _RE11 = J.re("Upgrade: <b>Impaler", "")
 static var _RE12 = J.re("data-k=\"pot:hp\"", "")
-static var _RE13 = J.re("Mastery paths", "")
 static var _RE14 = J.re("2 of 3 pacts: \\+35% XP and gold", "")

@@ -1369,7 +1369,6 @@ static func _top():
 		J.fcall(test_3, ["Deep places: the crossed-out name is Unwritten in the Memorial with a double ancestor; the Hunger beaten once a cycle; the Regalia (and 1 more)", _f164])
 	J.fcall(_f150, [])
 
-static var _RE0 = J.re("tw-prog\"><i style=\"width:100%\"", "")
 static var _RE1 = J.re("already carry one", "")
 static var _RE2 = J.re("Sigils on this dive", "")
 static var _RE3 = J.re("back on you", "")

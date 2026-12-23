@@ -7,10 +7,8 @@ static var CDX_ROLE = null
 static var CDX_DOT = null
 static var CDX_REC = null
 static var CX_PATHS = null
-static var CX_ENT = null
 static var CX_SEEN_KEY = null
 static var CXS = null
-static var H_CX = null
 
 static func _top():
 	CODEX = J.data("ui_codex", "CODEX")
@@ -18,10 +16,8 @@ static func _top():
 	CDX_DOT = {"poison": (((("From Venomous minions and the Grave Gas upgrade of Corpse Explosion. 15% of the poisoner's attack (Grave Gas: 15% of your Siphon) each turn for 3 turns. The " + J.s(J.g((L_GameProgression.CAPS.get("rot2") if L_GameProgression.CAPS is Dictionary else J.g(L_GameProgression.CAPS, "rot2")), "name"))) + " capstone poisons too: ") + J.s(J.m_round((J.n(L_GameProgression.CAP_BLOOM) * 100.0)))) + "% of your Siphon, 3 turns."), "bleed": (((("From an enemy striker's crit. 30% of its attack each turn for 2 turns. Your Strike with the " + J.s(J.gi(J.g((L_GameFaithStory.SKILL_MODS.get("edge") if L_GameFaithStory.SKILL_MODS is Dictionary else J.g(L_GameFaithStory.SKILL_MODS, "edge")), "b"), 0.0))) + " upgrade bleeds its target too, for ") + J.s(J.m_round((J.n(L_GameFaithStory.BLOODLET) * 100.0)))) + "% of the hit."), "burn": (((("From a Cinder Wave. 15% of the boss's attack each turn for 2 turns. " + J.s(J.g((L_GameSkillsMarket.TRAITS.get("cinderborn") if L_GameSkillsMarket.TRAITS is Dictionary else J.g(L_GameSkillsMarket.TRAITS, "cinderborn")), "name"))) + " minions burn their target too, for ") + J.s(J.m_round((J.n(L_GameGateRules.CINDER_K) * 100.0)))) + "% of their attack."), "blight": "Rot. From Necrotic minions (10% of their attack, 2 turns), Plaguebearer elites (20% of their attack, 2 turns) and the Grave Gas upgrade of Corpse Explosion (10% of your Siphon, 3 turns). It deals that damage each turn, and its bearer receives half the healing (an enemy mender's too). Black Eclipse makes your blight 20% stronger."}
 	CDX_REC = J.data("ui_codex", "CDX_REC")
 	CX_PATHS = J.data("ui_codex", "CX_PATHS")
-	CX_ENT = {"&middot;": "·", "&amp;": "&", "&rarr;": "→", "&minus;": "−", "&quot;": "\"", "&#39;": "'", "&lt;": "<", "&gt;": ">", "&nbsp;": " "}
 	CX_SEEN_KEY = "lotd-cx-seen"
 	CXS = {}
-	H_CX = J.data("ui_codex", "H_CX")
 	var _f1 = func(c = null):
 		return J.eq((c[0] if c is Array and c.size() > 0 else J.gi(c, 0.0)), "fusion")
 	J.mc_splice(CODEX, (J.mc_findIndex(CODEX, _f1) + 1.0), 0.0, ["bonds", "Bonds"])
@@ -68,24 +64,6 @@ static func cxAskHTML():
 			return ((_t13 + ("" if J.eq(_t16, J.mc_toLowerCase(J.gi((_t18 if (_t18 is Array or _t18 is Dictionary or (_t18 and _t18 == _t18)) else [k, k]), 1.0))) else ((" <span class=\"u-sub\">" + J.s(t)) + "</span>"))) + "</li>")
 		return (((("<div class=\"cx-q1\"><p class=\"group-h\">" + J.s(q)) + "</p><ol class=\"cx-path\">") + J.mc_join(J.mc_map(L_, _f2), "")) + "</ol></div>")
 	return (((J.s(cxP("If you came with a question, start here: each one walks a few pages in order. Every page of the Codex is listed under the questions.")) + "<div class=\"cx-ask\">") + J.mc_join(J.mc_map(CX_PATHS, _f1), "")) + "</div>")
-
-static func cxPathStrip(k = null):
-	var P_ = J.gi(CX_PATHS, L_UiIcons.ui.get("cxp"))
-	if not (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)):
-		return ""
-	var _f1 = func(x = null):
-		return J.eq((x[0] if x is Array and x.size() > 0 else J.gi(x, 0.0)), k)
-	var i = J.mc_findIndex((P_[1] if P_ is Array and P_.size() > 1 else J.gi(P_, 1.0)), _f1)
-	if J.lt(i, 0.0):
-		return ""
-	var nx = J.gi((P_[1] if P_ is Array and P_.size() > 1 else J.gi(P_, 1.0)), J.add(i, 1.0))
-	var _f2 = func(x_1 = null):
-		var _f3 = func(c = null):
-			return J.eq((c[0] if c is Array and c.size() > 0 else J.gi(c, 0.0)), x_1)
-		var _t4 = J.mc_find(CODEX, _f3)
-		return J.gi((_t4 if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)) else [x_1, x_1]), 1.0)
-	var nm = _f2
-	return (((((((((("<p class=\"q-note cx-strip\"><b>" + J.s((P_[0] if P_ is Array and P_.size() > 0 else J.gi(P_, 0.0)))) + "</b> <span>") + J.s(J.add(i, 1.0))) + " of ") + J.s(J.length_((P_[1] if P_ is Array and P_.size() > 1 else J.gi(P_, 1.0))))) + ": ") + J.s(J.gi(J.gi((P_[1] if P_ is Array and P_.size() > 1 else J.gi(P_, 1.0)), i), 1.0))) + ".</span> ") + ((((((("<button class=\"linkbtn\" data-a=\"cxpath\" data-k=\"" + J.s(L_UiIcons.ui.get("cxp"))) + "|") + J.s((nx[0] if nx is Array and nx.size() > 0 else J.gi(nx, 0.0)))) + "\">Then: ") + J.s(J.fcall(nm, [(nx[0] if nx is Array and nx.size() > 0 else J.gi(nx, 0.0))]))) + "</button>") if (nx is Array or nx is Dictionary or (nx and nx == nx)) else "<button class=\"linkbtn\" data-a=\"cx\" data-k=\"ask\">Back to the questions</button>")) + "</p>")
 
 static func codexSection(k = null):
 	if (k is String and k == "ask"):
@@ -537,38 +515,6 @@ static func cxQuery():
 	var q = cxLow(J.mc_trim(J.s((L_UiIcons.ui.get("cxq") if J.t(L_UiIcons.ui.get("cxq")) else ""))))
 	return (q if ((float(q.size()) if q is Array else J.length_(q)) >= 2.0) else "")
 
-static func cxPlain(x = null):
-	var _f1 = func(t = null):
-		var _f2 = func(e = null):
-			return (J.gi(CX_ENT, e) if J.t(J.gi(CX_ENT, e)) else " ")
-		t = J.mc_replace(t, J.re("&[a-z#0-9]+;", "gi"), _f2)
-		return (L_UiView.trText(t) if (J.eq(L_Scenes.VIEW.get("lang"), "tr") and J.mc_test(_RE3, t)) else t)
-	return cxLow(J.mc_join(J.mc_map(J.mc_split(x, _RE2), _f1), " "))
-
-static func cxSearchHTML():
-	var q = cxQuery()
-	var n = 0.0
-	var h = ""
-	for _it1 in J.iter(CODEX):
-		var k = (_it1[0] if _it1 is Array and _it1.size() > 0 else J.gi(_it1, 0.0))
-		var name = (_it1[1] if _it1 is Array and _it1.size() > 1 else J.gi(_it1, 1.0))
-		if (k is String and k == "ask"):
-			continue
-		var html = codexSection(k)
-		if not (html is Array or html is Dictionary or (html and html == html)):
-			continue
-		var _t2 = J.mc_match(html, J.re("<div class=\"tt-row cx-row\">[\\s\\S]*?<\\/div><\\/div><\\/div>|<p class=\"help-p\">[\\s\\S]*?<\\/p>", "g"))
-		var _f3 = func(b = null):
-			return J.mc_includes(cxPlain(b), q)
-		var bits = J.mc_filter((_t2 if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else []), _f3)
-		if not J.t((float(bits.size()) if bits is Array else J.length_(bits))):
-			continue
-		n = J.add(n, (float(bits.size()) if bits is Array else J.length_(bits)))
-		var _f4 = func(b_1 = null):
-			return (b_1 if J.mc_startsWith(b_1, "<p") else (("<div class=\"items\">" + J.s(b_1)) + "</div>"))
-		h = (J.s(h) + ((((("<p class=\"group-h\">" + J.s(name)) + " <button class=\"linkbtn\" data-a=\"cx\" data-k=\"") + J.s(k)) + "\">open page</button></p>") + J.mc_join(J.mc_map(bits, _f4), "")))
-	return (((("<p class=\"q-note\">" + ((((((J.s(n) + " match") + ("es" if J.gt(n, 1.0) else "")) + " for \"") + J.mc_replace(q, J.re("[&<>]", "g"), "")) + "\". <button class=\"linkbtn\" data-a=\"cxclear\">Clear</button>") if (n is Array or n is Dictionary or (n and n == n)) else (("Nothing in the Codex mentions \"" + J.mc_replace(q, J.re("[&<>]", "g"), "")) + "\". <button class=\"linkbtn\" data-a=\"cxclear\">Clear</button>"))) + "</p><div class=\"cx-hits\">") + J.s(h)) + "</div>")
-
 static var _cx_key := ""
 static var _cx_now = null
 
@@ -615,38 +561,6 @@ static func cxFresh(open = null):
 			var _e_1 = J.exc_take()
 		J.exc_restore(_xs6)
 	return fresh
-
-static func hCx(id = null):
-	return (("town" if J.t(L_GameDread.ordersOn()) else "basics") if (id is String and id == "h-quest") else J.gi(H_CX, id))
-
-static func cxHeads(html = null):
-	if (((not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) or (not J.eq(L_GameData.S.get("mode"), "town"))) or J.eq(L_UiIcons.ui.get("tab"), "codex")) or (not J.eq(J.typeof_(html), "string"))):
-		return html
-	var _f1 = func(all = null, open = null, id = null, inner = null, close = null):
-		var k = hCx(id)
-		var _f2 = func(c = null):
-			return J.eq((c[0] if c is Array and c.size() > 0 else J.gi(c, 0.0)), k)
-		if (not (k is Array or k is Dictionary or (k and k == k)) or not J.mc_some(CODEX, _f2)):
-			return all
-		var q = (("<button class=\"cx-ln\" data-a=\"cxgo\" data-k=\"" + J.s(k)) + "\" title=\"Read about this in the Codex\" aria-label=\"Read about this in the Codex\">?</button>")
-		var i = J.mc_search(inner, _RE4)
-		return J.add(J.add(open, (J.add(inner, q) if J.lt(i, 0.0) else J.add(J.add(J.mc_slice(inner, 0.0, i), q), J.mc_slice(inner, i)))), close)
-	return J.mc_replace(html, J.re("(<h2 class=\"win-h\" id=\"(h-[a-z]+)\">)([\\s\\S]*?)(<\\/h2>)", "g"), _f1)
-
-static func codexHTML():
-	var _f1 = func(c = null):
-		return J.eq((c[0] if c is Array and c.size() > 0 else J.gi(c, 0.0)), L_UiIcons.ui.get("cx"))
-	var k = (L_UiIcons.ui.get("cx") if J.mc_some(CODEX, _f1) else "ask")
-	var _f2 = func(c_1 = null):
-		return J.eq((c_1[0] if c_1 is Array and c_1.size() > 0 else J.gi(c_1, 0.0)), k)
-	var name = J.gi(J.mc_find(CODEX, _f2), 1.0)
-	var _f3 = func(c_2 = null):
-		return J.gi({"&": "&amp;", "\"": "&quot;", "<": "&lt;", ">": "&gt;"}, c_2)
-	var _f4 = func(fresh = null):
-		var _f5 = func(c_3 = null):
-			return ((((((((("<button class=\"btn small" + (" primary" if J.eq((c_3[0] if c_3 is Array and c_3.size() > 0 else J.gi(c_3, 0.0)), k) else "")) + "\" role=\"tab\" data-a=\"cx\" data-k=\"") + J.s((c_3[0] if c_3 is Array and c_3.size() > 0 else J.gi(c_3, 0.0)))) + "\" aria-selected=\"") + J.s(J.eq((c_3[0] if c_3 is Array and c_3.size() > 0 else J.gi(c_3, 0.0)), k))) + "\">") + J.s((c_3[1] if c_3 is Array and c_3.size() > 1 else J.gi(c_3, 1.0)))) + ("<span class=\"cx-new\" title=\"Changed since you last read it\">new</span>" if J.mc_includes(fresh, (c_3[0] if c_3 is Array and c_3.size() > 0 else J.gi(c_3, 0.0))) else "")) + "</button>")
-		return (("<div class=\"chips cx-nav\" role=\"tablist\">" + J.mc_join(J.mc_map(CODEX, _f5), "")) + "</div>")
-	return ((((((("<section class=\"win\" aria-labelledby=\"h-cx\"><h2 class=\"win-h\" id=\"h-cx\">Codex &middot; " + J.s(name)) + "</h2>") + "<input id=\"cxq\" class=\"cx-q\" type=\"search\" data-a=\"cxq\" placeholder=\"Search every page (poison, armor, Lifedrain...)\" aria-label=\"Search the Codex\" value=\"") + J.mc_replace(J.s((L_UiIcons.ui.get("cxq") if J.t(L_UiIcons.ui.get("cxq")) else "")), J.re("[&\"<>]", "g"), _f3)) + "\">") + J.s((cxSearchHTML() if J.t(cxQuery()) else (((((J.s(cxAskHTML()) + "<p class=\"group-h\">Every page</p>") if (k is String and k == "ask") else "") + J.s(J.fcall(_f4, [cxFresh(k)]))) + J.s(cxPathStrip(k))) + J.s(("" if (k is String and k == "ask") else codexSection(k))))))) + "</section>")
 
 static func cxBondsHTML():
 	var P_ = L_GameFaithStory.bondPairs()
@@ -789,6 +703,3 @@ static func researchCxHTML():
 
 static var _RE0 = J.re("\\.$", "")
 static var _RE1 = J.re(", ([^,]*)$", "")
-static var _RE2 = J.re("<[^>]+>", "")
-static var _RE3 = J.re("[A-Za-z]", "")
-static var _RE4 = J.re("<span class=\"fold-sum\"|<button class=\"fold\"", "")

@@ -128,7 +128,6 @@ static func _top():
 			var _f16 = func():
 				var h_1 = J.fcall(renderAll, ["rail"])
 				var r = J.mc_slice(h_1, J.mc_indexOf(h_1, "class=\"rail\""))
-				var _t17 = (J.mc_indexOf(r, "h-quest") > (-1.0))
 				L_GamePlayer.newGame()
 				J.fcall(ok, [(L_GamePlayer.OPEN_HELP.get("on") if L_GamePlayer.OPEN_HELP is Dictionary else J.g(L_GamePlayer.OPEN_HELP, "on")), "a new game is marked new"])
 				if L_GamePlayer.OPEN_HELP is Dictionary: L_GamePlayer.OPEN_HELP["on"] = false
@@ -324,52 +323,16 @@ static func _top():
 				J.fcall(ok_2, [J.mc_test(_RE17, w)])
 				J.fcall(eq_2, [J.mc_startsWith(J.fcall(tr_1, ["Warded (taken from The Hill Road field, its body pious)"]), "Warded ("), true])
 				J.fcall(ok_2, [(not J.mc_test(_RE18, J.fcall(tr_1, ["Grave-bound (from evolution or fusion)"]))), "Turkish"])
-			var _f47 = func():
-				J.fcall(fresh_2, [])
-				if L_GameData.S is Dictionary: L_GameData.S["reserve"] = []
-				else: J.sk(L_GameData.S, "reserve", [])
-				var i_1 = 0.0
-				var _first48 = true
-				while true:
-					if not _first48:
-						i_1 = J.n(i_1) + 1.0
-						pass
-					_first48 = false
-					if not (J.lt(i_1, 8.0)):
-						break
-					J.mc_push((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve")), {"uid": J.add(900.0, i_1), "nick": ("R" + J.s(i_1)), "name": "Tunnel Rat", "lvl": 1.0, "role": "striker", "hp": 1.0, "maxHp": 1.0, "atk": 1.0})
-					pass
-				var h_4 = LT_GameTests.shown(L_UiTown.townPlanHTML())
-				var _f49 = func(m_3 = null):
-					return [J.n((m_3[1] if m_3 is Array and m_3.size() > 1 else J.gi(m_3, 1.0))), J.n((m_3[2] if m_3 is Array and m_3.size() > 2 else J.gi(m_3, 2.0)))]
-				var xs = J.mc_map(J.concat_all([J.to_array(J.mc_matchAll(h_4, J.re("class=\"tp-dot rs\" cx=\"([\\d.]+)\" cy=\"([\\d.]+)\"", "g")))]), _f49)
-				if J.t((float(xs.size()) if xs is Array else J.length_(xs))):
-					var _f50 = func(_p0 = null):
-						var x_3 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
-						var _y = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
-						return (J.gt(x_3, 6.5) if J.t(J.lt(x_3, (J.n(J.gi((L_UiTown.TOWN_PLAN.get("yard") if L_UiTown.TOWN_PLAN is Dictionary else J.g(L_UiTown.TOWN_PLAN, "yard")), 0.0)) - 5.0))) else J.lt(x_3, (J.n(J.gi((L_UiTown.TOWN_PLAN.get("yard") if L_UiTown.TOWN_PLAN is Dictionary else J.g(L_UiTown.TOWN_PLAN, "yard")), 0.0)) - 5.0)))
-					J.fcall(ok_2, [J.mc_every(xs, _f50), "the Reserve stands beside the Yard, inside the wall"])
-					var _f51 = func(_p0 = null):
-						var _x_4 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
-						var y_1 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
-						return J.gt(y_1, J.add(J.gi((L_UiTown.TOWN_PLAN.get("war") if L_UiTown.TOWN_PLAN is Dictionary else J.g(L_UiTown.TOWN_PLAN, "war")), 1.0), 9.0))
-					J.fcall(ok_2, [J.mc_every(xs, _f51), "below the War table's name"])
-					pass
-				J.fcall(ok_2, [J.mc_test(_RE19, h_4), "the road stops short of the gate names"])
 			var _f52 = func():
 				J.fcall(fresh_2, [])
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["cx"] = "ask"
 				else: J.sk(L_UiIcons.ui, "cx", "ask")
-				var h_5 = LT_GameTests.shown(L_UiCodex.codexHTML())
-				var _t53 = (J.mc_indexOf(h_5, "cx-ask") >= 0.0)
-				J.fcall(ok_2, [((J.mc_indexOf(h_5, "cx-ask") < J.mc_indexOf(h_5, "cx-nav")) if (_t53 is Array or _t53 is Dictionary or (_t53 and _t53 == _t53)) else _t53), "questions first"])
-				J.fcall(ok_2, [(not J.mc_test(_RE20, h_5)), "no note that only repeats the page name"])
 				var t = L_UiCodex.codexSection("town")
 				var _t54 = (not J.mc_test(_RE21, t))
 				J.fcall(ok_2, [(J.mc_test(_RE22, t) if (_t54 is Array or _t54 is Dictionary or (_t54 and _t54 == _t54)) else _t54), "each level its own row"])
 				J.fcall(ok_2, [(not J.mc_test(_RE23, t)), "specializations: one level a line"])
-			return J.fcall(J.get_global("steps"), [["a garden plot keeps its Soul Essence mark through a save and load", _f45], ["a trait reads where it came from without \"from taken from\"", _f46], ["the town plan keeps its dots and the gate names clear of the labels and the road", _f47], ["the Codex shows its questions before the page list, and town costs one level a row", _f52]])
-		J.fcall(test_2, ["Bug hunt 2: a garden plot keeps its Soul Essence mark through a save and load; a trait reads where it came from without \"from taken from\" (and 2 more)", _f44])
+			return J.fcall(J.get_global("steps"), [["a garden plot keeps its Soul Essence mark through a save and load", _f45], ["a trait reads where it came from without \"from taken from\"", _f46], ["the Codex shows its questions before the page list, and town costs one level a row", _f52]])
+		J.fcall(test_2, ["Bug hunt 2: a garden plot keeps its Soul Essence mark through a save and load (and 2 more)", _f44])
 		var _f55 = func():
 			J.fcall(eq_2, [J.fcall(tr_1, ["11,397 gold"]), "11,397 altın"])
 			J.fcall(eq_2, [J.fcall(tr_1, ["Turn 2: Dusk crits Grove Shepherd for 5665"]), "Tur 2: Dusk → Grove Shepherd: 5665 hasar (kritik)"])
@@ -626,8 +589,6 @@ static func _top():
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "hist"
 			else: J.sk(L_UiIcons.ui, "tab", "hist")
 			var x_5 = J.fcall(renderAll_2, ["history"])
-			var _t72 = J.mc_includes(x_5, "sec-k")
-			var _t73 = (J.mc_includes(x_5, (J.s(J.g((L_GameData.SECRET[0] if L_GameData.SECRET is Array and L_GameData.SECRET.size() > 0 else J.gi(L_GameData.SECRET, 0.0)), "name")) + " slain")) if (_t72 is Array or _t72 is Dictionary or (_t72 and _t72 == _t72)) else _t72)
 			var g_1 = L_GamePlayer.normalizeSave({"v": 2.0, "player": {"lvl": 5.0}, "hist": [{"d": 1.0, "g": 0.0, "res": "cleared", "sec": "Bogus"}, {"d": 2.0, "g": 1.0, "res": "cleared", "sec": J.g((L_GameData.SECRET[1] if L_GameData.SECRET is Array and L_GameData.SECRET.size() > 1 else J.gi(L_GameData.SECRET, 1.0)), "name"), "heat": 9.0}]})
 			J.fcall(eq_3, [J.has_key(J.gi((g_1.get("hist") if g_1 is Dictionary else J.g(g_1, "hist")), 0.0), "sec"), false])
 			J.fcall(eq_3, [J.g(J.gi((g_1.get("hist") if g_1 is Dictionary else J.g(g_1, "hist")), 1.0), "sec"), J.g((L_GameData.SECRET[1] if L_GameData.SECRET is Array and L_GameData.SECRET.size() > 1 else J.gi(L_GameData.SECRET, 1.0)), "name")])
@@ -946,7 +907,6 @@ static var _RE7 = J.re("mends itself", "")
 static var _RE8 = J.re("keeps Warded", "")
 static var _RE9 = J.re("Vampiric &rarr; Leeching", "")
 static var _RE10 = J.re("Room 1 cleared", "")
-static var _RE11 = J.re("aria-label=\"(Hide|Show) Daily quest\"", "")
 static var _RE12 = J.re("data-a=\"tab\" data-k=\"help\">How to play &middot; first steps 0\\/9<", "")
 static var _RE13 = J.re("Begin: to the gates", "")
 static var _RE14 = J.re("Throne of Ash to unlock", "")
@@ -954,14 +914,10 @@ static var _RE15 = J.re("own level$", "")
 static var _RE16 = J.re("level -\\d+$", "")
 static var _RE17 = J.re("^(taken|raised|rose|built|grown|bought|reclaimed) ", "")
 static var _RE18 = J.re("from evolution", "")
-static var _RE19 = J.re("class=\"tp-road\" d=\"M50 7V111.5", "")
-static var _RE20 = J.re("<span class=\"u-sub\">sets<\\/span>", "")
 static var _RE21 = J.re("level 2: \\d+ gold", "")
 static var _RE22 = J.re("Level 2", "")
 static var _RE23 = J.re("\\. Level 5:", "")
 static var _RE24 = J.re("[A-Za-z]{4} (or|the) ", "")
 static var _RE25 = J.re("kaynaklı", "")
 static var _RE26 = J.re("sayfasÄ", "")
-static var _RE27 = J.re("nm-mark", "")
-static var _RE28 = J.re("Secret masters slain", "")
 static var _RE29 = J.re("data-k=\"nobg\"", "")

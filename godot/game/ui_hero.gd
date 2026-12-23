@@ -77,29 +77,6 @@ static func salvJunkHTML():
 	var n = J.mc_reduce(j, _f1, 0.0)
 	return (("<button class=\"btn small\" data-a=\"sjunk\">" + (((("Press again to salvage " + J.s((float(j.size()) if j is Array else J.length_(j)))) + " for ") + J.s(L_UiPanels.dust(n))) if J.eq(L_UiIcons.ui.get("confirm"), "sjunk") else ("Salvage junk &middot; " + J.s(L_UiPanels.dust(n))))) + "</button>")
 
-static func bagHTML():
-	var sl = (L_Scenes.VIEW.get("bag") if J.t(L_Scenes.VIEW.get("bag")) else "all")
-	var _f1 = func(it = null):
-		return ((sl is String and sl == "all") if J.t((sl is String and sl == "all")) else J.eq(J.g(J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id"))), "slot"), sl))
-	var all = J.mc_filter(sortedBag(), _f1)
-	var n = J.m_max_v([L_UiPanels.BAG_PAGE, J.bor(L_UiIcons.ui.get("bagN"), 0.0)])
-	var more = ((float(all.size()) if all is Array else J.length_(all)) - J.n(n))
-	var _f2 = func(it_1 = null):
-		var d = J.gi(L_GameData.ITEM, (it_1.get("id") if it_1 is Dictionary else J.g(it_1, "id")))
-		var cur = J.gi(L_GameData.S.get("equip"), (d.get("slot") if d is Dictionary else J.g(d, "slot")))
-		var conf = J.eq(L_UiIcons.ui.get("confirm"), ("d" + J.s((it_1.get("u") if it_1 is Dictionary else J.g(it_1, "u")))))
-		return L_UiPanels.itemCard(it_1, ((((((("<button class=\"btn small primary\" data-a=\"equip\" data-k=\"" + J.s((it_1.get("u") if it_1 is Dictionary else J.g(it_1, "u")))) + "\">") + ("Swap" if (cur is Array or cur is Dictionary or (cur and cur == cur)) else "Equip")) + "</button>") + J.s(("" if J.t((d.get("uq") if d is Dictionary else J.g(d, "uq"))) else L_UiPanels.lockBtn(it_1)))) + J.s(L_UiPanels.reforgeBtn(it_1))) + ("" if (J.t((d.get("uq") if d is Dictionary else J.g(d, "uq"))) or J.t((it_1.get("lk") if it_1 is Dictionary else J.g(it_1, "lk")))) else (((((((((("<button class=\"btn small\" data-a=\"salvage\" data-k=\"" + J.s((it_1.get("u") if it_1 is Dictionary else J.g(it_1, "u")))) + "\" title=\"Break it into bone dust\">Salvage &middot; ") + J.s(L_UiPanels.dust(L_GamePhasesTown.dustValue(it_1)))) + "</button>") if J.t(L_GamePhasesTown.workOpen()) else "") + "<button class=\"btn small warn\" data-a=\"discard\" data-k=\"") + J.s((it_1.get("u") if it_1 is Dictionary else J.g(it_1, "u")))) + "\">") + ("Confirm" if (conf is Array or conf is Dictionary or (conf and conf == conf)) else "Discard")) + "</button>"))), true)
-	var rows = J.mc_join(J.mc_map(J.mc_slice(all, 0.0, n), _f2), "")
-	var _f3 = func(k = null):
-		return (((((("<button class=\"linkbtn\" data-a=\"sort\" data-k=\"" + J.s(k)) + "\" aria-pressed=\"") + J.s(J.eq((L_UiIcons.ui.get("sort") if J.t(L_UiIcons.ui.get("sort")) else "tier"), k))) + "\">") + J.s(J.gi(L_UiPanels.BAG_SORTS, k))) + "</button>")
-	var _f4 = func(x = null):
-		return [x, J.gi(L_GameData.SLOTS, x)]
-	var _f5 = func(_p0 = null):
-		var k_1 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
-		var t = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
-		return (((((("<button class=\"linkbtn\" data-a=\"bagsl\" data-k=\"" + J.s(k_1)) + "\" aria-pressed=\"") + J.s(J.eq(sl, k_1))) + "\">") + J.s(t)) + "</button>")
-	return ((((((((((("<section class=\"win\" aria-labelledby=\"h-bag\"><h2 class=\"win-h\" id=\"h-bag\">Bag " + J.s(J.length_(L_GameData.S.get("inv")))) + "/") + J.s(L_GameData.bagMax())) + ((" &middot; " + J.s(J.mc_toLocaleString((L_GameData.S.get("dust") if J.t(L_GameData.S.get("dust")) else 0.0))) + " dust") if J.t(L_GamePhasesTown.workOpen()) else "")) + "</h2>") + "<p class=\"lede\">Uniques ignore the bag limit. Green lines are bonus rolls.</p>") + ((((("<div class=\"note " + J.s((J.g(L_UiIcons.ui.get("msg"), "c") if J.t(J.g(L_UiIcons.ui.get("msg"), "c")) else ""))) + "\"><span>") + J.s(J.g(L_UiIcons.ui.get("msg"), "m"))) + "</span></div>") if (J.t(L_UiIcons.ui.get("msg")) and J.t(J.g(L_UiIcons.ui.get("msg"), "mk"))) else "")) + (((((((("<div class=\"bag-tools\">Sort: " + J.mc_join(J.mc_map(J.call_static("Object", "keys", [L_UiPanels.BAG_SORTS]), _f3), "")) + " &middot; Show: ") + J.mc_join(J.mc_map(J.mc_concat([["all", "All"]], J.mc_map(L_GameData.GEAR_SLOTS, _f4)), _f5), "")) + J.s(junkHTML())) + J.s(salvJunkHTML())) + J.s(tierBulkHTML("salv"))) + "</div>") if J.t(J.length_(L_GameData.S.get("inv"))) else "")) + ((("<div class=\"items\">" + J.s(rows)) + "</div>") if (rows is Array or rows is Dictionary or (rows and rows == rows)) else ((("<p class=\"lede\">No " + J.mc_toLowerCase((J.gi(L_GameData.SLOTS, sl) if J.t(J.gi(L_GameData.SLOTS, sl)) else ""))) + " pieces in the bag. <button class=\"linkbtn\" data-a=\"bagsl\" data-k=\"all\">Show all</button></p>") if J.t(J.length_(L_GameData.S.get("inv"))) else "<p class=\"lede\">Empty. Kill things and clear rooms to fill it.</p>"))) + ((((("<div class=\"btns\"><button class=\"btn small\" data-a=\"bagmore\">Show " + J.s(J.m_min_v([L_UiPanels.BAG_PAGE, more]))) + " more (") + J.s(more)) + " not shown)</button></div>") if J.gt(more, 0.0) else "")) + "</section>")
-
 static func buildLineHTML():
 	var P_ = L_GameData.S.get("player")
 	var k = J.call_static("Object", "keys", [L_GameProgression.PATHS])

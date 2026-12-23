@@ -643,20 +643,6 @@ static func spkExpOdds(a = null, di = null):
 	var lead = J.m_min_v([SPK_EXP_MAX, (J.n(SPK_EXP_K) * J.m_floor(J.div(J.m_max_v([0.0, (J.bor((a.get("lvl") if a is Dictionary else J.g(a, "lvl")), 0.0) - J.n(J.g(J.gi(L_GameData.RK, di), "lv")))]), 10.0)))])
 	return L_GameData.clamp_((J.n(J.add(L_GameExp.expNightOdds(U, t, {}), lead)) * J.n(spkHuntK(a, di))), L_GameSkillsMarket.RAID_MIN, L_GameSkillsMarket.RAID_MAX)
 
-static func expCommander(x = null):
-	var _t4 = null
-	if ((x is Array or x is Dictionary or (x and x == x)) and ((x.get("appr") if x is Dictionary else J.g(x, "appr")) != null)):
-		_t4 = {"appr": (x.get("appr") if x is Dictionary else J.g(x, "appr"))}
-	else:
-		var _t6 = null
-		if ((x is Array or x is Dictionary or (x and x == x)) and J.t((x.get("units") if x is Dictionary else J.g(x, "units")))):
-			var _t7 = J.mc_find((x.get("units") if x is Dictionary else J.g(x, "units")), J.fv(L_GameSkillsMarket.isCommander))
-			_t6 = (_t7 if (_t7 is Array or _t7 is Dictionary or (_t7 and _t7 == _t7)) else null)
-		else:
-			_t6 = null
-		_t4 = _t6
-	return _t4
-
 static func spkApprPitOdds(a = null):
 	var i = L_GamePit.pitNext()
 	if (i == null):
@@ -1078,4 +1064,3 @@ static func spkSiteFix(s = null, t = null):
 		if J.t((float(b.size()) if b is Array else J.length_(b))):
 			if t is Dictionary: t["b"] = b
 			else: J.sk(t, "b", b)
-

@@ -245,19 +245,6 @@ static func storyM(st = null):
 			m = (J.s(m) + ((" <span class=\"lore-2\">" + J.s(v)) + "</span>"))
 	return m
 
-static func cutDrop(drag = null, room = null):
-	var _d1 = J.mc_split(J.s(drag), ":")
-	var k = (_d1[0] if _d1 is Array and _d1.size() > 0 else J.gi(_d1, 0.0))
-	var x = (_d1[1] if _d1 is Array and _d1.size() > 1 else J.gi(_d1, 1.0))
-	room = J.n(room)
-	if ((not (CUTS_ON is Array or CUTS_ON is Dictionary or (CUTS_ON and CUTS_ON == CUTS_ON)) or not J.t(L_GameData.S.get("crypt"))) or not J.ge(room, 0.0)):
-		return false
-	if (k is String and k == "crpost"):
-		return (not not J.t(L_GameCrypt.crPost(J.n(x), room)))
-	if (k is String and k == "crtrap"):
-		return (not not J.t(L_GameCrypt.crTrap(room, x)))
-	return false
-
 static func cutRwPage(r = null):
 	if (not (CUTS_ON is Array or CUTS_ON is Dictionary or (CUTS_ON and CUTS_ON == CUTS_ON)) or (not J.eq(J.typeof_(J.fv(L_GameFaithStory.findPage)), "function"))):
 		return false
@@ -265,4 +252,3 @@ static func cutRwPage(r = null):
 	if (ok is Array or ok is Dictionary or (ok and ok == ok)):
 		L_GamePlayer.tally("cutRwPage")
 	return ok
-

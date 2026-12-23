@@ -10,7 +10,6 @@ static var INQ_WORK = null
 static var INQ_BANNER = null
 static var INQ = null
 static var BOARD_SRC = null
-static var BD_FILTER = null
 static var APPR_BTY_K = null
 static var APPR_BTY_PAY = null
 static var APPR_BTY_LOY = null
@@ -44,7 +43,6 @@ static func _top():
 		return (("the next siege work costs " + J.s(J.m_round(((1.0 - J.n(INQ_WORK)) * 100.0)))) + "% less")
 	INQ = {"hold": {"name": "Hold the line", "t": _f1, "pay": _f2}, "road": {"name": "The road you chose", "t": _f3, "pay": _f4}, "none": {"name": "None of yours lost", "t": _f5, "pay": _f6}, "stone": {"name": "Not one stone", "t": _f7, "pay": _f8, "tier": 4.0}}
 	BOARD_SRC = {"ledger": "The Ledger", "town": "The town", "market": "The market", "inq": "The Inquisition"}
-	BD_FILTER = {"today": ["ledger", "inq"], "week": ["market", "vil"], "open": ["town"]}
 	APPR_BTY_K = 0.25
 	APPR_BTY_PAY = 0.75
 	APPR_BTY_LOY = 2.0
@@ -274,11 +272,6 @@ static func boardList():
 			J.mc_forEach(J.gi(by, g), _f12)
 	return L_
 
-static func bdIn(c = null, f = null):
-	var _f1 = func(s = null):
-		return (J.eq((c.get("src") if c is Dictionary else J.g(c, "src")), s) if J.t(J.eq((c.get("src") if c is Dictionary else J.g(c, "src")), s)) else J.mc_startsWith((c.get("src") if c is Dictionary else J.g(c, "src")), (J.s(s) + ":")))
-	return (((not (f is Array or f is Dictionary or (f and f == f))) if J.t((not (f is Array or f is Dictionary or (f and f == f)))) else (f is String and f == "all")) if J.t(((not (f is Array or f is Dictionary or (f and f == f))) if J.t((not (f is Array or f is Dictionary or (f and f == f)))) else (f is String and f == "all"))) else J.mc_some((J.gi(BD_FILTER, f) if J.t(J.gi(BD_FILTER, f)) else []), _f1))
-
 static func bdOpen(c = null):
 	return ((not J.t((c.get("done") if c is Dictionary else J.g(c, "done")))) if J.t((not J.t((c.get("claimed") if c is Dictionary else J.g(c, "claimed"))))) else (not J.t((c.get("claimed") if c is Dictionary else J.g(c, "claimed")))))
 
@@ -405,25 +398,6 @@ static func planSet(i = null, k = null):
 	if not J.mc_some((P_.get("w") if P_ is Dictionary else J.g(P_, "w")), J.builtin("Boolean")):
 		J.del(L_GameData.S, "plan")
 	return true
-
-static func planNext():
-	var P_ = (L_GameData.S.get("plan") if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else L_GameData.S)
-	if (not (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)) or (not J.eq((P_.get("day") if P_ is Dictionary else J.g(P_, "day")), L_GameData.S.get("day")))):
-		return null
-	var used = (J.n(L_GameData.WATCHES) - J.n(L_GameData.S.get("watches")))
-	var _t1 = J.mc_find(J.mc_slice((P_.get("w") if P_ is Dictionary else J.g(P_, "w")), used), J.builtin("Boolean"))
-	var k = (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else null)
-	var _f2 = func(o = null):
-		return J.eq((o.get("k") if o is Dictionary else J.g(o, "k")), k)
-	var _t4 = null
-	if (k is Array or k is Dictionary or (k and k == k)):
-		var _f5 = func(o_1 = null):
-			return J.eq((o_1.get("k") if o_1 is Dictionary else J.g(o_1, "k")), k)
-		var _t6 = J.mc_find(planOpts(), _f5)
-		_t4 = J.g((_t6 if (_t6 is Array or _t6 is Dictionary or (_t6 and _t6 == _t6)) else {"t": k}), "t")
-	else:
-		_t4 = null
-	return _t4
 
 static func weekCells():
 	var out = []

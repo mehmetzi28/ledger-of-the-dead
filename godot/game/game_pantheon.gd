@@ -744,12 +744,6 @@ static func vowSpoke(sys = null):
 static func profTown():
 	return (2.0 if (((GODS_REACH_ON is Array or GODS_REACH_ON is Dictionary or (GODS_REACH_ON and GODS_REACH_ON == GODS_REACH_ON)) and J.eq(faithOf(), "dis")) and J.eq(J.g(L_GameData.S.get("faith"), "rd"), L_GameData.S.get("runs"))) else 1.0)
 
-static func godsReachHTML(id = null):
-	var _f1 = func(s = null):
-		var R = J.gi(J.gi(DEEDS_SPOKE, s), id)
-		return (((((("<div class=\"u-sub\"><b>" + J.s(J.gi(DEEDS_SYS, s))) + ":</b> <span>") + J.s((R[2] if R is Array and R.size() > 2 else J.gi(R, 2.0)))) + "</span> <span class=\"u-tag\">+") + J.s((R[1] if R is Array and R.size() > 1 else J.gi(R, 1.0)))) + "</span></div>")
-	return (((((((((("<details class=\"more\"><summary>In the valley</summary>" + J.mc_join(J.mc_map(J.call_static("Object", "keys", [DEEDS_SPOKE]), _f1), "")) + "<div class=\"u-sub\"><b>Rank ") + J.s(J.gi(J.gi(BOONS2, id), 0.0))) + ":</b> <span>") + J.s(J.gi(J.gi(BOONS2, id), 1.0))) + "</span></div><div class=\"u-sub\"><b>Rank ") + J.s(J.gi(J.gi(BOONS2, id), 2.0))) + ":</b> <span>") + J.s(J.gi(J.gi(BOONS2, id), 3.0))) + "</span></div></details>")
-
 static func godsReachCx():
 	var _f1 = func(k = null):
 		var _f2 = func(s = null):

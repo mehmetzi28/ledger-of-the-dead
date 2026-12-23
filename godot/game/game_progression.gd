@@ -104,12 +104,6 @@ static func _top():
 static func capPct(v = null):
 	return (J.s(J.m_round((J.n(v) * 100.0))) + "%")
 
-static func pathOf(id = null):
-	var _f1 = func(p = null):
-		return J.mc_includes(J.g(J.gi(PATHS, p), "skills"), id)
-	var _t2 = J.mc_find(J.call_static("Object", "keys", [PATHS]), _f1)
-	return (_t2 if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else null)
-
 static func pathPts(p = null):
 	var _f1 = func(n = null, id = null):
 		return J.add(n, L_GameData.sk(id))
@@ -245,4 +239,3 @@ static func cleanPacts(a = null):
 
 static func pactDone(n = null):
 	return (not not ((((((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.gt(L_GameData.S.get("ngp"), 0.0)) and J.t(L_GameData.S.get("ti"))) and J.t(J.g(L_GameData.S.get("ti"), "clr"))) and J.t(J.gi(J.g(L_GameData.S.get("ti"), "clr"), 5.0))) and J.ge(J.length_(pactList()), n)))
-

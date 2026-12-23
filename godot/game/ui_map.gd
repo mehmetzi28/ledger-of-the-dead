@@ -284,21 +284,6 @@ static func spkTouches(sys = null):
 	var T_ = {"pit": "The villages' champions fight for or against you; nemeses can be taken alive and fought here; a challenge marks a nemesis; Pit fighters guard the crypt better; a tournament moves the town's dread.", "nemeses": "Nemeses walk the roads, prey on villages, join sieges and lead crypt raids.", "crypt": "Arch-nemeses and frightened villages send bands; repelled raids fill a battlefield; templars report to the Inquisition; apprentices hold rooms.", "appr": "Apprentices hold the crypt, train in the Pit, lead expeditions and speak for their home village.", "villages": (("Nemeses prey on villages; a village at " + J.s(L_GameSpokes.SPK_VB_AT)) + " robs your crypt; an apprentice from it speaks for you.")}
 	return (("<p class=\"group-h\">Touches</p>" + J.s(L_UiCodex.cxP((J.s(J.gi(T_, sys)) + " <button class=\"btn tiny\" data-a=\"cxgo\" data-k=\"valleypeople\">The valley's people</button>")))) if J.t(J.gi(T_, sys)) else "")
 
-static func spkPitHTML():
-	if not J.t(L_GameSpokes.spkOn()):
-		return ""
-	var P_ = L_GamePit.pitSt()
-	var L_ = L_GameSpokes.spkPitNems()
-	var fr = L_GameSpokes.spkPitFriend()
-	var ho = J.mc_filter(J.mc_map(J.call_static("Object", "keys", [L_GamePit.PIT_VIL]), J.builtin("Number")), J.fv(L_GameSpokes.spkPitFoe))
-	var _f1 = func(i = null):
-		return J.gi(J.gi(L_GamePit.PIT_CHAMPS, i), 0.0)
-	var _f2 = func(i_1 = null):
-		return J.gi(J.gi(L_GamePit.PIT_CHAMPS, i_1), 0.0)
-	var _f3 = func(N = null):
-		return (((((((("<div class=\"tt-row\"><div><h4>" + J.s((N.get("name") if N is Dictionary else J.g(N, "name")))) + " &middot; Lv ") + J.s((N.get("lvl") if N is Dictionary else J.g(N, "lvl")))) + "</h4><div class=\"u-sub\">A nemesis of the Pit: beaten ") + J.s(J.bor((N.get("w") if N is Dictionary else J.g(N, "w")), 0.0))) + "/") + J.s(L_GameSpokes.SPK_PIT_NEM_W)) + ". It calls you once a week.</div></div></div>")
-	return (((((((((((((((("<p class=\"group-h\">The valley in the Pit</p>" + ((("<p class=\"q-note ok\">" + J.mc_join(J.mc_map(fr, _f1), ", ")) + " will fight beside you in the tournament.</p>") if J.t((float(fr.size()) if fr is Array else J.length_(fr))) else "")) + ((("<p class=\"q-note bad\">" + J.mc_join(J.mc_map(ho, _f2), ", ")) + " will fight you with hate.</p>") if J.t((float(ho.size()) if ho is Array else J.length_(ho))) else "")) + J.mc_join(J.mc_map(L_, _f3), "")) + "<div class=\"btns\"><button class=\"btn small") + (" primary" if J.t((P_.get("take") if P_ is Dictionary else J.g(P_, "take"))) else "")) + "\" data-a=\"pstake\" data-k=\"") + J.s((0.0 if J.t((P_.get("take") if P_ is Dictionary else J.g(P_, "take"))) else 1.0))) + "\" aria-pressed=\"") + J.s((not not J.t((P_.get("take") if P_ is Dictionary else J.g(P_, "take")))))) + "\" title=\"A nemesis you slay while you hold a Soul goes to the Pit instead of its grave\">") + ("Taking nemeses alive" if J.t((P_.get("take") if P_ is Dictionary else J.g(P_, "take"))) else "Take nemeses alive")) + " (") + J.s((float(L_.size()) if L_ is Array else J.length_(L_)))) + "/") + J.s(L_GameSpokes.SPK_PIT_NEM_MAX)) + ")</button></div>")
-
 static func spkCxHTML():
 	var _f1 = func(v = null):
 		return J.g(J.gi(L_GameSpokes.SPK_VB, v), "name")

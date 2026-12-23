@@ -52,7 +52,6 @@ static func _top():
 			var h = J.fcall(renderAll, ["sealed door"])
 			var _t8 = J.mc_test(_RE0, h)
 			var _t9 = (J.mc_test(_RE1, h) if (_t8 is Array or _t8 is Dictionary or (_t8 and _t8 == _t8)) else _t8)
-			var _t10 = (J.mc_test(_RE2, h) if (_t9 is Array or _t9 is Dictionary or (_t9 and _t9 == _t9)) else _t9)
 			J.fcall(ok, [_t9])
 			J.sk((L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower")), "best", L_GameAbbey.ABBEY_TOWER)
 			if L_GameData.S is Dictionary: L_GameData.S["pages"] = L_GameAbbey.ABBEY_PAGES
@@ -898,8 +897,6 @@ static func _top():
 
 static var _RE0 = J.re("Vane Abbey", "")
 static var _RE1 = J.re("Sealed &middot; two keys", "")
-static var _RE2 = J.re("The deep route", "")
-static var _RE3 = J.re("The secret route", "")
 static var _RE4 = J.re("Reads .* aloud|Read aloud", "")
 static var _RE5 = J.re("data-a=\"cross\"", "")
 static var _RE6 = J.re("carries Vicious", "")

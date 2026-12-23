@@ -371,7 +371,6 @@ static func _top():
 																								J.mcall(L_UiInput.ACTIONS, "view", ["hc"])
 																								pass
 																								if J.exc == null:
-																									var _t32 = J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "contains", ["hc"])
 																									pass
 																									if J.exc == null:
 																										J.fcall(eq_1, [J.g(J.call_static("JSON", "parse", [J.call_static("localStorage", "getItem", ["lotd-view"])]), "size"), 0.0])
@@ -583,7 +582,6 @@ static func _top():
 			L_GameRuns.equip((a_1.get("u") if a_1 is Dictionary else J.g(a_1, "u")))
 			L_GameRuns.equip((b.get("u") if b is Dictionary else J.g(b, "u")))
 			var c_1 = J.fcall(give_2, ["w3"])
-			var _t57 = J.mc_test(_RE9, LT_GameTests.shown(L_UiPanels.itemCard(c_1, "")))
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
 			else: J.sk(L_UiIcons.ui, "tab", "gates")
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "codex"
@@ -606,7 +604,6 @@ static func _top():
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["rn"] = "<b>\"x\"</b>"
 			else: J.sk(L_UiIcons.ui, "rn", "<b>\"x\"</b>")
 			var h_3 = J.fcall(renderAll_2, ["dirty"])
-			var _t60 = J.mc_test(_RE14, h_3)
 		J.fcall(test_2, ["Army: the rename box keeps what you typed across a redraw, cleaned (bug found in review)", _f59])
 		var _f61 = func():
 			var a_2 = J.fcall(mkMinion_2, [{"role": "striker"}])
@@ -995,22 +992,14 @@ static var _RE2 = J.re("data-a=\"music\"", "")
 static var _RE3 = J.re("data-k=\"size\\|-1\"[^>]*aria-pressed=\"true\">90%", "")
 static var _RE4 = J.re("data-a=\"view\" data-k=\"size\\|1\"", "")
 static var _RE5 = J.re("data-a=\"dlsave\"", "")
-static var _RE6 = J.re("data-a=\"tabsync\"", "")
 static var _RE7 = J.re("<img", "")
 static var _RE8 = J.re("<svg onload", "")
-static var _RE9 = J.re("Unique set: <b>Wardens&#39;|Unique set: <b>Wardens'", "")
-static var _RE10 = J.re("\\(2\\/3 worn\\)", "")
-static var _RE11 = J.re("uset-on\">Wardens", "")
 static var _RE12 = J.re("Worn 2\\/3", "")
-static var _RE13 = J.re("id=\"rn\"[^>]*value=\"Half-typed\"", "")
-static var _RE14 = J.re("value=\"bxb\"", "")
-static var _RE15 = J.re("value=\"<b>", "")
 static var _RE16 = J.re("data-k=\"town\"", "")
 static var _RE17 = J.re("The Board", "")
 static var _RE18 = J.re("data-a=\"salvage\"", "")
 static var _RE19 = J.re("data-a=\"ench\"", "")
 static var _RE20 = J.re(" dust<", "")
-static var _RE21 = J.re("&middot; Foes Lv 35<", "")
 static var _RE22 = J.re("Earlier autosaves", "")
 static var _RE23 = J.re("data-a=\"bakload\" data-k=\"3\"", "")
 static var _RE24 = J.re("Restored", "")
@@ -1022,5 +1011,4 @@ static var _RE29 = J.re("raise \\+1.1%", "")
 static var _RE30 = J.re("armor pierce", "")
 static var _RE31 = J.re("armor pierce \\+1%", "")
 static var _RE32 = J.re("Next point", "")
-static var _RE33 = J.re("class=\"sr\"> &middot; gate B set", "")
 static var _RE34 = J.re("class=\"sr\"", "")

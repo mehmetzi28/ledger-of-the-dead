@@ -908,6 +908,4 @@ static func _top():
 
 static var _RE0 = J.re("Bone Spear", "")
 static var _RE1 = J.re("\\+1 stat point and", "")
-static var _RE2 = J.re("Clear rooms", "")
-static var _RE3 = J.re("Unfinished at dawn, it simply lapses.", "")
 static var _RE4 = J.re("Penalty", "")

@@ -862,7 +862,6 @@ static func _top():
 					if L_UiIcons.ui is Dictionary: L_UiIcons.ui["vsel"] = id_14
 					else: J.sk(L_UiIcons.ui, "vsel", id_14)
 					var h_5 = J.fcall(renderAll_2, [("site " + J.s(id_14))])
-					var _t115 = J.mc_includes(h_5, ("<h3>" + J.mc_replace(L_GameMap.nodeName(id_14), J.re("'", "g"), "&#39;")))
 					J.fcall(ok_2, [LT_GameTests.says(h_5, ["The Crossroads"]), ("card " + J.s(id_14))])
 					pass
 			var _f116 = func():
@@ -2609,12 +2608,8 @@ static func _top():
 			var sv = L_GamePlayer.normalizeSave(J.call_static("JSON", "parse", [J.call_static("JSON", "stringify", [L_GameData.S])]))
 			J.fcall(eq_4, [J.g(J.g(J.gi((sv.get("appr") if sv is Dictionary else J.g(sv, "appr")), 0.0), "task"), "k"), "exp"])
 			J.fcall(eq_4, [J.g(J.g(J.gi((sv.get("appr") if sv is Dictionary else J.g(sv, "appr")), 0.0), "task"), "di"), 0.0])
-			J.fcall(eq_4, [J.g(L_GameSpokes.expCommander({"appr": 0.0}), "appr"), 0.0])
-			J.fcall(ok_4, [(L_GameSpokes.expCommander({"units": []}) == null)])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "town"
 			else: J.sk(L_UiIcons.ui, "tab", "town")
-			var _t366 = J.mc_test(_RE40, LT_GameTests.shown(L_UiTown.apprHTML()))
-			J.fcall(ok_4, [(J.mc_test(_RE41, LT_GameTests.shown(L_UiTown.apprHTML())) if (_t366 is Array or _t366 is Dictionary or (_t366 and _t366 == _t366)) else _t366)])
 		J.fcall(test_4, ["Spokes: the apprentices hold the crypt, train in the Pit and, ordained, lead an expedition, each only in its condition", _f360])
 		var _f367 = func():
 			var _f368 = func():
@@ -2857,7 +2852,6 @@ static func _top():
 			J.fcall(ok_5, [J.ge(L_GamePlayer.T_("nemPit"), 1.0)])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "army"
 			else: J.sk(L_UiIcons.ui, "tab", "army")
-			J.fcall(ok_5, [J.mc_test(_RE53, LT_GameTests.shown(L_UiMap.spkPitHTML()))])
 		J.fcall(test_5, ["Spokes Pit: a nemesis slain with a Soul in hand goes to the Pit when you say so; it calls you weekly and dies at its third loss", _f388])
 		var _f394 = func():
 			var _f395 = func():
@@ -3198,7 +3192,6 @@ static func _top():
 			L_GameWx.WX_ON = false
 			J.fcall(eq_6, [L_GameWx.wxNow(), "clear"])
 			J.fcall(eq_6, [L_GameWx.seasonNow(), null])
-			J.fcall(eq_6, [L_UiPanels.wxChip(), ""])
 		J.fcall(test_6, ["Seasons: 25 days each, wrapping after day 100; the weather is the day's own and its season's", _f427])
 		var _f430 = func():
 			J.fcall(fresh_6, [10.0])
@@ -3334,7 +3327,6 @@ static func _top():
 			if L_GameData.S is Dictionary: L_GameData.S["day"] = 26.0
 			else: J.sk(L_GameData.S, "day", 26.0)
 			var h_15 = J.fcall(renderAll_6, ["day bar"])
-			var _t437 = J.mc_includes(h_15, "wx-chip")
 			J.fcall(ok_6, [(not J.t(L_GameWx.wxSeen()))])
 			if L_GameData.S is Dictionary: L_GameData.S["build"] = J.call_static("Object", "assign", [{}, (L_GameData.S.get("build") if L_GameData.S is Dictionary else J.g(L_GameData.S, "build")), {"bell": 1.0}])
 			else: J.sk(L_GameData.S, "build", J.call_static("Object", "assign", [{}, (L_GameData.S.get("build") if L_GameData.S is Dictionary else J.g(L_GameData.S, "build")), {"bell": 1.0}]))
@@ -4036,7 +4028,6 @@ static func _top():
 		J.fcall(test_8, ["Marks: runes from the tournament, the delvers and arch-nemeses; a duplicate becomes research points at the Library", _f515])
 	J.fcall(_f503, [])
 
-static var _RE0 = J.re("data-a=\"enter\" data-k=\"3\" disabled title=\"Too far for the watches left today\"", "")
 static var _RE1 = J.re("crumbled back into the earth", "")
 static var _RE2 = J.re("class=\"v-fog\"", "")
 static var _RE3 = J.re("Bodies from the valley", "")
@@ -4044,12 +4035,9 @@ static var _RE4 = J.re("data-a=\"vraise\" data-k=\"0\"", "")
 static var _RE5 = J.re("<", "")
 static var _RE6 = J.re("<svg class=\"vmap\"", "")
 static var _RE7 = J.re("data-a=\"vnode\" data-k=\"g0\"", "")
-static var _RE8 = J.re("class=\"chips v-list\"", "")
-static var _RE9 = J.re("data-a=\"cxgo\" data-k=\"valley\"", "")
 static var _RE10 = J.re("Watches ", "")
 static var _RE11 = J.re("You stand at", "")
 static var _RE12 = J.re("data-a=\"vsite\" data-k=\"gy0\"", "")
-static var _RE13 = J.re("data-a=\"enter\" data-k=\"0\"", "")
 static var _RE14 = J.re("dragged out of the Wolf Den", "")
 static var _RE15 = J.re("Wolf Den", "")
 static var _RE16 = J.re("until dawn", "")
@@ -4076,8 +4064,6 @@ static var _RE36 = J.re("one foe short", "")
 static var _RE37 = J.re("held a room of the crypt", "")
 static var _RE38 = J.re("in the Pit", "")
 static var _RE39 = J.re("expedition to the|beaten back", "")
-static var _RE40 = J.re("Hold the crypt", "")
-static var _RE41 = J.re("Expedition: ", "")
 static var _RE42 = J.re("Your apprentice Fenn speaks for you here", "")
 static var _RE43 = J.re("Ashmouth, Lv \\+1 \\(on the road\\)", "")
 static var _RE44 = J.re("class=\"v-nem-n\"", "")
@@ -4089,7 +4075,6 @@ static var _RE49 = J.re("fights beside you for Miller's Ford", "")
 static var _RE50 = J.re("shamed Miller's Ford's champion", "")
 static var _RE51 = J.re("wins this one", "")
 static var _RE52 = J.re("dies in the sand", "")
-static var _RE53 = J.re("Take nemeses alive|Taking nemeses alive", "")
 static var _RE54 = J.re("You know its trick now", "")
 static var _RE55 = J.re("loved the spectacle", "")
 static var _RE56 = J.re("saw your strength", "")

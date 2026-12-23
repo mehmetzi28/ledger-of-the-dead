@@ -61,17 +61,6 @@ static func fnExists(name = null) -> bool:
 				for m in sc.get_script_method_list(): _FN_NAMES[m["name"]] = true
 	return _FN_NAMES.has(J.s(name))
 
-# The source text of a Home page's drawer (HOME_PANEL[k] in ui_screens.gd): the JS test read String(fn);
-# a Godot lambda prints as "<anonymous lambda>", so it is read from the script's own source.
-static func panelSource(k = null) -> String:
-	var src: String = load("res://game/ui_screens.gd").source_code
-	var m := RegEx.create_from_string("\"" + J.s(k) + "\": (_f\\d+)[,}]").search(src)
-	if m == null: return ""
-	var at := src.find("\tvar " + m.get_string(1) + " = func")
-	if at < 0: return ""
-	var nx := src.find("\n\tvar _f", at + 1)
-	return src.substr(at, (nx if nx > 0 else src.length()) - at)
-
 static func test(name = null, fn = null):
 	return J.mc_push(TESTS, {"name": name, "fn": fn})
 

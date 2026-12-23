@@ -388,7 +388,6 @@ static func u32(v) -> int: return i32(v) & 0xFFFFFFFF
 static func bor(a, b) -> float: return float(i32(i32(a) | i32(b)))
 static func band(a, b) -> float: return float(i32(i32(a) & i32(b)))
 static func bxor(a, b) -> float: return float(i32(i32(a) ^ i32(b)))
-static func shl(a, b) -> float: return float(i32((i32(a) << (u32(b) & 31)) & 0xFFFFFFFF))
 static func shr(a, b) -> float: return float(i32(a) >> (u32(b) & 31))
 static func ushr(a, b) -> float: return float(u32(a) >> (u32(b) & 31))
 
@@ -439,7 +438,6 @@ static func m_random() -> float:
 	return 0.0 if v == null else n(v)   # a stub that returns null: null * 100 is 0 in JavaScript
 static func m_sin(x = null) -> float: return sin(n(x))
 static func m_cos(x = null) -> float: return cos(n(x))
-static func m_atan2(a = null, b = null) -> float: return atan2(n(a), n(b))
 static func m_exp(x = null) -> float: return exp(n(x))
 static func m_log(x = null) -> float:
 	var v := n(x)
@@ -756,8 +754,6 @@ static func fcall(f, args: Array) -> Variant:   # f(...args)
 	var k := c.get_argument_count()
 	if args.size() > k: return c.callv(args.slice(0, k))
 	return c.callv(args)
-
-static func new_call(f, args: Array) -> Variant: return fcall(f, args)
 
 static var _MT := {}
 static func _methods() -> Dictionary:

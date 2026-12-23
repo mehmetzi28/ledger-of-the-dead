@@ -1304,7 +1304,6 @@ static func _top():
 			else: J.sk(L_GameData.S, "code", {"c": L_GamePlaylog.chEncode(5.0, false, {}), "s": 5.0})
 			J.call_static("localStorage", "setItem", [L_GamePlaylog.CH_HIST_KEY, J.call_static("JSON", "stringify", [[{"c": J.g((L_GameData.S.get("code") if L_GameData.S is Dictionary else J.g(L_GameData.S, "code")), "c"), "day": 3.0, "lvl": 5.0, "gates": 1.0, "tower": 0.0, "iron": null}]])])
 			h_2 = J.fcall(renderAll_3, ["rec"])
-			var _t129 = J.mc_includes(h_2, J.g((L_GameData.S.get("code") if L_GameData.S is Dictionary else J.g(L_GameData.S, "code")), "c"))
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "settings"
 			else: J.sk(L_UiIcons.ui, "tab", "settings")
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
@@ -1415,7 +1414,6 @@ static var _RE20 = J.re("Tunnel Rat", "")
 static var _RE21 = J.re("Actions a fight", "")
 static var _RE22 = J.re("Doors chosen", "")
 static var _RE23 = J.re("Never opened", "")
-static var _RE24 = J.re("Export play log", "")
 static var _RE25 = J.re("id=\"ngcode\"", "")
 static var _RE26 = J.re("not valid", "")
 static var _RE27 = J.re("Rules: Ironman", "")

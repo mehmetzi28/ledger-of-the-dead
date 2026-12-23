@@ -58,7 +58,6 @@ static var FM_APO_HYMN = null
 static var FM_APO_PANDEMIC = null
 static var FORMS = null
 static var FORM_IDS = null
-static var FORM_TINT = null
 
 static func _top():
 	PHYL_ON = true
@@ -206,7 +205,6 @@ static func _top():
 			return J.eq((x_1.get("id") if x_1 is Dictionary else J.g(x_1, "id")), ("form_" + J.s(k_2)))
 		J.si(L_GameFaithStory.STORY_BY, ("form_" + J.s(k_2)), J.mc_find(L_GameFaithStory.STORY, _f30))
 	J.mc_forEach(FORM_IDS, _f29)
-	FORM_TINT = {"lich": 11060479.0, "blood": 16751246.0, "colossus": 15392708.0, "saint": 16769696.0, "herald": 12574860.0}
 
 static func corr():
 	return (J.g(L_GameData.S.get("player"), "corr") if ((((PHYL_ON is Array or PHYL_ON is Dictionary or (PHYL_ON and PHYL_ON == PHYL_ON)) and (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))) and J.t(L_GameData.S.get("player"))) and J.is_finite_(J.g(L_GameData.S.get("player"), "corr"))) else 0.0)
@@ -808,10 +806,6 @@ static func phylEnding(k = null):
 	if J.gt(c, CORR_HUNGER):
 		return "The Ledger's Own: the name you write on the last page is the one it gave you, not the one you were born with. The book closes around you like a hand."
 	return ""
-
-static func formTint():
-	var _t1 = J.gi(FORM_TINT, formOf())
-	return (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else 16777215.0)
 
 static var _RE0 = J.re("^The ", "")
 static var _RE1 = J.re("^A ", "")

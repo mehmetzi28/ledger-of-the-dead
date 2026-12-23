@@ -5,7 +5,6 @@ extends RefCounted
 static var DT_FX = null
 static var KIT_FX = null
 static var BOSS_CUE = null
-static var CUE_AT = null
 static var ROLE_GLOW = null
 static var STAGE_LOOK = null
 
@@ -13,7 +12,6 @@ static func _top():
 	DT_FX = J.data("fx_cues", "DT_FX")
 	KIT_FX = J.data("fx_cues", "KIT_FX")
 	BOSS_CUE = J.data("fx_cues", "BOSS_CUE")
-	CUE_AT = {"p": "you", "all": "your whole side", "front": "your front row", "back": "your back row", "one": "one of your minions", "foes": "its own side", "self": "itself"}
 	ROLE_GLOW = {"vanguard": "#c9b98f", "striker": "#e5776a", "mender": "#9fd47a", "reaper": "#d3a64d", "hexer": "#b8a48c"}
 	STAGE_LOOK = [null, {"ol": 1.0}, {"ol": 1.0, "glow": 1.0}, {"ol": 1.0, "glow": 1.0, "big": 1.1, "motes": 1.0}, {"ol": 1.0, "glow": 1.0, "big": 1.1, "motes": 1.0, "halo": 1.0}]
 
@@ -87,4 +85,3 @@ static func evoLook(o = null):
 	if J.t((L_.get("glow") if L_ is Dictionary else J.g(L_, "glow"))):
 		J.mc_push(f, (("drop-shadow(0 0 3px " + J.s((J.gi(ROLE_GLOW, (o.get("role") if o is Dictionary else J.g(o, "role"))) if J.t(J.gi(ROLE_GLOW, (o.get("role") if o is Dictionary else J.g(o, "role")))) else "#c9b98f"))) + ")"))
 	return {"cls": (" st" + J.s(st)), "style": ("filter:" + J.mc_join(f, " ")), "pre": ((("<g transform=\"translate(32 36) scale(" + J.s((L_.get("big") if L_ is Dictionary else J.g(L_, "big")))) + ") translate(-32 -36)\">") if J.t((L_.get("big") if L_ is Dictionary else J.g(L_, "big"))) else ""), "post": ((("</g>" if J.t((L_.get("big") if L_ is Dictionary else J.g(L_, "big"))) else "") + ((("<g class=\"motes\" fill=\"" + J.s((J.gi(ROLE_GLOW, (o.get("role") if o is Dictionary else J.g(o, "role"))) if J.t(J.gi(ROLE_GLOW, (o.get("role") if o is Dictionary else J.g(o, "role")))) else "#c9b98f"))) + "\"><circle cx=\"8\" cy=\"40\" r=\"1.4\"/><circle cx=\"57\" cy=\"30\" r=\"1.2\"/><circle cx=\"12\" cy=\"18\" r=\"1\"/><circle cx=\"54\" cy=\"52\" r=\"1.3\"/></g>") if J.t((L_.get("motes") if L_ is Dictionary else J.g(L_, "motes"))) else "")) + ("<ellipse class=\"halo\" cx=\"32\" cy=\"3\" rx=\"13\" ry=\"3.2\" fill=\"none\" stroke=\"#d3a64d\" stroke-width=\"2.2\"/>" if J.t((L_.get("halo") if L_ is Dictionary else J.g(L_, "halo"))) else ""))}
-
