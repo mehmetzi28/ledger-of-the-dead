@@ -77,6 +77,7 @@ triangles a stone, cutting one shape from another); `make.py`, `arms.py` and `to
 | O10b | The 78 item pictures: a model of each (`dev/blender/items.py`), photographed by `dev/items.gd`; only the photographs are kept | done |
 | O11 | Packs out: their files are all gone, and so is the code that drew boxes and cylinders when a pack was missing; every scene now counts on our own models. The town page shows photographs of our own buildings (`dev/items.gd -- --town`) | done |
 | O12 | Fewer repeats (`dev/blender/kin_rooms.py`, `kin_land.py`): about 140 more environment models as kin of the ones seen most: paving for each gate (tiles, slabs, boards, rutted earth, grave slabs), twelve wall bays, five pillars, stores, bones, lights, grave markers, trees and growth, houses, town wall, lamps, fences; and no two rooms of a gate dressed alike | done |
+| O13 | The Ashen Barrow by night (`dev/blender/night_barrow.py`): four bays of burnt standing stones (plain, carved, hot at the seams, fallen in), the lintel, the oath table, the split floor and what looks out of it, the woodpile, the cold spring, the last fire | done |
 
 ## Who wears what (`scripts/kaykit.gd`)
 
