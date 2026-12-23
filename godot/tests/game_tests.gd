@@ -276,11 +276,15 @@ static func renderAll(where = null):
 	var town := J.eq(J.g(L_GameData.S, "mode"), "town")
 	var h := J.s(L_UiScreens.townHTML() if town else L_Inside.mainHTML())
 	if town: h += J.s(L_UiPanels.goalsHTML()) + J.s(L_UiPanels.statusHTML())
-	var said := PackedStringArray([h])
-	_said(L_Screens.data(), said)
-	h = "\n".join(said)
+	h = shown(h)
 	cleanHTML(h, where)
 	return h.replace("·", "&middot;").replace("→", "&rarr;").replace("−", "&minus;")
+
+## A piece of a page with what the native screens in it say and offer.
+static func shown(h) -> String:
+	var said := PackedStringArray([J.s(h)])
+	_said(L_Screens.data(), said)
+	return "\n".join(said)
 
 static func _said(v, out: PackedStringArray) -> void:
 	if v is String:

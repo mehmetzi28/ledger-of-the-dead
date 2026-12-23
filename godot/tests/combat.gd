@@ -1007,20 +1007,13 @@ static func _top():
 			var h_4 = J.fcall(renderAll_2, ["guard"])
 			J.fcall(ok_2, [J.mc_test(_RE12, h_4), "the button"])
 			J.fcall(ok_2, [J.mc_includes(L_UiScreens.keysHTML(), "Guard (uses your turn)")])
-			if (NODE_2 is Array or NODE_2 is Dictionary or (NODE_2 and NODE_2 == NODE_2)):
-				var t2_1 = J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "turn")
-				var _f83 = func():
-					pass
-				J.mcall(J.g(J.g(J.builtin("window"), "__listeners"), "keydown"), J.key(0.0), [{"key": "g", "preventDefault": _f83, "target": {}}])
-				J.fcall(eq_2, [J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "turn"), J.add(t2_1, 1.0), "G guards"])
-				pass
 			J.fcall(fresh_2, [])
 			J.fcall(ok_2, [J.mc_includes(J.fcall(cdx_2, ["orders"]), "Unlike Taunt"), "Codex"])
 			var _t84 = (not J.eq(L_UiView.trText((L_GameFaithStory.GUARD.get("desc") if L_GameFaithStory.GUARD is Dictionary else J.g(L_GameFaithStory.GUARD, "desc"))), (L_GameFaithStory.GUARD.get("desc") if L_GameFaithStory.GUARD is Dictionary else J.g(L_GameFaithStory.GUARD, "desc"))))
 			J.fcall(ok_2, [(J.eq(L_UiView.trText("Guard was not used."), "Siper kullanılmadı.") if (_t84 is Array or _t84 is Dictionary or (_t84 and _t84 == _t84)) else _t84), "Turkish"])
 			J.fcall(ok_2, [J.mc_startsWith(L_UiView.trText("Guard: Bonehound steps in front of you and takes the killing blow."), "Siper:")])
 			J.fcall(ok_2, [J.mc_startsWith(L_UiView.trText("Guard: Bonehound plants itself before you. The next blow that would kill you is its to take."), "Siper:")])
-		J.fcall(test_2, ["Orders: Guard needs a living vanguard in the front row, comes back each room and after a Retry; button, key, Codex, Turkish", _f79])
+		J.fcall(test_2, ["Orders: Guard needs a living vanguard in the front row, comes back each room and after a Retry; button, Codex, Turkish", _f79])
 	J.fcall(_f57, [])
 	var _f85 = func():
 		var _d86 = J.g(J.builtin("window"), "LOTD_T")

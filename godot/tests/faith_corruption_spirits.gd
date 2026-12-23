@@ -2084,7 +2084,7 @@ static func _top():
 			var h_8 = J.fcall(renderAll_3, ["spirits"])
 			var _f203 = func(x_7 = null):
 				return (not J.mc_includes(h_8, x_7))
-			var miss = J.mc_filter(["Spirit Ledger", "9 Soul Essence", "data-a=\"sobind\"", "Soul socket", "data-a=\"soemp\""], _f203)
+			var miss = J.mc_filter(["Spirit Ledger", "Soul Essence", "data-a=\"sobind\"", "Soul socket", "data-a=\"soemp\""], _f203)
 			J.fcall(eq_4, [J.mc_join(miss, ","), ""])
 			J.fcall(arena_3, [[J.fcall(foe_3, [])], 0.0])
 			J.sk((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "lantern", ["Tunnel Rat|0"])

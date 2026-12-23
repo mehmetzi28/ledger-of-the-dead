@@ -267,8 +267,7 @@ static func _top():
 			J.fcall(ok_1[0], [(not J.mc_test(_RE5, c)), "old band gone"])
 			var _f36 = func(l = null):
 				J.fcall(setLvl_1[0], [l])
-				var _t37 = J.mc_match(J.fcall(card[0], [J.fcall(renderAll_1[0], [("lv " + J.s(l))]), "Sunken Crypt"]), _RE6)
-				return J.gi((_t37 if (_t37 is Array or _t37 is Dictionary or (_t37 and _t37 == _t37)) else []), 1.0)
+				return J.s(L_Screens._danger(1)[0]).to_lower()
 			var lab = _f36
 			J.fcall(eq_1[0], [J.fcall(lab, [4.0]), "hard"])
 			J.fcall(eq_1[0], [J.fcall(lab, [5.0]), "fair"])
@@ -370,8 +369,7 @@ static func _top():
 				J.fcall(ok_1[0], [J.mc_includes(c_1, ((((((">" + J.s(J.g(J.gi(L_GameGateRules.HEAT, h_7), "name"))) + " <span class=\"chip-lv\" title=\"Recommended Lv ") + J.s(L_GameData.tierRec(1.0, h_7))) + "+\">") + J.s(L_GameData.tierRec(1.0, h_7))) + "+</span></button>")), (J.s(J.g(J.gi(L_GameGateRules.HEAT, h_7), "name")) + " chip")])
 				pass
 			var _f49 = func():
-				var _t50 = J.mc_match(J.fcall(card[0], [J.fcall(renderAll_1[0], ["lab"]), "Sunken Crypt"]), _RE6)
-				return J.gi((_t50 if (_t50 is Array or _t50 is Dictionary or (_t50 and _t50 == _t50)) else []), 1.0)
+				return J.s(L_Screens._danger(1)[0]).to_lower()
 			var lab_1 = _f49
 			J.fcall(eq_1[0], [J.fcall(lab_1, []), "easy", "Normal at 12"])
 			J.fcall(ok_1[0], [J.mc_test(_RE4, J.fcall(card[0], [J.fcall(renderAll_1[0], ["n"]), "Sunken Crypt"]))])

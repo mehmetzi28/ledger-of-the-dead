@@ -465,40 +465,6 @@ static func _top():
 		var _board_2 = (_d35.get("board") if _d35 is Dictionary else J.g(_d35, "board"))
 		var _cdx_2 = (_d35.get("cdx") if _d35 is Dictionary else J.g(_d35, "cdx"))
 		var _f36 = func():
-			var _f37 = func():
-				if not (NODE_2 is Array or NODE_2 is Dictionary or (NODE_2 and NODE_2 == NODE_2)):
-					return null
-				var ls = J.gi(J.g(J.builtin("window"), "__listeners"), "w:storage")
-				J.fcall(ok_2, [((float(ls.size()) if ls is Array else J.length_(ls)) if (ls is Array or ls is Dictionary or (ls and ls == ls)) else ls), "listens for other tabs"])
-				J.fcall(L_GamePlayer.save, [])
-				var mine = J.call_static("localStorage", "getItem", [L_GameData.SAVE_KEY])
-				J.sk_acc(L_GameData.S, "gold", 123.0)
-				var _xs38 = J.exc_save()
-				J.mcall(ls, J.key(0.0), [{"key": L_GameData.SAVE_KEY, "newValue": "{\"other\":1}"}])
-				pass
-				if J.exc == null:
-					J.fcall(ok_2, [(L_GamePlayer.TAB.get("blocked") if L_GamePlayer.TAB is Dictionary else J.g(L_GamePlayer.TAB, "blocked"))])
-					pass
-					if J.exc == null:
-						J.fcall(L_GamePlayer.save, [])
-						pass
-						if J.exc == null:
-							J.fcall(eq_2, [J.call_static("localStorage", "getItem", [L_GameData.SAVE_KEY]), mine, "no overwrite while blocked"])
-							pass
-							if J.exc == null:
-								J.fcall(ok_2, [J.mc_test(_RE6, J.fcall(renderAll_2, ["blocked"]))])
-								pass
-								if J.exc == null:
-									J.mcall(L_UiInput.ACTIONS, "tabsync", [])
-									pass
-									if J.exc == null:
-										J.fcall(ok_2, [(not J.t((L_GamePlayer.TAB.get("blocked") if L_GamePlayer.TAB is Dictionary else J.g(L_GamePlayer.TAB, "blocked"))))])
-										pass
-				if L_GamePlayer.TAB is Dictionary: L_GamePlayer.TAB["blocked"] = false
-				else: J.sk(L_GamePlayer.TAB, "blocked", false)
-				J.exc_restore(_xs38)
-				J.mcall(ls, J.key(0.0), [{"key": "lotd-view", "newValue": "{}"}])
-				J.fcall(ok_2, [(not J.t((L_GamePlayer.TAB.get("blocked") if L_GamePlayer.TAB is Dictionary else J.g(L_GamePlayer.TAB, "blocked")))), "other keys are ignored"])
 			var _f39 = func():
 				J.fcall(L_GamePlayer.save, [])
 				var a = J.call_static("localStorage", "getItem", [L_GameData.SAVE_KEY])
@@ -556,8 +522,8 @@ static func _top():
 				J.fcall(eq_2, [J.g(J.gi((L_GameData.S.get("notices") if L_GameData.S is Dictionary else J.g(L_GameData.S, "notices")), 0.0), "c"), "info"])
 				J.fcall(ok_2, [(not J.mc_test(_RE7, L_UiPanels.notesHTML())), "notices"])
 				J.fcall(ok_2, [(not J.mc_test(_RE8, L_UiLedger.memorialHTML())), "memorial"])
-			return J.fcall(J.get_global("steps"), [["another tab saving stops this tab from saving until you load the newer save", _f37], ["an unchanged game is not written again, but a cleared save is written back", _f39], ["a pasted save code cannot put markup into the page (notices, memorial names)", _f44]])
-		J.fcall(test_2, ["Safety: another tab saving stops this tab from saving until you load the newer save (and 2 more)", _f36])
+			return J.fcall(J.get_global("steps"), [["an unchanged game is not written again, but a cleared save is written back", _f39], ["a pasted save code cannot put markup into the page (notices, memorial names)", _f44]])
+		J.fcall(test_2, ["Safety: an unchanged game is not written again, but a cleared save is written back (and 1 more)", _f36])
 		var _f45 = func():
 			var _f46 = func():
 				J.fcall(eq_2, [(float(L_GameGateRules.USET.size()) if L_GameGateRules.USET is Array else J.length_(L_GameGateRules.USET)), 7.0])

@@ -925,8 +925,6 @@ static func _top():
 			J.fcall(ok_3, [not J.t(L_GameData.S.get("faith")), "and the second press does it"])
 		])
 		J.fcall(test_3, ["Bug hunt 8 (Dec 23): an answer the open page does not show is said by the client, once", func():
-			var was: bool = L_Screens.native
-			L_Screens.native = true
 			LT_GameTests.fresh()
 			L_GameData.S["faith"] = {"id": "ulm", "day": 1.0, "dev": 5.0, "cv": 0.0}
 			L_GameData.S["trophies"] = {"Tunnel Rat": 2.0}
@@ -939,7 +937,6 @@ static func _top():
 			L_Inside.press("selltro", "Tunnel Rat")
 			J.fcall(eq_3, [L_GameData.S.trophies["Tunnel Rat"], 1.0, "sold"])
 			J.fcall(eq_3, [L_Inside.state().get("say"), null, "the market page shows this one itself"])
-			L_Screens.native = was
 		])
 	J.fcall(_f56, [])
 

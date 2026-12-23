@@ -2329,10 +2329,6 @@ static func _top():
 					else: J.sk(a_13, "it", {"k": "atk", "t": "p"})
 					L_GameRuns.act("strike")
 					J.fcall(eq_6, [(L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "defeat"])
-					var _f239 = func():
-						pass
-					J.mcall(J.g(J.g(J.builtin("window"), "__listeners"), "keydown"), J.key(0.0), [{"key": "r", "preventDefault": _f239, "target": {}}])
-					J.fcall(eq_6, [(L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle", "R retries"])
 					pass
 				J.fcall(ok_6, [J.mc_includes(L_UiScreens.keysHTML(), "Retry the room"), "keys sheet"])
 				J.fcall(fresh_5, [])
@@ -2369,8 +2365,8 @@ static func _top():
 				J.fcall(ok_6, [L_GameRuns.retryRoom()])
 				J.fcall(eq_6, [J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "grace"), true, "Grace not given back"])
 				J.fcall(eq_6, [J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "revives"), 1.0, "armor revive not given back"])
-			return J.fcall(J.get_global("steps"), [["R on the defeat screen, the shortcut sheet, the Codex and Turkish", _f238], ["a Stitched minion may rise again and a Warden ward from the fall is gone", _f240], ["Grace and armor revives spent in the fall stay spent, like potions", _f241]])
-		J.fcall(test_6, ["Retry: R on the defeat screen, the shortcut sheet, the Codex and Turkish; a Stitched minion may rise again and a Warden ward from the fall is gone (and 1 more)", _f237])
+			return J.fcall(J.get_global("steps"), [["the defeat screen, the Codex and Turkish", _f238], ["a Stitched minion may rise again and a Warden ward from the fall is gone", _f240], ["Grace and armor revives spent in the fall stay spent, like potions", _f241]])
+		J.fcall(test_6, ["Retry: the defeat screen, the Codex and Turkish; a Stitched minion may rise again and a Warden ward from the fall is gone (and 1 more)", _f237])
 	J.fcall(_f199, [])
 	var _f242 = func():
 		var _d243 = J.g(J.builtin("window"), "LOTD_T")

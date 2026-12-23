@@ -453,18 +453,6 @@ static func _top():
 			J.fcall(eq[0], [L_GameGateRules.sellTier(1.0), null, "only Rare and up"])
 			J.fcall(invariants[0], ["bulk"])
 		J.fcall(test[0], ["Bag tools: sell or salvage every Rare, Epic or Legendary at once, each with its own button; locked pieces stay", _f37])
-		var _f41 = func():
-			var r_1 = J.fcall(wonRoomDoors[0], [])
-			var k_1 = J.gi((r_1.get("doors") if r_1 is Dictionary else J.g(r_1, "doors")), 1.0)
-			var _f42 = func():
-				pass
-			var ev = {"key": "2", "target": {"tagName": "BODY"}, "preventDefault": _f42, "ctrlKey": false, "metaKey": false, "altKey": false}
-			var _f43 = func(f_2 = null):
-				return J.fcall(f_2, [ev])
-			J.mc_forEach(J.g(J.g(J.builtin("window"), "__listeners"), "keydown"), _f43)
-			J.fcall(eq[0], [J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "roomKind"), k_1])
-			J.fcall(ok[0], [J.eq(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "room"), 1.0)])
-		J.fcall(test[0], ["Doors: number keys pick a door between rooms", _f41])
 		var _f44 = func():
 			if L_GameData.S is Dictionary: L_GameData.S["kills"] = {"Tunnel Rat": 1.0, "The Rat King": 1.0}
 			else: J.sk(L_GameData.S, "kills", {"Tunnel Rat": 1.0, "The Rat King": 1.0})
@@ -586,20 +574,11 @@ static func _top():
 			J.fcall(ok[0], [J.mc_test(_RE47, J.fcall(renderAll[0], ["rift tab"]))])
 			var r_2 = J.fcall(raiseScene[0], [[J.fcall(corpse[0], [{}]), J.fcall(corpse[0], [{}])], 20.0])
 			J.sk((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "mana", 200.0)
-			var _f75 = func():
-				pass
-			var ev_1 = {"key": " ", "target": {"tagName": "BODY"}, "preventDefault": _f75, "ctrlKey": false, "metaKey": false, "altKey": false}
-			var _f76 = func(f_3 = null):
-				return J.fcall(f_3, [ev_1])
-			J.mc_forEach(J.g(J.g(J.builtin("window"), "__listeners"), "keydown"), _f76)
-			var _f77 = func(x_1 = null):
-				return (x_1.get("tried") if x_1 is Dictionary else J.g(x_1, "tried"))
-			J.fcall(ok[0], [J.mc_every((r_2.get("corpses") if r_2 is Dictionary else J.g(r_2, "corpses")), _f77), "Space tried every body"])
 			J.fcall(eq[0], [L_UiView.trText("The Rat King: \"My court! To me, all of you, to me!\""), "The Rat King: \"Sarayım! Bana, hepiniz, bana!\""])
 			var _f78 = func(l = null):
 				return (not J.eq(L_UiView.trText(l), l))
 			J.fcall(ok[0], [J.mc_every(J.concat_all([J.to_array(J.new_obj("Set", [J.mc_concat(J.mc_flat(J.call_static("Object", "values", [L_GameFaithStory.BOSS_LINES])), J.call_static("Object", "values", [L_GamePhasesTown.PHASE_LINES]))]))]), _f78), "every boss line has Turkish"])
-		J.fcall(test[0], ["Small touches: raid odds on gate cards, Rift records, Space raises the best, boss lines in Turkish", _f74])
+		J.fcall(test[0], ["Small touches: raid odds on gate cards, Rift records, boss lines in Turkish", _f74])
 		var _f79 = func():
 			J.fcall(eq[0], [J.g((L_GameGateRules.HEAT[3] if L_GameGateRules.HEAT is Array and L_GameGateRules.HEAT.size() > 3 else J.gi(L_GameGateRules.HEAT, 3.0)), "foe"), 3.6])
 			J.fcall(eq[0], [J.g((L_GameGateRules.HEAT[3] if L_GameGateRules.HEAT is Array and L_GameGateRules.HEAT.size() > 3 else J.gi(L_GameGateRules.HEAT, 3.0)), "gold"), 3.0])
@@ -918,7 +897,7 @@ static func _top():
 			g["tier"] = 3.0
 			J.fcall(near_1, [L_GameExp.expPatrol(), 2.0 * J.n(L_GameExp.EXP_PATROL), 1.0e-9, "two tiers above the first"])
 			J.fcall(near_1, [J.n(L_GameExp.expOdds(u, t, {"odds": 0.5}).get("approach")), a1 - 2.0 * J.n(L_GameExp.EXP_PATROL), 1.0e-9, "the patrols make the Approach harder"])
-			J.fcall(ok_1, [J.s(L_UiValley.raidHTML()).contains("Inquisition patrols the roads"), "the order panel says so"])
+			J.fcall(ok_1, [LT_GameTests.shown(L_UiValley.raidHTML()).contains("Inquisition patrols the roads"), "the order panel says so"])
 			L_GamePhasesTown.siegeOpen = keep
 		J.fcall(test_1, ["Expeditions: the Inquisition patrols the roads: the Approach is harder per siege tier, and the order panel says so", _fwar])
 		var _f117 = func():

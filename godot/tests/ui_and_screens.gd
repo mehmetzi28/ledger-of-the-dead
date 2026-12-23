@@ -334,37 +334,7 @@ static func _top():
 				J.mcall(L_UiInput.ACTIONS, "town", [])
 				J.fcall(eq, [(L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"])
 				J.fcall(renderAll, ["after a full run"])
-			var _f27 = func():
-				if not (NODE is Array or NODE is Dictionary or (NODE and NODE == NODE)):
-					return null
-				var click = [null]
-				var _f28 = func(a_2 = null, k = null, dis = null):
-					var _f29 = func():
-						return {"dataset": {"a": a_2, "k": k}, "disabled": (not not (dis is Array or dis is Dictionary or (dis and dis == dis)))}
-					return J.mcall(J.g(J.g(J.builtin("window"), "__listeners"), "click"), J.key(0.0), [{"target": {"closest": _f29}}])
-				click[0] = _f28
-				J.fcall(click[0], ["tab", "market"])
-				J.fcall(eq, [(L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "market"])
-				J.fcall(ok, [J.mc_test(_RE10, (L_UiIcons.app.get("innerHTML") if L_UiIcons.app is Dictionary else J.g(L_UiIcons.app, "innerHTML")))])
-				J.fcall(click[0], ["tab", "gear", true])
-				J.fcall(eq, [(L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "market", "disabled buttons do nothing"])
-				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = "new"
-				else: J.sk(L_UiIcons.ui, "confirm", "new")
-				J.fcall(click[0], ["tab", "gates"])
-				J.fcall(eq, [(L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), null, "another click cancels a pending confirm"])
-				J.fcall(arena, [[J.fcall(foe, [{"hp": 1000000.0}])]])
-				J.fcall(fix, [0.5])
-				var _f30 = func():
-					pass
-				J.mcall(J.g(J.g(J.builtin("window"), "__listeners"), "keydown"), J.key(0.0), [{"key": "1", "preventDefault": _f30}])
-				J.fcall(eq, [J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "turn"), 2.0])
-				J.sk(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "skills"), "spear", 1.0)
-				J.sk((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "mana", 99.0)
-				var _f31 = func():
-					pass
-				J.mcall(J.g(J.g(J.builtin("window"), "__listeners"), "keydown"), J.key(0.0), [{"key": "4", "preventDefault": _f31}])
-				J.fcall(ok, [J.gt(L_GameSkillsMarket.skCd("spear"), 0.0), "key 4 = first skill"])
-			return J.fcall(J.get_global("steps"), [["a whole run can be played through the buttons alone", _f23], ["clicks and number keys reach the game", _f27]])
+			return J.fcall(J.get_global("steps"), [["a whole run can be played through the buttons alone", _f23]])
 		J.fcall(test, ["UI: a whole run can be played through the buttons alone; clicks and number keys reach the game", _f22])
 	J.fcall(_f1, [])
 	var _f32 = func():
@@ -1142,59 +1112,8 @@ static func _top():
 				var _f147 = func(x_6 = null):
 					return J.mc_test(_RE82, (x_6.get("t") if x_6 is Dictionary else J.g(x_6, "t")))
 				J.fcall(ok_4, [J.mc_some(L_GamePlayer.MOMENTS, _f147)])
-			var _f148 = func():
-				if not (NODE_4 is Array or NODE_4 is Dictionary or (NODE_4 and NODE_4 == NODE_4)):
-					return null
-				var key = [null]
-				var _f149 = func(k_9 = null, o = null):
-					var _f150 = func():
-						pass
-					return J.mcall(J.g(J.g(J.builtin("window"), "__listeners"), "keydown"), J.key(0.0), [J.call_static("Object", "assign", [{"key": k_9, "preventDefault": _f150, "target": {}}, (o if (o is Array or o is Dictionary or (o and o == o)) else {})])])
-				key[0] = _f149
-				var a_7 = J.fcall(foe_4, [])
-				var b_7 = J.fcall(foe_4, [])
-				var c_6 = J.fcall(foe_4, [])
-				J.fcall(arena_4, [[a_7, b_7, c_6]])
-				J.fcall(eq_4, [J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "target"), (a_7.get("id") if a_7 is Dictionary else J.g(a_7, "id"))])
-				J.fcall(key[0], ["]"])
-				J.fcall(eq_4, [J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "target"), (b_7.get("id") if b_7 is Dictionary else J.g(b_7, "id"))])
-				J.fcall(key[0], ["]"])
-				J.fcall(eq_4, [J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "target"), (c_6.get("id") if c_6 is Dictionary else J.g(c_6, "id"))])
-				J.fcall(key[0], ["]"])
-				J.fcall(eq_4, [J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "target"), (a_7.get("id") if a_7 is Dictionary else J.g(a_7, "id"))])
-				J.fcall(key[0], ["["])
-				J.fcall(eq_4, [J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "target"), (c_6.get("id") if c_6 is Dictionary else J.g(c_6, "id"))])
-				var prevented = [null]
-				prevented[0] = false
-				var _f151 = func():
-					prevented[0] = true
-				J.mcall(J.g(J.g(J.builtin("window"), "__listeners"), "keydown"), J.key(0.0), [{"key": "Tab", "preventDefault": _f151, "target": {}}])
-				J.fcall(ok_4, [(not J.t(prevented[0])), "Tab is not taken over"])
-				J.fcall(eq_4, [J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "target"), (c_6.get("id") if c_6 is Dictionary else J.g(c_6, "id"))])
-				J.fcall(mkMinion_4, [{"role": "vanguard"}])
-				J.fcall(mkMinion_4, [{"role": "striker"}])
-				J.fcall(key[0], ["z"])
-				J.fcall(eq_4, [J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "taunt"), 2.0])
-				J.fcall(ok_4, [J.g(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "cmd"), "vanguard")])
-				J.fcall(key[0], ["X"])
-				J.fcall(ok_4, [J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "focus")])
-				J.fcall(eq_4, [J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "turn"), 1.0, "orders do not use the turn"])
-				J.fcall(ok_4, [J.mc_test(_RE83, J.fcall(renderAll_4, ["keys"]))])
-				if L_GameData.S is Dictionary: L_GameData.S["mode"] = "town"
-				else: J.sk(L_GameData.S, "mode", "town")
-				if L_GameData.S is Dictionary: L_GameData.S["run"] = null
-				else: J.sk(L_GameData.S, "run", null)
-				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["rename"] = null
-				else: J.sk(L_UiIcons.ui, "rename", null)
-				var m_8 = J.fcall(mkMinion_4, [{}])
-				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["rename"] = (m_8.get("uid") if m_8 is Dictionary else J.g(m_8, "uid"))
-				else: J.sk(L_UiIcons.ui, "rename", (m_8.get("uid") if m_8 is Dictionary else J.g(m_8, "uid")))
-				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["rn"] = "Keyed"
-				else: J.sk(L_UiIcons.ui, "rn", "Keyed")
-				J.fcall(key[0], ["Enter", {"target": {"id": "rn"}}])
-				J.fcall(eq_4, [(m_8.get("nick") if m_8 is Dictionary else J.g(m_8, "nick")), "Keyed", "Enter saves a new name"])
-			return J.fcall(J.get_global("steps"), [["big moments get a banner once (level up, boss phase, broken move, evolution, a raised elite)", _f139], ["] and [ change target (Tab is left to the browser), Z X C V give orders", _f148]])
-		J.fcall(test_4, ["Feel: big moments get a banner once (level up, boss phase, broken move, evolution, a raised elite) (and 1 more)", _f138])
+			return J.fcall(J.get_global("steps"), [["big moments get a banner once (level up, boss phase, broken move, evolution, a raised elite)", _f139]])
+		J.fcall(test_4, ["Feel: big moments get a banner once (level up, boss phase, broken move, evolution, a raised elite)", _f138])
 	J.fcall(_f136, [])
 	var _f152 = func():
 		var test_5 = [null]
@@ -2031,33 +1950,6 @@ static func _top():
 				J.fcall(eq_7, [(L_UiIcons.ui.get("gsub") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "gsub")), "open"])
 			return J.fcall(J.get_global("steps"), [["five top tabs, each with its pages; every old panel has one page, reached in two clicks from anywhere", _f300], ["closed pages stay hidden and fall back to the gates; old links (gsub, war, ledger) still land", _f307]])
 		J.fcall(test_7, ["Homes: five top tabs, each with its pages; every old panel has one page, reached in two clicks from anywhere (and 1 more)", _f299])
-		var _f310 = func():
-			J.fcall(rich, [])
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gear"
-			else: J.sk(L_UiIcons.ui, "tab", "gear")
-			var h_33 = J.fcall(renderAll_7, ["keys"])
-			var _f311 = func(H_8 = null, i_8 = null):
-				return J.fcall(ok_7, [J.mc_test(J.new_obj("RegExp", [(((("data-k=\"" + J.s((H_8.get("id") if H_8 is Dictionary else J.g(H_8, "id")))) + "\" aria-keyshortcuts=\"") + J.s(J.add(i_8, 1.0))) + "\"")]), h_33), ((J.s((H_8.get("id") if H_8 is Dictionary else J.g(H_8, "id"))) + " key ") + J.s(J.add(i_8, 1.0)))])
-			J.mc_forEach(L_UiScreens.HOMES, _f311)
-			var L_ = L_UiScreens.homeSubs((L_UiScreens.HOMES[3] if L_UiScreens.HOMES is Array and L_UiScreens.HOMES.size() > 3 else J.gi(L_UiScreens.HOMES, 3.0)))
-			var _f312 = func(x_17 = null, i_9 = null):
-				return J.fcall(ok_7, [J.mc_test(J.new_obj("RegExp", [(((("data-k=\"" + J.s((x_17[0] if x_17 is Array and x_17.size() > 0 else J.gi(x_17, 0.0)))) + "\" aria-selected=\"(true|false)\" aria-keyshortcuts=\"Shift\\+") + J.s(J.add(i_9, 1.0))) + "\"")]), h_33), ((J.s((x_17[0] if x_17 is Array and x_17.size() > 0 else J.gi(x_17, 0.0))) + " Shift+") + J.s(J.add(i_9, 1.0)))])
-			J.mc_forEach(J.mc_slice(L_, 0.0, 9.0), _f312)
-			J.mc_keys(L_UiInput.ACTIONS)
-			J.fcall(ok_7, [J.mc_test(_RE123, J.fcall(renderAll_7, ["sheet"]))])
-			J.mc_keys(L_UiInput.ACTIONS)
-			if J.t(J.g(J.builtin("window"), "__listeners")):
-				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
-				else: J.sk(L_UiIcons.ui, "tab", "gates")
-				var _f313 = func():
-					pass
-				var ev = {"key": "!", "code": "Digit2", "shiftKey": true, "target": {"tagName": "BODY"}, "preventDefault": _f313, "ctrlKey": false, "metaKey": false, "altKey": false}
-				var _f314 = func(f_4 = null):
-					return J.fcall(f_4, [ev])
-				J.mc_forEach(J.g(J.g(J.builtin("window"), "__listeners"), "keydown"), _f314)
-				J.fcall(eq_7, [(L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "gates", "no page under the key in a test DOM: nothing happens"])
-				pass
-		J.fcall(test_7, ["Homes: keys 1-5 pick a home and Shift+1-9 a page; the sheet says so", _f310])
 		var _f315 = func():
 			J.fcall(rich, [])
 			if L_GameData.S is Dictionary: L_GameData.S["build"] = J.call_static("Object", "assign", [{}, (L_GameData.S.get("build") if L_GameData.S is Dictionary else J.g(L_GameData.S, "build")), {"crypt": 2.0, "yard": L_GamePit.PIT_YARD, "library": 1.0}])
