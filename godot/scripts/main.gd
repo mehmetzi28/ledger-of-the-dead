@@ -3652,7 +3652,7 @@ func _night_play(steps: Array) -> void:
 			"P": _night.hud.find_children("*", "Button", true, false).filter(func(b): return b.get_meta("who", "") == a)[0].pressed.emit()
 
 
-## --smoke --night=N[ --lang=tr][ --seed=S]: N nights played through the buttons on the screen, any that can be pressed;
+## --smoke --night=N[ --lang=tr][ --seed=S][ --gate=G]: N nights played through the buttons on the screen, any that can be pressed;
 ## the fights are half fought, half decided. Looks for words left in English, a screen with nothing to press, a
 ## panel off the screen, and that the title comes back with the rules as they were.
 func _night_smoke() -> void:
@@ -3671,12 +3671,15 @@ func _night_smoke() -> void:
 			if n % 3 == 0 or state.get("mode") != "town":
 				_night_end()
 				await _load_file("res://tests/fixtures/saves/%s.json" % ["day26", "day101"][n % 2])
+				load("res://game/game_data.gd").S.abbey["open"] = 1.0   # neither has found all of its keys
 				await _set_lang(_menu_lang)
 			var free: Array = NightS.GATES.keys().filter(func(g): return load("res://game/game_nights.gd").can(float(g)))
 			if n % 3 == 2 and free.has(first):   # the third is where the first was: its rooms may be held
 				gate = first
 			else:
 				gate = free[(int(opts.get("seed", 1)) + n) % free.size()]
+			if opts.has("gate"):
+				gate = int(opts.gate)
 			if n % 3 == 0:
 				first = gate
 			await _press("nightpick", str(gate))
@@ -3692,7 +3695,7 @@ func _night_smoke() -> void:
 				bad.append("the night did not begin")
 				break
 		else:
-			await _night_begin(NightS.GATES.keys()[n % NightS.GATES.size()], rnd.randi() % 1000, floori(n / float(NightS.GATES.size())))
+			await _night_begin(int(opts.gate) if opts.has("gate") else NightS.GATES.keys()[n % NightS.GATES.size()], rnd.randi() % 1000, floori(n / float(NightS.GATES.size())))
 		var idle := 0
 		var presses := 0
 		while _night.rules.over == "" and presses < 400 and bad.is_empty():
