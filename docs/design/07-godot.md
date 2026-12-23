@@ -133,7 +133,8 @@ stores the rules as compressed tokens, but still compiles them: about 14 s behin
 98,000 mentions. Since the round after C4 each rules file preloads the classes it names as consts of the same name (the
 block at its top, written by `godot/dev/preloads.py`), so each is looked up once per file: 196,700 file openings while
 an exported build compiles became 6,400. On the dev container, where a failed look-up costs almost nothing, the compile
-went from about 3.2 s to 2.6 s; Windows, where one costs far more, is still to be measured. What is left is the
+went from about 3.2 s to 2.6 s; on Mehmet's PC, where one costs far more,
+from 14.7 s to 2.2 s (`--times=bg`, 2026-12-23). What is left is the
 compiler's own work, about 20 million small allocations. Starting the compile before the title is built gained nothing.
 Once the rules are in, every page's first look takes 0.05-0.2 s, a gate 0.1-0.2 s.
 
