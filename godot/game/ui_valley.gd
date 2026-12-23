@@ -167,7 +167,7 @@ static func raidHTML():
 				var _t16 = ((not J.eq(m_2, c)) if J.t(J.eq((m_2.get("uid") if m_2 is Dictionary else J.g(m_2, "uid")), u_1)) else J.eq((m_2.get("uid") if m_2 is Dictionary else J.g(m_2, "uid")), u_1))
 				return ((not J.t(L_GameSkillsMarket.inOrder(m_2))) if (_t16 is Array or _t16 is Dictionary or (_t16 and _t16 == _t16)) else _t16)
 			return J.mc_some(pool, _f15)
-		var sel = J.mc_slice(J.mc_filter(((L_UiIcons.ui.get("rsq") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "rsq")) if J.t((L_UiIcons.ui.get("rsq") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "rsq"))) else []), _f14), 0.0, max_)
+		var sel = J.mc_slice(J.mc_filter(L_Screens.squad_now(c), _f14), 0.0, max_)
 		var _f17 = func(u_2 = null):
 			var _f18 = func(m_3 = null):
 				return J.eq((m_3.get("uid") if m_3 is Dictionary else J.g(m_3, "uid")), u_2)

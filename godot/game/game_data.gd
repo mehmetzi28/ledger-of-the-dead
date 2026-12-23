@@ -639,23 +639,19 @@ static func rollItem(id = null, atLeast = null):
 		pass
 	return (out if J.t((float(out.size()) if out is Array else J.length_(out))) else null)
 
-static func baseStat(it = null, d = null, k = null):
-	var v = ((J.gi((d.get("stats") if d is Dictionary else J.g(d, "stats")), k) if (d is Array or d is Dictionary or (d and d == d)) else d) if J.t((J.gi((d.get("stats") if d is Dictionary else J.g(d, "stats")), k) if (d is Array or d is Dictionary or (d and d == d)) else d)) else 0.0)
-	return (J.m_round((J.n(v) * (1.0 + (J.n(L_GamePhasesTown.AWAKEN_K) * J.n((it.get("aw") if it is Dictionary else J.g(it, "aw"))))))) if (((((v is Array or v is Dictionary or (v and v == v)) and (it is Array or it is Dictionary or (it and it == it))) and J.t((it.get("aw") if it is Dictionary else J.g(it, "aw")))) and J.t((d.get("uq") if d is Dictionary else J.g(d, "uq")))) and not J.t(J.gi(L_GamePhasesTown.AWAKEN_FLAT, k))) else v)
+static func baseStat(it = null, d = null, k = null) -> float:   # an item's own number k; an awakened unique's grows
+	var v = d["stats"].get(k) if J.t(d) else null
+	if not J.t(v): return 0.0
+	if J.t(it) and J.t(it.get("aw")) and J.t(d.get("uq")) and not J.t(L_GamePhasesTown.AWAKEN_FLAT.get(k)):
+		return J.m_round(J.n(v) * (1.0 + J.n(L_GamePhasesTown.AWAKEN_K) * J.n(it["aw"])))
+	return J.n(v)
 
-static func itStat(it = null, k = null):
-	var d = J.gi(ITEM, (it.get("id") if it is Dictionary else J.g(it, "id")))
-	var n = baseStat(it, d, k)
-	if J.t((it.get("ro") if it is Dictionary else J.g(it, "ro"))):
-		for r in J.iter((it.get("ro") if it is Dictionary else J.g(it, "ro"))):
-			if J.eq((r[0] if r is Array and r.size() > 0 else J.gi(r, 0.0)), k):
-				n = J.add(n, (r[1] if r is Array and r.size() > 1 else J.gi(r, 1.0)))
-				pass
-			pass
-		pass
-	if J.t((it.get("so") if it is Dictionary else J.g(it, "so"))):
-		n = J.add(n, L_GameSpirit.soStat(it, k))
-		pass
+static func itStat(it = null, k = null) -> float:   # what one item gives of number k: its own, its rolls, its bound spirit
+	var n := baseStat(it, ITEM.get(it.get("id")), k)
+	if J.t(it.get("ro")):
+		for r: Array in it["ro"]:
+			if J.eq(r[0], k): n += J.n(r[1])
+	if J.t(it.get("so")): n += J.n(L_GameSpirit.soStat(it, k))
 	return n
 
 static func itStats(it = null):
@@ -679,24 +675,21 @@ static func itStats(it = null):
 		pass
 	return o
 
-static func G__f(k = null):
-	var n = 0.0
-	if ((S is Array or S is Dictionary or (S and S == S)) and J.t((S.get("equip") if S is Dictionary else J.g(S, "equip")))):
-		for sl in J.keys((S.get("equip") if S is Dictionary else J.g(S, "equip"))):
-			var it = J.gi((S.get("equip") if S is Dictionary else J.g(S, "equip")), sl)
-			if ((it is Array or it is Dictionary or (it and it == it)) and J.t(J.gi(ITEM, (it.get("id") if it is Dictionary else J.g(it, "id"))))):
-				n = J.add(n, itStat(it, k))
-				pass
-			pass
-		pass
+static func G__f(k = null):   # what your worn gear and every other source add to number k
+	var n := 0.0
+	if S != null and J.t(S.get("equip")):
+		for sl in S["equip"]:
+			var it = S["equip"][sl]
+			if J.t(it) and ITEM.has(it.get("id")): n += itStat(it, k)
 	return J.add(n, L_GameFaithStory.xb(k))
 
 static func A(k = null):
 	return J.add(J.gi(J.g((S.get("player") if S is Dictionary else J.g(S, "player")), "stats"), k), J.fcall(G, [k]))
 
-static func sk(id = null):
-	var _t1 = (J.g((S.get("player") if S is Dictionary else J.g(S, "player")), "skills") if J.t(((S.get("player") if S is Dictionary else J.g(S, "player")) if (S is Array or S is Dictionary or (S and S == S)) else S)) else ((S.get("player") if S is Dictionary else J.g(S, "player")) if (S is Array or S is Dictionary or (S and S == S)) else S))
-	return ((J.gi(J.g((S.get("player") if S is Dictionary else J.g(S, "player")), "skills"), id) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1) if J.t((J.gi(J.g((S.get("player") if S is Dictionary else J.g(S, "player")), "skills"), id) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)) else 0.0)
+static func sk(id = null):   # your rank in a skill
+	var got = S["player"].get("skills") if S != null and J.t(S.get("player")) else null
+	var v = got.get(id) if J.t(got) else null
+	return v if J.t(v) else 0.0
 
 static func hasFlag(f = null):   # a worn item carries flag f (thorns also from the bone2 capstone)
 	var eq_ = (S.get("equip") if S is Dictionary else J.g(S, "equip")) if J.t(S) else null
@@ -999,8 +992,10 @@ static func towerTable(f = null, role = null, boss = null, elite = null):
 	J.si(tcache, key, rows)
 	return rows
 
-static func pierceMul(p = null):
-	return ((((J.n(L_GameBuilds.endureK()) * (1.25 if J.t(hasFlag("ruin")) else 1.0)) * (1.0 + J.div(J.n(L_GameFaithStory.xb("dmgp")), 100.0))) * (1.15 if (((S is Array or S is Dictionary or (S and S == S)) and J.t((S.get("run") if S is Dictionary else J.g(S, "run")))) and J.t(J.g((S.get("run") if S is Dictionary else J.g(S, "run")), "bless"))) else 1.0)) * (1.0 - (J.n(foeArmor()) * (1.0 - J.n(p)))))
+static func pierceMul(p = null) -> float:   # what multiplies a blow that ignores share p of the foes' armour
+	var k := J.n(L_GameBuilds.endureK()) * (1.25 if J.t(hasFlag("ruin")) else 1.0) * (1.0 + J.n(L_GameFaithStory.xb("dmgp")) / 100.0)
+	if S != null and J.t(S.get("run")) and J.t(S["run"].get("bless")): k *= 1.15
+	return k * (1.0 - J.n(foeArmor()) * (1.0 - J.n(p)))
 
 static func dmgMul():
 	return (J.n(pierceMul(0.0)) * J.n(L_GamePhyl.hungerDmgK()))
@@ -1136,21 +1131,19 @@ static func placeRes(r = null):
 		return {}
 	return (SIEGE_RES if J.t((r.get("siege") if r is Dictionary else J.g(r, "siege"))) else (TOWER_RES if J.t((r.get("tw") if r is Dictionary else J.g(r, "tw"))) else (L_GameRift.sigRes(riftRes((r.get("rift") if r is Dictionary else J.g(r, "rift")))) if J.t((r.get("rift") if r is Dictionary else J.g(r, "rift"))) else (J.gi(GATE_RES, (r.get("di") if r is Dictionary else J.g(r, "di"))) if J.t(J.gi(GATE_RES, (r.get("di") if r is Dictionary else J.g(r, "di")))) else {}))))
 
-static func foeRes(e = null, ty = null):
-	if ((e is Array or e is Dictionary or (e and e == e)) and J.eq((e.get("imm") if e is Dictionary else J.g(e, "imm")), ty)):
-		return 1.0
-	var _t2 = (-J.n((((e.get("resD") if e is Dictionary else J.g(e, "resD")) if (e is Array or e is Dictionary or (e and e == e)) else e) if J.t(((e.get("resD") if e is Dictionary else J.g(e, "resD")) if (e is Array or e is Dictionary or (e and e == e)) else e)) else 0.0)))
-	var _t3 = J.gi(placeRes(), ty)
-	var _t5 = J.add(_t2, (_t3 if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else 0.0))
-	var _t6 = (J.gi((e.get("res") if e is Dictionary else J.g(e, "res")), ty) if J.t(((e.get("res") if e is Dictionary else J.g(e, "res")) if (e is Array or e is Dictionary or (e and e == e)) else e)) else ((e.get("res") if e is Dictionary else J.g(e, "res")) if (e is Array or e is Dictionary or (e and e == e)) else e))
-	var _t8 = J.add(_t5, (_t6 if (_t6 is Array or _t6 is Dictionary or (_t6 and _t6 == _t6)) else 0.0))
-	var _t9 = (J.gi(J.gi(L_GameKits.KIND_RES, (e.get("base") if e is Dictionary else J.g(e, "base"))), ty) if J.t((J.gi(L_GameKits.KIND_RES, (e.get("base") if e is Dictionary else J.g(e, "base"))) if (e is Array or e is Dictionary or (e and e == e)) else e)) else (J.gi(L_GameKits.KIND_RES, (e.get("base") if e is Dictionary else J.g(e, "base"))) if (e is Array or e is Dictionary or (e and e == e)) else e))
-	var v = J.add(_t8, (_t9 if (_t9 is Array or _t9 is Dictionary or (_t9 and _t9 == _t9)) else 0.0))
-	if ((ty is String and ty == "phys") and J.eq(L_GameGateRules.omen(), "ironrain")):
-		v = J.add(v, IRON_PHYS)
-		pass
-	v = J.add(v, L_GameWx.wxRes(ty))
-	return J.m_min_v([FOE_RES_MAX, v])
+static func _part(from, ty) -> float:   # a table's number for damage type ty; no table or no entry counts as none
+	var v = from.get(ty) if J.t(from) else null
+	return J.n(v) if J.t(v) else 0.0
+
+static func foeRes(e = null, ty = null) -> float:   # how much of damage type ty a foe shrugs off (below 0 it is weak to it)
+	var v := 0.0
+	if J.t(e):
+		if J.eq(e.get("imm"), ty): return 1.0
+		if J.t(e.get("resD")): v -= J.n(e["resD"])
+	v += _part(placeRes(), ty)
+	if J.t(e): v = v + _part(e.get("res"), ty) + _part(L_GameKits.KIND_RES.get(e.get("base")), ty)
+	if J.eq(ty, "phys") and J.eq(L_GameGateRules.omen(), "ironrain"): v += J.n(IRON_PHYS)
+	return minf(J.n(FOE_RES_MAX), v + J.n(L_GameWx.wxRes(ty)))
 
 static func typeDmg(ty = null):
 	var k = (J.g(J.gi(DTYPE, ty), "dmg") if J.t(J.gi(DTYPE, ty)) else J.gi(DTYPE, ty))
@@ -1173,23 +1166,15 @@ static func allyRes(a = null, ty = null):
 static func foeHitType(e = null):
 	return ("frost" if J.t(L_GamePhasesTown.hasAff(e, "frosty")) else ("fire" if J.t(L_GamePhasesTown.hasAff(e, "burning")) else ("phys" if (not J.eq((e.get("role") if e is Dictionary else J.g(e, "role")), "striker")) else (SIEGE_HITS if (J.t((S.get("run") if S is Dictionary else J.g(S, "run"))) and J.t(J.g((S.get("run") if S is Dictionary else J.g(S, "run")), "siege"))) else (TOWER_HITS if (J.t((S.get("run") if S is Dictionary else J.g(S, "run"))) and J.t(J.g((S.get("run") if S is Dictionary else J.g(S, "run")), "tw"))) else (J.gi(GATE_HITS, (J.g((S.get("run") if S is Dictionary else J.g(S, "run")), "di") if J.t((S.get("run") if S is Dictionary else J.g(S, "run"))) else 0.0)) if J.t(J.gi(GATE_HITS, (J.g((S.get("run") if S is Dictionary else J.g(S, "run")), "di") if J.t((S.get("run") if S is Dictionary else J.g(S, "run"))) else 0.0))) else "phys"))))))
 
-static func minionType(m = null):
-	var o = L_GameBrew.oilType()
-	if (o is Array or o is Dictionary or (o and o == o)):
-		return o
-	var c = L_GameWorkshop.consType(m)
-	if (c is Array or c is Dictionary or (c and c == c)):
-		return c
-	if J.t(L_GameSkillsMarket.hasTrait(m, "shatterwrought")):
-		return ("fire" if J.t((m.get("swt") if m is Dictionary else J.g(m, "swt"))) else "frost")
-	if J.t(L_GameSkillsMarket.hasTrait(m, "rimeborn")):
-		return "frost"
-	if J.t(L_GameSkillsMarket.hasTrait(m, "cinderborn")):
-		return "fire"
-	if (J.t(L_GameSkillsMarket.hasTrait(m, "venom")) or J.t(L_GameSkillsMarket.hasTrait(m, "necrotic"))):
-		return "rot"
-	if J.t(L_GameSkillsMarket.hasTrait(m, "bloodfiend")):
-		return "shad"
+const TRAIT_TYPE := [["rimeborn", "frost"], ["cinderborn", "fire"], ["venom", "rot"], ["necrotic", "rot"], ["bloodfiend", "shad"]]
+
+static func minionType(m = null):   # the damage type a minion strikes with
+	var ty = L_GameBrew.oilType()
+	if not J.t(ty): ty = L_GameWorkshop.consType(m)
+	if J.t(ty): return ty
+	if J.t(L_GameSkillsMarket.hasTrait(m, "shatterwrought")): return "fire" if J.t(m.get("swt")) else "frost"
+	for by: Array in TRAIT_TYPE:
+		if J.t(L_GameSkillsMarket.hasTrait(m, by[0])): return by[1]
 	return "phys"
 
 static func resWord(v = null):

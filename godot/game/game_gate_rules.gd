@@ -531,18 +531,17 @@ static func sellJunk():
 		pass
 	return {"n": (float(list.size()) if list is Array else J.length_(list)), "g": g}
 
-static func addDot(u = null, k = null, d = null, t = null):
-	d = J.m_round(L_GameMakes.wound(u, L_GameForge.hfPoison(u, k, d)))
-	if (((((J.lt(d, 1.0) or not J.gt((u.get("hp") if u is Dictionary else J.g(u, "hp")), 0.0)) or J.t(L_GamePhasesTown.hasAff(u, "warded"))) or J.t(L_GameSkillsMarket.hasTrait(u, "warded"))) or ((k is String and k == "burn") and J.t(L_GameSkillsMarket.hasTrait(u, "cinderborn")))) or ((k is String and k == "poison") and J.t((u.get("noPoison") if u is Dictionary else J.g(u, "noPoison"))))):
-		return null
-	if (k is String and k == "burn"):
-		t = J.add(t, L_GameWx.wxBurn())
-		pass
-	t = J.add(t, L_GameScars.scarDotT(u, k))
-	if u is Dictionary: u["dots"] = ((u.get("dots") if u is Dictionary else J.g(u, "dots")) if J.t((u.get("dots") if u is Dictionary else J.g(u, "dots"))) else {})
-	else: J.sk(u, "dots", ((u.get("dots") if u is Dictionary else J.g(u, "dots")) if J.t((u.get("dots") if u is Dictionary else J.g(u, "dots"))) else {}))
-	var o = J.gi((u.get("dots") if u is Dictionary else J.g(u, "dots")), k)
-	J.si((u.get("dots") if u is Dictionary else J.g(u, "dots")), k, ({"d": J.m_max_v([(o.get("d") if o is Dictionary else J.g(o, "d")), d]), "t": J.m_max_v([(o.get("t") if o is Dictionary else J.g(o, "t")), t])} if (o is Array or o is Dictionary or (o and o == o)) else {"d": d, "t": t}))
+static func addDot(u = null, k = null, d = null, t = null):   # a wound k that costs d a turn for t turns; a second one keeps the worse of both
+	var dmg := J.m_round(L_GameMakes.wound(u, L_GameForge.hfPoison(u, k, d)))
+	if dmg < 1.0 or not J.gt(u.get("hp"), 0.0) or J.t(L_GamePhasesTown.hasAff(u, "warded")) or J.t(L_GameSkillsMarket.hasTrait(u, "warded")): return
+	if J.eq(k, "burn") and J.t(L_GameSkillsMarket.hasTrait(u, "cinderborn")) or J.eq(k, "poison") and J.t(u.get("noPoison")): return
+	var turns := J.n(t)
+	if J.eq(k, "burn"): turns += J.n(L_GameWx.wxBurn())
+	turns += J.n(L_GameScars.scarDotT(u, k))
+	if not J.t(u.get("dots")): u["dots"] = {}
+	var o = u["dots"].get(k)
+	if J.t(o): u["dots"][k] = {"d": maxf(J.n(o.get("d")), dmg), "t": maxf(J.n(o.get("t")), turns)}
+	else: u["dots"][k] = {"d": dmg, "t": turns}
 
 static func clearDots(u = null):
 	if (u is Array or u is Dictionary or (u and u == u)):
@@ -552,16 +551,15 @@ static func clearDots(u = null):
 static func blightK(u = null):
 	return (BLIGHT_HEAL if (((u is Array or u is Dictionary or (u and u == u)) and J.t((u.get("dots") if u is Dictionary else J.g(u, "dots")))) and J.t(J.g((u.get("dots") if u is Dictionary else J.g(u, "dots")), "blight"))) else 1.0)
 
-static func addSt(u = null, k = null, t = null):
-	if (((not (u is Array or u is Dictionary or (u and u == u)) or not J.gt((u.get("hp") if u is Dictionary else J.g(u, "hp")), 0.0)) or not J.t(J.gi(CONDS, k))) or J.t(L_GameSkillsMarket.stImmune(u, k))):
-		return false
-	if u is Dictionary: u["st"] = ((u.get("st") if u is Dictionary else J.g(u, "st")) if J.t((u.get("st") if u is Dictionary else J.g(u, "st"))) else {})
-	else: J.sk(u, "st", ((u.get("st") if u is Dictionary else J.g(u, "st")) if J.t((u.get("st") if u is Dictionary else J.g(u, "st"))) else {}))
-	J.si((u.get("st") if u is Dictionary else J.g(u, "st")), k, J.m_max_v([(J.gi((u.get("st") if u is Dictionary else J.g(u, "st")), k) if J.t(J.gi((u.get("st") if u is Dictionary else J.g(u, "st")), k)) else 0.0), t]))
+static func addSt(u = null, k = null, t = null) -> bool:   # puts condition k on it for t turns; false when it won't take
+	if not J.t(u) or not J.gt(u.get("hp"), 0.0) or not CONDS.has(k) or J.t(L_GameSkillsMarket.stImmune(u, k)): return false
+	if not J.t(u.get("st")): u["st"] = {}
+	var now = u["st"].get(k)
+	u["st"][k] = maxf(J.n(now) if J.t(now) else 0.0, J.n(t))
 	return true
 
-static func hasSt(u = null, k = null):
-	return (not not (((u is Array or u is Dictionary or (u and u == u)) and J.t((u.get("st") if u is Dictionary else J.g(u, "st")))) and J.gt(J.gi((u.get("st") if u is Dictionary else J.g(u, "st")), k), 0.0)))
+static func hasSt(u = null, k = null) -> bool:   # does it carry condition k?
+	return J.t(u) and J.t(u.get("st")) and J.gt(u["st"].get(k), 0.0)
 
 static func hexK(u = null):
 	return (HEX_MUL if J.t(hasSt(u, "hexed")) else 1.0)

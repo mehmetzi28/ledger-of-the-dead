@@ -23,8 +23,8 @@ field and Models/Paintings are on the Options panel (top bar, the title screen, 
 
 | Piece | What it does |
 |---|---|
-| `game/*.gd` | The rules and the pages: one class per former JavaScript file (`L_GamePlayer` was `game-player.js`, `L_UiTown` was `ui-town.js`...), still written in the translation's style over the runtime `game/j.gd` (class `J`: JavaScript's values and methods). R54 rewrites them into plain GDScript, hottest first. `rules_order.gd` runs every file's top level in order. |
-| `game/inside.gd` | The bridge's far side. A press calls the page's own `ACTIONS[a](k)` and `settled()`, exactly as a click did in the browser. It returns the state to draw, the screen's layout tree (read from the page's HTML and the styles in `page_css.gd` by `page_reader.gd`), and the turn's log lines, combat cues and sounds. |
+| `game/*.gd` | The rules and the pages: one class per former JavaScript file (`L_GamePlayer` was `game-player.js`, `L_UiTown` was `ui-town.js`...), still written in the translation's style over the runtime `game/j.gd` (class `J`: JavaScript's values and methods). R54 and C5 rewrite them into plain GDScript, hottest first. `rules_order.gd` runs every file's top level in order. |
+| `game/inside.gd` | The bridge's far side. A press calls the page's own `ACTIONS[a](k)` and `settled()`, exactly as a click did in the browser. It returns the state to draw, the screen's layout tree (read from the page's HTML and the styles in `page_css.gd` by `page_reader.gd` and `page_style.gd`), and the turn's log lines, combat cues and sounds. |
 | `data/*.json` | The fixed tables (dungeons, kits, the Turkish dictionary...), read with `J.data()`. Edit them by hand. |
 | `scripts/bridge.gd` | Loads the rules and passes the client's JSON commands to them (autoload `Bridge`). |
 | `scripts/sound.gd` | The game's effects, music and ambience (autoload `Sound`): recorded CC0 files from `audio/` where they exist (A6), synthesized otherwise. |
@@ -57,14 +57,15 @@ tables, and the client's own few words go through them too (`tr`). Nothing is tr
 ```
 godot --headless --path godot --import          # once, and after adding a class_name (or Godot hangs on a parse error)
 godot --headless --path godot -- --smoke        # loads the day 26 save, fights a room, checks the field, goes home
-python3 godot/dev/tests_par.py [filter]                              # the 813 game tests, one Godot per core (GODOT=path, J=n)
+python3 godot/dev/tests_par.py [filter]                              # the 815 game tests, one Godot per core (GODOT=path, J=n)
 godot --headless --path godot -s res://dev/tests.gd [-- filter]     # the same on one core (--shard=k/n: every n-th test)
 godot --headless --path godot -s res://dev/bots.gd -- '{"bots":2,"days":30,"modes":["market"]}'   # the balance bot
 python3 godot/dev/duels_par.py '{"trials":1}' OUT/*.saves   # the rival and sieges from bot saves, in minutes (saves: bots_par.py with "saveAt")
-godot --headless --path godot -s res://dev/viewcheck.gd             # the page reader against its translated original
+godot --headless --path godot -s res://dev/viewcheck.gd             # the page reader on every town page and fight screen
 xvfb-run -a godot --path godot --rendering-driver opengl3 -s res://dev/gallery.gd -- --out=/tmp/g.png [--kits=0]   # every creature body in a row (art review)
 godot --headless --path godot -- --hunt=80 --seed=3 --save=res://tests/fixtures/saves/day101.json   # 80 random presses on drawn buttons
 godot --headless --path godot -s res://dev/fuzz.gd -- --save=PATH --n=3000 --seed=1 [--lang=tr] [--ngp=K] [--html] [--out=PATH]   # random presses on the rules alone
+godot --headless --path godot -s res://dev/presses.gd -- --save=PATH [--days=2] [--list]   # how many presses a normal day takes, and how many have a key
 ```
 
 `dev/fuzz.gd` presses what the page, rail and fight bar offer straight on the rules (about 10 a second, so a few thousand

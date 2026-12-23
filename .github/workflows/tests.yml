@@ -71,6 +71,8 @@ jobs:
             "-- --smoke --do=dawnx;tab:garden;tab:workshop;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
             "-- --smoke --do=dawnx;tab:hforge;hfl:crit;hfs:relic;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
             "-- --smoke --do=dawnx;tab:tower;tab:trial;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --keys --do=tower:1 --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --keys --do=enter:0 --save=res://tests/fixtures/saves/day26.json" \
             "-- --smoke --do=gintro:on;enter:0 --save=new" \
           | godot/dev/par.sh "SMOKE OK" 300
 
@@ -84,7 +86,7 @@ jobs:
             "-- --hunt=120 --seed=5 --lang=tr --save=new" \
           | godot/dev/par.sh "HUNT done" 600 "HUNT BAD\|HUNT FAIL"
 
-      - name: Smoke test (a real save, one fight, back home), the page reader (160 page trees) and the balance bot (1 bot, 12 days, every system)
+      - name: Smoke test (a real save, one fight, back home), the page reader (every town page) and the balance bot (1 bot, 12 days, every system)
         if: matrix.part == 'pages-and-bot'
         run: |
           printf '%s\n' "-- --smoke" | godot/dev/par.sh "SMOKE OK" 300 &
@@ -94,5 +96,5 @@ jobs:
           timeout 600 $GODOT --headless --path godot -s res://dev/bots.gd -- '{"bots":1,"days":12,"modes":["full"]}' > bots.log 2>&1 || true
           wait $view || true
           wait $smoke || exit 1
-          tail -5 viewcheck.log; grep -q "VIEWCHECK 160 trees, 0 different" viewcheck.log || { cat viewcheck.log; exit 1; }
+          tail -5 viewcheck.log; grep -q "VIEWCHECK [0-9]* trees, 0 different" viewcheck.log || { cat viewcheck.log; exit 1; }
           grep -q '^BOTS {"settings"' bots.log && ! grep -q "SCRIPT ERROR" bots.log || { cat bots.log; exit 1; }

@@ -3,7 +3,7 @@ class_name LT_Order
 extends RefCounted
 
 static func run_all():
-	J.data_plain(["game_player","game_skills_market","game_gate_rules","game_faith_story","game_pantheon","game_phases_town","game_rival_trials","game_progression","game_abbey","game_forge","game_brew","game_town2","game_rival_arc","game_asc","game_builds","game_army","game_nemesis","game_valley","game_modes","game_playlog","game_map","game_villages","game_board","game_phyl","game_appr","game_spirit","game_pit","game_scars","game_research","game_purse","game_spokes","game_after","game_marks","game_cuts","game_collection","fx_cues","tr","ui_icons","ui_panels","ui_codex","ui_map","ui_town","ui_screens","ui_input","inside"])
+	J.data_plain(["game_player","game_skills_market","game_gate_rules","game_faith_story","game_pantheon","game_phases_town","game_rival_trials","game_progression","game_abbey","game_forge","game_brew","game_town2","game_rival_arc","game_asc","game_builds","game_army","game_nemesis","game_valley","game_modes","game_playlog","game_map","game_villages","game_board","game_phyl","game_appr","game_spirit","game_pit","game_scars","game_research","game_purse","game_spokes","game_after","game_marks","game_cuts","game_collection","fx_cues","tr","ui_icons","ui_panels","ui_codex","ui_map","ui_town","ui_screens","ui_input"])
 	L_GameData._top()
 	L_GamePlayer._top()
 	L_GameRuns._top()

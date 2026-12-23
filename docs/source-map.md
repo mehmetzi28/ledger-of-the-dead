@@ -38,8 +38,9 @@ JavaScript names. How the halves fit together: [design/07-godot.md](design/07-go
   `load_json`, `load_code`, `export`, `press`, `type`, `lang`, `tr`, `icons`, `native`.
 - `j.gd` (class `J`): JavaScript's values and methods for the translated code.
 - `rules_order.gd`: loads every file's top level in order.
-- `page_reader.gd`: turns a page's HTML into the layout tree (`view0`, `mark_icons`, `style_of`); `page_css.gd` holds
-  the stylesheet it reads.
+- `page_reader.gd`: turns a page's HTML into the layout tree (`view0`, `view_blocks`), lists a fight screen's buttons
+  (`buttons`) and makes the icons' pictures (`mark_icons`). `page_style.gd` (`L_PageStyle`): how each element looks,
+  from the stylesheet in `page_css.gd`. Both plain typed GDScript (C5).
 - `native.gd`: hand-written fast versions of hot functions (the Codex hash, the title count, the JSON writer).
 - `screens.gd` (`L_Screens`): the data of every native screen (`data()` lists their keys). The army's pages are in
   `screens_army.gd`, the hero's in `screens_hero.gd`, the Ledger's in `screens_ledger.gd`,

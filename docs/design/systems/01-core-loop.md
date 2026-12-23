@@ -15,7 +15,7 @@ gold again), Plunder (half a siege's gold at once, dread +8). Since R32 Tribute 
 draw lands on one, the first commission filled (dread -5) or bounty claimed (half its gold again) pays it as a bonus
 (`S.orders.bonus`), and the other orders are the ones the old draw gave.
 
-**The Board** (R32, `godot/game/game_board.gd`, the rail's first panel once the town opens): one list over five sources, each
+**The Board** (R32, `godot/game/game_board.gd`, opened over the page from the rail's goals and the dawn, `L_Screens.board_place`, B7): one list over five sources, each
 kept in its own state. The Ledger (daily orders, lapse at dawn), the town (bounties, never expire), the market
 (commissions, lapse at the week's end), each village (its weekly favor) and the Inquisition: at a siege warning it posts
 one contract for that night, two from tier 3 (`S.board.inq`, picked by `dayHash`; the Purge posts none). Hold the line

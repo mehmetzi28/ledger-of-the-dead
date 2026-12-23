@@ -34,6 +34,7 @@ extends Node
 ##   --at=menu --warmup[=card]  the title while the rules compile behind it (=card: New game pressed at once, its
 ##                    loading card shown); --wait=SECS when to shoot (R100)
 ##   --gfx=LEVEL      draw at low, medium or high (tests and shots draw at high otherwise); --perf prints the level (R100)
+##   --keys           with --smoke, in town: every home and page opened by its key, and each reopening as it was left
 ##   --pages          every page laid out from its HTML (no native screens: the market and the others drawn as pages)
 
 const Arena = preload("res://scripts/arena.gd")
@@ -775,9 +776,14 @@ func _show_options(again := false) -> void:
 
 	# --- Controls
 	# the keys as key caps, each with what it does
-	for k in [["1 – 3", "Strike, Soul Siphon, Bone Ward"], ["4 – 9", "Skills"], ["Q  W  E  T", "Potions"], ["Z  X  C  V", "Orders"], ["R", "Ultimate"], ["G", "Guard"],
-			["T", "Signature"], ["Tab", "Next target"], ["L", "Fight log"], [T("Mouse wheel"), "Bring the field closer"], ["F11", "Full screen"], ["Esc", "Options"]]:
-		row.call("Controls", T(k[1]), _keys_row([[k[0], ""]]))
+	pages["Controls"].columns = 4   # B7: two keys to a line
+	for k in [["1 – 3", "Strike, Soul Siphon, Bone Ward"], ["1 – 5", "In town: the five homes"], ["4 – 9", "Skills"], ["Shift  1 – 9", "In town: the home's pages"],
+			["A  S  D ...", "The other skills"], ["Enter", "The page's main button"], ["Q  W  E  T", "Potions"], ["Space", "Raise the dead"], ["Z  X  C  V", "Orders"],
+			["R", "Ultimate"], ["G", "Guard"], ["T", "Signature"], ["Tab", "Next target"], ["L", "Fight log"], [T("Mouse wheel"), "Bring the field closer"],
+			["F11", "Full screen"], ["Esc", "Options"]]:
+		var kl: Label = row.call("Controls", T(k[1]), _keys_row([[k[0], ""]]))
+		kl.custom_minimum_size.x = 210
+		kl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 	var foot := Control.new()
 	foot.custom_minimum_size.y = 4
@@ -1038,6 +1044,7 @@ func _keys_row(pairs: Array) -> Control:
 		sb.content_margin_top = 2
 		sb.content_margin_bottom = 3
 		cap.add_theme_stylebox_override("panel", sb)
+		cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var k := Label.new()
 		k.text = str(p[0])
@@ -1062,6 +1069,8 @@ func _new_game() -> void:
 	if st.has("lang"):
 		Bridge.call_cmd({"cmd": "lang", "v": str(st.lang)})
 	_other_game = true
+	_scrolls.clear()
+	_at = ""
 	await _apply(Bridge.call_cmd({"cmd": "new_game"}))
 
 
@@ -1252,6 +1261,8 @@ func _load_text(txt: String, other := true, loud := true) -> bool:
 	var ok: bool = res.get("ok", false)
 	if ok:
 		_other_game = other
+		_scrolls.clear()
+		_at = ""
 		_log.clear()
 		_log_line(T("You open the Ledger on day %d." % int(res.state.day)), "story")
 	if ok or loud:
@@ -1673,6 +1684,10 @@ func _input(e: InputEvent) -> void:
 		if e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			return
 		arena.skip_intro()
+	if e is InputEventKey and e.pressed and e.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE] and _opts_layer == null and not state.is_empty():
+		var f := get_viewport().gui_get_focus_owner()   # B7: the page's own key, not a second press of the button clicked last
+		if f is Button and not _guide.is_ancestor_of(f):
+			f.release_focus()
 
 
 func _hide_banner() -> void:
@@ -1797,6 +1812,8 @@ func _unhandled_input(e: InputEvent) -> void:
 	if _guide.covering() or e.ctrl_pressed or e.alt_pressed or e.meta_pressed:
 		return
 	var key := OS.get_keycode_string(e.keycode)
+	if state.get("mode") != "battle" and _page_key(e):
+		return
 	if state.get("mode") == "raise":   # between rooms: the doors by the numbers on them
 		var doors: Array = _sheet_box.find_children("*", "Control", true, false).filter(func(c): return str(c.get_meta("ak", "")).begins_with("door:") and c.is_visible_in_tree())
 		var i := int(key) - 1 if key.is_valid_int() else -1
@@ -1816,6 +1833,119 @@ func _unhandled_input(e: InputEvent) -> void:
 		if live.size() > 1:
 			var i: int = live.map(func(f): return str(f.key)).find(str(state.get("target", "")))
 			_press("target", str(live[(i + 1) % live.size()].key))
+
+
+# ------------------------------------------------------------------ B7: the pages by key
+## A number key's number, on the row or the pad, whatever Shift or the layout makes of it (-1: not one).
+func _digit(e: InputEventKey) -> int:
+	for c in [e.keycode, e.physical_keycode]:
+		if c >= KEY_0 and c <= KEY_9:
+			return c - KEY_0
+		if c >= KEY_KP_0 and c <= KEY_KP_9:
+			return c - KEY_KP_0
+	return -1
+
+
+## 1 to 5: a home; Shift and a number: a page of the open home; Enter: what the page is for; Space: raise the dead;
+## R: try again. True when the key was used.
+func _page_key(e: InputEventKey) -> bool:
+	var mode := str(state.get("mode", ""))
+	var d := _digit(e)
+	if mode == "town" and d > 0:
+		var scr: Dictionary = state.get("screens", {}) if state.get("screens") is Dictionary else {}
+		var tabs: Array = scr.get("hsubs" if e.shift_pressed else "homes", {}).get("tabs", []).filter(func(t): return str(t.a) == "tab")
+		if d <= tabs.size() and bool(tabs[d - 1].get("on", true)):
+			_press("tab", tabs[d - 1].k)
+		return true
+	if e.shift_pressed:
+		return false
+	if e.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+		match mode:
+			"town":
+				if state.get("screens") is Dictionary and state.screens.has("board"):
+					return _press_goal("||quest")
+				return _press_first(["dawnx", "raid", "enter"] + (["rest"] if int(state.get("watches", 1)) == 0 else []))
+			"siege":
+				return _press_first(["siegego"])
+			"defeat":
+				return _press_first(["town"])
+			"raise":   # on to the next room, or home from the last one; where there are doors, their numbers choose
+				if _shown_btn("door") == null:
+					return _press_first(["descend", "town"])
+	elif e.keycode == KEY_SPACE and mode == "raise":
+		return _press_first(["raisebest", "raise", "raiseres"])
+	elif e.keycode == KEY_R and mode == "defeat":
+		return _press_first(["retry"])
+	return false
+
+
+func _shown_btn(a: String) -> Button:   # the first button on the page that presses a, if it can be pressed now
+	for b in _sheet_box.find_children("*", "Button", true, false):
+		if str(b.get_meta("ak", "")).get_slice(":", 0) == a and not b.disabled and b.is_visible_in_tree():
+			return b
+	return null
+
+
+func _press_first(acts: Array) -> bool:
+	for a in acts:
+		var b := _shown_btn(a)
+		if b:
+			b.pressed.emit()
+			return true
+	return false
+
+
+## A goal's card: its page, the Board, or the Status under it, which the rail scrolls to and lights for a moment.
+func _press_goal(k: String) -> bool:
+	_press("goal", k)
+	if k.ends_with("|status"):
+		for c in _rail_box.get_children():
+			if not c.find_children("*", "Button", true, false).filter(func(b): return str(b.get_meta("ak", "")).begins_with("alloc:")).is_empty():
+				(_rail_box.get_parent() as ScrollContainer).scroll_vertical = int(c.position.y)
+				var tw := create_tween()
+				tw.tween_property(c, "modulate", Color(1.6, 1.4, 1.0), 0.12)
+				tw.tween_property(c, "modulate", Color.WHITE, 0.5)
+				break
+	return true
+
+
+# ------------------------------------------------------------------ B7: a page reopens where it was left
+var _scrolls := {}   # page -> how far down it was
+var _at := ""   # the page on screen
+var _over := false   # the Board or the morning report lies over it
+var _scroll_gen := 0
+
+func _where() -> String:
+	return "town|" + str(state.get("tab", "")) if state.get("mode") == "town" else "%s|%s" % [state.get("mode", ""), state.get("run", {}).get("room", "") if state.get("run") is Dictionary else ""]
+
+
+func _keep_scroll() -> void:   # before the page is drawn: where is the reader, and where to?
+	var sc: ScrollContainer = _sheet_box.get_parent()
+	var now := _where()
+	var scr: Dictionary = state.get("screens", {}) if state.get("screens") is Dictionary else {}
+	var over: bool = scr.has("board") or scr.has("dnboard")
+	var opened := over and not _over
+	_over = over
+	if now != _at:
+		if _at.begins_with("town|"):
+			_scrolls[_at] = sc.scroll_vertical
+		_at = now
+		_scroll_to(int(_scrolls.get(now, 0)))
+	elif opened:
+		_scroll_to(0)
+
+
+func _scroll_to(y: int) -> void:   # the page may still be growing (its last blocks come a few frames later)
+	_scroll_gen += 1
+	var gen := _scroll_gen
+	var sc: ScrollContainer = _sheet_box.get_parent()
+	for i in 60:
+		sc.scroll_vertical = y
+		await get_tree().process_frame
+		if gen != _scroll_gen or not is_instance_valid(sc):
+			return
+		if i > 0 and sc.scroll_vertical >= y:
+			return
 
 
 # ======================================================================= drawing the HUD
@@ -1955,6 +2085,7 @@ func _draw_hud() -> void:
 	var late := opts.has("late") or not (opts.has("hunt") or opts.has("smoke") or opts.has("shot"))
 	_page.defer_after = Time.get_ticks_usec() + BLOCK_BUDGET_US if late else 0   # R86
 	_page.made = 0
+	_keep_scroll()
 	match mode:
 		"battle":
 			_draw_actions()
@@ -2490,6 +2621,11 @@ func _auto() -> void:
 		await _shot()
 		return
 	speed = 4.0
+	if opts.has("keys"):   # B7: every home and page by its key, each reopening as it was left
+		var bad: String = await _smoke_keys()
+		if bad != "":
+			fail.call(bad)
+			return
 	# --do=a:k;a:k presses the page's own buttons in order (the Tower: tower:1, the Rift: rift:1, a siege: rest;siegego)
 	for step in str(opts.get("do", "enter:%d" % int(opts.get("gate", 1)))).split(";"):
 		var ak := step.split(":", true, 1)
@@ -2547,7 +2683,7 @@ func _auto() -> void:
 			if not (b.a in UI_ONLY):
 				want += 1
 		var fled: bool = _hot.values().any(func(b): return str(b.get_meta("ak")).begins_with("flee"))
-		if shown != want or not _hot.has_all(["1", "2", "3"]) or fled or str(_hot["1"].get_meta("tip", "")).is_empty():
+		if shown != want or not _hot.has_all(["1", "2", "3"]) or _hot.size() < want - 1 or fled or str(_hot["1"].get_meta("tip", "")).is_empty():
 			fail.call("the command bar shows %d tiles (%d keyed), the rules have %d buttons" % [shown, _hot.size(), want])
 			return
 		if not opts.has("shot"):   # R64: a tile press plays the turn (the tiles once pressed nothing)
@@ -2743,6 +2879,81 @@ func _auto() -> void:
 	print("pages OK")
 	print("SMOKE OK")
 	_leave(0)
+
+
+## --keys (with --smoke, from the town): what is wrong with the pages' keys or their memory, "" if nothing.
+func _smoke_keys() -> String:
+	var key := func(code: int, shift := false) -> void:
+		var e := InputEventKey.new()
+		e.pressed = true
+		e.keycode = code as Key
+		e.shift_pressed = shift
+		_unhandled_input(e)
+		while busy:
+			await get_tree().process_frame
+		for i in 6:   # the page's last blocks, and the scroll after them
+			await get_tree().process_frame
+	var sc: ScrollContainer = _sheet_box.get_parent()
+	if state.screens.has("dnboard"):
+		await key.call(KEY_ENTER)
+		if state.screens.has("dnboard"):
+			return "Enter does not close the dawn"
+	var sk := RegEx.create_from_string("\"_sk\":\\[[^\\]]*\\],?")   # the drawing's own notes on the page: not what it says
+	var said := func() -> String: return sk.sub(JSON.stringify([state.page, state.screens]), "", true)
+	var left := {}   # page -> [home, key, scroll, what it showed]
+	for h in state.screens.homes.tabs.size():
+		if str(state.screens.homes.tabs[h].a) != "tab":
+			continue
+		await key.call(KEY_1 + h)
+		if not state.screens.homes.tabs[h].get("sel", false):
+			return "the %d key does not open %s" % [h + 1, state.screens.homes.tabs[h].label]
+		var subs: Array = state.screens.get("hsubs", {}).get("tabs", [])
+		for i in maxi(subs.size(), 1):
+			if not subs.is_empty():
+				await key.call(KEY_1 + i, true)
+				if not state.screens.hsubs.tabs[i].get("sel", false):
+					return "Shift+%d does not open %s" % [i + 1, subs[i].label]
+			for b in _sheet_box.find_children("*", "Button", true, false):   # something picked on it, where it has something to pick
+				if str(b.get_meta("ak", "")).get_slice(":", 0) in ["apick", "mkpick", "bsel", "gpick", "vnode"] and not b.disabled and b.is_visible_in_tree() and b.get_index() > 0:
+					b.pressed.emit()
+					while busy:
+						await get_tree().process_frame
+					break
+			for f in 6:
+				await get_tree().process_frame
+			sc.scroll_vertical = 140
+			await get_tree().process_frame
+			left[str(state.tab)] = [h, i if not subs.is_empty() else -1, sc.scroll_vertical, said.call()]
+	for t in left:
+		var L: Array = left[t]
+		await key.call(KEY_1 + L[0])
+		if L[1] >= 0:
+			await key.call(KEY_1 + L[1], true)
+		if str(state.tab) != t or said.call() != L[3]:
+			var was: String = L[3]
+			var now: String = said.call()
+			var at := 0
+			while at < mini(was.length(), now.length()) and was[at] == now[at]:
+				at += 1
+			return "%s does not reopen as it was left (%s): %s | %s" % [t, state.tab, was.substr(maxi(at - 60, 0), 120), now.substr(maxi(at - 60, 0), 120)]
+		if absi(sc.scroll_vertical - int(L[2])) > 2:
+			return "%s reopens at %d, not at %d" % [t, sc.scroll_vertical, L[2]]
+	_press_goal("||quest")
+	while busy:
+		await get_tree().process_frame
+	for i in 6:
+		await get_tree().process_frame
+	if not state.screens.has("board") or sc.scroll_vertical != 0:
+		return "the Board does not open at its top"
+	if not _press_first(["ord", "claimb"]):
+		return "the Board has nothing to press"
+	while busy:
+		await get_tree().process_frame
+	await key.call(KEY_ENTER)
+	if state.screens.has("board"):
+		return "Enter does not close the Board"
+	print("keys OK: %d pages" % left.size())
+	return ""
 
 
 ## --hunt=N: random presses on what the client drew, the way a player would click (R64).
