@@ -12,8 +12,8 @@ static var RIVAL_LV = null
 static var RIVAL_HP = null
 static var RIVAL_ATK = null
 static var RIVAL_STEP = null
-# R107: a New Game+ rival's HP and attack, as a share of the first game's (1 = as heavy). A cycle meets it earlier
-# in its climb (shorter cycles, an army still being rebuilt), so at the same level it came ~15 points harder to beat.
+# R107: a New Game+ rival's HP and attack, as a share of the first game's (1 = as heavy). It was 0.8 while the rival was a
+# wall at the levels a cycle meets it; C2's growth took the wall away (27 of 32 won at 0.8), so it is 1 again.
 static var RIVAL_NGP = null
 # The rival's HP and attack as you out-level the hardest gate open to you (C2): RIVAL_BASE at that gate's own level, times
 # RIVAL_RISE[0] a level for the first RIVAL_RISE_AT[0] levels, RIVAL_RISE[1] to RIVAL_RISE_AT[1], then SB_GROW's slower
@@ -48,7 +48,7 @@ static func _top():
 	RIVAL_HP = 24.0
 	RIVAL_ATK = 10.0
 	RIVAL_STEP = 0.04
-	RIVAL_NGP = 0.8
+	RIVAL_NGP = 1.0
 	RIVAL_BASE = 0.17
 	RIVAL_RISE = [1.19, 1.1]
 	RIVAL_RISE_AT = [10.0, 32.0]

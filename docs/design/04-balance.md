@@ -69,6 +69,9 @@ sieges from day 50 were held ~95%. `siegeGrow` adds 6% a level from 8 to 32 leve
 
 **Late gold (B19)** came into its band by itself and no gold rule changed; the likeliest reason is that the abbey's bodies, which cost a lot to level, come later.
 
+**New Game+** (8 bots, NG+1 and NG+2 at 60 days each): sieges held 62 of 71, gates 91%. With `RIVAL_NGP` at 0.8 the rival was beaten 27
+of 32 times, since the wall that number made up for is gone; at 1 (now) it is 25 of 31, still a few over the band (B20).
+
 ### R114, the build paths (Godot, 2026-12-22, seeds 7700-7707, 8 full and 8 market bots; 100 days)
 
 [The round](rounds/R114-balance-the-build-paths.md): Bone, Frost and Rot reach the army, unique weapons keep their kind's rule, the Bone
@@ -336,6 +339,7 @@ Open problems first; the B-numbers are named by the roadmap.
 | B3 | Late gold surplus | Full bot ~14k at day 100 at R41 (target 10-20k, met since R33's sinks); 8.7k after R102, 10.8k after R104 (the purse is what empowering leaves, so it tracks the hero's level). The market bot, which ignores the side sinks, averages 27k in Godot (median 24k); every evening from day 81 it holds ~57k (median 36k), about the same after R114 | R4, R33, R104 |
 | B4 | The `full` bot's Rift depth (~13) is far below `market` (~31) because it spends days elsewhere | Measure the Rift with a dedicated probe, not the 100-day average | R9 |
 | B5 | Trial scores floor out for over-leveled players | Trials use Throne strength and a fair level per tier; foes carry kits. Revisit with boss kits | R1, R2 |
+| B20 | The New Game+ rival may be a little easy | C2: beaten 25 of 31 times in NG+1-2 (81%, target 65-75%, +-7 at this size) after its 20% discount went. Re-measure with more bots before touching it; lever: `RIVAL_NGP` over 1 | C2 |
 | B6 | Balance has never been checked by a human | R41: still open, no log yet (see the play log table). The tool is ready: Records, Export play log, then the bot with `{"log":...}` (4.6) | R15, R41 |
 
 **Closed:** B18 (the rival by gate) and B19 (sieges, the abbey, late gold), both in C2 (4.2). B17, the New Game+ rival (R107, 4.2). The Rat Warren and sieges in New Game+ (R106, 4.2). B15 (rival won 58%) and B16 (the Tower's XP lifted the hero ~8 levels), both in R104 by fading the Tower's floor XP below the hero's level (4.2). B9 (expeditions too safe), B10 (full Tower low), B11 (B-gate tier advice), B12 (the abbey never opens), B13 (the Purge never fought), all in R102 (4.2). B2 (Constitution builds trailed Strength and Intelligence); B7 (Daily quest is a free stat point a day (~100 points over a game)); B8 (Hero could carry rooms alone, then fell far behind the army late); B14 (180 lines still English in Turkish mode). Their history is in [history/balance-to-r41.md](history/balance-to-r41.md).
@@ -356,7 +360,7 @@ Open problems first; the B-numbers are named by the roadmap.
 | `CON_*`, `STR_*`, `INT_*` | `game_player.gd` | What each stat point gives |
 | `RAISE_*`, `SHATTER_*` | `game_runs.gd` | Army growth and loss |
 | `SIEGE_*` | `game_phases_town.gd` | Siege strength and pay |
-| `RIVAL_*` | `game_rival_trials.gd` | Rival strength, schedule, stash; `RIVAL_NGP` (R107) its HP and attack in New Game+; `RIVAL_BASE`, `RIVAL_RISE`, `RIVAL_RISE_AT` how it grows with you (C2) |
+| `RIVAL_*` | `game_rival_trials.gd` | Rival strength, schedule, stash; `RIVAL_NGP` (R107; 1 since C2) its HP and attack in New Game+; `RIVAL_BASE`, `RIVAL_RISE`, `RIVAL_RISE_AT` how it grows with you (C2) |
 | `TW_XP_FADE`, `TW_XP_MIN` | `game_runs.gd` | How fast the Tower's floor XP bonus fades on foes below the hero (R104); through the hero's level it moves the rival (`SB_GROW`), the empower ceiling (hero level + 2) and so the late purse |
 | `ARC_*`, `RECL_K`, `BOOK_K` | `game_rival_arc.gd` | The rival's war: chapters, their siege, their gate, the Reckoning |
 | `TRIAL_*` | `game_rival_trials.gd` | Trial strength, par, hearts |
