@@ -60,6 +60,13 @@ Left for the rounds after it: binding, the other gates and their hunters, the ri
   miss in the next fight.
 - **Home**: loot is worth 2.4 gold a point for each hero level (soft after the gold cap), a night that settles the hunter
   pays a quarter of a level and three of his drops. Fights teach at once. Whoever was burnt or broken is on the Memorial.
+- **A room can be held** (`hold`, `can_hold`, `post`, `relieve`): leave one of yours in a quiet room (from its card) and no
+  hunter comes in, you can climb out of it with your loot, another night can begin there (the page to choose who goes),
+  and it sends up 5 points of loot in gold every dawn. Two rooms a gate, not the way in, the cells or the last door.
+  Whoever holds one is not in your army (`S.hold`). A night that ends badly costs one of them, who goes to the cells.
+- **Bynames** (`EPI`): the Sentry (held a room three days), the Returned (came back from the cells), the Cracked (fell
+  and got up), the Witness (saw the hunter relieved), the Constant (three nights). The first one stays. They carry half
+  their own light, and burn for 12 more: dearer to keep, harder to give up.
 - **Raised below, unnamed until morning**: they get a name at home. Who does not fit in the crypt goes to the Reserve.
 - **Left below** (`S.below`, by gate): who was taken, and everyone with you when you fall or are locked in. They wait in
   the cells of that gate and can be let out on another night there.

@@ -30,6 +30,7 @@ const L_GameMap = preload("res://game/game_map.gd")
 const L_GameMarks = preload("res://game/game_marks.gd")
 const L_GameModes = preload("res://game/game_modes.gd")
 const L_GameNemesis = preload("res://game/game_nemesis.gd")
+const L_GameNights = preload("res://game/game_nights.gd")
 const L_GamePacing = preload("res://game/game_pacing.gd")
 const L_GamePantheon = preload("res://game/game_pantheon.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
@@ -918,6 +919,7 @@ static func startNGP(carry = null, pacts = null, rule = null, carries = null):
 	L_GamePhyl.phylNgp(oldP)
 	L_GameAppr.heirStart(heir)
 	L_GameData.S["watches"] = (J.n(L_GameData.WATCHES) - J.n(L_GameProgression.pactWatch()))
+	L_GameNights.dawn()
 	L_GameData.S["notices"] = []
 	if ((carry is Array or carry is Dictionary or (carry and carry == carry)) and J.mc_includes(own, carry)):
 		var it_2 = L_GameRuns.addItem(carry, null)

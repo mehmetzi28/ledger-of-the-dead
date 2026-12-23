@@ -123,7 +123,7 @@ rounds follow, in this order:
 1. Trial night (#253). 2. The new day: nights replace the three daily runs, Crypt and Warren as full places (done: the
 Warren in #254, nights in your own game after it; Hard and up, cursed gates, Ironman and the gates without a night are
 still runs). 3. The gate
-remembers: wings you hold, your fallen waiting below, safe doors, minions who earn names. 4. The town serves the night:
+remembers: wings you hold, your fallen waiting below, safe doors, minions who earn names (done). 4. The town serves the night:
 31 pages become 10, all merges and cuts in one go (old saves end here). 5. Barrow and Cathedral. 6. Orchard, Throne and
 Abbey. 7. A soul: the rival's race, voices, endings, our own music. 8. Whole game check: bots balance it, a bug hunt.
 9. Ready to show, all kept private.

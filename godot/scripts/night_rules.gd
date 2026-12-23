@@ -12,6 +12,7 @@ const STAIR := 0
 const CELLS := 7
 const DOOR := 8
 const PARTY_MAX := 8
+const HOLDS := 2           # rooms of one gate you can hold at once
 const BURN := 28
 const BURN_BODY := 18
 const HUNT := 2.4          # how much noise and time brings the hunter one room nearer
@@ -62,10 +63,12 @@ var burnt: Array = []     # names given to the lantern tonight
 var rng := RandomNumberGenerator.new()
 var _uid := 0
 var most := PARTY_MAX     # how many may walk with you
+var holding := false      # may a room be held? only in your own game: a hold lasts from night to night
+var hold := {}            # room -> the one of yours who holds it
 
 ## What of a night is written down (keep, take_up).
 const KEPT := ["at", "from", "light", "loot", "dead", "roll", "taken", "signs", "done", "seen", "left", "bodies", "w", "near", "caught", "gone", "over", "fight", "what",
-	"fallen", "to", "steps", "burnt", "_uid", "most"]
+	"fallen", "to", "steps", "burnt", "_uid", "most", "holding", "hold"]
 
 
 ## The night as text, and back again: where you stood, who was with you, what you had learned.
@@ -84,7 +87,7 @@ func take_up(s: String) -> void:
 			set(k, o[k])
 	rng.state = o.rng
 	var all := {}   # one of yours is one thing again, in whichever list
-	for m in dead + taken:
+	for m in dead + taken + hold.values():
 		all[m.id] = m
 	roll = roll.map(func(m): return all.get(m.id, m))
 
@@ -148,7 +151,10 @@ func band() -> int:   # 0 bright, 1 dim, 2 dark
 
 
 func step_cost(i: int) -> int:
-	return ceili((5.0 + 2.2 * dead.size()) / (2.0 if seen.has(i) else 1.0))
+	var n := 5.0
+	for m in dead:   # one who has been through enough of this carries half their own light
+		n += 1.1 if m.get("epi", "") != "" else 2.2
+	return ceili(n / (2.0 if seen.has(i) else 1.0))
 
 
 func dist(a: int, b: int) -> int:   # the hunter never climbs the stair
@@ -188,7 +194,7 @@ func can_walk(i := -1) -> bool:
 
 
 func can_leave() -> bool:
-	return over == "" and at == STAIR and seen.has(1)
+	return over == "" and bodies.is_empty() and fight.is_empty() and not caught and steps > 0 and (at == STAIR or hold.has(at))
 
 
 # ------------------------------------------------------------------ what happens
@@ -199,7 +205,7 @@ func _add(n: int) -> void:
 func _toward(target: int) -> int:
 	var best := w
 	for x in to[w]:
-		if x != STAIR and dist(x, target) < dist(best, target):
+		if x != STAIR and not hold.has(x) and dist(x, target) < dist(best, target):   # not past one of yours
 			best = x
 	return best
 
@@ -220,6 +226,45 @@ func tick(noise := 1.0) -> void:
 func _lose(m: Dictionary) -> void:
 	dead.erase(m)
 	fixes.append(["gone", m.id])
+
+
+## Rooms held from the nights before: what stands in the room -> who holds it. key: where you begin ("" the stair).
+func set_holds(h: Dictionary, key := "") -> void:
+	holding = true
+	for k in h:
+		var i := room_of(k)
+		hold[i] = h[k]
+		seen[i] = true
+		done[i] = true
+	if h.has(key):
+		at = room_of(key)
+		from = at
+
+
+## A quiet room can be held by one of yours: no hunter comes in, you can climb out of it with your loot, and another
+## night can begin there.
+func can_hold() -> bool:
+	return holding and over == "" and at != STAIR and at != CELLS and at != DOOR and done.has(at) and not left.has(at) and bodies.is_empty() and fight.is_empty() \
+		and not caught and not hold.has(at) and hold.size() < HOLDS
+
+
+func post(id: String) -> Array:
+	var m := find(id)
+	if m.is_empty() or not can_hold() or m.get("sulk", false):
+		return []
+	dead.erase(m)
+	hold[at] = m
+	return [["{n} bars the door behind you. This room is yours.", {"n": m.n}, "good"]]
+
+
+## The one who holds this room comes along again.
+func relieve() -> Array:
+	if not hold.has(at) or not bodies.is_empty() or not fight.is_empty() or over != "" or dead.size() >= most:
+		return []
+	var m: Dictionary = hold[at]
+	hold.erase(at)
+	dead.append(m)
+	return [["{n} takes a place in the line.", {"n": m.n}]]
 
 
 func _sulk(m: Dictionary) -> bool:   # the friend of the one you gave up
@@ -523,13 +568,17 @@ func can_raise() -> bool:
 	return dead.size() < most
 
 
+func burn_light(m: Dictionary) -> int:
+	return BURN + (12 if m.get("epi", "") != "" else 0)
+
+
 func burn(id: String) -> Array:
 	var m := find(id)
 	if m.is_empty() or over != "" or not fight.is_empty():
 		return []
 	_lose(m)
 	burnt.append(m.n)
-	_add(BURN)
+	_add(burn_light(m))
 	var out := [["{n} looks at you the whole time. The lantern roars.", {"n": m.n}]]
 	if _sulk(m):
 		out.append(["{n} will not help you any more.", {"n": find(m.pal).n}, "bad"])

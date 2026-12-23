@@ -186,6 +186,33 @@ static func _top() -> void:
 			J.fcall(ok, [L_GameNights.begin(1.0, [S2.army[0].uid])])
 			J.fcall(eq, [L_GameNights.members().taken.size(), 4, "and can be found"])
 			J.fcall(eq, [L_GameNights.below(1.0).size(), 0])
+			# a room is held, pays at dawn, lets another night begin in it, and is lost when a night ends badly
+			var id: String = L_GameData.S.night.went[0]
+			L_GameNight.cmd({"do": "finish", "over": "home", "loot": 0.0, "dead": [], "taken": [], "hold": {"chapel": id}})
+			J.fcall(eq, [", ".join(L_GameNights.holds(1.0).keys()), "chapel"])
+			J.fcall(ok, [not L_GameData.S.army.any(func(m): return "u%d" % int(m.uid) == id), "who holds a room is not at home"])
+			L_GameData.S.mode = "town"
+			L_GameData.S.watches = 3.0
+			var g0: float = L_GameData.S.gold
+			L_GameNights.dawn()
+			J.fcall(ok, [L_GameData.S.gold > g0])
+			load_.call(L_Inside.save_text())
+			J.fcall(ok, [L_GameNights.begin(1.0, [L_GameData.S.army[0].uid], "chapel")])
+			var r3 := Rules.new()
+			var w3 := L_GameNights.members()
+			r3.start(3, 5, w3.who)
+			r3.set_holds(w3.hold, w3.key)
+			J.fcall(eq, [r3.what[r3.at], "chapel"])
+			J.fcall(ok, [not r3.can_leave(), "not before a step is taken"])
+			for t in 60:
+				r3.tick(3)
+			J.fcall(ok, [not r3.caught, "he does not come into a held room"])
+			J.fcall(eq, [r3.relieve().size(), 1])
+			J.fcall(eq, [r3.dead.size(), 2])
+			J.fcall(eq, [r3.post(r3.dead[0].id).size(), 1])
+			L_GameNight.cmd({"do": "finish", "over": "fell", "loot": 0.0, "dead": [r3.dead[0].id], "taken": [], "hold": {"chapel": r3.hold.values()[0].id}})
+			J.fcall(eq, [L_GameNights.holds(1.0).size(), 0])
+			J.fcall(eq, [L_GameNights.below(1.0).size(), 2])
 		L_GameNight.on = false
 		L_GameNight.real = false
 		J.fcall(J.g(h, "fresh"), [5.0])])
