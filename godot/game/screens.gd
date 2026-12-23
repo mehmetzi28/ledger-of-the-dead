@@ -25,6 +25,7 @@ const L_GameGateRules = preload("res://game/game_gate_rules.gd")
 const L_GameKits = preload("res://game/game_kits.gd")
 const L_GameMakes = preload("res://game/game_makes.gd")
 const L_GameMap = preload("res://game/game_map.gd")
+const L_GameNights = preload("res://game/game_nights.gd")
 const L_GamePantheon = preload("res://game/game_pantheon.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
@@ -350,12 +351,20 @@ static func gate_panel(i: int) -> String:
 		elif a == "sweep":
 			o["sweep"] = {"a": a, "k": b.k, "label": J.s(b.label), "on": b.get("on", true), "tip": J.s(b.get("tip", ""))}
 	o["heats"] = heats
+	var night: bool = o.has("enter") and L_GameNights.open(float(i)) and not o.cursed and J.eq(L_GameGateRules.heatOf(float(i)), 0.0)
+	if night:   # by night, in place of the run
+		o["dk"] = "Fair"
+		o["danger"] = tx("As strong as you are")
+		o["recw"] = tx("The whole day")
+		o["enter"] = {"a": "nightpick", "k": str(i), "label": tx("Go down tonight"), "on": L_GameNights.can(float(i)), "primary": true,
+			"tip": tx("One long night in place of the day's runs. Choose four, take one light, and find out who walks down there."
+				if J.ge(J.g(S(), "watches"), L_GameData.WATCHES) else "A night takes the whole day, and this one has begun. Come back tomorrow.")}
 	var hx := _boxes(tree, "heat")
 	var more := []
 	if not hx.is_empty():
 		for n in hx[0].get("kids", []):
 			if J.s(n.get("t", "")) != "btn": more.append(n)
-	if J.lt(L_GameGateRules.gateFarm(float(i)), 1.0) and not o.shut:
+	if J.lt(L_GameGateRules.gateFarm(float(i)), 1.0) and not o.shut and not night:
 		more += _tree("<p class=\"q-note\">Rewards " + J.s(J.m_round(J.n(L_GameGateRules.gateFarm(float(i))) * 100.0)) + "% &middot; Hard+ full</p>")
 	o["rest"] = more
 	var open = J.g(L_UiIcons.ui, "gdet")

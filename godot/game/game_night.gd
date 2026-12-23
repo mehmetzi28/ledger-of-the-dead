@@ -6,6 +6,7 @@ const J = preload("res://game/j.gd")
 const L_GameData = preload("res://game/game_data.gd")
 const L_GameGuide = preload("res://game/game_guide.gd")
 const L_GameMakes = preload("res://game/game_makes.gd")
+const L_GameNights = preload("res://game/game_nights.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GamePlaylog = preload("res://game/game_playlog.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
@@ -28,6 +29,7 @@ const KINDS := {"Skeleton Guard": ["vanguard", 1.3, 0.9], "Crypt Ghoul": ["strik
 	"Tunnel Rat": ["striker", 0.85, 1.1], "Crypt Legionnaire": ["vanguard", 1.4, 1.1], "Warren Bandit": ["striker", 0.85, 1.1], "Tannery Brute": ["vanguard", 1.3, 0.9]}
 
 static var on := false
+static var real := false   # in your own game (L_GameNights), not the trial of the title screen
 static var di := 1.0    # the gate it is played in
 static var dead := {}   # the night's name for one of yours -> the minion
 static var out := {}    # how the last fight went: {how: won, fled or fell, turns}
@@ -35,6 +37,7 @@ static var _log := {}   # the play log as it was before the night
 
 
 static func begin(who: Array, gate := 1.0) -> void:
+	real = false
 	di = gate
 	if not on:
 		_log = {"p": L_GamePlaylog.PLOG, "d": L_GamePlaylog.PLOG_DIRTY, "r": L_GamePlaylog.PLOG_RUN, "title": L_UiIcons.ui.get("title")}
@@ -83,6 +86,7 @@ static func join(w: Dictionary) -> void:
 ## A fight: foes [{k, lvl, elite, hp, atk}], party the names who stand with you; boss: the gate's own, as strong as it says.
 static func fight(foes: Array, party: Array, boss = null) -> void:
 	var S_: Dictionary = L_GameData.S
+	var r_ = L_GameNights.run_for([]) if real else null
 	S_["army"] = party.filter(func(id): return dead.has(str(id))).map(func(id): return dead[str(id)])
 	L_GamePlayer.syncArmy()
 	out = {}
@@ -90,9 +94,17 @@ static func fight(foes: Array, party: Array, boss = null) -> void:
 	if boss is Dictionary:
 		var b: Dictionary = L_GameRuns.makeEnemy(di, float(boss.lvl), true)
 		_scale(b, float(boss.get("hp", 1.0)), float(boss.get("atk", 1.0)))
+		if real:
+			L_GameNights.grown(b, L_GameNights.BOSS_ABOVE[str(boss.id)])
 		list.append(b)
 	for f in foes:
 		list.append(_foe(f))
+	if real:
+		r_.pre["fight"] = list
+		S_["run"] = r_
+		S_["mode"] = "battle"
+		L_GameRuns.spawnRoom()
+		return
 	S_["watches"] = 3.0
 	S_["run"] = {"di": di, "room": 1.0, "rooms": 9.0, "enemies": [], "corpses": [], "events": [], "log": [], "turn": 1.0, "target": null, "pending": 0.0,
 		"fx": {}, "kills": 0.0, "raised": 0.0, "cleared": false, "gained": 0.0, "ups": 0.0, "loot": [], "spoils": [], "lostLoot": [], "mod": null,
@@ -111,6 +123,8 @@ static func _foe(f: Dictionary) -> Dictionary:
 	var e := {"id": "e" + J.s(S_.uid), "name": str(f.get("n", f.k)), "base": str(f.k), "role": kind[0], "rankI": di, "lvl": lvl, "hf": kind[1], "af": kind[2],
 		"boss": false, "elite": elite, "maxHp": s.hp, "hp": s.hp, "atk": s.atk, "dead": false}
 	_scale(e, FOE_HP * float(f.get("hp", 1.0)), FOE_ATK * float(f.get("atk", 1.0)))
+	if real:
+		L_GameNights.grown(e)
 	return e
 
 
@@ -125,6 +139,8 @@ static func over(how: String) -> void:
 	var S_: Dictionary = L_GameData.S
 	var r = S_.get("run")
 	out = {"how": how, "turns": J.n(r.turn) if r is Dictionary else 0.0}
+	if real:
+		L_GameNights.fought(how)
 	S_["mode"] = "defeat" if how == "fell" else "raise"   # what the blow that ended it expects; state() puts the fight away
 
 
@@ -133,6 +149,11 @@ static func state() -> Dictionary:
 	var S_: Dictionary = L_GameData.S
 	S_["run"] = null
 	S_["mode"] = "town"
+	if real:
+		var o := look()
+		o["real"] = {"di": di, "n": S_.night.n, "seed": S_.night.seed, "walk": S_.night.walk, "who": L_GameNights.members()}
+		return {"mode": "night", "day": S_.day, "watches": 0.0, "gold": S_.gold, "lang": L_Scenes.VIEW.get("lang"), "hero": L_Inside.unit(S_.player, "ally"),
+			"army": dead.values().map(func(m): return L_Inside.unit(m, "ally")), "world": {}, "looks": {}, "guide": {}, "wx": {}, "night": o}
 	S_["notices"] = []
 	return {"mode": "night", "day": 1.0, "watches": 0.0, "gold": 0.0, "lang": L_Scenes.VIEW.get("lang"), "hero": L_Inside.unit(S_.player, "ally"),
 		"army": S_.army.map(func(m): return L_Inside.unit(m, "ally")), "world": {}, "looks": {}, "guide": {}, "wx": {}, "night": look()}
@@ -155,6 +176,8 @@ static func mend(id: String, share: float) -> void:
 
 
 static func gone(id: String) -> void:
+	if real:
+		L_GameNights.gone(id)
 	dead.erase(id)
 
 
@@ -168,6 +191,11 @@ static func look() -> Dictionary:
 
 ## The night is over: what the rules remember outside a save is as it was.
 static func end() -> void:
+	if real:   # it waits in its save
+		on = false
+		real = false
+		dead = {}
+		return
 	if not on:
 		return
 	on = false
@@ -185,7 +213,15 @@ static func end() -> void:
 static func cmd(c: Dictionary) -> Dictionary:
 	match str(c.get("do")):
 		"begin": begin(c.who, float(c.get("gate", 1.0)))
-		"join": join(c.who)
+		"join":
+			if real: L_GameNights.rise(str(c.who.id), str(c.who.n), str(c.who.k), float(c.who.get("hp", 1.0)))
+			else: join(c.who)
+		"roster": return L_GameNights.roster(float(c.gate))
+		"go": return {"ok": L_GameNights.begin(float(c.gate), c.who)}
+		"keep": L_GameData.S.night["walk"] = str(c.walk)
+		"finish":
+			L_GameNights.finish(c)
+			return {}
 		"fight": fight(c.foes, c.party, c.get("boss"))
 		"flee": over("fled")
 		"win": over("won")   # tests and pictures only

@@ -15,6 +15,7 @@ const L_GameKits = preload("res://game/game_kits.gd")
 const L_GameMap = preload("res://game/game_map.gd")
 const L_GameModes = preload("res://game/game_modes.gd")
 const L_GameNight = preload("res://game/game_night.gd")
+const L_GameNights = preload("res://game/game_nights.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GamePlaylog = preload("res://game/game_playlog.gd")
@@ -43,6 +44,7 @@ static var CMDS = null
 
 static func _loaded() -> void:   # in town the hero's share of the army is what it is now, not what the file kept: max HP fell at the first press
 	if J.eq(L_GameData.S.get("mode"), "town"): L_GamePlayer.cmdSync()
+	L_GameNights.resume()
 
 static var said = null   # the answer to the last press (ui.msg), until the client has it
 

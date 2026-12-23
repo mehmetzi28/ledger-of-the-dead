@@ -49,6 +49,7 @@ const SoundS = preload("res://scripts/sound.gd")
 const PicsS = preload("res://scripts/pics.gd")
 const GuideS = preload("res://scripts/guide.gd")
 const NightS = preload("res://scripts/night.gd")
+const NightPick = preload("res://scripts/night_pick.gd")
 const Saves = preload("res://scripts/saves.gd")   # C1: the save files on disk
 const SETTINGS_PATH := "user://settings.json"
 const UI_ONLY := ["asort", "view", "mdet", "mtab", "renameo", "rename", "renamex", "keys", "lostv", "settings", "spell"]
@@ -630,7 +631,7 @@ func _show_options(again := false) -> void:
 		to_title.tooltip_text = Gothic.wrap_tip(T("Saves your game and goes back to the title screen." if state.get("mode") == "town"
 				else "Goes back to the title screen. Continue starts from your last time in town, not from this fight."))
 		if _night:
-			to_title.tooltip_text = Gothic.wrap_tip(T("Goes back to the title screen. This night is not kept."))
+			to_title.tooltip_text = Gothic.wrap_tip(T("Goes back to the title screen. This night is not kept." if _night.real.is_empty() else "Goes back to the title screen. Continue takes the night up where you are."))
 		to_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		head.add_child(to_title)
 	var close := _button(T("Close"), func(): _close_options())
@@ -1243,10 +1244,46 @@ func _night_begin(gate := 1, seed_ := -1, nights := -1) -> void:
 var _night_notes := ""
 
 
+## The night of your own game, from the gate's page: these go down with you.
+func _night_go(gate: int, who: Array) -> void:
+	_save_now()
+	await _apply(Bridge.call_cmd({"cmd": "night", "do": "go", "gate": gate, "who": who}))
+
+
+## Shows the night that the game is in.
+func _night_walk() -> void:
+	var o: Dictionary = state.night.real
+	_set_battle_ui(false)
+	_hide_banner()
+	_night_ui()
+	arena.set_theme(int(o.di))
+	arena.sync({"mode": "town"}, false)
+	_night = NightS.new(self, int(o.di), int(o.n), int(o.seed))
+	_night.real = o
+	_night.look = state.night
+	add_child(_night)
+
+
+## And back to town from it.
+func _night_home(c: Dictionary) -> void:
+	await _fade_veil(1.0, 0.3)
+	var res := Bridge.call_cmd(c)
+	remove_child(_night)
+	_night.queue_free()
+	_night = null
+	arena.visible = true
+	arena.cam.make_current()
+	_top.visible = true
+	_fade_veil(0.0, 0.4)
+	await _apply(res)
+	_autosave()
+
+
 ## None of the town's screens while you walk the Crypt.
 func _night_ui() -> void:
 	for c in [_top, _hero_box.get_parent(), _sheet, _rail_panel, _chips]:
 		c.visible = false
+	_guide.show_card({}, "night")   # nor its guide
 
 
 ## Puts the night away and gives the rules back as they were.
@@ -1254,10 +1291,12 @@ func _night_end() -> void:
 	if _night == null:
 		return
 	remove_child(_night)
+	var own := not _night.real.is_empty()
 	_night.queue_free()
 	_night = null
 	Bridge.call_cmd({"cmd": "night", "do": "end"})
-	Bridge.notes_path = _night_notes
+	if not own:
+		Bridge.notes_path = _night_notes
 	arena.visible = true
 	arena.cam.make_current()
 	_top.visible = true
@@ -1475,6 +1514,10 @@ func _press(a: String, k = null) -> void:
 		_opts_tab = "Controls"
 		_show_options()
 		return
+	if a == "nightpick":
+		Sound.play("click")
+		_ui.add_child(NightPick.new(self, int(str(k))))
+		return
 	_save_now()   # what was done in town a moment ago, before this press perhaps leaves it
 	Sound.play("click")   # a turned page under every press (recorded; quiet)
 	if a == "plogexp":
@@ -1537,6 +1580,10 @@ func _apply(res: Dictionary) -> void:
 	Sound.set_music(state.get("music", {}))
 	busy = true
 	_set_acts_enabled(false)
+	if mode == "night" and _night == null:   # down into a gate, or a save written there
+		busy = false
+		_night_walk()
+		return
 	if mode == "night":   # a fight of the trial night is over: the last blows, then back to the walk
 		await arena.play(events, speed, func(ev): _log_line(ev.m, ev.c))
 		arena.sync({"mode": "town"}, false)
@@ -2119,7 +2166,7 @@ func _page_key(e: InputEventKey) -> bool:
 			"town":
 				if state.get("screens") is Dictionary and state.screens.has("board"):
 					return _press_goal("||quest")
-				return _press_first(["dawnx", "raid", "enter"] + (["rest"] if int(state.get("watches", 1)) == 0 else []))
+				return _press_first(["dawnx", "raid", "enter", "nightpick"] + (["rest"] if int(state.get("watches", 1)) == 0 else []))
 			"siege":
 				return _press_first(["siegego"])
 			"defeat":
@@ -3562,7 +3609,13 @@ func _shot() -> void:
 ## (M: the picture is taken on the way), C a choice (from 0), R/B/L what to do with a body, G burn one of yours by name, V win the fight, X flee it, U climb out.
 func _night_play(steps: Array) -> void:
 	NightS.Place.rush = 12.0
-	await _night_begin(int(opts.get("gate", 1)), int(opts.get("seed", 1)), int(opts.get("nights", 0)))
+	if opts.has("own"):   # --own=day26: your four strongest of that save; H goes home
+		await _load_file("res://tests/fixtures/saves/%s.json" % opts.own)
+		await _set_lang(_menu_lang)
+		var di := int(opts.get("gate", 1))
+		await _night_go(di, Bridge.call_cmd({"cmd": "night", "do": "roster", "gate": di}).data.who.slice(0, 4).map(func(m): return m.uid))
+	else:
+		await _night_begin(int(opts.get("gate", 1)), int(opts.get("seed", 1)), int(opts.get("nights", 0)))
 	for s in steps:
 		await get_tree().process_frame
 		var a := str(s).substr(1)
@@ -3581,6 +3634,7 @@ func _night_play(steps: Array) -> void:
 			"V": await _apply(Bridge.call_cmd({"cmd": "night", "do": "win"}))
 			"X": await _apply(Bridge.call_cmd({"cmd": "night", "do": "flee"}))
 			"U": await _night.leave()
+			"H": await _night_home({"cmd": "night", "do": "finish", "over": _night.rules.over, "loot": _night.rules.loot, "dead": _night._order(), "taken": []})
 			"P": _night.hud.find_children("*", "Button", true, false).filter(func(b): return b.get_meta("who", "") == a)[0].pressed.emit()
 
 
@@ -3597,7 +3651,23 @@ func _night_smoke() -> void:
 	var bad := []
 	_show_menu()
 	for n in int(opts.night):
-		await _night_begin(n % 2, rnd.randi() % 1000, floori(n / 2.0))
+		if opts.has("own"):   # from the gate's page of a saved game; every third night follows the one before
+			if n % 3 == 0 or state.get("mode") != "town":
+				_night_end()
+				await _load_file("res://tests/fixtures/saves/%s.json" % ["day26", "day101"][n % 2])
+				await _set_lang(_menu_lang)
+			await _press("nightpick", str(n % 2))
+			var pick: Control = _ui.get_child(_ui.get_child_count() - 1)
+			if not pick is NightPick:
+				bad.append("no page to pick who goes")
+				break
+			_night_words(pick, bad)
+			await pick.go()
+			if _night == null:
+				bad.append("the night did not begin")
+				break
+		else:
+			await _night_begin(n % 2, rnd.randi() % 1000, floori(n / 2.0))
 		var idle := 0
 		var presses := 0
 		while _night.rules.over == "" and presses < 400 and bad.is_empty():
@@ -3616,19 +3686,36 @@ func _night_smoke() -> void:
 					await _press("act", "strike")
 				continue
 			var hud: Control = _night.hud
-			for l in hud.find_children("*", "Label", true, false):
-				if l.is_visible_in_tree() and not get_viewport().get_visible_rect().grow(2).encloses(l.get_global_rect()):
-					bad.append("off the screen: %s %s" % [l.text, l.get_global_rect()])
-				if _lg() == "tr" and RegEx.create_from_string("\\b(the|you|and|light|his|with)\\b").search(l.text.to_lower()):
-					bad.append("not in Turkish: " + l.text)
+			_night_words(hud, bad)
+			if opts.has("own") and rnd.randf() < 0.1:   # the game is closed here and opened again
+				var was := _night.rules.keep()
+				var file: String = Bridge.call_cmd({"cmd": "export", "nocode": true}).data.save
+				_night_end()
+				await _apply(Bridge.call_cmd({"cmd": "load_json", "save": file}))
+				if _night == null or _night.rules.keep() != was:
+					bad.append("a night taken up again is not the one put down")
+					break
+				continue
 			var bs: Array = hud.find_children("*", "Button", true, false).filter(func(b): return b.is_visible_in_tree() and not b.disabled and not b.text.contains("(Esc)") and not b.is_queued_for_deletion())
 			var on: Array = bs.filter(func(b): return not b.has_meta("who"))
 			if on.is_empty():
 				bad.append("nothing to press in room %d" % _night.rules.at)
 				break
 			(bs if rnd.randf() < 0.1 else on).pick_random().pressed.emit()
+		if not bad.is_empty():
+			break
 		ends.append(_night.rules.over)
 		await get_tree().process_frame
+		if opts.has("own"):
+			_night_words(_night.hud, bad)
+			_night.home()
+			for i in 200:
+				await get_tree().process_frame
+				if _night == null and not busy:
+					break
+			if _night != null or not state.get("mode") in ["town", "siege", "battle"] or not arena.visible:
+				bad.append("no way home (%s)" % state.get("mode"))
+			continue
 		_leave_to_menu()
 		await get_tree().process_frame
 		await get_tree().process_frame
@@ -3640,6 +3727,15 @@ func _night_smoke() -> void:
 	if bad.is_empty():
 		print("SMOKE OK")
 	_leave(0 if bad.is_empty() else 1)
+
+
+## Words off the screen, or left in English.
+func _night_words(of: Control, bad: Array) -> void:
+	for l in of.find_children("*", "Label", true, false):
+		if l.is_visible_in_tree() and not get_viewport().get_visible_rect().grow(2).encloses(l.get_global_rect()):
+			bad.append("off the screen: %s %s" % [l.text, l.get_global_rect()])
+		if _lg() == "tr" and RegEx.create_from_string("\\b(the|you|and|light|his|with)\\b").search(l.text.to_lower()):
+			bad.append("not in Turkish: " + l.text)
 
 
 # ------------------------------------------------------------------ R75: a fighter looked at

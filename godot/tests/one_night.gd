@@ -120,6 +120,75 @@ static func _top() -> void:
 		s.caught = true
 		J.fcall(eq, [s.scene(), "caught"])
 		J.fcall(ok, [not s.bars(s.choices.caught[0]).is_empty(), "no water to hide in"])])
+	J.fcall(test, ["A night of your own: who goes, what it pays, who stays below, and a save in the middle of it", func():
+		var S0: String = FileAccess.get_file_as_string("res://tests/fixtures/saves/day26.json")
+		var load_ := func(txt):
+			L_GamePlayer.applyLoaded(L_GamePlayer.normalizeSave(J.json_parse(txt)))
+			L_Inside._loaded()
+		var go := func(over: String, cut := false) -> Dictionary:   # one night in the Crypt with the first four
+			load_.call(S0)
+			var S_: Dictionary = L_GameData.S
+			S_.watches = 3.0
+			var was := {"army": S_.army.size(), "gold": S_.gold, "day": S_.day}
+			J.fcall(ok, [L_GameNights.can(1.0)])
+			var who: Array = L_GameNights.roster(1.0).who.slice(0, 4).map(func(m): return m.uid)
+			J.fcall(ok, [L_GameNights.begin(1.0, who)])
+			J.fcall(ok, [not L_GameNights.can(1.0), "one night at a time"])
+			var st: Dictionary = L_Inside.state()
+			J.fcall(eq, [st.mode, "night"])
+			var r := Rules.new()
+			r.start(0, 1, st.night.real.who.who)
+			J.fcall(eq, [r.dead.size(), 4])
+			J.fcall(ok, [not r.able("want", "grave").is_empty(), "someone wishes for a grave"])
+			var ids: Array = r.dead.map(func(m): return m.id)
+			L_GameNight.cmd({"do": "fight", "foes": [Rules.G], "party": ids, "boss": null})
+			J.fcall(eq, [L_GameData.S.army.size(), 4, "the others stay out of it"])
+			for t in 40:
+				if L_GameData.S.mode == "battle":
+					for e in L_GameData.S.run.enemies:
+						e.hp = minf(e.hp, 1.0)
+					L_GameRuns.act("strike")
+			J.fcall(eq, [L_GameNight.out.how, "won"])
+			L_Inside.state()
+			J.fcall(eq, [L_GameData.S.army.size(), was.army])
+			L_GameNight.cmd({"do": "gone", "id": ids[0]})
+			r.dead.pop_front()
+			L_GameNight.cmd({"do": "join", "who": {"id": "x0", "n": "The tall one", "k": "Skeleton Guard", "hp": 0.6}})
+			L_GameNight.cmd({"do": "keep", "walk": r.keep()})
+			if cut:   # the game is closed and opened again
+				load_.call(L_Inside.save_text())
+				st = L_Inside.state()
+				J.fcall(eq, [st.mode, "night"])
+				J.fcall(eq, [st.night.dead.size(), 4, "three of yours and the one raised"])
+				var r2 := Rules.new()
+				r2.start(0, 1, st.night.real.who.who)
+				r2.take_up(st.night.real.walk)
+				J.fcall(eq, [r2.keep(), r.keep()])
+			L_GameNight.cmd({"do": "finish", "over": over, "loot": 40.0, "dead": [ids[1], ids[2], "x0"], "taken": [ids[3]]})
+			was["left"] = L_GameData.S.army.size() - was.army
+			return was
+		for cut in [false, true]:
+			var a: Dictionary = go.call("won", cut)
+			var S1: Dictionary = L_GameData.S
+			J.fcall(ok, [S1.gold > a.gold, "loot is gold at home"])
+			J.fcall(eq, [S1.get("night"), null])
+			J.fcall(eq, [a.left, -1.0 if a.left is float else -1, "one burnt, one locked up, one raised"])
+			J.fcall(eq, [L_GameNights.below(1.0).size(), 1])
+			J.fcall(ok, [not S1.army.any(func(m): return J.s(m.nick) == "The tall one"), "it has a name now"])
+			J.fcall(ok, [S1.day > a.day or S1.mode == "siege" or S1.mode == "battle", "the day is over"])
+		var b: Dictionary = go.call("fell")
+		J.fcall(eq, [L_GameData.S.gold <= b.gold + 0.0 or L_GameData.S.day > b.day, true])
+		J.fcall(eq, [L_GameNights.below(1.0).size(), 4, "everyone who was with you waits there"])
+		var S2: Dictionary = L_GameData.S
+		if S2.mode == "town":
+			S2.watches = 3.0
+			S2.run = null
+			J.fcall(ok, [L_GameNights.begin(1.0, [S2.army[0].uid])])
+			J.fcall(eq, [L_GameNights.members().taken.size(), 4, "and can be found"])
+			J.fcall(eq, [L_GameNights.below(1.0).size(), 0])
+		L_GameNight.on = false
+		L_GameNight.real = false
+		J.fcall(J.g(h, "fresh"), [5.0])])
 	J.fcall(test, ["One night: every night can be walked to its door, and always ends", func():
 		var rnd := RandomNumberGenerator.new()
 		var ends := {}

@@ -1,13 +1,14 @@
 extends SceneTree
 ## Plays whole nights without a screen, to weigh them (scripts/night_rules.gd, game/game_night.gd):
 ##   godot --headless --path godot -s res://dev/night_bot.gd -- '{"n":20,"plans":["story","brute"],"gate":1,"nights":1,"seed":1}'
+## With "save":"day26" the nights are walked in that saved game (tests/fixtures/saves), and it prints what they bring home.
 ## Plans: story (does what your dead ask for), two (learns two things), brute (fights everything, never talks), thief
 ## (loot and out), peek (two rooms and home), wander (any choice at all). Prints how the nights end and what fights cost.
 const Rules := preload("res://scripts/night_rules.gd")
 const GATES := [preload("res://scripts/night_rules_warren.gd"), preload("res://scripts/night_rules_crypt.gd")]
 const Bridge := preload("res://scripts/bridge.gd")
 
-var G; var D; var R; var SK; var PL; var K
+var N; var G; var D; var R; var SK; var PL; var K
 var rnd := RandomNumberGenerator.new()
 var turns := {}
 var B: Node
@@ -21,7 +22,7 @@ func go() -> void:
 	B = Bridge.new()
 	root.add_child(B)
 	B.start()
-	G = load("res://game/game_night.gd"); D = load("res://game/game_data.gd"); R = load("res://game/game_runs.gd")
+	N = load("res://game/game_nights.gd"); G = load("res://game/game_night.gd"); D = load("res://game/game_data.gd"); R = load("res://game/game_runs.gd")
 	SK = load("res://game/game_skills_market.gd"); PL = load("res://game/game_player.gd"); K = load("res://game/game_kits.gd")
 	var a: Dictionary = JSON.parse_string(OS.get_cmdline_user_args()[0]) if OS.get_cmdline_user_args().size() else {}
 	var n := int(a.get("n", 20))
@@ -32,12 +33,31 @@ func go() -> void:
 		var left := 0.0
 		var hunted := 0.0
 		turns = {}
+		var home := [0.0, 0.0, 0.0]
 		for i in n:
 			rnd.seed = int(a.get("seed", 1)) * 1000 + i
 			seed(rnd.seed)
 			var s: Rules = GATES[int(a.get("gate", 1))].new()
-			s.start(int(a.get("nights", 1)), rnd.seed)
+			var was := []
+			if a.has("save"):
+				B.call_cmd({"cmd": "load_json", "save": FileAccess.get_file_as_string("res://tests/fixtures/saves/%s.json" % a.save)})
+				D.S.watches = 3.0
+				was = [D.S.gold, xp_all(), float(D.S.army.size()), D.S.armory.size() + D.S.bag.size() if D.S.get("bag") is Array and D.S.get("armory") is Array else 0]
+				var who: Array = N.roster(s.gate).who
+				if not N.begin(float(s.gate), who.slice(0, 4).map(func(m): return m.uid)):
+					printerr("the night did not begin")
+				var m: Dictionary = N.members()
+				s.start(int(a.get("nights", 1)), rnd.seed, m.who)
+			else:
+				s.start(int(a.get("nights", 1)), rnd.seed)
+				G.begin(s.first, s.gate)
 			hunted += night(s, plan)
+			if a.has("save"):
+				var r: Dictionary = D.S.night.r
+				N.finish({"over": s.over, "loot": s.loot, "dead": s.dead.map(func(m): return m.id), "taken": s.taken.map(func(m): return m.id)})
+				home[0] += float(r.get("lastGold", 0.0)) if s.over in ["won", "broke", "home"] else 0.0
+				home[1] += xp_all() - was[1]
+				home[2] += r.spoils.size()
 			ends[s.over] = ends.get(s.over, 0) + 1
 			loot += s.loot
 			steps += s.steps
@@ -47,6 +67,8 @@ func go() -> void:
 			var v: Array = turns[k]
 			t.append("%s %d: won %d%%, %.1f turns, %.1f fall, hero ends %d%%" % [k, v[0], 100.0 * v[1] / v[0], v[2] / v[0], v[3] / v[0], 100.0 * v[4] / v[0]])
 		print("%-7s %s  loot %.0f  steps %.0f  with you %.1f  caught %.1f\n        %s" % [plan, ends, loot / n, steps / n, left / n, hunted / n, "\n        ".join(t)])
+		if a.has("save"):
+			print("        home with: gold %.0f  xp %.0f  gear %.1f" % [home[0] / n, home[1] / n, home[2] / n])
 	G.end()
 	J_release()
 	B.queue_free()
@@ -54,12 +76,19 @@ func go() -> void:
 	quit()
 
 
+## Everything ever learnt, in points.
+func xp_all() -> float:
+	var x: float = D.S.player.xp
+	for l in range(1, int(D.S.player.lvl)):
+		x += D.need__f(float(l))
+	return x
+
+
 func J_release() -> void:
 	load("res://game/j.gd").release()
 
 
 func night(s: Rules, plan: String) -> float:
-	G.begin(s.first, s.gate)
 	var caught := 0.0
 	var guard := 0
 	while s.over == "" and guard < 200:
@@ -101,7 +130,7 @@ func night(s: Rules, plan: String) -> float:
 				"gone": G.gone(x[1])
 				"mend": G.mend(x[1], Rules.FALLEN_HP)
 				"rest": G.rest(0.4, 0.4, 0.6)
-				"join": G.join({"id": x[1].id, "n": x[1].n, "k": x[1].k, "hp": 0.6})
+				"join": G.cmd({"do": "join", "who": {"id": x[1].id, "n": x[1].n, "k": x[1].k, "hp": 0.6}})
 		s.fixes = []
 	return caught
 

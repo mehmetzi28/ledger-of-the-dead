@@ -3,6 +3,7 @@ extends Control
 ## hunter, your dead with their wishes, and one line of story with its choices. Draws what scripts/night.gd holds.
 
 const Gothic = preload("res://scripts/gothic.gd")
+const Pick = preload("res://scripts/night_pick.gd")
 const Rules = preload("res://scripts/night_rules.gd")
 
 const BONE := Gothic.BONE
@@ -227,7 +228,7 @@ func _face(id: String, nm: String, pic: String, hp: float, most: float, m: Dicti
 	b.set_meta("who", id)
 	var sulk: bool = m.get("sulk", false)
 	var t := TextureRect.new()
-	t.texture = load("res://art/pics/%s.png" % pic)
+	t.texture = Pick.picture(pic)
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	t.position = Vector2(8, 6)
@@ -412,7 +413,7 @@ func _draw_story() -> void:
 		_row(T.call("Fight"), "", func(): N.fight())
 	elif not r.bodies.is_empty():
 		_box.add_child(_para(T.call("A body is still whole: {k}.").format({"k": r.bodies[0]}), DIM, Gothic.NAME, 700.0))
-		_row(T.call("Raise it"), T.call("−5 light. It walks with you."), func(): N.body("raise"), "" if r.can_raise() else str(T.call("Eight is all one lantern can lead")))
+		_row(T.call("Raise it"), T.call("−5 light. It walks with you."), func(): N.body("raise"), "" if r.can_raise() else str(T.call("Eight is all one lantern can lead" if r.most == Rules.PARTY_MAX else "You have no room for one more")))
 		_row(T.call("Burn it"), T.call("+18 light"), func(): N.body("burn"))
 		_row(T.call("Leave it"), T.call("It will stand up again"), func(): N.body("leave"))
 	elif k != "":
@@ -438,6 +439,9 @@ func press(i: int) -> bool:
 
 
 func press_only() -> bool:   # Space: the one thing there is to press
+	if _end != null:
+		N.home()
+		return true
 	if _rows.size() == 1:
 		_rows[0][1].call()
 	return true
@@ -485,8 +489,11 @@ func _draw_end() -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
 	v.add_child(h)
-	h.add_child(_small(T.call("Another night") + "  (N)", func(): N.again()))
-	h.add_child(_small(T.call("Main menu"), func(): N.main._leave_to_menu()))
+	if N.real.is_empty():
+		h.add_child(_small(T.call("Another night") + "  (N)", func(): N.again()))
+		h.add_child(_small(T.call("Main menu"), func(): N.main._leave_to_menu()))
+	else:
+		h.add_child(_small(T.call("Home") + "  (H)", func(): N.home()))
 	_end.modulate.a = 0.0
 	_end.create_tween().tween_property(_end, "modulate:a", 1.0, 0.7).set_delay(0.0 if N.main._test_run() else 0.6)
 

@@ -2,7 +2,8 @@
 
 A gate as one long night you walk, instead of a run of rooms you click through. Mehmet saw the trial of it and said
 yes to all four questions below (2026-12-23), so the rest of the plan goes ahead ([05-roadmap](../05-roadmap.md)). Two
-gates can be walked so far, the Rat Warren and the Sunken Crypt. Both stand on the title screen under Start a new game,
+gates can be walked so far, the Rat Warren and the Sunken Crypt. Both are nights in your own game (below), and a trial
+of each stands on the title screen under Start a new game,
 beside the game and not in it: a ready-made
 necromancer (level 9), four named dead, and nothing saved but how many nights were begun (`nights` in
 `user://settings.json`, so the second night differs from the first). The four questions: Were
@@ -46,24 +47,46 @@ who the Warden was?
 
 Left for the rounds after it: binding, the other gates and their hunters, the rival, the town, new bodies.
 
+## In your own game
+
+- **Go down tonight** stands on the gate's panel in place of Enter: on Normal, not cursed, not in Ironman, and in the
+  Warren after its first clear (the guide leads the first run). It needs all three watches and takes them. Hard and up,
+  cursed gates and Sweep are still runs.
+- **Up to four of your army go** (`night_pick.gd`). What each can do follows its role: vanguards speak, strikers dig,
+  menders bless, the rest hear, and so do rats and hounds. Bonded pairs are friends, the others are paired two by two;
+  one of them carries the gate's wish.
+- **Foes are as strong as you are** when you come down (`L_GameNights.grown`): the trial's foes, times how your party's
+  blows and health compare with the trial's party. So the Crypt is still a night on day 100, and whoever you burn you
+  miss in the next fight.
+- **Home**: loot is worth 2.4 gold a point for each hero level (soft after the gold cap), a night that settles the hunter
+  pays a quarter of a level and three of his drops. Fights teach at once. Whoever was burnt or broken is on the Memorial.
+- **Raised below, unnamed until morning**: they get a name at home. Who does not fit in the crypt goes to the Reserve.
+- **Left below** (`S.below`, by gate): who was taken, and everyone with you when you fall or are locked in. They wait in
+  the cells of that gate and can be let out on another night there.
+- **Saved after every step** (`S.night`; the walk is `night_rules.gd keep()` as text), so closing the game changes
+  nothing: Continue stands you where you were, and a fight begun starts again.
+
 ## Where it lives
 
 | File | What |
 |---|---|
 | `scripts/night_rules.gd` | The walk's rules every gate shares; `night_rules_crypt.gd` and `night_rules_warren.gd` extend it with their rooms, words and hunter. Draws and fights nothing: `fight` holds the fight to be fought, `fixes` what the game's side must do to someone |
 | `game/game_night.gd` (`L_GameNight`) | The game's side: the ready-made party and the real fights, by the command `{cmd: "night", do: begin, join, fight, flee, rest, mend, gone, end}`. While it is on, `roomWon`, `defeat` and `flee` end in `over()`: no gold, XP, history or saves. `end()` gives the play log back as it was |
+| `game/game_nights.gd` (`L_GameNights`) | A night in your own game: who may go, foes and pay by your strength, who stays below; commands `roster, go, keep, finish` |
+| `scripts/night_pick.gd` | The page to choose who goes |
 | `scripts/night_place.gd` | The place in 3D: rooms and passages from our own wall and floor pieces, one lantern, everybody who walks; `night_crypt.gd` and `night_warren.gd` extend it with their plan and rooms |
 | `scripts/night_hud.gd` | The signs over it: ways out, lantern, map, party cards, story and choices, the end |
 | `scripts/night.gd` | Leads the night: presses, sounds, and the hand-over to `main.gd` for fights |
 
 Keys: 1 to 9 for the choice or the way out with that number, arrows or WASD to walk that way, C covers the lantern, E
-climbs out at the stair, Space or a click hurries a walk, the wheel comes closer, N another night, Esc options.
+climbs out at the stair, H goes home from the last page, Space or a click hurries a walk, the wheel comes closer, N another night, Esc options.
 
 ## Testing it
 
 ```
 python3 godot/dev/tests_par.py "One night"                                   # its rules (tests/one_night.gd)
 godot --headless --path godot -- --smoke --night=6 [--seed=S] [--lang=tr]    # whole nights through the buttons on the screen
+godot --headless --path godot -- --smoke --night=6 --own                      # the same in saved games, closed and opened again on the way
 godot --headless --path godot -s res://dev/night_bot.gd -- '{"n":20,"nights":1,"gate":0}'   # how nights end and what fights cost
 xvfb-run -a godot --path godot --rendering-driver opengl3 -- --shot=a.png --at=night --steps=W1,C1,W2 [--gate=0] [--lang=tr]
 ```
@@ -72,3 +95,7 @@ The bot, 20 to 25 nights a plan (2026-12-23): doing what your dead ask for relie
 things wins 40%; fighting everything never works; robbing the Crypt and leaving works 70% of the time. A won guard post
 takes 3.7 turns, the supper 5.8, the vault 7.4, the shaken Warden 8.9. In the Warren, 12 nights a plan: 83% by the story, 75% with two
 things, never by force, robbing it always works; the gutter takes 2.8 turns, the hoard 5.1, the shaken King 9.
+
+In saved games (`"save":"day26"` or `"day101"`, 12 nights a plan): by the story the Warren is won 12 and 11 times of 12, the
+Crypt 7 and 9; by force the Warren 5 and 11, the Crypt 0 and 2. A won night brings about 1,600 gold on day 26 and 3,600
+to 4,000 on day 101, against 2,900 and 4,700 for a day of three runs in the deepest gate.

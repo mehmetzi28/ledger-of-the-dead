@@ -32,6 +32,7 @@ var _heart_in := 0.0
 var _heart: AudioStreamPlayer
 var _cell: AudioStreamPlayer
 var _rng_seed := -1
+var real := {}            # in your own game: what its rules say of the night (L_GameNight.state)
 
 
 func _init(m: Node, g: int, n: int, seed_ := -1) -> void:
@@ -43,21 +44,42 @@ func _init(m: Node, g: int, n: int, seed_ := -1) -> void:
 
 func _ready() -> void:
 	rules = GATES[gate][0].new()
-	rules.start(nights, _rng_seed)
-	look = _cmd({"do": "begin", "who": rules.first, "gate": gate})
+	if real.is_empty():
+		rules.start(nights, _rng_seed)
+		look = _cmd({"do": "begin", "who": rules.first, "gate": gate})
+	else:
+		rules.start(nights, _rng_seed, real.who.who)
+		rules.taken = real.who.taken
+		rules.roll += rules.taken
+		if str(real.walk) != "":
+			rules.take_up(str(real.walk))
 	place = GATES[gate][1].new()
 	add_child(place)
 	place.build(rules)
-	place.party(look.hero, _units(), _order(), 0)
-	place.stand(0)
+	place.party(look.hero, _units(), _order(), rules.at)
+	place.stand(rules.at)
+	_shown_at = rules.at
+	_taken = rules.taken.size()
 	place.hunter(rules.w, true)
 	place.light(rules.light, true)
+	for i in rules.done:   # a night taken up again: what lay down still lies
+		if not rules.left.has(i):
+			place.change(i, "fallen")
 	_hud()
 	_heart = _sound("heart_1", -5.0)
 	_cell = _sound("cell_1", -3.0)
 	show_walk(true)
-	said = rules.say_.start.duplicate()
+	said = rules.say_.start.duplicate() if rules.steps == 0 else [["You pick up the lantern where you put it down."]]
+	ready_to_fight = not rules.fight.is_empty()
+	_keep()
 	refresh()
+
+
+## Your own night is written down after every step, so that closing the game changes nothing.
+func _keep() -> void:
+	if not real.is_empty():
+		_cmd({"do": "keep", "walk": rules.keep()})
+		main._autosave()
 
 
 func _hud() -> void:
@@ -75,6 +97,7 @@ func redraw() -> void:   # in another language
 
 func _exit_tree() -> void:
 	if is_instance_valid(hud):
+		hud.set_process(false)
 		hud.queue_free()
 
 
@@ -130,6 +153,7 @@ func _fix() -> void:
 ## Draws what is so now. out: what there is to say.
 func _after(out: Array) -> void:
 	_fix()
+	_keep()
 	said = out
 	if rules.at != _shown_at:   # a run through the dark, or a step back from his door
 		await main._fade_veil(1.0, 0.2)
@@ -231,8 +255,14 @@ func leave() -> void:
 
 
 func again() -> void:
-	if rules.over != "":
+	if rules.over != "" and real.is_empty():
 		main._night_again()
+
+
+## Home, with what is left: the night of your own game is over.
+func home() -> void:
+	if rules.over != "" and not real.is_empty():
+		main._night_home({"cmd": "night", "do": "finish", "over": rules.over, "loot": rules.loot, "dead": _order(), "taken": rules.taken.map(func(m): return m.id)})
 
 
 # ------------------------------------------------------------------ the fights
@@ -304,6 +334,7 @@ func key(e: InputEventKey) -> bool:
 		KEY_C: cover()
 		KEY_E: leave()
 		KEY_N: again()
+		KEY_H: home()
 		KEY_LEFT, KEY_A: _toward(Vector2(-1, 0))
 		KEY_RIGHT, KEY_D: _toward(Vector2(1, 0))
 		KEY_UP, KEY_W: _toward(Vector2(0, -1))
