@@ -35,7 +35,6 @@ extends Node
 ##                    loading card shown); --wait=SECS when to shoot (R100)
 ##   --gfx=LEVEL      draw at low, medium or high (tests and shots draw at high otherwise); --perf prints the level (R100)
 ##   --keys           with --smoke, in town: every home and page opened by its key, and each reopening as it was left
-##   --pages          every page laid out from its HTML (no native screens: the market and the others drawn as pages)
 
 const Arena = preload("res://scripts/arena.gd")
 const Figure = preload("res://scripts/figure.gd")
@@ -113,6 +112,8 @@ func _ready() -> void:
 	_build_ui()
 	_load_sound()
 	Bridge.failed.connect(func(m): _say(m, BAD))
+	if not _test_run():
+		Bridge.notes_path = "user://lotd-notes.json"
 	Gfx.stepped_down.connect(func(lv): _say(T("The game ran slowly, so the graphics were lowered.") + " " + T("Quality") + ": " + T(lv.capitalize()), GOLD))
 	if opts.has("times"):   # --times: how long launching, loading and each screen take (dev)
 		_times.call_deferred()
@@ -143,6 +144,7 @@ func _notification(what: int) -> void:
 ## without that clean-up. Nothing is lost: saves and settings are written to disk as they happen.
 func _leave(code := 0) -> void:
 	_save_now()
+	Bridge.keep_notes(true)
 	var rules := Bridge.ready_ok or Bridge._bg
 	Bridge.stop()
 	if rules and OS.has_feature("template") and not OS.is_debug_build():
@@ -707,11 +709,18 @@ func _show_options(again := false) -> void:
 	again_b.disabled = not in_game
 	again_b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	row.call("Game", T("Guide"), again_b)
+	var dawn := _opt_seg([[T("Open each dawn"), "open"], [T("Button only"), "btn"], [T("Off"), "off"]], str(state.get("dawn_mode", "open")), func(v):
+		if in_game:
+			await _press("view", "dawn|" + str(v))
+			_show_options(true))
+	for b in dawn.find_children("*", "Button", true, false):
+		b.disabled = not in_game
+	row.call("Game", T("Dawn page"), dawn)
 	var code := _button(T("Copy the save code"), func():
 		var r := Bridge.call_cmd({"cmd": "export"})
 		if r.get("ok", false):
 			DisplayServer.clipboard_set(str(r.data.code))
-			_say(T("Save code copied. Paste it into the web game under Settings."), OK))
+			_say(T("Save code copied. Bring a save on the title screen reads it."), OK))
 	code.disabled = not in_game
 	code.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	row.call("Game", T("Save"), code)
@@ -1281,7 +1290,34 @@ func _press(a: String, k = null) -> void:
 		return
 	_save_now()   # what was done in town a moment ago, before this press perhaps leaves it
 	Sound.play("click")   # a turned page under every press (recorded; quiet)
-	await _apply(Bridge.press(a, k))
+	if a == "plogexp":
+		_export_plog()
+		return
+	var res := Bridge.press(a, k)
+	if res.get("other", false):   # New Game+, or a new game from the Ledger: the one before is put aside
+		_other_game = true
+		_scrolls.clear()
+		_at = ""
+		_log.clear()
+	await _apply(res)
+
+
+## The play log as a file to share, where the player will find it (the web page downloaded it).
+func _export_plog() -> void:
+	var r := Bridge.call_cmd({"cmd": "plog"})
+	var where := ""
+	if r.get("ok", false):
+		for dir in [OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS), ProjectSettings.globalize_path("user://")]:
+			var p: String = str(dir).path_join("ledger-play-log-day%d.json" % int(r.data.day))
+			if str(dir) != "" and Saves.put(p, str(r.data.text)):
+				where = p
+				break
+	if where == "":
+		_say(T("The play log could not be written."), BAD)
+		return
+	_say(T("Play log saved.") + " " + where, OK)
+	if not _test_run():
+		OS.shell_show_in_file_manager(where)
 
 
 func _apply(res: Dictionary) -> void:
@@ -1681,6 +1717,8 @@ func _boss_card(nm: String) -> void:
 
 ## R111: during a boss's entrance a click or a key skips to the fight (the presses themselves stay blocked until then).
 func _input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.pressed:
+		_scroll_gen += 1   # the player has the page now
 	if arena and arena.intro_on and e.is_pressed() and not e.is_echo() and (e is InputEventMouseButton or e is InputEventKey):
 		if e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			return
@@ -1764,9 +1802,15 @@ func _save_now() -> void:
 var _other_game := false    # the game in play is not the one on disk: the first save puts that one aside
 var _save_failed := false
 
+## Test runs never write over the player's own save (R108: nor the --times run).
+func _test_run() -> bool:
+	return ["smoke", "shot", "hunt", "listen", "times"].any(func(k): return opts.has(k))
+
+
 func _autosave() -> void:
-	if opts.has("smoke") or opts.has("shot") or opts.has("hunt") or opts.has("listen") or opts.has("times"):
-		return   # test runs never write over the player's own save (R108: nor the --times run)
+	if _test_run():
+		return
+	Bridge.keep_notes()
 	var res := Bridge.call_cmd({"cmd": "export", "nocode": true})
 	var ok: bool = res.get("ok", false) and Saves.write(str(res.data.save), _other_game)
 	if ok:
@@ -1943,7 +1987,7 @@ func _scroll_to(y: int) -> void:   # the page may still be growing (its last blo
 	for i in 60:
 		sc.scroll_vertical = y
 		await get_tree().process_frame
-		if gen != _scroll_gen or not is_instance_valid(sc):
+		if gen != _scroll_gen or not is_instance_valid(sc):   # another page, or the player or the guide scrolled meanwhile
 			return
 		if i > 0 and sc.scroll_vertical >= y:
 			return

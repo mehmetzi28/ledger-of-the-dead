@@ -1,7 +1,7 @@
 extends SceneTree
 # Random presses straight on the rules (no client): every button and choice the page, the rail and the fight bar
 # offer, from a save, checking each answer. Much faster than --hunt, so it reaches far more states.
-#   godot --headless --path godot -s res://dev/fuzz.gd -- --save=res://tests/fixtures/saves/day101.json --n=3000 --seed=1 [--lang=tr] [--rt=25] [--html]
+#   godot --headless --path godot -s res://dev/fuzz.gd -- --save=res://tests/fixtures/saves/day101.json --n=3000 --seed=1 [--lang=tr] [--rt=25]
 # Fails (exit 1) and prints "FUZZ BAD" on: a press the rules threw on, broken words in what is shown (undefined, NaN,
 # [object...), a number in the save that is not finite, a broken invariant of the tests (game_tests.gd invariants), and a save that changes when it is written
 # out and read back in (every --rt presses in town: the file and the save code). --ngp=K starts New Game+ every K
@@ -113,7 +113,6 @@ func _init() -> void:
 	L_Order.run_all()
 	br = J.get_global("__bridge")
 	J.mcall(br, "handle", [{"cmd": "seed", "n": float(o.get("seed", "1"))}])
-	J.mcall(br, "handle", [{"cmd": "native", "v": not o.has("html")}])   # as the client plays (B rounds): the native screens' data; --html: the pages alone
 	for k in J.to_array(J.call_static("Object", "keys", [L_UiInput.ACTIONS])): acts_ok[J.s(k)] = true
 	var src := str(o.get("save", "res://tests/fixtures/saves/day26.json"))
 	var r = J.mcall(br, "handle", [{"cmd": "load_json", "save": J.json_parse(FileAccess.get_file_as_string(src))}])

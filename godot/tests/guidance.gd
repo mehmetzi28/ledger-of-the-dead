@@ -1985,23 +1985,18 @@ static func _top():
 	LT_GameTests.test("A foe's blow shows its number only once you know its kind (R115)", func():
 		LT_GameTests.fresh()
 		LT_GameTests.arena([LT_GameTests.foe(), LT_GameTests.foe()])
-		var was: bool = L_Screens.native
 		var know = L_GameGateRules.foeKnow
-		L_Screens.native = true
 		var e = J.gi(J.g(J.g(L_GameData.S, "run"), "enemies"), 0)
 		var seen := []
 		for told in [{"lv": 0.0}, {"lv": 1.0, "dmg": 12.0}]:
 			L_GameGateRules.foeKnow = func(_e = null): return told
 			seen.append(L_Inside.foeUnit(e).get("dmg"))
 		L_GameGateRules.foeKnow = know
-		L_Screens.native = was
 		LT_GameTests.eq(seen[0], null, "unknown: the sign alone")
 		LT_GameTests.eq(seen[1], 12.0, "known: the number too"))
 	LT_GameTests.test("The Gates page shows every gate at once and opens the one you pick (B1)", func():
 		LT_GameTests.fresh()
-		var was: bool = L_Screens.native
 		var sel = J.g(L_UiIcons.ui, "gtsel")
-		L_Screens.native = true
 		L_GameData.S.player["lvl"] = 14.0
 		var pics := []
 		for i in [0, 1]:
@@ -2009,19 +2004,16 @@ static func _top():
 			L_UiValley.gatesPageHTML()
 			pics.append(L_Screens.data())
 		L_UiIcons.ui["gtsel"] = sel
-		L_Screens.native = was
 		LT_GameTests.eq(pics[0]["gboard"].tiles.size(), 6, "a doorway for every gate (the abbey stays hidden)")
 		for i in [0, 1]:
 			LT_GameTests.eq(pics[i]["gpan"].i, i, "the picked gate is the open one")
 			LT_GameTests.eq(str(pics[i]["gpan"].enter.k), str(i), "and Enter goes there"))
 	LT_GameTests.test("The town shows every building with the picked one open and the siege folded; the market's shelves open what you pick; the shut black market still shows its trades (B2)", func():
 		LT_GameTests.fresh()
-		var was: bool = L_Screens.native
 		var ui: Dictionary = {}
 		for k in ["bsel", "sgo", "mk", "mkp"]:
 			ui[k] = J.g(L_UiIcons.ui, k)
 		L_GameData.S.player["lvl"] = 14.0
-		L_Screens.native = true
 		var draw := func(page: Callable, key: String) -> Dictionary:
 			page.call()
 			return L_Screens.data()[key]
@@ -2039,7 +2031,6 @@ static func _top():
 		var bm: Dictionary = draw.call(L_Screens.bm_html, "bmarket")
 		for k in ui:
 			L_UiIcons.ui[k] = ui[k]
-		L_Screens.native = was
 		LT_GameTests.eq(town.pan.id, "ossuary", "the picked building's card is the open one")
 		LT_GameTests.ok(town.tiles.size() == J.to_array(J.call_static("Object", "keys", [L_GamePhasesTown.BUILD])).filter(func(k): return J.t(L_GameTown2.bOpen(k))).size() and town.tiles.filter(func(t): return t.sel).size() == 1, "every open building a tile, one of them picked")
 		LT_GameTests.eq(town.siege.open, false, "the siege is one folded line")
@@ -2050,13 +2041,11 @@ static func _top():
 		LT_GameTests.ok(not bm.open and bm.has("shut") and bm.trades.size() >= 4, "the shut stall shows what it will trade"))
 	LT_GameTests.test("The army's pages are boards: a minion opens its card and an order moves it, the Flesh Pit takes two bodies of a role, a charm and a plot open where picked (B3)", func():
 		LT_GameTests.fresh()
-		var was: bool = L_Screens.native
 		var ui: Dictionary = {}
 		for k in ["asel", "fuse", "fuse2", "mkp", "gplot", "confirm", "rename", "swap", "mtab"]:
 			ui[k] = J.g(L_UiIcons.ui, k)
 			L_UiIcons.ui[k] = null
 		L_GameData.S = L_GamePlayer.normalizeSave(JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/saves/day101.json")))
-		L_Screens.native = true
 		var A: Dictionary = L_UiInput.ACTIONS
 		var draw := func(page: Callable, key: String) -> Dictionary:
 			page.call()
@@ -2078,7 +2067,6 @@ static func _top():
 		var garden: Dictionary = draw.call(L_ScreensArmy.garden_html, "garden")
 		for k in ui:
 			L_UiIcons.ui[k] = ui[k]
-		L_Screens.native = was
 		LT_GameTests.eq("".join(PackedStringArray(first.lanes.map(func(l): return l.id))), "fbr", "a lane for each row and one for the Reserve")
 		LT_GameTests.eq(first.pan.uid, first.lanes[0].tiles[0].uid, "a card is open from the start")
 		LT_GameTests.eq(picked.pan.uid, "3903", "a press opens another's")
@@ -2090,7 +2078,6 @@ static func _top():
 		LT_GameTests.eq(str(garden.plots.map(func(t): return t.sel)), str([false, true, false]), "the picked plot is the open one"))
 	# B4: the hero's boards (game/screens_hero.gd)
 	LT_GameTests.test("Hero boards (B4): the open skill's card learns it, a bag piece put on keeps its card, a kept loadout shows its gear, the forge fills its sockets", func():
-		var was: bool = L_Screens.native
 		var ui := {}
 		for k in ["mkp", "confirm", "sort", "ench", "hfsw", "lren", "hfB", "hfS", "hfL"]:
 			ui[k] = J.g(L_UiIcons.ui, k)
@@ -2098,7 +2085,6 @@ static func _top():
 		var bag = J.g(L_Scenes.VIEW, "bag")
 		L_Scenes.VIEW["bag"] = "all"
 		L_GameData.S = L_GamePlayer.normalizeSave(JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/saves/day26.json")))
-		L_Screens.native = true
 		var A: Dictionary = L_UiInput.ACTIONS
 		var draw := func(page: Callable, key: String) -> Dictionary:
 			page.call()
@@ -2124,7 +2110,6 @@ static func _top():
 		for k in ui:
 			L_UiIcons.ui[k] = ui[k]
 		L_Scenes.VIEW["bag"] = bag
-		L_Screens.native = was
 		var G2 = LT_GameTests
 		G2.eq(str(sk.paths.map(func(p): return p.skills.size())), str([5, 5, 5, 5]), "four paths of five skills")
 		G2.ok(sk.pan.btn.a == "learn" and sk.pan.btn.on, "the first card is one you can learn")
@@ -2136,13 +2121,11 @@ static func _top():
 		G2.eq(g3.pan.gear.filter(func(x): return x.has("ic")).size(), 3, "a kept loadout shows its three pieces")
 		G2.eq(hf2.anvil.socks.size(), 1, "a picked line fills a socket"))
 	LT_GameTests.test("Fewer presses (B7): the Board opens over the page and an order is taken on it, a squad is suggested and remembered, one press fills the belt", func():
-		var was: bool = L_Screens.native
 		var ui := {}
 		for k in ["board", "dawn", "rsq", "lsq", "rc", "rt", "msg", "confirm"]:
 			ui[k] = J.g(L_UiIcons.ui, k)
 			L_UiIcons.ui[k] = null
 		L_GameData.S = L_GamePlayer.normalizeSave(JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/saves/day101.json")))
-		L_Screens.native = true
 		var A: Dictionary = L_UiInput.ACTIONS
 		var S = L_GameData.S
 		J.fcall(A["goal"], ["||quest"])
@@ -2168,7 +2151,6 @@ static func _top():
 		J.fcall(A["buypot"], ["hp|max"])
 		var full := J.n(S.belt.hp)
 		for k in ui: L_UiIcons.ui[k] = ui[k]
-		L_Screens.native = was
 		var G2 = LT_GameTests
 		G2.ok(rows.size() > 6 and takes.size() > 1, "the Board lists the day's contracts, orders among them")
 		G2.eq(held.size(), 1, "an order pressed is in hand")
@@ -2179,7 +2161,6 @@ static func _top():
 		G2.eq(full, J.n(L_GameBrew.beltMax()), "one press fills the belt"))
 	# B6: the town houses' boards and the dawn (game/screens_houses.gd)
 	LT_GameTests.test("Town house boards (B6): the Pit takes fighters and an order, the crypt opens a room or a place to dig, the Library changes a post, a god's altar opens, the dawn's plan fills and empties", func():
-		var was: bool = L_Screens.native
 		var ui := {}
 		for k in ["mkp", "confirm", "crSel", "pitSel", "pitTac", "pitBet", "apsel"]:
 			ui[k] = J.g(L_UiIcons.ui, k)
@@ -2189,7 +2170,6 @@ static func _top():
 		save.pit.beat = range(20).map(func(i): return float(i))
 		save.faith = null
 		L_GameData.S = L_GamePlayer.normalizeSave(save)
-		L_Screens.native = true
 		var A: Dictionary = L_UiInput.ACTIONS
 		var draw := func(page: Callable, key: String) -> Dictionary:
 			page.call()
@@ -2213,7 +2193,6 @@ static func _top():
 		var d2: Dictionary = draw.call(L_ScreensHouses.dawn_html, "dnboard")
 		for k in ui:
 			L_UiIcons.ui[k] = ui[k]
-		L_Screens.native = was
 		var G3 = LT_GameTests
 		var chosen := func(l: Array) -> int: return l.filter(func(t): return t.get("sel", false)).size()
 		G3.eq(chosen.call(p0.bout.pool), 0, "no one is picked for the bout yet")
@@ -2225,7 +2204,6 @@ static func _top():
 		G3.eq(g1.god.id, "vesh", "the altar's god is on the card")
 		G3.ok(not d0.watches[0].get("g", "") and d1.watches[0].get("g", "") and not d2.watches[0].get("g", ""), "a plan fills the first watch, pressed again it is empty"))
 	LT_GameTests.test("Ledger and Codex (B5): the folded tabs open their views, every page fills on a new game and a long one, a typed word finds its cards, no Codex word is lost", func():
-		var was: bool = L_Screens.native
 		var ui := {}
 		for k in ["mkp", "tab", "cx", "cxq", "coll"]: ui[k] = J.g(L_UiIcons.ui, k)
 		var G2 = LT_GameTests
@@ -2237,9 +2215,7 @@ static func _top():
 		J.sk(L_Fx.FXL, "spy", hooks[2])
 		L_UiInput.render = hooks[3]
 		var pages := {"lstory": L.story_html, "lmem": L.mem_html, "lcoll": L.coll_html, "lrec": L.rec_html, "lbes": L.bes_html, "lcodex": L.codex_html}
-		L_Screens.native = false
 		var web = [L.fold("hist"), L.fold("help")]
-		L_Screens.native = true
 		G2.eq(str(web), str(["hist", "help"]), "the web page keeps its tabs")
 		G2.eq(L.fold("hist"), "rec", "History is in the Records")
 		G2.eq(L.fold("play"), "rec", "and so is How I play")
@@ -2275,7 +2251,6 @@ static func _top():
 		L._falls(falls, [], [{"d": 47.0, "g": 5.0, "r": 3.0}])
 		G2.ok(not str(falls.falls).contains("undefined") and falls.falls[0].name != "", "a lost room without a killer has a name")
 		for k in ui: L_UiIcons.ui[k] = ui[k]
-		L_Screens.native = was
 		G2.eq(found.typed, "poison", "the search field reaches the rules")
 		G2.ok(JSON.stringify(found.hits).to_lower().contains("poison"), "and finds cards")
 		G2.eq(str(lost), "[]", "Codex pages with words missing"))

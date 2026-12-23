@@ -325,6 +325,7 @@ func _process(dt: float) -> void:
 			_scrolled = _target
 			var sc := _scroller(_target)
 			if sc != null:
+				main._scroll_gen += 1
 				sc.ensure_control_visible(_target)
 	_ring.queue_redraw()
 

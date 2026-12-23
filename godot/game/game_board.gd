@@ -59,7 +59,7 @@ static func _top():
 	var _f11 = func():
 		var _t12 = ((J.length_(dawnList()) > 1.0) if J.t(J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")) else J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))
 		return (J.ge((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), DAWN_FROM) if (_t12 is Array or _t12 is Dictionary or (_t12 and _t12 == _t12)) else _t12)
-	J.mc_push(L_GameSkillsMarket.TIPS, {"id": "dawn", "t": "The dawn page", "m": "Each dawn's reports are gathered on one page: what happened, what is due, and three watches you can plan. Settings can make it a button or turn it off.", "when": _f11})
+	J.mc_push(L_GameSkillsMarket.TIPS, {"id": "dawn", "t": "The dawn page", "m": "Each dawn's reports are gathered on one page: what happened, what is due, and three watches you can plan. Options can make it a button or turn it off.", "when": _f11})
 	if L_GameSkillsMarket.TIP_META is Dictionary: L_GameSkillsMarket.TIP_META["board"] = ["sys", "board"]
 	else: J.sk(L_GameSkillsMarket.TIP_META, "board", ["sys", "board"])
 	if L_GameSkillsMarket.TIP_META is Dictionary: L_GameSkillsMarket.TIP_META["dawn"] = ["sys", "dawn"]

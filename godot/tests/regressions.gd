@@ -725,8 +725,9 @@ static func _top():
 			J.fcall(ok_3, [not J.has_key(L_GamePlayer.normalizeSave(g), "apprCand"), "a broken candidate is still dropped"])
 		])
 		J.fcall(test_3, ["Bug hunt 5 (Dec 22 build): a loaded save shows its true max HP at once; long numbers are grouped; Turkish keeps a memorial's steps apart", func():
-			var br = J.get_global("__bridge")
-			J.mcall(br, "handle", [{"cmd": "load_json", "save": J.json_parse(FileAccess.get_file_as_string("res://tests/fixtures/saves/day101.json"))}])
+			L_GamePlayer.applyLoaded(L_GamePlayer.normalizeSave(J.json_parse(FileAccess.get_file_as_string("res://tests/fixtures/saves/day101.json"))))
+			L_Inside._loaded()   # as the client opens a save
+			J.fcall(eq_3, [L_GameData.S.day, 101.0])
 			var at_load = L_GamePlayer.pMax()
 			L_GamePlayer.cmdSync()
 			J.fcall(eq_3, [at_load, L_GamePlayer.pMax(), "max HP on load"])
@@ -847,6 +848,67 @@ static func _top():
 				J.fcall(ok_3, [w[2] == "" or ResourceLoader.exists("res://art/own/chest_%s.glb" % w[2]), q + " chest"])
 			var svg: String = L_Inside.iconSVG("Rust Knight", 2.0, {"boss": true, "stage": 2.0})
 			J.fcall(ok_3, [svg.contains("data-pic=\"Rust Knight\"") and P.texture(svg, 64) != null, "the mark reaches the client"])
+		])
+		J.fcall(test_3, ["Bug hunt 7 (Dec 23): the Ledger's New game page starts New Game+ and a new game in the mode you pick", func():
+			var press = func(a, k = null): J.fcall(L_UiInput.ACTIONS[a], [k])
+			var load_ = func(): L_GamePlayer.applyLoaded(L_GamePlayer.normalizeSave(J.json_parse(FileAccess.get_file_as_string("res://tests/fixtures/saves/day101.json"))))
+			load_.call()
+			press.call("tab", "cycle")
+			var html: String = J.s(L_UiScreens.HOME_PANEL["cycle"].call())
+			for a in ["ngp", "ngppick", "ascpick", "newgame"]:
+				J.fcall(ok_3, [html.contains("data-a=\"%s\"" % a), "the page offers " + a])
+			press.call("newgame")
+			press.call("ngmode", "iron")
+			J.fcall(eq_3, [L_GameData.S.day, 101.0, "one press starts nothing"])
+			press.call("newgame")
+			J.fcall(ok_3, [L_GameData.S.day == 1.0 and J.t(L_GameData.S.get("iron")), "an Ironman game from day 1"])
+			load_.call()
+			press.call("tab", "cycle")
+			press.call("ngp")
+			press.call("ngp")
+			J.fcall(ok_3, [L_GameData.S.day == 1.0 and L_GameData.S.ngp == 1.0, "New Game+ 1, day 1"])
+		])
+		J.fcall(test_3, ["Bug hunt 7 (Dec 23): a long expedition keeps its nights through a save; Raise the best is off when no body can be raised; a gate's tip points at the gates from any page", func():
+			var g = J.json_parse(FileAccess.get_file_as_string("res://tests/fixtures/saves/day101.json"))
+			g["raidLog"] = [{"day": 90.0, "di": 2.0, "won": true, "nick": "Moth", "lost": 0.0, "k": L_GameExp.EXP_TARGETS[0], "nights": 4.0}, {"day": 90.0, "di": 2.0, "won": true, "nick": "Moth", "lost": 0.0, "k": L_GameExp.EXP_TARGETS[0], "nights": "x"}]
+			J.fcall(eq_3, [J.json_stringify(L_GamePlayer.normalizeSave(g).raidLog.map(func(x): return x.nights)), "[4,1]", "nights out"])
+			LT_GameTests.fresh()
+			LT_GameTests.raiseScene([LT_GameTests.corpse(), LT_GameTests.corpse()])
+			var off = func(): return J.s(L_UiScreens.raiseHTML()).get_slice("data-a=\"raisebest\"", 1).get_slice(">", 0).contains(" disabled")
+			J.fcall(eq_3, [off.call(), false, "with mana"])
+			L_GameData.S.player["mana"] = 0.0
+			J.fcall(eq_3, [off.call(), true, "without"])
+			J.fcall(ok_3, [L_GameGuide.POINT["g_watch"].has("tab:gates")])
+		])
+		J.fcall(test_3, ["Bug hunt 7 (Dec 23): the play log and what else is kept outside a save are there after a restart", func():
+			var path := "user://notes-test-%d.json" % OS.get_process_id()
+			var kept = J.store.get("lotd-codes")
+			var run = func():
+				var b = load("res://scripts/bridge.gd").new()
+				b._gd = J
+				b.ready_ok = true
+				b.notes_path = path
+				return b
+			var one = run.call()
+			J.store["lotd-codes"] = "[1]"
+			one.keep_notes()
+			J.store.erase("lotd-codes")
+			var two = run.call()
+			two._load_notes()
+			J.fcall(eq_3, [J.store.get("lotd-codes"), "[1]"])
+			if kept == null: J.store.erase("lotd-codes")
+			else: J.store["lotd-codes"] = kept
+			one.free()
+			two.free()
+			DirAccess.remove_absolute(path)
+		])
+		J.fcall(test_3, ["Bug hunt 7 (Dec 23): lines left half in English are whole in Turkish", func():
+			for x in [["The Ledger is open. Spend your 3 points, then enter the Rat Warren. Raise what you kill.", "Defter açık. 3 puanını harca, sonra Rat Warren'a gir. Öldürdüğünü dirilt."],
+				["Shiv Cutpurse hits you for 9 (crit, bleeding).", "Shiv Cutpurse sana 9 vuruyor (kritik, kanama)."],
+				["The Bone Queen won. Your bet was lost.", "The Bone Queen kazandı. Bahsin kaybedildi."],
+				["Sable (Striker, day 64, on its headstone)", "Sable (Vurucu, 64. gün, mezar taşında)"],
+				["New Game+ 1 begins. Foes have 15% more HP and attack, and pay 20% more XP and gold.", "Yeni Oyun+ 1 başlıyor. Düşmanların canı ve saldırısı %15 daha yüksek, ödedikleri TP ve altın %20 daha fazla."]]:
+				J.fcall(eq_3, [L_UiView.trText(x[0]), x[1], x[0]])
 		])
 	J.fcall(_f56, [])
 

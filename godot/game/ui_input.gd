@@ -1766,8 +1766,8 @@ static func _top():
 	var _f373 = func():
 		L_GamePlaylog.plogSet(true)
 		L_GamePlaylog.plogTabTime((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"m": "The play log is on. It stays in this browser.", "c": "ok"}
-		else: J.sk(L_UiIcons.ui, "msg", {"m": "The play log is on. It stays in this browser.", "c": "ok"})
+		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"m": "The play log is on. It stays on this computer.", "c": "ok"}
+		else: J.sk(L_UiIcons.ui, "msg", {"m": "The play log is on. It stays on this computer.", "c": "ok"})
 	var _f374 = func():
 		L_GamePlaylog.plogTabTime(null)
 		L_GamePlaylog.plogSet(false)

@@ -38,7 +38,7 @@ Custom: no titles.
 a check letter; rules are Ironman and the custom settings) starts a game in a shared valley: the dawn, the day's curse, the
 market stock, Tower floors, and the rooms, doors and events of each gate draw from their own seeded streams keyed by day,
 gate, room and door (`chSeeded`), so nothing the player does elsewhere shifts them. Fights are not seeded. `S.code = {c, s}`;
-the browser keeps a list of challenges played (`lotd-codes`). The play log (`lotd-log`, opt-in, never in the save, ~2 MB
+the game keeps a list of challenges played (`lotd-codes`). The play log (`lotd-log`, opt-in, never in the save, ~2 MB
 cap) records runs, rooms, doors, events, orders, skills, the fatal blow (whether its intent showed, HP before), town spending
 and time per tab; the Ledger's How I play page reads it and Records exports it as JSON for the bot replay.
 
@@ -58,7 +58,7 @@ gained first and on fights built from the hero's own level (R106, `NGP_GATE` and
 Rat Warren takes 35% of it and the Sunken Crypt 70%, so the Warren's advice stays at level 1-2 when a cycle starts at
 level 1; sieges and the rival take none, so their New Game+ edge is the ascension rules'. The gate advice moves by 35% of
 the growth's level-equivalent (`REC_NGP`, was 50%), and the rival and secret masters grow past that moved advice, not the
-base safe level (`sbFloor`). The New Game+ notice, Settings and the Codex name the shares. Each cycle start offers three **ascension rules** (15 in `ASC_RULES`,
+base safe level (`sbFloor`). The New Game+ notice, the Ledger's *New game* page (`L_ScreensLedger.cycle_html`: New Game+ with its choices, and a new game with a mode or a code; C6) and the Codex name the shares. Each cycle start offers three **ascension rules** (15 in `ASC_RULES`,
 `godot/game/game_asc.gd`: Two Faces, Elite Doors, Crowded Gates, Cold Town, Black Omens, Kits Plus and more); a chosen rule stays
 for every later cycle and brings its own reward. Each cycle also **rewrites one gate** (a Ledger-form boss with a borrowed
 move, two Ink-Wet kinds) and lets one more thing **cross** besides the unique (a trait, a building at level 2, a Riftborn

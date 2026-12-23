@@ -109,7 +109,6 @@ func _init() -> void:
 	var o := {}
 	for a in OS.get_cmdline_user_args(): o[a.trim_prefix("--").get_slice("=", 0)] = a.get_slice("=", 1) if "=" in a else "1"
 	b7 = "squad_now" in (load("res://game/screens.gd") as Script).get_script_method_list().map(func(m): return m.name)
-	J.mcall(br, "handle", [{"cmd": "native", "v": true}])
 	J.mcall(br, "handle", [{"cmd": "seed", "n": 7.0}])
 	st = J.mcall(br, "handle", [{"cmd": "load_json", "save": J.json_parse(FileAccess.get_file_as_string(str(o.get("save"))))}]).state
 	for d in int(o.get("days", "2")):

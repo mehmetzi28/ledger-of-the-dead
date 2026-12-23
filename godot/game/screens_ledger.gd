@@ -204,6 +204,23 @@ static func mem_html() -> String:
 	for m in _all(html, "data-a=\"memall\">(.*?)</button>"): o["more"] = {"a": "memall", "k": null, "on": true, "label": tx(m.get_string(1))}
 	return _done("lmem", o)
 
+# ------------------------------------------------------------------ a new game
+## New Game+, and starting over with a mode or a challenge code. On the web they were part of the Settings page; the port
+## has its own Options panel, so nothing opened that page and neither could be started (bug hunt 7).
+static func cycle_html() -> String:
+	var ui = L_UiIcons.ui
+	var msg = J.g(ui, "msg")
+	var sure := J.eq(J.g(ui, "confirm"), "new")
+	var mode := J.s(L_GameModes.modeLabel(L_GameData.S))
+	var h := ""
+	if J.t(msg): h += "<div class=\"note " + J.s(J.g(msg, "c")) + "\"><span>" + J.s(J.g(msg, "m")) + "</span></div>"
+	if mode != "": h += "<div class=\"u-sub mode-line\">This game: " + mode + "</div>"
+	h += J.s(L_UiPanels.ngpHTML())
+	h += "<p class=\"group-h\">New game</p><div class=\"danger-zone\"><p class=\"q-note\" style=\"margin-top:0\">Another hero, from day 1. This game is put aside: Bring a save on the title screen opens it again.</p>"
+	if sure: h += J.s(L_UiPanels.ngModesHTML())
+	h += "<div class=\"btns\"><button class=\"btn small warn\" data-a=\"newgame\">" + ("Press again: this game is put aside" if sure else "New game") + "</button></div></div>"
+	return J.s(L_UiScreens.winP("cycle", "New game", h))
+
 # ------------------------------------------------------------------ the collection
 const FAM_SIGN := {"gate": ["own", "gate"], "army": ["rec", "minion"], "raise": ["rec", "souls"], "hero": ["own", "h-hero"], "endless": ["rec", "tower"],
 	"town": ["own", "h-necro"], "faith": ["rec", "ending"], "story": ["rec", "rewrite"], "secrets": ["rec", "skull"], "rival": ["cb", "curse"]}
