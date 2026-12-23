@@ -441,6 +441,7 @@ func press(i: int) -> bool:
 func press_only() -> bool:   # Space: the one thing there is to press
 	if _end != null:
 		N.home()
+		return true
 	if _rows.size() == 1:
 		_rows[0][1].call()
 	return true
