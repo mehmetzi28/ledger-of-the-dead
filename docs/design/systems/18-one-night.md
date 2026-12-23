@@ -62,6 +62,19 @@ who the Warden was?
   split floor, or the page on the woodpile). Two of the three and he almost believes you; with all three he rests, and
   you keep the fire. If he falls by force, the fire goes out.
 
+## The Hollow Cathedral
+
+- **The choir is blind and hears you raise.** The Bishop of Teeth walks with six choristers behind him towards the last
+  loud thing. Raising a body is heard in every room, a fight, the bell and broken glass carry too; your feet carry
+  one room, one more for every three of your dead and one more in the dark (`reach`). Nothing heard for four turns
+  (`PATIENCE`) and they go home to the altar. So the thing you do in every other gate to grow strong is what calls him here.
+- **Throw a candle end** (C, 8 light) and they walk to where it falls. After they lose you they are deaf to you for a moment
+  (`DEAF`). You hear them by a low held note from their side, louder the nearer.
+- **When he finds you**: whoever he takes is given a place in the choir stalls, and the choir has one more voice.
+- **The secret**: the vow (why nobody may stop singing), the hand (a hymn book in your own handwriting), and the note the hymn
+  should end on (the bell). Two of the three and he can lose a fight; all three and the hymn ends.
+- **Nine rooms**, a nave with an aisle on each side. Rooms change places from the second night on, as in the others.
+
 ## The Iron Orchard
 
 - **The paths move.** Every 2.6 of time and noise one passage closes, the one behind you if that cuts no room off
@@ -78,6 +91,22 @@ who the Warden was?
 - Those she calls into a fight are weighed too (`CALLED` in `game_night.gd`; without it an Iron Scarecrow of the gate's
   own strength ends the night), and the trial's party is far below the gate, so its foes keep only a share of their
   health there (`TRIAL`).
+
+## The Throne of Ash
+
+- **He commands the dead, and yours are dead.** The Pale Sovereign never leaves his chair. His court walks for him, two
+  by two behind a staff (three knocks), finds you, and orders the strongest of yours to kneel. The pale crown over a
+  head shows whom they will ask for (`mark`, by blows times health; a cracked one counts half).
+- **The more of the dead you lead, the sooner they come**: 0.75 + 0.17 for each, times 1, 1.25 or 1.6 by the light.
+- **When they find you**: its friend holds on to it (once a night for each friend), you say the name louder (20 light),
+  you all kneel (nobody is taken; the third time you stay down), or you let it go. "Wax in its ears" (C, 8 light) sends the
+  court home for a while, and a robe from the robing room makes them pass you by once.
+- **Who was let go** kneels in the hall before the throne and can be pulled up there. Whoever still kneels stands
+  between you and him in the last fight, two of them at most, and rises when he falls or is freed.
+- **The secret**: whose name is last on the wall (the writing room), what holds him in the chair (under the throne), who
+  gives the orders (the table, or the whisper in the kneeling hall). He is a prisoner: he wrote his own name in the book.
+- The trial's party for this gate is stronger than the others' (`LATE` in `game_night.gd`), because its foes hit too
+  hard for a hero of level 9.
 
 ## Vane Abbey
 
@@ -157,10 +186,16 @@ things, never by force, robbing it always works; the gutter takes 2.8 turns, the
 Barrow, 40 and 30 nights: 95% by the story, 67% with two things, never by force, robbing it nine times of ten; wandering
 about without a plan ends badly in 9 of 24, half of those because it woke. The coals take 4.8 turns, the mounds 7 to 8,
 the shaken Knight 9.4.
+In the Cathedral, 14 nights a plan: 13 won by the story, 5 with two things, never by force, robbing it always works; the
+porch takes 4.8 turns, the reliquary 7.1, the shaken Bishop 8.2.
 
 In the Orchard, 20 nights a plan on the trial's party: all by the story, 90% with two things, never by force, robbing it always works;
 the soldiers in the row take 4.7 turns, the press 7.3, the shaken Mother 9. On day 101 (12 nights) the story and robbing it always work,
 force never; a won night brings about 4,400 gold. The bot knows where to ask; a player does not. Round 8 weighs all gates together.
+
+At the Throne, 20 nights a plan on the trial's party: all by the story, 65% with two things, 3 of 20 by force, robbing it always
+works; the queue takes 4 turns, the table 5, the shaken Sovereign 10.6. On day 101 (12 nights) the same, but never by force; a
+won night brings about 4,400 gold.
 
 In the Abbey, 24 nights a plan on its own trial: always by the story, 30% with two things, never by force, robbing it works 88% of the
 time; the porch takes 5 turns, the library 8.8, the shaken Hunger 9.2. In saved games (10 nights) the story wins 7 on day 26 and 10 on
@@ -168,5 +203,6 @@ day 101, force never; a won night brings about 1,500 and 5,100 gold. Neither sav
 
 In saved games (`"save":"day26"` or `"day101"`, 12 nights a plan): by the story the Warren is won 12 and 11 times of 12, the
 Crypt 7 and 9; by force the Warren 5 and 11, the Crypt 0 and 2. A won night brings about 1,600 gold on day 26 and 3,600
-to 4,000 on day 101, against 2,900 and 4,700 for a day of three runs in the deepest gate.
+to 4,000 on day 101, against 2,900 and 4,700 for a day of three runs in the deepest gate. The
+Cathedral by the story (10 nights each): won 10 on day 26 and 9 on day 101, for about 1,900 and 4,100 gold; by force never.
 The Barrow, 14 and 8 nights with two things known: won 12 and 8.

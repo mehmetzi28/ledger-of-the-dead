@@ -79,6 +79,8 @@ triangles a stone, cutting one shape from another); `make.py`, `arms.py` and `to
 | O12 | Fewer repeats (`dev/blender/kin_rooms.py`, `kin_land.py`): about 140 more environment models as kin of the ones seen most: paving for each gate (tiles, slabs, boards, rutted earth, grave slabs), twelve wall bays, five pillars, stores, bones, lights, grave markers, trees and growth, houses, town wall, lamps, fences; and no two rooms of a gate dressed alike | done |
 | O13 | The Ashen Barrow by night (`dev/blender/night_barrow.py`): four bays of burnt standing stones (plain, carved, hot at the seams, fallen in), the lintel, the oath table, the split floor and what looks out of it, the woodpile, the cold spring, the last fire | done |
 | O14 | Vane Abbey by night (`dev/blender/night_abbey.py`): the wall of wax faces and the mask the Hunger wears, the keepers' seat, the scribe's desk (dark and lit), the chained books, two bays of cloister | done |
+| O15 | The Hollow Cathedral by night (`dev/blender/night_cathedral.py`): confessional, choir stalls, bell, fallen window, saint, reliquary, relic heap, hymn rack, organ | done |
+| O16 | The Throne of Ash by night (`dev/blender/night_throne.py`, models `thr_*`): the kneeling, the waiting and the seated dead, court robes, portraits, a wall of names, the desk, the table, the chain; and `thr_clips.glb`, three moves of our own for the shared rig (go down on your knees, kneel, sit), which only that night loads | done |
 
 ## Who wears what (`scripts/kaykit.gd`)
 

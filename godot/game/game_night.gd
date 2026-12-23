@@ -24,7 +24,8 @@ const STATS := {"strength": 8.0, "constitution": 20.0, "intelligence": 10.0, "wi
 const SKILLS := {"spear": 2.0, "mend": 1.0, "curse": 1.0}
 ## A late gate's trial is played by a later necromancer, whose numbers have grown apart from a foe's own: gate -> the
 ## hero, what they wear and what it adds, the level of the dead, and how much more of a foe there is.
-const LATE := {6: {"lvl": 48.0, "stats": {"strength": 37.0, "constitution": 71.0, "intelligence": 71.0, "will": 38.0}, "skills": {"spear": 3.0, "mend": 3.0, "curse": 3.0},
+const LATE := {5: {"lvl": 30.0, "stats": {"strength": 70.0, "constitution": 170.0, "intelligence": 60.0, "will": 40.0}, "skills": {"spear": 4.0, "mend": 3.0, "curse": 3.0}, "dead": 5.0, "foes": 1.0},
+	6: {"lvl": 48.0, "stats": {"strength": 37.0, "constitution": 71.0, "intelligence": 71.0, "will": 38.0}, "skills": {"spear": 3.0, "mend": 3.0, "curse": 3.0},
 	"wears": {"weapon": ["r1", []], "armor": ["r2", [["hp", 28000.0], ["ward", 9000.0]]], "relic": ["r3", [["siph", 5000.0]]]}, "dead": 40.0, "foes": 4.0}}
 const FOE_HP := 1.0   # the night's fights are few, small and long: its foes stand longer than a gate's
 const FOE_ATK := 1.0
@@ -32,10 +33,12 @@ const FOE_ATK := 1.0
 const KINDS := {"Skeleton Guard": ["vanguard", 1.3, 0.9], "Crypt Ghoul": ["striker", 0.95, 1.25], "Drowned Priest": ["mender", 0.8, 0.8],
 	"Tunnel Rat": ["striker", 0.85, 1.1], "Crypt Legionnaire": ["vanguard", 1.4, 1.1], "Warren Bandit": ["striker", 0.85, 1.1], "Tannery Brute": ["vanguard", 1.3, 0.9],
 	"Ash Husk": ["vanguard", 1.35, 0.85], "Barrow Wight": ["striker", 0.9, 1.3], "Pyre Witch": ["mender", 0.8, 0.8],
+	"Stone Gargoyle": ["vanguard", 1.4, 0.9], "Nave Stalker": ["striker", 0.9, 1.3], "Hollow Chorister": ["mender", 0.8, 0.8],
 	"Thorn Troll": ["vanguard", 1.45, 0.9], "Rust Knight": ["striker", 0.95, 1.3], "Sap Weaver": ["mender", 0.8, 0.8],
+	"Throne Guard": ["vanguard", 1.4, 0.9], "Ash Revenant": ["striker", 0.95, 1.3], "Whisper Choir": ["mender", 0.8, 0.8],
 	"Plague-Year Mourner": ["vanguard", 1.4, 0.9], "Drowned Novice": ["striker", 0.95, 1.3], "Chained Lector": ["vanguard", 1.35, 0.95], "Ink Wraith": ["reaper", 1.0, 1.15], "Weeping Unnamed": ["reaper", 1.0, 1.1]}
 ## Those a gate's own calls to its side, as shares of their kind's health and blows; a gate that is not here calls them as its runs do.
-const CALLED := {4: [0.2, 0.45], 6: [0.25, 0.6]}
+const CALLED := {4: [0.2, 0.45], 5: [0.3, 0.5], 6: [0.25, 0.6]}
 ## The ready-made party of the trial is far below a deep gate: what its foes keep of their health, and the gate's own.
 const TRIAL := {4: [0.65, 0.2]}
 

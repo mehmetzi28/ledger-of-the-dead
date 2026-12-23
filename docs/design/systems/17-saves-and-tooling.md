@@ -37,7 +37,7 @@
 godot --path godot                                        # play
 godot --headless --path godot --import                    # once, and after adding a png, glTF or class_name
 godot --headless --path godot -- --smoke                  # load day 26, fight a room, check the field, go home
-godot --headless --path godot -s res://dev/tests.gd [-- filter]    # the 819 game tests (about 8 minutes)
+godot --headless --path godot -s res://dev/tests.gd [-- filter]    # the 823 game tests (about 8 minutes)
 godot --headless --path godot -s res://dev/bots.gd -- '{"bots":2,"days":30,"modes":["market"]}'   # balance bot
 godot --headless --path godot --resolution 1366x768 -s res://dev/textcheck.gd -- [--lang=tr] [--scale=1.3]   # every text: on the type scale, bright enough, whole
 godot --headless --path godot -s res://dev/viewcheck.gd            # the page reader on every town page and fight screen

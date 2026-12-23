@@ -5,7 +5,7 @@ extends SceneTree
 ## Plans: story (does what your dead ask for), two (learns two things), brute (fights everything, never talks), thief
 ## (loot and out), peek (two rooms and home), wander (any choice at all). Prints how the nights end and what fights cost.
 const Rules := preload("res://scripts/night_rules.gd")
-const GATES := {0: preload("res://scripts/night_rules_warren.gd"), 1: preload("res://scripts/night_rules_crypt.gd"), 2: preload("res://scripts/night_rules_barrow.gd"), 4: preload("res://scripts/night_rules_orchard.gd"), 6: preload("res://scripts/night_rules_abbey.gd")}
+const GATES := {0: preload("res://scripts/night_rules_warren.gd"), 1: preload("res://scripts/night_rules_crypt.gd"), 2: preload("res://scripts/night_rules_barrow.gd"), 3: preload("res://scripts/night_rules_cathedral.gd"), 4: preload("res://scripts/night_rules_orchard.gd"), 5: preload("res://scripts/night_rules_throne.gd"), 6: preload("res://scripts/night_rules_abbey.gd")}
 const Bridge := preload("res://scripts/bridge.gd")
 
 var N; var G; var D; var R; var SK; var PL; var K
@@ -142,15 +142,25 @@ func night(s: Rules, plan: String) -> float:
 
 
 func pick(s: Rules, plan: String, ok: Array) -> int:
-	var want := {"story": {"post": 1, "supper": 2, "flood": 1, "chapel": 1, "graves": 0, "vault": 2, "cells": 0, "door": 0, "caught": 0, "gutter": 1, "vats": 1, "sluice": 2, "nest": 1, "hoard": 2, "page": 1, "pantry": 0, "rows": 1, "shed": 1, "ring": 1, "well": 0, "press": 2, "sapling": 1, "hanging": 0, "coals": 1, "hall": 1, "spring": 1, "mounds": 1, "crack": 1, "pile": 1,
+	var want := {"story": {"books": 1, "bell": 1, "glass": 1, "shrift": 1, "relics": 2, "stalls": 2, "post": 1, "supper": 2, "flood": 1, "chapel": 1, "graves": 0, "vault": 2, "cells": 0, "door": 0, "caught": 0, "gutter": 1, "vats": 1, "sluice": 2, "nest": 1, "hoard": 2, "page": 1, "pantry": 0, "rows": 1, "shed": 1, "ring": 1, "well": 0, "press": 2, "sapling": 1, "hanging": 0, "coals": 1, "hall": 1, "spring": 1, "mounds": 1, "crack": 1, "pile": 1,
 			"porch": 1, "masks": 1, "warm": 1, "oswin": 1, "seats": 1, "stacks": 2, "desks": 1},
-		"two": {"post": 1, "supper": 2, "flood": 2, "chapel": 1, "graves": 2, "vault": 2, "cells": 0, "door": 0, "caught": 1, "gutter": 1, "vats": 0, "sluice": 0, "nest": 1, "hoard": 2, "page": 2, "pantry": 1, "rows": 1, "shed": 0, "ring": 0, "well": 2, "press": 2, "sapling": 1, "hanging": 1, "coals": 2, "hall": 0, "spring": 0, "mounds": 2, "crack": 2, "pile": 0,
+		"two": {"books": 0, "bell": 2, "glass": 2, "shrift": 0, "relics": 2, "stalls": 1, "post": 1, "supper": 2, "flood": 2, "chapel": 1, "graves": 2, "vault": 2, "cells": 0, "door": 0, "caught": 1, "gutter": 1, "vats": 0, "sluice": 0, "nest": 1, "hoard": 2, "page": 2, "pantry": 1, "rows": 1, "shed": 0, "ring": 0, "well": 2, "press": 2, "sapling": 1, "hanging": 1, "coals": 2, "hall": 0, "spring": 0, "mounds": 2, "crack": 2, "pile": 0,
 			"porch": 1, "masks": 0, "warm": 1, "oswin": 0, "seats": 2, "stacks": 2, "desks": 3},
-		"brute": {"post": 0, "supper": 0, "flood": 0, "chapel": 0, "graves": 1, "vault": 0, "cells": 1, "door": 1, "caught": 3, "gutter": 0, "vats": 2, "sluice": 1, "nest": 0, "hoard": 0, "page": 2, "pantry": 1, "rows": 0, "shed": 2, "ring": 2, "well": 2, "press": 0, "sapling": 2, "hanging": 1, "coals": 0, "hall": 2, "spring": 0, "mounds": 0, "crack": 2, "pile": 1,
+		"brute": {"books": 2, "bell": 0, "glass": 0, "shrift": 2, "relics": 0, "stalls": 1, "post": 0, "supper": 0, "flood": 0, "chapel": 0, "graves": 1, "vault": 0, "cells": 1, "door": 1, "caught": 3, "gutter": 0, "vats": 2, "sluice": 1, "nest": 0, "hoard": 0, "page": 2, "pantry": 1, "rows": 0, "shed": 2, "ring": 2, "well": 2, "press": 0, "sapling": 2, "hanging": 1, "coals": 0, "hall": 2, "spring": 0, "mounds": 0, "crack": 2, "pile": 1,
 			"porch": 0, "masks": 2, "warm": 0, "oswin": 2, "seats": 2, "stacks": 0, "desks": 3},
-		"thief": {"post": 1, "supper": 0, "flood": 1, "chapel": 1, "graves": 1, "vault": 0, "cells": 1, "door": 2, "caught": 1, "gutter": 1, "vats": 2, "sluice": 0, "nest": 2, "hoard": 0, "page": 2, "pantry": 1, "rows": 1, "shed": 2, "ring": 2, "well": 2, "press": 0, "sapling": 2, "hanging": 1, "coals": 2, "hall": 2, "spring": 1, "mounds": 0, "crack": 2, "pile": 2,
+		"thief": {"books": 2, "bell": 2, "glass": 0, "shrift": 2, "relics": 0, "stalls": 1, "post": 1, "supper": 0, "flood": 1, "chapel": 1, "graves": 1, "vault": 0, "cells": 1, "door": 2, "caught": 1, "gutter": 1, "vats": 2, "sluice": 0, "nest": 2, "hoard": 0, "page": 2, "pantry": 1, "rows": 1, "shed": 2, "ring": 2, "well": 2, "press": 0, "sapling": 2, "hanging": 1, "coals": 2, "hall": 2, "spring": 1, "mounds": 0, "crack": 2, "pile": 2,
 			"porch": 1, "masks": 2, "warm": 1, "oswin": 2, "seats": 2, "stacks": 0, "desks": 3},
 		"peek": {"post": 0, "supper": 2, "flood": 1, "chapel": 1, "graves": 1, "vault": 1, "cells": 1, "door": 2, "caught": 1}}
+	if s.gate == 5:
+		if s.scene() == "caught" and plan != "brute":   # a friend, then your voice, then your knees; a thief shouts first
+			for i in ([1, 0, 2, 3] if plan == "thief" else [0, 1, 2, 3]):
+				if ok.has(i) and not (i == 2 and s.knelt == 2):
+					return i
+		var c: int = {"story": {"queue": 1, "robes": 0, "gallery": 0, "table": 1, "desk": 1, "under": 1, "knees": 0, "door": 0},
+			"two": {"queue": 1, "robes": 2, "gallery": 2, "table": 2, "desk": 0, "under": 0, "knees": 2, "door": 0},
+			"brute": {"queue": 0, "robes": 1, "gallery": 1, "table": 0, "desk": 2, "under": 2, "knees": 2, "door": 1, "caught": 3},
+			"thief": {"queue": 1, "robes": 1, "gallery": 1, "table": 0, "desk": 2, "under": 2, "knees": 2, "door": 2}}.get(plan, {}).get(s.scene(), -1)
+		return c if ok.has(c) else ok[rnd.randi() % ok.size()]
 	if s.scene() == "caught" and s.gate == 4 and plan in ["story", "two"] and ok.has(2):
 		return 2
 	var i: int = want.get(plan, {}).get(s.scene(), -1)

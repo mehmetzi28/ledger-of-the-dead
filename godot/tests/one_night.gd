@@ -4,7 +4,9 @@ extends RefCounted
 
 const Rules = preload("res://scripts/night_rules_crypt.gd")
 const Warren = preload("res://scripts/night_rules_warren.gd")
+const Cathedral = preload("res://scripts/night_rules_cathedral.gd")
 const Orchard = preload("res://scripts/night_rules_orchard.gd")
+const Throne = preload("res://scripts/night_rules_throne.gd")
 
 
 static func _top() -> void:
@@ -121,6 +123,43 @@ static func _top() -> void:
 		s.caught = true
 		J.fcall(eq, [s.scene(), "caught"])
 		J.fcall(ok, [not s.bars(s.choices.caught[0]).is_empty(), "no water to hide in"])])
+	J.fcall(test, ["One night: in the Cathedral the choir walks to what it hears, and raising the dead is heard everywhere", func():
+		var s := Cathedral.new()
+		s.start(0, 1)
+		s.walk(1)
+		s.choose(1)
+		J.fcall(eq, [s.heard, Cathedral.DOOR, "feet are not heard from the altar"])
+		s.light = 10
+		J.fcall(eq, [s.reach(), 3, "in the dark you stumble"])
+		s.light = 90
+		J.fcall(eq, [s.reach(), 2])
+		s.bodies = ["Nave Stalker"]
+		s.body("burn")
+		J.fcall(eq, [s.heard, Cathedral.DOOR, "a burnt body says nothing"])
+		s.bodies = ["Nave Stalker"]
+		s.body("raise")
+		J.fcall(ok, [s.heard == 1 and s.w != Cathedral.DOOR, "a raised one screams"])
+		var was: int = s.w
+		s.cover()
+		J.fcall(ok, [s.heard != 1 and not s.caught and s.w == was, "a candle end turns them"])
+		s.at = 2
+		s.hold[4] = s.dead[0]
+		s.w = 7
+		s.near = 0.0
+		s._loud(20.0)
+		J.fcall(ok, [s.w != 4, "never through a room of yours"])
+		s.caught = true
+		s.choose(1)
+		J.fcall(ok, [not s.caught and s.sung and not s.bars(s.choices.caught[1]).is_empty(), "one song, once"])
+		s.at = Cathedral.STAIR + 1
+		s.dead = []
+		for k in 9:
+			s.tick(1.0)
+		J.fcall(eq, [s.w, Cathedral.DOOR, "they go home when nothing answers"])
+		var t2 := Cathedral.new()
+		t2.start(0, 1)
+		t2.take_up(s.keep())
+		J.fcall(eq, [t2.keep(), s.keep()])])
 	J.fcall(test, ["One night: in the Orchard the paths move, she feels feet, and shears open a way", func():
 		for n in 60:
 			var s := Orchard.new()
@@ -162,6 +201,40 @@ static func _top() -> void:
 		J.fcall(ok, [not s.caught])
 		s.caught = true
 		J.fcall(ok, [not s.bars(s.choices.caught[2]).is_empty(), "she believes it once"])])
+	J.fcall(test, ["One night: at the Throne a friend holds on once, a robe passes once, and the third time you stay on your knees", func():
+		var s := Throne.new()
+		var found := func():   # the court walks into your room
+			s.w = s.at
+			s.deaf = 0.0
+			s._come()
+		s.start(0, 1)
+		s.at = 4
+		s.done[4] = true
+		J.fcall(eq, [s.mark().id, "bram", "the strongest of yours"])
+		found.call()
+		s.choose(0)
+		J.fcall(ok, [not s.caught and s.dead.size() == 4 and s.w == Rules.DOOR])
+		found.call()
+		J.fcall(ok, [not s.bars(s.choices.caught[0]).is_empty(), "Oda has no strength left"])
+		s.choose(3)
+		J.fcall(eq, [",".join(s.taken.map(func(m): return m.id)), "bram"])
+		J.fcall(ok, [s.find("oda").sulk])
+		J.fcall(ok, [s._before_him().any(func(f): return f.get("n") == "Bram"), "he stands before the throne"])
+		s.livery = true
+		found.call()
+		J.fcall(ok, [not s.caught and not s.livery])
+		s.cover()
+		J.fcall(ok, [s.deaf > 0.0 and not s.can_cover()])
+		for n in 3:
+			J.fcall(eq, [s.over, ""])
+			found.call()
+			s.choose(2)
+		J.fcall(eq, [s.over, "locked"])
+		s = Throne.new()
+		s.start(0, 1)
+		s.taken = [s.dead.pop_front()]
+		s._all_rise()
+		J.fcall(eq, [s.dead.size(), 4, "nobody orders them any more"])])
 	J.fcall(test, ["A night of your own: who goes, what it pays, who stays below, and a save in the middle of it", func():
 		var S0: String = FileAccess.get_file_as_string("res://tests/fixtures/saves/day26.json")
 		var load_ := func(txt):
@@ -268,10 +341,10 @@ static func _top() -> void:
 	J.fcall(test, ["One night: every night can be walked to its door, and always ends", func():
 		var rnd := RandomNumberGenerator.new()
 		var ends := {}
-		for n in 360:
+		for n in 600:
 			rnd.seed = n
-			var s = [Rules, Warren, Orchard][n % 3].new()
-			s.start(floori(n / 3.0) % 3, n)
+			var s = [Rules, Warren, Cathedral, Orchard, Throne][n % 5].new()
+			s.start(floori(n / 5.0) % 3, n)
 			for i in range(1, 9):
 				J.fcall(ok, [s.dist(1, i) < 9, "night %d: room %d cannot be reached" % [n, i]])
 			var acts := 0
