@@ -21,6 +21,7 @@ static func _top():
 			k_2 = (L_UiIcons.ui.get("ledger") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "ledger"))
 			pass
 		if J.t(L_UiScreens.tabGo(k_2)):
+			L_Screens.leave_dawn()   # B7
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = null
 			else: J.sk(L_UiIcons.ui, "msg", null)
 			pass
@@ -143,6 +144,9 @@ static func _top():
 			J.fcall(L_Scenes.sfx, ["coin"])
 			pass
 	var _f24 = func(k_16 = null):
+		if J.mc_endsWith(J.s(k_16), "|max"):   # B7
+			L_Screens.fill_belt(J.s(k_16).get_slice("|", 0))
+			return null
 		var c = J.mcall(J.gi(L_GameSkillsMarket.POTIONS, k_16), "price", [])
 		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("Bought a " + J.s(J.g(J.gi(L_GameSkillsMarket.POTIONS, k_16), "name"))) + " for ") + J.s(c)) + " gold."), "c": "ok"} if J.t(L_GameSkillsMarket.buyPotion(k_16)) else null)
 		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((("Bought a " + J.s(J.g(J.gi(L_GameSkillsMarket.POTIONS, k_16), "name"))) + " for ") + J.s(c)) + " gold."), "c": "ok"} if J.t(L_GameSkillsMarket.buyPotion(k_16)) else null))
@@ -761,7 +765,8 @@ static func _top():
 			pass
 	var _f176 = func():
 		if not J.t(vowAsk("raise")):
-			L_GameRuns.raiseBest()
+			if J.t(L_Screens.raise_reserve_n()): L_Screens.raise_reserve()   # B7: a full army: every body to the Reserve
+			else: L_GameRuns.raiseBest()
 			pass
 	var _f177 = func(k_108 = null):
 		if not J.t(vowAsk("raise")):
@@ -1306,7 +1311,8 @@ static func _top():
 	var _f284 = func(k_184 = null):
 		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["rc"] = J.n(k_184)
 		else: J.sk(L_UiIcons.ui, "rc", J.n(k_184))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["rsq"] = []
+		if L_Screens.native: pass   # B7: another commander takes the same squad
+		elif L_UiIcons.ui is Dictionary: L_UiIcons.ui["rsq"] = []
 		else: J.sk(L_UiIcons.ui, "rsq", [])
 	var _f285 = func(k_185 = null):
 		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["rg"] = J.n(k_185)
@@ -1325,6 +1331,7 @@ static func _top():
 		var c_11 = (_d289[1] if _d289 is Array and _d289.size() > 1 else J.gi(_d289, 1.0))
 		L_GameExp.expChoose(J.n(i_18), c_11)
 	var _f290 = func(k_189 = null):
+		L_Screens.squad_touch()   # B7: a change to the squad on show, not to an empty one
 		var u_6 = J.n(k_189)
 		var _f291 = func(x_13 = null):
 			return (not J.eq(x_13, u_6))
@@ -1355,13 +1362,15 @@ static func _top():
 				var _t301 = ((not J.eq(m_19, c_12)) if J.t(J.eq((m_19.get("uid") if m_19 is Dictionary else J.g(m_19, "uid")), u_7)) else J.eq((m_19.get("uid") if m_19 is Dictionary else J.g(m_19, "uid")), u_7))
 				return ((not J.t(L_GameSkillsMarket.inOrder(m_19))) if (_t301 is Array or _t301 is Dictionary or (_t301 and _t301 == _t301)) else _t301)
 			return J.mc_some(pool, _f300)
-		var sel = J.mc_slice(J.mc_filter(((L_UiIcons.ui.get("rsq") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "rsq")) if J.t((L_UiIcons.ui.get("rsq") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "rsq"))) else []), _f299), 0.0, (J.n(L_GameSkillsMarket.squadMax(c_12)) - 1.0))
+		var sel = J.mc_slice(J.mc_filter(L_Screens.squad_now(c_12), _f299), 0.0, (J.n(L_GameSkillsMarket.squadMax(c_12)) - 1.0))
 		if J.t(L_GameSkillsMarket.sendRaid((c_12.get("uid") if c_12 is Dictionary else J.g(c_12, "uid")), (t_7.get("di") if t_7 is Dictionary else J.g(t_7, "di")), sel, t_7, n_7)):
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (((((J.s((c_12.get("nick") if c_12 is Dictionary else J.g(c_12, "nick"))) + " will march on ") + J.s(L_GameExp.tName(t_7))) + " tonight with ") + J.s((float(sel.size()) if sel is Array else J.length_(sel)))) + " at its back. They fight beside you until nightfall."), "c": "ok"}
 			else: J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": (((((J.s((c_12.get("nick") if c_12 is Dictionary else J.g(c_12, "nick"))) + " will march on ") + J.s(L_GameExp.tName(t_7))) + " tonight with ") + J.s((float(sel.size()) if sel is Array else J.length_(sel)))) + " at its back. They fight beside you until nightfall."), "c": "ok"})
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["rsq"] = []
+			if L_Screens.native: L_Screens.squad_sent(sel)   # B7: the next order starts from this squad
+			elif L_UiIcons.ui is Dictionary: L_UiIcons.ui["rsq"] = []
 			else: J.sk(L_UiIcons.ui, "rsq", [])
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["rc"] = null
+			if L_Screens.native: pass
+			elif L_UiIcons.ui is Dictionary: L_UiIcons.ui["rc"] = null
 			else: J.sk(L_UiIcons.ui, "rc", null)
 			pass
 	var _f302 = func(k_190 = null):

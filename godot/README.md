@@ -57,13 +57,14 @@ tables, and the client's own few words go through them too (`tr`). Nothing is tr
 ```
 godot --headless --path godot --import          # once, and after adding a class_name (or Godot hangs on a parse error)
 godot --headless --path godot -- --smoke        # loads the day 26 save, fights a room, checks the field, goes home
-python3 godot/dev/tests_par.py [filter]                              # the 813 game tests, one Godot per core (GODOT=path, J=n)
+python3 godot/dev/tests_par.py [filter]                              # the 815 game tests, one Godot per core (GODOT=path, J=n)
 godot --headless --path godot -s res://dev/tests.gd [-- filter]     # the same on one core (--shard=k/n: every n-th test)
 godot --headless --path godot -s res://dev/bots.gd -- '{"bots":2,"days":30,"modes":["market"]}'   # the balance bot
 godot --headless --path godot -s res://dev/viewcheck.gd             # the page reader on every town page and fight screen
 xvfb-run -a godot --path godot --rendering-driver opengl3 -s res://dev/gallery.gd -- --out=/tmp/g.png [--kits=0]   # every creature body in a row (art review)
 godot --headless --path godot -- --hunt=80 --seed=3 --save=res://tests/fixtures/saves/day101.json   # 80 random presses on drawn buttons
 godot --headless --path godot -s res://dev/fuzz.gd -- --save=PATH --n=3000 --seed=1 [--lang=tr] [--ngp=K] [--html] [--out=PATH]   # random presses on the rules alone
+godot --headless --path godot -s res://dev/presses.gd -- --save=PATH [--days=2] [--list]   # how many presses a normal day takes, and how many have a key
 ```
 
 `dev/fuzz.gd` presses what the page, rail and fight bar offer straight on the rules (about 10 a second, so a few thousand

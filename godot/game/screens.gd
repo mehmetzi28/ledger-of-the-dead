@@ -388,6 +388,9 @@ static func _market_buy(o: Dictionary) -> void:
 		pots.append({"v": J.s(k), "name": tx(J.g(p, "name")), "have": have, "max": bm,
 			"desc": tx(J.s(J.g(p, "desc")) + " Key " + J.s(J.g(p, "key")) + " in battle."),
 			"btn": _btn("buypot", k, "Belt full" if full else "Buy", not full and gold_n() >= c), "price": 0.0 if full else c})
+		var pm := minf(bm - have, floorf(gold_n() / maxf(1.0, c)))
+		if bm - have > 1.0:   # B7: the whole gap in one press, as the salts have it
+			pots[-1]["btn2"] = _btn("buypot", J.s(k) + "|max", "Buy max", pm > 0.0, false, ("Buy " + J.num_s(pm) + " for " + J.num_s(pm * c) + " gold") if pm > 0.0 else "")
 	var sc := J.n(L_GameRuns.saltPrice())
 	var sfull := J.ge(J.g(S_, "salts"), L_GameRuns.SALT_MAX)
 	var salts := {"v": "salt", "name": tx("Grave Salts"), "have": J.n(J.g(S_, "salts")), "max": J.n(L_GameRuns.SALT_MAX),
@@ -1197,6 +1200,7 @@ static func doors_place() -> Variant:
 # the Codex and the skills page name (1 to 3 the blows, 4 to 9 the skills, R the ultimate, Q W E T the drinks, Z X C V
 # the orders, G guard, T the signature; an elder or a rally takes a number no skill uses). Flee has none, so no slip of a finger leaves the gate.
 const _CB_ACT := ["strike", "siphon", "ward", "guard", "ult"]
+const _CB_LETTERS := ["A", "S", "D", "F", "H", "J", "K", "B", "N", "M", "Y", "U", "O", "P", "0"]   # not L (the fight log), nor I (two letters in Turkish)
 static func cmdbar(btns) -> Dictionary:
 	var r = J.g(S(), "run")
 	var ans: Array = J.to_array(L_UiScreens.chargeAns())
@@ -1279,6 +1283,7 @@ static func cmdbar(btns) -> Dictionary:
 		t.ans = on and (ans.has(id) or ans.has(k))
 		groups[g].append(t)
 	var spare := range(4, 10).map(func(i): return str(i)).filter(func(i): return not used_keys.has(i))
+	spare.append_array(_CB_LETTERS.filter(func(i): return not used_keys.has(i)))   # B7: and then the free letters, so a full bar has a key on every tile
 	for g in ["sk", "ma", "cmd", "act", "pot"]:   # the numbers no skill took go to what has no key of its own (elders, rallies)
 		for t in groups[g]:
 			if t.key == "" and t.g != "flee" and not spare.is_empty(): t.key = spare.pop_front()
@@ -1398,6 +1403,7 @@ static func goals_place(g, n) -> String:
 	var L_ := []
 	for x in J.to_array(g):
 		L_.append({"t": tx(J.g(x, "t")), "b": tx(J.g(x, "b")), "k": J.s(J.g(x, "k"))})
+	if not L_.any(func(x): return x.k in ["||quest", "||bounty"]) and not board_goal().is_empty(): L_.append(board_goal())   # B7
 	var o := {"k": "goals", "goals": L_}
 	if n != null and J.t(n):
 		o["next"] = {"t": tx(J.g(n, "t")), "b": tx(J.g(n, "b")), "k": J.s(J.g(n, "k")), "h": tx("Next objective")}
@@ -1609,6 +1615,126 @@ static func war_order(o: Dictionary) -> String:
 	if J.length_(o.cmds) > 1.0:
 		h += "<p class=\"group-h\">Commander</p>" + J.s(picks("rcmd", o.cmds, o.cmdh))
 	return h + "<p class=\"group-h\">Squad &middot; " + J.s(o.n) + "/" + J.s(o.max) + "</p>" + J.s(picks("rsq", o.sq, o.sqh))
+
+# ------------------------------------------------------------------ fewer presses (B7)
+# What a player would otherwise choose again every day. All of it is what is on show before the press that acts on it.
+static func leave_dawn() -> void:   # going to a page puts the Board and the morning report away ("Open the dawn" brings it back)
+	if native: J.sk(L_UiIcons.ui, "board", false)
+	if not native or not (J.t(L_GameBoard.dawnDue()) or J.t(J.g(L_UiIcons.ui, "dawn"))): return
+	J.sk(L_UiIcons.ui, "dawn", 0.0)
+	L_GameBoard.dawnSeen()
+
+# The war table's squad: the player's own picks (ui.rsq); until there are any, the last squad sent, those of it at home;
+# or else one body from the Reserve for each step no one covers yet, never one of the army.
+static func squad_now(c) -> Array:
+	var mine = J.g(L_UiIcons.ui, "rsq")
+	if not native or not J.t(c): return mine if mine is Array else []
+	var free := J.to_array(L_GameSkillsMarket.raidPool()).filter(func(m): return not J.eq(m, c) and not J.t(L_GameSkillsMarket.inOrder(m)))
+	if mine is Array and (mine.is_empty() or mine.any(func(u): return free.any(func(m): return J.eq(J.g(m, "uid"), u)))): return mine
+	var last = J.g(L_UiIcons.ui, "lsq")
+	var out := []
+	if last is Array:
+		out = last.filter(func(u): return free.any(func(m): return J.eq(J.g(m, "uid"), u)))
+	if out.is_empty():
+		var bench := free.filter(func(m): return J.t(L_GamePhasesTown.inReserve(m)))
+		bench.sort_custom(func(a, b): return J.n(J.g(a, "lvl")) > J.n(J.g(b, "lvl")) if J.n(J.g(a, "lvl")) != J.n(J.g(b, "lvl")) else J.n(J.g(a, "uid")) < J.n(J.g(b, "uid")))
+		for roles in [["vanguard"], ["striker", "reaper"], ["mender"]]:
+			if J.s(J.g(c, "role")) in roles: continue
+			for m in bench:
+				if J.s(J.g(m, "role")) in roles:
+					out.append(J.g(m, "uid"))
+					break
+	return out.slice(0, maxi(0, int(J.n(L_GameSkillsMarket.squadMax(c))) - 1))
+
+static func _war_lead() -> Variant:   # the commander on show, as raidHTML picks it
+	var cmds := J.to_array(L_GameSkillsMarket.raidPool()).filter(func(m): return J.t(L_GameSkillsMarket.isCommander(m)) and not J.t(L_GameSkillsMarket.inOrder(m)))
+	for m in cmds:
+		if J.eq(J.g(m, "uid"), J.g(L_UiIcons.ui, "rc")): return m
+	return null if cmds.is_empty() else cmds[0]
+
+static func squad_touch() -> void:
+	if native and not (J.g(L_UiIcons.ui, "rsq") is Array): J.sk(L_UiIcons.ui, "rsq", squad_now(_war_lead()))
+
+static func squad_sent(sel) -> void:
+	J.sk(L_UiIcons.ui, "lsq", J.to_array(sel).duplicate())
+	J.sk(L_UiIcons.ui, "rsq", null)
+
+static func fill_belt(k: String) -> void:   # potions to the belt's limit, or as many as the gold buys
+	var n := 0.0
+	var paid := 0.0
+	while n < 99.0:
+		var c := J.n(J.mcall(J.gi(L_GameSkillsMarket.POTIONS, k), "price", []))
+		if not J.t(L_GameSkillsMarket.buyPotion(k)): break
+		n += 1.0
+		paid += c
+	J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "c": "ok", "m": "Bought " + J.num_s(n) + " " + J.s(J.g(J.gi(L_GameSkillsMarket.POTIONS, k), "name")) + " for " + J.num_s(paid) + " gold."} if n > 0.0 else null)
+
+static func _reserve_bodies() -> Array:   # the bodies a full army could still send to the Reserve, best first
+	var r = J.g(S(), "run")
+	if not J.eq(J.g(S(), "mode"), "raise") or not J.t(r) or J.lt(L_GameSkillsMarket.armyUsed(), L_GamePlayer.slots()) or not J.t(L_GamePhasesTown.reserveRoom()) or J.t(L_GameAbbey.quietLocked()): return []
+	var L_ := J.to_array(J.g(r, "corpses")).filter(func(c): return not J.t(J.g(c, "tried")) and not J.t(L_GameRuns.soulBound(c)) and J.n(L_GameRuns.raiseCost(c)) <= J.n(J.g(J.g(S(), "player"), "mana")))
+	L_.sort_custom(func(a, b): return J.n(L_GameRuns.bodyValue(a)) > J.n(L_GameRuns.bodyValue(b)))
+	return L_
+
+static func raise_reserve_n() -> int:
+	return _reserve_bodies().size() if native else 0
+
+static func raise_reserve() -> void:   # as Raise the best does for the army: salts on bosses and elites
+	var P_ = J.g(S(), "player")
+	var first := true
+	for c in _reserve_bodies():
+		if not J.t(L_GamePhasesTown.reserveRoom()) or (not first and J.t(L_GamePantheon.vowWarn("raise"))): break   # a vow asks again before it is broken
+		if J.n(J.g(P_, "mana")) < J.n(L_GameRuns.raiseCost(c)): continue
+		first = false
+		L_GameRuns.tryRaise(J.g(c, "id"), J.n(J.g(S(), "salts")) > 0.0 and (J.t(J.g(c, "boss")) or J.t(J.g(c, "elite"))), true)
+
+static func raise_all_btn() -> String:
+	return "<div class=\"btns\"><button class=\"btn small primary\" data-a=\"raisebest\" title=\"Tries every body, most valuable first; uses salts on bosses and elites\">Raise all to the Reserve</button></div>" if raise_reserve_n() >= 2 else ""
+
+# The Board (the Ledger's orders, the bounties, the commissions, the villages' favours), which no Godot page drew: opened
+# over the page by a goal, the rail's own card or the dawn's Board button; going to a page puts it away.
+static func board_toggle() -> void:
+	J.sk(L_UiIcons.ui, "board", not J.t(J.g(L_UiIcons.ui, "board")))
+
+static func _plain(html: String) -> String:
+	html = L_PageReader._re("<svg[\\s\\S]*?</svg>").sub(html, "", true)
+	html = L_PageReader._re("<span class=\"gold-n\">([^<]*)</span>").sub(html, "$1 gold", true)
+	html = L_PageReader._re("<[^>]*>").sub(html, "", true)
+	for e in [["&middot;", "·"], ["&amp;", "&"], ["&minus;", "-"], ["&#39;", "'"], ["&quot;", "\""]]: html = html.replace(e[0], e[1])
+	return html.strip_edges()
+
+static func board_place() -> String:
+	if not native or not J.t(J.g(L_UiIcons.ui, "board")) or not J.eq(J.g(S(), "mode"), "town"): return ""
+	var rows := []
+	if not J.t(L_GameDread.ordersOn()):   # before the orders: the old daily quest
+		var q = J.g(S(), "quest")
+		var D_ := []
+		for x in [["kills", "Defeat foes"], ["rooms", "Clear rooms"], ["clears", "Clear a dungeon"]]:
+			var of := J.n(J.g(L_GameData.QUEST, x[0]))
+			D_.append(tx(x[1]) + " " + J.num_s(minf(J.n(J.g(q, x[0])), of)) + "/" + J.num_s(of))
+		var qb := _btns(_tree(J.s(L_UiPanels.questHTML()))).filter(func(b): return b.get("a") == "claim")
+		rows.append({"src": "ledger", "from": tx("The Ledger"), "ask": " · ".join(D_), "n": 0, "of": 0, "pay": "", "due": tx("today"), "state": tx("Claimed.") if J.t(J.g(q, "claimed")) else "", "btns": qb, "tag": ""})
+	for c in J.to_array(L_GameBoard.boardList()):
+		var src := J.s(J.g(c, "src"))
+		var over := J.t(J.g(c, "claimed"))
+		var tags := []
+		if J.t(J.g(c, "picked")) and not J.t(J.g(c, "done")): tags.append(tx("in hand"))
+		if J.t(J.g(c, "bonus")): tags.append(tx("bonus"))
+		if J.g(c, "link") != null: tags.append("∞ " + tx(J.g(J.gi(L_GameData.DUNGEONS, J.g(c, "link")), "name")))
+		if J.t(J.g(c, "ap")): tags.append(tx("an apprentice works it"))
+		rows.append({"src": src.get_slice(":", 0), "from": tx(J.s(L_GameBoard.bdSrcName(src))), "ask": tx(_plain(J.s(J.g(c, "ask")))), "n": int(minf(J.n(J.g(c, "got")), J.n(J.g(c, "n")))), "of": int(J.n(J.g(c, "n"))),
+			"pay": tx(_plain("Pays " + J.s(L_UiTown.bdPayHTML(c)))), "due": tx(_plain(J.s(L_UiPanels.bdDue(c)))), "tag": " · ".join(tags),
+			"state": tx("Fulfilled." if src == "ledger" else ("Claimed." if src == "town" else "Done.")) if over else "",
+			"btns": _btns(_tree(J.s(L_UiTown.boardRowHTML(c)))), "rank": 3 if over else (0 if J.t(J.g(c, "can")) else (1 if J.t(J.g(c, "picked")) else 2))})
+	var order := range(rows.size())
+	order.sort_custom(func(a, b): return a < b if int(rows[a].get("rank", 0)) == int(rows[b].get("rank", 0)) else int(rows[a].get("rank", 0)) < int(rows[b].get("rank", 0)))
+	_lists["board"] = {"k": "board", "rows": order.map(func(i): return rows[i])}
+	return "<section class=\"win dawn-page\" aria-labelledby=\"h-board\"><h2 class=\"win-h\" id=\"h-board\">The Board &middot; Day " + J.s(J.g(S(), "day")) + " <button class=\"btn small\" data-a=\"goal\" data-k=\"||quest\">Close</button></h2>" + _place("board") + "</section>"
+
+static func board_goal() -> Dictionary:   # the rail's way to the Board on a day when no goal leads there
+	var L_ := J.to_array(L_GameBoard.boardList())
+	if L_.is_empty(): return {}
+	return {"t": tx("The Board") + ": " + tx(str(L_.filter(func(c): return J.t(L_GameBoard.bdOpen(c))).size()) + " open"), "b": tx("The Board"), "k": "||quest"}
 
 # ------------------------------------------------------------------ The Hell Tower (R63 B)
 # the climb so far: ten stretches of ten floors, filled to the best floor, each crowned by its warden (a face once seen)

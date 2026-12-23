@@ -49,7 +49,8 @@ flowchart LR
 | The valley map and the town plan | `world.gd` | Built once per land signature and cached; the party and the town's walkers are live on top. Light follows the watches left. |
 | Pages (town tabs, the Codex, reference text) | `page.gd` | Laid out from the layout tree that `page_reader.gd` makes from the page's HTML and `page_style.gd` from the styles in `page_css.gd`. Drawn in steps of ~35 ms a frame. |
 | Native screens (market, army, items, skills, gates, bestiary, titles, raise, doors, records, memorial, purse, pit, temple, crypt, garden, forge, tower, trial, rail, dawn, notices...) | `screens.gd` (client) from `L_Screens` data (rules) | A page builder hands a screen's data to `L_Screens`; the page marks the spot with `<lotdscreen k=..>`. `--pages` turns native screens off. |
-| The fight's command bar | `screens.gd` `cmdbar` from `state.cmdbar` | Number keys 1-9 follow the web order. Hovering a tile shows its card. Elders' powers and orders fold into trays (R115). |
+| The fight's command bar | `screens.gd` `cmdbar` from `state.cmdbar` | Number keys 1-9 follow the web order, letters take over past nine, so every tile but Flee has a key (B7). Hovering a tile shows its card. Elders' powers and orders fold into trays (R115). |
+| The pages by key, and where each was left | `main.gd` `_page_key`, `_keep_scroll` | 1-5 homes, Shift+number their pages, Enter the main button, Space raise, R try again. One scroll box serves every page, so its place is kept per page. `--smoke --keys` checks both on every page (B7). |
 | The hero plate, top chips, weather sign | `hud.gd` | |
 | The title screen, the Options panel, banners, the inspect card | `main.gd` | |
 | The theme: panels, buttons, frames, fonts | `gothic.gd` | Plates are generated at start-up (cut corners, hairlines, brackets); no UI images are shipped. Fonts: Cinzel and EB Garamond (OFL). |
