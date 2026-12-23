@@ -208,16 +208,6 @@ var cam_size := 11.0:
 var _cam_tw: Tween
 
 
-func set_ui_bottom(px: float) -> void:
-	if absf(px - ui_bottom) < 1.0:
-		return
-	ui_bottom = px
-	if _view == "fight":
-		_fight_view()
-	elif _view == "yard":
-		set_view(YARD_VIEW, Vector2(-275, 110 - ui_bottom / 2.0))
-
-
 func zoom_by(f: float) -> void:
 	_zoom = clampf(_zoom * f, 0.55, 1.4)
 	cam_size = _view_size * _zoom
@@ -1905,14 +1895,6 @@ func _fxmat(c: Color, energy := 3.0, alpha := 1.0) -> StandardMaterial3D:
 	m.no_depth_test = true
 	m.render_priority = 2
 	return m
-
-
-func _fade_free(n: Node3D, m: StandardMaterial3D, t: float, grow := 1.0) -> void:
-	var tw := n.create_tween().set_parallel(true)
-	tw.tween_property(m, "albedo_color:a", 0.0, t).set_ease(Tween.EASE_IN)
-	if grow != 1.0:
-		tw.tween_property(n, "scale", n.scale * grow, t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.chain().tween_callback(n.queue_free)
 
 
 ## A bright arc swept across the target: a blade's cut, wider and darker for a scythe.

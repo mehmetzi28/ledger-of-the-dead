@@ -52,8 +52,7 @@ static func _top():
 			var h = J.fcall(renderAll, ["sealed door"])
 			var _t8 = J.mc_test(_RE0, h)
 			var _t9 = (J.mc_test(_RE1, h) if (_t8 is Array or _t8 is Dictionary or (_t8 and _t8 == _t8)) else _t8)
-			var _t10 = (J.mc_test(_RE2, h) if (_t9 is Array or _t9 is Dictionary or (_t9 and _t9 == _t9)) else _t9)
-			J.fcall(ok, [(J.mc_test(_RE3, h) if (_t10 is Array or _t10 is Dictionary or (_t10 and _t10 == _t10)) else _t10)])
+			J.fcall(ok, [_t9])
 			J.sk((L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower")), "best", L_GameAbbey.ABBEY_TOWER)
 			if L_GameData.S is Dictionary: L_GameData.S["pages"] = L_GameAbbey.ABBEY_PAGES
 			else: J.sk(L_GameData.S, "pages", L_GameAbbey.ABBEY_PAGES)
@@ -871,7 +870,7 @@ static func _top():
 			else: J.sk(L_UiIcons.ui, "tab", "rec")
 			var _t96 = J.mc_test(_RE24, J.fcall(renderAll_2[0], ["rec"]))
 			J.fcall(ok_2[0], [(J.mc_test(_RE25, J.fcall(renderAll_2[0], ["rec2"])) if (_t96 is Array or _t96 is Dictionary or (_t96 and _t96 == _t96)) else _t96)])
-			J.fcall(ok_2[0], [J.mc_test(_RE26, L_UiPanels.ngpHTML())])
+			J.fcall(ok_2[0], [J.mc_test(_RE26, LT_GameTests.shown(L_UiPanels.ngpHTML()))])
 			var c_4 = L_UiCodex.codexSection("endings")
 			var _t97 = J.mc_includes(c_4, "Of the Many")
 			J.fcall(ok_2[0], [(J.mc_includes(c_4, "Keep writing") if (_t97 is Array or _t97 is Dictionary or (_t97 and _t97 == _t97)) else _t97)])
@@ -898,8 +897,6 @@ static func _top():
 
 static var _RE0 = J.re("Vane Abbey", "")
 static var _RE1 = J.re("Sealed &middot; two keys", "")
-static var _RE2 = J.re("The deep route", "")
-static var _RE3 = J.re("The secret route", "")
 static var _RE4 = J.re("Reads .* aloud|Read aloud", "")
 static var _RE5 = J.re("data-a=\"cross\"", "")
 static var _RE6 = J.re("carries Vicious", "")

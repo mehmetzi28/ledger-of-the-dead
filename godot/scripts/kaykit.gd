@@ -301,11 +301,6 @@ static func _prop_path(name: String) -> String:
 	return OWN + name + ".glb"
 
 
-## Whether a prop's file is there, without building one (a built one that is thrown away is never freed).
-static func has_prop(name: String) -> bool:
-	return _scene(_prop_path(name)) != null
-
-
 ## The first mesh of a prop, for floors laid as one MultiMesh.
 static func prop_mesh(name: String) -> Mesh:
 	var n := prop(name)

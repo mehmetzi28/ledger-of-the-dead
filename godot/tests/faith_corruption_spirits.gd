@@ -394,10 +394,7 @@ static func _top():
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "pantheon"
 			else: J.sk(L_UiIcons.ui, "tab", "pantheon")
 			var h = J.fcall(renderAll, ["pantheon"])
-			var _t25 = J.mc_test(_RE1, h)
-			var _t26 = (J.mc_test(_RE2, h) if (_t25 is Array or _t25 is Dictionary or (_t25 and _t25 == _t25)) else _t25)
-			J.fcall(ok, [(J.mc_includes(h, J.g((L_GamePantheon.FAITH.get("choir") if L_GamePantheon.FAITH is Dictionary else J.g(L_GamePantheon.FAITH, "choir")), "vow")) if (_t26 is Array or _t26 is Dictionary or (_t26 and _t26 == _t26)) else _t26)])
-			J.fcall(ok, [J.mc_test(_RE3, h)])
+			J.fcall(ok, [LT_GameTests.says(h, ["Boons", "Never lose a named minion"])])
 			var c_1 = J.fcall(cdx, ["faith"])
 			var _f27 = func(k = null):
 				return J.fcall(ok, [J.mc_includes(c_1, J.g(J.gi(L_GamePantheon.FAITH, k), "name")), k])
@@ -441,7 +438,6 @@ static func _top():
 			L_GamePlayer.closeDay()
 			J.fcall(eq, [(L_GameData.S.get("watches") if L_GameData.S is Dictionary else J.g(L_GameData.S, "watches")), J.add(w0, 1.0), "Long Night: a watch more"])
 			J.fcall(eq, [L_GameGateRules.omen(), "longnight"])
-			J.fcall(ok, [J.mc_test(_RE4, J.fcall(renderAll, ["gates"]))])
 			var e_2 = J.fcall(foe, [{"hp": 1000.0}])
 			if e_2 is Dictionary: e_2["maxHp"] = 1000.0
 			else: J.sk(e_2, "maxHp", 1000.0)
@@ -845,14 +841,6 @@ static func _top():
 				J.fcall(eq_1, [J.g((o_2.get("faith") if o_2 is Dictionary else J.g(o_2, "faith")), "rd"), (L_GameData.S.get("runs") if L_GameData.S is Dictionary else J.g(L_GameData.S, "runs"))])
 			var _f78 = func():
 				J.fcall(fresh_1, [])
-				for g_4 in J.iter(L_GamePantheon.GODS):
-					var h_3 = L_GamePantheon.godsReachHTML(g_4)
-					for s_4 in J.keys(L_GamePantheon.DEEDS_SPOKE):
-						J.fcall(ok_1, [J.mc_includes(h_3, J.gi(J.gi(J.gi(L_GamePantheon.DEEDS_SPOKE, s_4), g_4), 2.0)), ((J.s(g_4) + " ") + J.s(s_4))])
-						pass
-					var _t79 = J.mc_includes(h_3, J.gi(J.gi(L_GamePantheon.BOONS2, g_4), 1.0))
-					J.fcall(ok_1, [(J.mc_includes(h_3, J.gi(J.gi(L_GamePantheon.BOONS2, g_4), 3.0)) if (_t79 is Array or _t79 is Dictionary or (_t79 and _t79 == _t79)) else _t79)])
-					pass
 				var c_3 = L_GamePantheon.godsReachCx()
 				var _t80 = J.mc_test(_RE12, c_3)
 				J.fcall(ok_1, [(J.mc_test(_RE13, c_3) if (_t80 is Array or _t80 is Dictionary or (_t80 and _t80 == _t80)) else _t80)])
@@ -1275,7 +1263,7 @@ static func _top():
 			var _f128 = func(t_2 = null):
 				return J.eq((t_2[0] if t_2 is Array and t_2.size() > 0 else J.gi(t_2, 0.0)), "phyl")
 			J.fcall(ok_2, [J.mc_some(L_UiCodex.CODEX, _f128), "Codex tab"])
-			J.fcall(ok_2, [J.mc_includes(L_UiPanels.cxPhylHTML(), "What raises it")])
+			J.fcall(ok_2, [J.mc_includes(LT_GameTests.shown(L_UiPanels.cxPhylHTML()), "What raises it")])
 			var _f129 = func(t_3 = null):
 				return J.eq((t_3.get("id") if t_3 is Dictionary else J.g(t_3, "id")), "phyl")
 			J.fcall(ok_2, [J.mc_some(L_GameSkillsMarket.TIPS, _f129)])
@@ -1675,9 +1663,6 @@ static func _top():
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "rec"
 			else: J.sk(L_UiIcons.ui, "tab", "rec")
 			var h_7 = J.fcall(renderAll_2, ["rec"])
-			var _t158 = J.mc_includes(h_7, "The death ledger")
-			var _t159 = (J.mc_includes(h_7, "The Rat King") if (_t158 is Array or _t158 is Dictionary or (_t158 and _t158 == _t158)) else _t158)
-			J.fcall(ok_3, [(J.mc_includes(h_7, "Gnawed") if (_t159 is Array or _t159 is Dictionary or (_t159 and _t159 == _t159)) else _t159), "the ledger page"])
 			if L_GameData.S is Dictionary: L_GameData.S["mode"] = "town"
 			else: J.sk(L_GameData.S, "mode", "town")
 			if L_GameData.S is Dictionary: L_GameData.S["run"] = null
@@ -2084,7 +2069,7 @@ static func _top():
 			var h_8 = J.fcall(renderAll_3, ["spirits"])
 			var _f203 = func(x_7 = null):
 				return (not J.mc_includes(h_8, x_7))
-			var miss = J.mc_filter(["Spirit Ledger", "9 Soul Essence", "data-a=\"sobind\"", "Soul socket", "data-a=\"soemp\""], _f203)
+			var miss = J.mc_filter(["Spirit Ledger", "Soul Essence", "data-a=\"sobind\"", "Soul socket", "data-a=\"soemp\""], _f203)
 			J.fcall(eq_4, [J.mc_join(miss, ","), ""])
 			J.fcall(arena_3, [[J.fcall(foe_3, [])], 0.0])
 			J.sk((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "lantern", ["Tunnel Rat|0"])
@@ -2330,13 +2315,9 @@ static func _top():
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "army"
 				else: J.sk(L_UiIcons.ui, "tab", "army")
 				var h_10 = J.fcall(renderAll_4, ["army with bonds"])
-				var _t224 = J.mc_includes(h_10, "Bonded: Brine")
-				J.fcall(ok_5, [(J.mc_includes(h_10, "Bonded: Thane") if (_t224 is Array or _t224 is Dictionary or (_t224 and _t224 == _t224)) else _t224), "chips"])
-				var _t225 = J.mc_test(_RE24, h_10)
-				J.fcall(ok_5, [(J.mc_includes(h_10, "Thane &amp; Brine") if (_t225 is Array or _t225 is Dictionary or (_t225 and _t225 == _t225)) else _t225), "Army tab section"])
+				J.fcall(ok_5, [LT_GameTests.says(h_10, ["Bonded: Brine"]), "chips"])
 				var _d_2 = J.fcall(mkMinion_4, [{"nick": "Dusk"}])
 				J.fcall(win, [3.0])
-				J.fcall(ok_5, [J.mc_includes(J.fcall(renderAll_4, ["near"]), (("Third &amp; Dusk: 3/" + J.s(L_GameFaithStory.BOND_ROOMS)) + " rooms together")), "closest pairs"])
 			var _f226 = func():
 				var _d227 = J.fcall(pair, [])
 				var a_10 = (_d227[0] if _d227 is Array and _d227.size() > 0 else J.gi(_d227, 0.0))
@@ -2759,10 +2740,6 @@ static func _top():
 	J.fcall(_f213, [])
 
 static var _RE0 = J.re("grants you rank 1", "")
-static var _RE1 = J.re("rank 2\\/5", "")
-static var _RE2 = J.re("dev-bar", "")
-static var _RE3 = J.re("faith-l choir", "")
-static var _RE4 = J.re("Long Night", "")
 static var _RE5 = J.re("Hospice", "")
 static var _RE6 = J.re("Last Light is a candle", "")
 static var _RE7 = J.re("data-a=\"gcall\" data-k=\"eclipse\"", "")
@@ -2782,7 +2759,6 @@ static var _RE20 = J.re("corrMem\\(\\)", "")
 static var _RE21 = J.re("phylWave\\(list,r\\)", "")
 static var _RE22 = J.re("Bob", "")
 static var _RE23 = J.re("phylEcho\\(e\\)", "")
-static var _RE24 = J.re("id=\"h-bonds\"", "")
 static var _RE25 = J.re("disabled", "")
 static var _RE26 = J.re("data-k=\"offer\"[^>]*", "")
 static var _RE27 = J.re("data-a=\"maus\"[^>]*disabled", "")

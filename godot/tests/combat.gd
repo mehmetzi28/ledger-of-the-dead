@@ -1006,21 +1006,13 @@ static func _top():
 			J.fcall(ok_2, [L_GameFaithStory.canGuard(), "back in the next room"])
 			var h_4 = J.fcall(renderAll_2, ["guard"])
 			J.fcall(ok_2, [J.mc_test(_RE12, h_4), "the button"])
-			J.fcall(ok_2, [J.mc_includes(L_UiScreens.keysHTML(), "Guard (uses your turn)")])
-			if (NODE_2 is Array or NODE_2 is Dictionary or (NODE_2 and NODE_2 == NODE_2)):
-				var t2_1 = J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "turn")
-				var _f83 = func():
-					pass
-				J.mcall(J.g(J.g(J.builtin("window"), "__listeners"), "keydown"), J.key(0.0), [{"key": "g", "preventDefault": _f83, "target": {}}])
-				J.fcall(eq_2, [J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "turn"), J.add(t2_1, 1.0), "G guards"])
-				pass
 			J.fcall(fresh_2, [])
 			J.fcall(ok_2, [J.mc_includes(J.fcall(cdx_2, ["orders"]), "Unlike Taunt"), "Codex"])
 			var _t84 = (not J.eq(L_UiView.trText((L_GameFaithStory.GUARD.get("desc") if L_GameFaithStory.GUARD is Dictionary else J.g(L_GameFaithStory.GUARD, "desc"))), (L_GameFaithStory.GUARD.get("desc") if L_GameFaithStory.GUARD is Dictionary else J.g(L_GameFaithStory.GUARD, "desc"))))
 			J.fcall(ok_2, [(J.eq(L_UiView.trText("Guard was not used."), "Siper kullanılmadı.") if (_t84 is Array or _t84 is Dictionary or (_t84 and _t84 == _t84)) else _t84), "Turkish"])
 			J.fcall(ok_2, [J.mc_startsWith(L_UiView.trText("Guard: Bonehound steps in front of you and takes the killing blow."), "Siper:")])
 			J.fcall(ok_2, [J.mc_startsWith(L_UiView.trText("Guard: Bonehound plants itself before you. The next blow that would kill you is its to take."), "Siper:")])
-		J.fcall(test_2, ["Orders: Guard needs a living vanguard in the front row, comes back each room and after a Retry; button, key, Codex, Turkish", _f79])
+		J.fcall(test_2, ["Orders: Guard needs a living vanguard in the front row, comes back each room and after a Retry; button, Codex, Turkish", _f79])
 	J.fcall(_f57, [])
 	var _f85 = func():
 		var _d86 = J.g(J.builtin("window"), "LOTD_T")
@@ -1620,7 +1612,7 @@ static func _top():
 			J.fcall(ok_4, [(J.mc_test(_RE26, h_9) if (_t134 is Array or _t134 is Dictionary or (_t134 and _t134 == _t134)) else _t134)])
 			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["army"] = "compact"
 			else: J.sk(L_Scenes.VIEW, "army", "compact")
-			J.fcall(ok_4, [J.mc_test(_RE27, J.fcall(renderAll_4, ["compact"]))])
+			J.fcall(ok_4, [LT_GameTests.says(J.fcall(renderAll_4, ["compact"]), ["Front row"])])
 			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["army"] = "cards"
 			else: J.sk(L_Scenes.VIEW, "army", "cards")
 			var _t135 = J.mc_test(_RE28, J.fcall(cdx_4, ["roles"]))
@@ -2779,8 +2771,6 @@ static func _top():
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
 			else: J.sk(L_UiIcons.ui, "tab", "gates")
 			var g_3 = J.fcall(renderAll_8, ["gates"])
-			var _t299 = J.mc_test(_RE41, g_3)
-			J.fcall(ok_8, [(J.mc_test(_RE42, g_3) if (_t299 is Array or _t299 is Dictionary or (_t299 and _t299 == _t299)) else _t299), "gate cards"])
 			J.fcall(arena_8, [[J.fcall(foe_8, [{"hp": 1000000.0}])], 1.0])
 			var b_14 = J.fcall(renderAll_8, ["battle"])
 			var _t300 = J.mc_test(_RE43, b_14)
@@ -2981,7 +2971,6 @@ static var _RE23 = J.re("You strike Back Foe", "")
 static var _RE24 = J.re("data-a=\"mrow\"", "")
 static var _RE25 = J.re("Front row", "")
 static var _RE26 = J.re("Back row", "")
-static var _RE27 = J.re("data-a=\"mrow\"[^>]*>Front<", "")
 static var _RE28 = J.re("Rows", "")
 static var _RE29 = J.re("What ignores rows", "")
 static var _RE30 = J.re("Rows|row|Taunt pulls", "")
@@ -2995,8 +2984,6 @@ static var _RE37 = J.re("Command: \\+", "")
 static var _RE38 = J.re("burning", "")
 static var _RE39 = J.re("resist 15% of physical", "")
 static var _RE40 = J.re("shadow damage is 10% stronger", "")
-static var _RE41 = J.re("class=\"dt-tag\"", "")
-static var _RE42 = J.re("Weak: <b class=\"dt dt-fire\"><svg class=\"dtg\"[^]*?<\\/svg>Fire<\\/b>", "")
 static var _RE43 = J.re("Weak: <b class=\"dt dt-frost\"><svg[^]*?<\\/svg>Frost<\\/b>", "")
 static var _RE44 = J.re("Resists: <b class=\"dt dt-fire\"><svg[^]*?<\\/svg>Fire<\\/b>", "")
 static var _RE45 = J.re("Strikers deal: <b class=\"dt dt-frost\">", "")

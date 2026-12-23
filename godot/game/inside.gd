@@ -35,8 +35,7 @@ static func _top():
 	L_GameRuns.log_ = _f1
 	var _f2 = func(kind = null, k = null, o = null):
 		J.mc_push(TL, {"t": "fx", "kind": kind, "k": k, "o": (o if (o is Array or o is Dictionary or (o and o == o)) else null)})
-	if L_Fx.FXL is Dictionary: L_Fx.FXL["spy"] = _f2
-	else: J.sk(L_Fx.FXL, "spy", _f2)
+	L_Fx.spy = _f2
 	var _f3 = func(k_1_in = null):
 		var k_1 = [k_1_in]
 		k_1[0] = J.s(k_1[0])
@@ -44,7 +43,6 @@ static func _top():
 			return (J.eq((e.get("k") if e is Dictionary else J.g(e, "k")), k_1[0]) if J.t(J.eq((e.get("t") if e is Dictionary else J.g(e, "t")), "sfx")) else J.eq((e.get("t") if e is Dictionary else J.g(e, "t")), "sfx"))
 		if not J.mc_some(TL, _f4):
 			J.mc_push(TL, {"t": "sfx", "k": k_1[0]})
-			pass
 	L_Scenes.sfx = _f3
 	var _f23 = func(c_5 = null):
 		var x_4 = [null]
@@ -58,7 +56,6 @@ static func _top():
 			var _f25 = func():
 				return t
 			J.sk(J.builtin("Date"), "now", _f25)
-			pass
 		return {}
 	var _f26 = func():
 		return {"engine": "Ledger of the Dead (web rules)", "gates": (float(L_GameData.DUNGEONS.size()) if L_GameData.DUNGEONS is Array else J.length_(L_GameData.DUNGEONS)), "saveKey": L_GameData.SAVE_KEY}
@@ -66,8 +63,7 @@ static func _top():
 		return {}
 	var _f28 = func():
 		L_GamePlayer.newGame()
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["title"] = false
-		else: J.sk(L_UiIcons.ui, "title", false)
+		L_UiIcons.ui["title"] = false
 		return {}
 	var _f29 = func(c_6 = null):
 		var g = (J.call_static("JSON", "parse", [(c_6.get("save") if c_6 is Dictionary else J.g(c_6, "save"))]) if J.eq(J.typeof_((c_6.get("save") if c_6 is Dictionary else J.g(c_6, "save"))), "string") else (c_6.get("save") if c_6 is Dictionary else J.g(c_6, "save")))
@@ -77,8 +73,7 @@ static func _top():
 		_loaded()
 		return {}
 	var _f30 = func(c_7 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["title"] = false
-		else: J.sk(L_UiIcons.ui, "title", false)
+		L_UiIcons.ui["title"] = false
 		if not J.t(L_GamePlayer.importCode((c_7.get("code") if c_7 is Dictionary else J.g(c_7, "code")))):
 			J.throw_(J.new_obj("Error", ["That save code could not be read."]))
 			return null
@@ -88,11 +83,9 @@ static func _top():
 		if c_x is Dictionary and J.t(c_x.get("nocode")):
 			return {"save": J.call_static("JSON", "stringify", [L_GameData.S])}
 		return {"save": J.call_static("JSON", "stringify", [L_GameData.S]), "code": L_GamePlayer.exportCode()}
-	var _f32 = func(c_8 = null):
-		var t_1 = {"id": J.s(c_8.get("el", c_8.get("id"))), "value": J.s(("" if ((c_8.get("value") if c_8 is Dictionary else J.g(c_8, "value")) == null) else (c_8.get("value") if c_8 is Dictionary else J.g(c_8, "value")))), "tagName": "INPUT", "dataset": {}}
-		for f in J.iter((J.g(J.g(J.builtin("window"), "__listeners"), "input") if J.t(J.g(J.g(J.builtin("window"), "__listeners"), "input")) else [])):
-			J.fcall(f, [{"target": t_1}])
-			pass
+	var _f32 = func(c_8):   # what the player writes in a box
+		var v = c_8.get("value")
+		L_UiInput.typed(J.s(c_8.get("el", c_8.get("id"))), "" if v == null else J.s(v))
 		return {}
 	var _f33 = func(c_9 = null):
 		var _f34 = func(x_5 = null):
@@ -109,82 +102,13 @@ static func _top():
 			return tx(J.s(x_6))
 		return {"out": J.mc_map(((c_11.get("s") if c_11 is Dictionary else J.g(c_11, "s")) if J.t((c_11.get("s") if c_11 is Dictionary else J.g(c_11, "s"))) else []), _f39)}
 	var _f40 = func(c_12 = null):
-		if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["lang"] = ("tr" if J.eq((c_12.get("v") if c_12 is Dictionary else J.g(c_12, "v")), "tr") else "en")
-		else: J.sk(L_Scenes.VIEW, "lang", ("tr" if J.eq((c_12.get("v") if c_12 is Dictionary else J.g(c_12, "v")), "tr") else "en"))
+		L_Scenes.VIEW["lang"] = ("tr" if J.eq((c_12.get("v") if c_12 is Dictionary else J.g(c_12, "v")), "tr") else "en")
 		L_UiView.saveView()
 		return {}
 	var _f41 = func(c_13 = null):
 		press(J.g(c_13, "a"), J.g(c_13, "k"))
 		return {}
-	var _native = func(c = null):   # R55: the client draws native screens (see screens.gd)
-		L_Screens.native = J.t(J.g(c, "v"))
-		return {}
-	CMDS = {"seed": _f23, "hello": _f26, "state": _f27, "new_game": _f28, "load_json": _f29, "load_code": _f30, "export": _f31, "type": _f32, "icons": _f33, "svgs": _f35, "tr": _f38, "lang": _f40, "press": _f41, "native": _native, "plog": func(_c = null): return {"text": L_GamePlaylog.plogExport(), "day": J.g(L_GameData.S, "day")}}
-	var _f42 = func():
-		J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "toggle", ["hell", (J.eq((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "tower") if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town") else (not not (J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))) and J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "tw")))))])
-		J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "toggle", ["fight", (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))])
-		J.set_len(L_GamePlayer.MOMENTS, 0.0)
-		if J.t((L_UiIcons.ui.get("title") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "title"))):
-			var _xs43 = J.exc_save()
-			L_Scenes.scene()
-			pass
-			if J.exc != null:
-				var _e_1 = J.exc_take()
-				pass
-			J.exc_restore(_xs43)
-			var _xs44 = J.exc_save()
-			L_Scenes.music()
-			pass
-			if J.exc != null:
-				var _e_2 = J.exc_take()
-				pass
-			J.exc_restore(_xs44)
-			return null
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["scr"] = ((J.s((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode"))) + "|") + J.s(((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")) if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town") else (((J.s((J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "tw") if J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "tw")) else "g")) + ":") + J.s(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "room"))) if J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))) else ""))))
-		else: J.sk(L_UiIcons.ui, "scr", ((J.s((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode"))) + "|") + J.s(((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")) if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town") else (((J.s((J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "tw") if J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "tw")) else "g")) + ":") + J.s(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "room"))) if J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))) else "")))))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["goto"] = null
-		else: J.sk(L_UiIcons.ui, "goto", null)
-		if (J.t((L_UiIcons.ui.get("shake") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "shake"))) and not J.t((L_Scenes.VIEW.get("calm") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "calm")))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["shake"] = false
-			else: J.sk(L_UiIcons.ui, "shake", false)
-			pass
-		var _xs45 = J.exc_save()
-		L_Scenes.bossBg()
-		pass
-		if J.exc != null:
-			var _e_3 = J.exc_take()
-			pass
-		J.exc_restore(_xs45)
-		var _xs46 = J.exc_save()
-		L_Scenes.scene()
-		pass
-		if J.exc != null:
-			var _e_4 = J.exc_take()
-			pass
-		J.exc_restore(_xs46)
-		var _xs47 = J.exc_save()
-		L_UiScreens.srAnnounce()
-		pass
-		if J.exc != null:
-			var _e_5 = J.exc_take()
-			pass
-		J.exc_restore(_xs47)
-		var _xs48 = J.exc_save()
-		L_Scenes.music()
-		pass
-		if J.exc != null:
-			var _e_6 = J.exc_take()
-			pass
-		J.exc_restore(_xs48)
-		var _xs49 = J.exc_save()
-		L_Fx.fxSync()
-		pass
-		if J.exc != null:
-			var _e_7 = J.exc_take()
-			pass
-		J.exc_restore(_xs49)
-		J.fcall(L_GamePlayer.save, [])
-	L_UiInput.render = _f42
+	CMDS = {"seed": _f23, "hello": _f26, "state": _f27, "new_game": _f28, "load_json": _f29, "load_code": _f30, "export": _f31, "type": _f32, "icons": _f33, "svgs": _f35, "tr": _f38, "lang": _f40, "press": _f41, "plog": func(_c = null): return {"text": L_GamePlaylog.plogExport(), "day": J.g(L_GameData.S, "day")}}
 	var _f50 = func(cmd_ = null):
 		J.set_len(TL, 0.0)
 		var f_2 = J.gi(CMDS, ((cmd_.get("cmd") if cmd_ is Dictionary else J.g(cmd_, "cmd")) if (cmd_ is Array or cmd_ is Dictionary or (cmd_ and cmd_ == cmd_)) else cmd_))
@@ -193,7 +117,6 @@ static func _top():
 		var _xs51 = J.exc_save()
 		var _t52 = J.fcall(f_2, [cmd_])
 		var data = (_t52 if (_t52 is Array or _t52 is Dictionary or (_t52 and _t52 == _t52)) else {})
-		pass
 		if J.exc == null and QUIET.has(J.s(J.g(cmd_, "cmd"))):   # R77: a look-up changes nothing: no state to send back
 			return {"ok": true, "data": data, "events": []}
 		if J.exc == null:
@@ -240,17 +163,17 @@ static func view(html = null) -> Array:   # a page's layout tree; the last 8 are
 	var src: String = J.s(html) if J.t(html) else ""
 	var key := J.s(J.g(L_Scenes.VIEW, "lang")) + "|" + src
 	if VIEW_MEMO.has(key): return VIEW_MEMO[key]
-	if L_Screens.native:   # R103: a long lede folds away under "How it works" (native client only)
-		src = _fold_ledes(src)
+	# R103: a long lede folds away under "How it works"
+	src = _fold_ledes(src)
 	var out := L_PageReader.view_blocks(src)   # R65: block by block, unchanged blocks kept
 	VIEW_MEMO[key] = out
 	if VIEW_MEMO.size() > 8: VIEW_MEMO.erase(VIEW_MEMO.keys()[0])
 	return out
 
 static func page():
-	if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle"):
+	if J.eq(L_GameData.S.get("mode"), "battle"):
 		return []
-	if (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")):
+	if (not J.eq(L_GameData.S.get("mode"), "town")):
 		return view(mainHTML())
 	return view(L_UiScreens.townHTML())
 
@@ -261,9 +184,9 @@ static func iconSVG(kind = null, rank = null, o = null) -> String:   # a creatur
 	return ICO_MEMO[key]
 
 static func world():
-	if (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")):
+	if (not J.eq(L_GameData.S.get("mode"), "town")):
 		return {"scene": "fight"}
-	if (J.eq((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "vmap") and (L_GameMap.MAP_ON is Array or L_GameMap.MAP_ON is Dictionary or (L_GameMap.MAP_ON and L_GameMap.MAP_ON == L_GameMap.MAP_ON))):
+	if (J.eq(L_UiIcons.ui.get("tab"), "vmap") and (L_GameMap.MAP_ON is Array or L_GameMap.MAP_ON is Dictionary or (L_GameMap.MAP_ON and L_GameMap.MAP_ON == L_GameMap.MAP_ON))):
 		var pos = L_GameMap.mapPos()
 		var sc = L_GameRoads.scoutable()
 		var N = L_GameMap.VALLEY_NODES
@@ -282,16 +205,16 @@ static func world():
 			var n__1 = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
 			var _t5 = L_GameMap.mapSeen(p_1)
 			return [p_1, q_1, n__1, (L_GameMap.mapSeen(q_1) if (_t5 is Array or _t5 is Dictionary or (_t5 and _t5 == _t5)) else _t5)]
-		return {"scene": "valley", "pos": pos, "sel": ((L_UiIcons.ui.get("vsel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "vsel")) if (J.t((L_UiIcons.ui.get("vsel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "vsel"))) and J.t(J.gi(N, (L_UiIcons.ui.get("vsel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "vsel"))))) else pos), "nodes": J.mc_map(L_GameMap.MAP_IDS, _f1), "roads": J.mc_map(J.mc_filter(L_GameMap.VALLEY_ROADS, _f2), _f4), "enc": (J.g(J.g((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")), "enc"), "s") if ((J.t((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map"))) and J.t(J.g((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")), "enc"))) and J.t(J.gi(N, J.g(J.g((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")), "enc"), "s")))) else null), "life": L_Living.valley()}
-	if (J.eq((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "town") and J.t(L_GamePhasesTown.townOpen())):
+		return {"scene": "valley", "pos": pos, "sel": (L_UiIcons.ui.get("vsel") if (J.t(L_UiIcons.ui.get("vsel")) and J.t(J.gi(N, L_UiIcons.ui.get("vsel")))) else pos), "nodes": J.mc_map(L_GameMap.MAP_IDS, _f1), "roads": J.mc_map(J.mc_filter(L_GameMap.VALLEY_ROADS, _f2), _f4), "enc": (J.g(J.g(L_GameData.S.get("map"), "enc"), "s") if ((J.t(L_GameData.S.get("map")) and J.t(J.g(L_GameData.S.get("map"), "enc"))) and J.t(J.gi(N, J.g(J.g(L_GameData.S.get("map"), "enc"), "s")))) else null), "life": L_Living.valley()}
+	if (J.eq(L_UiIcons.ui.get("tab"), "town") and J.t(L_GamePhasesTown.townOpen())):
 		var _f6 = func(k = null):
 			var B = J.gi(L_GamePhasesTown.BUILD, k)
-			return {"k": k, "x": J.gi(J.gi(L_UiTown.TOWN_PLAN, k), 0.0), "y": J.gi(J.gi(L_UiTown.TOWN_PLAN, k), 1.0), "b": (not not (B is Array or B is Dictionary or (B and B == B))), "lv": (L_GamePhasesTown.blRaw(k) if (B is Array or B is Dictionary or (B and B == B)) else 1.0), "dmg": (not not ((B is Array or B is Dictionary or (B and B == B)) and J.eq(J.g(L_GamePhasesTown.sg(), "dmg"), k))), "unpaid": (not not (((B is Array or B is Dictionary or (B and B == B)) and J.t((L_GameData.S.get("unpaid") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unpaid")))) and J.t(J.gi((L_GameData.S.get("unpaid") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unpaid")), k)))), "badge": tx(L_UiTown.tpBadge(k)), "name": tx(((B.get("name") if B is Dictionary else J.g(B, "name")) if (B is Array or B is Dictionary or (B and B == B)) else ("Market" if (k is String and k == "market") else ("The Pit" if (k is String and k == "pit") else "Crypt stair")))), "label": tx(L_UiTown.tpLabel(k))}
-		return {"scene": "town", "sel": ((L_UiIcons.ui.get("bsel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "bsel")) if J.t((L_UiIcons.ui.get("bsel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "bsel"))) else null), "places": J.mc_map(J.mc_filter(J.call_static("Object", "keys", [L_UiTown.TOWN_PLAN]), J.fv(L_UiTown.tpOpen)), _f6), "reserve": J.length_(((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve")) if J.t((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve"))) else [])), "life": L_Living.town()}
+			return {"k": k, "x": J.gi(J.gi(L_UiTown.TOWN_PLAN, k), 0.0), "y": J.gi(J.gi(L_UiTown.TOWN_PLAN, k), 1.0), "b": (not not (B is Array or B is Dictionary or (B and B == B))), "lv": (L_GamePhasesTown.blRaw(k) if (B is Array or B is Dictionary or (B and B == B)) else 1.0), "dmg": (not not ((B is Array or B is Dictionary or (B and B == B)) and J.eq(J.g(L_GamePhasesTown.sg(), "dmg"), k))), "unpaid": (not not (((B is Array or B is Dictionary or (B and B == B)) and J.t(L_GameData.S.get("unpaid"))) and J.t(J.gi(L_GameData.S.get("unpaid"), k)))), "badge": tx(L_UiTown.tpBadge(k)), "name": tx(((B.get("name") if B is Dictionary else J.g(B, "name")) if (B is Array or B is Dictionary or (B and B == B)) else ("Market" if (k is String and k == "market") else ("The Pit" if (k is String and k == "pit") else "Crypt stair")))), "label": tx(L_UiTown.tpLabel(k))}
+		return {"scene": "town", "sel": (L_UiIcons.ui.get("bsel") if J.t(L_UiIcons.ui.get("bsel")) else null), "places": J.mc_map(J.mc_filter(J.call_static("Object", "keys", [L_UiTown.TOWN_PLAN]), J.fv(L_UiTown.tpOpen)), _f6), "reserve": J.length_((L_GameData.S.get("reserve") if J.t(L_GameData.S.get("reserve")) else [])), "life": L_Living.town()}
 	return {"scene": "yard"}
 
 static func rail():
-	return (view(J.mc_join(J.mc_filter([L_UiPanels.goalsHTML(), L_UiPanels.statusHTML()], J.builtin("Boolean")), "")) if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town") else [])
+	return (view(J.mc_join(J.mc_filter([L_UiPanels.goalsHTML(), L_UiPanels.statusHTML()], J.builtin("Boolean")), "")) if J.eq(L_GameData.S.get("mode"), "town") else [])
 
 static func n(v = null):
 	return (v if (J.eq(J.typeof_(v), "number") and J.is_finite_(v)) else 0.0)
@@ -301,13 +224,12 @@ static func stList(u = null):
 
 static func unit(u = null, side = null):
 	var P_ = J.eq((u.get("id") if u is Dictionary else J.g(u, "id")), "p")
-	var o = {"key": L_GameRuns.fxKey(u), "side": side, "name": (tx("You") if (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)) else ((u.get("nick") if u is Dictionary else J.g(u, "nick")) if J.t((u.get("nick") if u is Dictionary else J.g(u, "nick"))) else (u.get("name") if u is Dictionary else J.g(u, "name")))), "kind": ("Necromancer" if (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)) else (((u.get("kind") if u is Dictionary else J.g(u, "kind")) if J.t((u.get("kind") if u is Dictionary else J.g(u, "kind"))) else (u.get("base") if u is Dictionary else J.g(u, "base"))) if J.t(((u.get("kind") if u is Dictionary else J.g(u, "kind")) if J.t((u.get("kind") if u is Dictionary else J.g(u, "kind"))) else (u.get("base") if u is Dictionary else J.g(u, "base")))) else (u.get("name") if u is Dictionary else J.g(u, "name")))), "role": ("hero" if (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)) else (u.get("role") if u is Dictionary else J.g(u, "role"))), "rank": J.bor((u.get("rankI") if u is Dictionary else J.g(u, "rankI")), 0.0), "lvl": (J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl") if (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)) else J.bor((u.get("lvl") if u is Dictionary else J.g(u, "lvl")), 0.0)), "hp": J.m_max_v([0.0, n((u.get("hp") if u is Dictionary else J.g(u, "hp")))]), "max": (L_GamePlayer.pMax() if (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)) else n((u.get("maxHp") if u is Dictionary else J.g(u, "maxHp")))), "row": L_GameGateRules.rowOf(u), "boss": (not not J.t((u.get("boss") if u is Dictionary else J.g(u, "boss")))), "elite": (not not J.t((u.get("elite") if u is Dictionary else J.g(u, "elite")))), "stage": J.bor((u.get("stage") if u is Dictionary else J.g(u, "stage")), 0.0), "st": stList(u), "shield": (n(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "shield")) if (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)) else n(((u.get("ward") if u is Dictionary else J.g(u, "ward")) if J.t((u.get("ward") if u is Dictionary else J.g(u, "ward"))) else 0.0)))}
+	var o = {"key": L_GameRuns.fxKey(u), "side": side, "name": (tx("You") if (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)) else ((u.get("nick") if u is Dictionary else J.g(u, "nick")) if J.t((u.get("nick") if u is Dictionary else J.g(u, "nick"))) else (u.get("name") if u is Dictionary else J.g(u, "name")))), "kind": ("Necromancer" if (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)) else (((u.get("kind") if u is Dictionary else J.g(u, "kind")) if J.t((u.get("kind") if u is Dictionary else J.g(u, "kind"))) else (u.get("base") if u is Dictionary else J.g(u, "base"))) if J.t(((u.get("kind") if u is Dictionary else J.g(u, "kind")) if J.t((u.get("kind") if u is Dictionary else J.g(u, "kind"))) else (u.get("base") if u is Dictionary else J.g(u, "base")))) else (u.get("name") if u is Dictionary else J.g(u, "name")))), "role": ("hero" if (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)) else (u.get("role") if u is Dictionary else J.g(u, "role"))), "rank": J.bor((u.get("rankI") if u is Dictionary else J.g(u, "rankI")), 0.0), "lvl": (J.g(L_GameData.S.get("player"), "lvl") if (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)) else J.bor((u.get("lvl") if u is Dictionary else J.g(u, "lvl")), 0.0)), "hp": J.m_max_v([0.0, n((u.get("hp") if u is Dictionary else J.g(u, "hp")))]), "max": (L_GamePlayer.pMax() if (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)) else n((u.get("maxHp") if u is Dictionary else J.g(u, "maxHp")))), "row": L_GameGateRules.rowOf(u), "boss": (not not J.t((u.get("boss") if u is Dictionary else J.g(u, "boss")))), "elite": (not not J.t((u.get("elite") if u is Dictionary else J.g(u, "elite")))), "stage": J.bor((u.get("stage") if u is Dictionary else J.g(u, "stage")), 0.0), "st": stList(u), "shield": (n(J.g(L_GameData.S.get("player"), "shield")) if (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)) else n(((u.get("ward") if u is Dictionary else J.g(u, "ward")) if J.t((u.get("ward") if u is Dictionary else J.g(u, "ward"))) else 0.0)))}
 	if (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)):
-		if o is Dictionary: o["mana"] = n(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "mana"))
-		else: J.sk(o, "mana", n(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "mana")))
+		if o is Dictionary: o["mana"] = n(J.g(L_GameData.S.get("player"), "mana"))
+		else: J.sk(o, "mana", n(J.g(L_GameData.S.get("player"), "mana")))
 		if o is Dictionary: o["maxMana"] = L_GamePlayer.pMana()
 		else: J.sk(o, "maxMana", L_GamePlayer.pMana())
-		pass
 	var M = L_UiIcons.matOf((o.get("kind") if o is Dictionary else J.g(o, "kind")))
 	var _t2 = null
 	if (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)):
@@ -317,7 +239,7 @@ static func unit(u = null, side = null):
 		_t2 = (M[1] if M is Array and M.size() > 1 else J.gi(M, 1.0))
 	if o is Dictionary: o["mat"] = [(M[0] if M is Array and M.size() > 0 else J.gi(M, 0.0)), _t2]
 	else: J.sk(o, "mat", [(M[0] if M is Array and M.size() > 0 else J.gi(M, 0.0)), _t2])
-	if L_Screens.native and J.eq(J.g(L_GameData.S, "mode"), "battle") and o is Dictionary:   # R75: the inspect card's conditions
+	if J.eq(J.g(L_GameData.S, "mode"), "battle") and o is Dictionary:   # R75: the inspect card's conditions
 		o["pills"] = L_Screens.pills(L_UiScreens.stPills(u))
 	return o
 
@@ -336,7 +258,7 @@ static func foeUnit(e = null):
 	else: J.sk(o, "reach", L_GameKits.reachable(e))
 	if o is Dictionary: o["rival"] = (not not J.t((e.get("rival") if e is Dictionary else J.g(e, "rival"))))
 	else: J.sk(o, "rival", (not not J.t((e.get("rival") if e is Dictionary else J.g(e, "rival")))))
-	if L_Screens.native and o is Dictionary and J.eq(J.g(L_GameData.S, "mode"), "battle"):   # R115: what its next blow deals, shown beside its sign once you know its kind (foeKnow keeps the rest hidden)
+	if o is Dictionary and J.eq(J.g(L_GameData.S, "mode"), "battle"):   # R115: what its next blow deals, shown beside its sign once you know its kind (foeKnow keeps the rest hidden)
 		var K = J.fcall(L_GameGateRules.foeKnow, [e])
 		if K is Dictionary and K.get("dmg") != null:
 			o["dmg"] = J.n(K.get("dmg"))
@@ -348,14 +270,14 @@ static func foeUnit(e = null):
 	return o
 
 static func mainHTML():
-	return (L_UiScreens.battleHTML() if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle") else (L_UiScreens.raiseHTML() if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "raise") else (L_UiScreens.defeatHTML() if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "defeat") else (L_UiScreens.siegeHTML() if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "siege") else ""))))
+	return (L_UiScreens.battleHTML() if J.eq(L_GameData.S.get("mode"), "battle") else (L_UiScreens.raiseHTML() if J.eq(L_GameData.S.get("mode"), "raise") else (L_UiScreens.defeatHTML() if J.eq(L_GameData.S.get("mode"), "defeat") else (L_UiScreens.siegeHTML() if J.eq(L_GameData.S.get("mode"), "siege") else ""))))
 
 static func gates():
 	var _f1 = func(d = null, i = null):
 		var lock = L_GameAbbey.gateLocked(i)
 		var road = (L_GameMap.mapCan(L_GameMap.gateNode(i)) if J.t((not (lock is Array or lock is Dictionary or (lock and lock == lock)))) else (not (lock is Array or lock is Dictionary or (lock and lock == lock))))
-		var _t2 = (J.gt((L_GameData.S.get("watches") if L_GameData.S is Dictionary else J.g(L_GameData.S, "watches")), 0.0) if J.t(J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")) else J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))
-		return {"i": i, "name": (d.get("name") if d is Dictionary else J.g(d, "name")), "blurb": (d.get("blurb") if d is Dictionary else J.g(d, "blurb")), "unlock": J.g(J.gi(L_GameData.RK, i), "unlock"), "locked": lock, "can": ((not not (road is Array or road is Dictionary or (road and road == road))) if J.t(((not (lock is Array or lock is Dictionary or (lock and lock == lock))) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)) else ((not (lock is Array or lock is Dictionary or (lock and lock == lock))) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)), "why": (("Sealed" if J.eq(i, L_GameData.ABBEY) else ("Needs level " + J.s(J.g(J.gi(L_GameData.RK, i), "unlock")))) if (lock is Array or lock is Dictionary or (lock and lock == lock)) else ("No watches left today" if J.le((L_GameData.S.get("watches") if L_GameData.S is Dictionary else J.g(L_GameData.S, "watches")), 0.0) else ("Out of reach today" if not (road is Array or road is Dictionary or (road and road == road)) else "")))}
+		var _t2 = (J.gt(L_GameData.S.get("watches"), 0.0) if J.t(J.eq(L_GameData.S.get("mode"), "town")) else J.eq(L_GameData.S.get("mode"), "town"))
+		return {"i": i, "name": (d.get("name") if d is Dictionary else J.g(d, "name")), "blurb": (d.get("blurb") if d is Dictionary else J.g(d, "blurb")), "unlock": J.g(J.gi(L_GameData.RK, i), "unlock"), "locked": lock, "can": ((not not (road is Array or road is Dictionary or (road and road == road))) if J.t(((not (lock is Array or lock is Dictionary or (lock and lock == lock))) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)) else ((not (lock is Array or lock is Dictionary or (lock and lock == lock))) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)), "why": (("Sealed" if J.eq(i, L_GameData.ABBEY) else ("Needs level " + J.s(J.g(J.gi(L_GameData.RK, i), "unlock")))) if (lock is Array or lock is Dictionary or (lock and lock == lock)) else ("No watches left today" if J.le(L_GameData.S.get("watches"), 0.0) else ("Out of reach today" if not (road is Array or road is Dictionary or (road and road == road)) else "")))}
 	return J.mc_map(L_GameData.DUNGEONS, _f1)
 
 ## R92: the tier (0-5) of each piece the hero wears, by slot, with its name.
@@ -397,19 +319,19 @@ static func wx_now() -> Dictionary:
 	return out
 
 static func state():
-	var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
-	var r = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
+	var P_ = L_GameData.S.get("player")
+	var r = L_GameData.S.get("run")
 	var _f1 = func(m = null):
 		return unit(m, "ally")
-	var o = {"dawn_mode": L_GameBoard.dawnMode(), "mode": (L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "watches": (L_GameData.S.get("watches") if L_GameData.S is Dictionary else J.g(L_GameData.S, "watches")), "gold": J.bor(J.g(L_GameData.S, "gold"), 0.0), "lvl": (P_.get("lvl") if P_ is Dictionary else J.g(P_, "lvl")), "xp": (P_.get("xp") if P_ is Dictionary else J.g(P_, "xp")), "need": J.fcall(L_GameData.need, [(P_.get("lvl") if P_ is Dictionary else J.g(P_, "lvl"))]), "hero": unit(P_, "ally"), "army": J.mc_map((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), _f1)}
+	var o = {"dawn_mode": L_GameBoard.dawnMode(), "mode": L_GameData.S.get("mode"), "day": L_GameData.S.get("day"), "watches": L_GameData.S.get("watches"), "gold": J.bor(J.g(L_GameData.S, "gold"), 0.0), "lvl": (P_.get("lvl") if P_ is Dictionary else J.g(P_, "lvl")), "xp": (P_.get("xp") if P_ is Dictionary else J.g(P_, "xp")), "need": J.fcall(L_GameData.need, [(P_.get("lvl") if P_ is Dictionary else J.g(P_, "lvl"))]), "hero": unit(P_, "ally"), "army": J.mc_map(L_GameData.S.get("army"), _f1)}
 	if L_GameModes.fallKept(): o["keep"] = true   # the game writes this now, not only once back in town
-	if o is Dictionary: o["lang"] = (L_Scenes.VIEW.get("lang") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "lang"))
-	else: J.sk(o, "lang", (L_Scenes.VIEW.get("lang") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "lang")))
-	if o is Dictionary: o["tab"] = ((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")) if J.t((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab"))) else "gates")
-	else: J.sk(o, "tab", ((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")) if J.t((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab"))) else "gates"))
+	if o is Dictionary: o["lang"] = L_Scenes.VIEW.get("lang")
+	else: J.sk(o, "lang", L_Scenes.VIEW.get("lang"))
+	if o is Dictionary: o["tab"] = (L_UiIcons.ui.get("tab") if J.t(L_UiIcons.ui.get("tab")) else "gates")
+	else: J.sk(o, "tab", (L_UiIcons.ui.get("tab") if J.t(L_UiIcons.ui.get("tab")) else "gates"))
 	if o is Dictionary: o["music"] = musicInfo()
 	else: J.sk(o, "music", musicInfo())
-	if (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle")):
+	if (not J.eq(L_GameData.S.get("mode"), "battle")):
 		L_Screens.reset()
 		if o is Dictionary: o["page"] = page()
 		else: J.sk(o, "page", page())
@@ -417,7 +339,6 @@ static func state():
 		else: J.sk(o, "rail", rail())
 		var scr = L_Screens.data()   # R55: a native screen the page (or, R68, the rail) placed
 		if scr != null: o["screens"] = scr
-		pass
 	if said != null:   # an answer the page has no place for (the valley, the gates, a raise): the client says it
 		var words := plain(J.s(said.get("m")))
 		if words != "" and not JSON.stringify([o.get("page"), o.get("screens")], "", false).contains(JSON.stringify(tx(words)).trim_prefix("\"").trim_suffix("\"")):
@@ -429,7 +350,7 @@ static func state():
 	if o.get("hero") is Dictionary:   # R92: what the hero wears, by tier, so the body can show it
 		o.hero["gear"] = hero_gear()
 	o["guide"] = L_GameGuide.state()   # R105: the first hour's card, its pointers and the "New" seals
-	if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"):
+	if J.eq(L_GameData.S.get("mode"), "town"):
 		if o is Dictionary: o["gates"] = gates()
 		else: J.sk(o, "gates", gates())
 		return o
@@ -438,7 +359,7 @@ static func state():
 		return (not J.eq((b.get("a") if b is Dictionary else J.g(b, "a")), "target"))
 	if o is Dictionary: o["buttons"] = J.mc_filter(buttons(h), _f2)
 	else: J.sk(o, "buttons", J.mc_filter(buttons(h), _f2))
-	if L_Screens.native and J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle"):
+	if J.eq(L_GameData.S.get("mode"), "battle"):
 		o["cmdbar"] = L_Screens.cmdbar(o.get("buttons"))   # R58 B: the fight's command bar drawn as tiles
 	J.sk_acc(o, "text", J.mc_slice(plain(h), 0.0, 1600.0))
 	if (r is Array or r is Dictionary or (r and r == r)):
@@ -476,27 +397,19 @@ static func state():
 		else: J.sk(o, "fx", {})
 		for k in J.keys(((r.get("fx") if r is Dictionary else J.g(r, "fx")) if J.t((r.get("fx") if r is Dictionary else J.g(r, "fx"))) else {})):
 			J.si((o.get("fx") if o is Dictionary else J.g(o, "fx")), k, {"d": n(J.g(J.gi((r.get("fx") if r is Dictionary else J.g(r, "fx")), k), "d")), "h": n(J.g(J.gi((r.get("fx") if r is Dictionary else J.g(r, "fx")), k), "h")), "ty": (J.g(J.gi((r.get("fx") if r is Dictionary else J.g(r, "fx")), k), "ty") if J.t(J.g(J.gi((r.get("fx") if r is Dictionary else J.g(r, "fx")), k), "ty")) else null), "w": (J.g(J.gi((r.get("fx") if r is Dictionary else J.g(r, "fx")), k), "w") if J.t(J.g(J.gi((r.get("fx") if r is Dictionary else J.g(r, "fx")), k), "w")) else null)})
-			pass
-		if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "raise"):
+		if J.eq(L_GameData.S.get("mode"), "raise"):
 			var _f20 = func(c = null):
 				return {"id": (c.get("id") if c is Dictionary else J.g(c, "id")), "name": (c.get("name") if c is Dictionary else J.g(c, "name")), "base": (c.get("base") if c is Dictionary else J.g(c, "base")), "role": (c.get("role") if c is Dictionary else J.g(c, "role")), "rank": J.bor((c.get("rankI") if c is Dictionary else J.g(c, "rankI")), 0.0), "lvl": J.bor((c.get("lvl") if c is Dictionary else J.g(c, "lvl")), 0.0), "boss": (not not J.t((c.get("boss") if c is Dictionary else J.g(c, "boss")))), "elite": (not not J.t((c.get("elite") if c is Dictionary else J.g(c, "elite")))), "tried": (not not J.t((c.get("tried") if c is Dictionary else J.g(c, "tried")))), "result": ((c.get("result") if c is Dictionary else J.g(c, "result")) if J.t((c.get("result") if c is Dictionary else J.g(c, "result"))) else null), "chance": L_GameRuns.raiseChance(c)}
 			if o is Dictionary: o["corpses"] = J.mc_map(((r.get("corpses") if r is Dictionary else J.g(r, "corpses")) if J.t((r.get("corpses") if r is Dictionary else J.g(r, "corpses"))) else []), _f20)
 			else: J.sk(o, "corpses", J.mc_map(((r.get("corpses") if r is Dictionary else J.g(r, "corpses")) if J.t((r.get("corpses") if r is Dictionary else J.g(r, "corpses"))) else []), _f20))
-			pass
-		pass
 	return o
 
 static func adopt(g = null):
-	if L_UiIcons.ui is Dictionary: L_UiIcons.ui["title"] = false
-	else: J.sk(L_UiIcons.ui, "title", false)
+	L_UiIcons.ui["title"] = false
 	for k in J.keys(L_UiIcons.ui):
 		if (not (k is String and k == "confirm")):
 			J.del(L_UiIcons.ui, k)
-			pass
-		pass
-	if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-	else: J.sk(L_UiIcons.ui, "confirm", null)
-	if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
-	else: J.sk(L_UiIcons.ui, "tab", "gates")
+	L_UiIcons.ui["confirm"] = null
+	L_UiIcons.ui["tab"] = "gates"
 	return L_GamePlayer.adoptSave(g)
 

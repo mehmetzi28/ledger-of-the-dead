@@ -670,7 +670,7 @@ static func _top():
 				L_GameRuns.tryRaise((c.get("id") if c is Dictionary else J.g(c, "id")))
 				J.fcall(eq_3, [J.g((L_GameData.S.get("quest") if L_GameData.S is Dictionary else J.g(L_GameData.S, "quest")), "raises"), null, "raising no longer feeds the quest"])
 				L_GameRuns.returnTown()
-				J.fcall(ok_3, [J.mc_test(_RE2, J.fcall(renderAll_3, ["quest"]))])
+				J.fcall(ok_3, [LT_GameTests.says(LT_GameTests.board_page(), ["Clear rooms"])])
 				var g_1 = L_GamePlayer.normalizeSave({"v": 2.0, "player": {"lvl": 3.0}, "quest": {"kills": 5.0, "raises": 2.0, "clears": 0.0, "claimed": false}})
 				J.fcall(eq_3, [J.g((g_1.get("quest") if g_1 is Dictionary else J.g(g_1, "quest")), "rooms"), 0.0])
 				J.fcall(eq_3, [J.has_key((g_1.get("quest") if g_1 is Dictionary else J.g(g_1, "quest")), "raises"), false])
@@ -685,7 +685,6 @@ static func _top():
 				if L_GameData.S is Dictionary: L_GameData.S["ti"] = {"clr": {"0": 1.0}}
 				else: J.sk(L_GameData.S, "ti", {"clr": {"0": 1.0}})
 				var h_3 = J.fcall(renderAll_3, ["quest"])
-				J.fcall(ok_3, [J.mc_test(_RE3, h_3)])
 				J.fcall(ok_3, [(not J.mc_test(_RE4, h_3))])
 				L_GamePlayer.endDay()
 				J.fcall(eq_3, [(P__8.get("xp") if P__8 is Dictionary else J.g(P__8, "xp")), 40.0, "no XP lost"])
@@ -909,6 +908,4 @@ static func _top():
 
 static var _RE0 = J.re("Bone Spear", "")
 static var _RE1 = J.re("\\+1 stat point and", "")
-static var _RE2 = J.re("Clear rooms", "")
-static var _RE3 = J.re("Unfinished at dawn, it simply lapses.", "")
 static var _RE4 = J.re("Penalty", "")

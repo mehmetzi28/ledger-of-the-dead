@@ -19,14 +19,11 @@ func _init() -> void:
 			ask({"cmd": "load_json", "save": save})
 			ask({"cmd": "lang", "v": lang})
 			ask({"cmd": "press", "a": "dawnx"})
-			for native in [false, true]:
-				ask({"cmd": "native", "v": native})
-				for home in L_UiScreens.HOMES:
-					for sub in home["subs"]:
-						ask({"cmd": "press", "a": "tab", "k": sub[0]})
-						L_Screens.reset()
-						check_page("%s %s %s" % [save_name, lang, sub[0]], J.s(L_UiScreens.townHTML()))
-			ask({"cmd": "native", "v": false})
+			for home in L_UiScreens.HOMES:
+				for sub in home["subs"]:
+					ask({"cmd": "press", "a": "tab", "k": sub[0]})
+					L_Screens.reset()
+					check_page("%s %s %s" % [save_name, lang, sub[0]], J.s(L_UiScreens.townHTML()))
 			check_page("%s %s rail" % [save_name, lang], J.s(L_UiPanels.goalsHTML()) + J.s(L_UiPanels.statusHTML()))
 	var fights := check_fights()
 	print("BUTTONS and JSON on ", fights, " fight screens")

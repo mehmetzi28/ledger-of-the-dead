@@ -95,7 +95,6 @@ static func _top():
 		var r = (_p0[5] if _p0 is Array and _p0.size() > 5 else J.gi(_p0, 5.0))
 		for k in J.keys(b):
 			J.si(b, k, J.m_max_v([J.gi(b, k), J.m_round((J.n(J.gi(b, k)) * J.n(J.gi(L_GamePlayer.RARITY_MUL, r))))]))
-			pass
 		J.si(L_GamePlayer.TITLE_RARITY, id, r)
 		var t = {"id": id, "grp": "Deeds", "name": name, "req": req, "ok": ok, "b": b, "r": r}
 		J.mc_push(L_GamePlayer.TITLES, t)
@@ -104,12 +103,6 @@ static func _top():
 
 static func capPct(v = null):
 	return (J.s(J.m_round((J.n(v) * 100.0))) + "%")
-
-static func pathOf(id = null):
-	var _f1 = func(p = null):
-		return J.mc_includes(J.g(J.gi(PATHS, p), "skills"), id)
-	var _t2 = J.mc_find(J.call_static("Object", "keys", [PATHS]), _f1)
-	return (_t2 if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else null)
 
 static func pathPts(p = null):
 	var _f1 = func(n = null, id = null):
@@ -124,7 +117,7 @@ static func capTied():
 	return ([] if J.lt(best, CAP_MIN) else J.mc_filter(k, _f1))
 
 static func capPath():
-	var P_ = ((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")) if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else L_GameData.S)
+	var P_ = (L_GameData.S.get("player") if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else L_GameData.S)
 	if ((not (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)) or not J.t((P_.get("skills") if P_ is Dictionary else J.g(P_, "skills")))) or J.lt((P_.get("lvl") if P_ is Dictionary else J.g(P_, "lvl")), CAP_LV1)):
 		return null
 	var t = capTied()
@@ -132,15 +125,15 @@ static func capPath():
 
 static func capsOn():
 	var p = capPath()
-	return (J.mc_concat([(J.s(p) + "1")], ([(J.s(p) + "2")] if J.ge(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl"), CAP_LV2) else [])) if (p is Array or p is Dictionary or (p and p == p)) else [])
+	return (J.mc_concat([(J.s(p) + "1")], ([(J.s(p) + "2")] if J.ge(J.g(L_GameData.S.get("player"), "lvl"), CAP_LV2) else [])) if (p is Array or p is Dictionary or (p and p == p)) else [])
 
 static func capOn(id = null):
 	return J.mc_includes(capsOn(), id)
 
 static func choosePath(p = null):
-	if (not J.t(J.gi(PATHS, p)) or J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle")):
+	if (not J.t(J.gi(PATHS, p)) or J.eq(L_GameData.S.get("mode"), "battle")):
 		return false
-	J.sk((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "capPath", p)
+	J.sk(L_GameData.S.get("player"), "capPath", p)
 	return true
 
 static func capOverheal(over = null):
@@ -150,39 +143,30 @@ static func capOverheal(over = null):
 		return (J.lt((x.get("hp") if x is Dictionary else J.g(x, "hp")), (x.get("maxHp") if x is Dictionary else J.g(x, "maxHp"))) if J.t(J.gt((x.get("hp") if x is Dictionary else J.g(x, "hp")), 0.0)) else J.gt((x.get("hp") if x is Dictionary else J.g(x, "hp")), 0.0))
 	var _f2 = func(a = null, b = null):
 		return (J.div(J.n((a.get("hp") if a is Dictionary else J.g(a, "hp"))), J.n((a.get("maxHp") if a is Dictionary else J.g(a, "maxHp")))) - J.div(J.n((b.get("hp") if b is Dictionary else J.g(b, "hp"))), J.n((b.get("maxHp") if b is Dictionary else J.g(b, "maxHp")))))
-	var m = J.gi(J.mc_sort(J.mc_filter((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), _f1), _f2), 0.0)
+	var m = J.gi(J.mc_sort(J.mc_filter(L_GameData.S.get("army"), _f1), _f2), 0.0)
 	if (m is Array or m is Dictionary or (m and m == m)):
 		L_GameRuns.healAlly(m, J.m_round((J.n(over) * J.n(CAP_FEED))))
-		pass
 
 static func capKill(e = null):
 	if J.t(capOn("blood2")):
 		for a in J.iter(L_GameRuns.allies()):
 			if J.gt((a.get("hp") if a is Dictionary else J.g(a, "hp")), 0.0):
 				L_GameRuns.healAlly(a, J.m_round((J.n((L_GamePlayer.pMax() if J.eq((a.get("id") if a is Dictionary else J.g(a, "id")), "p") else (a.get("maxHp") if a is Dictionary else J.g(a, "maxHp")))) * J.n(CAP_COV))))
-				pass
-			pass
-		pass
 	if J.t(capOn("rot2")):
 		for o in J.iter(L_GameRuns.liveFoes()):
 			if (not J.eq(o, e)):
 				L_GameGateRules.addDot(o, "poison", (J.n(L_GamePlayer.pSiph()) * J.n(CAP_BLOOM)), 3.0)
-				pass
-			pass
-		pass
 
 static func capFester(d = null):
 	if (J.gt(d, 0.0) and J.t(capOn("rot1"))):
-		L_GameRuns.healAlly((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), J.m_round((J.n(d) * J.n(CAP_FESTER))))
-		pass
+		L_GameRuns.healAlly(L_GameData.S.get("player"), J.m_round((J.n(d) * J.n(CAP_FESTER))))
 
 static func progRoom():
 	if J.t(capOn("bone1")):
 		L_GameMakes.ward(CAP_WARD * (2.0 if J.t(capOn("bone2")) else 1.0), 1.0)
-		var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
+		var P_ = L_GameData.S.get("player")
 		if P_ is Dictionary: P_["shield"] = J.m_max_v([((P_.get("shield") if P_ is Dictionary else J.g(P_, "shield")) if J.t((P_.get("shield") if P_ is Dictionary else J.g(P_, "shield"))) else 0.0), J.m_round(((J.n(L_GamePlayer.pMax()) * J.n(CAP_WARD)) * (2.0 if J.t(capOn("bone2")) else 1.0)))])
 		else: J.sk(P_, "shield", J.m_max_v([((P_.get("shield") if P_ is Dictionary else J.g(P_, "shield")) if J.t((P_.get("shield") if P_ is Dictionary else J.g(P_, "shield"))) else 0.0), J.m_round(((J.n(L_GamePlayer.pMax()) * J.n(CAP_WARD)) * (2.0 if J.t(capOn("bone2")) else 1.0)))]))
-		pass
 
 static func progFoes(list = null):
 	for e in J.iter(list):
@@ -192,15 +176,12 @@ static func progFoes(list = null):
 			else: J.sk(e, "hp", _t1)
 			if e is Dictionary: e["maxHp"] = _t1
 			else: J.sk(e, "maxHp", _t1)
-			pass
 		if J.t(pactOn("claws")):
 			if e is Dictionary: e["atk"] = J.m_max_v([1.0, J.m_round((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * J.n(J.add(1.0, PACT_ATK))))])
 			else: J.sk(e, "atk", J.m_max_v([1.0, J.m_round((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * J.n(J.add(1.0, PACT_ATK))))]))
-			pass
-		pass
 
 static func progTick():
-	var r = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
+	var r = L_GameData.S.get("run")
 	if (not (r is Array or r is Dictionary or (r and r == r)) or not J.t((r.get("enemies") if r is Dictionary else J.g(r, "enemies")))):
 		return null
 	if J.t(capOn("frost2")):
@@ -214,12 +195,7 @@ static func progTick():
 					if not J.gt((e.get("hp") if e is Dictionary else J.g(e, "hp")), 0.0):
 						if e is Dictionary: e["hp"] = 1.0
 						else: J.sk(e, "hp", 1.0)
-						pass
-					pass
 				L_GameGateRules.addSt(e, "chilled", 2.0)
-				pass
-			pass
-		pass
 	if J.t(pactOn("regen")):
 		for e_1 in J.iter(L_GameRuns.liveFoes()):
 			if J.lt((e_1.get("hp") if e_1 is Dictionary else J.g(e_1, "hp")), (e_1.get("maxHp") if e_1 is Dictionary else J.g(e_1, "maxHp"))):
@@ -230,15 +206,11 @@ static func progTick():
 					if _o1 is Dictionary: _o1["hp"] = _t2
 					else: J.sk(_o1, "hp", _t2)
 					L_GameRuns.mark(e_1, 0.0, h)
-					pass
-				pass
-			pass
-		pass
 
 static func pactList():
 	var _f1 = func(k = null):
 		return J.gi(PACTS, k)
-	return J.mc_filter(((L_GameData.S.get("pacts") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pacts")) if ((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.call_static("Array", "isArray", [(L_GameData.S.get("pacts") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pacts"))])) else []), _f1)
+	return J.mc_filter((L_GameData.S.get("pacts") if ((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.call_static("Array", "isArray", [L_GameData.S.get("pacts")])) else []), _f1)
 
 static func pactOn(k = null):
 	return J.mc_includes(pactList(), k)
@@ -266,5 +238,4 @@ static func cleanPacts(a = null):
 	return (J.mc_slice(J.concat_all([J.to_array(J.new_obj("Set", [J.mc_filter(a, _f1)]))]), 0.0, PACT_MAX) if J.call_static("Array", "isArray", [a]) else [])
 
 static func pactDone(n = null):
-	return (not not ((((((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.gt((L_GameData.S.get("ngp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ngp")), 0.0)) and J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")))) and J.t(J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "clr"))) and J.t(J.gi(J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "clr"), 5.0))) and J.ge(J.length_(pactList()), n)))
-
+	return (not not ((((((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.gt(L_GameData.S.get("ngp"), 0.0)) and J.t(L_GameData.S.get("ti"))) and J.t(J.g(L_GameData.S.get("ti"), "clr"))) and J.t(J.gi(J.g(L_GameData.S.get("ti"), "clr"), 5.0))) and J.ge(J.length_(pactList()), n)))

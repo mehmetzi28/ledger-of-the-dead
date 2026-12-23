@@ -57,7 +57,7 @@ tables, and the client's own few words go through them too (`tr`). Nothing is tr
 ```
 godot --headless --path godot --import          # once, and after adding a class_name (or Godot hangs on a parse error)
 godot --headless --path godot -- --smoke        # loads the day 26 save, fights a room, checks the field, goes home
-python3 godot/dev/tests_par.py [filter]                              # the 815 game tests, one Godot per core (GODOT=path, J=n)
+python3 godot/dev/tests_par.py [filter]                              # the 806 game tests, one Godot per core (GODOT=path, J=n)
 godot --headless --path godot -s res://dev/tests.gd [-- filter]     # the same on one core (--shard=k/n: every n-th test)
 godot --headless --path godot -s res://dev/bots.gd -- '{"bots":2,"days":30,"modes":["market"]}'   # the balance bot
 python3 godot/dev/duels_par.py '{"trials":1}' OUT/*.saves   # the rival and sieges from bot saves, in minutes (saves: bots_par.py with "saveAt")
@@ -65,7 +65,7 @@ godot --headless --path godot --resolution 1366x768 -s res://dev/textcheck.gd --
 godot --headless --path godot -s res://dev/viewcheck.gd             # the page reader on every town page and fight screen
 xvfb-run -a godot --path godot --rendering-driver opengl3 -s res://dev/gallery.gd -- --out=/tmp/g.png [--kits=0]   # every creature body in a row (art review)
 godot --headless --path godot -- --hunt=80 --seed=3 --save=res://tests/fixtures/saves/day101.json   # 80 random presses on drawn buttons
-godot --headless --path godot -s res://dev/fuzz.gd -- --save=PATH --n=3000 --seed=1 [--lang=tr] [--ngp=K] [--html] [--out=PATH]   # random presses on the rules alone
+godot --headless --path godot -s res://dev/fuzz.gd -- --save=PATH --n=3000 --seed=1 [--lang=tr] [--ngp=K] [--out=PATH]   # random presses on the rules alone
 godot --headless --path godot -s res://dev/presses.gd -- --save=PATH [--days=2] [--list]   # how many presses a normal day takes, and how many have a key
 ```
 
@@ -77,7 +77,7 @@ save it ends on (to start a `--hunt` there), `--trace=STEP` prints each press fr
 bot's `"saveAt":[days]`. The Dec 18 hunt (bot saves at days 20-100 of four full bots, a market bot and NG+1-5 bots with
 ascension rules and pacts; about 85,000 presses in English and Turkish, plus 12 click hunts) found the bugs in
 tests/regressions.gd "Bug hunt 3". Since the page rebuilds (Dec 22, "Bug hunt 6") it walks the native screens' own data and
-picks the kind of press first, so rare buttons get their turn; `--html` walks the old pages instead.
+picks the kind of press first, so rare buttons get their turn.
 
 `--hunt` fails on broken words (`undefined`, `NaN`...) and reports any screen wider than its room. Every option for
 shots (`--at`, `--gate`, `--tab`, `--scroll`, `--wx`, `--hour`, `--inspect`, `--fxdemo`...) is listed in
@@ -90,7 +90,7 @@ have, a fighter stands that the rules say is down, or the fight does not end. Op
 `rest;siegego`; CI runs all three on the day 101 save, plus `dawnx;mk:sell;sellalltro;mk:buy;tower:1` and
 `dawnx;tab:army;apick:3903;mtab:det;mtab:shape;tab:charms;tab:fuse;fusepick:4683;fuse2:5297;tab:workshop;wsopen:3903;tab:garden;gplot:1;tower:1` `dawnx;tab:gear;sort:slot;tab:skills;tower:1` and
 `dawnx;tab:gates;gdet:1;tower:1` with `--tab=market` for the native screens), `--save=PATH`, and `--shot=PATH --at=battle|raise|town` for a
-screenshot (needs a display, not `--headless`). `--pages` turns native screens off (every native screen drawn from its HTML as before; see docs/design/07-godot.md). CI runs the smoke tests, two click hunts, the game tests, viewcheck and a short bot run.
+screenshot (needs a display, not `--headless`). CI runs the smoke tests, two click hunts, the game tests, viewcheck and a short bot run.
 
 The tests live in `tests/` (`game_tests.gd` is the harness: `test`, `ok`, `eq`, `fresh`, `arena`...; one file per system),
 the bot in `tests/balance_test.gd` with its save fixtures in `tests/fixtures/saves`. The bot's options are as before
@@ -172,9 +172,9 @@ CC0 packs (KayKit, Quaternius) under one colour grade. Art direction: docs/desig
 
 ### Pages laid out like the browser's
 
-The bridge reads the game's stylesheet once (`CSSX` in `inside.gd`, from `page_css.gd`): plain selectors (classes, tags,
-attributes, `:not()`, descendant and child), `!important`, `var()`, `color-mix()` and the media queries for a 1280 px
-window. Rules with a state (`:hover`), pseudo elements or sibling combinators are left out. Each element's computed look
+`page_style.gd` reads the game's stylesheet (`page_css.gd`) once: plain selectors (classes, tags, attributes, `:not()`,
+descendant and child), `!important`, `var()` and `color-mix()`. States (`:hover`), pseudo elements, sibling combinators,
+animations and phone rules are not read, so the sheet holds none. Each element's computed look
 gives the client what it needs: grid (and its columns, or `auto-fill` minimum width), flex row, wrap or column, a frame's
 background, border (with a left edge in its own colour) and padding, text colour, size, weight and face, and
 `display:none`. Flex and grid items become blocks, as in CSS. `<details>` becomes a fold the player opens. A change to

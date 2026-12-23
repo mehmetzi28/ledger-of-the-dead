@@ -42,7 +42,6 @@ static func _done(k: String, o: Dictionary) -> String:
 	return "<section class=\"win\">" + L_Screens._place(k) + "</section>"
 
 static func fold(k) -> Variant:   # a tab that is part of another page here: where it went
-	if not L_Screens.native: return k
 	if k is String and k in ["hist", "play"]:
 		_pick("rec", "runs" if k == "hist" else "play")
 		return "rec"

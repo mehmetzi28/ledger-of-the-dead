@@ -14,7 +14,7 @@ static var FILES = null
 
 static func _top():
 	TESTS = []
-	NODE = (not not J.t(J.g(J.builtin("window"), "__listeners")))
+	NODE = true
 	if L_UiIcons.ui is Dictionary: L_UiIcons.ui["title"] = false
 	else: J.sk(L_UiIcons.ui, "title", false)
 	BAD_TEXT = _RE0
@@ -60,17 +60,6 @@ static func fnExists(name = null) -> bool:
 			if sc is Script:
 				for m in sc.get_script_method_list(): _FN_NAMES[m["name"]] = true
 	return _FN_NAMES.has(J.s(name))
-
-# The source text of a Home page's drawer (HOME_PANEL[k] in ui_screens.gd): the JS test read String(fn);
-# a Godot lambda prints as "<anonymous lambda>", so it is read from the script's own source.
-static func panelSource(k = null) -> String:
-	var src: String = load("res://game/ui_screens.gd").source_code
-	var m := RegEx.create_from_string("\"" + J.s(k) + "\": (_f\\d+)[,}]").search(src)
-	if m == null: return ""
-	var at := src.find("\tvar " + m.get_string(1) + " = func")
-	if at < 0: return ""
-	var nx := src.find("\n\tvar _f", at + 1)
-	return src.substr(at, (nx if nx > 0 else src.length()) - at)
 
 static func test(name = null, fn = null):
 	return J.mc_push(TESTS, {"name": name, "fn": fn})
@@ -269,10 +258,53 @@ static func firstDiff(a = null, b = null, p = null):
 		pass
 	return p
 
+## What the screen shows now, as text to search: the page's HTML, and what the native screens on it say and offer.
 static func renderAll(where = null):
-	J.fcall(L_UiInput.render, [])
-	cleanHTML((L_UiIcons.app.get("innerHTML") if L_UiIcons.app is Dictionary else J.g(L_UiIcons.app, "innerHTML")), where)
-	return J.mc_replace(J.mc_replace(J.mc_replace((L_UiIcons.app.get("innerHTML") if L_UiIcons.app is Dictionary else J.g(L_UiIcons.app, "innerHTML")), J.re("·", "g"), "&middot;"), J.re("→", "g"), "&rarr;"), J.re("−", "g"), "&minus;")
+	L_UiInput.render()
+	L_Screens.reset()
+	var town := J.eq(J.g(L_GameData.S, "mode"), "town")
+	var h := J.s(L_UiScreens.townHTML() if town else L_Inside.mainHTML())
+	if town: h += J.s(L_UiPanels.goalsHTML()) + J.s(L_UiPanels.statusHTML())
+	h = shown(h)
+	cleanHTML(h, where)
+	return h
+
+## A page, or a piece of one, with what the native screens placed in it say and offer.
+static func shown(h) -> String:
+	var said := PackedStringArray([J.s(h)])
+	var data = L_Screens.data() if said[0].contains("<lotdscreen") else null
+	if data is Dictionary:
+		for k in data:
+			if said[0].contains("<lotdscreen k=\"" + str(k) + "\""): _said(data[k], said)
+	return "\n".join(said).replace("·", "&middot;").replace("→", "&rarr;").replace("−", "&minus;")
+
+## Whether a page says all of these words, whatever markup or capitals is around them.
+static func says(page, words: Array) -> bool:
+	var t := _words(J.s(page))
+	return words.all(func(w): return t.contains(_words(J.s(w))))
+
+static func _words(h: String) -> String:
+	h = L_PageReader._re("<svg[\\s\\S]*?</svg>|<[^>]*>").sub(h, "", true)
+	for e in [["&middot;", "·"], ["&rarr;", "→"], ["&minus;", "−"], ["&#39;", "'"], ["&quot;", "\""], ["&lt;", "<"], ["&gt;", ">"], ["&amp;", "&"]]: h = h.replace(e[0], e[1])
+	return h.to_lower()
+
+## The Board, opened over the page.
+static func board_page() -> String:
+	var was = L_UiIcons.ui.get("board")
+	L_UiIcons.ui["board"] = true
+	var h = renderAll("board")
+	L_UiIcons.ui["board"] = was
+	return h
+
+static func _said(v, out: PackedStringArray) -> void:
+	if v is String:
+		out.append(v.replace("&", "&amp;") if not v.contains("<") else v)
+	elif v is Array:
+		for x in v: _said(x, out)
+	elif v is Dictionary:
+		if v.get("a") is String:
+			out.append("<button data-a=\"%s\" data-k=\"%s\"%s>" % [v.a, "" if v.get("k") == null else J.s(v.k), "" if J.t(v.get("on", true)) else " disabled"])
+		for k in v: _said(v[k], out)
 
 static func richState():
 	fresh(30.0)
@@ -592,11 +624,10 @@ static func board(list = null):
 	else: J.sk(L_GameData.S, "bounty", {"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "list": J.mc_map(list, _f1)})
 	return J.g((L_GameData.S.get("bounty") if L_GameData.S is Dictionary else J.g(L_GameData.S, "bounty")), "list")
 
-static func cdx(k = null):
-	if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "codex"
-	else: J.sk(L_UiIcons.ui, "tab", "codex")
+static func cdx(k = null):   # a page of the Codex, opened: the screen, and the page's own text it is cut from
+	L_UiIcons.ui["tab"] = "codex"
 	J.mcall(L_UiInput.ACTIONS, "cx", [k])
-	return renderAll(("codex " + J.s(k)))
+	return renderAll("codex " + J.s(k)) + J.s(L_UiCodex.codexSection(k))
 
 static func run(opts = null):
 	opts = (opts if (opts is Array or opts is Dictionary or (opts and opts == opts)) else {})

@@ -38,9 +38,9 @@ static func _top():
 	var _f16 = func():
 		return L_GameGarden.gardenOpen()
 	var _f17 = func():
-		return J.ge((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), L_GameBrew.BM_DAY)
+		return J.ge(L_GameData.S.get("day"), L_GameBrew.BM_DAY)
 	var _f18 = func():
-		return J.ge(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl"), L_GamePhasesTown.ULT_LV)
+		return J.ge(J.g(L_GameData.S.get("player"), "lvl"), L_GamePhasesTown.ULT_LV)
 	var _f19 = func():
 		return L_GameCrypt.cryptOpen()
 	var _f20 = func():
@@ -52,7 +52,7 @@ static func _top():
 		var _t24 = L_GamePhyl.phylOn()
 		return (_t24 if (_t24 is Array or _t24 is Dictionary or (_t24 and _t24 == _t24)) else L_GamePhyl.phylCan())
 	var _f25 = func():
-		var _t27 = (not not J.t(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "form")))
+		var _t27 = (not not J.t(J.g(L_GameData.S.get("player"), "form")))
 		if not (_t27 is Array or _t27 is Dictionary or (_t27 and _t27 == _t27)):
 			var _t28 = L_GamePhyl.phylOn()
 			_t27 = (J.ge(L_GamePhyl.corr(), L_GamePhyl.FM_FORM_AT) if (_t28 is Array or _t28 is Dictionary or (_t28 and _t28 == _t28)) else _t28)
@@ -72,42 +72,36 @@ static func _top():
 
 static func unlocked(id = null):
 	var u = J.gi(UNLOCK_BY, id)
-	if ((not (u is Array or u is Dictionary or (u and u == u)) or not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))) or not J.t((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")))):
+	if ((not (u is Array or u is Dictionary or (u and u == u)) or not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))) or not J.t(L_GameData.S.get("player"))):
 		return false
 	var _xs1 = J.exc_save()
 	return (not not J.t(J.mcall(u, "cond", [])))
 
 static func unlkTick(say = null):
-	if (not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) or not J.t((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")))):
+	if (not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) or not J.t(L_GameData.S.get("player"))):
 		return []
-	var seed_ = ((not J.t((L_GameData.S.get("unlk") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unlk")))) if J.t((not J.t((L_GameData.S.get("unlk") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unlk"))))) else (not J.eq(J.typeof_((L_GameData.S.get("unlk") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unlk"))), "object")))
+	var seed_ = ((not J.t(L_GameData.S.get("unlk"))) if J.t((not J.t(L_GameData.S.get("unlk")))) else (not J.eq(J.typeof_(L_GameData.S.get("unlk")), "object")))
 	var _t2 = null
 	if (seed_ is Array or seed_ is Dictionary or (seed_ and seed_ == seed_)):
 		var _t3 = {}
-		if L_GameData.S is Dictionary: L_GameData.S["unlk"] = _t3
-		else: J.sk(L_GameData.S, "unlk", _t3)
+		L_GameData.S["unlk"] = _t3
 		_t2 = _t3
 	else:
-		_t2 = (L_GameData.S.get("unlk") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unlk"))
+		_t2 = L_GameData.S.get("unlk")
 	var U = _t2
 	var fresh = []
 	for u in J.iter(UNLOCK):
 		if (not J.t(J.gi(U, (u.get("id") if u is Dictionary else J.g(u, "id")))) and J.t(unlocked((u.get("id") if u is Dictionary else J.g(u, "id"))))):
-			J.si(U, (u.get("id") if u is Dictionary else J.g(u, "id")), J.m_max_v([1.0, J.bor((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), 0.0)]))
+			J.si(U, (u.get("id") if u is Dictionary else J.g(u, "id")), J.m_max_v([1.0, J.bor(L_GameData.S.get("day"), 0.0)]))
 			if (not (seed_ is Array or seed_ is Dictionary or (seed_ and seed_ == seed_)) and (not J.eq((u.get("id") if u is Dictionary else J.g(u, "id")), "gates"))):
 				J.mc_push(fresh, u)
-				pass
-			pass
-		pass
 	if (say is Array or say is Dictionary or (say and say == say)):
 		for u_1 in J.iter(fresh):
 			L_GamePlayer.notify((("New: " + J.s((u_1.get("name") if u_1 is Dictionary else J.g(u_1, "name")))) + ". Read about it in the Codex (The road ahead)."), "story")
-			pass
-		pass
 	return fresh
 
 static func unlkDay(id = null):
-	return J.bor((J.gi((L_GameData.S.get("unlk") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unlk")), id) if J.t(((L_GameData.S.get("unlk") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unlk")) if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else L_GameData.S)) else ((L_GameData.S.get("unlk") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unlk")) if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else L_GameData.S)), 0.0)
+	return J.bor((J.gi(L_GameData.S.get("unlk"), id) if J.t((L_GameData.S.get("unlk") if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else L_GameData.S)) else (L_GameData.S.get("unlk") if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else L_GameData.S)), 0.0)
 
 static func unlkFix(g = null):
 	if not J.has_key(g, "unlk"):
@@ -120,8 +114,6 @@ static func unlkFix(g = null):
 	for k in J.keys(o):
 		if (((J.t(J.gi(UNLOCK_BY, k)) and J.eq(J.typeof_(J.gi(o, k)), "number")) and J.is_finite_(J.gi(o, k))) and J.ge(J.gi(o, k), 1.0)):
 			J.si(x, k, J.m_floor(J.gi(o, k)))
-			pass
-		pass
 	if g is Dictionary: g["unlk"] = L_GameNemesis.keepOrder(o, x)
 	else: J.sk(g, "unlk", L_GameNemesis.keepOrder(o, x))
 

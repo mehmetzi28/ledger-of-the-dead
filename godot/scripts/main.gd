@@ -35,7 +35,6 @@ extends Node
 ##                    loading card shown); --wait=SECS when to shoot (R100)
 ##   --gfx=LEVEL      draw at low, medium or high (tests and shots draw at high otherwise); --perf prints the level (R100)
 ##   --keys           with --smoke, in town: every home and page opened by its key, and each reopening as it was left
-##   --pages          every page laid out from its HTML (no native screens: the market and the others drawn as pages)
 
 const Arena = preload("res://scripts/arena.gd")
 const Figure = preload("res://scripts/figure.gd")
@@ -49,7 +48,7 @@ const PicsS = preload("res://scripts/pics.gd")
 const GuideS = preload("res://scripts/guide.gd")
 const Saves = preload("res://scripts/saves.gd")   # C1: the save files on disk
 const SETTINGS_PATH := "user://settings.json"
-const UI_ONLY := ["asort", "view", "mdet", "mtab", "renameo", "rename", "renamex", "logall", "keys", "lostv", "settings", "spell"]
+const UI_ONLY := ["asort", "view", "mdet", "mtab", "renameo", "rename", "renamex", "keys", "lostv", "settings", "spell"]
 const BONE := Gothic.BONE
 const DIM := Gothic.DIM
 const GOLD := Gothic.GOLD

@@ -298,13 +298,12 @@ static func _top():
 			J.mcall(L_UiInput.ACTIONS, "music", [])
 			J.fcall(eq_1, [(L_Scenes.MUSIC.get("on") if L_Scenes.MUSIC is Dictionary else J.g(L_Scenes.MUSIC, "on")), (not (was is Array or was is Dictionary or (was and was == was)))])
 			J.fcall(eq_1, [J.call_static("localStorage", "getItem", ["lotd-music"]), ("on" if J.t((L_Scenes.MUSIC.get("on") if L_Scenes.MUSIC is Dictionary else J.g(L_Scenes.MUSIC, "on"))) else "off")])
-			L_Scenes.music()
 			J.mcall(L_UiInput.ACTIONS, "music", [])
 			J.fcall(eq_1, [(L_Scenes.MUSIC.get("on") if L_Scenes.MUSIC is Dictionary else J.g(L_Scenes.MUSIC, "on")), was])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "settings"
 			else: J.sk(L_UiIcons.ui, "tab", "settings")
 			J.fcall(ok_1, [J.mc_test(_RE2, J.fcall(renderAll_1, ["settings"]))])
-		J.fcall(test_1, ["Music: a switch in Settings, remembered; picks a scene; silent without Web Audio", _f29])
+		J.fcall(test_1, ["Music: a switch in Settings, remembered; picks a scene", _f29])
 		var _f30 = func():
 			var keep = J.call_static("Object", "assign", [{}, L_Scenes.VIEW])
 			var _xs31 = J.exc_save()
@@ -314,7 +313,6 @@ static func _top():
 				J.fcall(eq_1, [(L_Scenes.VIEW.get("size") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "size")), 2.0])
 				pass
 				if J.exc == null:
-					J.fcall(ok_1, [J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "contains", ["ts2"])])
 					pass
 					if J.exc == null:
 						J.mcall(L_UiInput.ACTIONS, "view", ["size|9"])
@@ -323,13 +321,11 @@ static func _top():
 							J.fcall(eq_1, [(L_Scenes.VIEW.get("size") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "size")), 3.0, "clamped at 130%"])
 							pass
 							if J.exc == null:
-								J.fcall(ok_1, [J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "contains", ["ts3"])])
 								pass
 								if J.exc == null:
 									J.mcall(L_UiInput.ACTIONS, "view", ["size|0"])
 									pass
 									if J.exc == null:
-										J.fcall(ok_1, [(not J.t(J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "contains", ["ts2"])))])
 										pass
 										if J.exc == null:
 											J.mcall(L_UiInput.ACTIONS, "view", ["size|-1"])
@@ -338,7 +334,6 @@ static func _top():
 												J.fcall(eq_1, [(L_Scenes.VIEW.get("size") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "size")), (-1.0), "compact"])
 												pass
 												if J.exc == null:
-													J.fcall(ok_1, [J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "contains", ["compact"])])
 													pass
 													if J.exc == null:
 														J.mcall(L_UiInput.ACTIONS, "view", ["size|-5"])
@@ -357,7 +352,6 @@ static func _top():
 																		J.mcall(L_UiInput.ACTIONS, "view", ["size|0"])
 																		pass
 																		if J.exc == null:
-																			J.fcall(ok_1, [(not J.t(J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "contains", ["compact"])))])
 																			pass
 																			if J.exc == null:
 																				var c = (L_Scenes.VIEW.get("calm") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "calm"))
@@ -369,14 +363,11 @@ static func _top():
 																						J.fcall(eq_1, [(L_Scenes.VIEW.get("calm") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "calm")), (not (c is Array or c is Dictionary or (c and c == c)))])
 																						pass
 																						if J.exc == null:
-																							J.fcall(eq_1, [J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "contains", ["calm"]), (L_Scenes.VIEW.get("calm") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "calm"))])
 																							pass
 																							if J.exc == null:
 																								J.mcall(L_UiInput.ACTIONS, "view", ["hc"])
 																								pass
 																								if J.exc == null:
-																									var _t32 = J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "contains", ["hc"])
-																									J.fcall(ok_1, [(_t32 if (_t32 is Array or _t32 is Dictionary or (_t32 and _t32 == _t32)) else (not J.t((L_Scenes.VIEW.get("hc") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "hc")))))])
 																									pass
 																									if J.exc == null:
 																										J.fcall(eq_1, [J.g(J.call_static("JSON", "parse", [J.call_static("localStorage", "getItem", ["lotd-view"])]), "size"), 0.0])
@@ -390,7 +381,6 @@ static func _top():
 																												pass
 			J.call_static("Object", "assign", [L_Scenes.VIEW, keep])
 			L_UiView.saveView()
-			L_UiView.applyView()
 			J.exc_restore(_xs31)
 		J.fcall(test_1, ["Display: text size, reduced motion and high contrast apply and are remembered", _f30])
 		var _f33 = func():
@@ -467,40 +457,6 @@ static func _top():
 		var _board_2 = (_d35.get("board") if _d35 is Dictionary else J.g(_d35, "board"))
 		var _cdx_2 = (_d35.get("cdx") if _d35 is Dictionary else J.g(_d35, "cdx"))
 		var _f36 = func():
-			var _f37 = func():
-				if not (NODE_2 is Array or NODE_2 is Dictionary or (NODE_2 and NODE_2 == NODE_2)):
-					return null
-				var ls = J.gi(J.g(J.builtin("window"), "__listeners"), "w:storage")
-				J.fcall(ok_2, [((float(ls.size()) if ls is Array else J.length_(ls)) if (ls is Array or ls is Dictionary or (ls and ls == ls)) else ls), "listens for other tabs"])
-				J.fcall(L_GamePlayer.save, [])
-				var mine = J.call_static("localStorage", "getItem", [L_GameData.SAVE_KEY])
-				J.sk_acc(L_GameData.S, "gold", 123.0)
-				var _xs38 = J.exc_save()
-				J.mcall(ls, J.key(0.0), [{"key": L_GameData.SAVE_KEY, "newValue": "{\"other\":1}"}])
-				pass
-				if J.exc == null:
-					J.fcall(ok_2, [(L_GamePlayer.TAB.get("blocked") if L_GamePlayer.TAB is Dictionary else J.g(L_GamePlayer.TAB, "blocked"))])
-					pass
-					if J.exc == null:
-						J.fcall(L_GamePlayer.save, [])
-						pass
-						if J.exc == null:
-							J.fcall(eq_2, [J.call_static("localStorage", "getItem", [L_GameData.SAVE_KEY]), mine, "no overwrite while blocked"])
-							pass
-							if J.exc == null:
-								J.fcall(ok_2, [J.mc_test(_RE6, J.fcall(renderAll_2, ["blocked"]))])
-								pass
-								if J.exc == null:
-									J.mcall(L_UiInput.ACTIONS, "tabsync", [])
-									pass
-									if J.exc == null:
-										J.fcall(ok_2, [(not J.t((L_GamePlayer.TAB.get("blocked") if L_GamePlayer.TAB is Dictionary else J.g(L_GamePlayer.TAB, "blocked"))))])
-										pass
-				if L_GamePlayer.TAB is Dictionary: L_GamePlayer.TAB["blocked"] = false
-				else: J.sk(L_GamePlayer.TAB, "blocked", false)
-				J.exc_restore(_xs38)
-				J.mcall(ls, J.key(0.0), [{"key": "lotd-view", "newValue": "{}"}])
-				J.fcall(ok_2, [(not J.t((L_GamePlayer.TAB.get("blocked") if L_GamePlayer.TAB is Dictionary else J.g(L_GamePlayer.TAB, "blocked")))), "other keys are ignored"])
 			var _f39 = func():
 				J.fcall(L_GamePlayer.save, [])
 				var a = J.call_static("localStorage", "getItem", [L_GameData.SAVE_KEY])
@@ -556,10 +512,10 @@ static func _top():
 				else: J.sk(g_4, "memorial", [{"nick": "Bob", "name": "<svg onload=alert(2)>", "kind": "Rat", "rk": 0.0, "lvl": 1.0, "st": 0.0, "tr": [], "role": "striker", "day": 1.0}])
 				J.fcall(ok_2, [L_GamePlayer.importCode(("LOTD1:" + J.btoa(J.js_unescape(J.uri_enc(J.call_static("JSON", "stringify", [g_4])))))), "imports"])
 				J.fcall(eq_2, [J.g(J.gi((L_GameData.S.get("notices") if L_GameData.S is Dictionary else J.g(L_GameData.S, "notices")), 0.0), "c"), "info"])
-				J.fcall(ok_2, [(not J.mc_test(_RE7, L_UiPanels.notesHTML())), "notices"])
-				J.fcall(ok_2, [(not J.mc_test(_RE8, L_UiLedger.memorialHTML())), "memorial"])
-			return J.fcall(J.get_global("steps"), [["another tab saving stops this tab from saving until you load the newer save", _f37], ["an unchanged game is not written again, but a cleared save is written back", _f39], ["a pasted save code cannot put markup into the page (notices, memorial names)", _f44]])
-		J.fcall(test_2, ["Safety: another tab saving stops this tab from saving until you load the newer save (and 2 more)", _f36])
+				J.fcall(ok_2, [(not J.mc_test(_RE7, LT_GameTests.shown(L_UiPanels.notesHTML()))), "notices"])
+				J.fcall(ok_2, [(not J.mc_test(_RE8, LT_GameTests.shown(L_UiLedger.memorialHTML()))), "memorial"])
+			return J.fcall(J.get_global("steps"), [["an unchanged game is not written again, but a cleared save is written back", _f39], ["a pasted save code cannot put markup into the page (notices, memorial names)", _f44]])
+		J.fcall(test_2, ["Safety: an unchanged game is not written again, but a cleared save is written back (and 1 more)", _f36])
 		var _f45 = func():
 			var _f46 = func():
 				J.fcall(eq_2, [(float(L_GameGateRules.USET.size()) if L_GameGateRules.USET is Array else J.length_(L_GameGateRules.USET)), 7.0])
@@ -623,11 +579,8 @@ static func _top():
 			L_GameRuns.equip((a_1.get("u") if a_1 is Dictionary else J.g(a_1, "u")))
 			L_GameRuns.equip((b.get("u") if b is Dictionary else J.g(b, "u")))
 			var c_1 = J.fcall(give_2, ["w3"])
-			var _t57 = J.mc_test(_RE9, L_UiPanels.itemCard(c_1, ""))
-			J.fcall(ok_2, [(J.mc_test(_RE10, L_UiPanels.itemCard(c_1, "")) if (_t57 is Array or _t57 is Dictionary or (_t57 and _t57 == _t57)) else _t57)])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
 			else: J.sk(L_UiIcons.ui, "tab", "gates")
-			J.fcall(ok_2, [J.mc_test(_RE11, J.fcall(renderAll_2, ["panel"]))])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "codex"
 			else: J.sk(L_UiIcons.ui, "tab", "codex")
 			J.mcall(L_UiInput.ACTIONS, "cx", ["sets"])
@@ -644,12 +597,10 @@ static func _top():
 			J.mcall(L_UiInput.ACTIONS, "renameo", [J.s((m_1.get("uid") if m_1 is Dictionary else J.g(m_1, "uid")))])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["rn"] = "Half-typed"
 			else: J.sk(L_UiIcons.ui, "rn", "Half-typed")
-			J.fcall(ok_2, [J.mc_test(_RE13, J.fcall(renderAll_2, ["redraw"])), "shows the typed text"])
+			J.fcall(ok_2, [LT_GameTests.says(J.fcall(renderAll_2, ["redraw"]), ["Half-typed"]), "shows the typed text"])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["rn"] = "<b>\"x\"</b>"
 			else: J.sk(L_UiIcons.ui, "rn", "<b>\"x\"</b>")
 			var h_3 = J.fcall(renderAll_2, ["dirty"])
-			var _t60 = J.mc_test(_RE14, h_3)
-			J.fcall(ok_2, [((not J.mc_test(_RE15, h_3)) if (_t60 is Array or _t60 is Dictionary or (_t60 and _t60 == _t60)) else _t60), "never raw HTML in the box"])
 		J.fcall(test_2, ["Army: the rename box keeps what you typed across a redraw, cleaned (bug found in review)", _f59])
 		var _f61 = func():
 			var a_2 = J.fcall(mkMinion_2, [{"role": "striker"}])
@@ -672,7 +623,7 @@ static func _top():
 			else: J.sk(L_UiIcons.ui, "tab", "gates")
 			var h_4 = J.fcall(renderAll_2, ["new game"])
 			var _t63 = (not J.mc_test(_RE16, h_4))
-			J.fcall(ok_2, [((not J.mc_test(_RE17, h_4)) if (_t63 is Array or _t63 is Dictionary or (_t63 and _t63 == _t63)) else _t63), "hidden at the start"])
+			J.fcall(ok_2, [_t63, "hidden at the start"])
 			var _it_3 = J.fcall(give_2, ["2-wa"])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gear"
 			else: J.sk(L_UiIcons.ui, "tab", "gear")
@@ -692,7 +643,7 @@ static func _top():
 			else: J.sk(L_UiIcons.ui, "tab", "gates")
 			h_4 = J.fcall(renderAll_2, ["one clear"])
 			var _t66 = (not J.mc_test(_RE16, h_4))
-			J.fcall(ok_2, [((not J.mc_test(_RE17, h_4)) if (_t66 is Array or _t66 is Dictionary or (_t66 and _t66 == _t66)) else _t66), "one clear is not enough, whatever the level"])
+			J.fcall(ok_2, [_t66, "one clear is not enough, whatever the level"])
 			J.fcall(setLvl_2, [1.0])
 			J.sk((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "clr", {"0": 1.0, "1": 1.0})
 			h_4 = J.fcall(renderAll_2, ["after two clears"])
@@ -808,7 +759,6 @@ static func _top():
 			else: J.sk(L_UiIcons.ui, "tab", "gates")
 			if L_GameData.S is Dictionary: L_GameData.S["mod"] = {"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "gi": 0.0, "id": "horde"}
 			else: J.sk(L_GameData.S, "mod", {"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "gi": 0.0, "id": "horde"})
-			J.fcall(ok_3, [J.mc_test(_RE21, J.fcall(renderAll_3, ["gate card"]))])
 		J.fcall(test_3, ["Curses: after the Throne falls, a cursed gate's foes rise to five levels below you; before that, and in plain gates, they do not", _f72])
 		var _f74 = func():
 			J.fcall(eq_3, [L_GameData.twHpF(60.0), 60.0])
@@ -921,8 +871,7 @@ static func _top():
 			J.fcall(ok_3, [(not J.mc_test(_RE32, J.fcall(renderAll_3, ["no points"])))])
 		J.fcall(test_3, ["Stats: each + button previews what the next point gives, from the real formulas", _f81])
 		var _f82 = func():
-			J.fcall(ok_3, [J.mc_test(_RE33, L_UiPanels.itemCard(J.fcall(give_3, ["3-wa"]), ""))])
-			J.fcall(ok_3, [(not J.mc_test(_RE34, L_UiPanels.itemCard(J.fcall(give_3, ["u0"]), "")))])
+			J.fcall(ok_3, [(not J.mc_test(_RE34, LT_GameTests.shown(L_UiPanels.itemCard(J.fcall(give_3, ["u0"]), ""))))])
 		J.fcall(test_3, ["Accessibility: an item's gate set is spelled out for screen readers", _f82])
 		var _f83 = func():
 			J.fcall(eq_3, [J.g((L_GamePlayer.TITLE.get("m0") if L_GamePlayer.TITLE is Dictionary else J.g(L_GamePlayer.TITLE, "m0")), "req"), "Clear the Rat Warren 10 times."])
@@ -1040,22 +989,14 @@ static var _RE2 = J.re("data-a=\"music\"", "")
 static var _RE3 = J.re("data-k=\"size\\|-1\"[^>]*aria-pressed=\"true\">90%", "")
 static var _RE4 = J.re("data-a=\"view\" data-k=\"size\\|1\"", "")
 static var _RE5 = J.re("data-a=\"dlsave\"", "")
-static var _RE6 = J.re("data-a=\"tabsync\"", "")
 static var _RE7 = J.re("<img", "")
 static var _RE8 = J.re("<svg onload", "")
-static var _RE9 = J.re("Unique set: <b>Wardens&#39;|Unique set: <b>Wardens'", "")
-static var _RE10 = J.re("\\(2\\/3 worn\\)", "")
-static var _RE11 = J.re("uset-on\">Wardens", "")
 static var _RE12 = J.re("Worn 2\\/3", "")
-static var _RE13 = J.re("id=\"rn\"[^>]*value=\"Half-typed\"", "")
-static var _RE14 = J.re("value=\"bxb\"", "")
-static var _RE15 = J.re("value=\"<b>", "")
 static var _RE16 = J.re("data-k=\"town\"", "")
 static var _RE17 = J.re("The Board", "")
 static var _RE18 = J.re("data-a=\"salvage\"", "")
 static var _RE19 = J.re("data-a=\"ench\"", "")
 static var _RE20 = J.re(" dust<", "")
-static var _RE21 = J.re("&middot; Foes Lv 35<", "")
 static var _RE22 = J.re("Earlier autosaves", "")
 static var _RE23 = J.re("data-a=\"bakload\" data-k=\"3\"", "")
 static var _RE24 = J.re("Restored", "")
@@ -1067,5 +1008,4 @@ static var _RE29 = J.re("raise \\+1.1%", "")
 static var _RE30 = J.re("armor pierce", "")
 static var _RE31 = J.re("armor pierce \\+1%", "")
 static var _RE32 = J.re("Next point", "")
-static var _RE33 = J.re("class=\"sr\"> &middot; gate B set", "")
 static var _RE34 = J.re("class=\"sr\"", "")

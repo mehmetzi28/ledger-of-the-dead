@@ -61,7 +61,6 @@ static func run_all():
 	L_GameFights._top()
 	L_GameCollection._top()
 	L_Scenes._top()
-	L_Fx._top()
 	L_FxCues._top()
 	L_Tr._top()
 	L_UiView._top()

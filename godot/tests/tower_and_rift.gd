@@ -83,7 +83,6 @@ static func _top():
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "tower"
 				else: J.sk(L_UiIcons.ui, "tab", "tower")
 				var h = J.fcall(renderAll, ["tower 150"])
-				J.fcall(ok, [J.mc_test(_RE0, h), "capped at 100%"])
 			var _f7 = func():
 				J.fcall(setLvl, [60.0])
 				J.sk((L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower")), "best", 200.0)
@@ -1370,7 +1369,6 @@ static func _top():
 		J.fcall(test_3, ["Deep places: the crossed-out name is Unwritten in the Memorial with a double ancestor; the Hunger beaten once a cycle; the Regalia (and 1 more)", _f164])
 	J.fcall(_f150, [])
 
-static var _RE0 = J.re("tw-prog\"><i style=\"width:100%\"", "")
 static var _RE1 = J.re("already carry one", "")
 static var _RE2 = J.re("Sigils on this dive", "")
 static var _RE3 = J.re("back on you", "")

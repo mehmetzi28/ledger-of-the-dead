@@ -6,7 +6,6 @@
 class_name L_Screens
 extends RefCounted
 
-static var native := false   # the client draws native screens
 static var active := []      # the screens the last page placed, by key
 static var _lists := {}      # what each list screen was asked to show (the page's own filtered, sorted list)
 static var _items := []      # the item cards the page placed: {it, acts, cmp}
@@ -49,7 +48,6 @@ static func _btn(a: String, k, label: String, on: bool, primary := true, tip := 
 static func _n0(v) -> float:   # a number, 0 when missing (old history entries lack some)
 	var f := J.n(v)
 	return 0.0 if is_nan(f) else f
-
 
 static func gold_n() -> float:
 	return J.n(J.g(S(), "gold"))
@@ -108,10 +106,8 @@ static func _inner(tree: Array, cls: String) -> Array:   # the children of the f
 
 # ------------------------------------------------------------------ which screen a page holds
 static func market_html() -> String:   # HOME_PANEL's market: the screen's place, or the web page
-	if native:
-		active.append("market")
-		return "<section class=\"win\"><lotdscreen k=\"market\"></lotdscreen></section>"
-	return J.s(L_UiTown.marketHTML())
+	active.append("market")
+	return "<section class=\"win\"><lotdscreen k=\"market\"></lotdscreen></section>"
 
 static func reset() -> void:   # before a page is built
 	active = []
@@ -119,7 +115,7 @@ static func reset() -> void:   # before a page is built
 	_items = []
 
 static func data() -> Variant:   # {key: data} of the screens the page placed, or null
-	if not native or active.is_empty(): return null
+	if active.is_empty(): return null
 	var o := {}
 	for k in active:
 		if k == "market": o[k] = market()
@@ -136,20 +132,20 @@ static func _place(k: String) -> String:
 
 # the army (or the Reserve) as a list: armyList's place on the page, in portraits or compact rows
 static func army_place(L_, can, where, mode) -> Variant:
-	if not native or not (J.s(mode) == "grid" or J.s(mode) == "compact" or J.s(mode) == ""): return null
+	if not (J.s(mode) == "grid" or J.s(mode) == "compact" or J.s(mode) == ""): return null
 	var k := "reserve" if J.s(where) == "res" else "army"
 	_lists[k] = {"L": L_, "can": can, "where": where, "mode": J.s(mode) if J.s(mode) != "" else "list"}   # R65 B: the full cards too
 	return _place(k)
 
 # any item card (itemCard): the bag, worn gear, a gear-bearer's choices, the forges
 static func item_place(it, acts, cmp) -> Variant:
-	if not native or _in_item or not (it is Dictionary): return null
+	if _in_item or not (it is Dictionary): return null
 	_items.append({"it": it, "acts": J.s(acts) if acts != null else "", "cmp": cmp})
 	return _place("it" + str(_items.size() - 1))
 
 # a gate's card on the Gates page (gateHTML); the abbey's closed door stays the web page's
 static func gate_place(i) -> Variant:
-	if not native or _in_gate: return null
+	if _in_gate: return null
 	if J.eq(i, L_GameData.ABBEY) and not J.t(L_GameAbbey.abbeyOpen()): return null
 	return _place("gate" + str(int(J.n(i))))
 
@@ -1010,7 +1006,6 @@ static func _node_look(id) -> Dictionary:   # a place's kind, its gate's rank, w
 	return o
 
 static func places_place(known, sel) -> Variant:   # the known places, grouped by kind, each a tile with its road's steps
-	if not native: return null
 	var groups := []
 	var used := {}
 	var heads := ["Town, gates and the Tower", "Villages", "Graveyards and battlefields", "Shrines", "Other sites"]
@@ -1035,7 +1030,7 @@ static func places_place(known, sel) -> Variant:   # the known places, grouped b
 	return _place("places")
 
 static func vcard_place(id) -> Variant:   # a known place's card: its glyph, name and kind drawn, the rest from the page
-	if not native or _in_vcard: return null
+	if _in_vcard: return null
 	var nd = J.gi(L_GameMap.VALLEY_NODES, id)
 	if J.eq(J.g(nd, "k"), "gate"):   # B1: a gate on the map is the same panel as on the Gates page
 		var g := int(J.n(J.g(nd, "g")))
@@ -1063,79 +1058,9 @@ static func vcard(id: String) -> Dictionary:
 	return o
 
 # ------------------------------------------------------------------ the Ledger (R57 part A)
-# a known creature's row in the Bestiary: its face, name and role, its kills on a drawn mastery track
-static func bes_place(e, di, open, tower := false) -> Variant:
-	if not native: return null
-	var name := J.s(J.g(e, "name"))
-	var boss := J.t(J.g(e, "boss"))
-	var role = J.g(e, "role")
-	if tower and boss: role = "reaper"
-	var kills := J.n(J.bor(J.gi(J.g(S(), "kills"), name), 0.0)) if J.t(J.g(S(), "kills")) else 0.0
-	var rungs := []
-	for x in J.iter(L_GameData.masteryRungs(name)):
-		rungs.append({"at": J.n(J.g(x, "at")), "name": tx(J.g(J.g(x, "t"), "name"))})
-	var t = L_GameData.masteryOf(name)
-	var nx = L_GameData.masteryNext(name)
-	var key := "bes:" + str(active.size())
-	_lists[key] = {"k": "bes", "name": tx(name), "id": name, "boss": boss, "secret": J.t(J.g(e, "secret")), "open": J.t(open),
-		"ic": _ic(L_UiIcons.ico(name, di, {"boss": boss, "role": role} if not J.t(J.g(e, "secret")) else {"boss": true, "secret": true, "role": role})),
-		"role": tx(J.g(J.gi(L_GameData.ROLES, role), "label")), "kills": kills, "rungs": rungs,
-		"rung": tx(J.g(t, "name")) if J.t(t) else tx("None yet"), "gives": tx(L_GameData.masteryGives(t)),
-		"next": tx(J.g(J.g(nx, "t"), "name")) if J.t(nx) else "", "next_at": J.n(J.g(nx, "at")) if J.t(nx) else 0.0,
-		"know": J.n(L_GameData.KNOW_AT), "rolls": tx("2 rolls (100% and 60%)" if boss else "28% per kill"),
-		"l_kills": tx("kills"), "l_to": tx("to")}
-	return _place(key)
-
-# a gate's heading in the Bestiary: its rank, name, how many of its creatures are met and studied; folded or open
-static func besg_place(di, D_, list, kn, open: bool) -> Variant:
-	if not native: return null
-	var met := 0
-	var stud := 0
-	var tot := 0
-	for e in J.iter(list):
-		tot += 1
-		var k = J.fcall(kn, [J.g(e, "name")])
-		if J.gt(k, 0.0): met += 1
-		if J.ge(k, L_GameData.KNOW_AT): stud += 1
-	var mix := []
-	if stud > 0:
-		var tw = J.gi(L_GameData.TIER_W, di)
-		for t in range(J.length_(tw)):
-			var w = J.gi(tw, float(t))
-			if J.t(w): mix.append({"t": t, "name": tx(J.gi(L_GameData.TIERS, float(t))), "w": J.n(w)})
-	var key := "besg:" + str(active.size())
-	_lists[key] = {"k": "besg", "i": int(J.n(di)), "rank": J.s(J.gi(L_GameData.RANKS, di)), "name": tx(J.g(D_, "name")), "open": open,
-		"met": met, "studied": stud, "total": tot, "mix": mix, "unknown": tx("Tier mix unknown. Study an enemy here to learn it."),
-		"l_met": tx("Met"), "l_studied": tx("Studied"), "l_fold": tx("Fold"), "l_open": tx("Open")}
-	return _place(key)
-
-# a title in the Collection (titleListHTML): a medallion in its rarity's colour, its name and tags, its lines and buttons
-static func title_wrap(t, html, got, on, ins, hid) -> Variant:
-	if not native: return html
-	var tree := _tree(J.s(html))
-	var body := []
-	var acts := []
-	for top in tree:
-		if not (top is Dictionary): continue
-		for x in top.get("kids", []):
-			if not (x is Dictionary): continue
-			if J.s(x.get("t", "")) == "box" and body.is_empty() and acts.is_empty():
-				for y in x.get("kids", []):
-					if y is Dictionary and J.s(y.get("t", "")) == "h": continue
-					body.append(y)
-			else:
-				acts.append(x)
-	var p = L_GamePlayer.titleProg(t) if not J.t(got) and not J.t(hid) else null
-	var key := "tt:" + str(active.size())
-	_lists[key] = {"k": "title", "name": "???" if J.t(hid) else tx(J.g(t, "name")), "r": int(J.n(J.g(t, "r"))), "rar": tx(J.gi(L_GameData.TIERS, J.g(t, "r"))),
-		"got": J.t(got), "on": J.t(on), "ins": J.t(ins), "hid": J.t(hid), "body": body, "acts": acts if J.t(got) else [],
-		"pv": J.n(J.g(p, "v")) if J.t(p) else -1.0, "pn": J.n(J.g(p, "n")) if J.t(p) else 0.0,
-		"l_worn": tx("Worn"), "l_ins": tx("Inscribed"), "l_hidden": tx("Hidden"), "l_locked": tx("Locked")}
-	return _place(key)
 
 # ------------------------------------------------------------------ after a fight (R58 part A)
 static func corpse_wrap(c, html, ch, _cost) -> Variant:
-	if not native: return html
 	var tree := _tree(J.s(html))
 	var head := {}
 	var lines := []
@@ -1165,7 +1090,6 @@ static func corpse_wrap(c, html, ch, _cost) -> Variant:
 
 # the next room's doors (doorsHTML): each a card with its name, key, effect and what waits behind it
 static func doors_place() -> Variant:
-	if not native: return null
 	var r = J.g(S(), "run")
 	var di = J.g(r, "di")
 	var doors := []
@@ -1184,10 +1108,10 @@ static func doors_place() -> Variant:
 			if J.t(sight) and J.t(L_):
 				for e in J.iter(L_):
 					var af := []
-					for a in J.iter(J.bor(J.g(e, "aff"), [])): af.append(tx(J.g(J.gi(L_GamePhasesTown.AFFIX, a), "name")))
+					for a in (J.iter(J.g(e, "aff")) if J.t(J.g(e, "aff")) else []): af.append(tx(J.g(J.gi(L_GamePhasesTown.AFFIX, a), "name")))
 					if J.t(L_GameKits.kitOf(e)) and J.ge(L_GameGateRules.knowLv(e), 1.0): af.append(tx(J.g(J.gi(L_GameKits.KITS, L_GameKits.kitOf(e)), "name")))
 					o.foes.append({"name": tx(J.g(e, "name")), "elite": J.t(J.g(e, "elite")), "aff": af,
-						"ic": _ic(L_UiIcons.ico(J.bor(J.g(e, "base"), J.g(e, "name")), J.bor(J.g(e, "rankI"), di), e)),
+						"ic": _ic(L_UiIcons.ico(J.g(e, "base") if J.t(J.g(e, "base")) else J.g(e, "name"), J.g(e, "rankI") if J.t(J.g(e, "rankI")) else di, e)),
 						"row": tx("Front row" if J.eq(L_GameGateRules.rowOf(e), "f") else "Back row") if J.gt(sight, 1.0) else "",
 						"lvl": int(J.n(J.g(e, "lvl"))) if J.gt(sight, 1.0) else 0})
 		doors.append(o)
@@ -1199,7 +1123,6 @@ static func doors_place() -> Variant:
 # cooldown, the elder's face, the flask's count, whether it answers the charging foe, and its key: the keys the tips,
 # the Codex and the skills page name (1 to 3 the blows, 4 to 9 the skills, R the ultimate, Q W E T the drinks, Z X C V
 # the orders, G guard, T the signature; an elder or a rally takes a number no skill uses). Flee has none, so no slip of a finger leaves the gate.
-const _CB_ACT := ["strike", "siphon", "ward", "guard", "ult"]
 const _CB_LETTERS := ["A", "S", "D", "F", "H", "J", "K", "B", "N", "M", "Y", "U", "O", "P", "0"]   # not L (the fight log), nor I (two letters in Turkish)
 static func cmdbar(btns) -> Dictionary:
 	var r = J.g(S(), "run")
@@ -1214,7 +1137,7 @@ static func cmdbar(btns) -> Dictionary:
 	for b in J.iter(btns):
 		var a := J.s(J.g(b, "a"))
 		var k := J.s(J.g(b, "k")) if J.g(b, "k") != null else ""
-		if a in ["asort", "view", "mdet", "mtab", "renameo", "rename", "renamex", "logall", "keys", "lostv", "settings", "spell"]: continue
+		if a in ["asort", "view", "mdet", "mtab", "renameo", "rename", "renamex", "keys", "lostv", "settings", "spell"]: continue
 		var on := J.t(J.g(b, "on"))
 		var lab := J.s(J.g(b, "label"))
 		var t := {"a": a, "k": J.g(b, "k"), "on": on, "tip": J.s(J.g(b, "tip")), "key": "", "name": tail.sub(lab, ""), "g": "dot", "cost": 0, "gain": 0, "cd": 0, "ans": false}
@@ -1306,7 +1229,6 @@ static func rec_reset() -> void:
 	_rec_keys = {}
 
 static func rec_row(t, v) -> Variant:   # null: the web row
-	if not native: return null
 	var title := J.s(t)
 	var grp := "main"
 	var o := {"g": J.s(_REC_GLYPH.get(title, "dot"))}
@@ -1346,7 +1268,6 @@ static func rec_row(t, v) -> Variant:   # null: the web row
 # memorialHTML's rows: each name under a drawn headstone, its carved tiers as notches, the face set in the stone;
 # the row's own lines and buttons below the name.
 static func mem_wrap(e, _i, html) -> Variant:
-	if not native: return html
 	var tree := _tree(J.s(html))
 	var lines := []
 	var idk := _inner(tree, "mem-t")
@@ -1364,7 +1285,6 @@ static func mem_wrap(e, _i, html) -> Variant:
 # histHTML's table of the last runs, as cards: where the run went (a sign: the gate's rank letter, the tower, the
 # rift, the walls), how it ended, its boss, its tags, and its numbers as small drawn stats; the details fold below.
 static func runs_place(H, wh, RES) -> Variant:
-	if not native: return null
 	var runs := []
 	var i := 0
 	var whs: Array = J.to_array(wh)
@@ -1436,7 +1356,6 @@ static func prep_place(kind: String, name: String, ts: Array) -> String:   # R69
 # R67: the home tabs (The Valley, The Army, ...) and the open home's sub-tabs as drawn emblems; the buttons as the page
 # made them (label, selected, key), the "?" keys button kept at the end.
 static func homes(kind: String, html) -> Variant:
-	if not native: return html
 	var tabs := []
 	for b in _btns(_tree(J.s(html))):
 		var lab := J.s(b.get("label", "")).strip_edges()
@@ -1448,7 +1367,6 @@ static func homes(kind: String, html) -> Variant:
 # raidHTML's rows of choice buttons (commander, targets, hunts, squad) as picture tiles: a minion's face, a gate's rank
 # letter, a hunted kind's face; the button's own label, state and tip from the page.
 static func picks(kind: String, list, html) -> Variant:
-	if not native: return html
 	var bs := _btns(_tree(J.s(html)))
 	var L_: Array = J.to_array(list)
 	var tiles := []
@@ -1476,7 +1394,6 @@ static func picks(kind: String, list, html) -> Variant:
 # a planted body: its face, a mound that sprouts as the days pass, the days to the level, the stage and the rot,
 # the fertilisers as small signed tiles, the raise button
 static func gdn_wrap(p, i, G_, head, sub, html) -> Variant:
-	if not native: return html
 	var c = J.g(p, "c")
 	var _f = J.g(p, "f") if J.t(J.g(p, "f")) else {}
 	var key := "gdn:" + str(int(J.n(i)))
@@ -1500,7 +1417,6 @@ static func _ws_part(s: String, v) -> Dictionary:   # a slot and what fills it: 
 
 # a construct: its face, its name, every part as a small face (cores as a drawn heart), repair or replace
 static func cons_wrap(m, html) -> Variant:
-	if not native: return html
 	var C = J.g(m, "cons")
 	var parts := []
 	for s in ["fr", "ar", "hd", "h2", "co", "c2", "pl", "wg", "cr"]:
@@ -1514,7 +1430,6 @@ static func cons_wrap(m, html) -> Variant:
 
 # the workbench's slots as tiles: a filled slot shows its part's face, an empty one its drawn sign
 static func ws_slots(shown, W, rep, html) -> Variant:
-	if not native: return html
 	var bs := _btns(_tree(J.s(html)))
 	var L_: Array = J.to_array(shown)
 	var tiles := []
@@ -1536,7 +1451,6 @@ static func ws_slots(shown, W, rep, html) -> Variant:
 # ------------------------------------------------------------------ The Trial (R63 B)
 # this week's Trial: the gate's boss, its name and line, the days left as seven pips, then each room's rule as a drawn door
 static func trial_place(p, left, sub, html) -> Variant:
-	if not native: return html
 	var D = J.gi(L_GameData.DUNGEONS, J.g(p, "di"))
 	var mods := []
 	for k in J.to_array(J.g(p, "mods")):
@@ -1619,8 +1533,8 @@ static func war_order(o: Dictionary) -> String:
 # ------------------------------------------------------------------ fewer presses (B7)
 # What a player would otherwise choose again every day. All of it is what is on show before the press that acts on it.
 static func leave_dawn() -> void:   # going to a page puts the Board and the morning report away ("Open the dawn" brings it back)
-	if native: J.sk(L_UiIcons.ui, "board", false)
-	if not native or not (J.t(L_GameBoard.dawnDue()) or J.t(J.g(L_UiIcons.ui, "dawn"))): return
+	J.sk(L_UiIcons.ui, "board", false)
+	if not (J.t(L_GameBoard.dawnDue()) or J.t(J.g(L_UiIcons.ui, "dawn"))): return
 	J.sk(L_UiIcons.ui, "dawn", 0.0)
 	L_GameBoard.dawnSeen()
 
@@ -1628,7 +1542,7 @@ static func leave_dawn() -> void:   # going to a page puts the Board and the mor
 # or else one body from the Reserve for each step no one covers yet, never one of the army.
 static func squad_now(c) -> Array:
 	var mine = J.g(L_UiIcons.ui, "rsq")
-	if not native or not J.t(c): return mine if mine is Array else []
+	if not J.t(c): return mine if mine is Array else []
 	var free := J.to_array(L_GameSkillsMarket.raidPool()).filter(func(m): return not J.eq(m, c) and not J.t(L_GameSkillsMarket.inOrder(m)))
 	if mine is Array and (mine.is_empty() or mine.any(func(u): return free.any(func(m): return J.eq(J.g(m, "uid"), u)))): return mine
 	var last = J.g(L_UiIcons.ui, "lsq")
@@ -1653,7 +1567,7 @@ static func _war_lead() -> Variant:   # the commander on show, as raidHTML picks
 	return null if cmds.is_empty() else cmds[0]
 
 static func squad_touch() -> void:
-	if native and not (J.g(L_UiIcons.ui, "rsq") is Array): J.sk(L_UiIcons.ui, "rsq", squad_now(_war_lead()))
+	if not (J.g(L_UiIcons.ui, "rsq") is Array): J.sk(L_UiIcons.ui, "rsq", squad_now(_war_lead()))
 
 static func squad_sent(sel) -> void:
 	J.sk(L_UiIcons.ui, "lsq", J.to_array(sel).duplicate())
@@ -1677,7 +1591,7 @@ static func _reserve_bodies() -> Array:   # the bodies a full army could still s
 	return L_
 
 static func raise_reserve_n() -> int:
-	return _reserve_bodies().size() if native else 0
+	return _reserve_bodies().size()
 
 static func raise_reserve() -> void:   # as Raise the best does for the army: salts on bosses and elites
 	var P_ = J.g(S(), "player")
@@ -1704,7 +1618,7 @@ static func _plain(html: String) -> String:
 	return html.strip_edges()
 
 static func board_place() -> String:
-	if not native or not J.t(J.g(L_UiIcons.ui, "board")) or not J.eq(J.g(S(), "mode"), "town"): return ""
+	if not J.t(J.g(L_UiIcons.ui, "board")) or not J.eq(J.g(S(), "mode"), "town"): return ""
 	var rows := []
 	if not J.t(L_GameDread.ordersOn()):   # before the orders: the old daily quest
 		var q = J.g(S(), "quest")
@@ -1739,7 +1653,6 @@ static func board_goal() -> Dictionary:   # the rail's way to the Board on a day
 # ------------------------------------------------------------------ The Hell Tower (R63 B)
 # the climb so far: ten stretches of ten floors, filled to the best floor, each crowned by its warden (a face once seen)
 static func tower_place(T_, bosses, html) -> Variant:
-	if not native: return html
 	var best := int(J.n(J.g(T_, "best")))
 	var ws := []
 	for b in J.to_array(bosses):
@@ -1756,7 +1669,6 @@ static func tower_place(T_, bosses, html) -> Variant:
 # ------------------------------------------------------------------ A room won (R73)
 # the run's road (each room a pip, the boss's face at its end), then what the fight gave: XP, a level, mana, gold, trophies
 static func win_wrap(r, html) -> Variant:
-	if not native: return html
 	var P_ = L_GameData.S.get("player") if L_GameData.S is Dictionary else null
 	var D = J.gi(L_GameData.DUNGEONS, J.g(r, "di"))
 	var rooms := int(J.n(J.g(r, "rooms")))
@@ -1778,11 +1690,10 @@ static func win_wrap(r, html) -> Variant:
 	return _place("win")
 
 static func win_on() -> bool:   # the room's card already shows its gold and trophies
-	return native and _lists.has("win")
+	return _lists.has("win")
 
 # a run lost: the same road, broken at the room where you fell, over the words on what felled you
 static func fell_wrap(r, html) -> Variant:
-	if not native: return html
 	var D = J.gi(L_GameData.DUNGEONS, J.g(r, "di"))
 	var rooms := int(J.n(J.g(r, "rooms")))
 	var road := rooms > 1 and not J.t(J.g(r, "tw")) and not J.t(J.g(r, "wk"))
@@ -1795,7 +1706,7 @@ static func fell_wrap(r, html) -> Variant:
 # the gates page's head: the army as a row of faces, each ringed by its health, its count and health drawn; then today's
 # omen and tomorrow's as signs. The words the web line had (raids, waiting raiders) stay as the page's own pieces.
 static func hunt_place(html) -> Variant:
-	if not native or J.s(html) == "": return html
+	if J.s(html) == "": return html
 	var A_ = J.g(L_GameData.S, "army")
 	var faces := []
 	var hp := 0.0
@@ -1831,9 +1742,6 @@ static func hunt_place(html) -> Variant:
 		"l": {"army": tx("Army"), "health": tx("Health"), "down": tx("down"), "hurt": tx("wounded"), "whole": tx("All whole"),
 			"dawn": tx("Rest until dawn"), "today": tx("Omen today"), "tmr": tx("Tomorrow"), "by": tx("foreseen by")}}
 	return _place("hunt")
-
-static func hunt_on() -> bool:   # the gates page's head card shows the omens
-	return native and _lists.has("hunt")
 
 # ------------------------------------------------------------------ A fighter looked at (R75)
 # the web chips of a fighter's conditions (stPills) as {k, l, t}: the sign's key, its word with turns, what it does

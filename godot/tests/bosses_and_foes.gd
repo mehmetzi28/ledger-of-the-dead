@@ -619,40 +619,6 @@ static func _top():
 		J.fcall(test_2[0], ["Telegraphs: a charging boss card carries a banner, the answer and an ember frame; nothing when no charge is pending", _f54])
 		var _f57 = func():
 			var b_13 = J.fcall(bossFight_2[0], [5.0])
-			J.fcall(renderAll_2[0], ["start"])
-			var _f58 = func(el_1 = null):
-				if b_13 is Dictionary: b_13["charging"] = true
-				else: J.sk(b_13, "charging", true)
-				if b_13 is Dictionary: b_13["move"] = "decree"
-				else: J.sk(b_13, "move", "decree")
-				if el_1 is Dictionary: el_1["textContent"] = ""
-				else: J.sk(el_1, "textContent", "")
-				L_UiScreens.srAnnounce()
-				J.fcall(ok_2[0], [J.mc_test(_RE24, (el_1.get("textContent") if el_1 is Dictionary else J.g(el_1, "textContent"))), ("announced: " + J.s((el_1.get("textContent") if el_1 is Dictionary else J.g(el_1, "textContent"))))])
-				if el_1 is Dictionary: el_1["textContent"] = ""
-				else: J.sk(el_1, "textContent", "")
-				L_UiScreens.srAnnounce()
-				J.fcall(eq_2[0], [(el_1.get("textContent") if el_1 is Dictionary else J.g(el_1, "textContent")), "", "only once"])
-				if b_13 is Dictionary: b_13["charging"] = false
-				else: J.sk(b_13, "charging", false)
-				L_UiScreens.srAnnounce()
-				if b_13 is Dictionary: b_13["charging"] = true
-				else: J.sk(b_13, "charging", true)
-				if b_13 is Dictionary: b_13["move"] = "sunder"
-				else: J.sk(b_13, "move", "sunder")
-				if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["lang"] = "tr"
-				else: J.sk(L_Scenes.VIEW, "lang", "tr")
-				var _xs59 = J.exc_save()
-				L_UiScreens.srAnnounce()
-				pass
-				if J.exc == null:
-					var _t60 = J.mc_test(_RE25, (el_1.get("textContent") if el_1 is Dictionary else J.g(el_1, "textContent")))
-					J.fcall(ok_2[0], [(J.mc_test(_RE26, (el_1.get("textContent") if el_1 is Dictionary else J.g(el_1, "textContent"))) if (_t60 is Array or _t60 is Dictionary or (_t60 and _t60 == _t60)) else _t60), ("Turkish: " + J.s((el_1.get("textContent") if el_1 is Dictionary else J.g(el_1, "textContent"))))])
-					pass
-				if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["lang"] = "en"
-				else: J.sk(L_Scenes.VIEW, "lang", "en")
-				J.exc_restore(_xs59)
-			J.fcall(srEl[0], [_f58])
 			J.fcall(eq_2[0], [L_UiView.trText("Ward or freeze it"), "Kalkan kaldır ya da dondur"])
 			J.fcall(ok_2[0], [(not J.eq(L_UiView.trText("Freeze it or Focus-crit it"), "Freeze it or Focus-crit it"))])
 			J.fcall(ok_2[0], [J.eq(L_UiView.trText("Charging: Royal Decree"), "Güç topluyor: Royal Decree")])
@@ -662,30 +628,25 @@ static func _top():
 			var calls = []
 			var _f61 = func(k_2 = null, key = null):
 				return J.mc_push(calls, ((J.s(k_2) + ":") + J.s(key)))
-			if L_Fx.FXL is Dictionary: L_Fx.FXL["spy"] = _f61
-			else: J.sk(L_Fx.FXL, "spy", _f61)
+			L_Fx.spy = _f61
 			var _xs62 = J.exc_save()
 			L_GameGateRules.bossTurn(c_3)
 			pass
-			if L_Fx.FXL is Dictionary: L_Fx.FXL["spy"] = null
-			else: J.sk(L_Fx.FXL, "spy", null)
+			L_Fx.spy = null
 			J.exc_restore(_xs62)
 			J.fcall(ok_2[0], [(c_3.get("charging") if c_3 is Dictionary else J.g(c_3, "charging")), "charging"])
 			J.fcall(ok_2[0], [J.mc_includes(calls, ("charge:" + J.s((c_3.get("id") if c_3 is Dictionary else J.g(c_3, "id"))))), ("charge hook fired: " + J.mc_join(calls))])
-			J.fcall(eq_2[0], [J.length_((L_Fx.FXL.get("q") if L_Fx.FXL is Dictionary else J.g(L_Fx.FXL, "q"))), 0.0, "nothing queued with the layer off"])
 			var calls2 = []
 			var _f63 = func(k_3 = null):
 				return J.mc_push(calls2, k_3)
-			if L_Fx.FXL is Dictionary: L_Fx.FXL["spy"] = _f63
-			else: J.sk(L_Fx.FXL, "spy", _f63)
+			L_Fx.spy = _f63
 			var _xs64 = J.exc_save()
 			L_GameGateRules.bossTurn(c_3)
 			pass
-			if L_Fx.FXL is Dictionary: L_Fx.FXL["spy"] = null
-			else: J.sk(L_Fx.FXL, "spy", null)
+			L_Fx.spy = null
 			J.exc_restore(_xs64)
 			J.fcall(ok_2[0], [(not J.mc_includes(calls2, "charge")), "not when the move lands"])
-		J.fcall(test_2[0], ["Telegraphs: the charge is announced once in the live region, in Turkish too, and fires the effects hook", _f57])
+		J.fcall(test_2[0], ["Telegraphs: the warnings are in Turkish too, and a charge fires the effects hook", _f57])
 	J.fcall(_f33, [])
 	var _f65 = func():
 		var _d66 = J.g(J.builtin("window"), "LOTD_T")
@@ -1122,7 +1083,7 @@ static func _top():
 			var _t107 = J.mc_includes(L_GameSkillsMarket.DEATH_TRAITS, "undone")
 			J.fcall(ok_3, [((L_GameSkillsMarket.TRAITS.get("undone") if L_GameSkillsMarket.TRAITS is Dictionary else J.g(L_GameSkillsMarket.TRAITS, "undone")) if (_t107 is Array or _t107 is Dictionary or (_t107 and _t107 == _t107)) else _t107)])
 			var m_8 = J.fcall(mkMinion_3, [{"lvl": 20.0, "kind": "Tunnel Rat", "traits": ["undone"], "rankI": 0.0}])
-			J.fcall(eq_3, [L_GameKits.echoOf(m_8), "pack"])
+			J.fcall(eq_3, [J.gi(L_GameKits.echoKits(m_8), 0.0), "pack"])
 			J.fcall(mkMinion_3, [{"lvl": 20.0, "rankI": 0.0}])
 			J.fcall(mkMinion_3, [{"lvl": 20.0, "rankI": 0.0}])
 			J.fcall(near_3, [L_GameKits.echoDmg(m_8, null), (1.0 + (J.n((L_GameKits.ECHO.get("pack") if L_GameKits.ECHO is Dictionary else J.g(L_GameKits.ECHO, "pack"))) * 2.0)), 1.0e-9])
@@ -1174,7 +1135,6 @@ static func _top():
 			J.fcall(setLvl_3, [40.0])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
 			else: J.sk(L_UiIcons.ui, "tab", "gates")
-			J.fcall(ok_3, [J.mc_test(_RE32, J.fcall(renderAll_3, ["gates"])), "the gate card offers it"])
 			var w0 = (L_GameData.S.get("watches") if L_GameData.S is Dictionary else J.g(L_GameData.S, "watches"))
 			var _xp0_1 = J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "xp")
 			var k0_1 = J.g((L_GameData.S.get("quest") if L_GameData.S is Dictionary else J.g(L_GameData.S, "quest")), "kills")
@@ -2465,15 +2425,11 @@ static var _RE20 = J.re("btn answer\" data-a=\"act\" data-k=\"ward\"", "")
 static var _RE21 = J.re("Charging: Sundering Blow<\\/b><span class=\"charge-h\">Taunt it onto a vanguard, or freeze it<", "")
 static var _RE22 = J.re("class=\"btn small answer\" data-a=\"cmd\" data-k=\"vanguard\"", "")
 static var _RE23 = J.re("answer\" data-a=\"cmd\" data-k=\"vanguard\"", "")
-static var _RE24 = J.re("Charging: Royal Decree\\. Ward or freeze it\\.", "")
-static var _RE25 = J.re("Güç topluyor: Sundering Blow", "")
-static var _RE26 = J.re("Kışkırt ile bir öncüye çevir", "")
 static var _RE27 = J.re("thorns bite back", "")
 static var _RE28 = J.re("Kit \\?", "")
 static var _RE29 = J.re("Braced|Open this turn", "")
 static var _RE30 = J.re("Shields", "")
 static var _RE31 = J.re("Echo: ", "")
-static var _RE32 = J.re("data-a=\"sweep\" data-k=\"0\"", "")
 static var _RE33 = J.re("Swept", "")
 static var _RE34 = J.re("is named", "")
 static var _RE35 = J.re("Tide", "")

@@ -16,7 +16,6 @@ static func _top():
 		var v = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k):
 			J.mc_set(TR_DICT, k, v)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+"), _f1)
 	J.mc_push(TR_RX, [J.new_obj("RegExp", ["^(Greater|Elder|Ancient|Eternal) at Lv (\\d+)$"]), "{t1}: Sv $2"], [J.new_obj("RegExp", ["^x([\\d.]+) on (Normal|Hard|Brutal|Nightmare)$"]), "{t2}: x$1"])
 	J.mc_push(TR_RX, [J.new_obj("RegExp", ["^New record: Rift depth (\\d+)\\+ in (\\d+) turns$"]), "Yeni rekor: Yarık derinliği $1+ için $2 tur"], [J.new_obj("RegExp", ["^New record: (.+?), ([\\d.,]+) turns$"]), "Yeni rekor: {t1}, $2 tur"], [J.new_obj("RegExp", ["^New record: (.+?), ([\\d.,]+)$"]), "Yeni rekor: {t1}, $2"])
@@ -29,21 +28,18 @@ static func _top():
 		var v_1 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_1):
 			J.mc_set(TR_DICT, k_1, v_1)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#2"), _f2)
 	var _f3 = func(_p0 = null):
 		var k_2 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_2 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_2):
 			J.mc_set(TR_DICT, k_2, v_2)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#3"), _f3)
 	var _f4 = func(_p0 = null):
 		var k_3 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_3 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_3):
 			J.mc_set(TR_DICT, k_3, v_3)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#4"), _f4)
 	J.mc_push(TR_RX, [J.new_obj("RegExp", ["^Raid tonight: (.+?) to the (.+)$"]), "Bu gece akın: $1, $2 kapısına"])
 	var _f5 = func(_p0 = null):
@@ -51,7 +47,6 @@ static func _top():
 		var v_4 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_4):
 			J.mc_set(TR_DICT, k_4, v_4)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#5"), _f5)
 	J.mcall(TR_RX, "push", [[J.new_obj("RegExp", ["^Attacks ([A-Z][^.,:;]*)$"]), "$1 hedefine saldıracak"], [J.new_obj("RegExp", ["^Heals ([A-Z][^.,:;]*)$"]), "$1 düşmanını iyileştirecek"], [J.new_obj("RegExp", ["^Will use ([A-Z][^.]*)$"]), "{t1} kullanacak"], [J.new_obj("RegExp", ["^Gathers for ([A-Z][^.]*)$"]), "{t1} için güç toplayacak"], [J.new_obj("RegExp", ["^Next turn it gathers itself, and the turn after it lands (.+)$"]), "Sonraki tur güç toplar, ondan sonraki tur {t1} indirir"], [J.new_obj("RegExp", ["^Frostbreak: (.+?) shatters out of the ice$"]), "Buz Kırığı: $1 buzdan parçalanarak çıkıyor"], [J.new_obj("RegExp", ["^Breach: (.+?) cuts through the cracked armor$"]), "Gedik: $1 çatlak zırhı yarıp geçiyor"], [J.new_obj("RegExp", ["^Fizzle: the hex spoils (.+?)'s killing blow$"]), "Sönme: büyü $1 düşmanının öldürücü darbesini bozuyor"], [J.new_obj("RegExp", ["^Swift Blow: (.+?) is ((?:poisoned|blighted|sundered|hexed)(?:, (?:poisoned|blighted|sundered|hexed))*)$"]), "Hızlı Darbe: $1 {t2}"]])
 	var _f6 = func(_p0 = null):
@@ -59,14 +54,12 @@ static func _top():
 		var v_5 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_5):
 			J.mc_set(TR_DICT, k_5, v_5)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#6"), _f6)
 	var _f7 = func(_p0 = null):
 		var k_6 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_6 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_6):
 			J.mc_set(TR_DICT, k_6, v_6)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#7"), _f7)
 	J.mc_push(TR_RX, [J.new_obj("RegExp", ["^The (.+) is within reach$"]), "$1 artık erişilebilir"], [J.new_obj("RegExp", ["^(Normal|Hard|Brutal|Nightmare) is open on the (.+)$"]), "$2 kapısında {t1} zorluk açıldı"], [_RE11, "\"$2\" için $1 sonuç"], [J.new_obj("RegExp", ["^Nothing in the Codex mentions \"(.*)\"$"]), "Kodeks'te \"$1\" geçmiyor"])
 	var _f8 = func(_p0 = null):
@@ -74,7 +67,6 @@ static func _top():
 		var v_7 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_7):
 			J.mc_set(TR_DICT, k_7, v_7)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#8"), _f8)
 	J.mcall(TR_RX, "push", [[J.new_obj("RegExp", ["^Bonded: (.+)$"]), "Bağlı: $1"], [J.new_obj("RegExp", ["^Vengeful: (.+)$"]), "İntikamcı: $1"], [J.new_obj("RegExp", ["^Grieving: (.+)$"]), "Yaslı: $1"], [J.new_obj("RegExp", ["^Bonded to (.+)$"]), "$1 ile bağlıydı"], [J.new_obj("RegExp", ["^(.+?) and (.+?) have fought (\\d+) rooms side by side\\. They are Bonded$"]), "$1 ve $2 yan yana $3 odada savaştı. Artık Bağlılar"], [J.new_obj("RegExp", ["^(.+?) saw (.+?) fall and is Vengeful until dawn$"]), "$1, $2 yoldaşının düştüğünü gördü ve şafağa dek İntikamcı"], [J.new_obj("RegExp", ["^(.+?) grieves for (.+)$"]), "$1, $2 için yas tutuyor"], [J.new_obj("RegExp", ["^A mausoleum rises over (.+?)\\. Your minions have \\+(\\d+)% max HP and attack for good$"]), "$1 için bir anıt mezar yükseliyor. Hizmetkârların kalıcı olarak +%$2 azami can ve saldırıya sahip"], [J.new_obj("RegExp", ["^A headstone for (.+?), tier (\\d+)\\. Your minions have \\+([\\d.]+)% max HP for good$"]), "$1 için mezar taşı, kademe $2. Hizmetkârların kalıcı olarak +%$3 azami cana sahip"]])
 	var _f9 = func(_p0 = null):
@@ -82,14 +74,12 @@ static func _top():
 		var v_8 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_8):
 			J.mc_set(TR_DICT, k_8, v_8)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#9"), _f9)
 	var _f10 = func(_p0 = null):
 		var k_9 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_9 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_9):
 			J.mc_set(TR_DICT, k_9, v_9)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#10"), _f10)
 	J.mc_push(TR_RX, [J.new_obj("RegExp", ["^Felled by (.+?)'s (.+?), telegraphed (\\d+) turns? ahead$"]), "Seni deviren: $1, $2 ($3 tur önceden belliydi)"], [J.new_obj("RegExp", ["^Felled by (.+?)'s critical hit$"]), "Seni deviren: $1, kritik vuruş"], [J.new_obj("RegExp", ["^Felled by (.+?)'s hasted strike$"]), "Seni deviren: $1, hızlanmış vuruş"], [J.new_obj("RegExp", ["^Felled by (.+?)'s blow$"]), "Seni deviren: $1, bir darbe"], [J.new_obj("RegExp", ["^Felled by (.+?)'s (.+)$"]), "Seni deviren: $1, {t2}"])
 	var _f11 = func(_p0 = null):
@@ -97,7 +87,6 @@ static func _top():
 		var v_10 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_10):
 			J.mc_set(TR_DICT, k_10, v_10)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#11"), _f11)
 	J.mcall(TR_RX, "push", [[J.new_obj("RegExp", ["^(Preserved|Clean|Rotten|Tainted|Charred|Mangled) ([+-]\\d+%)$"]), "{t1} $2"], [J.new_obj("RegExp", ["^Rises ([A-Z][a-z]+)$"]), "{t1} olarak kalkar"], [J.new_obj("RegExp", ["^Rises ([A-Z][a-z]+): (.+)$"]), "{t1} olarak kalkar: {t2}"], [J.new_obj("RegExp", ["^Rises from an? (\\w+) body$"]), "{t1} bir bedenden kalkar"], [J.new_obj("RegExp", ["^A body's condition adds or takes: (.+)$"]), "Bedenin durumu ekler ya da düşer: {t1}"], [J.new_obj("RegExp", ["^(.+?) is Stitched together and gets up again$"]), "$1 dikilip yeniden ayağa kalkıyor"], [J.new_obj("RegExp", ["^(.+?) hits (.+?) for (\\d+) and (chills|burns) it$"]), "$1 → $2: $3 hasar, {t4}"], [J.new_obj("RegExp", ["^(.+?) hits (.+?) for (\\d+) \\(crit\\) and (chills|burns) it$"]), "$1 → $2: $3 hasar (kritik), {t4}"], [J.new_obj("RegExp", ["^Swift Blow: (.+?) is ((?:poisoned|blighted|sundered|hexed|chilled|burning)(?:, (?:poisoned|blighted|sundered|hexed|chilled|burning))*)$"]), "Hızlı Darbe: $1 {t2}"]])
 	var _f12 = func(_p0 = null):
@@ -105,7 +94,6 @@ static func _top():
 		var v_11 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_11):
 			J.mc_set(TR_DICT, k_11, v_11)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#12"), _f12)
 	J.mc_unshift(TR_RX, [_RE12, "$1 kapısını temizle (önerilen Sv $2)"], [_RE13, "$1 için güçlen (önerilen Sv $2): {t3}"], [_RE14, "$1 kapısına {t2} zorlukta gir"], [_RE15, "$1 kapısını {t2} zorlukta yık (önerilen Sv $3)"])
 	var _f13 = func(_p0 = null):
@@ -113,7 +101,6 @@ static func _top():
 		var v_12 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_12):
 			J.mc_set(TR_DICT, k_12, v_12)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#13"), _f13)
 	J.mcall(TR_RX, "unshift", [[J.new_obj("RegExp", ["^(Bulwark|Spiked|Marksman|Volley|Warden|Purifier|Butcher|Harvester) \\(empowered\\)$"]), "{t1} (güçlendirilmiş)"], [J.new_obj("RegExp", ["^Empower (.+)$"]), "{t1} güçlendir"], [J.new_obj("RegExp", ["^Take (Bulwark|Spiked|Marksman|Volley|Warden|Purifier|Butcher|Harvester)$"]), "{t1} al"], [J.new_obj("RegExp", ["^Volley: (.+?) also hits (.+?) for (\\d+)$"]), "Yaylım: $1 ayrıca $2 hedefine $3 vuruyor"], [J.new_obj("RegExp", ["^Harvester: (.+?) harvests a Soul \\((\\d+)/(\\d+)\\)$"]), "Hasatçı: $1 bir Ruh topluyor ($2/$3)"], [J.new_obj("RegExp", ["^Warden: (.+?) wards you for (\\d+)$"]), "Muhafız: $1 sana $2 kalkan veriyor"], [J.new_obj("RegExp", ["^Warden: (.+?) wards itself for (\\d+)$"]), "Muhafız: $1 kendine $2 kalkan veriyor"], [J.new_obj("RegExp", ["^Warden: (.+?) wards (.+?) for (\\d+)$"]), "Muhafız: $1, $2 için $3 kalkan veriyor"], [J.new_obj("RegExp", ["^Purifier: (.+?) cleanses you$"]), "Arındırıcı: $1 seni arındırıyor"], [J.new_obj("RegExp", ["^Purifier: (.+?) cleanses itself$"]), "Arındırıcı: $1 kendini arındırıyor"], [J.new_obj("RegExp", ["^Purifier: (.+?) cleanses (.+?)$"]), "Arındırıcı: $1, $2 hizmetkârını arındırıyor"], [J.new_obj("RegExp", ["^Bulwark: (.+?) intercepts (.+?)'s blow$"]), "Siper: $1, $2 darbesini üstleniyor"], [J.new_obj("RegExp", ["^Bulwark: (.+?) steps in front of a blow meant for your back row$"]), "Siper: $1 arka sırana yöneltilen bir darbenin önüne geçiyor"]])
 	var _f14 = func(_p0 = null):
@@ -121,35 +108,30 @@ static func _top():
 		var v_13 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_13):
 			J.mc_set(TR_DICT, k_13, v_13)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#14"), _f14)
 	var _f15 = func(_p0 = null):
 		var k_14 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_14 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_14):
 			J.mc_set(TR_DICT, k_14, v_14)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#15"), _f15)
 	var _f16 = func(_p0 = null):
 		var k_15 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_15 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_15):
 			J.mc_set(TR_DICT, k_15, v_15)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#16"), _f16)
 	var _f17 = func(_p0 = null):
 		var k_16 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_16 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_16):
 			J.mc_set(TR_DICT, k_16, v_16)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#17"), _f17)
 	var _f18 = func(_p0 = null):
 		var k_17 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_17 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_17):
 			J.mc_set(TR_DICT, k_17, v_17)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#18"), _f18)
 	J.mc_push(TR_RX, [J.new_obj("RegExp", ["^On the wall · (d+)/(d+)$"]), "Surlarda · $1/$2"], [J.new_obj("RegExp", ["^The (.+?) you guarded was spared$"]), "Koruduğun {t1} kurtuldu"], [J.new_obj("RegExp", ["^The (.+?) stood under your guard all night$"]), "{t1} bütün gece korumanda ayakta kaldı"], [J.new_obj("RegExp", ["^With the (.+?) under guard they took what they could carry instead: (d+) gold$"]), "{t1} korunurken taşıyabildiklerini aldılar: $2 altın"], [J.new_obj("RegExp", ["^With the (.+?) still in ruins they took what they could carry instead: (d+) gold$"]), "{t1} hâlâ yıkıkken taşıyabildiklerini aldılar: $2 altın"], [J.new_obj("RegExp", ["^They fired the (.+?): its effects are lost until you repair it in town for (d+) gold$"]), "{t1} ateşe verildi: kasabada $2 altına onarana dek etkileri kayıp"])
 	var _f19 = func(_p0 = null):
@@ -157,7 +139,6 @@ static func _top():
 		var v_18 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_18):
 			J.mc_set(TR_DICT, k_18, v_18)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#19"), _f19)
 	J.mc_push(TR_RX, [J.new_obj("RegExp", ["^Tempered a line on (.+)$"]), "$1 üzerinde bir satır tavlandı"])
 	var _f20 = func(_p0 = null):
@@ -165,14 +146,12 @@ static func _top():
 		var v_19 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_19):
 			J.mc_set(TR_DICT, k_19, v_19)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#20"), _f20)
 	var _f21 = func(_p0 = null):
 		var k_20 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_20 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_20):
 			J.mc_set(TR_DICT, k_20, v_20)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#21"), _f21)
 	J.mc_push(TR_RX, [_RE16, "Lanet + {t1}"], [_RE17, "Lanetli ve {t1}: lanet bundan beslenir: düşmanlar x$2, ödüller x$3"], [_RE18, "$1 kadar zorlu"])
 	var _f22 = func(_p0 = null):
@@ -180,7 +159,6 @@ static func _top():
 		var v_21 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_21):
 			J.mc_set(TR_DICT, k_21, v_21)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#22"), _f22)
 	J.mc_push(TR_RX, [_RE19, "Ruh Bağı: $1 darbenin $2 kadarını senin yerine alıyor"], [_RE20, "Ruh Bağı: $1 önde duruyor. {t2}"], [_RE21, "$1 ruhu zaten sana bağlı"])
 	var _f23 = func(_p0 = null):
@@ -188,7 +166,6 @@ static func _top():
 		var v_22 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_22):
 			J.mc_set(TR_DICT, k_22, v_22)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#23"), _f23)
 	J.mc_push(TR_RX, [_RE22, "Uyanmış $1"], [_RE23, "Uyandır $1"], [_RE24, "$1 artık Uyanmış $2"], [_RE25, "$1 Kalbi $2/$3"])
 	var _f24 = func(_p0 = null):
@@ -196,21 +173,18 @@ static func _top():
 		var v_23 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_23):
 			J.mc_set(TR_DICT, k_23, v_23)
-			pass
 	J.mc_forEach([["A unique you wear can be awakened", "Giydiğin bir eşsiz uyandırılabilir"]], _f24)
 	var _f25 = func(_p0 = null):
 		var k_24 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_24 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_24):
 			J.mc_set(TR_DICT, k_24, v_24)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#24"), _f25)
 	var _f26 = func(_p0 = null):
 		var k_25 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_25 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_25):
 			J.mc_set(TR_DICT, k_25, v_25)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#25"), _f26)
 	J.mc_push(TR_RX, [J.new_obj("RegExp", ["^Par (\\d+): the first score at or under it this week also pays (\\d+) Hearts? of (.+?) \\(for Awakening\\)$"]), "Hedef puan $1: bu hafta onun ya da altındaki ilk puan ayrıca $2 $3 Kalbi verir (Uyanış için)"], [J.new_obj("RegExp", ["^Par (\\d+) beaten: \\+(\\d+) Hearts? of (.+)$"]), "Hedef puan $1 geçildi: +$2 $3 Kalbi"])
 	var _f27 = func(_p0 = null):
@@ -218,7 +192,6 @@ static func _top():
 		var v_26 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_26):
 			J.mc_set(TR_DICT, k_26, v_26)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#26"), _f27)
 	var _f28 = func():
 		var c = "Your army's power is the average attack and max HP of its # strongest minions; empty places count as nothing. Strike gains #% of that attack per Strength point, Soul Siphon and the skills built on it #% per Intelligence point, and max HP #% of that HP per Constitution point. It is measured as each room begins and in town, so it holds through a fight"
@@ -228,7 +201,6 @@ static func _top():
 			var v_27 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 			if not J.mc_has(TR_DICT, k_27):
 				J.mc_set(TR_DICT, k_27, v_27)
-				pass
 		J.mc_forEach([["Command", "Komuta"], [c, t], [(J.s(c) + ". Now: +# Strike, +# Siphon, +# max HP"), (J.s(t) + ". Şimdi: +# Vuruş, +# Emme, +# azami can")], ["Command: +# Strike, +# Siphon, +# max HP", "Komuta: +# Vuruş, +# Emme, +# azami can"], ["Command: your hero draws on the power of your three strongest minions", "Komuta: kahramanın en güçlü üç hizmetkârının gücünden beslenir"], ["Strike damage, crit chance, armor piercing, minion attack, Command", "Vuruş hasarı, kritik şansı, zırh delme, hizmetkâr saldırısı, Komuta"], ["Max HP, damage taken, healing received, minion HP, Command", "Azami Can, alınan hasar, alınan iyileşme, hizmetkâr canı, Komuta"], ["Mana, Siphon, Ward, skill damage, minion attack, Command", "Mana, Emme, Kalkan, yetenek hasarı, hizmetkâr saldırısı, Komuta"], ["Strike damage, crit chance, armor piercing, minion attack, and Strike from your army's power (Command)", "Vuruş hasarı, kritik şansı, zırh delme, hizmetkâr saldırısı ve ordunun gücünden Vuruş (Komuta)"], ["Max HP, damage taken, healing received, minion HP, and max HP from your army's power (Command)", "Azami Can, alınan hasar, alınan iyileşme, hizmetkâr canı ve ordunun gücünden azami can (Komuta)"], ["Mana, Siphon, Ward, skill damage, minion attack, and Siphon from your army's power (Command)", "Mana, Emme, Kalkan, yetenek hasarı, hizmetkâr saldırısı ve ordunun gücünden Emme (Komuta)"]], _f29)
 	J.fcall(_f28, [])
 	var _f30 = func(a = null):
@@ -239,7 +211,6 @@ static func _top():
 		var v_28 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_28):
 			J.mc_set(TR_DICT, k_28, v_28)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#27"), _f31)
 	J.mcall(TR_RX, "push", [[_RE26, "Vane Abbey'nin boğulmuş kapısında bir anahtar dönüyor: {t1}"], [_RE27, "Cehennem Kulesi kat $1"], [_RE28, "$1 yırtık sayfa bulundu"], [_RE29, "Altı gizli efendinin hepsi öldürüldü ($1/$2)"], [_RE30, "$1 adının üstünü çiziyorsun. {t2}"], [_RE31, "Yüksek sesle okundu: {t1}"], [_RE32, "Derkenar: yetenek kendini bedava, $1 mürekkeple yazıyor"], [_RE33, "Ledger-Chain geriliyor: son darbesinden bir Kemik Mızrak $1 hedefine $2 vuruyor"], [_RE34, "$1 Anıt'ından okuyor: $2 altın mürekkeple yeniden ayağa kalkıyor"], [_RE35, "$1 Anıt'a uzanıyor ama artık kimse yanıt vermiyor"], [_RE36, "$1 Anıt'a geri soluyor"], [_RE37, "$1 hiçbir şey silmiyor: kutsaman yoktu"], [_RE38, "$1 siliyor: $2"], [_RE39, "$1 tarafına bir Hollow Hymn söylüyor: $2"], [_RE40, "$1, $2 üzerinden $3 besleniyor ve $4 onarıyor"], [_RE41, "$1, $2 adlı hizmetkârın {t3} özelliğini yüksek sesle okuyor. $4 bu savaş için onu unutuyor"], [_RE42, "$1 yüksek sesle okuyor ama alacak özellik bulamıyor: onun yerine $2 Büyülenmiş"], [_RE43, "$1 yüksek sesle okuyor ama alacak özellik bulamıyor"], [_RE44, "$1 adını yazıyor. Canın 1'e düşüyor"], [_RE45, "Sayfa $1/3"], [_RE46, "Kitap: $1/$2"], [_RE47, "Sayfa $1, {t2}: {t3}"]])
 	var _f32 = func(_p0 = null):
@@ -247,28 +218,24 @@ static func _top():
 		var v_29 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_29):
 			J.mc_set(TR_DICT, k_29, v_29)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#28"), _f32)
 	var _f33 = func(_p0 = null):
 		var k_30 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_30 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_30):
 			J.mc_set(TR_DICT, k_30, v_30)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#29"), _f33)
 	var _f34 = func(_p0 = null):
 		var k_31 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_31 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_31):
 			J.mc_set(TR_DICT, k_31, v_31)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#30"), _f34)
 	var _f35 = func(_p0 = null):
 		var k_32 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_32 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_32):
 			J.mc_set(TR_DICT, k_32, v_32)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#31"), _f35)
 	J.mc_push(TR_RX, [_RE48, "$1 adının üstünü çizdin. Hunger bir yankı eksik çağırır ve tüm hizmetkârların boss odasında {t2} taşır"], [_RE49, "$1 adının üstünü çizdin. Hunger bir yankı eksik çağırır"], [_RE50, "Onayla: $1 üstünü çiz"], [_RE51, "{t1} taşır"], [_RE52, "$1 adlı hizmetkârı yüksek sesle okuyor"], [_RE53, "$1 adının üstünü çiziyorsun. Ad Defterden silindi, Anıt'a yazılmadan önce. Hunger bir yankı eksik çağıracak"])
 	J.mcall(TR_RX, "push", [[_RE54, "$1, $2 adlı hizmetkârın {t3} özelliğini yüksek sesle okuyor. $4 onu unutuyor ve Okuyucu daha sert vuruyor"], [_RE55, "$1 ordunda okuyacak bir özellik arıyor ve bulamıyor"], [_RE56, "$1 {t2} özelliğini hatırlıyor"], [_RE57, "$1 bir sayfa çeviriyor: {t2}. {t3}"], [_RE58, "$1 boş sayfayı içiyor ve $2 geri kazanıyor"], [_RE59, "$1 kenara uzanıyor ama orada hiçbir hizmetkâr durmuyor"], [_RE60, "$1 kenara dikiliyor. $2 onu $3 ısırıyor ve hiçbir şey yutamıyor"], [_RE61, "$1, $2 hizmetkârını kenardan yutuyor"]])
@@ -277,7 +244,6 @@ static func _top():
 		var v_33 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_33):
 			J.mc_set(TR_DICT, k_33, v_33)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#32"), _f36)
 	J.mcall(TR_RX, "push", [[_RE62, "Yeniden bas: {t1}"], [_RE63, "Unvan: {t1}. Yeni Oyun+ şu olur: {t2}: {t3}"], [_RE64, "“{t1}” Unvan: {t2}. Yeni Oyun+ şu olur: {t3}: {t4}"], [_RE65, "Kazanıldı: {t1}"], [_RE66, "Kazanma yolu: {t1}. {t2}"], [_RE67, "Defter bir yazıt saklıyor: {t1}. {t2}"], [_RE68, "Bu döngüyü oynamayı sürdürebilirsin. Yeni Oyun+ (Defter, Yeni oyun) artık {t1} ile başlar"], [_RE69, "Taşıdığın Defter yazıtları: $1"], [_RE70, "döngü $1, gün $2"], [_RE71, "Bir anahtar parçası daha: Kule kat $1, $2 sayfa ya da altı efendi"], [_RE72, "Defter $1 adını hatırlıyor. $2 içinde Defter biçiminde bekliyor: baştan ikinci evresinde, kalbi iki kez ödenir"]])
 	var _f37 = func(_p0 = null):
@@ -285,7 +251,6 @@ static func _top():
 		var v_34 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_34):
 			J.mc_set(TR_DICT, k_34, v_34)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#33"), _f37)
 	J.mc_push(TR_RX, [_RE73, "$1 kalbinden dövüldü"], [_RE74, "$1 satır seç, artı {t2}: {t3}"], [_RE75, "Döv · $1"], [_RE76, "$1 kalbi bir satırı listesindeki bir başkasıyla değiştirir"], [_RE77, "Kalp yanıp $1 oluyor, kalpte dövülmüş. Çantanda"], [_RE78, "{t1}Kule ganimetleri $2 döver. Çantanda"])
 	var _f38 = func(_p0 = null):
@@ -293,7 +258,6 @@ static func _top():
 		var v_35 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_35):
 			J.mc_set(TR_DICT, k_35, v_35)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#34"), _f38)
 	J.mcall(TR_RX, "push", [[_RE79, "$1 yedek boss kalbi gerekir"], [_RE80, "$2 rütbesi ya da daha derin bir kapıdan {t1} parçası gerekir"], [_RE81, "{t1} parçası gerekir"], [_RE82, "$1 {t2}{t3}"], [_RE83, " + $1 {t2}"], [_RE84, "{t1} {t2}"], [_RE85, "$3 kapısından $1 {t2} parçası"], [_RE86, "Kalpte dövülmüş bir {t1} parçası"], [_RE87, "{t2} ya da ötesinde bir {t1} hizmetkâr"], [_RE88, "Tezgâh kapalı. $1. gün açılır"], [_RE89, "Öder: $1"], [_RE90, "{t1} demlendi. {t2}"], [_RE91, "Sipariş karşılandı: +$1 altın ve +$2 kemik tozu"], [_RE92, "Kara pazar anlaşıyor: $1 alıyorsun"], [_RE93, "Tılsım yanıp bitiyor. Sonraki kuşatma $1 gün sonra gelir"], [_RE94, "Bir Sessiz Mezar yak"], [_RE95, "Parçaların: $1"], [_RE96, "Bir Demir İksiri içiyorsun: tarafın $1 tur %25 daha az hasar alıyor"], [_RE97, "Kan Şarabı içiyorsun: tarafın $1 can onarıyor"], [_RE98, "İkinci Taslak: sayfa kendini yeniden yazıyor. $1 canla kalkıyorsun"], [_RE99, "Ek Emir: tılsım ufalanıyor"], [_RE100, "Başrahip Tütsüsü: boss odasına bir Ruhla giriyorsun"], [_RE101, "Kara pazardan gelen Ruh seninle geliyor"], [_RE102, "Ordunun kılıçları yağlandı: {t1}"], [_RE103, "{t1} kapıda yanıyor"], [_RE104, "Bir kemik tılsımı taşıyorsun: {t1}"]])
 	var _f39 = func(_p0 = null):
@@ -301,14 +265,12 @@ static func _top():
 		var v_36 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_36):
 			J.mc_set(TR_DICT, k_36, v_36)
-			pass
 	J.mc_forEach([["striker", "vurucu"], ["reaper", "biçici"], ["mender", "şifacı"], ["vanguard", "öncü"]], _f39)
 	var _f40 = func(_p0 = null):
 		var k_37 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_37 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_37):
 			J.mc_set(TR_DICT, k_37, v_37)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#35"), _f40)
 	J.mcall(TR_RX, "push", [[_RE105, "Seviye $1: {t2} ({t3}) ya da {t4} ({t5})"], [_RE106, "{t1}, {t2} oluyor"], [_RE107, "$1 nitelik puanı sana geri dönüyor. Kahraman sayfasında harca"], [_RE108, "Saklanan ceset diriliyor: $1"], [_RE109, "Saklanan ceset cevap vermiyor. Gitti"], [_RE110, "Mezar Pazarında $1 altına satıldı"], [_RE111, "Tapınak yeni bir alamet çağırıyor: {t1}"], [_RE112, "Mumyahanedeki $1 saklanan ceset bozuldu"], [_RE113, "Mumyahane surlardan $1 alıyor"], [_RE114, "Eczanenin merhemleri: +$1 can"], [_RE115, "Ruh Kuyusu yol için sana bir Ruh veriyor"]])
 	var _f41 = func(_p0 = null):
@@ -316,28 +278,24 @@ static func _top():
 		var v_38 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_38):
 			J.mc_set(TR_DICT, k_38, v_38)
-			pass
 	J.mc_forEach([["Your army and the Reserve are full", "Ordun ve Yedek dolu"]], _f41)
 	var _f42 = func(_p0 = null):
 		var k_39 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_39 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_39):
 			J.mc_set(TR_DICT, k_39, v_39)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#36"), _f42)
 	var _f43 = func(_p0 = null):
 		var k_40 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_40 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_40):
 			J.mc_set(TR_DICT, k_40, v_40)
-			pass
 	J.mc_forEach([["The Reserve holds # more", "Yedek # tane daha alır"]], _f43)
 	var _f44 = func(_p0 = null):
 		var k_41 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_41 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_41):
 			J.mc_set(TR_DICT, k_41, v_41)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#37"), _f44)
 	J.mcall(TR_RX, "push", [[_RE116, "Kasaba artık {t1}. {t2}"], [_RE117, "Kasabadan yas tutanlar kapıya $1 bırakıyor. Mumyahane onu alıyor"], [_RE118, "Korkmuş yaşayanlar kapıya haraç bırakıyor: +$1 altın"], [_RE119, "Bakım ödenmedi: $1, bir şafak ödeyene dek bir seviye kaybeder"], [_RE120, "$1 ya da daha derin bir kapıyı temizle"], [_RE121, "3 {t1} hizmetkâr dirilt"], [_RE122, "$1 içinde hiçbir hizmetkâr düşmeden bir oda kazan"], [_RE89, "Öder: {t1}"], [_RE123, "Emir yerine getirildi ({t1}): {t2}"], [_RE124, "Ceset Avlusu iki kez eğitir ($1 seviye)"], [_RE125, "$1 altın, ve kasaba senden daha çok nefret ediyor"], [_RE126, "Eski Tapınağa $1 altın ödüyorsun. Kasaba biraz rahatlıyor"], [_RE127, "($1/100)."], [_RE128, "Bakım: şafakta günde $1 altın.$2"], [_RE129, "Bakım: günde $1 altın"], [_RE130, "Seviye $1 günde $2 altın bakım ekler"], [_RE131, "Eski Tapınağa altınının %$1'ini öde, günde bir kez: dehşet -$2"]])
 	var _f45 = func(_p0 = null):
@@ -345,7 +303,6 @@ static func _top():
 		var v_42 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_42):
 			J.mc_set(TR_DICT, k_42, v_42)
-			pass
 	J.mc_forEach([["vanguard", "öncü"], ["striker", "vurucu"], ["mender", "şifacı"], ["reaper", "biçici"]], _f45)
 	J.mc_push(TR_RX, [_RE132, "Öşür öde ($1 altın)"])
 	var _f46 = func(_p0 = null):
@@ -353,14 +310,12 @@ static func _top():
 		var v_43 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_43):
 			J.mc_set(TR_DICT, k_43, v_43)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#38"), _f46)
 	var _f47 = func(_p0 = null):
 		var k_44 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_44 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_44):
 			J.mc_set(TR_DICT, k_44, v_44)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#39"), _f47)
 	J.mc_unshift(TR_RX, [_RE133, "Emir yerine getirildi ({t1}): {t2}, +$3 TP"])
 	J.mc_push(TR_RX, [_RE134, "Emirsiz bir günlük iş bitti: +$1 TP"])
@@ -369,7 +324,6 @@ static func _top():
 		var v_45 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_45):
 			J.mc_set(TR_DICT, k_45, v_45)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#40"), _f48)
 	var _f49 = func(d = null):
 		return J.mc_replace((d.get("name") if d is Dictionary else J.g(d, "name")), J.re("[.*+?^${}()|[\\]\\\\]", "g"), "\\$&")
@@ -384,21 +338,18 @@ static func _top():
 		var v_46 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_46):
 			J.mc_set(TR_DICT, k_46, v_46)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#41"), _f50)
 	var _f51 = func(_p0 = null):
 		var k_47 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_47 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_47):
 			J.mc_set(TR_DICT, k_47, v_47)
-			pass
 	J.mc_forEach([["A squad in the field waits for your word", "Sahadaki bir bölük emrini bekliyor"], ["# squads in the field wait for your word", "Sahadaki # bölük emrini bekliyor"]], _f51)
 	var _f52 = func(_p0 = null):
 		var k_48 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_48 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_48):
 			J.mc_set(TR_DICT, k_48, v_48)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#42"), _f52)
 	J.mcall(TR_RX, "push", [[_RE159, "Rakibin savaşı, bölüm $1: {t2}. {t3}"], [_RE160, "Bahisler: $1 kazanıldı, $2 kaybedildi"], [_RE161, "$1 yaşayanlara ödeme yaptı. Kuşatmaları Yüzbaşı yerine rakip ve çaldığı ölülerle geliyor"], [_RE162, "$1 bir bahis öneriyor"], [_RE163, "$1 ($2) karşılığı $3 ($4)"], [_RE164, "senin $1 ($2), onların $3 ($4) cesedine karşı. Kazanırsan Geri alınmış olarak sana katılır; kaybedersen $6 onların defterine girer"], [_RE165, "Bahis senin: bir zamanlar $2 olan $1 Geri alınmış olarak dönüyor"], [_RE166, "$1, $2 defterine giriyor. Onu sana karşı diriltecekler"], [_RE167, "$1 çalınmış ölülerinle dumanın içinden geliyor"], [_RE168, "$1 surlardan geri çekiliyor ve ölüleri onsuz savaşmayı sürdürüyor"], [_RE169, "$1 kuşatması kırıldı. $2 sana Geri alınmış olarak dönüyor. Sıradaki hırsızlıkları bekleyecek"], [_RE170, "$1 kuşatması kırıldı. Sıradaki hırsızlıkları bekleyecek"], [_RE171, "$1 dumanın içinde Yedeğinden $2 yaratığını götürüyor"]])
 	var _f53 = func(_p0 = null):
@@ -406,7 +357,6 @@ static func _top():
 		var v_49 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_49):
 			J.mc_set(TR_DICT, k_49, v_49)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#43"), _f53)
 	J.mcall(TR_RX, "unshift", [[_RE172, "$1 Yansıması"], [_RE173, "$1 Yardımcısı"], [_RE174, "Rakibin Defteri kapanıyor. $1 onu $2 gün sonra yeniden açacak"], [_RE175, "$1 yarından itibaren son düello için bekliyor (Kapılar sayfası)"], [_RE176, "Son sayfası $1 adını taşıyor"], [_RE177, "Zemini yırtık sayfalar kaplıyor; $1 senden aldığı her ceset için bir tane"], [_RE178, "Son Sayfa: $1 kendi ölülerinden $2 tanesini yakıyor ve $3 iyileşiyor"], [_RE179, "$1 yırtık sayfaların arasında diz çöküyor. Kaderlerini sen yazacaksın"], [_RE180, "$1 diz çöküyor. Kaderlerini Kapılar sayfasında seç: onları bitir ya da bağışla"], [_RE181, "$1 diz çöküyor"], [_RE182, "$1 yırtık sayfaların arasında başında dikiliyor. Seni $4 gün sonra yeniden bekleyecekler"], [_RE183, "$1 bitti. Defterleri senin: $2. Çalınan cesetler Geri alınmış olarak eve dönüyor"], [_RE184, "$1 bağışlandı. Defterlerini kapatıp diz çöküyorlar. Sonraki döngüde seninle birlikte duracaklar"], [_RE185, "$1, $2 adlı hizmetkârını alıp sana bir zamanlar $4 olan $3 adlı hizmetkârı veriyor"], [_RE186, "$1 ilk dalgayı tek başına tutuyor. Ölüleri yaşayanları dış surda karşılıyor"], [_RE187, "İkinci El: $1 karanlıktan geri çalındı"], [_RE188, "$1 gün daha açık: $2 adlı rakibin aldığı ölülerden dört oda, $3 tanesi bir zamanlar senindi. Orada öldürülen çalıntı cesetler %$4 daha kolay dirilir"], [_RE189, "Rakibin Defteri kapalı. $1 gün sonra yeniden açılıyor"], [_RE190, "$1 bütün defteriyle bekliyor: çaldığı rollerin verdiği her hamle ve can yarıya inince bir son sayfa"], [_RE191, "$1 seni $2 gün sonra yeniden bekleyecek"], [_RE192, "$1 bir takas öneriyor:"], [_RE193, "onların $1 ($2) cesedi, aynı rütbedeki Yedek hizmetkârlarından biri karşılığında"]])
 	var _f54 = func(_p0 = null):
@@ -414,7 +364,6 @@ static func _top():
 		var v_50 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_50):
 			J.mc_set(TR_DICT, k_50, v_50)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#44"), _f54)
 	J.mcall(TR_RX, "unshift", [[_RE194, "$1 sana $2. rütbeyi veriyor: {t3}"], [_RE195, "$1 tanrısına verdiğin yemini bozdun. Bir bağlılık rütbesini ve bugününkini kaybediyorsun"], [_RE196, "Morrow'un ışığı $1 düşmanını $2 kavuruyor"], [_RE197, "Morrow $1 hizmetkârının henüz düşmesine izin vermiyor. $2 canla ayakta"], [_RE198, "$1 Son Işık'ta $2 canla kalkıyor"], [_RE199, "$1 seni duyuyor. $2 can kazanıyorsun, manan dolu ve bağlılığın büyüyor"], [_RE200, "$1 önünde diz çöküyorsun. Bağlılığının yarısı seninle geliyor"], [_RE201, "$1 sunağını kırıyor ve adaklarından $2 altın alıyorsun"], [_RE202, "$1 tanrısına ait: {t2}. Yemin: {t3}"], [_RE203, "Yalnızca $1 tanrısına yemin edenler için, olayların yaklaşık %$2'inde"], [_RE204, "$3. rütbe için $1/$2 bağlılık"], [_RE205, "Bağlılığın tamamlandı ($1 puan)"], [_RE206, "$1 · $2"]])
 	var _f55 = func(_p0 = null):
@@ -422,7 +371,6 @@ static func _top():
 		var v_51 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_51):
 			J.mc_set(TR_DICT, k_51, v_51)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#45"), _f55)
 	J.mcall(TR_RX, "unshift", [[_RE207, "{t1} Ödül +%$2"], [_RE208, "Derinlik $1, $2, ..."], [_RE209, "Mühürler · $1/$2 · $3 Yarık Kırığı"], [_RE210, "{t1} · +%$2"], [_RE211, "Yarığa gir · ödül x$1"], [_RE212, "Sonraki mühür: {t1}, $2 derinlikte ya da $3 kırığa"], [_RE213, "Şimdi aç · $1 kırık"], [_RE214, "Yeni bir mühür açılıyor: {t1}"], [_RE215, "Bu dalışın mühürleri: $1. Ödüller x$2"], [_RE216, "$1 Yarık Kırığı ({t2})"], [_RE217, "{t1} ve mühürlerin"], [_RE218, "mühürlerin"], [_RE219, "{t1} alanı katlıyor. Ön ve arka sıraların$2 yer değiştiriyor"], [_RE220, "{t1} Kapıların Kenarı'nı {t2} boyunca çekiyor: toplam $3"], ["your whole line", "bütün hattın"], ["your back row", "arka sıran"], [_RE221, "{t1} bir kapı açıyor: {t2} içeri adım atıyor"], [_RE222, "{t1} bir kapı açıyor ama içeri daha fazla şey gelemiyor"], [_RE223, "{t1}, $2 hizmetkârını 2 tur bir kapının ardına kapatıyor"], [_RE224, "{t1} kimseye kapı kapatmıyor"], [_RE225, "{t1} zamanı geri tutuyor. Yeteneklerin bir tur bekliyor"], [_RE226, "{t1} Pirinç Duası'nı söylüyor ve $2 onarıyor"], [_RE227, "{t1} Pirinç Çan'ı çalıyor. Ön sırandan $2 sendeliyor ve bir tur kaybediyor"], [_RE228, "{t1} Pirinç Çan'ı çalıyor. Önde onu duyacak hizmetkâr yok"], [_RE229, "Yırtık genişliyor. İki taraf da artık %$1 daha fazla hasar alıyor"], [_RE230, "{t1} {t2} cesedini yutuyor ve $3 onarıyor"], [_RE231, "{t1} yutacak ceset bulamıyor ve {t2} hedefini $3 ile parçalıyor"], [_RE232, "{t1}, $2 hizmetkârını üçüncü kez sayıyor. Düşüyor"], [_RE233, "{t1}, $2 hizmetkârını sayıyor: $3/$4"], [_RE234, "{t1} sayışlarını hesaplıyor ve $2 onarıyor"], [_RE235, "{t1} pirinci {t2} karşısında sertleşiyor"], [_RE236, "Çan kendiliğinden çalıyor. Yeteneklerin bir tur susturuldu"], [_RE237, "Yarık etrafında daralıyor: $1 can"], [_RE238, "$1 düşüyor"]])
 	var _f56 = func(_p0 = null):
@@ -430,7 +378,6 @@ static func _top():
 		var v_52 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_52):
 			J.mc_set(TR_DICT, k_52, v_52)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#46"), _f56)
 	J.mcall(TR_RX, "unshift", [[_RE239, "{t1} Bunu yalnızca $2 çağırır"], [_RE240, "Bedava çağrın $1 gün sonra dönüyor"], [_RE241, "{t1} çağır · bedava (Tapınak)"], [_RE242, "{t1} çağır · $2 bağlılık"], [_RE243, "Savuştur · $1 bağlılık"], [_RE244, "({t1} alametini savuşturdun)"], [_RE245, "Yarın: {t1} ($2 önceden gördü)"], [_RE246, "Tanrın yarının alametini çağırıyor: {t1}"], [_RE247, "Yarının {t1} alametini savuşturuyorsun"], [_RE248, "{t1}$2 sana yarını gösteriyor: {t3}"], [_RE249, "{t1}Kaptan: {t2}"]])
 	var _f57 = func(_p0 = null):
@@ -438,14 +385,12 @@ static func _top():
 		var v_53 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_53):
 			J.mc_set(TR_DICT, k_53, v_53)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#47"), _f57)
 	var _f58 = func(_p0 = null):
 		var k_54 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_54 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_54):
 			J.mc_set(TR_DICT, k_54, v_54)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#48"), _f58)
 	J.mcall(TR_RX, "unshift", [[_RE250, "Yarıkdoğan · derinlik $1 ·"], [_RE251, "Ayarla · $1 kırık"], [_RE252, "Haftalık dalış · $1. hafta"], [_RE253, "Yarık bir {t1} bırakıyor"], [_RE254, "Haftalık dalış: derinlik $1"], [_RE255, "Bir Yarıkdoğan parça: $1 ({t2}, derinlik $3)"], [_RE256, "Yarıkdoğan: $1, {t2}, derinlik $3"], [_RE257, "$1 öbür cesetlerle bekliyor. Onu diriltmek mana harcamaz ve adını hatırlar"], [_RE258, "$1 gitsin diye bırakıyorsun. Ordun onarılıyor"], [_RE259, "{t1}. {t2}"], [_RE260, "{t1}: {t2}"], [_RE261, "haftalık dalış, derinlik $1"]])
 	J.mc_unshift(TR_RX, [_RE262, "Haftalık dalış · Derinlik $1{t2} · {t3} · Tur $4"], [_RE263, " · Muhafız"], [_RE264, "Haftalık dalış · Derinlik $1 tutuldu"])
@@ -454,7 +399,6 @@ static func _top():
 		var v_55 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_55):
 			J.mc_set(TR_DICT, k_55, v_55)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#49"), _f59)
 	J.mc_unshift(TR_RX, [_RE265, "Haftalık dalış · Derinlik $1 · Muhafız · {t2} · Tur $3"])
 	var _f60 = func(_p0 = null):
@@ -462,35 +406,30 @@ static func _top():
 		var v_56 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_56):
 			J.mc_set(TR_DICT, k_56, v_56)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#50"), _f60)
 	var _f61 = func(_p0 = null):
 		var k_57 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_57 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_57):
 			J.mc_set(TR_DICT, k_57, v_57)
-			pass
 	J.mc_forEach([["The weekly dive ends at depth #", "Haftalık dalış # derinlikte bitiyor"], ["It costs you no XP", "Sana XP kaybettirmez"]], _f61)
 	var _f62 = func(_p0 = null):
 		var k_58 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_58 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_58):
 			J.mc_set(TR_DICT, k_58, v_58)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#51"), _f62)
 	var _f63 = func(_p0 = null):
 		var k_59 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_59 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_59):
 			J.mc_set(TR_DICT, k_59, v_59)
-			pass
 	J.mc_forEach([["Nothing shatters in it", "İçinde hiçbir şey parçalanmaz"]], _f63)
 	var _f64 = func(_p0 = null):
 		var k_60 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_60 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_60):
 			J.mc_set(TR_DICT, k_60, v_60)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#52"), _f64)
 	J.mc_unshift(TR_RX, [_RE266, "Defter $1'i okuyor. Bu akında %$2 güçle dövüşür ve iki kat hızlı öğrenir"], [_RE267, "Seviye $1 · {t2}"], [_RE268, "Seviye $1"])
 	var _f65 = func(_p0 = null):
@@ -498,21 +437,18 @@ static func _top():
 		var v_61 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_61):
 			J.mc_set(TR_DICT, k_61, v_61)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#53"), _f65)
 	var _f66 = func(_p0 = null):
 		var k_62 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_62 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_62):
 			J.mc_set(TR_DICT, k_62, v_62)
-			pass
 	J.mc_forEach([["Begin New Game+ #: level #, day #, a fresh army, bag and gold", "Yeni Oyun+ # başlat: seviye #, gün #, yeni bir ordu, çanta ve altın"]], _f66)
 	var _f67 = func(_p0 = null):
 		var k_63 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_63 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_63):
 			J.mc_set(TR_DICT, k_63, v_63)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#54"), _f67)
 	J.mcall(TR_RX, "unshift", [[_RE269, "Mürekkebi Kurumamış {t1}"], [_RE270, "{t1}, Üzerine Yazılmış"], [_RE271, "+ {t1}"], [_RE272, "{t1}: {t2}"], [_RE273, "Bu döngü: {t1}$2"], [_RE274, "Ek Kitler: {t1}"], [_RE275, "Defter {t1} üzerine yazdı. Bossu ödünç bir hamleyle Defter biçiminde bekliyor ve türlerinden ikisi değişti"], [_RE276, "Sayfanın üzerine yazıldı. {t1} hatırladığın yer değil"], [_RE277, "Yeniden yazılmış {t1} kapısını temizledin"], [_RE278, "Yeni döngüye taşınan: $1"], [_RE279, "$1 taşıdığın özellikle diriliyor: {t2}"], [_RE280, "{t1}, {t2} düşmanını onarıyor ve yaralarını kapatıyor"], [_RE281, "Döngünün ilk diriltmesi {t1} ile kalkar (kimden: $2)"], [_RE282, "{t1} ilk günden $2. seviyede durur"], [_RE283, "Bu Yarıkdoğan parça $1 derinlikte geçer (şimdi $2)"], [_RE284, "Bu kalpte dövülmüş parça satırları %$1 olarak geçer"]])
 	var _f68 = func(_p0 = null):
@@ -520,7 +456,6 @@ static func _top():
 		var v_64 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_64):
 			J.mc_set(TR_DICT, k_64, v_64)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#55"), _f68)
 	J.mcall(TR_RX, "unshift", [[_RE285, "Kırağı Mızrağı {t1} hedefine $2 vuruyor$3"], [_RE286, "{t1} kaskatı donuyor"], [_RE287, "{t1} ayazı silkeliyor"], [_RE288, "Soğuk yanındaki $1 düşmanı üşütüyor"], [_RE289, "{t1} da donuyor"], [_RE290, "Bulaşma: {t1} üzerindeki $2 {t3} hedefine geçiyor"], [_RE291, "Ağıt: $1, {t2} hedefine yeniden $3 vuruyor"], [_RE292, "Uzun Ad: {t1} bu oda için senin için dövüşmek üzere hemen kalkıyor"], [_RE293, "Uzun Ad: onu söylüyorsun ve $1 tur boyunca burada düşen her şey cevap verecek"]])
 	var _f69 = func(_p0 = null):
@@ -528,7 +463,6 @@ static func _top():
 		var v_65 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_65):
 			J.mc_set(TR_DICT, k_65, v_65)
-			pass
 	J.mc_forEach([["Max HP, damage taken, healing received, minion HP, Command, Endurance", "Azami can, alınan hasar, alınan iyileştirme, hizmetkâr canı, Komuta, Dayanıklılık"]], _f69)
 	J.mc_unshift(TR_RX, [_RE294, "Dayanıklılık: $2. turdan sonra her tur +%$1 hasar, en çok +%$3"])
 	var _f70 = func(_p0 = null):
@@ -536,14 +470,12 @@ static func _top():
 		var v_66 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_66):
 			J.mc_set(TR_DICT, k_66, v_66)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#56"), _f70)
 	var _f71 = func(_p0 = null):
 		var k_67 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_67 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_67):
 			J.mc_set(TR_DICT, k_67, v_67)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#57"), _f71)
 	J.mcall(TR_RX, "unshift", [[_RE295, "Rün: henüz bulunmadı ({t1} ya da {t2})"], [_RE296, "{t1} ({t2})"], [_RE297, "Bir yetenek rünü: {t2} için {t1}$3"], [_RE298, ", bırakan: {t1}"], [_RE299, "Zaten sahip olduğun bir rün ({t1}) $2 kemik tozuna ufalanıyor"], [_RE300, "Kemikhane Kapısı: ölülerinin her birinin çevresinde bir kemik duvar yükseliyor"], [_RE301, "Kan Emme düşmanlarından $1 can çekip tarafına aktarıyor"], [_RE302, "Beyaz Sessizlik: düşmanlar onun içinde donmuş duruyor"], [_RE303, "Beyaz Sessizlik {t1} odağını bozuyor"], [_RE304, "Yıkım Çiçeği: $1 düşman toplam $2 ile patlıyor ve çürüme yayılıyor"], [_RE305, "İlik: öldürmek $1 mana geri veriyor"], [_RE306, "Zincir: ikinci bir beden toplam $1 ile patlıyor"], [_RE307, "Yayılma: {t1} de lanetlendi"], [_RE308, "Derin Lanet: {t1} dirençleri ufalanıyor"], [_RE309, "İkinci Hasat: Biç yeniden hazır"], [_RE310, "Ruh Hasadı: bir Ruh ($1/$2)"], [_RE311, "Buzul: mızrak {t1} hedefine $2 ile saplanıyor"], [_RE312, "Ayaz Çıtırtısı: mızrak yeniden hazır"]])
 	J.mc_unshift(TR_RX, [_RE313, "{t1} ({t2})"])
@@ -606,7 +538,6 @@ static func _top():
 		var v_77 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_77):
 			J.mc_set(TR_DICT, k_77, v_77)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#65"), _f81)
 	J.mcall(TR_RX, "unshift", [[_RE430, "$1 (kritik vuruş)"], [_RE431, "$1 (zamanla hasar)"], [_RE432, "Meydan okuma $1: bu kodu oynayan herkes için aynı vadi"], [_RE433, "Bu oyun $1 meydan okuması"], [_RE434, "Kurallar: {t1}"], [_RE435, "Açık. Nasıl oynadığının isteğe bağlı kaydı (akınlar, ölümler, seçimler, sekme başına süre); yalnızca bu bilgisayarda tutulur, hiçbir yere gönderilmez. $1 akın kaydedildi. Defterin Nasıl oynuyorum sayfası onu okur"], [_RE436, "Kapalı. Nasıl oynadığının isteğe bağlı kaydı (akınlar, ölümler, seçimler, sekme başına süre); yalnızca bu bilgisayarda tutulur, hiçbir yere gönderilmez. $1 akın kaydedildi. Defterin Nasıl oynuyorum sayfası onu okur"], [_RE437, "Gün $1 · Seviye $2 · $3 kapı temizlendi · Kule $4 · Demir Adam, $5 düşüş"], [_RE438, "Gün $1 · Seviye $2 · $3 kapı temizlendi · Kule $4"], [_RE439, "$2 Kodeks sayfasından $1"]])
 	var _f82 = func(_p0 = null):
@@ -813,7 +744,6 @@ static func _top():
 		var v_110 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_110):
 			J.mc_set(TR_DICT, k_110, v_110)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#96"), _f114)
 	var _f115 = func(_p0 = null):
 		var k_111 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
@@ -898,7 +828,6 @@ static func _top():
 		k_124 = J.mc_replace(J.mc_replace(k_124, J.re("\\d+(?:[.,]\\d+)?", "g"), "#"), J.re("^[\\s·.,:;+\\-−–]+|[\\s·.,:;!?\\-–]+$", "g"), "")
 		if not J.mc_has(TR_DICT, k_124):
 			J.mc_set(TR_DICT, k_124, J.mc_replace(J.mc_replace(v_124, J.re("\\d+(?:[.,]\\d+)?", "g"), "#"), J.re("^[\\s·.,:;+\\-−–]+|[\\s·.,:;!?\\-–]+$", "g"), ""))
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#110"), _f128)
 	J.mc_unshift(TR_RX, [_RE953, "Yeni: {t1}. Kodeks'te oku (Önümüzdeki yol)"])
 	var _f129 = func(_p0 = null):
@@ -907,7 +836,6 @@ static func _top():
 		k_125 = J.mc_replace(J.mc_replace(k_125, J.re("\\d+(?:[.,]\\d+)?", "g"), "#"), J.re("^[\\s·.,:;+\\-−–]+|[\\s·.,:;!?\\-–]+$", "g"), "")
 		if not J.mc_has(TR_DICT, k_125):
 			J.mc_set(TR_DICT, k_125, J.mc_replace(J.mc_replace(v_125, J.re("\\d+(?:[.,]\\d+)?", "g"), "#"), J.re("^[\\s·.,:;+\\-−–]+|[\\s·.,:;!?\\-–]+$", "g"), ""))
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#111"), _f129)
 	J.mcall(TR_RX, "unshift", [[_RE954, "2. saf gelecek tur geliyor ($1)"], [_RE955, "Tur tur · $1. tur"], [_RE956, "$1 ikinci evresinin eşiğinde duruyor. Daha aşağı düşmeden önce dönüşünü gösterecek"], [_RE957, "Emanet Taşıyıcısı'nın sancağı $1'i 1 canla ayakta tutuyor"], [_RE958, "$1 Son Ayin'i okuyor: yaşayanlardan $2 kişi iyileşiyor ve bu tur daha aşağı düşmeyecek"], [_RE959, "İkinci saf surdan aşıyor: {t1}"], [_RE960, "$1'in maiyeti cevap veriyor: $2 dövüşe katılıyor"]])
 	var _f130 = func(_p0 = null):
@@ -916,7 +844,6 @@ static func _top():
 		k_126 = J.mc_replace(k_126, J.re("^[\\s·.,:;+\\-−–]+|[\\s·.,:;!?\\-–]+$", "g"), "")
 		if not J.mc_has(TR_DICT, k_126):
 			J.mc_set(TR_DICT, k_126, J.mc_replace(v_126, J.re("^[\\s·.,:;+\\-−–]+|[\\s·.,:;!?\\-–]+$", "g"), ""))
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#112"), _f130)
 	J.mc_unshift(TR_RX, [_RE961, "Sınavlar · bugün denendi"])
 	var _f131 = func(_p0 = null):
@@ -924,7 +851,6 @@ static func _top():
 		var v_127 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_127):
 			J.mc_set(TR_DICT, k_127, v_127)
-			pass
 	J.mc_forEach([["Show:", "Göster:"], ["#/# · complete", "#/# · tamam"]], _f131)
 	var _f132 = func(_p0 = null):
 		var k_128 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
@@ -932,7 +858,6 @@ static func _top():
 		k_128 = J.mc_replace(k_128, J.re("^[\\s·.,:;+\\-−–]+|[\\s·.,:;!?\\-–]+$", "g"), "")
 		if not J.mc_has(TR_DICT, k_128):
 			J.mc_set(TR_DICT, k_128, J.mc_replace(v_128, J.re("^[\\s·.,:;+\\-−–]+|[\\s·.,:;!?\\-–]+$", "g"), ""))
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#113"), _f132)
 	J.mcall(TR_RX, "push", [[_RE962, "$1/$2: {t3}"], [_RE963, "Sonra: {t1}"], [_RE964, "{t1}, {t2}"], [_RE965, "{t1}, seviye $2"], [_RE966, "{t1}, seviye $2, {t3}"], [_RE967, "{t1}, seviye $2, {t3}, {t4}"], [_RE968, "$1, müttefikin"], [_RE969, "$1 çırak"], [_RE970, "Yedek: $1"]])
 	var _f133 = func(_p0 = null):
@@ -941,7 +866,6 @@ static func _top():
 		k_129 = J.mc_replace(k_129, J.re("^[\\s·.,:;+\\-−–]+|[\\s·.,:;!?\\-–]+$", "g"), "")
 		if not J.mc_has(TR_DICT, k_129):
 			J.mc_set(TR_DICT, k_129, J.mc_replace(v_129, J.re("^[\\s·.,:;+\\-−–]+|[\\s·.,:;!?\\-–]+$", "g"), ""))
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#114"), _f133)
 	J.mcall(TR_RX, "push", [[_RE971, "Ganimetleri hâlâ bir sır. İncelemek için onu $1 kez daha yen"], [_RE972, "Ganimetleri hâlâ bir sır. İncelemek için $2 kez daha yen: {t1}"], [_RE973, "{t1} $2 altına yeniden dövüldü"], [_RE974, "{t1} üzerinde bir satır yeniden atıldı"], [_RE975, "Kasa $1 altın ve {t2} veriyor"], [_RE976, "Kasa $1 altın veriyor"], [_RE977, "Uğursuz Çılgınlık: ordun %$1 daha fazla hasarla kabarıyor"], [_RE978, "Otomatik kayıt: açık · son kayıt $1"], [_RE979, "{t1}, gece"]])
 	var _f134 = func(_p0 = null):
@@ -949,7 +873,6 @@ static func _top():
 		var v_130 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_130):
 			J.mc_set(TR_DICT, k_130, v_130)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#115"), _f134)
 	J.mc_unshift(TR_RX, [_RE120, "$1 ya da daha derin bir kapıyı temizle"])
 	var _f135 = func(_p0 = null):
@@ -957,7 +880,6 @@ static func _top():
 		var v_131 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		if not J.mc_has(TR_DICT, k_131):
 			J.mc_set(TR_DICT, k_131, v_131)
-			pass
 	J.mc_forEach(J.data("tr", "TR_DICT+#116"), _f135)
 	J.mc_unshift(TR_RX, [_RE980, "kaydedildi: $1"], [_RE981, "$1 Kalbi ×$2"], [_RE982, "Gönder: $1 ({t2})"])
 	J.mc_push(TR_RX, [_RE983, "$1 → $2: $3 hasar (kritik)"], [_RE984, "$1, $2 için $3 iyileştiriyor"])
@@ -1026,11 +948,8 @@ static func trHitTail(t = null):
 				t = J.mc_slice(t, J.length_((m[0] if m is Array and m.size() > 0 else J.gi(m, 0.0))))
 				hit_ = true
 				break
-				pass
-			pass
 		if not (hit_ is Array or hit_ is Dictionary or (hit_ and hit_ == hit_)):
 			return null
-		pass
 	return out
 
 static var _RE0 = J.re("^Best (\\d+) turns?$", "")

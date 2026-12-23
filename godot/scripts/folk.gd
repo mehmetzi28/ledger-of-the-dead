@@ -8,7 +8,6 @@ extends Node3D
 ## Everything comes from the state (game/living.gd); the only dice are this node's own.
 
 const Model = preload("res://scripts/model.gd")
-const KayKit = preload("res://scripts/kaykit.gd")
 const FigureS = preload("res://scripts/figure.gd")
 const Batch = preload("res://scripts/batch.gd")
 const Dress = preload("res://scripts/dress.gd")

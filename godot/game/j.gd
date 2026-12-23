@@ -55,12 +55,6 @@ static func _lcg_next(_a = null) -> float:
 	lcg = (lcg * 1664525 + 1013904223) & 0xFFFFFFFF
 	return float(lcg) / 4294967296.0
 
-static func seed_dice(n_: int) -> void:
-	lcg = n_ & 0xFFFFFFFF
-	if lcg == 0: lcg = 1
-	_boot()
-	_B["Math"]["random"] = J._lcg_next
-
 static func clock(_a = null) -> float:
 	return now_ms if now_ms >= 0.0 else floor(Time.get_unix_time_from_system() * 1000.0)
 
@@ -94,9 +88,6 @@ static func warn(what: String) -> void:
 	printerr("J: " + what + "  <- " + ", ".join(where))
 
 static func _noop(_a = null, _b = null, _c = null, _d = null) -> Variant: return null
-static func _zero(_a = null, _b = null, _c = null) -> float: return 0.0
-static func _null_fn(_a = null, _b = null) -> Variant: return null
-static func _empty_list(_a = null) -> Array: return []
 static func _set_timeout(_f = null, _ms = null, _a = null) -> float:
 	timers += 1
 	return float(timers)
@@ -117,25 +108,8 @@ static func _ls_key(i = null) -> Variant:
 	return ks[n__] if n__ >= 0 and n__ < ks.size() else null
 static func _ls_len() -> float: return float(store.size())
 
-static var classes := {}
-static func _cl_toggle(c = null, v = null) -> Variant:
-	var on: bool = (not classes.has(c)) if v == null else t(v)
-	if on: classes[c] = true
-	else: classes.erase(c)
-	return on
-static func _cl_contains(c = null) -> bool: return classes.has(c)
-static func _cl_add(c = null) -> Variant:
-	classes[c] = true
-	return null
-static func _cl_remove(c = null) -> Variant:
-	classes.erase(c)
-	return null
-static var app := {}
 static func _by_id(id = null) -> Variant:
-	if id == "app": return app
-	if id == "embers": return {}
 	return null
-static func _match_media(_q = null) -> Dictionary: return {"matches": true}
 static func _create_element(tag = null) -> Dictionary:   # a page element nobody shows (the rules make a few for the browser)
 	return {"tagName": s(tag).to_upper(), "style": {}, "dataset": {}, "appendChild": J._noop, "setAttribute": J._noop, "remove": J._noop,
 		"classList": {"add": J._noop, "remove": J._noop, "toggle": J._noop, "contains": J._noop}}
@@ -146,30 +120,15 @@ static func _console(a = null, b = null, c = null, d = null) -> Variant:
 	printerr(" ".join(parts))
 	return null
 
-# addEventListener, kept as tests/load-game.js keeps it: document's by type, window's as "w:" + type (the tests fire them)
-static var _listeners := {}
-
-## At exit: the page's globals and listeners hold functions that hold their own scripts, so nothing would free them
+## At exit: the globals hold functions that hold their own scripts, so nothing would free them
 ## (the engine then lists those scripts as leaked). The rules can't be used after this.
 static func release() -> void:
 	GLOB.clear()
-	_listeners.clear()
 
-static func _doc_listen(t__ = null, f = null, _o = null) -> Variant:
-	var k := s(t__)
-	if not _listeners.has(k): _listeners[k] = []
-	_listeners[k].append(f)
-	return null
-static func _win_listen(t___ = null, f = null, _o = null) -> Variant:
-	return _doc_listen("w:" + s(t___), f)
 
 static func _boot() -> void:
 	if not _B.is_empty(): return
-	var listeners := _listeners
-	app = {"innerHTML": "", "querySelector": J._null_fn, "querySelectorAll": J._empty_list}
-	GLOB = {"innerWidth": 1200.0, "innerHeight": 800.0, "devicePixelRatio": 1.0, "requestAnimationFrame": J._zero,
-		"matchMedia": J._match_media, "setTimeout": J._set_timeout, "clearTimeout": J._noop, "addEventListener": J._win_listen,
-		"__listeners": listeners, "__css": L_PageCss.CSS}
+	GLOB = {"setTimeout": J._set_timeout}
 	_B = {
 		"Math": {"__name": "Math", "random": J._lcg_next, "round": J.m_round, "floor": J.m_floor, "ceil": J.m_ceil, "abs": J.m_abs,
 			"max": J.m_max_a, "min": J.m_min_a, "pow": J.m_pow, "sqrt": J.m_sqrt, "sign": J.m_sign, "trunc": J.m_trunc,
@@ -187,9 +146,8 @@ static func _boot() -> void:
 		"console": {"log": J._console, "info": J._console, "warn": J._console, "error": J._console},
 		"localStorage": {"getItem": J._ls_get, "setItem": J._ls_set, "removeItem": J._ls_remove, "clear": J._ls_clear, "key": J._ls_key,
 			"length": JGetter.new(J._ls_len)},
-		"document": {"body": {"classList": {"toggle": J._cl_toggle, "contains": J._cl_contains, "add": J._cl_add, "remove": J._cl_remove},
-			"insertAdjacentHTML": J._noop}, "activeElement": null, "getElementById": J._by_id, "addEventListener": J._doc_listen,
-			"execCommand": J._noop, "createElement": J._create_element, "head": {"appendChild": J._noop}},
+		"document": {"body": {"appendChild": J._noop}, "getElementById": J._by_id, "execCommand": J._noop, "createElement": J._create_element,
+			"head": {"appendChild": J._noop}},
 		"navigator": {},
 		"URL": {"createObjectURL": J._noop, "revokeObjectURL": J._noop},
 		"Set": {"__name": "Set"}, "Map": {"__name": "Map"}, "RegExp": {"__name": "RegExp"}, "Error": {"__name": "Error"},
@@ -353,14 +311,6 @@ static func eq(a, b) -> bool:   # ===
 	if (ta == TYPE_FLOAT and tb == TYPE_INT) or (ta == TYPE_INT and tb == TYPE_FLOAT): return float(a) == float(b)
 	return false
 
-static func leq(a, b) -> bool:   # ==
-	if a == null or b == null: return a == null and b == null
-	var ta := typeof(a)
-	var tb := typeof(b)
-	if ta == tb or ta == TYPE_ARRAY or tb == TYPE_ARRAY or ta == TYPE_DICTIONARY or tb == TYPE_DICTIONARY or ta == TYPE_OBJECT or tb == TYPE_OBJECT:
-		return eq(a, b)
-	return n(a) == n(b)
-
 static func _cmp_prim(a, b) -> int:   # -2: incomparable (NaN)
 	if typeof(a) == TYPE_STRING and typeof(b) == TYPE_STRING:
 		return -1 if a < b else (1 if a > b else 0)
@@ -402,8 +352,6 @@ static func u32(v) -> int: return i32(v) & 0xFFFFFFFF
 static func bor(a, b) -> float: return float(i32(i32(a) | i32(b)))
 static func band(a, b) -> float: return float(i32(i32(a) & i32(b)))
 static func bxor(a, b) -> float: return float(i32(i32(a) ^ i32(b)))
-static func bnot(a) -> float: return float(i32(~i32(a)))
-static func shl(a, b) -> float: return float(i32((i32(a) << (u32(b) & 31)) & 0xFFFFFFFF))
 static func shr(a, b) -> float: return float(i32(a) >> (u32(b) & 31))
 static func ushr(a, b) -> float: return float(u32(a) >> (u32(b) & 31))
 
@@ -454,16 +402,11 @@ static func m_random() -> float:
 	return 0.0 if v == null else n(v)   # a stub that returns null: null * 100 is 0 in JavaScript
 static func m_sin(x = null) -> float: return sin(n(x))
 static func m_cos(x = null) -> float: return cos(n(x))
-static func m_tan(x = null) -> float: return tan(n(x))
-static func m_atan(x = null) -> float: return atan(n(x))
-static func m_atan2(a = null, b = null) -> float: return atan2(n(a), n(b))
 static func m_exp(x = null) -> float: return exp(n(x))
 static func m_log(x = null) -> float:
 	var v := n(x)
 	if v < 0: return NAN
 	return log(v) if v > 0 else -INF
-static func m_log2(x = null) -> float: return m_log(x) / log(2.0)
-static func m_log10(x = null) -> float: return m_log(x) / log(10.0)
 static func m_cbrt(x = null) -> float:
 	var v := n(x)
 	return -pow(-v, 1.0 / 3.0) if v < 0 else pow(v, 1.0 / 3.0)
@@ -603,18 +546,6 @@ static func has_key(o, k) -> bool:   # k in o
 
 static func getter(f) -> JGetter: return JGetter.new(f)
 
-static func instance_of(a, b) -> bool:
-	if typeof(b) != TYPE_DICTIONARY: return false
-	var _mv13 = b.get("__name", "")
-	if _mv13 == "Array": return typeof(a) == TYPE_ARRAY
-	elif _mv13 == "Object": return typeof(a) == TYPE_DICTIONARY or typeof(a) == TYPE_ARRAY or typeof(a) == TYPE_OBJECT
-	elif _mv13 == "Set": return typeof(a) == TYPE_OBJECT and a is JSet
-	elif _mv13 == "Map": return typeof(a) == TYPE_OBJECT and a is JMap
-	elif _mv13 == "RegExp": return typeof(a) == TYPE_OBJECT and a is JRe
-	elif _mv13 == "Date": return typeof(a) == TYPE_OBJECT and a is JDate
-	elif _mv13 == "Error": return typeof(a) == TYPE_DICTIONARY and a.has("__error")
-	return false
-
 static func _mk(v) -> Variant:   # a Set/Map key (SameValueZero: every number a float)
 	if typeof(v) == TYPE_INT: return float(v)
 	return v
@@ -695,15 +626,6 @@ static func obj_spread(parts: Array) -> Dictionary:
 			for i in p.length(): r[str(i)] = p[i]
 	return r
 
-static func omit(o, taken: Array) -> Dictionary:
-	var r := {}
-	if typeof(o) == TYPE_DICTIONARY:
-		for k in o:
-			if not taken.has(k): r[k] = gi(o, k)
-	return r
-
-static func to_object(x = null) -> Variant: return {} if x == null else x
-
 # ------------------------------------------------------------------ arrays and iteration
 static func is_array(x = null) -> bool: return typeof(x) == TYPE_ARRAY
 
@@ -756,8 +678,6 @@ static func rest_args(a: Array) -> Array:
 	while not r.is_empty() and r.back() == null: r.pop_back()
 	return r
 
-static func spread_arg(a: Array) -> Variant: return a[0] if a.size() > 0 else null
-
 static func slice(o, i) -> Variant: return mc_slice(o, i)
 
 static func _args(list: Array) -> Array:   # the arguments passed, up to the first NA
@@ -798,10 +718,6 @@ static func fcall(f, args: Array) -> Variant:   # f(...args)
 	var k := c.get_argument_count()
 	if args.size() > k: return c.callv(args.slice(0, k))
 	return c.callv(args)
-
-static func apply(f, args) -> Variant: return fcall(f, to_array(args))
-
-static func new_call(f, args: Array) -> Variant: return fcall(f, args)
 
 static var _MT := {}
 static func _methods() -> Dictionary:
@@ -1747,7 +1663,6 @@ static func parse_float(x = null) -> float:
 	if t_.ends_with("Infinity"): return -INF if t_.begins_with("-") else INF
 	return t_.to_float()
 
-static func is_nan_(x = null) -> bool: return is_nan(n(x))
 static func is_na(x = null) -> bool: return typeof(x) == TYPE_STRING and x == NA
 static func is_finite_(x = null) -> bool:
 	var v := n(x)

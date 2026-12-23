@@ -18,11 +18,6 @@ var _gd: Script = null   # the rules' runtime (res://game/j.gd)
 var _gd_bridge = null
 
 
-## The folder that holds the godot project (the repository while developing).
-func repo_root() -> String:
-	return ProjectSettings.globalize_path("res://").path_join("..").simplify_path()
-
-
 const ORDER := "res://game/rules_order.gd"
 var _bg := false
 
@@ -81,11 +76,6 @@ func start() -> bool:
 	engine = "gdscript"
 	ready_ok = true
 	preload("res://scripts/gothic.gd").tr_table = load("res://game/tr.gd")
-	# R55: native screens where the client has them (screens.gd), unless --pages asks for every page as HTML
-	var nat := {"cmd": "native", "v": not ("--pages" in OS.get_cmdline_user_args())}
-	if log_file:
-		log_file.store_line(JSON.stringify(nat))
-	_gd.mcall(_gd_bridge, "handle", [_gd.json_parse(JSON.stringify(nat))])
 	return true
 
 

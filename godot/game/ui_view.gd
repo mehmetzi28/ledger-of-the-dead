@@ -22,7 +22,6 @@ static func trCore(t = null):
 	if ((v == null) and J.mc_test(_RE0, key)):
 		v = J.mc_get(L_Tr.TR_DICT, (J.mc_toUpperCase((key[0] if key is Array and key.size() > 0 else J.gi(key, 0.0))) + J.s(J.mc_slice(key, 1.0))))
 		low = (v != null)
-		pass
 	if (v == null):
 		return null
 	v = trFill(key, v, nums)
@@ -65,9 +64,6 @@ static func trFill(key = null, v = null, nums = null):
 		return J.mc_shift(J.gi(q, J.gi(vk, _t10)))
 	return J.mc_replace(v, J.re("#", "g"), _f9)
 
-static func phoneW():
-	return (J.le(J.get_global("innerWidth"), 600.0) if J.t(J.eq(J.typeof_global("innerWidth"), "number")) else J.eq(J.typeof_global("innerWidth"), "number"))
-
 static var _DOTS := RegEx.create_from_string("(?<![.])[.][.](?![.])")
 
 static func trText(s = null):
@@ -81,7 +77,6 @@ static func trText(s = null):
 		v = _DOTS.sub(v, ".", true)   # a Turkish line that ends in a full stop where the English one already had one ("bekliyor..")
 	if J.gt((TR_MEMO.get("size") if TR_MEMO is Dictionary else J.g(TR_MEMO, "size")), 20000.0):
 		J.mc_clear(TR_MEMO)
-		pass
 	J.mc_set(TR_MEMO, s, v)
 	return v
 
@@ -107,7 +102,6 @@ static func trEnding(w = null, suf = null, pc_ = null):
 	var c = J.mc_replace(J.mc_replace(J.mc_replace(J.mc_replace(suf, J.re("[ıuü]", "g"), "i"), J.re("a", "g"), "e"), J.re("t(?=e)", "g"), "d"), _RE3, "d")
 	if J.mc_startsWith(c, "ti"):
 		c = ("d" + J.s(J.mc_slice(c, 1.0)))
-		pass
 	if not J.t(J.gi(fam, c)):
 		return null
 	c = J.mc_replace(J.mc_replace(J.mc_replace(c, _RE4, ""), _RE5, ""), _RE6, "")
@@ -269,8 +263,6 @@ static func trText1(s = null):
 		var r2 = J.mc_replace(core, J.re("\\((vanguard|striker|mender|reaper)(, gear-bearer)?\\)", "g"), _f1)
 		if (not J.eq(r2, core)):
 			v = r2
-			pass
-		pass
 	if v == null and core is String and (core.contains(". ") or (core.contains(": ") and core.length() > 60)):   # sentences the dictionary all knows, before a wide pattern swallows several of them
 		var known := []
 		for p in core.split(". "):
@@ -302,9 +294,7 @@ static func trText1(s = null):
 				if (r != null):
 					v = r
 					break
-					pass
 				continue
-				pass
 			if (g is Array or g is Dictionary or (g and g == g)):
 				var _f3 = func(_x_1 = null, n = null):
 					return trText((J.gi(g, J.n(n)) if J.t(J.gi(g, J.n(n))) else ""))
@@ -312,9 +302,6 @@ static func trText1(s = null):
 					return (J.gi(g, J.n(n_1)) if J.t(J.gi(g, J.n(n_1))) else "")
 				v = J.mc_replace(J.mc_replace(rep, J.re("\\{t(\\d)\\}", "g"), _f3), J.re("\\$(\\d)", "g"), _f4)
 				break
-				pass
-			pass
-		pass
 	if (v == null):
 		var i = J.mc_indexOf(core, ": ")
 		if (J.gt(i, 0.0) and J.lt(i, 40.0)):
@@ -324,13 +311,8 @@ static func trText1(s = null):
 				var t = trText(b_1)
 				if (not J.eq(t, b_1)):
 					tb = t
-					pass
-				pass
 			if (tb != null):
 				v = ((J.s(trText(J.mc_slice(core, 0.0, i))) + ": ") + J.s(tb))
-				pass
-			pass
-		pass
 	if ((v == null) and J.mc_includes(core, ". ")):
 		var P_ = J.mc_split(core, ". ")
 		var out = []
@@ -343,42 +325,27 @@ static func trText1(s = null):
 				break
 			var hit_ = null
 			var j = (float(P_.size()) if P_ is Array else J.length_(P_))
-			var _first6 = true
-			while true:
-				if not _first6:
-					j = J.n(j) + -1.0
-					pass
-				_first6 = false
-				if not (J.gt(j, i_1)):
-					break
+			while J.gt(j, i_1):
 				hit_ = trCore(J.mc_join(J.mc_slice(P_, i_1, j), ". "))
 				if (hit_ != null):
 					break
-					pass
-				pass
+				j = J.n(j) + -1.0
 			if (hit_ != null):
 				J.mc_push(out, hit_)
 				changed = true
 				i_1 = j
-				pass
 			else:
 				var t_1 = trText(J.gi(P_, i_1))
 				if (not J.eq(t_1, J.gi(P_, i_1))):
 					changed = true
-					pass
 				J.mc_push(out, t_1)
 				i_1 = J.n(i_1) + 1.0
-				pass
-			pass
 		if (changed is Array or changed is Dictionary or (changed and changed == changed)):
 			v = J.mc_join(out, ". ")
-			pass
-		pass
 	if (v == null):
 		for sep in J.iter([" · ", "; ", ", ", ": "]):
 			if not J.mc_includes(core, sep):
 				continue
-				pass
 			var parts = _whole_parens(J.mc_split(core, sep), sep)
 			if parts.size() < 2:   # every cut fell inside brackets: the line is one piece
 				continue
@@ -390,9 +357,6 @@ static func trText1(s = null):
 			if J.mc_some(out_1, _f8):
 				v = J.mc_join(out_1, sep)
 				break
-				pass
-			pass
-		pass
 	if (v == null):
 		var k = J.mc_match(core, _RE12)
 		if (k is Array or k is Dictionary or (k and k == k)):
@@ -404,9 +368,6 @@ static func trText1(s = null):
 					num = "%" + num.left(-1) if num.left(1).is_valid_int() else num.left(1) + "%" + num.substr(1, num.length() - 2)
 					return J.s(pre) + num + " " + J.s(r_1) + J.s(post)
 				v = (r_1 if J.mc_startsWith(r_1, (k[1] if k is Array and k.size() > 1 else J.gi(k, 1.0))) else ((J.s((k[1] if k is Array and k.size() > 1 else J.gi(k, 1.0))) + " ") + J.s(r_1)))
-				pass
-			pass
-		pass
 	if v is String and pre is String and pre != "" and pre.right(1) in ["+", "-", "−"] and core is String and core.left(1).is_valid_int():   # Turkish may open with the place ("Batık Kripta'da %10 hasar"): the sign stays on its number
 		var at := _NUM_AT.search(v)
 		if at != null and at.get_start(1) > 0:
@@ -421,91 +382,38 @@ static func _whole_parens(parts: Array, sep: String) -> Array:   # "Grave-bound 
 		else: out.append(p)
 	return out if out.is_empty() or out[-1].count("(") <= out[-1].count(")") else parts   # a bracket that never closes: cut as before
 
-static func trDom(root = null):
-	if (((not J.eq((L_Scenes.VIEW.get("lang") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "lang")), "tr")) or not (root is Array or root is Dictionary or (root and root == root))) or (not J.eq(J.typeof_(J.g(J.builtin("document"), "createTreeWalker")), "function"))):
-		return null
-	var w = J.call_static("document", "createTreeWalker", [root, 4.0])
-	var n = null
-	while true:
-		var _t2 = J.mcall(w, "nextNode", [])
-		n = _t2
-		if not ((_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2))):
-			break
-		var v = (n.get("nodeValue") if n is Dictionary else J.g(n, "nodeValue"))
-		if J.mc_test(_RE1, v):
-			var t = trText(v)
-			if (not J.eq(t, v)):
-				if n is Dictionary: n["nodeValue"] = t
-				else: J.sk(n, "nodeValue", t)
-				pass
-			pass
-		pass
-	var _f3 = func(el = null):
-		for a in J.iter(["title", "aria-label", "placeholder"]):
-			var v_1 = J.mcall(el, "getAttribute", [a])
-			if (v_1 is Array or v_1 is Dictionary or (v_1 and v_1 == v_1)):
-				var t_1 = trText(v_1)
-				if (not J.eq(t_1, v_1)):
-					J.mcall(el, "setAttribute", [a, t_1])
-					pass
-				pass
-			pass
-	J.mc_forEach(J.mcall(root, "querySelectorAll", ["[title],[aria-label],[placeholder]"]), _f3)
-
 static func saveView():
 	var _xs1 = J.exc_save()
 	J.call_static("localStorage", "setItem", ["lotd-view", J.call_static("JSON", "stringify", [L_Scenes.VIEW])])
-	pass
 	if J.exc != null:
 		var _e = J.exc_take()
-		pass
 	J.exc_restore(_xs1)
-
-static func applyView():
-	var c = J.g(J.g(J.builtin("document"), "body"), "classList")
-	J.mcall(c, "toggle", ["compact", J.eq((L_Scenes.VIEW.get("size") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "size")), (-1.0))])
-	J.mcall(c, "toggle", ["ts1", J.eq((L_Scenes.VIEW.get("size") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "size")), 1.0)])
-	J.mcall(c, "toggle", ["ts2", J.eq((L_Scenes.VIEW.get("size") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "size")), 2.0)])
-	J.mcall(c, "toggle", ["ts3", J.eq((L_Scenes.VIEW.get("size") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "size")), 3.0)])
-	J.mcall(c, "toggle", ["calm", (L_Scenes.VIEW.get("calm") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "calm"))])
-	J.mcall(c, "toggle", ["hc", (L_Scenes.VIEW.get("hc") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "hc"))])
-	J.mcall(c, "toggle", ["nobg", (L_Scenes.VIEW.get("nobg") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "nobg"))])
-	J.mcall(c, "toggle", ["lite", L_Scenes.fxLight()])
 
 static func downloadSave():
 	var _xs1 = J.exc_save()
 	var code = L_GamePlayer.exportCode()
-	pass
 	if J.exc == null:
 		if not (code is Array or code is Dictionary or (code and code == code)):
 			return false
-		pass
 		if J.exc == null:
 			var url = J.call_static("URL", "createObjectURL", [J.new_obj("Blob", [[code], {"type": "text/plain"}])])
 			var a = J.call_static("document", "createElement", ["a"])
-			pass
 			if J.exc == null:
 				if a is Dictionary: a["href"] = url
 				else: J.sk(a, "href", url)
-				pass
 				if J.exc == null:
-					if a is Dictionary: a["download"] = (((("ledger-of-the-dead-day" + J.s((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))) + "-lv") + J.s(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl"))) + ".txt")
-					else: J.sk(a, "download", (((("ledger-of-the-dead-day" + J.s((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))) + "-lv") + J.s(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl"))) + ".txt"))
-					pass
+					if a is Dictionary: a["download"] = (((("ledger-of-the-dead-day" + J.s(L_GameData.S.get("day"))) + "-lv") + J.s(J.g(L_GameData.S.get("player"), "lvl"))) + ".txt")
+					else: J.sk(a, "download", (((("ledger-of-the-dead-day" + J.s(L_GameData.S.get("day"))) + "-lv") + J.s(J.g(L_GameData.S.get("player"), "lvl"))) + ".txt"))
 					if J.exc == null:
 						J.mcall(J.g(J.builtin("document"), "body"), "appendChild", [a])
-						pass
 						if J.exc == null:
 							J.mcall(a, "click", [])
-							pass
 							if J.exc == null:
 								J.mcall(a, "remove", [])
-								pass
 								if J.exc == null:
 									var _f2 = func():
 										return J.call_static("URL", "revokeObjectURL", [url])
 									J.fcall(J.get_global("setTimeout"), [_f2, 2000.0])
-									pass
 									if J.exc == null:
 										return true
 	if J.exc != null:
