@@ -632,7 +632,7 @@ static func _top():
 			J.fcall(ok_2, [(J.mc_test(_RE17, h_4) if (_t67 is Array or _t67 is Dictionary or (_t67 and _t67 == _t67)) else _t67)])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "market"
 			else: J.sk(L_UiIcons.ui, "tab", "market")
-			J.fcall(ok_2, [J.mc_test(_RE16, J.fcall(renderAll_2, ["the Necropolis"])), "R40: Buildings in the Necropolis"])
+			J.fcall(ok_2, [J.mc_test(J.re("data-k=\"h-necro\"", ""), J.fcall(renderAll_2, ["the Town page"])), "the Town page is open"])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
 			else: J.sk(L_UiIcons.ui, "tab", "gates")
 			var _f68 = func(t_1 = null):

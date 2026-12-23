@@ -615,7 +615,7 @@ static func _top():
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
 			else: J.sk(L_UiIcons.ui, "tab", "gates")
 			var h_11 = J.fcall(renderAll[0], ["tabs"])
-			J.fcall(ok[0], [LT_GameTests.says(h_11, ["The Necropolis"]), "the tab hint stays out of the name"])
+			J.fcall(ok[0], [LT_GameTests.says(h_11, ["Market"]), "the tab hint stays out of the name"])
 			J.mc_keys(L_UiInput.ACTIONS)
 			h_11 = J.fcall(renderAll[0], ["keys"])
 			J.mc_keys(L_UiInput.ACTIONS)

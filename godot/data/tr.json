@@ -7,8 +7,8 @@
   "an apprentice works it": "bir çırak uğraşıyor",
   "bonus": "ikramiye",
   "The other skills": "Öteki yetenekler",
-  "In town: the five homes": "Kasabada: beş ana sayfa",
-  "In town: the home's pages": "Kasabada: ana sayfanın sekmeleri",
+  "In town: the ten pages": "Kasabada: on sayfa",
+  "In town: the parts of a page": "Kasabada: sayfanın bölümleri",
   "The page's main button": "Sayfanın ana düğmesi",
   "# gold + # dust": "# altın + # toz",
   "# gold": "# altın",
@@ -839,7 +839,7 @@
   "(It whimpers, and the gate behind it falls open.)": "(İnler ve ardındaki kapı açılır.)",
   "(The Hound lowers three heads and breathes sulphur.)": "(Tazı üç başını eğer ve kükürt solur.)",
   "A Commander": "Bir Komutan",
-  "The Necropolis has opened its Buildings page: build up the necropolis and fuse minions in the Flesh Pit. A bounty board in the side panel now posts three contracts every dawn": "Bir Nekropol sayfası belirdi: nekropolü inşa et ve Et Çukuru'nda hizmetkârları birleştir. Yan paneldeki ödül panosu artık her şafak üç sözleşme asıyor",
+  "The Necropolis has opened its Buildings page: build up the necropolis and fuse minions in the Flesh Pit. A bounty board in the side panel now posts three contracts every dawn": "Bir Kasaba sayfası belirdi: nekropolü inşa et ve Et Çukuru'nda hizmetkârları birleştir. Yan paneldeki ödül panosu artık her şafak üç sözleşme asıyor",
   "A bad one": "Kötü bir haber",
   "A blood shrine": "Bir kan tapınağı",
   "A bloodied arch": "Kanlı bir kemer",
@@ -893,7 +893,7 @@
   "After a room, every foe that fell leaves a body. Raising one costs mana and can fail: the chance starts at #% and rises with Will (#% a point), your level above the body's, gear, the Ossuary and Master of Bones. Deeper ranks are harder to raise; elites cost #% and bosses #%. Odds stay between #% and #% (#% with salts)": "Bir odadan sonra düşen her düşman bir ceset bırakır. Birini diriltmek mana harcar ve başarısız olabilir: şans %#'te başlar ve İrade (puan başına %#), cesedin üstündeki seviyen, teçhizat, Kemiklik ve Kemiklerin Efendisi ile artar. Derin rütbeleri diriltmek daha zordur; seçkinler %#, bosslar %# düşürür. Şans %# ile %# arasında kalır (tuzla %#)",
   "After each gate room you choose the next from two or three doors. The first is always an ordinary fight; the room before the boss leads only to the boss": "Her kapı odasından sonra sonrakini iki ya da üç kapı arasından seçersin. İlki her zaman sıradan bir dövüştür; bosstan önceki oda yalnızca bossa çıkar",
   "After the tanner the book passed from hand to hand, and every keeper left something behind: a warden at a door, a knight at a fire, a bishop and his choir. The gates of the valley are not dungeons. They are the graves of the Ledger's keepers": "Tabaktan sonra kitap elden ele geçti ve her bekçi geride bir şey bıraktı: bir kapıda bir muhafız, bir ateşte bir şövalye, bir piskopos ve korosu. Vadinin kapıları zindan değil. Onlar Defterin bekçilerinin mezarları",
-  "After your first clear (or level #) a Necropolis and a bounty board appear: buildings, fusion and daily contracts": "İlk temizlemenden (ya da seviye #'den) sonra bir Nekropol sayfası ve ödül panosu belirir: binalar, birleştirme ve günlük sözleşmeler",
+  "After your first clear (or level #) a Necropolis and a bounty board appear: buildings, fusion and daily contracts": "İlk temizlemenden (ya da seviye #'den) sonra bir Kasaba sayfası ve ödül panosu belirir: binalar, birleştirme ve günlük sözleşmeler",
   "All": "Tümü",
   "All damage dealt by you and your minions is increased by #%": "Senin ve hizmetkârlarının verdiği tüm hasar %# artar",
   "All the old masters": "Bütün eski efendiler",
@@ -948,8 +948,8 @@
   "At level # or after your first clear: buildings, the Flesh Pit and three daily contracts": "Seviye #'de ya da ilk temizlemenden sonra: binalar, Et Çukuru ve üç günlük sözleşme",
   "At level # or after your first clear: buildings, the Flesh Pit, the Reserve (a row of # places for spare minions) and three daily contracts": "Seviye #'de ya da ilk temizlemenden sonra: binalar, Et Çukuru, Yedek (fazla hizmetkârlar için # yerlik bir yedek sırası) ve üç günlük sözleşme",
   "At level # or once you have bone dust: break spare gear into dust and add bonus lines": "Seviye #'de ya da kemik tozun olunca: yedek teçhizatı toza çevir ve ek satırlar ekle",
-  "At level # the Old Shrine (the Necropolis) takes an oath: Honored One or Dishonored One, each with a gift and a price": "Seviye #'de Eski Tapınak (Nekropol sayfası) bir ant kabul eder: Onurlu ya da Onursuz, her birinin bir armağanı ve bedeli var",
-  "At level # the Old Shrine on the Necropolis takes an oath: Honored One or Dishonored One. Each path gives a bonus and takes something in return": "Seviye #'de Nekropol sayfasındaki Eski Tapınak bir ant kabul eder: Onurlu ya da Onursuz. Her yol bir bonus verir ve karşılığında bir şey alır",
+  "At level # the Old Shrine (the Temple page) takes an oath: Honored One or Dishonored One, each with a gift and a price": "Seviye #'de Eski Tapınak (Tapınak sayfası) bir ant kabul eder: Onurlu ya da Onursuz, her birinin bir armağanı ve bedeli var",
+  "At level # the Old Shrine on the Temple page takes an oath: Honored One or Dishonored One. Each path gives a bonus and takes something in return": "Seviye #'de Tapınak sayfasındaki Eski Tapınak bir ant kabul eder: Onurlu ya da Onursuz. Her yol bir bonus verir ve karşılığında bir şey alır",
   "At level # you can choose an ultimate on the Skills page. Soul Siphon, elites and bosses give Souls; with five, press R in battle to unleash it": "Seviye #'de Yetenekler sayfasından bir nihai seçebilirsin. Ruh Emme, seçkinler ve bosslar Ruh verir; beş tane olunca savaşta salıvermek için R'ye bas",
   "At level #: one fight per floor and a unique on every tenth floor": "Seviye #'de: kat başına bir dövüş ve her onuncu katta bir eşsiz",
   "At the end of each turn you and your minions heal #% of max HP": "Her turun sonunda sen ve hizmetkârların azami canın %#'i kadar iyileşir",
@@ -1021,6 +1021,7 @@
   "Build": "İnşa et",
   "Build up the necropolis. Each building has # levels and its bonus lasts for the rest of this game. The higher levels need bone dust, which you get by salvaging gear on the Gear page": "Nekropolü inşa et. Her binanın # seviyesi var ve bonusu bu oyunun geri kalanında sürer. Yüksek seviyeler, Teçhizat sayfasında teçhizat parçalayarak elde ettiğin kemik tozu ister",
   "Buildings": "Binalar",
+  "Defences": "Savunma",
   "Bulwark": "Siper",
   "Burn bright... it is over so quickly": "Parlak yan... öyle çabuk bitiyor ki",
   "Burning": "Yanıyor",
@@ -1310,7 +1311,7 @@
   "From Venomous minions and the Grave Gas upgrade of Corpse Explosion. #% of the poisoner's attack (Grave Gas: #% of your Siphon) each turn for # turns": "Zehirli hizmetkârlardan ve Ceset Patlaması'nın Mezar Gazı yükseltmesinden. # tur boyunca her tur zehirleyenin saldırısının %#'i (Mezar Gazı: Emmenin %#'i)",
   "From a Cinder Wave. #% of the boss's attack each turn for # turns": "Bir Kor Dalgası'ndan. # tur boyunca her tur bossun saldırısının %#'i",
   "From an enemy striker's crit. #% of its attack each turn for # turns": "Bir düşman vurucunun kritiğinden. # tur boyunca her tur saldırısının %#'i",
-  "From level # the Old Shrine on the Necropolis takes an oath. Devotion grows with the days you keep it: the gift grows x# after # days and x# after #; the price stays as it is. Renouncing costs # gold per level and starts devotion over. Swearing and renouncing happen in town": "Seviye #'den itibaren Nekropol sayfasındaki Eski Tapınak bir ant kabul eder. Bağlılık tuttuğun günlerle büyür: armağan # gün sonra x#, # gün sonra x# büyür; bedel olduğu gibi kalır. Vazgeçmek seviye başına # altına mal olur ve bağlılığı sıfırlar. Ant içmek ve vazgeçmek kasabada olur",
+  "From level # the Old Shrine on the Temple page takes an oath. Devotion grows with the days you keep it: the gift grows x# after # days and x# after #; the price stays as it is. Renouncing costs # gold per level and starts devotion over. Swearing and renouncing happen in town": "Seviye #'den itibaren Tapınak sayfasındaki Eski Tapınak bir ant kabul eder. Bağlılık tuttuğun günlerle büyür: armağan # gün sonra x#, # gün sonra x# büyür; bedel olduğu gibi kalır. Vazgeçmek seviye başına # altına mal olur ve bağlılığı sıfırlar. Ant içmek ve vazgeçmek kasabada olur",
   "From level #, choose one ultimate on the Skills page (switch for free in town). With # Souls, unleash it in battle with R; it uses your turn and all your Souls": "Seviye #'den itibaren Yetenekler sayfasından bir nihai seç (kasabada bedava değiştir). # Ruh ile savaşta R ile salıver; turunu ve tüm Ruhlarını harcar",
   "From the Hymn of Silence. Your skills cannot be used for # turns": "Sessizlik İlahisi'nden. Yeteneklerin # tur kullanılamaz",
   "Frozen": "Donmuş",
@@ -2157,7 +2158,7 @@
   "You have # watches": "# nöbetin var",
   "You have a skill point": "Bir yetenek puanın var",
   "You have cleared a gate, so its card now offers Hard difficulty: stronger foes for more XP, gold and gear. Clear each level to open the next. On a cursed day the two stack": "Bir kapıyı temizledin, bu yüzden kartı artık Zor zorluğu sunuyor: daha çok TP, altın ve teçhizat için daha güçlü düşmanlar. Sonrakini açmak için her seviyeyi temizle. Lanetli bir günde ikisi üst üste biner",
-  "You have kept your oath long enough: its blessing is now active. The Old Shrine on the Necropolis shows what it does": "Antını yeterince uzun tuttun: kutsaması artık etkin. Nekropol sayfasındaki Eski Tapınak ne yaptığını gösterir",
+  "You have kept your oath long enough: its blessing is now active. The Old Shrine on the Temple page shows what it does": "Antını yeterince uzun tuttun: kutsaması artık etkin. Tapınak sayfasındaki Eski Tapınak ne yaptığını gösterir",
   "You have slain a secret master of the gate": "Kapının gizli bir efendisini öldürdün",
   "You have written more names than the valley has living people. Some nights you take the Ledger out just to read them, the way other people read letters from home. You have started to forget which of them you knew in life": "Vadide yaşayan insandan daha fazla isim yazdın. Bazı geceler Defteri sadece onları okumak için çıkarıyorsun, başkalarının evden gelen mektupları okuduğu gibi. Hangilerini hayattayken tanıdığını unutmaya başladın",
   "You hold # ward": "# kalkanın var",
@@ -2255,7 +2256,7 @@
   "# went to the Reserve: your army is full": "# tanesi Yedeğe gitti: ordun dolu",
   "# wait at the gate: your army and Reserve are full": "# tanesi kapıda bekliyor: ordun ve Yedek dolu",
   "Your army list now has a Reserve below it: places for minions you want to keep but not take along. Minions in the Reserve do not fight or grow. Moving one in or out is free, in town. When your army is full, a raised body can go straight to the Reserve": "Ordu listenin altında artık bir Yedek var: tutmak isteyip yanına almadığın hizmetkârlar için bir yedek sırası. Yedekteki hizmetkârlar savaşmaz ve gelişmez. Birini içeri ya da dışarı almak kasabada bedavadır. Ordun doluyken diriltilen bir ceset doğrudan Yedeğe gidebilir",
-  "Opens with the Necropolis: # places, +# per Crypt level. Minions in the Reserve do not fight, take damage or earn XP, and keep their gear. Moving one is free, in town; a full army can raise straight into it": "Nekropol sayfasıyla açılır: # yer, Kripta seviyesi başına +#. Yedekteki hizmetkârlar savaşmaz, hasar almaz, TP kazanmaz ve teçhizatlarını korur. Birini taşımak kasabada bedavadır; dolu bir ordu doğrudan oraya diriltebilir",
+  "Opens with the Town page: # places, +# per Crypt level. Minions in the Reserve do not fight, take damage or earn XP, and keep their gear. Moving one is free, in town; a full army can raise straight into it": "Kasaba sayfasıyla açılır: # yer, Kripta seviyesi başına +#. Yedekteki hizmetkârlar savaşmaz, hasar almaz, TP kazanmaz ve teçhizatlarını korur. Birini taşımak kasabada bedavadır; dolu bir ordu doğrudan oraya diriltebilir",
   "A raid is an order for tonight: the squad fights the rest of today's runs with you and marches when the day ends. Odds are taken then, from whoever is left. Cancel any time before nightfall. Reserve minions can march too. Away overnight, each keeps its place in the army or the Reserve": "Akın bu gecenin emridir: bölük bugünün kalan seferlerinde seninle savaşır ve gün bitince yürür. Şans o an, geriye kim kaldıysa ondan hesaplanır. Gece çökmeden istediğin an iptal et. Yedekteki hizmetkârlar da yürüyebilir. Gece uzaktayken her biri orduda ya da Yedekte kendi yerini korur",
   "Order the raid for tonight · #% odds": "Akını bu geceye emret · %# şans",
   "War table · # tonight": "Savaş masası · bu gece #",
@@ -2334,7 +2335,7 @@
   "By order of the Inquisition this house is to be burned, with every name in it": "Engizisyonun emriyle bu ev, içindeki her isimle birlikte yakılacak",
   "Write me down, then. Others will come to read it": "Yaz o zaman beni. Okumaya başkaları gelecek",
   "A siege is coming": "Bir kuşatma geliyor",
-  "The living march on the necropolis tomorrow at dusk. When the day ends you defend it in three waves. Each building lends a perk (the Necropolis), and a raid ordered for tonight marches before they come. Hold, and the town pays; fall, and a building burns until you repair it": "Yaşayanlar yarın alacakaranlıkta nekropole yürüyor. Gün bitince onu üç dalgada savunursun. Her bina bir avantaj verir (Nekropol sayfası) ve bu geceye emredilen akın onlar gelmeden yürür. Dayanırsan kasaba öder; düşersen sen onarana dek bir bina yanar",
+  "The living march on the necropolis tomorrow at dusk. When the day ends you defend it in three waves. Each building lends a perk (the Town page), and a raid ordered for tonight marches before they come. Hold, and the town pays; fall, and a building burns until you repair it": "Yaşayanlar yarın alacakaranlıkta nekropole yürüyor. Gün bitince onu üç dalgada savunursun. Her bina bir avantaj verir (Kasaba sayfası) ve bu geceye emredilen akın onlar gelmeden yürür. Dayanırsan kasaba öder; düşersen sen onarana dek bir bina yanar",
   "A pedlar who still trades with you at the back gate would not meet your eyes tonight. The town has been counting its dead and finding the count short. They have written to the Inquisition, and the Inquisition has written back. The Ledger does not mind. It has always liked visitors": "Arka kapıda seninle hâlâ alışveriş eden bir seyyar satıcı bu gece gözlerine bakmadı. Kasaba ölülerini sayıyor ve sayıyı eksik buluyor. Engizisyona yazdılar ve Engizisyon cevap yazdı. Defter aldırmıyor. Misafirleri hep sevmiştir",
   "The walls held": "Surlar dayandı",
   "They came with torches, prayers and good iron, and by dawn the prayers were the only thing still standing. You walked the walls afterwards and found the captain's name stitched inside his collar. The Ledger took it gladly. Somewhere down in the town a bell rang for a long time, and then stopped": "Meşalelerle, dualarla ve iyi demirle geldiler ve şafağa dek ayakta kalan tek şey dualardı. Sonra surlarda yürüdün ve yüzbaşının adını yakasının içine dikilmiş buldun. Defter onu memnuniyetle aldı. Aşağıda kasabada bir çan uzun süre çaldı, sonra sustu",
@@ -2347,14 +2348,14 @@
   "The living": "Yaşayanlar",
   "They come in sieges and carry the deepest open gate's gear, at reduced odds": "Kuşatmalarda gelirler ve en derin açık kapının teçhizatını düşük şansla taşırlar",
   "Once your buildings have # levels, the living march on the necropolis every # to # days, at the end of a day you are warned about": "Binaların # seviyeye ulaşınca yaşayanlar her # ile # günde bir, önceden uyarıldığın bir günün sonunda nekropole yürür",
-  "Once the Necropolis is open and your buildings have # levels between them, the living march on the necropolis every # to # days. The dawn before, a notice and a banner on the Necropolis warn you. The siege comes when that day ends (your last watch, or Rest until dawn), after tonight's raids have marched, so a Commander sent raiding is not on the walls. It costs no watch and cannot be skipped. Closing the game does not stop it: it starts again from the first wave": "Nekropol sayfası açılıp binaların toplamda # seviyeye ulaşınca yaşayanlar her # ile # günde bir nekropole yürür. Bir önceki şafak bir duyuru ve Nekropol sayfasındaki bir afiş seni uyarır. Kuşatma o gün bitince gelir (son nöbetin ya da Şafağa kadar dinlen), bu gecenin akınları yürüdükten sonra; yani akına gönderilen bir Komutan surlarda olmaz. Nöbet harcamaz ve atlanamaz. Oyunu kapatmak onu durdurmaz: ilk dalgadan yeniden başlar",
+  "Once the Necropolis is open and your buildings have # levels between them, the living march on the necropolis every # to # days. The dawn before, a notice and a banner on the Town page warn you. The siege comes when that day ends (your last watch, or Rest until dawn), after tonight's raids have marched, so a Commander sent raiding is not on the walls. It costs no watch and cannot be skipped. Closing the game does not stop it: it starts again from the first wave": "Kasaba sayfası açılıp binaların toplamda # seviyeye ulaşınca yaşayanlar her # ile # günde bir nekropole yürür. Bir önceki şafak bir duyuru ve Kasaba sayfasındaki bir afiş seni uyarır. Kuşatma o gün bitince gelir (son nöbetin ya da Şafağa kadar dinlen), bu gecenin akınları yürüdükten sonra; yani akına gönderilen bir Komutan surlarda olmaz. Nöbet harcamaz ve atlanamaz. Oyunu kapatmak onu durdurmaz: ilk dalgadan yeniden başlar",
   "The fight": "Dövüş",
   "Victory": "Zafer",
   "Defeat": "Yenilgi",
   "# waves on the normal battle screen, with every skill, order, potion and ultimate. Between waves you heal as between rooms (#% HP, #% mana, your army #%); no doors, no events, no raising until the last wave falls. Downed minions never shatter. Curses, omens and difficulty do not apply": "Olağan savaş ekranında # dalga; her yetenek, emir, iksir ve nihai güçle. Dalgalar arasında odalar arasındaki gibi iyileşirsin (%# can, %# mana, ordun %#); son dalga düşene dek kapı yok, olay yok, diriltme yok. Yere düşen hizmetkârlar asla parçalanmaz. Lanetler, alametler ve zorluk geçerli değil",
   "Militia spearmen (vanguard), crossbowmen (striker), chaplains (mender) and a witch-hunter (an elite reaper). The last wave is led by the Inquisitor Captain, who speaks a telegraphed Royal Decree. They stand at your level -# (the captain +#), as hard as the deepest gate open to you, and harder once you are well past its level. They drop that gate's gear at #% of the usual odds": "Milis mızrakçılar (öncü), arbaletçiler (vurucu), papazlar (şifacı) ve bir cadı avcısı (seçkin bir biçici). Son dalgaya, önceden belli bir Royal Decree okuyan Inquisitor Captain önderlik eder. Senin seviyenin -# altındadırlar (yüzbaşı +#), sana açık en derin kapı kadar, seviyesini epey aştığında ondan da zorlu. O kapının teçhizatını olağan şansın %# kadarıyla düşürürler",
   "Gold worth about # clears of the deepest open gate, bone dust, one piece of that gate's gear with a bonus line, and the raise screen for the last wave's bodies": "En derin açık kapının yaklaşık # temizliği değerinde altın, kemik tozu, o kapıdan bonus satırlı bir parça teçhizat ve son dalganın cesetleri için diriltme ekranı",
-  "Fleeing counts as one. No XP is lost and nothing is deleted. One built building is damaged: its effects, siege perk included, are lost until you repair it on the Necropolis for #% of its current level's gold. Only one can be damaged at a time; a defeat while one is costs #% of the gold you carry instead (at most about # clear's worth)": "Kaçmak da yenilgi sayılır. TP kaybedilmez ve hiçbir şey silinmez. Yapılmış bir bina hasar görür: kuşatma avantajı dahil etkileri, Nekropol sayfasında mevcut seviyesinin altın bedelinin %#'ine onarana dek yok olur. Aynı anda yalnızca biri hasarlı olabilir; biri hasarlıyken gelen yenilgi bunun yerine taşıdığın altının %#'ine mal olur (en fazla yaklaşık # temizlik değeri)",
+  "Fleeing counts as one. No XP is lost and nothing is deleted. One built building is damaged: its effects, siege perk included, are lost until you repair it on the Town page for #% of its current level's gold. Only one can be damaged at a time; a defeat while one is costs #% of the gold you carry instead (at most about # clear's worth)": "Kaçmak da yenilgi sayılır. TP kaybedilmez ve hiçbir şey silinmez. Yapılmış bir bina hasar görür: kuşatma avantajı dahil etkileri, Kasaba sayfasında mevcut seviyesinin altın bedelinin %#'ine onarana dek yok olur. Aynı anda yalnızca biri hasarlı olabilir; biri hasarlıyken gelen yenilgi bunun yerine taşıdığın altının %#'ine mal olur (en fazla yaklaşık # temizlik değeri)",
   "Buildings on the walls": "Surlardaki binalar",
   "Minions have +#% max HP per level": "Hizmetkârlar seviye başına +%# azami can kazanır",
   "At the start of each wave after the first, one fallen attacker rises to fight for you for the rest of the siege, # levels below its own at level # and # fewer per level": "İlk dalgadan sonraki her dalganın başında düşen bir saldırgan kuşatmanın geri kalanında senin için savaşmaya kalkar; kendi seviyesinin # altında (# seviyede), her seviyede # daha az",
@@ -4013,8 +4014,8 @@
    "Bir hizmetkâr, diriltildiği seviyenin belli seviyeler üstünde evrilir. Her evre kendi güçlendirmesini ve bir özellik daha ekler; bir seçkin ya da boss Komutan olabilir. Kartı bir sonraki evrenin ne kadar uzakta olduğunu gösterir"
   ],
   [
-   "Places beside the army. It opens with the Necropolis and holds # minions, +# per Crypt level (now #)",
-   "Ordunun yanında bir yedek sırası. Nekropol sayfasıyla açılır ve # hizmetkâr alır, her Kripta seviyesi için +# (şu an #)"
+   "Places beside the army. It opens with the Town page and holds # minions, +# per Crypt level (now #)",
+   "Ordunun yanında bir yedek sırası. Kasaba sayfasıyla açılır ve # hizmetkâr alır, her Kripta seviyesi için +# (şu an #)"
   ],
   [
    "In the Reserve",
@@ -4061,8 +4062,8 @@
    "Yerinden fazlasını tutan bir Yedek herkesi korur; yalnızca yeni kimseyi almaz"
   ],
   [
-   "The Flesh Pit on the Necropolis fuses two minions of the same role into one, in town. Minions in the Reserve can be fused too",
-   "Nekropol sayfasındaki Et Çukuru, aynı roldeki iki hizmetkârı kasabada bire birleştirir. Yedekteki hizmetkârlar da birleştirilebilir"
+   "The Flesh Pit fuses two minions of the same role into one, in town. Minions in the Reserve can be fused too",
+   "Et Çukuru, aynı roldeki iki hizmetkârı kasabada bire birleştirir. Yedekteki hizmetkârlar da birleştirilebilir"
   ],
   [
    "Who survives",
@@ -4231,8 +4232,8 @@
    "Her şafak üç sözleşme asılır; ilerleme o andan sayılır. Bitenleri gün bitmeden kasabada al. Ödüller altın, Mezar Tuzu, kemik tozu ya da en derin açık kapından bonus satırlı bir teçhizattır. Altın ve kemik tozu seviyenle ve en derin açık kapınla büyür"
   ],
   [
-   "Each day one gate you have cleared is cursed",
-   "Her gün temizlediğin bir kapı lanetlenir"
+   "Once you have cleared two gates, one of them is cursed each day",
+   "İki kapı temizledikten sonra her gün biri lanetlenir"
   ],
   [
    "Once the Throne of Ash has fallen, a cursed gate's foes rise to # levels below yours, so cursed days stay a real fight",
@@ -5450,7 +5451,7 @@
   ],
   [
    "Clear # gates and a Necropolis and a bounty board appear: buildings, fusion and contracts",
-   "# kapı temizle; bir Nekropol sayfası ve bir ödül panosu belirir: binalar, birleştirme ve sözleşmeler"
+   "# kapı temizle; bir Kasaba sayfası ve bir ödül panosu belirir: binalar, birleştirme ve sözleşmeler"
   ],
   [
    "Once # gates are cleared, from level #, a separate climb opens: one fight per floor, a warden with a unique every tenth floor, checkpoints as you go",
@@ -5461,8 +5462,8 @@
    "# kapı temizlenince: binalar, Et Çukuru, Yedek (yedek hizmetkârlar için # yerlik bir sıra) ve en çok üç sözleşmelik bir pano"
   ],
   [
-   "Once # gates are cleared, from level #, the Old Shrine (the Necropolis) takes an oath: Honored One or Dishonored One, each with a gift and a price",
-   "# kapı temizlenince, seviye #'den itibaren Eski Tapınak (Nekropol sayfası) bir ant kabul eder: Onurlu ya da Onursuz, her birinin bir armağanı ve bir bedeli var"
+   "Once # gates are cleared, from level #, the Old Shrine (the Temple page) takes an oath: Honored One or Dishonored One, each with a gift and a price",
+   "# kapı temizlenince, seviye #'den itibaren Eski Tapınak (Tapınak sayfası) bir ant kabul eder: Onurlu ya da Onursuz, her birinin bir armağanı ve bir bedeli var"
   ],
   [
    "Once # gates are cleared, from level #: one fight per floor and a unique on every tenth floor",
@@ -5481,8 +5482,8 @@
    "Kasabanın kıyısında çatlak bir sunak. # kapı temizlendiğinde, seviye # ya da üstü bir ölüçağırandan ant dinleyecek"
   ],
   [
-   "Once # gates are cleared, from level #, the Old Shrine on the Necropolis takes an oath. Devotion grows with the days you keep it: the gift grows x# after # days and x# after #; the price stays as it is. Renouncing costs # gold per level and starts devotion over. Swearing and renouncing happen in town",
-   "# kapı temizlenince, seviye #'den itibaren Nekropol sayfasındaki Eski Tapınak bir ant kabul eder. Bağlılık tuttuğun günlerle büyür: armağan # gün sonra x#, # gün sonra x# büyür; bedel olduğu gibi kalır. Vazgeçmek seviye başına # altına mal olur ve bağlılığı sıfırlar. Ant içmek ve vazgeçmek kasabada olur"
+   "Once # gates are cleared, from level #, the Old Shrine on the Temple page takes an oath. Devotion grows with the days you keep it: the gift grows x# after # days and x# after #; the price stays as it is. Renouncing costs # gold per level and starts devotion over. Swearing and renouncing happen in town",
+   "# kapı temizlenince, seviye #'den itibaren Tapınak sayfasındaki Eski Tapınak bir ant kabul eder. Bağlılık tuttuğun günlerle büyür: armağan # gün sonra x#, # gün sonra x# büyür; bedel olduğu gibi kalır. Vazgeçmek seviye başına # altına mal olur ve bağlılığı sıfırlar. Ant içmek ve vazgeçmek kasabada olur"
   ],
   [
    "Opens once # gates are cleared, from level #. One fight per floor and a warden every tenth floor, each carrying a unique: guaranteed the first time, #% after (as gold while you carry one). Floors you clear become checkpoints every ten floors. Past floor # the Abyss never ends, and each tenth floor pays gold and a legendary. Tower foes wear #% armor",
@@ -5490,7 +5491,7 @@
   ],
   [
    "The Necropolis, the bounty board and the Reserve open once # gates are cleared",
-   "Nekropol sayfası, ödül panosu ve Yedek, # kapı temizlenince açılır"
+   "Kasaba sayfası, ödül panosu ve Yedek, # kapı temizlenince açılır"
   ],
   [
    "The board holds up to # contracts. It starts full, and each dawn one new contract goes up while there is room; progress counts from then. Contracts never expire and leaving one costs nothing. Claim finished ones in town. Rewards are gold, Grave Salts, bone dust, or a piece of gear from your deepest open gate with bonus lines. Gold and bone dust grow with your level and your deepest open gate",
@@ -5498,11 +5499,11 @@
   ],
   [
    "The Necropolis has opened its Buildings page: build up the necropolis and fuse minions in the Flesh Pit. A bounty board in the side panel now holds up to three contracts, with a new one each dawn",
-   "Bir Nekropol sayfası belirdi: nekropolü inşa et ve Et Çukuru'nda hizmetkârları birleştir. Yan paneldeki ödül panosu artık en çok üç sözleşme tutuyor, her şafak bir yenisi geliyor"
+   "Bir Kasaba sayfası belirdi: nekropolü inşa et ve Et Çukuru'nda hizmetkârları birleştir. Yan paneldeki ödül panosu artık en çok üç sözleşme tutuyor, her şafak bir yenisi geliyor"
   ],
   [
-   "The Old Shrine on the Necropolis now takes an oath: Honored One or Dishonored One. Each path gives a bonus and takes something in return",
-   "Nekropol sayfasındaki Eski Tapınak artık bir ant kabul ediyor: Onurlu ya da Onursuz. Her yol bir bonus verir ve karşılığında bir şey alır"
+   "The Old Shrine on the Temple page now takes an oath: Honored One or Dishonored One. Each path gives a bonus and takes something in return",
+   "Tapınak sayfasındaki Eski Tapınak artık bir ant kabul ediyor: Onurlu ya da Onursuz. Her yol bir bonus verir ve karşılığında bir şey alır"
   ],
   [
    "Defeat # foes",
@@ -9337,8 +9338,8 @@
    "Ruh Öşrü: her koşu # Ruhla başlar"
   ],
   [
-   "Once # gates are cleared, from level #, the Pantheon on the Necropolis takes an oath to one of five Old Gods, or to none (the Profane path). Devotion is earned by deeds your god likes; every # points is a rank, up to #, and each rank opens a boon. Each god asks a vow: break it and you lose a rank and that day's devotion (once a day). Renouncing costs # gold per level and starts devotion over. Swearing and renouncing happen in town",
-   "# kapı temizlendikten sonra, #. seviyeden itibaren Nekropol sayfasındaki Panteon beş Eski Tanrıdan birine ya da hiçbirine (Kâfir yolu) yemin alır. Bağlılık tanrının sevdiği işlerle kazanılır; her # puan bir rütbedir, en fazla #, ve her rütbe bir lütuf açar. Her tanrı bir yemin ister: bozarsan bir rütbeni ve o günün bağlılığını kaybedersin (günde bir kez). Yeminden dönmek seviye başına # altına mal olur ve bağlılığı sıfırlar. Yemin etmek ve dönmek kasabada olur"
+   "Once # gates are cleared, from level #, the Pantheon on the Temple page takes an oath to one of five Old Gods, or to none (the Profane path). Devotion is earned by deeds your god likes; every # points is a rank, up to #, and each rank opens a boon. Each god asks a vow: break it and you lose a rank and that day's devotion (once a day). Renouncing costs # gold per level and starts devotion over. Swearing and renouncing happen in town",
+   "# kapı temizlendikten sonra, #. seviyeden itibaren Tapınak sayfasındaki Panteon beş Eski Tanrıdan birine ya da hiçbirine (Kâfir yolu) yemin alır. Bağlılık tanrının sevdiği işlerle kazanılır; her # puan bir rütbedir, en fazla #, ve her rütbe bir lütuf açar. Her tanrı bir yemin ister: bozarsan bir rütbeni ve o günün bağlılığını kaybedersin (günde bir kez). Yeminden dönmek seviye başına # altına mal olur ve bağlılığı sıfırlar. Yemin etmek ve dönmek kasabada olur"
   ],
   [
    "In about #% of the events between rooms a sworn necromancer meets a shrine: their own god's (pray: heal, refill mana, +# devotion), or another god's, which offers a conversion (that god, keeping #% of your devotion points). The Profane may desecrate another god's shrine instead",
@@ -9353,16 +9354,16 @@
    "Bir tanrıya yemin et. Bağlılık sevdikleri işlerle büyür, her rütbe bir lütuf açar ve her tanrı bir yemin ister. Yeminden dönmek altına mal olur ve bağlılığı sıfırlar"
   ],
   [
-   "The Pantheon on the Necropolis now takes an oath to one of five Old Gods, or to none. Each god grows with the deeds it likes, gives a boon at every rank and asks a vow",
-   "Nekropol sayfasındaki Panteon artık beş Eski Tanrıdan birine ya da hiçbirine yemin alıyor. Her tanrı sevdiği işlerle büyür, her rütbede bir lütuf verir ve bir yemin ister"
+   "The Pantheon on the Temple page now takes an oath to one of five Old Gods, or to none. Each god grows with the deeds it likes, gives a boon at every rank and asks a vow",
+   "Tapınak sayfasındaki Panteon artık beş Eski Tanrıdan birine ya da hiçbirine yemin alıyor. Her tanrı sevdiği işlerle büyür, her rütbede bir lütuf verir ve bir yemin ister"
   ],
   [
-   "Your god has granted its fifth rank and its last boon. The Pantheon on the Necropolis shows what it does",
-   "Tanrın beşinci rütbesini ve son lütfunu verdi. Nekropol sayfasındaki Panteon ne yaptığını gösterir"
+   "Your god has granted its fifth rank and its last boon. The Pantheon on the Temple page shows what it does",
+   "Tanrın beşinci rütbesini ve son lütfunu verdi. Tapınak sayfasındaki Panteon ne yaptığını gösterir"
   ],
   [
-   "Once # gates are cleared, from level #, the Pantheon (the Necropolis) takes an oath to one of five Old Gods or to none: devotion grows with deeds, every rank gives a boon, and each god asks a vow",
-   "# kapı temizlendikten sonra, #. seviyeden itibaren Panteon (Nekropol sayfası) beş Eski Tanrıdan birine ya da hiçbirine yemin alır: bağlılık işlerle büyür, her rütbe bir lütuf verir ve her tanrı bir yemin ister"
+   "Once # gates are cleared, from level #, the Pantheon (the Temple page) takes an oath to one of five Old Gods or to none: devotion grows with deeds, every rank gives a boon, and each god asks a vow",
+   "# kapı temizlendikten sonra, #. seviyeden itibaren Panteon (Tapınak sayfası) beş Eski Tanrıdan birine ya da hiçbirine yemin alır: bağlılık işlerle büyür, her rütbe bir lütuf verir ve her tanrı bir yemin ister"
   ],
   [
    "A new oath starts at rank # of devotion",
@@ -12555,8 +12556,8 @@
    "inşa edildi"
   ],
   [
-   "Built once on the Necropolis with gold and bone dust; each serves every siege after",
-   "Nekropol sayfasında altın ve kemik tozuyla bir kez inşa edilir; her biri sonraki her kuşatmada işe yarar"
+   "Built once on the Town page with gold and bone dust; each serves every siege after",
+   "Kasaba sayfasında altın ve kemik tozuyla bir kez inşa edilir; her biri sonraki her kuşatmada işe yarar"
   ],
   [
    "Caltrop field",
@@ -13773,8 +13774,8 @@
    "Kasabanın dehşeti"
   ],
   [
-   "The living now fear the necropolis. Raising in the gates, raids on near gates and new buildings raise dread; sieges won, commissions and a tithe calm it. Its band (the Necropolis) sets market prices and how often and how hard sieges come",
-   "Yaşayanlar artık nekropolden korkuyor. Kapılarda diriltmek, yakın kapılara akınlar ve yeni binalar dehşeti artırır; kazanılan kuşatmalar, siparişler ve bir öşür onu yatıştırır. Dehşetin basamağı (Nekropol sayfası) pazar fiyatlarını ve kuşatmaların ne sıklıkta ve ne sertlikte geldiğini belirler"
+   "The living now fear the necropolis. Raising in the gates, raids on near gates and new buildings raise dread; sieges won, commissions and a tithe calm it. Its band (the Town page) sets market prices and how often and how hard sieges come",
+   "Yaşayanlar artık nekropolden korkuyor. Kapılarda diriltmek, yakın kapılara akınlar ve yeni binalar dehşeti artırır; kazanılan kuşatmalar, siparişler ve bir öşür onu yatıştırır. Dehşetin basamağı (Kasaba sayfası) pazar fiyatlarını ve kuşatmaların ne sıklıkta ve ne sertlikte geldiğini belirler"
   ],
   [
    "A nemesis",
@@ -17847,8 +17848,8 @@
    "her tur kendini %5 iyileştirir"
   ],
   [
-   "The Bone Pit opens with the Charnel Yard at level 2 or your first win over the rival, in the Necropolis. Once a day, without a watch, your dead fight the next of thirty champions: 1v1 at first, up to 3v3. Your fighters come from the army or the Reserve at their real stats; the hero gives one order before the bout and does not fight. The bout plays out on its own. Nothing shatters in the Pit.",
-   "Kemik Çukuru, Ceset Avlusu 2. seviyede ya da rakibe karşı ilk zaferinle Nekropol'de açılır. Günde bir kez, nöbet harcamadan, ölülerin otuz şampiyonun sıradakiyle dövüşür: önce 1'e 1, sonra 3'e 3'e kadar. Dövüşçülerin ordudan ya da Yedekten gerçek değerleriyle gelir; kahraman dövüşten önce tek bir emir verir ve dövüşmez. Dövüş kendi kendine oynanır. Çukurda hiçbir şey parçalanmaz."
+   "The Bone Pit opens with the Charnel Yard at level 2 or your first win over the rival, on the Flesh Pit page. Once a day, without a watch, your dead fight the next of thirty champions: 1v1 at first, up to 3v3. Your fighters come from the army or the Reserve at their real stats; the hero gives one order before the bout and does not fight. The bout plays out on its own. Nothing shatters in the Pit.",
+   "Kemik Çukuru, Ceset Avlusu 2. seviyede ya da rakibe karşı ilk zaferinle Et Çukuru sayfasında açılır. Günde bir kez, nöbet harcamadan, ölülerin otuz şampiyonun sıradakiyle dövüşür: önce 1'e 1, sonra 3'e 3'e kadar. Dövüşçülerin ordudan ya da Yedekten gerçek değerleriyle gelir; kahraman dövüşten önce tek bir emir verir ve dövüşmez. Dövüş kendi kendine oynanır. Çukurda hiçbir şey parçalanmaz."
   ],
   [
    "Vanguards draw blows; strikers and reapers go for the weakest (strikers crit one time in four for 80% more, reapers deal double below 30% HP); menders heal the most hurt; hexers hit for 60% and weaken their target by 20% for two turns. After 30 turns the champion keeps the pit.",
@@ -19741,8 +19742,8 @@
    "Nöbetçilerini geçip ilerliyorlar."
   ],
   [
-   "The Crypt building's deeper levels open at Crypt level # in the Necropolis: a chain of rooms you dig (the second costs # gold, each next one # more), up to three plus the Crypt's level (eight at level #). The last room is always the treasure room. Each room takes up to # minions from the Reserve and # traps.",
-   "Kripta binasının derin katları Nekropol'de Kripta # seviyesinde açılır: kazdığın bir oda zinciri (ikincisi # altın, sonrakilerin her biri # fazla), Kripta seviyesinin üç fazlasına dek (# seviyede sekiz). Son oda her zaman hazine odasıdır. Her oda Yedekten en çok # hizmetkâr ve # tuzak alır."
+   "The Crypt building's deeper levels open at Crypt level # on the Crypt page: a chain of rooms you dig (the second costs # gold, each next one # more), up to three plus the Crypt's level (eight at level #). The last room is always the treasure room. Each room takes up to # minions from the Reserve and # traps.",
+   "Kripta binasının derin katları Kripta sayfasında Kripta # seviyesinde açılır: kazdığın bir oda zinciri (ikincisi # altın, sonrakilerin her biri # fazla), Kripta seviyesinin üç fazlasına dek (# seviyede sekiz). Son oda her zaman hazine odasıdır. Her oda Yedekten en çok # hizmetkâr ve # tuzak alır."
   ],
   [
    "Every # to # days (every # to # when the town is Afraid or in Terror) a band comes at night for the treasure room, never on a siege night. They fight room by room; their wounds carry on. A lockbreaker disarms the first trap of each room.",
@@ -21413,7 +21414,7 @@
    "Elindeki her para, nereden gelip nereye gittiği. Çoğu kendi evinin dışında bir fiyatın bir kısmını ödeyebilir: Ocak, Kütüphane, Avlu, kripta, bahçe, Anıt ve kara pazarda ikinci bir fiyat ara."
   ],
   [
-   "Eight currencies besides gold and bone dust: Rift Shards, Pit tokens, Soul Essence, spirits, research points, construct parts, ore and grain-salt. Each has sources and sinks outside its home system, and every sink is a second price on a button you already use. The Purse page in the Ledger lists them all.",
+   "Eight currencies besides gold and bone dust: Rift Shards, Pit tokens, Soul Essence, spirits, research points, construct parts, ore and grain-salt. Each has sources and sinks outside its home system, and every sink is a second price on a button you already use. The Purse page in the Market lists them all.",
    "Altın ve kemik tozunun yanında sekiz para: Yarık Kırığı, Çukur jetonu, Ruh Özü, ruhlar, araştırma puanı, yapıt parçası, cevher ve tahıl tuzu. Her birinin kendi sisteminin dışında kaynakları ve harcamaları var ve her harcama zaten kullandığın bir düğmede ikinci bir fiyattır. Defterdeki Kese sayfası hepsini listeler."
   ],
   [
@@ -21445,7 +21446,7 @@
    "Bir ruhu huzura erdir: yozlaşma -1, günde # (bugün # kaldı)."
   ],
   [
-   "Rift Shards, Pit tokens, Soul Essence, spirits, parts, ore and grain-salt each pay for things outside their home: the Forge's temper, the Library's lens, the Yard's drill, the crypt's traps, the garden and more. The Purse page in the Ledger lists every source and every sink.",
+   "Rift Shards, Pit tokens, Soul Essence, spirits, parts, ore and grain-salt each pay for things outside their home: the Forge's temper, the Library's lens, the Yard's drill, the crypt's traps, the garden and more. The Purse page in the Market lists every source and every sink.",
    "Yarık Kırığı, Çukur jetonu, Ruh Özü, ruhlar, parçalar, cevher ve tahıl tuzu, her biri kendi evinin dışında bir şeylere öder: Ocağın tavlaması, Kütüphanenin merceği, Avlunun talimi, kriptanın tuzakları, bahçe ve dahası. Defterdeki Kese sayfası her kaynağı ve her harcamayı listeler."
   ],
   [
@@ -23521,8 +23522,8 @@
    "Hikâye"
   ],
   [
-   "Switch homes: the Valley, the Army, the Necropolis, the Hero, the Ledger",
-   "Yuva değiştir: Vadi, Ordu, Nekropol, Kahraman, Defter"
+   "Switch pages: Gates, Crypt, Flesh Pit, Forge, Market, Library, Temple, Town, Hero, Ledger",
+   "Sayfa değiştir: Kapılar, Kripta, Et Çukuru, Demirci, Pazar, Kütüphane, Tapınak, Kasaba, Kahraman, Defter"
   ],
   [
    "Switch pages inside a home",
@@ -23565,8 +23566,8 @@
    "Dik ve kes:"
   ],
   [
-   "the Workshop page in the Army",
-   "Ordu'daki Atölye sayfası"
+   "the Workshop, on the Flesh Pit page",
+   "Et Çukuru sayfasındaki Atölye"
   ],
   [
    "Hearts, abyssal and Delver pieces are forged at",

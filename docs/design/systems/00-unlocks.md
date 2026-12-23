@@ -7,7 +7,7 @@ New players meet the game gradually. Most gates are counted in distinct gate cle
 | Start | Rat Warren (E), the Market, Strike / Soul Siphon / Bone Ward, raising (the first raise always succeeds) |
 | Level 2+ | Skills, one per level band (Bone Spear at 2 ... Deathless Will at 22) |
 | Level 4 / 8 / 12 / 17 / 23 | Gates D / C / B / A / S (Recommended levels 1/5/9/16/19/27, Vane Abbey 31, at the current tuning, `gateRec`) |
-| First clear of a gate | Hard difficulty on it (then Brutal, then Nightmare); cursed days and omens start |
+| First clear of a gate | Hard difficulty on it (then Brutal, then Nightmare); omens start; cursed days from the second gate on |
 | Level 6 (or holding bone dust) | Salvage, enchanting, tempering, Awakening (the workshop, `workOpen`) |
 | 2 distinct clears | Town tab: buildings, the Reserve, bounty board, Flesh Pit (fusion) |
 | Town + 2 building levels | Siege nights, every 7-10 days |

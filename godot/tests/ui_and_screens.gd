@@ -542,10 +542,10 @@ static func _top():
 				J.mcall(L_UiInput.ACTIONS, "tab", ["ledger"])
 				J.fcall(eq_3, [(L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "codex", "opens on the Codex"])
 				h_3[0] = J.fcall(renderAll_3, ["ledger"])
-				J.fcall(ok_3, [LT_GameTests.says(h_3[0], ["The Ledger"])])
+				J.fcall(ok_3, [LT_GameTests.says(h_3[0], ["Ledger"])])
 				var _f60 = func(x = null):
 					return J.fcall(ok_3, [J.mc_test(J.new_obj("RegExp", [(("data-a=\"tab\" data-k=\"" + J.s((x[0] if x is Array and x.size() > 0 else J.gi(x, 0.0)))) + "\"")]), h_3[0]), (x[0] if x is Array and x.size() > 0 else J.gi(x, 0.0))])
-				J.mc_forEach(L_UiScreens.homeSubs(L_UiScreens.HOMES[4]), _f60)
+				J.mc_forEach(L_UiScreens.homeSubs(L_UiScreens.HOMES[-1]), _f60)
 				J.mcall(L_UiInput.ACTIONS, "tab", ["hist"])
 				J.fcall(renderAll_3, ["hist"])
 				J.mcall(L_UiInput.ACTIONS, "tab", ["gates"])
@@ -1682,10 +1682,10 @@ static func _top():
 		var rich = _f298
 		var _f299 = func():
 			var _f300 = func():
-				J.fcall(eq_7, [(float(L_UiScreens.HOMES.size()) if L_UiScreens.HOMES is Array else J.length_(L_UiScreens.HOMES)), 5.0])
+				J.fcall(eq_7, [(float(L_UiScreens.HOMES.size()) if L_UiScreens.HOMES is Array else J.length_(L_UiScreens.HOMES)), 10.0])
 				var _f301 = func(H_5 = null):
 					return (H_5.get("name") if H_5 is Dictionary else J.g(H_5, "name"))
-				J.fcall(eq_7, [J.mc_join(J.mc_map(L_UiScreens.HOMES, _f301)), "The Valley,The Army,The Necropolis,The Hero,The Ledger"])
+				J.fcall(eq_7, [J.mc_join(J.mc_map(L_UiScreens.HOMES, _f301)), "Gates,Crypt,Flesh Pit,Forge,Market,Library,Temple,Town,Hero,Ledger"])
 				var _f302 = func(H_6 = null):
 					var _f303 = func(x_15 = null):
 						return (x_15[0] if x_15 is Array and x_15.size() > 0 else J.gi(x_15, 0.0))
@@ -1741,14 +1741,14 @@ static func _top():
 				J.mcall(L_UiInput.ACTIONS, "gsub", ["open"])
 				J.fcall(eq_7, [(L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "gates"])
 				J.mcall(L_UiInput.ACTIONS, "tab", ["ledger"])
-				J.fcall(eq_7, [L_UiScreens.homeOf((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab"))), (L_UiScreens.HOMES[4] if L_UiScreens.HOMES is Array and L_UiScreens.HOMES.size() > 4 else J.gi(L_UiScreens.HOMES, 4.0))])
+				J.fcall(eq_7, [L_UiScreens.homeOf((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab"))), (L_UiScreens.HOMES[-1] if L_UiScreens.HOMES is Array and L_UiScreens.HOMES.size() > 4 else J.gi(L_UiScreens.HOMES, 4.0))])
 				J.fcall(rich, [])
 				J.mcall(L_UiInput.ACTIONS, "war", [])
 				J.fcall(ok_7, [J.mc_includes(["war", "gates"], (L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")))])
 				J.mcall(L_UiInput.ACTIONS, "tab", ["gates"])
 				J.fcall(eq_7, [(L_UiIcons.ui.get("gsub") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "gsub")), "open"])
-			return J.fcall(J.get_global("steps"), [["five top tabs, each with its pages; every old panel has one page, reached in two clicks from anywhere", _f300], ["closed pages stay hidden and fall back to the gates; old links (gsub, war, ledger) still land", _f307]])
-		J.fcall(test_7, ["Homes: five top tabs, each with its pages; every old panel has one page, reached in two clicks from anywhere (and 1 more)", _f299])
+			return J.fcall(J.get_global("steps"), [["ten pages, each with its parts; every old panel has one page, reached in two clicks from anywhere", _f300], ["closed pages stay hidden and fall back to the gates; old links (gsub, war, ledger) still land", _f307]])
+		J.fcall(test_7, ["Homes: ten pages, each with its parts; every old panel has one page, reached in two clicks from anywhere (and 1 more)", _f299])
 		var _f315 = func():
 			J.fcall(rich, [])
 			if L_GameData.S is Dictionary: L_GameData.S["build"] = J.call_static("Object", "assign", [{}, (L_GameData.S.get("build") if L_GameData.S is Dictionary else J.g(L_GameData.S, "build")), {"crypt": 2.0, "yard": L_GamePit.PIT_YARD, "library": 1.0}])

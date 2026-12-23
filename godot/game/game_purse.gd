@@ -176,7 +176,7 @@ static func _top():
 	var _f32 = func():
 		var _t33 = (PURSE_ON if J.t(J.eq(L_GameData.S.get("mode"), "town")) else J.eq(L_GameData.S.get("mode"), "town"))
 		return (J.ge(L_GameData.S.get("day"), 12.0) if (_t33 is Array or _t33 is Dictionary or (_t33 and _t33 == _t33)) else _t33)
-	J.mc_push(L_GameSkillsMarket.TIPS, {"id": "purse", "t": "The Purse", "m": "Rift Shards, Pit tokens, Soul Essence, spirits, parts, ore and grain-salt each pay for things outside their home: the Forge's temper, the Library's lens, the Yard's drill, the crypt's traps, the garden and more. The Purse page in the Ledger lists every source and every sink.", "when": _f32})
+	J.mc_push(L_GameSkillsMarket.TIPS, {"id": "purse", "t": "The Purse", "m": "Rift Shards, Pit tokens, Soul Essence, spirits, parts, ore and grain-salt each pay for things outside their home: the Forge's temper, the Library's lens, the Yard's drill, the crypt's traps, the garden and more. The Purse page in the Market lists every source and every sink.", "when": _f32})
 	if L_GameSkillsMarket.TIP_META is Dictionary: L_GameSkillsMarket.TIP_META["purse"] = ["sys", "purse"]
 	else: J.sk(L_GameSkillsMarket.TIP_META, "purse", ["sys", "purse"])
 

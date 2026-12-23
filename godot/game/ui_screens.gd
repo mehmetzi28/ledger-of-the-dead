@@ -84,8 +84,6 @@ static func _top():
 		return L_GameRivalTrials.trialOpen()
 	var _f6 = func():
 		return ("War table" + (((" &middot; " + J.s(J.length_(L_GameSkillsMarket.raidOrders()))) + " tonight") if J.t(J.length_(L_GameSkillsMarket.raidOrders())) else ""))
-	var _f7 = func():
-		return J.length_(L_GameData.S.get("army"))
 	var _f8 = func():
 		return J.eq(L_GameData.S.get("mode"), "town")
 	var _f9 = func():
@@ -114,9 +112,19 @@ static func _top():
 		if (_t22 is Array or _t22 is Dictionary or (_t22 and _t22 == _t22)):
 			_t22 = ((J.length_(L_GameScars.scarsL()) > 0.0) or (not not J.t(J.g(L_GameData.S.get("player"), "scarP"))))
 		return _t22
-	HOMES = [{"id": "h-valley", "name": "The Valley", "subs": [["gates", "Gates"], ["vmap", "Map"], ["tower", "Tower", _f1], ["rift", _f2, _f3], ["trial", _f4, _f5], ["war", _f6, J.fv(warOpen)]]}, {"id": "h-army", "name": "The Army", "n": _f7, "subs": [["army", "Army"], ["charms", "Charms", _f8], ["fuse", "Flesh Pit"], ["workshop", "Workshop", _f9], ["garden", "Garden", _f10]]}, {"id": "h-necro", "name": "The Necropolis", "subs": [["town", "Buildings", _f11], ["market", "Market"], ["bm", "Black market", _f12], ["pit", "The Pit", _f13], ["crypt", "The crypt", _f14], ["library", "Library", _f15], ["pantheon", "Temple", _f17]]}, {"id": "h-hero", "name": "The Hero", "n": _f18, "subs": [["skills", "Skills"], ["gear", "Gear"], ["hforge", "Heartforge"], ["brew", "Brewing", _f19], ["scars", "Scars", _f20], ["purse", "Purse"]]}, J.data("ui_screens", "HOMES[4]")]
-	J.mc_push(J.g(HOMES[4], "subs"), ["cycle", "New game"])
-	LEDGER = J.g((HOMES[4] if HOMES is Array and HOMES.size() > 4 else J.gi(HOMES, 4.0)), "subs")
+	HOMES = [
+		{"id": "h-valley", "name": "Gates", "subs": [["gates", "Gates"], ["vmap", "Map"], ["war", _f6, J.fv(warOpen)], ["tower", "Tower", _f1], ["rift", _f2, _f3], ["trial", _f4, _f5]]},
+		{"id": "h-army", "name": "Crypt", "subs": [["army", "Army"], ["crypt", "Defences", _f14]]},
+		{"id": "h-pit", "name": "Flesh Pit", "subs": [["fuse", "Flesh Pit"], ["workshop", "Workshop", _f9], ["charms", "Charms", _f8], ["garden", "Garden", _f10], ["pit", "The Pit", _f13]]},
+		{"id": "h-forge", "name": "Forge", "subs": [["hforge", "Heartforge"]]},
+		{"id": "h-market", "name": "Market", "subs": [["market", "Market"], ["brew", "Brewing", _f19], ["bm", "Black market", _f12], ["purse", "Purse"]]},
+		{"id": "h-lib", "name": "Library", "subs": [["library", "Library", _f15]]},
+		{"id": "h-temple", "name": "Temple", "subs": [["pantheon", "Temple", _f17]]},
+		{"id": "h-necro", "name": "Town", "subs": [["town", "Buildings", _f11]]},
+		{"id": "h-hero", "name": "Hero", "n": _f18, "subs": [["skills", "Skills"], ["gear", "Gear"], ["scars", "Scars", _f20]]},
+		J.data("ui_screens", "HOMES[4]")]
+	J.mc_push(HOMES[-1].subs, ["cycle", "New game"])
+	LEDGER = HOMES[-1].subs
 	TAB_ALIAS = {"play": "rec", "ledger": "h-ledger"}
 	GSUB_TAB = {"open": "gates", "valley": "vmap", "war": "war", "rift": "rift", "trial": "trial"}
 	var _f23 = func():
@@ -244,6 +252,8 @@ static func tabGo(k_in = null):
 		return J.eq((x.get("id") if x is Dictionary else J.g(x, "id")), k[0])
 	var H = J.mc_find(HOMES, _f1)
 	if (H is Array or H is Dictionary or (H and H == H)):
+		if homeSubs(H).is_empty():
+			return false
 		k[0] = homeFirst(H)
 	var h = homeOf(k[0])
 	if (h is Array or h is Dictionary or (h and h == h)):
@@ -284,10 +294,10 @@ static func townHTML():
 	var h = J.add(J.add(J.add(L_UiPanels.notesHTML(), L_Screens.board_place()), (L_ScreensHouses.dawn_html() if ((J.t(L_GameBoard.dawnDue()) or J.t(L_UiIcons.ui.get("dawn"))) and J.eq(L_GameData.S.get("mode"), "town")) else "")), spendStrip())
 	var _f2 = func(H_1 = null, i = null):
 		var n = (J.mcall(H_1, "n", []) if J.t((H_1.get("n") if H_1 is Dictionary else J.g(H_1, "n"))) else 0.0)
-		return ((((((((((("<button class=\"tab\" role=\"tab\" data-a=\"tab\" data-k=\"" + J.s((H_1.get("id") if H_1 is Dictionary else J.g(H_1, "id")))) + "\" aria-keyshortcuts=\"") + J.s(J.add(i, 1.0))) + "\" aria-selected=\"") + J.s(J.eq(cur, H_1))) + "\">") + J.s((H_1.get("name") if H_1 is Dictionary else J.g(H_1, "name")))) + ((" &middot; " + J.s(n)) if (n is Array or n is Dictionary or (n and n == n)) else "")) + "<kbd aria-hidden=\"true\">") + J.s(J.add(i, 1.0))) + "</kbd></button>")
-	h = (J.s(h) + J.s(L_Screens.homes("homes", (("<div class=\"tabs\" role=\"tablist\">" + J.mc_join(J.mc_map(HOMES, _f2), "")) + "<button class=\"tab keyhint\" data-a=\"keys\" aria-keyshortcuts=\"?\" aria-label=\"Keyboard shortcuts\" title=\"Keyboard shortcuts\">?</button></div>"))))
+		return ((((((((((("<button class=\"tab\" role=\"tab\" data-a=\"tab\" data-k=\"" + J.s((H_1.get("id") if H_1 is Dictionary else J.g(H_1, "id")))) + "\" aria-keyshortcuts=\"") + J.s(int(J.n(i) + 1.0) % 10)) + "\" aria-selected=\"") + J.s(J.eq(cur, H_1))) + "\">") + J.s((H_1.get("name") if H_1 is Dictionary else J.g(H_1, "name")))) + ((" &middot; " + J.s(n)) if (n is Array or n is Dictionary or (n and n == n)) else "")) + "<kbd aria-hidden=\"true\">") + J.s(int(J.n(i) + 1.0) % 10)) + "</kbd></button>")
+	h = (J.s(h) + J.s(L_Screens.homes("homes", (("<div class=\"tabs\" role=\"tablist\">" + J.mc_join(J.mc_map(HOMES.filter(func(o): return not homeSubs(o).is_empty()), _f2), "")) + "<button class=\"tab keyhint\" data-a=\"keys\" aria-keyshortcuts=\"?\" aria-label=\"Keyboard shortcuts\" title=\"Keyboard shortcuts\">?</button></div>"))))
 	if (cur is Array or cur is Dictionary or (cur and cur == cur)):
-		if J.eq(cur, (HOMES[4] if HOMES is Array and HOMES.size() > 4 else J.gi(HOMES, 4.0))):
+		if J.eq(cur, HOMES[-1]):
 			L_UiIcons.ui["ledger"] = L_UiIcons.ui.get("tab")
 		var L_ = homeSubs(cur)
 		if ((float(L_.size()) if L_ is Array else J.length_(L_)) > 1.0):
@@ -719,7 +729,7 @@ static func _doors_or(card):   # the doors: the screen's place, or the web page'
 static func doorsHTML():
 	var r = L_GameData.S.get("run")
 	var _f1 = func(k = null, i = null):
-		return (((((((((((((((("<button class=\"door d-" + J.s(k)) + "\" data-a=\"door\" data-k=\"") + J.s(k)) + "\" aria-keyshortcuts=\"") + J.s(J.add(i, 1.0))) + "\"><b>") + J.s(J.g(J.gi(L_GameGateRules.DOORS, k), "name"))) + "<kbd>") + J.s(J.add(i, 1.0))) + "</kbd></b><span") + (((" title=\"" + J.s(J.g(J.gi(L_GameGateRules.DOORS, k), "desc"))) + "\"") if J.t(J.g(J.gi(L_GameGateRules.DOORS, k), "s")) else "")) + ">") + J.s((J.g(J.gi(L_GameGateRules.DOORS, k), "s") if J.t(J.g(J.gi(L_GameGateRules.DOORS, k), "s")) else J.g(J.gi(L_GameGateRules.DOORS, k), "desc")))) + "</span>") + J.s(doorLore(k))) + "</button>")
+		return (((((((((((((((("<button class=\"door d-" + J.s(k)) + "\" data-a=\"door\" data-k=\"") + J.s(k)) + "\" aria-keyshortcuts=\"") + J.s(int(J.n(i) + 1.0) % 10)) + "\"><b>") + J.s(J.g(J.gi(L_GameGateRules.DOORS, k), "name"))) + "<kbd>") + J.s(int(J.n(i) + 1.0) % 10)) + "</kbd></b><span") + (((" title=\"" + J.s(J.g(J.gi(L_GameGateRules.DOORS, k), "desc"))) + "\"") if J.t(J.g(J.gi(L_GameGateRules.DOORS, k), "s")) else "")) + ">") + J.s((J.g(J.gi(L_GameGateRules.DOORS, k), "s") if J.t(J.g(J.gi(L_GameGateRules.DOORS, k), "s")) else J.g(J.gi(L_GameGateRules.DOORS, k), "desc")))) + "</span>") + J.s(doorLore(k))) + "</button>")
 	return ((((((((("<p class=\"group-h\">Next room &middot; heal " + J.s(J.m_round((J.n(L_GameData.DIFF.get("heal")) * 100.0)))) + "%, mana +") + J.s(J.m_round((J.n(L_GameData.DIFF.get("mana")) * 100.0)))) + "% &middot; keys 1&ndash;") + J.s(J.length_((r.get("doors") if r is Dictionary else J.g(r, "doors"))))) + "</p>") + J.s(_doors_or(_f1)))) + "<div class=\"btns\"><button class=\"btn\" data-a=\"town\">Leave with spoils</button></div>")
 
 static func scriptHTML():

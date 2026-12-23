@@ -227,11 +227,19 @@ static func _top():
 				if L_GameData.S is Dictionary: L_GameData.S["ti"] = {"clr": {"0": 1.0}}
 				else: J.sk(L_GameData.S, "ti", {"clr": {"0": 1.0}})
 				J.fcall(eq_1, [J.g(L_GameGateRules.dayMod(), "gi"), (-1.0), "already decided for today"])
-				L_GamePlayer.endDay()
+				for d in 5:
+					L_GameData.S.day += 1.0
+					J.fcall(eq_1, [L_GameGateRules.dayMod().gi, -1.0, "the only cleared gate is never cursed: the night waits there"])
+				L_GameData.S.mod = {"day": L_GameData.S.day, "gi": 0.0, "id": "fury"}   # a save from before that rule
+				L_Inside._loaded()
+				J.fcall(eq_1, [L_GameGateRules.dayMod().gi, -1.0])
+				L_GameData.S.ti.clr["1"] = 1.0
+				J.fcall(setLvl_1, [30.0])
+				L_GameData.S.day += 1.0
 				var m_1 = L_GameGateRules.dayMod()
-				J.fcall(eq_1, [(m_1.get("gi") if m_1 is Dictionary else J.g(m_1, "gi")), 0.0])
+				J.fcall(ok_1, [m_1.gi in [0.0, 1.0]])
 				J.fcall(ok_1, [J.gi(L_GameGateRules.MODS, (m_1.get("id") if m_1 is Dictionary else J.g(m_1, "id")))])
-				J.fcall(eq_1, [L_GameGateRules.gateMod(0.0), (m_1.get("id") if m_1 is Dictionary else J.g(m_1, "id"))])
+				J.fcall(eq_1, [L_GameGateRules.gateMod(m_1.gi), (m_1.get("id") if m_1 is Dictionary else J.g(m_1, "id"))])
 				var again = L_GameGateRules.dayMod()
 				J.fcall(ok_1, [J.eq(again, m_1), "same all day"])
 				J.fcall(setLvl_1, [30.0])

@@ -48,7 +48,7 @@ on every front-row foe), Nightmare (x3.6, an elite in every room, bosses start i
 tier's Recommended level is modeled (`tierRec`): a share of the gap the tier's foe multiplier opens (`REC_TIER`), the B
 gate on its own steeper shares (`REC_TIER_GATE`, R102: its foe attack makes each tier bite harder).
 
-**Cursed gates** (`MODS`): each day one cleared gate is cursed (Volatile dead, Drought, Fury, Bulwark, Horde; R13 adds
+**Cursed gates** (`MODS`): each day one cleared gate is cursed, once two are cleared (Volatile dead, Drought, Fury, Bulwark, Horde; R13 adds
 Hunger, Mirror, Silent, Long and Thin, `game_valley.gd`; a Trial never draws Long): harder
 (+15% foes), double gold and trophies, +25% XP, +50% gear. After the Throne, cursed foes rise to 5 levels below you.
 

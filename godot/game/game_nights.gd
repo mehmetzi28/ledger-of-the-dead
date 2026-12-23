@@ -164,6 +164,8 @@ static func _id(m: Dictionary) -> String:
 static func resume() -> void:
 	var S_: Dictionary = L_GameData.S
 	home = []
+	if J.t(S_.get("mod")) and J.ge(J.g(S_.mod, "gi"), 0.0) and L_GameGateRules.curseable().size() < 2:   # an older save, whose only gate is cursed today
+		S_["mod"] = {"day": S_.mod.day, "gi": -1.0, "id": null}
 	var N = S_.get("night")
 	L_GameNight.on = N is Dictionary
 	L_GameNight.real = L_GameNight.on

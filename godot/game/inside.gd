@@ -394,7 +394,7 @@ static func state():
 	o["looks"] = {}   # the cosmetics worn that the client draws round the game: the army's banner and the Ledger's cover
 	if J.t(L_GameCollection.cosOf("banner")):
 		o.looks["banner"] = L_UiPanels.bannerSVG(L_GameCollection.cosOf("banner"), 40.0)
-	if J.t(L_GameCollection.cosOf("cover")) and L_GameData.S.get("mode") == "town" and J.eq(L_UiScreens.homeOf(o.tab), L_UiScreens.HOMES[4]):   # on the Ledger's own pages
+	if J.t(L_GameCollection.cosOf("cover")) and L_GameData.S.get("mode") == "town" and J.eq(L_UiScreens.homeOf(o.tab), L_UiScreens.HOMES[-1]):   # on the Ledger's own pages
 		o.looks["cover"] = J.s(J.g(J.gi(J.g(L_GameCollection.COS, "cover"), L_GameCollection.cosOf("cover")), "c"))
 	o["guide"] = L_GameGuide.state()   # R105: the first hour's card, its pointers and the "New" seals
 	if J.eq(L_GameData.S.get("mode"), "town"):

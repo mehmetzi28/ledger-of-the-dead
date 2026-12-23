@@ -1379,17 +1379,22 @@ static func resolveEvent(ch = null):
 	J.mc_push((r.get("events") if r is Dictionary else J.g(r, "events")), {"m": m, "c": c})
 	return true
 
+## The gates a curse can fall on: cleared, and within your level. The day draws one of them, but while there is only one
+## nothing is cursed: it would be cursed every day, and there is no going down by night into a cursed gate.
+static func curseable() -> Array:
+	var _f1 = func(_D_ = null, i = null):
+		return i
+	var _f2 = func(i_1 = null):
+		var _t3 = (L_GameData.S.get("ti") if J.t(J.lt(i_1, L_GameData.GATE_N)) else J.lt(i_1, L_GameData.GATE_N))
+		var _t4 = (J.gi(J.g(L_GameData.S.get("ti"), "clr"), i_1) if J.t((J.g(L_GameData.S.get("ti"), "clr") if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else _t3)) else (J.g(L_GameData.S.get("ti"), "clr") if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else _t3))
+		return (J.ge(J.g(L_GameData.S.get("player"), "lvl"), J.g(J.gi(L_GameData.RK, i_1), "unlock")) if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)) else _t4)
+	return J.mc_filter(J.mc_map(L_GameData.DUNGEONS, _f1), _f2)
+
 static func dayMod():
 	if (not J.t(L_GameData.S.get("mod")) or (not J.eq(J.g(L_GameData.S.get("mod"), "day"), L_GameData.S.get("day")))):
-		var _f1 = func(_D_ = null, i = null):
-			return i
-		var _f2 = func(i_1 = null):
-			var _t3 = (L_GameData.S.get("ti") if J.t(J.lt(i_1, L_GameData.GATE_N)) else J.lt(i_1, L_GameData.GATE_N))
-			var _t4 = (J.gi(J.g(L_GameData.S.get("ti"), "clr"), i_1) if J.t((J.g(L_GameData.S.get("ti"), "clr") if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else _t3)) else (J.g(L_GameData.S.get("ti"), "clr") if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else _t3))
-			return (J.ge(J.g(L_GameData.S.get("player"), "lvl"), J.g(J.gi(L_GameData.RK, i_1), "unlock")) if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)) else _t4)
-		var cl = J.mc_filter(J.mc_map(L_GameData.DUNGEONS, _f1), _f2)
+		var cl = curseable()
 		var _f5 = func():
-			return ({"day": L_GameData.S.get("day"), "gi": L_GameData.pick(cl), "id": L_GameData.pick(J.call_static("Object", "keys", [MODS]))} if J.t((float(cl.size()) if cl is Array else J.length_(cl))) else {"day": L_GameData.S.get("day"), "gi": (-1.0), "id": null})
+			return ({"day": L_GameData.S.get("day"), "gi": L_GameData.pick(cl), "id": L_GameData.pick(J.call_static("Object", "keys", [MODS]))} if cl.size() > 1 else {"day": L_GameData.S.get("day"), "gi": (-1.0), "id": null})
 		L_GameData.S["mod"] = L_GamePlaylog.chSeeded(_f5, (L_GamePlaylog.CH_SYS.get("curse") if L_GamePlaylog.CH_SYS is Dictionary else J.g(L_GamePlaylog.CH_SYS, "curse")), L_GameData.S.get("day"))
 	return L_GameData.S.get("mod")
 
