@@ -126,7 +126,7 @@ who the Warden was?
 - **The trial is played late**: a level 48 necromancer with gear, and dead of level 40 (`LATE` in `game_night.gd`, which
   also says how much more of a foe there is), because nothing of this gate's fits the young one of the other trials.
 
-Left for the rounds after it: binding, the other gates and their hunters, the rival, the town, new bodies.
+Left for the rounds after it: binding, the town, new bodies.
 
 ## In your own game
 
@@ -154,6 +154,27 @@ Left for the rounds after it: binding, the other gates and their hunters, the ri
 - **Saved after every step** (the day does not end when such a save is opened, though its watches are spent; `S.night`; the walk is `night_rules.gd keep()` as text), so closing the game changes
   nothing: Continue stands you where you were, and a fight begun starts again.
 
+## The rival's race
+
+- **Some nights your rival goes down too** (`game_race.gd who`): once you have met them, from your second night in a gate
+  on, two days in three. The page to choose who goes shows their face, and the room you last saw a sign of them in. Only in your own
+  game, not in the trials.
+- **They walk as your time passes** (`night_race.gd`): a step, a choice or a covered lantern is one, a turn of a fight a third. They begin
+  as far from you as can be, need three to empty a room (`WORK`), take three rooms at most and climb out. Each gate has
+  three or four rooms they want (`ROOMS`); where you rest, drink light or turn a wheel they leave alone, and a room one of yours holds
+  they cannot pass.
+- **What they leave is seen before it is read**: pale steps in the dust from room to room, a pale skull candle, chests open and the gold gone,
+  pages on the floor, a bare frame or nail. Who stood there lies there: one walks with them now, one is left for you to raise or
+  burn. In the next room you see their lantern, on the map a pale dot; a small cross marks a room you found emptied.
+- **The secret**: the first thing they learn in a night they tear out and carry (`took`), so you cannot learn it there.
+  What they only read lies open, and you learn it for nothing. Two of three things still make the hunter doubt.
+- **Face to face**: fight two of their dead for the sack and the page, buy the page back for half your loot, shout (the
+  hunter comes, they run and drop half), or let them pass. The rival never fights here: that is `game_rival_trials.gd`.
+- **Over many nights** they remember what they learned in a gate (`S.race`). Knowing all their rooms can teach, they go behind the last
+  door and halve the hoard (`HOARD`), then begin again. Settle the hunter first and they begin again too.
+- `dev/race_probe.gd` counts how far they get. 40 nights a gate of any choice at all (2026-12-23): they empty about two rooms and you
+  find nearly all of them, you meet in half to three quarters of nights, and in six of ten they get away with something torn out.
+
 ## Where it lives
 
 | File | What |
@@ -161,6 +182,7 @@ Left for the rounds after it: binding, the other gates and their hunters, the ri
 | `scripts/night_rules.gd` | The walk's rules every gate shares; `night_rules_crypt.gd`, `night_rules_warren.gd` and so on extend it with their rooms, words and hunter. Draws and fights nothing: `fight` holds the fight to be fought, `fixes` what the game's side must do to someone |
 | `game/game_night.gd` (`L_GameNight`) | The game's side: the ready-made party and the real fights, by the command `{cmd: "night", do: begin, join, fight, flee, rest, mend, gone, end}`. While it is on, `roomWon`, `defeat` and `flee` end in `over()`: no gold, XP, history or saves. `end()` gives the play log back as it was |
 | `game/game_nights.gd` (`L_GameNights`) | A night in your own game: who may go, foes and pay by your strength, who stays below; commands `roster, go, keep, finish` |
+| `game/game_race.gd` (`L_GameRace`), `scripts/night_race.gd`, `scripts/night_rival.gd` | The rival's race: which nights and what is remembered; their walk; how it looks |
 | `scripts/night_pick.gd` | The page to choose who goes |
 | `scripts/night_place.gd` | The place in 3D: rooms and passages from our own wall and floor pieces, one lantern, everybody who walks; `night_crypt.gd`, `night_warren.gd` and so on extend it with their plan and rooms |
 | `scripts/night_hud.gd` | The signs over it: ways out, lantern, map, party cards, story and choices, the end |
@@ -176,7 +198,8 @@ python3 godot/dev/tests_par.py "One night"                                   # i
 godot --headless --path godot -- --smoke --night=6 [--seed=S] [--gate=G] [--lang=tr]    # whole nights through the buttons on the screen
 godot --headless --path godot -- --smoke --night=6 --own                      # the same in saved games, closed and opened again on the way
 godot --headless --path godot -s res://dev/night_bot.gd -- '{"n":20,"nights":1,"gate":0}'   # how nights end and what fights cost
-xvfb-run -a godot --path godot --rendering-driver opengl3 -- --shot=a.png --at=night --steps=W1,C1,W2 [--gate=0] [--lang=tr]
+godot --headless --path godot -s res://dev/race_probe.gd -- 40                  # how far the rival gets
+xvfb-run -a godot --path godot --rendering-driver opengl3 -- --shot=a.png --at=night --steps=W1,C1,W2 [--gate=0] [--lang=tr] [--own=day26 --rival]
 ```
 
 The bot, 20 to 25 nights a plan (2026-12-23): doing what your dead ask for relieves him in 90% of nights; learning two

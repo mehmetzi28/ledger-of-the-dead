@@ -68,6 +68,7 @@ func _frame(r: Node3D, at: Vector3) -> void:
 	p.mesh = q
 	p.material_override = m
 	p.position = at + Vector3(0, 0, 0.05)
+	p.set_meta("secret", true)
 	r.add_child(p)
 
 

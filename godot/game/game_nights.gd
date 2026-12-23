@@ -14,6 +14,7 @@ const L_GameNight = preload("res://game/game_night.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GameProgression = preload("res://game/game_progression.gd")
+const L_GameRace = preload("res://game/game_race.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameStory = preload("res://game/game_story.gd")
@@ -93,7 +94,7 @@ static func roster(di) -> Dictionary:
 	var S_: Dictionary = L_GameData.S
 	var list: Array = S_.army.filter(func(m): return not J.t(m.get("thrall")))
 	list.sort_custom(func(a, b): return J.n(a.atk) * J.n(a.maxHp) > J.n(b.atk) * J.n(b.maxHp))
-	return {"most": START, "di": di, "n": _or(J.gi(_or(S_.get("nights"), {}), di), 0.0), "below": below(di).map(func(m): return J.s(m.nick)),
+	return {"most": START, "di": di, "n": _or(J.gi(_or(S_.get("nights"), {}), di), 0.0), "below": below(di).map(func(m): return J.s(m.nick)), "race": L_GameRace.seen(di),
 		"holds": holds(di).keys().map(func(k): return {"key": k, "n": J.s(holds(di)[k].m.nick)}),
 		"who": list.map(func(m): return {"uid": m.uid, "n": J.s(m.nick), "k": _pic(m), "kind": J.s(m.get("name")), "lvl": m.lvl, "hp": maxf(0.0, J.n(m.hp)), "max": m.maxHp,
 			"atk": m.atk, "epi": epi(m), "nights": J.n(m.get("nights")), "does": does(m), "can": CAN[does(m)], "pal": J.s(_or(L_GameFaithStory.bondName(m), ""))})}
@@ -147,11 +148,14 @@ static func begin(di, uids: Array, key := "") -> bool:
 	if not S_.get("nights") is Dictionary:
 		S_["nights"] = {}
 	var n := J.n(_or(S_.nights.get(J.s(di)), 0.0))
+	var race := {}
+	L_GameRace.begin(di, race)
 	S_.nights[J.s(di)] = n + 1.0
 	S_["night"] = {"di": float(di), "ids": ids, "went": went.map(func(m): return _id(m)), "held": old.map(func(m): return _id(m)), "hold": hold, "key": key, "walk": "", "n": n,
 		"seed": J.m_floor(J.m_random() * 1000000.0), "lost": 0.0, "pow": power(went),
 		"r": {"di": float(di), "room": 1.0, "rooms": 9.0, "enemies": [], "corpses": [], "events": [], "log": [], "turn": 1.0, "target": null, "pending": 0.0, "fx": {}, "kills": 0.0,
 			"raised": 0.0, "cleared": false, "gained": 0.0, "ups": 0.0, "loot": [], "spoils": [], "lostLoot": [], "mod": null, "heat": 0.0, "roomKind": "fight", "night": true}}
+	S_.night.merge(race)
 	resume()
 	return true
 
@@ -436,6 +440,7 @@ static func finish(e: Dictionary) -> void:
 	L_GamePhasesTown.armyOverflow()   # more came home than the crypt can hold: the Reserve takes them
 	if not left.is_empty():
 		lines.append(["Still down there: " + ", ".join(left.map(func(m): return J.s(m.nick))) + ". They wait in the cells.", "bad"])
+	L_GameRace.finish(di, N, e.get("race"), how in ["won", "broke"], lines)
 	S_["night"] = null
 	L_GameNight.on = false
 	L_GameNight.real = false
