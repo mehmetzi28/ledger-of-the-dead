@@ -146,21 +146,21 @@ func _make_card(c: Dictionary) -> PanelContainer:
 		kick.text = main.T("Something new opens")
 	else:
 		kick.text = main.T("Guide")
-	kick.add_theme_font_size_override("font_size", 13)
+	kick.add_theme_font_size_override("font_size", Gothic.NOTE)
 	kick.add_theme_color_override("font_color", Gothic.GOLD.darkened(0.1))
 	col.add_child(kick)
 	var head := Label.new()
 	head.text = str(c.get("t", ""))
 	if Gothic.heading_font():
 		head.add_theme_font_override("font", Gothic.heading_font())
-	head.add_theme_font_size_override("font_size", 21)
+	head.add_theme_font_size_override("font_size", Gothic.HEAD)
 	head.add_theme_color_override("font_color", Color("f0dfb8"))
 	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(head)
 	var words := Label.new()
 	words.text = str(c.get("m", ""))
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	words.add_theme_font_size_override("font_size", 16)
+	words.add_theme_font_size_override("font_size", Gothic.TEXT)
 	words.add_theme_color_override("font_color", Gothic.BONE.darkened(0.05))
 	col.add_child(words)
 	var btns := HFlowContainer.new()
@@ -180,7 +180,7 @@ func _make_card(c: Dictionary) -> PanelContainer:
 
 func _small(txt: String, cb: Callable, primary: bool) -> Button:
 	var b: Button = main._button(txt, cb)
-	b.add_theme_font_size_override("font_size", 14)
+	b.add_theme_font_size_override("font_size", Gothic.NOTE)
 	if primary:
 		b.add_theme_color_override("font_color", Color("f3d98a"))
 	else:
@@ -217,12 +217,12 @@ func _show_intro(c: Dictionary) -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 12)
 	_intro.add_child(col)
-	col.add_child(Gothic.heading(str(c.get("t", "")), 30))
+	col.add_child(Gothic.heading(str(c.get("t", "")), Gothic.TITLE))
 	var lede := Label.new()
 	lede.text = str(c.get("m", ""))
 	lede.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lede.add_theme_color_override("font_color", Gothic.BONE)
-	lede.add_theme_font_size_override("font_size", 18)
+	lede.add_theme_font_size_override("font_size", Gothic.NAME)
 	col.add_child(lede)
 	for l in c.get("lines", []):
 		var row := HBoxContainer.new()
@@ -240,13 +240,13 @@ func _show_intro(c: Dictionary) -> void:
 		h.text = str(l[1])
 		if Gothic.heading_font():
 			h.add_theme_font_override("font", Gothic.heading_font())
-		h.add_theme_font_size_override("font_size", 19)
+		h.add_theme_font_size_override("font_size", Gothic.NAME)
 		h.add_theme_color_override("font_color", Gothic.GOLD)
 		tcol.add_child(h)
 		var w := Label.new()
 		w.text = str(l[2])
 		w.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		w.add_theme_font_size_override("font_size", 16)
+		w.add_theme_font_size_override("font_size", Gothic.TEXT)
 		w.add_theme_color_override("font_color", Gothic.DIM.lightened(0.2))
 		tcol.add_child(w)
 		row.add_child(tcol)
@@ -263,7 +263,7 @@ func _show_intro(c: Dictionary) -> void:
 	foot.text = main.T("You can turn tips off, or start the guide again, on the Options panel.")
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	foot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	foot.add_theme_font_size_override("font_size", 14)
+	foot.add_theme_font_size_override("font_size", Gothic.NOTE)
 	foot.add_theme_color_override("font_color", Gothic.DIM)
 	col.add_child(foot)
 	_intro.modulate.a = 0.0

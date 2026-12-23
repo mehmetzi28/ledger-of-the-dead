@@ -368,7 +368,7 @@ func _box(n: Dictionary, width: float, parent_layout := "v") -> Control:
 		out.tooltip_text = Gothic.wrap_tip(str(n.tip))
 		out.mouse_filter = Control.MOUSE_FILTER_PASS
 	if n.has("o"):
-		out.modulate.a = clampf(float(n.o), 0.35, 1.0)
+		out.modulate.a = clampf(float(n.o), 0.65, 1.0)
 	return out
 
 
@@ -483,7 +483,7 @@ func _fold(n: Dictionary, width: float, framed: bool) -> Control:
 	t.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # a long summary wraps instead of widening the page
 	t.text = ("▾  " if open else "▸  ") + (title if title != "" else "…")
-	t.add_theme_font_size_override("font_size", 15)
+	t.add_theme_font_size_override("font_size", Gothic.TEXT)
 	t.add_theme_color_override("font_color", Gothic.GOLD.darkened(0.1))
 	t.add_theme_stylebox_override("normal", _link_box)
 	t.add_theme_stylebox_override("hover", _link_box)
@@ -528,13 +528,13 @@ func _font(r: Dictionary) -> Font:
 
 
 func _px(r: Dictionary) -> int:
-	return maxi(12, roundi(float(r.get("z", 15)) * K))
+	return Gothic.step(float(r.get("z", 15)) * K)
 
 
 func _col(r: Dictionary) -> Color:
-	var c := Color(str(r.get("c", "#e8dec6ff")))
+	var c := Gothic.readable(Color(str(r.get("c", "#e8dec6ff"))))
 	if r.has("o"):
-		c.a *= clampf(float(r.o), 0.4, 1.0)
+		c.a *= clampf(float(r.o), 0.75, 1.0)
 	return c
 
 
@@ -546,7 +546,7 @@ func _cased(r: Dictionary) -> String:
 	var s := _nums(str(r.get("s", "")))
 	var u := str(r.get("u", ""))
 	# Cinzel draws its small letters as small capitals already: upper-casing it would shout
-	return s.to_upper() if u == "u" and str(r.get("f", "")) != "d" else s
+	return Gothic.upper(s) if u == "u" and str(r.get("f", "")) != "d" else s
 
 
 ## A line of the page: one Label when it is all one style, else a RichTextLabel with each piece in its own look.
@@ -676,7 +676,7 @@ func _heading(n: Dictionary, _width: float) -> Control:
 	var l := Label.new()
 	l.text = _cased({"s": txt, "u": r0.get("u", ""), "f": "d" if str(r0.get("f", "")) == "d" or lv <= 2 else ""})
 	l.add_theme_font_override("font", Gothic.heading_font() if str(r0.get("f", "")) == "d" or lv <= 2 else Gothic.strong_font())
-	l.add_theme_font_size_override("font_size", maxi(15, _px(r0) + (3 if lv <= 2 else 0)))
+	l.add_theme_font_size_override("font_size", maxi(Gothic.TEXT, Gothic.step(float(r0.get("z", 15)) * K + (3.0 if lv <= 2 else 0.0))))
 	l.add_theme_color_override("font_color", _col(r0))
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if txt.length() > 48 or not n.get("orn", false):
@@ -691,7 +691,7 @@ func _ornament(l: Control) -> Control:
 	hb.add_theme_constant_override("separation", 8)
 	var dia := Label.new()
 	dia.text = "◆"
-	dia.add_theme_font_size_override("font_size", 11)
+	dia.add_theme_font_size_override("font_size", Gothic.NOTE)
 	dia.add_theme_color_override("font_color", Gothic.GOLD.darkened(0.2))
 	dia.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hb.add_child(dia)
@@ -722,7 +722,7 @@ func _button(b: Dictionary, parent_layout: String) -> Control:
 		btn.add_theme_stylebox_override("pressed", _tab_sel)
 		if Gothic.heading_font():
 			btn.add_theme_font_override("font", Gothic.heading_font())
-		btn.add_theme_font_size_override("font_size", 16)
+		btn.add_theme_font_size_override("font_size", Gothic.TEXT)
 		btn.add_theme_color_override("font_color", Gothic.GOLD if sel else Gothic.DIM)
 		btn.add_theme_color_override("font_hover_color", Gothic.BONE)
 		return btn
@@ -730,12 +730,12 @@ func _button(b: Dictionary, parent_layout: String) -> Control:
 		btn.flat = true
 		for s in ["normal", "hover", "pressed", "disabled"]:
 			btn.add_theme_stylebox_override(s, _link_box)
-		btn.add_theme_font_size_override("font_size", maxi(13, _px({"z": b.get("z", 13)})))
+		btn.add_theme_font_size_override("font_size", _px({"z": b.get("z", 13)}))
 		btn.add_theme_color_override("font_color", Color(str(b.get("c", "#9a8f81ff"))))
 		btn.add_theme_color_override("font_hover_color", Gothic.BONE)
 		btn.add_theme_constant_override("outline_size", 1)
 	elif "small" in k2:
-		btn.add_theme_font_size_override("font_size", 16)
+		btn.add_theme_font_size_override("font_size", Gothic.TEXT)
 	if "danger" in k2:
 		btn.add_theme_color_override("font_color", main.BAD)
 	if "primary" in k2 or sel:
