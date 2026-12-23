@@ -872,6 +872,75 @@ static func _top():
 				["New Game+ 1 begins. Foes have 15% more HP and attack, and pay 20% more XP and gold.", "Yeni Oyun+ 1 başlıyor. Düşmanların canı ve saldırısı %15 daha yüksek, ödedikleri TP ve altın %20 daha fazla."]]:
 				J.fcall(eq_3, [L_UiView.trText(x[0]), x[1], x[0]])
 		])
+		J.fcall(test_3, ["Bug hunt 8 (Dec 23): Ledger Accounts pays 10% more for trophies; the Sell shelf's prices are what you get", func():
+			LT_GameTests.fresh()
+			var S_ = L_GameData.S
+			var heart = "b:The Rat King"
+			var value: float = L_GameSkillsMarket.TROPHY[heart].value
+			for known in [false, true]:
+				S_["research"] = {"ledger": 1.0} if known else {}
+				S_["trophies"] = {heart: 10.0}
+				S_["gold"] = 0.0
+				var o := {}
+				L_Screens._market_sell(o)
+				J.fcall(eq_3, [o.trophies_total, J.m_round(value * (11.0 if known else 10.0)), "shown"])
+				J.fcall(eq_3, [L_GameSkillsMarket.sellAllTrophies(), o.trophies_total, "said"])
+				J.fcall(eq_3, [S_.gold, o.trophies_total, "paid"])
+			for id in L_GameData.ITEM:   # hearts a unique still needs are not sold, so they are not in the price
+				if J.t(L_GameData.ITEM[id].get("uq")) and J.t(L_GameSkillsMarket.TROPHY.get(L_GamePhasesTown.uniqHeart(id))):
+					heart = L_GamePhasesTown.uniqHeart(id)
+					LT_GameTests.give(id)
+					break
+			S_["trophies"] = {heart: 1.0, "Tunnel Rat": 2.0}
+			var o2 := {}
+			L_Screens._market_sell(o2)
+			J.fcall(eq_3, [o2.trophies_total, L_GameSkillsMarket.sellAllTrophies(), "a kept heart is not in the price"])
+			J.fcall(eq_3, [J.json_stringify(S_.trophies.keys()), J.json_stringify([heart]), "and stays"])
+		])
+		J.fcall(test_3, ["Bug hunt 8 (Dec 23): a fall in an Ironman game is kept, so quitting on the defeat page does not undo it", func():
+			for iron in [false, true]:
+				LT_GameTests.fresh()
+				if iron: L_GameData.S["iron"] = true
+				LT_GameTests.arena([LT_GameTests.foe()])
+				L_GameData.S["gold"] = 500.0
+				L_GameData.S.run["goldTot"] = 200.0
+				J.fcall(eq_3, [L_Inside.state().get("keep", false), false, "not in a fight"])
+				L_GameRuns.defeat()
+				J.fcall(eq_3, [L_Inside.state().get("keep", false), iron, "after the fall"])
+			J.fcall(eq_3, [L_GamePlayer.snapshot().gold, 300.0, "the loss is in what is kept"])
+			J.fcall(eq_3, [L_GamePlayer.snapshot().mode, "town"])
+		])
+		J.fcall(test_3, ["Bug hunt 8 (Dec 23): \"press again\" is called off by any other press", func():
+			LT_GameTests.fresh()
+			L_GameData.S["faith"] = {"id": "hon", "day": 1.0, "dev": 5.0, "cv": 0.0}
+			L_GameData.S["gold"] = 9999.0
+			var press = func(a, k = null): L_Inside.press(a, k)
+			press.call("renounce")
+			J.fcall(eq_3, [L_UiIcons.ui.confirm, "renounce", "asked"])
+			press.call("tab", "army")
+			J.fcall(eq_3, [L_UiIcons.ui.confirm, null, "called off"])
+			press.call("renounce")
+			J.fcall(ok_3, [J.t(L_GameData.S.get("faith")), "it asks again"])
+			press.call("renounce")
+			J.fcall(ok_3, [not J.t(L_GameData.S.get("faith")), "and the second press does it"])
+		])
+		J.fcall(test_3, ["Bug hunt 8 (Dec 23): an answer the open page does not show is said by the client, once", func():
+			var was: bool = L_Screens.native
+			L_Screens.native = true
+			LT_GameTests.fresh()
+			L_GameData.S["faith"] = {"id": "ulm", "day": 1.0, "dev": 5.0, "cv": 0.0}
+			L_GameData.S["trophies"] = {"Tunnel Rat": 2.0}
+			L_Inside.press("tab", "market")
+			J.fcall(eq_3, [L_Inside.state().get("say"), null, "nothing to say"])
+			L_Inside.press("selltro", "Tunnel Rat")
+			J.fcall(eq_3, [L_Inside.state().get("say", {}).get("m"), "Selling a trophy breaks your vow to Ulm. Press again to sell anyway.", "the vow asks"])
+			J.fcall(eq_3, [L_Inside.state().get("say"), null, "once"])
+			L_Inside.press("mk", "sell")
+			L_Inside.press("selltro", "Tunnel Rat")
+			J.fcall(eq_3, [L_GameData.S.trophies["Tunnel Rat"], 1.0, "sold"])
+			J.fcall(eq_3, [L_Inside.state().get("say"), null, "the market page shows this one itself"])
+			L_Screens.native = was
+		])
 	J.fcall(_f56, [])
 
 static var _RE0 = J.re("title", "i")
