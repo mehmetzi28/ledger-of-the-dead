@@ -312,10 +312,8 @@ static func _top():
 		var eye = (((((((("<g class=\"hx-eye\"><ellipse cx=\"" + J.s((46.0 - (J.n(i_3) * 2.0)))) + "\" cy=\"") + J.s(J.add(12.0, i_3))) + "\" rx=\"7\" ry=\"4\" fill=\"#0c0a10\" stroke=\"#c9a6ff\" stroke-width=\"1.4\"/><circle cx=\"") + J.s((46.0 - (J.n(i_3) * 2.0)))) + "\" cy=\"") + J.s(J.add(12.0, i_3))) + "\" r=\"2\" fill=\"#c9a6ff\"/></g>")
 		if J.t(J.gi(IC, src)):
 			J.si(IC, n, J.add(J.gi(IC, src), eye))
-			pass
 		if J.t(J.gi(GLYPH, src)):
 			J.si(GLYPH, n, (((J.s(J.gi(GLYPH, src)) + "<circle class=\"cs\" cx=\"") + J.s((25.0 - J.n(i_3)))) + "\" cy=\"6\" r=\"2.5\"/>"))
-			pass
 		J.si(MAT, n, [mat, col])
 	J.mc_forEach(J.data("ui_icons", "_"), _f11)
 	J.call_static("Object", "assign", [MAT, J.data("ui_icons", "MAT+")])
@@ -359,12 +357,10 @@ static func _top():
 		var _xs16 = J.exc_save()
 		if ((J.eq(J.typeof_global("document"), "undefined") or not J.t(J.g(J.builtin("document"), "body"))) or not J.t(J.g(J.g(J.builtin("document"), "body"), "insertAdjacentHTML"))):
 			return false
-		pass
 		if J.exc == null:
 			var _f17 = func(k_1 = null):
 				return (((("<symbol id=\"sgp-" + J.s(k_1)) + "\" viewBox=\"0 0 10 10\">") + J.s(J.gi(SG_PATH, k_1))) + "</symbol>")
 			J.mcall(J.g(J.builtin("document"), "body"), "insertAdjacentHTML", ["afterbegin", (("<svg class=\"sgsym\" width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\">" + J.mc_join(J.mc_map(J.call_static("Object", "keys", [SG_PATH]), _f17), "")) + "</svg>")])
-			pass
 			if J.exc == null:
 				return true
 		if J.exc != null:
@@ -451,16 +447,13 @@ static func BEADS(cx = null, cy = null, rx = null, ry = null, n = null, r = null
 	while true:
 		if not _first1:
 			i = J.n(i) + 1.0
-			pass
 		_first1 = false
 		if not (J.lt(i, n)):
 			break
 		if ((skip is Array or skip is Dictionary or (skip and skip == skip)) and (i is float and i == 0.0)):
 			continue
-			pass
 		var a = (J.div(PI, 2.0) + J.div(((J.n(i) * 2.0) * PI), J.n(n)))
 		d = J.add(d, CIR(J.n(J.mc_toFixed(J.add(cx, (J.n(rx) * J.m_cos(a))), 1.0)), J.n(J.mc_toFixed(J.add(cy, (J.n(ry) * J.m_sin(a))), 1.0)), r))
-		pass
 	return d
 
 static func ROWS(x = null, y0 = null, n = null, dy = null, seg = null, w = null, h = null):

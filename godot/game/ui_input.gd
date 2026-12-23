@@ -11,42 +11,30 @@ static func _top():
 	var _f2 = func(k_1 = null):
 		return L_GameRuns.unequip(k_1)
 	var _f3 = func(k_2 = null):
-		if (((k_2 is String and k_2 == "ledger") and J.t((L_UiIcons.ui.get("ledger") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "ledger")))) and J.eq(L_UiScreens.homeOf((L_UiIcons.ui.get("ledger") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "ledger"))), (L_UiScreens.HOMES[4] if L_UiScreens.HOMES is Array and L_UiScreens.HOMES.size() > 4 else J.gi(L_UiScreens.HOMES, 4.0)))):
-			k_2 = (L_UiIcons.ui.get("ledger") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "ledger"))
-			pass
+		if (((k_2 is String and k_2 == "ledger") and J.t(L_UiIcons.ui.get("ledger"))) and J.eq(L_UiScreens.homeOf(L_UiIcons.ui.get("ledger")), (L_UiScreens.HOMES[4] if L_UiScreens.HOMES is Array and L_UiScreens.HOMES.size() > 4 else J.gi(L_UiScreens.HOMES, 4.0)))):
+			k_2 = L_UiIcons.ui.get("ledger")
 		if J.t(L_UiScreens.tabGo(k_2)):
 			L_Screens.leave_dawn()   # B7
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = null
-			else: J.sk(L_UiIcons.ui, "msg", null)
-			pass
+			L_UiIcons.ui["msg"] = null
 	var _f4 = func(k_3 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["bes"] = (null if J.eq((L_UiIcons.ui.get("bes") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "bes")), k_3) else k_3)
-		else: J.sk(L_UiIcons.ui, "bes", (null if J.eq((L_UiIcons.ui.get("bes") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "bes")), k_3) else k_3))
+		L_UiIcons.ui["bes"] = (null if J.eq(L_UiIcons.ui.get("bes"), k_3) else k_3)
 	var _f5 = func(k_4 = null):
 		if J.mc_includes(L_GameCollection.FAM_IDS, k_4):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["ttfam"] = k_4
-			else: J.sk(L_UiIcons.ui, "ttfam", k_4)
-			pass
+			L_UiIcons.ui["ttfam"] = k_4
 	var _f6 = func(k_5 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["besg"] = ((-1.0) if J.eq((L_UiIcons.ui.get("besg") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "besg")), J.n(k_5)) else J.n(k_5))
-		else: J.sk(L_UiIcons.ui, "besg", ((-1.0) if J.eq((L_UiIcons.ui.get("besg") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "besg")), J.n(k_5)) else J.n(k_5)))
+		L_UiIcons.ui["besg"] = ((-1.0) if J.eq(L_UiIcons.ui.get("besg"), J.n(k_5)) else J.n(k_5))
 	var _f7 = func(k_6 = null):
-		if J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), ("d" + J.s(k_6))):
+		if J.eq(L_UiIcons.ui.get("confirm"), ("d" + J.s(k_6))):
 			L_GameRuns.discard(J.n(k_6))
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-			else: J.sk(L_UiIcons.ui, "confirm", null)
-			pass
+			L_UiIcons.ui["confirm"] = null
 		else:
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = ("d" + J.s(k_6))
-			else: J.sk(L_UiIcons.ui, "confirm", ("d" + J.s(k_6)))
-			pass
+			L_UiIcons.ui["confirm"] = ("d" + J.s(k_6))
 	var _f8 = func(k_7 = null):
 		return L_GamePlayer.alloc(k_7)
 	var _f9 = func(k_8 = null):
 		return L_GameSkillsMarket.learnSkill(k_8)
 	var _f10 = func(k_9 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["ngpPick"] = (null if J.eq((L_UiIcons.ui.get("ngpPick") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "ngpPick")), k_9) else k_9)
-		else: J.sk(L_UiIcons.ui, "ngpPick", (null if J.eq((L_UiIcons.ui.get("ngpPick") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "ngpPick")), k_9) else k_9))
+		L_UiIcons.ui["ngpPick"] = (null if J.eq(L_UiIcons.ui.get("ngpPick"), k_9) else k_9)
 	var _f11 = func(k_10 = null):
 		var _d12 = J.mc_split(J.s(k_10), "|")
 		var a = (_d12[0] if _d12 is Array and _d12.size() > 0 else J.gi(_d12, 0.0))
@@ -57,241 +45,179 @@ static func _top():
 		var i = J.mc_indexOf(a_1, k_11)
 		if J.ge(i, 0.0):
 			J.mc_splice(a_1, i, 1.0)
-			pass
 		else:
 			if J.ge((float(a_1.size()) if a_1 is Array else J.length_(a_1)), L_GameAsc.ascPicks()):
 				J.mc_shift(a_1)
-				pass
 			J.mc_push(a_1, k_11)
-			pass
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["ascPick"] = a_1
-		else: J.sk(L_UiIcons.ui, "ascPick", a_1)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
+		L_UiIcons.ui["ascPick"] = a_1
+		L_UiIcons.ui["confirm"] = null
 	var _f14 = func(k_12 = null):
 		var a_2 = L_UiPanels.carryPickList()
 		var i_1 = J.mc_indexOf(a_2, k_12)
 		if J.ge(i_1, 0.0):
 			J.mc_splice(a_2, i_1, 1.0)
-			pass
 		else:
 			if J.ge((float(a_2.size()) if a_2 is Array else J.length_(a_2)), L_GameAsc.carryN()):
 				J.mc_shift(a_2)
-				pass
 			J.mc_push(a_2, k_12)
-			pass
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["carry"] = a_2
-		else: J.sk(L_UiIcons.ui, "carry", a_2)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
+		L_UiIcons.ui["carry"] = a_2
+		L_UiIcons.ui["confirm"] = null
 	var _f15 = func(k_13 = null):
 		return L_UiProgression.togglePact(k_13)
 	var _f16 = func(k_14 = null):
 		return L_GameProgression.choosePath(k_14)
 	var _f17 = func():
-		if (not J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), "ngp")):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = "ngp"
-			else: J.sk(L_UiIcons.ui, "confirm", "ngp")
+		if (not J.eq(L_UiIcons.ui.get("confirm"), "ngp")):
+			L_UiIcons.ui["confirm"] = "ngp"
 			return null
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
-		if J.t(L_GamePlayer.startNGP((L_UiIcons.ui.get("ngpPick") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "ngpPick")), (L_UiIcons.ui.get("ngpPacts") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "ngpPacts")), L_UiPanels.ascPickList(), L_UiPanels.carryPickList())):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["ngpPick"] = null
-			else: J.sk(L_UiIcons.ui, "ngpPick", null)
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["ngpPacts"] = null
-			else: J.sk(L_UiIcons.ui, "ngpPacts", null)
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["ascPick"] = null
-			else: J.sk(L_UiIcons.ui, "ascPick", null)
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["carry"] = null
-			else: J.sk(L_UiIcons.ui, "carry", null)
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
-			else: J.sk(L_UiIcons.ui, "tab", "gates")
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = null
-			else: J.sk(L_UiIcons.ui, "msg", null)
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["exp"] = ""
-			else: J.sk(L_UiIcons.ui, "exp", "")
-			pass
+		L_UiIcons.ui["confirm"] = null
+		if J.t(L_GamePlayer.startNGP(L_UiIcons.ui.get("ngpPick"), L_UiIcons.ui.get("ngpPacts"), L_UiPanels.ascPickList(), L_UiPanels.carryPickList())):
+			L_UiIcons.ui["ngpPick"] = null
+			L_UiIcons.ui["ngpPacts"] = null
+			L_UiIcons.ui["ascPick"] = null
+			L_UiIcons.ui["carry"] = null
+			L_UiIcons.ui["tab"] = "gates"
+			L_UiIcons.ui["msg"] = null
+			L_UiIcons.ui["exp"] = ""
 	var _f18 = func(k_15 = null):
 		return L_GameSkillsMarket.dismissTip(k_15)
 	var _f19 = func():
-		if L_GameData.S is Dictionary: L_GameData.S["tips"] = ((L_GameData.S.get("tips") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tips")) if J.t((L_GameData.S.get("tips") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tips"))) else {})
-		else: J.sk(L_GameData.S, "tips", ((L_GameData.S.get("tips") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tips")) if J.t((L_GameData.S.get("tips") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tips"))) else {}))
-		J.sk((L_GameData.S.get("tips") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tips")), "off", 1.0)
+		L_GameData.S["tips"] = (L_GameData.S.get("tips") if J.t(L_GameData.S.get("tips")) else {})
+		J.sk(L_GameData.S.get("tips"), "off", 1.0)
 	var _f20 = func():
-		if L_GameData.S is Dictionary: L_GameData.S["tips"] = ((L_GameData.S.get("tips") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tips")) if J.t((L_GameData.S.get("tips") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tips"))) else {})
-		else: J.sk(L_GameData.S, "tips", ((L_GameData.S.get("tips") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tips")) if J.t((L_GameData.S.get("tips") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tips"))) else {}))
-		J.del((L_GameData.S.get("tips") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tips")), "off")
+		L_GameData.S["tips"] = (L_GameData.S.get("tips") if J.t(L_GameData.S.get("tips")) else {})
+		J.del(L_GameData.S.get("tips"), "off")
 	var _f21 = func():
-		if L_GameData.S is Dictionary: L_GameData.S["tips"] = {}
-		else: J.sk(L_GameData.S, "tips", {})
+		L_GameData.S["tips"] = {}
 	var _f22 = func():
-		if L_Scenes.SFX is Dictionary: L_Scenes.SFX["on"] = (not J.t((L_Scenes.SFX.get("on") if L_Scenes.SFX is Dictionary else J.g(L_Scenes.SFX, "on"))))
-		else: J.sk(L_Scenes.SFX, "on", (not J.t((L_Scenes.SFX.get("on") if L_Scenes.SFX is Dictionary else J.g(L_Scenes.SFX, "on")))))
+		L_Scenes.SFX["on"] = (not J.t(L_Scenes.SFX.get("on")))
 		var _xs23 = J.exc_save()
-		J.call_static("localStorage", "setItem", ["lotd-sound", ("on" if J.t((L_Scenes.SFX.get("on") if L_Scenes.SFX is Dictionary else J.g(L_Scenes.SFX, "on"))) else "off")])
-		pass
+		J.call_static("localStorage", "setItem", ["lotd-sound", ("on" if J.t(L_Scenes.SFX.get("on")) else "off")])
 		if J.exc != null:
 			var _e = J.exc_take()
-			pass
 		J.exc_restore(_xs23)
-		if J.t((L_Scenes.SFX.get("on") if L_Scenes.SFX is Dictionary else J.g(L_Scenes.SFX, "on"))):
+		if J.t(L_Scenes.SFX.get("on")):
 			J.fcall(L_Scenes.sfx, ["coin"])
-			pass
 	var _f24 = func(k_16 = null):
 		if J.mc_endsWith(J.s(k_16), "|max"):   # B7
 			L_Screens.fill_belt(J.s(k_16).get_slice("|", 0))
 			return null
 		var c = J.mcall(J.gi(L_GameSkillsMarket.POTIONS, k_16), "price", [])
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("Bought a " + J.s(J.g(J.gi(L_GameSkillsMarket.POTIONS, k_16), "name"))) + " for ") + J.s(c)) + " gold."), "c": "ok"} if J.t(L_GameSkillsMarket.buyPotion(k_16)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((("Bought a " + J.s(J.g(J.gi(L_GameSkillsMarket.POTIONS, k_16), "name"))) + " for ") + J.s(c)) + " gold."), "c": "ok"} if J.t(L_GameSkillsMarket.buyPotion(k_16)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("Bought a " + J.s(J.g(J.gi(L_GameSkillsMarket.POTIONS, k_16), "name"))) + " for ") + J.s(c)) + " gold."), "c": "ok"} if J.t(L_GameSkillsMarket.buyPotion(k_16)) else null)
 	var _f25 = func(k_17 = null):
 		var s = J.gi(L_GameSkillsMarket.shopStock(), J.n(k_17))
 		var c_1 = (L_GameSkillsMarket.shopPrice(J.gi(L_GameData.ITEM, (s.get("id") if s is Dictionary else J.g(s, "id")))) if (s is Array or s is Dictionary or (s and s == s)) else s)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("Bought " + J.s(J.g(J.gi(L_GameData.ITEM, (s.get("id") if s is Dictionary else J.g(s, "id"))), "name"))) + " for ") + J.s(c_1)) + " gold. It is in your bag."), "c": "ok"} if J.t(L_GameSkillsMarket.buyStock(J.n(k_17))) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((("Bought " + J.s(J.g(J.gi(L_GameData.ITEM, (s.get("id") if s is Dictionary else J.g(s, "id"))), "name"))) + " for ") + J.s(c_1)) + " gold. It is in your bag."), "c": "ok"} if J.t(L_GameSkillsMarket.buyStock(J.n(k_17))) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("Bought " + J.s(J.g(J.gi(L_GameData.ITEM, (s.get("id") if s is Dictionary else J.g(s, "id"))), "name"))) + " for ") + J.s(c_1)) + " gold. It is in your bag."), "c": "ok"} if J.t(L_GameSkillsMarket.buyStock(J.n(k_17))) else null)
 	var _f26 = func(k_18 = null):
 		if J.t(vowAsk("sell")):
 			return null
 		var g = L_GameSkillsMarket.sellTrophy(k_18, false)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("Sold " + J.s(J.g(J.gi(L_GameSkillsMarket.TROPHY, k_18), "name"))) + " for ") + J.s(g)) + " gold."), "c": "ok"} if (g is Array or g is Dictionary or (g and g == g)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((("Sold " + J.s(J.g(J.gi(L_GameSkillsMarket.TROPHY, k_18), "name"))) + " for ") + J.s(g)) + " gold."), "c": "ok"} if (g is Array or g is Dictionary or (g and g == g)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("Sold " + J.s(J.g(J.gi(L_GameSkillsMarket.TROPHY, k_18), "name"))) + " for ") + J.s(g)) + " gold."), "c": "ok"} if (g is Array or g is Dictionary or (g and g == g)) else null)
 	var _f27 = func(k_19 = null):
 		if J.t(vowAsk("sell")):
 			return null
-		var n = J.gi((L_GameData.S.get("trophies") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trophies")), k_19)
+		var n = J.gi(L_GameData.S.get("trophies"), k_19)
 		var g_1 = L_GameSkillsMarket.sellTrophy(k_19, true)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((((("Sold " + J.s(n)) + " ") + J.s(J.g(J.gi(L_GameSkillsMarket.TROPHY, k_19), "name"))) + " for ") + J.s(g_1)) + " gold."), "c": "ok"} if (g_1 is Array or g_1 is Dictionary or (g_1 and g_1 == g_1)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((((("Sold " + J.s(n)) + " ") + J.s(J.g(J.gi(L_GameSkillsMarket.TROPHY, k_19), "name"))) + " for ") + J.s(g_1)) + " gold."), "c": "ok"} if (g_1 is Array or g_1 is Dictionary or (g_1 and g_1 == g_1)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((((("Sold " + J.s(n)) + " ") + J.s(J.g(J.gi(L_GameSkillsMarket.TROPHY, k_19), "name"))) + " for ") + J.s(g_1)) + " gold."), "c": "ok"} if (g_1 is Array or g_1 is Dictionary or (g_1 and g_1 == g_1)) else null)
 	var _f28 = func():
 		if J.t(vowAsk("sell")):
 			return null
 		var g_2 = L_GameSkillsMarket.sellAllTrophies()
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("Sold every trophy for " + J.s(g_2)) + " gold."), "c": "ok"} if (g_2 is Array or g_2 is Dictionary or (g_2 and g_2 == g_2)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (("Sold every trophy for " + J.s(g_2)) + " gold."), "c": "ok"} if (g_2 is Array or g_2 is Dictionary or (g_2 and g_2 == g_2)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("Sold every trophy for " + J.s(g_2)) + " gold."), "c": "ok"} if (g_2 is Array or g_2 is Dictionary or (g_2 and g_2 == g_2)) else null)
 	var _f29 = func():
 		var c_2 = L_GameRuns.saltPrice()
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("Bought Grave Salts for " + J.s(c_2)) + " gold."), "c": "ok"} if J.t(L_GameSkillsMarket.buySalt()) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (("Bought Grave Salts for " + J.s(c_2)) + " gold."), "c": "ok"} if J.t(L_GameSkillsMarket.buySalt()) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("Bought Grave Salts for " + J.s(c_2)) + " gold."), "c": "ok"} if J.t(L_GameSkillsMarket.buySalt()) else null)
 	var _f30 = func():
 		var r = L_GameSkillsMarket.buySaltMax()
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("Bought " + J.s((r.get("n") if r is Dictionary else J.g(r, "n")))) + " Grave Salts for ") + J.s((r.get("g") if r is Dictionary else J.g(r, "g")))) + " gold."), "c": "ok"} if J.t((r.get("n") if r is Dictionary else J.g(r, "n"))) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((("Bought " + J.s((r.get("n") if r is Dictionary else J.g(r, "n")))) + " Grave Salts for ") + J.s((r.get("g") if r is Dictionary else J.g(r, "g")))) + " gold."), "c": "ok"} if J.t((r.get("n") if r is Dictionary else J.g(r, "n"))) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("Bought " + J.s((r.get("n") if r is Dictionary else J.g(r, "n")))) + " Grave Salts for ") + J.s((r.get("g") if r is Dictionary else J.g(r, "g")))) + " gold."), "c": "ok"} if J.t((r.get("n") if r is Dictionary else J.g(r, "n"))) else null)
 	var _f31 = func():
-		var c_3 = J.gi(L_GameData.BAG_COST, ((L_GameData.S.get("bagLv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "bagLv")) if J.t((L_GameData.S.get("bagLv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "bagLv"))) else 0.0))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("Your bag now holds " + J.s(L_GameData.bagMax())) + " items. Paid ") + J.s(c_3)) + " gold."), "c": "ok"} if J.t(L_GameSkillsMarket.buyBag()) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((("Your bag now holds " + J.s(L_GameData.bagMax())) + " items. Paid ") + J.s(c_3)) + " gold."), "c": "ok"} if J.t(L_GameSkillsMarket.buyBag()) else null))
+		var c_3 = J.gi(L_GameData.BAG_COST, (L_GameData.S.get("bagLv") if J.t(L_GameData.S.get("bagLv")) else 0.0))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("Your bag now holds " + J.s(L_GameData.bagMax())) + " items. Paid ") + J.s(c_3)) + " gold."), "c": "ok"} if J.t(L_GameSkillsMarket.buyBag()) else null)
 	var _f32 = func(k_20 = null):
 		var m = L_GamePhasesTown.findMinion(J.n(k_20))
 		var c_4 = (L_GameSkillsMarket.empowerCost(m) if (m is Array or m is Dictionary or (m and m == m)) else m)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((((J.s((m.get("nick") if m is Dictionary else J.g(m, "nick"))) + " rises to level ") + J.s((m.get("lvl") if m is Dictionary else J.g(m, "lvl")))) + ". Paid ") + J.s(c_4)) + " gold."), "c": "ok"} if J.t(L_GameSkillsMarket.empower(J.n(k_20))) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((((J.s((m.get("nick") if m is Dictionary else J.g(m, "nick"))) + " rises to level ") + J.s((m.get("lvl") if m is Dictionary else J.g(m, "lvl")))) + ". Paid ") + J.s(c_4)) + " gold."), "c": "ok"} if J.t(L_GameSkillsMarket.empower(J.n(k_20))) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((((J.s((m.get("nick") if m is Dictionary else J.g(m, "nick"))) + " rises to level ") + J.s((m.get("lvl") if m is Dictionary else J.g(m, "lvl")))) + ". Paid ") + J.s(c_4)) + " gold."), "c": "ok"} if J.t(L_GameSkillsMarket.empower(J.n(k_20))) else null)
 	var _f33 = func(k_21 = null):
 		var a_3 = J.mc_split(k_21, "|")
 		var res = L_GameSkillsMarket.forgeGear(J.n((a_3[0] if a_3 is Array and a_3.size() > 0 else J.gi(a_3, 0.0))), (a_3[1] if a_3 is Array and a_3.size() > 1 else J.gi(a_3, 1.0)))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("Masterwork! " if J.t((res.get("master") if res is Dictionary else J.g(res, "master"))) else "") + "The forge gives you ") + J.s(J.g(J.gi(L_GameData.ITEM, J.g((res.get("it") if res is Dictionary else J.g(res, "it")), "id")), "name"))) + ". It is in your bag."), "c": "ok"} if (res is Array or res is Dictionary or (res and res == res)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((("Masterwork! " if J.t((res.get("master") if res is Dictionary else J.g(res, "master"))) else "") + "The forge gives you ") + J.s(J.g(J.gi(L_GameData.ITEM, J.g((res.get("it") if res is Dictionary else J.g(res, "it")), "id")), "name"))) + ". It is in your bag."), "c": "ok"} if (res is Array or res is Dictionary or (res and res == res)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("Masterwork! " if J.t((res.get("master") if res is Dictionary else J.g(res, "master"))) else "") + "The forge gives you ") + J.s(J.g(J.gi(L_GameData.ITEM, J.g((res.get("it") if res is Dictionary else J.g(res, "it")), "id")), "name"))) + ". It is in your bag."), "c": "ok"} if (res is Array or res is Dictionary or (res and res == res)) else null)
 	var _f34 = func(k_22 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["hfB"] = k_22
-		else: J.sk(L_UiIcons.ui, "hfB", k_22)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["hfL"] = []
-		else: J.sk(L_UiIcons.ui, "hfL", [])
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
+		L_UiIcons.ui["hfB"] = k_22
+		L_UiIcons.ui["hfL"] = []
+		L_UiIcons.ui["confirm"] = null
 	var _f35 = func(k_23 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["hfS"] = k_23
-		else: J.sk(L_UiIcons.ui, "hfS", k_23)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
+		L_UiIcons.ui["hfS"] = k_23
+		L_UiIcons.ui["confirm"] = null
 	var _f36 = func(k_24 = null):
-		var _t38 = (L_UiIcons.ui.get("hfB") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "hfB"))
+		var _t38 = L_UiIcons.ui.get("hfB")
 		if not (_t38 is Array or _t38 is Dictionary or (_t38 and _t38 == _t38)):
 			var _t39 = J.gi(L_GameForge.hfHearts(), 0.0)
 			_t38 = J.mc_slice((_t39 if (_t39 is Array or _t39 is Dictionary or (_t39 and _t39 == _t39)) else ""), 2.0)
 		var I = L_GameForge.hfInfo(_t38)
 		var want = ((J.n((I.get("n") if I is Dictionary else J.g(I, "n"))) - (1.0 if J.t((I.get("pw") if I is Dictionary else J.g(I, "pw"))) else 0.0)) if (I is Array or I is Dictionary or (I and I == I)) else 2.0)
-		var l = J.mc_slice(((L_UiIcons.ui.get("hfL") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "hfL")) if J.t((L_UiIcons.ui.get("hfL") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "hfL"))) else []))
+		var l = J.mc_slice((L_UiIcons.ui.get("hfL") if J.t(L_UiIcons.ui.get("hfL")) else []))
 		var _f40 = func(x = null):
 			return (not J.eq(x, k_24))
 		l = (J.mc_filter(l, _f40) if J.mc_includes(l, k_24) else J.mc_slice(J.mc_concat(l, [k_24]), (-J.n(want))))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["hfL"] = l
-		else: J.sk(L_UiIcons.ui, "hfL", l)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
+		L_UiIcons.ui["hfL"] = l
+		L_UiIcons.ui["confirm"] = null
 	var _f41 = func():
 		var _t43 = null
-		if (J.t((L_UiIcons.ui.get("hfB") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "hfB"))) and J.mc_includes(L_GameForge.hfHearts(), L_GameForge.hfKey((L_UiIcons.ui.get("hfB") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "hfB"))))):
-			_t43 = (L_UiIcons.ui.get("hfB") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "hfB"))
+		if (J.t(L_UiIcons.ui.get("hfB")) and J.mc_includes(L_GameForge.hfHearts(), L_GameForge.hfKey(L_UiIcons.ui.get("hfB")))):
+			_t43 = L_UiIcons.ui.get("hfB")
 		else:
 			var _t44 = J.gi(L_GameForge.hfHearts(), 0.0)
 			_t43 = J.mc_slice((_t44 if (_t44 is Array or _t44 is Dictionary or (_t44 and _t44 == _t44)) else ""), 2.0)
 		var boss = _t43
-		var slot = ((L_UiIcons.ui.get("hfS") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "hfS")) if J.t(J.gi(L_GameData.SLOTS, (L_UiIcons.ui.get("hfS") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "hfS")))) else "weapon")
-		if (J.t(L_GameForge.hfGuard(boss)) and (not J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), "hf"))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = "hf"
-			else: J.sk(L_UiIcons.ui, "confirm", "hf")
+		var slot = (L_UiIcons.ui.get("hfS") if J.t(J.gi(L_GameData.SLOTS, L_UiIcons.ui.get("hfS"))) else "weapon")
+		if (J.t(L_GameForge.hfGuard(boss)) and (not J.eq(L_UiIcons.ui.get("confirm"), "hf"))):
+			L_UiIcons.ui["confirm"] = "hf"
 			return null
-		var it = L_GameForge.heartforge(boss, slot, ((L_UiIcons.ui.get("hfL") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "hfL")) if J.t((L_UiIcons.ui.get("hfL") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "hfL"))) else []), true)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("The heart burns down to " + J.s(J.g(J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id"))), "name"))) + ", heartforged. It is in your bag."), "c": "ok"} if (it is Array or it is Dictionary or (it and it == it)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (("The heart burns down to " + J.s(J.g(J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id"))), "name"))) + ", heartforged. It is in your bag."), "c": "ok"} if (it is Array or it is Dictionary or (it and it == it)) else null))
+		var it = L_GameForge.heartforge(boss, slot, (L_UiIcons.ui.get("hfL") if J.t(L_UiIcons.ui.get("hfL")) else []), true)
+		L_UiIcons.ui["confirm"] = null
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("The heart burns down to " + J.s(J.g(J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id"))), "name"))) + ", heartforged. It is in your bag."), "c": "ok"} if (it is Array or it is Dictionary or (it and it == it)) else null)
 		if (it is Array or it is Dictionary or (it and it == it)):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["hfL"] = []
-			else: J.sk(L_UiIcons.ui, "hfL", [])
-			pass
+			L_UiIcons.ui["hfL"] = []
 	var _f45 = func(k_25 = null):
 		var res_1 = L_GameForge.forgeTower(k_25)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("An extra line! " if J.t((res_1.get("extra") if res_1 is Dictionary else J.g(res_1, "extra"))) else "") + "The Tower trophies forge ") + J.s(J.g(J.gi(L_GameData.ITEM, J.g((res_1.get("it") if res_1 is Dictionary else J.g(res_1, "it")), "id")), "name"))) + ". It is in your bag."), "c": "ok"} if (res_1 is Array or res_1 is Dictionary or (res_1 and res_1 == res_1)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((("An extra line! " if J.t((res_1.get("extra") if res_1 is Dictionary else J.g(res_1, "extra"))) else "") + "The Tower trophies forge ") + J.s(J.g(J.gi(L_GameData.ITEM, J.g((res_1.get("it") if res_1 is Dictionary else J.g(res_1, "it")), "id")), "name"))) + ". It is in your bag."), "c": "ok"} if (res_1 is Array or res_1 is Dictionary or (res_1 and res_1 == res_1)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("An extra line! " if J.t((res_1.get("extra") if res_1 is Dictionary else J.g(res_1, "extra"))) else "") + "The Tower trophies forge ") + J.s(J.g(J.gi(L_GameData.ITEM, J.g((res_1.get("it") if res_1 is Dictionary else J.g(res_1, "it")), "id")), "name"))) + ". It is in your bag."), "c": "ok"} if (res_1 is Array or res_1 is Dictionary or (res_1 and res_1 == res_1)) else null)
 	var _f46 = func(k_26 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["hfsw"] = (null if J.eq((L_UiIcons.ui.get("hfsw") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "hfsw")), J.n(k_26)) else J.n(k_26))
-		else: J.sk(L_UiIcons.ui, "hfsw", (null if J.eq((L_UiIcons.ui.get("hfsw") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "hfsw")), J.n(k_26)) else J.n(k_26)))
+		L_UiIcons.ui["hfsw"] = (null if J.eq(L_UiIcons.ui.get("hfsw"), J.n(k_26)) else J.n(k_26))
 	var _f47 = func(k_27 = null):
 		var a_4 = J.mc_split(k_27, "|")
 		L_GameForge.hfSwap(J.n((a_4[0] if a_4 is Array and a_4.size() > 0 else J.gi(a_4, 0.0))), J.n((a_4[1] if a_4 is Array and a_4.size() > 1 else J.gi(a_4, 1.0))), (a_4[2] if a_4 is Array and a_4.size() > 2 else J.gi(a_4, 2.0)))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["hfsw"] = null
-		else: J.sk(L_UiIcons.ui, "hfsw", null)
+		L_UiIcons.ui["hfsw"] = null
 	var _f48 = func(k_28 = null):
 		var a_5 = J.mc_split(k_28, "|")
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("The " + J.s(J.g(J.gi(L_GamePhasesTown.BUILD, (a_5[0] if a_5 is Array and a_5.size() > 0 else J.gi(a_5, 0.0))), "name"))) + " becomes the ") + J.s(L_GameTown2.specName((a_5[0] if a_5 is Array and a_5.size() > 0 else J.gi(a_5, 0.0)), J.n((a_5[1] if a_5 is Array and a_5.size() > 1 else J.gi(a_5, 1.0))), (a_5[2] if a_5 is Array and a_5.size() > 2 else J.gi(a_5, 2.0))))) + "."), "c": "ok"} if J.t(L_GameTown2.chooseSpec((a_5[0] if a_5 is Array and a_5.size() > 0 else J.gi(a_5, 0.0)), J.n((a_5[1] if a_5 is Array and a_5.size() > 1 else J.gi(a_5, 1.0))), (a_5[2] if a_5 is Array and a_5.size() > 2 else J.gi(a_5, 2.0)))) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((("The " + J.s(J.g(J.gi(L_GamePhasesTown.BUILD, (a_5[0] if a_5 is Array and a_5.size() > 0 else J.gi(a_5, 0.0))), "name"))) + " becomes the ") + J.s(L_GameTown2.specName((a_5[0] if a_5 is Array and a_5.size() > 0 else J.gi(a_5, 0.0)), J.n((a_5[1] if a_5 is Array and a_5.size() > 1 else J.gi(a_5, 1.0))), (a_5[2] if a_5 is Array and a_5.size() > 2 else J.gi(a_5, 2.0))))) + "."), "c": "ok"} if J.t(L_GameTown2.chooseSpec((a_5[0] if a_5 is Array and a_5.size() > 0 else J.gi(a_5, 0.0)), J.n((a_5[1] if a_5 is Array and a_5.size() > 1 else J.gi(a_5, 1.0))), (a_5[2] if a_5 is Array and a_5.size() > 2 else J.gi(a_5, 2.0)))) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("The " + J.s(J.g(J.gi(L_GamePhasesTown.BUILD, (a_5[0] if a_5 is Array and a_5.size() > 0 else J.gi(a_5, 0.0))), "name"))) + " becomes the ") + J.s(L_GameTown2.specName((a_5[0] if a_5 is Array and a_5.size() > 0 else J.gi(a_5, 0.0)), J.n((a_5[1] if a_5 is Array and a_5.size() > 1 else J.gi(a_5, 1.0))), (a_5[2] if a_5 is Array and a_5.size() > 2 else J.gi(a_5, 2.0))))) + "."), "c": "ok"} if J.t(L_GameTown2.chooseSpec((a_5[0] if a_5 is Array and a_5.size() > 0 else J.gi(a_5, 0.0)), J.n((a_5[1] if a_5 is Array and a_5.size() > 1 else J.gi(a_5, 1.0))), (a_5[2] if a_5 is Array and a_5.size() > 2 else J.gi(a_5, 2.0)))) else null)
 	var _f49 = func():
-		if (not J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), "respec")):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = "respec"
-			else: J.sk(L_UiIcons.ui, "confirm", "respec")
+		if (not J.eq(L_UiIcons.ui.get("confirm"), "respec")):
+			L_UiIcons.ui["confirm"] = "respec"
 			return null
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
+		L_UiIcons.ui["confirm"] = null
 		var n_1 = L_GameTown2.respec()
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (J.s(n_1) + " stat points come back to you. Spend them on the Hero home."), "c": "ok"} if (n_1 is Array or n_1 is Dictionary or (n_1 and n_1 == n_1)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (J.s(n_1) + " stat points come back to you. Spend them on the Hero home."), "c": "ok"} if (n_1 is Array or n_1 is Dictionary or (n_1 and n_1 == n_1)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (J.s(n_1) + " stat points come back to you. Spend them on the Hero home."), "c": "ok"} if (n_1 is Array or n_1 is Dictionary or (n_1 and n_1 == n_1)) else null)
 	var _f50 = func(k_29 = null):
 		L_GameTown2.embKeepId(k_29)
 	var _f51 = func(k_30 = null):
 		L_GameCuts.cutRelease(k_30)
 	var _f52 = func(k_31 = null):
 		var r_1 = L_GameTown2.embRaise(J.n(k_31))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": ((("The kept body rises: " + J.s((r_1.get("minion") if r_1 is Dictionary else J.g(r_1, "minion")))) + ".") if J.t((r_1.get("ok") if r_1 is Dictionary else J.g(r_1, "ok"))) else ((r_1.get("m") if r_1 is Dictionary else J.g(r_1, "m")) if J.t((r_1.get("m") if r_1 is Dictionary else J.g(r_1, "m"))) else "The kept body does not answer. It is gone.")), "c": ("ok" if J.t((r_1.get("ok") if r_1 is Dictionary else J.g(r_1, "ok"))) else "bad")} if (r_1 is Array or r_1 is Dictionary or (r_1 and r_1 == r_1)) else {"mk": 1.0, "m": "Your army and the Reserve are full.", "c": "bad"})
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": ((("The kept body rises: " + J.s((r_1.get("minion") if r_1 is Dictionary else J.g(r_1, "minion")))) + ".") if J.t((r_1.get("ok") if r_1 is Dictionary else J.g(r_1, "ok"))) else ((r_1.get("m") if r_1 is Dictionary else J.g(r_1, "m")) if J.t((r_1.get("m") if r_1 is Dictionary else J.g(r_1, "m"))) else "The kept body does not answer. It is gone.")), "c": ("ok" if J.t((r_1.get("ok") if r_1 is Dictionary else J.g(r_1, "ok"))) else "bad")} if (r_1 is Array or r_1 is Dictionary or (r_1 and r_1 == r_1)) else {"mk": 1.0, "m": "Your army and the Reserve are full.", "c": "bad"}))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": ((("The kept body rises: " + J.s((r_1.get("minion") if r_1 is Dictionary else J.g(r_1, "minion")))) + ".") if J.t((r_1.get("ok") if r_1 is Dictionary else J.g(r_1, "ok"))) else ((r_1.get("m") if r_1 is Dictionary else J.g(r_1, "m")) if J.t((r_1.get("m") if r_1 is Dictionary else J.g(r_1, "m"))) else "The kept body does not answer. It is gone.")), "c": ("ok" if J.t((r_1.get("ok") if r_1 is Dictionary else J.g(r_1, "ok"))) else "bad")} if (r_1 is Array or r_1 is Dictionary or (r_1 and r_1 == r_1)) else {"mk": 1.0, "m": "Your army and the Reserve are full.", "c": "bad"})
 	var _f53 = func(k_32 = null):
 		var g_3 = L_GameTown2.yardSell(J.n(k_32))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("Sold at the Grave Market for " + J.s(g_3)) + " gold."), "c": "ok"} if (g_3 is Array or g_3 is Dictionary or (g_3 and g_3 == g_3)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (("Sold at the Grave Market for " + J.s(g_3)) + " gold."), "c": "ok"} if (g_3 is Array or g_3 is Dictionary or (g_3 and g_3 == g_3)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("Sold at the Grave Market for " + J.s(g_3)) + " gold."), "c": "ok"} if (g_3 is Array or g_3 is Dictionary or (g_3 and g_3 == g_3)) else null)
 	var _f54 = func(k_33 = null):
 		L_GameDread.pickOrder(J.n(k_33))
 	var _f55 = func(k_34 = null):
 		var _f56 = func(x_1 = null):
 			return J.eq((x_1[0] if x_1 is Array and x_1.size() > 0 else J.gi(x_1, 0.0)), k_34)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["bf"] = (k_34 if J.mc_some(L_UiPanels.BD_F, _f56) else "all")
-		else: J.sk(L_UiIcons.ui, "bf", (k_34 if J.mc_some(L_UiPanels.BD_F, _f56) else "all"))
+		L_UiIcons.ui["bf"] = (k_34 if J.mc_some(L_UiPanels.BD_F, _f56) else "all")
 	var _f57 = func():
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["dawn"] = 1.0
-		else: J.sk(L_UiIcons.ui, "dawn", 1.0)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = ((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")) if J.t((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab"))) else "gates")
-		else: J.sk(L_UiIcons.ui, "tab", ((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")) if J.t((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab"))) else "gates"))
+		L_UiIcons.ui["dawn"] = 1.0
+		L_UiIcons.ui["tab"] = (L_UiIcons.ui.get("tab") if J.t(L_UiIcons.ui.get("tab")) else "gates")
 	var _f58 = func():
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["dawn"] = 0.0
-		else: J.sk(L_UiIcons.ui, "dawn", 0.0)
+		L_UiIcons.ui["dawn"] = 0.0
 		L_GameBoard.dawnSeen()
 	var _f59 = func(k_35 = null):
 		var _d60 = J.mc_split(J.s(k_35), "|")
@@ -300,59 +226,43 @@ static func _top():
 		L_GameBoard.planSet(J.n(i_2), (v if (v is Array or v is Dictionary or (v and v == v)) else ""))
 	var _f61 = func():
 		var c_5 = L_GameDread.payTithe()
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("You pay the Old Shrine " + J.s(c_5)) + " gold. The town breathes easier."), "c": "ok"} if (c_5 is Array or c_5 is Dictionary or (c_5 and c_5 == c_5)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (("You pay the Old Shrine " + J.s(c_5)) + " gold. The town breathes easier."), "c": "ok"} if (c_5 is Array or c_5 is Dictionary or (c_5 and c_5 == c_5)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("You pay the Old Shrine " + J.s(c_5)) + " gold. The town breathes easier."), "c": "ok"} if (c_5 is Array or c_5 is Dictionary or (c_5 and c_5 == c_5)) else null)
 	var _f62 = func():
 		L_GameDread.standWatch()
 	var _f63 = func(k_36 = null):
 		var o = L_GamePantheon.callGodOmen((k_36 if (k_36 is Array or k_36 is Dictionary or (k_36 and k_36 == k_36)) else null))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("Your god calls tomorrow's omen: " + J.s(J.g(J.gi(L_GameGateRules.OMENS, o), "name"))) + "."), "c": "ok"} if (o is Array or o is Dictionary or (o and o == o)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (("Your god calls tomorrow's omen: " + J.s(J.g(J.gi(L_GameGateRules.OMENS, o), "name"))) + "."), "c": "ok"} if (o is Array or o is Dictionary or (o and o == o)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("Your god calls tomorrow's omen: " + J.s(J.g(J.gi(L_GameGateRules.OMENS, o), "name"))) + "."), "c": "ok"} if (o is Array or o is Dictionary or (o and o == o)) else null)
 	var _f64 = func():
 		var o_1 = L_GamePantheon.wardOmen()
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("You ward off tomorrow's " + J.s(J.g(J.gi(L_GameGateRules.OMENS, o_1), "name"))) + "."), "c": "ok"} if (o_1 is Array or o_1 is Dictionary or (o_1 and o_1 == o_1)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (("You ward off tomorrow's " + J.s(J.g(J.gi(L_GameGateRules.OMENS, o_1), "name"))) + "."), "c": "ok"} if (o_1 is Array or o_1 is Dictionary or (o_1 and o_1 == o_1)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("You ward off tomorrow's " + J.s(J.g(J.gi(L_GameGateRules.OMENS, o_1), "name"))) + "."), "c": "ok"} if (o_1 is Array or o_1 is Dictionary or (o_1 and o_1 == o_1)) else null)
 	var _f65 = func(k_37 = null):
 		if J.t(L_GamePhyl.takeForm(k_37)):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (("You take the form of the " + J.s(J.g(J.gi(L_GamePhyl.FORMS, k_37), "name"))) + "."), "c": "ok"}
-			else: J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": (("You take the form of the " + J.s(J.g(J.gi(L_GamePhyl.FORMS, k_37), "name"))) + "."), "c": "ok"})
-			pass
+			L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (("You take the form of the " + J.s(J.g(J.gi(L_GamePhyl.FORMS, k_37), "name"))) + "."), "c": "ok"}
 	var _f66 = func(k_38 = null):
-		var x_2 = J.gi(((L_GameData.S.get("embalm") if L_GameData.S is Dictionary else J.g(L_GameData.S, "embalm")) if J.t((L_GameData.S.get("embalm") if L_GameData.S is Dictionary else J.g(L_GameData.S, "embalm"))) else []), J.n(k_38))
+		var x_2 = J.gi((L_GameData.S.get("embalm") if J.t(L_GameData.S.get("embalm")) else []), J.n(k_38))
 		if ((x_2 is Array or x_2 is Dictionary or (x_2 and x_2 == x_2)) and J.t(L_GameGarden.plant(J.n(k_38)))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (J.s(J.g((x_2.get("c") if x_2 is Dictionary else J.g(x_2, "c")), "name")) + " is planted in the grave garden."), "c": "ok"}
-			else: J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": (J.s(J.g((x_2.get("c") if x_2 is Dictionary else J.g(x_2, "c")), "name")) + " is planted in the grave garden."), "c": "ok"})
-			pass
+			L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (J.s(J.g((x_2.get("c") if x_2 is Dictionary else J.g(x_2, "c")), "name")) + " is planted in the grave garden."), "c": "ok"}
 	var _f67 = func(k_39 = null):
 		var _d68 = J.mc_split(k_39, "|")
 		var i_3 = (_d68[0] if _d68 is Array and _d68.size() > 0 else J.gi(_d68, 0.0))
 		var f = (_d68[1] if _d68 is Array and _d68.size() > 1 else J.gi(_d68, 1.0))
 		if J.t(L_GameGarden.fertilize(J.n(i_3), f)):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (("The plot takes the " + J.s(J.gi({"meal": "Bone Meal", "salt": "Grave Salt", "blood": "Blood Soil", "moon": "Moonlit Water", "ess": "Soul Essence", "gsalt": "grain-salt"}, f))) + "."), "c": "ok"}
-			else: J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": (("The plot takes the " + J.s(J.gi({"meal": "Bone Meal", "salt": "Grave Salt", "blood": "Blood Soil", "moon": "Moonlit Water", "ess": "Soul Essence", "gsalt": "grain-salt"}, f))) + "."), "c": "ok"})
-			pass
+			L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (("The plot takes the " + J.s(J.gi({"meal": "Bone Meal", "salt": "Grave Salt", "blood": "Blood Soil", "moon": "Moonlit Water", "ess": "Soul Essence", "gsalt": "grain-salt"}, f))) + "."), "c": "ok"}
 	var _f69 = func(k_40 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["gsel"] = (null if J.eq((L_UiIcons.ui.get("gsel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "gsel")), J.n(k_40)) else J.n(k_40))
-		else: J.sk(L_UiIcons.ui, "gsel", (null if J.eq((L_UiIcons.ui.get("gsel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "gsel")), J.n(k_40)) else J.n(k_40)))
+		L_UiIcons.ui["gsel"] = (null if J.eq(L_UiIcons.ui.get("gsel"), J.n(k_40)) else J.n(k_40))
 	var _f70 = func(k_41 = null):
 		var i_4 = J.mc_indexOf(k_41, "|")
 		var n_2 = J.mc_slice(k_41, J.add(i_4, 1.0))
 		if J.t(L_GameGarden.graft(J.n(J.mc_slice(k_41, 0.0, i_4)), n_2)):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["gsel"] = null
-			else: J.sk(L_UiIcons.ui, "gsel", null)
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (("The body takes a graft of " + J.s(n_2)) + "."), "c": "ok"}
-			else: J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": (("The body takes a graft of " + J.s(n_2)) + "."), "c": "ok"})
-			pass
+			L_UiIcons.ui["gsel"] = null
+			L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (("The body takes a graft of " + J.s(n_2)) + "."), "c": "ok"}
 	var _f71 = func(k_42 = null):
 		var r_2 = L_GameGarden.gardenRaise(J.n(k_42))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": ((("The garden gives it back: " + J.s((r_2.get("minion") if r_2 is Dictionary else J.g(r_2, "minion")))) + ".") if J.t((r_2.get("ok") if r_2 is Dictionary else J.g(r_2, "ok"))) else ((r_2.get("m") if r_2 is Dictionary else J.g(r_2, "m")) if J.t((r_2.get("m") if r_2 is Dictionary else J.g(r_2, "m"))) else "It does not answer. The plot is empty.")), "c": ("ok" if J.t((r_2.get("ok") if r_2 is Dictionary else J.g(r_2, "ok"))) else "bad")} if (r_2 is Array or r_2 is Dictionary or (r_2 and r_2 == r_2)) else {"mk": 1.0, "m": "Your army and the Reserve are full.", "c": "bad"})
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": ((("The garden gives it back: " + J.s((r_2.get("minion") if r_2 is Dictionary else J.g(r_2, "minion")))) + ".") if J.t((r_2.get("ok") if r_2 is Dictionary else J.g(r_2, "ok"))) else ((r_2.get("m") if r_2 is Dictionary else J.g(r_2, "m")) if J.t((r_2.get("m") if r_2 is Dictionary else J.g(r_2, "m"))) else "It does not answer. The plot is empty.")), "c": ("ok" if J.t((r_2.get("ok") if r_2 is Dictionary else J.g(r_2, "ok"))) else "bad")} if (r_2 is Array or r_2 is Dictionary or (r_2 and r_2 == r_2)) else {"mk": 1.0, "m": "Your army and the Reserve are full.", "c": "bad"}))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": ((("The garden gives it back: " + J.s((r_2.get("minion") if r_2 is Dictionary else J.g(r_2, "minion")))) + ".") if J.t((r_2.get("ok") if r_2 is Dictionary else J.g(r_2, "ok"))) else ((r_2.get("m") if r_2 is Dictionary else J.g(r_2, "m")) if J.t((r_2.get("m") if r_2 is Dictionary else J.g(r_2, "m"))) else "It does not answer. The plot is empty.")), "c": ("ok" if J.t((r_2.get("ok") if r_2 is Dictionary else J.g(r_2, "ok"))) else "bad")} if (r_2 is Array or r_2 is Dictionary or (r_2 and r_2 == r_2)) else {"mk": 1.0, "m": "Your army and the Reserve are full.", "c": "bad"})
 	var _f72 = func():
-		var c_6 = (L_GameData.S.get("apprCand") if L_GameData.S is Dictionary else J.g(L_GameData.S, "apprCand"))
+		var c_6 = L_GameData.S.get("apprCand")
 		if ((c_6 is Array or c_6 is Dictionary or (c_6 and c_6 == c_6)) and J.t(L_GameAppr.apprRecruit())):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (J.s((c_6.get("n") if c_6 is Dictionary else J.g(c_6, "n"))) + " is your apprentice now."), "c": "ok"}
-			else: J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": (J.s((c_6.get("n") if c_6 is Dictionary else J.g(c_6, "n"))) + " is your apprentice now."), "c": "ok"})
-			pass
+			L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (J.s((c_6.get("n") if c_6 is Dictionary else J.g(c_6, "n"))) + " is your apprentice now."), "c": "ok"}
 	var _f73 = func(k_43 = null):
 		L_GameSpokes.spkPitTake((k_43 is String and k_43 == "1"))
 	var _f74 = func(k_44 = null):
@@ -361,72 +271,54 @@ static func _top():
 		var t = (_d75[1] if _d75 is Array and _d75.size() > 1 else J.gi(_d75, 1.0))
 		var x_3 = (_d75[2] if _d75 is Array and _d75.size() > 2 else J.gi(_d75, 2.0))
 		if J.t(L_GameAppr.apprSet(J.n(i_5), t, ({"di": J.n(x_3)} if ((t is String and t == "farm") or (t is String and t == "exp")) else ({"kind": x_3} if (t is String and t == "study") else {})))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["apsel"] = null
-			else: J.sk(L_UiIcons.ui, "apsel", null)
-			pass
+			L_UiIcons.ui["apsel"] = null
 	var _f76 = func(k_45 = null):
 		var _d77 = J.mc_split(k_45, "|")
 		var i_6 = (_d77[0] if _d77 is Array and _d77.size() > 0 else J.gi(_d77, 0.0))
 		var p = (_d77[1] if _d77 is Array and _d77.size() > 1 else J.gi(_d77, 1.0))
 		if J.t(L_GameAppr.apprOrdain(J.n(i_6), p)):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (J.s(J.g(J.gi(L_GameAppr.apprL(), J.n(i_6)), "n")) + " is ordained."), "c": "ok"}
-			else: J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": (J.s(J.g(J.gi(L_GameAppr.apprL(), J.n(i_6)), "n")) + " is ordained."), "c": "ok"})
-			pass
+			L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (J.s(J.g(J.gi(L_GameAppr.apprL(), J.n(i_6)), "n")) + " is ordained."), "c": "ok"}
 	var _f78 = func(k_46 = null):
 		L_GameAppr.apprHeirPick(J.n(k_46))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
+		L_UiIcons.ui["confirm"] = null
 	var _f79 = func(k_47 = null):
 		L_GameSpirit.castSpell(J.n(k_47))
 	var _f80 = func(k_48 = null):
 		if J.t(L_GameSpirit.spellSlot(k_48)):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["spk"] = null
-			else: J.sk(L_UiIcons.ui, "spk", null)
-			pass
+			L_UiIcons.ui["spk"] = null
 	var _f81 = func(k_49 = null):
 		L_GameSpirit.spellUnslot(J.n(k_49))
 	var _f82 = func(k_50 = null):
 		if J.t(L_GameSpirit.wispFree(k_50)):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["spk"] = null
-			else: J.sk(L_UiIcons.ui, "spk", null)
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"mk": 1.0, "m": "The spirit goes free as a wisp.", "c": "ok"}
-			else: J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": "The spirit goes free as a wisp.", "c": "ok"})
-			pass
+			L_UiIcons.ui["spk"] = null
+			L_UiIcons.ui["msg"] = {"mk": 1.0, "m": "The spirit goes free as a wisp.", "c": "ok"}
 	var _f83 = func(k_51 = null):
 		if J.t(L_GameSpirit.bossCall(k_51)):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (J.s(k_51) + "'s spirit answers the Ledger."), "c": "ok"}
-			else: J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": (J.s(k_51) + "'s spirit answers the Ledger."), "c": "ok"})
-			pass
+			L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (J.s(k_51) + "'s spirit answers the Ledger."), "c": "ok"}
 	var _f84 = func(k_52 = null):
 		var u = J.n(k_52)
 		var _f85 = func(x_4 = null):
 			var _f86 = func(m_1 = null):
 				return J.eq((m_1.get("uid") if m_1 is Dictionary else J.g(m_1, "uid")), x_4)
 			return J.mc_some(L_GamePit.pitPool(), _f86)
-		var L_ = J.mc_filter(((L_UiIcons.ui.get("pitSel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "pitSel")) if J.t((L_UiIcons.ui.get("pitSel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "pitSel"))) else []), _f85)
+		var L_ = J.mc_filter((L_UiIcons.ui.get("pitSel") if J.t(L_UiIcons.ui.get("pitSel")) else []), _f85)
 		var _f87 = func(x_5 = null):
 			return (not J.eq(x_5, u))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["pitSel"] = (J.mc_filter(L_, _f87) if J.mc_includes(L_, u) else J.mc_slice(J.mc_concat(L_, [u]), (-J.n(L_GamePit.pitOppSize(L_GamePit.pitOpp())))))
-		else: J.sk(L_UiIcons.ui, "pitSel", (J.mc_filter(L_, _f87) if J.mc_includes(L_, u) else J.mc_slice(J.mc_concat(L_, [u]), (-J.n(L_GamePit.pitOppSize(L_GamePit.pitOpp()))))))
+		L_UiIcons.ui["pitSel"] = (J.mc_filter(L_, _f87) if J.mc_includes(L_, u) else J.mc_slice(J.mc_concat(L_, [u]), (-J.n(L_GamePit.pitOppSize(L_GamePit.pitOpp())))))
 	var _f88 = func(k_53 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["pitTac"] = (k_53 if J.t(J.gi(L_GamePit.PIT_TAC, k_53)) else "none")
-		else: J.sk(L_UiIcons.ui, "pitTac", (k_53 if J.t(J.gi(L_GamePit.PIT_TAC, k_53)) else "none"))
+		L_UiIcons.ui["pitTac"] = (k_53 if J.t(J.gi(L_GamePit.PIT_TAC, k_53)) else "none")
 	var _f89 = func():
-		if J.t(L_GameFights.pitStepStart(((L_UiIcons.ui.get("pitSel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "pitSel")) if J.t((L_UiIcons.ui.get("pitSel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "pitSel"))) else []), J.m_floor((J.n((J.g(L_GameData.S, "gold") if J.t(J.g(L_GameData.S, "gold")) else 0.0)) * J.n(((L_UiIcons.ui.get("pitBet") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "pitBet")) if J.mc_includes([0.0, 0.05, 0.1], (L_UiIcons.ui.get("pitBet") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "pitBet"))) else 0.0)))))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["pitSel"] = []
-			else: J.sk(L_UiIcons.ui, "pitSel", [])
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = null
-			else: J.sk(L_UiIcons.ui, "msg", null)
-			pass
+		if J.t(L_GameFights.pitStepStart((L_UiIcons.ui.get("pitSel") if J.t(L_UiIcons.ui.get("pitSel")) else []), J.m_floor((J.n((J.g(L_GameData.S, "gold") if J.t(J.g(L_GameData.S, "gold")) else 0.0)) * J.n((L_UiIcons.ui.get("pitBet") if J.mc_includes([0.0, 0.05, 0.1], L_UiIcons.ui.get("pitBet")) else 0.0)))))):
+			L_UiIcons.ui["pitSel"] = []
+			L_UiIcons.ui["msg"] = null
 	var _f90 = func(k_54 = null):
 		L_GameFights.pitStep(k_54)
 	var _f91 = func():
 		L_GameFights.pitStepAll()
 	var _f92 = func(k_55 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["pitBet"] = J.n(k_55)
-		else: J.sk(L_UiIcons.ui, "pitBet", J.n(k_55))
+		L_UiIcons.ui["pitBet"] = J.n(k_55)
 	var _f93 = func(k_56 = null):
-		L_GamePit.pitExBet(J.n(k_56), J.m_floor((J.n((J.g(L_GameData.S, "gold") if J.t(J.g(L_GameData.S, "gold")) else 0.0)) * J.n(((L_UiIcons.ui.get("pitBet") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "pitBet")) if J.mc_includes([0.05, 0.1], (L_UiIcons.ui.get("pitBet") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "pitBet"))) else 0.05)))))
+		L_GamePit.pitExBet(J.n(k_56), J.m_floor((J.n((J.g(L_GameData.S, "gold") if J.t(J.g(L_GameData.S, "gold")) else 0.0)) * J.n((L_UiIcons.ui.get("pitBet") if J.mc_includes([0.05, 0.1], L_UiIcons.ui.get("pitBet")) else 0.05)))))
 	var _f94 = func():
 		L_GamePit.pitDecline()
 	var _f95 = func():
@@ -437,68 +329,54 @@ static func _top():
 		L_GameResearch.rsLearn(k_58)
 	var _f98 = func(k_59 = null):
 		var g_4 = L_GamePurse.psLens(J.n(k_59))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("The lens grinds " + J.s(k_59)) + " Rift Shards into ") + J.s(g_4)) + " research points."), "c": "ok"} if (g_4 is Array or g_4 is Dictionary or (g_4 and g_4 == g_4)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((("The lens grinds " + J.s(k_59)) + " Rift Shards into ") + J.s(g_4)) + " research points."), "c": "ok"} if (g_4 is Array or g_4 is Dictionary or (g_4 and g_4 == g_4)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("The lens grinds " + J.s(k_59)) + " Rift Shards into ") + J.s(g_4)) + " research points."), "c": "ok"} if (g_4 is Array or g_4 is Dictionary or (g_4 and g_4 == g_4)) else null)
 	var _f99 = func(k_60 = null):
 		var _f100 = func(x_6 = null):
 			return J.eq((x_6.get("uid") if x_6 is Dictionary else J.g(x_6, "uid")), J.n(k_60))
-		var m_2 = J.mc_find(((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve")) if J.t((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve"))) else []), _f100)
+		var m_2 = J.mc_find((L_GameData.S.get("reserve") if J.t(L_GameData.S.get("reserve")) else []), _f100)
 		var n_3 = (L_GamePurse.psDrill(J.n(k_60)) if ((m_2 is Array or m_2 is Dictionary or (m_2 and m_2 == m_2)) and not J.t(L_GamePurse.psDrillWhy(J.n(k_60)))) else (-1.0))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((J.s((m_2.get("nick") if m_2 is Dictionary else J.g(m_2, "nick"))) + " drills in the Charnel Yard") + ((((": +" + J.s(n_3)) + " level") + ("s" if J.gt(n_3, 1.0) else "")) if (n_3 is Array or n_3 is Dictionary or (n_3 and n_3 == n_3)) else "")) + "."), "c": "ok"} if J.ge(n_3, 0.0) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((J.s((m_2.get("nick") if m_2 is Dictionary else J.g(m_2, "nick"))) + " drills in the Charnel Yard") + ((((": +" + J.s(n_3)) + " level") + ("s" if J.gt(n_3, 1.0) else "")) if (n_3 is Array or n_3 is Dictionary or (n_3 and n_3 == n_3)) else "")) + "."), "c": "ok"} if J.ge(n_3, 0.0) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((J.s((m_2.get("nick") if m_2 is Dictionary else J.g(m_2, "nick"))) + " drills in the Charnel Yard") + ((((": +" + J.s(n_3)) + " level") + ("s" if J.gt(n_3, 1.0) else "")) if (n_3 is Array or n_3 is Dictionary or (n_3 and n_3 == n_3)) else "")) + "."), "c": "ok"} if J.ge(n_3, 0.0) else null)
 	var _f101 = func():
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": "The Embalmery packs a sack of grain-salt.", "c": "ok"} if J.t(L_GamePurse.psSaltMake()) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": "The Embalmery packs a sack of grain-salt.", "c": "ok"} if J.t(L_GamePurse.psSaltMake()) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": "The Embalmery packs a sack of grain-salt.", "c": "ok"} if J.t(L_GamePurse.psSaltMake()) else null)
 	var _f102 = func(k_61 = null):
 		var _d103 = J.mc_split(k_61, ":")
 		var i_7 = (_d103[0] if _d103 is Array and _d103.size() > 0 else J.gi(_d103, 0.0))
 		var t_1 = (_d103[1] if _d103 is Array and _d103.size() > 1 else J.gi(_d103, 1.0))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("The " + J.s(J.g(J.gi(L_GameCrypt.CR_TRAP, t_1), "name"))) + " is set, half paid in Pit tokens."), "c": "ok"} if J.t(L_GamePurse.psTrap(J.n(i_7), t_1)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (("The " + J.s(J.g(J.gi(L_GameCrypt.CR_TRAP, t_1), "name"))) + " is set, half paid in Pit tokens."), "c": "ok"} if J.t(L_GamePurse.psTrap(J.n(i_7), t_1)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("The " + J.s(J.g(J.gi(L_GameCrypt.CR_TRAP, t_1), "name"))) + " is set, half paid in Pit tokens."), "c": "ok"} if J.t(L_GamePurse.psTrap(J.n(i_7), t_1)) else null)
 	var _f104 = func():
 		L_GamePurse.psDoor()
 	var _f105 = func(k_62 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": "A spirit is laid to rest. Corruption -1.", "c": "ok"} if J.t(L_GamePurse.psRest(k_62)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": "A spirit is laid to rest. Corruption -1.", "c": "ok"} if J.t(L_GamePurse.psRest(k_62)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": "A spirit is laid to rest. Corruption -1.", "c": "ok"} if J.t(L_GamePurse.psRest(k_62)) else null)
 	var _f106 = func(k_63 = null):
-		var e_1 = J.gi(((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial")) if J.t((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial"))) else []), J.n(k_63))
+		var e_1 = J.gi((L_GameData.S.get("memorial") if J.t(L_GameData.S.get("memorial")) else []), J.n(k_63))
 		if ((e_1 is Array or e_1 is Dictionary or (e_1 and e_1 == e_1)) and J.t(L_GamePurse.psRub(J.n(k_63)))):
 			L_GamePlayer.notify((((("A headstone for " + J.s((e_1.get("nick") if e_1 is Dictionary else J.g(e_1, "nick")))) + ", tier ") + J.s((e_1.get("hs") if e_1 is Dictionary else J.g(e_1, "hs")))) + ", rubbed with a spirit of its kind."), "ok")
-			pass
 	var _f107 = func(k_64 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("Construct parts make a " + J.s(J.g(J.gi(L_GameBrew.BREWS, k_64), "name"))) + "."), "c": "ok"} if J.t(L_GamePurse.psCloth(k_64)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (("Construct parts make a " + J.s(J.g(J.gi(L_GameBrew.BREWS, k_64), "name"))) + "."), "c": "ok"} if J.t(L_GamePurse.psCloth(k_64)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("Construct parts make a " + J.s(J.g(J.gi(L_GameBrew.BREWS, k_64), "name"))) + "."), "c": "ok"} if J.t(L_GamePurse.psCloth(k_64)) else null)
 	var _f108 = func(k_65 = null):
 		var got = L_GamePurse.psCv(k_65)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("The black market converts: you get " + J.s(got)) + "."), "c": "ok"} if (got is Array or got is Dictionary or (got and got == got)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (("The black market converts: you get " + J.s(got)) + "."), "c": "ok"} if (got is Array or got is Dictionary or (got and got == got)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("The black market converts: you get " + J.s(got)) + "."), "c": "ok"} if (got is Array or got is Dictionary or (got and got == got)) else null)
 	var _f109 = func(k_66 = null):
 		var _d110 = J.mc_split(k_66, "|")
 		var sl = (_d110[0] if _d110 is Array and _d110.size() > 0 else J.gi(_d110, 0.0))
 		var l_1 = (_d110[1] if _d110 is Array and _d110.size() > 1 else J.gi(_d110, 1.0))
 		var it_1 = L_GamePurse.psAbyssForge(sl, l_1)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("Abyssal trophies forge " + J.s(J.g(J.gi(L_GameData.ITEM, (it_1.get("id") if it_1 is Dictionary else J.g(it_1, "id"))), "name"))) + ", ") + J.s(J.g(J.gi(L_GamePurse.ABYSS_LINE, l_1), "name"))) + "."), "c": "ok"} if (it_1 is Array or it_1 is Dictionary or (it_1 and it_1 == it_1)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((("Abyssal trophies forge " + J.s(J.g(J.gi(L_GameData.ITEM, (it_1.get("id") if it_1 is Dictionary else J.g(it_1, "id"))), "name"))) + ", ") + J.s(J.g(J.gi(L_GamePurse.ABYSS_LINE, l_1), "name"))) + "."), "c": "ok"} if (it_1 is Array or it_1 is Dictionary or (it_1 and it_1 == it_1)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("Abyssal trophies forge " + J.s(J.g(J.gi(L_GameData.ITEM, (it_1.get("id") if it_1 is Dictionary else J.g(it_1, "id"))), "name"))) + ", ") + J.s(J.g(J.gi(L_GamePurse.ABYSS_LINE, l_1), "name"))) + "."), "c": "ok"} if (it_1 is Array or it_1 is Dictionary or (it_1 and it_1 == it_1)) else null)
 	var _f111 = func(k_67 = null):
 		var it_2 = L_GamePurse.psDvForge(k_67)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("Delver seals forge " + J.s(J.g(J.gi(L_GameData.ITEM, (it_2.get("id") if it_2 is Dictionary else J.g(it_2, "id"))), "name"))) + ", a Delver piece."), "c": "ok"} if (it_2 is Array or it_2 is Dictionary or (it_2 and it_2 == it_2)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (("Delver seals forge " + J.s(J.g(J.gi(L_GameData.ITEM, (it_2.get("id") if it_2 is Dictionary else J.g(it_2, "id"))), "name"))) + ", a Delver piece."), "c": "ok"} if (it_2 is Array or it_2 is Dictionary or (it_2 and it_2 == it_2)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("Delver seals forge " + J.s(J.g(J.gi(L_GameData.ITEM, (it_2.get("id") if it_2 is Dictionary else J.g(it_2, "id"))), "name"))) + ", a Delver piece."), "c": "ok"} if (it_2 is Array or it_2 is Dictionary or (it_2 and it_2 == it_2)) else null)
 	var _f112 = func(k_68 = null):
 		var kind = L_GamePurse.psCut(J.n(k_68))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("The champion's body is cut into " + J.s(L_GamePurse.PS_CUT)) + " parts of ") + J.s(kind)) + "."), "c": "ok"} if (kind is Array or kind is Dictionary or (kind and kind == kind)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((("The champion's body is cut into " + J.s(L_GamePurse.PS_CUT)) + " parts of ") + J.s(kind)) + "."), "c": "ok"} if (kind is Array or kind is Dictionary or (kind and kind == kind)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("The champion's body is cut into " + J.s(L_GamePurse.PS_CUT)) + " parts of ") + J.s(kind)) + "."), "c": "ok"} if (kind is Array or kind is Dictionary or (kind and kind == kind)) else null)
 	var _f113 = func(k_69 = null):
 		var _d114 = J.mc_split(k_69, "|")
 		var u_1 = (_d114[0] if _d114 is Array and _d114.size() > 0 else J.gi(_d114, 0.0))
 		var l_2 = (_d114[1] if _d114 is Array and _d114.size() > 1 else J.gi(_d114, 1.0))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": "The tournament's line is forged on.", "c": "ok"} if J.t(L_GamePurse.psHfApply(J.n(u_1), l_2)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": "The tournament's line is forged on.", "c": "ok"} if J.t(L_GamePurse.psHfApply(J.n(u_1), l_2)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": "The tournament's line is forged on.", "c": "ok"} if J.t(L_GamePurse.psHfApply(J.n(u_1), l_2)) else null)
 	var _f115 = func(k_70 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["hfSel"] = (J.n(k_70) if J.t(J.n(k_70)) else null)
-		else: J.sk(L_UiIcons.ui, "hfSel", (J.n(k_70) if J.t(J.n(k_70)) else null))
+		L_UiIcons.ui["hfSel"] = (J.n(k_70) if J.t(J.n(k_70)) else null)
 	var _f116 = func(k_71 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["crSel"] = J.n(k_71)
-		else: J.sk(L_UiIcons.ui, "crSel", J.n(k_71))
+		L_UiIcons.ui["crSel"] = J.n(k_71)
 	var _f117 = func(k_72 = null):
 		L_GameCrypt.crAdd(k_72)
 	var _f118 = func(k_73 = null):
@@ -538,13 +416,10 @@ static func _top():
 	var _f133 = func():
 		L_GameRuns.vitals(func(): L_GameScars.scarFade())
 	var _f134 = func():
-		var r_3 = L_GamePit.pitFight(((L_UiIcons.ui.get("pitSel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "pitSel")) if J.t((L_UiIcons.ui.get("pitSel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "pitSel"))) else []), (L_UiIcons.ui.get("pitTac") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "pitTac")), J.m_floor((J.n((J.g(L_GameData.S, "gold") if J.t(J.g(L_GameData.S, "gold")) else 0.0)) * J.n(((L_UiIcons.ui.get("pitBet") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "pitBet")) if J.mc_includes([0.0, 0.05, 0.1], (L_UiIcons.ui.get("pitBet") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "pitBet"))) else 0.0)))))
+		var r_3 = L_GamePit.pitFight((L_UiIcons.ui.get("pitSel") if J.t(L_UiIcons.ui.get("pitSel")) else []), L_UiIcons.ui.get("pitTac"), J.m_floor((J.n((J.g(L_GameData.S, "gold") if J.t(J.g(L_GameData.S, "gold")) else 0.0)) * J.n((L_UiIcons.ui.get("pitBet") if J.mc_includes([0.0, 0.05, 0.1], L_UiIcons.ui.get("pitBet")) else 0.0)))))
 		if (r_3 is Array or r_3 is Dictionary or (r_3 and r_3 == r_3)):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["pitSel"] = []
-			else: J.sk(L_UiIcons.ui, "pitSel", [])
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = null
-			else: J.sk(L_UiIcons.ui, "msg", null)
-			pass
+			L_UiIcons.ui["pitSel"] = []
+			L_UiIcons.ui["msg"] = null
 	var _f135 = func(k_82 = null):
 		var _d136 = J.mc_split(k_82, "|")
 		var u_3 = (_d136[0] if _d136 is Array and _d136.size() > 0 else J.gi(_d136, 0.0))
@@ -552,82 +427,59 @@ static func _top():
 		var nt = L_GamePit.pitReroll(J.n(u_3), J.n(t_5))
 		if (nt is Array or nt is Dictionary or (nt and nt == nt)):
 			L_GamePlayer.notify((("A new trait from the Pit: " + J.s(J.g(J.gi(L_GameSkillsMarket.TRAITS, nt), "name"))) + "."), "ok")
-			pass
 	var _f137 = func(k_83 = null):
 		var m_3 = L_GamePit.pitBody(J.n(k_83))
 		if (m_3 is Array or m_3 is Dictionary or (m_3 and m_3 == m_3)):
 			L_GamePlayer.notify((((J.s((m_3.get("nick") if m_3 is Dictionary else J.g(m_3, "nick"))) + ", a ") + J.s((m_3.get("kind") if m_3 is Dictionary else J.g(m_3, "kind")))) + " of the Pit, joins you."), "ok")
-			pass
 	var _f138 = func(k_84 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["spk"] = (null if J.eq((L_UiIcons.ui.get("spk") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "spk")), k_84) else k_84)
-		else: J.sk(L_UiIcons.ui, "spk", (null if J.eq((L_UiIcons.ui.get("spk") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "spk")), k_84) else k_84))
+		L_UiIcons.ui["spk"] = (null if J.eq(L_UiIcons.ui.get("spk"), k_84) else k_84)
 	var _f139 = func(k_85 = null):
 		var i_12 = J.mc_lastIndexOf(k_85, "|")
 		if J.t(L_GameSpirit.soBind(J.mc_slice(k_85, 0.0, i_12), J.n(J.mc_slice(k_85, J.add(i_12, 1.0))))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["spk"] = null
-			else: J.sk(L_UiIcons.ui, "spk", null)
-			pass
+			L_UiIcons.ui["spk"] = null
 	var _f140 = func(k_86 = null):
 		if J.t(L_GameSpirit.soEmpower(J.n(k_86))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"mk": 1.0, "m": "The socket drinks the essence.", "c": "ok"}
-			else: J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": "The socket drinks the essence.", "c": "ok"})
-			pass
+			L_UiIcons.ui["msg"] = {"mk": 1.0, "m": "The socket drinks the essence.", "c": "ok"}
 	var _f141 = func():
 		if J.t(L_GameWx.wxCall()):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"mk": 1.0, "m": "Tomorrow's sky is called.", "c": "ok"}
-			else: J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": "Tomorrow's sky is called.", "c": "ok"})
-			pass
+			L_UiIcons.ui["msg"] = {"mk": 1.0, "m": "Tomorrow's sky is called.", "c": "ok"}
 	var _f142 = func(k_87 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["apsel"] = (null if J.eq((L_UiIcons.ui.get("apsel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "apsel")), k_87) else k_87)
-		else: J.sk(L_UiIcons.ui, "apsel", (null if J.eq((L_UiIcons.ui.get("apsel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "apsel")), k_87) else k_87))
+		L_UiIcons.ui["apsel"] = (null if J.eq(L_UiIcons.ui.get("apsel"), k_87) else k_87)
 	var _f143 = func(k_88 = null):
 		var _d144 = J.mc_split(k_88, "|")
 		var i_13 = (_d144[0] if _d144 is Array and _d144.size() > 0 else J.gi(_d144, 0.0))
 		var u_4 = (_d144[1] if _d144 is Array and _d144.size() > 1 else J.gi(_d144, 1.0))
 		var m_4 = L_GamePhasesTown.findMinion(J.n(u_4))
 		if ((m_4 is Array or m_4 is Dictionary or (m_4 and m_4 == m_4)) and J.t(L_GameAppr.apprGive(J.n(i_13), J.n(u_4)))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["apsel"] = null
-			else: J.sk(L_UiIcons.ui, "apsel", null)
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (((J.s((m_4.get("nick") if m_4 is Dictionary else J.g(m_4, "nick"))) + " now follows ") + J.s(J.g(J.gi(L_GameAppr.apprL(), J.n(i_13)), "n"))) + "."), "c": "ok"}
-			else: J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": (((J.s((m_4.get("nick") if m_4 is Dictionary else J.g(m_4, "nick"))) + " now follows ") + J.s(J.g(J.gi(L_GameAppr.apprL(), J.n(i_13)), "n"))) + "."), "c": "ok"})
-			pass
+			L_UiIcons.ui["apsel"] = null
+			L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (((J.s((m_4.get("nick") if m_4 is Dictionary else J.g(m_4, "nick"))) + " now follows ") + J.s(J.g(J.gi(L_GameAppr.apprL(), J.n(i_13)), "n"))) + "."), "c": "ok"}
 	var _f145 = func(k_89 = null):
 		var _d146 = J.mc_split(k_89, "|")
 		var i_14 = (_d146[0] if _d146 is Array and _d146.size() > 0 else J.gi(_d146, 0.0))
 		var u_5 = (_d146[1] if _d146 is Array and _d146.size() > 1 else J.gi(_d146, 1.0))
 		if not J.t(L_GameAppr.apprTake(J.n(i_14), J.n(u_5))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"mk": 1.0, "m": "Your army and the Reserve are full.", "c": "bad"}
-			else: J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": "Your army and the Reserve are full.", "c": "bad"})
-			pass
+			L_UiIcons.ui["msg"] = {"mk": 1.0, "m": "Your army and the Reserve are full.", "c": "bad"}
 	var _f147 = func(k_90 = null):
 		var a_6 = J.gi(L_GameAppr.apprL(), J.n(k_90))
 		if ((a_6 is Array or a_6 is Dictionary or (a_6 and a_6 == a_6)) and J.t(L_GameAppr.apprGift(J.n(k_90)))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (((J.s((a_6.get("n") if a_6 is Dictionary else J.g(a_6, "n"))) + " takes your gift. Loyalty ") + J.s((a_6.get("loy") if a_6 is Dictionary else J.g(a_6, "loy")))) + "."), "c": "ok"}
-			else: J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": (((J.s((a_6.get("n") if a_6 is Dictionary else J.g(a_6, "n"))) + " takes your gift. Loyalty ") + J.s((a_6.get("loy") if a_6 is Dictionary else J.g(a_6, "loy")))) + "."), "c": "ok"})
-			pass
+			L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (((J.s((a_6.get("n") if a_6 is Dictionary else J.g(a_6, "n"))) + " takes your gift. Loyalty ") + J.s((a_6.get("loy") if a_6 is Dictionary else J.g(a_6, "loy")))) + "."), "c": "ok"}
 	var _f148 = func(k_91 = null):
-		if (not J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), ("apdis" + J.s(k_91)))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = ("apdis" + J.s(k_91))
-			else: J.sk(L_UiIcons.ui, "confirm", ("apdis" + J.s(k_91)))
+		if (not J.eq(L_UiIcons.ui.get("confirm"), ("apdis" + J.s(k_91)))):
+			L_UiIcons.ui["confirm"] = ("apdis" + J.s(k_91))
 			return null
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
+		L_UiIcons.ui["confirm"] = null
 		L_GameAppr.apprDismiss(J.n(k_91))
 	var _f149 = func(k_92 = null):
 		var m_5 = L_GamePhasesTown.findMinion(J.n(k_92))
 		if not (m_5 is Array or m_5 is Dictionary or (m_5 and m_5 == m_5)):
 			return null
-		if (not J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), ("retire" + J.s(k_92)))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = ("retire" + J.s(k_92))
-			else: J.sk(L_UiIcons.ui, "confirm", ("retire" + J.s(k_92)))
+		if (not J.eq(L_UiIcons.ui.get("confirm"), ("retire" + J.s(k_92)))):
+			L_UiIcons.ui["confirm"] = ("retire" + J.s(k_92))
 			return null
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
+		L_UiIcons.ui["confirm"] = null
 		var n_4 = (m_5.get("nick") if m_5 is Dictionary else J.g(m_5, "nick"))
 		if J.t(L_GameLines.retire(J.n(k_92))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (((J.s(n_4) + " is retired into the line of ") + J.s(L_GameLines.lineKind(m_5))) + "."), "c": "ok"}
-			else: J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": (((J.s(n_4) + " is retired into the line of ") + J.s(L_GameLines.lineKind(m_5))) + "."), "c": "ok"})
-			pass
+			L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (((J.s(n_4) + " is retired into the line of ") + J.s(L_GameLines.lineKind(m_5))) + "."), "c": "ok"}
 	var _f150 = func(k_93 = null):
 		var _o151 = L_UiArmy.wsSt()
 		var _t152 = k_93
@@ -641,61 +493,44 @@ static func _top():
 				return J.eq((x_7.get("uid") if x_7 is Dictionary else J.g(x_7, "uid")), (W.get("r") if W is Dictionary else J.g(W, "r")))
 			var m_6 = J.mc_find(L_GameWorkshop.consAll(), _f154)
 			if ((m_6 is Array or m_6 is Dictionary or (m_6 and m_6 == m_6)) and J.t(L_GameWorkshop.replacePart((m_6.get("uid") if m_6 is Dictionary else J.g(m_6, "uid")), s_1, k_94))):
-				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (J.s((m_6.get("nick") if m_6 is Dictionary else J.g(m_6, "nick"))) + " takes the new part."), "c": "ok"}
-				else: J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": (J.s((m_6.get("nick") if m_6 is Dictionary else J.g(m_6, "nick"))) + " takes the new part."), "c": "ok"})
-				pass
+				L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (J.s((m_6.get("nick") if m_6 is Dictionary else J.g(m_6, "nick"))) + " takes the new part."), "c": "ok"}
 			else:
-				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"mk": 1.0, "m": "That part cannot go in now.", "c": "bad"}
-				else: J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": "That part cannot go in now.", "c": "bad"})
-				pass
+				L_UiIcons.ui["msg"] = {"mk": 1.0, "m": "That part cannot go in now.", "c": "bad"}
 			return null
 		J.si(W, s_1, ("" if J.eq(J.gi(W, s_1), k_94) else k_94))
 		var i_15 = J.mc_indexOf(L_GameWorkshop.CONS_SLOTS, s_1)
 		if (((J.t(J.gi(W, s_1)) and J.ge(i_15, 0.0)) and J.lt(i_15, 3.0)) and not J.t(J.gi(W, J.gi(L_GameWorkshop.CONS_SLOTS, J.add(i_15, 1.0))))):
 			if W is Dictionary: W["s"] = J.gi(L_GameWorkshop.CONS_SLOTS, J.add(i_15, 1.0))
 			else: J.sk(W, "s", J.gi(L_GameWorkshop.CONS_SLOTS, J.add(i_15, 1.0)))
-			pass
 	var _f155 = func(k_95 = null):
 		if J.t(L_GameWorkshop.sewPart(k_95)):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (("The trophies are sewn into a part: " + J.s(k_95)) + "."), "c": "ok"}
-			else: J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": (("The trophies are sewn into a part: " + J.s(k_95)) + "."), "c": "ok"})
-			pass
+			L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (("The trophies are sewn into a part: " + J.s(k_95)) + "."), "c": "ok"}
 	var _f156 = func(k_96 = null):
-		var x_8 = J.gi(((L_GameData.S.get("embalm") if L_GameData.S is Dictionary else J.g(L_GameData.S, "embalm")) if J.t((L_GameData.S.get("embalm") if L_GameData.S is Dictionary else J.g(L_GameData.S, "embalm"))) else []), J.n(k_96))
+		var x_8 = J.gi((L_GameData.S.get("embalm") if J.t(L_GameData.S.get("embalm")) else []), J.n(k_96))
 		var n_5 = (J.g((x_8.get("c") if x_8 is Dictionary else J.g(x_8, "c")), "base") if J.t(((x_8.get("c") if x_8 is Dictionary else J.g(x_8, "c")) if (x_8 is Array or x_8 is Dictionary or (x_8 and x_8 == x_8)) else x_8)) else ((x_8.get("c") if x_8 is Dictionary else J.g(x_8, "c")) if (x_8 is Array or x_8 is Dictionary or (x_8 and x_8 == x_8)) else x_8))
 		if J.t(L_GameWorkshop.cutPart(J.n(k_96))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (("The kept body is cut into parts: " + J.s(n_5)) + "."), "c": "ok"}
-			else: J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": (("The kept body is cut into parts: " + J.s(n_5)) + "."), "c": "ok"})
-			pass
+			L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (("The kept body is cut into parts: " + J.s(n_5)) + "."), "c": "ok"}
 	var _f157 = func():
 		var W_1 = L_UiArmy.wsSt()
 		var m_7 = L_GameWorkshop.buildCons({"fr": (W_1.get("fr") if W_1 is Dictionary else J.g(W_1, "fr")), "ar": (W_1.get("ar") if W_1 is Dictionary else J.g(W_1, "ar")), "hd": (W_1.get("hd") if W_1 is Dictionary else J.g(W_1, "hd")), "co": ((W_1.get("co") if W_1 is Dictionary else J.g(W_1, "co")) if J.t((W_1.get("co") if W_1 is Dictionary else J.g(W_1, "co"))) else ""), "h2": ((W_1.get("h2") if W_1 is Dictionary else J.g(W_1, "h2")) if J.t((W_1.get("h2") if W_1 is Dictionary else J.g(W_1, "h2"))) else null)})
 		if (m_7 is Array or m_7 is Dictionary or (m_7 and m_7 == m_7)):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["ws"] = {"s": "fr"}
-			else: J.sk(L_UiIcons.ui, "ws", {"s": "fr"})
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (J.s((m_7.get("nick") if m_7 is Dictionary else J.g(m_7, "nick"))) + " stands up in the Workshop."), "c": "ok"}
-			else: J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": (J.s((m_7.get("nick") if m_7 is Dictionary else J.g(m_7, "nick"))) + " stands up in the Workshop."), "c": "ok"})
-			pass
+			L_UiIcons.ui["ws"] = {"s": "fr"}
+			L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (J.s((m_7.get("nick") if m_7 is Dictionary else J.g(m_7, "nick"))) + " stands up in the Workshop."), "c": "ok"}
 	var _f158 = func(k_97 = null):
 		var a_7 = J.mc_split(J.s(k_97), "|")
 		var _f159 = func(x_9 = null):
 			return J.eq((x_9.get("uid") if x_9 is Dictionary else J.g(x_9, "uid")), J.n((a_7[0] if a_7 is Array and a_7.size() > 0 else J.gi(a_7, 0.0))))
-		var m_8 = J.mc_find(((L_GameData.S.get("broken") if L_GameData.S is Dictionary else J.g(L_GameData.S, "broken")) if J.t((L_GameData.S.get("broken") if L_GameData.S is Dictionary else J.g(L_GameData.S, "broken"))) else []), _f159)
+		var m_8 = J.mc_find((L_GameData.S.get("broken") if J.t(L_GameData.S.get("broken")) else []), _f159)
 		if J.t(L_GameWorkshop.repairCons(J.n((a_7[0] if a_7 is Array and a_7.size() > 0 else J.gi(a_7, 0.0))), J.eq((a_7[1] if a_7 is Array and a_7.size() > 1 else J.gi(a_7, 1.0)), "o"))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (J.s((m_8.get("nick") if m_8 is Dictionary else J.g(m_8, "nick"))) + " is mended."), "c": "ok"}
-			else: J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": (J.s((m_8.get("nick") if m_8 is Dictionary else J.g(m_8, "nick"))) + " is mended."), "c": "ok"})
-			pass
+			L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (J.s((m_8.get("nick") if m_8 is Dictionary else J.g(m_8, "nick"))) + " is mended."), "c": "ok"}
 		else:
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"mk": 1.0, "m": "Not now: the gold, the dust or a place for it is missing.", "c": "bad"}
-			else: J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": "Not now: the gold, the dust or a place for it is missing.", "c": "bad"})
-			pass
+			L_UiIcons.ui["msg"] = {"mk": 1.0, "m": "Not now: the gold, the dust or a place for it is missing.", "c": "bad"}
 	var _f160 = func(k_98 = null):
 		var W_2 = L_UiArmy.wsSt()
 		if ((k_98 is String and k_98 == "") or J.eq((W_2.get("r") if W_2 is Dictionary else J.g(W_2, "r")), J.n(k_98))):
 			J.del(W_2, "r")
 			if W_2 is Dictionary: W_2["s"] = "fr"
 			else: J.sk(W_2, "s", "fr")
-			pass
 		else:
 			if W_2 is Dictionary: W_2["r"] = J.n(k_98)
 			else: J.sk(W_2, "r", J.n(k_98))
@@ -708,68 +543,51 @@ static func _top():
 			var _t164 = (J.mc_find(L_GameWorkshop.CONS_EVO_IDS, _f162) if (m_9 is Array or m_9 is Dictionary or (m_9 and m_9 == m_9)) else m_9)
 			if W_2 is Dictionary: W_2["s"] = (_t164 if (_t164 is Array or _t164 is Dictionary or (_t164 and _t164 == _t164)) else "hd")
 			else: J.sk(W_2, "s", (_t164 if (_t164 is Array or _t164 is Dictionary or (_t164 and _t164 == _t164)) else "hd"))
-			pass
 	var _f165 = func(k_99 = null):
 		if J.t(L_GamePhyl.phylBind(k_99)):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (("Your soul is bound into " + J.s(J.g(J.gi(L_GamePhyl.VESSELS, k_99), "name"))) + "."), "c": "ok"}
-			else: J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": (("Your soul is bound into " + J.s(J.g(J.gi(L_GamePhyl.VESSELS, k_99), "name"))) + "."), "c": "ok"})
-			pass
+			L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (("Your soul is bound into " + J.s(J.g(J.gi(L_GamePhyl.VESSELS, k_99), "name"))) + "."), "c": "ok"}
 	var _f166 = func():
-		if (not J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), "shatter")):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = "shatter"
-			else: J.sk(L_UiIcons.ui, "confirm", "shatter")
+		if (not J.eq(L_UiIcons.ui.get("confirm"), "shatter")):
+			L_UiIcons.ui["confirm"] = "shatter"
 			return null
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": "The phylactery is shattered. You are mortal again.", "c": "ok"} if J.t(L_GamePhyl.phylShatter()) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": "The phylactery is shattered. You are mortal again.", "c": "ok"} if J.t(L_GamePhyl.phylShatter()) else null))
+		L_UiIcons.ui["confirm"] = null
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": "The phylactery is shattered. You are mortal again.", "c": "ok"} if J.t(L_GamePhyl.phylShatter()) else null)
 	var _f167 = func(k_100 = null):
 		var m_10 = L_GamePhyl.hungerAnswer((k_100 is String and k_100 == "feed"))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": m_10, "c": ("bad" if (k_100 is String and k_100 == "feed") else "ok")} if (m_10 is Array or m_10 is Dictionary or (m_10 and m_10 == m_10)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": m_10, "c": ("bad" if (k_100 is String and k_100 == "feed") else "ok")} if (m_10 is Array or m_10 is Dictionary or (m_10 and m_10 == m_10)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": m_10, "c": ("bad" if (k_100 is String and k_100 == "feed") else "ok")} if (m_10 is Array or m_10 is Dictionary or (m_10 and m_10 == m_10)) else null)
 	var _f168 = func():
 		var id = L_GameTown2.callOmen()
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("The Temple calls a new omen: " + J.s(J.g(J.gi(L_GameGateRules.OMENS, id), "name"))) + "."), "c": "ok"} if (id is Array or id is Dictionary or (id and id == id)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (("The Temple calls a new omen: " + J.s(J.g(J.gi(L_GameGateRules.OMENS, id), "name"))) + "."), "c": "ok"} if (id is Array or id is Dictionary or (id and id == id)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("The Temple calls a new omen: " + J.s(J.g(J.gi(L_GameGateRules.OMENS, id), "name"))) + "."), "c": "ok"} if (id is Array or id is Dictionary or (id and id == id)) else null)
 	var _f169 = func(k_101 = null):
 		var B = J.gi(L_GameBrew.BREWS, k_101)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": ((("You brew " + J.s((B.get("name") if B is Dictionary else J.g(B, "name")))) + ".") + (" It is on your belt." if J.t((B.get("belt") if B is Dictionary else J.g(B, "belt"))) else " It waits in your stash.")), "c": "ok"} if J.t(L_GameBrew.brewIt(k_101)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": ((("You brew " + J.s((B.get("name") if B is Dictionary else J.g(B, "name")))) + ".") + (" It is on your belt." if J.t((B.get("belt") if B is Dictionary else J.g(B, "belt"))) else " It waits in your stash.")), "c": "ok"} if J.t(L_GameBrew.brewIt(k_101)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": ((("You brew " + J.s((B.get("name") if B is Dictionary else J.g(B, "name")))) + ".") + (" It is on your belt." if J.t((B.get("belt") if B is Dictionary else J.g(B, "belt"))) else " It waits in your stash.")), "c": "ok"} if J.t(L_GameBrew.brewIt(k_101)) else null)
 	var _f170 = func(k_102 = null):
 		var a_8 = J.mc_split(k_102, "|")
 		L_GameBrew.prepSet((a_8[0] if a_8 is Array and a_8.size() > 0 else J.gi(a_8, 0.0)), ((a_8[1] if a_8 is Array and a_8.size() > 1 else J.gi(a_8, 1.0)) if J.t((a_8[1] if a_8 is Array and a_8.size() > 1 else J.gi(a_8, 1.0))) else null))
 	var _f171 = func(k_103 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("The charm burns down. The next siege comes " + J.s(L_GameBrew.QUIET_DAYS)) + " days later."), "c": "ok"} if J.t(L_GameBrew.useCharm(k_103)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (("The charm burns down. The next siege comes " + J.s(L_GameBrew.QUIET_DAYS)) + " days later."), "c": "ok"} if J.t(L_GameBrew.useCharm(k_103)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("The charm burns down. The next siege comes " + J.s(L_GameBrew.QUIET_DAYS)) + " days later."), "c": "ok"} if J.t(L_GameBrew.useCharm(k_103)) else null)
 	var _f172 = func(k_104 = null):
 		var p_1 = L_GameBrew.commFill(J.n(k_104))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("Commission filled: +" + J.s((p_1.get("g") if p_1 is Dictionary else J.g(p_1, "g")))) + " gold and +") + J.s((p_1.get("d") if p_1 is Dictionary else J.g(p_1, "d")))) + " bone dust."), "c": "ok"} if (p_1 is Array or p_1 is Dictionary or (p_1 and p_1 == p_1)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((("Commission filled: +" + J.s((p_1.get("g") if p_1 is Dictionary else J.g(p_1, "g")))) + " gold and +") + J.s((p_1.get("d") if p_1 is Dictionary else J.g(p_1, "d")))) + " bone dust."), "c": "ok"} if (p_1 is Array or p_1 is Dictionary or (p_1 and p_1 == p_1)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("Commission filled: +" + J.s((p_1.get("g") if p_1 is Dictionary else J.g(p_1, "g")))) + " gold and +") + J.s((p_1.get("d") if p_1 is Dictionary else J.g(p_1, "d")))) + " bone dust."), "c": "ok"} if (p_1 is Array or p_1 is Dictionary or (p_1 and p_1 == p_1)) else null)
 	var _f173 = func(k_105 = null):
 		var a_9 = J.mc_split(k_105, "|")
 		var got_1 = L_GameBrew.bmTrade((a_9[0] if a_9 is Array and a_9.size() > 0 else J.gi(a_9, 0.0)), (a_9[1] if a_9 is Array and a_9.size() > 1 else J.gi(a_9, 1.0)))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("The black market deals: you get " + J.s(got_1)) + "."), "c": "ok"} if (got_1 is Array or got_1 is Dictionary or (got_1 and got_1 == got_1)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (("The black market deals: you get " + J.s(got_1)) + "."), "c": "ok"} if (got_1 is Array or got_1 is Dictionary or (got_1 and got_1 == got_1)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("The black market deals: you get " + J.s(got_1)) + "."), "c": "ok"} if (got_1 is Array or got_1 is Dictionary or (got_1 and got_1 == got_1)) else null)
 	var _f174 = func(k_106 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("You brew a " + J.s(J.g(J.gi(L_GameSkillsMarket.POTIONS, k_106), "name"))) + " from four trophies."), "c": "ok"} if J.t(L_GameSkillsMarket.brew(k_106)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (("You brew a " + J.s(J.g(J.gi(L_GameSkillsMarket.POTIONS, k_106), "name"))) + " from four trophies."), "c": "ok"} if J.t(L_GameSkillsMarket.brew(k_106)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("You brew a " + J.s(J.g(J.gi(L_GameSkillsMarket.POTIONS, k_106), "name"))) + " from four trophies."), "c": "ok"} if J.t(L_GameSkillsMarket.brew(k_106)) else null)
 	var _f175 = func(k_107 = null):
 		if not J.t(vowAsk("raise")):
 			L_GameRuns.tryRaise(k_107, true)
-			pass
 	var _f176 = func():
 		if not J.t(vowAsk("raise")):
 			if J.t(L_Screens.raise_reserve_n()): L_Screens.raise_reserve()   # B7: a full army: every body to the Reserve
 			else: L_GameRuns.raiseBest()
-			pass
 	var _f177 = func(k_108 = null):
 		if not J.t(vowAsk("raise")):
 			L_GameRuns.tryRaise(k_108, false, true)
-			pass
 	var _f178 = func(k_109 = null):
 		if not J.t(vowAsk("raise")):
 			L_GameRuns.tryRaise(k_109, true, true)
-			pass
 	var _f179 = func(k_110 = null):
 		var a_10 = J.mc_split(k_110, "|")
 		L_GameSkillsMarket.chooseMark(J.n((a_10[0] if a_10 is Array and a_10.size() > 0 else J.gi(a_10, 0.0))), (a_10[1] if a_10 is Array and a_10.size() > 1 else J.gi(a_10, 1.0)))
@@ -778,14 +596,11 @@ static func _top():
 	var _f181 = func(k_112 = null):
 		L_GamePhasesTown.toArmy(J.n(k_112))
 	var _f182 = func(k_113 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["swap"] = (null if J.eq((L_UiIcons.ui.get("swap") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "swap")), J.n(k_113)) else J.n(k_113))
-		else: J.sk(L_UiIcons.ui, "swap", (null if J.eq((L_UiIcons.ui.get("swap") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "swap")), J.n(k_113)) else J.n(k_113)))
+		L_UiIcons.ui["swap"] = (null if J.eq(L_UiIcons.ui.get("swap"), J.n(k_113)) else J.n(k_113))
 	var _f183 = func(k_114 = null):
 		var a_11 = J.mc_split(k_114, "|")
 		if J.t(L_GamePhasesTown.swapReserve(J.n((a_11[0] if a_11 is Array and a_11.size() > 0 else J.gi(a_11, 0.0))), J.n((a_11[1] if a_11 is Array and a_11.size() > 1 else J.gi(a_11, 1.0))))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["swap"] = null
-			else: J.sk(L_UiIcons.ui, "swap", null)
-			pass
+			L_UiIcons.ui["swap"] = null
 	var _f184 = func(k_115 = null):
 		L_GamePhasesTown.sortReserve(k_115)
 	var _f185 = func(k_116 = null):
@@ -807,26 +622,21 @@ static func _top():
 		var a_13 = J.mc_split(J.s(k_123), "|")
 		L_GameArmy.chooseMSpec(J.n((a_13[0] if a_13 is Array and a_13.size() > 0 else J.gi(a_13, 0.0))), (a_13[1] if a_13 is Array and a_13.size() > 1 else J.gi(a_13, 1.0)))
 	var _f193 = func():
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["chAll"] = (not J.t((L_UiIcons.ui.get("chAll") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "chAll"))))
-		else: J.sk(L_UiIcons.ui, "chAll", (not J.t((L_UiIcons.ui.get("chAll") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "chAll")))))
+		L_UiIcons.ui["chAll"] = (not J.t(L_UiIcons.ui.get("chAll")))
 	var _f194 = func(v_1 = null):
 		var a_14 = J.mc_split(J.s(v_1), "|")
 		if ((float(a_14.size()) if a_14 is Array else J.length_(a_14)) < 2.0):
 			return null
 		if J.eq((a_14[1] if a_14 is Array and a_14.size() > 1 else J.gi(a_14, 1.0)), "x"):
 			L_GameArmy.takeCharm(J.n((a_14[0] if a_14 is Array and a_14.size() > 0 else J.gi(a_14, 0.0))))
-			pass
 		else:
 			L_GameArmy.giveCharm(J.n((a_14[0] if a_14 is Array and a_14.size() > 0 else J.gi(a_14, 0.0))), J.n((a_14[1] if a_14 is Array and a_14.size() > 1 else J.gi(a_14, 1.0))))
-			pass
 		L_GamePlayer.syncArmy()
 	var _f195 = func():
 		L_GameBuilds.useSgn()
 	var _f196 = func(k_124 = null):
 		if not J.t(L_GameRivalArc.wager((null if (k_124 is String and k_124 == "none") else J.n(k_124)))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"m": "They will not take that one.", "c": "bad"}
-			else: J.sk(L_UiIcons.ui, "msg", {"m": "They will not take that one.", "c": "bad"})
-			pass
+			L_UiIcons.ui["msg"] = {"m": "They will not take that one.", "c": "bad"}
 	var _f197 = func():
 		L_GameRivalArc.startRivalGate()
 	var _f198 = func():
@@ -835,72 +645,54 @@ static func _top():
 		L_GameRivalArc.arcEnd(k_125)
 	var _f200 = func(k_126 = null):
 		if not J.t(L_GameRivalArc.allyTrade(J.n(k_126))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"m": "They will not take that one.", "c": "bad"}
-			else: J.sk(L_UiIcons.ui, "msg", {"m": "They will not take that one.", "c": "bad"})
-			pass
+			L_UiIcons.ui["msg"] = {"m": "They will not take that one.", "c": "bad"}
 	var _f201 = func(k_127 = null):
 		var a_15 = J.mc_split(k_127, "|")
 		L_GameFaithStory.chooseMod((a_15[0] if a_15 is Array and a_15.size() > 0 else J.gi(a_15, 0.0)), (a_15[1] if a_15 is Array and a_15.size() > 1 else J.gi(a_15, 1.0)))
 	var _f202 = func(k_128 = null):
 		var c_7 = L_GamePhasesTown.buildCost(k_128)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((((((J.s(J.g(J.gi(L_GamePhasesTown.BUILD, k_128), "name")) + " raised to level ") + J.s(L_GamePhasesTown.bl(k_128))) + " for ") + J.s((c_7[0] if c_7 is Array and c_7.size() > 0 else J.gi(c_7, 0.0)))) + " gold") + (((" and " + J.s((c_7[1] if c_7 is Array and c_7.size() > 1 else J.gi(c_7, 1.0)))) + " bone dust") if J.t((c_7[1] if c_7 is Array and c_7.size() > 1 else J.gi(c_7, 1.0))) else "")) + "."), "c": "ok"} if J.t(L_GamePhasesTown.build(k_128)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((((((J.s(J.g(J.gi(L_GamePhasesTown.BUILD, k_128), "name")) + " raised to level ") + J.s(L_GamePhasesTown.bl(k_128))) + " for ") + J.s((c_7[0] if c_7 is Array and c_7.size() > 0 else J.gi(c_7, 0.0)))) + " gold") + (((" and " + J.s((c_7[1] if c_7 is Array and c_7.size() > 1 else J.gi(c_7, 1.0)))) + " bone dust") if J.t((c_7[1] if c_7 is Array and c_7.size() > 1 else J.gi(c_7, 1.0))) else "")) + "."), "c": "ok"} if J.t(L_GamePhasesTown.build(k_128)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((((((J.s(J.g(J.gi(L_GamePhasesTown.BUILD, k_128), "name")) + " raised to level ") + J.s(L_GamePhasesTown.bl(k_128))) + " for ") + J.s((c_7[0] if c_7 is Array and c_7.size() > 0 else J.gi(c_7, 0.0)))) + " gold") + (((" and " + J.s((c_7[1] if c_7 is Array and c_7.size() > 1 else J.gi(c_7, 1.0)))) + " bone dust") if J.t((c_7[1] if c_7 is Array and c_7.size() > 1 else J.gi(c_7, 1.0))) else "")) + "."), "c": "ok"} if J.t(L_GamePhasesTown.build(k_128)) else null)
 	var _f203 = func(k_129 = null):
 		var r_4 = L_GamePhasesTown.claimBounty(J.n(k_129))
 		if (r_4 is Array or r_4 is Dictionary or (r_4 and r_4 == r_4)):
 			L_GamePlayer.notify((("Bounty claimed: " + J.s(r_4)) + "."), "ok")
-			pass
 	var _f204 = func(k_130 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["fuse"] = (null if J.eq((L_UiIcons.ui.get("fuse") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "fuse")), J.n(k_130)) else J.n(k_130))
-		else: J.sk(L_UiIcons.ui, "fuse", (null if J.eq((L_UiIcons.ui.get("fuse") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "fuse")), J.n(k_130)) else J.n(k_130)))
+		L_UiIcons.ui["fuse"] = (null if J.eq(L_UiIcons.ui.get("fuse"), J.n(k_130)) else J.n(k_130))
 	var _f205 = func(k_131 = null):
-		if (not J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), ("fu" + J.s(k_131)))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = ("fu" + J.s(k_131))
-			else: J.sk(L_UiIcons.ui, "confirm", ("fu" + J.s(k_131)))
+		if (not J.eq(L_UiIcons.ui.get("confirm"), ("fu" + J.s(k_131)))):
+			L_UiIcons.ui["confirm"] = ("fu" + J.s(k_131))
 			return null
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
-		var _t206 = (J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "compounds") if J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) else (L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")))
+		L_UiIcons.ui["confirm"] = null
+		var _t206 = (J.g(L_GameData.S.get("ti"), "compounds") if J.t(L_GameData.S.get("ti")) else L_GameData.S.get("ti"))
 		var was = J.length_((_t206 if (_t206 is Array or _t206 is Dictionary or (_t206 and _t206 == _t206)) else []))
-		var m_11 = L_GamePhasesTown.fuse((L_UiIcons.ui.get("fuse") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "fuse")), J.n(k_131))
-		var nw = (J.gt(J.length_(J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "compounds")), was) if (m_11 is Array or m_11 is Dictionary or (m_11 and m_11 == m_11)) else m_11)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["fuse"] = null
-		else: J.sk(L_UiIcons.ui, "fuse", null)
+		var m_11 = L_GamePhasesTown.fuse(L_UiIcons.ui.get("fuse"), J.n(k_131))
+		var nw = (J.gt(J.length_(J.g(L_GameData.S.get("ti"), "compounds")), was) if (m_11 is Array or m_11 is Dictionary or (m_11 and m_11 == m_11)) else m_11)
+		L_UiIcons.ui["fuse"] = null
 		var _f207 = func(t_6 = null):
 			return J.g(J.gi(L_GameSkillsMarket.TRAITS, t_6), "name")
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": ((((((("The pit closes over them. " + J.s((m_11.get("nick") if m_11 is Dictionary else J.g(m_11, "nick")))) + " climbs out at level ") + J.s((m_11.get("lvl") if m_11 is Dictionary else J.g(m_11, "lvl")))) + " with ") + J.mc_join(J.mc_map((m_11.get("traits") if m_11 is Dictionary else J.g(m_11, "traits")), _f207), ", ")) + ".") + (" Something new has formed in the pit." if (nw is Array or nw is Dictionary or (nw and nw == nw)) else "")), "c": "ok"} if (m_11 is Array or m_11 is Dictionary or (m_11 and m_11 == m_11)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": ((((((("The pit closes over them. " + J.s((m_11.get("nick") if m_11 is Dictionary else J.g(m_11, "nick")))) + " climbs out at level ") + J.s((m_11.get("lvl") if m_11 is Dictionary else J.g(m_11, "lvl")))) + " with ") + J.mc_join(J.mc_map((m_11.get("traits") if m_11 is Dictionary else J.g(m_11, "traits")), _f207), ", ")) + ".") + (" Something new has formed in the pit." if (nw is Array or nw is Dictionary or (nw and nw == nw)) else "")), "c": "ok"} if (m_11 is Array or m_11 is Dictionary or (m_11 and m_11 == m_11)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": ((((((("The pit closes over them. " + J.s((m_11.get("nick") if m_11 is Dictionary else J.g(m_11, "nick")))) + " climbs out at level ") + J.s((m_11.get("lvl") if m_11 is Dictionary else J.g(m_11, "lvl")))) + " with ") + J.mc_join(J.mc_map((m_11.get("traits") if m_11 is Dictionary else J.g(m_11, "traits")), _f207), ", ")) + ".") + (" Something new has formed in the pit." if (nw is Array or nw is Dictionary or (nw and nw == nw)) else "")), "c": "ok"} if (m_11 is Array or m_11 is Dictionary or (m_11 and m_11 == m_11)) else null)
 	var _f208 = func(k_132 = null):
 		var _f209 = func(x_11 = null):
 			return J.eq((x_11.get("u") if x_11 is Dictionary else J.g(x_11, "u")), J.n(k_132))
-		var it_3 = J.mc_find((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv")), _f209)
+		var it_3 = J.mc_find(L_GameData.S.get("inv"), _f209)
 		var nm = (J.g(J.gi(L_GameData.ITEM, (it_3.get("id") if it_3 is Dictionary else J.g(it_3, "id"))), "name") if (it_3 is Array or it_3 is Dictionary or (it_3 and it_3 == it_3)) else it_3)
 		var n_6 = L_GamePhasesTown.salvage(J.n(k_132))
 		if (n_6 is Array or n_6 is Dictionary or (n_6 and n_6 == n_6)):
 			J.fcall(L_Scenes.sfx, ["fail"])
-			pass
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("Salvaged " + J.s(nm)) + " into ") + J.s(n_6)) + " bone dust."), "c": "ok"} if (n_6 is Array or n_6 is Dictionary or (n_6 and n_6 == n_6)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((("Salvaged " + J.s(nm)) + " into ") + J.s(n_6)) + " bone dust."), "c": "ok"} if (n_6 is Array or n_6 is Dictionary or (n_6 and n_6 == n_6)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("Salvaged " + J.s(nm)) + " into ") + J.s(n_6)) + " bone dust."), "c": "ok"} if (n_6 is Array or n_6 is Dictionary or (n_6 and n_6 == n_6)) else null)
 	var _f210 = func():
-		if (not J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), "sjunk")):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = "sjunk"
-			else: J.sk(L_UiIcons.ui, "confirm", "sjunk")
+		if (not J.eq(L_UiIcons.ui.get("confirm"), "sjunk")):
+			L_UiIcons.ui["confirm"] = "sjunk"
 			return null
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
+		L_UiIcons.ui["confirm"] = null
 		var r_5 = L_GamePhasesTown.salvageJunk()
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((((("Salvaged " + J.s((r_5.get("n") if r_5 is Dictionary else J.g(r_5, "n")))) + " piece") + ("s" if J.gt((r_5.get("n") if r_5 is Dictionary else J.g(r_5, "n")), 1.0) else "")) + " of junk into ") + J.s((r_5.get("d") if r_5 is Dictionary else J.g(r_5, "d")))) + " bone dust."), "c": "ok"} if ((r_5 is Array or r_5 is Dictionary or (r_5 and r_5 == r_5)) and J.t((r_5.get("n") if r_5 is Dictionary else J.g(r_5, "n")))) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((((("Salvaged " + J.s((r_5.get("n") if r_5 is Dictionary else J.g(r_5, "n")))) + " piece") + ("s" if J.gt((r_5.get("n") if r_5 is Dictionary else J.g(r_5, "n")), 1.0) else "")) + " of junk into ") + J.s((r_5.get("d") if r_5 is Dictionary else J.g(r_5, "d")))) + " bone dust."), "c": "ok"} if ((r_5 is Array or r_5 is Dictionary or (r_5 and r_5 == r_5)) and J.t((r_5.get("n") if r_5 is Dictionary else J.g(r_5, "n")))) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((((("Salvaged " + J.s((r_5.get("n") if r_5 is Dictionary else J.g(r_5, "n")))) + " piece") + ("s" if J.gt((r_5.get("n") if r_5 is Dictionary else J.g(r_5, "n")), 1.0) else "")) + " of junk into ") + J.s((r_5.get("d") if r_5 is Dictionary else J.g(r_5, "d")))) + " bone dust."), "c": "ok"} if ((r_5 is Array or r_5 is Dictionary or (r_5 and r_5 == r_5)) and J.t((r_5.get("n") if r_5 is Dictionary else J.g(r_5, "n")))) else null)
 	var _f211 = func(k_133 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["ench"] = (null if J.eq((L_UiIcons.ui.get("ench") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "ench")), J.n(k_133)) else J.n(k_133))
-		else: J.sk(L_UiIcons.ui, "ench", (null if J.eq((L_UiIcons.ui.get("ench") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "ench")), J.n(k_133)) else J.n(k_133)))
+		L_UiIcons.ui["ench"] = (null if J.eq(L_UiIcons.ui.get("ench"), J.n(k_133)) else J.n(k_133))
 	var _f212 = func(k_134 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["cx"] = k_134
-		else: J.sk(L_UiIcons.ui, "cx", k_134)
+		L_UiIcons.ui["cx"] = k_134
 		if (k_134 is String and k_134 == "ask"):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["cxp"] = null
-			else: J.sk(L_UiIcons.ui, "cxp", null)
-			pass
+			L_UiIcons.ui["cxp"] = null
 	var _f213 = func(v_2 = null):
 		var _d214 = J.mc_split(J.s(v_2), "|")
 		var i_16 = (_d214[0] if _d214 is Array and _d214.size() > 0 else J.gi(_d214, 0.0))
@@ -908,182 +700,127 @@ static func _top():
 		var _f215 = func(x_12 = null):
 			return J.eq((x_12[0] if x_12 is Array and x_12.size() > 0 else J.gi(x_12, 0.0)), k_135)
 		if (J.t(J.gi(L_UiCodex.CX_PATHS, J.n(i_16))) and J.mc_some(J.gi(J.gi(L_UiCodex.CX_PATHS, J.n(i_16)), 1.0), _f215)):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["cxp"] = J.n(i_16)
-			else: J.sk(L_UiIcons.ui, "cxp", J.n(i_16))
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["cx"] = k_135
-			else: J.sk(L_UiIcons.ui, "cx", k_135)
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["cxq"] = ""
-			else: J.sk(L_UiIcons.ui, "cxq", "")
-			pass
+			L_UiIcons.ui["cxp"] = J.n(i_16)
+			L_UiIcons.ui["cx"] = k_135
+			L_UiIcons.ui["cxq"] = ""
 	var _f216 = func(k_136 = null):
 		var it_4 = L_GameRuns.findItem(J.n(k_136))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (J.s(J.g(J.gi(L_GameData.ITEM, (it_4.get("id") if it_4 is Dictionary else J.g(it_4, "id"))), "name")) + " gains a bonus line."), "c": "ok"} if J.t(L_GamePhasesTown.enchant(J.n(k_136), (-1.0))) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (J.s(J.g(J.gi(L_GameData.ITEM, (it_4.get("id") if it_4 is Dictionary else J.g(it_4, "id"))), "name")) + " gains a bonus line."), "c": "ok"} if J.t(L_GamePhasesTown.enchant(J.n(k_136), (-1.0))) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (J.s(J.g(J.gi(L_GameData.ITEM, (it_4.get("id") if it_4 is Dictionary else J.g(it_4, "id"))), "name")) + " gains a bonus line."), "c": "ok"} if J.t(L_GamePhasesTown.enchant(J.n(k_136), (-1.0))) else null)
 	var _f217 = func(k_137 = null):
 		var a_16 = J.mc_split(k_137, "|")
 		var it_5 = L_GameRuns.findItem(J.n((a_16[0] if a_16 is Array and a_16.size() > 0 else J.gi(a_16, 0.0))))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("Tempered a line on " + J.s(J.g(J.gi(L_GameData.ITEM, (it_5.get("id") if it_5 is Dictionary else J.g(it_5, "id"))), "name"))) + "."), "c": "ok"} if J.t(L_GamePhasesTown.temper(J.n((a_16[0] if a_16 is Array and a_16.size() > 0 else J.gi(a_16, 0.0))), J.n((a_16[1] if a_16 is Array and a_16.size() > 1 else J.gi(a_16, 1.0))), (a_16[2] if a_16 is Array and a_16.size() > 2 else J.gi(a_16, 2.0)))) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (("Tempered a line on " + J.s(J.g(J.gi(L_GameData.ITEM, (it_5.get("id") if it_5 is Dictionary else J.g(it_5, "id"))), "name"))) + "."), "c": "ok"} if J.t(L_GamePhasesTown.temper(J.n((a_16[0] if a_16 is Array and a_16.size() > 0 else J.gi(a_16, 0.0))), J.n((a_16[1] if a_16 is Array and a_16.size() > 1 else J.gi(a_16, 1.0))), (a_16[2] if a_16 is Array and a_16.size() > 2 else J.gi(a_16, 2.0)))) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("Tempered a line on " + J.s(J.g(J.gi(L_GameData.ITEM, (it_5.get("id") if it_5 is Dictionary else J.g(it_5, "id"))), "name"))) + "."), "c": "ok"} if J.t(L_GamePhasesTown.temper(J.n((a_16[0] if a_16 is Array and a_16.size() > 0 else J.gi(a_16, 0.0))), J.n((a_16[1] if a_16 is Array and a_16.size() > 1 else J.gi(a_16, 1.0))), (a_16[2] if a_16 is Array and a_16.size() > 2 else J.gi(a_16, 2.0)))) else null)
 	var _f218 = func(k_138 = null):
 		var a_17 = J.mc_split(k_138, "|")
 		var it_6 = L_GameRuns.findItem(J.n((a_17[0] if a_17 is Array and a_17.size() > 0 else J.gi(a_17, 0.0))))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("Re-rolled a line on " + J.s(J.g(J.gi(L_GameData.ITEM, (it_6.get("id") if it_6 is Dictionary else J.g(it_6, "id"))), "name"))) + "."), "c": "ok"} if J.t(L_GamePhasesTown.enchant(J.n((a_17[0] if a_17 is Array and a_17.size() > 0 else J.gi(a_17, 0.0))), J.n((a_17[1] if a_17 is Array and a_17.size() > 1 else J.gi(a_17, 1.0))))) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (("Re-rolled a line on " + J.s(J.g(J.gi(L_GameData.ITEM, (it_6.get("id") if it_6 is Dictionary else J.g(it_6, "id"))), "name"))) + "."), "c": "ok"} if J.t(L_GamePhasesTown.enchant(J.n((a_17[0] if a_17 is Array and a_17.size() > 0 else J.gi(a_17, 0.0))), J.n((a_17[1] if a_17 is Array and a_17.size() > 1 else J.gi(a_17, 1.0))))) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("Re-rolled a line on " + J.s(J.g(J.gi(L_GameData.ITEM, (it_6.get("id") if it_6 is Dictionary else J.g(it_6, "id"))), "name"))) + "."), "c": "ok"} if J.t(L_GamePhasesTown.enchant(J.n((a_17[0] if a_17 is Array and a_17.size() > 0 else J.gi(a_17, 0.0))), J.n((a_17[1] if a_17 is Array and a_17.size() > 1 else J.gi(a_17, 1.0))))) else null)
 	var _f219 = func():
-		if L_Scenes.MUSIC is Dictionary: L_Scenes.MUSIC["on"] = (not J.t((L_Scenes.MUSIC.get("on") if L_Scenes.MUSIC is Dictionary else J.g(L_Scenes.MUSIC, "on"))))
-		else: J.sk(L_Scenes.MUSIC, "on", (not J.t((L_Scenes.MUSIC.get("on") if L_Scenes.MUSIC is Dictionary else J.g(L_Scenes.MUSIC, "on")))))
+		L_Scenes.MUSIC["on"] = (not J.t(L_Scenes.MUSIC.get("on")))
 		var _xs220 = J.exc_save()
-		J.call_static("localStorage", "setItem", ["lotd-music", ("on" if J.t((L_Scenes.MUSIC.get("on") if L_Scenes.MUSIC is Dictionary else J.g(L_Scenes.MUSIC, "on"))) else "off")])
-		pass
+		J.call_static("localStorage", "setItem", ["lotd-music", ("on" if J.t(L_Scenes.MUSIC.get("on")) else "off")])
 		if J.exc != null:
 			var _e_3 = J.exc_take()
-			pass
 		J.exc_restore(_xs220)
 	var _f221 = func(k_139 = null):
-		L_Scenes.musicSetVol(J.add((L_Scenes.MUSIC.get("vol") if L_Scenes.MUSIC is Dictionary else J.g(L_Scenes.MUSIC, "vol")), (J.n((J.n(k_139) if J.t(J.n(k_139)) else 0.0)) * 0.1)))
+		L_Scenes.musicSetVol(J.add(L_Scenes.MUSIC.get("vol"), (J.n((J.n(k_139) if J.t(J.n(k_139)) else 0.0)) * 0.1)))
 	var _f222 = func():
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["title"] = false
-		else: J.sk(L_UiIcons.ui, "title", false)
+		L_UiIcons.ui["title"] = false
 	var _f223 = func(k_140 = null):
-		if (not J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), ("sl" + J.s(k_140)))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = ("sl" + J.s(k_140))
-			else: J.sk(L_UiIcons.ui, "confirm", ("sl" + J.s(k_140)))
+		if (not J.eq(L_UiIcons.ui.get("confirm"), ("sl" + J.s(k_140)))):
+			L_UiIcons.ui["confirm"] = ("sl" + J.s(k_140))
 			return null
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
+		L_UiIcons.ui["confirm"] = null
 		if J.t(L_GamePlayer.slotLoad(J.n(k_140))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["title"] = false
-			else: J.sk(L_UiIcons.ui, "title", false)
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"m": (("Loaded slot " + J.s(k_140)) + "."), "c": "ok"}
-			else: J.sk(L_UiIcons.ui, "msg", {"m": (("Loaded slot " + J.s(k_140)) + "."), "c": "ok"})
-			pass
+			L_UiIcons.ui["title"] = false
+			L_UiIcons.ui["msg"] = {"m": (("Loaded slot " + J.s(k_140)) + "."), "c": "ok"}
 	var _f224 = func():
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["title"] = false
-		else: J.sk(L_UiIcons.ui, "title", false)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "settings"
-		else: J.sk(L_UiIcons.ui, "tab", "settings")
-		if (J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = "new"
-			else: J.sk(L_UiIcons.ui, "confirm", "new")
-			pass
+		L_UiIcons.ui["title"] = false
+		L_UiIcons.ui["tab"] = "settings"
+		if (J.eq(L_GameData.S.get("mode"), "town")):
+			L_UiIcons.ui["confirm"] = "new"
 	var _f225 = func(k_141 = null):
 		var a_18 = J.mc_split(k_141, "|")
 		if J.eq((a_18[0] if a_18 is Array and a_18.size() > 0 else J.gi(a_18, 0.0)), "size"):
-			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["size"] = L_GameData.clamp_((J.n((a_18[1] if a_18 is Array and a_18.size() > 1 else J.gi(a_18, 1.0))) if J.t(J.n((a_18[1] if a_18 is Array and a_18.size() > 1 else J.gi(a_18, 1.0)))) else 0.0), (-1.0), 3.0)
-			else: J.sk(L_Scenes.VIEW, "size", L_GameData.clamp_((J.n((a_18[1] if a_18 is Array and a_18.size() > 1 else J.gi(a_18, 1.0))) if J.t(J.n((a_18[1] if a_18 is Array and a_18.size() > 1 else J.gi(a_18, 1.0)))) else 0.0), (-1.0), 3.0))
-			pass
+			L_Scenes.VIEW["size"] = L_GameData.clamp_((J.n((a_18[1] if a_18 is Array and a_18.size() > 1 else J.gi(a_18, 1.0))) if J.t(J.n((a_18[1] if a_18 is Array and a_18.size() > 1 else J.gi(a_18, 1.0)))) else 0.0), (-1.0), 3.0)
 		else:
 			if (((J.eq((a_18[0] if a_18 is Array and a_18.size() > 0 else J.gi(a_18, 0.0)), "calm") or J.eq((a_18[0] if a_18 is Array and a_18.size() > 0 else J.gi(a_18, 0.0)), "hc")) or J.eq((a_18[0] if a_18 is Array and a_18.size() > 0 else J.gi(a_18, 0.0)), "nobg")) or J.eq((a_18[0] if a_18 is Array and a_18.size() > 0 else J.gi(a_18, 0.0)), "notitle")):
 				J.si(L_Scenes.VIEW, (a_18[0] if a_18 is Array and a_18.size() > 0 else J.gi(a_18, 0.0)), (not J.t(J.gi(L_Scenes.VIEW, (a_18[0] if a_18 is Array and a_18.size() > 0 else J.gi(a_18, 0.0))))))
-				pass
 			else:
 				if (J.eq((a_18[0] if a_18 is Array and a_18.size() > 0 else J.gi(a_18, 0.0)), "lang") and J.t(J.gi(L_Scenes.LANGS, (a_18[1] if a_18 is Array and a_18.size() > 1 else J.gi(a_18, 1.0))))):
-					if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["lang"] = (a_18[1] if a_18 is Array and a_18.size() > 1 else J.gi(a_18, 1.0))
-					else: J.sk(L_Scenes.VIEW, "lang", (a_18[1] if a_18 is Array and a_18.size() > 1 else J.gi(a_18, 1.0)))
-					pass
+					L_Scenes.VIEW["lang"] = (a_18[1] if a_18 is Array and a_18.size() > 1 else J.gi(a_18, 1.0))
 				else:
 					if (J.eq((a_18[0] if a_18 is Array and a_18.size() > 0 else J.gi(a_18, 0.0)), "fx") and J.t(J.gi(L_Scenes.FX_MODES, (a_18[1] if a_18 is Array and a_18.size() > 1 else J.gi(a_18, 1.0))))):
-						if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["fx"] = (a_18[1] if a_18 is Array and a_18.size() > 1 else J.gi(a_18, 1.0))
-						else: J.sk(L_Scenes.VIEW, "fx", (a_18[1] if a_18 is Array and a_18.size() > 1 else J.gi(a_18, 1.0)))
-						pass
+						L_Scenes.VIEW["fx"] = (a_18[1] if a_18 is Array and a_18.size() > 1 else J.gi(a_18, 1.0))
 					else:
 						if (J.eq((a_18[0] if a_18 is Array and a_18.size() > 0 else J.gi(a_18, 0.0)), "army") and (J.eq((a_18[1] if a_18 is Array and a_18.size() > 1 else J.gi(a_18, 1.0)), "grid") or J.eq((a_18[1] if a_18 is Array and a_18.size() > 1 else J.gi(a_18, 1.0)), "compact"))):
-							if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["army"] = (a_18[1] if a_18 is Array and a_18.size() > 1 else J.gi(a_18, 1.0))
-							else: J.sk(L_Scenes.VIEW, "army", (a_18[1] if a_18 is Array and a_18.size() > 1 else J.gi(a_18, 1.0)))
-							pass
+							L_Scenes.VIEW["army"] = (a_18[1] if a_18 is Array and a_18.size() > 1 else J.gi(a_18, 1.0))
 						else:
 							if (J.eq((a_18[0] if a_18 is Array and a_18.size() > 0 else J.gi(a_18, 0.0)), "dawn") and J.mc_includes(["open", "btn", "off"], (a_18[1] if a_18 is Array and a_18.size() > 1 else J.gi(a_18, 1.0)))):
-								if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["dawn"] = (a_18[1] if a_18 is Array and a_18.size() > 1 else J.gi(a_18, 1.0))
-								else: J.sk(L_Scenes.VIEW, "dawn", (a_18[1] if a_18 is Array and a_18.size() > 1 else J.gi(a_18, 1.0)))
-								pass
+								L_Scenes.VIEW["dawn"] = (a_18[1] if a_18 is Array and a_18.size() > 1 else J.gi(a_18, 1.0))
 		L_UiView.saveView()
 	var _f226 = func():
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"m": "Save file downloaded.", "c": "ok"} if J.t(L_UiView.downloadSave()) else {"m": "This browser would not create the file. Use a save code instead.", "c": "bad"})
-		else: J.sk(L_UiIcons.ui, "msg", ({"m": "Save file downloaded.", "c": "ok"} if J.t(L_UiView.downloadSave()) else {"m": "This browser would not create the file. Use a save code instead.", "c": "bad"}))
+		L_UiIcons.ui["msg"] = ({"m": "Save file downloaded.", "c": "ok"} if J.t(L_UiView.downloadSave()) else {"m": "This browser would not create the file. Use a save code instead.", "c": "bad"})
 	var _f227 = func():
-		if not J.t((L_UiIcons.ui.get("file") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "file"))):
+		if not J.t(L_UiIcons.ui.get("file")):
 			return null
-		if (not J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), "lf")):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = "lf"
-			else: J.sk(L_UiIcons.ui, "confirm", "lf")
+		if (not J.eq(L_UiIcons.ui.get("confirm"), "lf")):
+			L_UiIcons.ui["confirm"] = "lf"
 			return null
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
-		var ok = L_UiView.importText(J.g((L_UiIcons.ui.get("file") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "file")), "text"))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"m": (("Loaded " + J.s(J.g((L_UiIcons.ui.get("file") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "file")), "name"))) + "."), "c": "ok"} if (ok is Array or ok is Dictionary or (ok and ok == ok)) else {"m": (J.s(J.g((L_UiIcons.ui.get("file") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "file")), "name")) + " is not a valid save."), "c": "bad"})
-		else: J.sk(L_UiIcons.ui, "msg", ({"m": (("Loaded " + J.s(J.g((L_UiIcons.ui.get("file") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "file")), "name"))) + "."), "c": "ok"} if (ok is Array or ok is Dictionary or (ok and ok == ok)) else {"m": (J.s(J.g((L_UiIcons.ui.get("file") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "file")), "name")) + " is not a valid save."), "c": "bad"}))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["file"] = null
-		else: J.sk(L_UiIcons.ui, "file", null)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["exp"] = ""
-		else: J.sk(L_UiIcons.ui, "exp", "")
+		L_UiIcons.ui["confirm"] = null
+		var ok = L_UiView.importText(J.g(L_UiIcons.ui.get("file"), "text"))
+		L_UiIcons.ui["msg"] = ({"m": (("Loaded " + J.s(J.g(L_UiIcons.ui.get("file"), "name"))) + "."), "c": "ok"} if (ok is Array or ok is Dictionary or (ok and ok == ok)) else {"m": (J.s(J.g(L_UiIcons.ui.get("file"), "name")) + " is not a valid save."), "c": "bad"})
+		L_UiIcons.ui["file"] = null
+		L_UiIcons.ui["exp"] = ""
 	var _f228 = func():
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["file"] = null
-		else: J.sk(L_UiIcons.ui, "file", null)
+		L_UiIcons.ui["file"] = null
 	var _f229 = func(k_142 = null):
 		return L_UiPanels.goGoal(k_142)
 	var _f230 = func(k_143 = null):
 		if not J.mc_includes(["equip", "quest", "bounty", "goal"], k_143):
 			return null
-		if J.t(J.gi((L_Scenes.VIEW.get("fold") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "fold")), k_143)):
-			J.del((L_Scenes.VIEW.get("fold") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "fold")), k_143)
-			pass
+		if J.t(J.gi(L_Scenes.VIEW.get("fold"), k_143)):
+			J.del(L_Scenes.VIEW.get("fold"), k_143)
 		else:
-			J.si((L_Scenes.VIEW.get("fold") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "fold")), k_143, true)
-			pass
+			J.si(L_Scenes.VIEW.get("fold"), k_143, true)
 		L_UiView.saveView()
 	var _f231 = func(k_144 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["sort"] = (k_144 if J.t(J.gi(L_UiPanels.BAG_SORTS, k_144)) else "tier")
-		else: J.sk(L_UiIcons.ui, "sort", (k_144 if J.t(J.gi(L_UiPanels.BAG_SORTS, k_144)) else "tier"))
+		L_UiIcons.ui["sort"] = (k_144 if J.t(J.gi(L_UiPanels.BAG_SORTS, k_144)) else "tier")
 	var _f232 = func(k_145 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["mk"] = k_145
-		else: J.sk(L_UiIcons.ui, "mk", k_145)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = null
-		else: J.sk(L_UiIcons.ui, "msg", null)
+		L_UiIcons.ui["mk"] = k_145
+		L_UiIcons.ui["msg"] = null
 	var _f233 = func():
 		if L_GamePlayer.TAB is Dictionary: L_GamePlayer.TAB["blocked"] = false
 		else: J.sk(L_GamePlayer.TAB, "blocked", false)
 		if L_GamePlayer.TAB is Dictionary: L_GamePlayer.TAB["last"] = null
 		else: J.sk(L_GamePlayer.TAB, "last", null)
 		L_GamePlayer.loadGame()
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
-		else: J.sk(L_UiIcons.ui, "tab", "gates")
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = null
-		else: J.sk(L_UiIcons.ui, "msg", null)
+		L_UiIcons.ui["tab"] = "gates"
+		L_UiIcons.ui["msg"] = null
 	var _f234 = func(k_146 = null):
 		L_GamePhasesTown.lockItem(J.n(k_146))
 	var _f235 = func(k_147 = null):
 		L_GamePhasesTown.sortArmy(k_147)
 	var _f236 = func(k_148 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["mdet"] = (null if J.eq((L_UiIcons.ui.get("mdet") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "mdet")), J.n(k_148)) else J.n(k_148))
-		else: J.sk(L_UiIcons.ui, "mdet", (null if J.eq((L_UiIcons.ui.get("mdet") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "mdet")), J.n(k_148)) else J.n(k_148)))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["mtab"] = null
-		else: J.sk(L_UiIcons.ui, "mtab", null)
+		L_UiIcons.ui["mdet"] = (null if J.eq(L_UiIcons.ui.get("mdet"), J.n(k_148)) else J.n(k_148))
+		L_UiIcons.ui["mtab"] = null
 	var _f237 = func(k_149 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["mtab"] = (null if J.eq((L_UiIcons.ui.get("mtab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "mtab")), k_149) else k_149)
-		else: J.sk(L_UiIcons.ui, "mtab", (null if J.eq((L_UiIcons.ui.get("mtab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "mtab")), k_149) else k_149))
+		L_UiIcons.ui["mtab"] = (null if J.eq(L_UiIcons.ui.get("mtab"), k_149) else k_149)
 	var _f238 = func(k_150 = null):
 		L_GameGateRules.setRow(J.n(k_150))
 	var _f239 = func(k_151 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["afr"] = ("" if (J.eq((L_UiIcons.ui.get("afr") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "afr")), k_151) or not J.t(J.gi(L_GameData.ROLES, k_151))) else k_151)
-		else: J.sk(L_UiIcons.ui, "afr", ("" if (J.eq((L_UiIcons.ui.get("afr") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "afr")), k_151) or not J.t(J.gi(L_GameData.ROLES, k_151))) else k_151))
+		L_UiIcons.ui["afr"] = ("" if (J.eq(L_UiIcons.ui.get("afr"), k_151) or not J.t(J.gi(L_GameData.ROLES, k_151))) else k_151)
 	var _f240 = func():
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["agb"] = (not J.t((L_UiIcons.ui.get("agb") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "agb"))))
-		else: J.sk(L_UiIcons.ui, "agb", (not J.t((L_UiIcons.ui.get("agb") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "agb")))))
+		L_UiIcons.ui["agb"] = (not J.t(L_UiIcons.ui.get("agb")))
 	var _f241 = func(k_152 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["asv"] = (k_152 if (J.gi(L_UiScreens.AV_SORTS, k_152) != null) else "")
-		else: J.sk(L_UiIcons.ui, "asv", (k_152 if (J.gi(L_UiScreens.AV_SORTS, k_152) != null) else ""))
+		L_UiIcons.ui["asv"] = (k_152 if (J.gi(L_UiScreens.AV_SORTS, k_152) != null) else "")
 	var _f242 = func(k_153 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["aqt"] = k_153
-		else: J.sk(L_UiIcons.ui, "aqt", k_153)
+		L_UiIcons.ui["aqt"] = k_153
 	var _f243 = func():
 		if not (J.t(L_UiScreens.tabGo("war"))):
 			L_UiScreens.tabGo("gates")
-			pass
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = null
-		else: J.sk(L_UiIcons.ui, "msg", null)
+		L_UiIcons.ui["msg"] = null
 	var _f244 = func(k_154 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["gdet"] = (null if J.eq((L_UiIcons.ui.get("gdet") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "gdet")), J.n(k_154)) else J.n(k_154))
-		else: J.sk(L_UiIcons.ui, "gdet", (null if J.eq((L_UiIcons.ui.get("gdet") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "gdet")), J.n(k_154)) else J.n(k_154)))
+		L_UiIcons.ui["gdet"] = (null if J.eq(L_UiIcons.ui.get("gdet"), J.n(k_154)) else J.n(k_154))
 	var pick_gate = func(k_g = null):   # B1: the gate looked at on the Gates page (gsel is the garden's plot under the graft)
 		J.sk(L_UiIcons.ui, "gtsel", J.n(k_g))
 	var pick_minion = func(k_u = null):   # B3: the minion whose card is open on the Army page
@@ -1113,207 +850,148 @@ static func _top():
 	var _f245 = func(k_155 = null):
 		if J.t(J.gi(L_UiTown.TP_PAGE, k_155)):
 			J.mcall(ACTIONS, "tab", [J.gi(L_UiTown.TP_PAGE, k_155)])
-			pass
 		else:
 			if (J.t(J.gi(L_GamePhasesTown.BUILD, k_155)) and J.t(L_GameTown2.bOpen(k_155))):
-				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["bsel"] = k_155
-				else: J.sk(L_UiIcons.ui, "bsel", k_155)
-				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tlist"] = false
-				else: J.sk(L_UiIcons.ui, "tlist", false)
-				pass
+				L_UiIcons.ui["bsel"] = k_155
+				L_UiIcons.ui["tlist"] = false
 	var _f246 = func():
-		if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["tmap"] = ("plan" if J.eq((L_Scenes.VIEW.get("tmap") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "tmap")), "list") else "list")
-		else: J.sk(L_Scenes.VIEW, "tmap", ("plan" if J.eq((L_Scenes.VIEW.get("tmap") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "tmap")), "list") else "list"))
+		L_Scenes.VIEW["tmap"] = ("plan" if J.eq(L_Scenes.VIEW.get("tmap"), "list") else "list")
 		L_UiView.saveView()
 	var _f247 = func(k_156 = null):
 		if (k_156 is String and k_156 == "list"):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tlist"] = (not J.t((L_UiIcons.ui.get("tlist") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tlist"))))
-			else: J.sk(L_UiIcons.ui, "tlist", (not J.t((L_UiIcons.ui.get("tlist") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tlist")))))
-			pass
+			L_UiIcons.ui["tlist"] = (not J.t(L_UiIcons.ui.get("tlist")))
 		else:
 			if J.t(J.gi(L_GamePhasesTown.BUILD, k_156)):
-				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["bsel"] = k_156
-				else: J.sk(L_UiIcons.ui, "bsel", k_156)
-				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tlist"] = false
-				else: J.sk(L_UiIcons.ui, "tlist", false)
-				pass
+				L_UiIcons.ui["bsel"] = k_156
+				L_UiIcons.ui["tlist"] = false
 	var _f248 = func():
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["keys"] = (not J.t((L_UiIcons.ui.get("keys") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "keys"))))
-		else: J.sk(L_UiIcons.ui, "keys", (not J.t((L_UiIcons.ui.get("keys") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "keys")))))
+		L_UiIcons.ui["keys"] = (not J.t(L_UiIcons.ui.get("keys")))
 	var _f249 = func(k_157 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["rename"] = J.n(k_157)
-		else: J.sk(L_UiIcons.ui, "rename", J.n(k_157))
+		L_UiIcons.ui["rename"] = J.n(k_157)
 		var m_12 = L_GamePhasesTown.findMinion(J.n(k_157))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["rn"] = ((m_12.get("nick") if m_12 is Dictionary else J.g(m_12, "nick")) if (m_12 is Array or m_12 is Dictionary or (m_12 and m_12 == m_12)) else "")
-		else: J.sk(L_UiIcons.ui, "rn", ((m_12.get("nick") if m_12 is Dictionary else J.g(m_12, "nick")) if (m_12 is Array or m_12 is Dictionary or (m_12 and m_12 == m_12)) else ""))
+		L_UiIcons.ui["rn"] = ((m_12.get("nick") if m_12 is Dictionary else J.g(m_12, "nick")) if (m_12 is Array or m_12 is Dictionary or (m_12 and m_12 == m_12)) else "")
 	var _f250 = func():
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["rename"] = null
-		else: J.sk(L_UiIcons.ui, "rename", null)
+		L_UiIcons.ui["rename"] = null
 	var _f251 = func(k_158 = null):
-		if J.t(L_GamePhasesTown.renameMinion(J.n(k_158), (L_UiIcons.ui.get("rn") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "rn")))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["rename"] = null
-			else: J.sk(L_UiIcons.ui, "rename", null)
-			pass
+		if J.t(L_GamePhasesTown.renameMinion(J.n(k_158), L_UiIcons.ui.get("rn"))):
+			L_UiIcons.ui["rename"] = null
 	var _f252 = func(k_159 = null):
-		var e_4 = J.gi(((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial")) if J.t((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial"))) else []), J.n(k_159))
+		var e_4 = J.gi((L_GameData.S.get("memorial") if J.t(L_GameData.S.get("memorial")) else []), J.n(k_159))
 		if ((e_4 is Array or e_4 is Dictionary or (e_4 and e_4 == e_4)) and J.t(L_GamePhasesTown.honour(J.n(k_159)))):
 			L_GamePlayer.notify((J.s((e_4.get("nick") if e_4 is Dictionary else J.g(e_4, "nick"))) + " is honoured. Your army is Remembered until dawn."), "ok")
-			pass
 	var _f253 = func():
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["memAll"] = (not J.t((L_UiIcons.ui.get("memAll") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "memAll"))))
-		else: J.sk(L_UiIcons.ui, "memAll", (not J.t((L_UiIcons.ui.get("memAll") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "memAll")))))
+		L_UiIcons.ui["memAll"] = (not J.t(L_UiIcons.ui.get("memAll")))
 	var _f254 = func():
 		if J.t(L_GameCuts.cutWeekAgain()):
 			L_GamePlayer.notify("The Rift opens the weekly dive once more today.", "ok")
-			pass
 	var _f255 = func(k_160 = null):
-		var e_5 = J.gi(((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial")) if J.t((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial"))) else []), J.n(k_160))
+		var e_5 = J.gi((L_GameData.S.get("memorial") if J.t(L_GameData.S.get("memorial")) else []), J.n(k_160))
 		if ((e_5 is Array or e_5 is Dictionary or (e_5 and e_5 == e_5)) and J.t(L_GameDead.dmRest(J.n(k_160)))):
 			L_GamePlayer.notify((J.s((e_5.get("nick") if e_5 is Dictionary else J.g(e_5, "nick"))) + " is laid to rest. Its line remembers it twice."), "ok")
-			pass
 	var _f256 = func(k_161 = null):
-		var e_6 = J.gi(((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial")) if J.t((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial"))) else []), J.n(k_161))
+		var e_6 = J.gi((L_GameData.S.get("memorial") if J.t(L_GameData.S.get("memorial")) else []), J.n(k_161))
 		if ((e_6 is Array or e_6 is Dictionary or (e_6 and e_6 == e_6)) and J.t(L_GameFaithStory.raiseMaus(J.n(k_161)))):
 			L_GamePlayer.notify((((("A mausoleum rises over " + J.s((e_6.get("nick") if e_6 is Dictionary else J.g(e_6, "nick")))) + ". Your minions have +") + J.s(J.m_round(((J.n(L_GameFaithStory.mausN()) * J.n(L_GameFaithStory.MAUS_K)) * 100.0)))) + "% max HP and attack for good."), "ok")
-			pass
 	var _f257 = func(k_162 = null):
-		var e_7 = J.gi(((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial")) if J.t((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial"))) else []), J.n(k_162))
+		var e_7 = J.gi((L_GameData.S.get("memorial") if J.t(L_GameData.S.get("memorial")) else []), J.n(k_162))
 		if ((e_7 is Array or e_7 is Dictionary or (e_7 and e_7 == e_7)) and J.t(L_GamePhasesTown.carveHead(J.n(k_162)))):
 			L_GamePlayer.notify((((((("A headstone for " + J.s((e_7.get("nick") if e_7 is Dictionary else J.g(e_7, "nick")))) + ", tier ") + J.s((e_7.get("hs") if e_7 is Dictionary else J.g(e_7, "hs")))) + ". Your minions have +") + J.mc_toFixed((J.n(L_GamePhasesTown.headBonus()) * 100.0), 1.0)) + "% max HP for good."), "ok")
-			pass
 	var _f258 = func(k_163 = null):
 		var i_17 = J.n(k_163)
-		var L__1 = J.gi(((L_GameData.S.get("loadouts") if L_GameData.S is Dictionary else J.g(L_GameData.S, "loadouts")) if J.t((L_GameData.S.get("loadouts") if L_GameData.S is Dictionary else J.g(L_GameData.S, "loadouts"))) else []), i_17)
-		if (((L__1 is Array or L__1 is Dictionary or (L__1 and L__1 == L__1)) and J.t((L__1.get("s") if L__1 is Dictionary else J.g(L__1, "s")))) and (not J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), ("lo" + J.s(i_17))))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = ("lo" + J.s(i_17))
-			else: J.sk(L_UiIcons.ui, "confirm", ("lo" + J.s(i_17)))
+		var L__1 = J.gi((L_GameData.S.get("loadouts") if J.t(L_GameData.S.get("loadouts")) else []), i_17)
+		if (((L__1 is Array or L__1 is Dictionary or (L__1 and L__1 == L__1)) and J.t((L__1.get("s") if L__1 is Dictionary else J.g(L__1, "s")))) and (not J.eq(L_UiIcons.ui.get("confirm"), ("lo" + J.s(i_17))))):
+			L_UiIcons.ui["confirm"] = ("lo" + J.s(i_17))
 			return null
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
+		L_UiIcons.ui["confirm"] = null
 		if J.t(L_GamePhasesTown.saveLoadout(i_17)):
 			L_GamePlayer.notify((("Saved to " + J.s(L_GamePhasesTown.loadoutName(i_17))) + "."), "ok")
-			pass
 	var _f259 = func(k_164 = null):
 		L_GamePhasesTown.useLoadout(J.n(k_164))
 	var _f260 = func(k_165 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["lren"] = J.n(k_165)
-		else: J.sk(L_UiIcons.ui, "lren", J.n(k_165))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["lrn"] = L_GamePhasesTown.loadoutName(J.n(k_165))
-		else: J.sk(L_UiIcons.ui, "lrn", L_GamePhasesTown.loadoutName(J.n(k_165)))
+		L_UiIcons.ui["lren"] = J.n(k_165)
+		L_UiIcons.ui["lrn"] = L_GamePhasesTown.loadoutName(J.n(k_165))
 	var _f261 = func():
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["lren"] = null
-		else: J.sk(L_UiIcons.ui, "lren", null)
+		L_UiIcons.ui["lren"] = null
 	var _f262 = func(k_166 = null):
-		if J.t(L_GamePhasesTown.renameLoadout(J.n(k_166), (L_UiIcons.ui.get("lrn") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "lrn")))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["lren"] = null
-			else: J.sk(L_UiIcons.ui, "lren", null)
-			pass
+		if J.t(L_GamePhasesTown.renameLoadout(J.n(k_166), L_UiIcons.ui.get("lrn"))):
+			L_UiIcons.ui["lren"] = null
 	var _f263 = func(k_167 = null):
 		var it_7 = L_GameRuns.findItem(J.n(k_167))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((J.s(J.g(J.gi(L_GameData.ITEM, (it_7.get("id") if it_7 is Dictionary else J.g(it_7, "id"))), "name")) + " is now Awakened ") + J.s(J.gi(L_GamePhasesTown.AWAKEN_RN, (it_7.get("aw") if it_7 is Dictionary else J.g(it_7, "aw"))))) + "."), "c": "ok"} if J.t(L_GamePhasesTown.awaken(J.n(k_167))) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((J.s(J.g(J.gi(L_GameData.ITEM, (it_7.get("id") if it_7 is Dictionary else J.g(it_7, "id"))), "name")) + " is now Awakened ") + J.s(J.gi(L_GamePhasesTown.AWAKEN_RN, (it_7.get("aw") if it_7 is Dictionary else J.g(it_7, "aw"))))) + "."), "c": "ok"} if J.t(L_GamePhasesTown.awaken(J.n(k_167))) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((J.s(J.g(J.gi(L_GameData.ITEM, (it_7.get("id") if it_7 is Dictionary else J.g(it_7, "id"))), "name")) + " is now Awakened ") + J.s(J.gi(L_GamePhasesTown.AWAKEN_RN, (it_7.get("aw") if it_7 is Dictionary else J.g(it_7, "aw"))))) + "."), "c": "ok"} if J.t(L_GamePhasesTown.awaken(J.n(k_167))) else null)
 	var _f264 = func(k_168 = null):
 		var it_8 = L_GameRuns.findItem(J.n(k_168))
 		var c_8 = (L_GameRuns.reforgeCost(it_8) if (it_8 is Array or it_8 is Dictionary or (it_8 and it_8 == it_8)) else it_8)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("Reforged " + J.s(J.g(J.gi(L_GameData.ITEM, (it_8.get("id") if it_8 is Dictionary else J.g(it_8, "id"))), "name"))) + " for ") + J.s(c_8)) + " gold."), "c": "ok"} if J.t(L_GameRuns.reforge(J.n(k_168))) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((("Reforged " + J.s(J.g(J.gi(L_GameData.ITEM, (it_8.get("id") if it_8 is Dictionary else J.g(it_8, "id"))), "name"))) + " for ") + J.s(c_8)) + " gold."), "c": "ok"} if J.t(L_GameRuns.reforge(J.n(k_168))) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("Reforged " + J.s(J.g(J.gi(L_GameData.ITEM, (it_8.get("id") if it_8 is Dictionary else J.g(it_8, "id"))), "name"))) + " for ") + J.s(c_8)) + " gold."), "c": "ok"} if J.t(L_GameRuns.reforge(J.n(k_168))) else null)
 	var _f265 = func(k_169 = null):
 		L_GameSkillsMarket.startRift(J.n(k_169))
 	var _f266 = func(k_170 = null):
 		if not (J.t(L_UiScreens.tabGo((J.gi(L_UiScreens.GSUB_TAB, k_170) if J.t(J.gi(L_UiScreens.GSUB_TAB, k_170)) else "gates")))):
 			L_UiScreens.tabGo("gates")
-			pass
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = null
-		else: J.sk(L_UiIcons.ui, "msg", null)
+		L_UiIcons.ui["msg"] = null
 	var _f267 = func(k_171 = null):
-		if (J.t(J.gi(L_GameMap.VALLEY_NODES, k_171)) or (((k_171 is String and k_171 == "enc") and J.t((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")))) and J.t(J.g((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")), "enc")))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["vsel"] = k_171
-			else: J.sk(L_UiIcons.ui, "vsel", k_171)
-			pass
+		if (J.t(J.gi(L_GameMap.VALLEY_NODES, k_171)) or (((k_171 is String and k_171 == "enc") and J.t(L_GameData.S.get("map"))) and J.t(J.g(L_GameData.S.get("map"), "enc")))):
+			L_UiIcons.ui["vsel"] = k_171
 	var _f268 = func(k_172 = null):
 		var _d269 = J.mc_split(J.s(k_172), "|")
 		var id_1 = (_d269[0] if _d269 is Array and _d269.size() > 0 else J.gi(_d269, 0.0))
 		var c_9 = (_d269[1] if _d269 is Array and _d269.size() > 1 else J.gi(_d269, 1.0))
 		var m_13 = L_GameRoads.siteAct(id_1, c_9)
 		if (m_13 is Array or m_13 is Dictionary or (m_13 and m_13 == m_13)):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"m": m_13, "c": "ok"}
-			else: J.sk(L_UiIcons.ui, "msg", {"m": m_13, "c": "ok"})
-			pass
+			L_UiIcons.ui["msg"] = {"m": m_13, "c": "ok"}
 	var _f270 = func(k_173 = null):
 		var _d271 = J.mc_split(J.s(k_173), "|")
 		var id_2 = (_d271[0] if _d271 is Array and _d271.size() > 0 else J.gi(_d271, 0.0))
 		var c_10 = (_d271[1] if _d271 is Array and _d271.size() > 1 else J.gi(_d271, 1.0))
 		var m_14 = L_GameVillages.vilAct(id_2, c_10)
 		if (m_14 is Array or m_14 is Dictionary or (m_14 and m_14 == m_14)):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"m": m_14, "c": "ok"}
-			else: J.sk(L_UiIcons.ui, "msg", {"m": m_14, "c": "ok"})
-			pass
+			L_UiIcons.ui["msg"] = {"m": m_14, "c": "ok"}
 	var _f272 = func(k_174 = null):
 		var m_15 = L_GameVillages.buryField(k_174)
 		if (m_15 is Array or m_15 is Dictionary or (m_15 and m_15 == m_15)):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"m": m_15, "c": "ok"}
-			else: J.sk(L_UiIcons.ui, "msg", {"m": m_15, "c": "ok"})
-			pass
+			L_UiIcons.ui["msg"] = {"m": m_15, "c": "ok"}
 	var _f273 = func(k_175 = null):
 		if J.t(L_GameRoads.scout(k_175)):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"m": (("You find " + J.s(L_GameMap.nodeName(k_175))) + " down the road."), "c": "ok"}
-			else: J.sk(L_UiIcons.ui, "msg", {"m": (("You find " + J.s(L_GameMap.nodeName(k_175))) + " down the road."), "c": "ok"})
-			pass
+			L_UiIcons.ui["msg"] = {"m": (("You find " + J.s(L_GameMap.nodeName(k_175))) + " down the road."), "c": "ok"}
 	var _f274 = func(k_176 = null):
 		var m_16 = L_GameRoads.encAct(k_176)
 		if (m_16 is Array or m_16 is Dictionary or (m_16 and m_16 == m_16)):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"m": m_16, "c": "info"}
-			else: J.sk(L_UiIcons.ui, "msg", {"m": m_16, "c": "info"})
-			pass
-		if J.eq((L_UiIcons.ui.get("vsel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "vsel")), "enc"):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["vsel"] = null
-			else: J.sk(L_UiIcons.ui, "vsel", null)
-			pass
+			L_UiIcons.ui["msg"] = {"m": m_16, "c": "info"}
+		if J.eq(L_UiIcons.ui.get("vsel"), "enc"):
+			L_UiIcons.ui["vsel"] = null
 	var _f275 = func(k_177 = null):
 		L_GameMap.siteVisit(k_177)
 	var _f276 = func(k_178 = null):
 		var r_6 = L_GameMap.siteRaise(J.n(k_178))
 		if (r_6 is Array or r_6 is Dictionary or (r_6 and r_6 == r_6)):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"m": ((("Risen: " + J.s((r_6.get("minion") if r_6 is Dictionary else J.g(r_6, "minion")))) + ".") if J.t((r_6.get("ok") if r_6 is Dictionary else J.g(r_6, "ok"))) else ((r_6.get("m") if r_6 is Dictionary else J.g(r_6, "m")) if J.t((r_6.get("m") if r_6 is Dictionary else J.g(r_6, "m"))) else "It did not rise.")), "c": ("ok" if J.t((r_6.get("ok") if r_6 is Dictionary else J.g(r_6, "ok"))) else "bad")}
-			else: J.sk(L_UiIcons.ui, "msg", {"m": ((("Risen: " + J.s((r_6.get("minion") if r_6 is Dictionary else J.g(r_6, "minion")))) + ".") if J.t((r_6.get("ok") if r_6 is Dictionary else J.g(r_6, "ok"))) else ((r_6.get("m") if r_6 is Dictionary else J.g(r_6, "m")) if J.t((r_6.get("m") if r_6 is Dictionary else J.g(r_6, "m"))) else "It did not rise.")), "c": ("ok" if J.t((r_6.get("ok") if r_6 is Dictionary else J.g(r_6, "ok"))) else "bad")})
-			pass
+			L_UiIcons.ui["msg"] = {"m": ((("Risen: " + J.s((r_6.get("minion") if r_6 is Dictionary else J.g(r_6, "minion")))) + ".") if J.t((r_6.get("ok") if r_6 is Dictionary else J.g(r_6, "ok"))) else ((r_6.get("m") if r_6 is Dictionary else J.g(r_6, "m")) if J.t((r_6.get("m") if r_6 is Dictionary else J.g(r_6, "m"))) else "It did not rise.")), "c": ("ok" if J.t((r_6.get("ok") if r_6 is Dictionary else J.g(r_6, "ok"))) else "bad")}
 	var _f277 = func():
 		L_GameRivalTrials.startTrial()
 	var _f278 = func(k_179 = null):
 		L_GameRift.toggleSigil(k_179)
 	var _f279 = func(k_180 = null):
 		var ok_1 = L_GameRift.attune(J.n(k_180))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"m": (("Attuned: its depth rises by " + J.s(L_GameRift.RB_ATT_STEP)) + "."), "c": "ok"} if (ok_1 is Array or ok_1 is Dictionary or (ok_1 and ok_1 == ok_1)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"m": (("Attuned: its depth rises by " + J.s(L_GameRift.RB_ATT_STEP)) + "."), "c": "ok"} if (ok_1 is Array or ok_1 is Dictionary or (ok_1 and ok_1 == ok_1)) else null))
+		L_UiIcons.ui["msg"] = ({"m": (("Attuned: its depth rises by " + J.s(L_GameRift.RB_ATT_STEP)) + "."), "c": "ok"} if (ok_1 is Array or ok_1 is Dictionary or (ok_1 and ok_1 == ok_1)) else null)
 	var _f280 = func():
 		L_GameRift.startWeek()
 	var _f281 = func():
 		var k_181 = L_GameRift.buyHeart()
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"m": (("The Rift gives up a " + J.s(J.g(J.gi(L_GameSkillsMarket.TROPHY, k_181), "name"))) + "."), "c": "ok"} if (k_181 is Array or k_181 is Dictionary or (k_181 and k_181 == k_181)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"m": (("The Rift gives up a " + J.s(J.g(J.gi(L_GameSkillsMarket.TROPHY, k_181), "name"))) + "."), "c": "ok"} if (k_181 is Array or k_181 is Dictionary or (k_181 and k_181 == k_181)) else null))
+		L_UiIcons.ui["msg"] = ({"m": (("The Rift gives up a " + J.s(J.g(J.gi(L_GameSkillsMarket.TROPHY, k_181), "name"))) + "."), "c": "ok"} if (k_181 is Array or k_181 is Dictionary or (k_181 and k_181 == k_181)) else null)
 	var _f282 = func():
 		var k_182 = L_GameRift.unlockSigil()
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"m": (("A new sigil opens: " + J.s(J.g(J.gi(L_GameRift.SIGILS, k_182), "name"))) + "."), "c": "ok"} if (k_182 is Array or k_182 is Dictionary or (k_182 and k_182 == k_182)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"m": (("A new sigil opens: " + J.s(J.g(J.gi(L_GameRift.SIGILS, k_182), "name"))) + "."), "c": "ok"} if (k_182 is Array or k_182 is Dictionary or (k_182 and k_182 == k_182)) else null))
+		L_UiIcons.ui["msg"] = ({"m": (("A new sigil opens: " + J.s(J.g(J.gi(L_GameRift.SIGILS, k_182), "name"))) + "."), "c": "ok"} if (k_182 is Array or k_182 is Dictionary or (k_182 and k_182 == k_182)) else null)
 	var _f283 = func(k_183 = null):
 		var b_1 = L_GameSkillsMarket.riftBest()
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["rd"] = L_GameData.clamp_(J.add(((L_UiIcons.ui.get("rd") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "rd")) if J.t((L_UiIcons.ui.get("rd") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "rd"))) else J.add(b_1, 1.0)), (J.n(k_183) if J.t(J.n(k_183)) else 0.0)), 1.0, J.add(b_1, 1.0))
-		else: J.sk(L_UiIcons.ui, "rd", L_GameData.clamp_(J.add(((L_UiIcons.ui.get("rd") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "rd")) if J.t((L_UiIcons.ui.get("rd") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "rd"))) else J.add(b_1, 1.0)), (J.n(k_183) if J.t(J.n(k_183)) else 0.0)), 1.0, J.add(b_1, 1.0)))
+		L_UiIcons.ui["rd"] = L_GameData.clamp_(J.add((L_UiIcons.ui.get("rd") if J.t(L_UiIcons.ui.get("rd")) else J.add(b_1, 1.0)), (J.n(k_183) if J.t(J.n(k_183)) else 0.0)), 1.0, J.add(b_1, 1.0))
 	var _f284 = func(k_184 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["rc"] = J.n(k_184)
-		else: J.sk(L_UiIcons.ui, "rc", J.n(k_184))
+		L_UiIcons.ui["rc"] = J.n(k_184)
 		# B7: another commander takes the same squad
 	var _f285 = func(k_185 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["rg"] = J.n(k_185)
-		else: J.sk(L_UiIcons.ui, "rg", J.n(k_185))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["rt"] = L_GameExp.tKey({"k": "gate", "di": J.n(k_185)})
-		else: J.sk(L_UiIcons.ui, "rt", L_GameExp.tKey({"k": "gate", "di": J.n(k_185)}))
+		L_UiIcons.ui["rg"] = J.n(k_185)
+		L_UiIcons.ui["rt"] = L_GameExp.tKey({"k": "gate", "di": J.n(k_185)})
 	var _f286 = func(k_186 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["rt"] = J.s(k_186)
-		else: J.sk(L_UiIcons.ui, "rt", J.s(k_186))
+		L_UiIcons.ui["rt"] = J.s(k_186)
 	var _f287 = func(k_187 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["rn"] = J.n(k_187)
-		else: J.sk(L_UiIcons.ui, "rn", J.n(k_187))
+		L_UiIcons.ui["rn"] = J.n(k_187)
 	var _f288 = func(k_188 = null):
 		var _d289 = J.mc_split(J.s(k_188), "|")
 		var i_18 = (_d289[0] if _d289 is Array and _d289.size() > 0 else J.gi(_d289, 0.0))
@@ -1324,8 +1002,7 @@ static func _top():
 		var u_6 = J.n(k_189)
 		var _f291 = func(x_13 = null):
 			return (not J.eq(x_13, u_6))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["rsq"] = (J.mc_filter((L_UiIcons.ui.get("rsq") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "rsq")), _f291) if J.mc_includes(((L_UiIcons.ui.get("rsq") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "rsq")) if J.t((L_UiIcons.ui.get("rsq") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "rsq"))) else []), u_6) else J.mc_concat(((L_UiIcons.ui.get("rsq") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "rsq")) if J.t((L_UiIcons.ui.get("rsq") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "rsq"))) else []), [u_6]))
-		else: J.sk(L_UiIcons.ui, "rsq", (J.mc_filter((L_UiIcons.ui.get("rsq") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "rsq")), _f291) if J.mc_includes(((L_UiIcons.ui.get("rsq") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "rsq")) if J.t((L_UiIcons.ui.get("rsq") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "rsq"))) else []), u_6) else J.mc_concat(((L_UiIcons.ui.get("rsq") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "rsq")) if J.t((L_UiIcons.ui.get("rsq") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "rsq"))) else []), [u_6])))
+		L_UiIcons.ui["rsq"] = (J.mc_filter(L_UiIcons.ui.get("rsq"), _f291) if J.mc_includes((L_UiIcons.ui.get("rsq") if J.t(L_UiIcons.ui.get("rsq")) else []), u_6) else J.mc_concat((L_UiIcons.ui.get("rsq") if J.t(L_UiIcons.ui.get("rsq")) else []), [u_6]))
 	var _f292 = func():
 		var pool = L_GameSkillsMarket.raidPool()
 		var _f293 = func(m_17 = null):
@@ -1333,19 +1010,19 @@ static func _top():
 		var cmds = J.mc_filter(J.mc_filter(pool, J.fv(L_GameSkillsMarket.isCommander)), _f293)
 		var T_ = L_GameExp.expTargets()
 		var _f294 = func(m_18 = null):
-			return J.eq((m_18.get("uid") if m_18 is Dictionary else J.g(m_18, "uid")), (L_UiIcons.ui.get("rc") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "rc")))
+			return J.eq((m_18.get("uid") if m_18 is Dictionary else J.g(m_18, "uid")), L_UiIcons.ui.get("rc"))
 		var _t295 = J.mc_find(cmds, _f294)
 		var c_12 = (_t295 if (_t295 is Array or _t295 is Dictionary or (_t295 and _t295 == _t295)) else (cmds[0] if cmds is Array and cmds.size() > 0 else J.gi(cmds, 0.0)))
 		if (not (c_12 is Array or c_12 is Dictionary or (c_12 and c_12 == c_12)) or not J.t(J.length_(L_GameSkillsMarket.raidGates()))):
 			return null
 		var _f296 = func(x_14 = null):
-			return J.eq(L_GameExp.tKey(x_14), (L_UiIcons.ui.get("rt") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "rt")))
+			return J.eq(L_GameExp.tKey(x_14), L_UiIcons.ui.get("rt"))
 		var _f297 = func(x_15 = null):
 			return J.eq((x_15.get("k") if x_15 is Dictionary else J.g(x_15, "k")), "gate")
 		var _t298 = J.mc_find(T_, _f296)
 		var t_7 = (_t298 if (_t298 is Array or _t298 is Dictionary or (_t298 and _t298 == _t298)) else J.gi(J.mc_slice(J.mc_filter(T_, _f297), (-1.0)), 0.0))
 		var NN = L_GameExp.expNights((t_7.get("k") if t_7 is Dictionary else J.g(t_7, "k")))
-		var n_7 = ((L_UiIcons.ui.get("rn") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "rn")) if J.mc_includes(NN, (L_UiIcons.ui.get("rn") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "rn"))) else (NN[0] if NN is Array and NN.size() > 0 else J.gi(NN, 0.0)))
+		var n_7 = (L_UiIcons.ui.get("rn") if J.mc_includes(NN, L_UiIcons.ui.get("rn")) else (NN[0] if NN is Array and NN.size() > 0 else J.gi(NN, 0.0)))
 		var _f299 = func(u_7 = null):
 			var _f300 = func(m_19 = null):
 				var _t301 = ((not J.eq(m_19, c_12)) if J.t(J.eq((m_19.get("uid") if m_19 is Dictionary else J.g(m_19, "uid")), u_7)) else J.eq((m_19.get("uid") if m_19 is Dictionary else J.g(m_19, "uid")), u_7))
@@ -1353,10 +1030,8 @@ static func _top():
 			return J.mc_some(pool, _f300)
 		var sel = J.mc_slice(J.mc_filter(L_Screens.squad_now(c_12), _f299), 0.0, (J.n(L_GameSkillsMarket.squadMax(c_12)) - 1.0))
 		if J.t(L_GameSkillsMarket.sendRaid((c_12.get("uid") if c_12 is Dictionary else J.g(c_12, "uid")), (t_7.get("di") if t_7 is Dictionary else J.g(t_7, "di")), sel, t_7, n_7)):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (((((J.s((c_12.get("nick") if c_12 is Dictionary else J.g(c_12, "nick"))) + " will march on ") + J.s(L_GameExp.tName(t_7))) + " tonight with ") + J.s((float(sel.size()) if sel is Array else J.length_(sel)))) + " at its back. They fight beside you until nightfall."), "c": "ok"}
-			else: J.sk(L_UiIcons.ui, "msg", {"mk": 1.0, "m": (((((J.s((c_12.get("nick") if c_12 is Dictionary else J.g(c_12, "nick"))) + " will march on ") + J.s(L_GameExp.tName(t_7))) + " tonight with ") + J.s((float(sel.size()) if sel is Array else J.length_(sel)))) + " at its back. They fight beside you until nightfall."), "c": "ok"})
+			L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (((((J.s((c_12.get("nick") if c_12 is Dictionary else J.g(c_12, "nick"))) + " will march on ") + J.s(L_GameExp.tName(t_7))) + " tonight with ") + J.s((float(sel.size()) if sel is Array else J.length_(sel)))) + " at its back. They fight beside you until nightfall."), "c": "ok"}
 			L_Screens.squad_sent(sel)   # B7: the next order starts from this squad
-			pass
 	var _f302 = func(k_190 = null):
 		L_GameSkillsMarket.recallRaid(J.n(k_190))
 	var _f303 = func():
@@ -1370,188 +1045,137 @@ static func _top():
 	var _f307 = func(k_194 = null):
 		L_GameSiege2.buildWork(k_194)
 	var _f308 = func(k_195 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "codex"
-		else: J.sk(L_UiIcons.ui, "tab", "codex")
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["cx"] = k_195
-		else: J.sk(L_UiIcons.ui, "cx", k_195)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["cxq"] = ""
-		else: J.sk(L_UiIcons.ui, "cxq", "")
+		L_UiIcons.ui["tab"] = "codex"
+		L_UiIcons.ui["cx"] = k_195
+		L_UiIcons.ui["cxq"] = ""
 	var _f309 = func():
 		var g_5 = L_GamePhasesTown.sg()
 		var k_196 = (g_5.get("dmg") if g_5 is Dictionary else J.g(g_5, "dmg"))
 		var c_13 = L_GamePhasesTown.repairCost()
 		if not (k_196 is Array or k_196 is Dictionary or (k_196 and k_196 == k_196)):
 			return null
-		if (not J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), "repair")):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = "repair"
-			else: J.sk(L_UiIcons.ui, "confirm", "repair")
+		if (not J.eq(L_UiIcons.ui.get("confirm"), "repair")):
+			L_UiIcons.ui["confirm"] = "repair"
 			return null
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("The " + J.s(J.g(J.gi(L_GamePhasesTown.BUILD, k_196), "name"))) + " is repaired for ") + J.s(c_13)) + " gold. It works again."), "c": "ok"} if J.t(L_GamePhasesTown.repairBuilding()) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((("The " + J.s(J.g(J.gi(L_GamePhasesTown.BUILD, k_196), "name"))) + " is repaired for ") + J.s(c_13)) + " gold. It works again."), "c": "ok"} if J.t(L_GamePhasesTown.repairBuilding()) else null))
+		L_UiIcons.ui["confirm"] = null
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("The " + J.s(J.g(J.gi(L_GamePhasesTown.BUILD, k_196), "name"))) + " is repaired for ") + J.s(c_13)) + " gold. It works again."), "c": "ok"} if J.t(L_GamePhasesTown.repairBuilding()) else null)
 	var _f310 = func(k_197 = null):
 		var t_8 = J.n(k_197)
-		if (not J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), ("st" + J.s(t_8)))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = ("st" + J.s(t_8))
-			else: J.sk(L_UiIcons.ui, "confirm", ("st" + J.s(t_8)))
+		if (not J.eq(L_UiIcons.ui.get("confirm"), ("st" + J.s(t_8)))):
+			L_UiIcons.ui["confirm"] = ("st" + J.s(t_8))
 			return null
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
+		L_UiIcons.ui["confirm"] = null
 		var r_7 = L_GameGateRules.sellTier(t_8)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((((((("Sold " + J.s((r_7.get("n") if r_7 is Dictionary else J.g(r_7, "n")))) + " ") + J.s(J.gi(L_GameData.TIERS, t_8))) + " piece") + ("s" if J.gt((r_7.get("n") if r_7 is Dictionary else J.g(r_7, "n")), 1.0) else "")) + " for ") + J.s((r_7.get("g") if r_7 is Dictionary else J.g(r_7, "g")))) + " gold."), "c": "ok"} if ((r_7 is Array or r_7 is Dictionary or (r_7 and r_7 == r_7)) and J.t((r_7.get("n") if r_7 is Dictionary else J.g(r_7, "n")))) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((((((("Sold " + J.s((r_7.get("n") if r_7 is Dictionary else J.g(r_7, "n")))) + " ") + J.s(J.gi(L_GameData.TIERS, t_8))) + " piece") + ("s" if J.gt((r_7.get("n") if r_7 is Dictionary else J.g(r_7, "n")), 1.0) else "")) + " for ") + J.s((r_7.get("g") if r_7 is Dictionary else J.g(r_7, "g")))) + " gold."), "c": "ok"} if ((r_7 is Array or r_7 is Dictionary or (r_7 and r_7 == r_7)) and J.t((r_7.get("n") if r_7 is Dictionary else J.g(r_7, "n")))) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((((((("Sold " + J.s((r_7.get("n") if r_7 is Dictionary else J.g(r_7, "n")))) + " ") + J.s(J.gi(L_GameData.TIERS, t_8))) + " piece") + ("s" if J.gt((r_7.get("n") if r_7 is Dictionary else J.g(r_7, "n")), 1.0) else "")) + " for ") + J.s((r_7.get("g") if r_7 is Dictionary else J.g(r_7, "g")))) + " gold."), "c": "ok"} if ((r_7 is Array or r_7 is Dictionary or (r_7 and r_7 == r_7)) and J.t((r_7.get("n") if r_7 is Dictionary else J.g(r_7, "n")))) else null)
 	var _f311 = func(k_198 = null):
 		var t_9 = J.n(k_198)
-		if (not J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), ("sv" + J.s(t_9)))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = ("sv" + J.s(t_9))
-			else: J.sk(L_UiIcons.ui, "confirm", ("sv" + J.s(t_9)))
+		if (not J.eq(L_UiIcons.ui.get("confirm"), ("sv" + J.s(t_9)))):
+			L_UiIcons.ui["confirm"] = ("sv" + J.s(t_9))
 			return null
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
+		L_UiIcons.ui["confirm"] = null
 		var r_8 = L_GamePhasesTown.salvageTier(t_9)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((((((("Salvaged " + J.s((r_8.get("n") if r_8 is Dictionary else J.g(r_8, "n")))) + " ") + J.s(J.gi(L_GameData.TIERS, t_9))) + " piece") + ("s" if J.gt((r_8.get("n") if r_8 is Dictionary else J.g(r_8, "n")), 1.0) else "")) + " into ") + J.s((r_8.get("d") if r_8 is Dictionary else J.g(r_8, "d")))) + " bone dust."), "c": "ok"} if ((r_8 is Array or r_8 is Dictionary or (r_8 and r_8 == r_8)) and J.t((r_8.get("n") if r_8 is Dictionary else J.g(r_8, "n")))) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((((((("Salvaged " + J.s((r_8.get("n") if r_8 is Dictionary else J.g(r_8, "n")))) + " ") + J.s(J.gi(L_GameData.TIERS, t_9))) + " piece") + ("s" if J.gt((r_8.get("n") if r_8 is Dictionary else J.g(r_8, "n")), 1.0) else "")) + " into ") + J.s((r_8.get("d") if r_8 is Dictionary else J.g(r_8, "d")))) + " bone dust."), "c": "ok"} if ((r_8 is Array or r_8 is Dictionary or (r_8 and r_8 == r_8)) and J.t((r_8.get("n") if r_8 is Dictionary else J.g(r_8, "n")))) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((((((("Salvaged " + J.s((r_8.get("n") if r_8 is Dictionary else J.g(r_8, "n")))) + " ") + J.s(J.gi(L_GameData.TIERS, t_9))) + " piece") + ("s" if J.gt((r_8.get("n") if r_8 is Dictionary else J.g(r_8, "n")), 1.0) else "")) + " into ") + J.s((r_8.get("d") if r_8 is Dictionary else J.g(r_8, "d")))) + " bone dust."), "c": "ok"} if ((r_8 is Array or r_8 is Dictionary or (r_8 and r_8 == r_8)) and J.t((r_8.get("n") if r_8 is Dictionary else J.g(r_8, "n")))) else null)
 	var _f312 = func():
-		if (not J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), "junk")):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = "junk"
-			else: J.sk(L_UiIcons.ui, "confirm", "junk")
+		if (not J.eq(L_UiIcons.ui.get("confirm"), "junk")):
+			L_UiIcons.ui["confirm"] = "junk"
 			return null
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
+		L_UiIcons.ui["confirm"] = null
 		var r_9 = L_GameGateRules.sellJunk()
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((((("Sold " + J.s((r_9.get("n") if r_9 is Dictionary else J.g(r_9, "n")))) + " piece") + ("s" if J.gt((r_9.get("n") if r_9 is Dictionary else J.g(r_9, "n")), 1.0) else "")) + " of junk for ") + J.s((r_9.get("g") if r_9 is Dictionary else J.g(r_9, "g")))) + " gold."), "c": "ok"} if ((r_9 is Array or r_9 is Dictionary or (r_9 and r_9 == r_9)) and J.t((r_9.get("n") if r_9 is Dictionary else J.g(r_9, "n")))) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((((("Sold " + J.s((r_9.get("n") if r_9 is Dictionary else J.g(r_9, "n")))) + " piece") + ("s" if J.gt((r_9.get("n") if r_9 is Dictionary else J.g(r_9, "n")), 1.0) else "")) + " of junk for ") + J.s((r_9.get("g") if r_9 is Dictionary else J.g(r_9, "g")))) + " gold."), "c": "ok"} if ((r_9 is Array or r_9 is Dictionary or (r_9 and r_9 == r_9)) and J.t((r_9.get("n") if r_9 is Dictionary else J.g(r_9, "n")))) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((((("Sold " + J.s((r_9.get("n") if r_9 is Dictionary else J.g(r_9, "n")))) + " piece") + ("s" if J.gt((r_9.get("n") if r_9 is Dictionary else J.g(r_9, "n")), 1.0) else "")) + " of junk for ") + J.s((r_9.get("g") if r_9 is Dictionary else J.g(r_9, "g")))) + " gold."), "c": "ok"} if ((r_9 is Array or r_9 is Dictionary or (r_9 and r_9 == r_9)) and J.t((r_9.get("n") if r_9 is Dictionary else J.g(r_9, "n")))) else null)
 	var _f313 = func(k_199 = null):
-		if (not J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), ("si" + J.s(k_199)))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = ("si" + J.s(k_199))
-			else: J.sk(L_UiIcons.ui, "confirm", ("si" + J.s(k_199)))
+		if (not J.eq(L_UiIcons.ui.get("confirm"), ("si" + J.s(k_199)))):
+			L_UiIcons.ui["confirm"] = ("si" + J.s(k_199))
 			return null
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
+		L_UiIcons.ui["confirm"] = null
 		var _f314 = func(x_16 = null):
 			return J.eq((x_16.get("u") if x_16 is Dictionary else J.g(x_16, "u")), J.n(k_199))
-		var it_9 = J.mc_find((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv")), _f314)
+		var it_9 = J.mc_find(L_GameData.S.get("inv"), _f314)
 		var nm_1 = (J.g(J.gi(L_GameData.ITEM, (it_9.get("id") if it_9 is Dictionary else J.g(it_9, "id"))), "name") if (it_9 is Array or it_9 is Dictionary or (it_9 and it_9 == it_9)) else it_9)
 		var g_6 = L_GameGateRules.sellItem(J.n(k_199))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("Sold " + J.s(nm_1)) + " for ") + J.s(g_6)) + " gold."), "c": "ok"} if (g_6 is Array or g_6 is Dictionary or (g_6 and g_6 == g_6)) else null)
-		else: J.sk(L_UiIcons.ui, "msg", ({"mk": 1.0, "m": (((("Sold " + J.s(nm_1)) + " for ") + J.s(g_6)) + " gold."), "c": "ok"} if (g_6 is Array or g_6 is Dictionary or (g_6 and g_6 == g_6)) else null))
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("Sold " + J.s(nm_1)) + " for ") + J.s(g_6)) + " gold."), "c": "ok"} if (g_6 is Array or g_6 is Dictionary or (g_6 and g_6 == g_6)) else null)
 	var _f315 = func():
-		if J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), "skreset"):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-			else: J.sk(L_UiIcons.ui, "confirm", null)
+		if J.eq(L_UiIcons.ui.get("confirm"), "skreset"):
+			L_UiIcons.ui["confirm"] = null
 			L_GameSkillsMarket.resetSkills()
-			pass
 		else:
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = "skreset"
-			else: J.sk(L_UiIcons.ui, "confirm", "skreset")
-			pass
+			L_UiIcons.ui["confirm"] = "skreset"
 	var _f316 = func():
 		return L_GamePlayer.claimQuest()
 	var _f317 = func():
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["notesAll"] = (not J.t((L_UiIcons.ui.get("notesAll") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "notesAll"))))
-		else: J.sk(L_UiIcons.ui, "notesAll", (not J.t((L_UiIcons.ui.get("notesAll") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "notesAll")))))
+		L_UiIcons.ui["notesAll"] = (not J.t(L_UiIcons.ui.get("notesAll")))
 	var _f318 = func():
 		var _f319 = func(n_8 = null):
 			return J.eq((n_8.get("c") if n_8 is Dictionary else J.g(n_8, "c")), "story")
-		if L_GameData.S is Dictionary: L_GameData.S["notices"] = (J.mc_filter((L_GameData.S.get("notices") if L_GameData.S is Dictionary else J.g(L_GameData.S, "notices")), _f319) if J.t(L_GameSkillsMarket.currentTip()) else [])
-		else: J.sk(L_GameData.S, "notices", (J.mc_filter((L_GameData.S.get("notices") if L_GameData.S is Dictionary else J.g(L_GameData.S, "notices")), _f319) if J.t(L_GameSkillsMarket.currentTip()) else []))
+		L_GameData.S["notices"] = (J.mc_filter(L_GameData.S.get("notices"), _f319) if J.t(L_GameSkillsMarket.currentTip()) else [])
 	var _f320 = func(k_200 = null):
 		return L_GameRuns.startRun(J.n(k_200))
 	var _f321 = func(k_201 = null):
 		L_GameKits.sweep(J.n(k_201))
 	var _f322 = func(k_202 = null):
 		var a_19 = J.mc_split(k_202, "|")
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["pick"] = (null if ((J.t((L_UiIcons.ui.get("pick") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "pick"))) and J.eq(J.g((L_UiIcons.ui.get("pick") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "pick")), "uid"), J.n((a_19[0] if a_19 is Array and a_19.size() > 0 else J.gi(a_19, 0.0))))) and J.eq(J.g((L_UiIcons.ui.get("pick") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "pick")), "slot"), (a_19[1] if a_19 is Array and a_19.size() > 1 else J.gi(a_19, 1.0)))) else {"uid": J.n((a_19[0] if a_19 is Array and a_19.size() > 0 else J.gi(a_19, 0.0))), "slot": (a_19[1] if a_19 is Array and a_19.size() > 1 else J.gi(a_19, 1.0))})
-		else: J.sk(L_UiIcons.ui, "pick", (null if ((J.t((L_UiIcons.ui.get("pick") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "pick"))) and J.eq(J.g((L_UiIcons.ui.get("pick") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "pick")), "uid"), J.n((a_19[0] if a_19 is Array and a_19.size() > 0 else J.gi(a_19, 0.0))))) and J.eq(J.g((L_UiIcons.ui.get("pick") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "pick")), "slot"), (a_19[1] if a_19 is Array and a_19.size() > 1 else J.gi(a_19, 1.0)))) else {"uid": J.n((a_19[0] if a_19 is Array and a_19.size() > 0 else J.gi(a_19, 0.0))), "slot": (a_19[1] if a_19 is Array and a_19.size() > 1 else J.gi(a_19, 1.0))}))
+		L_UiIcons.ui["pick"] = (null if ((J.t(L_UiIcons.ui.get("pick")) and J.eq(J.g(L_UiIcons.ui.get("pick"), "uid"), J.n((a_19[0] if a_19 is Array and a_19.size() > 0 else J.gi(a_19, 0.0))))) and J.eq(J.g(L_UiIcons.ui.get("pick"), "slot"), (a_19[1] if a_19 is Array and a_19.size() > 1 else J.gi(a_19, 1.0)))) else {"uid": J.n((a_19[0] if a_19 is Array and a_19.size() > 0 else J.gi(a_19, 0.0))), "slot": (a_19[1] if a_19 is Array and a_19.size() > 1 else J.gi(a_19, 1.0))})
 	var _f323 = func(k_203 = null):
 		var a_20 = J.mc_split(k_203, "|")
 		L_GameRuns.giveGear(J.n((a_20[0] if a_20 is Array and a_20.size() > 0 else J.gi(a_20, 0.0))), J.n((a_20[1] if a_20 is Array and a_20.size() > 1 else J.gi(a_20, 1.0))))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["pick"] = null
-		else: J.sk(L_UiIcons.ui, "pick", null)
+		L_UiIcons.ui["pick"] = null
 	var _f324 = func(k_204 = null):
 		var a_21 = J.mc_split(k_204, "|")
 		L_GameRuns.takeGear(J.n((a_21[0] if a_21 is Array and a_21.size() > 0 else J.gi(a_21, 0.0))), (a_21[1] if a_21 is Array and a_21.size() > 1 else J.gi(a_21, 1.0)))
 	var _f325 = func():
-		if (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")):
+		if (not J.eq(L_GameData.S.get("mode"), "town")):
 			return null
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = ("gates" if J.eq((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "settings") else "settings")
-		else: J.sk(L_UiIcons.ui, "tab", ("gates" if J.eq((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "settings") else "settings"))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = null
-		else: J.sk(L_UiIcons.ui, "msg", null)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["exp"] = ""
-		else: J.sk(L_UiIcons.ui, "exp", "")
+		L_UiIcons.ui["tab"] = ("gates" if J.eq(L_UiIcons.ui.get("tab"), "settings") else "settings")
+		L_UiIcons.ui["msg"] = null
+		L_UiIcons.ui["exp"] = ""
 	var _f326 = func(k_205 = null):
-		if (J.t(L_GamePlayer.slotRead(J.n(k_205))) and (not J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), ("ss" + J.s(k_205))))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = ("ss" + J.s(k_205))
-			else: J.sk(L_UiIcons.ui, "confirm", ("ss" + J.s(k_205)))
+		if (J.t(L_GamePlayer.slotRead(J.n(k_205))) and (not J.eq(L_UiIcons.ui.get("confirm"), ("ss" + J.s(k_205))))):
+			L_UiIcons.ui["confirm"] = ("ss" + J.s(k_205))
 			return null
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"m": (("Saved to slot " + J.s(k_205)) + "."), "c": "ok"} if J.t(L_GamePlayer.slotWrite(J.n(k_205))) else {"m": (("Could not write to slot " + J.s(k_205)) + ". Use a save code instead."), "c": "bad"})
-		else: J.sk(L_UiIcons.ui, "msg", ({"m": (("Saved to slot " + J.s(k_205)) + "."), "c": "ok"} if J.t(L_GamePlayer.slotWrite(J.n(k_205))) else {"m": (("Could not write to slot " + J.s(k_205)) + ". Use a save code instead."), "c": "bad"}))
+		L_UiIcons.ui["confirm"] = null
+		L_UiIcons.ui["msg"] = ({"m": (("Saved to slot " + J.s(k_205)) + "."), "c": "ok"} if J.t(L_GamePlayer.slotWrite(J.n(k_205))) else {"m": (("Could not write to slot " + J.s(k_205)) + ". Use a save code instead."), "c": "bad"})
 	var _f327 = func(k_206 = null):
-		if (not J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), ("sl" + J.s(k_206)))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = ("sl" + J.s(k_206))
-			else: J.sk(L_UiIcons.ui, "confirm", ("sl" + J.s(k_206)))
+		if (not J.eq(L_UiIcons.ui.get("confirm"), ("sl" + J.s(k_206)))):
+			L_UiIcons.ui["confirm"] = ("sl" + J.s(k_206))
 			return null
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"m": (("Loaded slot " + J.s(k_206)) + "."), "c": "ok"} if J.t(L_GamePlayer.slotLoad(J.n(k_206))) else {"m": "That slot could not be read.", "c": "bad"})
-		else: J.sk(L_UiIcons.ui, "msg", ({"m": (("Loaded slot " + J.s(k_206)) + "."), "c": "ok"} if J.t(L_GamePlayer.slotLoad(J.n(k_206))) else {"m": "That slot could not be read.", "c": "bad"}))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["exp"] = ""
-		else: J.sk(L_UiIcons.ui, "exp", "")
+		L_UiIcons.ui["confirm"] = null
+		L_UiIcons.ui["msg"] = ({"m": (("Loaded slot " + J.s(k_206)) + "."), "c": "ok"} if J.t(L_GamePlayer.slotLoad(J.n(k_206))) else {"m": "That slot could not be read.", "c": "bad"})
+		L_UiIcons.ui["exp"] = ""
 	var _f328 = func(k_207 = null):
 		L_GamePhasesTown.chooseUlt(k_207)
 	var _f329 = func(k_208 = null):
-		if (not J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), ("swear" + J.s(k_208)))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = ("swear" + J.s(k_208))
-			else: J.sk(L_UiIcons.ui, "confirm", ("swear" + J.s(k_208)))
+		if (not J.eq(L_UiIcons.ui.get("confirm"), ("swear" + J.s(k_208)))):
+			L_UiIcons.ui["confirm"] = ("swear" + J.s(k_208))
 			return null
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
+		L_UiIcons.ui["confirm"] = null
 		if J.t(L_GamePantheon.swear(k_208)):
 			L_GamePlayer.notify((("You are now the " + J.s(J.g(J.gi(L_GamePantheon.FAITH, k_208), "name"))) + "."), "ok")
-			pass
 	var _f330 = func():
-		if (not J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), "renounce")):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = "renounce"
-			else: J.sk(L_UiIcons.ui, "confirm", "renounce")
+		if (not J.eq(L_UiIcons.ui.get("confirm"), "renounce")):
+			L_UiIcons.ui["confirm"] = "renounce"
 			return null
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
+		L_UiIcons.ui["confirm"] = null
 		if J.t(L_GamePantheon.renounce()):
 			L_GamePlayer.notify("You renounce your oath. The shrine is silent.", "")
-			pass
 	var _f331 = func(k_209 = null):
 		var a_22 = J.mc_split(k_209, "|")
 		L_GameGateRules.setHeat(J.n((a_22[0] if a_22 is Array and a_22.size() > 0 else J.gi(a_22, 0.0))), J.n((a_22[1] if a_22 is Array and a_22.size() > 1 else J.gi(a_22, 1.0))))
 	var _f332 = func(k_210 = null):
-		if (not J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), ("bl" + J.s(k_210)))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = ("bl" + J.s(k_210))
-			else: J.sk(L_UiIcons.ui, "confirm", ("bl" + J.s(k_210)))
+		if (not J.eq(L_UiIcons.ui.get("confirm"), ("bl" + J.s(k_210)))):
+			L_UiIcons.ui["confirm"] = ("bl" + J.s(k_210))
 			return null
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"m": "Restored the earlier autosave.", "c": "ok"} if J.t(L_GamePlayer.bakLoad(J.n(k_210))) else {"m": "That autosave could not be read.", "c": "bad"})
-		else: J.sk(L_UiIcons.ui, "msg", ({"m": "Restored the earlier autosave.", "c": "ok"} if J.t(L_GamePlayer.bakLoad(J.n(k_210))) else {"m": "That autosave could not be read.", "c": "bad"}))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["exp"] = ""
-		else: J.sk(L_UiIcons.ui, "exp", "")
+		L_UiIcons.ui["confirm"] = null
+		L_UiIcons.ui["msg"] = ({"m": "Restored the earlier autosave.", "c": "ok"} if J.t(L_GamePlayer.bakLoad(J.n(k_210))) else {"m": "That autosave could not be read.", "c": "bad"})
+		L_UiIcons.ui["exp"] = ""
 	var _f333 = func(k_211 = null):
-		if (not J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), ("sd" + J.s(k_211)))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = ("sd" + J.s(k_211))
-			else: J.sk(L_UiIcons.ui, "confirm", ("sd" + J.s(k_211)))
+		if (not J.eq(L_UiIcons.ui.get("confirm"), ("sd" + J.s(k_211)))):
+			L_UiIcons.ui["confirm"] = ("sd" + J.s(k_211))
 			return null
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
+		L_UiIcons.ui["confirm"] = null
 		L_GamePlayer.slotDelete(J.n(k_211))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"m": (("Slot " + J.s(k_211)) + " deleted."), "c": ""}
-		else: J.sk(L_UiIcons.ui, "msg", {"m": (("Slot " + J.s(k_211)) + " deleted."), "c": ""})
+		L_UiIcons.ui["msg"] = {"m": (("Slot " + J.s(k_211)) + " deleted."), "c": ""}
 	var _f334 = func():
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["exp"] = L_GamePlayer.exportCode()
-		else: J.sk(L_UiIcons.ui, "exp", L_GamePlayer.exportCode())
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = (null if J.t((L_UiIcons.ui.get("exp") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "exp"))) else {"m": "Could not create a code.", "c": "bad"})
-		else: J.sk(L_UiIcons.ui, "msg", (null if J.t((L_UiIcons.ui.get("exp") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "exp"))) else {"m": "Could not create a code.", "c": "bad"}))
+		L_UiIcons.ui["exp"] = L_GamePlayer.exportCode()
+		L_UiIcons.ui["msg"] = (null if J.t(L_UiIcons.ui.get("exp")) else {"m": "Could not create a code.", "c": "bad"})
 	var _f335 = func():
 		var t_10 = J.call_static("document", "getElementById", ["exp"])
 		if not (t_10 is Array or t_10 is Dictionary or (t_10 and t_10 == t_10)):
@@ -1565,78 +1189,56 @@ static func _top():
 				J.mcall(x_17, "select", [])
 				var _xs337 = J.exc_save()
 				ok_2 = J.call_static("document", "execCommand", ["copy"])
-				pass
 				if J.exc != null:
 					var _e_8 = J.exc_take()
-					pass
 				J.exc_restore(_xs337)
-				pass
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"m": "Code copied.", "c": "ok"} if (ok_2 is Array or ok_2 is Dictionary or (ok_2 and ok_2 == ok_2)) else {"m": "Copying is blocked here. The code is selected: press Ctrl+C (Cmd+C on a Mac) to copy it.", "c": "bad"})
-			else: J.sk(L_UiIcons.ui, "msg", ({"m": "Code copied.", "c": "ok"} if (ok_2 is Array or ok_2 is Dictionary or (ok_2 and ok_2 == ok_2)) else {"m": "Copying is blocked here. The code is selected: press Ctrl+C (Cmd+C on a Mac) to copy it.", "c": "bad"}))
+			L_UiIcons.ui["msg"] = ({"m": "Code copied.", "c": "ok"} if (ok_2 is Array or ok_2 is Dictionary or (ok_2 and ok_2 == ok_2)) else {"m": "Copying is blocked here. The code is selected: press Ctrl+C (Cmd+C on a Mac) to copy it.", "c": "bad"})
 			render()
 			var y = J.call_static("document", "getElementById", ["exp"])
 			if ((y is Array or y is Dictionary or (y and y == y)) and not (ok_2 is Array or ok_2 is Dictionary or (ok_2 and ok_2 == ok_2))):
 				J.mcall(y, "focus", [])
 				J.mcall(y, "select", [])
-				pass
 		var fallback = _f336
 		var _xs338 = J.exc_save()
 		var _f339 = func():
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"m": "Code copied.", "c": "ok"}
-			else: J.sk(L_UiIcons.ui, "msg", {"m": "Code copied.", "c": "ok"})
+			L_UiIcons.ui["msg"] = {"m": "Code copied.", "c": "ok"}
 			render()
 		J.mcall(J.mcall(J.g(J.builtin("navigator"), "clipboard"), "writeText", [v_3]), "then", [_f339, fallback])
-		pass
 		if J.exc != null:
 			var _e_9 = J.exc_take()
 			J.fcall(J.get_global("setTimeout"), [fallback, 0.0])
-			pass
 		J.exc_restore(_xs338)
 	var _f340 = func():
-		if (not J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), "lc")):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = "lc"
-			else: J.sk(L_UiIcons.ui, "confirm", "lc")
+		if (not J.eq(L_UiIcons.ui.get("confirm"), "lc")):
+			L_UiIcons.ui["confirm"] = "lc"
 			return null
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
-		if J.t(L_GamePlayer.importCode((L_UiIcons.ui.get("imp") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "imp")))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["imp"] = ""
-			else: J.sk(L_UiIcons.ui, "imp", "")
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["exp"] = ""
-			else: J.sk(L_UiIcons.ui, "exp", "")
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"m": "Save code loaded.", "c": "ok"}
-			else: J.sk(L_UiIcons.ui, "msg", {"m": "Save code loaded.", "c": "ok"})
-			pass
+		L_UiIcons.ui["confirm"] = null
+		if J.t(L_GamePlayer.importCode(L_UiIcons.ui.get("imp"))):
+			L_UiIcons.ui["imp"] = ""
+			L_UiIcons.ui["exp"] = ""
+			L_UiIcons.ui["msg"] = {"m": "Save code loaded.", "c": "ok"}
 		else:
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"m": "That code is not a valid save.", "c": "bad"}
-			else: J.sk(L_UiIcons.ui, "msg", {"m": "That code is not a valid save.", "c": "bad"})
-			pass
+			L_UiIcons.ui["msg"] = {"m": "That code is not a valid save.", "c": "bad"}
 	var _f341 = func(k_212 = null):
 		L_GamePlayer.wearTitle(k_212)
 	var _f342 = func(k_213 = null):
 		if not J.t(L_GameCollection.titleInscribe(k_213)):
 			var w = L_GameCollection.inscWhy(k_213)
 			if (w is Array or w is Dictionary or (w and w == w)):
-				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"m": (("Cannot inscribe: " + J.s(w)) + "."), "c": "bad"}
-				else: J.sk(L_UiIcons.ui, "msg", {"m": (("Cannot inscribe: " + J.s(w)) + "."), "c": "bad"})
-				pass
-			pass
+				L_UiIcons.ui["msg"] = {"m": (("Cannot inscribe: " + J.s(w)) + "."), "c": "bad"}
 	var _f343 = func(k_214 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["coll"] = (k_214 if ((k_214 is String and k_214 == "ms") or (k_214 is String and k_214 == "cos")) else "tt")
-		else: J.sk(L_UiIcons.ui, "coll", (k_214 if ((k_214 is String and k_214 == "ms") or (k_214 is String and k_214 == "cos")) else "tt"))
+		L_UiIcons.ui["coll"] = (k_214 if ((k_214 is String and k_214 == "ms") or (k_214 is String and k_214 == "cos")) else "tt")
 	var _f344 = func(k_215 = null):
 		var _d345 = J.mc_split(J.s(k_215), "|")
 		var kind_1 = (_d345[0] if _d345 is Array and _d345.size() > 0 else J.gi(_d345, 0.0))
 		var id_3 = (_d345[1] if _d345 is Array and _d345.size() > 1 else J.gi(_d345, 1.0))
 		L_GameCollection.cosWear(kind_1, (id_3 if (id_3 is Array or id_3 is Dictionary or (id_3 and id_3 == id_3)) else null))
 	var _f346 = func():
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["cxq"] = ""
-		else: J.sk(L_UiIcons.ui, "cxq", "")
+		L_UiIcons.ui["cxq"] = ""
 	var _f347 = func():
 		pass
 	var _f348 = func(k_216 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["ttf"] = (k_216 if (J.has_key({"all": 1.0, "got": 1.0, "locked": 1.0, "close": 1.0}, k_216) or J.mc_test(_RE0, k_216)) else "all")
-		else: J.sk(L_UiIcons.ui, "ttf", (k_216 if (J.has_key({"all": 1.0, "got": 1.0, "locked": 1.0, "close": 1.0}, k_216) or J.mc_test(_RE0, k_216)) else "all"))
+		L_UiIcons.ui["ttf"] = (k_216 if (J.has_key({"all": 1.0, "got": 1.0, "locked": 1.0, "close": 1.0}, k_216) or J.mc_test(_RE0, k_216)) else "all")
 	var _f349 = func(k_217 = null):
 		return L_GameRuns.startTower(J.n(k_217))
 	var _f350 = func(k_218 = null):
@@ -1644,26 +1246,20 @@ static func _top():
 	var _f351 = func(k_219 = null):
 		return L_GameRuns.setTarget(k_219)
 	var _f352 = func():
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["logAll"] = (not J.t((L_UiIcons.ui.get("logAll") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "logAll"))))
-		else: J.sk(L_UiIcons.ui, "logAll", (not J.t((L_UiIcons.ui.get("logAll") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "logAll")))))
+		L_UiIcons.ui["logAll"] = (not J.t(L_UiIcons.ui.get("logAll")))
 	var _f353 = func():
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["bagN"] = J.add(J.m_max_v([L_UiPanels.BAG_PAGE, J.bor((L_UiIcons.ui.get("bagN") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "bagN")), 0.0)]), L_UiPanels.BAG_PAGE)
-		else: J.sk(L_UiIcons.ui, "bagN", J.add(J.m_max_v([L_UiPanels.BAG_PAGE, J.bor((L_UiIcons.ui.get("bagN") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "bagN")), 0.0)]), L_UiPanels.BAG_PAGE))
+		L_UiIcons.ui["bagN"] = J.add(J.m_max_v([L_UiPanels.BAG_PAGE, J.bor(L_UiIcons.ui.get("bagN"), 0.0)]), L_UiPanels.BAG_PAGE)
 	var _f354 = func(k_220 = null):
-		if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["bag"] = (k_220 if ((k_220 is String and k_220 == "all") or J.mc_includes(L_GameData.GEAR_SLOTS, k_220)) else "all")
-		else: J.sk(L_Scenes.VIEW, "bag", (k_220 if ((k_220 is String and k_220 == "all") or J.mc_includes(L_GameData.GEAR_SLOTS, k_220)) else "all"))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["bagN"] = 0.0
-		else: J.sk(L_UiIcons.ui, "bagN", 0.0)
+		L_Scenes.VIEW["bag"] = (k_220 if ((k_220 is String and k_220 == "all") or J.mc_includes(L_GameData.GEAR_SLOTS, k_220)) else "all")
+		L_UiIcons.ui["bagN"] = 0.0
 		L_UiView.saveView()
 	var _f355 = func(k_221 = null):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["lostV"] = (null if J.eq((L_UiIcons.ui.get("lostV") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "lostV")), J.n(k_221)) else J.n(k_221))
-		else: J.sk(L_UiIcons.ui, "lostV", (null if J.eq((L_UiIcons.ui.get("lostV") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "lostV")), J.n(k_221)) else J.n(k_221)))
+		L_UiIcons.ui["lostV"] = (null if J.eq(L_UiIcons.ui.get("lostV"), J.n(k_221)) else J.n(k_221))
 	var _f356 = func():
 		return L_GameRuns.flee()
 	var _f357 = func(k_222 = null):
 		if not J.t(vowAsk("raise")):
 			L_GameRuns.tryRaise(k_222)
-			pass
 	var _f358 = func():
 		return L_GameRuns.descend()
 	var _f359 = func():
@@ -1673,60 +1269,38 @@ static func _top():
 	var _f361 = func():
 		return L_GamePlayer.restDay()
 	var _f362 = func(k_223 = null):
-		if J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), J.n(k_223)):
+		if J.eq(L_UiIcons.ui.get("confirm"), J.n(k_223)):
 			L_GameRuns.release(J.n(k_223))
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-			else: J.sk(L_UiIcons.ui, "confirm", null)
-			pass
+			L_UiIcons.ui["confirm"] = null
 		else:
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = J.n(k_223)
-			else: J.sk(L_UiIcons.ui, "confirm", J.n(k_223))
-			pass
+			L_UiIcons.ui["confirm"] = J.n(k_223)
 	var _f363 = func(k_224 = null):
-		if J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), ("end:" + J.s(k_224))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-			else: J.sk(L_UiIcons.ui, "confirm", null)
+		if J.eq(L_UiIcons.ui.get("confirm"), ("end:" + J.s(k_224))):
+			L_UiIcons.ui["confirm"] = null
 			if J.t(L_GameAbbey.chooseEnding(k_224)):
-				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["lpJust"] = 1.0
-				else: J.sk(L_UiIcons.ui, "lpJust", 1.0)
-				pass
-			pass
+				L_UiIcons.ui["lpJust"] = 1.0
 		else:
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = ("end:" + J.s(k_224))
-			else: J.sk(L_UiIcons.ui, "confirm", ("end:" + J.s(k_224)))
-			pass
+			L_UiIcons.ui["confirm"] = ("end:" + J.s(k_224))
 	var _f364 = func(k_225 = null):
 		L_GameAbbey.inscribe(k_225)
 	var _f365 = func():
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["lpLater"] = 1.0
-		else: J.sk(L_UiIcons.ui, "lpLater", 1.0)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["lpJust"] = 0.0
-		else: J.sk(L_UiIcons.ui, "lpJust", 0.0)
+		L_UiIcons.ui["lpLater"] = 1.0
+		L_UiIcons.ui["lpJust"] = 0.0
 	var _f366 = func():
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["lpLater"] = 0.0
-		else: J.sk(L_UiIcons.ui, "lpLater", 0.0)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["lpJust"] = (1.0 if J.t((L_GameData.S.get("ending") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ending"))) else 0.0)
-		else: J.sk(L_UiIcons.ui, "lpJust", (1.0 if J.t((L_GameData.S.get("ending") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ending"))) else 0.0))
+		L_UiIcons.ui["lpLater"] = 0.0
+		L_UiIcons.ui["lpJust"] = (1.0 if J.t(L_GameData.S.get("ending")) else 0.0)
 	var _f367 = func():
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["lpJust"] = 0.0
-		else: J.sk(L_UiIcons.ui, "lpJust", 0.0)
+		L_UiIcons.ui["lpJust"] = 0.0
 	var _f368 = func(k_226 = null):
-		if J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), ("x" + J.s(k_226))):
+		if J.eq(L_UiIcons.ui.get("confirm"), ("x" + J.s(k_226))):
 			L_GameAbbey.scriptCross(J.n(k_226))
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-			else: J.sk(L_UiIcons.ui, "confirm", null)
-			pass
+			L_UiIcons.ui["confirm"] = null
 		else:
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = ("x" + J.s(k_226))
-			else: J.sk(L_UiIcons.ui, "confirm", ("x" + J.s(k_226)))
-			pass
+			L_UiIcons.ui["confirm"] = ("x" + J.s(k_226))
 	var _f369 = func(k_227 = null):
 		if J.t(J.gi(L_GameModes.NG_MODES, k_227)):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["ng"] = J.call_static("Object", "assign", [L_UiPanels.ngPick(), {"mode": k_227}])
-			else: J.sk(L_UiIcons.ui, "ng", J.call_static("Object", "assign", [L_UiPanels.ngPick(), {"mode": k_227}]))
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = "new"
-			else: J.sk(L_UiIcons.ui, "confirm", "new")
-			pass
+			L_UiIcons.ui["ng"] = J.call_static("Object", "assign", [L_UiPanels.ngPick(), {"mode": k_227}])
+			L_UiIcons.ui["confirm"] = "new"
 	var _f370 = func(k_228 = null):
 		var _d371 = J.mc_split(J.s(k_228), "|")
 		var id_4 = (_d371[0] if _d371 is Array and _d371.size() > 0 else J.gi(_d371, 0.0))
@@ -1736,118 +1310,83 @@ static func _top():
 			var v_4 = J.add(J.gi((n_9.get("c") if n_9 is Dictionary else J.g(n_9, "c")), id_4), (J.n(d) * J.n(J.gi(J.gi(L_GameModes.CUSTOM_KEYS, id_4), 2.0))))
 			if (((id_4 is String and id_4 == "siege") and J.gt(v_4, 0.0)) and J.lt(v_4, 50.0)):
 				v_4 = (0.0 if (J.n(d) < 0.0) else 50.0)
-				pass
 			if n_9 is Dictionary: n_9["c"] = L_GameModes.custClamp(J.call_static("Object", "assign", [{}, (n_9.get("c") if n_9 is Dictionary else J.g(n_9, "c")), {J.key(id_4): v_4}]))
 			else: J.sk(n_9, "c", L_GameModes.custClamp(J.call_static("Object", "assign", [{}, (n_9.get("c") if n_9 is Dictionary else J.g(n_9, "c")), {J.key(id_4): v_4}])))
 			if n_9 is Dictionary: n_9["mode"] = "custom"
 			else: J.sk(n_9, "mode", "custom")
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["ng"] = n_9
-			else: J.sk(L_UiIcons.ui, "ng", n_9)
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = "new"
-			else: J.sk(L_UiIcons.ui, "confirm", "new")
-			pass
+			L_UiIcons.ui["ng"] = n_9
+			L_UiIcons.ui["confirm"] = "new"
 	var _f372 = func(k_229 = null):
 		var n_10 = L_UiPanels.ngPick()
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["ngcode"] = L_GamePlaylog.chRandom((k_229 is String and k_229 == "iron"), ((n_10.get("c") if n_10 is Dictionary else J.g(n_10, "c")) if (J.eq((n_10.get("mode") if n_10 is Dictionary else J.g(n_10, "mode")), "custom") or J.t(J.gi(L_GameModes.CUSTOM_PRESETS, (n_10.get("mode") if n_10 is Dictionary else J.g(n_10, "mode"))))) else null))
-		else: J.sk(L_UiIcons.ui, "ngcode", L_GamePlaylog.chRandom((k_229 is String and k_229 == "iron"), ((n_10.get("c") if n_10 is Dictionary else J.g(n_10, "c")) if (J.eq((n_10.get("mode") if n_10 is Dictionary else J.g(n_10, "mode")), "custom") or J.t(J.gi(L_GameModes.CUSTOM_PRESETS, (n_10.get("mode") if n_10 is Dictionary else J.g(n_10, "mode"))))) else null)))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["ng"] = {"mode": "code"}
-		else: J.sk(L_UiIcons.ui, "ng", {"mode": "code"})
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = "new"
-		else: J.sk(L_UiIcons.ui, "confirm", "new")
+		L_UiIcons.ui["ngcode"] = L_GamePlaylog.chRandom((k_229 is String and k_229 == "iron"), ((n_10.get("c") if n_10 is Dictionary else J.g(n_10, "c")) if (J.eq((n_10.get("mode") if n_10 is Dictionary else J.g(n_10, "mode")), "custom") or J.t(J.gi(L_GameModes.CUSTOM_PRESETS, (n_10.get("mode") if n_10 is Dictionary else J.g(n_10, "mode"))))) else null))
+		L_UiIcons.ui["ng"] = {"mode": "code"}
+		L_UiIcons.ui["confirm"] = "new"
 	var _f373 = func():
 		L_GamePlaylog.plogSet(true)
-		L_GamePlaylog.plogTabTime((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"m": "The play log is on. It stays on this computer.", "c": "ok"}
-		else: J.sk(L_UiIcons.ui, "msg", {"m": "The play log is on. It stays on this computer.", "c": "ok"})
+		L_GamePlaylog.plogTabTime(L_UiIcons.ui.get("tab"))
+		L_UiIcons.ui["msg"] = {"m": "The play log is on. It stays on this computer.", "c": "ok"}
 	var _f374 = func():
 		L_GamePlaylog.plogTabTime(null)
 		L_GamePlaylog.plogSet(false)
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"m": "The play log is off. What it holds is kept until you clear it.", "c": ""}
-		else: J.sk(L_UiIcons.ui, "msg", {"m": "The play log is off. What it holds is kept until you clear it.", "c": ""})
+		L_UiIcons.ui["msg"] = {"m": "The play log is off. What it holds is kept until you clear it.", "c": ""}
 	var _f375 = func():
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = ({"m": "Play log downloaded.", "c": "ok"} if J.t(L_GamePlaylog.plogDownload()) else {"m": "This browser would not create the file.", "c": "bad"})
-		else: J.sk(L_UiIcons.ui, "msg", ({"m": "Play log downloaded.", "c": "ok"} if J.t(L_GamePlaylog.plogDownload()) else {"m": "This browser would not create the file.", "c": "bad"}))
+		L_UiIcons.ui["msg"] = ({"m": "Play log downloaded.", "c": "ok"} if J.t(L_GamePlaylog.plogDownload()) else {"m": "This browser would not create the file.", "c": "bad"})
 	var _f376 = func():
-		if (not J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), "plc")):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = "plc"
-			else: J.sk(L_UiIcons.ui, "confirm", "plc")
+		if (not J.eq(L_UiIcons.ui.get("confirm"), "plc")):
+			L_UiIcons.ui["confirm"] = "plc"
 			return null
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-		else: J.sk(L_UiIcons.ui, "confirm", null)
+		L_UiIcons.ui["confirm"] = null
 		L_GamePlaylog.plogClear()
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"m": "The play log is cleared.", "c": ""}
-		else: J.sk(L_UiIcons.ui, "msg", {"m": "The play log is cleared.", "c": ""})
+		L_UiIcons.ui["msg"] = {"m": "The play log is cleared.", "c": ""}
 	var _f377 = func():
-		if J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), "new"):
+		if J.eq(L_UiIcons.ui.get("confirm"), "new"):
 			var n_11 = L_UiPanels.ngPick()
 			if J.eq((n_11.get("mode") if n_11 is Dictionary else J.g(n_11, "mode")), "code"):
-				if not J.t(L_GamePlaylog.chDecode((L_UiIcons.ui.get("ngcode") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "ngcode")))):
-					if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"m": "That challenge code is not valid. Check each letter.", "c": "bad"}
-					else: J.sk(L_UiIcons.ui, "msg", {"m": "That challenge code is not valid. Check each letter.", "c": "bad"})
+				if not J.t(L_GamePlaylog.chDecode(L_UiIcons.ui.get("ngcode"))):
+					L_UiIcons.ui["msg"] = {"m": "That challenge code is not valid. Check each letter.", "c": "bad"}
 					return null
-				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-				else: J.sk(L_UiIcons.ui, "confirm", null)
-				L_GamePlaylog.newChallenge((L_UiIcons.ui.get("ngcode") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "ngcode")))
-				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["ngcode"] = ""
-				else: J.sk(L_UiIcons.ui, "ngcode", "")
-				pass
+				L_UiIcons.ui["confirm"] = null
+				L_GamePlaylog.newChallenge(L_UiIcons.ui.get("ngcode"))
+				L_UiIcons.ui["ngcode"] = ""
 			else:
-				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-				else: J.sk(L_UiIcons.ui, "confirm", null)
+				L_UiIcons.ui["confirm"] = null
 				L_GameModes.newGameMode((n_11.get("mode") if n_11 is Dictionary else J.g(n_11, "mode")), (n_11.get("c") if n_11 is Dictionary else J.g(n_11, "c")))
-				pass
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["ng"] = null
-			else: J.sk(L_UiIcons.ui, "ng", null)
+			L_UiIcons.ui["ng"] = null
 			if L_GamePlayer.OPEN_HELP is Dictionary: L_GamePlayer.OPEN_HELP["on"] = false
 			else: J.sk(L_GamePlayer.OPEN_HELP, "on", false)
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
-			else: J.sk(L_UiIcons.ui, "tab", "gates")
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["gsub"] = "open"
-			else: J.sk(L_UiIcons.ui, "gsub", "open")
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["exp"] = ""
-			else: J.sk(L_UiIcons.ui, "exp", "")
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = null
-			else: J.sk(L_UiIcons.ui, "msg", null)
-			pass
+			L_UiIcons.ui["tab"] = "gates"
+			L_UiIcons.ui["gsub"] = "open"
+			L_UiIcons.ui["exp"] = ""
+			L_UiIcons.ui["msg"] = null
 		else:
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = "new"
-			else: J.sk(L_UiIcons.ui, "confirm", "new")
-			pass
+			L_UiIcons.ui["confirm"] = "new"
 	ACTIONS = {"equip": _f1, "unequip": _f2, "tab": _f3, "bes": _f4, "ttfam": _f5, "besg": _f6, "discard": _f7, "alloc": _f8, "learn": _f9, "ngppick": _f10, "rune": _f11, "ascpick": _f13, "carrypick": _f14, "ngppact": _f15, "cappath": _f16, "ngp": _f17, "tip": _f18, "tipsoff": _f19, "tipson": _f20, "tipsreset": _f21, "sound": _f22, "buypot": _f24, "buyitem": _f25, "selltro": _f26, "selltroall": _f27, "sellalltro": _f28, "buysalt": _f29, "buysaltmax": _f30, "buybag": _f31, "empower": _f32, "forge": _f33, "hfb": _f34, "hfs": _f35, "hfl": _f36, "hforge": _f41, "twforge": _f45, "hfsw": _f46, "hfswap": _f47, "spec": _f48, "respec": _f49, "embkeep": _f50, "cutrel": _f51, "release": _f362, "embraise": _f52, "yardsell": _f53, "ord": _f54, "bfilter": _f55, "dawn": _f57, "dawnx": _f58, "plan": _f59, "tithe": _f61, "standwatch": _f62, "gcall": _f63, "gward": _f64, "form": _f65, "plant": _f66, "fert": _f67, "gsel": _f69, "graft": _f70, "gdnraise": _f71, "aprec": _f72, "pstake": _f73, "apset": _f74, "apord": _f76, "apheir": _f78, "spell": _f79, "spslot": _f80, "spun": _f81, "wisp": _f82, "bcall": _f83, "pitpick": _f84, "pittac": _f88, "pitstep": _f89, "pitturn": _f90, "pitall": _f91, "pitbet": _f92, "pitex": _f93, "pitdecl": _f94, "rsstudy": _f95, "runeto": _f96, "rslearn": _f97, "pslens": _f98, "psdrill": _f99, "pssalt": _f101, "pstrap": _f102, "psdoor": _f104, "psrest": _f105, "psrub": _f106, "pscloth": _f107, "pscv": _f108, "psab": _f109, "psdv": _f111, "pscut": _f112, "pshf": _f113, "pshfsel": _f115, "crsel": _f116, "cradd": _f117, "crtype": _f118, "crpost": _f120, "crtrap": _f122, "cruntrap": _f124, "crshare": _f126, "crdef": _f127, "crwatch": _f128, "schl": _f129, "scdp": _f130, "scrt": _f131, "scrp": _f132, "scfd": _f133, "pitgo": _f134, "pitrr": _f135, "pitbody": _f137, "spk": _f138, "sobind": _f139, "soemp": _f140, "wxcall": _f141, "apsel": _f142, "apgive": _f143, "aptake": _f145, "apgift": _f147, "apdis": _f148, "retire": _f149, "wsslot": _f150, "wspick": _f153, "wssew": _f155, "wscut": _f156, "wsbuild": _f157, "wsfix": _f158, "wsrep": _f160, "phylbind": _f165, "phylshatter": _f166, "hunger": _f167, "callomen": _f168, "brewx": _f169, "prep": _f170, "burn": _f171, "comm": _f172, "bmt": _f173, "brew": _f174, "raisesalt": _f175, "raisebest": _f176, "raiseres": _f177, "raiseressalt": _f178, "mark": _f179, "tores": _f180, "toarmy": _f181, "swapo": _f182, "swap": _f183, "rsort": _f184, "gatearmy": _f185, "gateres": _f186, "event": _f187, "door": _f188, "cmd": _f189, "rally": _f190, "craftc": _f191, "mspec": _f192, "chall": _f193, "charm": _f194, "sgn": _f195, "wager": _f196, "rgate": _f285, "reck": _f198, "rend": _f199, "atrade": _f200, "skmod": _f201, "build": _f202, "claimb": _f203, "fusepick": _f204, "fuse": _f205, "salvage": _f208, "sjunk": _f210, "ench": _f211, "cx": _f212, "cxpath": _f213, "enchadd": _f216, "temper": _f217, "enchline": _f218, "music": _f219, "mvol": _f221, "titlego": _f222, "titleslot": _f223, "titlenew": _f224, "view": _f225, "dlsave": _f226, "loadfile": _f227, "dropfile": _f228, "goal": _f229, "fold": _f230, "sort": _f231, "mk": _f232, "tabsync": _f233, "lock": _f234, "asort": _f235, "mdet": _f236, "mtab": _f237, "mrow": _f238, "afr": _f239, "agb": _f240, "asv": _f241, "aqt": _f242, "war": _f243, "gdet": _f244, "gpick": pick_gate, "apick": pick_minion, "agoto": goto_minion, "fuse2": pick_second, "wsopen": pick_cons, "gplot": pick_plot, "mkpick": pick_good, "sgopen": open_siege, "tsel": _f245, "tmap": _f246, "bsel": _f247, "keys": _f248, "renameo": _f249, "renamex": _f250, "rename": _f251, "honour": _f252, "memall": _f253, "wagain": _f254, "dmrest": _f255, "maus": _f256, "head": _f257, "losave": _f258, "louse": _f259, "loreno": _f260, "lorenx": _f261, "loren": _f262, "awaken": _f263, "reforge": _f264, "rift": _f265, "gsub": _f266, "vnode": _f267, "vpick": _f268, "vvil": _f270, "vbury": _f272, "vscout": _f273, "venc": _f274, "vsite": _f275, "vraise": _f276, "trial": _f277, "rsig": _f278, "attune": _f279, "wdive": _f280, "rheart": _f281, "runlock": _f282, "rdep": _f283, "rcmd": _f284, "rtgt": _f286, "rnight": _f287, "expc": _f288, "rsq": _f290, "raid": _f292, "recall": _f302, "siegego": _f303, "sguard": _f304, "swall": _f305, "sroad": _f306, "swork": _f307, "cxgo": _f308, "repair": _f309, "selltier": _f310, "salvtier": _f311, "junk": _f312, "sellitem": _f313, "skreset": _f315, "claim": _f316, "notesall": _f317, "dismiss": _f318, "enter": _f320, "sweep": _f321, "pick": _f322, "give": _f323, "take": _f324, "settings": _f325, "slotsave": _f326, "slotload": _f327, "ult": _f328, "swear": _f329, "renounce": _f330, "heat": _f331, "bakload": _f332, "slotdel": _f333, "mkcode": _f334, "copycode": _f335, "loadcode": _f340, "wear": _f341, "insc": _f342, "collsub": _f343, "coswear": _f344, "cxclear": _f346, "cxq": _f347, "ttf": _f348, "tower": _f349, "act": _f350, "target": _f351, "logall": _f352, "bagmore": _f353, "bagsl": _f354, "lostv": _f355, "flee": _f356, "raise": _f357, "descend": _f358, "town": _f359, "retry": _f360, "rest": _f361, "ending": _f363, "inscribe": _f364, "lplater": _f365, "lpopen": _f366, "lpseen": _f367, "cross": _f368, "ngmode": _f369, "ngstep": _f370, "ngcode": _f372, "plogon": _f373, "plogoff": _f374, "plogexp": _f375, "plogclr": _f376, "newgame": _f377}
 	CONFIRM_ACTS = J.data("ui_input", "CONFIRM_ACTS")
 	L_GamePlayer.loadGame()
 	if J.t((L_GamePlayer.OPEN_HELP.get("on") if L_GamePlayer.OPEN_HELP is Dictionary else J.g(L_GamePlayer.OPEN_HELP, "on"))):
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
-		else: J.sk(L_UiIcons.ui, "tab", "gates")
+		L_UiIcons.ui["tab"] = "gates"
 		if L_GamePlayer.OPEN_HELP is Dictionary: L_GamePlayer.OPEN_HELP["on"] = false
 		else: J.sk(L_GamePlayer.OPEN_HELP, "on", false)
-		pass
-	if L_UiIcons.ui is Dictionary: L_UiIcons.ui["title"] = (J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town") if J.t((not J.t((L_Scenes.VIEW.get("notitle") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "notitle"))))) else (not J.t((L_Scenes.VIEW.get("notitle") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "notitle")))))
-	else: J.sk(L_UiIcons.ui, "title", (J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town") if J.t((not J.t((L_Scenes.VIEW.get("notitle") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "notitle"))))) else (not J.t((L_Scenes.VIEW.get("notitle") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "notitle"))))))
+	L_UiIcons.ui["title"] = (J.eq(L_GameData.S.get("mode"), "town") if J.t((not J.t(L_Scenes.VIEW.get("notitle")))) else (not J.t(L_Scenes.VIEW.get("notitle"))))
 	settled()
 	L_GamePlaylog.plogWrap(ACTIONS)
 
 static func settled():
-	if ((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")):
+	if ((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.eq(L_GameData.S.get("mode"), "town")):
 		L_GamePlayer.cmdSync()
-		pass
 	L_GamePlayer.checkTitles()
 	var _xs1 = J.exc_save()
 	L_GameFaithStory.loreCheck()
-	pass
 	if J.exc != null:
 		var _e = J.exc_take()
-		pass
 	J.exc_restore(_xs1)
 	render()
 
 static func vowAsk(k = null):
-	if (not J.t(L_GamePantheon.vowWarn(k)) or J.eq((L_UiIcons.ui.get("vowOk") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "vowOk")), J.add(k, (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))))):
+	if (not J.t(L_GamePantheon.vowWarn(k)) or J.eq(L_UiIcons.ui.get("vowOk"), J.add(k, L_GameData.S.get("day")))):
 		return false
-	if L_UiIcons.ui is Dictionary: L_UiIcons.ui["vowOk"] = J.add(k, (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))
-	else: J.sk(L_UiIcons.ui, "vowOk", J.add(k, (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))))
-	if L_UiIcons.ui is Dictionary: L_UiIcons.ui["msg"] = {"m": ((("Raising another body breaks your vow to Morrow (no more than " + J.s(L_GamePantheon.MORROW_RAISE)) + " in a run). Press again to raise anyway.") if (k is String and k == "raise") else "Selling a trophy breaks your vow to Ulm. Press again to sell anyway."), "c": "bad"}
-	else: J.sk(L_UiIcons.ui, "msg", {"m": ((("Raising another body breaks your vow to Morrow (no more than " + J.s(L_GamePantheon.MORROW_RAISE)) + " in a run). Press again to raise anyway.") if (k is String and k == "raise") else "Selling a trophy breaks your vow to Ulm. Press again to sell anyway."), "c": "bad"})
+	L_UiIcons.ui["vowOk"] = J.add(k, L_GameData.S.get("day"))
+	L_UiIcons.ui["msg"] = {"m": ((("Raising another body breaks your vow to Morrow (no more than " + J.s(L_GamePantheon.MORROW_RAISE)) + " in a run). Press again to raise anyway.") if (k is String and k == "raise") else "Selling a trophy breaks your vow to Ulm. Press again to sell anyway."), "c": "bad"}
 	return true
 
 static var _RE0 = J.re("^r[0-5]$", "")

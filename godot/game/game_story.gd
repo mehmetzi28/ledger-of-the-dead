@@ -140,16 +140,13 @@ static func stAdd(m = null, code = null, a = null, b = null):
 	if m is Dictionary: m["sty"] = _t1
 	else: J.sk(m, "sty", _t1)
 	var L_ = _t1
-	var e = [(L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), code]
+	var e = [L_GameData.S.get("day"), code]
 	if (a != null):
 		J.mc_push(e, a)
-		pass
 	if (b != null):
 		if (a == null):
 			J.mc_push(e, "")
-			pass
 		J.mc_push(e, b)
-		pass
 	J.mc_push(L_, e)
 	while J.gt((float(L_.size()) if L_ is Array else J.length_(L_)), ST_MAX):
 		var _f2 = func(x = null):
@@ -157,11 +154,9 @@ static func stAdd(m = null, code = null, a = null, b = null):
 		var i = J.mc_findIndex(L_, _f2)
 		if J.lt(i, 0.0):
 			break
-			pass
 		J.mc_splice(L_, i, 1.0)
 		if m is Dictionary: m["styN"] = (J.bor((m.get("styN") if m is Dictionary else J.g(m, "styN")), 0.0) + 1.0)
 		else: J.sk(m, "styN", (J.bor((m.get("styN") if m is Dictionary else J.g(m, "styN")), 0.0) + 1.0))
-		pass
 	return true
 
 static func stMilestone(m = null, code = null, b = null):
@@ -174,7 +169,6 @@ static func stMilestone(m = null, code = null, b = null):
 	J.si(C, code, (J.bor(J.gi(C, code), 0.0) + 1.0))
 	if J.t(stMile(J.gi(C, code))):
 		stAdd(m, code, J.gi(C, code), b)
-		pass
 
 static func stRaise(m = null, c = null, r = null):
 	if ((not (STORY_ON is Array or STORY_ON is Dictionary or (STORY_ON and STORY_ON == STORY_ON)) or not (m is Array or m is Dictionary or (m and m == m))) or not (c is Array or c is Dictionary or (c and c == c))):
@@ -183,25 +177,22 @@ static func stRaise(m = null, c = null, r = null):
 		stAdd(m, "rg", ((L_GameGarden.GARDEN_RISE.get("f") if L_GameGarden.GARDEN_RISE is Dictionary else J.g(L_GameGarden.GARDEN_RISE, "f")) if J.t((L_GameGarden.GARDEN_RISE.get("f") if L_GameGarden.GARDEN_RISE is Dictionary else J.g(L_GameGarden.GARDEN_RISE, "f"))) else null))
 		if J.t((L_GameGarden.GARDEN_RISE.get("g") if L_GameGarden.GARDEN_RISE is Dictionary else J.g(L_GameGarden.GARDEN_RISE, "g"))):
 			stAdd(m, "gr", (L_GameGarden.GARDEN_RISE.get("g") if L_GameGarden.GARDEN_RISE is Dictionary else J.g(L_GameGarden.GARDEN_RISE, "g")))
-			pass
 		return null
 	if (ST_FROM is Array or ST_FROM is Dictionary or (ST_FROM and ST_FROM == ST_FROM)):
 		stAdd(m, "rv", ST_FROM, ((c.get("cd") if c is Dictionary else J.g(c, "cd")) if J.t((c.get("cd") if c is Dictionary else J.g(c, "cd"))) else null))
 		return null
 	if J.t((c.get("recl") if c is Dictionary else J.g(c, "recl"))):
-		var _t1 = (J.g((L_GameData.S.get("rival") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rival")), "name") if J.t((L_GameData.S.get("rival") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rival"))) else (L_GameData.S.get("rival") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rival")))
+		var _t1 = (J.g(L_GameData.S.get("rival"), "name") if J.t(L_GameData.S.get("rival")) else L_GameData.S.get("rival"))
 		stAdd(m, "rr", (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else null))
 		return null
 	var p = (null if not (r is Array or r is Dictionary or (r and r == r)) else ("tw" if J.t((r.get("tw") if r is Dictionary else J.g(r, "tw"))) else ("rf" if J.t((r.get("rift") if r is Dictionary else J.g(r, "rift"))) else ("sg" if J.t((r.get("siege") if r is Dictionary else J.g(r, "siege"))) else (r.get("di") if r is Dictionary else J.g(r, "di"))))))
 	if J.eq((c.get("cd") if c is Dictionary else J.g(c, "cd")), "undone"):
 		stAdd(m, "ru", p)
-		pass
 	else:
 		stAdd(m, "rs", p, ((c.get("cd") if c is Dictionary else J.g(c, "cd")) if J.t((c.get("cd") if c is Dictionary else J.g(c, "cd"))) else null))
-		pass
 
 static func stDown(e = null, tg = null):
-	var r = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
+	var r = L_GameData.S.get("run")
 	if ((((not (STORY_ON is Array or STORY_ON is Dictionary or (STORY_ON and STORY_ON == STORY_ON)) or not (r is Array or r is Dictionary or (r and r == r))) or not (tg is Array or tg is Dictionary or (tg and tg == tg))) or ((tg.get("uid") if tg is Dictionary else J.g(tg, "uid")) == null)) or not (e is Array or e is Dictionary or (e and e == e))):
 		return null
 	var _t2 = ((r.get("dby") if r is Dictionary else J.g(r, "dby")) if J.t((r.get("dby") if r is Dictionary else J.g(r, "dby"))) else {})
@@ -218,29 +209,24 @@ static func stAtPlace(at = null):
 static func stMem(m = null, e = null, at = null):
 	if ((not (STORY_ON is Array or STORY_ON is Dictionary or (STORY_ON and STORY_ON == STORY_ON)) or not (m is Array or m is Dictionary or (m and m == m))) or not (e is Array or e is Dictionary or (e and e == e))):
 		return null
-	var r = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
+	var r = L_GameData.S.get("run")
 	if ((at is Array or at is Dictionary or (at and at == at)) and J.t((at.get("ret") if at is Dictionary else J.g(at, "ret")))):
 		stAdd(m, "rt")
-		pass
 	else:
 		var _t1 = (J.gi((r.get("dby") if r is Dictionary else J.g(r, "dby")), (m.get("uid") if m is Dictionary else J.g(m, "uid"))) if J.t(((r.get("dby") if r is Dictionary else J.g(r, "dby")) if (r is Array or r is Dictionary or (r and r == r)) else r)) else ((r.get("dby") if r is Dictionary else J.g(r, "dby")) if (r is Array or r is Dictionary or (r and r == r)) else r))
 		stAdd(m, "fl", (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else null), stAtPlace(at))
-		pass
 	if (J.call_static("Array", "isArray", [(m.get("sty") if m is Dictionary else J.g(m, "sty"))]) and J.t(J.length_((m.get("sty") if m is Dictionary else J.g(m, "sty"))))):
 		var _f2 = func(x = null):
 			return J.mc_slice(x)
 		if e is Dictionary: e["st5"] = J.mc_map(J.mc_slice((m.get("sty") if m is Dictionary else J.g(m, "sty")), (-J.n(ST_HEAD))), _f2)
 		else: J.sk(e, "st5", J.mc_map(J.mc_slice((m.get("sty") if m is Dictionary else J.g(m, "sty")), (-J.n(ST_HEAD))), _f2))
-		pass
 	var n = L_GameLines.lineN(L_GameLines.lineKind(m))
 	if (n is Array or n is Dictionary or (n and n == n)):
 		if e is Dictionary: e["ln"] = n
 		else: J.sk(e, "ln", n)
-		pass
-	if (((r is Array or r is Dictionary or (r and r == r)) and not ((at is Array or at is Dictionary or (at and at == at)) and J.t((at.get("ret") if at is Dictionary else J.g(at, "ret"))))) and (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))):
+	if (((r is Array or r is Dictionary or (r and r == r)) and not ((at is Array or at is Dictionary or (at and at == at)) and J.t((at.get("ret") if at is Dictionary else J.g(at, "ret"))))) and (not J.eq(L_GameData.S.get("mode"), "town"))):
 		if r is Dictionary: r["stF"] = J.mc_slice(J.mc_concat(((r.get("stF") if r is Dictionary else J.g(r, "stF")) if J.t((r.get("stF") if r is Dictionary else J.g(r, "stF"))) else []), [(m.get("nick") if m is Dictionary else J.g(m, "nick"))]), (-10.0))
 		else: J.sk(r, "stF", J.mc_slice(J.mc_concat(((r.get("stF") if r is Dictionary else J.g(r, "stF")) if J.t((r.get("stF") if r is Dictionary else J.g(r, "stF"))) else []), [(m.get("nick") if m is Dictionary else J.g(m, "nick"))]), (-10.0)))
-		pass
 
 static func stKl(m = null, src = null, n = null):
 	if (((not (STORY_ON is Array or STORY_ON is Dictionary or (STORY_ON and STORY_ON == STORY_ON)) or not (m is Array or m is Dictionary or (m and m == m))) or not J.gt(n, 0.0)) or not J.mc_includes(ST_KL, src)):
@@ -271,7 +257,7 @@ static func stMins():
 		return ((x.get("units") if x is Dictionary else J.g(x, "units")) if J.t((x.get("units") if x is Dictionary else J.g(x, "units"))) else [])
 	var _f2 = func(a = null):
 		return ((a.get("army") if a is Dictionary else J.g(a, "army")) if J.t((a.get("army") if a is Dictionary else J.g(a, "army"))) else [])
-	return J.mcall((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), "concat", J.concat_all([[((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve")) if J.t((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve"))) else []), ((L_GameData.S.get("waiting") if L_GameData.S is Dictionary else J.g(L_GameData.S, "waiting")) if J.t((L_GameData.S.get("waiting") if L_GameData.S is Dictionary else J.g(L_GameData.S, "waiting"))) else [])], J.to_array(J.mc_map(((L_GameData.S.get("raids") if L_GameData.S is Dictionary else J.g(L_GameData.S, "raids")) if J.t((L_GameData.S.get("raids") if L_GameData.S is Dictionary else J.g(L_GameData.S, "raids"))) else []), _f1)), J.to_array(J.mc_map((L_GameAppr.apprL() if J.eq(J.typeof_(J.fv(L_GameAppr.apprL)), "function") else []), _f2))]))
+	return J.mcall(L_GameData.S.get("army"), "concat", J.concat_all([[(L_GameData.S.get("reserve") if J.t(L_GameData.S.get("reserve")) else []), (L_GameData.S.get("waiting") if J.t(L_GameData.S.get("waiting")) else [])], J.to_array(J.mc_map((L_GameData.S.get("raids") if J.t(L_GameData.S.get("raids")) else []), _f1)), J.to_array(J.mc_map((L_GameAppr.apprL() if J.eq(J.typeof_(J.fv(L_GameAppr.apprL)), "function") else []), _f2))]))
 
 static func stFind(uid = null):
 	var _f1 = func(m = null):
@@ -291,12 +277,9 @@ static func stPitAfter(o = null, res = null, uids = null):
 	for x in J.iter(((res.get("log") if res is Dictionary else J.g(res, "log")) if J.t((res.get("log") if res is Dictionary else J.g(res, "log"))) else [])):
 		if (J.eq((x[2] if x is Array and x.size() > 2 else J.gi(x, 2.0)), "hits") or J.eq((x[2] if x is Array and x.size() > 2 else J.gi(x, 2.0)), "crits")):
 			last = x
-			pass
 		else:
 			if (((J.eq((x[2] if x is Array and x.size() > 2 else J.gi(x, 2.0)), "falls") and (last is Array or last is Dictionary or (last and last == last))) and J.eq((last[3] if last is Array and last.size() > 3 else J.gi(last, 3.0)), (x[1] if x is Array and x.size() > 1 else J.gi(x, 1.0)))) and J.mc_has(foeN, (x[1] if x is Array and x.size() > 1 else J.gi(x, 1.0)))):
 				J.si(ks, (last[1] if last is Array and last.size() > 1 else J.gi(last, 1.0)), (J.bor(J.gi(ks, (last[1] if last is Array and last.size() > 1 else J.gi(last, 1.0))), 0.0) + 1.0))
-				pass
-		pass
 	var P_ = L_GamePit.pitSt()
 	var _t4 = null
 	if J.eq((o.get("k") if o is Dictionary else J.g(o, "k")), "nem"):
@@ -310,14 +293,11 @@ static func stPitAfter(o = null, res = null, uids = null):
 		var m = (stFind((u_1.get("uid") if u_1 is Dictionary else J.g(u_1, "uid"))) if ((u_1.get("uid") if u_1 is Dictionary else J.g(u_1, "uid")) != null) else null)
 		if (not (m is Array or m is Dictionary or (m and m == m)) or not J.mc_includes(uids, (m.get("uid") if m is Dictionary else J.g(m, "uid")))):
 			continue
-			pass
 		var n = J.bor(J.gi(ks, (u_1.get("n") if u_1 is Dictionary else J.g(u_1, "n"))), 0.0)
 		if (n is Array or n is Dictionary or (n and n == n)):
 			stKill(m, "pit", J.m_round((J.n(n) * J.n(ST_PIT_KILL))))
-			pass
 		if not J.t((res.get("won") if res is Dictionary else J.g(res, "won"))):
 			continue
-			pass
 		var _t7 = ((m.get("styC") if m is Dictionary else J.g(m, "styC")) if (J.t((m.get("styC") if m is Dictionary else J.g(m, "styC"))) and J.eq(J.typeof_((m.get("styC") if m is Dictionary else J.g(m, "styC"))), "object")) else {})
 		if m is Dictionary: m["styC"] = _t7
 		else: J.sk(m, "styC", _t7)
@@ -326,14 +306,10 @@ static func stPitAfter(o = null, res = null, uids = null):
 			if C is Dictionary: C["pw"] = 1.0
 			else: J.sk(C, "pw", 1.0)
 			stAdd(m, "pw", champ)
-			pass
 		if (J.eq((o.get("k") if o is Dictionary else J.g(o, "k")), "ladder") and (J.eq(J.mod((o.get("i") if o is Dictionary else J.g(o, "i")), 6.0), 5.0) or J.eq((o.get("i") if o is Dictionary else J.g(o, "i")), ((float(L_GamePit.PIT_CHAMPS.size()) if L_GamePit.PIT_CHAMPS is Array else J.length_(L_GamePit.PIT_CHAMPS)) - 1.0)))):
 			stAdd(m, "pr", J.gi(L_GamePit.PIT_RANKS, L_GamePit.pitRankOf((o.get("i") if o is Dictionary else J.g(o, "i")))))
-			pass
 		if ((J.eq((o.get("k") if o is Dictionary else J.g(o, "k")), "tour") and J.t((P_.get("tour") if P_ is Dictionary else J.g(P_, "tour")))) and J.t(J.g((P_.get("tour") if P_ is Dictionary else J.g(P_, "tour")), "won"))):
-			stAdd(m, "pt", (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))
-			pass
-		pass
+			stAdd(m, "pt", L_GameData.S.get("day"))
 
 static func stCryptNight(res = null, rooms = null, band = null):
 	if (not (STORY_ON is Array or STORY_ON is Dictionary or (STORY_ON and STORY_ON == STORY_ON)) or not (res is Array or res is Dictionary or (res and res == res))):
@@ -342,28 +318,20 @@ static func stCryptNight(res = null, rooms = null, band = null):
 		var m = stFind(J.n(k))
 		if (m is Array or m is Dictionary or (m and m == m)):
 			stKill(m, "cr", J.gi((res.get("ks") if res is Dictionary else J.g(res, "ks")), k))
-			pass
-		pass
 	if J.t((res.get("won") if res is Dictionary else J.g(res, "won"))):
 		for R in J.iter(rooms):
 			for p in J.iter((R.get("posts") if R is Dictionary else J.g(R, "posts"))):
 				var m_1 = stFind((p.get("uid") if p is Dictionary else J.g(p, "uid")))
 				if (m_1 is Array or m_1 is Dictionary or (m_1 and m_1 == m_1)):
 					stMilestone(m_1, "cr", band)
-					pass
-				pass
-			pass
-		pass
 
 static func stSiegeHeld():
 	if not (STORY_ON is Array or STORY_ON is Dictionary or (STORY_ON and STORY_ON == STORY_ON)):
 		return null
 	var t = L_GameSiege2.runTier()
-	for m in J.iter((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army"))):
+	for m in J.iter(L_GameData.S.get("army")):
 		if not J.t((m.get("thrall") if m is Dictionary else J.g(m, "thrall"))):
 			stMilestone(m, "sg", t)
-			pass
-		pass
 
 static func stExpHome(x = null):
 	if (((not (STORY_ON is Array or STORY_ON is Dictionary or (STORY_ON and STORY_ON == STORY_ON)) or not (x is Array or x is Dictionary or (x and x == x))) or not J.call_static("Array", "isArray", [(x.get("units") if x is Dictionary else J.g(x, "units"))])) or not J.t(J.length_((x.get("units") if x is Dictionary else J.g(x, "units"))))):
@@ -373,9 +341,7 @@ static func stExpHome(x = null):
 	for m in J.iter((x.get("units") if x is Dictionary else J.g(x, "units"))):
 		if (k is Array or k is Dictionary or (k and k == k)):
 			stKill(m, "ex", k)
-			pass
 		stAdd(m, "ex", di)
-		pass
 
 static func stNemBorn(n = null, vs = null):
 	if (not (STORY_ON is Array or STORY_ON is Dictionary or (STORY_ON and STORY_ON == STORY_ON)) or not (n is Array or n is Dictionary or (n and n == n))):
@@ -387,41 +353,34 @@ static func stNemBorn(n = null, vs = null):
 		if (m is Array or m is Dictionary or (m and m == m)):
 			stAdd(m, "nb", (n.get("name") if n is Dictionary else J.g(n, "name")))
 			continue
-			pass
 		var _f2 = func(x_1 = null):
-			return (J.eq((x_1.get("day") if x_1 is Dictionary else J.g(x_1, "day")), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))) if J.t(J.eq((x_1.get("nick") if x_1 is Dictionary else J.g(x_1, "nick")), (v.get("n") if v is Dictionary else J.g(v, "n")))) else J.eq((x_1.get("nick") if x_1 is Dictionary else J.g(x_1, "nick")), (v.get("n") if v is Dictionary else J.g(v, "n"))))
-		var e = J.mc_find(((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial")) if J.t((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial"))) else []), _f2)
+			return (J.eq((x_1.get("day") if x_1 is Dictionary else J.g(x_1, "day")), L_GameData.S.get("day")) if J.t(J.eq((x_1.get("nick") if x_1 is Dictionary else J.g(x_1, "nick")), (v.get("n") if v is Dictionary else J.g(v, "n")))) else J.eq((x_1.get("nick") if x_1 is Dictionary else J.g(x_1, "nick")), (v.get("n") if v is Dictionary else J.g(v, "n"))))
+		var e = J.mc_find((L_GameData.S.get("memorial") if J.t(L_GameData.S.get("memorial")) else []), _f2)
 		if ((e is Array or e is Dictionary or (e and e == e)) and J.call_static("Array", "isArray", [(e.get("st5") if e is Dictionary else J.g(e, "st5"))])):
-			if e is Dictionary: e["st5"] = J.mc_slice(J.mc_concat((e.get("st5") if e is Dictionary else J.g(e, "st5")), [[(L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "nb", (n.get("name") if n is Dictionary else J.g(n, "name"))]]), (-J.n(ST_HEAD)))
-			else: J.sk(e, "st5", J.mc_slice(J.mc_concat((e.get("st5") if e is Dictionary else J.g(e, "st5")), [[(L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "nb", (n.get("name") if n is Dictionary else J.g(n, "name"))]]), (-J.n(ST_HEAD))))
-			pass
-		pass
+			if e is Dictionary: e["st5"] = J.mc_slice(J.mc_concat((e.get("st5") if e is Dictionary else J.g(e, "st5")), [[L_GameData.S.get("day"), "nb", (n.get("name") if n is Dictionary else J.g(n, "name"))]]), (-J.n(ST_HEAD)))
+			else: J.sk(e, "st5", J.mc_slice(J.mc_concat((e.get("st5") if e is Dictionary else J.g(e, "st5")), [[L_GameData.S.get("day"), "nb", (n.get("name") if n is Dictionary else J.g(n, "name"))]]), (-J.n(ST_HEAD))))
 
 static func stAvenged(n = null, by = null):
 	if (not (STORY_ON is Array or STORY_ON is Dictionary or (STORY_ON and STORY_ON == STORY_ON)) or not (n is Array or n is Dictionary or (n and n == n))):
 		return null
 	if (((by is Array or by is Dictionary or (by and by == by)) and ((by.get("uid") if by is Dictionary else J.g(by, "uid")) != null)) and (not J.eq((by.get("id") if by is Dictionary else J.g(by, "id")), "p"))):
 		stAdd(by, "na", (n.get("name") if n is Dictionary else J.g(n, "name")))
-		pass
-	if (not (L_GameLines.LINES_ON is Array or L_GameLines.LINES_ON is Dictionary or (L_GameLines.LINES_ON and L_GameLines.LINES_ON == L_GameLines.LINES_ON)) or not J.t((L_GameData.S.get("lines") if L_GameData.S is Dictionary else J.g(L_GameData.S, "lines")))):
+	if (not (L_GameLines.LINES_ON is Array or L_GameLines.LINES_ON is Dictionary or (L_GameLines.LINES_ON and L_GameLines.LINES_ON == L_GameLines.LINES_ON)) or not J.t(L_GameData.S.get("lines"))):
 		return null
 	for v in J.iter(((n.get("v") if n is Dictionary else J.g(n, "v")) if J.t((n.get("v") if n is Dictionary else J.g(n, "v"))) else [])):
 		var _f1 = func(x = null):
 			return J.eq((x.get("nick") if x is Dictionary else J.g(x, "nick")), (v.get("n") if v is Dictionary else J.g(v, "n")))
-		var h = J.mc_find(((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial")) if J.t((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial"))) else []), _f1)
+		var h = J.mc_find((L_GameData.S.get("memorial") if J.t(L_GameData.S.get("memorial")) else []), _f1)
 		if not (h is Array or h is Dictionary or (h and h == h)):
 			continue
-			pass
-		var L_ = J.gi((L_GameData.S.get("lines") if L_GameData.S is Dictionary else J.g(L_GameData.S, "lines")), (h.get("kind") if h is Dictionary else J.g(h, "kind")))
+		var L_ = J.gi(L_GameData.S.get("lines"), (h.get("kind") if h is Dictionary else J.g(h, "kind")))
 		if not J.call_static("Array", "isArray", [L_]):
 			continue
-			pass
 		var _f2 = func(x_1 = null):
 			return ((not J.t((x_1.get("dbl") if x_1 is Dictionary else J.g(x_1, "dbl")))) if J.t(J.eq((x_1.get("n") if x_1 is Dictionary else J.g(x_1, "n")), (v.get("n") if v is Dictionary else J.g(v, "n")))) else J.eq((x_1.get("n") if x_1 is Dictionary else J.g(x_1, "n")), (v.get("n") if v is Dictionary else J.g(v, "n"))))
 		var a = J.mc_find(L_, _f2)
 		if not (a is Array or a is Dictionary or (a and a == a)):
 			continue
-			pass
 		if a is Dictionary: a["dbl"] = 1.0
 		else: J.sk(a, "dbl", 1.0)
 		var _f3 = func(s = null, x_2 = null):
@@ -431,9 +390,7 @@ static func stAvenged(n = null, by = null):
 				return (not J.t((x_3.get("dbl") if x_3 is Dictionary else J.g(x_3, "dbl"))))
 			var i = J.mc_findIndex(L_, _f4)
 			J.mc_splice(L_, (0.0 if J.lt(i, 0.0) else i), 1.0)
-			pass
 		L_GamePlayer.tally("stLineAvenged")
-		pass
 
 static func stLineOn():
 	return (L_GameLines.LINES_ON if (STORY_ON is Array or STORY_ON is Dictionary or (STORY_ON and STORY_ON == STORY_ON)) else STORY_ON)
@@ -457,7 +414,6 @@ static func stPitTr(u = null, m = null):
 		else: J.sk(u, "tr", t_1)
 		if u is Dictionary: u["trK"] = ST_LINE_PIT_K
 		else: J.sk(u, "trK", ST_LINE_PIT_K)
-		pass
 	return u
 
 static func stFamK(posts = null, m = null):
@@ -511,21 +467,15 @@ static func stFixM(m = null):
 		if J.t((float(L_.size()) if L_ is Array else J.length_(L_))):
 			if m is Dictionary: m["sty"] = L_
 			else: J.sk(m, "sty", L_)
-			pass
 		else:
 			J.del(m, "sty")
-			pass
-		pass
 	if J.has_key(m, "styN"):
 		var n = J.m_floor((J.n((m.get("styN") if m is Dictionary else J.g(m, "styN"))) if J.t(J.n((m.get("styN") if m is Dictionary else J.g(m, "styN")))) else 0.0))
 		if J.gt(n, 0.0):
 			if m is Dictionary: m["styN"] = n
 			else: J.sk(m, "styN", n)
-			pass
 		else:
 			J.del(m, "styN")
-			pass
-		pass
 	if J.has_key(m, "styC"):
 		var o = {}
 		if (J.t((m.get("styC") if m is Dictionary else J.g(m, "styC"))) and J.eq(J.typeof_((m.get("styC") if m is Dictionary else J.g(m, "styC"))), "object")):
@@ -534,18 +484,11 @@ static func stFixM(m = null):
 					var v = J.m_floor((J.n(J.gi((m.get("styC") if m is Dictionary else J.g(m, "styC")), k)) if J.t(J.n(J.gi((m.get("styC") if m is Dictionary else J.g(m, "styC")), k))) else 0.0))
 					if J.gt(v, 0.0):
 						J.si(o, k, v)
-						pass
-					pass
-				pass
-			pass
 		if J.t(J.length_(J.call_static("Object", "keys", [o]))):
 			if m is Dictionary: m["styC"] = o
 			else: J.sk(m, "styC", o)
-			pass
 		else:
 			J.del(m, "styC")
-			pass
-		pass
 	if J.has_key(m, "kl"):
 		var o_1 = {}
 		var s = 0.0
@@ -556,22 +499,14 @@ static func stFixM(m = null):
 					if J.gt(v_1, 0.0):
 						J.si(o_1, k_1, v_1)
 						s = J.add(s, v_1)
-						pass
-					pass
-				pass
-			pass
 		if (s is Array or s is Dictionary or (s and s == s)):
 			if m is Dictionary: m["kl"] = o_1
 			else: J.sk(m, "kl", o_1)
 			if not J.ge(J.bor((m.get("kills") if m is Dictionary else J.g(m, "kills")), 0.0), s):
 				if m is Dictionary: m["kills"] = s
 				else: J.sk(m, "kills", s)
-				pass
-			pass
 		else:
 			J.del(m, "kl")
-			pass
-		pass
 
 static func stFixMem(x = null, o = null):
 	if ((x.get("st5") if x is Dictionary else J.g(x, "st5")) != null):
@@ -579,15 +514,11 @@ static func stFixMem(x = null, o = null):
 		if J.t((float(L_.size()) if L_ is Array else J.length_(L_))):
 			if o is Dictionary: o["st5"] = L_
 			else: J.sk(o, "st5", L_)
-			pass
-		pass
 	if ((x.get("ln") if x is Dictionary else J.g(x, "ln")) != null):
 		var n = J.m_floor((J.n((x.get("ln") if x is Dictionary else J.g(x, "ln"))) if J.t(J.n((x.get("ln") if x is Dictionary else J.g(x, "ln")))) else 0.0))
 		if J.gt(n, 0.0):
 			if o is Dictionary: o["ln"] = J.m_min_v([L_GameLines.LINE_CAP, n])
 			else: J.sk(o, "ln", J.m_min_v([L_GameLines.LINE_CAP, n]))
-			pass
-		pass
 
 static func stStoryHTML(m = null):
 	if not (STORY_ON is Array or STORY_ON is Dictionary or (STORY_ON and STORY_ON == STORY_ON)):
@@ -650,7 +581,6 @@ static func stShapeHTML(m = null):
 		var _f12 = func(t_5 = null):
 			return J.g(J.gi(L_GameSkillsMarket.TRAITS, t_5), "name")
 		h = J.add(h, J.fcall(row, ["Compound", J.mc_join(J.mc_map(comp, _f12), ", "), "the Fever Pit, fusion"]))
-		pass
 	var _f13 = func(x = null):
 		return (J.g(J.gi(L_GameSkillsMarket.MARK, x), "name") if J.t(J.gi(L_GameSkillsMarket.MARK, x)) else x)
 	var _t14 = J.mc_join(J.mc_map(((m.get("marks") if m is Dictionary else J.g(m, "marks")) if J.t((m.get("marks") if m is Dictionary else J.g(m, "marks"))) else []), _f13), ", ")
@@ -659,17 +589,14 @@ static func stShapeHTML(m = null):
 	h = J.add(h, J.fcall(row, ["Charm", (J.g(J.gi(L_GameKits.KITS, J.g((m.get("charm") if m is Dictionary else J.g(m, "charm")), "k")), "name") if (J.t((m.get("charm") if m is Dictionary else J.g(m, "charm"))) and J.t(J.gi(L_GameKits.KITS, J.g((m.get("charm") if m is Dictionary else J.g(m, "charm")), "k")))) else "none"), "the charm workbench"]))
 	if (J.ge(((m.get("stage") if m is Dictionary else J.g(m, "stage")) if J.t((m.get("stage") if m is Dictionary else J.g(m, "stage"))) else 0.0), L_GameArmy.MA_AT) and J.t(J.gi(L_GameArmy.ACTIVES, (m.get("role") if m is Dictionary else J.g(m, "role"))))):
 		h = J.add(h, J.fcall(row, ["Active", J.g(J.gi(L_GameArmy.ACTIVES, (m.get("role") if m is Dictionary else J.g(m, "role"))), "name"), "from its role"]))
-		pass
 	if J.t((m.get("cons") if m is Dictionary else J.g(m, "cons"))):
 		var _f15 = func(s = null):
 			return J.gi(L_GameWorkshop.CONS_SLOT_NAME, s)
 		var _f16 = func(s_1 = null):
 			return J.gi(L_GameWorkshop.CONS_SLOT_NAME, s_1)
 		h = J.add(h, J.fcall(row, ["Construct", J.mc_join(J.mc_map(J.mc_filter(J.call_static("Object", "keys", [(m.get("cons") if m is Dictionary else J.g(m, "cons"))]), _f15), _f16), ", "), "the Workshop"]))
-		pass
 	if J.t((m.get("graft") if m is Dictionary else J.g(m, "graft"))):
 		h = J.add(h, J.fcall(row, ["Graft", (m.get("graft") if m is Dictionary else J.g(m, "graft")), "the grave garden"]))
-		pass
 	h = J.add(h, J.fcall(row, ["Line", ((J.s(L_GameLines.lineTxt(k)) + (((" (it rose from a line of " + J.s((m.get("lin") if m is Dictionary else J.g(m, "lin")))) + ")") if J.t((m.get("lin") if m is Dictionary else J.g(m, "lin"))) else "")) if (n is Array or n is Dictionary or (n and n == n)) else "none yet"), ("grows as its kind falls as Elders" if (n is Array or n is Dictionary or (n and n == n)) else "")]))
 	return (J.s(h) + "</div>")
 
@@ -683,7 +610,7 @@ static func stHeadHTML(e = null):
 static func stFellHTML(r = null):
 	if (((not (STORY_ON is Array or STORY_ON is Dictionary or (STORY_ON and STORY_ON == STORY_ON)) or not (r is Array or r is Dictionary or (r and r == r))) or not J.call_static("Array", "isArray", [(r.get("stF") if r is Dictionary else J.g(r, "stF"))])) or not J.t(J.length_((r.get("stF") if r is Dictionary else J.g(r, "stF"))))):
 		return ""
-	var M = ((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial")) if J.t((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial"))) else [])
+	var M = (L_GameData.S.get("memorial") if J.t(L_GameData.S.get("memorial")) else [])
 	var _f1 = func(nk = null):
 		var _f2 = func(x = null):
 			return J.eq((x.get("nick") if x is Dictionary else J.g(x, "nick")), nk)
@@ -701,7 +628,7 @@ static func stNameWhere(nm = null):
 		return "in your army"
 	var _f2 = func(e = null):
 		return J.eq((e.get("nick") if e is Dictionary else J.g(e, "nick")), nm)
-	return ("on its headstone" if J.mc_some(((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial")) if J.t((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial"))) else []), _f2) else "")
+	return ("on its headstone" if J.mc_some((L_GameData.S.get("memorial") if J.t(L_GameData.S.get("memorial")) else []), _f2) else "")
 
 static func stCodexHTML():
 	return (((("<p class=\"group-h\">A minion's story</p>" + J.s(L_UiCodex.cxP((("Every minion keeps a story from the day it rose: where it came from, what it became, its bouts, its nights in the crypt, its sieges, and how it fell. The card's Story view shows it, the Shaping view says where each trait, mark and charm came from and what can still change it, and a headstone keeps the last " + J.s(ST_HEAD)) + " entries.")))) + J.s(L_UiCodex.cxP((("Kills count wherever they are taken: gates, sieges, the crypt, expeditions (shared by the squad) and the Pit (at half). At " + J.s(L_GameArmy.NAME_AT)) + " a name is written in the Ledger, a crypt guard's too.")))) + "<p class=\"group-h\">What a bloodline gives</p>") + J.s(L_UiCodex.cxList([L_UiCodex.cxRow("The grave garden", (("A body of a kind whose line is " + J.s(ST_LINE_GARDEN)) + "+ ripens a day sooner.")), L_UiCodex.cxRow("The Pit", (("A fighter of a line of " + J.s(ST_LINE_PIT)) + "+ starts each bout with its line's best trait at half strength.")), L_UiCodex.cxRow("The crypt", (("Posts of the same kind in one room fight " + J.s(J.m_round((J.n(ST_LINE_CRYPT) * 100.0)))) + "% harder for each kin past the first.")), L_UiCodex.cxRow("Apprentices", (((("An apprentice given a minion of a line of " + J.s(ST_LINE_APPR)) + "+ grows more loyal (+") + J.s(ST_LINE_APPR_LOY)) + ", once).")), L_UiCodex.cxRow("Nemeses", "Avenging a nemesis makes each of its victims count twice in their line."), L_UiCodex.cxRow("Raising", "The raise card shows each body's line and its best ancestor.")])))
