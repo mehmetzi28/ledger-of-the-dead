@@ -134,7 +134,7 @@ func _path(p: Dictionary, w: float) -> Control:   # a path: its sign and points,
 	pc.custom_minimum_size.x = w
 	var v := _col(0)
 	pc.add_child(v)
-	var h := _row(6)
+	var h := _row(3)
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	h.custom_minimum_size.y = 28
 	h.add_child(_draw_box(Vector2(20, 20), func(g): _glyph(g, PATH_SIGN.get(id, ["cb", "sgn"]), Vector2(10, 10), 8.0, col)))

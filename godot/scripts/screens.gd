@@ -3598,12 +3598,12 @@ func _trial(d: Dictionary, width: float) -> Control:   # the gate's boss and lin
 	var left := int(d.get("left", 0))
 	var days := Control.new()   # the week: seven pips, the days still open lit
 	days.custom_minimum_size = Vector2(7 * 14 + 4, 20)
-	days.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	days.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	days.draw.connect(func():
 		for i in 7:
 			var on := i >= 7 - left
 			days.draw_circle(Vector2(8 + i * 14, 10), 5, Gothic.GOLD.darkened(0.15) if on else Color(0.15, 0.13, 0.11)))
-	h.add_child(days)
+	nv.add_child(days)
 	if d.has("enter"):
 		var en := _btn(d.enter)
 		en.custom_minimum_size.y = 44

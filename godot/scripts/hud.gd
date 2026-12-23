@@ -214,8 +214,8 @@ static func _draw_plate(c: Control, v: Dictionary) -> void:
 	if v.ward > 0:
 		var ws := num(v.ward, v.lang)
 		var ww := bf.get_string_size(ws, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NOTE).x
-		var sp := Vector2(w - 10 - ww - 14, 11)
-		_shield(c, sp, 8, Color("b8c0c8"))
+		var sp := Vector2(w - 10 - ww - 11, 11)
+		_shield(c, sp, 6, Color("b8c0c8"))
 		c.draw_string(bf, Vector2(w - 8 - ww, 17), ws, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NOTE, Color("d0d8e0"))
 	# HP, mana, XP
 	_meter(c, Rect2(x0, 25, bw, 22), v.hp, v.ghost, v.max, HP, num(v.hp, v.lang) + " / " + num(v.max, v.lang), bf, 16)

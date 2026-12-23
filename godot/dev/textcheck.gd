@@ -3,7 +3,7 @@ extends SceneTree
 # must stand out from the page (4.5 : 1 or more, unless what it names is switched off), no word may be cut off without its whole text on hover,
 # none may be squeezed into a column of letters, and no page may be wider than its room.
 #   godot --headless --path godot -s res://dev/textcheck.gd -- [--save=PATH] [--lang=tr] [--scale=1.3] [--steps="gates;army;!dawnx"] [--out=DIR]
-# A step is a page's name, or presses "!a:k" joined by "+"; "@" before a step keeps the page as it is. --out saves a picture of each (needs a display).
+# A step is a page's name, or presses "!a:k" joined by "+", "fight" (strikes until the room is won), "*_show_options" (a call to main.gd); "@" before a step keeps the page as it is. --out saves a picture of each (needs a display).
 # --texts prints every text with what shows on hover. A sign doubled, or a percentage written the English way in Turkish, is bad too.
 # Prints "TEXT BAD" lines (once per kind) and ends with "TEXTCHECK OK" or "TEXTCHECK FAILED".
 const Gothic = preload("res://scripts/gothic.gd")
@@ -56,6 +56,12 @@ func go() -> void:
 			if p.begins_with("!"):
 				var a := p.substr(1).get_slice(":", 0)
 				await m._press(a, p.substr(a.length() + 2) if p.contains(":") else null)
+			elif p.begins_with("*"):
+				m.call(p.substr(1))
+			elif p == "fight":
+				for turn in 60:
+					if m.state.get("mode") == "battle":
+						await m._press("act", "strike")
 			else:
 				await m._press("tab", p)
 			await settle()
