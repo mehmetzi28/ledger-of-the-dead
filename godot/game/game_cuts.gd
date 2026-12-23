@@ -243,16 +243,7 @@ static func cutWxCls():
 	var w = L_GameWx.wxNow()
 	if (w is String and w == "clear"):
 		return ""
-	var calm = false
-	var _xs1 = J.exc_save()
-	calm = ((not not J.t((L_Scenes.VIEW.get("calm") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "calm")))) if J.t((not not J.t((L_Scenes.VIEW.get("calm") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "calm"))))) else (L_FxCues.fxQuiet() if J.t(J.eq(J.typeof_(J.fv(L_FxCues.fxQuiet)), "function")) else J.eq(J.typeof_(J.fv(L_FxCues.fxQuiet)), "function")))
-	pass
-	if J.exc != null:
-		var _e = J.exc_take()
-		calm = true
-		pass
-	J.exc_restore(_xs1)
-	return ((" wx-" + J.s(w)) + (" wx-still" if (calm is Array or calm is Dictionary or (calm and calm == calm)) else ""))
+	return " wx-" + J.s(w) + " wx-still"
 
 static func cutRivalVoice():
 	var R = ((L_GameData.S.get("rival") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rival")) if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else L_GameData.S)

@@ -421,37 +421,6 @@ static func _whole_parens(parts: Array, sep: String) -> Array:   # "Grave-bound 
 		else: out.append(p)
 	return out if out.is_empty() or out[-1].count("(") <= out[-1].count(")") else parts   # a bracket that never closes: cut as before
 
-static func trDom(root = null):
-	if (((not J.eq((L_Scenes.VIEW.get("lang") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "lang")), "tr")) or not (root is Array or root is Dictionary or (root and root == root))) or (not J.eq(J.typeof_(J.g(J.builtin("document"), "createTreeWalker")), "function"))):
-		return null
-	var w = J.call_static("document", "createTreeWalker", [root, 4.0])
-	var n = null
-	while true:
-		var _t2 = J.mcall(w, "nextNode", [])
-		n = _t2
-		if not ((_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2))):
-			break
-		var v = (n.get("nodeValue") if n is Dictionary else J.g(n, "nodeValue"))
-		if J.mc_test(_RE1, v):
-			var t = trText(v)
-			if (not J.eq(t, v)):
-				if n is Dictionary: n["nodeValue"] = t
-				else: J.sk(n, "nodeValue", t)
-				pass
-			pass
-		pass
-	var _f3 = func(el = null):
-		for a in J.iter(["title", "aria-label", "placeholder"]):
-			var v_1 = J.mcall(el, "getAttribute", [a])
-			if (v_1 is Array or v_1 is Dictionary or (v_1 and v_1 == v_1)):
-				var t_1 = trText(v_1)
-				if (not J.eq(t_1, v_1)):
-					J.mcall(el, "setAttribute", [a, t_1])
-					pass
-				pass
-			pass
-	J.mc_forEach(J.mcall(root, "querySelectorAll", ["[title],[aria-label],[placeholder]"]), _f3)
-
 static func saveView():
 	var _xs1 = J.exc_save()
 	J.call_static("localStorage", "setItem", ["lotd-view", J.call_static("JSON", "stringify", [L_Scenes.VIEW])])
@@ -460,17 +429,6 @@ static func saveView():
 		var _e = J.exc_take()
 		pass
 	J.exc_restore(_xs1)
-
-static func applyView():
-	var c = J.g(J.g(J.builtin("document"), "body"), "classList")
-	J.mcall(c, "toggle", ["compact", J.eq((L_Scenes.VIEW.get("size") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "size")), (-1.0))])
-	J.mcall(c, "toggle", ["ts1", J.eq((L_Scenes.VIEW.get("size") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "size")), 1.0)])
-	J.mcall(c, "toggle", ["ts2", J.eq((L_Scenes.VIEW.get("size") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "size")), 2.0)])
-	J.mcall(c, "toggle", ["ts3", J.eq((L_Scenes.VIEW.get("size") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "size")), 3.0)])
-	J.mcall(c, "toggle", ["calm", (L_Scenes.VIEW.get("calm") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "calm"))])
-	J.mcall(c, "toggle", ["hc", (L_Scenes.VIEW.get("hc") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "hc"))])
-	J.mcall(c, "toggle", ["nobg", (L_Scenes.VIEW.get("nobg") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "nobg"))])
-	J.mcall(c, "toggle", ["lite", L_Scenes.fxLight()])
 
 static func downloadSave():
 	var _xs1 = J.exc_save()

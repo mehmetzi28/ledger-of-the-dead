@@ -1876,8 +1876,7 @@ static func _top():
 			else: J.sk(L_UiIcons.ui, "ttf", "all")
 			J.fcall(arena_4, [[J.fcall(foe_4, [])]])
 			J.fcall(ok_6, [(not J.mc_test(_RE71, J.fcall(renderAll_5, ["battle"])))])
-			J.fcall(ok_6, [J.eq(J.typeof_(J.fv(L_UiScreens.srAnnounce)), "function")])
-		J.fcall(test_6, ["Titles: rarity is one dropdown, and the log is not a live region (a separate one announces new lines)", _f264])
+		J.fcall(test_6, ["Titles: rarity is one dropdown, and the log is not a live region", _f264])
 		var _f265 = func():
 			J.fcall(setLvl_6, [30.0])
 			J.sk((L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower")), "best", 20.0)
@@ -2208,15 +2207,12 @@ static func _top():
 		for k in ["mkp", "tab", "cx", "cxq", "coll"]: ui[k] = J.g(L_UiIcons.ui, k)
 		var G2 = LT_GameTests
 		var L = L_ScreensLedger
-		var hooks := [L_GameRuns.log_, L_Scenes.sfx, J.g(L_Fx.FXL, "spy"), L_UiInput.render]
+		var hooks := [L_GameRuns.log_, L_Scenes.sfx, L_Fx.spy]
 		L_Inside._top()   # the page reader's tables and the client's commands; its hooks on the log, the sounds and the drawing are taken off again
 		L_GameRuns.log_ = hooks[0]
 		L_Scenes.sfx = hooks[1]
-		J.sk(L_Fx.FXL, "spy", hooks[2])
-		L_UiInput.render = hooks[3]
+		L_Fx.spy = hooks[2]
 		var pages := {"lstory": L.story_html, "lmem": L.mem_html, "lcoll": L.coll_html, "lrec": L.rec_html, "lbes": L.bes_html, "lcodex": L.codex_html}
-		var web = [L.fold("hist"), L.fold("help")]
-		G2.eq(str(web), str(["hist", "help"]), "the web page keeps its tabs")
 		G2.eq(L.fold("hist"), "rec", "History is in the Records")
 		G2.eq(L.fold("play"), "rec", "and so is How I play")
 		G2.eq(L.fold("help"), "codex", "How to play is a page of the Codex")

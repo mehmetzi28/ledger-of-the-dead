@@ -629,56 +629,6 @@ static func cxFresh(open = null):
 		pass
 	return fresh
 
-static func cxMark(root = null):
-	var _t1 = (J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town") if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else L_GameData.S)
-	var q = (cxQuery() if J.t((J.eq((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "codex") if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)) else (J.eq((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "codex") if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1))
-	var _t2 = ((root.get("querySelector") if root is Dictionary else J.g(root, "querySelector")) if J.t((root if (q is Array or q is Dictionary or (q and q == q)) else q)) else (root if (q is Array or q is Dictionary or (q and q == q)) else q))
-	var box = (J.mcall(root, "querySelector", [".cx-hits"]) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
-	if (not (box is Array or box is Dictionary or (box and box == box)) or (not J.eq(J.typeof_(J.g(J.builtin("document"), "createTreeWalker")), "function"))):
-		return null
-	var w = J.call_static("document", "createTreeWalker", [box, 4.0])
-	var list = []
-	var n = null
-	while true:
-		var _t4 = J.mcall(w, "nextNode", [])
-		n = _t4
-		if not ((_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4))):
-			break
-		if J.mc_includes(cxLow((n.get("nodeValue") if n is Dictionary else J.g(n, "nodeValue"))), q):
-			J.mc_push(list, n)
-			pass
-		pass
-	for t in J.iter(list):
-		var v = (t.get("nodeValue") if t is Dictionary else J.g(t, "nodeValue"))
-		var low = cxLow(v)
-		var f = J.call_static("document", "createDocumentFragment", [])
-		var i = 0.0
-		var j = null
-		if (not J.eq((float(low.size()) if low is Array else J.length_(low)), (float(v.size()) if v is Array else J.length_(v)))):
-			continue
-			pass
-		while true:
-			var _t6 = J.mc_indexOf(low, q, i)
-			j = _t6
-			if not ((_t6 >= 0.0)):
-				break
-			if J.gt(j, i):
-				J.mcall(f, "appendChild", [J.call_static("document", "createTextNode", [J.mc_slice(v, i, j)])])
-				pass
-			var m = J.call_static("document", "createElement", ["mark"])
-			if m is Dictionary: m["className"] = "cx-hit"
-			else: J.sk(m, "className", "cx-hit")
-			if m is Dictionary: m["textContent"] = J.mc_slice(v, j, J.add(j, (float(q.size()) if q is Array else J.length_(q))))
-			else: J.sk(m, "textContent", J.mc_slice(v, j, J.add(j, (float(q.size()) if q is Array else J.length_(q)))))
-			J.mcall(f, "appendChild", [m])
-			i = J.add(j, (float(q.size()) if q is Array else J.length_(q)))
-			pass
-		if J.lt(i, (float(v.size()) if v is Array else J.length_(v))):
-			J.mcall(f, "appendChild", [J.call_static("document", "createTextNode", [J.mc_slice(v, i)])])
-			pass
-		J.mcall((t.get("parentNode") if t is Dictionary else J.g(t, "parentNode")), "replaceChild", [f, t])
-		pass
-
 static func hCx(id = null):
 	return (("town" if J.t(L_GameDread.ordersOn()) else "basics") if (id is String and id == "h-quest") else J.gi(H_CX, id))
 

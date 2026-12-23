@@ -298,13 +298,12 @@ static func _top():
 			J.mcall(L_UiInput.ACTIONS, "music", [])
 			J.fcall(eq_1, [(L_Scenes.MUSIC.get("on") if L_Scenes.MUSIC is Dictionary else J.g(L_Scenes.MUSIC, "on")), (not (was is Array or was is Dictionary or (was and was == was)))])
 			J.fcall(eq_1, [J.call_static("localStorage", "getItem", ["lotd-music"]), ("on" if J.t((L_Scenes.MUSIC.get("on") if L_Scenes.MUSIC is Dictionary else J.g(L_Scenes.MUSIC, "on"))) else "off")])
-			L_Scenes.music()
 			J.mcall(L_UiInput.ACTIONS, "music", [])
 			J.fcall(eq_1, [(L_Scenes.MUSIC.get("on") if L_Scenes.MUSIC is Dictionary else J.g(L_Scenes.MUSIC, "on")), was])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "settings"
 			else: J.sk(L_UiIcons.ui, "tab", "settings")
 			J.fcall(ok_1, [J.mc_test(_RE2, J.fcall(renderAll_1, ["settings"]))])
-		J.fcall(test_1, ["Music: a switch in Settings, remembered; picks a scene; silent without Web Audio", _f29])
+		J.fcall(test_1, ["Music: a switch in Settings, remembered; picks a scene", _f29])
 		var _f30 = func():
 			var keep = J.call_static("Object", "assign", [{}, L_Scenes.VIEW])
 			var _xs31 = J.exc_save()
@@ -390,7 +389,6 @@ static func _top():
 																												pass
 			J.call_static("Object", "assign", [L_Scenes.VIEW, keep])
 			L_UiView.saveView()
-			L_UiView.applyView()
 			J.exc_restore(_xs31)
 		J.fcall(test_1, ["Display: text size, reduced motion and high contrast apply and are remembered", _f30])
 		var _f33 = func():

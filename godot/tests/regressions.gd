@@ -171,44 +171,6 @@ static func _top():
 			return _rv23
 		var tr_ = _f21
 		var _f24 = func():
-			var _f25 = func():
-				J.fcall(fresh_1, [])
-				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["title"] = false
-				else: J.sk(L_UiIcons.ui, "title", false)
-				var fakeTop = {"outerHTML": ""}
-				var m_2 = {"innerHTML": ""}
-				var r_1 = {"children": [], "innerHTML": ""}
-				var q = (L_UiIcons.app.get("querySelector") if L_UiIcons.app is Dictionary else J.g(L_UiIcons.app, "querySelector"))
-				if L_UiIcons.app is Dictionary: L_UiIcons.app["firstElementChild"] = fakeTop
-				else: J.sk(L_UiIcons.app, "firstElementChild", fakeTop)
-				var _f26 = func(s_1 = null):
-					return (m_2 if (s_1 is String and s_1 == ".main") else (r_1 if (s_1 is String and s_1 == ".rail") else null))
-				if L_UiIcons.app is Dictionary: L_UiIcons.app["querySelector"] = _f26
-				else: J.sk(L_UiIcons.app, "querySelector", _f26)
-				var _xs27 = J.exc_save()
-				J.call_static("Object", "assign", [L_UiInput.PAINTED, {"top": fakeTop, "hdr": "", "main": "TITLE", "rail": [], "tail": "", "lang": (L_Scenes.VIEW.get("lang") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "lang"))}])
-				pass
-				if J.exc == null:
-					if L_UiIcons.app is Dictionary: L_UiIcons.app["innerHTML"] = ""
-					else: J.sk(L_UiIcons.app, "innerHTML", "")
-					pass
-					if J.exc == null:
-						L_UiInput.paintApp("<header class=\"top\">H</header>", "<p>GATES</p>", ["<div>R</div>"], "")
-						pass
-						if J.exc == null:
-							var _t28 = J.mc_includes((L_UiIcons.app.get("innerHTML") if L_UiIcons.app is Dictionary else J.g(L_UiIcons.app, "innerHTML")), "<header class=\"top\">")
-							J.fcall(ok_1, [(J.mc_includes((L_UiIcons.app.get("innerHTML") if L_UiIcons.app is Dictionary else J.g(L_UiIcons.app, "innerHTML")), "GATES") if (_t28 is Array or _t28 is Dictionary or (_t28 and _t28 == _t28)) else _t28), "a full repaint: header, main column and rails"])
-							pass
-							if J.exc == null:
-								J.fcall(eq_1, [(fakeTop.get("outerHTML") if fakeTop is Dictionary else J.g(fakeTop, "outerHTML")), "", "the old shell was not swapped for the header"])
-								pass
-				J.del(L_UiIcons.app, "firstElementChild")
-				if L_UiIcons.app is Dictionary: L_UiIcons.app["querySelector"] = q
-				else: J.sk(L_UiIcons.app, "querySelector", q)
-				for k in J.keys(L_UiInput.PAINTED):
-					J.del(L_UiInput.PAINTED, k)
-					pass
-				J.exc_restore(_xs27)
 			var _f29 = func():
 				J.fcall(fresh_1, [5.0])
 				var r_2 = J.fcall(arena_1, [[J.fcall(foe_1, [{"hp": 1.0, "maxHp": 1.0}])]])
@@ -246,8 +208,8 @@ static func _top():
 					var c = L_GameFaithStory.skCost(s_2)
 					J.fcall(eq_1, [c, J.m_round(c), (J.s((s_2.get("name") if s_2 is Dictionary else J.g(s_2, "name"))) + " costs whole mana")])
 					pass
-			return J.fcall(J.get_global("steps"), [["leaving the title screen paints the whole game, not only the header", _f25], ["the fastest-clear record counts the turn that wins each room, and a sweep sets none", _f29], ["skill mana costs are whole numbers", _f30]])
-		J.fcall(test_1, ["Bug hunt: leaving the title screen paints the whole game, not only the header (and 2 more)", _f24])
+			return J.fcall(J.get_global("steps"), [["the fastest-clear record counts the turn that wins each room, and a sweep sets none", _f29], ["skill mana costs are whole numbers", _f30]])
+		J.fcall(test_1, ["Bug hunt: the fastest-clear record counts the turn that wins each room, and a sweep sets none (and 1 more)", _f24])
 		var _f32 = func():
 			var _f33 = func():
 				J.fcall(fresh_1, [10.0])

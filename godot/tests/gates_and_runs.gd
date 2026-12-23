@@ -1292,7 +1292,7 @@ static func _top():
 			L_GameRuns.flee()
 			var b_8 = J.fcall(bossFight_3, [2.0])
 			J.fcall(eq_4, [L_Scenes.musicScene(), "boss:The Ember Knight"])
-			J.fcall(eq_4, [J.g(J.fcall(L_Scenes.sceneOf, [L_Scenes.musicScene()]), "mode"), "hm"])
+			J.fcall(eq_4, [J.g(L_Scenes.themeOf(L_Scenes.musicScene()), "mode"), "hm"])
 			if b_8 is Dictionary: b_8["hp"] = 0.0
 			else: J.sk(b_8, "hp", 0.0)
 			J.fcall(ok_4, [J.mc_test(_RE21, L_Scenes.musicScene())])
@@ -1301,7 +1301,6 @@ static func _top():
 			J.mc_forEach(J.call_static("Object", "keys", [L_Scenes.THEMES]), _f124)
 			if L_Scenes.MUSIC is Dictionary: L_Scenes.MUSIC["on"] = false
 			else: J.sk(L_Scenes.MUSIC, "on", false)
-			L_Scenes.music()
 		J.fcall(test_4, ["Music and looks: every boss (secret ones too) has its own theme and background, with no blue or purple", _f116])
 		var _f125 = func():
 			J.fcall(setLvl_3, [10.0])

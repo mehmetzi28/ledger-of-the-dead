@@ -1406,10 +1406,7 @@ static func act(kind = null):
 	L_GameBoard.inqHp(r)
 	if J.lt((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")), hpBefore):
 		J.fcall(L_Scenes.sfx, ["hurt"])
-		if ((J.n(hpBefore) - J.n((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")))) >= (J.n(L_GamePlayer.pMax()) * 0.2)):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["shake"] = true
-			else: J.sk(L_UiIcons.ui, "shake", true)
-			pass
+		pass
 		pass
 	checkDeaths()
 	if not J.t(J.length_(liveFoes())):

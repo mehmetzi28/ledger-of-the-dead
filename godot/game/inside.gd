@@ -21,8 +21,7 @@ static func _top():
 	L_GameRuns.log_ = _f1
 	var _f2 = func(kind = null, k = null, o = null):
 		J.mc_push(TL, {"t": "fx", "kind": kind, "k": k, "o": (o if (o is Array or o is Dictionary or (o and o == o)) else null)})
-	if L_Fx.FXL is Dictionary: L_Fx.FXL["spy"] = _f2
-	else: J.sk(L_Fx.FXL, "spy", _f2)
+	L_Fx.spy = _f2
 	var _f3 = func(k_1_in = null):
 		var k_1 = [k_1_in]
 		k_1[0] = J.s(k_1[0])
@@ -74,11 +73,9 @@ static func _top():
 		if c_x is Dictionary and J.t(c_x.get("nocode")):
 			return {"save": J.call_static("JSON", "stringify", [L_GameData.S])}
 		return {"save": J.call_static("JSON", "stringify", [L_GameData.S]), "code": L_GamePlayer.exportCode()}
-	var _f32 = func(c_8 = null):
-		var t_1 = {"id": J.s(c_8.get("el", c_8.get("id"))), "value": J.s(("" if ((c_8.get("value") if c_8 is Dictionary else J.g(c_8, "value")) == null) else (c_8.get("value") if c_8 is Dictionary else J.g(c_8, "value")))), "tagName": "INPUT", "dataset": {}}
-		for f in J.iter((J.g(J.g(J.builtin("window"), "__listeners"), "input") if J.t(J.g(J.g(J.builtin("window"), "__listeners"), "input")) else [])):
-			J.fcall(f, [{"target": t_1}])
-			pass
+	var _f32 = func(c_8):   # what the player writes in a box
+		var v = c_8.get("value")
+		L_UiInput.typed(J.s(c_8.get("el", c_8.get("id"))), "" if v == null else J.s(v))
 		return {}
 	var _f33 = func(c_9 = null):
 		var _f34 = func(x_5 = null):
@@ -108,71 +105,6 @@ static func _top():
 		L_UiInput.settled()
 		return {}
 	CMDS = {"seed": _f23, "hello": _f26, "state": _f27, "new_game": _f28, "load_json": _f29, "load_code": _f30, "export": _f31, "type": _f32, "icons": _f33, "svgs": _f35, "tr": _f38, "lang": _f40, "press": _f41, "plog": func(_c = null): return {"text": L_GamePlaylog.plogExport(), "day": J.g(L_GameData.S, "day")}}
-	var _f42 = func():
-		J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "toggle", ["hell", (J.eq((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "tower") if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town") else (not not (J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))) and J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "tw")))))])
-		J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "toggle", ["fight", (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"))])
-		J.set_len(L_GamePlayer.MOMENTS, 0.0)
-		if J.t((L_UiIcons.ui.get("title") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "title"))):
-			var _xs43 = J.exc_save()
-			L_Scenes.scene()
-			pass
-			if J.exc != null:
-				var _e_1 = J.exc_take()
-				pass
-			J.exc_restore(_xs43)
-			var _xs44 = J.exc_save()
-			L_Scenes.music()
-			pass
-			if J.exc != null:
-				var _e_2 = J.exc_take()
-				pass
-			J.exc_restore(_xs44)
-			return null
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["scr"] = ((J.s((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode"))) + "|") + J.s(((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")) if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town") else (((J.s((J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "tw") if J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "tw")) else "g")) + ":") + J.s(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "room"))) if J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))) else ""))))
-		else: J.sk(L_UiIcons.ui, "scr", ((J.s((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode"))) + "|") + J.s(((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")) if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town") else (((J.s((J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "tw") if J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "tw")) else "g")) + ":") + J.s(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "room"))) if J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))) else "")))))
-		if L_UiIcons.ui is Dictionary: L_UiIcons.ui["goto"] = null
-		else: J.sk(L_UiIcons.ui, "goto", null)
-		if (J.t((L_UiIcons.ui.get("shake") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "shake"))) and not J.t((L_Scenes.VIEW.get("calm") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "calm")))):
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["shake"] = false
-			else: J.sk(L_UiIcons.ui, "shake", false)
-			pass
-		var _xs45 = J.exc_save()
-		L_Scenes.bossBg()
-		pass
-		if J.exc != null:
-			var _e_3 = J.exc_take()
-			pass
-		J.exc_restore(_xs45)
-		var _xs46 = J.exc_save()
-		L_Scenes.scene()
-		pass
-		if J.exc != null:
-			var _e_4 = J.exc_take()
-			pass
-		J.exc_restore(_xs46)
-		var _xs47 = J.exc_save()
-		L_UiScreens.srAnnounce()
-		pass
-		if J.exc != null:
-			var _e_5 = J.exc_take()
-			pass
-		J.exc_restore(_xs47)
-		var _xs48 = J.exc_save()
-		L_Scenes.music()
-		pass
-		if J.exc != null:
-			var _e_6 = J.exc_take()
-			pass
-		J.exc_restore(_xs48)
-		var _xs49 = J.exc_save()
-		L_Fx.fxSync()
-		pass
-		if J.exc != null:
-			var _e_7 = J.exc_take()
-			pass
-		J.exc_restore(_xs49)
-		J.fcall(L_GamePlayer.save, [])
-	L_UiInput.render = _f42
 	var _f50 = func(cmd_ = null):
 		J.set_len(TL, 0.0)
 		var f_2 = J.gi(CMDS, ((cmd_.get("cmd") if cmd_ is Dictionary else J.g(cmd_, "cmd")) if (cmd_ is Array or cmd_ is Dictionary or (cmd_ and cmd_ == cmd_)) else cmd_))

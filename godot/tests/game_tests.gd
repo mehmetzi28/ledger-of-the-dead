@@ -269,10 +269,28 @@ static func firstDiff(a = null, b = null, p = null):
 		pass
 	return p
 
+## What the screen shows now, as text to search: the page's HTML, and what the native screens on it say and offer.
 static func renderAll(where = null):
-	J.fcall(L_UiInput.render, [])
-	cleanHTML((L_UiIcons.app.get("innerHTML") if L_UiIcons.app is Dictionary else J.g(L_UiIcons.app, "innerHTML")), where)
-	return J.mc_replace(J.mc_replace(J.mc_replace((L_UiIcons.app.get("innerHTML") if L_UiIcons.app is Dictionary else J.g(L_UiIcons.app, "innerHTML")), J.re("·", "g"), "&middot;"), J.re("→", "g"), "&rarr;"), J.re("−", "g"), "&minus;")
+	L_UiInput.render()
+	L_Screens.reset()
+	var town := J.eq(J.g(L_GameData.S, "mode"), "town")
+	var h := J.s(L_UiScreens.townHTML() if town else L_Inside.mainHTML())
+	if town: h += J.s(L_UiPanels.goalsHTML()) + J.s(L_UiPanels.statusHTML())
+	var said := PackedStringArray([h])
+	_said(L_Screens.data(), said)
+	h = "\n".join(said)
+	cleanHTML(h, where)
+	return h.replace("·", "&middot;").replace("→", "&rarr;").replace("−", "&minus;")
+
+static func _said(v, out: PackedStringArray) -> void:
+	if v is String:
+		out.append(v.replace("&", "&amp;") if not v.contains("<") else v)
+	elif v is Array:
+		for x in v: _said(x, out)
+	elif v is Dictionary:
+		if v.get("a") is String:
+			out.append("<button data-a=\"%s\" data-k=\"%s\"%s>" % [v.a, "" if v.get("k") == null else J.s(v.k), "" if J.t(v.get("on", true)) else " disabled"])
+		for k in v: _said(v[k], out)
 
 static func richState():
 	fresh(30.0)
@@ -592,11 +610,10 @@ static func board(list = null):
 	else: J.sk(L_GameData.S, "bounty", {"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "list": J.mc_map(list, _f1)})
 	return J.g((L_GameData.S.get("bounty") if L_GameData.S is Dictionary else J.g(L_GameData.S, "bounty")), "list")
 
-static func cdx(k = null):
-	if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "codex"
-	else: J.sk(L_UiIcons.ui, "tab", "codex")
+static func cdx(k = null):   # a page of the Codex, opened: the screen, and the page's own text it is cut from
+	L_UiIcons.ui["tab"] = "codex"
 	J.mcall(L_UiInput.ACTIONS, "cx", [k])
-	return renderAll(("codex " + J.s(k)))
+	return renderAll("codex " + J.s(k)) + J.s(L_UiCodex.codexSection(k))
 
 static func run(opts = null):
 	opts = (opts if (opts is Array or opts is Dictionary or (opts and opts == opts)) else {})

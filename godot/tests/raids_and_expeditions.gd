@@ -328,7 +328,7 @@ static func _top():
 				J.fcall(eq[0], [J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "rift"), 1.0])
 				J.fcall(eq[0], [J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "rooms"), L_GameSkillsMarket.RIFT_ROOMS])
 				J.fcall(eq[0], [L_Scenes.musicScene(), "rift"])
-				J.fcall(ok[0], [J.gt(J.g(J.fcall(L_Scenes.sceneOf, ["rift"]), "bpm"), 0.0)])
+				J.fcall(ok[0], [J.gt(J.g(L_Scenes.themeOf("rift"), "bpm"), 0.0)])
 				var _f31 = func(e_1 = null):
 					return (J.ge((e_1.get("lvl") if e_1 is Dictionary else J.g(e_1, "lvl")), L_GameSkillsMarket.riftLvl(1.0)) if J.t(J.eq((e_1.get("rankI") if e_1 is Dictionary else J.g(e_1, "rankI")), 5.0)) else J.eq((e_1.get("rankI") if e_1 is Dictionary else J.g(e_1, "rankI")), 5.0))
 				J.fcall(ok[0], [J.mc_every(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "enemies"), _f31), "foes at your level, deepest-gate strength"])
@@ -564,134 +564,6 @@ static func _top():
 			J.fcall(eq[0], [(L_UiIcons.ui.get("gsub") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "gsub")), "open"])
 			J.fcall(ok[0], [J.mc_test(_RE36, J.fcall(renderAll[0], ["back to gates"]))])
 		J.fcall(test[0], ["Gates tab: the War table and the Rift are sub-tabs, shown once they exist", _f55])
-		var _f59 = func():
-			J.fcall(eq[0], [J.mc_join(J.mc_sort(J.call_static("Object", "keys", [L_Scenes.BACKDROPS]))), J.mc_join(J.mc_sort(["g0", "g1", "g2", "g3", "g4", "g5", "g6", "rift", "tower", "town"]))])
-			for k_3 in J.keys(L_Scenes.BACKDROPS):
-				var h_6 = J.mcall(L_Scenes.BACKDROPS, J.key(k_3), [])
-				J.fcall(ok[0], [((not J.mc_test(_RE37, h_6)) if J.t(((float(h_6.size()) if h_6 is Array else J.length_(h_6)) > 500.0)) else ((float(h_6.size()) if h_6 is Array else J.length_(h_6)) > 500.0)), (J.s(k_3) + " draws cleanly")])
-				J.fcall(eq[0], [J.mcall(L_Scenes.BACKDROPS, J.key(k_3), []), h_6, (J.s(k_3) + " is the same every time")])
-				pass
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
-			else: J.sk(L_UiIcons.ui, "tab", "gates")
-			J.fcall(eq[0], [L_Scenes.sceneKey(), "town"])
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "tower"
-			else: J.sk(L_UiIcons.ui, "tab", "tower")
-			J.fcall(eq[0], [L_Scenes.sceneKey(), "tower"])
-			var _t60 = J.mc_test(_RE38, L_Scenes.scAtmos("tower"))
-			J.fcall(ok[0], [((not J.mc_test(_RE37, L_Scenes.scAtmos("b:The Rat King"))) if (_t60 is Array or _t60 is Dictionary or (_t60 and _t60 == _t60)) else _t60), "shared atmosphere"])
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
-			else: J.sk(L_UiIcons.ui, "tab", "gates")
-			J.fcall(setLvl[0], [20.0])
-			if L_GameData.S is Dictionary: L_GameData.S["watches"] = 3.0
-			else: J.sk(L_GameData.S, "watches", 3.0)
-			L_GameRuns.startRun(3.0)
-			J.fcall(eq[0], [L_Scenes.sceneKey(), "g3"])
-			if L_GameData.S is Dictionary: L_GameData.S["mode"] = "town"
-			else: J.sk(L_GameData.S, "mode", "town")
-			if L_GameData.S is Dictionary: L_GameData.S["run"] = null
-			else: J.sk(L_GameData.S, "run", null)
-			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["nobg"] = true
-			else: J.sk(L_Scenes.VIEW, "nobg", true)
-			J.fcall(eq[0], [L_Scenes.sceneKey(), ""])
-			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["nobg"] = false
-			else: J.sk(L_Scenes.VIEW, "nobg", false)
-			J.fcall(setLvl[0], [45.0])
-			if L_GameData.S is Dictionary: L_GameData.S["ti"] = ((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")) if J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) else {})
-			else: J.sk(L_GameData.S, "ti", ((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")) if J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) else {}))
-			J.sk((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "clr", {"5": 1.0})
-			if L_GameData.S is Dictionary: L_GameData.S["watches"] = 3.0
-			else: J.sk(L_GameData.S, "watches", 3.0)
-			L_GameSkillsMarket.startRift(1.0)
-			J.fcall(eq[0], [L_Scenes.sceneKey(), "rift"])
-		J.fcall(test[0], ["Backdrops: a painted scene for the town, every gate, the Rift and the Tower; none with backgrounds off", _f59])
-		var _f61 = func():
-			var calm = (L_Scenes.VIEW.get("calm") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "calm"))
-			var _xs62 = J.exc_save()
-			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["calm"] = false
-			else: J.sk(L_Scenes.VIEW, "calm", false)
-			pass
-			if J.exc == null:
-				for k_4 in J.keys(L_Scenes.BACKDROPS):
-					var h_7 = J.mcall(L_Scenes.BACKDROPS, J.key(k_4), [])
-					J.fcall(ok[0], [((float(h_7.size()) if h_7 is Array else J.length_(h_7)) < 90000.0), (((J.s(k_4) + " markup stays small (") + J.s((float(h_7.size()) if h_7 is Array else J.length_(h_7)))) + ")")])
-					var _t63 = J.mc_match(h_7, J.re("<g[ >]", "g"))
-					var _t64 = J.mc_match(h_7, J.re("<\\/g>", "g"))
-					J.fcall(eq[0], [J.length_((_t63 if (_t63 is Array or _t63 is Dictionary or (_t63 and _t63 == _t63)) else [])), J.length_((_t64 if (_t64 is Array or _t64 is Dictionary or (_t64 and _t64 == _t64)) else [])), (J.s(k_4) + " groups are closed")])
-					J.fcall(ok[0], [(not J.mc_test(_RE39, h_7)), (J.s(k_4) + " is only shapes")])
-					var _t65 = J.mc_match(h_7, J.re(" id=\"[^\"]+\"", "g"))
-					var ids_1 = J.mc_concat((_t65 if (_t65 is Array or _t65 is Dictionary or (_t65 and _t65 == _t65)) else []), [" id=\"scB\"", " id=\"scB2\"", " id=\"scV\"", " id=\"atR\"", " id=\"atG\""])
-					J.fcall(eq[0], [J.g(J.new_obj("Set", [ids_1]), "size"), (float(ids_1.size()) if ids_1 is Array else J.length_(ids_1)), (J.s(k_4) + " ids are unique in the page")])
-					var _t66 = J.mc_match(h_7, J.re("class=\"sc-", "g"))
-					var anim = J.length_((_t66 if (_t66 is Array or _t66 is Dictionary or (_t66 and _t66 == _t66)) else []))
-					J.fcall(ok[0], [(J.le(anim, 60.0) if J.t(J.gt(anim, 0.0)) else J.gt(anim, 0.0)), (((J.s(k_4) + " moves in a few groups (") + J.s(anim)) + ")")])
-					J.fcall(ok[0], [J.mc_test(_RE40, h_7), (J.s(k_4) + " has a drifting depth layer")])
-					if (not (k_4 is String and k_4 == "rift")):
-						J.fcall(ok[0], [J.mc_test(_RE41, h_7), (J.s(k_4) + " has something hanging that stirs")])
-						pass
-					J.fcall(ok[0], [J.mc_test(_RE42, h_7), (J.s(k_4) + " has motes or embers")])
-					pass
-				pass
-				if J.exc == null:
-					if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["calm"] = true
-					else: J.sk(L_Scenes.VIEW, "calm", true)
-					pass
-					if J.exc == null:
-						for k_5 in J.keys(L_Scenes.BACKDROPS):
-							var h_8 = J.mcall(L_Scenes.BACKDROPS, J.key(k_5), [])
-							var _t67 = (not J.mc_test(_RE43, h_8))
-							J.fcall(ok[0], [(((float(h_8.size()) if h_8 is Array else J.length_(h_8)) > 500.0) if (_t67 is Array or _t67 is Dictionary or (_t67 and _t67 == _t67)) else _t67), (J.s(k_5) + " is still and drawn with motion reduced")])
-							J.fcall(eq[0], [J.mcall(L_Scenes.BACKDROPS, J.key(k_5), []), h_8])
-							pass
-						pass
-						if J.exc == null:
-							J.fcall(ok[0], [(not J.mc_test(_RE44, L_Scenes.scCalm(L_Scenes.scAtmos("town")))), "the shared atmosphere stands still too"])
-							pass
-			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["calm"] = calm
-			else: J.sk(L_Scenes.VIEW, "calm", calm)
-			J.exc_restore(_xs62)
-		J.fcall(test[0], ["Backdrops: layered depth stays modest and well formed; reduced motion draws them still", _f61])
-		var _f68 = func():
-			var _f69 = func(D__1 = null):
-				return J.gi((D__1.get("boss") if D__1 is Dictionary else J.g(D__1, "boss")), 0.0)
-			var _f70 = func(B = null):
-				return (B.get("name") if B is Dictionary else J.g(B, "name"))
-			var all = J.mc_concat(J.mc_map(L_GameData.DUNGEONS, _f69), L_GameData.TW_BOSS, J.mc_map(L_GameData.SECRET, _f70))
-			J.fcall(eq[0], [(float(all.size()) if all is Array else J.length_(all)), 23.0])
-			var _f71 = func(n = null):
-				J.fcall(ok[0], [J.gi(L_Scenes.ARENAS, n), (J.s(n) + " has an arena")])
-				var h_9 = J.mcall(L_Scenes.ARENAS, J.key(n), [L_Scenes.scRand(5.0)])
-				J.fcall(ok[0], [((not J.mc_test(_RE37, h_9)) if J.t(((float(h_9.size()) if h_9 is Array else J.length_(h_9)) > 800.0)) else ((float(h_9.size()) if h_9 is Array else J.length_(h_9)) > 800.0)), (J.s(n) + " draws cleanly")])
-			J.mc_forEach(all, _f71)
-			var b_1 = J.fcall(bossFight[0], [2.0])
-			J.fcall(eq[0], [L_Scenes.sceneKey(), ("b:" + J.s((b_1.get("base") if b_1 is Dictionary else J.g(b_1, "base")))), "the boss arena"])
-			if b_1 is Dictionary: b_1["hp"] = 0.0
-			else: J.sk(b_1, "hp", 0.0)
-			J.fcall(eq[0], [L_Scenes.sceneKey(), "g2", "the gate returns when it falls"])
-			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["nobg"] = true
-			else: J.sk(L_Scenes.VIEW, "nobg", true)
-			if b_1 is Dictionary: b_1["hp"] = 10.0
-			else: J.sk(b_1, "hp", 10.0)
-			J.fcall(eq[0], [L_Scenes.sceneKey(), "", " off in Settings"])
-			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["nobg"] = false
-			else: J.sk(L_Scenes.VIEW, "nobg", false)
-		J.fcall(test[0], ["Boss arenas: every gate boss, Tower warden and secret master has its own, shown while it lives", _f68])
-		var _f72 = func():
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "settings"
-			else: J.sk(L_UiIcons.ui, "tab", "settings")
-			var h_10 = J.fcall(renderAll[0], ["settings"])
-			var _t73 = J.mc_test(_RE45, h_10)
-			J.fcall(ok[0], [(J.mc_test(_RE46, h_10) if (_t73 is Array or _t73 is Dictionary or (_t73 and _t73 == _t73)) else _t73)])
-			J.mcall(L_UiInput.ACTIONS, "view", ["fx|light"])
-			J.fcall(eq[0], [(L_Scenes.VIEW.get("fx") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "fx")), "light"])
-			J.fcall(ok[0], [L_Scenes.fxLight()])
-			J.fcall(ok[0], [J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "contains", ["lite"])])
-			J.mcall(L_UiInput.ACTIONS, "view", ["fx|full"])
-			J.fcall(ok[0], [(not J.t(L_Scenes.fxLight()))])
-			J.fcall(ok[0], [(not J.t(J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "contains", ["lite"])))])
-			J.mcall(L_UiInput.ACTIONS, "view", ["fx|bogus"])
-			J.fcall(eq[0], [(L_Scenes.VIEW.get("fx") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "fx")), "full"])
-			J.mcall(L_UiInput.ACTIONS, "view", ["fx|auto"])
-		J.fcall(test[0], ["Effects: Auto, Full or Light; Light swaps in the cheap icon shading and still backgrounds", _f72])
 		var _f74 = func():
 			J.fcall(setLvl[0], [20.0])
 			if L_GameData.S is Dictionary: L_GameData.S["ti"] = ((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")) if J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) else {})

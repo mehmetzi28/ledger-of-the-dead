@@ -933,7 +933,6 @@ static func _top():
 				var _t109 = J.mc_includes(g_2, "data-k=\"atk\"")
 				J.fcall(ok_3, [(J.mc_includes(g_2, "aria-label=\"Strike\"") if (_t109 is Array or _t109 is Dictionary or (_t109 and _t109 == _t109)) else _t109), "key and label"])
 				J.fcall(ok_3, [(not J.mc_test(_RE59, g_2)), "no native title"])
-				J.fcall(ok_3, [(J.eq(J.typeof_(J.fv(L_UiInput.sgTipHide)), "function") if J.t(J.eq(J.typeof_(J.fv(L_UiInput.sgTipShow)), "function")) else J.eq(J.typeof_(J.fv(L_UiInput.sgTipShow)), "function")), "tooltip helpers"])
 			var _f110 = func():
 				J.fcall(fresh_3, [])
 				var _o111 = L_GameData.S
@@ -1218,32 +1217,17 @@ static func _top():
 		var spied = [null]
 		var playGate = [null]
 		var _fn153 = func(fn = null):
-			var st_1 = (L_Fx.FXL.get("st") if L_Fx.FXL is Dictionary else J.g(L_Fx.FXL, "st"))
-			if not J.t(NODE_5[0]):
-				if L_Fx.FXL is Dictionary: L_Fx.FXL["st"] = "failed"
-				else: J.sk(L_Fx.FXL, "st", "failed")
-				pass
-			var _xs154 = J.exc_save()
-			J.fcall(fn, [])
-			pass
-			if L_Fx.FXL is Dictionary: L_Fx.FXL["st"] = st_1
-			else: J.sk(L_Fx.FXL, "st", st_1)
-			if L_Fx.FXL is Dictionary: L_Fx.FXL["spy"] = null
-			else: J.sk(L_Fx.FXL, "spy", null)
-			J.set_len((L_Fx.FXL.get("q") if L_Fx.FXL is Dictionary else J.g(L_Fx.FXL, "q")), 0.0)
-			J.exc_restore(_xs154)
+			return J.fcall(fn, [])
 		noLayer[0] = _fn153
 		var _fn155 = func(fn_1 = null):
 			var calls = []
 			var _f156 = func(k_10 = null, key_1 = null):
 				return J.mc_push(calls, ((J.s(k_10) + ":") + J.s(key_1)))
-			if L_Fx.FXL is Dictionary: L_Fx.FXL["spy"] = _f156
-			else: J.sk(L_Fx.FXL, "spy", _f156)
+			L_Fx.spy = _f156
 			var _xs157 = J.exc_save()
 			J.fcall(fn_1, [calls])
 			pass
-			if L_Fx.FXL is Dictionary: L_Fx.FXL["spy"] = null
-			else: J.sk(L_Fx.FXL, "spy", null)
+			L_Fx.spy = null
 			J.exc_restore(_xs157)
 			return calls
 		spied[0] = _fn155
@@ -1304,30 +1288,6 @@ static func _top():
 		renderAll_5[0] = (_d160.get("renderAll") if _d160 is Dictionary else J.g(_d160, "renderAll"))
 		invariants_5[0] = (_d160.get("invariants") if _d160 is Dictionary else J.g(_d160, "invariants"))
 		NODE_5[0] = (_d160.get("NODE") if _d160 is Dictionary else J.g(_d160, "NODE"))
-		var _f161 = func():
-			var _f162 = func():
-				if J.t(NODE_5[0]):
-					J.fcall(ok_5[0], [J.eq(J.typeof_(J.g(J.builtin("window"), "PIXI")), "undefined"), "no library in the Node harness"])
-					J.fcall(eq_5[0], [(L_Fx.FXL.get("st") if L_Fx.FXL is Dictionary else J.g(L_Fx.FXL, "st")), "off"])
-					pass
-				J.fcall(seed__5[0], [77.0])
-				J.fcall(setLvl_5[0], [12.0])
-				if L_GameData.S is Dictionary: L_GameData.S["army"] = []
-				else: J.sk(L_GameData.S, "army", [])
-				J.fcall(mkMinion_5[0], [{"lvl": 8.0}])
-				J.fcall(mkMinion_5[0], [{"lvl": 8.0, "role": "striker"}])
-				J.fcall(ok_5[0], [J.fcall(playGate[0], [400.0]), "reached the boss room"])
-				J.fcall(ok_5[0], [(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "cleared") if J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "cleared")) else J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "defeat")), "the gate ended"])
-				J.fcall(eq_5[0], [J.length_((L_Fx.FXL.get("q") if L_Fx.FXL is Dictionary else J.g(L_Fx.FXL, "q"))), 0.0, "nothing queued while the layer is off"])
-				J.fcall(eq_5[0], [J.length_((L_Fx.FXL.get("live") if L_Fx.FXL is Dictionary else J.g(L_Fx.FXL, "live"))), 0.0])
-				J.fcall(ok_5[0], [((L_Fx.FXL.get("app") if L_Fx.FXL is Dictionary else J.g(L_Fx.FXL, "app")) == null)])
-				L_Fx.fxe("strike", null)
-				L_Fx.fxe("strike", "nobody")
-				L_Fx.fxe("ult", {"id": "e1"}, {"id": "toll"})
-				L_Fx.fxSync()
-				J.fcall(eq_5[0], [J.length_((L_Fx.FXL.get("q") if L_Fx.FXL is Dictionary else J.g(L_Fx.FXL, "q"))), 0.0])
-			return J.fcall(noLayer[0], [_f162])
-		J.fcall(test_5[0], ["Battle effects: with no PIXI every hook is a no-op, and a full battle, raises and a boss room run clean", _f161])
 		var _f163 = func():
 			var _f164 = func():
 				J.fcall(setLvl_5[0], [10.0])
@@ -1418,8 +1378,7 @@ static func _top():
 					if (spy is Array or spy is Dictionary or (spy and spy == spy)):
 						var _f176 = func():
 							pass
-						if L_Fx.FXL is Dictionary: L_Fx.FXL["spy"] = _f176
-						else: J.sk(L_Fx.FXL, "spy", _f176)
+						L_Fx.spy = _f176
 						pass
 					var i_1 = 0.0
 					var _first177 = true
@@ -1432,8 +1391,7 @@ static func _top():
 							break
 						L_GameRuns.act(("siphon" if J.eq(J.mod(i_1, 4.0), 1.0) else "strike"))
 						pass
-					if L_Fx.FXL is Dictionary: L_Fx.FXL["spy"] = null
-					else: J.sk(L_Fx.FXL, "spy", null)
+					L_Fx.spy = null
 					return J.fcall(canon_5[0], [{"run": (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "p": (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "army": (L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), "rnd": J.m_random()}])
 				var fight = _f175
 				J.fcall(eq_5[0], [J.fcall(fight, [true]), J.fcall(fight, [false]), "the same seed gives the same fight with the hooks spied on"])
@@ -1478,254 +1436,7 @@ static func _top():
 				J.fcall(ok_5[0], [((not J.t(J.fcall(hit_, [C]))) if (_t185 is Array or _t185 is Dictionary or (_t185 and _t185 == _t185)) else _t185), "the unhurt minion shows no number and no hit"])
 			return J.fcall(noLayer[0], [_f179])
 		J.fcall(test_5[0], ["Battle effects: each minion card shows its own damage number, and an unhurt one shows none", _f178])
-		var _f186 = func():
-			if not J.t(NODE_5[0]):
-				return null
-			var keep_1 = {"st": (L_Fx.FXL.get("st") if L_Fx.FXL is Dictionary else J.g(L_Fx.FXL, "st")), "tag": (L_Fx.FXL.get("tag") if L_Fx.FXL is Dictionary else J.g(L_Fx.FXL, "tag")), "later": (L_Fx.FXL.get("later") if L_Fx.FXL is Dictionary else J.g(L_Fx.FXL, "later")), "mm": J.g(J.builtin("window"), "matchMedia"), "ce": J.g(J.builtin("document"), "createElement"), "head": J.g(J.builtin("document"), "head"), "fx": (L_Scenes.VIEW.get("fx") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "fx")), "calm": (L_Scenes.VIEW.get("calm") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "calm")), "info": J.g(J.builtin("console"), "info")}
-			var made_1 = []
-			var added = [null]
-			added[0] = 0.0
-			var _xs187 = J.exc_save()
-			var _f188 = func():
-				return {"matches": false}
-			J.sk(J.builtin("window"), "matchMedia", _f188)
-			pass
-			if J.exc == null:
-				var _f189 = func(t_3 = null):
-					var el = {"tag": t_3}
-					J.mc_push(made_1, el)
-					return el
-				J.sk(J.builtin("document"), "createElement", _f189)
-				pass
-				if J.exc == null:
-					var _f190 = func():
-						added[0] = J.n(added[0]) + 1.0
-					J.sk(J.builtin("document"), "head", {"appendChild": _f190})
-					pass
-					if J.exc == null:
-						var _f191 = func(f = null):
-							return J.fcall(f, [])
-						if L_Fx.FXL is Dictionary: L_Fx.FXL["later"] = _f191
-						else: J.sk(L_Fx.FXL, "later", _f191)
-						pass
-						if J.exc == null:
-							if L_Fx.FXL is Dictionary: L_Fx.FXL["st"] = "off"
-							else: J.sk(L_Fx.FXL, "st", "off")
-							pass
-							if J.exc == null:
-								if L_Fx.FXL is Dictionary: L_Fx.FXL["tag"] = false
-								else: J.sk(L_Fx.FXL, "tag", false)
-								pass
-								if J.exc == null:
-									var _f192 = func():
-										pass
-									J.sk(J.builtin("console"), "info", _f192)
-									pass
-									if J.exc == null:
-										if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["calm"] = false
-										else: J.sk(L_Scenes.VIEW, "calm", false)
-										pass
-										if J.exc == null:
-											if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["fx"] = "light"
-											else: J.sk(L_Scenes.VIEW, "fx", "light")
-											pass
-											if J.exc == null:
-												J.fcall(ok_5[0], [(not J.t(L_Fx.fxAllowed()))])
-												pass
-												if J.exc == null:
-													L_Fx.fxSync()
-													pass
-													if J.exc == null:
-														J.fcall(eq_5[0], [(L_Fx.FXL.get("st") if L_Fx.FXL is Dictionary else J.g(L_Fx.FXL, "st")), "off", "Light"])
-														pass
-														if J.exc == null:
-															J.fcall(eq_5[0], [(float(made_1.size()) if made_1 is Array else J.length_(made_1)), 0.0])
-															pass
-															if J.exc == null:
-																if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["fx"] = "full"
-																else: J.sk(L_Scenes.VIEW, "fx", "full")
-																pass
-																if J.exc == null:
-																	if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["calm"] = true
-																	else: J.sk(L_Scenes.VIEW, "calm", true)
-																	pass
-																	if J.exc == null:
-																		J.fcall(ok_5[0], [(not J.t(L_Fx.fxAllowed()))])
-																		pass
-																		if J.exc == null:
-																			L_Fx.fxSync()
-																			pass
-																			if J.exc == null:
-																				J.fcall(eq_5[0], [(L_Fx.FXL.get("st") if L_Fx.FXL is Dictionary else J.g(L_Fx.FXL, "st")), "off", "Reduce motion"])
-																				pass
-																				if J.exc == null:
-																					J.fcall(eq_5[0], [(float(made_1.size()) if made_1 is Array else J.length_(made_1)), 0.0])
-																					pass
-																					if J.exc == null:
-																						if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["calm"] = false
-																						else: J.sk(L_Scenes.VIEW, "calm", false)
-																						pass
-																						if J.exc == null:
-																							var _f193 = func():
-																								return {"matches": true}
-																							J.sk(J.builtin("window"), "matchMedia", _f193)
-																							pass
-																							if J.exc == null:
-																								J.fcall(ok_5[0], [(not J.t(L_Fx.fxAllowed()))])
-																								pass
-																								if J.exc == null:
-																									L_Fx.fxSync()
-																									pass
-																									if J.exc == null:
-																										J.fcall(eq_5[0], [(L_Fx.FXL.get("st") if L_Fx.FXL is Dictionary else J.g(L_Fx.FXL, "st")), "off", "OS reduced motion"])
-																										pass
-																										if J.exc == null:
-																											J.fcall(eq_5[0], [(float(made_1.size()) if made_1 is Array else J.length_(made_1)), 0.0])
-																											pass
-																											if J.exc == null:
-																												var _f194 = func():
-																													return {"matches": false}
-																												J.sk(J.builtin("window"), "matchMedia", _f194)
-																												pass
-																												if J.exc == null:
-																													J.fcall(ok_5[0], [L_Fx.fxAllowed(), "Full, calm off, no OS request"])
-																													pass
-																													if J.exc == null:
-																														L_Fx.fxSync()
-																														pass
-																														if J.exc == null:
-																															J.fcall(eq_5[0], [(L_Fx.FXL.get("st") if L_Fx.FXL is Dictionary else J.g(L_Fx.FXL, "st")), "loading"])
-																															pass
-																															if J.exc == null:
-																																J.fcall(eq_5[0], [(float(made_1.size()) if made_1 is Array else J.length_(made_1)), 1.0])
-																																pass
-																																if J.exc == null:
-																																	J.fcall(eq_5[0], [J.g((made_1[0] if made_1 is Array and made_1.size() > 0 else J.gi(made_1, 0.0)), "tag"), "script"])
-																																	pass
-																																	if J.exc == null:
-																																		J.fcall(eq_5[0], [J.g((made_1[0] if made_1 is Array and made_1.size() > 0 else J.gi(made_1, 0.0)), "src"), "lib/pixi.min.js", "relative path, so it works from disk too"])
-																																		pass
-																																		if J.exc == null:
-																																			J.fcall(eq_5[0], [added[0], 1.0])
-																																			pass
-																																			if J.exc == null:
-																																				L_Fx.fxSync()
-																																				pass
-																																				if J.exc == null:
-																																					J.fcall(eq_5[0], [(float(made_1.size()) if made_1 is Array else J.length_(made_1)), 1.0, "loaded once"])
-																																					pass
-																																					if J.exc == null:
-																																						if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["fx"] = "light"
-																																						else: J.sk(L_Scenes.VIEW, "fx", "light")
-																																						pass
-																																						if J.exc == null:
-																																							L_Fx.fxSync()
-																																							pass
-																																							if J.exc == null:
-																																								J.fcall(eq_5[0], [(L_Fx.FXL.get("st") if L_Fx.FXL is Dictionary else J.g(L_Fx.FXL, "st")), "off", "switched off while loading"])
-																																								pass
-																																								if J.exc == null:
-																																									J.mcall((made_1[0] if made_1 is Array and made_1.size() > 0 else J.gi(made_1, 0.0)), "onload", [])
-																																									pass
-																																									if J.exc == null:
-																																										J.fcall(eq_5[0], [(L_Fx.FXL.get("st") if L_Fx.FXL is Dictionary else J.g(L_Fx.FXL, "st")), "off", "a late load does not start it"])
-																																										pass
-																																										if J.exc == null:
-																																											if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["fx"] = "full"
-																																											else: J.sk(L_Scenes.VIEW, "fx", "full")
-																																											pass
-																																											if J.exc == null:
-																																												if L_Fx.FXL is Dictionary: L_Fx.FXL["st"] = "loading"
-																																												else: J.sk(L_Fx.FXL, "st", "loading")
-																																												pass
-																																												if J.exc == null:
-																																													J.mcall((made_1[0] if made_1 is Array and made_1.size() > 0 else J.gi(made_1, 0.0)), "onload", [])
-																																													pass
-																																													if J.exc == null:
-																																														J.fcall(eq_5[0], [(L_Fx.FXL.get("st") if L_Fx.FXL is Dictionary else J.g(L_Fx.FXL, "st")), "failed", "loaded but no PIXI: off, quietly"])
-																																														pass
-																																														if J.exc == null:
-																																															L_Fx.fxSync()
-																																															pass
-																																															if J.exc == null:
-																																																J.fcall(eq_5[0], [(float(made_1.size()) if made_1 is Array else J.length_(made_1)), 1.0, "never retried"])
-																																																pass
-																																																if J.exc == null:
-																																																	if L_Fx.FXL is Dictionary: L_Fx.FXL["st"] = "loading"
-																																																	else: J.sk(L_Fx.FXL, "st", "loading")
-																																																	pass
-																																																	if J.exc == null:
-																																																		J.mcall((made_1[0] if made_1 is Array and made_1.size() > 0 else J.gi(made_1, 0.0)), "onerror", [])
-																																																		pass
-																																																		if J.exc == null:
-																																																			J.fcall(eq_5[0], [(L_Fx.FXL.get("st") if L_Fx.FXL is Dictionary else J.g(L_Fx.FXL, "st")), "failed", "a missing file"])
-																																																			pass
-																																																			if J.exc == null:
-																																																				L_Fx.fxe("strike", (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")))
-																																																				pass
-																																																				if J.exc == null:
-																																																					J.fcall(eq_5[0], [J.length_((L_Fx.FXL.get("q") if L_Fx.FXL is Dictionary else J.g(L_Fx.FXL, "q"))), 0.0, "still a no-op"])
-																																																					pass
-			if L_Fx.FXL is Dictionary: L_Fx.FXL["st"] = (keep_1.get("st") if keep_1 is Dictionary else J.g(keep_1, "st"))
-			else: J.sk(L_Fx.FXL, "st", (keep_1.get("st") if keep_1 is Dictionary else J.g(keep_1, "st")))
-			if L_Fx.FXL is Dictionary: L_Fx.FXL["tag"] = (keep_1.get("tag") if keep_1 is Dictionary else J.g(keep_1, "tag"))
-			else: J.sk(L_Fx.FXL, "tag", (keep_1.get("tag") if keep_1 is Dictionary else J.g(keep_1, "tag")))
-			if L_Fx.FXL is Dictionary: L_Fx.FXL["later"] = (keep_1.get("later") if keep_1 is Dictionary else J.g(keep_1, "later"))
-			else: J.sk(L_Fx.FXL, "later", (keep_1.get("later") if keep_1 is Dictionary else J.g(keep_1, "later")))
-			J.sk(J.builtin("window"), "matchMedia", (keep_1.get("mm") if keep_1 is Dictionary else J.g(keep_1, "mm")))
-			J.sk(J.builtin("document"), "createElement", (keep_1.get("ce") if keep_1 is Dictionary else J.g(keep_1, "ce")))
-			J.sk(J.builtin("document"), "head", (keep_1.get("head") if keep_1 is Dictionary else J.g(keep_1, "head")))
-			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["fx"] = (keep_1.get("fx") if keep_1 is Dictionary else J.g(keep_1, "fx"))
-			else: J.sk(L_Scenes.VIEW, "fx", (keep_1.get("fx") if keep_1 is Dictionary else J.g(keep_1, "fx")))
-			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["calm"] = (keep_1.get("calm") if keep_1 is Dictionary else J.g(keep_1, "calm"))
-			else: J.sk(L_Scenes.VIEW, "calm", (keep_1.get("calm") if keep_1 is Dictionary else J.g(keep_1, "calm")))
-			J.sk(J.builtin("console"), "info", (keep_1.get("info") if keep_1 is Dictionary else J.g(keep_1, "info")))
-			if ((keep_1.get("ce") if keep_1 is Dictionary else J.g(keep_1, "ce")) == null):
-				J.del(J.builtin("document"), "createElement")
-				pass
-			if ((keep_1.get("head") if keep_1 is Dictionary else J.g(keep_1, "head")) == null):
-				J.del(J.builtin("document"), "head")
-				pass
-			J.exc_restore(_xs187)
-		J.fcall(test_5[0], ["Battle effects: Light, Reduce motion and the OS reduced-motion setting keep the library from loading", _f186])
-		var _f195 = func():
-			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["fx"] = "auto"
-			else: J.sk(L_Scenes.VIEW, "fx", "auto")
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "settings"
-			else: J.sk(L_UiIcons.ui, "tab", "settings")
-			var h_20 = J.fcall(renderAll_5[0], ["fx setting"])
-			J.fcall(ok_5[0], [J.mc_test(_RE86, h_20)])
-			var en = "Light uses simpler icon shading and still backgrounds, for phones. Full also draws battle effects. Auto picks Light shading on small or slow devices and keeps battle effects unless the device is slow"
-			for t_4 in J.iter([(J.s(en) + " (now: Full)."), (J.s(en) + " (now: Light)."), (J.s(en) + ".")]):
-				J.fcall(ok_5[0], [J.mc_test(_RE87, L_UiView.trText(t_4)), ("Turkish: " + J.s(t_4))])
-				pass
-			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["fx"] = "auto"
-			else: J.sk(L_Scenes.VIEW, "fx", "auto")
-		J.fcall(test_5[0], ["Battle effects: the Effects setting says Full draws them, in Turkish too", _f195])
 		var _f196 = func():
-			var _f197 = func():
-				var _f198 = func():
-					J.fcall(setLvl_5[0], [10.0])
-					J.fcall(arena_5[0], [[J.fcall(foe_5[0], []), J.fcall(foe_5[0], [])]])
-					var i_3 = 0.0
-					var _first199 = true
-					while true:
-						if not _first199:
-							i_3 = J.n(i_3) + 1.0
-							pass
-						_first199 = false
-						if not (J.lt(i_3, 6.0)):
-							break
-						J.fcall(L_GameRuns.log_, [("line " + J.s(i_3))])
-						pass
-					J.fcall(ok_5[0], [(not J.t(L_Fx.stageOn())), "no stage without the layer"])
-					var h_21 = J.fcall(renderAll_5[0], ["stage off"])
-					var _t200 = (not J.mc_includes(h_21, " staged"))
-					J.fcall(ok_5[0], [((not J.mc_includes(h_21, "class=\"stage\"")) if (_t200 is Array or _t200 is Dictionary or (_t200 and _t200 == _t200)) else _t200), "no stage, no strip"])
-					J.fcall(ok_5[0], [(not J.mc_includes(h_21, "data-a=\"logall\"")), "no log toggle"])
-					var _t201 = J.mc_includes(h_21, "line 0")
-					J.fcall(ok_5[0], [(J.mc_includes(h_21, "line 5") if (_t201 is Array or _t201 is Dictionary or (_t201 and _t201 == _t201)) else _t201), "every line"])
-				return J.fcall(noLayer[0], [_f198])
 			var _f202 = func():
 				J.fcall(setLvl_5[0], [10.0])
 				J.fcall(arena_5[0], [[J.fcall(foe_5[0], [])]])
@@ -1765,7 +1476,7 @@ static func _top():
 				for k_11 in J.iter(["Show the full log", "Show fewer lines"]):
 					J.fcall(ok_5[0], [J.mc_has(L_Tr.TR_DICT, k_11), ("Turkish: " + J.s(k_11))])
 					pass
-			return J.fcall(J.get_global("steps"), [["off in Node, so the battle keeps its cards and the full log", _f197], ["the short log shows the newest three lines and a toggle that opens the rest", _f202]])
+			return J.fcall(J.get_global("steps"), [["the short log shows the newest three lines and a toggle that opens the rest", _f202]])
 		J.fcall(test_5[0], ["Battle stage: off in Node, so the battle keeps its cards and the full log; the short log shows the newest three lines and a toggle that opens the rest", _f196])
 		var _f210 = func():
 			J.fcall(setLvl_5[0], [10.0])
@@ -1793,97 +1504,6 @@ static func _top():
 			if L_GameData.S is Dictionary: L_GameData.S["mode"] = "battle"
 			else: J.sk(L_GameData.S, "mode", "battle")
 		J.fcall(test_5[0], ["Battle stage: clicking a foe on the stage targets it like its card, and dead or unknown foes are ignored", _f210])
-		var _f211 = func():
-			J.fcall(setLvl_5[0], [10.0])
-			J.fcall(arena_5[0], [[J.fcall(foe_5[0], []), J.fcall(foe_5[0], [])]])
-			var i_5 = 0.0
-			var _first212 = true
-			while true:
-				if not _first212:
-					i_5 = J.n(i_5) + 1.0
-					pass
-				_first212 = false
-				if not (J.lt(i_5, 6.0)):
-					break
-				J.fcall(L_GameRuns.log_, [("line " + J.s(i_5))])
-				pass
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["logAll"] = false
-			else: J.sk(L_UiIcons.ui, "logAll", false)
-			var ok0 = (L_Fx.FXS.get("ok") if L_Fx.FXS is Dictionary else J.g(L_Fx.FXS, "ok"))
-			var st_3 = (L_Fx.FXL.get("st") if L_Fx.FXL is Dictionary else J.g(L_Fx.FXL, "st"))
-			var fx = (L_Scenes.VIEW.get("fx") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "fx"))
-			if L_Fx.FXS is Dictionary: L_Fx.FXS["ok"] = true
-			else: J.sk(L_Fx.FXS, "ok", true)
-			if L_Fx.FXL is Dictionary: L_Fx.FXL["st"] = "ready"
-			else: J.sk(L_Fx.FXL, "st", "ready")
-			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["fx"] = "full"
-			else: J.sk(L_Scenes.VIEW, "fx", "full")
-			var _xs213 = J.exc_save()
-			if not J.t(L_Fx.fxAllowed()):
-				var _rv214 = null
-				if L_Fx.FXS is Dictionary: L_Fx.FXS["ok"] = ok0
-				else: J.sk(L_Fx.FXS, "ok", ok0)
-				if L_Fx.FXL is Dictionary: L_Fx.FXL["st"] = st_3
-				else: J.sk(L_Fx.FXL, "st", st_3)
-				if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["fx"] = fx
-				else: J.sk(L_Scenes.VIEW, "fx", fx)
-				return _rv214
-			pass
-			if J.exc == null:
-				var h_23 = L_UiScreens.battleHTML()
-				pass
-				if J.exc == null:
-					J.fcall(ok_5[0], [J.mc_includes(h_23, "<section class=\"win staged\""), "the strip"])
-					pass
-					if J.exc == null:
-						J.fcall(ok_5[0], [J.mc_test(_RE88, h_23), "the stage host"])
-						pass
-						if J.exc == null:
-							for e_3 in J.iter(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "enemies")):
-								J.fcall(ok_5[0], [J.mc_includes(h_23, (("data-a=\"target\" data-k=\"" + J.s((e_3.get("id") if e_3 is Dictionary else J.g(e_3, "id")))) + "\"")), ("a target button for " + J.s((e_3.get("id") if e_3 is Dictionary else J.g(e_3, "id"))))])
-								pass
-							pass
-							if J.exc == null:
-								var _t215 = J.mc_match(h_23, J.re("<div class=\"strip\" role=\"group\"", "g"))
-								J.fcall(eq_5[0], [J.length_((_t215 if (_t215 is Array or _t215 is Dictionary or (_t215 and _t215 == _t215)) else [])), 2.0, "one strip per side"])
-								pass
-								if J.exc == null:
-									J.fcall(ok_5[0], [(not J.mc_includes(h_23, "class=\"row")), "no card rows"])
-									pass
-									if J.exc == null:
-										J.fcall(ok_5[0], [J.mc_test(_RE89, h_23), "foe chips are the target buttons"])
-										pass
-										if J.exc == null:
-											var _t216 = J.mc_includes(h_23, "<div class=\"sr-only\">")
-											J.fcall(ok_5[0], [(J.mc_includes(h_23, "class=\"intent") if (_t216 is Array or _t216 is Dictionary or (_t216 and _t216 == _t216)) else _t216), "the intent text stays for screen readers"])
-											pass
-											if J.exc == null:
-												J.fcall(ok_5[0], [J.mc_includes(h_23, "class=\"c-i i-"), "an intent glyph"])
-												pass
-												if J.exc == null:
-													J.fcall(ok_5[0], [J.mc_includes(h_23, "data-u=\"p\""), "your chip"])
-													pass
-													if J.exc == null:
-														J.fcall(ok_5[0], [J.mc_includes(h_23, "data-a=\"logall\""), "the short log"])
-														pass
-			if L_Fx.FXS is Dictionary: L_Fx.FXS["ok"] = ok0
-			else: J.sk(L_Fx.FXS, "ok", ok0)
-			if L_Fx.FXL is Dictionary: L_Fx.FXL["st"] = st_3
-			else: J.sk(L_Fx.FXL, "st", st_3)
-			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["fx"] = fx
-			else: J.sk(L_Scenes.VIEW, "fx", fx)
-			J.exc_restore(_xs213)
-			J.fcall(ok_5[0], [(not J.mc_includes(L_UiScreens.battleHTML(), "staged")), "and back to cards"])
-			var u_2 = J.fcall(foe_5[0], [])
-			if u_2 is Dictionary: u_2["dots"] = {"poison": {"d": 3.0, "t": 2.0}}
-			else: J.sk(u_2, "dots", {"poison": {"d": 3.0, "t": 2.0}})
-			if u_2 is Dictionary: u_2["st"] = {"hasted": 1.0}
-			else: J.sk(u_2, "st", {"hasted": 1.0})
-			J.fcall(eq_5[0], [J.length_(L_Fx.fxStatus(u_2)), 2.0, "a colour per status"])
-			if u_2 is Dictionary: u_2["hp"] = 0.0
-			else: J.sk(u_2, "hp", 0.0)
-			J.fcall(eq_5[0], [J.length_(L_Fx.fxStatus(u_2)), 0.0, "none on the dead"])
-		J.fcall(test_5[0], ["Battle stage: with the stage on, the cards fold into a strip that keeps targets, intents and the short log", _f211])
 		var _f217 = func():
 			var _f218 = func():
 				J.fcall(setLvl_5[0], [30.0])
@@ -1925,41 +1545,6 @@ static func _top():
 				J.fcall(ok_5[0], [(not J.mc_includes(J.fcall(renderAll_5[0], ["no potions"]), ">Potions<")), "an empty group has no rubric"])
 			return J.fcall(noLayer[0], [_f218])
 		J.fcall(test_5[0], ["Battle command book: every action keeps its data-a, key and order, grouped under Actions, Skills, Orders and Potions", _f217])
-		var _f224 = func():
-			var w_1 = J.g(J.builtin("window"), "innerWidth")
-			var fx_1 = (L_Scenes.VIEW.get("fx") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "fx"))
-			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["fx"] = "auto"
-			else: J.sk(L_Scenes.VIEW, "fx", "auto")
-			J.sk(J.builtin("window"), "innerWidth", 375.0)
-			var _xs225 = J.exc_save()
-			J.fcall(ok_5[0], [L_Scenes.fxLight(), "the icon shading still goes Light"])
-			pass
-			if J.exc == null:
-				if ((not J.t(L_Fx.fxWeak()) and not J.t(L_Fx.fxReduced())) and not J.t((L_Scenes.VIEW.get("calm") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "calm")))):
-					J.fcall(ok_5[0], [L_Fx.fxAllowed(), "battle effects stay on"])
-					pass
-				pass
-				if J.exc == null:
-					if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["fx"] = "light"
-					else: J.sk(L_Scenes.VIEW, "fx", "light")
-					pass
-					if J.exc == null:
-						J.fcall(ok_5[0], [(not J.t(L_Fx.fxAllowed())), "Light turns them off"])
-						pass
-						if J.exc == null:
-							if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["fx"] = "full"
-							else: J.sk(L_Scenes.VIEW, "fx", "full")
-							pass
-							if J.exc == null:
-								if (not J.t(L_Fx.fxReduced()) and not J.t((L_Scenes.VIEW.get("calm") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "calm")))):
-									J.fcall(ok_5[0], [L_Fx.fxAllowed(), "Full keeps them"])
-									pass
-								pass
-			J.sk(J.builtin("window"), "innerWidth", w_1)
-			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["fx"] = fx_1
-			else: J.sk(L_Scenes.VIEW, "fx", fx_1)
-			J.exc_restore(_xs225)
-		J.fcall(test_5[0], ["Battle stage: Auto keeps the effects (and the stage) on a phone, unless the device is weak or asks for less motion", _f224])
 		var _f226 = func():
 			var _f227 = func():
 				J.fcall(setLvl_5[0], [4.0])
@@ -1994,68 +1579,8 @@ static func _top():
 				else: J.sk(L_GameData.S, "mode", "town")
 				J.mc_push((r_1.get("corpses") if r_1 is Dictionary else J.g(r_1, "corpses")), J.fcall(corpse_5[0], [{}]))
 				J.fcall(ok_5[0], [(not J.t(L_UiScreens.stageRaise(J.g(J.gi((r_1.get("corpses") if r_1 is Dictionary else J.g(r_1, "corpses")), 3.0), "id")))), "only on the raise screen"])
-			var _f229 = func():
-				J.fcall(setLvl_5[0], [4.0])
-				var r_2 = J.fcall(raiseScene_5[0], [[J.fcall(corpse_5[0], [{}]), J.fcall(corpse_5[0], [{}])], 4.0])
-				J.sk((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "mana", 100.0)
-				if L_GameData.S is Dictionary: L_GameData.S["salts"] = 2.0
-				else: J.sk(L_GameData.S, "salts", 2.0)
-				J.fcall(ok_5[0], [(not J.mc_includes(L_UiScreens.raiseHTML(), "class=\"stage")), "no stage without the layer"])
-				J.fcall(ok_5[0], [J.mc_includes(L_UiScreens.raiseHTML(), "<div class=\"corpses\">")])
-				var ok0_1 = (L_Fx.FXS.get("ok") if L_Fx.FXS is Dictionary else J.g(L_Fx.FXS, "ok"))
-				var st_4 = (L_Fx.FXL.get("st") if L_Fx.FXL is Dictionary else J.g(L_Fx.FXL, "st"))
-				var fx_2 = (L_Scenes.VIEW.get("fx") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "fx"))
-				if L_Fx.FXS is Dictionary: L_Fx.FXS["ok"] = true
-				else: J.sk(L_Fx.FXS, "ok", true)
-				if L_Fx.FXL is Dictionary: L_Fx.FXL["st"] = "ready"
-				else: J.sk(L_Fx.FXL, "st", "ready")
-				if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["fx"] = "full"
-				else: J.sk(L_Scenes.VIEW, "fx", "full")
-				var _xs230 = J.exc_save()
-				if not J.t(L_Fx.fxAllowed()):
-					var _rv231 = null
-					if L_Fx.FXS is Dictionary: L_Fx.FXS["ok"] = ok0_1
-					else: J.sk(L_Fx.FXS, "ok", ok0_1)
-					if L_Fx.FXL is Dictionary: L_Fx.FXL["st"] = st_4
-					else: J.sk(L_Fx.FXL, "st", st_4)
-					if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["fx"] = fx_2
-					else: J.sk(L_Scenes.VIEW, "fx", fx_2)
-					return _rv231
-				pass
-				if J.exc == null:
-					var h_25 = L_UiScreens.raiseHTML()
-					pass
-					if J.exc == null:
-						J.fcall(ok_5[0], [J.mc_test(_RE91, h_25), "the stage host"])
-						pass
-						if J.exc == null:
-							J.fcall(ok_5[0], [J.mc_includes(h_25, "<div class=\"corpses staged\">"), "the compact strip"])
-							pass
-							if J.exc == null:
-								for c_13 in J.iter((r_2.get("corpses") if r_2 is Dictionary else J.g(r_2, "corpses"))):
-									J.fcall(ok_5[0], [J.mc_includes(h_25, (("data-a=\"raise\" data-k=\"" + J.s((c_13.get("id") if c_13 is Dictionary else J.g(c_13, "id")))) + "\"")), ("Raise " + J.s((c_13.get("id") if c_13 is Dictionary else J.g(c_13, "id"))))])
-									J.fcall(ok_5[0], [J.mc_includes(h_25, (("data-a=\"raisesalt\" data-k=\"" + J.s((c_13.get("id") if c_13 is Dictionary else J.g(c_13, "id")))) + "\"")), ("With salts " + J.s((c_13.get("id") if c_13 is Dictionary else J.g(c_13, "id"))))])
-									pass
-								pass
-								if J.exc == null:
-									J.fcall(ok_5[0], [J.mc_includes(h_25, "data-a=\"raisebest\""), "Raise the best (Space)"])
-									pass
-									if J.exc == null:
-										if r_2 is Dictionary: r_2["corpses"] = []
-										else: J.sk(r_2, "corpses", [])
-										pass
-										if J.exc == null:
-											J.fcall(ok_5[0], [(not J.mc_includes(L_UiScreens.raiseHTML(), "class=\"stage")), "no bodies, no stage"])
-											pass
-				if L_Fx.FXS is Dictionary: L_Fx.FXS["ok"] = ok0_1
-				else: J.sk(L_Fx.FXS, "ok", ok0_1)
-				if L_Fx.FXL is Dictionary: L_Fx.FXL["st"] = st_4
-				else: J.sk(L_Fx.FXL, "st", st_4)
-				if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["fx"] = fx_2
-				else: J.sk(L_Scenes.VIEW, "fx", fx_2)
-				J.exc_restore(_xs230)
-			return J.fcall(J.get_global("steps"), [["clicking a body raises it like its card, into the Reserve when the army is full; tried or unknown bodies are ignored", _f227], ["with the stage on, the bodies get a stage and the cards a compact strip that keeps Raise and With salts", _f229]])
-		J.fcall(test_5[0], ["Raise stage: clicking a body raises it like its card, into the Reserve when the army is full; tried or unknown bodies are ignored (and 1 more)", _f226])
+			return J.fcall(J.get_global("steps"), [["clicking a body raises it like its card, into the Reserve when the army is full; tried or unknown bodies are ignored", _f227]])
+		J.fcall(test_5[0], ["Raise stage: clicking a body raises it like its card, into the Reserve when the army is full; tried or unknown bodies are ignored", _f226])
 		var _f232 = func():
 			J.fcall(setLvl_5[0], [4.0])
 			var r_3 = J.fcall(raiseScene_5[0], [[], 4.0])
@@ -2140,13 +1665,11 @@ static func _top():
 			var c_14 = []
 			var _f245 = func(k_15 = null, key_3 = null, o_1 = null):
 				return J.mc_push(c_14, {"k": k_15, "key": key_3, "o": o_1})
-			if L_Fx.FXL is Dictionary: L_Fx.FXL["spy"] = _f245
-			else: J.sk(L_Fx.FXL, "spy", _f245)
+			L_Fx.spy = _f245
 			var _xs246 = J.exc_save()
 			J.fcall(f_1, [])
 			pass
-			if L_Fx.FXL is Dictionary: L_Fx.FXL["spy"] = null
-			else: J.sk(L_Fx.FXL, "spy", null)
+			L_Fx.spy = null
 			J.exc_restore(_xs246)
 			return c_14
 		spy_1[0] = _f244
@@ -2918,9 +2441,7 @@ static func _top():
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = t_16
 				else: J.sk(L_UiIcons.ui, "tab", t_16)
 				var _f380 = func():
-					if L_UiInput.PAINTED is Dictionary: L_UiInput.PAINTED["top"] = null
-					else: J.sk(L_UiInput.PAINTED, "top", null)
-					J.fcall(L_UiInput.render, [])
+					L_Inside.page()
 				var ms_1 = J.fcall(med[0], [_f380])
 				J.mc_push(got, ((J.s(t_16) + " ") + J.mc_toFixed(ms_1, 1.0)))
 				J.fcall(ok_8[0], [J.lt(ms_1, (J.n(K_1) * (50.0 if ((t_16 is String and t_16 == "town") or (t_16 is String and t_16 == "army")) else 100.0))), (((("tab " + J.s(t_16)) + ": ") + J.mc_toFixed(ms_1, 1.0)) + " ms")])
@@ -3175,48 +2696,7 @@ static func _top():
 			J.mcall(L_UiInput.ACTIONS, "view", ["size|0"])
 			J.fcall(ok_8[0], [(not J.t(J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "contains", ["ts3"])))])
 			J.fcall(arena_7[0], [[J.fcall(foe_7[0], [{"hp": 1000000.0}])]])
-			var i_22 = 0.0
-			var _first416 = true
-			while true:
-				if not _first416:
-					i_22 = J.n(i_22) + 1.0
-					pass
-				_first416 = false
-				if not (J.lt(i_22, 6.0)):
-					break
-				J.fcall(L_GameRuns.log_, [("line " + J.s(i_22))])
-				pass
-			var w_9 = J.g(J.builtin("window"), "innerWidth")
-			var _xs417 = J.exc_save()
-			J.sk(J.builtin("window"), "innerWidth", 1200.0)
-			pass
-			if J.exc == null:
-				var _t418 = (not J.mc_test(_RE148, J.fcall(renderAll_8[0], ["wide"])))
-				J.fcall(ok_8[0], [(_t418 if (_t418 is Array or _t418 is Dictionary or (_t418 and _t418 == _t418)) else (L_Fx.FXS.get("on") if L_Fx.FXS is Dictionary else J.g(L_Fx.FXS, "on"))), "wide: the whole log"])
-				pass
-				if J.exc == null:
-					J.sk(J.builtin("window"), "innerWidth", 360.0)
-					pass
-					if J.exc == null:
-						J.fcall(ok_8[0], [J.mc_test(_RE148, J.fcall(renderAll_8[0], ["phone"])), "a phone: three lines and a toggle"])
-						pass
-			J.sk(J.builtin("window"), "innerWidth", w_9)
-			J.exc_restore(_xs417)
-		J.fcall(test_8[0], ["Text size: five steps from 90% to 130%, kept by the view; the phone shows the short battle log", _f415])
-		var _f419 = func():
-			var _f420 = func(title = null, ctl = null):
-				var _f421 = func(sel = null):
-					var _f422 = func():
-						return title
-					var _f423 = func(s_6 = null):
-						return ({} if ((ctl is Array or ctl is Dictionary or (ctl and ctl == ctl)) and J.mc_includes(s_6, "button")) else null)
-					return (({"getAttribute": _f422, "closest": _f423} if (title is Array or title is Dictionary or (title and title == title)) else null) if (sel is String and sel == "[title]") else null)
-				return {"closest": _f421}
-			var el_1 = _f420
-			J.fcall(eq_8[0], [L_UiInput.tsheetFor(J.fcall(el_1, ["+20% HP"])), "+20% HP"])
-			J.fcall(eq_8[0], [L_UiInput.tsheetFor(J.fcall(el_1, ["Ready in 2 turns", true])), null, "a button"])
-			J.fcall(eq_8[0], [L_UiInput.tsheetFor(J.fcall(el_1, [null])), null])
-		J.fcall(test_8[0], ["Tooltips on touch: a tap on text with a tooltip opens it; controls keep their own tap", _f419])
+		J.fcall(test_8[0], ["Text size: five steps from 90% to 130%, kept by the view", _f415])
 	J.fcall(_f362, [])
 	var _f424 = func():
 		var test_9 = [null]
@@ -3413,58 +2893,6 @@ static func _top():
 			if L_GameData.S is Dictionary: L_GameData.S["run"] = null
 			else: J.sk(L_GameData.S, "run", null)
 		J.fcall(test_9[0], ["Scenes: the gate you stand in, the town by dread, the Tower band, a boss and its second phase", _f470])
-		var _f471 = func():
-			for k_28 in J.iter(J.fcall(KEYS[0], [])):
-				var c_21 = J.fcall(mockCtx[0], [])
-				if L_Scenes.MUSIC is Dictionary: L_Scenes.MUSIC["scene"] = k_28
-				else: J.sk(L_Scenes.MUSIC, "scene", k_28)
-				var P__2 = L_Scenes.themeOf(k_28)
-				var n_9 = L_Scenes.musicGraph(c_21, P__2)
-				J.fcall(ok_9[0], [((J.length_((n_9.get("src") if n_9 is Dictionary else J.g(n_9, "src"))) >= 2.0) if J.t((n_9.get("g") if n_9 is Dictionary else J.g(n_9, "g"))) else (n_9.get("g") if n_9 is Dictionary else J.g(n_9, "g"))), ("graph " + J.s(k_28))])
-				var o0 = J.g((c_21.get("n") if c_21 is Dictionary else J.g(c_21, "n")), "osc")
-				var t_22 = 0.0
-				var _first472 = true
-				while true:
-					if not _first472:
-						t_22 = J.add(t_22, 0.35)
-						pass
-					_first472 = false
-					if not (J.lt(t_22, 12.0)):
-						break
-					if c_21 is Dictionary: c_21["currentTime"] = t_22
-					else: J.sk(c_21, "currentTime", t_22)
-					L_Scenes.musicTick(c_21, n_9, t_22, 0.35)
-					pass
-				J.fcall(ok_9[0], [(J.gt(J.g((c_21.get("n") if c_21 is Dictionary else J.g(c_21, "n")), "osc"), o0) if J.t(J.gt(J.g((c_21.get("n") if c_21 is Dictionary else J.g(c_21, "n")), "osc"), o0)) else (not J.t((P__2.get("lead") if P__2 is Dictionary else J.g(P__2, "lead"))))), ("notes for " + J.s(k_28))])
-				var c2_1 = J.fcall(mockCtx[0], [])
-				var n2 = L_Scenes.musicGraph(c2_1, L_Scenes.themeOf(k_28))
-				var t_23 = 0.0
-				var _first473 = true
-				while true:
-					if not _first473:
-						t_23 = J.add(t_23, 0.35)
-						pass
-					_first473 = false
-					if not (J.lt(t_23, 12.0)):
-						break
-					if c2_1 is Dictionary: c2_1["currentTime"] = t_23
-					else: J.sk(c2_1, "currentTime", t_23)
-					L_Scenes.musicTick(c2_1, n2, t_23, 0.35)
-					pass
-				J.fcall(eq_9[0], [J.g((c2_1.get("n") if c2_1 is Dictionary else J.g(c2_1, "n")), "osc"), J.g((c_21.get("n") if c_21 is Dictionary else J.g(c_21, "n")), "osc"), ("deterministic " + J.s(k_28))])
-				pass
-			if L_Scenes.MUSIC is Dictionary: L_Scenes.MUSIC["scene"] = null
-			else: J.sk(L_Scenes.MUSIC, "scene", null)
-			var c_22 = J.fcall(mockCtx[0], [])
-			var n_10 = L_Scenes.musicGraph(c_22, L_Scenes.themeOf("g1"))
-			if n_10 is Dictionary: n_10["next"] = 0.0
-			else: J.sk(n_10, "next", 0.0)
-			if c_22 is Dictionary: c_22["currentTime"] = 10.0
-			else: J.sk(c_22, "currentTime", 10.0)
-			L_Scenes.musicTick(c_22, n_10, 10.0, 0.35)
-			J.fcall(ok_9[0], [J.ge((n_10.get("next") if n_10 is Dictionary else J.g(n_10, "next")), 10.0), "a late timer skips ahead"])
-			J.fcall(ok_9[0], [(not J.mc_test(_RE150, ((J.mc_toString(J.fv(L_Scenes.musicTick)) + J.mc_toString(J.fv(L_Scenes.musicGraph))) + J.mc_toString(J.fv(L_Scenes.musicNote))))), "the music never touches the game's dice"])
-		J.fcall(test_9[0], ["The engine builds every theme and schedules its motif, the same way each time", _f471])
 		var _f474 = func():
 			var was_2 = (L_Scenes.MUSIC.get("on") if L_Scenes.MUSIC is Dictionary else J.g(L_Scenes.MUSIC, "on"))
 			var v0 = (L_Scenes.MUSIC.get("vol") if L_Scenes.MUSIC is Dictionary else J.g(L_Scenes.MUSIC, "vol"))
@@ -3490,89 +2918,7 @@ static func _top():
 			else: J.sk(L_Scenes.MUSIC, "on", was_2)
 			if L_Scenes.MUSIC is Dictionary: L_Scenes.MUSIC["vol"] = v0
 			else: J.sk(L_Scenes.MUSIC, "vol", v0)
-			L_Scenes.music()
 		J.fcall(test_9[0], ["Music volume: its own, kept per browser, and touching it turns the music on", _f474])
-		var _f477 = func():
-			J.fcall(fresh_9[0], [12.0])
-			if L_GameData.S is Dictionary: L_GameData.S["day"] = 9.0
-			else: J.sk(L_GameData.S, "day", 9.0)
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["title"] = true
-			else: J.sk(L_UiIcons.ui, "title", true)
-			var h_46 = J.fcall(renderAll_9[0], ["title"])
-			var _t478 = J.mc_test(_RE154, h_46)
-			var _t479 = (J.mc_test(_RE155, h_46) if (_t478 is Array or _t478 is Dictionary or (_t478 and _t478 == _t478)) else _t478)
-			var _t480 = (J.mc_test(_RE156, h_46) if (_t479 is Array or _t479 is Dictionary or (_t479 and _t479 == _t479)) else _t479)
-			J.fcall(ok_9[0], [(J.mc_test(_RE157, h_46) if (_t480 is Array or _t480 is Dictionary or (_t480 and _t480 == _t480)) else _t480)])
-			J.fcall(ok_9[0], [(not J.mc_test(_RE158, h_46)), "no header"])
-			J.fcall(ok_9[0], [(not J.mc_test(_RE159, L_Scenes.scTitle()))])
-			J.mcall(L_UiInput.ACTIONS, "titlego", [])
-			J.fcall(ok_9[0], [(not J.t((L_UiIcons.ui.get("title") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "title"))))])
-			h_46 = J.fcall(renderAll_9[0], ["after"])
-			J.fcall(ok_9[0], [(not J.mc_test(_RE160, h_46))])
-			L_GamePlayer.slotWrite(2.0)
-			var day = (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))
-			if L_GameData.S is Dictionary: L_GameData.S["day"] = 20.0
-			else: J.sk(L_GameData.S, "day", 20.0)
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["title"] = true
-			else: J.sk(L_UiIcons.ui, "title", true)
-			h_46 = J.fcall(renderAll_9[0], ["slot"])
-			J.fcall(ok_9[0], [J.mc_test(_RE161, h_46)])
-			J.mcall(L_UiInput.ACTIONS, "titleslot", ["2"])
-			J.fcall(ok_9[0], [(J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), "sl2") if J.t((L_UiIcons.ui.get("title") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "title"))) else (L_UiIcons.ui.get("title") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "title"))), "two presses"])
-			h_46 = J.fcall(renderAll_9[0], ["confirm"])
-			J.fcall(ok_9[0], [J.mc_test(_RE162, h_46)])
-			J.mcall(L_UiInput.ACTIONS, "titleslot", ["2"])
-			J.fcall(ok_9[0], [(not J.t((L_UiIcons.ui.get("title") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "title"))))])
-			J.fcall(eq_9[0], [(L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), day, "loaded"])
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["title"] = true
-			else: J.sk(L_UiIcons.ui, "title", true)
-			J.mcall(L_UiInput.ACTIONS, "titlenew", [])
-			var _t481 = (J.eq((L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "settings") if J.t((not J.t((L_UiIcons.ui.get("title") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "title"))))) else (not J.t((L_UiIcons.ui.get("title") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "title")))))
-			J.fcall(ok_9[0], [(J.eq((L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), "new") if (_t481 is Array or _t481 is Dictionary or (_t481 and _t481 == _t481)) else _t481)])
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
-			else: J.sk(L_UiIcons.ui, "confirm", null)
-			var nt = (L_Scenes.VIEW.get("notitle") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "notitle"))
-			J.mcall(L_UiInput.ACTIONS, "view", ["notitle"])
-			J.fcall(eq_9[0], [(L_Scenes.VIEW.get("notitle") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "notitle")), (not (nt is Array or nt is Dictionary or (nt and nt == nt)))])
-			J.mcall(L_UiInput.ACTIONS, "view", ["notitle"])
-			var _xs482 = J.exc_save()
-			J.call_static("localStorage", "removeItem", [L_GamePlayer.slotKey(2.0)])
-			pass
-			if J.exc != null:
-				var _e_6 = J.exc_take()
-				pass
-			J.exc_restore(_xs482)
-			J.fcall(fresh_9[0], [1.0])
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["title"] = true
-			else: J.sk(L_UiIcons.ui, "title", true)
-			h_46 = J.fcall(renderAll_9[0], ["new"])
-			var _t483 = J.mc_test(_RE163, h_46)
-			J.fcall(ok_9[0], [((not J.mc_test(_RE164, h_46)) if (_t483 is Array or _t483 is Dictionary or (_t483 and _t483 == _t483)) else _t483)])
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["title"] = false
-			else: J.sk(L_UiIcons.ui, "title", false)
-		J.fcall(test_9[0], ["Title screen: the drowned chapel, go on, a slot as a page, a new book; Enter closes it; Settings turns it off", _f477])
-		var _f484 = func():
-			for k_29 in J.iter(J.call_static("Object", "keys", [L_GameAbbey.ENDINGS])):
-				var a_17 = L_Scenes.scEpilogue(k_29)
-				J.fcall(ok_9[0], [((not J.mc_test(_RE159, a_17)) if J.t(((float(a_17.size()) if a_17 is Array else J.length_(a_17)) > 2000.0)) else ((float(a_17.size()) if a_17 is Array else J.length_(a_17)) > 2000.0)), k_29])
-				pass
-			J.fcall(ok_9[0], [(not J.eq(L_Scenes.scEpilogue("closed"), L_Scenes.scEpilogue("kept")))])
-			J.fcall(fresh_9[0], [60.0])
-			if L_GameData.S is Dictionary: L_GameData.S["lastPage"] = 1.0
-			else: J.sk(L_GameData.S, "lastPage", 1.0)
-			if L_GameData.S is Dictionary: L_GameData.S["ending"] = {"k": "kept", "day": 60.0, "cycle": 0.0, "v": "The pen is still warm."}
-			else: J.sk(L_GameData.S, "ending", {"k": "kept", "day": 60.0, "cycle": 0.0, "v": "The pen is still warm."})
-			J.fcall(ok_9[0], [J.mc_test(_RE165, L_UiPanels.lastPageHTML())])
-			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["nobg"] = true
-			else: J.sk(L_Scenes.VIEW, "nobg", true)
-			J.fcall(ok_9[0], [(not J.mc_test(_RE166, L_UiPanels.lastPageHTML()))])
-			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["nobg"] = false
-			else: J.sk(L_Scenes.VIEW, "nobg", false)
-			if L_GameData.S is Dictionary: L_GameData.S["ending"] = null
-			else: J.sk(L_GameData.S, "ending", null)
-			if L_GameData.S is Dictionary: L_GameData.S["lastPage"] = 0.0
-			else: J.sk(L_GameData.S, "lastPage", 0.0)
-		J.fcall(test_9[0], ["Epilogues: each ending painted on its last page; none without backgrounds", _f484])
 	J.fcall(_f424, [])
 	var _a10 = J.g(J.builtin("window"), "LOTD_T")
 	J.fcall(_a10.test, ["Art A10: a fighter's arms come from its key, the same every time, and each piece is a file", func():

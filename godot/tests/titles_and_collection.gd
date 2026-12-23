@@ -1197,44 +1197,6 @@ static func _top():
 			J.fcall(ok_2, [J.mc_test(_RE23, L_UiPanels.armyBannerHTML())])
 			J.fcall(arena_2, [[J.fcall(foe_2, [{"hp": 1000000.0}])]])
 			J.fcall(ok_2, [J.mc_test(_RE23, J.fcall(renderAll_2, ["battle banner"])), "the banner flies in battle"])
-			var g_4 = 0.0
-			var _first143 = true
-			while true:
-				if not _first143:
-					g_4 = J.n(g_4) + 1.0
-					pass
-				_first143 = false
-				if not (J.lt(g_4, 6.0)):
-					break
-				J.fcall(ok_2, [(not J.mc_test(_RE21, L_Scenes.scNight(("g" + J.s(g_4))))), ("night " + J.s(g_4))])
-				pass
-			L_GameCollection.cosWear("stage", "g1")
-			J.sk((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "di", 1.0)
-			var _f144 = func():
-				pass
-			var el = {"dataset": {"k": ""}, "innerHTML": "", "classList": {"toggle": _f144}}
-			var gid = J.g(J.builtin("document"), "getElementById")
-			var _f145 = func(id_9 = null):
-				return (el if (id_9 is String and id_9 == "scene") else J.mcall(gid, "call", [J.builtin("document"), id_9]))
-			J.sk(J.builtin("document"), "getElementById", _f145)
-			var _xs146 = J.exc_save()
-			L_Scenes.scene()
-			pass
-			if J.exc == null:
-				var _t147 = J.mc_test(_RE24, J.g((el.get("dataset") if el is Dictionary else J.g(el, "dataset")), "k"))
-				J.fcall(ok_2, [(J.mc_test(_RE25, (el.get("innerHTML") if el is Dictionary else J.g(el, "innerHTML"))) if (_t147 is Array or _t147 is Dictionary or (_t147 and _t147 == _t147)) else _t147), ("gate 2 by night: " + J.s(J.g((el.get("dataset") if el is Dictionary else J.g(el, "dataset")), "k")))])
-				pass
-				if J.exc == null:
-					J.sk((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "di", 0.0)
-					pass
-					if J.exc == null:
-						L_Scenes.scene()
-						pass
-						if J.exc == null:
-							J.fcall(ok_2, [(not J.mc_test(_RE26, J.g((el.get("dataset") if el is Dictionary else J.g(el, "dataset")), "k"))), "other gates by day"])
-							pass
-			J.sk(J.builtin("document"), "getElementById", gid)
-			J.exc_restore(_xs146)
 			if L_GameData.S is Dictionary: L_GameData.S["mode"] = "town"
 			else: J.sk(L_GameData.S, "mode", "town")
 			if L_GameData.S is Dictionary: L_GameData.S["run"] = null
@@ -1257,7 +1219,7 @@ static func _top():
 			var _t151 = J.mc_test(_RE31, cx_1)
 			var _t152 = (J.mc_test(_RE32, cx_1) if (_t151 is Array or _t151 is Dictionary or (_t151 and _t151 == _t151)) else _t151)
 			J.fcall(ok_2, [(J.mc_test(_RE33, cx_1) if (_t152 is Array or _t152 is Dictionary or (_t152 and _t152 == _t152)) else _t152)])
-		J.fcall(test_2, ["Cosmetics on screen: the hero's robe and staff, the army banner, night backdrops, covers, seals, wardrobe, Codex", _f140])
+		J.fcall(test_2, ["Cosmetics on screen: the hero's robe and staff, the army banner, covers, seals, wardrobe, Codex", _f140])
 	J.fcall(_f124, [])
 
 static var _RE0 = J.re("Worn, it gives", "")

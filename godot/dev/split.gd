@@ -2,7 +2,6 @@ extends SceneTree
 # Times a command's rules apart from the page it draws: godot --headless --path godot -s res://dev/split.gd < cmds
 func _init() -> void:
 	L_Order.run_all()
-	if OS.get_environment("LOTD_NORENDER") != "": L_UiInput.render = func(): return null
 	if OS.get_environment("LOTD_NOSAVE") != "": L_GamePlayer.save = func(_a = null): return null
 	while true:
 		var line := OS.read_string_from_stdin(1 << 26)
