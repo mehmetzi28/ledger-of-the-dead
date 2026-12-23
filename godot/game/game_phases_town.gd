@@ -348,14 +348,12 @@ static func splitFoe(e = null):
 static func b100(x = null):
 	return J.m_round((J.n(x) * 100.0))
 
-static func bl(k = null):
-	var _t2 = null
-	if (((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.t((L_GameData.S.get("siege") if L_GameData.S is Dictionary else J.g(L_GameData.S, "siege")))) and J.eq(J.g((L_GameData.S.get("siege") if L_GameData.S is Dictionary else J.g(L_GameData.S, "siege")), "dmg"), k)):
-		_t2 = 0.0
-	else:
-		var _t3 = (J.gi((L_GameData.S.get("build") if L_GameData.S is Dictionary else J.g(L_GameData.S, "build")), k) if J.t(((L_GameData.S.get("build") if L_GameData.S is Dictionary else J.g(L_GameData.S, "build")) if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else L_GameData.S)) else ((L_GameData.S.get("build") if L_GameData.S is Dictionary else J.g(L_GameData.S, "build")) if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else L_GameData.S))
-		_t2 = J.m_max_v([0.0, J.add((J.n((_t3 if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else 0.0)) - (1.0 if (((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.t((L_GameData.S.get("unpaid") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unpaid")))) and J.t(J.gi((L_GameData.S.get("unpaid") if L_GameData.S is Dictionary else J.g(L_GameData.S, "unpaid")), k))) else 0.0)), L_GameResearch.rsBl(k))])
-	return _t2
+static func bl(k = null) -> float:   # a building's working level: none while the siege has it damaged, one less while unpaid
+	var S = L_GameData.S
+	if S != null and J.t(S.get("siege")) and J.eq(S["siege"].get("dmg"), k): return 0.0
+	var lv := J.n(blRaw(k))
+	if S != null and J.t(S.get("unpaid")) and J.t(S["unpaid"].get(k)): lv -= 1.0
+	return maxf(0.0, lv + J.n(L_GameResearch.rsBl(k)))
 
 static func buildCost(k = null):
 	var _f1 = func(c = null):
@@ -1570,9 +1568,10 @@ static func enchant(u = null, line = null):
 	J.fcall(L_Scenes.sfx, ["level"])
 	return true
 
-static func blRaw(k = null):
-	var _t1 = (J.gi((L_GameData.S.get("build") if L_GameData.S is Dictionary else J.g(L_GameData.S, "build")), k) if J.t(((L_GameData.S.get("build") if L_GameData.S is Dictionary else J.g(L_GameData.S, "build")) if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else L_GameData.S)) else ((L_GameData.S.get("build") if L_GameData.S is Dictionary else J.g(L_GameData.S, "build")) if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else L_GameData.S))
-	return (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else 0.0)
+static func blRaw(k = null):   # the level it was built to
+	var S = L_GameData.S
+	var v = S["build"].get(k) if S != null and J.t(S.get("build")) else null
+	return v if J.t(v) else 0.0
 
 static func sg():
 	if not J.t((L_GameData.S.get("siege") if L_GameData.S is Dictionary else J.g(L_GameData.S, "siege"))):

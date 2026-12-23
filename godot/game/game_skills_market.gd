@@ -1258,13 +1258,13 @@ static func hasTrait(m = null, t = null):   # not unwoken, not read away, and ca
 	if J.t(m.get("unw") if md else J.g(m, "unw")): return false
 	var rd = m.get("read") if md else J.g(m, "read")
 	if J.t(rd) and (J.eq(rd, t) or _cmp_has(rd, t)): return false
-	var tr = m.get("traits") if md else J.g(m, "traits")
-	if J.t(tr):
-		if J.mc_includes(tr, t): return true
-		if tr is Array:
-			for x in tr:
+	var own = m.get("traits") if md else J.g(m, "traits")
+	if J.t(own):
+		if J.mc_includes(own, t): return true
+		if own is Array:
+			for x in own:
 				if _cmp_has(x, t): return true
-		elif J.mc_some(tr, func(x = null): return _cmp_has(x, t)): return true
+		elif J.mc_some(own, func(x = null): return _cmp_has(x, t)): return true
 	return L_GameAbbey.ledgerBless(m, t)
 
 static func _cmp_has(x, t) -> bool:   # x is a compound trait that holds t
@@ -1353,10 +1353,9 @@ static func roleMarks(r = null):
 		return J.eq(J.g(J.gi(MARK, k), "role"), r)
 	return J.mc_filter(MARK_IDS, _f1)
 
-static func markLv(m = null, k = null):
-	var _f1 = func(x = null):
-		return J.eq(x, k)
-	return L_GamePhyl.formMark((J.length_(J.mc_filter((m.get("marks") if m is Dictionary else J.g(m, "marks")), _f1)) if ((m is Array or m is Dictionary or (m and m == m)) and J.call_static("Array", "isArray", [(m.get("marks") if m is Dictionary else J.g(m, "marks"))])) else 0.0))
+static func markLv(m = null, k = null):   # how many times a minion carries mark k
+	var marks = m.get("marks") if J.t(m) else null
+	return L_GamePhyl.formMark(float(marks.count(k)) if marks is Array else 0.0)
 
 static func markV(m = null, k = null):
 	return (J.n(markLv(m, k)) * J.n(J.g(J.gi(MARK, k), "v")))

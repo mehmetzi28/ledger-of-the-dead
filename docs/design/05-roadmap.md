@@ -49,7 +49,7 @@ for a gap: **O10** (pictures) needs lane B free, and **C1** (safe saves) went in
 | 2 | O3 town | B1 gates and valley (done), B2 town and market (done) | C2 balance leftovers |
 | 3 | O4 gate rooms, O5 nature | B3 army (done), B4 hero and gear (done) | C3 bug hunt 6 (done) |
 | 4 | O6 bodies, O7 creatures and bosses | B5 Ledger and Codex (done), B6 town houses (done) | C4 speed check |
-| 5 | O8 clips, O9 effects | B7 fewer clicks (done), B8 one hand for text (done) | C5 plain GDScript (fills gaps) |
+| 5 | O8 clips, O9 effects | B7 fewer clicks (done), B8 one hand for text (done) | C5 plain GDScript (done) |
 | 6 | O10 pictures, O11 packs out | (free for O10) | C6 last bug hunt, then C7 Mehmet plays |
 
 After steps 2, 4 and 6, build a fresh Windows .exe on Mehmet's PC, so the new art is judged in play and its real frame
@@ -103,7 +103,7 @@ Mehmet named "Menus and text" the weakest part and chose to **redesign the layou
 | **C2** | **Balance leftovers** | after R114: evening gold from day 81 (8-10k, target 10-20k), the abbey opening in 7 of 8 games (target half), sieges held 91% (B19); the rival too easy in early gates and nearly unbeatable in the Hollow Cathedral (B18). Re-measure the "each system off" table a few switches at a time | B18 and B19 closed with 24 bots |
 | **C3** | **Bug hunt 6** (done) | after the first screen and town rounds: rules fuzz on day 26, day 101 and New Game+, real clicks on every rebuilt page, every room and town state looked at in both languages | nothing open; each fix has a test |
 | **C4** | **Speed check** | new bodies are heavier. Measure on Mehmet's PC (165-390 fps before) and with Low and Medium; shorten the slowest first looks at big pages | no place slower than 10% under the old numbers; Low still runs on a weak laptop |
-| **C5** | **Plain GDScript** | the hottest translated rules rewritten as typed code, with identical bot output. Invisible to the player, so it only fills gaps | several small PRs |
+| **C5** | **Plain GDScript** (done) | the hottest translated rules rewritten as typed code, with identical bot output. Invisible to the player, so it only fills gaps | several small PRs |
 | **C6** | **Last bug hunt** | a full pass after O11: whole games from day 1 with the guide on, New Game+, sieges, all bosses, old saves | a clean run of everything in CI and by hand |
 | **C7** | **Mehmet plays** | no human has logged a game (G50, B6). A few days with the play log on; the bot replays it | his list of what still feels wrong becomes the next roadmap |
 
@@ -163,6 +163,7 @@ Phase 11 rounds join this table as they merge.
 | One hand for text | B8 | PRNUM | fifteen sizes of text are six (13 to 28), and the small grey is a readable 7 : 1; on the day-101 save 661 texts were too small, too faint or cut off at 1366x768, and 624 in Turkish at 130%: now none, held by a check in CI (`dev/textcheck.gd`). The Heartforge's swap is two rows of tiles, the line to give up and the line to put in. Every Turkish line was read: one word per thing (minion is always *hizmetkâr*, skill *yetenek*, run *koşu*), about 750 lines changed, names of places, foes and items in English throughout, and numbers, percentages, dates and capitals written the Turkish way; no rule changes |
 | Fewer clicks | B7 | #242 | 1 to 5 open the homes, Shift and a number their pages, Enter presses what the page is for, Space raises, and every fight tile but Flee has a key. A page reopens as it was left, scroll and all, checked on all 30. The Board, which no Godot page drew (orders could not be taken nor bounties claimed), opens over the page from the goals and the dawn. The War table suggests a squad and remembers the last one, one press fills the belt, one sends every body to the Reserve when the army is full, and leaving the dawn closes it. Goals are shown whole. A normal two days: 64 presses to 50 on the day-101 save, 60 to 43 on day 26, and those without a key 56 to 4 and 47 to 4 (`dev/presses.gd`); no rule changes |
 | Bug hunt 6 | C3 | #239 | random play, real clicks and a look at every room and town state after the rebuilds: the army cap holds when the Crypt is unpaid or burns with squads out, the Successor's count and a squad's road event survive a load, no banner hangs over the town, about 20 unreachable Turkish lines are back (a test checks every entry) and the test runner fails when no test ran |
+| Plain GDScript | C5 | #244, #245 | the page reader and its styles, the foes' kits with their echoes, a blow on a foe, the gear, building and title numbers are typed code; bot games, random play and every page come out the same |
 
 ## Ride-alongs
 
