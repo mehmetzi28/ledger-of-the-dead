@@ -356,9 +356,9 @@ static func _top():
 				else: J.sk(L_UiIcons.ui, "tab", "titles")
 				var h_3 = J.fcall(renderAll, ["titles"])
 				J.fcall(ok, [J.mc_test(_RE1, h_3)])
-				J.fcall(ok, [J.mc_test(_RE2, h_3)])
+				J.fcall(ok, [LT_GameTests.says(h_3, ["Ashwalker", "When worn"])])
 				var _t31 = J.mc_test(_RE3, h_3)
-				J.fcall(ok, [(J.mc_test(_RE4, h_3) if (_t31 is Array or _t31 is Dictionary or (_t31 and _t31 == _t31)) else _t31)])
+				J.fcall(ok, [LT_GameTests.says(h_3, ["Inscribed titles"])])
 			return J.fcall(J.get_global("steps"), [["flawless clears and last-breath wins are recognised", _f29], ["the Titles page shows every bonus and what you wear", _f30]])
 		J.fcall(test, ["Titles: flawless clears and last-breath wins are recognised; the Titles page shows every bonus and what you wear", _f28])
 		var _f32 = func():
@@ -606,7 +606,7 @@ static func _top():
 			J.mcall(L_UiInput.ACTIONS, "ttfam", [L_GameCollection.famOf((L_GamePlayer.TITLE.get("tw200") if L_GamePlayer.TITLE is Dictionary else J.g(L_GamePlayer.TITLE, "tw200")))])
 			h_4 = J.fcall(renderAll, ["earned"])
 			J.fcall(ok, [J.mc_includes(h_4, "Lord of the Abyss"), "revealed once earned"])
-			J.fcall(ok, [J.mc_test(_RE6, h_4)])
+			J.fcall(ok, [LT_GameTests.says(h_4, ["Unique"])])
 		J.fcall(test, ["Titles: six rarities; rarer ones give bigger bonuses, and Epic and rarer stay hidden until earned", _f65])
 		var _f70 = func(n_4 = null):
 			if L_GameData.S is Dictionary: L_GameData.S["ti"] = ((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")) if J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) else {})
@@ -1007,7 +1007,7 @@ static func _top():
 			var h_8 = J.fcall(renderAll_1, ["coll"])
 			var _t108 = J.mc_test(_RE4, h_8)
 			var _t109 = (J.mc_test(_RE14, h_8) if (_t108 is Array or _t108 is Dictionary or (_t108 and _t108 == _t108)) else _t108)
-			J.fcall(ok_1, [(J.mc_test(_RE3, h_8) if (_t109 is Array or _t109 is Dictionary or (_t109 and _t109 == _t109)) else _t109), "titles"])
+			J.fcall(ok_1, [LT_GameTests.says(h_8, ["Inscribed titles", "Tower and Rift"]), "titles"])
 			J.fcall(ok_1, [J.mc_includes(h_8, "insc-l"), "the hero card"])
 			J.mcall(L_UiInput.ACTIONS, "collsub", ["ms"])
 			h_8 = J.fcall(renderAll_1, ["ms"])
@@ -1041,7 +1041,7 @@ static func _top():
 				return J.g(J.gi(L_GameCollection.MILESTONES, k_10), "unit")
 			var _f122 = func(k_11 = null):
 				return J.g(J.gi(L_GameCollection.MILESTONES, k_11), "rew")
-			var lines = J.mc_concat(J.fcall(strip, [J.add(J.add(L_UiLedger.inscHTML(), L_UiLedger.milestonesHTML()), L_UiCodex.codexSection("collection"))]), J.mc_map(L_GameCollection.FAM_IDS, _f118), J.mc_map(L_GameCollection.FAM_IDS, _f119), J.mc_map(L_GameCollection.MS_IDS, _f120), J.mc_map(L_GameCollection.MS_IDS, _f121), J.mcall([], "concat", J.concat_all([J.to_array(J.mc_map(L_GameCollection.MS_IDS, _f122))])))
+			var lines = J.mc_concat(J.fcall(strip, [J.add(J.add(LT_GameTests.shown(L_UiLedger.inscHTML()), LT_GameTests.shown(L_UiLedger.milestonesHTML())), L_UiCodex.codexSection("collection"))]), J.mc_map(L_GameCollection.FAM_IDS, _f118), J.mc_map(L_GameCollection.FAM_IDS, _f119), J.mc_map(L_GameCollection.MS_IDS, _f120), J.mc_map(L_GameCollection.MS_IDS, _f121), J.mcall([], "concat", J.concat_all([J.to_array(J.mc_map(L_GameCollection.MS_IDS, _f122))])))
 			for s_3 in J.iter(lines):
 				if not J.mc_has(names, s_3):
 					var _t123 = (not J.eq(J.fcall(tr_, [s_3]), s_3))
@@ -1192,9 +1192,9 @@ static func _top():
 				J.fcall(ok_2, [((not J.mc_test(_RE21, b_3)) if (_t142 is Array or _t142 is Dictionary or (_t142 and _t142 == _t142)) else _t142), ("banner " + J.s(id_8))])
 				pass
 			J.fcall(eq_2, [L_UiPanels.bannerSVG("nope"), ""])
-			J.fcall(eq_2, [L_UiPanels.armyBannerHTML(), ""])
+			J.fcall(eq_2, [LT_GameTests.shown(L_UiPanels.armyBannerHTML()), ""])
 			L_GameCollection.cosWear("banner", "ash")
-			J.fcall(ok_2, [J.mc_test(_RE23, L_UiPanels.armyBannerHTML())])
+			J.fcall(ok_2, [J.mc_test(_RE23, LT_GameTests.shown(L_UiPanels.armyBannerHTML()))])
 			J.fcall(arena_2, [[J.fcall(foe_2, [{"hp": 1000000.0}])]])
 			J.fcall(ok_2, [J.mc_test(_RE23, J.fcall(renderAll_2, ["battle banner"])), "the banner flies in battle"])
 			if L_GameData.S is Dictionary: L_GameData.S["mode"] = "town"
@@ -1207,14 +1207,14 @@ static func _top():
 			var h_9 = J.fcall(renderAll_2, ["wardrobe"])
 			var _t148 = J.mc_test(_RE27, h_9)
 			var _t149 = (J.mc_test(_RE28, h_9) if (_t148 is Array or _t148 is Dictionary or (_t148 and _t148 == _t148)) else _t148)
-			J.fcall(ok_2, [(J.mc_test(_RE29, h_9) if (_t149 is Array or _t149 is Dictionary or (_t149 and _t149 == _t149)) else _t149)])
+			J.fcall(ok_2, [LT_GameTests.says(h_9, ["Cosmetics", "Locked"])])
 			J.mcall(L_UiInput.ACTIONS, "coswear", ["robe|drowned"])
 			J.fcall(eq_2, [L_GameCollection.cosOf("robe"), null, "take off from the wardrobe"])
 			J.mcall(L_UiInput.ACTIONS, "coswear", ["robe|drowned"])
 			J.fcall(eq_2, [L_GameCollection.cosOf("robe"), "drowned"])
 			J.mcall(L_UiInput.ACTIONS, "collsub", ["tt"])
-			var _t150 = J.mc_test(_RE30, L_UiPanels.sealsHTML())
-			J.fcall(ok_2, [(J.mc_includes(L_UiPanels.sealsHTML(), "Army family complete") if (_t150 is Array or _t150 is Dictionary or (_t150 and _t150 == _t150)) else _t150), "seals"])
+			var _t150 = J.mc_test(_RE30, LT_GameTests.shown(L_UiPanels.sealsHTML()))
+			J.fcall(ok_2, [(J.mc_includes(LT_GameTests.shown(L_UiPanels.sealsHTML()), "Army family complete") if (_t150 is Array or _t150 is Dictionary or (_t150 and _t150 == _t150)) else _t150), "seals"])
 			var cx_1 = J.fcall(cdx_2, ["collection"])
 			var _t151 = J.mc_test(_RE31, cx_1)
 			var _t152 = (J.mc_test(_RE32, cx_1) if (_t151 is Array or _t151 is Dictionary or (_t151 and _t151 == _t151)) else _t151)

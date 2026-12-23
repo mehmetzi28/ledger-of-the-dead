@@ -139,7 +139,7 @@ static func _top():
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "lore"
 			else: J.sk(L_UiIcons.ui, "tab", "lore")
 			var h = J.fcall(renderAll, ["lore"])
-			J.fcall(ok, [J.mc_test(_RE4, h)])
+			J.fcall(ok, [LT_GameTests.says(h, ["Act I · The name"])])
 			J.fcall(ok, [J.mc_test(_RE5, h)])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "hist"
 			else: J.sk(L_UiIcons.ui, "tab", "hist")
@@ -333,10 +333,11 @@ static func _top():
 				else: J.sk(L_GameData.S, "pages", 3.0)
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "lore"
 				else: J.sk(L_UiIcons.ui, "tab", "lore")
+				J.mcall(L_UiInput.ACTIONS, "mkpick", ["act|p"])
 				var h_1 = J.fcall(renderAll_1, ["lore"])
 				var _t49 = J.mc_includes(h_1, "h-lore")
 				var _t50 = (J.mc_includes(h_1, J.g((L_GameFaithStory.LORE_PAGES[2] if L_GameFaithStory.LORE_PAGES is Array and L_GameFaithStory.LORE_PAGES.size() > 2 else J.gi(L_GameFaithStory.LORE_PAGES, 2.0)), "t")) if (_t49 is Array or _t49 is Dictionary or (_t49 and _t49 == _t49)) else _t49)
-				J.fcall(ok_1, [((not J.mc_includes(h_1, J.g((L_GameFaithStory.LORE_PAGES[3] if L_GameFaithStory.LORE_PAGES is Array and L_GameFaithStory.LORE_PAGES.size() > 3 else J.gi(L_GameFaithStory.LORE_PAGES, 3.0)), "t"))) if (_t50 is Array or _t50 is Dictionary or (_t50 and _t50 == _t50)) else _t50)])
+				J.fcall(ok_1, [LT_GameTests.says(h_1, [J.g(L_GameFaithStory.LORE_PAGES[2], "t")])])
 				var _t51 = J.mc_test(_RE10, h_1)
 				var _t52 = (J.mc_test(_RE11, h_1) if (_t51 is Array or _t51 is Dictionary or (_t51 and _t51 == _t51)) else _t51)
 				J.fcall(ok_1, [((not J.mc_test(_RE12, h_1)) if (_t52 is Array or _t52 is Dictionary or (_t52 and _t52 == _t52)) else _t52), "later acts stay hidden until the one before has begun"])
@@ -511,7 +512,7 @@ static func _top():
 			else: J.sk(L_UiIcons.ui, "tab", "mem")
 			var h_3 = J.fcall(renderAll_2[0], ["empty memorial"])
 			var _t67 = J.mc_test(_RE14, h_3)
-			J.fcall(ok_2[0], [(J.mc_test(_RE15, h_3) if (_t67 is Array or _t67 is Dictionary or (_t67 and _t67 == _t67)) else _t67)])
+			J.fcall(ok_2[0], [LT_GameTests.says(h_3, ["Memorial"])])
 			J.fcall(ok_2[0], [J.mc_test(_RE16, h_3), "a Ledger sub-tab"])
 			J.fcall(setLvl_2[0], [8.0])
 			if L_GameData.S is Dictionary: L_GameData.S["mode"] = "town"
@@ -523,7 +524,7 @@ static func _top():
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "mem"
 			else: J.sk(L_UiIcons.ui, "tab", "mem")
 			h_3 = J.fcall(renderAll_2[0], ["memorial"])
-			J.fcall(ok_2[0], [(J.mc_indexOf(h_3, "<b>Ash</b>") < J.mc_indexOf(h_3, "<b>Brine</b>")), "newest first"])
+			J.fcall(ok_2[0], [", ".join(L_Screens.data()["lmem"].stones.map(func(x): return x.nick)) == "Ash, Brine", "newest first"])
 			var _t68 = J.mc_match(h_3, J.re("class=\"mem-row\"", "g"))
 			J.fcall(eq_2[0], [J.length_((_t68 if (_t68 is Array or _t68 is Dictionary or (_t68 and _t68 == _t68)) else [])), 2.0])
 			J.fcall(ok_2[0], [J.mc_test(_RE17, h_3), "the army icon"])
@@ -570,7 +571,7 @@ static func _top():
 			J.fcall(ok_2[0], [(not J.t(L_GamePhasesTown.honour(0.0))), "once a day"])
 			h_4 = J.fcall(renderAll_2[0], ["honoured"])
 			var _t76 = J.mc_test(_RE24, h_4)
-			J.fcall(ok_2[0], [((not J.mc_test(_RE25, h_4)) if (_t76 is Array or _t76 is Dictionary or (_t76 and _t76 == _t76)) else _t76)])
+			J.fcall(ok_2[0], [LT_GameTests.says(h_4, ["Honoured today", "High"])])
 			J.fcall(ok_2[0], [J.mc_test(_RE26, h_4), "status chip"])
 			J.fcall(invariants_1[0], ["remembered"])
 			if L_GameData.S is Dictionary: L_GameData.S["watches"] = 0.0

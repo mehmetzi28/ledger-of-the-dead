@@ -495,7 +495,7 @@ static func _top():
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["vsel"] = "g3"
 				else: J.sk(L_UiIcons.ui, "vsel", "g3")
 				var h_1 = J.fcall(renderAll_1, ["far"])
-				J.fcall(ok_1, [J.mc_test(_RE0, h_1), "the Enter button is shut"])
+				J.fcall(ok_1, [LT_GameTests.says(h_1, ["Too far for the watches left today"]), "the Enter button is shut"])
 				if L_GameData.S is Dictionary: L_GameData.S["watches"] = 0.0
 				else: J.sk(L_GameData.S, "watches", 0.0)
 				J.fcall(ok_1, [(not J.t(L_GameMap.mapCan("g0"))), "no watches, no walk"])
@@ -699,11 +699,11 @@ static func _top():
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["gsub"] = "open"
 				else: J.sk(L_UiIcons.ui, "gsub", "open")
 				h_4 = J.fcall(renderAll_1, ["list"])
-				J.fcall(ok_1, [J.mc_test(_RE13, h_4), "the list view enters gates"])
+				J.fcall(ok_1, [LT_GameTests.says(h_4, ["Rat Warren"]), "the list view enters gates"])
 				var _f86 = func(c_9 = null):
 					return J.eq((c_9[0] if c_9 is Array and c_9.size() > 0 else J.gi(c_9, 0.0)), "valley")
 				J.fcall(ok_1, [J.mc_some(L_UiCodex.CODEX, _f86)])
-				var cx = L_UiMap.cxValleyHTML()
+				var cx = LT_GameTests.shown(L_UiMap.cxValleyHTML())
 				var _t87 = J.mc_includes(cx, (("Every " + J.s(L_GameMap.MAP_STEP)) + " steps"))
 				J.fcall(ok_1, [(J.mc_includes(cx, (J.s(L_GameMap.MAP_GY_REST) + " days")) if (_t87 is Array or _t87 is Dictionary or (_t87 and _t87 == _t87)) else _t87), "from the constants"])
 				var _f88 = func(t_1 = null):
@@ -865,7 +865,7 @@ static func _top():
 					else: J.sk(L_UiIcons.ui, "vsel", id_14)
 					var h_5 = J.fcall(renderAll_2, [("site " + J.s(id_14))])
 					var _t115 = J.mc_includes(h_5, ("<h3>" + J.mc_replace(L_GameMap.nodeName(id_14), J.re("'", "g"), "&#39;")))
-					J.fcall(ok_2, [(_t115 if (_t115 is Array or _t115 is Dictionary or (_t115 and _t115 == _t115)) else J.mc_includes(h_5, ("<h3>" + J.s(L_GameMap.nodeName(id_14))))), ("card " + J.s(id_14))])
+					J.fcall(ok_2, [LT_GameTests.says(h_5, ["The Crossroads"]), ("card " + J.s(id_14))])
 					pass
 			var _f116 = func():
 				J.fcall(all, [])
@@ -1761,7 +1761,7 @@ static func _top():
 				for s_6 in J.iter(["Standing", "This week's favor", "They will not deal with you", "Escort the cart: a fight on the road", "Pay tribute: 750 gold, standing +5", "Greyhollow: your standing is now Friendly (a favor done)", "You pay Miller's Ford a tribute of 750 gold. They take it, and remember it.", "The villages"]):
 					J.fcall(ok_3, [(not J.eq(J.fcall(tr_2, [s_6]), s_6)), ("tr " + J.s(s_6))])
 					pass
-				var h_8 = L_UiMap.cxVillagesHTML()
+				var h_8 = LT_GameTests.shown(L_UiMap.cxVillagesHTML())
 				for v_5 in J.iter(L_GameVillages.VIL_IDS):
 					J.fcall(ok_3, [J.mc_includes(h_8, J.mc_replace(J.g(J.gi(L_GameVillages.VILLAGES, v_5), "name"), J.re("'", "g"), "'"))])
 					pass
@@ -2125,7 +2125,7 @@ static func _top():
 				var _t306 = (not J.eq(J.fcall(tr_2, [s_7]), s_7))
 				J.fcall(ok_3, [(_t306 if (_t306 is Array or _t306 is Dictionary or (_t306 and _t306 == _t306)) else J.mc_startsWith(s_7, "Ser")), ("tr " + J.s(s_7))])
 				pass
-			var h_9 = L_UiMap.cxVillagesHTML()
+			var h_9 = LT_GameTests.shown(L_UiMap.cxVillagesHTML())
 			var _t307 = J.mc_includes(h_9, "Raiding")
 			var _t308 = (J.mc_includes(h_9, "Allegiance") if (_t307 is Array or _t307 is Dictionary or (_t307 and _t307 == _t307)) else _t307)
 			J.fcall(ok_3, [(J.mc_includes(h_9, L_GameVillages.KNIGHT_NICK) if (_t308 is Array or _t308 is Dictionary or (_t308 and _t308 == _t308)) else _t308)])
@@ -2616,8 +2616,8 @@ static func _top():
 			J.fcall(ok_4, [(L_GameSpokes.expCommander({"units": []}) == null)])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "town"
 			else: J.sk(L_UiIcons.ui, "tab", "town")
-			var _t366 = J.mc_test(_RE40, L_UiTown.apprHTML())
-			J.fcall(ok_4, [(J.mc_test(_RE41, L_UiTown.apprHTML()) if (_t366 is Array or _t366 is Dictionary or (_t366 and _t366 == _t366)) else _t366)])
+			var _t366 = J.mc_test(_RE40, LT_GameTests.shown(L_UiTown.apprHTML()))
+			J.fcall(ok_4, [(J.mc_test(_RE41, LT_GameTests.shown(L_UiTown.apprHTML())) if (_t366 is Array or _t366 is Dictionary or (_t366 and _t366 == _t366)) else _t366)])
 		J.fcall(test_4, ["Spokes: the apprentices hold the crypt, train in the Pit and, ordained, lead an expedition, each only in its condition", _f360])
 		var _f367 = func():
 			var _f368 = func():
@@ -2860,7 +2860,7 @@ static func _top():
 			J.fcall(ok_5, [J.ge(L_GamePlayer.T_("nemPit"), 1.0)])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "army"
 			else: J.sk(L_UiIcons.ui, "tab", "army")
-			J.fcall(ok_5, [J.mc_test(_RE53, L_UiMap.spkPitHTML())])
+			J.fcall(ok_5, [J.mc_test(_RE53, LT_GameTests.shown(L_UiMap.spkPitHTML()))])
 		J.fcall(test_5, ["Spokes Pit: a nemesis slain with a Soul in hand goes to the Pit when you say so; it calls you weekly and dies at its third loss", _f388])
 		var _f394 = func():
 			var _f395 = func():
@@ -3345,8 +3345,8 @@ static func _top():
 			J.fcall(ok_6, [L_GameWx.wxSeen()])
 			J.fcall(ok_6, [J.mc_includes(L_GameWx.wxDawnLine(), ("Tomorrow: " + J.s(L_GameWx.wxName(L_GameWx.wxOf(27.0)))))])
 			J.fcall(ok_6, [J.mc_includes(L_GameWx.wxDawnLine(), "High Sun begins")])
-			var _t438 = J.mc_includes(L_UiCodex.wxCxHTML(), "Long Dark")
-			J.fcall(ok_6, [(J.mc_includes(L_UiCodex.wxCxHTML(), "Blood rain") if (_t438 is Array or _t438 is Dictionary or (_t438 and _t438 == _t438)) else _t438)])
+			var _t438 = J.mc_includes(LT_GameTests.shown(L_UiCodex.wxCxHTML()), "Long Dark")
+			J.fcall(ok_6, [(J.mc_includes(LT_GameTests.shown(L_UiCodex.wxCxHTML()), "Blood rain") if (_t438 is Array or _t438 is Dictionary or (_t438 and _t438 == _t438)) else _t438)])
 			if L_GameData.S is Dictionary: L_GameData.S["day"] = 25.0
 			else: J.sk(L_GameData.S, "day", 25.0)
 			var n0_3 = L_GamePlayer.T_("seasons")
@@ -3532,7 +3532,7 @@ static func _top():
 			L_GamePlayer.closeDay0()
 			J.fcall(eq_6, [(L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), 38.0])
 			J.fcall(ok_6, [J.mc_includes(J.fcall(renderAll_6, ["festival"]), "Midsummer Pyres")])
-			var h_16 = L_UiCodex.wxCxHTML()
+			var h_16 = LT_GameTests.shown(L_UiCodex.wxCxHTML())
 			var _t449 = J.mc_includes(h_16, "Festivals")
 			var _t450 = (J.mc_includes(h_16, "Scarecrow-thing") if (_t449 is Array or _t449 is Dictionary or (_t449 and _t449 == _t449)) else _t449)
 			J.fcall(ok_6, [(J.mc_includes(h_16, "Frost-wight") if (_t450 is Array or _t450 is Dictionary or (_t450 and _t450 == _t450)) else _t450)])

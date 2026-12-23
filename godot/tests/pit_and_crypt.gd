@@ -226,6 +226,7 @@ static func _top():
 			else: J.sk(L_UiIcons.ui, "tab", "army")
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["pitSel"] = [(m_2.get("uid") if m_2 is Dictionary else J.g(m_2, "uid"))]
 			else: J.sk(L_UiIcons.ui, "pitSel", [(m_2.get("uid") if m_2 is Dictionary else J.g(m_2, "uid"))])
+			L_UiIcons.ui["tab"] = "pit"
 			var h = J.fcall(renderAll, ["pit"])
 			if J.t(L_GamePit.pitOpen()):
 				var _t32 = J.mc_includes(h, "The Bone Pit")
@@ -760,6 +761,7 @@ static func _top():
 			J.del(a_5, "post")
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "army"
 			else: J.sk(L_UiIcons.ui, "tab", "army")
+			L_UiIcons.ui["tab"] = "crypt"
 			var h_1 = J.fcall(renderAll_1, ["crypt"])
 			var _t109 = J.mc_includes(h_1, "The crypt beneath")
 			var _t110 = (J.mc_includes(h_1, "data-a=\"cradd\"") if (_t109 is Array or _t109 is Dictionary or (_t109 and _t109 == _t109)) else _t109)

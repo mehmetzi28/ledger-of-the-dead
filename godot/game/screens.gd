@@ -1174,10 +1174,10 @@ static func doors_place() -> Variant:
 			if J.t(sight) and J.t(L_):
 				for e in J.iter(L_):
 					var af := []
-					for a in J.iter(J.bor(J.g(e, "aff"), [])): af.append(tx(J.g(J.gi(L_GamePhasesTown.AFFIX, a), "name")))
+					for a in (J.iter(J.g(e, "aff")) if J.t(J.g(e, "aff")) else []): af.append(tx(J.g(J.gi(L_GamePhasesTown.AFFIX, a), "name")))
 					if J.t(L_GameKits.kitOf(e)) and J.ge(L_GameGateRules.knowLv(e), 1.0): af.append(tx(J.g(J.gi(L_GameKits.KITS, L_GameKits.kitOf(e)), "name")))
 					o.foes.append({"name": tx(J.g(e, "name")), "elite": J.t(J.g(e, "elite")), "aff": af,
-						"ic": _ic(L_UiIcons.ico(J.bor(J.g(e, "base"), J.g(e, "name")), J.bor(J.g(e, "rankI"), di), e)),
+						"ic": _ic(L_UiIcons.ico(J.g(e, "base") if J.t(J.g(e, "base")) else J.g(e, "name"), J.g(e, "rankI") if J.t(J.g(e, "rankI")) else di, e)),
 						"row": tx("Front row" if J.eq(L_GameGateRules.rowOf(e), "f") else "Back row") if J.gt(sight, 1.0) else "",
 						"lvl": int(J.n(J.g(e, "lvl"))) if J.gt(sight, 1.0) else 0})
 		doors.append(o)

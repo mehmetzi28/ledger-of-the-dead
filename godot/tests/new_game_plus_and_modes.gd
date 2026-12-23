@@ -433,7 +433,7 @@ static func _top():
 				else: J.sk(L_GameData.S, "ti", {"clr": {"5": 1.0}})
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "settings"
 				else: J.sk(L_UiIcons.ui, "tab", "settings")
-				var h = L_UiPanels.ngpHTML()
+				var h = LT_GameTests.shown(L_UiPanels.ngpHTML())
 				var _t33 = J.mc_test(_RE1, h)
 				J.fcall(ok_1, [(J.mc_test(_RE2, h) if (_t33 is Array or _t33 is Dictionary or (_t33 and _t33 == _t33)) else _t33)])
 				var o_1 = L_GameAsc.ascOffer()
@@ -583,8 +583,8 @@ static func _top():
 			J.fcall(eq_1, [L_GameAsc.rwTro({"rwv": 1.0}), L_GameAsc.RW_TRO])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
 			else: J.sk(L_UiIcons.ui, "tab", "gates")
-			J.fcall(ok_1, [J.mc_test(_RE7, L_UiValley.gateHTML(G_)), "the seal"])
-			J.fcall(ok_1, [(not J.mc_test(_RE7, L_UiValley.gateHTML(J.mod(J.add(G_, 1.0), L_GameData.GATE_N))))])
+			J.fcall(ok_1, [J.mc_test(_RE7, LT_GameTests.shown(L_UiValley.gateHTML(G_))), "the seal"])
+			J.fcall(ok_1, [(not J.mc_test(_RE7, LT_GameTests.shown(L_UiValley.gateHTML(J.mod(J.add(G_, 1.0), L_GameData.GATE_N)))))])
 			var t0 = L_GamePlayer.T_("rewritten")
 			L_GameAsc.rwCleared((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")))
 			J.fcall(eq_1, [L_GamePlayer.T_("rewritten"), J.add(t0, 1.0)])
@@ -700,7 +700,7 @@ static func _top():
 			else: J.sk(L_GameData.S, "ti", {"clr": {"5": 1.0}})
 			if L_GameData.S is Dictionary: L_GameData.S["build"] = {"crypt": 2.0}
 			else: J.sk(L_GameData.S, "build", {"crypt": 2.0})
-			J.fcall(ok_1, [J.mc_test(_RE8, L_UiPanels.ngpHTML()), "the page offers carries"])
+			J.fcall(ok_1, [J.mc_test(_RE8, LT_GameTests.shown(L_UiPanels.ngpHTML())), "the page offers carries"])
 		J.fcall(test_1, ["Ascension: carries: a trait for the first raise, a building at level 2, a Riftborn piece at half depth, a heartforged piece at 70%", _f56])
 		var _f67 = func():
 			J.fcall(fresh_1, [30.0])
@@ -1348,7 +1348,7 @@ static func _top():
 			else: J.sk(L_UiIcons.ui, "ngcode", L_GamePlaylog.chEncode(9.0, true, {"foeHp": 60.0, "foeAtk": 100.0, "raise": 100.0, "gold": 100.0, "siege": 0.0}))
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["ng"] = {"mode": "code"}
 			else: J.sk(L_UiIcons.ui, "ng", {"mode": "code"})
-			var lines = J.mc_concat(J.fcall(strip, [J.add(J.add(J.add(J.add(J.add(L_UiLedger.playHTML(), L_UiLedger.challengeRecHTML()), L_UiLedger.plogRecHTML()), L_UiPanels.ngModesHTML()), L_UiCodex.codexSection("codes")), L_UiCodex.codexSection("playlog"))]), [J.g((L_GameModes.NG_MODES.get("code") if L_GameModes.NG_MODES is Dictionary else J.g(L_GameModes.NG_MODES, "code")), "name"), J.g((L_GameModes.NG_MODES.get("code") if L_GameModes.NG_MODES is Dictionary else J.g(L_GameModes.NG_MODES, "code")), "desc")], L_GamePlaylog.CH_SEEDED)
+			var lines = J.mc_concat(J.fcall(strip, [J.add(J.add(J.add(J.add(J.add(LT_GameTests.shown(L_UiLedger.playHTML()), LT_GameTests.shown(L_UiLedger.challengeRecHTML())), LT_GameTests.shown(L_UiLedger.plogRecHTML())), LT_GameTests.shown(L_UiPanels.ngModesHTML())), L_UiCodex.codexSection("codes")), L_UiCodex.codexSection("playlog"))]), [J.g((L_GameModes.NG_MODES.get("code") if L_GameModes.NG_MODES is Dictionary else J.g(L_GameModes.NG_MODES, "code")), "name"), J.g((L_GameModes.NG_MODES.get("code") if L_GameModes.NG_MODES is Dictionary else J.g(L_GameModes.NG_MODES, "code")), "desc")], L_GamePlaylog.CH_SEEDED)
 			var _f134 = func(D_ = null):
 				return (D_.get("name") if D_ is Dictionary else J.g(D_, "name"))
 			var names = J.mc_concat(["Tunnel Rat", "Normal", J.g((L_GameData.S.get("code") if L_GameData.S is Dictionary else J.g(L_GameData.S, "code")), "c"), (L_UiIcons.ui.get("ngcode") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "ngcode"))], J.mc_map(L_GameData.DUNGEONS, _f134))

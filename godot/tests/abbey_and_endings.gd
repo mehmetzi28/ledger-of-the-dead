@@ -871,7 +871,7 @@ static func _top():
 			else: J.sk(L_UiIcons.ui, "tab", "rec")
 			var _t96 = J.mc_test(_RE24, J.fcall(renderAll_2[0], ["rec"]))
 			J.fcall(ok_2[0], [(J.mc_test(_RE25, J.fcall(renderAll_2[0], ["rec2"])) if (_t96 is Array or _t96 is Dictionary or (_t96 and _t96 == _t96)) else _t96)])
-			J.fcall(ok_2[0], [J.mc_test(_RE26, L_UiPanels.ngpHTML())])
+			J.fcall(ok_2[0], [J.mc_test(_RE26, LT_GameTests.shown(L_UiPanels.ngpHTML()))])
 			var c_4 = L_UiCodex.codexSection("endings")
 			var _t97 = J.mc_includes(c_4, "Of the Many")
 			J.fcall(ok_2[0], [(J.mc_includes(c_4, "Keep writing") if (_t97 is Array or _t97 is Dictionary or (_t97 and _t97 == _t97)) else _t97)])

@@ -278,13 +278,34 @@ static func renderAll(where = null):
 	if town: h += J.s(L_UiPanels.goalsHTML()) + J.s(L_UiPanels.statusHTML())
 	h = shown(h)
 	cleanHTML(h, where)
-	return h.replace("·", "&middot;").replace("→", "&rarr;").replace("−", "&minus;")
+	return h
 
-## A piece of a page with what the native screens in it say and offer.
+## A page, or a piece of one, with what the native screens placed in it say and offer.
 static func shown(h) -> String:
 	var said := PackedStringArray([J.s(h)])
-	_said(L_Screens.data(), said)
-	return "\n".join(said)
+	var data = L_Screens.data() if said[0].contains("<lotdscreen") else null
+	if data is Dictionary:
+		for k in data:
+			if said[0].contains("<lotdscreen k=\"" + str(k) + "\""): _said(data[k], said)
+	return "\n".join(said).replace("·", "&middot;").replace("→", "&rarr;").replace("−", "&minus;")
+
+## Whether a page says all of these words, whatever markup or capitals is around them.
+static func says(page, words: Array) -> bool:
+	var t := _words(J.s(page))
+	return words.all(func(w): return t.contains(_words(J.s(w))))
+
+static func _words(h: String) -> String:
+	h = L_PageReader._re("<svg[\\s\\S]*?</svg>|<[^>]*>").sub(h, "", true)
+	for e in [["&middot;", "·"], ["&rarr;", "→"], ["&minus;", "−"], ["&#39;", "'"], ["&quot;", "\""], ["&lt;", "<"], ["&gt;", ">"], ["&amp;", "&"]]: h = h.replace(e[0], e[1])
+	return h.to_lower()
+
+## The Board, opened over the page.
+static func board_page() -> String:
+	var was = L_UiIcons.ui.get("board")
+	L_UiIcons.ui["board"] = true
+	var h = renderAll("board")
+	L_UiIcons.ui["board"] = was
+	return h
 
 static func _said(v, out: PackedStringArray) -> void:
 	if v is String:

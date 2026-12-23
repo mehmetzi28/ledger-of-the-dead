@@ -132,7 +132,7 @@ static func _top():
 			h = J.fcall(renderAll, ["warned"])
 			var _t18 = J.mc_test(_RE4, h)
 			var _t19 = (J.mc_test(_RE5, h) if (_t18 is Array or _t18 is Dictionary or (_t18 and _t18 == _t18)) else _t18)
-			J.fcall(ok, [(J.mc_test(_RE6, h) if (_t19 is Array or _t19 is Dictionary or (_t19 and _t19 == _t19)) else _t19), "banner with a Codex link"])
+			J.fcall(ok, [LT_GameTests.says(h, ["Read about sieges"]), "banner with a Codex link"])
 			J.fcall(ok, [J.mc_test(_RE7, h)])
 			var _f20 = func(t = null):
 				return J.eq((t.get("id") if t is Dictionary else J.g(t, "id")), "siege")
@@ -377,7 +377,7 @@ static func _top():
 			var h_3 = J.fcall(renderAll, ["town"])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["bsel"] = null
 			else: J.sk(L_UiIcons.ui, "bsel", null)
-			J.fcall(ok, [J.mc_test(_RE24, h_3)])
+			J.fcall(ok, [LT_GameTests.says(h_3, ["a fallen attacker rises for you at each wave after the first, at its level -2"])])
 		J.fcall(test, ["Sieges: building perks: Crypt HP, Ossuary thralls, Altar mana, Forge armor", _f42])
 		var _f47 = func():
 			J.fcall(town, [20.0])
@@ -453,13 +453,13 @@ static func _top():
 				var h_5 = J.fcall(renderAll, ["damaged"])
 				var _t56 = J.mc_test(_RE31, h_5)
 				var _t57 = (J.mc_test(_RE32, h_5) if (_t56 is Array or _t56 is Dictionary or (_t56 and _t56 == _t56)) else _t56)
-				J.fcall(ok, [(J.mc_test(_RE33, h_5) if (_t57 is Array or _t57 is Dictionary or (_t57 and _t57 == _t57)) else _t57)])
+				J.fcall(ok, [LT_GameTests.says(h_5, ["No effect until repaired", "Repair"])])
 				var c_2 = L_GamePhasesTown.repairCost()
 				J.fcall(eq, [c_2, J.m_round((J.n(J.gi(J.gi(L_GamePhasesTown.BUILD_COST, J.m_max_v([0.0, ((J.n(L_GamePhasesTown.blRaw(k)) - 1.0) - J.n((J.g(J.gi(L_GamePhasesTown.BUILD, k), "step") if J.t(J.g(J.gi(L_GamePhasesTown.BUILD, k), "step")) else 0.0)))])), 0.0)) * J.n(L_GamePhasesTown.SIEGE_REPAIR)))])
 				J.sk_acc(L_GameData.S, "gold", c_2)
 				J.mcall(L_UiInput.ACTIONS, "repair", [])
 				J.fcall(eq, [J.g((L_GameData.S.get("siege") if L_GameData.S is Dictionary else J.g(L_GameData.S, "siege")), "dmg"), k, "first press asks"])
-				J.fcall(ok, [J.mc_test(_RE34, J.fcall(renderAll, ["confirm"]))])
+				J.fcall(ok, [LT_GameTests.says(J.fcall(renderAll, ["confirm"]), ["Confirm", "Burned in the last siege"])])
 				J.mcall(L_UiInput.ACTIONS, "repair", [])
 				J.fcall(eq, [J.g((L_GameData.S.get("siege") if L_GameData.S is Dictionary else J.g(L_GameData.S, "siege")), "dmg"), null])
 				J.fcall(eq, [J.g(L_GameData.S, "gold"), 0.0])
@@ -1336,7 +1336,7 @@ static func _top():
 			L_GamePlayer.tally("sieges")
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "town"
 			else: J.sk(L_UiIcons.ui, "tab", "town")
-			J.fcall(ok_2, [J.mc_test(_RE57, J.fcall(renderAll_2, ["town"])), "the Town tab"])
+			J.fcall(ok_2, [LT_GameTests.says(J.fcall(renderAll_2, ["town"]), ["Tier 3: Inquisition"]), "the Town tab"])
 			J.fcall(night_1, [3.0])
 			var h_9 = J.fcall(renderAll_2, ["intro"])
 			var _t166 = J.mc_test(_RE58, h_9)
@@ -1560,7 +1560,7 @@ static func _top():
 			var _t204 = J.mc_test(_RE75, h_11)
 			var _t205 = (J.mc_test(_RE58, h_11) if (_t204 is Array or _t204 is Dictionary or (_t204 and _t204 == _t204)) else _t204)
 			var _t206 = (J.mc_test(_RE76, h_11) if (_t205 is Array or _t205 is Dictionary or (_t205 and _t205 == _t205)) else _t205)
-			J.fcall(ok_2, [(J.mc_test(_RE77, h_11) if (_t206 is Array or _t206 is Dictionary or (_t206 and _t206 == _t206)) else _t206), "the waves with kits"])
+			J.fcall(ok_2, [LT_GameTests.says(h_11, ["Hold a watch for the siege"]), "the waves with kits"])
 			J.fcall(ok_2, [L_GameSiege2.siegeRoadPick("north"), "the wall can be picked the day before"])
 			J.fcall(eq_2, [J.g(L_GamePhasesTown.sg(), "road"), "north"])
 			var _f207 = func(id = null):

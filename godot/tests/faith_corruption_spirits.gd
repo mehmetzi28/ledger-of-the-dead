@@ -396,7 +396,7 @@ static func _top():
 			var h = J.fcall(renderAll, ["pantheon"])
 			var _t25 = J.mc_test(_RE1, h)
 			var _t26 = (J.mc_test(_RE2, h) if (_t25 is Array or _t25 is Dictionary or (_t25 and _t25 == _t25)) else _t25)
-			J.fcall(ok, [(J.mc_includes(h, J.g((L_GamePantheon.FAITH.get("choir") if L_GamePantheon.FAITH is Dictionary else J.g(L_GamePantheon.FAITH, "choir")), "vow")) if (_t26 is Array or _t26 is Dictionary or (_t26 and _t26 == _t26)) else _t26)])
+			J.fcall(ok, [LT_GameTests.says(h, ["Boons", "Never lose a named minion"])])
 			J.fcall(ok, [J.mc_test(_RE3, h)])
 			var c_1 = J.fcall(cdx, ["faith"])
 			var _f27 = func(k = null):
@@ -1275,7 +1275,7 @@ static func _top():
 			var _f128 = func(t_2 = null):
 				return J.eq((t_2[0] if t_2 is Array and t_2.size() > 0 else J.gi(t_2, 0.0)), "phyl")
 			J.fcall(ok_2, [J.mc_some(L_UiCodex.CODEX, _f128), "Codex tab"])
-			J.fcall(ok_2, [J.mc_includes(L_UiPanels.cxPhylHTML(), "What raises it")])
+			J.fcall(ok_2, [J.mc_includes(LT_GameTests.shown(L_UiPanels.cxPhylHTML()), "What raises it")])
 			var _f129 = func(t_3 = null):
 				return J.eq((t_3.get("id") if t_3 is Dictionary else J.g(t_3, "id")), "phyl")
 			J.fcall(ok_2, [J.mc_some(L_GameSkillsMarket.TIPS, _f129)])
@@ -2331,7 +2331,7 @@ static func _top():
 				else: J.sk(L_UiIcons.ui, "tab", "army")
 				var h_10 = J.fcall(renderAll_4, ["army with bonds"])
 				var _t224 = J.mc_includes(h_10, "Bonded: Brine")
-				J.fcall(ok_5, [(J.mc_includes(h_10, "Bonded: Thane") if (_t224 is Array or _t224 is Dictionary or (_t224 and _t224 == _t224)) else _t224), "chips"])
+				J.fcall(ok_5, [LT_GameTests.says(h_10, ["Bonded: Brine", "Bonded: Thane"]), "chips"])
 				var _t225 = J.mc_test(_RE24, h_10)
 				J.fcall(ok_5, [(J.mc_includes(h_10, "Thane &amp; Brine") if (_t225 is Array or _t225 is Dictionary or (_t225 and _t225 == _t225)) else _t225), "Army tab section"])
 				var _d_2 = J.fcall(mkMinion_4, [{"nick": "Dusk"}])

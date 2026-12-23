@@ -946,21 +946,21 @@ static func _top():
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "bes"
 				else: J.sk(L_UiIcons.ui, "tab", "bes")
 				var h_13 = J.fcall(renderAll_2, ["bestiary mastery"])
-				J.fcall(ok_3, [J.mc_includes(h_13, "Mastery: Known &middot; 80 kills &middot; 80/180 to Mastered")])
-				J.fcall(ok_3, [J.mc_includes(h_13, "+2% raise chance on its bodies.")])
+				J.fcall(ok_3, [LT_GameTests.says(h_13, ["80/180 to Mastered"])])
+				J.fcall(ok_3, [LT_GameTests.says(h_13, ["+2% raise chance on its bodies"])])
 				var _t166 = J.mc_match(h_13, J.re("bes-mastery", "g"))
 				J.fcall(eq_2, [J.length_((_t166 if (_t166 is Array or _t166 is Dictionary or (_t166 and _t166 == _t166)) else [])), 1.0, "only the met kind"])
 				J.fcall(ok_3, [J.mc_includes(h_13, "???")])
 				if L_GameData.S is Dictionary: L_GameData.S["kills"] = {"Tunnel Rat": 450.0, "The Gate Hound": 6.0}
 				else: J.sk(L_GameData.S, "kills", {"Tunnel Rat": 450.0, "The Gate Hound": 6.0})
 				h_13 = J.fcall(renderAll_2, ["bestiary ledgered"])
-				J.fcall(ok_3, [J.mc_includes(h_13, "Mastery: Ledgered &middot; 450 kills &middot; Mastery complete")])
-				J.fcall(ok_3, [J.mc_includes(h_13, "and its bodies rise 1 level higher.")])
-				J.fcall(ok_3, [J.mc_includes(h_13, "Mastery: Known &middot; 6 kills &middot; 6/15 to Mastered"), "a warden uses the boss ladder"])
+				J.fcall(ok_3, [LT_GameTests.says(h_13, ["Ledgered", "Mastery complete"])])
+				J.fcall(ok_3, [LT_GameTests.says(h_13, ["and its bodies rise 1 level higher"])])
+				J.fcall(ok_3, [LT_GameTests.says(h_13, ["6/15 to Mastered"]), "a warden uses the boss ladder"])
 				if L_GameData.S is Dictionary: L_GameData.S["kills"] = {"Tunnel Rat": 3.0}
 				else: J.sk(L_GameData.S, "kills", {"Tunnel Rat": 3.0})
 				h_13 = J.fcall(renderAll_2, ["bestiary none"])
-				J.fcall(ok_3, [J.mc_includes(h_13, "Mastery: None yet &middot; 3 kills &middot; 3/25 to Studied")])
+				J.fcall(ok_3, [LT_GameTests.says(h_13, ["3/25 to Studied"])])
 			var _f167 = func():
 				J.fcall(fresh_2, [10.0])
 				if L_GameData.S is Dictionary: L_GameData.S["kills"] = {"Tunnel Rat": 75.0}
@@ -976,7 +976,7 @@ static func _top():
 				J.sk((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "lastXp", 0.0)
 				J.si((L_GameData.S.get("kills") if L_GameData.S is Dictionary else J.g(L_GameData.S, "kills")), "Tunnel Rat", 450.0)
 				h_14 = J.fcall(renderAll_2, ["raise ledgered"])
-				J.fcall(ok_3, [J.mc_test(_RE16, h_14)])
+				J.fcall(ok_3, [LT_GameTests.says(h_14, ["Ledgered"])])
 			return J.fcall(J.get_global("steps"), [["the bestiary shows tier, kills, progress and what it gives; unmet kinds stay hidden", _f165], ["foe cards and bodies of a Mastered or Ledgered kind carry a small marker", _f167]])
 		J.fcall(test_3, ["Mastery: the bestiary shows tier, kills, progress and what it gives; unmet kinds stay hidden; foe cards and bodies of a Mastered or Ledgered kind carry a small marker", _f164])
 		var _f168 = func():

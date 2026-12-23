@@ -520,8 +520,8 @@ static func _top():
 				else: J.sk(g_4, "memorial", [{"nick": "Bob", "name": "<svg onload=alert(2)>", "kind": "Rat", "rk": 0.0, "lvl": 1.0, "st": 0.0, "tr": [], "role": "striker", "day": 1.0}])
 				J.fcall(ok_2, [L_GamePlayer.importCode(("LOTD1:" + J.btoa(J.js_unescape(J.uri_enc(J.call_static("JSON", "stringify", [g_4])))))), "imports"])
 				J.fcall(eq_2, [J.g(J.gi((L_GameData.S.get("notices") if L_GameData.S is Dictionary else J.g(L_GameData.S, "notices")), 0.0), "c"), "info"])
-				J.fcall(ok_2, [(not J.mc_test(_RE7, L_UiPanels.notesHTML())), "notices"])
-				J.fcall(ok_2, [(not J.mc_test(_RE8, L_UiLedger.memorialHTML())), "memorial"])
+				J.fcall(ok_2, [(not J.mc_test(_RE7, LT_GameTests.shown(L_UiPanels.notesHTML()))), "notices"])
+				J.fcall(ok_2, [(not J.mc_test(_RE8, LT_GameTests.shown(L_UiLedger.memorialHTML()))), "memorial"])
 			return J.fcall(J.get_global("steps"), [["an unchanged game is not written again, but a cleared save is written back", _f39], ["a pasted save code cannot put markup into the page (notices, memorial names)", _f44]])
 		J.fcall(test_2, ["Safety: an unchanged game is not written again, but a cleared save is written back (and 1 more)", _f36])
 		var _f45 = func():
@@ -587,8 +587,8 @@ static func _top():
 			L_GameRuns.equip((a_1.get("u") if a_1 is Dictionary else J.g(a_1, "u")))
 			L_GameRuns.equip((b.get("u") if b is Dictionary else J.g(b, "u")))
 			var c_1 = J.fcall(give_2, ["w3"])
-			var _t57 = J.mc_test(_RE9, L_UiPanels.itemCard(c_1, ""))
-			J.fcall(ok_2, [(J.mc_test(_RE10, L_UiPanels.itemCard(c_1, "")) if (_t57 is Array or _t57 is Dictionary or (_t57 and _t57 == _t57)) else _t57)])
+			var _t57 = J.mc_test(_RE9, LT_GameTests.shown(L_UiPanels.itemCard(c_1, "")))
+			J.fcall(ok_2, [(J.mc_test(_RE10, LT_GameTests.shown(L_UiPanels.itemCard(c_1, ""))) if (_t57 is Array or _t57 is Dictionary or (_t57 and _t57 == _t57)) else _t57)])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
 			else: J.sk(L_UiIcons.ui, "tab", "gates")
 			J.fcall(ok_2, [J.mc_test(_RE11, J.fcall(renderAll_2, ["panel"]))])
@@ -608,7 +608,7 @@ static func _top():
 			J.mcall(L_UiInput.ACTIONS, "renameo", [J.s((m_1.get("uid") if m_1 is Dictionary else J.g(m_1, "uid")))])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["rn"] = "Half-typed"
 			else: J.sk(L_UiIcons.ui, "rn", "Half-typed")
-			J.fcall(ok_2, [J.mc_test(_RE13, J.fcall(renderAll_2, ["redraw"])), "shows the typed text"])
+			J.fcall(ok_2, [LT_GameTests.says(J.fcall(renderAll_2, ["redraw"]), ["Half-typed"]), "shows the typed text"])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["rn"] = "<b>\"x\"</b>"
 			else: J.sk(L_UiIcons.ui, "rn", "<b>\"x\"</b>")
 			var h_3 = J.fcall(renderAll_2, ["dirty"])
@@ -885,8 +885,8 @@ static func _top():
 			J.fcall(ok_3, [(not J.mc_test(_RE32, J.fcall(renderAll_3, ["no points"])))])
 		J.fcall(test_3, ["Stats: each + button previews what the next point gives, from the real formulas", _f81])
 		var _f82 = func():
-			J.fcall(ok_3, [J.mc_test(_RE33, L_UiPanels.itemCard(J.fcall(give_3, ["3-wa"]), ""))])
-			J.fcall(ok_3, [(not J.mc_test(_RE34, L_UiPanels.itemCard(J.fcall(give_3, ["u0"]), "")))])
+			J.fcall(ok_3, [J.mc_test(_RE33, LT_GameTests.shown(L_UiPanels.itemCard(J.fcall(give_3, ["3-wa"]), "")))])
+			J.fcall(ok_3, [(not J.mc_test(_RE34, LT_GameTests.shown(L_UiPanels.itemCard(J.fcall(give_3, ["u0"]), ""))))])
 		J.fcall(test_3, ["Accessibility: an item's gate set is spelled out for screen readers", _f82])
 		var _f83 = func():
 			J.fcall(eq_3, [J.g((L_GamePlayer.TITLE.get("m0") if L_GamePlayer.TITLE is Dictionary else J.g(L_GamePlayer.TITLE, "m0")), "req"), "Clear the Rat Warren 10 times."])

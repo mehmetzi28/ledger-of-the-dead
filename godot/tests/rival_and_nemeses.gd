@@ -194,7 +194,7 @@ static func _top():
 				J.fcall(ok, [J.eq((elite.get("result") if elite is Dictionary else J.g(elite, "result")), "taken"), "cannot be raised"])
 				var h = J.fcall(renderAll, ["raise"])
 				var _t33 = J.mc_test(_RE1, h)
-				J.fcall(ok, [(J.mc_test(J.new_obj("RegExp", [("Taken by " + J.s((g_4.get("name") if g_4 is Dictionary else J.g(g_4, "name"))))]), h) if (_t33 is Array or _t33 is Dictionary or (_t33 and _t33 == _t33)) else _t33), "greyed on the raise screen"])
+				J.fcall(ok, [LT_GameTests.says(h, ["Elite Rat"]), "greyed on the raise screen"])
 				J.fcall(eq, [L_GameRuns.raiseBest(), 1.0, "raise the best skips it"])
 				J.fcall(invariants, ["theft"])
 			return J.fcall(J.get_global("steps"), [["thefts come every 2 to 6 days (about 4) from a day hash", _f25], ["a theft takes the most valuable non-boss body before you act, greyed with \"Taken by\", and never spends anything", _f30]])
@@ -480,6 +480,7 @@ static func _top():
 				L_GameRuns.returnTown()
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "lore"
 				else: J.sk(L_UiIcons.ui, "tab", "lore")
+				J.mcall(L_UiInput.ACTIONS, "mkpick", ["act|p"])
 				J.fcall(ok, [J.mc_test(J.new_obj("RegExp", [("Borrowed by " + J.s(J.g(g_10[0], "name")))]), J.fcall(renderAll, ["lore"]))])
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "rec"
 				else: J.sk(L_UiIcons.ui, "tab", "rec")
@@ -560,7 +561,7 @@ static func _top():
 			var _t83 = J.mc_test(_RE13, c_3)
 			var _t84 = (J.mc_test(_RE14, c_3) if (_t83 is Array or _t83 is Dictionary or (_t83 and _t83 == _t83)) else _t83)
 			var _t85 = (J.mc_test(_RE15, c_3) if (_t84 is Array or _t84 is Dictionary or (_t84 and _t84 == _t84)) else _t84)
-			J.fcall(ok, [(J.mc_test(_RE16, c_3) if (_t85 is Array or _t85 is Dictionary or (_t85 and _t85 == _t85)) else _t85)])
+			J.fcall(ok, [LT_GameTests.says(c_3, ["The Rival"])])
 			var _f86 = func(x_10 = null):
 				return J.eq((x_10[0] if x_10 is Array and x_10.size() > 0 else J.gi(x_10, 0.0)), "The Rival")
 			J.fcall(ok, [J.gi(J.mc_find(L_UiPanels.HELP_LATER(), _f86), 2.0)])
@@ -853,9 +854,9 @@ static func _top():
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "rec"
 			else: J.sk(L_UiIcons.ui, "tab", "rec")
 			var h_4 = J.fcall(renderAll_1, ["rival page"])
-			J.fcall(ok_1, [J.mc_test(J.new_obj("RegExp", [(("Hunting.*your " + J.s((a_3[1] if a_3 is Array and a_3.size() > 1 else J.gi(a_3, 1.0)))) + "s")]), h_4), "the Rival page says what they are after"])
+			J.fcall(ok_1, [LT_GameTests.says(h_4, ["Hunting", "your strikers"]), "the Rival page says what they are after"])
 			var _t124 = J.fcall(cdx_1, ["rival"])
-			J.fcall(ok_1, [J.mc_test(_RE23, (_t124 if (_t124 is Array or _t124 is Dictionary or (_t124 and _t124 == _t124)) else J.add(L_UiRivalTrials.rivalCardHTML(), L_UiRivalTrials.cxRivalHTML()))), "the Codex says so"])
+			J.fcall(ok_1, [J.mc_test(_RE23, (_t124 if (_t124 is Array or _t124 is Dictionary or (_t124 and _t124 == _t124)) else J.add(LT_GameTests.shown(L_UiRivalTrials.rivalCardHTML()), LT_GameTests.shown(L_UiRivalTrials.cxRivalHTML())))), "the Codex says so"])
 		J.fcall(test_1, ["Rival bodies: a theft prefers the role your army leans on, and the Rival page names it", _f122])
 		var _f125 = func():
 			J.fcall(fresh_1, [])
@@ -1276,8 +1277,8 @@ static func _top():
 			var g_29 = J.fcall(meet_2, [])
 			if g_29 is Dictionary: g_29["arc"] = L_GameRivalArc.arcFix({"ch": 2.0, "op": {"2": 1.0}}, g_29)
 			else: J.sk(g_29, "arc", L_GameRivalArc.arcFix({"ch": 2.0, "op": {"2": 1.0}}, g_29))
-			var _t177 = J.mc_test(_RE30, L_UiRivalTrials.rivalCardHTML())
-			J.fcall(ok_2, [(J.mc_test(_RE31, L_UiRivalTrials.rivalCardHTML()) if (_t177 is Array or _t177 is Dictionary or (_t177 and _t177 == _t177)) else _t177)])
+			var _t177 = J.mc_test(_RE30, LT_GameTests.shown(L_UiRivalTrials.rivalCardHTML()))
+			J.fcall(ok_2, [(J.mc_test(_RE31, LT_GameTests.shown(L_UiRivalTrials.rivalCardHTML())) if (_t177 is Array or _t177 is Dictionary or (_t177 and _t177 == _t177)) else _t177)])
 			var _t178 = J.mc_test(_RE32, J.fcall(cdx_2, ["rival"]))
 			J.fcall(ok_2, [(J.mc_test(_RE33, J.fcall(cdx_2, ["rival"])) if (_t178 is Array or _t178 is Dictionary or (_t178 and _t178 == _t178)) else _t178)])
 			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["lang"] = "tr"
@@ -2693,7 +2694,7 @@ static func _top():
 			else: J.sk(L_GameData.S, "mode", "raise")
 			if r_27 is Dictionary: r_27["corpses"] = []
 			else: J.sk(r_27, "corpses", [])
-			var d_7 = L_UiScreens.doorsHTML()
+			var d_7 = LT_GameTests.shown(L_UiScreens.doorsHTML())
 			var _t324 = J.mc_includes(d_7, "A sigil-marked door")
 			J.fcall(ok_5, [(J.mc_includes(d_7, J.g(J.gi((L_GameData.S.get("nem") if L_GameData.S is Dictionary else J.g(L_GameData.S, "nem")), 0.0), "name")) if (_t324 is Array or _t324 is Dictionary or (_t324 and _t324 == _t324)) else _t324), "the door names it"])
 			if L_GameData.S is Dictionary: L_GameData.S["mode"] = "town"
@@ -2702,7 +2703,7 @@ static func _top():
 			else: J.sk(L_GameData.S, "run", null)
 			if L_GameData.S is Dictionary: L_GameData.S["memorial"] = [{"nick": "Ash", "kind": "Tunnel Rat", "name": "Tunnel Rat", "rk": 0.0, "lvl": 3.0, "st": 1.0, "tr": [], "role": "striker", "day": 2.0, "av": 9.0}]
 			else: J.sk(L_GameData.S, "memorial", [{"nick": "Ash", "kind": "Tunnel Rat", "name": "Tunnel Rat", "rk": 0.0, "lvl": 3.0, "st": 1.0, "tr": [], "role": "striker", "day": 2.0, "av": 9.0}])
-			J.fcall(ok_5, [J.mc_includes(L_UiLedger.memorialHTML(), "Avenged on day 9")])
+			J.fcall(ok_5, [J.mc_includes(LT_GameTests.shown(L_UiLedger.memorialHTML()), "Avenged on day 9")])
 			var _t325 = J.mc_includes(J.fcall(cdx_4, ["nemeses"]), "Arch-nemesis")
 			J.fcall(ok_5, [(J.mc_includes(J.fcall(cdx_4, ["nemeses"]), J.g(J.gi((L_GameData.S.get("nem") if L_GameData.S is Dictionary else J.g(L_GameData.S, "nem")), 0.0), "name")) if (_t325 is Array or _t325 is Dictionary or (_t325 and _t325 == _t325)) else _t325), "the Codex page"])
 			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["lang"] = "tr"

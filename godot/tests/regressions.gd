@@ -220,8 +220,9 @@ static func _top():
 				J.sk((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "clr", {"0": 1.0})
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
 				else: J.sk(L_UiIcons.ui, "tab", "gates")
+				L_UiIcons.ui["gtsel"] = 0
 				var h_2 = J.fcall(renderAll_1, ["best 1 turn"])
-				J.fcall(ok_1, [J.mc_includes(h_2, "Best 1 turn<"), "Best 1 turn"])
+				J.fcall(ok_1, [LT_GameTests.says(h_2, ["Best 1 turn"]), "Best 1 turn"])
 				J.fcall(ok_1, [(not J.mc_includes(h_2, "1 turns"))])
 				J.fcall(eq_1, [L_GameSkillsMarket.theName("The Rat King"), "the Rat King"])
 			var _f34 = func():
@@ -340,7 +341,7 @@ static func _top():
 						break
 					J.mc_push((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve")), {"uid": J.add(900.0, i_1), "nick": ("R" + J.s(i_1)), "name": "Tunnel Rat", "lvl": 1.0, "role": "striker", "hp": 1.0, "maxHp": 1.0, "atk": 1.0})
 					pass
-				var h_4 = L_UiTown.townPlanHTML()
+				var h_4 = LT_GameTests.shown(L_UiTown.townPlanHTML())
 				var _f49 = func(m_3 = null):
 					return [J.n((m_3[1] if m_3 is Array and m_3.size() > 1 else J.gi(m_3, 1.0))), J.n((m_3[2] if m_3 is Array and m_3.size() > 2 else J.gi(m_3, 2.0)))]
 				var xs = J.mc_map(J.concat_all([J.to_array(J.mc_matchAll(h_4, J.re("class=\"tp-dot rs\" cx=\"([\\d.]+)\" cy=\"([\\d.]+)\"", "g")))]), _f49)
@@ -361,7 +362,7 @@ static func _top():
 				J.fcall(fresh_2, [])
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["cx"] = "ask"
 				else: J.sk(L_UiIcons.ui, "cx", "ask")
-				var h_5 = L_UiCodex.codexHTML()
+				var h_5 = LT_GameTests.shown(L_UiCodex.codexHTML())
 				var _t53 = (J.mc_indexOf(h_5, "cx-ask") >= 0.0)
 				J.fcall(ok_2, [((J.mc_indexOf(h_5, "cx-ask") < J.mc_indexOf(h_5, "cx-nav")) if (_t53 is Array or _t53 is Dictionary or (_t53 and _t53 == _t53)) else _t53), "questions first"])
 				J.fcall(ok_2, [(not J.mc_test(_RE20, h_5)), "no note that only repeats the page name"])
@@ -836,7 +837,7 @@ static func _top():
 			J.fcall(eq_3, [J.json_stringify(L_GamePlayer.normalizeSave(g).raidLog.map(func(x): return x.nights)), "[4,1]", "nights out"])
 			LT_GameTests.fresh()
 			LT_GameTests.raiseScene([LT_GameTests.corpse(), LT_GameTests.corpse()])
-			var off = func(): return J.s(L_UiScreens.raiseHTML()).get_slice("data-a=\"raisebest\"", 1).get_slice(">", 0).contains(" disabled")
+			var off = func(): return J.s(LT_GameTests.shown(L_UiScreens.raiseHTML())).get_slice("data-a=\"raisebest\"", 1).get_slice(">", 0).contains(" disabled")
 			J.fcall(eq_3, [off.call(), false, "with mana"])
 			L_GameData.S.player["mana"] = 0.0
 			J.fcall(eq_3, [off.call(), true, "without"])

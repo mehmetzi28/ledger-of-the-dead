@@ -670,7 +670,7 @@ static func _top():
 				L_GameRuns.tryRaise((c.get("id") if c is Dictionary else J.g(c, "id")))
 				J.fcall(eq_3, [J.g((L_GameData.S.get("quest") if L_GameData.S is Dictionary else J.g(L_GameData.S, "quest")), "raises"), null, "raising no longer feeds the quest"])
 				L_GameRuns.returnTown()
-				J.fcall(ok_3, [J.mc_test(_RE2, J.fcall(renderAll_3, ["quest"]))])
+				J.fcall(ok_3, [LT_GameTests.says(LT_GameTests.board_page(), ["Clear rooms"])])
 				var g_1 = L_GamePlayer.normalizeSave({"v": 2.0, "player": {"lvl": 3.0}, "quest": {"kills": 5.0, "raises": 2.0, "clears": 0.0, "claimed": false}})
 				J.fcall(eq_3, [J.g((g_1.get("quest") if g_1 is Dictionary else J.g(g_1, "quest")), "rooms"), 0.0])
 				J.fcall(eq_3, [J.has_key((g_1.get("quest") if g_1 is Dictionary else J.g(g_1, "quest")), "raises"), false])

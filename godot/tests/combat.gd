@@ -1006,7 +1006,7 @@ static func _top():
 			J.fcall(ok_2, [L_GameFaithStory.canGuard(), "back in the next room"])
 			var h_4 = J.fcall(renderAll_2, ["guard"])
 			J.fcall(ok_2, [J.mc_test(_RE12, h_4), "the button"])
-			J.fcall(ok_2, [J.mc_includes(L_UiScreens.keysHTML(), "Guard (uses your turn)")])
+			J.fcall(ok_2, [J.mc_includes(LT_GameTests.shown(L_UiScreens.keysHTML()), "Guard (uses your turn)")])
 			J.fcall(fresh_2, [])
 			J.fcall(ok_2, [J.mc_includes(J.fcall(cdx_2, ["orders"]), "Unlike Taunt"), "Codex"])
 			var _t84 = (not J.eq(L_UiView.trText((L_GameFaithStory.GUARD.get("desc") if L_GameFaithStory.GUARD is Dictionary else J.g(L_GameFaithStory.GUARD, "desc"))), (L_GameFaithStory.GUARD.get("desc") if L_GameFaithStory.GUARD is Dictionary else J.g(L_GameFaithStory.GUARD, "desc"))))
@@ -1613,7 +1613,7 @@ static func _top():
 			J.fcall(ok_4, [(J.mc_test(_RE26, h_9) if (_t134 is Array or _t134 is Dictionary or (_t134 and _t134 == _t134)) else _t134)])
 			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["army"] = "compact"
 			else: J.sk(L_Scenes.VIEW, "army", "compact")
-			J.fcall(ok_4, [J.mc_test(_RE27, J.fcall(renderAll_4, ["compact"]))])
+			J.fcall(ok_4, [LT_GameTests.says(J.fcall(renderAll_4, ["compact"]), ["Front row"])])
 			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["army"] = "cards"
 			else: J.sk(L_Scenes.VIEW, "army", "cards")
 			var _t135 = J.mc_test(_RE28, J.fcall(cdx_4, ["roles"]))
