@@ -14,8 +14,8 @@ front in a fight) and drawn panels on the right. The look is set in
   and *Status* (title, the hero's stats, corruption). Notices and the dawn report sit at the top of the sheet.
 - **Hero plate** (`hud.gd hero_plate`): a medallion with the level, HP and mana bars (an HP ghost bar drains after a
   hit), XP. It carries the armour value; a fight shows only the two bars, over the fight bar.
-- **Sheet** (right): the five homes as drawn tabs (the Valley, the Army, the Necropolis, the Hero, the Ledger) with
-  sub-tabs under them (`L_Screens.homes`). Every page is a native screen: the rules hand over data per screen
+- **Sheet** (right): the ten pages as drawn tabs (Gates, Crypt, Flesh Pit, Forge, Market, Library, Temple, Town,
+  Hero, Ledger; [19-town-by-day](19-town-by-day.md)) with their parts under them (`L_Screens.homes`). Every page is a native screen: the rules hand over data per screen
   (`godot/game/screens.gd`, class `L_Screens`, keys in `state.screens`) and `scripts/screens.gd` draws cards, portraits,
   meters, badges and buttons. A few reference pages are laid out from their text by `page.gd`.
 - **The fight screen** (R115): the field fills the window and the words stay off it until asked for. At the top, the

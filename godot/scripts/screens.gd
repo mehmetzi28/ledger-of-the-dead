@@ -3744,7 +3744,7 @@ func _homes(d: Dictionary, width: float) -> Control:   # the home tabs as emblem
 		for t in d.get("tabs", []):
 			if str(t.get("a", "")) != "keys":
 				most = maxf(most, hf.get_string_size(str(t.get("label", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NUM).x)
-		if most + 14.0 > (width - 38.0) / maxf(1.0, n - 1.0):
+		if most + 4.0 > (width - 38.0) / maxf(1.0, n - 1.0):
 			row = GridContainer.new()
 			row.columns = ceili(n / 2.0)
 			row.add_theme_constant_override("h_separation", 2)

@@ -41,8 +41,9 @@ The Purse goes. Tower, Rift and Trials become the endless deep, a gate on the fi
 
 ## Steps
 
-1. **Pages** (old saves still open): the ten pages in place of the five homes, each old page a part of its new one. No
-   rule changes. Can be merged on its own.
+1. **Pages** (built; old saves still open): the ten pages in place of the five homes, each old page a part of its new
+   one (`L_UiScreens.HOMES`). No rule changes. A page whose parts are all still closed is not shown. Keys 1 to 9 and 0
+   open them; where ten names do not fit side by side they stand in two rows.
 2. **Four things to collect.** Old saves end from here on, so steps 2 to 4 are merged together, once all seven gates
    have a night and Mehmet has been told.
 3. **One errand, one defence, one deep**: the job boards, sieges with crypt raids, Tower with Rift, Trials and the

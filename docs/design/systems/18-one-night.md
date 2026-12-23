@@ -104,7 +104,7 @@ Left for the rounds after it: binding, the other gates and their hunters, the ri
 - **Raised below, unnamed until morning**: they get a name at home. Who does not fit in the crypt goes to the Reserve.
 - **Left below** (`S.below`, by gate): who was taken, and everyone with you when you fall or are locked in. They wait in
   the cells of that gate and can be let out on another night there.
-- **Saved after every step** (`S.night`; the walk is `night_rules.gd keep()` as text), so closing the game changes
+- **Saved after every step** (the day does not end when such a save is opened, though its watches are spent; `S.night`; the walk is `night_rules.gd keep()` as text), so closing the game changes
   nothing: Continue stands you where you were, and a fight begun starts again.
 
 ## Where it lives
