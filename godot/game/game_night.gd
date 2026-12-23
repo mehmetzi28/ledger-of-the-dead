@@ -22,11 +22,16 @@ const L_UiIcons = preload("res://game/ui_icons.gd")
 const LVL := 9.0
 const STATS := {"strength": 8.0, "constitution": 20.0, "intelligence": 10.0, "will": 14.0}
 const SKILLS := {"spear": 2.0, "mend": 1.0, "curse": 1.0}
+## A late gate's trial is played by a later necromancer, whose numbers have grown apart from a foe's own: gate -> the
+## hero, what they wear and what it adds, the level of the dead, and how much more of a foe there is.
+const LATE := {6: {"lvl": 48.0, "stats": {"strength": 37.0, "constitution": 71.0, "intelligence": 71.0, "will": 38.0}, "skills": {"spear": 3.0, "mend": 3.0, "curse": 3.0},
+	"wears": {"weapon": ["r1", []], "armor": ["r2", [["hp", 28000.0], ["ward", 9000.0]]], "relic": ["r3", [["siph", 5000.0]]]}, "dead": 40.0, "foes": 4.0}}
 const FOE_HP := 1.0   # the night's fights are few, small and long: its foes stand longer than a gate's
 const FOE_ATK := 1.0
 ## name -> [role, health, blows], as the gate's own table has them
 const KINDS := {"Skeleton Guard": ["vanguard", 1.3, 0.9], "Crypt Ghoul": ["striker", 0.95, 1.25], "Drowned Priest": ["mender", 0.8, 0.8],
-	"Tunnel Rat": ["striker", 0.85, 1.1], "Crypt Legionnaire": ["vanguard", 1.4, 1.1], "Warren Bandit": ["striker", 0.85, 1.1], "Tannery Brute": ["vanguard", 1.3, 0.9]}
+	"Tunnel Rat": ["striker", 0.85, 1.1], "Crypt Legionnaire": ["vanguard", 1.4, 1.1], "Warren Bandit": ["striker", 0.85, 1.1], "Tannery Brute": ["vanguard", 1.3, 0.9],
+	"Plague-Year Mourner": ["vanguard", 1.4, 0.9], "Drowned Novice": ["striker", 0.95, 1.3], "Chained Lector": ["vanguard", 1.35, 0.95], "Ink Wraith": ["reaper", 1.0, 1.15], "Weeping Unnamed": ["reaper", 1.0, 1.1]}
 
 static var on := false
 static var real := false   # in your own game (L_GameNights), not the trial of the title screen
@@ -52,11 +57,15 @@ static func begin(who: Array, gate := 1.0) -> void:
 	S_["day"] = 1.0
 	L_GameGuide.intro_done(false)
 	var P_: Dictionary = S_.player
-	P_["lvl"] = LVL
+	var h: Dictionary = LATE.get(int(gate), {"lvl": LVL, "stats": STATS, "skills": SKILLS})
+	P_["lvl"] = h.lvl
 	P_["pts"] = 0.0
-	P_["stats"] = STATS.duplicate()
-	P_["skills"] = SKILLS.duplicate()
+	P_["stats"] = h.stats.duplicate()
+	P_["skills"] = h.skills.duplicate()
 	S_["belt"] = {"hp": 1.0, "mp": 1.0}
+	if h.has("wears"):
+		for slot in h.wears:
+			S_.equip[slot] = {"u": 1.0, "id": h.wears[slot][0], "ro": h.wears[slot][1].duplicate(true)}
 	dead = {}
 	out = {}
 	for w in who:
@@ -65,6 +74,7 @@ static func begin(who: Array, gate := 1.0) -> void:
 	L_GamePlayer.syncArmy()
 	for m in dead.values():
 		m["hp"] = m.maxHp
+	L_GamePlayer.cmdSync()   # as every fight will count it
 	P_["hp"] = L_GamePlayer.pMax()
 	P_["mana"] = L_GamePlayer.pMana()
 
@@ -74,7 +84,7 @@ static func join(w: Dictionary) -> void:
 	var S_: Dictionary = L_GameData.S
 	var kind: Array = KINDS[str(w.k)]
 	S_["uid"] = J.n(S_.uid) + 1.0
-	var lvl := float(w.get("lvl", 5.0))
+	var lvl := float(w.get("lvl", _late("dead", 5.0)))
 	var m := {"uid": S_.uid, "armed": false, "eq": null, "nick": str(w.n), "name": str(w.k), "kind": str(w.k), "role": kind[0], "rankI": di,
 		"lvl": lvl, "lvl0": lvl, "xp": 0.0, "boss": false, "elite": false, "hf": kind[1], "af": kind[2], "hp": 1.0, "maxHp": null, "atk": 0.0,
 		"stage": 0.0, "traits": []}
@@ -93,7 +103,7 @@ static func fight(foes: Array, party: Array, boss = null) -> void:
 	var list := []
 	if boss is Dictionary:
 		var b: Dictionary = L_GameRuns.makeEnemy(di, float(boss.lvl), true)
-		_scale(b, float(boss.get("hp", 1.0)), float(boss.get("atk", 1.0)))
+		_scale(b, float(boss.get("hp", 1.0)) * _late("foes", 1.0), float(boss.get("atk", 1.0)) * _late("foes", 1.0))
 		if real:
 			L_GameNights.grown(b, L_GameNights.BOSS_ABOVE[str(boss.id)])
 		list.append(b)
@@ -116,16 +126,20 @@ static func fight(foes: Array, party: Array, boss = null) -> void:
 static func _foe(f: Dictionary) -> Dictionary:
 	var S_: Dictionary = L_GameData.S
 	var kind: Array = KINDS[str(f.k)]
-	var lvl := float(f.get("lvl", 5.0))
+	var lvl := float(f.get("lvl", _late("dead", 5.0)))
 	var elite := bool(f.get("elite", false))
 	var s: Dictionary = L_GameMakes.foe(L_GamePlayer.mobStats(di, lvl, kind[1], kind[2], false, elite), L_GameMakes.gate_k(di))
 	S_["uid"] = J.n(S_.uid) + 1.0
 	var e := {"id": "e" + J.s(S_.uid), "name": str(f.get("n", f.k)), "base": str(f.k), "role": kind[0], "rankI": di, "lvl": lvl, "hf": kind[1], "af": kind[2],
 		"boss": false, "elite": elite, "maxHp": s.hp, "hp": s.hp, "atk": s.atk, "dead": false}
-	_scale(e, FOE_HP * float(f.get("hp", 1.0)), FOE_ATK * float(f.get("atk", 1.0)))
+	_scale(e, _late("foes", FOE_HP) * float(f.get("hp", 1.0)), _late("foes", FOE_ATK) * float(f.get("atk", 1.0)))
 	if real:
 		L_GameNights.grown(e)
 	return e
+
+
+static func _late(k: String, or_: float) -> float:
+	return LATE[int(di)][k] if LATE.has(int(di)) else or_
 
 
 static func _scale(e: Dictionary, hp: float, atk: float) -> void:

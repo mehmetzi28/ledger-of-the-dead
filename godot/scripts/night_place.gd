@@ -23,7 +23,8 @@ const HUNTER_AT := Vector3(2.3, 0, -0.2)
 const FLAME := Color("ffd2a0")
 const WATER := Color("2a5a5a")
 const ROLES := {"Skeleton Guard": "vanguard", "Crypt Ghoul": "striker", "Drowned Priest": "mender", "Tunnel Rat": "striker", "Crypt Legionnaire": "vanguard",
-	"Warren Bandit": "striker", "Tannery Brute": "vanguard"}
+	"Warren Bandit": "striker", "Tannery Brute": "vanguard",
+	"Plague-Year Mourner": "vanguard", "Drowned Novice": "striker", "Chained Lector": "vanguard", "Ink Wraith": "reaper", "Weeping Unnamed": "reaper"}
 
 # --- what a gate says of itself (_init of its own file)
 ## Every place on the plan, in bays: rooms are five bays by three round their spot, passages one bay wide.

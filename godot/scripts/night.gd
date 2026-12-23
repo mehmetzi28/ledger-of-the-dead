@@ -7,7 +7,8 @@ const Rules = preload("res://scripts/night_rules.gd")
 const Place = preload("res://scripts/night_place.gd")
 ## The gates that can be walked by night: gate -> [its rules, its place].
 const GATES := {0: [preload("res://scripts/night_rules_warren.gd"), preload("res://scripts/night_warren.gd")],
-	1: [preload("res://scripts/night_rules_crypt.gd"), preload("res://scripts/night_crypt.gd")]}
+	1: [preload("res://scripts/night_rules_crypt.gd"), preload("res://scripts/night_crypt.gd")],
+	6: [preload("res://scripts/night_rules_abbey.gd"), preload("res://scripts/night_abbey.gd")]}
 const Hud = preload("res://scripts/night_hud.gd")
 
 const REST := {"hero": 0.4, "others": 0.4, "mana": 0.6}   # what a bolted door gives back
@@ -52,6 +53,7 @@ func _ready() -> void:
 		rules.taken = real.who.taken
 		rules.roll += rules.taken
 		rules.set_holds(real.who.hold, real.who.key)
+		rules.book(real.who.get("book", []))
 		if str(real.walk) != "":
 			rules.take_up(str(real.walk))
 	place = GATES[gate][1].new()
