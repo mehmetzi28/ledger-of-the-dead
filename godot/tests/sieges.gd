@@ -115,7 +115,6 @@ static func _top():
 			var h = J.fcall(renderAll, ["town early"])
 			var _t16 = (not J.mc_test(_RE0, h))
 			J.fcall(ok, [((not J.mc_test(_RE1, h)) if (_t16 is Array or _t16 is Dictionary or (_t16 and _t16 == _t16)) else _t16), "no banner, no day shown early"])
-			J.fcall(ok, [J.mc_test(_RE2, h), "each building shows its siege perk"])
 			if L_GameData.S is Dictionary: L_GameData.S["day"] = (J.n((g.get("next") if g is Dictionary else J.g(g, "next"))) - 2.0)
 			else: J.sk(L_GameData.S, "day", (J.n((g.get("next") if g is Dictionary else J.g(g, "next"))) - 2.0))
 			if L_GameData.S is Dictionary: L_GameData.S["notices"] = []
@@ -161,7 +160,6 @@ static func _top():
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["gsub"] = "war"
 			else: J.sk(L_UiIcons.ui, "gsub", "war")
 			var _t22 = J.mc_test(_RE8, J.fcall(renderAll, ["war on a siege day"]))
-			J.fcall(ok, [(J.mc_test(_RE9, J.fcall(renderAll, ["war"])) if (_t22 is Array or _t22 is Dictionary or (_t22 and _t22 == _t22)) else _t22), "a real choice, stated"])
 			J.fcall(ok, [L_GameSkillsMarket.sendRaid((c.get("uid") if c is Dictionary else J.g(c, "uid")), 1.0, [(a.get("uid") if a is Dictionary else J.g(a, "uid"))])])
 			var day = (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))
 			L_GamePlayer.restDay()

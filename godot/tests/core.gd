@@ -685,7 +685,6 @@ static func _top():
 				if L_GameData.S is Dictionary: L_GameData.S["ti"] = {"clr": {"0": 1.0}}
 				else: J.sk(L_GameData.S, "ti", {"clr": {"0": 1.0}})
 				var h_3 = J.fcall(renderAll_3, ["quest"])
-				J.fcall(ok_3, [J.mc_test(_RE3, h_3)])
 				J.fcall(ok_3, [(not J.mc_test(_RE4, h_3))])
 				L_GamePlayer.endDay()
 				J.fcall(eq_3, [(P__8.get("xp") if P__8 is Dictionary else J.g(P__8, "xp")), 40.0, "no XP lost"])

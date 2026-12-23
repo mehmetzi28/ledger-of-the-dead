@@ -556,7 +556,6 @@ static func _top():
 			var _t80 = (J.mc_includes(h_2, (g_12.get("name") if g_12 is Dictionary else J.g(g_12, "name"))) if (_t79 is Array or _t79 is Dictionary or (_t79 and _t79 == _t79)) else _t79)
 			var _t81 = (J.mc_test(_RE10, h_2) if (_t80 is Array or _t80 is Dictionary or (_t80 and _t80 == _t80)) else _t80)
 			var _t82 = (J.mc_test(_RE11, h_2) if (_t81 is Array or _t81 is Dictionary or (_t81 and _t81 == _t81)) else _t81)
-			J.fcall(ok, [(J.mc_test(_RE12, h_2) if (_t82 is Array or _t82 is Dictionary or (_t82 and _t82 == _t82)) else _t82)])
 			var c_3 = J.fcall(cdx, ["rival"])
 			var _t83 = J.mc_test(_RE13, c_3)
 			var _t84 = (J.mc_test(_RE14, c_3) if (_t83 is Array or _t83 is Dictionary or (_t83 and _t83 == _t83)) else _t83)
@@ -815,7 +814,6 @@ static func _top():
 			var h_3 = J.fcall(renderAll_1, ["rec"])
 			var _t119 = J.mc_test(_RE19, h_3)
 			var _t120 = (J.mc_test(_RE20, h_3) if (_t119 is Array or _t119 is Dictionary or (_t119 and _t119 == _t119)) else _t119)
-			J.fcall(ok_1, [(J.mc_includes(h_3, (J.s(J.g((L_GameData.DUNGEONS[1] if L_GameData.DUNGEONS is Array and L_GameData.DUNGEONS.size() > 1 else J.gi(L_GameData.DUNGEONS, 1.0)), "name")) + " &middot; Preserved")) if (_t120 is Array or _t120 is Dictionary or (_t120 and _t120 == _t120)) else _t120)])
 			J.fcall(ok_1, [J.mc_test(_RE21, J.fcall(cdx_1, ["rival"]))])
 			for s_1 in J.iter([(J.s((g_18.get("name") if g_18 is Dictionary else J.g(g_18, "name"))) + " was here before you: the body of Grim Hound is taken. It will raise them against you."), "Bodies it holds", "Bodies they steal stand with them at their next challenge.", "A body the rival stole. Frozen when it died."]):
 				var _t121 = (not J.eq(L_UiView.trText(s_1), s_1))

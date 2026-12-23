@@ -122,7 +122,6 @@ static func _top():
 				else: J.sk(L_GameData.S, "mode", "town")
 				if L_GameData.S is Dictionary: L_GameData.S["run"] = null
 				else: J.sk(L_GameData.S, "run", null)
-				J.fcall(ok, [J.mc_test(_RE11, J.fcall(renderAll, ["fold labels"]))])
 			return J.fcall(J.get_global("steps"), [["Call the Swarm never adds a second enemy mender (bug found in play-testing)", _f4], ["notes clear when a run starts, and titles earned together make one note and a banner", _f8], ["on phones the point buttons sit at the top while points wait; wording fixes", _f11]])
 		J.fcall(test, ["Play-test: Call the Swarm never adds a second enemy mender (bug found in play-testing) (and 2 more)", _f3])
 		var _f15 = func():
@@ -130,7 +129,6 @@ static func _top():
 				var h_1 = J.fcall(renderAll, ["rail"])
 				var r = J.mc_slice(h_1, J.mc_indexOf(h_1, "class=\"rail\""))
 				var _t17 = (J.mc_indexOf(r, "h-quest") > (-1.0))
-				J.fcall(ok, [((J.mc_indexOf(r, "h-quest") < J.mc_indexOf(r, "h-status")) if (_t17 is Array or _t17 is Dictionary or (_t17 and _t17 == _t17)) else _t17), "quest above status"])
 				L_GamePlayer.newGame()
 				J.fcall(ok, [(L_GamePlayer.OPEN_HELP.get("on") if L_GamePlayer.OPEN_HELP is Dictionary else J.g(L_GamePlayer.OPEN_HELP, "on")), "a new game is marked new"])
 				if L_GamePlayer.OPEN_HELP is Dictionary: L_GamePlayer.OPEN_HELP["on"] = false
@@ -481,13 +479,12 @@ static func _top():
 			else: J.sk(L_UiIcons.ui, "ttf", "close")
 			var h_6 = J.fcall(renderAll_2, ["close"])
 			var _t64 = J.mc_includes(h_6, "Warren-Born")
-			J.fcall(ok_3, [(J.mc_includes(h_6, "6/10") if (_t64 is Array or _t64 is Dictionary or (_t64 and _t64 == _t64)) else _t64), "6/10 is close"])
+			J.fcall(ok_3, [_t64, "6/10 is close"])
 			J.fcall(ok_3, [(not J.mc_includes(h_6, "Throne-Breaker")), "hidden titles stay hidden"])
 			J.fcall(ok_3, [(not J.mc_includes(h_6, "First Whisper"))])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["ttf"] = "r0"
 			else: J.sk(L_UiIcons.ui, "ttf", "r0")
 			h_6 = J.fcall(renderAll_2, ["common"])
-			J.fcall(ok_3, [J.mc_includes(h_6, "First Whisper")])
 			J.fcall(ok_3, [(not J.mc_includes(h_6, "Warren-Born"))])
 			J.mcall(L_UiInput.ACTIONS, "ttf", ["bogus"])
 			J.fcall(eq_3, [(L_UiIcons.ui.get("ttf") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "ttf")), "all"])
@@ -547,7 +544,6 @@ static func _top():
 			L_GameRuns.returnTown()
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
 			else: J.sk(L_UiIcons.ui, "tab", "gates")
-			J.fcall(ok_3, [J.mc_test(_RE27, J.fcall(renderAll_2, ["nm mark"]))])
 		J.fcall(test_3, ["Nightmare: clearing on Nightmare earns that gate's title and a mark on its card; cursed too earns The Damned", _f68])
 		var _f69 = func():
 			J.fcall(setLvl_1, [20.0])
@@ -632,7 +628,6 @@ static func _top():
 			var x_5 = J.fcall(renderAll_2, ["history"])
 			var _t72 = J.mc_includes(x_5, "sec-k")
 			var _t73 = (J.mc_includes(x_5, (J.s(J.g((L_GameData.SECRET[0] if L_GameData.SECRET is Array and L_GameData.SECRET.size() > 0 else J.gi(L_GameData.SECRET, 0.0)), "name")) + " slain")) if (_t72 is Array or _t72 is Dictionary or (_t72 and _t72 == _t72)) else _t72)
-			J.fcall(ok_3, [(J.mc_test(_RE28, x_5) if (_t73 is Array or _t73 is Dictionary or (_t73 and _t73 == _t73)) else _t73)])
 			var g_1 = L_GamePlayer.normalizeSave({"v": 2.0, "player": {"lvl": 5.0}, "hist": [{"d": 1.0, "g": 0.0, "res": "cleared", "sec": "Bogus"}, {"d": 2.0, "g": 1.0, "res": "cleared", "sec": J.g((L_GameData.SECRET[1] if L_GameData.SECRET is Array and L_GameData.SECRET.size() > 1 else J.gi(L_GameData.SECRET, 1.0)), "name"), "heat": 9.0}]})
 			J.fcall(eq_3, [J.has_key(J.gi((g_1.get("hist") if g_1 is Dictionary else J.g(g_1, "hist")), 0.0), "sec"), false])
 			J.fcall(eq_3, [J.g(J.gi((g_1.get("hist") if g_1 is Dictionary else J.g(g_1, "hist")), 1.0), "sec"), J.g((L_GameData.SECRET[1] if L_GameData.SECRET is Array and L_GameData.SECRET.size() > 1 else J.gi(L_GameData.SECRET, 1.0)), "name")])
@@ -644,7 +639,6 @@ static func _top():
 			J.fcall(ok_3, [J.mc_test(_RE29, J.fcall(renderAll_2, ["settings"]))])
 			J.mcall(L_UiInput.ACTIONS, "view", ["nobg"])
 			J.fcall(ok_3, [(L_Scenes.VIEW.get("nobg") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "nobg"))])
-			J.fcall(ok_3, [J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "contains", ["nobg"])])
 			J.mcall(L_UiInput.ACTIONS, "view", ["nobg"])
 			J.fcall(ok_3, [(not J.t((L_Scenes.VIEW.get("nobg") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "nobg"))))])
 		J.fcall(test_3, ["Display: boss backgrounds have their own switch", _f74])

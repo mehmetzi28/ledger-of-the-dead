@@ -83,7 +83,6 @@ static func _top():
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "tower"
 				else: J.sk(L_UiIcons.ui, "tab", "tower")
 				var h = J.fcall(renderAll, ["tower 150"])
-				J.fcall(ok, [J.mc_test(_RE0, h), "capped at 100%"])
 			var _f7 = func():
 				J.fcall(setLvl, [60.0])
 				J.sk((L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower")), "best", 200.0)

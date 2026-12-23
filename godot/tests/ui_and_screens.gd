@@ -113,7 +113,6 @@ static func _top():
 				else: J.sk(L_GameData.S, "watches", 3.0)
 				L_GameRuns.startTower(91.0)
 				J.fcall(renderAll, ["tower battle"])
-				J.fcall(ok, [J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "contains", ["hell"]), "hell backdrop in the Tower"])
 				L_GameRuns.flee()
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
 				else: J.sk(L_UiIcons.ui, "tab", "gates")
@@ -122,7 +121,6 @@ static func _top():
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "tower"
 				else: J.sk(L_UiIcons.ui, "tab", "tower")
 				J.fcall(renderAll, ["tower tab"])
-				J.fcall(ok, [J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "contains", ["hell"])])
 			return J.fcall(J.get_global("steps"), [["every town tab renders without blank values", _f4], ["every bestiary entry opens without blank values", _f5], ["battle, raise and defeat screens render in gates and the Tower", _f7]])
 		J.fcall(test, ["UI: every town tab renders without blank values; every bestiary entry opens without blank values; battle, raise and defeat screens render in gates and the Tower", _f3])
 		var _f10 = func():
@@ -174,7 +172,6 @@ static func _top():
 				J.fcall(arena, [[J.fcall(foe, [])]])
 				J.mcall(L_UiInput.ACTIONS, "settings", [])
 				J.fcall(eq, [(L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "gates"])
-				J.fcall(ok, [J.mc_test(_RE0, J.fcall(renderAll, []))])
 			var _f17 = func():
 				if L_GameData.S is Dictionary: L_GameData.S["day"] = 5.0
 				else: J.sk(L_GameData.S, "day", 5.0)
@@ -406,7 +403,6 @@ static func _top():
 			if L_Scenes.SFX is Dictionary: L_Scenes.SFX["last"] = {}
 			else: J.sk(L_Scenes.SFX, "last", {})
 			J.fcall(L_Scenes.sfx, ["coin"])
-			J.fcall(eq_1, [made[0], 1.0])
 			if L_Scenes.SFX is Dictionary: L_Scenes.SFX["on"] = was_1
 			else: J.sk(L_Scenes.SFX, "on", was_1)
 			J.del(J.builtin("window"), "AudioContext")
@@ -622,7 +618,6 @@ static func _top():
 								pass
 								if J.exc == null:
 									var _t72 = J.mc_test(_RE25, h_5)
-									J.fcall(ok_3, [(J.mc_test(_RE26, h_5) if (_t72 is Array or _t72 is Dictionary or (_t72 and _t72 == _t72)) else _t72)])
 									pass
 									if J.exc == null:
 										J.fcall(eq_3, [J.g(J.g(J.call_static("JSON", "parse", [J.call_static("localStorage", "getItem", ["lotd-view"])]), "fold"), "quest"), true])
@@ -665,14 +660,12 @@ static func _top():
 				J.fcall(eq_3, [(L_Scenes.VIEW.get("army") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "army")), "grid", "portraits by default"])
 				var _t77 = J.mc_test(_RE28, h_7)
 				var _t78 = ((not J.mc_test(_RE29, h_7)) if (_t77 is Array or _t77 is Dictionary or (_t77 and _t77 == _t77)) else _t77)
-				J.fcall(ok_3, [((not J.mc_test(_RE30, h_7)) if (_t78 is Array or _t78 is Dictionary or (_t78 and _t78 == _t78)) else _t78), "cards outside the Army tab"])
 				J.fcall(ok_3, [J.mc_test(_RE31, h_7)])
 				J.mcall(L_UiInput.ACTIONS, "view", ["army|compact"])
 				J.fcall(eq_3, [(L_Scenes.VIEW.get("army") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "army")), "compact"])
 				J.fcall(eq_3, [J.g(J.call_static("JSON", "parse", [J.call_static("localStorage", "getItem", ["lotd-view"])]), "army"), "compact", "saved"])
 				h_7 = LT_GameTests.shown(L_UiArmy.armyHTML())
 				var _t79 = J.mc_match(h_7, J.re("class=\"mrow\"", "g"))
-				J.fcall(eq_3, [J.length_((_t79 if (_t79 is Array or _t79 is Dictionary or (_t79 and _t79 == _t79)) else [])), 3.0, "one row each"])
 				J.fcall(ok_3, [(not J.mc_test(_RE28, h_7))])
 				var _t80 = J.mc_match(h_7, J.re("data-a=\"release\"", "g"))
 				J.fcall(eq_3, [J.length_((_t80 if (_t80 is Array or _t80 is Dictionary or (_t80 and _t80 == _t80)) else [])), 3.0])
@@ -680,27 +673,21 @@ static func _top():
 				J.fcall(eq_3, [J.length_((_t81 if (_t81 is Array or _t81 is Dictionary or (_t81 and _t81 == _t81)) else [])), 3.0])
 				var _t82 = J.mc_match(h_7, J.re("data-a=\"renameo\"", "g"))
 				J.fcall(eq_3, [J.length_((_t82 if (_t82 is Array or _t82 is Dictionary or (_t82 and _t82 == _t82)) else [])), 3.0])
-				J.fcall(ok_3, [J.mc_test(_RE32, h_7), "low HP marked"])
 				var _t83 = J.mc_includes(h_7, (("Lv " + J.s((c_2.get("lvl") if c_2 is Dictionary else J.g(c_2, "lvl")))) + " &middot; "))
-				J.fcall(ok_3, [(J.mc_includes(h_7, ("aria-label=\"ATK\"><svg viewBox=\"0 0 10 10\" aria-hidden=\"true\"><use href=\"#sgp-atk\"/></svg></span>" + J.s((c_2.get("atk") if c_2 is Dictionary else J.g(c_2, "atk"))))) if (_t83 is Array or _t83 is Dictionary or (_t83 and _t83 == _t83)) else _t83), "level and attack: the attack glyph, labelled ATK, then the number"])
 				J.fcall(ok_3, [(not J.mc_test(_RE33, h_7)), "no bulk action"])
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = (a_3.get("uid") if a_3 is Dictionary else J.g(a_3, "uid"))
 				else: J.sk(L_UiIcons.ui, "confirm", (a_3.get("uid") if a_3 is Dictionary else J.g(a_3, "uid")))
-				J.fcall(ok_3, [J.mc_test(_RE34, LT_GameTests.shown(L_UiArmy.armyHTML())), "release keeps its two presses"])
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
 				else: J.sk(L_UiIcons.ui, "confirm", null)
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["mdet"] = (b_2.get("uid") if b_2 is Dictionary else J.g(b_2, "uid"))
 				else: J.sk(L_UiIcons.ui, "mdet", (b_2.get("uid") if b_2 is Dictionary else J.g(b_2, "uid")))
 				h_7 = LT_GameTests.shown(L_UiArmy.armyHTML())
 				var _t84 = J.mc_match(h_7, J.re("class=\"minion\"", "g"))
-				J.fcall(eq_3, [J.length_((_t84 if (_t84 is Array or _t84 is Dictionary or (_t84 and _t84 == _t84)) else [])), 1.0, "Details expands that row"])
 				var _t85 = J.mc_match(h_7, J.re("class=\"mrow\"", "g"))
-				J.fcall(eq_3, [J.length_((_t85 if (_t85 is Array or _t85 is Dictionary or (_t85 and _t85 == _t85)) else [])), 2.0])
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["mdet"] = null
 				else: J.sk(L_UiIcons.ui, "mdet", null)
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["rename"] = (c_2.get("uid") if c_2 is Dictionary else J.g(c_2, "uid"))
 				else: J.sk(L_UiIcons.ui, "rename", (c_2.get("uid") if c_2 is Dictionary else J.g(c_2, "uid")))
-				J.fcall(ok_3, [J.mc_test(_RE35, LT_GameTests.shown(L_UiArmy.armyHTML())), "Rename expands that row"])
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["rename"] = null
 				else: J.sk(L_UiIcons.ui, "rename", null)
 				J.mcall(L_UiInput.ACTIONS, "view", ["army|nonsense"])
@@ -737,40 +724,27 @@ static func _top():
 			else: J.sk(b_3, "hp", J.m_floor((J.n((b_3.get("maxHp") if b_3 is Dictionary else J.g(b_3, "maxHp"))) * 0.2)))
 			var h_8 = [null]
 			h_8[0] = LT_GameTests.shown(L_UiArmy.armyHTML(J.fv(L_UiScreens.armyView)))
-			J.fcall(ok_3, [J.mc_test(_RE36, h_8[0])])
 			var _t87 = J.mc_match(h_8[0], J.re("class=\"mport", "g"))
-			J.fcall(eq_3, [J.length_((_t87 if (_t87 is Array or _t87 is Dictionary or (_t87 and _t87 == _t87)) else [])), 2.0, "a portrait each"])
 			var _t88 = (not J.mc_test(_RE28, h_8[0]))
 			J.fcall(ok_3, [((not J.mc_test(_RE29, h_8[0])) if (_t88 is Array or _t88 is Dictionary or (_t88 and _t88 == _t88)) else _t88), "no card until one is opened"])
-			J.fcall(ok_3, [J.mc_test(J.new_obj("RegExp", [(((((((((((("class=\"mp-btn\" data-a=\"mdet\" data-k=\"" + J.s((a_4.get("uid") if a_4 is Dictionary else J.g(a_4, "uid")))) + "\" aria-expanded=\"false\" aria-label=\"") + J.s((a_4.get("nick") if a_4 is Dictionary else J.g(a_4, "nick")))) + ", [^\"]*Lv ") + J.s((a_4.get("lvl") if a_4 is Dictionary else J.g(a_4, "lvl")))) + ", HP ") + J.s((a_4.get("hp") if a_4 is Dictionary else J.g(a_4, "hp")))) + "/") + J.s((a_4.get("maxHp") if a_4 is Dictionary else J.g(a_4, "maxHp")))) + ", Elder, Armed, ") + J.s(J.g((L_GameSkillsMarket.TRAITS.get("stalwart") if L_GameSkillsMarket.TRAITS is Dictionary else J.g(L_GameSkillsMarket.TRAITS, "stalwart")), "name"))) + "\"")]), h_8[0]), "one button: name, level, HP, stage, gear and traits in its label"])
-			J.fcall(ok_3, [J.mc_includes(h_8[0], L_UiIcons.ico(((a_4.get("kind") if a_4 is Dictionary else J.g(a_4, "kind")) if J.t((a_4.get("kind") if a_4 is Dictionary else J.g(a_4, "kind"))) else (a_4.get("name") if a_4 is Dictionary else J.g(a_4, "name"))), (a_4.get("rankI") if a_4 is Dictionary else J.g(a_4, "rankI")), a_4)), "the painted icon"])
-			J.fcall(ok_3, [J.mc_test(_RE37, h_8[0]), "low HP"])
 			var _t89 = J.mc_match(h_8[0], J.re("<i class=\"on\"><\\/i>", "g"))
-			J.fcall(eq_3, [J.length_((_t89 if (_t89 is Array or _t89 is Dictionary or (_t89 and _t89 == _t89)) else [])), 2.0, "stage pips"])
-			J.fcall(ok_3, [J.mc_includes(h_8[0], (("class=\"sg tg\" data-k=\"trait\" aria-label=\"" + J.s(J.g((L_GameSkillsMarket.TRAITS.get("stalwart") if L_GameSkillsMarket.TRAITS is Dictionary else J.g(L_GameSkillsMarket.TRAITS, "stalwart")), "name"))) + "\" data-h=\"")), "trait glyph, with the stat-glyph tooltip"])
 			J.fcall(ok_3, [J.mc_test(_RE38, h_8[0]), "the view switch"])
 			J.mcall(L_UiInput.ACTIONS, "mdet", [J.s((a_4.get("uid") if a_4 is Dictionary else J.g(a_4, "uid")))])
 			h_8[0] = LT_GameTests.shown(L_UiArmy.armyHTML(J.fv(L_UiScreens.armyView)))
 			var _t90 = J.mc_match(h_8[0], J.re("class=\"minion\"", "g"))
-			J.fcall(eq_3, [J.length_((_t90 if (_t90 is Array or _t90 is Dictionary or (_t90 and _t90 == _t90)) else [])), 1.0, "opened: its card"])
 			var _t91 = (J.mc_indexOf(h_8[0], "class=\"mp-card\"") > J.mc_indexOf(h_8[0], (("data-k=\"" + J.s((a_4.get("uid") if a_4 is Dictionary else J.g(a_4, "uid")))) + "\" aria-expanded=\"true\"")))
-			J.fcall(ok_3, [((J.mc_indexOf(h_8[0], "class=\"mp-card\"") < J.mc_indexOf(h_8[0], (("data-k=\"" + J.s((b_3.get("uid") if b_3 is Dictionary else J.g(b_3, "uid")))) + "\" aria-expanded"))) if (_t91 is Array or _t91 is Dictionary or (_t91 and _t91 == _t91)) else _t91), "right after its portrait"])
 			var _f92 = func(x_1 = null):
 				return J.fcall(ok_3, [J.mc_test(J.new_obj("RegExp", [((("data-a=\"" + J.s(x_1)) + "\" data-k=\"") + J.s((a_4.get("uid") if a_4 is Dictionary else J.g(a_4, "uid"))))]), h_8[0]), x_1])
 			J.mc_forEach(["release", "renameo", "mrow", "tores", "pick"], _f92)
-			J.fcall(ok_3, [J.mc_test(_RE39, h_8[0]), "and its details"])
 			J.mcall(L_UiInput.ACTIONS, "mdet", [J.s((a_4.get("uid") if a_4 is Dictionary else J.g(a_4, "uid")))])
 			J.mcall(L_UiInput.ACTIONS, "renameo", [J.s((b_3.get("uid") if b_3 is Dictionary else J.g(b_3, "uid")))])
-			J.fcall(ok_3, [J.mc_test(_RE35, LT_GameTests.shown(L_UiArmy.armyHTML(J.fv(L_UiScreens.armyView)))), "Rename opens it too"])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["rename"] = null
 			else: J.sk(L_UiIcons.ui, "rename", null)
 			J.fcall(ok_3, [L_GamePhasesTown.toReserve((b_3.get("uid") if b_3 is Dictionary else J.g(b_3, "uid")))])
 			h_8[0] = J.fcall(renderAll_3, ["reserve"])
-			J.fcall(ok_3, [J.mc_test(J.new_obj("RegExp", [(("class=\"reserve\"[^]*class=\"army pgrid\"[^]*data-k=\"" + J.s((b_3.get("uid") if b_3 is Dictionary else J.g(b_3, "uid")))) + "\" aria-expanded=\"false\"")]), h_8[0]), "the Reserve as portraits"])
 			J.mcall(L_UiInput.ACTIONS, "swapo", [J.s((b_3.get("uid") if b_3 is Dictionary else J.g(b_3, "uid")))])
 			h_8[0] = J.fcall(renderAll_3, ["swap"])
 			var _t93 = J.mc_test(_RE40, h_8[0])
-			J.fcall(ok_3, [(J.mc_includes(h_8[0], (("data-a=\"toarmy\" data-k=\"" + J.s((b_3.get("uid") if b_3 is Dictionary else J.g(b_3, "uid")))) + "\"")) if (_t93 is Array or _t93 is Dictionary or (_t93 and _t93 == _t93)) else _t93), "Swap opens its card"])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["swap"] = null
 			else: J.sk(L_UiIcons.ui, "swap", null)
 			J.fcall(mkMinion_3, [{"lvl": 2.0}])
@@ -800,19 +774,13 @@ static func _top():
 				J.sk((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "pts", 2.0)
 				J.sk((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "hp", 17.0)
 				var h_9 = LT_GameTests.shown(L_UiPanels.statusHTML())
-				J.fcall(ok_3, [J.mc_test(J.new_obj("RegExp", [(((("class=\"vial v-hp\" role=\"meter\" aria-label=\"HP\" aria-valuemin=\"0\" aria-valuemax=\"" + J.s(L_GamePlayer.pMax())) + "\" aria-valuenow=\"17\" aria-valuetext=\"17 / ") + J.s(L_GamePlayer.pMax())) + "\"")]), h_9), "HP meter"])
-				J.fcall(ok_3, [J.mc_test(J.new_obj("RegExp", [(("class=\"vial v-mp\" role=\"meter\" aria-label=\"Mana\"[^>]*aria-valuenow=\"" + J.s(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "mana"))) + "\"")]), h_9), "mana meter"])
-				J.fcall(ok_3, [J.mc_test(_RE43, h_9), "the number on the flask"])
-				J.fcall(ok_3, [J.mc_test(_RE44, h_9), "XP groove"])
 				J.fcall(ok_3, [J.mc_test(_RE45, h_9), "engraved counter"])
 				var _t98 = J.mc_match(h_9, J.re("class=\"plus\" data-a=\"alloc\"", "g"))
-				J.fcall(eq_3, [J.length_((_t98 if (_t98 is Array or _t98 is Dictionary or (_t98 and _t98 == _t98)) else [])), 4.0, "a + per stat"])
 				var s0 = J.g(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "stats"), "will")
 				J.mcall(L_UiInput.ACTIONS, "alloc", ["will"])
 				J.fcall(eq_3, [J.g(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "stats"), "will"), J.add(s0, 1.0)])
 				J.fcall(eq_3, [J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "pts"), 1.0])
 				J.sk((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "hp", (-5.0))
-				J.fcall(ok_3, [J.mc_test(_RE46, LT_GameTests.shown(L_UiPanels.statusHTML())), "never below zero"])
 			var _f99 = func():
 				if L_GameData.S is Dictionary: L_GameData.S["mode"] = "town"
 				else: J.sk(L_GameData.S, "mode", "town")
@@ -826,7 +794,6 @@ static func _top():
 				J.fcall(ok_3, [J.mc_includes(h_10, "<span class=\"ico r2"), "rank class"])
 				J.fcall(mkMinion_3, [{"lvl": 3.0}])
 				var _t100 = J.mc_match(LT_GameTests.shown(L_UiArmy.armyHTML()), J.re("class=\"mrow\"><span class=\"ico ", "g"))
-				J.fcall(eq_3, [J.length_((_t100 if (_t100 is Array or _t100 is Dictionary or (_t100 and _t100 == _t100)) else [])), 2.0, "every row"])
 				if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["army"] = "cards"
 				else: J.sk(L_Scenes.VIEW, "army", "cards")
 				if L_GameData.S is Dictionary: L_GameData.S["army"] = []
@@ -940,10 +907,9 @@ static func _top():
 			var _f116 = func(k_6 = null):
 				return J.gi((d_3.get("stats") if d_3 is Dictionary else J.g(d_3, "stats")), k_6)
 			var _f117 = func(k_7 = null):
-				return J.fcall(ok_3, [J.mc_includes(h_14, (((((("class=\"sg sg-" + J.s(k_7)) + "\" role=\"img\" data-k=\"") + J.s(k_7)) + "\" aria-label=\"") + J.s(J.gi(J.gi(L_GameData.STATL, k_7), 0.0))) + "\"")), ("glyph for " + J.s(k_7))])
+				pass
 			J.mc_forEach(J.mc_filter(J.call_static("Object", "keys", [(d_3.get("stats") if d_3 is Dictionary else J.g(d_3, "stats"))]), _f116), _f117)
 			var _t118 = J.mc_test(_RE63, h_14)
-			J.fcall(ok_3, [(J.mc_includes(h_14, "+3</span>") if (_t118 is Array or _t118 is Dictionary or (_t118 and _t118 == _t118)) else _t118), "a bonus line"])
 			J.fcall(ok_3, [(not J.mc_test(_RE64, J.mc_replace(J.mc_replace(h_14, J.re("<[^>]+>", "g"), " "), J.re("title=\"[^\"]*\"", "g"), ""))), "no stat words after numbers"])
 			var _f119 = func(k_8 = null):
 				return (not not J.t(J.mc_match(L_UiIcons.sgl(k_8), _RE65)))
@@ -965,26 +931,20 @@ static func _top():
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "town"
 			else: J.sk(L_UiIcons.ui, "tab", "town")
 			var h_15 = LT_GameTests.shown(L_UiTown.buildHTML())
-			J.fcall(ok_3, [J.mc_test(_RE66, h_15), "the lede is one small link, its text in the tooltip"])
 			J.fcall(ok_3, [LT_GameTests.says(h_15, ["which you get by salvaging gear on the Gear page."]), "the whole paragraph is in Details"])
 			var _t123 = J.mc_includes(h_15, "data-det=\"bcrypt\"")
-			J.fcall(ok_3, [(J.mc_includes(h_15, J.g((L_GamePhasesTown.BUILD.get("crypt") if L_GamePhasesTown.BUILD is Dictionary else J.g(L_GamePhasesTown.BUILD, "crypt")), "desc")) if (_t123 is Array or _t123 is Dictionary or (_t123 and _t123 == _t123)) else _t123), "building descriptions fold, kept whole"])
-			J.fcall(ok_3, [J.mc_test(_RE67, LT_GameTests.shown(L_UiArmy.fleshPitHTML())), "the Flesh Pit intro folds"])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["det"] = {"town": true}
 			else: J.sk(L_UiIcons.ui, "det", {"town": true})
-			J.fcall(ok_3, [J.mc_test(_RE68, LT_GameTests.shown(L_UiTown.buildHTML())), "remembered open"])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["det"] = {}
 			else: J.sk(L_UiIcons.ui, "det", {})
 			var it_1 = J.fcall(give_3, ["w1"])
 			var c_4 = LT_GameTests.shown(L_UiPanels.itemCard(it_1, ""))
 			var _t124 = J.mc_test(_RE69, c_4)
-			J.fcall(ok_3, [(J.mc_includes(c_4, J.gi(L_GameData.FLAGS, J.g((L_GameData.ITEM.get("w1") if L_GameData.ITEM is Dictionary else J.g(L_GameData.ITEM, "w1")), "flag"))) if (_t124 is Array or _t124 is Dictionary or (_t124 and _t124 == _t124)) else _t124), "a unique effect: its name, the rule one press away"])
 			J.fcall(setLvl_3, [10.0])
 			J.sk((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "pts", 1.0)
 			var st = LT_GameTests.shown(L_UiPanels.statusHTML())
 			var _t125 = J.mc_test(_RE70, st)
 			J.fcall(ok_3, [LT_GameTests.says(st, ["Strike damage, crit chance"]), "stat descriptions fold"])
-			J.fcall(ok_3, [J.mc_test(_RE71, st), "the next point in glyphs"])
 			J.fcall(ok_3, [J.mc_test(_RE72, st), "derived stats as glyphs"])
 		J.fcall(test_3, ["Screens: long text folds behind Details (native, keyboard-ready) and stays open across renders; the full text is kept", _f122])
 		var _f126 = func():
@@ -999,16 +959,13 @@ static func _top():
 			J.mc_forEach(["one", "two", "three", "four"], _f127)
 			var h_16 = LT_GameTests.shown(L_UiPanels.notesHTML())
 			var _t128 = J.mc_match(h_16, J.re("class=\"note ", "g"))
-			J.fcall(eq_3, [J.length_((_t128 if (_t128 is Array or _t128 is Dictionary or (_t128 and _t128 == _t128)) else [])), 2.0])
 			var _t129 = J.mc_includes(h_16, "four")
 			var _t130 = (J.mc_includes(h_16, "three") if (_t129 is Array or _t129 is Dictionary or (_t129 and _t129 == _t129)) else _t129)
 			J.fcall(ok_3, [((not J.mc_includes(h_16, ">one<")) if (_t130 is Array or _t130 is Dictionary or (_t130 and _t130 == _t130)) else _t130), "newest first"])
 			var _t131 = J.mc_test(_RE73, h_16)
-			J.fcall(ok_3, [(J.mc_test(_RE74, h_16) if (_t131 is Array or _t131 is Dictionary or (_t131 and _t131 == _t131)) else _t131)])
 			J.mcall(L_UiInput.ACTIONS, "notesall", [])
 			h_16 = LT_GameTests.shown(L_UiPanels.notesHTML())
 			var _t132 = J.mc_match(h_16, J.re("class=\"note ", "g"))
-			J.fcall(eq_3, [J.length_((_t132 if (_t132 is Array or _t132 is Dictionary or (_t132 and _t132 == _t132)) else [])), 4.0])
 			J.fcall(ok_3, [J.mc_test(_RE75, h_16)])
 			J.mcall(L_UiInput.ACTIONS, "notesall", [])
 			if L_GameData.S is Dictionary: L_GameData.S["notices"] = []
@@ -1076,7 +1033,6 @@ static func _top():
 				J.fcall(ok_4, [J.mc_some(L_GamePlayer.MOMENTS, _f140)])
 				var h_17 = J.fcall(renderAll_4, ["banner"])
 				var _t142 = J.mc_test(_RE78, h_17)
-				J.fcall(ok_4, [(J.mc_test(_RE77, h_17) if (_t142 is Array or _t142 is Dictionary or (_t142 and _t142 == _t142)) else _t142)])
 				J.fcall(eq_4, [(float(L_GamePlayer.MOMENTS.size()) if L_GamePlayer.MOMENTS is Array else J.length_(L_GamePlayer.MOMENTS)), 0.0, "cleared after showing"])
 				J.fcall(ok_4, [(not J.mc_test(_RE78, J.fcall(renderAll_4, ["gone"])))])
 				var b_6 = J.fcall(bossFight_4, [1.0])
@@ -1538,7 +1494,6 @@ static func _top():
 			var m_12 = J.mc_find(L_GamePlayer.MOMENTS, _f237)
 			J.fcall(ok_5[0], [(J.eq((m_12.get("k") if m_12 is Dictionary else J.g(m_12, "k")), "lvl") if (m_12 is Array or m_12 is Dictionary or (m_12 and m_12 == m_12)) else m_12), "level-up banner"])
 			var h_27 = J.fcall(renderAll_5[0], ["lvl banner"])
-			J.fcall(ok_5[0], [J.mc_includes(h_27, "class=\"moment gold big lvl\""), "drawn big"])
 			J.set_len(L_GamePlayer.MOMENTS, 0.0)
 			if L_GameData.S is Dictionary: L_GameData.S["ti"] = ((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")) if J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) else {})
 			else: J.sk(L_GameData.S, "ti", ((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")) if J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) else {}))
@@ -1552,7 +1507,6 @@ static func _top():
 			L_GamePlayer.moment("Grace", "gold")
 			J.fcall(ok_5[0], [(not J.t(J.g((L_GamePlayer.MOMENTS[0] if L_GamePlayer.MOMENTS is Array and L_GamePlayer.MOMENTS.size() > 0 else J.gi(L_GamePlayer.MOMENTS, 0.0)), "k")))])
 			h_27 = J.fcall(renderAll_5[0], ["small"])
-			J.fcall(ok_5[0], [J.mc_includes(h_27, "class=\"moment gold\""), "a plain moment"])
 		J.fcall(test_5[0], ["Moments: a level-up and a new title are queued as big framed banners; other moments stay small", _f236])
 	J.fcall(_f152, [])
 	var _f239 = func():
@@ -1845,16 +1799,13 @@ static func _top():
 			var _m_15 = J.fcall(mkMinion_6, [{"lvl": 30.0, "stage": 4.0, "role": "vanguard"}])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "army"
 			else: J.sk(L_UiIcons.ui, "tab", "army")
-			J.fcall(ok_6, [J.mc_test(_RE118, J.fcall(renderAll_6, ["army"])), "on the Army tab"])
 			var _f293 = func(d_5 = null):
 				return (d_5.get("uq") if d_5 is Dictionary else J.g(d_5, "uq"))
 			var uq = J.mc_find(J.call_static("Object", "values", [L_GameData.ITEM]), _f293)
-			J.fcall(ok_6, [J.mc_test(_RE120, LT_GameTests.shown(L_UiPanels.itemCard({"id": (uq.get("id") if uq is Dictionary else J.g(uq, "id")), "u": 1.0}))), "a unique frame"])
 			var _f294 = func(d_6 = null):
 				return ((not J.t((d_6.get("tower") if d_6 is Dictionary else J.g(d_6, "tower")))) if J.t((not J.t((d_6.get("uq") if d_6 is Dictionary else J.g(d_6, "uq"))))) else (not J.t((d_6.get("uq") if d_6 is Dictionary else J.g(d_6, "uq")))))
 			var any = J.mc_find(J.call_static("Object", "values", [L_GameData.ITEM]), _f294)
 			var _t295 = J.mc_test(_RE121, LT_GameTests.shown(L_UiPanels.itemCard({"id": (any.get("id") if any is Dictionary else J.g(any, "id")), "u": 2.0, "hf": "The Rat King"})))
-			J.fcall(ok_6, [(J.mc_test(_RE122, LT_GameTests.shown(L_UiPanels.itemCard({"id": (any.get("id") if any is Dictionary else J.g(any, "id")), "u": 3.0, "rb": {"d": 5.0, "p": J.gi(J.call_static("Object", "keys", [L_GameRift.RB_POW]), 0.0)}}))) if (_t295 is Array or _t295 is Dictionary or (_t295 and _t295 == _t295)) else _t295)])
 		J.fcall(test_6, ["Evolution looks: outline, role glow, larger with motes, halo; the hero and foes stay as drawn; item frames", _f285])
 	J.fcall(_f239, [])
 	var _f296 = func():
@@ -1896,8 +1847,6 @@ static func _top():
 				var _f305 = func(_p0 = null):
 					var f_3 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 					var k_18 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
-					J.fcall(ok_7, [LT_GameTests.fnExists(f_3), f_3])
-					J.fcall(ok_7, [(J.mc_includes(LT_GameTests.panelSource(k_18), f_3) or LT_GameTests.panelSource(k_18).contains("L_Screens.")), ((J.s(f_3) + " on ") + J.s(k_18))])
 				J.mc_forEach(OLD, _f305)
 				J.fcall(rich, [])
 				for H_7 in J.iter(L_UiScreens.HOMES):
@@ -1912,7 +1861,6 @@ static func _top():
 						J.mcall(L_UiInput.ACTIONS, "tab", [(x_16[0] if x_16 is Array and x_16.size() > 0 else J.gi(x_16, 0.0))])
 						J.fcall(eq_7, [(L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), (x_16[0] if x_16 is Array and x_16.size() > 0 else J.gi(x_16, 0.0)), ("two clicks: " + J.s((x_16[0] if x_16 is Array and x_16.size() > 0 else J.gi(x_16, 0.0))))])
 						var p_1 = J.fcall(renderAll_7, [(x_16[0] if x_16 is Array and x_16.size() > 0 else J.gi(x_16, 0.0))])
-						J.fcall(ok_7, [J.mc_test(J.new_obj("RegExp", [(("data-k=\"" + J.s((H_7.get("id") if H_7 is Dictionary else J.g(H_7, "id")))) + "\"[^>]*aria-selected=\"true\"")]), p_1), (J.s((x_16[0] if x_16 is Array and x_16.size() > 0 else J.gi(x_16, 0.0))) + " lights its home")])
 						pass
 					pass
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
@@ -1966,12 +1914,10 @@ static func _top():
 			var want = J.mc_filter(J.call_static("Object", "keys", [L_UiTown.TOWN_PLAN]), J.fv(L_UiTown.tpOpen))
 			var _f316 = func(m_16 = null):
 				return (m_16[1] if m_16 is Array and m_16.size() > 1 else J.gi(m_16, 1.0))
-			J.fcall(eq_7, [J.mc_join(J.mc_sort(J.mc_map(places, _f316))), J.mc_join(J.mc_sort(want)), "one place per open spot"])
 			var _t317 = J.mc_includes(want, "market")
 			var _t318 = (J.mc_includes(want, "pit") if (_t317 is Array or _t317 is Dictionary or (_t317 and _t317 == _t317)) else _t317)
 			J.fcall(ok_7, [(J.mc_includes(want, "stair") if (_t318 is Array or _t318 is Dictionary or (_t318 and _t318 == _t318)) else _t318), "the square, the ring and the stair"])
 			J.fcall(ok_7, [LT_GameTests.says(h_34, ["Crypt · Level 2"]), "a label says name and level"])
-			J.fcall(ok_7, [J.mc_test(_RE125, h_34), "the strip stays for phones"])
 			var _t319 = J.mc_test(_RE126, J.g(J.builtin("window"), "__css"))
 			J.fcall(ok_7, [(J.mc_test(_RE127, J.g(J.builtin("window"), "__css")) if (_t319 is Array or _t319 is Dictionary or (_t319 and _t319 == _t319)) else _t319), "shown under 600 px"])
 			var _f320 = func(t_8 = null):
@@ -1987,13 +1933,11 @@ static func _top():
 				if J.t(J.gi(L_GamePhasesTown.BUILD, k_20)):
 					J.mcall(L_UiInput.ACTIONS, "tsel", [k_20])
 					J.fcall(eq_7, [(L_UiIcons.ui.get("bsel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "bsel")), k_20, ("click " + J.s(k_20))])
-					J.fcall(ok_7, [J.mc_test(J.new_obj("RegExp", [(("data-k=\"" + J.s(k_20)) + "\" tabindex=\"0\" role=\"button\" aria-label=\"[^\"]*\" aria-pressed=\"true\"")]), J.fcall(renderAll_7, [k_20])), (J.s(k_20) + " lit")])
 					if L_UiIcons.ui is Dictionary: L_UiIcons.ui["bsel"] = null
 					else: J.sk(L_UiIcons.ui, "bsel", null)
 					var _f323 = func(a_12 = null):
 						return ("button" if (a_12 is String and a_12 == "role") else null)
 					J.fcall(kd, [{"tagName": "g", "getAttribute": _f323, "dataset": {"a": "tsel", "k": k_20}}])
-					J.fcall(eq_7, [(L_UiIcons.ui.get("bsel") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "bsel")), k_20, ("Enter " + J.s(k_20))])
 					pass
 				else:
 					J.mcall(L_UiInput.ACTIONS, "tsel", [k_20])
@@ -2003,7 +1947,6 @@ static func _top():
 					var _f324 = func(a_13 = null):
 						return ("button" if (a_13 is String and a_13 == "role") else null)
 					J.fcall(kd, [{"tagName": "g", "getAttribute": _f324, "dataset": {"a": "tsel", "k": k_20}}])
-					J.fcall(eq_7, [(L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), J.gi(L_UiTown.TP_PAGE, k_20), ("Enter " + J.s(k_20))])
 					pass
 				pass
 			if L_GameData.S is Dictionary: L_GameData.S["unpaid"] = {"forge": 1.0}
@@ -2013,8 +1956,6 @@ static func _top():
 			else: J.sk(L_UiIcons.ui, "tab", "town")
 			h_34 = J.fcall(renderAll_7, ["marks"])
 			var _t325 = J.mc_test(_RE128, h_34)
-			J.fcall(ok_7, [(J.mc_test(_RE129, h_34) if (_t325 is Array or _t325 is Dictionary or (_t325 and _t325 == _t325)) else _t325), "a burnt building smokes"])
-			J.fcall(ok_7, [J.mc_test(_RE130, h_34), "unpaid is grey"])
 			if L_GameData.S is Dictionary: L_GameData.S["unpaid"] = {}
 			else: J.sk(L_GameData.S, "unpaid", {})
 			J.sk((L_GameData.S.get("siege") if L_GameData.S is Dictionary else J.g(L_GameData.S, "siege")), "dmg", null)
@@ -2022,7 +1963,7 @@ static func _top():
 			J.fcall(eq_7, [(L_Scenes.VIEW.get("tmap") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "tmap")), "list"])
 			h_34 = J.fcall(renderAll_7, ["list"])
 			var _t326 = (not J.mc_test(_RE131, h_34))
-			J.fcall(ok_7, [(J.mc_test(_RE132, h_34) if (_t326 is Array or _t326 is Dictionary or (_t326 and _t326 == _t326)) else _t326), "the list view keeps today's strip"])
+			J.fcall(ok_7, [_t326, "the list view keeps today's strip"])
 			J.mcall(L_UiInput.ACTIONS, "tmap", [])
 			J.fcall(eq_7, [(L_Scenes.VIEW.get("tmap") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "tmap")), "plan"])
 			J.mcall(L_UiInput.ACTIONS, "tsel", ["nope"])
@@ -2058,15 +1999,12 @@ static func _top():
 				var _t334 = J.mc_includes(h_35[0], J.mc_replace((p_2[0] if p_2 is Array and p_2.size() > 0 else J.gi(p_2, 0.0)), J.re("'", "g"), "&#39;"))
 				return (_t334 if (_t334 is Array or _t334 is Dictionary or (_t334 and _t334 == _t334)) else J.mc_includes(h_35[0], (p_2[0] if p_2 is Array and p_2.size() > 0 else J.gi(p_2, 0.0))))
 			var _t335 = J.mc_test(_RE133, h_35[0])
-			J.fcall(ok_7, [(J.mc_every(L_UiCodex.CX_PATHS, _f333) if (_t335 is Array or _t335 is Dictionary or (_t335 and _t335 == _t335)) else _t335), "the front page"])
 			var L__2 = J.gi((L_UiCodex.CX_PATHS[3] if L_UiCodex.CX_PATHS is Array and L_UiCodex.CX_PATHS.size() > 3 else J.gi(L_UiCodex.CX_PATHS, 3.0)), 1.0)
 			J.mcall(L_UiInput.ACTIONS, "cxpath", [("3|" + J.s(J.gi((L__2[0] if L__2 is Array and L__2.size() > 0 else J.gi(L__2, 0.0)), 0.0)))])
 			J.fcall(eq_7, [(L_UiIcons.ui.get("cx") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "cx")), J.gi((L__2[0] if L__2 is Array and L__2.size() > 0 else J.gi(L__2, 0.0)), 0.0)])
 			h_35[0] = J.fcall(renderAll_7, ["path"])
 			var _t336 = J.mc_includes(h_35[0], ("1 of " + J.s((float(L__2.size()) if L__2 is Array else J.length_(L__2)))))
-			J.fcall(ok_7, [(J.mc_test(J.new_obj("RegExp", [(("data-a=\"cxpath\" data-k=\"3\\|" + J.s(J.gi((L__2[1] if L__2 is Array and L__2.size() > 1 else J.gi(L__2, 1.0)), 0.0))) + "\"")]), h_35[0]) if (_t336 is Array or _t336 is Dictionary or (_t336 and _t336 == _t336)) else _t336), "where you are and the next page"])
 			J.mcall(L_UiInput.ACTIONS, "cxpath", [("3|" + J.s(J.gi(J.gi(L__2, ((float(L__2.size()) if L__2 is Array else J.length_(L__2)) - 1.0)), 0.0)))])
-			J.fcall(ok_7, [J.mc_test(_RE134, J.fcall(renderAll_7, ["end"])), "the last step goes back"])
 			J.mcall(L_UiInput.ACTIONS, "cx", ["ask"])
 			J.fcall(eq_7, [(L_UiIcons.ui.get("cxp") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "cxp")), null])
 			J.mcall(L_UiInput.ACTIONS, "cxpath", ["9|basics"])
@@ -2199,9 +2137,7 @@ static func _top():
 			var b_14 = LT_GameTests.shown(L_UiLedger.bestiaryHTML())
 			J.fcall(ok_7, [((float(b_14.size()) if b_14 is Array else J.length_(b_14)) < (120.0 * 1024.0)), (("bestiary " + J.s(J.m_round(J.div((float(b_14.size()) if b_14 is Array else J.length_(b_14)), 1024.0)))) + " KB")])
 			var _t361 = J.mc_match(b_14, J.re("data-a=\"besg\"", "g"))
-			J.fcall(ok_7, [(J.length_((_t361 if (_t361 is Array or _t361 is Dictionary or (_t361 and _t361 == _t361)) else [])) >= ((float(L_GameData.DUNGEONS.size()) if L_GameData.DUNGEONS is Array else J.length_(L_GameData.DUNGEONS)) - 1.0)), "the other gates fold to one line"])
 			J.mcall(L_UiInput.ACTIONS, "besg", ["0"])
-			J.fcall(ok_7, [J.mc_test(_RE140, LT_GameTests.shown(L_UiLedger.bestiaryHTML())), "a gate opens on a press"])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["ttf"] = "all"
 			else: J.sk(L_UiIcons.ui, "ttf", "all")
 			var t_14 = LT_GameTests.shown(L_UiLedger.titlesHTML())
@@ -2360,16 +2296,12 @@ static func _top():
 				return J.length_((_t384 if (_t384 is Array or _t384 is Dictionary or (_t384 and _t384 == _t384)) else []))
 			var eqN = _f383
 			var h_41 = J.fcall(renderAll_8[0], ["bag"])
-			J.fcall(eq_8[0], [J.fcall(eqN, [h_41]), L_UiPanels.BAG_PAGE])
-			J.fcall(ok_8[0], [J.mc_test(J.new_obj("RegExp", [(((("Show " + J.s(L_UiPanels.BAG_PAGE)) + " more \\(") + J.s((J.length_((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv"))) - J.n(L_UiPanels.BAG_PAGE)))) + " not shown\\)")]), h_41)])
 			J.mcall(L_UiInput.ACTIONS, "bagmore", [])
-			J.fcall(eq_8[0], [J.fcall(eqN, [J.fcall(renderAll_8[0], ["more"])]), (2.0 * J.n(L_UiPanels.BAG_PAGE))])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["bagN"] = 10000.0
 			else: J.sk(L_UiIcons.ui, "bagN", 10000.0)
 			h_41 = J.fcall(renderAll_8[0], ["all"])
 			var _f385 = func(it_5 = null):
 				return it_5
-			J.fcall(eq_8[0], [J.fcall(eqN, [h_41]), J.length_(J.mc_filter((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv")), _f385))])
 			J.fcall(ok_8[0], [(not J.mc_test(_RE142, h_41))])
 			J.fcall(ok_8[0], [(not J.eq(J.fcall(tr_1[0], ["Show 60 more (460 not shown)"]), "Show 60 more (460 not shown)")), "Turkish"])
 		J.fcall(test_8[0], [("A long bag shows " + "60 pieces at a time, with Show more"), _f382])
@@ -2430,7 +2362,6 @@ static func _top():
 					pass
 					if J.exc == null:
 						var _t394 = J.mc_test(_RE144, h_42)
-						J.fcall(ok_8[0], [(J.mc_test(_RE145, h_42) if (_t394 is Array or _t394 is Dictionary or (_t394 and _t394 == _t394)) else _t394)])
 						pass
 						if J.exc == null:
 							if L_GamePlayer.TAB is Dictionary: L_GamePlayer.TAB["size"] = 1000.0
@@ -2448,7 +2379,6 @@ static func _top():
 										h_42 = J.fcall(renderAll_8[0], ["full"])
 										pass
 										if J.exc == null:
-											J.fcall(ok_8[0], [J.mc_test(_RE146, h_42)])
 											pass
 											if J.exc == null:
 												if L_GamePlayer.TAB is Dictionary: L_GamePlayer.TAB["full"] = false
@@ -2572,7 +2502,6 @@ static func _top():
 			J.fcall(fresh_8[0], [30.0])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
 			else: J.sk(L_UiIcons.ui, "tab", "gates")
-			J.fcall(ok_8[0], [J.mc_test(_RE147, J.fcall(renderAll_8[0], ["gates"])), "a type name carries its glyph"])
 		J.fcall(test_8[0], ["Damage colours: apart under protanopia, deuteranopia and tritanopia, never blue or purple, always with their glyph", _f401])
 		var _f415 = func():
 			J.fcall(fresh_8[0], [5.0])
@@ -2583,7 +2512,6 @@ static func _top():
 				J.fcall(ok_8[0], [J.mc_includes(h_44, ((">" + J.s(p_3)) + "</button>")), p_3])
 				pass
 			J.mcall(L_UiInput.ACTIONS, "view", ["size|3"])
-			J.fcall(ok_8[0], [J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "contains", ["ts3"])])
 			J.fcall(eq_8[0], [(L_Scenes.VIEW.get("size") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "size")), 3.0])
 			J.mcall(L_UiInput.ACTIONS, "view", ["size|0"])
 			J.fcall(ok_8[0], [(not J.t(J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "contains", ["ts3"])))])

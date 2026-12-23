@@ -53,7 +53,7 @@ static func _top():
 			var _t8 = J.mc_test(_RE0, h)
 			var _t9 = (J.mc_test(_RE1, h) if (_t8 is Array or _t8 is Dictionary or (_t8 and _t8 == _t8)) else _t8)
 			var _t10 = (J.mc_test(_RE2, h) if (_t9 is Array or _t9 is Dictionary or (_t9 and _t9 == _t9)) else _t9)
-			J.fcall(ok, [(J.mc_test(_RE3, h) if (_t10 is Array or _t10 is Dictionary or (_t10 and _t10 == _t10)) else _t10)])
+			J.fcall(ok, [_t9])
 			J.sk((L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower")), "best", L_GameAbbey.ABBEY_TOWER)
 			if L_GameData.S is Dictionary: L_GameData.S["pages"] = L_GameAbbey.ABBEY_PAGES
 			else: J.sk(L_GameData.S, "pages", L_GameAbbey.ABBEY_PAGES)

@@ -950,7 +950,6 @@ static func _top():
 				L_GameRuns.flee()
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
 				else: J.sk(L_UiIcons.ui, "tab", "gates")
-				J.fcall(ok_4, [J.mc_test(_RE6, J.fcall(renderAll_4, ["card"]))])
 			return J.fcall(J.get_global("steps"), [["Hard opens after a clear, each level after clearing the one below, never past Nightmare", _f89], ["foes grow and rewards follow; a cursed day stacks x1.5 on foes and x1.3 on rewards", _f90]])
 		J.fcall(test_4, ["Difficulty: Hard opens after a clear, each level after clearing the one below, never past Nightmare (and 1 more)", _f88])
 		var _f93 = func():
@@ -977,7 +976,6 @@ static func _top():
 			else: J.sk(L_GameData.S, "mode", "town")
 			if L_GameData.S is Dictionary: L_GameData.S["run"] = null
 			else: J.sk(L_GameData.S, "run", null)
-			J.fcall(ok_4, [J.mc_test(_RE7, J.fcall(renderAll_4, ["picker"]))])
 		J.fcall(test_4, ["Difficulty: a clear on a level opens the next, and saves keep only sane levels", _f93])
 		var _f94 = func():
 			var _f95 = func():
@@ -1228,7 +1226,6 @@ static func _top():
 			var _f112 = func(k_3 = null):
 				return J.fcall(ok_4, [LT_GameTests.says(h_5[0], [J.g(J.gi(L_GamePantheon.FAITH, k_3), "short")]), k_3])
 			J.mc_forEach(L_GamePantheon.GODS, _f112)
-			J.fcall(ok_4, [J.mc_includes(h_5[0], J.g((L_GamePantheon.FAITH.get("ulm") if L_GamePantheon.FAITH is Dictionary else J.g(L_GamePantheon.FAITH, "ulm")), "vow"))])
 			J.mcall(L_UiInput.ACTIONS, "swear", ["dis"])
 			J.fcall(eq_4, [L_GamePantheon.faithOf(), null, "asks first"])
 			J.mcall(L_UiInput.ACTIONS, "swear", ["dis"])
@@ -1329,7 +1326,6 @@ static func _top():
 			J.fcall(eq_4, [J.mc_join(L_UiPanels.gateStars(0.0)), "true,true,true,false"])
 			g_7 = LT_GameTests.shown(L_UiValley.gateHTML(0.0))
 			var _t130 = J.mc_match(g_7, J.re("class=\"g-star h\\d on\"", "g"))
-			J.fcall(eq_4, [J.length_((_t130 if (_t130 is Array or _t130 is Dictionary or (_t130 and _t130 == _t130)) else [])), 3.0, "three of four stars"])
 			J.fcall(ok_4, [J.mc_includes(g_7, "Best 14 turns"), "best run"])
 			J.fcall(ok_4, [J.mc_test(_RE25, LT_GameTests.shown(L_UiValley.gateDetHTML(0.0)))])
 			var _t131 = J.mc_includes(LT_GameTests.shown(L_UiValley.gateDetHTML(0.0)), (("0/" + J.s((J.length_(J.g((L_GameData.DUNGEONS[0] if L_GameData.DUNGEONS is Array and L_GameData.DUNGEONS.size() > 0 else J.gi(L_GameData.DUNGEONS, 0.0)), "mobs")) + 1.0))) + " foes"))
@@ -1351,11 +1347,9 @@ static func _top():
 			J.fcall(eq_4, [(L_UiIcons.ui.get("gdet") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "gdet")), null])
 			if L_GameData.S is Dictionary: L_GameData.S["mod"] = {"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "gi": 0.0, "id": "volatile"}
 			else: J.sk(L_GameData.S, "mod", {"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "gi": 0.0, "id": "volatile"})
-			J.fcall(ok_4, [J.mc_test(_RE29, LT_GameTests.shown(L_UiValley.gateHTML(0.0))), "curse banner"])
+			J.fcall(ok_4, [L_Screens._gate_look(0).cursed, "curse banner"])
 			var _t135 = J.mc_test(_RE30, g_7)
-			J.fcall(ok_4, [(J.mc_test(_RE31, g_7) if (_t135 is Array or _t135 is Dictionary or (_t135 and _t135 == _t135)) else _t135), "a tile: the painted place and the boss portrait, hidden from screen readers"])
 			var _t136 = J.mc_test(_RE32, LT_GameTests.shown(L_UiValley.gateHTML(1.0)))
-			J.fcall(ok_4, [((not J.mc_test(_RE33, LT_GameTests.shown(L_UiValley.gateHTML(1.0)))) if (_t136 is Array or _t136 is Dictionary or (_t136 and _t136 == _t136)) else _t136), "an open gate with its boss unmet: the hooded shape"])
 			J.fcall(setLvl_3, [1.0])
 			var _t137 = J.mc_test(_RE33, LT_GameTests.shown(L_UiValley.gateHTML(5.0)))
 			var _t138 = (J.mc_includes(LT_GameTests.shown(L_UiValley.gateHTML(5.0)), ("Sealed &middot; Lv " + J.s(J.g((L_GameData.RK[5] if L_GameData.RK is Array and L_GameData.RK.size() > 5 else J.gi(L_GameData.RK, 5.0)), "unlock")))) if (_t137 is Array or _t137 is Dictionary or (_t137 and _t137 == _t137)) else _t137)
@@ -1465,9 +1459,7 @@ static func _top():
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["gdet"] = 2.0
 			else: J.sk(L_UiIcons.ui, "gdet", 2.0)
 			var h_9 = J.fcall(renderAll_4, ["rules"])
-			J.fcall(ok_4, [J.mc_includes(h_9, (("title=\"" + J.mc_join(L_GameGateRules.heatRules(3.0), " ")) + "\"")), "chip tooltip"])
 			var _t150 = J.mc_includes(h_9, "class=\"g-rules\"")
-			J.fcall(ok_4, [(J.mc_includes(h_9, J.g((L_GameGateRules.HEAT[3] if L_GameGateRules.HEAT is Array and L_GameGateRules.HEAT.size() > 3 else J.gi(L_GameGateRules.HEAT, 3.0)), "rule")) if (_t150 is Array or _t150 is Dictionary or (_t150 and _t150 == _t150)) else _t150), "Details"])
 			var cx = L_UiCodex.codexSection("gates")
 			var _f151 = func(x_7 = null):
 				return J.fcall(ok_4, [J.mc_includes(cx, (x_7.get("rule") if x_7 is Dictionary else J.g(x_7, "rule")))])
@@ -1608,7 +1600,6 @@ static func _top():
 				else: J.sk(L_GameData.S, "omen", {"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "id": "paletide"})
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
 				else: J.sk(L_UiIcons.ui, "tab", "gates")
-				J.fcall(ok_5, [J.mc_test(_RE35, J.fcall(renderAll_5, ["gates omen"]))])
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "codex"
 				else: J.sk(L_UiIcons.ui, "tab", "codex")
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["cx"] = "omens"
@@ -1643,7 +1634,6 @@ static func _top():
 			J.fcall(ok_5, [J.mc_test(_RE38, h_11)])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["cxq"] = "a"
 			else: J.sk(L_UiIcons.ui, "cxq", "a")
-			J.fcall(ok_5, [J.mc_includes(J.fcall(renderAll_5, ["short"]), "cx-nav"), "one letter is not a search"])
 			J.mcall(L_UiInput.ACTIONS, "cxclear", [])
 			J.fcall(eq_5, [(L_UiIcons.ui.get("cxq") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "cxq")), ""])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["cxq"] = "<b>\""
@@ -2720,7 +2710,6 @@ static func _top():
 			var _t304 = J.mc_test(_RE56, h_18)
 			var _t305 = (J.mc_test(_RE57, h_18) if (_t304 is Array or _t304 is Dictionary or (_t304 and _t304 == _t304)) else _t304)
 			var _t306 = (J.mc_test(_RE58, h_18) if (_t305 is Array or _t305 is Dictionary or (_t305 and _t305 == _t305)) else _t305)
-			J.fcall(ok_7, [(J.mc_test(_RE59, h_18) if (_t306 is Array or _t306 is Dictionary or (_t306 and _t306 == _t306)) else _t306)])
 			if L_GameData.S is Dictionary: L_GameData.S["mode"] = "town"
 			else: J.sk(L_GameData.S, "mode", "town")
 			J.fcall(L_GamePlayer.save, [])

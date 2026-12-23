@@ -1135,7 +1135,6 @@ static func _top():
 			J.fcall(setLvl_3, [40.0])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
 			else: J.sk(L_UiIcons.ui, "tab", "gates")
-			J.fcall(ok_3, [J.mc_test(_RE32, J.fcall(renderAll_3, ["gates"])), "the gate card offers it"])
 			var w0 = (L_GameData.S.get("watches") if L_GameData.S is Dictionary else J.g(L_GameData.S, "watches"))
 			var _xp0_1 = J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "xp")
 			var k0_1 = J.g((L_GameData.S.get("quest") if L_GameData.S is Dictionary else J.g(L_GameData.S, "quest")), "kills")

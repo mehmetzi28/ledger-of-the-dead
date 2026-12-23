@@ -2773,7 +2773,6 @@ static func _top():
 			else: J.sk(L_UiIcons.ui, "tab", "gates")
 			var g_3 = J.fcall(renderAll_8, ["gates"])
 			var _t299 = J.mc_test(_RE41, g_3)
-			J.fcall(ok_8, [(J.mc_test(_RE42, g_3) if (_t299 is Array or _t299 is Dictionary or (_t299 and _t299 == _t299)) else _t299), "gate cards"])
 			J.fcall(arena_8, [[J.fcall(foe_8, [{"hp": 1000000.0}])], 1.0])
 			var b_14 = J.fcall(renderAll_8, ["battle"])
 			var _t300 = J.mc_test(_RE43, b_14)

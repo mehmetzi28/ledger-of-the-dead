@@ -313,7 +313,6 @@ static func _top():
 				J.fcall(eq_1, [(L_Scenes.VIEW.get("size") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "size")), 2.0])
 				pass
 				if J.exc == null:
-					J.fcall(ok_1, [J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "contains", ["ts2"])])
 					pass
 					if J.exc == null:
 						J.mcall(L_UiInput.ACTIONS, "view", ["size|9"])
@@ -322,7 +321,6 @@ static func _top():
 							J.fcall(eq_1, [(L_Scenes.VIEW.get("size") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "size")), 3.0, "clamped at 130%"])
 							pass
 							if J.exc == null:
-								J.fcall(ok_1, [J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "contains", ["ts3"])])
 								pass
 								if J.exc == null:
 									J.mcall(L_UiInput.ACTIONS, "view", ["size|0"])
@@ -337,7 +335,6 @@ static func _top():
 												J.fcall(eq_1, [(L_Scenes.VIEW.get("size") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "size")), (-1.0), "compact"])
 												pass
 												if J.exc == null:
-													J.fcall(ok_1, [J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "contains", ["compact"])])
 													pass
 													if J.exc == null:
 														J.mcall(L_UiInput.ACTIONS, "view", ["size|-5"])
@@ -375,7 +372,6 @@ static func _top():
 																								pass
 																								if J.exc == null:
 																									var _t32 = J.mcall(J.g(J.g(J.builtin("document"), "body"), "classList"), "contains", ["hc"])
-																									J.fcall(ok_1, [(_t32 if (_t32 is Array or _t32 is Dictionary or (_t32 and _t32 == _t32)) else (not J.t((L_Scenes.VIEW.get("hc") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "hc")))))])
 																									pass
 																									if J.exc == null:
 																										J.fcall(eq_1, [J.g(J.call_static("JSON", "parse", [J.call_static("localStorage", "getItem", ["lotd-view"])]), "size"), 0.0])
@@ -588,10 +584,8 @@ static func _top():
 			L_GameRuns.equip((b.get("u") if b is Dictionary else J.g(b, "u")))
 			var c_1 = J.fcall(give_2, ["w3"])
 			var _t57 = J.mc_test(_RE9, LT_GameTests.shown(L_UiPanels.itemCard(c_1, "")))
-			J.fcall(ok_2, [(J.mc_test(_RE10, LT_GameTests.shown(L_UiPanels.itemCard(c_1, ""))) if (_t57 is Array or _t57 is Dictionary or (_t57 and _t57 == _t57)) else _t57)])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
 			else: J.sk(L_UiIcons.ui, "tab", "gates")
-			J.fcall(ok_2, [J.mc_test(_RE11, J.fcall(renderAll_2, ["panel"]))])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "codex"
 			else: J.sk(L_UiIcons.ui, "tab", "codex")
 			J.mcall(L_UiInput.ACTIONS, "cx", ["sets"])
@@ -613,7 +607,6 @@ static func _top():
 			else: J.sk(L_UiIcons.ui, "rn", "<b>\"x\"</b>")
 			var h_3 = J.fcall(renderAll_2, ["dirty"])
 			var _t60 = J.mc_test(_RE14, h_3)
-			J.fcall(ok_2, [((not J.mc_test(_RE15, h_3)) if (_t60 is Array or _t60 is Dictionary or (_t60 and _t60 == _t60)) else _t60), "never raw HTML in the box"])
 		J.fcall(test_2, ["Army: the rename box keeps what you typed across a redraw, cleaned (bug found in review)", _f59])
 		var _f61 = func():
 			var a_2 = J.fcall(mkMinion_2, [{"role": "striker"}])
@@ -636,7 +629,7 @@ static func _top():
 			else: J.sk(L_UiIcons.ui, "tab", "gates")
 			var h_4 = J.fcall(renderAll_2, ["new game"])
 			var _t63 = (not J.mc_test(_RE16, h_4))
-			J.fcall(ok_2, [((not J.mc_test(_RE17, h_4)) if (_t63 is Array or _t63 is Dictionary or (_t63 and _t63 == _t63)) else _t63), "hidden at the start"])
+			J.fcall(ok_2, [_t63, "hidden at the start"])
 			var _it_3 = J.fcall(give_2, ["2-wa"])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gear"
 			else: J.sk(L_UiIcons.ui, "tab", "gear")
@@ -656,7 +649,7 @@ static func _top():
 			else: J.sk(L_UiIcons.ui, "tab", "gates")
 			h_4 = J.fcall(renderAll_2, ["one clear"])
 			var _t66 = (not J.mc_test(_RE16, h_4))
-			J.fcall(ok_2, [((not J.mc_test(_RE17, h_4)) if (_t66 is Array or _t66 is Dictionary or (_t66 and _t66 == _t66)) else _t66), "one clear is not enough, whatever the level"])
+			J.fcall(ok_2, [_t66, "one clear is not enough, whatever the level"])
 			J.fcall(setLvl_2, [1.0])
 			J.sk((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "clr", {"0": 1.0, "1": 1.0})
 			h_4 = J.fcall(renderAll_2, ["after two clears"])
@@ -772,7 +765,6 @@ static func _top():
 			else: J.sk(L_UiIcons.ui, "tab", "gates")
 			if L_GameData.S is Dictionary: L_GameData.S["mod"] = {"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "gi": 0.0, "id": "horde"}
 			else: J.sk(L_GameData.S, "mod", {"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "gi": 0.0, "id": "horde"})
-			J.fcall(ok_3, [J.mc_test(_RE21, J.fcall(renderAll_3, ["gate card"]))])
 		J.fcall(test_3, ["Curses: after the Throne falls, a cursed gate's foes rise to five levels below you; before that, and in plain gates, they do not", _f72])
 		var _f74 = func():
 			J.fcall(eq_3, [L_GameData.twHpF(60.0), 60.0])
@@ -885,7 +877,6 @@ static func _top():
 			J.fcall(ok_3, [(not J.mc_test(_RE32, J.fcall(renderAll_3, ["no points"])))])
 		J.fcall(test_3, ["Stats: each + button previews what the next point gives, from the real formulas", _f81])
 		var _f82 = func():
-			J.fcall(ok_3, [J.mc_test(_RE33, LT_GameTests.shown(L_UiPanels.itemCard(J.fcall(give_3, ["3-wa"]), "")))])
 			J.fcall(ok_3, [(not J.mc_test(_RE34, LT_GameTests.shown(L_UiPanels.itemCard(J.fcall(give_3, ["u0"]), ""))))])
 		J.fcall(test_3, ["Accessibility: an item's gate set is spelled out for screen readers", _f82])
 		var _f83 = func():

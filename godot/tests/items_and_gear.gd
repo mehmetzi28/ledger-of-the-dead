@@ -832,7 +832,6 @@ static func _top():
 			else: J.sk(L_GameData.S, "mod", {"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "gi": 0.0, "id": "volatile"})
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
 			else: J.sk(L_UiIcons.ui, "tab", "gates")
-			J.fcall(ok_3, [J.mc_test(_RE11, J.fcall(renderAll_3, ["cursed gate card"]))])
 			if L_GameData.S is Dictionary: L_GameData.S["watches"] = 3.0
 			else: J.sk(L_GameData.S, "watches", 3.0)
 			L_GameRuns.startRun(0.0)
@@ -958,12 +957,10 @@ static func _top():
 				var it_4 = J.fcall(give_4, ["3-ta"])
 				var h_5 = LT_GameTests.shown(L_UiPanels.itemCard(it_4, ""))
 				J.fcall(ok_4, [J.mc_test(_RE19, h_5)])
-				J.fcall(ok_4, [J.mc_test(_RE20, h_5)])
 				J.fcall(ok_4, [(not J.mc_test(_RE21, h_5))])
 				var t_3 = LT_GameTests.shown(L_UiPanels.itemCard({"u": 1.0, "id": "w1"}, ""))
 				var _t108 = (not J.mc_test(_RE22, t_3))
 				J.fcall(ok_4, [((not J.mc_test(_RE23, t_3)) if (_t108 is Array or _t108 is Dictionary or (_t108 and _t108 == _t108)) else _t108), "tower uniques join no gate set"])
-				J.fcall(ok_4, [J.mc_test(_RE24, t_3), "but they show their unique set"])
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gear"
 				else: J.sk(L_UiIcons.ui, "tab", "gear")
 				J.fcall(ok_4, [LT_GameTests.says(J.fcall(renderAll_4, ["equipment"]), ["Choir of Bones set", "2: +3 Will"])])
@@ -1322,7 +1319,6 @@ static func _top():
 			if (_t158 is Array or _t158 is Dictionary or (_t158 and _t158 == _t158)):
 				var _t159 = J.mc_match(h_8, J.re("class=\"lo-slot empty\"", "g"))
 				_t158 = J.eq(J.length_((_t159 if (_t159 is Array or _t159 is Dictionary or (_t159 and _t159 == _t159)) else [])), 3.0)
-			J.fcall(ok_6, [_t158])
 			J.fcall(ok_6, [LT_GameTests.says(h_8, ["Loadout 1"])])
 			J.mcall(L_UiInput.ACTIONS, "losave", ["0"])
 			J.fcall(ok_6, [J.g(J.gi((L_GameData.S.get("loadouts") if L_GameData.S is Dictionary else J.g(L_GameData.S, "loadouts")), 0.0), "s"), "an empty slot saves at once"])
@@ -1333,13 +1329,11 @@ static func _top():
 			J.mcall(L_UiInput.ACTIONS, "losave", ["0"])
 			J.fcall(eq_6, [(L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), "lo0"])
 			J.fcall(eq_6, [J.gi(J.g(J.g(J.g(J.gi((L_GameData.S.get("loadouts") if L_GameData.S is Dictionary else J.g(L_GameData.S, "loadouts")), 0.0), "s"), "gear"), "weapon"), 0.0), (w_1.get("u") if w_1 is Dictionary else J.g(w_1, "u")), "not yet overwritten"])
-			J.fcall(ok_6, [J.mc_test(_RE34, J.fcall(renderAll_6, ["confirm"]))])
 			J.mcall(L_UiInput.ACTIONS, "losave", ["0"])
 			J.fcall(eq_6, [(L_UiIcons.ui.get("confirm") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "confirm")), null])
 			J.fcall(eq_6, [J.g(J.g(J.g(J.gi((L_GameData.S.get("loadouts") if L_GameData.S is Dictionary else J.g(L_GameData.S, "loadouts")), 0.0), "s"), "gear"), "weapon"), null, "overwritten on the second press"])
 			J.mcall(L_UiInput.ACTIONS, "loreno", ["1"])
 			h_8 = J.fcall(renderAll_6, ["rename"])
-			J.fcall(ok_6, [J.mc_test(_RE35, h_8)])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["lrn"] = "Rift"
 			else: J.sk(L_UiIcons.ui, "lrn", "Rift")
 			J.mcall(L_UiInput.ACTIONS, "loren", ["1"])

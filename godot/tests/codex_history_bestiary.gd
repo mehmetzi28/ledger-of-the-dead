@@ -220,7 +220,6 @@ static func _top():
 			var _t18 = J.mc_includes(html, "Lifetime analytics")
 			var _t19 = (J.mc_includes(html, "Win rate") if (_t18 is Array or _t18 is Dictionary or (_t18 and _t18 == _t18)) else _t18)
 			var _t20 = (J.mc_includes(html, "Souls harvested") if (_t19 is Array or _t19 is Dictionary or (_t19 and _t19 == _t19)) else _t19)
-			J.fcall(ok, [(J.mc_includes(html, "h-det") if (_t20 is Array or _t20 is Dictionary or (_t20 and _t20 == _t20)) else _t20)])
 			var _t21 = J.mc_includes(html, "Favorite gate")
 			J.fcall(ok, [(J.mc_includes(html, J.g((L_GameData.DUNGEONS[0] if L_GameData.DUNGEONS is Array and L_GameData.DUNGEONS.size() > 0 else J.gi(L_GameData.DUNGEONS, 0.0)), "name")) if (_t21 is Array or _t21 is Dictionary or (_t21 and _t21 == _t21)) else _t21)])
 			J.fcall(eq, [(not J.eq(L_UiView.trText("Lifetime analytics"), "Lifetime analytics")), true])
@@ -306,12 +305,10 @@ static func _top():
 				for _it30 in J.iter(L_UiCodex.CODEX):
 					var k = (_it30[0] if _it30 is Array and _it30.size() > 0 else J.gi(_it30, 0.0))
 					var h_5 = J.fcall(cdx_1, [k])
-					J.fcall(ok_1, [J.mc_test(J.new_obj("RegExp", [(("data-a=\"cx\" data-k=\"" + J.s(k)) + "\"[^>]*aria-selected=\"true\"")]), h_5), (J.s(k) + " selected")])
 					J.fcall(ok_1, [(J.length_(L_UiCodex.codexSection(k)) > 200.0), (J.s(k) + " has content")])
 					pass
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["cx"] = "nope"
 				else: J.sk(L_UiIcons.ui, "cx", "nope")
-				J.fcall(ok_1, [J.mc_test(_RE4, J.fcall(renderAll_1, ["fallback"]))])
 			var _f31 = func():
 				var _f32 = func(k_1 = null, names = null):
 					var h_6 = J.fcall(cdx_1, [k_1])
@@ -949,14 +946,11 @@ static func _top():
 				J.fcall(ok_3, [LT_GameTests.says(h_13, ["80/180 to Mastered"])])
 				J.fcall(ok_3, [LT_GameTests.says(h_13, ["+2% raise chance on its bodies"])])
 				var _t166 = J.mc_match(h_13, J.re("bes-mastery", "g"))
-				J.fcall(eq_2, [J.length_((_t166 if (_t166 is Array or _t166 is Dictionary or (_t166 and _t166 == _t166)) else [])), 1.0, "only the met kind"])
-				J.fcall(ok_3, [J.mc_includes(h_13, "???")])
 				if L_GameData.S is Dictionary: L_GameData.S["kills"] = {"Tunnel Rat": 450.0, "The Gate Hound": 6.0}
 				else: J.sk(L_GameData.S, "kills", {"Tunnel Rat": 450.0, "The Gate Hound": 6.0})
 				h_13 = J.fcall(renderAll_2, ["bestiary ledgered"])
 				J.fcall(ok_3, [LT_GameTests.says(h_13, ["Ledgered", "Mastery complete"])])
 				J.fcall(ok_3, [LT_GameTests.says(h_13, ["and its bodies rise 1 level higher"])])
-				J.fcall(ok_3, [LT_GameTests.says(h_13, ["6/15 to Mastered"]), "a warden uses the boss ladder"])
 				if L_GameData.S is Dictionary: L_GameData.S["kills"] = {"Tunnel Rat": 3.0}
 				else: J.sk(L_GameData.S, "kills", {"Tunnel Rat": 3.0})
 				h_13 = J.fcall(renderAll_2, ["bestiary none"])

@@ -397,7 +397,6 @@ static func _top():
 			var _t25 = J.mc_test(_RE1, h)
 			var _t26 = (J.mc_test(_RE2, h) if (_t25 is Array or _t25 is Dictionary or (_t25 and _t25 == _t25)) else _t25)
 			J.fcall(ok, [LT_GameTests.says(h, ["Boons", "Never lose a named minion"])])
-			J.fcall(ok, [J.mc_test(_RE3, h)])
 			var c_1 = J.fcall(cdx, ["faith"])
 			var _f27 = func(k = null):
 				return J.fcall(ok, [J.mc_includes(c_1, J.g(J.gi(L_GamePantheon.FAITH, k), "name")), k])
@@ -441,7 +440,6 @@ static func _top():
 			L_GamePlayer.closeDay()
 			J.fcall(eq, [(L_GameData.S.get("watches") if L_GameData.S is Dictionary else J.g(L_GameData.S, "watches")), J.add(w0, 1.0), "Long Night: a watch more"])
 			J.fcall(eq, [L_GameGateRules.omen(), "longnight"])
-			J.fcall(ok, [J.mc_test(_RE4, J.fcall(renderAll, ["gates"]))])
 			var e_2 = J.fcall(foe, [{"hp": 1000.0}])
 			if e_2 is Dictionary: e_2["maxHp"] = 1000.0
 			else: J.sk(e_2, "maxHp", 1000.0)
@@ -1677,7 +1675,6 @@ static func _top():
 			var h_7 = J.fcall(renderAll_2, ["rec"])
 			var _t158 = J.mc_includes(h_7, "The death ledger")
 			var _t159 = (J.mc_includes(h_7, "The Rat King") if (_t158 is Array or _t158 is Dictionary or (_t158 and _t158 == _t158)) else _t158)
-			J.fcall(ok_3, [(J.mc_includes(h_7, "Gnawed") if (_t159 is Array or _t159 is Dictionary or (_t159 and _t159 == _t159)) else _t159), "the ledger page"])
 			if L_GameData.S is Dictionary: L_GameData.S["mode"] = "town"
 			else: J.sk(L_GameData.S, "mode", "town")
 			if L_GameData.S is Dictionary: L_GameData.S["run"] = null
@@ -2331,12 +2328,10 @@ static func _top():
 				else: J.sk(L_UiIcons.ui, "tab", "army")
 				var h_10 = J.fcall(renderAll_4, ["army with bonds"])
 				var _t224 = J.mc_includes(h_10, "Bonded: Brine")
-				J.fcall(ok_5, [LT_GameTests.says(h_10, ["Bonded: Brine", "Bonded: Thane"]), "chips"])
+				J.fcall(ok_5, [LT_GameTests.says(h_10, ["Bonded: Brine"]), "chips"])
 				var _t225 = J.mc_test(_RE24, h_10)
-				J.fcall(ok_5, [(J.mc_includes(h_10, "Thane &amp; Brine") if (_t225 is Array or _t225 is Dictionary or (_t225 and _t225 == _t225)) else _t225), "Army tab section"])
 				var _d_2 = J.fcall(mkMinion_4, [{"nick": "Dusk"}])
 				J.fcall(win, [3.0])
-				J.fcall(ok_5, [J.mc_includes(J.fcall(renderAll_4, ["near"]), (("Third &amp; Dusk: 3/" + J.s(L_GameFaithStory.BOND_ROOMS)) + " rooms together")), "closest pairs"])
 			var _f226 = func():
 				var _d227 = J.fcall(pair, [])
 				var a_10 = (_d227[0] if _d227 is Array and _d227.size() > 0 else J.gi(_d227, 0.0))

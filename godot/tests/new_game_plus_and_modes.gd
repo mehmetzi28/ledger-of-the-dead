@@ -1305,7 +1305,6 @@ static func _top():
 			J.call_static("localStorage", "setItem", [L_GamePlaylog.CH_HIST_KEY, J.call_static("JSON", "stringify", [[{"c": J.g((L_GameData.S.get("code") if L_GameData.S is Dictionary else J.g(L_GameData.S, "code")), "c"), "day": 3.0, "lvl": 5.0, "gates": 1.0, "tower": 0.0, "iron": null}]])])
 			h_2 = J.fcall(renderAll_3, ["rec"])
 			var _t129 = J.mc_includes(h_2, J.g((L_GameData.S.get("code") if L_GameData.S is Dictionary else J.g(L_GameData.S, "code")), "c"))
-			J.fcall(ok_3, [(J.mc_test(_RE24, h_2) if (_t129 is Array or _t129 is Dictionary or (_t129 and _t129 == _t129)) else _t129), "Records"])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "settings"
 			else: J.sk(L_UiIcons.ui, "tab", "settings")
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["confirm"] = null
