@@ -328,7 +328,7 @@ func home() -> void:
 		for i in rules.hold:
 			hold[rules.what[i]] = rules.hold[i].id
 		main._night_home({"cmd": "night", "do": "finish", "race": race.result() if race else null, "over": rules.over, "loot": rules.loot, "dead": _order(), "taken": rules.taken.map(func(m): return m.id),
-			"hold": hold, "crack": rules.dead.filter(func(m): return m.get("crack", false)).map(func(m): return m.id), "burnt": rules.given()})
+			"hold": hold, "crack": rules.dead.filter(func(m): return m.get("crack", false)).map(func(m): return m.id), "burnt": rules.named()})
 
 
 # ------------------------------------------------------------------ the fights

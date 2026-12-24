@@ -613,10 +613,19 @@ func burn(id: String) -> Array:
 	return out
 
 
-## Whom the lantern had tonight, for the book: [{n, k}]. Only names go into a book: who was raised down here had none yet.
+## Everyone the lantern had tonight: [{n, k}].
 func given() -> Array:
+	return _given(func(_m): return true)
+
+
+## And whom of them the book counts: who was raised down here had no name yet.
+func named() -> Array:
+	return _given(func(m): return not str(m.id).begins_with("x"))
+
+
+func _given(who: Callable) -> Array:
 	var still: Array = dead + taken + hold.values()
-	return roll.filter(func(m): return burnt.has(m.n) and not str(m.id).begins_with("x") and not still.any(func(x): return x.id == m.id)).map(func(m): return {"n": m.n, "k": m.k})
+	return roll.filter(func(m): return burnt.has(m.n) and who.call(m) and not still.any(func(x): return x.id == m.id)).map(func(m): return {"n": m.n, "k": m.k})
 
 
 func cover() -> Array:

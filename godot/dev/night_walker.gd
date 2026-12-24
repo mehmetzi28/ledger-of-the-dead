@@ -61,7 +61,7 @@ func night(di: float, who: Array) -> Dictionary:
 		_fix()
 	if s.over == "":
 		s.over = "home"
-	var burnt := s.given()
+	var burnt := s.named()
 	var hold := {}
 	for i in s.hold:
 		hold[s.what[i]] = s.hold[i].id

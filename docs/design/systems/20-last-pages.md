@@ -6,7 +6,8 @@ The scene: `scripts/ending.gd` (words, order, buttons) and `scripts/ending_place
 
 ## The count
 
-A night's walk remembers whom it burned. When it is over, `finish` hands them to `night_over`, which adds them to
+A night's walk remembers whom it burned. Only those who had a name when they came down, or were let out of a cell, count (`night_rules.gd named`):
+a body raised and burned in the same night was never written in the book. When the night is over, `finish` hands them to `night_over`, which adds them to
 `S.burnt`: `{n, who: [{n, k, di, day}], asked}`, the last 12 by name. The night's own page says how many it is by now.
 `asked` is written when the Hunger is relieved at night, in Vane Abbey. All of it is optional: a save without it counts
 as nobody burned. New Game+ starts a new count; `S.endHist[].s` and the client's setting `ends` remember which pages you have had.
@@ -21,6 +22,8 @@ as nobody burned. New Game+ starts a new count; `S.endHist[].s` and the client's
 
 The two extra ones have a page of their own in the story; the others keep the page of their answer. Titles, the
 inscription and what the next cycle is like depend on Close or Keep, as before (`laid` and `ashes` close the book).
+
+ROUND8
 
 ## The scene
 

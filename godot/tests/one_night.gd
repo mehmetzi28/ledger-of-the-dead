@@ -364,10 +364,10 @@ static func _top() -> void:
 		r._join("Skeleton Guard")
 		r.burn("x0")
 		J.fcall(eq, [r.burnt.size(), 1])
-		J.fcall(eq, [r.given().size(), 0, "raised and burned in one night: no name, no line in the book"])
+		J.fcall(eq, [str([r.given().size(), r.named().size()]), "[1, 0]", "raised and burned in one night: no name, no line in the book"])
 		var first: Dictionary = r.dead[0]
 		r.burn(first.id)
-		J.fcall(eq, [str(r.given()), str([{"n": first.n, "k": first.k}])])
+		J.fcall(eq, [str(r.named()), str([{"n": first.n, "k": first.k}])])
 		L_GameNight.on = false
 		L_GameNight.real = false
 		J.fcall(J.g(h, "fresh"), [5.0])])
