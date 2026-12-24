@@ -143,8 +143,10 @@ shadows (none, the sun's, the sun's and the campfire's cube), how many point lig
 kept, the campfire always), the 3D resolution, effects and scenery (a share of every particle emitter and of the small
 scenery batches), glow and smoothed edges; then a frame limit and vsync. Saved in `user://settings.json` (`gfx`,
 `gfx_custom`, `gfx_auto`, `fps_cap`, `vsync`). Auto starts from the graphics chip (software renderer Low, a chip on the
-processor Medium, a card High) and steps down once, with a note, when the game runs under 70% of its target for ten
-seconds. Test runs draw at High unless `--gfx=low|medium|high`; `--perf` prints the level and the lights on.
+processor Medium, a card High) and steps down, with a note, whenever the game runs under 70% of its target for ten
+seconds: a level at a time, and at Low the 3D resolution, by a fifth down to 60% of Low's (`gfx_lean`). It does not judge
+while the rules compile behind the title. Low and Medium never draw more 3D pixels than they would at 1920x1080 (`PIXELS`),
+so a big screen costs a weak chip nothing extra. The few lights they allow go to those that can be seen. Test runs draw at High unless `--gfx=low|medium|high`; `--perf` prints the level and the lights on.
 
 ## Sound and music
 
