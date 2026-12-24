@@ -17,6 +17,9 @@ func _init() -> void:
 	print("BOTS " + J.s(J.json_stringify(out)))
 	if LT_BalanceTest.GSRC != null: print("GSRC " + JSON.stringify(LT_BalanceTest.GSRC))
 	if LT_BalanceTest.RLOG != null: print("RLOG " + J.s(J.json_stringify(LT_BalanceTest.RLOG)))
+	if not LT_BalanceTest.NLOG.is_empty():
+		for l in LT_BalanceTest.NLOG: l.erase("book")
+		print("NIGHTS " + J.s(J.json_stringify(LT_BalanceTest.NLOG)))
 	var saves = J.get_global("BOT_SAVES")
 	if saves != null: print("SAVES " + J.s(J.json_stringify(saves)))
 	printerr("bots in Godot: %d ms" % (Time.get_ticks_msec() - t0))

@@ -696,7 +696,7 @@ func _draw_end() -> void:
 	v.add_child(rows)
 	_became(rows, "Came back with you" if good else "Were with you", r.dead, DIM, Color.WHITE)
 	_became(rows, "Still down there", r.taken, RED, Color(0.6, 0.6, 0.72))
-	_became(rows, "Given to the lantern", N._burnt(), RED, Color(1.5, 0.75, 0.4))
+	_became(rows, "Given to the lantern", r.given(), RED, Color(1.5, 0.75, 0.4))
 	_became(rows, "Hold a room", r.hold.values(), GOLD, Color.WHITE)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)

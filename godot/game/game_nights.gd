@@ -30,15 +30,26 @@ const L_GameStory = preload("res://game/game_story.gd")
 ## S.below: gate -> the minions left down there. S.nights: gate -> how many nights were walked in it.
 
 const START := 4            # who goes down with you; bodies raised below come on top
-const CLEARS := 2.0         # a night pays what two runs would
-const DAY_XP := 0.17        # of a level, whichever gate it was
+static var CLEARS := 2.0    # a night pays what two runs would
+static var DAY_XP := 0.3    # of a level, whichever gate it was: with what the fights teach, two runs again
+static var WORTH := 0.065   # gold a point of loot, for each hero level twice over: what runs pay grows as fast
 const LVL_ABOVE := 2.0      # foes above the gate's own level
 const LVL_BEHIND := 4.0     # and never further than this behind yours
-const BOSS_ABOVE := {"strong": 9.0, "weak": 2.0}
+static var BOSS_ABOVE := {"strong": 9.0, "weak": 2.0}
 const PARTY := {0: [71.0, 150.0, 216.0], 1: [172.0, 150.0, 779.0], 2: [349.0, 160.0, 1732.0], 3: [406.0, 160.0, 2184.0], 4: [480.0, 160.0, 2674.0], 5: [2852.0, 994.0, 17599.0], 6: [31517.0, 32153.0, 152526.0]}
 const STEEP := [1.0, 1.0]
+## What PARTY does not see (skills, gear and what a level adds to both): the health of the gate's own, of the hunter who
+## almost believes you and of the one who has never lost, and how much more of it for each level from RISE_AT on.
+static var RISE := {"few": [1.25, 0.015], "weak": [1.0, 0.0], "strong": [1.0, 0.06]}
+static var RISE_AT := 20.0
+static var WEAK := [1.0, 1.0, 0.9, 0.85, 0.6, 0.8, 0.85]   # and gate by gate: you come to him tired
+## The one who has never lost: his health gate by gate, and what every turn from RAGE_AT on does to his blows. One blow a
+## turn against a late army that mends itself is no wall however hard it is; a fight he does not tire of is.
+static var NEVER := [3.2, 1.5, 0.8, 0.9, 1.6, 1.1, 0.9]
+static var RAGE := 1.2
+const RAGE_AT := 8.0
 const HERO := 0.62
-const HOLD_PAY := 5.0       # points of loot a held room sends up each dawn
+const HOLD_PAY := 3.0       # points of loot a held room sends up each dawn
 ## What the dead come to be called, for what they came through: the first one stays.
 const EPI := {"returned": "the Returned", "cracked": "the Cracked", "sentry": "the Sentry", "witness": "the Witness", "constant": "the Constant"}
 const SENTRY_DAYS := 3.0
@@ -196,7 +207,7 @@ static func open(di) -> bool:
 static func can(di) -> bool:
 	var S_: Dictionary = L_GameData.S
 	return open(di) and S_.mode == "town" and not J.t(S_.get("night")) and J.gt(S_.watches, 0.0) and not J.t(L_GameAbbey.gateLocked(di)) \
-		and J.t(L_GameMap.mapCan(L_GameMap.gateNode(di)))
+		and J.t(L_GameMap.mapSeen(L_GameMap.gateNode(di)))   # however far: the walk there is what is left of the day
 
 
 static func holds(di) -> Dictionary:
@@ -249,7 +260,10 @@ static func begin(di, uids: Array, key := "") -> bool:
 				went.append(m)
 	if went.is_empty():
 		return false
-	L_GameMap.mapGo(L_GameMap.gateNode(di))
+	if not J.t(L_GameMap.mapGo(L_GameMap.gateNode(di))):
+		var at := L_GameMap.mapSt() as Dictionary
+		at["pos"] = L_GameMap.gateNode(di)
+		at["st"] = 0.0
 	S_["watches"] = 0.0
 	S_["runs"] = J.n(S_.runs) + 1.0
 	S_["notices"] = []
@@ -355,11 +369,24 @@ static func lost() -> Array:
 ## Foes are as strong as you were when you came down, so that a night in an old gate is still a night. They were
 ## weighed on the trial's party (PARTY: its blows and its health); STEEP: gear and skills count more than the numbers
 ## say. Whom you burn on the way you miss in the next fight.
-static func grown(e: Dictionary, above := 0.0) -> void:
+static func grown(e: Dictionary, above := 0.0, what := "few") -> void:
 	var p: Array = L_GameData.S.night.pow
 	var q: Array = PARTY[int(L_GameNight.di)]
 	e["lvl"] = lvl() + above
 	L_GameNight._scale(e, J.m_pow(J.n(p[0]) / q[0], STEEP[0]), J.m_pow(J.m_pow(J.n(p[1]) / q[1], HERO) * J.m_pow(J.n(p[2]) / q[2], 1.0 - HERO), STEEP[1]))   # they hit you as well as yours
+	var k: Array = RISE[what]
+	var more: float = k[0] * (1.0 + k[1] * maxf(0.0, J.n(L_GameData.S.player.lvl) - RISE_AT))
+	if what == "strong":
+		more *= NEVER[int(L_GameNight.di)]
+		e["never"] = 1.0
+	elif what == "weak":
+		more *= WEAK[int(L_GameNight.di)]
+	L_GameNight._scale(e, more, 1.0)
+
+
+## How much harder the one who has never lost hits by now (L_GameData.enrage).
+static func rage() -> float:
+	return pow(RAGE, maxf(0.0, J.n(L_GameData.S.run.turn) - RAGE_AT))
 
 
 ## The blows of those who walk, your health, and theirs.
@@ -457,7 +484,7 @@ static func gone(id: String) -> void:
 # ------------------------------------------------------------------ and home
 ## How much gold one point of loot is worth: a good night brings home about what two of the day's runs would.
 static func worth() -> float:
-	return 1.6 * J.n(L_GameForge.softLv(L_GameData.S.player.lvl))
+	return WORTH * J.m_pow(L_GameForge.softLv(L_GameData.S.player.lvl), 2.0)
 
 
 ## A held room pays at dawn.

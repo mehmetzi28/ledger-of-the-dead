@@ -3,7 +3,8 @@
 Balance is measured with bots, never guessed. This page holds the targets, the latest numbers, what we have learned
 about how the game behaves, the open problems, and the levers. R102 (2026-12-17) re-measured the full bot in Godot and
 closed B9-B13 (4.2 first table); the market numbers and the per-system matrix are still R41's, measured by the JavaScript
-bot (the Godot port plays the same dice, checked in R52 and at the cut-over).
+bot (the Godot port plays the same dice, checked in R52 and at the cut-over). Since nights win the gates (round 8, the first table of 4.2)
+a campaign is measured with `"nights":"fair"`; every older table is of the campaign where a run won a gate.
 
 ## 4.1 Targets
 
@@ -20,6 +21,8 @@ bot (the Godot port plays the same dice, checked in R52 and at the cut-over).
 | Rival challenges won (full) | ~65-75% | They should win sometimes |
 | Expedition nights held (full) | ~75-80% | A reliable but risky order |
 | Gold in the evening, days 81-100 (full) | 10-20k | There is always something worth buying, and the purse never piles up |
+| Nights that move the campaign (`"nights":"fair"`) | won 60-75% at the first try or later; the last of the six gates falls around day 45 | The story's fights can be lost, and a lost one costs days, not the game |
+| A won night's pay | about two runs at the same level, gold and XP | A night replaces runs; paid less, it leaves the army behind (round 8) |
 | Vane Abbey (full, 100 days) | opens late in about half the games | The seventh gate is a late-game goal, not a post-game one |
 | The Purge (full) | fought in some games; 70-80% held | The top of the Inquisition's arc is reachable |
 | Stat builds (Will + one other) | within ~4 points of each other on gates | No dead stat |
@@ -29,6 +32,60 @@ bot (the Godot port plays the same dice, checked in R52 and at the cut-over).
 | Each system switched off (`"off"`) | costs about 1 point of clears or a few Tower floors | Every system pulls its weight |
 
 ## 4.2 Current measurements
+
+### Round 8, the campaign won by night (Godot, 2026-12-24, full bot, 100 days)
+
+The bot now goes down at night ([`night_walker.gd`](../../godot/dev/night_walker.gd)): for the campaign's next gate when it has its level, else every
+third day into the hardest gate it has won. It learns a gate as it goes and burns the nameless first, its own when it is nearly dark.
+"No nights" is the old campaign on the same seeds. "Before" already has the new hunter, gold and drops, but still pays the old XP; "final" has every number below.
+
+| Band | Target | No nights (4 bots) | Before (12 bots) | Final (8 bots) | Met? |
+|---|---|---|---|---|---|
+| Full clears | 1-3 over market | 90% | 87% | 88% (E 89, D 80, C 79, B 74, A 76, S 97) | 2 under the old campaign |
+| Tower full | ~85-90 | 86.5 | 84.6 | 87.0 | yes |
+| Hero level, days 41-50 / day 100 | as without nights | 28.1 / 55 | 25.5 / 52.8 | 26.5 / 55.4 | near |
+| Sieges held | 80-87% | 88% of 33 | 69% of 96 | 82% of 65 (t1 83, t2 81, t3 81, t4 71) | yes |
+| Rival won | 65-75% | 86% | 56% | 68% | yes |
+| Abbey opened | about half | 3 of 4 (day 98) | 1 of 12 | 6 of 8 by the end of day 100, but only 1 in time to go in (day 84) | late |
+| Gold in the evening, days 81-100 | 10-20k | about 12k | 10.5k | 10.9k | yes |
+| Expedition nights held | 75-80% | 80% | 81% | 79% | yes |
+
+**A night has to teach what two runs do.** It paid the gold of two runs but the XP of 1.1 to 1.6, and by day 50 the army had less than half the
+attack of the same game without nights. That, not the sieges themselves, lost the sieges. `DAY_XP` 0.17 -> 0.3 closes most of the gap. What is left is the
+price of nights (about one of yours lost or burned and one left below each time), so the weak end was eased: `STIER_K` 1.2/2.8/5 -> 0.8/1.9/4.1
+for the first three tiers, `RIVAL_BASE` 0.17 -> 0.14, `ABBEY_TOWER` 86 -> 84. It took three steps on the same seeds (sieges 75%, 76%, 82%); the tables below are from
+the first of them (12 bots), and nothing that a night uses changed after it.
+
+**How the campaign goes.** The keepers fall on day 1, 5, 14, 24, 33 and 44 (median; at level 3, 6, 10, 15, 19, 25), so the gates still open at the
+pace of their levels.
+
+| The campaign's nights | Warren | Crypt | Barrow | Cathedral | Orchard | Throne | Abbey |
+|---|---|---|---|---|---|---|---|
+| Won | 100% | 75% | 60% | 60% | 55% | 60% | 3 of 3 |
+| Won when walked again | 92% | 62% | 75% | 50% | 76% | 86% | - |
+
+The Orchard and the Throne looked too easy to a bot that knew where to ask. One that has to find out is no better there than elsewhere.
+
+| A won night against a run, by hero level | 1-10 | 11-20 | 21-30 | 31-40 | 41-50 | 51-60 |
+|---|---|---|---|---|---|---|
+| Gold | x1.8 | x2.5 | x2.5 | x1.9 | x1.6 | x2.0 |
+| XP | x1.6 | x2.5 | x2.1 | x1.8 | x2.2 | x2.9 |
+
+A point of loot was worth 1.6 gold a level: 5 runs' gold at first and 1.5 late, because runs pay by the square of the level. `WORTH` does so now.
+
+**The hunter who has never lost** was beaten by force 90 to 100% of the time from level 30 on, even at three times his blows: one blow a turn is nothing to an army
+that mends itself. With `NEVER` (his health) and `RAGE` (every turn from the ninth a fifth harder) a rested party beats him 0 to 10% of the time
+up to level 29, 25% in the 30s, 33% in the 40s and 60% in the 50s. The one who doubts is beaten always by a rested party and 55 to 100% by the tired one that gets to him.
+
+**The rival at night** makes a night no harder: 82% of nights won with them down there, 77% without. They take a page in half of those nights and the
+hoard in 3%. That is what they are for; nothing changed.
+
+**Who is burned.** The kind bot burns nobody all game, the fair one 6 to 18 named ones by the last keeper (11 of 12 bots at the seven that change the
+ending), the cold one 38 to 53 of any kind. Counting the nameless, everybody who burned at all was over seven, so [only names count](systems/20-last-pages.md).
+
+**Classic runs** past level 30 are won 98 to 100%. They are the short trips of the day now, so they stay as they are.
+
+**New Game+** (8 bots, 4 with a second cycle of 50 days, on the numbers of "Before"): the keepers fall at the same pace, five or six of six by day 50.
 
 ### C2, sieges, the rival and the abbey (Godot, 2026-12-22, full bot, 100 days)
 
@@ -362,7 +419,7 @@ Open problems first; the B-numbers are named by the roadmap.
 | `DIFF.armor[]`, `DIFF.foeAtk[]` | `game_data.gd` | Living foes only: fight length and danger per gate |
 | `DIFF.xpBase`, `DIFF.xpExp`, `DIFF.farm*` | `game_data.gd` | Leveling pace, farming falloff |
 | `REC_BASE`, `REC_AT`, `REC_TIER`, `REC_TIER_GATE` | `game_data.gd` | The advice shown to players (re-measure when the drift test fails); the B gate's own tier shares (R102) |
-| `PAGE_STEP`, `PAGE_CHANCE`, `ABBEY_TOWER`, `ABBEY_PAGES` | `game_faith_story.gd`, `game_abbey.gd` | When torn pages come (level 2 + 2i, R102) and what the abbey's deep key asks (Tower floor 86, C2) |
+| `PAGE_STEP`, `PAGE_CHANCE`, `ABBEY_TOWER`, `ABBEY_PAGES` | `game_faith_story.gd`, `game_abbey.gd` | When torn pages come (level 2 + 2i, R102) and what the abbey's deep key asks (Tower floor 84, round 8) |
 | `HEAT` | `game_gate_rules.gd` | Hard / Brutal / Nightmare foe and reward multipliers |
 | `TW` | `game_data.gd` | Tower growth, armor, attack |
 | `RIFT_*` | `game_skills_market.gd` | Rift depth scaling and drops |
@@ -370,7 +427,10 @@ Open problems first; the B-numbers are named by the roadmap.
 | `CON_*`, `STR_*`, `INT_*` | `game_player.gd` | What each stat point gives |
 | `RAISE_*`, `SHATTER_*` | `game_runs.gd` | Army growth and loss |
 | `SIEGE_*` | `game_phases_town.gd` | Siege strength and pay |
-| `RIVAL_*` | `game_rival_trials.gd` | Rival strength, schedule, stash; `RIVAL_NGP` (R107; 1 since C2) its HP and attack in New Game+; `RIVAL_BASE`, `RIVAL_RISE`, `RIVAL_RISE_AT` how it grows with you (C2) |
+| `RIVAL_*` | `game_rival_trials.gd` | Rival strength, schedule, stash; `RIVAL_NGP` (R107; 1 since C2) its HP and attack in New Game+; `RIVAL_BASE`, `RIVAL_RISE`, `RIVAL_RISE_AT` how it grows with you (C2; base 0.14 since round 8) |
+| `CLEARS`, `WORTH`, `DAY_XP`, `HOLD_PAY` | `game_nights.gd` | What a night pays: drops, gold, XP, held rooms (round 8) |
+| `RISE`, `WEAK`, `NEVER`, `RAGE` | `game_nights.gd` | Night foes: the gate's own, the hunter in doubt, the one who has never lost and how his blows grow from turn 9 |
+| `MANY` | `game_last_page.gd` | How many named ones burned make which ending |
 | `TW_XP_FADE`, `TW_XP_MIN` | `game_runs.gd` | How fast the Tower's floor XP bonus fades on foes below the hero (R104); through the hero's level it moves the rival (`SB_GROW`), the empower ceiling (hero level + 2) and so the late purse |
 | `ARC_*`, `RECL_K`, `BOOK_K` | `game_rival_arc.gd` | The rival's war: chapters, their siege, their gate, the Reckoning |
 | `TRIAL_*` | `game_rival_trials.gd` | Trial strength, par, hearts |
@@ -381,7 +441,7 @@ Open problems first; the B-numbers are named by the roadmap.
 | Capstone and pact constants | `game_progression.gd` | Paths and New Game+ |
 | `NGP_FOE`, `NGP_REWARD`, `REC_NGP`, `ASC_*` | `game_data.gd`, `game_asc.gd` | Foe growth per ascension level (+15%), rewards (+20%, R106), how far the advice moves with it (.35, R106), and each rule's cost and reward |
 | `NGP_GATE`, `NGP_MATCH` | `game_data.gd` | R106: each gate's share of that growth (Warren .35, Crypt .7) and the share of fights built from the hero's level (sieges, the rival: 0) |
-| `STIER_K`, `SIEGE_RISE`, `SIEGE_RISE_AT`, `STIER_PAY`, `STIER_NOTICE` | `game_siege2.gd` | Siege tier strength (C2: 1.2/2.8/5/4.7/3.2, times 6% a level from 8 to 32 past the hardest gate) and pay; the deeds that count as held sieges (R102) |
+| `STIER_K`, `SIEGE_RISE`, `SIEGE_RISE_AT`, `STIER_PAY`, `STIER_NOTICE` | `game_siege2.gd` | Siege tier strength (0.8/1.9/4.1/4.7/3.2 since round 8, times 6% a level from 8 to 32 past the hardest gate) and pay; the deeds that count as held sieges (R102) |
 | `CR_POW`, `CR_GAP`, `CR_TRAP` | `game_crypt.gd` | Crypt raid bands' strength (R41: 1.3), the gap between raids, trap costs |
 | `RANK_TIER`, `PG_TW_FLOOR`, `GI_GATES`, `PURGE_TBL` | `game_fights.gd` | R39: from which siege tier waves come in ranks, the Tower floor the phase gate starts on, the Grand Inquisitor's gates, the Purge's waves |
 | `EXP_*`, `RAID_K`, `RAID_MIN`/`MAX` | `game_exp.gd` | Expedition odds per step (cover, types, bonds, curse, press, the Inquisition's patrols `EXP_PATROL`) |
@@ -400,7 +460,7 @@ Open problems first; the B-numbers are named by the roadmap.
 The balance bot is `godot/tests/balance_test.gd`, run by `godot/dev/bots.gd`. It takes one JSON argument and prints
 `BOTS {...}` with its results. It is slow in Godot (a 2-bot, 30-day market run takes about 2.5 minutes; a full 100-day
 bot about 5), so run big ones in the background and write the output to a file. `python3 godot/dev/bots_par.py OUT OPTS
-SEED N [SEED N...]` runs one bot per core from a copy of `godot/` and prints a pooled summary (24 full bots x 100 days
+SEED N [SEED N...]` (a first seed and how many, in pairs) runs one bot per core from a copy of `godot/` and prints a pooled summary (24 full bots x 100 days
 take about 50 minutes on 4 cores); `--sum OUT` re-reads a finished run, and a `"cycles"` run is summed per cycle (its sieges, rival and expedition counts are lifetime tallies, so read a cycle as the difference from the one before).
 
 ```sh
@@ -415,10 +475,15 @@ $B '{"days":100,"modes":["full"],"cycles":5,"cycleDays":60}'          # one bot 
 $B '{"days":60,"modes":["full"],"tune":{"GameData.NGP_MATCH":0.25}}'  # a tuned copy: sets rules constants first
 python3 godot/dev/duels_par.py '{"trials":1}' OUT/*.saves           # the rival in every gate and sieges from bot saves ("saveAt"), in ~2 minutes; "reach":12 searches how strong they should be (C2)
 LOTD_RLOG=1 python3 godot/dev/bots_par.py OUT OPTS SEED N            # also OUT/<seed>.rlog: one line per rival duel (R107)
+python3 godot/dev/bots_par.py OUT '{"days":100,"modes":["full"],"nights":"fair"}' 7700 12 && python3 godot/dev/nights_sum.py OUT   # the campaign as it is now, won by night
+python3 godot/dev/duels_par.py '{"trials":1,"kinds":["night"]}' OUT/*.saves   # the fights of a night alone ("whats", "with")
 $B '{"log":"path/to/play-log.json"}'                         # replay a human play log (Records, Export play log)
 $B '{"bots":1,"days":30,"modes":["full"],"saveAt":[10,20,30]}'         # also print the bot's saves on those days
 ```
 
+- `"nights"`: `"fair"` burns the nameless and, when it is nearly dark, its own; `"kind"` burns nobody, `"cold"` anybody; `"none"` keeps
+  the campaign of before (a run wins a gate) and only writes the log. `"again":3`: another night in a won gate every third day. The bot learns a
+  gate as it goes (`dev/night_walker.gd`). Without the option it plays the old campaign, so older tables stay comparable.
 - `"stats":[...]`, `"mods":"a"|"b"`, `"mod":"skill:a"`, `"faith"`, `"ult"`, `"heat"` measure builds and choices.
 - A change that should not move the rules (a speed or clean-up rewrite) must give the same bot output on a fixed seed
   before and after: run `{"bots":1,"days":30,"modes":["full"],"saveAt":[10,20,30]}` on main and on the branch and compare.

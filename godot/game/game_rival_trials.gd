@@ -70,7 +70,7 @@ static func _top():
 	RIVAL_ATK = 10.0
 	RIVAL_STEP = 0.04
 	RIVAL_NGP = 1.0
-	RIVAL_BASE = 0.17
+	RIVAL_BASE = 0.14   # 0.17 before nights moved the campaign (round 8)
 	RIVAL_RISE = [1.19, 1.1]
 	RIVAL_RISE_AT = [10.0, 32.0]
 	RIVAL_GOLD = 2.0

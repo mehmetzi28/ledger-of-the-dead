@@ -68,7 +68,7 @@ static func _top():
 	STIER_MAX = 5.0
 	STIER_UP = 2.0
 	STIER_PAY = [1.0, 1.2, 1.4, 1.7, 2.0]
-	STIER_K = [1.2, 2.8, 5.0, 4.7, 3.2]
+	STIER_K = [0.8, 1.9, 4.1, 4.7, 3.2]   # the first three are lower since nights cost you some of the army (round 8)
 	SIEGE_RISE = 1.06
 	SIEGE_RISE_AT = [8.0, 32.0]
 	WITCH_MARK = 1.5

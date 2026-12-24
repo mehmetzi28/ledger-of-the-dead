@@ -61,7 +61,7 @@ def summary(out, key=None):
     en, ew = sum(e.get("nights", 0) for e in ex), sum(e.get("won", 0) for e in ex)
     rv = [m["rival"] for m in rows if m.get("rival")]
     cr = [m["gold"]["crypt"] for m in rows if m["gold"].get("crypt")]
-    lv = [m["level"]["day100"] for m in rows if "day100" in m["level"]]
+    lv = [m["level"]["day100"] for m in rows if m["level"].get("day100", "-") != "-"]
     pages = [int(re.search(r"(\d+) pages", m["lore"]["day100"]).group(1)) for m in rows if "day100" in m["lore"]]
     gold = [m["gold"]["day100"]["avg"] for m in rows if "day100" in m["gold"]]
     late = [m["gold"]["late"] for m in rows if "late" in m["gold"]]
@@ -106,6 +106,9 @@ def run(out, opts, pairs):
             r = next((ln for ln in p.stdout.splitlines() if ln.startswith("RLOG ")), None)
             if r:
                 open(os.path.join(out, f"{seed}.rlog"), "w").write(r[5:])
+            n = next((ln for ln in p.stdout.splitlines() if ln.startswith("NIGHTS ")), None)
+            if n:
+                open(os.path.join(out, f"{seed}.nights"), "w").write(n[7:])
             v = next((ln for ln in p.stdout.splitlines() if ln.startswith("SAVES ")), None)
             if v:
                 open(os.path.join(out, f"{seed}.saves"), "w").write(v[6:])

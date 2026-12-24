@@ -153,18 +153,21 @@ nothing to press: it fades by itself.
   objective". New Game+ stands every keeper up again. Ironman has no nights: there a run wins a gate, as before. An older
   save keeps every gate it had cleared.
 - **Go down tonight** stands on the gate's panel, alone while its keeper stands, beside Enter afterwards. A night begins
-  with any watch left and ends the day, so a day holds up to two runs and a night. It pays about what two runs would.
+  with any watch left and ends the day, so a day holds up to two runs and a night. However far the gate, the last watch is
+  enough for the way down. It pays about what two runs would.
 - **Up to four of your army go** (`night_pick.gd`). What each can do follows its role: vanguards speak, strikers dig,
   menders bless, the rest hear, and so do rats and hounds. Bonded pairs are friends, the others are paired two by two;
   one of them carries the gate's wish.
 - **Foes are as strong as you are** when you come down (`L_GameNights.grown`): the trial's foes, times how your party's
   blows and health compare with the trial's party. So the Crypt is still a night on day 100, and whoever you burn you
-  miss in the next fight.
-- **Home**: loot is worth 2.4 gold a point for each hero level (soft after the gold cap), a night that settles the hunter
-  pays a quarter of a level and three of his drops. Fights teach at once. Whoever was burnt or broken is on the Memorial.
+  miss in the next fight. What that does not see (gear, skills, tired legs) is in `RISE`, `WEAK` and `NEVER`.
+- **The hunter who has never lost is no fight for strength** (your own game only): several times the health of the one who doubts,
+  and from turn 9 on every turn makes his blows a fifth harder (`RAGE`, `RAGE_AT`); the log says so once. Leave, or learn.
+- **Home**: a point of loot is worth 0.065 gold times your level squared (`WORTH`, soft after the gold cap), as the pay of runs grows; a night that settles the hunter
+  pays three tenths of a level (`DAY_XP`) and three of his drops. Fights teach at once. Whoever was burnt or broken is on the Memorial.
 - **A room can be held** (`hold`, `can_hold`, `post`, `relieve`): leave one of yours in a quiet room (from its card) and no
   hunter comes in, you can climb out of it with your loot, another night can begin there (the page to choose who goes),
-  and it sends up 5 points of loot in gold every dawn. Two rooms a gate, not the way in, the cells or the last door.
+  and it sends up 3 points of loot in gold every dawn (`HOLD_PAY`). Two rooms a gate, not the way in, the cells or the last door.
   Whoever holds one is not in your army (`S.hold`). A night that ends badly costs one of them, who goes to the cells.
   Nobody can be posted while the hunter stands in the room, and he goes round held rooms on his way back to his door.
 - **Those who are away are still yours** (`L_GameNights.away`): a bond holds while one of the two is below, nobody new
@@ -199,6 +202,7 @@ nothing to press: it fades by itself.
   door and halve the hoard (`HOARD`), then begin again. Settle the hunter first and they begin again too.
 - `dev/race_probe.gd` counts how far they get. 40 nights a gate of any choice at all (2026-12-23): they empty about two rooms and you
   find nearly all of them, you meet in half to three quarters of nights, and in six of ten they get away with something torn out.
+- In whole campaigns they make a night no harder ([04-balance](../04-balance.md), 4.2): they take loot and a page, not the night.
 
 ## Where it lives
 
@@ -226,6 +230,8 @@ godot --headless --path godot -- --smoke --night=6 [--seed=S] [--gate=G] [--lang
 godot --headless --path godot -- --smoke --night=6 --own                      # the same in saved games, closed and opened again on the way
 godot --headless --path godot -s res://dev/night_bot.gd -- '{"n":20,"nights":1,"gate":0}'   # how nights end and what fights cost
 godot --headless --path godot -s res://dev/race_probe.gd -- 40                  # how far the rival gets
+python3 godot/dev/bots_par.py OUT '{"days":100,"modes":["full"],"nights":"fair"}' 7700 4 && python3 godot/dev/nights_sum.py OUT   # campaigns won by night (dev/night_walker.gd walks them, learning as it goes)
+python3 godot/dev/duels_par.py '{"trials":1,"kinds":["night"]}' OUT/*.saves    # the night's fights alone, from bot saves
 xvfb-run -a godot --path godot --rendering-driver opengl3 -- --shot=a.png --at=night --steps=W1,C1,W2 [--gate=0] [--lang=tr] [--own=day26 --rival]
 ```
 
@@ -234,6 +240,8 @@ A step `Sname` saves a picture on the way, as `a-name.png`. In town, `--do=tab:t
 What a choice costs or brings is a sign, not a sentence (`scripts/night_signs.gd`): "Two foes. Loud." is drawn as crossed
 blades with a 2 and a bell, and only the words no sign can say stay. A new line may use those sentences (`SAID`) as they are;
 its Turkish needs as many sentences, in the same order (tests/night_voices.gd checks it).
+
+**Whole campaigns are measured in [04-balance](../04-balance.md), 4.2 (round 8).** What follows is older: single nights, before round 8 weighed them.
 
 The bot, 20 to 25 nights a plan (2026-12-23): doing what your dead ask for relieves him in 90% of nights; learning two
 things wins 40%; fighting everything never works; robbing the Crypt and leaving works 70% of the time. A won guard post
@@ -247,7 +255,7 @@ porch takes 4.8 turns, the reliquary 7.1, the shaken Bishop 8.2.
 
 In the Orchard, 20 nights a plan on the trial's party: all by the story, 90% with two things, never by force, robbing it always works;
 the soldiers in the row take 4.7 turns, the press 7.3, the shaken Mother 9. On day 101 (12 nights) the story and robbing it always work,
-force never; a won night brings about 4,400 gold. The bot knows where to ask; a player does not. Round 8 weighs all gates together.
+force never; a won night brings about 4,400 gold. The bot knows where to ask; a player does not.
 
 At the Throne, 20 nights a plan on the trial's party: all by the story, 65% with two things, 3 of 20 by force, robbing it always
 works; the queue takes 4 turns, the table 5, the shaken Sovereign 10.6. On day 101 (12 nights) the same, but never by force; a
