@@ -12,6 +12,7 @@ const L_GameNights = preload("res://game/game_nights.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GamePlaylog = preload("res://game/game_playlog.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
+const L_GameTale = preload("res://game/game_tale.gd")
 const L_Inside = preload("res://game/inside.gd")
 const L_Scenes = preload("res://game/scenes.gd")
 const L_UiIcons = preload("res://game/ui_icons.gd")
@@ -194,7 +195,7 @@ static func state() -> Dictionary:
 	S_["mode"] = "town"
 	if real:
 		var o := look()
-		o["real"] = {"di": di, "n": S_.night.n, "seed": S_.night.seed, "walk": S_.night.walk, "who": L_GameNights.members(), "race": S_.night.get("race"), "pack": L_GameNights.pack_of(S_.night)}
+		o["real"] = {"di": di, "n": S_.night.n, "seed": S_.night.seed, "walk": S_.night.walk, "who": L_GameNights.members(), "race": S_.night.get("race"), "pack": L_GameNights.pack_of(S_.night), "know": L_GameTale.stage()}
 		return {"mode": "night", "day": S_.day, "watches": 0.0, "gold": S_.gold, "lang": L_Scenes.VIEW.get("lang"), "hero": L_Inside.unit(S_.player, "ally"),
 			"army": dead.values().map(func(m): return L_Inside.unit(m, "ally")), "world": {}, "looks": {}, "wx": {}, "night": o,
 			"guide": {"on": not L_GameGuide.off()}, "dawn_mode": L_GameBoard.dawnMode()}   # both are choices on the Options panel
@@ -272,6 +273,8 @@ static func cmd(c: Dictionary) -> Dictionary:
 		"roster": return L_GameNights.roster(float(c.gate))
 		"go": return {"ok": L_GameNights.begin(float(c.gate), c.who, str(c.get("key", "")), c.get("pack", []))}
 		"lastpage": return L_GameLastPage.scene()
+		"tale": return L_GameTale.scene(str(c.get("scene", "")))
+		"told": return {"ok": L_GameTale.told(str(c.scene))}
 		"lastword": return {"ok": L_GameLastPage.choose(str(c.page))}
 		"keep":
 			L_GameData.S.night["walk"] = str(c.walk)

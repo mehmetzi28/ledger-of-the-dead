@@ -221,6 +221,11 @@ func refresh() -> void:
 	_draw_exits()
 	if not N.place.walking and visible:
 		_hear(r.voices.hear(r))
+		if N.small and not N.small.word.is_empty():
+			_talks += N.small.word
+			N.small.word = []
+			if not _talk.visible:
+				_talk_next()
 	if r.over != "" and _end == null:
 		_draw_end()
 
@@ -452,6 +457,8 @@ func _place_talk() -> void:
 	else:
 		p = _heads.get(_talk_id, p)
 	p -= Vector2(_talk.size.x / 2.0, _talk.size.y + 10.0)
+	if _talk_id == "linnet":   # she stands under the sign of a door: her words go at her feet
+		p.y += _talk.size.y + 90.0
 	_talk.position = Vector2(clampf(p.x, 16.0, size.x - _talk.size.x - 16.0), clampf(p.y, 150.0, size.y - 290.0 - _talk.size.y))
 
 
@@ -460,6 +467,8 @@ func _talk_step(dt: float) -> void:
 		var h: Vector2 = N.place.head_of(m.id)
 		if h.x > -900.0:
 			_heads[m.id] = h
+	if N.small:
+		_heads["linnet"] = N.small.head()
 	for i in N.rules.hold:
 		_heads[N.rules.hold[i].id] = N.place.cam.unproject_position(N.place.room_at(i) + N.place.GUARD_AT + Vector3(0, 1.7, 0))
 	if not _talk.visible:

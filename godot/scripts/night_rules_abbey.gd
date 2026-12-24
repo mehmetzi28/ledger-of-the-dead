@@ -95,6 +95,7 @@ func book(lost: Array) -> void:
 		faces.push_front({"n": x.n, "k": x.k, "pal": ""})
 	if faces.is_empty():
 		faces = [BROTHER.duplicate()]
+	text["door"] = "A well of ink, a book open at its last page, and a wet child bent over it. She does not hum. “Read to me,” it says, in a voice it should not have."   # your own story (docs/design/systems/15-story.md)
 
 
 func _kept() -> Array:

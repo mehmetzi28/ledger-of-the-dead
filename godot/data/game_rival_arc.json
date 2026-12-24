@@ -21,7 +21,7 @@
   "act": 5,
   "id": "rarc2",
   "t": "An offer in red ink",
-  "m": "A letter on the gate this morning, sealed with your own wax. The rival writes a careful hand: they will stand their dead against yours, one for one, and the better keeper keeps both. The Ledger did not like the letter. It kept it anyway."
+  "m": "A letter on the gate this morning, in red ink: their dead against yours, one for one, and the better keeper keeps both. Under the wager a line is crossed out so hard that the pen went through. You can still read the end of it: since the river."
  },
  "STORY+#2": {
   "act": 5,
@@ -62,25 +62,25 @@
   "act": 5,
   "id": "rarc4",
   "t": "A gate of my own dead",
-  "m": "There is a new door in the valley, and it is not in any map the Ledger keeps. Behind it the rival has built a gate out of what they stole: your old names, standing in rows, waiting to be read aloud by someone else."
+  "m": "There is a new door in the valley, and it is on no map the Ledger keeps. Behind it the rival has built a gate out of the names they took from you, in the order you wrote them, from the last one back. They are looking for the first."
  },
  "STORY+#5": {
   "act": 5,
   "id": "rarc5d",
   "t": "Torn pages",
-  "m": "The floor is paper. Every page is a body they took, and every one of them is turned toward you. The rival has stopped smiling. Whatever happens here, one of the two books will not be opened again."
+  "m": "The floor is paper. Every page is a body they took, and not one of them is the one they wanted. The rival has stopped smiling. “You had two hands,” they say, “and you gave me one. I have been trying to give it back ever since.”"
  },
  "STORY+#6": {
   "act": 5,
   "id": "rend",
   "t": "The pen taken",
-  "m": "You took the pen from their hand and wrote the last line in their ledger yourself. It was short. The book shut on it like a door, and the dead it held turned and came home. The Ledger was quiet for a long time afterwards."
+  "m": "You took the pen from their hand and wrote the last line in their ledger yourself. It was short. The dead it held turned and came home. On its first page stood a debt, three coins and a name, and it was the only line they had never crossed out."
  },
  "STORY+#7": {
   "act": 5,
   "id": "rspare",
   "t": "Written in red",
-  "m": "You let them keep their book and their breath. They closed the ledger and set it at your feet, and did not pick it up again. The Ledger wrote the mercy in red, which it has never done for anything before."
+  "m": "You let them keep their breath. They closed the red ledger and set it at your feet. “It was my crossing,” they said. “It should have been my name.” The Ledger wrote the mercy in red, which it has never done for anything before."
  },
  "ARC_VOICE+": {
   "4": {
