@@ -77,7 +77,7 @@ static func _top():
 	TIER_MARK = J.mc_map(L_GameData.TIERS, _f1)
 	BAG_SORTS = {"tier": "Best first", "slot": "By slot", "new": "Newest"}
 	GAIN_G = J.data("ui_panels", "GAIN_G")
-	GAIN_W = {"Slots": "Army slots", "crit": "Crit chance", "raise": "Raise chance", "minions": "Minion power"}
+	GAIN_W = {"Slots": "Army places", "crit": "Crit chance", "raise": "Raise chance", "minions": "Minion power"}
 	NOTE_N = 2.0
 	G_UNKNOWN = "<svg viewBox=\"0 0 64 64\"><path d=\"M32 7C21 7 15 16 15 27c0 7-3 11-7 15 5 3 7 9 7 18h34c0-9 2-15 7-18-4-4-7-8-7-15C49 16 43 7 32 7Z\" fill=\"#050403\"/><path d=\"M22 30c2-9 6-13 10-13s8 4 10 13c-3-2-6-3-10-3s-7 1-10 3Z\" fill=\"#000\"/></svg><b>?</b>"
 	G_SEAL = "<svg class=\"g-seal\" viewBox=\"0 0 200 100\" preserveAspectRatio=\"none\"><path d=\"M-10 6L210 94M-10 94L210 6\" stroke=\"#0a0806\" stroke-width=\"9\" stroke-dasharray=\"14 5\"/><path d=\"M-10 6L210 94M-10 94L210 6\" stroke=\"#6a5a44\" stroke-opacity=\".5\" stroke-width=\"2\" stroke-dasharray=\"14 5\" stroke-dashoffset=\"7\"/></svg><svg class=\"g-lock\" viewBox=\"0 0 24 28\"><path d=\"M6 13V9a6 6 0 0 1 12 0v4\" stroke=\"#3a3128\" stroke-width=\"3\" fill=\"none\"/><rect x=\"3\" y=\"13\" width=\"18\" height=\"14\" rx=\"2\" fill=\"#1a1612\" stroke=\"#5a4a38\"/><path d=\"M12 18v4\" stroke=\"#000\" stroke-width=\"2.4\"/></svg>"
@@ -245,7 +245,7 @@ static func statGainList(k = null):
 		return {"Strike": L_GamePlayer.pAtk(), "Max HP": L_GamePlayer.pMax(), "Mana": L_GamePlayer.pMana(), "Siphon": L_GamePlayer.pSiph(), "Ward": L_GamePlayer.pWard(), "Slots": L_GamePlayer.slots()}
 	var f = _f1
 	var _f2 = func():
-		return {"crit": L_GamePlayer.strCrit(), "armor pierce": (J.n(L_GamePlayer.strPen()) * 100.0), "damage taken": (-J.n(L_GamePlayer.conDr())), "healing received": L_GamePlayer.conHeal(), "skill damage": L_GamePlayer.intSkill(), "minion attack": L_GamePlayer.statMinion(), "minion HP": L_GamePlayer.conMinion()}
+		return {"crit": L_GamePlayer.strCrit(), "armor pierce": (J.n(L_GamePlayer.strPen()) * 100.0), "damage taken": (-J.n(L_GamePlayer.conDr())), "healing received": L_GamePlayer.conHeal(), "skill damage": L_GamePlayer.intSkill(), "minion attack": L_GamePlayer.statMinion(), "minion HP": L_GamePlayer.conMinion(), "minion attack and HP": J.n(L_GamePlayer.hostK()) * 100.0}
 	var g = _f2
 	var a = J.fcall(f, [])
 	var ga = J.fcall(g, [])
@@ -292,7 +292,7 @@ static func statusHTML():
 	var P_ = L_GameData.S.get("player")
 	var st = (P_.get("stats") if P_ is Dictionary else J.g(P_, "stats"))
 	var ri = L_GamePlayer.pRankI()
-	var rows = [["strength", "Strength", "Strike damage, crit chance, armor piercing, minion attack, Command", ["atk", "crit", "pierce", "matk"]], ["constitution", "Constitution", "Max HP, damage taken, healing received, minion HP, Command, Endurance", ["hp", "dr", "heal", "mhp"]], ["intelligence", "Intelligence", "Mana, Siphon, Ward, skill damage, minion attack, Command", ["mana", "siph", "ward", "skill", "matk"]], ["will", "Will", "Mana, army slots, raise odds, minion bond", ["mana", "slot", "raise", "mpow"]]]
+	var rows = [["strength", "Strength", "Strike damage, crit chance, armor piercing, minion attack, Command", ["atk", "crit", "pierce", "matk"]], ["constitution", "Constitution", "Max HP, damage taken, healing received, minion HP, Command, Endurance", ["hp", "dr", "heal", "mhp"]], ["intelligence", "Intelligence", "Mana, Siphon, Ward, skill damage, minion attack, Command", ["mana", "siph", "ward", "skill", "matk"]], ["will", "Will", "Mana, minion attack and HP, raise odds, minion bond", ["mana", "slot", "raise", "mpow"]]]
 	var canAlloc = ((not J.eq(L_GameData.S.get("mode"), "battle")) if J.t(J.gt((P_.get("pts") if P_ is Dictionary else J.g(P_, "pts")), 0.0)) else J.gt((P_.get("pts") if P_ is Dictionary else J.g(P_, "pts")), 0.0))
 	var _f1 = func(id = null):
 		return J.g(J.gi(L_GamePlayer.TITLE, id), "name")

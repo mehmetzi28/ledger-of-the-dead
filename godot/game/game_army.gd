@@ -6,6 +6,7 @@ extends RefCounted
 const J = preload("res://game/j.gd")
 const L_GameData = preload("res://game/game_data.gd")
 const L_GameGateRules = preload("res://game/game_gate_rules.gd")
+const L_GameKeep = preload("res://game/game_keep.gd")
 const L_GameKits = preload("res://game/game_kits.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePhyl = preload("res://game/game_phyl.gd")
@@ -59,7 +60,7 @@ static func _top():
 	NAME_MAX = 10.0
 	NAME_K = 0.01
 	HEX_T = 2.0
-	HEX_PER = 4.0
+	HEX_PER = 3.0
 	SEER_K = 0.1
 	SPECS = J.data("game_army", "SPECS")
 	SPEC_AT = 2.0
@@ -88,9 +89,11 @@ static func charmKnown(name = null):
 	return (J.mc_includes(KNOWN_TIERS, (t.get("id") if t is Dictionary else J.g(t, "id"))) if J.t((not not (t is Array or t is Dictionary or (t and t == t)))) else (not not (t is Array or t is Dictionary or (t and t == t))))
 
 static func charmV(c = null):
+	if L_GameKeep.is_keep(c): return CHARM_K
 	return (0.0 if (not (c is Array or c is Dictionary or (c and c == c)) or not J.t(J.gi(L_GameKits.KITS, (c.get("k") if c is Dictionary else J.g(c, "k"))))) else (J.n(CHARM_K) * J.n(J.add(1.0, (CHARM_LEDGER if ((J.t((c.get("src") if c is Dictionary else J.g(c, "src"))) and J.t(L_GameData.masteryOf((c.get("src") if c is Dictionary else J.g(c, "src"))))) and J.eq(J.g(L_GameData.masteryOf((c.get("src") if c is Dictionary else J.g(c, "src"))), "id"), "ledgered")) else 0.0)))))
 
 static func charmName(c = null):
+	if L_GameKeep.is_keep(c): return L_GameKeep.label(c.k)
 	return ((J.s(J.g(J.gi(L_GameKits.KITS, (c.get("k") if c is Dictionary else J.g(c, "k"))), "name")) + " charm") if ((c is Array or c is Dictionary or (c and c == c)) and J.t(J.gi(L_GameKits.KITS, (c.get("k") if c is Dictionary else J.g(c, "k"))))) else "")
 
 static func charmKinds():
@@ -362,6 +365,7 @@ static func nameK(role = null):
 
 static func armyFix(g = null):
 	var _f1 = func(c = null):
+		if L_GameKeep.is_keep(c): return true
 		var _t2 = (J.gi(L_GameKits.KITS, (c.get("k") if c is Dictionary else J.g(c, "k"))) if J.t((J.eq(J.typeof_(c), "object") if J.t((not not (c is Array or c is Dictionary or (c and c == c)))) else (not not (c is Array or c is Dictionary or (c and c == c))))) else (J.eq(J.typeof_(c), "object") if J.t((not not (c is Array or c is Dictionary or (c and c == c)))) else (not not (c is Array or c is Dictionary or (c and c == c)))))
 		return (J.eq(J.gi(L_GameKits.KIT_OF, (c.get("src") if c is Dictionary else J.g(c, "src"))), (c.get("k") if c is Dictionary else J.g(c, "k"))) if J.t((J.eq(J.typeof_((c.get("src") if c is Dictionary else J.g(c, "src"))), "string") if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)) else (J.eq(J.typeof_((c.get("src") if c is Dictionary else J.g(c, "src"))), "string") if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2))
 	var okC = _f1
@@ -400,6 +404,7 @@ static func armyFix(g = null):
 				J.del(m, k)
 		specFix(m)
 		L_GameStory.stFixM(m)
+	L_GameKeep.fix(g, all)
 
 static func hexCap():
 	return J.m_max_v([1.0, J.m_floor(J.div(J.n(L_GamePlayer.slots()), J.n(HEX_PER)))])

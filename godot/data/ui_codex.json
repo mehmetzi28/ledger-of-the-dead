@@ -222,7 +222,7 @@
   ]
  ],
  "CDX_ROLE": {
-  "hexer": "Only raised from the hexer foes (one in each gate). It stands in the back row with low HP and attack, and each of its hits leaves a condition: a Hex by default, or its trait's wound (Rimeborn chills, Venomous poisons, Necrotic blights, Cinderborn burns). At most one hexer for every four army places brings its conditions; more fight plainly. As a foe it hexes your side.",
+  "hexer": "Only raised from the hexer foes (one in each gate). It stands in the back row with low HP and attack, and each of its hits leaves a condition: a Hex by default, or its trait's wound (Rimeborn chills, Venomous poisons, Necrotic blights, Cinderborn burns). At most one hexer for every three army places brings its conditions; more fight plainly. As a foe it hexes your side.",
   "vanguard": "When a foe picks a target, each vanguard counts 5 and everyone else (you included) counts 2, so vanguards draw most blows. They take Taunt orders and stand in front of a Sundering Blow.",
   "striker": "This goes for your strikers and the enemy's. An enemy striker's crit also makes its target bleed. Focus makes your strikers crit every hit for a turn.",
   "mender": "As a minion: heals the ally with the lowest share of HP, if anyone is below 85%. As a foe: heals the most hurt foe below 70%, blunted by its armor. A room never holds more than one enemy mender.",

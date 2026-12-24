@@ -155,6 +155,7 @@ static func _top():
 				L_GamePlayer.wearTitle("d_lv25")
 				J.fcall(eq, [L_GameData.A("intelligence"), J.add(J.g(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "stats"), "intelligence"), J.g(J.g((L_GamePlayer.TITLE.get("d_lv25") if L_GamePlayer.TITLE is Dictionary else J.g(L_GamePlayer.TITLE, "d_lv25")), "b"), "intelligence"))])
 				J.fcall(eq, [L_GameData.A("will"), J.add(J.g(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "stats"), "will"), J.g(J.g((L_GamePlayer.TITLE.get("d_lv25") if L_GamePlayer.TITLE is Dictionary else J.g(L_GamePlayer.TITLE, "d_lv25")), "b"), "will"))])
+				L_GamePlayer.wearTitle("t50")   # (the last one gave Will)
 				var mn = J.fcall(mkMinion, [{"lvl": 20.0, "rankI": 4.0}])
 				var a = (mn.get("maxHp") if mn is Dictionary else J.g(mn, "maxHp"))
 				L_GamePlayer.wearTitle("g4")

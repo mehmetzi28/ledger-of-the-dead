@@ -138,14 +138,14 @@ static func _top():
 	B_ALT_MANA = 0.05
 	B_ALT_COST = 0.12
 	var _f1 = func(n = null):
-		return (((((("+" + J.s(n)) + " army slot") + ("s" if J.gt(n, 1.0) else "")) + ", +") + J.s((J.n(L_GamePlayer.RESERVE_CRYPT) * J.n(n)))) + " Reserve places")
+		return (((("+" + J.s(J.n(n) * L_GamePlayer.HOST_PCT)) + "% minion attack and HP") + ", +") + J.s((J.n(L_GamePlayer.RESERVE_CRYPT) * J.n(n))) + " Reserve places")
 	var _f2 = func(n_1 = null):
 		return (("reforging and enchanting " + J.s(b100((J.n(B_FORGE) * J.n(n_1))))) + "% cheaper")
 	var _f3 = func(n_2 = null):
 		return (("+" + J.s((J.n(B_OSS) * J.n(n_2)))) + "% raise chance")
 	var _f4 = func(n_3 = null):
 		return (((("+" + J.s(b100((J.n(B_ALT_MANA) * J.n(n_3))))) + "% max mana, Bone Altar ") + J.s(b100((J.n(B_ALT_COST) * J.n(n_3))))) + "% cheaper")
-	BUILD = {"crypt": {"name": "Crypt", "desc": (((("+1 army slot per level. Also lifts the cap of " + J.s(L_GamePlayer.ARMY_CAP)) + " slots by one per level, and adds ") + J.s(L_GamePlayer.RESERVE_CRYPT)) + " places to the Reserve."), "now": _f1}, "forge": {"name": "Forge", "desc": (((("Reforging costs " + J.s(b100(B_FORGE))) + "% less gold, and enchanting ") + J.s(b100(B_FORGE))) + "% less bone dust, per level."), "now": _f2, "step": 1.0}, "ossuary": {"name": "Ossuary", "desc": (("+" + J.s(B_OSS)) + "% raise chance per level."), "now": _f3, "step": 1.0}, "altar": {"name": "Altar", "desc": (((("+" + J.s(b100(B_ALT_MANA))) + "% max mana per level, and the Bone Altar costs ") + J.s(b100(B_ALT_COST))) + "% less per level."), "now": _f4}}
+	BUILD = {"crypt": {"name": "Crypt", "desc": "+" + J.s(L_GamePlayer.HOST_PCT) + "% minion attack and HP per level, and " + J.s(L_GamePlayer.RESERVE_CRYPT) + " more places in the Reserve.", "now": _f1}, "forge": {"name": "Forge", "desc": (((("Reforging costs " + J.s(b100(B_FORGE))) + "% less gold, and enchanting ") + J.s(b100(B_FORGE))) + "% less bone dust, per level."), "now": _f2, "step": 1.0}, "ossuary": {"name": "Ossuary", "desc": (("+" + J.s(B_OSS)) + "% raise chance per level."), "now": _f3, "step": 1.0}, "altar": {"name": "Altar", "desc": (((("+" + J.s(b100(B_ALT_MANA))) + "% max mana per level, and the Bone Altar costs ") + J.s(b100(B_ALT_COST))) + "% less per level."), "now": _f4}}
 	BUILD_MAX = 5.0
 	BUILD_COST = [[1500.0, 0.0], [5000.0, 30.0], [14000.0, 90.0], [30000.0, 180.0], [60000.0, 300.0]]
 	SIEGE_OSS_REF = 3.0
@@ -222,7 +222,7 @@ static func _top():
 	AWAKEN_GROW = 2.0
 	AWAKEN_DUST = 20.0
 	AWAKEN_FLAT = {"slot": 1.0, "regen": 1.0}
-	AWAKEN_TXT = (((("Each rank adds " + J.s(J.m_round((J.n(AWAKEN_K) * 100.0)))) + "% to the unique's own stats (army slots and mana per turn excepted), up to ") + J.s(AWAKEN_MAX)) + " ranks. It costs gold, bone dust and hearts of the boss or warden that drops it.")
+	AWAKEN_TXT = (((("Each rank adds " + J.s(J.m_round((J.n(AWAKEN_K) * 100.0)))) + "% to the unique's own stats (minion attack and HP and mana per turn excepted), up to ") + J.s(AWAKEN_MAX)) + " ranks. It costs gold, bone dust and hearts of the boss or warden that drops it.")
 	AWAKEN_RN = ["", "I", "II", "III", "IV", "V"]
 	SIEGE_BUILT = 2.0
 	SIEGE_GAP = [7.0, 10.0]
@@ -1849,17 +1849,38 @@ static func siegeLost(fled = null):
 
 static func armyOverflow(why := ""):   # the Crypt lost levels (burned, or its upkeep unpaid): who no longer fits goes to the Reserve, or waits at the gate
 	var n = J.n(L_GameSkillsMarket.armyUsed()) - J.n(L_GamePlayer.slots())   # counts the places a squad on a raid comes back to
+	if not stays.is_empty(): n -= J.n(L_GameSkillsMarket.raidHeld(false))   # but an old army is not halved for a squad on the road: it takes what is free when it is back
 	if J.le(n, 0.0):
 		return null
 	var _f2 = func(m_1 = null):
 		return ((not J.t((m_1.get("wall") if m_1 is Dictionary else J.g(m_1, "wall")))) if J.t((not J.t((m_1.get("thrall") if m_1 is Dictionary else J.g(m_1, "thrall"))))) else (not J.t((m_1.get("thrall") if m_1 is Dictionary else J.g(m_1, "thrall")))))
-	var out = J.mc_slice(J.mc_filter(L_GameData.S.get("army"), _f2), (-J.n(n)))
+	var out: Array = J.mc_filter(L_GameData.S.get("army"), _f2)
+	if stays.is_empty(): out = J.mc_sort(out, func(a, b): return J.n(mPower(a)) - J.n(mPower(b)))   # the weakest of them
+	else: out.sort_custom(func(a, b): return stays.find(a) > stays.find(b))
+	out = out.slice(0, int(n))
 	var _f3 = func(m_2 = null):
 		return (not J.mc_includes(out, m_2))
 	L_GameData.S["army"] = J.mc_filter(L_GameData.S.get("army"), _f3)
 	var w = L_GameSkillsMarket.homeLine(J.mc_map(out, J.fv(placeMinion)))
 	if (w is Array or w is Dictionary or (w and w == w)):
 		L_GamePlayer.notify(J.mc_trim((why + J.s(w))), "bad")
+
+## A save from when an army was up to sixteen: the best of each role stay, then the strongest; the rest wait in the Reserve (or at the gate, if that is
+## full), once, as soon as the game is in town. Nobody is lost.
+static var stays: Array = []
+
+static func fewer() -> void:
+	var S_: Dictionary = L_GameData.S
+	if J.t(S_.get("few")) or S_.get("mode") != "town" or J.t(S_.get("run")) or J.t(S_.get("night")): return
+	S_["few"] = 1.0
+	var ranks: Array = S_.army.duplicate()   # in the order they stay: the best of each role, then the strongest
+	ranks.sort_custom(func(a, b): return J.n(mPower(a)) > J.n(mPower(b)))
+	var lead := []
+	for m in ranks:
+		if not lead.any(func(x): return x.role == m.role): lead.append(m)
+	stays = lead + ranks.filter(func(m): return not lead.has(m))
+	armyOverflow("An army is six at most now, and each of them far stronger. ")
+	stays = []
 
 static func siegeEnd():
 	var r = L_GameData.S.get("run")

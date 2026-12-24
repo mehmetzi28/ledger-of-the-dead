@@ -7,7 +7,7 @@
 | Strength | Strike (+2.2 per point), crit (+0.5%, cap 15%), Strike armor piercing (1% per 2 points, cap 25%), minion attack +1.3% |
 | Constitution | Max HP (+5), damage taken -0.25% (cap 8%), healing received +1.5% (cap 20%), minion max HP +1% |
 | Intelligence | Mana (+6), Siphon (+2.8), Bone Ward (+3), skill damage +2%, minion attack +1.2% |
-| Will | Mana (+3), army slots (1 per 2.5), raise chance (+1.1%), minion power +2%, shatter chance -1.5% |
+| Will | Mana (+3), the **host** (1 point per 2.5: +14% minion attack and HP, below), raise chance (+1.1%), minion power +2%, shatter chance -1.5% |
 
 **Command** (PR #5, `cmdSync` in `game_player.gd`): the army's power is the average attack and max HP of its three
 strongest minions (empty places count as nothing). Strike gains 1.5% of that attack per Strength point, Siphon and the
@@ -15,7 +15,8 @@ skills built on it 0.5% per Intelligence point, max HP 0.04% of that HP per Cons
 start, on the way home and after town actions.
 
 Derived: max HP `(24 + 5 Con + 4 lvl + gear) x Bone Armor x %HP`; Strike `3 + 2.2 Str + lvl + gear`; Siphon
-`6 + 2.8 Int + lvl + gear`; army slots `1 + Will x 0.4 + lvl/4 + gear + Crypt` (cap 10 + Crypt). All damage reduction
+`6 + 2.8 Int + lvl + gear`; the host `1 + Will x 0.4 + lvl/4 + gear + Crypt` (cap 10 + Crypt), which sets the army's places
+and its strength ([04-army.md](04-army.md)). All damage reduction
 together is capped at 75% (`DR_CAP`). Leveling needs `64 x lvl^1.85` XP.
 
 **Base actions**: Strike (+3 mana, 10% base crit), Soul Siphon (8 mana, pierces 25% armor, double damage under 30% HP,

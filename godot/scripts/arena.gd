@@ -1253,6 +1253,7 @@ const FILE_MAX := 4
 const FILE_STEP := 1.15   # between files (along X)
 const RANK_STEP := 1.4   # between fighters in a file (along Z, into the room)
 const BANNER_AT := Vector3(-4.0, 0, -2.75)   # behind the back files, clear of the walls
+const WIDE := 1.3   # your side stands this much further apart while it is few: its bodies are bigger than the foes
 const FRONT_X := 1.5   # how far from the middle the front file stands
 const SLANT := 0.2   # how far out each rank further back stands
 const FIELD_Z := -0.6   # the middle of the field in depth (the back wall is nearer than the front edge)
@@ -1268,7 +1269,7 @@ func _files(n: int, fm := FILE_MAX) -> Array:   # how many fighters stand in eac
 	return out
 
 
-func slot_pos(side: String, row: String, i: int, n: int, start := -1, fm := FILE_MAX) -> Vector3:
+func slot_pos(side: String, row: String, i: int, n: int, start := -1, fm := FILE_MAX, wide := 1.0) -> Vector3:
 	# start: the file this row begins at (the back row begins behind the front row's files); fm: the most in a file
 	if start < 0:
 		start = 0 if row == "f" else 1
@@ -1284,8 +1285,8 @@ func slot_pos(side: String, row: String, i: int, n: int, start := -1, fm := FILE
 	order.sort_custom(func(x, y): return absf(x - mid) < absf(y - mid) or (absf(x - mid) == absf(y - mid) and x > y))
 	var file := start + fi
 	# the file slants: the further back, the further out, so each one shows over the shoulder of the one in front
-	var x := FRONT_X + file * FILE_STEP + (mid - float(order[j])) * SLANT
-	var z := FIELD_Z + (float(order[j]) - mid) * RANK_STEP + (RANK_STEP * 0.5 if file % 2 == 1 and m < fm else 0.0)
+	var x := FRONT_X + file * FILE_STEP * wide + (mid - float(order[j])) * SLANT
+	var z := FIELD_Z + (float(order[j]) - mid) * RANK_STEP * wide + (RANK_STEP * wide * 0.5 if file % 2 == 1 and m < fm else 0.0)
 	return Vector3(x if side == "foe" else -x, 0, z)
 
 
@@ -1299,10 +1300,12 @@ func layout(units: Array) -> Dictionary:
 	if _files(front.size()).size() + _files(back.size()).size() > 4:
 		fm = FILE_MAX + 1
 	var nf := _files(front.size(), fm).size()
+	var few := units.size() <= 8 and maxi(1, nf) + _files(back.size(), fm).size() <= 3   # you, six dead and one called up
+	var wide := WIDE if few and not units.is_empty() and str(units[0].get("side", "ally")) != "foe" else 1.0
 	for i in front.size():
-		out[str(front[i].key)] = slot_pos(str(front[i].get("side", "ally")), "f", i, front.size(), 0, fm)
+		out[str(front[i].key)] = slot_pos(str(front[i].get("side", "ally")), "f", i, front.size(), 0, fm, wide)
 	for i in back.size():   # the back row stands behind the front row's files (or at the front, if nobody is there)
-		out[str(back[i].key)] = slot_pos(str(back[i].get("side", "ally")), "b", i, back.size(), maxi(1, nf) if nf > 0 else 0, fm)
+		out[str(back[i].key)] = slot_pos(str(back[i].get("side", "ally")), "b", i, back.size(), maxi(1, nf) if nf > 0 else 0, fm, wide)
 	return out
 
 

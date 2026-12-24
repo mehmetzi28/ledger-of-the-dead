@@ -12,6 +12,7 @@ const L_GameData = preload("res://game/game_data.gd")
 const L_GameFaithStory = preload("res://game/game_faith_story.gd")
 const L_GameGarden = preload("res://game/game_garden.gd")
 const L_GameGateRules = preload("res://game/game_gate_rules.gd")
+const L_GameKeep = preload("res://game/game_keep.gd")
 const L_GameKits = preload("res://game/game_kits.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
@@ -250,7 +251,11 @@ static func _charm(c) -> Dictionary:   # a charm: the kind it was made from is i
 	var name := tx(L_GameArmy.charmName(c))
 	var eff := tx(L_GameKits.echoTxt(J.g(c, "k")))
 	if J.gt(L_GameArmy.charmV(c), L_GameArmy.CHARM_K): eff += " " + tx("(x1.5: its kind is Ledgered)")
-	return {"ic": L_Screens._ic(L_UiIcons.ico(J.g(c, "src"))), "name": name, "src": tx(J.g(c, "src")), "desc": eff, "tip": name + "\n" + tx(J.g(c, "src")) + "\n" + eff}
+	var from := tx(J.g(c, "src"))
+	if L_GameKeep.is_keep(c): from = tx("Stronger") + ": " + tx(L_GameKeep.ask(c.k)) if L_GameKeep.ask(c.k) != "" else tx("Keepsake")
+	var o := {"ic": L_Screens._ic(L_UiIcons.ico(J.g(c, "src"))), "name": name, "src": from, "desc": eff, "tip": name + "\n" + from + "\n" + eff}
+	if L_GameKeep.is_keep(c): o["tier"] = 5   # one of a kind: its name in gold
+	return o
 
 static func _gear(m, uid: String) -> Dictionary:   # a gear-bearer's three places; the picked one opens what the bag holds for it, best first
 	var pk = _ui("pick")
@@ -297,6 +302,12 @@ static func charms_html() -> String:
 		var t := _charm(J.g(m, "charm"))
 		t["sub"] = J.s(J.g(m, "nick"))
 		on.append(["w:" + J.s(J.g(m, "uid")), t])
+	var find := []   # the keepsakes you have not, each with the one place it comes from
+	for k in L_GameKeep.THINGS:
+		if L_GameKeep.rank(k) == 0 and L_GameKeep.may(k):
+			var from := tx(L_GameKeep.ask(k))
+			find.append(["f:" + k, {"ic": L_Screens._ic(L_UiIcons.ico(L_GameKeep.face(k))), "name": tx(L_GameKeep.label(k)), "src": from, "desc": tx(L_GameKeep.says(k)), "off": true,
+				"tip": tx(L_GameKeep.label(k)) + "\n" + from + "\n" + tx(L_GameKeep.says(k))}])
 	var make := []
 	for n in kinds:
 		var w = L_GameArmy.craftWhy(n)
@@ -307,7 +318,7 @@ static func charms_html() -> String:
 			"sub": str(have) + "/" + str(need), "own": not J.t(w) or not J.t(pp), "off": J.t(w) and J.t(pp), "tier": J.n(L_GameArmy.charmTier(n)), "tip": tx(n) + "\n" + tx(L_GameKits.echoTxt(J.gi(L_GameKits.KIT_OF, n)))}])
 	make.sort_custom(func(a, b): return [0 if a[1].own else 1, -a[1].have, a[1].tier, a[0]] < [0 if b[1].own else 1, -b[1].have, b[1].tier, b[0]])
 	for x in make: x[1].erase("tier")   # a tile's tier would colour it
-	for sec in [["pouch", "In the pouch", pouch], ["worn", "Worn", on], ["make", "To make", make]]:
+	for sec in [["pouch", "In the pouch", pouch], ["find", "Keepsakes to find", find], ["worn", "Worn", on], ["make", "To make", make]]:
 		if sec[2].is_empty(): continue
 		o.secs.append({"id": sec[0], "h": tx(sec[1]), "n": sec[2].size(), "tiles": sec[2].map(func(x): return x[1])})
 		rows += sec[2]
@@ -340,7 +351,7 @@ static func charms_html() -> String:
 			pan.who[0]["tip"] = pan.who[0].name + ", " + pan.who[0].title
 			pan["h"] = tx("Worn by")
 			pan["acts"] = [{"a": "charm", "k": id + "|x", "on": true, "label": tx("Take it off")}]
-		else:
+		elif x[0].begins_with("m:"):
 			var w = L_GameArmy.craftWhy(id)
 			pan["have"] = t.have
 			pan["need"] = need

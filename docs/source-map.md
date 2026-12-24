@@ -73,6 +73,7 @@ JavaScript names. How the halves fit together: [design/07-godot.md](design/07-go
 - `game_rift.gd`: R9: Rift sigils, guardians, Rift Shards, Riftborn gear and attunement, the weekly seeded dive, Rift events
 - `game_asc.gd`: R10: ascension rules, rewritten gates, carries and the endings' picks for New Game+ cycles, active only when S.ngp>0
 - `game_builds.gd`: R11: Hoarfrost Lance, Pestilence, Requiem, The Long Name, Endurance, path signatures (a free action) and skill runes; its constants are in game_data.gd
+- `game_keep.gd`: keepsakes: what each hunter, the Tower, the Rift, the Pit and the Trials leave for good, worn as a charm; where each comes from and what it does in a fight
 - `game_army.gd`: R12: charms (echoes from crafted kinds), gear-bearer powers (`MINION_FLAG`), kill counts and the Ledger's name lines; the Hexer role, minion specializations (`SPECS`, `mspecPend`/`chooseMSpec`, not the buildings' `SPEC`) and Elder actives (`ACTIVES`, act kind `ma:uid`)
 - `game_nemesis.gd`: R13: nemeses, the sigil door, the Avenged body; births roll on dayHash
 - `game_valley.gd`: R13: five more curses, ten events, three gate chains, three omens, joined to the old tables

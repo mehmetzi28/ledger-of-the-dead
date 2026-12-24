@@ -558,7 +558,7 @@ static func _top():
 			J.mcall(L_UiInput.ACTIONS, "honour", ["0"])
 			J.fcall(eq_2[0], [J.g(L_GameData.S, "gold"), (J.n(g_1) - J.n(L_GamePhasesTown.honourCost(J.gi((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial")), 0.0))))])
 			J.fcall(ok_2[0], [L_GamePhasesTown.remembered()])
-			J.fcall(eq_2[0], [(a_2.get("maxHp") if a_2 is Dictionary else J.g(a_2, "maxHp")), J.m_round((J.n(hp) * 1.05)), "+5%"])
+			J.fcall(near1[0], [(a_2.get("maxHp") if a_2 is Dictionary else J.g(a_2, "maxHp")), (J.n(hp) * 1.05), "+5%"])
 			J.fcall(near1[0], [(r_1.get("maxHp") if r_1 is Dictionary else J.g(r_1, "maxHp")), (J.n(rhp) * 1.05)])
 			J.fcall(ok_2[0], [(not J.t(L_GamePhasesTown.honour(0.0))), "once a day"])
 			h_4 = J.fcall(renderAll_2[0], ["honoured"])

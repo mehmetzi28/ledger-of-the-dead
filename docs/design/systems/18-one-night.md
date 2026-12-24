@@ -206,6 +206,8 @@ Only in your own game.
 | Apprentice's rope | an apprentice's task | fall, and those who walk with you get home |
 | Black salt | a gate on Hard and up, or cursed | the first body raised is an elite, and stays one |
 
+What lasts is a keepsake: each hunter leaves one, and the Tower, the Rift, the Pit and the Trials have one each ([04-army](04-army.md)).
+
 The walk holds them in `pack` and says what one did through `used`. What works in every gate works through `light`, `loot` and `caught`
 setting themselves (`_set_light` and so on), so a gate's own file needs nothing new; `_passed` is how its hunter goes by.
 Ten nights a plan (2026-12-24, `"pack"` in the bot): the list, thread and robe together bring 18 to 52% more gold to a thief in three gates,

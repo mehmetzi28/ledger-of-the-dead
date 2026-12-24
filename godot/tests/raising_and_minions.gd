@@ -1866,11 +1866,18 @@ static func _top():
 				J.fcall(mkMinion_7, [{}])
 				pass
 			J.fcall(eq_7, [J.length_((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army"))), 12.0])
-			J.fcall(eq_7, [L_GamePlayer.slots(), 10.0])
+			J.fcall(eq_7, [L_GamePlayer.slots(), 6.0])
+			var best = J.fcall(mkMinion_7, [{"lvl": 30.0, "rankI": 4.0}])
+			L_GameData.S.erase("few")
 			L_GamePlayer.applyLoaded(L_GamePlayer.normalizeSave(J.call_static("JSON", "parse", [J.call_static("JSON", "stringify", [L_GameData.S])])))
-			J.fcall(eq_7, [J.length_((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army"))), 12.0, "loading never changes the game"])
+			var S_ = L_GameData.S
+			J.fcall(eq_7, [str([S_.army.size(), S_.reserve.size() + J.to_array(S_.get("waiting")).size()]), str([6, 7]), "six stay, nobody is lost"])
+			J.fcall(ok_7, [S_.army.any(func(m): return m.uid == best.uid), "the strongest among them, though it was the last"])
+			J.mc_push(S_.army, (S_.reserve if not S_.reserve.is_empty() else S_.waiting).pop_back())
+			L_GamePlayer.applyLoaded(L_GamePlayer.normalizeSave(J.json_parse(J.call_static("JSON", "stringify", [S_]))))
+			J.fcall(eq_7, [L_GameData.S.army.size(), 7, "once only: after that a load changes nothing"])
 			J.fcall(ok_7, [J.ge(L_GameSkillsMarket.armyUsed(), L_GamePlayer.slots()), "counts as full, so raises go to the Reserve or wait"])
-		J.fcall(test_7, ["Reserve: an army of 12 from before the cap of 10 loads unchanged and raises no one new until it is under the cap", _f196])
+		J.fcall(test_7, ["Reserve: an army from before the six keeps its strongest in the ranks, once; the rest wait in the Reserve or at the gate", _f196])
 	J.fcall(_f149, [])
 	var _f198 = func():
 		var _d199 = J.g(J.builtin("window"), "LOTD_T")
