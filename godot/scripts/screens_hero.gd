@@ -98,8 +98,8 @@ func _sum(n: float, coin: String, poor := false, tip := "") -> Control:   # a co
 
 
 # ------------------------------------------------------------------ skills
-func _skills(d: Dictionary, width: float) -> Control:
-	var v := _col()
+func _skills(d: Dictionary, width: float) -> Control:   # a tab a path; the open one's skills in one line, first to last; the picked one's card under them
+	var v := _col(10)
 	var sp := int(d.sp)
 	var right := [s._label(str(sp), Gothic.GOLD if sp > 0 else Gothic.DIM, Gothic.HEAD, Gothic.heading_font(), false)]
 	right.append(_word(str(d.sp_w), Gothic.BONE if sp > 0 else Gothic.DIM, Gothic.TEXT))
@@ -107,82 +107,95 @@ func _skills(d: Dictionary, width: float) -> Control:
 		right.append(_tidy(s._btn(d.reset)))
 	v.add_child(s._head_row(_head(d), right))
 	s._news(d, v)
-	var sd := _sides(width, 0.58)
-	v.add_child(sd[0])
-	var tree := _row(6)
-	var cw := floorf((sd[2] - 18.0) / 4.0)
+	var tabs: Array = d.tabs.map(func(t): return t.merged({"sg": ["cb", "ult"] if t.p == "ult" else PATH_SIGN.get(str(t.p), ["cb", "sgn"]), "col": PATH_COL.get(str(t.p), Gothic.GOLD)}))
+	v.add_child(_tab_bar(tabs, width))
+	if d.open == "ult":
+		v.add_child(_last_row(d, width))
 	for p in d.paths:
-		tree.add_child(_path(p, cw))
-	sd[1].add_child(tree)
-	sd[1].add_child(_last_row(d, sd[2]))
-	sd[3].add_child(_skill_card(d.pan, sd[4]))
+		if p.p == d.open:
+			v.add_child(_path(p, width))
+	v.add_child(_skill_card(d.pan, width))
 	return v
 
 
-func _path(p: Dictionary, w: float) -> Control:   # a path: its sign and points, its skills down one stem, its two capstones at the foot
+func _tab_bar(tabs: Array, width: float) -> Control:   # a page's parts as wide tabs: a sign, a name, a number; "!" where a choice waits, "+" where something can be had
+	var r := _row(4)
+	var w := floorf((width - 4.0 * (tabs.size() - 1)) / tabs.size())
+	for t in tabs:
+		var b := _press_btn(t, Vector2(w, 60), t.col)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var col: Color = t.col if t.sel else (t.col as Color).darkened(0.2)
+		var mark := str(t.get("mark", ""))
+		_over(b, func(g):
+			var c := Vector2(g.size.x / 2.0, 20)
+			var n := str(t.get("n", ""))
+			if n != "":
+				c.x -= Gothic.heading_font().get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NAME).x / 2.0 + 3.0
+				g.draw_string(Gothic.heading_font(), c + Vector2(17, 7), n, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NAME, col.lerp(Gothic.BONE, 0.35))
+			_tab_sign(g, t.sg, c, 11.0, col)
+			if t.get("lead", false):   # the path you follow
+				s._ws_glyph(g, "cr", Vector2(12, 13), 5.5, Gothic.GOLD)
+			if mark == "!":
+				_dot(g, Vector2(g.size.x - 13.0, 13))
+			elif mark == "+":
+				_mark_plus(g, Vector2(g.size.x - 13.0, 13)))
+		var l: Label = s._over_label(b, str(t.name), Gothic.GOLD if t.sel else Gothic.BONE.darkened(0.1), Gothic.TEXT, Rect2(2, 36, 0, 21), Gothic.heading_font())
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		r.add_child(b)
+	return r
+
+
+func _tab_sign(ci: CanvasItem, sg: Array, c: Vector2, r: float, col: Color) -> void:
+	_glyph(ci, sg, c, r, col)
+
+
+func _path(p: Dictionary, w: float) -> Control:   # the open path: its five skills along one line, its two capstones at the end
 	var id := str(p.p)
 	var col: Color = PATH_COL.get(id, Gothic.BONE)
-	var pc := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("13100d")
-	sb.border_color = col.darkened(0.45) if p.lead else Color("2e2822")
-	sb.set_border_width_all(1)
-	sb.border_width_top = 3
-	sb.set_corner_radius_all(3)
-	sb.set_content_margin_all(4)
-	pc.add_theme_stylebox_override("panel", sb)
-	pc.custom_minimum_size.x = w
-	var v := _col(0)
-	pc.add_child(v)
-	var h := _row(3)
-	h.alignment = BoxContainer.ALIGNMENT_CENTER
-	h.custom_minimum_size.y = 28
-	h.add_child(_draw_box(Vector2(20, 20), func(g): _glyph(g, PATH_SIGN.get(id, ["cb", "sgn"]), Vector2(10, 10), 8.0, col)))
-	h.add_child(s._label(str(p.name), col, Gothic.TEXT, Gothic.heading_font(), false))
-	h.add_child(s._label(str(int(p.pts)), col.darkened(0.25), Gothic.TEXT, Gothic.heading_font(), false))
-	_quiet(h)
-	h.mouse_filter = Control.MOUSE_FILTER_STOP
-	h.tooltip_text = Gothic.wrap_tip(str(p.tip))
-	v.add_child(h)
-	var iw := w - 8.0
+	var v := _col(4)
+	var n: int = p.skills.size() + p.caps.size()
+	var g := GridContainer.new()
+	g.columns = n if w >= n * 84.0 else ceili(n / 2.0)
+	g.add_theme_constant_override("h_separation", 0)
+	g.add_theme_constant_override("v_separation", 4)
+	var tw := floorf(w / g.columns)
 	for i in p.skills.size():
-		v.add_child(_node(p.skills[i], iw, col, i > 0))
-	var caps := _row(4)
+		g.add_child(_node(p.skills[i], tw, col, i % g.columns > 0))
 	for c in p.caps:
-		caps.add_child(_cap_node(c, floorf((iw - 4.0) / 2.0), col, id))
-	v.add_child(caps)
+		g.add_child(_cap_node(c, tw, col, id))
+	v.add_child(g)
 	if p.has("follow"):
-		var b := _press_btn(p.follow, Vector2(iw, 23))
-		s._over_label(b, str(p.follow.label), Gothic.GOLD, Gothic.NOTE, Rect2(2, 2, 0, 19), Gothic.body_font())
+		var b: Button = s._small(s._btn(p.follow))
+		b.size_flags_horizontal = Control.SIZE_SHRINK_END
 		v.add_child(b)
-	return pc
+	return v
 
 
 func _node(t: Dictionary, w: float, col: Color, stem: bool) -> Button:   # a skill: its picture on a disc, a rim lit a third a rank, its name under it
-	const R := 20.0
-	var b := _press_btn(t, Vector2(w, 68), Gothic.GOLD)
+	const R := 28.0
+	var b := _press_btn(t, Vector2(w, 106), Gothic.GOLD)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_bare(b, bool(t.sel))
 	var rk := int(t.rk)
 	var mx := int(t["max"])
-	var c := Vector2(w / 2.0, 28)
 	var on := rk > 0
 	var ink := col if on else (col.darkened(0.35) if t.can else col.darkened(0.62))
 	_over(b, func(g):
-		if stem:
-			g.draw_line(Vector2(c.x, -1), Vector2(c.x, c.y - R - 2), col.darkened(0.35) if on else Color("3a332b"), 2.0)
+		var c := Vector2(g.size.x / 2.0, 36)
+		if stem:   # the way from the one before it
+			g.draw_line(Vector2(-c.x + R + 4, c.y), Vector2(c.x - R - 4, c.y), col.darkened(0.35) if on else Color("3a332b"), 2.0)
 		g.draw_circle(c, R, col.darkened(0.84) if on else Color("0d0b09"))
-		_glyph(g, ["sk", str(t.id)], c, 11.0, ink)
+		_glyph(g, ["sk", str(t.id)], c, 16.0, ink)
 		for i in mx:   # a third of the rim a rank
 			var a0 := -PI / 2.0 + TAU * i / mx + 0.1
-			g.draw_arc(c, R, a0, a0 + TAU / mx - 0.2, 16, Gothic.GOLD if i < rk else Color("3f372e"), 3.0, true)
+			g.draw_arc(c, R, a0, a0 + TAU / mx - 0.2, 16, Gothic.GOLD if i < rk else Color("3f372e"), 3.5, true)
 		if t.wait:
-			_dot(g, c + Vector2(R + 2, -R + 6))
+			_dot(g, c + Vector2(R - 2, -R + 5))
 		elif t.can:   # a point can go here
-			_mark_plus(g, c + Vector2(R + 5, -R + 7))
+			_mark_plus(g, c + Vector2(R + 2, -R + 5))
 		elif int(t.lv) > 0 and rk < mx:   # the level that opens it
-			g.draw_string(Gothic.heading_font(), c + Vector2(R + 3, -R + 12), str(int(t.lv)), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NUM, Gothic.DIM))
-	var l: Label = s._over_label(b, str(t.name), Gothic.GOLD if t.sel else (Gothic.BONE if on or t.can else Gothic.DIM), Gothic.NOTE, Rect2(1, 49, 0, 17), Gothic.body_font())
-	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			g.draw_string(Gothic.heading_font(), c + Vector2(R - 1, -R + 10), str(int(t.lv)), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NUM, Gothic.DIM))
+	_two_lines(s._over_label(b, str(t.name), Gothic.GOLD if t.sel else (Gothic.BONE if on or t.can else Gothic.DIM), Gothic.NOTE, Rect2(3, 68, 0, 36), Gothic.body_font()))
 	return b
 
 
@@ -192,16 +205,18 @@ func _bare(b: Button, sel: bool) -> void:   # no plate of its own until it is ch
 			b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
 
 
-func _cap_node(t: Dictionary, w: float, col: Color, path: String) -> Button:   # a capstone: a shield under the path, lit when the path has earned it
-	var b := _press_btn(t, Vector2(w, 54))
+func _cap_node(t: Dictionary, w: float, col: Color, path: String) -> Button:   # a capstone: a shield at the path's end, lit when the path has earned it
+	var b := _press_btn(t, Vector2(w, 106))
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_bare(b, bool(t.sel))
 	var lit := bool(t.lit)
 	_over(b, func(g):
-		var c := Vector2(w / 2.0, 23)
-		_shield(g, c, 19.0, col.darkened(0.7) if lit else Color("0d0b09"), Gothic.GOLD if lit else Color("4a4035"))
-		_glyph(g, ["sk", path + str(int(t.i))], c, 9.0, col if lit else col.darkened(0.6))
+		var c := Vector2(g.size.x / 2.0, 36)
+		_shield(g, c, 29.0, col.darkened(0.7) if lit else Color("0d0b09"), Gothic.GOLD if lit else Color("4a4035"))
+		_glyph(g, ["sk", path + str(int(t.i))], c, 14.0, col if lit else col.darkened(0.6))
 		if not lit:
-			g.draw_string(Gothic.heading_font(), Vector2(0, 53), str(int(t.lv)), HORIZONTAL_ALIGNMENT_CENTER, w, Gothic.NUM, Gothic.DIM))
+			g.draw_string(Gothic.heading_font(), c + Vector2(24, -18), str(int(t.lv)), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NUM, Gothic.DIM))
+	_two_lines(s._over_label(b, str(t.name), Gothic.GOLD if t.sel else (Gothic.BONE if lit else Gothic.DIM), Gothic.NOTE, Rect2(3, 68, 0, 36), Gothic.body_font()))
 	return b
 
 
@@ -219,52 +234,54 @@ func _last_row(d: Dictionary, w: float) -> Control:   # the signature, then the 
 	var n: int = d.ults.size() + 1
 	var tw := floorf((w - 6.0 * (n - 1)) / n)
 	for t in [d.sgn] + d.ults:
-		var b := _press_btn(t, Vector2(tw, 82))
+		var b := _press_btn(t, Vector2(tw, 106))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var lit := bool(t.lit)
 		var off := bool(t.off)
 		var ink: Color = PATH_COL.get(str(t.get("p", "")), Gothic.GOLD) if lit else (Gothic.DIM.darkened(0.45) if off else Gothic.BONE.darkened(0.25))
 		var sg := ["cb", "sgn"] if str(t.id) == "sgn" else ["sk", str(t.id)]
 		_over(b, func(g):
-			var c := Vector2(g.size.x / 2.0, 24)
-			var pts := PackedVector2Array([c + Vector2(0, -20), c + Vector2(20, 0), c + Vector2(0, 20), c + Vector2(-20, 0), c + Vector2(0, -20)])
+			var c := Vector2(g.size.x / 2.0, 36)
+			var pts := PackedVector2Array([c + Vector2(0, -30), c + Vector2(30, 0), c + Vector2(0, 30), c + Vector2(-30, 0), c + Vector2(0, -30)])
 			g.draw_colored_polygon(pts.slice(0, 4), Color("0b0908"))
 			g.draw_polyline(pts, Gothic.GOLD if lit else Color("4a4035"), 2.0, true)
-			_glyph(g, sg, c, 10.0, ink))
-		var l: Label = s._over_label(b, str(t.name), Gothic.GOLD if lit else (Gothic.DIM if off else Gothic.BONE), Gothic.NOTE, Rect2(1, 45, 0, 36), Gothic.body_font())
+			_glyph(g, sg, c, 15.0, ink))
+		var l: Label = s._over_label(b, str(t.name), Gothic.GOLD if lit else (Gothic.DIM if off else Gothic.BONE), Gothic.NOTE, Rect2(1, 68, 0, 36), Gothic.body_font())
 		_two_lines(l)
 		r.add_child(b)
 	return r
 
 
-func _skill_card(p: Dictionary, width: float) -> Control:   # the open skill, capstone, ultimate or signature
+func _skill_card(p: Dictionary, width: float) -> Control:   # the open skill, capstone, ultimate or signature: what it is on one side, its choices on the other
 	var pl := _plate(width)
-	var v: VBoxContainer = pl[1]
 	var w: float = pl[2]
 	var kind := str(p.kind)
 	var col: Color = PATH_COL.get(str(p.p), Gothic.GOLD)
-	var top := _row(12)
+	var sides: bool = p.has("mods") or p.has("runes")
+	var sd := _sides(w, 0.52) if sides else []
+	if sides:
+		pl[1].add_child(sd[0])
+	var v: VBoxContainer = sd[1] if sides else pl[1]
+	var top := _row(14)
 	var sg := ["cb", "sgn"] if kind == "sgn" else ["sk", str(p.id)]
 	var lit: bool = int(p.get("rk", 0)) > 0 or bool(p.get("lit", false))
-	top.add_child(_draw_box(Vector2(64, 64), func(g):
-		var c := Vector2(32, 32)
-		g.draw_circle(c, 29, col.darkened(0.84))
+	top.add_child(_draw_box(Vector2(84, 84), func(g):
+		var c := Vector2(42, 42)
+		g.draw_circle(c, 38, col.darkened(0.84))
 		if p.has("rk"):
 			var mx := int(p["max"])
 			for i in mx:
 				var a0 := -PI / 2.0 + TAU * i / mx + 0.08
-				g.draw_arc(c, 29, a0, a0 + TAU / mx - 0.16, 20, Gothic.GOLD if i < int(p.rk) else Color("3f372e"), 4.0, true)
+				g.draw_arc(c, 38, a0, a0 + TAU / mx - 0.16, 20, Gothic.GOLD if i < int(p.rk) else Color("3f372e"), 5.0, true)
 		else:
-			g.draw_arc(c, 29, 0, TAU, 48, Gothic.GOLD if lit else Color("3f372e"), 3.0, true)
-		_glyph(g, sg, c, 17.0, col if lit else col.darkened(0.4))))
+			g.draw_arc(c, 38, 0, TAU, 48, Gothic.GOLD if lit else Color("3f372e"), 3.5, true)
+		_glyph(g, sg, c, 23.0, col if lit else col.darkened(0.4))))
 	var nm := _col(2)
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nm.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	nm.add_child(s._label(str(p.name), Gothic.BONE, Gothic.NAME, Gothic.heading_font()))
-	nm.add_child(_word(str(p.sub), col.lerp(Gothic.DIM, 0.4), Gothic.NOTE))
-	top.add_child(nm)
-	v.add_child(top)
-	var facts := _row(14)
+	var facts := _flow(14)
+	facts.add_child(_word(str(p.sub), col.lerp(Gothic.DIM, 0.4), Gothic.NOTE))
 	if p.has("mana"):
 		facts.add_child(_fact(["cb", "pot_mp"], s.num(p.mana), Color("5f8fe0"), str(p.mana_t)))
 	if p.has("cd"):
@@ -273,10 +290,9 @@ func _skill_card(p: Dictionary, width: float) -> Control:   # the open skill, ca
 		facts.add_child(_fact(["cb", "soul"], str(int(p.souls)), GOOD, str(p.souls_t)))
 	if p.has("how") and kind == "sgn":
 		facts.add_child(_word(str(p.how), Gothic.DIM))
-	if facts.get_child_count() > 0:
-		v.add_child(facts)
-	else:
-		facts.free()
+	nm.add_child(facts)
+	top.add_child(nm)
+	v.add_child(top)
 	if p.has("now_w") and p.has("next"):
 		v.add_child(_rank_line(str(p.now_w), str(p.now), Gothic.BONE, w))
 		v.add_child(_rank_line(str(p.next_w), str(p.next), Gothic.DIM, w))
@@ -294,12 +310,36 @@ func _skill_card(p: Dictionary, width: float) -> Control:   # the open skill, ca
 	elif p.has("shut"):
 		foot.add_child(_word(str(p.shut), Gothic.DIM, Gothic.TEXT))
 	v.add_child(foot)
+	if not sides:
+		return pl[0]
+	var r: VBoxContainer = sd[3]
 	if p.has("mods"):
-		v.add_child(s._label(str(p.mods_h), Gothic.GOLD if p.ask else Gothic.DIM, Gothic.TEXT, Gothic.heading_font()))
-		v.add_child(_two(p.mods, w))
+		var taken: Array = p.mods.filter(func(m): return m.sel)
+		r.add_child(s._label(str(p.mods_h), Gothic.GOLD if p.ask else Gothic.DIM, Gothic.TEXT, Gothic.heading_font()))
+		if p.ask:
+			r.add_child(_two(p.mods, sd[4]))
+		elif not taken.is_empty():
+			r.add_child(_two(taken, sd[4]))
+		else:   # still ranks away: the two names, what they do on hover
+			var f := _flow(14)
+			for m in p.mods:
+				var l := _word(str(m.name), Gothic.BONE.darkened(0.2), Gothic.TEXT)
+				l.mouse_filter = Control.MOUSE_FILTER_STOP
+				l.tooltip_text = Gothic.wrap_tip(str(m.name) + "\n" + str(m.desc))
+				f.add_child(l)
+			r.add_child(f)
 	if p.has("runes"):
-		v.add_child(s._label(str(p.runes_h), Gothic.DIM, Gothic.TEXT, Gothic.heading_font()))
-		v.add_child(_two(p.runes, w))
+		var h := _row(10)
+		h.add_child(s._label(str(p.runes_h), Gothic.DIM, Gothic.TEXT, Gothic.heading_font(), false))
+		if p.has("runes_no"):
+			h.add_child(_word(str(p.runes_no), Gothic.DIM, Gothic.TEXT))
+		_quiet(h)
+		if p.has("runes_tip"):
+			h.mouse_filter = Control.MOUSE_FILTER_STOP
+			h.tooltip_text = Gothic.wrap_tip(str(p.runes_tip))
+		r.add_child(h)
+		if not p.runes.is_empty():
+			r.add_child(_two(p.runes, sd[4]))
 	return pl[0]
 
 

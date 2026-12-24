@@ -339,13 +339,18 @@ static func _crypt_room(C, R, i: int) -> Dictionary:
 			return {"a": "crtype", "k": str(i) + ":" + J.s(k), "g": ["crypt", "room:" + J.s(k)], "on": J.s(k) != t and gold >= J.n(L_GameCrypt.CR_RETYPE), "sel": J.s(k) == t, "name": tx(J.g(Q, "name")), "tip": tx(J.g(Q, "name")) + "\n" + tx(J.g(Q, "d"))})
 	return o
 
-# ------------------------------------------------------------------ the Library: an apprentice beside the work they can do, the research as four trees
+# ------------------------------------------------------------------ the Library: an apprentice beside the work they can do, or the research, a branch at a time
 static func library_html() -> String:
 	var o := {"title": tx("The Library")}
 	if J.t(L_GameAppr.APPR_ON) and J.t(L_GameAppr.apprOpen()): _apprentices(o)
 	else: o["none"] = tx("Apprentices come to the Library at level 2.")
 	var html := L_ScreensArmy._done("lbboard", o)
 	if J.t(L_GameResearch.RESEARCH_ON) and (J.t(_S("rp")) or J.t(_S("research")) or J.n(L_GamePhasesTown.bl("library")) >= 1.0): o["rs"] = _research()
+	if o.has("rs"):   # two halves, one open at a time: the apprentice, the research
+		o["open"] = L_Screens._picked("lib", ["appr", "rs"], "appr" if o.has("pan") or o.has("cand") else "rs")
+		var can: bool = o.rs.trees.any(func(x): return x.mark != "")
+		o["tabs"] = [{"a": "mkpick", "k": "lib|appr", "on": true, "p": "appr", "name": tx("Apprentices"), "n": "%d/%d" % [o.n, o.max] if o.has("n") else "", "sel": o.open == "appr", "mark": "!" if o.has("cand") else "", "tip": o.get("none", "")},
+			{"a": "mkpick", "k": "lib|rs", "on": true, "p": "rs", "name": o.rs.h, "n": "%d/%d" % [o.rs.n, o.rs.max], "sel": o.open == "rs", "mark": "+" if can else "", "tip": o.rs.q}]
 	return html
 
 static func _apprentices(o: Dictionary) -> void:
@@ -433,13 +438,17 @@ static func _jobs(a, i: int) -> Dictionary:   # the gates they can work, the pos
 	var names := {}
 	for g in gates:
 		names[g] = tx(J.g(J.gi(L_GameData.DUNGEONS, g), "name"))
-		o.gates.append({"rank": J.s(J.gi(L_GameData.RANKS, g)), "ri": int(J.n(g)), "tip": names[g]})
+		o.gates.append({"rank": J.s(J.gi(L_GameData.RANKS, g)), "ri": int(J.n(g)), "tip": names[g], "ic": L_Screens._gate_look(int(J.n(g))).ic})
+	# the two jobs at a gate open their gates under the tiles; at first those of the job in hand
+	var strip := L_Screens._picked("job", ["farm", "exp", "none"], k if k in ["farm", "exp"] else "none")
 	for r in [["farm", "Farm", farm], ["exp", "Expedition", expg]]:
 		if (r[2] as Array).is_empty(): continue
 		o.rows.append({"g": r[0], "name": tx(r[1]), "tiles": gates.map(func(g):
 			if not (r[2] as Array).has(g): return {}
 			var p := _pc(L_GameAppr.apprOdds(a, {"k": "farm", "di": g}) if r[0] == "farm" else L_GameSpokes.spkExpOdds(a, g))
 			return {"a": "apset", "k": str(i) + "|" + r[0] + "|" + J.s(g), "on": true, "sel": k == r[0] and at == J.n(g), "p": p, "tip": tx(r[1]) + ": " + J.s(names[g]) + " · " + tx(str(p) + "%")})})
+		o.rows[-1]["open"] = strip == r[0]
+		o.posts.append({"a": "mkpick", "k": "job|" + ("none" if strip == r[0] else r[0]), "g": r[0], "on": true, "sel": k == r[0], "open": strip == r[0], "name": tx(r[1]), "tip": tx(r[1])})
 	var posts := [["rest", "Rest", ""], ["tend", "Tend the garden", L_GameAppr.apprTaskWhy("tend")], ["hold", "Hold the walls", L_GameAppr.apprTaskWhy("hold")], ["climb", "Climb the Tower", L_GameAppr.apprTaskWhy("climb")]]
 	if spokes:
 		for x in ["crypt", "pit"]:
@@ -483,9 +492,14 @@ static func _research() -> Dictionary:
 			tree.tiers.append(mine.filter(func(id): return J.eq(J.g(J.gi(L_GameResearch.RS_NODE, id), "t"), t + 1.0)).map(func(id):
 				var N = J.gi(L_GameResearch.RS_NODE, id)
 				var got: bool = has.call(id)
-				return {"a": "mkpick", "k": "node|" + J.s(id), "on": true, "id": J.s(id), "got": got, "can": not got and not J.t(L_GameResearch.rsWhy(id)), "cap": J.t(J.g(N, "cap")), "rp": _n(J.g(N, "rp")), "tip": tx(J.g(N, "name")) + "\n" + tx(J.g(N, "d"))}))
+				return {"a": "mkpick", "k": "node|" + J.s(id), "on": true, "id": J.s(id), "got": got, "can": not got and not J.t(L_GameResearch.rsWhy(id)), "cap": J.t(J.g(N, "cap")), "name": tx(J.g(N, "name")), "rp": _n(J.g(N, "rp")), "tip": tx(J.g(N, "name")) + "\n" + tx(J.g(N, "d"))}))
 			for x in tree.tiers[t]:
 				if x.can and can == "": can = x.id
+		var all := []
+		for x in tree.tiers: all += x
+		var learn := all.filter(func(x): return x.can)
+		tree["go"] = (learn + all.filter(func(x): return not x.got) + all)[0].k
+		tree["mark"] = "" if learn.is_empty() else "+"
 		o.trees.append(tree)
 	if can == "":   # nothing to take yet: the first that is missing
 		for id in ids:
@@ -493,7 +507,8 @@ static func _research() -> Dictionary:
 				can = J.s(id)
 				break
 	var sel := L_Screens._picked("node", ids.map(func(id): return J.s(id)), can)
-	for t in o.trees:
+	for t in o.trees:   # the picked node's branch is the open one
+		t["sel"] = t.tiers.any(func(tier): return tier.any(func(x): return x.id == sel))
 		for tier in t.tiers:
 			for x in tier: x["sel"] = x.id == sel
 	var N = J.gi(L_GameResearch.RS_NODE, sel)
