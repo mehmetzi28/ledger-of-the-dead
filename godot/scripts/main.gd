@@ -3079,6 +3079,9 @@ func _auto() -> void:
 		# --do first (dawnx closes the morning report), then --tab again so the page is the one asked for
 		for step in str(opts.get("do", "")).split(";", false):
 			var ak := step.split(":", true, 1)
+			if ak[0] == "snap":   # snap:NAME: a picture on the way, so one launch shows many pages
+				await _snap(ak[1])
+				continue
 			await _press(ak[0], ak[1] if ak.size() > 1 and ak[1] != "" else null)
 		if opts.has("tab"):
 			await _press("tab", str(opts.tab))
@@ -3755,16 +3758,21 @@ func _shot() -> void:
 		_turned_place().set_turn(tv)
 	if opts.has("perf"):   # --perf=SEC: what the scene costs a frame (dev: draw calls, objects, lights, script time)
 		await _perf(float(opts.perf))
-	await get_tree().create_timer(0.8).timeout
-	await RenderingServer.frame_post_draw
-	var img := get_viewport().get_texture().get_image()
-	img.save_png(str(opts.shot))
-	print("screenshot: " + str(opts.shot))
+	await _snap()
 	_leave(0)
 
 
+## A picture of the screen as it is now, at --shot's path; with a name, beside it.
+func _snap(called := "") -> void:
+	await get_tree().create_timer(0.8).timeout
+	await RenderingServer.frame_post_draw
+	var path := str(opts.shot) if called == "" else "%s-%s.png" % [str(opts.shot).get_basename(), called]
+	get_viewport().get_texture().get_image().save_png(path)
+	print("screenshot: " + path)
+
+
 ## --shot --at=night[ --steps=W1,C1,...][ --seed=N][ --lang=tr]: the trial night after these presses: W a room to walk to
-## (M: the picture is taken on the way), C a choice (from 0), D covers the lantern, R/B/L what to do with a body, G burn one of yours by name, V win the fight, X flee it, U climb out, Y2 the rival comes in from room 2.
+## (M: the picture is taken on the way), C a choice (from 0), D covers the lantern, R/B/L what to do with a body, G burn one of yours by name, V win the fight, X flee it, U climb out, Sname a picture on the way (beside --shot, "-name.png"), Y2 the rival comes in from room 2.
 func _night_play(steps: Array) -> void:
 	NightS.Place.rush = 12.0
 	if opts.has("own"):   # --own=day26: your four strongest of that save; H goes home
@@ -3797,6 +3805,7 @@ func _night_play(steps: Array) -> void:
 			"U": await _night.leave()
 			"O": await _night.post(_night.rules.dead[int(a)].id)   # this one holds the room
 			"H": await _night.home()
+			"S": await _snap(a)
 			"Y":   # the rival comes in (with --rival)
 				_night.race.trail.append([int(a), _night.rules.at])
 				_night.race.at = _night.rules.at
@@ -3908,6 +3917,8 @@ func _night_smoke() -> void:
 		ends.append("%d %s" % [_night.gate, _night.rules.over])
 		await get_tree().process_frame
 		if opts.has("own"):
+			while _night.busy:   # the last walk ends first
+				await get_tree().process_frame
 			_night_words(_night.hud, bad)
 			_night.home()
 			for i in 200:

@@ -15,6 +15,7 @@ const L_GameData = preload("res://game/game_data.gd")
 const L_GameDead = preload("res://game/game_dead.gd")
 const L_GameFaithStory = preload("res://game/game_faith_story.gd")
 const L_GameGateRules = preload("res://game/game_gate_rules.gd")
+const L_GameLastPage = preload("res://game/game_last_page.gd")
 const L_GameLines = preload("res://game/game_lines.gd")
 const L_GameLost = preload("res://game/game_lost.gd")
 const L_GameModes = preload("res://game/game_modes.gd")
@@ -422,8 +423,8 @@ static func rec_html() -> String:
 	var o := {"title": tx("Records"), "views": [], "q": tx("Your best, kept through every New Game+")}
 	var deaths := J.to_array(J.g(S0, "deaths")) if J.t(J.g(S0, "deaths")) else []
 	var lost := J.to_array(J.g(S0, "lost")) if J.t(J.g(S0, "lost")) else []
-	var view := L_Screens._picked("rec", ["best", "runs", "falls", "play"], "best")
-	for x in [["best", "Best", ["rec", "asc"]], ["runs", "Runs", ["own", "gate"]], ["falls", "Deaths", ["rec", "skull"]], ["play", "How I play", ["own", "h-hero"]]]:
+	var view := L_Screens._picked("rec", ["best", "runs", "falls", "ends", "play"], "best")
+	for x in [["best", "Best", ["rec", "asc"]], ["runs", "Runs", ["own", "gate"]], ["falls", "Deaths", ["rec", "skull"]], ["ends", "Endings", ["rec", "ending"]], ["play", "How I play", ["own", "h-hero"]]]:
 		o.views.append({"a": "mkpick", "k": "rec|" + x[0], "label": tx(x[1]), "g": x[2], "sel": view == x[0]})
 	o["view"] = view
 	# the lifetime figures
@@ -436,6 +437,9 @@ static func rec_html() -> String:
 			o.life.append({"g": x[0], "l": tx(x[1]), "v": x[2]})
 		for i in stats.size(): o.life.append({"g": SG[i] if i < SG.size() else "hit", "l": stats[i][0], "v": stats[i][1]})
 		_runs(o)
+	elif view == "ends":   # which of the eight last pages; the client adds those of your other games
+		o["life"] = []
+		o["ends"] = L_GameLastPage.seen()
 	else:
 		for i in [0, 5]:
 			if i < stats.size(): o.life.append({"g": SG[i], "l": stats[i][0], "v": stats[i][1]})
