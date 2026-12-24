@@ -1406,7 +1406,9 @@ func _ending_drop() -> void:
 
 ## Back to the gates' page.
 func _ending_close() -> void:
+	busy = true   # nor to the title halfway home
 	await _fade_veil(1.0, 0.4)
+	busy = false
 	await _apply(Bridge.call_cmd({"cmd": "state"}))
 	_fade_veil(0.0, 0.5)
 
@@ -4252,7 +4254,7 @@ func _night_words(of: Control, bad: Array) -> void:
 	for l in of.find_children("*", "Label", true, false):
 		if l.is_visible_in_tree() and not get_viewport().get_visible_rect().grow(2).encloses(l.get_global_rect()):
 			bad.append("off the screen: %s %s" % [l.text, l.get_global_rect()])
-		if _lg() == "tr" and RegEx.create_from_string("\\b(the|you|and|light|his|with)\\b").search(l.text.replace("The Hunger", "").to_lower()):
+		if _lg() == "tr" and RegEx.create_from_string("\\b(the|you|and|light|his|with)\\b").search(l.text.replacen("The Hunger", "").to_lower()):
 			bad.append("not in Turkish: " + l.text)
 
 

@@ -332,6 +332,8 @@ func _toggle_card(id: String, from: Control) -> void:
 	if was == id or N.place.walking or N.rules.over != "":
 		return
 	var m: Dictionary = N.rules.find(id)
+	if m.is_empty():   # gone a moment ago: the picture goes with the next drawing
+		return
 	_card_of = id
 	_card = PanelContainer.new()
 	add_child(_card)

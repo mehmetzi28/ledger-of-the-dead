@@ -8,6 +8,7 @@ const L_GameData = preload("res://game/game_data.gd")
 const L_GameGateRules = preload("res://game/game_gate_rules.gd")
 const L_GameKeep = preload("res://game/game_keep.gd")
 const L_GameKits = preload("res://game/game_kits.gd")
+const L_GameNights = preload("res://game/game_nights.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePhyl = preload("res://game/game_phyl.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
@@ -384,6 +385,9 @@ static func armyFix(g = null):
 	var _f6 = func(x = null):
 		return (((x.get("units") if x is Dictionary else J.g(x, "units")) if (x is Array or x is Dictionary or (x and x == x)) else x) if J.t(((x.get("units") if x is Dictionary else J.g(x, "units")) if (x is Array or x is Dictionary or (x and x == x)) else x)) else [])
 	var all = J.mcall(((g.get("army") if g is Dictionary else J.g(g, "army")) if J.t((g.get("army") if g is Dictionary else J.g(g, "army"))) else []), "concat", J.concat_all([[((g.get("reserve") if g is Dictionary else J.g(g, "reserve")) if J.t((g.get("reserve") if g is Dictionary else J.g(g, "reserve"))) else []), ((g.get("waiting") if g is Dictionary else J.g(g, "waiting")) if J.t((g.get("waiting") if g is Dictionary else J.g(g, "waiting"))) else [])], J.to_array(J.mc_map(((g.get("raids") if g is Dictionary else J.g(g, "raids")) if J.call_static("Array", "isArray", [(g.get("raids") if g is Dictionary else J.g(g, "raids"))]) else []), _f6))]))
+	all = J.to_array(all) + L_GameNights.away(g)   # and those who hold a room or wait below
+	if g.get("appr") is Array:   # or walk with an apprentice
+		for a in g.appr: all += a.army if a is Dictionary and a.get("army") is Array else []
 	for m in J.iter(all):
 		if (not (m is Array or m is Dictionary or (m and m == m)) or (not J.eq(J.typeof_(m), "object"))):
 			continue

@@ -92,8 +92,10 @@ func set_figure_style(style: String, state: Dictionary) -> void:
 	if style == figure_style:
 		return
 	figure_style = style
-	for f in figures.values():
-		f.queue_free()
+	for f in figures.values():   # Options can be open while a blow is still landing: whoever is in it leaves when it has
+		f.visible = false
+		f.process_mode = Node.PROCESS_MODE_DISABLED
+		get_tree().create_timer(3.0).timeout.connect(f.queue_free)
 	figures.clear()
 	sync(state, false)
 

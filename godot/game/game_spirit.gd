@@ -448,6 +448,7 @@ static func soBind(k = null, u = null):
 			L_GamePlayer.tally("soKitN")
 		L_GamePlayer.tally(("soK_" + J.s(kit)))
 	L_GamePlayer.notify(((((J.s((p.get("n") if p is Dictionary else J.g(p, "n"))) + "'s spirit is bound into ") + J.s(J.g(J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id"))), "name"))) + (((" (" + J.s((old.get("n") if old is Dictionary else J.g(old, "n")))) + "'s spirit is gone)") if (old is Array or old is Dictionary or (old and old == old)) else "")) + "."), "ok")
+	L_GamePlayer.syncArmy()   # one of yours may wear it
 	return true
 
 static func soEmpCost(it = null):

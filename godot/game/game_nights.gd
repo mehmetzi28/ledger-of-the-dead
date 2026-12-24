@@ -173,10 +173,14 @@ static func _night_fix(g: Dictionary) -> void:
 		return
 	var ok: bool = N is Dictionary and WANT.has(int(L_GamePlayer.num(N.get("di"), -1.0))) and N.get("r") is Dictionary and N.get("ids") is Dictionary \
 		and N.get("hold") is Dictionary and N.get("went") is Array and N.get("held") is Array and N.get("pow") is Array and N.pow.size() == 3 and N.get("walk") is String \
-		and N.get("key") is String and J.t(L_GamePlayer.fin(N.get("n"))) and J.t(L_GamePlayer.fin(N.get("seed"))) and N.r.get("loot") is Array and N.r.get("spoils") is Array
+		and N.get("key") is String and J.t(L_GamePlayer.fin(N.get("n"))) and J.t(L_GamePlayer.fin(N.get("seed"))) and ["loot", "spoils", "enemies", "corpses", "events", "log"].all(func(k): return N.r.get(k) is Array) \
+		and N.hold.values().all(func(x): return x is String)
 	if not ok or (N.walk != "" and not str_to_var(N.walk) is Dictionary):
 		g["night"] = null
 		return
+	for k in ["dt", "gold", "gained", "ups", "kills", "raised", "pending"]:
+		if N.r.has(k) and not (N.r[k] is float or N.r[k] is int):
+			N.r[k] = 0.0
 	if N.has("pack") and not (N.pack is Array and N.pack.all(func(k): return L_GamePack.THINGS.has(k))):
 		N.erase("pack")
 	if N.has("race") and not (N.race is Dictionary and N.race.get("n") is String and N.race.get("knows") is Array and N.race.get("walk") is String):
