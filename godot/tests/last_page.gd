@@ -53,7 +53,7 @@ static func _top() -> void:
 		J.fcall(eq, [str(L_GameLastPage.seen()), str(["ashes"])])
 		L_UiIcons.ui["mkp"] = {"rec": "ends"}
 		L_ScreensLedger.rec_html()
-		J.fcall(eq, [str(L_Screens._lists["rec"].ends), str(["ashes"]), "the Records page has them too"])
+		J.fcall(eq, [str(L_Screens._lists["lrec"].ends), str(["ashes"]), "the Records page has them too"])
 		L_UiIcons.ui.erase("mkp")
 		var s: Dictionary = L_GameLastPage.scene()
 		J.fcall(ok, [s.s == "ashes" and s.army.size() > 0 and s.offered.is_empty()])

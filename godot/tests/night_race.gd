@@ -46,19 +46,21 @@ static func _top() -> void:
 			J.fcall(eq, [s.signs.has(e.sign), not e.torn])
 			J.fcall(eq, [s.scene(), "", "once"])
 		# they stand before you: a fight for it
-		r.out = false
-		r.shy = 0.0
-		r.at = s.at
-		r.wait = Race.WORK
-		r.arrive()
+		var face_them := func() -> void:
+			r.out = false
+			r.shy = 0.0
+			r.at = s.at
+			r.wait = Race.WORK
+			r.arrive()
+		face_them.call()
 		J.fcall(ok, [r.met, "face to face"])
 		var here := s.at
 		s.at = Crypt.STAIR
 		r._look()
 		J.fcall(ok, [not r.met, "they do not run with you"])
 		s.at = here
-		r.met = true
-		r.choose(0)
+		face_them.call()
+		r.choose(r._acts.find("fight"))
 		J.fcall(eq, [s.fight.what, "race"])
 		var f := s.fight
 		var loot := s.loot
