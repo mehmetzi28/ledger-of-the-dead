@@ -312,7 +312,7 @@ func set_threat(n: int, harm := 0.0) -> void:
 	_threat.font_size = 40 if dies else 32
 
 
-## R115: the one your side strikes at carries its name and what life it has left; the others only their bars.
+## The one your side strikes at (the arena's ring marks it): with names on, its name hangs under its bar.
 var _is_target := false
 
 func set_target(on: bool) -> void:
@@ -611,15 +611,13 @@ func clear_intent() -> void:   # the fight is over: no foe means anything any mo
 static var names_on := false
 
 func show_details(_on: bool) -> void:
-	# names and conditions for the foes and you; numbers only while the pointer is on a fighter
 	# R76: the field carries signs only; words and numbers are on the card that hovering opens (main._inspect)
-	_name_lbl.visible = (names_on or _is_target) and not _yard
+	_name_lbl.visible = names_on and not _yard
 	if side == "foe":
 		# the marked foe's name hangs under its bar, over its own body: above the bar it ran into the signs of the one behind
 		_name_lbl.position.y = -0.47 if _is_target else 0.62
 		_name_lbl.render_priority = 7
 		_name_lbl.outline_render_priority = 6
-		_name_lbl.text = str(data.get("name", "")) + (("   " + Gothic.thousands(str(int(data.get("hp", 0))), Gothic.tr_nums)) if _is_target else "")
 	_status_lbl.visible = false
 	_hp_lbl.visible = false
 	if _intent_lbl:
