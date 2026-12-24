@@ -104,6 +104,8 @@ have, a fighter stands that the rules say is down, or the fight does not end. Op
 `dawnx;tab:gates;gdet:1;tower:1` with `--tab=market` for the native screens), `--save=PATH`, and `--shot=PATH --at=battle|raise|town` for a
 screenshot (needs a display, not `--headless`). CI runs the smoke tests, two click hunts, the game tests, viewcheck and a short bot run.
 
+A script error fails the test it happens in, and one outside them (a file that does not compile) fails the run: GDScript itself
+only leaves the function and goes on (`dev/crashes.gd`). The game's autoloads are there, so a test may load any scene.
 The tests live in `tests/` (`game_tests.gd` is the harness: `test`, `ok`, `eq`, `fresh`, `arena`...; one file per system),
 the bot in `tests/balance_test.gd` with its save fixtures in `tests/fixtures/saves`. The bot's options are as before
 (`modes`, `bots`, `days`, `seed`, `off`, `saveAt`...; see `docs/tuning.md`); it prints its results as JSON. In Godot it

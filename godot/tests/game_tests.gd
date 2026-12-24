@@ -698,6 +698,8 @@ static func run(opts = null):
 			J.mcall(t, "fn", [])
 			pass
 		if J.exc == null and FAILED != null: J.exc = FAILED   # a failed check that later code swallowed
+		var crashed: Array = opts.crashes.take() if opts.get("crashes") != null else []
+		if J.exc == null and not crashed.is_empty(): J.exc = J.new_obj("Error", ["\n         ".join(crashed)])   # GDScript goes on after a script error
 		FAILED = null
 		if J.exc != null:
 			var e = J.exc_take()

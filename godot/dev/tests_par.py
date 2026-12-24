@@ -21,15 +21,15 @@ SUM = re.compile(r"^(\d+) passed, (\d+) failed")
 
 def shard(k):
     cmd = ["timeout", "1500", GODOT, "--headless", "--path", ROOT, "-s", "res://dev/tests.gd", "--", *FILTER, f"--shard={k}/{N}"]
-    out = subprocess.run(cmd, capture_output=True, text=True).stdout
-    return k, [l for l in out.splitlines() if not NOISE.search(l)]
+    run = subprocess.run(cmd, capture_output=True, text=True)
+    return k, run.returncode, [l for l in run.stdout.splitlines() if not NOISE.search(l)]
 
 
 t0 = time.time()
 ok = True
 passed = failed = 0
 with ThreadPoolExecutor(N) as ex:
-    for k, lines in ex.map(shard, range(N)):
+    for k, code, lines in ex.map(shard, range(N)):
         s = next((SUM.match(l) for l in lines if SUM.match(l)), None)
         if not s:
             ok = False
@@ -44,6 +44,9 @@ with ThreadPoolExecutor(N) as ex:
             if l.startswith("  FAIL "):
                 print(f"{group}\n{l}\n{lines[i + 1] if i + 1 < len(lines) else ''}")
         print(f"shard {k}/{N}: {s[0]}")
+        if code and not int(s[2]):   # a script error outside the tests, or a crash at the end
+            ok = False
+            print(f"shard {k}/{N} ended with code {code}, though no test failed")
 print(f"\n{passed} passed, {failed} failed ({passed + failed} tests, {N} at once, {time.time() - t0:.0f} s)")
 if passed + failed == 0:   # a test file that does not compile runs no tests at all: that is a failure, not a pass
     print("no test ran: a test file does not compile, or the filter matches nothing")

@@ -120,5 +120,5 @@ jobs:
           timeout 600 $GODOT --headless --path godot -s res://dev/bots.gd -- '{"bots":1,"days":12,"modes":["full"]}' > bots.log 2>&1 || true
           wait $view || true
           wait $smoke || exit 1
-          tail -5 viewcheck.log; grep -q "VIEWCHECK [0-9]* trees, 0 different" viewcheck.log || { cat viewcheck.log; exit 1; }
+          tail -5 viewcheck.log; grep -q "VIEWCHECK [0-9]* trees, 0 different" viewcheck.log && ! grep -q "SCRIPT ERROR" viewcheck.log || { cat viewcheck.log; exit 1; }
           grep -q '^BOTS {"settings"' bots.log && ! grep -q "SCRIPT ERROR" bots.log || { cat bots.log; exit 1; }
