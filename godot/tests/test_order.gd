@@ -107,6 +107,7 @@ static func run_all():
 	LT_Valley._top()
 	LT_PitAndCrypt._top()
 	LT_AbbeyAndEndings._top()
+	LT_LastPage._top()
 	LT_Regressions._top()
 	LT_Playthrough._top()
 	J.data_done()

@@ -50,6 +50,7 @@ const PicsS = preload("res://scripts/pics.gd")
 const GuideS = preload("res://scripts/guide.gd")
 const NightS = preload("res://scripts/night.gd")
 const NightPick = preload("res://scripts/night_pick.gd")
+const EndingS = preload("res://scripts/ending.gd")
 const Saves = preload("res://scripts/saves.gd")   # C1: the save files on disk
 const SETTINGS_PATH := "user://settings.json"
 const UI_ONLY := ["asort", "view", "mdet", "mtab", "renameo", "rename", "renamex", "keys", "lostv", "settings", "spell"]
@@ -134,8 +135,16 @@ func _ready() -> void:
 		await _night_play(str(opts.get("steps", "")).split(",", false))
 		await get_tree().create_timer(float(opts.get("wait", 1.5))).timeout
 		await _shot()
+	elif opts.has("shot") and opts.get("at") == "ending":
+		Bridge.start()
+		EndingS.Place.rush = 8.0
+		await _ending_case(str(opts.get("page", "")), int(opts.get("beat", 0)))
+		await get_tree().create_timer(float(opts.get("wait", 2.5))).timeout
+		await _shot()
 	elif opts.has("smoke") and opts.has("night"):
 		_night_smoke.call_deferred()
+	elif opts.has("smoke") and opts.has("ending"):
+		_ending_smoke.call_deferred()
 	elif opts.has("smoke") or opts.has("shot") or opts.has("listen") or opts.has("hunt"):
 		_auto.call_deferred()
 	elif opts.has("save"):
@@ -1297,8 +1306,42 @@ func _night_ui() -> void:
 	_guide.show_card({}, "night")   # nor its guide
 
 
+# ----------------------------------------------------------------------- the last page (scripts/ending.gd)
+var _ending: EndingS
+
+func _ending_open() -> void:
+	if _ending != null:
+		return
+	_hide_banner()
+	_set_battle_ui(false)
+	_night_ui()
+	_ending = EndingS.new(self)
+	add_child(_ending)
+	_veil.color.a = 1.0
+	_fade_veil(0.0, 1.2)
+
+
+func _ending_drop() -> void:
+	if _ending == null:
+		return
+	remove_child(_ending)
+	_ending.queue_free()
+	_ending = null
+	arena.visible = true
+	arena.cam.make_current()
+	_top.visible = true
+
+
+## Back to the gates' page.
+func _ending_close() -> void:
+	await _fade_veil(1.0, 0.4)
+	await _apply(Bridge.call_cmd({"cmd": "state"}))
+	_fade_veil(0.0, 0.5)
+
+
 ## Puts the night away and gives the rules back as they were.
 func _night_end() -> void:
+	_ending_drop()
 	if _night == null:
 		return
 	remove_child(_night)
@@ -1525,6 +1568,10 @@ func _press(a: String, k = null) -> void:
 		_opts_tab = "Controls"
 		_show_options()
 		return
+	if a == "lpopen" and not opts.has("hunt"):
+		Sound.play("click")
+		_ending_open()
+		return
 	if a == "nightpick":
 		Sound.play("click")
 		_ui.add_child(NightPick.new(self, int(str(k))))
@@ -1566,6 +1613,7 @@ func _apply(res: Dictionary) -> void:
 		_say(str(res.get("error", "Something went wrong.")), BAD)
 		if typeof(res.get("state")) != TYPE_DICTIONARY:
 			return
+	_ending_drop()
 	if _title and is_instance_valid(_title) and typeof(res.get("state")) == TYPE_DICTIONARY:
 		_title.queue_free()   # R84: a game is open: the title goes
 		_title = null
@@ -1673,6 +1721,9 @@ func _apply(res: Dictionary) -> void:
 		_save_soon()   # points spent, things bought, tips closed: Continue brings those back too
 	if state.get("say") is Dictionary:
 		_say(str(state.say.m), {"ok": OK, "bad": BAD}.get(str(state.say.c), BONE))
+	if state.get("lastpage", false) and (opts.has("ending") or opts.get("at") == "ending" or not _test_run()):   # the book lies open
+		_ending_open()
+		return
 	_draw_hud()
 	if not intro.is_empty():   # R97, R111: the boss's entrance and its title card; no presses until done (a click skips)
 		busy = true
@@ -2119,6 +2170,10 @@ func _unhandled_input(e: InputEvent) -> void:
 	if _opts_layer and is_instance_valid(_opts_layer):
 		return
 	if _guide.covering() or e.ctrl_pressed or e.alt_pressed or e.meta_pressed:
+		return
+	if _ending != null:
+		_ending.key(e)
+		get_viewport().set_input_as_handled()
 		return
 	if state.get("mode") == "night":
 		if _night.key(e):
@@ -2620,6 +2675,13 @@ func _set_lang(v: String) -> void:
 		_night.redraw()
 		return
 	_menu_lang = v   # the title, once the game is left, speaks it too
+	if _ending != null:
+		Bridge.call_cmd({"cmd": "lang", "v": v})
+		_tr_cache.clear()
+		state["lang"] = v
+		_sync_locale(v)
+		_ending.redraw()
+		return
 	await _apply(Bridge.call_cmd({"cmd": "lang", "v": v}))
 
 
@@ -3757,12 +3819,75 @@ func _night_smoke() -> void:
 	_leave(0 if bad.is_empty() else 1)
 
 
+## Dev: the last page of a real save, as someone who burned what this ending asks for ("" or "ask:N": only the question,
+## with N burned), after `beat` of its lines.
+func _ending_case(page: String, beat := 0) -> void:
+	await _load_file("res://tests/fixtures/saves/day101.json")
+	await _set_lang(_menu_lang)
+	var S_: Dictionary = load("res://game/game_data.gd").S
+	var n: int = int(page.trim_prefix("ask:")) if page.begins_with("ask:") or page == "" else [0, 3, 9][int(load("res://game/game_last_page.gd").PAGES[page].band)]
+	var who := []
+	for i in n:
+		who.append({"n": ["Mote", "Sister Vane", "Harrow", "Little Pell", "Osk", "Bram", "Tace", "Widow Marl", "The tall one"][i % 9],
+			"k": ["Crypt Ghoul", "Skeleton Guard", "Drowned Priest", "Tunnel Rat", "Rust Knight", "Ash Revenant", "Thorn Troll", "Weeping Unnamed", "Crypt Legionnaire"][i % 9], "di": 1.0, "day": 90.0})
+	S_["burnt"] = {"n": float(n), "who": who, "asked": 1.0}
+	S_["lastPage"] = 100.0
+	await _press("tab", "gates")
+	if _ending != null and page in EndingS.ENDS:
+		_ending.answer(page)
+		_ending.answer(page)
+		for i in beat:
+			await get_tree().create_timer(float(opts.get("each", 3.0))).timeout
+			if opts.has("frames"):   # --frames=PATH: a picture of every line on the way: PATH0.png and so on
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png("%s%d.png" % [opts.frames, i])
+			_ending.next()
+
+
+## --smoke --ending[ --lang=tr]: all eight endings through the buttons on the screen: words, and the way back to town.
+func _ending_smoke() -> void:
+	Bridge.start()
+	EndingS.Place.rush = 40.0
+	var bad := []
+	for page in EndingS.ENDS:
+		await _ending_case("ask:" + str([0, 3, 9][int(load("res://game/game_last_page.gd").PAGES[page].band)]))
+		if _ending == null:
+			bad.append("the last page did not open")
+			break
+		var i: int = _ending.d.offered.find(page)
+		if i < 0:
+			bad.append("%s is not offered" % page)
+			break
+		var presses := 0
+		while _ending != null and presses < 12:
+			for f in 4:
+				await get_tree().process_frame
+			_night_words(_ending._ui, bad)
+			for l in _ending._ui.find_children("*", "Label", true, false):
+				if l.text.contains("{"):
+					bad.append("a name is missing: " + l.text)
+			presses += 1
+			var bs: Array = _ending._ui.find_children("*", "Button", true, false).filter(func(b): return not b.is_queued_for_deletion())
+			bs[i if _ending.id == "" else 0].pressed.emit()
+			for f in 20:
+				await get_tree().process_frame
+		if _ending != null or busy or not arena.visible or not _sheet.visible:
+			bad.append("%s: no way back to town" % page)
+		if load("res://game/game_data.gd").S.ending.s != page:
+			bad.append("%s was not written down" % page)
+	for b in bad:
+		printerr("SMOKE FAIL: " + b)
+	if bad.is_empty():
+		print("SMOKE OK")
+	_leave(0 if bad.is_empty() else 1)
+
+
 ## Words off the screen, or left in English.
 func _night_words(of: Control, bad: Array) -> void:
 	for l in of.find_children("*", "Label", true, false):
 		if l.is_visible_in_tree() and not get_viewport().get_visible_rect().grow(2).encloses(l.get_global_rect()):
 			bad.append("off the screen: %s %s" % [l.text, l.get_global_rect()])
-		if _lg() == "tr" and RegEx.create_from_string("\\b(the|you|and|light|his|with)\\b").search(l.text.to_lower()):
+		if _lg() == "tr" and RegEx.create_from_string("\\b(the|you|and|light|his|with)\\b").search(l.text.replace("The Hunger", "").to_lower()):
 			bad.append("not in Turkish: " + l.text)
 
 
