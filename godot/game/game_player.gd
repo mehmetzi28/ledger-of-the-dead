@@ -22,6 +22,7 @@ const L_GameFaithStory = preload("res://game/game_faith_story.gd")
 const L_GameForge = preload("res://game/game_forge.gd")
 const L_GameGarden = preload("res://game/game_garden.gd")
 const L_GameGateRules = preload("res://game/game_gate_rules.gd")
+const L_GameKeep = preload("res://game/game_keep.gd")
 const L_GameKits = preload("res://game/game_kits.gd")
 const L_GameLines = preload("res://game/game_lines.gd")
 const L_GameLost = preload("res://game/game_lost.gd")
@@ -1735,6 +1736,7 @@ static func tally(k = null, n = null):
 	L_GameData.S["ti"] = (L_GameData.S.get("ti") if J.t(L_GameData.S.get("ti")) else {})
 	J.si(L_GameData.S.get("ti"), k, J.add((J.gi(L_GameData.S.get("ti"), k) if J.t(J.gi(L_GameData.S.get("ti"), k)) else 0.0), (1.0 if (n == null) else n)))
 	L_GamePack.on(L_GameData.S, str(k))
+	L_GameKeep.on(str(k))
 
 static func titleHidden(t = null):
 	return ((not ((((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.t(L_GameData.S.get("ti"))) and J.t(J.g(L_GameData.S.get("ti"), "got"))) and J.t(J.gi(J.g(L_GameData.S.get("ti"), "got"), (t.get("id") if t is Dictionary else J.g(t, "id")))))) if J.t(J.ge((t.get("r") if t is Dictionary else J.g(t, "r")), HIDDEN_FROM)) else J.ge((t.get("r") if t is Dictionary else J.g(t, "r")), HIDDEN_FROM))

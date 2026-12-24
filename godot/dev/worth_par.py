@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """What every skill, upgrade, rune, item and stat build is worth, on every core (dev/worth.gd).
 
-    python3 godot/dev/worth_par.py SAVE.json GATE GROUPS [TRIALS] [reach]     # GROUPS: skills,mods,gear,uniq,strikes,stats,builds,paths,runes
+    python3 godot/dev/worth_par.py SAVE.json GATE GROUPS [TRIALS] [reach]     # GROUPS: skills,mods,gear,uniq,strikes,stats,builds,paths,runes,keeps
 
 SAVE.json is one game (a fixture in tests/fixtures/saves, or a save bots.gd printed with "saveAt"). First finds how
 much stronger foes must be for the plain hero to get through half of the gauntlet, then fights the same seeds with one
@@ -60,6 +60,9 @@ def groups(kind, tier):
         return {"stats": dict.fromkeys(["strength", "constitution", "intelligence", "will"], .25), "equip": gear}, g
     if kind == "paths":
         return {"only": {}}, {p: {"only": {s: 3 for s in v["skills"]}, "path": p} for p, v in PATHS.items()}
+    if kind == "keeps":   # each keepsake at its first and last strength, in place of the charm its wearer had
+        keeps = re.findall(r'^\t"(kp_\w+)"', open(ROOT + "/game/game_keep.gd").read(), re.M)
+        return {}, {f"{k} {n}": {"keep": [k, n]} for k in keeps for n in (1, 3)}
     if kind == "runes":
         R = json.load(open(ROOT + "/data/game_builds.json"))["RUNES"]
         return {"only": FULL, "runes": {}}, {k: {"runes": {r["sk"]: k}} for k, r in R.items()}

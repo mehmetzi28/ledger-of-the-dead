@@ -630,6 +630,7 @@ static func town(B = null):
 				pass
 			pass
 		pass
+	if not J.t(J.g(B.get("off"), "keep")): wearKeeps()
 	if (((J.t((B.get("skills") if B is Dictionary else J.g(B, "skills"))) and not J.t(J.g((B.get("off") if B is Dictionary else J.g(B, "off")), "charms"))) and J.eq(J.typeof_(J.fv(L_GameArmy.craftCharm)), "function")) and J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town")):
 		var want_1 = ["banner", "shield", "call", "stance", "pack", "frenzy", "marker", "ambush", "thief", "skirm", "burrow", "thorns", "hexer", "bomb", "purify", "sapper"]
 		var _f22 = func(m_3 = null):
@@ -2339,6 +2340,21 @@ static func nightGate(B: Dictionary) -> float:
 	for i in range(int(J.n(L_GameData.GATE_N)) - 1, -1, -1):
 		if L_GameNights.kept(float(i)) and L_GameNights.can(float(i)): return float(i)
 	return -1.0
+
+# Each keepsake goes to the one it suits: to the front, to the weakest, or to those who hit hardest, one each.
+static func wearKeeps() -> void:
+	var S = L_GameData.S
+	if not J.eq(S.mode, "town") or not S.get("keep") is Dictionary: return
+	for k in ["kp_crown", "kp_lock", "kp_collar", "kp_glass", "kp_tail", "kp_tooth", "kp_edge", "kp_step", "kp_ember", "kp_root", "kp_mask"]:
+		var i := -1
+		for j in J.iter(S.get("charms")).size():
+			if S.charms[j].k == k: i = j
+		if i < 0: continue
+		var who: Array = S.army.filter(func(m): return not L_GameKeep.is_keep(m.get("charm")) and not J.t(m.get("thrall")))
+		if who.is_empty(): return
+		var by := func(m) -> float: return J.n(m.maxHp) if k in ["kp_lock", "kp_collar"] else (-J.n(m.atk) if k == "kp_crown" else J.n(m.atk) * (0.1 if m.role == "mender" else 1.0))
+		who.sort_custom(func(x, y): return by.call(x) > by.call(y))
+		L_GameArmy.giveCharm(who[0].uid, float(i))
 
 # The last watch of the day is a night (dev/night_walker.gd walks it, and the bot's own hand fights).
 static func playNight(B: Dictionary, L: Dictionary) -> bool:

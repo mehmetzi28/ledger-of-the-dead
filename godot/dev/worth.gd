@@ -4,7 +4,8 @@ extends SceneTree
 #   godot --headless --path godot -s res://dev/worth.gd -- '{"save":"bot.json","gate":3,"trials":40,"variants":{...}}'
 # A save is what bots.gd prints under SAVES. A variant is any of: "skills" {id: rank} (over the hero's own), "only"
 # {id: rank} (all other skills at 0), "mods" {id: "a"|"b"}, "runes" {skill: rune}, "equip" {slot: item id or null},
-# "hand" "strike" (Strike instead of Siphon), "stats" {stat: points moved there from the others, evenly}, "ult", "path".
+# "hand" "strike" (Strike instead of Siphon), "stats" {stat: points moved there from the others, evenly}, "ult", "path",
+# "keep" [keepsake, strength].
 # "reach": 1 searches each variant's own foe strength instead (steadier: it does not flatten far from half way).
 # Prints one line per variant: progress through the gauntlet (0-100), clears, turns a room and the change on "base".
 var B := {"skills": true, "market": false, "full": true, "off": {"brew": 1.0, "purse": 1.0, "rally": 1.0}, "stats": null}
@@ -29,6 +30,10 @@ func apply(v: Dictionary) -> void:
 		var tot := 0.0
 		for k in P.stats: tot += float(P.stats[k])
 		for k in P.stats: P.stats[k] = floorf(tot * float(v.stats.get(k, 0.0)))
+	if v.has("keep"):   # one keepsake at a strength, worn by the one the bot gives it to; every other charm stays
+		L_GameData.S.mode = "town"
+		L_GameKeep.give(v.keep[0], int(v.keep[1]))
+		LT_BalanceTest.wearKeeps()
 	for sl in v.get("equip", {}):
 		L_GameData.S.equip[sl] = null if v.equip[sl] == null else {"id": v.equip[sl], "u": 900000.0 + sl.length()}
 

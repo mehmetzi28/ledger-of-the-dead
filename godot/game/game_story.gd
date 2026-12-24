@@ -11,6 +11,7 @@ const L_GameData = preload("res://game/game_data.gd")
 const L_GameExp = preload("res://game/game_exp.gd")
 const L_GameGarden = preload("res://game/game_garden.gd")
 const L_GameGateRules = preload("res://game/game_gate_rules.gd")
+const L_GameKeep = preload("res://game/game_keep.gd")
 const L_GameKits = preload("res://game/game_kits.gd")
 const L_GameLines = preload("res://game/game_lines.gd")
 const L_GameMap = preload("res://game/game_map.gd")
@@ -86,6 +87,7 @@ static func _top():
 	var _f13 = func(a_10 = null):
 		return ("Bonded with " + J.s(a_10))
 	var _f14 = func(a_11 = null):
+		if L_GameKeep.THINGS.has(a_11): return "Was given a keepsake: " + L_GameKeep.THINGS[a_11].n
 		return (("Wore " + J.s(L_GameSkillsMarket.withArticle((J.g(J.gi(L_GameKits.KITS, a_11), "name") if J.t(J.gi(L_GameKits.KITS, a_11)) else J.s(a_11))))) + " charm")
 	var _f15 = func(a_12 = null):
 		return (("Its name was written in the Ledger (" + J.s(a_12)) + " kills)")

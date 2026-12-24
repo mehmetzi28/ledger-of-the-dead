@@ -24,6 +24,7 @@ const L_GameFights = preload("res://game/game_fights.gd")
 const L_GameForge = preload("res://game/game_forge.gd")
 const L_GameGarden = preload("res://game/game_garden.gd")
 const L_GameGateRules = preload("res://game/game_gate_rules.gd")
+const L_GameKeep = preload("res://game/game_keep.gd")
 const L_GameKits = preload("res://game/game_kits.gd")
 const L_GameLines = preload("res://game/game_lines.gd")
 const L_GameLost = preload("res://game/game_lost.gd")
@@ -619,6 +620,7 @@ static func hurtAlly(a = null, d = null, ty = null):
 		J.sk(L_GameData.S.get("run"), "hurt", true)
 	if (((((((J.gt(d, 0.0) and J.le((a.get("hp") if a is Dictionary else J.g(a, "hp")), 0.0)) and (not J.eq((a.get("id") if a is Dictionary else J.g(a, "id")), "p"))) and not J.t(L_GameArmy.mfSave(a))) and not J.t(L_GameKits.echoCall(a))) and not J.t(L_GameGateRules.stitchUp(a))) and not J.t(L_GamePantheon.faithSave(a))) and not J.t(L_GamePhyl.formWard(a))) and not L_GameMakes.hold(a):
 		L_Fx.fxe("death", a)
+		L_GameKeep.fell(a)
 		L_GameKits.echoBomb(a)
 		L_GameAbbey.chainSpear()
 	return d
@@ -864,7 +866,7 @@ static func plagueJump(tg = null):
 	return (" and its plague jumps to " + J.s((to.get("name") if to is Dictionary else J.g(to, "name"))))
 
 static func breakK(m = null, tg = null):
-	return ((1.25 if (J.t(L_GameSkillsMarket.hasTrait(m, "bonebreaker")) and J.t(L_GameGateRules.hasSt(tg, "sundered"))) else 1.0) * J.n(L_GameAbbey.bondEchoK(m, tg)) * L_GameMakes.hit_k(m, tg))
+	return ((1.25 if (J.t(L_GameSkillsMarket.hasTrait(m, "bonebreaker")) and J.t(L_GameGateRules.hasSt(tg, "sundered"))) else 1.0) * J.n(L_GameAbbey.bondEchoK(m, tg)) * L_GameMakes.hit_k(m, tg) * L_GameKeep.hit_k(m))
 
 static func mCritCh(m = null):
 	return J.add(J.add(J.add((0.25 if J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "striker") else 0.0), L_GameValley.mistCrit()), (L_GameFaithStory.BLOOD_OATH if J.t(L_GameFaithStory.hasMod("gravepact", "a")) else 0.0)), L_GameSkillsMarket.markV(m, "marksman"))
@@ -1030,6 +1032,7 @@ static func act(kind = null):
 	J.fcall(L_Scenes.sfx, [("strike" if (kind is String and kind == "strike") else ("guard" if (kind is String and kind == "guard") else ("heal" if J.mc_startsWith(kind, "pot:") else "skill")))])
 	L_GameAbbey.hungerAct()
 	checkDeaths()
+	if J.mc_startsWith(kind, "sk:"): L_GameKeep.cast()
 	if not J.t(J.length_(liveFoes())):
 		if r is Dictionary: r["tt"] = J.add(((r.get("tt") if r is Dictionary else J.g(r, "tt")) if J.t((r.get("tt") if r is Dictionary else J.g(r, "tt"))) else 0.0), 1.0)
 		else: J.sk(r, "tt", J.add(((r.get("tt") if r is Dictionary else J.g(r, "tt")) if J.t((r.get("tt") if r is Dictionary else J.g(r, "tt"))) else 0.0), 1.0))
@@ -1043,6 +1046,8 @@ static func act(kind = null):
 		if J.t(L_GameBossKits.lockedNow(m)):
 			continue
 		HITTER = m
+		if L_GameKeep.order(m):
+			continue
 		if (J.gt((r.get("cloud") if r is Dictionary else J.g(r, "cloud")), (r.get("turn") if r is Dictionary else J.g(r, "turn"))) and J.lt(J.m_random(), L_GameBossKits.BK_CLOUD)):
 			J.fcall(log_, [(J.s((m.get("nick") if m is Dictionary else J.g(m, "nick"))) + " swings blind in the Swarm Cloud.")])
 			continue
@@ -1071,6 +1076,7 @@ static func act(kind = null):
 		if (crit_1 is Array or crit_1 is Dictionary or (crit_1 and crit_1 == crit_1)):
 			d_2 = J.m_round((J.n(d_2) * 1.8))
 			L_GamePlayer.tally("crits")
+		d_2 = L_GameKeep.share(m, d_2)
 		var mt = L_GameData.minionType(m)
 		KILL = ("exec" if (J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "reaper") and J.t((r.get("execute") if r is Dictionary else J.g(r, "execute")))) else null)
 		hurtFoe(tg, d_2, mt)
@@ -1107,7 +1113,9 @@ static func act(kind = null):
 		if (breach is Array or breach is Dictionary or (breach and breach == breach)):
 			L_GameGateRules.combo("breach", tg, (("Breach: " + J.s((m.get("nick") if m is Dictionary else J.g(m, "nick")))) + " cuts through the cracked armor."))
 		L_GameSkillsMarket.markHit(m, tg, d_2)
+		L_GameKeep.landed(m, tg, d_2, mt)
 		checkDeaths()
+		L_GameKeep.again(m, tg)
 	if r is Dictionary: r["focus"] = false
 	else: J.sk(r, "focus", false)
 	if r is Dictionary: r["execute"] = false
@@ -1201,6 +1209,9 @@ static func act(kind = null):
 		if (gv is Array or gv is Dictionary or (gv and gv == gv)):
 			tg_1 = gv
 			d_3 = J.m_round((J.n(d_3) * J.n(L_GameFaithStory.SB_TAKE)))
+		var kb := L_GameKeep.blow(e, tg_1, d_3)
+		tg_1 = kb[0]
+		d_3 = kb[1]
 		BLOW = {"n": (e.get("name") if e is Dictionary else J.g(e, "name")), "k": ("crit" if (crit_2 is Array or crit_2 is Dictionary or (crit_2 and crit_2 == crit_2)) else "hit")}
 		SAP = L_GameKits.hasKit(e, "sapper")
 		hurtAlly(tg_1, d_3, L_GameData.foeHitType(e))
@@ -1228,6 +1239,7 @@ static func act(kind = null):
 		if (((not J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p")) and J.t(L_GameSkillsMarket.markV(tg_1, "spiked"))) and J.gt((e.get("hp") if e is Dictionary else J.g(e, "hp")), 0.0)):
 			hurtFoe(e, J.m_max_v([1.0, J.m_round(((J.n(d_3) * J.n(L_GameSkillsMarket.markV(tg_1, "spiked"))) * (1.0 - J.n(L_GameData.foeArmor()))))]))
 		L_GameMakes.thorns(e, tg_1, d_3)
+		L_GameKeep.back(e)
 		if (J.le((tg_1.get("hp") if tg_1 is Dictionary else J.g(tg_1, "hp")), 0.0) and (not J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p"))):
 			J.fcall(log_, [(J.s((tg_1.get("nick") if tg_1 is Dictionary else J.g(tg_1, "nick"))) + " is down."), "bad"])
 			L_GameNemesis.nemDown(e, tg_1)
@@ -1469,6 +1481,7 @@ static func roomWon():
 		L_GamePlayer.tally("floors")
 		if fmod(J.n(r.tw), 10.0) == 0.0:
 			L_GamePack.on(L_GameData.S, "twWarden")
+			L_GameKeep.on("twWarden")
 		L_GameDread.orderEv("floor")
 	else:
 		if (((((not J.t((r.get("siege") if r is Dictionary else J.g(r, "siege"))) and not J.t((r.get("rift") if r is Dictionary else J.g(r, "rift")))) and not J.t((r.get("trial") if r is Dictionary else J.g(r, "trial")))) and not J.t((r.get("rg") if r is Dictionary else J.g(r, "rg")))) and not J.t((r.get("rk") if r is Dictionary else J.g(r, "rk")))) and not J.t((r.get("sv") if r is Dictionary else J.g(r, "sv")))):
