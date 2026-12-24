@@ -149,12 +149,15 @@ nothing there rolls, spends or changes the save (`L_Living` in `game/living.gd` 
   *Rest until dawn* sit above.
 - **Map.** A gate on the map opens the same panel. Known places are signs, a row a kind: gold dots are road steps, a
   green mark means there is something to do there.
-- **War table.** Tonight's order is one card (who leads, who goes, the odds of the three steps, nights, Send). Below it
-  each gate is listed once, with its difficulties as a row of their own and only that gate's hunts.
+- **War table.** One board (Dec 24). Left, where to: a doorway a gate with its keeper, its difficulties and its hunts
+  (faces) only once it is picked. Right, tonight's order: who leads, a place for each follower, the odds of the three steps
+  over the sign of the role that covers them, what waits there (green once the squad has its answer), nights, Send;
+  under it the faces to lead and to go. Squads already out are one line each over the board: a moon a night, a sign a
+  step (green held, red failed), and the ways on with their odds. Rules and reasons are on hover.
 - **Rift, Tower, Trials.** The way in comes first; unseen wardens are only the "?" on the climb.
 
-The rules side is `gates_board`, `gate_panel` and `war_order` in `game/screens.gd`; the drawing is `_gboard`, `_gpan`
-and `_wsend` in `scripts/screens.gd`.
+The rules side is `gates_board` and `gate_panel` in `game/screens.gd`, drawn by `_gboard` and `_gpan` in
+`scripts/screens.gd`; the War table is `game/screens_war.gd` and `scripts/screens_war.gd`.
 
 **The town and market pages (B2).** The same pattern: a shelf of pictures, one card open.
 
@@ -197,10 +200,12 @@ The rules side is `game/screens_army.gd`, the drawing `scripts/screens_army.gd`.
 **The hero's pages (B4).** Six boards built the same way. Pressing a picture only opens its card (`mkpick` with
 `skill|`, `gear|`, `brew|` or `coin|`).
 
-- **Skills.** A column a path: its five skills down one stem, first to last, its two capstones at the foot. The rim of a
-  skill's disc fills a third a rank; a gold "+" means a point can go there, "!" that its upgrade waits, a number the
-  level that opens it. Under them the signature and the ultimates. The card opens on what waits, else on a skill you can
-  learn; it shows the next rank inside the text ("100% → 115%"), the two upgrades and the runes.
+- **Skills.** A tab a path (Dec 24), and one for the ultimate; the open one is the picked skill's. Its five skills stand in
+  one line, first to last, its two capstones at the end; the last tab holds the signature and the ultimates. The rim of a
+  skill's disc fills a third a rank; a gold "+" means a point can go there, "!" that its upgrade waits (both show on the
+  tab too), a number the level that opens it. The page opens on what waits, else on a skill you can learn. The card
+  under them shows the next rank inside the text ("100% → 115%"); an upgrade still ranks away is two names, a rune not
+  found one line, the rest on hover.
 - **Gear.** Your figure (one body, handed from page to page by `main.gd` `seat_hero_figure`), your three pieces, the
   sets they wake and three banners for the loadouts. The bag is pictures; name, numbers and stats are on hover. The card
   compares with what you wear and holds every deed; Enchant and the heart swap turn it into its bonus lines, each with
@@ -243,9 +248,10 @@ card (`mkpick` with `appr|`, `node|`, `body|` or `god|`). Last night's report is
   for them. Then the exhibition, the beaten champions by face with the picked one's prices, and the valley's visitors.
 - **The crypt.** The rooms run from the stair to the treasure. A room shows its posts by face and its traps; the dashed
   rock before the treasure (`crsel` 99) opens the kinds of room to dig. A Reserve face is dragged to a room or pressed.
-- **The Library.** The gates are columns: farm and expedition as two rows of rank letters with the chance in each. The
-  posts at home are signs. The apprentice's card holds loyalty, dead, path and gifts. Research is four trees, tier under
-  tier, a gold "+" on what you can pay for.
+- **The Library.** Two tabs (Dec 24, `mkpick lib|appr` and `lib|rs`). Apprentices: every job is a tile; Farm and Expedition
+  open their gates under them with the chance in each, Study its kinds. The apprentice's card holds loyalty, dead, path
+  and gifts, what they did lately on hover. Research: a tab a branch, its nodes by name, tier under tier, a gold "+" on
+  what you can pay for.
 - **The Temple.** Unsworn: five altars and the picked god's card. Sworn: your god alone, its boons a ladder lit to your
   rank, tomorrow's sky and what devotion can do to it.
 - **The dawn.** The week, the plan, what is due, what happened. A plan picture fills the first empty watch, a filled

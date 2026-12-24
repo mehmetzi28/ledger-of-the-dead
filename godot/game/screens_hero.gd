@@ -64,7 +64,7 @@ static func _said(tree: Array) -> String:   # its text once: a node with runs ca
 			if w.strip_edges() != "": out.append(w.strip_edges())
 	return " ".join(out)
 
-# ------------------------------------------------------------------ skills: a column a path, its five skills from the first to the last, its two capstones at the foot
+# ------------------------------------------------------------------ skills: a tab a path; the open one's five skills from the first to the last, its two capstones after them
 static func skills_html() -> String:
 	var P_ := _P()
 	var lvl := _n(P_.get("lvl"))
@@ -127,6 +127,15 @@ static func skills_html() -> String:
 	for col in o.paths:
 		for t in col.skills + col.caps: t["sel"] = t.k == "skill|" + sel
 	for t in o.ults + [o.sgn]: t["sel"] = t.k == "skill|" + sel
+	# one path is open at a time, the picked one's; a tab opens at what waits there, else at what can be learned, else at its first
+	o["open"] = J.s(J.g(J.gi(L_GameProgression.CAPS, sel.substr(4)), "path")) if sel.begins_with("cap:") else ("ult" if sel.begins_with("ult:") or sel == "sgn" else _path_of(sel))
+	o["tabs"] = []
+	for col in o.paths:
+		var w: Array = col.skills.filter(func(t): return t.wait)
+		var c: Array = col.skills.filter(func(t): return t.can)
+		o.tabs.append({"a": "mkpick", "k": (w + c + col.skills)[0].k, "on": true, "p": col.p, "name": col.name, "n": str(col.pts), "tip": col.tip, "lead": col.lead, "sel": o.open == col.p, "mark": "!" if not w.is_empty() else ("+" if not c.is_empty() else "")})
+	var mine: Array = o.ults.filter(func(t): return t.lit)
+	o.tabs.append({"a": "mkpick", "k": mine[0].k if not mine.is_empty() else o.sgn.k, "on": true, "p": "ult", "name": o.ult_h, "n": J.s(o.ult_lv) if o.ult_lv > 0 else "", "tip": o.ult_h + "\n" + o.ult_q, "lead": false, "sel": o.open == "ult", "mark": "!" if o.ult_lv == 0 and mine.is_empty() else ""})
 	if sel.begins_with("cap:"): o["pan"] = _cap(sel.substr(4), on)
 	elif sel.begins_with("ult:"): o["pan"] = _ult(sel.substr(4), lvl, ulv)
 	elif sel == "sgn": o["pan"] = _sgn(sg, lvl)
@@ -206,11 +215,15 @@ static func _skill(id: String, lvl: float, sp: float, mx: int) -> Dictionary:
 		var cur = J.gi(_P().get("runes"), id) if J.t(_P().get("runes")) else null
 		o["runes_h"] = tx("Rune")
 		o["runes"] = []
+		var lost := []
 		for r in J.to_array(L_GameBuilds.RUNE_IDS):
 			var R = J.gi(L_GameBuilds.RUNES, r)
 			if not J.eq(J.g(R, "sk"), id): continue
 			var own := J.t(L_GameBuilds.runeOwned(r))
-			o.runes.append({"a": "rune", "k": id + "|" + J.s(r), "name": tx(J.g(R, "name")), "desc": tx(J.g(R, "desc")) if own else tx("Not found yet"), "on": own and _town(), "sel": own and J.eq(cur, r), "tip": ""})
+			if own: o.runes.append({"a": "rune", "k": id + "|" + J.s(r), "name": tx(J.g(R, "name")), "desc": tx(J.g(R, "desc")), "on": _town(), "sel": J.eq(cur, r), "tip": ""})
+			else: lost.append(tx(J.g(R, "name")))
+		if o.runes.is_empty(): o["runes_no"] = tx("Not found yet")
+		if not lost.is_empty(): o["runes_tip"] = tx("Not found yet") + ": " + ", ".join(PackedStringArray(lost))
 	return o
 
 static func _cap(id: String, on: Array) -> Dictionary:

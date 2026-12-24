@@ -13,11 +13,9 @@ const L_GameArmy = preload("res://game/game_army.gd")
 const L_GameAsc = preload("res://game/game_asc.gd")
 const L_GameBoard = preload("res://game/game_board.gd")
 const L_GameBrew = preload("res://game/game_brew.gd")
-const L_GameCuts = preload("res://game/game_cuts.gd")
 const L_GameData = preload("res://game/game_data.gd")
 const L_GameDeep = preload("res://game/game_deep.gd")
 const L_GameDread = preload("res://game/game_dread.gd")
-const L_GameExp = preload("res://game/game_exp.gd")
 const L_GameFaithStory = preload("res://game/game_faith_story.gd")
 const L_GameForge = preload("res://game/game_forge.gd")
 const L_GameGarden = preload("res://game/game_garden.gd")
@@ -630,7 +628,7 @@ static func _market_altar(o: Dictionary) -> void:
 		var nm := J.s(J.g(m, "nick"))
 		var t := _tile("empower", J.g(m, "uid"), nm, not capped and gold_n() >= c,
 			nm + " " + tx(L_GameSkillsMarket.theName(L_GameSkillsMarket.mName(m))) + "\n" + (tx("At the cap") if capped else tx("Empower") + ": " + tx("Lv") + " " + J.s(lv) + " > " + J.s(lv + 1.0)))
-		t["ic"] = _face(m).ic
+		t["ic"] = _ic(L_UiIcons.ico(J.g(m, "kind") if J.t(J.g(m, "kind")) else J.g(m, "name"), J.g(m, "rankI"), m))
 		t["sub2"] = tx("Lv") + " " + J.s(lv)
 		if capped: t["sub"] = tx("At the cap")
 		else:
@@ -1435,32 +1433,6 @@ static func homes(kind: String, html) -> Variant:
 	_lists[kind] = {"k": "homes", "kind": kind, "tabs": tabs}
 	return _place(kind)
 
-# raidHTML's rows of choice buttons (commander, targets, hunts, squad) as picture tiles: a minion's face, a gate's rank
-# letter, a hunted kind's face; the button's own label, state and tip from the page.
-static func picks(kind: String, list, html) -> Variant:
-	var bs := _btns(_tree(J.s(html)))
-	var L_: Array = J.to_array(list)
-	var tiles := []
-	for j in bs.size():
-		var b: Dictionary = bs[j]
-		var t := {"a": J.s(b.get("a")), "k": b.get("k"), "label": J.s(b.get("label")), "on": b.get("on", true), "tip": J.s(b.get("tip", "")), "sel": b.get("sel", false)}
-		var x = L_[j] if j < L_.size() else null
-		if x != null:
-			if kind == "rcmd" or kind == "rsq":
-				t["ic"] = _ic(L_UiIcons.ico(J.g(x, "kind") if J.t(J.g(x, "kind")) else J.g(x, "name"), J.g(x, "rankI"), x))
-			elif kind == "hunt":
-				t["ic"] = _ic(L_UiIcons.ico(x if x is String else J.g(x, "kind")))
-			elif J.eq(J.g(x, "k"), "gate"):
-				t["rank"] = J.s(J.gi(L_GameData.RANKS, J.g(x, "di"))); t["ri"] = int(J.n(J.g(x, "di")))
-				if J.t(J.g(x, "h")): t["tip"] = J.s(J.g(J.gi(L_GameData.DUNGEONS, J.g(x, "di")), "name")) + " · " + tx(J.g(J.gi(L_GameGateRules.HEAT, J.g(x, "h")), "name"))
-			else:
-				t["g"] = J.s(J.g(x, "k"))
-		tiles.append(t)
-	if tiles.is_empty(): return html
-	var key := "pick:" + str(active.size())
-	_lists[key] = {"k": "picks", "kind": kind, "tiles": tiles}
-	return _place(key)
-
 # ------------------------------------------------------------------ The grave garden (R62 B)
 # a planted body: its face, a mound that sprouts as the days pass, the days to the level, the stage and the rot,
 # the fertilisers as small signed tiles, the raise button
@@ -1540,67 +1512,6 @@ static func trial_best(wb, ever) -> String:   # your two scores, side by side
 	_lists["trialb"] = {"k": "trialb", "rows": rows}
 	return _place("trialb")
 
-# ------------------------------------------------------------------ The war table (B1)
-# Tonight's order on one card (who leads, who goes, the odds of each step, how long, Send), then the choices under it:
-# one tile per gate with its difficulty as a row of its own, the hunts of that gate only, the commander, the squad.
-static func _face(m) -> Dictionary:
-	return {"ic": _ic(L_UiIcons.ico(J.g(m, "kind") if J.t(J.g(m, "kind")) else J.g(m, "name"), J.g(m, "rankI"), m)),
-		"tip": J.s(J.g(m, "nick")) + " · " + tx(J.g(J.gi(L_GameData.ROLES, J.g(m, "role")), "label")) + " · " + tx("Lv") + " " + J.s(J.g(m, "lvl"))}
-
-static func war_order(o: Dictionary) -> String:
-	var t = o.t
-	var squad := []
-	for m in J.to_array(J.mc_slice(o.units, 1.0)): squad.append(_face(m))
-	var steps := []
-	var need := {"approach": ["van", "no vanguard"], "fight": ["fight", "no striker or reaper"], "haul": ["mend", "no mender: half the spoils lost"]}
-	for k in J.to_array(o.steps):
-		steps.append({"name": tx(J.gi(L_GameExp.EXP_STEP_NAME, k)), "p": int(J.n(J.m_round(J.n(J.gi(o.p, k)) * 100.0))),
-			"warn": "" if J.t(J.g(o.cv, need[J.s(k)][0])) else tx(need[J.s(k)][1])})
-	var lines := ""
-	if J.gt(L_GameExp.expPatrol(), 0.0): lines += "<p class=\"u-sub war-note\">The Inquisition patrols the roads: the Approach is " + J.s(J.m_round(J.n(L_GameExp.expPatrol()) * 100.0)) + "% harder.</p>"
-	lines += J.s(L_UiTown.siegeWarNote())
-	var intel := J.s(L_GameCuts.cutIntelHTML(t, o.units))
-	var ready := J.gt(o.n, 0.0)
-	_lists["wsend"] = {"k": "wsend", "lead": _face(o.c), "squad": squad, "max": int(J.n(o.max)), "steps": steps,
-		"nights": _btns(_tree(J.s(o.nights))) if o.nights != "" else [],
-		"send": _btn("raid", null, "Send on " + J.s(L_GameExp.tName(t)) + " · " + J.s(J.m_round(J.n(L_GameExp.expNightOdds(o.units, t, {})) * 100.0)) + "% a night", ready, true, "" if ready else "Pick at least one follower"),
-		"rest": _tree(lines) if lines != "" else [], "extra": _tree(intel) if intel != "" else [],
-		"hint": tx("An expedition is an order for tonight: the squad fights the rest of today's runs with you and marches when the day ends. Each night has three steps: a vanguard covers the Approach, strikers and reapers the Fight, a mender the Haul. Away, each keeps its place in the army or the Reserve. Cancel any time before nightfall.")}
-	var h := _place("wsend")
-	# where: a gate once, at the difficulty in hand if the squad may try it there
-	var gate := J.eq(J.g(t, "k"), "gate")
-	var hot := J.n(J.g(t, "h")) if gate and J.t(J.g(t, "h")) else 0.0
-	var byd := {}   # gate -> {difficulty: target}
-	var spots := []
-	var hunts := []
-	for x in J.to_array(o.T):
-		var di := int(J.n(J.g(x, "di")))
-		if J.eq(J.g(x, "k"), "hunt"):
-			if J.eq(J.g(x, "di"), J.g(t, "di")): hunts.append(x)
-		elif J.eq(J.g(x, "k"), "gate"):
-			if not byd.has(di):
-				byd[di] = {}
-				spots.append(di)
-			byd[di][J.n(J.g(x, "h")) if J.t(J.g(x, "h")) else 0.0] = x
-		else: spots.append(x)
-	var list := []
-	for x in spots:
-		if x is int: list.append(byd[x][hot] if byd[x].has(hot) else byd[x].values()[0])
-		else: list.append(x)
-	h += "<p class=\"group-h\">Target</p>" + J.s(picks("rtgt", list, J.mc_join(J.mc_map(list, o.chip), "")))
-	var gdi := int(J.n(J.g(t, "di")))
-	if gate and byd.has(gdi) and byd[gdi].size() > 1:
-		var hs := []
-		for xh in byd[gdi]:
-			hs.append({"a": "rtgt", "k": J.s(L_GameExp.tKey(byd[gdi][xh])), "lv": int(xh), "name": tx(J.g(J.gi(L_GameGateRules.HEAT, xh), "name")), "rec": "", "on": true, "sel": xh == hot, "tip": ""})
-		_lists["wtgt"] = {"k": "heats", "heats": hs}
-		h += _place("wtgt")
-	if not hunts.is_empty():
-		h += "<p class=\"group-h\">Hunts &middot; " + J.s(J.g(J.gi(L_GameData.DUNGEONS, float(gdi)), "name")) + "</p>" + J.s(picks("hunt", hunts, J.mc_join(J.mc_map(hunts, o.chip), "")))
-	if J.length_(o.cmds) > 1.0:
-		h += "<p class=\"group-h\">Commander</p>" + J.s(picks("rcmd", o.cmds, o.cmdh))
-	return h + "<p class=\"group-h\">Squad &middot; " + J.s(o.n) + "/" + J.s(o.max) + "</p>" + J.s(picks("rsq", o.sq, o.sqh))
-
 # ------------------------------------------------------------------ fewer presses (B7)
 # What a player would otherwise choose again every day. All of it is what is on show before the press that acts on it.
 static func leave_dawn() -> void:   # going to a page puts the Board and the morning report away ("Open the dawn" brings it back)
@@ -1631,7 +1542,7 @@ static func squad_now(c) -> Array:
 					break
 	return out.slice(0, maxi(0, int(J.n(L_GameSkillsMarket.squadMax(c))) - 1))
 
-static func _war_lead() -> Variant:   # the commander on show, as raidHTML picks it
+static func _war_lead() -> Variant:   # the commander on show at the war table
 	var cmds := J.to_array(L_GameSkillsMarket.raidPool()).filter(func(m): return J.t(L_GameSkillsMarket.isCommander(m)) and not J.t(L_GameSkillsMarket.inOrder(m)))
 	for m in cmds:
 		if J.eq(J.g(m, "uid"), J.g(L_UiIcons.ui, "rc")): return m

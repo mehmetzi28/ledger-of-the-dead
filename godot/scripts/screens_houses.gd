@@ -7,6 +7,7 @@ const TAC_SIGN := {"none": ["ws", "hd"], "focus": ["cb", "cmd_striker"], "guard"
 const JOB_SIGN := {"farm": ["sk", "robber"], "exp": ["own", "map"], "rest": ["job", "rest"], "tend": ["job", "tend"], "hold": ["rec", "siege"], "climb": ["rec", "tower"],
 	"crypt": ["crypt", "room:hall"], "pit": ["rec", "hit"], "study": ["coin", "rp"], "bounty": ["cb", "cmd_striker"]}
 const TREE_COL := {"anatomy": Color("d8cfbd"), "occult": Color("8fb070"), "logistics": Color("c9a24a"), "warfare": Color("c8584a")}
+const TREE_SIGN := {"anatomy": ["ws", "ar"], "occult": ["cb", "curse"], "logistics": ["own", "map"], "warfare": ["rec", "siege"]}
 const NODE_SIGN := {"clean": ["cb", "strike"], "sinew": ["ws", "ar"], "wind": ["cb", "mend"], "drills": ["rec", "hit"], "yard": ["rec", "level"], "soft": ["rec", "survive"], "deathless": ["sk", "deathless"], "perfect": ["sk", "mastery"],
 	"manalines": ["cb", "siphon"], "ledgerm": ["cb", "soul"], "corr": ["cb", "curse"], "lens": ["coin", "shards"], "wells": ["sk", "soulwell"], "weights": ["cb", "ult"], "grammar": ["rec", "rewrite"], "wardmind": ["cb", "ward"], "ink": ["sk", "scholar"],
 	"ledger": ["rec", "hoard"], "cold": ["cb", "chill"], "roads": ["own", "map"], "salted": ["coin", "salt"], "tithe": ["coin", "seal"], "supply": ["rec", "streak"], "grand": ["rec", "siege"], "necro": ["own", "h-necro"],
@@ -725,10 +726,11 @@ func _costs(list: Array, y: float, on: bool) -> Control:   # small prices across
 
 
 # ------------------------------------------------------------------ the Library
-func _library(d: Dictionary, width: float) -> Control:
-	var v := _col()
-	var right := []
-	for t in d.get("who", []):
+func _library(d: Dictionary, width: float) -> Control:   # two halves behind two tabs: the apprentices, the research
+	var v := _col(10)
+	var rs: bool = d.get("open", "appr") == "rs"
+	var right := _rs_right(d.rs) if rs else []
+	for t in d.get("who", []) if not rs else []:
 		var b := _press_btn(t, Vector2(120, 34))
 		var ink := _ink(t)
 		_over(b, func(g): s._sign_disc(g, JOB_SIGN.get(str(t.g), ["cb", "sgn"]) if str(t.g) != "rest" and str(t.g) != "tend" else ["own", "h-hero"], Vector2(18, 17), 12.0, ink))
@@ -736,10 +738,15 @@ func _library(d: Dictionary, width: float) -> Control:
 		l.offset_right = -6
 		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		right.append(b)
-	if d.has("n") and right.is_empty():
+	if d.has("n") and right.is_empty() and not d.has("tabs"):
 		right.append(_fact(["own", "h-hero"], "%d/%d" % [int(d.n), int(d.max)], Gothic.BONE, str(d.n_w)))
-	v.add_child(s._head_row(_head({"title": d.title}), right))
+	v.add_child(s._head_row(_head({"title": d.title, "q": d.rs.q if rs else ""}), right))
 	s._news(d, v)
+	if d.has("tabs"):
+		v.add_child(_tab_bar(d.tabs.map(func(t): return t.merged({"sg": ["coin", "rp"] if t.p == "rs" else ["own", "h-hero"], "col": Gothic.GOLD})), width))
+	if rs:
+		_research(d.rs, v, width)
+		return v
 	if d.has("none"):
 		v.add_child(_para(str(d.none), Gothic.DIM, Gothic.TEXT))
 	if d.has("cand"):
@@ -749,9 +756,11 @@ func _library(d: Dictionary, width: float) -> Control:
 		v.add_child(sd[0])
 		_work(d.jobs, sd[1], sd[2])
 		sd[3].add_child(_apprentice(d.pan, sd[4]))
-	if d.has("rs"):
-		_research(d.rs, v, width)
 	return v
+
+
+func _tab_sign(ci: CanvasItem, sg: Array, c: Vector2, r: float, col: Color) -> void:
+	_sign(ci, sg, c, r, col)
 
 
 func _candidate(c: Dictionary) -> Control:   # who waits at the door
@@ -773,57 +782,63 @@ func _candidate(c: Dictionary) -> Control:   # who waits at the door
 	return p
 
 
-func _work(d: Dictionary, v: Container, width: float) -> void:   # the gates in columns with the chance in each, then the posts at home
-	if not d.rows.is_empty():
-		var g := GridContainer.new()
-		g.columns = d.gates.size() + 1
-		g.add_theme_constant_override("h_separation", 4)
-		g.add_theme_constant_override("v_separation", 4)
-		var lw := 92.0
-		var w := minf(76.0, floorf((width - lw - 4.0 * d.gates.size()) / d.gates.size()))
-		for r in d.rows:
-			var h := _row(6)
-			h.custom_minimum_size.x = lw
-			var sg: Array = JOB_SIGN[str(r.g)]
-			h.add_child(_draw_box(Vector2(22, 22), func(ci): _sign(ci, sg, Vector2(11, 11), 9.0, Gothic.BONE.darkened(0.15))))
-			var nm := _word(str(r.name), Gothic.BONE, Gothic.NOTE)
-			nm.clip_text = true
-			nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-			nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			h.add_child(nm)
-			g.add_child(h)
-			for i in d.gates.size():
-				var t: Dictionary = r.tiles[i]
-				if t.is_empty():
-					g.add_child(_draw_box(Vector2(w, 46), func(ci): ci.draw_line(Vector2(w / 2.0 - 5, 23), Vector2(w / 2.0 + 5, 23), Color("3f372e"), 2.0)))
-					continue
-				g.add_child(_gate_job(t, d.gates[i], w))
-		v.add_child(g)
-	var cols := 4
+func _work(d: Dictionary, v: Container, width: float) -> void:   # every job as a tile; a job at a gate opens its gates under them, study its kinds
+	var cols := 3
 	var n: int = d.posts.size()
 	for at in range(0, n, cols):
 		var line: Array = d.posts.slice(at, at + cols)
 		while line.size() < cols:
 			line.append({})
 		v.add_child(_even(line, width, func(t, w):
-			if t.is_empty():
-				return Control.new()
-			var b := _word_tile(t, JOB_SIGN.get(str(t.g), ["cb", "sgn"]), w, 68.0)
-			if t.get("open", false) and not t.sel:
-				s._tile_look(b, true, Gothic.GOLD.darkened(0.3))
-			return b))
+			return Control.new() if t.is_empty() else _job_tile(t, w)))
+	for r in d.rows:
+		if not r.open:
+			continue
+		v.add_child(s._sub(str(r.name)))
+		var many: int = d.gates.size()
+		var g := GridContainer.new()
+		g.columns = mini(many, maxi(1, int((width + 4.0) / 58.0)))
+		g.add_theme_constant_override("h_separation", 4)
+		g.add_theme_constant_override("v_separation", 4)
+		var w := minf(76.0, floorf((width - 4.0 * (g.columns - 1)) / g.columns))
+		for i in many:
+			if not r.tiles[i].is_empty():
+				g.add_child(_gate_job(r.tiles[i], d.gates[i], w))
+		v.add_child(g)
 	if d.has("kinds"):
 		v.add_child(s._sub(str(d.kinds_h)))
 		v.add_child(s._shelf(d.kinds, width, 72.0, 36.0))
 
 
-func _gate_job(t: Dictionary, gate: Dictionary, w: float) -> Button:   # a gate's letter in its rank's colour, the chance under it
-	var b := _press_btn(t, Vector2(w, 46))
+func _job_tile(t: Dictionary, w: float) -> Button:   # a job: its sign big, its name under it; an arrow where it opens more
+	var b := _press_btn(t, Vector2(w, 86))
+	var col := _ink(t)
+	var open: bool = t.get("open", false)
+	if open and not t.sel:
+		s._tile_look(b, true, Gothic.GOLD.darkened(0.3))
+	_over(b, func(g):
+		_sign(g, JOB_SIGN.get(str(t.g), ["cb", "sgn"]), Vector2(g.size.x / 2.0, 27), 15.0, col)
+		if t.has("open"):
+			var c := Vector2(g.size.x - 13.0, 13)
+			var y := -4.0 if open else 4.0
+			g.draw_polyline(PackedVector2Array([c + Vector2(-5, -y * 0.6), c + Vector2(0, y * 0.6), c + Vector2(5, -y * 0.6)]), Gothic.DIM, 2.0, true))
+	_two_lines(s._over_label(b, str(t.name), col, Gothic.NOTE, Rect2(3, 48, 0, 36), Gothic.body_font()))
+	return b
+
+
+func _gate_job(t: Dictionary, gate: Dictionary, w: float) -> Button:   # a gate by its keeper, its letter in its rank's colour, the chance under it
+	var b := _press_btn(t, Vector2(w, 66))
 	var p := int(t.p)
 	var col: Color = s._rank_col(int(gate.ri))
+	var ic: Dictionary = gate.get("ic", {})
+	if not ic.is_empty():
+		var fr := _quiet(main._pic_frame(ic, 34))
+		fr.position = Vector2(roundf((w - 42.0) / 2.0), 3)
+		b.add_child(fr)
 	_over(b, func(g):
-		g.draw_string(Gothic.heading_font(), Vector2(0, 21), str(gate.rank), HORIZONTAL_ALIGNMENT_CENTER, w, Gothic.NAME, col)
-		g.draw_string(Gothic.body_font(), Vector2(0, 38), Gothic.pct(p), HORIZONTAL_ALIGNMENT_CENTER, w, Gothic.NUM, GOOD if p >= 70 else (Color("d8b24a") if p >= 40 else BAD_COL)))
+		g.draw_string_outline(Gothic.heading_font(), Vector2(4, 17), str(gate.rank), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.TEXT, 5, Color("0b0908"))
+		g.draw_string(Gothic.heading_font(), Vector2(4, 17), str(gate.rank), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.TEXT, col)
+		g.draw_string(Gothic.body_font(), Vector2(0, 60), Gothic.pct(p), HORIZONTAL_ALIGNMENT_CENTER, w, Gothic.NUM, GOOD if p >= 70 else (Color("d8b24a") if p >= 40 else BAD_COL)))
 	return b
 
 
@@ -832,9 +847,10 @@ func _apprentice(p: Dictionary, width: float) -> Control:   # who they are, what
 	var v: VBoxContainer = pl[1]
 	var w: float = pl[2]
 	var top := _row(10)
-	top.add_child(_draw_box(Vector2(48, 48), func(g): s._sign_disc(g, ["own", "h-hero"], Vector2(24, 24), 23.0, Gothic.BONE)))
+	top.add_child(_draw_box(Vector2(66, 66), func(g): s._sign_disc(g, ["own", "h-hero"], Vector2(33, 33), 32.0, Gothic.BONE)))
 	var nm := _col(2)
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nm.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	nm.add_child(s._head_row(s._label(str(p.name), Gothic.GOLD, Gothic.NAME, Gothic.heading_font(), false), [_word(str(p.lvl), Gothic.BONE, Gothic.TEXT)]))
 	nm.add_child(_chips(p.tags))
 	top.add_child(nm)
@@ -844,6 +860,10 @@ func _apprentice(p: Dictionary, width: float) -> Control:   # who they are, what
 	now.add_child(_para(str(p.task), Gothic.BONE, Gothic.TEXT))
 	if p.has("odds"):
 		now.add_child(s._label(Gothic.pct(int(p.odds)), Gothic.GOLD, Gothic.TEXT, Gothic.heading_font(), false))
+	if p.has("log"):   # what they have done lately
+		_quiet(now)
+		now.mouse_filter = Control.MOUSE_FILTER_STOP
+		now.tooltip_text = Gothic.wrap_tip(str(p.log.tip))
 	v.add_child(now)
 	v.add_child(_meter(str(p.loy_w), float(p.loy) / 100.0, BAD_COL if float(p.loy) < 25.0 else Gothic.GOLD.darkened(0.15), "%d/100" % int(p.loy)))
 	v.add_child(_word(str(p.dead_h), Gothic.DIM, Gothic.NOTE))
@@ -873,11 +893,6 @@ func _apprentice(p: Dictionary, width: float) -> Control:   # who they are, what
 			_over(b, func(g): _glyph(g, PATH_SIGN.get(id, ["cb", "sgn"]), Vector2(g.size.x / 2.0, 15), 9.0, col))
 			s._over_label(b, str(t.name), col, Gothic.NOTE, Rect2(2, 27, 0, 16), Gothic.body_font())
 			return b))
-	if p.has("log"):
-		var l := _para(str(p.log.t), Gothic.DIM, Gothic.NOTE)   # not _brief: "101. gün" would end its first sentence
-		l.tooltip_text = Gothic.wrap_tip(str(p.log.tip))
-		l.mouse_filter = Control.MOUSE_FILTER_PASS
-		v.add_child(l)
 	var a := _flow(6)
 	for b in p.btns:
 		a.add_child(_coin_btn(b))
@@ -885,19 +900,21 @@ func _apprentice(p: Dictionary, width: float) -> Control:   # who they are, what
 	return pl[0]
 
 
-func _research(d: Dictionary, v: Container, width: float) -> void:   # four trees of nodes, tier under tier; the picked node's card beside them
+func _rs_right(d: Dictionary) -> Array:   # the points in hand, a watch of study
 	var right := [_sum(float(d.rp), "rp", false, str(d.rp_t))]
 	if d.has("study"):
 		right.append(s._small(s._btn(d.study)))
-	v.add_child(s._head_row(s._head_hint(Gothic.heading("%s %d/%d" % [d.h, int(d.n), int(d.max)], Gothic.HEAD), str(d.q)), right))
-	var sd := _sides(width, 0.68)
+	return right
+
+
+func _research(d: Dictionary, v: Container, width: float) -> void:   # a tab a branch; the open one's nodes, tier under tier, the picked node's card beside them
+	v.add_child(_tab_bar(d.trees.map(func(t): return {"a": "mkpick", "k": t.go, "on": true, "sel": t.sel, "name": t.name, "n": "%d/%d" % [int(t.n), int(t.max)], "mark": t.mark, "tip": t.tip,
+		"sg": TREE_SIGN.get(str(t.br), ["cb", "sgn"]), "col": TREE_COL.get(str(t.br), Gothic.BONE)}), width))
+	var sd := _sides(width, 0.58)
 	v.add_child(sd[0])
-	var r := _row(6)
-	var wide: Array = d.trees.map(func(t): return maxi(3, t.tiers.map(func(x): return x.size()).max()))   # nodes in its widest tier
-	var nw := minf(44.0, floorf((sd[2] - 18.0 - 8.0 * d.trees.size()) / wide.reduce(func(a, b): return a + b, 0)))
-	for i in d.trees.size():
-		r.add_child(_tree(d.trees[i], nw * wide[i] + 8.0, nw))
-	sd[1].add_child(r)
+	for t in d.trees:
+		if t.sel:
+			sd[1].add_child(_tree(t, sd[2]))
 	sd[3].add_child(_node_card(d.pan, sd[4]))
 	if d.has("lens"):
 		var t: Dictionary = d.lens
@@ -919,30 +936,10 @@ func _research(d: Dictionary, v: Container, width: float) -> void:   # four tree
 		sd[3].add_child(l)
 
 
-func _tree(t: Dictionary, w: float, nw: float) -> Control:
+func _tree(t: Dictionary, w: float) -> Control:   # a branch: its nodes by name, a tier a line, the way down between them
 	var col: Color = TREE_COL.get(str(t.br), Gothic.BONE)
-	var pc := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("13100d")
-	sb.border_color = Color("2e2822")
-	sb.set_border_width_all(1)
-	sb.border_width_top = 3
-	sb.border_color = col.darkened(0.5)
-	sb.set_corner_radius_all(3)
-	sb.set_content_margin_all(3)
-	pc.add_theme_stylebox_override("panel", sb)
-	pc.custom_minimum_size.x = w
-	pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var v := _col(2)
-	pc.add_child(v)
-	var h := _row(6)
-	h.alignment = BoxContainer.ALIGNMENT_CENTER
-	h.add_child(s._label(str(t.name), col, Gothic.TEXT if w >= 160.0 else Gothic.NOTE, Gothic.heading_font(), false))
-	h.add_child(_word("%d/%d" % [int(t.n), int(t.max)], col.darkened(0.25), Gothic.NOTE))
-	_quiet(h)
-	h.mouse_filter = Control.MOUSE_FILTER_STOP
-	h.tooltip_text = Gothic.wrap_tip(str(t.tip))
-	v.add_child(h)
+	var v := _col(0)
+	var nw := floorf(w / maxi(4, t.tiers.map(func(x): return x.size()).max()))
 	for i in t.tiers.size():
 		var r := _row(0)
 		r.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -951,25 +948,27 @@ func _tree(t: Dictionary, w: float, nw: float) -> Control:
 		v.add_child(r)
 		if i < t.tiers.size() - 1:   # the way down, lit once two of the tier are known
 			var lit: bool = t.tiers[i].filter(func(x): return x.got).size() >= 2
-			v.add_child(_draw_box(Vector2(w - 8.0, 6), func(g): g.draw_line(Vector2(g.size.x / 2.0, 0), Vector2(g.size.x / 2.0, 6), col.darkened(0.2) if lit else Color("3a332b"), 2.0)))
-	return pc
+			v.add_child(_draw_box(Vector2(w, 7), func(g): g.draw_line(Vector2(g.size.x / 2.0, 0), Vector2(g.size.x / 2.0, 7), col.darkened(0.2) if lit else Color("3a332b"), 2.5)))
+	return v
 
 
 func _rs_node(x: Dictionary, col: Color, w: float) -> Button:
-	var b := _press_btn(x, Vector2(w, 42))
+	const R := 22.0
+	var b := _press_btn(x, Vector2(w, 86))
 	_bare(b, bool(x.sel))
-	var ink := col if x.got else (col.darkened(0.3) if x.can else col.darkened(0.62))
+	var ink := col if x.got else (col.darkened(0.3) if x.can else col.darkened(0.55))
 	var sg: Array = NODE_SIGN.get(str(x.id), ["cb", "sgn"])
 	_over(b, func(g):
-		var c := Vector2(w / 2.0, 21)
+		var c := Vector2(w / 2.0, 27)
 		if x.cap:
-			_shield(g, c, 17.0, col.darkened(0.8) if x.got else Color("0d0b09"), Gothic.GOLD if x.got else Color("4a4035"))
+			_shield(g, c, 24.0, col.darkened(0.8) if x.got else Color("0d0b09"), Gothic.GOLD if x.got else Color("4a4035"))
 		else:
-			g.draw_circle(c, 15.5, col.darkened(0.84) if x.got else Color("0d0b09"))
-			g.draw_arc(c, 15.5, 0, TAU, 32, Gothic.GOLD if x.got else Color("3f372e"), 2.0, true)
-		_sign(g, sg, c, 8.5, ink)
+			g.draw_circle(c, R, col.darkened(0.84) if x.got else Color("0d0b09"))
+			g.draw_arc(c, R, 0, TAU, 36, Gothic.GOLD if x.got else Color("3f372e"), 2.5, true)
+		_sign(g, sg, c, 12.0, ink)
 		if x.can:
-			_mark_plus(g, c + Vector2(13, -12)))
+			_mark_plus(g, c + Vector2(R + 1, -R + 5)))
+	_two_lines(s._over_label(b, str(x.name), Gothic.GOLD if x.sel else (Gothic.BONE if x.got or x.can else Gothic.DIM), Gothic.NOTE, Rect2(2, 50, 0, 36), Gothic.body_font()))
 	return b
 
 
@@ -988,8 +987,9 @@ func _node_card(p: Dictionary, width: float) -> Control:
 	nm.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(nm)
 	v.add_child(h)
+	nm.mouse_filter = Control.MOUSE_FILTER_STOP
+	nm.tooltip_text = Gothic.wrap_tip(str(p.ties))
 	v.add_child(_para(str(p.desc)))
-	v.add_child(_para(str(p.ties), Gothic.DIM, Gothic.NOTE))
 	if p.has("done"):
 		v.add_child(_word("✓ " + str(p.done), Gothic.GOLD, Gothic.TEXT))
 		return pl[0]

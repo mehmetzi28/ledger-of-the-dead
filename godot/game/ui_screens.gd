@@ -134,11 +134,11 @@ static func _top():
 		return L_ScreensClimb.tower_html()
 	var _f25 = func():
 		var _t26 = L_UiValley.raidHTML()
-		return J.add((_t26 if (_t26 is Array or _t26 is Dictionary or (_t26 and _t26 == _t26)) else winP("war", "The War table", "<p class=\"lede\">No commander stands ready and nothing is in the field.</p>")), L_UiValley.armyBriefHTML())
+		return _t26 if J.t(_t26) else winP("war", "The War table", "<p class=\"lede\">No commander stands ready and nothing is in the field.</p>")
 	var _f27 = func():
 		return L_ScreensClimb.rift_html()
 	var _f28 = func():
-		return J.add(L_UiValley.trialHTML(), L_UiValley.armyBriefHTML())
+		return L_UiValley.trialHTML()
 	var _f29 = func():
 		return L_UiArmy.armyTabHTML()
 	var _f30 = func():

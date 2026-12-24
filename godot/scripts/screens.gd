@@ -9,6 +9,7 @@ const Climb = preload("res://scripts/screens_climb.gd")
 const Ledger = preload("res://scripts/screens_ledger.gd")
 const Hero = preload("res://scripts/screens_hero.gd")
 const Houses = preload("res://scripts/screens_houses.gd")
+const War = preload("res://scripts/screens_war.gd")
 
 var main: Node
 var page   # page.gd, for the pieces of a card that stay laid out from HTML (an item's stat lines, set and powers)
@@ -90,10 +91,8 @@ func build(n: Dictionary, width: float) -> Control:
 			return _gboard(d, width)
 		"gpan":
 			return _gpan(d, width)
-		"wsend":
-			return _wsend(d, width)
-		"heats":
-			return _heats(d.get("heats", []))
+		"warb":
+			return War.new(self).build(d, width)
 		"trialb":
 			return _trialb(d)
 	return null
@@ -1764,72 +1763,6 @@ func _heat_tile(h: Dictionary) -> Button:   # a difficulty: its skulls, name and
 	return b
 
 
-# ------------------------------------------------------------------ The war table's order (B1)
-func _wsend(d: Dictionary, width: float) -> Control:   # who leads and who goes, the three steps and their odds, how long, Send
-	var box := _card_box(Gothic.GOLD.darkened(0.2), 3)
-	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 8)
-	box.add_child(v)
-	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 10)
-	v.add_child(top)
-	var lead: Dictionary = d.get("lead", {})
-	var lf: Control = main._pic_frame(lead.get("ic", {}), 52)
-	lf.tooltip_text = Gothic.wrap_tip(str(lead.get("tip", "")))
-	lf.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	top.add_child(lf)
-	var sq := HFlowContainer.new()   # the squad: a face a place, the empty ones as sockets
-	sq.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sq.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	sq.add_theme_constant_override("h_separation", 4)
-	sq.add_theme_constant_override("v_separation", 4)
-	var squad: Array = d.get("squad", [])
-	for i in maxi(int(d.get("max", 0)), squad.size()):
-		if i < squad.size():
-			var sf: Control = main._pic_frame(squad[i].get("ic", {}), 32)
-			sf.tooltip_text = Gothic.wrap_tip(str(squad[i].get("tip", "")))
-			sq.add_child(sf)
-		else:
-			var e := Control.new()
-			e.custom_minimum_size = Vector2(36, 36)
-			e.draw.connect(func(): e.draw_arc(Vector2(18, 18), 11, 0, TAU, 20, Color("4a4038"), 1.5, true))
-			sq.add_child(e)
-	top.add_child(sq)
-	for s in d.get("steps", []):   # a step: its odds big, its name, a warning when no one covers it
-		var c := VBoxContainer.new()
-		c.custom_minimum_size.x = 62
-		c.add_theme_constant_override("separation", -2)
-		c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		var warn := str(s.get("warn", ""))
-		c.tooltip_text = Gothic.wrap_tip(str(s.get("name", "")) + (": " + warn if warn != "" else ""))
-		var p := int(s.get("p", 0))
-		var pl := _label(Gothic.pct(p), Color("8fd08a") if p >= 85 else (Color("e0a040") if p >= 60 else Color("e0503a")), Gothic.NAME, Gothic.heading_font(), false)
-		var sl := _label(str(s.get("name", "")) + (" !" if warn != "" else ""), Color("e0a040") if warn != "" else Gothic.DIM, Gothic.NOTE, null, false)
-		for l in [pl, sl]:
-			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			c.add_child(l)
-		top.add_child(c)
-	for part in ["extra", "rest"]:
-		if not (d.get(part, []) as Array).is_empty():
-			var pb := VBoxContainer.new()
-			pb.add_theme_constant_override("separation", 2)
-			page.render(pb, d[part], width - 28.0)
-			v.add_child(pb)
-	var foot := HBoxContainer.new()
-	foot.add_theme_constant_override("separation", 8)
-	v.add_child(foot)
-	for n in d.get("nights", []):
-		foot.add_child(_btn({"a": n.a, "k": n.get("k"), "label": n.get("label", ""), "on": n.get("on", true), "primary": n.get("sel", false)}))
-	var send := _btn(d.get("send", {}))
-	send.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	send.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	foot.add_child(send)
-	foot.add_child(_hint(str(d.get("hint", ""))))
-	return box
-
-
 # ------------------------------------------------------------------ the Necropolis (R56 part C)
 const ROMAN := ["I", "II", "III", "IV", "V", "VI", "VII"]
 
@@ -3139,12 +3072,11 @@ func _coin_glyph(ci: CanvasItem, k: String, c: Vector2, r: float, col: Color) ->
 		ci.draw_circle(c, r * 0.6, col)
 
 
-# ------------------------------------------------------------------ the War table's choices (R60 B)
+# ------------------------------------------------------------------ the workbench's slots (R60 B)
 func _picks(d: Dictionary, _width: float) -> Control:   # choice buttons as picture tiles; the chosen one is lit in gold
 	var f := HFlowContainer.new()
 	f.add_theme_constant_override("h_separation", 6)
 	f.add_theme_constant_override("v_separation", 6)
-	var faces := str(d.get("kind", "")) in ["rcmd", "rsq", "hunt"]
 	for t in d.get("tiles", []):
 		var on := bool(t.get("on", true))
 		var sel := bool(t.get("sel", false))
@@ -3152,12 +3084,7 @@ func _picks(d: Dictionary, _width: float) -> Control:   # choice buttons as pict
 		b.focus_mode = Control.FOCUS_NONE
 		b.disabled = not on
 		b.tooltip_text = Gothic.wrap_tip(str(t.get("tip", "")) if str(t.get("tip", "")) != "" else str(t.get("label", "")))
-		var tall := str(d.get("kind", "")) == "wsslot"
-		b.custom_minimum_size = Vector2(96 if faces else 124, (108 if t.has("sub") else 92) if faces else (84 if tall else 64))
-		if str(d.get("kind", "")) == "hunt":   # B1: a hunt is a face and a name
-			b.custom_minimum_size = Vector2(96, 72)
-		elif str(d.get("kind", "")) == "rtgt":   # every gate in one row
-			b.custom_minimum_size = Vector2(102, 80)
+		b.custom_minimum_size = Vector2(124, 84)
 		var edge := Gothic.GOLD if sel else Color("3a342c")
 		for st in ["normal", "hover", "pressed", "disabled", "focus"]:
 			var sb := StyleBoxFlat.new()
@@ -3183,11 +3110,6 @@ func _picks(d: Dictionary, _width: float) -> Control:   # choice buttons as pict
 			if not on:
 				fr.modulate = Color(0.5, 0.5, 0.5)
 			v.add_child(fr)
-		elif t.has("rank"):
-			var rl := _label(str(t.rank), _rank_col(int(t.get("ri", 0))), Gothic.NAME, Gothic.heading_font(), false)
-			rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			rl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			v.add_child(rl)
 		elif str(t.get("g", "")).begins_with("slot:"):   # an empty workbench slot's sign
 			var wg := Control.new()
 			wg.custom_minimum_size = Vector2(30, 28)
@@ -3196,23 +3118,11 @@ func _picks(d: Dictionary, _width: float) -> Control:   # choice buttons as pict
 			var wk := str(t.g).substr(5)
 			wg.draw.connect(func(): _ws_glyph(wg, wk, Vector2(15, 14), 11.0, (Gothic.GOLD if sel else Gothic.BONE.darkened(0.1)) if on else Gothic.DIM.darkened(0.3)))
 			v.add_child(wg)
-		elif t.has("g"):   # a task's sign
-			var gl := Control.new()
-			gl.custom_minimum_size = Vector2(28, 26)
-			gl.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-			gl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			var gk: String = {"climb": "tower", "hold": "siege", "tend": "traits", "crypt": "slain", "pit": "hit", "rest": "souls", "study": "rewrite"}.get(str(t.g), "dot")
-			gl.draw.connect(func(): _rec_glyph(gl, gk, Vector2(14, 13), 10.0, (Gothic.GOLD if sel else Gothic.BONE.darkened(0.1)) if on else Gothic.DIM.darkened(0.3)))
-			v.add_child(gl)
 		# R103: "Farm: Hollow Cathedral · 95%" ran out of its tile: the name on top, what follows a " · " small under it,
 		# and the tile as tall as its words
 		var parts := str(t.get("label", "")).split(" · ")
 		var main_t := parts[0]
 		var rest := " · ".join(parts.slice(1))
-		if t.has("rank") and main_t.contains(": "):   # "Farm: Rat Warren": the gate's name big, what to do there small
-			var verb := main_t.get_slice(": ", 0)
-			main_t = main_t.substr(verb.length() + 2)
-			rest = verb if rest == "" else verb + " · " + rest
 		if main_t.ends_with(")") and main_t.contains(" ("):   # "Rat Warren (Hard)": the mode goes small under the name
 			var cut := main_t.rfind(" (")
 			var mode := str(main.T(main_t.substr(cut + 2, main_t.length() - cut - 3)))   # its own word now, so translated alone
@@ -3221,11 +3131,11 @@ func _picks(d: Dictionary, _width: float) -> Control:   # choice buttons as pict
 		var lab := _label(main_t, (Gothic.GOLD if sel else Gothic.BONE) if on else Gothic.DIM, Gothic.NOTE, Gothic.body_font(), true)
 		lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		lab.max_lines_visible = 3 if tall else 2
+		lab.max_lines_visible = 3
 		lab.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		v.add_child(lab)
 		var bf := Gothic.body_font()
-		var top := 40.0 if (t.get("ic") is Dictionary and not t.ic.is_empty()) else (24.0 if t.has("rank") else (28.0 if t.has("g") else 0.0))
+		var top := 40.0 if (t.get("ic") is Dictionary and not t.ic.is_empty()) else (28.0 if t.has("g") else 0.0)
 		var lines := 1.0
 		if bf:
 			lines = minf(lab.max_lines_visible, ceilf(bf.get_string_size(main_t, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NOTE).x / (b.custom_minimum_size.x - 14.0)))
