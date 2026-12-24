@@ -719,7 +719,9 @@ static func _top():
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["swap"] = null
 			else: J.sk(L_UiIcons.ui, "swap", null)
 			J.fcall(mkMinion_3, [{"lvl": 2.0}])
+			J.mcall(L_UiInput.ACTIONS, "mkpick", ["army|tools"])   # the orders are folded behind Sort
 			h_8[0] = J.fcall(renderAll_3, ["sort"])
+			J.mcall(L_UiInput.ACTIONS, "mkpick", ["army|"])
 			var _t94 = J.mc_test(_RE41, h_8[0])
 			J.fcall(ok_3, [(J.eq(J.mc_test(_RE42, h_8[0]), false) if (_t94 is Array or _t94 is Dictionary or (_t94 and _t94 == _t94)) else _t94), "Order links stay"])
 			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["lang"] = "tr"

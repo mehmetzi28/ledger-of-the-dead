@@ -1803,7 +1803,9 @@ static func _top():
 			J.fcall(bench, [{"lvl": 5.0}])
 			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["army"] = "compact"
 			else: J.sk(L_Scenes.VIEW, "army", "compact")
+			J.mcall(L_UiInput.ACTIONS, "mkpick", ["army|tools"])   # the orders are folded behind Sort
 			h_11 = J.fcall(renderAll_7, ["compact"])
+			J.mcall(L_UiInput.ACTIONS, "mkpick", ["army|"])
 			J.fcall(ok_7, [J.mc_test(_RE45, h_11), "its own Order links"])
 			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["army"] = "cards"
 			else: J.sk(L_Scenes.VIEW, "army", "cards")
@@ -2003,7 +2005,9 @@ static func _top():
 				J.fcall(ok_8, [(not J.t(L_GamePhasesTown.sortArmy("x")))])
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "army"
 				else: J.sk(L_UiIcons.ui, "tab", "army")
+				J.mcall(L_UiInput.ACTIONS, "mkpick", ["army|tools"])   # the orders are folded behind Sort
 				var h_13 = J.fcall(renderAll_8, ["army"])
+				J.mcall(L_UiInput.ACTIONS, "mkpick", ["army|"])
 				J.fcall(ok_8, [J.mc_test(_RE54, h_13)])
 				J.mcall(L_UiInput.ACTIONS, "mdet", [J.s((c_22.get("uid") if c_22 is Dictionary else J.g(c_22, "uid")))])
 				h_13 = J.fcall(renderAll_8, ["details"])

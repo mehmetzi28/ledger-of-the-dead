@@ -127,6 +127,21 @@ func num(x) -> String:   # 11,397 (11.397 in Turkish), as the web game's toLocal
 	return ("-" if v < 0 else "") + s + out
 
 
+## A big number at a glance: 9,480, then 41K, 1.05M (Turkish: 41 B, 1,05 Mn). The whole number belongs on hover.
+func short(x) -> String:
+	var v := roundf(float(x))
+	if absf(v) < 9999.5:
+		return num(v)
+	var tr: bool = main.state.get("lang", "en") == "tr"
+	var at := 0
+	while absf(v) >= 999.5 and at < 3:
+		v /= 1000.0
+		at += 1
+	var places := 0 if at == 1 or absf(v) >= 99.95 else (1 if absf(v) >= 9.995 else 2)
+	var out := String.num(v, places)
+	return out.replace(".", ",") + " " + ["", "B", "Mn", "Mr"][at] if tr else out + ["", "K", "M", "B"][at]
+
+
 func _label(txt: String, c: Color, px := Gothic.TEXT, font: Font = null, wraps := true) -> Label:
 	page.made += 1   # R86
 	var l := Label.new()
@@ -1058,7 +1073,7 @@ func turntable(u: Dictionary, px: Vector2, pose := "stand") -> Control:
 	var h: float = maxf(1.0, float(rig.height))
 	var cam := Camera3D.new()
 	cam.fov = 30.0
-	cam.position = Vector3(0, h * 0.67, h * 2.6)
+	cam.position = Vector3(0, h * 0.8, h * 3.0)   # room for a hat or horns over its height
 	if pose == "stand" and u.has("gear"):   # the hero holds a staff or lantern out to the side: step back so it stays in the frame as it turns
 		cam.position = Vector3(0, h * 0.86, h * 3.1)
 	cam.rotation_degrees.x = -7.0

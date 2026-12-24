@@ -236,60 +236,204 @@ func _acts(list: Array) -> Control:
 
 
 # ------------------------------------------------------------------ the army
+## The six stand big, front row over back row, the Reserve as small faces under them, and the picked one's card beside
+## them all. Sorting and the role lights stay folded behind one button.
 func _army(d: Dictionary, width: float) -> Control:
-	var v := _col()
+	var v := _col(10)
 	if d.has("empty"):
 		v.add_child(_head(d))
 		s._news(d, v)
 		v.add_child(s._label(str(d.empty), Gothic.DIM, Gothic.TEXT))
 		return v
-	var stats := []
-	for st in d.get("stats", []):
-		stats.append(_stat(st))
-	if width >= 560.0:
-		v.add_child(s._head_row(_head(d), stats))
-	else:
-		v.add_child(_head(d))
-		var f := _flow(12)
-		for c in stats:
-			f.add_child(c)
-		v.add_child(f)
-	s._news(d, v)
-	var tools := _row(5)
-	for r in d.get("roles", []):
-		tools.add_child(_role_btn(r))
-	if d.has("raiding"):
-		tools.add_child(s._label("  " + str(d.raiding), Color("e0a040"), Gothic.NOTE, null, false))
+	var right := []
+	if d.has("raiding") and width >= 520.0:
+		right.append(s._label(str(d.raiding), Color("e0a040"), Gothic.NOTE, null, false))
 	if d.has("war"):
-		var sp := Control.new()
-		sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tools.add_child(sp)
-		tools.add_child(s._btn(d.war))
-	v.add_child(tools)
-	var sd := _sides(width)
+		right.append(s._small(s._btn(d.war)))
+	var sort: Button = s._small(s._btn(d.tools.btn))
+	if d.tools.btn.sel:   # open, or a role is lit
+		sort.add_theme_color_override("font_color", Gothic.GOLD)
+	right.append(sort)
+	var head := _row(16)
+	head.add_child(_head(d))
+	head.add_child(_army_might(d.stats))
+	v.add_child(s._head_row(head, right))
+	s._news(d, v)
+	if d.tools.open:
+		v.add_child(_army_tools(d))
+	var sd := _sides(width, 0.5)
 	v.add_child(sd[0])
-	for lane in d.get("lanes", []):
-		sd[1].add_child(_lane(lane, d.lanes, sd[2]))
+	var free := int(d.get("free", 0))
+	for lane in d.lanes:
+		if lane.id in ["f", "b"]:
+			var n := clampi(3 - lane.tiles.size(), 0, free) if lane.id == "f" else free
+			free -= n
+			sd[1].add_child(_army_row(lane, d, n, sd[2]))
+		else:
+			sd[1].add_child(_lane(lane, sd[2]))
 	sd[3].add_child(_card(d.pan, sd[4]))
 	return v
 
 
-func _stat(st: Dictionary) -> Control:   # one of the army's numbers: its sign and the sum, its name on hover
-	var k := str(st.g)
+func _army_might(stats: Array) -> Control:   # the army's strength in one short number; its damage and health, in full, on hover
+	var tip := PackedStringArray()
+	for st in stats:
+		tip.append(str(st.l) + ": " + s.num(st.v) + (("/" + s.num(st.max)) if st.has("max") else ""))
+		if str(st.get("tip", "")) != "":
+			tip.append(str(st.tip))
+	var r := _army_figure(str(stats[0].g), stats[0].v, "\n".join(tip))
+	r.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return r
+
+
+func _army_figure(k: String, n, tip: String) -> Control:   # a sign and a short number
 	var col: Color = s.CMD_COL.get(k, Gothic.BONE)
-	var r := _row(5)
+	var r := _row(6)
 	var g := Control.new()
 	g.custom_minimum_size = Vector2(26, 26)
+	g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	g.draw.connect(func(): s._sign_disc(g, s.CMD_SIGN.get(k, ["own", "gate"]), Vector2(13, 13), 12.0, col))
 	r.add_child(g)
-	r.add_child(s._label(s.num(st.v), col.lightened(0.25), Gothic.TEXT, Gothic.heading_font(), false))
+	r.add_child(s._label(s.short(n), col.lightened(0.25), Gothic.NAME, Gothic.heading_font(), false))
 	_quiet(r)
 	r.mouse_filter = Control.MOUSE_FILTER_STOP
-	var tip := str(st.l)
-	if st.has("max"):
-		tip += " " + s.num(st.v) + "/" + s.num(st.max)
-	r.tooltip_text = Gothic.wrap_tip(tip + (("\n" + str(st.tip)) if str(st.get("tip", "")) != "" else ""))
+	r.tooltip_text = Gothic.wrap_tip(tip)
 	return r
+
+
+func _army_tools(d: Dictionary) -> Control:   # the role lights, then the orders for the army and the Reserve
+	var f := _flow(6)
+	for r in d.roles:
+		f.add_child(_role_btn(r))
+	for x in d.tools.sorts:
+		var r := _row(5)
+		r.add_child(s._label("   " + str(x.h), Gothic.DIM, Gothic.NOTE, null, false))
+		for so in x.tiles:
+			var g := str(so.g)
+			r.add_child(_sign_tile(so, Vector2(36, 32), func(ci, c, col): _sort_glyph(ci, g, c, col)))
+		f.add_child(r)
+	return f
+
+
+func _army_lane_box(id: String) -> PanelContainer:
+	var p := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("1a1410") if id == "f" else Color("13110e")
+	sb.border_color = LANE_COL.get(id, Color("3f3a34"))
+	sb.set_border_width_all(1)
+	sb.border_width_left = 3
+	sb.set_corner_radius_all(3)
+	sb.set_content_margin_all(7)
+	p.add_theme_stylebox_override("panel", sb)
+	return p
+
+
+func _army_row(l: Dictionary, d: Dictionary, free: int, width: float) -> Control:   # a row of the army: who stands in it, then its free places
+	const SEP := 6.0
+	var id := str(l.id)
+	var n: int = maxi(3, l.tiles.size() + free)
+	var cols := n if n <= 4 else 3
+	var w := minf(168.0, floorf((width - 18.0 - SEP * (cols - 1)) / cols))
+	var p := _army_lane_box(id)
+	var v := _col(5)
+	p.add_child(v)
+	var ask := d.has("ask")
+	v.add_child(s._label(str(d.ask) if ask and id == "f" else str(l.name), Gothic.GOLD if ask and id == "f" else Gothic.BONE, Gothic.TEXT, Gothic.heading_font(), false))
+	var g := GridContainer.new()
+	g.columns = cols
+	g.add_theme_constant_override("h_separation", int(SEP))
+	g.add_theme_constant_override("v_separation", int(SEP))
+	if l.tiles.is_empty() and free == 0:
+		g.custom_minimum_size.y = 40
+	v.add_child(g)
+	for t in l.tiles:
+		g.add_child(_army_big(t, w))
+	for k in free:
+		g.add_child(_army_vacant(w, str(d.free_tip)))
+	_army_dragged(p, g, l)
+	return p
+
+
+func _army_vacant(w: float, tip: String) -> Control:   # a place where no one stands
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(w, w + 30.0)
+	c.mouse_filter = Control.MOUSE_FILTER_PASS
+	c.tooltip_text = Gothic.wrap_tip(tip)
+	c.draw.connect(func():
+		var r := Rect2(Vector2(1, 1), c.size - Vector2(2, 2))
+		c.draw_rect(r, Color(0.04, 0.03, 0.03, 0.6))
+		var k := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
+		for i in 4:
+			c.draw_dashed_line(k[i], k[(i + 1) % 4], Color("4a4238"), 1.5, 6.0)
+		var o := c.size * 0.5
+		c.draw_line(o - Vector2(9, 0), o + Vector2(9, 0), Color("5a5044"), 2.0)
+		c.draw_line(o - Vector2(0, 9), o + Vector2(0, 9), Color("5a5044"), 2.0))
+	return c
+
+
+## One of the six: its picture as big as the tile, its name and level under it. The rest shows only when it matters: a
+## wound's bar, a choice that waits, a raid tonight.
+func _army_big(t: Dictionary, w: float) -> Button:
+	var b := _press_btn(t, Vector2(w, w + 30.0))
+	var px := int(w - 18.0)
+	var fr := _quiet(main._pic_frame(t.get("ic", {}), px))
+	fr.position = Vector2(5, 5)
+	b.add_child(fr)
+	s._over_label(b, str(t.name), Gothic.GOLD if t.get("sel", false) else Gothic.BONE, Gothic.TEXT, Rect2(4, w + 2.0, 0, 22), Gothic.heading_font()).text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	b.add_child(_army_marks(t, w, w - 4.0, 12.0))
+	if bool(t.get("dim", false)) or float(t.hp) <= 0.0:
+		_army_shade(b)
+	return b
+
+
+func _army_mini(t: Dictionary, w: float) -> Button:   # one of the Reserve, or of those who wait: only its picture and signs
+	var b := _press_btn(t, Vector2(w, w))
+	var fr := _quiet(main._pic_frame(t.get("ic", {}), int(w - 14.0)))
+	fr.position = Vector2(3, 3)
+	b.add_child(fr)
+	b.add_child(_army_marks(t, w, w - 3.0, 8.0))
+	if bool(t.get("dim", false)) or float(t.hp) <= 0.0:
+		_army_shade(b)
+	return b
+
+
+func _army_shade(b: Button) -> void:
+	for c in b.get_children():
+		c.modulate = Color(0.5, 0.48, 0.46)
+
+
+func _army_marks(t: Dictionary, w: float, foot: float, r: float) -> Control:   # what lies over a picture that ends at `foot`: role, level, and what is out of the ordinary
+	var hf := Gothic.heading_font()
+	var over := Control.new()
+	over.set_anchors_preset(Control.PRESET_FULL_RECT)
+	over.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var role := str(t.get("role", ""))
+	var rc: Color = s.ROLE_COL.get(role, Gothic.DIM)
+	var px := Gothic.TEXT if r > 10.0 else Gothic.NUM
+	over.draw.connect(func():
+		s._sign_disc(over, _role_sign(role), Vector2(r + 5.0, r + 5.0), r, rc)
+		var lv := str(int(t.get("lvl", 0)))
+		var at := Vector2(w - 9.0 - hf.get_string_size(lv, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x, foot - 6.0)
+		over.draw_string_outline(hf, at, lv, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 6, Color("0b0908"))
+		over.draw_string(hf, at, lv, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Gothic.BONE)
+		var c := Vector2(w - r - 5.0, r + 5.0)
+		if t.get("swap", false):
+			over.draw_circle(c, r, Color("0b0908"))
+			_order_glyph(over, "swap", c, Gothic.GOLD)
+		elif t.get("pend", false):   # a choice waits on its card
+			over.draw_circle(c, r, Gothic.GOLD)
+			over.draw_string(hf, c + Vector2(-r, px * 0.36), "!", HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, px, Color("1a120a"))
+		elif str(t.get("out", "")) != "":   # it raids tonight
+			over.draw_circle(c, r, Color("0b0908"))
+			s.match_sign(over, "rec", "hit", c, r * 0.7, Color("e0a040"))
+		elif t.get("cmdr", false):   # the commander's crown
+			over.draw_circle(c, r, Color("0b0908"))
+			s._ws_glyph(over, "cr", c, r * 0.6, Gothic.GOLD)
+		var f := clampf(float(t.hp) / maxf(1.0, float(t.maxHp)), 0.0, 1.0)
+		if f < 0.995:   # wounded
+			over.draw_rect(Rect2(6, foot - 4.0, w - 12.0, 5), Color("0c0a08"))
+			over.draw_rect(Rect2(7, foot - 3.0, (w - 14.0) * f, 3), s._hp_col(t)))
+	return over
 
 
 func _role_btn(r: Dictionary) -> Button:   # a role: its sign and how many; pressed, only they stay lit
@@ -312,45 +456,68 @@ func _role_btn(r: Dictionary) -> Button:   # a role: its sign and how many; pres
 
 const LANE_COL := {"f": Color("6a3a2a"), "b": Color("3f3a34"), "r": Color("3f4a3a"), "w": Color("8a4a1e")}
 
-func _lane(l: Dictionary, lanes: Array, width: float) -> Control:   # a row of the army (or the Reserve, or those who wait): faces that can be dragged across
-	var id := str(l.id)
-	var p := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("1a1410") if id == "f" else Color("13110e")
-	sb.border_color = LANE_COL.get(id, Color("3f3a34"))
-	sb.set_border_width_all(1)
-	sb.border_width_left = 3
-	sb.set_corner_radius_all(3)
-	sb.set_content_margin_all(7)
-	p.add_theme_stylebox_override("panel", sb)
+func _lane(l: Dictionary, width: float) -> Control:   # the Reserve, or those who wait: one strip of small faces
+	var p := _army_lane_box(str(l.id))
 	var v := _col(5)
 	p.add_child(v)
-	var name := str(l.name) + " · " + str(int(l.n)) + ("/%d" % int(l.max) if l.has("max") else "")
-	var sorts := []
-	for so in l.get("sorts", []):
-		var g := str(so.g)
-		sorts.append(_sign_tile(so, Vector2(28, 22), func(ci, c, col): _sort_glyph(ci, g, c, col)))
-	var h: Label = s._label(name, Color("e0a040") if l.get("bad", false) else Gothic.BONE, Gothic.TEXT, Gothic.heading_font(), false)
-	v.add_child(s._head_row(s._head_hint(h, str(l.get("q", ""))), sorts))
-	var tiles: Array = l.get("tiles", [])
-	var grid := _faces(tiles, width - 16.0)
-	grid.custom_minimum_size.y = 34 if tiles.is_empty() else 90
-	v.add_child(grid)
-	# dragging a face from one lane to another is the press its card's order makes
+	var name := str(l.name) + "  " + str(int(l.n)) + ("/%d" % int(l.max) if l.has("max") else "")
+	v.add_child(s._head_hint(s._label(name, Color("e0a040") if l.get("bad", false) else Gothic.BONE, Gothic.TEXT, Gothic.heading_font(), false), str(l.get("q", ""))))
+	const SEP := 5.0
+	var room := width - 18.0
+	var cols := clampi(int((room + SEP) / (54.0 + SEP)), 1, 6)
+	var w := minf(76.0, floorf((room - SEP * (cols - 1)) / cols))
+	var g := GridContainer.new()
+	g.columns = cols
+	g.add_theme_constant_override("h_separation", int(SEP))
+	g.add_theme_constant_override("v_separation", int(SEP))
+	g.custom_minimum_size.y = 34
+	for t in l.tiles:
+		g.add_child(_army_mini(t, w))
+	v.add_child(g)
+	_army_dragged(p, g, l)
+	return p
+
+
+## Dragging a face from one lane to another is the press its card's order makes; dropped on a face, with no room there,
+## the two change places.
+func _army_dragged(p: Control, grid: Control, l: Dictionary) -> void:
+	var id := str(l.id)
+	var tiles: Array = l.tiles
 	var can := func(_at, x) -> bool: return x is Dictionary and x.has("lane") and _way(str(x.lane), id) != "" and (bool(l.room) or str(x.lane) + id in ["fb", "bf"])
 	var drop := func(_at, x) -> void: _move(x, id)
 	p.set_drag_forwarding(Callable(), can, drop)
-	for i in tiles.size():
+	for i in grid.get_child_count():
+		var b: Control = grid.get_child(i)
+		if i >= tiles.size():   # a free place
+			b.set_drag_forwarding(Callable(), can, drop)
+			continue
 		var t: Dictionary = tiles[i]
-		var b: Button = grid.get_child(i)
+		var trade := func(x) -> String:   # the swap's own "army|reserve", "" if these two cannot
+			if not (x is Dictionary and x.has("lane")) or bool(l.room) or t.wall:
+				return ""
+			if x.lane == "r" and id in ["f", "b"]:
+				return str(t.uid) + "|" + str(x.uid)
+			return str(x.uid) + "|" + str(t.uid) if id == "r" and x.lane in ["f", "b"] else ""
 		b.set_drag_forwarding(func(_at):
 			if t.wall:
 				return null
-			var prev: Control = main._pic_frame(t.get("ic", {}), 50)
+			var prev: Control = main._pic_frame(t.get("ic", {}), 64)
 			prev.modulate.a = 0.8
 			b.set_drag_preview(prev)
-			return {"uid": t.uid, "lane": id, "row": t.row}, can, drop)
-	return p
+			return {"uid": t.uid, "lane": id, "row": t.row},
+			func(at, x) -> bool: return can.call(at, x) or trade.call(x) != "",
+			func(at, x) -> void:
+				var k: String = trade.call(x)
+				if k != "":
+					_army_trade(k, str(t.row if id == "r" else x.row), str(x.lane) if id == "r" else id)
+				else:
+					drop.call(at, x))
+
+
+func _army_trade(k: String, row: String, to: String) -> void:   # the Reserve's one takes the other's place, and its row
+	await main._press("swap", k)
+	if row != to:
+		await main._press("mrow", k.get_slice("|", 1))
 
 
 func _way(from: String, to: String) -> String:   # the press that takes a minion from one lane to another
@@ -381,40 +548,45 @@ func _sort_glyph(ci: CanvasItem, g: String, c: Vector2, col: Color) -> void:
 			ci.draw_rect(Rect2(c + Vector2(-8 + i * 6, -6 + i * 4), Vector2(4, 12 - i * 4)), col)
 
 
-func _card(m: Dictionary, width: float) -> Control:   # the picked minion
+func _card(m: Dictionary, width: float) -> Control:   # the picked minion: its body, who it is, what it can be told; what it carries; what else there is to read
 	var pl := _plate(width)
 	var v: VBoxContainer = pl[1]
 	var w: float = pl[2]
-	var top := _row(12)
+	v.add_theme_constant_override("separation", 10)
+	var top := _row(14)
 	v.add_child(top)
 	var body := {}
 	for u in main.state.get("army", []):
 		if str(u.get("key", "")) == "m" + str(m.uid):
 			body = u
-	var pic: Control = s.turntable(body, Vector2(104, 138)) if not body.is_empty() and main.arena.figure_style == "models" else main._pic_frame(m.get("ic", {}), 96)
+	var pic: Control = s.turntable(body, Vector2(118, 156)) if not body.is_empty() and main.arena.figure_style == "models" else main._pic_frame(m.get("ic", {}), 110)
 	pic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	top.add_child(pic)
-	var who := _col(3)
+	var who := _col(5)
 	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(who)
 	var nm: Label = s._label(str(m.name), Gothic.GOLD, Gothic.HEAD, Gothic.heading_font(), false)
 	nm.clip_text = true
 	nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	nm.tooltip_text = Gothic.wrap_tip(str(m.name) + ", " + str(m.title))
+	nm.mouse_filter = Control.MOUSE_FILTER_PASS
 	who.add_child(nm)
-	who.add_child(s._label(str(m.title), Gothic.DIM, Gothic.NOTE))
+	var role := str(m.role)
 	var rr := _row(7)
 	rr.add_child(s._label(str(m.rank), s._rank_col(int(m.ri)), Gothic.NAME, Gothic.heading_font(), false))
-	var role := str(m.role)
 	rr.add_child(s._sign_box(_role_sign(role), 20, s.ROLE_COL.get(role, Gothic.DIM)))
-	rr.add_child(s._label(str(m.role_l), s.ROLE_COL.get(role, Gothic.DIM), Gothic.NOTE, null, false))
-	who.add_child(rr)
-	who.add_child(_meter(main.T("HP"), float(m.hp) / float(m.maxHp), s._hp_col(m), s.num(m.hp) if m.hp >= m.maxHp else s.num(m.hp) + "/" + s.num(m.maxHp)))
-	who.add_child(_meter(str(m.lv_w), float(m.xp), Color("8a7a4a"), str(m.atk_w) + " " + s.num(m.atk), str(m.xp_tip)))
+	rr.add_child(s._label(str(m.role_l), s.ROLE_COL.get(role, Gothic.DIM), Gothic.TEXT, null, false))
 	if not m.tags.is_empty():
-		who.add_child(s._label(" · ".join(PackedStringArray(m.tags)), Gothic.DIM, Gothic.NOTE))
-	# what it can be told
+		rr.add_child(s._label(" · ".join(PackedStringArray(m.tags)), Gothic.DIM, Gothic.NOTE, null, false))
+	who.add_child(rr)
+	var fig := _row(18)
+	fig.add_child(_army_figure("dmg", m.atk, str(m.atk_w) + " " + s.num(m.atk)))
+	fig.add_child(_army_figure("hp", m.hp, main.T("HP") + " " + s.num(m.hp) + "/" + s.num(m.maxHp)))
+	who.add_child(fig)
+	who.add_child(_meter(str(m.lv_w), float(m.xp), Color("8a7a4a"), "", str(m.xp_tip) + (("\n" + str(m.evo.t) + "\n" + str(m.evo.tip)) if m.has("evo") else "")))
+	var ords: Array = m.get("orders", [])
 	var ord := _row(5)
-	for o in m.get("orders", []):
+	for o in ords:
 		var g := str(o.g)
 		var b := _sign_tile(o, Vector2(0, 46), func(ci, c, col): _order_glyph(ci, g, c, col), str(o.label))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -422,9 +594,6 @@ func _card(m: Dictionary, width: float) -> Control:   # the picked minion
 	v.add_child(ord)
 	if m.has("rest"):
 		s.page.render(v, m.rest, w)
-	if m.has("swap"):
-		v.add_child(s._sub(str(m.swap.h)))
-		v.add_child(_faces(m.swap.tiles, w, 66.0))
 	for c in m.get("choices", []):
 		v.add_child(s._sub_q(str(c.h), str(c.q)))
 		var r := _row(6)
@@ -433,12 +602,14 @@ func _card(m: Dictionary, width: float) -> Control:   # the picked minion
 		v.add_child(r)
 	if not m.chips.is_empty():
 		v.add_child(_chips(m.chips))
-	if m.has("evo"):
-		v.add_child(_meter(str(m.evo.t), float(m.evo.f), Gothic.GOLD.darkened(0.2), "", str(m.evo.tip)))
+	# what it carries, then what else there is to read
+	var things := []
 	if m.has("charm"):
-		_worn(m.charm, v, w)
+		things.append(m.charm.place)
 	if m.has("gear"):
-		_gear(m.gear, v, w)
+		things += m.gear.slots
+	if not things.is_empty():
+		v.add_child(s._shelf(things, w, 80.0, 44.0))
 	var tabs := _row(5)
 	for t in m.get("tabs", []):
 		var b: Button = s._small(s._btn(t))
@@ -447,6 +618,10 @@ func _card(m: Dictionary, width: float) -> Control:   # the picked minion
 			b.add_theme_color_override("font_color", Gothic.GOLD)
 		tabs.add_child(b)
 	v.add_child(tabs)
+	if m.has("charm") and m.charm.open:
+		_worn(m.charm, v, w)
+	if m.has("gear"):
+		_gear(m.gear, v, w)
 	if m.has("det"):
 		s.page.render(v, m.det, w)
 	return pl[0]
@@ -493,9 +668,10 @@ func _worn(c: Dictionary, v: Container, w: float) -> void:   # its charm, and th
 		var off: Button = s._small(s._btn(c.worn.off))
 		r.add_child(off)
 		v.add_child(r)
-	else:
+	if c.has("none") or c.has("go"):
 		var r := _row(10)
-		r.add_child(s._label(str(c.none), Gothic.DIM, Gothic.NOTE, null, false))
+		if c.has("none"):
+			r.add_child(s._label(str(c.none), Gothic.DIM, Gothic.NOTE, null, false))
 		if c.has("go"):
 			r.add_child(s._small(s._btn(c.go)))
 		v.add_child(r)
@@ -503,9 +679,10 @@ func _worn(c: Dictionary, v: Container, w: float) -> void:   # its charm, and th
 		v.add_child(s._shelf(c.pouch, w, 80.0, 36.0))
 
 
-func _gear(g: Dictionary, v: Container, w: float) -> void:   # a gear-bearer's three places, and the bag for the open one
+func _gear(g: Dictionary, v: Container, w: float) -> void:   # the bag, for the place of a gear-bearer that is open
+	if not g.slots.any(func(t): return t.get("sel", false)):
+		return
 	v.add_child(s._sub_q(str(g.h) + ("  ·  %s +%s  ·  %s +%s" % [main.T("ATK"), s.num(g.atk), main.T("HP"), s.num(g.hp)] if float(g.atk) + float(g.hp) > 0.0 else ""), str(g.q)))
-	v.add_child(s._shelf(g.slots, w, 92.0, 40.0))
 	if g.has("take"):
 		v.add_child(s._small(s._btn(g.take)))
 	if g.has("none"):

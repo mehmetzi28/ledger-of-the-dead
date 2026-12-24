@@ -75,8 +75,8 @@ static func army_html() -> String:
 	var R := _list("reserve")
 	var W := _list("waiting")
 	var res_on := J.t(L_GamePhasesTown.reserveOpen())
-	var o := {"title": tx("Army"), "n": int(J.n(L_GameSkillsMarket.armyUsed())), "max": int(J.n(L_GamePlayer.slots())), "lanes": [],
-		"q": tx("Press a minion to open its card. Drag it to the other row, or to and from the Reserve. Front rows take the blows.")}
+	var o := {"title": tx("Army"), "n": int(J.n(L_GameSkillsMarket.armyUsed()) - J.n(L_GameSkillsMarket.raidHeld(false))), "max": int(J.n(L_GamePlayer.slots())), "lanes": [],
+		"q": tx("Press a minion to open its card. Drag it to the other row, or to and from the Reserve. Front rows take the blows.")}   # those out on a raid are counted apart, on the War table's button
 	var rn := int(J.n(L_GameSkillsMarket.raidN()))
 	if A.is_empty() and R.is_empty() and W.is_empty():
 		o["empty"] = tx("No one answers you yet. Win a room, then raise what fell.")
@@ -114,6 +114,7 @@ static func army_html() -> String:
 	for want in [_ui("rename"), _ui("swap"), _ui("asel")]:
 		if sel == null and want != null: sel = J.mc_find(all, func(m = null): return J.eq(J.g(m, "uid"), want))
 	if sel == null: sel = all[0]
+	var swap = sel if R.has(sel) and J.eq(_ui("swap"), J.g(sel, "uid")) else null
 	var tile := func(m, lane: String) -> Dictionary:
 		var t := _face(m)
 		t["a"] = "apick"
@@ -121,6 +122,10 @@ static func army_html() -> String:
 		t["lane"] = lane
 		t["row"] = J.s(L_GameGateRules.rowOf(m))
 		t["sel"] = J.eq(J.g(m, "uid"), J.g(sel, "uid"))
+		if swap != null and lane in ["f", "b"]:   # the Reserve's minion waits for the one to change places with
+			t["a"] = "swap"
+			t["k"] = t.uid + "|" + J.s(J.g(swap, "uid"))
+			t["swap"] = true
 		t["dim"] = (only != "" and t.role != only) or (armed and not J.t(J.g(m, "armed")))
 		t["pend"] = J.t(L_GameSkillsMarket.markPend(m)) or J.t(L_GameArmy.mspecPend(m))
 		t["cmdr"] = J.t(L_GameSkillsMarket.isCommander(m))
@@ -131,18 +136,28 @@ static func army_html() -> String:
 		if t.pend: tip.append(tx("A choice waits on its card"))
 		if out.has(t.uid): tip.append(tx("Raids tonight") + ": " + t.out)
 		if t.wall: tip.append(tx("Bound to the wall"))
+		if t.has("swap"): tip.append(tx("Swap with") + ": " + J.s(J.g(swap, "nick")))
 		t["tip"] = "\n".join(tip)
 		return t
 	var sorts := func(a: String) -> Array:
 		return J.to_array(J.call_static("Object", "keys", [L_GamePhasesTown.ARMY_SORTS])).map(func(k): return {"a": a, "k": J.s(k), "g": J.s(k), "tip": tx("Order") + ": " + tx(J.gi(L_GamePhasesTown.ARMY_SORTS, k))})
 	for row in [["f", "Front row"], ["b", "Back row"]]:
 		var L_ := A.filter(func(m): return J.eq(L_GameGateRules.rowOf(m), row[0]))
-		o.lanes.append({"id": row[0], "name": tx(row[1]), "n": L_.size(), "room": J.t(L_GamePhasesTown.armyRoom()), "tiles": L_.map(func(m): return tile.call(m, row[0])), "sorts": sorts.call("asort") if row[0] == "f" and A.size() > 1 else []})
+		o.lanes.append({"id": row[0], "name": tx(row[1]), "n": L_.size(), "room": J.t(L_GamePhasesTown.armyRoom()), "tiles": L_.map(func(m): return tile.call(m, row[0]))})
 	if res_on:
-		o.lanes.append({"id": "r", "name": tx("Reserve"), "n": R.size(), "max": int(J.n(L_GamePhasesTown.reserveMax())), "room": J.t(L_GamePhasesTown.reserveRoom()), "tiles": R.map(func(m): return tile.call(m, "r")), "sorts": sorts.call("rsort") if R.size() > 1 else [],
+		o.lanes.append({"id": "r", "name": tx("Reserve"), "n": R.size(), "max": int(J.n(L_GamePhasesTown.reserveMax())), "room": J.t(L_GamePhasesTown.reserveRoom()), "tiles": R.map(func(m): return tile.call(m, "r")),
 			"q": tx("Places for minions you keep but do not take along. They do not fight, take damage or earn XP, and keep their gear. Moving one in or out is free, in town.")})
+	o["free"] = maxi(0, int(J.n(L_GamePlayer.slots()) - J.n(L_GameSkillsMarket.armyUsed())))
+	o["free_tip"] = tx("A free place: raise what fell in a won room, or bring one from the Reserve.")
+	if swap != null: o["ask"] = tx("Swap with") + ": " + J.s(J.g(swap, "nick"))
+	# the role lights and the orders to sort by, folded until asked for
+	var open := L_Screens._picked("army", ["", "tools"]) == "tools"
+	o["tools"] = {"open": open, "btn": {"a": "mkpick", "k": "army|" + ("" if open else "tools"), "on": true, "sel": open or only != "" or armed, "label": tx("Sort"), "tip": tx("Put the army or the Reserve in order, or light one role")}, "sorts": []}
+	if open:
+		for x in [["Army", "asort", A], ["Reserve", "rsort", R]]:
+			if x[2].size() > 1: o.tools.sorts.append({"h": tx(x[0]), "tiles": sorts.call(x[1])})
 	if not W.is_empty():   # first: they need a place
-		o.lanes.push_front({"id": "w", "name": tx("Waiting"), "n": W.size(), "room": false, "tiles": W.map(func(m): return tile.call(m, "w")), "sorts": [], "bad": true,
+		o.lanes.push_front({"id": "w", "name": tx("Waiting"), "n": W.size(), "room": false, "tiles": W.map(func(m): return tile.call(m, "w")), "bad": true,
 			"q": tx("Back from a raid, with no room in your army or the Reserve. Make room, or let one go.")})
 	o["pan"] = _card(sel, "r" if R.has(sel) else ("w" if W.has(sel) else J.s(L_GameGateRules.rowOf(sel))), tile.call(sel, "").get("out", ""))
 	return _done("aboard", o)
@@ -207,7 +222,14 @@ static func _card(m, lane: String, out: String) -> Dictionary:   # the picked mi
 			t["k"] = uid + "|" + str(i)
 			t["on"] = true
 			cm.pouch.append(t)
-		if P_.is_empty() and not J.t(c): cm["go"] = {"a": "tab", "k": "charms", "on": true, "label": tx("Make one")}
+		if P_.is_empty(): cm["go"] = {"a": "tab", "k": "charms", "on": true, "label": tx("Make one")}
+		var worn: Dictionary = cm.get("worn", {})
+		cm["open"] = J.eq(_ui("mtab"), "charm")
+		cm["place"] = {"a": "mtab", "k": "charm", "on": true, "sel": cm.open, "name": worn.get("name", cm.h), "off": worn.is_empty(), "tip": worn.get("tip", tx("No charm"))}
+		if worn.is_empty(): cm.place["g"] = ["hf", "gear:relic"]
+		else:
+			cm.place["ic"] = worn.ic
+			if worn.has("tier"): cm.place["tier"] = worn.tier
 		o["charm"] = cm
 	if J.t(J.g(m, "armed")): o["gear"] = _gear(m, uid)
 	# orders
@@ -230,13 +252,6 @@ static func _card(m, lane: String, out: String) -> Dictionary:   # the picked mi
 	var conf := J.eq(_ui("confirm"), J.g(m, "uid"))
 	ord.append({"a": "release", "k": uid, "g": "free", "label": tx("Sure?" if conf else "Release"), "on": true, "warn": conf, "tip": tx("Press again to release" if conf else "Release")})
 	o["orders"] = ord
-	if lane == "r" and J.eq(_ui("swap"), J.g(m, "uid")):
-		o["swap"] = {"h": tx("Swap with"), "tiles": _list("army").map(func(x):
-			var t := _face(x)
-			t["a"] = "swap"
-			t["k"] = t.uid + "|" + uid
-			t["tip"] = t.name + ", " + t.title
-			return t)}
 	if J.eq(_ui("rename"), J.g(m, "uid")) and lane != "w":
 		var typed = _ui("rn")
 		o["rest"] = L_Screens._tree("<div class=\"rn-row\"><input id=\"rn\" class=\"rn-in\" maxlength=\"" + J.s(L_GamePhasesTown.NICK_MAX) + "\" value=\"" + J.s(L_GamePhasesTown.cleanNick(J.g(m, "nick") if typed == null else typed)) + "\" aria-label=\"New name for " + J.s(J.g(m, "nick")) + "\"><button class=\"btn small primary\" data-a=\"rename\" data-k=\"" + uid + "\">Save</button><button class=\"btn small\" data-a=\"renamex\">Cancel</button></div>")
