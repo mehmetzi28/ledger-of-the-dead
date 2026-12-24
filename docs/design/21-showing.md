@@ -1,9 +1,37 @@
 # Ready to show, and private
 
-Round 9's showing part (2026-12-24): a draft trailer and a draft store page, both made only from the game. Nothing of it
-is uploaded to a store or a video site: Mehmet decides if and when (see the rules in [README](README.md)).
+A draft trailer and a draft store page. Nothing of it is uploaded to a store or a video site: Mehmet decides if and when
+(see the rules in [README](README.md)). There are two films: the **trailer**, scripted scenes made in Blender with our own
+models, and the older **film of the game itself**, which a store needs beside it.
 
-## The trailer
+## The trailer: scripted scenes
+
+Mehmet on the first trailer, cut from play (2026-12-24): "This looks like shit. Use Nolan-like cinematography. Use
+Nolan-like music. The footage not have to be ingame. You can just use scripted scenes."
+
+`godot/dev/film/` makes it: 21 shots, 91 seconds, 2.39:1 at 24 frames a second.
+
+```
+export FILM=build/film HAND=la-belle-aurore.woff MUSIC=folder/with/the/mp3s   # needs bpy (5.3), Pillow, ffmpeg
+python3 godot/dev/film/bodies_tall.py                       # the bodies at a man's proportions
+python3 godot/dev/film/page.py                              # the book's page of names
+python3 godot/dev/film/shots.py $FILM/st 40 4 s02 l08:.3    # a quick still of a shot, at a share of its length
+python3 godot/dev/film/shots.py film $FILM/f 67 s01 s02     # all frames of these shots that are not there yet
+bash godot/dev/film/cut.sh seg s02:168                      # grade a finished shot (its frames at 24 a second)
+bash godot/dev/film/music.sh && bash godot/dev/film/cut.sh  # the sound, then the whole film
+```
+
+- **The look**: people are dark shapes against one big cold light in mist, and the lantern is the only warm thing. The camera
+  moves slowly and evenly; the world is huge and the person small. Fast cuts come only after the drop. Few words.
+- **Bodies**: `bodies_tall.py` builds them without `squat` (the game's large heads), as they were first drawn.
+- **Time**: about 7 seconds a frame on 4 cores without a graphics card, two to three hours in all. Slow shots are rendered at 12 frames a
+  second and filled in to 24; fast ones have every frame and motion blur. A run that stops goes on where it was.
+- **Cuts follow the music**: hits at 13.5, 21, 28.5 and 36 s, silence at 52.4, the drop at 54.4, the end at 73.1.
+- **Music**: "Monomyth: The Encounter" and "Time and Space" by Scott Buckley (CC BY 4.0; films are fine, the credit is on the last
+  card), and the game's CC0 sounds.
+- **The story**: it never shows or names Linnet ([15-story](systems/15-story.md)); it asks who you were, before the book.
+
+## The film of the game itself
 
 `godot/dev/film.gd` films one clip from the real game with Godot's movie writer; `godot/dev/trailer.py` films them all and
 cuts them (the order, the captions and the music are the tables at its top).

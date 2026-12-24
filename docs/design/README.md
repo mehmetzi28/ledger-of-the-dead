@@ -19,7 +19,7 @@ rounds live in [history/](history/), so the pages stay short enough to read befo
 | [06-idea-catalogue.md](06-idea-catalogue.md) | Every add, improve and connect idea per system, with its round or "free" | When looking for a ride-along |
 | [07-godot.md](07-godot.md) | The engine: the rules side and the client, where each thing is drawn, speed, rules for engine work | Before any round: it says what "done" means in Godot |
 | [08-art.md](08-art.md) | Art direction: palette, the CC0 packs (KayKit and Quaternius) and who wears what, the recolour recipe, art rounds A1-A5, A3b and Q1, open art work | Before touching anything you can see |
-| [21-showing.md](21-showing.md) | The draft trailer and store page: how they are made from the game, what they may use | Before filming or showing anything |
+| [21-showing.md](21-showing.md) | The draft trailer and store page: how the scripted film and the film of play are made, what they may use | Before filming or showing anything |
 | [rounds/](rounds/) | The design spec of each round R1-R46 as built: rules, numbers, content, save fields, UI, tests, bot policy | When a round touches a system one of them built |
 | [history/](history/) | The full roadmap R0-R99, the port diary, the connection audits, every balance measurement to R41, and the single systems page as it was on 2026-12-14 | When you need to know why something is the way it is |
 
