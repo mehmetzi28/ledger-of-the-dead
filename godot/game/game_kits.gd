@@ -13,6 +13,7 @@ const L_GameBrew = preload("res://game/game_brew.gd")
 const L_GameData = preload("res://game/game_data.gd")
 const L_GameGarden = preload("res://game/game_garden.gd")
 const L_GameGateRules = preload("res://game/game_gate_rules.gd")
+const L_GameKeep = preload("res://game/game_keep.gd")
 const L_GameMap = preload("res://game/game_map.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GameProgression = preload("res://game/game_progression.gd")
@@ -494,6 +495,7 @@ static func echoRoom() -> void:
 		m.erase("mkU")
 		m.erase("amU")
 	L_GameArmy.mfRoom()
+	L_GameKeep.room()
 
 const ECHO_TXT := {
 	"shield": "Every second turn it wards your most hurt minion for 9% of its own max HP.",
@@ -515,7 +517,7 @@ const ECHO_TXT := {
 }
 
 static func echoTxt(k = null) -> String:   # a kit with no echo (the abbey's Unwritten and Recitation) reads as none
-	return ECHO_TXT.get(k, "")
+	return L_GameKeep.says(k) if L_GameKeep.THINGS.has(k) else ECHO_TXT.get(k, "")
 
 # ------------------------------------------------------------------ sweeping a gate far below you
 static func sweepOk(di = null) -> bool:

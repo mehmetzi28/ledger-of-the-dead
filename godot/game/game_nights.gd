@@ -8,6 +8,7 @@ const L_GameData = preload("res://game/game_data.gd")
 const L_GameFaithStory = preload("res://game/game_faith_story.gd")
 const L_GameForge = preload("res://game/game_forge.gd")
 const L_GameGateRules = preload("res://game/game_gate_rules.gd")
+const L_GameKeep = preload("res://game/game_keep.gd")
 const L_GameLastPage = preload("res://game/game_last_page.gd")
 const L_GameMap = preload("res://game/game_map.gd")
 const L_GameModes = preload("res://game/game_modes.gd")
@@ -600,6 +601,7 @@ static func finish(e: Dictionary) -> void:
 		r["gained"] = J.n(r.gained) + xp
 		r["ups"] = J.n(r.ups) + J.n(L_GamePlayer.addXp(xp))
 		_keep(di, lines)
+		L_GameKeep.night_won(di, lines)
 	elif how == "home":
 		r["fled"] = true
 	for m in S_.army:
