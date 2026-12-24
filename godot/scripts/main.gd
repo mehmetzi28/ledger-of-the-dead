@@ -2059,9 +2059,7 @@ func _boss_card(nm: String) -> void:
 	_card = Control.new()
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_card.size = Vector2(w, 190)
-	var top := _ui.size.y * 0.2
-	if _guide != null:
-		top = maxf(top, _guide.card_bottom() + 10.0)
+	var top := minf(_ui.size.y * 0.64, _vitals.position.y - 170.0)   # under the boss, never over its face
 	_card.position = Vector2((room_w - w) / 2.0, top)
 	_ui.add_child(_card)
 	var band := TextureRect.new()   # the band: dark in the middle, gone at both ends
