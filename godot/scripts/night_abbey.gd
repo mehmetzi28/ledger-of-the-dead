@@ -158,6 +158,7 @@ func _room_masks(r: Node3D, _i: int) -> void:
 	var fresh := _own("abb_mask", Vector3(3.7, 1.42, -2.55), 0.0, 1.5, r)
 	if fresh:
 		fresh.name = "Fresh"
+		fresh.set_meta("secret", true)
 	_candles(Vector3(2.9, 0, -2.2), 4, r)
 	_candles(Vector3(4.7, 0, -2.2), 3, r)
 	_light_on(Vector3(3.7, 1.9, -1.6), Color("ffd8a0"), 4.2, 1.2, r)
