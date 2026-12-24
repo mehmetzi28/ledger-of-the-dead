@@ -148,7 +148,8 @@ static func act(r: RefCounted, k: String, m: Dictionary) -> Array:
 		"tear2": return [["You walk round it. For three steps you have two shadows."]]
 		"ring2": return [["It lowers its arms, and goes on waiting."]]
 		"cellar2": return [["You put a finger on your lips. So do they."]]
-	return [["You leave it as it is."]]
+		"brazier2", "stone2", "grave2", "camp2", "altar2": return [["You leave it as it is."]]
+	return []   # a fight: nothing to say before it
 
 
 ## Out on the other side: a room of the plan you have not seen, or one you have.

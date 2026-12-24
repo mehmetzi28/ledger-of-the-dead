@@ -57,7 +57,7 @@ static func _top() -> void:
 		J.fcall(ok, [s.at in range(1, 8) and s.steps == 1, "through the tear"])
 		s = down.call("ring")
 		J.fcall(eq, [s.choose(1).size(), 0, "nothing to bet"])
-		s.choose(0)
+		J.fcall(eq, [s.choose(0).size(), 0, "straight into the fight"])
 		J.fcall(eq, [str([s.fight.foes.size(), s.fight.foes[0].elite]), str([1, true])])
 		s.fought({"how": "won", "turns": 3, "hp": {}})
 		s.body("raise")
