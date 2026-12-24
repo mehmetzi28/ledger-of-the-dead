@@ -296,6 +296,8 @@ static func foeUnit(e = null):
 	else: J.sk(o, "aim", (J.s(J.g((e.get("it") if e is Dictionary else J.g(e, "it")), "t")) if (J.t((e.get("it") if e is Dictionary else J.g(e, "it"))) and (J.g((e.get("it") if e is Dictionary else J.g(e, "it")), "t") != null)) else null))
 	if o is Dictionary: o["charging"] = (not not J.t((e.get("charging") if e is Dictionary else J.g(e, "charging"))))
 	else: J.sk(o, "charging", (not not J.t((e.get("charging") if e is Dictionary else J.g(e, "charging")))))
+	var ch = L_GameGateRules.chargeInfo(e)
+	if ch is Dictionary: o["gather"] = {"txt": tx(ch.name), "tip": J.s(tx(J.g(J.gi(L_GameGateRules.BOSS_ABIL, ch.mv), "desc"))) + ("" if ch.mv in ["sunder", "edict", "wail"] else " " + J.s(tx(ch.hint)) + ".")}   # what it gathers for and what answers it
 	if o is Dictionary: o["reach"] = L_GameKits.reachable(e)
 	else: J.sk(o, "reach", L_GameKits.reachable(e))
 	if o is Dictionary: o["rival"] = (not not J.t((e.get("rival") if e is Dictionary else J.g(e, "rival"))))

@@ -440,10 +440,14 @@ static func ultHTML():
 		i += 1.0
 	return ((((((((((("<div class=\"btns ult-row\"><span class=\"souls\" aria-label=\"" + J.s(n)) + " of ") + J.s(L_GameAsc.ultCost())) + " Souls\">Souls ") + J.s(pips)) + "</span>") + ((((((((("<button class=\"btn ult" + (" primary" if J.t(L_GamePhasesTown.canUlt()) else "")) + "\" data-a=\"act\" data-k=\"ult\" title=\"") + J.s((U.get("desc") if U is Dictionary else J.g(U, "desc")))) + "\"") + ("" if J.t(L_GamePhasesTown.canUlt()) else " disabled")) + ">") + J.s((U.get("name") if U is Dictionary else J.g(U, "name")))) + "<kbd>R</kbd></button>") if (U is Array or U is Dictionary or (U and U == U)) else "<span class=\"u-sub\">Choose an ultimate on the Skills page.</span>")) + J.s(sgnBtnHTML())) + J.s(L_UiHero.apoBtnHTML())) + J.s(maBtnsHTML())) + "</div>")
 
-static func chargeAns():
-	var _t1 = (J.eq(L_GameData.S.get("mode"), "battle") if J.t(L_GameData.S.get("run")) else L_GameData.S.get("run"))
-	var c = (J.mc_find(J.mc_map(J.g(L_GameData.S.get("run"), "enemies"), J.fv(L_GameGateRules.chargeInfo)), J.builtin("Boolean")) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)
-	return ((c.get("ans") if c is Dictionary else J.g(c, "ans")) if (c is Array or c is Dictionary or (c and c == c)) else [])
+static func chargeAns() -> Array:   # what answers the foes that gather, all of them
+	var out := []
+	if not J.t(L_GameData.S.get("run")) or not J.eq(L_GameData.S.get("mode"), "battle"): return out
+	for e in J.iter(L_GameData.S.run.get("enemies")):
+		var c = L_GameGateRules.chargeInfo(e)
+		for a in (c.ans if c is Dictionary else []):
+			if not out.has(a): out.append(a)
+	return out
 
 static func cmdHTML():
 	var _f1 = func(k = null):

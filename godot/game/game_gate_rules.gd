@@ -37,6 +37,7 @@ const L_GameSiege2 = preload("res://game/game_siege2.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameTown2 = preload("res://game/game_town2.gd")
 const L_GameValley = preload("res://game/game_valley.gd")
+const L_GameWake = preload("res://game/game_wake.gd")
 const L_GameWorkshop = preload("res://game/game_workshop.gd")
 const L_GameWx = preload("res://game/game_wx.gd")
 const L_Scenes = preload("res://game/scenes.gd")
@@ -280,6 +281,8 @@ static func chargeInfo(e = null):
 	var A_ = J.gi(BOSS_ABIL, mv)
 	if not (A_ is Array or A_ is Dictionary or (A_ and A_ == A_)):
 		return null
+	if mv is String and mv == "wail":
+		return {"mv": mv, "name": A_.name, "hint": "Ward or freeze it", "ans": ["ward", "chill", "striker"]}
 	if (mv is String and mv == "sunder"):
 		return {"mv": mv, "name": (A_.get("name") if A_ is Dictionary else J.g(A_, "name")), "hint": "Taunt it onto a vanguard, or freeze it", "ans": ["vanguard", "chill", "striker"]}
 	if (mv is String and mv == "edict"):
@@ -372,6 +375,10 @@ static func setKind(a = null, kind = null):
 static func fireAbility(e = null, mv = null):
 	mv = (mv if (mv is Array or mv is Dictionary or (mv and mv == mv)) else (e.get("abil") if e is Dictionary else J.g(e, "abil")))
 	if J.t(L_GameSiege2.wardStone(e, mv)):
+		return null
+	if mv is String and mv == "wail":
+		L_GameWake.wail(e)
+		J.fcall(L_Scenes.sfx, ["boss"])
 		return null
 	var r = L_GameData.S.get("run")
 	var P_ = L_GameData.S.get("player")
@@ -905,6 +912,8 @@ static func sigBlow(e = null, mv = null):
 		var _f2 = func(s = null, m_1 = null):
 			return J.add(s, L_GameRuns.allyDr(m_1, d))
 		return {"you": afterWard(P_, L_GameRuns.allyDr(P_, d)), "army": J.mc_reduce(J.mc_filter(L_GameData.S.get("army"), _f1), _f2, 0.0)}
+	if mv is String and mv == "wail":
+		return {"you": 0.0 if J.eq(J.g(L_GameData.S.get("run"), "warded"), J.g(L_GameData.S.get("run"), "turn")) else afterWard(P_, L_GameRuns.allyDr(P_, J.m_round(J.n(L_GamePlayer.pMax()) * L_GameWake.WAIL)))}
 	if (mv is String and mv == "decree"):
 		return {"you": afterWard(P_, L_GameRuns.allyDr(P_, J.m_round(((J.n(L_GamePlayer.pMax()) * 0.45) * J.n(k)))))}
 	if (mv is String and mv == "nothing"):

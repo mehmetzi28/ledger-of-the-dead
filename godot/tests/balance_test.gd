@@ -1210,7 +1210,34 @@ static func goOn(B = null):
 		pass
 	return L_GameRuns.descend()
 
+## The leaders of a second rank gather their blows (L_GameWake): what a player who looks does about them, "" if nothing.
+## Taunt for the Sundering Blow, the Focus order on one, Bone Ward for what strikes you, a freeze when Focus is spent.
+static func answer(B: Dictionary) -> String:
+	if J.t(J.g(B.get("off"), "answers")): return ""
+	var th: Array = L_GameRuns.liveFoes().filter(func(e): return J.t(e.get("charging")) and not J.t(e.get("boss")) and not J.gt(e.get("stun"), 0.0))
+	if th.is_empty(): return ""
+	if th.any(func(e): return e.move == "sunder") and J.t(L_GameFaithStory.canCommand("vanguard")):
+		L_GameFaithStory.command("vanguard")
+		th = th.filter(func(e): return e.move != "sunder")
+	if th.is_empty(): return ""
+	var brk := th.filter(func(e): return e.move != "wail")   # what only a break stops now
+	var wails: bool = brk.size() < th.size()
+	if J.t(L_GameFaithStory.canCommand("striker")):
+		L_GameRuns.setTarget((brk + th)[0].id)
+		L_GameFaithStory.command("striker")
+		if not brk.is_empty(): brk.pop_front()
+		else: wails = th.size() > 1
+		if not wails and brk.is_empty(): return "sk:spear" if J.t(B.get("skills")) and J.t(L_GameSkillsMarket.canUse("spear")) else "strike"
+	if wails and J.ge(L_GameData.S.player.mana, 6.0): return "ward"
+	if not brk.is_empty() and J.t(B.get("skills")) and J.t(L_GameSkillsMarket.canUse("chill")):
+		L_GameRuns.setTarget(brk[0].id)
+		return "sk:chill"
+	return ""
+
+
 static func decide(B = null):
+	var ans := answer(B)
+	if ans != "": return ans
 	if (not J.t(J.g((B.get("off") if B is Dictionary else J.g(B, "off")), "actives")) and J.eq(J.typeof_(J.fv(L_GameArmy.canActive)), "function")):
 		var fo = L_GameRuns.liveFoes()
 		var _f1 = func(e = null):
@@ -1277,7 +1304,7 @@ static func decide(B = null):
 	var _f12 = func(e_3 = null):
 		return (e_3.get("charging") if e_3 is Dictionary else J.g(e_3, "charging"))
 	var charging = J.mc_find(foes, _f12)
-	if (charging is Array or charging is Dictionary or (charging and charging == charging)):
+	if charging is Dictionary and not J.t(J.g(B.get("off"), "answers")):   # "off":["answers"]: a player who does not look at what is coming
 		var mv = ((charging.get("move") if charging is Dictionary else J.g(charging, "move")) if J.t((charging.get("move") if charging is Dictionary else J.g(charging, "move"))) else (charging.get("abil") if charging is Dictionary else J.g(charging, "abil")))
 		if (((J.t((B.get("full") if B is Dictionary else J.g(B, "full"))) and not J.t(J.g((B.get("off") if B is Dictionary else J.g(B, "off")), "orders"))) and (mv is String and mv == "sunder")) and J.t(L_GameFaithStory.canCommand("vanguard"))):
 			L_GameFaithStory.command("vanguard")
@@ -2448,6 +2475,7 @@ static func playRun(B = null, rec = null):
 	if RLOG != null and run_.get("rival"):
 		rl = {"ngp": J.n(J.g(L_GameData.S, "ngp")), "day": J.g(L_GameData.S, "day"), "lvl": lvl, "army": J.length_(J.g(L_GameData.S, "army")), "rules": L_GameAsc.ascRules(), "w0": L_GamePlayer.T_("rivalWins"), "l0": L_GamePlayer.T_("rivalLosses"), "succ": J.t(L_GameAfter.succLive()), "step": J.g(L_GameRivalTrials.rv(), "step"), "gi": gi, "top": L_GamePhasesTown.topGate(), "rec": L_GameData.gateRec(gi), "unl": J.g(J.gi(L_GameData.RK, gi), "unlock")}
 	var _acts := 0
+	var low_ := [1.0, 0]   # the lowest health of the room, and how many of the army were down at its end
 	var guard_ = 0.0
 	var _first13 = true
 	while true:
@@ -2473,6 +2501,7 @@ static func playRun(B = null, rec = null):
 			L_GameRuns.act(decide(B))
 			var _o16 = run_
 			_acts += 1
+			if L_GameData.S.get("run") is Dictionary: low_ = [minf(low_[0], snappedf(maxf(0.0, J.n(L_GameData.S.player.hp)) / J.n(L_GamePlayer.pMax()), 0.01)), L_GameData.S.army.filter(func(m): return not J.gt(m.hp, 0.0)).size()]
 			var _t17 = J.n((_o16.get("turns") if _o16 is Dictionary else J.g(_o16, "turns")))
 			if _o16 is Dictionary: _o16["turns"] = _t17 + 1.0
 			else: J.sk(_o16, "turns", _t17 + 1.0)
@@ -2486,8 +2515,9 @@ static func playRun(B = null, rec = null):
 			if J.t(B.get("nights")) and not NLOG.is_empty():   # how long every room lasted: day, gate, level, difficulty, your actions, was it the boss's, health left, how many fell
 				var R_: Dictionary = L_GameData.S.run
 				NLOG.back().rooms.append([L_GameData.S.day, gi, lvl, J.n(run_.get("heat")), _acts, 1 if J.t(R_.get("cleared")) else 0,
-					snappedf(J.n(L_GameData.S.player.hp) / J.n(L_GamePlayer.pMax()), 0.01), J.iter(R_.get("corpses")).size(), J.n(R_.get("room"))] + L_GameWake.seen)
+					snappedf(J.n(L_GameData.S.player.hp) / J.n(L_GamePlayer.pMax()), 0.01), J.iter(R_.get("corpses")).size(), J.n(R_.get("room"))] + L_GameWake.seen + low_)
 			_acts = 0
+			low_ = [1.0, 0]
 			J.mc_push((run_.get("hpEnd") if run_ is Dictionary else J.g(run_, "hpEnd")), J.div(J.n(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "hp")), J.n(L_GamePlayer.pMax())))
 			playEvent(B)
 			raisePhase(B)

@@ -36,6 +36,12 @@
    "warn": true,
    "desc": "One blow worth 45% of your max HP. Ward soaks it."
   },
+  "wail": {
+   "name": "Grave Wail",
+   "every": 4,
+   "warn": true,
+   "desc": "One blow worth 45% of your max HP. A Bone Ward raised this turn takes all of it, however thin."
+  },
   "sunder": {
    "name": "Sundering Blow",
    "every": 3,

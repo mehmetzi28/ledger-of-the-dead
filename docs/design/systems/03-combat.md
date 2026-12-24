@@ -111,4 +111,8 @@ on your second turn, or at once when the first have fallen. Together they hold `
 on your side's bodies (`BITE`), and the boss holds at least `BOSS` (4) rounds. A round (`round_of`) is the army's plain blows and
 the better of your Strike and your Siphon; with Corpse Explosion learned it counts every foe in the room, since the first rank's bodies burst among the second.
 Crits, orders and the other skills are not weighed, so a better build is still faster. The fight's screen says "N more next turn" under the
-rooms. Nights, the Tower, the Rift, sieges, Trials and duels set their own foes and never wake.
+rooms.
+**Its leaders** (`MOVES`, `lead`) come up already gathering a boss's great blow, so you have that one turn to answer: Sundering Blow (Taunt), Grave
+Wail (45% of your max HP; a Bone Ward raised that turn takes it whole, however thin) or the Hymn of Silence (only a break stops it; from Brutal the Edict of Ash takes its place: Guard or Taunt). A freeze or a
+Focus crit breaks any. The first room has one, later rooms two at once, each an order or a turn apart; a leader left standing gathers again. Boss rooms have none: the boss has its own. The foe's card names what it gathers for and what answers it (bosses too), and
+the bar marks the answers to every foe that gathers. Nights, the Tower, the Rift, sieges, Trials and duels set their own foes and never wake.
