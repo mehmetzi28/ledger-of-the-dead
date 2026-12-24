@@ -29,19 +29,33 @@ func _init() -> void:
 	hunter_lamp = Color("d8b45a")
 	hunter_sound = "reads"
 	stair_at = Vector3(-3.4, 1.2, -0.4)
+	longer = [[2, 8, 16], [-2, 2]]
+	arch = "abb_door"
+	clutter = [["books_pile", 0.9], ["great_scrolls", 0.65], ["abb_chained", 0.7], ["jars", 0.8], ["lectern", 0.8], ["candle_stand", 0.7], ["bench_books", 0.6], ["pot", 0.8]]
+	shapes = {
+		"drowned": ["vvvv...", "vv#####", "vv#####", "vv####.", "vvvv..."],
+		"porch": ["#####", "#####", ".###."],
+		"masks": ["..#..", "#####", "#####", "#####", "....."],
+		"warm": ["c###c", "#####", "#####", "#####", "c###c"],
+		"stacks": ["#####", "#####", "#####", "#####", "#####"],
+		"oswin": ["c###c", "#####", "c###c"],
+		"seats": ["c###c", "#####", "#####", ".###.", "....."],
+		"desks": ["#######", "#######", ".#####."],
+		"last": [".^^^^^.", "^^^^^^^", "#######", "#######", "..###.."]}
+	tall = {"drowned": 1.0, "porch": 1.0, "masks": 1.1, "warm": 0.85, "stacks": 1.35, "oswin": 0.85, "seats": 1.3, "desks": 1.1, "last": 1.45}
+	puts = {"last": {"back": true, "br": Vector3(-3.7, 0, -2.4)}}
+	pit = {"drowned": "water"}
+	walls = {"": ["abb_wall", "abb_wall_panes", "abb_wall"], "passage": ["room_wall_tracery", "abb_wall", "room_wall_tombs", "abb_wall_ink", "abb_wall_painted"],
+		"drowned": ["room_wall_cracked", "room_wall", "room_wall_fallen"], "porch": ["abb_wall_painted", "abb_wall", "abb_wall_panes"], "stacks": ["abb_wall_books", "abb_wall_books", "abb_wall"], "oswin": ["abb_wall_ink", "abb_wall", "abb_wall_books"],
+		"seats": ["abb_wall_painted", "abb_wall_panes"], "desks": ["abb_wall_panes", "abb_wall", "abb_wall_books"], "last": ["abb_wall_ink", "abb_wall_books", "abb_wall_ink"]}
+	paves = {"masks": [["tiles_worn", 5], ["flags_b", 3]], "warm": [["boards", 6], ["boards_broken", 1]], "stacks": [["boards", 6], ["boards_broken", 2]], "oswin": [["boards", 5], ["boards_broken", 3]], "seats": [["tiles", 6], ["tiles_worn", 3]], "desks": [["boards", 7], ["boards_broken", 1]],
+		"last": [["boards_broken", 3], ["boards", 4]]}
 
 
 func build(rules: RefCounted) -> void:
 	super.build(rules)
 	_garth()
 	changed(rules, true)
-
-
-func _wall_at(b: Vector2i, i: int, at: Vector3, yaw: float, root: Node3D) -> void:
-	var set_: Array = ["room_wall_tracery", "room_wall", "room_wall_pilasters", "room_wall", "room_wall_saint", "room_wall_cracked"]
-	if i >= 0:
-		set_ = ["room_wall", "room_wall_pilasters", "room_wall_scrolls", "room_wall", "room_wall_window", "room_wall_cracked"]
-	_own(set_[(absi(b.x * 3 + b.y * 5) + _rng.randi() % 2) % 6], at, yaw, S, root)
 
 
 ## The cloister's middle: grass that has not seen the sun, and a pool the ink has got into.
@@ -132,7 +146,6 @@ func _mask() -> void:
 func _room_drowned(r: Node3D, _i: int) -> void:
 	_own("dead_stair", Vector3(-3.4, 0, -1.4), 0.0, 0.62, r)
 	_light_on(Vector3(-3.4, 3.4, -0.6), Color("a0b0a4"), 5.5, 1.3, r)   # the river, with the moon on it
-	_water(Vector3(-3.0, 0.04, 1.2), Vector2(5.4, 4.6), r, 0.6)
 	_own("drowned_chained", Vector3(3.8, 0, -2.7), 0.2, 0.75, r)
 	_own("reeds", Vector3(-5.2, 0, 2.2), 0.0, 0.7, r)
 	_own("chain", Vector3(4.8, 0, 2.6), 0.6, 0.8, r)

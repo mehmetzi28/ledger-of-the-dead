@@ -161,6 +161,9 @@ Software renderer, 1600x900, ms a frame before / after, one at a time (few frame
 town 143 / 133; a fight 118 / 118 (its cost is spread evenly over floor, bodies and pieces: 134k triangles, 466 draws). A real
 weak graphics chip is still unmeasured.
 
+Rooms of many shapes (2026-12-24), software renderer, 1280x720 at High, ms a frame before / after, few frames each: the Cold Chapel 167 / 200,
+the Cathedral's porch 300 / 273, the Throne's kneeling hall 375 / 375. Classic rooms draw as much as before (about 600-650 draws).
+
 ## Rules for work
 
 - **A round is done when it plays right in the Godot client.** Check its pages and places with the smoke test, a

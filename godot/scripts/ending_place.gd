@@ -37,6 +37,7 @@ var _lamp_col := FLAME
 
 func _init() -> void:
 	spot = [Vector2i(0, 0)]
+	_what = [""]   # one room, of no gate
 	ground = Color("3a3830")
 	sky = Color("8a8c88")
 	sky_light = 0.3

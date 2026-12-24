@@ -33,6 +33,19 @@ func _init() -> void:
 	hunter_lamp = Color("c8a050")
 	hunter_sound = "roots"
 	stair_at = Vector3(-3.6, 1.2, -0.6)
+	arch = "orch_door"
+	pit_side = "pit_side_earth"
+	clutter = [["stump", 0.8], ["thorn_creeping", 0.9], ["iron_tree_b", 0.8], ["log_hollow", 0.5], ["fern_dead", 0.8], ["stump_axe", 0.8], ["bucket", 0.6], ["toadstools", 0.9], ["boulder_moss", 0.6]]
+	shapes = {
+		"gap": ["#####..", "#######", "..####."],
+		"rows": ["#######", "#######", "#######", ".#####.", "......."],
+		"shed": ["#####", "#####", ".####"],
+		"ring": ["..###..", ".#####.", "#######", "#######", ".#####."],
+		"well": ["c###c", "#####", "#####", "#####", "c###c"],
+		"sapling": ["..###..", "#######", "#######", ".#####.", "......."],
+		"press": ["#######", "#######", "..####."],
+		"hanging": ["#########", "#########", "#########"],
+		"mother": ["..^^^..", "^^^^^^^", "#######", "#######", ".#####."]}
 
 
 func build(rules: RefCounted) -> void:
@@ -78,7 +91,10 @@ func _floor_kind(i: int, r: float) -> int:
 ## No walls: a fence grown over, with the rows of the orchard behind it.
 func _wall_at(b: Vector2i, i: int, at: Vector3, yaw: float, root: Node3D) -> void:
 	var out := Vector3(0, 0, -1).rotated(Vector3.UP, yaw)
-	_own(["fence_grown", "spear_fence", "fence_grown", "earth_bank"][absi(b.x * 5 + b.y * 3) % 4], at, yaw, 0.8, root)
+	var of: Array = {"gap": ["spear_fence", "fence_grown"], "rows": ["fence_grown", "spear_fence", "fence_grown"], "shed": ["orch_wall", "orch_wall", "fence_grown"], "ring": ["orch_hedge", "orch_hedge", "earth_root"],
+		"well": ["orch_wall"], "sapling": ["earth_bank", "orch_hedge"], "press": ["orch_wall", "fence_grown"], "hanging": ["orch_hedge", "spear_fence"], "mother": ["orch_hedge"]}.get(_what[i] if i >= 0 else "", ["orch_wall", "fence_grown", "orch_hedge", "earth_bank"])
+	var piece: String = of[absi(b.x * 5 + b.y * 3) % of.size()]
+	_bay_of_wall(piece, at, yaw, root, S if piece.begins_with("orch") else 0.8)
 	var view := yaw == 0.0 and (_bays.has(b - Vector2i(0, 2)) or _bays.has(b - Vector2i(0, 3)))   # someone north of here looks this way
 	if (b.x + b.y) % 3 != 0 and (yaw == 0.0 or i != -1) and not view:
 		_own(["iron_tree", "iron_tree_b", "tree_bare", "iron_tree_split", "tree_twisted"][_rng.randi() % 5], at + out * _rng.randf_range(1.0, 1.6), _rng.randf() * TAU, _rng.randf_range(0.95, 1.3), root)
