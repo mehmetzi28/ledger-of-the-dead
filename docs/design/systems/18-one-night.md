@@ -206,7 +206,8 @@ nothing to press: it fades by itself.
 | `scripts/night.gd` | Leads the night: presses, sounds, and the hand-over to `main.gd` for fights |
 
 Keys: 1 to 9 for the choice or the way out with that number, arrows or WASD to walk that way, C covers the lantern, E
-climbs out at the stair, H goes home from the last page, Space or a click hurries a walk, the wheel comes closer, N another night, Esc options.
+climbs out at the stair, H goes home from the last page, Space or a click hurries a walk, the wheel comes closer, the right button dragged turns
+the view (the ways out and the arrow keys turn with it; the walls the camera looks over are not drawn), N another night, Esc options.
 
 ## Testing it
 

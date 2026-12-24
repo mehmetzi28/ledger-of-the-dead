@@ -102,6 +102,11 @@ small). Screen shake (Off, Soft, Full) and Hit pause (Off, On) are on the Option
 **Numbers.** Damage to the foes is bone-white, tinted by its damage type (fire, frost, rot, shadow); a heavy blow is gold,
 bigger and slammed in; damage to your side is red; heals are green. Several on one fighter stack instead of covering.
 
+**Turning the view.** The right mouse button held and dragged turns the camera round the fight, the yard, the valley and
+the town, and tilts it (26 to 80 degrees); a double click turns it back. Each place keeps its own turn until the game is
+closed (`arena.gd` `turn_by`, `_turns`). The tall things on the side of the room the camera stands on sink out of sight
+(`_part_sides`, `_clear_sight`): a new tall prop must stand past the room's back or left edge, or it will block the view.
+
 **Big moments.** The camera comes down onto each new room; it closes on a boss as it enters (R97), leans in when your
 strongest spell lands, and stops the world and leans in when a boss falls. A move comes back only if the view did not
 change meanwhile. A room fades between rooms with a banner (Room, Boss, Victory, Defeat), coins fly from fallen foes to

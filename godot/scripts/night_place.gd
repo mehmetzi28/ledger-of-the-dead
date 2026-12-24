@@ -83,7 +83,6 @@ var _bays := {}          # every bay with a floor -> its room, or -1 for a passa
 func _ready() -> void:
 	cam = Camera3D.new()
 	cam.fov = 34.0
-	cam.rotation_degrees = Vector3(-50, 0, 0)
 	cam.near = 1.0
 	cam.far = 90.0
 	var e := Environment.new()
@@ -103,6 +102,7 @@ func _ready() -> void:
 	add_child(cam)
 	_ear = AudioListener3D.new()
 	add_child(_ear)
+	set_turn(turn)
 	_keys = AudioStreamPlayer3D.new()
 	_keys.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED   # how loud is said by how many rooms away he is
 	_keys.panning_strength = 1.6
@@ -260,27 +260,43 @@ func _floor_kind(_i: int, r: float) -> int:
 	return 0 if r < 0.8 else (1 if r < 0.9 else (2 if r < 0.95 else 3))
 
 
-## Walls to the north, west and east of every bay that has no neighbour there. The south stays open: the view comes from there.
+## Walls round every bay that has no neighbour there, each way they face under a node of its own: those the camera looks
+## over are not drawn (set_turn), so the south stays open until the view is turned.
 func _walls(bays: Dictionary) -> void:
 	var root := Node3D.new()
 	add_child(root)
+	var painted: Array[Node3D] = [root]
+	var by := {}
+	for d in [Vector2i(0, -1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, 1)]:
+		_wall_sides[d] = Node3D.new()
+		add_child(_wall_sides[d])
+		by[d] = Node3D.new()
+		_wall_sides[d].add_child(by[d])
+		painted.append(by[d])
 	for b in bays:
 		for side in [[Vector2i(0, -1), 0.0], [Vector2i(-1, 0), PI / 2.0], [Vector2i(1, 0), -PI / 2.0]]:
 			if bays.has(b + side[0]):
 				continue
 			var at := at_bay(b) + Vector3(side[0].x, 0, side[0].y) * (BAY / 2.0 + 0.12)
-			_wall_at(b, bays[b], at, side[1], root)
+			_wall_at(b, bays[b], at, side[1], by[side[0]])
 		if bays[b] == -1:   # a pier where a passage meets a room
 			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 				if int(bays.get(b + d, -1)) >= 0:
 					var out := at_bay(b) + Vector3(d.x, 0, d.y) * (BAY / 2.0 - 0.1)
 					for s in [-1.0, 1.0]:
 						_own(pier, out + Vector3(d.y, 0, d.x) * s * (BAY / 2.0 + 0.1), 0.0, S * 0.62, root)
+	var dice := _rng.state   # the south walls take none of the place's own chances
+	for b in bays:
+		if not bays.has(b + Vector2i(0, 1)):
+			_wall_at(b, bays[b], at_bay(b) + Vector3(0, 0, BAY / 2.0 + 0.12), PI, by[Vector2i(0, 1)])
+	_rng.state = dice
 	var wm := _look(Color(1, 1, 1).lerp(ground.lightened(0.4), 0.35)).duplicate()
 	wm.vertex_color_use_as_albedo = true
-	for n in root.find_children("*", "MeshInstance3D", true, false):
-		n.set_surface_override_material(0, wm)
-	Batch.bake(root)
+	for p in painted:
+		for n in p.find_children("*", "MeshInstance3D", true, false):
+			n.set_surface_override_material(0, wm)
+		Batch.bake(p)
+	_wall_sight()
 
 
 ## The wall on one side of a bay. i: its room, or -1.
@@ -524,6 +540,43 @@ func show_place(on: bool) -> void:
 		_ear.clear_current()
 
 
+## The player's turn of the camera (arena.gd turn_by), in degrees: x round you, y the tilt. Kept from gate to gate.
+static var turn := Vector2.ZERO
+const VIEW_PITCH := -50.0
+var _wall_sides := {}   # the way a wall faces out -> the walls on that side
+var _turn_tw: Tween
+
+func turn_by(px: Vector2) -> void:
+	if _turn_tw and _turn_tw.is_valid():
+		_turn_tw.kill()
+	var v := turn - Vector2(px.x * 0.3, px.y * 0.2)
+	set_turn(Vector2(wrapf(v.x, -180.0, 180.0), clampf(v.y, -80.0 - VIEW_PITCH, -28.0 - VIEW_PITCH)))
+
+
+func turn_home() -> void:
+	if _turn_tw and _turn_tw.is_valid():
+		_turn_tw.kill()
+	_turn_tw = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_turn_tw.tween_method(set_turn, turn, Vector2.ZERO, 0.4)
+
+
+func set_turn(v: Vector2) -> void:
+	turn = v
+	cam.rotation_degrees = Vector3(VIEW_PITCH + v.y, v.x, 0)
+	_ear.rotation.y = cam.rotation.y   # his keys are heard from the side you see him on
+	_wall_sight()
+
+
+func _wall_sight() -> void:
+	for d in _wall_sides:   # a wall between you and the camera is not drawn
+		_wall_sides[d].visible = Vector2(d).dot(Vector2(sin(cam.rotation.y), cos(cam.rotation.y))) < 0.3
+
+
+## A way on the plan as it lies on the screen now.
+func on_screen(way: Vector2) -> Vector2:
+	return way.rotated(cam.rotation.y)
+
+
 func _look_at() -> Vector3:
 	if walking:
 		return _hero.position + Vector3(0, 0.6, 0)
@@ -531,7 +584,7 @@ func _look_at() -> Vector3:
 	for i in spot.size():
 		if room_at(i).distance_to(_hero.position) < 2.0:
 			r = room_at(i)
-	return (r if r != Vector3.INF else _hero.position) + Vector3(0, 0.4, 0.55)
+	return (r if r != Vector3.INF else _hero.position) + Vector3(0, 0.4, 0.55).rotated(Vector3.UP, cam.rotation.y)
 
 
 # --------------------------------------------------------------------------------------------- every frame
@@ -551,7 +604,7 @@ func _process(dt: float) -> void:
 	_light = move_toward(_light, _light_to, dt * 45.0)
 	var f := _light / 100.0
 	var flick := 1.0 + 0.05 * sin(_t * 9.0) + 0.04 * sin(_t * 23.0 + 1.0)
-	_lamp.position = _hero.position + Vector3(0.5, 3.0, 1.5)
+	_lamp.position = _hero.position + Vector3(0.5, 3.0, 1.5).rotated(Vector3.UP, cam.rotation.y)
 	_lamp.omni_range = lerpf(4.4, 12.5, sqrt(f))
 	_lamp.light_energy = lerpf(0.6, 3.4, f) * flick
 	_lamp.light_color = Color("d86a3a").lerp(FLAME, clampf(f * 2.0, 0.0, 1.0))

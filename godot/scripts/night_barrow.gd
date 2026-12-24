@@ -116,7 +116,7 @@ func _wall_at(b: Vector2i, i: int, at: Vector3, yaw: float, root: Node3D) -> voi
 	elif r > 0.93:
 		piece = "barrow_wall_fallen"
 	if piece == "barrow_wall_hot":   # it keeps its own glow, so it is not painted over with the rest
-		_own(piece, at, yaw, S)
+		_own(piece, at, yaw, S, root.get_parent())
 	else:
 		_own(piece, at, yaw, S, root)
 

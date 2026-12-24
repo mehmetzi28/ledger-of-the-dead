@@ -34,6 +34,7 @@ const ROWS := 8
 const TILE := 1.0
 
 var cam: Camera3D
+var _fill: DirectionalLight3D   # the light from behind the viewer
 var figures := {}   # key -> Figure
 var target_key := ""
 var _floor_root: Node3D
@@ -130,7 +131,8 @@ func _ready() -> void:
 	add_child(we)
 
 	# a soft light from behind the viewer that only bodies catch (layer 2), so a dark cloak still reads on a dark floor
-	var fill := DirectionalLight3D.new()
+	_fill = DirectionalLight3D.new()
+	var fill := _fill
 	fill.light_cull_mask = 2
 	fill.light_color = Color("d8c8b4")
 	fill.light_energy = 0.9
@@ -234,10 +236,9 @@ func set_view(size: float, offset_px: Vector2, persp := false, rot := ISO_ROT, f
 	_cam_rot = rot
 	cam.projection = Camera3D.PROJECTION_PERSPECTIVE if persp else Camera3D.PROJECTION_ORTHOGONAL
 	cam.fov = FIGHT_FOV
-	cam.rotation_degrees = rot
+	_aim()
 	cam_size = size * _zoom   # (the setters place the camera)
 	cam_focus = focus
-	_turn_overheads()
 
 
 func _fight_view() -> void:
@@ -296,6 +297,123 @@ func _place_cam() -> void:
 		cam.size = sz
 	var d := sz / (2.0 * tan(deg_to_rad(cam.fov) / 2.0)) if _persp else 40.0
 	cam.position = cam_focus + cam.basis.z * d - cam.basis.x * _view_off.x * px + cam.basis.y * _view_off.y * px
+
+
+## The player's own turn of the camera (the right mouse button held and dragged), in degrees: x round the field, y up
+## (minus) or down, on top of each view's own angle. A fight and each map keep theirs until the game is closed.
+const TILT_LOW := -26.0   # how flat and how steep the view may get
+const TILT_HIGH := -80.0
+var _turns := {}
+var _turn_tw: Tween
+
+func _turn_of() -> Vector2:
+	return _turns.get(_view, Vector2.ZERO)
+
+
+func turn_by(px: Vector2) -> void:
+	if intro_on or _view == "menu":   # the title and a boss's entrance keep their own view
+		return
+	if _turn_tw and _turn_tw.is_valid():
+		_turn_tw.kill()
+	var v := _turn_of() - Vector2(px.x * 0.3, px.y * 0.2)
+	set_turn(Vector2(wrapf(v.x, -180.0, 180.0), clampf(v.y, TILT_HIGH - _cam_rot.x, TILT_LOW - _cam_rot.x)))
+
+
+## Back to the view's own angle, the short way round.
+func turn_home() -> void:
+	if intro_on or _turn_of() == Vector2.ZERO:
+		return
+	if _turn_tw and _turn_tw.is_valid():
+		_turn_tw.kill()
+	if not feel:
+		set_turn(Vector2.ZERO)
+		return
+	var at := _view
+	_turn_tw = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_turn_tw.tween_method(func(v: Vector2):
+		_turns[at] = v
+		if _view == at:
+			_aim()
+			_place_cam(), _turn_of(), Vector2.ZERO, 0.4)
+
+
+func set_turn(v: Vector2) -> void:
+	_turns[_view] = v
+	_aim()
+	_place_cam()
+
+
+## Points the camera; what faces it, lights it or stands in its way follows.
+func _aim() -> void:
+	var v := _turn_of()
+	cam.rotation_degrees = _cam_rot + Vector3(v.y, v.x, 0)
+	_fill.rotation.y = 0.15 + deg_to_rad(v.x)
+	_turn_overheads()
+	_clear_sight(not feel)
+
+
+## The tall things along the back and the left of a room, and behind the yard, each side under a node of its own, so that
+## a side sinks into the floor when the camera comes round behind it. Lights stay where they are.
+var _sides: Array = []   # [node, the ways it lies from the middle (x, z), open now]
+
+const BACK := Vector2(0, -1)
+const LEFT := Vector2(-1, 0)
+const YARD_BACK := Vector2(-0.7071, -0.7071)
+
+## from: [a way, how far out that side begins] for one side or two (what lies in both is a corner).
+func _part_sides(root: Node3D, from: Array) -> Array:
+	var out := []
+	for s in [[from[0][0]]] if from.size() == 1 else [[from[0][0]], [from[1][0]], [from[0][0], from[1][0]]]:
+		var n := Node3D.new()
+		n.set_meta("live", true)   # (each side is drawn in bulk by itself)
+		out.append([n, s, true])
+	var all: Array = []
+	for c in root.get_children():
+		all.append_array(c.get_children() if c.has_meta("walls") else [c])
+	for c in all:
+		if not (c is Node3D) or c is Light3D or c is CPUParticles3D or c.is_queued_for_deletion() or c.name == "Shaft":
+			continue
+		var on := from.map(func(f): return f[0].dot(Vector2(c.position.x, c.position.z)) > f[1])
+		if on.has(true) and _top_of(c) > 0.6:
+			var side: Node3D = out[2 if on.count(true) == 2 else on.find(true)][0]
+			c.get_parent().remove_child(c)
+			side.add_child(c)
+	for s in out:
+		root.add_child(s[0])
+	return out
+
+
+static func _top_of(n: Node3D) -> float:   # how high it stands
+	var top := -INF
+	for m in [n] + n.find_children("*", "MeshInstance3D", true, false):
+		if m is MeshInstance3D and m.mesh:
+			top = maxf(top, (m.global_transform * m.get_aabb()).end.y)
+	return top
+
+
+func _clear_sight(now := false) -> void:
+	var from := Vector2(sin(cam.rotation.y), cos(cam.rotation.y))   # where the camera stands
+	for s in _sides:
+		if not is_instance_valid(s[0]):
+			continue
+		var open: bool = not s[1].any(func(w): return w.dot(from) > 0.15)
+		if open == s[2]:
+			continue
+		s[2] = open
+		var n: Node3D = s[0]
+		if n.has_meta("tw"):
+			(n.get_meta("tw") as Tween).kill()
+			n.remove_meta("tw")
+		if now:
+			n.visible = open
+			n.scale.y = 1.0
+			continue
+		n.visible = true
+		var tw := n.create_tween().set_trans(Tween.TRANS_SINE)
+		n.set_meta("tw", tw)
+		tw.tween_property(n, "scale:y", 1.0 if open else 0.02, 0.22)
+		if not open:
+			tw.tween_callback(n.hide)
 
 
 ## The bars and signs over each fighter face the camera: turned again when the view changes.
@@ -486,7 +604,11 @@ func set_theme(gate: int, night := false, room := 0) -> void:
 		fl[0].set_meta("live", true)
 	for b in _bobbers:
 		b[0].set_meta("live", true)
+	_sides = _part_sides(_props_root, [[YARD_BACK, 3.2]] if yard else [[BACK, 3.6], [LEFT, 5.7]])
+	for s in _sides:
+		Batch.bake(s[0])
 	Batch.bake(_props_root)
+	_clear_sight(true)
 
 
 func _glow(c: Color, energy := 3.0) -> StandardMaterial3D:
@@ -983,6 +1105,7 @@ func _add_yard(_th: Array) -> void:
 	# --- the iron fence behind it all and up the sides
 	var fence := Node3D.new()
 	fence.set_meta("kin", true)
+	fence.set_meta("walls", true)
 	_props_root.add_child(fence)
 	var spans := [[Vector2(6.6, -4.2), Vector2(6.6, 4.2)], [Vector2(6.6, -4.2), Vector2(3.0, -4.2)], [Vector2(6.6, 4.2), Vector2(3.0, 4.2)]]
 	for sp2 in spans:   # a span every 1.6, a broken one here and there
@@ -2342,8 +2465,8 @@ func anim_demo(beat := 0.3) -> void:
 	if not packed.is_empty():
 		ours = packed
 	var wait := func(s: float): await get_tree().create_timer(s).timeout
-	cam.rotation_degrees = Vector3(-24, 0, 0)   # low and close, from the side, so the limbs read
-	_turn_overheads()
+	_cam_rot = Vector3(-24, 0, 0)
+	_aim()   # low and close, from the side, so the limbs read
 	await cam_move(ours[0].home.lerp(foes[0].home, 0.5) + Vector3(0, 0.5, 0), cam_size * 0.42, 0.05)
 	var pairs := [[ours[0], foes[0]], [foes[0], ours[0]], [ours[mini(1, ours.size() - 1)], foes[foes.size() - 1]], [foes[foes.size() - 1], ours[mini(1, ours.size() - 1)]]]
 	if figures.has("p"):
@@ -2954,6 +3077,7 @@ func _kit_walls(gate: int, th: Array) -> void:
 	var bay := func(j: int) -> String: return "own/room_wall" + ("" if bays[j % bays.size()] == "" else "_" + str(bays[j % bays.size()]))
 	var tint := Color(1, 1, 1).lerp(th[0].lightened(0.4), 0.35)
 	var wall_root := Node3D.new()
+	wall_root.set_meta("walls", true)
 	_props_root.add_child(wall_root)
 	for j in 5:   # along the back edge
 		var x := -6.0 + j * 2.48 + 1.24
@@ -3369,6 +3493,7 @@ func _lair_clear() -> void:
 	if _lair == null:
 		return
 	if is_instance_valid(_lair):
+		_sides = _sides.filter(func(s): return s[0].get_parent() != _lair)
 		_lair.queue_free()
 	_lair = null
 	_lair_key = ""
@@ -3445,6 +3570,8 @@ func _lair_build(k: String, at: Vector3, unlit: bool) -> void:
 	sm.set_meta("a", 0.07)
 	_mesh(shaft, sm, at + Vector3(0, 3.0, 0), Vector3.ZERO, _lair).name = "Shaft"
 	_lair_state = "" if unlit else "lit"
+	_sides.append_array(_part_sides(_lair, [[BACK, 2.6]]))
+	_clear_sight(true)
 
 
 ## A tall fire on an iron stand: hidden (and its light out) until the boss's entrance lights it.

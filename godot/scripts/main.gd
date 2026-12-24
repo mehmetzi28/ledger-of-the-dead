@@ -13,6 +13,7 @@ extends Node
 ##   --do=a:k;a:k     instead of a gate: press these buttons in order (tower:1, rift:1, rest;siegego)
 ##   --listen=SECS    stay that long after loading (and any --do) and quit: --record=FILE.wav saves what played
 ##   --zoom=SIZE,X,Z  with --shot: a close look (camera height in world units, centred on X, Z), panels hidden
+##   --turn=YAW[,TILT] with --shot: the camera turned that many degrees, as with the right mouse button
 ##   --figures=paintings  the game's paintings instead of the built bodies (the Models/Paintings button)
 ##   --lang=tr        play in Turkish;  --tab=PAGE  open a town page first (army, market, skills...)
 ##   --at=WHEN        with --shot: enter (the room as it opens), battle (default), raise (after the room is won) or town
@@ -811,6 +812,7 @@ func _show_options(again := false) -> void:
 	for k in [["1 – 3", "Strike, Soul Siphon, Bone Ward"], ["1 – 0", "In town: the ten pages"], ["4 – 9", "Skills"], ["Shift  1 – 9", "In town: the parts of a page"],
 			["A  S  D ...", "The other skills"], ["Enter", "The page's main button"], ["Q  W  E  T", "Potions"], ["Space", "Raise the dead"], ["Z  X  C  V", "Orders"],
 			["R", "Ultimate"], ["G", "Guard"], ["T", "Signature"], ["Tab", "Next target"], ["L", "Fight log"], [T("Mouse wheel"), "Bring the field closer"],
+			[T("Right button"), "Drag: turn the view. Twice: turn it back"],
 			["F11", "Full screen"], ["Esc", "Options"]]:
 		var kl: Label = row.call("Controls", T(k[1]), _keys_row([[k[0], ""]]))
 		kl.custom_minimum_size.x = 210
@@ -1154,9 +1156,9 @@ func _title_screen() -> void:
 	big.call(T("Options"), func(): _show_options())   # R87
 	big.call(T("Quit"), func(): _leave())
 	# R103: the keys as key caps, each with its word, in place of a sentence
-	var help := _keys_row([[T("Click") + " / Tab", T("Target")], ["1 – 9", T("Blows and skills")], ["Q W", T("Potions")], [T("Wheel"), T("Come closer")],
+	var help := _keys_row([[T("Click") + " / Tab", T("Target")], ["1 – 9", T("Blows and skills")], ["Q W", T("Potions")], [T("Wheel"), T("Come closer")], [T("Right button"), T("Turn the view")],
 		["F11", T("Full screen")], ["Esc", T("Options")]])
-	help.tooltip_text = Gothic.wrap_tip(T("In a fight: click a foe or press Tab to target, 1 to 9 for blows and skills, Q and W for potions, the mouse wheel to come closer. F11: full screen. Esc: options."))
+	help.tooltip_text = Gothic.wrap_tip(T("In a fight: click a foe or press Tab to target, 1 to 9 for blows and skills, Q and W for potions, the mouse wheel to come closer, the right button held to turn the view. F11: full screen. Esc: options."))
 	help.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	help.offset_left = 90
 	help.offset_right = -90
@@ -1861,6 +1863,9 @@ func _fight_check() -> String:
 				return "%s stands at %s, off the open field (log %s, view %s by %s, window %s)" % [k, p, log_on, arena.cam_size, arena._view_off, get_viewport().get_visible_rect().size]
 	if arena.log_open != had_log:
 		_toggle_log()
+	var terr := _turn_check()
+	if terr != "":
+		return terr
 	if _hero_box.is_visible_in_tree() or _chips.is_visible_in_tree() or not _vitals.visible or not _pips.visible:
 		return "the wrong panels show in a fight"
 	if not Rect2(Vector2.ZERO, vs).encloses(_acts_panel.get_global_rect()):
@@ -1870,6 +1875,49 @@ func _fight_check() -> String:
 		if not Rect2(Vector2.ZERO, vs).encloses(_trays[g].get_global_rect()):
 			return "the %s tray %s does not fit %s" % [g, _trays[g].get_global_rect(), vs]
 	_open_tray("")
+	return ""
+
+
+## The right mouse button held and dragged turns the view all the way round: a full army and its foes stay on the open
+## field from every side, whatever is tall between them and the camera is away, and a double click turns it back.
+func _turn_check() -> String:
+	var mouse := func(e: InputEventMouse, rel := Vector2.ZERO, twice := false) -> void:
+		if e is InputEventMouseButton:
+			e.button_index = MOUSE_BUTTON_RIGHT
+			e.pressed = rel == Vector2.ONE
+			e.double_click = twice
+		else:
+			e.relative = rel
+			e.button_mask = MOUSE_BUTTON_MASK_RIGHT
+		e.position = _ui.size * Vector2(0.5, 0.4)
+		get_viewport().push_input(e, true)
+	var home := arena.cam.global_transform
+	var units: Array = range(20).map(func(i): return {"key": "u%d" % i, "side": "ally" if i < 14 else "foe", "row": "f" if i % 2 else "b"})
+	var all: Array = arena.layout(units.slice(0, 14)).values() + arena.layout(units.slice(14)).values()
+	mouse.call(InputEventMouseButton.new(), Vector2.ONE)
+	for step in 24:
+		mouse.call(InputEventMouseMotion.new(), Vector2(-50, 0))
+		var from := arena.cam.global_basis.z
+		if absf(angle_difference(arena.cam.rotation.y, deg_to_rad(15.0 * (step + 1)))) > 0.01:
+			return "a drag did not turn the view (%s at step %d)" % [arena.cam.rotation_degrees, step]
+		for at in all:
+			var p: Vector2 = arena.cam.unproject_position(at)
+			if p.x < 0 or p.x > _ui.size.x or p.y < 0 or p.y > _vitals.global_position.y:
+				return "turned %d degrees, one at %s stands at %s, off the open field" % [15 * (step + 1), at, p]
+		for s in arena._sides:
+			if is_instance_valid(s[0]) and s[0].visible and s[1].any(func(w): return w.dot(Vector2(from.x, from.z)) > 0.3):
+				return "turned %d degrees, a wall stands before the fight" % (15 * (step + 1))
+	mouse.call(InputEventMouseMotion.new(), Vector2(90, 5000))
+	mouse.call(InputEventMouseButton.new())
+	var tilt := arena.cam.rotation_degrees.x
+	mouse.call(InputEventMouseMotion.new(), Vector2(90, 0))
+	if absf(tilt - Arena.TILT_HIGH) > 0.1 or absf(arena.cam.rotation_degrees.y + 27.0) > 0.1:
+		return "the view tilts to %s, or turns with the button let go" % arena.cam.rotation_degrees
+	mouse.call(InputEventMouseButton.new(), Vector2.ONE, true)
+	mouse.call(InputEventMouseButton.new())
+	if not arena.cam.global_transform.is_equal_approx(home):
+		return "a double click did not turn the view back"
+	print("turn: the fight from every side")
 	return ""
 
 
@@ -2027,6 +2075,14 @@ func _boss_card(nm: String) -> void:
 
 ## R111: during a boss's entrance a click or a key skips to the fight (the presses themselves stay blocked until then).
 func _input(e: InputEvent) -> void:
+	if _turning:   # the camera follows the hand, over the panels too, until the button is let go
+		if e is InputEventMouseMotion:
+			_turning = e.button_mask & MOUSE_BUTTON_MASK_RIGHT != 0 and _turned_place() != null
+			if _turning:
+				_turned_place().turn_by(e.relative)
+				get_viewport().set_input_as_handled()
+		elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_RIGHT and not e.pressed:
+			_turning = false
 	if e is InputEventMouseButton and e.pressed:
 		_scroll_gen += 1   # the player has the page now
 	if arena and arena.intro_on and e.is_pressed() and not e.is_echo() and (e is InputEventMouseButton or e is InputEventKey):
@@ -2141,7 +2197,20 @@ func _on_unit(key: String) -> void:
 		await _press(str(_powers[key].a), _powers[key].k)
 
 
+var _turning := false   # the right button is held on the field: moving the mouse turns the camera
+
+func _turned_place() -> Node3D:   # what the player's turn moves: the night's floor, or the field and the maps (null: the last page)
+	if _ending != null:
+		return null
+	return (_night.place if _night != null else null) if state.get("mode") == "night" else arena
+
+
 func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT:
+		_turning = not e.double_click
+		if e.double_click and _turned_place() != null:   # twice: back to the view's own angle
+			_turned_place().turn_home()
+		return
 	if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		if state.get("mode") == "night":
 			_night.wheel(0.92 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1.08)
@@ -3670,6 +3739,10 @@ func _shot() -> void:
 		if z.size() >= 3:
 			arena.cam.position += Vector3(float(z[1]), 0, float(z[2]))
 		_ui.visible = false
+	if opts.has("turn"):   # --turn=YAW[,TILT]: the camera turned by the player, in degrees
+		var tn := str(opts.turn).split_floats(",")
+		var tv := Vector2(tn[0], tn[1] if tn.size() > 1 else 0.0)
+		_turned_place().set_turn(tv)
 	if opts.has("perf"):   # --perf=SEC: what the scene costs a frame (dev: draw calls, objects, lights, script time)
 		await _perf(float(opts.perf))
 	await get_tree().create_timer(0.8).timeout

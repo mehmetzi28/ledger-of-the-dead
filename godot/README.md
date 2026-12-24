@@ -16,7 +16,8 @@ old browser version's still load). The game keeps its own save in Godot's user f
 
 In a fight: click a foe to target it (or press Tab), press 1 to 9 for the first nine actions, and use Speed in the top bar
 to play the turns faster. Hover a fighter for its card, or a tile of the action bar for the skill's card. The mouse
-wheel brings the field closer and F11 switches to full screen (remembered). Sound levels, interface size, names on the
+wheel brings the field closer, the right button held and dragged turns the view (in a fight, on the maps, in the yard and
+at night; a double click turns it back) and F11 switches to full screen (remembered). Sound levels, interface size, names on the
 field and Models/Paintings are on the Options panel (top bar, the title screen, or Esc).
 
 ## How it fits together
@@ -162,7 +163,7 @@ and weather. Master, music, effects and ambience levels are on the Options panel
 By default every fighter is a 3D body built in `scripts/model.gd`, from the creature's own description in the rules
 (its material and colour in `MAT`, its role, its rank). The **Models / Paintings** choice on the Options panel (or
 `--figures=paintings`) swaps in the game's own paintings on cards instead. Your dead are bleached toward bone and their
-eyes burn green; the foes' eyes burn red. `--shot=PATH --zoom=SIZE,X,Z` takes a close look for checking them. `--stay=SECS` (with `--at=town`) waits that long
+eyes burn green; the foes' eyes burn red. `--shot=PATH --zoom=SIZE,X,Z` takes a close look for checking them. `--turn=YAW[,TILT]` shows it with the camera turned. `--stay=SECS` (with `--at=town`) waits that long
 before the picture, so the walkers have moved.
 
 ## The look
