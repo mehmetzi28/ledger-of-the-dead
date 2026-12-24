@@ -6,6 +6,7 @@ const Gothic = preload("res://scripts/gothic.gd")
 const Pick = preload("res://scripts/night_pick.gd")
 const Rules = preload("res://scripts/night_rules.gd")
 const Signs = preload("res://scripts/night_signs.gd")
+const PadS = preload("res://scripts/pad.gd")
 
 const BONE := Gothic.BONE
 const DIM := Gothic.DIM
@@ -88,7 +89,7 @@ func _ready() -> void:
 	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(left)
 	left.add_theme_constant_override("separation", 10)
-	var opts := _small(T.call("Options") + "  (Esc)", func(): N.main._show_options())
+	var opts := PadS.keyed(_small("", func(): N.main._show_options()), T.call("Options"), "Esc", "START")
 	opts.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	left.add_child(opts)
 	_loot = HBoxContainer.new()
@@ -198,7 +199,7 @@ func refresh() -> void:
 		_loot.add_child(Signs.sign_of("loot", 30, GOLD))
 		_loot.add_child(_words(str(r.loot), Gothic.HEAD, GOLD))
 		_loot.tooltip_text = T.call("Loot %d" % r.loot)
-	_cover.text = T.call(r.say_.cover[0]) + "  (C)"
+	PadS.keyed(_cover, T.call(r.say_.cover[0]), "C", "Y")
 	_cover.tooltip_text = Gothic.wrap_tip(T.call(r.say_.cover[1]))
 	_cover.visible = r.should_cover() and not N.place.walking
 	_map.queue_redraw()
@@ -480,7 +481,7 @@ func _draw_exits() -> void:
 		h.add_theme_constant_override("separation", 9)
 		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(h)
-		h.add_child(_words(str(_rows.size() + k + 1), Gothic.TEXT, GOLD))
+		h.add_child(PadS.keycap(_words(str(_rows.size() + k + 1), Gothic.TEXT, GOLD)))
 		var lies := Vector2(N.place.spot[i] - N.place.spot[r.at]).normalized()
 		var arrow := Control.new()
 		arrow.custom_minimum_size = Vector2(18, 18)
@@ -509,7 +510,7 @@ func _draw_exits() -> void:
 		b.size = b.custom_minimum_size
 		_exits[i] = b
 	if r.can_leave():
-		var up := _small("E   " + T.call("Climb out"), func(): N.leave())
+		var up := PadS.keyed(_small("", func(): N.leave()), T.call("Climb out"), "E")
 		add_child(up)
 		move_child(up, 2)
 		_exits["out"] = up
@@ -548,7 +549,7 @@ func _row(label: String, line: String, cb: Callable, off := "", face := "") -> v
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_theme_constant_override("separation", 12)
 	b.add_child(h)
-	h.add_child(_words(str(_rows.size() + 1), Gothic.TEXT, GOLD if on else Gothic.OFF))
+	h.add_child(PadS.keycap(_words(str(_rows.size() + 1), Gothic.TEXT, GOLD if on else Gothic.OFF)))
 	if face != "":
 		var t := _portrait(face, 44)
 		t.modulate = Color.WHITE if on else Color(0.45, 0.42, 0.4)
@@ -702,10 +703,10 @@ func _draw_end() -> void:
 	h.add_theme_constant_override("separation", 10)
 	v.add_child(h)
 	if N.real.is_empty():
-		h.add_child(_small(T.call("Another night") + "  (N)", func(): N.again()))
+		h.add_child(PadS.keyed(_small("", func(): N.again()), T.call("Another night"), "N"))
 		h.add_child(_small(T.call("Main menu"), func(): N.main._leave_to_menu()))
 	else:
-		h.add_child(_small(T.call("Home") + "  (H)", func(): N.home()))
+		h.add_child(PadS.keyed(_small("", func(): N.home()), T.call("Home"), "H", "X"))
 	_end.modulate.a = 0.0
 	_end.create_tween().tween_property(_end, "modulate:a", 1.0, 0.7).set_delay(0.0 if N.main._test_run() else 0.6)
 

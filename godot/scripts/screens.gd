@@ -2452,7 +2452,8 @@ func _doors(d: Dictionary, width: float) -> Control:   # the next room's doors: 
 			arch.draw_polyline(pts, col, 1.5)
 			var f := arch.get_theme_default_font()
 			var tw := f.get_string_size(keyn, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NOTE).x
-			arch.draw_string(f, Vector2(w * 0.5 - tw * 0.5, 27), keyn, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NOTE, Gothic.BONE))
+			if not main.PadS.on:
+				arch.draw_string(f, Vector2(w * 0.5 - tw * 0.5, 27), keyn, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NOTE, Gothic.BONE))
 		head.add_child(arch)
 		var nl := _label(str(o.get("name", "")), Gothic.BONE, Gothic.TEXT, Gothic.heading_font())
 		nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2668,7 +2669,7 @@ func _cb_tile(t: Dictionary, px := 64.0, named := false) -> Button:
 		elif not t.has("ic"):
 			_cb_glyph(ink, g, c, r, col if on else col.darkened(0.6))
 		var foot := 41.0 if named else px - 6.0
-		if str(t.get("key", "")) != "":   # its key
+		if str(t.get("key", "")) != "" and not main.PadS.on:   # its key
 			var kp := Vector2(5, 15) if named else Vector2(5, foot)
 			ink.draw_string_outline(f, kp, str(t.key), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NUM, 4, Color(0.04, 0.03, 0.03))
 			ink.draw_string(f, kp, str(t.key), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NUM, Gothic.BONE.darkened(0.15) if on else Gothic.DIM.darkened(0.2))
@@ -3877,7 +3878,9 @@ func _homes(d: Dictionary, width: float) -> Control:   # the home tabs as emblem
 				g.draw.connect(func(): match_sign(g, str(hs[0]), str(hs[1]), Vector2(17, 14), 12.0 if hs[0] == "own" else 11.0, col))
 				homes_n += 1   # B7: its key, small in the corner
 				var cap := str(homes_n % 10)
-				b.draw.connect(func(): b.draw_string(Gothic.strong_font(), Vector2(7, 16), cap, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NUM, Gothic.DIM if not sel else Gothic.GOLD.darkened(0.2)))
+				b.draw.connect(func():
+					if not main.PadS.on:
+						b.draw_string(Gothic.strong_font(), Vector2(7, 16), cap, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NUM, Gothic.DIM if not sel else Gothic.GOLD.darkened(0.2)))
 				b.tooltip_text = Gothic.wrap_tip("%s (%s)" % [str(t.get("label", "")), cap])
 		else:
 			homes_n += 1

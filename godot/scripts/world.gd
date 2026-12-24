@@ -198,6 +198,8 @@ func _clickable(node: Node3D, a: String, k: String, radius := 0.8, height := 1.5
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			picked.emit(a, k))
 	node.add_child(area)
+	node.set_meta("pick", [a, k, height])   # a controller chooses it by these
+	node.add_to_group("picked")
 
 
 ## Draws the scene the state asks for; rebuilds only when what it shows has changed. party: {hero, army} (R94).

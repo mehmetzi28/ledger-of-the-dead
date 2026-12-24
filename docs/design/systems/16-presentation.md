@@ -102,6 +102,12 @@ small). Screen shake (Off, Soft, Full) and Hit pause (Off, On) are on the Option
 **Numbers.** Damage to the foes is bone-white, tinted by its damage type (fire, frost, rot, shadow); a heavy blow is gold,
 bigger and slammed in; damage to your side is red; heals are green. Several on one fighter stack instead of covering.
 
+**Playing with a controller.** Everything can be done with one: the cross or left stick jumps between buttons, fighters
+and map places, and a gold frame shows which is chosen; its card or words open as under the mouse. The buttons that do
+something now wear their sign (Xbox, PlayStation or Nintendo), and the keys' own numbers go while a controller is held.
+The mouse or a key takes over at once. The list is on Options, Controls. Opening a save file still needs the system's
+own window.
+
 **Turning the view.** The right mouse button held and dragged turns the camera round the fight, the yard, the valley and
 the town, and tilts it (26 to 80 degrees); a double click turns it back. Each place keeps its own turn until the game is
 closed (`arena.gd` `turn_by`, `_turns`). The tall things on the side of the room the camera stands on sink out of sight

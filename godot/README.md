@@ -20,6 +20,13 @@ wheel brings the field closer, the right button held and dragged turns the view 
 at night; a double click turns it back) and F11 switches to full screen (remembered). Sound levels, interface size, names on the
 field and Models/Paintings are on the Options panel (top bar, the title screen, or Esc).
 
+**With a controller** (Xbox, PlayStation or Nintendo; its own signs are shown): the cross or the left stick jumps to the
+next button, fighter or place on the map, A presses it, B goes back or closes the guide's card, X is the page's main
+button (Strike in a fight), Y raises the dead (Soul Siphon in a fight, cover the lantern at night), the shoulders go
+through the ten pages or the targets, the triggers through a page's parts or nearer and further, the right stick turns
+the view and scrolls the page (pressed: back to its own angle; the left one pressed: closer), View lets you choose signs that only explain, Menu opens Options. A text field opens letters
+on the screen. The first press wakes it; moving the mouse or pressing a key hands the game back to them.
+
 ## How it fits together
 
 | Piece | What it does |
@@ -43,6 +50,7 @@ field and Models/Paintings are on the Options panel (top bar, the title screen, 
 | `scripts/screens_ledger.gd` | The Ledger's six pages (Story, Memorial, Collection, Records, Bestiary, Codex), from `L_ScreensLedger` data. |
 | `scripts/screens_houses.gd` | The town houses' pages (Pit, crypt, Library, Temple) and the dawn, from `L_ScreensHouses` data. |
 | `scripts/guide.gd` | R105: the first hour's guide on screen: the welcome, one card over the field (a tip or the next first step, from `state.guide`), a gold ring on the button it means (controls wear their press as meta `ak`), and "New" seals on the tabs of systems just opened. |
+| `scripts/pad.gd` | The controller: finds what can be pressed in whatever is drawn, keeps one chosen with a frame round it, and presses it as a click would. New buttons need nothing; a card that listens to `gui_input` needs the pointing-hand cursor, a place in 3D goes through `world.gd` `_clickable`, a panel over the whole screen a line in `scope()`, and a button with its key in its words goes through `PadS.keyed`. |
 | `scripts/hud.gd` | The hero plate (medallion, HP and mana bars, XP), the top chips (day, watches, gold, weather), and a fight's room pips and corner signs (R115). |
 | `scripts/page.gd` | Lays the other screens out from the layout tree: rows, columns, grids and framed windows around styled text, the painted icons, stat glyphs and coins inline, buttons, dropdowns, text fields, bars and folds. |
 
@@ -59,6 +67,7 @@ tables, and the client's own few words go through them too (`tr`). Nothing is tr
 godot --headless --path godot --import          # once, and after adding a class_name (or Godot hangs on a parse error)
 godot --headless --path godot -- --smoke        # loads the day 26 save, fights a room, checks the field, goes home
 godot --headless --path godot -- --smoke --night=6 [--seed=S] [--lang=tr]   # whole trial nights through the buttons on the screen
+godot --headless --path godot --resolution 1600x900 -- --smoke --pad   # played by controller events alone: everything on every page can be reached (--pad=map,fight: parts; --pad=storm --seed=S: random presses)
 python3 godot/dev/tests_par.py [filter]                              # the 811 game tests, one Godot per core (GODOT=path, J=n)
 godot --headless --path godot -s res://dev/tests.gd [-- filter]     # the same on one core (--shard=k/n: every n-th test)
 godot --headless --path godot -s res://dev/bots.gd -- '{"bots":2,"days":30,"modes":["market"]}'   # the balance bot

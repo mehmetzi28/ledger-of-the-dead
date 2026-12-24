@@ -5,6 +5,7 @@ extends Node
 
 const Place = preload("res://scripts/ending_place.gd")
 const Gothic = preload("res://scripts/gothic.gd")
+const PadS = preload("res://scripts/pad.gd")
 
 const ASK := ["The last page is blank, and the pen is in your hand. You burned nobody to get here.",
 	"The last page is blank, and the pen is in your hand. Across the light stand those you burned.",
@@ -143,7 +144,7 @@ func draw() -> void:
 	elif beat < ENDS[id].beats.size():
 		_line(_words_of(beat))
 		_next = next
-		_foot.add_child(_button(T.call("Go on") + "  (Space)", next))
+		_foot.add_child(PadS.keyed(_button("", next), T.call("Go on"), "Space", "X"))
 	else:
 		_draw_end()
 	hold.modulate.a = 0.0
@@ -161,7 +162,7 @@ func _draw_ask() -> void:
 		var cb := func(): answer(x)
 		row.add_child(_choice(_keys.size() + 1, T.call("Press again") if _sure == x else T.call(CHOICES[k][0]), T.call(CHOICES[k][1]), cb, _sure == x))
 		_keys.append(cb)
-	_foot.add_child(_button(T.call("Not yet") + "  (N)", later))
+	_foot.add_child(PadS.keyed(_button("", later), T.call("Not yet"), "N"))
 
 
 func _draw_end() -> void:
@@ -179,7 +180,7 @@ func _draw_end() -> void:
 			left.sort_custom(func(a, b): return posmod(ENDS.keys().find(a) - i, 8) < posmod(ENDS.keys().find(b) - i, 8))
 			_note(T.call("Another last page:") + " " + T.call(ENDS[left[0]].how))
 		_next = close
-		_foot.add_child(_button(T.call("Close the Ledger") + "  (Space)", close))
+		_foot.add_child(PadS.keyed(_button("", close), T.call("Close the Ledger"), "Space", "X"))
 		return
 	_note(T.call("Write one inscription. It stays in the Ledger for every cycle to come."))
 	var row := HFlowContainer.new()
@@ -192,7 +193,7 @@ func _draw_end() -> void:
 		var cb := func(): inscribe(x.id)
 		row.add_child(_choice(_keys.size() + 1, T.call(x.n), T.call(x.d), cb))
 		_keys.append(cb)
-	_foot.add_child(_button(T.call("Not yet") + "  (N)", unwritten))
+	_foot.add_child(PadS.keyed(_button("", unwritten), T.call("Not yet"), "N"))
 
 
 ## Every ending this player has had, in any game.
