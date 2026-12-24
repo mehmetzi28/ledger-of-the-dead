@@ -145,6 +145,22 @@ container's software renderer (llvmpipe, 1600x900, day 101), frames a second Hig
 step), fight 3 / 4 / 5. A software renderer is what the weakest PC looks like; on a graphics card the shares are
 smaller but the order is the same.
 
+**Weaker PCs** (round 9, 2026-12-24). `--perfsweep[=FRAMES]` on a shot (`dev/perfsweep.gd`) turns one kind of thing off at a
+time and prints what each saves; with `--headless` it counts only the processor's work (0.5-1.2 ms a frame everywhere,
+so scripts and animations are not what a weak PC waits for). What it found, and what was done:
+- A gate walked by night drew its whole floor and all its walls every frame, because a MultiMesh is culled as one. They
+  are laid in patches of 10 m now (`PATCH`, `Batch.bake`'s `cell`), so rooms out of view are not drawn. It also lifts
+  a limit of the renderer: a mesh takes 8 lights at most, and one floor for the whole gate lost some (the glow of your
+  staff, a brazier here and there); now each patch takes the lights near it.
+- The glow stayed on at Low by night (a camera's own `environment`, not a `WorldEnvironment`). Off now.
+- Low's four lights could be burning in other rooms. Those out of view come last now (`Gfx._out_of_view`).
+- Low and Medium draw bodies and pieces simpler sooner (`mesh_lod_threshold` 4 and 2 pixels; High 1, as before).
+
+Software renderer, 1600x900, ms a frame before / after, one at a time (few frames each, so good to about 10%): by night at Low the Crypt
+111 / 80, the Orchard 133 / 87, the Throne 143 / 83; the Crypt at Medium 143 / 105 and at High 222 / 182; the valley at Low 182 / 154, the
+town 143 / 133; a fight 118 / 118 (its cost is spread evenly over floor, bodies and pieces: 134k triangles, 466 draws). A real
+weak graphics chip is still unmeasured.
+
 ## Rules for work
 
 - **A round is done when it plays right in the Godot client.** Check its pages and places with the smoke test, a

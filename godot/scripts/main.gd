@@ -1441,6 +1441,13 @@ func _gfx_check() -> String:
 		bad.append("%d point lights on at Low" % Gfx.lights_on())
 	if not is_equal_approx(get_tree().root.scaling_3d_scale, 0.67):
 		bad.append("the 3D resolution is %.2f at Low" % get_tree().root.scaling_3d_scale)
+	var air := Environment.new()   # a night's camera brings its own air: its glow follows the level too
+	air.glow_enabled = true
+	var eye := Camera3D.new()
+	eye.environment = air
+	add_child(eye)
+	if air.glow_enabled:
+		bad.append("a camera's own glow is on at Low")
 	var low_n := Gfx.lights_on()
 	Gfx.set_quality("high")
 	await get_tree().process_frame
@@ -1448,6 +1455,22 @@ func _gfx_check() -> String:
 		if n is Light3D and n.has_meta("gfx_off"): bad.append("a light stayed out at High")
 		if n is Light3D and n.has_meta("gfx0") and n.shadow_enabled != bool(n.get_meta("gfx0")): bad.append("a light's shadow did not come back")
 		if n is CPUParticles3D and n.has_meta("gfx0") and n.amount != int(n.get_meta("gfx0")): bad.append("particles did not come back"))
+	if not air.glow_enabled:
+		bad.append("a camera's own glow did not come back")
+	eye.queue_free()
+	var auto_was := Gfx.auto_level   # Auto on a machine too slow for Low: the 3D resolution goes down, and no further than LEAN_MIN
+	Gfx.auto_level = "medium"
+	Gfx.set_quality("auto")
+	Gfx.step_down()
+	if Gfx.level() != "low" or not is_equal_approx(get_tree().root.scaling_3d_scale, 0.67):
+		bad.append("Auto's step from Medium is %s at %.2f" % [Gfx.level(), get_tree().root.scaling_3d_scale])
+	for i in 5:
+		Gfx.step_down()
+	if not is_equal_approx(get_tree().root.scaling_3d_scale, 0.67 * Gfx.LEAN_MIN):
+		bad.append("Auto's last 3D resolution is %.2f" % get_tree().root.scaling_3d_scale)
+	Gfx.lean = 1.0
+	Gfx.auto_level = auto_was
+	Gfx.set_quality("high")
 	Gfx.set_detail("lights", 8)
 	if Gfx.quality != "custom":
 		bad.append("one detail changed reads %s, not Custom" % Gfx.quality)
@@ -3651,14 +3674,19 @@ func _hunt(n: int, seed_: int) -> void:
 	_leave(1 if errs > 0 else 0)
 
 
+func _on_view() -> Node:   # the place on the screen now
+	return _night.place if _night != null and _night.place.visible else (_ending if _ending != null else arena)
+
+
 func _perf(secs: float) -> void:
+	var field := _on_view()
 	var n := 0
 	var tp := 0.0
 	var dc := 0.0
 	var ob := 0.0
 	var pr := 0.0
 	var off := str(opts.get("perfoff", ""))   # --perfoff=omni,shadow,cast,ortho,fire...: try the scene without them
-	var st: Array = [arena]
+	var st: Array = [field]
 	while not st.is_empty():
 		var nd: Node = st.pop_back()
 		if off.contains("omni") and nd is OmniLight3D: nd.visible = false
@@ -3669,7 +3697,7 @@ func _perf(secs: float) -> void:
 		if off.contains("fire") and nd is OmniLight3D: nd.shadow_enabled = false
 		if off.contains("cast") and nd is GeometryInstance3D: nd.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if off.contains("anim") and nd is AnimationPlayer: nd.pause()   # R108: the bodies' animations
-		if off.contains("proc") and nd != arena: nd.set_process(false)   # every script's _process but the arena's
+		if off.contains("proc") and nd != field: nd.set_process(false)   # every script's _process but the arena's
 		if off.contains("parts") and (nd is CPUParticles3D or nd is GPUParticles3D): nd.emitting = false
 		st.append_array(nd.get_children())
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)   # the frame's real cost, not the screen's refresh
@@ -3694,7 +3722,7 @@ func _perf(secs: float) -> void:
 		ob += Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)
 		pr += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
 	var lights := {"omni": 0, "spot": 0, "dir": 0, "shadowed": 0, "particles": 0, "meshes": 0}
-	var stack: Array = [arena]
+	var stack: Array = [field]
 	while not stack.is_empty():
 		var nd: Node = stack.pop_back()
 		if nd is Light3D and nd.is_visible_in_tree():
@@ -3707,7 +3735,7 @@ func _perf(secs: float) -> void:
 		stack.append_array(nd.get_children())
 	if opts.has("perfdump"):
 		var cnt := {}
-		var st2: Array = [arena]
+		var st2: Array = [field]
 		while not st2.is_empty():
 			var nd: Node = st2.pop_back()
 			if nd is MeshInstance3D and nd.is_visible_in_tree():
@@ -3718,7 +3746,7 @@ func _perf(secs: float) -> void:
 		ks.sort_custom(func(a, b): return cnt[a] > cnt[b])
 		for k in ks.slice(0, 25): print("MESH ", cnt[k], " ", k)
 		var tri := {}   # R108: where the triangles are (meshes and MultiMeshes, by mesh)
-		var st3: Array = [arena]
+		var st3: Array = [field]
 		while not st3.is_empty():
 			var nd: Node = st3.pop_back()
 			st3.append_array(nd.get_children())
@@ -3839,7 +3867,10 @@ func _shot() -> void:
 		_turned_place().set_turn(tv)
 	if opts.has("perf"):   # --perf=SEC: what the scene costs a frame (dev: draw calls, objects, lights, script time)
 		await _perf(float(opts.perf))
-	await _snap()
+	if opts.has("perfsweep"):   # --perfsweep[=FRAMES]: the frame with one kind of thing off at a time (dev/perfsweep.gd; also --headless)
+		await load("res://dev/perfsweep.gd").run(self, _on_view(), maxi(5, int(str(opts.perfsweep))))
+	if DisplayServer.get_name() != "headless":
+		await _snap()
 	_leave(0)
 
 

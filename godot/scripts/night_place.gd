@@ -14,6 +14,7 @@ const Pics = preload("res://scripts/pics.gd")
 
 const BAY := 2.48        # a bay of our room walls at the rooms' own scale
 const S := 0.62
+const PATCH := 10.0      # floor and walls are drawn in patches this wide, in metres
 const PACE := 5.0        # how fast you walk, in metres a second
 const HURRY := 2.4       # and how many times that when a click says so
 static var rush := 1.0   # tests walk faster still
@@ -241,18 +242,27 @@ func _floor(bays: Dictionary) -> void:
 	var mat := _look(Color(0.8, 0.77, 0.72).lerp(ground.lightened(0.35), 0.5)).duplicate()
 	mat.vertex_color_use_as_albedo = true
 	for g in 4:
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = true
-		mm.mesh = KayKit.prop_mesh("own/" + floors[g])
-		mm.instance_count = sets[g].size()
-		for j in sets[g].size():
-			mm.set_instance_transform(j, Transform3D(Basis(Vector3.UP, PI / 2.0 * (_rng.randi() % 4)).scaled(Vector3(S, 0.8, S)), sets[g][j] + Vector3(0, -0.045, 0)))
-			mm.set_instance_color(j, Color.WHITE * _rng.randf_range(0.72, 1.0))
-		var n := MultiMeshInstance3D.new()
-		n.multimesh = mm
-		n.material_override = mat
-		add_child(n)
+		var cells := {}   # laid in patches, so that only those in view are drawn, each lit by the lights near it
+		for at: Vector3 in sets[g]:
+			var x := Transform3D(Basis(Vector3.UP, PI / 2.0 * (_rng.randi() % 4)).scaled(Vector3(S, 0.8, S)), at + Vector3(0, -0.045, 0))
+			var c := Color.WHITE * _rng.randf_range(0.72, 1.0)
+			var k := Batch.cell_of(at, PATCH)
+			if not cells.has(k):
+				cells[k] = []
+			cells[k].append([x, c])
+		for k in cells:
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.use_colors = true
+			mm.mesh = KayKit.prop_mesh("own/" + floors[g])
+			mm.instance_count = cells[k].size()
+			for j in cells[k].size():
+				mm.set_instance_transform(j, cells[k][j][0])
+				mm.set_instance_color(j, cells[k][j][1])
+			var n := MultiMeshInstance3D.new()
+			n.multimesh = mm
+			n.material_override = mat
+			add_child(n)
 
 
 ## Which of the four floors lies here. i: the room, or -1; r: 0 to 1, by chance.
@@ -295,7 +305,7 @@ func _walls(bays: Dictionary) -> void:
 	for p in painted:
 		for n in p.find_children("*", "MeshInstance3D", true, false):
 			n.set_surface_override_material(0, wm)
-		Batch.bake(p)
+		Batch.bake(p, 2, PATCH)
 	_wall_sight()
 
 

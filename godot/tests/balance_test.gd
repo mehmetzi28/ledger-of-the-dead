@@ -3131,7 +3131,7 @@ static func simBot(seed_ = null, B = null, days = null):
 				playRun(B, rec)
 				if rec.size() > was[3]: nl.runs.append({"day": d, "gate": rec.back().gate, "lvl": was[2], "bank": float(J.n(J.g(RUN, "goldTot"))) if J.t(J.g(RUN, "goldTot")) else 0.0, "gear": J.iter(J.g(RUN, "spoils")).size(), "got": float(J.n(J.g(RUN, "gained"))) / float(J.n(L_GameData.need__f(was[2]))), "won": 1 if rec.back().cleared else 0, "died": 1 if rec.back().died else 0, "turns": rec.back().turns,
 					"gold": float(J.n(L_GameData.S.gold)) - was[0], "xp": (allXp() - was[1]) / float(J.n(L_GameData.need__f(was[2])))})
-			if not J.eq(L_GameData.S.day, d): nl.days.append([d, L_GameData.S.player.lvl, L_GameData.S.gold, (L_GameData.S.kept.size() if L_GameData.S.get("kept") is Dictionary else 0), L_GameLastPage.count(), L_GameData.S.army.size()])
+			if not J.eq(L_GameData.S.day, d): nl.days.append([d, L_GameData.S.player.lvl, L_GameData.S.gold, (L_GameData.S.kept.size() if L_GameData.S.get("kept") is Dictionary else 0), L_GameLastPage.count(), L_GameData.S.army.size(), J.n(J.g(L_GameData.S.get("tower"), "best")), J.n(L_GameData.S.get("pages"))])
 		else:
 			playRun(B, rec)
 		if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "siege"):
