@@ -273,9 +273,9 @@ func act(what: String) -> void:
 			_later(1.4, func(): small.visible = small.position.x > 2.0)   # unless she is at the door by now
 		"waits":
 			_look_at_spot(SEAT + Vector3(0, 1.35, 0), 7.0)
-			small.position = Vector3(3.4, 0, 0.4)   # she comes in by the stair, like anybody
+			small.position = Vector3(3.9, 0, -1.5)   # she comes in by the stair, like anybody
 			small.visible = true
-			_send(small, [Vector3(1.15, 0, -1.25)], 0.55, SEAT)
+			_send(small, [Vector3(1.55, 0, -1.9)], 0.55, SEAT)
 			_dim(_moon, 0.15)
 			_air_to(Color("020202"), 0.06, 3.0)
 			_lamp_to = 1.4

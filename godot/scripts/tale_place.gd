@@ -546,7 +546,7 @@ func _capsize() -> void:
 		var other := _soul("rival", Vector3(at.x - 0.4, -0.8, at.z + 0.9), 0.5, _now.root)
 		other.hold("lean", 0.0)
 		_now["bobs"] = [me, other]
-		var pale := _light_on(Vector3(at.x + 0.6, 2.4, at.z + 3.4), COLD, 7.0, 2.4, _now.root)
+		var pale := _light_on(Vector3(at.x + 0.6, 2.4, at.z + 3.4), COLD, 9.0, 4.0, _now.root)
 		pale.light_specular = 0.0
 		pale.set_meta("key", true)
 		_lost = _own("hand_lantern", Vector3(at.x + 1.7, 0.25, at.z + 0.6), 0.0, 0.66, _now.root)

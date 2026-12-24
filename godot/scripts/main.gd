@@ -3955,7 +3955,7 @@ func _night_play(steps: Array) -> void:
 				_night.small._last = -9
 				_night.small._rng.seed = 0   # and she does come
 				await _night._after([])
-				await get_tree().create_timer(2.0).timeout
+				await get_tree().create_timer(1.0).timeout
 			"Y":   # the rival comes in (with --rival)
 				_night.race.trail.append([int(a), _night.rules.at])
 				_night.race.at = _night.rules.at

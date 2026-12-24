@@ -457,6 +457,8 @@ func _place_talk() -> void:
 	else:
 		p = _heads.get(_talk_id, p)
 	p -= Vector2(_talk.size.x / 2.0, _talk.size.y + 10.0)
+	if _talk_id == "linnet":   # she stands under the sign of a door: her words go at her feet
+		p.y += _talk.size.y + 90.0
 	_talk.position = Vector2(clampf(p.x, 16.0, size.x - _talk.size.x - 16.0), clampf(p.y, 150.0, size.y - 290.0 - _talk.size.y))
 
 

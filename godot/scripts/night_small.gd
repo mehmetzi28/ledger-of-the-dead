@@ -104,7 +104,7 @@ func _stand(to: int) -> void:
 		side = -side
 	_body = TaleBody.new()
 	_body.raise("linnet", false)
-	_body.position = mid + d * 0.8 + side * 0.75
+	_body.position = mid + d * 0.7 + side * 0.8
 	add_child(_body)
 	var back := mid - _body.position
 	_body.rotation.y = atan2(back.x, back.z)
@@ -121,7 +121,7 @@ func _stand(to: int) -> void:
 	l.position = Vector3(0, 1.5, 0.9)
 	l.set_meta("key", true)
 	_body.add_child(l)
-	l.create_tween().tween_property(l, "light_energy", 1.3, 1.6)
+	l.create_tween().tween_property(l, "light_energy", 1.9, 1.6)
 
 
 ## You move, and nobody is there.

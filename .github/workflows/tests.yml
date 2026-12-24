@@ -81,6 +81,7 @@ jobs:
             "-- --smoke --night=6 --seed=1 --lang=tr" \
             "-- --smoke --night=6 --own --seed=11 --lang=tr" \
             "-- --smoke --ending --lang=tr" \
+            "-- --smoke --tale --lang=tr" \
             "--resolution 1600x900 -- --smoke --pad=welcome,pages" \
             "--resolution 1366x768 -- --smoke --pad=options,map,fight" \
             "--resolution 1600x900 -- --smoke --pad=night,ending --seed=3" \
