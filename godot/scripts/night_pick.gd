@@ -5,6 +5,7 @@ extends Control
 const Gothic = preload("res://scripts/gothic.gd")
 const Rules = preload("res://scripts/night_rules.gd")
 const Signs = preload("res://scripts/night_signs.gd")
+const Sides = preload("res://scripts/night_sides.gd")
 const PadS = preload("res://scripts/pad.gd")
 const COLS := 5
 
@@ -164,6 +165,9 @@ func _tell(x: Dictionary) -> void:
 		_told.text = T.call("Carry up to three things down. The night uses them up.")
 	else:
 		_told.text = T.call(x.n) + ": " + T.call(x.s if x.have > 0 else x.from)
+		var room = Sides.KINDS.find_key(x.k)
+		if x.have > 0 and room != null and (gate > 0 or _d.n > 0.0):   # the first night of all has no side rooms
+			_told.text += " " + T.call("Down there tonight: {room}.").format({"room": T.call(Sides.NAMES[room])})
 
 
 func _put(k: String) -> void:

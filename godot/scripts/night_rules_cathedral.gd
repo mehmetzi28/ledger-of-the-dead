@@ -31,6 +31,7 @@ func _init() -> void:
 	sign_words = {"vow": ["His promise", "what he promised the choir"], "hand": ["The hand", "whose hand wrote the hymn"], "note": ["The last note", "the note the hymn should end on"]}
 	ends = ["west", "porch", "stalls", "altar"]
 	middle = ["books", "glass", "bell", "relics", "shrift"]
+	nooks = [2, 3, 5, 6]
 	# the nave is 1, 4, 7 and 8; X joins 2, 4 and 5 on its north side, Y joins 3, 4 and 6 on its south (night_cathedral.gd)
 	links = [[0, 1], [1, 2], [1, 3], [1, 4], [2, 4], [2, 5], [4, 5], [3, 4], [3, 6], [4, 6], [4, 7], [5, 7], [6, 7], [5, 8], [6, 8], [7, 8]]
 	falls = {"x": [[2, 4], [4, 5]], "y": [[3, 4], [4, 6]], "e14": [[1, 4]], "e78": [[7, 8]]}

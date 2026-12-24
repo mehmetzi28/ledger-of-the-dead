@@ -285,6 +285,8 @@ static func cmd(c: Dictionary) -> Dictionary:
 		"win": over("won")   # tests and pictures only
 		"rest": rest(float(c.hero), float(c.others), float(c.mana))
 		"scorch": scorch(float(c.share))
+		"deed":
+			if real: L_GameNights.deed(str(c.what))
 		"mend": mend(str(c.id), float(c.hp))
 		"gone": gone(str(c.id))
 		"end":

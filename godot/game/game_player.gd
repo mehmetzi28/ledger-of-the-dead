@@ -1479,6 +1479,8 @@ static func normalizeSave(src = null):
 			var _f67 = func(u_1 = null):
 				return J.call_static("Number", "isInteger", [u_1])
 			J.sk(J.g(g[0], "siege"), "wall", J.mc_slice(J.mc_filter((q_1.get("wall") if q_1 is Dictionary else J.g(q_1, "wall")), _f67), 0.0, L_GamePhasesTown.SIEGE_WALL))
+	if J.t(J.g(q_1, "burnt")):
+		J.sk(J.g(g[0], "siege"), "burnt", 1.0)
 	L_GameSiege2.stierFix(J.g(g[0], "siege"), q_1)
 	J.sk(g[0], "siege", L_GameNemesis.keepOrder(q_1, J.g(g[0], "siege")))
 	var c_1 = J.g(J.g(g[0], "player"), "cmd")

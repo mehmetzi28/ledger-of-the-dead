@@ -11,6 +11,7 @@ extends RefCounted
 
 const Rules := preload("res://scripts/night_rules.gd")
 const Race := preload("res://scripts/night_race.gd")
+const Sides := preload("res://scripts/night_sides.gd")
 const GATES := {0: preload("res://scripts/night_rules_warren.gd"), 1: preload("res://scripts/night_rules_crypt.gd"), 2: preload("res://scripts/night_rules_barrow.gd"), 3: preload("res://scripts/night_rules_cathedral.gd"), 4: preload("res://scripts/night_rules_orchard.gd"), 5: preload("res://scripts/night_rules_throne.gd"), 6: preload("res://scripts/night_rules_abbey.gd")}
 const J := preload("res://game/j.gd")
 const N := preload("res://game/game_nights.gd")
@@ -49,6 +50,8 @@ func night(di: float, who: Array) -> Dictionary:
 	s.set_holds(m.hold, m.key)
 	s.book(m.book)
 	s.carry(N.pack_of(S.night))
+	if S.night.n > 0.0 or di > 0.0:
+		s.branch(int(S.night.seed))
 	r = null
 	if S.night.get("race") is Dictionary:
 		r = Race.new()
@@ -70,7 +73,7 @@ func night(di: float, who: Array) -> Dictionary:
 	var o := {"gate": di, "day": S.day, "n": S.night.n, "over": s.over, "signs": s.signs.size(), "light": s.light, "steps": s.steps, "loot": s.loot, "burnt": s.burnt.size(),
 		"own": burnt.size(), "lost": S.night.lost, "taken": s.taken.size(), "caught": caught, "rival": 1 if r else 0, "met": met,
 		"torn": 1 if r and r.took != "" and not s.signs.has(r.took) else 0, "hoard": 1 if r and r.hoard else 0, "fights": fights}
-	N.finish({"over": s.over, "loot": s.loot, "dead": s.dead.map(func(x): return x.id), "taken": s.taken.map(func(x): return x.id), "hold": hold,
+	N.finish({"over": s.over, "loot": s.loot, "found": s.spoils(), "dead": s.dead.map(func(x): return x.id), "taken": s.taken.map(func(x): return x.id), "hold": hold,
 		"crack": s.dead.filter(func(x): return x.get("crack", false)).map(func(x): return x.id), "burnt": burnt, "race": r.result() if r else null})
 	o["bank"] = float(J.n(run.get("lastGold"))) if s.over in ["won", "broke", "home"] else 0.0
 	o["got"] = float(J.n(run.get("gained")))
@@ -173,6 +176,9 @@ func _choose(mem: Dictionary) -> void:
 func _way() -> int:
 	var fresh := range(1, 8).filter(func(i): return not s.seen.has(i) and not s.to[i].is_empty())
 	var goal := 0
+	for x in s.to[s.at]:   # a look into what branches off, while there is light for it
+		if x >= Sides.FIRST and not s.seen.has(x) and s.light > 60:
+			return x
 	if s.signs.size() >= 3 or (s.signs.size() == 2 and (fresh.is_empty() or s.light < 45)):
 		goal = Rules.DOOR
 	elif not fresh.is_empty() and s.light >= (30 if style == "kind" else 18):
@@ -228,6 +234,7 @@ func _fix() -> void:
 			"gone": G.gone(x[1])
 			"mend": G.mend(x[1], x[2] if x.size() > 2 else Rules.FALLEN_HP)
 			"scorch": G.scorch(x[1])
+			"deed": N.deed(x[1])
 			"rest": G.rest(0.4, 0.4, 0.6)
 			"join": G.cmd({"do": "join", "who": {"id": x[1].id, "n": x[1].n, "k": x[1].k, "hp": 0.6, "elite": x[1].get("elite", false)}})
 	s.fixes = []

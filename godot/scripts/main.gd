@@ -38,6 +38,7 @@ extends Node
 ##   --gfx=LEVEL      draw at low, medium or high (tests and shots draw at high otherwise); --perf prints the level (R100)
 ##   --pack=A,B       with --shot --at=night --own=SAVE: what goes down with you (game/game_pack.gd)
 ##   --pick=A,B       the same, but the page to choose who goes, with these things taken up
+##   --sides=A,B,C    with --shot --at=night: these side rooms for certain (scripts/night_sides.gd)
 ##   --rival          with --shot --at=night --own=SAVE: a night on which the rival is in the gate too
 ##   --night=N        with --smoke: N trial nights through the buttons on the screen; --shot --at=night --steps=W1,C1: a picture of one
 ##   --pad            with --smoke: the title, every page, a fight, the maps and nights played by controller events alone
@@ -3886,6 +3887,7 @@ func _snap(called := "") -> void:
 ## --shot --at=night[ --steps=W1,C1,...][ --seed=N][ --lang=tr]: the trial night after these presses: W a room to walk to
 ## (M: the picture is taken on the way), C a choice (from 0), D covers the lantern, R/B/L what to do with a body, G burn one of yours by name, V win the fight, X flee it, U climb out, Sname a picture on the way (beside --shot, "-name.png"), J5 stands you in room 5 at once (to look at it; --bare: with nothing written over it), Y2 the rival comes in from room 2.
 func _night_play(steps: Array) -> void:
+	NightS.Rules.Sides.wish = Array(str(opts.get("sides", "")).split(",", false))
 	NightS.Place.rush = 12.0
 	if opts.has("own"):   # --own=day26: your four strongest of that save; H goes home
 		await _load_file("res://tests/fixtures/saves/%s.json" % opts.own)

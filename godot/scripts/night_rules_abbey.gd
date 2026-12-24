@@ -34,6 +34,7 @@ func _init() -> void:
 	sign_words = {"face": ["Its face", "that it has no face of its own"], "hand": ["Its maker", "whose hand gave it a shape"], "wish": ["Their wish", "what every keeper of the book wanted"]}
 	ends = ["drowned", "porch", "desks", "last"]
 	middle = ["masks", "warm", "stacks", "oswin", "seats"]
+	nooks = [2, 3, 4, 5]
 	links = [[0, 1], [1, 2], [1, 3], [1, 6], [2, 4], [3, 5], [4, 6], [5, 6], [5, 7], [6, 7], [4, 8], [7, 8]]
 	falls = {"n": [[2, 4]], "s": [[3, 5]], "walk": [[1, 6]], "e48": [[4, 8]], "e78": [[7, 8]]}
 	hunter = {"strong": {"id": "strong", "lvl": 50.0, "hp": 4.0, "atk": 4.0}, "weak": {"id": "weak", "lvl": 42.0, "hp": 0.35, "atk": 0.8}}

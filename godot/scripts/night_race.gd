@@ -6,6 +6,7 @@ extends RefCounted
 ## way in, the cells and the rooms you rest or drink in are left alone.
 
 const Rules = preload("res://scripts/night_rules.gd")
+const Sides = preload("res://scripts/night_sides.gd")
 
 const WORK := 3.0     # how long a room takes them, in steps of yours
 const MOST := 3       # rooms in one night
@@ -29,8 +30,7 @@ const FELL := {0: {"vats": ["Tannery Brute"], "hoard": ["Warren Bandit", "Tanner
 	5: {"table": ["Throne Guard", "Ash Revenant"]},
 	6: {"stacks": ["Chained Lector", "Drowned Novice"]}}
 ## And who stands with them when it comes to blows.
-const WITH := {0: ["Warren Bandit", "Tunnel Rat"], 1: ["Skeleton Guard", "Crypt Ghoul"], 2: ["Ash Husk", "Barrow Wight"], 3: ["Stone Gargoyle", "Nave Stalker"],
-	4: ["Rust Knight", "Thorn Troll"], 5: ["Throne Guard", "Ash Revenant"], 6: ["Plague-Year Mourner", "Drowned Novice"]}
+const WITH := Sides.CROWD
 
 var rules: Rules
 var who := ""

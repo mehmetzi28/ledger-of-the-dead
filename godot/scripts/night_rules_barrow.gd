@@ -33,6 +33,7 @@ func _init() -> void:
 	sign_words = {"oath": ["His oath", "the oath he swore"], "eleven": ["The eleven", "what became of the other eleven"], "sleeper": ["What sleeps", "what sleeps under the fire"]}
 	ends = ["mouth", "coals", "pile", "fire"]
 	middle = ["ring", "spring", "mounds", "hall", "crack"]
+	nooks = [2, 3, 4, 5, 6]
 	# a ring of rooms round the last fire, which opens to the north and the south (night_barrow.gd)
 	links = [[0, 1], [1, 2], [1, 3], [2, 4], [3, 5], [4, 6], [5, 6], [5, 7], [6, 7], [3, 8], [4, 8]]
 	falls = {"west": [[1, 2]], "south": [[3, 8]], "north": [[4, 8]], "east": [[5, 7]]}

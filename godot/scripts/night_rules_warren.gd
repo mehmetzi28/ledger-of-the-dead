@@ -30,6 +30,7 @@ func _init() -> void:
 	sign_words = {"trade": ["His trade", "his trade, from an apron on a nail"], "line": ["His line", "the line he read aloud"], "plea": ["His wish", "what he mutters in his sleep"]}
 	ends = ["mouth", "gutter", "pantry", "court"]
 	middle = ["vats", "sluice", "page", "hoard", "nest"]
+	nooks = [1, 3, 4, 6]
 	links = [[0, 1], [1, 2], [1, 3], [2, 4], [2, 5], [3, 5], [4, 5], [3, 6], [5, 6], [5, 7], [6, 7], [4, 7], [6, 8], [7, 8]]
 	falls = {"j": [[5, 6], [5, 7], [6, 7]], "c24": [[2, 4]], "e68": [[6, 8]], "e78": [[7, 8]]}
 	hunter = {"strong": {"id": "strong", "lvl": 15.0, "hp": 2.8, "atk": 2.2}, "weak": {"id": "weak", "lvl": 8.0, "hp": 2.0, "atk": 1.9}}
@@ -93,7 +94,7 @@ func foe_of(k: String) -> Dictionary:
 
 # ------------------------------------------------------------------ the water
 func depth(i: int) -> int:
-	return maxi(0, water - HIGH[i])
+	return maxi(0, water - HIGH[i]) if i < HIGH.size() else 0   # what branches off lies high and dry
 
 
 func step_cost(i: int) -> int:
@@ -251,7 +252,7 @@ func _do(k: String, m: Dictionary) -> Array:
 			return [["It screams the whole way round. Somewhere below, rooms begin to breathe again."]]
 		"sluice1":
 			for i in rats.keys():
-				if HIGH[i] < water + 2:
+				if i < HIGH.size() and HIGH[i] < water + 2:
 					rats.erase(i)
 			_level(water + 2)
 			rise = 0.0

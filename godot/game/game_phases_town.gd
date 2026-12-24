@@ -102,6 +102,7 @@ static var AWAKEN_RN = null
 static var SIEGE_BUILT = null
 static var SIEGE_GAP = null
 static var SIEGE_WAVES = null
+const SIEGE_BURNT := 0.8   # their health when the camp was burnt
 static var SIEGE_LV = null
 static var SIEGE_HP = null
 static var SIEGE_ATK = null
@@ -1613,6 +1614,10 @@ static func spawnSiege():
 	L_GameData.foeScale(list, J.gi(L_GameData.DIFF.get("foeAtk"), di), L_GameData.NGP_MATCH)
 	affixAll(list)
 	L_GameTown2.townSiegeWave(list, r)
+	if J.t(sg().get("burnt")):   # their camp was burnt by night (L_GameNights.deed)
+		for e in list:
+			e["maxHp"] = J.m_max_v([1.0, J.m_round(J.n(e.maxHp) * SIEGE_BURNT)])
+			e["hp"] = J.m_min_v([e.hp, e.maxHp])
 	if r is Dictionary: r["enemies"] = L_GameFights.rankSplit(r, list)
 	else: J.sk(r, "enemies", L_GameFights.rankSplit(r, list))
 	if r is Dictionary: r["corpses"] = []
@@ -1859,6 +1864,7 @@ static func armyOverflow(why := ""):   # the Crypt lost levels (burned, or its u
 static func siegeEnd():
 	var r = L_GameData.S.get("run")
 	var g = sg()
+	g.erase("burnt")
 	var _f1 = func(m = null):
 		return (m.get("wall") if m is Dictionary else J.g(m, "wall"))
 	var w = J.mc_filter(L_GameData.S.get("army"), _f1)
