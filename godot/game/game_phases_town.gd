@@ -1863,7 +1863,7 @@ static func armyOverflow(why := ""):   # the Crypt lost levels (burned, or its u
 	L_GameData.S["army"] = J.mc_filter(L_GameData.S.get("army"), _f3)
 	var w = L_GameSkillsMarket.homeLine(J.mc_map(out, J.fv(placeMinion)))
 	if (w is Array or w is Dictionary or (w and w == w)):
-		L_GamePlayer.notify(J.mc_trim((why + J.s(w))), "bad")
+		L_GamePlayer.notify((why + " " + J.s(w).strip_edges()).strip_edges(), "bad")
 
 ## A save from when an army was up to sixteen: the best of each role stay, then the strongest; the rest wait in the Reserve (or at the gate, if that is
 ## full), once, as soon as the game is in town. Nobody is lost.
@@ -1879,7 +1879,7 @@ static func fewer() -> void:
 	for m in ranks:
 		if not lead.any(func(x): return x.role == m.role): lead.append(m)
 	stays = lead + ranks.filter(func(m): return not lead.has(m))
-	armyOverflow("An army is six at most now, and each of them far stronger. ")
+	armyOverflow("An army is six at most now, and each of them far stronger.")
 	stays = []
 
 static func siegeEnd():

@@ -154,7 +154,9 @@ func _face(t: Dictionary, w: float) -> Button:
 	b.add_child(over)
 	if dim:
 		for c in b.get_children():
-			c.modulate = Color(0.5, 0.48, 0.46)
+			if c != nm:   # its name stays readable
+				c.modulate = Color(0.5, 0.48, 0.46)
+		nm.add_theme_color_override("font_color", Gothic.DIM)
 	return b
 
 
@@ -860,7 +862,7 @@ func _plot(t: Dictionary, w: float, free: String) -> Control:   # a plot: the fa
 	var full := not t.is_empty()
 	var b: Control
 	if full:
-		b = _press_btn(t, Vector2(w, 118))
+		b = _press_btn(t, Vector2(w, 134))
 		var fr := _quiet(main._pic_frame(t.ic, 46))
 		fr.position = Vector2(roundf((w - 54.0) / 2.0), 8)
 		if t.rot:
@@ -868,7 +870,7 @@ func _plot(t: Dictionary, w: float, free: String) -> Control:   # a plot: the fa
 		b.add_child(fr)
 	else:
 		b = Panel.new()
-		b.custom_minimum_size = Vector2(w, 118)
+		b.custom_minimum_size = Vector2(w, 134)
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = Color(0.05, 0.04, 0.035, 0.7)
 		sb.border_color = Color("2e2822")
@@ -893,9 +895,12 @@ func _plot(t: Dictionary, w: float, free: String) -> Control:   # a plot: the fa
 				var x := c + Vector2(-24 + i * 16, -8)
 				g.draw_line(x, x + Vector2(0, -8), Color("7aa040") if not rot else Color("6a6a3a"), 2.0)
 			var f := clampf(day / maxf(1.0, float(t.rotAt)), 0.0, 1.0)
-			g.draw_rect(Rect2(8, 107, w - 16, 5), Color("0c0a08"))
-			g.draw_rect(Rect2(8, 107, (w - 16) * f, 5), Color("6a8a30") if not rot else Color("7a3a22")))
+			g.draw_rect(Rect2(8, 123, w - 16, 5), Color("0c0a08"))
+			g.draw_rect(Rect2(8, 123, (w - 16) * f, 5), Color("6a8a30") if not rot else Color("7a3a22")))
 	b.add_child(g)
 	b.move_child(g, 0)
-	s._over_label(b, str(t.name) if full else free, (Gothic.GOLD if t.get("sel", false) else Gothic.BONE) if full else Gothic.DIM.darkened(0.2), Gothic.NOTE, Rect2(5, 86, 0, 18), Gothic.body_font()).text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var nm: Label = s._over_label(b, str(t.name) if full else free, (Gothic.GOLD if t.get("sel", false) else Gothic.BONE) if full else Gothic.DIM.darkened(0.2), Gothic.NOTE, Rect2(5, 86, 0, 36), Gothic.body_font())
+	nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # a long one takes two lines
+	nm.max_lines_visible = 2
+	nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	return b

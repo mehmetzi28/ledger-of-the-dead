@@ -832,6 +832,11 @@ static func _top():
 				["New Game+ 1 begins. Foes have 15% more HP and attack, and pay 20% more XP and gold.", "Yeni Oyun+ 1 başlıyor. Düşmanların canı ve saldırısı %15 daha yüksek, ödedikleri TP ve altın %20 daha fazla."]]:
 				J.fcall(eq_3, [L_UiView.trText(x[0]), x[1], x[0]])
 		])
+		J.fcall(test_3, ["Bug hunt 10 (Dec 24): the six's new lines are whole in Turkish", func():
+			for x in [["+14% Minion attack and HP", "+%14 Hizmetkâr saldırısı ve canı"], ["New skill: Bone Ward.", "Yeni yetenek: Kemik Kalkanı."], ["Your bag now holds 35 items.", ""]]:
+				var said: String = L_UiView.trText(x[0])
+				J.fcall(ok_3, [said != x[0] and not said.contains("undefined") and (x[1] == "" or said == x[1]), said])
+		])
 		J.fcall(test_3, ["Bug hunt 8 (Dec 23): Ledger Accounts pays 10% more for trophies; the Sell shelf's prices are what you get", func():
 			LT_GameTests.fresh()
 			var S_ = L_GameData.S

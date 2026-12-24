@@ -398,7 +398,8 @@ static func _top() -> void:
 		L_Inside.state()
 		var health := func(): return [L_GameData.S.player.hp, L_GamePlayer.pMax()]
 		var was: Array = health.call()
-		load_.call(L_Inside.save_text())
+		var half: String = L_Inside.save_text()
+		load_.call(half)
 		J.fcall(eq, [str(health.call()), str(was)])
 		L_GameNight.cmd({"do": "finish", "over": "home", "loot": 0.0, "dead": ["u%d" % int(a.uid)], "taken": ["u%d" % int(c.uid)], "hold": {"chapel": "u%d" % int(b.uid)}})
 		J.fcall(eq, [L_GameNights.holds(1.0).chapel.day, 3.0, "it has held the room since then"])
@@ -407,6 +408,12 @@ static func _top() -> void:
 		J.fcall(ok, [a2.has("bond") and again.hold["1"].chapel.m.has("bond")])
 		J.fcall(eq, [a2.nights, 3.0, "nights are counted"])
 		J.fcall(eq, [again.below["1"].size(), 1])
+		var mid: Dictionary = J.json_parse(half)   # a night whose fight came back damaged is dropped, a lost number is nought
+		mid.night.r["enemies"] = 5.0
+		J.fcall(eq, [L_GamePlayer.normalizeSave(mid).get("night"), null])
+		mid = J.json_parse(half)
+		mid.night.r["gold"] = "x"
+		J.fcall(eq, [L_GamePlayer.normalizeSave(mid).night.r.gold, 0.0])
 		for bad in [{"hold": 4.0, "below": [], "nights": "x", "race": 1.0, "night": {"di": 9.0}}, {"hold": {"1": {"chapel": {"m": 5.0}, "well": null}, "77": {"x": {"m": b}}}, "below": {"1": [null, {"uid": "?"}], "2": 3.0}, "nights": {"1": NAN}, "race": {"1": {"n": 4.0}}}]:
 			var g = J.json_parse(L_Inside.save_text())
 			g.merge(bad, true)

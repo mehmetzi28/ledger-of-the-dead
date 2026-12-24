@@ -65,6 +65,11 @@ static func _top() -> void:
 		J.fcall(eq, [str(g.keep), str({"kp_tail": 1.0, "kp_mask": 2.0})])
 		J.fcall(eq, [g.army[0].charm.k, "kp_tail"])
 		J.fcall(eq, [",".join(g.charms.map(func(c): return c.k)), "kp_mask"])
+		for where in ["hold", "below"]:   # worn by one who is away for the night
+			var h2: Dictionary = JSON.parse_string(JSON.stringify(S_))
+			var m = h2.army.pop_front()
+			h2[where] = {"1": {"chapel": {"m": m, "day": 1.0}}} if where == "hold" else {"1": [m]}
+			J.fcall(eq, [",".join(L_GamePlayer.normalizeSave(h2).charms.map(func(c): return c.k)), "kp_mask", "not copied: " + where])
 		S_.charms.append({"k": "kp_tail", "src": "x"})
 		S_.charms.append({"k": "kp_root", "src": "x"})
 		S_.charms = S_.charms.filter(func(c): return c.k != "kp_mask")

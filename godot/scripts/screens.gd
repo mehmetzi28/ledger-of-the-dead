@@ -4559,14 +4559,16 @@ func _hunt(d: Dictionary, width: float) -> Control:   # the army as faces ringed
 	var bv := VBoxContainer.new()
 	bv.add_theme_constant_override("separation", 6)
 	box.add_child(bv)
-	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 10)
+	var top := HFlowContainer.new()   # large text on a small screen: the button takes a line of its own
+	top.add_theme_constant_override("h_separation", 10)
+	top.add_theme_constant_override("v_separation", 6)
 	var used := int(d.get("used", 0))
 	var slots := int(d.get("slots", 0))
 	top.add_child(_label("%s %d/%d" % [str(L.get("army", "Army")), used, slots], Gothic.GOLD, Gothic.TEXT, Gothic.heading_font(), false))
 	var mx := maxf(1.0, float(d.get("mx", 1)))
 	var p := float(d.get("hp", 0)) / mx
 	var hb := _bar(p, Color("b2342a") if p >= 0.35 else Color("e0703a"), 8)
+	hb.custom_minimum_size.x = 60
 	hb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hb.tooltip_text = Gothic.wrap_tip("%s %s / %s" % [str(L.get("health", "Health")), num(int(d.get("hp", 0))), num(int(d.get("mx", 0)))])
@@ -4617,7 +4619,10 @@ func _hunt(d: Dictionary, width: float) -> Control:   # the army as faces ringed
 	if not om.is_empty() or not tm.is_empty():
 		var oh := BoxContainer.new()
 		var ow := clampf(width * 0.3, 150.0, 230.0)
-		band.vertical = box.get_combined_minimum_size().x + 8.0 + ow > width   # B7: long words on a big interface: the omens go under the army
+		var line := 10.0 * (top.get_child_count() - 1) + 40.0   # the army's words on one line, with the box's edges
+		for x in top.get_children():
+			line += x.get_combined_minimum_size().x
+		band.vertical = maxf(line, box.get_combined_minimum_size().x) + 8.0 + ow > width   # B7: long words on a big interface: the omens go under the army
 		oh.vertical = not band.vertical
 		if oh.vertical: oh.custom_minimum_size.x = ow
 		oh.add_theme_constant_override("separation", 4)
