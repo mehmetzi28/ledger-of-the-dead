@@ -26,6 +26,7 @@ func _init(m) -> void:
 	main = m
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	resized.connect(_center_intro)
 	_ring = Control.new()
 	_ring.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE

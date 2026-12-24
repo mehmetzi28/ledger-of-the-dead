@@ -588,6 +588,7 @@ static func clearAll(u = null):
 	clearDots(u)
 	clearSt(u)
 	if (u is Array or u is Dictionary or (u and u == u)):
+		var muted: bool = J.t(J.g(u, "unw")) or J.t(J.g(u, "read"))
 		J.del(u, "mw")
 		J.del(u, "wmk")
 		J.del(u, "lock")
@@ -595,6 +596,8 @@ static func clearAll(u = null):
 		J.del(u, "unw")
 		J.del(u, "read")
 		J.del(u, "readBy")
+		if muted:   # its traits are its own again
+			L_GamePlayer.syncMinion(u)
 		if ((u.get("prow") if u is Dictionary else J.g(u, "prow")) != null):
 			if J.t((u.get("prow") if u is Dictionary else J.g(u, "prow"))):
 				if u is Dictionary: u["row"] = (u.get("prow") if u is Dictionary else J.g(u, "prow"))

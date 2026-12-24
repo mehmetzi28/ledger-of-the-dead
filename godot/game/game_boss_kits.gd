@@ -768,6 +768,7 @@ static func fireKitMove2(e = null, mv = null):
 															if (m_2 is Array or m_2 is Dictionary or (m_2 and m_2 == m_2)):
 																if m_2 is Dictionary: m_2["unw"] = 1.0
 																else: J.sk(m_2, "unw", 1.0)
+																L_GamePlayer.syncMinion(m_2)
 																J.fcall(L_GameRuns.log_, [(((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " unwrites ") + J.s((m_2.get("nick") if m_2 is Dictionary else J.g(m_2, "nick")))) + ": it forgets its traits for this fight."), "bad"])
 															else:
 																J.fcall(L_GameRuns.log_, [(J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " reaches for a name to unwrite, but finds none."), "ok"])
