@@ -24,6 +24,7 @@ const L_GameLines = preload("res://game/game_lines.gd")
 const L_GameMap = preload("res://game/game_map.gd")
 const L_GameModes = preload("res://game/game_modes.gd")
 const L_GameNemesis = preload("res://game/game_nemesis.gd")
+const L_GameNights = preload("res://game/game_nights.gd")
 const L_GamePantheon = preload("res://game/game_pantheon.gd")
 const L_GamePhyl = preload("res://game/game_phyl.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
@@ -970,7 +971,7 @@ static func topGate():
 	var g = 0.0
 	var i = 0.0
 	while J.lt(i, L_GameData.GATE_N):
-		if J.ge(J.g(L_GameData.S.get("player"), "lvl"), J.g(J.gi(L_GameData.RK, i), "unlock")):
+		if J.ge(J.g(L_GameData.S.get("player"), "lvl"), J.g(J.gi(L_GameData.RK, i), "unlock")) and L_GameNights.waits_for(i) < 0:
 			g = i
 		i += 1.0
 	return g

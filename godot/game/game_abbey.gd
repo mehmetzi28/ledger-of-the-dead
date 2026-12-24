@@ -13,6 +13,7 @@ const L_GameFaithStory = preload("res://game/game_faith_story.gd")
 const L_GameGateRules = preload("res://game/game_gate_rules.gd")
 const L_GameKits = preload("res://game/game_kits.gd")
 const L_GameLastPage = preload("res://game/game_last_page.gd")
+const L_GameNights = preload("res://game/game_nights.gd")
 const L_GamePantheon = preload("res://game/game_pantheon.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePhyl = preload("res://game/game_phyl.gd")
@@ -187,7 +188,8 @@ static func abbeyOpen():
 	return (not not (((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.t(L_GameData.S.get("abbey"))) and J.t(J.g(L_GameData.S.get("abbey"), "open"))))
 
 static func gateLocked(i = null):
-	return ((not J.t(abbeyOpen())) if J.eq(i, L_GameData.ABBEY) else J.lt(J.g(L_GameData.S.get("player"), "lvl"), J.g(J.gi(L_GameData.RK, i), "unlock")))
+	if J.eq(i, L_GameData.ABBEY): return not J.t(abbeyOpen())
+	return J.lt(J.g(L_GameData.S.get("player"), "lvl"), J.g(J.gi(L_GameData.RK, i), "unlock")) or L_GameNights.waits_for(i) >= 0
 
 static func throneDown():
 	return (not not ((J.t(L_GameData.S.get("ti")) and J.t(J.g(L_GameData.S.get("ti"), "clr"))) and J.t(J.gi(J.g(L_GameData.S.get("ti"), "clr"), 5.0))))

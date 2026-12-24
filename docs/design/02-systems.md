@@ -27,7 +27,7 @@ the round that built them (R-number, [05-roadmap.md](05-roadmap.md)). Connection
 | [16-presentation](systems/16-presentation.md) | The Godot client: the screen, the field, fighters, fight feel, sound, language |
 | [17-saves-and-tooling](systems/17-saves-and-tooling.md) | Saves and settings, running and testing (smoke, hunt, shots, gallery, tests, bots), building |
 | [18-one-night](systems/18-one-night.md) | Each gate that has a night (Warren, Crypt, Barrow, Cathedral, Orchard, Vane Abbey) as one long walk by night: light, hunter, wishes, secret |
-| [19-town-by-day](systems/19-town-by-day.md) | The town rebuilt around the night: ten pages (built), four things to collect, one night a day (planned) |
+| [19-town-by-day](systems/19-town-by-day.md) | The town rebuilt around the night: its ten pages, and what was planned and dropped |
 | [20-last-pages](systems/20-last-pages.md) | Eight endings, by whom you gave to the lantern: the count, who gets which, the scene |
 
 When a round changes a system, update its file in the same PR. A new system gets a section in the file of its area,

@@ -3,7 +3,7 @@
 **The six gates** (`DUNGEONS`): Rat Warren (E, the Rat King: Call the Swarm), Sunken Crypt (D, the Crypt Warden: Bone
 Wall), Ashen Barrow (C, the Ember Knight: Cinder Wave), Hollow Cathedral (B, the Bishop of Teeth: Hymn of Silence), Iron
 Orchard (A, the Orchard Mother: Seedfall), Throne of Ash (S, the Pale Sovereign: Royal Decree). Each has 7 foe kinds (two
-of each role plus a gear-bearer), sharing their role's stat factors; each kind has a foe kit (2.3).
+of each role plus a gear-bearer), and opens at its level once the keeper before it has fallen by night (`L_GameNights.waits_for`; in Ironman the level is enough); sharing their role's stat factors; each kind has a foe kit (2.3).
 
 **Vane Abbey, the seventh gate** (`ABBEY`=6, rank SS, `godot/game/game_abbey.gd`, R3 PR A). Its card shows once the Throne of Ash
 falls, as a sealed door with two key slots (`ABBEY_KEYS`): the deep route (Throne cleared, Tower floor `ABBEY_TOWER` 86 (apprentice climbs count),

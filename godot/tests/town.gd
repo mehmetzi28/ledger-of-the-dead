@@ -375,6 +375,7 @@ static func _top():
 				J.fcall(ok_1, [LT_GameTests.says(LT_GameTests.board_page(), ["Defeat " + J.s(J.g(L_GamePhasesTown.BOUNTIES.kills, "n")) + " foes"])])
 				J.fcall(ok_1, [LT_GameTests.board_page().contains("data-a=\"claimb\" data-k=\"0\"")])
 				J.fcall(ok_1, [(not J.mc_test(_RE15, h_3))])
+				L_GameNights.fix(L_GameData.S)
 				J.fcall(L_GamePlayer.save, [])
 				var a_1 = J.call_static("JSON", "stringify", [L_GameData.S])
 				L_GameData.S = null

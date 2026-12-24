@@ -1,7 +1,8 @@
 # The core loop
 
 **Days and watches** (`game_player.gd`: `endDay`, `closeDay`). Each day has 3 watches (`WATCHES`); a gate run, a Tower
-climb, a Rift dive or a Trial costs one. When the last is spent (or you Rest until dawn) night falls: ordered raids march,
+climb, a Rift dive or a Trial costs one. A night in a gate begins with any watch left and ends the day; only nights win
+gates for good and open the next ([18-one-night](18-one-night.md)). When the last is spent (or you Rest until dawn) night falls: ordered raids march,
 then a siege if one is due, then dawn: the quest resets, raids resolve, waiting minions find places, bond moods update,
 HP and mana refill, the siege and rival schedules tick, and a new curse, omen, shop stock and bounty arrive lazily.
 

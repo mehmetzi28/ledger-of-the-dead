@@ -47,7 +47,7 @@ func _ready() -> void:
 	head.add_child(h)
 	_count = _words("", Gothic.HEAD, Gothic.GOLD)
 	head.add_child(_count)
-	v.add_child(_para(T.call("One light for all of you: the fewer you are, the further it goes. The night takes the whole day.")))
+	v.add_child(_para(T.call("One light for all of you: the fewer you are, the further it goes. The night ends the day.")))
 	if not _d.below.is_empty():
 		v.add_child(_para(T.call("Still down there: {list}. Find them.").format({"list": ", ".join(_d.below.map(func(n): return nick(T, n)))}), Color("e08a78")))
 	if _d.race.n != "":

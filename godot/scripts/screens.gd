@@ -1388,6 +1388,7 @@ func _gate_arch(t: Dictionary, w: float, h: float) -> Button:   # a gate: its do
 	var sel := bool(t.get("sel", false))
 	var shut := bool(t.get("shut", false))
 	var cursed := bool(t.get("cursed", false))
+	var lead := bool(t.get("lead", false))
 	var rc := _rank_col(i)
 	var g1 := Color.from_string(str(t.get("g1", "#1a1714")), Color("1a1714"))
 	var g2 := Color.from_string(str(t.get("g2", "#5a4a3a")), Color("5a4a3a"))
@@ -1416,6 +1417,10 @@ func _gate_arch(t: Dictionary, w: float, h: float) -> Button:   # a gate: its do
 		else:
 			door.draw_polyline(_arch_pts(c, hw, 96), rc.darkened(0.55 if shut else 0.15), 1.5, true)
 		door.draw_line(Vector2(cx - hw - 7, 97), Vector2(cx + hw + 7, 97), Color("4a4038"), 3.0)
+		if lead:   # the lantern of the night to come
+			var p := Vector2(door.size.x - 13.0, 14.0)
+			door.draw_circle(p, 9.0, Color(1.0, 0.72, 0.3, 0.22))
+			door.draw_circle(p, 4.5, Color(1.0, 0.8, 0.45))
 		for s in stars.size():   # a mark for each difficulty: lit once cleared
 			var p := Vector2(cx + (s - (stars.size() - 1) / 2.0) * 13.0, h - 9.0)
 			var dm := PackedVector2Array([p + Vector2(0, -5), p + Vector2(4.5, 0), p + Vector2(0, 5), p + Vector2(-4.5, 0)])
@@ -1569,6 +1574,8 @@ func _gpan(d: Dictionary, width: float) -> Control:   # the gate you look at: wh
 		hf.add_child(_label(str(d.get("shutw", "")), Gothic.BLOOD.lightened(0.25), Gothic.NOTE, null, false))
 	else:
 		hf.add_child(_label(str(d.get("danger", "")), DANGER_COL.get(str(d.get("dk", "")), Gothic.BONE), Gothic.NOTE, null, false))
+	if d.has("leadw") and not shut:
+		hf.add_child(_label(str(d.leadw), Gothic.GOLD, Gothic.NOTE, null, false))
 	if d.has("recw"):
 		hf.add_child(_label(str(d.recw), Gothic.BONE.darkened(0.1), Gothic.NOTE, null, false))
 	if d.has("best"):
@@ -1582,6 +1589,13 @@ func _gpan(d: Dictionary, width: float) -> Control:   # the gate you look at: wh
 		en.custom_minimum_size = Vector2(minf(190.0, iw * 0.34), 46)
 		en.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		av.add_child(en)
+		if d.has("night"):
+			var ni := _btn(d.night)
+			ni.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			ni.custom_minimum_size.x = en.custom_minimum_size.x
+			av.add_child(ni)
+			if bool(d.night.get("primary", false)):
+				av.move_child(ni, 0)
 		if d.has("sweep"):
 			var sw := _btn(d.sweep)
 			sw.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

@@ -47,6 +47,7 @@ static func _top():
 				var _s = J.fcall(richState, [])
 				if L_GameData.S is Dictionary: L_GameData.S["mode"] = "town"
 				else: J.sk(L_GameData.S, "mode", "town")
+				L_GameNights.fix(L_GameData.S)
 				J.fcall(L_GamePlayer.save, [])
 				var before = J.fcall(canon, [J.call_static("JSON", "parse", [J.call_static("localStorage", "getItem", [L_GameData.SAVE_KEY])])])
 				L_GameData.S = null

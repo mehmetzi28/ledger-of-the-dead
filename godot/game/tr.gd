@@ -102,6 +102,7 @@ static func _top():
 		if not J.mc_has(TR_DICT, k_11):
 			J.mc_set(TR_DICT, k_11, v_11)
 	J.mc_forEach(J.data("tr", "TR_DICT+#12"), _f12)
+	J.mc_unshift(TR_RX, [_RE_BYNIGHT, "$1 kapısını geceleyin kazan"], [_RE_BYNIGHT1, "Önce $1 kapısını geceleyin kazan"], [_RE_YOURS, "$1 artık senin: gündüz koşabilirsin"], [_RE_WAY, "$1 yolu açık, seviye $2'den itibaren"])
 	J.mc_unshift(TR_RX, [_RE12, "$1 kapısını temizle (önerilen Sv $2)"], [_RE13, "$1 için güçlen (önerilen Sv $2): {t3}"], [_RE14, "$1 kapısına {t2} zorlukta gir"], [_RE15, "$1 kapısını {t2} zorlukta yık (önerilen Sv $3)"])
 	var _f13 = func(_p0 = null):
 		var k_12 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
@@ -971,6 +972,10 @@ static var _RE8 = J.re("^Clear the Throne of Ash to unlock New Game\\+ (\\d+)\\.
 static var _RE9 = J.re("^Bosses, Tower wardens, elites and sealed coffers sometimes hold the next page, but page (\\d+) waits until you reach level (\\d+)\\. Secret masters always carry one$", "")
 static var _RE10 = J.re("^Bosses, Tower wardens, elites and sealed coffers sometimes hold the next page\\. Secret masters always carry one$", "")
 static var _RE11 = J.re("^(\\d+) match(?:es)? for \"(.*)\"$", "")
+static var _RE_BYNIGHT = J.re("^Win the (.+) by night$", "")
+static var _RE_BYNIGHT1 = J.re("^Win the (.+) by night first$", "")
+static var _RE_YOURS = J.re("^The (.+) is yours: you can run it by day now$", "")
+static var _RE_WAY = J.re("^The way to the (.+) is open, from level (\\d+)$", "")
 static var _RE12 = J.re("^Clear the (.+) \\(recommended Lv (\\d+)\\)$", "")
 static var _RE13 = J.re("^Grow stronger for the (.+?) \\(recommended Lv (\\d+)\\): (.+)$", "")
 static var _RE14 = J.re("^take on the (.+) on (Hard|Brutal|Nightmare)$", "")

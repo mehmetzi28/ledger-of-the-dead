@@ -291,6 +291,7 @@ static func gates_board() -> String:
 		var tip: Array = [o.name]
 		if o.shut: tip.append(o.shutw)
 		else: tip.append(tx(o.dk + " for you") + " · " + tx("Recommended Lv " + J.s(o.rec) + "+"))
+		if o.lead: tip.append(tx("The campaign waits here, by night"))
 		if o.cursed: tip.append(tx("Cursed") + ": " + tx(J.g(J.gi(L_GameGateRules.MODS, L_GameGateRules.gateMod(float(i))), "name")))
 		if o.rival: tip.append(J.s(J.g(L_GameRivalTrials.rv(), "name")))
 		o["tip"] = "\n".join(PackedStringArray(tip))
@@ -305,11 +306,12 @@ static func _gate_look(i: int) -> Dictionary:   # a gate's face: rank, name, col
 	var met := J.t(L_UiPanels.bossMet(float(i)))
 	var shut := gate_shut(i)
 	var dn := _danger(i)
+	var by := L_GameNights.waits_for(float(i))   # the gate before it, whose keeper still stands
 	var two := J.eq(float(i), L_GameData.ABBEY) and not J.t(L_GameAbbey.abbeyOpen())
 	return {"i": i, "rank": J.s(J.gi(L_GameData.RANKS, float(i))), "name": tx(J.g(D_, "name")), "g1": J.s(GL[0]), "g2": J.s(GL[1]),
-		"shut": shut, "shutw": tx("Sealed · two keys") if two else tx("Sealed") + " · " + tx("Lv") + " " + J.s(J.g(J.gi(L_GameData.RK, float(i)), "unlock")),
+		"shut": shut, "shutw": tx("Sealed · two keys") if two else tx("Win the " + J.s(L_GameData.DUNGEONS[by].name).trim_prefix("The ") + " by night first") if by >= 0 else tx("Sealed") + " · " + tx("Lv") + " " + J.s(J.g(J.gi(L_GameData.RK, float(i)), "unlock")),
 		"lv": "" if two else J.s(J.g(J.gi(L_GameData.RK, float(i)), "unlock")),
-		"met": met, "boss": tx(J.gi(J.g(D_, "boss"), 0.0)) if met else "???", "dk": dn[0], "rec": dn[1], "cursed": J.t(L_GameGateRules.gateMod(float(i))) and not shut,
+		"met": met, "boss": tx(J.gi(J.g(D_, "boss"), 0.0)) if met else "???", "dk": dn[0], "rec": dn[1], "cursed": J.t(L_GameGateRules.gateMod(float(i))) and not shut and L_GameNights.run_open(float(i)), "lead": i == L_GameNights.next_gate() and not shut,
 		"ic": _ic(L_UiIcons.ico(J.gi(J.g(D_, "boss"), 0.0), float(i), {"boss": true})) if met else {}}
 
 static func gate_panel(i: int) -> String:
@@ -351,26 +353,39 @@ static func gate_panel(i: int) -> String:
 		elif a == "sweep":
 			o["sweep"] = {"a": a, "k": b.k, "label": J.s(b.label), "on": b.get("on", true), "tip": J.s(b.get("tip", ""))}
 	o["heats"] = heats
-	var night: bool = o.has("enter") and L_GameNights.open(float(i)) and not o.cursed and J.eq(L_GameGateRules.heatOf(float(i)), 0.0)
-	if night:   # by night, in place of the run
+	var runs := L_GameNights.run_open(float(i))
+	var lead := L_GameNights.leads() and not L_GameNights.kept(float(i))   # its keeper still stands: only a night moves the campaign on
+	if o.has("enter") and L_GameNights.open(float(i)):
+		var night := {"a": "nightpick", "k": str(i), "label": tx("Go down tonight"), "on": L_GameNights.can(float(i)), "primary": lead,
+			"tip": tx(("Its keeper falls for good only at night. That opens the next gate, and this one for your runs." if lead
+				else "A long night in a gate that is yours: loot, held rooms, and whoever you left there.") + " It ends the day."
+				if J.gt(J.g(S(), "watches"), 0.0) else "The day is spent. Come back tomorrow.")}
+		if runs:
+			o["night"] = night
+			o.enter["primary"] = not lead
+		else:
+			o["enter"] = night
+	if lead:
+		o["leadw"] = tx("The campaign waits here, by night" if o.has("night") or not runs else "First a run, then a night")
+	if not runs and not o.shut:   # nothing of a run to set yet
 		o["dk"] = "Fair"
 		o["danger"] = tx("As strong as you are")
-		o["recw"] = tx("The whole day")
-		o["enter"] = {"a": "nightpick", "k": str(i), "label": tx("Go down tonight"), "on": L_GameNights.can(float(i)), "primary": true,
-			"tip": tx("One long night in place of the day's runs. Choose four, take one light, and find out who walks down there."
-				if J.ge(J.g(S(), "watches"), L_GameData.WATCHES) else "A night takes the whole day, and this one has begun. Come back tomorrow.")}
+		o.erase("recw")
+		o.erase("sweep")
+		o["extra"] = []
+		o["heats"] = []
 	var hx := _boxes(tree, "heat")
 	var more := []
 	if not hx.is_empty():
 		for n in hx[0].get("kids", []):
-			if J.s(n.get("t", "")) != "btn": more.append(n)
-	if J.lt(L_GameGateRules.gateFarm(float(i)), 1.0) and not o.shut and not night:
+			if J.s(n.get("t", "")) != "btn" and runs: more.append(n)
+	if J.lt(L_GameGateRules.gateFarm(float(i)), 1.0) and not o.shut and runs:
 		more += _tree("<p class=\"q-note\">Rewards " + J.s(J.m_round(J.n(L_GameGateRules.gateFarm(float(i))) * 100.0)) + "% &middot; Hard+ full</p>")
 	o["rest"] = more
 	var open = J.g(L_UiIcons.ui, "gdet")
 	o["more"] = {"a": "gdet", "k": J.s(open) if open != null else str(i), "label": tx("Hide details" if open != null else "Details"), "on": true}
 	if open != null: o["det"] = _inner(_tree(J.s(L_UiValley.gateDetHTML(float(i)))), "g-rows") + _tree("<p class=\"q-note\">" + J.s(D_.get("blurb")) + "</p>")
-	if not o.shut: _panel_prep(o)
+	if not o.shut and runs: _panel_prep(o)
 	_lists["gpan"] = o
 	return _place("gpan")
 
