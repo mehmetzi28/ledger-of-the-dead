@@ -49,6 +49,14 @@ static func on(S_: Dictionary, k: String) -> void:
 	L_GamePlayer.notify("For the night: " + THINGS[it].n + ".", "ok")
 
 
+## What you came by down there and did not use, as far as there is room for it.
+static func bring(S_: Dictionary, keys: Array) -> void:
+	for k in keys:
+		if THINGS.has(k):
+			var p := _own(S_)
+			p.have[k] = minf(MOST, J.n(p.have.get(k, 0.0)) + 1.0)
+
+
 static func _own(S_: Dictionary) -> Dictionary:
 	if not S_.get("pack") is Dictionary:
 		S_["pack"] = {"have": {}, "day": {}}
