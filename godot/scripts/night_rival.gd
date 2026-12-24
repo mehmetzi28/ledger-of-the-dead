@@ -97,7 +97,7 @@ func _strip(i: int) -> void:
 		place.change(i, "fallen")
 		while place._lying[i].size() > 1:
 			place.taken(i)
-	var at := Vector3(1.2, 0, -2.9)   # their candle, on whatever was at hand
+	var at: Vector3 = place.put(i, Vector3(1.25, 0, -2.9))   # their candle, on whatever was at hand
 	place._own("skull_candle", at, 0.5, 0.62, r)
 	place._own("candle_low", at + Vector3(0.38, 0, 0.12), 0.0, 0.5, r)
 	place._light_on(at + Vector3(0, 0.75, 0.25), PALE, 3.4, 1.2, r)
@@ -108,14 +108,14 @@ func _strip(i: int) -> void:
 			var m := MeshInstance3D.new()
 			m.mesh = q
 			m.material_override = place._look(Color("a8987a"), 0.95)
-			m.position = Vector3(1.0 + (k * 37 % 23) * 0.13, 0.03 + k * 0.001, -2.3 + (k * 17 % 11) * 0.12)
+			m.position = place.put(i, Vector3(1.3 + (k * 37 % 23) * 0.1, 0.03 + k * 0.001, -2.3 + (k * 17 % 11) * 0.12))
 			m.rotation = Vector3(-PI / 2.0, k * 1.7, 0)
 			r.add_child(m)
 
 
 ## One of theirs who fell in a fight, where you can raise it.
 func fallen(i: int, k: String) -> void:
-	var m: Node3D = place._body({"kind": k, "key": "fell%s" % k, "role": place.ROLES.get(k, "striker"), "mat": [place.MATS.get(k, "bone"), "#cfc4a8"]}, true, Vector3(1.6, 0, -1.5), -0.6, place._dress[i])
+	var m: Node3D = place._body({"kind": k, "key": "fell%s" % k, "role": place.ROLES.get(k, "striker"), "mat": [place.MATS.get(k, "bone"), "#cfc4a8"]}, true, place.put(i, Vector3(1.6, 0, -1.5)), -0.6, place._dress[i])
 	m.collapse()
 	place._lying[i].push_front(m)
 

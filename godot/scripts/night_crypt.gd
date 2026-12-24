@@ -13,6 +13,29 @@ func _init() -> void:
 		[spot[4], spot[7]], [spot[6], BEND], [BEND, spot[8]], [spot[7], spot[8]]]
 	rubble = {"j1": [Vector2i(12, -3), 0.0], "j2": [Vector2i(12, 3), 0.0], "e68": [Vector2i(22, 4), PI / 2.0], "e78": [Vector2i(24, -2), 0.0]}
 	hunter_unit = {"kind": "The Crypt Warden", "key": "warden", "boss": true, "role": "vanguard", "mat": ["metal", "#6a6a60"]}
+	arch = "cry_door"
+	pillars = ["pier", "pier_skulls"]
+	shapes = {
+		"stair": ["c####", "#####", "####."],
+		"post": [".#####.", "#######", ".#####."],
+		"supper": ["c#####c", "#######", "c#####c"],
+		"flood": ["CvvvvvC", "vvvvvvv", "vv###vv", "vv###vv", "CvvvvvC"],
+		"chapel": ["..^^^..", ".#####.", ".#####.", ".#####.", "..###.."],
+		"graves": ["#####..", "#####..", "#######", "..#####", "..#####"],
+		"vault": ["c###c", "#####", "#####", "#####", "c###c"],
+		"cells": ["#########", "#########", "..#####.."],
+		"door": ["..^^^..", "^^^^^^^", "#######", "#######", ".#####."]}
+	tall = {"stair": 1.25, "chapel": 1.35, "cells": 0.82, "vault": 1.15, "post": 0.9, "door": 1.35}
+	puts = {"chapel": {"back": true, "br": Vector3(-3.6, 0, -2.4)}}
+	clutter = [["coffin", 0.45], ["urn", 0.7], ["skulls", 0.55], ["sitting_dead", 0.8], ["drowned_stump", 0.6], ["coffin_effigy", 0.5], ["jars", 0.8], ["debris", 0.6], ["candles_slab", 0.7]]
+	pit = {"flood": "water"}
+	walls = {"": ["room_wall", "room_wall_niche", "room_wall_cracked"], "passage": ["room_wall", "room_wall_tombs", "room_wall_cracked", "room_wall_skulls", "room_wall"],
+		"stair": ["room_wall", "room_wall_buttress", "room_wall_cracked"], "post": ["room_wall_arms", "room_wall", "room_wall_cell"],
+		"flood": ["room_wall_cracked", "room_wall_earth", "room_wall_fallen", "room_wall"], "chapel": ["room_wall_saint", "room_wall", "room_wall_window", "room_wall_niche"],
+		"graves": ["room_wall_tombs", "room_wall_earth", "room_wall_tombs", "room_wall_cracked"], "vault": ["room_wall_blocked", "room_wall_buttress", "room_wall"],
+		"cells": ["room_wall_cell", "room_wall_chains", "room_wall_cell", "room_wall"], "door": ["room_wall_skulls", "room_wall_niche", "room_wall_buttress"]}
+	paves = {"flood": [["flags_gone", 2], ["flags_split", 3], ["flags", 2]], "chapel": [["flags_grave", 2], ["flags_c", 4], ["flags_b", 4]], "graves": [["dirt", 5], ["dirt_bones", 2], ["flags_gone", 2], ["flags_grave", 2]],
+		"vault": [["slab", 6], ["slab_cracked", 2]], "cells": [["flags_b", 5], ["flags_drain", 2], ["flags_split", 2]], "door": [["flags_c", 5], ["flags_carved", 2], ["flags_b", 3]]}
 
 
 func _room_stair(r: Node3D, _i: int) -> void:
@@ -35,7 +58,7 @@ func _room_post(r: Node3D, i: int) -> void:
 
 
 func _room_supper(r: Node3D, i: int) -> void:
-	_water(Vector3(0, 0.1, 0), Vector2(12.2, 7.3), r, 0.5)
+	_flooded(i, 0.1, 0.5)
 	_own("table", Vector3(3.6, 0, -1.9), 0.0, 1.05, r)
 	_candles(Vector3(3.6, 0.78, -1.9), 3, r)
 	for k in 3:
@@ -73,16 +96,15 @@ func _frame(r: Node3D, at: Vector3) -> void:
 
 
 func _room_flood(r: Node3D, _i: int) -> void:
-	_water(Vector3(0, 0.34, 0), Vector2(12.2, 7.3), r, 0.62)
 	for p in [Vector3(-4.9, 0, -2.8), Vector3(-3.2, 0, 2.9), Vector3(4.9, 0, 2.6)]:
 		_own("drowned_column" if p.x < -4 else "drowned_stump", p, p.x, 0.9, r)
 	_own("reeds", Vector3(-5.2, 0, 1.9), 0.0, 0.7, r)
-	var c := _own("crown", Vector3(3.6, 0.26, -2.0), 0.4, 1.5, r)
+	var c := _own("crown", Vector3(3.6, 0.72, -2.0), 0.4, 1.5, r)
 	if c:
 		c.name = "Crown"
 		c.rotation.x = 0.3
-		_light_on(Vector3(3.6, 0.7, -2.0), Color("ffd070"), 2.4, 1.1, r).name = "Glint"
-	_own("coffin", Vector3(1.9, 0.05, -3.0), 1.5, 0.45, r)
+		_light_on(Vector3(3.6, 1.4, -2.0), Color("ffd070"), 3.0, 1.8, r).name = "Glint"
+	_own("coffin", Vector3(1.9, 0.66, -3.0), 1.5, 0.45, r)
 
 
 func _room_chapel(r: Node3D, _i: int) -> void:

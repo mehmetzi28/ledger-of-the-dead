@@ -259,7 +259,7 @@ def cold_spring(out):
     done("cold_spring", out, "moon", dist=.6, moss=.2, gain=1.8)
 
 
-ALL = [barrow_walls, barrow_lintel, oath_table, sleeper_eye, fuel_pile, last_fire, cold_spring]
+ALL = (barrow_walls, barrow_lintel, oath_table, sleeper_eye, fuel_pile, last_fire, cold_spring)
 
 
 if __name__ == "__main__":   # v/bin/python godot/dev/blender/night_barrow.py godot/art/own

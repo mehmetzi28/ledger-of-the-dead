@@ -3884,7 +3884,7 @@ func _snap(called := "") -> void:
 
 
 ## --shot --at=night[ --steps=W1,C1,...][ --seed=N][ --lang=tr]: the trial night after these presses: W a room to walk to
-## (M: the picture is taken on the way), C a choice (from 0), D covers the lantern, R/B/L what to do with a body, G burn one of yours by name, V win the fight, X flee it, U climb out, Sname a picture on the way (beside --shot, "-name.png"), Y2 the rival comes in from room 2.
+## (M: the picture is taken on the way), C a choice (from 0), D covers the lantern, R/B/L what to do with a body, G burn one of yours by name, V win the fight, X flee it, U climb out, Sname a picture on the way (beside --shot, "-name.png"), J5 stands you in room 5 at once (to look at it; --bare: with nothing written over it), Y2 the rival comes in from room 2.
 func _night_play(steps: Array) -> void:
 	NightS.Place.rush = 12.0
 	if opts.has("own"):   # --own=day26: your four strongest of that save; H goes home
@@ -3896,6 +3896,8 @@ func _night_play(steps: Array) -> void:
 		await _night_go(di, Bridge.call_cmd({"cmd": "night", "do": "roster", "gate": di}).data.who.slice(0, 4).map(func(m): return m.uid))
 	else:
 		await _night_begin(int(opts.get("gate", 1)), int(opts.get("seed", 1)), int(opts.get("nights", 0)))
+	if opts.has("bare"):   # the place alone, without what is written over it
+		_night.hud.modulate.a = 0.0
 	for s in steps:
 		await get_tree().process_frame
 		var a := str(s).substr(1)
@@ -3918,6 +3920,14 @@ func _night_play(steps: Array) -> void:
 			"O": await _night.post(_night.rules.dead[int(a)].id)   # this one holds the room
 			"H": await _night.home()
 			"S": await _snap(a)
+			"J":   # you simply stand in that room, whatever the way there: to see how it looks
+				_night.rules.at = int(a)
+				_night.rules.seen[int(a)] = true
+				_night.place.stand(int(a))
+				_night.place.hunter_seen(_night.rules.sees_hunter())
+				_night.place.changed(_night.rules, true)
+				_night.refresh()
+				await get_tree().create_timer(0.3).timeout
 			"Y":   # the rival comes in (with --rival)
 				_night.race.trail.append([int(a), _night.rules.at])
 				_night.race.at = _night.rules.at
