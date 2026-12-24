@@ -3863,6 +3863,9 @@ func _ending_case(page: String, beat := 0) -> void:
 				await RenderingServer.frame_post_draw
 				get_viewport().get_texture().get_image().save_png("%s%d.png" % [opts.frames, i])
 			_ending.next()
+		if beat > EndingS.ENDS[page].beats.size():   # one more: past the inscription, to the seals
+			_ending._unwritten = true
+			_ending.draw()
 
 
 ## --smoke --ending[ --lang=tr]: all eight endings through the buttons on the screen: words, and the way back to town.

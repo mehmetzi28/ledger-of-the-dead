@@ -34,5 +34,5 @@ Keys: 1 to 9 for the choice with that number, Space goes on, N for not yet.
 ```
 python3 godot/dev/tests_par.py "Last page"                              # the count and who gets which (tests/last_page.gd)
 godot --headless --path godot -- --smoke --ending [--lang=tr]           # all eight, through the buttons on the screen
-xvfb-run -a godot --path godot --rendering-driver opengl3 -- --shot=a.png --at=ending --page=laid --beat=2   # or --page=ask:9
+xvfb-run -a godot --path godot --rendering-driver opengl3 -- --shot=a.png --at=ending --page=laid --beat=2   # or --page=ask:9; --beat=4: the seals
 ```
