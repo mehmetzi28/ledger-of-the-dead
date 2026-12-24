@@ -837,6 +837,7 @@ static func _top():
 		L_UiIcons.ui["mtab"] = null
 	var _f237 = func(k_149 = null):
 		L_UiIcons.ui["mtab"] = (null if J.eq(L_UiIcons.ui.get("mtab"), k_149) else k_149)
+		L_UiIcons.ui["pick"] = null   # one drawer of a minion's card is open at a time
 	var _f238 = func(k_150 = null):
 		L_GameGateRules.setRow(J.n(k_150))
 	var _f239 = func(k_151 = null):
@@ -1144,6 +1145,7 @@ static func _top():
 	var _f321 = func(k_201 = null):
 		L_GameKits.sweep(J.n(k_201))
 	var _f322 = func(k_202 = null):
+		L_UiIcons.ui["mtab"] = null
 		var a_19 = J.mc_split(k_202, "|")
 		L_UiIcons.ui["pick"] = (null if ((J.t(L_UiIcons.ui.get("pick")) and J.eq(J.g(L_UiIcons.ui.get("pick"), "uid"), J.n((a_19[0] if a_19 is Array and a_19.size() > 0 else J.gi(a_19, 0.0))))) and J.eq(J.g(L_UiIcons.ui.get("pick"), "slot"), (a_19[1] if a_19 is Array and a_19.size() > 1 else J.gi(a_19, 1.0)))) else {"uid": J.n((a_19[0] if a_19 is Array and a_19.size() > 0 else J.gi(a_19, 0.0))), "slot": (a_19[1] if a_19 is Array and a_19.size() > 1 else J.gi(a_19, 1.0))})
 	var _f323 = func(k_203 = null):

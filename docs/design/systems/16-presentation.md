@@ -174,12 +174,17 @@ The rules side is `town_html`, `bld_panel`, `market` and `bm_html` in `game/scre
 
 **The army pages (B3).** One board: faces on one side, the picked one's card beside them (under them on a narrow page).
 
-- **Army.** A lane for each row, one for the Reserve and, when someone waits for a place, one for them on top. A face
-  shows rank, level, role and health; a gold "!" means a choice waits, a crown a Commander, crossed blades a raid
-  tonight. Pressing it (`apick`) opens its card: body, numbers, orders as signs, mark or specialization to choose,
-  traits, charm with the pouch, gear with the best of the bag first. Dragging it to another lane is the same press as
-  the order (`mrow`, `tores`, `toarmy`, `gatearmy`, `gateres`). The role signs light one role; the three signs over a
-  lane put it in order.
+- **Army** (rebuilt Dec 24 for the army of six). The six stand big, front row over back row, with free places drawn as
+  empty tiles; the Reserve is small faces under them, and those who wait for a place stand on top. The picked one's card
+  is always beside them. A big face shows its picture, name, level and role; the rest shows only when it matters: a bar
+  when wounded, a gold "!" when a choice waits, crossed blades for a raid tonight, a crown for a Commander. Pressing a
+  face (`apick`) opens its card: body, attack and health, orders as signs, choices that wait, traits, then its charm and
+  gear as places; a place opens its drawer (the pouch, `mtab:charm`; the bag, `pick`), one at a time. Dragging a face to
+  another lane is the same press as the order (`mrow`, `tores`, `toarmy`, `gatearmy`, `gateres`); dropped on a face where
+  there is no room, the two change places (`swap`). Swap on a Reserve minion's card makes the army's own faces the ones
+  to press. The role lights and the orders for army and Reserve are folded behind Sort (`mkpick:army|tools`).
+- **Big numbers** on this page are short (`short()` in `scripts/screens.gd`: 41K, 1.05M; Turkish 41 B, 1,05 Mn), with
+  the whole number on hover and under Details.
 - **Charms.** In the pouch, worn, to make: shelves of pictures. The picked one says what it does and offers the faces
   that can take it.
 - **Flesh Pit.** Two places with what climbs out between them. The first press fills one, the second (`fuse2`) the
