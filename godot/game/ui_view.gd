@@ -268,7 +268,7 @@ static func trText1(s = null):
 	if ((v == null) and J.mc_test(_RE11, core)):
 		var _f1 = func(_x = null, a = null, b = null):
 			return ((("(" + J.s(trCore(a))) + ((", " + J.s(trCore("gear-bearer"))) if (b is Array or b is Dictionary or (b and b == b)) else "")) + ")")
-		var r2 = J.mc_replace(core, J.re("\\((vanguard|striker|mender|reaper)(, gear-bearer)?\\)", "g"), _f1)
+		var r2 = J.mc_replace(core, J.re("\\((vanguard|striker|mender|reaper|hexer)(, gear-bearer)?\\)", "g"), _f1)
 		if (not J.eq(r2, core)):
 			v = r2
 	if v == null and core is String and (core.contains(". ") or (core.contains(": ") and core.length() > 60)):   # sentences the dictionary all knows, before a wide pattern swallows several of them

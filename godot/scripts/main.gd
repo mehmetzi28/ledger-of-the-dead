@@ -109,6 +109,7 @@ var _rail_box: VBoxContainer
 var _sel_box: StyleBox
 var _page
 var _veil: ColorRect
+var _veil_tw: Tween
 var _banner: Label
 var _banner_tw: Tween
 var _pad: PadS
@@ -1047,6 +1048,7 @@ func _show_menu() -> void:
 		return
 	_save_now()
 	_night_end()
+	_fade_veil(0.0, 0.3)   # left in the middle of a fade: what dimmed the scene is gone with it
 	state = {}
 	_guide.show_card({}, "menu")   # the guide's card stays with its game, not over the title
 	arena.set_theme(-1)
@@ -2045,9 +2047,15 @@ func _fade_veil(a: float, t: float) -> void:
 	if opts.has("smoke") or opts.has("hunt"):
 		_veil.color.a = 0.0
 		return
+	if _veil_tw != null:
+		_veil_tw.kill()   # the last asked for wins; who waits for the other one is not left waiting
 	var tw := create_tween()
+	_veil_tw = tw
 	tw.tween_property(_veil, "color:a", a, t)
-	await tw.finished
+	await get_tree().create_timer(t).timeout
+	if _veil_tw == tw:
+		tw.kill()
+		_veil.color.a = a
 
 
 ## R66: a big word across the arena (Victory, Defeat, the room or the boss), swelling in and fading away.

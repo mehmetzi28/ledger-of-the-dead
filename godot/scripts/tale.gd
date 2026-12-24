@@ -126,9 +126,6 @@ func next() -> void:
 		_cutting = true
 		_ui.visible = false
 		await main._fade_veil(1.0, 0.45)
-		if not is_inside_tree():   # gone to the title meanwhile
-			main._fade_veil(0.0, 0.3)
-			return
 		place.act(what)
 		_ui.visible = true
 		_cutting = false
@@ -151,5 +148,5 @@ func close() -> void:
 func key(e: InputEventKey) -> bool:
 	match e.keycode:
 		KEY_SPACE, KEY_ENTER, KEY_KP_ENTER: next()
-		KEY_N, KEY_ESCAPE: close()
+		KEY_N: close()
 	return true

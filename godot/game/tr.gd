@@ -945,6 +945,42 @@ static func _top():
 	J.mc_unshift(TR_RX, [_RE1053, "$1 bu gece arkasında $3 kişiyle yürüyecek: {t2}. Gece çökene dek yanında savaşırlar"])
 	J.mc_unshift(TR_RX, [_RE1039, "$1 Tohum Yağmuru saçıyor. Her düşman onarılıyor ve topraktan $2 filizleniyor"], [_RE1047, "$1 Tohum Yağmuru saçıyor. Her düşman onarılıyor"], [_RE1040, "{t1}. {t2}"], [_RE1041, "$1 altın ve $2 kemik tozu"])
 	J.mc_unshift(TR_RX, [_RE1028, "En zayıfını bırak: $1 (Sv $2 {t3})"])
+	_names()
+
+
+const STAGE := "(Greater|Elder|Ancient|Eternal)"
+
+## A minion by its whole name (its stage in Turkish, what it was in life as it stands), and small lines that go with it.
+static func _names() -> void:
+	var one := func(t): return L_UiView.trText(t)
+	var each := func(rx: String, sep: String, f: Callable) -> Array:   # a list, each part of which the pattern knows
+		return [J.re("^" + rx + "(?:" + sep + rx + ")*$", ""), f]
+	TR_RX = [
+		[J.re("^(.+?), a raised (elite|boss)$", ""), func(g): return one.call(g[1]) + ", diriltilmiş bir " + ("seçkin" if g[2] == "elite" else "boss")],
+		[J.re("^(?:(\\S+), )?[Tt]he " + STAGE + " ([A-Z'][^,·]*)$", ""), func(g): return (J.s(g[1]) + ", " if J.t(g[1]) else "") + one.call(g[2]) + " " + J.s(g[3])],
+		[J.re("^(\\S+), the (\\S+-thing|Construct of .+)$", ""), "$1, $2"],
+		[J.re("^the (\\S+-thing|Construct of .+)$", ""), "$1"],
+		[J.re("^" + STAGE + " ([A-Z][^.:;,·]*)$", ""), "{t1} {t2}"],
+		each.call("(?:Greater|Elder|Ancient|Eternal) \\+\\d+% HP, \\+\\d+% ATK", "; ", func(g):
+			return "; ".join(Array(J.s(g[0]).split("; ")).map(func(x):
+				var w: PackedStringArray = x.replace("%", "").replace(",", "").split(" ")
+				return "%s %s Can, %s Saldırı" % [one.call(w[0]), w[1].replace("+", "+%"), w[3].replace("+", "+%")]))),
+		[J.re("^(\\d+): ((?:gates|the Pit|sieges|expeditions|raids|the Tower|the Rift|duels) \\d+(?:, .+ \\d+)*)$", ""), func(g):
+			return J.s(g[1]) + ": " + ", ".join(Array(J.s(g[2]).split(", ")).map(func(x: String): return one.call(x.get_slice(" ", 0) if not x.begins_with("the ") else x.left(x.rfind(" "))).to_lower() + " " + x.substr(x.rfind(" ") + 1)))],
+		each.call("[A-Z][a-z]+(?:-[a-z]+)? \\([^()]+\\)", ", ", func(g):   # traits, and where each came from (the rules for that want a name in front, any)
+			var said: String = ", ".join(Array(J.s(g[0]).trim_suffix(")").split("), ")).map(func(x: String): return one.call(x.get_slice(" (", 0)) + " " + one.call("A B (" + x.get_slice(" (", 1) + ")").trim_prefix("A B ")))
+			return said if said != g[0] else null),
+		[J.re("^ancestors (.+)$", ""), func(g): return "atalar: " + J.s(g[1]).replace("(twice)", "(iki kez)")],
+		[J.re("^(Line of .+?); (ancestors .+)$", ""), "{t1}; {t2}"],
+		[J.re("^([☠⚖♛⌛✦⚔]) (.+)$", ""), "$1 {t2}"],
+		[J.re("^Floor (\\d+) · recommended level (\\d+)$", ""), "Kat $1 · önerilen seviye $2"],
+		[J.re("^Hell Tower, floors (\\d+[–-]\\d+)$", ""), "Cehennem Kulesi, $1. katlar"],
+		[J.re("^Rises ([A-Z][a-z]+(?:-[a-z]+)?)$", ""), func(g): return one.call(g[1]) + " olarak kalkar" if one.call(g[1]) != g[1] else null],
+		[J.re("^(.+?) cleanses itself of every wound and condition$", ""), "$1 kendini her yara ve durumdan arındırıyor"],
+		[J.re("^(\\d+) (vanguard|striker|reaper|mender) parts?$", ""), "$1 {t2} parçası"],
+		[J.re("^(\\d+) (vanguard|striker|reaper|mender) \\+ (\\d+) (vanguard|striker|reaper|mender) parts?$", ""), "$1 {t2} + $3 {t4} parçası"],
+		[J.re("^[Tt]he ([A-Z][^.:,]*) field$", ""), "$1 savaş alanı"]] + TR_RX
+
 
 static func trHitTail(t = null):
 	var out = ""

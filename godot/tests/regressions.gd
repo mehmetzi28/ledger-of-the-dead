@@ -321,7 +321,7 @@ static func _top():
 			var _f46 = func():
 				var w = "taken from the Ford, its body pious"
 				J.fcall(ok_2, [J.mc_test(_RE17, w)])
-				J.fcall(eq_2, [J.mc_startsWith(J.fcall(tr_1, ["Warded (taken from The Hill Road field, its body pious)"]), "Warded ("), true])
+				J.fcall(eq_2, [J.mc_startsWith(J.fcall(tr_1, ["Warded (taken from The Hill Road field, its body pious)"]), "Korunaklı ("), true])
 				J.fcall(ok_2, [(not J.mc_test(_RE18, J.fcall(tr_1, ["Grave-bound (from evolution or fusion)"]))), "Turkish"])
 			var _f52 = func():
 				J.fcall(fresh_2, [])
@@ -715,7 +715,7 @@ static func _top():
 			for x in [["+10% damage in the Sunken Crypt", "Sunken Crypt'te +%10 hasar"], ["-5% max mana", "-%5 azami mana"],
 				["Release your weakest, Wick (Lv 13 hexer)", "En zayıfını bırak: Wick (Sv 13 lanetçi)"], ["Greater; next at Lv 34 (Elder: +10% HP, +20% ATK)", "Büyük; sıradaki Sv 34 (Kadim: +%10 Can, +%20 SAL)"],
 				["Takes 20% of your max mana and mends itself for 8% of its max HP. Every 4 turns", "Azami mananın %20'sini alır ve kendini azami canının %8'i kadar onarır. Her 4 turda bir"],
-				["Necrotic (raised in the Throne of Ash, its body rotten), Commander (from its evolution)", "Necrotic (Throne of Ash içinde diriltildi, bedeni çürük), Commander (evriminden)"],
+				["Necrotic (raised in the Throne of Ash, its body rotten), Commander (from its evolution)", "Nekrotik (Throne of Ash içinde diriltildi, bedeni çürük), Komutan (evriminden)"],
 				["Juniper hits Plague Rat for 38 and poisons it and drains Bat for 12, then strikes again for 9.", "Juniper → Plague Rat: 38 hasar, zehirlendi, Bat hedefinden 12 emdi, sonra yeniden vuruyor: 9."],
 				["The Bishop of Teeth is frozen. The frost breaks its focus and Tithe of Teeth is lost.", "The Bishop of Teeth dondu. Ayaz odağını bozuyor ve Tithe of Teeth boşa gidiyor."],
 				["The Orchard Mother scatters Seedfall. Every foe mends and Sap Weaver sprouts from the ground.", "The Orchard Mother Tohum Yağmuru saçıyor. Her düşman onarılıyor ve topraktan Sap Weaver filizleniyor."],
@@ -833,9 +833,12 @@ static func _top():
 				J.fcall(eq_3, [L_UiView.trText(x[0]), x[1], x[0]])
 		])
 		J.fcall(test_3, ["Bug hunt 10 (Dec 24): the six's new lines are whole in Turkish", func():
-			for x in [["+14% Minion attack and HP", "+%14 Hizmetkâr saldırısı ve canı"], ["New skill: Bone Ward.", "Yeni yetenek: Kemik Kalkanı."], ["Your bag now holds 35 items.", ""]]:
+			for x in [["Hollis, the Elder Construct of Ember Herald", "Hollis, Kadim Construct of Ember Herald"], ["Elder Pallbearer, a raised elite", "Kadim Pallbearer, diriltilmiş bir seçkin"],
+				["Greater +20% HP, +10% ATK; Elder +10% HP, +20% ATK", "Büyük +%20 Can, +%10 Saldırı; Kadim +%10 Can, +%20 Saldırı"],
+				["Warded (from evolution or fusion), Commander (from its evolution)", "Korunaklı (evrim ya da birleştirmeden), Komutan (evriminden)"], ["The Choir Eternal", "The Choir Eternal"],
+				["112: gates 102, sieges 6, expeditions 4", "112: kapılar 102, kuşatmalar 6, seferler 4"], ["Capstone", "Doruk"], ["+14% Minion attack and HP", "+%14 Hizmetkâr saldırısı ve canı"], ["New skill: Bone Ward.", "Yeni yetenek: Kemik Kalkanı."], ["Your bag now holds 35 items.", ""]]:
 				var said: String = L_UiView.trText(x[0])
-				J.fcall(ok_3, [said != x[0] and not said.contains("undefined") and (x[1] == "" or said == x[1]), said])
+				J.fcall(ok_3, [(said != x[0] or x[0] == x[1]) and not said.contains("undefined") and (x[1] == "" or said == x[1]), said])
 		])
 		J.fcall(test_3, ["Bug hunt 8 (Dec 23): Ledger Accounts pays 10% more for trophies; the Sell shelf's prices are what you get", func():
 			LT_GameTests.fresh()
