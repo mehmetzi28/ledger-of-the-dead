@@ -46,7 +46,7 @@ static func _top() -> void:
 			J.fcall(eq, [L_GameKeep.rank("kp_lock"), mini(3, i + 1)])
 		J.fcall(eq, [S_.charms.size(), 1, "one of a kind"])
 		J.fcall(eq, [L_GameArmy.charmName(S_.charms[0]), "Warden's lock III"])
-		J.fcall(ok, [L_GameKits.echoTxt("kp_lock").contains("50%")])
+		J.fcall(ok, [L_GameKits.echoTxt("kp_lock").contains("100%")])
 		for i in 5:
 			L_GamePlayer.tally("pitWins")
 		J.fcall(eq, [L_GameKeep.rank("kp_collar"), 1])
