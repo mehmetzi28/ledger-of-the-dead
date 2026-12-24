@@ -22,7 +22,7 @@ const REST := {"hero": 0.4, "others": 0.4, "mana": 0.6}   # what a bolted door g
 const JOIN_HP := 0.6
 ## What is seen in a room once a choice was made there.
 const SEEN := {"supper2": "fallen", "flood0": "crown", "flood1": "crown", "chapel0": "candles",
-	"robes0": "robe", "gallery0": "turned", "knees2": "snuffed"}
+	"robes0": "robe", "gallery0": "turned", "knees2": "snuffed", "side_cellar0": "empty"}
 
 var main: Node            # main.gd: the fights, the words, the veil
 var rules: Rules
@@ -57,6 +57,8 @@ func _ready() -> void:
 	rules = GATES[gate][0].new()
 	if real.is_empty():
 		rules.start(nights, _rng_seed)
+		if nights > 0:
+			rules.branch(_rng_seed)
 		look = _cmd({"do": "begin", "who": rules.first, "gate": gate})
 	else:
 		rules.start(nights, _rng_seed, real.who.who)
@@ -66,6 +68,8 @@ func _ready() -> void:
 		rules.book(real.who.get("book", []))
 		if str(real.walk) == "":
 			rules.carry(real.get("pack", []))
+			if nights > 0 or gate > 0:   # the very first night is the plain one
+				rules.branch(_rng_seed)
 		if str(real.walk) != "":
 			rules.take_up(str(real.walk))
 		if real.get("race") is Dictionary:
@@ -73,6 +77,7 @@ func _ready() -> void:
 			race.start(rules, real.race)
 	place = GATES[gate][1].new()
 	add_child(place)
+	place.branch(rules)
 	place.build(rules)
 	place.party(look.hero, _units(), _order(), rules.at)
 	place.stand(rules.at)
@@ -111,7 +116,7 @@ func _hud() -> void:
 	main._ui.move_child(hud, 0)
 	if rival:
 		var map: Control = hud._map
-		map.draw.connect(func(): rival.draw_map(map, func(i: int) -> Vector2: return Vector2((place.spot[i].x + 3) * map.size.x / 30.0, (place.spot[i].y + 6) * map.size.y / 12.0)))
+		map.draw.connect(func(): rival.draw_map(map, func(i: int) -> Vector2: return hud.on_map(place.spot[i])))
 
 
 func redraw() -> void:   # in another language
@@ -173,6 +178,7 @@ func _fix() -> void:
 			"mend": look = _cmd({"do": "mend", "id": x[1], "hp": x[2] if x.size() > 2 else Rules.FALLEN_HP})
 			"rest": look = _cmd({"do": "rest", "hero": REST.hero, "others": REST.others, "mana": REST.mana})
 			"scorch": look = _cmd({"do": "scorch", "share": x[1]})
+			"deed": look = _cmd({"do": "deed", "what": x[1]})
 			"join": look = _cmd({"do": "join", "who": {"id": x[1].id, "n": x[1].n, "k": x[1].k, "hp": JOIN_HP, "elite": x[1].get("elite", false)}})
 	rules.fixes = []
 
@@ -330,7 +336,7 @@ func home() -> void:
 		var hold := {}
 		for i in rules.hold:
 			hold[rules.what[i]] = rules.hold[i].id
-		main._night_home({"cmd": "night", "do": "finish", "race": race.result() if race else null, "over": rules.over, "loot": rules.loot, "dead": _order(), "taken": rules.taken.map(func(m): return m.id),
+		main._night_home({"cmd": "night", "do": "finish", "race": race.result() if race else null, "over": rules.over, "loot": rules.loot, "found": rules.spoils(), "dead": _order(), "taken": rules.taken.map(func(m): return m.id),
 			"hold": hold, "crack": rules.dead.filter(func(m): return m.get("crack", false)).map(func(m): return m.id), "burnt": rules.named()})
 
 

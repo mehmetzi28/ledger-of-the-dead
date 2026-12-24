@@ -8,6 +8,7 @@ extends RefCounted
 ## Words are kept as [text, {name: value}, tone] so the client can put them in the player's language.
 
 const Voices = preload("res://scripts/night_voices.gd")
+const Sides = preload("res://scripts/night_sides.gd")
 const NAMELESS := ["The tall one", "The quiet one", "The late one", "The other one"]
 const STAIR := 0
 const CELLS := 7
@@ -28,6 +29,7 @@ var links: Array = []     # which rooms are next to each other
 var falls := {}           # passages that may have fallen in, and the links each takes with it
 var ends: Array = []      # what the first room and the last two are: [stair, first room, cells, door]
 var middle: Array = []    # the five that change places from the second night on
+var nooks: Array = []     # the rooms with a wall to spare, where a side room can branch off (scripts/night_sides.gd)
 var text := {}            # what is said when you come in
 ## Room -> what you can do there: {l, s (small print), does: the one who must be with you and able, want: the one who
 ## must be with you and wish for it, need: how much you must know about the hunter, wet: only in water}.
@@ -72,12 +74,15 @@ var hold := {}            # room -> the one of yours who holds it
 var voices := Voices.new()   # what they say aloud: it only looks on
 var guest := ""           # "guest": somebody else's scene comes before the room's own (scripts/night_race.gd writes and answers it)
 
-var pack := {}            # what you carried down and have not used yet: key -> true (game/game_pack.gd says what they are)
+var pack := {}            # what you carry and have not used yet: key -> how many (game/game_pack.gd says what they are)
+var found: Array = []     # those of them you came by down here: what is left of these goes home with you
+var grand := false        # the body lying here rises as an elite
+var vow := false          # you swore to win the next fight with nobody down
 var used: Array = []      # what one of them just did, to be said: lines (unpacked)
 
 ## What of a night is written down (keep, take_up). The pack last: reading the others must not set it off.
 const KEPT := ["at", "from", "light", "loot", "dead", "roll", "taken", "signs", "done", "seen", "left", "bodies", "w", "near", "caught", "gone", "over", "fight", "what",
-	"fallen", "to", "steps", "burnt", "_uid", "most", "holding", "hold", "guest", "used", "pack"]
+	"fallen", "to", "steps", "burnt", "_uid", "most", "holding", "hold", "guest", "found", "grand", "vow", "used", "pack"]
 
 
 ## The night as text, and back again: where you stood, who was with you, what you had learned.
@@ -99,22 +104,51 @@ func take_up(s: String) -> void:
 	for m in dead + taken + hold.values():
 		all[m.id] = m
 	roll = roll.map(func(m): return all.get(m.id, m))
+	Sides.know(self)
+
+
+## Side rooms for tonight, once the night has begun and the pack is on your back.
+func branch(seed_: int) -> void:
+	Sides.deal(self, seed_)
 
 
 # ------------------------------------------------------------------ what you carry down
 ## These go down with you. In your own game only, and only when the night begins.
 func carry(keys: Array) -> void:
 	for k in keys:
-		pack[k] = true
+		pack[k] = 1
+	_read_page()
+
+
+## A Trial page tells you one thing, as soon as there is one you do not know.
+func _read_page() -> Array:
 	var new := sign_words.keys().filter(func(k): return not signs.has(k))
-	if not new.is_empty() and _use("page"):
-		signs[new[rng.randi() % new.size()]] = true
+	return _sign(new[rng.randi() % new.size()]) if not new.is_empty() and _use("page") else []
+
+
+## You come by one of those things down here: it serves tonight, and goes home with you if it did not.
+func give(k: String) -> Array:
+	pack[k] = int(pack.get(k, 0)) + 1
+	found.append(k)
+	return ["Yours now: {what}.", {"what": Sides.THINGS[k]}, "good"]
+
+
+## What you came by and still have.
+func spoils() -> Array:
+	var out := []
+	for k in Sides.THINGS:
+		for n in mini(int(pack.get(k, 0)), found.count(k)):
+			out.append(k)
+	return out
 
 
 ## Uses one up, if you have it: then says so.
 func _use(k: String, line: Array = []) -> bool:
-	if not pack.erase(k):
+	if not pack.has(k):
 		return false
+	pack[k] = int(pack[k]) - 1
+	if pack[k] <= 0:
+		pack.erase(k)
 	if not line.is_empty():
 		used.append(line)
 	return true
@@ -322,7 +356,7 @@ func book(_lost: Array) -> void:
 ## A quiet room can be held by one of yours: no hunter comes in, you can climb out of it with your loot, and another
 ## night can begin there.
 func can_hold() -> bool:
-	return holding and over == "" and at != STAIR and at != CELLS and at != DOOR and done.has(at) and not left.has(at) and bodies.is_empty() and fight.is_empty() \
+	return holding and over == "" and at != STAIR and at < CELLS and done.has(at) and not left.has(at) and bodies.is_empty() and fight.is_empty() \
 		and not caught and (gone or w != at) and not hold.has(at) and hold.size() < HOLDS
 
 
@@ -386,7 +420,7 @@ func _fight(foes: Array, why: String, boss = null, grab := 0) -> void:
 		list.append(stranger.duplicate())
 	if boss == null and pack.has("list"):   # others want it too; not two of the kind that goes for you first
 		var plain := foes.filter(func(f): return f.k != stranger.k)
-		list.append((plain if not plain.is_empty() else foes)[0].duplicate())
+		list.append(foe_of((plain if not plain.is_empty() else foes)[0].k).duplicate())
 	if boss == null and _use("powder", ["You roll the powder in first. They are still burning when you follow.", {}, "good"]):
 		for f in list:
 			f["hp"] = float(f.get("hp", 1.0)) * 0.5
@@ -416,6 +450,10 @@ func bars(o: Dictionary) -> Array:
 			return ["{n} will not help" if not find(m.id).is_empty() else "{n} is not here", {"n": m.n}]
 	if o.has("need") and signs.size() < int(o.need):
 		return ["You know too little to say that"]
+	if o.get("some", false) and dead.is_empty():
+		return ["Nobody walks with you"]
+	if loot < int(o.get("stake", 0)):
+		return ["You have too little to bet"]
 	if o.get("wet", false) and not wet(at):
 		return ["There is no water here"]
 	return []
@@ -476,7 +514,8 @@ func choose(i: int) -> Array:
 		_step_back()
 		return [say_.back]
 	var o: Dictionary = choices[k][i]
-	return _do("%s%d" % [k, i], able("does", o.does) if o.has("does") else (able("want", o.want) if o.has("want") else {}))
+	var who := able("does", o.does) if o.has("does") else (able("want", o.want) if o.has("want") else {})
+	return Sides.act(self, "%s%d" % [k.trim_prefix(Sides.KEY), i], who) if Sides.is_side(k) else _do("%s%d" % [k, i], who)
 
 
 ## A gate's own: what comes of a choice. m: the one it was asked of.
@@ -606,6 +645,15 @@ func fought(res: Dictionary) -> Array:
 	if not cracked.is_empty():
 		out.append(["{list}: fell, and got up cracked. Next time they stay down.", {"list": cracked}, "bad"])
 	var his: bool = f.what in ["hunter", "shaken"]
+	if vow and not his:
+		vow = false
+		if res.how == "won" and cracked.is_empty() and broken.is_empty():
+			var it := give("page")
+			var told := _read_page()
+			out.append(["You kept your word, and the stone keeps its own."])
+			out.append(it if told.is_empty() else told)
+		else:
+			out.append(["You swore that nobody would go down. The stone has nothing to say to you.", {}, "bad"])
 	if res.how == "fled" and dead.is_empty() and his:
 		return out + [_drag({})]
 	if res.how == "fled":
@@ -637,7 +685,8 @@ func fought(res: Dictionary) -> Array:
 			gone = true
 			loot += 40
 			return [say_.broke] + out
-	return _won(f.what, f.foes.map(func(x): return x.k)) + out
+	var ks: Array = f.foes.map(func(x): return x.k)
+	return (Sides.won(self, f.what, ks) if Sides.is_side(f.what) else _won(f.what, ks)) + out
 
 
 ## A gate's own: what a won fight leaves. ks: the kinds of those who fell.
@@ -649,9 +698,11 @@ func body(how: String) -> Array:
 	if bodies.is_empty():
 		return []
 	var k: String = bodies.pop_front()
+	var great := grand and how == "raise"
+	grand = false
 	match how:
 		"raise":
-			_join(k)
+			_join(k, great)
 			_add(-5)
 			return [["It stands up and waits for an order. Your lantern dips."]]
 		"burn":
@@ -661,12 +712,12 @@ func body(how: String) -> Array:
 	return [["You step over it. It will not lie there for long."]]
 
 
-func _join(k: String) -> void:
+func _join(k: String, great := false) -> void:
 	var m := {"id": "x%d" % _uid, "n": NAMELESS[_uid % NAMELESS.size()], "k": k, "pal": "", "can": "Fights for you", "wish": ""}
 	_uid += 1
 	dead.append(m)
 	roll.append(m)
-	if _use("salt", ["The black salt burns white. It is bigger than it was.", {}, "good"]):
+	if great or _use("salt", ["The black salt burns white. It is bigger than it was.", {}, "good"]):
 		m["elite"] = true
 	fixes.append(["join", m])
 

@@ -212,6 +212,32 @@ Ten nights a plan (2026-12-24, `"pack"` in the bot): the list, thread and robe t
 and cost more falls in the Crypt (3 of 10 against 1). The list's extra foe is never the kind that goes for you first: two Nave
 Stalkers end a young hero in one turn.
 
+## Side rooms
+
+Mehmet (2026-12-24), asked whether a longer map with other content in it is good, and answered "a little, as rooms off the way": "Yeah go with that way".
+From the second night on (from the first one in every gate but the Warren) two or three rooms branch off the way, so a night has 11 or 12. The way
+to the last door is as long as it was; a look into one costs the light there and back, and light does not last for all of them. They are other ones every
+night (`scripts/night_sides.gd`, dealt from the night's seed with dice of their own, so that the rest falls as before). Only a room with a wall to
+spare (`nooks`) has one. Their sign is seen from the door, so you know what you walk to.
+
+| Room | From | What it offers |
+|---|---|---|
+| The tear | the Rift | come out in a room you have not seen; or fight for a Rift thread |
+| The bone ring | the Bone Pit | beat a champion that rises as an elite; or bet your loot on a harder one |
+| The hiding place | villages | 20 light for a village's thanks and tallow; or 30 light and its anger |
+| The chained brazier | the Hell Tower | 35 light for 15% of everyone's health; or fight for Tower coal |
+| The oath stone | the Trials | win the next fight with nobody down and learn one thing about the hunter |
+| The unmarked grave | digs | time for one body (two with one who digs) and Grave earth |
+| The siege camp | sieges | fight, and the next siege has 20% less health; or take the powder, loudly |
+| The hungry altar | Hard and cursed gates | a quarter of everyone's health for Black salt; or the last in line, and the hunter forgets you |
+
+**What you carry calls them.** A Pit chain in your pack makes sure that the bone ring is there tonight (`KINDS`), as a scarab does in Path of Exile;
+so you choose without another row to choose from, and the page says it when you point at the thing. What you come by below serves the same night
+(`give`, `found`) and goes home with you if it did not. `deed` is what the world above feels of it (`L_GameNights.deed`).
+Nobody can hold a side room: it is not there tomorrow. The rival does not go into them.
+Look at them with `--shot=PNG --at=night --gate=G --nights=1 --sides=tear,ring,camp --steps=J9` (J9 to J11).
+Bots (2026-12-24, 16 nights a plan in three gates, with and without): no clear difference in how nights end, but they went into few of them.
+
 ## The rival's race
 
 - **Some nights your rival goes down too** (`game_race.gd who`): once you have met them, from your second night in a gate
@@ -245,6 +271,7 @@ Stalkers end a young hero in one turn.
 | `game/game_race.gd` (`L_GameRace`), `scripts/night_race.gd`, `scripts/night_rival.gd` | The rival's race: which nights and what is remembered; their walk; how it looks |
 | `scripts/night_pick.gd` | The page to choose who goes, and what goes with them |
 | `game/game_pack.gd` (`L_GamePack`) | What you carry down: what there is, where it comes from, how many you have |
+| `scripts/night_sides.gd` | The side rooms: which there are, their words and what comes of a choice, the same in every gate |
 | `scripts/night_place.gd` | The place in 3D: rooms and passages from our own wall and floor pieces, one lantern, everybody who walks; `night_crypt.gd`, `night_warren.gd` and so on extend it with their plan and rooms |
 | `dev/roomcheck.gd` | Part of the night smoke: in six nights of every gate no room touches another, every door is reached on flat floor, and what stands in a corner stands in the room |
 | `scripts/night_hud.gd` | The signs over it: ways out, lantern, map, party cards, story and choices, the end |

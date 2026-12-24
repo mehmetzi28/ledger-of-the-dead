@@ -2,7 +2,7 @@ extends SceneTree
 ## Plays whole nights without a screen, to weigh them (scripts/night_rules.gd, game/game_night.gd):
 ##   godot --headless --path godot -s res://dev/night_bot.gd -- '{"n":20,"plans":["story","brute"],"gate":1,"nights":1,"seed":1}'
 ## With "save":"day26" the nights are walked in that saved game (tests/fixtures/saves), and it prints what they bring home;
-## "pack":["coal","rope"] go down too (game/game_pack.gd).
+## "pack":["coal","rope"] go down too (game/game_pack.gd). "sides":1 opens the side rooms (scripts/night_sides.gd), and they are visited while the lantern is over 60.
 ## Plans: story (does what your dead ask for), two (learns two things), brute (fights everything, never talks), thief
 ## (loot and out), peek (two rooms and home), wander (any choice at all). Prints how the nights end and what fights cost.
 const Rules := preload("res://scripts/night_rules.gd")
@@ -58,10 +58,12 @@ func go() -> void:
 			else:
 				s.start(int(a.get("nights", 1)), rnd.seed)
 				G.begin(s.first, s.gate)
+			if a.get("sides", 0):
+				s.branch(rnd.seed)
 			hunted += night(s, plan)
 			if a.has("save"):
 				var r: Dictionary = D.S.night.r
-				N.finish({"over": s.over, "loot": s.loot, "dead": s.dead.map(func(m): return m.id), "taken": s.taken.map(func(m): return m.id)})
+				N.finish({"over": s.over, "loot": s.loot, "found": s.spoils(), "dead": s.dead.map(func(m): return m.id), "taken": s.taken.map(func(m): return m.id)})
 				home[0] += float(r.get("lastGold", 0.0)) if s.over in ["won", "broke", "home"] else 0.0
 				home[1] += xp_all() - was[1]
 				home[2] += r.spoils.size()
@@ -137,6 +139,7 @@ func night(s: Rules, plan: String) -> float:
 		for x in s.fixes:
 			match x[0]:
 				"gone": G.gone(x[1])
+				"deed": N.deed(x[1])
 				"mend": G.mend(x[1], x[2] if x.size() > 2 else Rules.FALLEN_HP)
 				"scorch": G.scorch(x[1])
 				"rest": G.rest(0.4, 0.4, 0.6)
@@ -173,6 +176,9 @@ func pick(s: Rules, plan: String, ok: Array) -> int:
 
 func way(s: Rules, plan: String) -> int:
 	var goal := -1
+	for x in s.to[s.at]:
+		if x > Rules.DOOR and not s.seen.has(x) and s.light > 60:
+			return x
 	var fresh := range(1, 8).filter(func(i): return not s.seen.has(i))
 	if plan == "wander":
 		return s.to[s.at][rnd.randi() % s.to[s.at].size()] if s.at != 0 or not s.seen.has(1) else -1

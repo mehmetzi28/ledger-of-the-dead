@@ -19,6 +19,7 @@ const L_GameRace = preload("res://game/game_race.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameStory = preload("res://game/game_story.gd")
+const L_GameVillages = preload("res://game/game_villages.gd")
 @warning_ignore_restore("shadowed_global_identifier")
 ## A night in a gate, played in your own game (docs/design/systems/18-one-night.md): who may go down, what the night's
 ## fights pay, and what comes home. The walk itself is the client's (scripts/night_rules.gd); its fights, and the
@@ -493,6 +494,18 @@ static func gone(id: String) -> void:
 	L_GamePlayer.syncArmy()
 
 
+## Something done in a side room that the world above will feel.
+static func deed(what: String) -> void:
+	if what == "siege":   # until the next one is over (L_GamePhasesTown.spawnSiege)
+		L_GamePhasesTown.sg()["burnt"] = 1.0
+		return
+	var ids: Array = L_GameVillages.VIL_IDS.filter(func(v): return not J.t(L_GameVillages.vilGone(v)))
+	if ids.is_empty():
+		return
+	var v = ids[int(J.n(L_GameNight.di)) % ids.size()]   # each gate has people of its own
+	L_GameVillages.stand(v, L_GameVillages.VIL_TAKE if what == "favor" else -L_GameVillages.VIL_TAKE, "met in the dark")
+
+
 # ------------------------------------------------------------------ and home
 ## How much gold one point of loot is worth: a good night brings home about what two of the day's runs would.
 static func worth() -> float:
@@ -594,6 +607,8 @@ static func finish(e: Dictionary) -> void:
 		L_GameSkillsMarket.bankLoot(r)
 		if J.n(r.lastGold) > 0.0:
 			lines.append(["You bring home " + J.s(r.lastGold) + " gold.", "ok"])
+	if good or rope:
+		L_GamePack.bring(S_, e.get("found", []))
 	if how in ["won", "broke"]:
 		S_["run"] = r
 		var xp := maxf(J.n(L_GameRuns.gateCleared(r)) * CLEARS, J.m_round(DAY_XP * J.n(L_GameData.need__f(S_.player.lvl)))) + J.n(r.pending)

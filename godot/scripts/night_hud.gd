@@ -6,6 +6,7 @@ const Gothic = preload("res://scripts/gothic.gd")
 const Pick = preload("res://scripts/night_pick.gd")
 const Rules = preload("res://scripts/night_rules.gd")
 const Signs = preload("res://scripts/night_signs.gd")
+const Sides = preload("res://scripts/night_sides.gd")
 const Pack = preload("res://game/game_pack.gd")
 const PadS = preload("res://scripts/pad.gd")
 
@@ -110,7 +111,7 @@ func _ready() -> void:
 	frame.add_theme_stylebox_override("panel", _plate())
 	right.add_child(frame)
 	_map = Control.new()
-	_map.custom_minimum_size = Vector2(300, 156)
+	_map.custom_minimum_size = Vector2(300, 156 if N.rules.what.size() <= Sides.FIRST else (_rows_of().y - _rows_of().x + 4) * 11)
 	_map.draw.connect(_draw_map)
 	frame.add_child(_map)
 	_signs = HBoxContainer.new()
@@ -507,7 +508,10 @@ func _draw_exits() -> void:
 		h.add_child(arrow)
 		if met:
 			h.add_child(Signs.sign_of("skull", 20, RED))
-		h.add_child(_words(T.call(r.room_name(i)) if r.shows(i) else "?", Gothic.TEXT, RED if met else (BONE if r.seen.has(i) else DIM)))
+		var side: bool = i >= Sides.FIRST
+		if side:
+			h.add_child(Signs.sign_of(Sides.sign_of(r.what[i]), 20, GOLD))
+		h.add_child(_words(T.call(r.room_name(i)) if r.shows(i) or side else "?", Gothic.TEXT, RED if met else (BONE if r.seen.has(i) else DIM)))
 		for n in mini(2, r.depth(i)):
 			h.add_child(Signs.sign_of("water", 20, Color("7fb8b0")))
 		h.add_child(Signs.sign_of("light", 18, FLAME))
@@ -836,12 +840,23 @@ func _in_room(r: Rules, i: int) -> Array:
 
 const ROOM := Vector2(42, 28)   # a room on the map
 
+## The first and the last row of the plan: side rooms lie outside the usual five.
+func _rows_of() -> Vector2i:
+	var ys: Array = N.place.spot.map(func(b): return b.y) + [-4, 4]
+	return Vector2i(ys.min(), ys.max())
+
+
+## Where a bay of the plan is on the map.
+func on_map(b: Vector2i) -> Vector2:
+	var r := _rows_of()
+	return Vector2((b.x + 3) * _map.size.x / 30.0, (b.y - r.x + 2) * _map.size.y / (r.y - r.x + 4))
+
+
 func _draw_map() -> void:
 	var r: Rules = N.rules
-	var k := Vector2(_map.size.x / 30.0, _map.size.y / 12.0)
-	var spot := func(b: Vector2i) -> Vector2: return Vector2((b.x + 3) * k.x, (b.y + 6) * k.y)
+	var spot := on_map
 	var known := func(i: int) -> bool: return r.shows(i) or r.to[i].any(func(x): return r.seen.has(x))
-	for i in 9:
+	for i in r.what.size():
 		for j in r.to[i]:
 			if j > i and (r.shows(i) or r.shows(j)):
 				var pts: Array = [spot.call(N.place.spot[i])] + N.place.turns.get("%d-%d" % [i, j], []).map(func(t): return spot.call(t)) + [spot.call(N.place.spot[j])]
@@ -855,7 +870,7 @@ func _draw_map() -> void:
 			var mid: Vector2 = spot.call(t[0]) if not t.is_empty() else (a + b) / 2.0
 			for s in [Vector2(5, 5), Vector2(5, -5)]:
 				_map.draw_line(mid - s, mid + s, Color("a0522d"), 2.5)
-	for i in 9:
+	for i in r.what.size():
 		if not known.call(i):
 			continue
 		var box := Rect2(spot.call(N.place.spot[i]) - ROOM / 2.0, ROOM)
@@ -869,6 +884,9 @@ func _draw_map() -> void:
 		if i == Rules.STAIR or r.what[i] == "door":   # the way home, and where the night is decided
 			if i != r.at:
 				Signs.draw(_map, "stair" if i == Rules.STAIR else "skull", box.get_center(), 8.0, DIM)
+		elif i >= Sides.FIRST:   # what branches off is seen from its door
+			if i != r.at:
+				Signs.draw(_map, Sides.sign_of(r.what[i]), box.get_center(), 9.0, DIM if r.done.has(i) else GOLD)
 		elif r.shows(i) and not r.seen.has(i):   # the Scout's map: what there is, before you go
 			var s := _in_room(r, i)
 			for n in s.size():

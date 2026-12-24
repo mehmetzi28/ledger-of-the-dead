@@ -11,6 +11,7 @@ const KayKit = preload("res://scripts/kaykit.gd")
 const Figure = preload("res://scripts/figure.gd")
 const Batch = preload("res://scripts/batch.gd")
 const Pics = preload("res://scripts/pics.gd")
+const Sides = preload("res://scripts/night_sides.gd")
 
 const BAY := 2.48        # a bay of our room walls at the rooms' own scale
 const S := 0.62
@@ -30,6 +31,17 @@ const ROLES := {"Skeleton Guard": "vanguard", "Crypt Ghoul": "striker", "Drowned
 	"Plague-Year Mourner": "vanguard", "Drowned Novice": "striker", "Chained Lector": "vanguard", "Ink Wraith": "reaper", "Weeping Unnamed": "reaper"}
 const MATS := {"Crypt Ghoul": "flesh", "Tunnel Rat": "flesh", "Warren Bandit": "flesh", "Tannery Brute": "flesh", "Drowned Priest": "cloth", "Thorn Troll": "flesh", "Rust Knight": "metal",
 	"Sap Weaver": "cloth", "Whisper Choir": "cloth", "Plague-Year Mourner": "cloth", "Drowned Novice": "cloth", "Chained Lector": "cloth", "Ink Wraith": "spirit", "Weeping Unnamed": "spirit"}
+
+## The side rooms (scripts/night_sides.gd): shape and height. Walls, floor and foes are the gate's own.
+const SIDE := {
+	"tear": [["..###..", ".#####.", "#######", ".#####.", "..###.."], 1.25],
+	"ring": [["c#####c", "#######", "#######", "#######", "c#####c"], 1.0],
+	"cellar": [["#####", "#####", "#####"], 0.8],
+	"brazier": [["c###c", "#####", "#####", "#####", "c###c"], 1.2],
+	"stone": [["..^^^..", ".#####.", ".#####.", ".#####.", "..###.."], 1.3],
+	"grave": [["..#####", "#######", "#####.."], 0.9],
+	"camp": [["#######", "#######", "#######"], 0.9],
+	"altar": [[".^^^^^.", "#######", "#######", ".#####.", "..###.."], 1.15]}
 
 # --- what a gate says of itself (_init of its own file)
 ## Every place on the plan, in bays: where the middle of each room is; passages are one bay wide.
@@ -98,6 +110,7 @@ var _mats := {}
 var _rng := RandomNumberGenerator.new()
 var _bays := {}          # every bay with a floor -> its room, or -1 for a passage
 var _kind := {}          # a room's bay -> how it is (shapes), where it is not plain floor
+var _crowds: Array = []   # who stands in tonight's side rooms
 var _what: Array = []    # room -> what stands in it
 var _view: Array = []    # room -> [the middle of what is seen of it, from how far]
 var _behind := {}        # rooms with a door in the back wall
@@ -244,6 +257,21 @@ func _water(pos: Vector3, size: Vector2, parent: Node3D, alpha := 0.6) -> MeshIn
 	n.position = pos
 	parent.add_child(n)
 	return n
+
+
+## The side rooms of tonight: each a room farther out than the one it branches off, and a passage between them.
+func branch(rules: RefCounted) -> void:
+	if rules.what.size() <= Sides.FIRST:
+		return
+	_crowds = Sides.CROWD[rules.gate]
+	longer = [longer[0], [-6, -2, 2, 6]]
+	for i in range(Sides.FIRST, rules.what.size()):
+		var off: Vector2i = spot[rules.to[i][0]]
+		spot.append(off + Vector2i(0, 4 * signi(off.y)))
+		lanes.append([off, spot[i]])
+	for k in SIDE:
+		shapes[Sides.KEY + k] = SIDE[k][0]
+		tall[Sides.KEY + k] = SIDE[k][1]
 
 
 ## Which bays have a floor, and how: the rooms in their shapes, then the passages.
@@ -408,7 +436,7 @@ func build(rules: RefCounted) -> void:
 		_lying.append([])
 		call("_room_" + str(rules.what[i]), root, i)
 		for n in root.get_children():
-			if n is Node3D and n.position.length() > 0.01:   # a group round the middle places itself
+			if n is Node3D and n.position.length() > 0.01 and not Sides.is_side(rules.what[i]):   # a group round the middle places itself, and so does a side room
 				n.position = put(i, n.position)
 		_fill(i, root)
 
@@ -702,6 +730,10 @@ func change(i: int, how: String, keep := 0) -> void:
 					_lying[i].append(m)
 				else:
 					m.queue_free()
+		"empty":   # those who hid here are gone
+			for c in r.get_children():
+				if c.has_meta("hides"):
+					c.queue_free()
 		"crown":
 			for n in ["Crown", "Glint"]:
 				if r.has_node(n):
@@ -728,6 +760,100 @@ func risen(i: int, kinds: Array) -> void:
 		taken(i)
 	for k in kinds.size():
 		_stand(i, kinds[k], put(i, Vector3(2.6 + k * 1.3, 0, -1.8 + k * 1.2)), -1.0)
+
+
+# --------------------------------------------------------------------------------------------- the side rooms
+func _crowd(i: int, at: Array) -> void:
+	for k in at.size():
+		_stand(i, _crowds[k], at[k][0], at[k][1])
+
+
+## The other night shows through it, and lights the room.
+func _room_side_tear(r: Node3D, i: int) -> void:
+	_own("tear", Vector3(3.6, 0, -2.3), -0.25, 1.05, r)
+	_light_on(Vector3(3.6, 1.5, -1.5), Color("a070ff"), 6.5, 2.6, r)
+	for p in [[Vector3(2.1, 0, -2.9), 0.7], [Vector3(5.2, 0, -2.6), 0.9], [Vector3(5.4, 0, 1.9), 0.55], [Vector3(-3.8, 0, -2.4), 0.6]]:
+		_own("rift_shard", p[0], p[0].x * 2.0, p[1], r)
+	_crowd(i, [[Vector3(2.5, 0, -1.2), -0.5], [Vector3(4.9, 0, -0.9), -0.8]])
+
+
+func _room_side_ring(r: Node3D, i: int) -> void:
+	for k in 11:
+		var a := TAU * k / 11.0
+		_own("skull_staved" if k % 3 else "skull", Vector3(3.6 + cos(a) * 2.0, 0, -1.7 + sin(a) * 1.35), -a, 0.4, r)
+	_own("wall_heads", put(i, Vector3(3.6, 0, -3.4)), 0.0, 0.42, r)
+	for x in [1.3, 5.7]:
+		_own("torch_skull", Vector3(x, 0, -3.0), 0.0, 0.7, r)
+		_light_on(Vector3(x, 1.7, -2.7), Color("ff9a50"), 4.2, 1.1, r)
+	_own("bone_stake", put(i, Vector3(-4.2, 0, -2.6)), 0.4, 0.9, r)
+	_own("arms_rack", put(i, Vector3(-3.6, 0, 2.6)), PI, 0.6, r)
+	_stand(i, _crowds[0], Vector3(3.6, 0, -1.7), -0.7)
+
+
+func _room_side_cellar(r: Node3D, i: int) -> void:
+	for k in 5:
+		_own(["barrel", "barrel_low", "keg", "barrel", "cask"][k], Vector3(1.9 + k * 0.85, 0, -1.7 + (k % 2) * 0.25), k * 1.3, 0.75, r)
+	_own("crates", Vector3(5.4, 0, -2.9), 0.2, 0.42, r)
+	_own("sacks", put(i, Vector3(-3.9, 0, -2.8)), 0.5, 0.8, r)
+	_own("shelf_vials", put(i, Vector3(-4.8, 0, 2.6)), PI, 0.6, r)
+	for k in 5:   # they keep low, with their backs to the wall
+		var m := _body({"kind": "Villager", "key": "cellar%d" % k, "role": "mender" if k % 2 else "striker", "mat": ["cloth", ["#8a6a4a", "#6a7258", "#7a5a5a", "#59687a", "#8a7a5a"][k]]}, true, Vector3(2.0 + k * 0.8, 0, -2.75), 0.1 * (k - 2), r, Color(["8a6a4a", "6a7258", "7a5a5a", "59687a", "8a7a5a"][k]))
+		m.scale = Vector3.ONE * [0.9, 0.62, 0.92, 0.66, 0.88][k]
+		m.set_meta("hides", true)
+	_candles(Vector3(3.6, 0, -1.0), 3, r)
+
+
+func _room_side_brazier(r: Node3D, i: int) -> void:
+	_own("hell_brazier", Vector3(3.6, 0, -2.2), 0.0, 1.25, r)
+	_light_on(Vector3(3.6, 2.2, -2.0), Color("ff6a28"), 7.5, 3.2, r)
+	for s in [-1.0, 1.0]:
+		_own("chain", Vector3(3.6 + s * 0.9, 0.6, -2.5), s * 0.9, 0.9, r)
+	_own("ash_heap", Vector3(2.3, 0, -3.0), 0.3, 0.8, r)
+	_own("skulls", Vector3(5.3, 0, -2.9), 0.8, 0.6, r)
+	_own("ash_heap", put(i, Vector3(-3.8, 0, 2.5)), 1.3, 0.7, r)
+	_crowd(i, [[Vector3(2.4, 0, -1.4), 0.9], [Vector3(4.9, 0, -1.3), -0.9]])
+
+
+func _room_side_stone(r: Node3D, i: int) -> void:
+	_own("standing_stone_face", Vector3(3.4, 0, -2.5), -0.1, 1.9, r)
+	_light_on(Vector3(3.4, 1.4, -1.3), Color("d8e4ff"), 4.6, 1.8, r)
+	for k in 6:
+		_own(["candle", "candle_low"][k % 2], Vector3(2.0 + k * 0.55, 0, -1.4 + absf(k - 2.5) * -0.18), k * 1.0, 0.5, r)
+	_own("skull_candle", put(i, Vector3(-3.6, 0, -2.5)), 0.4, 0.6, r)
+	_own("shards", Vector3(4.9, 0, -2.0), 0.0, 0.7, r)
+
+
+func _room_side_grave(r: Node3D, i: int) -> void:
+	_own("open_grave", Vector3(3.6, 0, -1.9), 0.0, 0.95, r)
+	_own("spade", Vector3(2.2, 0, -2.4), 0.6, 0.75, r)
+	_own("dirt_bones", Vector3(5.2, 0.02, -1.7), 0.4, 0.5, r)
+	_own("broken", Vector3(3.6, 0, -3.2), 0.0, 0.8, r)
+	_own("lamp", Vector3(4.9, 0, -2.6), 0.3, 0.8, r)
+	_light_on(Vector3(4.8, 0.9, -2.3), Color("a8c090"), 4.2, 1.4, r)
+	_own("bone_bits", put(i, Vector3(-3.6, 0, 2.4)), 0.0, 0.8, r)
+
+
+func _room_side_camp(r: Node3D, i: int) -> void:
+	_own("tent_round", Vector3(3.6, 0, -2.6), 0.2, 0.8, r)
+	_own("fire_ring", Vector3(4.6, 0, -0.9), 0.0, 0.6, r)
+	_light_on(Vector3(4.6, 0.8, -0.8), Color("ff9040"), 5.0, 1.9, r)
+	for k in 3:
+		_own("keg", Vector3(5.4 + (k % 2) * 0.1, 0, -2.9 + k * 0.7), k * 1.1, 0.62, r)
+	_own("catapult", put(i, Vector3(-4.1, 0, -2.3)), 0.9, 0.72, r)
+	_own("shield_pavise", put(i, Vector3(-5.2, 0.1, 2.4)), 1.2, 0.7, r)
+	_own("arms_rack", put(i, Vector3(1.7, 0, -3.1)), 0.0, 0.6, r)
+	_crowd(i, [[Vector3(2.4, 0, -1.0), 0.6], [Vector3(5.5, 0, 0.4), -1.6]])
+
+
+func _room_side_altar(r: Node3D, i: int) -> void:
+	_own("altar_stone", Vector3(3.6, 0, -2.3), 0.0, 1.3, r)
+	_own("skull_beast", Vector3(3.6, 0.66, -2.4), 0.0, 0.55, r)
+	_own("chalice", Vector3(3.0, 0.66, -2.2), 0.0, 1.3, r)
+	for s in [-1.0, 1.0]:
+		_own("candles_skull", Vector3(3.6 + s * 1.5, 0, -2.4), s * 0.3, 0.7, r)
+		_own("bone_stake", Vector3(3.6 + s * 2.0, 0, -3.0), s * 0.2, 1.1, r)
+	_light_on(Vector3(3.6, 1.7, -1.5), Color("d02828"), 5.4, 2.4, r)
+	_own("hook_chain", put(i, Vector3(-3.8, 0, -2.6)), 0.0, 0.8, r)
 
 
 # --------------------------------------------------------------------------------------------- those who walk

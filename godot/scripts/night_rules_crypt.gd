@@ -20,6 +20,7 @@ func _init() -> void:
 	sign_words = {"face": ["His face", "his face, in a family portrait"], "name": ["His name", "his name, on a stone"], "order": ["His order", "his last order"]}
 	ends = ["stair", "post", "cells", "door"]
 	middle = ["supper", "flood", "chapel", "graves", "vault"]
+	nooks = [2, 3, 4, 6]
 	# J1 joins 2, 4 and 5; J2 joins 3, 5 and 6 (night_crypt.gd)
 	links = [[0, 1], [1, 2], [1, 3], [2, 4], [2, 5], [4, 5], [3, 5], [3, 6], [5, 6], [4, 7], [6, 8], [7, 8]]
 	falls = {"j1": [[2, 5], [4, 5]], "j2": [[3, 5], [5, 6]], "e68": [[6, 8]], "e78": [[7, 8]]}

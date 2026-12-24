@@ -30,6 +30,7 @@ func _init() -> void:
 	sign_words = {"fence": ["Her fence", "which way the thorns point"], "page": ["Her page", "whose name she cut out of the book"], "water": ["Her work", "what she still asks for"]}
 	ends = ["gap", "rows", "hanging", "mother"]
 	middle = ["sapling", "ring", "well", "press", "shed"]
+	nooks = [2, 3, 4, 6]
 	links = [[0, 1], [1, 2], [1, 3], [1, 5], [2, 5], [3, 5], [2, 4], [3, 6], [5, 6], [4, 7], [7, 8], [6, 8]]
 	falls = {"c25": [[2, 5]], "c56": [[5, 6]], "e68": [[6, 8]], "e78": [[7, 8]]}
 	hunter = {"strong": {"id": "strong", "lvl": 14.0, "hp": 1.1, "atk": 0.8}, "weak": {"id": "weak", "lvl": 7.0, "hp": 0.4, "atk": 0.65}}
@@ -100,7 +101,7 @@ func _whole(a: int, b: int) -> bool:
 			if not got.has(y) and not (x == a and y == b) and not (x == b and y == a):
 				got[y] = true
 				q.append(y)
-	return got.size() == 9
+	return got.size() == to.size()
 
 
 func _open(l: Array) -> void:
