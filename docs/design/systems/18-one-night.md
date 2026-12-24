@@ -215,8 +215,18 @@ nothing to press: it fades by itself.
 | `game/game_race.gd` (`L_GameRace`), `scripts/night_race.gd`, `scripts/night_rival.gd` | The rival's race: which nights and what is remembered; their walk; how it looks |
 | `scripts/night_pick.gd` | The page to choose who goes |
 | `scripts/night_place.gd` | The place in 3D: rooms and passages from our own wall and floor pieces, one lantern, everybody who walks; `night_crypt.gd`, `night_warren.gd` and so on extend it with their plan and rooms |
+| `dev/roomcheck.gd` | Part of the night smoke: in six nights of every gate no room touches another, every door is reached on flat floor, and what stands in a corner stands in the room |
 | `scripts/night_hud.gd` | The signs over it: ways out, lantern, map, party cards, story and choices, the end |
 | `scripts/night.gd` | Leads the night: presses, sounds, and the hand-over to `main.gd` for fights |
+
+**How a room is built.** The rules know only rooms and doors; the place decides the rest, so a new shape changes no night.
+Each gate's file says for each kind of room: `shapes` (rows of bays: `#` floor, `.` none, `c` a cut corner, `^` a step up, `v` a
+drop, `C` a cut corner in a drop, `P` a pillar), `tall`, `walls`, `paves` (models and shares), `pit` (what fills a drop: water, ink, fire),
+`clutter` (stands along the walls of the larger rooms), and `arch`, the gate's own doorway. `lay()` lays them on the night's plan: `longer` draws the plan
+out so that they fit, what would touch another room is left off, and the bays on the way to a door are always flat floor. The
+`_room_...` functions still place things as if a room were five bays by three; `put()` moves them to the walls and corners the
+room has (`puts` where that is not enough). The camera stands nearer in a small room and farther in a large one.
+To look at them: a step `J5` stands you in room 5 at once, and `--bare` leaves out what is written over the place.
 
 Options can be changed during a night; the walk goes on as it was. Keys: 1 to 9 for the choice or the way out with that number (in a room you hold, the ways out are numbered after its one choice), arrows or WASD to walk that way, C covers the lantern, E
 climbs out at the stair, H goes home from the last page, Space or a click hurries a walk, the wheel comes closer, the right button dragged turns

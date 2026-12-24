@@ -1,5 +1,5 @@
 extends Node3D
-## A gate as a place you walk by night (docs/design/systems/18-one-night.md): nine rooms, the passages between them,
+## A gate as a place you walk by night (docs/design/systems/18-one-night.md): nine rooms, each of its own shape, the passages between them,
 ## whoever sits or stands there, you with your lantern and your dead behind you, and the hunter. It draws what the
 ## night's rules say and knows none of them; scripts/night.gd leads it. This file holds what every gate shares; a
 ## gate's own plan, walls and rooms are in night_crypt.gd, night_warren.gd and so on, which extend it.
@@ -15,7 +15,7 @@ const Pics = preload("res://scripts/pics.gd")
 const BAY := 2.48        # a bay of our room walls at the rooms' own scale
 const S := 0.62
 const PATCH := 10.0      # floor and walls are drawn in patches this wide, in metres
-const PACE := 5.0        # how fast you walk, in metres a second
+const PACE := 6.0        # how fast you walk, in metres a second
 const HURRY := 2.4       # and how many times that when a click says so
 static var rush := 1.0   # tests walk faster still
 const HERO_AT := Vector3(0, 0, 0.9)
@@ -32,8 +32,26 @@ const MATS := {"Crypt Ghoul": "flesh", "Tunnel Rat": "flesh", "Warren Bandit": "
 	"Sap Weaver": "cloth", "Whisper Choir": "cloth", "Plague-Year Mourner": "cloth", "Drowned Novice": "cloth", "Chained Lector": "cloth", "Ink Wraith": "spirit", "Weeping Unnamed": "spirit"}
 
 # --- what a gate says of itself (_init of its own file)
-## Every place on the plan, in bays: rooms are five bays by three round their spot, passages one bay wide.
+## Every place on the plan, in bays: where the middle of each room is; passages are one bay wide.
 var spot: Array = []
+## The plan's bays that are drawn out when the gate is built, so that rooms have space to grow into (built).
+var longer := [[3, 9, 15, 21], [-2, 2]]
+## The shape of a room, by what stands in it: rows of bays from the back to the front, the middle one is the room's spot.
+## # floor, . nothing, c a corner cut off (C: in a drop), ^ a step up, v a drop, P floor with a pillar on it. The way from the middle to a
+## door is always floor. The nine bays round the middle must be there, those in front of it as floor: people stand there.
+var shapes := {}
+var tall := {}           # how high its walls are, 1 as a passage's
+## Where what stands in a corner of the room goes, by corner (bl, br: back left and right; fl, fr), when it should not
+## simply keep to its walls: how far from where the room's own function puts it. "back": only where no door is behind it.
+var puts := {}
+## What its walls are made of, one after another; "": rooms that are not named, "passage": between them.
+var walls := {"": ["room_wall", "room_wall_niche", "room_wall_cracked", "room_wall", "room_wall_fallen"]}
+var paves := {}          # what its floor is laid with: [[model, share]], where it is not `floors`
+var arch := ""           # what stands over a door
+var pillars := ["pier"]  # what holds the roof up inside a room
+var pit := {}            # what stands in the drops of a room: "water", "ink", "fire"; or nothing but the dark
+var pit_side := "pit_side"
+var clutter: Array = []  # what lies about where a room has space left: [model, size]
 var turns := {}          # the turns between two rooms that are not in one line: "2-5" -> [bay]
 var lanes: Array = []    # the passages: [from bay, to bay]
 var rubble := {}         # a passage that may have fallen in -> [the bay it is blocked at, its turn]
@@ -79,6 +97,14 @@ var _focus := Vector3.ZERO
 var _mats := {}
 var _rng := RandomNumberGenerator.new()
 var _bays := {}          # every bay with a floor -> its room, or -1 for a passage
+var _kind := {}          # a room's bay -> how it is (shapes), where it is not plain floor
+var _what: Array = []    # room -> what stands in it
+var _view: Array = []    # room -> [the middle of what is seen of it, from how far]
+var _behind := {}        # rooms with a door in the back wall
+var _far := 17.5         # how far the camera is, and should be: a small room is seen from nearer
+var _far_to := 17.5
+var _tall_now := 1.0
+var _wide_now := 1.0
 
 
 func _ready() -> void:
@@ -122,8 +148,25 @@ func _exit_tree() -> void:
 			m.free()
 
 
-static func at_bay(b: Vector2i) -> Vector3:
+## Where a bay of the plan was built.
+func built(b: Vector2i) -> Vector2i:
+	var out := b
+	for a in 2:
+		for g in longer[a]:
+			out[a] += 2 if b[a] > g else (1 if b[a] == g else 0)
+	return out
+
+
+static func ground_at(b: Vector2i) -> Vector3:
 	return Vector3(b.x * BAY, 0, b.y * BAY)
+
+
+static func bay_of(p: Vector3) -> Vector2i:
+	return Vector2i(roundi(p.x / BAY), roundi(p.z / BAY))
+
+
+func at_bay(b: Vector2i) -> Vector3:
+	return ground_at(built(b))
 
 
 func room_at(i: int) -> Vector3:
@@ -142,7 +185,12 @@ func way(a: int, b: int) -> Array:
 func door(a: int, b: int) -> Vector3:
 	var w := way(a, b)
 	var d: Vector3 = (w[1] - w[0]).normalized()
-	return w[0] + d * (2.35 if absf(d.x) > 0.5 else 1.45) * BAY
+	var step := Vector2i(roundi(d.x), roundi(d.z))
+	var at := built(spot[a])
+	var n := 0
+	while _bays.get(at + step * (n + 1), -1) == a:
+		n += 1
+	return w[0] + d * (n + (0.35 if step.x else 0.45)) * BAY
 
 
 # --------------------------------------------------------------------------------------------- the building
@@ -198,26 +246,154 @@ func _water(pos: Vector3, size: Vector2, parent: Node3D, alpha := 0.6) -> MeshIn
 	return n
 
 
+## Which bays have a floor, and how: the rooms in their shapes, then the passages.
+func lay(what: Array) -> void:
+	_what = what
+	_bays.clear()
+	_kind.clear()
+	_behind.clear()
+	var line := {}   # the bays of the passages -> which way they run
+	for l in lanes:
+		var p := built(l[0])
+		var to := built(l[1])
+		var d := (to - p).sign()
+		while true:
+			line[p] = line.get(p, 0) | (1 if d.x else 2)
+			if p == to:
+				break
+			p += d
+	var more := []   # what goes past the room's five bays by three waits until all of those are known
+	for i in spot.size():
+		var at := built(spot[i])
+		var rows: Array = shapes.get(what[i], ["#####", "#####", "#####"])
+		for z in rows.size():
+			for x in rows[z].length():
+				var k: String = rows[z][x]
+				var o := Vector2i(x - floori(rows[z].length() / 2.0), z - floori(rows.size() / 2.0))
+				if k == ".":
+					continue
+				if absi(o.x) > 2 or absi(o.y) > 1:
+					more.append([i, at, o, k])
+				else:
+					_bays[at + o] = i
+					_kind[at + o] = k
+	more.sort_custom(func(a, b): return a[2].length_squared() < b[2].length_squared())
+	for m in more:   # never into another room, nor beside a passage that is not its own
+		var b: Vector2i = m[1] + m[2]
+		var free := true
+		for d in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var by: Vector2i = b + d
+			if _bays.get(by, m[0]) != m[0] or line.has(by) and by.x != m[1].x and by.y != m[1].y:
+				free = false
+		var home: Vector2i = b - (Vector2i(signi(m[2].x), 0) if absi(m[2].x) > 2 else Vector2i(0, signi(m[2].y)))
+		if free and _bays.get(home, -1) == m[0]:
+			_bays[b] = m[0]
+			_kind[b] = m[3]
+	for b in line:   # nobody climbs or jumps on the way to a door
+		if not _bays.has(b):
+			_bays[b] = -1
+		elif not _kind.get(b, "#") in ["c", "C"]:
+			_kind[b] = "#"
+	for b in _kind:
+		if _kind[b] in ["c", "C"] and _cut(b) == Vector2i.ZERO:
+			_kind[b] = "#" if _kind[b] == "c" else "v"
+	_view.clear()
+	for i in spot.size():
+		var at := built(spot[i])
+		var box := Rect2(at, Vector2.ZERO)
+		for b in _bays:
+			if _bays[b] == i:
+				box = box.expand(b)
+		var z := at.y
+		while _bays.get(Vector2i(at.x, z), -9) == i:
+			z -= 1
+		if _bays.has(Vector2i(at.x, z)):
+			_behind[i] = true
+		var mid := (box.get_center() - Vector2(at)) * BAY
+		_view.append([Vector3(mid.x, 0, mid.y * 0.8), clampf(maxf((box.size.x + 1.0) * BAY + 4.7, (box.size.y + 1.0) * 3.1 + 4.0), 14.5, 21.5)])
+
+
+## Which way a cut corner looks out: the two sides of its bay that are open; ZERO if it is no corner.
+func _cut(b: Vector2i) -> Vector2i:
+	if not _kind.get(b, "") in ["c", "C"]:
+		return Vector2i.ZERO
+	var open := [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)].filter(func(d): return not _bays.has(b + d))
+	return open[0] + open[1] if open.size() == 2 and open[0].x + open[1].x != 0 and open[0].y + open[1].y != 0 else Vector2i.ZERO
+
+
+## How far the floor of a room goes from a bay of its middle row or column, that way.
+func _reach(i: int, from: Vector2i, d: Vector2i) -> int:
+	var at := built(spot[i]) + from
+	var n := 0
+	while _bays.get(at + d * (n + 1), -9) == i:
+		n += 1
+	return n
+
+
+## Where a room is larger than its own things fill, what the gate has lying about stands along the walls.
+func _fill(i: int, root: Node3D) -> void:
+	if clutter.is_empty():
+		return
+	var home := built(spot[i])
+	var taken := root.get_children().map(func(n): return n.position if n is Node3D else Vector3.INF)
+	for b in room_bays(i):
+		var o: Vector2i = b - home
+		if absi(o.x) < 3 and o.y > -2 and o.y < 2 or _kind.get(b, "#") in ["P", "v", "c", "C"] or o.x == 0 or o.y == 0:
+			continue
+		for d in [Vector2i(0, -1), Vector2i(-1, 0), Vector2i(1, 0)]:
+			if _bays.has(b + d) or _rng.randf() < 0.2:
+				continue
+			var at := ground_at(o) + Vector3(d.x, 0, d.y) * 0.72 + Vector3(d.y, 0, d.x) * _rng.randf_range(-0.6, 0.6)
+			at.y = ground_y(room_at(i) + at)
+			if taken.any(func(p): return Vector2(p.x - at.x, p.z - at.z).length() < 1.25):
+				continue
+			var c: Array = clutter[_rng.randi() % clutter.size()]
+			_own(c[0], at, atan2(-d.x, -d.y) + _rng.randf_range(-0.15, 0.15), c[1], root)
+			taken.append(at)
+
+
+const UP := 0.341        # a step up, and a drop
+const DROP := -1.15
+
+## How high the floor is there.
+func ground_y(p: Vector3) -> float:
+	var k: String = _kind.get(bay_of(p), "#")
+	return UP if k == "^" else (DROP if k in ["v", "C"] else 0.0)
+
+
+## The rooms' own functions place things as if every room were five bays by three. This is where such a spot is in this
+## room: what stood by a wall stands by that wall, what stood in a corner in that corner.
+func put(i: int, p: Vector3, corner := "") -> Vector3:
+	var c := corner
+	if c == "" and absf(p.x) > 1.2 and (p.z < -0.45 or p.z > 1.4):
+		c = ("b" if p.z < 0.0 else "f") + ("l" if p.x < 0.0 else "r")
+	var how: Dictionary = puts.get(_what[i], {})
+	var out := p
+	if how.has(c) and not (_behind.has(i) and how.get("back", false)):
+		out += how[c]
+	else:
+		var row := clampi(roundi(p.z / BAY), -1, 1)
+		var side := signi(roundi(p.x * 100.0))
+		if p.x < -1.2:   # to the right it stays where it is: farther out it would lie under the map
+			out.x -= maxi(0, _reach(i, Vector2i(0, row), Vector2i(-1, 0)) - 2) * BAY
+		var home := built(spot[i])
+		while absf(out.x) > BAY / 2.0 and _bays.get(home + bay_of(Vector3(out.x, 0, row * BAY)), -9) != i:
+			out.x -= side * BAY
+		if absf(p.z) > 1.3:
+			out.z += signf(p.z) * (_reach(i, Vector2i(roundi(out.x / BAY), 0), Vector2i(0, signi(roundi(p.z)))) - 1) * BAY
+		if _cut(home + bay_of(out)) != Vector2i.ZERO:
+			out -= Vector3(signf(out.x), 0, signf(out.z)) * 0.75
+	return out + Vector3(0, ground_y(room_at(i) + out), 0)
+
+
 ## Raises the whole place for this night's plan. what: room -> what stands in it; to: who is next to whom.
 func build(rules: RefCounted) -> void:
 	_rng.seed = hash(rules.what) + hash(rules.fallen)
 	_to = rules.to
-	var bays := _bays
-	for i in spot.size():
-		for x in range(-2, 3):
-			for z in range(-1, 2):
-				bays[spot[i] + Vector2i(x, z)] = i
-	for l in lanes:
-		var p: Vector2i = l[0]
-		var d := Vector2i(signi(l[1].x - p.x), signi(l[1].y - p.y))
-		while p != l[1]:
-			if not bays.has(p):
-				bays[p] = -1
-			p += d
-		if not bays.has(p):
-			bays[p] = -1
-	_floor(bays)
-	_walls(bays)
+	lay(rules.what)
+	_floor(_bays)
+	_edges()
+	_walls(_bays)
 	if rules.fallen != "":
 		var r: Array = rubble[rules.fallen]
 		for k in 2:
@@ -231,19 +407,33 @@ func build(rules: RefCounted) -> void:
 		_folk.append([])
 		_lying.append([])
 		call("_room_" + str(rules.what[i]), root, i)
+		for n in root.get_children():
+			if n is Node3D and n.position.length() > 0.01:   # a group round the middle places itself
+				n.position = put(i, n.position)
+		_fill(i, root)
 
 
 func _floor(bays: Dictionary) -> void:
-	var sets := [[], [], [], []]
+	var sets := {}   # model -> [where it lies]
 	for b in bays:
+		var kind: String = _kind.get(b, "#")
+		if kind in ["v", "C"] and pit.has(_what[bays[b]]):
+			continue   # nobody sees the bottom
+		var cut := _cut(b)
 		for k in 4:
-			var at := at_bay(b) + Vector3((k % 2 - 0.5) * BAY / 2.0, 0, (floori(k / 2.0) - 0.5) * BAY / 2.0)
-			sets[_floor_kind(bays[b], _rng.randf())].append(at)
+			var q := Vector2i(1 if k % 2 else -1, 1 if k > 1 else -1)
+			if q == cut:
+				continue
+			var at := ground_at(b) + Vector3(q.x, 0, q.y) * BAY / 4.0
+			var piece := _paved(bays[b], _rng.randf())
+			if not sets.has(piece):
+				sets[piece] = []
+			sets[piece].append(at + Vector3(0, ground_y(at), 0))
 	var mat := _look(Color(0.8, 0.77, 0.72).lerp(ground.lightened(0.35), 0.5)).duplicate()
 	mat.vertex_color_use_as_albedo = true
-	for g in 4:
+	for piece in sets:
 		var cells := {}   # laid in patches, so that only those in view are drawn, each lit by the lights near it
-		for at: Vector3 in sets[g]:
+		for at: Vector3 in sets[piece]:
 			var x := Transform3D(Basis(Vector3.UP, PI / 2.0 * (_rng.randi() % 4)).scaled(Vector3(S, 0.8, S)), at + Vector3(0, -0.045, 0))
 			var c := Color.WHITE * _rng.randf_range(0.72, 1.0)
 			var k := Batch.cell_of(at, PATCH)
@@ -254,7 +444,7 @@ func _floor(bays: Dictionary) -> void:
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
 			mm.use_colors = true
-			mm.mesh = KayKit.prop_mesh("own/" + floors[g])
+			mm.mesh = KayKit.prop_mesh("own/" + piece)
 			mm.instance_count = cells[k].size()
 			for j in cells[k].size():
 				mm.set_instance_transform(j, cells[k][j][0])
@@ -263,6 +453,22 @@ func _floor(bays: Dictionary) -> void:
 			n.multimesh = mm
 			n.material_override = mat
 			add_child(n)
+
+
+## The model that lies there. i: the room, or -1; r: 0 to 1, by chance.
+func _paved(i: int, r: float) -> String:
+	var own: Array = paves.get(_what[i] if i >= 0 else "passage", [])
+	if own.is_empty():
+		return floors[_floor_kind(i, r)]
+	var whole := 0.0
+	for k in own:
+		whole += k[1]
+	r *= whole
+	for k in own:
+		r -= k[1]
+		if r <= 0.0:
+			return k[0]
+	return own[0][0]
 
 
 ## Which of the four floors lies here. i: the room, or -1; r: 0 to 1, by chance.
@@ -284,21 +490,41 @@ func _walls(bays: Dictionary) -> void:
 		_wall_sides[d].add_child(by[d])
 		painted.append(by[d])
 	for b in bays:
+		_tall_now = tall.get(_what[bays[b]], 1.0) if bays[b] >= 0 else 1.0
+		var cut := _cut(b)
+		if cut != Vector2i.ZERO:
+			if not _wall_sides.has(cut):
+				_wall_sides[cut] = Node3D.new()
+				add_child(_wall_sides[cut])
+				by[cut] = Node3D.new()
+				_wall_sides[cut].add_child(by[cut])
+				painted.append(by[cut])
+			_wide_now = 1.44
+			_wall_at(b, bays[b], ground_at(b) + Vector3(cut.x, 0, cut.y) * 0.1, atan2(-cut.x, -cut.y), by[cut])
+			_wide_now = 1.0
+			_shade(b, cut)
+			continue
 		for side in [[Vector2i(0, -1), 0.0], [Vector2i(-1, 0), PI / 2.0], [Vector2i(1, 0), -PI / 2.0]]:
 			if bays.has(b + side[0]):
 				continue
-			var at := at_bay(b) + Vector3(side[0].x, 0, side[0].y) * (BAY / 2.0 + 0.12)
-			_wall_at(b, bays[b], at, side[1], by[side[0]])
-		if bays[b] == -1:   # a pier where a passage meets a room
+			_wall_at(b, bays[b], ground_at(b) + Vector3(side[0].x, 0, side[0].y) * (BAY / 2.0 + 0.12), side[1], by[side[0]])
+		if bays[b] == -1:   # a pier on either side where a passage meets a room, and the gate's own arch over it
 			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-				if int(bays.get(b + d, -1)) >= 0:
-					var out := at_bay(b) + Vector3(d.x, 0, d.y) * (BAY / 2.0 - 0.1)
-					for s in [-1.0, 1.0]:
-						_own(pier, out + Vector3(d.y, 0, d.x) * s * (BAY / 2.0 + 0.1), 0.0, S * 0.62, root)
+				var i := int(bays.get(b + d, -1))
+				if i < 0:
+					continue
+				var out := ground_at(b) + Vector3(d.x, 0, d.y) * (BAY / 2.0 - 0.1)
+				for s in [-1.0, 1.0]:
+					_own(pier, out + Vector3(d.y, 0, d.x) * s * (BAY / 2.0 + 0.1), 0.0, S * 0.62, root)
+				if arch != "":
+					_own(arch, out, atan2(d.x, d.y), S, by[-d])
+		elif _kind.get(b, "") == "P":
+			_own(pillars[absi(b.x + b.y) % pillars.size()], ground_at(b), 0.0, S, root).scale.y = S * _tall_now
 	var dice := _rng.state   # the south walls take none of the place's own chances
 	for b in bays:
-		if not bays.has(b + Vector2i(0, 1)):
-			_wall_at(b, bays[b], at_bay(b) + Vector3(0, 0, BAY / 2.0 + 0.12), PI, by[Vector2i(0, 1)])
+		if not bays.has(b + Vector2i(0, 1)) and _cut(b) == Vector2i.ZERO:
+			_tall_now = tall.get(_what[bays[b]], 1.0) if bays[b] >= 0 else 1.0
+			_wall_at(b, bays[b], ground_at(b) + Vector3(0, 0, BAY / 2.0 + 0.12), PI, by[Vector2i(0, 1)])
 	_rng.state = dice
 	var wm := _look(Color(1, 1, 1).lerp(ground.lightened(0.4), 0.35)).duplicate()
 	wm.vertex_color_use_as_albedo = true
@@ -310,8 +536,119 @@ func _walls(bays: Dictionary) -> void:
 
 
 ## The wall on one side of a bay. i: its room, or -1.
-func _wall_at(b: Vector2i, _i: int, at: Vector3, yaw: float, root: Node3D) -> void:
-	_own(["room_wall", "room_wall_niche", "room_wall_cracked", "room_wall", "room_wall_fallen", "room_wall"][(absi(b.x * 3 + b.y * 5) + _rng.randi() % 2) % 6], at, yaw, S, root)
+func _wall_at(b: Vector2i, i: int, at: Vector3, yaw: float, root: Node3D) -> void:
+	var of: Array = walls.get(_what[i] if i >= 0 else "passage", walls.get("", ["room_wall"]))
+	_bay_of_wall(of[(absi(b.x * 3 + b.y * 5) + _rng.randi() % 2) % of.size()], at, yaw, root)
+
+
+## One piece of wall, as high as its room and as wide as the place it closes.
+func _bay_of_wall(piece: String, at: Vector3, yaw: float, root: Node3D, s := S) -> Node3D:
+	var n := _own(piece, at, yaw, s, root)
+	if n:
+		n.scale = Vector3(s * _wide_now, s * _tall_now, s)
+	return n
+
+
+## The floor that lies outside a cut corner is not there to be seen.
+func _shade(b: Vector2i, cut: Vector2i) -> void:
+	var c := ground_at(b) + Vector3(0, 0.03, 0)
+	var h := BAY / 2.0 + 0.02
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color("040606")
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_flat([[c + Vector3(cut.x, 0, cut.y) * h, c + Vector3(-cut.x, 0, cut.y) * h, c + Vector3(cut.x, 0, -cut.y) * h]], m, self)
+
+
+## Flat pieces as one mesh. of: [the corners of each].
+func _flat(of: Array, mat: Material, parent: Node3D) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	for p in of:
+		for k in range(1, p.size() - 1):
+			for v in [p[0], p[k], p[k + 1]]:
+				st.add_vertex(v)
+	var n := MeshInstance3D.new()
+	n.mesh = st.commit()
+	n.material_override = mat
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(n)
+	return n
+
+
+## Water, or what else stands level, over these bays; a node whose own height is the water's.
+func _sheet(over: Array, mat: Material, y: float, parent: Node3D = self) -> MeshInstance3D:
+	var of := []
+	for b in over:
+		var c := ground_at(b)
+		var h := BAY / 2.0
+		var four := [c + Vector3(-h, 0, -h), c + Vector3(h, 0, -h), c + Vector3(h, 0, h), c + Vector3(-h, 0, h)]
+		var cut := _cut(b)
+		if cut != Vector2i.ZERO:
+			four = four.filter(func(v): return not (v - c).normalized().is_equal_approx(Vector3(cut.x, 0, cut.y).normalized()))
+		of.append(four)
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var n := _flat(of, mat, parent)
+	n.position.y = y
+	return n
+
+
+## The bays of a room, those of one kind only if it is named.
+func room_bays(i: int, kind := "") -> Array:
+	return _bays.keys().filter(func(b): return _bays[b] == i and (kind == "" or _kind.get(b, "#") == kind))
+
+
+## A whole room under water, wherever its walls are.
+func _flooded(i: int, y: float, alpha: float) -> void:
+	_sheet(room_bays(i), _look(WATER, 0.06, 0.4, 0.0, alpha), y)
+
+
+## Steps where a floor goes up, and the sides of what drops away; then what stands in the drops.
+func _edges() -> void:
+	var root := Node3D.new()
+	add_child(root)
+	var sides := {}   # those that face away from the camera go with the walls on that side
+	for b in _kind:
+		var k: String = _kind[b].replace("C", "v")
+		if k != "^" and k != "v":
+			continue
+		var cut := _cut(b)
+		if cut != Vector2i.ZERO:
+			if not sides.has(cut):
+				sides[cut] = Node3D.new()
+				root.add_child(sides[cut])
+			var n := _own(pit_side, ground_at(b) + Vector3(0, DROP, 0), atan2(-cut.x, -cut.y), S, sides[cut])
+			n.scale.x = S * 1.44
+		for d in [Vector2i(0, -1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, 1)]:
+			if cut != Vector2i.ZERO and not _bays.has(b + d):
+				continue
+			var by: String = _kind.get(b + d, "#").replace("C", "v") if _bays.has(b + d) else ""
+			if by == k or by == "" and k == "^" or by == "v":
+				continue
+			var at := ground_at(b) + Vector3(d.x, 0, d.y) * BAY / 2.0
+			if k == "^":
+				_own("floor_step", at, atan2(d.x, d.y), S, root)
+			else:
+				if not sides.has(d):
+					sides[d] = Node3D.new()
+					root.add_child(sides[d])
+				_own(pit_side, at + Vector3(0, DROP, 0), atan2(-d.x, -d.y), S, sides[d])
+	var stone := _look(Color(1, 1, 1).lerp(ground.lightened(0.4), 0.35)).duplicate()
+	stone.vertex_color_use_as_albedo = true
+	for n in root.find_children("*", "MeshInstance3D", true, false):
+		n.set_surface_override_material(0, stone)
+	for d in sides:
+		Batch.bake(sides[d], 2, PATCH)
+	Batch.bake(root, 2, PATCH)
+	for i in spot.size():
+		var deep := room_bays(i, "v") + room_bays(i, "C")
+		if deep.is_empty() or not pit.has(_what[i]):
+			continue
+		match pit[_what[i]]:
+			"ink": _sheet(deep, _look(Color("030405"), 0.04, 0.6), -0.3)
+			"fire": _sheet(deep, _look(Color("c8380c"), 0.9, 0.0, 1.1), -0.75)
+			_: _sheet(deep, _look(WATER, 0.06, 0.4, 0.0, 0.72), -0.28)
 
 
 ## What the rules changed about the place itself (water, rats).
@@ -374,7 +711,7 @@ func change(i: int, how: String, keep := 0) -> void:
 				if c.has_meta("candle"):
 					_flames(c, true)
 			for k in 3:
-				_light_on(Vector3(2.2 + k * 1.5, 0.7, -1.6), Color("ffc890"), 5.0, 1.3, r)
+				_light_on(put(i, Vector3(2.2 + k * 1.5, 0.7, -1.6), "br"), Color("ffc890"), 5.0, 1.3, r)
 
 
 ## One of the lying goes: raised (it walks with you now) or burnt.
@@ -390,7 +727,7 @@ func risen(i: int, kinds: Array) -> void:
 	while not _lying[i].is_empty():
 		taken(i)
 	for k in kinds.size():
-		_stand(i, kinds[k], Vector3(2.6 + k * 1.3, 0, -1.8 + k * 1.2), -1.0)
+		_stand(i, kinds[k], put(i, Vector3(2.6 + k * 1.3, 0, -1.8 + k * 1.2)), -1.0)
 
 
 # --------------------------------------------------------------------------------------------- those who walk
@@ -463,6 +800,7 @@ func stand(room: int) -> void:
 			_dead[_line[k]].position = _hero.position + _rest_spot(k)
 			_dead[_line[k]].stride(false)
 	_focus = _look_at()
+	_far = _far_to
 
 
 ## The hunter: his body, his lamp, and where he is. now: no steps, he is simply there. close: he is upon you.
@@ -493,7 +831,7 @@ func hunter(room: int, now := false, close := false) -> void:
 
 
 func _w_spot(room: int) -> Vector3:
-	return room_at(room) + (Vector3(3.7, 0, -1.5) if room == 8 else HUNTER_AT)
+	return room_at(room) + (put(8, Vector3(3.7, 0, -1.5), "br") if room == 8 else HUNTER_AT)
 
 
 func hunter_seen(on: bool) -> void:
@@ -579,7 +917,7 @@ func set_turn(v: Vector2) -> void:
 
 func _wall_sight() -> void:
 	for d in _wall_sides:   # a wall between you and the camera is not drawn
-		_wall_sides[d].visible = Vector2(d).dot(Vector2(sin(cam.rotation.y), cos(cam.rotation.y))) < 0.3
+		_wall_sides[d].visible = Vector2(d).normalized().dot(Vector2(sin(cam.rotation.y), cos(cam.rotation.y))) < 0.3
 
 
 ## A way on the plan as it lies on the screen now.
@@ -589,11 +927,13 @@ func on_screen(way: Vector2) -> Vector2:
 
 func _look_at() -> Vector3:
 	if walking:
+		_far_to = 17.5
 		return _hero.position + Vector3(0, 0.6, 0)
 	var r := Vector3.INF
 	for i in spot.size():
 		if room_at(i).distance_to(_hero.position) < 2.0:
-			r = room_at(i)
+			r = room_at(i) + _view[i][0]
+			_far_to = _view[i][1]
 	return (r if r != Vector3.INF else _hero.position) + Vector3(0, 0.4, 0.55).rotated(Vector3.UP, cam.rotation.y)
 
 
@@ -611,21 +951,29 @@ func _process(dt: float) -> void:
 			_hunter.stride(false)
 	elif _hunter and _hunter.position.distance_to(_hero.position) < 9.0 and not _hunter.scattered():
 		_face(_hunter, _hero.position - _hunter.position, dt)
+	if _hunter:
+		_feet(_hunter, dt)
 	_light = move_toward(_light, _light_to, dt * 45.0)
 	var f := _light / 100.0
 	var flick := 1.0 + 0.05 * sin(_t * 9.0) + 0.04 * sin(_t * 23.0 + 1.0)
 	_lamp.position = _hero.position + Vector3(0.5, 3.0, 1.5).rotated(Vector3.UP, cam.rotation.y)
-	_lamp.omni_range = lerpf(4.4, 12.5, sqrt(f))
+	_lamp.omni_range = lerpf(4.4, 12.5, sqrt(f)) * clampf(_far / 17.5, 1.0, 1.25)   # a hall takes more of it than a cell
 	_lamp.light_energy = lerpf(0.6, 3.4, f) * flick
 	_lamp.light_color = Color("d86a3a").lerp(FLAME, clampf(f * 2.0, 0.0, 1.0))
 	_focus = _focus.lerp(_look_at(), 1.0 - exp(-dt * 3.5))
-	cam.position = _focus + cam.basis.z * 17.5 * zoom
+	_far = lerpf(_far, _far_to, 1.0 - exp(-dt * 2.5))
+	cam.position = _focus + cam.basis.z * _far * zoom
 	_ear.position = _hero.position
 
 
 func _face(m: Node3D, d: Vector3, dt: float) -> void:
 	if Vector2(d.x, d.z).length() > 0.01:
 		m.rotation.y = lerp_angle(m.rotation.y, atan2(d.x, d.z), 1.0 - exp(-dt * 9.0))
+
+
+## Up the steps and down again.
+func _feet(m: Node3D, dt: float) -> void:
+	m.position.y = move_toward(m.position.y, maxf(0.0, ground_y(m.position)), dt * 2.5 * rush)
 
 
 ## Moves someone along a path; true when its end is reached.
@@ -674,6 +1022,7 @@ func _follow(dt: float) -> void:
 			goal = _hero.position + _rest_spot(k)
 		var d := goal - m.position
 		d.y = 0.0
+		_feet(m, dt)
 		if d.length() > 0.08:
 			m.position += d.normalized() * minf(d.length(), pace * dt)
 			_face(m, d, dt)

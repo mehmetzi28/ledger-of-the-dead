@@ -32,17 +32,32 @@ func _init() -> void:
 	hunter_lamp = Color("d9a050")
 	hunter_sound = "rats"
 	stair_at = Vector3(-3.6, 1.2, -0.6)
+	arch = "drain_door"
+	pit_side = "pit_side_earth"
+	shapes = {
+		"mouth": ["####.", "#####", ".####"],
+		"gutter": ["..#####", "#######", "#####.."],
+		"vats": ["#######", "#######", "..#####"],
+		"sluice": ["..###..", "#######", "#######", "vv###vv", "vv###vv"],
+		"nest": ["####...", "#######", "#######", "#######", "...####"],
+		"hoard": ["#####", "#####", ".###."],
+		"page": ["..###..", ".#####.", ".#####.", ".#####.", "......."],
+		"pantry": ["c###c", "#####", ".###."],
+		"court": ["..###..", "#######", "#######", "#######", ".#####."]}
+	clutter = [["nest", 0.9], ["sacks", 0.8], ["barrel", 0.6], ["crates", 0.55], ["bone_bits", 0.9], ["log_hollow", 0.5], ["skulls", 0.55], ["debris_wood", 0.7], ["pit_prop", 0.8], ["nest_eggs", 0.9]]
+	pit = {"sluice": "water"}
+	walls = {"passage": ["drain_wall", "drain_wall_pipe", "drain_wall", "drain_wall_gnawed"]}
 
 
 func build(rules: RefCounted) -> void:
 	super.build(rules)
 	for i in spot.size():
-		_pools[i] = _water(room_at(i) + Vector3(0, DEEP[0], 0), Vector2(5, 3) * BAY, self, 0.72)
+		_pools[i] = _sheet(room_bays(i), _look(WATER, 0.06, 0.4, 0.0, 0.72), DEEP[0])
 		_packs.append([])
 		_has.append(false)
 	for b in _bays:
 		if _bays[b] == -1:
-			_pools[b] = _water(at_bay(b) + Vector3(0, DEEP[0], 0), Vector2(BAY, BAY), self, 0.72)
+			_pools[b] = _water(ground_at(b) + Vector3(0, DEEP[0], 0), Vector2(BAY, BAY), self, 0.72)
 	changed(rules, true)
 
 
@@ -57,9 +72,11 @@ func _wall_at(b: Vector2i, i: int, at: Vector3, yaw: float, root: Node3D) -> voi
 	if i == -1:
 		super._wall_at(b, i, at, yaw, root)
 		return
+	var of: Array = {"page": ["earth_shored", "earth_bones", "earth_bank"], "pantry": ["earth_shored", "earth_bank"], "nest": ["earth_burrows", "earth_burrow", "earth_bones"], "hoard": ["earth_bank", "earth_burrow", "earth_shored"],
+		"court": ["earth_bones", "earth_burrows", "earth_bank"], "sluice": ["earth_bank", "earth_root", "earth_bank"], "gutter": ["earth_shored", "earth_burrow", "earth_bank"]}.get(_what[i], ["earth_burrow", "earth_bank", "earth_burrows", "earth_bank"])
 	for k in 2:
-		var along := Vector3((k - 0.5) * BAY / 2.0, 0, -0.22).rotated(Vector3.UP, yaw)
-		_own(["earth_burrow", "earth_bank", "earth_burrows", "earth_bank"][_rng.randi() % 4], at + along, yaw + _rng.randf_range(-0.1, 0.1), _rng.randf_range(0.82, 1.0), root)
+		var along := Vector3((k - 0.5) * BAY / 2.0 * _wide_now, 0, -0.22).rotated(Vector3.UP, yaw)
+		_bay_of_wall(of[_rng.randi() % of.size()], at + along, yaw + _rng.randf_range(-0.1, 0.1), root, _rng.randf_range(0.82, 1.0))
 
 
 func changed(rules: RefCounted, now := false) -> void:
@@ -70,7 +87,7 @@ func changed(rules: RefCounted, now := false) -> void:
 		else:   # a passage stands as deep as the shallower of the rooms it leaves
 			d = 3
 			for i in spot.size():
-				if (Vector2(spot[i] - k).abs() - Vector2(2, 1)).max(Vector2.ZERO).length() <= 1.1:
+				if _beside(k, i):
 					d = mini(d, rules.depth(i))
 			d = 0 if d == 3 else d
 		_levels[k] = DEEP[d]
@@ -83,7 +100,18 @@ func changed(rules: RefCounted, now := false) -> void:
 				var x := _rng.randf_range(-5.2, 5.2)
 				var back := _rng.randf() < 0.7
 				var a := Vector3(x, 0, _rng.randf_range(-3.1, -2.3) if back else _rng.randf_range(2.4, 3.2))
-				_packs[i].append(_rat(room_at(i), a, Vector3(clampf(x + _rng.randf_range(-4.0, 4.0), -5.4, 5.4), 0, a.z + _rng.randf_range(-0.3, 0.5)), _rng.randf_range(0.42, 0.62)))
+				_packs[i].append(_rat(room_at(i), put(i, a), put(i, Vector3(clampf(x + _rng.randf_range(-4.0, 4.0), -5.4, 5.4), 0, a.z + _rng.randf_range(-0.3, 0.5))), _rng.randf_range(0.42, 0.62)))
+
+
+## Does this passage, as far as it runs straight on, leave that room?
+func _beside(b: Vector2i, i: int) -> bool:
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		for n in range(1, 3):
+			if _bays.get(b + d * n, -1) == i:
+				return true
+			if not _bays.has(b + d * n):
+				break
+	return false
 
 
 func _rat(at: Vector3, a: Vector3, b: Vector3, size: float) -> Array:

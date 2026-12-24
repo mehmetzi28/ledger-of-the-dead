@@ -10,10 +10,9 @@ const EMBER := Color("ff9a58")
 const COURT := ["Throne Guard", "Throne Guard", "Whisper Choir", "Whisper Choir", "Ash Revenant", "Ash Revenant"]   # two by two
 const AT_HOME := [Vector3(1.7, 0, -0.7), Vector3(5.7, 0, -0.7), Vector3(1.4, 0, -1.9), Vector3(5.9, 0, -1.9), Vector3(1.5, 0, -3.0), Vector3(5.8, 0, -3.0)]
 const SEAT := Vector3(3.7, 0, -2.75)
-const UP := 0.62         # how high the throne's seat lifts him
+const SEAT_UP := 0.62         # how high the throne's seat lifts him
 const KNEES_AT := [Vector3(-1.7, 0, -1.5), Vector3(-4.2, 0, 1.4), Vector3(1.8, 0, -1.5), Vector3(4.3, 0, 1.4)]   # yours, among the kneeling
 
-var _what: Array = []
 var _court: Array = []       # those who walk behind the staff
 var _steps: Array = []       # where it has been, newest first
 var _seat: Node3D           # what the king's body stands on
@@ -44,10 +43,29 @@ func _init() -> void:
 	hunter_lamp = Color("d8e4e0")
 	hunter_sound = "court"
 	stair_at = Vector3(-3.4, 1.2, -0.4)
+	arch = "pal_door"
+	pillars = ["pier_twisted", "pier_skulls"]
+	clutter = [["gold_urn", 0.8], ["thr_petitioner_a", 0.95], ["thr_drift", 1.0], ["thr_lamp", 0.95], ["coffer", 0.7], ["thr_drift", 1.1], ["bench_carved", 0.65], ["gold_chest", 0.8]]
+	shapes = {
+		"stair": ["c####", "#####", "####c"],
+		"queue": ["#########", "#########", "..#####.."],
+		"robes": ["#######", ".#####.", ".#####."],
+		"gallery": ["#########", "#########", ".#######."],
+		"table": [".#####.", "#######", "#######", "#######", ".#####."],
+		"desk": ["c###c", "#####", "c###c"],
+		"under": ["#######", "####vv#", "#######", "#######", "..###.."],
+		"knees": ["#########", "P#######P", "#########", "P#######P", "#########"],
+		"throne": [".^^^^^.", "^^^^^^^", "#######", "#######", "#######"]}
+	tall = {"stair": 1.2, "queue": 1.15, "robes": 0.95, "gallery": 1.0, "table": 1.3, "desk": 0.9, "under": 0.9, "knees": 1.5, "throne": 1.7}
+	puts = {"under": {"br": Vector3.ZERO}, "throne": {"back": true, "br": Vector3(-3.7, 0, -2.4)}}
+	walls = {"": ["pal_wall", "pal_wall_hanging", "pal_wall_burnt"], "passage": ["pal_wall", "pal_wall_burnt", "pal_wall", "pal_wall_kings"],
+		"queue": ["pal_wall_kings", "pal_wall", "pal_wall_hanging"], "robes": ["pal_wall_mirror", "pal_wall", "pal_wall"], "gallery": ["pal_wall"], "table": ["pal_wall_hanging", "pal_wall_mirror", "pal_wall"],
+		"desk": ["thr_wall_names"], "under": ["room_wall", "room_wall_cracked", "room_wall_chains", "room_wall_fallen"], "knees": ["pal_wall_kings", "pal_wall_hanging"], "throne": ["pal_wall_hanging", "pal_wall_kings", "pal_wall_hanging", "pal_wall"]}
+	paves = {"passage": [["slab", 5], ["slab_cracked", 4]], "table": [["slab", 4], ["tiles_rose", 1]], "stair": [["slab_cracked", 5], ["slab", 3]], "queue": [["slab", 6], ["slab_cracked", 2]], "robes": [["boards", 6], ["boards_broken", 1]], "desk": [["boards", 6], ["boards_broken", 2]],
+		"under": [["flags_split", 3], ["flags_gone", 3], ["flags_b", 4]], "gallery": [["slab", 4], ["tiles_rose", 1]], "throne": [["tiles_rose", 1], ["slab", 7]]}
 
 
 func build(rules: RefCounted) -> void:
-	_what = rules.what
 	super.build(rules)
 	_crown = _own("crown", Vector3.ZERO, 0.0, 0.8)
 	for m in _crown.find_children("*", "MeshInstance3D", true, false):
@@ -95,15 +113,6 @@ func _floor_kind(i: int, r: float) -> int:
 	return 0 if r < 0.62 else (1 if r < 0.9 else (3 if r < 0.95 else 2))
 
 
-func _wall_at(b: Vector2i, i: int, at: Vector3, yaw: float, root: Node3D) -> void:
-	var k: String = str(_what[i]) if i >= 0 else ""
-	var n := absi(b.x * 3 + b.y * 5) + _rng.randi() % 2
-	var kinds: Array = {"desk": ["thr_wall_names"], "knees": ["room_wall_tracery", "room_wall_pilasters"], "throne": ["room_wall_tracery", "room_wall_pilasters"],
-		"under": ["room_wall", "room_wall_cracked", "room_wall_chains", "room_wall_fallen"], "gallery": ["room_wall_pilasters"],
-		"table": ["room_wall_pilasters", "room_wall_arms"]}.get(k, ["room_wall_pilasters", "room_wall", "room_wall_niche", "room_wall_pilasters", "room_wall_cracked"])
-	_own(kinds[n % kinds.size()], at, yaw, S, root)
-
-
 # --------------------------------------------------------------------------------------------- moves of our own
 static var _clips: AnimationLibrary
 
@@ -147,7 +156,7 @@ func _hold(m: Node3D, clip: String) -> void:
 
 # --------------------------------------------------------------------------------------------- the court
 func _w_spot(room: int) -> Vector3:
-	return room_at(room) + (Vector3(3.7, 0, -0.55) if room == 8 else HUNTER_AT + Vector3(0, 0, 0.55))
+	return room_at(room) + (put(8, Vector3(3.7, 0, -0.55), "br") if room == 8 else HUNTER_AT + Vector3(0, 0, 0.55))
 
 
 func hunter(room: int, now := false, close := false) -> void:
@@ -167,7 +176,7 @@ func hunter(room: int, now := false, close := false) -> void:
 ## Where the kth of them stands when the staff stands still: behind it, or at the foot of the throne.
 func _place_of(k: int) -> Vector3:
 	if _w_at == 8:
-		return room_at(8) + AT_HOME[k]
+		return room_at(8) + put(8, AT_HOME[k], "br")
 	return _hunter.position + Vector3(1.0 + floori(k / 2.0) * 0.85, 0, -0.45 if k % 2 else 0.45)
 
 
@@ -180,6 +189,7 @@ func _court_step(dt: float) -> void:
 	for k in _court.size():
 		var m: Node3D = _court[k]
 		m.visible = _hunter.visible
+		_feet(m, dt)
 		var goal: Vector3
 		if _w_path.is_empty():
 			goal = _place_of(k)
@@ -209,7 +219,7 @@ func hunter_gone(broken: bool) -> void:
 		_king.collapse()
 	elif _king.has_meta("stood_as"):
 		_kneel(_king, false)
-		_seat.create_tween().tween_property(_seat, "position", Vector3(3.7, 0, -1.2), 1.6)
+		_seat.create_tween().tween_property(_seat, "position", put(8, Vector3(3.7, 0, -1.2), "br"), 1.6)
 	_hunter.collapse()
 	for m in _court:
 		m.collapse()
@@ -402,10 +412,10 @@ func _room_knees(r: Node3D, _i: int) -> void:
 	_risen = Node3D.new()
 	r.add_child(_kneeling)
 	r.add_child(_risen)
-	for row in 4:
+	for row in 6:
 		for k in 10:
 			var x := (k - 4.5) * 0.98 + (0.75 if k > 4 else -0.75)
-			var at := Vector3(x, 0, [-3.05, -2.25, 2.05, 2.9][row])
+			var at := Vector3(x, 0, [-3.05, -2.25, 2.05, 2.9, -4.75, -3.95][row])
 			_own("thr_kneeler_" + "abacb"[(k * 3 + row) % 5], at + Vector3(_rng.randf_range(-0.05, 0.05), 0, 0), PI / 2.0 + _rng.randf_range(-0.08, 0.08), _rng.randf_range(0.74, 0.82), _kneeling)
 			if (k + row) % 4 == 0:   # a few who do not know where to go
 				_own("thr_petitioner_" + "ab"[k % 2], at, _rng.randf_range(0, TAU), 0.92, _risen)
@@ -422,7 +432,7 @@ func _room_knees(r: Node3D, _i: int) -> void:
 func _room_throne(r: Node3D, _i: int) -> void:
 	_own("throne", SEAT, 0.0, 0.9, r)
 	_seat = Node3D.new()
-	_seat.position = SEAT + Vector3(0, UP, 0)
+	_seat.position = SEAT + Vector3(0, SEAT_UP, 0)
 	r.add_child(_seat)
 	_king = _body({"kind": "The Pale Sovereign", "key": "sovereign", "boss": true, "role": "vanguard", "mat": ["bone", "#d8d0c4"]}, true, Vector3.ZERO, 0.0, _seat)
 	_hold(_king, "sit")

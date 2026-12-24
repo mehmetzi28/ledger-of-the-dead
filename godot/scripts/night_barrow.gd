@@ -31,6 +31,26 @@ func _init() -> void:
 	hunter_lamp = Color("ff7a2a")
 	hunter_sound = "ember"
 	stair_at = Vector3(-3.6, 1.4, -1.6)
+	arch = "barrow_door"
+	pit_side = "pit_side_earth"
+	shapes = {
+		"mouth": ["#####", "#####", ".###."],
+		"coals": ["#####..", "#######", "..#####"],
+		"ring": ["c#####c", "#######", "#######", "#######", "c#####c"],
+		"hall": ["#########", "#########", "..#####.."],
+		"spring": ["..###..", "#######", "#######", "..###..", "......."],
+		"mounds": ["#######", "#######", "#######", ".#####.", "..###.."],
+		"crack": ["c####c.", "######.", "#######", "#######", "..#####"],
+		"pile": ["#####..", "#######", "#######"],
+		"fire": ["c^^^^^c", "^^^^^^^", "#######", "#######", "c#####c"]}
+	tall = {"mouth": 1.15, "hall": 0.85, "ring": 1.2, "fire": 1.3, "spring": 0.9, "coals": 0.85}
+	clutter = [["standing_stone", 0.9], ["ash_heap", 0.9], ["standing_stone_holed", 0.85], ["urn", 0.7], ["grave_soldier", 0.5], ["skulls", 0.55], ["boulder_split", 0.55], ["ash_pyre", 0.9], ["sitting_dead", 0.8]]
+	puts = {"ring": {"br": Vector3.ZERO, "bl": Vector3.ZERO}}
+	walls = {"": ["barrow_wall", "barrow_wall_hot", "barrow_wall", "barrow_wall_carved", "barrow_wall_fallen"], "passage": ["barrow_wall_corbel", "barrow_wall_corbel", "barrow_wall_cell", "barrow_wall_corbel", "barrow_wall_hot"],
+		"mouth": ["barrow_wall_corbel", "barrow_wall_carved", "barrow_wall"], "coals": ["barrow_wall_hot", "barrow_wall_corbel", "barrow_wall_hot"], "ring": ["barrow_wall", "barrow_wall_carved"],
+		"hall": ["barrow_wall_corbel", "barrow_wall_carved", "barrow_wall_corbel"], "spring": ["barrow_wall_corbel", "barrow_wall", "barrow_wall_fallen"], "mounds": ["barrow_wall_cell", "barrow_wall", "barrow_wall_cell", "barrow_wall_carved"],
+		"crack": ["barrow_wall_hot", "barrow_wall_fallen", "barrow_wall"], "pile": ["barrow_wall_corbel", "barrow_wall_cell", "barrow_wall"]}
+	paves = {"hall": [["flags", 5], ["flags_split", 3], ["flags_gone", 2]], "spring": [["dirt_stony", 5], ["flags_gone", 2]], "mounds": [["dirt", 5], ["dirt_bones", 3]], "ring": [["dirt", 6], ["dirt_stony", 2]]}
 
 
 func build(rules: RefCounted) -> void:
@@ -73,8 +93,8 @@ func _split_floor() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for b in _bays:
-		if _rng.randf() < (0.34 if _bays[b] >= 0 else 0.22):
-			_crack(st, at_bay(b) + Vector3(_rng.randf_range(-1.0, 1.0), 0.018, _rng.randf_range(-1.0, 1.0)), _rng.randf_range(0, TAU), 9, 0.024)
+		if _kind.get(b, "#") == "#" and _rng.randf() < (0.34 if _bays[b] >= 0 else 0.22):
+			_crack(st, ground_at(b) + Vector3(_rng.randf_range(-1.0, 1.0), 0.018, _rng.randf_range(-1.0, 1.0)), _rng.randf_range(0, TAU), 9, 0.024)
 	var n := MeshInstance3D.new()
 	n.mesh = st.commit()
 	n.material_override = _cracks
@@ -108,18 +128,9 @@ func _floor_kind(i: int, r: float) -> int:
 
 ## Upright stones all the way round; where the fire of the hill is near, it shows between them.
 func _wall_at(b: Vector2i, i: int, at: Vector3, yaw: float, root: Node3D) -> void:
-	var r := _rng.randf()
-	var piece := "barrow_wall"
-	if r < 0.2:
-		piece = "barrow_wall_carved"
-	elif r < (0.42 if i >= 0 else 0.28):
-		piece = "barrow_wall_hot"
-	elif r > 0.93:
-		piece = "barrow_wall_fallen"
-	if piece == "barrow_wall_hot":   # it keeps its own glow, so it is not painted over with the rest
-		_own(piece, at, yaw, S, root.get_parent())
-	else:
-		_own(piece, at, yaw, S, root)
+	var of: Array = walls.get(_what[i] if i >= 0 else "passage", walls[""])
+	var piece: String = of[(absi(b.x * 3 + b.y * 5) + _rng.randi() % 2) % of.size()]
+	_bay_of_wall(piece, at, yaw, root.get_parent() if piece == "barrow_wall_hot" else root)   # that one keeps its own glow, so it is not painted over with the rest
 
 
 func changed(rules: RefCounted, _now := false) -> void:

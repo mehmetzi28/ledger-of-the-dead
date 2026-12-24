@@ -31,6 +31,25 @@ func _init() -> void:
 	hunter_lamp = Color("c8503a")
 	hunter_sound = "choir"
 	stair_at = Vector3(-4.2, 1.6, -1.2)
+	arch = "cath_door"
+	pillars = ["pier_round", "pier"]
+	shapes = {
+		"west": ["#######", "#######", ".#####."],
+		"porch": ["#######", "P#####P", "#######", "P#####P", "#######"],
+		"books": ["#####", "#####", ".###."],
+		"glass": ["..###..", "#######", "#######", "#######", "..###.."],
+		"bell": ["c###c", "#####", "#####", "#####", "c###c"],
+		"relics": ["..^^^..", "^^^^^^^", "#######", ".#####.", "......."],
+		"shrift": ["c###c", "#####", "c###c"],
+		"stalls": ["^^^#^^^", "#######", "^^###^^"],
+		"altar": ["..^^^..", "#^^^^^#", "#######", "#######", "..###.."]}
+	clutter = [["candle_stand", 0.75], ["grave_table", 0.5], ["bench_carved", 0.6], ["urn_draped", 0.6], ["cath_reliquary", 0.8], ["candles_slab", 0.7], ["debris_carved", 0.6], ["plinth", 0.6], ["cath_hymn_rack", 0.7]]
+	tall = {"west": 1.3, "porch": 1.4, "books": 1.2, "glass": 1.45, "bell": 1.6, "relics": 1.1, "shrift": 0.85, "stalls": 1.25, "altar": 1.6}
+	walls = {"": ["cath_wall", "cath_wall_glass", "cath_wall", "cath_wall_tomb"], "passage": ["room_wall_tombs", "cath_wall", "cath_wall_tomb", "room_wall_skulls", "cath_wall_worn"],
+		"west": ["cath_wall", "cath_wall_worn", "cath_wall_tomb"], "porch": ["cath_wall_glass", "cath_wall", "cath_wall"], "books": ["cath_wall", "cath_wall_curtain", "cath_wall"], "glass": ["cath_wall_glass", "cath_wall_worn", "cath_wall_glass", "cath_wall"],
+		"bell": ["cath_wall_worn", "cath_wall", "cath_wall_glass"], "relics": ["cath_wall_tomb", "cath_wall", "room_wall_saint"], "shrift": ["cath_wall_curtain", "cath_wall_curtain", "cath_wall"], "altar": ["cath_wall_curtain", "cath_wall_glass", "cath_wall"]}
+	paves = {"shrift": [["boards", 5], ["boards_broken", 2]], "books": [["boards", 6], ["tiles", 2]], "bell": [["flags_b", 4], ["flags_c", 4], ["flags_gone", 1]], "relics": [["flags_grave", 3], ["slab", 5]],
+		"glass": [["tiles_worn", 6], ["tiles", 3]], "altar": [["tiles_rose", 2], ["tiles", 5], ["slab", 2]], "west": [["flags_b", 4], ["flags_grave", 2], ["flags_c", 4]]}
 
 
 func _ready() -> void:
@@ -59,12 +78,6 @@ func _floor_kind(i: int, r: float) -> int:
 	if i == -1:
 		return 2 if r < 0.2 else (0 if r < 0.8 else 1)   # the aisles are paved with graves
 	return 0 if r < 0.62 else (1 if r < 0.9 else (2 if r < 0.95 else 3))
-
-
-func _wall_at(b: Vector2i, i: int, at: Vector3, yaw: float, root: Node3D) -> void:
-	var n := (absi(b.x * 3 + b.y * 5) + _rng.randi() % 2) % 6
-	_own((["room_wall_pilasters", "room_wall_saint", "room_wall_tracery", "room_wall_pilasters", "room_wall_window", "room_wall_cracked"] if i >= 0
-		else ["room_wall_tracery", "room_wall_tombs", "room_wall_pilasters", "room_wall_skulls", "room_wall_tracery", "room_wall_niche"])[n], at, yaw, S, root)
 
 
 func _stand(i: int, kind: String, pos: Vector3, yaw: float) -> Node3D:
@@ -124,6 +137,7 @@ func _process(dt: float) -> void:
 		var c: Node3D = _choir[n]
 		if c.scattered():
 			continue
+		_feet(c, dt)
 		var goal := _row(n)
 		if going:
 			goal = _way[mini(int((n + 1) * GAP / 0.2), _way.size() - 1)]
@@ -217,7 +231,6 @@ func _room_relics(r: Node3D, i: int) -> void:
 func _room_stalls(r: Node3D, _i: int) -> void:
 	for x in [-4.5, 2.4, 4.75]:
 		_own("cath_stalls", Vector3(x, 0, -2.8), 0.0, 0.76, r)
-	_own("cath_stalls", Vector3(4.2, 0, 2.9), PI, 0.5, r)
 	_own("cath_hymn_rack", Vector3(-1.0, 0, -3.2), 0.0, 0.6, r)
 	_candles(Vector3(3.6, 0, -1.7), 4, r)
 	_candles(Vector3(-4.6, 0, -1.7), 3, r)
@@ -231,4 +244,3 @@ func _room_altar(r: Node3D, _i: int) -> void:
 		_own("candle_stand", Vector3(3.7 + s * 1.7, 0, -2.5), 0.0, 0.75, r)
 	_light_on(Vector3(3.7, 2.6, -2.2), Color("d04a38"), 5.4, 1.7, r)
 	_light_on(Vector3(3.7, 1.2, -1.6), Color("ffc080"), 4.0, 0.9, r)
-	_own("cath_stalls", Vector3(4.0, 0, 3.0), PI, 0.5, r)

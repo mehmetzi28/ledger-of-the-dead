@@ -50,7 +50,9 @@ triangles a stone, cutting one shape from another); `make.py`, `arms.py` and `to
   that has to match its neighbour, gets no kin.
 - **Rooms**: `arena.set_theme(gate, night, room)` lays and dresses each room of a gate in its own way (day and room number), the
   same after a reload: paving from `FLOORS`, wall bays shuffled from `BAYS`, a pair of pillars from `PIERS`, two bigger pieces from
-  `FEATURES`. Look at room N with `--shot=PNG --at=enter --gate=G --dress=N`.
+  `FEATURES`. How it is built comes from `PLANS` (which bays of the back wall are set back, where the doorway stands; the right
+  end stays straight for a boss's lair), its walls from `HOUSE` where the gate has its own, and what stands in the part set back
+  from `ALCOVE`. In the Warren, the Barrow and the Orchard every other room is walled (`_of_stone`). Look at room N with `--shot=PNG --at=enter --gate=G --dress=N`.
 - **Paint**: no textures. Each corner carries its colour: the material's base, baked shade, dirt toward the ground, moss on
   tops, a slight change from face to face. Faces nobody can see are dropped. `gain` lightens a model seen from afar at night
   (the town: 1.7).
@@ -81,6 +83,7 @@ triangles a stone, cutting one shape from another); `make.py`, `arms.py` and `to
 | O14 | Vane Abbey by night (`dev/blender/night_abbey.py`): the wall of wax faces and the mask the Hunger wears, the keepers' seat, the scribe's desk (dark and lit), the chained books, two bays of cloister | done |
 | O15 | The Hollow Cathedral by night (`dev/blender/night_cathedral.py`): confessional, choir stalls, bell, fallen window, saint, reliquary, relic heap, hymn rack, organ | done |
 | O16 | The Throne of Ash by night (`dev/blender/night_throne.py`, models `thr_*`): the kneeling, the waiting and the seated dead, court robes, portraits, a wall of names, the desk, the table, the chain; and `thr_clips.glb`, three moves of our own for the shared rig (go down on your knees, kneel, sit), which only that night loads | done |
+| O17 | Walls and doorways of each gate (`dev/blender/night_walls.py`, 32 models): pale tracery, glass, tombs and curtains for the Cathedral, black panels and gold for the Throne, plaster, oak and books for the Abbey, small red brick for the Warren, great stones and cells for the Barrow, dry stone and hedge for the Orchard, a doorway for all seven; a floor step and the sides of a drop | done |
 
 ## Who wears what (`scripts/kaykit.gd`)
 
