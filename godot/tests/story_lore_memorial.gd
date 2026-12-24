@@ -251,24 +251,6 @@ static func _top():
 			return J.fcall(J.get_global("steps"), [["every passage and page is written, unique and clean; acts run in order through the game", _f26], ["milestone passages unlock as you reach them, once, and go to the room when you are in one", _f36]])
 		J.fcall(test_1, ["Lore: every passage and page is written, unique and clean; acts run in order through the game (and 1 more)", _f25])
 		var _f39 = func():
-			var _f40 = func():
-				J.fcall(setLvl_1, [70.0])
-				J.sk((L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower")), "best", 59.0)
-				if L_GameData.S is Dictionary: L_GameData.S["story"] = {}
-				else: J.sk(L_GameData.S, "story", {})
-				L_GameRuns.startTower(51.0)
-				J.sk((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "tw", 60.0)
-				J.sk((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "enemies", [J.fcall(foe_1, [{"hp": 0.0, "dead": true}])])
-				L_GameRuns.roomWon()
-				var _t41 = (J.g((L_GameData.S.get("story") if L_GameData.S is Dictionary else J.g(L_GameData.S, "story")), "t25") if J.t(J.g((L_GameData.S.get("story") if L_GameData.S is Dictionary else J.g(L_GameData.S, "story")), "t10")) else J.g((L_GameData.S.get("story") if L_GameData.S is Dictionary else J.g(L_GameData.S, "story")), "t10"))
-				var _t42 = (J.g((L_GameData.S.get("story") if L_GameData.S is Dictionary else J.g(L_GameData.S, "story")), "t50") if J.t((J.g((L_GameData.S.get("story") if L_GameData.S is Dictionary else J.g(L_GameData.S, "story")), "t40") if (_t41 is Array or _t41 is Dictionary or (_t41 and _t41 == _t41)) else _t41)) else (J.g((L_GameData.S.get("story") if L_GameData.S is Dictionary else J.g(L_GameData.S, "story")), "t40") if (_t41 is Array or _t41 is Dictionary or (_t41 and _t41 == _t41)) else _t41))
-				J.fcall(ok_1, [(J.g((L_GameData.S.get("story") if L_GameData.S is Dictionary else J.g(L_GameData.S, "story")), "t60") if (_t42 is Array or _t42 is Dictionary or (_t42 and _t42 == _t42)) else _t42)])
-				J.fcall(ok_1, [(not J.t(J.g((L_GameData.S.get("story") if L_GameData.S is Dictionary else J.g(L_GameData.S, "story")), "t75")))])
-				L_GameRuns.returnTown()
-				J.sk((L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower")), "best", 150.0)
-				L_GameFaithStory.loreCheck()
-				var _t43 = (J.g((L_GameData.S.get("story") if L_GameData.S is Dictionary else J.g(L_GameData.S, "story")), "t150") if J.t(J.g((L_GameData.S.get("story") if L_GameData.S is Dictionary else J.g(L_GameData.S, "story")), "t110")) else J.g((L_GameData.S.get("story") if L_GameData.S is Dictionary else J.g(L_GameData.S, "story")), "t110"))
-				J.fcall(ok_1, [((not J.t(J.g((L_GameData.S.get("story") if L_GameData.S is Dictionary else J.g(L_GameData.S, "story")), "t200"))) if (_t43 is Array or _t43 is Dictionary or (_t43 and _t43 == _t43)) else _t43)])
 			var _f44 = func():
 				J.fcall(setLvl_1, [1.0])
 				if L_GameData.S is Dictionary: L_GameData.S["pages"] = 0.0
@@ -317,7 +299,7 @@ static func _top():
 				if L_GameData.S is Dictionary: L_GameData.S["pages"] = (float(L_GameFaithStory.LORE_PAGES.size()) if L_GameFaithStory.LORE_PAGES is Array else J.length_(L_GameFaithStory.LORE_PAGES))
 				else: J.sk(L_GameData.S, "pages", (float(L_GameFaithStory.LORE_PAGES.size()) if L_GameFaithStory.LORE_PAGES is Array else J.length_(L_GameFaithStory.LORE_PAGES)))
 				J.fcall(ok_1, [(not J.t(L_GameFaithStory.findPage("secret", null))), "none past the last"])
-			return J.fcall(J.get_global("steps"), [["more Tower milestones (10, 40, 60, 90) and the Abyss", _f40], ["torn pages come in order, wait for their level, and drop from bosses, wardens, elites, coffers and secret masters", _f44]])
+			return J.fcall(J.get_global("steps"), [["torn pages come in order, wait for their level, and drop from bosses, wardens, elites, coffers and secret masters", _f44]])
 		J.fcall(test_1, ["Lore: more Tower milestones (10, 40, 60, 90) and the Abyss (and 1 more)", _f39])
 		var _f47 = func():
 			var _f48 = func():

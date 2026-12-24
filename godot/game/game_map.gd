@@ -76,6 +76,7 @@ static func _top():
 			J.si(b, k, J.m_max_v([J.gi(b, k), J.m_round((J.n(J.gi(b, k)) * J.n(J.gi(L_GamePlayer.RARITY_MUL, r))))]))
 		J.si(L_GamePlayer.TITLE_RARITY, id_1, r)
 		var t = {"id": id_1, "grp": "Deeds", "name": name, "req": req, "ok": ok, "b": b, "r": r}
+		if not MAP_ON: return
 		J.mc_push(L_GamePlayer.TITLES, t)
 		J.si(L_GamePlayer.TITLE, id_1, t)
 	J.mc_forEach([["v_dig", "Grave Digger", "Dig 100 bodies out of the valley's old graveyards.", _f3, {"hpp": 3.0}, 3.0], ["v_walk", "Wayfarer", "Walk 300 steps on the valley's roads.", _f4, {"goldp": 3.0}, 2.0]], _f6)

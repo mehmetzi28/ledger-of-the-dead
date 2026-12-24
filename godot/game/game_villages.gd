@@ -156,6 +156,7 @@ static func _top():
 			J.si(b, k, J.m_max_v([J.gi(b, k), J.m_round((J.n(J.gi(b, k)) * J.n(J.gi(L_GamePlayer.RARITY_MUL, r))))]))
 		J.si(L_GamePlayer.TITLE_RARITY, id, r)
 		var t = {"id": id, "grp": "Deeds", "name": name, "req": req, "ok": ok, "b": b, "r": r}
+		if not VIL_ON: return
 		J.mc_push(L_GamePlayer.TITLES, t)
 		J.si(L_GamePlayer.TITLE, id, t)
 	J.mc_forEach([["vl_mill", "Friend of the Ford", (("Win Miller's Ford's allegiance (standing " + J.s(VIL_ALLY)) + ")."), _f1, {"hpp": 3.0}, 3.0], ["vl_grey", "Greyhollow's Debt", (("Win Greyhollow's allegiance (standing " + J.s(VIL_ALLY)) + ")."), _f2, {"goldp": 3.0}, 3.0], ["vl_aldric", "Saint's Keeper", (("Win Saint Aldric's allegiance (standing " + J.s(VIL_ALLY)) + ")."), _f3, {"xpp": 3.0}, 3.0], ["vl_empty", "Empty Valley", "Raid all three villages until no one is left in them.", _f4, {"dmgp": 4.0}, 4.0], ["vl_neither", "Neither Feared nor Loved", "Reach day 100 with every village standing within 10 of nothing.", _f5, {"goldp": 4.0}, 4.0], ["vl_knight", "The Knight's Oath", (("Win the oath of Saint Aldric's knight (standing " + J.s(VIL_KNIGHT_AT)) + ")."), _f9, {"hpp": 4.0}, 4.0]], _f10)

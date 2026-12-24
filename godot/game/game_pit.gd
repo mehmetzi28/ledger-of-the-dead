@@ -92,6 +92,7 @@ static func _top():
 			J.si(b, k, J.m_max_v([J.gi(b, k), J.m_round((J.n(J.gi(b, k)) * J.n(J.gi(L_GamePlayer.RARITY_MUL, r))))]))
 		J.si(L_GamePlayer.TITLE_RARITY, id, r)
 		var t = {"id": id, "grp": "Deeds", "name": name, "req": req, "ok": ok, "b": b, "r": r}
+		if not PIT_ON: return
 		J.mc_push(L_GamePlayer.TITLES, t)
 		J.si(L_GamePlayer.TITLE, id, t)
 	J.mc_forEach([["pit_bronze", "Bronze of the Pit", "Beat the six Bronze champions of the Bone Pit.", _f1, {"mpow": 2.0}, 1.0], ["pit_iron", "Iron of the Pit", "Beat the six Iron champions.", _f2, {"mpow": 2.0}, 2.0], ["pit_silver", "Silver of the Pit", "Beat the six Silver champions.", _f3, {"mpow": 3.0}, 3.0], ["pit_gold", "Gold of the Pit", "Beat the six Gold champions.", _f4, {"mpow": 3.0}, 4.0], ["pit_king", "Bone King", "Beat the Bone King in his own pit.", _f5, {"mpow": 4.0}, 5.0]], _f6)
@@ -110,6 +111,7 @@ static func _top():
 			J.si(b_1, k_1, J.m_max_v([J.gi(b_1, k_1), J.m_round((J.n(J.gi(b_1, k_1)) * J.n(J.gi(L_GamePlayer.RARITY_MUL, r_1))))]))
 		J.si(L_GamePlayer.TITLE_RARITY, id_1, r_1)
 		var t_1 = {"id": id_1, "grp": "Deeds", "name": name_1, "req": req_1, "ok": ok_1, "b": b_1, "r": r_1}
+		if not PIT_ON: return
 		J.mc_push(L_GamePlayer.TITLES, t_1)
 		J.si(L_GamePlayer.TITLE, id_1, t_1)
 	J.mc_forEach([["pit_tour", "Tournament Champion", "Win a tournament of the Bone Pit.", _f7, {"mpow": 3.0}, 4.0], ["pit_house", "House Edge", "Win 20 bets in the Bone Pit.", _f8, {"goldp": 3.0}, 3.0]], _f9)

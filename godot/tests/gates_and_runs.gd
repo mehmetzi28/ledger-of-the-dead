@@ -386,18 +386,7 @@ static func _top():
 					n_2 = J.add(n_2, J.length_(L_GameData.rollDrops(J.fcall(foe_1, [{"base": "Tunnel Rat", "role": "striker"}]))))
 					pass
 				J.fcall(near_1, [J.div(J.n(n_2), 4000.0), (0.28 * J.n(L_GameGateRules.MOD_DROP)), 0.03])
-			var _f33 = func():
-				J.fcall(setLvl_1, [20.0])
-				if L_GameData.S is Dictionary: L_GameData.S["ti"] = {"clr": {"0": 1.0}}
-				else: J.sk(L_GameData.S, "ti", {"clr": {"0": 1.0}})
-				if L_GameData.S is Dictionary: L_GameData.S["mod"] = {"day": 1.0, "gi": 5.0, "id": "horde"}
-				else: J.sk(L_GameData.S, "mod", {"day": 1.0, "gi": 5.0, "id": "horde"})
-				if L_GameData.S is Dictionary: L_GameData.S["ti"] = J.call_static("Object", "assign", [((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")) if J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) else {}), {"clr": {"0": 1.0, "1": 1.0, "2": 1.0}}])
-				else: J.sk(L_GameData.S, "ti", J.call_static("Object", "assign", [((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")) if J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) else {}), {"clr": {"0": 1.0, "1": 1.0, "2": 1.0}}]))
-				L_GameRuns.startTower(1.0)
-				J.fcall(eq_1, [L_GameGateRules.runMod(), null])
-				J.fcall(eq_1, [J.length_(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "enemies")), 3.0])
-			return J.fcall(J.get_global("steps"), [["Volatile dead burst on death, soaked by ward, never below 1 HP", _f30], ["cursed runs pay double gold and trophies, more XP and more gear", _f31], ["the Tower is never cursed", _f33]])
+			return J.fcall(J.get_global("steps"), [["Volatile dead burst on death, soaked by ward, never below 1 HP", _f30], ["cursed runs pay double gold and trophies, more XP and more gear", _f31]])
 		J.fcall(test_1, ["Curses: Volatile dead burst on death, soaked by ward, never below 1 HP; cursed runs pay double gold and trophies, more XP and more gear; the Tower is never cursed", _f29])
 	J.fcall(_f12, [])
 	var _f34 = func():
@@ -2229,35 +2218,6 @@ static func _top():
 			J.fcall(invariants_4, ["retry after unequip"])
 		J.fcall(test_6, ["Retry: gear taken off on the defeat screen caps the restored HP, mana and minion HP at the new maximums", _f223])
 		var _f234 = func():
-			J.fcall(fresh_5, [])
-			J.fcall(setLvl_5, [(L_GameData.TW.get("unlock") if L_GameData.TW is Dictionary else J.g(L_GameData.TW, "unlock"))])
-			if L_GameData.S is Dictionary: L_GameData.S["ti"] = J.call_static("Object", "assign", [((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")) if J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) else {}), {"clr": {"0": 1.0, "1": 1.0, "2": 1.0}}])
-			else: J.sk(L_GameData.S, "ti", J.call_static("Object", "assign", [((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")) if J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) else {}), {"clr": {"0": 1.0, "1": 1.0, "2": 1.0}}]))
-			if L_GameData.S is Dictionary: L_GameData.S["watches"] = L_GameData.WATCHES
-			else: J.sk(L_GameData.S, "watches", L_GameData.WATCHES)
-			L_GameRuns.startTower(1.0)
-			var a_12 = J.gi(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "enemies"), 0.0)
-			if a_12 is Dictionary: a_12["it"] = {"k": "atk", "t": "p"}
-			else: J.sk(a_12, "it", {"k": "atk", "t": "p"})
-			if a_12 is Dictionary: a_12["atk"] = 100000.0
-			else: J.sk(a_12, "atk", 100000.0)
-			var _f235 = func(e_26 = null):
-				if e_26 is Dictionary: e_26["maxHp"] = 10000000.0
-				else: J.sk(e_26, "maxHp", 10000000.0)
-				if e_26 is Dictionary: e_26["hp"] = 10000000.0
-				else: J.sk(e_26, "hp", 10000000.0)
-			J.mc_forEach(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "enemies"), _f235)
-			if a_12 is Dictionary: a_12["role"] = "striker"
-			else: J.sk(a_12, "role", "striker")
-			J.fcall(fix_5, [0.99])
-			J.fcall(doomed, [])
-			L_GameRuns.act("strike")
-			J.fcall(eq_6, [(L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "defeat"])
-			J.fcall(ok_6, [L_GameRuns.canRetry(), "a Tower floor"])
-			var n_11 = J.length_(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "enemies"))
-			J.fcall(ok_6, [L_GameRuns.retryRoom()])
-			J.fcall(eq_6, [J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "tw"), 1.0])
-			J.fcall(eq_6, [J.length_(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "enemies")), n_11])
 			var _f236 = func():
 				if L_GameData.S is Dictionary: L_GameData.S["mode"] = "defeat"
 				else: J.sk(L_GameData.S, "mode", "defeat")
@@ -2288,7 +2248,7 @@ static func _top():
 			J.fcall(fall, [])
 			J.fcall(ok_6, [(not J.t(L_GameRuns.canRetry())), "after a reload"])
 			J.fcall(ok_6, [(not J.mc_includes(J.fcall(renderAll_6, ["reload"]), "data-a=\"retry\""))])
-		J.fcall(test_6, ["Retry: Tower floors and the Rift can retry; sieges, Trials, rival rooms and a reload cannot", _f234])
+		J.fcall(test_6, ["Retry: a gate can retry; sieges, Trials, rival rooms and a reload cannot", _f234])
 		var _f237 = func():
 			var _f238 = func():
 				if (NODE_4 is Array or NODE_4 is Dictionary or (NODE_4 and NODE_4 == NODE_4)):

@@ -788,7 +788,7 @@ static func _top():
 			L_GamePlayer.checkTitles()
 			var _f140 = func(t_2 = null):
 				return J.fcall(ok_2, [J.gi(J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "got"), t_2), t_2])
-			J.mc_forEach(["r_six", "r_sigil3", "r_weekly"], _f140)
+			J.mc_forEach(["r_six", "r_sigil3"], _f140)
 			var c_3 = J.fcall(cdx_2, ["rift"])
 			var _t141 = J.mc_test(_RE11, c_3)
 			var _t142 = (J.mc_test(_RE12, c_3) if (_t141 is Array or _t141 is Dictionary or (_t141 and _t141 == _t141)) else _t141)
@@ -817,7 +817,7 @@ static func _top():
 				var T_ = J.mc_find(L_GamePlayer.TITLES, _f148)
 				var _t149 = (not J.eq(L_UiView.trText((T_.get("name") if T_ is Dictionary else J.g(T_, "name"))), (T_.get("name") if T_ is Dictionary else J.g(T_, "name"))))
 				J.fcall(ok_2, [((not J.eq(L_UiView.trText(J.g(T_, "req")), J.g(T_, "req"))) if (_t149 is Array or _t149 is Dictionary or (_t149 and _t149 == _t149)) else _t149), ((J.s(id_4) + " ") + J.s(J.g(T_, "req")))])
-			J.mc_forEach(["r_six", "r_sigil3", "r_weekly", "r_attuned", "r_half"], _f147)
+			J.mc_forEach(["r_six", "r_sigil3", "r_attuned", "r_half"], _f147)
 			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["lang"] = "en"
 			else: J.sk(L_Scenes.VIEW, "lang", "en")
 		J.fcall(test_2, ["Riftborn and the weekly dive: titles, the Rift tab, the Codex and Turkish", _f139])

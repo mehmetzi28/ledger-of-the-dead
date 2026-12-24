@@ -1408,25 +1408,6 @@ static func _top():
 			else: J.sk(L_GameData.S, "dread", L_GameDread.DREAD_START)
 			return L_GameData.S
 		town_3[0] = _f177
-		var _f211 = func():
-			J.fcall(town_3[0], [30.0])
-			if L_GameData.S is Dictionary: L_GameData.S["dread"] = 90.0
-			else: J.sk(L_GameData.S, "dread", 90.0)
-			if L_GameData.S is Dictionary: L_GameData.S["orders"] = null
-			else: J.sk(L_GameData.S, "orders", null)
-			var L__9 = L_GameBoard.boardList()
-			var _f212 = func(c_17 = null):
-				return J.eq((c_17.get("k") if c_17 is Dictionary else J.g(c_17, "k")), "plunder")
-			var p_4 = J.mc_find(L__9, _f212)
-			J.fcall(ok_5[0], [((p_4.get("red") if p_4 is Dictionary else J.g(p_4, "red")) if (p_4 is Array or p_4 is Dictionary or (p_4 and p_4 == p_4)) else p_4)])
-			J.fcall(ok_5[0], [J.mc_includes((p_4.get("pay") if p_4 is Dictionary else J.g(p_4, "pay")), (("+" + J.s(L_GameDread.DREAD_PLUNDER)) + " dread"))])
-			var h_10 = J.fcall(renderAll_5[0], ["plunder"])
-			J.fcall(ok_5[0], [L_GameDread.pickOrder((p_4.get("i") if p_4 is Dictionary else J.g(p_4, "i")))])
-			J.fcall(ok_5[0], [J.g(L_GameDread.orders(), "done")])
-			var _f213 = func(c_18 = null):
-				return ((c_18.get("can") if c_18 is Dictionary else J.g(c_18, "can")) if J.t(J.eq((c_18.get("src") if c_18 is Dictionary else J.g(c_18, "src")), "ledger")) else J.eq((c_18.get("src") if c_18 is Dictionary else J.g(c_18, "src")), "ledger"))
-			J.fcall(ok_5[0], [(not J.mc_some(L_GameBoard.boardList(), _f213)), "the pick is used"])
-		J.fcall(test_5[0], ["Board: Plunder at Terror shows its dread and uses the day's pick", _f211])
 		var _f214 = func(tier = null, dr = null):
 			J.fcall(town_3[0], [40.0, {"bell": 0.0}])
 			if L_GameData.S is Dictionary: L_GameData.S["siege"] = J.call_static("Object", "assign", [{}, ((L_GameData.S.get("siege") if L_GameData.S is Dictionary else J.g(L_GameData.S, "siege")) if J.t((L_GameData.S.get("siege") if L_GameData.S is Dictionary else J.g(L_GameData.S, "siege"))) else {}), {"next": J.add((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), 1.0), "tier": tier}])

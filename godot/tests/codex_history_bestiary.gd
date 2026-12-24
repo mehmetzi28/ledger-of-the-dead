@@ -97,37 +97,6 @@ static func _top():
 				var _f7 = func(a = null, x = null):
 					return J.add(a, J.g(x, "gold"))
 				J.fcall(eq, [J.g(L_, "gold"), J.mc_reduce((L_GameData.S.get("hist") if L_GameData.S is Dictionary else J.g(L_GameData.S, "hist")), _f7, 0.0)])
-			var _f8 = func():
-				J.fcall(setLvl, [30.0])
-				J.sk((L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower")), "best", 20.0)
-				L_GameRuns.startTower(11.0)
-				J.sk((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "enemies", [J.fcall(foe, [{"hp": 0.0, "dead": true}])])
-				L_GameRuns.roomWon()
-				L_GameRuns.descend()
-				J.sk((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "enemies", [J.fcall(foe, [{"hp": 0.0, "dead": true}])])
-				L_GameRuns.roomWon()
-				L_GameRuns.returnTown()
-				var h_1 = J.gi((L_GameData.S.get("hist") if L_GameData.S is Dictionary else J.g(L_GameData.S, "hist")), 0.0)
-				J.fcall(eq, [(h_1.get("g") if h_1 is Dictionary else J.g(h_1, "g")), (-1.0)])
-				J.fcall(eq, [(h_1.get("f0") if h_1 is Dictionary else J.g(h_1, "f0")), 11.0])
-				J.fcall(eq, [(h_1.get("f1") if h_1 is Dictionary else J.g(h_1, "f1")), 12.0])
-				J.fcall(eq, [(h_1.get("rooms") if h_1 is Dictionary else J.g(h_1, "rooms")), 2.0])
-				var i = 0.0
-				var _first9 = true
-				while true:
-					if not _first9:
-						i = J.n(i) + 1.0
-						pass
-					_first9 = false
-					if not (J.lt(i, 30.0)):
-						break
-					if L_GameData.S is Dictionary: L_GameData.S["watches"] = 3.0
-					else: J.sk(L_GameData.S, "watches", 3.0)
-					L_GameRuns.startRun(0.0)
-					L_GameRuns.flee()
-					pass
-				J.fcall(eq, [J.length_((L_GameData.S.get("hist") if L_GameData.S is Dictionary else J.g(L_GameData.S, "hist"))), L_GameGateRules.HIST_N])
-				J.fcall(eq, [J.g((L_GameData.S.get("life") if L_GameData.S is Dictionary else J.g(L_GameData.S, "life")), "runs"), 31.0])
 			var _f10 = func():
 				L_GameRuns.startRun(0.0)
 				var snap = L_GamePlayer.snapshot()
@@ -151,7 +120,7 @@ static func _top():
 				J.fcall(eq, [J.g((g.get("life") if g is Dictionary else J.g(g, "life")), "runs"), 0.0])
 				J.fcall(eq, [J.g((g.get("life") if g is Dictionary else J.g(g, "life")), "kills"), 5.0])
 				J.fcall(eq, [J.g((g.get("life") if g is Dictionary else J.g(g, "life")), "bogus"), null])
-			return J.fcall(J.get_global("steps"), [["every way out of a run is recorded with its numbers", _f4], ["Tower runs record their floors; only the last 20 runs are kept", _f8], ["closing the tab mid-run records it in the save, not twice", _f10], ["lifetime totals survive New Game+, damaged history is cleaned", _f11]])
+			return J.fcall(J.get_global("steps"), [["every way out of a run is recorded with its numbers", _f4], ["closing the tab mid-run records it in the save, not twice", _f10], ["lifetime totals survive New Game+, damaged history is cleaned", _f11]])
 		J.fcall(test, ["History: every way out of a run is recorded with its numbers; Tower runs record their floors; only the last 20 runs are kept (and 2 more)", _f3])
 		var _f12 = func():
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "hist"

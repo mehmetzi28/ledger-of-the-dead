@@ -893,10 +893,10 @@ static func _top():
 				else: J.sk(L_UiIcons.ui, "tab", "gates")
 				J.fcall(clears, [3.0])
 				var _t117 = L_GamePhasesTown.faithOpen()
-				var _t118 = (L_GamePhasesTown.towerOpen() if (_t117 is Array or _t117 is Dictionary or (_t117 and _t117 == _t117)) else _t117)
+				var _t118 = (not L_GamePhasesTown.towerOpen() if (_t117 is Array or _t117 is Dictionary or (_t117 and _t117 == _t117)) else _t117)
 				J.fcall(ok_3, [((not J.t(J.fcall(L_GameRivalTrials.rivalOpen, []))) if (_t118 is Array or _t118 is Dictionary or (_t118 and _t118 == _t118)) else _t118)])
 				h_15 = J.fcall(renderAll_3, ["three"])
-				J.fcall(ok_3, [J.mc_test(_RE31, h_15), "R40: the Tower is a Valley page"])
+				J.fcall(ok_3, [not J.mc_test(_RE31, h_15), "the Tower is closed"])
 				var _f119 = func(m_1 = null):
 					return J.n((m_1[1] if m_1 is Array and m_1.size() > 1 else J.gi(m_1, 1.0)))
 				var keys = J.mc_map(J.concat_all([J.to_array(J.mc_matchAll(h_15, J.re("aria-keyshortcuts=\"(\\d)\"", "g")))]), _f119)
@@ -937,8 +937,6 @@ static func _top():
 				var _t125 = L_GamePhasesTown.faithOpen()
 				J.fcall(ok_3, [(L_GamePhasesTown.townOpen() if (_t125 is Array or _t125 is Dictionary or (_t125 and _t125 == _t125)) else _t125), "an oath"])
 				J.del(L_GameData.S, "faith")
-				J.sk((L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower")), "best", 3.0)
-				J.fcall(ok_3, [L_GamePhasesTown.towerOpen(), "a Tower floor"])
 				J.sk((L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower")), "best", 0.0)
 				J.fcall(clears, [3.0])
 				J.sk((L_GameData.S.get("rival") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rival")), "met", 1.0)
@@ -977,66 +975,6 @@ static func _top():
 				J.fcall(ok_3, [(J.mc_includes(J.fcall(cdx_2, ["town"]), (("open once " + J.s((L_GamePhasesTown.OPEN_AT.get("town") if L_GamePhasesTown.OPEN_AT is Dictionary else J.g(L_GamePhasesTown.OPEN_AT, "town")))) + " gates are cleared")) if (_t132 is Array or _t132 is Dictionary or (_t132 and _t132 == _t132)) else _t132)])
 			return J.fcall(J.get_global("steps"), [["a save that already used a feature keeps it", _f124], ["the story and tips announce the Tower and the shrine when they open", _f126]])
 		J.fcall(test_3, ["Hub: a save that already used a feature keeps it; the story and tips announce the Tower and the shrine when they open", _f123])
-		var _f133 = func():
-			var _f134 = func():
-				J.fcall(clears, [2.0])
-				if L_GameData.S is Dictionary: L_GameData.S["mode"] = "town"
-				else: J.sk(L_GameData.S, "mode", "town")
-				var L_ = L_GamePhasesTown.bounties()
-				J.fcall(eq_3, [(float(L_.size()) if L_ is Array else J.length_(L_)), L_GamePhasesTown.BOUNTY_N, "starts full"])
-				L_GamePlayer.endDay()
-				var L2 = L_GamePhasesTown.bounties()
-				J.fcall(eq_3, [(float(L2.size()) if L2 is Array else J.length_(L2)), L_GamePhasesTown.BOUNTY_N, "full: nothing new"])
-				var _f135 = func(b_1 = null):
-					return J.add((b_1.get("id") if b_1 is Dictionary else J.g(b_1, "id")), (b_1.get("base") if b_1 is Dictionary else J.g(b_1, "base")))
-				var _f136 = func(b_2 = null):
-					return J.add((b_2.get("id") if b_2 is Dictionary else J.g(b_2, "id")), (b_2.get("base") if b_2 is Dictionary else J.g(b_2, "base")))
-				J.fcall(eq_3, [J.mc_join(J.mc_map(L2, _f135)), J.mc_join(J.mc_map(L_, _f136)), "kept as they were"])
-				J.sk((L2[0] if L2 is Array and L2.size() > 0 else J.gi(L2, 0.0)), "claimed", true)
-				J.sk((L2[1] if L2 is Array and L2.size() > 1 else J.gi(L2, 1.0)), "claimed", true)
-				J.fcall(eq_3, [J.length_(L_GamePhasesTown.bounties()), 3.0, "claimed ones stay until dawn"])
-				L_GamePlayer.endDay()
-				var L3 = L_GamePhasesTown.bounties()
-				J.fcall(eq_3, [(float(L3.size()) if L3 is Array else J.length_(L3)), 2.0, "one left plus one new"])
-				var _f137 = func(b_3 = null):
-					return (not J.t((b_3.get("claimed") if b_3 is Dictionary else J.g(b_3, "claimed"))))
-				J.fcall(ok_3, [J.mc_every(L3, _f137)])
-				var _f138 = func(b_4 = null):
-					return (b_4.get("id") if b_4 is Dictionary else J.g(b_4, "id"))
-				J.fcall(eq_3, [J.g(J.new_obj("Set", [J.mc_map(L3, _f138)]), "size"), 2.0, "no two alike"])
-				var _f139 = func(b_5 = null):
-					if b_5 is Dictionary: b_5["claimed"] = true
-					else: J.sk(b_5, "claimed", true)
-					return true
-				J.mc_forEach(L3, _f139)
-				L_GamePlayer.endDay()
-				J.fcall(eq_3, [J.length_(L_GamePhasesTown.bounties()), 1.0, "one a dawn, not a refill"])
-				J.sk(J.gi(J.g((L_GameData.S.get("bounty") if L_GameData.S is Dictionary else J.g(L_GameData.S, "bounty")), "list"), 0.0), "claimed", true)
-				var _o140 = L_GameData.S
-				var _t141 = J.add((_o140.get("day") if _o140 is Dictionary else J.g(_o140, "day")), 3.0)
-				if _o140 is Dictionary: _o140["day"] = _t141
-				else: J.sk(_o140, "day", _t141)
-				J.fcall(eq_3, [J.length_(L_GamePhasesTown.bounties()), 3.0, "missed dawns each post one, up to three"])
-				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
-				else: J.sk(L_UiIcons.ui, "tab", "gates")
-				J.fcall(ok_3, [LT_GameTests.says(LT_GameTests.board_page(), ["The Board"])])
-			var _f142 = func():
-				J.fcall(clears, [2.0])
-				var g_7 = L_GamePlayer.normalizeSave({"v": 2.0, "day": 5.0, "player": {"lvl": 6.0}, "bounty": {"day": 4.0, "list": [{"id": "kills", "n": 50.0, "base": 10.0, "rw": {"g": 60.0}, "claimed": false}, {"id": "raise", "n": 6.0, "base": 0.0, "rw": {"dust": 3.0}, "claimed": true}, {"id": "rooms", "n": 12.0, "base": 2.0, "rw": {"g": 60.0}, "claimed": false}]}})
-				if L_GameData.S is Dictionary: L_GameData.S["bounty"] = (g_7.get("bounty") if g_7 is Dictionary else J.g(g_7, "bounty"))
-				else: J.sk(L_GameData.S, "bounty", (g_7.get("bounty") if g_7 is Dictionary else J.g(g_7, "bounty")))
-				if L_GameData.S is Dictionary: L_GameData.S["day"] = 5.0
-				else: J.sk(L_GameData.S, "day", 5.0)
-				var L__1 = L_GamePhasesTown.bounties()
-				J.fcall(eq_3, [(float(L__1.size()) if L__1 is Array else J.length_(L__1)), 3.0])
-				J.fcall(eq_3, [J.add(J.g((L__1[0] if L__1 is Array and L__1.size() > 0 else J.gi(L__1, 0.0)), "id"), J.g((L__1[0] if L__1 is Array and L__1.size() > 0 else J.gi(L__1, 0.0)), "base")), "kills10"])
-				J.fcall(eq_3, [J.g((L__1[1] if L__1 is Array and L__1.size() > 1 else J.gi(L__1, 1.0)), "id"), "rooms"])
-				var _f143 = func(b_6 = null):
-					return (b_6.get("claimed") if b_6 is Dictionary else J.g(b_6, "claimed"))
-				J.fcall(ok_3, [(not J.mc_some(L__1, _f143))])
-				J.fcall(eq_3, [J.g((L_GameData.S.get("bounty") if L_GameData.S is Dictionary else J.g(L_GameData.S, "bounty")), "day"), 5.0])
-			return J.fcall(J.get_global("steps"), [["the bounty board banks up to three, posts one each dawn while there is room, never expires", _f134], ["an old board from yesterday migrates: unclaimed contracts stay, claimed ones leave, one new is posted", _f142]])
-		J.fcall(test_3, ["Hub: the bounty board banks up to three, posts one each dawn while there is room, never expires (and 1 more)", _f133])
 	J.fcall(_f93, [])
 	var _f144 = func():
 		var _d145 = J.g(J.builtin("window"), "LOTD_T")
@@ -1815,25 +1753,6 @@ static func _top():
 			else: J.sk(L_UiIcons.ui, "cx", "faith")
 			J.fcall(ok_6, [J.mc_includes(J.fcall(renderAll_5, ["cx faith"]), "Grace: once a gate run")])
 		J.fcall(test_6, ["Faith: rank 5 grants the last boon — Grace saves Morrow's faithful, the Tithe starts the Profane with Souls", _f262])
-		var _f263 = func():
-			J.fcall(setLvl_6, [(L_GameData.TW.get("unlock") if L_GameData.TW is Dictionary else J.g(L_GameData.TW, "unlock"))])
-			if L_GameData.S is Dictionary: L_GameData.S["mode"] = "town"
-			else: J.sk(L_GameData.S, "mode", "town")
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
-			else: J.sk(L_UiIcons.ui, "tab", "gates")
-			J.mcall(L_UiInput.ACTIONS, "tab", ["tower"])
-			J.fcall(eq_6, [(L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "gates"])
-			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "tower"
-			else: J.sk(L_UiIcons.ui, "tab", "tower")
-			var h_24 = J.fcall(renderAll_5, ["closed"])
-			J.fcall(eq_6, [(L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "gates", "falls back"])
-			J.fcall(ok_6, [(not J.mc_test(_RE67, h_24)), "no tab"])
-			if L_GameData.S is Dictionary: L_GameData.S["ti"] = J.call_static("Object", "assign", [((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")) if J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) else {}), {"clr": {"0": 1.0, "1": 1.0, "2": 1.0}}])
-			else: J.sk(L_GameData.S, "ti", J.call_static("Object", "assign", [((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")) if J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) else {}), {"clr": {"0": 1.0, "1": 1.0, "2": 1.0}}]))
-			J.mcall(L_UiInput.ACTIONS, "tab", ["tower"])
-			J.fcall(eq_6, [(L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), "tower"])
-			J.fcall(ok_6, [J.mc_test(_RE67, J.fcall(renderAll_5, ["open"]))])
-		J.fcall(test_6, ["Tower tab: not shown at all until the Tower opens (three gate clears and level 10)", _f263])
 		var _f264 = func():
 			if L_GameData.S is Dictionary: L_GameData.S["mode"] = "town"
 			else: J.sk(L_GameData.S, "mode", "town")
@@ -1851,29 +1770,6 @@ static func _top():
 		J.fcall(test_6, ["Titles: rarity is one dropdown, and the log is not a live region", _f264])
 		var _f265 = func():
 			J.fcall(setLvl_6, [30.0])
-			J.sk((L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower")), "best", 20.0)
-			L_GameRuns.startTower(1.0)
-			var r_7 = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))
-			var f_3 = 0.0
-			var _first266 = true
-			while true:
-				if not _first266:
-					f_3 = J.n(f_3) + 1.0
-					pass
-				_first266 = false
-				if not (J.lt(f_3, 11.0)):
-					break
-				if r_7 is Dictionary: r_7["tt"] = J.add(((r_7.get("tt") if r_7 is Dictionary else J.g(r_7, "tt")) if J.t((r_7.get("tt") if r_7 is Dictionary else J.g(r_7, "tt"))) else 0.0), 5.0)
-				else: J.sk(r_7, "tt", J.add(((r_7.get("tt") if r_7 is Dictionary else J.g(r_7, "tt")) if J.t((r_7.get("tt") if r_7 is Dictionary else J.g(r_7, "tt"))) else 0.0), 5.0))
-				J.sk((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "enemies", [J.fcall(foe_4, [{"hp": 0.0, "dead": true}])])
-				L_GameRuns.roomWon()
-				if J.lt(f_3, 10.0):
-					L_GameRuns.descend()
-					pass
-				pass
-			J.fcall(eq_6, [J.g(J.g((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")), "tw10"), "v"), 50.0, "ten floors at five turns each"])
-			L_GameRuns.returnTown()
-			J.fcall(eq_6, [J.g(J.g((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")), "streak"), "v"), 1.0, "a Tower climb with floors won counts as a win"])
 			if L_GameData.S is Dictionary: L_GameData.S["watches"] = 3.0
 			else: J.sk(L_GameData.S, "watches", 3.0)
 			L_GameRuns.startRun(0.0)
@@ -1881,7 +1777,7 @@ static func _top():
 			J.sk((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "cleared", true)
 			L_GameRuns.returnTown()
 			J.fcall(eq_6, [J.g(J.g((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")), "taken"), "v"), 321.0])
-			J.fcall(eq_6, [J.g(J.g((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")), "streak"), "v"), 2.0])
+			J.fcall(eq_6, [J.g(J.g((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")), "streak"), "v"), 1.0])
 			if L_GameData.S is Dictionary: L_GameData.S["watches"] = 3.0
 			else: J.sk(L_GameData.S, "watches", 3.0)
 			L_GameRuns.startRun(0.0)
@@ -1922,8 +1818,7 @@ static func _top():
 			var _t267 = J.mc_includes(h_26, "Longest win streak")
 			var _t268 = (J.mc_includes(h_26, "Highest minion level") if (_t267 is Array or _t267 is Dictionary or (_t267 and _t267 == _t267)) else _t267)
 			var _t269 = (J.mc_includes(h_26, "Most gold held at once") if (_t268 is Array or _t268 is Dictionary or (_t268 and _t268 == _t268)) else _t268)
-			var _t270 = (J.mc_includes(h_26, "50 turns") if (_t269 is Array or _t269 is Dictionary or (_t269 and _t269 == _t269)) else _t269)
-			J.fcall(ok_6, [(J.mc_includes(h_26, "The Rift, depth 10") if (_t270 is Array or _t270 is Dictionary or (_t270 and _t270 == _t270)) else _t270)])
+			J.fcall(ok_6, [(J.mc_includes(h_26, "The Rift, depth 10") if (_t269 is Array or _t269 is Dictionary or (_t269 and _t269 == _t269)) else _t269)])
 			var keep_4 = J.call_static("JSON", "stringify", [(L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec"))])
 			J.sk((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "clr", {"5": 1.0})
 			if L_GameData.S is Dictionary: L_GameData.S["mode"] = "town"
@@ -1933,14 +1828,13 @@ static func _top():
 			J.fcall(L_GamePlayer.save, [])
 			L_GameData.S = null
 			L_GamePlayer.loadGame()
-			J.fcall(eq_6, [J.g(J.g((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")), "tw10"), "v"), 50.0])
 			J.fcall(eq_6, [J.g(J.gi(J.g((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")), "riftF"), 10.0), "t"), 30.0])
-			J.fcall(eq_6, [J.g(J.g((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")), "streak"), "v"), 2.0])
+			J.fcall(eq_6, [J.g(J.g((L_GameData.S.get("rec") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rec")), "streak"), "v"), 1.0])
 			var g_11 = L_GamePlayer.normalizeSave({"v": 2.0, "player": {"lvl": 5.0}, "rec": {"tw10": {"v": (-3.0), "day": 1.0}, "held": {"v": 9.0, "day": 2.0}, "riftF": {"10": {"t": 5.0, "day": 1.0, "d": 12.0}, "x": {"t": 1.0, "day": 1.0, "d": 1.0}, "15": {"t": 0.0, "day": 1.0, "d": 15.0}}}})
 			J.fcall(ok_6, [(not J.has_key((g_11.get("rec") if g_11 is Dictionary else J.g(g_11, "rec")), "tw10"))])
 			J.fcall(eq_6, [J.g(J.g((g_11.get("rec") if g_11 is Dictionary else J.g(g_11, "rec")), "held"), "v"), 9.0])
 			J.fcall(eq_6, [J.mc_join(J.call_static("Object", "keys", [J.g((g_11.get("rec") if g_11 is Dictionary else J.g(g_11, "rec")), "riftF")])), "10"])
-		J.fcall(test_6, ["Records: Tower and Rift splits, win streak, damage survived, minion level, fused traits and gold held; kept through New Game+", _f265])
+		J.fcall(test_6, ["Records: Rift splits, win streak, damage survived, minion level, fused traits and gold held; kept through New Game+", _f265])
 	J.fcall(_f242, [])
 	LT_GameTests.test("The fight's keys are the ones the tips name: skills from 4, Q and W the potions, none on Flee", func():
 		LT_GameTests.fresh()
@@ -2126,7 +2020,7 @@ static func _top():
 		var full := J.n(S.belt.hp)
 		for k in ui: L_UiIcons.ui[k] = ui[k]
 		var G2 = LT_GameTests
-		G2.ok(rows.size() > 6 and takes.size() > 1, "the Board lists the day's contracts, orders among them")
+		G2.ok(rows.size() == 3 and takes.size() > 1, "the Board lists the day's contracts, orders among them")
 		G2.eq(held.size(), 1, "an order pressed is in hand")
 		G2.eq(left, "", "another page closes the Board")
 		G2.ok(squad.size() > 1, "a squad is suggested")

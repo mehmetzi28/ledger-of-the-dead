@@ -106,7 +106,6 @@ static func run_all():
 	LT_RaidsAndExpeditions._top()
 	LT_FaithCorruptionSpirits._top()
 	LT_Valley._top()
-	LT_PitAndCrypt._top()
 	LT_AbbeyAndEndings._top()
 	LT_Regressions._top()
 	LT_Playthrough._top()

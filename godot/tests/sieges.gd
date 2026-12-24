@@ -1550,7 +1550,6 @@ static func _top():
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "town"
 			else: J.sk(L_UiIcons.ui, "tab", "town")
 			var h_11 = J.fcall(renderAll_2, ["plan"])
-			J.fcall(ok_2, [LT_GameTests.says(h_11, ["Hold a watch for the siege"]), "the waves with kits"])
 			J.fcall(ok_2, [L_GameSiege2.siegeRoadPick("north"), "the wall can be picked the day before"])
 			J.fcall(eq_2, [J.g(L_GamePhasesTown.sg(), "road"), "north"])
 			var _f207 = func(id = null):

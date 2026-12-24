@@ -109,6 +109,7 @@ static func _top():
 			J.si(b, k_1, J.m_max_v([J.gi(b, k_1), J.m_round((J.n(J.gi(b, k_1)) * J.n(J.gi(L_GamePlayer.RARITY_MUL, r))))]))
 		J.si(L_GamePlayer.TITLE_RARITY, id, r)
 		var t = {"id": id, "grp": "Deeds", "name": name, "req": req, "ok": ok, "b": b, "r": r}
+		if not CRYPT_ON: return
 		J.mc_push(L_GamePlayer.TITLES, t)
 		J.si(L_GamePlayer.TITLE, id, t)
 	J.mc_forEach([["cr_keeper", "Dungeon Keeper", "Repel a band of tomb robbers from your crypt.", _f2, {"mpow": 1.0}, 1.0], ["cr_nothing", "Nothing Taken", "Repel ten raids on your crypt in a row.", _f3, {"goldp": 3.0}, 4.0], ["cr_adv", "Adventurer's End", "Repel a party of delver heroes.", _f4, {"mpow": 3.0}, 4.0], ["cr_eight", "Eight Rooms", "Dig the crypt to eight rooms.", _f5, {"goldp": 2.0}, 3.0], ["cr_mirror", "Mirror of Names", "Set a Mirror of Names in your crypt.", _f6, {"mpow": 2.0}, 3.0], ["cr_home", "Home Ground", "Stand watch in your crypt ten times.", _f7, {"hpp": 2.0}, 3.0]], _f8)

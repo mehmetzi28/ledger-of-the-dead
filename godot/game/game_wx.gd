@@ -102,6 +102,7 @@ static func _top():
 			J.si(b, k, J.m_max_v([J.gi(b, k), J.m_round((J.n(J.gi(b, k)) * J.n(J.gi(L_GamePlayer.RARITY_MUL, r))))]))
 		J.si(L_GamePlayer.TITLE_RARITY, id, r)
 		var t = {"id": id, "grp": "Deeds", "name": name, "req": req, "ok": ok, "b": b, "r": r}
+		if not WX_ON: return
 		J.mc_push(L_GamePlayer.TITLES, t)
 		J.si(L_GamePlayer.TITLE, id, t)
 	J.mc_forEach([["wx_year", "Four Seasons", "See a whole year through: every season once.", _f1, {"xpp": 3.0}, 3.0], ["wx_storm", "Stormcaller", "Win 20 fights in a storm.", _f2, {"dmgp": 3.0}, 3.0], ["wx_snow", "Snowbound", "Clear 10 gates in the snow.", _f3, {"hpp": 3.0}, 3.0], ["wx_blood", "Blood Rain", "Raise 10 bodies under a blood rain.", _f4, {"mpow": 3.0}, 3.0]], _f5)
@@ -151,6 +152,7 @@ static func _top():
 			J.si(b_1, k_1, J.m_max_v([J.gi(b_1, k_1), J.m_round((J.n(J.gi(b_1, k_1)) * J.n(J.gi(L_GamePlayer.RARITY_MUL, r_1))))]))
 		J.si(L_GamePlayer.TITLE_RARITY, id_2, r_1)
 		var t_1 = {"id": id_2, "grp": "Deeds", "name": name_1, "req": req_1, "ok": ok_1, "b": b_1, "r": r_1}
+		if not WX_ON: return
 		J.mc_push(L_GamePlayer.TITLES, t_1)
 		J.si(L_GamePlayer.TITLE, id_2, t_1)
 	J.mc_forEach([["wx_names", "Night of Names", "Honor a name at the Memorial on the Night of Names.", _f14, {"hpp": 3.0}, 3.0]], _f15)

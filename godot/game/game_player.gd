@@ -88,6 +88,7 @@ static var BAK_N = null
 static var CODE_TAG = null
 static var GATE_TITLES = null
 static var TW_TITLES = null
+const TOWER_TITLES := ["d_tower1", "d_tower50", "d_tower110", "d_tower150", "d_tuq", "tw75", "tw200", "twruns", "x_tw10", "x_floors500", "x_abyss", "b_ten", "i_climb", "r_weekly"]
 static var TITLES = null
 static var TITLE_BUFF = null
 static var TBUFF_L = null
@@ -617,6 +618,7 @@ static func _top():
 	var _f242 = func():
 		return (("Fuse a minion that carries " + J.s(L_GamePhasesTown.FUSE_TRAITS)) + " traits.")
 	J.call_static("Object", "defineProperty", [u_1, "req", {"enumerable": true, "get": _f242}])
+	TITLES = TITLES.filter(func(t): return t.grp != "Hell Tower" and not J.s(t.id) in TOWER_TITLES)   # closed (docs/design/systems/19)
 	TITLE_BUFF = J.data("game_player", "TITLE_BUFF")
 	var _f243 = func(t_2 = null):
 		if not J.t((t_2.get("b") if t_2 is Dictionary else J.g(t_2, "b"))):
