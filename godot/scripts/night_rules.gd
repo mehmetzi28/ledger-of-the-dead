@@ -65,10 +65,11 @@ var _uid := 0
 var most := PARTY_MAX     # how many may walk with you
 var holding := false      # may a room be held? only in your own game: a hold lasts from night to night
 var hold := {}            # room -> the one of yours who holds it
+var guest := ""           # "guest": somebody else's scene comes before the room's own (scripts/night_race.gd writes and answers it)
 
 ## What of a night is written down (keep, take_up).
 const KEPT := ["at", "from", "light", "loot", "dead", "roll", "taken", "signs", "done", "seen", "left", "bodies", "w", "near", "caught", "gone", "over", "fight", "what",
-	"fallen", "to", "steps", "burnt", "_uid", "most", "holding", "hold"]
+	"fallen", "to", "steps", "burnt", "_uid", "most", "holding", "hold", "guest"]
 
 
 ## The night as text, and back again: where you stood, who was with you, what you had learned.
@@ -314,6 +315,8 @@ func scene() -> String:
 		return "caught"
 	if at == DOOR:
 		return "door"
+	if guest != "":
+		return guest
 	return "" if at == STAIR or done.has(at) else what[at]
 
 

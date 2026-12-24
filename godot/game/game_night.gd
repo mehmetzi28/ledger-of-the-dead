@@ -192,7 +192,7 @@ static func state() -> Dictionary:
 	S_["mode"] = "town"
 	if real:
 		var o := look()
-		o["real"] = {"di": di, "n": S_.night.n, "seed": S_.night.seed, "walk": S_.night.walk, "who": L_GameNights.members()}
+		o["real"] = {"di": di, "n": S_.night.n, "seed": S_.night.seed, "walk": S_.night.walk, "who": L_GameNights.members(), "race": S_.night.get("race")}
 		return {"mode": "night", "day": S_.day, "watches": 0.0, "gold": S_.gold, "lang": L_Scenes.VIEW.get("lang"), "hero": L_Inside.unit(S_.player, "ally"),
 			"army": dead.values().map(func(m): return L_Inside.unit(m, "ally")), "world": {}, "looks": {}, "guide": {}, "wx": {}, "night": o}
 	S_["notices"] = []
@@ -268,7 +268,10 @@ static func cmd(c: Dictionary) -> Dictionary:
 			else: join(c.who)
 		"roster": return L_GameNights.roster(float(c.gate))
 		"go": return {"ok": L_GameNights.begin(float(c.gate), c.who, str(c.get("key", "")))}
-		"keep": L_GameData.S.night["walk"] = str(c.walk)
+		"keep":
+			L_GameData.S.night["walk"] = str(c.walk)
+			if L_GameData.S.night.get("race") is Dictionary:
+				L_GameData.S.night.race["walk"] = str(c.get("race", ""))
 		"finish":
 			L_GameNights.finish(c)
 			return {}
