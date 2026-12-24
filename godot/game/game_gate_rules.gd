@@ -17,6 +17,7 @@ const L_GameData = preload("res://game/game_data.gd")
 const L_GameDread = preload("res://game/game_dread.gd")
 const L_GameFaithStory = preload("res://game/game_faith_story.gd")
 const L_GameForge = preload("res://game/game_forge.gd")
+const L_GameKeep = preload("res://game/game_keep.gd")
 const L_GameKits = preload("res://game/game_kits.gd")
 const L_GameMakes = preload("res://game/game_makes.gd")
 const L_GameNemesis = preload("res://game/game_nemesis.gd")
@@ -645,6 +646,9 @@ static func frontOf(L_ = null):
 	return J.mc_filter(L_, _f1)
 
 static func foeReach(e = null, alive = null):
+	var mine = L_GameKeep.called(e, alive)
+	if mine != null:
+		return [mine]
 	var t = tauntPool(alive)
 	if (((not J.eq(t, alive)) or not J.t(J.gi(MELEE, (e.get("role") if e is Dictionary else J.g(e, "role"))))) or J.t((e.get("boss") if e is Dictionary else J.g(e, "boss")))):
 		return t
