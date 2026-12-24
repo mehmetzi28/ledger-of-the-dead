@@ -23,7 +23,8 @@ as nobody burned. New Game+ starts a new count; `S.endHist[].s` and the client's
 The two extra ones have a page of their own in the story; the others keep the page of their answer. Titles, the
 inscription and what the next cycle is like depend on Close or Keep, as before (`laid` and `ashes` close the book).
 
-ROUND8
+Measured in round 8 (bots, 100 days): one who burns nobody ends with 0, one who burns when the light runs out has 6 to 18 named ones
+by the last keeper. So 1 to 6 is a careful game, 0 a decision, and seven stays the line.
 
 ## The scene
 
