@@ -55,17 +55,17 @@ stronger, twice (I, II, III). The Charms page shows the ones you have not yet, a
 
 | Keepsake | From | What its wearer does (at I, II, III) |
 |---|---|---|
-| Tail-knot | the Rat King, by night | kills, and strikes the next foe at once (70, 85, 100% of a blow), as long as it kills |
-| Warden's lock | the Crypt Warden | takes the first blow each turn meant for you and strikes back (50, 75, 100% of a blow) |
-| Ember splinter | the Ember Knight | burns what it hits (16, 20, 25% of its attack, 3 turns); a foe already burning passes the fire to all others |
+| Tail-knot | the Rat King, by night | kills, and strikes the next foe at once (90, 105, 120% of a blow), as long as it kills |
+| Warden's lock | the Crypt Warden | takes the first blow each turn meant for you, half as hard, and strikes back (75, 100, 125% of a blow) |
+| Ember splinter | the Ember Knight | burns what it hits (12, 16, 20% of its attack, 3 turns); a foe already burning passes the fire to all others |
 | Bishop's tooth | the Bishop of Teeth | strikes at once when you cast a skill (60, 75, 90%) |
 | Iron root | the Orchard Mother | roots 1, 2, 3 foes a fight: they lose their next turn |
 | Pale circlet | the Pale Sovereign | does not strike: the strongest of the others strikes once more (150, 180, 210%) |
 | Blank mask | the Hunger | mends a quarter when another of yours falls and takes on 60, 80, 100% of their attack for the fight |
 | Hundredth step | the Hell Tower: warden of floor 20, 50, 80 | hits 12, 15, 18% harder every turn, eight times at most |
-| Torn edge | the Rift: depth 3, 10, 18 | cuts every foe at once, each for 55, 65, 75% of its blow |
+| Torn edge | the Rift: depth 3, 10, 18 | cuts every foe at once, each for 60, 75, 90% of its blow |
 | Pit collar | the Bone Pit: 5, 15, 30 bouts won | the hardest hitting foe can strike nobody else, and hits it 25, 35, 45% lighter |
-| Judge's hourglass | Weekly Trials: 1, 5, 10 hearts | strikes twice on the first turn (60, 80, 100%) |
+| Judge's hourglass | Weekly Trials: 1, 5, 10 hearts | strikes twice on the first turn (80, 100, 125%) |
 
 A hunter's keepsake comes with a night won there, settled or by force, and each more night won there makes it stronger. An activity's comes with the
 next thing done there once the mark is passed, so an older save gets what it has earned already. Every number is a share of the wearer's own, so

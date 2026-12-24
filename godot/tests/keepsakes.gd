@@ -46,7 +46,7 @@ static func _top() -> void:
 			J.fcall(eq, [L_GameKeep.rank("kp_lock"), mini(3, i + 1)])
 		J.fcall(eq, [S_.charms.size(), 1, "one of a kind"])
 		J.fcall(eq, [L_GameArmy.charmName(S_.charms[0]), "Warden's lock III"])
-		J.fcall(ok, [L_GameKits.echoTxt("kp_lock").contains("100%")])
+		J.fcall(ok, [L_GameKits.echoTxt("kp_lock").contains("125%")])
 		for i in 5:
 			L_GamePlayer.tally("pitWins")
 		J.fcall(eq, [L_GameKeep.rank("kp_collar"), 1])
@@ -128,6 +128,7 @@ static func _top() -> void:
 		S_ = L_GameData.S
 		var b: Array = L_GameKeep.blow(r.enemies[0], S_.player, 100.0)
 		J.fcall(ok, [is_same(b[0], S_.army[0])])
+		J.fcall(eq, [b[1], 50.0, "half as hard"])
 		J.fcall(eq, [lost.call(r.enemies[0]), 0.0])
 		L_GameKeep.back(r.enemies[0])
 		J.fcall(ok, [lost.call(r.enemies[0]) > 0.0, "and it strikes back"])

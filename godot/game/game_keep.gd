@@ -23,21 +23,22 @@ const MOST := 3
 ## key -> its name, what it does ("#": its number for each strength), whose face it carries, the gate whose hunter
 ## leaves it or the activity that does, and what each strength asks for.
 const THINGS := {
-	"kp_tail": {"n": "Tail-knot", "s": "When it kills, it strikes the next foe at once for #% of a blow.", "v": [70.0, 85.0, 100.0], "gate": 0},
-	"kp_lock": {"n": "Warden's lock", "s": "Each turn it takes the first blow meant for you, and strikes back for #% of a blow.", "v": [50.0, 75.0, 100.0], "gate": 1},
-	"kp_ember": {"n": "Ember splinter", "s": "Its blows burn for #% of its attack. A foe already burning passes the fire to all the others.", "v": [16.0, 20.0, 25.0], "gate": 2},
+	"kp_tail": {"n": "Tail-knot", "s": "When it kills, it strikes the next foe at once for #% of a blow.", "v": [90.0, 105.0, 120.0], "gate": 0},
+	"kp_lock": {"n": "Warden's lock", "s": "Each turn it takes the first blow meant for you, half as hard, and strikes back for #% of a blow.", "v": [75.0, 100.0, 125.0], "gate": 1},
+	"kp_ember": {"n": "Ember splinter", "s": "Its blows burn for #% of its attack. A foe already burning passes the fire to all the others.", "v": [12.0, 16.0, 20.0], "gate": 2},
 	"kp_tooth": {"n": "Bishop's tooth", "s": "Whenever you cast a skill, it strikes at once for #% of a blow.", "v": [60.0, 75.0, 90.0], "gate": 3},
 	"kp_root": {"n": "Iron root", "s": "Foes it hits are rooted for a turn, # of them each fight.", "v": [1.0, 2.0, 3.0], "gate": 4},
 	"kp_crown": {"n": "Pale circlet", "s": "It does not strike. Your strongest other minion strikes once more, for #% of a blow.", "v": [150.0, 180.0, 210.0], "gate": 5},
 	"kp_mask": {"n": "Blank mask", "s": "When another of yours falls, it mends and takes on #% of their attack for the fight.", "v": [60.0, 80.0, 100.0], "gate": 6},
 	"kp_step": {"n": "Hundredth step", "s": "Its blows grow #% harder every turn of a fight, eight times at most.", "v": [12.0, 15.0, 18.0], "at": [20, 50, 80], "from": "Beat the warden of floor # in the Hell Tower"},
-	"kp_edge": {"n": "Torn edge", "s": "Its blow cuts every foe at once, each for #% of it.", "v": [55.0, 65.0, 75.0], "at": [3, 10, 18], "from": "Clear depth # of the Rift"},
+	"kp_edge": {"n": "Torn edge", "s": "Its blow cuts every foe at once, each for #% of it.", "v": [60.0, 75.0, 90.0], "at": [3, 10, 18], "from": "Clear depth # of the Rift"},
 	"kp_collar": {"n": "Pit collar", "s": "The hardest hitting foe can strike nobody else, and hits it #% lighter.", "v": [25.0, 35.0, 45.0], "at": [5, 15, 30], "from": "Win # bouts in the Bone Pit"},
-	"kp_glass": {"n": "Judge's hourglass", "s": "On the first turn of a fight it strikes twice, the second time for #% of a blow.", "v": [60.0, 80.0, 100.0], "at": [1, 5, 10], "from": "Earn # hearts in the Weekly Trials"}}
+	"kp_glass": {"n": "Judge's hourglass", "s": "On the first turn of a fight it strikes twice, the second time for #% of a blow.", "v": [80.0, 100.0, 125.0], "at": [1, 5, 10], "from": "Earn # hearts in the Weekly Trials"}}
 const FACE := {"kp_step": "Abaddon, King of Hell", "kp_edge": "The Folded Knight", "kp_collar": "Pit Warden", "kp_glass": "The Iron Inquisitor"}
 const BY := {"twWarden": "kp_step", "rifts": "kp_edge", "pitWins": "kp_collar", "trialHearts": "kp_glass"}
 const STEPS := 8.0
 const MASK_HEAL := 0.25
+const LOCK_K := 0.5   # how much of the blow it took reaches it
 const BURN_T := 3.0
 
 
@@ -305,7 +306,7 @@ static func blow(e, tg, d) -> Array:
 			_mem()["lock"] = L_GameData.S.run.get("turn")
 			J.fcall(L_GameRuns.log_, [J.s(m.nick) + " takes the blow meant for you.", "ok"])
 			_mem()["back"] = e.id
-			return [m, d]
+			return [m, maxf(1.0, J.m_round(J.n(d) * LOCK_K))]
 	elif has(tg, "kp_collar") and is_same(called(e, [tg]), tg):
 		return [tg, maxf(1.0, J.m_round(J.n(d) * (1.0 - num("kp_collar") / 100.0)))]
 	return [tg, d]
