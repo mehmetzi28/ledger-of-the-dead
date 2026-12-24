@@ -10,6 +10,7 @@ static func _top() -> void:
 	var eq = J.g(h, "eq")
 	var enter := func(lvl: float) -> Dictionary:
 		J.fcall(J.g(h, "fresh"), [30.0])
+		L_GameWake.ON = true
 		var S_: Dictionary = L_GameData.S
 		S_.player.lvl = lvl
 		L_GameRuns.startRun(0.0)

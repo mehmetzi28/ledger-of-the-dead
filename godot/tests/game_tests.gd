@@ -130,6 +130,7 @@ static func H(b = null):
 	return J.m_max_v([1.0, J.m_round((J.n(b) * (0.85 + (0.5 * 0.3))))])
 
 static func fresh(lvl = null):
+	L_GameWake.ON = false   # a room is over when its foes are dead; tests/wake.gd turns it on
 	L_GamePlayer.newGame()
 	if L_GameData.S is Dictionary: L_GameData.S["firstRaise"] = 0.0
 	else: J.sk(L_GameData.S, "firstRaise", 0.0)
