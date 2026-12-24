@@ -53,6 +53,7 @@ static func _top() -> void:
 		S_["tower"]["best"] = 55.0
 		L_GameKeep.on("twWarden")
 		J.fcall(eq, [L_GameKeep.rank("kp_step"), 2, "an old climb counts at the next warden"])
+		J.fcall(ok, [J.s(S_.notices[0].m).begins_with("A keepsake: Hundredth step II."), "it is new, however strong"])
 		S_["iron"] = 1.0
 		J.fcall(ok, [not L_GameKeep.give("kp_tail", 1), "Ironman has no nights"])])
 	J.fcall(test, ["Keepsakes: a save keeps them, once each, and puts back one that went missing", func():

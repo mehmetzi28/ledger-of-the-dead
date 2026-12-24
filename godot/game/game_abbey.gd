@@ -357,6 +357,7 @@ static func readAloud(by = null, m = null):
 	else: J.sk(m, "read", t)
 	if m is Dictionary: m["readBy"] = (by.get("id") if by is Dictionary else J.g(by, "id"))
 	else: J.sk(m, "readBy", (by.get("id") if by is Dictionary else J.g(by, "id")))
+	L_GamePlayer.syncMinion(m)   # some traits are health or attack
 	return t
 
 static func abbeyKitAct(e = null, it = null):
@@ -387,6 +388,7 @@ static func abbeyKitDeath(e = null):
 		if J.eq((m.get("readBy") if m is Dictionary else J.g(m, "readBy")), (e.get("id") if e is Dictionary else J.g(e, "id"))):
 			J.del(m, "read")
 			J.del(m, "readBy")
+			L_GamePlayer.syncMinion(m)
 			J.fcall(L_GameRuns.log_, [(((J.s((m.get("nick") if m is Dictionary else J.g(m, "nick"))) + " remembers its ") + J.s(J.g(J.gi(L_GameSkillsMarket.TRAITS, (e.get("readT") if e is Dictionary else J.g(e, "readT"))), "name"))) + "."), "ok"])
 
 static func abbeyKitState(e = null, K = null):

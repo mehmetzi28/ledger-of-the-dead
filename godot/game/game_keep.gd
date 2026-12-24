@@ -97,15 +97,16 @@ static func give(k: String, to: int) -> bool:
 	return true
 
 
-static func said(k: String) -> String:
-	return "A keepsake: " + label(k) + ". It lies with your charms." if rank(k) == 1 else "Your keepsake grew stronger: " + label(k) + "."
+static func said(k: String, was: int) -> String:   # was: its strength before
+	return "A keepsake: " + label(k) + ". It lies with your charms." if was == 0 else "Your keepsake grew stronger: " + label(k) + "."
 
 
 ## A night was won in gate di: what its hunter leaves.
 static func night_won(di: float, lines: Array) -> void:
 	for k in THINGS:
-		if THINGS[k].get("gate", -1) == int(di) and give(k, rank(k) + 1):
-			lines.append([said(k), "ok"])
+		var was := rank(k)
+		if THINGS[k].get("gate", -1) == int(di) and give(k, was + 1):
+			lines.append([said(k, was), "ok"])
 
 
 ## Something was done and counted (L_GamePlayer.tally).
@@ -115,8 +116,9 @@ static func on(k: String) -> void:
 	var it: String = BY[k]
 	var n := far(it)
 	var to: int = THINGS[it].at.filter(func(x): return n >= x).size()
+	var was := rank(it)
 	if give(it, to):
-		L_GamePlayer.notify(said(it), "ok")
+		L_GamePlayer.notify(said(it, was), "ok")
 
 
 static func far(k: String) -> float:   # how far you have come where it is from

@@ -83,6 +83,7 @@ func diff(a, b, path: String, out: Array) -> void:
 
 
 func roundtrip(i: int, last: String) -> void:
+	save_text()   # what is only rolled when first read, before it is written
 	var ex = J.mcall(br, "handle", [{"cmd": "export"}])   # first: a run's first save gives it its gid
 	var before := save_text()
 	for how in ["load_json", "load_code"]:

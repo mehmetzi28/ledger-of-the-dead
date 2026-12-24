@@ -171,6 +171,7 @@ static func _top():
 			J.fcall(ok, [L_GameAbbey.abbeyKitAct(L_, {"k": "read", "t": L_GameRuns.fxKey(m_1)})])
 			J.fcall(eq, [(m_1.get("read") if m_1 is Dictionary else J.g(m_1, "read")), "vicious"])
 			J.fcall(ok, [(not J.t(L_GameSkillsMarket.hasTrait(m_1, "vicious"))), "muted"])
+			var weak: float = m_1.atk
 			J.fcall(eq, [(L_.get("atk") if L_ is Dictionary else J.g(L_, "atk")), J.m_round((100.0 * J.n(L_GameAbbey.LECTOR_ATK))), "reads harder"])
 			var _t19 = L_GameAbbey.abbeyKitAct(L_, {"k": "read"})
 			J.fcall(ok, [(J.eq((L_.get("atk") if L_ is Dictionary else J.g(L_, "atk")), J.m_round((100.0 * J.n(L_GameAbbey.LECTOR_ATK)))) if (_t19 is Array or _t19 is Dictionary or (_t19 and _t19 == _t19)) else _t19), "once"])
@@ -178,6 +179,11 @@ static func _top():
 			else: J.sk(L_, "hp", 0.0)
 			L_GameAbbey.abbeyKitDeath(L_)
 			J.fcall(ok, [L_GameSkillsMarket.hasTrait(m_1, "vicious"), "remembered"])
+			J.fcall(eq, [J.m_round(m_1.atk / weak * 10.0), 12.0, "the trait's 20% goes with it and comes back"])
+			m_1["hp"] = 0.0
+			m_1["maxHp"] = 1.0
+			L_GamePlayer.syncMinion(m_1)
+			J.fcall(eq, [m_1.hp, 0.0, "nobody gets up because their health grew"])
 			J.fcall(ok, [((m_1.get("read") if m_1 is Dictionary else J.g(m_1, "read")) == null)])
 			var _t20 = L_GameGateRules.planTxt(L_, {"k": "read"})
 			var _t21 = J.g((_t20 if (_t20 is Array or _t20 is Dictionary or (_t20 and _t20 == _t20)) else {}), "txt")
