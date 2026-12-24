@@ -198,8 +198,8 @@ func refresh() -> void:
 	_map.queue_redraw()
 	_draw_signs()
 	_draw_party()
-	_draw_exits()
 	_draw_story()
+	_draw_exits()
 	if not N.place.walking and visible:
 		_hear(r.voices.hear(r))
 	if r.over != "" and _end == null:
@@ -235,8 +235,7 @@ func _draw_party() -> void:
 	for m in N.rules.dead:
 		var d: Dictionary = l.dead.get(m.id, {"hp": 0.0, "max": 1.0})
 		_party.add_child(_face(m.id, nick(m.n), m.k, d.hp, d.max, m))
-	if _card_of != "" and N.rules.find(_card_of).is_empty():
-		close_card()
+	close_card()   # what it said may not be so any more
 
 
 ## One of you: a face, a name and what health is left. Hover: what it can do. Press: its wish, and the lantern.
@@ -313,29 +312,41 @@ func _toggle_card(id: String, from: Control) -> void:
 		v.add_child(_para("“%s”" % T.call(m.wish), RED if m.get("sulk", false) else BONE))
 	var pal: Dictionary = N.rules.find(str(m.pal))
 	if not pal.is_empty():
-		v.add_child(_para(T.call("Friend: {n}").format({"n": pal.n}), DIM, Gothic.NOTE))
+		v.add_child(_para(T.call("Friend: {n}").format({"n": nick(pal.n)}), DIM, Gothic.NOTE))
 	if m.get("epi", "") != "":
 		v.add_child(_para(T.call("Carries half its own light."), DIM, Gothic.NOTE))
 	if N.rules.can_hold() and not m.get("sulk", false):
 		var stay := _small(T.call("Hold this room"), func(): close_card(); N.post(id))
 		stay.tooltip_text = Gothic.wrap_tip(T.call("Stays here when you go. No hunter comes in, you can climb out here, begin another night here, and it sends up gold every dawn. Two rooms in each gate."))
 		v.add_child(stay)
+	if not N.rules.fight.is_empty():   # not between a word and a blow
+		_seat_card(from)
+		return
 	var b := _small("", func(): pass)
 	b.text = T.call("Burn for light") + "   +%d" % N.rules.burn_light(m)
 	b.add_theme_color_override("font_color", FLAME)
 	b.pressed.connect(func():
 		if not b.has_meta("sure"):   # it cannot be undone: the first press only asks
-			b.set_meta("sure", true)
+			b.set_meta("sure", Time.get_ticks_msec())
 			b.text = T.call("Press again: {n} is gone for good").format({"n": nick(m.n)})
 			b.add_theme_color_override("font_color", RED)
+			return
+		if Time.get_ticks_msec() - int(b.get_meta("sure")) < Gothic.TWICE:
 			return
 		close_card()
 		N.burn(id))
 	v.add_child(b)
-	_card.reset_size.call_deferred()
-	var place := func(): _card.position = Vector2(clampf(from.global_position.x, 16, size.x - _card.size.x - 16), size.y - 152 - _card.size.y)
-	_card.resized.connect(place)
-	place.call()
+	_seat_card(from)
+
+
+## The card stands over the face it belongs to.
+func _seat_card(from: Control) -> void:
+	var card := _card   # it may be closed before it knows its size
+	card.reset_size.call_deferred()
+	var x := from.global_position.x
+	var at := func(): card.position = Vector2(clampf(x, 16, size.x - card.size.x - 16), size.y - 152 - card.size.y)
+	card.resized.connect(at)
+	at.call()
 
 
 # ------------------------------------------------------------------ what is said aloud
@@ -443,7 +454,7 @@ func _draw_exits() -> void:
 		var i: int = to[k]
 		var nm: String = T.call(r.room_name(i)) if r.seen.has(i) else T.call("Unknown")
 		var b := _small("", func(): N.walk(i))
-		b.text = "%d       %s   ·   %s" % [k + 1, nm, T.call("%d light" % r.step_cost(i))]
+		b.text = "%d       %s   ·   %s" % [_rows.size() + k + 1, nm, T.call("%d light" % r.step_cost(i))]
 		var deep: int = r.depth(i)
 		if deep > 0:
 			b.text += "   ·   " + T.call("water" if deep == 1 else "deep water")
@@ -546,15 +557,15 @@ func _draw_story() -> void:
 	_story.reset_size.call_deferred()
 
 
-## A choice by its number; with none open, a way out by its number.
+## A choice by its number; the ways out are numbered after them.
 func press(i: int) -> bool:
-	if not _rows.is_empty():
-		if i < _rows.size() and not _rows[i][0].disabled:
+	if i < _rows.size():
+		if not _rows[i][0].disabled:
 			_rows[i][1].call()
 		return true
-	if i < _exits.size():
-		var b: Button = _exits.values()[i]
-		b.pressed.emit()
+	var ways := _exits.keys().filter(func(k): return k is int)   # climbing out has its own key
+	if i - _rows.size() < ways.size():
+		_exits[ways[i - _rows.size()]].pressed.emit()
 	return true
 
 
@@ -562,7 +573,7 @@ func press_only() -> bool:   # Space: the one thing there is to press
 	if _end != null:
 		N.home()
 		return true
-	if _rows.size() == 1:
+	if _rows.size() == 1 and _exits.is_empty() and not _rows[0][0].disabled:
 		_rows[0][1].call()
 	return true
 
@@ -612,7 +623,7 @@ func _draw_end() -> void:
 		line.call("Given to the lantern", _names(r.burnt.map(nick)), RED)
 	if not r.hold.is_empty():
 		line.call("Hold a room", _names(r.hold.values().map(func(m): return nick(m.n))))
-	line.call("What you know about him", _names(r.sign_words.keys().filter(func(k): return r.signs.has(k)).map(func(k): return T.call(r.sign_words[k][0]))))
+	line.call("What you know about him", _names(r.sign_words.keys().filter(func(k): return r.signs.has(k)).map(func(k): return T.call(r.sign_words[k][0])), "Nothing"))
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
 	v.add_child(h)
@@ -625,8 +636,8 @@ func _draw_end() -> void:
 	_end.create_tween().tween_property(_end, "modulate:a", 1.0, 0.7).set_delay(0.0 if N.main._test_run() else 0.6)
 
 
-func _names(a: Array) -> String:
-	return ", ".join(a) if not a.is_empty() else str(T.call("Nobody" if a == [] and N.rules.dead.is_empty() else "Nothing"))
+func _names(a: Array, none := "Nobody") -> String:
+	return ", ".join(a) if not a.is_empty() else str(T.call(none))
 
 
 # ------------------------------------------------------------------ what is drawn

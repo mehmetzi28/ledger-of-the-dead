@@ -18,6 +18,7 @@ const L_GameGateRules = preload("res://game/game_gate_rules.gd")
 const L_GameLines = preload("res://game/game_lines.gd")
 const L_GameMakes = preload("res://game/game_makes.gd")
 const L_GameMarks = preload("res://game/game_marks.gd")
+const L_GameNights = preload("res://game/game_nights.gd")
 const L_GamePantheon = preload("res://game/game_pantheon.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePhyl = preload("res://game/game_phyl.gd")
@@ -593,7 +594,7 @@ static func bossSpeaks(e = null, when_ = null):
 static func allMins():
 	var _f1 = func(x = null):
 		return ((x.get("units") if x is Dictionary else J.g(x, "units")) if J.t((x.get("units") if x is Dictionary else J.g(x, "units"))) else [])
-	return J.mcall(L_GameData.S.get("army"), "concat", J.concat_all([[(L_GameData.S.get("reserve") if J.t(L_GameData.S.get("reserve")) else []), (L_GameData.S.get("waiting") if J.t(L_GameData.S.get("waiting")) else [])], J.to_array(J.mc_map((L_GameData.S.get("raids") if J.t(L_GameData.S.get("raids")) else []), _f1))]))
+	return J.mc_concat(J.mcall(L_GameData.S.get("army"), "concat", J.concat_all([[(L_GameData.S.get("reserve") if J.t(L_GameData.S.get("reserve")) else []), (L_GameData.S.get("waiting") if J.t(L_GameData.S.get("waiting")) else [])], J.to_array(J.mc_map((L_GameData.S.get("raids") if J.t(L_GameData.S.get("raids")) else []), _f1))])), L_GameNights.away(L_GameData.S))
 
 static func bondKey(a = null, b = null):
 	return ((J.s(J.m_min_v([a, b])) + "-") + J.s(J.m_max_v([a, b])))
@@ -737,6 +738,7 @@ static func bondsFix(g = null):
 	var _f1 = func(x = null):
 		return ((x.get("units") if x is Dictionary else J.g(x, "units")) if J.t((x.get("units") if x is Dictionary else J.g(x, "units"))) else [])
 	var all = J.mcall((g.get("army") if g is Dictionary else J.g(g, "army")), "concat", J.concat_all([[((g.get("reserve") if g is Dictionary else J.g(g, "reserve")) if J.t((g.get("reserve") if g is Dictionary else J.g(g, "reserve"))) else []), ((g.get("waiting") if g is Dictionary else J.g(g, "waiting")) if J.t((g.get("waiting") if g is Dictionary else J.g(g, "waiting"))) else [])], J.to_array(J.mc_map(((g.get("raids") if g is Dictionary else J.g(g, "raids")) if J.t((g.get("raids") if g is Dictionary else J.g(g, "raids"))) else []), _f1))]))
+	all += L_GameNights.away(g)
 	for m in J.iter(all):
 		var _f2 = func(x_1 = null):
 			var _t3 = (J.eq((x_1.get("uid") if x_1 is Dictionary else J.g(x_1, "uid")), J.g((m.get("bond") if m is Dictionary else J.g(m, "bond")), "u")) if J.t((not J.eq(x_1, m))) else (not J.eq(x_1, m)))

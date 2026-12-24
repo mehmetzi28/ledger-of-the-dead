@@ -166,10 +166,14 @@ nothing to press: it fades by itself.
   hunter comes in, you can climb out of it with your loot, another night can begin there (the page to choose who goes),
   and it sends up 5 points of loot in gold every dawn. Two rooms a gate, not the way in, the cells or the last door.
   Whoever holds one is not in your army (`S.hold`). A night that ends badly costs one of them, who goes to the cells.
+  Nobody can be posted while the hunter stands in the room, and he goes round held rooms on his way back to his door.
+- **Those who are away are still yours** (`L_GameNights.away`): a bond holds while one of the two is below, nobody new
+  gets their name, and a save checks them like the rest of the army (`away_in`, `away_out`).
 - **Bynames** (`EPI`): the Sentry (held a room three days), the Returned (came back from the cells), the Cracked (fell
   and got up), the Witness (saw the hunter relieved), the Constant (three nights). The first one stays. They carry half
   their own light, and burn for 12 more: dearer to keep, harder to give up.
 - **Raised below, unnamed until morning**: they get a name at home. Who does not fit in the crypt goes to the Reserve.
+- **Loot is not free**: where taking something starts a fight (`grab`), running from that fight leaves it behind.
 - **Left below** (`S.below`, by gate): who was taken, and everyone with you when you fall or are locked in. They wait in
   the cells of that gate and can be let out on another night there.
 - **Saved after every step** (the day does not end when such a save is opened, though its watches are spent; `S.night`; the walk is `night_rules.gd keep()` as text), so closing the game changes
@@ -210,7 +214,7 @@ nothing to press: it fades by itself.
 | `scripts/night_hud.gd` | The signs over it: ways out, lantern, map, party cards, story and choices, the end |
 | `scripts/night.gd` | Leads the night: presses, sounds, and the hand-over to `main.gd` for fights |
 
-Keys: 1 to 9 for the choice or the way out with that number, arrows or WASD to walk that way, C covers the lantern, E
+Options can be changed during a night; the walk goes on as it was. Keys: 1 to 9 for the choice or the way out with that number (in a room you hold, the ways out are numbered after its one choice), arrows or WASD to walk that way, C covers the lantern, E
 climbs out at the stair, H goes home from the last page, Space or a click hurries a walk, the wheel comes closer, the right button dragged turns
 the view (the ways out and the arrow keys turn with it; the walls the camera looks over are not drawn), N another night, Esc options.
 

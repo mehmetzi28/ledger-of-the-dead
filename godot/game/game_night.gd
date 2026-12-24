@@ -3,6 +3,7 @@ extends RefCounted
 # The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
 @warning_ignore_start("shadowed_global_identifier")
 const J = preload("res://game/j.gd")
+const L_GameBoard = preload("res://game/game_board.gd")
 const L_GameData = preload("res://game/game_data.gd")
 const L_GameGuide = preload("res://game/game_guide.gd")
 const L_GameLastPage = preload("res://game/game_last_page.gd")
@@ -195,7 +196,8 @@ static func state() -> Dictionary:
 		var o := look()
 		o["real"] = {"di": di, "n": S_.night.n, "seed": S_.night.seed, "walk": S_.night.walk, "who": L_GameNights.members(), "race": S_.night.get("race")}
 		return {"mode": "night", "day": S_.day, "watches": 0.0, "gold": S_.gold, "lang": L_Scenes.VIEW.get("lang"), "hero": L_Inside.unit(S_.player, "ally"),
-			"army": dead.values().map(func(m): return L_Inside.unit(m, "ally")), "world": {}, "looks": {}, "guide": {}, "wx": {}, "night": o}
+			"army": dead.values().map(func(m): return L_Inside.unit(m, "ally")), "world": {}, "looks": {}, "wx": {}, "night": o,
+			"guide": {"on": not L_GameGuide.off()}, "dawn_mode": L_GameBoard.dawnMode()}   # both are choices on the Options panel
 	S_["notices"] = []
 	return {"mode": "night", "day": 1.0, "watches": 0.0, "gold": 0.0, "lang": L_Scenes.VIEW.get("lang"), "hero": L_Inside.unit(S_.player, "ally"),
 		"army": S_.army.map(func(m): return L_Inside.unit(m, "ally")), "world": {}, "looks": {}, "guide": {}, "wx": {}, "night": look()}
