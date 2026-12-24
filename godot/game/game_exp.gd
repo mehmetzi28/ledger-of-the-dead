@@ -467,7 +467,7 @@ static func expHome(x = null):
 	if J.t((sp.get("dust") if sp is Dictionary else J.g(sp, "dust"))):
 		L_GameData.S["dust"] = J.add((L_GameData.S.get("dust") if J.t(L_GameData.S.get("dust")) else 0.0), (sp.get("dust") if sp is Dictionary else J.g(sp, "dust")))
 	for k in J.keys(((sp.get("tro") if sp is Dictionary else J.g(sp, "tro")) if J.t((sp.get("tro") if sp is Dictionary else J.g(sp, "tro"))) else {})):
-		J.si(L_GameData.S.get("trophies"), k, J.add((J.gi(L_GameData.S.get("trophies"), k) if J.t(J.gi(L_GameData.S.get("trophies"), k)) else 0.0), J.gi((sp.get("tro") if sp is Dictionary else J.g(sp, "tro")), k)))
+		L_GameSkillsMarket.gainTrophy(k, J.gi((sp.get("tro") if sp is Dictionary else J.g(sp, "tro")), k))
 	for id in J.iter(((sp.get("items") if sp is Dictionary else J.g(sp, "items")) if J.t((sp.get("items") if sp is Dictionary else J.g(sp, "items"))) else [])):
 		if J.t(L_GameRuns.addItem(id)):
 			items = J.n(items) + 1.0

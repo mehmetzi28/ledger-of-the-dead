@@ -320,7 +320,7 @@ static func thiefAlly(r = null):
 		return J.gi(L_GameSkillsMarket.TROPHY, x)
 	var k = J.mc_find(J.mc_map(J.g(J.gi(L_GameData.DUNGEONS, L_GamePhasesTown.topGate()), "mobs"), _f1), _f2)
 	if (k is Array or k is Dictionary or (k and k == k)):
-		J.si(L_GameData.S.get("trophies"), k, J.add((J.gi(L_GameData.S.get("trophies"), k) if J.t(J.gi(L_GameData.S.get("trophies"), k)) else 0.0), 1.0))
+		L_GameSkillsMarket.gainTrophy(k, 1.0)
 		return {"m": (((J.s(J.g(L_GameData.S.get("ally"), "name")) + "'s courier leaves you a parcel: a trophy of ") + J.s(k)) + "."), "c": "ok"}
 	return {"m": "The courier nods and goes.", "c": ""}
 

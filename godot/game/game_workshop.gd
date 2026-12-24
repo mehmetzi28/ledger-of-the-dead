@@ -4,6 +4,7 @@ extends RefCounted
 # The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
 @warning_ignore_start("shadowed_global_identifier")
 const J = preload("res://game/j.gd")
+const L_GameArmy = preload("res://game/game_army.gd")
 const L_GameBrew = preload("res://game/game_brew.gd")
 const L_GameCollection = preload("res://game/game_collection.gd")
 const L_GameData = preload("res://game/game_data.gd")
@@ -21,13 +22,12 @@ const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameStory = preload("res://game/game_story.gd")
 const L_GameTown2 = preload("res://game/game_town2.gd")
-const L_GameWx = preload("res://game/game_wx.gd")
 const L_Scenes = preload("res://game/scenes.gd")
 @warning_ignore_restore("shadowed_global_identifier")
 
 static var CONS_ON = null
-static var CONS_TROPHIES = null
-static var CONS_TROPHIES_SMITH = null
+static var CONS_PART = null
+static var CONS_PART_SMITH = null
 static var CONS_GOLD = null
 static var CONS_DUST = null
 static var CONS_REPAIR_G = null
@@ -37,7 +37,7 @@ static var CONS_LOW = null
 static var CONS_HEART = null
 static var CONS_HEART_SB = null
 static var CONS_SOUL_DUST = null
-static var CONS_SHARD = null
+static var CONS_RIFT_DUST = null
 static var CONS_SHARD_K = null
 static var CONS_SHARD_RIFT = null
 static var CONS_L4 = null
@@ -54,8 +54,8 @@ static var CONS_CROWN = null
 
 static func _top():
 	CONS_ON = true
-	CONS_TROPHIES = 6.0
-	CONS_TROPHIES_SMITH = 4.0
+	CONS_PART = 40.0
+	CONS_PART_SMITH = 28.0
 	CONS_GOLD = 1000.0
 	CONS_DUST = 10.0
 	CONS_REPAIR_G = 300.0
@@ -65,7 +65,7 @@ static func _top():
 	CONS_HEART = 0.15
 	CONS_HEART_SB = 0.25
 	CONS_SOUL_DUST = 40.0
-	CONS_SHARD = 3.0
+	CONS_RIFT_DUST = 90.0
 	CONS_SHARD_K = 0.1
 	CONS_SHARD_RIFT = 0.25
 	CONS_L4 = 0.1
@@ -80,17 +80,12 @@ static func _top():
 	CONS_WING_AT = 0.4
 	CONS_CROWN = 0.3
 	var _f1 = func():
-		var _t3 = J.ge(L_GamePhasesTown.blRaw("crypt"), 2.0)
-		var _t4 = _t3
-		if not (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)):
-			var _t5 = (J.ge(L_GamePhasesTown.blRaw("crypt"), 1.0) if (L_GameData.PACE_ON is Array or L_GameData.PACE_ON is Dictionary or (L_GameData.PACE_ON and L_GameData.PACE_ON == L_GameData.PACE_ON)) else L_GameData.PACE_ON)
-			_t4 = (J.ge(L_GamePlayer.T_("crRepelled"), L_GameData.PACE_WS_HELD) if (_t5 is Array or _t5 is Dictionary or (_t5 and _t5 == _t5)) else _t5)
-		return _t4
+		return J.ge(L_GamePhasesTown.blRaw("crypt"), 2.0)
 	var _f6 = func(n = null):
 		return ((((J.s(consCapOf(n)) + " construct") + ("s" if J.gt(consCapOf(n), 1.0) else "")) + (", repairs half price" if J.ge(n, 2.0) else "")) + (((", +" + J.s(L_GamePhasesTown.b100(CONS_L4))) + "% HP") if J.ge(n, 4.0) else ""))
-	J.call_static("Object", "assign", [L_GamePhasesTown.BUILD, {"workshop": {"name": "Bone Workshop", "open": _f1, "desc": (("Sew constructs from parts: bodies from the Embalmery or trophies. Level 1 keeps one construct, level 2 two (and repairs cost half), level 4 gives them +" + J.s(L_GamePhasesTown.b100(CONS_L4))) + "% max HP, level 5 three."), "now": _f6}}])
-	if L_GameTown2.SPEC is Dictionary: L_GameTown2.SPEC["workshop"] = {"3": [["Bonesmith", (((("A part takes " + J.s(CONS_TROPHIES_SMITH)) + " trophies instead of ") + J.s(CONS_TROPHIES)) + ".")], ["Flesh Sculptor", "Each body gives two parts."]], "5": [["Masterwork", "A construct may take a second head."], ["Living Steel", "Repairs cost nothing and need no day to set."]]}
-	else: J.sk(L_GameTown2.SPEC, "workshop", {"3": [["Bonesmith", (((("A part takes " + J.s(CONS_TROPHIES_SMITH)) + " trophies instead of ") + J.s(CONS_TROPHIES)) + ".")], ["Flesh Sculptor", "Each body gives two parts."]], "5": [["Masterwork", "A construct may take a second head."], ["Living Steel", "Repairs cost nothing and need no day to set."]]})
+	J.call_static("Object", "assign", [L_GamePhasesTown.BUILD, {"workshop": {"name": "Bone Workshop", "open": _f1, "desc": (("Sew constructs from bone dust, after the kinds you know. Level 1 keeps one construct, level 2 two (and repairs cost half), level 4 gives them +" + J.s(L_GamePhasesTown.b100(CONS_L4))) + "% max HP, level 5 three."), "now": _f6}}])
+	if L_GameTown2.SPEC is Dictionary: L_GameTown2.SPEC["workshop"] = {"3": [["Bonesmith", (((("A part takes " + J.s(CONS_PART_SMITH)) + " bone dust instead of ") + J.s(CONS_PART)) + ".")], ["Flesh Sculptor", "The frame costs nothing."]], "5": [["Masterwork", "A construct may take a second head."], ["Living Steel", "Repairs cost nothing and need no day to set."]]}
+	else: J.sk(L_GameTown2.SPEC, "workshop", {"3": [["Bonesmith", (((("A part takes " + J.s(CONS_PART_SMITH)) + " bone dust instead of ") + J.s(CONS_PART)) + ".")], ["Flesh Sculptor", "The frame costs nothing."]], "5": [["Masterwork", "A construct may take a second head."], ["Living Steel", "Repairs cost nothing and need no day to set."]]})
 	var _f7 = func():
 		return (("constructs on the wall have +" + J.s(L_GamePhasesTown.b100(CONS_SIEGE))) + "% max HP")
 	if L_GamePhasesTown.SIEGE_PERK is Dictionary: L_GamePhasesTown.SIEGE_PERK["workshop"] = {"t": _f7, "d": (("Constructs have +" + J.s(L_GamePhasesTown.b100(CONS_SIEGE))) + "% max HP in a siege.")}
@@ -123,7 +118,7 @@ static func _top():
 		var _t15 = (CONS_ON if J.t(J.eq(L_GameData.S.get("mode"), "town")) else J.eq(L_GameData.S.get("mode"), "town"))
 		var _t16 = (J.ge(L_GamePhasesTown.blRaw("crypt"), 2.0) if (_t15 is Array or _t15 is Dictionary or (_t15 and _t15 == _t15)) else _t15)
 		return ((not J.t(L_GamePhasesTown.blRaw("workshop"))) if (_t16 is Array or _t16 is Dictionary or (_t16 and _t16 == _t16)) else _t16)
-	J.mc_push(L_GameSkillsMarket.TIPS, {"id": "workshop", "t": "The Bone Workshop", "m": "With the Crypt at level 2 you can build the Bone Workshop. It sews constructs from parts: bodies kept in the Embalmery, or trophies of one kind. A construct never shatters; it breaks, and the Workshop mends it.", "when": _f14})
+	J.mc_push(L_GameSkillsMarket.TIPS, {"id": "workshop", "t": "The Bone Workshop", "m": "With the Crypt at level 2 you can build the Bone Workshop. It sews constructs from bone dust, after the kinds you know, around a core. A construct never shatters; it breaks, and the Workshop mends it.", "when": _f14})
 	if L_GameSkillsMarket.TIP_META is Dictionary: L_GameSkillsMarket.TIP_META["workshop"] = ["sys", "town"]
 	else: J.sk(L_GameSkillsMarket.TIP_META, "workshop", ["sys", "town"])
 
@@ -172,74 +167,20 @@ static func consAll():
 static func consN():
 	return J.length_(consAll())
 
-static func partsOf(k = null):
-	return J.bor((J.gi(L_GameData.S.get("parts"), k) if J.t(L_GameData.S.get("parts")) else L_GameData.S.get("parts")), 0.0)
+static func partDust() -> float:   # the bone dust one part takes; the first construct's take half
+	var d: float = CONS_PART_SMITH if J.t(L_GameTown2.hasSpec("workshop", 3.0, "a")) else CONS_PART
+	if J.t(L_GamePantheon.god2("ulm", 3.0)): d -= 10.0
+	return ceilf(d / 2.0) if J.t(L_GameData.PACE_ON) and J.lt(L_GamePlayer.T_("constructs"), 1.0) else d
 
-static func partTrophies():
-	var _f1 = func(n = null):
-		return (J.m_ceil(J.div(J.n(n), 2.0)) if ((L_GameData.PACE_ON is Array or L_GameData.PACE_ON is Dictionary or (L_GameData.PACE_ON and L_GameData.PACE_ON == L_GameData.PACE_ON)) and J.lt(L_GamePlayer.T_("constructs"), 1.0)) else n)
-	return J.fcall(_f1, [J.add(J.add((CONS_TROPHIES_SMITH if J.t(L_GameTown2.hasSpec("workshop", 3.0, "a")) else CONS_TROPHIES), L_GameWx.wxK("workshop", "tro", 0.0)), L_GamePantheon.godPartK())])
+static func partsCost(c) -> float:   # head, arms and frame, and a second head; the Flesh Sculptor cuts the frame for nothing
+	var n := 3.0 if J.t(J.g(c, "h2")) else 2.0
+	return partDust() * (n if J.t(L_GameTown2.hasSpec("workshop", 3.0, "b")) else n + 1.0)
 
-static func partKinds():
-	var _f1 = func(k = null):
-		var _t2 = J.gt(partsOf(k), 0.0)
-		return (kindInfo(k) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
-	return J.mc_filter(J.call_static("Object", "keys", [(L_GameData.S.get("parts") if J.t(L_GameData.S.get("parts")) else {})]), _f1)
+static func partKinds() -> Array:   # what a part can be made after: every kind you know, at 25 kills or so
+	return J.keys(L_GameData.S.get("kills")).filter(func(k): return J.t(kindInfo(k)) and J.t(L_GameArmy.charmKnown(k)))
 
 static func armsType(I = null):
 	return ((J.gi(L_GameData.GATE_HITS, (I.get("g") if I is Dictionary else J.g(I, "g"))) if J.t(J.gi(L_GameData.GATE_HITS, (I.get("g") if I is Dictionary else J.g(I, "g")))) else "phys") if J.eq((I.get("role") if I is Dictionary else J.g(I, "role")), "striker") else "phys")
-
-static func addPart(k = null, n = null):
-	L_GameData.S["parts"] = (L_GameData.S.get("parts") if (J.t(L_GameData.S.get("parts")) and J.eq(J.typeof_(L_GameData.S.get("parts")), "object")) else {})
-	J.si(L_GameData.S.get("parts"), k, J.add(partsOf(k), n))
-
-static func usePart(k = null):
-	if J.lt(partsOf(k), 1.0):
-		return false
-	var _o1 = L_GameData.S.get("parts")
-	var _k2 = k
-	var _t3 = J.n(J.gi(_o1, _k2))
-	J.si(_o1, _k2, _t3 + -1.0)
-	if not J.t(J.gi(L_GameData.S.get("parts"), k)):
-		J.del(L_GameData.S.get("parts"), k)
-	return true
-
-static func sewPart(name = null):
-	var I = kindInfo(name)
-	var key = ((("t:" if J.t((I.get("tw") if I is Dictionary else J.g(I, "tw"))) else "") + J.s(name)) if (I is Array or I is Dictionary or (I and I == I)) else I)
-	var need_ = partTrophies()
-	if (((not J.t(consOpen()) or (not J.eq(L_GameData.S.get("mode"), "town"))) or not (I is Array or I is Dictionary or (I and I == I))) or J.lt(J.bor(J.gi((L_GameData.S.get("trophies") if J.t(L_GameData.S.get("trophies")) else {}), key), 0.0), need_)):
-		return false
-	var _o1 = L_GameData.S.get("trophies")
-	var _k2 = key
-	var _t3 = (J.n(J.gi(_o1, _k2)) - J.n(need_))
-	J.si(_o1, _k2, _t3)
-	if not J.t(J.gi(L_GameData.S.get("trophies"), key)):
-		J.del(L_GameData.S.get("trophies"), key)
-	addPart(name, 1.0)
-	L_GamePlayer.tally("partsSewn")
-	L_GamePantheon.deedAt("workshop", "sew", need_)
-	return true
-
-static func cutPart(i = null):
-	var L_ = (L_GameData.S.get("embalm") if J.t(L_GameData.S.get("embalm")) else [])
-	var x = J.gi(L_, i)
-	var I = (kindInfo(J.g((x.get("c") if x is Dictionary else J.g(x, "c")), "base")) if J.t(((x.get("c") if x is Dictionary else J.g(x, "c")) if (x is Array or x is Dictionary or (x and x == x)) else x)) else ((x.get("c") if x is Dictionary else J.g(x, "c")) if (x is Array or x is Dictionary or (x and x == x)) else x))
-	if (((not J.t(consOpen()) or (not J.eq(L_GameData.S.get("mode"), "town"))) or not (I is Array or I is Dictionary or (I and I == I))) or J.t(J.g((x.get("c") if x is Dictionary else J.g(x, "c")), "boss"))):
-		return false
-	J.mc_splice(L_, i, 1.0)
-	addPart((I.get("name") if I is Dictionary else J.g(I, "name")), (2.0 if J.t(L_GameTown2.hasSpec("workshop", 3.0, "b")) else 1.0))
-	L_GamePlayer.tally("partsCut")
-	return true
-
-static func sewable():
-	var _f1 = func(k = null):
-		return J.mc_replace(k, _RE0, "")
-	var _f2 = func(n = null, i = null, a = null):
-		var _t3 = J.eq(J.mc_indexOf(a, n), i)
-		var _t4 = (kindInfo(n) if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else _t3)
-		return (J.ge(J.bor(J.gi((L_GameData.S.get("trophies") if J.t(L_GameData.S.get("trophies")) else {}), (("t:" if J.t(J.g(kindInfo(n), "tw")) else "") + J.s(n))), 0.0), partTrophies()) if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)) else _t4)
-	return J.mc_filter(J.mc_map(J.call_static("Object", "keys", [(L_GameData.S.get("trophies") if J.t(L_GameData.S.get("trophies")) else {})]), _f1), _f2)
 
 static func coreOpts():
 	var o = []
@@ -250,7 +191,7 @@ static func coreOpts():
 			J.mc_push(o, [J.mc_replace(k, _RE1, "heart:"), J.g(J.gi(L_GameSkillsMarket.TROPHY, k), "name"), J.bor(J.g(J.gi(L_GameSkillsMarket.TROPHY, k), "rankI"), 0.0)])
 	if J.ge((L_GameData.S.get("dust") if J.t(L_GameData.S.get("dust")) else 0.0), CONS_SOUL_DUST):
 		J.mc_push(o, ["soul", "Soul core", null])
-	if J.ge(L_GameRift.riftShards(), CONS_SHARD):
+	if J.ge(J.bor(L_GameData.S.get("dust"), 0.0), CONS_RIFT_DUST):
 		J.mc_push(o, ["shard", "Rift core", null])
 	return o
 
@@ -276,13 +217,7 @@ static func payCore(c = null):
 		else: J.sk(_o1, "dust", _t2)
 		return true
 	if (c is String and c == "shard"):
-		if J.lt(L_GameRift.riftShards(), CONS_SHARD):
-			return false
-		var _o3 = L_GameData.S.get("rift")
-		var _t4 = (J.n((_o3.get("shards") if _o3 is Dictionary else J.g(_o3, "shards"))) - J.n(CONS_SHARD))
-		if _o3 is Dictionary: _o3["shards"] = _t4
-		else: J.sk(_o3, "shards", _t4)
-		return true
+		return L_GameRift.payDust(CONS_RIFT_DUST)
 	if ((c is Array or c is Dictionary or (c and c == c)) and J.mc_startsWith(c, "heart:")):
 		var k = ("b:" + J.s(J.mc_slice(c, 6.0)))
 		var _f5 = func(x = null):
@@ -448,7 +383,7 @@ static func crownKits(m = null):
 
 static func consCost(c = null):
 	var T_ = consTier(c)
-	return ({"g": J.m_round((((J.n(CONS_GOLD) * J.n(J.add((T_.get("t") if T_ is Dictionary else J.g(T_, "t")), 1.0))) * J.n((L_GameCollection.inscTown() if J.t(L_GameCollection.inscOn("town")) else 1.0))) * J.n(L_GameMarks.mkConsG()))), "d": (J.n(CONS_DUST) * J.n(J.add((T_.get("t") if T_ is Dictionary else J.g(T_, "t")), 1.0)))} if (T_ is Array or T_ is Dictionary or (T_ and T_ == T_)) else null)
+	return ({"g": J.m_round((((J.n(CONS_GOLD) * J.n(J.add((T_.get("t") if T_ is Dictionary else J.g(T_, "t")), 1.0))) * J.n((L_GameCollection.inscTown() if J.t(L_GameCollection.inscOn("town")) else 1.0))) * J.n(L_GameMarks.mkConsG()))), "d": J.n(CONS_DUST) * (J.n(J.g(T_, "t")) + 1.0) + partsCost(c)} if (T_ is Array or T_ is Dictionary or (T_ and T_ == T_)) else null)
 
 static func consWhy(c = null):
 	if not J.t(consOpen()):
@@ -459,12 +394,8 @@ static func consWhy(c = null):
 		return "Fill all four slots."
 	if J.ge(consN(), consCap()):
 		return (((("The Workshop keeps " + J.s(consCap())) + " construct") + ("s" if J.gt(consCap(), 1.0) else "")) + " at once.")
-	var need_ = {}
-	for k in J.iter(J.mc_concat([(c.get("fr") if c is Dictionary else J.g(c, "fr")), (c.get("ar") if c is Dictionary else J.g(c, "ar")), (c.get("hd") if c is Dictionary else J.g(c, "hd"))], ([(c.get("h2") if c is Dictionary else J.g(c, "h2"))] if J.t((c.get("h2") if c is Dictionary else J.g(c, "h2"))) else []))):
-		J.si(need_, k, J.add((J.gi(need_, k) if J.t(J.gi(need_, k)) else 0.0), 1.0))
-	for k_1 in J.keys(need_):
-		if J.lt(partsOf(k_1), J.gi(need_, k_1)):
-			return (("Not enough parts of " + J.s(k_1)) + ".")
+	for k in [J.g(c, "fr"), J.g(c, "ar"), J.g(c, "hd"), J.g(c, "h2")]:
+		if J.t(k) and not J.t(L_GameArmy.charmKnown(k)): return "You do not know " + J.s(k) + " yet."
 	if (J.t((c.get("h2") if c is Dictionary else J.g(c, "h2"))) and not J.t(L_GameTown2.hasSpec("workshop", 5.0, "a"))):
 		return "A second head needs the Masterwork."
 	var _f1 = func(o = null):
@@ -496,8 +427,6 @@ static func buildCons(c = null):
 	if J.t(consWhy(c)):
 		return null
 	var p = consCost(c)
-	for k in J.iter(J.mc_concat([(c.get("fr") if c is Dictionary else J.g(c, "fr")), (c.get("ar") if c is Dictionary else J.g(c, "ar")), (c.get("hd") if c is Dictionary else J.g(c, "hd"))], ([(c.get("h2") if c is Dictionary else J.g(c, "h2"))] if J.t((c.get("h2") if c is Dictionary else J.g(c, "h2"))) else []))):
-		usePart(k)
 	payCore((c.get("co") if c is Dictionary else J.g(c, "co")))
 	var _o1 = L_GameData.S
 	var _t2 = (J.n(J.g(_o1, "gold")) - J.n((p.get("g") if p is Dictionary else J.g(p, "g"))))
@@ -657,7 +586,7 @@ static func replacePart(uid = null, slot = null, k = null):
 		if (not J.mc_some(coreOpts(), _f2) or not J.t(payCore(k))):
 			return false
 	else:
-		if (not J.t(kindInfo(k)) or not J.t(usePart(k))):
+		if (not J.t(kindInfo(k)) or not J.t(L_GameArmy.charmKnown(k)) or not L_GameRift.payDust(partDust())):
 			return false
 	var fresh = ((not J.t(J.gi((m.get("cons") if m is Dictionary else J.g(m, "cons")), slot))) if J.t(J.gi(CONS_EVO, slot)) else J.gi(CONS_EVO, slot))
 	var _o3 = L_GameData.S

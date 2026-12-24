@@ -7,7 +7,6 @@ const J = preload("res://game/j.gd")
 const L_FxCues = preload("res://game/fx_cues.gd")
 const L_GameAbbey = preload("res://game/game_abbey.gd")
 const L_GameAppr = preload("res://game/game_appr.gd")
-const L_GameArmy = preload("res://game/game_army.gd")
 const L_GameAsc = preload("res://game/game_asc.gd")
 const L_GameBoard = preload("res://game/game_board.gd")
 const L_GameBrew = preload("res://game/game_brew.gd")
@@ -183,7 +182,7 @@ static func reforgeBtn(it = null):
 	return ("" if (not J.eq(L_GameData.S.get("mode"), "town")) else (awakenBtn(it) if J.t(J.g(J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id"))), "uq")) else (((((((("<button class=\"btn small\" data-a=\"reforge\" data-k=\"" + J.s((it.get("u") if it is Dictionary else J.g(it, "u")))) + "\"") + (" disabled" if J.lt(J.g(L_GameData.S, "gold"), L_GameRuns.reforgeCost(it)) else "")) + " title=\"Re-roll its bonus lines\">Reforge &middot; ") + J.s(gold(L_GameRuns.reforgeCost(it)))) + "</button>") + J.s(enchBtn(it))) + J.s(attuneBtn(it)))))
 
 static func attuneBtn(it = null):
-	return ("" if (not J.t((it.get("rb") if it is Dictionary else J.g(it, "rb"))) or J.ge(J.g((it.get("rb") if it is Dictionary else J.g(it, "rb")), "d"), L_GameRift.RB_DMAX)) else (((((((("<button class=\"btn small\" data-a=\"attune\" data-k=\"" + J.s((it.get("u") if it is Dictionary else J.g(it, "u")))) + "\"") + (" disabled" if J.lt(L_GameRift.riftShards(), L_GameRift.attuneCost(it)) else "")) + " title=\"Raise its depth by ") + J.s(L_GameRift.RB_ATT_STEP)) + " with Rift Shards\">Attune &middot; ") + J.s(L_GameRift.attuneCost(it))) + " shards</button>"))
+	return ("" if (not J.t((it.get("rb") if it is Dictionary else J.g(it, "rb"))) or J.ge(J.g((it.get("rb") if it is Dictionary else J.g(it, "rb")), "d"), L_GameRift.RB_DMAX)) else (((((((("<button class=\"btn small\" data-a=\"attune\" data-k=\"" + J.s((it.get("u") if it is Dictionary else J.g(it, "u")))) + "\"") + (" disabled" if J.lt(L_GameData.S.get("dust"), L_GameRift.attuneCost(it)) else "")) + " title=\"Raise its depth by ") + J.s(L_GameRift.RB_ATT_STEP)) + " with bone dust\">Attune &middot; ") + J.s(L_GameRift.attuneCost(it))) + " shards</button>"))
 
 static func dust(n = null):
 	return (("<span class=\"dust-n\">" + J.mc_toLocaleString(n)) + " dust</span>")
@@ -537,13 +536,6 @@ static func escH(t = null):
 		return J.gi({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}, c)
 	return J.mc_replace(J.s(("" if (t == null) else t)), J.re("[&<>\"]", "g"), _f1)
 
-static func partsTxt(B = null):
-	var _f1 = func(P_ = null):
-		var _f2 = func(r = null):
-			return ((J.s(J.gi(P_, r)) + " ") + J.s(r))
-		return J.mc_map(J.call_static("Object", "keys", [P_]), _f2)
-	return ((J.s((B.get("hearts") if B is Dictionary else J.g(B, "hearts"))) + " spare boss hearts") if J.t((B.get("hearts") if B is Dictionary else J.g(B, "hearts"))) else ((J.mc_join(J.fcall(_f1, [L_GamePantheon.granary(B)]), " + ") + " parts") + (((" from a gate of rank " + J.s(J.gi(L_GameData.RANKS, (B.get("g") if B is Dictionary else J.g(B, "g"))))) + " or deeper") if J.t((B.get("g") if B is Dictionary else J.g(B, "g"))) else "")))
-
 static func ngPick():
 	var n = (L_UiIcons.ui.get("ng") if (J.t(L_UiIcons.ui.get("ng")) and J.t(J.gi(L_GameModes.NG_MODES, J.g(L_UiIcons.ui.get("ng"), "mode")))) else {"mode": "normal"})
 	var _t1 = ((n.get("c") if n is Dictionary else J.g(n, "c")) if J.t((n.get("c") if n is Dictionary else J.g(n, "c"))) else J.g((J.gi(L_GameModes.CUSTOM_PRESETS, (n.get("mode") if n is Dictionary else J.g(n, "mode"))) if J.t(J.gi(L_GameModes.CUSTOM_PRESETS, (n.get("mode") if n is Dictionary else J.g(n, "mode")))) else {}), "c"))
@@ -602,14 +594,16 @@ static func bdDue(c = null):
 	return ("no deadline" if J.eq((c.get("due") if c is Dictionary else J.g(c, "due")), INF) else ("tonight's siege" if J.t((c.get("night") if c is Dictionary else J.g(c, "night"))) else ("today" if J.le((c.get("due") if c is Dictionary else J.g(c, "due")), L_GameData.S.get("day")) else ("by day " + J.s((c.get("due") if c is Dictionary else J.g(c, "due")))))))
 
 static func boardCxHTML():
-	var _f1 = func(k = null):
-		return L_UiCodex.cxRow(J.g(J.gi(L_GameBoard.INQ, k), "name"), (((J.s(J.mcall(J.gi(L_GameBoard.INQ, k), "t", [{"b": "crypt"}])) + ". Pays ") + J.s(J.mcall(J.gi(L_GameBoard.INQ, k), "pay", []))) + "."), (("From tier " + J.s(J.g(J.gi(L_GameBoard.INQ, k), "tier"))) if J.t(J.g(J.gi(L_GameBoard.INQ, k), "tier")) else ""))
-	return ((((((J.s(J.add(L_UiCodex.cxP("One Board in the side panel holds every contract. Each line names its source, what it asks, how far along it is, when it lapses and everything it pays. Contracts you can finish now sort first, with a gold edge."), L_UiCodex.cxList([L_UiCodex.cxRow("The Ledger", "Three orders at dawn (daily orders). Take one a day; they lapse at dawn. Only a Hunt pays a stat point. Plunder shows in red with the dread it costs."), L_UiCodex.cxRow("The town", (("Bounties: up to " + J.s(L_GamePhasesTown.BOUNTY_N)) + " banked, one new a dawn while there is room. They never expire.")), L_UiCodex.cxRow("The market", (("Three commissions a week, lapsing when the week ends. Each also calms the town (dread -" + J.s(L_GameDread.DREAD_COMM)) + ").")), L_UiCodex.cxRow("Each village", "One favor a week per village, lapsing when the week ends. Pays standing and the village's thanks."), L_UiCodex.cxRow("The Inquisition", "At a siege warning: one contract for that night, two from tier 3. Met when the siege is won; a lost siege loses them. The Purge posts none.")]))) + "<p class=\"group-h\">The Inquisition's contracts</p>") + J.s(L_UiCodex.cxList(J.mc_map(J.call_static("Object", "keys", [L_GameBoard.INQ]), _f1)))) + "<p class=\"group-h\">Bonuses and links</p>") + J.s(L_UiCodex.cxP((("Tribute and Old debt are no longer orders. On a day the Ledger would have drawn one, the first commission you fill (or the first bounty you claim) pays again: dread -" + J.s(L_GameDread.DREAD_TITHE)) + ", or half the bounty's gold. A link mark joins two contracts from different sources that one run in the same gate can serve.")))) + "<p class=\"group-h\">Apprentices</p>") + J.s(L_UiCodex.cxP((((("An ordained apprentice can work an open bounty as their task: each dawn they fight in their best gate, and a win moves it a quarter of the way. A bounty they worked pays " + J.s(J.m_round((J.n(L_GameBoard.APPR_BTY_PAY) * 100.0)))) + "%, and they gain ") + J.s(L_GameBoard.APPR_BTY_LOY)) + " loyalty."))))
+	var rows := []
+	for k in L_GameDread.ORDERS:
+		var O: Dictionary = L_GameDread.ORDERS[k]
+		rows.append(L_UiCodex.cxRow(O.name, J.s(O.t.call({"g": L_GamePhasesTown.topGate()})) + ". Pays " + J.s(O.pay.call()) + "."))
+	return J.s(L_UiCodex.cxP("Each dawn the town asks for something, and you may take one errand for the night. It pays when the night is done and is gone at the next dawn. Leaving them all costs nothing. Plunder takes from the town itself, and the town remembers.")) + J.s(L_UiCodex.cxList(rows))
 
 static func dawnCxHTML():
 	var _f1 = func(k = null):
 		return L_UiCodex.cxRow(((J.s(J.gi(J.gi(WEEK_IC, k), 0.0)) + " ") + J.s(J.gi(J.gi(WEEK_IC, k), 1.0))), "")
-	return (((J.s(L_UiCodex.cxP((("From day " + J.s(L_GameBoard.DAWN_FROM)) + " every report a dawn brings is gathered on one page instead of a stack of notices: what happened (one line per system, with the rest one press away), what is due today, and three watches you can plan. A plan is only a reminder on the day bar. Options can make the page a button or turn it off."))) + "<p class=\"group-h\">The week strip</p>") + J.s(L_UiCodex.cxP("Seven days ahead, each with its season and what the game already knows: a siege once warned (a ~ for one you reckon after your first), the rival's challenge once warned, the black market, the Pit's tournament (from its fourth step), festivals, a new Trial week, the day contracts lapse, and a crypt raid only when the Bell Tower stands at level 2. What is hidden stays hidden."))) + J.s(L_UiCodex.cxList(J.mc_map(J.call_static("Object", "keys", [WEEK_IC]), _f1))))
+	return (((J.s(L_UiCodex.cxP((("From day " + J.s(L_GameBoard.DAWN_FROM)) + " every report a dawn brings is gathered on one page instead of a stack of notices: what happened (one line per system, with the rest one press away), what is due today, and the errands you can choose from. Options can make the page a button or turn it off."))) + "<p class=\"group-h\">The week strip</p>") + J.s(L_UiCodex.cxP("Seven days ahead, each with what the game already knows: a siege once warned (a ~ for one you reckon after your first), the rival's challenge once warned, and the black market. What is hidden stays hidden."))) + J.s(L_UiCodex.cxList(J.mc_map(J.call_static("Object", "keys", [WEEK_IC]), _f1))))
 
 static func psTemperBtns(it = null, i = null):
 	if ((not (L_GamePurse.PURSE_ON is Array or L_GamePurse.PURSE_ON is Dictionary or (L_GamePurse.PURSE_ON and L_GamePurse.PURSE_ON == L_GamePurse.PURSE_ON)) or (not J.eq(L_GameData.S.get("mode"), "town"))) or (L_GamePhasesTown.temperTo(it, i) == null)):
@@ -665,13 +659,6 @@ static func psRubBtn(e = null, i = null):
 		return ""
 	var c = L_GamePurse.psRubCost(e)
 	return (((((("<button class=\"btn small\" data-a=\"psrub\" data-k=\"" + J.s(i)) + "\"") + (" disabled title=\"Not enough gold\"" if J.lt(J.g(L_GameData.S, "gold"), c) else "")) + " title=\"A spirit of its kind is spent\">Rub it &middot; ") + J.s(c)) + " gold + a spirit</button>")
-
-static func psCharmBtn(n = null):
-	var p = L_GamePurse.psCharmParts(n)
-	if not (p is Array or p is Dictionary or (p and p == p)):
-		return ""
-	var w = L_GameArmy.craftWhy(n, true)
-	return (((((((((("<button class=\"btn small\" data-a=\"craftc\" data-k=\"" + J.s(n)) + "|p\"") + (((" disabled title=\"" + J.s(w)) + "\"") if (w is Array or w is Dictionary or (w and w == w)) else "")) + ">Make with ") + J.s(p)) + " part") + ("s" if J.gt(p, 1.0) else "")) + " &middot; ") + J.s(L_GamePurse.psCharmTro(n))) + " trophies</button>")
 
 static func psClothHTML():
 	if ((not (L_GamePurse.PURSE_ON is Array or L_GamePurse.PURSE_ON is Dictionary or (L_GamePurse.PURSE_ON and L_GamePurse.PURSE_ON == L_GamePurse.PURSE_ON)) or not (L_GameWorkshop.CONS_ON is Array or L_GameWorkshop.CONS_ON is Dictionary or (L_GameWorkshop.CONS_ON and L_GameWorkshop.CONS_ON == L_GameWorkshop.CONS_ON))) or J.lt(L_GamePurse.psPartN(), 1.0)):

@@ -1415,7 +1415,6 @@ static func roomWon():
 			var _t4 = J.n((_o3.get("clears") if _o3 is Dictionary else J.g(_o3, "clears")))
 			if _o3 is Dictionary: _o3["clears"] = _t4 + 1.0
 			else: J.sk(_o3, "clears", _t4 + 1.0)
-			L_GameData.towerBossLoot(f, r)
 		if (f is float and f == 100.0):
 			if r is Dictionary: r["cleared"] = true
 			else: J.sk(r, "cleared", true)

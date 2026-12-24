@@ -40,7 +40,7 @@ static var TP_PAGE = null
 
 static func _top():
 	TOWN_PLAN = J.data("ui_town", "TOWN_PLAN")
-	TP_PAGE = {"market": "market", "pit": "pit", "stair": "crypt"}
+	TP_PAGE = {"market": "market"}
 
 static func tpBadge(k = null):
 	if J.t(J.gi(L_GamePhasesTown.BUILD, k)):
@@ -53,24 +53,16 @@ static func tpBadge(k = null):
 		if ((((k is String and k == "embalm") and J.eq(J.typeof_(J.fv(L_GameGarden.gardenOpen)), "function")) and J.t(L_GameGarden.gardenOpen())) and J.mc_some(L_GameGarden.gardenL(), _f1)):
 			return "A body is ripe in the garden"
 		return ""
-	if (k is String and k == "market"):
-		var _f2 = func(_c_1 = null, i = null):
-			return L_GameBrew.commCan(i)
-		return ("A commission is ready" if (((J.t(L_GameData.S.get("comm")) and J.call_static("Array", "isArray", [J.g(L_GameData.S.get("comm"), "list")])) and J.eq(J.g(L_GameData.S.get("comm"), "week"), L_GameBrew.weekOf(L_GameData.S.get("day")))) and J.mc_some(J.g(L_GameData.S.get("comm"), "list"), _f2)) else "")
-	if (k is String and k == "pit"):
-		return ("A bout is open today" if ((((L_GamePit.PIT_ON is Array or L_GamePit.PIT_ON is Dictionary or (L_GamePit.PIT_ON and L_GamePit.PIT_ON == L_GamePit.PIT_ON)) and J.t(L_GamePit.pitOpen())) and not J.t(L_GamePit.pitFoughtToday())) and J.t(L_GamePit.pitOpp())) else "")
-	if (k is String and k == "stair"):
-		return (("A raid comes tonight" if J.le(J.g(L_GameData.S.get("crypt"), "next"), L_GameData.S.get("day")) else "A raid comes tomorrow") if ((((L_GameCrypt.CRYPT_ON is Array or L_GameCrypt.CRYPT_ON is Dictionary or (L_GameCrypt.CRYPT_ON and L_GameCrypt.CRYPT_ON == L_GameCrypt.CRYPT_ON)) and J.t(L_GameCrypt.cryptOpen())) and J.t(L_GameData.S.get("crypt"))) and J.le(J.g(L_GameData.S.get("crypt"), "next"), J.add(L_GameData.S.get("day"), 1.0))) else "")
 	return ""
 
 static func tpOpen(k = null):
-	return (L_GameTown2.bOpen(k) if J.t(J.gi(L_GamePhasesTown.BUILD, k)) else (L_GamePhasesTown.townOpen() if (k is String and k == "market") else ((not not ((L_GamePit.PIT_ON is Array or L_GamePit.PIT_ON is Dictionary or (L_GamePit.PIT_ON and L_GamePit.PIT_ON == L_GamePit.PIT_ON)) and J.t(L_GamePit.pitOpen()))) if (k is String and k == "pit") else ((not not ((L_GameCrypt.CRYPT_ON is Array or L_GameCrypt.CRYPT_ON is Dictionary or (L_GameCrypt.CRYPT_ON and L_GameCrypt.CRYPT_ON == L_GameCrypt.CRYPT_ON)) and J.t(L_GameCrypt.cryptOpen()))) if (k is String and k == "stair") else false))))
+	return L_GameTown2.bOpen(k) if J.t(J.gi(L_GamePhasesTown.BUILD, k)) else L_GamePhasesTown.townOpen()
 
 static func tpLabel(k = null):
 	var B = J.gi(L_GamePhasesTown.BUILD, k)
 	var b = tpBadge(k)
 	if not (B is Array or B is Dictionary or (B and B == B)):
-		return (("The market square" if (k is String and k == "market") else ("The Bone Pit" if (k is String and k == "pit") else "The crypt beneath")) + ((", " + J.mc_toLowerCase(b)) if (b is Array or b is Dictionary or (b and b == b)) else ""))
+		return "The market square"
 	var lv = L_GamePhasesTown.blRaw(k)
 	var st = ("burnt in the siege" if J.eq(J.g(L_GamePhasesTown.sg(), "dmg"), k) else ("upkeep unpaid" if (J.t(L_GameData.S.get("unpaid")) and J.t(J.gi(L_GameData.S.get("unpaid"), k))) else ("" if (lv is Array or lv is Dictionary or (lv and lv == lv)) else "not built yet")))
 	return ((((J.s((B.get("name") if B is Dictionary else J.g(B, "name"))) + ", level ") + J.s(lv)) + ((", " + J.s(st)) if (st is Array or st is Dictionary or (st and st == st)) else "")) + ((", " + J.mc_toLowerCase(b)) if (b is Array or b is Dictionary or (b and b == b)) else ""))

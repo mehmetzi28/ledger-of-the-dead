@@ -15,10 +15,8 @@ const L_GameGateRules = preload("res://game/game_gate_rules.gd")
 const L_GameKits = preload("res://game/game_kits.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
-const L_GamePurse = preload("res://game/game_purse.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameStory = preload("res://game/game_story.gd")
-const L_GameTown2 = preload("res://game/game_town2.gd")
 const L_GameWorkshop = preload("res://game/game_workshop.gd")
 const L_PageReader = preload("res://game/page_reader.gd")
 const L_Screens = preload("res://game/screens.gd")
@@ -283,11 +281,9 @@ static func charms_html() -> String:
 	var P_ := _list("charms")
 	var own := _list("army") + _list("reserve")
 	var worn := own.filter(func(m): return J.t(J.g(m, "charm")))
-	var tro = J.g(L_Screens.S(), "trophies") if J.t(J.g(L_Screens.S(), "trophies")) else {}
-	var need := int(J.n(L_GameArmy.CHARM_TROPHIES))
-	var kinds := J.to_array(L_GameArmy.charmKinds()).filter(func(n): return J.t(L_GameArmy.charmKnown(n)) or J.gt(J.bor(J.gi(tro, L_GameArmy.charmKey(n)), 0.0), 0.0))
+	var kinds := J.to_array(L_GameArmy.charmKinds()).filter(func(n): return J.t(L_GameArmy.charmKnown(n)))
 	var o := {"title": tx("Charms"), "secs": [],
-		"q": tx("A charm is made from " + J.s(need) + " trophies of one kind you know and some gold. It carries that kind's kit as an echo, like an Undone body, on any minion you give it to. One charm a minion; move them freely in town. A charm of a Ledgered kind is half again as strong.")}
+		"q": tx("A charm is made after a kind you know, for gold. It carries that kind's kit as an echo, like an Undone body, on any minion you give it to. One charm a minion; move them freely in town. A charm of a Ledgered kind is half again as strong.")}
 	var rows := []   # [key, tile, what it opens]
 	var pouch := []
 	for i in P_.size():
@@ -300,18 +296,16 @@ static func charms_html() -> String:
 	var make := []
 	for n in kinds:
 		var w = L_GameArmy.craftWhy(n)
-		var have := int(J.n(J.bor(J.gi(tro, L_GameArmy.charmKey(n)), 0.0)))
 		var kit := tx(J.g(J.gi(L_GameKits.KITS, J.gi(L_GameKits.KIT_OF, n)), "name"))
-		var pp = L_GameArmy.craftWhy(n, true) if J.t(L_GamePurse.psCharmParts(n)) else "-"
-		make.append(["m:" + J.s(n), {"ic": L_Screens._ic(L_UiIcons.ico(n)), "name": kit, "src": tx(n), "desc": tx(L_GameKits.echoTxt(J.gi(L_GameKits.KIT_OF, n))), "have": have, "need": need,
-			"sub": str(have) + "/" + str(need), "own": not J.t(w) or not J.t(pp), "off": J.t(w) and J.t(pp), "tier": J.n(L_GameArmy.charmTier(n)), "tip": tx(n) + "\n" + tx(L_GameKits.echoTxt(J.gi(L_GameKits.KIT_OF, n)))}])
-	make.sort_custom(func(a, b): return [0 if a[1].own else 1, -a[1].have, a[1].tier, a[0]] < [0 if b[1].own else 1, -b[1].have, b[1].tier, b[0]])
+		make.append(["m:" + J.s(n), {"ic": L_Screens._ic(L_UiIcons.ico(n)), "name": kit, "src": tx(n), "desc": tx(L_GameKits.echoTxt(J.gi(L_GameKits.KIT_OF, n))),
+			"sub": J.num_s(J.n(L_GameArmy.charmCost(n))) + " " + tx("gold"), "own": not J.t(w), "off": J.t(w), "tier": J.n(L_GameArmy.charmTier(n)), "tip": tx(n) + "\n" + tx(L_GameKits.echoTxt(J.gi(L_GameKits.KIT_OF, n)))}])
+	make.sort_custom(func(a, b): return [0 if a[1].own else 1, -a[1].tier, a[0]] < [0 if b[1].own else 1, -b[1].tier, b[0]])
 	for x in make: x[1].erase("tier")   # a tile's tier would colour it
 	for sec in [["pouch", "In the pouch", pouch], ["worn", "Worn", on], ["make", "To make", make]]:
 		if sec[2].is_empty(): continue
 		o.secs.append({"id": sec[0], "h": tx(sec[1]), "n": sec[2].size(), "tiles": sec[2].map(func(x): return x[1])})
 		rows += sec[2]
-	if make.is_empty(): o["empty"] = tx("Know a kind in the bestiary (and keep its trophies) to make its charm.")
+	if make.is_empty(): o["empty"] = tx("Know a kind in the bestiary to make its charm.")
 	var sel := L_Screens._picked("charm", rows.map(func(x): return x[0]))
 	for x in rows:
 		var t: Dictionary = x[1]
@@ -342,12 +336,7 @@ static func charms_html() -> String:
 			pan["acts"] = [{"a": "charm", "k": id + "|x", "on": true, "label": tx("Take it off")}]
 		else:
 			var w = L_GameArmy.craftWhy(id)
-			pan["have"] = t.have
-			pan["need"] = need
-			pan["tro_w"] = tx("trophies")
 			pan["acts"] = [{"a": "craftc", "k": id, "on": not J.t(w), "primary": true, "label": tx("Make"), "gold": J.n(L_GameArmy.charmCost(id)), "tip": tx(w) if J.t(w) else ""}]
-			for b in L_Screens._btns(L_Screens._tree(J.s(L_UiPanels.psCharmBtn(id)))):
-				pan.acts.append({"a": J.s(b.a), "k": b.k, "on": b.get("on", true), "label": J.s(b.label), "tip": J.s(b.get("tip", ""))})
 		o["pan"] = pan
 	return _done("cboard", o)
 
@@ -404,7 +393,7 @@ static func flesh_html() -> String:
 
 # ------------------------------------------------------------------ the Bone Workshop: a body on the bench, the parts beside it, your constructs below
 static func workshop_html() -> String:
-	var o := {"title": tx("The Bone Workshop"), "slots": [], "parts": [], "sew": [], "cut": [], "cons": []}
+	var o := {"title": tx("The Bone Workshop"), "slots": [], "parts": [], "cons": []}
 	L_Screens._lists.erase("ws:slots")
 	var page := J.s(L_UiArmy.wsHTML())   # the web page's own pieces: its slots and constructs leave their data in _lists
 	L_Screens.active = L_Screens.active.filter(func(k): return k != "ws:slots" and not str(k).begins_with("cons:"))
@@ -433,18 +422,9 @@ static func workshop_html() -> String:
 		else:
 			t["ic"] = L_Screens._ic(L_UiIcons.ico(k))
 			t["name"] = tx(k)
-			t["n"] = J.n(L_GameWorkshop.partsOf(k))
+			t["sub"] = J.s(L_GameWorkshop.partDust()) + " " + tx("bone dust")
 		o.parts.append(t)
 	if o.parts.is_empty(): o["none"] = tx(L_UiArmy.wsPickHTML())
-	if not core:
-		for n in J.to_array(L_GameWorkshop.sewable()):
-			o.sew.append({"a": "wssew", "k": J.s(n), "ic": L_Screens._ic(L_UiIcons.ico(n)), "name": tx(n), "on": true, "sub": tx("Sew"), "tip": tx("Sew a part from " + J.s(L_GameWorkshop.partTrophies()) + " trophies:").trim_suffix(":") + " · " + tx(n)})
-		var kept := _list("embalm")
-		for i in kept.size():
-			var c = J.g(kept[i], "c")
-			if not J.t(c) or J.t(J.g(c, "boss")) or not J.t(L_GameWorkshop.kindInfo(J.g(c, "base"))): continue
-			o.cut.append({"a": "wscut", "k": str(i), "ic": L_Screens._ic(L_UiIcons.ico(J.g(c, "base"), J.g(c, "rankI"), c)), "name": tx(J.g(c, "name")), "on": true, "sub": tx("Cut"),
-				"tip": tx("Cut a kept body into " + ("two parts" if J.t(L_GameTown2.hasSpec("workshop", 3.0, "b")) else "a part") + ":").trim_suffix(":") + " · " + tx(J.g(c, "name"))})
 	o["parts_h"] = tx("Cores" if core else "Parts")
 	if rep == null and J.t(J.g(W, "fr")) and J.t(J.g(W, "ar")) and J.t(J.g(W, "hd")):
 		o["body"] = L_Screens._tree(J.s(L_UiArmy.wsPreviewHTML({"fr": J.g(W, "fr"), "ar": J.g(W, "ar"), "hd": J.g(W, "hd"), "co": J.g(W, "co") if J.t(J.g(W, "co")) else "", "h2": J.g(W, "h2")})))

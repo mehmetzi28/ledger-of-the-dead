@@ -14,7 +14,6 @@ const L_GameRift = preload("res://game/game_rift.gd")
 const L_GameRoads = preload("res://game/game_roads.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSiege2 = preload("res://game/game_siege2.gd")
-const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameTown2 = preload("res://game/game_town2.gd")
 const L_GameVillages = preload("res://game/game_villages.gd")
 const L_Scenes = preload("res://game/scenes.gd")
@@ -213,50 +212,6 @@ static func hfSwap(u = null, i = null, k = null):
 	L_GamePlayer.tally("hfSwaps")
 	J.fcall(L_Scenes.sfx, ["level"])
 	return true
-
-static func towerTrophies():
-	var _f1 = func(k = null):
-		return J.mc_startsWith(k, "t:")
-	var _f2 = func(a = null, k_1 = null):
-		return J.add(a, J.gi(L_GameData.S.get("trophies"), k_1))
-	return J.mc_reduce(J.mc_filter(J.call_static("Object", "keys", [(L_GameData.S.get("trophies") if J.t(L_GameData.S.get("trophies")) else {})]), _f1), _f2, 0.0)
-
-static func forgeTower(slot = null):
-	if (((((not J.eq(L_GameData.S.get("mode"), "town")) or J.lt(towerTrophies(), TW_FORGE_N)) or J.lt(J.g(L_GameData.S, "gold"), TW_FORGE_GOLD)) or J.ge(J.length_(L_GameData.S.get("inv")), L_GameData.bagMax())) or not J.t(J.gi(L_GameData.SLOTS, slot))):
-		return null
-	var _f1 = func(d = null):
-		var _t2 = ((not J.t((d.get("tower") if d is Dictionary else J.g(d, "tower")))) if J.t((not J.t((d.get("uq") if d is Dictionary else J.g(d, "uq"))))) else (not J.t((d.get("uq") if d is Dictionary else J.g(d, "uq")))))
-		return (J.eq((d.get("slot") if d is Dictionary else J.g(d, "slot")), slot) if J.t((J.eq((d.get("set") if d is Dictionary else J.g(d, "set")), 5.0) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)) else (J.eq((d.get("set") if d is Dictionary else J.g(d, "set")), 5.0) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2))
-	var pool = J.mc_filter(J.call_static("Object", "values", [L_GameData.ITEM]), _f1)
-	if not J.t((float(pool.size()) if pool is Array else J.length_(pool))):
-		return null
-	var _o3 = L_GameData.S
-	var _t4 = (J.n(J.g(_o3, "gold")) - J.n(TW_FORGE_GOLD))
-	J.sk_acc(_o3, "gold", _t4)
-	var _f5 = func(k = null):
-		return J.mc_startsWith(k, "t:")
-	var _f6 = func():
-		return 1.0
-	L_GameSkillsMarket.spendTrophies(J.mc_filter(J.call_static("Object", "keys", [L_GameData.S.get("trophies")]), _f5), TW_FORGE_N, _f6)
-	var id = J.g(L_GameData.pick(pool), "id")
-	var ro = [null]
-	var _t7 = L_GameData.rollItem(id, true)
-	ro[0] = (_t7 if (_t7 is Array or _t7 is Dictionary or (_t7 and _t7 == _t7)) else [])
-	var extra = J.lt(J.m_random(), J.add(TW_EXTRA, L_GameTown2.smithK()))
-	if (extra is Array or extra is Dictionary or (extra and extra == extra)):
-		var _f8 = func(k_1 = null):
-			var _f9 = func(r = null):
-				return J.eq((r[0] if r is Array and r.size() > 0 else J.gi(r, 0.0)), k_1)
-			return (not J.mc_some(ro[0], _f9))
-		var left = J.mc_filter(L_GameData.rollKeys(slot), _f8)
-		if J.t((float(left.size()) if left is Array else J.length_(left))):
-			var k_2 = L_GameData.pick(left)
-			ro[0] = J.mc_concat(ro[0], [[k_2, J.m_max_v([1.0, J.m_round(((J.n(J.gi(L_GameData.ROLL_KEYS, k_2)) * J.n((L_GameData.TM[5] if L_GameData.TM is Array and L_GameData.TM.size() > 5 else J.gi(L_GameData.TM, 5.0)))) * J.n(L_GameData.rnd(0.5, 1.0))))])]])
-	var it = L_GameRuns.addItem(id, (ro[0] if J.t(J.length_(ro[0])) else null))
-	J.fcall(L_Scenes.sfx, ["level"])
-	if (extra is Array or extra is Dictionary or (extra and extra == extra)):
-		L_GamePlayer.tally("master")
-	return {"it": it, "extra": extra}
 
 static func hfTurn():
 	var r = L_GameData.S.get("run")

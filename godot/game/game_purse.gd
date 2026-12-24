@@ -186,7 +186,7 @@ static func psSt():
 	return L_GameData.S.get("purse")
 
 static func psShards():
-	return (L_GameRift.riftShards() if (J.eq(J.typeof_global("RIFT_ON"), "undefined") or J.t(J.get_global("RIFT_ON"))) else 0.0)
+	return (0.0 if (J.eq(J.typeof_global("RIFT_ON"), "undefined") or J.t(J.get_global("RIFT_ON"))) else 0.0)
 
 static func psTok():
 	return J.bor((J.g(L_GameData.S.get("pit"), "tok") if J.t(L_GameData.S.get("pit")) else L_GameData.S.get("pit")), 0.0)
@@ -237,7 +237,7 @@ static func psAddShards(n = null, why = null):
 	if ((not J.t(pOn()) or not J.gt(n, 0.0)) or ((not J.eq(J.typeof_global("RIFT_ON"), "undefined")) and not J.t(J.get_global("RIFT_ON")))):
 		return 0.0
 	L_GamePlayer.tally("psShards", n)
-	return L_GameRift.gainShards(n, (why if (why is Array or why is Dictionary or (why and why == why)) else "the purse"))
+	return 0.0
 
 static func psAddOre(n = null):
 	if ((not J.t(pOn()) or not J.gt(n, 0.0)) or not (L_GameMap.MAP_ON is Array or L_GameMap.MAP_ON is Dictionary or (L_GameMap.MAP_ON and L_GameMap.MAP_ON == L_GameMap.MAP_ON))):
@@ -737,7 +737,7 @@ static func psRub(i = null):
 	return true
 
 static func psCharmParts(name = null):
-	return (J.m_min_v([J.m_ceil(J.div(J.n(L_GameArmy.CHARM_TROPHIES), J.n(PS_CHARM_K))), L_GameWorkshop.partsOf(name)]) if (J.t(pOn()) and (L_GameWorkshop.CONS_ON is Array or L_GameWorkshop.CONS_ON is Dictionary or (L_GameWorkshop.CONS_ON and L_GameWorkshop.CONS_ON == L_GameWorkshop.CONS_ON))) else 0.0)
+	return (J.m_min_v([J.m_ceil(J.div(J.n(L_GameArmy.CHARM_TROPHIES), J.n(PS_CHARM_K))), 0.0]) if (J.t(pOn()) and (L_GameWorkshop.CONS_ON is Array or L_GameWorkshop.CONS_ON is Dictionary or (L_GameWorkshop.CONS_ON and L_GameWorkshop.CONS_ON == L_GameWorkshop.CONS_ON))) else 0.0)
 
 static func psCharmTro(name = null):
 	return J.m_max_v([0.0, (J.n(L_GameArmy.CHARM_TROPHIES) - (J.n(PS_CHARM_K) * J.n(psCharmParts(name))))])
@@ -763,7 +763,7 @@ static func psCloth(id = null):
 	var _f1 = func(a = null, b = null):
 		return (J.n(J.gi(L_GameData.S.get("parts"), b)) - J.n(J.gi(L_GameData.S.get("parts"), a)))
 	for k in J.iter(J.mc_sort(J.call_static("Object", "keys", [L_GameData.S.get("parts")]), _f1)):
-		while (J.gt(n, 0.0) and J.t(L_GameWorkshop.usePart(k))):
+		while (J.gt(n, 0.0) and J.t(false)):
 			n = J.n(n) + -1.0
 		if not (n is Array or n is Dictionary or (n and n == n)):
 			break
@@ -842,7 +842,7 @@ static func PS_TROC():
 		var _t3 = ((not J.mc_startsWith(k, "t:")) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
 		var _t4 = ((not J.mc_startsWith(k, "a:")) if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else _t3)
 		var _t5 = ((not J.mc_startsWith(k, "d:")) if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)) else _t4)
-		return (J.ge(L_GameBrew.partGate(k), 2.0) if (_t5 is Array or _t5 is Dictionary or (_t5 and _t5 == _t5)) else _t5)
+		return (false if (_t5 is Array or _t5 is Dictionary or (_t5 and _t5 == _t5)) else _t5)
 	return J.mc_filter(J.call_static("Object", "keys", [(L_GameData.S.get("trophies") if J.t(L_GameData.S.get("trophies")) else {})]), _f1)
 
 static func psHeart():
@@ -884,7 +884,7 @@ static func psCv(k = null):
 	if (k is String and k == "shard"):
 		var _f1 = func():
 			return 1.0
-		L_GameSkillsMarket.spendTrophies(PS_TROC(), 10.0, _f1)
+		pass
 	else:
 		if ((k is String and k == "tok") or (k is String and k == "part")):
 			if (k is String and k == "tok"):
@@ -915,7 +915,7 @@ static func psCv(k = null):
 							var _t8 = (J.n(J.g(_o7, "gold")) - J.n(PS_SEAL_G))
 							J.sk_acc(_o7, "gold", _t8)
 	if (k is String and k == "shard"):
-		L_GameRift.gainShards(5.0, "the black market")
+		pass
 	else:
 		if (k is String and k == "tok"):
 			var P_ = L_GamePit.pitSt()
@@ -926,7 +926,7 @@ static func psCv(k = null):
 				L_GameData.S["essence"] = J.add((L_GameData.S.get("essence") if J.t(L_GameData.S.get("essence")) else 0.0), 10.0)
 			else:
 				if (k is String and k == "part"):
-					L_GameWorkshop.addPart(psPartKind(), 1.0)
+					pass
 				else:
 					if (k is String and k == "ore"):
 						var M = L_GameMap.mapSt()
@@ -1004,7 +1004,7 @@ static func psAbyssForge(slot = null, k = null):
 		return J.mc_startsWith(x, "a:")
 	var _f6 = func():
 		return 1.0
-	L_GameSkillsMarket.spendTrophies(J.mc_filter(J.call_static("Object", "keys", [L_GameData.S.get("trophies")]), _f5), PS_AB_N, _f6)
+	pass
 	var id = J.g(J.gi(pool, J.mod(L_GameRivalTrials.dayHash(L_GameData.S.get("day"), L_GameData.S.get("uid"), 171.0), (float(pool.size()) if pool is Array else J.length_(pool)))), "id")
 	var it = L_GameRuns.addItem(id, L_GameData.rollItem(id, true))
 	if (it is Array or it is Dictionary or (it and it == it)):
@@ -1057,7 +1057,7 @@ static func psDvForge(slot = null):
 		return J.mc_startsWith(x, "d:")
 	var _f6 = func():
 		return 1.0
-	L_GameSkillsMarket.spendTrophies(J.mc_filter(J.call_static("Object", "keys", [L_GameData.S.get("trophies")]), _f5), PS_DV_N, _f6)
+	pass
 	var id = J.g(J.gi(pool, J.mod(L_GameRivalTrials.dayHash(L_GameData.S.get("day"), L_GameData.S.get("uid"), 215.0), (float(pool.size()) if pool is Array else J.length_(pool)))), "id")
 	var it = L_GameRuns.addItem(id, L_GameData.rollItem(id, true))
 	if (it is Array or it is Dictionary or (it and it == it)):
@@ -1137,7 +1137,7 @@ static func psCut(i = null):
 	else: J.sk(_o2, "tok", _t3)
 	if P_ is Dictionary: P_["bodies"] = J.mc_concat(((P_.get("bodies") if P_ is Dictionary else J.g(P_, "bodies")) if J.t((P_.get("bodies") if P_ is Dictionary else J.g(P_, "bodies"))) else []), [i])
 	else: J.sk(P_, "bodies", J.mc_concat(((P_.get("bodies") if P_ is Dictionary else J.g(P_, "bodies")) if J.t((P_.get("bodies") if P_ is Dictionary else J.g(P_, "bodies"))) else []), [i]))
-	L_GameWorkshop.addPart((f.get("kind") if f is Dictionary else J.g(f, "kind")), PS_CUT)
+	pass
 	L_GamePlayer.tally("psCut")
 	return (f.get("kind") if f is Dictionary else J.g(f, "kind"))
 

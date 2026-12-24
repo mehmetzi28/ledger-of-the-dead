@@ -91,7 +91,7 @@ static func dpFoldClear(r = null):
 		return false
 	J.del(L_GameData.S.get("dp"), "fold")
 	L_GamePlayer.tally("dpFoldWon")
-	L_GameRift.gainShards(1.0, "a fold door")
+	L_GameRift.riftDust(30.0, "a fold door")
 	var it = null
 	if J.ge((f.get("d") if f is Dictionary else J.g(f, "d")), L_GameRift.RB_AT):
 		it = L_GameRift.makeRiftborn((f.get("d") if f is Dictionary else J.g(f, "d")), L_GameRivalTrials.dayHash(L_GameData.S.get("day"), (f.get("d") if f is Dictionary else J.g(f, "d")), 1121.0), "through a fold door")

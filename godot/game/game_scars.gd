@@ -349,22 +349,9 @@ static func scarHeal(i = null):
 	L_GamePlayer.tally("scarHeals")
 	return true
 
-static func scarTro(s = null):
-	var D_ = J.gi(SCARS, (s.get("k") if s is Dictionary else J.g(s, "k")))
-	var g = (D_.get("g") if D_ is Dictionary else J.g(D_, "g"))
-	var _f1 = func(k = null):
-		var _t2 = (not J.mc_startsWith(k, "b:"))
-		var _t3 = (J.gi(L_GameSkillsMarket.TROPHY, k) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
-		var _t4 = (J.gt(J.gi(L_GameData.S.get("trophies"), k), 0.0) if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else _t3)
-		return ((J.mc_startsWith(k, "t:") if (g is String and g == "t") else (J.eq(L_GameSkillsMarket.trophyGate(k), g) if (g != null) else true)) if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)) else _t4)
-	var _f5 = func(a = null, b = null):
-		return (J.n(J.g(J.gi(L_GameSkillsMarket.TROPHY, a), "value")) - J.n(J.g(J.gi(L_GameSkillsMarket.TROPHY, b), "value")))
-	return J.mc_sort(J.mc_filter(J.call_static("Object", "keys", [(L_GameData.S.get("trophies") if J.t(L_GameData.S.get("trophies")) else {})]), _f1), _f5)
-
-static func scarTroN(s = null):
-	var _f1 = func(a = null, k = null):
-		return J.add(a, J.gi(L_GameData.S.get("trophies"), k))
-	return J.mc_reduce(scarTro(s), _f1, 0.0)
+static func scarDeepGold(s = null) -> float:   # deepening one costs what ten trophies of its gate would sell for
+	var g = J.g(J.gi(SCARS, J.g(s, "k")), "g")
+	return L_GameSkillsMarket.troPrice(5.0 if g is String else J.bor(g, L_GamePhasesTown.topGate()), SCAR_TRO)
 
 static func scarFreeDeep():
 	return J.eq(L_GamePantheon.faithOf(), "choir")
@@ -381,8 +368,8 @@ static func scarDeepWhy(i = null):
 		return (("Opens at " + J.s(SCAR_M_DEEP)) + " deaths.")
 	if not J.ge(L_GamePhasesTown.bl("apoth"), 1.0):
 		return "Needs the Apothecary."
-	if (not J.t(scarFreeDeep()) and J.lt(scarTroN(s), SCAR_TRO)):
-		return (((("Needs " + J.s(SCAR_TRO)) + " trophies from ") + J.s(("the Hell Tower" if J.eq(J.g(J.gi(SCARS, (s.get("k") if s is Dictionary else J.g(s, "k"))), "g"), "t") else (J.g(J.gi(L_GameData.DUNGEONS, J.g(J.gi(SCARS, (s.get("k") if s is Dictionary else J.g(s, "k"))), "g")), "name") if (J.g(J.gi(SCARS, (s.get("k") if s is Dictionary else J.g(s, "k"))), "g") != null) else "anywhere")))) + ".")
+	if not J.t(scarFreeDeep()) and J.lt(L_GameData.S.get("gold"), scarDeepGold(s)):
+		return "Needs " + J.s(scarDeepGold(s)) + " gold."
 	return ""
 
 static func scarDeep(i = null):
@@ -390,18 +377,7 @@ static func scarDeep(i = null):
 		return false
 	var s = J.gi(J.g(L_GameData.S.get("player"), "scars"), J.bor(i, 0.0))
 	if not J.t(scarFreeDeep()):
-		var need_ = SCAR_TRO
-		for k in J.iter(scarTro(s)):
-			var t = J.m_min_v([J.gi(L_GameData.S.get("trophies"), k), need_])
-			var _o1 = L_GameData.S.get("trophies")
-			var _k2 = k
-			var _t3 = (J.n(J.gi(_o1, _k2)) - J.n(t))
-			J.si(_o1, _k2, _t3)
-			need_ = (J.n(need_) - J.n(t))
-			if not J.t(J.gi(L_GameData.S.get("trophies"), k)):
-				J.del(L_GameData.S.get("trophies"), k)
-			if not (need_ is Array or need_ is Dictionary or (need_ and need_ == need_)):
-				break
+		J.sk_acc(L_GameData.S, "gold", J.n(L_GameData.S.get("gold")) - scarDeepGold(s))
 	if s is Dictionary: s["deep"] = 1.0
 	else: J.sk(s, "deep", 1.0)
 	L_GamePlayer.tally("scarDeeps")

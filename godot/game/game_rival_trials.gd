@@ -790,7 +790,7 @@ static func trialCleared(r = null):
 		else: J.sk(e, "hp", 1.0)
 		var k = trialHeartKey((r.get("di") if r is Dictionary else J.g(r, "di")))
 		var n = trialHearts((r.get("heat") if r is Dictionary else J.g(r, "heat")))
-		J.si(L_GameData.S.get("trophies"), k, J.add((J.gi(L_GameData.S.get("trophies"), k) if J.t(J.gi(L_GameData.S.get("trophies"), k)) else 0.0), n))
+		L_GameSkillsMarket.gainTrophy(k, n)
 		J.sk((r.get("trialRes") if r is Dictionary else J.g(r, "trialRes")), "h", n)
 		J.sk((r.get("trialRes") if r is Dictionary else J.g(r, "trialRes")), "hk", k)
 		L_GamePlayer.tally("trialHearts", n)

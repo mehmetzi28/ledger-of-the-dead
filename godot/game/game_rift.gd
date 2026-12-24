@@ -5,6 +5,7 @@ extends RefCounted
 @warning_ignore_start("shadowed_global_identifier")
 const J = preload("res://game/j.gd")
 const L_Fx = preload("res://game/fx.gd")
+const L_GameAbbey = preload("res://game/game_abbey.gd")
 const L_GameBossKits = preload("res://game/game_boss_kits.gd")
 const L_GameData = preload("res://game/game_data.gd")
 const L_GameDeep = preload("res://game/game_deep.gd")
@@ -33,10 +34,11 @@ static var SIG_REGEN = null
 static var SIG_WOUND = null
 static var SIG_RES = null
 static var SIG_CRIT = null
-static var SHARD_UNLOCK = null
+static var SIG_UNLOCK = null
 static var GUARD_EVERY = null
 static var GUARD_HP = null
-static var SHARD_SIGIL = null
+static var SIG_DUST = null
+const GUARD_DUST := 30.0   # a guardian leaves this much bone dust, and as much again per ten depths
 static var GUARDIANS = null
 static var GUARD_BY = null
 static var GUARD_MV = null
@@ -67,6 +69,8 @@ static var RB_HEART = null
 static var RB_POW = null
 static var RB_IDS = null
 static var WEEK_SHARD = null
+const WEEK_ON := false
+const INSC_DEEP := 0.1   # the inscription "Of the Deep": what it adds to every dive's rewards
 static var RIFT_EV = null
 static var TEAR_HP = null
 static var TEAR_REW = null
@@ -87,10 +91,10 @@ static func _top():
 	SIG_WOUND = 0.8
 	SIG_RES = 0.3
 	SIG_CRIT = 0.1
-	SHARD_UNLOCK = 10.0
+	SIG_UNLOCK = 300.0
 	GUARD_EVERY = 5.0
 	GUARD_HP = 1.3
-	SHARD_SIGIL = 1.0
+	SIG_DUST = 30.0
 	GUARDIANS = J.data("game_rift", "GUARDIANS")
 	GUARD_BY = {}
 	var _f1 = func(g = null):
@@ -118,7 +122,7 @@ static func _top():
 	RB_OUT = 0.3
 	RB_DMAX = 100.0
 	RB_ATT_STEP = 5.0
-	RB_ATT_COST = 5.0
+	RB_ATT_COST = 150.0
 	RB_DESC = 0.005
 	RB_FIRST_CD = 20.0
 	RB_BULW = 0.005
@@ -127,7 +131,7 @@ static func _top():
 	RB_WALK = 0.01
 	RB_WARD = 0.006
 	RB_WARD_MAX = 0.3
-	RB_HEART = 40.0
+	RB_HEART = 900.0
 	var _f2 = func(d = null):
 		return (("In the Rift: +0.5% damage per depth of the dive, up to " + J.s(J.m_round(J.div(J.n(d), 2.0)))) + "%.")
 	var _f3 = func(d_1 = null):
@@ -177,11 +181,7 @@ static func sigPicked():
 static func riftRew(sig = null):
 	var _f1 = func(a = null, k = null):
 		return J.add(a, (J.g(J.gi(SIGILS, k), "rew") if J.t(J.gi(SIGILS, k)) else 0.0))
-	return J.add(J.add(J.add(1.0, J.mc_reduce((sig if (sig is Array or sig is Dictionary or (sig and sig == sig)) else riftSigs()), _f1, 0.0)), rbWalk()), (TEAR_REW if (((not (sig is Array or sig is Dictionary or (sig and sig == sig)) and (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))) and J.t(L_GameData.S.get("run"))) and J.t(J.g(L_GameData.S.get("run"), "tear"))) else 0.0))
-
-static func riftShards():
-	var _t1 = (J.g(L_GameData.S.get("rift"), "shards") if J.t(L_GameData.S.get("rift")) else L_GameData.S.get("rift"))
-	return (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else 0.0)
+	return J.add(J.add(J.add(1.0, J.mc_reduce((sig if (sig is Array or sig is Dictionary or (sig and sig == sig)) else riftSigs()), _f1, 0.0)), J.add(rbWalk(), INSC_DEEP if J.t(L_GameAbbey.hasInsc("deep")) else 0.0)), (TEAR_REW if (((not (sig is Array or sig is Dictionary or (sig and sig == sig)) and (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))) and J.t(L_GameData.S.get("run"))) and J.t(J.g(L_GameData.S.get("run"), "tear"))) else 0.0))
 
 static func toggleSigil(k = null):
 	if ((not J.eq(L_GameData.S.get("mode"), "town")) or not J.t(sigOpen(k))):
@@ -199,33 +199,36 @@ static func toggleSigil(k = null):
 	return true
 
 static func unlockCost():
-	var _t2 = SHARD_UNLOCK
+	var _t2 = SIG_UNLOCK
 	var _t3 = (J.g(L_GameData.S.get("rift"), "xs") if J.t(L_GameData.S.get("rift")) else L_GameData.S.get("rift"))
 	return (J.n(_t2) * J.n(J.add((_t3 if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else 0.0), 1.0)))
 
 static func unlockSigil():
-	if (((not J.eq(L_GameData.S.get("mode"), "town")) or J.ge(sigOpenN(), (float(SIGIL_IDS.size()) if SIGIL_IDS is Array else J.length_(SIGIL_IDS)))) or J.lt(riftShards(), unlockCost())):
+	if (((not J.eq(L_GameData.S.get("mode"), "town")) or J.ge(sigOpenN(), (float(SIGIL_IDS.size()) if SIGIL_IDS is Array else J.length_(SIGIL_IDS)))) or J.lt(J.bor(L_GameData.S.get("dust"), 0.0), unlockCost())):
 		return false
 	L_GameDeep.dpSigils()
 	var c = unlockCost()
-	var _o1 = L_GameData.S.get("rift")
-	var _t2 = (J.n((_o1.get("shards") if _o1 is Dictionary else J.g(_o1, "shards"))) - J.n(c))
-	if _o1 is Dictionary: _o1["shards"] = _t2
-	else: J.sk(_o1, "shards", _t2)
+	payDust(c)
 	J.sk(L_GameData.S.get("rift"), "xs", J.add((J.g(L_GameData.S.get("rift"), "xs") if J.t(J.g(L_GameData.S.get("rift"), "xs")) else 0.0), 1.0))
 	L_GamePlayer.tally("sigUnlocks")
 	L_GameDeep.dpSigils()
 	return J.gi(SIGIL_IDS, (J.n(sigOpenN()) - 1.0))
 
-static func gainShards(n = null, why = null):
+# what the Rift pays: bone dust (it was Rift Shards until the town had only four currencies)
+static func riftDust(n = 0.0, why = "") -> float:
 	if not J.gt(n, 0.0):
 		return 0.0
-	L_GameData.S["rift"] = (L_GameData.S.get("rift") if J.t(L_GameData.S.get("rift")) else {"best": 0.0})
-	J.sk(L_GameData.S.get("rift"), "shards", J.add(riftShards(), n))
-	L_GamePlayer.tally("shards", n)
-	if (J.t(L_GameData.S.get("run")) and J.t(J.g(L_GameData.S.get("run"), "events"))):
-		J.mc_push(J.g(L_GameData.S.get("run"), "events"), {"m": (((((("+" + J.s(n)) + " Rift Shard") + ("s" if J.gt(n, 1.0) else "")) + " (") + J.s(why)) + ")."), "c": "ok"})
+	L_GameData.S["dust"] = J.n(J.bor(L_GameData.S.get("dust"), 0.0)) + J.n(n)
+	L_GamePlayer.tally("riftDust", n)
+	if J.t(L_GameData.S.get("run")) and J.t(J.g(L_GameData.S.get("run"), "events")):
+		J.mc_push(J.g(L_GameData.S.get("run"), "events"), {"m": "+" + J.s(n) + " bone dust (" + J.s(why) + ").", "c": "ok"})
 	return n
+
+static func payDust(c) -> bool:   # bone dust for something the Rift sells
+	if J.lt(J.bor(L_GameData.S.get("dust"), 0.0), c):
+		return false
+	L_GameData.S["dust"] = J.n(L_GameData.S["dust"]) - J.n(c)
+	return true
 
 static func sigDive(r = null):
 	sigApply(r, sigPicked())
@@ -481,12 +484,13 @@ static func guardFold(u = null):
 	var _t2 = (((u.get("id") if u is Dictionary else J.g(u, "id")) == null) if J.t((u if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)) else (u if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1))
 	return ((not J.t((u.get("wall") if u is Dictionary else J.g(u, "wall")))) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
 
-static func riftShardsPay(r = null):
+static func riftPay(r = null):
 	var n = (r.get("rift") if r is Dictionary else J.g(r, "rift"))
 	var G_ = guardAt(n)
 	var s = 0.0
 	if (G_ is Array or G_ is Dictionary or (G_ and G_ == G_)):
-		s = J.add(s, (1.0 + J.m_floor(J.div(J.n(n), 10.0))))
+		s = J.add(s, (GUARD_DUST * (1.0 + J.m_floor(J.div(J.n(n), 10.0)))))
+		L_GameData.guardGear(n, r)
 		L_GamePlayer.tally("guardians")
 		L_GamePlayer.tally(("gd_" + J.s(guardIx(n))))
 		J.sk(L_GameData.S.get("rift"), "gk", (J.g(L_GameData.S.get("rift"), "gk") if J.t(J.g(L_GameData.S.get("rift"), "gk")) else {}))
@@ -498,10 +502,10 @@ static func riftShardsPay(r = null):
 			J.si(_o1, _k2, _t3)
 			L_GamePlayer.moment((J.s((G_.get("name") if G_ is Dictionary else J.g(G_, "name"))) + " falls"), "gold")
 	if (J.t((r.get("sig") if r is Dictionary else J.g(r, "sig"))) and J.t(J.length_((r.get("sig") if r is Dictionary else J.g(r, "sig"))))):
-		s = J.add(s, (J.n(SHARD_SIGIL) * J.length_((r.get("sig") if r is Dictionary else J.g(r, "sig")))))
+		s = J.add(s, (J.n(SIG_DUST) * J.length_((r.get("sig") if r is Dictionary else J.g(r, "sig")))))
 	if ((J.t((r.get("sig") if r is Dictionary else J.g(r, "sig"))) and J.ge(J.length_((r.get("sig") if r is Dictionary else J.g(r, "sig"))), SIGIL_MAX)) and J.ge(n, 20.0)):
 		L_GamePlayer.tally("sig3_20")
-	return gainShards(s, ((J.s((G_.get("name") if G_ is Dictionary else J.g(G_, "name"))) + (" and your sigils" if (J.t((r.get("sig") if r is Dictionary else J.g(r, "sig"))) and J.t(J.length_((r.get("sig") if r is Dictionary else J.g(r, "sig"))))) else "")) if (G_ is Array or G_ is Dictionary or (G_ and G_ == G_)) else "your sigils"))
+	return riftDust(s, ((J.s((G_.get("name") if G_ is Dictionary else J.g(G_, "name"))) + (" and your sigils" if (J.t((r.get("sig") if r is Dictionary else J.g(r, "sig"))) and J.t(J.length_((r.get("sig") if r is Dictionary else J.g(r, "sig"))))) else "")) if (G_ is Array or G_ is Dictionary or (G_ and G_ == G_)) else "your sigils"))
 
 static func riftFix(g = null):
 	if (not J.t((g.get("rift") if g is Dictionary else J.g(g, "rift"))) or (not J.eq(J.typeof_((g.get("rift") if g is Dictionary else J.g(g, "rift"))), "object"))):
@@ -513,11 +517,8 @@ static func riftFix(g = null):
 	if R is Dictionary: R["best"] = J.m_max_v([0.0, J.m_floor(J.fcall(n, [(R.get("best") if R is Dictionary else J.g(R, "best")), 0.0]))])
 	else: J.sk(R, "best", J.m_max_v([0.0, J.m_floor(J.fcall(n, [(R.get("best") if R is Dictionary else J.g(R, "best")), 0.0]))]))
 	for k in J.iter(J.call_static("Object", "keys", [R])):
-		if not J.mc_includes(["best", "shards", "xs", "sig", "gk", "wk", "fr", "hb"], k):
+		if not J.mc_includes(["best", "xs", "sig", "gk", "wk", "fr", "hb"], k):
 			J.del(R, k)
-	if J.has_key(R, "shards"):
-		if R is Dictionary: R["shards"] = J.m_max_v([0.0, J.m_floor(J.fcall(n, [(R.get("shards") if R is Dictionary else J.g(R, "shards")), 0.0]))])
-		else: J.sk(R, "shards", J.m_max_v([0.0, J.m_floor(J.fcall(n, [(R.get("shards") if R is Dictionary else J.g(R, "shards")), 0.0]))]))
 	if J.has_key(R, "xs"):
 		if R is Dictionary: R["xs"] = J.m_max_v([0.0, J.m_min_v([(float(SIGIL_IDS.size()) if SIGIL_IDS is Array else J.length_(SIGIL_IDS)), J.m_floor(J.fcall(n, [(R.get("xs") if R is Dictionary else J.g(R, "xs")), 0.0]))])])
 		else: J.sk(R, "xs", J.m_max_v([0.0, J.m_min_v([(float(SIGIL_IDS.size()) if SIGIL_IDS is Array else J.length_(SIGIL_IDS)), J.m_floor(J.fcall(n, [(R.get("xs") if R is Dictionary else J.g(R, "xs")), 0.0]))])]))
@@ -677,12 +678,9 @@ static func attune(u = null):
 	if ((((not J.eq(L_GameData.S.get("mode"), "town")) or not (it is Array or it is Dictionary or (it and it == it))) or not J.t((it.get("rb") if it is Dictionary else J.g(it, "rb")))) or J.ge(J.g((it.get("rb") if it is Dictionary else J.g(it, "rb")), "d"), RB_DMAX)):
 		return false
 	var c = attuneCost(it)
-	if J.lt(riftShards(), c):
+	if J.lt(J.bor(L_GameData.S.get("dust"), 0.0), c):
 		return false
-	var _o1 = L_GameData.S.get("rift")
-	var _t2 = (J.n((_o1.get("shards") if _o1 is Dictionary else J.g(_o1, "shards"))) - J.n(c))
-	if _o1 is Dictionary: _o1["shards"] = _t2
-	else: J.sk(_o1, "shards", _t2)
+	payDust(c)
 	J.sk((it.get("rb") if it is Dictionary else J.g(it, "rb")), "d", J.m_min_v([RB_DMAX, J.add(J.g((it.get("rb") if it is Dictionary else J.g(it, "rb")), "d"), RB_ATT_STEP)]))
 	J.sk((it.get("rb") if it is Dictionary else J.g(it, "rb")), "a", J.add((J.g((it.get("rb") if it is Dictionary else J.g(it, "rb")), "a") if J.t(J.g((it.get("rb") if it is Dictionary else J.g(it, "rb")), "a")) else 0.0), 1.0))
 	L_GamePlayer.tally("attuned")
@@ -718,18 +716,15 @@ static func heartOpts():
 	return J.mc_filter(J.mc_map(L_GameData.SECRET, _f1), _f2)
 
 static func buyHeart():
-	if ((not J.eq(L_GameData.S.get("mode"), "town")) or J.lt(riftShards(), RB_HEART)):
+	if ((not J.eq(L_GameData.S.get("mode"), "town")) or J.lt(J.bor(L_GameData.S.get("dust"), 0.0), RB_HEART)):
 		return null
 	var L_ = heartOpts()
 	if not J.t((float(L_.size()) if L_ is Array else J.length_(L_))):
 		return null
 	var k = J.gi(L_, J.mod((J.g(L_GameData.S.get("rift"), "hb") if J.t(J.g(L_GameData.S.get("rift"), "hb")) else 0.0), (float(L_.size()) if L_ is Array else J.length_(L_))))
-	var _o1 = L_GameData.S.get("rift")
-	var _t2 = (J.n((_o1.get("shards") if _o1 is Dictionary else J.g(_o1, "shards"))) - J.n(RB_HEART))
-	if _o1 is Dictionary: _o1["shards"] = _t2
-	else: J.sk(_o1, "shards", _t2)
+	payDust(RB_HEART)
 	J.sk(L_GameData.S.get("rift"), "hb", J.add((J.g(L_GameData.S.get("rift"), "hb") if J.t(J.g(L_GameData.S.get("rift"), "hb")) else 0.0), 1.0))
-	J.si(L_GameData.S.get("trophies"), k, J.add((J.gi(L_GameData.S.get("trophies"), k) if J.t(J.gi(L_GameData.S.get("trophies"), k)) else 0.0), 1.0))
+	L_GameSkillsMarket.gainTrophy(k, 1.0)
 	L_GamePlayer.tally("shardHearts")
 	return k
 
@@ -758,7 +753,8 @@ static func weekBest():
 	var W = (J.g(L_GameData.S.get("rift"), "wk") if J.t(L_GameData.S.get("rift")) else L_GameData.S.get("rift"))
 	return ((W.get("b") if W is Dictionary else J.g(W, "b")) if ((W is Array or W is Dictionary or (W and W == W)) and J.eq((W.get("w") if W is Dictionary else J.g(W, "w")), weekNo())) else 0.0)
 
-static func weekReady():
+static func weekReady():   # the weekly dive is closed: one way to go deep, the dive itself
+	if not WEEK_ON: return false
 	var _t1 = (J.eq(L_GameData.S.get("mode"), "town") if J.t((not not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)))) else (not not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))))
 	var _t2 = (L_GameSkillsMarket.riftOpen() if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)
 	return ((not (((J.t(L_GameData.S.get("rift")) and J.t(J.g(L_GameData.S.get("rift"), "wk"))) and J.eq(J.g(J.g(L_GameData.S.get("rift"), "wk"), "w"), weekNo())) and J.eq(J.g(J.g(L_GameData.S.get("rift"), "wk"), "day"), L_GameData.S.get("day")))) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
@@ -822,7 +818,7 @@ static func weekEnd(r = null):
 		L_GameDeep.dpFoldOpen(d)
 		var s = (J.m_floor(J.div(J.n(d), J.n(WEEK_SHARD))) - J.m_floor(J.div(J.n((W.get("b") if W is Dictionary else J.g(W, "b"))), J.n(WEEK_SHARD))))
 		if (s is Array or s is Dictionary or (s and s == s)):
-			gainShards(s, ("the weekly dive, depth " + J.s(d)))
+			riftDust(s * 30.0, ("the weekly dive, depth " + J.s(d)))
 		if W is Dictionary: W["b"] = d
 		else: J.sk(W, "b", d)
 		L_GamePlayer.tally("weekBests")

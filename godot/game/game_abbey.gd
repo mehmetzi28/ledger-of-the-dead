@@ -24,7 +24,7 @@ const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_Scenes = preload("res://game/scenes.gd")
 @warning_ignore_restore("shadowed_global_identifier")
 
-static var ABBEY_TOWER = null
+static var ABBEY_DEPTH = null
 static var ABBEY_PAGES = null
 static var ABBEY_ROOMS = null
 static var HUNGER_ECHO = null
@@ -58,7 +58,7 @@ static var CYC_KEYS = null
 static var ENDINGS = null
 
 static func _top():
-	ABBEY_TOWER = 86.0
+	ABBEY_DEPTH = 8.0
 	ABBEY_PAGES = 20.0
 	ABBEY_ROOMS = 5.0
 	HUNGER_ECHO = 0.6
@@ -75,8 +75,7 @@ static func _top():
 	CHAIN_MAX = 0.2
 	CHAIN_SPEAR = 0.85
 	var _f1 = func():
-		var _t2 = (J.g(L_GameData.S.get("tower"), "best") if J.t(L_GameData.S.get("tower")) else L_GameData.S.get("tower"))
-		return [["The Throne of Ash cleared", throneDown()], [(("Hell Tower floor " + J.s(ABBEY_TOWER)) + (((" (" + J.s(L_GameDeep.dpClimbF())) + " climbed by apprentices)") if J.t(L_GameDeep.dpClimbF()) else "")), J.ge(J.add((_t2 if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else 0.0), L_GameDeep.dpClimbF()), ABBEY_TOWER)], [(J.s(ABBEY_PAGES) + " torn pages found"), J.ge((L_GameData.S.get("pages") if J.t(L_GameData.S.get("pages")) else 0.0), ABBEY_PAGES)]]
+		return [["The Throne of Ash cleared", throneDown()], ["Rift depth " + J.s(ABBEY_DEPTH), deep_enough()], [J.s(ABBEY_PAGES) + " torn pages found", pages_enough()]]
 	var _f3 = func():
 		return [["The Throne of Ash cleared", throneDown()], [(((("All six secret masters slain (" + J.s(mastersSlain())) + "/") + J.s((float(L_GameData.SECRET.size()) if L_GameData.SECRET is Array else J.length_(L_GameData.SECRET)))) + ")"), J.ge(mastersSlain(), (float(L_GameData.SECRET.size()) if L_GameData.SECRET is Array else J.length_(L_GameData.SECRET)))]]
 	ABBEY_KEYS = {"deep": {"name": "The deep route", "parts": _f1}, "secret": {"name": "The secret route", "parts": _f3}}
@@ -103,12 +102,7 @@ static func _top():
 		return throneDown()
 	var _f7 = func():
 		var _t10 = throneDown()
-		var _t11 = _t10
-		if (_t11 is Array or _t11 is Dictionary or (_t11 and _t11 == _t11)):
-			var _t12 = (J.g(L_GameData.S.get("tower"), "best") if J.t(L_GameData.S.get("tower")) else L_GameData.S.get("tower"))
-			var _t13 = (J.ge((_t12 if (_t12 is Array or _t12 is Dictionary or (_t12 and _t12 == _t12)) else 0.0), ABBEY_TOWER) or J.ge((L_GameData.S.get("pages") if J.t(L_GameData.S.get("pages")) else 0.0), ABBEY_PAGES))
-			_t11 = (_t13 if (_t13 is Array or _t13 is Dictionary or (_t13 and _t13 == _t13)) else J.ge(mastersSlain(), 3.0))
-		return _t11
+		return J.t(_t10) and (deep_enough() or pages_enough() or J.ge(mastersSlain(), 3.0))
 	var _f14 = func():
 		return abbeyOpen()
 	J.mcall(L_GameFaithStory.STORY, "push", [{"act": 6.0, "id": "abbey0", "t": "A door in the water", "when": _f6, "m": "With the Throne of Ash fallen, the river under the drowned chapel has gone quiet, and in the quiet you can see what it was hiding: a door, set into the riverbed, bound in chain and green with two hundred years of silt. There are two locks on it. The Ledger turned to its first page when you saw it, and would not turn back."}, {"act": 6.0, "id": "abbey1", "t": "Two keys", "when": _f7, "m": "The two locks on the drowned door are not the same. One is shaped like a stair that goes on forever, and a page torn twenty times. The other is shaped like six old crowns. The book does not mind which key you bring. It only wants you to come home."}, {"act": 6.0, "id": "abbey2", "t": "The river turns back", "when": _f14, "m": "At dawn the river ran backwards for the length of a held breath, and the chain on the drowned door slid off into the dark. Below the chapel the water stands aside like a servant. There are steps. They are dry. Someone has swept them."}, J.data("game_abbey", "STORY+"), J.data("game_abbey", "STORY+#2"), J.data("game_abbey", "STORY+#3"), J.data("game_abbey", "STORY+#4")])
@@ -131,8 +125,7 @@ static func _top():
 	var _f18 = func():
 		return J.ge(headstones(), 20.0)
 	var _f19 = func():
-		var _t20 = (J.g(L_GameData.S.get("tower"), "best") if J.t(L_GameData.S.get("tower")) else L_GameData.S.get("tower"))
-		return J.ge((_t20 if (_t20 is Array or _t20 is Dictionary or (_t20 and _t20 == _t20)) else 0.0), 100.0)
+		return J.ge(L_GameSkillsMarket.riftBest(), 20.0)
 	var _f21 = func():
 		return J.ge(mastersSlain(), (float(L_GameData.SECRET.size()) if L_GameData.SECRET is Array else J.length_(L_GameData.SECRET)))
 	var _f22 = func():
@@ -141,14 +134,12 @@ static func _top():
 		return (J.eq(cyc("renounced"), 0.0) if (_t24 is Array or _t24 is Dictionary or (_t24 and _t24 == _t24)) else _t24)
 	var _f25 = func():
 		return J.ge(cyc("rivalWins"), 5.0)
-	INSCRIPTIONS = {"many": {"name": "Of the Many", "need": "300 raises in the cycle", "desc": "+3% raise chance.", "ok": _f17}, "fallen": {"name": "Of the Fallen", "need": "20 headstones in the Memorial", "desc": "Each minion in the Memorial gives your army +1% max HP, up to 10%.", "ok": _f18}, "tower": {"name": "Of the Tower", "need": "Hell Tower floor 100", "desc": "The Tower can start at floor 11 from the first climb.", "ok": _f19}, "masters": {"name": "Of the Masters", "need": "all six secret masters slain", "desc": "A secret master drops one heart more.", "ok": _f21}, "faithful": {"name": "Of the Faithful", "need": "an oath kept the whole cycle", "desc": "A new oath starts at rank 1 of devotion.", "ok": _f22}, "rival": {"name": "Of the Rival", "need": "the rival beaten 5 times in the cycle", "desc": "The rival comes to steal half as often.", "ok": _f25}}
+	INSCRIPTIONS = {"many": {"name": "Of the Many", "need": "300 raises in the cycle", "desc": "+3% raise chance.", "ok": _f17}, "fallen": {"name": "Of the Fallen", "need": "20 headstones in the Memorial", "desc": "Each minion in the Memorial gives your army +1% max HP, up to 10%.", "ok": _f18}, "deep": {"name": "Of the Deep", "need": "Rift depth 20", "desc": "+10% gold, XP and gear drops in the Rift.", "ok": _f19}, "masters": {"name": "Of the Masters", "need": "all six secret masters slain", "desc": "A secret master drops one heart more.", "ok": _f21}, "faithful": {"name": "Of the Faithful", "need": "an oath kept the whole cycle", "desc": "A new oath starts at rank 1 of devotion.", "ok": _f22}, "rival": {"name": "Of the Rival", "need": "the rival beaten 5 times in the cycle", "desc": "The rival comes to steal half as often.", "ok": _f25}}
 	INSC_IDS = J.call_static("Object", "keys", [INSCRIPTIONS])
 	CYC_KEYS = ["raised", "renounced", "rivalWins"]
 	ENDINGS = {"closed": {"name": "Close the book", "line": "Write your own name, and let the rest rest.", "title": "The Last Keeper", "cycle": "The Quiet Valley", "ngp": (("Gates are " + J.s(J.m_round(((1.0 - J.n(QUIET_FOE)) * 100.0)))) + "% gentler for the whole cycle, rewards unchanged. Nothing rises until your first gate clear of the cycle. No ascension rule is drawn, and two things cross with you instead of one.")}, "kept": J.data("game_abbey", "ENDINGS.kept")}
 	var _f26 = func():
-		var _t27 = (J.g(L_GameData.S.get("tower"), "best") if J.t(L_GameData.S.get("tower")) else L_GameData.S.get("tower"))
-		var _t28 = (J.ge((_t27 if (_t27 is Array or _t27 is Dictionary or (_t27 and _t27 == _t27)) else 0.0), ABBEY_TOWER) if J.t(J.ge((_t27 if (_t27 is Array or _t27 is Dictionary or (_t27 and _t27 == _t27)) else 0.0), ABBEY_TOWER)) else J.ge((L_GameData.S.get("pages") if J.t(L_GameData.S.get("pages")) else 0.0), ABBEY_PAGES))
-		return [["The Throne of Ash cleared", throneDown()], [(((("One more key part: Tower floor " + J.s(ABBEY_TOWER)) + ", ") + J.s(ABBEY_PAGES)) + " pages or the six masters"), (_t28 if (_t28 is Array or _t28 is Dictionary or (_t28 and _t28 == _t28)) else J.ge(mastersSlain(), (float(L_GameData.SECRET.size()) if L_GameData.SECRET is Array else J.length_(L_GameData.SECRET))))]]
+		return [["The Throne of Ash cleared", throneDown()], ["One more key part: Rift depth " + J.s(ABBEY_DEPTH) + ", " + J.s(ABBEY_PAGES) + " pages or the six masters", deep_enough() or pages_enough() or J.ge(mastersSlain(), J.length_(L_GameData.SECRET))]]
 	var _f29 = func():
 		return J.eq(L_GameData.S.get("cycle"), "keeper")
 	J.call_static("Object", "assign", [ABBEY_KEYS, {"remembered": {"name": "The remembered way", "parts": _f26, "only": _f29}}])
@@ -191,6 +182,12 @@ static func gateLocked(i = null):
 
 static func throneDown():
 	return (not not ((J.t(L_GameData.S.get("ti")) and J.t(J.g(L_GameData.S.get("ti"), "clr"))) and J.t(J.gi(J.g(L_GameData.S.get("ti"), "clr"), 5.0))))
+
+static func deep_enough() -> bool:   # the deep route's two parts beside the Throne
+	return J.ge(L_GameSkillsMarket.riftBest(), ABBEY_DEPTH)
+
+static func pages_enough() -> bool:
+	return J.ge(J.bor(L_GameData.S.get("pages"), 0.0), ABBEY_PAGES)
 
 static func mastersSlain():
 	var _f1 = func(_B = null, i = null):

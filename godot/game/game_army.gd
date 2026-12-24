@@ -10,7 +10,6 @@ const L_GameKits = preload("res://game/game_kits.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePhyl = preload("res://game/game_phyl.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
-const L_GamePurse = preload("res://game/game_purse.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameStory = preload("res://game/game_story.gd")
@@ -81,7 +80,7 @@ static func charmTier(name = null):
 	return ((J.bor(J.g(J.gi(L_GameSkillsMarket.TROPHY, k), "rankI"), 0.0) + 1.0) if (k is Array or k is Dictionary or (k and k == k)) else 1.0)
 
 static func charmCost(name = null):
-	return (J.n(CHARM_GOLD) * J.n(charmTier(name)))
+	return (J.n(CHARM_GOLD) * J.n(charmTier(name))) + L_GameSkillsMarket.troPrice(J.n(charmTier(name)) - 1.0, CHARM_TROPHIES)
 
 static func charmKnown(name = null):
 	var t = L_GameData.masteryOf(name)
@@ -101,42 +100,20 @@ static func charmKinds():
 static func charmEcho(name = null) -> bool:   # the abbey's Unwritten and Recitation kits have no echo a charm could carry
 	return L_GameKits.echoTxt(J.gi(L_GameKits.KIT_OF, name)) != ""
 
-static func craftWhy(name = null, pp = null):
+static func craftWhy(name = null):
 	if (not J.t(J.gi(L_GameKits.KIT_OF, name)) or not J.t(charmKey(name)) or not charmEcho(name)):
 		return "No charm comes from it."
 	if not J.t(charmKnown(name)):
 		var _f1 = func(x = null):
 			return J.eq(J.g((x.get("t") if x is Dictionary else J.g(x, "t")), "id"), "known")
 		return (("Know the kind first (" + J.s(J.g(J.mc_find(L_GameData.masteryRungs(name), _f1), "at"))) + " kills).")
-	var _t2 = J.gi((L_GameData.S.get("trophies") if J.t(L_GameData.S.get("trophies")) else {}), charmKey(name))
-	var n = (_t2 if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else 0.0)
-	var need_ = (L_GamePurse.psCharmTro(name) if (pp is Array or pp is Dictionary or (pp and pp == pp)) else CHARM_TROPHIES)
-	if ((pp is Array or pp is Dictionary or (pp and pp == pp)) and not J.t(L_GamePurse.psCharmParts(name))):
-		return "No parts of this kind."
-	if J.lt(n, need_):
-		return (((("Needs " + J.s(need_)) + " trophies (") + J.s(n)) + ").")
 	if J.lt(J.g(L_GameData.S, "gold"), charmCost(name)):
 		return (("Needs " + J.s(charmCost(name))) + " gold.")
 	return ""
 
-static func craftCharm(name = null, pp = null):
-	if ((not J.eq(L_GameData.S.get("mode"), "town")) or J.t(craftWhy(name, pp))):
+static func craftCharm(name = null):
+	if ((not J.eq(L_GameData.S.get("mode"), "town")) or J.t(craftWhy(name))):
 		return false
-	var k = charmKey(name)
-	var need_ = (L_GamePurse.psCharmTro(name) if (pp is Array or pp is Dictionary or (pp and pp == pp)) else CHARM_TROPHIES)
-	if (pp is Array or pp is Dictionary or (pp and pp == pp)):
-		var i = L_GamePurse.psCharmParts(name)
-		while J.gt(i, 0.0):
-			L_GameWorkshop.usePart(name)
-			i = J.n(i) + -1.0
-		L_GamePlayer.tally("psCharm")
-	if (need_ is Array or need_ is Dictionary or (need_ and need_ == need_)):
-		var _o2 = L_GameData.S.get("trophies")
-		var _k3 = k
-		var _t4 = (J.n(J.gi(_o2, _k3)) - J.n(need_))
-		J.si(_o2, _k3, _t4)
-		if not J.t(J.gi(L_GameData.S.get("trophies"), k)):
-			J.del(L_GameData.S.get("trophies"), k)
 	var _o5 = L_GameData.S
 	var _t6 = (J.n(J.g(_o5, "gold")) - J.n(charmCost(name)))
 	J.sk_acc(_o5, "gold", _t6)

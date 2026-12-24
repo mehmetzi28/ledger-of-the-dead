@@ -1005,7 +1005,7 @@
  ],
  "TW_UNIQ": [
   {
-   "f": 10,
+   "f": 5,
    "name": "Hound-Fang Dagger",
    "slot": "weapon",
    "glyph": "i_houndfang",
@@ -1017,7 +1017,7 @@
    "flag": "execute"
   },
   {
-   "f": 20,
+   "f": 5,
    "name": "Matron's Ember Mantle",
    "slot": "armor",
    "glyph": "i_embermantle",
@@ -1030,7 +1030,7 @@
    "flag": "thorns"
   },
   {
-   "f": 30,
+   "f": 10,
    "name": "Inquisitor's Censer",
    "slot": "relic",
    "glyph": "i_censer",
@@ -1043,7 +1043,7 @@
    "flag": "censer"
   },
   {
-   "f": 40,
+   "f": 10,
    "name": "Chitin of the Fly-Lord",
    "slot": "armor",
    "glyph": "i_flychitin",
@@ -1056,7 +1056,7 @@
    "flag": "swarmguard"
   },
   {
-   "f": 50,
+   "f": 15,
    "name": "Cantor's Rib-Staff",
    "slot": "weapon",
    "glyph": "i_ribstaff",
@@ -1069,7 +1069,7 @@
    "flag": "chorus"
   },
   {
-   "f": 60,
+   "f": 15,
    "name": "Chain-Duke's Collar",
    "slot": "relic",
    "glyph": "i_collar",
@@ -1083,7 +1083,7 @@
    "flag": "bindsouls"
   },
   {
-   "f": 70,
+   "f": 20,
    "name": "Executioner's Axe",
    "slot": "weapon",
    "glyph": "i_axe",
@@ -1095,7 +1095,7 @@
    "flag": "cleave"
   },
   {
-   "f": 80,
+   "f": 20,
    "name": "Vael's Hellplate",
    "slot": "armor",
    "glyph": "i_hellplate",
@@ -1108,7 +1108,7 @@
    "flag": "infernal"
   },
   {
-   "f": 90,
+   "f": 25,
    "name": "Seraph's Broken Halo",
    "slot": "relic",
    "glyph": "i_halo",
@@ -1122,7 +1122,7 @@
    "flag": "halo"
   },
   {
-   "f": 100,
+   "f": 25,
    "name": "Crown of Ruin",
    "slot": "relic",
    "glyph": "i_ruincrown",
@@ -1138,7 +1138,7 @@
    "flag": "ruin"
   },
   {
-   "f": 100,
+   "f": 30,
    "name": "Hellmaw, the Last Blade",
    "slot": "weapon",
    "glyph": "i_greatsword",
@@ -1151,7 +1151,7 @@
    "flag": "hellfire"
   },
   {
-   "f": 100,
+   "f": 30,
    "name": "Mantle of the Last Sovereign",
    "slot": "armor",
    "glyph": "i_lastmantle",

@@ -7,7 +7,6 @@ const J = preload("res://game/j.gd")
 const L_GameAbbey = preload("res://game/game_abbey.gd")
 const L_GameAppr = preload("res://game/game_appr.gd")
 const L_GameBrew = preload("res://game/game_brew.gd")
-const L_GameCrypt = preload("res://game/game_crypt.gd")
 const L_GameData = preload("res://game/game_data.gd")
 const L_GameDread = preload("res://game/game_dread.gd")
 const L_GameGarden = preload("res://game/game_garden.gd")
@@ -16,7 +15,6 @@ const L_GameNemesis = preload("res://game/game_nemesis.gd")
 const L_GamePantheon = preload("res://game/game_pantheon.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePhyl = preload("res://game/game_phyl.gd")
-const L_GamePit = preload("res://game/game_pit.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GameRivalTrials = preload("res://game/game_rival_trials.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
@@ -42,8 +40,6 @@ static func _top():
 		return J.fcall(L_GameRivalTrials.rivalOpen, [])
 	var _f7 = func():
 		return L_GamePhasesTown.faithOpen()
-	var _f8 = func():
-		return L_GamePhasesTown.towerOpen()
 	var _f9 = func():
 		var _f10 = func(_D_ = null, i = null):
 			return J.gt(L_GameGateRules.heatMax(i), 0.0)
@@ -53,8 +49,6 @@ static func _top():
 	var _f12 = func():
 		var _t13 = (J.length_(L_GameSkillsMarket.raidGates()) > 0.0)
 		return (J.mc_some(L_GameSkillsMarket.raidPool(), J.fv(L_GameSkillsMarket.isCommander)) if (_t13 is Array or _t13 is Dictionary or (_t13 and _t13 == _t13)) else _t13)
-	var _f14 = func():
-		return L_GamePit.pitOpen()
 	var _f15 = func():
 		return L_GameAppr.apprOpen()
 	var _f16 = func():
@@ -63,8 +57,6 @@ static func _top():
 		return J.ge(L_GameData.S.get("day"), L_GameBrew.BM_DAY)
 	var _f18 = func():
 		return J.ge(J.g(L_GameData.S.get("player"), "lvl"), L_GamePhasesTown.ULT_LV)
-	var _f19 = func():
-		return L_GameCrypt.cryptOpen()
 	var _f20 = func():
 		var _t21 = J.gt(L_GamePhasesTown.blRaw("workshop"), 0.0)
 		return (_t21 if (_t21 is Array or _t21 is Dictionary or (_t21 and _t21 == _t21)) else (not not (J.t((L_GamePhasesTown.BUILD.get("workshop") if L_GamePhasesTown.BUILD is Dictionary else J.g(L_GamePhasesTown.BUILD, "workshop"))) and J.t(J.mcall((L_GamePhasesTown.BUILD.get("workshop") if L_GamePhasesTown.BUILD is Dictionary else J.g(L_GamePhasesTown.BUILD, "workshop")), "open", [])))))
@@ -79,15 +71,35 @@ static func _top():
 			var _t28 = L_GamePhyl.phylOn()
 			_t27 = (J.ge(L_GamePhyl.corr(), L_GamePhyl.FM_FORM_AT) if (_t28 is Array or _t28 is Dictionary or (_t28 and _t28 == _t28)) else _t28)
 		return _t27
-	var _f29 = func():
-		return L_GameRivalTrials.trialOpen()
 	var _f30 = func():
 		return L_GameSkillsMarket.riftOpen()
 	var _f31 = func():
 		return L_GameAbbey.abbeyOpen()
 	var _f32 = func():
 		return L_GamePlayer.canNGP()
-	UNLOCK = [{"id": "gates", "ph": "core", "name": "Gates and raising", "cond": _f1, "hint": ""}, {"id": "work", "ph": "core", "name": "Salvage and enchanting", "cond": _f2, "hint": "Clear a gate with spare gear or bone dust in hand, or reach level 6."}, {"id": "brew", "ph": "core", "name": "Brewing", "cond": _f3, "hint": (("Carry " + J.s(L_GameData.PACE_BREW_TRO)) + " trophies of one kind.")}, {"id": "town", "ph": "core", "name": "The town and the Reserve", "cond": _f4, "hint": (("Clear " + J.s((L_GamePhasesTown.OPEN_AT.get("town") if L_GamePhasesTown.OPEN_AT is Dictionary else J.g(L_GamePhasesTown.OPEN_AT, "town")))) + " different gates.")}, {"id": "orders", "ph": "core", "name": "Orders and dread", "pre": "town", "cond": _f5, "hint": "Raise a building in town."}, {"id": "rival", "ph": "core", "name": "The rival", "pre": "town", "cond": _f6, "hint": (("Clear " + J.s(L_GameRivalTrials.RIVAL_AT)) + " different gates.")}, {"id": "faith", "ph": "web", "name": "Faith", "cond": _f7, "hint": (((("Clear " + J.s((L_GamePhasesTown.OPEN_AT.get("faith") if L_GamePhasesTown.OPEN_AT is Dictionary else J.g(L_GamePhasesTown.OPEN_AT, "faith")))) + " gates and reach level ") + J.s(L_GamePantheon.FAITH_LV)) + ".")}, {"id": "tower", "ph": "web", "name": "The Hell Tower", "cond": _f8, "hint": (((("Clear " + J.s((L_GamePhasesTown.OPEN_AT.get("tower") if L_GamePhasesTown.OPEN_AT is Dictionary else J.g(L_GamePhasesTown.OPEN_AT, "tower")))) + " gates and reach level ") + J.s((L_GameData.TW.get("unlock") if L_GameData.TW is Dictionary else J.g(L_GameData.TW, "unlock")))) + ".")}, {"id": "heat", "ph": "web", "name": "Harder gates", "cond": _f9, "hint": "Clear a gate once to open its Hard difficulty."}, {"id": "sieges", "ph": "web", "name": "Sieges", "pre": "orders", "cond": _f11, "hint": (("Your buildings reach " + J.s(L_GamePhasesTown.SIEGE_BUILT)) + " levels in all.")}, {"id": "raids", "ph": "web", "name": "Expeditions", "pre": "town", "cond": _f12, "hint": "Raise a Commander (an elite or a boss may rise as one)."}, {"id": "pit", "ph": "web", "name": "The Bone Pit", "pre": "town", "cond": _f14, "hint": (("Raise the Charnel Yard to level " + J.s(L_GamePit.PIT_YARD)) + ", or beat the rival once.")}, {"id": "appr", "ph": "web", "name": "Apprentices", "pre": "town", "cond": _f15, "hint": "Raise the Library to level 2."}, {"id": "garden", "ph": "web", "name": "The grave garden", "pre": "town", "cond": _f16, "hint": "Build the Embalmery."}, {"id": "bm", "ph": "web", "name": "The black market", "pre": "town", "cond": _f17, "hint": (("Day " + J.s(L_GameBrew.BM_DAY)) + ": it comes every seventh day.")}, {"id": "ult", "ph": "web", "name": "Ultimates", "cond": _f18, "hint": (("Reach level " + J.s(L_GamePhasesTown.ULT_LV)) + ".")}, {"id": "crypt", "ph": "late", "name": "The crypt beneath", "pre": "town", "cond": _f19, "hint": "Build the Crypt."}, {"id": "workshop", "ph": "late", "name": "The Bone Workshop", "pre": "crypt", "cond": _f20, "hint": (("Your crypt holds " + J.s(L_GameData.PACE_WS_HELD)) + " raids, or the Crypt reaches level 2.")}, {"id": "cons", "ph": "late", "name": "Constructs", "pre": "workshop", "cond": _f22, "hint": "Build the Bone Workshop. The first construct's parts take half the trophies."}, {"id": "phyl", "ph": "late", "name": "The phylactery", "cond": _f23, "hint": (((("Reach level " + J.s(L_GamePhyl.PHYL_LV)) + " with corruption ") + J.s(L_GamePhyl.PHYL_AT)) + " (bosses and elites raised add to it).")}, {"id": "forms", "ph": "late", "name": "Hero forms", "pre": "phyl", "cond": _f25, "hint": (("Bound to a phylactery, reach corruption " + J.s(L_GamePhyl.FM_FORM_AT)) + ".")}, {"id": "trials", "ph": "late", "name": "Trials", "pre": "tower", "cond": _f29, "hint": "Break the Throne of Ash."}, {"id": "rift", "ph": "late", "name": "The Rift", "pre": "trials", "cond": _f30, "hint": (("Break the Throne of Ash and reach level " + J.s(L_GameSkillsMarket.RIFT_LV)) + ".")}, {"id": "abbey", "ph": "late", "name": "Vane Abbey", "pre": "trials", "cond": _f31, "hint": (((("Climb the Tower to floor " + J.s(L_GameAbbey.ABBEY_TOWER)) + " and gather ") + J.s(L_GameAbbey.ABBEY_PAGES)) + " torn pages, or find the secret way.")}, {"id": "ngp", "ph": "late", "name": "New Game+", "pre": "trials", "cond": _f32, "hint": "Break the Throne of Ash, then close the book or keep writing."}]
+	UNLOCK = [
+		{"id": "gates", "ph": "core", "name": "Gates and raising", "cond": _f1, "hint": ""},
+		{"id": "work", "ph": "core", "name": "Salvage and enchanting", "cond": _f2, "hint": "Clear a gate with spare gear or bone dust in hand, or reach level 6."},
+		{"id": "brew", "ph": "core", "name": "Brewing", "cond": _f3, "hint": "Reach level " + J.s(L_GameData.PACE_BREW_LV) + "."},
+		{"id": "town", "ph": "core", "name": "The town and the Reserve", "cond": _f4, "hint": "Clear " + J.s(L_GamePhasesTown.OPEN_AT.town) + " different gates."},
+		{"id": "orders", "ph": "core", "name": "Errands and dread", "cond": _f5, "hint": "Raise a building in town.", "pre": "town"},
+		{"id": "rival", "ph": "core", "name": "The rival", "cond": _f6, "hint": "Clear " + J.s(L_GameRivalTrials.RIVAL_AT) + " different gates.", "pre": "town"},
+		{"id": "faith", "ph": "web", "name": "Faith", "cond": _f7, "hint": "Clear " + J.s(L_GamePhasesTown.OPEN_AT.faith) + " gates and reach level " + J.s(L_GamePantheon.FAITH_LV) + "."},
+		{"id": "heat", "ph": "web", "name": "Harder gates", "cond": _f9, "hint": "Clear a gate once to open its Hard difficulty."},
+		{"id": "sieges", "ph": "web", "name": "Sieges", "cond": _f11, "hint": "Your buildings reach " + J.s(L_GamePhasesTown.SIEGE_BUILT) + " levels in all.", "pre": "orders"},
+		{"id": "raids", "ph": "web", "name": "Expeditions", "cond": _f12, "hint": "Raise a Commander (an elite or a boss may rise as one).", "pre": "town"},
+		{"id": "appr", "ph": "web", "name": "Apprentices", "cond": _f15, "hint": "Raise the Library to level 2.", "pre": "town"},
+		{"id": "garden", "ph": "web", "name": "The grave garden", "cond": _f16, "hint": "Build the Embalmery.", "pre": "town"},
+		{"id": "bm", "ph": "web", "name": "The black market", "cond": _f17, "hint": "Day " + J.s(L_GameBrew.BM_DAY) + ": it comes every seventh day.", "pre": "town"},
+		{"id": "ult", "ph": "web", "name": "Ultimates", "cond": _f18, "hint": "Reach level " + J.s(L_GamePhasesTown.ULT_LV) + "."},
+		{"id": "workshop", "ph": "late", "name": "The Bone Workshop", "cond": _f20, "hint": "Raise the Crypt to level 2.", "pre": "town"},
+		{"id": "cons", "ph": "late", "name": "Constructs", "cond": _f22, "hint": "Build the Bone Workshop. The first construct costs half.", "pre": "workshop"},
+		{"id": "phyl", "ph": "late", "name": "The phylactery", "cond": _f23, "hint": "Reach level " + J.s(L_GamePhyl.PHYL_LV) + " with corruption " + J.s(L_GamePhyl.PHYL_AT) + " (bosses and elites raised add to it)."},
+		{"id": "forms", "ph": "late", "name": "Hero forms", "cond": _f25, "hint": "Bound to a phylactery, reach corruption " + J.s(L_GamePhyl.FM_FORM_AT) + ".", "pre": "phyl"},
+		{"id": "rift", "ph": "late", "name": "The Rift", "cond": _f30, "hint": "Break the Throne of Ash.", "pre": "heat"},
+		{"id": "abbey", "ph": "late", "name": "Vane Abbey", "cond": _f31, "hint": "Dive to Rift depth " + J.s(L_GameAbbey.ABBEY_DEPTH) + " and gather " + J.s(L_GameAbbey.ABBEY_PAGES) + " torn pages, or find the secret way.", "pre": "rift"},
+		{"id": "ngp", "ph": "late", "name": "New Game+", "cond": _f32, "hint": "Break the Throne of Ash, then close the book or keep writing.", "pre": "rift"},
+	]
 	var _f33 = func(u = null):
 		return [(u.get("id") if u is Dictionary else J.g(u, "id")), u]
 	UNLOCK_BY = J.call_static("Object", "fromEntries", [J.mc_map(UNLOCK, _f33)])

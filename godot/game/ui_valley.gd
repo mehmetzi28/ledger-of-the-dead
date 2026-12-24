@@ -63,8 +63,6 @@ static func valleyNotesHTML():
 static func riftHTML():
 	if not ((J.t(L_GameData.S.get("ti")) and J.t(J.g(L_GameData.S.get("ti"), "clr"))) and J.t(J.gi(J.g(L_GameData.S.get("ti"), "clr"), 5.0))):
 		return ""
-	if not J.t(L_GameSkillsMarket.riftOpen()):
-		return (("<section class=\"win rift-w locked\"><h2 class=\"win-h\">The Rift</h2><p class=\"lede\">Something tears beneath the Throne of Ash. It opens at level " + J.s(L_GameSkillsMarket.RIFT_LV)) + ".</p></section>")
 	var b = L_GameSkillsMarket.riftBest()
 	var n = L_GameData.clamp_((L_UiIcons.ui.get("rd") if J.t(L_UiIcons.ui.get("rd")) else J.add(b, 1.0)), 1.0, J.add(b, 1.0))
 	var _f1 = func(m = null):
@@ -77,30 +75,17 @@ static func riftHTML():
 	o += "<p class=\"u-sub\">" + J.s(L_UiPanels.resTag(L_GameData.riftRes(n), J.gi(L_GameData.GATE_HITS, 5.0))) + "</p>"
 	if J.t(L_GameRift.guardAt(n)):
 		o += "<p class=\"u-sub rift-g\"><b>A guardian waits at the bottom:</b> " + J.s(J.g(L_GameRift.guardAt(n), "name")) + " &middot; " + J.s(J.mc_join(J.mc_map(J.g(L_GameRift.guardAt(n), "moves"), _f1), ", ")) + ".</p>"
-	return o + J.s(sigilHTML()) + "</section><section class=\"win rift-w\">" + J.s(weekHTML()) + "</section>"
+	return o + J.s(sigilHTML()) + heart_btn() + "</section>"
 
-static func weekHTML():
-	var p = L_GameRift.weekPlan()
-	var b = L_GameRift.weekBest()
-	var _t1 = (J.g(L_GameData.S.get("rift"), "wk") if J.t(L_GameData.S.get("rift")) else L_GameData.S.get("rift"))
-	var top = ((J.g(J.g(L_GameData.S.get("rift"), "wk"), "top") if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1) if J.t((J.g(J.g(L_GameData.S.get("rift"), "wk"), "top") if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)) else 0.0)
-	var done = (not not (((J.t(L_GameData.S.get("rift")) and J.t(J.g(L_GameData.S.get("rift"), "wk"))) and J.eq(J.g(J.g(L_GameData.S.get("rift"), "wk"), "w"), L_GameRift.weekNo())) and J.eq(J.g(J.g(L_GameData.S.get("rift"), "wk"), "day"), L_GameData.S.get("day"))))
-	var _f2 = func(k = null):
-		return (((("<b title=\"" + J.s(J.g(J.gi(L_GameRift.SIGILS, k), "desc"))) + "\">") + J.s(J.g(J.gi(L_GameRift.SIGILS, k), "name"))) + "</b>")
-	var h = ((((((((((((("<p class=\"group-h\">Weekly dive &middot; week " + J.s((p.get("w") if p is Dictionary else J.g(p, "w")))) + "</p><p class=\"u-sub\">The same rooms all week, from depth 1 down, one room a depth, a guardian every ") + J.s(L_GameRift.GUARD_EVERY)) + "th. Sigils: ") + J.mc_join(J.mc_map((p.get("sig") if p is Dictionary else J.g(p, "sig")), _f2), ", ")) + ". Best this week: ") + (("depth " + J.s(b)) if (b is Array or b is Dictionary or (b and b == b)) else "none")) + ((" &middot; best ever: depth " + J.s(top)) if (top is Array or top is Dictionary or (top and top == top)) else "")) + ". No watch, no XP, gold or gear: a new weekly best pays a shard per ") + J.s(L_GameRift.WEEK_SHARD)) + " depths it adds, and from depth ") + J.s(L_GameRift.RB_AT)) + " a Riftborn piece.</p>")
-	# B1: how you did, then the button; the rules are one press away
-	h = "<h2 class=\"win-h\">Weekly dive &middot; week " + J.s(J.g(p, "w")) + "</h2><p class=\"u-sub\">Best this week: " + (("depth " + J.s(b)) if J.t(b) else "none") + ((" &middot; best ever: depth " + J.s(top)) if J.t(top) else "") + ".</p><p class=\"u-sub\">Sigils: " + J.s(J.mc_join(J.mc_map(J.g(p, "sig"), _f2), ", ")) + ".</p>"
-	h += J.s(L_UiPanels.brief("week", "The same rooms all week, from depth 1 down, one room a depth, a guardian every " + J.s(L_GameRift.GUARD_EVERY) + "th. No watch, no XP, gold or gear: a new weekly best pays a shard per " + J.s(L_GameRift.WEEK_SHARD) + " depths it adds, and from depth " + J.s(L_GameRift.RB_AT) + " a Riftborn piece."))
-	h = (J.s(h) + ((((("<div class=\"btns\"><button class=\"btn\" data-a=\"wdive\"" + ("" if J.t(L_GameRift.weekReady()) else " disabled")) + ">") + ("Dived today" if (done is Array or done is Dictionary or (done and done == done)) else "Weekly dive")) + "</button>") + J.s(L_GameCuts.cutWeekBtn())))
-	if J.t(J.length_(L_GameRift.heartOpts())):
-		h = (J.s(h) + (((("<button class=\"btn small\" data-a=\"rheart\"" + ("" if J.ge(L_GameRift.riftShards(), L_GameRift.RB_HEART) else " disabled")) + " title=\"A secret master's heart, for the Heartforge\">Trade ") + J.s(L_GameRift.RB_HEART)) + " shards for a secret master's heart</button>"))
-	return (J.s(h) + "</div>")
+static func heart_btn() -> String:   # a master's heart for the Heartforge, for bone dust
+	if not J.t(J.length_(L_GameRift.heartOpts())): return ""
+	return "<div class=\"btns\"><button class=\"btn small\" data-a=\"rheart\"" + ("" if J.ge(J.g(L_GameData.S, "dust"), L_GameRift.RB_HEART) else " disabled") + " title=\"A secret master's heart, for the Heartforge\">Trade " + J.s(L_GameRift.RB_HEART) + " bone dust for a secret master's heart</button></div>"
 
 static func sigilHTML():
 	var N = L_GameRift.sigOpenN()
 	var pk = L_GameRift.sigPicked()
-	var sh = L_GameRift.riftShards()
-	var h = (((((((("<p class=\"group-h\">Sigils &middot; " + J.s((float(pk.size()) if pk is Array else J.length_(pk)))) + "/") + J.s(L_GameRift.SIGIL_MAX)) + " &middot; ") + J.s(sh)) + " Rift Shard") + ("" if (sh is float and sh == 1.0) else "s")) + "</p>")
+	var sh = L_GameData.S.get("dust")
+	var h = (((("<p class=\"group-h\">Sigils &middot; " + J.s((float(pk.size()) if pk is Array else J.length_(pk)))) + "/") + J.s(L_GameRift.SIGIL_MAX)) + "</p>")
 	if not (N is Array or N is Dictionary or (N and N == N)):
 		return (((J.s(h) + "<p class=\"u-sub\">Sigils open once your deepest dive reaches depth ") + J.s(L_GameRift.SIGIL_AT)) + ". Each makes a dive harder and pays more for it.</p>")
 	var _f1 = func(k = null, i = null):
@@ -117,7 +102,7 @@ static func sigilHTML():
 		var _t6 = (("<p class=\"u-sub\">Next sigil: " + J.s(J.g(J.gi(L_GameRift.SIGILS, J.gi(L_GameRift.SIGIL_IDS, N)), "name"))) + ", at depth ")
 		var _t8 = J.add(L_GameRift.SIGIL_AT, ((J.n(N) - 2.0) * J.n(L_GameRift.SIGIL_STEP)))
 		var _t9 = (J.g(L_GameData.S.get("rift"), "xs") if J.t(L_GameData.S.get("rift")) else L_GameData.S.get("rift"))
-		h = (J.s(h) + ((((((((_t6 + J.s((J.n(_t8) - (J.n((_t9 if (_t9 is Array or _t9 is Dictionary or (_t9 and _t9 == _t9)) else 0.0)) * J.n(L_GameRift.SIGIL_STEP))))) + " or for ") + J.s(L_GameRift.unlockCost())) + " shards. <button class=\"btn small\" data-a=\"runlock\"") + ("" if J.ge(sh, L_GameRift.unlockCost()) else " disabled")) + ">Unlock now &middot; ") + J.s(L_GameRift.unlockCost())) + " shards</button></p>"))
+		h = (J.s(h) + ((((((((_t6 + J.s((J.n(_t8) - (J.n((_t9 if (_t9 is Array or _t9 is Dictionary or (_t9 and _t9 == _t9)) else 0.0)) * J.n(L_GameRift.SIGIL_STEP))))) + " or for ") + J.s(L_GameRift.unlockCost())) + " bone dust. <button class=\"btn small\" data-a=\"runlock\"") + ("" if J.ge(sh, L_GameRift.unlockCost()) else " disabled")) + ">Unlock now &middot; ") + J.s(L_GameRift.unlockCost())) + " bone dust</button></p>"))
 	return h
 
 static func raidHTML():

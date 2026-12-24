@@ -1337,10 +1337,12 @@ static func uniqHeart(id = null):
 	var d = J.gi(L_GameData.ITEM, id)
 	if (not (d is Array or d is Dictionary or (d and d == d)) or not J.t((d.get("uq") if d is Dictionary else J.g(d, "uq")))):
 		return null
-	return ("b:" + J.s((J.gi(J.g((L_GameData.DUNGEONS[5] if L_GameData.DUNGEONS is Array and L_GameData.DUNGEONS.size() > 5 else J.gi(L_GameData.DUNGEONS, 5.0)), "boss"), 0.0) if J.t((d.get("rival") if d is Dictionary else J.g(d, "rival"))) else (J.gi(L_GameData.TW_BOSS, L_GameData.clamp_((J.m_round(J.div(J.n((d.get("floor") if d is Dictionary else J.g(d, "floor"))), 10.0)) - 1.0), 0.0, ((float(L_GameData.TW_BOSS.size()) if L_GameData.TW_BOSS is Array else J.length_(L_GameData.TW_BOSS)) - 1.0))) if J.t((d.get("tower") if d is Dictionary else J.g(d, "tower"))) else J.gi(J.g(J.gi(L_GameData.DUNGEONS, (d.get("set") if d is Dictionary else J.g(d, "set"))), "boss"), 0.0)))))
+	# the rival's pieces and the Rift guardians' want the Throne's own heart, every other piece its gate master's
+	var gate: float = 5.0 if J.t(J.g(d, "rival")) or J.t(J.g(d, "tower")) else J.n(J.g(d, "set"))
+	return "b:" + J.s(J.gi(J.g(J.gi(L_GameData.DUNGEONS, gate), "boss"), 0.0))
 
 static func awakenScale(d = null):
-	return ((1.0 + J.div(J.n((d.get("floor") if d is Dictionary else J.g(d, "floor"))), 50.0)) if J.t((d.get("tower") if d is Dictionary else J.g(d, "tower"))) else (1.0 + (J.n((d.get("set") if d is Dictionary else J.g(d, "set"))) * 0.2)))
+	return ((1.0 + J.div(J.n((d.get("floor") if d is Dictionary else J.g(d, "floor"))), 15.0)) if J.t((d.get("tower") if d is Dictionary else J.g(d, "tower"))) else (1.0 + (J.n((d.get("set") if d is Dictionary else J.g(d, "set"))) * 0.2)))
 
 static func awakenCost(it = null):
 	var d = J.gi(L_GameData.ITEM, ((it.get("id") if it is Dictionary else J.g(it, "id")) if (it is Array or it is Dictionary or (it and it == it)) else it))

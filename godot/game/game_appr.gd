@@ -458,7 +458,7 @@ static func apprFight(a = null, t = null, di = null):
 		var n = J.m_max_v([1.0, J.m_round((2.0 * J.n(k)))])
 		var key = (("t:" + J.s(J.gi(L_GameData.pick(L_GameData.TW_MOBS), 0.0))) if J.eq((t.get("k") if t is Dictionary else J.g(t, "k")), "climb") else J.gi(L_GameData.pick(J.g(J.gi(L_GameData.DUNGEONS, di), "mobs")), 0.0))
 		if J.t(J.gi(L_GameSkillsMarket.TROPHY, key)):
-			J.si(L_GameData.S.get("trophies"), key, J.add((J.gi(L_GameData.S.get("trophies"), key) if J.t(J.gi(L_GameData.S.get("trophies"), key)) else 0.0), n))
+			L_GameSkillsMarket.gainTrophy(key, n)
 			J.mc_push(bits, ((((J.s(n) + " ") + J.mc_replace(key, _RE0, "")) + " troph") + ("ies" if J.gt(n, 1.0) else "y")))
 		if (J.eq((t.get("k") if t is Dictionary else J.g(t, "k")), "farm") and J.lt(J.m_random(), J.add(J.add(APPR_BODY, (APPR_CRUEL if J.eq((a.get("t") if a is Dictionary else J.g(a, "t")), "cruel") else 0.0)), (0.25 if J.eq((a.get("p") if a is Dictionary else J.g(a, "p")), "rot") else 0.0)))):
 			var b = apprBody(a, di)

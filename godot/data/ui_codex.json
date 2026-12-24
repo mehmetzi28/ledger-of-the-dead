@@ -45,16 +45,8 @@
    "Reserve"
   ],
   [
-   "pit",
-   "The Bone Pit"
-  ],
-  [
    "scars",
    "Scars"
-  ],
-  [
-   "crypt",
-   "The crypt beneath"
   ],
   [
    "research",
@@ -98,11 +90,7 @@
   ],
   [
    "board",
-   "The Board"
-  ],
-  [
-   "valleypeople",
-   "The valley's people"
+   "The errand"
   ],
   [
    "dawn",
@@ -113,20 +101,8 @@
    "Gates"
   ],
   [
-   "valley",
-   "The valley"
-  ],
-  [
-   "villages",
-   "The villages"
-  ],
-  [
    "phyl",
    "The phylactery"
-  ],
-  [
-   "tower",
-   "Hell Tower"
   ],
   [
    "gear",
@@ -150,7 +126,7 @@
   ],
   [
    "trade",
-   "Commissions and black market"
+   "Black market"
   ],
   [
    "rooms",
@@ -162,7 +138,7 @@
   ],
   [
    "raids",
-   "Raids"
+   "Expeditions"
   ],
   [
    "rift",
@@ -177,16 +153,8 @@
    "Sieges"
   ],
   [
-   "bounties",
-   "Bounties"
-  ],
-  [
    "rival",
    "The Rival"
-  ],
-  [
-   "trials",
-   "Trials"
   ],
   [
    "titles",
@@ -281,18 +249,6 @@
     [
      "town",
      "the Embalmery and the grave garden"
-    ],
-    [
-     "villages",
-     "the villages"
-    ],
-    [
-     "valley",
-     "the valley's sites"
-    ],
-    [
-     "pit",
-     "the Pit's bodies"
     ]
    ]
   ],
@@ -301,7 +257,7 @@
    [
     [
      "trade",
-     "commissions and the black market"
+     "the black market"
     ],
     [
      "forge",
@@ -347,15 +303,11 @@
     ],
     [
      "raids",
-     "raids and expeditions"
+     "expeditions"
     ],
     [
      "sieges",
      "sieges"
-    ],
-    [
-     "crypt",
-     "raids on the crypt"
     ]
    ]
   ],
@@ -368,11 +320,7 @@
     ],
     [
      "board",
-     "the Board"
-    ],
-    [
-     "bounties",
-     "bounties"
+     "the errand"
     ]
    ]
   ],
@@ -412,10 +360,6 @@
   [
    "What are the endings?",
    [
-    [
-     "trials",
-     "the Trials"
-    ],
     [
      "endings",
      "the endings"
