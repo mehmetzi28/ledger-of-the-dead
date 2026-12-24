@@ -3974,11 +3974,12 @@ func _arrive_fx(at: Vector3) -> void:
 	_ring_pulse(at + Vector3(0, 0.07, 0), c, 1.6, 0.6)
 
 
-## Waits t seconds of real time, or less if the player clicked to skip the entrance.
+## Waits t seconds, whatever a stopped blow does to the world's time, or less if the player clicked to skip the entrance.
+## By the frames' own time, not the clock's: a film of the game (dev/film.gd) is drawn slower than it runs.
 func _iw(t: float) -> void:
-	var end := Time.get_ticks_msec() + int(t * 1000.0)
-	while Time.get_ticks_msec() < end and not _skip:
+	while t > 0.0 and not _skip:
 		await get_tree().process_frame
+		t -= get_process_delta_time() / maxf(Engine.time_scale, 0.01)
 
 
 func skip_intro() -> void:
