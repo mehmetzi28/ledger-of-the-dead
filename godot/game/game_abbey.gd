@@ -22,6 +22,7 @@ const L_GameRivalTrials = preload("res://game/game_rival_trials.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSiege2 = preload("res://game/game_siege2.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
+const L_GameTale = preload("res://game/game_tale.gd")
 const L_Scenes = preload("res://game/scenes.gd")
 @warning_ignore_restore("shadowed_global_identifier")
 
@@ -858,6 +859,7 @@ static func endingFix(g = null):
 	if g is Dictionary: g["inscriptions"] = (J.mc_slice(J.concat_all([J.to_array(J.new_obj("Set", [J.mc_filter((g.get("inscriptions") if g is Dictionary else J.g(g, "inscriptions")), _f3)]))]), 0.0, INSC_MAX) if J.call_static("Array", "isArray", [(g.get("inscriptions") if g is Dictionary else J.g(g, "inscriptions"))]) else [])
 	else: J.sk(g, "inscriptions", (J.mc_slice(J.concat_all([J.to_array(J.new_obj("Set", [J.mc_filter((g.get("inscriptions") if g is Dictionary else J.g(g, "inscriptions")), _f3)]))]), 0.0, INSC_MAX) if J.call_static("Array", "isArray", [(g.get("inscriptions") if g is Dictionary else J.g(g, "inscriptions"))]) else []))
 	L_GameLastPage.fix(g)
+	L_GameTale.fix(g)
 	var last_page := L_GameLastPage.kept_page(g.get("ending"))
 	var _f4 = func(e = null):
 		var _t5 = J.fcall(obj, [e])

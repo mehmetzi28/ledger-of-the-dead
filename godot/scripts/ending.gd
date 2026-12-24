@@ -111,6 +111,20 @@ func redraw() -> void:   # in another language
 
 # ------------------------------------------------------------------ what is so now
 func draw() -> void:
+	_clear(id != "" and beat >= ENDS[id].beats.size())
+	if id == "":
+		_draw_ask()
+	elif beat < ENDS[id].beats.size():
+		_line(_words_of(beat))
+		_next = next
+		_foot.add_child(PadS.keyed(_button("", next), T.call("Go on"), "Space", "X"))
+	else:
+		_draw_end()
+	_rise()
+
+
+## Takes the words away and lays the dark at the foot of the picture for the next ones. boxed: they stand on a panel.
+func _clear(boxed := false) -> void:
 	for c in _ui.get_children():
 		_ui.remove_child(c)
 		c.queue_free()
@@ -127,9 +141,8 @@ func draw() -> void:
 	shade.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	shade.offset_top = -330
 	_ui.add_child(shade)
-	var end: bool = id != "" and beat >= ENDS[id].beats.size()
 	_foot = VBoxContainer.new()
-	var hold: Container = PanelContainer.new() if end else MarginContainer.new()
+	var hold: Container = PanelContainer.new() if boxed else MarginContainer.new()
 	hold.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	hold.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	hold.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -139,14 +152,10 @@ func draw() -> void:
 	_foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ui.add_child(hold)
 	hold.add_child(_foot)
-	if id == "":
-		_draw_ask()
-	elif beat < ENDS[id].beats.size():
-		_line(_words_of(beat))
-		_next = next
-		_foot.add_child(PadS.keyed(_button("", next), T.call("Go on"), "Space", "X"))
-	else:
-		_draw_end()
+
+
+func _rise() -> void:
+	var hold: Control = _foot.get_parent()
 	hold.modulate.a = 0.0
 	hold.create_tween().tween_property(hold, "modulate:a", 1.0, 0.05 if main._test_run() or _sure != "" else 0.9)
 
@@ -226,7 +235,7 @@ func _line(txt: String) -> void:
 	l.add_theme_font_size_override("font_size", Gothic.TITLE)
 	l.add_theme_color_override("font_color", Gothic.BONE)
 	l.add_theme_constant_override("outline_size", 8)
-	l.custom_minimum_size.x = 1000
+	l.custom_minimum_size.x = 1180
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE

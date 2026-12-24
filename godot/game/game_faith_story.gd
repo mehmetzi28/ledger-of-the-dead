@@ -31,6 +31,7 @@ const L_GameScars = preload("res://game/game_scars.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameSpirit = preload("res://game/game_spirit.gd")
 const L_GameStory = preload("res://game/game_story.gd")
+const L_GameTale = preload("res://game/game_tale.gd")
 const L_GameTown2 = preload("res://game/game_town2.gd")
 const L_GameValley = preload("res://game/game_valley.gd")
 const L_GameWorkshop = preload("res://game/game_workshop.gd")
@@ -578,6 +579,7 @@ static func unlockStory(id = null, r = null):
 	if J.t(J.gi(L_GameData.S.get("story"), id)):
 		return false
 	J.si(L_GameData.S.get("story"), id, L_GameData.S.get("day"))
+	L_GameTale.written(J.s(id))
 	var m = ((("From the Ledger, \"" + J.s((st.get("t") if st is Dictionary else J.g(st, "t")))) + "\": ") + J.s((st.get("m") if st is Dictionary else J.g(st, "m"))))
 	if (r is Array or r is Dictionary or (r and r == r)):
 		J.mc_push((r.get("events") if r is Dictionary else J.g(r, "events")), {"m": m, "c": "story"})

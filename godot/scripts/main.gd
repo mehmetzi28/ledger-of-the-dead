@@ -59,6 +59,7 @@ const GuideS = preload("res://scripts/guide.gd")
 const NightS = preload("res://scripts/night.gd")
 const NightPick = preload("res://scripts/night_pick.gd")
 const EndingS = preload("res://scripts/ending.gd")
+const TaleS = preload("res://scripts/tale.gd")
 const PadS = preload("res://scripts/pad.gd")   # the controller
 const Saves = preload("res://scripts/saves.gd")   # C1: the save files on disk
 const SETTINGS_PATH := "user://settings.json"
@@ -154,6 +155,14 @@ func _ready() -> void:
 		await _ending_case(str(opts.get("page", "")), int(opts.get("beat", 0)))
 		await get_tree().create_timer(float(opts.get("wait", 2.5))).timeout
 		await _shot()
+	elif opts.has("shot") and opts.get("at") == "tale":
+		Bridge.start()
+		EndingS.Place.rush = 8.0
+		await _tale_case(str(opts.get("scene", "open")), int(opts.get("beat", 0)), str(opts.get("how", "won")))
+		await get_tree().create_timer(float(opts.get("wait", 2.5))).timeout
+		await _shot()
+	elif opts.has("smoke") and opts.has("tale"):
+		_tale_smoke.call_deferred()
 	elif opts.has("smoke") and opts.has("night"):
 		_night_smoke.call_deferred()
 	elif opts.has("smoke") and opts.has("pad"):
@@ -1363,13 +1372,14 @@ func _night_ui() -> void:
 # ----------------------------------------------------------------------- the last page (scripts/ending.gd)
 var _ending: EndingS
 
-func _ending_open() -> void:
+## tale: a scene of your own story instead ("due": the one that waits; an id: one you have seen, from the Story page).
+func _ending_open(tale := "") -> void:
 	if _ending != null:
 		return
 	_hide_banner()
 	_set_battle_ui(false)
 	_night_ui()
-	_ending = EndingS.new(self)
+	_ending = EndingS.new(self) if tale == "" else TaleS.new(self, "" if tale == "due" else tale)
 	add_child(_ending)
 	_veil.color.a = 1.0
 	_fade_veil(0.0, 1.2)
@@ -1801,6 +1811,9 @@ func _apply(res: Dictionary) -> void:
 		_save_soon()   # points spent, things bought, tips closed: Continue brings those back too
 	if state.get("say") is Dictionary:
 		_say(str(state.say.m), {"ok": OK, "bad": BAD}.get(str(state.say.c), BONE))
+	if state.has("tale") and (opts.has("tale") or not _test_run()):
+		_ending_open("due")
+		return
 	if state.get("lastpage", false) and (opts.has("ending") or opts.get("at") == "ending" or not _test_run()):   # the book lies open
 		_ending_open()
 		return
@@ -4112,6 +4125,52 @@ func _ending_case(page: String, beat := 0) -> void:
 		if beat > EndingS.ENDS[page].beats.size():   # one more: past the inscription, to the seals
 			_ending._unwritten = true
 			_ending.draw()
+
+
+## Dev: a scene of your own story in a real save, after `beat` of its lines. how: "won" or "broke", and with "red" "rend" or "rspare".
+func _tale_case(scene: String, beat := 0, how := "won") -> void:
+	await _load_file("res://tests/fixtures/saves/day101.json")
+	await _set_lang(_menu_lang)
+	var S_: Dictionary = load("res://game/game_data.gd").S
+	S_["tale"] = {"seen": [], "q": [scene], "how": {scene.trim_prefix("m"): how}}
+	S_["story"][how if scene == "red" else "rend"] = 90.0
+	S_["rival"]["name"] = "Isolde Vey"
+	opts["tale"] = "1"
+	await _press("tab", "gates")
+	for i in beat:
+		await get_tree().create_timer(float(opts.get("each", 2.0))).timeout
+		if opts.has("frames"):
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("%s%d.png" % [opts.frames, i])
+		await _ending.next()
+
+
+## --smoke --tale[ --lang=tr]: every scene, both ways, through the button on the screen: words, and the way back to town.
+func _tale_smoke() -> void:
+	Bridge.start()
+	EndingS.Place.rush = 40.0
+	var bad := []
+	for scene in TaleS.TALES:
+		for how in (["won", "broke"] if TaleS.TALES[scene].has("won") else (["rend", "rspare"] if scene == "red" else ["won"])):
+			await _tale_case(scene, 0, how)
+			var presses := 0
+			while _ending != null and presses < 9:
+				for f in 4:
+					await get_tree().process_frame
+				_night_words(_ending._ui, bad)
+				presses += 1
+				_ending._ui.find_children("*", "Button", true, false).filter(func(b): return not b.is_queued_for_deletion())[0].pressed.emit()
+				for f in 16:
+					await get_tree().process_frame
+			if _ending != null or busy or not arena.visible or not _sheet.visible:
+				bad.append("%s: no way back to town" % scene)
+			if not load("res://game/game_data.gd").S.tale.seen.has(scene):
+				bad.append("%s was not written down" % scene)
+	for b in bad:
+		printerr("SMOKE FAIL: " + b)
+	if bad.is_empty():
+		print("SMOKE OK")
+	_leave(0 if bad.is_empty() else 1)
 
 
 ## --smoke --ending[ --lang=tr]: all eight endings through the buttons on the screen: words, and the way back to town.

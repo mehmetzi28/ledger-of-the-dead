@@ -12,6 +12,7 @@ const L_GameNights = preload("res://game/game_nights.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GamePlaylog = preload("res://game/game_playlog.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
+const L_GameTale = preload("res://game/game_tale.gd")
 const L_Inside = preload("res://game/inside.gd")
 const L_Scenes = preload("res://game/scenes.gd")
 const L_UiIcons = preload("res://game/ui_icons.gd")
@@ -272,6 +273,8 @@ static func cmd(c: Dictionary) -> Dictionary:
 		"roster": return L_GameNights.roster(float(c.gate))
 		"go": return {"ok": L_GameNights.begin(float(c.gate), c.who, str(c.get("key", "")), c.get("pack", []))}
 		"lastpage": return L_GameLastPage.scene()
+		"tale": return L_GameTale.scene(str(c.get("scene", "")))
+		"told": return {"ok": L_GameTale.told(str(c.scene))}
 		"lastword": return {"ok": L_GameLastPage.choose(str(c.page))}
 		"keep":
 			L_GameData.S.night["walk"] = str(c.walk)
