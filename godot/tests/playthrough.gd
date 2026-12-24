@@ -95,6 +95,7 @@ static func _top():
 				return null
 			if (J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town") and (not J.eq((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), lastDay))):
 				lastDay = (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))
+				L_GameNights.fix(L_GameData.S)
 				J.fcall(L_GamePlayer.save, [])
 				var before = J.fcall(canon, [L_GameData.S])
 				L_GameData.S = null
@@ -167,6 +168,14 @@ static func _top():
 							g = i
 							pass
 						pass
+					var di := float(L_GameNights.next_gate())
+					if L_GameNights.can(di):   # nights are walked elsewhere (dev/night_bot.gd): this one is simply won
+						L_GameNights.begin(di, L_GameNights.roster(di).who.slice(0, 4).map(func(m): return m.uid))
+						if J.t(L_GameData.S.get("night")):
+							L_GameNights.finish({"over": "won", "loot": 10.0, "dead": [], "taken": [], "hold": {}})
+							continue
+					g = minf(g, float(L_GamePhasesTown.topGate()))
+					while not L_GameNights.run_open(g): g -= 1.0
 					L_GameRuns.startRun(g)
 					pass
 				if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "town"):

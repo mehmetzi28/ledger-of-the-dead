@@ -370,3 +370,47 @@ static func _top() -> void:
 			J.fcall(ok, [s.over != "", "night %d never ended" % n])
 			ends[s.over] = true
 		J.fcall(ok, [ends.has("won") and ends.has("fell") and ends.has("locked"), "random nights end in every way: %s" % [ends.keys()]])])
+	J.fcall(test, ["The campaign goes by night: a run teaches the Warren, a night wins it, and only then the next gate and its runs open", func():
+		L_GameModes.newGameMode("normal")
+		var S_: Dictionary = L_GameData.S
+		J.fcall(ok, [S_.kept.is_empty()])
+		S_.player.lvl = 9.0
+		S_.watches = 3.0
+		J.fcall(ok, [not L_GameNights.open(0.0) and L_GameNights.run_open(0.0), "the first way into the Warren is a run"])
+		J.fcall(ok, [J.t(L_GameAbbey.gateLocked(1.0)), "the level alone does not open the Crypt"])
+		J.fcall(eq, [L_GamePhasesTown.topGate(), 0.0])
+		L_GameRuns.gateCleared({"di": 0.0, "events": []})
+		J.fcall(ok, [L_GameNights.can(0.0) and not L_GameNights.kept(0.0) and J.t(L_GameAbbey.gateLocked(1.0)), "a run is not enough"])
+		J.fcall(eq, [L_UiPanels.nextObjective().t, "Win the Rat Warren by night."])
+		var win := func(di: float, over: String):
+			S_.watches = 1.0   # two of the day's runs are behind you
+			S_.army = [J.fcall(J.g(h, "mkMinion"), [{"uid": 71.0, "nick": "Mott"}])]
+			J.fcall(ok, [L_GameNights.begin(di, [71.0]), "with the last watch"])
+			L_GameNights.finish({"over": over, "loot": 0.0, "dead": [], "taken": [], "hold": {}})
+		var day: float = S_.day
+		win.call(0.0, "home")
+		J.fcall(eq, [S_.day, day + 1.0, "the night ends the day"])
+		J.fcall(ok, [not L_GameNights.kept(0.0), "to come home is not to win"])
+		win.call(0.0, "won")
+		J.fcall(ok, [L_GameNights.kept(0.0) and not J.t(L_GameAbbey.gateLocked(1.0))])
+		J.fcall(ok, [S_.notices.any(func(n): return J.s(n.m).contains("The way to the Sunken Crypt is open"))])
+		J.fcall(eq, [L_GamePhasesTown.topGate(), 1.0])
+		S_.watches = 3.0
+		L_GameRuns.startRun(1.0)
+		J.fcall(eq, [S_.mode, "town", "no runs into the Crypt while its Warden stands"])
+		win.call(1.0, "won")
+		S_.watches = 3.0
+		L_GameRuns.startRun(1.0)
+		J.fcall(eq, [S_.mode, "battle"])
+		L_GameRuns.returnTown()
+		S_.mode = "town"
+		J.sk(S_.ti, "clr", {"5": 1.0})
+		J.fcall(ok, [J.t(L_GamePlayer.startNGP()), "New Game+"])
+		J.fcall(ok, [L_GameData.S.kept.is_empty(), "every keeper stands again"])
+		J.fcall(ok, [J.t(L_GameAbbey.gateLocked(1.0))])
+		L_GameModes.newGameMode("iron")
+		L_GameData.S.player.lvl = 9.0
+		J.fcall(ok, [not L_GameNights.leads() and not J.t(L_GameAbbey.gateLocked(1.0)) and L_GameNights.run_open(1.0), "Ironman has no nights: runs win its gates"])
+		var old = L_GamePlayer.normalizeSave({"v": 2.0, "player": {"lvl": 9.0}, "ti": {"clr": {"0": 1.0, "1": 1.0}}})
+		J.fcall(ok, [old.kept.size() == 2 and old.kept.has("0") and old.kept.has("1"), "an older save keeps the gates it cleared"])
+		J.fcall(J.g(h, "fresh"), [5.0])])

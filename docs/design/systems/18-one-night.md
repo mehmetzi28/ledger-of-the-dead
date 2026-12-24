@@ -146,9 +146,14 @@ nothing to press: it fades by itself.
 
 ## In your own game
 
-- **Go down tonight** stands on the gate's panel in place of Enter: on Normal, not cursed, not in Ironman, and in the
-  Warren after its first clear (the guide leads the first run). It needs all three watches and takes them. Hard and up,
-  cursed gates and Sweep are still runs.
+- **The campaign goes by night, the days are runs** (Mehmet, Dec 24; `L_GameNights`: `S.kept`, `waits_for`, `run_open`,
+  `next_gate`). A keeper falls for good only at night. That opens the next gate, once you have its level, and the won gate
+  for classic runs by day, with Hard and up, curses and Sweep. The Warren is run once first, where the guide teaches
+  fighting, and then won by night. The next gate of the campaign carries a lit lantern on the gates page and is the "Next
+  objective". New Game+ stands every keeper up again. Ironman has no nights: there a run wins a gate, as before. An older
+  save keeps every gate it had cleared.
+- **Go down tonight** stands on the gate's panel, alone while its keeper stands, beside Enter afterwards. A night begins
+  with any watch left and ends the day, so a day holds up to two runs and a night. It pays about what two runs would.
 - **Up to four of your army go** (`night_pick.gd`). What each can do follows its role: vanguards speak, strikers dig,
   menders bless, the rest hear, and so do rats and hounds. Bonded pairs are friends, the others are paired two by two;
   one of them carries the gate's wish.
@@ -242,7 +247,7 @@ In the Abbey, 24 nights a plan on its own trial: always by the story, 30% with t
 time; the porch takes 5 turns, the library 8.8, the shaken Hunger 9.2. In saved games (10 nights) the story wins 7 on day 26 and 10 on
 day 101, force never; a won night brings about 1,500 and 5,100 gold. Neither save has the Abbey's keys, so the bot and the smoke run open it.
 
-In saved games (`"save":"day26"` or `"day101"`, 12 nights a plan): by the story the Warren is won 12 and 11 times of 12, the
+Measured while a night still paid what three runs do (now two): in saved games (`"save":"day26"` or `"day101"`, 12 nights a plan): by the story the Warren is won 12 and 11 times of 12, the
 Crypt 7 and 9; by force the Warren 5 and 11, the Crypt 0 and 2. A won night brings about 1,600 gold on day 26 and 3,600
 to 4,000 on day 101, against 2,900 and 4,700 for a day of three runs in the deepest gate. The
 Cathedral by the story (10 nights each): won 10 on day 26 and 9 on day 101, for about 1,900 and 4,100 gold; by force never.

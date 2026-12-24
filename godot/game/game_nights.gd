@@ -14,7 +14,6 @@ const L_GameModes = preload("res://game/game_modes.gd")
 const L_GameNight = preload("res://game/game_night.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
-const L_GameProgression = preload("res://game/game_progression.gd")
 const L_GameRace = preload("res://game/game_race.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
@@ -27,11 +26,12 @@ const L_GameStory = preload("res://game/game_story.gd")
 ## S.night, while one is walked: {di, ids: {name on the walk: the minion's uid}, walk: the walk as the client wrote it
 ## down, r: the night's run, seed, n, lost}. Everyone stays in S.army; only a fight takes the others out of it.
 ## S.hold: gate -> {what stands in the room: {m: the minion who holds it, day: since when}}.
+## S.kept: gate -> the day its keeper fell by night, in this New Game+ too. No S.kept (Ironman) means no nights lead the campaign.
 ## S.below: gate -> the minions left down there. S.nights: gate -> how many nights were walked in it.
 
 const START := 4            # who goes down with you; bodies raised below come on top
-const CLEARS := 3.0         # a night stands for the three runs of a day
-const DAY_XP := 0.25        # of a level, whichever gate it was
+const CLEARS := 2.0         # a night pays what two runs would
+const DAY_XP := 0.17        # of a level, whichever gate it was
 const LVL_ABOVE := 2.0      # foes above the gate's own level
 const LVL_BEHIND := 4.0     # and never further than this behind yours
 const BOSS_ABOVE := {"strong": 9.0, "weak": 2.0}
@@ -59,21 +59,67 @@ const WANT := {0: {"vats": "I know that smell. I worked the vats once. Take me t
 static var home: Array = []   # those who are not in the fight
 
 
+# ------------------------------------------------------------------ the campaign goes by night
+## A keeper falls for good only at night: that opens the next gate, and the gate itself for the day's runs.
+static func leads() -> bool:
+	return L_GameData.S.get("kept") is Dictionary
+
+
+static func kept(di) -> bool:
+	return not leads() or L_GameData.S.kept.has(J.s(di))
+
+
+## The first gate whose keeper still stands, or -1.
+static func next_gate() -> int:
+	for i in int(L_GameData.GATE_N):
+		if not kept(float(i)):
+			return i
+	return -1
+
+
+## The gate whose keeper must fall before this one opens, or -1. The abbey has its own keys.
+static func waits_for(di) -> int:
+	return int(di) - 1 if J.n(di) > 0.0 and J.n(di) < J.n(L_GameData.GATE_N) and not kept(J.n(di) - 1.0) else -1
+
+
+## Whether the day's runs may go there. The Warren is open from the start: a run teaches how to fight.
+static func run_open(di) -> bool:
+	return J.n(di) == 0.0 or kept(di)
+
+
+## An older save, from when a run was enough, or a new campaign.
+static func fix(g: Dictionary) -> void:
+	if J.t(g.get("iron")):
+		g.erase("kept")
+	elif not g.get("kept") is Dictionary:
+		g["kept"] = {}
+		var ti = g.get("ti")
+		var clr = ti.get("clr") if ti is Dictionary else null
+		for i in L_GameData.DUNGEONS.size():
+			if J.t(J.gi(clr, float(i))):
+				g.kept[J.s(float(i))] = 1.0
+
+
+static func _keep(di: float, lines: Array) -> void:
+	if not leads() or kept(di):
+		return
+	L_GameData.S.kept[J.s(di)] = L_GameData.S.day
+	var nm := J.s(L_GameData.DUNGEONS[int(di)].name)
+	lines.append(["The " + nm.trim_prefix("The ") + " is yours: you can run it by day now.", "ok"])
+	if di + 1.0 < J.n(L_GameData.GATE_N):
+		lines.append(["The way to the " + J.s(L_GameData.DUNGEONS[int(di) + 1].name).trim_prefix("The ") + " is open, from level " + J.s(L_GameData.RK[int(di) + 1].unlock) + ".", "ok"])
+
+
 # ------------------------------------------------------------------ may you, and who
-## Which gates can be walked by night. The Warren's first clear is still a run: the guide leads a new player through it.
+## Which gates can be walked by night: all, once a run has cleared the Warren, where the guide leads a new player.
 static func open(di) -> bool:
 	return WANT.has(int(di)) and not J.t(L_GameModes.ironOn()) and (J.gt(di, 0.0) or J.gt(L_GamePlayer.T_("clrN0"), 0.0))
 
 
 static func can(di) -> bool:
 	var S_: Dictionary = L_GameData.S
-	return open(di) and S_.mode == "town" and not J.t(S_.get("night")) and J.ge(S_.watches, whole_day()) and not J.t(L_GameAbbey.gateLocked(di)) \
+	return open(di) and S_.mode == "town" and not J.t(S_.get("night")) and J.gt(S_.watches, 0.0) and not J.t(L_GameAbbey.gateLocked(di)) \
 		and J.t(L_GameMap.mapCan(L_GameMap.gateNode(di)))
-
-
-## The watches of a day on which none was spent yet (a pact may take one).
-static func whole_day() -> float:
-	return J.n(L_GameData.WATCHES) - J.n(L_GameProgression.pactWatch())
 
 
 static func holds(di) -> Dictionary:
@@ -327,9 +373,9 @@ static func gone(id: String) -> void:
 
 
 # ------------------------------------------------------------------ and home
-## How much gold one point of loot is worth: a good night brings home about what the day's three runs would.
+## How much gold one point of loot is worth: a good night brings home about what two of the day's runs would.
 static func worth() -> float:
-	return 2.4 * J.n(L_GameForge.softLv(L_GameData.S.player.lvl))
+	return 1.6 * J.n(L_GameForge.softLv(L_GameData.S.player.lvl))
 
 
 ## A held room pays at dawn.
@@ -425,6 +471,7 @@ static func finish(e: Dictionary) -> void:
 		var xp := maxf(J.n(L_GameRuns.gateCleared(r)) * CLEARS, J.m_round(DAY_XP * J.n(L_GameData.need__f(S_.player.lvl)))) + J.n(r.pending)
 		r["gained"] = J.n(r.gained) + xp
 		r["ups"] = J.n(r.ups) + J.n(L_GamePlayer.addXp(xp))
+		_keep(di, lines)
 	elif how == "home":
 		r["fled"] = true
 	for m in S_.army:

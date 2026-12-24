@@ -32,6 +32,7 @@ const L_GameMap = preload("res://game/game_map.gd")
 const L_GameModes = preload("res://game/game_modes.gd")
 const L_GameNemesis = preload("res://game/game_nemesis.gd")
 const L_GameNight = preload("res://game/game_night.gd")
+const L_GameNights = preload("res://game/game_nights.gd")
 const L_GamePacing = preload("res://game/game_pacing.gd")
 const L_GamePantheon = preload("res://game/game_pantheon.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
@@ -416,7 +417,7 @@ static func startTower(f = null):
 	L_GameData.spawnFloor()
 
 static func startRun(di = null):
-	if (((((not J.eq(L_GameData.S.get("mode"), "town")) or J.le(L_GameData.S.get("watches"), 0.0)) or not J.t(J.gi(L_GameData.RK, di))) or J.t(L_GameAbbey.gateLocked(di))) or not J.t(L_GameMap.mapCan(L_GameMap.gateNode(di)))):
+	if (((((not J.eq(L_GameData.S.get("mode"), "town")) or J.le(L_GameData.S.get("watches"), 0.0)) or not J.t(J.gi(L_GameData.RK, di))) or J.t(L_GameAbbey.gateLocked(di)) or not L_GameNights.run_open(di)) or not J.t(L_GameMap.mapCan(L_GameMap.gateNode(di)))):
 		return null
 	L_GameMap.mapGo(L_GameMap.gateNode(di))
 	var _o1 = L_GameData.S

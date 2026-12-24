@@ -2650,6 +2650,7 @@ static func _top():
 			if n_20 is Dictionary: n_20["arch"] = 1.0
 			else: J.sk(n_20, "arch", 1.0)
 			L_GameRuns.returnTown()
+			L_GameNights.fix(L_GameData.S)
 			J.fcall(L_GamePlayer.save, [])
 			var a_7 = J.call_static("JSON", "stringify", [L_GameData.S])
 			L_GameData.S = null

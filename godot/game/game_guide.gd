@@ -11,6 +11,7 @@ extends RefCounted
 const J = preload("res://game/j.gd")
 const L_GameData = preload("res://game/game_data.gd")
 const L_GameFaithStory = preload("res://game/game_faith_story.gd")
+const L_GameNights = preload("res://game/game_nights.gd")
 const L_GamePacing = preload("res://game/game_pacing.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
@@ -23,6 +24,7 @@ const L_UiScreens = preload("res://game/ui_screens.gd")
 
 ## Which buttons a tip points at, first found first. A pointer names a button by its press: "a:k", or "a:*" for any k.
 const POINT := {
+	"g_night": ["nightpick:0", "gpick:0"],
 	"stats": ["alloc:constitution", "alloc:*"],
 	"battle": ["act:siphon", "act:strike"],
 	"raise": ["raise:*", "raisebest:*"],
@@ -109,6 +111,9 @@ static func _top() -> void:
 		{"id": "g_army", "at": "town", "t": "Your army",
 			"m": "The dead you raise wait on The Army page, each with its card, its trait and whether it stands in the front or the back row. Front rows take the blows.",
 			"when": func(): return (_S().get("army", []) as Array).size() > 0 and not _seen("army")},
+		{"id": "g_night", "at": "town", "t": "Now go down by night",
+			"m": "A run brings home gold, bodies and levels. Its keeper falls for good only at night. You choose four, take one light, and walk the gate room by room. That opens the next gate. A night can wait until your last watch, and it ends the day.",
+			"when": func(): return L_GameNights.leads() and L_GameNights.next_gate() == 0 and L_GameNights.open(0.0)},
 		{"id": "g_watch", "at": "town", "t": "Watches and days",
 			"m": "A day has %d watches, the candles at the top. Entering a gate or the Tower burns one; when the last is spent the day ends. Rest until dawn ends it early, and every dawn brings a new daily quest." % int(L_GameData.WATCHES),
 			"when": func(): return J.n(_S().get("watches", 0)) < J.n(L_GameData.WATCHES)},
@@ -207,7 +212,7 @@ static func intro_lines() -> Array:
 		["atk", "Fight in the gates", "Each gate is a few rooms of foes and a boss. Choose a target, then Strike, Siphon or Ward; the foes answer."],
 		["raise", "Raise what you kill", "Every fallen foe leaves a body. Raise it and it fights for you from the next room on."],
 		["town", "Grow between runs", "Come home to spend stat and skill points, buy potions and gear, and later build up the necropolis."],
-		["day", "Days and watches", "A day has a few watches; a gate run burns one. The gates grow harder, and so do you."],
+		["day", "Days and watches", "A gate run burns one of the day's watches. A night ends the day, and only a night wins a gate for good and opens the next."],
 	]
 
 
@@ -225,7 +230,7 @@ static func _step() -> Dictionary:
 	var point: Array = STEP_POINT[first]
 	if first >= STEP_GATES:
 		var g := _next_gate()
-		point = ["enter:%d" % g, "gpick:%d" % g] + (["enter:%d" % (g - 1)] if g > 0 else []) + point   # sealed by level: the one before it
+		point = ["enter:%d" % g, "nightpick:%d" % g, "gpick:%d" % g] + (["enter:%d" % (g - 1)] if g > 0 else []) + point   # sealed by level: the one before it
 	return {"i": first, "done": done, "n": steps.size(), "t": str(steps[first][0]), "m": str(steps[first][2]),
 		"point": point}
 
@@ -234,6 +239,8 @@ static func _step() -> Dictionary:
 static func _next_gate() -> int:
 	var ti = _S().get("ti")
 	var clr = ti.get("clr") if ti is Dictionary else null
+	if L_GameNights.leads() and clr is Dictionary and L_GameNights.next_gate() >= 0:   # it goes on by night
+		return L_GameNights.next_gate()
 	for i in 6:
 		if not J.t(J.gi(clr, float(i)) if clr != null else null):
 			return i

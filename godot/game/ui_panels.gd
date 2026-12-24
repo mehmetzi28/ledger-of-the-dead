@@ -22,6 +22,7 @@ const L_GameGateRules = preload("res://game/game_gate_rules.gd")
 const L_GameMakes = preload("res://game/game_makes.gd")
 const L_GameMap = preload("res://game/game_map.gd")
 const L_GameModes = preload("res://game/game_modes.gd")
+const L_GameNights = preload("res://game/game_nights.gd")
 const L_GamePantheon = preload("res://game/game_pantheon.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePhyl = preload("res://game/game_phyl.gd")
@@ -728,9 +729,13 @@ static func nextObjective():
 	var _f5 = func(_D_ = null, i_2 = null):
 		return ((not J.t(J.fcall(clr[0], [i_2]))) if J.t(J.lt(i_2, L_GameData.GATE_N)) else J.lt(i_2, L_GameData.GATE_N))
 	var ng = J.mc_findIndex(L_GameData.DUNGEONS, _f5)
+	var by_night: bool = L_GameNights.leads() and J.t(J.fcall(clr[0], [0.0])) and L_GameNights.next_gate() >= 0   # the campaign goes on down there, not in a run
+	if by_night: ng = float(L_GameNights.next_gate())
 	if J.ge(ng, 0.0):
 		var D__1 = J.gi(L_GameData.DUNGEONS, ng)
-		var rec = J.m_max_v([J.g(J.gi(L_GameData.RK, ng), "unlock"), L_GameData.tierRec(ng, 0.0)])
+		var rec = J.g(J.gi(L_GameData.RK, ng), "unlock") if by_night else J.m_max_v([J.g(J.gi(L_GameData.RK, ng), "unlock"), L_GameData.tierRec(ng, 0.0)])
+		if by_night and J.ge(P_.lvl, rec):
+			return J.fcall(o, ["Win the " + J.s(D__1.name).trim_prefix("The ") + " by night.", "Gates", "gates|open"])
 		if J.ge((P_.get("lvl") if P_ is Dictionary else J.g(P_, "lvl")), rec):
 			return J.fcall(o, [(((("Clear the " + J.s((D__1.get("name") if D__1 is Dictionary else J.g(D__1, "name")))) + " (recommended Lv ") + J.s(rec)) + ")."), "Gates", "gates|open"])
 		var pre = (((("Grow stronger for the " + J.s((D__1.get("name") if D__1 is Dictionary else J.g(D__1, "name")))) + " (recommended Lv ") + J.s(rec)) + "): ")
