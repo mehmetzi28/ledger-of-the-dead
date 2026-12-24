@@ -177,7 +177,7 @@ and weather. Master, music, effects and ambience levels are on the Options panel
 By default every fighter is a 3D body built in `scripts/model.gd`, from the creature's own description in the rules
 (its material and colour in `MAT`, its role, its rank). The **Models / Paintings** choice on the Options panel (or
 `--figures=paintings`) swaps in the game's own paintings on cards instead. Your dead are bleached toward bone and their
-eyes burn green; the foes' eyes burn red. `--shot=PATH --zoom=SIZE,X,Z` takes a close look for checking them. `--turn=YAW[,TILT]` shows it with the camera turned. `--stay=SECS` (with `--at=town`) waits that long
+eyes burn green; the foes' eyes burn red. `--shot=PATH --zoom=SIZE,X,Z` takes a close look for checking them. `--turn=YAW[,TILT]` shows it with the camera turned. `--room=N` puts a fight in the gate's Nth room (from 0; 3 is the boss's). `--stay=SECS` (with `--at=town`) waits that long
 before the picture, so the walkers have moved.
 
 ## The look

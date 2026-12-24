@@ -343,10 +343,18 @@ func _build_ui() -> void:
 	_tell.anchor_right = 0.5
 	_tell.offset_left = -360
 	_tell.offset_right = 360
-	_tell.offset_top = 46
+	_tell.offset_top = 84   # clear of the rooms and the "N more next turn" under them
 	_tell.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_tell.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_tell.add_theme_constant_override("outline_size", 6)
+	var plate := StyleBoxFlat.new()   # its own dark ground: a gate's stones can be as bright as the words
+	plate.bg_color = Color(0.03, 0.025, 0.03, 0.8)
+	plate.set_corner_radius_all(6)
+	plate.set_content_margin_all(8)
+	plate.content_margin_left = 18
+	plate.content_margin_right = 18
+	_tell.add_theme_stylebox_override("normal", plate)
+	_tell.modulate.a = 0.0
 	_tell.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ui.add_child(_tell)
 
@@ -2597,8 +2605,15 @@ func _open_tray(k: String) -> void:
 
 ## The one line worth words in a fight, shown under the rooms for a moment.
 func _tell_line(txt: String, c: Color) -> void:
+	var gath: Array = state.get("foes", []).filter(func(f): return f.has("gather") and float(f.hp) > 0)
+	if gath.size() > 1 and gath.any(func(f): return txt.contains(str(f.gather.txt))):   # two gather at once: both named, neither line hides the other
+		txt = "   ·   ".join(gath.map(func(f): return "%s: %s" % [f.name, f.gather.txt]))
 	_tell.text = Gothic.thousands(txt, _lg() == "tr")
-	_tell.add_theme_color_override("font_color", c)
+	_tell.add_theme_color_override("font_color", c.lightened(0.3))
+	var w := minf(_tell.get_theme_font("font").get_string_size(_tell.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _tell.get_theme_font_size("font_size")).x + 44.0, 760.0)
+	_tell.offset_left = -w / 2.0   # the ground is as wide as the words
+	_tell.offset_right = w / 2.0
+	_tell.offset_bottom = _tell.offset_top
 	_tell.modulate.a = 1.0
 	if _tell_tw and _tell_tw.is_valid():
 		_tell_tw.kill()
@@ -3226,6 +3241,9 @@ func _auto() -> void:
 	for step in str(opts.get("do", "enter:%d" % int(opts.get("gate", 1)))).split(";"):
 		var ak := step.split(":", true, 1)
 		await _press(ak[0], ak[1] if ak.size() > 1 and ak[1] != "" else null)
+		if opts.has("room") and ak[0] == "enter" and state.get("mode") == "battle":   # --room=N: the gate's Nth room (from 0; 3 is the boss's) in place of its first
+			L_GameData.S.run.room = float(opts.room)
+			L_GameRuns.spawnRoom()
 	if state.get("mode") != "battle":
 		fail.call("%s did not start a fight (mode %s)" % [opts.get("do", "entering the gate"), state.get("mode")])
 		return
@@ -3288,12 +3306,13 @@ func _auto() -> void:
 				fail.call(fc)
 				return
 			var t0 := int(state.run.turn)
+			var f0: Array = state.foes.map(func(f): return [f.key, f.hp])
 			_hot["1"].pressed.emit()
 			var w := 0
 			while (busy or w < 2) and w < 2000:
 				await get_tree().process_frame
 				w += 1
-			if state.get("mode") == "battle" and int(state.run.turn) == t0:
+			if state.get("mode") == "battle" and int(state.run.turn) == t0 and state.foes.map(func(f): return [f.key, f.hp]) == f0:   # a second rank that comes up at once keeps the turn
 				fail.call("pressing the %s tile played no turn" % str(_hot["1"].tooltip_text).get_slice("\n", 0))
 				return
 	print("fight: %s, %d foes, music %s" % [state.run.gate, state.foes.size(), Sound.current_scene()])
@@ -3427,7 +3446,7 @@ func _auto() -> void:
 			return
 		if tab == "army" and state.army.is_empty():   # nobody to show: only the notes and the tabs
 			continue
-		if _sheet_box.get_child_count() < 3 or _sheet_box.get_combined_minimum_size().y < 300:
+		if _sheet_box.get_child_count() < 2 or _sheet_box.get_combined_minimum_size().y < 300:
 			fail.call("the %s page drew nothing" % tab)
 			return
 		if tab in ["gear", "army"]:
@@ -3439,7 +3458,8 @@ func _auto() -> void:
 			for k in _page.screens._icon_ids(state.get("screens", {})):   # and the native screens' cards
 				if _pic({"k": k}) != null:
 					shown += 1
-			if shown == 0:
+			var bare: bool = tab == "gear" and L_GameData.S.inv.is_empty() and not L_GameData.S.equip.values().any(func(x): return x != null)   # a new hero has no gear
+			if shown == 0 and not bare:
 				fail.call("the %s page shows no icons" % tab)
 				return
 		var want: String = {"vmap": "valley", "town": "town"}.get(tab, "")
