@@ -37,24 +37,24 @@ a campaign is measured with `"nights":"fair"`; every older table is of the campa
 
 The bot now goes down at night ([`night_walker.gd`](../../godot/dev/night_walker.gd)): for the campaign's next gate when it has its level, else every
 third day into the hardest gate it has won. It learns a gate as it goes and burns the nameless first, its own when it is nearly dark.
-"No nights" is the old campaign on the same seeds. "Before" already has the new hunter, gold and drops, but still pays the old XP.
+"No nights" is the old campaign on the same seeds. "Before" already has the new hunter, gold and drops, but still pays the old XP; "final" has every number below.
 
-| Band | Target | No nights (4 bots) | Before (12 bots) | After (12 bots) | Met? |
+| Band | Target | No nights (4 bots) | Before (12 bots) | Final (8 bots) | Met? |
 |---|---|---|---|---|---|
-| Full clears | 1-3 over market | 90% | 87% | 87% (E 89, D 82, C 80, B 74, A 78, S 96, SS 95) | 3 under the old campaign |
-| Tower full | ~85-90 | 86.5 | 84.6 | 86.8 | yes |
-| Hero level, days 41-50 / day 100 | as without nights | 28.1 / 55 | 25.5 / 52.8 | 26.5 / 54.1 | near |
-| Sieges held | 80-87% | 88% of 33 | 69% of 96 | 75% of 97 (t1 88, t2 71, t3 55, t4 80), then eased, see below | near |
-| Rival won | 65-75% | 86% | 56% | 79%, then a step back | near |
-| Abbey opened | about half | 3 of 4 (day 98) | 1 of 12 | 3 of 12 (days 91-98) | late |
-| Gold in the evening, days 81-100 | 10-20k | about 12k | 10.5k | 10.5k | yes |
-| Expedition nights held | 75-80% | 80% | 81% | 81% | 1 over |
+| Full clears | 1-3 over market | 90% | 87% | 88% (E 89, D 80, C 79, B 74, A 76, S 97) | 2 under the old campaign |
+| Tower full | ~85-90 | 86.5 | 84.6 | 87.0 | yes |
+| Hero level, days 41-50 / day 100 | as without nights | 28.1 / 55 | 25.5 / 52.8 | 26.5 / 55.4 | near |
+| Sieges held | 80-87% | 88% of 33 | 69% of 96 | 82% of 65 (t1 83, t2 81, t3 81, t4 71) | yes |
+| Rival won | 65-75% | 86% | 56% | 68% | yes |
+| Abbey opened | about half | 3 of 4 (day 98) | 1 of 12 | 6 of 8 by the end of day 100, but only 1 in time to go in (day 84) | late |
+| Gold in the evening, days 81-100 | 10-20k | about 12k | 10.5k | 10.9k | yes |
+| Expedition nights held | 75-80% | 80% | 81% | 79% | yes |
 
 **A night has to teach what two runs do.** It paid the gold of two runs but the XP of 1.1 to 1.6, and by day 50 the army had less than half the
 attack of the same game without nights. That, not the sieges themselves, lost the sieges. `DAY_XP` 0.17 -> 0.3 closes most of the gap. What is left is the
-price of nights (about one of yours lost or burned and one left below each time), so the weak end was eased: `STIER_K` 1.2/2.8/5 -> 0.85/2.2/4.3
-for the first three tiers, `RIVAL_BASE` 0.17 -> 0.14. The last step of both (from 2.6/5 and 0.13) came after the table and was weighed on its saves: tier 2
-from 71 to 85%, tier 3 from 63 to 73%.
+price of nights (about one of yours lost or burned and one left below each time), so the weak end was eased: `STIER_K` 1.2/2.8/5 -> 0.8/1.9/4.1
+for the first three tiers, `RIVAL_BASE` 0.17 -> 0.14, `ABBEY_TOWER` 86 -> 84. It took three steps on the same seeds (sieges 75%, 76%, 82%); the tables below are from
+the first of them (12 bots), and nothing that a night uses changed after it.
 
 **How the campaign goes.** The keepers fall on day 1, 5, 14, 24, 33 and 44 (median; at level 3, 6, 10, 15, 19, 25), so the gates still open at the
 pace of their levels.
@@ -419,7 +419,7 @@ Open problems first; the B-numbers are named by the roadmap.
 | `DIFF.armor[]`, `DIFF.foeAtk[]` | `game_data.gd` | Living foes only: fight length and danger per gate |
 | `DIFF.xpBase`, `DIFF.xpExp`, `DIFF.farm*` | `game_data.gd` | Leveling pace, farming falloff |
 | `REC_BASE`, `REC_AT`, `REC_TIER`, `REC_TIER_GATE` | `game_data.gd` | The advice shown to players (re-measure when the drift test fails); the B gate's own tier shares (R102) |
-| `PAGE_STEP`, `PAGE_CHANCE`, `ABBEY_TOWER`, `ABBEY_PAGES` | `game_faith_story.gd`, `game_abbey.gd` | When torn pages come (level 2 + 2i, R102) and what the abbey's deep key asks (Tower floor 86, C2) |
+| `PAGE_STEP`, `PAGE_CHANCE`, `ABBEY_TOWER`, `ABBEY_PAGES` | `game_faith_story.gd`, `game_abbey.gd` | When torn pages come (level 2 + 2i, R102) and what the abbey's deep key asks (Tower floor 84, round 8) |
 | `HEAT` | `game_gate_rules.gd` | Hard / Brutal / Nightmare foe and reward multipliers |
 | `TW` | `game_data.gd` | Tower growth, armor, attack |
 | `RIFT_*` | `game_skills_market.gd` | Rift depth scaling and drops |
@@ -441,7 +441,7 @@ Open problems first; the B-numbers are named by the roadmap.
 | Capstone and pact constants | `game_progression.gd` | Paths and New Game+ |
 | `NGP_FOE`, `NGP_REWARD`, `REC_NGP`, `ASC_*` | `game_data.gd`, `game_asc.gd` | Foe growth per ascension level (+15%), rewards (+20%, R106), how far the advice moves with it (.35, R106), and each rule's cost and reward |
 | `NGP_GATE`, `NGP_MATCH` | `game_data.gd` | R106: each gate's share of that growth (Warren .35, Crypt .7) and the share of fights built from the hero's level (sieges, the rival: 0) |
-| `STIER_K`, `SIEGE_RISE`, `SIEGE_RISE_AT`, `STIER_PAY`, `STIER_NOTICE` | `game_siege2.gd` | Siege tier strength (0.85/2.2/4.3/4.7/3.2 since round 8, times 6% a level from 8 to 32 past the hardest gate) and pay; the deeds that count as held sieges (R102) |
+| `STIER_K`, `SIEGE_RISE`, `SIEGE_RISE_AT`, `STIER_PAY`, `STIER_NOTICE` | `game_siege2.gd` | Siege tier strength (0.8/1.9/4.1/4.7/3.2 since round 8, times 6% a level from 8 to 32 past the hardest gate) and pay; the deeds that count as held sieges (R102) |
 | `CR_POW`, `CR_GAP`, `CR_TRAP` | `game_crypt.gd` | Crypt raid bands' strength (R41: 1.3), the gap between raids, trap costs |
 | `RANK_TIER`, `PG_TW_FLOOR`, `GI_GATES`, `PURGE_TBL` | `game_fights.gd` | R39: from which siege tier waves come in ranks, the Tower floor the phase gate starts on, the Grand Inquisitor's gates, the Purge's waves |
 | `EXP_*`, `RAID_K`, `RAID_MIN`/`MAX` | `game_exp.gd` | Expedition odds per step (cover, types, bonds, curse, press, the Inquisition's patrols `EXP_PATROL`) |
