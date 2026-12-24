@@ -15,6 +15,9 @@ var _d := {}
 var _key := ""            # the held room you begin in, or the stair
 var _picked: Array = []   # uids, in the order they were picked
 var _tiles := {}          # uid -> its button
+var _pack: Array = []     # what goes down with them, in the order it was picked
+var _things := {}         # its key -> its button
+var _told: Label          # what the thing under the pointer does
 var _go: Button
 var _count: Label
 
@@ -67,6 +70,7 @@ func _ready() -> void:
 		g.add_child(_para(T.call("You have nobody to take. Raise someone first.")))
 	if not _d.holds.is_empty():
 		v.add_child(_starts())
+	v.add_child(_shelf())
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	row.alignment = BoxContainer.ALIGNMENT_END
@@ -126,6 +130,59 @@ func _button(txt: String, cb: Callable) -> Button:
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(cb)
 	return b
+
+
+## What you can carry down: one thing from every activity of the day, as pictures. Those you have not got are dark, and
+## say who gives them.
+func _shelf() -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 5)
+	v.add_child(h)
+	for x in _d.pack:
+		var b := _button("", func(): _put(x.k))
+		b.custom_minimum_size = Vector2(56, 56)
+		b.tooltip_text = Gothic.wrap_tip(T.call(x.n) + ". " + T.call(x.s) + "\n" + T.call(x.from))
+		b.mouse_entered.connect(func(): _tell(x))
+		b.draw.connect(func():
+			Signs.draw(b, x.k, b.size / 2.0, 17.0, Gothic.GOLD if x.have > 0 else Color("5a5046"))
+			if _pack.has(x.k):
+				b.draw_rect(Rect2(Vector2(2, 2), b.size - Vector2(4, 4)), Gothic.GOLD, false, 3.0)
+			if x.have > 1:
+				b.draw_string(Gothic.strong_font(), Vector2(40, 51), str(int(x.have)), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NOTE, Gothic.BONE))
+		_things[x.k] = b
+		h.add_child(b)
+	_told = _para("")
+	v.add_child(_told)
+	_tell({})
+	return v
+
+
+func _tell(x: Dictionary) -> void:
+	if x.is_empty():
+		_told.text = T.call("Carry up to three things down. The night uses them up.")
+	else:
+		_told.text = T.call(x.n) + ": " + T.call(x.s if x.have > 0 else x.from)
+
+
+func _put(k: String) -> void:
+	var x: Dictionary = _d.pack.filter(func(y): return y.k == k)[0]
+	_tell(x)
+	if _pack.has(k):
+		_pack.erase(k)
+		while _picked.size() > _most():   # the fifth stays home again
+			_picked.pop_back()
+	elif x.have > 0 and _pack.size() < int(_d.slots):
+		_pack.append(k)
+	else:
+		return
+	Sound.play("click")
+	_mark()
+
+
+func _most() -> int:
+	return int(_d.most) + (1 if _pack.has("earth") else 0)
 
 
 ## Where to begin: the way in, or a room one of yours holds.
@@ -189,16 +246,19 @@ func _pick(uid) -> void:
 	Sound.play("click")
 	if _picked.has(uid):
 		_picked.erase(uid)
-	elif _picked.size() < int(_d.most):
+	elif _picked.size() < _most():
 		_picked.append(uid)
 	_mark()
 
 
 func _mark() -> void:
-	_count.text = "%d / %d" % [_picked.size(), int(_d.most)]
+	_count.text = "%d / %d" % [_picked.size(), _most()]
 	_go.disabled = _picked.is_empty()
 	for u in _tiles:
 		_tiles[u].queue_redraw()
+	for k in _things:
+		_things[k].queue_redraw()
+	for u in _tiles:
 		_tiles[u].modulate = Color.WHITE if _picked.has(u) else Color(0.66, 0.64, 0.62)
 
 
@@ -210,7 +270,7 @@ func go() -> void:
 	if _picked.is_empty() or main.busy:
 		return
 	queue_free()
-	main._night_go(gate, _picked, _key)
+	main._night_go(gate, _picked, _key, _pack)
 
 
 func _input(e: InputEvent) -> void:

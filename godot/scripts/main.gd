@@ -36,6 +36,8 @@ extends Node
 ##   --at=menu --warmup[=card]  the title while the rules compile behind it (=card: New game pressed at once, its
 ##                    loading card shown); --wait=SECS when to shoot (R100)
 ##   --gfx=LEVEL      draw at low, medium or high (tests and shots draw at high otherwise); --perf prints the level (R100)
+##   --pack=A,B       with --shot --at=night --own=SAVE: what goes down with you (game/game_pack.gd)
+##   --pick=A,B       the same, but the page to choose who goes, with these things taken up
 ##   --rival          with --shot --at=night --own=SAVE: a night on which the rival is in the gate too
 ##   --night=N        with --smoke: N trial nights through the buttons on the screen; --shot --at=night --steps=W1,C1: a picture of one
 ##   --pad            with --smoke: the title, every page, a fight, the maps and nights played by controller events alone
@@ -1314,9 +1316,9 @@ var _night_notes := ""
 
 
 ## The night of your own game, from the gate's page: these go down with you.
-func _night_go(gate: int, who: Array, key := "") -> void:
+func _night_go(gate: int, who: Array, key := "", pack: Array = []) -> void:
 	_save_now()
-	await _apply(Bridge.call_cmd({"cmd": "night", "do": "go", "gate": gate, "who": who, "key": key}))
+	await _apply(Bridge.call_cmd({"cmd": "night", "do": "go", "gate": gate, "who": who, "key": key, "pack": pack}))
 
 
 ## Shows the night that the game is in.
@@ -3891,7 +3893,14 @@ func _night_play(steps: Array) -> void:
 		var di := int(opts.get("gate", 1))
 		if opts.has("rival"):   # on the next day the rival goes down too
 			_night_rival(di)
-		await _night_go(di, Bridge.call_cmd({"cmd": "night", "do": "roster", "gate": di}).data.who.slice(0, 4).map(func(m): return m.uid))
+		if opts.has("pick"):   # the page to choose who goes, with these things taken up
+			_night_pack(load("res://game/game_pack.gd").THINGS.keys().slice(0, 7))
+			await _press("nightpick", str(di))
+			var pick: Control = _ui.get_child(_ui.get_child_count() - 1)
+			for k in str(opts.pick).split(",", false):
+				pick._put(k)
+			return
+		await _night_go(di, Bridge.call_cmd({"cmd": "night", "do": "roster", "gate": di}).data.who.slice(0, 4).map(func(m): return m.uid), "", _night_pack())
 	else:
 		await _night_begin(int(opts.get("gate", 1)), int(opts.get("seed", 1)), int(opts.get("nights", 0)))
 	for s in steps:
@@ -3923,6 +3932,13 @@ func _night_play(steps: Array) -> void:
 				await _night._after(_night.race.time(0.0))
 				await get_tree().create_timer(1.5).timeout
 			"P": _night.hud.find_children("*", "Button", true, false).filter(func(b): return b.get_meta("who", "") == a)[0].pressed.emit()
+
+
+## Tests and pictures: --pack=coal,map: these are on the shelf, and go down.
+func _night_pack(some: Array = str(opts.get("pack", "")).split(",", false)) -> Array:
+	if not some.is_empty():
+		load("res://game/game_data.gd").S["pack"] = {"have": some.reduce(func(a, k): a[k] = 2.0; return a, {}), "day": {}}
+	return some
 
 
 ## Tests and pictures: the first day from today on which the rival walks this gate.
@@ -3967,6 +3983,8 @@ func _night_smoke() -> void:
 				first = gate
 			if n % 2 == 0:   # every other night the rival is down there too
 				_night_rival(gate)
+			var things: Array = load("res://game/game_pack.gd").THINGS.keys()
+			_night_pack(range(n, n + 5).map(func(k): return things[k * 3 % things.size()]))
 			await _press("nightpick", str(gate))
 			var pick: Control = _ui.get_child(_ui.get_child_count() - 1)
 			if not pick is NightPick:
@@ -3975,6 +3993,8 @@ func _night_smoke() -> void:
 			_night_words(pick, bad)
 			if not pick._d.holds.is_empty() and rnd.randf() < 0.6:
 				pick._key = pick._d.holds.pick_random().key
+			for k in pick._d.pack.filter(func(x): return x.have > 0).map(func(x): return x.k):
+				pick._things[k].pressed.emit()
 			await pick.go()
 			if _night == null:
 				bad.append("the night did not begin")

@@ -114,6 +114,8 @@ These are the connections that make the game feel like one thing. Don't break th
 - **The Inquisition watches everything you become** (R102): the Throne of Ash broken, a phylactery bound and the rival
   ended each count as a held siege, so the siege tiers and the Purge follow the story; the higher the tier, the harder
   its patrols make every expedition's Approach.
+- **Every activity feeds the night** (2026-12-24): each gives one thing only it gives, and three of them change the next night
+  ([18-one-night](systems/18-one-night.md)). An activity that would pay only gold and XP gets such a thing first.
 - **The climb opens the last door** (R102): a torn page every 2 levels, wardens' pages and the Tower floor together turn
   the abbey's deep key late in a first game (day ~77-98 for the full bot).
 

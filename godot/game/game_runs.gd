@@ -34,6 +34,7 @@ const L_GameNemesis = preload("res://game/game_nemesis.gd")
 const L_GameNight = preload("res://game/game_night.gd")
 const L_GameNights = preload("res://game/game_nights.gd")
 const L_GamePacing = preload("res://game/game_pacing.gd")
+const L_GamePack = preload("res://game/game_pack.gd")
 const L_GamePantheon = preload("res://game/game_pantheon.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePhyl = preload("res://game/game_phyl.gd")
@@ -1466,6 +1467,8 @@ static func roomWon():
 		L_GamePlayer.tally("stormWins")
 	if J.t((r.get("tw") if r is Dictionary else J.g(r, "tw"))):
 		L_GamePlayer.tally("floors")
+		if fmod(J.n(r.tw), 10.0) == 0.0:
+			L_GamePack.on(L_GameData.S, "twWarden")
 		L_GameDread.orderEv("floor")
 	else:
 		if (((((not J.t((r.get("siege") if r is Dictionary else J.g(r, "siege"))) and not J.t((r.get("rift") if r is Dictionary else J.g(r, "rift")))) and not J.t((r.get("trial") if r is Dictionary else J.g(r, "trial")))) and not J.t((r.get("rg") if r is Dictionary else J.g(r, "rg")))) and not J.t((r.get("rk") if r is Dictionary else J.g(r, "rk")))) and not J.t((r.get("sv") if r is Dictionary else J.g(r, "sv")))):

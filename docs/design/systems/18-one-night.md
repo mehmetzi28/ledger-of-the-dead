@@ -182,6 +182,36 @@ nothing to press: it fades by itself.
 - **Saved after every step** (the day does not end when such a save is opened, though its watches are spent; `S.night`; the walk is `night_rules.gd keep()` as text), so closing the game changes
   nothing: Continue stands you where you were, and a fight begun starts again.
 
+## What you carry down
+
+Mehmet (2026-12-24): "if you gain only gold or xp from them it means that they are useless", with Path of Exile as the example:
+there each kind of side content drops something of its own, which goes into the next map. Here the night is the map. Every activity of
+the day gives one thing nothing else gives (`L_GamePack.THINGS`, by the counts the game keeps anyway: `BY`), one a day, three of a kind
+at most (`S.pack`). Up to three go down with you, picked as pictures on the page to choose who goes; the night uses them up.
+Only in your own game.
+
+| Thing | From | What it does for one night |
+|---|---|---|
+| Tower coal | a warden of the Hell Tower | the lantern goes out once and lights again at 60 |
+| Rift thread | a depth of the Rift | climb out with the loot from any room, even with the hunter there |
+| Trial page | a Weekly Trial at par | one of the hunter's three secrets from the start |
+| Pit chain | a bout won | the first to fall gets up unhurt |
+| Thief's picks | crypt robbers driven out | the first to be taken slips free |
+| Village tallow | a favor | a step costs a third less |
+| Siege powder | a siege held | the first foes (not the hunter) at half health |
+| Scout's map | an expedition won | every room on the map, with what is in it |
+| Buyer's list | a bounty or commission | loot x1.5, one more foe in every fight |
+| Rival's robe | the rival beaten | the hunter's first find is none |
+| Grave earth | an old graveyard or battlefield | a fifth goes down; foes are weighed on the first four |
+| Apprentice's rope | an apprentice's task | fall, and those who walk with you get home |
+| Black salt | a gate on Hard and up, or cursed | the first body raised is an elite, and stays one |
+
+The walk holds them in `pack` and says what one did through `used`. What works in every gate works through `light`, `loot` and `caught`
+setting themselves (`_set_light` and so on), so a gate's own file needs nothing new; `_passed` is how its hunter goes by.
+Ten nights a plan (2026-12-24, `"pack"` in the bot): the list, thread and robe together bring 18 to 52% more gold to a thief in three gates,
+and cost more falls in the Crypt (3 of 10 against 1). The list's extra foe is never the kind that goes for you first: two Nave
+Stalkers end a young hero in one turn.
+
 ## The rival's race
 
 - **Some nights your rival goes down too** (`game_race.gd who`): once you have met them, from your second night in a gate
@@ -213,7 +243,8 @@ nothing to press: it fades by itself.
 | `game/game_nights.gd` (`L_GameNights`) | A night in your own game: who may go, foes and pay by your strength, who stays below; commands `roster, go, keep, finish` |
 | `scripts/night_voices.gd` | Voices in the dark: every line, who says it and when; `hear` after a step, `last` for the end page |
 | `game/game_race.gd` (`L_GameRace`), `scripts/night_race.gd`, `scripts/night_rival.gd` | The rival's race: which nights and what is remembered; their walk; how it looks |
-| `scripts/night_pick.gd` | The page to choose who goes |
+| `scripts/night_pick.gd` | The page to choose who goes, and what goes with them |
+| `game/game_pack.gd` (`L_GamePack`) | What you carry down: what there is, where it comes from, how many you have |
 | `scripts/night_place.gd` | The place in 3D: rooms and passages from our own wall and floor pieces, one lantern, everybody who walks; `night_crypt.gd`, `night_warren.gd` and so on extend it with their plan and rooms |
 | `scripts/night_hud.gd` | The signs over it: ways out, lantern, map, party cards, story and choices, the end |
 | `scripts/night.gd` | Leads the night: presses, sounds, and the hand-over to `main.gd` for fights |

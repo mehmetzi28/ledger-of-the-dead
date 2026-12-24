@@ -64,6 +64,8 @@ func _ready() -> void:
 		rules.roll += rules.taken
 		rules.set_holds(real.who.hold, real.who.key)
 		rules.book(real.who.get("book", []))
+		if str(real.walk) == "":
+			rules.carry(real.get("pack", []))
 		if str(real.walk) != "":
 			rules.take_up(str(real.walk))
 		if real.get("race") is Dictionary:
@@ -168,10 +170,10 @@ func _fix() -> void:
 	for x in rules.fixes:
 		match x[0]:
 			"gone": look = _cmd({"do": "gone", "id": x[1]})
-			"mend": look = _cmd({"do": "mend", "id": x[1], "hp": Rules.FALLEN_HP})
+			"mend": look = _cmd({"do": "mend", "id": x[1], "hp": x[2] if x.size() > 2 else Rules.FALLEN_HP})
 			"rest": look = _cmd({"do": "rest", "hero": REST.hero, "others": REST.others, "mana": REST.mana})
 			"scorch": look = _cmd({"do": "scorch", "share": x[1]})
-			"join": look = _cmd({"do": "join", "who": {"id": x[1].id, "n": x[1].n, "k": x[1].k, "hp": JOIN_HP}})
+			"join": look = _cmd({"do": "join", "who": {"id": x[1].id, "n": x[1].n, "k": x[1].k, "hp": JOIN_HP, "elite": x[1].get("elite", false)}})
 	rules.fixes = []
 
 
@@ -179,6 +181,7 @@ func _fix() -> void:
 func _after(out: Array) -> void:
 	if race:
 		out = out + race.ending()
+	out = out + rules.unpacked()
 	_fix()
 	_keep()
 	said = out
