@@ -128,7 +128,9 @@ static func _top() -> void:
 		S_ = L_GameData.S
 		var b: Array = L_GameKeep.blow(r.enemies[0], S_.player, 100.0)
 		J.fcall(ok, [is_same(b[0], S_.army[0])])
-		J.fcall(eq, [b[1], 70.0])
+		J.fcall(eq, [lost.call(r.enemies[0]), 0.0])
+		L_GameKeep.back(r.enemies[0])
+		J.fcall(ok, [lost.call(r.enemies[0]) > 0.0, "and it strikes back"])
 		J.fcall(ok, [is_same(L_GameKeep.blow(r.enemies[1], S_.player, 100.0)[0], S_.player), "one blow a turn"])
 		r = fight.call("kp_collar", 2)
 		S_ = L_GameData.S

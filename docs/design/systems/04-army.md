@@ -47,6 +47,31 @@ the unique's power at about 40% (`MINION_FLAG`, `game_army.gd`); powers with no 
 kind's kit as an echo (the Undone's table, now with an echo for all sixteen kits). One per minion, moved freely in town,
 back to the pouch (`S.charms`) when its minion leaves; fusion keeps the stronger; a Ledgered kind's charm is x1.5.
 
+**Keepsakes** (`game_keep.gd`, `S.keep`; Mehmet, 2026-12-24: "The contents should matter if you gain only gold or xp from them it means
+that they are useless", with Path of Exile as the example). Eleven things one of yours can wear, each one of a kind and each from
+one place only, so that what you want your army to do decides where you go. A keepsake is a charm: the same pouch, the same one
+place on a minion, moved freely in town. Each changes what its wearer does in a fight. Going further where it comes from makes it
+stronger, twice (I, II, III). The Charms page shows the ones you have not yet, and where they are.
+
+| Keepsake | From | What its wearer does (at I, II, III) |
+|---|---|---|
+| Tail-knot | the Rat King, by night | kills, and strikes the next foe at once (70, 85, 100% of a blow), as long as it kills |
+| Warden's lock | the Crypt Warden | takes the first blow each turn meant for you and strikes back (50, 75, 100% of a blow) |
+| Ember splinter | the Ember Knight | burns what it hits (16, 20, 25% of its attack, 3 turns); a foe already burning passes the fire to all others |
+| Bishop's tooth | the Bishop of Teeth | strikes at once when you cast a skill (60, 75, 90%) |
+| Iron root | the Orchard Mother | roots 1, 2, 3 foes a fight: they lose their next turn |
+| Pale circlet | the Pale Sovereign | does not strike: the strongest of the others strikes once more (150, 180, 210%) |
+| Blank mask | the Hunger | mends a quarter when another of yours falls and takes on 60, 80, 100% of their attack for the fight |
+| Hundredth step | the Hell Tower: warden of floor 20, 50, 80 | hits 12, 15, 18% harder every turn, eight times at most |
+| Torn edge | the Rift: depth 3, 10, 18 | cuts every foe at once, each for 55, 65, 75% of its blow |
+| Pit collar | the Bone Pit: 5, 15, 30 bouts won | the hardest hitting foe can strike nobody else, and hits it 25, 35, 45% lighter |
+| Judge's hourglass | Weekly Trials: 1, 5, 10 hearts | strikes twice on the first turn (60, 80, 100%) |
+
+A hunter's keepsake comes with a night won there, settled or by force, and each more night won there makes it stronger. An activity's comes with the
+next thing done there once the mark is passed, so an older save gets what it has earned already. Every number is a share of the wearer's own, so
+army size and strength do not touch them. New Game+ begins without them; Ironman, which has no nights, has the last four only. A save
+puts back one that went missing and never keeps two (`fix`). The log says what one did.
+
 **The Hexer** (R12 PR B, `ROLES.hexer`). The fifth role, raised from six hexer foes (one per gate): back row, low HP and
 attack; each hit leaves a condition for 2 turns by its trait (chill, poison, blight, burn, else a Hex). One hexer per 4
 army places brings conditions (`hexCap`). Marks *Augur* (+1 turn) and *Malefic* (+damage to a conditioned foe).

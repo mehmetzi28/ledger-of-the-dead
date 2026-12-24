@@ -1239,6 +1239,7 @@ static func act(kind = null):
 		if (((not J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p")) and J.t(L_GameSkillsMarket.markV(tg_1, "spiked"))) and J.gt((e.get("hp") if e is Dictionary else J.g(e, "hp")), 0.0)):
 			hurtFoe(e, J.m_max_v([1.0, J.m_round(((J.n(d_3) * J.n(L_GameSkillsMarket.markV(tg_1, "spiked"))) * (1.0 - J.n(L_GameData.foeArmor()))))]))
 		L_GameMakes.thorns(e, tg_1, d_3)
+		L_GameKeep.back(e)
 		if (J.le((tg_1.get("hp") if tg_1 is Dictionary else J.g(tg_1, "hp")), 0.0) and (not J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p"))):
 			J.fcall(log_, [(J.s((tg_1.get("nick") if tg_1 is Dictionary else J.g(tg_1, "nick"))) + " is down."), "bad"])
 			L_GameNemesis.nemDown(e, tg_1)

@@ -253,7 +253,9 @@ static func _charm(c) -> Dictionary:   # a charm: the kind it was made from is i
 	if J.gt(L_GameArmy.charmV(c), L_GameArmy.CHARM_K): eff += " " + tx("(x1.5: its kind is Ledgered)")
 	var from := tx(J.g(c, "src"))
 	if L_GameKeep.is_keep(c): from = tx("Stronger") + ": " + tx(L_GameKeep.ask(c.k)) if L_GameKeep.ask(c.k) != "" else tx("Keepsake")
-	return {"ic": L_Screens._ic(L_UiIcons.ico(J.g(c, "src"))), "name": name, "src": from, "desc": eff, "tip": name + "\n" + from + "\n" + eff}
+	var o := {"ic": L_Screens._ic(L_UiIcons.ico(J.g(c, "src"))), "name": name, "src": from, "desc": eff, "tip": name + "\n" + from + "\n" + eff}
+	if L_GameKeep.is_keep(c): o["tier"] = 5   # one of a kind: its name in gold
+	return o
 
 static func _gear(m, uid: String) -> Dictionary:   # a gear-bearer's three places; the picked one opens what the bag holds for it, best first
 	var pk = _ui("pick")
@@ -316,7 +318,7 @@ static func charms_html() -> String:
 			"sub": str(have) + "/" + str(need), "own": not J.t(w) or not J.t(pp), "off": J.t(w) and J.t(pp), "tier": J.n(L_GameArmy.charmTier(n)), "tip": tx(n) + "\n" + tx(L_GameKits.echoTxt(J.gi(L_GameKits.KIT_OF, n)))}])
 	make.sort_custom(func(a, b): return [0 if a[1].own else 1, -a[1].have, a[1].tier, a[0]] < [0 if b[1].own else 1, -b[1].have, b[1].tier, b[0]])
 	for x in make: x[1].erase("tier")   # a tile's tier would colour it
-	for sec in [["pouch", "In the pouch", pouch], ["worn", "Worn", on], ["find", "Keepsakes to find", find], ["make", "To make", make]]:
+	for sec in [["pouch", "In the pouch", pouch], ["find", "Keepsakes to find", find], ["worn", "Worn", on], ["make", "To make", make]]:
 		if sec[2].is_empty(): continue
 		o.secs.append({"id": sec[0], "h": tx(sec[1]), "n": sec[2].size(), "tiles": sec[2].map(func(x): return x[1])})
 		rows += sec[2]

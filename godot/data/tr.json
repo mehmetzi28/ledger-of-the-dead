@@ -1,5 +1,6 @@
 {
  "TR_DICT": {
+  "It lies with your charms": "Tılsımlarının yanında duruyor",
   "Keepsake": "Yadigâr",
   "A keepsake": "Bir yadigâr",
   "Your keepsake grew stronger": "Yadigârın güçlendi",
@@ -50,7 +51,7 @@
   "Judge's hourglass III": "Yargıcın kum saati III",
   "Was given a keepsake: Judge's hourglass": "Bir yadigâr verildi: Yargıcın kum saati",
   "When it kills, it strikes the next foe at once for #% of a blow.": "Öldürünce sıradaki düşmana hemen bir darbenin %#'i kadar vurur.",
-  "Each turn it takes the first blow meant for you, #% lighter.": "Her tur sana gelen ilk darbeyi %# hafifletip kendi üstüne alır.",
+  "Each turn it takes the first blow meant for you, and strikes back for #% of a blow.": "Her tur sana gelen ilk darbeyi üstlenir ve bir darbenin %#'i kadar karşılık verir.",
   "Its blows burn for #% of its attack. A foe already burning passes the fire to all the others.": "Darbeleri saldırısının %#'i kadar yakar. Zaten yanan düşman ateşi bütün ötekilere geçirir.",
   "Whenever you cast a skill, it strikes at once for #% of a blow.": "Sen ne zaman bir yetenek kullansan hemen bir darbenin %#'i kadar vurur.",
   "Foes it hits are rooted for a turn, # of them each fight.": "Vurduğu düşman bir tur köklere takılır; her dövüşte # düşman.",
