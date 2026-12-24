@@ -12,6 +12,7 @@ const L_GameData = preload("res://game/game_data.gd")
 const L_GameGateRules = preload("res://game/game_gate_rules.gd")
 const L_GameGuide = preload("res://game/game_guide.gd")
 const L_GameKits = preload("res://game/game_kits.gd")
+const L_GameLastPage = preload("res://game/game_last_page.gd")
 const L_GameMap = preload("res://game/game_map.gd")
 const L_GameModes = preload("res://game/game_modes.gd")
 const L_GameNight = preload("res://game/game_night.gd")
@@ -365,6 +366,7 @@ static func state():
 	var _f1 = func(m = null):
 		return unit(m, "ally")
 	var o = {"dawn_mode": L_GameBoard.dawnMode(), "mode": L_GameData.S.get("mode"), "day": L_GameData.S.get("day"), "watches": L_GameData.S.get("watches"), "gold": J.bor(J.g(L_GameData.S, "gold"), 0.0), "lvl": (P_.get("lvl") if P_ is Dictionary else J.g(P_, "lvl")), "xp": (P_.get("xp") if P_ is Dictionary else J.g(P_, "xp")), "need": J.fcall(L_GameData.need, [(P_.get("lvl") if P_ is Dictionary else J.g(P_, "lvl"))]), "hero": unit(P_, "ally"), "army": J.mc_map(L_GameData.S.get("army"), _f1)}
+	if L_GameLastPage.due(): o["lastpage"] = true   # the book lies open: scripts/ending.gd
 	if L_GameModes.fallKept(): o["keep"] = true   # the game writes this now, not only once back in town
 	if o is Dictionary: o["lang"] = L_Scenes.VIEW.get("lang")
 	else: J.sk(o, "lang", L_Scenes.VIEW.get("lang"))

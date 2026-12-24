@@ -8,6 +8,7 @@ const L_GameData = preload("res://game/game_data.gd")
 const L_GameFaithStory = preload("res://game/game_faith_story.gd")
 const L_GameForge = preload("res://game/game_forge.gd")
 const L_GameGateRules = preload("res://game/game_gate_rules.gd")
+const L_GameLastPage = preload("res://game/game_last_page.gd")
 const L_GameMap = preload("res://game/game_map.gd")
 const L_GameModes = preload("res://game/game_modes.gd")
 const L_GameNight = preload("res://game/game_night.gd")
@@ -367,7 +368,7 @@ static func _through(m: Dictionary, e: Dictionary, N: Dictionary, lines: Array) 
 
 
 ## The night ends: {over: won, broke, home, fell or locked, loot, dead: who walked with you, taken: who was locked up,
-## hold: {room: who holds it}, crack: who fell once}. When it ends badly he takes one of those who hold a room, too.
+## hold: {room: who holds it}, crack: who fell once, burnt: [{n, k}] whom the lantern had}. When it ends badly he takes one of those who hold a room, too.
 static func finish(e: Dictionary) -> void:
 	var S_: Dictionary = L_GameData.S
 	if not S_.get("night") is Dictionary:
@@ -438,6 +439,7 @@ static func finish(e: Dictionary) -> void:
 		S_["hold"] = {}
 	S_.hold[J.s(di)] = hold
 	L_GamePhasesTown.armyOverflow()   # more came home than the crypt can hold: the Reserve takes them
+	lines += L_GameLastPage.night_over(di, how, e.get("burnt", []))
 	if not left.is_empty():
 		lines.append(["Still down there: " + ", ".join(left.map(func(m): return J.s(m.nick))) + ". They wait in the cells.", "bad"])
 	L_GameRace.finish(di, N, e.get("race"), how in ["won", "broke"], lines)

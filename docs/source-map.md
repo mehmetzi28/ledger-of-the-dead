@@ -61,6 +61,7 @@ JavaScript names. How the halves fit together: [design/07-godot.md](design/07-go
 - `game_rival_trials.gd`: the Rival, who fields the bodies they stole, and weekly Trials
 - `game_progression.gd`: mastery paths, capstones, New Game+ pacts
 - `game_abbey.gd`: R3: Vane Abbey, the seventh gate, and the endings (ENDINGS, INSCRIPTIONS)
+- `game_last_page.gd`: who was burned at night, and which of the eight endings that gives you (PAGES)
 - `game_forge.gd`: R4 PR A: heart-forging and the late economy (softLv, HF_LINES, HF_POW)
 - `game_brew.gd`: R4 PR B: brewing, the belt, run prep, commissions and the black market
 - `game_town2.gd`: R5 PR A: the necropolis grows (BUILD_MAX, the seven later buildings, SPEC)
@@ -140,6 +141,7 @@ R40 gave each home its own page file:
   impacts, weather, ambience, the boss's entrance, the fallen on the floor, the title's camp.
 - `world.gd`: the valley map and the town plan in 3D, daylight by the watches.
 - `folk.gd`, `dress.gd`: R112: who moves about on those two maps, and the still pieces that show level, damage and trade.
+- `ending.gd`, `ending_place.gd`: the last page as a scene: its words and buttons, and the hall in 3D.
 - `figure.gd`: one fighter on the field: HP bar with its ghost, intent and condition signs, threat, hover.
 - `model.gd`: a fighter's body: a KayKit or Quaternius model when one fits, otherwise built from the packs' pieces or
   from primitives; poses, attacks, hits, deaths, walking, gear on the necromancer.
