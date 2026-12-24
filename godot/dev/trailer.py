@@ -20,15 +20,15 @@ BONE, GOLD = (233, 223, 200), (201, 164, 92)
 
 # What is seen: (clip, from which second, how long, words over it, where they stand); a clip of "" is a black card.
 # "low": the foot of the picture; "left": the empty left side of the title's yard; "mid": the middle (cards).
+# Of the story it shows only the first night and what the first keepers leave behind; the rest is for the player to find out.
 SHOTS = [
-    ("title_yard", 0.0, 3.1, "You found a book\nin a drowned chapel.", "left"),
-    ("title_yard", 3.1, 3.4, "You wrote your name in it.", "left"),
-    ("fight", 2.0, 4.2, None, ""),
+    ("chapel", 0.2, 3.6, "You found a book in a drowned chapel.", "low"),
+    ("chapel", 4.2, 3.6, "You wrote your name in it.", "low"),
+    ("fight", 1.6, 4.2, None, ""),
     ("", 0, 1.5, "What you kill", "mid"),
     ("raise", 0.2, 4.1, None, ""),
     ("", 0, 1.5, "gets up again.", "mid"),
     ("town", 0.2, 4.2, "By day your dead work, guard and raid.", "low"),
-    ("valley", 0.2, 3.0, None, ""),
     ("", 0, 2.0, "By night you go down together.", "mid"),
     ("descent", 0.2, 4.7, None, ""),
     ("talk", 0.3, 8.3, None, ""),
@@ -48,19 +48,22 @@ SHOTS = [
     ("boss4", 1.9, 2.5, None, ""),
     ("boss3", 1.9, 2.5, None, ""),
     ("boss5", 1.9, 5.0, None, ""),
-    ("", 0, 3.0, "Not all of them want to be fought.", "mid"),
+    ("", 0, 3.6, "Not all of them want to be fought.\nEach of them has something of yours.", "mid"),
+    ("rope", 0.1, 2.4, "A rope your hands remember.", "low"),
+    ("boatkey", 0.1, 2.4, "A key you know how to turn.", "low"),
+    ("", 0, 2.6, "Who were you, before the book?", "mid"),
     ("", 0, 5.0, "TITLE", "mid"),
 ]
 # Music, by the shot it begins with: (file, from which second of it, first shot, last shot, dB, fade in, fade out).
 # Only Crow Shade's tracks (CC BY 4.0: any use, with credit) and CC0 sounds: the other makers' licences speak of games,
 # not of films (audio/CREDITS.md).
 MUSIC = [
-    ("music/town_calm", 0.0, 0, 8, -5, 0.5, 2.0),
-    ("music/town_uneasy", 2.0, 8, 14, -5, 1.5, 1.5),
-    ("music/boss_horn", 0.0, 15, 17, -4, 0.0, 1.0),
-    ("music/town_afraid", 24.0, 16, 26, -2, 0.3, 0.25),
-    ("sfx/thunder_2", 0.0, 27, 28, -8, 0.0, 1.0),
-    ("music/town_calm", 0.0, 28, 28, -6, 0.6, 2.5),
+    ("music/town_calm", 0.0, 0, 7, -5, 0.5, 2.0),
+    ("music/town_uneasy", 2.0, 7, 13, -5, 1.5, 1.5),
+    ("music/boss_horn", 0.0, 14, 16, -4, 0.0, 1.0),
+    ("music/town_afraid", 24.0, 15, 25, -2, 0.3, 0.25),
+    ("sfx/thunder_2", 0.0, 26, 27, -8, 0.0, 1.0),
+    ("music/town_calm", 0.0, 26, 30, -6, 2.0, 2.5),
 ]
 GAME_DB = -3   # the game's own sounds, under the music
 CREDIT = "Music by Crow Shade (CC BY 4.0). All pictures are from the game."

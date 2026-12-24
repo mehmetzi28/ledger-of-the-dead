@@ -195,6 +195,32 @@ func title_yard() -> void:
 	await wait(7.0)
 
 
+## A scene of your own story (scripts/tale.gd), without its words: from this line of it on, each for so many seconds.
+## near: the camera goes on to the thing that lies there.
+func tale(scene: String, from: int, secs: Array, near_it := false) -> void:
+	await m._tale_case(scene, 0, "broke")
+	for i in from:
+		await wait(1.5)
+		await m._ending.next()
+	ui(false)
+	m._veil.visible = false
+	if near_it:
+		m._ending.place._cam_now(Vector3(0.6, 0.4, 0.2), 4.6)
+		m._ending.place._look_at_spot(Vector3(0.7, 0.25, 0.3), 2.8)
+	await on()
+	for i in secs.size():
+		if i > 0:
+			await m._ending.next()
+		m._ending._ui.visible = false
+		print("CUE %s%d %d" % [scene, from + i, frame])
+		await wait(secs[i])
+
+
+func chapel() -> void: await tale("open", 0, [4.0, 4.0])
+func rope() -> void: await tale("m0", 1, [2.6], true)
+func boatkey() -> void: await tale("m1", 1, [2.6], true)
+
+
 func town() -> void:
 	await open("day101")
 	await press("tab", "town")
@@ -221,7 +247,7 @@ func army() -> void:
 	await wait(4.0)
 
 
-func fight(save := "day101", gate := 3, room := 1, near := 0.74) -> void:
+func fight(save := "day101", gate := 3, room := 1, near := 0.84) -> void:
 	await open(save)
 	await run_to(gate, room)
 	await wait(1.5)
@@ -239,6 +265,7 @@ func fight5() -> void: await fight("day101", 5, 1)
 
 func raise() -> void:
 	await open("day26")
+	S_().army.resize(mini(4, S_().army.size()))   # room in the army for the two who fall
 	await run_to(1, 0)
 	await wait(1.0)
 	m.speed = 40.0
@@ -386,6 +413,31 @@ func pics_town() -> void:
 	await pic("army")
 	await press("tab", "gear")
 	await pic("gear")
+
+
+func pics_chapel() -> void:   # the first day's scene, with its words
+	await m._tale_case("open", 0)
+	await on()
+	await wait(2.0)
+	await m._ending.next()
+	await pic("chapel", 3.4)
+
+
+func pics_pack() -> void:   # who goes down, and with what
+	m.opts = {"own": "day101", "gate": "3", "pick": "coal,chain,map"}
+	await m._night_play([])
+	m.opts = {}
+	await on()
+	await pic("pack", 2.0)
+
+
+func pics_side() -> void:   # a room off the way
+	m.NightS.Rules.Sides.wish = ["ring", "tear", "altar"]
+	await night(1, [], 1)
+	await on()
+	for i in 3:
+		await step(9 + i)
+		await pic("side%d" % i, 2.0)
 
 
 func pics_throne() -> void:   # the court finds you
