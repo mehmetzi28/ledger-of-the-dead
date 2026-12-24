@@ -274,7 +274,7 @@ func _do(k: String, m: Dictionary) -> Array:
 			return [["It fits too well. Ash runs out of the sleeves and does not stop."]]
 		"robes1":
 			loot += 12
-			_fight([CHOIR, REVENANT], "robes")
+			_fight([CHOIR, REVENANT], "robes", null, 12)
 			return [["At the ninth button, a sleeve takes hold of your wrist."]]
 		"robes2": return [["You walk down the row. One robe bows, a little, as you pass."]]
 		"gallery0":

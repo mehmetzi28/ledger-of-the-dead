@@ -214,6 +214,8 @@ func arrive() -> Array:
 func _look() -> Array:
 	var say := []
 	var i := rules.at
+	if met and at != i:   # you ran from the hunter, and from them
+		_part()
 	if in_sight():
 		seen = rules.what[at]
 	if emptied.has(i):

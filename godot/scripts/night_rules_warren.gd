@@ -240,7 +240,7 @@ func _do(k: String, m: Dictionary) -> Array:
 			return [["{n} lifts the apron down and folds it. “He paid us every week. Then one evening he found a page in the river, and read it to us.”", {"n": m.n}], _sign("trade")]
 		"vats2":
 			loot += 10
-			_fight([BRUTE], "vats")
+			_fight([BRUTE], "vats", null, 10)
 			return [["The last vat stands up."]]
 		"sluice0":
 			_add(-6)
@@ -329,11 +329,7 @@ func _lose_him() -> void:
 	caught = false
 	known = DOOR
 	near = -1.5
-	var best := DOOR
-	for x in to[at]:
-		if x != STAIR and dist(x, DOOR) < dist(at, DOOR):
-			best = x
-	w = best
+	w = _homeward()
 
 
 func _won(why: String, ks: Array) -> Array:

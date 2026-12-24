@@ -158,11 +158,7 @@ func _free() -> Array:
 func _hide() -> Array:
 	if rng.randf() < (0.5 if light > 0 else 0.2):
 		caught = false
-		var best := DOOR   # he goes on towards his door
-		for x in to[at]:
-			if x != STAIR and dist(x, DOOR) < dist(at, DOOR):
-				best = x
-		w = best
+		w = _homeward()   # he goes on towards his door
 		near = -1.0
 		_add(-5)
 		return [["He stands so close you can smell the river on him. Then the keys move off."]]
@@ -195,7 +191,7 @@ func cover() -> Array:
 		return []
 	_add(-8)
 	for x in to[w]:
-		if x != STAIR and dist(x, at) > dist(w, at):
+		if x != STAIR and not hold.has(x) and dist(x, at) > dist(w, at):
 			w = x
 			break
 	near = -1.5

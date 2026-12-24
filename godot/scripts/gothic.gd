@@ -21,6 +21,7 @@ const NAME := 19    # the name of a thing: a card's, a row's
 const HEAD := 22    # a section's heading
 const TITLE := 28   # a page's or a moment's title
 const SIZES := [NUM, NOTE, TEXT, NAME, HEAD, TITLE]
+const TWICE := 350    # what is asked twice wants two presses: a double click, in milliseconds, is one
 
 static var _fonts := {}
 

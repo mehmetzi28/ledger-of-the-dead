@@ -100,6 +100,83 @@ static func fix(g: Dictionary) -> void:
 				g.kept[J.s(float(i))] = 1.0
 
 
+# Those who hold a room or wait below are checked like the rest of the army when a save is read: away_in puts them into
+# it with a tag, away_out takes them back to where they were (as L_GameAppr.apprIn does with an apprentice's).
+static func away_in(g: Dictionary) -> void:
+	for k in ["hold", "below", "nights", "race"]:
+		if g.has(k) and not g[k] is Dictionary:
+			g.erase(k)
+	for di in g.get("nights", {}):
+		g.nights[di] = maxf(0.0, L_GamePlayer.num(g.nights[di], 0.0))
+	for di in g.get("race", {}).keys():
+		if not L_GameRace.sound(g.race[di]):
+			g.race.erase(di)
+	for di in g.get("below", {}):
+		for m in (g.below[di] if g.below[di] is Array else []):
+			if m is Dictionary:
+				m["_raid"] = "below|" + di
+				g.army.append(m)
+	for di in g.get("hold", {}):
+		for k in (g.hold[di] if g.hold[di] is Dictionary else {}):
+			var h = g.hold[di][k]
+			if h is Dictionary and h.get("m") is Dictionary:
+				h.m["_raid"] = "hold|%s|%s|%s" % [di, k, J.s(L_GamePlayer.num(h.get("day"), 1.0))]
+				g.army.append(h.m)
+
+
+static func away_out(g: Dictionary) -> void:
+	var gone_: Array = g.army.filter(func(m): return J.s(m.get("_raid")).contains("|"))
+	g["army"] = g.army.filter(func(m): return not gone_.has(m))
+	for k in ["below", "hold"]:
+		if g.has(k):
+			var was: Dictionary = g[k]
+			g[k] = {}
+			for di in was:   # a gate where nobody holds a room any more stays as it was written
+				if k == "hold" and _is_gate(di):
+					g.hold[di] = {}
+	for m in gone_:
+		var t: PackedStringArray = J.s(m._raid).split("|")
+		m.erase("_raid")
+		if not _is_gate(t[1]):   # no such gate: home
+			g.army.append(m)
+		elif t[0] == "below":
+			g.below.get_or_add(t[1], []).append(m)
+		else:
+			g.hold[t[1]][t[2]] = {"m": m, "day": float(t[3])}
+	_night_fix(g)
+
+
+static func _is_gate(di: String) -> bool:
+	return di.is_valid_int() and WANT.has(int(di))
+
+
+## A night half walked that cannot be taken up again is dropped: everyone in it is in the army.
+static func _night_fix(g: Dictionary) -> void:
+	var N = g.get("night")
+	if N == null:
+		return
+	var ok: bool = N is Dictionary and WANT.has(int(L_GamePlayer.num(N.get("di"), -1.0))) and N.get("r") is Dictionary and N.get("ids") is Dictionary \
+		and N.get("hold") is Dictionary and N.get("went") is Array and N.get("held") is Array and N.get("pow") is Array and N.pow.size() == 3 and N.get("walk") is String \
+		and N.get("key") is String and J.t(L_GamePlayer.fin(N.get("n"))) and J.t(L_GamePlayer.fin(N.get("seed"))) and N.r.get("loot") is Array and N.r.get("spoils") is Array
+	if not ok or (N.walk != "" and not str_to_var(N.walk) is Dictionary):
+		g["night"] = null
+	elif N.has("race") and not (N.race is Dictionary and N.race.get("n") is String and N.race.get("knows") is Array and N.race.get("walk") is String):
+		N.erase("race")
+
+
+## Everyone of yours who is down in a gate: those who hold a room and those who wait in the cells. While a night is
+## walked, those of its own gate are in the army.
+static func away(g: Dictionary) -> Array:
+	var out := []
+	for l in _or(g.get("below"), {}).values():
+		out += l
+	var h: Dictionary = _or(g.get("hold"), {})
+	for di in h:
+		if not (g.get("night") is Dictionary and J.s(g.night.di) == di):
+			out += h[di].values().map(func(x): return x.m)
+	return out
+
+
 static func _keep(di: float, lines: Array) -> void:
 	if not leads() or kept(di):
 		return
@@ -144,7 +221,7 @@ static func roster(di) -> Dictionary:
 	return {"most": START, "di": di, "n": _or(J.gi(_or(S_.get("nights"), {}), di), 0.0), "below": below(di).map(func(m): return J.s(m.nick)), "race": L_GameRace.seen(di),
 		"holds": holds(di).keys().map(func(k): return {"key": k, "n": J.s(holds(di)[k].m.nick)}),
 		"who": list.map(func(m): return {"uid": m.uid, "n": J.s(m.nick), "k": _pic(m), "kind": J.s(m.get("name")), "lvl": m.lvl, "hp": maxf(0.0, J.n(m.hp)), "max": m.maxHp,
-			"atk": m.atk, "epi": epi(m), "nights": J.n(m.get("nights")), "does": does(m), "can": CAN[does(m)], "pal": J.s(_or(L_GameFaithStory.bondName(m), ""))})}
+			"atk": m.atk, "epi": epi(m), "nights": _nights(m), "does": does(m), "can": CAN[does(m)], "pal": J.s(_or(L_GameFaithStory.bondName(m), ""))})}
 
 
 static func below(di) -> Array:
@@ -182,6 +259,7 @@ static func begin(di, uids: Array, key := "") -> bool:
 	var old := below(di)
 	for m in old:   # those left there come back into your count once more: they wait in the cells
 		ids[_id(m)] = m.uid
+		L_GamePlayer.syncMinion(m)
 		m["hp"] = J.m_max_v([1.0, J.m_round(J.n(m.maxHp) * 0.6)])
 		S_.army.append(m)
 	if S_.get("below") is Dictionary:
@@ -191,6 +269,8 @@ static func begin(di, uids: Array, key := "") -> bool:
 	for k in h:
 		hold[k] = _id(h[k].m)
 		ids[hold[k]] = h[k].m.uid
+		L_GamePlayer.syncMinion(h[k].m)   # rested, and grown with you, like those at home
+		h[k].m["hp"] = h[k].m.maxHp
 		S_.army.append(h[k].m)
 	if not S_.get("nights") is Dictionary:
 		S_["nights"] = {}
@@ -334,6 +414,7 @@ static func fought(how: String) -> void:
 	r["pre"] = null
 	S_["army"] = home + L_GameNight.dead.values()
 	home = []
+	L_GamePlayer.syncArmy()   # a level or a deed of that fight counts for those who were not in it, too
 
 
 ## Someone raised below, from a body of this kind. It has no name of its own until it has seen a morning.
@@ -370,6 +451,7 @@ static func gone(id: String) -> void:
 	L_GameRuns.returnGear(m)
 	if not J.t(m.get("unnamed")):
 		L_GamePhasesTown.memorialize(m, {"g": S_.night.di})
+	L_GamePlayer.syncArmy()
 
 
 # ------------------------------------------------------------------ and home
@@ -392,10 +474,14 @@ static func dawn() -> void:
 		L_GamePlayer.notify("The rooms you hold sent up " + J.s(g) + " gold.", "ok")
 
 
+static func _nights(m: Dictionary) -> float:   # nobody has a count before their first
+	return L_GamePlayer.num(m.get("nights"), 0.0)
+
+
 ## One of yours came through a night. What for do they call it something now?
 static func _through(m: Dictionary, e: Dictionary, N: Dictionary, lines: Array) -> void:
 	var id := _id(m)
-	m["nights"] = J.n(m.get("nights")) + 1.0
+	m["nights"] = _nights(m) + 1.0
 	if J.t(m.get("epi")):
 		return
 	var since := INF
@@ -441,7 +527,7 @@ static func finish(e: Dictionary) -> void:
 			lost = true
 			left.append(m)
 			continue
-		hold[k] = held[k] if held.has(k) and is_same(held[k].m, m) else {"m": m, "day": S_.day}
+		hold[k] = {"m": m, "day": held[k].day if held.has(k) and J.eq(held[k].m.uid, m.uid) else S_.day}
 	S_["army"] = S_.army.filter(func(x): return not left.any(func(m): return is_same(x, m)) and not hold.values().any(func(h): return is_same(x, h.m)))
 	if not left.is_empty():
 		if not S_.get("below") is Dictionary:
@@ -491,6 +577,8 @@ static func finish(e: Dictionary) -> void:
 		lines.append(["Still down there: " + ", ".join(left.map(func(m): return J.s(m.nick))) + ". They wait in the cells.", "bad"])
 	L_GameRace.finish(di, N, e.get("race"), how in ["won", "broke"], lines)
 	S_["night"] = null
+	L_GamePlayer.syncArmy()
+	L_GamePlayer.cmdSync()
 	L_GameNight.on = false
 	L_GameNight.real = false
 	L_GameNight.dead = {}

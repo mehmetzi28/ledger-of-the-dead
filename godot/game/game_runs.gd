@@ -1932,7 +1932,7 @@ static func freeNick():
 		return (x.get("units") if x is Dictionary else J.g(x, "units"))
 	var _f2 = func(m = null):
 		return (m.get("nick") if m is Dictionary else J.g(m, "nick"))
-	var used = J.mc_map(J.mcall(L_GameData.S.get("army"), "concat", J.concat_all([[L_GamePhasesTown.benched(), L_GameAppr.apprMinions()], J.to_array(J.mc_map((L_GameData.S.get("raids") if J.t(L_GameData.S.get("raids")) else []), _f1))])), _f2)
+	var used = J.mc_map(J.mcall(L_GameData.S.get("army"), "concat", J.concat_all([[L_GamePhasesTown.benched(), L_GameAppr.apprMinions(), L_GameNights.away(L_GameData.S)], J.to_array(J.mc_map((L_GameData.S.get("raids") if J.t(L_GameData.S.get("raids")) else []), _f1))])), _f2)
 	var _f3 = func(n = null):
 		return (not J.mc_includes(used, n))
 	var f = J.mc_filter(L_GameData.NICKS, _f3)

@@ -720,27 +720,28 @@ func _show_options(again := false) -> void:
 	row.call("Game", T("Hit pause"), _opt_seg([[T("Off"), false], [T("On"), true]], Arena.hitstop_on, func(v):
 		Arena.hitstop_on = v
 		_save_setting("hitstop", v)))
+	var kept := in_game and (_night == null or not _night.real.is_empty())   # a trial night has no save to keep them in
 	# R105: the guide's tips (kept in the save, so the rules turn them on and off) and its fresh start
 	var g_on: bool = bool(state.get("guide", {}).get("on", true)) if state.get("guide") is Dictionary else true
 	var seg := _opt_seg([[T("Off"), false], [T("On"), true]], g_on, func(v):
-		if in_game:
+		if kept:
 			await _press("tipson" if v else "tipsoff")
 			_show_options(true))
 	for b in seg.find_children("*", "Button", true, false):
-		b.disabled = not in_game
+		b.disabled = not kept
 	row.call("Game", T("Tips and the guide"), seg)
 	var again_b := _button(T("Start the guide again"), func():
 		_close_options()
 		_press("gagain"))
-	again_b.disabled = not in_game
+	again_b.disabled = not kept
 	again_b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	row.call("Game", T("Guide"), again_b)
 	var dawn := _opt_seg([[T("Open each dawn"), "open"], [T("Button only"), "btn"], [T("Off"), "off"]], str(state.get("dawn_mode", "open")), func(v):
-		if in_game:
+		if kept:
 			await _press("view", "dawn|" + str(v))
 			_show_options(true))
 	for b in dawn.find_children("*", "Button", true, false):
-		b.disabled = not in_game
+		b.disabled = not kept
 	row.call("Game", T("Dawn page"), dawn)
 
 	# --- Saves
@@ -1289,7 +1290,9 @@ func _night_walk() -> void:
 
 ## And back to town from it.
 func _night_home(c: Dictionary) -> void:
+	busy = true   # nor to the title halfway home
 	await _fade_veil(1.0, 0.3)
+	busy = false
 	var res := Bridge.call_cmd(c)
 	remove_child(_night)
 	_night.queue_free()
@@ -1645,6 +1648,9 @@ func _apply(res: Dictionary) -> void:
 	if mode == "night" and _night == null:   # down into a gate, or a save written there
 		busy = false
 		_night_walk()
+		return
+	if mode == "night" and prev_mode != "battle":   # something pressed on the Options panel: the walk goes on as it was
+		busy = false
 		return
 	if mode == "night":   # a fight of the trial night is over: the last blows, then back to the walk
 		await arena.play(events, speed, func(ev): _log_line(ev.m, ev.c))
@@ -2212,6 +2218,8 @@ func _unhandled_input(e: InputEvent) -> void:
 			_turned_place().turn_home()
 		return
 	if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		if _ending != null:   # its picture does not zoom, nor the page behind it
+			return
 		if state.get("mode") == "night":
 			_night.wheel(0.92 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1.08)
 			return
@@ -2753,6 +2761,8 @@ func _set_lang(v: String) -> void:
 		_ending.redraw()
 		return
 	await _apply(Bridge.call_cmd({"cmd": "lang", "v": v}))
+	if _night != null:   # in one of its fights: the walk behind it too
+		_night.redraw()
 
 
 ## R65: a page's top-level blocks stay in place between presses; a block whose tree (and native screens, width and
@@ -3889,6 +3899,13 @@ func _night_smoke() -> void:
 					bad.append("a night taken up again is not the one put down")
 					break
 				continue
+			if opts.has("own") and rnd.randf() < 0.05:   # an option changed on the way
+				var was := _night.rules.keep()
+				await _press("tipsoff" if state.guide.on else "tipson")
+				if _night.busy or not hud.visible or _night.rules.keep() != was:
+					bad.append("an option changed the night")
+					break
+				continue
 			var bs: Array = hud.find_children("*", "Button", true, false).filter(func(b): return b.is_visible_in_tree() and not b.disabled and not b.text.contains("(Esc)") and not b.is_queued_for_deletion())
 			var on: Array = bs.filter(func(b): return not b.has_meta("who"))
 			if on.is_empty():
@@ -3900,6 +3917,8 @@ func _night_smoke() -> void:
 		ends.append("%d %s" % [_night.gate, _night.rules.over])
 		await get_tree().process_frame
 		if opts.has("own"):
+			while _night.busy:   # the last walk ends first
+				await get_tree().process_frame
 			_night_words(_night.hud, bad)
 			_night.home()
 			for i in 200:
