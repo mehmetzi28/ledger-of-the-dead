@@ -19,7 +19,7 @@ New players meet the game gradually. Most gates are counted in distinct gate cle
 | Level 30 / 50 | First / second capstone of your main skill path |
 | Throne of Ash cleared | Weekly Trials, New Game+, cursed gates rise to near your level |
 | Throne cleared + level 40 | The Rift |
-| Throne cleared + a key (Tower floor 84 and 20 torn pages, or all six secret masters slain) | Vane Abbey (SS), the seventh gate (R3) |
+| Throne cleared + a key (Tower floor 70 and 20 torn pages, or all six secret masters slain) | Vane Abbey (SS), the seventh gate (R3) |
 
 **Pacing, R38 PR A** (`game_pacing.gd`): one table, `UNLOCK`, names every system with its open check, its phase (the
 first days, the web, the late kit), its step before (`pre`) and a hint. `S.unlk` keeps the first day each row opened
@@ -27,4 +27,4 @@ first days, the web, the late kit), its step before (`pre`) and a hint. `S.unlk`
 every row: open with its day, closed with its next step, or Later. The late kit comes sooner: the Bone Workshop opens at
 Crypt 1 once the crypt has held 2 raids, the first construct's parts take half the trophies, a raised elite adds 1
 corruption, the forms open at corruption 40 (stage 2 at 65, the apotheosis at 90) and the abbey's deep key needs Tower
-floor 84. The workbench opens on a clear with spare gear or dust in hand, brewing at 4 trophies.
+floor 70. The workbench opens on a clear with spare gear or dust in hand, brewing at 4 trophies.

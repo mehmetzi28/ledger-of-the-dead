@@ -23,7 +23,7 @@ a campaign is measured with `"nights":"fair"`; every older table is of the campa
 | Gold in the evening, days 81-100 (full) | 10-20k | There is always something worth buying, and the purse never piles up |
 | Nights that move the campaign (`"nights":"fair"`) | won 60-75% at the first try or later; the last of the six gates falls around day 45 | The story's fights can be lost, and a lost one costs days, not the game |
 | A won night's pay | about two runs at the same level, gold and XP | A night replaces runs; paid less, it leaves the army behind (round 8) |
-| Vane Abbey (full, 100 days) | opens late in about half the games | The seventh gate is a late-game goal, not a post-game one |
+| Vane Abbey (full, 100 days) | opens around day 75-80 in most games | The seventh gate is the last chapter, with time left to play it (round 8; before, it opened late in half the games) |
 | The Purge (full) | fought in some games; 70-80% held | The top of the Inquisition's arc is reachable |
 | Stat builds (Will + one other) | within ~4 points of each other on gates | No dead stat |
 | Rank-3 skill upgrades (a vs b) | within ~2 points | Both choices real |
@@ -46,14 +46,14 @@ third day into the hardest gate it has won. It learns a gate as it goes and burn
 | Hero level, days 41-50 / day 100 | as without nights | 28.1 / 55 | 25.5 / 52.8 | 26.5 / 55.4 | near |
 | Sieges held | 80-87% | 88% of 33 | 69% of 96 | 82% of 65 (t1 83, t2 81, t3 81, t4 71) | yes |
 | Rival won | 65-75% | 86% | 56% | 68% | yes |
-| Abbey opened | about half | 3 of 4 (day 98) | 1 of 12 | 6 of 8 by the end of day 100, but only 1 in time to go in (day 84) | late |
+| Abbey opened | around day 75-80 | 3 of 4 (day 98) | 1 of 12 | 8 of 8 (days 63-91, median 77), won by all, median day 78 | yes, see below |
 | Gold in the evening, days 81-100 | 10-20k | about 12k | 10.5k | 10.9k | yes |
 | Expedition nights held | 75-80% | 80% | 81% | 79% | yes |
 
 **A night has to teach what two runs do.** It paid the gold of two runs but the XP of 1.1 to 1.6, and by day 50 the army had less than half the
 attack of the same game without nights. That, not the sieges themselves, lost the sieges. `DAY_XP` 0.17 -> 0.3 closes most of the gap. What is left is the
 price of nights (about one of yours lost or burned and one left below each time), so the weak end was eased: `STIER_K` 1.2/2.8/5 -> 0.8/1.9/4.1
-for the first three tiers, `RIVAL_BASE` 0.17 -> 0.14, `ABBEY_TOWER` 86 -> 84. It took three steps on the same seeds (sieges 75%, 76%, 82%); the tables below are from
+for the first three tiers, `RIVAL_BASE` 0.17 -> 0.14, `ABBEY_TOWER` 86 -> 70 (below). It took three steps on the same seeds (sieges 75%, 76%, 82%); the tables below are from
 the first of them (12 bots), and nothing that a night uses changed after it.
 
 **How the campaign goes.** The keepers fall on day 1, 5, 14, 24, 33 and 44 (median; at level 3, 6, 10, 15, 19, 25), so the gates still open at the
@@ -79,6 +79,10 @@ up to level 29, 25% in the 30s, 33% in the 40s and 60% in the 50s. The one who d
 
 **The rival at night** makes a night no harder: 82% of nights won with them down there, 77% without. They take a page in half of those nights and the
 hoard in 3%. That is what they are for; nothing changed.
+
+**The abbey.** Its Tower floor alone decided the day: the 20 pages were in by day 61 to 77, floor 84 around day 98, floor 69 on day 63 to 91. `ABBEY_TOWER` is 70
+now, so both halves of the key come together. Measured apart, on the final numbers (8 bots, the same seeds): Tower 88.9, clears 87%, sieges 82% of 65, the rival 10 of 17 (15 of 22 with the abbey late: too few to tell).
+The purse pays for it: evening gold from day 81 is 6.8k, under its 10-20k, since the abbey's bodies cost a lot to level. The other rows of the table are from before this step.
 
 **Who is burned.** The kind bot burns nobody all game, the fair one 6 to 18 named ones by the last keeper (11 of 12 bots at the seven that change the
 ending), the cold one 38 to 53 of any kind. Counting the nameless, everybody who burned at all was over seven, so [only names count](systems/20-last-pages.md).
@@ -419,7 +423,7 @@ Open problems first; the B-numbers are named by the roadmap.
 | `DIFF.armor[]`, `DIFF.foeAtk[]` | `game_data.gd` | Living foes only: fight length and danger per gate |
 | `DIFF.xpBase`, `DIFF.xpExp`, `DIFF.farm*` | `game_data.gd` | Leveling pace, farming falloff |
 | `REC_BASE`, `REC_AT`, `REC_TIER`, `REC_TIER_GATE` | `game_data.gd` | The advice shown to players (re-measure when the drift test fails); the B gate's own tier shares (R102) |
-| `PAGE_STEP`, `PAGE_CHANCE`, `ABBEY_TOWER`, `ABBEY_PAGES` | `game_faith_story.gd`, `game_abbey.gd` | When torn pages come (level 2 + 2i, R102) and what the abbey's deep key asks (Tower floor 84, round 8) |
+| `PAGE_STEP`, `PAGE_CHANCE`, `ABBEY_TOWER`, `ABBEY_PAGES` | `game_faith_story.gd`, `game_abbey.gd` | When torn pages come (level 2 + 2i, R102) and what the abbey's deep key asks (Tower floor 70, round 8) |
 | `HEAT` | `game_gate_rules.gd` | Hard / Brutal / Nightmare foe and reward multipliers |
 | `TW` | `game_data.gd` | Tower growth, armor, attack |
 | `RIFT_*` | `game_skills_market.gd` | Rift depth scaling and drops |
