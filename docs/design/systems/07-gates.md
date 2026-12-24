@@ -25,7 +25,7 @@ type) and Oswin's Ledger-Chain (+1% minion stats per headstone, up to 20%; a dow
 free Bone Spear once a room). Eight titles (Riverturner, Scriptor, Echo-Breaker, Unwritten, Seven Seals, The Last Keeper, The Hand That Writes, Both
 Endings).
 
-**The last page** (R3 PR B, game_abbey.gd). When the Hunger falls the Gates tab shows the Ledger's last page (it can be
+**The last page** (R3 PR B, game_abbey.gd; its eight endings: [20-last-pages](20-last-pages.md)). When the Hunger falls the Gates tab shows the Ledger's last page (it can be
 put off; a banner waits). **Close the book** or **Keep writing** sets `S.ending` (once a cycle; `S.endHist` keeps every
 ending), unlocks its epilogue (*The quiet valley* or *The open book*, with a closing paragraph varied by your oath, the
 rival, the Memorial's size and an Eternal in the army) and its title. Each ending writes one **Ledger inscription**

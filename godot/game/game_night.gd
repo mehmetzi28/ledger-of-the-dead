@@ -5,6 +5,7 @@ extends RefCounted
 const J = preload("res://game/j.gd")
 const L_GameData = preload("res://game/game_data.gd")
 const L_GameGuide = preload("res://game/game_guide.gd")
+const L_GameLastPage = preload("res://game/game_last_page.gd")
 const L_GameMakes = preload("res://game/game_makes.gd")
 const L_GameNights = preload("res://game/game_nights.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
@@ -268,6 +269,8 @@ static func cmd(c: Dictionary) -> Dictionary:
 			else: join(c.who)
 		"roster": return L_GameNights.roster(float(c.gate))
 		"go": return {"ok": L_GameNights.begin(float(c.gate), c.who, str(c.get("key", "")))}
+		"lastpage": return L_GameLastPage.scene()
+		"lastword": return {"ok": L_GameLastPage.choose(str(c.page))}
 		"keep":
 			L_GameData.S.night["walk"] = str(c.walk)
 			if L_GameData.S.night.get("race") is Dictionary:
