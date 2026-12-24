@@ -12,6 +12,7 @@ const L_GameDeep = preload("res://game/game_deep.gd")
 const L_GameFaithStory = preload("res://game/game_faith_story.gd")
 const L_GameGateRules = preload("res://game/game_gate_rules.gd")
 const L_GameKits = preload("res://game/game_kits.gd")
+const L_GameLastPage = preload("res://game/game_last_page.gd")
 const L_GamePantheon = preload("res://game/game_pantheon.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePhyl = preload("res://game/game_phyl.gd")
@@ -158,7 +159,8 @@ static func _top():
 		var _f32 = func(s_1 = null):
 			return J.eq((s_1.get("id") if s_1 is Dictionary else J.g(s_1, "id")), id_1)
 		J.si(L_GameFaithStory.STORY_BY, id_1, J.mc_find(L_GameFaithStory.STORY, _f32))
-	J.mc_forEach(["end_closed", "end_kept", "stir"], _f31)
+	J.mc_push(L_GameFaithStory.STORY, J.data("game_abbey", "STORY+#7"), J.data("game_abbey", "STORY+#8"))
+	J.mc_forEach(["end_closed", "end_kept", "stir", "end_laid", "end_ashes"], _f31)
 
 static func abbeyFix(a = null):
 	var o = {"keys": {"deep": 0.0, "secret": 0.0}, "open": 0.0}
@@ -769,13 +771,14 @@ static func endingVariant(k = null):
 		J.mc_push(L_, (J.s((h.get("n") if h is Dictionary else J.g(h, "n"))) + " waits at your elbow, ordained, close enough to read the last line."))
 	return J.mc_join(L_, " ")
 
-static func chooseEnding(k = null):
+## page: which of the eight last pages it turns into (L_GameLastPage); left out, the one this answer has for you.
+static func chooseEnding(k = null, page = null):
 	if (((not J.t(J.gi(ENDINGS, k)) or not J.t(L_GameData.S.get("lastPage"))) or J.t(L_GameData.S.get("ending"))) or (not J.eq(L_GameData.S.get("mode"), "town"))):
 		return false
-	L_GameData.S["ending"] = {"k": k, "day": L_GameData.S.get("day"), "cycle": (L_GameData.S.get("ngp") if J.t(L_GameData.S.get("ngp")) else 0.0), "v": endingVariant(k), "army": J.length_(L_GameData.S.get("army")), "deaths": L_GamePlayer.L_("deaths")}
-	L_GameData.S["endHist"] = J.mc_concat((L_GameData.S.get("endHist") if J.t(L_GameData.S.get("endHist")) else []), [{"k": k, "day": L_GameData.S.get("day"), "cycle": (L_GameData.S.get("ngp") if J.t(L_GameData.S.get("ngp")) else 0.0)}])
+	L_GameData.S["ending"] = {"k": k, "day": L_GameData.S.get("day"), "cycle": (L_GameData.S.get("ngp") if J.t(L_GameData.S.get("ngp")) else 0.0), "v": endingVariant(k), "army": J.length_(L_GameData.S.get("army")), "deaths": L_GamePlayer.L_("deaths"), "s": page if page != null else L_GameLastPage.page_of(k)}
+	L_GameData.S["endHist"] = J.mc_concat((L_GameData.S.get("endHist") if J.t(L_GameData.S.get("endHist")) else []), [{"k": k, "day": L_GameData.S.get("day"), "cycle": (L_GameData.S.get("ngp") if J.t(L_GameData.S.get("ngp")) else 0.0), "s": L_GameData.S.ending.s}])
 	L_GamePlayer.tally(("endClosed" if (k is String and k == "closed") else "endKept"))
-	L_GameFaithStory.unlockStory(("end_closed" if (k is String and k == "closed") else "end_kept"))
+	L_GameFaithStory.unlockStory(L_GameLastPage.STORY.get(L_GameData.S.ending.s, "end_closed" if (k is String and k == "closed") else "end_kept"))
 	L_GamePlayer.moment(J.g(J.gi(ENDINGS, k), "name"), "gold")
 	J.fcall(L_Scenes.sfx, ["carve"])
 	L_GamePlayer.checkTitles()
@@ -852,17 +855,22 @@ static func endingFix(g = null):
 		return J.gi(INSCRIPTIONS, id)
 	if g is Dictionary: g["inscriptions"] = (J.mc_slice(J.concat_all([J.to_array(J.new_obj("Set", [J.mc_filter((g.get("inscriptions") if g is Dictionary else J.g(g, "inscriptions")), _f3)]))]), 0.0, INSC_MAX) if J.call_static("Array", "isArray", [(g.get("inscriptions") if g is Dictionary else J.g(g, "inscriptions"))]) else [])
 	else: J.sk(g, "inscriptions", (J.mc_slice(J.concat_all([J.to_array(J.new_obj("Set", [J.mc_filter((g.get("inscriptions") if g is Dictionary else J.g(g, "inscriptions")), _f3)]))]), 0.0, INSC_MAX) if J.call_static("Array", "isArray", [(g.get("inscriptions") if g is Dictionary else J.g(g, "inscriptions"))]) else []))
+	L_GameLastPage.fix(g)
+	var last_page := L_GameLastPage.kept_page(g.get("ending"))
 	var _f4 = func(e = null):
 		var _t5 = J.fcall(obj, [e])
 		return (J.gi(ENDINGS, (e.get("k") if e is Dictionary else J.g(e, "k"))) if (_t5 is Array or _t5 is Dictionary or (_t5 and _t5 == _t5)) else _t5)
 	var _f6 = func(e_1 = null):
-		return {"k": (e_1.get("k") if e_1 is Dictionary else J.g(e_1, "k")), "day": J.m_max_v([1.0, J.m_floor(J.fcall(num_, [(e_1.get("day") if e_1 is Dictionary else J.g(e_1, "day")), 1.0]))]), "cycle": J.m_max_v([0.0, J.m_floor(J.fcall(num_, [(e_1.get("cycle") if e_1 is Dictionary else J.g(e_1, "cycle")), 0.0]))])}
+		var page := L_GameLastPage.kept_page(e_1)
+		return J.obj_spread([{"s": page} if page != "" else {}, {"k": (e_1.get("k") if e_1 is Dictionary else J.g(e_1, "k")), "day": J.m_max_v([1.0, J.m_floor(J.fcall(num_, [(e_1.get("day") if e_1 is Dictionary else J.g(e_1, "day")), 1.0]))]), "cycle": J.m_max_v([0.0, J.m_floor(J.fcall(num_, [(e_1.get("cycle") if e_1 is Dictionary else J.g(e_1, "cycle")), 0.0]))])}])
 	if g is Dictionary: g["endHist"] = (J.mc_map(J.mc_filter((g.get("endHist") if g is Dictionary else J.g(g, "endHist")), _f4), _f6) if J.call_static("Array", "isArray", [(g.get("endHist") if g is Dictionary else J.g(g, "endHist"))]) else [])
 	else: J.sk(g, "endHist", (J.mc_map(J.mc_filter((g.get("endHist") if g is Dictionary else J.g(g, "endHist")), _f4), _f6) if J.call_static("Array", "isArray", [(g.get("endHist") if g is Dictionary else J.g(g, "endHist"))]) else []))
 	if g is Dictionary: g["ending"] = ({"k": J.g((g.get("ending") if g is Dictionary else J.g(g, "ending")), "k"), "day": J.m_max_v([1.0, J.m_floor(J.fcall(num_, [J.g((g.get("ending") if g is Dictionary else J.g(g, "ending")), "day"), 1.0]))]), "cycle": J.m_max_v([0.0, J.m_floor(J.fcall(num_, [J.g((g.get("ending") if g is Dictionary else J.g(g, "ending")), "cycle"), 0.0]))]), "v": (J.mc_replace(J.g((g.get("ending") if g is Dictionary else J.g(g, "ending")), "v"), J.re("[<>&\"]", "g"), "") if J.eq(J.typeof_(J.g((g.get("ending") if g is Dictionary else J.g(g, "ending")), "v")), "string") else ""), "army": J.m_max_v([0.0, J.m_floor(J.fcall(num_, [J.g((g.get("ending") if g is Dictionary else J.g(g, "ending")), "army"), 0.0]))]), "deaths": J.m_max_v([0.0, J.m_floor(J.fcall(num_, [J.g((g.get("ending") if g is Dictionary else J.g(g, "ending")), "deaths"), 0.0]))]), "ins": (J.g((g.get("ending") if g is Dictionary else J.g(g, "ending")), "ins") if J.t(J.gi(INSCRIPTIONS, J.g((g.get("ending") if g is Dictionary else J.g(g, "ending")), "ins"))) else null)} if (J.t(J.fcall(obj, [(g.get("ending") if g is Dictionary else J.g(g, "ending"))])) and J.t(J.gi(ENDINGS, J.g((g.get("ending") if g is Dictionary else J.g(g, "ending")), "k")))) else null)
 	else: J.sk(g, "ending", ({"k": J.g((g.get("ending") if g is Dictionary else J.g(g, "ending")), "k"), "day": J.m_max_v([1.0, J.m_floor(J.fcall(num_, [J.g((g.get("ending") if g is Dictionary else J.g(g, "ending")), "day"), 1.0]))]), "cycle": J.m_max_v([0.0, J.m_floor(J.fcall(num_, [J.g((g.get("ending") if g is Dictionary else J.g(g, "ending")), "cycle"), 0.0]))]), "v": (J.mc_replace(J.g((g.get("ending") if g is Dictionary else J.g(g, "ending")), "v"), J.re("[<>&\"]", "g"), "") if J.eq(J.typeof_(J.g((g.get("ending") if g is Dictionary else J.g(g, "ending")), "v")), "string") else ""), "army": J.m_max_v([0.0, J.m_floor(J.fcall(num_, [J.g((g.get("ending") if g is Dictionary else J.g(g, "ending")), "army"), 0.0]))]), "deaths": J.m_max_v([0.0, J.m_floor(J.fcall(num_, [J.g((g.get("ending") if g is Dictionary else J.g(g, "ending")), "deaths"), 0.0]))]), "ins": (J.g((g.get("ending") if g is Dictionary else J.g(g, "ending")), "ins") if J.t(J.gi(INSCRIPTIONS, J.g((g.get("ending") if g is Dictionary else J.g(g, "ending")), "ins"))) else null)} if (J.t(J.fcall(obj, [(g.get("ending") if g is Dictionary else J.g(g, "ending"))])) and J.t(J.gi(ENDINGS, J.g((g.get("ending") if g is Dictionary else J.g(g, "ending")), "k")))) else null))
 	if (J.t((g.get("ending") if g is Dictionary else J.g(g, "ending"))) and not J.t(J.g((g.get("ending") if g is Dictionary else J.g(g, "ending")), "ins"))):
 		J.del((g.get("ending") if g is Dictionary else J.g(g, "ending")), "ins")
+	if last_page != "" and J.t(g.get("ending")):
+		g.ending["s"] = last_page
 	if g is Dictionary: g["lastPage"] = J.m_max_v([0.0, J.m_floor(J.fcall(num_, [(g.get("lastPage") if g is Dictionary else J.g(g, "lastPage")), 0.0]))])
 	else: J.sk(g, "lastPage", J.m_max_v([0.0, J.m_floor(J.fcall(num_, [(g.get("lastPage") if g is Dictionary else J.g(g, "lastPage")), 0.0]))]))
 	if g is Dictionary: g["cycle"] = ((g.get("cycle") if g is Dictionary else J.g(g, "cycle")) if (J.eq((g.get("cycle") if g is Dictionary else J.g(g, "cycle")), "quiet") or J.eq((g.get("cycle") if g is Dictionary else J.g(g, "cycle")), "keeper")) else null)

@@ -80,6 +80,7 @@ jobs:
             "-- --smoke --do=gintro:on;enter:0 --save=new" \
             "-- --smoke --night=6 --seed=1 --lang=tr" \
             "-- --smoke --night=6 --own --seed=11 --lang=tr" \
+            "-- --smoke --ending --lang=tr" \
             "--resolution 1366x768 -- --smoke --night=6 --seed=2" \
           | godot/dev/par.sh "SMOKE OK" 300
 

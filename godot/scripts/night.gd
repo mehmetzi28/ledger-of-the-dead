@@ -324,7 +324,13 @@ func home() -> void:
 		for i in rules.hold:
 			hold[rules.what[i]] = rules.hold[i].id
 		main._night_home({"cmd": "night", "do": "finish", "race": race.result() if race else null, "over": rules.over, "loot": rules.loot, "dead": _order(), "taken": rules.taken.map(func(m): return m.id),
-			"hold": hold, "crack": rules.dead.filter(func(m): return m.get("crack", false)).map(func(m): return m.id)})
+			"hold": hold, "crack": rules.dead.filter(func(m): return m.get("crack", false)).map(func(m): return m.id), "burnt": _burnt()})
+
+
+## Whom the lantern had tonight, for the book: [{n, k}].
+func _burnt() -> Array:
+	var still: Array = rules.dead + rules.taken + rules.hold.values()
+	return rules.roll.filter(func(m): return rules.burnt.has(m.n) and not still.any(func(x): return x.id == m.id)).map(func(m): return {"n": m.n, "k": m.k})
 
 
 # ------------------------------------------------------------------ the fights

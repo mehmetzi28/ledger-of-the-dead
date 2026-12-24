@@ -147,5 +147,17 @@
   "id": "end_kept",
   "t": "The open book",
   "m": "You did not write your name. You turned the page instead, and the page was not blank any more: it had a line on it, in your hand, that you do not remember writing. The Ledger is not finished with you. Your dead felt it; they stood a little straighter. The valley will not rest, and neither will you, and somewhere under the river the thing that wanted to be everyone has learned that it will never be you. Write. The book is listening."
+ },
+ "STORY+#7": {
+  "act": 6,
+  "id": "end_laid",
+  "t": "Put down",
+  "m": "Nobody had to ask them. They took the Ledger out of your hands, one at each end, as if it weighed what it weighs, and walked into the river with it. Six keepers had asked how to put it down, and the answer was that one person cannot. You stood on the bank until the water was flat again. There was nothing in your hands, and it took you a while to know what to do with them."
+ },
+ "STORY+#8": {
+  "act": 6,
+  "id": "end_ashes",
+  "t": "The brightest night",
+  "m": "You had given the lantern so many names, one at a time. That night you gave it all of them. The book burned for an hour, and everyone in it burned along: those you wrote down, those written before you, those still standing at your side. In the valley people came to their windows and thought it was morning. When it was, there was ash on the river, and you could not remember who you had been talking to."
  }
 }
