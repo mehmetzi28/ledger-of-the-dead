@@ -35,6 +35,13 @@ var _pings: Control
 var _ping := {"side": 0.0, "a": 0.0}
 var _hunt := 0.0
 var _light := 100.0
+var _talk: PanelContainer   # what someone says, over their head
+var _talk_who: Label
+var _talk_line: Label
+var _talks: Array = []   # what is still to be said
+var _talk_id := ""
+var _talk_for := 0.0     # how long it still stands there
+var _heads := {}         # where everyone's head was last: whoever is gone still says their last words there
 var _point := -1     # the way out under the pointer, lit on the map
 
 
@@ -54,6 +61,7 @@ func _ready() -> void:
 	_pings.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_pings.draw.connect(_draw_ping)
 	add_child(_pings)
+	_build_talk()
 	_top = VBoxContainer.new()
 	_top.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_top.offset_left = -240
@@ -191,6 +199,8 @@ func refresh() -> void:
 	_draw_party()
 	_draw_exits()
 	_draw_story()
+	if not N.place.walking and visible:
+		_hear(r.voices.hear(r))
 	if r.over != "" and _end == null:
 		_draw_end()
 
@@ -325,6 +335,96 @@ func _toggle_card(id: String, from: Control) -> void:
 	var place := func(): _card.position = Vector2(clampf(from.global_position.x, 16, size.x - _card.size.x - 16), size.y - 152 - _card.size.y)
 	_card.resized.connect(place)
 	place.call()
+
+
+# ------------------------------------------------------------------ what is said aloud
+const TALK_W := 380.0
+
+func _build_talk() -> void:
+	_talk = PanelContainer.new()
+	var s := _plate()
+	s.bg_color.a = 0.72
+	s.set_border_width_all(0)
+	s.border_width_bottom = 2
+	s.content_margin_left = 14
+	s.content_margin_right = 14
+	s.content_margin_top = 6
+	_talk.add_theme_stylebox_override("panel", s)
+	_talk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_talk.visible = false
+	add_child(_talk)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_talk.add_child(v)
+	_talk_who = _words("", Gothic.NOTE, GOLD)
+	_talk_who.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(_talk_who)
+	_talk_line = _words("", Gothic.NAME)
+	_talk_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(_talk_line)
+
+
+## New voices take the place of those still waiting; nothing new leaves them be.
+func _hear(what: Array) -> void:
+	if what.is_empty():
+		return
+	_talks = what.duplicate()
+	_talk_next()
+
+
+func _talk_next() -> void:
+	_talk.visible = false
+	if _talks.is_empty():
+		_talk_id = ""
+		return
+	var x: Dictionary = _talks.pop_front()
+	_talk_id = x.id
+	_talk_who.text = str(T.call(x.n)) if x.id == "hunter" and str(x.n).begins_with("The ") else nick(x.n)   # the Hunger goes by the names of others
+	_talk_who.add_theme_color_override("font_color", RED if x.id == "hunter" else GOLD)
+	var t := "“%s”" % say([x.t, x.v])
+	_talk_line.text = t
+	if _talk_line.get_minimum_size().x > TALK_W:   # in two halves; a label that wraps itself knows its height too late
+		var half := floori(t.length() / 2.0)
+		var a := t.rfind(" ", half)
+		var b := t.find(" ", half)
+		var cut := a if b < 0 or half - a <= b - half else b
+		_talk_line.text = t.left(cut) + "\n" + t.substr(cut + 1)
+	_talk_for = 1.8 + t.length() * 0.06
+	_talk.modulate.a = 0.0
+	_talk.visible = true
+	_talk.reset_size()
+	_place_talk()
+
+
+## Over the head of whoever speaks; a hunter you cannot see speaks from the side he is on.
+func _place_talk() -> void:
+	var p := size / 2.0
+	if _talk_id == "hunter":
+		var d: Vector3 = N.place.hunter_place() - N.place.hero_place()
+		p = N.place.cam.unproject_position(N.place.hunter_place() + Vector3(0, 2.4, 0)) if N.rules.w == N.rules.at and N.rules.sees_hunter() \
+			else Vector2(size.x / 2.0 + clampf(d.x / 9.0, -1.0, 1.0) * size.x / 2.0, size.y * 0.42 - 60.0)
+	else:
+		p = _heads.get(_talk_id, p)
+	p -= Vector2(_talk.size.x / 2.0, _talk.size.y + 10.0)
+	_talk.position = Vector2(clampf(p.x, 16.0, size.x - _talk.size.x - 16.0), clampf(p.y, 150.0, size.y - 290.0 - _talk.size.y))
+
+
+func _talk_step(dt: float) -> void:
+	for m in N.rules.dead:
+		var h: Vector2 = N.place.head_of(m.id)
+		if h.x > -900.0:
+			_heads[m.id] = h
+	for i in N.rules.hold:
+		_heads[N.rules.hold[i].id] = N.place.cam.unproject_position(N.place.room_at(i) + N.place.GUARD_AT + Vector3(0, 1.7, 0))
+	if not _talk.visible:
+		return
+	_talk_for -= dt
+	_talk.modulate.a = move_toward(_talk.modulate.a, 1.0 if _talk_for > 0.4 else 0.0, dt * 3.0)
+	if _talk_for <= 0.0:
+		_talk_next()
+	else:
+		_place_talk()
 
 
 # ------------------------------------------------------------------ the ways out
@@ -469,6 +569,8 @@ func press_only() -> bool:   # Space: the one thing there is to press
 func _draw_end() -> void:
 	var r: Rules = N.rules
 	close_card()
+	_talks = []
+	_talk_next()
 	_end = Control.new()
 	_end.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_end)
@@ -490,6 +592,9 @@ func _draw_end() -> void:
 	for x in N.said:
 		v.add_child(_para(say(x), {"good": GREEN, "bad": RED}.get(x[2] if x.size() > 2 else "", BONE), Gothic.NAME, 640.0))
 	v.add_child(_para(T.call(r.say_.ends[r.over][1]), DIM, Gothic.NAME, 640.0))
+	var word: Dictionary = r.voices.last(r)
+	if not word.is_empty():
+		v.add_child(_para("%s: “%s”" % [nick(word.n), say([word.t, word.v])], GOLD, Gothic.NAME, 640.0))
 	var g := GridContainer.new()
 	g.columns = 2
 	g.add_theme_constant_override("h_separation", 24)
@@ -540,6 +645,7 @@ func _process(dt: float) -> void:
 	if _ping.a > 0.0:
 		_ping.a = maxf(0.0, _ping.a - dt * 0.6)
 		_pings.queue_redraw()
+	_talk_step(dt)
 	var m := _red.material as ShaderMaterial
 	var now: float = m.get_shader_parameter("a") if m.get_shader_parameter("a") != null else 0.0
 	m.set_shader_parameter("a", lerpf(now, _hunt * (0.8 + 0.2 * sin(Time.get_ticks_msec() / 160.0)), 1.0 - exp(-dt * 4.0)))
