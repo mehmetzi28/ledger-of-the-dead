@@ -5,6 +5,7 @@ extends Control
 const Gothic = preload("res://scripts/gothic.gd")
 const Pick = preload("res://scripts/night_pick.gd")
 const Rules = preload("res://scripts/night_rules.gd")
+const Signs = preload("res://scripts/night_signs.gd")
 
 const BONE := Gothic.BONE
 const DIM := Gothic.DIM
@@ -19,7 +20,7 @@ var _top: VBoxContainer
 var _room: Label
 var _lantern: Control
 var _cover: Button
-var _loot: Label
+var _loot: Container
 var _map: Control
 var _signs: HBoxContainer
 var _party: HBoxContainer
@@ -86,14 +87,15 @@ func _ready() -> void:
 	left.position = Vector2(20, 16)
 	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(left)
-	_loot = _words("", Gothic.NAME, GOLD)
-	left.add_child(_loot)
+	left.add_theme_constant_override("separation", 10)
 	var opts := _small(T.call("Options") + "  (Esc)", func(): N.main._show_options())
 	opts.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	left.add_child(opts)
+	_loot = HBoxContainer.new()
+	left.add_child(_loot)
 	var right := VBoxContainer.new()
 	right.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	right.offset_left = -316
+	right.offset_left = -340
 	right.offset_right = -16
 	right.offset_top = 14
 	right.add_theme_constant_override("separation", 8)
@@ -103,7 +105,7 @@ func _ready() -> void:
 	frame.add_theme_stylebox_override("panel", _plate())
 	right.add_child(frame)
 	_map = Control.new()
-	_map.custom_minimum_size = Vector2(276, 128)
+	_map.custom_minimum_size = Vector2(300, 156)
 	_map.draw.connect(_draw_map)
 	frame.add_child(_map)
 	_signs = HBoxContainer.new()
@@ -190,8 +192,12 @@ func nick(n) -> String:
 func refresh() -> void:
 	var r: Rules = N.rules
 	_room.text = T.call(r.room_name(r.at))
-	_loot.text = T.call("Loot %d" % r.loot)
-	_loot.visible = r.loot > 0
+	for c in _loot.get_children():
+		c.queue_free()
+	if r.loot > 0:
+		_loot.add_child(Signs.sign_of("loot", 30, GOLD))
+		_loot.add_child(_words(str(r.loot), Gothic.HEAD, GOLD))
+		_loot.tooltip_text = T.call("Loot %d" % r.loot)
 	_cover.text = T.call(r.say_.cover[0]) + "  (C)"
 	_cover.tooltip_text = Gothic.wrap_tip(T.call(r.say_.cover[1]))
 	_cover.visible = r.should_cover() and not N.place.walking
@@ -217,11 +223,20 @@ func _draw_signs() -> void:
 		s.set_content_margin_all(6)
 		s.border_color = GOLD if on else Color("3a3026")
 		p.add_theme_stylebox_override("panel", s)
-		p.custom_minimum_size.x = 96
+		p.custom_minimum_size = Vector2(100, 58)
 		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var l := _words(T.call(words[k][0]) if on else "?", Gothic.NOTE, GOLD if on else DIM)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		p.add_child(l)
+		var v := VBoxContainer.new()   # an eye for each thing to learn about the hunter: closed, or open with its name
+		v.alignment = BoxContainer.ALIGNMENT_CENTER
+		v.add_theme_constant_override("separation", 0)
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		p.add_child(v)
+		var eye := Signs.sign_of("know" if on else "shut", 26, GOLD if on else Gothic.OFF)
+		eye.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		v.add_child(eye)
+		if on:
+			var l := _words(T.call(words[k][0]), Gothic.NOTE, GOLD)
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			v.add_child(l)
 		p.tooltip_text = Gothic.wrap_tip(T.call(N.rules.say_.know))
 		_signs.add_child(p)
 
@@ -255,6 +270,11 @@ func _face(id: String, nm: String, pic: String, hp: float, most: float, m: Dicti
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	t.modulate = Color(0.5, 0.46, 0.44) if sulk else Color.WHITE
 	b.add_child(t)
+	if m.has("does") and not sulk:
+		var can := Signs.sign_of(m.does, 20, GOLD)
+		can.position = Vector2(8, 8)
+		can.size = Vector2(20, 20)
+		b.add_child(can)
 	var l := _words(nm, Gothic.NOTE, DIM if sulk else BONE)
 	l.position = Vector2(4, 82)
 	l.size = Vector2(84, 20)
@@ -441,25 +461,41 @@ func _draw_exits() -> void:
 	to.sort()
 	for k in to.size():
 		var i: int = to[k]
-		var nm: String = T.call(r.room_name(i)) if r.seen.has(i) else T.call("Unknown")
+		var met: bool = r.sees_hunter() and r.w == i
 		var b := _small("", func(): N.walk(i))
-		b.text = "%d       %s   ·   %s" % [k + 1, nm, T.call("%d light" % r.step_cost(i))]
-		var deep: int = r.depth(i)
-		if deep > 0:
-			b.text += "   ·   " + T.call("water" if deep == 1 else "deep water")
+		var h := HBoxContainer.new()   # its number, which way, what is there, the light it costs
+		h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		h.alignment = BoxContainer.ALIGNMENT_CENTER
+		h.add_theme_constant_override("separation", 9)
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(h)
+		h.add_child(_words(str(k + 1), Gothic.TEXT, GOLD))
 		var lies := Vector2(N.place.spot[i] - N.place.spot[r.at]).normalized()
-		b.draw.connect(func():   # which way it leads: two ways may leave by one door
+		var arrow := Control.new()
+		arrow.custom_minimum_size = Vector2(18, 18)
+		arrow.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		arrow.draw.connect(func():   # which way it leads: two ways may leave by one door
 			var way: Vector2 = N.place.on_screen(lies)
-			var c := Vector2(38, b.size.y / 2.0)
+			var c := Vector2(9, 9)
 			var side := Vector2(-way.y, way.x)
-			b.draw_colored_polygon(PackedVector2Array([c + way * 8.0, c - way * 6.0 + side * 6.0, c - way * 3.0, c - way * 6.0 - side * 6.0]), GOLD))
+			arrow.draw_colored_polygon(PackedVector2Array([c + way * 9.0, c - way * 7.0 + side * 7.0, c - way * 3.0, c - way * 7.0 - side * 7.0]), GOLD))
+		b.set_meta("arrow", arrow)
+		h.add_child(arrow)
+		if met:
+			h.add_child(Signs.sign_of("skull", 20, RED))
+		h.add_child(_words(T.call(r.room_name(i)) if r.seen.has(i) else "?", Gothic.TEXT, RED if met else (BONE if r.seen.has(i) else DIM)))
+		for n in mini(2, r.depth(i)):
+			h.add_child(Signs.sign_of("water", 20, Color("7fb8b0")))
+		h.add_child(Signs.sign_of("light", 18, FLAME))
+		h.add_child(_words(str(r.step_cost(i)), Gothic.TEXT, FLAME))
 		b.mouse_entered.connect(func(): _point = i; _map.queue_redraw())
 		b.mouse_exited.connect(func(): _point = -1; _map.queue_redraw())
-		b.tooltip_text = Gothic.wrap_tip(T.call("The number on the right is the light it burns. Every one of your dead makes the walk dearer.") + ("" if deep < 2 else "\n" + T.call("The current may take the last in line.")))
-		if r.sees_hunter() and r.w == i:
-			b.add_theme_color_override("font_color", RED)
+		b.tooltip_text = Gothic.wrap_tip(T.call("The number on the right is the light it burns. Every one of your dead makes the walk dearer.") + ("" if r.depth(i) < 2 else "\n" + T.call("The current may take the last in line.")))
 		add_child(b)
 		move_child(b, 2)   # under the panels
+		b.custom_minimum_size = h.get_combined_minimum_size() + Vector2(28, 14)   # its words can be measured now
+		b.size = b.custom_minimum_size
 		_exits[i] = b
 	if r.can_leave():
 		var up := _small("E   " + T.call("Climb out"), func(): N.leave())
@@ -486,11 +522,14 @@ func _place_exits() -> void:
 
 
 # ------------------------------------------------------------------ the story and its choices
-func _row(label: String, sub: String, cb: Callable, off := "") -> void:
+## One choice: its number, whose face it asks for, what you do, and under it what no sign says; the signs stand at the end.
+func _row(label: String, line: String, cb: Callable, off := "", face := "") -> void:
+	var on := off == ""
+	var told: Array = Signs.read(line, T.call(line)) if line != "" else [[], ""]
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size.y = 40
-	b.disabled = off != ""
+	b.disabled = not on
+	b.pressed.connect(cb)
 	var h := HBoxContainer.new()
 	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	h.offset_left = 14
@@ -498,19 +537,48 @@ func _row(label: String, sub: String, cb: Callable, off := "") -> void:
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_theme_constant_override("separation", 12)
 	b.add_child(h)
-	h.add_child(_words(str(_rows.size() + 1), Gothic.TEXT, GOLD if off == "" else Gothic.OFF))
-	var l := _words(label, Gothic.NAME, BONE if off == "" else Gothic.OFF)
-	h.add_child(l)
-	var s := _words(sub if off == "" else off, Gothic.NOTE, DIM if off == "" else Gothic.OFF)
-	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	s.clip_text = true
-	s.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	h.add_child(s)
-	b.tooltip_text = sub if s.get_minimum_size().x > 380 else ""
-	b.pressed.connect(cb)
+	h.add_child(_words(str(_rows.size() + 1), Gothic.TEXT, GOLD if on else Gothic.OFF))
+	if face != "":
+		var t := _portrait(face, 44)
+		t.modulate = Color.WHITE if on else Color(0.45, 0.42, 0.4)
+		h.add_child(t)
+	var v := VBoxContainer.new()
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", -2)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(v)
+	v.add_child(_words(label, Gothic.NAME, BONE if on else Gothic.OFF))
+	var sub: String = told[1] if on else off
+	if sub != "":
+		v.add_child(_words(sub, Gothic.NOTE, DIM if on else Gothic.OFF))
+	for x in told[0]:
+		var c := Signs.chip(x[0], x[1], "")
+		c.modulate.a = 1.0 if on else 0.4
+		h.add_child(c)
+	b.custom_minimum_size.y = 54 if sub != "" or face != "" else 42
+	b.tooltip_text = Gothic.wrap_tip(T.call(line)) if not told[0].is_empty() else ""   # the signs in words
 	_box.add_child(b)
 	_rows.append([b, cb])
+
+
+func _portrait(k: String, px: int) -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = Pick.picture(k)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.custom_minimum_size = Vector2(px, px)
+	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return t
+
+
+## The face a choice asks for, whoever of yours it is.
+func _asks(o: Dictionary) -> String:
+	for k in ["does", "want"]:
+		if o.has(k):
+			return str(N.rules._whose(k, o[k]).get("k", ""))
+	return ""
 
 
 func _draw_story() -> void:
@@ -530,18 +598,18 @@ func _draw_story() -> void:
 		_row(T.call("Fight"), "", func(): N.fight())
 	elif not r.bodies.is_empty():
 		_box.add_child(_para(T.call("A body is still whole: {k}.").format({"k": r.bodies[0]}), DIM, Gothic.NAME, 700.0))
-		_row(T.call("Raise it"), T.call(r.say_.get("raise", "−5 light. It walks with you.")), func(): N.body("raise"), "" if r.can_raise() else str(T.call("Eight is all one lantern can lead")))
-		_row(T.call("Burn it"), T.call("+18 light"), func(): N.body("burn"))
-		_row(T.call("Leave it"), T.call("It will stand up again"), func(): N.body("leave"))
+		_row(T.call("Raise it"), r.say_.get("raise", "−5 light. It walks with you."), func(): N.body("raise"), "" if r.can_raise() else str(T.call("Eight is all one lantern can lead")))
+		_row(T.call("Burn it"), "+18 light", func(): N.body("burn"))
+		_row(T.call("Leave it"), "It will stand up again", func(): N.body("leave"))
 	elif k != "":
 		_box.add_child(_para(T.call(r.text[k]), RED if k == "caught" else BONE, Gothic.NAME, 700.0))
 		var c: Array = r.choices[k]
 		for i in c.size():
 			var bar := r.bars(c[i])
-			_row(say(r.label(c[i])), T.call(c[i].s), func(): N.choose(i), say(bar) if not bar.is_empty() else "")
+			_row(say(r.label(c[i])), c[i].s, func(): N.choose(i), say(bar) if not bar.is_empty() else "", _asks(c[i]))
 	elif r.hold.has(r.at):
 		var g: String = nick(r.hold[r.at].n)
-		_row(T.call("{n} comes along").format({"n": g}), T.call("Nobody holds this room then"), func(): N.relieve(), "" if r.can_raise() else str(T.call("Eight is all one lantern can lead")))
+		_row(T.call("{n} comes along").format({"n": g}), "Nobody holds this room then", func(): N.relieve(), "" if r.can_raise() else str(T.call("Eight is all one lantern can lead")), str(r.hold[r.at].k))
 	_story.visible = _box.get_child_count() > 0
 	_story.reset_size.call_deferred()
 
@@ -597,22 +665,28 @@ func _draw_end() -> void:
 	var word: Dictionary = r.voices.last(r)
 	if not word.is_empty():
 		v.add_child(_para("%s: “%s”" % [nick(word.n), say([word.t, word.v])], GOLD, Gothic.NAME, 640.0))
-	var g := GridContainer.new()
-	g.columns = 2
-	g.add_theme_constant_override("h_separation", 24)
-	v.add_child(g)
-	var line := func(a: String, b: String, c := BONE):
-		g.add_child(_words(T.call(a), Gothic.TEXT, DIM))
-		g.add_child(_words(b, Gothic.TEXT, c))
-	line.call("Loot", str(r.loot) if good else T.call("%d, lost" % r.loot), GOLD if good else RED)
-	line.call("Came back with you" if good else "Were with you", _names(r.dead.map(func(m): return nick(m.n))))
-	if not r.taken.is_empty():
-		line.call("Still down there", _names(r.taken.map(func(m): return nick(m.n))), RED)
-	if not r.burnt.is_empty():
-		line.call("Given to the lantern", _names(r.burnt.map(nick)), RED)
-	if not r.hold.is_empty():
-		line.call("Hold a room", _names(r.hold.values().map(func(m): return nick(m.n))))
-	line.call("What you know about him", _names(r.sign_words.keys().filter(func(k): return r.signs.has(k)).map(func(k): return T.call(r.sign_words[k][0]))))
+	var top := HBoxContainer.new()   # the loot, and what you learned
+	top.add_theme_constant_override("separation", 10)
+	v.add_child(top)
+	top.add_child(Signs.sign_of("loot", 34, GOLD if good else RED))
+	top.add_child(_words(str(r.loot) if good else T.call("%d, lost" % r.loot), Gothic.HEAD, GOLD if good else RED))
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(gap)
+	for k in r.sign_words:
+		var on: bool = r.signs.has(k)
+		top.add_child(Signs.sign_of("know" if on else "shut", 26, GOLD if on else Gothic.OFF))
+		if on:
+			top.add_child(_words(T.call(r.sign_words[k][0]), Gothic.TEXT, GOLD))
+	var rows := HFlowContainer.new()   # everyone, by what became of them
+	rows.custom_minimum_size.x = 640
+	rows.add_theme_constant_override("h_separation", 26)
+	rows.add_theme_constant_override("v_separation", 12)
+	v.add_child(rows)
+	_became(rows, "Came back with you" if good else "Were with you", r.dead, DIM, Color.WHITE)
+	_became(rows, "Still down there", r.taken, RED, Color(0.6, 0.6, 0.72))
+	_became(rows, "Given to the lantern", r.roll.filter(func(m): return r.burnt.has(m.n)), RED, Color(1.5, 0.75, 0.4))
+	_became(rows, "Hold a room", r.hold.values(), GOLD, Color.WHITE)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
 	v.add_child(h)
@@ -625,8 +699,29 @@ func _draw_end() -> void:
 	_end.create_tween().tween_property(_end, "modulate:a", 1.0, 0.7).set_delay(0.0 if N.main._test_run() else 0.6)
 
 
-func _names(a: Array) -> String:
-	return ", ".join(a) if not a.is_empty() else str(T.call("Nobody" if a == [] and N.rules.dead.is_empty() else "Nothing"))
+## The faces of those who share a fate, under its words; nobody is no row.
+func _became(into: Container, what: String, who: Array, c: Color, tint: Color) -> void:
+	if who.is_empty():
+		return
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	into.add_child(v)
+	v.add_child(_words(T.call(what), Gothic.TEXT, c))
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 6)
+	v.add_child(h)
+	for m in who:
+		var f := VBoxContainer.new()
+		f.custom_minimum_size.x = 70
+		f.add_theme_constant_override("separation", 0)
+		var t := _portrait(m.k, 62)
+		t.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		t.modulate = tint
+		f.add_child(t)
+		var l := _words(nick(m.n), Gothic.NOTE)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		f.add_child(l)
+		h.add_child(f)
 
 
 # ------------------------------------------------------------------ what is drawn
@@ -656,7 +751,8 @@ func _process(dt: float) -> void:
 		if N.place.turn != _turned:   # the arrows turn with the view
 			_turned = N.place.turn
 			for k in _exits:
-				_exits[k].queue_redraw()
+				if _exits[k].has_meta("arrow"):
+					_exits[k].get_meta("arrow").queue_redraw()
 
 
 func _hunt_shader() -> Shader:
@@ -704,6 +800,8 @@ func _draw_lantern() -> void:
 	_lantern.draw_string(ft, Vector2(w - 48, 24), str(roundi(_light)), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NAME, c)
 
 
+const ROOM := Vector2(42, 28)   # a room on the map
+
 func _draw_map() -> void:
 	var r: Rules = N.rules
 	var k := Vector2(_map.size.x / 30.0, _map.size.y / 12.0)
@@ -726,7 +824,7 @@ func _draw_map() -> void:
 	for i in 9:
 		if not known.call(i):
 			continue
-		var box := Rect2(spot.call(N.place.spot[i]) - Vector2(17, 11), Vector2(34, 22))
+		var box := Rect2(spot.call(N.place.spot[i]) - ROOM / 2.0, ROOM)
 		_map.draw_rect(box, Color("2c2219") if r.seen.has(i) else Color("14100d"))
 		if r.hold.has(i):   # yours
 			_map.draw_rect(box, Color("8a6a2c"))
@@ -734,16 +832,21 @@ func _draw_map() -> void:
 			var h := box.size.y * minf(1.0, r.depth(i) / 3.0 + 0.1)
 			_map.draw_rect(Rect2(box.position + Vector2(0, box.size.y - h), Vector2(box.size.x, h)), Color("3f7a72"))
 		_map.draw_rect(box, GOLD if i == r.at else Color("6b5a3a"), false, 2.0 if i == r.at else 1.0)
+		if i == Rules.STAIR or r.what[i] == "door":   # the way home, and where the night is decided
+			if i != r.at:
+				Signs.draw(_map, "stair" if i == Rules.STAIR else "skull", box.get_center(), 8.0, DIM)
+		elif not r.seen.has(i):
+			_map.draw_string(Gothic.strong_font(), box.position + Vector2(0, 20), "?", HORIZONTAL_ALIGNMENT_CENTER, box.size.x, Gothic.NOTE, Gothic.OFF)
 		if i == _point:
 			_map.draw_rect(box.grow(3), GOLD, false, 2.0)
 		if r.left.has(i):   # what you left lying there will be standing
-			_map.draw_circle(box.position + Vector2(29, 5), 3.0, RED)
+			_map.draw_circle(box.position + Vector2(36, 6), 3.5, RED)
 		if r.sees_rats(i):
 			for n in 4:
-				_map.draw_circle(box.position + Vector2(6 + n * 7.5, 16 if n % 2 else 6), 1.8, Color("d8c8a0"))
+				_map.draw_circle(box.position + Vector2(7 + n * 9.0, 21 if n % 2 else 7), 2.0, Color("d8c8a0"))
 	var here: Vector2 = spot.call(N.place.spot[r.at])
-	_map.draw_circle(here, 5.0, FLAME)
+	Signs.draw(_map, "light", here, 10.0, FLAME)
 	if r.sees_hunter():
-		var p: Vector2 = spot.call(N.place.spot[r.w]) + (Vector2(9, 0) if r.w == r.at else Vector2.ZERO)
+		var p: Vector2 = spot.call(N.place.spot[r.w]) + (Vector2(12, 0) if r.w == r.at else Vector2.ZERO)
 		_map.draw_circle(p, 7.0, Color("0b0908"))
 		_map.draw_circle(p, 5.0, Color("e0402a"))

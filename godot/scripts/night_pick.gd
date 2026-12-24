@@ -4,6 +4,7 @@ extends Control
 
 const Gothic = preload("res://scripts/gothic.gd")
 const Rules = preload("res://scripts/night_rules.gd")
+const Signs = preload("res://scripts/night_signs.gd")
 const COLS := 5
 
 var main: Node
@@ -162,6 +163,10 @@ func _tile(m: Dictionary) -> Button:
 		w.clip_text = true
 		w.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		b.add_child(w)
+	var can := Signs.sign_of(m.does, 22, Gothic.GOLD)
+	can.position = Vector2(10, 10)
+	can.size = Vector2(22, 22)
+	b.add_child(can)
 	b.draw.connect(func():
 		if _picked.has(m.uid):
 			b.draw_rect(Rect2(Vector2(2, 2), b.size - Vector2(4, 4)), Gothic.GOLD, false, 3.0))

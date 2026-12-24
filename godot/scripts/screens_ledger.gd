@@ -3,6 +3,7 @@ extends "res://scripts/screens_army.gd"
 ## picked one's page beside them (under them on a narrow page). The data is game/screens_ledger.gd's; the board, plates
 ## and tiles are the army pages'.
 
+const Ending = preload("res://scripts/ending.gd")
 const RED := Color("d0604a")
 const GREEN := Color("8fd08a")
 
@@ -495,6 +496,9 @@ func _records(d: Dictionary, width: float) -> Control:
 	v.add_child(_head(d))
 	s._news(d, v)
 	v.add_child(_chips_row(d.views))
+	if str(d.view) == "ends":
+		_endings(d.ends, v, width)
+		return v
 	v.add_child(_grid(d.life, width, floorf((width - 20.0) / 5.0) if width >= 720.0 else 150.0, _figure))
 	if d.has("empty"):
 		v.add_child(_dim_note(str(d.empty)))
@@ -521,6 +525,48 @@ func _records(d: Dictionary, width: float) -> Control:
 			for g in d.groups:
 				_group(g, v, width)
 	return v
+
+
+## The eight last pages on a wall: a picture of each one you have had, a bare page for the rest. Once you have had one, a
+## bare page says how it is reached.
+func _endings(ends: Array, v: VBoxContainer, width: float) -> void:
+	var had := ends.duplicate()
+	for k in main._settings().get("ends", []):
+		if Ending.ENDS.has(k) and not had.has(k):
+			had.append(k)
+	v.add_child(s._sub("%s · %d/%d" % [main.T("Endings"), had.size(), Ending.ENDS.size()]))
+	v.add_child(_grid(Ending.ENDS.keys(), width, 205.0, func(k, w): return _ending_card(k, had.has(k), not had.is_empty(), w), 12.0))
+
+
+func _ending_card(k: String, got: bool, told: bool, w: float) -> Control:
+	var e: Dictionary = Ending.ENDS[k]
+	var h := roundf(w * 9.0 / 16.0)
+	var c := _still("" if got or not told else main.T(e.how), Vector2(w, h + 34))
+	var t := TextureRect.new()
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_SCALE
+	t.position = Vector2(3, 3)
+	t.size = Vector2(w - 6, h - 6)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if got:
+		t.texture = load("res://art/ends/%s.jpg" % k)
+		c.add_child(t)
+	_over(c, func(g):
+		var r := Rect2(1.5, 1.5, w - 3, h - 3)
+		if not got:
+			g.draw_rect(r, Color("120f0c"))
+			for i in 5:   # the lines of a page nobody has written on
+				g.draw_line(Vector2(w * 0.3, h * (0.26 + i * 0.12)), Vector2(w * (0.7 if i < 4 else 0.52), h * (0.26 + i * 0.12)), Color("2e261d"), 2.0)
+		g.draw_rect(r, Gothic.GOLD.darkened(0.15) if got else Color("3a3026"), false, 3.0 if got else 1.5)
+		if got:   # the seal of a page that is written
+			var m := Vector2(w - 24, h - 6)
+			for i in 9:
+				g.draw_circle(m + Vector2.from_angle(i * TAU / 9.0) * 10.5, 4.6 + (i * 7 % 3) * 0.6, Gothic.CRIMSON)
+			g.draw_circle(m, 12, Gothic.CRIMSON)
+			g.draw_arc(m, 8.5, 0, TAU, 24, Gothic.GOLD, 2.0, true))
+	var l: Label = s._over_label(c, main.T(e.t) if got else "?", Gothic.GOLD if got else Gothic.OFF, Gothic.TEXT, Rect2(2, h + 6, 0, 26), Gothic.body_font())
+	l.tooltip_text = c.tooltip_text
+	return c
 
 
 func _rec_best(d: Dictionary, v: VBoxContainer, width: float) -> void:

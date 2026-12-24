@@ -406,7 +406,7 @@ static func _panel_prep(o: Dictionary) -> void:   # the brews to arm, all kinds 
 		var t := J.s(n.get("t", ""))
 		if t == "h" or t == "screen" or n.get("fold", false) or (t == "p" and J.s(n.get("text", "")) == tx("Run prep")): continue
 		rest.append(n)
-	o["prep"] = tiles
+	o["prep"] = tiles.filter(func(t): return t.n > 0)   # a brew armed for good but used up is not worth a tile
 	o["preph"] = tx("Run prep")
 	o["prepq"] = tx("Armed brews go with your next gate run, one of each kind, while your stash lasts. A banner goes with each raid you order tonight.")
 	o["lines"] = rest

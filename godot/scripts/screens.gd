@@ -5,6 +5,7 @@ extends RefCounted
 
 const Gothic = preload("res://scripts/gothic.gd")
 const Army = preload("res://scripts/screens_army.gd")
+const Climb = preload("res://scripts/screens_climb.gd")
 const Ledger = preload("res://scripts/screens_ledger.gd")
 const Hero = preload("res://scripts/screens_hero.gd")
 const Houses = preload("res://scripts/screens_houses.gd")
@@ -73,6 +74,8 @@ func build(n: Dictionary, width: float) -> Control:
 			return Hero.new(self).build(d, width)
 		"ptboard", "crboard", "lbboard", "tpboard", "dnboard":
 			return Houses.new(self).build(d, width)
+		"climb", "dive":
+			return Climb.new(self).build(d, width)
 		"trial":
 			return _trial(d, width)
 		"tower":
@@ -1581,27 +1584,7 @@ func _gpan(d: Dictionary, width: float) -> Control:   # the gate you look at: wh
 	if d.has("best"):
 		hf.add_child(_label(str(d.best), Gothic.DIM, Gothic.NOTE, null, false))
 	if d.has("enter") and not shut:
-		var av := VBoxContainer.new()
-		av.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		av.add_theme_constant_override("separation", 6)
-		var en := _btn(d.enter)
-		en.add_theme_font_size_override("font_size", Gothic.NAME)
-		en.custom_minimum_size = Vector2(minf(190.0, iw * 0.34), 46)
-		en.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		av.add_child(en)
-		if d.has("night"):
-			var ni := _btn(d.night)
-			ni.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			ni.custom_minimum_size.x = en.custom_minimum_size.x
-			av.add_child(ni)
-			if bool(d.night.get("primary", false)):
-				av.move_child(ni, 0)
-		if d.has("sweep"):
-			var sw := _btn(d.sweep)
-			sw.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			sw.custom_minimum_size.x = en.custom_minimum_size.x
-			av.add_child(sw)
-		head.add_child(av)
+		v.add_child(_ways_in(d, iw))
 	for part in ["extra", "body"]:
 		if not (d.get(part, []) as Array).is_empty():
 			var pb := VBoxContainer.new()
@@ -1653,6 +1636,72 @@ func _gpan(d: Dictionary, width: float) -> Control:   # the gate you look at: wh
 		page.render(db, d.det, iw)
 		v.add_child(db)
 	return box
+
+
+## The ways into a gate, side by side: the run by day and the walk by night, and the sweep; what the campaign waits for in gold.
+func _ways_in(d: Dictionary, w: float) -> Control:
+	var ways := []
+	for k in ["enter", "night", "sweep"]:
+		if d.has(k):
+			ways.append([d[k], "moon" if str(d[k].a) == "nightpick" else ("sun" if k == "enter" else "")])
+	var row: BoxContainer = HBoxContainer.new() if w >= 420.0 or ways.size() < 3 else VBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	for x in ways:
+		var b: Dictionary = x[0]
+		var on := bool(b.get("on", true))
+		var hot := on and bool(b.get("primary", false))
+		var btn := Button.new()
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.disabled = not on
+		btn.tooltip_text = Gothic.wrap_tip(str(b.get("tip", "")))
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.custom_minimum_size.y = 54
+		if hot:
+			btn.add_theme_stylebox_override("normal", main._sel_box)
+		var a := str(b.a)
+		var k = b.get("k")
+		btn.pressed.connect(func(): main._press(a, k))
+		main.tag_ak(btn, a, k)
+		var h := HBoxContainer.new()
+		h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		h.offset_left = 10
+		h.offset_right = -10
+		h.alignment = BoxContainer.ALIGNMENT_CENTER
+		h.add_theme_constant_override("separation", 10)
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		btn.add_child(h)
+		var col: Color = Gothic.OFF if not on else (Gothic.GOLD if hot else Gothic.BONE)
+		if x[1] != "":
+			var g := Control.new()
+			g.custom_minimum_size = Vector2(28, 28)
+			g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			g.draw.connect(func(): _day_night(g, str(x[1]), Vector2(14, 14), 12.0, col))
+			h.add_child(g)
+		var l := _label(str(b.label), col, Gothic.NAME, Gothic.strong_font(), true)
+		l.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if x[1] == "" else Control.SIZE_FILL
+		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var room := (w - 8.0 * (ways.size() - 1)) / ways.size() - (62.0 if x[1] != "" else 24.0)
+		l.custom_minimum_size.x = minf(room, Gothic.strong_font().get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NAME).x + 2.0)
+		h.add_child(l)
+		row.add_child(btn)
+	return row
+
+
+func _day_night(ci: CanvasItem, k: String, c: Vector2, r: float, col: Color) -> void:
+	if k == "sun":
+		ci.draw_circle(c, r * 0.48, col)
+		for i in 8:
+			var d := Vector2.from_angle(i * TAU / 8.0)
+			ci.draw_line(c + d * r * 0.68, c + d * r, col, 2.0, true)
+	else:   # a crescent
+		var pts := PackedVector2Array()
+		for i in 15:
+			pts.append(c + Vector2.from_angle(deg_to_rad(60.0 + i * 240.0 / 14.0)) * r * 0.95)
+		for i in 11:
+			pts.append(c + Vector2(r * 0.42, 0) + Vector2.from_angle(deg_to_rad(265.0 - i * 170.0 / 10.0)) * r * 0.82)
+		ci.draw_colored_polygon(pts, col)
 
 
 func _heats(heats: Array) -> Control:
@@ -3751,14 +3800,20 @@ const SUB_SIGN := {"gates": ["own", "gate"], "vmap": ["own", "map"], "tower": ["
 func _homes(d: Dictionary, width: float) -> Control:   # the home tabs as emblems over their names; the sub-tabs as signed chips
 	var top := str(d.get("kind", "")) == "homes"
 	var row: Container
+	var hf: Font
+	var own := 0   # the size at which all names stand side by side; 0: two rows
 	if top:
 		var n: int = d.get("tabs", []).size()
-		var most := 0.0   # the widest name at the smallest size: where ten of them do not fit side by side, two rows
-		var hf: Font = Gothic.heading_font() if width >= 700.0 else Gothic.strong_font()
-		for t in d.get("tabs", []):
-			if str(t.get("a", "")) != "keys":
-				most = maxf(most, hf.get_string_size(str(t.get("label", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NUM).x)
-		if most + 4.0 > (width - 38.0) / maxf(1.0, n - 1.0):
+		hf = Gothic.heading_font() if width >= 700.0 else Gothic.strong_font()
+		for px in [Gothic.NOTE, Gothic.NUM]:   # uneven: each as wide as its own name
+			var sum := 38.0 + 2.0 * n
+			for t in d.get("tabs", []):
+				if str(t.get("a", "")) != "keys":
+					sum += maxf(40.0, hf.get_string_size(str(t.get("label", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 12.0)
+			if sum <= width:
+				own = px
+				break
+		if own == 0:
 			row = GridContainer.new()
 			row.columns = ceili(n / 2.0)
 			row.add_theme_constant_override("h_separation", 2)
@@ -3807,6 +3862,8 @@ func _homes(d: Dictionary, width: float) -> Control:   # the home tabs as emblem
 			b.custom_minimum_size = Vector2(36 if keyb else 0, 60)
 			if not keyb:
 				b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				if own > 0:
+					b.custom_minimum_size.x = maxf(40.0, hf.get_string_size(lab.text, HORIZONTAL_ALIGNMENT_LEFT, -1, own).x + 12.0)
 			box = VBoxContainer.new()
 			box.alignment = BoxContainer.ALIGNMENT_CENTER
 			g.custom_minimum_size = Vector2(34, 28)
@@ -4390,6 +4447,7 @@ func _prep_tile(t: Dictionary, kind: String) -> Button:   # a brew to arm: its v
 	g.draw.connect(func(): _vessel(g, kind, Vector2(13, 18), 11.0, vc))
 	h.add_child(g)
 	var lab := _label(str(t.get("name", "")), (Gothic.GOLD if sel else Gothic.BONE) if n > 0 else Gothic.DIM, Gothic.NOTE, Gothic.body_font(), true)
+	b.custom_minimum_size.x = maxf(150.0, 26 + 12 + 40 + Gothic.body_font().get_string_size(lab.text, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NOTE).x)
 	lab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lab.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	lab.mouse_filter = Control.MOUSE_FILTER_IGNORE

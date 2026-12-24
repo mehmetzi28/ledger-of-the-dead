@@ -36,3 +36,6 @@ python3 godot/dev/tests_par.py "Last page"                              # the co
 godot --headless --path godot -- --smoke --ending [--lang=tr]           # all eight, through the buttons on the screen
 xvfb-run -a godot --path godot --rendering-driver opengl3 -- --shot=a.png --at=ending --page=laid --beat=2   # or --page=ask:9; --beat=4: the seals
 ```
+
+Records (the Ledger) has a wall of all eight, "Endings": the ones you have had in any game as pictures (`art/ends/`), the rest
+blank. After the first, pointing at a blank one shows its hint.

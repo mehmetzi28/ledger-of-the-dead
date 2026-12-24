@@ -48,11 +48,12 @@ func build(rules: RefCounted) -> void:
 	_embers.initial_velocity_min = 0.3
 	_embers.initial_velocity_max = 0.9
 	var q := QuadMesh.new()
-	q.size = Vector2(0.045, 0.045)
+	q.size = Vector2(0.075, 0.075)
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.albedo_color = Color("ff9a40") * 1.8
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	_soft(m)
 	q.material = m
 	_embers.mesh = q
 	add_child(_embers)

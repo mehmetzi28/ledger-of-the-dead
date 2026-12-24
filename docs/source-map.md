@@ -146,6 +146,7 @@ R40 gave each home its own page file:
 - `model.gd`: a fighter's body: a KayKit or Quaternius model when one fits, otherwise built from the packs' pieces or
   from primitives; poses, attacks, hits, deaths, walking, gear on the necromancer.
 - `kaykit.gd`: which pack body, weapons and animation library a creature uses; pack props for the rooms.
+- `screens_climb.gd`: the Hell Tower and the Rift as pictures (data: `game/screens_climb.gd`); `night_signs.gd`: the signs of a night's choices.
 - `screens.gd`: draws the native screens and the fight's command bar; `screens_army.gd`, `screens_hero.gd`, `screens_ledger.gd`
   and `screens_houses.gd` draw the army's, the hero's, the Ledger's and the town houses' pages.
 - `page.gd`: lays out a page from its layout tree (rows, grids, frames, folds, icons, buttons), in steps.

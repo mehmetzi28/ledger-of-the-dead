@@ -1079,7 +1079,8 @@ func _landmark(p: Node3D, n: Dictionary) -> void:
 			_kit_h(p, "arch_gate", Vector3.ZERO, PI / 4.0, 1.05)
 			var glow := QuadMesh.new()
 			glow.size = Vector2(0.42, 0.72)
-			_mesh(p, glow, Vector3(0, 0.38, 0), _mat("gglow", c, 2.0, true), Vector3(0, 45, 0))
+			for yaw in [45, 225]:   # lit from behind too, for a map that turns
+				_mesh(p, glow, Vector3(0, 0.38, 0), _mat("gglow", c, 2.0, true), Vector3(0, yaw, 0))
 			_light(p, c, Vector3(0, 0.6, 0.3), 1.0, 2.5)
 		"grave":
 			for j in 3:
