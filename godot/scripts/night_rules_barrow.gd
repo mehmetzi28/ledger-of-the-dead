@@ -286,11 +286,7 @@ func _do(k: String, m: Dictionary) -> Array:
 func _go_home() -> void:
 	caught = false
 	near = -2.0
-	var best := DOOR
-	for x in to[at]:
-		if x != STAIR and dist(x, DOOR) < dist(at, DOOR):
-			best = x
-	w = best
+	w = _homeward()
 
 
 func _free() -> Array:

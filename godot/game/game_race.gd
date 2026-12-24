@@ -43,7 +43,12 @@ static func seen(di) -> Dictionary:
 static func of(di) -> Dictionary:
 	var a = L_GameData.S.get("race")
 	var r = a.get(J.s(di)) if a is Dictionary else null
-	return r if r is Dictionary and r.has("n") and r.get("knows") is Array else {}
+	return r if sound(r) else {}
+
+
+## Is this one entry of S.race, whole?
+static func sound(r) -> bool:
+	return r is Dictionary and r.get("n") is String and r.get("at") is String and r.get("knows") is Array and (r.get("day") is float or r.get("day") is int)
 
 
 ## The night begins (L_GameNights.begin, before it is counted).

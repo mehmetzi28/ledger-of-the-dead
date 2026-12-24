@@ -78,6 +78,7 @@ func _ready() -> void:
 	_taken = rules.taken.size()
 	place.guards(rules.hold, _units())
 	place.hunter(rules.w, true)
+	place.hunter_seen(rules.sees_hunter())
 	place.light(rules.light, true)
 	for i in rules.done:   # a night taken up again: what lay down still lies
 		if not rules.left.has(i):
@@ -182,7 +183,9 @@ func _after(out: Array) -> void:
 	_keep()
 	said = out
 	if rules.at != _shown_at:   # a run through the dark, or a step back from his door
+		busy = true   # a second press must not choose something in a room not shown yet
 		await main._fade_veil(1.0, 0.2)
+		busy = false
 		place.stand(rules.at)
 		_shown_at = rules.at
 		main._fade_veil(0.0, 0.4)
@@ -319,7 +322,8 @@ func again() -> void:
 
 ## Home, with what is left: the night of your own game is over.
 func home() -> void:
-	if rules.over != "" and not real.is_empty():
+	if rules.over != "" and not real.is_empty() and not busy:
+		busy = true   # once
 		var hold := {}
 		for i in rules.hold:
 			hold[rules.what[i]] = rules.hold[i].id

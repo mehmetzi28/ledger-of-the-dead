@@ -380,11 +380,7 @@ func _send_off() -> void:
 	caught = false
 	known = DOOR
 	near = -1.5
-	var best := DOOR
-	for x in to[at]:
-		if x != STAIR and not hold.has(x) and dist(x, DOOR) < dist(at, DOOR):
-			best = x
-	w = best
+	w = _homeward()
 
 
 func _free() -> Array:

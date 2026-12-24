@@ -214,6 +214,14 @@ func _toward(target: int) -> int:
 	return best
 
 
+## The room next to yours that lies on his way back to the last door; he goes round those you hold.
+func _homeward() -> int:
+	for x in to[at]:
+		if x != STAIR and not hold.has(x) and dist(x, DOOR) < dist(at, DOOR):
+			return x
+	return DOOR
+
+
 ## Time passes. The darker it is, the faster he comes.
 func tick(noise := 1.0) -> void:
 	if gone or at == STAIR or over != "" or caught:
@@ -238,6 +246,7 @@ func set_holds(h: Dictionary, key := "") -> void:
 	for k in h:
 		var i := room_of(k)
 		hold[i] = h[k]
+		roll.append(h[k])
 		seen[i] = true
 		done[i] = true
 	if h.has(key):
@@ -254,7 +263,7 @@ func book(_lost: Array) -> void:
 ## night can begin there.
 func can_hold() -> bool:
 	return holding and over == "" and at != STAIR and at != CELLS and at != DOOR and done.has(at) and not left.has(at) and bodies.is_empty() and fight.is_empty() \
-		and not caught and not hold.has(at) and hold.size() < HOLDS
+		and not caught and (gone or w != at) and not hold.has(at) and hold.size() < HOLDS
 
 
 func post(id: String) -> Array:
@@ -303,11 +312,11 @@ func _sign(k: String) -> Array:
 	return ["You learned {what}.", {"what": sign_words[k][1]}, "good"]
 
 
-func _fight(foes: Array, why: String, boss = null) -> void:
+func _fight(foes: Array, why: String, boss = null, grab := 0) -> void:
 	var list := foes.map(func(f): return f.duplicate())
 	if band() == 2 and boss == null:   # something else comes to a dying light
 		list.append(stranger.duplicate())
-	fight = {"foes": list, "boss": boss, "what": why, "at": at}
+	fight = {"foes": list, "boss": boss, "what": why, "at": at, "grab": grab}   # grab: loot already in your bag that you drop if you run
 
 
 ## What stands before you: "" for nothing, or the key into text and choices.
@@ -534,6 +543,9 @@ func fought(res: Dictionary) -> Array:
 		else:
 			at = from
 			out.push_front(["You run back the way you came."])
+			if f.get("grab", 0) > 0:
+				loot = maxi(0, loot - int(f.grab))
+				out.append(["What you had taken stays behind."])
 		if not dead.is_empty():   # the last in line pays for it
 			var m: Dictionary = dead.back()
 			dead.erase(m)

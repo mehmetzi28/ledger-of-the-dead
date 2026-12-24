@@ -4,6 +4,7 @@ extends RefCounted
 
 const Voices = preload("res://scripts/night_voices.gd")
 const Night = preload("res://scripts/night.gd")
+const Signs = preload("res://scripts/night_signs.gd")
 const Crypt = preload("res://scripts/night_rules_crypt.gd")
 
 
@@ -120,3 +121,13 @@ static func _top() -> void:
 				J.fcall(ok, [d.has(t), "no Turkish: " + t])
 				J.fcall(ok, [t.length() <= 72 and str(d.get(t, "")).length() <= 80, "too long: " + t])
 				J.fcall(eq, [str(d.get(t, "")).contains("{n}"), t.contains("{n}")])])
+	J.fcall(test, ["One night: a choice's line becomes signs, and its Turkish says the same sentences", func():
+		J.fcall(eq, [str(Signs.read("Two foes. Loud. They will wait. −15 light", "a. b. Beklerler. c")), str([[["foes", "2"], ["loud", ""], ["light", "−15"]], "Beklerler"])])
+		for g in 7:
+			var s = Night.GATES[g][0].new()
+			s.start(0, 1)
+			for scene in s.choices:
+				for c in s.choices[scene]:
+					var en: String = c.get("s", "")
+					J.fcall(eq, [Signs.parts_of(L_UiView.trText(en)).size(), Signs.parts_of(en).size(), "gate %d: %s" % [g, en]])
+					J.fcall(ok, [en == "" or L_UiView.trText(en) != en, "no Turkish: " + en])])

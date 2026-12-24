@@ -63,6 +63,7 @@ var _foot: VBoxContainer
 var _keys: Array = []    # what can be pressed, by number
 var _next := Callable()  # and by Space
 var _sure := ""          # the answer pressed once
+var _sure_at := 0        # and when
 var _unwritten := false  # the inscription is left for later
 
 
@@ -303,7 +304,10 @@ func answer(x: String) -> void:
 	if _sure != x:   # it is asked once a cycle: the first press only asks
 		Sound.play("click")
 		_sure = x
+		_sure_at = Time.get_ticks_msec()
 		draw()
+		return
+	if Time.get_ticks_msec() - _sure_at < Gothic.TWICE and not main._test_run():
 		return
 	var r := Bridge.call_cmd({"cmd": "night", "do": "lastword", "page": x})
 	if not (r.get("data") is Dictionary and r.data.get("ok", false)):

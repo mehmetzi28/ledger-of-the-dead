@@ -41,6 +41,7 @@ const L_GameTown2 = preload("res://game/game_town2.gd")
 const L_GameWorkshop = preload("res://game/game_workshop.gd")
 const L_Screens = preload("res://game/screens.gd")
 const L_ScreensArmy = preload("res://game/screens_army.gd")
+const L_ScreensClimb = preload("res://game/screens_climb.gd")
 const L_ScreensHero = preload("res://game/screens_hero.gd")
 const L_ScreensHouses = preload("res://game/screens_houses.gd")
 const L_ScreensLedger = preload("res://game/screens_ledger.gd")
@@ -130,12 +131,12 @@ static func _top():
 	var _f23 = func():
 		return L_UiMap.valleyHTML()
 	var _f24 = func():
-		return L_UiValley.towerHTML()
+		return L_ScreensClimb.tower_html()
 	var _f25 = func():
 		var _t26 = L_UiValley.raidHTML()
 		return J.add((_t26 if (_t26 is Array or _t26 is Dictionary or (_t26 and _t26 == _t26)) else winP("war", "The War table", "<p class=\"lede\">No commander stands ready and nothing is in the field.</p>")), L_UiValley.armyBriefHTML())
 	var _f27 = func():
-		return J.add(L_UiValley.riftHTML(), L_UiValley.armyBriefHTML())
+		return L_ScreensClimb.rift_html()
 	var _f28 = func():
 		return J.add(L_UiValley.trialHTML(), L_UiValley.armyBriefHTML())
 	var _f29 = func():

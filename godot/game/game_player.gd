@@ -1124,6 +1124,7 @@ static func normalizeSave(src = null):
 				J.mc_push(J.g(g[0], "army"), m_1)
 		J.mc_forEach((J.gi(g[0], k_7) if J.call_static("Array", "isArray", [J.gi(g[0], k_7)]) else []), _f13)
 	L_GameAppr.apprIn(g[0])
+	L_GameNights.away_in(g[0])
 	var _f14 = func(m_2 = null):
 		var _t15 = ((not J.t((m_2.get("thrall") if m_2 is Dictionary else J.g(m_2, "thrall")))) if J.t((J.eq(J.typeof_(m_2), "object") if (m_2 is Array or m_2 is Dictionary or (m_2 and m_2 == m_2)) else m_2)) else (J.eq(J.typeof_(m_2), "object") if (m_2 is Array or m_2 is Dictionary or (m_2 and m_2 == m_2)) else m_2))
 		var _t16 = (J.eq(J.typeof_((m_2.get("lvl") if m_2 is Dictionary else J.g(m_2, "lvl"))), "number") if J.t((J.gi(L_GameData.ROLES, (m_2.get("role") if m_2 is Dictionary else J.g(m_2, "role"))) if (_t15 is Array or _t15 is Dictionary or (_t15 and _t15 == _t15)) else _t15)) else (J.gi(L_GameData.ROLES, (m_2.get("role") if m_2 is Dictionary else J.g(m_2, "role"))) if (_t15 is Array or _t15 is Dictionary or (_t15 and _t15 == _t15)) else _t15))
@@ -1212,6 +1213,7 @@ static func normalizeSave(src = null):
 			return J.eq((m_8.get("_raid") if m_8 is Dictionary else J.g(m_8, "_raid")), k_9)
 		J.si(g[0], k_9, J.mc_filter(J.g(g[0], "army"), _f28))
 	L_GameAppr.apprOut(g[0])
+	L_GameNights.away_out(g[0])
 	var _f29 = func(m_9 = null):
 		return ((m_9.get("_raid") if m_9 is Dictionary else J.g(m_9, "_raid")) == null)
 	J.sk(g[0], "army", J.mc_filter(J.g(g[0], "army"), _f29))

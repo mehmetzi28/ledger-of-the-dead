@@ -371,6 +371,72 @@ static func _top() -> void:
 		L_GameNight.on = false
 		L_GameNight.real = false
 		J.fcall(J.g(h, "fresh"), [5.0])])
+	J.fcall(test, ["A night of your own: closing the game halfway changes nothing for you or for those who are away", func():
+		var load_ := func(txt):
+			L_GamePlayer.applyLoaded(L_GamePlayer.normalizeSave(J.json_parse(txt)))
+			L_Inside._loaded()
+		load_.call(FileAccess.get_file_as_string("res://tests/fixtures/saves/day26.json"))
+		var S_: Dictionary = L_GameData.S
+		var a: Dictionary = S_.army[0]
+		var b: Dictionary = S_.army[1]
+		var c: Dictionary = S_.army[2]
+		a["bond"] = {"u": b.uid, "n": b.nick}
+		b["bond"] = {"u": a.uid, "n": a.nick}
+		a["nights"] = 2.0
+		S_["hold"] = {"1": {"chapel": {"m": b, "day": 3.0}}}
+		S_["below"] = {"1": [c]}
+		S_.army.erase(b)
+		S_.army.erase(c)
+		L_GameFaithStory.bondsClean()
+		J.fcall(ok, [a.has("bond"), "a friend who holds a room is still a friend"])
+		J.fcall(ok, [not [b.nick, c.nick].has(L_GameRuns.freeNick())])
+		S_.watches = 3.0
+		J.fcall(ok, [L_GameNights.begin(1.0, [a.uid])])
+		L_Inside.state()
+		L_GameNight.cmd({"do": "fight", "foes": [Rules.G], "party": ["u%d" % int(a.uid)], "boss": null})
+		L_GameRuns.flee()
+		L_Inside.state()
+		var health := func(): return [L_GameData.S.player.hp, L_GamePlayer.pMax()]
+		var was: Array = health.call()
+		load_.call(L_Inside.save_text())
+		J.fcall(eq, [str(health.call()), str(was)])
+		L_GameNight.cmd({"do": "finish", "over": "home", "loot": 0.0, "dead": ["u%d" % int(a.uid)], "taken": ["u%d" % int(c.uid)], "hold": {"chapel": "u%d" % int(b.uid)}})
+		J.fcall(eq, [L_GameNights.holds(1.0).chapel.day, 3.0, "it has held the room since then"])
+		var again: Dictionary = L_GamePlayer.normalizeSave(J.json_parse(L_Inside.save_text()))
+		var a2: Dictionary = again.army.filter(func(m): return J.eq(m.uid, a.uid))[0]
+		J.fcall(ok, [a2.has("bond") and again.hold["1"].chapel.m.has("bond")])
+		J.fcall(eq, [a2.nights, 3.0, "nights are counted"])
+		J.fcall(eq, [again.below["1"].size(), 1])
+		for bad in [{"hold": 4.0, "below": [], "nights": "x", "race": 1.0, "night": {"di": 9.0}}, {"hold": {"1": {"chapel": {"m": 5.0}, "well": null}, "77": {"x": {"m": b}}}, "below": {"1": [null, {"uid": "?"}], "2": 3.0}, "nights": {"1": NAN}, "race": {"1": {"n": 4.0}}}]:
+			var g = J.json_parse(L_Inside.save_text())
+			g.merge(bad, true)
+			g = L_GamePlayer.normalizeSave(g)
+			J.fcall(ok, [g.army.size() >= again.army.size() and g.get("night") == null, "a damaged night does not cost the save"])
+		L_GameNight.on = false
+		L_GameNight.real = false
+		J.fcall(J.g(h, "fresh"), [5.0])])
+	J.fcall(test, ["One night: he goes round the rooms you hold, and loot you run from stays behind", func():
+		var s := Rules.new()
+		s.start(0, 1)
+		var held := {"id": "u9", "n": "Mott", "k": "Skeleton Guard", "pal": "", "can": "", "wish": "", "does": "dig"}
+		for i in range(1, 8):   # wherever you stand, he does not step into the one room that is yours
+			for j in s.to[i]:
+				if j in [Rules.STAIR, Rules.DOOR]:
+					continue
+				s.at = i
+				s.hold = {j: held}
+				J.fcall(ok, [s._homeward() != j])
+		s.hold = {}
+		s.set_holds({s.what[1]: held})
+		J.fcall(ok, [s.roll.has(held), "who held a room counts among those who were there"])
+		var w := Throne.new()
+		w.start(0, 1)
+		w.at = 2
+		w.from = 1
+		w._do("robes1", {})
+		var had: int = w.loot
+		w.fought({"how": "fled", "turns": 1, "hp": {}})
+		J.fcall(eq, [w.loot, had - 12])])
 	J.fcall(test, ["One night: every night can be walked to its door, and always ends", func():
 		var rnd := RandomNumberGenerator.new()
 		var ends := {}

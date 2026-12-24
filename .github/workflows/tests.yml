@@ -56,7 +56,7 @@ jobs:
             "-- --smoke --do=dawnx;tab:vmap;vnode:vm;vnode:g2;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
             "-- --smoke --do=dawnx;tab:bes;besg:1;bes:Throne Guard;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
             "-- --smoke --do=dawnx;tab:titles;collsub:ms;collsub:cos;collsub:tt;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
-            "-- --smoke --do=dawnx;tab:rec;mkpick:rec|falls;mkpick:fall|1;mkpick:rec|play;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
+            "-- --smoke --do=dawnx;tab:rec;mkpick:rec|falls;mkpick:fall|1;mkpick:rec|ends;mkpick:rec|play;tower:1 --tab=market --save=res://tests/fixtures/saves/day101.json" \
           | godot/dev/par.sh "SMOKE OK" 300
       - name: Smoke test the native screens (second half)
         if: matrix.part == 'screens-b'

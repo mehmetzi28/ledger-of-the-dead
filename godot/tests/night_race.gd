@@ -52,6 +52,12 @@ static func _top() -> void:
 		r.wait = Race.WORK
 		r.arrive()
 		J.fcall(ok, [r.met, "face to face"])
+		var here := s.at
+		s.at = Crypt.STAIR
+		r._look()
+		J.fcall(ok, [not r.met, "they do not run with you"])
+		s.at = here
+		r.met = true
 		r.choose(0)
 		J.fcall(eq, [s.fight.what, "race"])
 		var f := s.fight

@@ -675,3 +675,20 @@ func _follow(dt: float) -> void:
 			m.stride(false)
 	if not walking:
 		_face(_hero, Vector3(0.7, 0, 1.0), dt * 0.5)
+
+
+static var _dot: GradientTexture2D
+
+## Sparks are round: a bright heart in a soft glow, never a bare square.
+func _soft(m: StandardMaterial3D) -> void:
+	if _dot == null:
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 1, 1, 1))
+		g.set_color(1, Color(1, 1, 1, 0))
+		_dot = GradientTexture2D.new()
+		_dot.gradient = g
+		_dot.fill = GradientTexture2D.FILL_RADIAL
+		_dot.fill_from = Vector2(0.5, 0.5)
+		_dot.fill_to = Vector2(1.0, 0.5)
+	m.albedo_texture = _dot
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

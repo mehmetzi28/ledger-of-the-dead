@@ -44,7 +44,7 @@ const QUIET := {"svgs": true, "icons": true, "tr": true, "export": true}   # R77
 static var CMDS = null
 
 static func _loaded() -> void:   # in town the hero's share of the army is what it is now, not what the file kept: max HP fell at the first press
-	if J.eq(L_GameData.S.get("mode"), "town"): L_GamePlayer.cmdSync()
+	if J.eq(L_GameData.S.get("mode"), "town") and not J.t(L_GameData.S.get("night")): L_GamePlayer.cmdSync()   # a night keeps the share of those who fought last
 	L_GameNights.resume()
 
 static var said = null   # the answer to the last press (ui.msg), until the client has it

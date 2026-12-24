@@ -567,7 +567,6 @@ func refresh(u: Dictionary) -> void:
 	if u.get("side", "") == "ally" and u.get("role", "") != "hero":
 		nm += "  Lv %d" % int(u.get("lvl", 0))
 	_name_lbl.text = nm
-	_name_lbl.position.y = 0.62 if side == "foe" else 0.07
 	_hp_lbl.text = "%d / %d" % [int(hp), int(mx)]
 	var st: Array = u.get("st", [])
 	_status_lbl.text = ", ".join(st.map(func(s): return str(s).capitalize())) if st.size() else ""
@@ -616,6 +615,10 @@ func show_details(_on: bool) -> void:
 	# R76: the field carries signs only; words and numbers are on the card that hovering opens (main._inspect)
 	_name_lbl.visible = (names_on or _is_target) and not _yard
 	if side == "foe":
+		# the marked foe's name hangs under its bar, over its own body: above the bar it ran into the signs of the one behind
+		_name_lbl.position.y = -0.47 if _is_target else 0.62
+		_name_lbl.render_priority = 7
+		_name_lbl.outline_render_priority = 6
 		_name_lbl.text = str(data.get("name", "")) + (("   " + Gothic.thousands(str(int(data.get("hp", 0))), Gothic.tr_nums)) if _is_target else "")
 	_status_lbl.visible = false
 	_hp_lbl.visible = false
